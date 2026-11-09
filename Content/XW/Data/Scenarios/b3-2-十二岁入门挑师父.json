@@ -1,0 +1,159 @@
+{
+ "Name": "b3-2 入门（2.0 落地 B3-5；汇总第 52 条批的场景，B6 那一棒加）：12 岁的徒在甲城耕地上工作（城里的人开局都派在耕地上），同耕地的成年人都没有技艺（耕地算 0），按好感挑农乙（30，比农甲 10 高）当师父；他最喜欢的闲人在城外、不做这一行，不挑；13 岁的老徒不是入门那一年，不拜师",
+ "Systems": [
+  "BASE.Person",
+  "BASE.Network"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "CivGods": {
+  "0": "Path.Scale",
+  "1": "Path.Ember"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Age": 40,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "徒",
+   "Age": 12,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "老徒",
+   "Age": 13,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "农甲",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "农乙",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "闲人",
+   "Age": 30,
+   "Civ": 0,
+   "Tile": [
+    13,
+    13
+   ],
+   "Faith": 0
+  },
+  {
+   "Id": "乙王",
+   "Age": 40,
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Net",
+   "Who": "徒",
+   "Kind": "Affection",
+   "Target": "农甲",
+   "Value": 10
+  },
+  {
+   "Do": "Net",
+   "Who": "徒",
+   "Kind": "Affection",
+   "Target": "农乙",
+   "Value": 30
+  },
+  {
+   "Do": "Net",
+   "Who": "徒",
+   "Kind": "Affection",
+   "Target": "闲人",
+   "Value": 90
+  },
+  {
+   "Do": "Net",
+   "Who": "老徒",
+   "Kind": "Affection",
+   "Target": "农甲",
+   "Value": 30
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "NetLabel",
+   "From": "徒",
+   "Kind": "Mentor",
+   "To": "农乙",
+   "Has": true
+  },
+  {
+   "Check": "NetLabel",
+   "From": "徒",
+   "Kind": "Mentor",
+   "To": "农甲",
+   "Has": false
+  },
+  {
+   "Check": "NetLabel",
+   "From": "徒",
+   "Kind": "Mentor",
+   "To": "闲人",
+   "Has": false
+  },
+  {
+   "Check": "NetLabel",
+   "From": "老徒",
+   "Kind": "Mentor",
+   "To": "农甲",
+   "Has": false
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

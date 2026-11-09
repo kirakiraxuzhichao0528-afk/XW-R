@@ -1,0 +1,188 @@
+{
+ "Name": "b3-1 情爱与生育 18 岁起（2.0 落地 B1-12 / B3-1；汇总第 52 条批的场景，B6 那一棒加）：17 岁的少男和 18 岁的少女彼此好感 100，不能结婚（NotAdult），年头配对也不配；两个 18 岁的彼此好感 100，年头配对结婚",
+ "Systems": [
+  "LAND.Family",
+  "BASE.Person"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "CivGods": {
+  "0": "Path.Scale",
+  "1": "Path.Ember"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Age": 40,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "少男",
+   "Age": 17,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "少女",
+   "Age": 18,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "青男",
+   "Age": 18,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "青女",
+   "Age": 18,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "乙王",
+   "Age": 40,
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Gender",
+   "Who": "少男",
+   "Gender": "Male"
+  },
+  {
+   "Do": "Orientation",
+   "Who": "少男",
+   "Is": "Hetero"
+  },
+  {
+   "Do": "Gender",
+   "Who": "少女",
+   "Gender": "Female"
+  },
+  {
+   "Do": "Orientation",
+   "Who": "少女",
+   "Is": "Hetero"
+  },
+  {
+   "Do": "Gender",
+   "Who": "青男",
+   "Gender": "Male"
+  },
+  {
+   "Do": "Orientation",
+   "Who": "青男",
+   "Is": "Hetero"
+  },
+  {
+   "Do": "Gender",
+   "Who": "青女",
+   "Gender": "Female"
+  },
+  {
+   "Do": "Orientation",
+   "Who": "青女",
+   "Is": "Hetero"
+  },
+  {
+   "Do": "Net",
+   "Who": "少男",
+   "Kind": "Affection",
+   "Target": "少女",
+   "Value": 100
+  },
+  {
+   "Do": "Net",
+   "Who": "少女",
+   "Kind": "Affection",
+   "Target": "少男",
+   "Value": 100
+  },
+  {
+   "Do": "Net",
+   "Who": "青男",
+   "Kind": "Affection",
+   "Target": "青女",
+   "Value": 100
+  },
+  {
+   "Do": "Net",
+   "Who": "青女",
+   "Kind": "Affection",
+   "Target": "青男",
+   "Value": 100
+  },
+  {
+   "Check": "CanMarry",
+   "Who": "少男",
+   "Target": "少女",
+   "Is": false,
+   "Why": "NotAdult"
+  },
+  {
+   "Check": "CanMarry",
+   "Who": "青男",
+   "Target": "青女",
+   "Is": true
+  },
+  {
+   "Do": "FamilyYear"
+  },
+  {
+   "Check": "NetLabel",
+   "From": "青男",
+   "Kind": "Spouse",
+   "To": "青女",
+   "Has": true
+  },
+  {
+   "Check": "NetLabel",
+   "From": "少男",
+   "Kind": "Spouse",
+   "To": "少女",
+   "Has": false
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

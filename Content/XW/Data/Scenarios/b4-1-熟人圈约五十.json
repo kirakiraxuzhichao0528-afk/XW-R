@@ -1,0 +1,865 @@
+{
+ "Name": "b4-1 熟人圈（2.0 落地 B4-1；汇总第 52 条批的场景，B6 那一棒加）：主对 54 个活人有好感（1 ~ 54），其中人1 还是他的师父（有身份）；年头淡忘之后清熟人圈（场景直接调），没有身份的条目超过 50 就清最淡的：剩下不超过 50 条，最淡的人2 清掉，最浓的人54 留着，有身份的人1 不算、不清",
+ "Systems": [
+  "BASE.Network"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "CivGods": {
+  "0": "Path.Scale",
+  "1": "Path.Ember"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Age": 40,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "主",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人1",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人2",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人3",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人4",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人5",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人6",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人7",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人8",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人9",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人10",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人11",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人12",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人13",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人14",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人15",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人16",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人17",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人18",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人19",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人20",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人21",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人22",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人23",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人24",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人25",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人26",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人27",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人28",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人29",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人30",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人31",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人32",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人33",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人34",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人35",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人36",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人37",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人38",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人39",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人40",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人41",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人42",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人43",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人44",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人45",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人46",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人47",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人48",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人49",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人50",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人51",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人52",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人53",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "人54",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "乙王",
+   "Age": 40,
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人1",
+   "Value": 1
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人2",
+   "Value": 2
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人3",
+   "Value": 3
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人4",
+   "Value": 4
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人5",
+   "Value": 5
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人6",
+   "Value": 6
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人7",
+   "Value": 7
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人8",
+   "Value": 8
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人9",
+   "Value": 9
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人10",
+   "Value": 10
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人11",
+   "Value": 11
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人12",
+   "Value": 12
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人13",
+   "Value": 13
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人14",
+   "Value": 14
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人15",
+   "Value": 15
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人16",
+   "Value": 16
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人17",
+   "Value": 17
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人18",
+   "Value": 18
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人19",
+   "Value": 19
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人20",
+   "Value": 20
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人21",
+   "Value": 21
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人22",
+   "Value": 22
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人23",
+   "Value": 23
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人24",
+   "Value": 24
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人25",
+   "Value": 25
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人26",
+   "Value": 26
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人27",
+   "Value": 27
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人28",
+   "Value": 28
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人29",
+   "Value": 29
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人30",
+   "Value": 30
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人31",
+   "Value": 31
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人32",
+   "Value": 32
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人33",
+   "Value": 33
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人34",
+   "Value": 34
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人35",
+   "Value": 35
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人36",
+   "Value": 36
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人37",
+   "Value": 37
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人38",
+   "Value": 38
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人39",
+   "Value": 39
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人40",
+   "Value": 40
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人41",
+   "Value": 41
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人42",
+   "Value": 42
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人43",
+   "Value": 43
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人44",
+   "Value": 44
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人45",
+   "Value": 45
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人46",
+   "Value": 46
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人47",
+   "Value": 47
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人48",
+   "Value": 48
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人49",
+   "Value": 49
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人50",
+   "Value": 50
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人51",
+   "Value": 51
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人52",
+   "Value": 52
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人53",
+   "Value": 53
+  },
+  {
+   "Do": "Net",
+   "Who": "主",
+   "Kind": "Affection",
+   "Target": "人54",
+   "Value": 54
+  },
+  {
+   "Do": "NetWrite",
+   "From": "主",
+   "Kind": "Mentor",
+   "To": "人1",
+   "Value": 1
+  },
+  {
+   "Check": "Acquaintances",
+   "Who": "主",
+   "AtLeast": 53
+  },
+  {
+   "Do": "TrimAcquaintances"
+  },
+  {
+   "Check": "Acquaintances",
+   "Who": "主",
+   "AtMost": 50
+  },
+  {
+   "Check": "NetLabel",
+   "From": "主",
+   "Kind": "Mentor",
+   "To": "人1",
+   "Has": true
+  },
+  {
+   "Check": "Net",
+   "From": "主",
+   "Kind": "Affection",
+   "To": "人2",
+   "AtMost": 0
+  },
+  {
+   "Check": "Net",
+   "From": "主",
+   "Kind": "Affection",
+   "To": "人54",
+   "AtLeast": 54
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

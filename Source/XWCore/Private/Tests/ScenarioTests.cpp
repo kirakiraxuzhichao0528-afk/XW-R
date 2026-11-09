@@ -2355,6 +2355,7 @@ namespace XWScenario
 			return true;
 		}
 		if (Do == TEXT("FamilyYear")) { XWFamily::TickYear(Run.World); return true; }   // 配对、婚外情、离婚
+		if (Do == TEXT("TrimAcquaintances")) { XWNetwork::TrimAcquaintances(Run.World); return true; }   // 熟人圈清多出来的（2.0 落地 B4-1；B6 加的场景）
 		if (Do == TEXT("RomanceTurn")) { XWRomance::TickTurn(Run.World); return true; }   // 美人计弄假成真
 		if (Do == TEXT("KillBy"))   // {"Do":"KillBy","Who":"死者","Target":"凶手","Cause":"..."}
 		{
@@ -3601,6 +3602,30 @@ namespace XWScenario
 		{
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Run.World.BattleZones.Num() != Want) { Run.Fail(Index, FString::Printf(TEXT("battle areas expected %d, got %d"), Want, Run.World.BattleZones.Num())); }
+		}
+		else if (Check == TEXT("PersonaTag"))
+		{
+			// 角色词条（2.0 落地 B3-9，B6 加的场景）：{"Check":"PersonaTag","Who":"人","Tag":"Origin.Royal","Has":true}
+			bool bHas = true;
+			S.TryGetBoolField(TEXT("Has"), bHas);
+			const FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			const FName Tag(*S.GetStringField(TEXT("Tag")));
+			if (!P || P->PersonaTags.Contains(Tag) != bHas) { Run.Fail(Index, FString::Printf(TEXT("%s persona tag %s expected %d"), *Who, *Tag.ToString(), bHas ? 1 : 0)); }
+		}
+		else if (Check == TEXT("Acquaintances"))
+		{
+			// 熟人圈（2.0 落地 B4-1，B6 加的场景）：他对活人、没有身份的条目几条——{"Check":"Acquaintances","Who":"人","AtMost":50,"AtLeast":50}
+			int32 Got = 0;
+			if (const FRelationBook* Book = XWNetwork::FindBook(Run.World, FNetNode::Of(Run.Get(Who))))
+			{
+				for (const FRelationTie& Tie : Book->Ties)
+				{
+					if (Tie.Target.Kind == ENetNodeKind::Person && Tie.Labels.Num() == 0 && Run.World.GetEntities().FindPerson(Tie.Target.AsPerson())) { ++Got; }
+				}
+			}
+			int32 Bound = 0;
+			if (S.TryGetNumberField(TEXT("AtMost"), Bound) && Got > Bound) { Run.Fail(Index, FString::Printf(TEXT("%s acquaintances %d, expected at most %d"), *Who, Got, Bound)); }
+			if (S.TryGetNumberField(TEXT("AtLeast"), Bound) && Got < Bound) { Run.Fail(Index, FString::Printf(TEXT("%s acquaintances %d, expected at least %d"), *Who, Got, Bound)); }
 		}
 		else if (Check == TEXT("Family"))
 		{

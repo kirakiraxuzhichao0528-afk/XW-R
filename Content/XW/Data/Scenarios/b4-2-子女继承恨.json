@@ -1,0 +1,160 @@
+{
+ "Name": "b4-2 隔代恩怨（2.0 落地 B4-10；汇总第 52 条批的场景，B6 那一棒加）：父恨仇 80、恨嫌 50；父死时恨 ≥ 60 的那一条按一半写给活着的子女：子、女各恨仇 40；恨嫌没到线，不传",
+ "Systems": [
+  "BASE.Bonds",
+  "BASE.Network",
+  "LAND.Family"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "CivGods": {
+  "0": "Path.Scale",
+  "1": "Path.Ember"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Age": 40,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "父",
+   "Age": 45,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "子",
+   "Age": 15,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "女",
+   "Age": 20,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "仇",
+   "Age": 45,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "嫌",
+   "Age": 45,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "乙王",
+   "Age": 40,
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Parent",
+   "Who": "子",
+   "Target": "父"
+  },
+  {
+   "Do": "Parent",
+   "Who": "女",
+   "Target": "父"
+  },
+  {
+   "Do": "Net",
+   "Who": "父",
+   "Kind": "Hatred",
+   "Target": "仇",
+   "Value": 80
+  },
+  {
+   "Do": "Net",
+   "Who": "父",
+   "Kind": "Hatred",
+   "Target": "嫌",
+   "Value": 50
+  },
+  {
+   "Check": "Net",
+   "From": "子",
+   "Kind": "Hatred",
+   "To": "仇",
+   "AtMost": 0
+  },
+  {
+   "Do": "Kill",
+   "Who": "父"
+  },
+  {
+   "Check": "Dead",
+   "Who": "父"
+  },
+  {
+   "Check": "Net",
+   "From": "子",
+   "Kind": "Hatred",
+   "To": "仇",
+   "AtLeast": 39.9,
+   "AtMost": 40.1
+  },
+  {
+   "Check": "Net",
+   "From": "女",
+   "Kind": "Hatred",
+   "To": "仇",
+   "AtLeast": 39.9,
+   "AtMost": 40.1
+  },
+  {
+   "Check": "Net",
+   "From": "子",
+   "Kind": "Hatred",
+   "To": "嫌",
+   "AtMost": 0
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

@@ -1,0 +1,122 @@
+{
+ "Name": "b3-3 角色词条（2.0 落地 B3-9；汇总第 52 条批的场景，B6 那一棒加）：农子 11 岁时还没有词条，过一年满 12 岁抽出身：父亲农夫在耕地上干活、别的出身条件都对不上，出身是「农家」；开局就成年、没有父母的甲民（也在耕地上）对不上任何出身条件，抽到兜底的「平民」。王的孩子王族、城主两条都对得上，是按权重抽，不拿来测",
+ "Systems": [
+  "BASE.PersonaTags",
+  "BASE.Person"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "PersonaTags": true,
+ "CivGods": {
+  "0": "Path.Scale",
+  "1": "Path.Ember"
+ },
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Age": 40,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "农夫",
+   "Age": 35,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "农子",
+   "Age": 11,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "甲民",
+   "Age": 30,
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": 0
+  },
+  {
+   "Id": "乙王",
+   "Age": 40,
+   "Civ": 1,
+   "InCity": "乙城",
+   "Faith": 1
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Parent",
+   "Who": "农子",
+   "Target": "农夫"
+  },
+  {
+   "Check": "PersonaTag",
+   "Who": "农子",
+   "Tag": "Origin.Farmer",
+   "Has": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "PersonaTag",
+   "Who": "农子",
+   "Tag": "Origin.Farmer",
+   "Has": true
+  },
+  {
+   "Check": "PersonaTag",
+   "Who": "农子",
+   "Tag": "Origin.Commoner",
+   "Has": false
+  },
+  {
+   "Check": "PersonaTag",
+   "Who": "甲民",
+   "Tag": "Origin.Commoner",
+   "Has": true
+  },
+  {
+   "Check": "PersonaTag",
+   "Who": "甲民",
+   "Tag": "Origin.Farmer",
+   "Has": false
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}
