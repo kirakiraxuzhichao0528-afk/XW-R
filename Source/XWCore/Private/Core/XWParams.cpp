@@ -41,6 +41,7 @@
 #include "World/Era.h"
 #include "World/OuterGods.h"
 #include "World/GodWar.h"
+#include "World/Ultimates.h"
 #include "World/Authority.h"
 #include "World/Edicts.h"
 #include "World/Memorials.h"
@@ -773,6 +774,14 @@ namespace
 		V.Field(TEXT("RequireAdamAndYog"), P.RequireAdamAndYog);
 	}
 
+	void Visit(FUltimateParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaddenDeathPct"), P.MaddenDeathPct);
+		V.Field(TEXT("AmbitionLine"), P.AmbitionLine);
+		V.Field(TEXT("BesiegeRadius"), P.BesiegeRadius);
+		V.Field(TEXT("FrenzyMoodLine"), P.FrenzyMoodLine);
+	}
+
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
@@ -1367,6 +1376,7 @@ namespace
 			MakeEntry<FOuterArrivalParams>(TEXT("OuterGods")),
 			MakeEntry<FStarBattleParams>(TEXT("StarBattle")),
 			MakeEntry<FExpeditionParams>(TEXT("Expedition")),
+			MakeEntry<FUltimateParams>(TEXT("Ultimate")),
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
@@ -1581,6 +1591,7 @@ XW_DEFINE_PARAMS(FEraParams)
 XW_DEFINE_PARAMS(FOuterArrivalParams)
 XW_DEFINE_PARAMS(FStarBattleParams)
 XW_DEFINE_PARAMS(FExpeditionParams)
+XW_DEFINE_PARAMS(FUltimateParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)

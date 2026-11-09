@@ -434,9 +434,9 @@ void TickSieges(FXWWorld& World)
 	}
 }
 
-ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
+ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle, bool bForce)
 {
-	if (const ERazeResult Check = CanRaze(World, CityHandle); Check != ERazeResult::Ok) { return Check; }
+	if (const ERazeResult Check = CanRaze(World, CityHandle); Check != ERazeResult::Ok && !(bForce && Check != ERazeResult::NoCity)) { return Check; }
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FString CityName = City->Name;
 	const int32 Center = City->CenterTile;

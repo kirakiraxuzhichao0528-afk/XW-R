@@ -174,6 +174,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << OuterArrivals;
 	Mark(TEXT("GodWars"));   // 神战（2.0 落地 B9-5）
 	Ar << GodWars;
+	Mark(TEXT("Ultimates"));   // 大招（2.0 落地 B9-7）
+	Ar << Ultimates;
 
 	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
 	XWArchive::SerializeSorted(Ar, Appearances);

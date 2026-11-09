@@ -55,6 +55,7 @@
 #include "World/Improving.h"
 #include "World/CityGrowth.h"
 #include "World/GodWar.h"
+#include "World/Ultimates.h"
 #include "World/Governor.h"
 #include "World/Oracles.h"
 #include "World/PlayerEvents.h"
@@ -207,6 +208,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
+	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
 	default:                                return TEXT("?");
 	}
 }
@@ -299,6 +301,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
+	case ECommandVerb::Ultimate: return TEXT("Ultimate");
 	default: return TEXT("?");
 	}
 }
@@ -307,7 +310,7 @@ ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::FoundCity || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
-		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign || Verb == ECommandVerb::Ultimate) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -328,6 +331,9 @@ namespace
 
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
+
+	/** 大招（2.0 落地 B9-7）的结果 → 指令结果 */
+	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(TEXT("Command.UltimateRefused"))); }
 
 	/** 神战（2.0 落地 B9-5）的结果 → 指令结果（码 = 英文 Id） */
 	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(TEXT("Command.GodWarRefused"))); }
@@ -900,6 +906,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Check(World, ActorOf(C), C.Tile));
 		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::CheckExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
 		{
@@ -1187,6 +1194,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Cast(World, ActorOf(C), C.Tile));
 		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::StartExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 撤回
 			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));

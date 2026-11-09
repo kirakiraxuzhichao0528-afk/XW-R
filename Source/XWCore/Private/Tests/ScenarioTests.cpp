@@ -3502,6 +3502,11 @@ namespace XWScenario
 			// 一格现在的地貌、楼（2.0 落地 B8b）：{"Check":"Tile","Tile":[列,行],"Feature":"VolcanicSoil","Building":"Shrine"}；Building 写 None = 没有楼
 			const int32 T = TileAt(Run, S, TEXT("Tile"));
 			FString Text;
+			if (S.TryGetStringField(TEXT("Terrain"), Text))   // 地形（大招改地形，2.0 落地 B9-7）："Terrain":"Ocean"
+			{
+				const FString Got = GetTerrainId(Run.World.GetMap().GetTile(T).Terrain);
+				if (Got != Text) { Run.Fail(Index, FString::Printf(TEXT("terrain expected %s, got %s"), *Text, *Got)); }
+			}
 			if (S.TryGetStringField(TEXT("Feature"), Text))
 			{
 				const FString Got = GetFeatureId(Run.World.GetMap().GetTile(T).Feature);

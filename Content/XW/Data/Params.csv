@@ -479,6 +479,10 @@ StarBattle,ReturnRadius,3,神战打完，带子里的人放回神落地那一格
 Expedition,ShubCost,4000,远征莎布花主角个人账多少神性（占位，比一次大招多一倍；B9-9）
 Expedition,MaxTeam,8,远征莎布穿门的编队最多几人
 Expedition,RequireAdamAndYog,1,编队里必须有亚当（血脉牵引）和主角（开门）：1 = 两人都得在（用户 11-08 照甲）
+Ultimate,MaddenDeathPct,50,黄印：范围里几成的人自相残杀而死（百分数），其余恐惧到顶（B9-7，占位）
+Ultimate,AmbitionLine,70,规则兜底：倾向「野心」到这么多（0 ~ 100）的准神会主动对开战的国放大招；心境到线（劣势功能失控）的也会（B9-8）
+Ultimate,BesiegeRadius,2,谨慎的准神只在亡国关头放：本国只剩首都，且首都几格内站着开战国的人（B9-8）
+Ultimate,FrenzyMoodLine,60,心境「绝望」「恐惧」「愤怒」任一到这么多算疯乱（同 AIRules 的 GripMoodLine），疯乱的准神也会主动放大招（B9-8）
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

@@ -47,6 +47,7 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::GodWarFailed:     return XWText::Ptr(TEXT("Enum.EChronicleKind.GodWarFailed"));
 	case EChronicleKind::ShubSlain:        return XWText::Ptr(TEXT("Enum.EChronicleKind.ShubSlain"));
 	case EChronicleKind::ShubExpeditionLost: return XWText::Ptr(TEXT("Enum.EChronicleKind.ShubExpeditionLost"));
+	case EChronicleKind::UltimateCast:     return XWText::Ptr(TEXT("Enum.EChronicleKind.UltimateCast"));
 	case EChronicleKind::InstitutionFounded: return XWText::Ptr(TEXT("Enum.EChronicleKind.InstitutionFounded"));
 	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
 	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
@@ -103,6 +104,7 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::GodWarFailed: return TEXT("GodWarFailed");
 	case EChronicleKind::ShubSlain: return TEXT("ShubSlain");
 	case EChronicleKind::ShubExpeditionLost: return TEXT("ShubExpeditionLost");
+	case EChronicleKind::UltimateCast: return TEXT("UltimateCast");
 	case EChronicleKind::InstitutionFounded: return TEXT("InstitutionFounded");
 	case EChronicleKind::CityRazed: return TEXT("CityRazed");
 	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");

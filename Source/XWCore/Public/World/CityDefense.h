@@ -86,7 +86,7 @@ namespace XWCityDefense
 	 * 摧毁（d3-d）：只有占下的那一回合、首都不能。城里的人全部变成无文明的人，站到附近空格
 	 * （从城周围往外最多 5 圈，找不到就算死亡）；城库的东西掉在市中心；区域拆掉，城删除。
 	 */
-	XWCORE_API ERazeResult Raze(FXWWorld& World, FCityHandle City);
+	XWCORE_API ERazeResult Raze(FXWWorld& World, FCityHandle City, bool bForce = false);   // bForce：大招毁城，不看「刚攻下」「首都」（2.0 落地 B9-7）
 
 	/** 摧毁的检查（不改世界；`Raze` 先调它，AI 第 b3 步抽出来） */
 	XWCORE_API ERazeResult CanRaze(const FXWWorld& World, FCityHandle City);

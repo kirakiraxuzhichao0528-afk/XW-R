@@ -97,6 +97,7 @@ enum class EChronicleKind : uint8
 	GodWarFailed,      // 神战没打下（B9-5）：同上
 	ShubSlain,         // 远征莎布赢了，结局（B9-9、B9-10）：Civ、主角名 = 主角、Count = 几人
 	ShubExpeditionLost, // 远征莎布输了，去的人都死（B9-9）：同上
+	UltimateCast,      // 准神放了大招（B9-7）：Person、Civ、主角名 = 放的人、对方名 = 大招名、Tile、Count = 范围里几人
 	InstitutionFounded, // 立机构（2.0 落地 B7-2）：Civ、Id = 机构、对方名 = 机构名；Count 1 = 接替了旧机构，主角名 = 旧机构名
 
 	Num

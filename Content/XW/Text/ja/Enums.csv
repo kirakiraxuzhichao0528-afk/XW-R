@@ -930,6 +930,8 @@ Enum.EChronicleKind.OuterSlain,神戦の勝利
 Enum.EChronicleKind.GodWarFailed,神戦の失敗
 Enum.EChronicleKind.ShubSlain,シュブ＝ニグラス討滅
 Enum.EChronicleKind.ShubExpeditionLost,シュブ＝ニグラス遠征の失敗
+Enum.EChronicleKind.UltimateCast,大技の発動
+Enum.ECommandVerb.Ultimate,大技を放つ
 Enum.ECommandVerb.ShubExpedition,シュブ＝ニグラス遠征
 Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神戦

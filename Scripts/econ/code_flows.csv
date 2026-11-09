@@ -273,6 +273,7 @@ XWCore/Private/World/Tastes.cpp,XWNetwork::Add,Dislike,Dislike
 XWCore/Private/World/Tastes.cpp,XWNetwork::Add,Gratitude,Gratitude
 XWCore/Private/World/Tastes.cpp,XWNetwork::AddCount,GiftedAppeasement,GiftedAppeasement
 XWCore/Private/World/Territory.cpp,XWNetwork::SetLabel,?,
+XWCore/Private/World/Ultimates.cpp,XWNetwork::Add,Terror,Ultimate
 XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Maintenance,Maintenance
 XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Upkeep,Upkeep
 XWCore/Private/World/YogAbilities.cpp,XWHoldings::Spend,YogAbility,YogAbility

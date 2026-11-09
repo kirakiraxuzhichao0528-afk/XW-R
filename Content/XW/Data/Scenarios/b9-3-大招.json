@@ -1,0 +1,52 @@
+{
+ "Name": "b9-3 大招（2.0 落地 B9-6 ~ B9-8，用户 11-07 批）：甲国（达贡）的准神对乙城放「沉渊」：方圆三格陆地变大洋、乙城毁掉、站在那里的乙兵淹死；他的神性上限从 3000 扣到 1000，再放就不够；乙国对甲国记了一笔大怨。乙国（伊塔库亚）的准神放「冰风」：那一片变雪原、站着的人冻死。丙国（伊格）的准神放「蛇化」：站着的人化为蛇人，原地出一只蛇人。凡人放不了大招。万门归一还没做（B9-6b）",
+ "Systems": ["YOG.OuterGods", "LAND.City"],
+ "Civs": 3,
+ "Peace": true,
+ "CivGods": { "0": "Path.Deep", "1": "Path.Wind", "2": "Path.Scale" },
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [8, 8] },
+  { "Name": "乙城", "Civ": 1, "Tile": [30, 8] },
+  { "Name": "丙城", "Civ": 2, "Tile": [30, 20] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "甲神", "Civ": 0, "Faith": 0, "Tile": [10, 8] },
+  { "Id": "乙神", "Civ": 1, "Faith": 1, "Tile": [26, 12] },
+  { "Id": "丙神", "Civ": 2, "Faith": 2, "Tile": [26, 20] },
+  { "Id": "甲凡人", "Civ": 0, "Tile": [10, 9] },
+  { "Id": "乙兵", "Civ": 1, "Tile": [31, 9] },
+  { "Id": "丙兵", "Civ": 2, "Tile": [12, 20] },
+  { "Id": "甲兵", "Civ": 0, "Tile": [20, 23] }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "Promoted", "Who": "甲神", "Rank": "QuasiGod" },
+  { "Do": "Promoted", "Who": "乙神", "Rank": "QuasiGod" },
+  { "Do": "Promoted", "Who": "丙神", "Rank": "QuasiGod" },
+  { "Do": "SetCap", "Who": "甲神", "Value": 3000 },
+  { "Do": "SetCap", "Who": "乙神", "Value": 3000 },
+  { "Do": "SetCap", "Who": "丙神", "Value": 3000 },
+  { "Do": "Cmd", "Who": "甲凡人", "Verb": "Ultimate", "Tile": [30, 8], "Expect": "NotQuasiGod" },
+  { "Do": "Cmd", "Who": "甲神", "Verb": "Ultimate", "Tile": [30, 8], "Expect": "Ok" },
+  { "Check": "Tile", "Tile": [30, 8], "Terrain": "Ocean" },
+  { "Check": "Tile", "Tile": [31, 9], "Terrain": "Ocean" },
+  { "Check": "City", "City": "乙城", "Exists": false },
+  { "Check": "Dead", "Who": "乙兵" },
+  { "Check": "Cap", "Who": "甲神", "Is": 1000 },
+  { "Do": "Cmd", "Who": "甲神", "Verb": "Ultimate", "Tile": [30, 20], "Expect": "NoDivinity" },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Grievance", "Below": -50 },
+  { "Check": "Chronicle", "Kind": "UltimateCast", "Count": 1 },
+  { "Do": "Cmd", "Who": "乙神", "Verb": "Ultimate", "Tile": [12, 20], "Expect": "Ok" },
+  { "Check": "Tile", "Tile": [12, 20], "Terrain": "Snow" },
+  { "Check": "Dead", "Who": "丙兵" },
+  { "Do": "Cmd", "Who": "丙神", "Verb": "Ultimate", "Tile": [20, 23], "Expect": "Ok" },
+  { "Check": "Dead", "Who": "甲兵" },
+  { "Check": "Monster", "Tile": [20, 23], "Is": true },
+  { "Check": "Chronicle", "Kind": "UltimateCast", "Count": 3 }
+ ]
+}

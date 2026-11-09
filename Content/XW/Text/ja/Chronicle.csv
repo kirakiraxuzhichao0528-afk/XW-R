@@ -63,6 +63,7 @@ ChronicleText.OuterSlain,第 {Turn} ターン、{Other}の {Count} 人が星空�
 ChronicleText.GodWarFailed,第 {Turn} ターン、{Other}の {Count} 人が星空へ飛んだが、{Subject}を討てなかった。
 ChronicleText.ShubSlain,第 {Turn} ターン、{Subject}は {Count} 人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。もう新たな外なる神は来ない。
 ChronicleText.ShubExpeditionLost,第 {Turn} ターン、{Subject}は {Count} 人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
+ChronicleText.UltimateCast,第 {Turn} ターン、{Subject}が{Other}を放った。周囲三マスは永遠に姿を変えた。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
 ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。

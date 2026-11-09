@@ -308,6 +308,7 @@
 | `XWCore:World/TilePalette` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:World/TileTypes` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:World/TradeRoutes` | [LAND.Trade](ECON/商路与集市.md) |
+| `XWCore:World/Ultimates` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/UnitActions` | [LAND.Improvements](ECON/改良.md) |
 | `XWCore:World/Wonders` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `XWCore:World/WorldEvents` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
@@ -417,6 +418,7 @@
 | `Data/TerrainYields.csv` | [LAND.Yields](ECON/产出.md) |
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
+| `Data/Ultimates.csv` | [YOG.OuterGods](GODS/外神.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](GROWTH/星位图.md) |
 | `Data/WarGoals.csv` | [LAND.Diplomacy](NATIONS/外交.md) |
 | `Data/WarReasons.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |

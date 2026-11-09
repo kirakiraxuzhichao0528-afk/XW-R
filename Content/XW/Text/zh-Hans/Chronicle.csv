@@ -65,6 +65,7 @@ ChronicleText.OuterSlain,第 {Turn} 年，{Other}的 {Count} 人飞上星空，�
 ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空，没能打下{Subject}。
 ChronicleText.ShubSlain,第 {Turn} 年，{Subject}带着 {Count} 人穿过门，在星空里终结了莎布·尼古拉丝：从此不再有新的外神。
 ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门去找莎布·尼古拉丝，没有一个人回来。
+ChronicleText.UltimateCast,第 {Turn} 年，{Subject}放出了{Other}：方圆三格永远变了样。
 ChronicleText.OracleDealt,第 {Turn} 年，{Subject}向「{Civ}」降下神谕{Other}。
 ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕{Other}。
 ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。
