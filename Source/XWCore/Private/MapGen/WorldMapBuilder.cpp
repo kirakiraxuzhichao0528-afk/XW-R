@@ -125,6 +125,15 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 		}
 	}
 	OutResult.ContinentSizes = Context.ContinentSizes;
+
+	// 离板块边界多近（B8b-1）
+	if (Context.HexPlateProximity.Num() == OutResult.Map.GetTileCount())
+	{
+		for (int32 TileIndex = 0; TileIndex < Context.HexPlateProximity.Num(); ++TileIndex)
+		{
+			OutResult.Map.SetPlateProximity(TileIndex, Context.HexPlateProximity[TileIndex]);
+		}
+	}
 }
 
 } // namespace XWWorldMapBuilder

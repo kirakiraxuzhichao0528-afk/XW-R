@@ -131,6 +131,9 @@ public:
 	/** Pass 7 产出：地貌 */
 	TArray<EFeatureType> HexFeature;
 
+	/** 地质 Pass 产出：每格离板块边界多近（0 ~ 255，留到地图上给地震读，2.0 落地 B8b-1） */
+	TArray<uint8> HexPlateProximity;
+
 	/**
 	 * Pass 8 产出：河流。低 6 位对应 EHexDirection 的 6 条边。
 	 * 布局与 FTile::RiverEdges 一致，M0.3e 转写进 FWorldMap 时可直接搬。

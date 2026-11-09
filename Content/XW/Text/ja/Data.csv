@@ -1032,6 +1032,9 @@ RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,王が甘言を賞するのを見た
 Disasters.Flood.Name,洪水
 Disasters.Drought.Name,干ばつ
+Disasters.Volcano.Name,噴火
+Disasters.Quake.Name,地震
+Disasters.Fire.Name,火災
 ModifierEffects.DivinityCapPct.Name,神性の上限
 RelationKinds.Lust.Name,情欲
 RelationKinds.Soulmate.Name,最愛

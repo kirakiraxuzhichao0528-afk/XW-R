@@ -11,6 +11,8 @@ void FWorldMap::Initialize(int32 InWidth, int32 InHeight)
 	Tiles.SetNum(Grid.GetTileCount());
 	Terraces.Reset();
 	Terraces.SetNum(Grid.GetTileCount());
+	PlateProximity.Reset();
+	PlateProximity.SetNumZeroed(Grid.GetTileCount());
 	ConstructedWonders.Reset();
 
 	PendingFlags.Reset();
@@ -321,6 +323,9 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 			if (Ar.IsLoading()) { Map.ConstructedWonders.Add(Tile, Id); }
 		}
 	}
+
+	// 2.0 落地 B8b-1：离板块边界多近（地震读）
+	for (uint8& Near : Map.PlateProximity) { Ar << Near; }
 
 	return Ar;
 }

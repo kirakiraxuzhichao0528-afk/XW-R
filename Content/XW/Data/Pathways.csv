@@ -5,11 +5,11 @@
 Id,Strength,Endurance,Intelligence,Agility,PrimaryCount,Divinity,NoGod,FounderTerrain,HomeTerrains,HomeFeatures,HomeElevations,WalkOn,WalkScope,YieldBonus,DisasterHalf,Succession
 Path.Yog,0.35,0.10,0.35,0.20,2,,,,,,,,,,,Protagonist
 Path.Slumber,0.10,0.20,0.55,0.15,1,6600,,Coast,Ocean,,,Coast | Ocean,OwnUntilWading,Culture,Flood,Divine
-Path.Yellow,0.40,0.10,0.20,0.30,2,6600,,Plains,,,Mountains,Mountains,OwnTerritory,Science,,Hereditary
+Path.Yellow,0.40,0.10,0.20,0.30,2,6600,,Plains,,,Mountains,Mountains,OwnTerritory,Science,Quake,Hereditary
 Path.Deep,0.30,0.40,0.20,0.10,2,6000,,Coast | Reef,Coast | Lake,,,,,Food,Flood,Hereditary
 Path.Wind,0.25,0.10,0.15,0.50,1,6300,,Tundra | Snow | Ice,Tundra | Snow,Ice,,,,Production,,Election
-Path.Ember,0.20,0.10,0.40,0.30,2,6300,,Desert | Volcano,Desert,Volcano | VolcanicSoil,,,,Production,,Abdication
+Path.Ember,0.20,0.10,0.40,0.30,2,6300,,Desert | Volcano,Desert,Volcano | VolcanicSoil,,,,Production,Volcano,Abdication
 Path.Torpor,0.15,0.55,0.20,0.10,1,6300,Yes,,,,,,,,,Election
-Path.Scale,0.20,0.35,0.15,0.30,2,6000,,Rainforest | Marsh,,Rainforest | Marsh,,,,Food,,Election
+Path.Scale,0.20,0.35,0.15,0.30,2,6000,,Rainforest | Marsh,,Rainforest | Marsh,,,,Food,Fire,Election
 Path.Gaze,0.10,0.30,0.40,0.20,2,6000,Yes,,,,,,,,,Election
 Path.Shub,0.20,0.40,0.20,0.20,1,,Yes,,,,,,,,,Election

@@ -87,6 +87,10 @@ public:
 	}
 	void SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace);
 
+	/** 离板块边界多近（0 远 ~ 255 正在边界上；地图生成写，地震读，2.0 落地 B8b-1）。与 Tiles 平行，不加宽 `FTile` */
+	uint8 GetPlateProximity(int32 TileIndex) const { return PlateProximity.IsValidIndex(TileIndex) ? PlateProximity[TileIndex] : 0; }
+	void SetPlateProximity(int32 TileIndex, uint8 Value) { if (PlateProximity.IsValidIndex(TileIndex)) { PlateProximity[TileIndex] = Value; } }
+
 	/**
 	 * 构筑神迹占的格（2026-09-26，ER-6-9）。稀疏表：只存有神迹的格。
 	 *
@@ -154,6 +158,9 @@ private:
 
 	/** 与 Tiles 平行：高度层与坡。见 `FTileTerrace` */
 	TArray<FTileTerrace> Terraces;
+
+	/** 与 Tiles 平行：离板块边界多近（B8b-1） */
+	TArray<uint8> PlateProximity;
 
 	/** 构筑神迹：格 → 神迹 Id（稀疏） */
 	TMap<int32, FName> ConstructedWonders;

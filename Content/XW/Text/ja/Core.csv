@@ -519,7 +519,7 @@ Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
 Rule.Why.Plan,築城計画どおり：{Item}
 Rule.Why.Worked,（耕作中）
-Rule.Why.DisasterRisk,；この都市は洪水か旱魃が起きやすく、減災を加点
+Rule.Why.DisasterRisk,；この都市は天災（洪水・旱魃・噴火・地震・火災）が起きやすく、減災を加点
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（滅びた文明）
 Story.Value.No,いいえ
@@ -728,3 +728,9 @@ Dialogue.Reply.Soothe.2.Said,そのお言葉だけで十分です。
 Dialogue.Reply.Soothe.2.Inner,覚えていてくれたのか。
 Command.BadWarGoal,この戦争目標は今は出せない
 Rule.Why.GoalReached,戦果が戦争目標に届いた。兵を引いて和議に入る
+Memo.Disaster.Kind.Volcano,噴火
+Memo.Disaster.Kind.Quake,地震
+Memo.Disaster.Kind.Fire,火災
+Memo.Disaster.Loss.Volcano,山から火の灰が降り、畑の仕事場がだいぶやられました。近くの家の者は逃げ遅れました。
+Memo.Disaster.Loss.Quake,大地が揺れ、家が何軒か崩れて死人が出ました。
+Memo.Disaster.Loss.Fire,林と草地が一面焼け、そこの仕事場はすべて失われました。

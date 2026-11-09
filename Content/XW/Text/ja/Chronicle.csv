@@ -66,8 +66,8 @@ ChronicleText.Preached,第 {Turn} ターン、「{Civ}」の{Subject}は都市�
 ChronicleText.Disaster,第 {Turn} ターン、「{Civ}」の都市「{Subject}」が天災に見舞われた。
 ChronicleText.Disaster.0,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で洪水が起きた。
 ChronicleText.Disaster.1,第 {Turn} ターン、「{Civ}」の都市「{Subject}」が干ばつに見舞われた。
-ChronicleText.Disaster.2,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で疫病が流行った。
-ChronicleText.Disaster.3,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で大疫病が流行った。
+ChronicleText.Disaster.2,第 {Turn} ターン、「{Civ}」の都市「{Subject}」の近くで火山が噴火した。
+ChronicleText.Disaster.3,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で地震が起きた。
 ChronicleText.Married,第 {Turn} ターン、「{Civ}」の{Subject}が{Other}と結婚した。
 ChronicleText.Married.1,第 {Turn} ターン、「{Civ}」の{Subject}が勅命により{Other}と結婚した。
 ChronicleText.Divorced,第 {Turn} ターン、「{Civ}」の{Subject}が{Other}と離縁した。
@@ -81,4 +81,5 @@ ChronicleText.ElderAscended,第 {Turn} ターン、旧支配者{Subject}が旧�
 ChronicleText.Cherished,第 {Turn} ターン、「{Civ}」の{Subject}が死に、{Count} 人がその死を悼んだ。
 ChronicleText.Auction,第 {Turn} ターン、「{Subject}」の競売会が開かれ、{Count} 点が落札された。{Other}
 ChronicleText.Auction.0,第 {Turn} ターン、「{Subject}」の競売会が開かれたが、一点も落札されなかった。
+ChronicleText.Disaster.4,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で大火が起きた。
 Chronicle.AuctionTop,最高値は「{Item}」で、{Buyer}が金貨 {Gold} で落札した。

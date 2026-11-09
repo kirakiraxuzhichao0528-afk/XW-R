@@ -192,6 +192,18 @@ bool FDistrictRegistry::Upgrade(FDistrictHandle Handle)
 	return true;
 }
 
+bool FDistrictRegistry::Downgrade(FDistrictHandle Handle)
+{
+	FDistrict* District = Districts.Find(Handle);
+	if (!District) { return false; }
+	const int32 Level = District->GetLevel();
+	const FBuildingDef* Prev = Level > 1 ? XWBuilding::FindLevel(District->GetLine(), Level - 1) : nullptr;
+	if (!Prev) { return RemoveDistrict(Handle); }
+	District->Building = Prev->Id;
+	while (District->Workers.Num() > Prev->WorkerSlots) { District->Workers.Pop(); }
+	return true;
+}
+
 void FDistrictRegistry::RebuildTileIndex()
 {
 	TileToDistrict.Reset();

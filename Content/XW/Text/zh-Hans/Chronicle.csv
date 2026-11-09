@@ -68,8 +68,8 @@ ChronicleText.Preached,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}�
 ChronicleText.Disaster,第 {Turn} 年，「{Civ}」的城「{Subject}」遭了天灾。
 ChronicleText.Disaster.0,第 {Turn} 年，「{Civ}」的城「{Subject}」发了洪水。
 ChronicleText.Disaster.1,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了旱灾。
-ChronicleText.Disaster.2,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了瘟疫。
-ChronicleText.Disaster.3,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了大瘟疫。
+ChronicleText.Disaster.2,第 {Turn} 年，「{Civ}」的城「{Subject}」附近火山喷发。
+ChronicleText.Disaster.3,第 {Turn} 年，「{Civ}」的城「{Subject}」地震了。
 ChronicleText.Married,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结为夫妻。
 ChronicleText.Married.1,第 {Turn} 年，「{Civ}」的{Subject}奉王命与{Other}成婚。
 ChronicleText.Divorced,第 {Turn} 年，「{Civ}」的{Subject}与{Other}离异。
@@ -83,4 +83,5 @@ ChronicleText.ElderAscended,第 {Turn} 年，旧日支配者{Subject}成了古�
 ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
 ChronicleText.Auction,第 {Turn} 年，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
 ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，一件也没有成交。
+ChronicleText.Disaster.4,第 {Turn} 年，「{Civ}」的城「{Subject}」起了大火。
 Chronicle.AuctionTop,最贵的是「{Item}」，{Buyer}以 {Gold} 金币买下。

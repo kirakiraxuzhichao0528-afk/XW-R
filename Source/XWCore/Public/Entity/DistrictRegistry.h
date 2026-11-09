@@ -84,6 +84,9 @@ public:
 	/** 原地升到下一级；到顶了返回 false。工作位变少时撤下超编的人 */
 	bool Upgrade(FDistrictHandle Handle);
 
+	/** 降一级（灾害毁楼，2.0 落地 B8b：一级的拆掉）；超出工作位的人出来。返回降了没有 */
+	bool Downgrade(FDistrictHandle Handle);
+
 	/** 城里有没有带这个标签的楼（每格按现在这一级） */
 	bool CityHasBuildingTag(FCityHandle City, FName Tag) const;
 

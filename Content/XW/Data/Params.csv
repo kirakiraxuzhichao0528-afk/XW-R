@@ -706,6 +706,34 @@ Disaster,DroughtFood,4,旱灾：有人耕、食物至少 1 的陆地格食物 �
 Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
 Disaster,ReliefDroughtGold,8,估赈济：旱灾每格每回合缺的粮折金（2.0 落地 B0：一回合一年，原 2，×4）
+Disaster,MajorChance,0.2,2.0 落地 B8b（占位）：灾害掷中以后几成是大的（用户 11-06 定约五分之一）
+Disaster,FloodPillageChanceMajor,0.75,大洪水：受淹格的改良被毁的几率
+Disaster,FloodDeathsMajor,2,大洪水：死几个凡人（按没护着的受淹格占几成折）
+Disaster,FertileFoodMajor,8,大洪水过后沃土每格有人耕加多少粮
+Disaster,FertileYearsMajor,3,大洪水过后沃土几年
+Disaster,VolcanoEruptChance,0.5,火山：活跃的每年喷发的几率（喷完静下来；静的变活跃的几率在 Disasters.csv）
+Disaster,VolcanoPillageChance,0.8,火山喷发：波及格（小一格、大两格）上的改良被毁的几率
+Disaster,VolcanoBuildingChance,0.5,大的火山喷发：波及格上的楼降一级的几率（一级的拆掉）
+Disaster,VolcanoDeaths,2,火山喷发：城心在波及范围外一格内的城死几个凡人
+Disaster,VolcanoDeathsMajor,5,大的火山喷发：同上
+Disaster,VolcanicSoilChance,0.3,火山喷发：波及的空地变火山土的几率（长期多粮多产）
+Disaster,QuakeMinProximity,150,地震：城心离板块边界至少多近才会遇到（0 远 ~ 255 正在边界上）
+Disaster,QuakePillageChance,0.2,地震：城里每块改良被毁的几率
+Disaster,QuakeBuildingChance,0.1,地震：城里每栋楼降一级的几率（一级的拆掉）
+Disaster,QuakeBuildingChanceMajor,0.3,大地震：同上；城墙线必降一级
+Disaster,QuakeDeaths,2,地震：死几个凡人
+Disaster,QuakeDeathsMajor,6,大地震：死几个凡人
+Disaster,QuakeOreYears,3,地震过后矿藏露出几年
+Disaster,QuakeOreProduction,4,矿藏露出：每座有人干活的矿场多多少生产
+Disaster,FireDeaths,1,火灾：死几个凡人
+Disaster,FireDeathsMajor,3,大火（蔓延到相邻一圈林地草原）：死几个凡人
+Disaster,BurntYears,3,火烧过的地几年里有人耕多粮（焦土）
+Disaster,BurntFood,4,焦土：每格有人耕加多少粮
+Disaster,FireGuardRadius,2,林场的起火几率减（FireChancePct）在几格内算
+Disaster,GeothermalFissureChance,0.1,地震、火山喷完露出地热裂隙的几率
+Disaster,TerrorPerDeath,3,灾害每死一个人，同城活着的人恐惧加多少
+Disaster,ReliefBuildingGold,60,估赈济：每降一级的楼折金
+Disaster,ReliefDeathGold,10,估赈济：每死一个人折金
 Romance,LustPerYear,15.0,情爱与羁绊（第一版落地 L6）：情欲 —— 同城、被吸引、合拍度到 LustNeedAffinity 的两人之间每年涨这个 × 性格「贪」
 Romance,LustNeedAffinity,0.2,情欲：合拍度要到这个
 Romance,ChildLustLine,30,生孩子：父亲除了配偶、恋人，也可以是彼此情欲都到这里的人（2.0 落地 B1-12，世界构造第七节；占位）

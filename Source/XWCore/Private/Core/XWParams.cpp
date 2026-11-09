@@ -579,6 +579,35 @@ namespace
 		V.Field(TEXT("ReliefRepairGold"), P.ReliefRepairGold);
 		V.Field(TEXT("ReliefFoodGold"), P.ReliefFoodGold);
 		V.Field(TEXT("ReliefDroughtGold"), P.ReliefDroughtGold);
+		// 2.0 落地 B8b
+		V.Field(TEXT("MajorChance"), P.MajorChance);
+		V.Field(TEXT("FloodPillageChanceMajor"), P.FloodPillageChanceMajor);
+		V.Field(TEXT("FloodDeathsMajor"), P.FloodDeathsMajor);
+		V.Field(TEXT("FertileFoodMajor"), P.FertileFoodMajor);
+		V.Field(TEXT("FertileYearsMajor"), P.FertileYearsMajor);
+		V.Field(TEXT("VolcanoEruptChance"), P.VolcanoEruptChance);
+		V.Field(TEXT("VolcanoPillageChance"), P.VolcanoPillageChance);
+		V.Field(TEXT("VolcanoBuildingChance"), P.VolcanoBuildingChance);
+		V.Field(TEXT("VolcanoDeaths"), P.VolcanoDeaths);
+		V.Field(TEXT("VolcanoDeathsMajor"), P.VolcanoDeathsMajor);
+		V.Field(TEXT("VolcanicSoilChance"), P.VolcanicSoilChance);
+		V.Field(TEXT("QuakeMinProximity"), P.QuakeMinProximity);
+		V.Field(TEXT("QuakePillageChance"), P.QuakePillageChance);
+		V.Field(TEXT("QuakeBuildingChance"), P.QuakeBuildingChance);
+		V.Field(TEXT("QuakeBuildingChanceMajor"), P.QuakeBuildingChanceMajor);
+		V.Field(TEXT("QuakeDeaths"), P.QuakeDeaths);
+		V.Field(TEXT("QuakeDeathsMajor"), P.QuakeDeathsMajor);
+		V.Field(TEXT("QuakeOreYears"), P.QuakeOreYears);
+		V.Field(TEXT("QuakeOreProduction"), P.QuakeOreProduction);
+		V.Field(TEXT("FireDeaths"), P.FireDeaths);
+		V.Field(TEXT("FireDeathsMajor"), P.FireDeathsMajor);
+		V.Field(TEXT("BurntYears"), P.BurntYears);
+		V.Field(TEXT("BurntFood"), P.BurntFood);
+		V.Field(TEXT("FireGuardRadius"), P.FireGuardRadius);
+		V.Field(TEXT("GeothermalFissureChance"), P.GeothermalFissureChance);
+		V.Field(TEXT("TerrorPerDeath"), P.TerrorPerDeath);
+		V.Field(TEXT("ReliefBuildingGold"), P.ReliefBuildingGold);
+		V.Field(TEXT("ReliefDeathGold"), P.ReliefDeathGold);
 	}
 
 	void Visit(FFactionParams& P, FXWParamVisitor& V)

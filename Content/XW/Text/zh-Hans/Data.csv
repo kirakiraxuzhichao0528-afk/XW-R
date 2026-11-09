@@ -1123,6 +1123,9 @@ RelationKinds.Eyes.Name,密探
 RelationCounters.FlatteryPaid.Name,见王赏好话
 Disasters.Flood.Name,洪水
 Disasters.Drought.Name,旱灾
+Disasters.Volcano.Name,火山喷发
+Disasters.Quake.Name,地震
+Disasters.Fire.Name,火灾
 ModifierEffects.DivinityCapPct.Name,神性上限
 RelationKinds.Lust.Name,情欲
 RelationKinds.Soulmate.Name,挚爱

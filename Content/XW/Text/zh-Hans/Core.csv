@@ -559,7 +559,7 @@ Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
 Rule.Why.Plan,按建城规划：{Item}
 Rule.Why.Worked,（正在劳作）
-Rule.Why.DisasterRisk,；这座城常闹洪水或旱灾，减灾另加分
+Rule.Why.DisasterRisk,；这座城常闹天灾（洪水、旱灾、火山、地震、火灾），减灾另加分
 
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（已覆灭的文明）
@@ -730,12 +730,14 @@ Memo.Disaster.Inner.True,这回是真伤了元气。
 Memo.Disaster.Inner.Concealed,其实损失不小，说重了怕王怪我没防住。
 Memo.Disaster.Kind.Flood,洪水
 Memo.Disaster.Kind.Drought,旱灾
-Memo.Disaster.Kind.Plague,瘟疫
-Memo.Disaster.Kind.PlagueHeavy,大瘟疫
 Memo.Disaster.Loss.Flood,河边的田冲毁了不少，仓里的粮也泡了一半。
 Memo.Disaster.Loss.Drought,地里干得裂了口，这几季收成要少。
-Memo.Disaster.Loss.Plague,城里病倒了一片，人心惶惶。
-Memo.Disaster.Loss.PlagueHeavy,城里病倒了一大片，老人孩子死了好些。
+Memo.Disaster.Kind.Volcano,火山喷发
+Memo.Disaster.Kind.Quake,地震
+Memo.Disaster.Kind.Fire,火灾
+Memo.Disaster.Loss.Volcano,山那边落了一片火灰，地里的活计毁了不少，挨得近的人家没逃出来。
+Memo.Disaster.Loss.Quake,地动了一场，房子塌了几处，压死了人。
+Memo.Disaster.Loss.Fire,林子和草场烧了一片，上面的活计都没了。
 Memo.ReliefRequest.Said,{Speaker}请示：{City}遭了{Disaster}，{Ask}
 Memo.ReliefRequest.Inner.True,不赶紧救，城里的人撑不下去。
 Memo.ReliefRequest.Ask.Subsidize,求王从国库拨 {Gold} 金币赈济。

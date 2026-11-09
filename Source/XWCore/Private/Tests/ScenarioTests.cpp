@@ -2280,11 +2280,14 @@ namespace XWScenario
 		auto KindAt = [&S](EDisasterKind& Out) { return XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetDisasterKindId, Out); };
 		if (Do == TEXT("Disaster"))
 		{
-			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Flood","Expect":true}（Expect = 成不成，默认成）
+			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Flood","Expect":true,"Major":false}（Expect = 成不成，默认成；Major = 固定了掷值时是不是大的，默认小，2.0 落地 B8b）
 			EDisasterKind Kind = EDisasterKind::Num;
 			if (!KindAt(Kind)) { Run.Fail(Index, TEXT("unknown disaster kind")); return true; }
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Expect"), bWant);
+			bool bMajor = false;
+			S.TryGetBoolField(TEXT("Major"), bMajor);
+			Run.World.DebugDisasterMajor = bMajor ? 1 : 0;
 			if (XWDisasters::Strike(Run.World, CityAt(), Kind) != bWant) { Run.Fail(Index, FString::Printf(TEXT("disaster %s expected %s"), GetDisasterKindId(Kind), bWant ? TEXT("to strike") : TEXT("not to strike"))); }
 			return true;
 		}
@@ -3396,6 +3399,25 @@ namespace XWScenario
 				EElevationType Elevation = EElevationType::Num;
 				if (!XWData::FindEnumByName(Text, &GetElevationId, Elevation)) { Run.Fail(Index, TEXT("unknown relief")); return; }
 				Run.World.GetMapMutable().SetElevation(T, Elevation);
+			}
+			int32 Plate = -1;   // 离板块边界多近 0 ~ 255（地震，2.0 落地 B8b）
+			if (S.TryGetNumberField(TEXT("Plate"), Plate)) { Run.World.GetMapMutable().SetPlateProximity(T, (uint8)FMath::Clamp(Plate, 0, 255)); }
+		}
+		else if (Check == TEXT("Tile"))
+		{
+			// 一格现在的地貌、楼（2.0 落地 B8b）：{"Check":"Tile","Tile":[列,行],"Feature":"VolcanicSoil","Building":"Shrine"}；Building 写 None = 没有楼
+			const int32 T = TileAt(Run, S, TEXT("Tile"));
+			FString Text;
+			if (S.TryGetStringField(TEXT("Feature"), Text))
+			{
+				const FString Got = GetFeatureId(Run.World.GetMap().GetTile(T).Feature);
+				if (Got != Text) { Run.Fail(Index, FString::Printf(TEXT("feature expected %s, got %s"), *Text, *Got)); }
+			}
+			if (S.TryGetStringField(TEXT("Building"), Text))
+			{
+				const FDistrict* D = Run.World.GetDistricts().Find(Run.World.GetDistricts().GetDistrictAt(T));
+				const FString Got = D ? D->Building.ToString() : FString(TEXT("None"));
+				if (Got != Text) { Run.Fail(Index, FString::Printf(TEXT("building expected %s, got %s"), *Text, *Got)); }
 			}
 		}
 		else if (Do == TEXT("Work"))
