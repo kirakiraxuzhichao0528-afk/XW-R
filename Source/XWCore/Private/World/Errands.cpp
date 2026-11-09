@@ -592,24 +592,4 @@ bool IsNudged(const FXWWorld& World, int32 Id)
 	return World.Errands.Nudged.Contains(Id);
 }
 
-const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter)
-{
-	TArray<const FRewardPoolRow*> Rows;
-	float Sum = 0.0f;
-	for (const FRewardPoolRow& R : ErrandPools())
-	{
-		const float W = R.Weights[(int32)Grade];
-		if (W <= 0.0f || !R.Tags.ContainsByPredicate([&Tags](FName T) { return Tags.Contains(T); }) || !Filter(R)) { continue; }
-		Rows.Add(&R);
-		Sum += W;
-	}
-	if (Sum <= 0.0f) { return nullptr; }
-	float Pick = World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, Sum);
-	for (const FRewardPoolRow* R : Rows)
-	{
-		Pick -= R->Weights[(int32)Grade];
-		if (Pick <= 0.0f) { return R; }
-	}
-	return Rows.Last();
-}
 }

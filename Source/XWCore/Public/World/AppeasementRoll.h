@@ -60,15 +60,6 @@ namespace XWAppeasement
 	/** 这一档的安抚物凝固多少理性（同 `MakeAtTier` 的表；交易给装备按料估价用，补完 C3e） */
 	XWCORE_API float GetTierStoredReason(EAppeasementTier Tier);
 
-	/**
-	 * 只掷品级 —— 面板与测试要单独看分布时用。
-	 *
-	 *  RarityBoost ⭐ 富矿的倍率：乘在**普通以上**各档的权重上。
-	 *                    ⚠️ 不动普通档 —— 富矿不是"必出好货"，
-	 *                       只是"好货的概率高得多"。
-	 */
-	/** 按难度那一行的权重掷一档品级（`AppeasementTiers.csv`，Row 1 ~ 4，越界取两头；RarityBoost > 1 递进抬高高档，普通档不变） */
-	XWCORE_API EAppeasementTier RollTier(int32 Row, FRandomStream& Stream, float RarityBoost = 1.0f);
 
 	/** 同上，但用给定的 0 ~ 1 的数挑档（场景能固定那一掷：走 `DebugExploreRoll`） */
 	XWCORE_API EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost = 1.0f);

@@ -16,7 +16,6 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/GodRegistry.h"
 #include "World/DivineState.h"
-#include "World/PathwayTraining.h"
 #include "World/DivinityFlow.h"
 #include "World/Items.h"
 #include "World/Holdings.h"

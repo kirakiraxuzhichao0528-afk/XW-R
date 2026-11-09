@@ -638,16 +638,6 @@ Doc.Demo.Report.Inner.True,数目实打实，没什么好瞒的。
 Doc.Demo.Report.Inner.Concealed,其实收上来 {Tribute}，报少了，剩下的我留着。
 Doc.Demo.Report.Inner.Deceived,下面报上来是 {Tribute}，应该没错吧。
 Doc.Demo.Report.EditorInner,改小一点，上面不会知道。
-Boost.Event.Married,本国首次有两个人结婚
-Boost.Event.CivMet,首次遇见他国
-Boost.Event.GovernorAppointed,首次任命首都以外的城主
-Boost.Event.DelegationArrived,本国的使团首次到达他国
-Boost.Event.GodGazed,本国首次有人被神注视
-Boost.Event.PickedUp,本国首次有人在落叶之地拾到物品
-Boost.Event.MemorialSeenThrough,首次用心声看穿一份不实的呈报
-Boost.Event.DefiedForLove,首次有人为了在乎的人抗命
-Boost.Event.Chronicle.CityHeld,首次守住城
-Boost.Event.Chronicle.OracleFulfilled,首次完成本国主神的神谕
 # 奏章的措辞模板（第一版落地 L3c，占位，先只写中文；大模型写文字在 L8b）
 Memo.ErrandProgress.Said,{Speaker}禀报：{Errand}有了进展（已办到 {Amount}）。
 Memo.ErrandProgress.Inner.True,照实报的，接着办。

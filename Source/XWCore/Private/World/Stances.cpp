@@ -232,11 +232,6 @@ float GetFaith(const FXWWorld& World, FPersonHandle Person, FGodHandle God)
 	return God.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Person), FaithKind, FNetNode::Of(God)) : 0.0f;
 }
 
-float GetIdentity(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
-{
-	return Civ.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Person), IdentityKind, FNetNode::Of(Civ)) : 0.0f;
-}
-
 float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason, FPersonHandle By)
 {
 	const FPerson* P = StancePerson(World, Person);

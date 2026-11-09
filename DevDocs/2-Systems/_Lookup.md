@@ -270,7 +270,6 @@
 | `XWCore:World/OuterGods` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/Pacts` | [LAND.Diplomacy](NATIONS/外交.md) |
 | `XWCore:World/Pantheon` | [YOG.Gods](GODS/神.md) |
-| `XWCore:World/PathwayTraining` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:World/PersonaTags` | [BASE.PersonaTags](SOCIETY/角色词条.md) |
 | `XWCore:World/Placement` | [LAND.Improvements](ECON/改良.md) |
 | `XWCore:World/PlayerEvents` | [DRIVE.PlayerEvents](COURT/呈报.md) |

@@ -63,8 +63,6 @@ namespace XWStances
 	/** 他对这位神的信仰度（没有 = 0） */
 	XWCORE_API float GetFaith(const FXWWorld& World, FPersonHandle Person, FGodHandle God);
 
-	/** 他对这个文明的认同（没有 = 0） */
-	XWCORE_API float GetIdentity(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ);
 
 	/**
 	 * 加减对一位神的信仰度（累积型来源，如皈依神启，重做落地 1h）；夹在 0 ~ FaithMax，同一事由并成一条来源。

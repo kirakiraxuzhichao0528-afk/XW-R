@@ -142,11 +142,6 @@ EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost)
 	return EAppeasementTier::Common;
 }
 
-EAppeasementTier RollTier(int32 Row, FRandomStream& Stream, float RarityBoost)
-{
-	return PickTier(Row, Stream.FRand(), RarityBoost);
-}
-
 float GetTierStoredReason(EAppeasementTier Tier)
 {
 	return MakeAtTier(NAME_None, Tier).StoredReason;

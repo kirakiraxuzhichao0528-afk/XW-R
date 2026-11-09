@@ -236,8 +236,6 @@ namespace XWErrands
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
 
-	/** 按评价从奖池抽一行（带这些标签之一、这一档权重 > 0、过了 Filter 的；差事的随机流）。没有能抽的返回空（神谕的奖励用，L5b） */
-	XWCORE_API const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter);
 
 	/** 队长退回授权时扣下几成（私吞，第一版落地 L4-4）：由上交那边登记（`XWRevenue` 按贪率），没登记 = 0 */
 	using FSkimRate = float (*)(const FXWWorld& World, FPersonHandle Leader);
