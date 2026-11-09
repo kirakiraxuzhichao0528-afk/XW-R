@@ -152,11 +152,6 @@ struct FOuterGodParams
 {
 	// --- 逼近 -----------------------------------------------------------
 
-	/** ⭐ 星图距离小于它就算**到达** */
-	float ArrivalDistance = 25.0f;
-
-	/** 每回合朝原点走多远（⏳ 占位） */
-	float BaseApproachPerTurn = 0.6f;
 
 
 	/** ⭐ 场外外神开局撒在这个距离区间里（⏳ 占位；⚠️ 每局随机 → 到达顺序不同） */
@@ -214,6 +209,49 @@ struct FOuterArrivalParams
 {
 	/** 造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300） */
 	float DivinityPerStrength = 1260.0f;
+	/** 外层开口后每隔几年来一位（第一位在开口那年 + 这个数；B9-4） */
+	int32 ArriveEveryYears = 25;
+	/** 表里没写 OmenYears 时，落地前几年有征兆 */
+	int32 OmenYearsDefault = 10;
+	/** 落点：随机一块陆地，离所有首都至少几格（汇总第 35 条） */
+	int32 LandMinCapitalDistance = 8;
+	/** 落点离树根至少几格（树根上是亚当的囚笼） */
+	int32 LandMinTreeDistance = 8;
+	/** 6 位来完、莎布还在就再来一批：每多一批强度乘这么多百分点（汇总第 38 条） */
+	float RoundStrengthPct = 120.0f;
+	/** 绿焰：被烧的城每年毁几栋楼（降一级，一级的拆掉；宫殿不烧） */
+	int32 BurnBuildingsPerYear = 1;
+	/** 绿焰：被烧的城每年死几成凡人（百分数） */
+	float BurnDeathPct = 10.0f;
+	/** 看见真相发疯：城里每个人自己的「恐惧」加多少（民心落到最低一档） */
+	float MadnessTerror = 100.0f;
+	/** 降临的旧日：落在它文明首都几格内（首都没了落在它文明的哪座城旁，没城随机落；B9-2） */
+	int32 OldOneDescendNearCapital = 3;
+	/** 降临的旧日每年祸害：几格以内、几座城（唤醒灾害；自定，B9 总结写明） */
+	int32 OldOneHarmRadius = 4;
+	int32 OldOneHarmPerYear = 2;
+};
+
+/** 外神排队来（存档一段 `OuterArrivals`；2.0 落地 B9-4） */
+struct FOuterArrivals
+{
+	/** 下一位落地的年（回合）；外层还没开口 = INDEX_NONE */
+	int32 NextTurn = INDEX_NONE;
+	/** 下一位是谁（征兆读它） */
+	FGodHandle Next;
+	/** 第几批 */
+	int32 Round = 1;
+	/** 这一位的征兆记过编年史了 */
+	bool bOmenNoted = false;
+
+	friend FArchive& operator<<(FArchive& Ar, FOuterArrivals& S)
+	{
+		Ar << S.NextTurn;
+		Ar << S.Next;
+		Ar << S.Round;
+		Ar << S.bOmenNoted;
+		return Ar;
+	}
 };
 
 namespace XWOuterGods
@@ -223,12 +261,16 @@ namespace XWOuterGods
 	XWCORE_API const FOuterGodDef* FindBeyondDef(FName Id);
 
 	/**
-	 * ⭐⭐ 一回合的逼近结算：场外的神朝原点走，走到了就降临。
-	 *
-	 * ⚠️ 复用**星图距离**（M6.1）—— 没有第二套距离。
-	 * @return 这一回合有几位神**降临**了
+	 * 每回合（一年）：外层开口后排队来（2.0 落地 B9-4）——按星空谱离原点由近到远，每隔 `ArriveEveryYears` 年落一位到随机一块陆地
+	 * （离首都、离树根各几格，外神随机流）；落地前 `OmenYears` 年记一条征兆；6 位轮完再来一批，强度上浮。返回这一年落地了几位
 	 */
-	XWCORE_API int32 TickApproach(FXWWorld& World);
+	XWCORE_API int32 TickArrivals(FXWWorld& World);
+
+	/** 每回合（一年）：在地上的外神（含降临的旧日）祸害周围的城（B9-4） */
+	XWCORE_API void TickHarm(FXWWorld& World);
+
+	/** 让一位在场外的外层外外神现在就落地（排队到了；场景也走这里）。@return 落在哪一格，落不了 INDEX_NONE */
+	XWCORE_API int32 Land(FXWWorld& World, FGodHandle God);
 
 	/**
 	 * ⭐⭐ 屏障这一回合要不要撤（M6.6-R）。
@@ -239,8 +281,6 @@ namespace XWOuterGods
 	 */
 	XWCORE_API bool TickBarrier(FXWWorld& World);
 
-	/** 让一位场外的神降临：挂到天上（`Star`）并投影；交涉 2026-11-07 删（D1-3）。@return 这一回合是否真的到了 */
-	XWCORE_API bool Arrive(FGodHandle God, FXWWorld& World);
 
 	/** 内层还挡着吗 —— 挡着的时候到达的外神一律进 `Star`（落不了地） */
 	XWCORE_API bool IsBarrierUp(const FXWWorld& World);

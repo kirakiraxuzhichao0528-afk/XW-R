@@ -58,7 +58,7 @@ enum class EXWRandom : uint8
 	Faith,
 	/** 规则兜底（AI）的决策 */
 	Rules,
-	/** 外神：交涉 */
+	/** 外神：落点、再来一批的星空谱坐标、绿焰烧哪栋楼与死谁、刷怪的格（2.0 落地 B9-4；原来给交涉用，交涉 2026-11-07 删） */
 	OuterGods,
 	// 保留：已退役（原「人格对抗」，第一版落地 L0 删了）。理由同 RetiredSerenity
 	RetiredPersona,

@@ -1022,6 +1022,10 @@ Enum.EChronicleKind.Auction,拍卖会
 Enum.EChronicleKind.YogMadness,犹格失智
 Enum.EChronicleKind.AzathothWakes,阿撒托斯苏醒
 Enum.EChronicleKind.Unsealed,禁制解开
+Enum.EChronicleKind.OuterOmen,外神的征兆
+Enum.EChronicleKind.OuterLanded,外神落地
+Enum.EChronicleKind.OldOneBound,古神缠住旧日
+Enum.EChronicleKind.OldOneDescended,旧日降临
 Enum.EChronicleKind.InstitutionFounded,设立机构
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋

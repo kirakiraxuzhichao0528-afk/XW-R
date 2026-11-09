@@ -55,6 +55,10 @@ ChronicleText.YogMadness,第 {Turn} ターン、{Subject}の理性が正気の�
 ChronicleText.AzathothWakes,第 {Turn} ターン、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
 ChronicleText.InstitutionFounded,第 {Turn} ターン、「{Civ}」に{Other}が置かれた。
 ChronicleText.Unsealed,第 {Turn} ターン、{Subject}の封印が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
+ChronicleText.OuterOmen,第 {Turn} ターン、空の光の筋が変わった。{Subject}の到来まであと {Count} 年。
+ChronicleText.OuterLanded,第 {Turn} ターン、外なる神{Subject}が大地に降り立った。
+ChronicleText.OldOneBound,第 {Turn} ターン、旧神{Subject}が{Other}を縛りつけた。
+ChronicleText.OldOneDescended,第 {Turn} ターン、旧支配者{Subject}が大地に降臨した。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
 ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。

@@ -3,6 +3,15 @@
 #include "World/OuterGods.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
+#include "Entity/DistrictRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/BuildingTiles.h"
+#include "World/Chronicle.h"
+#include "World/Disasters.h"
+#include "World/Monsters.h"
+#include "World/Network.h"
+#include "World/XWWorld.h"
 #include "Core/XWParams.h"
 #include "World/ReasonPool.h"
 #include "World/Era.h"
@@ -112,15 +121,6 @@ const FOuterGodDef* FindBeyondDef(FName Id)
 }
 
 
-bool Arrive(FGodHandle GodHandle, FXWWorld& World)
-{
-	FGod* God = World.GetGods().Find(GodHandle);
-	if (!God || God->Presence != EGodPresence::Beyond || God->IsBeyondOuter()) { return false; }
-
-	// 屏障立着、撤了都只挂到天上（用户定：神不落地）；交涉 2026-11-07 删（D1-3，世界构造第十三节）
-	God->Presence = EGodPresence::Star;
-	return true;
-}
 
 
 
@@ -132,6 +132,8 @@ bool IsBarrierUp(const FXWWorld& World)
 {
 	return World.YogBarrier.bActive;
 }
+
+namespace { void OnInnerLifted(FXWWorld& World); }
 
 void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth)
 {
@@ -155,6 +157,7 @@ void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth)
 	Entry.SubjectName = GetBarrierLiftReasonName(Reason);
 	Entry.Count = bOuterNow ? 2 : 1;   // 撤了几层
 	XWChronicle::Note(World, MoveTemp(Entry));
+	if (bInnerNow && Reason == EBarrierLiftReason::Time) { OnInnerLifted(World); }   // 古神缠旧日、旧日降临（B9-2；失智那一次世界就结束了）
 }
 
 bool TickBarrier(FXWWorld& World)
@@ -212,53 +215,312 @@ void TickEndings(FXWWorld& World)
 		End(TEXT("AzathothWakes"), EChronicleKind::AzathothWakes, FString());
 	}
 }
-int32 TickApproach(FXWWorld& World)
+namespace
 {
-	const FOuterGodParams& Params = World.OuterGodParams;
+	FRandomStream& OuterRng(FXWWorld& World) { return World.GetRandom(EXWRandom::OuterGods); }
 
-	const float Speed = Params.BaseApproachPerTurn;   // 响动推速 2026-11-07 删（D1-1）
-
-	// ⚠️ 先收集句柄再处理 —— ⭐ `Arrive` 会造人、会改注册表，
-	//    在遍历里改是自找麻烦。⚠️ 按槽位顺序，确定性。
-	TArray<FGodHandle> Handles;
-	World.GetGods().GetAllGods(Handles);
-
-	TArray<FGodHandle> Arriving;
-
-	for (FGodHandle Handle : Handles)
+	/** 能落地的一格：站得上去、不在隐藏带子里 */
+	bool IsLandable(const FXWWorld& World, int32 Tile)
 	{
-		FGod* God = World.GetGods().Find(Handle);
-		if (!God || God->Presence != EGodPresence::Beyond) { continue; }
-		if (!God->IsAlive()) { continue; }
-		if (God->IsBeyondOuter()) { continue; }   // 外层外的外神不走旧的逼近（B9-4 改成外层开口后排队来）
+		return World.GetGrid().IsValidIndex(Tile) && !World.GetMap().IsArenaTile(Tile) && XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams);
+	}
 
-		const float Distance = God->GetPantheonDistance();
-
-		if (Distance <= Params.ArrivalDistance)
+	/** 随机一块陆地，离所有首都至少 `LandMinCapitalDistance`、离树根至少 `LandMinTreeDistance`；凑不到就放宽首都距离 */
+	int32 PickLandTile(FXWWorld& World)
+	{
+		const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<int32> Capitals;
+		World.GetCities().ForEachCity([&Capitals](FCityHandle, const FCity& C) { if (C.bIsCapital && C.CenterTile != INDEX_NONE) { Capitals.Add(C.CenterTile); } });
+		const int32 Root = World.GetGenResult().TreeCenterTile;   // 树根中心（地图生成记的；没有就不限，不调亚当模块）
+		FRandomStream& Rng = OuterRng(World);
+		const int32 N = Grid.GetTileCount();
+		if (N <= 0) { return INDEX_NONE; }
+		for (int32 Pass = 0; Pass < 2; ++Pass)
 		{
-			Arriving.Add(Handle);
+			for (int32 Try = 0; Try < 400; ++Try)
+			{
+				const int32 T = Rng.RandRange(0, N - 1);
+				if (!IsLandable(World, T)) { continue; }
+				if (Root != INDEX_NONE && Grid.GetDistance(T, Root) < P.LandMinTreeDistance) { continue; }
+				bool bFar = true;
+				if (Pass == 0) { for (int32 C : Capitals) { if (Grid.GetDistance(T, C) < P.LandMinCapitalDistance) { bFar = false; break; } } }
+				if (bFar) { return T; }
+			}
+		}
+		return INDEX_NONE;
+	}
+
+	/** 某一格附近 Radius 以内随机一块能落地的格（螺旋取完洗牌；没有就 INDEX_NONE） */
+	int32 PickNear(FXWWorld& World, int32 Center, int32 Radius)
+	{
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Center, Radius, Disk);
+		TArray<int32> Ok;
+		for (int32 T : Disk) { if (IsLandable(World, T)) { Ok.Add(T); } }
+		return Ok.Num() > 0 ? Ok[OuterRng(World).RandRange(0, Ok.Num() - 1)] : INDEX_NONE;
+	}
+
+	void NoteGod(FXWWorld& World, EChronicleKind Kind, const FGod& God, const FString& Other, int32 Tile, int32 Count = 0)
+	{
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.SubjectName = God.Name;
+		Entry.OtherName = Other;
+		Entry.Tile = Tile;
+		Entry.Count = Count;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	/** 外层外的外神里排下一位：还在场外、活着的，星空谱离原点最近的（同距按句柄）；没有了返回空 */
+	FGodHandle PickNext(const FXWWorld& World)
+	{
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);
+		FGodHandle Best;
+		float BestD = MAX_flt;
+		for (FGodHandle H : Gods)
+		{
+			const FGod* G = World.GetGods().Find(H);
+			if (!G || !G->IsBeyondOuter() || !G->IsAlive() || G->Presence != EGodPresence::Beyond) { continue; }
+			const float D = G->GetPantheonDistance();
+			if (D < BestD) { BestD = D; Best = H; }
+		}
+		return Best;
+	}
+
+	/** 6 位都来过了：再来一批（同名，强度按批次上浮；星空谱坐标重新随机，外神随机流） */
+	void SpawnRound(FXWWorld& World, int32 Round)
+	{
+		const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+		const float Scale = FMath::Pow(FMath::Max(1.0f, P.RoundStrengthPct) / 100.0f, (float)FMath::Max(0, Round - 1));
+		FRandomStream& Rng = OuterRng(World);
+		for (const FOuterGodDef& Def : GetBeyondDefs())
+		{
+			FGod God;
+			FString Short = Def.Id.ToString();
+			Short.RemoveFromStart(TEXT("Outer."));
+			God.Name = XWText::Str(*FString::Printf(TEXT("OuterGods.%s.Name"), *Short));
+			God.State = EGodState::Outer;
+			God.Presence = EGodPresence::Beyond;
+			God.Divinity = Def.Strength * Scale * P.DivinityPerStrength;
+			God.BaseCap = God.Divinity;
+			God.OuterId = Def.Id;
+			God.OuterRound = Round;
+			God.PantheonPosition = FVector(Rng.FRandRange(-1.0f, 1.0f), Rng.FRandRange(-1.0f, 1.0f), Rng.FRandRange(-1.0f, 1.0f)).GetSafeNormal(KINDA_SMALL_NUMBER, FVector(1.0f, 0.0f, 0.0f))
+				* Rng.FRandRange(World.OuterGodParams.OffstageMinStartDistance, World.OuterGodParams.OffstageMaxStartDistance);
+			World.GetGods().AddGod(MoveTemp(God));
+		}
+	}
+
+	/** 内层撤去那一刻（B9-2）：有理智的古神各缠一位星空谱上离它最近的旧日；没被缠住的旧日降临到它文明首都附近 */
+	void OnInnerLifted(FXWWorld& World)
+	{
+		const FReasonPoolParams& RP = XWParams::Get<FReasonPoolParams>();
+		const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);
+		TArray<FGodHandle> OldOnes;
+		for (FGodHandle H : Gods)
+		{
+			const FGod* G = World.GetGods().Find(H);
+			if (G && G->IsAlive() && !G->bIsPlayerGod && !G->IsBeyondOuter() && G->State == EGodState::Outer && G->Presence == EGodPresence::Star) { OldOnes.Add(H); }
+		}
+		for (FGodHandle H : Gods)
+		{
+			FGod* E = World.GetGods().Find(H);
+			if (!E || !E->IsAlive() || E->bIsPlayerGod || E->IsBeyondOuter() || E->State != EGodState::Elder || !E->IsLucid(RP.SanityLine) || OldOnes.Num() == 0) { continue; }
+			int32 Best = INDEX_NONE;
+			float BestD = MAX_flt;
+			for (int32 I = 0; I < OldOnes.Num(); ++I)
+			{
+				const FGod* O = World.GetGods().Find(OldOnes[I]);
+				const float D = O ? FVector::Dist(O->PantheonPosition, E->PantheonPosition) : MAX_flt;
+				if (D < BestD) { BestD = D; Best = I; }
+			}
+			if (Best == INDEX_NONE) { continue; }
+			E->Binding = OldOnes[Best];
+			const FGod* O = World.GetGods().Find(OldOnes[Best]);
+			NoteGod(World, EChronicleKind::OldOneBound, *E, O ? O->Name : FString(), INDEX_NONE);
+			OldOnes.RemoveAt(Best);   // 多出来的古神中立，不帮忙（世界构造第十三节第 4 条）
+		}
+		for (FGodHandle H : OldOnes)
+		{
+			FGod* O = World.GetGods().Find(H);
+			if (!O) { continue; }
+			int32 Tile = INDEX_NONE;
+			TArray<FCityHandle> Cities;
+			if (O->PrimaryBeliever.IsSet()) { World.GetCities().GetCitiesOf(O->PrimaryBeliever, Cities); }
+			FCityHandle At;
+			for (FCityHandle C : Cities) { const FCity* City = World.GetCities().Find(C); if (City && (City->bIsCapital || !At.IsSet())) { At = C; if (City->bIsCapital) { break; } } }
+			if (const FCity* City = World.GetCities().Find(At)) { Tile = PickNear(World, City->CenterTile, P.OldOneDescendNearCapital); }
+			if (Tile == INDEX_NONE) { Tile = PickLandTile(World); }
+			O = World.GetGods().Find(H);
+			if (!O) { continue; }
+			O->Presence = EGodPresence::Earth;
+			O->EarthTile = Tile;
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s descends to tile %d"), *O->Name, Tile);
+			NoteGod(World, EChronicleKind::OldOneDescended, *O, FString(), Tile);
+		}
+	}
+
+	/** 某一格 Radius 以内的城（按离得近排，同距按句柄），最多 Max 座 */
+	void CitiesNear(const FXWWorld& World, int32 Center, int32 Radius, int32 Max, TArray<FCityHandle>& Out)
+	{
+		Out.Reset();
+		if (Center == INDEX_NONE || Max <= 0) { return; }
+		TArray<TPair<int32, FCityHandle>> Found;
+		World.GetCities().ForEachCity([&](FCityHandle H, const FCity& C)
+		{
+			if (C.CenterTile == INDEX_NONE) { return; }
+			const int32 D = World.GetGrid().GetDistance(Center, C.CenterTile);
+			if (D <= Radius) { Found.Emplace(D, H); }
+		});
+		Found.StableSort([](const TPair<int32, FCityHandle>& A, const TPair<int32, FCityHandle>& B) { return A.Key < B.Key; });
+		for (int32 I = 0; I < Found.Num() && Out.Num() < Max; ++I) { Out.Add(Found[I].Value); }
+	}
+
+	void Burn(FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+		FRandomStream& Rng = OuterRng(World);
+		for (int32 B = 0; B < P.BurnBuildingsPerYear; ++B)   // 毁楼：降一级，一级的拆掉；宫殿不烧
+		{
+			TArray<FDistrictHandle> Ds;
+			World.GetDistricts().GetDistrictsOf(CityHandle, Ds);
+			Ds.RemoveAll([&World](FDistrictHandle D) { const FDistrict* X = World.GetDistricts().Find(D); return !X || X->Building == XWBuildingTiles::GetPalaceId(); });
+			if (Ds.Num() == 0) { break; }
+			World.GetDistricts().Downgrade(Ds[Rng.RandRange(0, Ds.Num() - 1)]);
+		}
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const FPersonHandle King = World.GetKingOf(City->Civilization);
+		TArray<FPersonHandle> Mortals;
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* X = World.GetEntities().FindPerson(H);
+			if (X && !X->IsMonster() && X->Rank == ESequenceRank::Mortal && H != King && !X->bProtagonist) { Mortals.Add(H); }
+		}
+		const int32 Dead = FMath::Min(Mortals.Num(), FMath::CeilToInt(Mortals.Num() * P.BurnDeathPct / 100.0f));
+		for (int32 I = 0; I < Dead; ++I)
+		{
+			const int32 Pick = Rng.RandRange(0, Mortals.Num() - 1);
+			World.KillPerson(Mortals[Pick], FPersonHandle(), TEXT("OuterGod"));
+			Mortals.RemoveAtSwap(Pick);
+		}
+	}
+
+	void Madden(FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const TArray<FPersonHandle> People = City->Citizens;
+		const float Terror = XWParams::Get<FOuterArrivalParams>().MadnessTerror;
+		for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), Terror, TEXT("OuterGod")); }
+	}
+
+	void SpawnAround(FXWWorld& World, int32 Center, int32 Radius, FName Species, int32 Count)
+	{
+		for (int32 I = 0; I < Count; ++I)
+		{
+			for (int32 Try = 0; Try < 8; ++Try)
+			{
+				const int32 T = PickNear(World, Center, Radius);
+				if (T == INDEX_NONE) { return; }
+				if (XWMonsters::Spawn(World, Species, T).IsSet()) { break; }
+			}
+		}
+	}
+}
+
+int32 Land(FXWWorld& World, FGodHandle Handle)
+{
+	FGod* God = World.GetGods().Find(Handle);
+	if (!God || !God->IsBeyondOuter() || !God->IsAlive() || God->Presence != EGodPresence::Beyond) { return INDEX_NONE; }
+	const int32 Tile = PickLandTile(World);
+	if (Tile == INDEX_NONE) { return INDEX_NONE; }
+	God = World.GetGods().Find(Handle);
+	God->Presence = EGodPresence::Earth;
+	God->EarthTile = Tile;
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s lands on tile %d"), World.GetCurrentTurn(), *God->Name, Tile);
+	NoteGod(World, EChronicleKind::OuterLanded, *God, FString(), Tile);
+	return Tile;
+}
+
+int32 TickArrivals(FXWWorld& World)
+{
+	FOuterArrivals& Q = World.OuterArrivals;
+	const FYogBarrier& Barrier = World.YogBarrier;
+	if (!Barrier.bOuterOpen || World.bGameOver) { return 0; }
+	const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+	const int32 Now = World.GetCurrentTurn();
+	auto Schedule = [&World, &Q, &P](int32 From)
+	{
+		Q.Next = PickNext(World);
+		if (!Q.Next.IsSet())
+		{
+			++Q.Round;   // 6 位都来过了、莎布还在：再来一批（汇总第 38 条）
+			SpawnRound(World, Q.Round);
+			Q.Next = PickNext(World);
+		}
+		Q.NextTurn = From + FMath::Max(1, P.ArriveEveryYears);
+		Q.bOmenNoted = false;
+	};
+	if (Q.NextTurn == INDEX_NONE) { Schedule(FMath::Max(0, Barrier.LiftedTurn)); }
+	int32 Landed = 0;
+	if (Now >= Q.NextTurn)
+	{
+		if (Land(World, Q.Next) != INDEX_NONE) { ++Landed; }
+		Schedule(Now);
+	}
+	if (!Q.bOmenNoted)   // 征兆：落地前几年天上的光痕变了，记一条编年史（观天台、回合报告以后读同一个状态）
+	{
+		const FGod* G = World.GetGods().Find(Q.Next);
+		const FOuterGodDef* Def = G ? FindBeyondDef(G->OuterId) : nullptr;
+		const int32 Omen = Def && Def->OmenYears > 0 ? Def->OmenYears : P.OmenYearsDefault;
+		if (G && Q.NextTurn - Now <= Omen)
+		{
+			NoteGod(World, EChronicleKind::OuterOmen, *G, FString(), INDEX_NONE, Q.NextTurn - Now);
+			Q.bOmenNoted = true;
+		}
+	}
+	return Landed;
+}
+
+void TickHarm(FXWWorld& World)
+{
+	const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);
+	for (FGodHandle H : Gods)
+	{
+		const FGod* G = World.GetGods().Find(H);
+		if (!G || !G->IsAlive() || G->bIsPlayerGod || G->Presence != EGodPresence::Earth || G->EarthTile == INDEX_NONE) { continue; }
+		const int32 At = G->EarthTile;
+		const FOuterGodDef* Def = G->IsBeyondOuter() ? FindBeyondDef(G->OuterId) : nullptr;
+		const EOuterHarm Harm = Def ? Def->Harm : EOuterHarm::Disaster;   // 降临的旧日：唤醒灾害（自定）
+		const int32 Radius = Def ? Def->Radius : P.OldOneHarmRadius;
+		const int32 PerYear = Def ? Def->PerYear : P.OldOneHarmPerYear;
+		if (Harm == EOuterHarm::Spawn)
+		{
+			SpawnAround(World, At, Radius, Def ? Def->SpawnSpecies : NAME_None, PerYear);
 			continue;
 		}
-
-		// ⭐⭐ 「逼近」= **星图坐标朝原点移动** —— ⚠️ 不另造一套距离（M6.1）
-		const float NewDistance = FMath::Max(0.0f, Distance - Speed);
-		if (Distance > KINDA_SMALL_NUMBER)
+		TArray<FCityHandle> Cities;
+		CitiesNear(World, At, Radius, PerYear, Cities);
+		for (FCityHandle C : Cities)
 		{
-			God->PantheonPosition *= (NewDistance / Distance);
-		}
-
-		if (NewDistance <= Params.ArrivalDistance)
-		{
-			Arriving.Add(Handle);
+			switch (Harm)
+			{
+			case EOuterHarm::Disaster:
+				if (!XWDisasters::Strike(World, C, EDisasterKind::Flood)) { XWDisasters::Strike(World, C, EDisasterKind::Drought); }
+				break;
+			case EOuterHarm::Burn:    Burn(World, C); break;
+			case EOuterHarm::Madness: Madden(World, C); break;
+			default: break;
+			}
 		}
 	}
-
-	for (FGodHandle Handle : Arriving)
-	{
-		Arrive(Handle, World);
-	}
-
-	return Arriving.Num();
 }
 
 

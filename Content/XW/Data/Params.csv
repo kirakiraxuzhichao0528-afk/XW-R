@@ -459,6 +459,17 @@ Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这�
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（古典、蒸汽；累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Era,GodsQuasiCount,3,世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算；2.0 落地 B9-1）
 OuterGods,DivinityPerStrength,1260,外层外的外神造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300；2.0 落地 B9-3，占位）
+OuterGods,ArriveEveryYears,25,外层开口后每隔几年来一位外神（同 model_world.py 的 OUTER_GAP；第一位在开口那年 + 这个数；B9-4，占位）
+OuterGods,OmenYearsDefault,10,OuterGodsBeyond.csv 没写 OmenYears 时落地前几年有征兆（B9-4）
+OuterGods,LandMinCapitalDistance,8,外神落点：随机一块陆地，离所有首都至少几格（汇总第 35 条；外神随机流）
+OuterGods,LandMinTreeDistance,8,外神落点离树根至少几格（树根上是亚当的囚笼）
+OuterGods,RoundStrengthPct,120,6 位来完、莎布还在就再来一批：每多一批强度乘这么多百分点（汇总第 38 条）
+OuterGods,BurnBuildingsPerYear,1,图尔兹查绿焰：被烧的城每年毁几栋楼（降一级，一级的拆掉；宫殿不烧）
+OuterGods,BurnDeathPct,10,图尔兹查绿焰：被烧的城每年死几成凡人（百分数）
+OuterGods,MadnessTerror,100,道罗斯：被照到的城里每个人自己的「恐惧」加多少（民心落到最低一档）
+OuterGods,OldOneDescendNearCapital,3,没被古神缠住的旧日降临：落在它文明首都几格内（首都没了落在它文明的城旁，没城随机落；B9-2）
+OuterGods,OldOneHarmRadius,4,降临的旧日每年唤醒灾害：几格以内（自定：旧日也有点中立，祸害比外神轻，B9 总结写明）
+OuterGods,OldOneHarmPerYear,2,降临的旧日每年唤醒灾害：几座城
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

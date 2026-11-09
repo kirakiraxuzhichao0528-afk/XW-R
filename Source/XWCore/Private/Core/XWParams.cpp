@@ -742,6 +742,17 @@ namespace
 	void Visit(FOuterArrivalParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("DivinityPerStrength"), P.DivinityPerStrength);
+		V.Field(TEXT("ArriveEveryYears"), P.ArriveEveryYears);
+		V.Field(TEXT("OmenYearsDefault"), P.OmenYearsDefault);
+		V.Field(TEXT("LandMinCapitalDistance"), P.LandMinCapitalDistance);
+		V.Field(TEXT("LandMinTreeDistance"), P.LandMinTreeDistance);
+		V.Field(TEXT("RoundStrengthPct"), P.RoundStrengthPct);
+		V.Field(TEXT("BurnBuildingsPerYear"), P.BurnBuildingsPerYear);
+		V.Field(TEXT("BurnDeathPct"), P.BurnDeathPct);
+		V.Field(TEXT("MadnessTerror"), P.MadnessTerror);
+		V.Field(TEXT("OldOneDescendNearCapital"), P.OldOneDescendNearCapital);
+		V.Field(TEXT("OldOneHarmRadius"), P.OldOneHarmRadius);
+		V.Field(TEXT("OldOneHarmPerYear"), P.OldOneHarmPerYear);
 	}
 
 	void Visit(FAgingParams& P, FXWParamVisitor& V)

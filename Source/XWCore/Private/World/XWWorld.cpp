@@ -594,7 +594,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		God.State = EGodState::Outer;   // ⏳ 开局都还是旧日
 
 			// 真开局：六位旧日开局就在天上（两层屏障之间，2.0 落地 B1-11，世界构造第五节）；直开局一律从场外起步，下面绑定时才把几位拉上天
-		God.Presence = bBindToCivilizations ? EGodPresence::Beyond : EGodPresence::Star;
+		God.Presence = EGodPresence::Star;   // 旧日都在天上（直开局也一样；旧的「从场外逼近」B9-4 删了）
 
 		// ⚠️⚠️ 神的理性**必须从池子里取**（M6.2-3 起神进了守恒账本）。
 		//    ⭐ 早先这里是直接写 `= InitialGodReason` —— 凭空造理性。
@@ -692,29 +692,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 			++OnField;
 		}
 	}
-	else
-	{
-		// ⭐⭐ 真开局：8 位外神一开始就摆在屏障外（用户 2026-09-23 定）。
-		//
-		//   > 用户原话：「落实到世界观，就是尤格展开屏障到人类诞生这段时间
-		//   >   积攒的外神」——不是从场外深处慢慢靠近，是开局就已经到了。
-		//
-		//   ⭐ 只摆位置（`EGodPresence::Star` + 呓语投影），**不绑信仰**——
-		//      信仰照旧走"呓语转化 → 建城"那条链，和以前完全一样，
-		//      只是从第一回合就有 8 份呓语在散，不用再等它们各自从深空靠近。
-		//   ⭐ 复用 `XWOuterGods::Arrive`（外神正常降临时走的同一个函数）而不是
-		//      直接改 `Presence` 字段：开局屏障必然是立着的（`Reset()` 里
-		//      `YogBarrier.Reset()` 保证），`Arrive` 在屏障立着时走的是
-		//      "无条件强制 Star + 投影"分支，和外神平时真正降临的行为一致，
-		//      不用在这里重新拼一遍"挑呓语投影格"的逻辑。
-		//   ⚠️ 只在**真开局**（`!bBindToCivilizations`）这条路径生效——
-		//      直开局/调试那条路径维持原来"只有绑定的那几位登场、其余留在
-		//      场外慢慢靠近"的节奏，不跟着变。
-		for (FGodHandle Handle : All)
-		{
-			XWOuterGods::Arrive(Handle, *this);
-		}
-	}
+	// 真开局：六位旧日开局就在天上（上面造的时候已是 Star），只摆位置、不绑信仰
 
 	// ⭐ 摆星图。⚠️ 用模拟流 —— 同种子必出同一张
 	XWPantheon::Layout(Gods, GetRandom(EXWRandom::Setup), PantheonParams);
@@ -2232,10 +2210,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性（响动 2026-11-07 删，D1-1）
 	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
 
-	// ⭐⭐ 外神逼近（M6.6）——
-	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
-	//    ⭐ 「世界越吵，外神来得越快」在这里是一条乘法，不是一句设定。
-	XW_TICK(XWOuterGods::TickApproach(*this));
+	// 外神（2.0 落地 B9-4）：外层开口后排队落地，在地上的（含降临的旧日）每年祸害周围的城
+	XW_TICK(XWOuterGods::TickArrivals(*this));
+	XW_TICK(XWOuterGods::TickHarm(*this));
 
 	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
 

@@ -89,6 +89,10 @@ enum class EChronicleKind : uint8
 	YogMadness,        // 犹格失智，世界归于虚无（2.0 落地 B0-5）：主角名 = 犹格
 	AzathothWakes,     // 阿撒托斯苏醒（B0-7）
 	Unsealed,          // 主角的禁制解开（2.0 落地 B1-5）：Person、主角名
+	OuterOmen,         // 外神的征兆：天上的光痕变了（2.0 落地 B9-4）：主角名 = 外神名、Count = 还有几年
+	OuterLanded,       // 外神落地（B9-4）：主角名 = 外神名、Tile
+	OldOneBound,       // 古神缠住旧日（B9-2）：主角名 = 古神、对方名 = 旧日
+	OldOneDescended,   // 旧日降临（B9-2）：主角名 = 旧日、Tile
 	InstitutionFounded, // 立机构（2.0 落地 B7-2）：Civ、Id = 机构、对方名 = 机构名；Count 1 = 接替了旧机构，主角名 = 旧机构名
 
 	Num
