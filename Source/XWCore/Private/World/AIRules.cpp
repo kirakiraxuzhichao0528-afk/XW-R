@@ -36,7 +36,7 @@ namespace
 		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson"),   // 决策框架（L8c3）
 		TEXT("GoalMinYears"),   // 个人目标（L8c4）
 		TEXT("ThreatPowerRatio"), TEXT("ApproachWarBoost"), TEXT("ApproachAllyBoost"), TEXT("EdictRichGold"), TEXT("EdictBribeGold"),
-		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("GoalCourtBoost"), TEXT("GoalRiseAppoint"), TEXT("SubsidyReserve"), TEXT("AutoReadInnerDistrust") };   // 王（L8c5、L8c5t）
+		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("WarHatredLine"), TEXT("WarPrizeTreeDistance"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("GoalCourtBoost"), TEXT("GoalRiseAppoint"), TEXT("SubsidyReserve"), TEXT("AutoReadInnerDistrust") };   // 王（L8c5、L8c5t）
 
 	void Load(TArray<FString>& OutErrors)
 	{

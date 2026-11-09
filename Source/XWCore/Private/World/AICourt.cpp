@@ -46,6 +46,8 @@
 #include "World/RegimeTypes.h"
 #include "World/Policies.h"
 #include "World/Relations.h"
+#include "World/Adam.h"
+#include "World/Exploration.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
 #include "World/Rules.h"
@@ -1034,6 +1036,24 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// 对外：对象是认识的国，先看态度
 
+	/**
+	 * 争东西（2.0 落地 B8-6，世界构造第十二节 3）：对方领土里离理性之树 `WarPrizeTreeDistance` 格内有落叶之地或神迹
+	 */
+	bool HasPrizeIn(const FXWWorld& World, FCivilizationHandle K)
+	{
+		const int32 Tree = XWAdam::FindTreeRootTile(World);
+		if (Tree == INDEX_NONE) { return false; }
+		const int32 Range = (int32)Threshold(TEXT("WarPrizeTreeDistance"));
+		auto Owned = [&World, K](int32 Tile)
+		{
+			const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
+			return City && City->Civilization == K;
+		};
+		for (const FLeafSite& L : World.Exploration.Leaves) { if (World.GetGrid().GetDistance(L.Tile, Tree) <= Range && Owned(L.Tile)) { return true; } }
+		for (const FExploreSite& S : World.Exploration.Sites) { if (!S.bDone && World.GetGrid().GetDistance(S.Tile, Tree) <= Range && Owned(S.Tile)) { return true; } }
+		return false;
+	}
+
 	void FillWar(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		const FName Id = Def.Id;
@@ -1042,14 +1062,17 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (ApproachTo(World, C, K) != EAIApproach::Hostile || XWRelations::GetState(World, C.Civ, K) == EDiplomaticState::War || XWPacts::AreAllies(World, C.Civ, K)) { continue; }
 			const float Agg = Aggression(World, C.Civ);   // 进攻倾向（L8c8-3）：好战的国实力比低一些也敢打
 			if (RatioTo(World, C, K) < Threshold(TEXT("WarPowerRatio")) / Agg) { continue; }   // 打得过才打（用户定 3 甲）
+			// 开战理由四条（2.0 落地 B8-6，世界构造第十二节 3；原来的方针、别国神谕、政体都已删）：
+			//   恨（我对它的怨到线）· 王的目标（王对它的王记仇、或王好战）· 争东西（它领土里离树近的落叶之地、神迹）· 奈亚附身（写进怨，走「恨」那条，B8-12）
 			const FPersonHandle TheirKing = World.GetRulerOf(K);
-			const bool bReason = C.bMilitary || (TheirKing.IsSet() && XWBonds::GetGrudge(World, C.King, TheirKing) >= Threshold(TEXT("WarKingGrudge"))) || OracleStrikes(World, C, K)
-				|| Agg >= Threshold(TEXT("AggressionWarReason"));
-			if (!bReason) { continue; }
+			const bool bHatred = XWRelations::GetGrievance(World, C.Civ, K) >= Threshold(TEXT("WarHatredLine"));
+			const bool bKingAim = (TheirKing.IsSet() && XWBonds::GetGrudge(World, C.King, TheirKing) >= Threshold(TEXT("WarKingGrudge"))) || Agg >= Threshold(TEXT("AggressionWarReason"));
+			const bool bPrize = HasPrizeIn(World, K);
+			if (!bHatred && !bKingAim && !bPrize) { continue; }
 			if (Id == TEXT("HolyWar") && World.FindGodOf(K) == World.FindGodOf(C.Civ)) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.TargetCiv = K;
-			Add(Out, N(K), Cmd, Agg, CivInputs(World, C, K), OracleStrikes(World, C, K) ? 1 : INDEX_NONE);   // 神谕要打击它的进志向档
+			Add(Out, N(K), Cmd, Agg, CivInputs(World, C, K), INDEX_NONE);
 		}
 	}
 
