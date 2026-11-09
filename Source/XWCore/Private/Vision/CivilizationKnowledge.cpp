@@ -282,8 +282,10 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 		default: break;
 		}
 		Grid.GetSpiral(Tile, FMath::Max(0, Radius), Spiral);
+		const bool bInArena = Truth.GetTile(Tile).bArena;
 		for (int32 TileIndex : Spiral)
 		{
+			if (Truth.GetTile(TileIndex).bArena != bInArena) { continue; }   // 隐藏带子与大地图互相看不见（2.0 落地 B8c / B2-7）
 			OutVisibleTiles.Add(TileIndex);
 		}
 	};

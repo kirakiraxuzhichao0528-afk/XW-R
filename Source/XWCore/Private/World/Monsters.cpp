@@ -720,7 +720,7 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 		for (int32 T = 0; T < World.GetMap().GetTileCount(); ++T)
 		{
 			const FTile& Tile = World.GetMap().GetTile(T);
-			if (Tile.IsWater() || Tile.Landmark.IsValid() || World.IsCityCenter(T) || World.GetDistricts().HasDistrictAt(T)) { continue; }
+			if (Tile.IsWater() || Tile.bArena || Tile.Landmark.IsValid() || World.IsCityCenter(T) || World.GetDistricts().HasDistrictAt(T)) { continue; }   // 隐藏带子不刷巢（B8c / B2-7）
 			if (!XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) || World.GetOccupancy().GetPeopleAt(T).Num() > 0) { continue; }
 			bool bOk = true;
 			for (FCivilizationHandle Civ : Civs)

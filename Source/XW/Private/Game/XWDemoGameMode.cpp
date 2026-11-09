@@ -447,7 +447,7 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
 	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
 	{
-		Pawn->SetFocusLocation(Renderer->GetTileWorldLocation(Tile, World->GetGrid().GetWidth(), World->GetGrid().GetHeight()));
+		Pawn->SetFocusLocation(Renderer->GetTileWorldLocation(Tile, World->GetGrid().GetWidth(), World->GetMap().GetMainHeight()));
 	}
 	if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 	{

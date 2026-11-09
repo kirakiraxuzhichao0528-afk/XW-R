@@ -48,6 +48,20 @@ public:
 	/** 是否已初始化 */
 	bool IsValid() const { return Grid.IsValid() && Tiles.Num() == Grid.GetTileCount(); }
 
+	// --- 隐藏带子（2.0 落地 B8c / B2-7）：地图最南边几行 ---------------------
+	/** 带子占几行（读档时从底下往上数；没有 = 0） */
+	int32 GetArenaRows() const { return ArenaRows; }
+	/** 大地图几行（不含带子） */
+	int32 GetMainHeight() const { return Grid.GetHeight() - ArenaRows; }
+	/** 只含大地图的网格（渲染、画格子的图层用，和加带子以前一模一样） */
+	FHexGrid GetMainGrid() const { return FHexGrid(Grid.GetWidth(), GetMainHeight()); }
+	/** 这一格在带子里 */
+	bool IsArenaTile(int32 TileIndex) const { return Grid.IsValidIndex(TileIndex) && Tiles[TileIndex].bArena; }
+	/** 标成带子的一格：bVoid = 深渊（地图生成用） */
+	void SetArenaTile(int32 TileIndex, bool bVoid);
+	/** 带子的行数（地图生成填完带子后调） */
+	void SetArenaRows(int32 Rows) { ArenaRows = Rows; }
+
 	// --- 拓扑 -------------------------------------------------------------
 
 	const FHexGrid& GetGrid() const { return Grid; }
@@ -155,6 +169,8 @@ private:
 
 	FHexGrid Grid;
 	TArray<FTile> Tiles;
+	/** 隐藏带子占几行（不进存档：读档时按格子的 bArena 数出来） */
+	int32 ArenaRows = 0;
 
 	/** 与 Tiles 平行：高度层与坡。见 `FTileTerrace` */
 	TArray<FTileTerrace> Terraces;

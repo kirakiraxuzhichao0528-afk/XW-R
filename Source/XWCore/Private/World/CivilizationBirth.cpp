@@ -872,7 +872,7 @@ namespace
 		TArray<int32> Ring;
 		for (int32 Tile = 0; Tile < Grid.GetTileCount(); ++Tile)
 		{
-			if (World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }
+			if (World.GetMap().IsArenaTile(Tile) || World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }   // 隐藏带子不落（B8c / B2-7）
 			if (World.GetGenResult().TreeRootTiles.Contains(Tile) || !World.GetCities().IsValidCitySite(Tile, World.GetMap(), Grid, World.CityParams)) { continue; }   // 落脚处本身就能建城（最差就地建）；树根不算
 			int32 Near = FMath::Max(1, P.FounderSpreadCap);
 			for (int32 A : Anchors) { Near = FMath::Min(Near, Grid.GetDistance(A, Tile)); }

@@ -248,7 +248,8 @@ Exploration,LeafCallBonusTier,1,招叶：点了禁 3 招来的那几处，挖出
 Exploration,Deadline,6,探索：差事的期限（年），走过去加和守卫打完（2.0 落地 B2-6 不再分章；原 3 章 × 2 年）
 Exploration,MaxTeam,4,探索：一队最多几人
 Exploration,BadDivinityPerDifficulty,10,落叶之地没过的坏事：掉 难度 × 这么多神性（进伤兵池，最少留 1；FallenLeafKinds.csv 的 HurtChance）
-Exploration,FightTurnsMax,2,探索：和守卫开打满这么多年还没打赢算输（差事失败，守卫带着伤留着；2.0 落地 B2-6。一年只打一轮，神迹战一回合打几轮等 B8）
+Exploration,FightTurnsMax,2,探索：和守卫开打满这么多年还没打赢算输（差事失败，守卫带着伤留着；2.0 落地 B2-6。一年打几轮按 Combat.BattleRoundsPerYear，B8-9）
+Exploration,ArenaReturnRadius,2,神迹战单独一层（2.0 落地 B8c / B2-7）：打完活着的人放回神迹几格内的空格（找不到再往外 4 格）
 Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹）
 Exploration,DreamReveal,2,探索：星「藏宝之梦」点亮时揭开离首都最近的几处
 Exploration,LeafPerYear,6,探索：理性之树每年落几处落叶之地（2.0 落地 B2-5，占位，同 model_world.py 的 LEAF_SITES）；挑格按 LeafRings.csv 离树几格的圈权重，难度也照圈

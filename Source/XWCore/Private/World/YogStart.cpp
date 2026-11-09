@@ -322,7 +322,7 @@ void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
 	const int32 TileCount = World.GetGrid().GetTileCount();
 	for (int32 Tile = 0; Tile < TileCount; ++Tile)
 	{
-		if (IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }
+		if (!World.GetMap().IsArenaTile(Tile) && IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }   // 隐藏带子不当城址（B8c / B2-7）
 	}
 	Sites.Sort([](const FSite& A, const FSite& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
 	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I)

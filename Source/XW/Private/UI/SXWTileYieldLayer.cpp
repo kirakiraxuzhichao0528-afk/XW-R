@@ -75,7 +75,7 @@ void SXWTileYieldLayer::Construct(const FArguments& InArgs)
 void SXWTileYieldLayer::RebuildCache(const FXWWorld& World, FCivilizationHandle Viewpoint) const
 {
 	const FWorldMap& Map = World.GetMap();
-	const int32 TileCount = Map.GetTileCount();
+	const int32 TileCount = Map.GetMainGrid().GetTileCount();   // 隐藏带子不画（B8c / B2-7）
 
 	const FYieldTable& Table = FYieldTable::GetPlaceholder();
 
@@ -144,7 +144,7 @@ int32 SXWTileYieldLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allott
 		return LayerId;
 	}
 
-	const int32 TileCount = World->GetMap().GetTileCount();
+	const int32 TileCount = World->GetMap().GetMainGrid().GetTileCount();
 	if (TileCount <= 0)
 	{
 		return LayerId;

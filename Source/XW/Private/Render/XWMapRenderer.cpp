@@ -614,7 +614,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	if (bUseKayKitMeshes)
 	{
 		LastMapWidth = Result.Map.GetGrid().GetWidth();
-		LastMapHeight = Result.Map.GetGrid().GetHeight();
+		LastMapHeight = Result.Map.GetMainHeight();
 		bFogSnapNext = true;
 		// ⭐ 材质栏为空（刚拖进关卡）就先把水体预设套上，同天空盒那边的处理。
 		if (!KayKitWaterMaterial && XWWaterPreset != EXWWaterPreset::Custom)
@@ -643,7 +643,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		return;
 	}
 
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 GridWidth = Grid.GetWidth();
 	const int32 GridHeight = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -1161,7 +1161,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			if (!PathRow) { return; }
 			for (int32 D = 0; D < 6; ++D)
 			{
-				const int32 Nb = MapRef.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
+				const int32 Nb = MapRef.GetMainGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
 				if (Nb == INDEX_NONE || (!InWorld.GetDistricts().HasDistrictAt(Nb) && !InWorld.IsCityCenter(Nb))) { continue; }
 				const FVector2D Dir = DirOf(D);
 				PlaceMesh(PathRow->Model, Tile, FVector2D::ZeroVector, FMath::RadiansToDegrees(FMath::Atan2(-Dir.X, Dir.Y)), PathRow->Scale, Civ, Prefix, bVisible);
@@ -1226,7 +1226,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		// 改良（BV-7）：被破坏的用「状态 / 被破坏」那一行
 		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("State"), FName(TEXT("Pillaged")));
 		const FWorldMap& Map = InWorld.GetMap();
-		for (int32 TileIndex = 0; TileIndex < Map.GetTileCount(); ++TileIndex)
+		for (int32 TileIndex = 0; TileIndex < Map.GetMainGrid().GetTileCount(); ++TileIndex)
 		{
 			const FTile& Tile = Map.GetTile(TileIndex);
 			if (!Tile.Improvement.IsValid()) { continue; }
@@ -1451,7 +1451,7 @@ void AXWMapRenderer::RebuildBorderHighlights(const FXWWorld& InWorld)
 	}
 	LastBorderVersion = CurrentVersion;
 
-	const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+	const FHexGrid Grid = InWorld.GetMap().GetMainGrid();   // 只画大地图（B8c / B2-7）
 
 	// 尖顶六边形 6 角（相对格心），与 `BuildFromWorld` 那份程序化路径同一套
 	// 角序/公式（`XWMapRenderer.cpp` 顶部注释："改一处要三处一起改"里的一处）。
@@ -1723,7 +1723,7 @@ namespace XWKayKit
 void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmarkInstance& Instance,
 	const TArray<const FXWWonderLookRow*>& Rows)
 {
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 N = Instance.Tiles.Num();
 	if (N == 0 || LastMapWidth <= 0) { return; }
 
@@ -2136,7 +2136,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 {
 	using namespace XWKayKit;
 
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -2535,7 +2535,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArray<int32>& Tiers,
 	const TMap<int32, EHexDirection>& SlopeDirs)
 {
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -2863,7 +2863,7 @@ namespace
 
 void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 {
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -3696,7 +3696,7 @@ void AXWMapRenderer::UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld)
 			const int32 Civ = City->Civilization.IsSet() ? City->Civilization.Index : 0;
 			for (int32 Tile : City->OwnedTiles) { if (CivOf.IsValidIndex(Tile)) { CivOf[Tile] = Civ; } }
 		}
-		const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+		const FHexGrid Grid = InWorld.GetMap().GetMainGrid();   // 只画大地图（B8c / B2-7）
 		for (int32 Index = 0; Index < CivOf.Num(); ++Index)
 		{
 			if (CivOf[Index] == INDEX_NONE) { continue; }
@@ -3785,7 +3785,7 @@ void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
 		ToonSeaMID = ToonRiverMID = nullptr;
 		return;
 	}
-	const FHexGrid& Grid = Result.Map.GetGrid();
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -3884,7 +3884,7 @@ void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizat
 	if (!Knowledge) { return; }
 
 	// 每条朝外的格边一面墙：顶上一窄条草沿色 → 土 → 暗紫 → 深渊色，落到格顶下 1200 厘米（同 Scripts/three/style_abyss.html 的崖壁）
-	const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+	const FHexGrid Grid = InWorld.GetMap().GetMainGrid();   // 只画大地图（B8c / B2-7）
 	const float Apothem = HexRadius * 0.8660254f;
 	const FLinearColor Lip = FLinearColor::FromSRGBColor(FColor(0x4a, 0x5a, 0x34)), Soil = FLinearColor::FromSRGBColor(FColor(0x5a, 0x3c, 0x33)),
 		Deep = FLinearColor::FromSRGBColor(FColor(0x2a, 0x14, 0x38)), Void = FLinearColor::FromSRGBColor(FColor(0x0e, 0x0a, 0x12));

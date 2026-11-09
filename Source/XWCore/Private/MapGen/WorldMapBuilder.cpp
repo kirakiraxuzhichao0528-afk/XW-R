@@ -36,7 +36,8 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 		return;
 	}
 
-	OutResult.Map.Initialize(Params.HexWidth, Params.HexHeight);
+	const int32 BandRows = FMath::Max(0, Params.ArenaBandRows);
+	OutResult.Map.Initialize(Params.HexWidth, Params.HexHeight + BandRows);
 
 	// ⭐ 2026-09-25（ER-4-4）：FTile::Landmark 存**神迹种类下标**（神迹表里第几种）。
 	//    一张图每种最多一个，所以它也唯一标识这张图上的实例；实例表见 OutResult.Landmarks。
@@ -65,6 +66,32 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 		// 一次写 4500 格 × 若干字段 —— 正是批量作用域的目标场景。
 		// 期间只累积脏标记，退出时每格只广播一次合并后的标志。
 		FWorldMapBulkScope BulkScope(OutResult.Map);
+
+		// 隐藏带子（2.0 落地 B8c / B2-7）：南边 BandRows 行全是深渊，中间一排挖出几片平地（战场）；战场离大地图、彼此隔 ArenaGap 格
+		if (BandRows > 0)
+		{
+			const FHexGrid& G = OutResult.Map.GetGrid();
+			const int32 W = Params.HexWidth;
+			const int32 R = FMath::Max(1, Params.ArenaRadius);
+			const int32 Gap = FMath::Max(1, Params.ArenaGap);
+			TArray<int32> Centers;
+			const int32 CenterRow = Params.HexHeight + Gap + R;
+			if (CenterRow + R < Params.HexHeight + BandRows)
+			{
+				for (int32 Col = Gap / 2 + R; Col + R + Gap / 2 < W; Col += 2 * R + 1 + Gap) { Centers.Add(CenterRow * W + Col); }
+			}
+			for (int32 TileIndex = Params.HexHeight * W; TileIndex < G.GetTileCount(); ++TileIndex)
+			{
+				const bool bPlot = Centers.ContainsByPredicate([&G, TileIndex, R](int32 C) { return G.GetDistance(C, TileIndex) <= R; });
+				if (bPlot)
+				{
+					OutResult.Map.SetTerrain(TileIndex, ETerrainType::Plains);
+					OutResult.Map.SetElevation(TileIndex, EElevationType::Flat);
+				}
+				OutResult.Map.SetArenaTile(TileIndex, !bPlot);
+			}
+			OutResult.Map.SetArenaRows(BandRows);
+		}
 
 		for (int32 TileIndex = 0; TileIndex < HexCount; ++TileIndex)
 		{
@@ -117,7 +144,7 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	OutResult.ContinentIds = Context.HexContinentId;
 
 	// ⭐ 高度层与坡（2026-09-26）
-	if (Context.HexTerrace.Num() == OutResult.Map.GetTileCount())
+	if (Context.HexTerrace.Num() == HexCount)
 	{
 		for (int32 TileIndex = 0; TileIndex < Context.HexTerrace.Num(); ++TileIndex)
 		{
@@ -127,7 +154,7 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	OutResult.ContinentSizes = Context.ContinentSizes;
 
 	// 离板块边界多近（B8b-1）
-	if (Context.HexPlateProximity.Num() == OutResult.Map.GetTileCount())
+	if (Context.HexPlateProximity.Num() == HexCount)
 	{
 		for (int32 TileIndex = 0; TileIndex < Context.HexPlateProximity.Num(); ++TileIndex)
 		{

@@ -65,6 +65,8 @@ struct FExploreSite
 	TArray<FPersonHandle> Fought;
 	/** 出发时的全队（办成或撤回时结羁绊） */
 	TArray<FPersonHandle> Team;
+	/** 这一处的仗在隐藏带子的哪一片战场打（中心格；2.0 落地 B8c / B2-7）：守卫还在就一直占着，打下来才放；INDEX_NONE = 没有（带子满了就照旧在神迹旁边打） */
+	int32 ArenaCenter = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FExploreSite& S)
 	{
@@ -72,6 +74,7 @@ struct FExploreSite
 		Ar << S.Id << Kind << S.Template << S.Tile << S.Difficulty << S.Landmark << S.KnownBy;
 		Ar << S.bDone << S.DoneBy << S.Errand;
 		Ar << S.Guardians << S.FightSince << S.Fought << S.Team;
+		Ar << S.ArenaCenter;   // 2.0 落地 B8c（存档 187）
 		S.Kind = (EExploreSiteKind)FMath::Min<uint8>(Kind, (uint8)EExploreSiteKind::Num - 1);
 		return Ar;
 	}
@@ -139,6 +142,8 @@ struct FExplorationParams
 	float BadDivinityPerDifficulty = 10.0f;
 	/** 和守卫开打满这么多年还没打赢算输（差事失败，守卫留着） */
 	int32 FightTurnsMax = 6;
+	/** 神迹战单独一层（2.0 落地 B8c / B2-7）：打完活着的人放回神迹几格内的空格（找不到再往外几格） */
+	int32 ArenaReturnRadius = 2;
 	/** 本国的人走到几格内自己看见（神迹） */
 	int32 SeeRadius = 2;
 	/** 星「藏宝之梦」点亮时揭开离首都最近的几处 */

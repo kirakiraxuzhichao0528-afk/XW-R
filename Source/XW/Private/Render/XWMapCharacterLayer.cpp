@@ -71,7 +71,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	InWorld.GetEntities().ForEachPerson(
 		[&](FPersonHandle Handle, const FPerson& Person)
 		{
-			if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE) { return; }
+			if (!Person.IsOnMap() || Person.TileIndex == INDEX_NONE || InWorld.GetMap().IsArenaTile(Person.TileIndex)) { return; }   // 在隐藏带子里打神迹的人不画（镜头切过去看那一层以后再做，B8c / B2-7）
 			if (FogKnowledge && Person.Civilization != FogViewer && !FogKnowledge->IsVisible(Person.TileIndex)) { return; }   // 迷雾里的别人不画
 
 			++OnMapCount;

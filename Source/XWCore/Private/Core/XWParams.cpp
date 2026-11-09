@@ -389,6 +389,7 @@ namespace
 		V.Field(TEXT("MaxTeam"), P.MaxTeam);
 		V.Field(TEXT("BadDivinityPerDifficulty"), P.BadDivinityPerDifficulty);
 		V.Field(TEXT("FightTurnsMax"), P.FightTurnsMax);
+		V.Field(TEXT("ArenaReturnRadius"), P.ArenaReturnRadius);
 		V.Field(TEXT("SeeRadius"), P.SeeRadius);
 		V.Field(TEXT("DreamReveal"), P.DreamReveal);
 		V.Field(TEXT("LeafPerYear"), P.LeafPerYear);

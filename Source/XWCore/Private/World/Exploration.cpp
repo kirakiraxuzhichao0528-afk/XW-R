@@ -344,6 +344,88 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
+	// --- 隐藏带子里的战场（2.0 落地 B8c / B2-7，世界构造第六节）-------------------
+
+	/** 一片战场的范围：离中心这么多格以内、带子里不是深渊的格（战场半径 3，彼此隔 8 格，4 不会碰到别的片） */
+	const int32 ArenaReach = 4;
+
+	bool InArena(const FXWWorld& World, int32 Center, int32 Tile)
+	{
+		const FWorldMap& Map = World.GetMap();
+		return Center != INDEX_NONE && Map.IsArenaTile(Tile) && !Map.GetTile(Tile).bVoid && World.GetGrid().GetDistance(Center, Tile) <= ArenaReach;
+	}
+
+	/** 带子里每一片战场的中心：不是深渊的格连成一片，取离片里最远那一格最近的（格号序，确定） */
+	void GetArenaCenters(const FXWWorld& World, TArray<int32>& Out)
+	{
+		Out.Reset();
+		const FWorldMap& Map = World.GetMap();
+		const FHexGrid& G = Map.GetGrid();
+		if (Map.GetArenaRows() <= 0) { return; }
+		TSet<int32> Seen;
+		for (int32 T = Map.GetMainHeight() * G.GetWidth(); T < G.GetTileCount(); ++T)
+		{
+			if (!Map.IsArenaTile(T) || Map.GetTile(T).bVoid || Seen.Contains(T)) { continue; }
+			TArray<int32> Plot;
+			TArray<int32> Stack = { T };
+			Seen.Add(T);
+			while (Stack.Num() > 0)
+			{
+				const int32 X = Stack.Pop();
+				Plot.Add(X);
+				TArray<int32> Nb;
+				G.GetNeighbors(X, Nb);
+				for (int32 N : Nb)
+				{
+					if (N != INDEX_NONE && !Seen.Contains(N) && Map.IsArenaTile(N) && !Map.GetTile(N).bVoid) { Seen.Add(N); Stack.Add(N); }
+				}
+			}
+			Plot.Sort();
+			int32 Best = INDEX_NONE, BestFar = MAX_int32;
+			for (int32 A : Plot)
+			{
+				int32 Far = 0;
+				for (int32 B : Plot) { Far = FMath::Max(Far, G.GetDistance(A, B)); }
+				if (Far < BestFar) { BestFar = Far; Best = A; }
+			}
+			Out.Add(Best);
+		}
+	}
+
+	/** 挑一片空的战场：别的神迹没占着、上面没人 */
+	int32 PickArena(const FXWWorld& World)
+	{
+		TArray<int32> Centers;
+		GetArenaCenters(World, Centers);
+		for (int32 C : Centers)
+		{
+			if (World.Exploration.Sites.ContainsByPredicate([C](const FExploreSite& S) { return S.ArenaCenter == C && !S.bDone; })) { continue; }
+			TArray<int32> Disk;
+			World.GetGrid().GetSpiral(C, ArenaReach, Disk);
+			if (Disk.ContainsByPredicate([&World](int32 T) { return World.GetOccupancy().IsOccupied(T); })) { continue; }
+			return C;
+		}
+		return INDEX_NONE;
+	}
+
+	/** 把一个人放到 Anchor 周围 MinR ~ MaxR 格里第一个站得下的格（螺旋序，确定）；Filter 挡掉不要的格 */
+	template <typename FFilter>
+	bool PlaceAround(FXWWorld& World, FPersonHandle H, int32 Anchor, int32 MinR, int32 MaxR, FFilter Filter)
+	{
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Anchor, MaxR, Disk);
+		for (int32 T : Disk)
+		{
+			if (T == INDEX_NONE || World.GetGrid().GetDistance(Anchor, T) < MinR || !Filter(T)) { continue; }
+			if (World.PlacePersonAt(H, T))
+			{
+				if (FPerson* P = World.GetEntities().FindPerson(H)) { P->MoveGoal = INDEX_NONE; }
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// --- 小队 -------------------------------------------------------------------
 
 	/** 这一处的差事里还活着的人（队长在前） */
@@ -365,7 +447,9 @@ namespace
 		for (FPersonHandle H : Team)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->IsOnMap() && P->IsStanding() && XWExploration::IsAt(World, Site, P->TileIndex)) { Out.Add(H); }
+			if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
+			const bool bThere = Site.FightSince != INDEX_NONE && Site.ArenaCenter != INDEX_NONE ? InArena(World, Site.ArenaCenter, P->TileIndex) : XWExploration::IsAt(World, Site, P->TileIndex);   // 在战场里打的看战场（B8c / B2-7）
+			if (bThere) { Out.Add(H); }
 		}
 	}
 
@@ -512,6 +596,21 @@ namespace
 
 	void EndRun(FXWWorld& World, FExploreSite& Site)
 	{
+		if (Site.ArenaCenter != INDEX_NONE)   // 在战场里的队员（倒下的也算）放回神迹旁边（2.0 落地 B8c / B2-7）
+		{
+			TArray<FPersonHandle> Team = Site.Team;
+			GetTeam(World, Site, Team);
+			for (FPersonHandle M : Site.Team) { Team.AddUnique(M); }
+			const int32 Radius = FMath::Max(1, XWExploration::GetParams().ArenaReturnRadius);
+			for (FPersonHandle H : Team)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsOnMap() || !InArena(World, Site.ArenaCenter, P->TileIndex)) { continue; }
+				const FWorldMap& Map = World.GetMap();
+				auto Main = [&Map](int32 T) { return !Map.IsArenaTile(T); };
+				if (!PlaceAround(World, H, Site.Tile, 0, Radius, Main)) { PlaceAround(World, H, Site.Tile, 0, Radius + 4, Main); }
+			}
+		}
 		Site.Errand = INDEX_NONE;
 		Site.FightSince = INDEX_NONE;
 		Site.Fought.Reset();
@@ -528,6 +627,7 @@ namespace
 		const FErrand* E = XWErrands::Find(World, ErrandId);
 		Site.bDone = true;
 		Site.DoneBy = Civ;
+		const int32 Arena = Site.ArenaCenter;
 		TArray<FString> Text;
 		if (E && Civ.IsSet()) { GiveSiteRewards(World, Site, *E, Civ, Text); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
@@ -535,7 +635,9 @@ namespace
 			Site.Id, *Site.Template.ToString(), L ? *L->Name : TEXT("?"), E ? GetErrandGradeId(E->Grade) : TEXT("?"), *FString::Join(Text, TEXT(" ")));
 		NoteTrial(World, Site, Leader, 2, FString::Join(Text, TEXT(" ")));
 		SettleBonds(World, Site, Leader);
+		Site.ArenaCenter = Arena;
 		EndRun(World, Site);
+		Site.ArenaCenter = INDEX_NONE;   // 打下来了：战场放出来
 	}
 
 	/** 刷守卫：在这一处旁边刷一位（模板写的物种里挑档 = 难度的，没有就用写的；模板没写挑「守卫」那一档的）；上次打输了还在就不刷 */
@@ -555,9 +657,15 @@ namespace
 			for (const FMonsterDef& D : XWMonsters::GetAll()) { if (D.Habitat == EMonsterHabitat::Guardian && D.Tier == Site.Difficulty) { Pool.Add(D.Id); } }
 		}
 		if (Pool.Num() == 0) { return; }
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
+		if (Site.ArenaCenter != INDEX_NONE)   // 单独一层（B8c / B2-7）：守卫在战场正中现身
+		{
+			const FPersonHandle G = XWMonsters::Spawn(World, Pool[Stream.RandRange(0, Pool.Num() - 1)], Site.ArenaCenter);
+			if (G.IsSet()) { Site.Guardians.Add(G); }
+			return;
+		}
 		TArray<int32> Ring;
 		World.GetGrid().GetRing(Site.Tile, 1, Ring);
-		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
 		for (int32 T : Ring)
 		{
 			if (T == INDEX_NONE || World.GetMap().GetTile(T).IsWater() != World.GetMap().GetTile(Site.Tile).IsWater()) { continue; }
@@ -602,6 +710,21 @@ namespace
 		GetTeam(World, Site, Team);
 		const FPerson* Leader = World.GetEntities().FindPerson(E->Leader);
 		if (!Leader) { return; }
+		if (Site.FightSince != INDEX_NONE && Site.ArenaCenter != INDEX_NONE)   // 已经在战场里打（B8c / B2-7）：后到神迹的队员也搬进去，还在路上的接着走
+		{
+			const int32 Arena = Site.ArenaCenter;
+			for (FPersonHandle H : Team)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || !P->IsOnMap() || !P->IsStanding() || InArena(World, Arena, P->TileIndex)) { continue; }
+				if (XWExploration::IsAt(World, Site, P->TileIndex)) { PlaceAround(World, H, Arena, 2, ArenaReach - 1, [&World, Arena](int32 T) { return InArena(World, Arena, T); }); continue; }
+				if (P->MoveGoal != INDEX_NONE) { continue; }
+				const int32 Goal = ApproachTile(World, Site, H);
+				if (Goal != INDEX_NONE) { XWMoveOrders::GoTo(World, H, Goal); }
+			}
+			TickFight(World, Site);
+			return;
+		}
 		if (!Leader->IsOnMap() || !XWExploration::IsAt(World, Site, Leader->TileIndex))   // 还在路上：没有目的地的人重新朝那里走
 		{
 			for (FPersonHandle H : Team)
@@ -616,6 +739,15 @@ namespace
 		}
 		if (Site.FightSince == INDEX_NONE)   // 刚到：守卫现身，开打
 		{
+			// 神迹战单独一层（2.0 落地 B8c / B2-7）：到了的队员搬进隐藏带子里的一片战场（上次打输守卫还在的那一片接着用）；带子满了照旧在神迹旁边打
+			const int32 Arena = Site.ArenaCenter != INDEX_NONE ? Site.ArenaCenter : PickArena(World);
+			if (Arena != INDEX_NONE)
+			{
+				Site.ArenaCenter = Arena;
+				TArray<FPersonHandle> Present;
+				GetPresent(World, Site, Present);
+				for (FPersonHandle H : Present) { PlaceAround(World, H, Arena, 2, ArenaReach - 1, [&World, Arena](int32 T) { return InArena(World, Arena, T); }); }
+			}
 			SpawnGuardians(World, Site);
 			if (Site.Guardians.Num() == 0) { Complete(World, Site); return; }   // 刷不出守卫（四周站不下）：当作没人拦
 			Site.FightSince = World.GetCurrentTurn();
@@ -874,7 +1006,7 @@ int32 DropLeaves(FXWWorld& World)
 		TArray<float> Weights;
 		for (int32 T = 0; T < Map.GetTileCount(); ++T)   // 格号序 —— 确定
 		{
-			if (Root.Contains(T) || Map.GetTile(T).Landmark.IsValid() || LeafTaken(World, T)) { continue; }
+			if (Root.Contains(T) || Map.IsArenaTile(T) || Map.GetTile(T).Landmark.IsValid() || LeafTaken(World, T)) { continue; }   // 树根和隐藏带子不落
 			if (XWExploration::GetLeafKindAt(World, T).IsNone()) { continue; }
 			const FLeafRing* Ring = RingAt(TreeDistance(World, T));
 			if (!Ring || Ring->TileWeight <= 0.0f) { continue; }

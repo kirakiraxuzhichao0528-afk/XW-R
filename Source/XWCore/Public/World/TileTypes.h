@@ -219,6 +219,13 @@ struct FTile
 	 */
 	uint8          bImprovementPillaged : 1 = 0;
 
+	/**
+	 * 隐藏带子（2.0 落地 B8c / B2-7）：地图南边多生成的几行，神迹战（以后神战星空层）在这里打。
+	 * `bArena` = 这一格在带子里（不画、不进大地图的视野与挑格）；`bVoid` = 深渊（谁都走不进，飞的也不行）。也挤在这一个字节里，不加宽
+	 */
+	uint8          bArena : 1 = 0;
+	uint8          bVoid  : 1 = 0;
+
 	// --- 内容引用（6 字节） ------------------------------------------
 	FResourceId    Resource;
 	FImprovementId Improvement;
@@ -255,12 +262,14 @@ struct FTile
 		XWSerial::EnumAsByte(Ar, Tile.Feature);
 		Ar << Tile.RiverEdges;
 		// 道路与「改良已破坏」按位打包成一个字节（d4-c；旧存档只有道路那一位）
-		uint8 Flags = (uint8)((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0));
+		uint8 Flags = (uint8)((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0) | (Tile.bArena ? 4 : 0) | (Tile.bVoid ? 8 : 0));
 		Ar << Flags;
 		if (Ar.IsLoading())
 		{
 			Tile.bHasRoad = (Flags & 1) ? 1 : 0;
 			Tile.bImprovementPillaged = (Flags & 2) ? 1 : 0;
+			Tile.bArena = (Flags & 4) ? 1 : 0;
+			Tile.bVoid = (Flags & 8) ? 1 : 0;
 		}
 		Ar << Tile.Resource;
 		Ar << Tile.Improvement;

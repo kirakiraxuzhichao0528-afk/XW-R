@@ -4541,7 +4541,7 @@ TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
 	if (World && Known)
 	{
 		const FHexGrid& Grid = World->GetGrid();
-		const int32 W = Grid.GetWidth(), H = Grid.GetHeight();
+		const int32 W = Grid.GetWidth(), H = World->GetMap().GetMainHeight();   // 小地图只画大地图（隐藏带子不画，B8c / B2-7）
 		FString Cells, Own;
 		Cells.Reserve(W * H);
 		Own.Reserve(W * H);

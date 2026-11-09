@@ -1675,6 +1675,7 @@ namespace
 	/** 一个地图上的人这回合做什么：跑普通人那棵树（`Content/XW/Data/AI/Person.json`；默认顺序 处决 → 占城 → 遇敌应对 → 按工作做 → 回城） */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
+		if (World.GetMap().IsArenaTile(P.TileIndex)) { return; }   // 在隐藏带子里打神迹的人：打仗由战斗区域管，打完由探索放回去（2.0 落地 B8c / B2-7）
 		if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
 		{
 			const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);

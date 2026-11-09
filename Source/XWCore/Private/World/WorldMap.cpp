@@ -3,9 +3,19 @@
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
 
+void FWorldMap::SetArenaTile(int32 TileIndex, bool bVoid)
+{
+	check(Grid.IsValidIndex(TileIndex));
+	FTile& Tile = Tiles[TileIndex];
+	Tile.bArena = 1;
+	Tile.bVoid = bVoid ? 1 : 0;
+	MarkChanged(TileIndex, ETileChangeFlags::Terrain);
+}
+
 void FWorldMap::Initialize(int32 InWidth, int32 InHeight)
 {
 	Grid = FHexGrid(InWidth, InHeight);
+	ArenaRows = 0;
 
 	Tiles.Reset();
 	Tiles.SetNum(Grid.GetTileCount());
@@ -326,6 +336,13 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 
 	// 2.0 落地 B8b-1：离板块边界多近（地震读）
 	for (uint8& Near : Map.PlateProximity) { Ar << Near; }
+
+	if (Ar.IsLoading())   // 隐藏带子（B8c / B2-7）：从最底下一行往上，整行都是带子的算进去
+	{
+		Map.ArenaRows = 0;
+		const int32 W = Map.Grid.GetWidth();
+		for (int32 Row = Map.Grid.GetHeight() - 1; Row >= 0 && W > 0 && Map.Tiles[Row * W].bArena; --Row) { ++Map.ArenaRows; }
+	}
 
 	return Ar;
 }

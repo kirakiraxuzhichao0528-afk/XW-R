@@ -79,7 +79,7 @@ void SXWTileResourceLayer::RebuildCache(const FXWWorld& World, FCivilizationHand
 	CachedMarkers.Reset();
 
 	const FWorldMap& Map = World.GetMap();
-	const int32 TileCount = Map.GetTileCount();
+	const int32 TileCount = Map.GetMainGrid().GetTileCount();   // 隐藏带子不画（B8c / B2-7）
 
 	// 句柄未设 = 自由视角：不过滤
 	const FCivilizationProgress* Viewer = nullptr;

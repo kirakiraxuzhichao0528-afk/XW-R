@@ -207,6 +207,9 @@ namespace
 			XW_INT(G, "TreeRootRadius", TreeRootRadius, 0.0f, 2.0f);
 			XW_INT(G, "TreeRootLift", TreeRootLift, 2.0f, 4.0f);
 			XW_INT(G, "TreeRootSearch", TreeRootSearchRadius, 0.0f, 12.0f);
+			XW_INT(G, "ArenaBandRows", ArenaBandRows, 0.0f, 24.0f);
+			XW_INT(G, "ArenaRadius", ArenaRadius, 2.0f, 4.0f);
+			XW_INT(G, "ArenaGap", ArenaGap, 4.0f, 12.0f);
 		}
 	
 		{

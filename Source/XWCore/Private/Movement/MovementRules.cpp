@@ -9,6 +9,7 @@ namespace XWMovement
 
 float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 {
+	if (Tile.bVoid) { return XW_ImpassableCost; }   // 隐藏带子的深渊（2.0 落地 B8c / B2-7）：谁都进不去，飞的也不行
 	// ⭐⭐ **飞行**（M6.5，用户定：无视地形消耗 + 能跨水域）——
 	//    ⚠️ 它绕开下面所有的地形规则，所以放在最前面。
 	//    ⭐ 天使长出翅膀就飞得起来（`Rank >= Angel`）。
@@ -182,7 +183,7 @@ bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To, const FMovement
 bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
 {
 	const FTile& T = Map.GetTile(Tile);
-	return Params.bCoastalWading && T.IsWater() && T.Feature != EFeatureType::Ice;
+	return Params.bCoastalWading && T.IsWater() && T.Feature != EFeatureType::Ice && !T.bVoid;
 }
 
 /** 地形特色放开的格，领土限制过不过（2.0 落地 B2-12） */

@@ -484,6 +484,12 @@ struct FMapGenParams
 	int32 TreeRootLift = 2;
 	int32 TreeRootSearchRadius = 6;
 
+	/** 隐藏带子（2.0 落地 B8c / B2-7，世界构造第六节）：地图南边多生成几行（神迹战、以后神战星空层）；一片战场的半径；
+	 *  战场离大地图、战场彼此之间隔几格深渊（隔得比射程、视野、战斗区域都远，两边互不相干）。行数 = 间隔 + 2 × 半径 + 2；0 = 不生成 */
+	int32 ArenaBandRows = 16;
+	int32 ArenaRadius = 3;
+	int32 ArenaGap = 8;
+
 	// --- Pass 10 资源 -------------------------------------------------
 	/** 各类资源占陆地格的比例（安抚物不上地图，ER-6-11g pre-1） */
 	float BonusResourceDensity = 0.11f;
