@@ -814,8 +814,6 @@ namespace
 	void Visit(FAptitudeParams& P, FXWParamVisitor& V)   // 装备适性（L9c 装备适性 G1）
 	{
 		V.Field(TEXT("TagLead"), P.TagLead);
-		V.Field(TEXT("SkillBonus"), P.SkillBonus);
-		V.Field(TEXT("GodBonus"), P.GodBonus);
 		V.Field(TEXT("GradeS"), P.GradeS);
 		V.Field(TEXT("GradeA"), P.GradeA);
 		V.Field(TEXT("GradeB"), P.GradeB);
@@ -824,11 +822,7 @@ namespace
 		V.Field(TEXT("MultB"), P.MultB);
 		V.Field(TEXT("MultC"), P.MultC);
 		V.Field(TEXT("PathwayMismatch"), P.PathwayMismatch);
-		V.Field(TEXT("SynergyBowPursuit"), P.SynergyBowPursuit);   // 配装（L9c）
-		V.Field(TEXT("SynergyFocusActive"), P.SynergyFocusActive);
-		V.Field(TEXT("SynergyBladeChance"), P.SynergyBladeChance);
-		V.Field(TEXT("SynergyPolearmChance"), P.SynergyPolearmChance);
-		V.Field(TEXT("SynergyShieldTaken"), P.SynergyShieldTaken);
+		V.Field(TEXT("SchoolMatch"), P.SchoolMatch);   // 配装（2.0 落地 B6-20）
 	}
 
 	void Visit(FRelocationParams& P, FXWParamVisitor& V)   // 搬家（2.0 落地 B5-7）

@@ -213,7 +213,7 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 			Card.Why = Check == ECraftCheck::Ok ? FString() : FString(XWCrafting::GetCheckName(Check));
 		}
 		Card.bReady = Card.Why.IsEmpty();
-		if (State.Patron.IsSet())   // 个人出钱：他对这一类的适性档，不合身（倍数 < 1）的灰着（L9c 配装）
+		if (State.Patron.IsSet() && Def->GearClass < EGearClass::Num)   // 个人出钱：他对这一类武器的擅长档，不合身（倍数 < 1）的灰着（L9c 配装；防具不分，B6-23）
 		{
 			const EAptitudeGrade G = XWAptitude::GetGrade(World, State.Patron, Def->GearClass);
 			Card.Fit = XWText::Fmt(TEXT("CraftPanel.Fit"), TEXT("Class"), FText::FromString(GetGearClassName(Def->GearClass)), TEXT("Grade"), FText::FromString(GetAptitudeGradeId(G)));

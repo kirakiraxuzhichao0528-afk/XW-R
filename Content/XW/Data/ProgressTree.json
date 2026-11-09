@@ -268,8 +268,7 @@
 			"unlocks": [
 				{
 					"type": "Equipment",
-					"id": "Musket",
-					"pending": "B6-21"
+					"id": "Musket"
 				},
 				{
 					"type": "Tag",
@@ -323,8 +322,7 @@
 				},
 				{
 					"type": "Equipment",
-					"id": "Cuirass",
-					"pending": "B6-21"
+					"id": "Cuirass"
 				}
 			],
 			"effects": ""

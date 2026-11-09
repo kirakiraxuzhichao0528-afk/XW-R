@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EquipmentTypes.h"
+#include "World/NeutralSkillPool.h"
 #include "World/AppeasementKinds.h"
 
 #include "Core/XWData.h"
@@ -33,14 +34,10 @@ const TCHAR* GetGearClassId(EGearClass Class)
 {
 	switch (Class)
 	{
-	case EGearClass::Blade:   return TEXT("Blade");
-	case EGearClass::Shield:  return TEXT("Shield");
+	case EGearClass::Melee:   return TEXT("Melee");
 	case EGearClass::Polearm: return TEXT("Polearm");
-	case EGearClass::Bow:     return TEXT("Bow");
+	case EGearClass::Ranged:  return TEXT("Ranged");
 	case EGearClass::Focus:   return TEXT("Focus");
-	case EGearClass::Heavy:   return TEXT("Heavy");
-	case EGearClass::Medium:  return TEXT("Medium");
-	case EGearClass::Light:   return TEXT("Light");
 	default:                  return TEXT("?");
 	}
 }
@@ -105,7 +102,8 @@ namespace
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Class"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
-			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost"), TEXT("Affixes2"), TEXT("Affixes3") };
+			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost"), TEXT("Affixes2"), TEXT("Affixes3"),
+			TEXT("Era"), TEXT("School"), TEXT("StrategicResource") };   // 2.0 落地 B6-21
 
 		TArray<FEquipmentDef> Out;
 		FXWCsvTable T;
@@ -125,8 +123,14 @@ namespace
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); }
 
 			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetGearClassId, D.GearClass, OutErrors);   // L9c 装备适性
-			if (IsArmorClass(D.GearClass) != (D.Slot == EEquipSlot::Armor)) { OutErrors.Add(T.Where(Row, TEXT("Class")) + TEXT(" weapon classes are for weapons, armor classes for armor")); }
+			if (D.Slot == EEquipSlot::Weapon) { XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetGearClassId, D.GearClass, OutErrors); }   // 武器擅长四类（B6-23）
+			else if (!Cell(Row, TEXT("Class")).IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Class")) + TEXT(" armor has no class (leave it empty)")); }
+			D.School = FName(*Cell(Row, TEXT("School")));
+			if (!XWNeutralSkills::IsSchoolId(D.School) || D.School == TEXT("General")) { OutErrors.Add(FString::Printf(TEXT("%s must be Assault / Bulwark / Swift / Stratagem, got \"%s\""), *T.Where(Row, TEXT("School")), *D.School.ToString())); }
+			D.Era = FName(*Cell(Row, TEXT("Era")));
+			if (D.Era != TEXT("Ancient") && D.Era != TEXT("Classical") && D.Era != TEXT("Steam")) { OutErrors.Add(T.Where(Row, TEXT("Era")) + TEXT(" must be Ancient / Classical / Steam")); }
+			D.StrategicResource = FName(*Cell(Row, TEXT("StrategicResource")));   // 是不是战略资源由打造那边查（Crafting.cpp）
+			if (D.StrategicResource.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("StrategicResource")) + TEXT(" required")); }
 
 			// 距离档只给武器，1 ~ 3（第 4 步 4b / 4c）
 			const bool bWeapon = D.Slot == EEquipSlot::Weapon;

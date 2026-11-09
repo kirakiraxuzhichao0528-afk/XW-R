@@ -135,7 +135,7 @@ namespace
 
 		if (O.TryGetStringField(TEXT("DamageType"), Text) && !XWData::FindEnumByName(Text, &GetDamageFilterId, Op.Filter))
 		{
-			OutErrors.Add(FString::Printf(TEXT("%s unknown DamageType \"%s\" (All / BasicAttack / ActiveSkill / PursuitSkill / Physical / Strategy / DamageOverTime)"), *Where, *Text));
+			OutErrors.Add(FString::Printf(TEXT("%s unknown DamageType \"%s\" (All / BasicAttack / ActiveSkill / PursuitSkill / Physical / Strategy / DamageOverTime / Counter / Bleed / Burn)"), *Where, *Text));
 		}
 		bool bFlag = false;
 		if (O.TryGetBoolField(TEXT("Strategy"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IsStrategy; }
@@ -555,7 +555,7 @@ float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDa
 		if (!C) { continue; }
 		for (const FEffectOp& Op : C->DamageOps)
 		{
-			if (Op.Verb != Want || !(Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { continue; }
+			if (Op.Verb != Want || !DamageFilterMatches(Op.Filter, Kind, Source)) { continue; }
 			if (Op.Cond[0].IsSet() && !CondHolds(Op.Cond[0])) { continue; }   // 写了条件的（装备词条，6g-2）：这一下成立才算
 			Additive += Op.Magnitude;
 		}

@@ -30,6 +30,27 @@ const FName EquipmentResultId(TEXT("Equipment"));
 
 namespace
 {
+	const FName MusketId(TEXT("Musket"));
+
+	/** 装备表的 StrategicResource 要是资源表里的战略资源（2.0 落地 B6-21） */
+	struct FStrategicResourceCheck
+	{
+		FStrategicResourceCheck()
+		{
+			XWData::RegisterCheck(TEXT("Equipment strategic resources"), [](TArray<FString>& OutErrors)
+			{
+				for (const FEquipmentDef& D : XWEquipment::GetAll())
+				{
+					const FResourceDefinition* Res = XWResources::Find(D.StrategicResource);
+					if (!Res || Res->Class != EResourceClass::Strategic) { OutErrors.Add(FString::Printf(TEXT("Equipment.csv %s StrategicResource \"%s\" is not a strategic resource"), *D.Id.ToString(), *D.StrategicResource.ToString())); }
+				}
+			});
+		}
+	} GStrategicResourceCheck;
+}
+
+namespace
+{
 	FCraftOrder OrderOf(const FActiveProject& P)
 	{
 		FCraftOrder O;
@@ -41,10 +62,11 @@ namespace
 		return O;
 	}
 
-	/** 这张单子能用的战略资源及顺序：指定了就按指定的，没指定就按存量从多到少（同量按名字） */
+	/** 这张单子能用的战略资源及顺序：装备表写了要哪一种就只用那一种（2.0 落地 B6-21）；没写的指定了按指定的，没指定按存量从多到少（同量按名字） */
 	void StrategicOrder(const FCivilization& Civ, const FCraftOrder& Order, TArray<FName>& Out)
 	{
 		Out.Reset();
+		if (const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment); Def && !Def->StrategicResource.IsNone()) { Out.Add(Def->StrategicResource); return; }
 		if (Order.Strategics.Num() > 0) { Out = Order.Strategics; return; }
 		for (const FResourceDefinition& Res : XWResources::GetAll())
 		{
@@ -180,7 +202,7 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 	for (FName S : Order.Strategics)
 	{
 		const FResourceDefinition* Res = XWResources::Find(S);
-		if (!Res || Res->Class != EResourceClass::Strategic) { return ECraftCheck::BadStrategic; }
+		if (!Res || Res->Class != EResourceClass::Strategic || (!Def->StrategicResource.IsNone() && S != Def->StrategicResource)) { return ECraftCheck::BadStrategic; }
 	}
 	TArray<FName> Use;
 	StrategicOrder(*Civ, Order, Use);
@@ -338,10 +360,11 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	Made.StoredReason = 0.0f;
 	World.GetReasonPool().MoveIntoField(Made.StoredReason, Reason);
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = Bonus[A]; }
-	// 词条（6g-2）：完美从二级池抽一条，神话再从三级池抽一条（打造的随机流）
+	// 词条（6g-2）：完美从二级池抽一条，神话再从三级池抽一条（打造的随机流）；火枪要点亮「火器战法」才有（能力 MusketAffixes，2.0 落地 B6-21）
 	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
-	if (Tier >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
-	if (Tier >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
+	const bool bAffixes = Def->Id != MusketId || XWProgress::IsUnlocked(EUnlockType::Other, TEXT("MusketAffixes"), Civ->Progress, World.GetTrees());
+	if (bAffixes && Tier >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
+	if (bAffixes && Tier >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
 	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);   // 个人出钱的：带在他身上（L8c6-6）
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), Patron && Patron->Civilization == City->Civilization ? FItemLocation::HeldBy(Order.Patron) : FItemLocation::InCity(Capital));
 

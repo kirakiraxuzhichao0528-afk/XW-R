@@ -237,6 +237,8 @@ Equipment.Staff.Name,法杖
 Equipment.ClothArmor.Name,布甲
 Equipment.LightArmor.Name,轻甲
 Equipment.HeavyArmor.Name,重甲
+Equipment.Musket.Name,火枪
+Equipment.Cuirass.Name,胸甲
 
 # EquipmentSets.csv
 

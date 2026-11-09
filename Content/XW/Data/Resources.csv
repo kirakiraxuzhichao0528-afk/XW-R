@@ -11,11 +11,11 @@ Deer,Bonus,0.9,Production 4,,,,,,,Tundra+Flat | Tundra+Hills | Forest
 Fish,Bonus,1.2,Food 8,,,,,,,Coast | Reef
 Crabs,Bonus,1,Gold 8,,,,,,,Coast
 Stone,Bonus,1,Production 4,,,,,,,Grassland+Flat | Grassland+Hills
-Copper,Bonus,0.9,Gold 8,,,,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
+Copper,Strategic,0.9,Gold 8,12,Star.Stonebreaker,,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
 Horses,Strategic,1,Food 4 · Production 4,12,Star.BeastTamer,,,,,Plains+Flat | Grassland+Flat
 Iron,Strategic,1,Science 4,12,Star.BronzeFire,,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
-Niter,Strategic,0.8,Food 4 · Production 4,12,Later,,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
-Coal,Strategic,0.8,Production 8,18,Later,,,,,Plains+Hills | Forest | Grassland+Hills
+Niter,Strategic,0.8,Food 4 · Production 4,12,Star.Gunpowder,,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
+Coal,Strategic,0.8,Production 8,18,Star.SteamEngine,,,,,Plains+Hills | Forest | Grassland+Hills
 Oil,Strategic,0,,,Later,,,,,Tundra+Flat | Desert+Flat | Desert+Floodplains | Marsh | Coast | Snow+Flat
 Aluminum,Strategic,0,,,Later,,,,,Plains+Flat | Desert+Flat | Desert+Hills | Rainforest
 Uranium,Strategic,0,,,Later,,,,,Tundra+Flat | Tundra+Hills | Plains+Flat | Plains+Hills | Forest | Desert+Flat | Desert+Hills | Grassland+Flat | Grassland+Hills | Rainforest | Snow+Flat | Snow+Hills

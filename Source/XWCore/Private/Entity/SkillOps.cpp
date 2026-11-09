@@ -15,6 +15,8 @@ const TCHAR* GetDamageFilterName(EDamageFilter Filter)
 	case EDamageFilter::Strategy:       return XWText::Ptr(TEXT("Enum.EDamageFilter.Strategy"));
 	case EDamageFilter::DamageOverTime: return XWText::Ptr(TEXT("Enum.EDamageFilter.DamageOverTime"));
 	case EDamageFilter::Counter:        return XWText::Ptr(TEXT("Enum.EDamageFilter.Counter"));
+	case EDamageFilter::Bleed:          return XWText::Ptr(TEXT("Enum.EDamageFilter.Bleed"));
+	case EDamageFilter::Burn:           return XWText::Ptr(TEXT("Enum.EDamageFilter.Burn"));
 	default:                            return XWText::Ptr(TEXT("Enum.EDamageFilter.Default"));
 	}
 }
@@ -32,6 +34,8 @@ const TCHAR* GetDamageFilterId(EDamageFilter Value)
 	case EDamageFilter::Strategy: return TEXT("Strategy");
 	case EDamageFilter::DamageOverTime: return TEXT("DamageOverTime");
 	case EDamageFilter::Counter: return TEXT("Counter");
+	case EDamageFilter::Bleed: return TEXT("Bleed");
+	case EDamageFilter::Burn: return TEXT("Burn");
 	default: return TEXT("?");
 	}
 }

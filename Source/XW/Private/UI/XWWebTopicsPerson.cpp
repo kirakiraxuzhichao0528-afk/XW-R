@@ -456,7 +456,7 @@ namespace XWWebPersonTopic
 		if (bOwn) { for (const FXWPanelAction& A : D.Actions) { Actions.Add(MakeShared<FJsonValueObject>(ActionJson(A))); } }   // 别国的人不能下他的指令（只能送礼）
 		O->SetArrayField(TEXT("actions"), Actions);
 
-		// 适性（L9c 配装，界面统一更新 B7）：五类武器、三种甲的档与分数，定没定型；穿着的合不合身、武器 × 术式的搭配
+		// 擅长（L9c 配装，界面统一更新 B7；B6-23 武器四类、防具不分）：档与分数；穿着的合不合身；配装看武器的流派（B6-20）
 		if (bSee)
 		{
 			TArray<TSharedPtr<FJsonValue>> Apt, Fits;
@@ -467,7 +467,6 @@ namespace XWWebPersonTopic
 				E->SetStringField(TEXT("name"), GetGearClassName(Cls));
 				E->SetStringField(TEXT("grade"), GetAptitudeGradeId(XWAptitude::GetGrade(World, Who, Cls)));
 				E->SetNumberField(TEXT("score"), XWAptitude::GetScore(World, Who, Cls));
-				E->SetBoolField(TEXT("armor"), IsArmorClass(Cls));
 				Apt.Add(MakeShared<FJsonValueObject>(E));
 			}
 			for (FItemHandle Item : P->EquipSlots)
@@ -478,15 +477,14 @@ namespace XWWebPersonTopic
 				const EAptitudeGrade G = XWAptitude::GetGrade(World, Who, Def->GearClass);
 				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 				E->SetStringField(TEXT("name"), XWItems::Describe(World, Item));
-				E->SetStringField(TEXT("cls"), GetGearClassName(Def->GearClass));
+				E->SetStringField(TEXT("cls"), Def->GearClass < EGearClass::Num ? GetGearClassName(Def->GearClass) : TEXT("-"));
 				E->SetStringField(TEXT("grade"), GetAptitudeGradeId(G));
 				E->SetNumberField(TEXT("mult"), XWAptitude::GetGearMultiplier(World, Who, *It));
 				Fits.Add(MakeShared<FJsonValueObject>(E));
-				if (!IsArmorClass(Def->GearClass) && G <= EAptitudeGrade::A) { O->SetStringField(TEXT("synergy"), GetGearClassId(Def->GearClass)); }   // 武器适性 ≥ A 时这一类的搭配生效
+				if (Def->Slot == EEquipSlot::Weapon && !Def->School.IsNone()) { O->SetStringField(TEXT("synergy"), Def->School.ToString()); }   // 配装：同流派的术式 +10%（B6-20）
 			}
 			O->SetArrayField(TEXT("aptitude"), Apt);
 			O->SetArrayField(TEXT("fits"), Fits);
-			O->SetBoolField(TEXT("frozen"), XWAptitude::IsFrozen(World, Who));
 		}
 		// 个人持有（B7、C1 人物那半）：金币、身上的奇珍份数、带着的东西（主角、神授的人能寄卖到他所在的城）
 		if (bOwn)

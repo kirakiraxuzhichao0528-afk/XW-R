@@ -447,8 +447,7 @@ Web.Person.Gear,装備と所持品
 Web.Person.Skills,術式枠
 Web.Person.Change,替える…
 Web.Person.Combat,戦闘
-Web.Person.Aptitude,適性
-Web.Person.Frozen,定着済み
+Web.Person.Aptitude,得意
 Web.Person.FitLine,{Item}：{Class} {Grade}　{Mult}
 Web.Person.Holdings,個人の持ち物
 Web.Person.Gold,金貨
@@ -457,11 +456,6 @@ Web.Person.Held,手持ちの品
 Web.Person.Consign,委託
 Web.Person.Withdraw,取り下げ
 Web.Person.NoHeld,何も持っていない
-Web.Person.Synergy.Blade,刀剣適性 A 以上：追撃の発動率が上がる
-Web.Person.Synergy.Shield,盾適性 A 以上：受動で受ける傷が減る
-Web.Person.Synergy.Polearm,長柄適性 A 以上：能動の発動率が上がる
-Web.Person.Synergy.Bow,弓弩適性 A 以上：追撃の傷が増える
-Web.Person.Synergy.Focus,法具適性 A 以上：能動の傷が増える
 Web.Person.Attacks,攻撃回数
 Web.Person.Range,射程
 Web.Person.Acts,できること
@@ -477,6 +471,10 @@ Web.Person.Dispatch,派遣する…
 Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,ひとつ選ぶ
+Web.Person.Synergy.Assault,武器の流派 猛攻：猛攻術式の効果 +10%
+Web.Person.Synergy.Bulwark,武器の流派 堅守：堅守術式の効果 +10%
+Web.Person.Synergy.Swift,武器の流派 迅撃：迅撃術式の効果 +10%
+Web.Person.Synergy.Stratagem,武器の流派 謀略：謀略術式の効果 +10%
 Web.City.Available,建てられるもの
 Web.Regime.En,REGIME · COURT · ESC TO RETURN
 Web.Regime.Title,政体と宮廷

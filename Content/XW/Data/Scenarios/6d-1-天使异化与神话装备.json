@@ -1,5 +1,5 @@
 {
- "Name": "6d-1 天使异化与神话装备（第 6 步 6d / 6g，用户 2026-10-22 同意加）：沉城建成金字塔后，主教沉甲吃两件完美安抚物晋升天使，绑上金字塔，身上长出克苏鲁的异化「第三睑」——两条词条（被控制时受伤 −8%、策略伤害无视目标 10% 智力）、人的效果智力 +9.9、耐力 +7.9；最后改信掉回司祭，异化与四维加成都没了（城里信仰随之翻转，放在最后）。另一头工匠区铁匠铺有铁匠在岗，用传说风絮 + 神话土心打匕首：品级神话，敏捷 3 × 3.285 = 9.9、力量 2.4 × 3.285 = 7.9（没有熟手、没有精工坊，不加铁匠加成），抽到两条词条（二级、三级各一），毛皮扣光、土心用掉",
+ "Name": "6d-1 天使异化与神话装备（第 6 步 6d / 6g，用户 2026-10-22 同意加）：沉城建成金字塔后，主教沉甲吃两件完美安抚物晋升天使，绑上金字塔，身上长出克苏鲁的异化「第三睑」——两条词条（被控制时受伤 −8%、策略伤害无视目标 10% 智力）、人的效果智力 +9.9、耐力 +7.9；最后改信掉回司祭，异化与四维加成都没了（城里信仰随之翻转，放在最后）。另一头工匠区铁匠铺有铁匠在岗，用传说风絮 + 神话土心打匕首：品级神话，敏捷 3 × 3.285 = 9.9、力量 2.4 × 3.285 = 7.9（没有熟手、没有精工坊，不加铁匠加成），抽到两条词条（二级、三级各一），毛皮扣光、土心用掉（B6-21 起匕首要铜）",
  "Systems": [
   "AGENT.Sequence",
   "AGENT.Appeasement",
@@ -10,15 +10,52 @@
   "0": "Path.Slumber",
   "1": "Path.Yellow"
  },
- "CivSetup": [ { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation", "Star.SkyEye", "Star.WonderCraft", "Star.WonderCraftClassical", "Star.EpicAndSong", "Star.LordsOath", "Star.Heraldry" ] },
+ "CivSetup": [
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Star.Stargazer",
+    "Star.Preaching",
+    "Star.PrayerWay",
+    "Star.GroveWhisper",
+    "Star.Apprenticeship",
+    "Star.TreasureDream",
+    "Star.TempleFire",
+    "Star.Revelation",
+    "Star.Cultivation",
+    "Star.SkyEye",
+    "Star.WonderCraft",
+    "Star.WonderCraftClassical",
+    "Star.EpicAndSong",
+    "Star.LordsOath",
+    "Star.Heraldry"
+   ]
+  },
   {
    "Civ": 0,
    "Unlock": [
     "Star.BronzeFire",
-    "Star.Inst.Treasury", "Star.Tax",
+    "Star.Inst.Treasury",
+    "Star.Tax",
     "Star.PolearmAndPlate",
     "Star.WarriorsHall",
-    "Star.StoneWall", "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation", "Star.SkyEye", "Star.WonderCraft", "Star.WonderCraftClassical", "Star.EpicAndSong", "Star.LordsOath", "Star.Heraldry" ]
+    "Star.StoneWall",
+    "Star.Stargazer",
+    "Star.Preaching",
+    "Star.PrayerWay",
+    "Star.GroveWhisper",
+    "Star.Apprenticeship",
+    "Star.TreasureDream",
+    "Star.TempleFire",
+    "Star.Revelation",
+    "Star.Cultivation",
+    "Star.SkyEye",
+    "Star.WonderCraft",
+    "Star.WonderCraftClassical",
+    "Star.EpicAndSong",
+    "Star.LordsOath",
+    "Star.Heraldry"
+   ]
   }
  ],
  "Cities": [
@@ -84,7 +121,11 @@
   {
    "Do": "Building",
    "City": "沉城",
-   "Building": "Smithy", "Tile": [3, 5]
+   "Building": "Smithy",
+   "Tile": [
+    3,
+    5
+   ]
   },
   {
    "Do": "Cmd",
@@ -105,7 +146,7 @@
   {
    "Do": "SetStock",
    "Civ": 0,
-   "Resource": "Iron",
+   "Resource": "Copper",
    "Value": 6
   },
   {

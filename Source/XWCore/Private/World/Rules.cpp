@@ -4532,13 +4532,9 @@ namespace
 			int32 Slot = INDEX_NONE;
 			for (int32 S = 0; S < FMath::Min(GetSequenceConstructSlots(P->Rank), FPerson::SkillSlotCount); ++S) { if (P->SkillSlots[S].IsNone()) { Slot = S; break; } }
 			if (Slot == INDEX_NONE) { continue; }
-			// 按搭配打分（L9c 术式搭配）：对上他穿着的、适性 ≥ A 的武器那一类术式 +2（弓弩、刀剑 → 追击；法器、长兵 → 主动；盾 → 被动）；
+			// 按搭配打分（L9c 术式搭配；B6-20 改流派）：流派和他穿着的武器一样 +2（配装 +10%）；
 			// 和他已装的同一类 −1（同类别重复）；同城的本国人已装着同一条 −1（同一回合重复施加会冲突）；同分照术式表顺序
-			const FItemInstance* Weapon = World.Items.Find(P->EquipSlots[(int32)EEquipSlot::Weapon]);
-			const FEquipmentDef* WDef = Weapon ? XWEquipment::Find(Weapon->DefId) : nullptr;
-			const bool bFit = WDef && XWAptitude::GetGrade(World, H, WDef->GearClass) <= EAptitudeGrade::A;
-			const ESkillKind Want = !bFit ? ESkillKind::Num : (WDef->GearClass == EGearClass::Bow || WDef->GearClass == EGearClass::Blade) ? ESkillKind::Pursuit
-				: (WDef->GearClass == EGearClass::Focus || WDef->GearClass == EGearClass::Polearm) ? ESkillKind::Active : WDef->GearClass == EGearClass::Shield ? ESkillKind::Passive : ESkillKind::Num;
+			const FName WantSchool = XWAptitude::GetWeaponSchool(World, H);
 			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(H));
 			FName Best;
 			int32 BestScore = MIN_int32;
@@ -4549,7 +4545,7 @@ namespace
 				if (bHave || XWSkillSlots::CanEquip(World, H, Slot, Skill) != ESkillSlotResult::Ok) { continue; }
 				const FNeutralSkillDef* D = XWNeutralSkills::Find(Skill);
 				if (!D) { continue; }
-				int32 Score = D->Kind == Want ? 2 : 0;
+				int32 Score = !WantSchool.IsNone() && D->School == WantSchool ? 2 : 0;
 				for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 				{
 					const FNeutralSkillDef* Mine = P->SkillSlots[S].IsNone() ? nullptr : XWNeutralSkills::FindAny(P->SkillSlots[S]);

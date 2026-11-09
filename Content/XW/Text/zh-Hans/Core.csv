@@ -223,29 +223,64 @@ Deal.Strategic,战略资源 {Name} ×{Amount}
 Event.Preached,「{Civ}」的「{Name}」正在对「{City}」传教
 
 Item.Equipment,{Name}（{Tier}）
-Affix.TakenAll.Text,受到的所有伤害 −6%
+Affix.TakenAll.Text,受到的所有伤害 −5%
 Affix.TakenActive.Text,受到的主动术式伤害 −8%
 Affix.TakenBasic.Text,受到的普攻伤害 −8%
 Affix.TakenStrategy.Text,受到的策略伤害 −8%
 Affix.TakenControlled.Text,被控制时受到的伤害 −8%
 Affix.PierceEndurance.Text,攻击伤害无视目标 8% 耐力
-Affix.ActivePursuit.Text,主动及追击术式伤害 +8%
-Affix.Pursuit.Text,追击术式伤害 +8%
+Affix.ActivePursuit.Text,主动术式伤害 +6%
+Affix.Pursuit.Text,追击伤害 +8%
 Affix.Strategy.Text,策略伤害 +8%
-Affix.Dot.Text,持续伤害（燃烧、流血、诅咒）+10%
 Affix.EarlyBasic.Text,交战前 4 回合普攻伤害 +10%
 Affix.AttackRange.Text,攻击距离 +1
 Affix.SkillRange.Text,主动术式距离 +1
 Affix.HuntWeakened.Text,对神性低于一半的敌人伤害 +15%
-Affix.FirstDodge.Text,首次受到伤害后规避下一次伤害
-Affix.FirstHitGuard.Text,每回合首次受到的伤害 −20%
+Affix.FirstDodge.Text,第一次受伤后闪避下一次
+Affix.FirstHitGuard.Text,每回合第一次受到的伤害 −20%
 Affix.EarlyAttack.Text,交战前 2 回合攻击伤害 +20%
 Affix.EarlyStrategy.Text,前 2 次策略伤害 +20%
-Affix.LongControl.Text,追击术式施加的控制多 1 回合
-Affix.Rally.Text,每受一次伤害本回合伤害 +10%（最多 5 层）
-Affix.Vigor.Text,受到的恢复效果 +25%
+Affix.LongControl.Text,追击施加的控制多 1 回合
+Affix.Rally.Text,每受一次伤害本回合伤害 +10%，最多 5 层
+Affix.Vigor.Text,受到的恢复 +15%
 Affix.PierceIntelligence.Text,策略伤害无视目标 10% 智力
-Affix.DotHeal.Text,自己的持续伤害每回合首次造成伤害后回神性（恢复率 120%）
+Affix.DotHeal.Text,自己的燃烧或流血每回合第一次造成伤害后从伤势恢复（恢复率 100%）
+Affix.Sharp.Name,锋利
+Affix.Sharp.Text,攻击伤害 +6%
+Affix.PierceEndurance.Name,破防
+Affix.BleedDot.Name,血槽
+Affix.BleedDot.Text,流血伤害 +10%
+Affix.TakenAll.Name,厚盾
+Affix.TakenControlled.Name,镇定
+Affix.TakenBasic.Name,韧皮
+Affix.Pursuit.Name,追风
+Affix.EarlyBasic.Name,疾起
+Affix.DodgeFollowup.Name,轻身
+Affix.DodgeFollowup.Text,闪避后下一次攻击伤害 +10%
+Affix.Strategy.Name,明智
+Affix.BurnDot.Name,余烬
+Affix.BurnDot.Text,燃烧伤害 +10%
+Affix.TakenStrategy.Name,心防
+Affix.TakenActive.Name,坚定
+Affix.ActivePursuit.Name,专注
+Affix.Vigor.Name,易愈
+Affix.HuntWeakened.Name,处决
+Affix.EarlyAttack.Name,开阵猛击
+Affix.Rally.Name,怒涨
+Affix.FirstHitGuard.Name,护身
+Affix.GuardWeakest.Name,挺身
+Affix.GuardWeakest.Text,交战前 2 回合护卫神性最低的友方
+Affix.VigorGreat.Name,生生不息
+Affix.VigorGreat.Text,受到的恢复 +25%
+Affix.AttackRange.Name,长臂
+Affix.FirstDodge.Name,先避
+Affix.LongControl.Name,追慑
+Affix.SkillRange.Name,远咒
+Affix.EarlyStrategy.Name,先声
+Affix.PierceIntelligence.Name,洞穿
+Affix.DotHeal.Name,以伤养身
+Affix.HealBlockStrike.Name,禁疗之刃
+Affix.HealBlockStrike.Text,普攻后 30% 使目标禁疗 1 回合
 Item.Missing,（没有该物品）
 
 Move.Already,已在该地块

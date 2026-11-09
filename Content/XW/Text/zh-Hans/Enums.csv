@@ -401,14 +401,8 @@ Enum.EEquipResult.NoPerson,没有这个人
 Enum.EEquipResult.NotEquipment,不是装备
 Enum.EEquipResult.NotInOwnCity,需在本国城市中（或站在本国市中心上）
 Enum.EEquipResult.NotInVault,装备需带在自己身上（国库中的需由王赏赐或在集市购买）
-Enum.EGearClass.Blade,刀剑
-Enum.EGearClass.Shield,盾
 Enum.EGearClass.Polearm,长兵
-Enum.EGearClass.Bow,弓弩
 Enum.EGearClass.Focus,法器
-Enum.EGearClass.Heavy,重甲
-Enum.EGearClass.Medium,中甲
-Enum.EGearClass.Light,轻甲
 Enum.EEquipResult.Ok,可以
 
 Enum.EEquipSlot.Armor,防具
@@ -1065,3 +1059,8 @@ Enum.EDistrictPlacementResult.WrongLevel,新建只能建第一级，升级只能
 Enum.EDistrictPlacementResult.BadPlacement,位置条件不合
 Enum.EDistrictPlacementResult.CapitalOnly,只能建在首都
 Enum.EDistrictPlacementResult.FiefSeatOnly,只能建在封地主城
+Enum.EGearClass.Melee,近战
+Enum.EGearClass.Ranged,远射
+Enum.EDamageFilter.Bleed,流血
+Enum.EDamageFilter.Burn,燃烧
+Enum.EBattleEvent.Evaded,规避之后

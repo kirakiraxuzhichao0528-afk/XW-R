@@ -419,8 +419,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->MutationAffixes.GetData(), PA->MutationAffixes.Num(), /*bDealt*/ true, Kind, Source,
 			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 天使的异化（6d）
 	Damage *= XWMorale::GetDamageFactor(World, A);   // 振奋（第一版落地 L7b）：身边有人振奋，加伤几回合
-	Damage *= XWAptitude::GetSynergyDealt(World, A, Source == EDamageFilter::PursuitSkill, Source == EDamageFilter::ActiveSkill)   // 武器 × 术式类别（L9c 配装）
-		* XWAptitude::GetSynergyTaken(World, B);
+	Damage *= XWAptitude::GetSchoolMatch(World, A, FromSkill);   // 配装（2.0 落地 B6-20）：武器的流派和这条术式的流派对上 +10%
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
@@ -549,6 +548,12 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 		Evade.Person = B;
 		Evade.Other = A;
 		XWEvents::Note(World, MoveTemp(Evade));
+		{   // 规避之后（B6-23，词条「轻身」）
+			FEffectContext Dodged = MakeContext(World, A);
+			Dodged.TriggerSource = A;
+			Dodged.TriggerTarget = B;
+			World.Effects.Dispatch(World, EBattleEvent::Evaded, B, &Dodged);
+		}
 		return false;
 	}
 	// 卸力（第 4 步 4e-2a，不熄薪火堂）：身上有就消耗一层，这一下伤害按它的值减；消耗之后对他派发「状态被消耗」
@@ -856,7 +861,7 @@ float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDe
 	{
 		for (const FEffectOp& Op : FX->Ops) { if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickRandom) { bHasDamage = true; } }
 	}
-	return FMath::Min(1.0f, Base + World.Effects.GetSkillChanceBonus(Person, Skill.Id, Skill.Kind, bHasDamage, bConsume) + XWAptitude::GetSynergyChance(World, Person, Skill.Kind));   // 武器 × 术式类别（L9c 配装）
+	return FMath::Min(1.0f, Base + World.Effects.GetSkillChanceBonus(Person, Skill.Id, Skill.Kind, bHasDamage, bConsume));   // 武器 × 术式类别的发动率 B6-20 删
 }
 
 float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)

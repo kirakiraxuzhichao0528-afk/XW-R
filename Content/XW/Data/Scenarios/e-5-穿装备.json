@@ -1,35 +1,177 @@
 {
- "Name": "e-5 穿装备（e5；L9c 交易第二轮起首都库的装备不再白发，挂集市）：打开规则兜底，首都库两把匕首挂在集市：好的敏捷 +3、差的敏捷 +1。甲凡、甲初各有 600 金币（两人都缺武器，匕首按「本国有人用得上」估价 × 1.5，集市价约 246，要备两倍），甲王没钱。过一回合按文明名单序在集市买比穿着的好的、买了就穿上：甲凡先买到好的（有效敏捷 10 → 12.7：L9c 装备适性起加值乘适性，他四维成长平平、匕首 B 档 × 0.9），甲初买差的（10 → 11.035：匕首 S 档 × 1.15，主属性敏捷对不上他的途径 × 0.9），甲王没钱不买",
- "Systems": ["DRIVE.RuleAI", "AGENT.Appeasement"],
+ "Name": "e-5 穿装备（e5；L9c 交易第二轮起首都库的装备不再白发，挂集市）：打开规则兜底，首都库两把匕首挂在集市：好的敏捷 +3、差的敏捷 +1。甲凡、甲初各有 600 金币（两人都缺武器，匕首按「本国有人用得上」估价 × 1.5，集市价约 246，要备两倍），甲王没钱。过一回合按文明名单序在集市买比穿着的好的、买了就穿上：甲凡先买到好的（有效敏捷 10 → 12.7：L9c 装备适性起加值乘适性，他四维成长平平、匕首 B 档 × 0.9），甲初买差的（10 → 11.035：匕首 S 档 × 1.15，主属性敏捷对不上他的途径 × 0.9），甲王没钱不买（B6-23 擅长只看成长、近战一类，甲初的倍数跟着变）",
+ "Systems": [
+  "DRIVE.RuleAI",
+  "AGENT.Appeasement"
+ ],
  "Civs": 2,
  "RuleAI": true,
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Divinity": 50, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
-  { "Id": "甲凡", "Civ": 0, "InCity": "甲城", "Divinity": 90, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
-  { "Id": "甲初", "Civ": 0, "InCity": "甲城", "Rank": "Believer", "Divinity": 50, "Capacity": 400, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Divinity": 50,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
+   }
+  },
+  {
+   "Id": "甲凡",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Divinity": 90,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
+   }
+  },
+  {
+   "Id": "甲初",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Rank": "Believer",
+   "Divinity": 50,
+   "Capacity": 400,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 10,
+    "Agility": 10
+   }
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Dagger", "Id": "差", "Bonus": { "Agility": 1 } },
-  { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Dagger", "Id": "好", "Bonus": { "Agility": 3 } },
-  { "Do": "Hold", "Holder": "甲凡", "Yield": "Gold", "Value": 600 },
-  { "Do": "Hold", "Holder": "甲初", "Yield": "Gold", "Value": 600 },
-  { "Check": "Attr", "Who": "甲初", "Attr": "Agility", "Value": 10 },
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲凡", "Verb": "MarketBuy", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲初", "Verb": "MarketBuy", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲初", "Verb": "Equip", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲凡", "Verb": "Equip", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "Equip", "Has": false },
-  { "Check": "Attr", "Who": "甲凡", "Attr": "Agility", "Value": 12.7 },
-  { "Check": "Attr", "Who": "甲初", "Attr": "Agility", "Value": 11.035 },
-  { "Do": "EndTurn" },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "GiveItem",
+   "Civ": 0,
+   "Category": "Equipment",
+   "Def": "Dagger",
+   "Id": "差",
+   "Bonus": {
+    "Agility": 1
+   }
+  },
+  {
+   "Do": "GiveItem",
+   "Civ": 0,
+   "Category": "Equipment",
+   "Def": "Dagger",
+   "Id": "好",
+   "Bonus": {
+    "Agility": 3
+   }
+  },
+  {
+   "Do": "Hold",
+   "Holder": "甲凡",
+   "Yield": "Gold",
+   "Value": 600
+  },
+  {
+   "Do": "Hold",
+   "Holder": "甲初",
+   "Yield": "Gold",
+   "Value": 600
+  },
+  {
+   "Check": "Attr",
+   "Who": "甲初",
+   "Attr": "Agility",
+   "Value": 10
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲凡",
+   "Verb": "MarketBuy",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲初",
+   "Verb": "MarketBuy",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲初",
+   "Verb": "Equip",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲凡",
+   "Verb": "Equip",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲王",
+   "Verb": "Equip",
+   "Has": false
+  },
+  {
+   "Check": "Attr",
+   "Who": "甲凡",
+   "Attr": "Agility",
+   "Value": 12.7
+  },
+  {
+   "Check": "Attr",
+   "Who": "甲初",
+   "Attr": "Agility",
+   "Value": 10.9
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

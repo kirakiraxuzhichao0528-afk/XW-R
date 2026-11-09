@@ -311,12 +311,12 @@ export function mountPerson(root) {
         ${aptHtml()}</div>
       <div class="box scroll">${head('Skills')}${skills.map((r, i) => slotRow(r, 2, i, 'book')).join('')}${holdHtml()}</div></div>`;
   }
-  // 适性（L9c 配装，B7）：五类武器、三种甲 S ~ C 与分数，定没定型；穿着的合不合身；武器 × 术式的搭配
+  // 擅长（L9c 配装，B7；2.0 落地 B6-23 武器四类、防具不分）：S ~ C 与分数；穿着的合不合身；配装看武器流派（B6-20）
   function aptHtml() {
     const apt = data.aptitude || [];
     if (!apt.length) return '';
-    return `<div class="sec">${esc(t('Web.Person.Aptitude'))}${data.frozen ? ` · ${esc(t('Web.Person.Frozen'))}` : ''}</div>
-      <div class="apt">${apt.map(a => `<div class="${a.armor ? 'arm' : ''}"><small>${esc(a.name)}</small><b class="g${a.grade}">${esc(a.grade)}</b><small class="dim">${num(a.score)}</small></div>`).join('')}</div>
+    return `<div class="sec">${esc(t('Web.Person.Aptitude'))}</div>
+      <div class="apt">${apt.map(a => `<div><small>${esc(a.name)}</small><b class="g${a.grade}">${esc(a.grade)}</b><small class="dim">${num(a.score)}</small></div>`).join('')}</div>
       ${(data.fits || []).map(f => `<p class="fitl">${esc(t('Web.Person.FitLine', { Item: f.name, Class: f.cls, Grade: f.grade, Mult: '×' + (Math.round(f.mult * 100) / 100) }))}</p>`).join('')}
       ${data.synergy ? `<p class="fitl syn">${esc(t('Web.Person.Synergy.' + data.synergy))}</p>` : ''}`;
   }

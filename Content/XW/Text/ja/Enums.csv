@@ -64,9 +64,9 @@ Enum.EAppeasementTier.Flawless,無瑕
 Enum.EAppeasementTier.Legendary,伝説
 Enum.EAppeasementTier.Mythic,神話
 Enum.EAppeasementTier.Perfect,完璧
-Enum.EGearTier.Common,凡品
-Enum.EGearTier.Mythic,神話
-Enum.EGearTier.Perfect,完璧
+Enum.EGearTier.Common,精製
+Enum.EGearTier.Mythic,神鋳
+Enum.EGearTier.Perfect,秘紋
 Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない / 攻撃する守備隊がいない / このターンは攻撃済み）
 Enum.EAttackResult.CityDefenseEmpty,この都市の守りはすでに尽きている
 Enum.EAttackResult.CliffBlocked,近接攻撃は断崖の上下には届かない（高低差二段以上）
@@ -368,14 +368,8 @@ Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
 Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の都市中心のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自分で身につけて持っている必要がある（国庫のものは王の下賜か市場で買う）
-Enum.EGearClass.Blade,刀剣
-Enum.EGearClass.Shield,盾
 Enum.EGearClass.Polearm,長柄
-Enum.EGearClass.Bow,弓弩
 Enum.EGearClass.Focus,法具
-Enum.EGearClass.Heavy,重鎧
-Enum.EGearClass.Medium,中鎧
-Enum.EGearClass.Light,軽鎧
 Enum.EEquipResult.Ok,可能
 Enum.EEquipSlot.Armor,防具
 Enum.EEquipSlot.Weapon,武器
@@ -964,3 +958,8 @@ Enum.EDistrictPlacementResult.WrongLevel,新築は一段目だけ、強化は次
 Enum.EDistrictPlacementResult.BadPlacement,立地の条件に合わない
 Enum.EDistrictPlacementResult.CapitalOnly,首都にしか建てられない
 Enum.EDistrictPlacementResult.FiefSeatOnly,封地の主都市にしか建てられない
+Enum.EGearClass.Melee,近接
+Enum.EGearClass.Ranged,射撃
+Enum.EDamageFilter.Bleed,流血
+Enum.EDamageFilter.Burn,燃焼
+Enum.EBattleEvent.Evaded,回避の後

@@ -264,13 +264,13 @@ namespace
 			}
 			int32 OwnLux = 0;
 			for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World)) { OwnLux += L.Units; }
-			{   // 装备适性（L9c 装备适性 G7）：每人最合身那类武器的档、穿着装备的件数与合身（≥ A）的件数、定型了几人、寄卖着的装备
+			{   // 武器擅长（L9c 装备适性 G7；B6-23 四类、删定型）：每人最擅长那类武器的档、穿着装备的件数与合身（≥ A）的件数、寄卖着的装备
 				int32 People = 0, Best[4] = {}, Worn = 0, Fit = 0, ConsignedGear = 0;
 				World.GetEntities().ForEachPerson([&World, &People, &Best, &Worn, &Fit](FPersonHandle H, const FPerson& P)
 				{
 					if (P.IsMonster()) { return; }
 					++People;
-					const EGearClass C = XWAptitude::GetBestClass(World, H, EEquipSlot::Weapon);
+					const EGearClass C = XWAptitude::GetBestWeaponClass(World, H);
 					if (C < EGearClass::Num) { ++Best[FMath::Clamp((int32)XWAptitude::GetGrade(World, H, C), 0, 3)]; }
 					for (FItemHandle I : P.EquipSlots)
 					{
@@ -289,8 +289,8 @@ namespace
 						Turn, D.Confident, D.Unsure, Ended, D.Promoted, D.GaveUp, D.Died, D.EndedYears, D.Open, D.OpenYears,
 						D.ConfidentByRank[0], D.ConfidentByRank[1], D.ConfidentByRank[2], D.ConfidentByRank[3], D.UnsureByRank[0], D.UnsureByRank[1], D.UnsureByRank[2], D.UnsureByRank[3]);
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d frozen %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
-					Turn, People, World.Aptitudes.Frozen.Num(), Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
+					Turn, People, Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
 			}
 			// 每年年头交回安抚物（L9c 晋升信心）：开局到现在，留在身上的（马上能升 / 有信心）、没信心挂出去的、用不上挂出去的，各几件
 			const TMap<FName, XWDiag::FCount>* Returned = XWDiag::GetCounts().Find(TEXT("AppeasementReturn"));

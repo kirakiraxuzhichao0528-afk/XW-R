@@ -448,7 +448,6 @@ Web.Person.Skills,术式槽
 Web.Person.Change,更换…
 Web.Person.Combat,战斗
 Web.Person.Aptitude,擅长
-Web.Person.Frozen,已定型
 Web.Person.FitLine,{Item}：{Class} {Grade}　{Mult}
 Web.Person.Holdings,个人财产
 Web.Person.Gold,金币
@@ -457,11 +456,6 @@ Web.Person.Held,随身物品
 Web.Person.Consign,寄售
 Web.Person.Withdraw,撤回
 Web.Person.NoHeld,没有随身物品
-Web.Person.Synergy.Blade,刀剑适性 ≥ A：追击发动率提高
-Web.Person.Synergy.Shield,盾适性 ≥ A：被动受到的伤害减少
-Web.Person.Synergy.Polearm,长兵适性 ≥ A：主动发动率提高
-Web.Person.Synergy.Bow,弓弩适性 ≥ A：追击伤害提高
-Web.Person.Synergy.Focus,法器适性 ≥ A：主动伤害提高
 Web.Person.Attacks,攻击次数
 Web.Person.Range,射程
 Web.Person.Acts,可执行行动
@@ -477,6 +471,10 @@ Web.Person.Dispatch,派遣…
 Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,请选择
+Web.Person.Synergy.Assault,武器流派猛攻：猛攻术式效果 +10%
+Web.Person.Synergy.Bulwark,武器流派坚守：坚守术式效果 +10%
+Web.Person.Synergy.Swift,武器流派迅击：迅击术式效果 +10%
+Web.Person.Synergy.Stratagem,武器流派谋略：谋略术式效果 +10%
 Web.City.Available,可建造
 Web.Regime.En,REGIME · COURT · ESC TO RETURN
 Web.Regime.Title,政体与宫廷

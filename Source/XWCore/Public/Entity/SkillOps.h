@@ -560,9 +560,20 @@ enum class EDamageFilter : uint8
 	Strategy,         // 只认策略
 	DamageOverTime,   // 只认持续伤害（燃烧 / 恐慌 / 妖术 / 火攻）
 	Counter,          // 只认反击（ER-6-11g c3a：反击是单独的动作，不算普攻）
+	Bleed,            // 只认流血 = 按攻击的持续伤害（2.0 落地 B6-23，装备词条「血槽」）
+	Burn,             // 只认燃烧 = 按策略的持续伤害（B6-23，「余烬」）
 
 	Num
 };
+
+/** 一条写了伤害类型 Want 的修正认不认这一下（Kind 攻击 / 策略，Source 普攻 / 主动 / 追击 / 持续 / 反击 或 Num）；`All` 都认（B6-23 收拢） */
+inline bool DamageFilterMatches(EDamageFilter Want, EDamageFilter Kind, EDamageFilter Source)
+{
+	if (Want == EDamageFilter::All) { return true; }
+	if (Want == EDamageFilter::Bleed) { return Source == EDamageFilter::DamageOverTime && Kind == EDamageFilter::Physical; }
+	if (Want == EDamageFilter::Burn) { return Source == EDamageFilter::DamageOverTime && Kind == EDamageFilter::Strategy; }
+	return Want == Kind || (Source != EDamageFilter::Num && Want == Source);
+}
 
 /** 伤害类型的中文名（`SkillEffects.json` 的「伤害类型」栏按它认） */
 XWCORE_API const TCHAR* GetDamageFilterName(EDamageFilter Filter);

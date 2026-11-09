@@ -40,6 +40,7 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	case EBattleEvent::ControlAboutToApply:  return XWText::Ptr(TEXT("Enum.EBattleEvent.ControlAboutToApply"));
 	case EBattleEvent::StatusApplied:        return XWText::Ptr(TEXT("Enum.EBattleEvent.StatusApplied"));
 	case EBattleEvent::AttributeLowered:     return XWText::Ptr(TEXT("Enum.EBattleEvent.AttributeLowered"));
+	case EBattleEvent::Evaded:               return XWText::Ptr(TEXT("Enum.EBattleEvent.Evaded"));
 	default:                                return XWText::Ptr(TEXT("Enum.EBattleEvent.Default"));
 	}
 }
@@ -72,6 +73,7 @@ const TCHAR* GetBattleEventId(EBattleEvent Value)
 	case EBattleEvent::ControlAboutToApply: return TEXT("ControlAboutToApply");
 	case EBattleEvent::StatusApplied: return TEXT("StatusApplied");
 	case EBattleEvent::AttributeLowered: return TEXT("AttributeLowered");
+	case EBattleEvent::Evaded: return TEXT("Evaded");
 	default: return TEXT("?");
 	}
 }
@@ -635,7 +637,7 @@ void FBattleEffects::ConsumeCountedModifiers(FPersonHandle Person, EEffectDirect
 	{
 		FEffectInstance& E = Effects[I];
 		if (E.Owner != Person || E.Category != EEffectCategory::DamageModifier || E.RemainingEffects <= 0) { continue; }
-		if (!FilterMatches(E.Filter, Kind) && E.Filter != Source) { continue; }
+		if (!DamageFilterMatches(E.Filter, Kind, Source)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
 		if (--E.RemainingEffects == 0) { Effects.RemoveAt(I); }
 	}
@@ -649,7 +651,7 @@ void FBattleEffects::DecayOnHit(FPersonHandle Person, EDamageFilter Kind, EDamag
 		FEffectInstance& E = Effects[I];
 		const float* Step = E.Snapshot.Find(Decay);
 		if (!Step || E.Owner != Person || E.Category != EEffectCategory::DamageModifier) { continue; }
-		if (!FilterMatches(E.Filter, Kind) && E.Filter != Source) { continue; }
+		if (!DamageFilterMatches(E.Filter, Kind, Source)) { continue; }
 		if (!DirectionMatches(E, EEffectDirection::Taken)) { continue; }
 		const float Next = FMath::Abs(E.Magnitude) - *Step;
 		if (Next <= 0.0001f) { Effects.RemoveAt(I); continue; }
@@ -672,7 +674,7 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	{
 		if (E.Owner != Person || E.Category != Category) { continue; }
 		// 一下伤害有两种类型（攻击 / 策略 + 普攻 / 反击 / 主动 / 追击 / 持续，ER-6-11g c3a）：写了其中任一种的修正都算，「全部」只算一次
-		if (!FilterMatches(E.Filter, Filter) && !(AlsoFilter != EDamageFilter::Num && E.Filter == AlsoFilter)) { continue; }
+		if (!DamageFilterMatches(E.Filter, Filter, AlsoFilter)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
 		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != FromSkill) { continue; }   // 只认同一条术式打出的（第 4 步 4e-2b1）
 		if (E.Snapshot.Contains(TEXT("ForSkill")) && (FromSkill.IsNone() || !E.Tags.Contains(FromSkill) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处；4e-2b2）

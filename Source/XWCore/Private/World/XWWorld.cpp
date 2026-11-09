@@ -2262,7 +2262,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
 	XW_TICK(XWSkillSlots::TickValidate(*this));
-	XW_TICK(XWAptitude::TickTurn(*this));   // 装备适性：升到主教的定型、穿着装备的重算加值（L9c；术式槽对上之后）
+	XW_TICK(XWAptitude::TickTurn(*this));   // 穿着装备的人重算加值（途径变了主属性打折跟着变；B6-23 删神赐定型）
 
 	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
 	XW_TICK(XWEquip::TickPickup(*this));

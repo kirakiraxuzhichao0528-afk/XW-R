@@ -930,8 +930,6 @@ public:
 	/** 供需涨落与拍卖会（第一版落地 L9c T2、T5，`World/Commerce`） */
 	FWorldCommerce Commerce;
 
-	/** 装备适性：神赐定型了的人（L9c 装备适性 G2，`World/Aptitude`） */
-	FWorldAptitudes Aptitudes;
 
 
 

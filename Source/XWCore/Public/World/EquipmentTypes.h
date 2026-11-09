@@ -32,14 +32,13 @@ XWCORE_API const TCHAR* GetEquipSlotId(EEquipSlot Slot);   // 英文 Id（日语
 enum class EAppeasementTier : uint8;
 
 /**
- * 装备类别（L9c 装备适性，用户定 1）：武器五类 · 甲三种；人对每一类一档适性（`World/Aptitude`）。
- * 刀剑 Blade（匕首）· 盾 Shield（剑盾）· 长兵 Polearm（长枪）· 弓弩 Bow（弓）· 法器 Focus（魔晶、法杖）· 重甲 Heavy · 中甲 Medium（轻甲）· 轻甲 Light（布甲）
+ * 武器擅长的四类（2.0 落地 B6-23，原 L9c 武器五类 · 甲三种）：人对每一类一档擅长（`World/Aptitude`）；防具不分类（`Num`）。
+ * 近战 Melee（匕首、剑盾）· 长兵 Polearm（长矛）· 远射 Ranged（弓、火枪）· 法器 Focus（魔晶、法杖）
  */
-enum class EGearClass : uint8 { Blade = 0, Shield, Polearm, Bow, Focus, Heavy, Medium, Light, Num };
+enum class EGearClass : uint8 { Melee = 0, Polearm, Ranged, Focus, Num };
 
 XWCORE_API const TCHAR* GetGearClassName(EGearClass Class);
 XWCORE_API const TCHAR* GetGearClassId(EGearClass Class);
-inline bool IsArmorClass(EGearClass Class) { return Class >= EGearClass::Heavy && Class < EGearClass::Num; }
 
 /** 装备品级（装备重核 6g-1）：凡品 · 完美 · 神话；道具实例的 `Tier` 对装备存的是这个 */
 enum class EGearTier : uint8 { Common = 0, Perfect, Mythic, Num };
@@ -70,8 +69,17 @@ struct FEquipmentDef
 	/** 属性标签（第 4 步 4c）：打造要的安抚物按它要——第一件的首项属性对上第一个标签、第二件对上第二个，只有一个标签的都对上它 */
 	TArray<EAttribute> Tags;
 
-	/** 类别（L9c 装备适性）：人的适性按它查 */
-	EGearClass GearClass = EGearClass::Blade;
+	/** 武器擅长的类（B6-23）：人的擅长按它查；防具是 Num（不分） */
+	EGearClass GearClass = EGearClass::Num;
+
+	/** 流派（2.0 落地 B6-21）：Assault / Bulwark / Swift / Stratagem；配装看武器的流派和术式的流派对不对得上（B6-20） */
+	FName School;
+
+	/** 时代（B6-21，只给面板和读表校验）：Ancient / Classical / Steam */
+	FName Era;
+
+	/** 要哪一种战略资源（B6-21：远古铜、古典铁或马、蒸汽硝石或煤；原来种类不限） */
+	FName StrategicResource;
 
 	/** 底值（一级词条：一主一副，最终值），打造时乘两件安抚物品级倍率的平均；按 EAttribute 下标 */
 	float Bonus[(int32)EAttribute::Num] = {};
