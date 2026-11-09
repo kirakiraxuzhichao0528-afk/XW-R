@@ -91,8 +91,8 @@ const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward)
 {
 	switch (Reward)
 	{
-	case ELandmarkReward::DoubleS:   return XWText::Ptr(TEXT("Enum.ELandmarkReward.DoubleS"));
-	case ELandmarkReward::SPlusTwoA: return XWText::Ptr(TEXT("Enum.ELandmarkReward.SPlusTwoA"));
+	case ELandmarkReward::OneS: return XWText::Ptr(TEXT("Enum.ELandmarkReward.OneS"));
+	case ELandmarkReward::TwoA: return XWText::Ptr(TEXT("Enum.ELandmarkReward.TwoA"));
 	default:                         return TEXT("?");
 	}
 }
@@ -102,8 +102,8 @@ const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
 {
 	switch (Value)
 	{
-	case ELandmarkReward::DoubleS: return TEXT("DoubleS");
-	case ELandmarkReward::SPlusTwoA: return TEXT("SPlusTwoA");
+	case ELandmarkReward::OneS: return TEXT("OneS");
+	case ELandmarkReward::TwoA: return TEXT("TwoA");
 	default: return TEXT("?");
 	}
 }
@@ -179,7 +179,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Prototype"), TEXT("Class"), TEXT("TileCount"),
 			TEXT("Site"), TEXT("Workable"), TEXT("TileYields"), TEXT("AdjacentYields"), TEXT("Reward"),
-			TEXT("ExtraReward"), TEXT("Effects") };
+			TEXT("Effects") };
 
 		TArray<FLandmarkDef> Out;
 		FXWCsvTable T;
@@ -202,7 +202,6 @@ namespace
 			XWData::ParseYieldsCell(T, Row, C(TEXT("TileYields")), D.TileYields, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("AdjacentYields")), D.AdjacentYields, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardId, D.Reward, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("ExtraReward")), D.bExtraReward, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);
 			D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText"));
 			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" at least 1 tile")); }

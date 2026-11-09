@@ -1,8 +1,7 @@
-﻿# 区域项目（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Kind 填 Continuous（每回合扣 Cost 给 Gain）/ Timed（Turns 回合后交出 ResultId）；RequiredBuilding 是项目挂的那栋楼（那条线到了这一级或更高；2.0 落地 B5 由区域 + 前置楼两列并来），产出名写英文 Id；ResultId 由代码接（TreasureMap 秘藏神启 · SkillBlueprint 术式图纸 · BlueprintCopy 抄录图纸，金币价 = SkillResearch.CopyGoldPerGrade ×（品级序号 + 1），这一栏不读（L9c T1） · Equipment 打造，金币价按装备表 GoldCost）；PostCraft：有结果型看哪门岗位的技艺，这座城里每有一位这门技艺的熟手在岗，少 Posts.ProjectTurnsPerAdept 回合，最少 Posts.ProjectMinTurns 回合（第一版落地 L2a-5c）
+﻿# 区域项目（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Kind 填 Continuous（每回合扣 Cost 给 Gain）/ Timed（Turns 回合后交出 ResultId）；RequiredBuilding 是项目挂的那栋楼（那条线到了这一级或更高；2.0 落地 B5 由区域 + 前置楼两列并来），产出名写英文 Id；ResultId 由代码接（TreasureMap 秘藏神启 · BlueprintCopy 抄录图纸，金币价 = SkillResearch.CopyGoldPerGrade ×（品级序号 + 1），这一栏不读（L9c T1） · Equipment 打造，金币价按装备表 GoldCost）；PostCraft：有结果型看哪门岗位的技艺，这座城里每有一位这门技艺的熟手在岗，少 Posts.ProjectTurnsPerAdept 回合，最少 Posts.ProjectMinTurns 回合（第一版落地 L2a-5c）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,RequiredBuilding,Kind,Turns,CostYield,CostAmount,GainYield,GainAmount,ResultId,PostCraft
 HiddenOracle,LeafSeeker,Timed,2,Divinity,30,,,TreasureMap,Craft.Contemplation
 CondenseReason,LeafAltar,Timed,2,Divinity,40,,,LeafCall,Craft.Contemplation
-SkillResearch,Library,Timed,2,Gold,30,,,SkillBlueprint,Craft.Scholarship
 CopyBlueprint,Library,Timed,1,Gold,30,,,BlueprintCopy,Craft.Scholarship
 Craft,Smithy,Timed,1,Gold,,,,Equipment,Craft.Smithing

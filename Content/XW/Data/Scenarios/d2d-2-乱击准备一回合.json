@@ -1,6 +1,9 @@
 {
- "Name": "d2d-2 乱击：掷中那次只准备，下一次出手直接打出",
- "Systems": ["OUTER.Skills", "BASE.Combat"],
+ "Name": "d2d-2 准备一回合（破城重锤，原乱击 B6-18 删）：掷中那次只准备，下一次出手直接打出",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Combat"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [
@@ -19,7 +22,7 @@
     "Agility": 20
    },
    "Skills": [
-    "Skill.200104"
+    "Skill.200676"
    ]
   },
   {
@@ -47,7 +50,7 @@
   {
    "Check": "LastAct",
    "Prepared": [
-    "Skill.200104"
+    "Skill.200676"
    ],
    "Fired": []
   },
@@ -72,7 +75,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "Skill.200104"
+    "Skill.200676"
    ],
    "Prepared": []
   },

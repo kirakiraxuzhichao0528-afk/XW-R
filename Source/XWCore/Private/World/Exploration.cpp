@@ -447,7 +447,7 @@ namespace
 	}
 
 	/**
-	 * 给本国 Count 张这一品级的构筑图纸（要研究才解开）：先给建图时留给这座神迹的那几条，不够从中立池里补
+	 * 给本国 Count 条这一品级的构筑术式（B6-19 起直接会）：先给建图时留给这座神迹的那几条，不够从中立池里补
 	 * （别的神迹留的、谁已经有了的不要）；返回给了几张
 	 */
 	int32 GiveBlueprints(FXWWorld& World, const FExploreSite& Site, const FErrand& E, FCivilizationHandle Civ, ESkillGrade Grade, int32 Count, TArray<FString>& OutText)
@@ -488,24 +488,17 @@ namespace
 	}
 
 	/**
-	 * 打赢了的收获（2.0 落地 B2-8，世界构造第六、十节）：从奖池（模板的标签，`RewardPools.csv`）抽一次；
-	 * 构筑图纸那一行给 Amount 张 Grade 品级——神迹是两条 A 或一条 S（同一档）；S 级一张都给不出（第一版没开 S）就换成两倍张数的 A。
-	 * 不发安抚物、宝图、神性（安抚物只从落叶来）
+	 * 打赢了的收获（2.0 落地 B2-8，世界构造第六、十节；B6-19 改按神迹表 `Reward`）：启示、灾厄、庇护给一条 S，丰饶、余辉给两条 A；
+	 * S 一条都给不出（都被拿走了）就换成两条 A。不发安抚物、宝图、神性（安抚物只从落叶来）
 	 */
 	void GiveSiteRewards(FXWWorld& World, FExploreSite& Site, const FErrand& E, FCivilizationHandle Civ, TArray<FString>& OutText)
 	{
-		const FExploreTemplateDef* Tpl = XWExploreContent::FindTemplate(Site.Template);
-		const FRewardPoolRow* Got = Tpl && !Tpl->RewardTag.IsNone()
-			? XWErrands::DrawReward(World, { Tpl->RewardTag }, E.Grade, [](const FRewardPoolRow&) { return true; }) : nullptr;
-		if (Got && Got->Item == TEXT("Blueprint"))
+		if (const FLandmarkDef* L = XWLandmarks::Find(Site.Landmark))
 		{
-			XWErrands::AddReward(World, E.Id, Got->Id);
-			ESkillGrade Grade = ESkillGrade::A;
-			XWData::FindEnumByName(Got->Grade.ToString(), &GetSkillGradeId, Grade);
-			const int32 Count = FMath::Max(1, FMath::RoundToInt(Got->Amount));
-			if (GiveBlueprints(World, Site, E, Civ, Grade, Count, OutText) == 0 && Grade == ESkillGrade::S)
+			const bool bS = L->Reward == ELandmarkReward::OneS;
+			if (!bS || GiveBlueprints(World, Site, E, Civ, ESkillGrade::S, 1, OutText) == 0)
 			{
-				GiveBlueprints(World, Site, E, Civ, ESkillGrade::A, Count * 2, OutText);
+				GiveBlueprints(World, Site, E, Civ, ESkillGrade::A, 2, OutText);
 			}
 		}
 		FChronicleEntry Entry;   // 编年史：神迹探完（原「神迹通关」）

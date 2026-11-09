@@ -162,7 +162,7 @@ FallenLeaf,OmenSeeShare,0.3,征兆：看见的几率 = 判定成功率（同找�
 FallenLeaf,ThresholdPerDifficulty,4,落叶之地：每高一级难度，判定时属性先扣几（成功率 = (属性 − 8 − 扣的) ÷ 10，夹在 10%~95%）
 FallenLeaf,AppeasementsPerSite,2,落叶之地：探查成功开几件安抚物（底子；第二件起换一种，挑首都库里最少的那种；L9c 增强挂星 2026-10-31 用户定：本国点亮星「观星者」再 +3，效果 FallenLeafPieces；原谁都 5 件）
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
-SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
+SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,攒满几点研究点数得一条本级术式，按 D | C | B | A | S（2.0 落地 B6-19 起一步；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
 SkillResearch,CopyGoldPerGrade,30,学院项目「抄录图纸」：金币 = 这个 ×（品级序号 + 1），D 30 · C 60 · B 90；A 级起不能抄（第一版落地 L9c T1，2026-10-30 用户定）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备四维按安抚物品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话；打造时两件取平均（装备重核 6g-1）

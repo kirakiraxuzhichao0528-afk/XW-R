@@ -1,5 +1,5 @@
 {
- "Name": "g-c3b-1 规避与被动：九霄龙诏·涤尘清掉减益、规避 2 次（两下不掉、第三下掉）；断首之怒·不动明王进入交战装两个触发器、再进入不重复装，受伤后让打他的人下一次 −21%（用一次就没），行动开始挂 −40%、敌丙心击 + 普攻两下退到 −24%、再挨 3 下归零；叠加规则：同类同种只留一份（慑服两人放仍 1 份，威压断念 −24% 换掉 −15%），不同类（场景直挂）叠成 2 份；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c3b-1 规避与被动：九霄龙诏·涤尘清掉减益、规避 2 次（两下不掉、第三下掉）；断首之怒·不动明王进入交战装两个触发器、再进入不重复装，受伤后让打他的人下一次 −21%（用一次就没），行动开始挂 −40%、敌丙心击 + 普攻两下退到 −24%、再挨 3 下归零；叠加规则：同类同种只留一份（慑服两人放仍 1 份，威压断念 −24% 换掉 −15%），不同类（场景直挂）叠成 2 份；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -82,76 +82,6 @@
    "Rank": "Believer"
   },
   {
-   "Id": "久甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 200,
-   "InCity": "甲城",
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200899"
-   ]
-  },
-  {
-   "Id": "敌丙",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 25
-   },
-   "Divinity": 300,
-   "Tile": [
-    21,
-    10
-   ],
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200639"
-   ]
-  },
-  {
-   "Id": "久乙",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 200,
-   "Tile": [
-    30,
-    10
-   ],
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200899"
-   ]
-  },
-  {
-   "Id": "敌丁",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 25
-   },
-   "Divinity": 300,
-   "Tile": [
-    31,
-    10
-   ],
-   "Rank": "Believer"
-  },
-  {
    "Id": "甲A",
    "Civ": 0,
    "Attr": {
@@ -185,22 +115,6 @@
    ],
    "Skills": [
     "Skill.200199"
-   ]
-  },
-  {
-   "Id": "石X",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 26
-   },
-   "Divinity": 100,
-   "InCity": "甲城",
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200029"
    ]
   },
   {
@@ -240,48 +154,6 @@
    "Tile": [
     9,
     10
-   ]
-  },
-  {
-   "Do": "Wear",
-   "Who": "久甲",
-   "Equipment": "Dagger"
-  },
-  {
-   "Do": "Leave",
-   "Who": "久甲",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
-   "Do": "Place",
-   "Who": "久甲",
-   "Tile": [
-    20,
-    10
-   ]
-  },
-  {
-   "Do": "Wear",
-   "Who": "石X",
-   "Equipment": "Bow"
-  },
-  {
-   "Do": "Leave",
-   "Who": "石X",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
-   "Do": "Place",
-   "Who": "石X",
-   "Tile": [
-    9,
-    15
    ]
   },
   {
@@ -365,29 +237,8 @@
    "BelowMark": true
   },
   {
-   "Do": "Attack",
-   "Who": "久甲",
-   "Target": "敌丙"
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "久甲",
-   "Is": 2
-  },
-  {
    "Do": "OpRoll",
    "Value": 0.2
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌丙",
-   "Target": "久甲"
-  },
-  {
-   "Check": "Status",
-   "Who": "敌丙",
-   "Tag": "Dealt",
-   "Magnitude": -0.42
   },
   {
    "Do": "Attack",
@@ -418,19 +269,6 @@
    "Is": 1
   },
   {
-   "Do": "Attack",
-   "Who": "石X",
-   "SkillTargets": [
-    "敌戊"
-   ]
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200029"
-   ]
-  },
-  {
    "Check": "StatusCount",
    "Who": "敌戊",
    "Tag": "Dealt",
@@ -440,7 +278,7 @@
    "Check": "Status",
    "Who": "敌戊",
    "Tag": "Dealt",
-   "Magnitude": -0.48
+   "Magnitude": -0.15
   },
   {
    "Do": "AddModifier",
@@ -463,85 +301,8 @@
    "Value": 0.9
   },
   {
-   "Do": "Attack",
-   "Who": "久甲",
-   "Target": "敌丙"
-  },
-  {
-   "Check": "Status",
-   "Who": "久甲",
-   "Tag": "Taken",
-   "From": "久甲",
-   "Magnitude": -0.8
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌丙",
-   "Target": "久甲"
-  },
-  {
-   "Check": "Status",
-   "Who": "敌丙",
-   "Tag": "Dealt",
-   "Is": false
-  },
-  {
-   "Check": "Status",
-   "Who": "久甲",
-   "Tag": "Taken",
-   "Magnitude": -0.48
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌丙",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌丙",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌丙",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌丙",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "久甲",
-   "Tag": "Taken",
-   "Is": false
-  },
-  {
    "Do": "EndTurn",
    "Times": 4
-  },
-  {
-   "Do": "Attack",
-   "Who": "久甲",
-   "Target": "敌丙"
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "久甲",
-   "Is": 2
   },
   {
    "Check": "Conservation"

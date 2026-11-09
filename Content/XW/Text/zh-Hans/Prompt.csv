@@ -114,7 +114,6 @@ Prompt.Obs.Monster,怪物
 Prompt.Obs.Unknown,不知道
 Prompt.Obs.Directions,{Names}（第 {Turn} 回合定）
 Prompt.Obs.NoDirection,还没定
-Prompt.Obs.Unlocked,（已解开）
 Prompt.Obs.Given,我给出
 Prompt.Obs.Received,给我的
 Prompt.Desk.AnswerIn.ja,玩家用的是日文版：工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用日语写；候选编号、决策点名照题目原样写。

@@ -108,11 +108,6 @@ namespace
 			const FCivilization* Civ = World.GetEntities().FindCivilization(Lot.Civ);
 			return Civ && City && City->bIsCapital && Lot.Units > 0 && Civ->GetStockpile(Lot.Thing) >= Lot.Units;
 		}
-		case EAuctionLotKind::Original:
-		{
-			const FCivilization* Civ = World.GetEntities().FindCivilization(Lot.Civ);
-			return Civ && City && City->bIsCapital && XWSkillResearch::IsUniqueGrade(World, Lot.Thing) && XWSkillResearch::HasBlueprint(*Civ, Lot.Thing);
-		}
 		default:
 			return false;
 		}
@@ -195,9 +190,6 @@ namespace
 			}
 			break;
 		}
-		case EAuctionLotKind::Original:
-			XWSkillResearch::TransferOriginal(World, Lot.Civ, BuyerCiv, Lot.Thing);
-			break;
 		default:
 			break;
 		}
@@ -346,7 +338,6 @@ float GetLotValue(const FXWWorld& World, const FAuctionLot& Lot)
 	{
 	case EAuctionLotKind::Item:     D.Kind = (uint8)EDealItemKind::Item; D.Item = Lot.Item; break;
 	case EAuctionLotKind::Luxury:   D.Kind = (uint8)EDealItemKind::Resource; D.Id = Lot.Thing; D.Amount = (float)Lot.Units; break;
-	case EAuctionLotKind::Original: D.Kind = (uint8)EDealItemKind::Blueprint; D.Id = Lot.Thing; break;
 	default: return 0.0f;
 	}
 	return XWDiplomacy::ValueDealItem(World, Lot.Civ, FCivilizationHandle(), D, /*bReceives*/ false);
@@ -381,11 +372,6 @@ FString DescribeLot(const FXWWorld& World, const FAuctionLot& Lot)
 		const FResourceDefinition* Res = XWResources::Find(Lot.Thing);
 		return XWText::Fmt(TEXT("Auction.Lot.Luxury"), TEXT("Name"), FText::FromString(Res ? Res->DisplayName : Lot.Thing.ToString()), TEXT("Units"), XWText::Int(Lot.Units));
 	}
-	case EAuctionLotKind::Original:
-	{
-		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Lot.Thing);
-		return XWText::Fmt(TEXT("Auction.Lot.Original"), TEXT("Name"), FText::FromString(Def ? Def->Name : Lot.Thing.ToString()));
-	}
 	default: return FString();
 	}
 }
@@ -413,7 +399,7 @@ FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuction
 	else
 	{
 		const FCity* C = World.GetCities().Find(City);
-		if (Purse != EAuctionPurse::City || !C || !C->bIsCapital) { return CommerceResult(false, TEXT("KingOnly"), TEXT("Command.AuctionKingOnly")); }   // 奇珍、原件只有王从国库拿
+		if (Purse != EAuctionPurse::City || !C || !C->bIsCapital) { return CommerceResult(false, TEXT("KingOnly"), TEXT("Command.AuctionKingOnly")); }   // 奇珍只有王从国库拿
 		const FResourceDefinition* Res = XWResources::Find(Thing);
 		if (Res && Res->Class == EResourceClass::Luxury)
 		{
@@ -421,12 +407,9 @@ FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuction
 			Lot.Thing = Thing;
 			Lot.Units = Units;
 		}
-		else if (XWNeutralSkills::Find(Thing))
+		else if (XWNeutralSkills::Find(Thing) && !XWSkillResearch::IsUniqueGrade(World, Thing))
 		{
-			if (!XWSkillResearch::IsUniqueGrade(World, Thing)) { return CommerceResult(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead")); }   // 不唯一的抄了卖抄本
-			if (World.Commerce.Lots.ContainsByPredicate([Thing](const FAuctionLot& L) { return L.Kind == EAuctionLotKind::Original && L.Thing == Thing; })) { return CommerceResult(false, TEXT("AlreadyListed"), TEXT("Command.AuctionAlreadyListed")); }
-			Lot.Kind = EAuctionLotKind::Original;
-			Lot.Thing = Thing;
+			return CommerceResult(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead"));   // 不唯一的抄了卖抄本；A 级起不能交出去（B6-19 删了原件）
 		}
 		else { return CommerceResult(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }
 	}
@@ -457,9 +440,9 @@ FCommandResult Submit(FXWWorld& World, FPersonHandle Seller, EAuctionPurse Purse
 	else
 	{
 		const FResourceDefinition* Res = XWResources::Find(Thing);
-		Lot.Kind = Res && Res->Class == EResourceClass::Luxury ? EAuctionLotKind::Luxury : EAuctionLotKind::Original;
+		Lot.Kind = EAuctionLotKind::Luxury;   // 原件 B6-19 删：只剩奇珍
 		Lot.Thing = Thing;
-		Lot.Units = Lot.Kind == EAuctionLotKind::Luxury ? Units : 0;
+		Lot.Units = Units;
 	}
 	return R;
 }

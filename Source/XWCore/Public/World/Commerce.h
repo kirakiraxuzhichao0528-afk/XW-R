@@ -63,7 +63,6 @@ enum class EAuctionLotKind : uint8
 {
 	Item = 0,    // 一件道具（安抚物、装备、图纸抄本、宝图）
 	Luxury,      // 几份奇珍（只有王，从国库）
-	Original,    // 全局唯一那几级的图纸原件（只有王）
 
 	Num
 };

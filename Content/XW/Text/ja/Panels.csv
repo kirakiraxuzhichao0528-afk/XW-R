@@ -21,11 +21,8 @@ CapitalPicker.Yields,産出
 CityPanel.Adjacency,隣接ボーナス：{Bonus}
 CityPanel.AdjacencyNone,隣接ボーナス：なし
 CityPanel.AimLabel,攻撃（射程内の敵を選ぶ）
-CityPanel.AlreadyFirst,すでに先頭
 CityPanel.AlreadyPutOff,すでに後回し中
 CityPanel.AppeasementRow,{Name} · {Tier} · 1 個あたり凝固した理性 {Reason}
-CityPanel.BlueprintCurrent,解読中：{Skill}
-CityPanel.BlueprintFirst,先にする：{Skill}
 CityPanel.Built,建設済み：{Buildings}
 CityPanel.BuiltNone,建設済み：まだ建物はない
 CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
@@ -44,7 +41,6 @@ CityPanel.EquipTarget,→ {Name}（{Slot}は今：{Worn}）
 CityPanel.EquipTo,装備させる…
 CityPanel.Exploring,（{Name}が探査中）
 CityPanel.Group.Adam,アダム
-CityPanel.Group.Blueprints,図面の予約
 CityPanel.Group.Building,建物
 CityPanel.Group.Citizens,都市の人々
 CityPanel.Group.District,区域
@@ -370,7 +366,7 @@ StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
 StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
-StarChart.UnlockSkillGrade,学院の「術式研究」でこの級の構築術式の図面を引ける
+StarChart.UnlockSkillGrade,蔵書室の系統で研究点が貯まるとこの級の構築術式を得る
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解放：{Items}

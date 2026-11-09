@@ -1,135 +1,871 @@
 {
  "Name": "w4-1 外交（原交易；L9c 货物流通收拢 G1 起只谈金币、每回合金币、城、不传教、开放边界）：没商路谈不了；空清单、金币不够、首都、不在城里的留人不合规；奇珍与战略资源、物品、图纸一律不合规（货走集市）；金币一份成交，双方 +5；城市易手留下的人跟城走、其余迁走（2.0 落地 B0 起一回合一年：关系值留存 0.97 → 0.8853，违约那笔照新参数改）",
- "Systems": ["LAND.Diplomacy"],
+ "Systems": [
+  "LAND.Diplomacy"
+ ],
  "Civs": 3,
  "Peace": true,
  "CivSetup": [
-  { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] },
-  { "Civ": 1, "Unlock": [ "Star.TradeRoad", "Star.GroveWhisper", "Star.Preaching" ] }
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Star.Inst.Treasury",
+    "Star.Tax"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Star.TradeRoad",
+    "Star.GroveWhisper",
+    "Star.Preaching"
+   ]
+  }
  ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 12 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] },
-  { "Name": "丙城", "Civ": 2, "Tile": [ 20, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "甲二城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    12
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Name": "丙城",
+   "Civ": 2,
+   "Tile": [
+    20,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
-  { "Id": "甲二民1", "Civ": 0, "InCity": "甲二城" },
-  { "Id": "甲二民2", "Civ": 0, "InCity": "甲二城" },
-  { "Id": "甲商", "Civ": 0, "Tile": [ 21, 10 ] },
-  { "Id": "乙传", "Rank": "Believer", "Civ": 1, "Tile": [ 6, 5 ], "Faith": 1, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 25, "Agility": 10 } }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "丙王",
+   "Civ": 2,
+   "InCity": "丙城"
+  },
+  {
+   "Id": "甲二民1",
+   "Civ": 0,
+   "InCity": "甲二城"
+  },
+  {
+   "Id": "甲二民2",
+   "Civ": 0,
+   "InCity": "甲二城"
+  },
+  {
+   "Id": "甲商",
+   "Civ": 0,
+   "Tile": [
+    21,
+    10
+   ]
+  },
+  {
+   "Id": "乙传",
+   "Rank": "Believer",
+   "Civ": 1,
+   "Tile": [
+    6,
+    5
+   ],
+   "Faith": 1,
+   "Attr": {
+    "Strength": 10,
+    "Endurance": 10,
+    "Intelligence": 25,
+    "Agility": 10
+   }
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 50 },
-  { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 50 },
-  { "Do": "SetStock", "Civ": 0, "Resource": "Iron", "Value": 3 },
-  { "Do": "SetStock", "Civ": 0, "Resource": "Lux.Citrus", "Value": 2 },
-  { "Do": "SetStock", "Civ": 0, "Resource": "Wheat", "Value": 2 },
-  { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "甲件" },
-  { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Bow", "Id": "甲弓" },
-  { "Do": "GiveItem", "Civ": 0, "Category": "Trait", "Id": "甲特质" },
-  { "Do": "LeafSite", "City": "甲城", "Tile": [ 8, 8 ], "Kind": "Leaf.Grass", "Map": "图1" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097", "Copy": true },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200100" },
-  { "Do": "GiveBlueprint", "Civ": 1, "Skill": "Skill.200100" },
-
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Gold", "Amount": 10 } ], "Expect": "NoTradeRoute" },
-  { "Do": "Route", "Who": "甲商", "From": "甲城", "To": "乙城" },
-  { "Do": "Deal", "By": 0, "Target": 2, "Gives": [ { "Kind": "Gold", "Amount": 10 } ], "Expect": "NoTradeRoute" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Expect": "Empty" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Gold", "Amount": 100 } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Resource", "Id": "Wheat", "Amount": 1 } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Blueprint", "Id": "Skill.200103" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Blueprint", "Id": "Skill.200100" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "City", "City": "甲城" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "City", "City": "甲二城", "Stay": [ "甲王" ] } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Item", "Item": "甲件" }, { "Kind": "Item", "Item": "甲件" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Gold", "Amount": 20 }, { "Kind": "Resource", "Id": "Iron", "Amount": 2 } ], "Wants": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Item", "Item": "甲件" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Blueprint", "Id": "Skill.200097" } ], "Expect": "BadItem" },
-  { "Do": "Deal", "By": 0, "Target": 1, "Wants": [ { "Kind": "Resource", "Id": "Lux.Citrus", "Amount": 1 } ], "Expect": "BadItem" },
-  { "Check": "Offer", "From": 0, "To": 1, "Is": false },
-
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "Gold", "Amount": 20 } ], "Wants": [ { "Kind": "Gold", "Amount": 5 } ] },
-  { "Check": "Offer", "From": 0, "To": 1, "Is": true },
-  { "Do": "DealAnswer", "By": 1, "Proposer": 0 },
-  { "Check": "Offer", "From": 0, "To": 1, "Is": false },
-  { "Check": "Treasury", "Civ": 0, "Yield": "Gold", "Gain": 35 },
-  { "Check": "Treasury", "Civ": 1, "Yield": "Gold", "Gain": 65 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TradedWithUs", "Above": 4.99, "Below": 5.01 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TradedWithUs", "Above": 4.99, "Below": 5.01 },
-  { "Do": "DealAnswer", "By": 1, "Proposer": 0, "Expect": "NoOffer" },
-
-  { "Do": "Deal", "By": 1, "Target": 0, "Gives": [ { "Kind": "NoPreachPromise" } ] },
-  { "Do": "DealAnswer", "By": 0, "Proposer": 1 },
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "NoPreachPromise", "Count": 1 },
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "GoldPerTurn", "Amount": 3 } ] },
-  { "Do": "DealAnswer", "By": 1, "Proposer": 0 },
-  { "Check": "Agreements", "Giver": 0, "Receiver": 1, "Count": 1 },
-  { "Do": "Deal", "By": 1, "Target": 0, "Gives": [ { "Kind": "GoldPerTurn", "Amount": 1 } ] },
-  { "Do": "DealAnswer", "By": 0, "Proposer": 1 },
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "GoldPerTurn", "Count": 1 },
-
-  { "Do": "Deal", "By": 0, "Target": 1, "Gives": [ { "Kind": "City", "City": "甲二城", "Stay": [ "甲二民1" ] } ] },
-  { "Do": "DealAnswer", "By": 1, "Proposer": 0 },
-  { "Check": "City", "City": "甲二城", "Civ": 1 },
-  { "Check": "InCity", "Who": "甲二民1", "City": "甲二城", "Is": true },
-  { "Check": "Civ", "Who": "甲二民1", "Civ": 1 },
-  { "Check": "InCity", "Who": "甲二民2", "City": "甲城", "Is": true },
-  { "Check": "Civ", "Who": "甲二民2", "Civ": 0 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TookOurCities", "Above": -0.01, "Below": 0.01 },
-
-  { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Wants": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "NotHostile" },
-  { "Do": "Friction", "From": 1, "Toward": 0, "Value": 100 },
-  { "Do": "StoryOpinion", "From": 1, "Toward": 0, "Value": -30 },
-  { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Gives": [ { "Kind": "Gold", "Amount": 1 } ], "Wants": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "Empty" },
-  { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Wants": [ { "Kind": "Gold", "Amount": 5 } ] },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "DemandedFromUs", "Above": -10.01, "Below": -9.99 },
-  { "Do": "DealAnswer", "By": 0, "Proposer": 1, "Accept": false },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "RejectedDemand", "Above": -10.01, "Below": -9.99 },
-  { "Do": "Deal", "By": 1, "Target": 0, "Demand": true, "Wants": [ { "Kind": "Gold", "Amount": 5 } ] },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "DemandedFromUs", "Above": -20.01, "Below": -19.99 },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 20 },
-  { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
-  { "Do": "DealAnswer", "By": 0, "Proposer": 1 },
-  { "Check": "Treasury", "Civ": 0, "Yield": "Gold", "Gain": 15 },
-  { "Check": "Treasury", "Civ": 1, "Yield": "Gold", "Gain": 5 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TradedWithUs", "Above": 24.99, "Below": 25.01 },
-
-  { "Do": "Deal", "By": 1, "Target": 0, "Gives": [ { "Kind": "Gold", "Amount": 1 } ] },
-  { "Do": "SaveLoad" },
-  { "Check": "Offer", "From": 1, "To": 0, "Is": true },
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Count": 2 },
-  { "Check": "Agreements", "Giver": 0, "Receiver": 1, "Count": 1 },
-
-  { "Do": "Preach", "Who": "乙传", "City": "甲城" },
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "NoPreachPromise", "Count": 0 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "BrokeDeal", "Above": -30.01, "Below": -29.99 },
-  { "Do": "Place", "Who": "乙传", "Tile": [ 8, 5 ] },
-
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 200 },
-  { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 200 },
-  { "Do": "EndTurn" },
-  { "Check": "Agreements", "Giver": 0, "Receiver": 1, "Count": 1 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "BrokeDeal", "Above": -0.01, "Below": 0.01 },
-  { "Do": "EndTurn", "Times": 5 },
-  { "Check": "Offer", "From": 1, "To": 0, "Is": false },
-  { "Do": "DealAnswer", "By": 0, "Proposer": 1, "Expect": "NoOffer" },
-
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": -100 },
-  { "Do": "EndTurn" },
-  { "Check": "Agreements", "Giver": 0, "Receiver": 1, "Count": 0 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "BrokeDeal", "Above": -26.569, "Below": -26.549 },
-
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "GoldPerTurn", "Count": 1 },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "War" },
-  { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Count": 0 },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Governor",
+   "City": "丙城",
+   "Who": "丙王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 50
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Value": 50
+  },
+  {
+   "Do": "SetStock",
+   "Civ": 0,
+   "Resource": "Iron",
+   "Value": 3
+  },
+  {
+   "Do": "SetStock",
+   "Civ": 0,
+   "Resource": "Lux.Citrus",
+   "Value": 2
+  },
+  {
+   "Do": "SetStock",
+   "Civ": 0,
+   "Resource": "Wheat",
+   "Value": 2
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Windfluff",
+   "Tier": "Common",
+   "Id": "甲件"
+  },
+  {
+   "Do": "GiveItem",
+   "Civ": 0,
+   "Category": "Equipment",
+   "Def": "Bow",
+   "Id": "甲弓"
+  },
+  {
+   "Do": "GiveItem",
+   "Civ": 0,
+   "Category": "Trait",
+   "Id": "甲特质"
+  },
+  {
+   "Do": "LeafSite",
+   "City": "甲城",
+   "Tile": [
+    8,
+    8
+   ],
+   "Kind": "Leaf.Grass",
+   "Map": "图1"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200638",
+   "Copy": true
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200100"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 1,
+   "Skill": "Skill.200100"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 10
+    }
+   ],
+   "Expect": "NoTradeRoute"
+  },
+  {
+   "Do": "Route",
+   "Who": "甲商",
+   "From": "甲城",
+   "To": "乙城"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 2,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 10
+    }
+   ],
+   "Expect": "NoTradeRoute"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Expect": "Empty"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 100
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Resource",
+     "Id": "Wheat",
+     "Amount": 1
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Blueprint",
+     "Id": "Skill.200117"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Blueprint",
+     "Id": "Skill.200100"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "City",
+     "City": "甲城"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "City",
+     "City": "甲二城",
+     "Stay": [
+      "甲王"
+     ]
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Item",
+     "Item": "甲件"
+    },
+    {
+     "Kind": "Item",
+     "Item": "甲件"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 20
+    },
+    {
+     "Kind": "Resource",
+     "Id": "Iron",
+     "Amount": 2
+    }
+   ],
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Item",
+     "Item": "甲件"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Blueprint",
+     "Id": "Skill.200638"
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Wants": [
+    {
+     "Kind": "Resource",
+     "Id": "Lux.Citrus",
+     "Amount": 1
+    }
+   ],
+   "Expect": "BadItem"
+  },
+  {
+   "Check": "Offer",
+   "From": 0,
+   "To": 1,
+   "Is": false
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 20
+    }
+   ],
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ]
+  },
+  {
+   "Check": "Offer",
+   "From": 0,
+   "To": 1,
+   "Is": true
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 1,
+   "Proposer": 0
+  },
+  {
+   "Check": "Offer",
+   "From": 0,
+   "To": 1,
+   "Is": false
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Gain": 35
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Gain": 65
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "TradedWithUs",
+   "Above": 4.99,
+   "Below": 5.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "TradedWithUs",
+   "Above": 4.99,
+   "Below": 5.01
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 1,
+   "Proposer": 0,
+   "Expect": "NoOffer"
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Gives": [
+    {
+     "Kind": "NoPreachPromise"
+    }
+   ]
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 0,
+   "Proposer": 1
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Kind": "NoPreachPromise",
+   "Count": 1
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "GoldPerTurn",
+     "Amount": 3
+    }
+   ]
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 1,
+   "Proposer": 0
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 0,
+   "Receiver": 1,
+   "Count": 1
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Gives": [
+    {
+     "Kind": "GoldPerTurn",
+     "Amount": 1
+    }
+   ]
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 0,
+   "Proposer": 1
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Kind": "GoldPerTurn",
+   "Count": 1
+  },
+  {
+   "Do": "Deal",
+   "By": 0,
+   "Target": 1,
+   "Gives": [
+    {
+     "Kind": "City",
+     "City": "甲二城",
+     "Stay": [
+      "甲二民1"
+     ]
+    }
+   ]
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 1,
+   "Proposer": 0
+  },
+  {
+   "Check": "City",
+   "City": "甲二城",
+   "Civ": 1
+  },
+  {
+   "Check": "InCity",
+   "Who": "甲二民1",
+   "City": "甲二城",
+   "Is": true
+  },
+  {
+   "Check": "Civ",
+   "Who": "甲二民1",
+   "Civ": 1
+  },
+  {
+   "Check": "InCity",
+   "Who": "甲二民2",
+   "City": "甲城",
+   "Is": true
+  },
+  {
+   "Check": "Civ",
+   "Who": "甲二民2",
+   "Civ": 0
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "TookOurCities",
+   "Above": -0.01,
+   "Below": 0.01
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Demand": true,
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ],
+   "Expect": "NotHostile"
+  },
+  {
+   "Do": "Friction",
+   "From": 1,
+   "Toward": 0,
+   "Value": 100
+  },
+  {
+   "Do": "StoryOpinion",
+   "From": 1,
+   "Toward": 0,
+   "Value": -30
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Demand": true,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 1
+    }
+   ],
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ],
+   "Expect": "Empty"
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Demand": true,
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ]
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "DemandedFromUs",
+   "Above": -10.01,
+   "Below": -9.99
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 0,
+   "Proposer": 1,
+   "Accept": false
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "RejectedDemand",
+   "Above": -10.01,
+   "Below": -9.99
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Demand": true,
+   "Wants": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ]
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "DemandedFromUs",
+   "Above": -20.01,
+   "Below": -19.99
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 20
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Value": 0
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 0,
+   "Proposer": 1
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Gain": 15
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Gain": 5
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "TradedWithUs",
+   "Above": 24.99,
+   "Below": 25.01
+  },
+  {
+   "Do": "Deal",
+   "By": 1,
+   "Target": 0,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 1
+    }
+   ]
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Offer",
+   "From": 1,
+   "To": 0,
+   "Is": true
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Count": 2
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 0,
+   "Receiver": 1,
+   "Count": 1
+  },
+  {
+   "Do": "Preach",
+   "Who": "乙传",
+   "City": "甲城"
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Kind": "NoPreachPromise",
+   "Count": 0
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "BrokeDeal",
+   "Above": -30.01,
+   "Below": -29.99
+  },
+  {
+   "Do": "Place",
+   "Who": "乙传",
+   "Tile": [
+    8,
+    5
+   ]
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 200
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Value": 200
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 0,
+   "Receiver": 1,
+   "Count": 1
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "BrokeDeal",
+   "Above": -0.01,
+   "Below": 0.01
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 5
+  },
+  {
+   "Check": "Offer",
+   "From": 1,
+   "To": 0,
+   "Is": false
+  },
+  {
+   "Do": "DealAnswer",
+   "By": 0,
+   "Proposer": 1,
+   "Expect": "NoOffer"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": -100
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 0,
+   "Receiver": 1,
+   "Count": 0
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "BrokeDeal",
+   "Above": -26.569,
+   "Below": -26.549
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Kind": "GoldPerTurn",
+   "Count": 1
+  },
+  {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "War"
+  },
+  {
+   "Check": "Agreements",
+   "Giver": 1,
+   "Receiver": 0,
+   "Count": 0
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

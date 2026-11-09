@@ -1356,7 +1356,7 @@ namespace
 		return Civ.SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
 	}
 
-	/** 交图纸（L9c T1 起不再白抄一份）：全局唯一那几级交原件；别的交一份本国城库里的抄本（第一份，城登记序） */
+	/** 交图纸（L9c T1 起不再白抄一份）：交一份本国城库里的抄本（第一份，城登记序）；全局唯一那几级不能交（B6-19） */
 	FItemHandle FindCopyFor(const FXWWorld& World, FCivilizationHandle Giver, FName Skill)
 	{
 		TArray<FItemHandle> Copies;
@@ -1401,9 +1401,9 @@ namespace
 				SeenItems.Add(D.Item);
 				++OutItems;
 				break;
-			case EDealItemKind::Blueprint:   // L9c T1：全局唯一那几级交原件，别的要有抄本
+			case EDealItemKind::Blueprint:   // L9c T1：要有抄本；全局唯一那几级不能交（B6-19 删了原件）
 				if (HasBlueprint(*R, D.Id)) { return EDealResult::HasBlueprint; }   // 对方已有先报
-				if (SeenBlueprints.Contains(D.Id) || (XWSkillResearch::IsUniqueGrade(World, D.Id) ? !HasBlueprint(*G, D.Id) : !FindCopyFor(World, Giver, D.Id).IsSet())) { return EDealResult::BadItem; }
+				if (SeenBlueprints.Contains(D.Id) || XWSkillResearch::IsUniqueGrade(World, D.Id) || !FindCopyFor(World, Giver, D.Id).IsSet()) { return EDealResult::BadItem; }
 				SeenBlueprints.Add(D.Id);
 				break;
 			case EDealItemKind::City:
@@ -1531,10 +1531,9 @@ namespace
 			case EDealItemKind::Item:
 				XWItems::MoveTo(World, D.Item, FItemLocation::InCity(Vault));
 				break;
-			case EDealItemKind::Blueprint:   // L9c T1：原件整张交过去（自己就没了）；别的交一份抄本，进对方首都库、当场用掉
+			case EDealItemKind::Blueprint:   // L9c T1：交一份抄本，进对方首都库、当场用掉（原件 B6-19 删）
 			{
-				if (XWSkillResearch::IsUniqueGrade(World, D.Id)) { XWSkillResearch::TransferOriginal(World, Giver, Receiver, D.Id); }
-				else if (const FItemHandle Copy = FindCopyFor(World, Giver, D.Id); Copy.IsSet()) { XWItems::MoveTo(World, Copy, FItemLocation::InCity(Vault)); XWSkillResearch::UseCopy(World, Receiver, Copy); }
+				if (const FItemHandle Copy = FindCopyFor(World, Giver, D.Id); Copy.IsSet()) { XWItems::MoveTo(World, Copy, FItemLocation::InCity(Vault)); XWSkillResearch::UseCopy(World, Receiver, Copy); }
 				break;
 			}
 			default:

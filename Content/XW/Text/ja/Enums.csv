@@ -213,7 +213,6 @@ Enum.ECommandVerb.Move,移動
 Enum.ECommandVerb.OpenTradeRoute,交易路を開く
 Enum.ECommandVerb.Pass,パス
 Enum.ECommandVerb.Preach,布教
-Enum.ECommandVerb.PrioritizeBlueprint,図面を先にする
 Enum.ECommandVerb.Promote,昇格
 Enum.ECommandVerb.ProposeDeal,外交を提案
 Enum.ECommandVerb.ProposePeace,和平を提案
@@ -459,8 +458,8 @@ Enum.ELandmarkEffect.NoFreshWater,淡水をもたらさない
 Enum.ELandmarkEffect.NoImprovements,改良を置けない
 Enum.ELandmarkEffect.SweepAway,押し流す
 Enum.ELandmarkEffect.TheaterAdjacency,劇場広場の隣接ボーナス
-Enum.ELandmarkReward.DoubleS,S を二つ
-Enum.ELandmarkReward.SPlusTwoA,S を一つと A を二つ
+Enum.ELandmarkReward.OneS,S 級の構築術式を一つ
+Enum.ELandmarkReward.TwoA,A 級の構築術式を二つ
 Enum.ELandmarkSite.AnyLand,陸地
 Enum.ELandmarkSite.Coast,海岸
 Enum.ELandmarkSite.CoastalLand,海沿いの陸地
@@ -591,7 +590,6 @@ Enum.EProjectResult.MissingBuilding,区域に前提の建物がない
 Enum.EProjectResult.NoDistrict,都市にこの区域がない
 Enum.EProjectResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EProjectResult.Ok,可能
-Enum.EProjectResult.PoolExhausted,引ける術式はもう引き尽くした
 Enum.EProjectResult.UnknownProject,そのプロジェクトはない
 Enum.EPurchaseResult.AlreadyOwned,このマスにはすでに持ち主がいる
 Enum.EPurchaseResult.Default,？

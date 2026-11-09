@@ -108,7 +108,7 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s required building \"%s\" is not in the building table"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
-					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWExploration::GetLeafCallResultId() && D.ResultId != XWSkillResearch::BlueprintResultId
+					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWExploration::GetLeafCallResultId()
 						&& D.ResultId != XWCrafting::EquipmentResultId && D.ResultId != XWSkillResearch::CopyResultId)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s result \"%s\" is not handled by any system"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
@@ -150,7 +150,6 @@ const TCHAR* GetResultName(EProjectResult Result)
 	case EProjectResult::NoDistrict:      return XWText::Ptr(TEXT("Enum.EProjectResult.NoDistrict"));
 	case EProjectResult::MissingBuilding: return XWText::Ptr(TEXT("Enum.EProjectResult.MissingBuilding"));
 	case EProjectResult::DistrictBusy:    return XWText::Ptr(TEXT("Enum.EProjectResult.DistrictBusy"));
-	case EProjectResult::PoolExhausted:   return XWText::Ptr(TEXT("Enum.EProjectResult.PoolExhausted"));
 	case EProjectResult::BadCraftOrder:   return XWText::Ptr(TEXT("Enum.EProjectResult.BadCraftOrder"));
 	case EProjectResult::BadCopyOrder:    return XWText::Ptr(TEXT("Enum.EProjectResult.BadCopyOrder"));
 	case EProjectResult::NoHost:          return XWText::Ptr(TEXT("Enum.EProjectResult.NoHost"));
@@ -165,15 +164,6 @@ namespace
 	{
 		const FBuildingDef* Need = XWBuilding::Find(Def.RequiredBuilding);
 		return Need ? World.GetDistricts().FindLine(City, Need->Line) : FDistrictHandle();
-	}
-
-	/** 术式研究：这个学院还有没有能抽的（别的项目一律算有） */
-	bool HasSomethingToDraw(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def, FDistrictHandle District)
-	{
-		if (Def.ResultId != XWSkillResearch::BlueprintResultId) { return true; }
-		TArray<FName> Candidates;
-		XWSkillResearch::GetDrawCandidates(World, Civ, District, Candidates);
-		return Candidates.Num() > 0;
 	}
 
 	/** 这个项目挂着的前提还在不在（区域还在、前置建筑还在） */
@@ -216,11 +206,6 @@ namespace
 			FItemHandle Made;
 			return XWCrafting::Settle(World, City, *Active, Made);
 		}
-		if (Def.ResultId == XWSkillResearch::BlueprintResultId)
-		{
-			const FCity* CityData = World.GetCities().Find(City);
-			return CityData && !XWSkillResearch::DrawBlueprint(World, CityData->Civilization, District).IsNone();
-		}
 		if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸（L9c T1）：抄本进这座城的库
 		{
 			return Active && XWSkillResearch::MakeCopy(World, City, Active->Target).IsSet();
@@ -251,8 +236,6 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 	if (!Handle.IsSet()) { return EProjectResult::NoDistrict; }
 
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
-
-	if (!HasSomethingToDraw(World, City->Civilization, *Def, Handle)) { return EProjectResult::PoolExhausted; }
 
 	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要主教主持（B6-12）
 
@@ -357,14 +340,6 @@ void TickProjects(FXWWorld& World)
 				const int32 Turns = GetTurns(World, CityHandle, *Def);   // 熟手在岗少挂几回合（L2a-5c）
 				if (Active.TurnsDone < Turns) { ++Active.TurnsDone; }
 				if (Active.TurnsDone < Turns) { continue; }
-
-				// 术式研究：挂着的时候池子被抽空了（别的文明抢走了最后一张全局唯一的）—— 撤下，不扣钱
-				if (!HasSomethingToDraw(World, City->Civilization, *Def, Active.District))
-				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] %s project %s has nothing left to draw; removed (no cost)"), *City->Name, *Def->DisplayName);
-					City->Projects.RemoveAt(Index);
-					continue;
-				}
 
 				// 打造：挂着的时候料被用掉了（安抚物赐给要晋升的人、卖掉了）—— 撤下，不扣钱，城主下回合照现有的料重挑（L9c 货物流通收拢 G7：原来一直挂着等，整座城再也打不了别的）
 				if (Def->ResultId == XWCrafting::EquipmentResultId && !XWCrafting::CanSettle(World, CityHandle, Active))

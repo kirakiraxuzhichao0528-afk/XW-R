@@ -83,7 +83,6 @@ enum class ECommandVerb : uint8
 
 	// --- 文明 ---
 	SetResearch,     // 选研究：Id（星；只能是这片星河这一手里的，L2a-4）
-	PrioritizeBlueprint, // 先解开哪张术式图纸：Id
 	Guard,           // 宣布戒备：TargetCiv
 	LiftGuard,       // 解除戒备：TargetCiv
 	FormalWar,       // 正式宣战：TargetCiv

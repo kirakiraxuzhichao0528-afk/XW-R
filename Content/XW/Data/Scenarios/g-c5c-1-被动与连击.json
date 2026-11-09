@@ -1,5 +1,5 @@
 {
- "Name": "g-c5c-1 被动与连击：岿然如山常驻四维 +5（投射）；红颜连斩常驻力量 +2.5、交战后一次普攻两下；勤王守心 1 → 2 → 3 层封顶；蛮王铁躯护卫 3 格内友方、第 5 次受伤力量最高的友方出手；舍身护主 1 格内反击、远了不反击，护卫拦普攻和追击（第 4 步 4b 起距离折成 1 / 2 / 3 档，舍甲站到同时挨着友丙和敌 D 的格）；千刃红莲阵不普攻；九征不休行动前叠增伤、主动发动后出手（中阶的情形用场景直接给第二格）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c5c-1 被动与连击：岿然如山常驻四维 +5（投射）；红颜连斩常驻力量 +2.5、交战后一次普攻两下；勤王守心 1 → 2 → 3 层封顶；蛮王铁躯护卫 3 格内友方、第 5 次受伤力量最高的友方出手；舍身护主 1 格内反击、远了不反击，护卫拦普攻和追击（第 4 步 4b 起距离折成 1 / 2 / 3 档，舍甲站到同时挨着友丙和敌 D 的格）；千刃红莲阵不普攻；九征不休行动前叠增伤、主动发动后出手（中阶的情形用场景直接给第二格）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）（红颜连斩 B6-18 力量改敏捷；蛮王铁躯去掉受 5 次伤后反打）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -18,23 +18,6 @@
   }
  ],
  "People": [
-  {
-   "Id": "山甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 200,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200689"
-   ],
-   "InCity": "甲城"
-  },
   {
    "Id": "红甲",
    "Civ": 0,
@@ -66,40 +49,6 @@
    "Rank": "Believer",
    "Tile": [
     11,
-    10
-   ]
-  },
-  {
-   "Id": "勤甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200975"
-   ],
-   "InCity": "甲城"
-  },
-  {
-   "Id": "敌B",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    21,
     10
    ]
   },
@@ -186,7 +135,7 @@
    "Rank": "Believer",
    "Skills": [
     "Skill.200290",
-    "Skill.200029"
+    "Skill.200199"
    ],
    "InCity": "甲城"
   },
@@ -205,73 +154,6 @@
    "Tile": [
     41,
     10
-   ]
-  },
-  {
-   "Id": "舍甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200993"
-   ],
-   "InCity": "甲城"
-  },
-  {
-   "Id": "友丙",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 200,
-   "Capacity": 1000,
-   "Tile": [
-    6,
-    20
-   ]
-  },
-  {
-   "Id": "敌D",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 40
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    7,
-    20
-   ]
-  },
-  {
-   "Id": "敌E",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 12
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    10,
-    20
    ]
   },
   {
@@ -312,17 +194,6 @@
  "Steps": [
   {
    "Do": "Wear",
-   "Who": "山甲",
-   "Equipment": "SwordShield"
-  },
-  {
-   "Check": "Attr",
-   "Who": "山甲",
-   "Attr": "Strength",
-   "Value": 22
-  },
-  {
-   "Do": "Wear",
    "Who": "红甲",
    "Equipment": "Dagger"
   },
@@ -339,27 +210,6 @@
    "Who": "红甲",
    "Tile": [
     10,
-    10
-   ]
-  },
-  {
-   "Do": "Wear",
-   "Who": "勤甲",
-   "Equipment": "Bow"
-  },
-  {
-   "Do": "Leave",
-   "Who": "勤甲",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
-   "Do": "Place",
-   "Who": "勤甲",
-   "Tile": [
-    20,
     10
    ]
   },
@@ -386,27 +236,6 @@
   },
   {
    "Do": "Wear",
-   "Who": "舍甲",
-   "Equipment": "SwordShield"
-  },
-  {
-   "Do": "Leave",
-   "Who": "舍甲",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
-   "Do": "Place",
-   "Who": "舍甲",
-   "Tile": [
-    6,
-    21
-   ]
-  },
-  {
-   "Do": "Wear",
    "Who": "千甲",
    "Equipment": "SwordShield"
   },
@@ -429,8 +258,8 @@
   {
    "Check": "Attr",
    "Who": "红甲",
-   "Attr": "Strength",
-   "Value": 17
+   "Attr": "Agility",
+   "Value": 35
   },
   {
    "Do": "Attack",
@@ -446,38 +275,6 @@
    "Check": "Divinity",
    "Who": "敌A",
    "Below": 275
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌B",
-   "Target": "勤甲"
-  },
-  {
-   "Check": "Status",
-   "Who": "勤甲",
-   "Tag": "Taken",
-   "Filter": "BasicAttack",
-   "Magnitude": -0.15,
-   "Stacks": 1
-  },
-  {
-   "Do": "Attack",
-   "Who": "勤甲",
-   "Target": "敌B"
-  },
-  {
-   "Check": "Status",
-   "Who": "勤甲",
-   "Tag": "Taken",
-   "Filter": "BasicAttack",
-   "Stacks": 2
-  },
-  {
-   "Check": "Status",
-   "Who": "勤甲",
-   "Tag": "Taken",
-   "Filter": "PursuitSkill",
-   "Stacks": 2
   },
   {
    "Do": "Cast",
@@ -534,70 +331,13 @@
    ]
   },
   {
-   "Check": "Divinity",
-   "Who": "敌C",
-   "BelowMark": true
+   "Do": "Mark"
   },
   {
    "Do": "Mark"
   },
   {
-   "Do": "Cast",
-   "Who": "敌E",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "舍甲"
-   ]
-  },
-  {
-   "Check": "PersonStatGain",
-   "Who": "敌E",
-   "Stat": "Divinity",
-   "Gain": 0
-  },
-  {
    "Do": "Mark"
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌D",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "舍甲"
-   ]
-  },
-  {
-   "Check": "Divinity",
-   "Who": "敌D",
-   "BelowMark": true
-  },
-  {
-   "Check": "Status",
-   "Who": "友丙",
-   "Tag": "Guard",
-   "From": "舍甲",
-   "Turns": 3
-  },
-  {
-   "Do": "Mark"
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌D",
-   "Skill": "Skill.200108",
-   "AttackTarget": "友丙",
-   "AsPursuit": true
-  },
-  {
-   "Check": "PersonStatGain",
-   "Who": "友丙",
-   "Stat": "Divinity",
-   "Gain": 0
-  },
-  {
-   "Check": "Divinity",
-   "Who": "舍甲",
-   "BelowMark": true
   },
   {
    "Do": "Mark"
@@ -635,20 +375,6 @@
    "Do": "EndTurn"
   },
   {
-   "Check": "Queue",
-   "Of": "敌D",
-   "Current": "敌D"
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌D",
-   "Target": "友丙"
-  },
-  {
-   "Check": "LastAct",
-   "Target": "舍甲"
-  },
-  {
    "Do": "Attack",
    "Who": "九甲",
    "Target": "敌F"
@@ -656,7 +382,7 @@
   {
    "Check": "LastAct",
    "Fired": [
-    "Skill.200029"
+    "Skill.200199"
    ]
   },
   {
@@ -669,41 +395,7 @@
    "Stacks": 1
   },
   {
-   "Do": "Attack",
-   "Who": "敌B",
-   "Target": "勤甲"
-  },
-  {
-   "Do": "Attack",
-   "Who": "勤甲",
-   "Target": "敌B"
-  },
-  {
-   "Check": "Status",
-   "Who": "勤甲",
-   "Tag": "Taken",
-   "Filter": "BasicAttack",
-   "Stacks": 3
-  },
-  {
    "Do": "EndTurn"
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌B",
-   "Target": "勤甲"
-  },
-  {
-   "Do": "Attack",
-   "Who": "勤甲",
-   "Target": "敌B"
-  },
-  {
-   "Check": "Status",
-   "Who": "勤甲",
-   "Tag": "Taken",
-   "Filter": "BasicAttack",
-   "Stacks": 3
   },
   {
    "Check": "Conservation"

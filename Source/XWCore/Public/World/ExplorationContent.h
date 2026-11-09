@@ -23,8 +23,6 @@ struct FExploreTemplateDef
 	int32 Difficulty = 1;
 	/** 刷哪几种守卫（怪物表 Id；按难度从里面挑档对得上的，没有就挑出没「守卫」那一档的） */
 	TArray<FName> Guardians;
-	/** 办成后从奖池抽带这个标签的条目 */
-	FName RewardTag;
 };
 
 namespace XWExploreContent

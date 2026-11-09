@@ -288,30 +288,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			E.bHasCommand = !bCraft;
 			E.Command = C;
 		}
-		// 术式研究挂着：列图纸队列（没解开的，排在第一的先解开），可「提前」（用户定乙）
-		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		const bool bResearching = City->Projects.ContainsByPredicate([](const FActiveProject& A) { return A.ProjectId == FName(TEXT("SkillResearch")); });
-		if (Civ && bResearching)
-		{
-			const FPersonHandle King = World.GetKingOf(City->Civilization);
-			bool bFirst = true;
-			for (const FSkillBlueprint& B : Civ->SkillBlueprints)
-			{
-				if (B.bUnlocked) { continue; }
-				const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(B.Skill);
-				const FString Name = Skill ? Skill->Name : B.Skill.ToString();
-				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-				SetGroup(E, TEXT("Blueprints"));
-				E.Label = bFirst ? XWText::Fmt(TEXT("CityPanel.BlueprintCurrent"), TEXT("Skill"), FText::FromString(Name)) : XWText::Fmt(TEXT("CityPanel.BlueprintFirst"), TEXT("Skill"), FText::FromString(Name));
-				E.bHasCommand = true;
-				E.Command.Verb = ECommandVerb::PrioritizeBlueprint;
-				E.Command.Issuer = King;
-				E.Command.Id = B.Skill;
-				E.bEnabled = !bFirst;
-				E.Reason = bFirst ? XWText::Str(TEXT("CityPanel.AlreadyFirst")) : FString();
-				bFirst = false;
-			}
-		}
 	}
 
 	// 信仰构成（E-1）：人页最上面一行，只读

@@ -2532,10 +2532,10 @@ void FXWWorld::TickTreasuries()
 			}
 		}
 
-		// --- 建筑点数入库 + 术式图纸解开（ER-6-11a）---
+		// --- 建筑点数入库 + 攒满得术式（ER-6-11a；B6-19 改一步）---
 		{
-			TArray<FName> Unlocked;
-			XWSkillResearch::TickCivilization(*this, CivHandle, Unlocked);
+			TArray<FName> Gained;
+			XWSkillResearch::TickCivilization(*this, CivHandle, Gained);
 		}
 
 		// --- ⭐ 三棵树的研究（M4）---

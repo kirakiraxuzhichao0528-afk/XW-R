@@ -1044,7 +1044,6 @@ namespace
 		{
 			ListResearch();
 			ListPolicies();
-			ListBlueprints();
 			ListDiplomacy();
 			ListDealAnswers();
 			ListDealParts();
@@ -1085,22 +1084,6 @@ namespace
 				Try(C, T);
 			}
 			CloseMostCommon(ECommandVerb::EnactPolicy, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
-		}
-
-		void ListBlueprints()
-		{
-			// 没解开的图纸，排第一的那张不列（已经在最前面）
-			bool bFirst = true;
-			FTry T;
-			for (const FSkillBlueprint& B : Civ.SkillBlueprints)
-			{
-				if (B.bUnlocked) { continue; }
-				if (bFirst) { bFirst = false; continue; }
-				FXWCommand C = Make(ECommandVerb::PrioritizeBlueprint);
-				C.Id = B.Skill;
-				Try(C, T);
-			}
-			if (T.bFailed) { CloseMostCommon(ECommandVerb::PrioritizeBlueprint, T, TEXT(""), TEXT("")); }
 		}
 
 		void ListDiplomacy()
@@ -1541,7 +1524,7 @@ namespace
 	{
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::ExploreSite) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
-		if (C.Verb == ECommandVerb::SlotSkill || C.Verb == ECommandVerb::PrioritizeBlueprint)
+		if (C.Verb == ECommandVerb::SlotSkill)
 		{
 			const FString Skill = SkillName(Id);
 			if (Skill != Id.ToString()) { return Skill; }
@@ -2184,7 +2167,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)
 	{
-		Blueprints.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s%s"), *NameAndId(SkillName(B.Skill), B.Skill), B.bUnlocked ? *XWText::Str(TEXT("Prompt.Obs.Unlocked")) : TEXT(""))));
+		Blueprints.Add(MakeShared<FJsonValueString>(NameAndId(SkillName(B.Skill), B.Skill)));   // B6-19 起拿到就会，不再标「已解开」
 	}
 	Me->SetArrayField(TEXT("blueprints"), Blueprints);
 	Me->SetArrayField(TEXT("stockpile"), StockJson(Obs.Stockpile));

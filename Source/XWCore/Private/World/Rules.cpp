@@ -653,7 +653,7 @@ namespace
 		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
 		float CopyCost = 0.0f;
 		const FXWCommand* Copy = PickCopy(World, Obs, Times, CopyCost);
-		if (Copy)   // 学院只能挂一个：抄了这回合就不挂术式研究
+		if (Copy)   // 抄录图纸（术式研究 B6-19 起不挂项目，攒满点直接得）
 		{
 			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Copy->Ids[0]);
 			Order(Out, *Copy, XWText::Fmt(TEXT("Rule.Why.CopyBlueprint"), TEXT("Skill"), FText::FromString(Skill ? Skill->Name : Copy->Ids[0].ToString()), TEXT("Cost"), XWText::Num(CopyCost)));
@@ -661,7 +661,7 @@ namespace
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::StartProject) { continue; }
-			if (C.Id == TEXT("CopyBlueprint") || (Copy && C.Id == TEXT("SkillResearch"))) { continue; }
+			if (C.Id == TEXT("CopyBlueprint")) { continue; }
 			const FProjectDef* Def = XWProject::Find(C.Id);
 			if (!Def) { continue; }
 			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("TreasureMapStockCap"))   // 图够了先探（d5）
@@ -4964,14 +4964,6 @@ namespace
 			{
 				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 				if (bKing && C && C->GetStockpile(Lot.Thing) < CraftLuxuryUnits()) { TakeNeed(Best, XWAIRules::GetThreshold(TEXT("TradeNeedCraftLack")), EAuctionPurse::City, TEXT("CraftLack")); }
-			}
-		}
-		else if (Lot.Kind == EAuctionLotKind::Original && bKing)
-		{
-			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-			if (C && !XWSkillResearch::HasBlueprint(*C, Lot.Thing))
-			{
-				TakeNeed(Best, 1.0f + XWSkillResearch::GetGradeIndex(Lot.Thing) * XWAIRules::GetThreshold(TEXT("TradeNeedBlueprintPerGrade")), EAuctionPurse::City, TEXT("Blueprint"));
 			}
 		}
 		return Best;

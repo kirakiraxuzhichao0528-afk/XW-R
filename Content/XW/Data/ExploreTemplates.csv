@@ -1,5 +1,5 @@
 ﻿# 探索的模板（第一版落地 L5d；2.0 落地 B2-6 起神迹只有一套：走到了就和一位堕天使打一场，原来按章节探、每章挑选择的那一套删了；卡 DevDocs/2-Systems/GROWTH/探索.md）：一个模板一行；名字在文字表 Explore.csv，键 ExploreTemplates.<Id>.Name
 # Kind：Wonder 神迹；Match（神迹）：写神迹 Id 就是这座的专属，写类就是这一类的通用，空 = 这一种的通用
 # Difficulty：难度 1 ~ 5（守卫的档 = 难度，堕天使是 5 档）；Guardians：刷哪几种守卫（Monsters.csv，挑档等于难度的，没有就用写的这几种）；RewardTag：打赢后从奖池 RewardPools.csv 抽带这个标签的条目（神迹：两条 A 级或一条 S 级构筑图纸，B2-8）
-Id,Kind,Match,Difficulty,Guardians,RewardTag
-Wonder.Fallen,Wonder,,5,Monster.FallenAngel,Explore.Wonder
+Id,Kind,Match,Difficulty,Guardians
+Wonder.Fallen,Wonder,,5,Monster.FallenAngel

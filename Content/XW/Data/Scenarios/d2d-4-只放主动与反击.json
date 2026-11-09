@@ -1,6 +1,9 @@
 {
- "Name": "d2d-4 只放主动（反击挂自己）；挨普攻时反击；什么都做不了不花次数",
- "Systems": ["OUTER.Skills", "BASE.Combat"],
+ "Name": "d2d-4 反击被动（反击姿态，原主动反击 B6-18 删）挨普攻时反击；什么都做不了不花次数",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Combat"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [
@@ -34,7 +37,7 @@
     "Agility": 12
    },
    "Skills": [
-    "Skill.200221"
+    "Skill.200632"
    ]
   },
   {
@@ -58,22 +61,6 @@
    "Do": "Attack",
    "Who": "丙",
    "Expect": "NothingToDo"
-  },
-  {
-   "Do": "Attack",
-   "Who": "乙"
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200221"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "乙",
-   "Tag": "Counter",
-   "Turns": 2
   },
   {
    "Do": "Attack",

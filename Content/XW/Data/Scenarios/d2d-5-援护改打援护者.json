@@ -1,6 +1,9 @@
 {
- "Name": "d2d-5 援护：被保护者挨普攻，改打 2 格内的援护者",
- "Systems": ["OUTER.Skills", "BASE.Combat"],
+ "Name": "d2d-5 援护：被保护者挨普攻，改打 2 格内的援护者（守护誓言，原援护 B6-18 删）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Combat"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [
@@ -49,7 +52,7 @@
     "Agility": 12
    },
    "Skills": [
-    "Skill.200238"
+    "Skill.200239"
    ]
   }
  ],

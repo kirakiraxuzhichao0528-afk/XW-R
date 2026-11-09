@@ -49,7 +49,6 @@ Command.AlreadyHere,已在该区域担任专家
 Command.AlreadyHere2,已在该地块劳作
 Command.AlreadyResearched,已经研究过
 Command.AlreadyStandby,已处于待命状态
-Command.AlreadyUnlocked,这张图纸已解锁
 Command.BadCurrency,Slot 写货币：0 金币 / 1 信仰 / 2 神性
 Command.BadSite,该地块不能建城（水、山、神迹、构筑神迹）
 Command.BadSite2,无法在此建城
@@ -70,7 +69,6 @@ Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
 Command.MissingPrerequisite,前置尚未研究
 Command.NoActor,没有该主持者
-Command.NoBlueprint,本国没有这张图纸
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
@@ -177,7 +175,6 @@ Command.AuctionBelowReserve,出价低于起拍价
 Command.AuctionNeedCityPurse,奇珍与图纸原件归国家所有，需用城库购买
 Command.AuctionBadRecipient,赠人只能用个人资金，且需指定受赠人
 Auction.Lot.Luxury,奇珍「{Name}」× {Units}
-Auction.Lot.Original,图纸原件「{Name}」
 Command.DialogueNone,没有该场对话，或不是你发起的
 Command.DialogueWaiting,仍在等待对方回答
 Command.DialogueDone,本场对话已达上限

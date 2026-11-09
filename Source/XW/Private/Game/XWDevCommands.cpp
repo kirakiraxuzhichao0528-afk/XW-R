@@ -319,13 +319,13 @@ namespace
 				if (N > 0.0f) { Stock += FString::Printf(TEXT("%s %.0f  "), *R.DisplayName, N); }
 			}
 			XW_DEV_LOG(TEXT("  stockpile (strategic, luxury): %s"), Stock.IsEmpty() ? TEXT("empty") : *Stock);
-			XW_DEV_LOG(TEXT("  %d skill blueprints (in unlock order):"), Civ->SkillBlueprints.Num());
+			XW_DEV_LOG(TEXT("  %d known skills (in order gained):"), Civ->SkillBlueprints.Num());
 			for (int32 Index = 0; Index < Civ->SkillBlueprints.Num(); ++Index)
 			{
 				const FSkillBlueprint& B = Civ->SkillBlueprints[Index];
 				const FNeutralSkillDef* Def = XWNeutralSkills::Find(B.Skill);
 				XW_DEV_LOG(TEXT("    %d. %s %s (%s)%s"), Index + 1, Def ? GetSkillGradeName(Def->Grade) : TEXT("?"),
-					Def ? *Def->Name : TEXT("no longer in the table"), *B.Skill.ToString(), B.bUnlocked ? TEXT(" | unlocked") : TEXT(" | locked"));
+					Def ? *Def->Name : TEXT("no longer in the table"), *B.Skill.ToString(), B.bFromCopy ? TEXT(" | from copy") : TEXT(""));
 			}
 		}
 
@@ -877,7 +877,7 @@ namespace
 	void ProjectStart(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Project.Start <city> <project Id> (Sacrifice / HiddenOracle / SkillResearch; crafting uses XW.Craft)")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Project.Start <city> <project Id> (Sacrifice / HiddenOracle / CopyBlueprint; crafting uses XW.Craft)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FCityHandle City = ParseCity(World, Args, 0);
 		if (!City.IsSet()) { return; }
@@ -903,32 +903,14 @@ namespace
 	void SkillGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Skill.Give <skill> [civ] [unlock] (gives a blueprint; \"unlock\" also unlocks it)")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Skill.Give <skill> [civ] (the civ knows it right away)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FNeutralSkillDef* Def = ParseNeutralSkill(Args, 0);
 		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 1));
 		if (!Def || !Civ) { return; }
 
 		const bool bAdded = XWSkillResearch::AddBlueprint(*Civ, Def->Id);
-		const bool bUnlock = Args.Num() > 2 && Args[2] == TEXT("unlock");
-		if (bUnlock)
-		{
-			for (FSkillBlueprint& B : Civ->SkillBlueprints) { if (B.Skill == Def->Id) { B.bUnlocked = true; } }
-		}
-		XW_DEV_LOG(TEXT("%s %s blueprint %s%s"), *Civ->Name, bAdded ? TEXT("got") : TEXT("already had"), *Def->Name,
-			bUnlock ? TEXT(", unlocked") : TEXT(""));
-	}
-
-	void SkillFirst(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Skill.First <skill> [civ] (move to the front of the locked ones so it unlocks first)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FNeutralSkillDef* Def = ParseNeutralSkill(Args, 0);
-		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 1));
-		if (!Def || !Civ) { return; }
-		XW_DEV_LOG(TEXT("%s %s: %s"), *Civ->Name, *Def->Name,
-			XWSkillResearch::MoveToFront(*Civ, Def->Id) ? TEXT("moved to the front") : TEXT("not moved: no such blueprint, or already unlocked"));
+		XW_DEV_LOG(TEXT("%s %s %s"), *Civ->Name, bAdded ? TEXT("now knows") : TEXT("already knew"), *Def->Name);
 	}
 
 	void SkillEquip(const TArray<FString>& Args)
@@ -3774,7 +3756,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevProjectStart, "XW.Project.Start", "Starts a district project. Usage: XW.Project.Start <city> <project Id>", ProjectStart)
 	XW_DEV_COMMAND(GXWDevProjectStop, "XW.Project.Stop", "Stops a district project. Usage: XW.Project.Stop <city> <project Id>", ProjectStop)
 	XW_DEV_COMMAND(GXWDevSkillGive, "XW.Skill.Give", "Gives a skill blueprint. Usage: XW.Skill.Give <skill> [civ] [unlock]", SkillGive)
-	XW_DEV_COMMAND(GXWDevSkillFirst, "XW.Skill.First", "Chooses which blueprint unlocks first. Usage: XW.Skill.First <skill> [civ]", SkillFirst)
 	XW_DEV_COMMAND(GXWDevSkillEquip, "XW.Skill.Equip", "Equips a skill on a person. Usage: XW.Skill.Equip <person> <skill> [slot=1]", SkillEquip)
 	XW_DEV_COMMAND(GXWDevSkillUnequip, "XW.Skill.Unequip", "Unequips a skill. Usage: XW.Skill.Unequip <person> [slot=1]", SkillUnequip)
 	XW_DEV_COMMAND(GXWDevAttack, "XW.Attack", "Attacks the standing enemy on a tile. Usage: XW.Attack <person> <tile>", AttackCmd)

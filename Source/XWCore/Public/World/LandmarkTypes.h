@@ -69,8 +69,8 @@ XWCORE_API const TCHAR* GetLandmarkSiteId(ELandmarkSite Site);   // 英文 Id（
 /** 奖励形状：双 S，或一个 S + 两个 A */
 enum class ELandmarkReward : uint8
 {
-	DoubleS = 0,
-	SPlusTwoA,
+	OneS = 0,   // 一条 S 级构筑术式（启示、灾厄、庇护，2.0 落地 B6-19）
+	TwoA,       // 两条 A 级构筑术式（丰饶、余辉）
 
 	Num
 };
@@ -130,10 +130,8 @@ struct FLandmarkDef
 	/** 每个相邻格加的产出（同一个神迹对同一格只算一次） */
 	FYields AdjacentYields;
 
-	ELandmarkReward Reward = ELandmarkReward::DoubleS;
-
-	/** 启示类：奖励多一份（再给一个 S 或两个 A） */
-	bool bExtraReward = false;
+	/** 探完给几条什么级的构筑术式（建图时就留好，`FLandmarkInstance::RewardSkills`；B6-19 起按类填，原「启示类多一份」ExtraReward 删） */
+	ELandmarkReward Reward = ELandmarkReward::OneS;
 
 	TArray<ELandmarkEffect> Effects;
 

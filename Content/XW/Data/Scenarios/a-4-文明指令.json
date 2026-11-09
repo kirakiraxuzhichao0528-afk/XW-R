@@ -1,57 +1,273 @@
 {
  "Name": "a-4 文明指令（a4）：15 个文明的动词都走统一入口——选研究（成功 / 已研究 / 没这个节点）、换体制（没这个体制）、选方略 / 教义（没这一条）、图纸提前（成功 / 已解开 / 没这张）；外交：宣布戒备、解除戒备、突袭宣战、提议议和、对方同意，停战期正式宣战 / 圣战都 InTruce，不在交战拒绝议和 WrongState，戒备时派代表团 WrongState；交易：没商路 NoTradeRoute，有商路提交易、对方同意，再答复 NoOffer",
- "Systems": ["DRIVE.Commands", "LAND.Progress"],
+ "Systems": [
+  "DRIVE.Commands",
+  "LAND.Progress"
+ ],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.StoneWall", "Star.TradeRoad", "Star.BorderStone", "Star.Inst.Chapel" ] } ],
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Star.Stargazer",
+    "Star.StoneWall",
+    "Star.TradeRoad",
+    "Star.BorderStone",
+    "Star.Inst.Chapel"
+   ]
+  }
+ ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "甲商", "Civ": 0, "Tile": [ 19, 10 ] }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "甲商",
+   "Civ": 0,
+   "Tile": [
+    19,
+    10
+   ]
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 50 },
-  { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
-
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.BlackIronForge", "Expect": "MissingPrerequisite" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stargazer", "Expect": "AlreadyResearched" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
-  { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200100", "Unlocked": false },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "PrioritizeBlueprint", "Id": "Skill.200097", "Expect": "AlreadyUnlocked" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "PrioritizeBlueprint", "Id": "Skill.200100" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "PrioritizeBlueprint", "Id": "Skill.Bogus", "Expect": "NoBlueprint" },
-
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Guard", "TargetCiv": 1 },
-  { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SendDelegation", "TargetCiv": 1, "Expect": "WrongState" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "LiftGuard", "TargetCiv": 1 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SurpriseWar", "TargetCiv": 1 },
-  { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "ProposePeace", "TargetCiv": 1, "Expect": "PeaceTooSoon" },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "War", "TurnsAgo": 8 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "ProposePeace", "TargetCiv": 1 },
-  { "Do": "Cmd", "Who": "乙王", "Verb": "AcceptPeace", "TargetCiv": 0 },
-  { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "FormalWar", "TargetCiv": 1, "Expect": "InTruce" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "HolyWar", "TargetCiv": 1, "Expect": "InTruce" },
-  { "Do": "Cmd", "Who": "乙王", "Verb": "RejectPeace", "TargetCiv": 0, "Expect": "WrongState" },
-
-  { "Do": "Cmd", "Who": "甲王", "Verb": "ProposeDeal", "TargetCiv": 1, "Gives": [ { "Kind": "Gold", "Amount": 5 } ], "Expect": "NoTradeRoute" },
-  { "Do": "Route", "Who": "甲商", "From": "甲城", "To": "乙城" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "ProposeDeal", "TargetCiv": 1, "Gives": [ { "Kind": "Gold", "Amount": 5 } ] },
-  { "Check": "Offer", "From": 0, "To": 1, "Is": true },
-  { "Do": "Cmd", "Who": "乙王", "Verb": "AnswerDeal", "TargetCiv": 0, "Flag": true },
-  { "Check": "Treasury", "Civ": 1, "Yield": "Gold", "Gain": 5 },
-  { "Do": "Cmd", "Who": "乙王", "Verb": "AnswerDeal", "TargetCiv": 0, "Flag": true, "Expect": "NoOffer" },
-  { "Check": "CmdLog", "Who": "乙王", "Verb": "AnswerDeal", "Role": "Civilization", "Code": "NoOffer" },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 50
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Value": 0
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetResearch",
+   "Id": "Star.BlackIronForge",
+   "Expect": "MissingPrerequisite"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetResearch",
+   "Id": "Star.FirstFurrow"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetResearch",
+   "Id": "Star.Stargazer",
+   "Expect": "AlreadyResearched"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetResearch",
+   "Id": "Tech.Bogus",
+   "Expect": "UnknownNode"
+  },
+  {
+   "Do": "GiveBlueprint",
+   "Civ": 0,
+   "Skill": "Skill.200100"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "Guard",
+   "TargetCiv": 1
+  },
+  {
+   "Check": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "Guarded"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SendDelegation",
+   "TargetCiv": 1,
+   "Expect": "WrongState"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "LiftGuard",
+   "TargetCiv": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SurpriseWar",
+   "TargetCiv": 1
+  },
+  {
+   "Check": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "War"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "ProposePeace",
+   "TargetCiv": 1,
+   "Expect": "PeaceTooSoon"
+  },
+  {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "War",
+   "TurnsAgo": 8
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "ProposePeace",
+   "TargetCiv": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙王",
+   "Verb": "AcceptPeace",
+   "TargetCiv": 0
+  },
+  {
+   "Check": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "Guarded"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "FormalWar",
+   "TargetCiv": 1,
+   "Expect": "InTruce"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "HolyWar",
+   "TargetCiv": 1,
+   "Expect": "InTruce"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙王",
+   "Verb": "RejectPeace",
+   "TargetCiv": 0,
+   "Expect": "WrongState"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "ProposeDeal",
+   "TargetCiv": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ],
+   "Expect": "NoTradeRoute"
+  },
+  {
+   "Do": "Route",
+   "Who": "甲商",
+   "From": "甲城",
+   "To": "乙城"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "ProposeDeal",
+   "TargetCiv": 1,
+   "Gives": [
+    {
+     "Kind": "Gold",
+     "Amount": 5
+    }
+   ]
+  },
+  {
+   "Check": "Offer",
+   "From": 0,
+   "To": 1,
+   "Is": true
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙王",
+   "Verb": "AnswerDeal",
+   "TargetCiv": 0,
+   "Flag": true
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Gain": 5
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙王",
+   "Verb": "AnswerDeal",
+   "TargetCiv": 0,
+   "Flag": true,
+   "Expect": "NoOffer"
+  },
+  {
+   "Check": "CmdLog",
+   "Who": "乙王",
+   "Verb": "AnswerDeal",
+   "Role": "Civilization",
+   "Code": "NoOffer"
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

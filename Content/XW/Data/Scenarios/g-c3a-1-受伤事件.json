@@ -1,5 +1,5 @@
 {
- "Name": "g-c3a-1 受伤事件：智锁追锋只减追击伤害（−16.5%，普攻不减）；反击不吃写了「普攻」的修正；登坛惊魂挨普攻才挂恐慌 21.5%、挨策略不挂；惊魇游说目标普攻后挨策略；风卷业火燎原下一次受伤挂燃烧 110.5%、只一次；断钢无念一闪追打最多 2 次、追打不再触发自己、施法者再出手前失效；必发不乘投射（扬威挑阵 100%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c3a-1 受伤事件：智锁追锋只减追击伤害（−16.5%，普攻不减）；反击不吃写了「普攻」的修正；登坛惊魂挨普攻才挂恐慌 21.5%、挨策略不挂；惊魇游说目标普攻后挨策略；风卷业火燎原下一次受伤挂燃烧 110.5%、只一次；断钢无念一闪追打最多 2 次、追打不再触发自己、施法者再出手前失效；必发不乘投射（扬威挑阵 100%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -8,57 +8,6 @@
  "AlwaysFire": true,
  "FixedRoll": 0.345,
  "People": [
-  {
-   "Id": "石甲",
-   "Civ": 0,
-   "Tile": [
-    5,
-    5
-   ],
-   "Divinity": 100,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200712"
-   ]
-  },
-  {
-   "Id": "敌A",
-   "Civ": 1,
-   "Tile": [
-    6,
-    5
-   ],
-   "Rank": "Believer",
-   "Divinity": 300,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 12
-   }
-  },
-  {
-   "Id": "敌B",
-   "Civ": 1,
-   "Tile": [
-    30,
-    15
-   ],
-   "Rank": "Believer",
-   "Divinity": 300,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 12
-   }
-  },
   {
    "Id": "沉甲",
    "Civ": 0,
@@ -214,91 +163,6 @@
    }
   },
   {
-   "Id": "石乙",
-   "Civ": 0,
-   "Tile": [
-    5,
-    15
-   ],
-   "Divinity": 100,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200268"
-   ]
-  },
-  {
-   "Id": "石丙",
-   "Civ": 0,
-   "Tile": [
-    7,
-    15
-   ],
-   "Divinity": 100,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 25
-   }
-  },
-  {
-   "Id": "敌G",
-   "Civ": 1,
-   "Tile": [
-    6,
-    15
-   ],
-   "Rank": "Believer",
-   "Divinity": 300,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 12
-   }
-  },
-  {
-   "Id": "石丁",
-   "Civ": 0,
-   "Tile": [
-    15,
-    15
-   ],
-   "Divinity": 100,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200268"
-   ]
-  },
-  {
-   "Id": "敌H",
-   "Civ": 1,
-   "Tile": [
-    16,
-    15
-   ],
-   "Rank": "Believer",
-   "Divinity": 300,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 12
-   }
-  },
-  {
    "Id": "黄甲",
    "Civ": 0,
    "Tile": [
@@ -319,53 +183,6 @@
   }
  ],
  "Steps": [
-  {
-   "Do": "Attack",
-   "Who": "石甲",
-   "Target": "敌A"
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200712"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "敌A",
-   "Tag": "Dealt",
-   "Magnitude": -0.33,
-   "Turns": 2
-  },
-  {
-   "Check": "Status",
-   "Who": "敌A",
-   "Tag": "Silence",
-   "Turns": 2
-  },
-  {
-   "Check": "HitRatio",
-   "Who": "敌A",
-   "Target": "石甲",
-   "Source": "PursuitSkill",
-   "Over": "BasicAttack",
-   "Ratio": 0.67
-  },
-  {
-   "Do": "AddModifier",
-   "Who": "敌B",
-   "Dir": "Dealt",
-   "Filter": "BasicAttack",
-   "Value": -0.5
-  },
-  {
-   "Check": "HitRatio",
-   "Who": "敌B",
-   "Target": "石甲",
-   "Source": "Counter",
-   "Over": "BasicAttack",
-   "Ratio": 2.0
-  },
   {
    "Do": "Attack",
    "Who": "沉甲",
@@ -403,7 +220,7 @@
    "Check": "Status",
    "Who": "敌D",
    "Tag": "Burn",
-   "Magnitude": 0.43,
+   "Magnitude": 0.45,
    "Turns": 1
   },
   {
@@ -437,60 +254,10 @@
    "Is": false
   },
   {
-   "Do": "Attack",
-   "Who": "石乙",
-   "Target": "敌G"
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200268"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "敌G",
-   "Tag": "Silence",
-   "Turns": 1
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "敌G",
-   "Is": 1
-  },
-  {
-   "Do": "Attack",
-   "Who": "石丙",
-   "Target": "敌G"
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "敌G",
-   "Is": 0
-  },
-  {
-   "Do": "Attack",
-   "Who": "石丁",
-   "SkillTargets": [
-    "敌H"
-   ]
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "敌H",
-   "Is": 1
-  },
-  {
    "Check": "SkillChance",
    "Who": "黄甲",
    "Skill": "Skill.200680",
    "Value": 1.0
-  },
-  {
-   "Check": "SkillChance",
-   "Who": "黄甲",
-   "Skill": "Skill.200083",
-   "Value": 0.36
   },
   {
    "Do": "EndTurn"
@@ -510,7 +277,7 @@
    "Check": "Status",
    "Who": "敌C",
    "Tag": "Burn",
-   "Magnitude": 0.98,
+   "Magnitude": 0.95,
    "Turns": 2
   },
   {
@@ -554,18 +321,6 @@
    "Check": "TriggerCount",
    "Who": "敌F",
    "Is": 0
-  },
-  {
-   "Do": "Attack",
-   "Who": "石丁",
-   "SkillTargets": [
-    "敌H"
-   ]
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "敌H",
-   "Is": 1
   },
   {
    "Check": "Conservation"

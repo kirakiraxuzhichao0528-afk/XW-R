@@ -46,7 +46,6 @@ Command.AlreadyHere,すでにこの区域で専門家をしている
 Command.AlreadyHere2,すでにこのマスを耕している
 Command.AlreadyResearched,すでに研究済み
 Command.AlreadyStandby,すでに待機中
-Command.AlreadyUnlocked,この図面はすでに解いた
 Command.BadCurrency,Slot は通貨：0 金貨 / 1 信仰 / 2 神性
 Command.BadSite,このマスには都市を築けない（水、山、神跡、構築神跡）
 Command.BadSite2,築けない
@@ -67,7 +66,6 @@ Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,前提がまだ研究されていない
 Command.NoActor,その執り行う者はいない
-Command.NoBlueprint,自文明はこの図面を持っていない
 Command.NoCity,その都市はない
 Command.NoCivilization,命令する人に文明がない
 Command.NoCivilization2,文明のない人はこの命令で都市を築けない（文明のない人は従来どおり集まって国を興す）
@@ -174,7 +172,6 @@ Command.AuctionBelowReserve,入札額が最低価格より低い
 Command.AuctionNeedCityPurse,奇珍と図面原本は国のもの。都市の金で買うこと
 Command.AuctionBadRecipient,贈り物にできるのは自分の金で買う場合だけで、相手が実在すること
 Auction.Lot.Luxury,奇珍「{Name}」× {Units}
-Auction.Lot.Original,図面原本「{Name}」
 Command.DialogueNone,その対話はない、またはあなたが開いたものではない
 Command.DialogueWaiting,まだ返事を待っている
 Command.DialogueDone,この対話はもう十分話した

@@ -1,5 +1,5 @@
 {
- "Name": "g-c6-1 特殊（上）：恩威并施（智力最低的友方出手 + 自己策略，同一人这次被打中 2 次 → 混乱）；随心搅局（挑到友方：增伤 +11% 并由他出手；挑到敌人：随机控制）；焚仓火计（准备后最远的敌人受主动伤害 +7.5%、燃烧 60%）；夺元余音（敌人四维 −1.3、自己和友方 +1.3）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c6-1 特殊（上）：恩威并施（智力最低的友方出手 + 自己策略，同一人这次被打中 2 次 → 混乱）；随心搅局（挑到友方：增伤 +11% 并由他出手；挑到敌人：随机控制）；焚仓火计（准备后最远的敌人受主动伤害 +7.5%、燃烧 60%）；夺元余音（敌人四维 −1.3、自己和友方 +1.3）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）（随心搅局 B6-18 只按力量打，挑到的友方不再出手挨打）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -183,59 +183,6 @@
     27,
     5
    ]
-  },
-  {
-   "Id": "石甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 200,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200685"
-   ],
-   "Tile": [
-    35,
-    5
-   ]
-  },
-  {
-   "Id": "友丁",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 200,
-   "Capacity": 1000,
-   "Tile": [
-    34,
-    5
-   ]
-  },
-  {
-   "Id": "敌E",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 20
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    36,
-    5
-   ]
   }
  ],
  "Steps": [
@@ -288,11 +235,6 @@
   },
   {
    "Check": "Divinity",
-   "Who": "友丙",
-   "BelowMark": true
-  },
-  {
-   "Check": "Divinity",
    "Who": "敌B",
    "BelowMark": true
   },
@@ -323,40 +265,6 @@
    "Prepared": [
     "Skill.200247"
    ]
-  },
-  {
-   "Do": "Attack",
-   "Who": "石甲",
-   "SkillTargets": [
-    "敌E"
-   ]
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200685"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "敌E",
-   "Tag": "Strength",
-   "Magnitude": -2.6,
-   "Turns": 1
-  },
-  {
-   "Check": "Status",
-   "Who": "石甲",
-   "Tag": "Intelligence",
-   "Magnitude": 2.6,
-   "Turns": 1
-  },
-  {
-   "Check": "Status",
-   "Who": "友丁",
-   "Tag": "Agility",
-   "Magnitude": 2.6,
-   "Turns": 1
   },
   {
    "Do": "EndTurn"

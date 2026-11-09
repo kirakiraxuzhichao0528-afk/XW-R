@@ -160,7 +160,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Liberate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Liberate"));
 	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
 	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
-	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
 	case ECommandVerb::Guard:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Guard"));
 	case ECommandVerb::LiftGuard:           return XWText::Ptr(TEXT("Enum.ECommandVerb.LiftGuard"));
 	case ECommandVerb::FormalWar:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FormalWar"));
@@ -251,7 +250,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Liberate: return TEXT("Liberate");
 	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
 	case ECommandVerb::SetResearch: return TEXT("SetResearch");
-	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
 	case ECommandVerb::Guard: return TEXT("Guard");
 	case ECommandVerb::LiftGuard: return TEXT("LiftGuard");
 	case ECommandVerb::FormalWar: return TEXT("FormalWar");
@@ -447,7 +445,7 @@ namespace
 
 	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
-	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder"), TEXT("NoHost") };
+	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder"), TEXT("NoHost") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };
@@ -886,13 +884,6 @@ namespace
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));   // 能研的都能挑（抽牌 2.0 落地 B6-14 删）
 		}
-		case ECommandVerb::PrioritizeBlueprint:
-		{
-			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			const FSkillBlueprint* B = Civ->SkillBlueprints.FindByPredicate([&C](const FSkillBlueprint& X) { return X.Skill == C.Id; });
-			if (!B) { return Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint"))); }
-			return B->bUnlocked ? Fail(TEXT("AlreadyUnlocked"), XWText::Str(TEXT("Command.AlreadyUnlocked"))) : Ok();
-		}
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
@@ -1169,8 +1160,6 @@ namespace
 			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
 			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
 		}
-		case ECommandVerb::PrioritizeBlueprint:
-			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint")));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));

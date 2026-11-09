@@ -230,14 +230,14 @@ namespace
 				if (It.DefId != XWSkillResearch::CopyResultId) { return; }
 				if (It.Where.Place == EItemPlace::City) { ++CopiesStored; } else if (It.Where.Place == EItemPlace::Held) { ++CopiesHeld; }
 			});
-			int32 Prints = 0, FromCopy = 0, Unlocked = 0;
+			int32 Prints = 0, FromCopy = 0;
 			TArray<FCivilizationHandle> AllCivs;
 			World.GetEntities().GetAllCivilizations(AllCivs);
 			for (FCivilizationHandle H : AllCivs)
 			{
 				if (const FCivilization* C = World.GetEntities().FindCivilization(H))
 				{
-					for (const FSkillBlueprint& B : C->SkillBlueprints) { ++Prints; FromCopy += B.bFromCopy ? 1 : 0; Unlocked += B.bUnlocked ? 1 : 0; }
+					for (const FSkillBlueprint& B : C->SkillBlueprints) { ++Prints; FromCopy += B.bFromCopy ? 1 : 0; }
 				}
 			}
 			const int32 NF = World.Commerce.Factors.Num();
@@ -295,8 +295,8 @@ namespace
 			// 每年年头交回安抚物（L9c 晋升信心）：开局到现在，留在身上的（马上能升 / 有信心）、没信心挂出去的、用不上挂出去的，各几件
 			const TMap<FName, XWDiag::FCount>* Returned = XWDiag::GetCounts().Find(TEXT("AppeasementReturn"));
 			auto ReturnCount = [Returned](const TCHAR* Id) { const XWDiag::FCount* C = Returned ? Returned->Find(FName(Id)) : nullptr; return C ? C->Total : 0; };
-			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d | purses >= 40 %d >= 80 %d"),
-				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
+			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d | purses >= 40 %d >= 80 %d"),
+				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
 				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux,
 				ReturnCount(TEXT("KeptReady")), ReturnCount(TEXT("KeptConfident")), ReturnCount(TEXT("ConsignedUnsure")), ReturnCount(TEXT("Consigned")), Purse40, Purse80);
 		}

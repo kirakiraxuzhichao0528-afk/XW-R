@@ -1,6 +1,9 @@
 {
- "Name": "d2d-3 被动（执锐）力量、耐力 +2.4 随时生效",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "d2d-3 被动（红颜连斩，原执锐 B6-18 删）敏捷 +5 随时生效",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "People": [
   {
@@ -18,7 +21,7 @@
     "Agility": 10
    },
    "Skills": [
-    "Skill.200178"
+    "Skill.200019"
    ]
   },
   {
@@ -41,14 +44,14 @@
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "Strength",
-   "Value": 12.4
+   "Attr": "Agility",
+   "Value": 15
   },
   {
    "Check": "Attr",
    "Who": "甲",
-   "Attr": "Endurance",
-   "Value": 12.4
+   "Attr": "Strength",
+   "Value": 10
   },
   {
    "Check": "Attr",

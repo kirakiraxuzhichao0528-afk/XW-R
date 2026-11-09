@@ -36,7 +36,7 @@
   { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 2 },
   { "Do": "Proficiency", "Who": "祭1", "Craft": "Craft.Contemplation", "Add": 10 },
   { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 1 },
-  { "Check": "ProjectTurns", "City": "甲城", "Project": "SkillResearch", "Is": 2 },
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "CopyBlueprint", "Is": 1 },
   { "Do": "Building", "City": "甲城", "Building": "LeafAltar" },
   { "Do": "Cmd", "Who": "祭2", "Verb": "WorkTile", "City": "甲城", "Tile": [ 10, 11 ] },
   { "Do": "Cmd", "Who": "祭3", "Verb": "WorkTile", "City": "甲城", "Tile": [ 10, 11 ] },

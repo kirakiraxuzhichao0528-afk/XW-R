@@ -233,7 +233,6 @@ Enum.ECommandVerb.Move,移动
 Enum.ECommandVerb.OpenTradeRoute,开商路
 Enum.ECommandVerb.Pass,空过
 Enum.ECommandVerb.Preach,传教
-Enum.ECommandVerb.PrioritizeBlueprint,图纸提前
 Enum.ECommandVerb.Promote,晋升
 Enum.ECommandVerb.ProposeDeal,提外交
 Enum.ECommandVerb.ProposePeace,提议议和
@@ -503,8 +502,8 @@ Enum.ELandmarkEffect.NoImprovements,不能放改良
 Enum.ELandmarkEffect.SweepAway,卷走
 Enum.ELandmarkEffect.TheaterAdjacency,剧院广场相邻加成
 
-Enum.ELandmarkReward.DoubleS,两个S
-Enum.ELandmarkReward.SPlusTwoA,一个S两个A
+Enum.ELandmarkReward.OneS,一条 S 级构筑术式
+Enum.ELandmarkReward.TwoA,两条 A 级构筑术式
 
 Enum.ELandmarkSite.AnyLand,陆地
 Enum.ELandmarkSite.Coast,近海
@@ -659,7 +658,6 @@ Enum.EProjectResult.MissingBuilding,区域缺少前置建筑
 Enum.EProjectResult.NoDistrict,城中没有这种区域
 Enum.EProjectResult.NotUnlocked,星位图尚未解锁
 Enum.EProjectResult.Ok,可以
-Enum.EProjectResult.PoolExhausted,可抽取的术式已全部抽过
 Enum.EProjectResult.UnknownProject,没有这个项目
 
 Enum.EPurchaseResult.AlreadyOwned,该地块已有归属

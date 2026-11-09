@@ -45,19 +45,17 @@
 //    神是一等实体，会被多个头文件引用，留在这里会长出循环。
 
 
-/** 一张术式图纸（ER-6-11a）。规则见 `World/SkillResearch.h` */
+/** 本国会的一条构筑术式（名字沿用「图纸」，ER-6-11a；B6-19 起拿到就会，「解开」bUnlocked 删）。规则见 `World/SkillResearch.h` */
 struct FSkillBlueprint
 {
 	/** 中立构筑池的术式 Id（`NeutralSkills.csv`） */
 	FName Skill;
-	bool bUnlocked = false;
 	/** 用抄本得来的（第一版落地 L9c T1）：不能再抄 */
 	bool bFromCopy = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FSkillBlueprint& Blueprint)
 	{
 		Ar << Blueprint.Skill;
-		Ar << Blueprint.bUnlocked;
 		Ar << Blueprint.bFromCopy;   // L9c T1 —— 168 → 169
 		return Ar;
 	}

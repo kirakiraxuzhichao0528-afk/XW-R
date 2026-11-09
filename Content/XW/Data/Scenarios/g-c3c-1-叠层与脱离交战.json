@@ -1,5 +1,5 @@
 {
- "Name": "g-c3c-1 叠层与脱离交战：玄谋定鼎·锁国（策略增伤每发动叠一层、对方试图发动追击就挂诅咒 66.5%）；百战不灭之躯（一下打穿三条血线加 3 层、再跌破一条到 4 层；反击吃「普攻 −100%」照样打得出伤害）；千疮铁骨（第一次受伤两层、攻击 / 策略减伤各退各的、之后 25% 加层）；脱离交战后全部移除、被动卸下，再进入重装（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c3c-1 叠层与脱离交战：玄谋定鼎·锁国（策略增伤每发动叠一层、对方试图发动追击就挂诅咒 66.5%）；百战不灭之躯（一下打穿三条血线加 3 层、再跌破一条到 4 层；反击吃「普攻 −100%」照样打得出伤害）；千疮铁骨（第一次受伤两层、攻击 / 策略减伤各退各的、之后 25% 加层）；脱离交战后全部移除、被动卸下，再进入重装（数值都是初阶投射 50%）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）（千疮铁骨 B6-18 改 −80%、每挨同类一下退 1/12）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -8,46 +8,6 @@
  "AlwaysFire": true,
  "FixedRoll": 0.345,
  "People": [
-  {
-   "Id": "石甲",
-   "Civ": 0,
-   "Tile": [
-    5,
-    5
-   ],
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 200,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200693"
-   ]
-  },
-  {
-   "Id": "敌A",
-   "Civ": 1,
-   "Tile": [
-    6,
-    5
-   ],
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 25
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200108"
-   ]
-  },
   {
    "Id": "鳞甲",
    "Civ": 0,
@@ -125,50 +85,6 @@
  ],
  "Steps": [
   {
-   "Do": "Attack",
-   "Who": "石甲",
-   "Target": "敌A"
-  },
-  {
-   "Check": "LastAct",
-   "Fired": [
-    "Skill.200693"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "石甲",
-   "Tag": "Dealt",
-   "Filter": "Strategy",
-   "Magnitude": 0.05,
-   "Stacks": 1
-  },
-  {
-   "Check": "Status",
-   "Who": "敌A",
-   "Tag": "Burn",
-   "Magnitude": 1.43,
-   "Turns": 2
-  },
-  {
-   "Check": "TriggerCount",
-   "Who": "敌A",
-   "Is": 1
-  },
-  {
-   "Do": "Attack",
-   "Who": "敌A",
-   "Target": "石甲"
-  },
-  {
-   "Check": "Status",
-   "Who": "敌A",
-   "Tag": "Burn",
-   "From": "石甲",
-   "Magnitude": 1.33,
-   "Turns": 1
-  },
-  {
    "Do": "AddModifier",
    "Who": "鳞甲",
    "Dir": "Dealt",
@@ -226,14 +142,14 @@
    "Who": "潮甲",
    "Tag": "Taken",
    "Filter": "Physical",
-   "Magnitude": -0.77
+   "Magnitude": -0.7334
   },
   {
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
    "Filter": "Strategy",
-   "Magnitude": -0.84
+   "Magnitude": -0.8
   },
   {
    "Do": "Cast",
@@ -254,29 +170,17 @@
    "Who": "潮甲",
    "Tag": "Taken",
    "Filter": "Physical",
-   "Magnitude": -0.77
+   "Magnitude": -0.7334
   },
   {
    "Check": "Status",
    "Who": "潮甲",
    "Tag": "Taken",
    "Filter": "Strategy",
-   "Magnitude": -0.77
+   "Magnitude": -0.7334
   },
   {
    "Do": "EndTurn"
-  },
-  {
-   "Do": "Attack",
-   "Who": "石甲",
-   "Target": "敌A"
-  },
-  {
-   "Check": "Status",
-   "Who": "石甲",
-   "Tag": "Dealt",
-   "Filter": "Strategy",
-   "Stacks": 2
   },
   {
    "Do": "OpRoll",
@@ -297,13 +201,6 @@
   {
    "Do": "EndTurn",
    "Times": 6
-  },
-  {
-   "Check": "Status",
-   "Who": "石甲",
-   "Tag": "Dealt",
-   "Filter": "Strategy",
-   "Is": false
   },
   {
    "Check": "Status",

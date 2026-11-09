@@ -1222,14 +1222,12 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("GiveBlueprint"))
 		{
-			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097","Unlocked":false（不写 = 已解开）,"Copy":true（再在首都库放一份抄本，L9c T1）}
+			// 给文明一条术式（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097","Copy":true（再在首都库放一份抄本，L9c T1）}；B6-19 起拿到就会
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!Civ) { Run.Fail(Index, TEXT("bad civ in GiveBlueprint")); return true; }
 			FSkillBlueprint B;
 			B.Skill = FName(*S.GetStringField(TEXT("Skill")));
-			B.bUnlocked = true;
-			S.TryGetBoolField(TEXT("Unlocked"), B.bUnlocked);
 			Civ->SkillBlueprints.Add(B);
 			bool bCopy = false;
 			if (S.TryGetBoolField(TEXT("Copy"), bCopy) && bCopy) { XWSkillResearch::MakeCopy(Run.World, Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]), B.Skill); }

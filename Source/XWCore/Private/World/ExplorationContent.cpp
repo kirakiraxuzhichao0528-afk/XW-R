@@ -17,7 +17,7 @@ namespace
 
 	void LoadTemplates(FExploreTables& Out, TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Match"), TEXT("Difficulty"), TEXT("Guardians"), TEXT("RewardTag") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Match"), TEXT("Difficulty"), TEXT("Guardians") };   // 奖池标签 RewardTag B6-19 删：神迹的收获看神迹表 Reward
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("ExploreTemplates.csv"), Required, T, OutErrors);
 		TSet<FName> Ids;
@@ -31,7 +31,6 @@ namespace
 			D.Match = XWData::ParseIdCell(T, Row, TEXT("Match"));
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Difficulty")), D.Difficulty, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("Guardians"), D.Guardians);
-			D.RewardTag = XWData::ParseIdCell(T, Row, TEXT("RewardTag"));
 			D.DisplayName = XWData::Text(TEXT("ExploreTemplates"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			if (D.Difficulty < 1 || D.Difficulty > 5) { OutErrors.Add(T.Where(Row, TEXT("Difficulty")) + TEXT(" must be 1~5")); }
 			for (FName G : D.Guardians) { if (!XWMonsters::Find(G)) { OutErrors.Add(FString::Printf(TEXT("%s unknown monster \"%s\""), *T.Where(Row, TEXT("Guardians")), *G.ToString())); } }

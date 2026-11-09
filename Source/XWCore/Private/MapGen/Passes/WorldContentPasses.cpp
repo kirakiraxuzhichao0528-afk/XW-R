@@ -557,27 +557,31 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	}
 
 	// -----------------------------------------------------------------
-	// ⭐ 术式分配（2026-09-25，ER-4-3b；第一版落地 L5d 改）
+	// ⭐ 术式分配（2026-09-25，ER-4-3b；第一版落地 L5d 改；2.0 落地 B6-19 改）
 	// -----------------------------------------------------------------
-	//   来源改成中立构筑池换算好的 A 级构筑术式（`NeutralSkills.csv`；S 级第一版不开）：
-	//   每座神迹分 1 条（启示类奖励多一份，分 2 条），探完神迹的文明解开它；
-	//   没分给神迹的 A 级进学院的研究池（用户定），分给神迹的研究抽不到（`XWSkillResearch::GetDrawCandidates`）。
-	//   原来的武将自带池奖励、挖宝那一份（TreasureSkills）删了
+	//   中立池换算好的构筑术式（`NeutralSkills.csv`），按神迹表 `Reward`：启示、灾厄、庇护 16 座各留 1 条 S，丰饶、余辉 16 座各留 2 条 A；
+	//   探完神迹的文明直接会；没留给神迹的进研究（A 18 条、S 4 条），留给神迹的研究得不到（`XWSkillResearch::GetCandidates`）
 	{
-		TArray<const FNeutralSkillDef*> Converted;
-		XWNeutralSkills::GetConverted(ESkillGrade::A, Converted);   // 表序 —— 确定性
-		TArray<FName> APool;
-		for (const FNeutralSkillDef* Def : Converted) { APool.Add(Def->Id); }
-		for (int32 i = APool.Num() - 1; i > 0; --i) { Swap(APool[i], APool[Stream.RandRange(0, i)]); }
+		auto Shuffled = [&Stream](ESkillGrade Grade)
+		{
+			TArray<const FNeutralSkillDef*> Converted;
+			XWNeutralSkills::GetConverted(Grade, Converted);   // 表序 —— 确定性
+			TArray<FName> Pool;
+			for (const FNeutralSkillDef* Def : Converted) { Pool.Add(Def->Id); }
+			for (int32 i = Pool.Num() - 1; i > 0; --i) { Swap(Pool[i], Pool[Stream.RandRange(0, i)]); }
+			return Pool;
+		};
+		const TArray<FName> APool = Shuffled(ESkillGrade::A);
+		const TArray<FName> SPool = Shuffled(ESkillGrade::S);
 
-		int32 ANext = 0;
+		int32 ANext = 0, SNext = 0;
 		Context.LandmarkRewards.Reset();
 		Context.LandmarkRewards.SetNum(Context.LandmarkDefIndices.Num());
 		for (int32 i = 0; i < Context.LandmarkDefIndices.Num(); ++i)
 		{
 			const FLandmarkDef& Def = Defs[Context.LandmarkDefIndices[i]];
-			const int32 Count = Def.bExtraReward ? 2 : 1;
-			for (int32 k = 0; k < Count && ANext < APool.Num(); ++k) { Context.LandmarkRewards[i].Add(APool[ANext++]); }
+			if (Def.Reward == ELandmarkReward::OneS && SNext < SPool.Num()) { Context.LandmarkRewards[i].Add(SPool[SNext++]); continue; }
+			for (int32 k = 0; k < 2 && ANext < APool.Num(); ++k) { Context.LandmarkRewards[i].Add(APool[ANext++]); }   // 两条 A；S 不够也给两条 A
 		}
 	}
 }

@@ -22,11 +22,8 @@ CapitalPicker.Yields,产出
 CityPanel.Adjacency,相邻加成：{Bonus}
 CityPanel.AdjacencyNone,相邻加成：无
 CityPanel.AimLabel,出手（选射程里的敌人）
-CityPanel.AlreadyFirst,已在队首
 CityPanel.AlreadyPutOff,已暂缓
 CityPanel.AppeasementRow,{Name} · {Tier} · 每件凝固理性 {Reason}
-CityPanel.BlueprintCurrent,正在解锁：{Skill}
-CityPanel.BlueprintFirst,优先：{Skill}
 CityPanel.Built,已建：{Buildings}
 CityPanel.BuiltNone,已建：尚无建筑
 CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
@@ -45,7 +42,6 @@ CityPanel.EquipTarget,→ {Name}（{Slot}现在：{Worn}）
 CityPanel.EquipTo,装备给…
 CityPanel.Exploring,（{Name}探索中）
 CityPanel.Group.Adam,亚当
-CityPanel.Group.Blueprints,图纸队列
 CityPanel.Group.Building,建筑
 CityPanel.Group.Citizens,城中居民
 CityPanel.Group.District,区域
@@ -379,7 +375,7 @@ StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockProject,区域项目：在城市中持续进行
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
-StarChart.UnlockSkillGrade,学院的「术式研究」能抽到该级的构筑术式图纸
+StarChart.UnlockSkillGrade,藏书室这条线攒满研究点能得到该级的构筑术式
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解锁：{Items}

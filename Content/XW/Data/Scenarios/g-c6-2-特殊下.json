@@ -1,5 +1,5 @@
 {
- "Name": "g-c6-2 特殊（下）：千军夺帅（普攻后二选一，甲支自身力量叠层、乙支两个敌人智力 −0.25）；奇门借术（借到敌人身上的心击）；三环连计（心智崩解 → 狂乱迷宫 → 裁决之雷连环）；雪刃近身（几率规避、回合结束掉距离、到 1 后规避失效、行动前出手并让攻击距离外的敌人动摇）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）",
+ "Name": "g-c6-2 特殊（下）：千军夺帅（普攻后二选一，甲支自身力量叠层、乙支两个敌人智力 −0.25）；奇门借术（借到敌人身上的心击）；三环连计（心智崩解 → 狂乱迷宫 → 裁决之雷连环）；雪刃近身（几率规避、回合结束掉距离、到 1 后规避失效、行动前出手并让攻击距离外的敌人动摇）；重做落地 3b 起投射取消、术式满威力，检查里的数值已改成满威力（名字里写的百分数是旧的投射半值）（2.0 落地 B6-19 修：B6-18 删了的术式换新池的或删掉那几步）（千军夺帅 B6-18 去掉削智力那一支）",
  "Systems": [
   "OUTER.Skills",
   "BASE.Effects"
@@ -148,81 +148,9 @@
     26,
     15
    ]
-  },
-  {
-   "Id": "久甲",
-   "Civ": 0,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 10
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Skills": [
-    "Skill.200258"
-   ],
-   "InCity": "甲城"
-  },
-  {
-   "Id": "敌I",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 30
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    36,
-    15
-   ]
-  },
-  {
-   "Id": "敌I2",
-   "Civ": 1,
-   "Attr": {
-    "Strength": 12,
-    "Endurance": 12,
-    "Intelligence": 12,
-    "Agility": 25
-   },
-   "Divinity": 300,
-   "Capacity": 1000,
-   "Rank": "Believer",
-   "Tile": [
-    38,
-    15
-   ]
   }
  ],
  "Steps": [
-  {
-   "Do": "Wear",
-   "Who": "久甲",
-   "Equipment": "Spear"
-  },
-  {
-   "Do": "Leave",
-   "Who": "久甲",
-   "Tile": [
-    41,
-    20
-   ]
-  },
-  {
-   "Do": "Place",
-   "Who": "久甲",
-   "Tile": [
-    35,
-    15
-   ]
-  },
   {
    "Do": "OpRoll",
    "Value": 0.2
@@ -294,61 +222,18 @@
    "Tag": "Stun"
   },
   {
-   "Do": "Attack",
-   "Who": "敌I",
-   "Target": "久甲"
-  },
-  {
-   "Check": "Status",
-   "Who": "久甲",
-   "Tag": "Dodge"
-  },
-  {
    "Do": "OpRoll",
    "Value": 0.1
   },
   {
    "Do": "Mark"
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌I",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Check": "PersonStatGain",
-   "Who": "久甲",
-   "Stat": "Divinity",
-   "Gain": 0
   },
   {
    "Do": "OpRoll",
    "Value": 0.9
   },
   {
-   "Do": "Cast",
-   "Who": "敌I",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Check": "Divinity",
-   "Who": "久甲",
-   "BelowMark": true
-  },
-  {
    "Do": "EndTurn"
-  },
-  {
-   "Check": "Status",
-   "Who": "久甲",
-   "Tag": "AttackRange",
-   "Stacks": 1
   },
   {
    "Do": "OpRoll",
@@ -356,19 +241,6 @@
   },
   {
    "Do": "Mark"
-  },
-  {
-   "Do": "Cast",
-   "Who": "敌I",
-   "Skill": "Skill.200639",
-   "Targets": [
-    "久甲"
-   ]
-  },
-  {
-   "Check": "Divinity",
-   "Who": "久甲",
-   "BelowMark": true
   },
   {
    "Do": "OpRoll",
@@ -380,41 +252,11 @@
    "Target": "敌F"
   },
   {
-   "Check": "Status",
-   "Who": "敌F2",
-   "Tag": "Intelligence",
-   "From": "门甲",
-   "Magnitude": -0.5,
-   "Stacks": 1
-  },
-  {
    "Do": "OpRoll",
    "Value": 0.1
   },
   {
-   "Do": "Pass",
-   "Who": "敌I"
-  },
-  {
    "Do": "Mark"
-  },
-  {
-   "Do": "Attack",
-   "Who": "久甲",
-   "Target": "敌I"
-  },
-  {
-   "Check": "Status",
-   "Who": "敌I2",
-   "Tag": "Bleed",
-   "From": "久甲",
-   "Magnitude": 1.8,
-   "Turns": 1
-  },
-  {
-   "Check": "Divinity",
-   "Who": "敌I",
-   "BelowMark": true
   },
   {
    "Check": "Conservation"

@@ -20,7 +20,6 @@ namespace XWSkillResearch
 {
 
 const FName ResearchPointId(TEXT("SkillResearch"));
-const FName BlueprintResultId(TEXT("SkillBlueprint"));
 const FName CopyResultId(TEXT("BlueprintCopy"));
 
 namespace
@@ -85,77 +84,52 @@ namespace
 	}
 }
 
-void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus, TArray<FName>& Out)
+void GetCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, ESkillGrade Grade, TArray<FName>& Out)
 {
 	Out.Reset();
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	const FDistrict* District = World.GetDistricts().Find(Campus);
-	if (!Civ || !District) { return; }
+	if (!Civ) { return; }
+	if (!XWProgress::IsUnlocked(EUnlockType::SkillGrade, FName(GetSkillGradeId(Grade)), Civ->Progress, World.GetTrees())) { return; }   // 星解锁的品级（L2a）
 
-	// 能抽哪几级 = 本国点亮的星解锁了的品级（第一版落地 L2a；原由时代表按时代开放）
-	bool bGrade[(int32)ESkillGrade::Num] = {};
-	for (int32 G = 0; G < (int32)ESkillGrade::Num; ++G)
-	{
-		bGrade[G] = XWProgress::IsUnlocked(EUnlockType::SkillGrade, FName(GetSkillGradeId((ESkillGrade)G)), Civ->Progress, World.GetTrees());
-	}
-
-	const ESkillGrade UniqueFrom = GlobalUniqueFrom(World.SkillResearchParams);
+	const bool bUnique = (int32)Grade >= (int32)GlobalUniqueFrom(World.SkillResearchParams);
 	TArray<FCivilizationHandle> AllCivs;
 	World.GetEntities().GetAllCivilizations(AllCivs);
 
-	TSet<FName> WonderSkills;   // 建图时分给神迹的只能探神迹拿到，研究抽不到（第一版落地 L5d）
+	TSet<FName> WonderSkills;   // 建图时留给神迹的只能探神迹拿到（第一版落地 L5d；B6-19 起 S、A 都有）
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks) { WonderSkills.Append(Inst.RewardSkills); }
-
-	TSet<FName> CopiesHere;   // 本国库里、身上已经有抄本的（下一次结算就用掉）不再抽（L9c T1）
-	{
-		TArray<FItemHandle> Copies;
-		GetStoredCopies(World, CivHandle, Copies);
-		for (FPersonHandle H : Civ->People) { GetHeldCopies(World, H, Copies); }
-		for (FItemHandle H : Copies) { FName S; if (IsCopy(World, H, &S)) { CopiesHere.Add(S); } }
-	}
 
 	for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
 	{
-		if (!Def.IsConverted() || !bGrade[(int32)Def.Grade]) { continue; }
-		if (HasBlueprint(*Civ, Def.Id) || WonderSkills.Contains(Def.Id) || CopiesHere.Contains(Def.Id)) { continue; }
-
-		if ((int32)Def.Grade >= (int32)UniqueFrom)
-		{
-			const bool bTaken = AllCivs.ContainsByPredicate([&World, &Def](FCivilizationHandle H)
+		if (Def.Grade != Grade || !Def.IsConverted()) { continue; }
+		if (HasBlueprint(*Civ, Def.Id) || WonderSkills.Contains(Def.Id)) { continue; }
+		if (bUnique && AllCivs.ContainsByPredicate([&World, &Def](FCivilizationHandle H)
 			{
 				const FCivilization* Other = World.GetEntities().FindCivilization(H);
 				return Other && HasBlueprint(*Other, Def.Id);
-			});
-			if (bTaken) { continue; }
-		}
+			})) { continue; }
 		Out.Add(Def.Id);
 	}
 }
 
-FName DrawBlueprint(FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus)
+ESkillGrade GetResearchGrade(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	TArray<FName> Candidates;
-	GetDrawCandidates(World, CivHandle, Campus, Candidates);
-	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ || Candidates.Num() == 0) { return NAME_None; }
-
-	const FName Skill = Candidates[World.GetRandom(EXWRandom::Research).RandRange(0, Candidates.Num() - 1)];
-	AddBlueprint(*Civ, Skill);
-
-	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s drew skill blueprint %s (grade %s, %d candidates)"),
-		*Civ->Name, Def ? *Def->Name : *Skill.ToString(), Def ? GetSkillGradeName(Def->Grade) : TEXT("?"), Candidates.Num());
-	return Skill;
+	for (int32 G = (int32)ESkillGrade::Num - 1; G >= 0; --G)
+	{
+		GetCandidates(World, Civ, (ESkillGrade)G, Candidates);
+		if (Candidates.Num() > 0) { return (ESkillGrade)G; }
+	}
+	return ESkillGrade::Num;
 }
 
-void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FName>& OutUnlocked)
+void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FName>& OutGained)
 {
-	OutUnlocked.Reset();
+	OutGained.Reset();
 
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
 
-	// --- 各城建筑的每回合点数入库 ---
+	// --- 各城藏书室这条线的点数入库 ---
 	TArray<FCityHandle> OwnedCities;
 	World.GetCities().GetCitiesOf(CivHandle, OwnedCities);
 	for (FCityHandle City : OwnedCities)
@@ -167,25 +141,25 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 		}
 	}
 
-	// --- 按顺序解开：够就解，不够就停（不跳着解便宜的） ---
+	// --- 够本级的价钱就随机得一条（2.0 落地 B6-19：不再先抽图纸） ---
 	float* Stock = Civ->Points.Find(ResearchPointId);
 	if (!Stock) { return; }
 
-	for (FSkillBlueprint& Blueprint : Civ->SkillBlueprints)
+	TArray<FName> Candidates;
+	while (true)
 	{
-		if (Blueprint.bUnlocked) { continue; }
-
-		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Blueprint.Skill);
-		if (!Def) { continue; }   // 表里已经没有了：跳过，不堵后面的
-
-		const float Cost = World.SkillResearchParams.UnlockCost[(int32)Def->Grade];
+		const ESkillGrade Grade = GetResearchGrade(World, CivHandle);
+		if (Grade == ESkillGrade::Num) { break; }
+		const float Cost = World.SkillResearchParams.UnlockCost[(int32)Grade];
 		if (*Stock < Cost) { break; }
-
+		GetCandidates(World, CivHandle, Grade, Candidates);
+		const FName Skill = Candidates[World.GetRandom(EXWRandom::Research).RandRange(0, Candidates.Num() - 1)];
 		*Stock -= Cost;
-		Blueprint.bUnlocked = true;
-		OutUnlocked.Add(Blueprint.Skill);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s unlocked skill %s (grade %s, %.0f points)"),
-			*Civ->Name, *Def->Name, GetSkillGradeName(Def->Grade), Cost);
+		AddBlueprint(*Civ, Skill);
+		OutGained.Add(Skill);
+		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s researched skill %s (grade %s, %.0f points, %d candidates)"),
+			*Civ->Name, Def ? *Def->Name : *Skill.ToString(), GetSkillGradeName(Grade), Cost, Candidates.Num());
 	}
 }
 
@@ -197,21 +171,6 @@ bool AddBlueprint(FCivilization& Civ, FName Skill)
 	return true;
 }
 
-bool MoveToFront(FCivilization& Civ, FName Skill)
-{
-	const int32 From = Civ.SkillBlueprints.IndexOfByPredicate(
-		[Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
-	if (From == INDEX_NONE || Civ.SkillBlueprints[From].bUnlocked) { return false; }
-
-	const int32 To = Civ.SkillBlueprints.IndexOfByPredicate(
-		[](const FSkillBlueprint& B) { return !B.bUnlocked; });
-
-	const FSkillBlueprint Moving = Civ.SkillBlueprints[From];
-	Civ.SkillBlueprints.RemoveAt(From);
-	Civ.SkillBlueprints.Insert(Moving, To);   // To ≤ From，删掉 From 不影响 To
-	return true;
-}
-
 bool HasBlueprint(const FCivilization& Civ, FName Skill)
 {
 	return Civ.SkillBlueprints.ContainsByPredicate(
@@ -220,8 +179,7 @@ bool HasBlueprint(const FCivilization& Civ, FName Skill)
 
 bool Knows(const FCivilization& Civ, FName Skill)
 {
-	return Civ.SkillBlueprints.ContainsByPredicate(
-		[Skill](const FSkillBlueprint& B) { return B.Skill == Skill && B.bUnlocked; });
+	return HasBlueprint(Civ, Skill);   // B6-19 起拿到就会
 }
 
 int32 GetGradeIndex(FName Skill)
@@ -308,20 +266,10 @@ bool UseCopy(FXWWorld& World, FCivilizationHandle CivHandle, FItemHandle Item)
 	FName Skill;
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || !IsCopy(World, Item, &Skill) || HasBlueprint(*Civ, Skill)) { return false; }   // 本国已有：留着卖
-	AddBlueprint(*Civ, Skill);
+	AddBlueprint(*Civ, Skill);   // B6-19 起直接会
 	Civ->SkillBlueprints.Last().bFromCopy = true;
 	XWItems::Destroy(World, Item);   // 抄本不凝固理性，销毁不动池子
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s used a blueprint copy of %s"), *Civ->Name, *Skill.ToString());
-	return true;
-}
-
-bool TransferOriginal(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To, FName Skill)
-{
-	FCivilization* G = World.GetEntities().FindCivilization(From);
-	FCivilization* R = World.GetEntities().FindCivilization(To);
-	if (!G || !R || G == R || !HasBlueprint(*G, Skill) || HasBlueprint(*R, Skill)) { return false; }
-	G->SkillBlueprints.RemoveAll([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
-	AddBlueprint(*R, Skill);
 	return true;
 }
 

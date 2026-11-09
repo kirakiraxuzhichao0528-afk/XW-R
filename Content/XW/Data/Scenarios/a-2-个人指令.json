@@ -9,7 +9,8 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Star.Inst.Treasury", "Star.Tax",
+    "Star.Inst.Treasury",
+    "Star.Tax",
     "Star.TradeRoad",
     "Star.GroveWhisper",
     "Star.Preaching"
@@ -81,7 +82,8 @@
    }
   },
   {
-   "Id": "甲信", "Rank": "Believer",
+   "Id": "甲信",
+   "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     11,
@@ -128,7 +130,7 @@
    ],
    "Rank": "Believer",
    "Skills": [
-    "Skill.200029"
+    "Skill.200610"
    ]
   }
  ],
@@ -257,7 +259,10 @@
    "Who": "甲民",
    "Verb": "WorkTile",
    "City": "甲城",
-   "Tile": [ 20, 20 ],
+   "Tile": [
+    20,
+    20
+   ],
    "Expect": "CannotWork"
   },
   {
@@ -321,7 +326,7 @@
    "Who": "甲兵",
    "Verb": "SlotSkill",
    "Slot": 0,
-   "Id": "Skill.200097",
+   "Id": "Skill.200100",
    "Expect": "SlotClosed"
   },
   {
