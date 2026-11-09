@@ -605,7 +605,7 @@ namespace
 			{
 				if (const FPerson* Exiled = World.GetEntities().FindPerson(C.Target); Exiled && Exiled->IsOnMap()) { World.TakePersonOffMap(C.Target); }
 				World.GetCities().AddCitizen(Exile, C.Target, World.GetEntities());
-				World.PersonJobs.Remove(C.Target);
+				World.Errands.Walks.Remove(C.Target);
 			}
 		}
 		else if (Id == TEXT("ReleaseHostage"))   // 放了人质（L6）：意愿那一项没了，畏惧退回去

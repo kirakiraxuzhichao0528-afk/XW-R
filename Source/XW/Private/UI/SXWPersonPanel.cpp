@@ -155,7 +155,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		const FMovePlan Plan = XWMoveOrders::Plan(World, Handle, P->MoveGoal);
 		Out.Status = Plan.bOk ? XWText::Fmt(TEXT("PersonPanel.GoingTurns"), TEXT("Tile"), XWText::Int(P->MoveGoal), TEXT("Turns"), XWText::Int(Plan.Turns)) : XWText::Fmt(TEXT("PersonPanel.GoingBlocked"), TEXT("Tile"), XWText::Int(P->MoveGoal), TEXT("Reason"), FText::FromString(Plan.WhyNot));
 	}
-	else if (const FPersonJob* Job = World.PersonJobs.Find(Handle)) { Out.Status = XWText::Fmt(TEXT("PersonPanel.Delegated"), TEXT("Job"), FText::FromString(GetPersonJobKindName(Job->Kind))); }   // A-7d
+	else if (const FPersonJob* Job = World.Errands.Walks.Find(Handle)) { Out.Status = XWText::Fmt(TEXT("PersonPanel.Delegated"), TEXT("Job"), FText::FromString(GetPersonJobKindName(Job->Kind))); }   // A-7d
 	else if (P->bStandby) { Out.Status = XWText::Str(TEXT("PersonPanel.StandingBy")); }   // A-7c
 	const FCityHandle InCity = P->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(Handle);
 	if (const FCity* City = World.GetCities().Find(InCity))   // 城里的人（E-6a）
@@ -471,7 +471,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	if (XWBattleState::FindZoneOf(World, Handle) != INDEX_NONE) { AddCheck(XWText::Str(TEXT("PersonPanel.Pass")), MakeCommand(ECommandVerb::Pass)); }
 	else { AddCheck(XWText::Str(TEXT("PersonPanel.Standby")), MakeCommand(ECommandVerb::Standby)); }
 	// 托管（A-7d）：托管中只给「取消托管」；否则每种能托管的工作一个按钮，做不了的灰着写原因
-	if (World.PersonJobs.Contains(Handle)) { AddCheck(XWText::Str(TEXT("PersonPanel.CancelDelegate")), MakeCommand(ECommandVerb::Delegate)); }
+	if (World.Errands.Walks.Contains(Handle)) { AddCheck(XWText::Str(TEXT("PersonPanel.CancelDelegate")), MakeCommand(ECommandVerb::Delegate)); }
 	else
 	{
 		for (const EPersonJobKind Kind : { EPersonJobKind::Scout, EPersonJobKind::Explore, EPersonJobKind::Preach, EPersonJobKind::Trial, EPersonJobKind::Rescue })

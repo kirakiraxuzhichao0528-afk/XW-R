@@ -816,7 +816,7 @@ namespace
 			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), XWText::Str(TEXT("Command.NothingToPutOff")));
 		case ECommandVerb::Delegate:   // 托管（A-7d）
 		{
-			if (C.Id.IsNone()) { return World.PersonJobs.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), XWText::Str(TEXT("Command.NotDelegated"))); }
+			if (C.Id.IsNone()) { return World.Errands.Walks.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), XWText::Str(TEXT("Command.NotDelegated"))); }
 			const FCommandResult R = CheckOnMapStanding(P);
 			if (!R.bOk) { return R; }
 			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
@@ -1048,7 +1048,7 @@ namespace
 		}
 		case ECommandVerb::Delegate:
 		{
-			World.PersonJobs.Remove(A);
+			World.Errands.Walks.Remove(A);
 			EPersonJobKind Kind = EPersonJobKind::Num;
 			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
 			return Ok();
@@ -1473,7 +1473,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 				if (Command.Verb != ECommandVerb::GoTo) { Actor->MoveGoal = INDEX_NONE; }
 				if (Command.Verb != ECommandVerb::Standby) { Actor->bStandby = false; }
 				// 玩家的人下了别的个人指令：托管解除（A-7d）。AI 的人的工作不在这里动
-				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.PersonJobs.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
+				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.Errands.Walks.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
 			}
 			if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
 		}

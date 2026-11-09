@@ -243,7 +243,7 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 			else if (Work) { const FHexOffset Off = World.GetGrid().ToOffset(*Work); Add(H, TEXT("tile"), FString::Printf(TEXT("%d,%d"), Off.Col, Off.Row)); }
 			else { Add(H, XWLifeStage::IsAdult(*P) ? TEXT("idle") : TEXT("minor"), FString()); }
 		}
-		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)
 		{
 			if (J.Value.Home == Data.City && !City->Citizens.Contains(J.Key)) { Add(J.Key, TEXT("out"), GetPersonJobKindName(J.Value.Kind)); }
 		}

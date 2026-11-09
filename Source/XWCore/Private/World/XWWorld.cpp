@@ -106,7 +106,7 @@ void FXWWorld::Reset()
 {
 	GenResult = FWorldGenResult();
 	TradeRoutes.Reset();
-	PersonJobs.Reset();
+	Errands.Walks.Reset();
 	PendingBargains.Reset();
 	Network.Reset();
 	AIRecords = FWorldAIRecords();   // 规则兜底的决策记录与个人目标的记账（L8c3、L8c4）

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Errands.h"
+#include "Core/XWArchive.h"
 #include "World/ErrandPlans.h"
 #include "World/Holdings.h"
 #include "Core/XWData.h"
@@ -572,6 +573,7 @@ void TickTurn(FXWWorld& World)
 void Serialize(FArchive& Ar, FXWErrands& Errands)
 {
 	Ar << Errands.List << Errands.NextId << Errands.Nudged;
+	XWArchive::SerializeSorted(Ar, Errands.Walks);   // 走路的记账（2.0 落地 B8c Q-145，原 FXWWorld::PersonJobs）
 }
 
 bool CanNudge(const FXWWorld& World, int32 Id)
@@ -592,4 +594,41 @@ bool IsNudged(const FXWWorld& World, int32 Id)
 	return World.Errands.Nudged.Contains(Id);
 }
 
+}
+
+const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
+{
+	switch (Kind)
+	{
+	case EPersonJobKind::Improve:   return XWText::Ptr(TEXT("Enum.EPersonJobKind.Improve"));
+	case EPersonJobKind::FoundCity: return XWText::Ptr(TEXT("Enum.EPersonJobKind.FoundCity"));
+	case EPersonJobKind::Explore:   return XWText::Ptr(TEXT("Enum.EPersonJobKind.Explore"));
+	case EPersonJobKind::Preach:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Preach"));
+	case EPersonJobKind::Trial:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Trial"));
+	case EPersonJobKind::Rescue:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Rescue"));
+	case EPersonJobKind::Expedition: return XWText::Ptr(TEXT("Enum.EPersonJobKind.Expedition"));
+	case EPersonJobKind::Scout:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Scout"));
+	case EPersonJobKind::Garrison:  return XWText::Ptr(TEXT("Enum.EPersonJobKind.Garrison"));
+	case EPersonJobKind::Return:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Return"));
+	default:                        return TEXT("?");
+	}
+}
+
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPersonJobKindName */
+const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
+{
+	switch (Value)
+	{
+	case EPersonJobKind::Improve: return TEXT("Improve");
+	case EPersonJobKind::FoundCity: return TEXT("FoundCity");
+	case EPersonJobKind::Explore: return TEXT("Explore");
+	case EPersonJobKind::Preach: return TEXT("Preach");
+	case EPersonJobKind::Trial: return TEXT("Trial");
+	case EPersonJobKind::Rescue: return TEXT("Rescue");
+	case EPersonJobKind::Expedition: return TEXT("Expedition");
+	case EPersonJobKind::Scout: return TEXT("Scout");
+	case EPersonJobKind::Garrison: return TEXT("Garrison");
+	case EPersonJobKind::Return: return TEXT("Return");
+	default: return TEXT("?");
+	}
 }

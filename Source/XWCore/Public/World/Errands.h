@@ -163,6 +163,50 @@ struct FRewardPoolRow
 	FName Grade;
 };
 
+/** 外派的人身上挂的工作（AI 第 d 步；2.0 落地 B8c Q-145 起是差事账的一段「走路的记账」`FXWErrands::Walks`，进存档——工作决定下一步做什么，读档后接着跑要一样） */
+enum class EPersonJobKind : uint8
+{
+	Improve = 0,   // 建改良
+	FoundCity,     // 建城
+	Explore,       // 探查藏宝点
+	Preach,        // 传教
+	Trial,         // 闯神迹
+	Rescue,        // 救助倒下的本国人（f2；目标 = 倒下的人那一格）
+	Expedition,    // 出征（f4；Id = 这一队的名字，目标 = 那个敌人现在站的格，每回合更新；Misses = 走到集合距离内的回合）
+
+	Scout,         // 自动探索（玩家托管，A-7d1）：朝没探索过的地方走，没地方可探就停；只有玩家的人有（加在最后，存档里按编号存）
+	Garrison,      // 驻守（重做落地 1e-2c-3；目标城 = 要驻守的城）：往城走，到城边就进城；城不缺驻军了就收工
+	Return,        // 召回（L9c 第 11 行界面，只给玩家）：回最近的本国城，路上与交战里都不打、先撤；进了城就结束
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetPersonJobKindName(EPersonJobKind Kind);
+XWCORE_API const TCHAR* GetPersonJobKindId(EPersonJobKind Kind);   // 英文 Id（日语版 T-1a）
+
+struct FPersonJob
+{
+	EPersonJobKind Kind = EPersonJobKind::Num;
+	/** 从哪座城派出（外派上限按它算） */
+	FCityHandle Home;
+	int32 TargetTile = INDEX_NONE;
+	FCityHandle TargetCity;
+	FName Id;
+	int32 SinceTurn = 0;
+	/** 闯神迹：领队记这一队连续没过几次（d7） */
+	int32 Misses = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FPersonJob& Job)
+	{
+		uint8 Kind = (uint8)Job.Kind;
+		Ar << Kind;
+		Job.Kind = (EPersonJobKind)Kind;
+		Ar << Job.Home << Job.TargetTile << Job.TargetCity << Job.Id << Job.SinceTurn;
+		Ar << Job.Misses;   // 2026-10-04（AI d7）—— 65 → 66
+		return Ar;
+	}
+};
+
 /** 全部差事（进存档）。结束的留着，记录办过什么 */
 struct FXWErrands
 {
@@ -170,6 +214,9 @@ struct FXWErrands
 	int32 NextId = 0;
 	/** 命运被拨过、还没判的差事（拨动命运，L5f；下一次判定用掉） */
 	TArray<int32> Nudged;
+	/** 走路的记账（2.0 落地 B8c Q-145，原 `FXWWorld::PersonJobs`）：外派的人一人一条——去哪、从哪座城出、哪一队、几回合；
+	 *  一趟外派先后挂的几桩差事（在路上、正式那一桩）都跟着这一条走，规则兜底每回合对一遍（`XWRules::TickJobErrands`） */
+	TMap<FPersonHandle, FPersonJob> Walks;
 };
 
 /**

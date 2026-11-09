@@ -87,7 +87,7 @@ void SXWVoiceBubbles::Pick(const FXWWorld& World, const TFunctionRef<bool(int32 
 	{
 		// 只算出城的人：站在地图上、看得见、没在办差事或外派工作
 		if (!P.IsOnMap() || (Knowledge && !Knowledge->IsVisible(P.TileIndex))) { return; }
-		if (XWErrands::IsBusy(World, H) || World.PersonJobs.Contains(H)) { return; }
+		if (XWErrands::IsBusy(World, H) || World.Errands.Walks.Contains(H)) { return; }
 		FVector2D At;
 		if (!Project(P.TileIndex, At)) { return; }
 		FInnerView IV;

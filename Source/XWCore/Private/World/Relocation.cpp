@@ -31,7 +31,7 @@ namespace
 		if (H == King || H == Governor) { return false; }
 		if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || XWOffices::GetOffice(World, H)) { return false; }
 		const bool bGranted = P->bGranted && !World.bAutopilot && World.IsPlayerControlled(P->Civilization);   // 神授的人归玩家（同 XWCommand::IsGranted；城市层不往上调指令层）
-		return !bGranted && !XWErrands::IsBusy(World, H) && !World.PersonJobs.Contains(H);
+		return !bGranted && !XWErrands::IsBusy(World, H) && !World.Errands.Walks.Contains(H);
 	}
 
 	/** 能搬的人，先没分到活的（市民数组序），再耕地的（新来的先走：市民数组从后往前）；OutIdle = 没分到活的有几个 */

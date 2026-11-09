@@ -709,7 +709,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FHexOffset O = World.GetGrid().ToOffset(Site->Tile);
 				const FPerson* Explorer = World.GetEntities().FindPerson(Site->Explorer);
 				const FPerson* Sent = nullptr;   // 托管去探这一处、还没走到的人
-				for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+				for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)
 				{
 					if (J.Value.Kind == EPersonJobKind::Explore && J.Value.TargetTile == Site->Tile) { Sent = World.GetEntities().FindPerson(J.Key); break; }
 				}

@@ -494,7 +494,7 @@ FPersonHandle PostEnvoy(FXWWorld& World, FCivilizationHandle Civ, FCivilizationH
 		P->MoveGoal = INDEX_NONE;
 		P->FromCity = Home;
 	}
-	World.PersonJobs.Remove(Pick);
+	World.Errands.Walks.Remove(Pick);
 	XWNetwork::SetLabel(World, FNetNode::Of(Pick), EnvoyKind, FNetNode::Of(Host), true, Reason, FNetNode::Of(Picker));
 	NoteDeal(World, EWorldEventKind::DelegationArrived, Civ, Host, 0);
 	return Pick;

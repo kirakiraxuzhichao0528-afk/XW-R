@@ -255,7 +255,7 @@ void Imprison(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FName R
 	P->DownedTurn = INDEX_NONE;
 	P->BoundReason = FMath::Max(P->BoundReason, 1.0f);
 	P->MoveGoal = INDEX_NONE;
-	World.PersonJobs.Remove(Person);
+	World.Errands.Walks.Remove(Person);
 	World.Morale.Breaks.Remove(Person);
 	if (P->Civilization.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(P->Civilization), false, Reason); }
 	XWNetwork::SetLabel(World, FNetNode::Of(Person), CaptiveKind, FNetNode::Of(Prison), true, Reason, FNetNode::Of(By));
@@ -291,7 +291,7 @@ bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
 	if (World.GetCities().GetCityOf(Person).IsSet() && World.LeaveCity(Person) != ECityPassResult::Ok) { return false; }
 	P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->IsOnMap()) { return false; }
-	World.PersonJobs.Remove(Person);
+	World.Errands.Walks.Remove(Person);
 	XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(Civ), true, TEXT("FledSacrifice"));
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s flees rather than be offered"), *P->Name);
 	NoteCaptive(World, EWorldEventKind::FledSacrifice, Person, FPersonHandle(), World.GetCities().GetCapitalOf(Civ), NAME_None);

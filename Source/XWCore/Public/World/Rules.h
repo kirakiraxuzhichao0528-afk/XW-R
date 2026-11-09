@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 #include "World/Commands.h"
 #include "World/BehaviorTree.h"
+#include "World/Errands.h"
 
 class FXWWorld;
 struct FCivObservation;
@@ -22,49 +23,7 @@ struct FDealValuation;
  * d 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
  */
 
-/** 外派的人身上挂的工作（AI 第 d 步；进存档——工作决定下一步做什么，读档后接着跑要一样） */
-enum class EPersonJobKind : uint8
-{
-	Improve = 0,   // 建改良
-	FoundCity,     // 建城
-	Explore,       // 探查藏宝点
-	Preach,        // 传教
-	Trial,         // 闯神迹
-	Rescue,        // 救助倒下的本国人（f2；目标 = 倒下的人那一格）
-	Expedition,    // 出征（f4；Id = 这一队的名字，目标 = 那个敌人现在站的格，每回合更新；Misses = 走到集合距离内的回合）
-
-	Scout,         // 自动探索（玩家托管，A-7d1）：朝没探索过的地方走，没地方可探就停；只有玩家的人有（加在最后，存档里按编号存）
-	Garrison,      // 驻守（重做落地 1e-2c-3；目标城 = 要驻守的城）：往城走，到城边就进城；城不缺驻军了就收工
-	Return,        // 召回（L9c 第 11 行界面，只给玩家）：回最近的本国城，路上与交战里都不打、先撤；进了城就结束
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetPersonJobKindName(EPersonJobKind Kind);
-XWCORE_API const TCHAR* GetPersonJobKindId(EPersonJobKind Kind);   // 英文 Id（日语版 T-1a）
-
-struct FPersonJob
-{
-	EPersonJobKind Kind = EPersonJobKind::Num;
-	/** 从哪座城派出（外派上限按它算） */
-	FCityHandle Home;
-	int32 TargetTile = INDEX_NONE;
-	FCityHandle TargetCity;
-	FName Id;
-	int32 SinceTurn = 0;
-	/** 闯神迹：领队记这一队连续没过几次（d7） */
-	int32 Misses = 0;
-
-	friend FArchive& operator<<(FArchive& Ar, FPersonJob& Job)
-	{
-		uint8 Kind = (uint8)Job.Kind;
-		Ar << Kind;
-		Job.Kind = (EPersonJobKind)Kind;
-		Ar << Job.Home << Job.TargetTile << Job.TargetCity << Job.Id << Job.SinceTurn;
-		Ar << Job.Misses;   // 2026-10-04（AI d7）—— 65 → 66
-		return Ar;
-	}
-};
+// 外派的人身上挂的工作 `FPersonJob`、`EPersonJobKind` 在 `World/Errands.h`（2.0 落地 B8c Q-145：走路的记账并进差事账）
 
 /** 一个文明的规则兜底统计（不进存档；长跑末尾打印） */
 struct FRuleStats
@@ -147,7 +106,7 @@ namespace XWRules
 	XWCORE_API void TickDelegatedRescripts(FXWWorld& World);
 
 	/**
-	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.PersonJobs`（玩家文明的普通人只有托管才有工作）；
+	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.Errands.Walks`（玩家文明的普通人只有托管才有工作）；
 	 * 每回合规则那一步由 `RunDelegated` 做；做完一件或遇险（「遇敌回撤距离」内看得见站着的敌人）就放下工作、原地停下、变回待办，不回城、不打。
 	 * 接了五种：自动探索（新，没地方可探才停）· 挖宝（探完一处）· 传教（判定一次）· 闯神迹（只他一个人，闯一次；同一个神迹只托管一个人）· 救人（救回一个）。
 	 * 目标在下令那一刻挑好（`CheckDelegate` 挑不到就写原因）。
