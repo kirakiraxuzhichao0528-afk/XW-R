@@ -1,0 +1,46 @@
+{
+ "Name": "b8-1 使节常驻与扣押（2.0 落地 B8-5；用户 11-09 批）：使节是官职加关系网络「驻使」：甲城有两个闲人（甲使智力高，先挑他），官位上限设成全部成年人；甲探先后站到乙城、丙城旁边探到两座首都；甲王对乙派使节，甲使当上使节、不再是甲城的市民、乙对甲 +5；再对丙派，甲使二当上。开战时扣下、杀掉使节按几率掷，这一局把几率定死：乙突袭甲时扣下（几率 100、杀 0），甲使关进乙城、官职撤了，甲对乙的怨 = 被突袭 45 + 使节被扣 20；丙突袭甲时扣下又杀掉（都 100），甲使二死了，甲对丙的怨 = 45 + 40",
+ "Systems": [ "LAND.Diplomacy", "LAND.Governor", "BASE.Combat" ],
+ "Civs": 3,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 5, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲使", "Civ": 0, "InCity": "甲城", "Attr": { "Intelligence": 80 } },
+  { "Id": "甲使二", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲探", "Civ": 0, "Tile": [ 10, 6 ] },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" }
+ ],
+ "Steps": [
+  { "Do": "OfficialShare", "Value": 1 },
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "Place", "Who": "甲探", "Tile": [ 18, 10 ] },
+  { "Do": "Place", "Who": "甲探", "Tile": [ 7, 20 ] },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation" },
+  { "Check": "Delegation", "From": 0, "To": 1, "Is": true },
+  { "Check": "Office", "Who": "甲使", "Is": "Office.Envoy" },
+  { "Check": "InCity", "Who": "甲使", "City": "甲城", "Is": false },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Delegation", "Above": 4.99, "Below": 5.01 },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "AlreadySent" },
+  { "Do": "DiploOrder", "By": 0, "Target": 2, "Order": "SendDelegation" },
+  { "Check": "Office", "Who": "甲使二", "Is": "Office.Envoy" },
+  { "Do": "EnvoyChance", "Seize": 100, "Kill": 0 },
+  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
+  { "Check": "Delegation", "From": 0, "To": 1, "Is": false },
+  { "Check": "Captive", "Who": "甲使", "In": "乙城" },
+  { "Check": "Office", "Who": "甲使", "Is": "" },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -65.01, "Below": -64.99 },
+  { "Do": "EnvoyChance", "Seize": 100, "Kill": 100 },
+  { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "SurpriseWar" },
+  { "Check": "Dead", "Who": "甲使二", "Is": true },
+  { "Check": "Opinion", "From": 0, "Toward": 2, "Source": "Grievance", "Above": -85.01, "Below": -84.99 },
+  { "Check": "Conservation" }
+ ]
+}

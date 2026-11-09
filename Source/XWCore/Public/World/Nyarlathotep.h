@@ -106,7 +106,6 @@ namespace XWNyarlathotep
 	 * 附身照满年数才走（用户 11-08 照甲：不能被提前救出）。快成准神的天使身边的人那一支等 B6 的晋升链
 	 */
 	XWCORE_API void TickYear(FXWWorld& World);
-	// 保留：B6 奈亚对快成准神的天使那一支、C 段心声读附身
 	/** 这个人现在是不是被附身 */
 	XWCORE_API bool IsPossessed(const FXWWorld& World, FPersonHandle Person);
 

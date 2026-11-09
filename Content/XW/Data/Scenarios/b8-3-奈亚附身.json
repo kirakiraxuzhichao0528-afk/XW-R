@@ -1,0 +1,32 @@
+{
+ "Name": "b8-3 奈亚附身（2.0 落地 B8-12；用户 11-09 批）：乙对丙的怨 40（刚到「关系紧张」的线），别的国之间没有怨；把奈亚下一次附身拨到今年，跑一次奈亚的每年：附身乙王（关系紧张那一对里怨最深的王），奈亚藏下这件事，乙对丙的怨 + 60（封顶 100）；再跑一次（年份也拨到今年）：一次只附一个人，丙王、甲王都没被附",
+ "Systems": [ "YOG.OuterGods", "LAND.Diplomacy" ],
+ "Civs": 3,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 5, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "NetWrite", "From": "Civ:1", "Kind": "Grievance", "To": "Civ:2", "Value": 40 },
+  { "Check": "NyarPossessed", "Who": "乙王", "Is": false },
+  { "Do": "NyarYear", "Next": 0 },
+  { "Check": "NyarPossessed", "Who": "乙王", "Is": true },
+  { "Check": "NyarHidden", "Kind": "Possession", "Is": true },
+  { "Check": "Opinion", "From": 1, "Toward": 2, "Source": "Grievance", "Above": -100.01, "Below": -99.99 },
+  { "Do": "NyarYear", "Next": 0 },
+  { "Check": "NyarPossessed", "Who": "丙王", "Is": false },
+  { "Check": "NyarPossessed", "Who": "甲王", "Is": false },
+  { "Check": "NyarPossessed", "Who": "乙王", "Is": true },
+  { "Check": "Conservation" }
+ ]
+}

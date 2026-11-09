@@ -2611,6 +2611,21 @@ namespace XWScenario
 			XWNetwork::SetValue(Run.World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(St->Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
 			return true;
 		}
+		if (Do == TEXT("EnvoyChance"))
+		{
+			// 定开战时扣下、杀掉使节的几率（百分数，Params 的 Diplomacy.EnvoySeizeChance / EnvoyKillChance；2.0 落地 B8-5）：{"Do":"EnvoyChance","Seize":100,"Kill":0}
+			Run.World.DiplomacyParams.EnvoySeizeChance = (float)S.GetNumberField(TEXT("Seize"));
+			Run.World.DiplomacyParams.EnvoyKillChance = (float)S.GetNumberField(TEXT("Kill"));
+			return true;
+		}
+		if (Do == TEXT("NyarYear"))
+		{
+			// 把奈亚下一次附身的年份拨到 Next（不给 = 不动），再跑一次奈亚的每年（2.0 落地 B8-12）：{"Do":"NyarYear","Next":0}
+			int32 Next = INDEX_NONE;
+			if (S.TryGetNumberField(TEXT("Next"), Next)) { Run.World.Nyarlathotep.NextYear = Next; }
+			XWNyarlathotep::TickYear(Run.World);
+			return true;
+		}
 		if (Do == TEXT("OfficialShare"))
 		{
 			// 改这一局的官位上限（本国成年人的几成，Params 的 Regime.OfficialShare）：{"Do":"OfficialShare","Value":0}（2.0 落地 B7；测别的系统时不让人被拉去当官）
@@ -2735,7 +2750,7 @@ namespace XWScenario
 	/** 犹格·索托斯的能力的场景步骤（第一版落地 L5f）：放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深。指令本身走 "Cmd" */
 	bool RunAbilityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		const bool bAdamStep = Do == TEXT("SpawnAdam") || Do == TEXT("FreeAdam") || Check == TEXT("Adam") || Check == TEXT("Sealed") || Check == TEXT("NyarHidden");   // 亚当、禁制、奈亚（2.0 落地 B1）
+		const bool bAdamStep = Do == TEXT("SpawnAdam") || Do == TEXT("FreeAdam") || Check == TEXT("Adam") || Check == TEXT("Sealed") || Check == TEXT("NyarHidden") || Check == TEXT("NyarPossessed") || Do == TEXT("NyarYear");   // 亚当、禁制、奈亚（2.0 落地 B1、B8-12）
 		if (!Do.StartsWith(TEXT("Ability")) && !Check.StartsWith(TEXT("Ability")) && !bAdamStep) { return false; }
 		auto ErrandId = [&Run, &S]() { const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Errand"))); return Id ? (int32)*Id : INDEX_NONE; };
 		if (Do == TEXT("AbilitySecretErrand"))   // 暗中差事对着一个人：{"Do":"AbilitySecretErrand","Name":"监视","Kind":"Watch","Leader":"甲臣","Target":"乙王"}
@@ -2795,6 +2810,14 @@ namespace XWScenario
 				for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot) { if (!XWSignatureSkills::GetGodSkillPathway(P->SkillSlots[Slot]).IsNone()) { bHas = true; } }
 				if (bHas != bGod) { Run.Fail(Index, FString::Printf(TEXT("%s god skill expected %d"), *Who, bGod ? 1 : 0)); }
 			}
+			return true;
+		}
+		if (Check == TEXT("NyarPossessed"))   // {"Check":"NyarPossessed","Who":"乙王","Is":true}：这个人现在被奈亚附身没有（2.0 落地 B8-12）
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const FString Name = S.GetStringField(TEXT("Who"));
+			if (XWNyarlathotep::IsPossessed(Run.World, Run.Get(Name)) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s possessed expected %d"), *Name, bWant ? 1 : 0)); }
 			return true;
 		}
 		if (Check == TEXT("NyarHidden"))   // {"Check":"NyarHidden","Kind":"AdamLink","Is":true}：奈亚藏了这件事没有
