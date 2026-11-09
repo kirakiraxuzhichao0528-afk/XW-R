@@ -2135,7 +2135,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 				const int32* Inspired = World.Morale.Inspired.Find(Zone.Order[I]);
 				E.bInspired = Break == EMoraleBreak::None && Inspired && *Inspired >= World.GetCurrentTurn();
 				E.Mark = Break != EMoraleBreak::None ? XWText::Str(*(FString(TEXT("BattleBar.Break.")) + GetMoraleBreakId(Break))) : E.bInspired ? XWText::Str(TEXT("BattleBar.Inspired")) : FString();
-				E.bAuto = E.Side == 0 && !XWMorale::IsPlayerDirected(World, Zone.Order[I]);
+				E.bAuto = E.Side == 0;   // 2.0 落地 B8-11：本国的人都由规则兜底打
 			}
 			if (P && P->IsOnMap()) { ZoneTiles.AddUnique(P->TileIndex); }
 		}

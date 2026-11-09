@@ -55,6 +55,7 @@ Command.BadSite2,无法在此建城
 Command.BadSlot,槽位写 0 主手 / 1 副手 / 2 防具
 Command.BadTile,没有该地块
 Command.BadVerb,不认识的动词
+Command.AutoBattle,仗由各人自己打，王不指挥任何一场仗
 Command.Blocked,无法进入该地块（已被占据、他国领土禁止通行或地形不可通行）
 Command.CannotPlace,无法在此建造
 Command.DealFailed,外交提议下不了（见规格 13）

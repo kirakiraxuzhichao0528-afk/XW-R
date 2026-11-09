@@ -159,32 +159,14 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(MoveTemp(E));
 	}
 
-	// 交战里轮到本国的人或城
-	for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
-	{
-		const FBattleZone& Zone = World.BattleZones[Z];
-		if (Zone.Cursor >= Zone.Order.Num()) { continue; }
-		if (const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor); CityHandle.IsSet())
-		{
-			const FCity* City = World.GetCities().Find(CityHandle);
-			if (City && City->Civilization == Civ) { Out.Add(ForCity(World, TEXT("BattleTurnCity"), CityHandle)); }   // 城出手的界面在 A-8
-			continue;
-		}
-		const FPersonHandle Actor = XWBattle::GetCurrentActor(World, Z);
-		const FPerson* P = World.GetEntities().FindPerson(Actor);
-		if (P && P->Civilization == Civ && P->IsOnMap() && P->IsStanding())
-		{
-			Out.Add(ForPerson(World, TEXT("BattleTurn"), Actor));
-		}
-	}
-
+	// 交战里轮到本国的人或城：2.0 落地 B8-11 起战斗全由各人自己打（规则兜底），不再等玩家
 	// 有人没命令（A-7c）：主角与神授的人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
 	// 没神授的人玩家下不了个人指令、照他自己的 AI 做事，不算（L9c 神授）
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
-		if (!XWMorale::IsPlayerDirected(World, H)) { continue; }
+		if (World.bAutopilot || !(P->bProtagonist || P->bGranted)) { continue; }   // 主角与神授的人（L9c 神授）；托管长跑不算
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }

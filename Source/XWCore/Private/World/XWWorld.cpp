@@ -2149,6 +2149,30 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
 
+	// 一年打几轮（2.0 落地 B8-9）：上一回合排好的第一轮打完，再接着打 `BattleRoundsPerYear` − 1 轮。
+	//   每轮：收尾（没出手的空过）→ 按还在交战的人重排区域 → 交战的人攻击次数、移动力补满，城能再出手 → 规则兜底出手。
+	//   回合的其余结算（持续效果、术式状态、倒下计时）仍一年一次
+	for (int32 Round = 1; Round < FMath::Max(1, CombatParams.BattleRoundsPerYear); ++Round)
+	{
+		XW_TICK(XWBattle::FinishRound(*this));
+		XW_TICK(XWBattle::BeginRound(*this));
+		if (BattleZones.Num() == 0) { break; }
+		for (const FBattleZone& Zone : BattleZones)
+		{
+			for (int32 I = 0; I < Zone.Order.Num(); ++I)
+			{
+				if (const FCityHandle C = Zone.CityAt(I); C.IsSet())
+				{
+					if (FCity* City = Cities.Find(C)) { City->LastShotTurn = INDEX_NONE; }
+					continue;
+				}
+				if (FPerson* P = Entities.FindPerson(Zone.Order[I])) { P->AttacksLeft = CombatParams.AttacksPerTurn; P->MovementLeft = P->MaxMovement; }
+			}
+		}
+		XW_TICK(XWBattle::BeginRound(*this));   // 补满以后重排一次：城能出手了要排进队列
+		XW_TICK(XWRules::ContinueBattles(*this));
+	}
+
 	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
 	XW_TICK(XWBattle::FinishRound(*this));
 	XW_TICK(XWCombat::TickCombat(*this));

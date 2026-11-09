@@ -300,13 +300,6 @@ namespace
 namespace XWMorale
 {
 
-bool IsPlayerDirected(const FXWWorld& World, FPersonHandle Person)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->Civilization.IsSet() || !World.IsPlayerControlled(P->Civilization) || World.bAutopilot) { return false; }   // 托管长跑（L8c5b）：交战照规则兜底
-	return P->bProtagonist || P->bGranted;   // 主角与神授的人等玩家（L9c 神授，2026-11-01 用户定 4 甲）；主角城里别的人、同一桩差事的人由规则兜底打
-}
-
 EMoraleBreak GetBreak(const FXWWorld& World, FPersonHandle Person)
 {
 	const FMoraleBreakState* S = World.Morale.Breaks.Find(Person);

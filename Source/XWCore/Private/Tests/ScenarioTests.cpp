@@ -2492,11 +2492,6 @@ namespace XWScenario
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s break expected %s, got %s"), *Who, *Want, *Got)); }
 			return true;
 		}
-		if (Check == TEXT("Directed"))   // 玩家指挥不指挥：{"Check":"Directed","Who":"甲","Is":true}
-		{
-			if (XWMorale::IsPlayerDirected(Run.World, Run.Get(Who)) != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" directed: unexpected")); }
-			return true;
-		}
 		if (Check == TEXT("DamageFactor"))   // 振奋的伤害倍数：{"Check":"DamageFactor","Who":"甲","Value":1.1}
 		{
 			const float Got = XWMorale::GetDamageFactor(Run.World, Run.Get(Who));

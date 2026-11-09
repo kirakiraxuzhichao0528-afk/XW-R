@@ -1327,6 +1327,12 @@ void AddGate(FCommandGateCheck Check, FCommandGatePaid Paid)
 FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 {
 	if (Command.Verb >= ECommandVerb::Num) { return Fail(TEXT("BadVerb"), XWText::Str(TEXT("Command.BadVerb"))); }
+	// 2.0 落地 B8-11（D6，世界构造第十二节 5）：玩家不指挥任何一场仗——个人攻击、空过、城出手、城空过只有规则兜底和场景下
+	if (Command.Source == ECommandSource::Player && (Command.Verb == ECommandVerb::Attack || Command.Verb == ECommandVerb::Pass
+		|| Command.Verb == ECommandVerb::CityAttack || Command.Verb == ECommandVerb::CityPass))
+	{
+		return Fail(TEXT("AutoBattle"), XWText::Str(TEXT("Command.AutoBattle")));
+	}
 	const FCommandResult Permission = CheckPermission(World, Command);
 	if (!Permission.bOk) { return Permission; }
 	FCommandResult Result = CheckVerb(World, Command);

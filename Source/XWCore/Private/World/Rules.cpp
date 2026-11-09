@@ -3411,8 +3411,7 @@ namespace
 	 */
 	void RunBattles(FXWWorld& World, const FRuleSkip& Skip)
 	{
-		// 犹格文明（L7b，用户定 3 甲）：主角、家和主角同一座城的人、和主角同一桩差事的人轮到时停在那儿等玩家（这个区域先不往下推）；
-		// 犹格别的人由规则兜底的战术打。城：主角的家那座城等玩家，别的城照规则兜底出手
+		// 2.0 落地 B8-11：战斗不再等玩家，犹格文明的人与城也由规则兜底的战术打（原来主角、神授的人、主角的家那座城停下等玩家）
 		for (int32 Guard = 0; Guard < 1000; ++Guard)
 		{
 			FPersonHandle Actor;
@@ -3428,7 +3427,6 @@ namespace
 					const int32 CursorBefore = Zone.Cursor;
 					const int32 ZonesBefore = World.BattleZones.Num();
 					const FCityObservation CityObs = XWObserve::ObserveCity(World, CityHandle);
-					if (CityObs.Issuer.IsSet() && XWMorale::IsPlayerDirected(World, CityObs.Issuer)) { continue; }   // 等玩家：主角当城主（或城主空缺、主角是王）的城（L7b；L9c 只控主角）
 					const FCity* City = World.GetCities().Find(CityHandle);
 					if (City && CityObs.Issuer.IsSet())
 					{
@@ -3451,8 +3449,7 @@ namespace
 				}
 				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
 				const FPerson* P = World.GetEntities().FindPerson(A);
-				if (P && P->Civilization.IsSet() && !P->IsMonster() && P->IsOnMap() && P->IsStanding()
-					&& !XWMorale::IsPlayerDirected(World, A)) { Actor = A; }   // 玩家指挥的人：等玩家（L7b）
+				if (P && P->Civilization.IsSet() && !P->IsMonster() && P->IsOnMap() && P->IsStanding()) { Actor = A; }
 			}
 			if (bCityPassed) { continue; }
 			if (!Actor.IsSet()) { return; }

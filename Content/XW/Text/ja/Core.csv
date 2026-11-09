@@ -52,6 +52,7 @@ Command.BadSite2,築けない
 Command.BadSlot,枠は 0 主手 / 1 副手 / 2 防具
 Command.BadTile,そのマスはない
 Command.BadVerb,知らない動詞
+Command.AutoBattle,戦いは各自が自分で戦う。王はどの戦いも指揮しない
 Command.Blocked,そのマスには立てない（占有されている、他国の領土に入れない、または地形が合わない）
 Command.CannotPlace,建てられない
 Command.DealFailed,外交の提案を出せない（仕様 13 を参照）
