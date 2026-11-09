@@ -34,7 +34,6 @@ Despair,Mood,Mood,,Self,,,Yes,20,,Person
 # 国际关系（1g）：关系值的记账一类一种，Group Goodwill 算加、Grievance 算减；Friction 信仰摩擦；Met 认识（身份，1g-3）。回落由外交做（和平 / 戒备每回合留几成，交战不回落），这里不填
 Goodwill,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
 Grievance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-FaithFriction,Nation,Friction,,Civilization,,,Yes,,,Civilization
 Met,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
 # 血缘（2a）：孩子 → 父、母，只存这两条（兄弟姐妹、祖父母、子女都现推，World/Kin）；婚姻：配偶对称、排他（一夫一妻），离婚改前配偶，丧偶时活着的一方改亡配偶；政治联姻是这段婚姻的标记
 Father,Kin,Kin,Yes,Person,Yes,,Yes,,,Person

@@ -1078,7 +1078,7 @@ namespace XWScenario
 			// 直接设信仰摩擦（外交 w2b）：{"Do":"Friction","From":0,"Toward":1,"Value":19.9}
 			const int32 From = (int32)S.GetNumberField(TEXT("From")), Toward = (int32)S.GetNumberField(TEXT("Toward"));
 			if (!Run.CivList.IsValidIndex(From) || !Run.CivList.IsValidIndex(Toward)) { Run.Fail(Index, TEXT("bad civ index in Friction")); return true; }
-			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.CivList[From]), TEXT("FaithFriction"), FNetNode::Of(Run.CivList[Toward]), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));   // 国际关系（重做落地 1g）
+			Run.World.DebugFriction.Add({ Run.CivList[From], Run.CivList[Toward] }, (float)S.GetNumberField(TEXT("Value")));   // 2.0 落地 B8-2 起摩擦现算，场景直接定的走这里
 		}
 		else if (Do == TEXT("Net"))
 		{

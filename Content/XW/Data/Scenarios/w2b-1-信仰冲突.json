@@ -1,5 +1,5 @@
 {
- "Name": "w2b-1 信仰冲突：本国城里 3 个信对方神的人每回合摩擦 +0.3，对方传教的人 +1（走开就停），先乘 0.95 再加（城因对方的神动荡 +3 那一项 2.0 落地 B6-1 随信仰动荡删）；过 20 自动戒备，在线上两边都解不了戒备、没到 50 宣不了圣战（反方向也不行）；过 50 能宣圣战，不用戒备满回合、不用拓疆，厌战 +0.5、每回合 +0.05；议和后停战期里不管摩擦高低都解不了戒备（L9c 2026-10-31：停战期里撤防会把停战清掉），停战期里一直是戒备；存档读回摩擦还在；L9c-M3 起每人吃粮 1.5、城里提前长人，新生的人会拉低厌战平均，宣战后那一回合前把存粮清零（2.0 落地 B0 起一回合一年：信仰摩擦每回合涨的 × 4、留存 0.95 → 0.8145（4 次方），厌战按年淡忘，数照新参数改）；2.0 落地 B1-12 起城里没有能生的夫妻就不长人，厌战的平均数照新规则改",
+ "Name": "w2b-1 信仰冲突（2.0 落地 B8-2 起信仰摩擦现算：本国城里信对方神的人占几成 × 200 + 对方在本国传教的人数 × 10 + 神谱宿怨 15；不累积、不回落。甲国信达贡、乙国信克苏鲁，两位亲近、没有宿怨）：开局甲城 7 个市民 3 个信乙的神 → 85.7，改回 2 个 → 28.6，全改回 → 0；乙的人在甲城传教 + 10，走开就停；之后用场景直接定摩擦（Friction）测两道线：过 20 自动戒备，在线上两边都解不了戒备、没到 50 宣不了圣战（反方向也不行）；过 50 能宣圣战，不用戒备满回合、不用拓疆，厌战 +0.5、每回合 +0.05；议和后停战期里不管摩擦高低都解不了戒备，一直是戒备；存档读回摩擦还在；宣战后那一回合前把存粮清零；城里没有能生的夫妻就不长人，厌战的平均数照新规则改",
  "Systems": [
   "LAND.Diplomacy",
   "YOG.Faith"
@@ -84,7 +84,8 @@
    "Faith": 1
   },
   {
-   "Id": "乙传", "Rank": "Believer",
+   "Id": "乙传",
+   "Rank": "Believer",
    "Civ": 1,
    "Tile": [
     6,
@@ -111,18 +112,56 @@
    "Who": "乙王"
   },
   {
-   "Do": "EndTurn"
-  },
-  {
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 1.19, "Below": 1.21
+   "Above": 85.7,
+   "Below": 85.72
   },
   {
    "Check": "Friction",
    "From": 1,
    "Toward": 0,
+   "Above": -0.001,
+   "Below": 0.001
+  },
+  {
+   "Do": "SetFaith",
+   "Who": "信乙2",
+   "Civ": 0
+  },
+  {
+   "Do": "SetFaith",
+   "Who": "信乙3",
+   "Civ": 0
+  },
+  {
+   "Check": "Friction",
+   "From": 0,
+   "Toward": 1,
+   "Above": 28.56,
+   "Below": 28.58
+  },
+  {
+   "Do": "SetFaith",
+   "Who": "信乙1",
+   "Civ": 0
+  },
+  {
+   "Check": "Friction",
+   "From": 0,
+   "Toward": 1,
+   "Above": -0.001,
+   "Below": 0.001
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Friction",
+   "From": 1,
+   "Toward": 0,
+   "Above": -0.001,
    "Below": 0.001
   },
   {
@@ -143,7 +182,8 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 6.1674, "Below": 6.1874
+   "Above": 9.99,
+   "Below": 10.01
   },
   {
    "Do": "Move",
@@ -169,31 +209,11 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 6.2215, "Below": 6.2415
-  },
-  {
-   "Do": "SetFaith",
-   "Who": "甲民1",
-   "Civ": 1
-  },
-  {
-   "Do": "SetFaith",
-   "Who": "甲民2",
-   "Civ": 1
-  },
-  {
-   "Do": "SetFaith",
-   "Who": "甲民3",
-   "Civ": 1
+   "Above": -0.001,
+   "Below": 0.001
   },
   {
    "Do": "EndTurn"
-  },
-  {
-   "Check": "Friction",
-   "From": 0,
-   "Toward": 1,
-   "Above": 7.4655, "Below": 7.4855
   },
   {
    "Check": "Diplo",
@@ -214,7 +234,8 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 20.3091, "Below": 20.3291
+   "Above": 21.99,
+   "Below": 22.01
   },
   {
    "Check": "Diplo",
@@ -313,12 +334,14 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 50.46, "Below": 50.48
+   "Above": 59.99,
+   "Below": 60.01
   },
   {
    "Check": "Weariness",
    "Civ": 0,
-   "Above": 5.55, "Below": 5.57
+   "Above": 5.55,
+   "Below": 5.57
   },
   {
    "Do": "Diplo",
@@ -372,7 +395,8 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 10.135, "Below": 10.155
+   "Above": 9.99,
+   "Below": 10.01
   },
   {
    "Check": "Diplo",
@@ -383,7 +407,8 @@
   {
    "Check": "Weariness",
    "Civ": 0,
-   "Above": 3.99, "Below": 4.01
+   "Above": 3.99,
+   "Below": 4.01
   },
   {
    "Do": "SaveLoad"
@@ -392,10 +417,15 @@
    "Check": "Friction",
    "From": 0,
    "Toward": 1,
-   "Above": 10.135, "Below": 10.155
+   "Above": 9.99,
+   "Below": 10.01
   },
   {
    "Check": "Conservation"
   }
- ]
+ ],
+ "CivGods": {
+  "0": "Path.Deep",
+  "1": "Path.Slumber"
+ }
 }

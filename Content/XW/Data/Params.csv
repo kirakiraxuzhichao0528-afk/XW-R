@@ -275,9 +275,9 @@ Diplomacy,HearsayYears,10,听闻：我认识的国认识的国，两段都在之
 Diplomacy,WearinessDespairFormalWar,10,厌战由心境推出（重做落地 1g-2）：正式宣战时宣战方本国的人绝望一次性加多少（突袭见下一行，圣战按 HolyWarWearinessScale）
 Diplomacy,WearinessDespairSurpriseWar,15,突袭宣战：宣战方本国的人绝望一次性加多少（文明6 突袭是正式的 150%）
 Diplomacy,WearinessDespairPerWarTurn,4,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）（2.0 落地 B0：一回合一年，原 1，×4）
-Diplomacy,FrictionPerBeliever,0.4,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）（2.0 落地 B0：一回合一年，原 0.1，×4）
-Diplomacy,FrictionPerPreacher,4,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少（2.0 落地 B0：一回合一年，原 1，×4）
-Diplomacy,FrictionRetain,0.8145,信仰摩擦每回合留下几成（先乘再加这回合涨的；来源一直在就停在 涨的 ÷ (1 − 这个数)）（2.0 落地 B0：一回合一年，原 0.95，4 次方）
+Diplomacy,FrictionShareWeight,200,信仰摩擦现算（2.0 落地 B8-2，世界构造第十二节 2，不存不累积）：本国城里信对方神的人占几成 × 这个（占一成 = 20，到戒备线）
+Diplomacy,FrictionPerPreacher,10,信仰摩擦现算：对方每有 1 个人正在本国城传教 + 这么多（2.0 落地 B8-2）
+Diplomacy,FrictionGodFeud,15,信仰摩擦现算：两国主信的神是神谱宿怨 + 这么多（2.0 落地 B8-2）
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）
 Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战（宣战那一下和每回合的绝望）按正式宣战的几成算（文明6 圣战好战度 50%）

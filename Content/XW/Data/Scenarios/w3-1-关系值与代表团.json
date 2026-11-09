@@ -1,122 +1,689 @@
 {
- "Name": "w3-1 关系值与代表团：派代表团要探到过对方首都、金币够、双方和平、没派过，10 金币转给对方，对方对我 +5；突袭宣战撤回代表团，被宣战方记 −45、第三方记 −9、交战 −20（敌视），交战时不回落、和平时 ×0.97；打下城记 −15；议和双方 +10；圣战 −15 / 第三方 −3，信仰摩擦每点 −0.5；正式宣战 −30 / 第三方 −6；商路每条 +2 封顶 6；情报层：没接触 L1、探到首都 L2、再有代表团或商路 L3、三样都有也封顶 L3、额外授予更高取更高；存档读回记账与授予还在；第三国只有认识宣战方才记「对别国宣战」（Q-051，重做落地 1g-3：乙没见过丙，丙宣圣战乙不记）。丙认识乙用第 6 步 NetWrite 写明（L9c 地图 M2 起地形变了，开局生成时丙的人不再碰巧看见乙；原来靠这个巧合）（2.0 落地 B0 起一回合一年、粮 × 4，城里很快长出新人当守军，占不了空城；开局让各城长人要的粮 +10000%）（关系值记账留存 0.97 → 0.8853（4 次方），各笔照新参数改）（2.0 落地 B8-1 起国与国的账只有恩、怨两个数：按来源查的检查改成查恩或怨的合计，丙对乙的怨 = 正式宣战 30 + 先前的余数 3.836，甲对乙 = 对别国宣战 6 + 先前的 21.6648）",
- "Systems": ["LAND.Diplomacy", "BASE.CombatState"],
+ "Name": "w3-1 关系值与代表团：派代表团要探到过对方首都、金币够、双方和平、没派过，10 金币转给对方，对方对我 +5；突袭宣战撤回代表团，被宣战方记 −45、第三方记 −9、交战 −20（敌视），交战时不回落、和平时 ×0.97；打下城记 −15；议和双方 +10；圣战 −15 / 第三方 −3，信仰摩擦每点 −0.5；正式宣战 −30 / 第三方 −6；商路每条 +2 封顶 6；情报层：没接触 L1、探到首都 L2、再有代表团或商路 L3、三样都有也封顶 L3、额外授予更高取更高；存档读回记账与授予还在；第三国只有认识宣战方才记「对别国宣战」（Q-051，重做落地 1g-3：乙没见过丙，丙宣圣战乙不记）。丙认识乙用第 6 步 NetWrite 写明（L9c 地图 M2 起地形变了，开局生成时丙的人不再碰巧看见乙；原来靠这个巧合）（2.0 落地 B0 起一回合一年、粮 × 4，城里很快长出新人当守军，占不了空城；开局让各城长人要的粮 +10000%）（关系值记账留存 0.97 → 0.8853（4 次方），各笔照新参数改）（2.0 落地 B8-1 起国与国的账只有恩、怨两个数：按来源查的检查改成查恩或怨的合计，丙对乙的怨 = 正式宣战 30 + 先前的余数 3.836，甲对乙 = 对别国宣战 6 + 先前的 21.6648；B8-2 起信仰摩擦现算，甲、乙的神是宿怨，摩擦里的 15 × −0.5 让几处合计再低 7.5）",
+ "Systems": [
+  "LAND.Diplomacy",
+  "BASE.CombatState"
+ ],
  "Civs": 3,
  "Peace": true,
- "CivSetup": [ { "Civ": 1, "Unlock": [ "Star.Inst.Treasury", "Star.Tax", "Star.BorderStone" ] } ],
+ "CivSetup": [
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Star.Inst.Treasury",
+    "Star.Tax",
+    "Star.BorderStone"
+   ]
+  }
+ ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] },
-  { "Name": "乙二城", "Civ": 1, "Tile": [ 20, 16 ] },
-  { "Name": "丙城", "Civ": 2, "Tile": [ 5, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  },
+  {
+   "Name": "乙二城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    16
+   ]
+  },
+  {
+   "Name": "丙城",
+   "Civ": 2,
+   "Tile": [
+    5,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
-  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
-  { "Id": "甲探", "Civ": 0, "Tile": [ 10, 6 ] },
-  { "Id": "甲兵", "Civ": 0, "Tile": [ 8, 6 ], "Divinity": 100, "Attr": { "Strength": 15, "Endurance": 12, "Intelligence": 12, "Agility": 12 } },
-  { "Id": "乙商", "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  },
+  {
+   "Id": "丙王",
+   "Civ": 2,
+   "InCity": "丙城"
+  },
+  {
+   "Id": "甲探",
+   "Civ": 0,
+   "Tile": [
+    10,
+    6
+   ]
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "Tile": [
+    8,
+    6
+   ],
+   "Divinity": 100,
+   "Attr": {
+    "Strength": 15,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
+   }
+  },
+  {
+   "Id": "乙商",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  {"Do": "CityModifier", "City": "甲城", "Effects": "GrowthFoodPct 10000"},
-  {"Do": "CityModifier", "City": "乙城", "Effects": "GrowthFoodPct 10000"},
-  {"Do": "CityModifier", "City": "乙二城", "Effects": "GrowthFoodPct 10000"},
-  {"Do": "CityModifier", "City": "丙城", "Effects": "GrowthFoodPct 10000"},
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 15 },
-  { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
-  { "Do": "NetWrite", "From": "Civ:2", "Kind": "Met", "To": "Civ:1", "Value": 1 },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Geography" },
-
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "NotExplored" },
-  { "Do": "Place", "Who": "甲探", "Tile": [ 18, 10 ] },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Surface" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 5 },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "NoGold" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 15 },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "WrongState" },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "Peace" },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation" },
-  { "Check": "Treasury", "Civ": 0, "Yield": "Gold", "Gain": 5 },
-  { "Check": "Treasury", "Civ": 1, "Yield": "Gold", "Gain": 10 },
-  { "Check": "Delegation", "From": 0, "To": 1, "Is": true },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Domestic" },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation", "Expect": "AlreadySent" },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Delegation", "Above": 4.99, "Below": 5.01 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "GodFeud", "Above": -15.01, "Below": -14.99 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Above": -10.01, "Below": -9.99, "Level": "Neutral" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "GodFeud", "Above": -15.01, "Below": -14.99 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Above": -15.01, "Below": -14.99 },
-  { "Do": "Place", "Who": "甲探", "Tile": [ 10, 6 ] },
-
-  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
-  { "Check": "Delegation", "From": 0, "To": 1, "Is": false },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Surface" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -45.01, "Below": -44.99 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "AtWar", "Above": -20.01, "Below": -19.99 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Above": -80.01, "Below": -79.99, "Level": "Hostile" },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "Grievance", "Above": -9.01, "Below": -8.99 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Above": -35.01, "Below": -34.99 },
-  { "Do": "EndTurn" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -45.01, "Below": -44.99 },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "Grievance", "Above": -7.9777, "Below": -7.9577 },
-
-  { "Do": "Place", "Who": "甲兵", "Tile": [ 21, 16 ] },
-  { "Do": "Enter", "Who": "甲兵" },
-  { "Check": "City", "City": "乙二城", "Civ": 0 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Grievance", "Above": -15.01, "Below": -14.99 },
-
-  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "ProposePeace", "Expect": "PeaceTooSoon" },
-  { "Do": "Diplo", "A": 1, "B": 0, "State": "War", "TurnsAgo": 8 },
-  { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "ProposePeace" },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "AcceptPeace" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Goodwill", "Above": 9.99, "Below": 10.01 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Goodwill", "Above": 9.99, "Below": 10.01 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "AtWar", "Above": -0.01, "Below": 0.01 },
-  { "Do": "EndTurn" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -39.8485, "Below": -39.8285 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Goodwill", "Above": 8.843, "Below": 8.863 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Grievance", "Above": -13.2895, "Below": -13.2695 },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "Grievance", "Above": -7.0638, "Below": -7.0438 },
-
-  { "Do": "Friction", "From": 2, "Toward": 0, "Value": 60 },
-  { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "HolyWar" },
-  { "Check": "Opinion", "From": 0, "Toward": 2, "Source": "Grievance", "Above": -15.01, "Below": -14.99 },
-  { "Check": "Opinion", "From": 1, "Toward": 2, "Source": "Grievance", "Above": -0.01, "Below": 0.01 },
-  { "Check": "Opinion", "From": 2, "Toward": 0, "Source": "FaithFriction", "Above": -30.01, "Below": -29.99 },
-
-  { "Do": "Diplo", "A": 1, "B": 2, "State": "Guarded" },
-  { "Do": "EndTurn", "Times": 5 },
-  { "Do": "DiploOrder", "By": 1, "Target": 2, "Order": "FormalWar" },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "Grievance", "Above": -33.846, "Below": -33.826 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -27.6748, "Below": -27.6548 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -27.6748, "Below": -27.6548 },
-
-  { "Do": "Route", "Who": "乙商", "From": "乙城", "To": "甲城" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TradeRoutes", "Above": 1.99, "Below": 2.01 },
-  { "Do": "Route", "Who": "乙商", "From": "乙城", "To": "甲城" },
-  { "Do": "Route", "Who": "乙商", "From": "乙城", "To": "甲城" },
-  { "Do": "Route", "Who": "乙商", "From": "乙城", "To": "甲城" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TradeRoutes", "Above": 5.99, "Below": 6.01 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TradeRoutes", "Above": -0.01, "Below": 0.01 },
-
-  { "Do": "Route", "Who": "甲探", "From": "甲城", "To": "乙城" },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Domestic" },
-  { "Do": "Diplo", "A": 0, "B": 1, "State": "Peace" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 15 },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "SendDelegation" },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Domestic" },
-  { "Do": "IntelGrant", "Viewer": 0, "Target": 1, "Layer": "Mind" },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Mind" },
-
-  { "Do": "SaveLoad" },
-  { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Mind" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "Grievance", "Above": -27.6748, "Below": -27.6548 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "Grievance", "Above": -7.2316, "Below": -7.2116 },
-  { "Check": "Conservation" }
+  {
+   "Do": "CityModifier",
+   "City": "甲城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "CityModifier",
+   "City": "乙城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "CityModifier",
+   "City": "乙二城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "CityModifier",
+   "City": "丙城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Governor",
+   "City": "丙城",
+   "Who": "丙王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 15
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Value": 0
+  },
+  {
+   "Do": "NetWrite",
+   "From": "Civ:2",
+   "Kind": "Met",
+   "To": "Civ:1",
+   "Value": 1
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Geography"
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation",
+   "Expect": "NotExplored"
+  },
+  {
+   "Do": "Place",
+   "Who": "甲探",
+   "Tile": [
+    18,
+    10
+   ]
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Surface"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 5
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation",
+   "Expect": "NoGold"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 15
+  },
+  {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "Guarded"
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation",
+   "Expect": "WrongState"
+  },
+  {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "Peace"
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation"
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Gain": 5
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 1,
+   "Yield": "Gold",
+   "Gain": 10
+  },
+  {
+   "Check": "Delegation",
+   "From": 0,
+   "To": 1,
+   "Is": true
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Domestic"
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation",
+   "Expect": "AlreadySent"
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "Delegation",
+   "Above": 4.99,
+   "Below": 5.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "GodFeud",
+   "Above": -15.01,
+   "Below": -14.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Above": -17.51,
+   "Below": -17.49,
+   "Level": "Neutral"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "GodFeud",
+   "Above": -15.01,
+   "Below": -14.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Above": -22.51,
+   "Below": -22.49
+  },
+  {
+   "Do": "Place",
+   "Who": "甲探",
+   "Tile": [
+    10,
+    6
+   ]
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 1,
+   "Target": 0,
+   "Order": "SurpriseWar"
+  },
+  {
+   "Check": "Delegation",
+   "From": 0,
+   "To": 1,
+   "Is": false
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Surface"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -45.01,
+   "Below": -44.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "AtWar",
+   "Above": -20.01,
+   "Below": -19.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Above": -87.51,
+   "Below": -87.49,
+   "Level": "Hostile"
+  },
+  {
+   "Check": "Opinion",
+   "From": 2,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -9.01,
+   "Below": -8.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Above": -42.51,
+   "Below": -42.49
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -45.01,
+   "Below": -44.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 2,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -7.9777,
+   "Below": -7.9577
+  },
+  {
+   "Do": "Place",
+   "Who": "甲兵",
+   "Tile": [
+    21,
+    16
+   ]
+  },
+  {
+   "Do": "Enter",
+   "Who": "甲兵"
+  },
+  {
+   "Check": "City",
+   "City": "乙二城",
+   "Civ": 0
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "Grievance",
+   "Above": -15.01,
+   "Below": -14.99
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 1,
+   "Target": 0,
+   "Order": "ProposePeace",
+   "Expect": "PeaceTooSoon"
+  },
+  {
+   "Do": "Diplo",
+   "A": 1,
+   "B": 0,
+   "State": "War",
+   "TurnsAgo": 8
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 1,
+   "Target": 0,
+   "Order": "ProposePeace"
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "AcceptPeace"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Goodwill",
+   "Above": 9.99,
+   "Below": 10.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "Goodwill",
+   "Above": 9.99,
+   "Below": 10.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "AtWar",
+   "Above": -0.01,
+   "Below": 0.01
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -39.8485,
+   "Below": -39.8285
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Goodwill",
+   "Above": 8.843,
+   "Below": 8.863
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "Grievance",
+   "Above": -13.2895,
+   "Below": -13.2695
+  },
+  {
+   "Check": "Opinion",
+   "From": 2,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -7.0638,
+   "Below": -7.0438
+  },
+  {
+   "Do": "Friction",
+   "From": 2,
+   "Toward": 0,
+   "Value": 60
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 2,
+   "Target": 0,
+   "Order": "HolyWar"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 2,
+   "Source": "Grievance",
+   "Above": -15.01,
+   "Below": -14.99
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 2,
+   "Source": "Grievance",
+   "Above": -0.01,
+   "Below": 0.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 2,
+   "Toward": 0,
+   "Source": "FaithFriction",
+   "Above": -30.01,
+   "Below": -29.99
+  },
+  {
+   "Do": "Diplo",
+   "A": 1,
+   "B": 2,
+   "State": "Guarded"
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 5
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 1,
+   "Target": 2,
+   "Order": "FormalWar"
+  },
+  {
+   "Check": "Opinion",
+   "From": 2,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -33.846,
+   "Below": -33.826
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -27.6748,
+   "Below": -27.6548
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -27.6748,
+   "Below": -27.6548
+  },
+  {
+   "Do": "Route",
+   "Who": "乙商",
+   "From": "乙城",
+   "To": "甲城"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "TradeRoutes",
+   "Above": 1.99,
+   "Below": 2.01
+  },
+  {
+   "Do": "Route",
+   "Who": "乙商",
+   "From": "乙城",
+   "To": "甲城"
+  },
+  {
+   "Do": "Route",
+   "Who": "乙商",
+   "From": "乙城",
+   "To": "甲城"
+  },
+  {
+   "Do": "Route",
+   "Who": "乙商",
+   "From": "乙城",
+   "To": "甲城"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "TradeRoutes",
+   "Above": 5.99,
+   "Below": 6.01
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "TradeRoutes",
+   "Above": -0.01,
+   "Below": 0.01
+  },
+  {
+   "Do": "Route",
+   "Who": "甲探",
+   "From": "甲城",
+   "To": "乙城"
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Domestic"
+  },
+  {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "Peace"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 15
+  },
+  {
+   "Do": "DiploOrder",
+   "By": 0,
+   "Target": 1,
+   "Order": "SendDelegation"
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Domestic"
+  },
+  {
+   "Do": "IntelGrant",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Mind"
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Mind"
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Intel",
+   "Viewer": 0,
+   "Target": 1,
+   "Layer": "Mind"
+  },
+  {
+   "Check": "Opinion",
+   "From": 0,
+   "Toward": 1,
+   "Source": "Grievance",
+   "Above": -27.6748,
+   "Below": -27.6548
+  },
+  {
+   "Check": "Opinion",
+   "From": 1,
+   "Toward": 0,
+   "Source": "Grievance",
+   "Above": -7.2316,
+   "Below": -7.2116
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

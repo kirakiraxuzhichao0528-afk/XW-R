@@ -19,7 +19,6 @@ RelationKinds.Identification.Name,帰属意識
 RelationKinds.Citizen.Name,国民
 RelationKinds.Goodwill.Name,恩
 RelationKinds.Grievance.Name,怨み
-RelationKinds.FaithFriction.Name,信仰の摩擦
 RelationKinds.Met.Name,面識
 RelationKinds.Father.Name,父
 RelationKinds.Mother.Name,母

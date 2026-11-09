@@ -182,11 +182,13 @@ struct FDiplomacyParams
 	/** 自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加） */
 	float WearinessDespairPerWarTurn = 1.0f;
 
-	/** 信仰摩擦每回合涨多少：本国城里每个信对方神的人 / 对方每个正在本国城传教的人 / 本国每座因对方的神动荡的城 */
-	float FrictionPerBeliever = 0.1f;
-	float FrictionPerPreacher = 1.0f;
-	/** 信仰摩擦每回合留下几成（先乘这个再加这回合涨的） */
-	float FrictionRetain = 0.95f;
+	/**
+	 * 信仰摩擦现算（2.0 落地 B8-2，世界构造第十二节 2；不存、不累积、不回落）：
+	 * 本国城里信对方神的人占几成 × FrictionShareWeight + 对方正在本国城传教的人数 × FrictionPerPreacher + 两国的神是神谱宿怨 FrictionGodFeud
+	 */
+	float FrictionShareWeight = 200.0f;
+	float FrictionPerPreacher = 10.0f;
+	float FrictionGodFeud = 15.0f;
 	/** 第一道线：自动戒备、解不了戒备 */
 	float FrictionGuardLine = 20.0f;
 	/** 第二道线：能宣圣战 */

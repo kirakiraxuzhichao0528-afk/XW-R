@@ -280,7 +280,16 @@ namespace
 	void TickAcquaintance(FXWWorld& World, const TArray<FCivilizationHandle>& Civs);
 
 	/** 关系网络里的信仰摩擦（国际关系模块，重做落地 1g） */
-	const FName FrictionKind(TEXT("FaithFriction"));
+	/** 两国主信的神的途径在神谱上刻意拉远（神谱宿怨，L9c 相遇与打仗） */
+	bool HasGodFeud(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
+	{
+		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));
+		const FGod* Theirs = World.GetGods().Find(World.FindGodOf(Toward));
+		if (!Mine || !Theirs || Mine->Pathway == Theirs->Pathway) { return false; }
+		const FString A = Mine->Pathway.ToString(), B = Theirs->Pathway.ToString();
+		for (const FPantheonRelation& R : XWPantheonContent::GetRelations()) { if (!R.bNear && ((R.A == A && R.B == B) || (R.A == B && R.B == A))) { return true; } }
+		return false;
+	}
 	constexpr int32 NationMergeAlways = 1 << 20;
 
 	/** 国际关系里一种数值改成 Value（夹在 0~100）；同一事由并成一条来源 */
@@ -808,72 +817,12 @@ void TickDiplomacy(FXWWorld& World)
 		SetState(Entities, Pair.Key, Pair.Value, EDiplomaticState::Peace, Next);
 	}
 
-	// ② 信仰摩擦（w2b）：这回合涨多少，按（被侵入方, 侵入方）记
-	TMap<FGodHandle, FCivilizationHandle> CivOfGod;   // 单文明单神
-	for (FCivilizationHandle H : Civs)
-	{
-		const FCivilization* Civ = Entities.FindCivilization(H);
-		if (Civ && Civ->PrimaryGod.IsSet() && !CivOfGod.Contains(Civ->PrimaryGod)) { CivOfGod.Add(Civ->PrimaryGod, H); }
-	}
-	// 按（被侵入方, 侵入方）记这回合涨多少，分事由（信徒 / 传教），记进关系网络时各是一条来源
-	enum { GainBelievers = 0, GainPreachers, GainNum };   // 信仰动荡 2.0 落地 B6-1 删
-	TMap<TPair<FCivilizationHandle, FCivilizationHandle>, TStaticArray<float, GainNum>> Gain;
-	auto AddGain = [&Gain](FCivilizationHandle Victim, FCivilizationHandle Source, float Value, int32 Why)
-	{
-		if (!Victim.IsSet() || !Source.IsSet() || Victim == Source) { return; }
-		TStaticArray<float, GainNum>* Slot = Gain.Find({ Victim, Source });
-		if (!Slot) { Slot = &Gain.Add({ Victim, Source }); for (float& V : *Slot) { V = 0.0f; } }
-		(*Slot)[Why] += Value;
-	};
-	TArray<FCityHandle> AllCities;
-	World.GetCities().GetAllCities(AllCities);
-	for (FCityHandle CityHandle : AllCities)
-	{
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!City || !City->Civilization.IsSet()) { continue; }
-		for (FPersonHandle Citizen : City->Citizens)
-		{
-			const FPerson* Person = Entities.FindPerson(Citizen);
-			const FCivilizationHandle* Source = Person && Person->MainGod.IsSet() ? CivOfGod.Find(Person->MainGod) : nullptr;
-			if (Source) { AddGain(City->Civilization, *Source, P.FrictionPerBeliever, GainBelievers); }
-		}
-	}
-	for (FCivilizationHandle H : Civs)
-	{
-		const FCivilization* Civ = Entities.FindCivilization(H);
-		if (!Civ) { continue; }
-		for (FPersonHandle PersonHandle : Civ->People)
-		{
-			const FPerson* Person = Entities.FindPerson(PersonHandle);
-			const FCity* Target = Person && Person->PreachCity.IsSet() ? World.GetCities().Find(Person->PreachCity) : nullptr;
-			if (Target) { AddGain(Target->Civilization, H, P.FrictionPerPreacher, GainPreachers); }
-		}
-	}
-
-	// 先按比例回落再加这回合的（关系网络的国际关系「信仰摩擦」，重做落地 1g）；过第一道线的和平关系自动转戒备
-	static const FName GainReasons[GainNum] = { TEXT("Believers"), TEXT("Preachers") };
+	// ② 信仰摩擦（w2b；2.0 落地 B8-2 起现算，见 `GetFaithFriction`）：过第一道线的和平关系自动转戒备
 	for (FCivilizationHandle Victim : Civs)
 	{
 		for (FCivilizationHandle Source : Civs)
 		{
 			if (Source == Victim) { continue; }
-			const float Old = GetFaithFriction(World, Victim, Source);
-			float Value = Old * P.FrictionRetain;
-			if (Value < 0.01f) { Value = 0.0f; }
-			if (Value != Old) { SetNationValue(World, Victim, FrictionKind, Source, Value, TEXT("Cooling")); }
-			if (const TStaticArray<float, GainNum>* G = Gain.Find({ Victim, Source }))
-			{
-				for (int32 Why = 0; Why < GainNum; ++Why)
-				{
-					if ((*G)[Why] > 0.0f) { SetNationValue(World, Victim, FrictionKind, Source, GetFaithFriction(World, Victim, Source) + (*G)[Why], GainReasons[Why]); }
-				}
-			}
-		}
-	}
-	for (FCivilizationHandle Victim : Civs)
-	{
-		for (FCivilizationHandle Source : Civs)
-		{
 			if (GetFaithFriction(World, Victim, Source) >= P.FrictionGuardLine && XWRelations::GetState(Entities, Victim, Source) == EDiplomaticState::Peace)
 			{
 				SetState(Entities, Victim, Source, EDiplomaticState::Guarded, Next);
@@ -882,7 +831,6 @@ void TickDiplomacy(FXWWorld& World)
 			}
 		}
 	}
-
 	// ③ 交易（w4）：提议过期；30 回合协议——每回合金币付得起就转、付不起算违约，到期的清掉
 	for (FCivilizationHandle H : Civs)
 	{
@@ -993,7 +941,38 @@ void TickDiplomacy(FXWWorld& World)
 
 float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
 {
-	return From.IsSet() && Toward.IsSet() && From != Toward ? XWNetwork::Get(World, FNetNode::Of(From), FrictionKind, FNetNode::Of(Toward)) : 0.0f;
+	if (!From.IsSet() || !Toward.IsSet() || From == Toward) { return 0.0f; }
+	if (const float* Fixed = World.DebugFriction.Find({ From, Toward })) { return *Fixed; }   // 场景直接定的
+	// 现算（2.0 落地 B8-2）：本国城里信对方神的人占几成、对方在本国传教的人数、神谱宿怨
+	const FDiplomacyParams& P = World.DiplomacyParams;
+	const FGodHandle TheirGod = World.FindGodOf(Toward);
+	TArray<FCityHandle> Mine;
+	World.GetCities().GetCitiesOf(From, Mine);
+	int32 Citizens = 0, Believers = 0;
+	for (FCityHandle H : Mine)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City) { continue; }
+		for (FPersonHandle C : City->Citizens)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(C);
+			if (!Person) { continue; }
+			++Citizens;
+			if (TheirGod.IsSet() && Person->MainGod == TheirGod) { ++Believers; }
+		}
+	}
+	int32 Preachers = 0;
+	if (const FCivilization* Them = World.GetEntities().FindCivilization(Toward))
+	{
+		for (FPersonHandle H : Them->People)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			const FCity* Target = Person && Person->PreachCity.IsSet() ? World.GetCities().Find(Person->PreachCity) : nullptr;
+			if (Target && Target->Civilization == From) { ++Preachers; }
+		}
+	}
+	const float Share = Citizens > 0 ? (float)Believers / (float)Citizens : 0.0f;
+	return Share * P.FrictionShareWeight + Preachers * P.FrictionPerPreacher + (HasGodFeud(World, From, Toward) ? P.FrictionGodFeud : 0.0f);
 }
 
 float GetWarWeariness(const FXWWorld& World, FCivilizationHandle Civ)
@@ -1067,15 +1046,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	}
 	{
 		// 神谱宿怨（L9c 相遇与打仗）：两国主信的神的途径在神谱上刻意拉远
-		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));
-		const FGod* Theirs = World.GetGods().Find(World.FindGodOf(Toward));
-		bool bFeud = false;
-		if (Mine && Theirs && Mine->Pathway != Theirs->Pathway)
-		{
-			const FString A = Mine->Pathway.ToString(), B = Theirs->Pathway.ToString();
-			for (const FPantheonRelation& R : XWPantheonContent::GetRelations()) { bFeud |= !R.bNear && ((R.A == A && R.B == B) || (R.A == B && R.B == A)); }
-		}
-		Out.Contributions[(int32)EOpinionSource::GodFeud] = bFeud ? P.OpinionGodFeud : 0.0f;
+		Out.Contributions[(int32)EOpinionSource::GodFeud] = HasGodFeud(World, From, Toward) ? P.OpinionGodFeud : 0.0f;
 	}
 
 	float Sum = Out.Goodwill - Out.Grievance;

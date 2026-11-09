@@ -1123,9 +1123,9 @@ namespace
 		V.Field(TEXT("WearinessDespairFormalWar"), P.WearinessDespairFormalWar);
 		V.Field(TEXT("WearinessDespairSurpriseWar"), P.WearinessDespairSurpriseWar);
 		V.Field(TEXT("WearinessDespairPerWarTurn"), P.WearinessDespairPerWarTurn);
-		V.Field(TEXT("FrictionPerBeliever"), P.FrictionPerBeliever);
+		V.Field(TEXT("FrictionShareWeight"), P.FrictionShareWeight);
 		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
-		V.Field(TEXT("FrictionRetain"), P.FrictionRetain);
+		V.Field(TEXT("FrictionGodFeud"), P.FrictionGodFeud);
 		V.Field(TEXT("FrictionGuardLine"), P.FrictionGuardLine);
 		V.Field(TEXT("FrictionHolyWarLine"), P.FrictionHolyWarLine);
 		V.Field(TEXT("HolyWarWearinessScale"), P.HolyWarWearinessScale);

@@ -825,6 +825,9 @@ public:
 	/** 下一条指令的顺序号（一局里递增） */
 	int32 NextCommandSeq = 0;
 
+	/** 场景测试用：直接定两国之间的信仰摩擦（From, Toward → 值；现算的摩擦先看这里，2.0 落地 B8-2；不进存档） */
+	TMap<TPair<FCivilizationHandle, FCivilizationHandle>, float> DebugFriction;
+
 	/** 场景测试用：探索的骰子、落叶之地的判定与品级固定成这个值（0 ~ 1；骰面 = 1 + ⌊值 × 面数⌋；< 0 = 走世界随机流；不进存档；第一版落地 L5d，原挖宝那两掷） */
 	float DebugExploreRoll = -1.0f;
 
