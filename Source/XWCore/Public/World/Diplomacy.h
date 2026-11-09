@@ -190,7 +190,7 @@ struct FDiplomacyParams
 	float FrictionPerPreacher = 10.0f;
 	float FrictionGodFeud = 15.0f;
 	/** 寻访邻国（2.0 落地 B8-4）：首都这么多格内有还没认识的国，外交与宗教部每年派人去找 */
-	int32 SeekNeighborDistance = 30;
+	int32 SeekNeighborDistance = 20;
 	/** 第一道线：自动戒备、解不了戒备 */
 	float FrictionGuardLine = 20.0f;
 	/** 第二道线：能宣圣战 */
@@ -213,7 +213,7 @@ struct FDiplomacyParams
 	float OpinionRetain = 0.97f;
 	/** 关系值现状：正在交战、对方在我这有代表团、对方通往我城的商路每条（封顶）、我对它的信仰摩擦每 1 点 */
 	float OpinionAtWar = -20.0f;
-	float OpinionDelegation = 5.0f;
+	float OpinionEnvoy = 5.0f;
 	float OpinionPerTradeRoute = 2.0f;
 	float OpinionTradeRouteMax = 6.0f;
 	float OpinionPerFriction = -0.5f;
@@ -235,6 +235,12 @@ struct FDiplomacyParams
 	float OpinionHostileLine = -30.0f;
 	/** 使节（2.0 落地 B8-5）：常驻的那座首都周围这么多格本国看得见 */
 	int32 EnvoySightRadius = 2;
+	/** 开战那一年对方扣下我方使节的几率（百分数；没扣就放回本国首都）；扣下的当年被杀的几率（百分数；没杀的关进对方首都） */
+	float EnvoySeizeChance = 30.0f;
+	float EnvoyKillChance = 5.0f;
+	/** 我方使节被扣下、被杀：我对对方记的怨 */
+	float GrievanceEnvoyHeld = 20.0f;
+	float GrievanceEnvoyKilled = 40.0f;
 
 	/** 交易（w4）：30 回合协议有多长、提议几回合没答复作废 */
 	int32 DealTurns = 30;

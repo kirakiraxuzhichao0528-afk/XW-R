@@ -278,7 +278,7 @@ Diplomacy,WearinessDespairPerWarTurn,4,自己宣的仗每打一回合，本国�
 Diplomacy,FrictionShareWeight,200,信仰摩擦现算（2.0 落地 B8-2，世界构造第十二节 2，不存不累积）：本国城里信对方神的人占几成 × 这个（占一成 = 20，到戒备线）
 Diplomacy,FrictionPerPreacher,10,信仰摩擦现算：对方每有 1 个人正在本国城传教 + 这么多（2.0 落地 B8-2）
 Diplomacy,FrictionGodFeud,15,信仰摩擦现算：两国主信的神是神谱宿怨 + 这么多（2.0 落地 B8-2）
-Diplomacy,SeekNeighborDistance,30,寻访邻国（2.0 落地 B8-4，世界构造第十二节 1；占位）：首都这么多格内有还没认识的国，外交与宗教部每年派一人朝它最近的城走、走进领土就认识
+Diplomacy,SeekNeighborDistance,20,寻访邻国（2.0 落地 B8-4，世界构造第十二节 1；占位）：首都这么多格内有还没认识的国，外交与宗教部每年派一人朝它最近的城走、走进领土就认识
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）
 Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战（宣战那一下和每回合的绝望）按正式宣战的几成算（文明6 圣战好战度 50%）
@@ -293,7 +293,7 @@ Diplomacy,OpinionCityLiberated,20,关系值记账：把我建的城解放还给�
 Diplomacy,OpinionPeaceMade,10,关系值记账：和我议和（双方都记）
 Diplomacy,OpinionRetain,0.8853,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落（2.0 落地 B0：一回合一年，原 0.97，4 次方）
 Diplomacy,OpinionAtWar,-20,关系值现状：正在交战
-Diplomacy,OpinionDelegation,5,关系值现状：对方有使节常驻在我这里（2.0 落地 B8-5 起是真人使节）
+Diplomacy,OpinionEnvoy,5,关系值现状：对方有使节常驻在我这里（2.0 落地 B8-5，原 OpinionDelegation）
 Diplomacy,OpinionPerTradeRoute,2,关系值现状：对方通往我城的商路每条
 Diplomacy,OpinionTradeRouteMax,6,关系值现状：商路那一项最多加几
 Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 1 点
@@ -307,6 +307,10 @@ Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
 Diplomacy,EnvoySightRadius,2,使节（2.0 落地 B8-5，世界构造第十二节 1；占位）：常驻的那座首都周围这么多格本国看得见
+Diplomacy,EnvoySeizeChance,30,使节（B8-5）：开战那一年对方扣下我方使节的几率（百分数；没扣就放回本国首都）
+Diplomacy,EnvoyKillChance,5,使节（B8-5）：扣下的使节当年被杀的几率（百分数；没杀的关进对方首都）
+Diplomacy,GrievanceEnvoyHeld,20,使节（B8-5）：我方使节被对方扣下，我对它记的怨
+Diplomacy,GrievanceEnvoyKilled,40,使节（B8-5）：我方使节被对方杀掉，我对它记的怨
 Diplomacy,DealTurns,30,交易：每回合金币、承诺不对我传教这类协议持续几回合（文明6 原值；外交 w4）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,DealOfferTurns,5,交易提议几回合没答复就作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,OpinionTraded,5,关系值记账：做成一份交易，双方各记多少（索要成交的不算）

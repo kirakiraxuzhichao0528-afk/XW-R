@@ -635,15 +635,26 @@ void GetDealOffers(const FXWWorld& World, FCivilizationHandle Civ, bool bFromCiv
 bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn)
 {
 	if (!SetState(World.GetEntities(), A, B, State, Turn)) { return false; }
-	if (State == EDiplomaticState::War)   // 开战：双方常驻的使节被对方扣下（2.0 落地 B8-5，关进对方首都、官职撤了）、两国之间的 30 回合协议作废（w4）
+	if (State == EDiplomaticState::War)   // 开战：双方常驻的使节按几率被对方扣下或杀掉，没扣的放回（2.0 落地 B8-5）；两国之间的 30 回合协议作废（w4）
 	{
+		const FDiplomacyParams& P = World.DiplomacyParams;
 		for (const TPair<FCivilizationHandle, FCivilizationHandle>& Pair : { TPair<FCivilizationHandle, FCivilizationHandle>(A, B), TPair<FCivilizationHandle, FCivilizationHandle>(B, A) })
 		{
 			const FPersonHandle Envoy = GetEnvoy(World, Pair.Key, Pair.Value);
 			if (!Envoy.IsSet()) { continue; }
+			FRandomStream& Rng = World.GetRandom(EXWRandom::Rules);
+			if (Rng.FRand() * 100.0f >= P.EnvoySeizeChance) { RecallEnvoy(World, Envoy, TEXT("WarReleased")); continue; }   // 没扣：放回本国首都
 			XWNetwork::SetLabel(World, FNetNode::Of(Envoy), EnvoyKind, FNetNode::Of(Pair.Value), false, TEXT("War"));
-			if (EnvoyHeldHandler()) { EnvoyHeldHandler()(World, Envoy, World.GetCities().GetCapitalOf(Pair.Value), World.GetRulerOf(Pair.Value)); }
 			XWOffices::DismissFrom(World, Envoy, EnvoyOffice, TEXT("War"));
+			const FPersonHandle HostKing = World.GetRulerOf(Pair.Value);
+			if (Rng.FRand() * 100.0f < P.EnvoyKillChance)
+			{
+				XWRelations::AddOpinion(World, Pair.Key, Pair.Value, EOpinionSource::HeldCaptives, -P.GrievanceEnvoyKilled);
+				World.KillPerson(Envoy, HostKing, TEXT("EnvoyKilled"));
+				continue;
+			}
+			XWRelations::AddOpinion(World, Pair.Key, Pair.Value, EOpinionSource::HeldCaptives, -P.GrievanceEnvoyHeld);
+			if (EnvoyHeldHandler()) { EnvoyHeldHandler()(World, Envoy, World.GetCities().GetCapitalOf(Pair.Value), HostKing); }
 		}
 		RemoveAgreementsBetween(World, A, B);
 	}
@@ -1132,7 +1143,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 
 	// 现状
 	Out.Contributions[(int32)EOpinionSource::AtWar] = XWRelations::IsAtWar(Entities, From, Toward) ? P.OpinionAtWar : 0.0f;
-	Out.Contributions[(int32)EOpinionSource::Delegation] = HasDelegation(World, Toward, From) ? P.OpinionDelegation : 0.0f;
+	Out.Contributions[(int32)EOpinionSource::Delegation] = HasDelegation(World, Toward, From) ? P.OpinionEnvoy : 0.0f;
 	int32 Routes = 0;
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{

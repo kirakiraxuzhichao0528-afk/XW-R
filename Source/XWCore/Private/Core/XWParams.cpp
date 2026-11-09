@@ -1153,7 +1153,7 @@ namespace
 		V.Field(TEXT("OpinionPeaceMade"), P.OpinionPeaceMade);
 		V.Field(TEXT("OpinionRetain"), P.OpinionRetain);
 		V.Field(TEXT("OpinionAtWar"), P.OpinionAtWar);
-		V.Field(TEXT("OpinionDelegation"), P.OpinionDelegation);
+		V.Field(TEXT("OpinionEnvoy"), P.OpinionEnvoy);
 		V.Field(TEXT("OpinionPerTradeRoute"), P.OpinionPerTradeRoute);
 		V.Field(TEXT("OpinionTradeRouteMax"), P.OpinionTradeRouteMax);
 		V.Field(TEXT("OpinionPerFriction"), P.OpinionPerFriction);
@@ -1167,6 +1167,10 @@ namespace
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);
 		V.Field(TEXT("OpinionHostileLine"), P.OpinionHostileLine);
 		V.Field(TEXT("EnvoySightRadius"), P.EnvoySightRadius);
+		V.Field(TEXT("EnvoySeizeChance"), P.EnvoySeizeChance);
+		V.Field(TEXT("EnvoyKillChance"), P.EnvoyKillChance);
+		V.Field(TEXT("GrievanceEnvoyHeld"), P.GrievanceEnvoyHeld);
+		V.Field(TEXT("GrievanceEnvoyKilled"), P.GrievanceEnvoyKilled);
 		V.Field(TEXT("DealTurns"), P.DealTurns);
 		V.Field(TEXT("DealOfferTurns"), P.DealOfferTurns);
 		V.Field(TEXT("OpinionTraded"), P.OpinionTraded);
