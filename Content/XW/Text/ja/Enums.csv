@@ -933,6 +933,7 @@ Enum.EWorldEventKind.FactionBacklash,派閥の反撃
 Enum.EOpinionSource.HeldCaptives,我が民を捕らえている
 Enum.EOpinionSource.Pillaged,我が都市を略奪した
 Enum.EOpinionSource.Massacred,虐殺
+Enum.EOpinionSource.Ultimate,大技を放った
 Enum.ECommandVerb.CaptureFallen,捕縛
 Enum.ECommandVerb.MarketBuy,市場で買う
 Enum.ECommandVerb.MarketSell,都市に売る

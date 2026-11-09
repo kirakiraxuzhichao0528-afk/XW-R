@@ -1034,6 +1034,7 @@ Enum.EWorldEventKind.FactionBacklash,派系反扑
 Enum.EOpinionSource.HeldCaptives,扣着我的人
 Enum.EOpinionSource.Pillaged,劫掠了我的城
 Enum.EOpinionSource.Massacred,屠城
+Enum.EOpinionSource.Ultimate,放了大招
 Enum.ECommandVerb.CaptureFallen,俘获
 Enum.ECommandVerb.MarketBuy,在集市买
 Enum.ECommandVerb.MarketSell,卖给城

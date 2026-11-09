@@ -36,6 +36,8 @@ struct FPactParams
 	float AlliancePowerWeight = 20.0f;
 	/** 召集：被召集的 AI 对盟友关系值到这个就参战，不然背盟；背盟、解盟各记多少；玩家几回合内不答算背盟 */
 	float AllyCallOpinion = 30.0f;
+	/** 宗主宣战时附庸跟着打（2.0 落地 B8-13） */
+	bool VassalFollowWar = true;
 	float BetrayalOpinion = -30.0f;
 	float BreakAllianceOpinion = -10.0f;
 	int32 AllyCallTurns = 3;

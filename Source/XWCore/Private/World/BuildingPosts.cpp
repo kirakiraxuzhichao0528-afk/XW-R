@@ -328,7 +328,8 @@ void TickYear(FXWWorld& World)
 				if (R.TargetCity != CityHandle || !Home || Home->Civilization == City->Civilization || !Home->Civilization.IsSet() || !City->Civilization.IsSet()) { continue; }
 				XWNetwork::SetLabel(World, FNetNode::Of(Home->Civilization), TEXT("Met"), FNetNode::Of(City->Civilization), true, TEXT("GuildHall"));
 				XWNetwork::SetLabel(World, FNetNode::Of(City->Civilization), TEXT("Met"), FNetNode::Of(Home->Civilization), true, TEXT("GuildHall"));
-				XWRelations::AddOpinion(World, Home->Civilization, City->Civilization, EOpinionSource::TradedWithUs, P.GuildHallGoodwill);
+				const float Room = P.TradeGoodwillCap - XWRelations::GetGoodwill(World, Home->Civilization, City->Civilization);   // 封顶（2.0 落地 B8-3）
+				if (Room > 0.0f) { XWRelations::AddOpinion(World, Home->Civilization, City->Civilization, EOpinionSource::TradedWithUs, FMath::Min(P.GuildHallGoodwill, Room)); }
 			}
 		}
 

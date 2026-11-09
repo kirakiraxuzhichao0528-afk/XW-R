@@ -321,6 +321,11 @@ namespace
 		for (FCivilizationHandle X : Civs)
 		{
 			if (X == Declarer || X == Target || !CivAlive(World, X)) { continue; }
+			if (PP().VassalFollowWar && XWNetwork::HasLabel(World, N(X), VassalKind, N(Declarer)) && !XWRelations::IsAtWar(World.GetEntities(), X, Target))   // 宗主宣战，附庸跟（2.0 落地 B8-13）
+			{
+				JoinWar(World, X, Target, TEXT("FollowSuzerain"));
+				continue;
+			}
 			const bool bSuzerain = XWNetwork::HasLabel(World, N(Target), VassalKind, N(X));
 			const bool bVassal = XWNetwork::HasLabel(World, N(X), VassalKind, N(Target));
 			if (bSuzerain || bVassal) { JoinWar(World, X, Declarer, bSuzerain ? FName(TEXT("ProtectVassal")) : FName(TEXT("DefendSuzerain"))); continue; }

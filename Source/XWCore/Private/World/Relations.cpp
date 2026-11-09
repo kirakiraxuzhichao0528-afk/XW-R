@@ -102,6 +102,7 @@ namespace
 		case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
 		case EOpinionSource::Pillaged: return TEXT("Pillaged");
 		case EOpinionSource::Massacred: return TEXT("Massacred");
+		case EOpinionSource::Ultimate: return TEXT("Ultimate");
 		default:                               return NAME_None;
 		}
 	}

@@ -519,6 +519,7 @@ Posts,ArenaRivalry,10,比武场：输的人对赢的人竞争 +
 Posts,ArenaRespect,5,比武场：赢的人对输的人尊敬 +
 Posts,ArenaEveryYears,2,比武场：几年比一届（2026-10-24 用户定：一年 4 回合，每 2 年一届 = 8 回合）
 Posts,SageAdeptPoints,1,贤者学院：城里每位熟手学者再给的研究点
+Posts,TradeGoodwillCap,10,行会会馆给的好感封顶：对方对本国的恩到这么多就不再加（2.0 落地 B8-3，占位）
 Posts,GuildHallGoodwill,5,行会会馆：每年，开到这座城的外国商路让对方对本国好感 +
 Posts,TraderAdeptGold,2,行会会馆：熟手商人在岗时，这座城发出的商路金币 +
 Posts,ProjectTurnsPerAdept,1,有结果型区域项目：这座城里每位对应岗位技艺的熟手在岗，少这么多回合（第一版落地 L2a-5c，占位）
@@ -734,6 +735,7 @@ Pacts,MarriageDeathGoodwillLoss,10,联姻的一方死了两国彼此的恩减多
 Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位）：结盟要对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + 共同的敌人 × AllianceCommonEnemy + (我实力 ÷ 它 − 1) × AlliancePowerWeight，≥ 0 答应
 Pacts,AllianceCommonEnemy,20.0,见上
 Pacts,AlliancePowerWeight,20.0,见上
+Pacts,VassalFollowWar,Yes,宗主宣战时附庸跟着对那一国开战（2.0 落地 B8-13，世界构造第十二节 6）：Yes = 跟
 Pacts,AllyCallOpinion,30.0,召集（用户定 2 甲）：盟友被宣战，被召集的规则兜底的王对盟友关系值到这个就参战，不然背盟
 Pacts,AllianceOfferTurns,5,别国向玩家提结盟（第一版落地 L8c7-2）：来书（外交来书奏章「请结盟」）摆几回合，过了作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Pacts,AllyCallTurns,3,召集：玩家几回合内不出兵（不准请示）算背盟（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）

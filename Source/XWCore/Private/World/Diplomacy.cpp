@@ -153,6 +153,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::HeldCaptives: return XWText::Ptr(TEXT("Enum.EOpinionSource.HeldCaptives"));
 	case EOpinionSource::Pillaged: return XWText::Ptr(TEXT("Enum.EOpinionSource.Pillaged"));
 	case EOpinionSource::Massacred: return XWText::Ptr(TEXT("Enum.EOpinionSource.Massacred"));
+	case EOpinionSource::Ultimate: return XWText::Ptr(TEXT("Enum.EOpinionSource.Ultimate"));
 	case EOpinionSource::AtWar:         return XWText::Ptr(TEXT("Enum.EOpinionSource.AtWar"));
 	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
@@ -194,6 +195,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
 	case EOpinionSource::Pillaged: return TEXT("Pillaged");
 	case EOpinionSource::Massacred: return TEXT("Massacred");
+	case EOpinionSource::Ultimate: return TEXT("Ultimate");
 	case EOpinionSource::AtWar: return TEXT("AtWar");
 	case EOpinionSource::Delegation: return TEXT("Delegation");
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");

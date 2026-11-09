@@ -871,6 +871,7 @@ namespace
 		V.Field(TEXT("AllianceCommonEnemy"), P.AllianceCommonEnemy);
 		V.Field(TEXT("AlliancePowerWeight"), P.AlliancePowerWeight);
 		V.Field(TEXT("AllyCallOpinion"), P.AllyCallOpinion);
+		V.Field(TEXT("VassalFollowWar"), P.VassalFollowWar);
 		V.Field(TEXT("AllyCallTurns"), P.AllyCallTurns);
 		V.Field(TEXT("AllianceOfferTurns"), P.AllianceOfferTurns);   // L8c7-2
 		V.Field(TEXT("VassalPowerShare"), P.VassalPowerShare);
@@ -1026,6 +1027,7 @@ namespace
 		V.Field(TEXT("ProjectMinTurns"), P.ProjectMinTurns);
 		V.Field(TEXT("SageAdeptPoints"), P.SageAdeptPoints);
 		V.Field(TEXT("GuildHallGoodwill"), P.GuildHallGoodwill);
+		V.Field(TEXT("TradeGoodwillCap"), P.TradeGoodwillCap);
 		V.Field(TEXT("TraderAdeptGold"), P.TraderAdeptGold);
 		V.Field(TEXT("DrillAdeptFirstBattlePct"), P.DrillAdeptFirstBattlePct);
 	}

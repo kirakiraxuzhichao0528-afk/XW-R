@@ -38,6 +38,8 @@ struct FPostsParams
 	float SageAdeptPoints = 1.0f;
 	/** 行会会馆：每年开到这座城的外国商路让对方对本国好感 + */
 	float GuildHallGoodwill = 5.0f;
+	/** 行会会馆给的好感封顶：对方对本国的恩到这么多就不再加（2.0 落地 B8-3：原来接壤的国靠商路好感一律顶成朋友） */
+	float TradeGoodwillCap = 10.0f;
 	/** 行会会馆：熟手商人在岗时，这座城发出的商路金币 + */
 	float TraderAdeptGold = 2.0f;
 	/** 有结果型区域项目：这座城里每位对应岗位技艺（`Projects.csv` 的 PostCraft）的熟手在岗，少这么多回合；最少 ProjectMinTurns（第一版落地 L2a-5c） */
