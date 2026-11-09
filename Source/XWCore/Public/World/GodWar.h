@@ -25,6 +25,8 @@ struct FGodWar
 	FPersonHandle Unit;
 	TArray<FPersonHandle> Team;
 	int32 Since = INDEX_NONE;
+	/** 远征莎布（B9-9）：没有神，单位是莎布；赢了是结局「终结莎布」，输了去的人都死 */
+	bool bShub = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FGodWar& W)
 	{
@@ -34,6 +36,7 @@ struct FGodWar
 		Ar << W.Unit;
 		Ar << W.Team;
 		Ar << W.Since;
+		Ar << W.bShub;
 		return Ar;
 	}
 };
@@ -42,6 +45,17 @@ struct FGodWars
 {
 	TArray<FGodWar> Active;
 	friend FArchive& operator<<(FArchive& Ar, FGodWars& S) { Ar << S.Active; return Ar; }
+};
+
+/** 远征莎布的参数（`Params.csv` 的 Expedition 段；2.0 落地 B9-9，占位） */
+struct FExpeditionParams
+{
+	/** 花主角个人账多少神性 */
+	float ShubCost = 4000.0f;
+	/** 穿门的编队最多几人 */
+	int32 MaxTeam = 8;
+	/** 编队里必须有亚当（血脉牵引）和主角（开门）：1 = 两人都得在（用户 11-08 照甲） */
+	int32 RequireAdamAndYog = 1;
 };
 
 /** 参数（`Params.csv` 的 StarBattle 段） */
@@ -70,6 +84,9 @@ enum class EGodWarResult : uint8
 	CannotFly,    // 有人不会飞（天使以下）
 	Sealed,       // 主角的禁制还没解开
 	NoArena,      // 带子里没有空的战场
+	NoAdam,       // 远征莎布：亚当没救出、不在了，或不在编队里
+	NoHero,       // 远征莎布：主角不在编队里
+	NoDivinity,   // 远征莎布：主角个人账的神性不够
 
 	Num
 };
@@ -88,6 +105,13 @@ namespace XWGodWar
 
 	/** 开打：挑一片空战场、神现身、编队飞上去（城里的先出城） */
 	XWCORE_API EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team);
+
+	/**
+	 * 远征莎布（2.0 落地 B9-9，世界构造第十三节第 5 条）：主角禁制解开、亚当已救出，两人都在编队里（亚当用血脉牵引找到莎布，主角开门）；
+	 * 花主角个人账 `Expedition.ShubCost` 神性；编队穿门到星空那一层打莎布（`Monster.Outer.Shub`）。赢 = 结局「终结莎布」，输 = 去的人都死
+	 */
+	XWCORE_API EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team);
+	XWCORE_API EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team);
 
 	/** 每回合：结算每一场（打死 → 神陨落、编年史；没打下 → 撤回）；别国照规则兜底组队 */
 	XWCORE_API void TickYear(FXWWorld& World);

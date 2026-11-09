@@ -1,0 +1,38 @@
+{
+ "Name": "b9-2 远征莎布（2.0 落地 B9-9、B9-10，用户 11-07 批）：主角还封着时发不起远征；救出亚当、别国出了准神，主角解封；编队里没有亚当不行，主角个人账神性不够不行；主角、亚当一起穿门，花 4000 神性，在星空那一层两年内打死莎布（场景把它的血压到 200，只测结算），结局「终结莎布」，编年史记一条",
+ "Systems": ["YOG.OuterGods", "YOG.CivBirth"],
+ "Civs": 2,
+ "Peace": true,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [10, 10] },
+  { "Name": "乙城", "Civ": 1, "Tile": [40, 25] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "SpawnAdam", "As": "亚当" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "ShubExpedition", "People": ["主角", "亚当"], "Expect": "Sealed" },
+  { "Do": "FreeAdam", "Civ": 2 },
+  { "Do": "Promoted", "Who": "乙王", "Rank": "QuasiGod" },
+  { "Do": "EndTurn" },
+  { "Check": "Sealed", "Who": "主角", "Is": false },
+  { "Do": "Cmd", "Who": "主角", "Verb": "ShubExpedition", "People": ["主角"], "Expect": "NoAdam" },
+  { "Do": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Value": 100 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "ShubExpedition", "People": ["主角", "亚当"], "Expect": "NoDivinity" },
+  { "Do": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Value": 5000 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "ShubExpedition", "People": ["主角", "亚当"], "Expect": "Ok" },
+  { "Check": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Is": 1000 },
+  { "Do": "GodWarUnit", "Shub": true, "Blood": 200 },
+  { "Check": "GameOver", "Is": false },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "GameOver", "Is": true, "Cause": "ShubSlain" },
+  { "Check": "Chronicle", "Kind": "ShubSlain", "Count": 1 }
+ ]
+}

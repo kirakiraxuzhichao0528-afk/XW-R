@@ -476,6 +476,9 @@ StarBattle,FightYearsMax,2,神战打满几年没打下就撤回地上（同神�
 StarBattle,AIJoinRadius,12,别国照规则兜底组队打外神：神落在离本国城几格以内才派（汇总第 36 条）
 StarBattle,AIPowerRatio,1.2,别国照规则兜底组队：编队的血（神性）合计到神那只单位的血 × 这个数才上去
 StarBattle,ReturnRadius,3,神战打完，带子里的人放回神落地那一格几格以内
+Expedition,ShubCost,4000,远征莎布花主角个人账多少神性（占位，比一次大招多一倍；B9-9）
+Expedition,MaxTeam,8,远征莎布穿门的编队最多几人
+Expedition,RequireAdamAndYog,1,编队里必须有亚当（血脉牵引）和主角（开门）：1 = 两人都得在（用户 11-08 照甲）
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

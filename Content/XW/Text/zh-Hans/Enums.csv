@@ -1029,6 +1029,9 @@ Enum.EChronicleKind.OldOneBound,古神缠住旧日
 Enum.EChronicleKind.OldOneDescended,旧日降临
 Enum.EChronicleKind.OuterSlain,神战告捷
 Enum.EChronicleKind.GodWarFailed,神战未果
+Enum.EChronicleKind.ShubSlain,终结莎布
+Enum.EChronicleKind.ShubExpeditionLost,远征莎布失败
+Enum.ECommandVerb.ShubExpedition,远征莎布
 Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神战
 Enum.EChronicleKind.InstitutionFounded,设立机构

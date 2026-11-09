@@ -134,6 +134,7 @@ enum class ECommandVerb : uint8
 	AuctionBid,      // 出价（拍卖会，L9c T5）：Slot（拍品 Id）· Amount（出价，0 = 撤回）· Tile（拿什么付：0 自己的钱 · 1 他管的那座城的库）· Target（拍到了送给谁，可空，只能用自己的钱）；开拍时第二高价成交（个人的指令）
 	Grant,           // 神授（L9c，只有主角下）：Target（本国成年人）· bFlag（true 神授 / false 撤回，撤回连锁岗一起解）
 	LockPost,        // 锁岗（L9c，神授的一种，只有主角下）：Target（本国城里有地块或专家岗的人）· bFlag（true 锁 / false 解）
+	ShubExpedition,  // 远征莎布（2.0 落地 B9-9）：People（编队：主角、亚当都得在，其余本国会飞的，最多 `Expedition.MaxTeam` 人）（文明的指令，主角下）
 	GodWar,          // 神战（2.0 落地 B9-5）：Tile（在地上的神落的那一格）· People（编队：本国站着、会飞的，最多 `StarBattle.MaxTeam` 人）（文明的指令，王或主角下）
 	YogOmnipresence, // 无处不在：Tile（有本国臣子的那一格）——主角真身瞬移过去（权能，只有主角下；2.0 落地 B1-6）
 

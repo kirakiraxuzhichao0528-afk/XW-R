@@ -7,6 +7,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/Chronicle.h"
 #include "World/Exploration.h"
+#include "World/Holdings.h"
 #include "World/LandmarkTypes.h"
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
@@ -25,6 +26,9 @@ const TCHAR* GetGodWarResultId(EGodWarResult Result)
 	case EGodWarResult::CannotFly: return TEXT("CannotFly");
 	case EGodWarResult::Sealed:    return TEXT("Sealed");
 	case EGodWarResult::NoArena:   return TEXT("NoArena");
+	case EGodWarResult::NoAdam:    return TEXT("NoAdam");
+	case EGodWarResult::NoHero:    return TEXT("NoHero");
+	case EGodWarResult::NoDivinity: return TEXT("NoDivinity");
 	default:                       return TEXT("Unknown");
 	}
 }
@@ -87,6 +91,41 @@ namespace
 		World.GetGenResultMutable().Landmarks.Add(MoveTemp(Inst));
 		XWExploration::AddWonderSite(World, DefId, T);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s's remains fell on tile %d as %s"), *G->Name, T, *DefId.ToString());
+	}
+
+	/** 远征莎布收尾（B9-9）：赢了 = 结局「终结莎布」（B9-10），去的人放回首都旁；输了去的人都死 */
+	void SettleExpedition(FXWWorld& World, const FGodWar& W, bool bWon)
+	{
+		const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
+		FChronicleEntry Entry;
+		Entry.Kind = bWon ? EChronicleKind::ShubSlain : EChronicleKind::ShubExpeditionLost;
+		Entry.Civ = W.Civ;
+		Entry.SubjectName = Hero ? Hero->Name : FString();
+		Entry.Count = W.Team.Num();
+		XWChronicle::Note(World, MoveTemp(Entry));
+		if (!bWon)
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the expedition to Shub-Niggurath was lost; nobody came back"), World.GetCurrentTurn());
+			for (FPersonHandle H : W.Team) { if (World.GetEntities().FindPerson(H)) { World.KillPerson(H, FPersonHandle(), TEXT("ShubExpedition")); } }
+			return;
+		}
+		int32 Anchor = INDEX_NONE;
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(W.Civ, Cities);
+		for (FCityHandle C : Cities) { const FCity* City = World.GetCities().Find(C); if (City && (City->bIsCapital || Anchor == INDEX_NONE)) { Anchor = City->CenterTile; } }
+		for (FPersonHandle H : W.Team)
+		{
+			const FPerson* X = World.GetEntities().FindPerson(H);
+			if (X && X->IsOnMap() && World.GetMap().IsArenaTile(X->TileIndex) && Anchor != INDEX_NONE) { XWExploration::ReturnFromArena(World, H, Anchor, P().ReturnRadius); }
+		}
+		if (!World.bGameOver)   // 结局「终结莎布」（B9-10）：不再有新的外神
+		{
+			World.bGameOver = true;
+			World.EndingCause = TEXT("ShubSlain");
+			World.EndingWho = Hero ? Hero->Name : FString();
+			World.EndingSlayer.Reset();
+			UE_LOG(LogTemp, Display, TEXT("[XW] Shub-Niggurath slain; game over (ShubSlain)"));
+		}
 	}
 
 	float BloodOf(const FXWWorld& World, FGodHandle God)
@@ -178,6 +217,56 @@ EGodWarResult Check(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle G
 	return EGodWarResult::Ok;
 }
 
+EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team)
+{
+	const FExpeditionParams& E = XWParams::Get<FExpeditionParams>();
+	const FPersonHandle Hero = World.GetProtagonist();
+	const FPerson* H = World.GetEntities().FindPerson(Hero);
+	if (World.GodWars.Active.ContainsByPredicate([](const FGodWar& W) { return W.bShub; })) { return EGodWarResult::Busy; }
+	if (Team.Num() == 0) { return EGodWarResult::NoTeam; }
+	if (Team.Num() > E.MaxTeam) { return EGodWarResult::TooMany; }
+	if (!H || H->bSkillsSealed) { return EGodWarResult::Sealed; }
+	if (E.RequireAdamAndYog > 0)
+	{
+		if (!World.AdamState.bFreed || !World.GetEntities().FindPerson(World.Adam) || !Team.Contains(World.Adam)) { return EGodWarResult::NoAdam; }
+		if (!Team.Contains(Hero)) { return EGodWarResult::NoHero; }
+	}
+	TSet<FPersonHandle> Seen;
+	for (FPersonHandle P : Team)
+	{
+		const FPerson* X = World.GetEntities().FindPerson(P);
+		const bool bAdam = P == World.Adam;   // 亚当可能入了别的国，照样能去（血脉牵引）
+		if (!X || X->IsMonster() || (!bAdam && X->Civilization != Civ) || !X->IsStanding() || Seen.Contains(P)) { return EGodWarResult::BadMember; }
+		Seen.Add(P);
+		if (!World.GetMovementParamsFor(P).bFlying) { return EGodWarResult::CannotFly; }
+	}
+	if (XWHoldings::Get(World, FHolder::AccountOf(Hero), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }
+	if (XWExploration::PickFreeArena(World) == INDEX_NONE) { return EGodWarResult::NoArena; }
+	return EGodWarResult::Ok;
+}
+
+EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team)
+{
+	const EGodWarResult R = CheckExpedition(World, Civ, Team);
+	if (R != EGodWarResult::Ok) { return R; }
+	FGodWar W;
+	W.Civ = Civ;
+	W.bShub = true;
+	W.Arena = XWExploration::PickFreeArena(World);
+	W.Since = World.GetCurrentTurn();
+	W.Unit = XWMonsters::Spawn(World, TEXT("Monster.Outer.Shub"), W.Arena);
+	if (!W.Unit.IsSet()) { return EGodWarResult::NoArena; }
+	XWHoldings::Spend(World, FHolder::AccountOf(World.GetProtagonist()), EYieldType::Divinity, XWParams::Get<FExpeditionParams>().ShubCost, TEXT("ShubExpedition"));
+	for (FPersonHandle H : Team)
+	{
+		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
+		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: expedition to Shub-Niggurath, %d went through the door"), W.Since, W.Team.Num());
+	World.GodWars.Active.Add(MoveTemp(W));
+	return EGodWarResult::Ok;
+}
+
 EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team)
 {
 	const EGodWarResult R = Check(World, Civ, God, Team);
@@ -219,6 +308,11 @@ void TickYear(FXWWorld& World)
 		if (!bWon && bTeamUp && Now - W.Since < FMath::Max(1, P().FightYearsMax)) { continue; }   // 还在打
 		World.GodWars.Active.RemoveAt(I);
 		if (U) { World.KillPerson(W.Unit, FPersonHandle(), TEXT("GodWar")); }   // 星空单位撤掉（打死了也一并收尾）
+		if (W.bShub)
+		{
+			SettleExpedition(World, W, bWon);
+			continue;
+		}
 		ReturnTeam(World, W);
 		if (bWon)
 		{

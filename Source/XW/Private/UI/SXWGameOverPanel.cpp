@@ -25,7 +25,13 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 	const FStoryDef* Story = XWStory::FindStory(bAwakening ? TEXT("Notice.GameOver.Awakening") : TEXT("Notice.GameOver.Demise"));
 	Out.Title = Story && !Story->Title.IsEmpty() ? Story->Title : XWText::Str(bAwakening ? TEXT("GameOver.TitleAwakening") : TEXT("GameOver.TitleDemise"));
 	Out.Message = Story && Story->Pages.Num() > 0 ? Story->Pages[0].Text : FString();
-	if (!bAwakening && !World.EndingWho.IsEmpty())   // 灭亡结局：主角怎么死的（L2d；按死因细分的结局剧情与本朝史在 L8a）
+	if (World.EndingCause == TEXT("ShubSlain"))   // 终结莎布（2.0 落地 B9-10）：不是灭亡，单独的标题与一句话
+	{
+		Out.Title = XWText::Str(TEXT("GameOver.TitleShubSlain"));
+		Out.Message = XWText::Str(TEXT("GameOver.CauseShubSlain"));
+	}
+	else if (World.EndingCause == TEXT("YogMadness")) { Out.Title = XWText::Str(TEXT("GameOver.TitleYogMadness")); }
+	if (!bAwakening && !World.EndingWho.IsEmpty() && World.EndingCause != TEXT("ShubSlain"))   // 灭亡结局：主角怎么死的（L2d；按死因细分的结局剧情与本朝史在 L8a）
 	{
 		const FName Cause = World.EndingCause;
 		const FString Line = Cause == TEXT("Slain") ? XWText::Fmt(TEXT("GameOver.CauseSlain"), TEXT("Who"), FText::FromString(World.EndingWho), TEXT("Slayer"), FText::FromString(World.EndingSlayer))

@@ -143,6 +143,9 @@ GameOver.CauseOther,{Who}已死亡。
 GameOver.CauseOverwork,{Who}积劳成疾，累死了。
 GameOver.CauseYogMadness,{Who}失去了理智：世界归于虚无。
 GameOver.CauseAzathothWakes,四位外神同时立在大地上，阿撒托斯醒了。
+GameOver.CauseShubSlain,莎布·尼古拉丝死了，再没有新的外神降临。
+GameOver.TitleShubSlain,终结莎布
+GameOver.TitleYogMadness,犹格失智
 GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档

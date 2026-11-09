@@ -766,6 +766,13 @@ namespace
 		V.Field(TEXT("ReturnRadius"), P.ReturnRadius);
 	}
 
+	void Visit(FExpeditionParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ShubCost"), P.ShubCost);
+		V.Field(TEXT("MaxTeam"), P.MaxTeam);
+		V.Field(TEXT("RequireAdamAndYog"), P.RequireAdamAndYog);
+	}
+
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
@@ -1359,6 +1366,7 @@ namespace
 			MakeEntry<FEraParams>(TEXT("Era")),
 			MakeEntry<FOuterArrivalParams>(TEXT("OuterGods")),
 			MakeEntry<FStarBattleParams>(TEXT("StarBattle")),
+			MakeEntry<FExpeditionParams>(TEXT("Expedition")),
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
@@ -1572,6 +1580,7 @@ XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FEraParams)
 XW_DEFINE_PARAMS(FOuterArrivalParams)
 XW_DEFINE_PARAMS(FStarBattleParams)
+XW_DEFINE_PARAMS(FExpeditionParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)

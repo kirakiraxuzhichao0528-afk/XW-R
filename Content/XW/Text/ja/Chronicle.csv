@@ -61,6 +61,8 @@ ChronicleText.OldOneBound,第 {Turn} ターン、旧神{Subject}が{Other}を縛
 ChronicleText.OldOneDescended,第 {Turn} ターン、旧支配者{Subject}が大地に降臨した。
 ChronicleText.OuterSlain,第 {Turn} ターン、{Other}の {Count} 人が星空へ飛び、{Subject}を討ち取った。
 ChronicleText.GodWarFailed,第 {Turn} ターン、{Other}の {Count} 人が星空へ飛んだが、{Subject}を討てなかった。
+ChronicleText.ShubSlain,第 {Turn} ターン、{Subject}は {Count} 人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。もう新たな外なる神は来ない。
+ChronicleText.ShubExpeditionLost,第 {Turn} ターン、{Subject}は {Count} 人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
 ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。

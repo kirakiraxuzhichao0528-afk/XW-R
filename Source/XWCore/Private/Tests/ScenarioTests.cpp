@@ -2157,7 +2157,9 @@ namespace XWScenario
 		}
 		auto OuterHandle = [&Run, &S]() -> FGodHandle   // 外层外的外神按表里的 Id 找（第一位，B9）
 		{
-			const FName Id(*S.GetStringField(TEXT("Outer")));
+			FString OuterText;
+			S.TryGetStringField(TEXT("Outer"), OuterText);
+			const FName Id(*OuterText);
 			FGodHandle Found;
 			Run.World.GetGods().ForEachGod([&Found, Id](FGodHandle H, const FGod& G) { if (!Found.IsSet() && G.OuterId == Id) { Found = H; } });
 			return Found;
@@ -2200,7 +2202,9 @@ namespace XWScenario
 		if (Do == TEXT("GodWarUnit"))   // {"Do":"GodWarUnit","Outer":"Outer.Ghroth","Blood":1000}：把正在打的那位神的星空单位的血改掉（测结算用，B9-5）
 		{
 			const FGodHandle G = OuterHandle();
-			const FGodWar* W = Run.World.GodWars.Active.FindByPredicate([G](const FGodWar& X) { return X.God == G; });
+			bool bShub = false;
+			S.TryGetBoolField(TEXT("Shub"), bShub);   // {"Do":"GodWarUnit","Shub":true,"Blood":1000}：远征莎布那一场（B9-9）
+			const FGodWar* W = Run.World.GodWars.Active.FindByPredicate([G, bShub](const FGodWar& X) { return bShub ? X.bShub : X.God == G; });
 			FPerson* U = W ? Run.World.GetEntities().FindPerson(W->Unit) : nullptr;
 			if (!U) { Run.Fail(Index, TEXT("no god war unit")); return true; }
 			U->DivinityCap = U->BoundReason = (float)S.GetNumberField(TEXT("Blood"));

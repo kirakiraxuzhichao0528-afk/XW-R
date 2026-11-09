@@ -169,6 +169,9 @@ GameOver.CauseOther,{Who}は死んだ。
 GameOver.CauseOverwork,{Who}は無理を重ねて倒れ、そのまま死んだ。
 GameOver.CauseYogMadness,{Who}は正気を失った。世界は虚無に帰した。
 GameOver.CauseAzathothWakes,四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
+GameOver.CauseShubSlain,シュブ＝ニグラスは死んだ。もう新たな外なる神は降り立たない。
+GameOver.TitleShubSlain,シュブ＝ニグラス討滅
+GameOver.TitleYogMadness,ヨグの発狂
 GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構築神跡 {Wonders} 基
 GameOver.LastEvents,最後の出来事
 GameOver.Load,ロード

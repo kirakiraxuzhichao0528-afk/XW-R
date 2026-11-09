@@ -206,6 +206,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
+	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	default:                                return TEXT("?");
 	}
 }
@@ -297,6 +298,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::LockPost: return TEXT("LockPost");
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
+	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	default: return TEXT("?");
 	}
 }
@@ -898,6 +900,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::CheckExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
 		{
 			const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
@@ -1184,6 +1187,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::StartExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 撤回
 			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));
 		default:

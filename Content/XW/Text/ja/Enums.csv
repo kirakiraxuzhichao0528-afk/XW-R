@@ -928,6 +928,9 @@ Enum.EChronicleKind.OldOneBound,旧神による束縛
 Enum.EChronicleKind.OldOneDescended,旧支配者の降臨
 Enum.EChronicleKind.OuterSlain,神戦の勝利
 Enum.EChronicleKind.GodWarFailed,神戦の失敗
+Enum.EChronicleKind.ShubSlain,シュブ＝ニグラス討滅
+Enum.EChronicleKind.ShubExpeditionLost,シュブ＝ニグラス遠征の失敗
+Enum.ECommandVerb.ShubExpedition,シュブ＝ニグラス遠征
 Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神戦
 Enum.EChronicleKind.InstitutionFounded,機関の設置
