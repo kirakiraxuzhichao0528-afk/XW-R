@@ -1,14 +1,15 @@
 ﻿# 途径（神谱与神的内容，Q-037 2026-10-23 从代码搬进来）：一位神一条途径。Id = 途径 Id（Path.X）；Strength / Endurance / Intelligence / Agility 是四维原始份额（和为 1，神的四维与序列主属性都按它分）；PrimaryCount 是主属性个数（途径自己声明，不从份额反推：1 专精 ×1.00、2 双修 ×1.15、3 及以上全面 ×1.10）；Divinity 是这位神开局持有的神性，外神三档 弱 6000 / 中 6300（= 3 × 准神门槛 2100）/ 强 6600，极差 1.10（用户定「外神差不多」），空着 = 三柱神档（神的神性上限 9000）。有依据的占位，最后统一做平衡
 # 名字类文字在文字表 Content/XW/Text/<语言>/Content.csv，键 God.<Id 去掉 Path.>.<字段>：Name 途径名、God 神名、Trait 特质名（= 准神称号）、AncientCiv 神话古文明名（首都同名）。犹格这一行不生成神（犹格是玩家，开局单独造）。NoGod = Yes：途径留在表里、不生成神（2.0 落地 B1-1：撒托古亚 Path.Torpor、格赫罗斯 Path.Gaze 删了，它们的神赐术式与打法 B6-18 换池时一起删，到时这两行也删；B1-7 亚当的黑山羊 Path.Shub 也用它）。FounderTerrain：始祖偏爱的地形（地形或地貌的英文 Id，「|」隔开；2.0 落地 B1-11，世界构造第十四节第 3 条：达贡、克苏鲁海边，伊塔库亚北方冰原，克图格亚火山或沙漠，伊格雨林或沼泽，哈斯塔平原）
 # 地形特色（2.0 落地 B2-10，世界构造第十四节「神的差异第二轮」）：HomeTerrains / HomeFeatures / HomeElevations 偏爱的地形（「|」隔开，三列取并集：格的地形、地貌、起伏任一对上就算），对上的格走路按平地、工作时 YieldBonus 那种产出 + Pathway.HomeYieldBonus、DisasterHalf 那种灾害伤害改 Pathway.HomeDisasterDamagePct（灾害按城算：主信这位神的国的城）；犹格、亚当不给。WalkOn：照常谁都走不了、对这位神的人放开的地形或起伏；WalkScope：OwnTerritory = 只限本国领土（哈斯塔的山）、OwnUntilWading = 本国没点亮航海时只限本国领土、点亮以后和别人一样哪里都行（克苏鲁的海岸与深海，用户 11-08 定）。地震、火山、火灾这几种灾害 B8b 才有（效果词 DisasterDamagePct.Quake / Volcano / Fire 2.0 落地 B5 已登记），哈斯塔、克图格亚、伊格的 DisasterHalf 先空着。能在别人建不了的地形上建楼、修改良、耕作在 HomeBuildSites.csv（2.0 落地 B5 接上规则）
-Id,Strength,Endurance,Intelligence,Agility,PrimaryCount,Divinity,NoGod,FounderTerrain,HomeTerrains,HomeFeatures,HomeElevations,WalkOn,WalkScope,YieldBonus,DisasterHalf
-Path.Yog,0.35,0.10,0.35,0.20,2,,,,,,,,,,
-Path.Slumber,0.10,0.20,0.55,0.15,1,6600,,Coast,Ocean,,,Coast | Ocean,OwnUntilWading,Culture,Flood
-Path.Yellow,0.40,0.10,0.20,0.30,2,6600,,Plains,,,Mountains,Mountains,OwnTerritory,Science,
-Path.Deep,0.30,0.40,0.20,0.10,2,6000,,Coast | Reef,Coast | Lake,,,,,Food,Flood
-Path.Wind,0.25,0.10,0.15,0.50,1,6300,,Tundra | Snow | Ice,Tundra | Snow,Ice,,,,Production,
-Path.Ember,0.20,0.10,0.40,0.30,2,6300,,Desert | Volcano,Desert,Volcano | VolcanicSoil,,,,Production,
-Path.Torpor,0.15,0.55,0.20,0.10,1,6300,Yes,,,,,,,,
-Path.Scale,0.20,0.35,0.15,0.30,2,6000,,Rainforest | Marsh,,Rainforest | Marsh,,,,Food,
-Path.Gaze,0.10,0.30,0.40,0.20,2,6000,Yes,,,,,,,,
-Path.Shub,0.20,0.40,0.20,0.20,1,,Yes,,,,,,,,
+# Succession（2.0 落地 B7-7，世界构造第十一节第 2 条、第十四节第 2 条）：王位怎么接，国家的固定特点、不能换。Hereditary 世袭（王指定的人，没指定是最年长的成年子女）· Abdication 禅让（王生前传给最信任的成年人，到 Regime.AbdicateAge 岁让位）· Election 选举（三品以上的官投票，各投看法最高的）· Divine 神授（本国信主神、序列最高的人，同阶比被这位神注视的深浅）· Protagonist 主角终身在位；没人可接时一律照选举，再没有照「城里智力 + 力量最高」
+Id,Strength,Endurance,Intelligence,Agility,PrimaryCount,Divinity,NoGod,FounderTerrain,HomeTerrains,HomeFeatures,HomeElevations,WalkOn,WalkScope,YieldBonus,DisasterHalf,Succession
+Path.Yog,0.35,0.10,0.35,0.20,2,,,,,,,,,,,Protagonist
+Path.Slumber,0.10,0.20,0.55,0.15,1,6600,,Coast,Ocean,,,Coast | Ocean,OwnUntilWading,Culture,Flood,Divine
+Path.Yellow,0.40,0.10,0.20,0.30,2,6600,,Plains,,,Mountains,Mountains,OwnTerritory,Science,,Hereditary
+Path.Deep,0.30,0.40,0.20,0.10,2,6000,,Coast | Reef,Coast | Lake,,,,,Food,Flood,Hereditary
+Path.Wind,0.25,0.10,0.15,0.50,1,6300,,Tundra | Snow | Ice,Tundra | Snow,Ice,,,,Production,,Election
+Path.Ember,0.20,0.10,0.40,0.30,2,6300,,Desert | Volcano,Desert,Volcano | VolcanicSoil,,,,Production,,Abdication
+Path.Torpor,0.15,0.55,0.20,0.10,1,6300,Yes,,,,,,,,,Election
+Path.Scale,0.20,0.35,0.15,0.30,2,6000,,Rainforest | Marsh,,Rainforest | Marsh,,,,Food,,Election
+Path.Gaze,0.10,0.30,0.40,0.20,2,6000,Yes,,,,,,,,,Election
+Path.Shub,0.20,0.40,0.20,0.20,1,,Yes,,,,,,,,,Election

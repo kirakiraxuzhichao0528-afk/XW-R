@@ -562,6 +562,9 @@ struct FPathwayDef
 	/** 不生成神（`Pathways.csv` 的 `NoGod`，2.0 落地 B1-1）：途径照样能查（术式、打法、序列），但开局不造这位神、不出特质 */
 	bool bNoGod = false;
 
+	/** 王位怎么接（`Pathways.csv` 的 `Succession`：Hereditary · Abdication · Election · Divine · Protagonist；2.0 落地 B7-7） */
+	FName Succession;
+
 	/** 始祖偏爱的地形（`Pathways.csv` 的 `FounderTerrain`，地形或地貌的英文 Id；2.0 落地 B1-11，世界构造第十四节第 3 条） */
 	TArray<FName> FounderTerrain;
 

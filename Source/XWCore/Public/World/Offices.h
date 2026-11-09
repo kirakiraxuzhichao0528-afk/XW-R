@@ -89,13 +89,6 @@ struct FOfficeGradeDef
 
 namespace XWOffices
 {
-	/** 王位没人接时找别国的联姻血脉（外交的盟约登记，第一版落地 L7a）；B7-7 四种继承落地时删 */
-	using FForeignHeirPicker = FPersonHandle (*)(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing);
-	XWCORE_API void SetForeignHeirPicker(FForeignHeirPicker Picker);
-}
-
-namespace XWOffices
-{
 	// --- 表 ---
 
 	XWCORE_API const TArray<FOfficeDef>& GetAll();
@@ -153,7 +146,9 @@ namespace XWOffices
 	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
 	XWCORE_API bool IsFiefSeat(const FXWWorld& World, FCityHandle City);
 
-	/** 立储（B7-7 四种继承落地时删） */
+	/** 王位怎么接（主信的神的途径表 `Succession`）：Hereditary · Abdication · Election · Divine · Protagonist；没有主神照选举 */
+	XWCORE_API FName GetSuccessionRule(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 王指定的继承人（世袭用；职守「储君」，一国一位）。别的继承方式指定了也不读 */
 	XWCORE_API bool CanNameHeir(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 	XWCORE_API bool NameHeir(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 

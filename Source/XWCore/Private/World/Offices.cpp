@@ -10,6 +10,9 @@
 #include "Entity/LifeStage.h"
 #include "World/Aging.h"
 #include "World/Captives.h"
+#include "World/Chronicle.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
 #include "World/Governor.h"
 #include "World/Institutions.h"
 #include "World/Kin.h"
@@ -286,26 +289,80 @@ namespace
 		if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, FNetNode::OfOrganization(Fief))) { O->bEnded = true; }
 	}
 
-	// --- 继承（B7-7 换成四种；现在：储君 → 长子 → 别国血脉 → 城里智力 + 力量最高） ---
+	// --- 继承（2.0 落地 B7-7：世袭、禅让、选举、神授，按主神定；世界构造第十一节第 2 条） ---
 
 	const FName HeirKind(TEXT("Heir"));
 	const FName HeirYearsCounter(TEXT("HeirYears"));
 
-	XWOffices::FForeignHeirPicker& ForeignHeirPicker() { static XWOffices::FForeignHeirPicker P = nullptr; return P; }
+	/** 选举：本国三品以上的官投票，候选是首都里的人与三品以上的官，各投看法最高的（不投自己）；得票最多的当选，平票看智力 + 力量。没有选举人返回空 */
+	FPersonHandle Elect(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Cands)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		TArray<FPersonHandle> Electors;
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (IsHighOfficial(World, H)) { Electors.Add(H); } }
+		if (Electors.Num() == 0) { return FPersonHandle(); }   // 没有三品以上的官：选不了，照「首都里智力 + 力量最高」
+		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+		TArray<FPersonHandle> Pool = Cands.FilterByPredicate([&World, Capital](FPersonHandle X) { return (Capital && Capital->Citizens.Contains(X)) || IsHighOfficial(World, X); });   // 候选：首都里的人与三品以上的官
+		TMap<FPersonHandle, int32> Votes;
+		for (FPersonHandle E : Electors)
+		{
+			TArray<FPersonHandle> Others = Pool;
+			Others.Remove(E);
+			const FPersonHandle Pick = PickBest(World, Others, [&World, E](FPersonHandle X, const FPerson&) { return Opinion(World, E, X); }, [](const FPerson& P) { return IntStr(P); });
+			if (Pick.IsSet()) { ++Votes.FindOrAdd(Pick); }
+		}
+		return PickBest(World, Pool, [&Votes](FPersonHandle X, const FPerson&) { const int32* V = Votes.Find(X); return V ? (float)*V : 0.0f; }, [](const FPerson& P) { return IntStr(P); });
+	}
+
+	/** 本国能接王位的成年凡人（不是旧王）：首都里的人、三品以上的官、旧王的子女；在外头办事、打仗的别的人不算（不把人从半路叫回来） */
+	void HeirCandidates(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Old, TArray<FPersonHandle>& Out)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+		TArray<FPersonHandle> Kids;
+		if (Old.IsSet()) { XWKin::GetChildren(World, Old, Kids); }
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (H == Old || !IsAdultMortal(P) || P->Civilization != Civ || XWCaptives::IsCaptive(World, H)) { continue; }
+			if ((Capital && Capital->Citizens.Contains(H)) || IsHighOfficial(World, H) || Kids.Contains(H)) { Out.Add(H); }
+		}
+	}
+
+	/** 按本国的继承方式挑下一位王（Old 是上一任，死了也行）；挑不出返回空 */
+	FPersonHandle PickKing(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Old)
+	{
+		const FName Rule = GetSuccessionRule(World, Civ);
+		TArray<FPersonHandle> Cands;
+		HeirCandidates(World, Civ, Old, Cands);
+		FPersonHandle New;
+		if (Rule == TEXT("Hereditary"))   // 王指定的人，没指定是最年长的成年子女
+		{
+			if (const FPersonHandle Named = XWNetwork::FindHolder(World, HeirKind, FNetNode::Of(Civ)).AsPerson(); Named.IsSet() && Cands.Contains(Named)) { New = Named; }
+			if (!New.IsSet() && Old.IsSet()) { New = EldestChild(World, Old, Civ); }
+		}
+		else if (Rule == TEXT("Abdication"))   // 王最信任的成年人（关系在人死后还留着）
+		{
+			TArray<FPersonHandle> Trusted = Cands.FilterByPredicate([&World, Old](FPersonHandle X) { return Old.IsSet() && Feel(World, Old, TEXT("Trust"), X) > 0.0f; });   // 王从没信任过的人不算
+			New = PickBest(World, Trusted, [&World, Old](FPersonHandle X, const FPerson&) { return Feel(World, Old, TEXT("Trust"), X); }, [](const FPerson& P) { return IntStr(P); });
+		}
+		else if (Rule == TEXT("Divine"))   // 本国信主神、序列最高的人，同阶比被主神注视的深浅
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+			const FGodHandle God = C ? C->PrimaryGod : FGodHandle();
+			TArray<FPersonHandle> Faithful = Cands.FilterByPredicate([&World, God](FPersonHandle X) { const FPerson* P = World.GetEntities().FindPerson(X); return God.IsSet() && P && P->MainGod == God; });
+			New = PickBest(World, Faithful, [&World, God](FPersonHandle X, const FPerson& P) { return (float)P.Rank * 1000.0f + XWNetwork::Get(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(X)); }, [](const FPerson& P) { return IntStr(P); });
+		}
+		if (!New.IsSet() && Rule != TEXT("Protagonist")) { New = Elect(World, Civ, Cands); }   // 没人可接：照选举兜底（汇总第 33 条）
+		if (const FPersonHandle Named = XWNetwork::FindHolder(World, HeirKind, FNetNode::Of(Civ)).AsPerson(); Named.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Named), HeirKind, FNetNode::Of(Civ), false, TEXT("Succession")); }
+		return New;
+	}
 
 	FPersonHandle FillCapital(FXWWorld& World, FCityHandle CityHandle)
 	{
 		const FCivilizationHandle Civ = World.GetCities().Find(CityHandle)->Civilization;
 		const FPersonHandle Old = XWGovernor::GetMonarch(World, Civ);   // 职守在人死后还留着：上一任
-		FPersonHandle New;
-		if (const FPersonHandle Heir = XWNetwork::FindHolder(World, HeirKind, FNetNode::Of(Civ)).AsPerson(); Heir.IsSet() && Heir != Old)
-		{
-			const FPerson* H = World.GetEntities().FindPerson(Heir);
-			if (IsAdultMortal(H) && H->Civilization == Civ) { New = Heir; }
-			XWNetwork::SetLabel(World, FNetNode::Of(Heir), HeirKind, FNetNode::Of(Civ), false, TEXT("Succession"));
-		}
-		if (!New.IsSet() && Old.IsSet()) { New = EldestChild(World, Old, Civ); }
-		if (!New.IsSet() && Old.IsSet() && ForeignHeirPicker()) { New = ForeignHeirPicker()(World, Civ, Old); }
+		const FPersonHandle New = PickKing(World, Civ, Old);
 		if (!New.IsSet()) { return XWGovernor::PickSuccessor(CityHandle, World); }
 		Dismiss(World, New, TEXT("Succession"));   // 王不当官
 		MoveInto(World, New, CityHandle, Civ, TEXT("Succession"));
@@ -362,8 +419,6 @@ namespace
 		return Life > 0.0f && P.Age >= Life * World.RegimeParams.RetireLifeShare;
 	}
 }
-
-void SetForeignHeirPicker(FForeignHeirPicker Picker) { ForeignHeirPicker() = Picker; }
 
 const TArray<FOfficeDef>& GetAll()
 {
@@ -604,6 +659,14 @@ bool IsFiefSeat(const FXWWorld& World, FCityHandle CityHandle)
 	return Fief != INDEX_NONE && LordOf(World, Fief) == XWGovernor::GetGovernor(World, *City);
 }
 
+FName GetSuccessionRule(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	const FGod* God = C && C->PrimaryGod.IsSet() ? World.GetGods().Find(C->PrimaryGod) : nullptr;
+	const FPathwayDef* Path = God ? XWPantheonContent::FindPathway(God->Pathway) : nullptr;
+	return Path && !Path->Succession.IsNone() ? Path->Succession : FName(TEXT("Election"));
+}
+
 bool CanNameHeir(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
@@ -712,6 +775,28 @@ void TickYear(FXWWorld& World)
 			E.Person = H;
 			E.Civ = Civ;
 			XWEvents::Note(World, MoveTemp(E));
+		}
+
+		// 禅让：王到 `Regime.AbdicateAge` 岁就把王位传给最信任的成年人（主角终身在位不让）
+		if (GetSuccessionRule(World, Civ) == TEXT("Abdication") && King.IsSet() && King != World.GetProtagonist())
+		{
+			const FPerson* K = World.GetEntities().FindPerson(King);
+			if (K && K->Age >= World.RegimeParams.AbdicateAge)
+			{
+				if (const FPersonHandle New = PickKing(World, Civ, King); New.IsSet())
+				{
+					Dismiss(World, New, TEXT("Abdication"));
+					MoveInto(World, New, Capital, Civ, TEXT("Abdication"));
+					XWGovernor::SetGovernor(World, Capital, New, TEXT("Abdication"));   // 王跟着首都城主同步
+					FChronicleEntry Entry;
+					Entry.Kind = EChronicleKind::KingChanged;
+					Entry.Civ = Civ;
+					Entry.City = Capital;
+					Entry.Person = New;
+					if (const FPerson* NP = World.GetEntities().FindPerson(New)) { Entry.SubjectName = NP->Name; }
+					XWChronicle::Note(World, MoveTemp(Entry));
+				}
+			}
 		}
 
 		// 补缺：主事先补，其余品高的先补；王一级的王挑（犹格之国等临世），其余内政部的主事挑（没立就是王）；在任的官（总督不算）不超过成年人的 OfficialShare

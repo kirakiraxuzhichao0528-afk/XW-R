@@ -61,7 +61,7 @@ namespace
 	void LoadPathways(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod"), TEXT("FounderTerrain"),
-			TEXT("HomeTerrains"), TEXT("HomeFeatures"), TEXT("HomeElevations"), TEXT("WalkOn"), TEXT("WalkScope"), TEXT("YieldBonus"), TEXT("DisasterHalf") };
+			TEXT("HomeTerrains"), TEXT("HomeFeatures"), TEXT("HomeElevations"), TEXT("WalkOn"), TEXT("WalkScope"), TEXT("YieldBonus"), TEXT("DisasterHalf"), TEXT("Succession") };
 		static const EAttribute ShareOrder[] = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
 		static const TCHAR* ShareColumns[] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
 
@@ -97,6 +97,8 @@ namespace
 			const FString NoGod = Cell(Row, TEXT("NoGod"));
 			if (!NoGod.IsEmpty() && NoGod != TEXT("Yes")) { OutErrors.Add(T.Where(Row, TEXT("NoGod")) + TEXT(" must be empty or Yes")); }
 			D.bNoGod = NoGod == TEXT("Yes");
+			D.Succession = FName(*Cell(Row, TEXT("Succession")));
+			if (!(D.Succession == TEXT("Hereditary") || D.Succession == TEXT("Abdication") || D.Succession == TEXT("Election") || D.Succession == TEXT("Divine") || D.Succession == TEXT("Protagonist"))) { OutErrors.Add(T.Where(Row, TEXT("Succession")) + TEXT(" must be Hereditary, Abdication, Election, Divine or Protagonist")); }
 			TArray<FString> Favored;
 			Cell(Row, TEXT("FounderTerrain")).ParseIntoArray(Favored, TEXT("|"));
 			for (FString& F : Favored)

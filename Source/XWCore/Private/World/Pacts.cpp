@@ -302,35 +302,7 @@ namespace
 
 	FXWRoutePairRegistrar GRouteHooks(&PactRouteGold, &PactRouteBlocked);
 
-	/** 没有人接位时（王死了，没有储君、没有成年子女与兄弟姐妹在本国）：别国的联姻血脉继位（用户定 3 甲 / 丙） */
-	FPersonHandle PickForeignHeir(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing)
-	{
-		TArray<FPersonHandle> Kin;
-		XWKin::GetChildren(World, OldKing, Kin);
-		TArray<FPersonHandle> Siblings;
-		XWKin::GetSiblings(World, OldKing, Siblings);
-		Kin.Append(Siblings);
-		for (FPersonHandle K : Kin)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(K);
-			if (K != OldKing && P && !P->IsMonster() && XWLifeStage::IsAdult(*P) && P->Civilization == Civ) { return FPersonHandle(); }   // 本国有人能接
-		}
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-		for (FCivilizationHandle In : Civs)
-		{
-			if (In == Civ) { continue; }
-			const FPersonHandle Heir = XWPacts::FindBloodHeir(World, Civ, In);
-			if (!Heir.IsSet()) { continue; }
-			XWRelations::AddOpinion(World, Civ, In, EOpinionSource::Bloodline, PP().BloodlineOpinion);
-			World.GetEntities().ReassignPerson(Heir, Civ);
-			UE_LOG(LogTemp, Log, TEXT("[XW] Bloodline: %s inherits the throne of %s"), *World.GetEntities().FindPerson(Heir)->Name, *World.GetEntities().FindCivilization(Civ)->Name);
-			return Heir;
-		}
-		return FPersonHandle();
-	}
-
-	struct FHeirHook { FHeirHook() { XWOffices::SetForeignHeirPicker(&PickForeignHeir); } } GHeirHook;
+	// 联姻血脉入籍接位 2026-11-09 删（2.0 落地 B7-7，汇总第 33 条）：没人接时照选举兜底
 
 	// ------------------------------------------------------------------
 	// 听事件
