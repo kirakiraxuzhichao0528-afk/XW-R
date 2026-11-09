@@ -70,7 +70,7 @@ status: 在跑
 | 决策记录 `AIRecords` | 每人最近 5 次决策、每次前 3 名（进存档，L8c3） |
 | 统计 `RuleStats`、诊断计数 `XWDiag` | 只给长跑读数，不进存档 |
 | 托管 `FXWWorld::bAutopilot` | 主角托管的开关，运行时，不进存档。长跑 `XW.Sim.Autopilot 1` 用（L8c5b）；2.0 Z2 起正式游戏推进时也打开，`XWAutopilot::RunTurn(World, true)` 不替主角用那几样要折寿的能力（[临世与召见](../COURT/御前日与召见.md)） |
-| 关系网络里的 | 外交态度 `Approach*`（国 → 国）、个人目标 `Aim*`（人 → 对象）、别国向玩家提结盟的来书期限 `PactAllianceOffer`（L8c7-2） |
+| 关系网络里的 | 外交态度 `Approach`（国 → 国，一个数 = 态度序号 + 1；2.0 落地 B8-1 原来五个标签并成一个）、个人目标 `Aim*`（人 → 对象）、别国向玩家提结盟的来书期限 `PactAllianceOffer`（L8c7-2） |
 
 ## 规则
 

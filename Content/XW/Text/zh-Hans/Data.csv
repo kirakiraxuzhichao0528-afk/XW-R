@@ -1007,11 +1007,7 @@ RelationKinds.Favorite.Name,宠臣
 RelationKinds.Leverage.Name,把柄
 RelationKinds.Displeasure.Name,神怒
 RelationKinds.Ally.Name,同盟
-RelationKinds.ApproachNeutral.Name,态度：中立
-RelationKinds.ApproachFriendly.Name,态度：友好
-RelationKinds.ApproachGuarded.Name,态度：戒备
-RelationKinds.ApproachHostile.Name,态度：敌对
-RelationKinds.ApproachAfraid.Name,态度：畏惧
+RelationKinds.Approach.Name,态度
 RelationKinds.VassalOf.Name,附庸
 RelationKinds.Legitimacy.Name,正统性
 RelationKinds.FactionMember.Name,派系成员

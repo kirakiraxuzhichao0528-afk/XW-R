@@ -966,7 +966,7 @@ void TickDiplomacy(FXWWorld& World)
 			for (const FRelationValue& V : Tie.Values)
 			{
 				const FRelationKindDef* Def = XWNetwork::FindKind(V.Kind);
-				if (!Def || Def->Module != ERelationModule::Nation || V.Kind == FrictionKind || V.Value <= 0.0f) { continue; }
+				if (!Def || Def->Module != ERelationModule::Nation || (Def->Group != FName(TEXT("Goodwill")) && Def->Group != FName(TEXT("Grievance"))) || V.Value <= 0.0f) { continue; }   // 只回落恩、怨（2.0 落地 B8-1；态度、摩擦这些不回落）
 				const float Kept = V.Value * P.OpinionRetain;
 				Cools.Add({ Toward, V.Kind, Kept < 0.01f ? 0.0f : Kept });
 			}

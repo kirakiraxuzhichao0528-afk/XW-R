@@ -70,9 +70,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// --- 外交态度（关系网络：国 → 国，五种身份同一时间只有一种） --------------------------
 
-	const TCHAR* const ApproachKinds[] = { TEXT("ApproachNeutral"), TEXT("ApproachFriendly"), TEXT("ApproachGuarded"), TEXT("ApproachHostile"), TEXT("ApproachAfraid") };
+	/** 态度在关系网络里是一个数（2.0 落地 B8-1：原来五个标签并成一个）：值 = 态度序号 + 1，0 = 还没定 */
+	const FName ApproachKind(TEXT("Approach"));
 	const TCHAR* const ApproachOptions[] = { TEXT("Neutral"), TEXT("Friendly"), TEXT("Guarded"), TEXT("Hostile"), TEXT("Afraid") };
-	static_assert(UE_ARRAY_COUNT(ApproachKinds) == (int32)EAIApproach::Num, "one relation kind per approach");
 
 	// --- 朝廷：这一回合王看得见的（规则兜底一回合建一次，候选从这里读） --------------------
 
@@ -328,8 +328,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		const bool bYear = XWAging::IsNewYear(World);
 		for (FCivilizationHandle Other : C.Known)
 		{
-			bool bHas = false;   // 每年年头重定；刚认识的当场定
-			for (const TCHAR* K : ApproachKinds) { bHas |= XWNetwork::HasLabel(World, N(C.Civ), K, N(Other)); }
+			const bool bHas = XWNetwork::Get(World, N(C.Civ), ApproachKind, N(Other)) > 0.0f;   // 每年年头重定；刚认识的当场定
 			if (bHas && !bYear) { continue; }
 			FApproachCtx X{ Other };
 			ApproachCtx() = &X;
@@ -339,8 +338,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (!bOk) { continue; }
 			for (int32 I = 0; I < (int32)EAIApproach::Num; ++I)
 			{
-				const bool bOn = Picked.Candidate.Option == ApproachOptions[I];
-				if (bOn != XWNetwork::HasLabel(World, N(C.Civ), ApproachKinds[I], N(Other))) { XWNetwork::SetLabel(World, N(C.Civ), ApproachKinds[I], N(Other), bOn, TEXT("Approach")); }
+				if (Picked.Candidate.Option != ApproachOptions[I]) { continue; }
+				const float Now = XWNetwork::Get(World, N(C.Civ), ApproachKind, N(Other));
+				if (Now != (float)(I + 1)) { XWNetwork::Add(World, N(C.Civ), ApproachKind, N(Other), (float)(I + 1) - Now, TEXT("Approach")); }
 			}
 		}
 	}
@@ -1720,8 +1720,8 @@ float GetAggression(const FXWWorld& World, FCivilizationHandle Civ) { return XWA
 
 EAIApproach GetApproach(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
 {
-	for (int32 I = 1; I < (int32)EAIApproach::Num; ++I) { if (XWNetwork::HasLabel(World, XWAICourtImpl::N(From), XWAICourtImpl::ApproachKinds[I], XWAICourtImpl::N(To))) { return (EAIApproach)I; } }
-	return EAIApproach::Neutral;
+	const int32 I = FMath::RoundToInt(XWNetwork::Get(World, XWAICourtImpl::N(From), XWAICourtImpl::ApproachKind, XWAICourtImpl::N(To))) - 1;
+	return I > 0 && I < (int32)EAIApproach::Num ? (EAIApproach)I : EAIApproach::Neutral;
 }
 
 FCommandResult IssueAsKing(FXWWorld& World, const FXWCommand& Command)
