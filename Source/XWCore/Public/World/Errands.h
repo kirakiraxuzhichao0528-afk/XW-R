@@ -163,7 +163,7 @@ struct FRewardPoolRow
 	FName Grade;
 };
 
-/** 外派的人身上挂的工作（AI 第 d 步；2.0 落地 B8c Q-145 起是差事账的一段「走路的记账」`FXWErrands::Walks`，进存档——工作决定下一步做什么，读档后接着跑要一样） */
+/** 外派的人身上挂的工作（AI 第 d 步；2.0 落地 B8c 起是差事账的一段「走路的记账」`FXWErrands::Walks`，进存档——工作决定下一步做什么，读档后接着跑要一样） */
 enum class EPersonJobKind : uint8
 {
 	Improve = 0,   // 建改良
@@ -214,7 +214,7 @@ struct FXWErrands
 	int32 NextId = 0;
 	/** 命运被拨过、还没判的差事（拨动命运，L5f；下一次判定用掉） */
 	TArray<int32> Nudged;
-	/** 走路的记账（2.0 落地 B8c Q-145，原 `FXWWorld::PersonJobs`）：外派的人一人一条——去哪、从哪座城出、哪一队、几回合；
+	/** 走路的记账（2.0 落地 B8c，原 `FXWWorld::PersonJobs`）：外派的人一人一条——去哪、从哪座城出、哪一队、几回合；
 	 *  一趟外派先后挂的几桩差事（在路上、正式那一桩）都跟着这一条走，规则兜底每回合对一遍（`XWRules::TickJobErrands`） */
 	TMap<FPersonHandle, FPersonJob> Walks;
 };

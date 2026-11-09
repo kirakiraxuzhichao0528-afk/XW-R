@@ -573,7 +573,7 @@ void TickTurn(FXWWorld& World)
 void Serialize(FArchive& Ar, FXWErrands& Errands)
 {
 	Ar << Errands.List << Errands.NextId << Errands.Nudged;
-	XWArchive::SerializeSorted(Ar, Errands.Walks);   // 走路的记账（2.0 落地 B8c Q-145，原 FXWWorld::PersonJobs）
+	XWArchive::SerializeSorted(Ar, Errands.Walks);   // 走路的记账（2.0 落地 B8c，原 FXWWorld::PersonJobs）
 }
 
 bool CanNudge(const FXWWorld& World, int32 Id)

@@ -23,7 +23,7 @@ struct FDealValuation;
  * d 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
  */
 
-// 外派的人身上挂的工作 `FPersonJob`、`EPersonJobKind` 在 `World/Errands.h`（2.0 落地 B8c Q-145：走路的记账并进差事账）
+// 外派的人身上挂的工作 `FPersonJob`、`EPersonJobKind` 在 `World/Errands.h`（2.0 落地 B8c：走路的记账并进差事账）
 
 /** 一个文明的规则兜底统计（不进存档；长跑末尾打印） */
 struct FRuleStats

@@ -346,7 +346,7 @@ namespace
 
 	// --- 隐藏带子里的战场（2.0 落地 B8c / B2-7，世界构造第六节）-------------------
 
-	/** 救亚当那一处（2.0 落地 B8c Q-144）：树根当一处神迹类的探索点，对手是亚当的看护者；模板不进表（不让神迹挑到它） */
+	/** 救亚当那一处（2.0 落地 B8c）：树根当一处神迹类的探索点，对手是亚当的看护者；模板不进表（不让神迹挑到它） */
 	const FName AdamPrisonTemplate(TEXT("Adam.Prison"));
 
 	bool IsAdamSite(const FExploreSite& Site) { return Site.Template == AdamPrisonTemplate; }
@@ -493,7 +493,7 @@ namespace
 		if (!P) { return INDEX_NONE; }
 		if (World.CanStandAt(Who, Site.Tile) && XWMovement::IsStandable(World.GetMap(), Site.Tile, World.GetMovementParamsFor(Who))) { return Site.Tile; }
 		int32 Best = INDEX_NONE;
-		for (int32 R = 1; R <= 2 && Best == INDEX_NONE; ++R)   // 挨着站不下（树根四周是断崖）再往外一圈（2.0 落地 B8c Q-144）
+		for (int32 R = 1; R <= 2 && Best == INDEX_NONE; ++R)   // 挨着站不下（树根四周是断崖）再往外一圈（2.0 落地 B8c）
 		{
 			TArray<int32> Ring;
 			World.GetGrid().GetRing(Site.Tile, R, Ring);
@@ -653,7 +653,7 @@ namespace
 		Site.DoneBy = Civ;
 		const int32 Arena = Site.ArenaCenter;
 		TArray<FString> Text;
-		if (IsAdamSite(Site)) { if (Civ.IsSet()) { XWAdam::Free(World, Civ); } }   // 救亚当（2.0 落地 B8c Q-144）：看护者都倒了，亚当入那一国
+		if (IsAdamSite(Site)) { if (Civ.IsSet()) { XWAdam::Free(World, Civ); } }   // 救亚当（2.0 落地 B8c）：看护者都倒了，亚当入那一国
 		else if (E && Civ.IsSet()) { GiveSiteRewards(World, Site, *E, Civ, Text); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
 		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d (%s) won by %s, grade %s: %s"),
@@ -772,7 +772,7 @@ namespace
 				TArray<FPersonHandle> Present;
 				GetPresent(World, Site, Present);
 				for (FPersonHandle H : Present) { PlaceAround(World, H, Arena, 2, ArenaReach - 1, [&World, Arena](int32 T) { return InArena(World, Arena, T); }); }
-				for (FPersonHandle G : Site.Guardians)   // 已有的守卫（亚当的看护者，Q-144）也搬进战场正中
+				for (FPersonHandle G : Site.Guardians)   // 已有的守卫（亚当的看护者，B8c）也搬进战场正中
 				{
 					const FPerson* GP = World.GetEntities().FindPerson(G);
 					if (GP && GP->IsOnMap() && GP->IsStanding() && !InArena(World, Arena, GP->TileIndex)) { PlaceAround(World, G, Arena, 0, 1, [&World, Arena](int32 T) { return InArena(World, Arena, T); }); }
@@ -1157,7 +1157,7 @@ bool IsAt(const FXWWorld& World, const FExploreSite& Site, int32 Tile)
 	if (Tile == INDEX_NONE) { return false; }
 	if (World.GetGrid().GetDistance(Tile, Site.Tile) <= 1) { return true; }
 	if (Site.Kind != EExploreSiteKind::Wonder) { return false; }
-	if (IsAdamSite(Site)) { return false; }   // 救亚当（Q-144）：要站上树根（离中心 1 格内，浮空、四周断崖，只有会飞的上得去，开局与建国卡）
+	if (IsAdamSite(Site)) { return false; }   // 救亚当（B8c）：要站上树根（离中心 1 格内，浮空、四周断崖，只有会飞的上得去，开局与建国卡）
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 	{
 		if (Inst.DefId != Site.Landmark) { continue; }
@@ -1519,7 +1519,7 @@ EAppeasementTier PickLeafTier(const FXWWorld& World, int32 Tile, FName Kind, int
 void TickTurn(FXWWorld& World)
 {
 	if (!World.Exploration.bSeeded) { Seed(World); }
-	EnsureAdamSite(World);   // 救亚当那一处（2.0 落地 B8c Q-144）
+	EnsureAdamSite(World);   // 救亚当那一处（2.0 落地 B8c）
 	TickDiscovery(World);
 	TickLeaves(World);
 	DropYearlyLeaves(World);
