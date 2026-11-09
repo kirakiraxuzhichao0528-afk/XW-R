@@ -2322,6 +2322,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWOuterGods::TickBarrier(*this));
 	XW_TICK(XWOuterGods::TickEndings(*this));   // 世界尽头：犹格失智、阿撒托斯苏醒（2.0 落地 B0-5、B0-7）
 	XW_TICK(XWAdam::TickYear(*this));   // 亚当在囚：往主角个人账透神性（2.0 落地 B1-8）
+	XW_TICK(XWNyarlathotep::TickYear(*this));   // 奈亚附身：到年份挑一个关系紧张的国的王附几年，他的国对那一国记大怨（2.0 落地 B8-12）
 	XW_TICK(XWYogAbilities::TickUnseal(*this));   // 主角的禁制：别国出了准神、亚当已救出就解开（2.0 落地 B1-5）
 
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，

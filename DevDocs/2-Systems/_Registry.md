@@ -80,7 +80,7 @@
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow<br>XWCore: World/HomeTerrain | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow<br>Params.csv#Pathway | 重做 | 在跑 |
 | [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Params.csv#Oracle | 重做 | 在跑 |
-| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep |  | 重做 | 在跑 |
+| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep | Params.csv#Nyar | 重做 | 在跑 |
 
 ## DRIVE · 驱动（6）
 

@@ -603,6 +603,13 @@ Adam,BornMinAge,18,亚当生的人（始祖、按粮食生进城的人）多大�
 Adam,BornMaxAge,24,见上
 Adam,BornTrust,10,亚当按粮食生进城的人对王信任 +（B1-12，原方案 YogBornTrust；占位）
 Adam,BornLoyalty,10,亚当按粮食生进城的人对王忠诚 +（B1-12，原方案 YogBornLoyalty；占位）
+Nyar,FirstYear,50,奈亚附身（2.0 落地 B8-12，世界构造第十二节 7、第十三节；占位，同 model_world.py 的 NYAR_GAP）：第几年起
+Nyar,GapMin,15,奈亚附身：两次之间隔几年（下限）
+Nyar,GapMax,30,奈亚附身：两次之间隔几年（上限）
+Nyar,StayMin,3,奈亚附身：附几年（下限）；照满年数才走（用户 11-08 照甲：不能提前救出）
+Nyar,StayMax,5,奈亚附身：附几年（上限）
+Nyar,TenseGrievance,40,奈亚附身：挑王时两国之间的怨到这么多才算关系紧张（挑怨最深的那一对）
+Nyar,HatredAdd,60,奈亚附身：附身那年宿主的国对那一国记的怨（走开战理由「恨」，线 60）
 Pathway,HomeYieldBonus,1,各神的地形特色：在偏爱的地形工作时 Pathways.csv 的 YieldBonus 那种产出加多少（2.0 落地 B2-11，占位）
 Pathway,HomeDisasterDamagePct,-50,各神的地形特色：主信这位神的国的城，DisasterHalf 那种灾害的损失改多少（百分点；-50 = 减半，2.0 落地 B2-13；现在只有洪水，地震火山火灾随 B5）
 YogAbilities,StartDivinity,300,开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）

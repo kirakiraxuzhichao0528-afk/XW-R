@@ -60,6 +60,7 @@
 #include "World/Errands.h"
 #include "World/Adam.h"
 #include "World/HomeTerrain.h"
+#include "World/Nyarlathotep.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
@@ -423,6 +424,17 @@ namespace
 		V.Field(TEXT("StartDivinity"), P.StartDivinity);
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
+	}
+
+	void Visit(FNyarParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FirstYear"), P.FirstYear);
+		V.Field(TEXT("GapMin"), P.GapMin);
+		V.Field(TEXT("GapMax"), P.GapMax);
+		V.Field(TEXT("StayMin"), P.StayMin);
+		V.Field(TEXT("StayMax"), P.StayMax);
+		V.Field(TEXT("TenseGrievance"), P.TenseGrievance);
+		V.Field(TEXT("HatredAdd"), P.HatredAdd);
 	}
 
 	void Visit(FPathwayHomeParams& P, FXWParamVisitor& V)
@@ -1319,6 +1331,7 @@ namespace
 			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
 			MakeEntry<FAdamParams>(TEXT("Adam")),
 			MakeEntry<FPathwayHomeParams>(TEXT("Pathway")),
+			MakeEntry<FNyarParams>(TEXT("Nyar")),
 			MakeEntry<FDossierParams>(TEXT("Dossier")),
 		};
 		return List;
@@ -1528,4 +1541,5 @@ XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FAdamParams)
 XW_DEFINE_PARAMS(FPathwayHomeParams)
+XW_DEFINE_PARAMS(FNyarParams)
 XW_DEFINE_PARAMS(FDossierParams)
