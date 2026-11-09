@@ -28,6 +28,11 @@ Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选�
 Regime,ConfidenceLegitimacy,10,主角的文明信任投票没过：名分 −（不换人，L3d-1 用户定问题 2 甲）
 Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯王死时长子之外的成年子女各分一座城另立诸侯国，分到的人与长子对王感恩 +
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
+Regime,KingGradeLine,3,官职（2.0 落地 B7）：品 ≤ 这个（三品以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
+Regime,RetireLifeShare,0.85,告老：岁数到自己寿命的这么多就告老（超凡者按各自寿命比例；草稿的 65 岁与四维线换成这一条，B7 实现时定）
+Regime,BaseCentralization,0.6,集权：一个机构都没立时；每立一个加 Institutions.csv 的 CentralizationAdd，12 阶全立 0.8（= B7 前各国固定的数；草稿 0.2 起步会让开局各国听令大跌、贪大涨，B7 实现时改成 0.6 起，账 B10 用模型核）
+Regime,OfficialShare,0.1,补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（向下取整；人少时不把干活的人都拉去当官，B7 实现时加的占位）
+Regime,PolicyBaseSlots,1,开局能立几条国策（Institutions.csv 的 PolicySlots 往上加，D7-2c）
 Regime,LostCityKingContempt,5,王亲自守的城丢了：本国二级职位的人对王轻蔑 +
 Vision,BaseSightRadius,2,基础视野半径
 Vision,HillsSightBonus,1,站在丘陵上的加成

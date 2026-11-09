@@ -90,6 +90,7 @@
 #include "World/Memorials.h"
 #include "World/Obedience.h"
 #include "World/Offices.h"
+#include "World/Institutions.h"
 #include "World/Policies.h"
 #include "World/Revenue.h"
 #include "World/CityPlans.h"
@@ -2608,6 +2609,20 @@ namespace XWScenario
 			XWNetwork::SetValue(Run.World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(St->Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
 			return true;
 		}
+		if (Do == TEXT("OfficialShare"))
+		{
+			// 改这一局的官位上限（本国成年人的几成，Params 的 Regime.OfficialShare）：{"Do":"OfficialShare","Value":0}（2.0 落地 B7；测别的系统时不让人被拉去当官）
+			Run.World.RegimeParams.OfficialShare = (float)S.GetNumberField(TEXT("Value"));
+			return true;
+		}
+		if (Do == TEXT("InstitutionTurn"))
+		{
+			// 只跑机构的每回合（星亮了立机构、新旧交替）与官职的每年（告老、补缺）：{"Do":"InstitutionTurn","Year":true}（2.0 落地 B7）
+			XWInstitutions::TickTurn(Run.World);
+			if (S.HasField(TEXT("Year")) && S.GetBoolField(TEXT("Year"))) { XWOffices::TickYear(Run.World); }
+			XWOffices::TickTurn(Run.World);
+			return true;
+		}
 		if (Do == TEXT("FactionYear"))
 		{
 			// 只跑派系的年头结算（谁入、头领、散）：{"Do":"FactionYear"}
@@ -2695,9 +2710,9 @@ namespace XWScenario
 		if (Check == TEXT("Office"))
 		{
 			// 他现在的职位：{"Check":"Office","Who":"甲兵","Is":"Censor"}（空 = 没有）
-			const FRegimeOfficeDef* O = XWOffices::GetOffice(Run.World, Run.Get(Who));
+			const FOfficeDef* O = XWOffices::GetOffice(Run.World, Run.Get(Who));
 			const FName Want(*S.GetStringField(TEXT("Is")));
-			const FName Got = O ? O->Office : NAME_None;
+			const FName Got = O ? O->Id : NAME_None;
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s office expected '%s', got '%s'"), *Who, *Want.ToString(), *Got.ToString())); }
 			return true;
 		}

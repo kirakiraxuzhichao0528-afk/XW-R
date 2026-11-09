@@ -22,7 +22,8 @@
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "甲二城", "Who": "甲臣" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Light", "Civ": 0, "Stars": [ "Star.Inst.Treasury", "Star.Tax" ] },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.Inst.Treasury", "Star.Inst.Senate", "Star.Tax" ] },
+  { "Do": "InstitutionTurn" },
   { "Check": "Policy", "Civ": 0, "Slots": 2, "Used": 0, "Schemes": 1 },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "Ok" },
@@ -34,11 +35,12 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Synoecism", "Expect": "SlotsFull" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "TooSoon" },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Censor", "Target": "甲兵", "Expect": "Locked" },
-  { "Do": "Light", "Civ": 0, "Stars": ["Star.Inst.Chapel"] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Censor", "Target": "甲兵", "Expect": "Ok" },
-  { "Check": "Office", "Who": "甲兵", "Is": "Censor" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Intimate", "Target": "甲民1", "Expect": "NotInCapital" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲兵", "Expect": "Locked" },
+  { "Do": "Light", "Civ": 0, "Stars": ["Star.Inst.PrivySeal"] },
+  { "Do": "InstitutionTurn" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲兵", "Expect": "Ok" },
+  { "Check": "Office", "Who": "甲兵", "Is": "Office.LordPrivySeal" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲民1", "Expect": "Full" },
 
   { "Do": "NetWrite", "From": "甲兵", "Kind": "Loyalty", "To": "甲王", "Value": 40 },
   { "Do": "NetWrite", "From": "甲兵", "Kind": "Respect", "To": "甲王", "Value": 50 },

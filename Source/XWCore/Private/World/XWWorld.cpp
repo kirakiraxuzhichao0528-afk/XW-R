@@ -51,6 +51,7 @@
 #include "World/TradeRoutes.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
+#include "World/Institutions.h"
 #include "World/Policies.h"
 #include "World/Factions.h"
 #include "World/Revenue.h"
@@ -1677,6 +1678,7 @@ void FXWWorld::ReassignCitizensNow(FCityHandle City)
 {
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
 	XWErrands::GetOccupied(*this, Away);
+	XWOffices::GetSeated(*this, Away);   // 当官的人不耕地：当官就是他今年的工作（2.0 落地 B7-3）
 	TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山（2.0 落地 B5 接 B2-14）
 	XWBuildingTiles::GetHomeWorkable(*this, City, HomeWorkable);
 	XWCityYields::AutoAssignCitizens(City, Cities, Entities, GetMap(), GetGrid(), CityParams,
@@ -1974,6 +1976,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
 	XW_TICK(XWErrands::GetOccupied(*this, Away));
+	XW_TICK(XWOffices::GetSeated(*this, Away));   // 当官的人不耕地（2.0 落地 B7-3）
 	for (FCityHandle CityHandle : AllCities)
 	{
 		XW_DIAG_SCOPE("Cities: each city");   // 长跑的分阶段计时（L8c1-3）
@@ -2251,6 +2254,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
 	XW_TICK(XWGovernor::TickSuccession(*this));
+	XW_TICK(XWInstitutions::TickTurn(*this));   // 机构：星亮了衙门建成、立机构，新旧交替（2.0 落地 B7-2）
 	XW_TICK(XWOffices::TickTurn(*this));   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
 	XW_TICK(XWLoyalty::TickTurnPacify(*this));   // 攻下的城：AI 按城主性格下令怀柔 / 镇压 / 教化（5k）
 

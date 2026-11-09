@@ -66,45 +66,35 @@ namespace
 	/** 政体页：本国的职位一行一个（一级、二级、三级），二三级能换人；正在换人时列候选（5l） */
 	void BuildOfficers(const FXWWorld& World, FCivilizationHandle CivHandle, const FRegimeDef& Polity, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out)
 	{
-		TArray<const FRegimeOfficeDef*> Offices;
-		XWRegime::GetOffices(Polity.Id, Offices);
-		Offices.StableSort([](const FRegimeOfficeDef& A, const FRegimeOfficeDef& B) { return A.Tier < B.Tier; });
-		for (const FRegimeOfficeDef* O : Offices)
+		auto AddRow = [&](FPersonHandle H, int32 Grade, const FString& OfficeName, bool bReplaceable)
 		{
-			TArray<FPersonHandle> Holders;
-			if (O->Tier == 1) { const FPersonHandle K = World.GetRulerOf(CivHandle); if (K.IsSet()) { Holders.Add(K); } }
-			else { XWOffices::GetHolders(World, CivHandle, O->Office, Holders); }
-			for (FPersonHandle H : Holders)
+			FXWPolicyChoice C;
+			C.Person = H;
+			C.Title = XWText::Fmt(TEXT("PolicyPanel.OfficerTitle"), TEXT("Tier"), XWText::Int(Grade), TEXT("Office"), FText::FromString(OfficeName), TEXT("Name"), FText::FromString(NameOf(World, H)));
+			const FString City = GovernedCityName(World, CivHandle, H);
+			if (!City.IsEmpty()) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerCity"), TEXT("City"), FText::FromString(City))); }
+			C.bCurrent = Sel.ReplaceHolder == H;
+			if (bReplaceable)
 			{
-				FXWPolicyChoice C;
-				C.Person = H;
-				C.Title = XWText::Fmt(TEXT("PolicyPanel.OfficerTitle"), TEXT("Tier"), XWText::Int(O->Tier), TEXT("Office"), FText::FromString(O->DisplayName), TEXT("Name"), FText::FromString(NameOf(World, H)));
-				const FString City = GovernedCityName(World, CivHandle, H);
-				if (!City.IsEmpty()) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerCity"), TEXT("City"), FText::FromString(City))); }
-				if (O->Tier == 3) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerSuperior"), TEXT("Name"), FText::FromString(NameOf(World, XWOffices::GetSuperior(World, H))))); }
-				TArray<FPersonHandle> Subs;
-				XWOffices::GetSubordinates(World, H, Subs);
-				if (Subs.Num() > 0)
-				{
-					TArray<FString> Names;
-					for (FPersonHandle S : Subs) { Names.Add(NameOf(World, S)); }
-					C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerSubs"), TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))))));
-				}
-				C.bCurrent = Sel.ReplaceHolder == H;
-				if (O->Tier >= 2)
-				{
-					C.Button = XWText::Str(C.bCurrent ? TEXT("PolicyPanel.Replacing") : TEXT("PolicyPanel.Replace"));
-					C.bEnabled = !C.bCurrent;
-				}
-				Out.Officers.Add(MoveTemp(C));
+				C.Button = XWText::Str(C.bCurrent ? TEXT("PolicyPanel.Replacing") : TEXT("PolicyPanel.Replace"));
+				C.bEnabled = !C.bCurrent;
 			}
+			Out.Officers.Add(MoveTemp(C));
+		};
+		if (const FPersonHandle K = World.GetRulerOf(CivHandle); K.IsSet()) { AddRow(K, 0, XWText::Str(TEXT("Offices.King.Name")), false); }
+		for (const FOfficeDef& O : XWOffices::GetAll())   // 2.0 落地 B7：官职表序（机构、品），只列立了的机构
+		{
+			if (!XWOffices::IsOfficeOpen(World, CivHandle, O)) { continue; }
+			TArray<FPersonHandle> Holders;
+			XWOffices::GetHolders(World, CivHandle, O.Id, Holders);
+			for (FPersonHandle H : Holders) { AddRow(H, O.Grade, O.DisplayName, true); }
 		}
 		if (Out.Officers.Num() == 0) { return; }
 
-		// 换人：本国的成年凡人（三级只从上级所在的城），按力量 + 智力从高到低，最多 30 个
+		// 换人：本国的成年凡人，按力量 + 智力从高到低，最多 30 个
 		const FPerson* Old = World.GetEntities().FindPerson(Sel.ReplaceHolder);
-		const FRegimeOfficeDef* OldOffice = Old ? XWOffices::GetOffice(World, Sel.ReplaceHolder) : nullptr;
-		if (!OldOffice || OldOffice->Tier < 2) { return; }
+		const FOfficeDef* OldOffice = Old ? XWOffices::GetOffice(World, Sel.ReplaceHolder) : nullptr;
+		if (!OldOffice) { return; }
 		Out.ReplaceTitle = XWText::Fmt(TEXT("PolicyPanel.ReplaceTitle"), TEXT("Office"), FText::FromString(OldOffice->DisplayName), TEXT("Name"), FText::FromString(Old->Name));
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		TArray<TPair<float, FPersonHandle>> Ranked;
@@ -122,7 +112,7 @@ namespace
 			FXWPolicyChoice C;
 			C.Person = H;
 			C.Title = XWFamily::GetDisplayName(World, H);
-			const FRegimeOfficeDef* Now = XWOffices::GetOffice(World, H);
+			const FOfficeDef* Now = XWOffices::GetOffice(World, H);
 			const FString City = GovernedCityName(World, CivHandle, H);
 			C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.CandidateLine"), TEXT("Strength"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Strength)), TEXT("Intelligence"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Intelligence)),
 				TEXT("Age"), XWText::Int(P->Age), TEXT("Now"), FText::FromString(Now ? Now->DisplayName : !City.IsEmpty() ? XWText::Fmt(TEXT("PolicyPanel.OfficerCity"), TEXT("City"), FText::FromString(City)) : XWText::Str(TEXT("PolicyPanel.NoOffice")))));

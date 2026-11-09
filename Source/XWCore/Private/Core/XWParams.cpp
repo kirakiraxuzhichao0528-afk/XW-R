@@ -126,6 +126,11 @@ namespace
 		V.Field(TEXT("PartitionGratitude"), P.PartitionGratitude);
 		V.Field(TEXT("LostCityContempt"), P.LostCityContempt);
 		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
+		V.Field(TEXT("KingGradeLine"), P.KingGradeLine);
+		V.Field(TEXT("RetireLifeShare"), P.RetireLifeShare);
+		V.Field(TEXT("BaseCentralization"), P.BaseCentralization);
+		V.Field(TEXT("PolicyBaseSlots"), P.PolicyBaseSlots);
+		V.Field(TEXT("OfficialShare"), P.OfficialShare);
 	}
 
 	void Visit(FVisionParams& P, FXWParamVisitor& V)

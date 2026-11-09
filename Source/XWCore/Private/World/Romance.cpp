@@ -359,7 +359,7 @@ namespace
 			for (FPersonHandle Other : Civ ? Civ->People : TArray<FPersonHandle>())
 			{
 				if (Other == W || Other == King || !RomAlive(World, Other)) { continue; }
-				if (RomHas(World, King, TEXT("Favorite"), Other) || XWOffices::HasFunction(World, Other, TEXT("Intimate"))) { XWNetwork::Add(World, FNetNode::Of(W), TEXT("Rivalry"), FNetNode::Of(Other), Pa.AdmirerEnvyPerYear, Envy); }
+				if (RomHas(World, King, TEXT("Favorite"), Other) || Other == XWOffices::GetHead(World, P->Civilization, TEXT("Inst.Chamberlain"))) { XWNetwork::Add(World, FNetNode::Of(W), TEXT("Rivalry"), FNetNode::Of(Other), Pa.AdmirerEnvyPerYear, Envy); }
 			}
 			const int32 Attended = RomCounterTurn(World, W, King, TEXT("Attended"));
 			if (Attended != INDEX_NONE && Turn - Attended <= RomTurnsPerYear(World)) { RomClearCount(World, W, King, TEXT("Neglected")); continue; }

@@ -140,12 +140,12 @@ namespace
 	FPersonHandle Minister(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
+		if (const FPersonHandle Chamberlain = XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")); Chamberlain.IsSet() && Chamberlain != King) { return Chamberlain; }   // 2.0 落地 B7：宫务大臣府办事的人
 		if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
 		{
 			for (FPersonHandle H : C->People)
 			{
-				const FRegimeOfficeDef* O = H != King && Alive(World, H) ? XWOffices::GetOffice(World, H) : nullptr;
-				if (O && O->Tier == 2) { return H; }
+				if (H != King && Alive(World, H) && XWOffices::IsHighOfficial(World, H)) { return H; }
 			}
 		}
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
@@ -163,15 +163,7 @@ namespace
 	FPersonHandle NextUp(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H)
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (const FRegimeOfficeDef* O = XWOffices::GetOffice(World, H))
-		{
-			if (O->Tier >= 3)
-			{
-				const FPersonHandle Sup = XWOffices::GetSuperior(World, H);
-				if (Sup.IsSet() && Sup != H && Alive(World, Sup)) { return Sup; }
-			}
-			return King;
-		}
+		if (XWOffices::GetOffice(World, H)) { return King; }   // 官直接递给王（2.0 落地 B7：没有主从三级了）
 		const FCityHandle City = World.GetCities().GetCityOf(H);
 		const FPersonHandle Gov = GovernorOf(World, City);
 		if (Gov.IsSet() && Gov != H && Alive(World, Gov)) { return Gov; }
@@ -200,8 +192,7 @@ namespace
 	bool Involves(const FXWWorld& World, const FMemorial& M, FPersonHandle H)
 	{
 		if (!M.Subject.IsSet()) { return false; }
-		if (M.Subject == H) { return true; }
-		return XWOffices::GetSuperior(World, M.Subject) == H;
+		return M.Subject == H;
 	}
 
 	FMemorial* FindMutable(FXWWorld& World, int32 Id)
@@ -318,7 +309,7 @@ namespace
 		M.Holder = King;
 
 		// 密折：耳目直达；耳目越多越不密（每多一位，他上级知道的几率 +10%，知道了怨恨他）
-		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author)) || XWOffices::HasFunction(World, D.Author, TEXT("Censor"));   // 监察不用另外特许（L3d-3）
+		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author)) || XWOffices::ServesIn(World, D.Author, TEXT("Inst.Audit"));   // 审计院的官不用另外特许（原监察，2.0 落地 B7）
 		if (M.bSecret)
 		{
 			int32 Eyes = 0;
@@ -749,8 +740,8 @@ namespace
 						const int32 Year = FMath::Max(1, World.AgingParams.TurnsPerYear);
 						for (FPersonHandle H : World.GetEntities().FindCivilization(Civ)->People)
 						{
-							const FRegimeOfficeDef* O = H != King && Alive(World, H) ? XWOffices::GetOffice(World, H) : nullptr;
-							if (O && O->Tier == 2) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("FlatteryPaid"), 1, Year); }
+							const FOfficeDef* O = H != King && Alive(World, H) ? XWOffices::GetOffice(World, H) : nullptr;
+							if (O && XWOffices::IsKingLevel(*O)) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("FlatteryPaid"), 1, Year); }
 						}
 					}
 				}
@@ -1127,7 +1118,7 @@ bool CanDelegate(const FXWWorld& World, FCivilizationHandle Civ, FName Group, FP
 	if (!bKnownGroup) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.NoMemorialGroup")); } return false; }
 	if (!Person.IsSet()) { return true; }   // 收回
 	const FPerson* P = Alive(World, Person);
-	if (!P || P->Civilization != Civ || P->bProtagonist || !XWOffices::HasFunction(World, Person, TEXT("Intimate")))   // 只能交给近臣（L3d-3，用户定问题 8 甲）
+	if (!P || P->Civilization != Civ || P->bProtagonist || Person != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")))   // 只能交给宫务大臣府办事的人（原近臣，2.0 落地 B7）
 	{
 		if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.BadDelegate")); }
 		return false;
@@ -1267,8 +1258,7 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 	TArray<FPersonHandle> Officials;
 	for (FPersonHandle H : CivData->People)
 	{
-		const FRegimeOfficeDef* O = H != King && Alive(World, H) ? XWOffices::GetOffice(World, H) : nullptr;
-		if (O && O->Tier >= 2) { Officials.Add(H); }
+		if (H != King && Alive(World, H) && XWOffices::GetOffice(World, H)) { Officials.Add(H); }
 	}
 	for (FPersonHandle A : Officials)
 	{

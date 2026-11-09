@@ -132,6 +132,7 @@ XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,CapitalGovernor,CapitalGovernor
 XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,CapitalLost,CapitalLost
 XWCore/Private/World/Improving.cpp,XWHoldings::Spend,Improve,Improve
+XWCore/Private/World/Institutions.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::SetValue,?,
@@ -180,11 +181,10 @@ XWCore/Private/World/Offices.cpp,XWNetwork::Add,Contempt,CityLost
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Gratitude,FiefPartition
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,?,
-XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Abdication,Abdication
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Enfeoffed,Enfeoffed
-XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,FiefPartition,FiefPartition
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,HeirNamed,HeirNamed
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Inherited,Inherited
+XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,InstitutionReplaced,InstitutionReplaced
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Succession,Succession
 XWCore/Private/World/Oracles.cpp,XWNetwork::Add,DispleasureFade,DispleasureFade
 XWCore/Private/World/Oracles.cpp,XWNetwork::Add,Dread,Dread

@@ -120,7 +120,7 @@ namespace
 		float BestTrust = -BIG_NUMBER;
 		for (FPersonHandle H : CivData->People)
 		{
-			if (!XWOffices::HasFunction(World, H, TEXT("Intimate"))) { continue; }
+			if (H != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain"))) { continue; }   // 2.0 落地 B7：近臣换成宫务大臣府办事的人
 			const float Trust = XWBonds::GetEffective(World, Hero, TEXT("Trust"), H);
 			if (Trust > BestTrust) { BestTrust = Trust; Best = H; }
 		}
@@ -148,8 +148,8 @@ namespace
 			float Lowest = BIG_NUMBER;
 			for (FPersonHandle H : CivData->People)
 			{
-				const FRegimeOfficeDef* O = H != Hero ? XWOffices::GetOffice(World, H) : nullptr;
-				if (!O || O->Tier != 2) { continue; }
+				const FOfficeDef* O = H != Hero ? XWOffices::GetOffice(World, H) : nullptr;
+				if (!O || !XWOffices::IsKingLevel(*O)) { continue; }
 				const float Trust = XWBonds::GetEffective(World, Hero, TEXT("Trust"), H);
 				if (Trust < Lowest) { Lowest = Trust; Pick = H; }
 			}

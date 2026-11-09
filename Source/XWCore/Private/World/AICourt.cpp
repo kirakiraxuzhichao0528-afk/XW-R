@@ -216,7 +216,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->IsMonster() || H == Out.King || !XWLifeStage::IsAdult(*P)) { continue; }
-			const FRegimeOfficeDef* Office = XWOffices::GetOffice(World, H);
+			const FOfficeDef* Office = XWOffices::GetOffice(World, H);
 			const bool bTie = XWNetwork::FindTie(World, King, FNetNode::Of(H)) != nullptr;
 			const bool bKin = XWKin::IsCloseKin(World, Out.King, H);
 			if (!Office && !bTie && !bKin) { continue; }   // 王看得见的：有职位的、和王有往来的、王的近亲
@@ -229,7 +229,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			const FKingRegard R = XWAuthority::GetRegard(World, H, Out.King);
 			X.Grace = R.Grace;
 			X.Hate = R.Hate;
-			X.Tier = Office ? Office->Tier : 0;
+			X.Tier = Office ? (XWOffices::IsKingLevel(*Office) ? 2 : 3) : 0;   // 2.0 落地 B7：王任免的官（三品以上、总督）算原来的二级
 			X.bDefied = World.Edicts.Defiances.ContainsByPredicate([&](const FEdictDefiance& D) { return D.Civ == Civ && D.Person == H; });
 			X.bFavorite = XWNetwork::HasLabel(World, King, TEXT("Favorite"), FNetNode::Of(H));
 			X.bBusy = XWErrands::IsBusy(World, H);
@@ -248,8 +248,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			Out.Foreign.Add(KK);
 			for (FPersonHandle H : KC->People)
 			{
-				const FRegimeOfficeDef* O = H != KK ? XWOffices::GetOffice(World, H) : nullptr;
-				if (O && O->Tier <= 2) { Out.Foreign.Add(H); }
+				const FOfficeDef* O = H != KK ? XWOffices::GetOffice(World, H) : nullptr;
+				if (O && XWOffices::IsKingLevel(*O)) { Out.Foreign.Add(H); }
 			}
 		}
 		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
@@ -454,13 +454,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	/** 交给哪位近臣代批：本国有近臣职能的人里王最信任的 */
 	FPersonHandle PickIntimate(const FXWWorld& World, const FCourt& C)
 	{
-		FPersonHandle Best;
-		float BestDistrust = BIG_NUMBER;
-		for (const FCourtPerson& P : C.People)
-		{
-			if (P.Distrust < BestDistrust && XWOffices::HasFunction(World, P.H, TEXT("Intimate"))) { Best = P.H; BestDistrust = P.Distrust; }
-		}
-		return Best;
+		const FPersonHandle Head = XWOffices::GetHead(World, C.Civ, TEXT("Inst.Chamberlain"));   // 2.0 落地 B7：近臣换成宫务大臣府办事的人
+		return C.People.ContainsByPredicate([Head](const FCourtPerson& P) { return P.H == Head; }) ? Head : FPersonHandle();
 	}
 
 	void RunRescripts(FXWWorld& World, FCourt& C)
@@ -783,11 +778,19 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
-	/** 点名近臣、监察（只给玩家这边：别国的王每年由职位系统补，L8c5b）：没职位的人里最向着王的 */
+	/** 任命王一级空着的官（只给玩家这边：别国的王每年由官职系统补，2.0 落地 B7）：没官职的人里最向着王的；一次最多看两个空缺 */
 	void FillAppointOffice(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		if (!C.bAsPlayer) { return; }
-		for (const TCHAR* Office : { TEXT("Intimate"), TEXT("Censor") })
+		TArray<FName> Vacant;
+		for (const FOfficeDef& O : XWOffices::GetAll())
+		{
+			if (Vacant.Num() >= 2 || !XWOffices::IsKingLevel(O) || O.Line == EOfficeLine::Governor || !XWOffices::IsOfficeOpen(World, C.Civ, O)) { continue; }
+			TArray<FPersonHandle> Holders;
+			XWOffices::GetHolders(World, C.Civ, O.Id, Holders);
+			if (Holders.Num() < XWOffices::GetSeatLimit(World, C.Civ, O)) { Vacant.Add(O.Id); }
+		}
+		for (FName Office : Vacant)
 		{
 			const FCourtPerson* Best = nullptr;
 			for (const FCourtPerson& P : C.People)

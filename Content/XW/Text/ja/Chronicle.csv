@@ -53,6 +53,7 @@ ChronicleText.WonderBuilt,第 {Turn} ターン、「{Civ}」は「{Subject}」�
 ChronicleText.BarrierLifted,第 {Turn} ターン、ヨグは障壁を取り払った（{Subject}）。外なる神はもはや降り立つことができる。
 ChronicleText.YogMadness,第 {Turn} ターン、{Subject}の理性が正気の線を割り、二重の障壁が同時に取り払われた。世界は虚無に帰した。
 ChronicleText.AzathothWakes,第 {Turn} ターン、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
+ChronicleText.InstitutionFounded,第 {Turn} ターン、「{Civ}」に{Other}が置かれた。
 ChronicleText.Unsealed,第 {Turn} ターン、{Subject}の封印が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。

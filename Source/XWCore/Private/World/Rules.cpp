@@ -2390,8 +2390,7 @@ namespace
 		}
 		if (!From) { return; }
 
-		FPersonHandle Pick = XWOffices::PickSettler(World, FromHandle);   // 世袭贵族制：家主的子女去开新城（5i）
-		if (!Pick.IsSet()) { Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::FoundCity); }
+		FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::FoundCity);
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);

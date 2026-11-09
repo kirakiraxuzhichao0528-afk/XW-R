@@ -1021,6 +1021,7 @@ Enum.EChronicleKind.Auction,拍卖会
 Enum.EChronicleKind.YogMadness,犹格失智
 Enum.EChronicleKind.AzathothWakes,阿撒托斯苏醒
 Enum.EChronicleKind.Unsealed,禁制解开
+Enum.EChronicleKind.InstitutionFounded,设立机构
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
 Enum.EWorldEventKind.Captured,成了囚
@@ -1044,6 +1045,7 @@ Enum.EWorldEventKind.ItemSold,将物品卖给城市
 Enum.EWorldEventKind.ItemAuctioned,拍卖成交
 Enum.EWorldEventKind.Born,出生
 Enum.EWorldEventKind.Unsealed,解封
+Enum.EWorldEventKind.OfficialRetired,告老
 Enum.ECaptureResult.Ok,可以
 Enum.ECaptureResult.NoPerson,没有这个人
 Enum.ECaptureResult.NotStanding,执行者需在地图上且未濒死

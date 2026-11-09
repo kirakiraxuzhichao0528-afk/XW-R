@@ -537,7 +537,7 @@
 			"unlocks": [
 				{
 					"type": "Institution",
-					"id": "Treasury"
+					"id": "CountingHouse"
 				},
 				{
 					"type": "Edict",
@@ -622,7 +622,7 @@
 			"unlocks": [
 				{
 					"type": "Institution",
-					"id": "Chapel"
+					"id": "ChapelRoyal"
 				},
 				{
 					"type": "Edict",
@@ -756,7 +756,7 @@
 			"unlocks": [
 				{
 					"type": "Institution",
-					"id": "Chancellery"
+					"id": "Chancery"
 				},
 				{
 					"type": "Edict",

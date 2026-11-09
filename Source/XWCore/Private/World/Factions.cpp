@@ -50,8 +50,7 @@ namespace
 
 	bool IsOfficial(const FXWWorld& World, FPersonHandle H)
 	{
-		const FRegimeOfficeDef* O = XWOffices::GetOffice(World, H);
-		return (O && O->Tier == 2) || GovernedPopulation(World, H) > 0;
+		return XWOffices::IsHighOfficial(World, H) || GovernedPopulation(World, H) > 0;   // 2.0 落地 B7：三品以上的官（原二级职位）或管城的
 	}
 
 	/** 不满的人：恨王或不肯听；怕王怕到胆量以上的不入 */
@@ -191,8 +190,8 @@ float GetPower(const FXWWorld& World, int32 Org)
 	const FPersonHandle King = World.GetRulerOf(S->Civ);
 	for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())
 	{
-		const FRegimeOfficeDef* O = H != King ? XWOffices::GetOffice(World, H) : nullptr;
-		if (O && O->Tier == 2 && FindFactionOf(World, H) == INDEX_NONE) { Theirs += GovernedPopulation(World, H); }
+		const FOfficeDef* O = H != King ? XWOffices::GetOffice(World, H) : nullptr;
+		if (O && XWOffices::IsKingLevel(*O) && FindFactionOf(World, H) == INDEX_NONE) { Theirs += GovernedPopulation(World, H); }
 	}
 	return Ours / FMath::Max(1.0f, Theirs);
 }

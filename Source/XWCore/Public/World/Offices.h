@@ -4,131 +4,173 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "World/RegimeTypes.h"
 
 class FXWWorld;
 struct FBuildingDef;
 
 /**
  * ============================================================================
- * 政体的职位（主从三级；第 5 步 5f，2026-10-21 用户定；系统卡 LAND.Governor 王与城主、LAND.Government 政体）
+ * 官职（2.0 落地 B7，2026-11-09；取代政体的主从三级职位；系统卡 COURT/官爵与朋党）
  * ============================================================================
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 三级 | 一级一国一人（君主，关系网络的职守「君主」）；二级是一级的直属；三级是某位一级或二级各自的下属，每位上级最多几人看职位表 |
- * | 怎么存 | 二、三级：关系网络组织关系「职位种类 → 本国政体的组织」（种类 Id 就是职位 Id）；三级另有身份「侍奉」（下属 → 上级） |
- * | 城主 | 是交给某人的差事（职守「城主」）；一座城的政体加成看当城主那人的职位 |
- * | 加成 | 职位表的 `Effects`：城的条目给他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己；每条按 `~四维` 乘他那一项；换政体冷却里停掉 |
+ * | 官职表 | `Offices.csv`：属哪个机构、品（一品最高）、从品、名额、主事、文武；俸按品（`OfficeGrades.csv`） |
+ * | 怎么存 | 关系网络组织关系「官的 Id → 机构的组织」（`XWInstitutions`）；不挂机构的官（武官、总督、使节）→ 本国朝廷的组织。兼官就是几种都有 |
+ * | 谁任免 | 品 ≤ `Regime.KingGradeLine`（三品以上）与城主归王；其余归内政部的主事（没立就是王）。犹格之国王一级的事等临世（汇总第 31 条），托管时由规则替主角办 |
+ * | 主事空缺 | 同机构品最高的官照办例行事务（不算任命，用户 11-08） |
+ * | 告老 | 到 `Regime.RetireAge` 岁、或四维和降到一生最高的 `Regime.RetireAttrShare` 就告老（世界构造第七节的衰老） |
  */
-/** 换人当二、三级职位（玩家手动任命，第 5 步 5l） */
+/** 换人当一个官（玩家手动任命，第 5 步 5l） */
 enum class EReplaceOfficerResult : uint8
 {
 	Ok = 0,
-	NoOffice,      // 被换的人没有二、三级职位
+	NoOffice,      // 被换的人没有官职
 	BadPerson,     // 换上的人不是本国的成年凡人，或是君主，或就是他自己
-	NotInCity,     // 三级只能从上级所在的城里挑
+	NotInCity,     // （保留枚举值，现在不用）
 	Num
 };
 
 XWCORE_API const TCHAR* GetReplaceOfficerResultName(EReplaceOfficerResult Result);
 
-/** 王点名近臣、监察（第一版落地 L3d-3） */
+/** 王任命一个官 */
 enum class EAppointOfficeResult : uint8
 {
 	Ok = 0,
-	NoOffice,      // 现在的政体没有这个王点名的职位
-	Locked,        // 解锁它的星还没点亮
+	NoOffice,      // 没有这个官
+	Locked,        // 它的机构还没立
 	Full,          // 人满了
-	BadPerson,     // 不是本国的成年凡人、是王，或已经是这个职位
-	NotInCapital,  // 近臣只能是首都里的人
+	BadPerson,     // 不是本国的成年凡人、是王，或已经是这个官
+	NotInCapital,  // （保留枚举值，现在不用）
 	Num
 };
 
 XWCORE_API const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result);
 
+/** 文武（`Offices.csv` 的 Line） */
+enum class EOfficeLine : uint8
+{
+	Civil = 0,
+	Military,
+	Governor,
+	Envoy,
+	Num
+};
+
+XWCORE_API const TCHAR* GetOfficeLineId(EOfficeLine Line);
+
+/** 官职表的一行 */
+struct FOfficeDef
+{
+	FName Id;
+	/** 属哪个机构；NAME_None = 不挂机构（武官、总督、使节） */
+	FName Institution;
+	/** 品：一品最高、数字越小越高；10 = 未入流 */
+	int32 Grade = 9;
+	bool bJunior = false;
+	/** 最多几人；`SeatsPerCity` 每座非首都非封地的城一人；`SeatsPerCiv` 每个认识了、没在打仗的国一人；0 = 不开 */
+	int32 Seats = 1;
+	bool bHead = false;
+	EOfficeLine Line = EOfficeLine::Civil;
+	/** 文字表 `Offices.<Id>.Name` */
+	FString DisplayName;
+
+	static constexpr int32 SeatsPerCity = -1;
+	static constexpr int32 SeatsPerCiv = -2;
+};
+
+/** 品级俸（`OfficeGrades.csv`，每年） */
+struct FOfficeGradeDef
+{
+	int32 Grade = 0;
+	float Gold = 0.0f;
+	float Divinity = 0.0f;
+};
+
 namespace XWOffices
 {
-	/** 王位没人接（没有储君、本国没有成年子女与兄弟姐妹）时找别国的联姻血脉（外交的盟约登记，职位不回头调它，第一版落地 L7a）；找到的人已入了这一国的籍 */
+	/** 王位没人接时找别国的联姻血脉（外交的盟约登记，第一版落地 L7a）；B7-7 四种继承落地时删 */
 	using FForeignHeirPicker = FPersonHandle (*)(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing);
 	XWCORE_API void SetForeignHeirPicker(FForeignHeirPicker Picker);
 }
 
 namespace XWOffices
 {
-	/** 这个人现在的职位（只认现在的政体；君主是一级）；没有返回 nullptr */
-	XWCORE_API const FRegimeOfficeDef* GetOffice(const FXWWorld& World, FPersonHandle Person);
+	// --- 表 ---
 
-	/** 三级的上级；不是三级返回空 */
-	XWCORE_API FPersonHandle GetSuperior(const FXWWorld& World, FPersonHandle Person);
+	XWCORE_API const TArray<FOfficeDef>& GetAll();
+	XWCORE_API const FOfficeDef* Find(FName Office);
+	XWCORE_API const FOfficeGradeDef* FindGrade(int32 Grade);
 
-	/** 某人的三级下属（活着、同一文明、本国现在政体的职位），名单序 */
-	XWCORE_API void GetSubordinates(const FXWWorld& World, FPersonHandle Superior, TArray<FPersonHandle>& Out);
+	// --- 谁当什么 ---
 
-	/** 这个文明里现在当某个二、三级职位的人，名单序 */
+	/** 这个人品最高的官（活着、有国籍）；没有返回 nullptr */
+	XWCORE_API const FOfficeDef* GetOffice(const FXWWorld& World, FPersonHandle Person);
+	/** 这个人的全部官（兼官），表序 */
+	XWCORE_API void GetOffices(const FXWWorld& World, FPersonHandle Person, TArray<const FOfficeDef*>& Out);
+	XWCORE_API bool HoldsOffice(const FXWWorld& World, FPersonHandle Person, FName Office);
+	/** 他在不在这个机构当官（任一个官） */
+	XWCORE_API bool ServesIn(const FXWWorld& World, FPersonHandle Person, FName Institution);
+	/** 品 ≤ `Regime.KingGradeLine` 的官（王任免的那几级） */
+	XWCORE_API bool IsHighOfficial(const FXWWorld& World, FPersonHandle Person);
+	/** 这个文明里现在当某个官的人（活着），名单序 */
 	XWCORE_API void GetHolders(const FXWWorld& World, FCivilizationHandle Civ, FName Office, TArray<FPersonHandle>& Out);
+	/** 某机构现在办事的人：主事；主事空缺时同机构品最高的官（用户 11-08）；机构没立或没人返回空 */
+	XWCORE_API FPersonHandle GetHead(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
+	/** 这个官在本国最多几人（City、Civ 名额按现在的城、国算） */
+	XWCORE_API int32 GetSeatLimit(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office);
+	/** 这个官在本国开了没有：它的机构立了（不挂机构的一直开着） */
+	XWCORE_API bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office);
+	/** 这个官归不归王任免（品 ≤ 线、总督） */
+	XWCORE_API bool IsKingLevel(const FOfficeDef& Office);
+	/** 王一级的决定现在能不能当场做：别国的王每年当场定；犹格之国要等临世（汇总第 31 条），托管时由规则替主角办 */
+	XWCORE_API bool KingDecidesNow(const FXWWorld& World, FCivilizationHandle Civ);
 
-	/**
-	 * 任命现在政体的一个二、三级职位：撤掉他原来的职位；三级要给上级（上级要是那几种职位之一，人数没满）。
-	 * 失败（不是现在政体的职位、没有组织、上级不对或满了）返回 false
-	 */
-	XWCORE_API bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FPersonHandle Superior, FName Reason);
+	// --- 任免 ---
 
-	/**
-	 * 玩家手动任命（5l，用户定不设限制）：New 接过 Old 的二、三级职位——同一个上级；二级的下属、诸侯国一起交给他；
-	 * Old 管着城的，New 迁进去当城主。Old 撤职留在城里。三级只能从上级所在的城里挑
-	 */
+	/** 任命一个官（兼官：不撤他原来的）：机构立了、名额没满、本国成年凡人、不是王 */
+	XWCORE_API bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason);
+	/** 撤掉他的全部官 */
+	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);
+	/** 撤掉他的某一个官 */
+	XWCORE_API void DismissFrom(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason);
+	/** 贬斥（敕令「降职」、准了的弹劾）：撤他品最高的那个官；是总督的连城主之位一起撤 */
+	XWCORE_API void Demote(FXWWorld& World, FPersonHandle Person, FName Reason);
+
+	/** 玩家手动任命：New 接过 Old 品最高的那个官（Old 是总督的，New 迁进去当城主） */
 	XWCORE_API EReplaceOfficerResult CanReplace(const FXWWorld& World, FPersonHandle Old, FPersonHandle New);
 	XWCORE_API EReplaceOfficerResult Replace(FXWWorld& World, FPersonHandle Old, FPersonHandle New);
 
-	// --- 职能（第一版落地 L3d-3）---
-
-	/** 他现在的职位有没有这种职能（Governor / General / Envoy / Intimate / Censor / Advisor / Council） */
-	XWCORE_API bool HasFunction(const FXWWorld& World, FPersonHandle Person, FName Function);
-
-	/** 这个职位在本国开了没有（解锁它的星点亮了；没写解锁的一直开着） */
-	XWCORE_API bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeOfficeDef& Office);
-
-	/** 王点名近臣、监察：政体有这个王点名的职位、解锁了、没满，他是本国成年凡人（近臣要在首都） */
+	/** 王任命一个官（敕令「任命」） */
 	XWCORE_API EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
 	XWCORE_API EAppointOfficeResult AppointOffice(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
 
-	/** 敕令「分封」（第一版落地 L3d-2）：封建政体下，王点名把本国一座城（不是首都、不在诸侯国里）封给本国一个成年人（不是王、还没有诸侯国），建诸侯国、他迁进去当城主 */
+	// --- 封地（B7-5 换成爵） ---
+
+	/** 敕令「封爵与封地」：王把本国一座城（不是首都、不在封地里）封给本国一个成年人（不是王、还没有封地），他迁进去当城主 */
 	XWCORE_API bool CanEnfeoffTo(const FXWWorld& World, FCityHandle City, FPersonHandle Lord);
 	XWCORE_API bool EnfeoffTo(FXWWorld& World, FCityHandle City, FPersonHandle Lord);
+	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
+	XWCORE_API bool IsFiefSeat(const FXWWorld& World, FCityHandle City);
 
-	/** 立储（第一版落地 L3d-5，用户定 N4 甲）：王立本国一个成年人为储君（一国一位，前任撤掉）；各政体有储君先由储君接位 */
+	/** 立储（B7-7 四种继承落地时删） */
 	XWCORE_API bool CanNameHeir(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 	XWCORE_API bool NameHeir(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 
-	/** 撤掉他的二、三级职位（含侍奉关系） */
-	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);
-	/** 贬斥（敕令「贬斥」、准了的弹劾）：撤职位；长老、元老、家主这几种管城的一并撤城主之位，城里按政体重新挑（L9c 朝政节奏） */
-	XWCORE_API void Demote(FXWWorld& World, FPersonHandle Person, FName Reason);
+	// --- 每回合、每年 ---
 
-	/** 一座城的某个效果里，职位给的那一份（点数；只给照料里「政体」一项分开显示，合计照常读骨架） */
-	XWCORE_API float GetSeatEffect(FCityHandle City, FName Effect, const FXWWorld& World);
-
-	// --- 产生方式（5g，远古两个政体；古典的 5i）---
-
-	/**
-	 * 每回合（补城主之后）：城主的职位对上——长老议事制的城主没有长老职位就补上；禅让制首都以外的城由君王派武将或谋臣去当城主
-	 * （攻下的、从别的政体换过来的都算，原来的城主留在城里当普通人）；不再管城的武将、谋臣撤职
-	 */
+	/** 每回合（立机构之后）：被接替的旧机构的官转到新机构；在任的非首都城主没有总督之职的补上（封君除外）；不再管城的总督撤职 */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
-	/** 每年年头：禅让制定储君、到岁数让位；三级按上级补满 */
+	/** 每年：告老；补空缺（王一级的由王，其余由内政部；犹格之国王一级的等临世） */
 	XWCORE_API void TickYear(FXWWorld& World);
 
-	/** 城要被攻下之前调：管这座城的武将、谋臣回本国首都，不跟着城走（二级撤职）；这座城从诸侯国里拿掉（5g、5i） */
+	/** 城要被攻下之前调：管这座城的总督回本国首都、撤职；这座城从封地里拿掉 */
 	XWCORE_API void OnCityLost(FXWWorld& World, FCityHandle City);
 
-	/** 这座城是不是封地主城（城主是分封或世袭来的）：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
-	XWCORE_API bool IsFiefSeat(const FXWWorld& World, FCityHandle City);
+	/** 当官的人（一人一事：当官就是他今年的工作，不耕地，世界构造第十一节第 4 条）；总督不算（住在他管的城里照旧干活，B7 实现时定） */
+	XWCORE_API void GetSeated(const FXWWorld& World, TSet<FPersonHandle>& Out);
 
-	/** 世袭贵族制：派去建城的人从这座城家主的成年子女里挑（建好后他当新城的家主，5i 用户定）；不是世袭贵族制或没有合适的返回空 */
-	XWCORE_API FPersonHandle PickSettler(const FXWWorld& World, FCityHandle From);
-
-	/** 城刚被攻下之后调：封建里诸侯王（或他的武将谋臣）攻下的城归他的诸侯国（5i） */
+	/** 城刚被攻下之后调：封君攻下的城归他的封地 */
 	XWCORE_API void OnCityCaptured(FXWWorld& World, FCityHandle City, FPersonHandle Attacker);
 }

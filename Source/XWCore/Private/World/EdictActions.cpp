@@ -78,8 +78,8 @@ namespace
 		if (!C) { return; }
 		for (FPersonHandle H : C->People)
 		{
-			const FRegimeOfficeDef* Office = H != Except && World.GetEntities().FindPerson(H) ? XWOffices::GetOffice(World, H) : nullptr;
-			if (Office && Office->Tier == 2) { Out.Add(H); }
+			const FOfficeDef* Office = H != Except && World.GetEntities().FindPerson(H) ? XWOffices::GetOffice(World, H) : nullptr;
+			if (Office && XWOffices::IsKingLevel(*Office)) { Out.Add(H); }
 		}
 	}
 
@@ -369,8 +369,8 @@ namespace
 			if (Id == TEXT("Unfavor") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotFavorite"), TEXT("Command.EdictNotFavorite")); }
 			if (Id == TEXT("Demote"))
 			{
-				const FRegimeOfficeDef* Office = XWOffices::GetOffice(World, C.Target);
-				if (!Office || Office->Tier < 2) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
+				const FOfficeDef* Office = XWOffices::GetOffice(World, C.Target);
+				if (!Office) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
 			}
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
 			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
@@ -481,8 +481,8 @@ namespace
 		if (Def.Id == TEXT("Honeytrap"))   // 美人计（L6）：别国的王或二级职位的人，要被承办人吸引
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
-			const FRegimeOfficeDef* Office = T ? XWOffices::GetOffice(World, C.Target) : nullptr;
-			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || !(World.GetRulerOf(T->Civilization) == C.Target || (Office && Office->Tier <= 2))) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			const FOfficeDef* Office = T ? XWOffices::GetOffice(World, C.Target) : nullptr;
+			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || !(World.GetRulerOf(T->Civilization) == C.Target || (Office && XWOffices::IsKingLevel(*Office)))) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 			if (!XWBonds::IsAttracted(World, C.Target, C.Actor)) { return Fail(TEXT("NotAttracted"), TEXT("Command.EdictNotAttracted")); }
 		}
 		if (Def.Id == TEXT("Hostage"))   // 以情为质（L6）：他最在乎的人在本国城里
@@ -825,7 +825,7 @@ namespace
 		const float Eager = FMath::Clamp(1.0f + (R.Grace - R.Hate) / FMath::Max(1.0f, Pa.EagerDivisor), Pa.EagerMin, Pa.EagerMax);
 		if (!FMath::IsNearlyEqual(Eager, 1.0f)) { Add(TEXT("Eagerness"), TEXT("Eagerness"), (Eager - 1.0f) * 100.0f); }   // 走样：恩少恨多就不卖力
 		if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(Target.Person))) { Add(TEXT("Favorite"), TEXT("Favorite"), Pa.FavoriteProgressPct); }   // 宠臣
-		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::HasFunction(World, Target.Person, TEXT("Censor"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 监察办巡查、监视（L3d-3）
+		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::ServesIn(World, Target.Person, TEXT("Inst.Audit"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 审计院的官办巡察、监视（原监察，2.0 落地 B7）
 		if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT("Grant"), TEXT("Divinity"), 10.0f * E->GrantDivinity / Pa.TrainingDivinityStep); }   // 历练：授权的神性加快
 		const FEdictDef* Def = Find(E->Goal.ToString().StartsWith(TEXT("Scandal.")) ? FName(TEXT("Scandal")) : E->Goal);
 		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：只在首都，本国所有人对外、密谕推得更远（2.0 落地 B5：原从有使馆的城出发的人）

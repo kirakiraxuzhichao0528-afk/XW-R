@@ -191,16 +191,10 @@ namespace
 		Out.Reset();
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (Kind == ERegimeReview::ChurchVeto) { return; }   // 教会 2026-11-08 删（D2-6）：没有审的人
-		const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-		if (!Regime) { return; }
-		TArray<const FRegimeOfficeDef*> Offices;
-		XWRegime::GetOffices(Regime->Id, Offices);
-		for (const FRegimeOfficeDef* O : Offices)
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())   // 2.0 落地 B7：审的人是三品以上的官（过审投票 C1 删）
 		{
-			if (!O || !O->Functions.Contains(TEXT("Council"))) { continue; }
-			TArray<FPersonHandle> Holders;
-			XWOffices::GetHolders(World, Civ, O->Office, Holders);
-			for (FPersonHandle H : Holders) { if (H != King && World.GetEntities().FindPerson(H)) { Out.AddUnique(H); } }
+			if (H != King && XWOffices::IsHighOfficial(World, H)) { Out.AddUnique(H); }
 		}
 		Out.Sort();
 	}
@@ -287,8 +281,8 @@ bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& 
 	if (Def.Review == EEdictReview::Yes) { return true; }
 	if (Def.Review == EEdictReview::HighOffice)
 	{
-		const FRegimeOfficeDef* Office = XWOffices::GetOffice(World, Command.Target);
-		return Office && Office->Tier <= 2;
+		const FOfficeDef* Office = XWOffices::GetOffice(World, Command.Target);
+		return Office && XWOffices::IsKingLevel(*Office);
 	}
 	return false;
 }

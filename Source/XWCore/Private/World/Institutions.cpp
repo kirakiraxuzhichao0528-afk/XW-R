@@ -1,0 +1,170 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Institutions.h"
+
+#include "Core/XWData.h"
+#include "Core/XWText.h"
+#include "Entity/EntityRegistry.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
+#include "World/Chronicle.h"
+#include "World/Network.h"
+#include "World/Regime.h"
+#include "World/XWWorld.h"
+
+namespace XWInstitutions
+{
+
+namespace
+{
+	const TCHAR* OrganOfKind = TEXT("OrganOf");
+
+	TArray<FInstitutionDef>& Rows() { static TArray<FInstitutionDef> A; return A; }
+	bool& Loaded() { static bool b = false; return b; }
+
+	void Load(TArray<FString>& OutErrors)
+	{
+		TArray<FInstitutionDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("Institutions.csv"), { TEXT("Id"), TEXT("Tier"), TEXT("Unlock"), TEXT("Line"), TEXT("Replaces"), TEXT("CourtOnly"), TEXT("PolicySlots"), TEXT("CentralizationAdd"), TEXT("CourtSegment") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FInstitutionDef& D = Out.AddDefaulted_GetRef();
+				D.Id = FName(T.Get(Row, T.FindColumn(TEXT("Id"))));
+				D.Tier = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("Tier"))));
+				D.Unlock = FName(T.Get(Row, T.FindColumn(TEXT("Unlock"))));
+				D.Line = FName(T.Get(Row, T.FindColumn(TEXT("Line"))));
+				TArray<FString> Items;
+				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Replaces"))), Items);
+				for (const FString& I : Items) { D.Replaces.Add(FName(I.TrimStartAndEnd())); }
+				D.bCourtOnly = T.Get(Row, T.FindColumn(TEXT("CourtOnly"))) == TEXT("Yes");
+				D.PolicySlots = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("PolicySlots"))));
+				D.CentralizationAdd = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("CentralizationAdd"))));
+				Items.Reset();
+				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("CourtSegment"))), Items);
+				for (const FString& I : Items) { D.CourtSegments.Add(FName(I.TrimStartAndEnd())); }
+				D.DisplayName = XWData::Text(TEXT("Institutions"), D.Id.ToString(), TEXT("Name"), &OutErrors);
+				if (D.Id.IsNone() || D.Unlock.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" missing Id or Unlock")); }
+			}
+			for (const FInstitutionDef& D : Out)
+			{
+				for (FName R : D.Replaces) { if (!Out.ContainsByPredicate([R](const FInstitutionDef& X) { return X.Id == R; })) { OutErrors.Add(FString::Printf(TEXT("Institutions.csv: %s replaces unknown %s"), *D.Id.ToString(), *R.ToString())); } }
+			}
+		}
+		Rows() = MoveTemp(Out);
+		Loaded() = true;
+	}
+
+	FXWDataTableRegistrar GTable(TEXT("Institutions"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	bool UnlockExists(FName Id) { return GetAll().ContainsByPredicate([Id](const FInstitutionDef& D) { return D.Unlock == Id; }); }
+	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Institution, &UnlockExists);   // 星上的机构解锁要对得上表
+
+	FXWTextRefreshRegistrar GText([]() { for (FInstitutionDef& D : Rows()) { D.DisplayName = XWData::Text(TEXT("Institutions"), D.Id.ToString(), TEXT("Name")); } });
+
+	void Ensure()
+	{
+		if (!Loaded()) { TArray<FString> E; Load(E); XWData::LogErrors(TEXT("Institutions"), E); }
+	}
+
+	/** 哪个立着的机构接替了它（没有返回 nullptr） */
+	const FInstitutionDef* SupersededBy(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
+	{
+		for (const FInstitutionDef& D : GetAll())
+		{
+			if (D.Replaces.Contains(Id) && IsFounded(World, Civ, D.Id)) { return &D; }
+		}
+		return nullptr;
+	}
+
+}
+
+const TArray<FInstitutionDef>& GetAll()
+{
+	Ensure();
+	return Rows();
+}
+
+const FInstitutionDef* Find(FName Id)
+{
+	return GetAll().FindByPredicate([Id](const FInstitutionDef& D) { return D.Id == Id; });
+}
+
+int32 GetOrganization(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
+{
+	return XWRegime::GetOrganization(World, Civ, Institution);
+}
+
+bool IsFounded(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
+{
+	return GetOrganization(World, Civ, Institution) != INDEX_NONE;
+}
+
+bool WasFounded(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
+{
+	return IsFounded(World, Civ, Institution) || SupersededBy(World, Civ, Institution) != nullptr;
+}
+
+bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FInstitutionDef& Def)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	return C && XWProgress::IsUnlocked(EUnlockType::Institution, Def.Unlock, C->Progress, World.GetTrees());
+}
+
+bool Found(FXWWorld& World, FCivilizationHandle Civ, FName Institution, FName Reason)
+{
+	const FInstitutionDef* Def = Find(Institution);
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!Def || !C || IsFounded(World, Civ, Institution) || SupersededBy(World, Civ, Institution)) { return false; }
+	const FString Name = XWText::Fmt(TEXT("Institutions.OrgName"), TEXT("Civ"), FText::FromString(C->Name), TEXT("Inst"), FText::FromString(Def->DisplayName));
+	const FNetNode Org = XWNetwork::CreateOrganization(World, Institution, Name, World.GetRulerOf(Civ));
+	XWNetwork::SetLabel(World, Org, OrganOfKind, FNetNode::Of(Civ), true, Reason);
+	FString OldNames;
+	for (FName R : Def->Replaces)
+	{
+		const int32 OldOrg = GetOrganization(World, Civ, R);
+		if (OldOrg == INDEX_NONE) { continue; }
+		if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, FNetNode::OfOrganization(OldOrg))) { O->bEnded = true; }
+		if (const FInstitutionDef* RD = Find(R)) { OldNames += (OldNames.IsEmpty() ? TEXT("") : XWText::Str(TEXT("Common.ListSep"))) + RD->DisplayName; }
+	}
+	FChronicleEntry Entry;
+	Entry.Kind = EChronicleKind::InstitutionFounded;
+	Entry.Civ = Civ;
+	Entry.Id = Institution;
+	Entry.OtherName = Def->DisplayName;
+	Entry.SubjectName = OldNames;
+	Entry.Count = OldNames.IsEmpty() ? 0 : 1;
+	XWChronicle::Note(World, MoveTemp(Entry));
+	return true;
+}
+
+float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	float Total = World.RegimeParams.BaseCentralization;
+	for (const FInstitutionDef& D : GetAll()) { if (WasFounded(World, Civ, D.Id)) { Total += D.CentralizationAdd; } }
+	return FMath::Clamp(Total, 0.0f, 1.0f);
+}
+
+int32 GetExtraPolicySlots(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	int32 Total = 0;
+	for (const FInstitutionDef& D : GetAll()) { if (WasFounded(World, Civ, D.Id)) { Total += D.PolicySlots; } }
+	return Total;
+}
+
+void TickTurn(FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
+	for (FCivilizationHandle Civ : Civs)
+	{
+		if (!World.GetCities().GetCapitalOf(Civ).IsSet()) { continue; }   // 还没建国（没有首都）
+		XWRegime::EnsureOrganization(World, Civ);   // 不挂机构的官（武官、总督、使节）挂在本国朝廷上
+		for (const FInstitutionDef& D : GetAll())   // 表序：低阶先立，接替关系才对
+		{
+			if (!IsFounded(World, Civ, D.Id) && IsUnlocked(World, Civ, D) && !SupersededBy(World, Civ, D.Id)) { Found(World, Civ, D.Id, TEXT("BureauBuilt")); }
+		}
+	}
+}
+
+} // namespace XWInstitutions

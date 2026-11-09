@@ -61,9 +61,9 @@ namespace
 			if (H == Target || !P.IsStanding() || P.IsMonster() || Out.Num() >= AP().MaxGuards) { return; }
 			const bool bNear = In.IsSet() ? World.GetCities().GetCityOf(H) == In : (P.IsOnMap() && World.GetGrid().GetDistance(P.TileIndex, Tile) <= 1);
 			if (!bNear) { return; }
-			const FRegimeOfficeDef* Office = P.Civilization == T->Civilization ? XWOffices::GetOffice(World, H) : nullptr;
+			const FOfficeDef* Office = P.Civilization == T->Civilization ? XWOffices::GetOffice(World, H) : nullptr;
 			const bool bBond = XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("SwornSibling"), FNetNode::Of(Target)) || XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Soulmate"), FNetNode::Of(Target));
-			if ((Office && Office->Tier <= 2) || bBond) { Out.Add(H); }
+			if ((Office && XWOffices::IsKingLevel(*Office)) || bBond) { Out.Add(H); }
 		});
 	}
 

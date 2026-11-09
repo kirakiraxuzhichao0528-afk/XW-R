@@ -79,63 +79,6 @@ struct FRegimeDef
 	FString Summary;
 };
 
-/** 职位管不管城（5f）：一级管首都，二级里管城的那几种管派给他的城 */
-enum class EOfficeGoverns : uint8
-{
-	None = 0,   // 不管城
-	Capital,    // 首都（一级）
-	City,       // 派给他的那座城
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetOfficeGovernsId(EOfficeGoverns Governs);
-
-/** 职位怎么产生（5f 立名目，5g 起按体制落实） */
-enum class EOfficePick : uint8
-{
-	Legacy = 0,   // 沿用旧规则：城里智力 + 力量最高的人（古典政体 5i 前）
-	Capital,      // 首都城主就是（一级）
-	Election,     // 选举（长老）
-	Abdication,   // 禅让（君王）
-	Monarch,      // 君主任命（武将、谋臣）
-	Superior,     // 上级自己挑（三级）
-	Hereditary,   // 世袭：上一任最年长的成年子女（封建君王，5i）
-	Enfeoff,      // 分封：攻下的城由君王封给一位诸侯王（封建，5i）
-	Church,       // 教会选（神授君主，5i 用户定；5j 接上教会前照世袭）
-	ConsulElection, // 元老院推举执政官，每几年改选（选举议会，5i）
-	Lineage,      // 家主世袭：最年长的成年子女，没有就家族里最年长的成年人（世袭贵族，5i）
-	King,         // 王点名（近臣、监察，第一版落地 L3d-3）：规则兜底的王每年自己补，玩家下敕令点名
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetOfficePickId(EOfficePick Pick);
-
-/** 职位表的一行（`RegimeOffices.csv`；5f 改成主从三级） */
-struct FRegimeOfficeDef
-{
-	FName Regime;
-	FName Office;
-	/** 第几级：一级一国一人（君主），二级是一级的直属，三级是某位一级或二级各自的下属 */
-	int32 Tier = 1;
-	/** 上级可以是哪些职位（三级填；一级、二级空着，二级的上级就是君主） */
-	TArray<FName> Under;
-	/** 每位上级最多几人（三级用，用户定 3）；0 = 不限 */
-	int32 PerSuperior = 0;
-	EOfficeGoverns Governs = EOfficeGoverns::None;
-	/** 加成（效果骨架条目，可带 `~四维`）：城的条目作用到他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己 */
-	TArray<FModifierEntry> Effects;
-	EOfficePick Pick = EOfficePick::Legacy;
-	/** 职能（第一版落地 L3d-3）：Governor 城主 · General 将领 · Envoy 使节 · Intimate 近臣 · Censor 监察 · Advisor 谋士 · Council 审议 */
-	TArray<FName> Functions;
-	/** 一国最多几人（0 = 不限）；解锁它的星（星位图 type Other 的 id，NAME_None = 不卡） */
-	int32 Max = 0;
-	FName Unlock;
-
-	/** 文字表 `Offices.<Office>.Name` */
-	FString DisplayName;
-};
 
 
 /** 立着的一条国策（第一版落地 L3d-2）：Id 与立的回合（撤要满最短年限） */
@@ -183,4 +126,11 @@ struct FRegimeParams
 	float PartitionGratitude = 5.0f;
 	/** 主角的文明：执政官改选改成信任投票，没过掉几点名分（不换人，第一版落地 L3d-1） */
 	float ConfidenceLegitimacy = 10.0f;
+	/** 官职与机构（2.0 落地 B7）：品 ≤ 这个由王任免；岁数到寿命的这么多就告老；一个机构都没立时的集权；开局几个国策槽 */
+	int32 KingGradeLine;
+	float RetireLifeShare;
+	float BaseCentralization;
+	int32 PolicyBaseSlots;
+	/** 补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（人少的时候不把干活的人都拉去当官；占位） */
+	float OfficialShare;
 };

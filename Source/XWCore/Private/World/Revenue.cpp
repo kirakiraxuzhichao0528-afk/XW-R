@@ -246,7 +246,8 @@ float GetGraftRate(const FXWWorld& World, FPersonHandle Governor)
 	bool bCensor = false;
 	if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
 	{
-		for (FPersonHandle H : C->People) { if (H != Governor && XWOffices::HasFunction(World, H, TEXT("Censor"))) { bCensor = true; break; } }
+		const FPersonHandle Auditor = XWOffices::GetHead(World, Civ, TEXT("Inst.Audit"));   // 本国审计院有人办事（原监察，2.0 落地 B7）
+		bCensor = C != nullptr && Auditor.IsSet() && Auditor != Governor;
 	}
 	const bool bLeverage = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Governor));
 	const float Grace = King.IsSet() ? XWAuthority::GetRegard(World, Governor, King).Grace : 0.0f;
@@ -264,10 +265,10 @@ float GetSalary(const FXWWorld& World, FPersonHandle Person)
 	if (!P || P->IsMonster() || !P->Civilization.IsSet() || Person == World.GetRulerOf(P->Civilization)) { return 0.0f; }
 	if (const int32* Until = World.Revenue.DockedUntil.Find(Person); Until && World.GetCurrentTurn() < *Until) { return 0.0f; }   // 罚俸中
 	const FRevenueParams& Pa = Params();
-	const FRegimeOfficeDef* O = XWOffices::GetOffice(World, Person);
+	const FOfficeDef* O = XWOffices::GetOffice(World, Person);   // B7-6 换成按品、国库发
 	float Base = 0.0f;
-	if (O && O->Tier == 3) { Base = Pa.SalaryRetainer; }
-	if ((O && O->Tier == 2) || XWGovernor::GetGovernor(World, HomeOf(World, Person)) == Person) { Base = Pa.SalaryOfficial; }
+	if (O) { Base = Pa.SalaryRetainer; }
+	if ((O && XWOffices::IsKingLevel(*O)) || XWGovernor::GetGovernor(World, HomeOf(World, Person)) == Person) { Base = Pa.SalaryOfficial; }
 	if (Base <= 0.0f) { return 0.0f; }
 	return Base * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("SalaryPct")).Percent / 100.0f);   // 养廉 ×2
 }

@@ -25,18 +25,13 @@ namespace XWRegime
 
 	XWCORE_API const TArray<FRegimeDef>& GetAll();
 	XWCORE_API const FRegimeDef* Find(FName Id);
-	/** 这个体制这个座位的职位；没有返回 nullptr */
-	/** 这个体制的某个职位；没有返回 nullptr */
-	XWCORE_API const FRegimeOfficeDef* FindOffice(FName Regime, FName Office);
-	/** 这个体制的全部职位，表序（一级在前） */
-	XWCORE_API void GetOffices(FName Regime, TArray<const FRegimeOfficeDef*>& Out);
 
 	// --- 读 ---
 
 	/** 现在的体制：各国都是表里那唯一一套（2.0 落地 D2-7）；文明不存在返回 nullptr */
 	XWCORE_API const FRegimeDef* GetCurrent(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
 
-	/** 政体维度（第一版落地 L3d-1）：国策槽几个（政体表 + 王庭楼的 `PolicySlots`）、谋划同时能开几个（政体表 + `SchemeSlots`，主角主教以上的那一个在敕令里加）、集权 0 ~ 1；没有政体看 Params */
+	/** 政体维度（第一版落地 L3d-1）：国策槽几个（Params 的 `Regime.PolicyBaseSlots` + 立过的机构各加的 + 效果 `PolicySlots`，2.0 落地 B7）、谋划同时能开几个（政体表 + `SchemeSlots`，主角主教以上的那一个在敕令里加）、集权 0 ~ 1；没有政体看 Params */
 	XWCORE_API int32 GetPolicySlots(const FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API int32 GetSchemeSlots(const FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ);

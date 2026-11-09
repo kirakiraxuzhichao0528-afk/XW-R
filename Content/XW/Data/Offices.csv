@@ -1,0 +1,60 @@
+﻿# 官职（2.0 落地 B7-1，2026-11-09，取代 RegimeOffices.csv；卡 COURT/官爵与朋党）。一行一个官；名字在文字表 Data.csv 的 Offices.<Id>.Name；官职是关系网络的一种关系（人 → 机构的组织），种类 Id 就是官的 Id
+# Institution：属哪个机构（Institutions.csv）；空 = 不挂机构、开局就有（武官、总督、使节），挂在本国朝廷的组织上；机构被接替时这一机构的官转到接替者同一位置的官
+# Grade：品，一品最高、数字越小越高（10 = 未入流）；Junior：Yes = 从品（俸照正品）；Head：Yes = 主事（案的负责人、机构办事的人）；主事空缺时同机构品最高的官照办例行事务（用户 11-08）
+# Seats：最多几人；City = 每座非首都、不是封地的城一人；Civ = 每个认识了、没在打仗的国一人；0 = 有官名、不开位子
+# Line：Civil 文 · Military 武 · Governor 总督 · Envoy 使节；任免：品 ≤ Params 的 Offices.KingGradeLine 归王（犹格之国等临世），其余归内政部（没立就是王）
+Id,Institution,Grade,Junior,Seats,Head,Line
+Office.LordChamberlain,Inst.Chamberlain,4,,1,Yes,Civil
+Office.CourtSecretary,Inst.Chamberlain,4,Yes,1,,Civil
+Office.CountingClerk,Inst.CountingHouse,10,,2,Yes,Civil
+Office.ChapelMaster,Inst.ChapelRoyal,3,,1,Yes,Civil
+Office.ChapelDeputy,Inst.ChapelRoyal,4,,1,,Civil
+Office.FirstSenator,Inst.Senate,1,,1,Yes,Civil
+Office.Senator,Inst.Senate,1,Yes,2,,Civil
+Office.Scrivener,Inst.Chancery,7,Yes,2,Yes,Civil
+Office.LordPrivySeal,Inst.PrivySeal,7,,1,Yes,Civil
+Office.SealOfficer,Inst.PrivySeal,7,Yes,2,,Civil
+Office.Interior.Minister,Inst.Interior,2,,1,Yes,Civil
+Office.Interior.Vice,Inst.Interior,3,,1,,Civil
+Office.Interior.Director,Inst.Interior,5,,1,,Civil
+Office.Interior.DeputyDirector,Inst.Interior,5,Yes,0,,Civil
+Office.Interior.Officer,Inst.Interior,6,,1,,Civil
+Office.Treasury.Minister,Inst.Treasury,2,,1,Yes,Civil
+Office.Treasury.Vice,Inst.Treasury,3,,1,,Civil
+Office.Treasury.Director,Inst.Treasury,5,,1,,Civil
+Office.Treasury.DeputyDirector,Inst.Treasury,5,Yes,0,,Civil
+Office.Treasury.Officer,Inst.Treasury,6,,1,,Civil
+Office.ForeignFaith.Minister,Inst.ForeignFaith,2,,1,Yes,Civil
+Office.ForeignFaith.Vice,Inst.ForeignFaith,3,,1,,Civil
+Office.ForeignFaith.Director,Inst.ForeignFaith,5,,1,,Civil
+Office.ForeignFaith.DeputyDirector,Inst.ForeignFaith,5,Yes,0,,Civil
+Office.ForeignFaith.Officer,Inst.ForeignFaith,6,,1,,Civil
+Office.War.Minister,Inst.War,2,,1,Yes,Civil
+Office.War.Vice,Inst.War,3,,1,,Civil
+Office.War.Director,Inst.War,5,,1,,Civil
+Office.War.DeputyDirector,Inst.War,5,Yes,0,,Civil
+Office.War.Officer,Inst.War,6,,1,,Civil
+Office.Works.Minister,Inst.Works,2,,1,Yes,Civil
+Office.Works.Vice,Inst.Works,3,,1,,Civil
+Office.Works.Director,Inst.Works,5,,1,,Civil
+Office.Works.DeputyDirector,Inst.Works,5,Yes,0,,Civil
+Office.Works.Officer,Inst.Works,6,,1,,Civil
+Office.Justice.Minister,Inst.Justice,2,,1,Yes,Civil
+Office.Justice.Vice,Inst.Justice,3,,1,,Civil
+Office.Justice.Director,Inst.Justice,5,,1,,Civil
+Office.Justice.DeputyDirector,Inst.Justice,5,Yes,0,,Civil
+Office.Justice.Officer,Inst.Justice,6,,1,,Civil
+Office.AuditorGeneral,Inst.Audit,2,,1,Yes,Civil
+Office.DeputyAuditor,Inst.Audit,3,,1,,Civil
+Office.Auditor,Inst.Audit,4,,1,,Civil
+Office.Inspector,Inst.Audit,7,,2,,Civil
+Office.GuardCommander,Inst.SecretGuard,3,,1,Yes,Civil
+Office.GuardVice,Inst.SecretGuard,3,Yes,1,,Civil
+Office.GuardCaptain,Inst.SecretGuard,4,,1,,Civil
+Office.ChiefMinister,Inst.PrivyCouncil,1,,1,Yes,Civil
+Office.PrivyCounsellor,Inst.PrivyCouncil,5,,2,,Civil
+Office.GrandMarshal,,1,,1,,Military
+Office.Marshal,,1,Yes,1,,Military
+Office.General,,2,,2,,Military
+Office.Governor,,4,,City,,Governor
+Office.Envoy,,5,,Civ,,Envoy
