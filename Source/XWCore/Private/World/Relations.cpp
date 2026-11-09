@@ -74,8 +74,8 @@ bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer,
 
 namespace
 {
-	/** 记账类在关系网络里是哪一种（种类表 RelationKinds.csv 的 Nation 行；剧情按正负分两种） */
-	FName OpinionKindOf(EOpinionSource Kind, bool bNegative)
+	/** 记账的来源在关系网络里记作哪个事由（2.0 落地 B8-1 起只记恩、怨两种，来源当事由） */
+	FName SourceIdOf(EOpinionSource Kind, bool bNegative)
 	{
 		switch (Kind)
 		{
@@ -106,34 +106,28 @@ namespace
 		}
 	}
 
-	/** 这一种算加还是算减（种类表的 Group：Grievance 算减） */
-	float OpinionSign(FName Kind)
-	{
-		const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
-		return Def && Def->Group == FName(TEXT("Grievance")) ? -1.0f : 1.0f;
-	}
+	const FName GoodwillKind(TEXT("Goodwill"));
+	const FName GrievanceKind(TEXT("Grievance"));
 }
 
 void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)
 {
 	if (!World.GetEntities().FindCivilization(From) || !Toward.IsSet() || From == Toward || Kind >= EOpinionSource::AtWar || Value == 0.0f) { return; }
-	const FName NetKind = OpinionKindOf(Kind, Value < 0.0f);
+	const FName NetKind = Value > 0.0f ? GoodwillKind : GrievanceKind;   // 好的记恩、坏的记怨（2.0 落地 B8-1）
 	const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
 	const float Now = XWNetwork::Get(World, Me, NetKind, Other);
-	const float Next = FMath::Clamp(Now + Value * OpinionSign(NetKind), 0.0f, World.DiplomacyParams.OpinionLimit);
-	if (Next != Now) { XWNetwork::Add(World, Me, NetKind, Other, Next - Now, NetKind); }   // 事由就是这一类
+	const float Next = FMath::Clamp(Now + FMath::Abs(Value), 0.0f, World.DiplomacyParams.OpinionLimit);
+	if (Next != Now) { XWNetwork::Add(World, Me, NetKind, Other, Next - Now, SourceIdOf(Kind, Value < 0.0f)); }   // 事由 = 来源
 }
 
-float GetOpinionRecord(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind)
+float GetGoodwill(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
 {
-	if (Kind >= EOpinionSource::AtWar) { return 0.0f; }
-	const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
-	if (Kind == EOpinionSource::Story)
-	{
-		return XWNetwork::Get(World, Me, TEXT("StoryGood"), Other) - XWNetwork::Get(World, Me, TEXT("StoryBad"), Other);
-	}
-	const FName NetKind = OpinionKindOf(Kind, false);
-	return XWNetwork::Get(World, Me, NetKind, Other) * OpinionSign(NetKind);
+	return XWNetwork::Get(World, FNetNode::Of(From), GoodwillKind, FNetNode::Of(Toward));
+}
+
+float GetGrievance(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
+{
+	return XWNetwork::Get(World, FNetNode::Of(From), GrievanceKind, FNetNode::Of(Toward));
 }
 
 } // namespace XWRelations

@@ -32,17 +32,8 @@ Terror,Mood,Mood,,Self,,,Yes,40,,Person
 Joy,Mood,Mood,,Self,,,Yes,40,,Person
 Despair,Mood,Mood,,Self,,,Yes,20,,Person
 # 国际关系（1g）：关系值的记账一类一种，Group Goodwill 算加、Grievance 算减；Friction 信仰摩擦；Met 认识（身份，1g-3）。回落由外交做（和平 / 戒备每回合留几成，交战不回落），这里不填
-WarOnUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-WarOnOthers,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-TookOurCities,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-MadePeace,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-TradedWithUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-BrokeDeal,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-DemandedFromUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-RejectedDemand,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-LiberatedOurCity,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-StoryGood,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-StoryBad,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Goodwill,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Grievance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 FaithFriction,Nation,Friction,,Civilization,,,Yes,,,Civilization
 Met,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
 # 血缘（2a）：孩子 → 父、母，只存这两条（兄弟姐妹、祖父母、子女都现推，World/Kin）；婚姻：配偶对称、排他（一夫一妻），离婚改前配偶，丧偶时活着的一方改亡配偶；政治联姻是这段婚姻的标记
@@ -127,9 +118,6 @@ Office.Envoy,Organization,Office,Yes,Organization,,,Yes,,,Person
 Discontent,Asset,State,,Civilization,,,Yes,,,Organization
 Fondness,Interest,Taste,,Interest,,,Yes,,,Person
 Aversion,Interest,Taste,,Interest,,,Yes,,,Person
-GiftedUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-Slandered,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-PlotExposed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 ErrandMember,Organization,Errand,Yes,Organization,Yes,,Yes,,,Person
 ErrandLeader,Organization,Errand,Yes,Organization,Yes,,Yes,,,Person
 SwornSibling,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
@@ -154,17 +142,7 @@ Adoptive,Kin,Kin,Yes,Person,,,Yes,,,Person
 Delegation,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
 Embargo,Nation,Trade,Yes,Civilization,,,Yes,,,Civilization
 Claim,Nation,Claim,Yes,Civilization,,,Yes,,,Civilization
-BetrayedAlliance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-MarriageTie,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-Aided,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-Taught,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
-Embargoed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-LoanUnpaid,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-Bloodline,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
 # 战斗补充（第一版落地 L7b）：记账加扣着我的人、劫掠、屠城
-HeldCaptives,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-Pillaged,Nation,Grievance,,Civilization,,,Yes,,,Civilization
-Massacred,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 # 俘获（第一版落地 L7b，Q-047）：囚（人 → 关他的城，一个人只关一处；不算市民、不进人口）；逃犯（被献上的本国人逃了：人 → 本国，出了国境就脱籍）

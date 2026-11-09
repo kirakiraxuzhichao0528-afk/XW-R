@@ -84,10 +84,12 @@ namespace XWRelations
 
 	/**
 	 * From 对 Toward 的关系值记一笔（w3）：记账项（`AtWar` 之前），写进关系网络的国际关系模块（重做落地 1g）。
-	 * 一类一种：好的（Group Goodwill）存正数、坏的（Grievance）存绝对值，每种夹在 0 ~ `OpinionLimit`；剧情分好事、坏事两种
+	 * 2.0 落地 B8-1（用户 11-07）：国与国的账只有恩（`Goodwill`）、怨（`Grievance`）两个数，各夹在 0 ~ `OpinionLimit`；
+	 * 正的记恩、负的记怨（存绝对值），来源记在关系网络的事由里（`WarOnUs`、`MadePeace`……），和平时每年回落
 	 */
 	XWCORE_API void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value);
 
-	/** 记账某一类现在算多少（带正负：坏的为负；剧情 = 好事 − 坏事） */
-	XWCORE_API float GetOpinionRecord(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind);
+	/** From 对 Toward 的恩、怨（都是非负数） */
+	XWCORE_API float GetGoodwill(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
+	XWCORE_API float GetGrievance(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
 }

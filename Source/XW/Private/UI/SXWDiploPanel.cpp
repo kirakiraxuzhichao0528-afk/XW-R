@@ -51,6 +51,8 @@ namespace
 	FString OpinionLine(const FXWWorld& World, const FString& Who, const FOpinionBreakdown& B)
 	{
 		TArray<FString> Parts;
+		if (B.Goodwill >= 0.5f) { Parts.Add(FString::Printf(TEXT("%s %+.0f"), *XWText::Str(TEXT("Opinion.Goodwill")), B.Goodwill)); }   // 恩、怨（2.0 落地 B8-1）
+		if (B.Grievance >= 0.5f) { Parts.Add(FString::Printf(TEXT("%s %+.0f"), *XWText::Str(TEXT("Opinion.Grievance")), -B.Grievance)); }
 		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
 		{
 			if (FMath::Abs(B.Contributions[I]) >= 0.5f) { Parts.Add(FString::Printf(TEXT("%s %+.0f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I])); }

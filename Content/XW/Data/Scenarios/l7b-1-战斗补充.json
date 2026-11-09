@@ -114,8 +114,8 @@
 		{ "Do": "AssassinTurn" },
 		{ "Check": "Captive", "Who": "犹刺乙", "In": "乙城" },
 		{ "Check": "Net", "From": "乙王", "Kind": "Hatred", "To": "主角", "AtLeast": 1 },
-		{ "Check": "Net", "From": "Civ:0", "Kind": "PlotExposed", "To": "Civ:2", "AtLeast": 1 },
-		{ "Check": "Opinion", "From": 0, "Toward": 2, "Source": "PlotExposed", "Below": 0 },
+		{ "Check": "Net", "From": "Civ:0", "Kind": "Grievance", "To": "Civ:2", "AtLeast": 1 },
+		{ "Check": "Opinion", "From": 0, "Toward": 2, "Source": "Grievance", "Below": 0 },
 
 		{ "Do": "Hurt", "Who": "乙卫", "Amount": 1000 },
 		{ "Do": "NetWrite", "From": "Civ:1", "Kind": "Met", "To": "Civ:2", "Value": 1 },
@@ -123,8 +123,8 @@
 		{ "Check": "Captive", "Who": "乙卫", "In": "乙城" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Massacre", "TargetCity": "乙城", "Expect": "Ok" },
 		{ "Check": "Dead", "Who": "乙卫" },
-		{ "Check": "Opinion", "From": 0, "Toward": 2, "Source": "Massacred", "Below": 0 },
-		{ "Check": "Opinion", "From": 1, "Toward": 2, "Source": "Massacred", "Below": 0 },
+		{ "Check": "Opinion", "From": 0, "Toward": 2, "Source": "Grievance", "Below": 0 },
+		{ "Check": "Opinion", "From": 1, "Toward": 2, "Source": "Grievance", "Below": 0 },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Pillage", "TargetCity": "乙城", "Expect": "NotJustCaptured" },
 
 		{ "Do": "FactionPlot", "Who": "犹兵丙", "Civ": 2, "Strength": 2, "Expect": false },

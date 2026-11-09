@@ -154,7 +154,11 @@ XWCORE_API const TCHAR* GetOpinionSourceId(EOpinionSource Source);   // 英文 I
 /** 一个文明对另一个文明的关系值，逐项可见 */
 struct FOpinionBreakdown
 {
+	/** 现状那几项（`AtWar` 起）；记账项（`AtWar` 之前）2.0 落地 B8-1 起不分来源，并进下面的恩、怨 */
 	float Contributions[(int32)EOpinionSource::Num] = {};
+	/** 恩（加）、怨（减） */
+	float Goodwill = 0.0f;
+	float Grievance = 0.0f;
 	/** 夹在 ± `OpinionLimit` 里的总数 */
 	float Total = 0.0f;
 };

@@ -51,6 +51,15 @@ namespace XWWebDiploTopicImpl
 		O->SetNumberField(TEXT("total"), B.Total);
 		O->SetStringField(TEXT("level"), XWDiplomacy::GetOpinionLevelName(World, B.Total));
 		TArray<TSharedPtr<FJsonValue>> Src;
+		for (int32 G = 0; G < 2; ++G)   // 恩、怨（2.0 落地 B8-1）
+		{
+			const float V = G == 0 ? B.Goodwill : -B.Grievance;
+			if (FMath::Abs(V) < 0.5f) { continue; }
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("name"), XWText::Str(G == 0 ? TEXT("Opinion.Goodwill") : TEXT("Opinion.Grievance")));
+			E->SetNumberField(TEXT("value"), V);
+			Src.Add(MakeShared<FJsonValueObject>(E));
+		}
 		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
 		{
 			if (FMath::Abs(B.Contributions[I]) < 0.5f) { continue; }

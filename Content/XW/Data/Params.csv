@@ -730,6 +730,7 @@ Romance,SeducedDefectLine,60.0,弄假成真：爱到这个倒向对方（一律�
 Family,ChildFaithMin,0.5,孩子从父母那里继承的信仰度不到这么多就不记（L9c-E1 从代码挪来，数不变）
 Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
 Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）
+Pacts,MarriageDeathGoodwillLoss,10,联姻的一方死了两国彼此的恩减多少（2.0 落地 B8-1，占位；原来联姻那笔账减半）
 Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位）：结盟要对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + 共同的敌人 × AllianceCommonEnemy + (我实力 ÷ 它 − 1) × AlliancePowerWeight，≥ 0 答应
 Pacts,AllianceCommonEnemy,20.0,见上
 Pacts,AlliancePowerWeight,20.0,见上

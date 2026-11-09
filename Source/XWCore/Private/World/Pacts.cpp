@@ -396,12 +396,13 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Dead);
 		if (!P || P->IsMonster()) { return; }
-		auto Halve = [&World](FCivilizationHandle A, FCivilizationHandle B)
+		auto Halve = [&World](FCivilizationHandle A, FCivilizationHandle B)   // 联姻的一方死了：两国彼此的恩减一笔定额（2.0 落地 B8-1：账并成恩、怨后没有单独的联姻账可减半）
 		{
+			const float Loss = FMath::Max(0.0f, XWParams::Get<FPactParams>().MarriageDeathGoodwillLoss);
 			for (const TPair<FCivilizationHandle, FCivilizationHandle>& Pair : { TPair<FCivilizationHandle, FCivilizationHandle>(A, B), TPair<FCivilizationHandle, FCivilizationHandle>(B, A) })
 			{
-				const float Now = XWNetwork::Get(World, N(Pair.Key), TEXT("MarriageTie"), N(Pair.Value));
-				if (Now > 0.0f) { XWNetwork::Add(World, N(Pair.Key), TEXT("MarriageTie"), N(Pair.Value), -Now * 0.5f, TEXT("SpouseDied")); }
+				const float Now = XWNetwork::Get(World, N(Pair.Key), TEXT("Goodwill"), N(Pair.Value));
+				if (Now > 0.0f && Loss > 0.0f) { XWNetwork::Add(World, N(Pair.Key), TEXT("Goodwill"), N(Pair.Value), -FMath::Min(Now, Loss), TEXT("SpouseDied")); }
 			}
 		};
 		for (FPersonHandle Who : { Dead, XWKin::GetSpouse(World, Dead) })

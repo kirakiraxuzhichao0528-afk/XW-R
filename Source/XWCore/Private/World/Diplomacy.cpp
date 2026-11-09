@@ -1023,8 +1023,9 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	if (!Civ || !Other || From == Toward) { return Out; }
 	const FDiplomacyParams& P = World.DiplomacyParams;
 
-	// 记账（关系网络的国际关系，重做落地 1g）
-	for (int32 I = 0; I < (int32)EOpinionSource::AtWar; ++I) { Out.Contributions[I] = XWRelations::GetOpinionRecord(World, From, Toward, (EOpinionSource)I); }
+	// 记账：恩、怨两个数（关系网络的国际关系；2.0 落地 B8-1 并成两个，来源记在事由里）
+	Out.Goodwill = XWRelations::GetGoodwill(World, From, Toward);
+	Out.Grievance = XWRelations::GetGrievance(World, From, Toward);
 
 	// 现状
 	Out.Contributions[(int32)EOpinionSource::AtWar] = XWRelations::IsAtWar(Entities, From, Toward) ? P.OpinionAtWar : 0.0f;
@@ -1075,7 +1076,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 		Out.Contributions[(int32)EOpinionSource::GodFeud] = bFeud ? P.OpinionGodFeud : 0.0f;
 	}
 
-	float Sum = 0.0f;
+	float Sum = Out.Goodwill - Out.Grievance;
 	for (float V : Out.Contributions) { Sum += V; }
 	Out.Total = FMath::Clamp(Sum, -P.OpinionLimit, P.OpinionLimit);
 	return Out;

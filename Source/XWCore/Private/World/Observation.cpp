@@ -2036,6 +2036,8 @@ namespace
 		O->SetNumberField(TEXT("total"), Round1(B.Total));
 		O->SetStringField(TEXT("level"), XWDiplomacy::GetOpinionLevelName(World, B.Total));
 		TSharedRef<FJsonObject> Parts = MakeShared<FJsonObject>();
+		if (B.Goodwill != 0.0f) { Parts->SetNumberField(TEXT("Goodwill"), Round1(B.Goodwill)); }   // 恩、怨（2.0 落地 B8-1）
+		if (B.Grievance != 0.0f) { Parts->SetNumberField(TEXT("Grievance"), Round1(-B.Grievance)); }
 		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
 		{
 			if (B.Contributions[I] != 0.0f) { Parts->SetNumberField(GetOpinionSourceName((EOpinionSource)I), Round1(B.Contributions[I])); }

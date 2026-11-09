@@ -866,6 +866,7 @@ namespace
 
 	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约（第一版落地 L7a）
 	{
+		V.Field(TEXT("MarriageDeathGoodwillLoss"), P.MarriageDeathGoodwillLoss);
 		V.Field(TEXT("AllianceOpinion"), P.AllianceOpinion);
 		V.Field(TEXT("AllianceCommonEnemy"), P.AllianceCommonEnemy);
 		V.Field(TEXT("AlliancePowerWeight"), P.AlliancePowerWeight);

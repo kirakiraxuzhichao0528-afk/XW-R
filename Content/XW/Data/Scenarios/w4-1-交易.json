@@ -1,5 +1,5 @@
 {
- "Name": "w4-1 外交（原交易；L9c 货物流通收拢 G1 起只谈金币、每回合金币、城、不传教、开放边界）：没商路谈不了；空清单、金币不够、首都、不在城里的留人不合规；奇珍与战略资源、物品、图纸一律不合规（货走集市）；金币一份成交，双方 +5；城市易手留下的人跟城走、其余迁走（2.0 落地 B0 起一回合一年：关系值留存 0.97 → 0.8853，违约那笔照新参数改）",
+ "Name": "w4-1 外交（原交易；L9c 货物流通收拢 G1 起只谈金币、每回合金币、城、不传教、开放边界）：没商路谈不了；空清单、金币不够、首都、不在城里的留人不合规；奇珍与战略资源、物品、图纸一律不合规（货走集市）；金币一份成交，双方 +5；城市易手留下的人跟城走、其余迁走（2.0 落地 B0 起一回合一年：关系值留存 0.97 → 0.8853，违约那笔照新参数改）（2.0 落地 B8-1 起国与国的账只有恩、怨两个数：乙对甲的怨 = 剧情 30 + 拒绝索要 10，甲对乙 = 索要 20 + 违约 30，之后照留存回落）",
  "Systems": [
   "LAND.Diplomacy"
  ],
@@ -443,7 +443,7 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "TradedWithUs",
+   "Source": "Goodwill",
    "Above": 4.99,
    "Below": 5.01
   },
@@ -451,7 +451,7 @@
    "Check": "Opinion",
    "From": 1,
    "Toward": 0,
-   "Source": "TradedWithUs",
+   "Source": "Goodwill",
    "Above": 4.99,
    "Below": 5.01
   },
@@ -578,7 +578,7 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "TookOurCities",
+   "Source": "Grievance",
    "Above": -0.01,
    "Below": 0.01
   },
@@ -642,7 +642,7 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "DemandedFromUs",
+   "Source": "Grievance",
    "Above": -10.01,
    "Below": -9.99
   },
@@ -656,9 +656,9 @@
    "Check": "Opinion",
    "From": 1,
    "Toward": 0,
-   "Source": "RejectedDemand",
-   "Above": -10.01,
-   "Below": -9.99
+   "Source": "Grievance",
+   "Above": -40.01,
+   "Below": -39.99
   },
   {
    "Do": "Deal",
@@ -676,7 +676,7 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "DemandedFromUs",
+   "Source": "Grievance",
    "Above": -20.01,
    "Below": -19.99
   },
@@ -713,7 +713,7 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "TradedWithUs",
+   "Source": "Goodwill",
    "Above": 24.99,
    "Below": 25.01
   },
@@ -765,9 +765,9 @@
    "Check": "Opinion",
    "From": 0,
    "Toward": 1,
-   "Source": "BrokeDeal",
-   "Above": -30.01,
-   "Below": -29.99
+   "Source": "Grievance",
+   "Above": -50.01,
+   "Below": -49.99
   },
   {
    "Do": "Place",
@@ -802,9 +802,9 @@
    "Check": "Opinion",
    "From": 1,
    "Toward": 0,
-   "Source": "BrokeDeal",
-   "Above": -0.01,
-   "Below": 0.01
+   "Source": "Grievance",
+   "Above": -35.422,
+   "Below": -35.402
   },
   {
    "Do": "EndTurn",
@@ -841,9 +841,9 @@
    "Check": "Opinion",
    "From": 1,
    "Toward": 0,
-   "Source": "BrokeDeal",
-   "Above": -26.569,
-   "Below": -26.549
+   "Source": "Grievance",
+   "Above": -43.6178,
+   "Below": -43.5978
   },
   {
    "Check": "Agreements",

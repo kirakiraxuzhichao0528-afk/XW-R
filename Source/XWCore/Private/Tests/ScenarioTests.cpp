@@ -1370,7 +1370,11 @@ namespace XWScenario
 			const FOpinionBreakdown B = XWDiplomacy::ComputeOpinion(Run.World, Run.CivList[From], Run.CivList[Toward]);
 			FString SourceName;
 			float Got = B.Total;
-			if (S.TryGetStringField(TEXT("Source"), SourceName))
+			if (S.TryGetStringField(TEXT("Source"), SourceName) && (SourceName == TEXT("Goodwill") || SourceName == TEXT("Grievance")))
+			{
+				Got = SourceName == TEXT("Goodwill") ? B.Goodwill : -B.Grievance;   // 恩、怨（2.0 落地 B8-1；怨按扣分算负数）
+			}
+			else if (!SourceName.IsEmpty())
 			{
 				EOpinionSource Source = EOpinionSource::Num;
 				if (!XWData::FindEnumByName(SourceName, &GetOpinionSourceId, Source)) { Run.Fail(Index, TEXT("bad source name in Opinion")); return true; }

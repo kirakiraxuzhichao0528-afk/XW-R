@@ -577,14 +577,13 @@ namespace
 					const FCivilization* CB = World.GetEntities().FindCivilization(B);
 					if (!CB) { continue; }
 					const FOpinionBreakdown O = XWDiplomacy::ComputeOpinion(World, A, B);
-					float Records = 0.0f;
-					for (int32 I = 0; I < (int32)EOpinionSource::AtWar; ++I) { Records += O.Contributions[I]; }
+					const float Records = O.Goodwill - O.Grievance;   // 恩 − 怨（2.0 落地 B8-1）
 					auto C = [&O](EOpinionSource S) { return O.Contributions[(int32)S]; };
 					const FPersonHandle KA = World.GetRulerOf(A), KB = World.GetRulerOf(B);
 					const float Grudge = KA.IsSet() && KB.IsSet() ? XWBonds::GetGrudge(World, KA, KB) : 0.0f;
 					const float Ratio = XWPacts::GetPower(World, A) / FMath::Max(1.0f, XWPacts::GetPower(World, B));
-					UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d pair %s > %s: opinion %.0f | records %.0f (traded %.0f) | border %.0f | god %.0f | routes %.0f | delegation %.0f | war %.0f | friction %.1f | grudge %.0f | power %.2f | %s | %s"),
-						Turn, *CA->Name, *CB->Name, O.Total, Records, C(EOpinionSource::TradedWithUs), C(EOpinionSource::BorderTension), C(EOpinionSource::GodFeud), C(EOpinionSource::TradeRoutes),
+					UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d pair %s > %s: opinion %.0f | records %.0f (goodwill %.0f) | border %.0f | god %.0f | routes %.0f | delegation %.0f | war %.0f | friction %.1f | grudge %.0f | power %.2f | %s | %s"),
+						Turn, *CA->Name, *CB->Name, O.Total, Records, O.Goodwill, C(EOpinionSource::BorderTension), C(EOpinionSource::GodFeud), C(EOpinionSource::TradeRoutes),
 						C(EOpinionSource::Delegation), C(EOpinionSource::AtWar), C(EOpinionSource::FaithFriction), Grudge, Ratio, Names[(int32)XWAIDecisions::GetApproach(World, A, B)],
 						GetDiplomaticStateName(XWRelations::GetState(World.GetEntities(), A, B)));
 				}

@@ -1619,7 +1619,7 @@ namespace
 			{
 				if (C.Key == O.Key) { continue; }
 				const FOpinionBreakdown B = XWDiplomacy::ComputeOpinion(World, C.Key, O.Key);
-				FString Items;
+				FString Items = FString::Printf(TEXT(" goodwill %.1f grievance %.1f"), B.Goodwill, B.Grievance);
 				for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
 				{
 					if (FMath::Abs(B.Contributions[I]) >= 0.01f) { Items += FString::Printf(TEXT(" %s %+.1f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I]); }

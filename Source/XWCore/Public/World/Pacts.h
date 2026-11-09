@@ -28,6 +28,8 @@ struct FCommandResult;
 /** 外交盟约的数值（`Params.csv` 的 Pacts 段，数都是占位） */
 struct FPactParams
 {
+	/** 联姻的一方死了，两国彼此的恩减多少（2.0 落地 B8-1，占位；原来联姻那笔账减半） */
+	float MarriageDeathGoodwillLoss = 10.0f;
 	/** 结盟：对方对我关系值要到；估价 = 关系值 − 线 + 共同的敌人 × CommonEnemy + (我实力 ÷ 它 − 1) × PowerWeight，≥ 0 答应 */
 	float AllianceOpinion = 40.0f;
 	float AllianceCommonEnemy = 20.0f;

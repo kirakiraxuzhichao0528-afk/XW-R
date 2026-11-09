@@ -574,6 +574,8 @@ Enum.EOpinionSource.TookOurCities,占了我的城
 Enum.EOpinionSource.TradeRoutes,商路
 Enum.EOpinionSource.TradedWithUs,和我做过交易
 Enum.EOpinionSource.WarOnOthers,对他国宣战
+Opinion.Goodwill,恩
+Opinion.Grievance,怨
 Enum.EOpinionSource.WarOnUs,对我宣战
 
 

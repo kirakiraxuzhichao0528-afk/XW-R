@@ -522,6 +522,8 @@ Enum.EOpinionSource.TookOurCities,こちらの都市を奪った
 Enum.EOpinionSource.TradeRoutes,交易路
 Enum.EOpinionSource.TradedWithUs,こちらと取引した
 Enum.EOpinionSource.WarOnOthers,他国に宣戦した
+Opinion.Goodwill,恩
+Opinion.Grievance,怨み
 Enum.EOpinionSource.WarOnUs,こちらに宣戦した
 Enum.EPersonJobKind.Expedition,出征
 Enum.EPersonJobKind.Explore,落ち葉の地の探索
