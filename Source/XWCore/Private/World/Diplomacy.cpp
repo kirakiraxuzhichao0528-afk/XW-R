@@ -856,16 +856,6 @@ void ForceWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Targe
 	DoDeclareWar(World, By, Target, false, false);
 }
 
-void GrantAgreement(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind, float Amount)
-{
-	FDealAgreement Ag;
-	Ag.Receiver = Receiver;
-	Ag.Kind = (uint8)Kind;
-	Ag.Amount = Amount;
-	Ag.UntilTurn = World.GetCurrentTurn() + World.DiplomacyParams.DealTurns;
-	AddAgreement(World, Giver, Ag);
-}
-
 EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order)
 {
 	const EDiploOrderResult Result = CanIssue(World, By, Target, Order);

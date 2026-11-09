@@ -318,11 +318,9 @@ namespace XWDiplomacy
 	/** 只检查能不能下，不改任何东西（给 AI 列可选指令用） */
 	XWCORE_API EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
 
-	/** 不查规则直接按正式宣战开战（施压倒计时满了、藩属求独立，L7a）：厌战、关系值、编年史照正式宣战 */
+	/** 不查规则直接按正式宣战开战（藩属求独立，L7a）：厌战、关系值、编年史照正式宣战 */
 	XWCORE_API void ForceWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target);
-	/** 记一条 30 回合协议（施压与议和条款的开放边界、不传教承诺，L7a） */
-	XWCORE_API void GrantAgreement(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind, float Amount);
-	/** 割城（施压、议和条款，L7a）：同交易的城，城里的人迁到给出方最近的城 */
+	/** 割城（战争目标「夺城」，2.0 落地 B8-7）：同交易的城，城里的人迁到给出方最近的城 */
 	XWCORE_API void CedeCity(FXWWorld& World, FCityHandle City, FCivilizationHandle Giver, FCivilizationHandle Receiver);
 
 	/** 每回合一次：议和提议过期、停战期到点回和平、信仰摩擦、关系值回落、厌战（自己宣的仗给本国的人加绝望） */

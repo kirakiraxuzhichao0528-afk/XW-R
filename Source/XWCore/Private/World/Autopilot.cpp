@@ -203,8 +203,6 @@ namespace
 		const FName K = E.Kind;
 		FXWCommand C;
 		if (K == TEXT("Story")) { ChooseStories(World, Civ); return true; }
-		if (K == TEXT("BattleTurn")) { C.Verb = ECommandVerb::Pass; C.Issuer = E.Person; return Issue(World, C, TEXT("Pass")).bOk; }
-		if (K == TEXT("BattleTurnCity")) { C.Verb = ECommandVerb::CityPass; C.City = E.City; return Issue(World, C, TEXT("CityPass")).bOk; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
 		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中
 		{

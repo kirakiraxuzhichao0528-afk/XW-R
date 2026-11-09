@@ -826,8 +826,6 @@ Command.PactNotVassal,该国不是我们的附庸
 Command.PactNoMatch,对方没有可联姻的王族（需未婚、成年且婚俗允许）
 Command.PactAlready,已是此状态
 Command.PactCannotTeach,无法传授：我方尚未点亮、对方已点亮，或对方尚未点亮其前置
-Command.PactBadDemand,当前无法提出这项要求
-Command.PactNoPlay,没有进行中的施压（或已锁定）
 Deal.OfferSaid,提出一份外交提议。
 Deal.DemandSaid,索要物品。
 Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请王示下。

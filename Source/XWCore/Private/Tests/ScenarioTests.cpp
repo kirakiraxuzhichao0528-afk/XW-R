@@ -3999,7 +3999,7 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("Events"))
 		{
-			// 玩家事件（A-5）：{"Check":"Events","Civ":0,"Kind":"BattleTurn","Count":1}——这个文明现在这一种事件有几件
+			// 玩家事件（A-5）：{"Check":"Events","Civ":0,"Kind":"Idle","Count":1}——这个文明现在这一种事件有几件
 			int32 CivIndex = 0, Want = 0;
 			S.TryGetNumberField(TEXT("Civ"), CivIndex);
 			S.TryGetNumberField(TEXT("Count"), Want);
