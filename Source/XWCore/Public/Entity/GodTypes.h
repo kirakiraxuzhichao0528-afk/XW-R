@@ -234,8 +234,6 @@ struct FGod
 	 */
 	EGodPresence Presence = EGodPresence::Star;
 
-	/** ⭐ 被驱逐过几次 —— ⏳ 将来可以让它一次比一次难谈 */
-	int32 BanishCount = 0;
 	/** 外层外的外神：`OuterGodsBeyond.csv` 的 Id（旧日、犹格是空的；2.0 落地 B9-3） */
 	FName OuterId;
 	/** 第几批（6 位轮完、莎布还在就从头再来一批，强度上浮；B9-4） */
@@ -353,7 +351,6 @@ struct FGod
 		Ar << PresenceRaw;
 		if (Ar.IsLoading()) { God.Presence = (EGodPresence)PresenceRaw; }
 
-		Ar << God.BanishCount;
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
 		Ar << God.BaseCap;             // 出生上限（第一版落地 L5a-2）—— 147 → 148
 		Ar << God.ReasonFromYog;       // 从犹格文明的人身上拿到的理性（第一版落地 L5c）—— 150 → 151
