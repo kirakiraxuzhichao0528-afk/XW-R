@@ -1166,7 +1166,7 @@ namespace
 		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);
 		V.Field(TEXT("OpinionHostileLine"), P.OpinionHostileLine);
-		V.Field(TEXT("DelegationGold"), P.DelegationGold);
+		V.Field(TEXT("EnvoySightRadius"), P.EnvoySightRadius);
 		V.Field(TEXT("DealTurns"), P.DealTurns);
 		V.Field(TEXT("DealOfferTurns"), P.DealOfferTurns);
 		V.Field(TEXT("OpinionTraded"), P.OpinionTraded);

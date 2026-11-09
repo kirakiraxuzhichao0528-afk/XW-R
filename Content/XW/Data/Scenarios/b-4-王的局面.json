@@ -1,5 +1,5 @@
 {
- "Name": "b-4 王的局面（b4）：三国和平。甲的下令人是王甲王；甲探站在乙城旁边，认识乙（探到首都，情报 L2），不认识远处的丙；能选研究、能对乙宣布戒备；没金币派不了代表团，记在乙的块里（NoGold），和平时正式宣战属关系不对、不记；没商路，提交易做不了（NoTradeRoute），也没有和乙的交易部件；给了金币就能派代表团",
+ "Name": "b-4 王的局面（b4）：三国和平。甲的下令人是王甲王；甲探站在乙城旁边，认识乙（探到首都，情报 L2），不认识远处的丙；能选研究、能对乙宣布戒备；首都里有闲人「甲使」，能对乙派使节（2.0 落地 B8-5 起是真人常驻，不花金币；使节占官位，这一局官位上限设成全部成年人）；和平时正式宣战属关系不对、不记；没商路，提交易做不了（NoTradeRoute），也没有和乙的交易部件",
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TradeRoad", "Star.BorderStone" ] } ],
  "Systems": ["DRIVE.Commands"],
  "Civs": 3,
@@ -12,11 +12,13 @@
  ],
  "People": [
   { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲使", "Civ": 0, "InCity": "甲城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
   { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
   { "Id": "甲探", "Civ": 0, "Tile": [ 10, 5 ] }
  ],
  "Steps": [
+  { "Do": "OfficialShare", "Value": 1 },
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
@@ -28,7 +30,6 @@
   { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Intel": "Surface" },
   { "Check": "ObsCiv", "Civ": 0, "Action": "SetResearch" },
   { "Check": "ObsCiv", "Civ": 0, "Action": "Guard" },
-  { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "SendDelegation", "Code": "NoGold" },
   { "Check": "ObsCiv", "Civ": 0, "Of": 1, "Blocked": "FormalWar", "Has": false },
   { "Check": "ObsCiv", "Civ": 0, "Unavailable": "ProposeDeal", "Code": "NoTradeRoute" },
   { "Check": "ObsCiv", "Civ": 0, "DealWith": 1, "Has": false },

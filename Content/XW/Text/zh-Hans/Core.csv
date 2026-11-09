@@ -483,7 +483,7 @@ Rule.Why.TradeNeed.Blueprint,本国没有这张图纸
 Rule.Why.TradeNeed.Hoard,敛财：价低即收
 Rule.Why.EquipOwn,装备自己的「{Item}」（加值 {Value}）
 Rule.Why.Method,选「{Name}」（分 {Score}）
-Rule.Why.Delegation,和平且已接触，派遣后剩余 {Gold} 金币
+Rule.Why.Delegation,已相识且未交战，派人常驻对方首都
 Rule.Why.District,{District}：基础分 {Base}，该地块相邻加成值 {Adjacency}
 Rule.Why.EnemyNearGoHome,附近有敌人，回城
 Rule.Why.Equip,装备「{Item}」（加值 {Value}）{Old}

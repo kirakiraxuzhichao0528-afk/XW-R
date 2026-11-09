@@ -56,7 +56,6 @@ CraftBonus,City,Flat
 VisionRadius,City,Flat
 PreachPct,Civ,Percent
 FaithResistPct,Civ,Percent
-DelegationCostPct,Civ,Percent
 OpinionOfUs,Civ,Flat
 OfficeEffectPct,Civ,Percent
 TrialRewardPct,Civ,Percent

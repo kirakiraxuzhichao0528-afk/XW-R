@@ -36,6 +36,8 @@
 #include "World/Regime.h"
 #include "World/RegimeTypes.h"
 #include "World/Aging.h"
+#include "World/Institutions.h"
+#include "World/Offices.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
@@ -111,19 +113,13 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::FaithConflict:   return TEXT("FaithConflict");
 	case EDiploOrderResult::FaithTooLow:     return TEXT("FaithTooLow");
 	case EDiploOrderResult::NotExplored:     return TEXT("NotExplored");
-	case EDiploOrderResult::NoGold:          return TEXT("NoGold");
+	case EDiploOrderResult::NoEnvoy:         return TEXT("NoEnvoy");
 	case EDiploOrderResult::Allied:          return TEXT("Allied");
 	case EDiploOrderResult::IsVassal:        return TEXT("IsVassal");
 	case EDiploOrderResult::AlreadySent:     return TEXT("AlreadySent");
 	case EDiploOrderResult::PeaceTooSoon:    return TEXT("PeaceTooSoon");
 	default:                                 return TEXT("?");
 	}
-}
-
-/** 派一次代表团的金币：参数 × (1 + 效果 DelegationCostPct)（方略 · 歃血为盟，5i） */
-static float DelegationCost(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	return World.DiplomacyParams.DelegationGold * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("DelegationCostPct")).Percent / 100.0f);
 }
 
 const TCHAR* GetOpinionSourceName(EOpinionSource Source)
@@ -330,7 +326,9 @@ namespace
 
 namespace
 {
-	const FName DelegationKind(TEXT("Delegation"));
+	const FName EnvoyKind(TEXT("Envoy"));   // 驻使：人 → 国（2.0 落地 B8-5，替掉国 → 国的代表团）
+	const FName EnvoyOffice(TEXT("Office.Envoy"));
+	XWDiplomacy::FEnvoyHeldHandler& EnvoyHeldHandler() { static XWDiplomacy::FEnvoyHeldHandler H = nullptr; return H; }
 	const FName PactGoldTurn(TEXT("PactGold"));
 	const FName PactGoldAmount(TEXT("PactGoldAmount"));
 	const FName PactNoPreach(TEXT("PactNoPreach"));
@@ -461,7 +459,126 @@ namespace
 
 bool HasDelegation(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
 {
-	return From.IsSet() && To.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(From), DelegationKind, FNetNode::Of(To));
+	return GetEnvoy(World, From, To).IsSet();
+}
+
+FPersonHandle GetEnvoy(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
+{
+	if (!From.IsSet() || !To.IsSet() || From == To) { return FPersonHandle(); }
+	TArray<FPersonHandle> Holders;
+	XWOffices::GetHolders(World, From, EnvoyOffice, Holders);
+	for (FPersonHandle H : Holders) { if (XWNetwork::HasLabel(World, FNetNode::Of(H), EnvoyKind, FNetNode::Of(To))) { return H; } }
+	return FPersonHandle();
+}
+
+bool IsEnvoy(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle* OutHost)
+{
+	FNetNode Host;
+	if (!XWNetwork::HasLabelAny(World, FNetNode::Of(Person), EnvoyKind, &Host)) { return false; }
+	if (OutHost) { *OutHost = Host.AsCivilization(); }
+	return true;
+}
+
+FPersonHandle PostEnvoy(FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Host, FPersonHandle Picker, FName Reason)
+{
+	const FOfficeDef* Office = XWOffices::Find(EnvoyOffice);
+	const FCityHandle Home = World.GetCities().GetCapitalOf(Civ);
+	if (!Office || !Home.IsSet() || !World.GetCities().GetCapitalOf(Host).IsSet() || HasDelegation(World, Civ, Host) || !XWOffices::HasOfficialRoom(World, Civ)) { return FPersonHandle(); }
+	const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, *Office, Picker);
+	if (!Pick.IsSet() || !XWOffices::Appoint(World, Pick, EnvoyOffice, Reason)) { return FPersonHandle(); }
+	// 撤下地图、不在任何城的名单里（同关着的人）：住在对方首都，不算对方市民；俸禄照旧从出发的首都领（出发城）
+	if (const FCityHandle In = World.GetCities().GetCityOf(Pick); In.IsSet()) { World.GetCities().RemoveCitizen(In, Pick); }
+	else if (const FPerson* P0 = World.GetEntities().FindPerson(Pick); P0 && P0->IsOnMap()) { World.TakePersonOffMap(Pick); }
+	if (FPerson* P = World.GetEntities().FindPerson(Pick))
+	{
+		P->State = EPersonState::OnMap;
+		P->TileIndex = INDEX_NONE;
+		P->MoveGoal = INDEX_NONE;
+		P->FromCity = Home;
+	}
+	World.PersonJobs.Remove(Pick);
+	XWNetwork::SetLabel(World, FNetNode::Of(Pick), EnvoyKind, FNetNode::Of(Host), true, Reason, FNetNode::Of(Picker));
+	NoteDeal(World, EWorldEventKind::DelegationArrived, Civ, Host, 0);
+	return Pick;
+}
+
+void RecallEnvoy(FXWWorld& World, FPersonHandle Envoy, FName Reason)
+{
+	FCivilizationHandle Host;
+	if (!IsEnvoy(World, Envoy, &Host)) { return; }
+	XWNetwork::SetLabel(World, FNetNode::Of(Envoy), EnvoyKind, FNetNode::Of(Host), false, Reason);
+	XWOffices::DismissFrom(World, Envoy, EnvoyOffice, Reason);
+	const FPerson* P = World.GetEntities().FindPerson(Envoy);
+	const FCityHandle Home = P && P->Civilization.IsSet() ? World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
+	if (Home.IsSet() && !World.GetCities().GetCityOf(Envoy).IsSet()) { World.GetCities().AddCitizen(Home, Envoy, World.GetEntities()); }
+}
+
+void SetEnvoyHeldHandler(FEnvoyHeldHandler Handler) { EnvoyHeldHandler() = Handler; }
+
+void AddEnvoySight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& Tiles)
+{
+	TArray<FPersonHandle> Holders;
+	XWOffices::GetHolders(World, Civ, EnvoyOffice, Holders);
+	for (FPersonHandle H : Holders)
+	{
+		FCivilizationHandle Host;
+		const FCity* Capital = IsEnvoy(World, H, &Host) ? World.GetCities().Find(World.GetCities().GetCapitalOf(Host)) : nullptr;
+		if (!Capital) { continue; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Capital->CenterTile, FMath::Max(0, World.DiplomacyParams.EnvoySightRadius), Disk);
+		Tiles.Append(Disk);
+	}
+}
+
+namespace
+{
+	/** 给认识了、没在打仗、还没有使节的国补使节（Picker 挑人；一国一人） */
+	void FillEnvoys(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Picker, FName Reason)
+	{
+		TArray<FCivilizationHandle> Known;
+		GetKnownCivilizations(World, Civ, Known);
+		for (FCivilizationHandle Other : Known)
+		{
+			if (XWRelations::IsAtWar(World.GetEntities(), Civ, Other) || HasDelegation(World, Civ, Other)) { continue; }
+			if (!PostEnvoy(World, Civ, Other, Picker, Reason).IsSet()) { return; }   // 挑不出人了
+		}
+	}
+
+	/** 机构每年办事 `Duty.Envoys`（外交与宗教部；2.0 落地 B8-5，汇总第 34 条）：部里办事的人挑人补使节 */
+	void EnvoysDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 /*Count*/) { FillEnvoys(World, Civ, Doer, TEXT("ForeignFaithAppointed")); }
+	/** 使节名额：认识了、没在打仗的国（官职表 Seats = Civ） */
+	int32 EnvoySeats(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		TArray<FCivilizationHandle> Known;
+		GetKnownCivilizations(World, Civ, Known);
+		int32 N = 0;
+		for (FCivilizationHandle Other : Known) { N += !XWRelations::IsAtWar(World.GetEntities(), Civ, Other); }
+		return N;
+	}
+	struct FEnvoyRegistrar
+	{
+		FEnvoyRegistrar()
+		{
+			XWInstitutions::RegisterDuty(TEXT("Duty.Envoys"), &EnvoysDuty);
+			XWOffices::SetEnvoySeatCounter(&EnvoySeats);
+		}
+	} GEnvoys;
+
+	/** 每回合：使节常驻的那一国没了首都（灭了），或他的国没了首都，就召回；驻使身份没了（被扣了）的撤官 */
+	void TickEnvoys(FXWWorld& World, const TArray<FCivilizationHandle>& Civs)
+	{
+		for (FCivilizationHandle Civ : Civs)
+		{
+			TArray<FPersonHandle> Holders;
+			XWOffices::GetHolders(World, Civ, EnvoyOffice, Holders);
+			for (FPersonHandle H : Holders)
+			{
+				FCivilizationHandle Host;
+				if (!IsEnvoy(World, H, &Host)) { XWOffices::DismissFrom(World, H, EnvoyOffice, TEXT("NoPost")); continue; }
+				if (!World.GetCities().GetCapitalOf(Host).IsSet() || !World.GetCities().GetCapitalOf(Civ).IsSet()) { RecallEnvoy(World, H, TEXT("HostGone")); }
+			}
+		}
+	}
 }
 
 void GetAgreements(const FXWWorld& World, FCivilizationHandle Giver, TArray<FDealAgreement>& Out)
@@ -518,10 +635,16 @@ void GetDealOffers(const FXWWorld& World, FCivilizationHandle Civ, bool bFromCiv
 bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn)
 {
 	if (!SetState(World.GetEntities(), A, B, State, Turn)) { return false; }
-	if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）、两国之间的 30 回合协议作废（w4）
+	if (State == EDiplomaticState::War)   // 开战：双方常驻的使节被对方扣下（2.0 落地 B8-5，关进对方首都、官职撤了）、两国之间的 30 回合协议作废（w4）
 	{
-		XWNetwork::SetLabel(World, FNetNode::Of(A), DelegationKind, FNetNode::Of(B), false, TEXT("War"));
-		XWNetwork::SetLabel(World, FNetNode::Of(B), DelegationKind, FNetNode::Of(A), false, TEXT("War"));
+		for (const TPair<FCivilizationHandle, FCivilizationHandle>& Pair : { TPair<FCivilizationHandle, FCivilizationHandle>(A, B), TPair<FCivilizationHandle, FCivilizationHandle>(B, A) })
+		{
+			const FPersonHandle Envoy = GetEnvoy(World, Pair.Key, Pair.Value);
+			if (!Envoy.IsSet()) { continue; }
+			XWNetwork::SetLabel(World, FNetNode::Of(Envoy), EnvoyKind, FNetNode::Of(Pair.Value), false, TEXT("War"));
+			if (EnvoyHeldHandler()) { EnvoyHeldHandler()(World, Envoy, World.GetCities().GetCapitalOf(Pair.Value), World.GetRulerOf(Pair.Value)); }
+			XWOffices::DismissFrom(World, Envoy, EnvoyOffice, TEXT("War"));
+		}
 		RemoveAgreementsBetween(World, A, B);
 	}
 	return true;
@@ -655,15 +778,19 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		if (State != EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
 		return HasLiveOffer(World, Target, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoOffer;
 
-	case EDiploOrder::SendDelegation:
+	case EDiploOrder::SendDelegation:   // 派使节（2.0 落地 B8-5）：王从首都挑一个人去常驻
 	{
-		if (State != EDiplomaticState::Peace) { return EDiploOrderResult::WrongState; }
+		if (State == EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
 		if (HasDelegation(World, By, Target)) { return EDiploOrderResult::AlreadySent; }
-		// 本作没有「遇见」：认知地图上探到过对方首都才派得出去
+		// 认知地图上探到过对方首都才派得出去
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(By);
 		if (!Capital || Capital->Civilization != Target || !Knowledge || !Knowledge->IsExplored(Capital->CenterTile)) { return EDiploOrderResult::NotExplored; }
-		return XWHoldings::Get(World, FHolder::Treasury(By), EYieldType::Gold) >= DelegationCost(World, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
+		const FOfficeDef* Office = XWOffices::Find(EnvoyOffice);
+		TArray<FPersonHandle> Holders;
+		XWOffices::GetHolders(World, By, EnvoyOffice, Holders);
+		if (!Office || Holders.Num() >= XWOffices::GetSeatLimit(World, By, *Office) || !XWOffices::HasOfficialRoom(World, By) || !XWOffices::PickForOffice(World, By, *Office, World.GetRulerOf(By)).IsSet()) { return EDiploOrderResult::NoEnvoy; }
+		return EDiploOrderResult::Ok;
 	}
 
 	default:
@@ -768,14 +895,8 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		break;
 
 	case EDiploOrder::SendDelegation:
-	{
-		// 金币交给对方国库（照文明6）
-		const float Cost = DelegationCost(World, By);
-		XWHoldings::Transfer(World, FHolder::Treasury(By), FHolder::Treasury(Target), EYieldType::Gold, Cost, TEXT("Delegation"));
-		XWNetwork::SetLabel(World, FNetNode::Of(By), DelegationKind, FNetNode::Of(Target), true, TEXT("SendDelegation"));
-		NoteDeal(World, EWorldEventKind::DelegationArrived, By, Target, 0);
+		PostEnvoy(World, By, Target, World.GetRulerOf(By), TEXT("KingAppointed"));
 		break;
-	}
 
 	default:
 		break;
@@ -793,8 +914,9 @@ void TickDiplomacy(FXWWorld& World)
 	TArray<FCivilizationHandle> Civs;
 	Entities.ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });   // 槽位序 —— 确定性
 
-	// ⓪ 认识（重做落地 1g-3）：还不认识的那几对查一遍，认识了记进关系网络
+	// ⓪ 认识（重做落地 1g-3）：还不认识的那几对查一遍，认识了记进关系网络；使节常驻的国没了就召回（B8-5）
 	TickAcquaintance(World, Civs);
+	TickEnvoys(World, Civs);
 
 	// ① 议和提议过期、停战到点回和平
 	TArray<TPair<FCivilizationHandle, FCivilizationHandle>> TrucesOver;

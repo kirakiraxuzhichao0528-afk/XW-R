@@ -234,7 +234,7 @@ DiploPanel.WhyFaithConflict,両国の信仰の摩擦がまだ {Line} 以上あ�
 DiploPanel.WhyFaithTooLow,こちらから相手への信仰の摩擦は {Friction}。{Line} に達すると聖戦を宣言できる
 DiploPanel.WhyGuardShort,正式に宣戦するには先に {Turns} ターン警戒し続ける必要がある
 DiploPanel.WhyInTruce,停戦期間中は宣戦できない
-DiploPanel.WhyNoGold,国庫の金貨が足りない（{Gold} 必要）
+DiploPanel.WhyNoEnvoy,首都から送れる者がいない、または使節の枠が埋まっている
 DiploPanel.WhyNoKing,首都に城主がおらず、命令する王がいない
 DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
 DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない

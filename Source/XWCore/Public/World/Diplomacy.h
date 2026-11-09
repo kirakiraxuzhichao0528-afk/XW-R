@@ -82,8 +82,8 @@ enum class EDiploOrderResult : uint8
 	FaithConflict,     // 信仰摩擦还在第一道线上，不能解除戒备（w2b）
 	FaithTooLow,       // 本国对对方的信仰摩擦没到第二道线，不能宣圣战（w2b）
 	NotExplored,       // 认知地图上没探到过对方首都，派不了代表团（w3）
-	NoGold,            // 国库金币不够派代表团（w3）
-	AlreadySent,       // 已经派过代表团（w3）
+	NoEnvoy,           // 首都挑不出能派的人，或使节的名额满了（2.0 落地 B8-5）
+	AlreadySent,       // 已经有使节常驻那里（w3；B8-5 起是真人使节）
 	Allied,            // 同盟之间不能宣战、戒备（L7a）
 	IsVassal,          // 藩属不能单独宣战（对宗主宣战就是求独立，L7a）
 	PeaceTooSoon,      // 开战还没满几回合，不能提议和（L9c 相遇与打仗）
@@ -233,8 +233,8 @@ struct FDiplomacyParams
 	/** 档位（只用于显示）：≥ 友好线是友好，≤ 敌视线是敌视 */
 	float OpinionFriendlyLine = 30.0f;
 	float OpinionHostileLine = -30.0f;
-	/** 派代表团花多少金币（交给对方国库） */
-	float DelegationGold = 10.0f;
+	/** 使节（2.0 落地 B8-5）：常驻的那座首都周围这么多格本国看得见 */
+	int32 EnvoySightRadius = 2;
 
 	/** 交易（w4）：30 回合协议有多长、提议几回合没答复作废 */
 	int32 DealTurns = 30;
@@ -279,9 +279,22 @@ namespace XWDiplomacy
 	/** 同上，开战时再撤代表团、作废两国之间的协议（这两样在关系网络，L7a-1）；规则里改关系都走这一个 */
 	XWCORE_API bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn = 0);
 
-	// --- 代表团、协议、提议（第一版落地 L7a-1：代表团、协议在关系网络，提议是文书）---
-	/** From 在 To 那里有没有代表团 */
+	// --- 使节、协议、提议（第一版落地 L7a-1：协议在关系网络，提议是文书；2.0 落地 B8-5 起使节是真人）---
+	/** From 有没有使节常驻在 To（读口名沿用代表团） */
 	XWCORE_API bool HasDelegation(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
+	/** From 常驻在 To 的使节（官职 `Office.Envoy` + 关系网络身份「驻使」人 → 国）；没有返回空 */
+	XWCORE_API FPersonHandle GetEnvoy(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
+	/** 这个人是不是哪一国的驻使；是就给出那一国 */
+	XWCORE_API bool IsEnvoy(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle* OutHost = nullptr);
+	/** 派一个人去 Host 当使节：Picker 从首都挑（同官职补缺的挑法），任官职、撤下地图住进对方首都（不算对方市民）；成了返回那个人 */
+	XWCORE_API FPersonHandle PostEnvoy(FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Host, FPersonHandle Picker, FName Reason);
+	/** 召回：撤官职与驻使身份，回本国首都 */
+	XWCORE_API void RecallEnvoy(FXWWorld& World, FPersonHandle Envoy, FName Reason);
+	/** 开战时扣下对方使节的办法（俘虏那边登记；外交不回头调俘虏）：Envoy 被 By 关进 Prison */
+	using FEnvoyHeldHandler = void (*)(FXWWorld& World, FPersonHandle Envoy, FCityHandle Prison, FPersonHandle By);
+	XWCORE_API void SetEnvoyHeldHandler(FEnvoyHeldHandler Handler);
+	/** 本国使节常驻的首都周围 `EnvoySightRadius` 格并进 Tiles（视野） */
+	XWCORE_API void AddEnvoySight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& Tiles);
 	/** Giver 作为给出方的协议（每回合金币、不传教承诺、开放边界），按对方、种类排好 */
 	XWCORE_API void GetAgreements(const FXWWorld& World, FCivilizationHandle Giver, TArray<FDealAgreement>& Out);
 	XWCORE_API bool HasAgreement(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind);

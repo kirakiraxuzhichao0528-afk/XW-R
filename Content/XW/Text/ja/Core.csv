@@ -443,7 +443,7 @@ Rule.Why.TradeNeed.Blueprint,自国にこの図面がない
 Rule.Why.TradeNeed.Hoard,蓄財：安ければ買う
 Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
-Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
+Rule.Why.Delegation,既知で交戦していない相手。首都に人を常駐させる
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
 Rule.Why.EnemyNearGoHome,近くに敵がいるので都市へ戻る
 Rule.Why.Equip,「{Item}」を装備する（加算値 {Value}）{Old}

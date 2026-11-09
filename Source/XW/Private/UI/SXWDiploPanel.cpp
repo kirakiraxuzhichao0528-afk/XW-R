@@ -73,7 +73,7 @@ namespace
 		if (R.Code == TEXT("FaithConflict")) { return XWText::Fmt(TEXT("DiploPanel.WhyFaithConflict"), TEXT("Line"), XWText::Num(P.FrictionGuardLine)); }
 		if (R.Code == TEXT("FaithTooLow"))   { return XWText::Fmt(TEXT("DiploPanel.WhyFaithTooLow"), TEXT("Friction"), XWText::Num(XWDiplomacy::GetFaithFriction(World, Viewer, Target), 1), TEXT("Line"), XWText::Num(P.FrictionHolyWarLine)); }
 		if (R.Code == TEXT("NotExplored"))   { return XWText::Str(TEXT("DiploPanel.WhyNotExplored")); }
-		if (R.Code == TEXT("NoGold"))        { return XWText::Fmt(TEXT("DiploPanel.WhyNoGold"), TEXT("Gold"), XWText::Num(P.DelegationGold)); }
+		if (R.Code == TEXT("NoEnvoy"))       { return XWText::Str(TEXT("DiploPanel.WhyNoEnvoy")); }
 		if (R.Code == TEXT("AlreadySent"))   { return XWText::Str(TEXT("DiploPanel.WhyAlreadySent")); }
 		if (R.Code == TEXT("NoKing"))        { return XWText::Str(TEXT("DiploPanel.WhyNoKing")); }
 		return R.Text;

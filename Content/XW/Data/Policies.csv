@@ -25,7 +25,7 @@ Policy.Office.Integrity,Office,1,5,SalaryPct +30 ; GraftPct -30,,Official,Inst.T
 Policy.Office.Merit,Office,1,5,ErrandProgress +10,,King | Inst.Interior,Official,考成法：拖延的人挨罚；官员对王好感略降
 Policy.Office.Collective,Office,1,5,GraftPct -30 ; Serenity -1,,Inst.Audit | Inst.Justice,People | Official,连坐：告发增多；出事株连家人
 Policy.Teach.Assimilate,Teach,1,5,PreachPct +15,Threshold MaxPreachers +1,King | Inst.ForeignFaith,Peer | ConqueredPeople,改土归流（原教化远人）：封君不准世袭新占的城
-Policy.Teach.Tribute,Teach,1,5,OpinionOfUs +10 ; DelegationCostPct -50,,Inst.ForeignFaith,Inst.Treasury,朝贡册封（原歃血为盟）
+Policy.Teach.Tribute,Teach,1,5,OpinionOfUs +10,,Inst.ForeignFaith,Inst.Treasury,朝贡册封（原歃血为盟）
 Policy.Peerage.Partition,Peerage,1,5,FiefPartition 1,,King | YoungerSons,EldestSon,诸子分封（原均分继承）：有封地的人死后分给诸子
 Policy.Peerage.Decline,Peerage,1,5,,,Inst.Treasury | Governor,Peer,袭爵递减：世袭一代降一等
 Policy.Ascend.Ladder,Ascend,1,5,,,LowRank,HighRank,人人可登的阶梯

@@ -331,7 +331,8 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
 	const FCityRegistry* Cities,
-	const TMap<FCityHandle, int32>* CitySight)
+	const TMap<FCityHandle, int32>* CitySight,
+	const TSet<int32>* ExtraTiles)
 {
 	FCivilizationKnowledge* Entry = Knowledge.Find(Civilization);
 	if (!Entry)
@@ -341,6 +342,7 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 
 	TSet<int32> VisibleTiles;
 	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities, CitySight);
+	if (ExtraTiles) { VisibleTiles.Append(*ExtraTiles); }
 
 	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
 }
@@ -352,7 +354,8 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
 	const FCityRegistry* Cities,
-	const TMap<FCityHandle, int32>* CitySight)
+	const TMap<FCityHandle, int32>* CitySight,
+	const TMap<FCivilizationHandle, TSet<int32>>* ExtraTiles)
 {
 	// 顺序确定：按注册表的槽位顺序遍历，不按 TMap 的哈希顺序 ——
 	// 后者在不同运行间可能不同，会破坏模拟的可复现性。
@@ -361,6 +364,6 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 
 	for (FCivilizationHandle Handle : Civilizations)
 	{
-		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities, CitySight);
+		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities, CitySight, ExtraTiles ? ExtraTiles->Find(Handle) : nullptr);
 	}
 }

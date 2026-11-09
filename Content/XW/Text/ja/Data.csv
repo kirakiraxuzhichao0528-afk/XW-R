@@ -786,7 +786,6 @@ ModifierEffects.GraftPct.Name,城主の着服の割合
 ModifierEffects.CityAttackDamagePct.Name,城を守る者への与ダメージ
 ModifierEffects.MonsterDamagePct.Name,怪物への与ダメージ
 ModifierEffects.OpinionOfUs.Name,ほかの文明から自国への関係値
-ModifierEffects.DelegationCostPct.Name,代表団のゴールド
 ModifierEffects.PromotionBonusPct.Name,昇格のときの四能力の加算
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,区域あり
@@ -1168,7 +1167,7 @@ Edicts.AssignTile.Name,耕作
 Edicts.AssignSpecialist.Name,専門職
 Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,生贄を捧げる
-RelationKinds.Delegation.Name,代表団
+RelationKinds.Envoy.Name,駐在使節
 RelationKinds.Embargo.Name,禁輸
 RelationKinds.Claim.Name,継承権の主張
 RelationKinds.MarriedFrom.Name,嫁いできた国
@@ -1513,7 +1512,7 @@ Policies.Policy.Office.Collective.Description,着服が三割減り、城が落�
 Policies.Policy.Teach.Assimilate.Name,改土帰流
 Policies.Policy.Teach.Assimilate.Description,布教が早くなる。王と外務宗教省が得をし、爵位のある者は恨む。
 Policies.Policy.Teach.Tribute.Name,朝貢冊封
-Policies.Policy.Teach.Tribute.Description,他国の評価が上がり、使節の費用が半分になる。外務宗教省が得をし、財務省は恨む。
+Policies.Policy.Teach.Tribute.Description,他国の評価が上がる。外務宗教省が得をし、財務省は恨む。
 Policies.Policy.Peerage.Partition.Name,諸子分封
 Policies.Policy.Peerage.Partition.Description,封地を持つ者が死ぬと封地を子らに分ける。王が得をし、長子は恨む。
 Policies.Policy.Peerage.Decline.Name,襲爵逓減

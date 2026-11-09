@@ -284,9 +284,9 @@ namespace
 	/**
 	 * 外交第一版（用户 2026-10-04 定）：不宣战、不戒备；交战中厌战过线就提议和；
 	 * 对方提议和：不是自己宣的仗就同意，自己宣的厌战过线才同意，否则拒绝；
-	 * 能派代表团就派（派完国库留够钱）；交易不主动提，别人提的按估价答（玩家介入 E-4a：收到 − 给出够门槛就同意，索要一律拒绝）。
+	 * 外交与宗教部没立时王自己派使节（立了由部里每年补，2.0 落地 B8-5）；交易不主动提，别人提的按估价答（玩家介入 E-4a：收到 − 给出够门槛就同意，索要一律拒绝）。
 	 */
-	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, float DelegationGold, TArray<FXWCommand>& Out)
+	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Line = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
 		const bool bWeary = Obs.WarWeariness >= Line;   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
@@ -311,16 +311,13 @@ namespace
 			}
 		}
 
-		// 代表团：按候选顺序派，派完国库至少留够
-		const float Reserve = XWAIRules::GetThreshold(TEXT("DelegationGoldReserve"));
-		float Gold = XWHoldings::Get(World, FHolder::Treasury(Obs.Civ), EYieldType::Gold);
-		for (const FXWCommand& C : Obs.Actions)
+		// 使节：外交与宗教部没立时王按候选顺序派（一回合一位，挑人见官职补缺）
+		if (!XWInstitutions::IsFounded(World, Obs.Civ, TEXT("Inst.ForeignFaith")))
 		{
-			if (C.Verb != ECommandVerb::SendDelegation) { continue; }
-			const float Cost = DelegationGold;
-			if (Gold - Cost < Reserve) { break; }
-			Gold -= Cost;
-			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Delegation"), TEXT("Gold"), XWText::Num(Gold)));
+			if (const FXWCommand* C = Obs.Actions.FindByPredicate([](const FXWCommand& X) { return X.Verb == ECommandVerb::SendDelegation; }))
+			{
+				Order(Out, *C, XWText::Str(TEXT("Rule.Why.Delegation")));
+			}
 		}
 
 		// 交易：别人提的按估价答（E-4a）
@@ -777,7 +774,7 @@ namespace
 					return X.Out.Num() > Before;
 				}, Note);
 			};
-			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
+			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Diplomacy"));
 			Add(TEXT("Gift"), [](FKingTreeContext& X) { DecideGift(X.World, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Gift"));
 		}
 	};

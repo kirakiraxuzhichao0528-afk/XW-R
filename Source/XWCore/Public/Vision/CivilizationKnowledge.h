@@ -167,7 +167,7 @@ public:
 		const FCityRegistry* Cities = nullptr,
 		const TMap<FCityHandle, int32>* CitySight = nullptr);
 
-	/** 刷新一个文明的认知 */
+	/** 刷新一个文明的认知。ExtraTiles：调用方另算的额外视野（使节常驻的首都，2.0 落地 B8-5；空 = 不加） */
 	void RefreshCivilization(FCivilizationHandle Civilization,
 		const FEntityRegistry& Registry,
 		const FWorldMap& Truth,
@@ -176,9 +176,10 @@ public:
 		const FVisionParams& Params,
 		int32 CurrentTurn,
 		const FCityRegistry* Cities = nullptr,
-		const TMap<FCityHandle, int32>* CitySight = nullptr);
+		const TMap<FCityHandle, int32>* CitySight = nullptr,
+		const TSet<int32>* ExtraTiles = nullptr);
 
-	/** 刷新所有文明的认知 */
+	/** 刷新所有文明的认知（ExtraTiles 按文明给） */
 	void RefreshAll(const FEntityRegistry& Registry,
 		const FWorldMap& Truth,
 		const FMapOccupancy& Occupancy,
@@ -186,7 +187,8 @@ public:
 		const FVisionParams& Params,
 		int32 CurrentTurn,
 		const FCityRegistry* Cities = nullptr,
-		const TMap<FCityHandle, int32>* CitySight = nullptr);
+		const TMap<FCityHandle, int32>* CitySight = nullptr,
+		const TMap<FCivilizationHandle, TSet<int32>>* ExtraTiles = nullptr);
 
 	friend FArchive& operator<<(FArchive& Ar, FKnowledgeSystem& System)
 	{

@@ -293,7 +293,7 @@ Diplomacy,OpinionCityLiberated,20,关系值记账：把我建的城解放还给�
 Diplomacy,OpinionPeaceMade,10,关系值记账：和我议和（双方都记）
 Diplomacy,OpinionRetain,0.8853,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落（2.0 落地 B0：一回合一年，原 0.97，4 次方）
 Diplomacy,OpinionAtWar,-20,关系值现状：正在交战
-Diplomacy,OpinionDelegation,5,关系值现状：对方在我这里有代表团
+Diplomacy,OpinionDelegation,5,关系值现状：对方有使节常驻在我这里（2.0 落地 B8-5 起是真人使节）
 Diplomacy,OpinionPerTradeRoute,2,关系值现状：对方通往我城的商路每条
 Diplomacy,OpinionTradeRouteMax,6,关系值现状：商路那一项最多加几
 Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 1 点
@@ -306,7 +306,7 @@ Diplomacy,OpinionGodFeud,-15,关系值现状：神谱宿怨——两国主信的
 Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
-Diplomacy,DelegationGold,10,派代表团花多少金币，交给对方国库（文明6 原值）
+Diplomacy,EnvoySightRadius,2,使节（2.0 落地 B8-5，世界构造第十二节 1；占位）：常驻的那座首都周围这么多格本国看得见
 Diplomacy,DealTurns,30,交易：每回合金币、承诺不对我传教这类协议持续几回合（文明6 原值；外交 w4）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,DealOfferTurns,5,交易提议几回合没答复就作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,OpinionTraded,5,关系值记账：做成一份交易，双方各记多少（索要成交的不算）

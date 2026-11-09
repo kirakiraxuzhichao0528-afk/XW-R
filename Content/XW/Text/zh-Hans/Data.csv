@@ -877,7 +877,6 @@ ModifierEffects.GraftPct.Name,城主贪的份额
 ModifierEffects.CityAttackDamagePct.Name,打守城的人造成伤害
 ModifierEffects.MonsterDamagePct.Name,打怪物造成伤害
 ModifierEffects.OpinionOfUs.Name,他国对本国的关系值
-ModifierEffects.DelegationCostPct.Name,派使节的金币
 ModifierEffects.PromotionBonusPct.Name,晋升时的四维加值
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,有区域
@@ -1259,7 +1258,7 @@ Edicts.AssignTile.Name,派去耕作
 Edicts.AssignSpecialist.Name,指派专家
 Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,献祭
-RelationKinds.Delegation.Name,使节
+RelationKinds.Envoy.Name,驻使
 RelationKinds.Embargo.Name,禁运
 RelationKinds.Claim.Name,宣称
 RelationKinds.MarriedFrom.Name,嫁自
@@ -1700,7 +1699,7 @@ Policies.Policy.Office.Collective.Description,贪的少三成；城更不安。�
 Policies.Policy.Teach.Assimilate.Name,改土归流
 Policies.Policy.Teach.Assimilate.Description,传教更快。王和外交与宗教部得利，有爵的人记恨。
 Policies.Policy.Teach.Tribute.Name,朝贡册封
-Policies.Policy.Teach.Tribute.Description,别国对我们看法更好；派使节花费减半。外交与宗教部得利，财政部记恨。
+Policies.Policy.Teach.Tribute.Description,别国对我们看法更好。外交与宗教部得利，财政部记恨。
 Policies.Policy.Peerage.Partition.Name,诸子分封
 Policies.Policy.Peerage.Partition.Description,有封地的人死后封地分给诸子。王得利，嫡长子记恨。
 Policies.Policy.Peerage.Decline.Name,袭爵递减

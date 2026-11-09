@@ -238,7 +238,7 @@ DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不�
 DiploPanel.WhyFaithTooLow,我们对它的信仰摩擦 {Friction}，到 {Line} 才能宣圣战
 DiploPanel.WhyGuardShort,要先戒备满 {Turns} 年才能正式宣战
 DiploPanel.WhyInTruce,停战期间不能宣战
-DiploPanel.WhyNoGold,国库金币不够（要 {Gold}）
+DiploPanel.WhyNoEnvoy,首都挑不出能派的人，或使节名额已满
 DiploPanel.WhyNoKing,首都没有城主，没有王下令
 DiploPanel.WhyNoOffer,对方没有提议（或已过期）
 DiploPanel.WhyNotExplored,尚未发现其首都

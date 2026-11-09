@@ -14,7 +14,6 @@ ResearchUnlock,Edict,1,研究：解锁一道敕令（第一版落地 L3b：基�
 ResearchEffect,Default,1,研究：星的一条效果（L2a-3；Key 可写效果 Id 单独定，L2a-4 选法重做时细调）
 ResearchBonus,FoundMoreCities,5,研究：「部族之法」解锁多建城，另加
 Threshold,PeaceWarWeariness,12,外交：本国厌战（本国的人悲痛 + 绝望的平均，重做落地 1g-2）到这条线就提议和、同意对方的议和。2026-10-18 用户定乙：开战与打仗本身只让绝望稳定在 10 左右，要阵亡多、悲痛上来才过线（打得惨才想停）
-Threshold,DelegationGoldReserve,30,外交：派完代表团国库至少留多少金币
 YieldWeight,Food,2,城主：排产、买地给产出打分的权重（c4 起市民分配、扩边也用这一套）
 YieldWeight,Production,1.5,同上
 YieldWeight,Gold,0.8,同上

@@ -507,6 +507,13 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 
 // --- 每年、每回合 ----------------------------------------------------------
 
+namespace
+{
+	/** 开战时对方常驻的使节扣下关进首都（2.0 落地 B8-5，外交那边调） */
+	void HoldEnvoy(FXWWorld& World, FPersonHandle Envoy, FCityHandle Prison, FPersonHandle By) { Imprison(World, Envoy, Prison, TEXT("EnvoyHeld"), By); }
+	struct FEnvoyHeldRegistrar { FEnvoyHeldRegistrar() { XWDiplomacy::SetEnvoyHeldHandler(&HoldEnvoy); } } GEnvoyHeld;
+}
+
 void TickYear(FXWWorld& World)
 {
 	TArray<FPersonHandle> Held;

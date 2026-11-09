@@ -1530,7 +1530,23 @@ void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) c
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	FKnowledgeSystem::ComputeVisibleTiles(
 		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
+	XWDiplomacy::AddEnvoySight(*this, Civ, OutTiles);   // 使节常驻的首都（2.0 落地 B8-5）
 	XWYogAbilities::AddPresenceSight(*this, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
+}
+
+/** 各国使节常驻的首都那一片（2.0 落地 B8-5）；只记有的 */
+static TMap<FCivilizationHandle, TSet<int32>> GatherEnvoySight(const FXWWorld& World)
+{
+	TMap<FCivilizationHandle, TSet<int32>> Out;
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle Civ : Civs)
+	{
+		TSet<int32> Tiles;
+		XWDiplomacy::AddEnvoySight(World, Civ, Tiles);
+		if (Tiles.Num() > 0) { Out.Add(Civ, MoveTemp(Tiles)); }
+	}
+	return Out;
 }
 
 /** 亲临（L5f）：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
@@ -1548,16 +1564,19 @@ static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowle
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 {
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
+	TSet<int32> Envoys;
+	XWDiplomacy::AddEnvoySight(*this, Civ, Envoys);
 	Knowledge.RefreshCivilization(Civ, Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight, &Envoys);
 	RefreshPresenceSight(*this, Knowledge, Occupancy, Civ, TurnManager.GetCurrentTurn());
 }
 
 void FXWWorld::RefreshAllKnowledge()
 {
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this);
+	const TMap<FCivilizationHandle, TSet<int32>> Envoys = GatherEnvoySight(*this);
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight, &Envoys);
 	const FPerson* Hero = Entities.FindPerson(GetProtagonist());
 	if (Hero) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
 }

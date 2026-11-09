@@ -125,6 +125,7 @@ namespace
 	// --- 小工具 ---
 
 	const FName GovernorOffice(TEXT("Office.Governor"));
+	XWOffices::FEnvoySeatCounter& EnvoySeatCounter() { static XWOffices::FEnvoySeatCounter C = nullptr; return C; }
 
 	bool IsAdultMortal(const FPerson* P) { return P && !P->IsMonster() && P->Age >= XWLifeStage::GetAdultAge(); }
 
@@ -567,7 +568,47 @@ int32 GetSeatLimit(const FXWWorld& World, FCivilizationHandle Civ, const FOffice
 		for (FCityHandle C : Cs) { const FCity* City = World.GetCities().Find(C); N += City && !City->bIsCapital && FiefOfCity(World, C) == INDEX_NONE; }
 		return N;
 	}
-	return 0;   // 使节（每个认识了、没在打仗的国一位）：B8 接上
+	// 使节：每个认识了、没在打仗的国一位（2.0 落地 B8-5，外交那边登记的数）
+	return EnvoySeatCounter() ? EnvoySeatCounter()(World, Civ) : 0;
+}
+
+void SetEnvoySeatCounter(FEnvoySeatCounter Counter) { EnvoySeatCounter() = Counter; }
+
+namespace
+{
+	/** 成年人 × OfficialShare − 在任的官（总督不算） */
+	int32 OfficialRoom(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return 0; }
+		int32 Adults = 0, Seated = 0;
+		for (FPersonHandle H : C->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!IsAdultMortal(P)) { continue; }
+			++Adults;
+			const FOfficeDef* O = GetOffice(World, H);
+			Seated += O && O->Line != EOfficeLine::Governor;
+		}
+		return FMath::FloorToInt(Adults * World.RegimeParams.OfficialShare) - Seated;
+	}
+}
+
+bool HasOfficialRoom(const FXWWorld& World, FCivilizationHandle Civ) { return OfficialRoom(World, Civ) > 0; }
+
+FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker)
+{
+	const FCity* Cap = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+	const FPersonHandle King = XWGovernor::GetMonarch(World, Civ);
+	TArray<FPersonHandle> Cands;
+	for (FPersonHandle H : Cap ? Cap->Citizens : TArray<FPersonHandle>())
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!IsAdultMortal(P) || P->Civilization != Civ || H == King || P->bProtagonist || GetOffice(World, H) || GovernedCity(World, H, Civ).IsSet()
+			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P)) { continue; }
+		Cands.Add(H);
+	}
+	return PickBest(World, Cands, [&World, Picker, &Office](FPersonHandle X, const FPerson& P) { return Opinion(World, Picker, X) + Fit(P, Office); }, [](const FPerson& P) { return IntStr(P); });
 }
 
 bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office)
@@ -843,17 +884,7 @@ void TickYear(FXWWorld& World)
 		}
 
 		// 补缺：主事先补，其余品高的先补；王一级的王挑（犹格之国等临世），其余内政部的主事挑（没立就是王）；在任的官（总督不算）不超过成年人的 OfficialShare
-		const FCity* Cap = World.GetCities().Find(Capital);
-		int32 Adults = 0, Seated = 0;
-		for (FPersonHandle H : C->People)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!IsAdultMortal(P)) { continue; }
-			++Adults;
-			const FOfficeDef* O = GetOffice(World, H);
-			Seated += O && O->Line != EOfficeLine::Governor;
-		}
-		int32 Room = FMath::FloorToInt(Adults * World.RegimeParams.OfficialShare) - Seated;
+		int32 Room = OfficialRoom(World, Civ);
 		TArray<const FOfficeDef*> Order;
 		for (const FOfficeDef& O : GetAll()) { if (O.Seats > 0 && IsOfficeOpen(World, Civ, O)) { Order.Add(&O); } }
 		Order.StableSort([](const FOfficeDef& A, const FOfficeDef& B) { return A.bHead != B.bHead ? A.bHead : A.Grade < B.Grade; });
@@ -868,15 +899,7 @@ void TickYear(FXWWorld& World)
 				TArray<FPersonHandle> Holders;
 				GetHolders(World, Civ, O->Id, Holders);
 				if (Holders.Num() >= GetSeatLimit(World, Civ, *O)) { break; }
-				TArray<FPersonHandle> Cands;
-				for (FPersonHandle H : Cap ? Cap->Citizens : TArray<FPersonHandle>())
-				{
-					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!IsAdultMortal(P) || P->Civilization != Civ || H == King || P->bProtagonist || GetOffice(World, H) || GovernedCity(World, H, Civ).IsSet()
-						|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P)) { continue; }
-					Cands.Add(H);
-				}
-				const FPersonHandle Pick = PickBest(World, Cands, [&World, Picker, O](FPersonHandle X, const FPerson& P) { return Opinion(World, Picker, X) + Fit(P, *O); }, [](const FPerson& P) { return IntStr(P); });
+				const FPersonHandle Pick = PickForOffice(World, Civ, *O, Picker);
 				if (!Pick.IsSet() || !Appoint(World, Pick, O->Id, bKing ? TEXT("KingAppointed") : TEXT("InteriorAppointed"))) { break; }
 				--Room;
 			}
