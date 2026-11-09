@@ -661,13 +661,9 @@ namespace
 		V.Field(TEXT("GraceAffection"), P.GraceAffection);
 		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
 		V.Field(TEXT("DreadContempt"), P.DreadContempt);
-		V.Field(TEXT("LegitimacyFounding"), P.LegitimacyFounding);
-		V.Field(TEXT("LegitimacyKin"), P.LegitimacyKin);
-		V.Field(TEXT("LegitimacyOther"), P.LegitimacyOther);
 		V.Field(TEXT("LegitimacyOraclePerTier"), P.LegitimacyOraclePerTier);
 		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
 		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
-		V.Field(TEXT("LegitimacyYearStep"), P.LegitimacyYearStep);
 		V.Field(TEXT("WillDread"), P.WillDread);
 		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
 		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);

@@ -360,13 +360,9 @@ Authority,GraceRespect,0.4,威望：恩 = 尊敬、好感、感恩按这三个�
 Authority,GraceAffection,0.3,威望：恩里好感的权重
 Authority,GraceGratitude,0.3,威望：恩里感恩的权重
 Authority,DreadContempt,0.5,威望：威 = 畏惧 − 轻蔑 × 它
-Authority,LegitimacyFounding,60,名分：开国（之前没人坐过这个位置；律令前的领头人也按它）
-Authority,LegitimacyKin,55,名分：血亲继位（上一位王是近亲）
-Authority,LegitimacyOther,35,名分：别人继位
-Authority,LegitimacyOraclePerTier,4,名分：主线神谕办成每一档 +、到期没办每一档 −（第一版落地 L5b）
+Authority,LegitimacyOraclePerTier,4,（2.0 落地 B7-9 起名分现算：加减名分就是加减本国每个人对王的尊敬）名分：主线神谕办成每一档 +、到期没办每一档 −（第一版落地 L5b）
 Authority,LegitimacyOmen,3,名分：凶兆（神罚 = 神谕反噬）−（L5b）
 Authority,LegitimacyDeceitExposed,5,名分：欺瞒神谕败露 −（L5b）
-Authority,LegitimacyYearStep,25,名分：每年名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1
 Authority,WillDread,0.5,听令与过审的意愿（第一版落地 L3d-4，用户定问题 4 乙）：恩 + 这个 × 威 − 恨 + WillLegitimacy ×（名分 − 50）+ WillLoyalty ×（对王忠诚 − WillLoyaltyBase）+ WillFaith ×（对本国主神信仰 − WillFaithBase）+ 把柄 − 人情；听令时正的部分再乘性格「顺从」、减危险度
 Authority,WillLegitimacy,0.3,见上
 Authority,WillLoyalty,0.2,见上

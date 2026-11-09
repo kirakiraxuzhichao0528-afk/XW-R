@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/Personality.h"
 #include "Entity/SequenceTable.h"
@@ -24,38 +25,10 @@ namespace
 	const FAuthorityParams& Params() { return XWParams::Get<FAuthorityParams>(); }
 
 
-	// --- 名分 -----------------------------------------------------------------
+	// --- 名分（2.0 落地 B7-9：正统性不另存，是本国人对王尊敬的平均，每国每回合算一次、只放内存） ----
 
-	bool HasLegitimacy(const FXWWorld& World, FPersonHandle King, FCivilizationHandle Civ)
-	{
-		const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(King), FNetNode::Of(Civ));
-		return Tie && Tie->Values.ContainsByPredicate([](const FRelationValue& V) { return V.Kind == TEXT("Legitimacy"); });
-	}
-
-	/** 即位的名分：之前没人坐过 = 开国；上一位王是近亲 = 血亲继位；不然是别人继位 */
-	float SuccessionLegitimacy(const FXWWorld& World, FPersonHandle King, FCivilizationHandle Civ)
-	{
-		const FAuthorityParams& Pa = Params();
-		TArray<FNetNode> Before;
-		XWNetwork::FindSubjectsToward(World, FNetNode::Of(Civ), TEXT("Legitimacy"), Before);
-		FPersonHandle Last;
-		int32 LastTurn = -1;
-		for (const FNetNode& N : Before)
-		{
-			const FPersonHandle H = N.AsPerson();
-			if (!H.IsSet() || H == King) { continue; }
-			const FRelationTie* Tie = XWNetwork::FindTie(World, N, FNetNode::Of(Civ));
-			if (Tie && (Tie->LastTurn > LastTurn || (Tie->LastTurn == LastTurn && H < Last))) { Last = H; LastTurn = Tie->LastTurn; }
-		}
-		if (!Last.IsSet()) { return Pa.LegitimacyFounding; }
-		return XWKin::IsCloseKin(World, Last, King) ? Pa.LegitimacyKin : Pa.LegitimacyOther;
-	}
-
-	void EnsureLegitimacy(FXWWorld& World, FPersonHandle King, FCivilizationHandle Civ)
-	{
-		if (!King.IsSet() || !Civ.IsSet() || HasLegitimacy(World, King, Civ)) { return; }
-		XWNetwork::SetValue(World, FNetNode::Of(King), TEXT("Legitimacy"), FNetNode::Of(Civ), SuccessionLegitimacy(World, King, Civ), TEXT("Succession"));
-	}
+	struct FLegitCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FCivilizationHandle, float> Values; };
+	FLegitCache& LegitCache() { static FLegitCache C; return C; }
 
 	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -63,7 +36,6 @@ namespace
 		const FAuthorityParams& Pa = Params();
 		switch ((EChronicleKind)Event.ChronicleKind)
 		{
-		case EChronicleKind::KingChanged: EnsureLegitimacy(World, Event.Person, Event.Civ); break;   // 即位（律令时开国者当王，名分接着他当领头人时的）
 		case EChronicleKind::OracleFulfilled: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleFulfilled")); } break;   // Count = 档位（主线；支线 0）
 		case EChronicleKind::OracleExpired: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, -Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleExpired")); } break;   // 违背神谕
 		default: break;
@@ -89,12 +61,7 @@ namespace
 
 void TickTurn(FXWWorld& World)
 {
-
-	// 名分：领头人、王还没记过的补初值（律令前的领头人按开国算）
-	TArray<FCivilizationHandle> Civs;
-	World.GetEntities().GetAllCivilizations(Civs);
-	for (FCivilizationHandle Civ : Civs) { EnsureLegitimacy(World, World.GetRulerOf(Civ), Civ); }
-
+	// 名分不再有即位初值（2.0 落地 B7-9）：现算，见 GetLegitimacy
 }
 
 // --- 威望与名分 ---------------------------------------------------------------
@@ -167,37 +134,53 @@ FKingRegard GetAverageRegard(const FXWWorld& World, FCivilizationHandle Civ)
 
 float GetLegitimacy(const FXWWorld& World, FCivilizationHandle Civ)
 {
+	// 本国人对王尊敬的平均（0 ~ 100；2.0 落地 B7-9，世界构造第十一节第 6 条）。每国每回合算一次，缓存只放内存
+	FLegitCache& Cache = LegitCache();
+	if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn()) { Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Values.Reset(); }
+	if (const float* Hit = Cache.Values.Find(Civ)) { return *Hit; }
 	const FPersonHandle King = World.GetRulerOf(Civ);
-	if (!King.IsSet()) { return 0.0f; }
-	return HasLegitimacy(World, King, Civ) ? XWNetwork::Get(World, FNetNode::Of(King), TEXT("Legitimacy"), FNetNode::Of(Civ)) : SuccessionLegitimacy(World, King, Civ);
+	float Value = 0.0f;
+	if (King.IsSet())
+	{
+		TArray<FPersonHandle> People;
+		CivPeople(World, Civ, King, People);
+		float Sum = 0.0f;
+		for (FPersonHandle H : People) { Sum += XWBonds::GetEffective(World, H, TEXT("Respect"), King); }
+		Value = People.Num() > 0 ? Sum / People.Num() : 50.0f;   // 一国只有王一个人：算中间
+	}
+	Cache.Values.Add(Civ, Value);
+	return Value;
 }
 
 void AddLegitimacy(FXWWorld& World, FCivilizationHandle Civ, float Amount, FName Reason)
 {
+	// 加减名分 = 加减本国每个人对王的尊敬（2.0 落地 B7-9：没有能直接加减的名分了）
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	if (!King.IsSet() || Amount == 0.0f) { return; }
-	EnsureLegitimacy(World, King, Civ);
-	XWNetwork::Add(World, FNetNode::Of(King), TEXT("Legitimacy"), FNetNode::Of(Civ), Amount, Reason);
+	TArray<FPersonHandle> People;
+	CivPeople(World, Civ, King, People);
+	for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), Amount, Reason); }
+	LegitCache().Turn = INDEX_NONE;
 }
 
 void TickYear(FXWWorld& World)
 {
-	const FAuthorityParams& Pa = Params();
-	if (Pa.LegitimacyYearStep <= 0.0f) { return; }
-	TArray<FCivilizationHandle> Civs;
-	World.GetEntities().GetAllCivilizations(Civs);
-	for (FCivilizationHandle Civ : Civs)
+	// 歌者舞台、大剧院（效果 KingRespectPerYear，B5 楼表）：每年让本城的人对王尊敬 + 这么多（2.0 落地 B7-9，取代传颂点数）
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);   // 注册表序：确定
+	for (FCityHandle C : Cities)
 	{
-		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (!King.IsSet()) { continue; }
-		const float Off = GetLegitimacy(World, Civ) - 50.0f;
-		if (FMath::IsNearlyZero(Off)) { continue; }
-		const FName Kind = Off > 0.0f ? FName(TEXT("Respect")) : FName(TEXT("Contempt"));   // 名分高被敬重，低被看不起
-		const float Amount = FMath::Abs(Off) / Pa.LegitimacyYearStep;
-		TArray<FPersonHandle> People;
-		CivPeople(World, Civ, King, People);
-		for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), Kind, FNetNode::Of(King), Amount, TEXT("Legitimacy")); }
+		const FCity* City = World.GetCities().Find(C);
+		const float Amount = City ? XWModifiers::Apply(World, FModifierTarget::OfCity(C), TEXT("KingRespectPerYear"), 0.0f) : 0.0f;
+		const FPersonHandle King = City ? World.GetRulerOf(City->Civilization) : FPersonHandle();
+		if (Amount <= 0.0f || !King.IsSet()) { continue; }
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster() && H != King && P->Civilization == City->Civilization) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), Amount, TEXT("BardStage")); }
+		}
 	}
+	LegitCache().Turn = INDEX_NONE;
 }
 
 

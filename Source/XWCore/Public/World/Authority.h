@@ -17,7 +17,7 @@ enum class ECommandVerb : uint8;
  *
  * - 精力（L3a-1）：只有主角有，分四类；每回合开头补满、不能存；用完能透支（每类最多 `Authority.OverdraftMax` 点），
  *   透支攒劳累、折寿，劳累到档疲惫、病、可能累死。王下的指令按 `EnergyCosts.csv` 花精力，经指令层的关卡扣
- * - 威望（L3a-2）：不另存，按关系网络里每个人对王的情感读（恩、威、恨）；名分记在关系网络 `Legitimacy`（王 → 他的国家）
+ * - 威望（L3a-2）：不另存，按关系网络里每个人对王的情感读（恩、威、恨）；名分（正统性）不另存：本国人对王尊敬的平均，每国每回合算一次（2.0 落地 B7-9）
  * - 传颂点数 2026-11-08 删（D2-4）：正统性 B7 起现算
  */
 
@@ -32,17 +32,11 @@ struct FAuthorityParams
 	float GraceGratitude = 0.3f;
 	/** 威 = 畏惧 − 轻蔑 × 它 */
 	float DreadContempt = 0.5f;
-	/** 即位时的名分：开国、血亲继位、别人继位 */
-	float LegitimacyFounding = 60.0f;
-	float LegitimacyKin = 55.0f;
-	float LegitimacyOther = 35.0f;
 	/** 主线神谕办成、到期没办：每一档加减多少（第一版落地 L5b：按档位，一 ~ 四档 ±4 ~ ±16）；献上给本国的神（祭祀） */
 	float LegitimacyOraclePerTier = 4.0f;
 	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少（L5b） */
 	float LegitimacyOmen = 3.0f;
 	float LegitimacyDeceitExposed = 5.0f;
-	/** 每年：名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1 */
-	float LegitimacyYearStep = 25.0f;
 
 	// --- 意愿（第一版落地 L3d-4；听令、过审、派系同一套）---
 	float WillDread = 0.5f;
