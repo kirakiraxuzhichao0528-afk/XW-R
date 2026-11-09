@@ -735,6 +735,7 @@ namespace
 	void Visit(FEraParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EntryCount"), P.EntryCount);
+		V.Field(TEXT("GodsQuasiCount"), P.GodsQuasiCount);
 	}
 
 	void Visit(FAgingParams& P, FXWParamVisitor& V)

@@ -5,5 +5,5 @@ Believer,100,2,1.25,160,,No,Faith,1,,360
 Priest,300,6,1.5,300,27,No,Serve:10,2,,960
 Bishop,800,24,2,600,9,No,Gazed,2,Classical,1800
 Angel,1500,100,2.6,2000,3,Yes,Wonder,2,Steam,2520
-QuasiGod,2100,240,3,,1,Yes,,2,Gods,2520
+QuasiGod,2100,240,3,,1,Yes,,2,,2520
 God,2100,0,3,,,Yes,,2,,9000

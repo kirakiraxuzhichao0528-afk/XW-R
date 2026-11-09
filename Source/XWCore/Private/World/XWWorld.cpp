@@ -2343,6 +2343,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWAdam::TickYear(*this));   // 亚当在囚：往主角个人账透神性（2.0 落地 B1-8）
 	XW_TICK(XWNyarlathotep::TickYear(*this));   // 奈亚附身：到年份挑一个关系紧张的国的王附几年，他的国对那一国记大怨（2.0 落地 B8-12）
 	XW_TICK(XWYogAbilities::TickUnseal(*this));   // 主角的禁制：别国出了准神、亚当已救出就解开（2.0 落地 B1-5）
+	XW_TICK(XWEra::TickGods(*this));   // 众神时代：同时活着的准神凑够就进（2.0 落地 B9-1；在解封之后，解封那一年就进）
 
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。

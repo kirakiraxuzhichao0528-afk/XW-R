@@ -42,7 +42,7 @@ namespace
 {
 	// 时代表 `Eras.csv` 第一版落地 L5d 删了：最后两列（安抚物品级、刷怪档的权重）拿掉以后没有按时代变的数了，时代的进入条件在序列表 OpensEra
 
-	/** 跨表校验：序列表的 OpensEra 是时代 Id；远古以外每个时代正好一阶打开，越往后的时代阶越高（L2d） */
+	/** 跨表校验：序列表的 OpensEra 是时代 Id；古典、蒸汽各正好一阶打开，越往后的时代阶越高（L2d）；众神时代没有阶开（看同时几位准神，B9-1） */
 	struct FEraOpensCheckRegistrar
 	{
 		FEraOpensCheckRegistrar()
@@ -60,7 +60,8 @@ namespace
 					++Count[Found];
 				}
 				ESequenceRank Last = ESequenceRank::Mortal;
-				for (int32 E = 1; E < (int32)EEra::Num; ++E)
+				if (Count[(int32)EEra::Gods] != 0) { OutErrors.Add(TEXT("Sequences.csv: no rank opens the Gods era (it opens on live quasi-gods, Era.GodsQuasiCount)")); }
+				for (int32 E = 1; E < (int32)EEra::Gods; ++E)
 				{
 					if (Count[E] != 1) { OutErrors.Add(FString::Printf(TEXT("Sequences.csv: era %s must be opened by exactly one rank (OpensEra), got %d"), GetEraId((EEra)E), Count[E])); continue; }
 					const ESequenceRank Rank = GetEntryRank((EEra)E);
@@ -79,14 +80,14 @@ namespace
 	{
 		if (Event.Kind != EWorldEventKind::Promoted || !Event.Person.IsSet()) { return; }
 		const ESequenceRank Rank = (ESequenceRank)Event.Count;
-		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Num; ++E)
+		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Gods; ++E)
 		{
 			const ESequenceRank Need = GetEntryRank((EEra)E);
 			if (Need == ESequenceRank::Num || Rank < Need) { continue; }
 			World.Era.Reached[E].AddUnique(Event.Person);
 		}
 		const int32 Enough = FMath::Max(1, XWParams::Get<FEraParams>().EntryCount);
-		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Num; ++E)
+		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Gods; ++E)
 		{
 			if (World.Era.Reached[E].Num() < Enough) { break; }
 			Enter(World, (EEra)E, Event.Person);
@@ -94,6 +95,29 @@ namespace
 	}
 
 	FXWEventListenerRegistrar GEraListener(&EraOnEvent, nullptr);
+}
+
+int32 CountLiveQuasiGods(const FXWWorld& World, TArray<FPersonHandle>* OutWho)
+{
+	int32 N = 0;
+	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+	{
+		if (P.Rank != ESequenceRank::QuasiGod) { return; }   // 死了的人不在登记里
+		if (P.bProtagonist && P.bSkillsSealed) { return; }   // 主角：禁制解开后算（汇总第一节）
+		if (H == World.Adam && !World.AdamState.bFreed) { return; }   // 亚当：救出后算（读亚当的状态，不调亚当模块）
+		++N;
+		if (OutWho) { OutWho->Add(H); }
+	});
+	return N;
+}
+
+void TickGods(FXWWorld& World)
+{
+	if (World.Era.Current >= EEra::Gods) { return; }
+	TArray<FPersonHandle> Who;
+	if (CountLiveQuasiGods(World, &Who) < FMath::Max(1, XWParams::Get<FEraParams>().GodsQuasiCount)) { return; }
+	World.Era.Reached[(int32)EEra::Gods] = Who;   // 布告的「带来众神时代的人」：这时活着的几位准神
+	Enter(World, EEra::Gods, Who.Last());
 }
 
 EEra GetEra(const FXWWorld& World)
@@ -104,6 +128,7 @@ EEra GetEra(const FXWWorld& World)
 ESequenceRank GetEntryRank(EEra Era)
 {
 	if (Era == EEra::Ancient || Era >= EEra::Num) { return ESequenceRank::Num; }
+	if (Era == EEra::Gods) { return ESequenceRank::QuasiGod; }   // 众神时代看同时活着的准神（B9-1），序列表不写 OpensEra
 	const FName Id(GetEraId(Era));
 	for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R)
 	{
@@ -170,6 +195,12 @@ bool GetNextProgress(const FXWWorld& World, EEra& OutNext, int32& OutHave, int32
 	const int32 Next = (int32)World.Era.Current + 1;
 	if (Next >= (int32)EEra::Num) { return false; }
 	OutNext = (EEra)Next;
+	if (OutNext == EEra::Gods)
+	{
+		OutNeed = FMath::Max(1, XWParams::Get<FEraParams>().GodsQuasiCount);
+		OutHave = FMath::Min(CountLiveQuasiGods(World), OutNeed);
+		return true;
+	}
 	OutNeed = FMath::Max(1, XWParams::Get<FEraParams>().EntryCount);
 	OutHave = FMath::Min(World.Era.Reached[Next].Num(), OutNeed);
 	return true;
