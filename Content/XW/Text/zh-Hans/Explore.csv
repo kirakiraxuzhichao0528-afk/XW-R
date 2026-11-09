@@ -14,6 +14,7 @@ Enum.ECommandVerb.ExploreSite,探索
 Enum.ECommandVerb.ExploreChoose,决定本章行动
 Enum.EWorldEventKind.ExploreFound,发现了探索点
 Enum.EMonsterHabitat.Guardian,探索点的守卫
+Explore.AdamPrison,树根下亚当的囚笼
 Explore.SiteName,{Kind}·{Template}
 Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸（要研究才能用）
 Explore.Reward.Divinity,国库的神性 +{Amount}
