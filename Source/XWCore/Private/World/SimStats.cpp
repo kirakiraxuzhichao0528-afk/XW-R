@@ -652,6 +652,24 @@ namespace
 			UE_LOG(LogTemp, Display, TEXT("[XW.Reason] turn %d pool %.0f of %.0f | people %.0f (n %d, avg %.0f, under 100: %d) | gods %.0f (%s) | items %.0f"),
 				Turn, Pool.GetAvailable(), Pool.GetTotalReason(), PeopleReason, Counted, Counted ? PeopleReason / Counted : 0.0, Low, GodReason, GodText.IsEmpty() ? TEXT("none") : *GodText, ItemReason);
 		}
+		// 末日（2.0 落地 B9，B10-1 读数）：古神、缠住、降临与落地、场外排队、正在打的神战、准神、屏障、结局
+		{
+			int32 Elders = 0, Bound = 0, OldOnEarth = 0, OuterOnEarth = 0, OuterBeyond = 0, Fallen = 0;
+			World.GetGods().ForEachGod([&](FGodHandle, const FGod& G)
+			{
+				if (G.bIsPlayerGod) { return; }
+				if (G.State == EGodState::Fallen) { ++Fallen; return; }
+				if (G.State == EGodState::Elder) { ++Elders; }
+				if (G.Binding.IsSet()) { ++Bound; }
+				if (G.Presence == EGodPresence::Earth) { ++(G.IsBeyondOuter() ? OuterOnEarth : OldOnEarth); }
+				if (G.IsBeyondOuter() && G.Presence == EGodPresence::Beyond) { ++OuterBeyond; }
+			});
+			int32 Quasi = 0;
+			World.GetEntities().ForEachPerson([&Quasi](FPersonHandle, const FPerson& P) { Quasi += P.Rank == ESequenceRank::QuasiGod ? 1 : 0; });
+			UE_LOG(LogTemp, Display, TEXT("[XW.End] turn %d barrier inner %s outer %s | quasi-gods %d | elders %d bound %d | on earth old %d outer %d | beyond %d (next turn %d, round %d) | fallen %d | god wars %d | ending %s"),
+				Turn, World.YogBarrier.bActive ? TEXT("up") : TEXT("lifted"), World.YogBarrier.bOuterOpen ? TEXT("open") : TEXT("closed"), Quasi, Elders, Bound, OldOnEarth, OuterOnEarth,
+				OuterBeyond, World.OuterArrivals.NextTurn, World.OuterArrivals.Round, Fallen, World.GodWars.Active.Num(), World.bGameOver ? *World.EndingCause.ToString() : TEXT("-"));
+		}
 	}
 
 	// --- 覆盖表 -----------------------------------------------------------------
