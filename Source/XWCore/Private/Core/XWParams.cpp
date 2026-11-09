@@ -131,6 +131,8 @@ namespace
 		V.Field(TEXT("BaseCentralization"), P.BaseCentralization);
 		V.Field(TEXT("PolicyBaseSlots"), P.PolicyBaseSlots);
 		V.Field(TEXT("OfficialShare"), P.OfficialShare);
+		V.Field(TEXT("PolicyGainerAffection"), P.PolicyGainerAffection);
+		V.Field(TEXT("PolicyLoserHatred"), P.PolicyLoserHatred);
 	}
 
 	void Visit(FVisionParams& P, FXWParamVisitor& V)

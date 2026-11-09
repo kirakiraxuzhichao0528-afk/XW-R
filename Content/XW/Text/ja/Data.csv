@@ -250,38 +250,6 @@ Monsters.Monster.BoneOwl.Name,嘯骨梟
 Monsters.Monster.MossBear.Name,苔甲熊
 Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
-Policies.Policy.Elders.Pilgrimage.Name,神跡をたどる巡礼
-Policies.Policy.Elders.Pilgrimage.Description,市の中心から 3 マス以内に神跡がある都市は信仰 +2、住宅 +1；文明は信仰と聖地を重んじ、神跡へ人をよく送る
-Policies.Policy.Elders.Synoecism.Name,村を合わせて都市に
-Policies.Policy.Elders.Synoecism.Description,区域の隣接ボーナス +25%；文明は科学・文化・学院を重んじ、新しい都市はあまり築かず密に育てる
-Policies.Policy.Elders.Rites.Name,定めの時に捧げる
-Policies.Policy.Elders.Rites.Description,献祭儀式の見返り +25%、首都は信仰 +1・ゴールド +1；文明は信仰・神性・聖地を重んじる
-Policies.Policy.Abdication.Siege.Name,城攻めを先に
-Policies.Policy.Abdication.Siege.Description,自国の人が城を守る者を攻めるときの与ダメージ +15%；文明は生産力・英霊場・装備を重んじ、遠征隊をよく出す
-Policies.Policy.Abdication.Hunt.Name,魔を討ち境を守る
-Policies.Policy.Abdication.Hunt.Description,自国の人の怪物への与ダメージ +25%、探索の報酬の抽選 +25%；文明は魔物退治の遠征と神跡の探索によく人を送る
-Policies.Policy.Abdication.Wonders.Name,国を挙げて驚異を築く
-Policies.Policy.Abdication.Wonders.Description,構築神跡への生産力 +15%；文明は構築神跡をより建てたがり、生産力を重んじる
-Policies.Policy.Classical.Civilize.Name,遠き人を教え化す
-Policies.Policy.Classical.Civilize.Description,布教 +25%、各都市の人の帰属意識 毎年 +1；文明は信仰を重んじ、布教者を一人多く送る
-Policies.Policy.Classical.Covenant.Name,血をすすって盟を結ぶ
-Policies.Policy.Classical.Covenant.Description,ほかの文明から自国への関係値 +10、代表団のゴールド −50%；文明は往来のためゴールドを重んじる
-Policies.Policy.Classical.Learning.Name,書を万巻蔵す
-Policies.Policy.Classical.Learning.Description,科学 +10%、学院のある都市は術式研究ポイント +1；文明は科学と学院を重んじ、研究は区域に傾く
-Policies.Policy.Classical.Trade.Name,商旅絶えず
-Policies.Policy.Classical.Trade.Description,交易路ごとにゴールド +2、首都は交易路をもう一本開ける；文明はゴールドを重んじ、土地を買うとき多めに残す
-Policies.Policy.Classical.KnightPath.Name,誰もが登れる階段
-Policies.Policy.Classical.KnightPath.Description,自国の人が昇格するときの四能力の加算 +15%；研究は序列と装備に傾く（非凡者を全体で育てる）
-Policies.Policy.Classical.Summit.Name,ひとり頂に登る
-Policies.Policy.Classical.Summit.Description,司祭以上の序列の人は四能力それぞれ +3；研究は序列に傾く（少数を育てる）
-Policies.Policy.Tax.Light.Name,軽徭薄賦
-Policies.Policy.Tax.Light.Description,各都市が国庫に納める割合を一段下げる（産出の 15%）。城主と都市の人々は毎年王への好感が上がる
-Policies.Policy.Tax.Heavy.Name,重税
-Policies.Policy.Tax.Heavy.Description,各都市が国庫に納める割合を一段上げる（産出の 30%）。城主と都市の人々は毎年王への好感が下がる
-Policies.Policy.Integrity.Name,養廉
-Policies.Policy.Integrity.Description,官吏の俸給が倍になり、城主の着服の割合が半分になる
-Policies.Policy.Feudal.Grace.Name,均分相続
-Policies.Policy.Feudal.Grace.Description,従属領主が死ぬと、長子以外の成年した子がそれぞれ従属領の都市を一つずつ分けられ、別の従属領を立てる。領地はどんどん細かくなり、分けられた者も長子も王に恩を感じる
 Experiences.Downed.Name,倒れたことがある
 Experiences.Felled.Name,人を倒したことがある
 Experiences.SlewMonster.Name,怪物を仕留めたことがある
@@ -1557,3 +1525,58 @@ InstitutionDuties.Duty.Inspect.Name,巡察
 InstitutionDuties.Duty.Impeach.Name,弾劾
 InstitutionDuties.Duty.Watch.Name,監視
 InstitutionDuties.Duty.TreasonReport.Name,密告
+# 国策 27 条（2.0 落地 B7 国策重做，D7-2c）
+Policies.Policy.Tax.Light.Name,軽徭薄賦
+Policies.Policy.Tax.Light.Description,国庫への上納を一割五分に下げる。城が安らぎ、麦畑の穀物が増える。城主と民は感謝し、財務省は不満。
+Policies.Policy.Tax.Heavy.Name,重税
+Policies.Policy.Tax.Heavy.Description,国庫への上納を三割に上げる。城が落ち着かなくなり、鍛冶場で働く者の働きが落ちる。国庫と王室は得をし、城主と民は恨む。
+Policies.Policy.Tax.SingleWhip.Name,一条鞭法
+Policies.Policy.Tax.SingleWhip.Description,賦役を金貨に換える。市場と市場で働く者が金貨を多く生み、着服しにくくなる。商人と財務省が得をし、胥吏は恨む。
+Policies.Policy.Tax.LandPoll.Name,地丁銀
+Policies.Policy.Tax.LandPoll.Description,人口が増えるのに要る穀物が一割減る。封君の過分な取り分が見つかりやすくなる。民が得をし、爵位のある者は恨む。
+Policies.Policy.Land.Equal.Name,均田
+Policies.Policy.Land.Equal.Description,麦畑の穀物と住宅が増える。封君の過分な取り分が半分になる。民が得をし、爵位のある者は恨む。
+Policies.Policy.Land.Laissez.Name,兼併の放任
+Policies.Policy.Land.Laissez.Description,封地の取り分が二分増える。城が落ち着かなくなる。爵位のある者が得をし、民と会計検査院は恨む。
+Policies.Policy.Trade.Agrarian.Name,重農抑商
+Policies.Policy.Trade.Agrarian.Description,麦畑の穀物が増え、交易路の金貨が減る。農民と外務宗教省が得をし、商人と財務省は恨む。
+Policies.Policy.Trade.OpenSea.Name,開港通商
+Policies.Policy.Trade.OpenSea.Description,水辺の城は交易路の金貨と本数が増え、漁場が金貨を生む。商人と財務省が得をし、外務宗教省は恨む。
+Policies.Policy.Trade.SeaBan.Name,海禁
+Policies.Policy.Trade.SeaBan.Description,水辺の城が安らぎ、城壁が固くなる。他国への交易路の金貨は減る。王室礼拝堂と外務宗教省が得をし、商人と海辺の城主は恨む。
+Policies.Policy.Trade.Monopoly.Name,塩鉄専売
+Policies.Policy.Trade.Monopoly.Description,鉱山と鍛冶場が金貨を生む。城が落ち着かなくなる。財務省が得をし、商人と鍛冶屋は恨む。
+Policies.Policy.Army.Militia.Name,府兵
+Policies.Policy.Army.Militia.Description,兵舎のある城の穀物が増える。財務省が得をし、将は恨む。
+Policies.Policy.Army.Hired.Name,募兵
+Policies.Policy.Army.Hired.Description,最初の戦闘で与える傷が増え、兵舎に金貨がかかり、打造がよくなる。将が得をし、財務省は恨む。
+Policies.Policy.Army.MeritPeerage.Name,軍功授爵
+Policies.Policy.Army.MeritPeerage.Description,攻城で与える傷が増える。武人が得をし、爵位のある者と文官は妬む。
+Policies.Policy.Army.Colony.Name,屯田
+Policies.Policy.Army.Colony.Description,麦畑の穀物が増え、城壁が固くなる。将が得をし、財務省は恨む。
+Policies.Policy.Talent.Exams.Name,科挙
+Policies.Policy.Talent.Exams.Description,書庫のある城の科学が増える。寒門と外務宗教省が得をし、爵位のある者は恨む。
+Policies.Policy.Talent.Heirs.Name,恩蔭
+Policies.Policy.Talent.Heirs.Description,爵位のある者が得をし、寒門と会計検査院は恨む。
+Policies.Policy.Talent.MartialSchool.Name,武学の開設
+Policies.Policy.Talent.MartialSchool.Description,武人が得をし、外務宗教省は反対する。
+Policies.Policy.Talent.Learning.Name,崇文
+Policies.Policy.Talent.Learning.Description,書庫のある城の科学が増え、術式の研究が早くなる。
+Policies.Policy.Office.Integrity.Name,養廉
+Policies.Policy.Office.Integrity.Description,官俸が三割増え、着服が三割減る。官が得をし、財務省は恨む。
+Policies.Policy.Office.Merit.Name,考成法
+Policies.Policy.Office.Merit.Description,差事の進みが早くなる。王と内務省が得をし、官は恨む。
+Policies.Policy.Office.Collective.Name,連座
+Policies.Policy.Office.Collective.Description,着服が三割減り、城が落ち着かなくなる。会計検査院と司法省が得をし、民と官は恨む。
+Policies.Policy.Teach.Assimilate.Name,改土帰流
+Policies.Policy.Teach.Assimilate.Description,布教が早くなる。王と外務宗教省が得をし、爵位のある者は恨む。
+Policies.Policy.Teach.Tribute.Name,朝貢冊封
+Policies.Policy.Teach.Tribute.Description,他国の評価が上がり、使節の費用が半分になる。外務宗教省が得をし、財務省は恨む。
+Policies.Policy.Peerage.Partition.Name,諸子分封
+Policies.Policy.Peerage.Partition.Description,封地を持つ者が死ぬと封地を子らに分ける。王が得をし、長子は恨む。
+Policies.Policy.Peerage.Decline.Name,襲爵逓減
+Policies.Policy.Peerage.Decline.Description,世襲のたびに爵位が一等下がる。財務省と総督が得をし、爵位のある者は恨む。
+Policies.Policy.Ascend.Ladder.Name,誰もが登れる階梯
+Policies.Policy.Ascend.Ladder.Description,低位の超常者が得をし、高位の超常者は恨む。
+Policies.Policy.Ascend.Summit.Name,頂きは独りで
+Policies.Policy.Ascend.Summit.Description,司祭以上の四能力 +2。高位の超常者が得をし、低位の超常者は恨む。

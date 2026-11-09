@@ -1,5 +1,5 @@
 {
- "Name": "l3d-1 政体维度、国策、职位、派系（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：政体固定一套（2.0 落地 D2-7，禅让那套），国策槽 2、谋划 1；立循着神迹朝圣（原长老议事制专属，政体删后不分组、没有星也能立；规则兜底的王当场立）；商旅不绝没点商旅之路报 Locked，点了能立；槽满了人人可登的阶梯报 SlotsFull；立了不满两年撤报 TooSoon。点名监察：王的耳目没点报 Locked，点了甲兵当上监察；近臣在王座之厅点了以后只能点首都里的人（甲民1 在甲二城报 NotInCapital）。甲兵对王忠诚 40、尊敬 50（场景里新生成的人忠诚、信仰都是 0，意愿低于 −10 会算不满），甲臣恨王 40；2.0 落地 B7-8 起是朋党：甲臣当首席元老（三品以上才是核心），甲民1、甲民2 拜他为师、对他好感 40，年头结成朋党、他是头领，实力（甲二城 4 人 + 他 1 比首都 2 人）过 1（不满攒满联名上书立储、储君接位那一段 2026-11-08 删了：禅让那套的君王会改派城主，甲臣不再管城、实力不够上书；B7 机构与四种继承重做后再加）",
+ "Name": "l3d-1 政体维度、国策、职位、派系（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：政体固定一套（2.0 落地 D2-7，禅让那套），国策槽 2、谋划 1；立一条鞭法（2.0 落地 B7 国策重做：国策换成 D7-2c 的 27 条）（原长老议事制专属，政体删后不分组、没有星也能立；规则兜底的王当场立）；商旅不绝没点商旅之路报 Locked，点了能立；槽满了人人可登的阶梯报 SlotsFull；立了不满两年撤报 TooSoon。点名监察：王的耳目没点报 Locked，点了甲兵当上监察；近臣在王座之厅点了以后只能点首都里的人（甲民1 在甲二城报 NotInCapital）。甲兵对王忠诚 40、尊敬 50（场景里新生成的人忠诚、信仰都是 0，意愿低于 −10 会算不满），甲臣恨王 40；2.0 落地 B7-8 起是朋党：甲臣当首席元老（三品以上才是核心），甲民1、甲民2 拜他为师、对他好感 40，年头结成朋党、他是头领，实力（甲二城 4 人 + 他 1 比首都 2 人）过 1（不满攒满联名上书立储、储君接位那一段 2026-11-08 删了：禅让那套的君王会改派城主，甲臣不再管城、实力不够上书；B7 机构与四种继承重做后再加）",
  "Systems": ["LAND.Government", "LAND.Governor", "COURT.Edicts", "BASE.Network"],
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
@@ -26,14 +26,14 @@
   { "Do": "InstitutionTurn" },
   { "Check": "Policy", "Civ": 0, "Slots": 2, "Used": 0, "Schemes": 1 },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "Ok" },
-  { "Check": "Policy", "Civ": 0, "Id": "Policy.Elders.Pilgrimage", "Enacted": true, "Used": 1 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.Trade", "Expect": "Locked" },
-  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TradeRoad" ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.Trade", "Expect": "Ok" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Tax.SingleWhip", "Expect": "Ok" },
+  { "Check": "Policy", "Civ": 0, "Id": "Policy.Tax.SingleWhip", "Enacted": true, "Used": 1 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Trade.OpenSea", "Expect": "Locked" },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TradeRoad", "Star.Selection" ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Trade.OpenSea", "Expect": "Ok" },
   { "Check": "Policy", "Civ": 0, "Used": 2 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Synoecism", "Expect": "SlotsFull" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "TooSoon" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Talent.Learning", "Expect": "SlotsFull" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Tax.SingleWhip", "Expect": "TooSoon" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲兵", "Expect": "Locked" },
   { "Do": "Light", "Civ": 0, "Stars": ["Star.Inst.PrivySeal"] },

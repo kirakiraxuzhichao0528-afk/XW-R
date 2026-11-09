@@ -18,6 +18,7 @@
 #include "World/Kin.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
+#include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/Territory.h"
 #include "World/WorldEvents.h"
@@ -411,6 +412,47 @@ namespace
 
 	struct FPickerRegistrar { FPickerRegistrar() { XWGovernor::SetGovernorPicker(&PickGovernor); } } GPicker;
 	struct FDoerRegistrar { FDoerRegistrar() { XWInstitutions::SetDoerResolver(&GetHead); } } GDoer;   // 机构每年办事由主事办（B7-4）
+
+	/** 国策的得利、记恨记号对上的人（2.0 落地 B7 国策重做）；王与主角不算。记号没接上的（商人、农人、铁匠、学者、海边城主、诸子、长子）现在找不到人 */
+	bool MatchesStake(const FXWWorld& World, FPersonHandle H, const FPerson& P, FCivilizationHandle Civ, FName Tag)
+	{
+		const FString S = Tag.ToString();
+		if (S.StartsWith(TEXT("Inst."))) { return ServesIn(World, H, Tag); }
+		if (Tag == TEXT("People")) { return true; }
+		if (Tag == TEXT("Governor")) { return GovernedCity(World, H, Civ).IsSet(); }
+		if (Tag == TEXT("Official")) { return GetOffice(World, H) != nullptr; }
+		if (Tag == TEXT("Peer")) { return FiefOf(World, H) != INDEX_NONE; }
+		if (Tag == TEXT("Commoner")) { return GetOffice(World, H) != nullptr && FiefOf(World, H) == INDEX_NONE; }
+		if (Tag == TEXT("General")) { const FOfficeDef* O = GetOffice(World, H); return O && O->Line == EOfficeLine::Military; }
+		if (Tag == TEXT("Warrior")) { return Eff(P, EAttribute::Strength) >= FMath::Max3(Eff(P, EAttribute::Intelligence), Eff(P, EAttribute::Endurance), Eff(P, EAttribute::Agility)); }
+		if (Tag == TEXT("Clerk")) { TArray<const FOfficeDef*> All; GetOffices(World, H, All); return All.ContainsByPredicate([](const FOfficeDef* D) { return D->Id == TEXT("Office.CountingClerk") || D->Id.ToString().EndsWith(TEXT(".Officer")); }); }
+		if (Tag == TEXT("LowRank")) { return P.Rank < ESequenceRank::Priest; }
+		if (Tag == TEXT("HighRank")) { return P.Rank >= ESequenceRank::Priest; }
+		if (Tag == TEXT("ConqueredPeople")) { const FCity* C = World.GetCities().Find(World.GetCities().GetCityOf(H)); return C && C->CapturedTurn != INDEX_NONE; }
+		return false;
+	}
+
+	void WriteStakeholders(FXWWorld& World, FCivilizationHandle Civ, const FPolicyDef& Def, bool bEnacted)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		if (!C || !King.IsSet()) { return; }
+		const float Sign = bEnacted ? 1.0f : -1.0f;
+		const FName Why = bEnacted ? FName(TEXT("PolicyEnacted")) : FName(TEXT("PolicyRevoked"));
+		for (FPersonHandle H : C->People)   // 名单序：确定
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!IsAdultMortal(P) || H == King || P->bProtagonist) { continue; }
+			const bool bGain = Def.Gainers.ContainsByPredicate([&](FName T) { return MatchesStake(World, H, *P, Civ, T); });
+			const bool bLose = Def.Losers.ContainsByPredicate([&](FName T) { return MatchesStake(World, H, *P, Civ, T); });
+			if (bGain == bLose) { continue; }   // 两边都沾或都不沾：不写
+			if (bGain == bEnacted) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Affection"), FNetNode::Of(King), World.RegimeParams.PolicyGainerAffection, Why); }
+			else { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King), World.RegimeParams.PolicyLoserHatred, Why); }
+		}
+		(void)Sign;
+	}
+
+	struct FStakeRegistrar { FStakeRegistrar() { XWPolicies::SetStakeholderWriter(&WriteStakeholders); } } GStake;
 
 	/** 这个人该告老了：岁数到了寿命的 `Regime.RetireLifeShare`（超凡者按各自寿命比例） */
 	bool ShouldRetire(const FXWWorld& World, FPersonHandle H, const FPerson& P)

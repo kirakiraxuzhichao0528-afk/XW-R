@@ -24,7 +24,7 @@ class FXWWorld;
  * | 撤 | 立满最短年限才能撤（敕令「撤国策」）；在推的那一条撤了就是不推了 |
  * | 加成 | 立着的那几条的 `Effects` 登记成效果骨架的提供方；`Leans` 交给规则兜底调权重与阈值（`XWAIRules`） |
  * | 方针 | 2026-11-08 删（D2-2）：下面的人照立着的国策的倾向办（`Leans`），规则兜底读权重、阈值时传文明进来 |
- * | 领地 | 世袭贵族：家主每年给自己的领地补 `Territory = Yes` 的（同组一条，AIWeight 高的先），只作用于他的领地（`XWOffices::TickYear` 补，这里给加成） |
+ * | 得利与记恨 | 表里 `Gainers`、`Losers`（2.0 落地 B7 国策重做）：立的时候得利的人对王好感 +、记恨的人对王恨 +，撤的时候反过来；谁是这些人由官职那边登记（`SetStakeholderWriter`，国策不回头调官职） |
  */
 
 /** 国策表的一行 */
@@ -33,13 +33,14 @@ struct FPolicyDef
 	FName Id;
 	/** 同组互斥；NAME_None = 不互斥 */
 	FName Group;
-	/** 世袭贵族的家主能给领地立 */
-	bool bTerritory = false;
 	float AIWeight = 0.0f;
 	float MinYears = 2.0f;
 	TArray<FModifierEntry> Effects;
 	/** 调规则兜底的权重与阈值（Id = 国策 Id，Name = 显示名，Note = 给大模型看的一句） */
 	XWAIRules::FDirectionDef Leans;
+	/** 立的时候得利、记恨的人（记号：King · Governor · People · Official · Peer · Inst.<机构> · General · Warrior · Commoner · Clerk · LowRank · HighRank · ConqueredPeople……；见制度卡「国策」） */
+	TArray<FName> Gainers;
+	TArray<FName> Losers;
 
 	/** 文字表 `Policies.<Id>.Name` / `Description` */
 	FString DisplayName;
@@ -67,6 +68,10 @@ XWCORE_API const TCHAR* GetPolicyResultName(EPolicyResult Result);
 
 namespace XWPolicies
 {
+	/** 立、撤国策时写得利与记恨（官职那边登记；bEnacted = false 是撤） */
+	using FStakeholderWriter = void (*)(FXWWorld& World, FCivilizationHandle Civ, const FPolicyDef& Def, bool bEnacted);
+	XWCORE_API void SetStakeholderWriter(FStakeholderWriter Writer);
+
 	// --- 表 ---
 	XWCORE_API const TArray<FPolicyDef>& GetAll();
 	XWCORE_API const FPolicyDef* Find(FName Id);

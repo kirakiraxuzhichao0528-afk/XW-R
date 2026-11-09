@@ -133,4 +133,7 @@ struct FRegimeParams
 	int32 PolicyBaseSlots;
 	/** 补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（人少的时候不把干活的人都拉去当官；占位） */
 	float OfficialShare;
+	/** 国策（2.0 落地 B7 国策重做）：立的时候得利的人对王好感 +、记恨的人对王恨 +；撤的时候反过来 */
+	float PolicyGainerAffection;
+	float PolicyLoserHatred;
 };

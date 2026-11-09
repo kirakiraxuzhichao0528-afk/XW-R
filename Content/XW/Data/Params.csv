@@ -32,6 +32,8 @@ Regime,KingGradeLine,3,官职（2.0 落地 B7）：品 ≤ 这个（三品以上
 Regime,RetireLifeShare,0.85,告老：岁数到自己寿命的这么多就告老（超凡者按各自寿命比例；草稿的 65 岁与四维线换成这一条，B7 实现时定）
 Regime,BaseCentralization,0.6,集权：一个机构都没立时；每立一个加 Institutions.csv 的 CentralizationAdd，12 阶全立 0.8（= B7 前各国固定的数；草稿 0.2 起步会让开局各国听令大跌、贪大涨，B7 实现时改成 0.6 起，账 B10 用模型核）
 Regime,OfficialShare,0.1,补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（向下取整；人少时不把干活的人都拉去当官，B7 实现时加的占位）
+Regime,PolicyGainerAffection,5,国策（2.0 落地 B7 国策重做，D7-2c）：立的时候表里 Gainers 对王好感 +；撤的时候记恨他们的反过来
+Regime,PolicyLoserHatred,5,立的时候表里 Losers 对王恨 +；撤的时候得利的人对王恨 +（怨并进恨）
 Regime,PolicyBaseSlots,1,开局能立几条国策（Institutions.csv 的 PolicySlots 往上加，D7-2c）
 Regime,LostCityKingContempt,5,王亲自守的城丢了：本国二级职位的人对王轻蔑 +
 Vision,BaseSightRadius,2,基础视野半径

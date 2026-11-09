@@ -1,5 +1,5 @@
 {
-	"_comment": "B6 数据草稿（系统梳理 3，2026-11-08）：替换 Content/XW/Data/ProgressTree.json。两条树干（科技 Technology 12 颗 + 禁忌之学 5 颗、文化 Civic 12 阶机构 + 众神 3 颗），树枝挂在树干的一颗上（prerequisites 的第一项是挂点，枝内再连上一颗）。kind：Trunk 树干 · Fruit 果实树枝（fruit 写它属于哪一阶的晋升仪式）· Leaf 树叶树枝。fruits：一颗果实要的树枝全点完、前一颗果实已结，就自动结果，开放这一阶的晋升仪式（代替原来星上的 SequenceRank 解锁）；准神那颗要的是三颗树干星（禁 2、禁 3、文 13）。era 只给面板和读表校验：Ancient / Classical / Steam / Forbidden / Gods。删了 constellations、layer、boost（抽牌、星座、灵感），秘仪星河整个并掉，神性不再推研究。cost 占位：照 Scripts/econ/model_world.py 的 FRUIT_COST 累计（60 / 1500 / 12000 / 46000 / 160000）摊开，科技、文化分开以后要在模型里重算。unlocks.type 新加 Institution（机构，Id 等 B7-1 的 Institutions.csv 定）；Tag 里新的 Unlock.* 等 B5-1 的楼表接；Other 里新的能力名是占位（README 列了）。名字在 Text-zh.csv 的 ProgressTree.<星 Id>.Name。2.0 落地 B6-15 搬进来时：旧星上的敕令、构筑神迹、能力挪到同一颗星（还在的）或同一片树干同一层的树干星上（去掉的星：科技按层挂科 1 ~ 6，文化与秘仪按层挂文 2 ~ 6，第一颗星的挂文 1），B7 敕令改跟机构走时从星上拿掉；四条短线的蒸汽楼挂轮作与新犁（粮仓）、铁路与汽船（船坞）、印报传闻（斗场、舞台）；产出效果照 B0 乘 4；pending 写等哪一步（装备 B6-21、国策 B7）",
+	"_comment": "B6 数据草稿（系统梳理 3，2026-11-08）：替换 Content/XW/Data/ProgressTree.json。两条树干（科技 Technology 12 颗 + 禁忌之学 5 颗、文化 Civic 12 阶机构 + 众神 3 颗），树枝挂在树干的一颗上（prerequisites 的第一项是挂点，枝内再连上一颗）。kind：Trunk 树干 · Fruit 果实树枝（fruit 写它属于哪一阶的晋升仪式）· Leaf 树叶树枝。fruits：一颗果实要的树枝全点完、前一颗果实已结，就自动结果，开放这一阶的晋升仪式（代替原来星上的 SequenceRank 解锁）；准神那颗要的是三颗树干星（禁 2、禁 3、文 13）。era 只给面板和读表校验：Ancient / Classical / Steam / Forbidden / Gods。删了 constellations、layer、boost（抽牌、星座、灵感），秘仪星河整个并掉，神性不再推研究。cost 占位：照 Scripts/econ/model_world.py 的 FRUIT_COST 累计（60 / 1500 / 12000 / 46000 / 160000）摊开，科技、文化分开以后要在模型里重算。unlocks.type 新加 Institution（机构，Id 等 B7-1 的 Institutions.csv 定）；Tag 里新的 Unlock.* 等 B5-1 的楼表接；Other 里新的能力名是占位（README 列了）。名字在 Text-zh.csv 的 ProgressTree.<星 Id>.Name。2.0 落地 B6-15 搬进来时：旧星上的敕令、构筑神迹、能力挪到同一颗星（还在的）或同一片树干同一层的树干星上（去掉的星：科技按层挂科 1 ~ 6，文化与秘仪按层挂文 2 ~ 6，第一颗星的挂文 1），B7 敕令改跟机构走时从星上拿掉；四条短线的蒸汽楼挂轮作与新犁（粮仓）、铁路与汽船（船坞）、印报传闻（斗场、舞台）；产出效果照 B0 乘 4；pending 写等哪一步（装备 B6-21）；国策 B7 落地时把各组的占位解锁换成 27 条的 Id",
 	"fruits": [
 		{
 			"rank": "Believer",
@@ -1136,11 +1136,11 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Classical.KnightPath"
+					"id": "Policy.Ascend.Ladder"
 				},
 				{
 					"type": "Policy",
-					"id": "Policy.Classical.Summit"
+					"id": "Policy.Ascend.Summit"
 				}
 			],
 			"effects": ""
@@ -1626,7 +1626,7 @@
 				},
 				{
 					"type": "Policy",
-					"id": "Policy.Classical.Trade"
+					"id": "Policy.Trade.OpenSea"
 				},
 				{
 					"type": "Edict",
@@ -1692,6 +1692,14 @@
 				},
 				{
 					"type": "Policy",
+					"id": "Policy.Tax.SingleWhip"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Tax.LandPoll"
+				},
+				{
+					"type": "Policy",
 					"id": "Policy.Tax.Heavy"
 				}
 			],
@@ -1713,7 +1721,11 @@
 				},
 				{
 					"type": "Policy",
-					"id": "Policy.Classical.Covenant"
+					"id": "Policy.Teach.Tribute"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Teach.Assimilate"
 				},
 				{
 					"type": "Edict",
@@ -1824,8 +1836,11 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Land",
-					"pending": "B7"
+					"id": "Policy.Land.Equal"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Land.Laissez"
 				}
 			],
 			"effects": ""
@@ -1842,8 +1857,15 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Commerce",
-					"pending": "B7"
+					"id": "Policy.Trade.Agrarian"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Trade.SeaBan"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Trade.Monopoly"
 				}
 			],
 			"effects": ""
@@ -1860,8 +1882,19 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Military",
-					"pending": "B7"
+					"id": "Policy.Army.Militia"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Army.Hired"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Army.MeritPeerage"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Army.Colony"
 				}
 			],
 			"effects": ""
@@ -1878,7 +1911,19 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Classical.Learning"
+					"id": "Policy.Talent.Exams"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Talent.Heirs"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Talent.MartialSchool"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Talent.Learning"
 				}
 			],
 			"effects": ""
@@ -1895,8 +1940,11 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Peerage",
-					"pending": "B7"
+					"id": "Policy.Peerage.Partition"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Peerage.Decline"
 				}
 			],
 			"effects": ""
@@ -1913,7 +1961,15 @@
 			"unlocks": [
 				{
 					"type": "Policy",
-					"id": "Policy.Integrity"
+					"id": "Policy.Office.Integrity"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Office.Merit"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Office.Collective"
 				},
 				{
 					"type": "Edict",

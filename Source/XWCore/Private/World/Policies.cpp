@@ -77,7 +77,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("Territory"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Note") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Gainers"), TEXT("Losers"), TEXT("Note") };
 		FXWCsvTable T;
 		TArray<FPolicyDef> Out;
 		XWData::LoadCsv(PolicyFile, Required, T, OutErrors);
@@ -87,7 +87,12 @@ namespace
 			FPolicyDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
-			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Territory")), D.bTerritory, OutErrors);
+			for (const TCHAR* Col : { TEXT("Gainers"), TEXT("Losers") })
+			{
+				TArray<FString> Who;
+				XWData::SplitList(T.Get(Row, T.FindColumn(Col)), Who);
+				for (const FString& X : Who) { (FCString::Strcmp(Col, TEXT("Gainers")) == 0 ? D.Gainers : D.Losers).Add(FName(*X.TrimStartAndEnd())); }
+			}
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("AIWeight")), D.AIWeight, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("MinYears")), D.MinYears, OutErrors);
 			FString Error;
@@ -153,6 +158,8 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
+	FStakeholderWriter& Stakeholders() { static FStakeholderWriter W = nullptr; return W; }
+
 	void Put(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	{
 		FCivilization* C = CivOf(World, Civ);
@@ -162,6 +169,7 @@ namespace
 		H.Turn = World.GetCurrentTurn();
 		Note(World, EWorldEventKind::PolicyEnacted, Civ, Id);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s enacts policy %s"), *C->Name, *Id.ToString());
+		if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, true); } }   // 得利的感激、受损的记恨（B7）
 	}
 
 	FPushReview& PushReview() { static FPushReview R = nullptr; return R; }
@@ -215,18 +223,13 @@ namespace
 		if (!C) { return; }
 		TArray<FName> Ids;
 		for (const FPolicyHold& H : C->Regimes.Policies) { Ids.Add(H.Id); }
-		Emit(*C, Ids, Target.Scope, Query, Out);
-		const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-		if (!Polity || !Polity->bCityMethods || !Here.IsSet() || Target.Scope == EModifierScope::Civ) { return; }
-		TArray<FCityHandle> Land;   // 这座城和同一片领地（家族的城）
-		XWTerritory::GetSharedTerritory(World, Here, Land);
-		Land.AddUnique(Here);
-		Land.Sort([](const FCityHandle& A, const FCityHandle& B) { return A.Index < B.Index; });   // 确定性
-		for (FCityHandle H : Land) { if (const FCity* City = World.GetCities().Find(H); City && City->Civilization == Civ) { Emit(*C, City->Methods, Target.Scope, Query, Out); } }
+		Emit(*C, Ids, Target.Scope, Query, Out);   // 领地国策 2.0 落地 B7 删了（D7-2c）
 	}
 
 	FXWModifierProviderRegistrar GProvider(&Provide);
 }
+
+void SetStakeholderWriter(FStakeholderWriter Writer) { Stakeholders() = Writer; }
 
 const TArray<FPolicyDef>& GetAll()
 {
@@ -330,6 +333,7 @@ EPolicyResult Revoke(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	if (C->Regimes.PushPolicy == Id) { C->Regimes.PushPolicy = NAME_None; C->Regimes.PushStage = 0; C->Regimes.PushBlocked = 0; return R; }
 	C->Regimes.Policies.RemoveAll([Id](const FPolicyHold& X) { return X.Id == Id; });
 	Note(World, EWorldEventKind::PolicyRevoked, Civ, Id);
+	if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, false); } }   // 撤了反过来（B7）
 	return R;
 }
 

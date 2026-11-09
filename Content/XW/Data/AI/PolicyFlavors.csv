@@ -1,17 +1,28 @@
 ﻿# 国策的风味（第一版落地 L8c5，B2；卡 DevDocs/2-Systems/DRIVE/规则兜底.md「王」）：规则兜底的王立国策（敕令「立国策」）时，权 = AIWeight ×（1 + Σ 权重 ×（王的倾向 − 50）÷ 50），最少 0.05
 # 不在表里的按 AIWeight；AIWeight ≤ 0 的不立（赋税两条）。权重都是占位，按 400 回合诊断调
 Policy,Tendencies,Note
-Policy.Elders.Pilgrimage,Deference 0.5 | Compassion 0.3,朝圣
-Policy.Elders.Synoecism,Rationality 0.5 | Ambition 0.3,合居
-Policy.Elders.Rites,Deference 0.6 | Greed 0.3,祭礼
-Policy.Abdication.Siege,Boldness 0.6 | Ambition 0.4,攻城
-Policy.Abdication.Hunt,Boldness 0.5 | Curiosity 0.3,狩猎
-Policy.Abdication.Wonders,Ambition 0.6 | Curiosity 0.3,奇观
-Policy.Feudal.Grace,Warmth 0.6 | Compassion 0.3,恩典
-Policy.Classical.Civilize,Deference 0.4 | Ambition 0.4,教化
-Policy.Classical.Covenant,Extraversion 0.6 | Honor 0.3,盟誓
-Policy.Classical.Learning,Curiosity 0.7 | Rationality 0.3,治学
-Policy.Classical.Trade,Greed 0.6 | Extraversion 0.3,通商
-Policy.Classical.KnightPath,Ambition 0.5 | Boldness 0.3,骑士之道
-Policy.Integrity,Honor 0.6 | Rationality 0.3,清廉
-Policy.Classical.Summit,Ambition 0.5 | Boldness 0.3,登顶
+Policy.Tax.SingleWhip,Greed 0.5 | Rationality 0.3,一条鞭法
+Policy.Tax.LandPoll,Compassion 0.5,摊丁入亩
+Policy.Land.Equal,Compassion 0.6,均田
+Policy.Land.Laissez,Greed 0.6,听任兼并
+Policy.Trade.Agrarian,Deference 0.4,重农抑商
+Policy.Trade.OpenSea,Greed 0.6 | Extraversion 0.3,开海通商
+Policy.Trade.SeaBan,Deference 0.5,海禁
+Policy.Trade.Monopoly,Greed 0.5 | Ambition 0.3,盐铁专卖
+Policy.Army.Militia,Rationality 0.4,府兵
+Policy.Army.Hired,Boldness 0.5,募兵
+Policy.Army.MeritPeerage,Boldness 0.6 | Ambition 0.4,军功授爵
+Policy.Army.Colony,Deference 0.4 | Boldness 0.3,屯田
+Policy.Talent.Exams,Rationality 0.5,科举取士
+Policy.Talent.Heirs,Warmth 0.5,恩荫子弟
+Policy.Talent.MartialSchool,Boldness 0.5,开武学
+Policy.Talent.Learning,Curiosity 0.7 | Rationality 0.3,崇文
+Policy.Office.Integrity,Honor 0.6 | Rationality 0.3,养廉
+Policy.Office.Merit,Ambition 0.5,考成法
+Policy.Office.Collective,Ambition 0.4 | Boldness 0.3,连坐
+Policy.Teach.Assimilate,Deference 0.4 | Ambition 0.4,改土归流
+Policy.Teach.Tribute,Extraversion 0.6 | Honor 0.3,朝贡册封
+Policy.Peerage.Partition,Warmth 0.6 | Compassion 0.3,诸子分封
+Policy.Peerage.Decline,Greed 0.4,袭爵递减
+Policy.Ascend.Ladder,Ambition 0.5 | Boldness 0.3,人人可登的阶梯
+Policy.Ascend.Summit,Ambition 0.5 | Boldness 0.3,独登绝顶

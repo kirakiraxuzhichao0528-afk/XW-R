@@ -273,38 +273,6 @@ Monsters.Monster.RootPython.Name,缠根蟒
 Monsters.Monster.BroodMother.Name,巢穴之母
 
 # RegimeMethods.csv（圣训，5c 由万神殿信条改来，5e 由「神的特色教义」改名）
-Policies.Policy.Elders.Pilgrimage.Name,循着神迹朝圣
-Policies.Policy.Elders.Pilgrimage.Description,市中心 3 格内有神迹的城 +2 信仰、+1 住房；文明更看重信仰、圣地，更常派人去神迹
-Policies.Policy.Elders.Synoecism.Name,合村为城
-Policies.Policy.Elders.Synoecism.Description,区域的相邻加成 +25%；文明更看重科技、文化和学院，少往外建新城、把城建密
-Policies.Policy.Elders.Rites.Name,按时献祭
-Policies.Policy.Elders.Rites.Description,献祭仪式的回报 +25%，首都 +1 信仰、+1 金币；文明更看重信仰、神性和圣地
-Policies.Policy.Abdication.Siege.Name,破城为先
-Policies.Policy.Abdication.Siege.Description,本国人打守城的人伤害 +15%；文明更看重生产力、英灵场与装备，更常派出征队
-Policies.Policy.Abdication.Hunt.Name,讨魔护境
-Policies.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，探索的奖励多抽 25%；文明更常派出征队清理魔物、派队去探索神迹
-Policies.Policy.Abdication.Wonders.Name,举国筑奇观
-Policies.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力
-Policies.Policy.Classical.Civilize.Name,教化远人
-Policies.Policy.Classical.Civilize.Description,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教
-Policies.Policy.Classical.Covenant.Name,歃血为盟
-Policies.Policy.Classical.Covenant.Description,他国对本国的关系值 +10，派使节的金币 −50%；文明更看重金币以便往来
-Policies.Policy.Classical.Learning.Name,藏书万卷
-Policies.Policy.Classical.Learning.Description,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域
-Policies.Policy.Classical.Trade.Name,商旅不绝
-Policies.Policy.Classical.Trade.Description,每条商路金币 +2，首都能多开一条商路；文明更看重金币，买地时多留钱
-Policies.Policy.Classical.KnightPath.Name,人人可登的阶梯
-Policies.Policy.Classical.KnightPath.Description,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）
-Policies.Policy.Classical.Summit.Name,独登绝顶
-Policies.Policy.Classical.Summit.Description,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）
-Policies.Policy.Tax.Light.Name,轻徭薄赋
-Policies.Policy.Tax.Light.Description,各城交国库的比例降一档（产出的 15%）；城主和城里的人每年对王好感升
-Policies.Policy.Tax.Heavy.Name,重敛
-Policies.Policy.Tax.Heavy.Description,各城交国库的比例升一档（产出的 30%）；城主和城里的人每年对王好感降
-Policies.Policy.Integrity.Name,养廉
-Policies.Policy.Integrity.Description,官员薪俸翻倍，城主贪污的份额减半
-Policies.Policy.Feudal.Grace.Name,均分继承
-Policies.Policy.Feudal.Grace.Description,附庸领主死时，长子之外的成年子女各分到附庸领地里的一座城，各自另立附庸领地，领地越分越碎；分到的人与长子都对王感恩
 
 # Experiences.csv
 Experiences.Downed.Name,曾濒死
@@ -1744,3 +1712,58 @@ InstitutionDuties.Duty.Inspect.Name,巡察
 InstitutionDuties.Duty.Impeach.Name,弹劾
 InstitutionDuties.Duty.Watch.Name,监视
 InstitutionDuties.Duty.TreasonReport.Name,密报
+# 国策 27 条（2.0 落地 B7 国策重做，D7-2c）
+Policies.Policy.Tax.Light.Name,轻徭薄赋
+Policies.Policy.Tax.Light.Description,上交国库降到一成五；城更安宁；麦田多产粮。城主和百姓感激，财政部不满。
+Policies.Policy.Tax.Heavy.Name,重敛
+Policies.Policy.Tax.Heavy.Description,上交国库升到三成；城更不安。国库和王室得利，城主和百姓记恨。
+Policies.Policy.Tax.SingleWhip.Name,一条鞭法
+Policies.Policy.Tax.SingleWhip.Description,赋役折成金币；有集市的城多出金币；经手的人更难贪。商人和财政部得利，胥吏记恨。
+Policies.Policy.Tax.LandPoll.Name,摊丁入亩
+Policies.Policy.Tax.LandPoll.Description,人口增长要的粮少一成。百姓得利，有爵的人记恨。
+Policies.Policy.Land.Equal.Name,均田
+Policies.Policy.Land.Equal.Description,麦田多产粮、住房多一格。百姓得利，有爵的人记恨。
+Policies.Policy.Land.Laissez.Name,听任兼并
+Policies.Policy.Land.Laissez.Description,城更不安。有爵的人得利，百姓和审计院记恨。
+Policies.Policy.Trade.Agrarian.Name,重农抑商
+Policies.Policy.Trade.Agrarian.Description,麦田多产粮；商路少金币。农人和外交与宗教部得利，商人和财政部记恨。
+Policies.Policy.Trade.OpenSea.Name,开海通商
+Policies.Policy.Trade.OpenSea.Description,挨水的城商路多金币、多一条商路；渔场多产金币。商人和财政部得利，外交与宗教部记恨。
+Policies.Policy.Trade.SeaBan.Name,海禁
+Policies.Policy.Trade.SeaBan.Description,挨水的城更安宁、城墙更坚固；对外商路少金币。王室礼拜堂和外交与宗教部得利，商人和海边的城主记恨。
+Policies.Policy.Trade.Monopoly.Name,盐铁专卖
+Policies.Policy.Trade.Monopoly.Description,矿场和铁匠铺多产金币；城更不安。财政部得利，商人和铁匠记恨。
+Policies.Policy.Army.Militia.Name,府兵
+Policies.Policy.Army.Militia.Description,有军营的城多产粮。财政部得利，将领记恨。
+Policies.Policy.Army.Hired.Name,募兵
+Policies.Policy.Army.Hired.Description,第一场战斗伤害更高；军营要花金币；打造更好。将领得利，财政部记恨。
+Policies.Policy.Army.MeritPeerage.Name,军功授爵
+Policies.Policy.Army.MeritPeerage.Description,攻城伤害更高。武人得利，有爵的人和文官嫉妒。
+Policies.Policy.Army.Colony.Name,屯田
+Policies.Policy.Army.Colony.Description,麦田多产粮；城墙更坚固。将领得利，财政部记恨。
+Policies.Policy.Talent.Exams.Name,科举取士
+Policies.Policy.Talent.Exams.Description,有藏书室的城多出科技。寒门和外交与宗教部得利，有爵的人记恨。
+Policies.Policy.Talent.Heirs.Name,恩荫子弟
+Policies.Policy.Talent.Heirs.Description,有爵的人得利，寒门和审计院记恨。
+Policies.Policy.Talent.MartialSchool.Name,开武学
+Policies.Policy.Talent.MartialSchool.Description,武人得利，外交与宗教部反对。
+Policies.Policy.Talent.Learning.Name,崇文
+Policies.Policy.Talent.Learning.Description,有藏书室的城多出科技；术式研究更快。
+Policies.Policy.Office.Integrity.Name,养廉
+Policies.Policy.Office.Integrity.Description,官俸多三成；贪的少三成。官员得利，财政部记恨。
+Policies.Policy.Office.Merit.Name,考成法
+Policies.Policy.Office.Merit.Description,差事进度更快。王和内政部得利，全体官员记恨。
+Policies.Policy.Office.Collective.Name,连坐
+Policies.Policy.Office.Collective.Description,贪的少三成；城更不安。审计院和司法部得利，百姓和官员记恨。
+Policies.Policy.Teach.Assimilate.Name,改土归流
+Policies.Policy.Teach.Assimilate.Description,传教更快。王和外交与宗教部得利，有爵的人记恨。
+Policies.Policy.Teach.Tribute.Name,朝贡册封
+Policies.Policy.Teach.Tribute.Description,别国对我们看法更好；派使节花费减半。外交与宗教部得利，财政部记恨。
+Policies.Policy.Peerage.Partition.Name,诸子分封
+Policies.Policy.Peerage.Partition.Description,有封地的人死后封地分给诸子。王得利，嫡长子记恨。
+Policies.Policy.Peerage.Decline.Name,袭爵递减
+Policies.Policy.Peerage.Decline.Description,财政部和总督得利，有爵的人记恨。
+Policies.Policy.Ascend.Ladder.Name,人人可登的阶梯
+Policies.Policy.Ascend.Ladder.Description,低阶超凡者得利，高阶超凡者记恨。
+Policies.Policy.Ascend.Summit.Name,独登绝顶
+Policies.Policy.Ascend.Summit.Description,司祭以上四维 +2。高阶超凡者得利，低阶超凡者记恨。

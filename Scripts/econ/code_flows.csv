@@ -8,8 +8,8 @@ XWCore/Private/World/Adam.cpp,XWNetwork::Add,Trust,AdamBorn
 XWCore/Private/World/Assassination.cpp,XWHoldings::Spend,PrivatePlot,PrivatePlot
 XWCore/Private/World/Assassination.cpp,XWNetwork::Add,Hatred,PrivatePlot
 XWCore/Private/World/Assassination.cpp,XWNetwork::Add,Trust,PrivatePlot
-XWCore/Private/World/Authority.cpp,XWNetwork::Add,Legitimacy,Legitimacy
-XWCore/Private/World/Authority.cpp,XWNetwork::SetValue,Legitimacy,Succession
+XWCore/Private/World/Authority.cpp,XWNetwork::Add,Respect,BardStage
+XWCore/Private/World/Authority.cpp,XWNetwork::Add,Respect,Respect
 XWCore/Private/World/Bonds.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Bonds.cpp,XWNetwork::Add,Affection,Affection
 XWCore/Private/World/Bonds.cpp,XWNetwork::Add,Hatred,Hatred
@@ -113,6 +113,7 @@ XWCore/Private/World/Factions.cpp,XWNetwork::Add,FactionPower,FactionPower
 XWCore/Private/World/Factions.cpp,XWNetwork::Add,FactionRebuffed,FactionRebuffed
 XWCore/Private/World/Factions.cpp,XWNetwork::Add,Fear,FactionGranted
 XWCore/Private/World/Factions.cpp,XWNetwork::Add,Gratitude,FactionGranted
+XWCore/Private/World/Factions.cpp,XWNetwork::Add,NoDemand,NoDemand
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionEnded,FactionEnded
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionHead,FactionHead
@@ -177,9 +178,12 @@ XWCore/Private/World/Obedience.cpp,XWNetwork::Add,Trust,Trust
 XWCore/Private/World/Obedience.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
 XWCore/Private/World/Obedience.cpp,XWNetwork::AddCount,RestPromised,RestPromised
 XWCore/Private/World/Obedience.cpp,XWNetwork::AddCount,WentTogether,WentTogether
+XWCore/Private/World/Offices.cpp,XWNetwork::Add,Affection,Affection
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Contempt,CityLost
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Gratitude,FiefPartition
+XWCore/Private/World/Offices.cpp,XWNetwork::Add,Hatred,Hatred
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,?,
+XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,FirstOffice,FirstOffice
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Enfeoffed,Enfeoffed
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,HeirNamed,HeirNamed
