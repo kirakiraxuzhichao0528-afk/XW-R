@@ -65,22 +65,9 @@ OrganOf,Asset,State,Yes,Civilization,Yes,,Yes,,,Organization
 Governs,Office,Office,Yes,City,,,Yes,,,Person
 Rules,Office,Office,Yes,Civilization,,,Yes,,,Person
 Heir,Office,Office,Yes,Civilization,,,Yes,,,Person
-Elder,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Steward,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Warlord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Counselor,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Vassal,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Treasurer,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Aedile,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Judge,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Legate,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 FiefLord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Retainer,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Senator,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-NobleHead,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Intimate,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Censor,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Serves,Bond,Rank,Yes,Person,Yes,,,,,Person
 # 官职（2.0 落地 B7-1）：人 → 机构的组织（没挂机构的官 → 本国朝廷的组织），一种官一种关系；兼官就是几种关系都有
 Office.LordChamberlain,Organization,Office,Yes,Organization,,,Yes,,,Person
 Office.CourtSecretary,Organization,Office,Yes,Organization,,,Yes,,,Person
