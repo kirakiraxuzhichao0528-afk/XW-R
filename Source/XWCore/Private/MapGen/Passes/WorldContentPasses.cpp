@@ -532,14 +532,15 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	// 每座神迹至少分 LandmarkLandPerWonder 格陆地：默认图（80 × 52，约 1250 格陆地）够全放；更小的图（场景测试 40 × 26）按比例少放，免得把出生点挤没
 	int32 LandTiles = 0;
 	for (int32 Index = 0; Index < HexCount; ++Index) { LandTiles += Context.IsHexLand(Index) ? 1 : 0; }
-	const float WonderShare = Defs.Num() > 0 ? FMath::Clamp(static_cast<float>(LandTiles) / FMath::Max(1, Params.LandmarkLandPerWonder) / Defs.Num(), 0.0f, 1.0f) : 0.0f;
+	const int32 Placeable = XWLandmarks::CountPlaceable();   // 「坠落」那几行建图不放（B9-5b）
+	const float WonderShare = Placeable > 0 ? FMath::Clamp(static_cast<float>(LandTiles) / FMath::Max(1, Params.LandmarkLandPerWonder) / Placeable, 0.0f, 1.0f) : 0.0f;
 
 	for (ELandmarkClass Class : Order)
 	{
 		TArray<int32> Pool;
 		for (int32 i = 0; i < Defs.Num(); ++i)
 		{
-			if (Defs[i].Class == Class) { Pool.Add(i); }
+			if (Defs[i].Class == Class && Defs[i].Site != ELandmarkSite::Fallen) { Pool.Add(i); }
 		}
 		for (int32 i = Pool.Num() - 1; i > 0; --i)
 		{

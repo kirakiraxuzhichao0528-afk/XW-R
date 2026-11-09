@@ -323,7 +323,7 @@ FString XWMapGenParams::BuildStatsSummary(const FMapGenContext& Context, double 
 
 	// 内容兜底（L9c 地图 M2；界面统一更新 B9）：神迹放了几座 / 该放几座（小图按陆地少放），资源有几种不够下限
 	const FMapGenParams& Params = Context.GetParams();
-	const int32 WonderTarget = FMath::Min(XWLandmarks::GetAll().Num(), FMath::Max(1, Land / FMath::Max(1, Params.LandmarkLandPerWonder)));
+	const int32 WonderTarget = FMath::Min(XWLandmarks::CountPlaceable(), FMath::Max(1, Land / FMath::Max(1, Params.LandmarkLandPerWonder)));
 	const TArray<FResourceDefinition>& Defs = XWPlaceholderResources::Get();
 	TArray<int32> Have;
 	Have.Init(0, Defs.Num());

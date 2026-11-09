@@ -471,6 +471,7 @@ Enum.ELandmarkSite.Ocean,外洋
 Enum.ELandmarkSite.PlainsOrGrassland,平原か草原
 Enum.ELandmarkSite.Rainforest,熱帯雨林
 Enum.ELandmarkSite.Volcano,火山
+Enum.ELandmarkSite.Fallen,墜落（生成時は置かない）
 Enum.ELandmarkSite.WaterfrontLand,水辺の陸地
 Enum.ELiberateResult.Default,不明な理由
 Enum.ELiberateResult.NoCity,その都市はない

@@ -1539,6 +1539,16 @@ namespace XWExploration
 
 int32 PickFreeArena(const FXWWorld& World) { return PickArena(World); }
 
+int32 AddWonderSite(FXWWorld& World, FName Landmark, int32 Tile)
+{
+	const FLandmarkDef* Def = XWLandmarks::Find(Landmark);
+	const FExploreTemplateDef* Tpl = Def ? XWExploreContent::PickTemplate(EExploreSiteKind::Wonder, Landmark, FName(GetLandmarkClassId(Def->Class)), 0) : nullptr;
+	if (!Tpl) { return INDEX_NONE; }
+	const int32 Id = AddSite(World, EExploreSiteKind::Wonder, Tile, Tpl->Id);
+	if (FExploreSite* S = FindSiteMutable(World, Id)) { S->Landmark = Landmark; }
+	return Id;
+}
+
 bool IsInArena(const FXWWorld& World, int32 Arena, int32 Tile) { return InArena(World, Arena, Tile); }
 
 bool PlaceInArena(FXWWorld& World, FPersonHandle Person, int32 Arena, int32 MinRadius)

@@ -2189,6 +2189,14 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Descended"), N) && Down != N) { Run.Fail(Index, FString::Printf(TEXT("descended expected %d, got %d"), N, Down)); }
 			return true;
 		}
+		if (Check == TEXT("WonderAtGod"))   // {"Check":"WonderAtGod","Outer":"Outer.Ghroth","Is":"NW.Remains.Ghroth"}：神落的那一格上现在的天然神迹（B9-5b）
+		{
+			const FGod* G = Run.World.GetGods().Find(OuterHandle());
+			const FLandmarkDef* L = G && G->EarthTile != INDEX_NONE ? XWLandmarks::FindAt(Run.World.GetMap(), G->EarthTile) : nullptr;
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (!L || L->Id.ToString() != Want) { Run.Fail(Index, FString::Printf(TEXT("wonder at god tile expected %s, got %s"), *Want, L ? *L->Id.ToString() : TEXT("none"))); }
+			return true;
+		}
 		if (Do == TEXT("GodWarUnit"))   // {"Do":"GodWarUnit","Outer":"Outer.Ghroth","Blood":1000}：把正在打的那位神的星空单位的血改掉（测结算用，B9-5）
 		{
 			const FGodHandle G = OuterHandle();

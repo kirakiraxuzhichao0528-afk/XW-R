@@ -230,6 +230,8 @@ struct FOuterArrivalParams
 	/** 降临的旧日每年祸害：几格以内、几座城（唤醒灾害；自定，B9 总结写明） */
 	int32 OldOneHarmRadius = 4;
 	int32 OldOneHarmPerYear = 2;
+	/** 神战打死的外神坠落成一座新的天然神迹（汇总第 37 条；1 = 是） */
+	int32 CorpseBecomesWonder = 1;
 };
 
 /** 外神排队来（存档一段 `OuterArrivals`；2.0 落地 B9-4） */

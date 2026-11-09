@@ -754,6 +754,7 @@ namespace
 		V.Field(TEXT("OldOneDescendNearCapital"), P.OldOneDescendNearCapital);
 		V.Field(TEXT("OldOneHarmRadius"), P.OldOneHarmRadius);
 		V.Field(TEXT("OldOneHarmPerYear"), P.OldOneHarmPerYear);
+		V.Field(TEXT("CorpseBecomesWonder"), P.CorpseBecomesWonder);
 	}
 
 	void Visit(FStarBattleParams& P, FXWParamVisitor& V)

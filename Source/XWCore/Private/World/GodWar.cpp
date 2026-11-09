@@ -7,6 +7,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/Chronicle.h"
 #include "World/Exploration.h"
+#include "World/LandmarkTypes.h"
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
 #include "World/XWWorld.h"
@@ -62,6 +63,30 @@ namespace
 			if (!X || !X->IsOnMap() || !World.GetMap().IsArenaTile(X->TileIndex)) { continue; }
 			XWExploration::ReturnFromArena(World, H, Anchor, P().ReturnRadius);
 		}
+	}
+
+	/** 打死的外神坠落成一座新的天然神迹（汇总第 37 条甲）：落在它那一格，神迹表 `NW.Remains.<名>`（「坠落」那几行，建图不放）；
+	 *  那一格已有神迹或是城心就不落；补一处探索点，能探、能发术式 */
+	void FallAsWonder(FXWWorld& World, FGodHandle God)
+	{
+		const FGod* G = World.GetGods().Find(God);
+		if (!G || !G->IsBeyondOuter() || G->EarthTile == INDEX_NONE || XWParams::Get<FOuterArrivalParams>().CorpseBecomesWonder <= 0) { return; }
+		FString Short = G->OuterId.ToString();
+		Short.RemoveFromStart(TEXT("Outer."));
+		const FName DefId(*(FString(TEXT("NW.Remains.")) + Short));
+		const FLandmarkId Lid = XWLandmarks::FindId(DefId);
+		const int32 T = G->EarthTile;
+		if (!Lid.IsValid() || World.GetMap().GetTile(T).Landmark.IsValid()) { return; }
+		bool bCity = false;
+		World.GetCities().ForEachCity([&bCity, T](FCityHandle, const FCity& C) { bCity |= C.CenterTile == T; });
+		if (bCity) { return; }
+		World.GetMapMutable().SetLandmark(T, Lid);
+		FLandmarkInstance Inst;
+		Inst.DefId = DefId;
+		Inst.Tiles.Add(T);
+		World.GetGenResultMutable().Landmarks.Add(MoveTemp(Inst));
+		XWExploration::AddWonderSite(World, DefId, T);
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s's remains fell on tile %d as %s"), *G->Name, T, *DefId.ToString());
 	}
 
 	float BloodOf(const FXWWorld& World, FGodHandle God)
@@ -199,10 +224,11 @@ void TickYear(FXWWorld& World)
 		{
 			if (FGod* G = World.GetGods().Find(W.God))
 			{
-				G->State = EGodState::Fallen;   // 消灭：不再算四位之一（世界构造第十三节第 3 条）；残骸坠落成神迹 B9-5b
+				G->State = EGodState::Fallen;   // 消灭：不再算四位之一（世界构造第十三节第 3 条）
 				UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s slain in the god war"), Now, *G->Name);
 			}
 			Note(World, EChronicleKind::OuterSlain, W);
+			FallAsWonder(World, W.God);
 		}
 		else
 		{

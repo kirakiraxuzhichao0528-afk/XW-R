@@ -470,6 +470,7 @@ OuterGods,MadnessTerror,100,道罗斯：被照到的城里每个人自己的「�
 OuterGods,OldOneDescendNearCapital,3,没被古神缠住的旧日降临：落在它文明首都几格内（首都没了落在它文明的城旁，没城随机落；B9-2）
 OuterGods,OldOneHarmRadius,4,降临的旧日每年唤醒灾害：几格以内（自定：旧日也有点中立，祸害比外神轻，B9 总结写明）
 OuterGods,OldOneHarmPerYear,2,降临的旧日每年唤醒灾害：几座城
+OuterGods,CorpseBecomesWonder,1,神战打死的外神坠落成一座新的天然神迹（NaturalWonders.csv 的 NW.Remains.<名>，就在它那一格；汇总第 37 条；1 = 是）
 StarBattle,MaxTeam,6,神战一支编队最多几人（只能选会飞的：天使起；主角禁制解开后也能上；B9-5）
 StarBattle,FightYearsMax,2,神战打满几年没打下就撤回地上（同神迹战 Exploration.FightTurnsMax；一年几轮照 Combat.BattleRoundsPerYear）
 StarBattle,AIJoinRadius,12,别国照规则兜底组队打外神：神落在离本国城几格以内才派（汇总第 36 条）

@@ -341,6 +341,8 @@ namespace XWExploration
 	XWCORE_API bool IsInArena(const FXWWorld& World, int32 Arena, int32 Tile);
 	/** 把一个人搬进那片战场（离中心 MinRadius 格起，站得下的第一格；神迹战 2，神战 1 = 贴着神现身的单位） */
 	XWCORE_API bool PlaceInArena(FXWWorld& World, FPersonHandle Person, int32 Arena, int32 MinRadius = 2);
+	/** 新的一座天然神迹（神战打死外神坠落的，2.0 落地 B9-5b）补一处探索点；返回探索点 Id，没有模板 INDEX_NONE */
+	XWCORE_API int32 AddWonderSite(FXWWorld& World, FName Landmark, int32 Tile);
 	/** 把一个人从带子里放回大地图 Anchor 附近（Radius 以内站不下再往外 4 格） */
 	XWCORE_API bool ReturnFromArena(FXWWorld& World, FPersonHandle Person, int32 Anchor, int32 Radius);
 }

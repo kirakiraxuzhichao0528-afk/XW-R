@@ -56,6 +56,7 @@ const TCHAR* GetLandmarkSiteName(ELandmarkSite Site)
 	case ELandmarkSite::PlainsOrGrassland:  return XWText::Ptr(TEXT("Enum.ELandmarkSite.PlainsOrGrassland"));
 	case ELandmarkSite::Rainforest:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.Rainforest"));
 	case ELandmarkSite::Volcano:            return XWText::Ptr(TEXT("Enum.ELandmarkSite.Volcano"));
+	case ELandmarkSite::Fallen:             return XWText::Ptr(TEXT("Enum.ELandmarkSite.Fallen"));
 	default:                                return TEXT("?");
 	}
 }
@@ -83,6 +84,7 @@ const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
 	case ELandmarkSite::PlainsOrGrassland: return TEXT("PlainsOrGrassland");
 	case ELandmarkSite::Rainforest: return TEXT("Rainforest");
 	case ELandmarkSite::Volcano: return TEXT("Volcano");
+	case ELandmarkSite::Fallen: return TEXT("Fallen");
 	default: return TEXT("?");
 	}
 }
@@ -285,6 +287,13 @@ float GetDefensePoints(const FLandmarkDef& Def)
 	if (Def.HasEffect(ELandmarkEffect::DefenseMinus2)) { Points -= 2.0f; }
 	if (Def.HasEffect(ELandmarkEffect::DefensePlus15)) { Points += 15.0f; }
 	return Points;
+}
+
+int32 CountPlaceable()
+{
+	int32 N = 0;
+	for (const FLandmarkDef& D : GetAll()) { if (D.Site != ELandmarkSite::Fallen) { ++N; } }
+	return N;
 }
 
 }

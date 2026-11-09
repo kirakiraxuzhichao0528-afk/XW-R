@@ -59,6 +59,7 @@ enum class ELandmarkSite : uint8
 	PlainsOrGrassland,
 	Rainforest,       // 长着雨林
 	Volcano,          // 第一格是火山，其余是相连的山脉
+	Fallen,           // 坠落：建图不放，神战打死外神时落在它那一格（2.0 落地 B9-5b）
 
 	Num
 };
@@ -182,6 +183,9 @@ namespace XWLandmarks
 	XWCORE_API const FLandmarkDef* Find(FLandmarkId Id);
 	XWCORE_API const FLandmarkDef* Find(FName Id);
 	XWCORE_API FLandmarkId FindId(FName Id);
+
+	/** 建图会放的有几种（「坠落」那几行不算） */
+	XWCORE_API int32 CountPlaceable();
 
 	/** 这一格上的神迹；没有 → nullptr */
 	XWCORE_API const FLandmarkDef* FindAt(const FWorldMap& Map, int32 Tile);

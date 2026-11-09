@@ -194,7 +194,7 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 
 	// --- 内容兜底（L9c 地图 M2）---
 	{
-		S.MapsAllLandmarks += Context.LandmarkTiles.Num() >= FMath::Min(XWLandmarks::GetAll().Num(), FMath::Max(1, LandThisMap / FMath::Max(1, Params.LandmarkLandPerWonder))) ? 1 : 0;   // 小图按陆地少放，满了就算全放
+		S.MapsAllLandmarks += Context.LandmarkTiles.Num() >= FMath::Min(XWLandmarks::CountPlaceable(), FMath::Max(1, LandThisMap / FMath::Max(1, Params.LandmarkLandPerWonder))) ? 1 : 0;   // 小图按陆地少放，满了就算全放
 		const TArray<FResourceDefinition>& Defs = XWPlaceholderResources::Get();
 		TArray<int32> Have;
 		Have.Init(0, Defs.Num());
