@@ -706,11 +706,12 @@ namespace
 			D.Author = Event.Person;
 			D.Subject = Event.Person;
 			D.Amount = 100.0f;
-			D.Proposal.Verb = Event.Id.IsNone() ? ECommandVerb::NameHeir : ECommandVerb::RevokePolicy;
-			D.Proposal.Id = Event.Id;
+			D.Proposal.Verb = Event.Id.IsNone() ? ECommandVerb::NameHeir : Event.Id == TEXT("Dismiss") ? ECommandVerb::IssueEdict : ECommandVerb::RevokePolicy;
+			D.Proposal.Id = Event.Id == TEXT("Dismiss") ? FName(TEXT("Demote")) : Event.Id;   // 罢官走敕令「降职」（2.0 落地 B7-8）
 			D.Proposal.Target = Event.Other;
 			D.Proposal.Slot = Event.Count;   // 派系组织 Id：批完告诉派系
 			if (const FPolicyDef* Def = XWPolicies::Find(Event.Id)) { D.Args.Add(RawArg(TEXT("Demand"), XWText::Fmt(TEXT("Memo.FactionPetition.Revoke"), TEXT("Policy"), FText::FromString(Def->DisplayName)))); }
+			else if (Event.Id == TEXT("Dismiss")) { D.Args.Add(RawArg(TEXT("Demand"), XWText::Fmt(TEXT("Memo.FactionPetition.Dismiss"), TEXT("Who"), FText::FromString(Alive(World, Event.Other) ? Alive(World, Event.Other)->Name : FString())))); }
 			else { D.Args.Add(RawArg(TEXT("Demand"), XWText::Fmt(TEXT("Memo.FactionPetition.Heir"), TEXT("Who"), FText::FromString(Alive(World, Event.Other) ? Alive(World, Event.Other)->Name : FString())))); }
 			if (Submit(World, D) == INDEX_NONE) { XWFactions::OnPetitionAnswered(World, Event.Count, false); }   // 递不上去（被压下也算递了）：当作驳
 			break;

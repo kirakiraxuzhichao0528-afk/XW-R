@@ -89,7 +89,12 @@ bool AreTownsfolk(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 
 bool AreCohort(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 {
-	return false;   // 官职的「第一次任职年份」在 B7；接上以前没有同期
+	// 同一年第一次当官（2.0 落地 B7-8：任官时记「第一次当官的回合 + 1」，一回合一年）
+	const FPerson* PA = World.GetEntities().FindPerson(A);
+	const FPerson* PB = World.GetEntities().FindPerson(B);
+	if (!PA || !PB || !PA->Civilization.IsSet() || PA->Civilization != PB->Civilization) { return false; }
+	const int32 YA = XWNetwork::GetCount(World, FNetNode::Of(A), FNetNode::Of(PA->Civilization), TEXT("FirstOffice"));
+	return YA > 0 && YA == XWNetwork::GetCount(World, FNetNode::Of(B), FNetNode::Of(PB->Civilization), TEXT("FirstOffice"));
 }
 
 void TickYear(FXWWorld& World)

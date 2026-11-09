@@ -571,6 +571,8 @@ namespace
 		V.Field(TEXT("PetitionWaitTurns"), P.PetitionWaitTurns);
 		V.Field(TEXT("ProxyGratitude"), P.ProxyGratitude);
 		V.Field(TEXT("CentralizationBase"), P.CentralizationBase);
+		V.Field(TEXT("JoinAffection"), P.JoinAffection);
+		V.Field(TEXT("MinMembers"), P.MinMembers);
 	}
 
 	void Visit(FMemorialParams& P, FXWParamVisitor& V)

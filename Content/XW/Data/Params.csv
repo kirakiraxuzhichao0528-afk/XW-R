@@ -618,6 +618,8 @@ Factions,ConcessionFear,3,准了：王向派系让步，本国人对王畏惧 �
 Factions,BacklashYears,2,驳了或过期：反扑，成员这么多年内对王的敕令一律抗旨（用户定问题 5；起兵、篡位刺杀挂 L7b）
 Factions,PetitionWaitTurns,2,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑（2.0 落地 B0：一回合一年，原 6，÷4）
 Factions,ProxyGratitude,15,扶植代理人办成：他对下令的王感恩 +（L3d-6）
+Factions,JoinAffection,30,朋党（2.0 落地 B7-8，世界构造第十一节第 5 条）：本国三品以上的官是核心，和他有师门、同乡、姻亲（配偶与配偶的亲人）、同期（同一年第一次当官）之一、对他好感到这个的人入他的党，一人一党
+Factions,MinMembers,3,朋党少于这么多人就散（扶植的傀儡起的不算）
 Factions,CentralizationBase,1.5,派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 Revenue,TaxLight,0.15,上交比例（第一版落地 L4-2，按 100 回合长跑实测定：分城一回合进 2 金上下）：国策「轻徭」
 Revenue,TaxMedium,0.2,上交比例：没立上交的国策

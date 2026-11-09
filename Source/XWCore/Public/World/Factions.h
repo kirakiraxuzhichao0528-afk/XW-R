@@ -80,6 +80,9 @@ struct FFactionParams
 	float ProxyGratitude = 15.0f;
 	/** 派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（第一版落地 L9c-E1 从代码挪来） */
 	float CentralizationBase = 1.5f;
+	/** 朋党（2.0 落地 B7-8）：和核心有师门、同乡、姻亲、同期之一又好感到这个就入；少于这么多人的党散掉 */
+	float JoinAffection = 30.0f;
+	int32 MinMembers = 3;
 };
 
 namespace XWFactions

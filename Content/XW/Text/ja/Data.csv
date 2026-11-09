@@ -1015,6 +1015,7 @@ RelationCounters.GiftedAppeasement.Name,鎮めの品を贈った回数
 RelationCounters.Offered.Name,献上した理性
 RelationCounters.Proficiency.Name,熟練
 RelationCounters.HeirYears.Name,世継ぎであった年数
+RelationCounters.FirstOffice.Name,初めて官に就いたターン
 RelationCounters.ConsulYears.Name,執政官であった年数
 Edicts.Reward.Name,褒賞
 Edicts.GiftLuxury.Name,珍品を賜う

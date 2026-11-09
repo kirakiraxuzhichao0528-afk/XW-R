@@ -1106,6 +1106,7 @@ RelationCounters.GiftedAppeasement.Name,送过理性之叶
 RelationCounters.Offered.Name,献上的理性
 RelationCounters.Proficiency.Name,熟练
 RelationCounters.HeirYears.Name,做储君的年数
+RelationCounters.FirstOffice.Name,第一次当官的回合
 RelationCounters.ConsulYears.Name,做执政官的年数
 Edicts.Reward.Name,赏赐
 Edicts.GiftLuxury.Name,赐奇珍

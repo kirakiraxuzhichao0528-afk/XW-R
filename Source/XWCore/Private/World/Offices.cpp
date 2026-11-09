@@ -555,6 +555,7 @@ bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason)
 	TArray<FPersonHandle> Holders;
 	GetHolders(World, Civ, Office, Holders);
 	if (Holders.Num() >= GetSeatLimit(World, Civ, *D)) { return false; }
+	if (XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice")) == 0) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice"), World.GetCurrentTurn() + 1); }   // 第一次当官的回合 + 1（同期读它，B7-8）
 	return XWNetwork::SetLabel(World, FNetNode::Of(Person), Office, Org, true, Reason);
 }
 

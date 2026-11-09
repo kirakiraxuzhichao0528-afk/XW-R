@@ -704,6 +704,7 @@ Memo.FactionPetition.Said,{Speaker}领着一干同僚联名上书：{Demand}。
 Memo.FactionPetition.Inner.True,王若不准，我们也不必再听他的了。
 Memo.FactionPetition.Revoke,请王撤去「{Policy}」
 Memo.FactionPetition.Heir,请王立{Who}为储君
+Memo.FactionPetition.Dismiss,罢免{Who}
 Memo.TaxReport.Said,{Speaker}报{City}今年的账：该交国库 {Amount} 金，交了 {Paid} 金。
 Memo.TaxReport.Inner.True,照实报的。
 Memo.TaxReport.Inner.Concealed,其实该交 {Amount} 金，少交的那些我没报。

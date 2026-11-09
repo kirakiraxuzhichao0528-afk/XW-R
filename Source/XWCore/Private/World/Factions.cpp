@@ -8,8 +8,11 @@
 #include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/LifeStage.h"
 #include "Entity/Personality.h"
 #include "World/Authority.h"
+#include "World/Entry.h"
+#include "World/Kin.h"
 #include "World/Governor.h"
 #include "World/Network.h"
 #include "World/Obedience.h"
@@ -48,11 +51,6 @@ namespace
 		return N;
 	}
 
-	bool IsOfficial(const FXWWorld& World, FPersonHandle H)
-	{
-		return XWOffices::IsHighOfficial(World, H) || GovernedPopulation(World, H) > 0;   // 2.0 落地 B7：三品以上的官（原二级职位）或管城的
-	}
-
 	/** 不满的人：恨王或不肯听；怕王怕到胆量以上的不入 */
 	bool IsDiscontented(const FXWWorld& World, FPersonHandle H, FCivilizationHandle Civ, FPersonHandle King, float HateLine)
 	{
@@ -63,19 +61,6 @@ namespace
 		const float Courage = Pa.CourageBase * (2.0f - XWPersonality::GetTrait(P->Personality, ETendency::Deference));
 		if (R.Dread >= Courage) { return false; }
 		return R.Hate >= HateLine || XWAuthority::GetWill(World, H, Civ) < Pa.WillLine;
-	}
-
-	/** 这个人和派系里某个成员是结义、配偶、恋人、挚友（王与城主卡「黏合剂」） */
-	bool Glued(const FXWWorld& World, FPersonHandle H, int32 Org)
-	{
-		TArray<FPersonHandle> Members;
-		GetMembers(World, Org, Members);
-		for (FPersonHandle M : Members)
-		{
-			const FRelationTie* T = XWNetwork::FindTie(World, FNetNode::Of(H), FNetNode::Of(M));
-			if (T && (T->HasLabel(TEXT("SwornSibling")) || T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("Lover")) || T->HasLabel(TEXT("BestFriend")))) { return true; }
-		}
-		return false;
 	}
 
 	void Note(FXWWorld& World, EWorldEventKind Kind, const FFactionState& S, FPersonHandle Person, FName Id = NAME_None, FPersonHandle Other = FPersonHandle(), float Amount = 0.0f)
@@ -121,6 +106,31 @@ namespace
 		return NAME_None;
 	}
 
+	/** 罢官要罢谁（2.0 落地 B7-8，汇总第 32 条）：头领最恨的、本国有官或管城、不在本党的人；没有返回空 */
+	FPersonHandle PickDismiss(const FXWWorld& World, const FFactionState& S, FPersonHandle Head)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(S.Civ);
+		const FPersonHandle King = World.GetRulerOf(S.Civ);
+		FPersonHandle Best;
+		float BestHate = 0.0f;
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())
+		{
+			if (H == Head || H == King || FindFactionOf(World, H) == S.Org || !World.GetEntities().FindPerson(H) || !(XWOffices::GetOffice(World, H) || GovernedPopulation(World, H) > 0)) { continue; }
+			const float Hate = XWNetwork::Get(World, FNetNode::Of(Head), TEXT("Hatred"), FNetNode::Of(H)) + XWNetwork::Get(World, FNetNode::Of(Head), TEXT("Dislike"), FNetNode::Of(H));
+			if (Hate > BestHate) { Best = H; BestHate = Hate; }
+		}
+		return Best;
+	}
+
+	/** 和核心有没有朋党的纽带：师门（谁拜谁都算）、同乡、姻亲（配偶，或配偶的亲人）、同期 */
+	bool Bonded(const FXWWorld& World, FPersonHandle H, FPersonHandle Core)
+	{
+		if (XWEntry::GetMentor(World, H) == Core || XWEntry::GetMentor(World, Core) == H) { return true; }
+		if (XWEntry::AreTownsfolk(World, H, Core) || XWEntry::AreCohort(World, H, Core)) { return true; }
+		const FPersonHandle Spouse = XWKin::GetSpouse(World, Core);
+		return Spouse == H || (Spouse.IsSet() && XWKin::IsCloseKin(World, Spouse, H));
+	}
+
 	/** 听令的否决：反扑里的成员对王的敕令一律抗旨 */
 	FName BacklashVeto(const FXWWorld& World, FPersonHandle Actor) { return IsInBacklash(World, Actor) ? FName(TEXT("Backlash")) : NAME_None; }
 	FXWObedienceVetoRegistrar GBacklashVeto(&BacklashVeto);
@@ -128,18 +138,26 @@ namespace
 	/** 递联名上书：主角的国走奏章（奏章听 `FactionPetition`），别国的王按实力准 */
 	void Petition(FXWWorld& World, FFactionState& S)
 	{
+		// 要求（2.0 落地 B7-8，汇总第 32 条）：本国的朋党撤一条国策，没有可撤的就罢头领最恨的那位官（总督连城一起）；扶植的傀儡照旧要立他为储君
 		const FPersonHandle Head = GetHead(World, S.Org);
 		const FName Revoke = S.Claimant.IsSet() ? NAME_None : PickRevoke(World, S.Civ);
-		const FPersonHandle Claimant = Revoke.IsNone() ? (S.Claimant.IsSet() ? S.Claimant : Head) : FPersonHandle();
+		const FPersonHandle Dismiss = S.Claimant.IsSet() || !Revoke.IsNone() ? FPersonHandle() : PickDismiss(World, S, Head);
+		const FPersonHandle Claimant = S.Claimant;
+		if (Revoke.IsNone() && !Dismiss.IsSet() && !Claimant.IsSet())   // 什么都要不了：不满清零重攒
+		{
+			XWNetwork::Add(World, FNetNode::OfOrganization(S.Org), DiscontentKind, FNetNode::Of(S.Civ), -GetDiscontent(World, S.Org), TEXT("NoDemand"));
+			return;
+		}
 		S.Petition = World.GetCurrentTurn();
 		if (World.IsPlayerControlled(S.Civ))
 		{
-			Note(World, EWorldEventKind::FactionPetition, S, Head, Revoke, Claimant);
+			Note(World, EWorldEventKind::FactionPetition, S, Head, !Revoke.IsNone() ? Revoke : Dismiss.IsSet() ? FName(TEXT("Dismiss")) : NAME_None, Dismiss.IsSet() ? Dismiss : Claimant);
 			return;
 		}
 		const int32 Org = S.Org;
 		if (GetPower(World, Org) < Params().AIGrantPower) { OnPetitionAnswered(World, Org, false); return; }
 		if (!Revoke.IsNone()) { XWPolicies::Revoke(World, S.Civ, Revoke); }
+		else if (Dismiss.IsSet()) { XWOffices::Demote(World, Dismiss, TEXT("CliquePetition")); }
 		else { XWOffices::NameHeir(World, S.Civ, Claimant); }
 		OnPetitionAnswered(World, Org, true);
 	}
@@ -288,7 +306,9 @@ void TickTurn(FXWWorld& World)
 		if (S->Petition != INDEX_NONE && Turn - S->Petition > P.PetitionWaitTurns) { OnPetitionAnswered(World, Org, false); continue; }   // 压下了、没人批：当驳了
 		if (S->Petition != INDEX_NONE || S->BacklashUntil != INDEX_NONE) { continue; }   // 上书没批、反扑里都不攒
 		const float Power = GetPower(World, Org);
-		const float Step = Power > P.PowerLine ? P.DiscontentStep * (P.CentralizationBase - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
+		const FPersonHandle King = World.GetRulerOf(S->Civ);
+		const bool bAngry = S->Claimant.IsSet() || IsDiscontented(World, GetHead(World, Org), S->Civ, King, P.HateLine);   // 朋党常在，头领对王不满才攒（2.0 落地 B7-8）
+		const float Step = bAngry && Power > P.PowerLine ? P.DiscontentStep * (P.CentralizationBase - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
 		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), Step, TEXT("FactionPower"));
 		if (GetDiscontent(World, Org) >= 100.0f) { Petition(World, *S); }
 	}
@@ -315,7 +335,16 @@ void TickYear(FXWWorld& World)
 			XWNetwork::SetLabel(World, FNetNode::Of(Best), HeadKind, FNetNode::OfOrganization(Org), true, TEXT("FactionHead"));
 		}
 	}
-	// 谁入：本国二级职位与城主里不满的；和成员有黏合剂的恨 ≥ 10 就入
+	// 太小的本国朋党散（扶植的傀儡起的不算）
+	for (int32 Org : Orgs)
+	{
+		const FFactionState* S = Find(World, Org);
+		if (!S || S->Claimant.IsSet()) { continue; }
+		TArray<FPersonHandle> Members;
+		GetMembers(World, Org, Members);
+		if (Members.Num() < P.MinMembers) { End(World, Org, false); }
+	}
+	// 谁入（2.0 落地 B7-8 朋党，世界构造第十一节第 5 条）：本国三品以上的官是核心；和核心有师门、同乡、姻亲、同期之一、对他好感 ≥ JoinAffection 的人入他的党，一人一党；凑够 MinMembers 才结党
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);
 	for (FCivilizationHandle Civ : Civs)
@@ -323,16 +352,22 @@ void TickYear(FXWWorld& World)
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (!C || !King.IsSet()) { continue; }
-		const FFactionState* Domestic = World.Factions.List.FindByPredicate([Civ](const FFactionState& S) { return S.Civ == Civ && !S.Claimant.IsSet(); });
-		int32 Org = Domestic ? Domestic->Org : INDEX_NONE;
 		const TArray<FPersonHandle> People = C->People;
-		for (FPersonHandle H : People)
+		for (FPersonHandle Core : People)   // 名单序：确定
 		{
-			if (H == King || FindFactionOf(World, H) != INDEX_NONE || !IsOfficial(World, H)) { continue; }
-			const bool bJoin = IsDiscontented(World, H, Civ, King, P.HateLine) || (Org != INDEX_NONE && Glued(World, H, Org) && IsDiscontented(World, H, Civ, King, P.GlueHate));
-			if (!bJoin) { continue; }
-			if (Org == INDEX_NONE) { Org = Found(World, Civ, H, FPersonHandle(), TEXT("Discontent")); }
-			else { Join(World, Org, H, TEXT("Discontent")); }
+			if (Core == King || !World.GetEntities().FindPerson(Core) || !XWOffices::IsHighOfficial(World, Core)) { continue; }
+			const int32 Have = FindFactionOf(World, Core);
+			if (Have != INDEX_NONE && GetHead(World, Have) != Core) { continue; }   // 已在别人的党里
+			TArray<FPersonHandle> Recruits;
+			for (FPersonHandle H : People)
+			{
+				const FPerson* X = World.GetEntities().FindPerson(H);
+				if (H == Core || H == King || !X || X->IsMonster() || !XWLifeStage::IsAdult(*X) || FindFactionOf(World, H) != INDEX_NONE) { continue; }
+				if (Bonded(World, H, Core) && XWNetwork::Get(World, FNetNode::Of(H), TEXT("Affection"), FNetNode::Of(Core)) >= P.JoinAffection) { Recruits.Add(H); }
+			}
+			if (Have == INDEX_NONE && Recruits.Num() + 1 < P.MinMembers) { continue; }
+			const int32 Org = Have != INDEX_NONE ? Have : Found(World, Civ, Core, FPersonHandle(), TEXT("Clique"));
+			for (FPersonHandle H : Recruits) { Join(World, Org, H, TEXT("Clique")); }
 		}
 	}
 }
