@@ -42,7 +42,6 @@ enum class EOpinionSource : uint8
 	Taught,          // 传授过我（L7a-5）
 	Embargoed,       // 对我禁运（L7a-5）
 	LoanUnpaid,      // 欠我的债不还（L7a-5）
-	Bloodline,       // 联姻血脉坐了王位（L7a-4）
 	HeldCaptives,    // 扣着我的人（囚，第一版落地 L7b）
 	Pillaged,        // 劫掠了我的城（L7b）
 	Massacred,       // 屠城（L7b）：原主记，认识攻方的国也记一笔

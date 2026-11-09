@@ -1036,14 +1036,59 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// 对外：对象是认识的国，先看态度
 
+	/** 开战理由（`WarReasons.csv`，2.0 落地 B8-6、B8-7）：线、能定哪几种战争目标；代码按 Id 认怎么算 */
+	struct FWarReason
+	{
+		FName Id;
+		float Line = 0.0f;
+		TArray<EWarGoalKind> Goals;
+	};
+
+	TArray<FWarReason>& WarReasons() { static TArray<FWarReason> A; return A; }
+	bool& WarReasonsLoaded() { static bool b = false; return b; }
+
+	void LoadWarReasons(TArray<FString>& OutErrors)
+	{
+		TArray<FWarReason> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("WarReasons.csv"), { TEXT("Id"), TEXT("Line"), TEXT("Goals") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FWarReason R;
+				R.Id = FName(T.Get(Row, T.FindColumn(TEXT("Id"))));
+				if (R.Id != TEXT("Hatred") && R.Id != TEXT("KingAim") && R.Id != TEXT("Prize")) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown war reason")); continue; }
+				R.Line = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("Line"))));
+				TArray<FString> Parts;
+				T.Get(Row, T.FindColumn(TEXT("Goals"))).ParseIntoArray(Parts, TEXT("|"));
+				for (FString& Part : Parts)
+				{
+					EWarGoalKind K = EWarGoalKind::Num;
+					if (XWData::FindEnumByName(Part.TrimStartAndEnd(), &GetWarGoalKindId, K)) { R.Goals.AddUnique(K); }
+					else { OutErrors.Add(T.Where(Row, TEXT("Goals")) + TEXT(" unknown war goal ") + Part); }
+				}
+				Out.Add(MoveTemp(R));
+			}
+		}
+		WarReasons() = MoveTemp(Out);
+		WarReasonsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GWarReasons(TEXT("WarReasons"), [](TArray<FString>& OutErrors) { LoadWarReasons(OutErrors); });
+
+	const FWarReason* FindWarReason(const TCHAR* Id)
+	{
+		if (!WarReasonsLoaded()) { TArray<FString> E; LoadWarReasons(E); XWData::LogErrors(TEXT("WarReasons"), E); }
+		return WarReasons().FindByPredicate([Id](const FWarReason& R) { return R.Id == Id; });
+	}
+
 	/**
-	 * 争东西（2.0 落地 B8-6，世界构造第十二节 3）：对方领土里离理性之树 `WarPrizeTreeDistance` 格内有落叶之地或神迹
+	 * 争东西（2.0 落地 B8-6，世界构造第十二节 3）：对方领土里离理性之树 Range 格内有落叶之地或神迹
 	 */
-	bool HasPrizeIn(const FXWWorld& World, FCivilizationHandle K)
+	bool HasPrizeIn(const FXWWorld& World, FCivilizationHandle K, int32 Range)
 	{
 		const int32 Tree = XWAdam::FindTreeRootTile(World);
 		if (Tree == INDEX_NONE) { return false; }
-		const int32 Range = (int32)Threshold(TEXT("WarPrizeTreeDistance"));
 		auto Owned = [&World, K](int32 Tile)
 		{
 			const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
@@ -1054,24 +1099,50 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		return false;
 	}
 
+	/** 王的目标指向这一国（B8-6）：王对它的王记仇到线、王的个人目标「复仇」指向它的人，或王的胆量到线且它比我弱 */
+	bool KingAimsAt(const FXWWorld& World, const FCourt& C, FCivilizationHandle K, float BoldLine)
+	{
+		const FPersonHandle TheirKing = World.GetRulerOf(K);
+		if (TheirKing.IsSet() && XWBonds::GetGrudge(World, C.King, TheirKing) >= Threshold(TEXT("WarKingGrudge"))) { return true; }
+		FNetNode Aim;
+		if (XWNetwork::HasLabelAny(World, FNetNode::Of(C.King), TEXT("AimRevenge"), &Aim))
+		{
+			const FPerson* P = World.GetEntities().FindPerson(Aim.AsPerson());
+			if (P && P->Civilization == K) { return true; }
+		}
+		const FPerson* King = World.GetEntities().FindPerson(C.King);
+		return King && XWPersonality::GetTendencyScore(King->Personality, ETendency::Boldness, ECognitiveFunction::Num, 0.0f, false) >= BoldLine && RatioTo(World, C, K) >= 1.0f;
+	}
+
 	void FillWar(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
+		const FWarReason* Hatred = FindWarReason(TEXT("Hatred"));
+		const FWarReason* KingAim = FindWarReason(TEXT("KingAim"));
+		const FWarReason* Prize = FindWarReason(TEXT("Prize"));
 		const FName Id = Def.Id;
 		for (FCivilizationHandle K : C.Known)
 		{
 			if (ApproachTo(World, C, K) != EAIApproach::Hostile || XWRelations::GetState(World, C.Civ, K) == EDiplomaticState::War || XWPacts::AreAllies(World, C.Civ, K)) { continue; }
 			const float Agg = Aggression(World, C.Civ);   // 进攻倾向（L8c8-3）：好战的国实力比低一些也敢打
 			if (RatioTo(World, C, K) < Threshold(TEXT("WarPowerRatio")) / Agg) { continue; }   // 打得过才打（用户定 3 甲）
-			// 开战理由四条（2.0 落地 B8-6，世界构造第十二节 3；原来的方针、别国神谕、政体都已删）：
-			//   恨（我对它的怨到线）· 王的目标（王对它的王记仇、或王好战）· 争东西（它领土里离树近的落叶之地、神迹）· 奈亚附身（写进怨，走「恨」那条，B8-12）
-			const FPersonHandle TheirKing = World.GetRulerOf(K);
-			const bool bHatred = XWRelations::GetGrievance(World, C.Civ, K) >= Threshold(TEXT("WarHatredLine"));
-			const bool bKingAim = (TheirKing.IsSet() && XWBonds::GetGrudge(World, C.King, TheirKing) >= Threshold(TEXT("WarKingGrudge"))) || Agg >= Threshold(TEXT("AggressionWarReason"));
-			const bool bPrize = HasPrizeIn(World, K);
-			if (!bHatred && !bKingAim && !bPrize) { continue; }
+			// 开战理由（2.0 落地 B8-6，世界构造第十二节 3；`WarReasons.csv`）：恨（我对它的怨到线）· 王的目标 · 争东西（它领土里离树近的落叶之地、神迹）；
+			//   奈亚附身写进怨、走「恨」那条（B8-12）。理由限定能要哪几种战争目标，宣战带一个目标（B8-7）
+			TArray<EWarGoalKind> Allowed;
+			auto Allow = [&Allowed](const FWarReason* R) { for (EWarGoalKind G : R->Goals) { Allowed.AddUnique(G); } };
+			if (Hatred && XWRelations::GetGrievance(World, C.Civ, K) >= Hatred->Line) { Allow(Hatred); }
+			if (KingAim && KingAimsAt(World, C, K, KingAim->Line)) { Allow(KingAim); }
+			if (Prize && HasPrizeIn(World, K, (int32)Prize->Line)) { Allow(Prize); }
+			if (Allowed.Num() == 0) { continue; }
 			if (Id == TEXT("HolyWar") && World.FindGodOf(K) == World.FindGodOf(C.Civ)) { continue; }
+			FWarRecord Goal;
+			if (!XWPacts::PickGoal(World, C.Civ, K, Allowed, Goal)) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.TargetCiv = K;
+			Cmd.Ids.Add(FName(GetWarGoalKindId((EWarGoalKind)Goal.Kind)));
+			Cmd.TargetCity = Goal.City;
+			Cmd.Target = Goal.Person;
+			Cmd.Tile = Goal.Tile;
+			Cmd.Amount = Goal.Amount;
 			Add(Out, N(K), Cmd, Agg, CivInputs(World, C, K), INDEX_NONE);
 		}
 	}
@@ -1139,18 +1210,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (XWDiplomacy::GetOpinion(World, K, C.Civ) < Pacts.VassalOpinion) { continue; }
 			}
 			else if (Id == TEXT("ReleaseVassal")) { if (XWPacts::GetSuzerain(World, K) != C.Civ || A != EAIApproach::Friendly) { continue; } }
-			else if (Id == TEXT("Pressure"))
-			{
-				if (State == EDiplomaticState::War || bAlly || (A != EAIApproach::Hostile && A != EAIApproach::Guarded) || RatioTo(World, C, K) < Threshold(TEXT("WarPowerRatio")) / Aggression(World, C.Civ)) { continue; }
-				Cmd.Ids.Add(TEXT("Gold"));
-				Cmd.Amount = FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(K), EYieldType::Gold) * Threshold(TEXT("PressureGoldShare")));
-				if (Cmd.Amount < Threshold(TEXT("ForeignGoldMin"))) { continue; }
-			}
-			else if (Id == TEXT("PressureYield"))
-			{
-				const FPressurePlay* Play = XWPacts::FindActivePlay(World, C.Civ, K);
-				if (!Play || Play->Initiator != C.Civ || A != EAIApproach::Afraid) { continue; }
-			}
 			else if (Id == TEXT("MarriageAlliance"))
 			{
 				if (State == EDiplomaticState::War || A != EAIApproach::Friendly) { continue; }
@@ -1165,7 +1224,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (!Cmd.Target.IsSet()) { continue; }
 			}
 			else { continue; }
-			Add(Out, N(K), Cmd, Id == TEXT("Pressure") ? Aggression(World, C.Civ) : 1.0f, CivInputs(World, C, K), Rank);
+			Add(Out, N(K), Cmd, 1.0f, CivInputs(World, C, K), Rank);
 		}
 	}
 
@@ -1250,42 +1309,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
-	/** 施压里的应对（L8c8-4，原来规则兜底的对象在施压的结算里自动做）：被施压的一方实力比 ≥ PressureCounterRatio 提反要求（要发起方的钱）；聚拢那一段两边都拉第三国 */
-	void FillPressureReply(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
-	{
-		const FPactParams& PP = XWParams::Get<FPactParams>();
-		for (const FPressurePlay& Play : World.Pacts.Plays)
-		{
-			if (Def.Id == TEXT("PressureCounter"))
-			{
-				if (Play.Target != C.Civ || Play.Stage != (uint8)EPressureStage::Proposed || Play.CounterDemand < (uint8)EPressureDemand::Num) { continue; }
-				if (RatioTo(World, C, Play.Initiator) < Threshold(TEXT("PressureCounterRatio"))) { continue; }
-				FXWCommand Cmd = EdictCommand(C, Def);
-				Cmd.TargetCiv = Play.Initiator;
-				Cmd.Ids.Add(TEXT("Gold"));
-				Cmd.Amount = FMath::Max(PP.PressureCounterMinGold, FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(Play.Initiator), EYieldType::Gold) * PP.PressureCounterGoldShare));
-				if (!XWPacts::Check(World, Def.Id, Cmd, C.Civ).bOk) { continue; }
-				Add(Out, N(Play.Initiator), Cmd, 1.0f, CivInputs(World, C, Play.Initiator), 2);
-				continue;
-			}
-			if (Play.Stage != (uint8)EPressureStage::Gathering || (Play.Initiator != C.Civ && Play.Target != C.Civ)) { continue; }
-			const FCivilizationHandle Other = Play.Initiator == C.Civ ? Play.Target : Play.Initiator;
-			FCivilizationHandle Best;
-			float BestGap = -BIG_NUMBER;
-			for (FCivilizationHandle X : C.Known)   // 对我比对对方好最多的那一国
-			{
-				if (X == Other || Play.InitiatorSide.Contains(X) || Play.TargetSide.Contains(X)) { continue; }
-				const float Gap = XWDiplomacy::GetOpinion(World, X, C.Civ) - XWDiplomacy::GetOpinion(World, X, Other);
-				if (Gap > BestGap) { Best = X; BestGap = Gap; }
-			}
-			if (!Best.IsSet()) { continue; }
-			FXWCommand Cmd = EdictCommand(C, Def);
-			Cmd.TargetCiv = Best;
-			if (!XWPacts::Check(World, Def.Id, Cmd, C.Civ).bOk) { continue; }
-			Add(Out, N(Best), Cmd, 1.0f, CivInputs(World, C, Best), 2);
-		}
-	}
-
 	/** 盟友召集（L8c8-4）：盟友被宣战召集我们，援助或拒绝都进紧急档（原来别国不答，到期一律算背盟） */
 	void FillAllyCall(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
@@ -1318,11 +1341,11 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("DeclareWar"), &FillWar }, { TEXT("SurpriseWar"), &FillWar }, { TEXT("HolyWar"), &FillWar }, { TEXT("MakePeace"), &FillPeace },
 			{ TEXT("Guard"), &FillForeign }, { TEXT("LiftGuard"), &FillForeign }, { TEXT("Alliance"), &FillForeign }, { TEXT("BreakAlliance"), &FillForeign },
 			{ TEXT("MarketTrade"), &FillForeign }, { TEXT("Teach"), &FillForeign }, { TEXT("Aid"), &FillForeign }, { TEXT("Loan"), &FillForeign },
-			{ TEXT("Embargo"), &FillForeign }, { TEXT("Vassalize"), &FillForeign }, { TEXT("ReleaseVassal"), &FillForeign }, { TEXT("Pressure"), &FillForeign },
-			{ TEXT("PressureYield"), &FillForeign }, { TEXT("MarriageAlliance"), &FillForeign },
+			{ TEXT("Embargo"), &FillForeign }, { TEXT("Vassalize"), &FillForeign }, { TEXT("ReleaseVassal"), &FillForeign },
+			{ TEXT("MarriageAlliance"), &FillForeign },
 			{ TEXT("ReleaseCaptive"), &FillCaptive }, { TEXT("ExecuteCaptive"), &FillCaptive }, { TEXT("RansomCaptive"), &FillCaptive }, { TEXT("RecruitCaptive"), &FillCaptive },
 			{ TEXT("RevokePolicy"), &FillRevokePolicy }, { TEXT("Trade"), &FillTrade },   // L8c8-4
-			{ TEXT("PressureCounter"), &FillPressureReply }, { TEXT("PressureRecruit"), &FillPressureReply }, { TEXT("AidAlly"), &FillAllyCall }, { TEXT("RefuseAlly"), &FillAllyCall },
+			{ TEXT("AidAlly"), &FillAllyCall }, { TEXT("RefuseAlly"), &FillAllyCall },
 		};
 		return Map;
 	}

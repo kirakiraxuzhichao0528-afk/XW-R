@@ -2547,7 +2547,7 @@ namespace XWScenario
 		if (Do == TEXT("PactYear")) { XWPacts::TickYear(Run.World); return true; }   // 朝贡、独立、借贷还款、被威胁找盟友
 		if (Check != TEXT("Pact")) { return false; }
 		// {"Check":"Pact","From":4,"To":3,"Ally":true,"Vassal":true（From 是 To 的藩属）,"Embargo":true,"Market":true,"LoanOwed":140,"Calls":1（From 待答复的召集）,
-		//  "Stage":"Gathering"（两国之间最近一次施压的段）,"Outcome":"Complied","PeaceTermsCostAtLeast":40（From 提给 To 的议和条款）,"Claim":true}
+		//  "WarGoal":"City"（From 对 To 宣的那一场的目标；"None" = 那一场没目标）,"WarScoreAtLeast":25,"WarScoreBelow":30（2.0 落地 B8-7、B8-8）}
 		const int32 From = (int32)S.GetNumberField(TEXT("From"));
 		int32 To = -1;
 		S.TryGetNumberField(TEXT("To"), To);
@@ -2563,7 +2563,6 @@ namespace XWScenario
 		Flag(TEXT("Vassal"), B.IsSet() && XWPacts::GetSuzerain(Run.World, A) == B);
 		Flag(TEXT("Embargo"), XWNetwork::HasLabel(Run.World, FNetNode::Of(A), TEXT("Embargo"), FNetNode::Of(B)));
 		Flag(TEXT("Market"), XWNetwork::GetCount(Run.World, FNetNode::Of(A), FNetNode::Of(B), TEXT("PactMarket")) > Run.World.GetCurrentTurn());
-		Flag(TEXT("Claim"), XWNetwork::HasLabel(Run.World, FNetNode::Of(A), TEXT("Claim"), FNetNode::Of(B)));
 		int32 Want = 0;
 		if (S.TryGetNumberField(TEXT("LoanOwed"), Want))
 		{
@@ -2577,15 +2576,16 @@ namespace XWScenario
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("ally calls expected %d, got %d"), Want, Got)); }
 		}
 		FString Text;
-		const FPressurePlay* Last = nullptr;
-		for (const FPressurePlay& P : Run.World.Pacts.Plays) { if ((P.Initiator == A && P.Target == B) || (P.Initiator == B && P.Target == A)) { Last = &P; } }
-		static const TCHAR* Stages[] = { TEXT("Proposed"), TEXT("Gathering"), TEXT("Countdown"), TEXT("War"), TEXT("Done") };
-		if (S.TryGetStringField(TEXT("Stage"), Text) && (!Last || Text != Stages[FMath::Min<int32>(Last->Stage, 4)])) { Run.Fail(Index, FString::Printf(TEXT("pressure stage expected %s, got %s"), *Text, Last ? Stages[FMath::Min<int32>(Last->Stage, 4)] : TEXT("none"))); }
-		if (S.TryGetStringField(TEXT("Outcome"), Text) && (!Last || FName(*Text) != Last->Outcome)) { Run.Fail(Index, FString::Printf(TEXT("pressure outcome expected %s, got %s"), *Text, Last ? *Last->Outcome.ToString() : TEXT("none"))); }
-		double Counter = 0.0;   // 反要求的数额（2026-10-26）
-		if (S.TryGetNumberField(TEXT("CounterAtLeast"), Counter) && (!Last || Last->CounterAmount < (float)Counter - 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("pressure counter %.1f below %.1f"), Last ? Last->CounterAmount : 0.0f, Counter)); }
-		double Cost = 0.0;
-		if (S.TryGetNumberField(TEXT("PeaceTermsCostAtLeast"), Cost) && XWPacts::GetPeaceTermsCost(Run.World, A, B) < (float)Cost - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("peace terms cost %.1f below %.1f"), XWPacts::GetPeaceTermsCost(Run.World, A, B), Cost)); }
+		const FWarRecord* War = XWPacts::FindWar(Run.World, A, B);
+		if (S.TryGetStringField(TEXT("WarGoal"), Text))
+		{
+			const FString Got = War ? GetWarGoalKindId((EWarGoalKind)War->Kind) : TEXT("NoWar");
+			if (Got != Text) { Run.Fail(Index, FString::Printf(TEXT("war goal expected %s, got %s"), *Text, *Got)); }
+		}
+		double Score = 0.0;
+		const float GotScore = XWPacts::GetWarScore(Run.World, A, B);
+		if (S.TryGetNumberField(TEXT("WarScoreAtLeast"), Score) && GotScore < (float)Score - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f below %.2f"), GotScore, Score)); }
+		if (S.TryGetNumberField(TEXT("WarScoreBelow"), Score) && GotScore >= (float)Score) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f not below %.2f"), GotScore, Score)); }
 		return true;
 	}
 

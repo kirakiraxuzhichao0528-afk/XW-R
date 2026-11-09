@@ -1,9 +1,11 @@
 {
- "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；开战满 8 回合以前两边都不能提议和（L9c 相遇与打仗，这里用 Diplo 的 TurnsAgo 把开战拨到 8 回合前，免得多走回合）；到期自动回和平，厌战回落（交战每回合绝望 +1，只在年头淡忘 20%；一年 4 回合起宣战后第一回合是 11，停战 20 回合里过五个年头，到期时低于 9 × 0.8；这些年里乙国有人老死，第二次宣战前乙国厌战约 0.72，突袭再 +15）；突袭宣战厌战 +1.5；停战期里能单方面解除戒备；L9c-M3 起每人吃粮 1.5、城里提前长人，新生的人会拉低厌战平均，宣战后那一回合前把存粮清零；停战期里撤不了防（L9c 2026-10-31）（2.0 落地 B0 起一回合一年：交战每回合绝望 × 4、心境每回合按年淡忘，停战（外交期限 B8 再按年定，这里仍是 20 回合）到期时厌战约 13、第二次宣战前约 20.3，数照新参数改）；2.0 落地 B1-12 起城里没有能生的夫妻就不长人（入城队列、外来者兜底删了），厌战的平均数照新规则改",
- "Systems": ["LAND.Diplomacy"],
+ "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；开战当年两边都不能提议和（2.0 落地 B8-8 起至少打 1 年，宣战那一下就验；后面仍用 Diplo 的 TurnsAgo 拨开战）；到期自动回和平，厌战回落（交战每回合绝望 +1，只在年头淡忘 20%；一年 4 回合起宣战后第一回合是 11，停战 20 回合里过五个年头，到期时低于 9 × 0.8；这些年里乙国有人老死，第二次宣战前乙国厌战约 0.72，突袭再 +15）；突袭宣战厌战 +1.5；停战期里能单方面解除戒备；L9c-M3 起每人吃粮 1.5、城里提前长人，新生的人会拉低厌战平均，宣战后那一回合前把存粮清零；停战期里撤不了防（L9c 2026-10-31）（2.0 落地 B0 起一回合一年：交战每回合绝望 × 4、心境每回合按年淡忘，停战（2.0 落地 B8-8 起 5 年，到期后空过 15 年凑足原来的 20 年）到期时厌战约 13、第二次宣战前约 20.3，数照新参数改）；2.0 落地 B1-12 起城里没有能生的夫妻就不长人（入城队列、外来者兜底删了），厌战的平均数照新规则改",
+ "Systems": [ "LAND.Diplomacy" ],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.BorderStone" ] } ],
+ "CivSetup": [
+  { "Civ": 0, "Unlock": [ "Star.BorderStone" ] }
+ ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
@@ -21,7 +23,6 @@
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "FormalWar", "Expect": "WrongState" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "LiftGuard", "Expect": "WrongState" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace", "Expect": "WrongState" },
@@ -30,23 +31,20 @@
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "FormalWar", "Expect": "GuardTooShort" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "FormalWar", "Expect": "NotUnlocked" },
   { "Do": "Attack", "Who": "甲A", "Target": "乙A", "Expect": "NotHostile" },
-
   { "Do": "EndTurn", "Times": 5 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "FormalWar" },
   { "Check": "Diplo", "A": 1, "B": 0, "State": "War" },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace", "Expect": "PeaceTooSoon" },
   { "Check": "Chronicle", "Kind": "WarDeclared", "Count": 1 },
   { "Check": "Weariness", "Civ": 0, "Above": 9.99, "Below": 10.01 },
   { "Check": "Weariness", "Civ": 1, "Below": 0.01 },
   { "Do": "Attack", "Who": "甲A", "Target": "乙A" },
   { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
-
   { "Do": "Food", "City": "甲城", "Value": 0 },
   { "Do": "EndTurn" },
   { "Check": "Weariness", "Civ": 0, "Above": 11.99, "Below": 12.01 },
-  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace", "Expect": "PeaceTooSoon" },
   { "Do": "Diplo", "A": 0, "B": 1, "State": "War", "TurnsAgo": 8 },
-
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace", "Expect": "NoOffer" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "RejectPeace" },
@@ -55,7 +53,6 @@
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "ProposePeace" },
   { "Do": "EndTurn", "Times": 7 },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "AcceptPeace", "Expect": "NoOffer" },
-
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
@@ -65,13 +62,12 @@
   { "Do": "SaveLoad" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar", "Expect": "InTruce" },
-
-  { "Do": "EndTurn", "Times": 19 },
+  { "Do": "EndTurn", "Times": 4 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "EndTurn" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
+  { "Do": "EndTurn", "Times": 15, "Note": "停战 5 年（2.0 落地 B8-8）到了回和平以后再空过 15 年，厌战淡忘的年数同原来的 20 回合停战，后面的数不变" },
   { "Check": "Weariness", "Civ": 0, "Above": 0.04, "Below": 0.06 },
-
   { "Check": "Weariness", "Civ": 1, "Below": 0.01 },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },

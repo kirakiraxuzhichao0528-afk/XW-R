@@ -286,6 +286,14 @@ namespace
 	 * 对方提议和：不是自己宣的仗就同意，自己宣的厌战过线才同意，否则拒绝；
 	 * 外交与宗教部没立时王自己派使节（立了由部里每年补，2.0 落地 B8-5）；交易不主动提，别人提的按估价答（玩家介入 E-4a：收到 − 给出够门槛就同意，索要一律拒绝）。
 	 */
+	/** 我对它宣的那一场，战果到了目标要的线（2.0 落地 B8-8） */
+	bool GoalReached(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+	{
+		const FWarRecord* W = XWPacts::FindWar(World, By, Target);
+		const FWarGoalDef* D = W && W->Kind < (uint8)EWarGoalKind::Num ? XWPacts::FindGoalDef((EWarGoalKind)W->Kind) : nullptr;
+		return D && XWPacts::GetWarScore(World, By, Target) >= D->Score;
+	}
+
 	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Line = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
@@ -294,19 +302,22 @@ namespace
 		{
 			if (Other.bTheyOfferPeace)
 			{
-				const bool bTerms = XWPacts::GetPeaceTermsCost(World, Other.Handle, Obs.Civ) > 0.0f;   // 议和带条款（L7a-7）：要我割地赔款的，厌战过线才答应
-				const bool bAccept = bTerms ? bWeary : (!Other.bWeDeclared || bWeary);
+				// 按战果议和（2.0 落地 B8-8）：它对我宣的仗有目标、战果 > 0，议和就要按战果给——厌战到线、或它的战果到 WarScoreYield 才认；我宣的仗目标到手也收
+				const FWarRecord* Theirs = XWPacts::FindWar(World, Other.Handle, Obs.Civ);
+				const bool bTerms = Theirs && Theirs->Kind < (uint8)EWarGoalKind::Num && XWPacts::GetWarScore(World, Other.Handle, Obs.Civ) > 0.0f;
+				const bool bYield = bTerms && XWPacts::GetWarScore(World, Other.Handle, Obs.Civ) >= XWAIRules::GetThreshold(TEXT("WarScoreYield"));
+				const bool bAccept = bTerms ? (bWeary || bYield) : (!Other.bWeDeclared || bWeary || GoalReached(World, Obs.Civ, Other.Handle));
 				if (const FXWCommand* C = FindAction(Obs.Actions, bAccept ? ECommandVerb::AcceptPeace : ECommandVerb::RejectPeace, Other.Handle))
 				{
 					Order(Out, *C, bAccept ? (Other.bWeDeclared ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.NotOurWar")))
 						: XWText::Fmt(TEXT("Rule.Why.OurWarNotWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1), TEXT("Line"), XWText::Num(Line, 1)));
 				}
 			}
-			else if (bWeary && !Other.bWeOfferPeace)
+			else if ((bWeary || (XWAIRules::GetThreshold(TEXT("PeaceGoalTaken")) > 0.0f && GoalReached(World, Obs.Civ, Other.Handle))) && !Other.bWeOfferPeace)
 			{
 				if (const FXWCommand* C = FindAction(Obs.Actions, ECommandVerb::ProposePeace, Other.Handle))
 				{
-					Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)));
+					Order(Out, *C, bWeary ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.GoalReached")));
 				}
 			}
 		}

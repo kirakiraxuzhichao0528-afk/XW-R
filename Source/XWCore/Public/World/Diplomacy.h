@@ -296,9 +296,12 @@ namespace XWDiplomacy
 	XWCORE_API FPersonHandle PostEnvoy(FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Host, FPersonHandle Picker, FName Reason);
 	/** 召回：撤官职与驻使身份，回本国首都 */
 	XWCORE_API void RecallEnvoy(FXWWorld& World, FPersonHandle Envoy, FName Reason);
-	/** 开战时扣下对方使节的办法（俘虏那边登记；外交不回头调俘虏）：Envoy 被 By 关进 Prison */
-	using FEnvoyHeldHandler = void (*)(FXWWorld& World, FPersonHandle Envoy, FCityHandle Prison, FPersonHandle By);
-	XWCORE_API void SetEnvoyHeldHandler(FEnvoyHeldHandler Handler);
+	/** 把人关起来的办法（俘虏那边登记；外交、盟约不回头调俘虏）：Person 被 By 关进 Prison（开战扣使节、战争目标交出来的人，2.0 落地 B8-5、B8-7） */
+	using FHoldHandler = void (*)(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FPersonHandle By, FName Reason);
+	XWCORE_API void SetHoldHandler(FHoldHandler Handler);
+	XWCORE_API void HoldPerson(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FPersonHandle By, FName Reason);
+	/** 这个人关在哪座城（关系网络「囚」人 → 城；没关 → 空） */
+	XWCORE_API FCityHandle GetPrisonOf(const FXWWorld& World, FPersonHandle Person);
 	/** 本国使节常驻的首都周围 `EnvoySightRadius` 格并进 Tiles（视野） */
 	XWCORE_API void AddEnvoySight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& Tiles);
 	/** Giver 作为给出方的协议（每回合金币、不传教承诺、开放边界），按对方、种类排好 */

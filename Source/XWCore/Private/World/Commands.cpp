@@ -480,6 +480,8 @@ namespace
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
 
 	/** 外交动词 → 王的外交指令 */
+	bool IsWarOrder(EDiploOrder Order) { return Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar; }
+
 	bool ToDiploOrder(ECommandVerb Verb, EDiploOrder& Out)
 	{
 		switch (Verb)
@@ -907,7 +909,13 @@ namespace
 		default:
 		{
 			EDiploOrder Order;
-			if (ToDiploOrder(C.Verb, Order)) { return FromDiplo(XWDiplomacy::CanIssue(World, CivOf(World, C), C.TargetCiv, Order)); }
+			if (ToDiploOrder(C.Verb, Order))
+			{
+				const FCommandResult R = FromDiplo(XWDiplomacy::CanIssue(World, CivOf(World, C), C.TargetCiv, Order));
+				FWarRecord Goal;   // 宣战带目标（2.0 落地 B8-7）：给了就要提得出来
+				if (R.bOk && IsWarOrder(Order) && XWPacts::ReadGoal(World, C, CivOf(World, C), Goal) && !XWPacts::IsGoalValid(World, Goal)) { return Fail(TEXT("BadGoal"), XWText::Str(TEXT("Command.BadWarGoal"))); }
+				return R;
+			}
 			return Fail(TEXT("NotImplemented"), XWText::Fmt(TEXT("Command.NotWired"), TEXT("Verb"), FText::FromString(GetCommandVerbName(C.Verb))));
 		}
 		}
@@ -1175,13 +1183,17 @@ namespace
 			EDiploOrder Order;
 			if (ToDiploOrder(C.Verb, Order))
 			{
-				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, CivOf(World, C), C.TargetCiv, Order));
-				if (R.bOk && Order == EDiploOrder::ProposePeace)   // 议和带条款（第一版落地 L7a-7）；施压来的战争目标默认在里面
+				const FCivilizationHandle By = CivOf(World, C);
+				FWarRecord Goal;
+				const bool bGoal = IsWarOrder(Order) && XWDiplomacy::CanIssue(World, By, C.TargetCiv, Order) == EDiploOrderResult::Ok
+					&& (XWPacts::ReadGoal(World, C, By, Goal) || XWPacts::PickGoal(World, By, C.TargetCiv, TArray<EWarGoalKind>(), Goal));   // 宣战定目标（2.0 落地 B8-7）：没给就按估价挑一个
+				if (bGoal && XWPacts::YieldsToGoal(World, By, C.TargetCiv))   // 对方打不过：看到目标就照给、不打（施压的「照办」并进来）
 				{
-					TArray<FPeaceTerm> Terms;
-					XWPacts::ReadPeaceTerms(C, Terms);
-					XWPacts::SetPeaceTerms(World, CivOf(World, C), C.TargetCiv, Terms);
+					XWPacts::GiveGoal(World, Goal);
+					return Ok();
 				}
+				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, By, C.TargetCiv, Order));
+				if (R.bOk && bGoal) { XWPacts::SetWarGoal(World, Goal); }
 				return R;
 			}
 			return Fail(TEXT("NotImplemented"), XWText::Str(TEXT("Command.NotImplemented")));

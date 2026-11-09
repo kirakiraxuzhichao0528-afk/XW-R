@@ -7,12 +7,14 @@
 #include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/LifeStage.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/ProgressTree.h"
 #include "World/Authority.h"
+#include "World/Exploration.h"
 #include "World/Chronicle.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
@@ -30,10 +32,10 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
-const TCHAR* GetPressureDemandId(EPressureDemand Demand)
+const TCHAR* GetWarGoalKindId(EWarGoalKind Kind)
 {
-	static const TCHAR* Ids[(int32)EPressureDemand::Num] = { TEXT("City"), TEXT("Gold"), TEXT("Policy"), TEXT("Vassal"), TEXT("OpenBorders"), TEXT("NoPreach"), TEXT("Throne") };
-	return (int32)Demand < (int32)EPressureDemand::Num ? Ids[(int32)Demand] : TEXT("None");
+	static const TCHAR* Ids[(int32)EWarGoalKind::Num] = { TEXT("City"), TEXT("Gold"), TEXT("Person"), TEXT("Site"), TEXT("Vassal") };
+	return (int32)Kind < (int32)EWarGoalKind::Num ? Ids[(int32)Kind] : TEXT("None");
 }
 
 namespace
@@ -43,9 +45,35 @@ namespace
 	const FName AllyKind(TEXT("Ally"));
 	const FName VassalKind(TEXT("VassalOf"));
 	const FName EmbargoKind(TEXT("Embargo"));
-	const FName ClaimKind(TEXT("Claim"));
 	const FName MarriedFromKind(TEXT("MarriedFrom"));
-	const FName BloodOfKind(TEXT("BloodOf"));
+
+	// --- 战争目标表（`WarGoals.csv`，2.0 落地 B8-7）---
+	TArray<FWarGoalDef>& GoalDefs() { static TArray<FWarGoalDef> A; return A; }
+	bool& GoalsLoaded() { static bool b = false; return b; }
+
+	void LoadGoals(TArray<FString>& OutErrors)
+	{
+		TArray<FWarGoalDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("WarGoals.csv"), { TEXT("Id"), TEXT("Amount"), TEXT("Score"), TEXT("AIValue") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FWarGoalDef D;
+				const FString Id = T.Get(Row, T.FindColumn(TEXT("Id")));
+				if (!XWData::FindEnumByName(Id, &GetWarGoalKindId, D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown war goal")); continue; }
+				D.Amount = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("Amount"))));
+				D.Score = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("Score"))));
+				D.AIValue = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("AIValue"))));
+				XWData::Text(TEXT("WarGoals"), Id, TEXT("Name"), &OutErrors);
+				Out.Add(D);
+			}
+		}
+		GoalDefs() = MoveTemp(Out);
+		GoalsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GGoals(TEXT("WarGoals"), [](TArray<FString>& OutErrors) { LoadGoals(OutErrors); });
 
 	FNetNode N(FCivilizationHandle C) { return FNetNode::Of(C); }
 
@@ -127,10 +155,45 @@ namespace
 	}
 
 	/** 一国加入一场仗（被召集、宗藩互保、施压的站队）：不算它宣的仗，不加厌战 */
+	FWarRecord* FindWarMutable(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+	{
+		return World.Pacts.Wars.FindByPredicate([By, Target](const FWarRecord& W) { return W.By == By && W.Target == Target; });
+	}
+
+	int32 CountAdults(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		int32 N = 0;
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { const FPerson* P = World.GetEntities().FindPerson(H); N += P && !P->IsMonster() && XWLifeStage::IsAdult(*P); }
+		return N;
+	}
+
+	/** 开战：记一场（目标空着；宣战的指令随后填，盟友参战、独立战争没有目标） */
+	void OpenWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+	{
+		if (FindWarMutable(World, By, Target)) { return; }
+		FWarRecord& W = World.Pacts.Wars.AddDefaulted_GetRef();
+		W.By = By;
+		W.Target = Target;
+		W.StartTurn = World.GetCurrentTurn();
+		W.TargetAdults = CountAdults(World, Target);
+	}
+
+	/** 这一场的战果：占城 + 杀伤 + 目标到手，封顶 */
+	float ScoreOf(const FXWWorld& World, const FWarRecord& W)
+	{
+		const FWarScoreParams& P = XWParams::Get<FWarScoreParams>();
+		float S = (W.CitiesTaken + W.CapitalsTaken) * P.ScorePerCity;   // 首都算两座
+		if (W.TargetAdults > 0) { S += 100.0f * (float)W.TargetDeaths / (float)W.TargetAdults * P.ScorePerDeathPct; }
+		if (XWPacts::IsGoalTaken(World, W)) { S += P.ScoreGoalTaken; }
+		return FMath::Clamp(S, 0.0f, P.ScoreMax);
+	}
+
 	void JoinWar(FXWWorld& World, FCivilizationHandle Joiner, FCivilizationHandle Enemy, FName Why)
 	{
 		if (!CivAlive(World, Joiner) || !CivAlive(World, Enemy) || Joiner == Enemy || XWRelations::IsAtWar(World.GetEntities(), Joiner, Enemy)) { return; }
 		XWDiplomacy::SetState(World, Joiner, Enemy, EDiplomaticState::War, World.GetCurrentTurn());
+		OpenWar(World, Joiner, Enemy);
 		Note(World, Joiner, Enemy, Why);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s joins the war against %s (%s)"), *World.GetEntities().FindCivilization(Joiner)->Name, *World.GetEntities().FindCivilization(Enemy)->Name, *Why.ToString());
 	}
@@ -143,116 +206,34 @@ namespace
 		Note(World, Traitor, Ally, TEXT("Betrayed"));
 	}
 
-	/** 把联姻血脉 Heir 扶上 Of 的王位（施压索要王位、没有人接位时继位） */
-	void InstallKing(FXWWorld& World, FPersonHandle Heir, FCivilizationHandle Of)
+	/** 让出一处（用户 11-08 照甲）：落叶之地把宝图交到对方首都；神迹那一格连同周围一圈划给对方离它最近的城（城中心、有楼的格不划） */
+	void GiveSite(FXWWorld& World, int32 Tile, FCivilizationHandle Giver, FCivilizationHandle Receiver)
 	{
-		const FPerson* P = World.GetEntities().FindPerson(Heir);
-		const FCityHandle Capital = World.GetCities().GetCapitalOf(Of);
-		if (!P || !Capital.IsSet()) { return; }
-		const FCivilizationHandle Home = P->Civilization;
-		if (Home.IsSet() && Home != Of) { XWRelations::AddOpinion(World, Of, Home, EOpinionSource::Bloodline, PP().BloodlineOpinion); }
-		World.GetEntities().ReassignPerson(Heir, Of);
-		World.GetCities().AddCitizen(Capital, Heir, World.GetEntities());
-		XWGovernor::SetGovernor(World, Capital, Heir, TEXT("Bloodline"));
-	}
-
-	/** 照一条要求交割：Giver 给 Receiver */
-	void ApplyDemand(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, uint8 Demand, FCityHandle City, float Amount, FName Policy)
-	{
-		switch ((EPressureDemand)Demand)
+		if (const FLeafSite* Leaf = World.Exploration.Leaves.FindByPredicate([Tile](const FLeafSite& L) { return L.Tile == Tile; }))
 		{
-		case EPressureDemand::City:
-		{
-			const FCity* C = World.GetCities().Find(City);
-			if (C && C->Civilization == Giver && !C->bIsCapital) { XWDiplomacy::CedeCity(World, City, Giver, Receiver); }
-			break;
+			const FCityHandle Capital = World.GetCities().GetCapitalOf(Receiver);
+			if (Leaf->Map.IsSet() && Capital.IsSet()) { XWItems::MoveTo(World, Leaf->Map, FItemLocation::InCity(Capital)); }
+			return;
 		}
-		case EPressureDemand::Gold:
-			XWHoldings::Transfer(World, FHolder::Treasury(Giver), FHolder::Treasury(Receiver), EYieldType::Gold, Amount, TEXT("Pressure"));
-			break;
-		case EPressureDemand::Policy:
-			XWPolicies::Revoke(World, Giver, Policy);
-			break;
-		case EPressureDemand::Vassal:
-			XWNetwork::SetLabel(World, N(Giver), VassalKind, N(Receiver), true, TEXT("Pressure"));
-			break;
-		case EPressureDemand::OpenBorders:
-			XWDiplomacy::GrantAgreement(World, Giver, Receiver, EDealItemKind::OpenBorders, 0.0f);
-			break;
-		case EPressureDemand::NoPreach:
-			XWDiplomacy::GrantAgreement(World, Giver, Receiver, EDealItemKind::NoPreachPromise, 0.0f);
-			break;
-		case EPressureDemand::Throne:
-			InstallKing(World, XWPacts::FindBloodHeir(World, Giver, Receiver), Giver);
-			break;
-		default:
-			break;
-		}
-	}
-
-	/** 一条要求对 Giver 值多少（议和条款的估价、规则兜底退不退让） */
-	float DemandCost(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, uint8 Demand, FCityHandle City, float Amount)
-	{
-		const FDiplomacyParams& D = World.DiplomacyParams;
-		switch ((EPressureDemand)Demand)
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(Receiver, Mine);
+		FCityHandle To;
+		int32 Best = MAX_int32;
+		for (FCityHandle H : Mine)   // 注册表序：同距离取前面的
 		{
-		case EPressureDemand::City:
-		{
-			FDealItem Item;
-			Item.Kind = (uint8)EDealItemKind::City;
-			Item.City = City;
-			return XWDiplomacy::ValueDealItem(World, Giver, Receiver, Item, /*bReceives*/ false);
+			const FCity* C = World.GetCities().Find(H);
+			const int32 D = C ? World.GetGrid().GetDistance(C->CenterTile, Tile) : MAX_int32;
+			if (D < Best) { Best = D; To = H; }
 		}
-		case EPressureDemand::Gold:        return Amount;
-		case EPressureDemand::Policy:      return D.DealCityPerPop;
-		case EPressureDemand::Vassal:      return D.DealCityBase;
-		case EPressureDemand::OpenBorders: return D.DealOpenBordersCost;
-		case EPressureDemand::NoPreach:    return D.DealNoPreachCost;
-		case EPressureDemand::Throne:      return D.DealCityBase * 2.0f;
-		default:                           return 0.0f;
-		}
-	}
-
-	/** 施压的一边（发起方或对象加站过去的第三国）实力合计 */
-	float SidePower(const FXWWorld& World, FCivilizationHandle Leader, const TArray<FCivilizationHandle>& Side)
-	{
-		float Sum = XWPacts::GetPower(World, Leader);
-		for (FCivilizationHandle C : Side) { Sum += XWPacts::GetPower(World, C); }
-		return Sum;
-	}
-
-	FPressurePlay* FindPlayMutable(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B)
-	{
-		return World.Pacts.Plays.FindByPredicate([A, B](const FPressurePlay& P)
+		if (!To.IsSet()) { return; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Tile, 1, Disk);
+		for (int32 T : Disk)
 		{
-			return P.Stage < (uint8)EPressureStage::Done && ((P.Initiator == A && P.Target == B) || (P.Initiator == B && P.Target == A) || (P.Initiator == A && !B.IsSet()) || (P.Target == A && !B.IsSet()));
-		});
-	}
-
-	void EndPlay(FXWWorld& World, FPressurePlay& P, FName Outcome)
-	{
-		P.Stage = (uint8)EPressureStage::Done;
-		P.StageTurn = World.GetCurrentTurn();
-		P.Outcome = Outcome;
-		Note(World, P.Initiator, P.Target, FName(*(TEXT("Pressure.") + Outcome.ToString())), P.Id);
-	}
-
-	/** 第三国 Third 被 Recruiter 拉：对它的关系值比对另一边高出线就站过去 */
-	bool WillSide(const FXWWorld& World, FCivilizationHandle Third, FCivilizationHandle Recruiter, FCivilizationHandle Other)
-	{
-		if (XWPacts::AreAllies(World, Third, Recruiter)) { return true; }
-		if (XWPacts::AreAllies(World, Third, Other)) { return false; }
-		return XWDiplomacy::GetOpinion(World, Third, Recruiter) - XWDiplomacy::GetOpinion(World, Third, Other) >= PP().PressureSideMargin;
-	}
-
-	/** 规则兜底的对象：它那一边打不过就照办（欠债、被握把柄更肯） */
-	bool AIYields(const FXWWorld& World, const FPressurePlay& P)
-	{
-		const float Mine = SidePower(World, P.Target, P.TargetSide);
-		const float Theirs = SidePower(World, P.Initiator, P.InitiatorSide);
-		float Ratio = PP().PressureYieldRatio;
-		if (XWNetwork::GetCount(World, N(P.Initiator), N(P.Target), TEXT("LoanArrears")) > 0) { Ratio += PP().ArrearsYieldBonus; }   // 欠着我的债（国与国的把柄）
-		return Mine < Theirs * Ratio;
+			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+			if (!Owner || Owner->Civilization != Giver || Owner->CenterTile == T || World.GetDistricts().HasDistrictAt(T)) { continue; }
+			World.GetCities().TransferTile(To, T);
+		}
 	}
 
 	/** 联姻：对方的王挑谁（未婚成年王族，王自己除外，婚俗允许；年长的先） */
@@ -311,6 +292,7 @@ namespace
 	/** 宣战：被打的一方的宗主、藩属自动参战；盟友被召集（规则兜底按关系值答，玩家记一次召集）；对宗主宣战就是求独立 */
 	void OnWarDeclared(FXWWorld& World, FCivilizationHandle Declarer, FCivilizationHandle Target)
 	{
+		OpenWar(World, Declarer, Target);   // 记一场（目标由宣战的指令填，2.0 落地 B8-7）
 		if (XWNetwork::HasLabel(World, N(Declarer), VassalKind, N(Target)))   // 求独立
 		{
 			XWNetwork::SetLabel(World, N(Declarer), VassalKind, N(Target), false, TEXT("Independence"));
@@ -345,27 +327,36 @@ namespace
 		}
 	}
 
-	/** 议和成了：Proposer 的条款由 Accepter 交割；施压打起来的那一场了结（对象求和 = 照要求） */
+	/**
+	 * 议和成了（2.0 落地 B8-8，按战果）：两国之间的每一场了结——宣战方的战果到了目标要的线就照目标给，
+	 * 没到线按「战果 ÷ 线」折价（城、人、那一处、称臣折成估价的金币；金币按比例），战果 0 是白和
+	 */
 	void OnPeaceMade(FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Accepter)
 	{
-		if (TMap<FCivilizationHandle, TArray<FPeaceTerm>>* Row = World.Pacts.PeaceTerms.Find(Proposer))
+		TArray<FWarRecord> Done;
+		for (int32 I = 0; I < World.Pacts.Wars.Num(); ++I)
 		{
-			if (TArray<FPeaceTerm>* Terms = Row->Find(Accepter))
-			{
-				const TArray<FPeaceTerm> Copy = *Terms;
-				Row->Remove(Accepter);
-				for (const FPeaceTerm& T : Copy) { ApplyDemand(World, Accepter, Proposer, T.Demand, T.City, T.Amount, T.PolicyId); }
-			}
+			const FWarRecord& W = World.Pacts.Wars[I];
+			if ((W.By == Proposer && W.Target == Accepter) || (W.By == Accepter && W.Target == Proposer)) { Done.Add(W); World.Pacts.Wars.RemoveAt(I--); }
 		}
-		for (FPressurePlay& P : World.Pacts.Plays)
+		for (const FWarRecord& W : Done)
 		{
-			if (P.Stage != (uint8)EPressureStage::War) { continue; }
-			const bool bPair = (P.Initiator == Proposer && P.Target == Accepter) || (P.Initiator == Accepter && P.Target == Proposer);
-			if (!bPair) { continue; }
-			if (Proposer == P.Target) { ApplyDemand(World, P.Target, P.Initiator, P.Demand, P.City, P.Amount, P.PolicyId); }
-			else if (P.CounterDemand < (uint8)EPressureDemand::Num) { ApplyDemand(World, P.Initiator, P.Target, P.CounterDemand, P.CounterCity, P.CounterAmount, P.CounterPolicy); }   // 发起方求和：照付反要求
-			EndPlay(World, P, TEXT("Peace"));
+			const FWarGoalDef* D = W.Kind < (uint8)EWarGoalKind::Num ? XWPacts::FindGoalDef((EWarGoalKind)W.Kind) : nullptr;
+			const float Score = ScoreOf(World, W);
+			const float Share = D ? FMath::Clamp(Score / FMath::Max(1.0f, D->Score), 0.0f, 1.0f) : 0.0f;
+			if (Share > 0.0f) { XWPacts::GiveGoal(World, W, Share); }
+			Note(World, W.By, W.Target, Share >= 1.0f ? FName(TEXT("WarResult.Taken")) : Share > 0.0f ? FName(TEXT("WarResult.Partial")) : FName(TEXT("WarResult.White")), FMath::RoundToInt(Share * 100.0f));
 		}
+	}
+
+	/** 占城记进战果（2.0 落地 B8-8）：新主对原主宣的那一场 + 1（首都再 + 1） */
+	void OnCityCaptured(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner, FCivilizationHandle OldOwner)
+	{
+		FWarRecord* W = FindWarMutable(World, NewOwner, OldOwner);
+		if (!W) { return; }
+		++W->CitiesTaken;
+		const FCity* C = World.GetCities().Find(City);
+		if (C && C->bIsCapital) { ++W->CapitalsTaken; }   // 记事那一刻还挂着首都的算首都
 	}
 
 	void OnPactEvent(FXWWorld& World, const FWorldEvent& Event)
@@ -374,33 +365,21 @@ namespace
 		const EChronicleKind K = (EChronicleKind)Event.ChronicleKind;
 		if (K == EChronicleKind::WarDeclared) { OnWarDeclared(World, Event.Civ, Event.OtherCiv); }
 		else if (K == EChronicleKind::PeaceMade) { OnPeaceMade(World, Event.Civ, Event.OtherCiv); }
+		else if (K == EChronicleKind::CityCaptured) { OnCityCaptured(World, Event.City, Event.Civ, Event.OtherCiv); }
 	}
 
-	/** 出生：父母有一方是嫁过来的（联姻），孩子记那一国的血脉，孩子所在的国对那一国有了宣称 */
-	void OnPactSignal(FXWWorld& World, const FString& Signal, FPersonHandle Child)
-	{
-		if (Signal != TEXT("Born")) { return; }
-		const FPerson* Kid = World.GetEntities().FindPerson(Child);
-		if (!Kid) { return; }
-		for (FPersonHandle Parent : { XWKin::GetFather(World, Child), XWKin::GetMother(World, Child) })
-		{
-			const FRelationBook* Book = Parent.IsSet() ? XWNetwork::FindBook(World, FNetNode::Of(Parent)) : nullptr;
-			if (!Book) { continue; }
-			for (const FRelationTie& T : Book->Ties)
-			{
-				const FCivilizationHandle From = T.Target.AsCivilization();
-				if (!From.IsSet() || !T.HasLabel(MarriedFromKind) || From == Kid->Civilization) { continue; }
-				XWNetwork::SetLabel(World, FNetNode::Of(Child), BloodOfKind, N(From), true, TEXT("Born"));
-				if (Kid->Civilization.IsSet()) { XWNetwork::SetLabel(World, N(Kid->Civilization), ClaimKind, N(From), true, TEXT("Bloodline")); }
-			}
-		}
-	}
+	/** 出生：联姻血脉、宣称 2.0 落地 B8-7 删了（世界构造第十二节），这里不再记 */
+	void OnPactSignal(FXWWorld&, const FString&, FPersonHandle) {}
 
-	/** 联姻的一方死了：两国的「联姻」记账减半 */
+	/** 死人：打仗时对方成年人死了记进战果（B8-8）；联姻的一方死了两国的恩减一笔 */
 	void OnPactDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle, FName)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Dead);
 		if (!P || P->IsMonster()) { return; }
+		if (P->Civilization.IsSet() && XWLifeStage::IsAdult(*P))
+		{
+			for (FWarRecord& W : World.Pacts.Wars) { if (W.Target == P->Civilization) { ++W.TargetDeaths; } }
+		}
 		auto Halve = [&World](FCivilizationHandle A, FCivilizationHandle B)   // 联姻的一方死了：两国彼此的恩减一笔定额（2.0 落地 B8-1：账并成恩、怨后没有单独的联姻账可减半）
 		{
 			const float Loss = FMath::Max(0.0f, XWParams::Get<FPactParams>().MarriageDeathGoodwillLoss);
@@ -423,39 +402,6 @@ namespace
 
 	FXWEventListenerRegistrar GPactListener(&OnPactEvent, &OnPactSignal, &OnPactDeath);
 
-	// ------------------------------------------------------------------
-	// 施压的回合
-	// ------------------------------------------------------------------
-
-	void TickPlays(FXWWorld& World)
-	{
-		const FPactParams& P = PP();
-		const int32 Turn = World.GetCurrentTurn();
-		for (FPressurePlay& Play : World.Pacts.Plays)
-		{
-			if (Play.Stage >= (uint8)EPressureStage::War) { continue; }
-			if (!CivAlive(World, Play.Initiator) || !CivAlive(World, Play.Target) || XWRelations::IsAtWar(World.GetEntities(), Play.Initiator, Play.Target)) { EndPlay(World, Play, TEXT("Void")); continue; }
-			const bool bAITarget = !World.IsPlayerControlled(Play.Target);
-			if (Play.Stage < (uint8)EPressureStage::Countdown && bAITarget && AIYields(World, Play))   // 规则兜底的对象：打不过就照办
-			{
-				ApplyDemand(World, Play.Target, Play.Initiator, Play.Demand, Play.City, Play.Amount, Play.PolicyId);
-				EndPlay(World, Play, TEXT("Complied"));
-				continue;
-			}
-			// 规则兜底的对象提反要求、拉第三国：L8c8-4 起走敕令「提反要求」「拉第三国」（规则兜底的王下，`AICourt`），这里不再自动做
-			const int32 Len = Play.Stage == (uint8)EPressureStage::Proposed ? P.PressureProposeTurns : Play.Stage == (uint8)EPressureStage::Gathering ? P.PressureGatherTurns : P.PressureCountdownTurns;
-			if (Turn - Play.StageTurn < Len) { continue; }
-			if (Play.Stage < (uint8)EPressureStage::Countdown) { ++Play.Stage; Play.StageTurn = Turn; Note(World, Play.Initiator, Play.Target, TEXT("Pressure.Stage"), Play.Stage); continue; }
-			// 倒计时满了：开战，要求就是战争目标；站过去的第三国跟着参战
-			Play.Stage = (uint8)EPressureStage::War;
-			Play.StageTurn = Turn;
-			XWDiplomacy::ForceWar(World, Play.Initiator, Play.Target);
-			for (FCivilizationHandle X : Play.InitiatorSide) { JoinWar(World, X, Play.Target, TEXT("PressureSide")); }
-			for (FCivilizationHandle X : Play.TargetSide) { JoinWar(World, X, Play.Initiator, TEXT("PressureSide")); }
-			Note(World, Play.Initiator, Play.Target, TEXT("Pressure.War"), Play.Id);
-		}
-	}
-
 	void TickCalls(FXWWorld& World)
 	{
 		const int32 Turn = World.GetCurrentTurn();
@@ -477,43 +423,12 @@ namespace
 	const TSet<FName>& PactEdicts()
 	{
 		static const TSet<FName> S = { TEXT("Alliance"), TEXT("BreakAlliance"), TEXT("AidAlly"), TEXT("RefuseAlly"), TEXT("Vassalize"), TEXT("ReleaseVassal"), TEXT("MarriageAlliance"),
-			TEXT("MarketTrade"), TEXT("Embargo"), TEXT("Loan"), TEXT("Aid"), TEXT("Teach"), TEXT("Pressure"), TEXT("PressureRecruit"), TEXT("PressureYield"), TEXT("PressureCounter") };
+			TEXT("MarketTrade"), TEXT("Embargo"), TEXT("Loan"), TEXT("Aid"), TEXT("Teach") };
 		return S;
 	}
 
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return PactFail(Code, XWText::Str(Key)); }
 
-	/** 施压的要求读成数 */
-	bool ReadDemand(const FXWCommand& C, uint8& OutDemand, FName& OutPolicy)
-	{
-		if (C.Ids.Num() == 0) { return false; }
-		EPressureDemand D = EPressureDemand::Num;
-		if (!XWData::FindEnumByName(C.Ids[0].ToString(), &GetPressureDemandId, D)) { return false; }
-		OutDemand = (uint8)D;
-		OutPolicy = C.Ids.Num() > 1 ? C.Ids[1] : NAME_None;
-		return true;
-	}
-
-	/** 一条要求现在提得出来吗 */
-	bool DemandValid(const FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Target, uint8 Demand, FCityHandle City, float Amount, FName Policy)
-	{
-		switch ((EPressureDemand)Demand)
-		{
-		case EPressureDemand::City:        { const FCity* C = World.GetCities().Find(City); return C && C->Civilization == Target && !C->bIsCapital; }
-		case EPressureDemand::Gold:        return Amount > 0.0f;
-		case EPressureDemand::Policy:
-		{
-			TArray<const FPolicyDef*> Enacted;
-			XWPolicies::GetEnacted(World, Target, Enacted);
-			return Enacted.ContainsByPredicate([Policy](const FPolicyDef* D) { return D && D->Id == Policy; });
-		}
-		case EPressureDemand::Vassal:      return !XWPacts::GetSuzerain(World, Target).IsSet() && !XWPacts::GetSuzerain(World, Civ).IsSet();
-		case EPressureDemand::OpenBorders: return !XWDiplomacy::HasAgreement(World, Target, Civ, EDealItemKind::OpenBorders);
-		case EPressureDemand::NoPreach:    return !XWDiplomacy::HasAgreement(World, Target, Civ, EDealItemKind::NoPreachPromise);
-		case EPressureDemand::Throne:      return XWNetwork::HasLabel(World, N(Civ), ClaimKind, N(Target)) && XWPacts::FindBloodHeir(World, Target, Civ).IsSet();
-		default:                           return false;
-		}
-	}
 }
 
 namespace XWPacts
@@ -552,40 +467,165 @@ bool IsEmbargoed(const FXWWorld& World, FCivilizationHandle A, FCivilizationHand
 	return XWNetwork::HasLabel(World, N(A), EmbargoKind, N(B)) || XWNetwork::HasLabel(World, N(B), EmbargoKind, N(A));
 }
 
-const FPressurePlay* FindActivePlay(const FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle Other)
+const FWarGoalDef* FindGoalDef(EWarGoalKind Kind)
 {
-	return World.Pacts.Plays.FindByPredicate([Civ, Other](const FPressurePlay& P)
-	{
-		return P.Stage < (uint8)EPressureStage::War && (P.Initiator == Civ || P.Target == Civ) && (!Other.IsSet() || P.Initiator == Other || P.Target == Other);
-	});
+	if (!GoalsLoaded()) { TArray<FString> E; LoadGoals(E); XWData::LogErrors(TEXT("WarGoals"), E); }
+	return GoalDefs().FindByPredicate([Kind](const FWarGoalDef& D) { return D.Kind == Kind; });
 }
 
-FPersonHandle FindBloodHeir(const FXWWorld& World, FCivilizationHandle Of, FCivilizationHandle In)
+const FWarRecord* FindWar(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 {
-	TArray<FNetNode> Who;
-	XWNetwork::FindSubjectsToward(World, N(Of), BloodOfKind, Who);
-	FPersonHandle Best;
-	int32 BestAge = -1;
-	for (const FNetNode& W : Who)
+	return World.Pacts.Wars.FindByPredicate([By, Target](const FWarRecord& W) { return W.By == By && W.Target == Target; });
+}
+
+bool ReadGoal(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle By, FWarRecord& Out)
+{
+	EWarGoalKind K = EWarGoalKind::Num;
+	if (C.Ids.Num() == 0 || !XWData::FindEnumByName(C.Ids[0].ToString(), &GetWarGoalKindId, K)) { return false; }
+	Out = FWarRecord();
+	Out.By = By;
+	Out.Target = C.TargetCiv;
+	Out.Kind = (uint8)K;
+	Out.City = C.TargetCity;
+	Out.Person = C.Target;
+	Out.Tile = C.Tile;
+	const FWarGoalDef* D = FindGoalDef(K);
+	Out.Amount = K != EWarGoalKind::Gold ? 0.0f : C.Amount > 0.0f ? C.Amount : FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(C.TargetCiv), EYieldType::Gold) * (D ? D->Amount : 0.0f));
+	return true;
+}
+
+bool IsGoalValid(const FXWWorld& World, const FWarRecord& G)
+{
+	const FCivilizationHandle T = G.Target;
+	switch ((EWarGoalKind)G.Kind)
 	{
-		const FPerson* P = World.GetEntities().FindPerson(W.AsPerson());
-		if (!P || P->IsMonster() || P->Civilization != In || !XWLifeStage::IsAdult(*P)) { continue; }
-		if (P->Age > BestAge) { Best = W.AsPerson(); BestAge = P->Age; }
+	case EWarGoalKind::City:   { const FCity* C = World.GetCities().Find(G.City); return C && C->Civilization == T && !C->bIsCapital; }
+	case EWarGoalKind::Gold:   return G.Amount > 0.0f;
+	case EWarGoalKind::Person: { const FPerson* P = World.GetEntities().FindPerson(G.Person); return P && P->Civilization == T && !P->IsMonster() && !P->bProtagonist && !XWDiplomacy::GetPrisonOf(World, G.Person).IsSet(); }
+	case EWarGoalKind::Site:
+	{
+		if (World.Exploration.Leaves.ContainsByPredicate([&G](const FLeafSite& L) { return L.Tile == G.Tile; })) { return true; }
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(G.Tile));
+		return Owner && Owner->Civilization == T && World.Exploration.Sites.ContainsByPredicate([&G](const FExploreSite& S) { return S.Tile == G.Tile && S.Kind == EExploreSiteKind::Wonder && !S.bDone; });
 	}
-	return Best;
+	case EWarGoalKind::Vassal: return !GetSuzerain(World, T).IsSet() && !GetSuzerain(World, G.By).IsSet();
+	default:                   return false;
+	}
 }
 
-float GetPeaceTermsCost(const FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Accepter)
+bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, const TArray<EWarGoalKind>& Allowed, FWarRecord& Out)
 {
-	float Sum = 0.0f;
-	if (const TMap<FCivilizationHandle, TArray<FPeaceTerm>>* Row = World.Pacts.PeaceTerms.Find(Proposer))
+	const FCity* Home = World.GetCities().Find(World.GetCities().GetCapitalOf(By));
+	float Best = -1.0f;
+	bool bFound = false;
+	for (int32 K = 0; K < (int32)EWarGoalKind::Num; ++K)
 	{
-		if (const TArray<FPeaceTerm>* Terms = Row->Find(Accepter))
+		const EWarGoalKind Kind = (EWarGoalKind)K;
+		const FWarGoalDef* D = FindGoalDef(Kind);
+		if (!D || (Allowed.Num() > 0 && !Allowed.Contains(Kind))) { continue; }
+		FWarRecord G;
+		G.By = By;
+		G.Target = Target;
+		G.Kind = (uint8)Kind;
+		if (Kind == EWarGoalKind::City)   // 离我首都最近的非首都城
 		{
-			for (const FPeaceTerm& T : *Terms) { Sum += DemandCost(World, Accepter, Proposer, T.Demand, T.City, T.Amount); }
+			TArray<FCityHandle> Theirs;
+			World.GetCities().GetCitiesOf(Target, Theirs);
+			int32 Dist = MAX_int32;
+			for (FCityHandle H : Theirs)
+			{
+				const FCity* C = World.GetCities().Find(H);
+				const int32 Dd = C && !C->bIsCapital && Home ? World.GetGrid().GetDistance(C->CenterTile, Home->CenterTile) : MAX_int32;
+				if (Dd < Dist) { Dist = Dd; G.City = H; }
+			}
 		}
+		else if (Kind == EWarGoalKind::Gold) { G.Amount = FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(Target), EYieldType::Gold) * D->Amount); }
+		else if (Kind == EWarGoalKind::Person)   // 王要报仇的那个人（个人目标「复仇」指向对方的人）
+		{
+			FNetNode Aim;
+			const FPersonHandle King = World.GetRulerOf(By);
+			if (King.IsSet() && XWNetwork::HasLabelAny(World, FNetNode::Of(King), TEXT("AimRevenge"), &Aim)) { G.Person = Aim.AsPerson(); }
+		}
+		else if (Kind == EWarGoalKind::Site)   // 它领土里没打下的神迹，没有就落在它领土里的落叶之地
+		{
+			for (const FExploreSite& S : World.Exploration.Sites) { G.Tile = S.Tile; if (IsGoalValid(World, G)) { break; } G.Tile = INDEX_NONE; }
+			if (G.Tile == INDEX_NONE)
+			{
+				for (const FLeafSite& L : World.Exploration.Leaves)
+				{
+					const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(L.Tile));
+					if (Owner && Owner->Civilization == Target) { G.Tile = L.Tile; break; }
+				}
+			}
+		}
+		else if (Kind == EWarGoalKind::Vassal && GetPower(World, Target) >= GetPower(World, By) * PP().GoalYieldRatio) { continue; }   // 只对弱很多的国要它称臣
+		if (!IsGoalValid(World, G)) { continue; }
+		const float Value = Kind == EWarGoalKind::Gold ? G.Amount : D->AIValue;
+		if (Value > Best) { Best = Value; Out = G; bFound = true; }
 	}
-	return Sum;
+	return bFound;
+}
+
+bool YieldsToGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+{
+	return !World.IsPlayerControlled(Target) && GetPower(World, Target) < GetPower(World, By) * PP().GoalYieldRatio;
+}
+
+void GiveGoal(FXWWorld& World, const FWarRecord& G, float Share)
+{
+	const FCivilizationHandle Giver = G.Target, Receiver = G.By;
+	const EWarGoalKind Kind = (EWarGoalKind)G.Kind;
+	const FWarGoalDef* D = FindGoalDef(Kind);
+	if (Kind == EWarGoalKind::Gold || Share < 1.0f)   // 金币按比例；别的没到线折成估价的金币
+	{
+		const float Want = (Kind == EWarGoalKind::Gold ? G.Amount : D ? D->AIValue : 0.0f) * FMath::Clamp(Share, 0.0f, 1.0f);
+		const float Pay = FMath::Min(Want, FMath::Max(0.0f, XWHoldings::Get(World, FHolder::Treasury(Giver), EYieldType::Gold)));
+		if (Pay > 0.0f) { XWHoldings::Transfer(World, FHolder::Treasury(Giver), FHolder::Treasury(Receiver), EYieldType::Gold, Pay, TEXT("WarGoal")); }
+	}
+	else if (Kind == EWarGoalKind::City)
+	{
+		const FCity* C = World.GetCities().Find(G.City);
+		if (C && C->Civilization == Giver && !C->bIsCapital) { XWDiplomacy::CedeCity(World, G.City, Giver, Receiver); }
+	}
+	else if (Kind == EWarGoalKind::Person)   // 交出来的人成囚（用户 11-08 照甲）
+	{
+		const FPerson* P = World.GetEntities().FindPerson(G.Person);
+		const FCityHandle Prison = World.GetCities().GetCapitalOf(Receiver);
+		if (P && P->Civilization == Giver && Prison.IsSet() && !XWDiplomacy::GetPrisonOf(World, G.Person).IsSet()) { XWDiplomacy::HoldPerson(World, G.Person, Prison, World.GetRulerOf(Receiver), TEXT("WarGoal")); }
+	}
+	else if (Kind == EWarGoalKind::Site) { GiveSite(World, G.Tile, Giver, Receiver); }
+	else if (Kind == EWarGoalKind::Vassal && !GetSuzerain(World, Giver).IsSet()) { XWNetwork::SetLabel(World, N(Giver), VassalKind, N(Receiver), true, TEXT("WarGoal")); }
+	Note(World, Receiver, Giver, FName(*(FString(TEXT("WarGoal.")) + GetWarGoalKindId(Kind))), FMath::RoundToInt(Share * 100.0f));
+}
+
+void SetWarGoal(FXWWorld& World, const FWarRecord& Goal)
+{
+	OpenWar(World, Goal.By, Goal.Target);
+	if (FWarRecord* W = FindWarMutable(World, Goal.By, Goal.Target))
+	{
+		W->Kind = Goal.Kind;
+		W->City = Goal.City;
+		W->Amount = Goal.Amount;
+		W->Person = Goal.Person;
+		W->Tile = Goal.Tile;
+	}
+}
+
+bool IsGoalTaken(const FXWWorld& World, const FWarRecord& W)
+{
+	switch ((EWarGoalKind)W.Kind)
+	{
+	case EWarGoalKind::City:   { const FCity* C = World.GetCities().Find(W.City); return C && C->Civilization == W.By; }
+	case EWarGoalKind::Person: { const FCity* Prison = World.GetCities().Find(XWDiplomacy::GetPrisonOf(World, W.Person)); return Prison && Prison->Civilization == W.By; }
+	case EWarGoalKind::Site:   { const FCity* C = World.GetCities().Find(World.GetCities().GetTileOwner(W.Tile)); return C && C->Civilization == W.By; }
+	default:                   return false;   // 金币、称臣打不下来，只能议和时要
+	}
+}
+
+float GetWarScore(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+{
+	const FWarRecord* W = FindWar(World, By, Target);
+	return W ? ScoreOf(World, *W) : 0.0f;
 }
 
 bool Handles(FName EdictId) { return PactEdicts().Contains(EdictId); }
@@ -676,37 +716,6 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 		if (State == EDiplomaticState::War || !Node || !Mine || !Mine->Progress.HasResearched(Star) || TC->Progress.HasResearched(Star)) { return Fail(TEXT("CannotTeach"), TEXT("Command.PactCannotTeach")); }
 		for (FName Pre : Node->Prerequisites) { if (!TC->Progress.HasResearched(Pre)) { return Fail(TEXT("CannotTeach"), TEXT("Command.PactCannotTeach")); } }
 		return PactOk();
-	}
-	if (Id == TEXT("Pressure"))
-	{
-		uint8 Demand = 0;
-		FName Policy;
-		if (State == EDiplomaticState::War || FindActivePlay(World, Civ, T)) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
-		if (bVassal || AreAllies(World, Civ, T)) { return Fail(TEXT("Vassal"), TEXT("Command.PactVassal")); }
-		if (!ReadDemand(C, Demand, Policy) || !DemandValid(World, Civ, T, Demand, C.TargetCity, C.Amount, Policy)) { return Fail(TEXT("BadDemand"), TEXT("Command.PactBadDemand")); }
-		return PactOk();
-	}
-	if (Id == TEXT("PressureRecruit"))
-	{
-		const FPressurePlay* Play = FindActivePlay(World, Civ, FCivilizationHandle());
-		if (!Play || Play->Stage != (uint8)EPressureStage::Gathering) { return Fail(TEXT("NoPlay"), TEXT("Command.PactNoPlay")); }
-		if (T == Play->Initiator || T == Play->Target || Play->InitiatorSide.Contains(T) || Play->TargetSide.Contains(T)) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
-		const FCivilizationHandle Other = Play->Initiator == Civ ? Play->Target : Play->Initiator;
-		return WillSide(World, T, Civ, Other) ? PactOk() : Refused(World, T);
-	}
-	if (Id == TEXT("PressureCounter"))   // 被施压的一方在提出那一段提反要求：TargetCiv = 发起方，Ids / TargetCity / Amount 同施压
-	{
-		const FPressurePlay* Play = FindActivePlay(World, Civ, T);
-		uint8 Demand = 0;
-		FName Policy;
-		if (!Play || Play->Target != Civ || Play->Stage != (uint8)EPressureStage::Proposed || Play->CounterDemand < (uint8)EPressureDemand::Num) { return Fail(TEXT("NoPlay"), TEXT("Command.PactNoPlay")); }
-		if (!ReadDemand(C, Demand, Policy) || Demand == (uint8)EPressureDemand::Throne || !DemandValid(World, Civ, T, Demand, C.TargetCity, C.Amount, Policy)) { return Fail(TEXT("BadDemand"), TEXT("Command.PactBadDemand")); }
-		return PactOk();
-	}
-	if (Id == TEXT("PressureYield"))
-	{
-		const FPressurePlay* Play = FindActivePlay(World, Civ, T);
-		return Play && Play->Stage < (uint8)EPressureStage::Countdown ? PactOk() : Fail(TEXT("NoPlay"), TEXT("Command.PactNoPlay"));
 	}
 	return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict"));
 }
@@ -815,99 +824,14 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 		XWRelations::AddOpinion(World, T, Civ, EOpinionSource::Taught, P.TeachOpinion);
 		Note(World, Civ, T, TEXT("Teach"));
 	}
-	else if (Id == TEXT("Pressure"))
-	{
-		FPressurePlay& Play = World.Pacts.Plays.AddDefaulted_GetRef();
-		Play.Id = World.Pacts.NextPlay++;
-		Play.Initiator = Civ;
-		Play.Target = T;
-		ReadDemand(C, Play.Demand, Play.PolicyId);
-		Play.City = C.TargetCity;
-		Play.Amount = C.Amount;
-		Play.Stage = (uint8)EPressureStage::Proposed;
-		Play.StageTurn = Turn;
-		Note(World, Civ, T, TEXT("Pressure.Proposed"), Play.Id);
-		return Play.Id + 1;
-	}
-	else if (Id == TEXT("PressureRecruit"))
-	{
-		if (FPressurePlay* Play = FindPlayMutable(World, Civ, FCivilizationHandle())) { (Play->Initiator == Civ ? Play->InitiatorSide : Play->TargetSide).Add(T); }
-	}
-	else if (Id == TEXT("PressureCounter"))
-	{
-		if (FPressurePlay* Play = FindPlayMutable(World, Civ, T))
-		{
-			ReadDemand(C, Play->CounterDemand, Play->CounterPolicy);
-			Play->CounterCity = C.TargetCity;
-			Play->CounterAmount = C.Amount;
-			Note(World, Play->Initiator, Play->Target, TEXT("Pressure.Counter"), (int32)Play->CounterAmount);
-		}
-	}
-	else if (Id == TEXT("PressureYield"))
-	{
-		FPressurePlay* Play = FindPlayMutable(World, Civ, T);
-		if (!Play) { return 0; }
-		if (Play->Initiator == Civ)   // 我方退让：撤回，名分 −；对方提过反要求就照付
-		{
-			XWAuthority::AddLegitimacy(World, Civ, -P.PressureBackDownLegitimacy, TEXT("PressureWithdrawn"));
-			if (Play->CounterDemand < (uint8)EPressureDemand::Num) { ApplyDemand(World, Play->Initiator, Play->Target, Play->CounterDemand, Play->CounterCity, Play->CounterAmount, Play->CounterPolicy); }
-			EndPlay(World, *Play, TEXT("Withdrew"));
-		}
-		else
-		{
-			ApplyDemand(World, Play->Target, Play->Initiator, Play->Demand, Play->City, Play->Amount, Play->PolicyId);
-			EndPlay(World, *Play, TEXT("Complied"));
-		}
-	}
 	return 1;
-}
-
-void SetPeaceTerms(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, const TArray<FPeaceTerm>& Terms)
-{
-	TArray<FPeaceTerm> All = Terms;
-	for (const FPressurePlay& Play : World.Pacts.Plays)   // 施压来的战争目标默认在里面（发起方提议和时）
-	{
-		if (Play.Stage != (uint8)EPressureStage::War || Play.Initiator != By || Play.Target != Target) { continue; }
-		if (All.ContainsByPredicate([&Play](const FPeaceTerm& X) { return X.Demand == Play.Demand; })) { continue; }
-		FPeaceTerm Goal;
-		Goal.Demand = Play.Demand;
-		Goal.City = Play.City;
-		Goal.Amount = Play.Amount;
-		Goal.PolicyId = Play.PolicyId;
-		All.Add(Goal);
-	}
-	if (All.Num() == 0) { if (TMap<FCivilizationHandle, TArray<FPeaceTerm>>* Row = World.Pacts.PeaceTerms.Find(By)) { Row->Remove(Target); } return; }
-	World.Pacts.PeaceTerms.FindOrAdd(By).Add(Target, MoveTemp(All));
-}
-
-void ReadPeaceTerms(const FXWCommand& C, TArray<FPeaceTerm>& Out)
-{
-	for (int32 I = 0; I < C.Ids.Num(); ++I)
-	{
-		EPressureDemand D = EPressureDemand::Num;
-		if (!XWData::FindEnumByName(C.Ids[I].ToString(), &GetPressureDemandId, D) || D == EPressureDemand::Throne) { continue; }
-		FPeaceTerm T;
-		T.Demand = (uint8)D;
-		T.City = D == EPressureDemand::City ? C.TargetCity : FCityHandle();
-		T.Amount = D == EPressureDemand::Gold ? C.Amount : 0.0f;
-		if (D == EPressureDemand::Policy && C.Ids.IsValidIndex(I + 1)) { T.PolicyId = C.Ids[++I]; }
-		Out.Add(T);
-	}
 }
 
 void TickTurn(FXWWorld& World)
 {
-	TickPlays(World);
 	TickCalls(World);
-	// 议和条款跟着议和提议：提议没了（过期、拒绝、打完）条款也清
-	for (TPair<FCivilizationHandle, TMap<FCivilizationHandle, TArray<FPeaceTerm>>>& Row : World.Pacts.PeaceTerms)
-	{
-		for (auto It = Row.Value.CreateIterator(); It; ++It)
-		{
-			const FDiplomaticTie* Tie = XWRelations::FindTie(World.GetEntities(), Row.Key, It.Key());
-			if (!Tie || Tie->State != (uint8)EDiplomaticState::War || Tie->PeaceOfferTurn == INDEX_NONE) { It.RemoveCurrent(); }
-		}
-	}
+	// 一方没了、或不在打了（议和以外的路，如称臣）的那一场直接清掉
+	World.Pacts.Wars.RemoveAll([&World](const FWarRecord& W) { return !CivAlive(World, W.By) || !CivAlive(World, W.Target) || !XWRelations::IsAtWar(World.GetEntities(), W.By, W.Target); });
 }
 
 void TickYear(FXWWorld& World)

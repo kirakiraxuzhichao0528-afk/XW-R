@@ -137,12 +137,10 @@ MarriageBanned,Bond,Ban,Yes,Person,,Yes,Yes,,,Person
 Hostage,Bond,Secret,Yes,Person,,,Yes,,,Person
 Attraction,Interest,Attraction,,Interest,,,Yes,,,Person
 Adoptive,Kin,Kin,Yes,Person,,,Yes,,,Person
-# 外交（第一版落地 L7a）：禁运（发起方 → 对方：商路断、开不了新的）；宣称（国 → 国：联姻血脉在这一国，可以施压索要王位）；记账加背盟、联姻、援助、传授、被禁运、欠债不还
+# 外交（第一版落地 L7a）：禁运（发起方 → 对方：商路断、开不了新的）；记账加背盟、联姻、援助、传授、被禁运、欠债不还
 Embargo,Nation,Trade,Yes,Civilization,,,Yes,,,Civilization
-Claim,Nation,Claim,Yes,Civilization,,,Yes,,,Civilization
 # 战斗补充（第一版落地 L7b）：记账加扣着我的人、劫掠、屠城
 MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
-BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 # 俘获（第一版落地 L7b，Q-047）：囚（人 → 关他的城，一个人只关一处；不算市民、不进人口）；逃犯（被献上的本国人逃了：人 → 本国，出了国境就脱籍）
 Captive,Stance,Custody,Yes,City,Yes,,,,,Person
 Fugitive,Stance,Custody,Yes,Civilization,Yes,,,,,Person

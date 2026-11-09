@@ -358,6 +358,24 @@ bool FCityRegistry::ClaimTile(FCityHandle CityHandle, int32 TileIndex)
 	return true;
 }
 
+bool FCityRegistry::TransferTile(FCityHandle CityHandle, int32 TileIndex)
+{
+	if (!Cities.Find(CityHandle)) { return false; }
+	if (const FCityHandle* Existing = TileToCity.Find(TileIndex))
+	{
+		if (*Existing == CityHandle) { return true; }
+		if (FCity* Old = Cities.Find(*Existing))
+		{
+			if (Old->CenterTile == TileIndex) { return false; }
+			Old->OwnedTiles.Remove(TileIndex);
+			for (auto It = Old->WorkAssignments.CreateIterator(); It; ++It) { if (It.Value() == TileIndex) { It.RemoveCurrent(); } }
+		}
+		TileToCity.Remove(TileIndex);
+		++BorderVersion;
+	}
+	return ClaimTile(CityHandle, TileIndex);
+}
+
 void FCityRegistry::GetWorkableTiles(FCityHandle CityHandle, const FHexGrid& Grid,
 	const FCityFoundingParams& Params, TArray<int32>& OutTiles) const
 {

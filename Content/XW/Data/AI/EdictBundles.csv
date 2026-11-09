@@ -13,7 +13,7 @@ Expand,Explore|SendExplore|SendFoundCity|SendExpedition|SendRescue,3,开拓：�
 Train,Training|SendTrial|Preach|Teach,3,历练与传教：历练、闯神迹、传教、传授
 Divine,Sacrifice,3,神事：献祭（办神谕、欺瞒神谕、献上代价销卡 2026-11-07 删，D1-7）
 Friendship,Envoy|Alliance|AidAlly|Loan|Trade|MarketTrade|MakePeace|Guard|LiftGuard,3,修好：派使节、结盟、援助盟友、借款、外交、集市互通、议和、驻防、撤防
-Pressure,Pressure|PressureCounter|PressureRecruit|PressureYield|Embargo|Vassalize|ReleaseVassal|BreakAlliance|RefuseAlly,3,施压：施压与应对施压、禁运、收为附庸、放附庸、毁约、拒绝援盟
+Pressure,Embargo|Vassalize|ReleaseVassal|BreakAlliance|RefuseAlly,3,施压：禁运、收为附庸、放附庸、毁约、拒绝援盟（施压三段 2.0 落地 B8-7 并进宣战带目标）
 War,DeclareWar|SurpriseWar|HolyWar|Pillage|Massacre,3,开战：宣战、偷袭、圣战、劫掠、屠城
 Intrigue,Bribe|SowDiscord|Proxy|Honeytrap|Rumor|Incite|Scandal|Assassinate|Hostage|ReleaseHostage,3,密谋：收买、离间、代理人、美人计、谣言、煽动、丑闻、刺杀、扣人质、放人质
 Captives,ExecuteCaptive|RansomCaptive|RecruitCaptive|ReleaseCaptive,3,俘虏：处死俘虏、赎回、招降、释放

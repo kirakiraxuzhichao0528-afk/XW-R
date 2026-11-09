@@ -1,0 +1,7 @@
+﻿# 开战理由（2.0 落地 B8-6、B8-7，2026-11-09；卡 DRIVE/别国朝廷AI）。一种一行，代码按 Id 认怎么算，表只给线和能定哪几种战争目标（WarGoals.csv 的 Id，| 隔开）；宣战时从几条成立的理由的目标里挑估价最高的一种
+# Hatred 恨：我对它的怨 ≥ Line · KingAim 王的目标：王对它的王记仇到 AIRules 的 WarKingGrudge、王的个人目标「复仇」指向它的人，或王的胆量（0 ~ 100）≥ Line 且它比我弱 · Prize 争东西：它领土里离理性之树 Line 格以内有落叶之地或没打下的神迹
+# 奈亚附身不单列：附身写进怨，走 Hatred（B8-12）。草稿里的厌战倍数、别国记怨倍数两列没做（圣战照旧按 Diplomacy.HolyWarWearinessScale）
+Id,Line,Goals
+Hatred,60,City | Gold | Person | Vassal
+KingAim,70,City | Vassal | Gold
+Prize,12,Site | City

@@ -1003,7 +1003,6 @@ Enum.EOpinionSource.Aided,援助过我
 Enum.EOpinionSource.Taught,传授过我
 Enum.EOpinionSource.Embargoed,对我禁运
 Enum.EOpinionSource.LoanUnpaid,欠债不还
-Enum.EOpinionSource.Bloodline,联姻的血脉
 Enum.ETradeResult.Embargoed,两国之间禁运，无法开辟商路
 Enum.EOpinionSource.SameFront,同一阵线
 Enum.EOpinionSource.BorderTension,边境摩擦

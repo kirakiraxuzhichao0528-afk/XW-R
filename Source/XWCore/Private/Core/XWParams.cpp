@@ -426,6 +426,14 @@ namespace
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
 	}
 
+	void Visit(FWarScoreParams& P, FXWParamVisitor& V)   // 战果（2.0 落地 B8-8）
+	{
+		V.Field(TEXT("ScorePerCity"), P.ScorePerCity);
+		V.Field(TEXT("ScorePerDeathPct"), P.ScorePerDeathPct);
+		V.Field(TEXT("ScoreGoalTaken"), P.ScoreGoalTaken);
+		V.Field(TEXT("ScoreMax"), P.ScoreMax);
+	}
+
 	void Visit(FNyarParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FirstYear"), P.FirstYear);
@@ -896,7 +904,6 @@ namespace
 		V.Field(TEXT("MarriageOpinionLine"), P.MarriageOpinionLine);
 		V.Field(TEXT("MarriageOpinion"), P.MarriageOpinion);
 		V.Field(TEXT("MarriageLoverResentment"), P.MarriageLoverResentment);
-		V.Field(TEXT("BloodlineOpinion"), P.BloodlineOpinion);
 		V.Field(TEXT("MarketRouteGold"), P.MarketRouteGold);
 		V.Field(TEXT("MarketTurns"), P.MarketTurns);
 		V.Field(TEXT("LoanRepayShare"), P.LoanRepayShare);
@@ -904,16 +911,8 @@ namespace
 		V.Field(TEXT("AidDivisor"), P.AidDivisor);
 		V.Field(TEXT("AidMax"), P.AidMax);
 		V.Field(TEXT("TeachOpinion"), P.TeachOpinion);
-		V.Field(TEXT("PressureProposeTurns"), P.PressureProposeTurns);
-		V.Field(TEXT("PressureGatherTurns"), P.PressureGatherTurns);
-		V.Field(TEXT("PressureCountdownTurns"), P.PressureCountdownTurns);
-		V.Field(TEXT("PressureBackDownLegitimacy"), P.PressureBackDownLegitimacy);
-		V.Field(TEXT("PressureYieldRatio"), P.PressureYieldRatio);
-		V.Field(TEXT("PressureSideMargin"), P.PressureSideMargin);
+		V.Field(TEXT("GoalYieldRatio"), P.GoalYieldRatio);
 		V.Field(TEXT("PowerPerCity"), P.PowerPerCity);
-		V.Field(TEXT("PressureCounterGoldShare"), P.PressureCounterGoldShare);
-		V.Field(TEXT("PressureCounterMinGold"), P.PressureCounterMinGold);
-		V.Field(TEXT("ArrearsYieldBonus"), P.ArrearsYieldBonus);
 	}
 
 	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
@@ -1337,6 +1336,7 @@ namespace
 			MakeEntry<FAdamParams>(TEXT("Adam")),
 			MakeEntry<FPathwayHomeParams>(TEXT("Pathway")),
 			MakeEntry<FNyarParams>(TEXT("Nyar")),
+			MakeEntry<FWarScoreParams>(TEXT("War")),
 			MakeEntry<FDossierParams>(TEXT("Dossier")),
 		};
 		return List;
@@ -1547,4 +1547,5 @@ XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FAdamParams)
 XW_DEFINE_PARAMS(FPathwayHomeParams)
 XW_DEFINE_PARAMS(FNyarParams)
+XW_DEFINE_PARAMS(FWarScoreParams)
 XW_DEFINE_PARAMS(FDossierParams)

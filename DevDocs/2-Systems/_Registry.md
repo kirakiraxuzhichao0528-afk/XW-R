@@ -68,7 +68,7 @@
 | [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 重做 | 在跑 |
 | [BASE.CombatState](NATIONS/敌我与交战.md) | 敌我与交战 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats<br>XWCore: World/Relations |  | 保留 | 在跑 |
 | [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 重做 | 在跑 |
-| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | LeaderLines.csv<br>Params.csv#Diplomacy<br>Params.csv#Pacts | 重做 | 在跑 |
+| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | LeaderLines.csv<br>Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 重做 | 在跑 |
 | [LAND.Monsters](NATIONS/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>NestTiers.csv<br>Params.csv#Monster | 保留 | 在跑 |
 
 ## GODS · 支撑 · 诸神（6）
@@ -88,7 +88,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Weights](DRIVE/规则AI权重表.md) | 规则 AI 权重表 | L1 |  | XWCore: World/AIRules | AIRules.csv | 保留 | 在跑 |
 | [DRIVE.Commands](DRIVE/指令与观察.md) | 指令与观察 | L5 |  | XWCore: World/Commands<br>XWCore: World/Observation<br>XWCore: World/Replay |  | 重做 | 在跑 |
-| [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv | 重做 | 在跑 |
+| [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv<br>WarReasons.csv | 重做 | 在跑 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 开发与长跑工具 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands<br>XWCore: World/SimStats<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule |  | 重做 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>Params.csv#AI | 重做 | 在跑 |

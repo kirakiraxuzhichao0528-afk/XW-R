@@ -902,7 +902,6 @@ Enum.EOpinionSource.Aided,援助してくれた
 Enum.EOpinionSource.Taught,伝授してくれた
 Enum.EOpinionSource.Embargoed,禁輸された
 Enum.EOpinionSource.LoanUnpaid,借金を返さない
-Enum.EOpinionSource.Bloodline,婚姻同盟の血筋
 Enum.ETradeResult.Embargoed,両国間は禁輸中で、交易路を開けない
 Enum.EOpinionSource.SameFront,同じ陣営
 Enum.EOpinionSource.BorderTension,国境の摩擦

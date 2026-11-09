@@ -1783,22 +1783,6 @@
 				{
 					"type": "Edict",
 					"id": "Teach"
-				},
-				{
-					"type": "Edict",
-					"id": "Pressure"
-				},
-				{
-					"type": "Edict",
-					"id": "PressureRecruit"
-				},
-				{
-					"type": "Edict",
-					"id": "PressureYield"
-				},
-				{
-					"type": "Edict",
-					"id": "PressureCounter"
 				}
 			],
 			"effects": ""

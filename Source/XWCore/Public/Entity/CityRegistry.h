@@ -138,6 +138,9 @@ public:
 	 */
 	bool ClaimTile(FCityHandle City, int32 TileIndex);
 
+	/** 把一格从原来的城划给 City（城中心不划；原城在那格上的工作撤掉；2.0 落地 B8-7 战争目标让出神迹那一片） */
+	bool TransferTile(FCityHandle City, int32 TileIndex);
+
 	/** 城市的工作范围（3 环，含中心） */
 	void GetWorkableTiles(FCityHandle City, const FHexGrid& Grid,
 		const FCityFoundingParams& Params, TArray<int32>& OutTiles) const;

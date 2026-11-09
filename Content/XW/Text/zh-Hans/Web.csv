@@ -138,7 +138,6 @@ Web.Edict.IssueEn,ISSUE
 Web.Edict.Force,强行颁布
 Web.Edict.ForceEn,FORCE
 Web.Edict.ForceCost,强行颁布 · 正统性 -{Cost}
-Web.Edict.Pressure,施压
 Web.Edict.Promise,许诺
 Web.Edict.Review,需审议
 Web.Edict.Yes,赞成

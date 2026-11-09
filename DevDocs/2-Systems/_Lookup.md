@@ -416,6 +416,8 @@
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](GROWTH/星位图.md) |
+| `Data/WarGoals.csv` | [LAND.Diplomacy](NATIONS/外交.md) |
+| `Data/WarReasons.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |
 | `Data/WonderLook.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `Data/YogAbilities.csv` | [COURT.Authority](COURT/王的威望与权能.md) |

@@ -145,7 +145,6 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::Taught: return XWText::Ptr(TEXT("Enum.EOpinionSource.Taught"));
 	case EOpinionSource::Embargoed: return XWText::Ptr(TEXT("Enum.EOpinionSource.Embargoed"));
 	case EOpinionSource::LoanUnpaid: return XWText::Ptr(TEXT("Enum.EOpinionSource.LoanUnpaid"));
-	case EOpinionSource::Bloodline: return XWText::Ptr(TEXT("Enum.EOpinionSource.Bloodline"));
 	case EOpinionSource::HeldCaptives: return XWText::Ptr(TEXT("Enum.EOpinionSource.HeldCaptives"));
 	case EOpinionSource::Pillaged: return XWText::Ptr(TEXT("Enum.EOpinionSource.Pillaged"));
 	case EOpinionSource::Massacred: return XWText::Ptr(TEXT("Enum.EOpinionSource.Massacred"));
@@ -187,7 +186,6 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::Taught: return TEXT("Taught");
 	case EOpinionSource::Embargoed: return TEXT("Embargoed");
 	case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
-	case EOpinionSource::Bloodline: return TEXT("Bloodline");
 	case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
 	case EOpinionSource::Pillaged: return TEXT("Pillaged");
 	case EOpinionSource::Massacred: return TEXT("Massacred");
@@ -328,7 +326,7 @@ namespace
 {
 	const FName EnvoyKind(TEXT("Envoy"));   // 驻使：人 → 国（2.0 落地 B8-5，替掉国 → 国的代表团）
 	const FName EnvoyOffice(TEXT("Office.Envoy"));
-	XWDiplomacy::FEnvoyHeldHandler& EnvoyHeldHandler() { static XWDiplomacy::FEnvoyHeldHandler H = nullptr; return H; }
+	XWDiplomacy::FHoldHandler& HoldHandler() { static XWDiplomacy::FHoldHandler H = nullptr; return H; }
 	const FName PactGoldTurn(TEXT("PactGold"));
 	const FName PactGoldAmount(TEXT("PactGoldAmount"));
 	const FName PactNoPreach(TEXT("PactNoPreach"));
@@ -513,7 +511,19 @@ void RecallEnvoy(FXWWorld& World, FPersonHandle Envoy, FName Reason)
 	if (Home.IsSet() && !World.GetCities().GetCityOf(Envoy).IsSet()) { World.GetCities().AddCitizen(Home, Envoy, World.GetEntities()); }
 }
 
-void SetEnvoyHeldHandler(FEnvoyHeldHandler Handler) { EnvoyHeldHandler() = Handler; }
+void SetHoldHandler(FHoldHandler Handler) { HoldHandler() = Handler; }
+
+void HoldPerson(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FPersonHandle By, FName Reason)
+{
+	if (HoldHandler() && Prison.IsSet()) { HoldHandler()(World, Person, Prison, By, Reason); }
+}
+
+FCityHandle GetPrisonOf(const FXWWorld& World, FPersonHandle Person)
+{
+	const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person));
+	for (const FRelationTie& T : Book ? Book->Ties : TArray<FRelationTie>()) { if (T.Target.Kind == ENetNodeKind::City && T.HasLabel(TEXT("Captive"))) { return T.Target.AsCity(); } }
+	return FCityHandle();
+}
 
 void AddEnvoySight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& Tiles)
 {
@@ -654,7 +664,7 @@ bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDi
 				continue;
 			}
 			XWRelations::AddOpinion(World, Pair.Key, Pair.Value, EOpinionSource::HeldCaptives, -P.GrievanceEnvoyHeld);
-			if (EnvoyHeldHandler()) { EnvoyHeldHandler()(World, Envoy, World.GetCities().GetCapitalOf(Pair.Value), HostKing); }
+			HoldPerson(World, Envoy, World.GetCities().GetCapitalOf(Pair.Value), HostKing, TEXT("EnvoyHeld"));
 		}
 		RemoveAgreementsBetween(World, A, B);
 	}

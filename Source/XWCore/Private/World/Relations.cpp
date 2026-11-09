@@ -98,7 +98,6 @@ namespace
 		case EOpinionSource::Taught: return TEXT("Taught");
 		case EOpinionSource::Embargoed: return TEXT("Embargoed");
 		case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
-		case EOpinionSource::Bloodline: return TEXT("Bloodline");
 		case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
 		case EOpinionSource::Pillaged: return TEXT("Pillaged");
 		case EOpinionSource::Massacred: return TEXT("Massacred");

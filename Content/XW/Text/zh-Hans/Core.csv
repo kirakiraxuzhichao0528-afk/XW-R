@@ -879,3 +879,5 @@ Dialogue.Reply.Soothe.1.Said,臣不敢怨。
 Dialogue.Reply.Soothe.1.Inner,心里好受了一点。
 Dialogue.Reply.Soothe.2.Said,有陛下这句话，臣便够了。
 Dialogue.Reply.Soothe.2.Inner,原来他记得。
+Command.BadWarGoal,这个战争目标现在提不出来
+Rule.Why.GoalReached,战果已到战争目标所需，收兵议和

@@ -14,6 +14,8 @@ ResearchUnlock,Edict,1,研究：解锁一道敕令（第一版落地 L3b：基�
 ResearchEffect,Default,1,研究：星的一条效果（L2a-3；Key 可写效果 Id 单独定，L2a-4 选法重做时细调）
 ResearchBonus,FoundMoreCities,5,研究：「部族之法」解锁多建城，另加
 Threshold,PeaceWarWeariness,12,外交：本国厌战（本国的人悲痛 + 绝望的平均，重做落地 1g-2）到这条线就提议和、同意对方的议和。2026-10-18 用户定乙：开战与打仗本身只让绝望稳定在 10 左右，要阵亡多、悲痛上来才过线（打得惨才想停）
+Threshold,PeaceGoalTaken,1,按战果议和（2.0 落地 B8-8）：我宣的仗战果到了目标要的线就提议和（1 = 是）
+Threshold,WarScoreYield,60,按战果议和（B8-8）：对我宣战的一方战果到这么多（0 ~ 100），它提议和我就认（按战果给）
 YieldWeight,Food,2,城主：排产、买地给产出打分的权重（c4 起市民分配、扩边也用这一套）
 YieldWeight,Production,1.5,同上
 YieldWeight,Gold,0.8,同上
@@ -138,8 +140,6 @@ Threshold,ApproachAllyBoost,1.5,外交态度：是盟友，友好的权 ×
 Threshold,EdictRichGold,300,敕令（L8c5）：国库这么多金币算富（重赏、赈济看它；考量 E.Rich 也按 0 ~ 300）
 Threshold,EdictBribeGold,30,敕令「收买」：规则兜底给多少金币（不少于 Edicts.BribeMinGold）
 Threshold,WarPowerRatio,1.3,宣战、施压（L8c5，用户定 3 甲）：实力比（我 ÷ 他）到这么多才下
-Threshold,WarHatredLine,60,开战理由「恨」（2.0 落地 B8-6，世界构造第十二节 3）：我对那一国的怨到这么多
-Threshold,WarPrizeTreeDistance,12,开战理由「争东西」（2.0 落地 B8-6）：那一国领土里离理性之树这么多格内有落叶之地或没打下的神迹
 Threshold,WarKingGrudge,50,开战理由「王的目标」之一（复仇，2.0 落地 B8-6）：王对那一国的王记仇到这么多
 Threshold,VassalAskRatio,0.5,敕令「册封」：对方实力不到我的这么多才提
 Threshold,EdictRepeatTurns,6,敕令：同一道下了以后权按隔了几回合 ÷ 它打折（满了不打折）
@@ -152,12 +152,10 @@ Threshold,AutoReadInnerDistrust,60,主角托管长跑（L8c5b）：主角不信�
 Threshold,AggressionMin,0.5,进攻倾向（第一版落地 L8c8-3，用户加）：最低（1 = 一般；政体与教义的加减在 AI/AttackLeans.csv）
 Threshold,AggressionMax,1.5,进攻倾向：最高
 Threshold,AggressionTendencyScale,0.3,进攻倾向：王的性格那一项 = 这个数 ×（胆量 + 记仇 + 野心 − 理智 − 慈悲，各取倾向 − 50）÷ 250
-Threshold,AggressionWarReason,1.3,开战理由「王的目标」之一（好战、扩张，2.0 落地 B8-6）：进攻倾向到这么多
 Threshold,EnmityKingGrudge,0.5,敌意（L8c8-1）：两个王之间的仇算几成
 Threshold,EnmityOracleStrike,20,敌意：神谕要打击它加多少
 Threshold,EnmityOpinionShare,0.5,敌意：关系值算几成（L9c 相遇与打仗 用户定甲：1 → 0.5；关系值里已含一份边境摩擦）
 Threshold,RevokePolicyRatio,2,撤国策（L8c8）：没立的最好那条的分到立着的最差那条的几倍才撤
-Threshold,PressureCounterRatio,0.8,提反要求（L8c8）：被施压的一方实力比（我 ÷ 发起方）到这么多才提
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
 Threshold,BargainGiftCost,0.3,讨价还价（L8c5，E1 从代码挪来）：「送礼」这一条件王心里值多少（0 ~ 1）
 Threshold,BargainPromiseCost,0.2,讨价还价：「人情」「承诺」值多少
@@ -210,7 +208,6 @@ Threshold,DeceiveHonorLine,40,敕令「欺瞒神谕」：王的守信低于这�
 Threshold,LoanGoldShare,0.2,敕令「借款」：拿国库金币的几成
 Threshold,AidGoldShare,0.1,敕令「援助」：拿国库金币的几成
 Threshold,ForeignGoldMin,10,敕令「借款 / 援助 / 施压」：金额不到这么多就不下
-Threshold,PressureGoldShare,0.3,敕令「施压」：向对方要它国库金币的几成
 Threshold,MarriageAllianceDesireLine,40,敕令「联姻」：王对这位王族的情欲到这么多就不拿他去联姻
 Threshold,RansomGoldMargin,2,敕令「赎回俘虏」：国库至少是赎金的这么多倍
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变

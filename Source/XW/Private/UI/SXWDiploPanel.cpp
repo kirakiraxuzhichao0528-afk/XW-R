@@ -180,11 +180,11 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 		if (XWPacts::IsEmbargoed(World, Viewer, Target)) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactEmbargo"))); }
 		if (XWNetwork::GetCount(World, FNetNode::Of(Viewer), FNetNode::Of(Target), TEXT("PactMarket")) > World.GetCurrentTurn()) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactMarket"))); }
 		if (const int32 Owed = XWNetwork::GetCount(World, FNetNode::Of(Viewer), FNetNode::Of(Target), TEXT("LoanOwed")); Owed > 0) { Pacts.Add(XWText::Fmt(TEXT("DiploPanel.PactLoan"), TEXT("Gold"), XWText::Int(Owed))); }
-		if (const FPressurePlay* Play = XWPacts::FindActivePlay(World, Viewer, Target))
+		for (const FWarRecord* War : { XWPacts::FindWar(World, Viewer, Target), XWPacts::FindWar(World, Target, Viewer) })   // 战争目标与战果（2.0 落地 B8-7、B8-8）
 		{
-			const FString Demand = XWText::Str(*(FString(TEXT("Pressure.Demand.")) + GetPressureDemandId((EPressureDemand)Play->Demand)));
-			const FString Stage = XWText::Str(*(FString(TEXT("Pressure.Stage.")) + FString::FromInt(Play->Stage)));
-			Pacts.Add(XWText::Fmt(TEXT("DiploPanel.PactPressure"), TEXT("Demand"), FText::FromString(Demand), TEXT("Stage"), FText::FromString(Stage)));
+			if (!War || War->Kind >= (uint8)EWarGoalKind::Num) { continue; }
+			Pacts.Add(XWText::Fmt(War->By == Viewer ? TEXT("DiploPanel.WarGoalOurs") : TEXT("DiploPanel.WarGoalTheirs"), TEXT("Goal"), FText::FromString(XWText::Str(*(FString(TEXT("WarGoals.")) + GetWarGoalKindId((EWarGoalKind)War->Kind) + TEXT(".Name")))),
+				TEXT("Score"), XWText::Int(FMath::RoundToInt(XWPacts::GetWarScore(World, War->By, War->Target)))));
 		}
 		if (Pacts.Num() > 0) { Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Pacts"), TEXT("Items"), FText::FromString(FString::Join(Pacts, *XWText::Str(TEXT("Common.ListSep")))))); }
 	}

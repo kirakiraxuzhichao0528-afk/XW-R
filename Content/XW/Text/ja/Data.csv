@@ -982,7 +982,6 @@ Edicts.MarketTrade.Name,通商
 Edicts.Alliance.Name,同盟
 Edicts.MarriageAlliance.Name,婚姻同盟
 Edicts.Teach.Name,伝授
-Edicts.Pressure.Name,圧力
 Edicts.Honeytrap.Name,色仕掛け
 Edicts.Hostage.Name,情を人質に
 Edicts.Assassinate.Name,暗殺
@@ -1169,9 +1168,7 @@ Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,生贄を捧げる
 RelationKinds.Envoy.Name,駐在使節
 RelationKinds.Embargo.Name,禁輸
-RelationKinds.Claim.Name,継承権の主張
 RelationKinds.MarriedFrom.Name,嫁いできた国
-RelationKinds.BloodOf.Name,血筋
 RelationCounters.PactGold.Name,毎ターン金貨協定の期限
 RelationCounters.PactGoldAmount.Name,毎ターン金貨の額
 RelationCounters.PactNoPreach.Name,不布教の約束の期限
@@ -1190,9 +1187,6 @@ Edicts.ReleaseVassal.Name,従属の解除
 Edicts.Embargo.Name,禁輸
 Edicts.Loan.Name,貸付
 Edicts.Aid.Name,援助
-Edicts.PressureRecruit.Name,第三国の抱き込み
-Edicts.PressureYield.Name,譲歩
-Edicts.PressureCounter.Name,逆要求
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,入城待ち
 Edicts.ReleaseCaptive.Name,釈放
@@ -1290,10 +1284,6 @@ Edicts.Embargo.Desc,この国に禁輸を課す。
 Edicts.Loan.Desc,この国に金を貸す。
 Edicts.Aid.Desc,この国を援助する。
 Edicts.Teach.Desc,学問をこの国に伝える。
-Edicts.Pressure.Desc,この国に圧力をかけ、やり取りで譲歩を迫る。
-Edicts.PressureRecruit.Desc,圧力の最中に第三国を味方に引き込む。
-Edicts.PressureYield.Desc,相手の圧力に譲歩する。
-Edicts.PressureCounter.Desc,相手の圧力に逆要求を出す。
 Edicts.ReleaseCaptive.Desc,この捕虜を解放する。
 Edicts.RansomCaptive.Desc,相手に身代金を払わせて捕虜を返す。
 Edicts.RecruitCaptive.Desc,この捕虜を降らせ、王に仕えさせる。
@@ -1521,3 +1511,8 @@ Policies.Policy.Ascend.Ladder.Name,誰もが登れる階梯
 Policies.Policy.Ascend.Ladder.Description,低位の超常者が得をし、高位の超常者は恨む。
 Policies.Policy.Ascend.Summit.Name,頂きは独りで
 Policies.Policy.Ascend.Summit.Description,司祭以上の四能力 +2。高位の超常者が得をし、低位の超常者は恨む。
+WarGoals.City.Name,都市の奪取
+WarGoals.Gold.Name,金品の要求
+WarGoals.Person.Name,人物の引き渡し
+WarGoals.Site.Name,聖地の奪取
+WarGoals.Vassal.Name,臣従の強要

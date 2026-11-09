@@ -1073,7 +1073,6 @@ Edicts.MarketTrade.Name,通商
 Edicts.Alliance.Name,结盟
 Edicts.MarriageAlliance.Name,联姻
 Edicts.Teach.Name,传授星位
-Edicts.Pressure.Name,施压
 Edicts.Honeytrap.Name,色诱
 Edicts.Hostage.Name,以亲为质
 Edicts.Assassinate.Name,刺杀
@@ -1260,9 +1259,7 @@ Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,献祭
 RelationKinds.Envoy.Name,驻使
 RelationKinds.Embargo.Name,禁运
-RelationKinds.Claim.Name,宣称
 RelationKinds.MarriedFrom.Name,嫁自
-RelationKinds.BloodOf.Name,血脉
 RelationCounters.PactGold.Name,每年金币协议到期
 RelationCounters.PactGoldAmount.Name,每年金币数额
 RelationCounters.PactNoPreach.Name,不传教承诺到期
@@ -1281,9 +1278,6 @@ Edicts.ReleaseVassal.Name,解除附庸
 Edicts.Embargo.Name,禁运
 Edicts.Loan.Name,借款
 Edicts.Aid.Name,援助
-Edicts.PressureRecruit.Name,拉拢他国
-Edicts.PressureYield.Name,退让
-Edicts.PressureCounter.Name,反提要求
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,排队入城
 Edicts.ReleaseCaptive.Name,释放囚徒
@@ -1381,10 +1375,6 @@ Edicts.Embargo.Desc,对该国禁运。
 Edicts.Loan.Desc,借钱给该国。
 Edicts.Aid.Desc,援助该国。
 Edicts.Teach.Desc,把一门学问传授给该国。
-Edicts.Pressure.Desc,向该国施压，往来交涉迫使其让步。
-Edicts.PressureRecruit.Desc,施压时拉拢第三国站到王这边。
-Edicts.PressureYield.Desc,对方施压时退让。
-Edicts.PressureCounter.Desc,对方施压时提出反要求。
 Edicts.ReleaseCaptive.Desc,放了这个俘虏。
 Edicts.RansomCaptive.Desc,让对方出钱赎回俘虏。
 Edicts.RecruitCaptive.Desc,招降这个俘虏，为王所用。
@@ -1708,3 +1698,8 @@ Policies.Policy.Ascend.Ladder.Name,人人可登的阶梯
 Policies.Policy.Ascend.Ladder.Description,低阶超凡者得利，高阶超凡者记恨。
 Policies.Policy.Ascend.Summit.Name,独登绝顶
 Policies.Policy.Ascend.Summit.Description,司祭以上四维 +2。高阶超凡者得利，低阶超凡者记恨。
+WarGoals.City.Name,夺城
+WarGoals.Gold.Name,索要钱财
+WarGoals.Person.Name,交出一人
+WarGoals.Site.Name,夺取圣地
+WarGoals.Vassal.Name,迫其称臣

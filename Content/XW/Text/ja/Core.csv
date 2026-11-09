@@ -728,3 +728,5 @@ Dialogue.Reply.Soothe.1.Said,恨んでなどおりません。
 Dialogue.Reply.Soothe.1.Inner,少し楽になった。
 Dialogue.Reply.Soothe.2.Said,そのお言葉だけで十分です。
 Dialogue.Reply.Soothe.2.Inner,覚えていてくれたのか。
+Command.BadWarGoal,この戦争目標は今は出せない
+Rule.Why.GoalReached,戦果が戦争目標に届いた。兵を引いて和議に入る
