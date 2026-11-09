@@ -47,6 +47,7 @@
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/Errands.h"
+#include "World/Institutions.h"
 #include "World/Memorials.h"
 #include "World/MoveOrders.h"
 #include "World/Combat.h"
@@ -1541,17 +1542,27 @@ namespace
 		return Out;
 	}
 
-	/** 自动探索这一回合：目标还是边缘就接着走；否则从近到远挑一个走得到的边缘（断崖上的高台走不上去就换下一个）；一个都走不到就停 */
+	/** 寻访邻国（2.0 落地 B8-4）：探路的工作 Id 是这个时，TargetCity 是要找的那一国离首都最近的城（只当方向用，路照样只走见过的格） */
+	const FName SeekNeighborJobId(TEXT("SeekNeighbor"));
+
+	/** 自动探索这一回合：目标还是边缘就接着走；否则从近到远挑一个走得到的边缘（断崖上的高台走不上去就换下一个）；一个都走不到就停。
+	 *  寻访邻国：认识了就收工；边缘按离那座城的远近挑（近的先） */
 	bool DoScout(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
+		const FCity* Seek = Job.Id == SeekNeighborJobId ? World.GetCities().Find(Job.TargetCity) : nullptr;
+		if (Job.Id == SeekNeighborJobId && (!Seek || XWDiplomacy::Knows(World, P.Civilization, Seek->Civilization))) { OutWhyEnd.Set(TEXT("MetNeighbor")); return false; }
 		if (P.MovementLeft <= 0.0f) { return true; }
 		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
 		if (!Known) { OutWhyEnd.Set(TEXT("NoKnowledge")); return false; }
+		const FString Why = XWText::Str(Seek ? TEXT("Rule.Why.SeekNeighbor") : TEXT("Rule.Why.AutoScout"));
+		if (Seek && Known->IsExplored(Seek->CenterTile) && MoveToward(World, Handle, P, Obs, Seek->CenterTile, Why, Out)) { return true; }
 		if (Job.TargetTile != P.TileIndex && IsScoutFrontier(World, *Known, Job.TargetTile)
-			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Str(TEXT("Rule.Why.AutoScout")), Out)) { return true; }
-		for (int32 Tile : ScoutCandidates(World, P, P.TileIndex))
+			&& MoveToward(World, Handle, P, Obs, Job.TargetTile, Why, Out)) { return true; }
+		TArray<int32> Candidates = ScoutCandidates(World, P, P.TileIndex);
+		if (Seek) { Algo::StableSortBy(Candidates, [&World, Seek](int32 T) { return World.GetGrid().GetDistance(T, Seek->CenterTile); }); }
+		for (int32 Tile : Candidates)
 		{
-			if (MoveToward(World, Handle, P, Obs, Tile, XWText::Str(TEXT("Rule.Why.AutoScout")), Out)) { Job.TargetTile = Tile; return true; }
+			if (MoveToward(World, Handle, P, Obs, Tile, Why, Out)) { Job.TargetTile = Tile; return true; }
 		}
 		OutWhyEnd.Set(TEXT("NothingToScout"));
 		return false;
@@ -4812,6 +4823,57 @@ namespace
 			}
 		}
 	}
+
+	/**
+	 * 寻访邻国（2.0 落地 B8-4，世界构造第十二节 1；机构每年办事 `Duty.SeekNeighbors`，外交与宗教部）：
+	 * 首都 `SeekNeighborDistance` 格内有还没认识的国，就从首都派一个人朝它离首都最近的城走（一年 Count 人，已经在路上的算进去）；走进对方领土就认识
+	 */
+	void SeekNeighborsDuty(FXWWorld& World, FCivilizationHandle CivHandle, FPersonHandle Doer, int32 Count)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FCityHandle CapitalHandle = World.GetCities().GetCapitalOf(CivHandle);
+		const FCity* Capital = World.GetCities().Find(CapitalHandle);
+		if (!Civ || !Capital) { return; }
+		int32 Going = 0;
+		TSet<FCivilizationHandle> Sought;
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(J.Key);
+			const FCity* T = J.Value.Id == SeekNeighborJobId ? World.GetCities().Find(J.Value.TargetCity) : nullptr;
+			if (P && T && P->Civilization == CivHandle) { ++Going; Sought.Add(T->Civilization); }
+		}
+		const int32 Range = World.DiplomacyParams.SeekNeighborDistance;
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		FRuleStats Stats;
+		while (Going < Count && DispatchRoom(World, CapitalHandle, *Capital) >= 2)   // 同探路：不占最后一个外派名额
+		{
+			FCityHandle Target;
+			int32 Best = Range + 1;
+			for (FCityHandle H : All)   // 注册表序：同距离取前面的
+			{
+				const FCity* C = World.GetCities().Find(H);
+				if (!C || C->Civilization == CivHandle || Sought.Contains(C->Civilization) || XWDiplomacy::Knows(World, CivHandle, C->Civilization)) { continue; }
+				const int32 D = World.GetGrid().GetDistance(C->CenterTile, Capital->CenterTile);
+				if (D < Best) { Best = D; Target = H; }
+			}
+			if (!Target.IsSet()) { return; }
+			const FPersonHandle Who = PickWorker(World, *Capital, *Civ, World.GetRulerOf(CivHandle), EPersonJobKind::Scout);
+			if (!Who.IsSet()) { return; }
+			FPersonJob Job;
+			Job.Kind = EPersonJobKind::Scout;
+			Job.Id = SeekNeighborJobId;
+			Job.Home = CapitalHandle;
+			Job.TargetCity = Target;
+			Job.SinceTurn = World.GetCurrentTurn();
+			if (!SendOut(World, Stats, Who, Job, XWText::Str(TEXT("Rule.Why.SeekNeighbor")))) { return; }
+			XWDiag::Count(TEXT("ExploreInitiative"), TEXT("SeekNeighbor"), CivHandle.Index);
+			Sought.Add(World.GetCities().Find(Target)->Civilization);
+			++Going;
+		}
+	}
+
+	struct FSeekRegistrar { FSeekRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.SeekNeighbors"), &SeekNeighborsDuty); } } GSeekNeighbors;
 
 	struct FDispatchTreeContext
 	{

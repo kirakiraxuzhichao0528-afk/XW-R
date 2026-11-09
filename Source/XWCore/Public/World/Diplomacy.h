@@ -189,6 +189,8 @@ struct FDiplomacyParams
 	float FrictionShareWeight = 200.0f;
 	float FrictionPerPreacher = 10.0f;
 	float FrictionGodFeud = 15.0f;
+	/** 寻访邻国（2.0 落地 B8-4）：首都这么多格内有还没认识的国，外交与宗教部每年派人去找 */
+	int32 SeekNeighborDistance = 30;
 	/** 第一道线：自动戒备、解不了戒备 */
 	float FrictionGuardLine = 20.0f;
 	/** 第二道线：能宣圣战 */

@@ -1200,6 +1200,12 @@ namespace
 				if (City && Knowledge->IsExplored(City->CenterTile)) { return TEXT("Sighted"); }
 			}
 		}
+		for (FPersonHandle H : Mine->People)   // 本国的人走进了对方的领土（2.0 落地 B8-4）
+		{
+			const FPerson* P = Entities.FindPerson(H);
+			const FCity* Owner = P && P->IsOnMap() ? World.GetCities().Find(World.GetCities().GetTileOwner(P->TileIndex)) : nullptr;
+			if (Owner && Owner->Civilization == Other) { return TEXT("Territory"); }
+		}
 		const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Me, Other);
 		if (Tie && Tie->State == (uint8)EDiplomaticState::War) { return TEXT("War"); }
 		if (XWDiplomacy::HasDelegation(World, Me, Other) || XWDiplomacy::HasDelegation(World, Other, Me)) { return TEXT("Delegation"); }

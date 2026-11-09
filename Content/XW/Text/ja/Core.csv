@@ -391,6 +391,7 @@ Rule.JobEnd.NoSiteNearby,近くに都市を築けるマスはもうない
 Rule.JobEnd.NotImplemented,未開放
 Rule.JobEnd.NothingToExplore,近くに探査できるものはもうない
 Rule.JobEnd.NothingToScout,探索できる場所はもうない
+Rule.JobEnd.MetNeighbor,その国と知り合った
 Rule.JobEnd.NothingWorthBuilding,この都市に建てる価値のあるマスはもうない
 Rule.JobEnd.PathBlocked,道中のマスにこのターンは入れない
 Rule.JobEnd.PreachChecked,一度判定した：{Count} 人が改宗
@@ -408,6 +409,7 @@ Rule.Why.AutoScout,偵察
 Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に就く
 Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
+Rule.Why.SeekNeighbor,外務宗教省の命で、まだ知らない隣国を訪ねに行く
 Rule.Why.Oracle,神託を果たしに行く
 Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝てる見込み {Chance}%
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}

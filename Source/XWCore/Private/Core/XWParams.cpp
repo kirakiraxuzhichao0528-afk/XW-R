@@ -1138,6 +1138,7 @@ namespace
 		V.Field(TEXT("FrictionShareWeight"), P.FrictionShareWeight);
 		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
 		V.Field(TEXT("FrictionGodFeud"), P.FrictionGodFeud);
+		V.Field(TEXT("SeekNeighborDistance"), P.SeekNeighborDistance);
 		V.Field(TEXT("FrictionGuardLine"), P.FrictionGuardLine);
 		V.Field(TEXT("FrictionHolyWarLine"), P.FrictionHolyWarLine);
 		V.Field(TEXT("HolyWarWearinessScale"), P.HolyWarWearinessScale);
