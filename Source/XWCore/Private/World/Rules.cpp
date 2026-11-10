@@ -2625,10 +2625,11 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
-		const int32 Cap = (int32)XWAIRules::GetThreshold(TEXT("MaxExplorers"));
 		const FPersonHandle King = World.GetKingOf(CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		// 同时在外探查的上限跟城数走（2.0 落地 B10-5：b10a 两个 12 城的大国各压着 30 多张没探的宝图，上限原来一国 4 人）
+		const int32 Cap = FMath::Max((int32)XWAIRules::GetThreshold(TEXT("MaxExplorers")), FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("MaxExplorersPerCity")) * Cities.Num()));
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
 		{
 			int32 Explorers = 0;
@@ -4204,6 +4205,22 @@ namespace
 						bLeft = World.GetDistricts().RemoveSpecialist(Post, H, World.GetEntities());
 					}
 					if (bLeft) { LeftThisTurn.Add(H); }
+				}
+
+				// 让位：侍奉岗满了、本城有只差侍奉的人等着，不用侍奉的人让一个位子（2.0 落地 B10-5：b10a 圣地岗九成坐着非信徒，信徒攒不满侍奉）
+				if (bServe && World.GetDistricts().GetFreeSpecialistSlots(DH) <= 0)
+				{
+					const FCity* City = World.GetCities().Find(CityHandle);
+					if (City && FindServant(World, *City, King, LeftThisTurn).IsSet())
+					{
+						const TArray<FPersonHandle> Holders = World.GetDistricts().Find(DH)->Workers;
+						for (FPersonHandle H : Holders)
+						{
+							const FPerson* P = World.GetEntities().FindPerson(H);
+							if (!P || P->bPostLocked || NeedsService(World, H) || IsBishopCandidate(World, H)) { continue; }
+							if (World.GetDistricts().RemoveSpecialist(DH, H, World.GetEntities())) { LeftThisTurn.Add(H); break; }
+						}
+					}
 				}
 
 				// 当专家：空位从高到低填，没人合适就停
