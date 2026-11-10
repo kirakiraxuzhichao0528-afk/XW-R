@@ -203,7 +203,7 @@ namespace
 			const FErrand* E = XWErrands::Find(World, Id);
 			if (!E || !World.GetEntities().FindPerson(E->Leader)) { continue; }
 			FAIScored Picked;
-			const uint32 SubKey = HashCombine(GetTypeHash(E->Kind), (uint32)E->StartTurn);   // 种子按「哪种差事、哪回合开的」（承办人另算），不按全局编号：别人新开的差事不会改到他的选择（2.0 落地 B5-5）
+			const uint32 SubKey = HashCombine(GetTypeHash(E->Kind.ToString()), (uint32)E->StartTurn);   // 种子按「哪种差事、哪回合开的」（承办人另算），不按全局编号：别人新开的差事不会改到他的选择（2.0 落地 B5-5）；按名字的字串哈希——FName 的哈希是名字表里的序号，每次开进程不一样，长跑会分叉（2.0 落地 B10 查出）
 			if (XWAIUtility::PickAmong(World, E->Leader, MethodDecision, [](const FAICandidate&) { return true; }, SubKey, Picked)) { XWErrands::SetMethod(World, Id, Picked.Candidate.Id); }
 		}
 	}

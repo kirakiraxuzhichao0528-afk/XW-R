@@ -77,6 +77,14 @@ namespace
 			Value += W;
 			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
 		}
+		// 果实树枝：这一阶序列挂在果实上（2.0 落地 B6-15 从星上挪走），每根树枝都缺不得，各按「解锁一阶序列」算一份。
+		// 原来漏了：只解锁国策的「修行」得 0 分、永远挑不上，主教那一阶的果实结不了（B10 长跑查出，用户 11-11 定丙：修 AI、不动数）
+		if (Node.Kind == EProgressNodeKind::Fruit && !Node.Fruit.IsNone())
+		{
+			const float W = XWAIRules::GetWeight(TEXT("ResearchUnlock"), FName(GetUnlockTypeId(EUnlockType::SequenceRank)), 0.0f, &Civ);
+			Value += W;
+			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(EUnlockType::SequenceRank), *Node.Fruit.ToString()); }
+		}
 		const float Cost = FMath::Max(1.0f, Node.Cost);   // 灵感、传播 2.0 落地 B6-14 删
 		if (OutCost) { *OutCost = Cost; }
 		return Value / Cost;
