@@ -418,6 +418,10 @@ namespace
 			{
 				Dismiss(World, Heir, TEXT("Inherited"));
 				XWNetwork::SetLabel(World, FNetNode::Of(Heir), FiefLordKind, FNetNode::OfOrganization(Fief), true, TEXT("Inherited"));
+				if (const int32 Rank = XWNetwork::GetCount(World, FNetNode::Of(Dead), FNetNode::OfOrganization(Fief), PeerRankCounter); Rank > XWNetwork::GetCount(World, FNetNode::Of(Heir), FNetNode::OfOrganization(Fief), PeerRankCounter))   // 爵随封地承袭（2.0 落地 B7-5）
+				{
+					XWNetwork::AddCount(World, FNetNode::Of(Heir), FNetNode::OfOrganization(Fief), PeerRankCounter, Rank - XWNetwork::GetCount(World, FNetNode::Of(Heir), FNetNode::OfOrganization(Fief), PeerRankCounter));
+				}
 				if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("FiefPartition"), 0.0f) > 0.0f) { PartitionFief(World, Fief, Dead, Heir, CityHandle); }   // 诸子分封（国策）
 				MoveInto(World, Heir, CityHandle, Civ, TEXT("Inherited"));
 				return Heir;

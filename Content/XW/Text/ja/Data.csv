@@ -948,6 +948,7 @@ RelationCounters.WentTogether.Name,同行した回数
 RelationCounters.FavorOwed.Name,借り
 RelationCounters.Arrears.Name,未払いの俸給
 RelationCounters.Remission.Name,上納の減免
+RelationCounters.PeerRank.Name,爵位
 RelationCounters.PromiseRest.Name,交わした約束
 RelationCounters.RestPromised.Name,事後の休養の約束
 RelationCounters.RestLeft.Name,休養の残りターン

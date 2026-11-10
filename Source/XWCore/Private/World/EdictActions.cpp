@@ -644,6 +644,14 @@ namespace
 				if (City && City->Citizens.Contains(C.Target)) { for (FPersonHandle H : City->Citizens) { if (H != C.Target) { Witness.AddUnique(H); } } }
 			}
 			AddFrom(World, Witness, TEXT("Fear"), King, P.ExecuteFear, TEXT("Executed"));
+			if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, C.Target)); Peer && Peer->ExecuteRespect > 0.0f)   // 处死公、侯：本国人对王的尊敬额外 −（2.0 落地 B7-5，D7-2b「伤名分」→ 尊敬，B7-9）
+			{
+				if (const FCivilization* CivData = World.GetEntities().FindCivilization(Civ))
+				{
+					const TArray<FPersonHandle> All = CivData->People;
+					for (FPersonHandle H : All) { if (H != C.Target && H != King) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), -Peer->ExecuteRespect, TEXT("ExecutedPeer")); } }
+				}
+			}
 			NoteDone(World, Def, C, 1);   // 先发（他还在注册表里）
 			World.KillPerson(C.Target, King, TEXT("Executed"));
 			return;

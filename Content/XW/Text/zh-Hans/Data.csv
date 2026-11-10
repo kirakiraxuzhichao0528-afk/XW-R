@@ -1039,6 +1039,7 @@ RelationCounters.WentTogether.Name,同行几次
 RelationCounters.FavorOwed.Name,欠的人情
 RelationCounters.Arrears.Name,欠饷
 RelationCounters.Remission.Name,减免
+RelationCounters.PeerRank.Name,爵位
 RelationCounters.PromiseRest.Name,许下的承诺
 RelationCounters.RestPromised.Name,许他事后回城休养
 RelationCounters.RestLeft.Name,休养还剩几年
