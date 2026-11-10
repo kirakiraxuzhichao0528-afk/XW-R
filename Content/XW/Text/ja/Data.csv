@@ -993,6 +993,8 @@ Edicts.Inspect.Name,巡察
 Edicts.Watch.Name,大臣の監視
 Edicts.Proxy.Name,代理人の擁立
 Edicts.Enfeoff.Name,領地分封
+Edicts.PromotePeer.Name,陞爵
+Edicts.DemotePeer.Name,降爵
 Edicts.DockPay.Name,減俸
 Edicts.Recover.Name,追徴
 Edicts.Subsidize.Name,下賜金
@@ -1286,6 +1288,8 @@ Edicts.Watch.Desc,人を付けて大臣を見張らせる。
 Edicts.Proxy.Desc,他国で王の代弁者を育てる。
 Edicts.GrantSecretMemorial.Desc,王に直接密書を出すことを許す。
 Edicts.Enfeoff.Desc,封地を子孫に分け与え、強大な従属領主の力を削ぐ。
+Edicts.PromotePeer.Desc,封君の爵位を一等上げる（男→子→伯→侯→公）。封地の取り分も増える。
+Edicts.DemotePeer.Desc,封君の爵位を一等下げる。男爵をさらに下げると爵を剥奪し、封地を取り上げる。
 Edicts.EnactPolicy.Desc,国策を一つ立てる。
 Edicts.RevokePolicy.Desc,国策を一つ撤廃する。
 Edicts.DockPay.Desc,彼の俸禄を罰として減らす。

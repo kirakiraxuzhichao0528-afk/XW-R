@@ -810,6 +810,16 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/** 分封：王的近亲（喜欢的）封到本国一座分城 */
+	/** 晋爵：王喜爱到「分封」那条线的封君；削爵：恨到「降职」那条线的封君（2.0 落地 B7-5） */
+	void FillPromotePeer(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
+		FillByPerson(World, C, Def, Out, [&World, &C](const FCourtPerson& P) { return P.Fond >= Threshold(TEXT("EnfeoffFondLine")) && XWOffices::CanChangePeerage(World, C.Civ, P.H, 1); });
+	}
+	void FillDemotePeer(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
+		FillByPerson(World, C, Def, Out, [&World, &C](const FCourtPerson& P) { return P.Hate >= Threshold(TEXT("DemoteHateLine")) && XWOffices::CanChangePeerage(World, C.Civ, P.H, -1); });
+	}
+
 	void FillEnfeoff(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		for (const FCourtPerson& P : C.People)
@@ -1331,7 +1341,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("Summon"), &FillSummon }, { TEXT("PermitMarriage"), &FillPairs }, { TEXT("Mediate"), &FillMediate }, { TEXT("ForbidMarriage"), &FillPairs }, { TEXT("Separate"), &FillPairs },
 			{ TEXT("Demote"), &FillDemote }, { TEXT("Execute"), &FillExecute }, { TEXT("Imprison"), &FillImprison }, { TEXT("DockPay"), &FillDockPay },
 			{ TEXT("Recover"), &FillRecover }, { TEXT("GrantSecretMemorial"), &FillSecretMemorial }, { TEXT("ArrangeMarriage"), &FillArrangeMarriage },
-			{ TEXT("Appoint"), &FillAppoint }, { TEXT("AppointOffice"), &FillAppointOffice }, { TEXT("Enfeoff"), &FillEnfeoff },
+			{ TEXT("Appoint"), &FillAppoint }, { TEXT("AppointOffice"), &FillAppointOffice }, { TEXT("Enfeoff"), &FillEnfeoff }, { TEXT("PromotePeer"), &FillPromotePeer }, { TEXT("DemotePeer"), &FillDemotePeer },
 			{ TEXT("Amnesty"), &FillNone }, { TEXT("ChangeEra"), &FillNone }, { TEXT("PrivyGrant"), &FillNone }, { TEXT("EnactPolicy"), &FillEnactPolicy },
 			{ TEXT("Subsidize"), &FillCity }, { TEXT("Remission"), &FillCity }, { TEXT("AdoptPlan"), &FillCity }, { TEXT("Inspect"), &FillCity },
 			{ TEXT("Training"), &FillTraining }, { TEXT("Watch"), &FillWatch },

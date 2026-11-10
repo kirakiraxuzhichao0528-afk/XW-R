@@ -373,6 +373,7 @@ namespace
 				if (!Office) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
 			}
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+			if ((Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) && !XWOffices::CanChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1)) { return Fail(TEXT("NoPeerage"), TEXT("Command.EdictNoPeerage")); }   // 晋爵、削爵（2.0 落地 B7-5）
 			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
 			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
 			{
@@ -545,6 +546,10 @@ namespace
 				}
 				XWNetwork::Add(World, From, TEXT("Gratitude"), FNetNode::Of(King), P.MediateGratitude, TEXT("Mediated"));
 			}
+		}
+		else if (Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer"))   // 晋爵、削爵（2.0 落地 B7-5，用户 11-11 定甲）
+		{
+			XWOffices::ChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1);
 		}
 		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）
 		{

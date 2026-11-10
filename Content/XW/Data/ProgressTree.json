@@ -764,6 +764,14 @@
 				},
 				{
 					"type": "Edict",
+					"id": "PromotePeer"
+				},
+				{
+					"type": "Edict",
+					"id": "DemotePeer"
+				},
+				{
+					"type": "Edict",
 					"id": "Honeytrap"
 				},
 				{

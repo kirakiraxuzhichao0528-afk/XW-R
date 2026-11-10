@@ -787,6 +787,30 @@ FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City)
 	return Fief != INDEX_NONE ? LordOf(World, Fief) : FPersonHandle();
 }
 
+bool CanChangePeerage(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || P->Civilization != Civ || Delta == 0) { return false; }
+	const int32 Rank = GetPeerRank(World, Person);
+	return Rank > 0 && (Delta > 0 ? Rank < 5 : true);
+}
+
+bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta)
+{
+	if (!CanChangePeerage(World, Civ, Person, Delta)) { return false; }
+	const int32 Fief = FiefOf(World, Person);
+	const int32 Rank = GetPeerRank(World, Person);
+	if (Rank + Delta <= 0)   // 男爵再削就除爵：封地撤掉
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(Person), FiefLordKind, FNetNode::OfOrganization(Fief), false, TEXT("Attainted"));
+		DissolveFief(World, Fief);
+		return true;
+	}
+	const int32 Now = XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter);
+	XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter, FMath::Clamp(Rank + Delta, 1, 5) - Now);
+	return true;
+}
+
 bool IsFiefSeat(const FXWWorld& World, FCityHandle CityHandle)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);

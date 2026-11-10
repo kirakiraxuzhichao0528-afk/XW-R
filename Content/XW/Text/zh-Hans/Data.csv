@@ -1084,6 +1084,8 @@ Edicts.Inspect.Name,巡察一城
 Edicts.Watch.Name,监视
 Edicts.Proxy.Name,扶植傀儡
 Edicts.Enfeoff.Name,封爵与封地
+Edicts.PromotePeer.Name,晋爵
+Edicts.DemotePeer.Name,削爵
 Edicts.DockPay.Name,罚俸
 Edicts.Recover.Name,追缴赃款
 Edicts.Subsidize.Name,拨给城
@@ -1377,6 +1379,8 @@ Edicts.Watch.Desc,派人盯住一位大臣。
 Edicts.Proxy.Desc,在他国扶植一个替王说话的人。
 Edicts.GrantSecretMemorial.Desc,准许此人直接向王递交密函。
 Edicts.Enfeoff.Desc,将封地分给其子孙，削弱强大的附庸。
+Edicts.PromotePeer.Desc,给一位封君晋一等爵（男 → 子 → 伯 → 侯 → 公），封地分成跟着涨。
+Edicts.DemotePeer.Desc,削一位封君一等爵；男爵再削就除爵，封地撤掉。
 Edicts.EnactPolicy.Desc,立一条国策。
 Edicts.RevokePolicy.Desc,撤掉一条国策。
 Edicts.DockPay.Desc,扣减此人的薪俸。

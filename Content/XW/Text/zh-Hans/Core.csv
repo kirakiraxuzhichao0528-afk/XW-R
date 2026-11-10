@@ -883,3 +883,4 @@ Command.BadWarGoal,这个战争目标现在提不出来
 Rule.Why.GoalReached,战果已到战争目标所需，收兵议和
 Command.GodWarRefused,编不成神战的编队：只能派本国站着的天使以上（主角要禁制解开），人数有上限；神要在地上、没人在打；带子里要有空的战场。
 Command.UltimateRefused,放不了大招：要是准神（主角要禁制解开）、他的途径有大招、神性上限够、目标在大地图上；万门归一的两片都要整、不能重叠。
+Command.EdictNoPeerage,他不是本国有封地的封君，或已是公爵（不能再晋）。
