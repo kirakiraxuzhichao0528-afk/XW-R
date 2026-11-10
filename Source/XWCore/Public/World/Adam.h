@@ -42,6 +42,8 @@ struct FAdamParams
 	/** 按粮食生进城的人对王信任、忠诚 +（B1-12，占位） */
 	float BornTrust = 10.0f;
 	float BornLoyalty = 10.0f;
+	/** 一国活人到这么多，亚当就不再给这一国生人（2.0 落地 B10，用户 11-11 定丙、N = 10；`Scripts/econ/model_adam.py`：贫地小国养得起约 12 人，超过 12 到不了、亚当永远不停） */
+	int32 StopAtPeople = 10;
 };
 
 /** 亚当的状态（存档一段 `AdamState`） */
@@ -50,8 +52,7 @@ struct FWorldAdam
 	/** 救出来了（B1-9） */
 	bool bFreed = false;
 	int32 FreedTurn = INDEX_NONE;
-	/** 还在按粮食生人（全世界第一个孩子出生那年关，B1-12） */
-	bool bBearing = true;
+	// 还在不在按粮食生人 2.0 落地 B10 改成按国记（`FCivilization::bAdamDone`）—— 193 → 194 删了 bBearing
 	/** 看护者 */
 	TArray<FPersonHandle> Guardians;
 	/** 救主角：从哪一回合起能再救 */
@@ -61,7 +62,7 @@ struct FWorldAdam
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldAdam& S)
 	{
-		Ar << S.bFreed << S.FreedTurn << S.bBearing << S.Guardians << S.RescueReadyTurn << S.Births;
+		Ar << S.bFreed << S.FreedTurn << S.Guardians << S.RescueReadyTurn << S.Births;
 		return Ar;
 	}
 };
@@ -87,12 +88,12 @@ namespace XWAdam
 	/** 救出亚当（B2 打赢看护者回调这里）：入籍这个文明、移动力恢复，记进奈亚藏的事。@return 这一次真的救出来了 */
 	XWCORE_API bool Free(FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 城里粮食攒够、又没有能生的夫妻：亚当还在生就生一个人给这座城（B1-12）。出生池先用，用完随机、男女轮流；无信仰。@return 生了 */
-	XWCORE_API bool BearForCity(FXWWorld& World, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance);
+	/** 城里粮食攒够、又没有能生的夫妻：这座城的国还没到过 `StopAtPeople` 人，亚当就生一个人给它（B1-12；按国算 2.0 落地 B10）。出生池先用，用完随机、男女轮流；无信仰。@return 生了 */
+	XWCORE_API bool BearForCity(FXWWorld& World, FCityHandle City, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance);
 	/** 亚当生的人进了城以后：记亚当为父、对王信任与忠诚小 + */
 	XWCORE_API void OnBornForCity(FXWWorld& World, FPersonHandle Person, FCityHandle City);
-	/** 全世界第一个孩子出生（城里夫妻生的）：亚当停下 */
-	XWCORE_API void OnFirstChild(FXWWorld& World, FPersonHandle Child);
+	/** 这座城里生了人（夫妻生的或亚当生的）以后：这一国活人到了 `StopAtPeople`，亚当就不再给它生（2.0 落地 B10，用户 11-11 定丙；原来是全世界第一个孩子就停） */
+	XWCORE_API void NoteCivPeople(FXWWorld& World, FCityHandle City);
 
 	/** 每年：在囚就往主角个人账透神性 */
 	XWCORE_API void TickYear(FXWWorld& World);

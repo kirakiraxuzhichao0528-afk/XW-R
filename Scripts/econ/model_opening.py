@@ -52,14 +52,14 @@ def run(turns, inner, outer, ruler_works, delay=0, start=1):
     return out
 
 
-def years_to_line(total, people, avg=717.0, life=60.0, share=0.3, foreign=0.5, line=10000.0):
+def years_to_line(total, people, avg=717.0, life=60.0, share=0.3, foreign=0.5, line=500000.0):
     """Years until the tree falls to the line with a steady population; returns (flow per year, years)."""
     free = total - people * avg - line
     flow = people / life * avg * share * foreign
     return flow, free / flow
 
 
-def total_for(years, people, avg=717.0, life=60.0, share=0.3, foreign=0.5, line=10000.0):
+def total_for(years, people, avg=717.0, life=60.0, share=0.3, foreign=0.5, line=500000.0):
     return people * avg + line + people / life * avg * share * foreign * years
 
 
@@ -82,10 +82,10 @@ if __name__ == "__main__":
 
     print()
     print("Reason budget with a steady population (avg capacity 717, life 60, 30% to gods, half believe others)")
-    print(f"{'people':>7s}{'total':>10s}{'to gods/yr':>12s}{'years to 10k line':>19s}{'each old one to 10k':>21s}")
+    print(f"{'people':>7s}{'total':>10s}{'to gods/yr':>12s}{'years to line':>19s}{'each old one to line':>21s}")
     for people, total in ((700, 1010000), (1000, 1010000), (1300, 1010000), (700, 2000000), (1000, 2000000), (1000, 3000000)):
         flow, yrs = years_to_line(total, people)
-        print(f"{people:7d}{total:10d}{flow:12.0f}{yrs:19.0f}{10000 / (flow / 6):21.0f}")
+        print(f"{people:7d}{total:10d}{flow:12.0f}{yrs:19.0f}{500000.0 / (flow / 6):21.0f}")
     print()
     print("Total needed to last 1000 years")
     for people in (700, 1000, 1300):

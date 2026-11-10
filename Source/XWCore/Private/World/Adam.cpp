@@ -124,9 +124,13 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 	return true;
 }
 
-bool BearForCity(FXWWorld& World, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance)
+bool BearForCity(FXWWorld& World, FCityHandle City, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance)
 {
-	if (!World.AdamState.bBearing || !World.GetEntities().FindPerson(World.Adam)) { return false; }
+	if (!World.GetEntities().FindPerson(World.Adam)) { return false; }
+	NoteCivPeople(World, City);   // 别的路子进来的人（攻城、投奔）也算
+	const FCity* C = World.GetCities().Find(City);
+	const FCivilization* Civ = C ? World.GetEntities().FindCivilization(C->Civilization) : nullptr;
+	if (!Civ || Civ->bAdamDone) { return false; }
 	FRandomStream& Rand = World.GetRandom(EXWRandom::Birth);
 	bOutFromPool = World.TakeFromBirthPool(OutPerson, OutAppearance);
 	if (!bOutFromPool)
@@ -151,11 +155,13 @@ void OnBornForCity(FXWWorld& World, FPersonHandle Person, FCityHandle City)
 	}
 }
 
-void OnFirstChild(FXWWorld& World, FPersonHandle Child)
+void NoteCivPeople(FXWWorld& World, FCityHandle City)
 {
-	if (!World.AdamState.bBearing) { return; }
-	World.AdamState.bBearing = false;
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the first child of the world was born; Adam stops bearing"), World.GetCurrentTurn());
+	const FCity* C = World.GetCities().Find(City);
+	FCivilization* Civ = C ? World.GetEntities().FindCivilization(C->Civilization) : nullptr;
+	if (!Civ || Civ->bAdamDone || Civ->People.Num() < FMath::Max(1, Params().StopAtPeople)) { return; }
+	Civ->bAdamDone = true;
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s has %d people; Adam stops bearing for it"), World.GetCurrentTurn(), *Civ->Name, Civ->People.Num());
 }
 
 void TickYear(FXWWorld& World)

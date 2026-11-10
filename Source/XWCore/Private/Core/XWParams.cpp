@@ -465,6 +465,7 @@ namespace
 		V.Field(TEXT("BornMaxAge"), P.BornMaxAge);
 		V.Field(TEXT("BornTrust"), P.BornTrust);
 		V.Field(TEXT("BornLoyalty"), P.BornLoyalty);
+		V.Field(TEXT("StopAtPeople"), P.StopAtPeople);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)

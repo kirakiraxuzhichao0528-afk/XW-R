@@ -318,6 +318,9 @@ struct FCivilization
 	/** 术式图纸，按抽到先后排（ER-6-11a）。解开后图纸还在 */
 	TArray<FSkillBlueprint> SkillBlueprints;
 
+	/** 本国活人到过亚当停生的人数（`Adam.StopAtPeople`），亚当不再给这一国生人（2.0 落地 B10，用户 11-11 定丙）；灭国重建是新的一国，从头再算 */
+	bool bAdamDone = false;
+
 	friend FArchive& operator<<(FArchive& Ar, FCivilization& Civ)
 	{
 		Ar << Civ.Name;
@@ -339,6 +342,7 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
 		// 代表团、交易提议、协议（外交 w3 / w4）L7a-1 搬走 —— 152 起不存
 		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83
+		Ar << Civ.bAdamDone;                                  // 亚当按国生到 N 人（2.0 落地 B10）—— 193 → 194
 		return Ar;
 	}
 };

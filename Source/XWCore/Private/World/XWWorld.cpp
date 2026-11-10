@@ -2102,9 +2102,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// 亚当生一个人（2.0 落地 B1-12）：没有能生的夫妻、亚当还在生时；出生池先用
 		bool bAdamFromPool = false;
 		FAppearance AdamAppearance;
-		auto AdamBear = [this, &bAdamFromPool, &AdamAppearance](FPerson& Out) -> bool
+		auto AdamBear = [this, CityHandle, &bAdamFromPool, &AdamAppearance](FPerson& Out) -> bool
 		{
-			return XWAdam::BearForCity(*this, Out, bAdamFromPool, AdamAppearance);
+			return XWAdam::BearForCity(*this, CityHandle, Out, bAdamFromPool, AdamAppearance);
 		};
 
 		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
@@ -2130,10 +2130,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			else   // 孩子落地（2c）：记父母、继承信仰度、混外观
 			{
 				XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
-				XWAdam::OnFirstChild(*this, Newborn);   // 全世界第一个孩子：亚当停下（B1-12）
 				const FPerson* Kid = Entities.FindPerson(Newborn);
 				UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 			}
+			XWAdam::NoteCivPeople(*this, CityHandle);   // 这一国活人到了 N，亚当不再给它生（2.0 落地 B10，用户 11-11 定丙）
 			XWEvents::Signal(*this, TEXT("Born"), Newborn);   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
 		};
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
