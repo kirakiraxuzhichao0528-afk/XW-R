@@ -93,7 +93,7 @@ namespace XWOffices
 
 	XWCORE_API const TArray<FOfficeDef>& GetAll();
 	XWCORE_API const FOfficeDef* Find(FName Office);
-	XWCORE_API const FOfficeGradeDef* FindGrade(int32 Grade);   // 保留：B7-6 官俸按品（要先进 model_world.py 算账）
+	XWCORE_API const FOfficeGradeDef* FindGrade(int32 Grade);   // 官俸按品（2.0 落地 B7-6，`XWRevenue::GetSalary` 读）
 
 	// --- 谁当什么 ---
 

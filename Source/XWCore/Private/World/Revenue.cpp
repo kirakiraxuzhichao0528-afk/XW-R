@@ -265,12 +265,24 @@ float GetSalary(const FXWWorld& World, FPersonHandle Person)
 	if (!P || P->IsMonster() || !P->Civilization.IsSet() || Person == World.GetRulerOf(P->Civilization)) { return 0.0f; }
 	if (const int32* Until = World.Revenue.DockedUntil.Find(Person); Until && World.GetCurrentTurn() < *Until) { return 0.0f; }   // 罚俸中
 	const FRevenueParams& Pa = Params();
-	const FOfficeDef* O = XWOffices::GetOffice(World, Person);   // B7-6 换成按品、国库发
-	float Base = 0.0f;
-	if (O) { Base = Pa.SalaryRetainer; }
-	if ((O && XWOffices::IsKingLevel(*O)) || XWGovernor::GetGovernor(World, HomeOf(World, Person)) == Person) { Base = Pa.SalaryOfficial; }
+	float Base = 0.0f;   // 官俸按品（2.0 落地 B7-6，`OfficeGrades.csv`）：兼几个官领几份
+	TArray<const FOfficeDef*> Offices;
+	XWOffices::GetOffices(World, Person, Offices);
+	for (const FOfficeDef* O : Offices) { if (const FOfficeGradeDef* G = O ? XWOffices::FindGrade(O->Grade) : nullptr) { Base += G->Gold; } }
+	if (Base <= 0.0f && XWGovernor::GetGovernor(World, HomeOf(World, Person)) == Person) { Base = Pa.SalaryOfficial; }   // 不是官的城主（封君）照旧领一份
 	if (Base <= 0.0f) { return 0.0f; }
 	return Base * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("SalaryPct")).Percent / 100.0f);   // 养廉 ×2
+}
+
+float GetSalaryDivinity(const FXWWorld& World, FPersonHandle Person)
+{
+	if (GetSalary(World, Person) <= 0.0f) { return 0.0f; }   // 罚俸、王、不是官：都没有
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	float Div = 0.0f;
+	TArray<const FOfficeDef*> Offices;
+	XWOffices::GetOffices(World, Person, Offices);
+	for (const FOfficeDef* O : Offices) { if (const FOfficeGradeDef* G = O ? XWOffices::FindGrade(O->Grade) : nullptr) { Div += G->Divinity; } }
+	return Div * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("SalaryPct")).Percent / 100.0f);
 }
 
 void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
@@ -283,7 +295,8 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	const FPersonHandle Governor = XWGovernor::GetGovernor(World, *City);
 
-	// ① 俸禄：住在这座城的官，从这座城的库领；发不出就欠饷，超凡者的维护费在城库负了时也算欠着（L4-5）
+	// ① 俸禄：住在这座城的官，从国库领（2.0 落地 B7-6，按品；神性进本人的个人账）；发不出就欠饷，超凡者的维护费在城库负了时也算欠着（L4-5）
+	const FHolder SalaryPurse = FHolder::Treasury(Civ);
 	if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
 	{
 		const TArray<FPersonHandle> People = C->People;
@@ -296,8 +309,10 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 			bool bOwed = false;
 			if (Salary > 0.0f)
 			{
-				if (XWHoldings::Get(World, Purse, EYieldType::Gold) >= Salary) { XWHoldings::Transfer(World, Purse, FHolder::OfPerson(H), EYieldType::Gold, Salary, TEXT("Salary")); }
+				if (XWHoldings::Get(World, SalaryPurse, EYieldType::Gold) >= Salary) { XWHoldings::Transfer(World, SalaryPurse, FHolder::OfPerson(H), EYieldType::Gold, Salary, TEXT("Salary")); }
 				else { bOwed = true; }
+				const float Div = GetSalaryDivinity(World, H);   // 神性俸 = 金币 × 0.4（D7-2b），国库有就发，没有不算欠
+				if (Div > 0.0f && XWHoldings::Get(World, SalaryPurse, EYieldType::Divinity) >= Div) { XWHoldings::Transfer(World, SalaryPurse, FHolder::AccountOf(H), EYieldType::Divinity, Div, TEXT("Salary")); }
 			}
 			if (XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f && XWCombatStats::GetUpkeepFor(*Person, World.CombatParams) >= P.ArrearsUpkeepMin) { bOwed = true; }
 			if (!bOwed)

@@ -1,5 +1,5 @@
 {
- "Name": "l4-1 三级持有（第一版落地 L4 收尾）：甲国（规则兜底）两座城：甲二城的库负了不再自动补平（第一版落地 L8c5 起别国的王下敕令「拨款」）；库负了城主就递请示少交（2.0 落地 B0 起一回合一年，负一年就递），甲王准了减免，上交降到 15%，减免两年（倒数 2 回合，过一回合剩 1）；甲城（首都）被乙国攻下，原国库的一半归乙国。犹格开局建门扉，主角带着打下乙国的乙二城：城库 40 金 70% 进国库、30% 进主角（内帑）。乙臣当城主，恨着王：截留、贪都有，结一次账交上来的比该交的少，他拿到俸禄和贪的钱；王待他好了以后不截留、不贪，交满 20%。敕令：减免上交（不能对首都、不能再减）、罚俸（第二次没俸可罚）、拨内帑、从内帑赏赐、拨款、营建、采纳建城规划（没有献策不行）、追缴（没查出过不行）；欠饷：城库发不出俸禄记一回合，发上了清零。年头乙臣递年账（他贪了，一定瞒）；分城还没规划，乙臣递营建献策，准了就有规划。乙臣死了，没有家人，个人持有归乙二城。持有的账对得上",
+ "Name": "l4-1 三级持有（第一版落地 L4 收尾）：甲国（规则兜底）两座城：甲二城的库负了不再自动补平（第一版落地 L8c5 起别国的王下敕令「拨款」）；库负了城主就递请示少交（2.0 落地 B0 起一回合一年，负一年就递），甲王准了减免，上交降到 15%，减免两年（倒数 2 回合，过一回合剩 1）；甲城（首都）被乙国攻下，原国库的一半归乙国。犹格开局建门扉，主角带着打下乙国的乙二城：城库 40 金 70% 进国库、30% 进主角（内帑）。乙臣当城主，恨着王：截留、贪都有，结一次账交上来的比该交的少，他拿到俸禄和贪的钱；王待他好了以后不截留、不贪，交满 20%。敕令：减免上交（不能对首都、不能再减）、罚俸（第二次没俸可罚）、拨内帑、从内帑赏赐、拨款、营建、采纳建城规划（没有献策不行）、追缴（没查出过不行）；欠饷：国库发不出俸禄记一回合，发上了清零（2.0 落地 B7-6 起官俸按品从国库发，城主那 1 金也从国库出）。年头乙臣递年账（他贪了，一定瞒）；分城还没规划，乙臣递营建献策，准了就有规划。乙臣死了，没有家人，个人持有归乙二城。持有的账对得上",
  "Systems": ["LAND.Yields", "LAND.Production", "COURT.Edicts", "DRIVE.PlayerEvents", "BASE.CityDefense"],
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] }, { "Civ": 1, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
@@ -34,6 +34,7 @@
   { "Do": "RevenueTurn" },
   { "Check": "Hold", "Holder": "City:甲二城", "Is": -10 },
   { "Do": "Hold", "Holder": "City:甲二城", "Value": -100 },
+  { "Do": "Hold", "Holder": "Civ:0", "Value": 0 },
   { "Do": "Settle", "City": "甲二城", "Gold": 0 },
   { "Check": "Count", "From": "甲臣", "To": "City:甲二城", "Counter": "Arrears", "Is": 1 },
   { "Do": "Settle", "City": "甲二城", "Gold": 0 },
@@ -83,7 +84,7 @@
   { "Check": "Rates", "Who": "乙臣", "Withhold": 0, "GraftAtMost": 0.01 },
   { "Do": "Hold", "Holder": "Civ:2", "Value": 100 },
   { "Do": "Settle", "City": "乙二城", "Gold": 10 },
-  { "Check": "Hold", "Holder": "Civ:2", "IsAtLeast": 101.95, "IsAtMost": 102.01 },
+  { "Check": "Hold", "Holder": "Civ:2", "IsAtLeast": 100.95, "IsAtMost": 101.01 },
 
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Remission", "TargetCity": "门扉", "Expect": "CannotRemit" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Remission", "TargetCity": "乙二城", "Expect": "Ok" },
@@ -94,9 +95,11 @@
   { "Check": "Count", "From": "City:乙二城", "To": "Civ:2", "Counter": "Remission", "Is": 1 },
 
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 0 },
+  { "Do": "Hold", "Holder": "Civ:2", "Value": 0 },
   { "Do": "Settle", "City": "乙二城", "Gold": 0 },
   { "Check": "Count", "From": "乙臣", "To": "City:乙二城", "Counter": "Arrears", "Is": 1 },
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 10 },
+  { "Do": "Hold", "Holder": "Civ:2", "Value": 10 },
   { "Do": "Settle", "City": "乙二城", "Gold": 0 },
   { "Check": "Count", "From": "乙臣", "To": "City:乙二城", "Counter": "Arrears", "Is": 0 },
 

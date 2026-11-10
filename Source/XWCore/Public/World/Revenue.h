@@ -141,6 +141,8 @@ namespace XWRevenue
 	XWCORE_API float GetGraftRate(const FXWWorld& World, FPersonHandle Governor);
 	/** 他每回合的俸禄（没有职位、不是城主、王、罚俸中：0） */
 	XWCORE_API float GetSalary(const FXWWorld& World, FPersonHandle Person);
+	/** 神性俸（每年）：各官职的品级神性之和（2.0 落地 B7-6）；没有金币俸的就没有 */
+	XWCORE_API float GetSalaryDivinity(const FXWWorld& World, FPersonHandle Person);
 
 	/** 城结完账以后（XWWorld 每座城调一次）：发俸、上交（截留、贪）、记城库负了几回合；Earned = 这回合这座城实际进账的产出 */
 	XWCORE_API void SettleCity(FXWWorld& World, FCityHandle City, const FYields& Earned);

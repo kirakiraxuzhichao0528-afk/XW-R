@@ -75,6 +75,7 @@ EFFORT_RESEARCH = 1.3        # PLACEHOLDER: the player's help to the Old Ones' c
 
 # ---------------------------------------------------------------- money and divinity (rough, M4)
 GOLD_PER_POP = 9.5           # b10a (2026-11-10, years 600-1000): city gold 6635 a year / about 700 people
+GOLD_SCALE = 1.25             # user 11-11 chose 甲: city gold output x about 1.2 so full salaries fit the treasury (final value from this model)
 DIV_PER_POP = 7.3            # b10a: city divinity 5110 a year / about 700 people (was 1.5, user 11-07)
 TAX_SHARE = 0.2              # cities hand 20% to the treasury
 WAGE = 0.37                  # Revenue.CitizenWage, now paid by the city
@@ -481,12 +482,12 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 stage = min(len(OFFICIALS_BY_STAGE) - 1, int(research[c] / 3000))
                 officials = min(OFFICIALS_BY_STAGE[stage], max(1, pop // 6))
                 gold_out = pop * WAGE + officials * SALARY_GOLD
-                gold_in = pop * GOLD_PER_POP
+                gold_in = pop * GOLD_PER_POP * GOLD_SCALE
                 div_out = officials * SALARY_DIV + sum(rank_count[c][r] * CONDENSE[r] for r in range(6))
                 div_in = pop * DIV_PER_POP
                 stats['gold_ratio'].append(gold_out / gold_in)
                 # B7-6 (2.0 B10): salaries come from the treasury, which gets the capital's gold + TAX_SHARE of the other cities
-                treasury_in = pop * GOLD_PER_POP * (CAPITAL_GOLD_SHARE + TAX_SHARE * (1 - CAPITAL_GOLD_SHARE)) - CAPITAL_MAINT
+                treasury_in = pop * GOLD_PER_POP * GOLD_SCALE * (CAPITAL_GOLD_SHARE + TAX_SHARE * (1 - CAPITAL_GOLD_SHARE)) - CAPITAL_MAINT
                 stats['treasury_ratio'].append(officials * SALARY_GOLD / max(1.0, treasury_in))
                 stats['div_ratio'].append(div_out / max(0.1, div_in))
 
