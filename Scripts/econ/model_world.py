@@ -74,13 +74,15 @@ GEAR_SHARE = 0.9             # PLACEHOLDER: share of legendary and mythic leaves
 EFFORT_RESEARCH = 1.3        # PLACEHOLDER: the player's help to the Old Ones' civs (teaching stars, aid) as a research multiplier
 
 # ---------------------------------------------------------------- money and divinity (rough, M4)
-GOLD_PER_POP = 1.0           # PLACEHOLDER city gold per person a year before scaling
-DIV_PER_POP = 1.5            # user 11-07: raise city divinity (first round showed spending about 6x the 0.25 placeholder)
+GOLD_PER_POP = 9.5           # b10a (2026-11-10, years 600-1000): city gold 6635 a year / about 700 people
+DIV_PER_POP = 7.3            # b10a: city divinity 5110 a year / about 700 people (was 1.5, user 11-07)
 TAX_SHARE = 0.2              # cities hand 20% to the treasury
 WAGE = 0.37                  # Revenue.CitizenWage, now paid by the city
 OFFICIALS_BY_STAGE = [2, 6, 8, 15, 27, 30, 37, 41]   # D7-2b model: officials as institutions open
-SALARY_GOLD = 4.0            # D7-2b table, average of the ranks
-SALARY_DIV = 1.6
+SALARY_GOLD = 16.0           # D7-2b table per year (one turn = one year, B0 x4): 8 ~ 28, average about 16; user 11-11: no multiplier
+SALARY_DIV = SALARY_GOLD * 0.4   # divinity salary = gold x 0.4 (D7-2b; user 11-11)
+CAPITAL_GOLD_SHARE = 0.12    # b10a (years 600-1000): a 12-city civ's capital makes about 1/8 of its gold
+CAPITAL_MAINT = 100          # b10a: capital maintenance a year, paid by the treasury (the capital's purse is the treasury)
 CONDENSE = [0, 0.75, 3, 6, 6, 6]   # rank divinity condensing a year (old per-turn numbers, kept as a shape)
 
 # ---------------------------------------------------------------- war and outer gods (rough, M5)
@@ -182,7 +184,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
     wars_started = [0] * len(civs)
     at_war = {}
     nyar_next = rng.randint(*NYAR_GAP) + 50
-    stats = {'gold_ratio': [], 'div_ratio': [], 'cover': 0.0}
+    stats = {'gold_ratio': [], 'div_ratio': [], 'treasury_ratio': [], 'cover': 0.0}
     outer_on_earth = 0
     outer_arrived = 0
     old_ones_down = 0
@@ -483,6 +485,9 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 div_out = officials * SALARY_DIV + sum(rank_count[c][r] * CONDENSE[r] for r in range(6))
                 div_in = pop * DIV_PER_POP
                 stats['gold_ratio'].append(gold_out / gold_in)
+                # B7-6 (2.0 B10): salaries come from the treasury, which gets the capital's gold + TAX_SHARE of the other cities
+                treasury_in = pop * GOLD_PER_POP * (CAPITAL_GOLD_SHARE + TAX_SHARE * (1 - CAPITAL_GOLD_SHARE)) - CAPITAL_MAINT
+                stats['treasury_ratio'].append(officials * SALARY_GOLD / max(1.0, treasury_in))
                 stats['div_ratio'].append(div_out / max(0.1, div_in))
 
         # ---- the barrier, outer gods, the two deaths of the world
@@ -527,6 +532,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
         'wars_per_civ_century': statistics.mean(wars_started) / (min(years, events['woke'] or years) / 100),
         'gold_ratio': statistics.median(stats['gold_ratio']) if stats['gold_ratio'] else None,
         'div_ratio': statistics.median(stats['div_ratio']) if stats['div_ratio'] else None,
+        'treasury_ratio': statistics.median(stats['treasury_ratio']) if stats['treasury_ratio'] else None,
         'ranks_end': [sum(rank_count[c][r] for c in civs) for r in range(6)],
         **events,
     }
@@ -562,7 +568,7 @@ def main():
         print(f'=== {"effort (player helps the Old Ones civs)" if effort else "base (left alone)"}: {a.seeds} seeds, leaves {a.leaves}/yr, reason {a.reason:.0f}')
         for k in ['peak_pop', 'peak_year', 'cities', 'cover', 'first_believer', 'first_priest', 'first_bishop', 'classical',
                   'first_angel', 'steam', 'adam_freed', 'first_quasi', 'unsealed', 'gods', 'elders', 'min_pool', 'min_pool_year', 'reason_needed',
-                  'wars_per_civ_century', 'nyar_blocks', 'gold_ratio', 'div_ratio', 'woke']:
+                  'wars_per_civ_century', 'nyar_blocks', 'gold_ratio', 'div_ratio', 'treasury_ratio', 'woke']:
             print(f'  {k:22s} {summarize(rows, k)}')
         causes = {}
         for r in rows:
