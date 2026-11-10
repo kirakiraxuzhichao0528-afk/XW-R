@@ -300,7 +300,7 @@ namespace XWExploration
 	/** 区域项目「凝固理性」的结果 Id（L9c 信徒过半） */
 	XWCORE_API FName GetLeafCallResultId();
 	/**
-	 * 招叶（2.0 落地 B6-12，世界构造第十节第 5 条）：主教主持，树在本国领土落 `CondensePieces` 处（点了禁 3 再多 `LeafCallBonusSites` 处、
+	 * 招叶（2.0 落地 B6-12，世界构造第十节第 5 条）：司祭以上主持（B10-5 用户 11-11 定放宽），树在本国领土落 `CondensePieces` 处（点了禁 3 再多 `LeafCallBonusSites` 处、
 	 * 挖出的品级高 `LeafCallBonusTier` 档），按离树几格的圈权重挑格（同每年落叶，B2）；这座城的「招叶多一件」`CondensePieces`（隐修院）记在那几处上；
 	 * 每处直接给一张宝图（进本国首都库）。理性照旧在挖出来时从犹格池扣。返回落了几处
 	 */

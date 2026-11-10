@@ -242,7 +242,7 @@ Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓�
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,40,到过回春泉的人在任何文明的城的领土里每回合回多少神性（2.0 落地 B0：一回合一年，原 10，×4）
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
-Exploration,CondensePieces,1,招叶（2.0 落地 B6-12）：主教主持一次，树在本国领土落几处（占位；原「凝固理性一次几件」）
+Exploration,CondensePieces,1,招叶（2.0 落地 B6-12）：司祭以上主持一次（B10-5 放宽），树在本国领土落几处（占位；原「凝固理性一次几件」）
 Exploration,LeafCallBonusSites,1,招叶：本国点了禁 3「唤叶之仪」（能力 LeafCallingPlus）再多落几处
 Exploration,LeafCallBonusTier,1,招叶：点了禁 3 招来的那几处，挖出的叶子品级再高几档
 Exploration,Deadline,6,探索：差事的期限（年），走过去加和守卫打完（2.0 落地 B2-6 不再分章；原 3 章 × 2 年）

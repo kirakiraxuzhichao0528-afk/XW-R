@@ -173,7 +173,7 @@ namespace
 		return District && District->HasBuilding(Def.RequiredBuilding);
 	}
 
-	/** 招叶的主持（2.0 落地 B6-12）：这格楼里在工作的主教及以上（名单序第一个） */
+	/** 招叶的主持（2.0 落地 B6-12）：这格楼里在工作的司祭及以上（名单序第一个；B10-5 用户 11-11 定从主教放宽到司祭，解开「升主教要叶子、招叶要主教」的死结） */
 	FPersonHandle FindLeafHost(const FXWWorld& World, FDistrictHandle District)
 	{
 		const FDistrict* D = World.GetDistricts().Find(District);
@@ -181,7 +181,7 @@ namespace
 		for (FPersonHandle H : D->Workers)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && !P->IsMonster() && P->Rank >= ESequenceRank::Bishop && P->Rank < ESequenceRank::God) { return H; }
+			if (P && !P->IsMonster() && P->Rank >= ESequenceRank::Priest && P->Rank < ESequenceRank::God) { return H; }
 		}
 		return FPersonHandle();
 	}
@@ -196,7 +196,7 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
-		if (Def.ResultId == XWExploration::GetLeafCallResultId())   // 招叶（2.0 落地 B6-12）：主教主持，树在本国领土落几处、各给一张宝图；没有主持的人等着
+		if (Def.ResultId == XWExploration::GetLeafCallResultId())   // 招叶（2.0 落地 B6-12）：司祭以上主持（B10-5），树在本国领土落几处、各给一张宝图；没有主持的人等着
 		{
 			const FPersonHandle Host = FindLeafHost(World, District);
 			return Host.IsSet() && XWExploration::CallLeaves(World, City, Host) > 0;
@@ -237,7 +237,7 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
 
-	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要主教主持（B6-12）
+	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要司祭以上（B10-5）主持（B6-12）
 
 	for (const FActiveProject& Active : City->Projects)
 	{

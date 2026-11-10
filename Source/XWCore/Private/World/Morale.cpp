@@ -18,6 +18,7 @@
 #include "World/Errands.h"
 #include "World/MoveOrders.h"
 #include "World/Network.h"
+#include "World/Offices.h"
 #include "World/Serenity.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -349,7 +350,12 @@ EMoraleBreak CheckBottom(FXWWorld& World, FPersonHandle Person, bool bInBattle, 
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster() || !P->IsStanding() || GetBreak(World, Person) != EMoraleBreak::None) { return EMoraleBreak::None; }
 	if (bInBattle && World.Morale.Checked.Contains(Person)) { return EMoraleBreak::None; }
-	if (XWSerenity::GetPersonMorale(World, Person) > MP().BreakLine) { return EMoraleBreak::None; }
+	float LeaderBonus = 0.0f;   // 封君办差事，队里的人听他的：判崩溃时心气按 + 爵表的听令加成算（2.0 落地 B7-5，用户 11-11 定甲）
+	if (const FErrand* E = XWErrands::FindActiveOf(World, Person); E && E->Leader.IsSet() && E->Leader != Person)
+	{
+		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, E->Leader))) { LeaderBonus = Peer->ObedienceBonus; }
+	}
+	if (XWSerenity::GetPersonMorale(World, Person) + LeaderBonus > MP().BreakLine) { return EMoraleBreak::None; }
 	const int32 Turn = World.GetCurrentTurn();
 	if (bInBattle) { World.Morale.Checked.Add(Person, Turn); }
 	const float Roll = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : MoraleHash(Person.Index, Turn, bInBattle ? 1 : 2)) * 100.0f;   // 场景可固定（`OpRoll`）
