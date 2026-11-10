@@ -1,0 +1,10 @@
+# 五等爵（2.0 落地 B7-5，2026-11-11；D7-2b 第四节，名词矫正 H 批）。Rank 高到低 5 ~ 1；名字在文字表 Peerages.<Id>.Name（界面统一更新时加）
+# SharePct：从封地每座城的产出（金币 + 神性）拿几成，走城库、不碰国库（上交照旧）；金币进封君本人持有、神性进他的个人账
+# ObedienceBonus 办事时下面听令 +、MaxFiefs 封地上限（城）、ExecuteRespect 处死这一等爵的人本国人对王尊敬额外 −：这三列 B7-5 第二小步接读者
+# 封君至少是男爵（新封的给男爵）；数全是占位，比值 ≤ 1.5（C2-03）
+Id,Rank,SharePct,ObedienceBonus,MaxFiefs,ExecuteRespect
+Peer.Duke,5,25,10,3,10
+Peer.Marquis,4,20,8,3,8
+Peer.Count,3,15,6,2,0
+Peer.Viscount,2,12,5,1,0
+Peer.Baron,1,10,4,1,0

@@ -224,6 +224,7 @@ XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,WarGoal,WarGoal
 XWCore/Private/World/Projects.cpp,XWHoldings::Spend,Project,Project
 XWCore/Private/World/Regime.cpp,XWNetwork::SetLabel,RegimeAdopted,RegimeAdopted
 XWCore/Private/World/Relations.cpp,XWNetwork::Add,?,
+XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,FiefShare,FiefShare
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Graft,Graft
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Inherit,Inherit
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Loot,Loot

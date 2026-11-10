@@ -73,6 +73,8 @@ namespace
 	TArray<FOfficeGradeDef>& GradeRows() { static TArray<FOfficeGradeDef> A; return A; }
 	bool& OfficesLoaded() { static bool b = false; return b; }
 	bool& GradesLoaded() { static bool b = false; return b; }
+	TArray<FPeerageDef>& PeerRows() { static TArray<FPeerageDef> A; return A; }
+	bool& PeersLoaded() { static bool b = false; return b; }
 
 	void LoadOffices(TArray<FString>& OutErrors)
 	{
@@ -119,7 +121,31 @@ namespace
 	}
 
 	FXWDataTableRegistrar GOffices(TEXT("Offices"), [](TArray<FString>& OutErrors) { LoadOffices(OutErrors); });
+	void LoadPeerages(TArray<FString>& OutErrors)
+	{
+		TArray<FPeerageDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("Peerages.csv"), { TEXT("Id"), TEXT("Rank"), TEXT("SharePct"), TEXT("ObedienceBonus"), TEXT("MaxFiefs"), TEXT("ExecuteRespect") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FPeerageDef& D = Out.AddDefaulted_GetRef();
+				D.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Id"))));
+				D.Rank = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("Rank"))));
+				D.SharePct = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("SharePct"))));
+				D.ObedienceBonus = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("ObedienceBonus"))));
+				D.MaxFiefs = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("MaxFiefs"))));
+				D.ExecuteRespect = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("ExecuteRespect"))));
+				if (D.Rank < 1 || D.Rank > 5 || D.SharePct < 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" Rank must be 1~5, SharePct >= 0")); }
+			}
+		}
+		for (int32 R = 1; R <= 5; ++R) { if (!Out.ContainsByPredicate([R](const FPeerageDef& D) { return D.Rank == R; })) { OutErrors.Add(FString::Printf(TEXT("Peerages.csv: missing rank %d"), R)); } }
+		PeerRows() = MoveTemp(Out);
+		PeersLoaded() = true;
+	}
+
 	FXWDataTableRegistrar GGrades(TEXT("OfficeGrades"), [](TArray<FString>& OutErrors) { LoadGrades(OutErrors); });
+	FXWDataTableRegistrar GPeerages(TEXT("Peerages"), [](TArray<FString>& OutErrors) { LoadPeerages(OutErrors); });
 	FXWTextRefreshRegistrar GOfficeText([]() { for (FOfficeDef& D : OfficeRows()) { D.DisplayName = XWData::Text(TEXT("Offices"), D.Id.ToString(), TEXT("Name")); } });
 
 	// --- 小工具 ---
@@ -201,6 +227,7 @@ namespace
 
 	const FName FiefKind(TEXT("Fief"));
 	const FName FiefLordKind(TEXT("FiefLord"));
+	const FName PeerRankCounter(TEXT("PeerRank"));   // 爵（2.0 落地 B7-5）：封君 → 封地的计数，1 男 ~ 5 公
 
 	int32 FiefOf(const FXWWorld& World, FPersonHandle Lord)
 	{
@@ -252,6 +279,7 @@ namespace
 		DismissFrom(World, Lord, GovernorOffice, TEXT("Enfeoffed"));
 		const FNetNode Org = XWNetwork::CreateOrganization(World, FiefKind, XWText::Fmt(TEXT("Regime.FiefName"), TEXT("City"), FText::FromString(City->Name)), Lord);
 		XWNetwork::SetLabel(World, FNetNode::Of(Lord), FiefLordKind, Org, true, TEXT("Enfeoffed"));
+		if (XWNetwork::GetCount(World, FNetNode::Of(Lord), Org, PeerRankCounter) <= 0) { XWNetwork::AddCount(World, FNetNode::Of(Lord), Org, PeerRankCounter, 1); }   // 新封的给男爵（B7-5）
 		XWTerritory::SetControl(World, Org.Index, CityHandle, true, TEXT("Enfeoffed"));
 		MoveInto(World, Lord, CityHandle, City->Civilization, TEXT("Enfeoffed"));
 		return true;
@@ -734,6 +762,25 @@ bool EnfeoffTo(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Lord)
 	if (Old.IsSet() && Old != Lord) { DismissFrom(World, Old, GovernorOffice, TEXT("Enfeoffed")); }
 	XWGovernor::SetGovernor(World, CityHandle, Lord, TEXT("Enfeoffed"));
 	return true;
+}
+
+const FPeerageDef* FindPeerage(int32 Rank)
+{
+	if (!PeersLoaded()) { TArray<FString> E; LoadPeerages(E); XWData::LogErrors(TEXT("Peerages"), E); }
+	return PeerRows().FindByPredicate([Rank](const FPeerageDef& D) { return D.Rank == Rank; });
+}
+
+int32 GetPeerRank(const FXWWorld& World, FPersonHandle Person)
+{
+	const int32 Fief = FiefOf(World, Person);
+	if (Fief == INDEX_NONE) { return 0; }
+	return FMath::Clamp(XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter), 1, 5);   // 承袭来的没记数：至少男爵
+}
+
+FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City)
+{
+	const int32 Fief = FiefOfCity(World, City);
+	return Fief != INDEX_NONE ? LordOf(World, Fief) : FPersonHandle();
 }
 
 bool IsFiefSeat(const FXWWorld& World, FCityHandle CityHandle)

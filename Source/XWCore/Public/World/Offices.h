@@ -79,6 +79,17 @@ struct FOfficeDef
 	static constexpr int32 SeatsPerCiv = -2;
 };
 
+/** 五等爵（`Peerages.csv`，2.0 落地 B7-5） */
+struct FPeerageDef
+{
+	FName Id;
+	int32 Rank = 1;
+	float SharePct = 10.0f;
+	float ObedienceBonus = 0.0f;
+	int32 MaxFiefs = 1;
+	float ExecuteRespect = 0.0f;
+};
+
 /** 品级俸（`OfficeGrades.csv`，每年） */
 struct FOfficeGradeDef
 {
@@ -152,6 +163,12 @@ namespace XWOffices
 	XWCORE_API bool EnfeoffTo(FXWWorld& World, FCityHandle City, FPersonHandle Lord);
 	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
 	XWCORE_API bool IsFiefSeat(const FXWWorld& World, FCityHandle City);
+	/** 爵表的一等（1 男 ~ 5 公）；没有返回空 */
+	XWCORE_API const FPeerageDef* FindPeerage(int32 Rank);
+	/** 他的爵（关系网络计数「PeerRank」，封君 → 他的封地）；有封地没记数的算男爵；没封地 0 */
+	XWCORE_API int32 GetPeerRank(const FXWWorld& World, FPersonHandle Person);
+	/** 这座城所在封地的封君；不在封地里返回空 */
+	XWCORE_API FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City);
 
 	/** 王位怎么接（主信的神的途径表 `Succession`）：Hereditary · Abdication · Election · Divine · Protagonist；没有主神照选举 */
 	XWCORE_API FName GetSuccessionRule(const FXWWorld& World, FCivilizationHandle Civ);

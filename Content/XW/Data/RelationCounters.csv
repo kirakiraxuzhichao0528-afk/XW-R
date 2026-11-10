@@ -18,6 +18,7 @@ FirstOffice,Person,Civilization
 ConsulYears,Person,Civilization
 Arrears,Person,City
 Remission,City,Civilization
+PeerRank,Person,Organization
 LoverYears,Person,Person
 ComradeYears,Person,Person
 Fling,Person,Person

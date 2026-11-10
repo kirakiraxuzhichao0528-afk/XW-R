@@ -342,6 +342,19 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 		if (P.CitizenWage > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(H), EYieldType::Gold, P.CitizenWage, TEXT("Wage")); }
 	}
 
+	// ①c 封地分成（2.0 落地 B7-5）：封君从这座城的产出拿爵表那几成（金币进本人持有、神性进他的个人账），走城库、不碰国库；王自己的不算
+	if (const FPersonHandle Lord = XWOffices::GetFiefLord(World, CityHandle); Lord.IsSet() && Lord != King)
+	{
+		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, Lord)))
+		{
+			for (const EYieldType Y : { EYieldType::Gold, EYieldType::Divinity })
+			{
+				const float Share = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
+				if (Share > 0.0f && XWHoldings::Get(World, Purse, Y) >= Share) { XWHoldings::Transfer(World, Purse, Y == EYieldType::Gold ? FHolder::OfPerson(Lord) : FHolder::AccountOf(Lord), Y, Share, TEXT("FiefShare")); }
+			}
+		}
+	}
+
 	// ② 上交（首都以外，交得上的时候）：比例 × 本回合产出；城主截留一份、贪一份（L4-2、L4-4）
 	FCityRevenue& R = Ledger(World, CityHandle);
 	if (!City->bIsCapital && !IsCutOff(World, CityHandle))
