@@ -100,6 +100,8 @@ namespace XWMarket
 	XWCORE_API void InvalidateListedCache();
 	/** 只作废这一城的（在集市买只动挂着那件的城与买家本国的首都：首都库的件、给晋升留件看买家身上带的；L9c 货物流通收拢的性能修） */
 	XWCORE_API void InvalidateListedCacheOf(FCityHandle City);
+	/** 挂单缓存的版本：开了缓存作用域时每次作废（全部或一城）都变；没开返回 INDEX_NONE（调用方别缓存）。别处按它缓存挂单算出来的东西（2.0 落地 B10 性能） */
+	XWCORE_API int32 GetListedCacheStamp();
 	/** 这件在这座城的集市卖给他多少金币（不能卖返回 −1） */
 	XWCORE_API float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPersonHandle Buyer);
 	/** 他身上这件卖给这座城得多少金币 */

@@ -898,6 +898,36 @@ namespace
 	 * 性能（L9c 货物流通收拢，用户叫停 b50l 后改）：适性倍数按装备种类每人只算一次（同一种装备倍数一样），先按「加值 × 倍数」从高往低排，
 	 * 价钱与买得成买不成只从最好的往下查到第一件成的——挑出来的和原来逐件比一样（同值取先挂的）
 	 */
+	/** 一座城挂着的某一格装备：句柄、种类、底子值（不看人）。挂单缓存开着时按它的版本缓存，作废就重算（2.0 落地 B10：b10b 第 750 回合 BestBuyable 每次 0.43 毫秒） */
+	struct FListedGear { FItemHandle Item; FName DefId; float Base = 0.0f; };
+	const TArray<FListedGear>& ListedGearOf(const FXWWorld& World, FCityHandle City, EEquipSlot Slot)
+	{
+		struct FGearCache { int32 Stamp = INDEX_NONE; TMap<TTuple<FCityHandle, uint8>, TArray<FListedGear>> Lists; };
+		static FGearCache Cache;
+		static TArray<FListedGear> Scratch;
+		auto Build = [&World, City, Slot](TArray<FListedGear>& Out)
+		{
+			Out.Reset();
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, City, Listed);
+			for (FItemHandle Item : Listed)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
+				if (!Def || Def->Slot != Slot) { continue; }
+				Out.Add({ Item, It->DefId, EquipValue(World, Item) });
+			}
+		};
+		const int32 Stamp = XWMarket::GetListedCacheStamp();
+		if (Stamp == INDEX_NONE) { Build(Scratch); return Scratch; }   // 没开挂单缓存：照旧每次现算
+		if (Cache.Stamp != Stamp) { Cache.Lists.Reset(); Cache.Stamp = Stamp; }
+		const TTuple<FCityHandle, uint8> Key(City, (uint8)Slot);
+		if (const TArray<FListedGear>* Got = Cache.Lists.Find(Key)) { return *Got; }
+		TArray<FListedGear>& Out = Cache.Lists.Add(Key);
+		Build(Out);
+		return Out;
+	}
+
 	FItemHandle BestBuyable(const FXWWorld& World, FPersonHandle H, EEquipSlot Slot, float* OutPrice = nullptr, float TimesOverride = -1.0f)
 	{
 		XW_DIAG_SCOPE("BestBuyable");   // 性能取样（L9c 货物流通收拢）
@@ -912,17 +942,12 @@ namespace
 		TMap<FName, float> MultByDef;
 		for (FCityHandle City : Markets)
 		{
-			TArray<FItemHandle> Listed;
-			XWMarket::GetListed(World, City, Listed);
-			for (FItemHandle Item : Listed)
+			for (const FListedGear& G : ListedGearOf(World, City, Slot))   // 这座城挂着的这一格装备与底子值（随挂单缓存一起作废，2.0 落地 B10 性能）
 			{
-				const FItemInstance* It = World.Items.Find(Item);
-				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
-				if (!Def || Def->Slot != Slot) { continue; }
-				float* M = MultByDef.Find(It->DefId);
-				if (!M) { M = &MultByDef.Add(It->DefId, XWAptitude::GetGearMultiplier(World, H, *It)); }
-				const float Value = EquipValue(World, Item) * *M;
-				if (Value > 0.0f) { Cands.Add({ Item, City, Value }); }
+				float* M = MultByDef.Find(G.DefId);
+				if (!M) { M = &MultByDef.Add(G.DefId, XWAptitude::GetGearMultiplier(World, H, *World.Items.Find(G.Item))); }
+				const float Value = G.Base * *M;
+				if (Value > 0.0f) { Cands.Add({ G.Item, City, Value }); }
 			}
 		}
 		Cands.StableSort([](const FCand& A, const FCand& B) { return A.Value > B.Value; });

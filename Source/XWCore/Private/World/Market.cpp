@@ -89,11 +89,12 @@ void SetHoldBack(FHoldBack Fn) { HoldBack() = Fn; }
 namespace
 {
 	TMap<FCityHandle, TArray<FItemHandle>>*& ListedCache() { static TMap<FCityHandle, TArray<FItemHandle>>* Cache = nullptr; return Cache; }
+	int32& ListedStamp() { static int32 Stamp = 0; return Stamp; }
 }
 
 FListedCacheScope::FListedCacheScope()
 {
-	if (!ListedCache()) { ListedCache() = &Cache; bOwner = true; }   // 套着开只认最外层
+	if (!ListedCache()) { ListedCache() = &Cache; bOwner = true; ++ListedStamp(); }   // 套着开只认最外层；新开一层换版本
 }
 
 FListedCacheScope::~FListedCacheScope()
@@ -103,12 +104,17 @@ FListedCacheScope::~FListedCacheScope()
 
 void InvalidateListedCache()
 {
-	if (ListedCache()) { ListedCache()->Reset(); }
+	if (ListedCache()) { ListedCache()->Reset(); ++ListedStamp(); }
 }
 
 void InvalidateListedCacheOf(FCityHandle City)
 {
-	if (ListedCache()) { ListedCache()->Remove(City); }
+	if (ListedCache()) { ListedCache()->Remove(City); ++ListedStamp(); }
+}
+
+int32 GetListedCacheStamp()
+{
+	return ListedCache() ? ListedStamp() : INDEX_NONE;
 }
 
 FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person)
