@@ -169,7 +169,9 @@ void TickYear(FXWWorld& World)
 	if (!IsCaged(World) || Params().LeakDivinity <= 0.0f) { return; }
 	const FPersonHandle Hero = World.GetProtagonist();
 	if (!World.GetEntities().FindPerson(Hero)) { return; }
-	XWHoldings::Earn(World, FHolder::AccountOf(Hero), EYieldType::Divinity, Params().LeakDivinity, TEXT("AdamLeak"));
+	const FPerson* HeroP = World.GetEntities().FindPerson(Hero);
+	if (!HeroP || !HeroP->Civilization.IsSet()) { return; }
+	XWHoldings::Earn(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity, Params().LeakDivinity, TEXT("AdamLeak"));   // 进主角那一国的国库（权能花国库，用户 11-11）
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Hero);
 }
 

@@ -240,7 +240,8 @@ EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, co
 		Seen.Add(P);
 		if (!World.GetMovementParamsFor(P).bFlying) { return EGodWarResult::CannotFly; }
 	}
-	if (XWHoldings::Get(World, FHolder::AccountOf(Hero), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }
+	const FPerson* HeroP = World.GetEntities().FindPerson(Hero);
+	if (!HeroP || XWHoldings::Get(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }   // 花本国国库（用户 11-11）
 	if (XWExploration::PickFreeArena(World) == INDEX_NONE) { return EGodWarResult::NoArena; }
 	return EGodWarResult::Ok;
 }
@@ -256,7 +257,7 @@ EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TA
 	W.Since = World.GetCurrentTurn();
 	W.Unit = XWMonsters::Spawn(World, TEXT("Monster.Outer.Shub"), W.Arena);
 	if (!W.Unit.IsSet()) { return EGodWarResult::NoArena; }
-	XWHoldings::Spend(World, FHolder::AccountOf(World.GetProtagonist()), EYieldType::Divinity, XWParams::Get<FExpeditionParams>().ShubCost, TEXT("ShubExpedition"));
+	XWHoldings::Spend(World, FHolder::Treasury(World.GetEntities().FindPerson(World.GetProtagonist())->Civilization), EYieldType::Divinity, XWParams::Get<FExpeditionParams>().ShubCost, TEXT("ShubExpedition"));
 	for (FPersonHandle H : Team)
 	{
 		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }

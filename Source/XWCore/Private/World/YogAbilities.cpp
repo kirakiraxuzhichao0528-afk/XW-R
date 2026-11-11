@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogAbilities.h"
+#include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Holdings.h"
 
@@ -288,6 +289,12 @@ namespace { XWYogAbilities::FPowerListener& PowerListener() { static XWYogAbilit
 
 void SetPowerListener(FPowerListener Listener) { PowerListener() = Listener; }
 
+FHolder PurseOf(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	return P && P->Civilization.IsSet() ? FHolder::Treasury(P->Civilization) : FHolder();   // 权能花本国国库（首都的库）的神性（用户 11-11）
+}
+
 float GetCost(const FXWWorld& World, EYogAbility Ability)
 {
 	const FYogAbilityDef* D = Find(Ability);
@@ -327,7 +334,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return D && D->Owner == EYogAbilityOwner::Adam && !D->bLater ? Fail(TEXT("YogNotLent"), TEXT("Yog.NotLent")) : Fail(TEXT("YogLocked"), TEXT("Yog.Later"));
 	}
 	if (const int32 Left = GetCooldownLeft(World, A); Left > 0) { return Make(false, TEXT("YogCooldown"), XWText::Fmt(TEXT("Yog.Cooldown"), TEXT("Turns"), XWText::Int(Left))); }
-	if (const float Cost = GetCost(World, A); Cost > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < Cost)   // 花主角个人账的神性（B0-8；加价 C2）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f && XWHoldings::Get(World, PurseOf(World, C.Issuer), EYieldType::Divinity) < Cost)   // 花主角个人账的神性（B0-8；加价 C2）
 	{
 		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(Cost)));
 	}
@@ -372,7 +379,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	if (!D) { return Fail(TEXT("BadVerb"), TEXT("Command.BadVerb")); }
 	FWorldYogAbilities& S = World.YogAbilities;
 	FCommandResult R = Ok();
-	if (const float Cost = GetCost(World, A); Cost > 0.0f) { XWHoldings::Spend(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity, Cost, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8；加价 C2）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f) { XWHoldings::Spend(World, PurseOf(World, C.Issuer), EYieldType::Divinity, Cost, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8；加价 C2）
 	if (D->bEscalate)   // 加价的计数（看这个人、现身共用）
 	{
 		if (S.EscalateTurn != World.GetCurrentTurn()) { S.EscalateTurn = World.GetCurrentTurn(); S.EscalateUses = 0; }
@@ -501,6 +508,9 @@ bool TickUnseal(FXWWorld& World)
 	});
 	if (!bOtherQuasi) { return false; }
 	P->bSkillsSealed = false;
+	// 解开时身上的神性上限与当前神性一次给满到准神的满额（准神的凝聚天花板；用户 11-11）
+	P->DivinityCap = FMath::Max(P->DivinityCap, GetCondenseCeiling(ESequenceRank::QuasiGod));
+	P->BoundReason = FMath::Max(P->BoundReason, P->DivinityCap);
 	// 解开就马上有（汇总第 14 条甲）：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
 	const FName Pathway = World.GetPathwayOf(HeroHandle);
 	const FName GodSkill = XWSequence::PickGodSkillFor(World, HeroHandle, Pathway);

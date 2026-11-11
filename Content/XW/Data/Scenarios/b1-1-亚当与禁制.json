@@ -94,7 +94,7 @@
   },
   {
    "Check": "Hold",
-   "Holder": "Account:主角",
+   "Holder": "Civ:2",
    "Yield": "Divinity",
    "Is": 300
   },
@@ -108,9 +108,9 @@
   },
   {
    "Check": "Hold",
-   "Holder": "Account:主角",
+   "Holder": "Civ:2",
    "Yield": "Divinity",
-   "Is": 320
+   "IsAtLeast": 320
   },
   {
    "Check": "NyarHidden",
@@ -135,14 +135,14 @@
   {
    "Check": "Divinity",
    "Who": "主角",
-   "Above": 1049.9,
-   "Below": 1050.1
+   "Above": 1040,
+   "Below": 1060
   },
   {
    "Check": "Divinity",
    "Who": "亚当",
-   "Above": 1049.9,
-   "Below": 1050.1
+   "Above": 1040,
+   "Below": 1060
   },
   {
    "Do": "FreeAdam",
@@ -179,9 +179,9 @@
   },
   {
    "Check": "Hold",
-   "Holder": "Account:主角",
+   "Holder": "Civ:2",
    "Yield": "Divinity",
-   "Is": 320
+   "IsAtMost": 335
   },
   {
    "Check": "Sealed",

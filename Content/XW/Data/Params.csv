@@ -482,7 +482,7 @@ StarBattle,FightYearsMax,2,神战打满几年没打下就撤回地上（同神�
 StarBattle,AIJoinRadius,12,别国照规则兜底组队打外神：神落在离本国城几格以内才派（汇总第 36 条）
 StarBattle,AIPowerRatio,1.2,别国照规则兜底组队：编队的血（神性）合计到神那只单位的血 × 这个数才上去
 StarBattle,ReturnRadius,3,神战打完，带子里的人放回神落地那一格几格以内
-Expedition,ShubCost,4000,远征莎布花主角个人账多少神性（占位，比一次大招多一倍；B9-9）
+Expedition,ShubCost,4000,远征莎布花本国国库多少神性（用户 11-11 由个人账改国库）（占位，比一次大招多一倍；B9-9）
 Expedition,MaxTeam,8,远征莎布穿门的编队最多几人
 Expedition,RequireAdamAndYog,1,编队里必须有亚当（血脉牵引）和主角（开门）：1 = 两人都得在（用户 11-08 照甲）
 Ultimate,MaddenDeathPct,50,黄印：范围里几成的人自相残杀而死（百分数），其余恐惧到顶（B9-7，占位）
@@ -643,7 +643,7 @@ Oracle,RespectExpired,4,到期：本国人对王尊敬 −
 Oracle,DispleasureExpired,25,到期：犹格对主角的不满 +（满了照旧反噬；占位）
 Oracle,DivinityPerTier,40,消卡的奖励：神性 = 这个 × 世界时代档（1 ~ 4），从犹格身上扣、进国库，受犹格一年送神性的额度限制（新道具奖励 C1-8 没做）
 Oracle,AutopilotEdictBoost,3,托管临世挑敕令时，神谕牌上对得上的那几道权重乘这个（2.0 落地 C1-10；占位）
-Adam,LeakDivinity,20,亚当在囚时每年往主角个人账透多少神性（2.0 落地 B1-8，占位）
+Adam,LeakDivinity,20,亚当在囚时每年往主角那一国国库透多少神性（用户 11-11 由个人账改国库）（2.0 落地 B1-8，占位）
 Adam,RescueShare,0.5,主角神性掉到 0 时亚当灌回主角神性上限的几成（从亚当自己的神性里出；B1-8，占位）
 Adam,RescueCooldown,10,亚当救过主角一次以后过几年才能再救（B1-8，占位）
 Adam,GuardianCount,2,看守亚当囚笼的天使几位（世界构造第 1 层收尾：两位真的天使）
@@ -661,7 +661,7 @@ Nyar,TenseGrievance,40,奈亚附身：挑王时两国之间的怨到这么多才
 Nyar,HatredAdd,60,奈亚附身：附身那年宿主的国对那一国记的怨（走开战理由「恨」，线 60）
 Pathway,HomeYieldBonus,1,各神的地形特色：在偏爱的地形工作时 Pathways.csv 的 YieldBonus 那种产出加多少（2.0 落地 B2-11，占位）
 Pathway,HomeDisasterDamagePct,-50,各神的地形特色：主信这位神的国的城，DisasterHalf 那种灾害的损失改多少（百分点；-50 = 减半，2.0 落地 B2-13；现在只有洪水，地震火山火灾随 B5）
-YogAbilities,StartDivinity,300,开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）
+YogAbilities,StartDivinity,300,开局给犹格之国国库一笔神性（用户 11-11：权能花国库，原来进主角个人账）；原文：开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）
 YogAbilities,PresenceRadius,3,权能「无所不知」那一片的半径（格；2.0 落地 B1-6，占位）
 YogAbilities,PresenceGaze,10,权能「无处不在」真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 +（2.0 落地 B1-6：有人看见；占位）
 YogAbilities,EscalateCap,4,加价（2.0 落地 C2，汇总第 45 条）：看这个人、现身同一回合第一次不花，第 n 次花表里的神性 × n 与这个两者取小

@@ -20,7 +20,7 @@ Yog.AlreadyThere,你已经在那里了
 Yog.InBattle,交战中不能离开
 Yog.NoLanding,那里没有落脚的地方
 Yog.Cooldown,冷却剩余 {Turns} 年
-Yog.NoDivinity,个人账上的神性不够（要 {Need}）
+Yog.NoDivinity,国库神性不足（要 {Need}）
 Yog.Later,暂未开放
 Yog.NoPerson,没有该人物
 Yog.PanelAlreadyOpen,今年已对此人用过万子同感

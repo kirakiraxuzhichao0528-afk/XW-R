@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Ultimates.h"
+#include "World/Holdings.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -364,7 +365,7 @@ EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, i
 		if (!Whole(Tile)) { return EUltimateResult::BadTile; }
 		if (!World.GetGrid().IsValidIndex(Target) || !Whole(Target) || World.GetGrid().GetDistance(Tile, Target) <= 2 * D->Radius) { return EUltimateResult::BadTarget; }
 	}
-	if (X->DivinityCap < D->Cost) { return EUltimateResult::NoDivinity; }
+	if (!X->Civilization.IsSet() || XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) < D->Cost) { return EUltimateResult::NoDivinity; }   // 花本国国库（用户 11-11；原来扣身上的神性上限）
 	return EUltimateResult::Ok;
 }
 
@@ -374,8 +375,7 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	if (R != EUltimateResult::Ok) { return R; }
 	const FUltimateDef& D = *FindForPath(World.GetPathwayOf(Caster));
 	FPerson* X = World.GetEntities().FindPerson(Caster);
-	X->DivinityCap = FMath::Max(0.0f, X->DivinityCap - D.Cost);   // 扣上限：靠凝聚慢慢回（用户 11-08 照甲）
-	X->BoundReason = FMath::Min(X->BoundReason, X->DivinityCap);
+	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库（用户 11-11；原来扣身上的神性上限）
 	if (D.bMythic) { X->bMythicFormActive = true; World.Ultimates.Mythic.AddUnique(Caster); }
 	const FCivilizationHandle Civ = X->Civilization;
 	const FString Name = X->Name;

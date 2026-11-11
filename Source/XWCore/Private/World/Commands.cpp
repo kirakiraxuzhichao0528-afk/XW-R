@@ -344,10 +344,10 @@ namespace
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
 	/** 大招（2.0 落地 B9-7）的结果 → 指令结果 */
-	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(TEXT("Command.UltimateRefused"))); }
+	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(R == EUltimateResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.UltimateRefused"))); }   // 国库神性不足（用户 11-11）
 
 	/** 神战（2.0 落地 B9-5）的结果 → 指令结果（码 = 英文 Id） */
-	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(TEXT("Command.GodWarRefused"))); }
+	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(R == EGodWarResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.GodWarRefused"))); }   // 国库神性不足（用户 11-11）
 
 	/** 国策（L3d-2）的结果 → 指令结果（码 = 英文 Id） */
 	FCommandResult FromPolicy(EPolicyResult R) { return R == EPolicyResult::Ok ? Ok() : Fail(GetPolicyResultId(R), GetPolicyResultName(R)); }

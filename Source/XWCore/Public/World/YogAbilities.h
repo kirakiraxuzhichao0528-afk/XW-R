@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/Holdings.h"
 #include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Network.h"
@@ -17,7 +18,7 @@ struct FCommandResult;
  * 主角的权能（2.0 落地 B1-6、B1-7；总纲「门之钥途径的权能」，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）
  * ============================================================================
  *
- * 主角开局就是门之钥准神，权能开局全有，用一次花主角个人账的神性（`YogAbilities.csv` 的 `Divinity`，B0-8）：
+ * 主角开局就是门之钥准神，权能开局全有，用一次花本国国库（首都的库）的神性（`YogAbilities.csv` 的 `Divinity`；用户 11-11 由个人账改国库）：
  *   无所不知  看有本国臣子的那一格：这一年那一片全开视野，那里的人面板全开、看得到心声（只是视角，不动世界）
  *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他；那里的人知道是主角，敬或怕，C2-5），能被刺杀；小空间没做
  *   看这个人  （无所不知的一种，C2-4）点一个人：这一年他的面板全开、看得到心声；和现身共用加价：同一回合第一次不花，之后每次加价、封顶
@@ -144,6 +145,8 @@ namespace XWYogAbilities
 	/** 主角用了一种权能时通知（神谕牌登记：Power: 那几项，C2）：权能 Id 照神谕项表写的（LookPerson、Appear） */
 	using FPowerListener = void (*)(FXWWorld& World, FName Power);
 	XWCORE_API void SetPowerListener(FPowerListener Listener);
+	/** 权能从哪付：本国国库（用户 11-11） */
+	XWCORE_API FHolder PurseOf(const FXWWorld& World, FPersonHandle Person);
 	/** 现在用一次要花多少神性（加价的算上这一回合用过几次；C2） */
 	XWCORE_API float GetCost(const FXWWorld& World, EYogAbility Ability);
 
