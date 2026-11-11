@@ -895,3 +895,9 @@ Memo.Retire.Said,{Speaker}年老告退，求王念他多年辛劳。
 Memo.GraftLead.Said,{Speaker}告{Target}：巡查查实他有意瞒报，怕有贪墨。
 Memo.PressureFollowup.Said,{Speaker}请示：{Civ}又来施压，应还是不应，请王定夺。
 Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，派不派人去闯。
+# 呈册（2.0 落地 C1-4）
+Case.Brief.Said,{Speaker}呈：{Kind}一卷，共{Count}本，{Owner}负责，建议{Suggest}。
+Case.Brief.Said.Unowned,{Speaker}呈：{Kind}一卷，共{Count}本，无人负责，建议{Suggest}。
+Case.Suggest.Act.Approve,照所请准了
+Case.Suggest.Act.Delegate,交负责的人办
+Case.Suggest.Act.Ignore,不必理会

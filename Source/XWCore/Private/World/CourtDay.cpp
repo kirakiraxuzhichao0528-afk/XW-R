@@ -3,6 +3,7 @@
 #include "World/CourtDay.h"
 
 #include "Core/XWData.h"
+#include "World/Cases.h"
 #include "World/Institutions.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
@@ -101,6 +102,7 @@ bool Begin(FXWWorld& World)
 	World.Court.Segment = 0;
 	World.Court.EdictsUsed = 0;
 	World.Court.SummonsUsed = 0;
+	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册（C1-4）
 	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d opens (year %d)"), C.CourtNo, C.Year);
 	return true;
 }

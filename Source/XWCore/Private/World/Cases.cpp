@@ -6,6 +6,7 @@
 #include "Core/XWParams.h"
 #include "World/CourtDay.h"
 #include "World/Documents.h"
+#include "World/Authority.h"
 #include "World/Governor.h"
 #include "World/Memorials.h"
 #include "World/Offices.h"
@@ -206,6 +207,74 @@ int32 File(FXWWorld& World, FMemorial& M, int32 Ref)
 void GetOpen(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCase*>& Out)
 {
 	for (const FDocCase& C : World.Documents.Cases) { if (C.IsOpen() && C.Civ == Civ) { Out.Add(&C); } }
+}
+
+namespace
+{
+	/** 诉求的急缓（数小的在前）：告人、要钱要人、定夺、求情、自保、邀功、试探、知悉 */
+	int32 AskRank(const FDocCase& C)
+	{
+		static const TCHAR* Order[] = { TEXT("Ask.Accuse"), TEXT("Ask.Resources"), TEXT("Ask.Decide"), TEXT("Ask.Plead"), TEXT("Ask.SelfGuard"), TEXT("Ask.Credit"), TEXT("Ask.Probe"), TEXT("Ask.Inform") };
+		for (int32 I = 0; I < UE_ARRAY_COUNT(Order); ++I) { if (C.Asks.Contains(FName(Order[I]))) { return I; } }
+		return UE_ARRAY_COUNT(Order);
+	}
+
+	bool BookBefore(const FDocCase& A, const FDocCase& B)
+	{
+		if (A.bSudden != B.bSudden) { return A.bSudden; }
+		const int32 RA = AskRank(A), RB = AskRank(B);
+		if (RA != RB) { return RA < RB; }
+		if (A.Memorials.Num() != B.Memorials.Num()) { return A.Memorials.Num() > B.Memorials.Num(); }
+		return A.Thread < B.Thread;
+	}
+
+	/** 他心里的王（同奏章的意愿：恩 + 0.5 威 − 恨，不算名分） */
+	float Will(const FXWWorld& World, FPersonHandle Who, FPersonHandle King)
+	{
+		const FKingRegard R = XWAuthority::GetRegard(World, Who, King);
+		return R.Grace + 0.5f * R.Dread - R.Hate;
+	}
+}
+
+void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FPersonHandle King = World.GetRulerOf(Civ);
+	const FPersonHandle Chamberlain = XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain"));
+	for (FDocCase& C : World.Documents.Cases)
+	{
+		if (!C.IsOpen() || C.Civ != Civ) { continue; }
+		C.Owner = ResolveOwner(World, C);
+		bool bProposal = false;
+		for (int32 Id : C.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id); M && M->Proposal.IsSet()) { bProposal = true; } }
+		C.Suggest = bProposal ? FName(TEXT("Act.Approve")) : C.Owner.IsSet() ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Ignore"));
+		// 压下：牵连宫务大臣自己、他又不向着王
+		C.bWithheld = Chamberlain.IsSet() && Chamberlain != King && C.Subject == FNetNode::Of(Chamberlain) && Will(World, Chamberlain, King) < 0.0f;
+		if (C.bWithheld || !Chamberlain.IsSet() || Chamberlain == King) { continue; }
+		// 宫务大臣写一段：几本、负责的是谁、建议怎么办
+		FDocument Doc;
+		Doc.Kind = TEXT("CaseBrief");
+		Doc.Speaker = FNetNode::Of(Chamberlain);
+		Doc.Audience.Add(FNetNode::Of(King));
+		Doc.Thread = C.Thread;
+		FDocFact Fact;
+		Fact.Key = TEXT("Count");
+		Fact.About = FNetNode::Of(Chamberlain);
+		Fact.TrueValue = Fact.StatedValue = (float)C.Memorials.Num();
+		Doc.Facts.Add(Fact);
+		Doc.Said.Source = EWordingSource::Template;
+		Doc.Said.Key = C.Owner.IsSet() ? FName(TEXT("Case.Brief.Said")) : FName(TEXT("Case.Brief.Said.Unowned"));
+		FDocArg Kind; Kind.Name = TEXT("Kind"); Kind.Kind = FDocArg::EKind::TextKey; Kind.Key = FName(*FString::Printf(TEXT("CaseKinds.%s.Name"), *C.Kind.ToString()));
+		FDocArg Owner; Owner.Name = TEXT("Owner"); Owner.Kind = FDocArg::EKind::Node; Owner.Node = FNetNode::Of(C.Owner);
+		FDocArg Act; Act.Name = TEXT("Suggest"); Act.Kind = FDocArg::EKind::TextKey; Act.Key = FName(*FString::Printf(TEXT("Case.Suggest.%s"), *C.Suggest.ToString()));
+		Doc.Said.Args = { Kind, Owner, Act };
+		C.Brief = XWDocs::Write(World, MoveTemp(Doc));
+	}
+}
+
+void GetBook(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCase*>& Out)
+{
+	for (const FDocCase& C : World.Documents.Cases) { if (C.IsOpen() && C.Civ == Civ && !C.bWithheld) { Out.Add(&C); } }
+	Out.StableSort([](const FDocCase& A, const FDocCase& B) { return BookBefore(A, B); });
 }
 
 } // namespace XWCases

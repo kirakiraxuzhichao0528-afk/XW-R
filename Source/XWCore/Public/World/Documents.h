@@ -173,6 +173,10 @@ struct FDocCase
 	/** 处理了：走向（`CaseActions.csv` 或诉求的默认走向）、哪回合 */
 	FName Outcome;
 	int32 ClosedTurn = INDEX_NONE;
+	/** 呈册（C1-4）：负责人建议的去向、宫务大臣写的那一段（文书 Id）、宫务大臣压下了没进册 */
+	FName Suggest;
+	int32 Brief = INDEX_NONE;
+	bool bWithheld = false;
 
 	bool IsOpen() const { return Status == ECaseStatus::Open; }
 
@@ -181,6 +185,7 @@ struct FDocCase
 		uint8 Status = (uint8)C.Status;
 		Ar << C.Thread << C.Civ << C.Kind << C.Subject << C.SubjectRef << C.SubjectKey << C.Asks << C.Owner << C.Memorials;
 		Ar << C.bSudden << C.Court << C.OpenedTurn << Status << C.Outcome << C.ClosedTurn;
+		Ar << C.Suggest << C.Brief << C.bWithheld;
 		C.Status = (ECaseStatus)Status;
 		return Ar;
 	}
