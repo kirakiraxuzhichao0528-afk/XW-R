@@ -60,6 +60,7 @@ XWCore/Private/World/EdictActions.cpp,AddFrom,?,
 XWCore/Private/World/EdictActions.cpp,AddFrom,Contempt,Disgraced
 XWCore/Private/World/EdictActions.cpp,AddFrom,Fear,DefianceUnpunished
 XWCore/Private/World/EdictActions.cpp,AddFrom,Fear,Demoted
+XWCore/Private/World/EdictActions.cpp,AddFrom,Fear,Dismissed
 XWCore/Private/World/EdictActions.cpp,AddFrom,Fear,Executed
 XWCore/Private/World/EdictActions.cpp,AddFrom,Hatred,FavorEnvy
 XWCore/Private/World/EdictActions.cpp,AddFrom,Hatred,RewardEnvy

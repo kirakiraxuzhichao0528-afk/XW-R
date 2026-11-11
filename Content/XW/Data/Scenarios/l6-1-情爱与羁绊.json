@@ -129,6 +129,7 @@
   {"Check": "Obey", "Who": "阿女", "Verb": "IssueEdict", "Id": "Honeytrap", "Answer": "Refuse", "Reason": "Vengeance"},
   {"Do": "Light", "Civ": 2, "Stars": ["Star.Inst.Chapel", "Star.LordsOath", "Star.Inst.Chancellery"]},
   {"Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100},
+  { "Do": "Court" },
   {"Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Summon", "Target": "阿二", "Expect": "Ok"},
   {"Check": "Count", "From": "阿二", "To": "主角", "Counter": "Attended", "Is": 1},
   {"Check": "Net", "From": "阿二", "Kind": "Affection", "To": "主角", "AtLeast": 3},

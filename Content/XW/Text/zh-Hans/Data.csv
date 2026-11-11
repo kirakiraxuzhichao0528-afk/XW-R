@@ -1057,6 +1057,7 @@ Edicts.GrantAppeasement.Name,赐理性之叶
 Edicts.Favor.Name,恩宠
 Edicts.Unfavor.Name,收回恩宠
 Edicts.Demote.Name,降职
+Edicts.Dismiss.Name,罢官
 Edicts.Execute.Name,处死
 Edicts.ArrangeMarriage.Name,赐婚
 Edicts.Appoint.Name,任命
@@ -1064,6 +1065,7 @@ Edicts.AppointOffice.Name,任命御前重臣与监察官
 Edicts.EnactPolicy.Name,立国策
 Edicts.RevokePolicy.Name,撤国策
 Edicts.Amnesty.Name,大赦
+Edicts.Celebrate.Name,庆功
 Edicts.ChangeEra.Name,立新纪年
 Edicts.DeclareWar.Name,宣战
 Edicts.SurpriseWar.Name,突袭

@@ -430,6 +430,9 @@ Edicts,MediateGratitude,3,调解：双方对王感恩加多少
 Edicts,TeamRefuseLine,40,派队的敕令：同伴对领队的恨（怨恨 2.0 落地 B4-4 并进恨）到这么多就不肯同队（规则兜底挑同伴读同一条）（L9c-E1 从代码挪来，数不变）
 Edicts,BefriendOpinionLine,60,谋划「交好」：目标国对本国的关系值到这么多算成（L9c-E1 从代码挪来，数不变）
 Edicts,CourtUses,3,一次临世能下几道敕令（汇总第 41 条：三种三次不变；只算犹格之国王自己定内容的，准了的提议、交办、指派不算；2.0 落地 C1-6）
+Edicts,CelebrateRespect,2,庆功：本国人对王尊敬 +（2.0 落地 C1-6；占位）
+Edicts,SummonsPerCourt,2,召见：一次临世能召见几次（不占敕令次数；2.0 落地 C1-7，C1 问 1 按推荐）
+Edicts,SummonsPerYear,2,召见：两次临世之间每年为突发的事能召见几位，只能召见那几卷突发案的负责人、递的人、主题里的人；不花神性（用户 11-08）
 Memorials,ConcealLine,30,奏章：上奏的人瞒意到这条线就瞒（瞒意 = 坏处 + 恨 − 恩 + 见王赏好话 − 王握把柄；第一版落地 L3c-3，不掷骰）
 Memorials,FlatteryStep,5,瞒意：每一次「见王赏好话」+
 Memorials,FlatteryMax,4,瞒意：「见王赏好话」最多算几次

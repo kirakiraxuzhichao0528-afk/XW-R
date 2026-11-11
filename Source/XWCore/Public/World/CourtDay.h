@@ -46,10 +46,13 @@ struct FCourtSession
 	/** 这次临世用了几次敕令、几次召见 */
 	int32 EdictsUsed = 0;
 	int32 SummonsUsed = 0;
+	/** 两次临世之间为突发的事召见：哪一年、这一年召见了几位（C1-7） */
+	int32 SummonYear = 0;
+	int32 SummonsThisYear = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FCourtSession& S)
 	{
-		Ar << S.CourtNo << S.Segment << S.EdictsUsed << S.SummonsUsed;
+		Ar << S.CourtNo << S.Segment << S.EdictsUsed << S.SummonsUsed << S.SummonYear << S.SummonsThisYear;
 		return Ar;
 	}
 };

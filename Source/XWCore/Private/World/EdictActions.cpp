@@ -3,6 +3,7 @@
 // 敕令的检查、执行与结算（第一版落地 L3b；表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
+#include "World/YogStart.h"
 #include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
@@ -149,6 +150,32 @@ namespace
 
 	void BreakSpares(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Subject);
 
+	/** 下令的是犹格之国的王（主角）（召见的次数只管这一国，C1-7） */
+	bool IsYogKing(const FXWWorld& World, const FXWCommand& C)
+	{
+		const FCivilizationHandle Civ = CivOfIssuer(World, C);
+		return Civ.IsSet() && Civ == XWYogStart::FindYogCivilization(World);
+	}
+
+	int32 YearOf(const FXWWorld& World) { return (World.GetCurrentTurn() - 1) / FMath::Max(1, World.AgingParams.TurnsPerYear); }
+
+	/** 他和这一国开着的某卷突发案有关：负责人、递奏章的人、主题里的人（直接读文书骨架的案与奏章记录） */
+	bool InSuddenCase(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Who)
+	{
+		if (!Who.IsSet()) { return false; }
+		for (const FDocCase& Case : World.Documents.Cases)
+		{
+			if (!Case.IsOpen() || !Case.bSudden || Case.bWithheld || Case.Civ != Civ) { continue; }
+			if (Case.Owner == Who || Case.Subject == FNetNode::Of(Who)) { return true; }
+			for (int32 Id : Case.Memorials)
+			{
+				const FMemorial* M = World.Memorials.List.FindByPredicate([Id](const FMemorial& X) { return X.Id == Id; });
+				if (M && (M->Author == Who || M->Subject == Who)) { return true; }
+			}
+		}
+		return false;
+	}
+
 	/** 下令那一刻：记冷却、扣金币、过审的后果（施压、强行、许诺）、发「下了敕令」 */
 	void PayIssued(FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
@@ -157,6 +184,16 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		World.Edicts.Civs.FindOrAdd(Civ).LastIssued.Add(Def.Id, World.GetCurrentTurn());
 		if (UsesCourt(World, Def, C)) { ++World.Court.EdictsUsed; }   // 占这次临世一次（C1-6）
+		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见的次数（C1-7）
+		{
+			if (World.Court.Segment != INDEX_NONE) { ++World.Court.SummonsUsed; }
+			else
+			{
+				const int32 Year = YearOf(World);
+				if (World.Court.SummonYear != Year) { World.Court.SummonYear = Year; World.Court.SummonsThisYear = 0; }
+				++World.Court.SummonsThisYear;
+			}
+		}
 		if (Def.Gold > 0.0f) { XWHoldings::Spend(World, FHolder::Treasury(Civ), EYieldType::Gold, Def.Gold, Def.Id); }
 
 		if (NeedsReview(World, Def, C))
@@ -224,6 +261,19 @@ namespace
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		if (!Def.Status.IsNone()) { return FailText(TEXT("EdictPending"), XWText::Fmt(TEXT("Command.EdictPending"), TEXT("Step"), FText::FromName(Def.Status))); }
+		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见（2.0 落地 C1-7）：临世里 SummonsPerCourt 次；临世之间每年 SummonsPerYear 位，只召见突发案有关的人
+		{
+			if (World.Court.Segment != INDEX_NONE)
+			{
+				if (World.Court.SummonsUsed >= Params().SummonsPerCourt) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }
+			}
+			else
+			{
+				if (!InSuddenCase(World, CivOfIssuer(World, C), C.Target)) { return Fail(TEXT("SummonNotNow"), TEXT("Command.SummonNotNow")); }
+				const int32 Year = YearOf(World);
+				if (World.Court.SummonYear == Year && World.Court.SummonsThisYear >= Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }
+			}
+		}
 		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（2.0 落地 C1-6；用户 11-08：临世之间不能下敕令）
 		{
 			if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }   // 直接读世界的临世一段（敕令 L3 不往上调临世 L5）
@@ -373,7 +423,7 @@ namespace
 				if (CountFavorites(World, King) >= P.FavoriteMax) { return Fail(TEXT("FavoriteFull"), TEXT("Command.EdictFavoriteFull")); }
 			}
 			if (Id == TEXT("Unfavor") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotFavorite"), TEXT("Command.EdictNotFavorite")); }
-			if (Id == TEXT("Demote"))
+			if (Id == TEXT("Demote") || Id == TEXT("Dismiss"))   // 罢官（2.0 落地 C1-6）同降职：他得有官
 			{
 				const FOfficeDef* Office = XWOffices::GetOffice(World, C.Target);
 				if (!Office) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
@@ -666,6 +716,18 @@ namespace
 			NoteDone(World, Def, C, 1);   // 先发（他还在注册表里）
 			World.KillPerson(C.Target, King, TEXT("Executed"));
 			return;
+		}
+		else if (Id == TEXT("Dismiss"))   // 罢官（2.0 落地 C1-6，归判罪）：撤掉他所有的官，位子空出来；同僚怕王、看轻他
+		{
+			XWOffices::Dismiss(World, C.Target, TEXT("Dismissed"));
+			TArray<FPersonHandle> Peers;
+			Officials(World, Civ, C.Target, Peers);
+			AddFrom(World, Peers, TEXT("Fear"), King, P.DemoteFear, TEXT("Dismissed"));
+			AddFrom(World, Peers, TEXT("Contempt"), C.Target, P.DisgraceContempt, TEXT("Disgraced"));
+		}
+		else if (Id == TEXT("Celebrate"))   // 庆功（2.0 落地 C1-6）：国库出钱办一场，本国人对王尊敬 +
+		{
+			XWAuthority::AddLegitimacy(World, Civ, P.CelebrateRespect, TEXT("Celebrate"));
 		}
 		else if (Id == TEXT("ChangeEra"))   // 改元：另起年号、名分 +
 		{

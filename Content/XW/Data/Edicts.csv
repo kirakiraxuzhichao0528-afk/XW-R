@@ -26,12 +26,14 @@ ReleaseHostage,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,,Three,,,,,,Rescript
 Mediate,Reward,Quick,Instant,,Person,No,,,,1,,,,,Four,,,,,Kind.Marriage,Edict
 Unfavor,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes,Queen,,,,,Kind.Reward,Edict
 Demote,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes,Six,,,,,Kind.Appoint,Edict
+Dismiss,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes,Six,,,,,Kind.Sentence,Edict
 Execute,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes,King,,,,,Kind.Sentence,Edict
 ArrangeMarriage,Reward,Quick,Instant,ArrangeMarriage,Person,No,0,0,0,0,,,,,Five,,,,,Kind.Marriage,Edict
 Appoint,Appoint,Quick,Instant,ReplaceOfficer,Person,Yes,10,0,0,0,,,,,Queen,,,,,Kind.Appoint,Edict
 AppointOffice,Appoint,Quick,Instant,AppointOffice,Person,No,0,0,0,0,,,,,Queen,,,,,,Delete
 Amnesty,Rite,Quick,Instant,,None,Yes,0,0,0,5,,,,,King,,,,,Kind.Pardon,Edict
 ChangeEra,Rite,Quick,Instant,,None,Yes,0,0,50,10,,,,,King,,,,,Kind.Ceremony,Edict
+Celebrate,Rite,Quick,Instant,,None,No,0,0,30,5,,,,,King,,,,,Kind.Ceremony,Edict
 DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
 SurpriseWar,Foreign,Intent,Instant,SurpriseWar,Civ,Yes,20,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
 HolyWar,Foreign,Intent,Instant,HolyWar,Civ,Yes,10,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict

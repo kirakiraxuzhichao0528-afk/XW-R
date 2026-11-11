@@ -319,7 +319,7 @@ FEdictReviewResult Review(const FXWWorld& World, FCivilizationHandle Civ, const 
 	// 掌玺大臣府封还（2.0 落地 C1-6，汇总第 44 条：过审投票删，只留封还与王强行）：立了掌玺大臣府、这一道要过审的，
 	// 掌玺大臣看分量（Stake + 对他自己吃亏的）加他对王的不满（意愿是负的部分）；过了线就封还，王可以强行签发（本国人对王尊敬 −）
 	FEdictReviewResult R;
-	if (!NeedsReview(World, Def, Command)) { return R; }
+	if (!NeedsReview(World, Def, Command) || Def.bSecret) { return R; }   // 密令不经掌玺大臣府（C1-9）
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	const FPersonHandle Sealer = XWOffices::GetHead(World, Civ, TEXT("Inst.PrivySeal"));
 	if (!Sealer.IsSet() || Sealer == King) { return R; }   // 没立掌玺大臣府、没人：没人拦旨

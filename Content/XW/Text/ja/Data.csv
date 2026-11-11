@@ -966,6 +966,7 @@ Edicts.GrantAppeasement.Name,下賜
 Edicts.Favor.Name,寵愛
 Edicts.Unfavor.Name,寵愛を解く
 Edicts.Demote.Name,左遷
+Edicts.Dismiss.Name,罷免
 Edicts.Execute.Name,処刑
 Edicts.ArrangeMarriage.Name,婚姻を命ずる
 Edicts.Appoint.Name,任免
@@ -973,6 +974,7 @@ Edicts.AppointOffice.Name,側近・監察官の任命
 Edicts.EnactPolicy.Name,国策の制定
 Edicts.RevokePolicy.Name,国策の撤廃
 Edicts.Amnesty.Name,大赦
+Edicts.Celebrate.Name,戦勝祝賀
 Edicts.ChangeEra.Name,新紀元の宣言
 Edicts.DeclareWar.Name,宣戦
 Edicts.SurpriseWar.Name,奇襲宣戦

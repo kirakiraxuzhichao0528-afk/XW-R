@@ -908,3 +908,6 @@ Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳�
 # 临世里下敕令（2.0 落地 C1-6）
 Command.EdictNotInCourt,敕令只能在临世时下
 Command.EdictUsesOut,这次临世的敕令次数用完了
+# 召见的次数（2.0 落地 C1-7）
+Command.SummonsOut,这次能召见的次数用完了
+Command.SummonNotNow,临世之外只能召见和突发的案有关的人
