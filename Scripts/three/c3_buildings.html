@@ -53,6 +53,7 @@ import { ROWS2 } from './c3_batch2.mjs';
 import { ROWS3 } from './c3_dark.mjs';
 import { ROWS4 } from './c3_jrpg.mjs';
 import { ROWS5 } from './c3_dark2.mjs';
+import { ROWS6 } from './c3_dark3.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -88,7 +89,7 @@ function entries() {
 			{ name: `${look.id}_Academy`, label: `${look.zh} + 图书馆`, sub: '底座上原样摆 2 级图书馆', make: on(civ => campus({ tier: 2, civ })), man },
 		] });
 	}
-	for (const R2 of [...ROWS3, ...ROWS5, ...ROWS4, ...ROWS2]) rows.push({ title: R2.zh, sub: R2.sub, water: null, skip: R2.skip || 0, items: R2.items.map(v => ({ name: v.id, label: v.zh, sub: v.sub, make: v.make, man: v.man || [1.2, 0, 0.62], col: v.col, wide: v.wide })) });
+	for (const R2 of [...ROWS3, ...ROWS5, ...ROWS6, ...ROWS4, ...ROWS2]) rows.push({ title: R2.zh, sub: R2.sub, water: R2.water || null, skip: R2.skip || 0, items: R2.items.map(v => ({ name: v.id, label: v.zh, sub: v.sub, make: v.make, man: v.man || [1.2, 0, 0.62], col: v.col, wide: v.wide })) });
 	return rows;
 }
 
