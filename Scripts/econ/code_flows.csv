@@ -285,5 +285,6 @@ XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Maintenance,Maintenance
 XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Upkeep,Upkeep
 XWCore/Private/World/YogAbilities.cpp,XWHoldings::Spend,YogAbility,YogAbility
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Gaze,YogOmnipresence
+XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Respect,YogAppeared
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Terror,YogAbility
 XWCore/Private/World/YogStart.cpp,XWNetwork::SetLabel,Ordained,Start

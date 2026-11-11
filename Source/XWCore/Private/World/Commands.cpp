@@ -210,6 +210,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	case ECommandVerb::HandleCase:          return XWText::Ptr(TEXT("Enum.ECommandVerb.HandleCase"));
 	case ECommandVerb::SwapOracle:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SwapOracle"));
+	case ECommandVerb::YogLook:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogLook"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -305,6 +306,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	case ECommandVerb::HandleCase: return TEXT("HandleCase");
 	case ECommandVerb::SwapOracle: return TEXT("SwapOracle");
+	case ECommandVerb::YogLook: return TEXT("YogLook");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -775,7 +777,7 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
 			return XWYogAbilities::Check(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
 		{
@@ -1007,7 +1009,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
 			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:
 		{

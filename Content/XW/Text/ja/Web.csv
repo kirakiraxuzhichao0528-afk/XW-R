@@ -666,3 +666,11 @@ Web.Court.ApproveAll,一括裁可
 Web.Court.Close,閉じる
 Web.Court.Tutorial,これは最初の臨世です。
 Web.Court.NotInCourt,臨世中ではありません
+# 年報（2.0 落地 C2-1、C2-2）
+Web.Report.Title,第 {Year} 年の年報
+Web.Report.Continue,続ける
+Web.Report.Empty,この年に報告すべきことはありません
+Web.Report.Urgent,急報
+Web.Report.Major,大事
+Web.Report.Progress,進捗
+Web.Report.Inform,報告

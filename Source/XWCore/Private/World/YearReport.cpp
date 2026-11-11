@@ -1,0 +1,112 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/YearReport.h"
+
+#include "Core/XWData.h"
+#include "Core/XWText.h"
+#include "World/Cases.h"
+#include "World/Chronicle.h"
+#include "World/Disasters.h"
+#include "World/Documents.h"
+#include "World/Memorials.h"
+#include "World/Modifiers.h"
+#include "World/Network.h"
+#include "World/Oracles.h"
+#include "World/YogStart.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetYearReportColumnId(EYearReportColumn Column)
+{
+	switch (Column)
+	{
+	case EYearReportColumn::Urgent: return TEXT("Urgent");
+	case EYearReportColumn::Major: return TEXT("Major");
+	case EYearReportColumn::Progress: return TEXT("Progress");
+	case EYearReportColumn::Inform: return TEXT("Inform");
+	default: return TEXT("Unknown");
+	}
+}
+
+namespace XWYearReport
+{
+
+namespace
+{
+	void Add(TArray<FYearReportLine>& Out, EYearReportColumn Column, const FString& Text, int32 Case = INDEX_NONE, FCityHandle City = FCityHandle())
+	{
+		FYearReportLine& L = Out.AddDefaulted_GetRef();
+		L.Column = Column;
+		L.Text = Text;
+		L.Case = Case;
+		L.City = City;
+	}
+
+	/** 这本奏章的诉求是不是只有「知悉」（不进案卷册的那种） */
+	bool OnlyInform(const FMemorialCauseDef& Cause)
+	{
+		if (Cause.Asks.IsEmpty()) { return Cause.bReadOnly; }
+		for (FName A : Cause.Asks) { const FCaseAskDef* D = XWCases::FindAsk(A); if (!D || !D->bToReport) { return false; } }
+		return true;
+	}
+}
+
+void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
+{
+	Out.Reset();
+	if (!Civ.IsSet() || Civ != XWYogStart::FindYogCivilization(World)) { return; }
+
+	// 急报：开着的突发案
+	for (const FDocCase& C : World.Documents.Cases)
+	{
+		if (!C.IsOpen() || !C.bSudden || C.bWithheld || C.Civ != Civ) { continue; }
+		const FCaseKindDef* Kind = XWCases::FindKind(C.Kind);
+		Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Sudden"), TEXT("Kind"), FText::FromString(Kind ? Kind->DisplayName : C.Kind.ToString()),
+			TEXT("Subject"), FText::FromString(C.Subject.IsSet() ? XWNetwork::GetNodeName(World, C.Subject) : FString())), C.Thread);
+	}
+	// 急报：火山瞭望塔的「先知道」（B8b 的 VolcanoWarningTurns；附近有活跃的火山）
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle CH : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CH);
+		if (!City || XWModifiers::Get(World, FModifierTarget::OfCity(CH), TEXT("VolcanoWarningTurns")).Best <= 0.0f) { continue; }
+		for (const TPair<int32, int32>& V : World.Disasters.ActiveVolcanoes)
+		{
+			if (World.GetGrid().GetDistance(City->CenterTile, V.Key) <= 3)
+			{
+				Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
+				break;
+			}
+		}
+	}
+
+	// 大事：编年史里本国看得到、要布告的
+	for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+	{
+		if (E.Turn != Turn || !XWChronicle::IsVisibleTo(E, Civ) || !XWChronicle::ShouldNotice(E)) { continue; }
+		Add(Out, EYearReportColumn::Major, XWChronicle::Describe(E));
+	}
+
+	// 进展：差事禀报；知悉：只有知悉一种诉求的奏章
+	for (const FMemorial& M : World.Memorials.List)
+	{
+		if (M.Civ != Civ || M.Turn != Turn || M.Status == EMemorialStatus::Suppressed) { continue; }
+		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
+		if (!Cause) { continue; }
+		const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
+		if (bErrand) { Add(Out, EYearReportColumn::Progress, XWMemorials::RenderSaid(World, M), M.Case); }
+		else if (OnlyInform(*Cause)) { Add(Out, EYearReportColumn::Inform, XWMemorials::RenderSaid(World, M)); }
+	}
+	// 进展：开着的神谕牌
+	TArray<const FOracleCard*> Cards;
+	XWOracles::GetActiveCards(World, Cards);
+	for (const FOracleCard* Card : Cards)
+	{
+		Add(Out, EYearReportColumn::Progress, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
+			TEXT("Court"), XWText::Int(Card->Deadline)));
+	}
+
+	Out.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return (uint8)A.Column < (uint8)B.Column; });
+}
+
+} // namespace XWYearReport

@@ -95,6 +95,7 @@
 | `XW:UI/XWWebTopicsPerson` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWWebTopicsPromote` | [UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
 | `XW:UI/XWWebTopicsRegime` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
+| `XW:UI/XWWebTopicsReport` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `XW:UI/XWWebTopicsSack` | [UI.SackChoice](../3-Art/UI/城破处置.md) |
 | `XW:UI/XWWebTopicsStars` | [UI.StarChart](../3-Art/UI/星位图.md) |
 | `XW:UI/XWWebTopicsTile` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
@@ -317,6 +318,7 @@
 | `XWCore:World/WorldMap` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:World/XWWorld` | [BASE.World](WORLD/世界与回合.md) |
 | `XWCore:World/XWWorldSave` | [BASE.Save](META/存档.md) |
+| `XWCore:World/YearReport` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `XWCore:World/YieldTypes` | [LAND.Yields](ECON/产出.md) |
 | `XWCore:World/YogAbilities` | [COURT.Authority](COURT/王的威望与权能.md) |
 | `XWCore:World/YogStart` | [YOG.CivBirth](GODS/开局与建国.md) |

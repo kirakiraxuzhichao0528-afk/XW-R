@@ -753,3 +753,7 @@ Command.EdictUsesOut,今回の臨世で出せる勅令の回数を使い切り�
 # 召見の回数（2.0 落地 C1-7）
 Command.SummonsOut,召見できる回数を使い切りました
 Command.SummonNotNow,臨世の外では突発の案件に関わる者しか召見できません
+# 年報（2.0 落地 C2-1）
+Report.Sudden,突発：{Kind}　{Subject}
+Report.Volcano,{City}の火山見張り塔より：近くの火山が活発化、噴火のおそれ
+Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで

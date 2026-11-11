@@ -147,6 +147,8 @@ namespace XWOracles
 	XWCORE_API void Swap(FXWWorld& World);
 	/** 开着的牌里有没有「下这道敕令」算数的项（托管临世照牌挑敕令，C1-10） */
 	XWCORE_API bool WantsEdict(const FXWWorld& World, FName EdictId);
+	/** 主角用了一种权能（权能那边调，C2）：对得上「Power:」的项就消卡 */
+	XWCORE_API void OnPowerUsed(FXWWorld& World, FName Power);
 	/** 一卷案处理了（呈报结案时调）：对得上「Case:」的项就消卡 */
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 }

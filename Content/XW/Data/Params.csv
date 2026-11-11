@@ -664,6 +664,9 @@ Pathway,HomeDisasterDamagePct,-50,各神的地形特色：主信这位神的国�
 YogAbilities,StartDivinity,300,开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）
 YogAbilities,PresenceRadius,3,权能「无所不知」那一片的半径（格；2.0 落地 B1-6，占位）
 YogAbilities,PresenceGaze,10,权能「无处不在」真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 +（2.0 落地 B1-6：有人看见；占位）
+YogAbilities,EscalateCap,4,加价（2.0 落地 C2，汇总第 45 条）：看这个人、现身同一回合第一次不花，第 n 次花表里的神性 × n 与这个两者取小
+YogAbilities,AppearAwe,5,现身被看见（C2-5，汇总第 46 条）：那一片心里向着王的人对主角敬 +
+YogAbilities,AppearFear,5,现身被看见：那一片心里不向着王的人对主角怕 +
 Factions,HateLine,20,派系（第一版落地 L3d-5）：每年年头本国二级职位与城主里，对王的恨到这个、或意愿低于下一项的人入派系
 Factions,WillLine,-10,见上
 Factions,GlueHate,10,黏合剂：和某个成员是结义、配偶、恋人、挚友的，恨到这个就入

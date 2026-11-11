@@ -19,7 +19,8 @@ struct FCommandResult;
  *
  * 主角开局就是门之钥准神，权能开局全有，用一次花主角个人账的神性（`YogAbilities.csv` 的 `Divinity`，B0-8）：
  *   无所不知  看有本国臣子的那一格：这一年那一片全开视野，那里的人面板全开、看得到心声（只是视角，不动世界）
- *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他），能被刺杀；小空间开会 C2 做
+ *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他；那里的人知道是主角，敬或怕，C2-5），能被刺杀；小空间没做
+ *   看这个人  （无所不知的一种，C2-4）点一个人：这一年他的面板全开、看得到心声；和现身共用加价：同一回合第一次不花，之后每次加价、封顶
  *   万门归一  终极权能：要开神话形态，改地图 B9 做（表里一行，`Later`）
  * 亚当在囚时借给主角两项（`Owner` = Adam，`XWAdam::IsCaged`；救出后不借，汇总第 15 条甲）：
  *   万子同感  看一个人：这一年他的面板全开、看得到心声
@@ -38,6 +39,7 @@ enum class EYogAbility : uint8
 	KinSense,          // 万子同感（亚当的，在囚时借给主角）
 	BloodPull,         // 血脉牵引（亚当的，在囚时借给主角）
 	ThousandHome,      // 千子归巢（亚当的大招，B9）
+	LookPerson,        // 无所不知·看这个人（2.0 落地 C2-4）
 	Num
 };
 
@@ -67,6 +69,8 @@ struct FYogAbilityDef
 	float Divinity = 0.0f;
 	/** 以后做（万门归一、千子归巢：B9） */
 	bool bLater = false;
+	/** 同一回合连用加价（看这个人、现身共用一个计数；C2，汇总第 45 条） */
+	bool bEscalate = false;
 	FString DisplayName;
 };
 
@@ -79,6 +83,11 @@ struct FYogAbilityParams
 	int32 PresenceRadius = 3;
 	/** 无处不在：真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 + */
 	float PresenceGaze = 10.0f;
+	/** 加价（C2，汇总第 45 条）：同一回合第一次不花，之后第 n 次花 表里的神性 × min(n, 这个) */
+	int32 EscalateCap = 4;
+	/** 现身被看见（C2-5，汇总第 46 条）：那一片的人知道是主角——心里向着王的敬 +，不向着的怕 + */
+	float AppearAwe = 5.0f;
+	float AppearFear = 5.0f;
 };
 
 /** 状态（存档一段 `YogAbilities`） */
@@ -90,10 +99,14 @@ struct FWorldYogAbilities
 	TArray<FPersonHandle> Panels;
 	/** 这一年无所不知看的那一格（INDEX_NONE = 没有；年末清） */
 	int32 PresenceTile = INDEX_NONE;
+	/** 加价的计数：哪一回合、这一回合用了几次（看这个人、现身共用；C2） */
+	int32 EscalateTurn = INDEX_NONE;
+	int32 EscalateUses = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldYogAbilities& S)
 	{
 		Ar << S.ReadyTurn << S.Panels << S.PresenceTile;
+		Ar << S.EscalateTurn << S.EscalateUses;   // 存档 196（2.0 落地 C2）
 		return Ar;
 	}
 };
@@ -128,6 +141,11 @@ namespace XWYogAbilities
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, EYogAbility Ability);
 	/** 还要等几回合（0 = 能用） */
 	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability);
+	/** 主角用了一种权能时通知（神谕牌登记：Power: 那几项，C2）：权能 Id 照神谕项表写的（LookPerson、Appear） */
+	using FPowerListener = void (*)(FXWWorld& World, FName Power);
+	XWCORE_API void SetPowerListener(FPowerListener Listener);
+	/** 现在用一次要花多少神性（加价的算上这一回合用过几次；C2） */
+	XWCORE_API float GetCost(const FXWWorld& World, EYogAbility Ability);
 
 	// --- 指令（`YogPresence` 无所不知、`YogOmnipresence` 无处不在、`YogPanel` 万子同感、`YogFate` 血脉牵引，只有主角下）---
 	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);

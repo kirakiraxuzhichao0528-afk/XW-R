@@ -138,6 +138,7 @@ enum class ECommandVerb : uint8
 	ShubExpedition,  // 远征莎布（2.0 落地 B9-9）：People（编队：主角、亚当都得在，其余本国会飞的，最多 `Expedition.MaxTeam` 人）（文明的指令，主角下）
 	GodWar,          // 神战（2.0 落地 B9-5）：Tile（在地上的神落的那一格）· People（编队：本国站着、会飞的，最多 `StarBattle.MaxTeam` 人）（文明的指令，王或主角下）
 	YogOmnipresence, // 无处不在：Tile（有本国臣子的那一格）——主角真身瞬移过去（权能，只有主角下；2.0 落地 B1-6）
+	YogLook,         // 看这个人（无所不知的一种）：Target（这一年他的面板全开、看得到心声；和现身共用加价；权能，只有主角下；2.0 落地 C2-4）
 	SwapOracle,      // 换神谕牌：这次临世抽的牌放回去重抽，期限不变（一次临世一次；文明的指令，主角下；2.0 落地 C1-8）
 	HandleCase,      // 处理案：Slot（案的线号；一并批准不看）· Id（`CaseActions.csv`：Act.Approve 准 / Act.Reject 驳 / Act.Shelve 搁置 / Act.Delegate 交办 / Act.ApproveAll 一并批准 / Act.Ignore 不理）（文明的指令，王下；2.0 落地 C1-5）
 

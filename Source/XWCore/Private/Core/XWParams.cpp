@@ -425,6 +425,9 @@ namespace
 
 	void Visit(FYogAbilityParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("EscalateCap"), P.EscalateCap);
+		V.Field(TEXT("AppearAwe"), P.AppearAwe);
+		V.Field(TEXT("AppearFear"), P.AppearFear);
 		V.Field(TEXT("StartDivinity"), P.StartDivinity);
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);

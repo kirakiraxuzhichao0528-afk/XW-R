@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "World/YogAbilities.h"
 #include "Core/XWData.h"
 #include "World/Era.h"
 #include "World/Holdings.h"
@@ -401,6 +402,7 @@ namespace
 		TryFulfil(World, [&Key](const FString& D) { return D == Key || D.StartsWith(Key + TEXT("@")); });   // 「@限定」先不判（C1-8 自定的分叉）
 	}
 	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
+	struct FOraclePowerRegistrar { FOraclePowerRegistrar() { XWYogAbilities::SetPowerListener(&XWOracles::OnPowerUsed); } } GOraclePower;   // 用了权能（C2）
 
 }
 
@@ -433,8 +435,9 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 			D.Split(TEXT("@"), nullptr, &Act);
 			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）；城破的怀柔这类不是案的处理，算办不到
 		}
+		else if (D == TEXT("Power:LookPerson") || D == TEXT("Power:Appear")) { return true; }   // 看这个人、现身（C2）：开局就有
 	}
-	return false;   // 段、权能、世界的事、事件：C1-7、C1-9、C2 接上之前算办不到
+	return false;   // 段、万门归一、世界的事、事件：接上之前算办不到
 }
 
 void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out)
@@ -492,6 +495,12 @@ void Swap(FXWWorld& World)
 	Card.Arcana = New.Arcana;
 	Card.Suits = MoveTemp(New.Suits);
 	Card.bSwapped = true;
+}
+
+void OnPowerUsed(FXWWorld& World, FName Power)
+{
+	const FString Key = TEXT("Power:") + Power.ToString();
+	TryFulfil(World, [&Key](const FString& D) { return D == Key; });
 }
 
 bool WantsEdict(const FXWWorld& World, FName EdictId)

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogAbilities.h"
+#include "World/Authority.h"
 #include "World/Holdings.h"
 
 #include "Core/XWData.h"
@@ -33,6 +34,7 @@ const TCHAR* GetYogAbilityId(EYogAbility Ability)
 	case EYogAbility::KinSense:     return TEXT("KinSense");
 	case EYogAbility::BloodPull:    return TEXT("BloodPull");
 	case EYogAbility::ThousandHome: return TEXT("ThousandHome");
+	case EYogAbility::LookPerson:   return TEXT("LookPerson");
 	default:                        return TEXT("?");
 	}
 }
@@ -81,6 +83,7 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Terror")), D.Terror, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Divinity")), D.Divinity, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Later")), D.bLater, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Escalate")), D.bEscalate, OutErrors);   // 同一回合连用加价（C2）
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen.Contains(D.Ability)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
 			if (D.Cooldown < 0) { OutErrors.Add(T.Where(Row, TEXT("Cooldown")) + TEXT(" Cooldown must not be negative")); continue; }
@@ -130,6 +133,7 @@ namespace
 		case ECommandVerb::YogOmnipresence: return EYogAbility::Omnipresence;
 		case ECommandVerb::YogPanel:        return EYogAbility::KinSense;
 		case ECommandVerb::YogFate:         return EYogAbility::BloodPull;
+		case ECommandVerb::YogLook:         return EYogAbility::LookPerson;
 		default:                            return EYogAbility::Num;
 		}
 	}
@@ -280,6 +284,38 @@ bool HasSubjectAt(const FXWWorld& World, int32 Tile)
 
 // --- 指令 ---------------------------------------------------------------------
 
+namespace { XWYogAbilities::FPowerListener& PowerListener() { static XWYogAbilities::FPowerListener L = nullptr; return L; } }
+
+void SetPowerListener(FPowerListener Listener) { PowerListener() = Listener; }
+
+float GetCost(const FXWWorld& World, EYogAbility Ability)
+{
+	const FYogAbilityDef* D = Find(Ability);
+	if (!D) { return 0.0f; }
+	if (!D->bEscalate) { return D->Divinity; }
+	const FWorldYogAbilities& S = World.YogAbilities;
+	const int32 Used = S.EscalateTurn == World.GetCurrentTurn() ? S.EscalateUses : 0;   // 同一回合第一次不花，之后加价、封顶（汇总第 45 条）
+	return Used == 0 ? 0.0f : D->Divinity * FMath::Min(Used, FMath::Max(1, Params().EscalateCap));
+}
+
+/** 现身被看见（C2-5，汇总第 46 条甲：知道是主角，写进他对主角的情感）：那一片（无所不知的半径）里站在地图上或住在城里的人，心里向着王的敬 +，不向着的怕 + */
+void Witness(FXWWorld& World, FPersonHandle Hero, int32 Land)
+{
+	const int32 Radius = FMath::Max(0, Params().PresenceRadius);
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);
+	for (FPersonHandle H : People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || H == Hero || P->IsMonster()) { continue; }
+		const int32 At = TileOf(World, H);
+		if (At == INDEX_NONE || World.GetGrid().GetDistance(At, Land) > Radius) { continue; }
+		const FKingRegard R = XWAuthority::GetRegard(World, H, Hero);
+		const bool bFond = R.Grace + R.Dread * 0.5f - R.Hate >= 0.0f;
+		XWNetwork::Add(World, FNetNode::Of(H), bFond ? TEXT("Respect") : TEXT("Fear"), FNetNode::Of(Hero), bFond ? Params().AppearAwe : Params().AppearFear, TEXT("YogAppeared"));
+	}
+}
+
 FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 {
 	const EYogAbility A = AbilityOf(C.Verb);
@@ -291,9 +327,9 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return D && D->Owner == EYogAbilityOwner::Adam && !D->bLater ? Fail(TEXT("YogNotLent"), TEXT("Yog.NotLent")) : Fail(TEXT("YogLocked"), TEXT("Yog.Later"));
 	}
 	if (const int32 Left = GetCooldownLeft(World, A); Left > 0) { return Make(false, TEXT("YogCooldown"), XWText::Fmt(TEXT("Yog.Cooldown"), TEXT("Turns"), XWText::Int(Left))); }
-	if (D && D->Divinity > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < D->Divinity)   // 花主角个人账的神性（B0-8）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < Cost)   // 花主角个人账的神性（B0-8；加价 C2）
 	{
-		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(D->Divinity)));
+		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(Cost)));
 	}
 	const FWorldYogAbilities& S = World.YogAbilities;
 	switch (A)
@@ -314,6 +350,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return LandingTile(World, C.Issuer, C.Tile) != INDEX_NONE ? Ok() : Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding"));
 	}
 	case EYogAbility::KinSense:
+	case EYogAbility::LookPerson:   // 看这个人（C2-4）：同万子同感，是主角自己的、加价
 	{
 		const FPerson* P = World.GetEntities().FindPerson(C.Target);
 		if (!P) { return Fail(TEXT("NoPerson"), TEXT("Yog.NoPerson")); }
@@ -335,7 +372,12 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	if (!D) { return Fail(TEXT("BadVerb"), TEXT("Command.BadVerb")); }
 	FWorldYogAbilities& S = World.YogAbilities;
 	FCommandResult R = Ok();
-	if (D->Divinity > 0.0f) { XWHoldings::Spend(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity, D->Divinity, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f) { XWHoldings::Spend(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity, Cost, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8；加价 C2）
+	if (D->bEscalate)   // 加价的计数（看这个人、现身共用）
+	{
+		if (S.EscalateTurn != World.GetCurrentTurn()) { S.EscalateTurn = World.GetCurrentTurn(); S.EscalateUses = 0; }
+		++S.EscalateUses;
+	}
 	switch (A)
 	{
 	case EYogAbility::Omniscience:   // 只是视角，不动世界：这一年那一片全开、那里的人看得到心声
@@ -355,11 +397,17 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		{
 			XWNetwork::Add(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(World.GetProtagonist()), Params().PresenceGaze, TEXT("YogOmnipresence"));
 		}
+		Witness(World, C.Issuer, Land);   // 那一片的人看见了，知道是主角（C2-5）
+		if (PowerListener()) { PowerListener()(World, TEXT("Appear")); }
 		break;
 	}
 	case EYogAbility::KinSense:
 		S.Panels.AddUnique(C.Target);
 		XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, C.Issuer);   // 借的是亚当的权能：奈亚替他藏着
+		break;
+	case EYogAbility::LookPerson:   // 看这个人（C2-4）：这一年他的面板全开、看得到心声
+		S.Panels.AddUnique(C.Target);
+		if (PowerListener()) { PowerListener()(World, TEXT("LookPerson")); }
 		break;
 	case EYogAbility::BloodPull:
 		XWErrands::Nudge(World, C.Slot);

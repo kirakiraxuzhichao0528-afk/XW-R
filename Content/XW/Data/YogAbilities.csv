@@ -2,10 +2,12 @@
 # Owner：Hero 主角的（开局全有）· Adam 亚当的（亚当在囚时借给主角，救出后不借）；Cooldown：冷却（年，0 = 没有）；Terror：主角受损，心境「恐惧」+
 # Divinity：用一次花多少神性，从主角个人账扣（2.0 落地 B0-8；数是占位，B10 校准）；Later：Yes = 以后做（万门归一、千子归巢改地图 B9）
 # 万门归一要开神话形态；千子归巢是亚当自己的大招（半径 3 内己方回神性、敌方扣神性、地块变沃土），不借
-Id,Owner,Cooldown,Terror,Divinity,Later
-Omniscience,Hero,0,0,5,
-Omnipresence,Hero,0,0,20,
-AllGates,Hero,0,0,500,Yes
-KinSense,Adam,0,0,5,
-BloodPull,Adam,3,20,30,
-ThousandHome,Adam,0,0,0,Yes
+# Escalate（2.0 落地 C2，汇总第 45 条）：Yes = 同一回合连用加价（看这个人、现身共用一个计数）：第一次不花，第 n 次花 Divinity × min(n, YogAbilities.EscalateCap)；看地方不花神性（删除决定第 3 题）
+Id,Owner,Cooldown,Terror,Divinity,Later,Escalate
+Omniscience,Hero,0,0,0,,
+Omnipresence,Hero,0,0,20,,Yes
+AllGates,Hero,0,0,500,Yes,
+KinSense,Adam,0,0,5,,
+BloodPull,Adam,3,20,30,,
+ThousandHome,Adam,0,0,0,Yes,
+LookPerson,Hero,0,0,5,,Yes

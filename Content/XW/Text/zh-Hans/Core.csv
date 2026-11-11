@@ -911,3 +911,7 @@ Command.EdictUsesOut,这次临世的敕令次数用完了
 # 召见的次数（2.0 落地 C1-7）
 Command.SummonsOut,这次能召见的次数用完了
 Command.SummonNotNow,临世之外只能召见和突发的案有关的人
+# 年报（2.0 落地 C2-1）
+Report.Sudden,突发：{Kind}　{Subject}
+Report.Volcano,{City}的火山瞭望塔报：附近的火山活跃了，可能要喷
+Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
