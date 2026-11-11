@@ -15,14 +15,17 @@ class FXWWorld;
  * | 项 | 规则 |
  * | --- | --- |
  * | 不存 | 按回合现拼，不进存档 |
- * | 急报 | 开着的突发案（处理完才能结束这一年，用户 11-08）；火山瞭望塔的「先知道」：有瞭望塔（`VolcanoWarningTurns`）的本国城，附近有活跃的火山 |
- * | 大事 | 编年史里本国看得到的、这一年的、要布告的条目（`IsVisibleTo`、`ShouldNotice`：原来一条条弹的布告并进年报） |
- * | 进展 | 这一年递上来的差事禀报；开着的神谕牌到第几次临世为止 |
+ * | 四栏（用户 11-11） | 今年急报、天下见闻、谕令进展、知悉；神谕牌放页头 |
+ * | 今年急报 | 开着的突发案（处理完才能结束这一年，用户 11-08）；火山瞭望塔的「先知道」：有瞭望塔（`VolcanoWarningTurns`）的本国城，附近有活跃的火山 |
+ * | 天下见闻 | 编年史里本国看得到的、这一年的、要布告的条目（`IsVisibleTo`、`ShouldNotice`：原来一条条弹的布告并进年报） |
+ * | 谕令进展 | 这一年递上来的差事禀报 |
  * | 知悉 | 这一年递上来、只有「知悉」一种诉求的奏章（不进案卷册，D7-3） |
+ * | 页头 | 开着的神谕牌到第几次临世为止 |
  * | 犹格之国以外 | 只给犹格之国拼 |
  */
 
-enum class EYearReportColumn : uint8 { Urgent = 0, Major, Progress, Inform, Num };
+/** 今年急报 · 天下见闻 · 谕令进展 · 知悉 · 页头（神谕牌） */
+enum class EYearReportColumn : uint8 { Urgent = 0, News, Orders, Inform, Header, Num };
 XWCORE_API const TCHAR* GetYearReportColumnId(EYearReportColumn Column);
 
 /** 年报的一行 */

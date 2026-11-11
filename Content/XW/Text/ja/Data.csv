@@ -977,6 +977,8 @@ Edicts.Amnesty.Name,大赦
 Edicts.Celebrate.Name,戦勝祝賀
 Edicts.ChangeEra.Name,新紀元の宣言
 Edicts.DeclareWar.Name,宣戦
+Edicts.GodWar.Name,神戦
+Edicts.ShubExpedition.Name,シュブ＝ニグラス遠征
 Edicts.SurpriseWar.Name,奇襲宣戦
 Edicts.HolyWar.Name,聖戦
 Edicts.MakePeace.Name,講和
@@ -1554,7 +1556,6 @@ CourtSegments.Seg.SmallCouncil.Name,密室の協議
 CourtSegments.Seg.Summons.Name,召見
 CourtSegments.Seg.Docs.Name,文書の決裁
 CourtSegments.Seg.SecretOrder.Name,密令
-CourtSegments.Seg.Seal.Name,押印
 # 案類と訴え（2.0 落地 C1-2）
 CaseKinds.Case.Military.Name,軍務
 CaseKinds.Case.Finance.Name,財務

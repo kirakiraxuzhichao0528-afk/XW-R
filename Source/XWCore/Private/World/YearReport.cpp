@@ -20,9 +20,10 @@ const TCHAR* GetYearReportColumnId(EYearReportColumn Column)
 	switch (Column)
 	{
 	case EYearReportColumn::Urgent: return TEXT("Urgent");
-	case EYearReportColumn::Major: return TEXT("Major");
-	case EYearReportColumn::Progress: return TEXT("Progress");
+	case EYearReportColumn::News: return TEXT("News");
+	case EYearReportColumn::Orders: return TEXT("Orders");
 	case EYearReportColumn::Inform: return TEXT("Inform");
+	case EYearReportColumn::Header: return TEXT("Header");
 	default: return TEXT("Unknown");
 	}
 }
@@ -80,29 +81,29 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 		}
 	}
 
-	// 大事：编年史里本国看得到、要布告的
+	// 天下见闻：编年史里本国看得到、要布告的
 	for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
 	{
 		if (E.Turn != Turn || !XWChronicle::IsVisibleTo(E, Civ) || !XWChronicle::ShouldNotice(E)) { continue; }
-		Add(Out, EYearReportColumn::Major, XWChronicle::Describe(E));
+		Add(Out, EYearReportColumn::News, XWChronicle::Describe(E));
 	}
 
-	// 进展：差事禀报；知悉：只有知悉一种诉求的奏章
+	// 谕令进展：差事禀报；知悉：只有知悉一种诉求的奏章
 	for (const FMemorial& M : World.Memorials.List)
 	{
 		if (M.Civ != Civ || M.Turn != Turn || M.Status == EMemorialStatus::Suppressed) { continue; }
 		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
 		if (!Cause) { continue; }
 		const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
-		if (bErrand) { Add(Out, EYearReportColumn::Progress, XWMemorials::RenderSaid(World, M), M.Case); }
+		if (bErrand) { Add(Out, EYearReportColumn::Orders, XWMemorials::RenderSaid(World, M), M.Case); }
 		else if (OnlyInform(*Cause)) { Add(Out, EYearReportColumn::Inform, XWMemorials::RenderSaid(World, M)); }
 	}
-	// 进展：开着的神谕牌
+	// 页头：开着的神谕牌
 	TArray<const FOracleCard*> Cards;
 	XWOracles::GetActiveCards(World, Cards);
 	for (const FOracleCard* Card : Cards)
 	{
-		Add(Out, EYearReportColumn::Progress, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
+		Add(Out, EYearReportColumn::Header, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
 			TEXT("Court"), XWText::Int(Card->Deadline)));
 	}
 

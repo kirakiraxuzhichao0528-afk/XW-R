@@ -1,0 +1,34 @@
+{
+ "Name": "c1-4 封还（2.0 落地 C1-6b，用户 11-11 批）：立了掌玺大臣府、甲臣当掌玺大臣，他恨王；临世里下大赦（要过掌玺大臣府），被封还、不占次数；王强行签发：下成了、占一次，本国人对王尊敬 −5",
+ "Systems": ["COURT.Edicts", "LAND.Government", "COURT.CourtDay"],
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲臣", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "Governor", "City": "门扉", "Who": "主角" },
+  { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Chapel", "Star.Inst.PrivySeal" ] },
+  { "Do": "InstitutionTurn" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲臣", "Expect": "Ok" },
+  { "Do": "NetWrite", "From": "甲臣", "Kind": "Hatred", "To": "主角", "Value": 100 },
+  { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 50 },
+
+  { "Do": "Court" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Amnesty", "Expect": "EdictRejected" },
+  { "Check": "Court", "Edicts": 0 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Amnesty", "Review": 2, "Expect": "Ok" },
+  { "Check": "Court", "Edicts": 1 },
+  { "Check": "Net", "From": "甲臣", "Kind": "Respect", "To": "主角", "AtMost": 45.1 }
+ ]
+}

@@ -15,8 +15,8 @@ class FXWWorld;
  * | 项 | 规则 |
  * | --- | --- |
  * | 日历 | 一回合一年，`Aging.TurnsPerCourt`（5）年一次临世：第 1、6、11…… 回合是临世年；从回合数现算，不存 |
- * | 段 | `CourtSegments.csv`：神谕 → 宫务大臣呈册 → 议事会 → 密室小议 → 召见 → 批阅文书 → 密令 → 用印；立了那个机构才有那一段 |
- * | 一次临世 | 犹格之国在临世年开一次（`Begin`），一段段走（`Next`），走完就散；第一次临世是犹格口吻的教学（汇总第 16 条） |
+ * | 段 | `CourtSegments.csv`：神谕 → 宫务大臣呈册 → 议事会三段固定；密室小议、召见、批阅文书、密令可选、不分先后（用户 11-11）；「用印」省掉，该盖章的当场盖；立了那个机构才有那一段 |
+ * | 一次临世 | 犹格之国在临世年开一次（`Begin`），固定三段照次序走，之后可选的四样随便去（`GoTo`），「结束临世」（`Finish`，结束前看还有几卷没处理 `CountUnhandled`）就散；托管一段段走完（`Next`）；第一次临世是犹格口吻的教学（汇总第 16 条） |
  * | 存 | 世界一段 `Court`（这是第几次临世、走到哪一段、这次临世用了几次敕令与召见） |
  * | 托管 | 托管时（长跑、现在的游戏里）规则替主角把一次临世按段走完（C1-10 托管临世接着往里加事） |
  */
@@ -32,6 +32,8 @@ struct FCourtSegmentDef
 	FName Limit;
 	/** 第一次临世这一段的教学文字键 */
 	FName Tutorial;
+	/** 固定次序的三段之一（其余可选、不分先后；用户 11-11） */
+	bool bFixed = false;
 	/** 文字表 `CourtSegments.<Id>.Name` */
 	FString DisplayName;
 };
@@ -87,6 +89,12 @@ namespace XWCourtDay
 	XWCORE_API bool Begin(FXWWorld& World);
 	/** 不看日历开一次临世（场景、开发命令用；Begin 也走它）：第几次临世 +1、从第一段起、次数清零、呈册、神谕抽牌 */
 	XWCORE_API void Open(FXWWorld& World);
+	/** 去一样可选的段（固定的三段走完以后，可选的随便去；用户 11-11）；去不了返回 false */
+	XWCORE_API bool GoTo(FXWWorld& World, FName Segment);
+	/** 还开着、没被压下的案有几卷（「结束临世」前提醒） */
+	XWCORE_API int32 CountUnhandled(const FXWWorld& World);
+	/** 结束临世：散朝，开着的案按诉求走默认走向 */
+	XWCORE_API void Finish(FXWWorld& World);
 	/** 走到下一段；走完了临世就散，返回 false */
 	XWCORE_API bool Next(FXWWorld& World);
 }

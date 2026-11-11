@@ -35,6 +35,8 @@
 #include "World/Relations.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
+#include "World/Documents.h"
+#include "World/Cases.h"
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
@@ -751,6 +753,7 @@ namespace XWScenario
 			double Amount = 0.0;
 			if (S.TryGetNumberField(TEXT("Amount"), Amount)) { C.Amount = (float)Amount; }
 			S.TryGetBoolField(TEXT("Flag"), C.bFlag);
+			if (S.TryGetNumberField(TEXT("Review"), Number)) { C.Review = (uint8)FMath::Clamp(Number, 0, 2); }   // 1 施压、2 强行签发（封还以后，C1-6b）
 			auto FindItem = [&Run](const FString& Name) { const FItemHandle* H = Run.Items.Find(Name); if (!H) { H = Run.Maps.Find(Name); } return H ? *H : FItemHandle(); };
 			if (S.TryGetStringField(TEXT("Item"), Text)) { C.Item = FindItem(Text); }
 			for (int32 Side = 0; Side < 2; ++Side)   // 交易清单（只支持不用句柄的项：金币、每回合金币、资源、图纸、承诺、开放边界）
@@ -2825,6 +2828,108 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 临世、案、神谕牌的场景步骤（2.0 落地 C1，用户 11-11 批的四个场景用） */
+	bool RunCourtDayStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto Compare = [&Run, &S, Index](const TCHAR* Name, float Got)
+		{
+			double V = 0.0;
+			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - (float)V) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < (float)V - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
+		};
+		auto CivAt = [&Run, &S]() { int32 C = 0; S.TryGetNumberField(TEXT("Civ"), C); return Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle(); };
+		if (Do == TEXT("CourtNext"))   // 走到下一段：{"Do":"CourtNext"}
+		{
+			XWCourtDay::Next(Run.World);
+			return true;
+		}
+		if (Do == TEXT("CourtGoTo"))   // 去一样可选的段：{"Do":"CourtGoTo","Segment":"Seg.Docs","Expect":true}
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Expect"), bWant);
+			if (XWCourtDay::GoTo(Run.World, FName(*S.GetStringField(TEXT("Segment")))) != bWant) { Run.Fail(Index, TEXT("CourtGoTo result differs")); }
+			return true;
+		}
+		if (Check == TEXT("Court"))   // {"Check":"Court","InCourt":true,"Segment":"Seg.Oracle","Tutorial":true,"Edicts":0,"Unhandled":1}
+		{
+			bool B = false;
+			if (S.TryGetBoolField(TEXT("InCourt"), B) && XWCourtDay::IsInCourt(Run.World) != B) { Run.Fail(Index, TEXT("InCourt differs")); }
+			if (S.TryGetBoolField(TEXT("Tutorial"), B) && XWCourtDay::IsTutorial(Run.World) != B) { Run.Fail(Index, TEXT("Tutorial differs")); }
+			FString Seg;
+			if (S.TryGetStringField(TEXT("Segment"), Seg))
+			{
+				const FCourtSegmentDef* D = XWCourtDay::GetCurrentSegment(Run.World);
+				if (!D || D->Id != FName(*Seg)) { Run.Fail(Index, FString::Printf(TEXT("segment expected %s, got %s"), *Seg, D ? *D->Id.ToString() : TEXT("-"))); }
+			}
+			Compare(TEXT("Edicts"), (float)Run.World.Court.EdictsUsed);
+			Compare(TEXT("Unhandled"), (float)XWCourtDay::CountUnhandled(Run.World));
+			return true;
+		}
+		if (Do == TEXT("OracleCard"))   // 把这次抽的牌换成指定的（抽牌是随机的）：{"Do":"OracleCard","Arcana":"Justice","Suits":["Cups"]}
+		{
+			if (Run.World.Oracles.Cards.Num() == 0) { Run.Fail(Index, TEXT("no oracle card")); return true; }
+			FOracleCard& Card = Run.World.Oracles.Cards.Last();
+			Card.Arcana = FName(*S.GetStringField(TEXT("Arcana")));
+			Card.Suits.Reset();
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Suits"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { Card.Suits.Add(FName(*V->AsString())); } }
+			return true;
+		}
+		if (Check == TEXT("OracleCards"))   // 牌各几张：{"Check":"OracleCards","Active":1,"Done":0,"Expired":0}
+		{
+			int32 N[(int32)EOracleCardStatus::Num] = {};
+			for (const FOracleCard& C : Run.World.Oracles.Cards) { ++N[(int32)C.Status]; }
+			Compare(TEXT("Active"), (float)N[(int32)EOracleCardStatus::Active]);
+			Compare(TEXT("Done"), (float)N[(int32)EOracleCardStatus::Done]);
+			Compare(TEXT("Expired"), (float)N[(int32)EOracleCardStatus::Expired]);
+			return true;
+		}
+		if (Do == TEXT("HandleCaseFirst"))   // 主角处理这一国这一类第一卷开着的案（场景里不知道线号）：{"Do":"HandleCaseFirst","Civ":2,"Kind":"Case.Military","Act":"Act.Approve","Expect":"Ok"}
+		{
+			const FCivilizationHandle Civ = CivAt();
+			const FName Kind(*S.GetStringField(TEXT("Kind")));
+			const FDocCase* Case = Run.World.Documents.Cases.FindByPredicate([&](const FDocCase& C) { return C.IsOpen() && C.Civ == Civ && C.Kind == Kind; });
+			if (!Case) { Run.Fail(Index, TEXT("no open case of kind ") + Kind.ToString()); return true; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::HandleCase;
+			C.Issuer = Run.World.GetProtagonist();
+			C.Source = ECommandSource::Scenario;
+			C.Slot = Case->Thread;
+			C.Id = FName(*S.GetStringField(TEXT("Act")));
+			const FCommandResult R = XWCommand::Issue(Run.World, C);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString Got = R.bOk ? FString(TEXT("Ok")) : R.Code;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("HandleCase expected %s, got %s (%s)"), *Want, *Got, *R.Text)); }
+			return true;
+		}
+		if (Do == TEXT("MemorialYear"))   // 只跑奏章的年头（年终奏报、请拨款、欠俸、荐人……）：{"Do":"MemorialYear"}
+		{
+			XWMemorials::TickYear(Run.World);
+			return true;
+		}
+		if (Check == TEXT("Cases"))   // 这一国的案：{"Check":"Cases","Civ":2,"Open":1,"Sudden":0,"Blocking":0,"Kind":"Case.Finance","Memorials":2,"Defaulted":1}
+		{
+			const FCivilizationHandle Civ = CivAt();
+			int32 Open = 0, Sudden = 0, Defaulted = 0, Memorials = 0;
+			FString KindText;
+			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText);
+			for (const FDocCase& C : Run.World.Documents.Cases)
+			{
+				if (C.Civ != Civ || (bKind && C.Kind != FName(*KindText))) { continue; }
+				if (C.IsOpen()) { ++Open; if (C.bSudden) { ++Sudden; } Memorials = FMath::Max(Memorials, C.Memorials.Num()); }
+				if (C.Status == ECaseStatus::Defaulted) { ++Defaulted; }
+			}
+			Compare(TEXT("Open"), (float)Open);
+			Compare(TEXT("Sudden"), (float)Sudden);
+			Compare(TEXT("Defaulted"), (float)Defaulted);
+			Compare(TEXT("Memorials"), (float)Memorials);
+			Compare(TEXT("Blocking"), (float)XWMemorials::CountBlocking(Run.World, Civ));
+			return true;
+		}
+		return false;
+	}
+
 	/** 犹格·索托斯的能力的场景步骤（第一版落地 L5f）：放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深。指令本身走 "Cmd" */
 	bool RunAbilityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -3113,6 +3218,7 @@ namespace XWScenario
 		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunWarfareStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunAbilityStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunCourtDayStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunStoryStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))

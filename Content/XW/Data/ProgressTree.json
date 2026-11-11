@@ -496,6 +496,14 @@
 				},
 				{
 					"type": "Edict",
+					"id": "GodWar"
+				},
+				{
+					"type": "Edict",
+					"id": "ShubExpedition"
+				},
+				{
+					"type": "Edict",
 					"id": "AssignTile"
 				},
 				{
@@ -570,6 +578,10 @@
 				{
 					"type": "Edict",
 					"id": "Demote"
+				},
+				{
+					"type": "Edict",
+					"id": "Dismiss"
 				},
 				{
 					"type": "Edict",
@@ -1966,6 +1978,10 @@
 				{
 					"type": "Edict",
 					"id": "ChangeEra"
+				},
+				{
+					"type": "Edict",
+					"id": "Celebrate"
 				}
 			],
 			"effects": ""

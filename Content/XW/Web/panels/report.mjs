@@ -2,7 +2,7 @@
 // 数据：话题 report（XWWebTopicsReport.cpp）。每进一个新回合弹一次（上一年有内容才弹）；点「继续」或回车关。预览时地址加 #report。
 import { t, needText, subscribe, action, reportRects, ready, isGame } from '../xw.mjs';
 
-const COLS = ['Urgent', 'Major', 'Progress', 'Inform'];
+const COLS = ['Header', 'Urgent', 'News', 'Orders', 'Inform'];   // 页头（神谕牌）、今年急报、天下见闻、谕令进展、知悉（用户 11-11）
 const KEYS = ['Web.Report.Title', 'Web.Report.Continue', 'Web.Report.Empty', ...COLS.map(c => 'Web.Report.' + c)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 

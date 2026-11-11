@@ -36,6 +36,8 @@ ChangeEra,Rite,Quick,Instant,,None,Yes,0,0,50,10,,,,,King,,,,,Kind.Ceremony,Edic
 Celebrate,Rite,Quick,Instant,,None,No,0,0,30,5,,,,,King,,,,,Kind.Ceremony,Edict
 DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
 SurpriseWar,Foreign,Intent,Instant,SurpriseWar,Civ,Yes,20,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
+GodWar,Foreign,Intent,Instant,GodWar,None,No,0,0,0,0,,,,,King,,,,,Kind.Expedition,Edict
+ShubExpedition,Foreign,Intent,Instant,ShubExpedition,None,No,0,0,0,0,,,,,King,,,,,Kind.Expedition,Edict
 HolyWar,Foreign,Intent,Instant,HolyWar,Civ,Yes,10,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
 MakePeace,Foreign,Intent,Instant,ProposePeace,Civ,Yes,0,0,0,0,,,,,Six,,,,,Kind.WarPeace,Edict
 Envoy,Foreign,Quick,Instant,SendDelegation,Civ,No,0,0,0,0,,Yes,,,Ace,,,,,Kind.Relations,Edict

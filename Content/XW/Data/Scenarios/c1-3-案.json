@@ -1,0 +1,56 @@
+{
+ "Name": "c1-3 案（2.0 落地 C1-2 ~ C1-5，用户 11-11 批）：甲臣当宫务大臣；犹格之国攻下乙二城，递一卷突发的城破请示，没处理时挡这一年，临世之外照准就结了；乙二城城库亏空，城主两年各递一本请拨款（头一本王当场驳了），并成一卷；临世结束不理，要钱要人的城主对王恨 +5，案按默认走向结了",
+ "Systems": ["DRIVE.PlayerEvents", "BASE.Documents", "COURT.CourtDay"],
+ "Civs": 2,
+ "CivSetup": [{"Civ": 0, "Unlock": ["Star.Inst.Treasury", "Star.Tax"]}, {"Civ": 1, "Unlock": ["Star.Inst.Treasury", "Star.Tax"]}],
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 10, 16 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 12 ] },
+  { "Name": "乙二城", "Civ": 1, "Tile": [ 36, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲臣", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "乙臣", "Civ": 1, "InCity": "乙二城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "甲二城", "Who": "甲臣" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "乙二城", "Who": "乙臣" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "Governor", "City": "门扉", "Who": "主角" },
+  { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury" ] },
+  { "Do": "InstitutionTurn" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "AppointOffice", "Id": "Office.LordChamberlain", "Target": "甲臣", "Expect": "Ok" },
+
+  { "Do": "Capture", "City": "乙二城", "Civ": 2, "By": "主角" },
+  { "Check": "Cases", "Civ": 2, "Kind": "Case.Military", "Open": 1, "Sudden": 1 },
+  { "Check": "Cases", "Civ": 2, "Blocking": 1 },
+  { "Do": "HandleCaseFirst", "Civ": 2, "Kind": "Case.Military", "Act": "Act.Shelve", "Expect": "CannotHandleCase" },
+  { "Do": "HandleCaseFirst", "Civ": 2, "Kind": "Case.Military", "Act": "Act.Approve", "Expect": "Ok" },
+  { "Check": "Cases", "Civ": 2, "Kind": "Case.Military", "Open": 0 },
+  { "Check": "Cases", "Civ": 2, "Blocking": 0 },
+
+  { "Do": "JoinCiv", "Who": "乙臣", "Civ": 2, "City": "乙二城" },
+  { "Do": "Governor", "City": "乙二城", "Who": "乙臣" },
+  { "Do": "Hold", "Holder": "City:乙二城", "Yield": "Gold", "Value": -10 },
+  { "Do": "MemorialYear" },
+  { "Check": "Cases", "Civ": 2, "Kind": "Case.Finance", "Open": 1, "Memorials": 1 },
+  { "Do": "RescriptFirst", "Civ": 2, "Cause": "FundRequest", "Verdict": "Reject", "Expect": "Ok" },
+  { "Do": "EndTurn" },
+  { "Do": "Hold", "Holder": "City:乙二城", "Yield": "Gold", "Value": -10 },
+  { "Do": "MemorialYear" },
+  { "Check": "Cases", "Civ": 2, "Kind": "Case.Finance", "Open": 1, "Memorials": 2 },
+
+  { "Do": "NetWrite", "From": "乙臣", "Kind": "Hatred", "To": "主角", "Value": 0 },
+  { "Do": "Court" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "EndCourt", "Expect": "Ok" },
+  { "Check": "Cases", "Civ": 2, "Kind": "Case.Finance", "Open": 0, "Defaulted": 1 },
+  { "Check": "Net", "From": "乙臣", "Kind": "Hatred", "To": "主角", "AtLeast": 4.9 }
+ ]
+}

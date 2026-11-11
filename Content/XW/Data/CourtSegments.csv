@@ -1,12 +1,12 @@
 ﻿# 临世的段（2.0 落地 C1-1，2026-11-11；卡 COURT/御前日与召见）：一次临世按 Order 一段段走；立了 Requires 那个机构才有这一段（空 = 开局就有）。名字在文字表 Data.csv 的 CourtSegments.<Id>.Name
 # Limit：这一段一次临世能用几次的参数名（空 = 不限）；Tutorial：第一次临世这一段的教学文字键（犹格的口吻，剧情文字循环做完后写，汇总第 16 条：第一朝不任命、改成教学）
 # 几年一次临世是 Params 的 Aging.TurnsPerCourt（5）；宫务大臣府开局就立，所以开局就有呈册（B7）
-Id,Order,Requires,Limit,Tutorial
-Seg.Oracle,1,,,Tutorial.Oracle
-Seg.Memorials,2,Inst.Chamberlain,,Tutorial.Memorials
-Seg.Council,3,Inst.Senate,,
-Seg.SmallCouncil,4,,,
-Seg.Summons,5,,Court.SummonsPerCourt,Tutorial.Summons
-Seg.Docs,6,,,Tutorial.Docs
-Seg.SecretOrder,7,Inst.SecretGuard,,
-Seg.Seal,8,,,Tutorial.Seal
+# Fixed（用户 11-11）：Yes = 固定次序的三段（神谕 → 宫务大臣呈册 → 议事会）；其余四样（密室小议、召见、批阅文书、密令）可选、不分先后；「用印」一段省掉（该盖章的当场盖），最后是「结束临世」
+Id,Order,Requires,Limit,Tutorial,Fixed
+Seg.Oracle,1,,,Tutorial.Oracle,Yes
+Seg.Memorials,2,Inst.Chamberlain,,Tutorial.Memorials,Yes
+Seg.Council,3,Inst.Senate,,,Yes
+Seg.SmallCouncil,4,,,,
+Seg.Summons,5,,Court.SummonsPerCourt,Tutorial.Summons,
+Seg.Docs,6,,,Tutorial.Docs,
+Seg.SecretOrder,7,Inst.SecretGuard,,,

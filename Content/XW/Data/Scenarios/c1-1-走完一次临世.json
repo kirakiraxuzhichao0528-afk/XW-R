@@ -1,0 +1,44 @@
+{
+ "Name": "c1-1 走完一次临世（2.0 落地 C1，用户 11-11 批）：临世之外下敕令被拒；开一次临世，第一次是教学，从神谕一段起；固定的段没走完不能去可选的段，走完了能去批阅文书；一次临世下满三道敕令，第四道报次数用完；结束临世以后又下不了",
+ "Systems": ["COURT.CourtDay", "COURT.Edicts", "DRIVE.PlayerEvents"],
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲臣", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "Governor", "City": "门扉", "Who": "主角" },
+  { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury" ] },
+  { "Do": "InstitutionTurn" },
+  { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 500 },
+
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "EdictNotInCourt" },
+  { "Do": "Court" },
+  { "Check": "Court", "InCourt": true, "Segment": "Seg.Oracle", "Tutorial": true, "Edicts": 0 },
+  { "Do": "CourtGoTo", "Segment": "Seg.Docs", "Expect": false },
+  { "Do": "CourtNext" },
+  { "Check": "Court", "Segment": "Seg.Memorials" },
+  { "Do": "CourtGoTo", "Segment": "Seg.Docs", "Expect": true },
+  { "Check": "Court", "Segment": "Seg.Docs" },
+
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
+  { "Check": "Court", "Edicts": 3 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "EdictUsesOut" },
+
+  { "Do": "Cmd", "Who": "主角", "Verb": "EndCourt", "Expect": "Ok" },
+  { "Check": "Court", "InCourt": false },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "EdictNotInCourt" }
+ ]
+}

@@ -1068,6 +1068,8 @@ Edicts.Amnesty.Name,大赦
 Edicts.Celebrate.Name,庆功
 Edicts.ChangeEra.Name,立新纪年
 Edicts.DeclareWar.Name,宣战
+Edicts.GodWar.Name,神战
+Edicts.ShubExpedition.Name,远征莎布
 Edicts.SurpriseWar.Name,突袭
 Edicts.HolyWar.Name,圣战
 Edicts.MakePeace.Name,议和
@@ -1741,7 +1743,6 @@ CourtSegments.Seg.SmallCouncil.Name,密室小议
 CourtSegments.Seg.Summons.Name,召见
 CourtSegments.Seg.Docs.Name,批阅文书
 CourtSegments.Seg.SecretOrder.Name,密令
-CourtSegments.Seg.Seal.Name,用印
 # 案类与诉求（2.0 落地 C1-2）
 CaseKinds.Case.Military.Name,军务
 CaseKinds.Case.Finance.Name,财计

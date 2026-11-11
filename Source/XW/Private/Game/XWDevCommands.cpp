@@ -1,6 +1,10 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/YearReport.h"
+#include "World/Documents.h"
+#include "World/Cases.h"
+#include "World/CourtDay.h"
 #include "World/BuildingTiles.h"
 #include "World/PersonaTags.h"
 #include "World/BuildingPosts.h"
@@ -1762,6 +1766,80 @@ namespace
 		const FCivilizationHandle Proposer = ParseCiv(World, Args, 1);
 		if (!By.IsSet() || !Proposer.IsSet()) { return; }
 		XW_DEV_LOG(TEXT("Answer deal: %s"), GetDealResultName(XWDiplomacy::AnswerDeal(World, By, Proposer, Args[2] == TEXT("accept"))));
+	}
+
+	// --- XW.Court / XW.Report（2.0 落地 C1、C2：界面改走引擎以前，用开发命令看和操作临世、年报）---------------
+
+	FCommandResult IssueAsHero(FXWWorld& World, FXWCommand C)
+	{
+		C.Issuer = World.GetProtagonist();
+		C.Source = ECommandSource::Dev;
+		return XWCommand::Issue(World, C);
+	}
+
+	void CourtCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FString Sub = Args.Num() > 0 ? Args[0].ToLower() : FString();
+		if (Sub == TEXT("open")) { XWCourtDay::Open(World); }
+		else if (Sub == TEXT("next")) { XWCourtDay::Next(World); }
+		else if (Sub == TEXT("goto") && Args.Num() > 1) { if (!XWCourtDay::GoTo(World, FName(*Args[1]))) { XW_DEV_LOG(TEXT("cannot go to %s"), *Args[1]); } }
+		else if (Sub == TEXT("end"))
+		{
+			XW_DEV_LOG(TEXT("unhandled cases: %d"), XWCourtDay::CountUnhandled(World));
+			FXWCommand C; C.Verb = ECommandVerb::EndCourt;
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("EndCourt: %s %s"), *R.Code, *R.Text);
+		}
+		else if (Sub == TEXT("handle") && Args.Num() > 2)
+		{
+			FXWCommand C; C.Verb = ECommandVerb::HandleCase; C.Slot = FCString::Atoi(*Args[1]); C.Id = FName(*Args[2]);
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("HandleCase: %s %s"), *R.Code, *R.Text);
+		}
+		else if (Sub == TEXT("swap"))
+		{
+			FXWCommand C; C.Verb = ECommandVerb::SwapOracle;
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("SwapOracle: %s %s"), *R.Code, *R.Text);
+		}
+		else if (!Sub.IsEmpty()) { XW_DEV_LOG(TEXT("Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]")); return; }
+
+		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
+		XW_DEV_LOG(TEXT("court %d, in court: %s, segment: %s, edicts %d, summons %d, unhandled %d"), World.Court.CourtNo, XWCourtDay::IsInCourt(World) ? TEXT("yes") : TEXT("no"),
+			Seg ? *Seg->Id.ToString() : TEXT("-"), World.Court.EdictsUsed, World.Court.SummonsUsed, XWCourtDay::CountUnhandled(World));
+		TArray<const FOracleCard*> Cards;
+		XWOracles::GetActiveCards(World, Cards);
+		for (const FOracleCard* Card : Cards)
+		{
+			TArray<const FOracleItemDef*> Items;
+			XWOracles::GetCardItems(World, *Card, Items);
+			FString List;
+			for (const FOracleItemDef* I : Items) { List += (List.IsEmpty() ? TEXT("") : TEXT(", ")) + I->Id.ToString(); }
+			XW_DEV_LOG(TEXT("  card %s until court %d: %s"), *Card->Arcana.ToString(), Card->Deadline, *List);
+		}
+		TArray<const FDocCase*> Book;
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		XWCases::GetBook(World, Civ, Book);
+		for (const FDocCase* C : Book)
+		{
+			XW_DEV_LOG(TEXT("  case %d %s%s memorials %d owner %s suggest %s"), C->Thread, *C->Kind.ToString(), C->bSudden ? TEXT(" (sudden)") : TEXT(""), C->Memorials.Num(),
+				C->Owner.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(C->Owner)) : TEXT("-"), *XWCases::SuggestFor(World, *C).ToString());
+		}
+	}
+
+	void ReportCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const int32 Turn = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : World.GetCurrentTurn() - 1;
+		TArray<FYearReportLine> Lines;
+		XWYearReport::Build(World, XWYogStart::FindYogCivilization(World), Turn, Lines);
+		XW_DEV_LOG(TEXT("year report for turn %d: %d lines"), Turn, Lines.Num());
+		for (const FYearReportLine& L : Lines) { XW_DEV_LOG(TEXT("  [%s] %s"), GetYearReportColumnId(L.Column), *L.Text); }
 	}
 
 	// --- XW.Cmd / XW.Cmd.Log（AI 第 a 步：指令层）------------------------------
@@ -3780,6 +3858,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevExploreList, "XW.Explore.List", "Lists exploration sites. Usage: XW.Explore.List", ExploreListCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "Lists diplomacy between each pair of civs (peace / guard / war), truce, peace offers, war weariness, faith friction, opinion breakdown and delegations, intel level, pending deals and agreements", DiploShowCmd)
+	XW_DEV_COMMAND(GXWDevCourt, "XW.Court", "Court (2.0 C1): no args = state, oracle cards, case book. Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]", CourtCmd)
+	XW_DEV_COMMAND(GXWDevReport, "XW.Report", "Year report (2.0 C2): prints the report of a year (default: last turn). Usage: XW.Report [turn]", ReportCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "Issues a command through the unified entry (source recorded as DevCommand). Usage: XW.Cmd <JSON>", CmdCmd)
 	XW_DEV_COMMAND(GXWDevObs, "XW.Obs", "Prints a person's observation this turn (AI observation layer). Usage: XW.Obs <person>", ObsCmd)
 	XW_DEV_COMMAND(GXWDevObsCity, "XW.Obs.City", "Prints a city's observation this turn (as the governor sees it). Usage: XW.Obs.City <city>", ObsCityCmd)

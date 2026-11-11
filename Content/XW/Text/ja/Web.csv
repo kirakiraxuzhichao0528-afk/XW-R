@@ -670,7 +670,8 @@ Web.Court.NotInCourt,臨世中ではありません
 Web.Report.Title,第 {Year} 年の年報
 Web.Report.Continue,続ける
 Web.Report.Empty,この年に報告すべきことはありません
-Web.Report.Urgent,急報
-Web.Report.Major,大事
-Web.Report.Progress,進捗
+Web.Report.Urgent,今年の急報
+Web.Report.Header,神託
+Web.Report.News,天下の見聞
+Web.Report.Orders,勅令の進捗
 Web.Report.Inform,報告

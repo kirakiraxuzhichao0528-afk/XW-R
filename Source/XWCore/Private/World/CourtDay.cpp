@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "World/Cases.h"
+#include "World/Documents.h"
 #include "World/Oracles.h"
 #include "World/Institutions.h"
 #include "World/YogStart.h"
@@ -21,7 +22,7 @@ namespace
 	{
 		TArray<FCourtSegmentDef> Out;
 		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("CourtSegments.csv"), { TEXT("Id"), TEXT("Order"), TEXT("Requires"), TEXT("Limit"), TEXT("Tutorial") }, T, OutErrors))
+		if (XWData::LoadCsv(TEXT("CourtSegments.csv"), { TEXT("Id"), TEXT("Order"), TEXT("Requires"), TEXT("Limit"), TEXT("Tutorial"), TEXT("Fixed") }, T, OutErrors))
 		{
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
@@ -31,6 +32,7 @@ namespace
 				D.Requires = XWData::ParseIdCell(T, Row, TEXT("Requires"));
 				D.Limit = XWData::ParseIdCell(T, Row, TEXT("Limit"));
 				D.Tutorial = XWData::ParseIdCell(T, Row, TEXT("Tutorial"));
+				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Fixed")), D.bFixed, OutErrors);
 				D.DisplayName = XWData::Text(TEXT("CourtSegments"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 				if (!D.Requires.IsNone() && !XWInstitutions::Find(D.Requires)) { OutErrors.Add(T.Where(Row, TEXT("Requires")) + TEXT(" unknown institution")); }
 			}
@@ -122,12 +124,39 @@ bool Next(FXWWorld& World)
 	GetSegments(World, PlayerCiv(World), Segs);
 	if (++World.Court.Segment >= Segs.Num())
 	{
-		World.Court.Segment = INDEX_NONE;
-		XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向（C1-5）
-		UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
+		Finish(World);
 		return false;
 	}
 	return true;
+}
+
+bool GoTo(FXWWorld& World, FName Segment)
+{
+	if (!IsInCourt(World)) { return false; }
+	TArray<const FCourtSegmentDef*> Segs;
+	GetSegments(World, PlayerCiv(World), Segs);
+	const int32 To = Segs.IndexOfByPredicate([Segment](const FCourtSegmentDef* D) { return D->Id == Segment; });
+	if (To == INDEX_NONE || Segs[To]->bFixed) { return false; }   // 固定的三段只照次序走
+	int32 LastFixed = INDEX_NONE;
+	for (int32 I = 0; I < Segs.Num(); ++I) { if (Segs[I]->bFixed) { LastFixed = I; } }
+	if (World.Court.Segment < LastFixed) { return false; }   // 固定的三段还没走完
+	World.Court.Segment = To;
+	return true;
+}
+
+int32 CountUnhandled(const FXWWorld& World)
+{
+	TArray<const FDocCase*> Book;
+	XWCases::GetBook(World, PlayerCiv(World), Book);
+	return Book.Num();
+}
+
+void Finish(FXWWorld& World)
+{
+	if (!IsInCourt(World)) { return; }
+	World.Court.Segment = INDEX_NONE;
+	XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向（C1-5）
+	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
 }
 
 } // namespace XWCourtDay
