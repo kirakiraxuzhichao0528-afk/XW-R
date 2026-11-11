@@ -233,7 +233,7 @@ Web.City.FoodLine,粮食：产出 {Produce} − 消耗 {Eat} = {Net}；储备 {S
 Web.City.Condense,凝固理性：{Turns} 年 · 消耗 {Faith} 信仰 · 产出 {Pieces} 件理性之叶
 Web.City.Copy,抄录图纸
 Web.City.CopyLack,{Count} 国尚无
-Web.City.CopyNone,没有可抄录的图纸（需本国已解锁且城中有图书馆）
+Web.City.CopyNone,没有可抄录的图纸（需本国已解锁且城中有大图书馆）
 Web.City.Role.tile,劳作
 Web.City.Role.specialist,专家
 Web.City.Role.out,外派
