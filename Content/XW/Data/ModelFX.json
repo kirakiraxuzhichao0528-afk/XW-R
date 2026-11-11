@@ -8119,6 +8119,961 @@
     }
    ],
    "emitters": []
+  },
+  "Dark_Granary": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      23.4,
+      105.9
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_GrainTower": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      25.4,
+      23.4,
+      104
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Monument": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      75,
+      52.5
+     ],
+     "color": "#ff3b30",
+     "intensity": 1.8,
+     "radius": 330,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Shrine": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      45,
+      85.5
+     ],
+     "color": "#ffa030",
+     "intensity": 2,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_GrandTemple": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      45,
+      94.3
+     ],
+     "color": "#ff3b30",
+     "intensity": 2,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Smithy": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      41.4,
+      83.8
+     ],
+     "color": "#ff8a2a",
+     "intensity": 2.2,
+     "radius": 390,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Forgeworks": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      41.4,
+      95.6
+     ],
+     "color": "#ff8a2a",
+     "intensity": 2.2,
+     "radius": 390,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_SteamForge": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      -11.7,
+      41.4,
+      103.4
+     ],
+     "color": "#ff8a2a",
+     "intensity": 2.2,
+     "radius": 390,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Barracks": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      30,
+      98.7
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_KnightsHall": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      30,
+      106.1
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_MusketHall": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      30,
+      106.1
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Library": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      37.5,
+      84
+     ],
+     "color": "#b070ff",
+     "intensity": 1.6,
+     "radius": 330,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_SageAcademy": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      21,
+      37.5,
+      84
+     ],
+     "color": "#b070ff",
+     "intensity": 1.6,
+     "radius": 330,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_PrintingHouse": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      21,
+      37.5,
+      84
+     ],
+     "color": "#b070ff",
+     "intensity": 1.6,
+     "radius": 330,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_LeafSeeker": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      33,
+      24.3,
+      79.5
+     ],
+     "color": "#bff4ff",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_LeafAltar": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      33,
+      24.3,
+      79.5
+     ],
+     "color": "#bff4ff",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_ForestRetreat": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      33,
+      24.3,
+      88.5
+     ],
+     "color": "#bff4ff",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_GuildHall": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      12,
+      29.7,
+      96.6
+     ],
+     "color": "#ffd34a",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Exchange": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      12,
+      29.7,
+      96.6
+     ],
+     "color": "#ffd34a",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Dockyard": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      105,
+      60
+     ],
+     "color": "#ffa030",
+     "intensity": 1.6,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_SteamDock": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      105,
+      60
+     ],
+     "color": "#ffa030",
+     "intensity": 1.6,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_SandArena": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      75,
+      109.8
+     ],
+     "color": "#ff3b30",
+     "intensity": 1.6,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_GrandArena": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      75,
+      110
+     ],
+     "color": "#ff3b30",
+     "intensity": 1.6,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_BardStage": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      36.3,
+      67.5
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_GrandTheater": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      45.3,
+      52.5
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_VolcanoWatch": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      24.3,
+      90
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Embassy": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      27.9,
+      98
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_SkyTower": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      39.3,
+      75
+     ],
+     "color": "#b070ff",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    },
+    {
+     "type": "light",
+     "pos": [
+      15,
+      263.4,
+      45
+     ],
+     "color": "#b070ff",
+     "intensity": 1.4,
+     "radius": 360,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_LordsCastle": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      33.3,
+      106.7
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Palace": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      39.9,
+      73.5
+     ],
+     "color": "#ffa030",
+     "intensity": 1.8,
+     "radius": 345,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Mine": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      20,
+      64
+     ],
+     "color": "#c040a0",
+     "intensity": 1.6,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Camp": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      10,
+      30,
+      60
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.6,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Outpost": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      10,
+      120,
+      30
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.6,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_FishingBoats": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      -10,
+      38,
+      26
+     ],
+     "color": "#6affc0",
+     "intensity": 1.68,
+     "radius": 308,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Stilt_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      60,
+      79.8
+     ],
+     "color": "#6affc0",
+     "intensity": 1.2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Monolith_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      60,
+      91.2
+     ],
+     "color": "#6affc0",
+     "intensity": 1.2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_IceHall_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      50,
+      91.2
+     ],
+     "color": "#80d8ff",
+     "intensity": 1,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Forge_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      50,
+      91.2
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.6,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Canopy_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      80,
+      68.4
+     ],
+     "color": "#ffd34a",
+     "intensity": 0.8,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Spire_Base": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      90,
+      68.4
+     ],
+     "color": "#ffd34a",
+     "intensity": 1,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Volcano": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      120,
+      50
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_VolcanoActive": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      120,
+      50
+     ],
+     "color": "#ff8a2a",
+     "intensity": 2.8,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_AdamCage": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      50,
+      50
+     ],
+     "color": "#cfefff",
+     "intensity": 2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Tulzscha": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      60,
+      50
+     ],
+     "color": "#6affc0",
+     "intensity": 1,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Daoloth": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      90,
+      50
+     ],
+     "color": "#b070ff",
+     "intensity": 1.2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_Omen": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      50,
+      40
+     ],
+     "color": "#b070ff",
+     "intensity": 2,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_VolcanoMine": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      120,
+      50
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.2,
+     "radius": 240,
+     "pulse": 0.6
+    },
+    {
+     "type": "light",
+     "pos": [
+      0,
+      30,
+      114
+     ],
+     "color": "#ff8a2a",
+     "intensity": 1.4,
+     "radius": 240,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_CliffMine": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      34,
+      88,
+      58
+     ],
+     "color": "#ffd34a",
+     "intensity": 1.56,
+     "radius": 286,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
+  },
+  "Dark_RootIsland": {
+   "react": "building",
+   "whisper": null,
+   "fx": [
+    {
+     "type": "light",
+     "pos": [
+      0,
+      100,
+      260
+     ],
+     "color": "#cfefff",
+     "intensity": 2.4,
+     "radius": 600,
+     "pulse": 0.6
+    }
+   ],
+   "emitters": []
   }
  }
 }

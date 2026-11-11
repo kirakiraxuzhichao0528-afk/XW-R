@@ -54,6 +54,7 @@ import { ROWS3 } from './c3_dark.mjs';
 import { ROWS4 } from './c3_jrpg.mjs';
 import { ROWS5 } from './c3_dark2.mjs';
 import { ROWS6 } from './c3_dark3.mjs';
+import { fitBuilding, isDarkBuilding } from './c3_dark_scale.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -89,7 +90,7 @@ function entries() {
 			{ name: `${look.id}_Academy`, label: `${look.zh} + 图书馆`, sub: '底座上原样摆 2 级图书馆', make: on(civ => campus({ tier: 2, civ })), man },
 		] });
 	}
-	for (const R2 of [...ROWS3, ...ROWS5, ...ROWS6]   /* 作废的旧样张 ROWS4（日式西幻）、ROWS2（第二批）不再挂，文件留着 */) rows.push({ title: R2.zh, sub: R2.sub, water: R2.water || null, skip: R2.skip || 0, items: R2.items.map(v => ({ name: v.id, label: v.zh, sub: v.sub, make: v.make, man: v.man || [1.2, 0, 0.62], col: v.col, wide: v.wide })) });
+	for (const R2 of [...ROWS3, ...ROWS5, ...ROWS6]   /* 作废的旧样张 ROWS4（日式西幻）、ROWS2（第二批）不再挂，文件留着 */) rows.push({ title: R2.zh, sub: R2.sub, water: R2.water || null, skip: R2.skip || 0, items: R2.items.map(v => ({ name: v.id, label: v.zh, sub: v.sub, make: isDarkBuilding(v.id) ? civ => fitBuilding(v.make(civ)) : v.make, man: v.man || [1.2, 0, 0.62], col: v.col, wide: v.wide })) });
 	return rows;
 }
 

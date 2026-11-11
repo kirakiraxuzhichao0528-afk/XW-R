@@ -69,41 +69,56 @@ Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,4,,
-Building,Granary,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,
-Building,Monument,Prim/Meshes/Lamb_City_Monument,1,,,180,,,,,
-Building,LordsCastle,Prim/Meshes/Lamb_City_LordsCastle,1,,,180,,,,,领地格
-Building,Shrine,-,1,,,180,,1,,,
-Building,GrandTemple,-,1,,,180,,2,,,
-Building,Library,-,1,,,180,,1,,,
-Building,SageAcademy,-,1,,,180,,2,,,
-Building,Barracks,-,1,,,180,,1,,,
-Building,KnightsHall,-,1,,,180,,2,,,
-Building,Smithy,-,1,,,180,,1,,,
-Building,Forgeworks,-,1,,,180,,2,,,
-Building,Market,-,1,,,180,,1,,,
-Building,GuildHall,-,1,,,180,,2,,,
-Building,ForestRetreat,-,1,,,180,,2,,,
-Building,Dockyard,-,1,,,180,,1,,,
-Building,BardStage,-,1,,,180,,1,,,
-Building,SandArena,-,1,,,180,,1,,,
-Building,Embassy,-,1,,,180,,1,,,
-Improvement,Farm,Prim/Meshes/Lamb_Imp_Farm,1,,,,,,,,
-Improvement,Mine,Prim/Meshes/Lamb_Imp_Mine,1,,,,,,,,
-Improvement,Mine+Stone,Prim/Meshes/Lamb_Imp_Quarry,1,,,,,,,,
-Improvement,Mine+Lux.Gypsum,Prim/Meshes/Lamb_Imp_Quarry,1,,,,,,,,
-Improvement,Mine+Lux.Marble,Prim/Meshes/Lamb_Imp_Quarry,1,,,,,,,,
-Improvement,Pasture,Prim/Meshes/Lamb_Imp_Pasture,1,,,,,,,,
-Improvement,Pasture+Deer,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Furs,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Honey,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Ivory,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Truffles,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Musk,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Pasture+Lux.Cloves,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
-Improvement,Plantation,Prim/Meshes/Lamb_Imp_Plantation,1,,,,,,,,
-Improvement,LumberMill,Prim/Meshes/Lamb_Imp_LumberMill,1,,,,,,,,
-Improvement,FishingBoats,Prim/Meshes/Lamb_Imp_FishingBoats,1,,,,,,,,
-Improvement,Outpost,Prim/Meshes/Lamb_Imp_Outpost,1,,,,,,,,
+Building,Granary,Prim/Meshes/Dark_Granary,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,Monument,Prim/Meshes/Dark_Monument,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,LordsCastle,Prim/Meshes/Dark_LordsCastle,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,Shrine,Prim/Meshes/Dark_Shrine,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,GrandTemple,Prim/Meshes/Dark_GrandTemple,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,Library,Prim/Meshes/Dark_Library,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,SageAcademy,Prim/Meshes/Dark_SageAcademy,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,Barracks,Prim/Meshes/Dark_Barracks,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,KnightsHall,Prim/Meshes/Dark_KnightsHall,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,Smithy,Prim/Meshes/Dark_Smithy,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,Forgeworks,Prim/Meshes/Dark_Forgeworks,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,Market,Prim/Meshes/Dark_Market,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,GuildHall,Prim/Meshes/Dark_GuildHall,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,ForestRetreat,Prim/Meshes/Dark_ForestRetreat,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,Dockyard,Prim/Meshes/Dark_Dockyard,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,BardStage,Prim/Meshes/Dark_BardStage,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,SandArena,Prim/Meshes/Dark_SandArena,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,Embassy,Prim/Meshes/Dark_Embassy,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,GrainTower,Prim/Meshes/Dark_GrainTower,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,MusketHall,Prim/Meshes/Dark_MusketHall,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,SteamForge,Prim/Meshes/Dark_SteamForge,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,PrintingHouse,Prim/Meshes/Dark_PrintingHouse,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,LeafSeeker,Prim/Meshes/Dark_LeafSeeker,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,LeafAltar,Prim/Meshes/Dark_LeafAltar,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,Exchange,Prim/Meshes/Dark_Exchange,1,,,180,,3,,,C3-9 黑暗奇幻
+Building,SteamDock,Prim/Meshes/Dark_SteamDock,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,GrandArena,Prim/Meshes/Dark_GrandArena,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,GrandTheater,Prim/Meshes/Dark_GrandTheater,1,,,180,,2,,,C3-9 黑暗奇幻
+Building,QuakeTower,Prim/Meshes/Dark_QuakeTower,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,VolcanoWatch,Prim/Meshes/Dark_VolcanoWatch,1,,,180,,1,,,C3-9 黑暗奇幻
+Building,SkyTower,Prim/Meshes/Dark_SkyTower,1,,,180,,1,,,C3-9 黑暗奇幻
+Improvement,Farm,Prim/Meshes/Dark_Farm,1,,,,,,,,
+Improvement,Mine,Prim/Meshes/Dark_Mine,1,,,,,,,,
+Improvement,Mine+Stone,Prim/Meshes/Dark_Quarry,1,,,,,,,,
+Improvement,Mine+Lux.Gypsum,Prim/Meshes/Dark_Quarry,1,,,,,,,,
+Improvement,Mine+Lux.Marble,Prim/Meshes/Dark_Quarry,1,,,,,,,,
+Improvement,Pasture,Prim/Meshes/Dark_Pasture,1,,,,,,,,
+Improvement,Pasture+Deer,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Furs,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Honey,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Ivory,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Truffles,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Musk,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Pasture+Lux.Cloves,Prim/Meshes/Dark_Camp,1,,,,,,,,
+Improvement,Plantation,Prim/Meshes/Dark_Plantation,1,,,,,,,,
+Improvement,LumberMill,Prim/Meshes/Dark_LumberMill,1,,,,,,,,
+Improvement,FishingBoats,Prim/Meshes/Dark_FishingBoats,1,,,,,,,,
+Improvement,Outpost,Prim/Meshes/Dark_Outpost,1,,,,,,,,
+Improvement,Levee,Prim/Meshes/Dark_Levee,1,,,,,,,,C3-9 黑暗奇幻
+Improvement,Canal,Prim/Meshes/Dark_Canal,1,,,,,,,,C3-9 黑暗奇幻
 State,Pillaged,Prim/Meshes/Lamb_State_Pillaged,1,,,,,,,,
 State,Building1,Prim/Meshes/Lamb_State_Building1,1,,,,,,,,
 State,Building2,Prim/Meshes/Lamb_State_Building2,1,,,,,,,,

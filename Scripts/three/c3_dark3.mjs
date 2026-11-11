@@ -4,6 +4,7 @@ import { THREE, C, T, Batch, jitter, rng, v2, halo, plight } from './style/kit.m
 import { shade, local, eyeSigil, cultBanner, skull, runeRing } from './style/build.mjs';
 import { IRON, IRON_LT, DARKWOOD, lamp, puffs, tentacle, flat } from './c3_parts.mjs';
 import { seat } from './c3_homelook.mjs';
+import { fitBuilding } from './c3_dark_scale.mjs';
 import { NIGHT, NIGHT_DK, BLOOD, BLOOD_DK, PINE, VIOLET, GLOW_O, GLOW_Y, emi, Y0, candle, crystal, mushroom, skullPile, horn, ramSkull, pumpkin, sack, sheaf, darkGranary, darkLibrary } from './c3_dark.mjs';
 
 const PI = Math.PI, STONE_V = 0x4a3c5c, STONE_V2 = 0x5a4a6e, SOIL = 0x3a2630, SEA_G = 0x6affc0, HIDE = 0x9a6a4a;
@@ -525,7 +526,7 @@ export function dRootIsland({ lift = 2.4, top = true, seed = 941 } = {}) {
 }
 
 // ---------- 排表（预览页读）：water = 这一排铺水（'shallow' / 'deep'） ----------
-const on = (base, top, make) => civ => { const g = new THREE.Group(); g.add(base({ civ })); g.add(seat(make(civ), top)); return g; };
+const on = (base, top, make) => civ => { const g = new THREE.Group(); g.add(base({ civ })); g.add(seat(fitBuilding(make(civ)), top)); return g; };
 const lookRow = (id, zh, god, where, base, top, water) => ({ zh: `${god} · ${zh}`, sub: `${where} · 黑暗奇幻`, water, items: [
 	{ id: `D_${id}_Base`, zh: `${zh}（空）`, sub: `${god}的地形底座`, make: civ => base({ civ }) },
 	{ id: `D_${id}_Granary`, zh: `${zh} + 谷物仓库`, sub: '底座上原样摆 1 级粮线', make: on(base, top, civ => darkGranary({ tier: 1, civ })) },

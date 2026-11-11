@@ -44,3 +44,9 @@ NW.BurningThroat,Whole,Prim/Meshes/Prim_NW_BurningThroat_Main,1,Random,,灼喉 �
 NW.SnowCrown,Whole,Prim/Meshes/Prim_NW_SnowCrown_Main,1,Random,,雪冠 · 乞力马扎罗 × 瑞姆·沙克罗斯：盘在火山口上的白蠕虫
 NW.EmberEye,PerTile,Prim/Meshes/Prim_NW_EmberEye_Main;Prim/Meshes/Prim_NW_EmberEye_Side,1,Random,,烬眼 · 艾雅法拉 × 阿弗姆·扎：主格冰盖上眼形裂缝里的冷焰，侧格熔岩流与冰块
 NW.MawAbyss,PerTile,Prim/Meshes/Prim_NW_MawAbyss_Main;Prim/Meshes/Prim_NW_MawAbyss_Side,1,Random,,吞舟渊 · 百慕大 × 巴格-沙斯：主格牙状礁石围着漩涡（特殊着色面）与满是红眼的黑肉，侧格礁石
+NW.Remains.Ghroth,Whole,Prim/Meshes/Dark_Ghroth,1,Fixed,,格赫罗斯的残骸：碎裂的星壳（C3-9 黑暗奇幻）
+NW.Remains.Tulzscha,Whole,Prim/Meshes/Dark_Tulzscha,1,Fixed,,图尔兹查的残骸：熄了的绿焰结晶（C3-9 黑暗奇幻）
+NW.Remains.Tsathoggua,Whole,Prim/Meshes/Dark_Tsathoggua,1,Fixed,,撒托古亚的残骸：石化的蟾形躯体（C3-9 黑暗奇幻）
+NW.Remains.Daoloth,Whole,Prim/Meshes/Dark_Daoloth,1,Fixed,,道罗斯的残骸：悬着的几何碎片（C3-9 黑暗奇幻）
+NW.Remains.UbboSathla,Whole,Prim/Meshes/Dark_UbboSathla,1,Fixed,,乌波-萨斯拉的残骸：干涸的原生质池（C3-9 黑暗奇幻）
+NW.Remains.Abhoth,Whole,Prim/Meshes/Dark_Abhoth,1,Fixed,,阿布霍斯的残骸：爬满子嗣的灰池（C3-9 黑暗奇幻）
