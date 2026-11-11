@@ -642,6 +642,7 @@ Oracle,RespectDone,3,消卡：本国人对王尊敬 +（正统性现算后就是
 Oracle,RespectExpired,4,到期：本国人对王尊敬 −
 Oracle,DispleasureExpired,25,到期：犹格对主角的不满 +（满了照旧反噬；占位）
 Oracle,DivinityPerTier,40,消卡的奖励：神性 = 这个 × 世界时代档（1 ~ 4），从犹格身上扣、进国库，受犹格一年送神性的额度限制（新道具奖励 C1-8 没做）
+Oracle,AutopilotEdictBoost,3,托管临世挑敕令时，神谕牌上对得上的那几道权重乘这个（2.0 落地 C1-10；占位）
 Adam,LeakDivinity,20,亚当在囚时每年往主角个人账透多少神性（2.0 落地 B1-8，占位）
 Adam,RescueShare,0.5,主角神性掉到 0 时亚当灌回主角神性上限的几成（从亚当自己的神性里出；B1-8，占位）
 Adam,RescueCooldown,10,亚当救过主角一次以后过几年才能再救（B1-8，占位）

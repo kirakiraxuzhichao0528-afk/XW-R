@@ -488,6 +488,7 @@ namespace
 		V.Field(TEXT("RespectExpired"), P.RespectExpired);
 		V.Field(TEXT("DispleasureExpired"), P.DispleasureExpired);
 		V.Field(TEXT("DivinityPerTier"), P.DivinityPerTier);
+		V.Field(TEXT("AutopilotEdictBoost"), P.AutopilotEdictBoost);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

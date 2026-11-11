@@ -494,6 +494,20 @@ void Swap(FXWWorld& World)
 	Card.bSwapped = true;
 }
 
+bool WantsEdict(const FXWWorld& World, FName EdictId)
+{
+	const FString Key = TEXT("Edict:") + EdictId.ToString();
+	TArray<const FOracleCard*> Cards;
+	GetActiveCards(World, Cards);
+	for (const FOracleCard* Card : Cards)
+	{
+		TArray<const FOracleItemDef*> Items;
+		GetCardItems(World, *Card, Items);
+		for (const FOracleItemDef* I : Items) { for (const FString& D : I->Done) { if (D == Key || D.StartsWith(Key + TEXT("@"))) { return true; } } }
+	}
+	return false;
+}
+
 void OnCaseHandled(FXWWorld& World, FName Cause, FName Action)
 {
 	const FString A = Action.ToString(), C = Cause.ToString();

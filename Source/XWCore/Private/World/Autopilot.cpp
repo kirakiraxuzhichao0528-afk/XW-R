@@ -229,7 +229,12 @@ namespace
 	void RunCourtSegment(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
-		if (Seg && Seg->Id == FName(TEXT("Seg.Docs"))) { RunKing(World, Civ); return; }   // 敕令只在临世里下（C1-6）
+		if (Seg && Seg->Id == FName(TEXT("Seg.Docs")))   // 敕令只在临世里下（C1-6）：规则兜底的王那一套，再跑一遍朝廷（敕令按神谕牌加权，C1-10）
+		{
+			RunKing(World, Civ);
+			XWAIDecisions::RunCourt(World, Civ, true);
+			return;
+		}
 		if (!Seg || Seg->Id != FName(TEXT("Seg.Memorials"))) { return; }
 		TArray<const FDocCase*> Book;
 		XWCases::GetBook(World, Civ, Book);

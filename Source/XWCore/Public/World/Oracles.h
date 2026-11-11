@@ -108,6 +108,8 @@ struct FOracleParams
 	float RespectExpired = 4.0f;
 	float DispleasureExpired = 25.0f;
 	float DivinityPerTier = 40.0f;
+	/** 托管临世挑敕令时，牌上对得上的那几道权重乘这个（C1-10） */
+	float AutopilotEdictBoost = 3.0f;
 };
 
 namespace XWOracles
@@ -143,6 +145,8 @@ namespace XWOracles
 	/** 换牌（一次临世一次）：这次抽的牌放回去重抽，期限不变 */
 	XWCORE_API bool CanSwap(const FXWWorld& World, FString* OutWhy = nullptr);
 	XWCORE_API void Swap(FXWWorld& World);
+	/** 开着的牌里有没有「下这道敕令」算数的项（托管临世照牌挑敕令，C1-10） */
+	XWCORE_API bool WantsEdict(const FXWWorld& World, FName EdictId);
 	/** 一卷案处理了（呈报结案时调）：对得上「Case:」的项就消卡 */
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 }
