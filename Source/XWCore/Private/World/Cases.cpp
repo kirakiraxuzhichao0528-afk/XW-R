@@ -26,6 +26,7 @@ namespace
 	TArray<FCaseActionDef>& Actions() { static TArray<FCaseActionDef> A; return A; }
 	bool& ActionsLoaded() { static bool b = false; return b; }
 	XWCases::FOwnerDecider& Decider() { static XWCases::FOwnerDecider D = nullptr; return D; }
+	XWCases::FCloseListener& CloseListener() { static XWCases::FCloseListener L = nullptr; return L; }
 
 	void LoadActions(TArray<FString>& OutErrors)
 	{
@@ -342,6 +343,16 @@ void Close(FXWWorld& World, int32 Thread, FName Outcome, bool bDefault)
 	C->Status = bDefault ? ECaseStatus::Defaulted : ECaseStatus::Decided;
 	C->Outcome = Outcome;
 	C->ClosedTurn = World.GetCurrentTurn();
+	if (!bDefault && CloseListener())
+	{
+		const FMemorial* First = C->Memorials.Num() > 0 ? XWMemorials::Find(World, C->Memorials[0]) : nullptr;
+		CloseListener()(World, First ? First->Cause : NAME_None, Outcome);
+	}
+}
+
+void SetCloseListener(FCloseListener Listener)
+{
+	CloseListener() = Listener;
 }
 
 int32 CountOpenSudden(const FXWWorld& World, FCivilizationHandle Civ)

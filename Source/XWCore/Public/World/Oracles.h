@@ -32,10 +32,53 @@ struct FOracleBlight
 	friend FArchive& operator<<(FArchive& Ar, FOracleBlight& B) { Ar << B.Until << B.Percent; return Ar; }
 };
 
+/** 神谕项表的一行（`OracleItems.csv`，88 项 = 22 张 × 4 花色；2.0 落地 C1-8） */
+struct FOracleItemDef
+{
+	FName Id;
+	FName Card;
+	/** Wands 权杖 · Cups 圣杯 · Swords 宝剑 · Pentacles 星币 */
+	FName Suit;
+	/** 做了什么算数（任一个）：Edict:<手法>[@限定] · Case:<事由或 Any>@<处理> · Segment:<段> · Power:<权能> · World:<事> · Event:<事> */
+	TArray<FString> Done;
+	/** W = 花色和内容对不上（内容审核再换）· L = 后期才办得到 */
+	FString Flag;
+	FString DisplayName;
+};
+
+enum class EOracleCardStatus : uint8 { Active = 0, Done, Expired, Num };
+
+/** 主角手上的一张神谕牌（2.0 落地 C1-8） */
+struct FOracleCard
+{
+	/** 大阿卡纳（`OracleArcana.csv`） */
+	FName Arcana;
+	/** 带的花色（1 ~ 4 个），只发办得到的项 */
+	TArray<FName> Suits;
+	/** 第几次临世抽的、到第几次临世为止（期限两次临世）；这次临世换过没有 */
+	int32 Court = 0;
+	int32 Deadline = 0;
+	bool bSwapped = false;
+	EOracleCardStatus Status = EOracleCardStatus::Active;
+	/** 消卡：做的是哪一项、哪回合 */
+	FName DoneItem;
+	int32 DoneTurn = INDEX_NONE;
+
+	friend FArchive& operator<<(FArchive& Ar, FOracleCard& C)
+	{
+		uint8 Status = (uint8)C.Status;
+		Ar << C.Arcana << C.Suits << C.Court << C.Deadline << C.bSwapped << Status << C.DoneItem << C.DoneTurn;
+		C.Status = (EOracleCardStatus)Status;
+		return Ar;
+	}
+};
+
 /** 神谕的世界状态（进存档） */
 struct FXWOracleState
 {
 	TMap<FCityHandle, FOracleBlight> Blights;
+	/** 主角的神谕牌（抽过的都在，开着的是 Active；2.0 落地 C1-8） */
+	TArray<FOracleCard> Cards;
 };
 
 /** 神谕的可调参数（`Params.csv` 的 Oracle 段） */
@@ -55,6 +98,16 @@ struct FOracleParams
 	float OfferWillingResentment = 10.0f;
 	/** 在乎到这么多才算在乎的人（献上心甘情愿的人时读） */
 	float CareLine = 40.0f;
+	/** 神谕牌（2.0 落地 C1-8）：期限几次临世；带 1 ~ 4 个花色的权重；消卡、到期本国人对王尊敬 ±；到期犹格不满 +；消卡的神性 = 这个 × 时代档 */
+	int32 DeadlineCourts = 2;
+	float SuitWeight1 = 4.0f;
+	float SuitWeight2 = 3.0f;
+	float SuitWeight3 = 2.0f;
+	float SuitWeight4 = 1.0f;
+	float RespectDone = 3.0f;
+	float RespectExpired = 4.0f;
+	float DispleasureExpired = 25.0f;
+	float DivinityPerTier = 40.0f;
 };
 
 namespace XWOracles
@@ -74,4 +127,22 @@ namespace XWOracles
 	XWCORE_API float GetBlightPercent(const FXWWorld& World, FCityHandle City);
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWOracleState& State);
+
+	// --- 神谕牌（2.0 落地 C1-8） ---
+
+	XWCORE_API const TArray<FOracleItemDef>& GetItems();
+	XWCORE_API const FOracleItemDef* FindItem(FName Id);
+	/** 这一项现在办不办得到（敕令解锁了、是临世里的敕令；处理案的都办得到；段、权能、世界的事、事件先都算办不到） */
+	XWCORE_API bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item);
+	/** 开着的牌（抽的先后） */
+	XWCORE_API void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out);
+	/** 一张牌现在算数的项（带的花色里办得到的） */
+	XWCORE_API void GetCardItems(const FXWWorld& World, const FOracleCard& Card, TArray<const FOracleItemDef*>& Out);
+	/** 临世开时：过了期限的牌到期，再抽一张 */
+	XWCORE_API void OnCourtOpened(FXWWorld& World);
+	/** 换牌（一次临世一次）：这次抽的牌放回去重抽，期限不变 */
+	XWCORE_API bool CanSwap(const FXWWorld& World, FString* OutWhy = nullptr);
+	XWCORE_API void Swap(FXWWorld& World);
+	/** 一卷案处理了（呈报那边登记来）：对得上「Case:」的项就消卡 */
+	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 }

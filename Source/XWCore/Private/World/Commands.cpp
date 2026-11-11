@@ -209,6 +209,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	case ECommandVerb::HandleCase:          return XWText::Ptr(TEXT("Enum.ECommandVerb.HandleCase"));
+	case ECommandVerb::SwapOracle:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SwapOracle"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -303,6 +304,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::LockPost: return TEXT("LockPost");
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	case ECommandVerb::HandleCase: return TEXT("HandleCase");
+	case ECommandVerb::SwapOracle: return TEXT("SwapOracle");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -858,6 +860,7 @@ namespace
 		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
 		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
 		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
+		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌（C1-8）
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
 		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
@@ -1089,6 +1092,7 @@ namespace
 		}
 		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
 		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
+		case ECommandVerb::SwapOracle: XWOracles::Swap(World); return Ok();   // 换神谕牌（C1-8）
 		case ECommandVerb::HandleCase:   // 处理案（2.0 落地 C1-5）：一并批准照呈册的建议，其余照这一种
 		{
 			if (C.Id == FName(TEXT("Act.ApproveAll")))

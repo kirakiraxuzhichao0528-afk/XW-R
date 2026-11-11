@@ -479,6 +479,15 @@ namespace
 		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
 		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
 		V.Field(TEXT("CareLine"), P.CareLine);
+		V.Field(TEXT("DeadlineCourts"), P.DeadlineCourts);
+		V.Field(TEXT("SuitWeight1"), P.SuitWeight1);
+		V.Field(TEXT("SuitWeight2"), P.SuitWeight2);
+		V.Field(TEXT("SuitWeight3"), P.SuitWeight3);
+		V.Field(TEXT("SuitWeight4"), P.SuitWeight4);
+		V.Field(TEXT("RespectDone"), P.RespectDone);
+		V.Field(TEXT("RespectExpired"), P.RespectExpired);
+		V.Field(TEXT("DispleasureExpired"), P.DispleasureExpired);
+		V.Field(TEXT("DivinityPerTier"), P.DivinityPerTier);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

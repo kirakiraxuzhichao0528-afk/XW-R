@@ -196,6 +196,7 @@ XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,InstitutionReplaced,Institu
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Succession,Succession
 XWCore/Private/World/Oracles.cpp,XWNetwork::Add,DispleasureFade,DispleasureFade
 XWCore/Private/World/Oracles.cpp,XWNetwork::Add,Dread,Dread
+XWCore/Private/World/Oracles.cpp,XWNetwork::Add,OracleExpired,OracleExpired
 XWCore/Private/World/Oracles.cpp,XWNetwork::Add,Sacrifice,Sacrifice
 XWCore/Private/World/Oracles.cpp,XWNetwork::AddCount,Offered,Offered
 XWCore/Private/World/Oracles.cpp,XWNetwork::SetValue,DispleasureFull,DispleasureFull

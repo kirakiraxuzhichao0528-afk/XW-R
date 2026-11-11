@@ -982,3 +982,4 @@ Enum.EDamageFilter.Bleed,流血
 Enum.EDamageFilter.Burn,燃焼
 Enum.EBattleEvent.Evaded,回避の後
 Enum.ECommandVerb.HandleCase,案件の処理
+Enum.ECommandVerb.SwapOracle,神託の札の交換

@@ -1606,3 +1606,27 @@ EdictKinds.Kind.Construct.Name,営建
 EdictKinds.Kind.FoundCity.Name,築城
 EdictKinds.Kind.Inspect.Name,巡察
 EdictKinds.Kind.Plot.Name,密謀
+# 神託の札（2.0 落地 C1-8；項目名・主題は中国語のみ、物語文字として後で翻訳）
+OracleArcana.Fool.Name,愚者
+OracleArcana.Magician.Name,魔術師
+OracleArcana.HighPriestess.Name,女教皇
+OracleArcana.Empress.Name,女帝
+OracleArcana.Emperor.Name,皇帝
+OracleArcana.Hierophant.Name,教皇
+OracleArcana.Lovers.Name,恋人
+OracleArcana.Chariot.Name,戦車
+OracleArcana.Strength.Name,力
+OracleArcana.Hermit.Name,隠者
+OracleArcana.WheelOfFortune.Name,運命の輪
+OracleArcana.Justice.Name,正義
+OracleArcana.HangedMan.Name,吊るされた男
+OracleArcana.Death.Name,死神
+OracleArcana.Temperance.Name,節制
+OracleArcana.Devil.Name,悪魔
+OracleArcana.Tower.Name,塔
+OracleArcana.Star.Name,星
+OracleArcana.Moon.Name,月
+OracleArcana.Sun.Name,太陽
+OracleArcana.Judgement.Name,審判
+OracleArcana.World.Name,世界
+Command.OracleNoSwap,今回の臨世ではすでに札を替えたか、今回引いた札がありません

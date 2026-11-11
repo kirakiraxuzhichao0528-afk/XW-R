@@ -1,6 +1,14 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "Core/XWData.h"
+#include "World/Era.h"
+#include "World/Holdings.h"
+#include "World/DivinityFlow.h"
+#include "World/YogStart.h"
+#include "World/CourtDay.h"
+#include "World/Cases.h"
+#include "World/Edicts.h"
 #include "Core/XWDiag.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
@@ -81,10 +89,19 @@ namespace
 		return false;
 	}
 
-	/** 手上有没有一张要献上、而且这一件 / 这个人对得上的神谕牌。保留：C1 神谕牌（88 项里的「献上」）接上；现在没有牌，一律没有 */
+	/** 手上有没有一张开着、算数的项里有「献祭」的神谕牌（C1-8；献给哪位神、献什么先不限） */
 	bool HeldOfferWants(const FXWWorld& World, FGodHandle God, FCivilizationHandle Civ)
 	{
-		(void)World; (void)God; (void)Civ;
+		(void)God;
+		if (Civ != XWYogStart::FindYogCivilization(World)) { return false; }
+		TArray<const FOracleCard*> Cards;
+		XWOracles::GetActiveCards(World, Cards);
+		for (const FOracleCard* Card : Cards)
+		{
+			TArray<const FOracleItemDef*> Items;
+			XWOracles::GetCardItems(World, *Card, Items);
+			for (const FOracleItemDef* I : Items) { for (const FString& D : I->Done) { if (D.StartsWith(TEXT("Edict:Sacrifice"))) { return true; } } }
+		}
 		return false;
 	}
 
@@ -258,6 +275,244 @@ float GetBlightPercent(const FXWWorld& World, FCityHandle City)
 void Serialize(FArchive& Ar, FXWOracleState& State)
 {
 	XWArchive::SerializeSorted(Ar, State.Blights);
+	Ar << State.Cards;   // 神谕牌（2.0 落地 C1-8，存档 195）
+}
+
+// --- 神谕牌（2.0 落地 C1-8） ---------------------------------------------------------
+
+namespace
+{
+	TArray<FName>& ArcanaRows() { static TArray<FName> A; return A; }
+	TArray<FOracleItemDef>& ItemRows() { static TArray<FOracleItemDef> A; return A; }
+	bool& CardsLoaded() { static bool b = false; return b; }
+
+	void LoadCards(TArray<FString>& OutErrors)
+	{
+		TArray<FName> Arcana;
+		FXWCsvTable A;
+		if (XWData::LoadCsv(TEXT("OracleArcana.csv"), { TEXT("Id"), TEXT("Number") }, A, OutErrors))
+		{
+			for (int32 Row = 0; Row < A.Rows.Num(); ++Row)
+			{
+				const FName Id = XWData::ParseIdCell(A, Row, TEXT("Id"));
+				Arcana.Add(Id);
+				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Name"), &OutErrors);
+			}
+		}
+		TArray<FOracleItemDef> Items;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("OracleItems.csv"), { TEXT("Id"), TEXT("Card"), TEXT("Suit"), TEXT("Done"), TEXT("Flag") }, T, OutErrors))
+		{
+			static const TSet<FName> Suits = { TEXT("Wands"), TEXT("Cups"), TEXT("Swords"), TEXT("Pentacles") };
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FOracleItemDef& D = Items.AddDefaulted_GetRef();
+				D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+				D.Card = XWData::ParseIdCell(T, Row, TEXT("Card"));
+				D.Suit = XWData::ParseIdCell(T, Row, TEXT("Suit"));
+				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Done"))), D.Done);
+				D.Flag = T.Get(Row, T.FindColumn(TEXT("Flag")));
+				D.DisplayName = XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("Name"));   // 神谕措辞先只写中文（用户 10-24），缺了不报
+				if (!Arcana.Contains(D.Card)) { OutErrors.Add(T.Where(Row, TEXT("Card")) + TEXT(" not in OracleArcana.csv")); }
+				if (!Suits.Contains(D.Suit)) { OutErrors.Add(T.Where(Row, TEXT("Suit")) + TEXT(" must be Wands, Cups, Swords or Pentacles")); }
+				if (D.Done.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Done")) + TEXT(" must not be empty")); }
+			}
+		}
+		ArcanaRows() = MoveTemp(Arcana);
+		ItemRows() = MoveTemp(Items);
+		CardsLoaded() = true;
+	}
+	FXWDataTableRegistrar GOracleCards(TEXT("OracleItems"), [](TArray<FString>& OutErrors) { LoadCards(OutErrors); });
+	FXWTextRefreshRegistrar GOracleCardText([]() { for (FOracleItemDef& D : ItemRows()) { D.DisplayName = XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("Name")); } });
+
+	const TArray<FName>& Arcanas() { XWOracles::GetItems(); return ArcanaRows(); }
+
+	/** 一张牌：抽大阿卡纳、按权重定带几个花色、只留带了办得到的项的花色；一项都办不到就重抽（最多试 22 次） */
+	bool DrawCard(FXWWorld& World, FCivilizationHandle Civ, FName Except, FOracleCard& Out)
+	{
+		const FOracleParams& P = Params();
+		const TArray<FName>& All = Arcanas();
+		FRandomStream& Rng = World.GetRandom(EXWRandom::Oracle);
+		static const FName SuitIds[] = { TEXT("Wands"), TEXT("Cups"), TEXT("Swords"), TEXT("Pentacles") };
+		for (int32 Try = 0; Try < 22 && All.Num() > 0; ++Try)
+		{
+			const FName Arcana = All[Rng.RandRange(0, All.Num() - 1)];
+			if (Arcana == Except) { continue; }
+			const float W[4] = { P.SuitWeight1, P.SuitWeight2, P.SuitWeight3, P.SuitWeight4 };
+			float Pick = Rng.FRandRange(0.0f, W[0] + W[1] + W[2] + W[3]);
+			int32 Count = 1;
+			for (int32 I = 0; I < 4; ++I) { if (Pick < W[I]) { Count = I + 1; break; } Pick -= W[I]; }
+			TArray<FName> Doable;
+			for (const FName Suit : SuitIds)
+			{
+				const FOracleItemDef* Item = ItemRows().FindByPredicate([&](const FOracleItemDef& D) { return D.Card == Arcana && D.Suit == Suit; });
+				if (Item && XWOracles::IsDoable(World, Civ, *Item)) { Doable.Add(Suit); }
+			}
+			if (Doable.Num() == 0) { continue; }
+			while (Doable.Num() > Count) { Doable.RemoveAt(Rng.RandRange(0, Doable.Num() - 1)); }
+			Out.Arcana = Arcana;
+			Out.Suits = MoveTemp(Doable);
+			return true;
+		}
+		return false;
+	}
+
+	/** 消卡：尊敬 +、犹格送一份神性进国库（受一年的额度限制） */
+	void Fulfil(FXWWorld& World, FOracleCard& Card, FName Item)
+	{
+		const FOracleParams& P = Params();
+		Card.Status = EOracleCardStatus::Done;
+		Card.DoneItem = Item;
+		Card.DoneTurn = World.GetCurrentTurn();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		XWAuthority::AddLegitimacy(World, Civ, P.RespectDone, TEXT("OracleDone"));
+		const FGodHandle Yog = World.GetGods().FindPlayerGod();
+		if (FGod* God = World.GetGods().Find(Yog))
+		{
+			const float Tier = (float)FMath::Clamp((int32)XWEra::GetEra(World) + 1, 1, 4);
+			const float Given = FMath::Min3(P.DivinityPerTier * Tier, XWDivinityFlow::GetGiftBudget(World, Yog), FMath::Max(0.0f, God->Divinity - 1.0f));
+			if (Given > 0.0f)
+			{
+				God->Divinity -= Given;
+				XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, Given, TEXT("OracleDone"));
+				XWDivinityFlow::NoteGiven(World, Yog, Given);
+			}
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s fulfilled by %s"), *Card.Arcana.ToString(), *Item.ToString());
+	}
+
+	/** 开着的牌里，算数的项对得上 Key（如 Edict:Reward、Case:Any@Act.Approve）的消掉（一次只消一张：先抽的先消） */
+	void TryFulfil(FXWWorld& World, TFunctionRef<bool(const FString& Done)> Match)
+	{
+		for (FOracleCard& Card : World.Oracles.Cards)
+		{
+			if (Card.Status != EOracleCardStatus::Active) { continue; }
+			TArray<const FOracleItemDef*> Items;
+			XWOracles::GetCardItems(World, Card, Items);
+			for (const FOracleItemDef* I : Items)
+			{
+				for (const FString& D : I->Done) { if (Match(D)) { Fulfil(World, Card, I->Id); return; } }
+			}
+		}
+	}
+
+	void OnOracleEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::EdictIssued || Event.Civ != XWYogStart::FindYogCivilization(World)) { return; }
+		const FString Key = TEXT("Edict:") + Event.Id.ToString();
+		TryFulfil(World, [&Key](const FString& D) { return D == Key || D.StartsWith(Key + TEXT("@")); });   // 「@限定」先不判（C1-8 自定的分叉）
+	}
+	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
+	struct FOracleCourtRegistrar
+	{
+		FOracleCourtRegistrar()
+		{
+			XWCourtDay::AddOpenListener(&XWOracles::OnCourtOpened);
+			XWCases::SetCloseListener(&XWOracles::OnCaseHandled);
+		}
+	} GOracleCourt;
+}
+
+const TArray<FOracleItemDef>& GetItems()
+{
+	if (!CardsLoaded()) { TArray<FString> E; LoadCards(E); XWData::LogErrors(TEXT("OracleItems"), E); }
+	return ItemRows();
+}
+
+const FOracleItemDef* FindItem(FName Id)
+{
+	return GetItems().FindByPredicate([Id](const FOracleItemDef& D) { return D.Id == Id; });
+}
+
+bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item)
+{
+	if (Item.Flag.Contains(TEXT("L"))) { return false; }   // 后期才办得到
+	for (const FString& D : Item.Done)
+	{
+		if (D.StartsWith(TEXT("Edict:")))
+		{
+			FString Id = D.RightChop(6);
+			Id.Split(TEXT("@"), &Id, nullptr);
+			const FEdictDef* Def = XWEdicts::Find(FName(*Id));
+			if (Def && Def->Route == FName(TEXT("Edict")) && Def->Status.IsNone() && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
+		}
+		else if (D.StartsWith(TEXT("Case:")))
+		{
+			FString Act;
+			D.Split(TEXT("@"), nullptr, &Act);
+			if (XWCases::FindAction(FName(*Act))) { return true; }
+		}
+	}
+	return false;   // 段、权能、世界的事、事件：C1-7、C1-9、C2 接上之前算办不到
+}
+
+void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out)
+{
+	for (const FOracleCard& C : World.Oracles.Cards) { if (C.Status == EOracleCardStatus::Active) { Out.Add(&C); } }
+}
+
+void GetCardItems(const FXWWorld& World, const FOracleCard& Card, TArray<const FOracleItemDef*>& Out)
+{
+	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+	for (const FOracleItemDef& D : GetItems())
+	{
+		if (D.Card == Card.Arcana && Card.Suits.Contains(D.Suit) && IsDoable(World, Civ, D)) { Out.Add(&D); }
+	}
+}
+
+void OnCourtOpened(FXWWorld& World)
+{
+	const FOracleParams& P = Params();
+	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+	if (!Civ.IsSet()) { return; }
+	const int32 CourtNo = World.Court.CourtNo;
+	const FPersonHandle Hero = World.GetProtagonist();
+	const FGodHandle Yog = World.GetGods().FindPlayerGod();
+	for (FOracleCard& Card : World.Oracles.Cards)   // 到期：尊敬 −、犹格不满 +（满了照旧反噬）
+	{
+		if (Card.Status != EOracleCardStatus::Active || CourtNo <= Card.Deadline) { continue; }
+		Card.Status = EOracleCardStatus::Expired;
+		XWAuthority::AddLegitimacy(World, Civ, -P.RespectExpired, TEXT("OracleExpired"));
+		if (Yog.IsSet() && Hero.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), P.DispleasureExpired, TEXT("OracleExpired")); }
+		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s expired"), *Card.Arcana.ToString());
+	}
+	FOracleCard Card;
+	if (!DrawCard(World, Civ, NAME_None, Card)) { return; }
+	Card.Court = CourtNo;
+	Card.Deadline = CourtNo + FMath::Max(1, P.DeadlineCourts) - 1;
+	UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] court %d draws %s (%d suits)"), CourtNo, *Card.Arcana.ToString(), Card.Suits.Num());
+	World.Oracles.Cards.Add(MoveTemp(Card));
+}
+
+bool CanSwap(const FXWWorld& World, FString* OutWhy)
+{
+	const FOracleCard* Card = World.Oracles.Cards.Num() > 0 ? &World.Oracles.Cards.Last() : nullptr;
+	const bool bOk = XWCourtDay::IsInCourt(World) && Card && Card->Status == EOracleCardStatus::Active && Card->Court == World.Court.CourtNo && !Card->bSwapped;
+	if (!bOk && OutWhy) { *OutWhy = XWText::Str(TEXT("Command.OracleNoSwap")); }
+	return bOk;
+}
+
+void Swap(FXWWorld& World)
+{
+	if (!CanSwap(World)) { return; }
+	FOracleCard& Card = World.Oracles.Cards.Last();
+	FOracleCard New;
+	if (!DrawCard(World, XWYogStart::FindYogCivilization(World), Card.Arcana, New)) { return; }
+	Card.Arcana = New.Arcana;
+	Card.Suits = MoveTemp(New.Suits);
+	Card.bSwapped = true;
+}
+
+void OnCaseHandled(FXWWorld& World, FName Cause, FName Action)
+{
+	const FString A = Action.ToString(), C = Cause.ToString();
+	TryFulfil(World, [&](const FString& D)
+	{
+		if (!D.StartsWith(TEXT("Case:"))) { return false; }
+		FString Left, Right;
+		if (!D.RightChop(5).Split(TEXT("@"), &Left, &Right)) { return false; }
+		return Right == A && (Left == TEXT("Any") || Left == C);
+	});
 }
 
 } // namespace XWOracles
