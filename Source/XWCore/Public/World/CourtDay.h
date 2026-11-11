@@ -69,7 +69,7 @@ namespace XWCourtDay
 
 	XWCORE_API FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn);
 	/** 现在这一年是不是临世年 */
-	// 保留：C2 年报（临世年的年报与平常年不同）
+	// 保留：C3 年报页（临世年的年报在临世之前看，C2 方案 C2-2）
 	XWCORE_API bool IsCourtYear(const FXWWorld& World);
 
 	XWCORE_API const TArray<FCourtSegmentDef>& GetAllSegments();
