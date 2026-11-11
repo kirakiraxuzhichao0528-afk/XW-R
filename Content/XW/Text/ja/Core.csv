@@ -743,3 +743,7 @@ Case.Brief.Said.Unowned,{Speaker}より：{Kind}の案件が一件、上奏は{C
 Case.Suggest.Act.Approve,願いどおり許可す
 Case.Suggest.Act.Delegate,担当者に任せる
 Case.Suggest.Act.Ignore,捨て置く
+# 案件の処理（2.0 落地 C1-5）
+Command.NoCase,その案件はないか、すでに処理済みです
+Command.CaseActionLocked,この処理には対応する機関の設立が必要です
+Command.CaseNotNow,臨世の外では突発の案件しか扱えず、許可・却下・委任のみです

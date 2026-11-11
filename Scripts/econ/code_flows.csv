@@ -38,6 +38,8 @@ XWCore/Private/World/Captives.cpp,XWNetwork::Add,Terror,Massacre
 XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,Escaped,Escaped
 XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,FledSacrifice,FledSacrifice
+XWCore/Private/World/Cases.cpp,XWNetwork::Add,Gratitude,CaseIgnored
+XWCore/Private/World/Cases.cpp,XWNetwork::Add,Hatred,CaseIgnored
 XWCore/Private/World/Combat.cpp,XWHoldings::Spend,FieldRecruit,FieldRecruit
 XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
 XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee

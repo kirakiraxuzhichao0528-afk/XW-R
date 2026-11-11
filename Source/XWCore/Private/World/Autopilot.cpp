@@ -16,7 +16,9 @@
 #include "World/Bonds.h"
 #include "World/CityGrowth.h"
 #include "World/Commands.h"
+#include "World/Cases.h"
 #include "World/CourtDay.h"
+#include "World/Documents.h"
 #include "World/Errands.h"
 #include "World/Memorials.h"
 #include "World/Observation.h"
@@ -198,6 +200,41 @@ namespace
 		return Pick;
 	}
 
+	/** 一卷案照建议处理（2.0 落地 C1-5）：交办没立内政部就改准；不理就不动 */
+	void HandleCaseBySuggestion(FXWWorld& World, FCivilizationHandle Civ, const FDocCase& Case, bool bMustHandle)
+	{
+		FName Act = XWCases::SuggestFor(World, Case);
+		if (Act == FName(TEXT("Act.Ignore"))) { if (!bMustHandle) { return; } Act = TEXT("Act.Approve"); }
+		if (Act == FName(TEXT("Act.Delegate")) && !XWCases::CanHandle(World, Civ, Case.Thread, Act)) { Act = TEXT("Act.Approve"); }
+		FXWCommand C;
+		C.Verb = ECommandVerb::HandleCase;
+		C.Slot = Case.Thread;
+		C.Id = Act;
+		Issue(World, C, TEXT("HandleCase"));
+	}
+
+	/** 突发的案：处理完才能结束这一年（用户 11-08） */
+	void HandleSuddenCases(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		TArray<const FDocCase*> Open;
+		XWCases::GetOpen(World, Civ, Open);
+		TArray<int32> Threads;
+		for (const FDocCase* C : Open) { if (C->bSudden && !C->bWithheld) { Threads.Add(C->Thread); } }
+		for (int32 T : Threads) { if (const FDocCase* C = XWDocs::FindCase(World, T)) { HandleCaseBySuggestion(World, Civ, *C, true); } }
+	}
+
+	/** 托管临世的一段（C1-5 起：呈册那一段照建议处理案卷册） */
+	void RunCourtSegment(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
+		if (!Seg || Seg->Id != FName(TEXT("Seg.Memorials"))) { return; }
+		TArray<const FDocCase*> Book;
+		XWCases::GetBook(World, Civ, Book);
+		TArray<int32> Threads;
+		for (const FDocCase* C : Book) { Threads.Add(C->Thread); }
+		for (int32 T : Threads) { if (const FDocCase* C = XWDocs::FindCase(World, T)) { HandleCaseBySuggestion(World, Civ, *C, false); } }
+	}
+
 	/** 处理一件；处理了返回 true（处理没处理掉，下一圈再 Collect 看） */
 	bool Handle(FXWWorld& World, FCivilizationHandle Civ, const FPlayerEvent& E)
 	{
@@ -205,8 +242,9 @@ namespace
 		FXWCommand C;
 		if (K == TEXT("Story")) { ChooseStories(World, Civ); return true; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
-		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中
+		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中；突发的案照建议处理（C1-5）
 		{
+			HandleSuddenCases(World, Civ);
 			XWAIDecisions::RunCourt(World, Civ, true);
 			TArray<int32> Ids;
 			for (const FMemorial& M : World.Memorials.List) { if (M.Civ == Civ && M.bUrgent && M.Status == EMemorialStatus::Pending && !XWMemorials::GetDelegateFor(World, M).IsSet()) { Ids.Add(M.Id); } }
@@ -298,7 +336,7 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
 	const bool bYear = XWAging::IsNewYear(World);
-	if (XWCourtDay::Begin(World)) { while (XWCourtDay::Next(World)) {} }   // 托管临世（C1-1 骨架）：临世年开一次、按段走完；各段替主角做的事 C1-10 往里加
+	if (XWCourtDay::Begin(World)) { do { RunCourtSegment(World, Civ); } while (XWCourtDay::Next(World)); }   // 托管临世：临世年开一次、按段走完（C1-1）；各段替主角做的事 C1-10 往里加
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKing(World, Civ);

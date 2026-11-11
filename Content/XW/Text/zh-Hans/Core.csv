@@ -901,3 +901,7 @@ Case.Brief.Said.Unowned,{Speaker}呈：{Kind}一卷，共{Count}本，无人负�
 Case.Suggest.Act.Approve,照所请准了
 Case.Suggest.Act.Delegate,交负责的人办
 Case.Suggest.Act.Ignore,不必理会
+# 处理案（2.0 落地 C1-5）
+Command.NoCase,没有这卷案，或已经处理了
+Command.CaseActionLocked,这种处理要先立相应的机构
+Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳、交办

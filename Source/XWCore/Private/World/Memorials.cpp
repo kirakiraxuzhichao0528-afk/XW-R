@@ -1140,6 +1140,7 @@ const FMemorial* Find(const FXWWorld& World, int32 Id)
 
 int32 CountBlocking(const FXWWorld& World, FCivilizationHandle Civ)
 {
+	if (Civ.IsSet() && Civ == XWYogStart::FindYogCivilization(World)) { return XWCases::CountOpenSudden(World, Civ); }   // 犹格之国：突发的案处理完才能结束这一年（用户 11-08，C1-5）
 	int32 N = 0;
 	for (const FMemorial& M : World.Memorials.List)
 	{
@@ -1385,6 +1386,15 @@ EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPer
 
 // --- 回合结束、年头 -----------------------------------------------------------------
 
+void Lapse(FXWWorld& World, int32 Id)
+{
+	FMemorial* M = FindMutable(World, Id);
+	if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { return; }
+	M->Status = EMemorialStatus::Expired;
+	M->DecidedTurn = World.GetCurrentTurn();
+	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, false); }   // 联名上书没人理：反扑
+}
+
 void TickTurn(FXWWorld& World)
 {
 	const FCivilizationHandle Civ = PlayerCiv(World);
@@ -1395,6 +1405,7 @@ void TickTurn(FXWWorld& World)
 	for (FMemorial& M : World.Memorials.List)   // 每一国的都到期、留中（L8c5）
 	{
 		if ((M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
+		if (M.Case != INDEX_NONE) { continue; }   // 进了案的等临世或当场处理，不按奏章的期限过期、不留中失望（2.0 落地 C1-5）
 		if (M.Deadline > 0 && Turn >= M.Deadline)   // 过期：按「驳得没理」算一次
 		{
 			M.Status = EMemorialStatus::Expired;

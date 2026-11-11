@@ -1763,3 +1763,10 @@ CaseAsks.Ask.Plead.Name,求情
 CaseAsks.Ask.Credit.Name,邀功
 CaseAsks.Ask.SelfGuard.Name,自保
 CaseAsks.Ask.Probe.Name,试探
+# 处理案（2.0 落地 C1-5）
+CaseActions.Act.ApproveAll.Name,一并批准
+CaseActions.Act.Approve.Name,准
+CaseActions.Act.Reject.Name,驳
+CaseActions.Act.Shelve.Name,搁置
+CaseActions.Act.Delegate.Name,交办
+CaseActions.Act.Ignore.Name,不理

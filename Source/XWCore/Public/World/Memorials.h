@@ -228,6 +228,9 @@ struct FMemorialParams
 	float DelegateCloseAffection = 40.0f;
 	/** 案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2） */
 	int32 CaseMergeCourts = 1;
+	/** 案：临世结束没理的求情，递的人感恩 −；没理的要钱要人、邀功，递的人恨 +（2.0 落地 C1-5） */
+	float CaseIgnoreGraceDown = 5.0f;
+	float CaseIgnoreResent = 5.0f;
 };
 
 namespace XWMemorials
@@ -269,6 +272,9 @@ namespace XWMemorials
 	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);
 	/** 献策准了要下的那一组敕令（以王的名义；不是献策的返回 false） */
 	XWCORE_API bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out);
+
+	/** 案按默认走向结了：还没批的奏章就此作罢（不另算失望，失望在案的默认走向里算；2.0 落地 C1-5） */
+	XWCORE_API void Lapse(FXWWorld& World, int32 Id);
 
 	/** 回合结束：外交来书、留中失望、过期、学者献策 */
 	XWCORE_API void TickTurn(FXWWorld& World);

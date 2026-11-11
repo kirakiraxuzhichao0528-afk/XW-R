@@ -663,6 +663,8 @@ namespace
 		V.Field(TEXT("WillLegitimacyMid"), P.WillLegitimacyMid);
 		V.Field(TEXT("DelegateCloseAffection"), P.DelegateCloseAffection);
 		V.Field(TEXT("CaseMergeCourts"), P.CaseMergeCourts);
+		V.Field(TEXT("CaseIgnoreGraceDown"), P.CaseIgnoreGraceDown);
+		V.Field(TEXT("CaseIgnoreResent"), P.CaseIgnoreResent);
 	}
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)

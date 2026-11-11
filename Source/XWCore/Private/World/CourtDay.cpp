@@ -115,6 +115,7 @@ bool Next(FXWWorld& World)
 	if (++World.Court.Segment >= Segs.Num())
 	{
 		World.Court.Segment = INDEX_NONE;
+		XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向（C1-5）
 		UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
 		return false;
 	}

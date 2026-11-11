@@ -1576,3 +1576,10 @@ CaseAsks.Ask.Plead.Name,嘆願
 CaseAsks.Ask.Credit.Name,功績の申告
 CaseAsks.Ask.SelfGuard.Name,保身
 CaseAsks.Ask.Probe.Name,探り
+# 案件の処理（2.0 落地 C1-5）
+CaseActions.Act.ApproveAll.Name,一括裁可
+CaseActions.Act.Approve.Name,許可
+CaseActions.Act.Reject.Name,却下
+CaseActions.Act.Shelve.Name,保留
+CaseActions.Act.Delegate.Name,委任
+CaseActions.Act.Ignore.Name,放置

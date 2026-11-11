@@ -1082,3 +1082,4 @@ Enum.EGearClass.Ranged,远射
 Enum.EDamageFilter.Bleed,流血
 Enum.EDamageFilter.Burn,燃烧
 Enum.EBattleEvent.Evaded,规避之后
+Enum.ECommandVerb.HandleCase,处理案

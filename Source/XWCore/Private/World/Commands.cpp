@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Cases.h"
+#include "World/Documents.h"
 #include "World/Errands.h"
 #include "World/Authority.h"
 #include "World/Tastes.h"
@@ -206,6 +208,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Grant:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Grant"));
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
+	case ECommandVerb::HandleCase:          return XWText::Ptr(TEXT("Enum.ECommandVerb.HandleCase"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -299,6 +302,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Grant: return TEXT("Grant");
 	case ECommandVerb::LockPost: return TEXT("LockPost");
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
+	case ECommandVerb::HandleCase: return TEXT("HandleCase");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -518,6 +522,51 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
 		return P ? P->Civilization : FCivilizationHandle();
 	}
+
+	/** 处理一卷案（2.0 落地 C1-5）：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
+	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, Thread);
+		if (!Case || !Case->IsOpen() || Action == FName(TEXT("Act.Ignore"))) { return; }
+		const FPersonHandle Owner = Case->Owner;
+		const TArray<int32> Ids = Case->Memorials;
+		for (int32 Id : Ids)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
+			const bool bReadOnly = Cause && Cause->bReadOnly;
+			EMemorialVerdict V = EMemorialVerdict::Hold;
+			if (Action == FName(TEXT("Act.Approve"))) { V = bReadOnly ? EMemorialVerdict::Read : EMemorialVerdict::Approve; }
+			else if (Action == FName(TEXT("Act.Reject"))) { V = bReadOnly ? EMemorialVerdict::Read : EMemorialVerdict::Reject; }
+			else if (Action == FName(TEXT("Act.Delegate"))) { V = bReadOnly ? EMemorialVerdict::Read : Owner.IsSet() ? XWMemorials::DecideDelegated(World, *M, Owner, true) : EMemorialVerdict::Hold; }
+			FXWCommand R;
+			R.Verb = ECommandVerb::Rescript;
+			R.Slot = Id;
+			R.Id = GetMemorialVerdictId(V);
+			R.Issuer = C.Issuer;
+			R.Source = C.Source;
+			if (!XWCommand::Issue(World, R).bOk && V != EMemorialVerdict::Hold)   // 提议下不成（对象没了）：当驳
+			{
+				R.Id = GetMemorialVerdictId(bReadOnly ? EMemorialVerdict::Read : EMemorialVerdict::Reject);
+				XWCommand::Issue(World, R);
+			}
+		}
+		if (Action != FName(TEXT("Act.Shelve"))) { XWCases::Close(World, Thread, Action, false); }
+	}
+
+	/** 临世结束按默认走向「定夺」：负责人照自己的心思办（以王的名义下提议里的令） */
+	void OwnerDecides(FXWWorld& World, int32 Thread)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, Thread);
+		if (!Case) { return; }
+		FXWCommand C;
+		C.Issuer = World.GetRulerOf(Case->Civ);
+		C.Source = ECommandSource::Rule;
+		RunCaseAction(World, C, Thread, TEXT("Act.Delegate"));
+	}
+
+	struct FCaseDeciderRegistrar { FCaseDeciderRegistrar() { XWCases::SetOwnerDecider(&OwnerDecides); } } GCaseDecider;
 
 	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级；2.0 落地 B5） */
 	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile)
@@ -808,6 +857,7 @@ namespace
 		}
 		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
 		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
+		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
 		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
@@ -1039,6 +1089,20 @@ namespace
 		}
 		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
 		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
+		case ECommandVerb::HandleCase:   // 处理案（2.0 落地 C1-5）：一并批准照呈册的建议，其余照这一种
+		{
+			if (C.Id == FName(TEXT("Act.ApproveAll")))
+			{
+				TArray<const FDocCase*> Book;
+				XWCases::GetBook(World, CivOf(World, C), Book);
+				TArray<TPair<int32, FName>> Todo;
+				for (const FDocCase* Case : Book) { if (Case->Suggest != FName(TEXT("Act.Ignore")) && !Case->Suggest.IsNone()) { Todo.Emplace(Case->Thread, Case->Suggest); } }
+				for (const TPair<int32, FName>& T : Todo) { RunCaseAction(World, C, T.Key, T.Value); }
+				return Ok();
+			}
+			RunCaseAction(World, C, C.Slot, C.Id);
+			return Ok();
+		}
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));
 		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));

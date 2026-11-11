@@ -21,6 +21,8 @@ struct FDocCase;
  * | 并卷 | 同国、同案类、同主题、开着的案，开案在最近 `Memorials.CaseMergeCourts` 朝以内的，并成一卷（诉求合起来） |
  * | 负责人 | 案类那一行的 `Owners` 从左往右第一个找得到的人；不能是王，告人的案不能是被告 |
  * | 突发 | 事由表 `Sudden` 为 Yes 的奏章进的案是突发的案（用户 11-08 定 12 种） |
+ * | 处理（C1-5） | 指令「处理案」`HandleCase`（`CaseActions.csv`）：准、驳、搁置照这卷里还没批的奏章一本本朱批；交办由负责人照代批的心思一本本定；一并批准照呈册的建议一次办一叠；不理留到临世结束。临世之外只能对突发的案准、驳、交办 |
+ * | 默认走向（C1-5） | 临世结束（`OnCourtClosed`）还开着的案按诉求走：定夺由负责人办（同交办）；求情递的人感恩 −；要钱要人、邀功递的人恨 +；其余几种（被告灭证、找替罪羊、得出结论）先只记走向；还没批的奏章作罢 |
  * | 呈册（C1-4） | 临世一开：每卷开着的案重定负责人、负责人给建议去向（奏章带着提议的「准」，有负责人的「交办」，都没有「不理」）；宫务大臣一卷写一段（文书 `CaseBrief`）；牵连他自己、他又不向着王的压下不进册；册的次序：突发在前，再按诉求的急缓、递进来的本数 |
  */
 
@@ -29,6 +31,16 @@ struct FCaseKindDef
 	FName Id;
 	TArray<FName> Owners;
 	FName Gate;
+	FString DisplayName;
+};
+
+struct FCaseActionDef
+{
+	FName Id;
+	/** 立了哪个机构才有（NAME_None = 开局就有） */
+	FName Requires;
+	/** 两次临世之间也能对突发的案用 */
+	bool bBetweenCourts = false;
 	FString DisplayName;
 };
 
@@ -55,6 +67,23 @@ namespace XWCases
 
 	/** 这一国开着的案（按开案先后） */
 	XWCORE_API void GetOpen(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCase*>& Out);
+
+	XWCORE_API const TArray<FCaseActionDef>& GetActions();
+	XWCORE_API const FCaseActionDef* FindAction(FName Id);
+
+	/** 负责人建议的去向：奏章带着提议的「准」，有负责人的「交办」，都没有「不理」 */
+	XWCORE_API FName SuggestFor(const FXWWorld& World, const FDocCase& Case);
+	/** 能不能这样处理这卷案（一并批准不看 Thread）：案开着、是这一国的、没被压下；机构立了；临世之外只能对突发的案用两次临世之间能用的 */
+	XWCORE_API bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy = nullptr);
+	/** 结案（走向记下来；bDefault = 按默认走向结的） */
+	XWCORE_API void Close(FXWWorld& World, int32 Thread, FName Outcome, bool bDefault);
+	/** 这一国开着、没被压下的突发的案有几卷（处理完才能结束这一年，用户 11-08） */
+	XWCORE_API int32 CountOpenSudden(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 负责人照自己的心思办这一卷（指令层登记：要下提议里的那道令） */
+	using FOwnerDecider = void (*)(FXWWorld& World, int32 Thread);
+	XWCORE_API void SetOwnerDecider(FOwnerDecider Decider);
+	/** 临世结束：还开着的案按诉求走默认走向 */
+	XWCORE_API void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 呈册（临世开时调）：重定负责人、给建议去向、宫务大臣写一段、压下的标出来 */
 	XWCORE_API void PrepareBook(FXWWorld& World, FCivilizationHandle Civ);

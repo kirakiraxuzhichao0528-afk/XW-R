@@ -1,0 +1,10 @@
+﻿# 王怎么处理一卷案（2.0 落地 C1-5；卡 COURT/呈报）。名字在文字表 CaseActions.<Id>.Name
+# Requires：立了哪个机构才有（空 = 开局就有）；Between：Yes = 两次临世之间也能对突发的案用（用户 11-08：只能准、驳、交办、召见）
+# 改（王自己改内容）、令查、令拟案要下敕令、占次数，C1-6 随敕令加
+Id,Requires,Between
+Act.ApproveAll,Inst.Chamberlain,
+Act.Approve,,Yes
+Act.Reject,,Yes
+Act.Shelve,,
+Act.Delegate,Inst.Interior,Yes
+Act.Ignore,,
