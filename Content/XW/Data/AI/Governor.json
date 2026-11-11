@@ -6,7 +6,6 @@
   "Name": "这座城这回合",
   "Children": [
    {"Type": "Action", "Leaf": "Production"},
-   {"Type": "Action", "Leaf": "Purchase"},
    {"Type": "Action", "Leaf": "Projects"},
    {"Type": "Action", "Leaf": "TradeRoute"},
    {"Type": "Action", "Leaf": "Craft"},

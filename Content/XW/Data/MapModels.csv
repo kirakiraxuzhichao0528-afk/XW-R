@@ -65,8 +65,6 @@ CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P3,1,,,180,,3,,,
 CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P4,1,,,180,,4,,,
 Base,CityCenter,Prim/Meshes/Lamb_City_Podium,1,,,180,,,,,没城墙时的平台基
 Path,Default,Prim/Meshes/Lamb_Path,1,,,,,,,,区域之间的小路：挨着的格也是区域就朝它摆半截
-Building,AncientWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,
-Building,ClassicalWalls,Prim/Meshes/Lamb_City_Walls_Classical,1,,,180,AncientWalls;Base,,,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,
 Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,

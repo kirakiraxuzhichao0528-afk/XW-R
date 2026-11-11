@@ -97,12 +97,10 @@ Resources.Lux.Cloves.Name,クローブ
 Buildings.Palace.Name,玉座
 Buildings.Monument.Name,祖霊の石碑
 Buildings.Granary.Name,穀物庫
-Buildings.AncientWalls.Name,城壁
 Buildings.Shrine.Name,祈りの石
 Buildings.Library.Name,蔵書室
 Buildings.Barracks.Name,長広間
 Buildings.Smithy.Name,鍛冶屋
-Buildings.ClassicalWalls.Name,古典の城壁
 Buildings.GrandTemple.Name,大聖堂
 Buildings.ForestRetreat.Name,森の隠修院
 Buildings.SageAcademy.Name,図書館
@@ -682,7 +680,6 @@ Interests.Change.TiesCut.Name,縁切り
 Interests.Change.Served.Name,奉仕
 Interests.Change.Offered.Name,献上
 Interests.Change.ForeignPromoted.Name,異邦の育成
-Interests.Craft.Guard.Name,守衛
 Interests.Craft.Scholarship.Name,学問
 Interests.Craft.Rite.Name,祭祀
 Interests.Craft.Contemplation.Name,隠修
@@ -1044,7 +1041,6 @@ ReignNames.R11.Name,承平
 ReignNames.R12.Name,天成
 Buildings.Embassy.Name,使館
 Buildings.GrainTower.Name,貯穀塔
-Buildings.Bastion.Name,砲台
 Buildings.MusketHall.Name,銃兵営
 Buildings.SteamForge.Name,蒸気炉
 Buildings.PrintingHouse.Name,印刷所

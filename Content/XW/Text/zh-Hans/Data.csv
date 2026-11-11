@@ -100,12 +100,10 @@ Resources.Lux.Cloves.Name,丁香
 Buildings.Palace.Name,王座
 Buildings.Monument.Name,先祖石碑
 Buildings.Granary.Name,粮仓
-Buildings.AncientWalls.Name,城墙
 Buildings.Shrine.Name,祈祷殿
 Buildings.Library.Name,藏书室
 Buildings.Barracks.Name,兵营
 Buildings.Smithy.Name,铁匠铺
-Buildings.ClassicalWalls.Name,巨石城墙
 Buildings.GrandTemple.Name,大圣堂
 Buildings.ForestRetreat.Name,隐修院
 Buildings.SageAcademy.Name,图书馆
@@ -773,7 +771,6 @@ Interests.Change.TiesCut.Name,断绝关系
 Interests.Change.Served.Name,侍奉
 Interests.Change.Offered.Name,献上
 Interests.Change.ForeignPromoted.Name,栽培外邦
-Interests.Craft.Guard.Name,守卫
 Interests.Craft.Scholarship.Name,学问
 Interests.Craft.Rite.Name,祭祀
 Interests.Craft.Contemplation.Name,隐修
@@ -1135,7 +1132,6 @@ ReignNames.R11.Name,承平
 ReignNames.R12.Name,天成
 Buildings.Embassy.Name,使馆
 Buildings.GrainTower.Name,储粮塔
-Buildings.Bastion.Name,炮台
 Buildings.MusketHall.Name,火枪营
 Buildings.SteamForge.Name,蒸汽锻炉
 Buildings.PrintingHouse.Name,印刷馆

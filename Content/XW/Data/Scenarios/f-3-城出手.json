@@ -1,11 +1,11 @@
 {
- "Name": "f-3 城出手（f3）：打开规则兜底。甲城有远古城墙，城边一只腐鬃狼：城主下令城出手打它。甲二城没城墙，城边也有一只狼：不出手",
+ "Name": "f-3 城出手（f3）：打开规则兜底。甲国点亮垒石筑城（2026-11-11 城墙不再是楼，城防由星给本国每座城），甲城、甲二城城边各一只腐鬃狼：两座城的城主都下令城出手（没城防不能出手由 d3b-1 验）",
  "Systems": ["DRIVE.RuleAI", "BASE.CityDefense"],
  "Civs": 2,
  "RuleAI": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax", "Star.StoneWall" ] } ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ], "Buildings": [ "AncientWalls" ] },
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 25, 5 ] }
  ],
@@ -23,7 +23,7 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "CityAttack", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲二主", "Verb": "CityAttack", "Has": false },
+  { "Check": "LogHas", "Who": "甲二主", "Verb": "CityAttack", "Source": "Rule", "Ok": true },
   { "Check": "Conservation" }
  ]
 }

@@ -66,13 +66,13 @@ namespace
 		}
 	}
 
-	/** 从这些人里挑 A + B 最高的；城墙的守卫岗位：在岗守卫优先，没有守卫再照旧挑（建筑岗位，3d-4） */
+	/** 从这些人里挑 A + B 最高的；兵营线的练兵岗位：在岗的人优先，没有再照旧挑（建筑岗位，3d-4；城墙删了以后守卫挪到兵营线，用户 11-11） */
 	FPersonHandle DefBestOf(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle> Candidates, EAttribute A, EAttribute B, bool bGuardsFirst)
 	{
-		if (bGuardsFirst)   // 城墙的守卫岗位：在岗守卫优先当守军，没有守卫再照旧挑（建筑岗位，3d-4）
+		if (bGuardsFirst)   // 兵营线练兵岗位上的人优先当守军，没有再照旧挑
 		{
 			TArray<FPersonHandle> Guards;
-			XWBuildingPosts::GetPostHolders(World, City, TEXT("Craft.Guard"), Guards);
+			XWBuildingPosts::GetPostHolders(World, City, TEXT("Craft.Drill"), Guards);
 			TArray<FPersonHandle> OnDuty = Candidates.FilterByPredicate([&Guards](FPersonHandle H) { return Guards.Contains(H); });
 			if (OnDuty.Num() > 0) { Candidates = MoveTemp(OnDuty); }
 		}

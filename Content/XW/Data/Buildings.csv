@@ -11,10 +11,6 @@ GrandTemple,Worship,3,20,Yield.Culture 4 ; Yield.Culture 4 | Undivided ; Yield.D
 # 粮仓线：粮仓 → 储粮塔
 Granary,Granary,1,0,Yield.Food 8 ; Housing 4 ; GrowthFoodPct -10 ; FloodFoodLossPct -75,,,,65,,,,,Growth | Unlock.FirstFurrow
 GrainTower,Granary,2,10,Yield.Food 16 ; Housing 8 ; GrowthFoodPct -15 ; FloodFoodLossPct -75 ; DroughtFoodLossPct -25,,,,300,8,,,,Growth | Unlock.GrainTower
-# 城墙线：城墙 → 巨石城墙 → 炮台
-AncientWalls,Wall,1,0,WallReduction 20,2,,Craft.Guard,80,,Yes,,,Defense | Wall | Unlock.StoneWall
-ClassicalWalls,Wall,2,10,WallReduction 25,2,,Craft.Guard,220,,Yes,,,Defense | Wall | Unlock.TitanWall
-Bastion,Wall,3,20,WallReduction 35,3,,Craft.Guard,350,,Yes,,,Defense | Wall | Unlock.Battery
 # 军营线：兵营 → 骑士团要塞 → 火枪营
 Barracks,Military,1,0,Yield.Production 8 ; DivinityRecovery 80,1,Production 4 · Gold 8 · Divinity 4,Craft.Drill,120,4,,,,Military | Recovery | Unlock.WarriorsHall
 KnightsHall,Military,2,10,Yield.Production 20 ; DivinityRecovery 100 ; FirstBattleDamagePct 10,2,Production 4 · Gold 8 · Divinity 4,Craft.Drill,195,8,,,,Military | Recovery | Unlock.ThousandOath

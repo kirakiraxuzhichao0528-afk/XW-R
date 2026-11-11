@@ -26,7 +26,6 @@ AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
 AITree.Governor.Projects,挂区域项目（c3）
-AITree.Governor.Purchase,用金币 / 信仰买（c3）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
@@ -454,7 +453,6 @@ Rule.Why.Oracle,前往执行神谕
 Rule.Why.ExploreSite,前往讨伐「{Site}」的守卫：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.BuyTile,地块价值 {Value}，花费 {Cost} 金币，剩余 {Left}
-Rule.Why.BuyUnderThreat,附近有敌人，用金币购买{Item}
 Rule.Why.Capture,邻近交战国城防已空的城市，进城占领
 Rule.Why.Garrison,城里有人心向他国，驻军不够，进城驻守
 Rule.Why.CityShoots,射程内有敌人，城市出手
@@ -514,7 +512,6 @@ Rule.Why.LetUnbelieverConvert,已有信仰，让无信仰者皈依
 Rule.Why.Migrate,已过半，迁徙
 Rule.Why.MonsterAtCity,迎击城外的怪物
 Rule.Why.MoveToShoot,移动到可攻击敌人的位置
-Rule.Why.NeedWalls,；附近有敌人，需要城墙
 Rule.Why.NoJob,没有工作
 Rule.Why.NotOurWar,不是我方宣的战
 Rule.Why.NothingUnlocked,（无）

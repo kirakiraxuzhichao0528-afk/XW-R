@@ -33,13 +33,11 @@ LinePriority,Arena,2,同上（角斗场，第一版落地 L2a-5d）
 LinePriority,Stage,2,同上（吟游者广场，第一版落地 L3a-3）
 LinePriority,Embassy,1,同上（使节区，第一版落地 L3b-8；AI 还不下敕令，先低）
 LinePriority,Granary,1,同上（粮仓线；产出与住房另算）
-LinePriority,Wall,1,同上（城墙线；看得见敌人时另加 WallBonus）
 Threshold,PlanSuggestItems,6,营建献策：城主一份规划排几项（第一版落地 L4-8）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
 Threshold,UnrestSerenityWeight,16,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）（2.0 落地 B0：产出 × 4 后同一把尺子，原 4，×4）
 Threshold,HousingTightWeight,8,城主：人口 ≥ 住房 − 1 时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,HousingLooseWeight,2,城主：住房不紧张时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）
-Threshold,WallBonus,80,城主：6 格内看得见敌人时，城墙类建筑另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 20，×4）
 Threshold,ProjectReserveMultiple,2,城主：项目要花的那种货币 ≥ 花费 × 这个倍数才挂
 Threshold,ResourceBonus,8,城主：买地时认得出的资源另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋
@@ -58,7 +56,7 @@ Threshold,SettleDistanceDiscount,0.05,普通人：城址分每远一格打的折
 Threshold,SettleMinScore,0,普通人：城址分（折扣后）够这个分才派人去建
 Threshold,MaxSettlers,2,普通人：每个文明同时最多几个人在外面准备建城（L9c-M3 由 1 改）
 Threshold,SpecialistMinNetGain,2,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）
-Threshold,GuardPostValue,24,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）（2.0 落地 B0：产出 × 4 后同一把尺子，原 6，×4）
+Threshold,GuardPostValue,24,城里的人：城受威胁（步行 5 步内有交战国的人）时，兵营线的练兵岗位至少当作值这么多来派人（城墙删了以后守卫挪到兵营线，用户 11-11）
 Threshold,HermitPostValue,12,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）（2.0 落地 B0：产出 × 4 后同一把尺子，原 3，×4）
 Threshold,SmithPostValue,64,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）（L9c 货物流通收拢由 10 提：城的金币 × 1.8 以后地块更值钱，铁匠岗派不出人）（2.0 落地 B0：产出 × 4 后同一把尺子，原 16，×4）
 Threshold,PromoteNeedExtraExplorers,3,【占位：用户 11-11 定先溢出、全部做完后统一调，Q-151；原 1】普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）

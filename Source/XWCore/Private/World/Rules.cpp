@@ -374,11 +374,6 @@ namespace
 			const float Line = XWAIRules::GetWeight(TEXT("LinePriority"), Def.Line, 0.0f, Civ);
 			float Value = YieldValue(XWBuildingModifiers::GetOwnYields(Def.Id), Civ) + XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Housing")) * HousingWeight + Line;
 			Why = XWText::Fmt(TEXT("Rule.Why.BuildingValue"), TEXT("Building"), FText::FromString(Def.DisplayName), TEXT("Value"), XWText::Num(Value, 1));
-			if (bThreat && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("WallReduction")) > 0.0f)
-			{
-				Value += XWAIRules::GetThreshold(TEXT("WallBonus"), Civ);
-				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
-			}
 			if (bHousingTight && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Housing")) > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
 			if ((bFloodRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("FloodFoodLossPct")) < 0.0f) || (bDroughtRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("DroughtFoodLossPct")) < 0.0f)
 				|| (bVolcanoRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("VolcanoDeathPct")) < 0.0f) || (bQuakeRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("QuakeDeathPct")) < 0.0f))
@@ -539,22 +534,6 @@ namespace
 		for (int32 I = 0; I < All.Num() && Out.Num() < Max; ++I) { Out.Add(All[I].Key); }
 	}
 	struct FPlanSuggesterHook { FPlanSuggesterHook() { XWCityPlans::SetSuggester(&SuggestPlan); } } GPlanSuggesterHook;
-
-	/** 购买：只在急的时候买（用户定甲）——6 格内看得见敌人，用金币买城墙 */
-	void DecidePurchase(const FCityObservation& Obs, bool bThreat, TArray<FXWCommand>& Out)
-	{
-		if (!bThreat) { return; }
-		for (const FXWCommand& C : Obs.Actions)
-		{
-			if (C.Verb != ECommandVerb::Purchase || C.Slot != (int32)EPurchaseCurrency::Gold) { continue; }
-			const FBuildingDef* Def = XWBuilding::Find(C.Id);
-			if (Def && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("WallReduction")) > 0.0f)
-			{
-				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.BuyUnderThreat"), TEXT("Item"), FText::FromString(Def->DisplayName)));
-				return;
-			}
-		}
-	}
 
 	/** 这卷图在不在这个文明的城里（探查要求图在本文明城里） */
 	bool IsMapOf(const FXWWorld& World, FItemHandle Map, FCivilizationHandle Civ)
@@ -1279,7 +1258,6 @@ namespace
 				}, Note);
 			};
 			Add(TEXT("Production"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Production"));
-			Add(TEXT("Purchase"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Purchase"));
 			Add(TEXT("Projects"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.Projects"));
 			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("AITree.Governor.TradeRoute"));
 			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("AITree.Governor.Craft"));
@@ -4120,9 +4098,10 @@ namespace
 			const float Value = SpecialistValue(World, *Def, Civ);
 			// 铁匠（4d-2）：打造要有铁匠在岗——首都库里有安抚物时，工匠区岗位至少值 SmithPostValue
 			if (Craft == TEXT("Craft.Smithing") && CapitalHasAppeasement(World, CityHandle)) { return FMath::Max(Value, XWAIRules::GetThreshold(TEXT("SmithPostValue"))); }
+			// 守城（城墙删了以后守卫挪到兵营线，用户 11-11）：城受威胁时兵营线的岗位至少值 GuardPostValue
+			if (Craft == TEXT("Craft.Drill") && CityThreatened(World, CityHandle)) { return FMath::Max(Value, XWAIRules::GetThreshold(TEXT("GuardPostValue"))); }
 			return Value;
 		}
-		if (Craft == TEXT("Craft.Guard")) { return CityThreatened(World, CityHandle) ? XWAIRules::GetThreshold(TEXT("GuardPostValue")) : 0.0f; }
 		if (Craft == TEXT("Craft.Contemplation")) { return XWSerenity::ComputeCityMorale(CityHandle, World).Level > ESerenityLevel::Calm ? XWAIRules::GetThreshold(TEXT("HermitPostValue")) : 0.0f; }
 		return 0.0f;
 	}

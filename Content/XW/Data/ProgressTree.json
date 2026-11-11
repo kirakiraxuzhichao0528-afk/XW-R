@@ -174,7 +174,7 @@
 					"id": "Massacre"
 				}
 			],
-			"effects": ""
+			"effects": "WallReduction 20"
 		},
 		{
 			"id": "Star.WarriorsHall",
@@ -233,7 +233,7 @@
 					"id": "Unlock.TitanWall"
 				}
 			],
-			"effects": "TileYield.Production 4 | Improvement:Mine"
+			"effects": "TileYield.Production 4 | Improvement:Mine ; WallReduction 25"
 		},
 		{
 			"id": "Star.ThousandOath",
@@ -272,14 +272,10 @@
 				},
 				{
 					"type": "Tag",
-					"id": "Unlock.Battery"
-				},
-				{
-					"type": "Tag",
 					"id": "Unlock.Armory"
 				}
 			],
-			"effects": ""
+			"effects": "WallReduction 35"
 		},
 		{
 			"id": "Star.Printing",

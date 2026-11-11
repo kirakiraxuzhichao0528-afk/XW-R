@@ -1,5 +1,5 @@
 {
- "Name": "3d6-1 古典内容（重做落地 3d-6；第一版落地 L2a 改成由星解锁；2.0 落地 B5 改成一格一栋、原地升级、三级要 20 人）：没点亮对应的星时古典的楼排不了（未解锁）；点亮圣殿之火、贤者之塔、千兵之誓、宴与竞技、巨城之墙、商旅之路、星辰罗盘后能排；古典城墙、骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；比武场 L2a-5d 挪到角斗场，战魂营上排不了；行会大厅要先有市集（L2a-5d），市集、行会大厅各商路容量 +1；有船坞的城能耕水格",
+ "Name": "3d6-1 古典内容（重做落地 3d-6；第一版落地 L2a 改成由星解锁；2.0 落地 B5 改成一格一栋、原地升级、三级要 20 人）：没点亮对应的星时古典的楼排不了（未解锁）；点亮圣殿之火、贤者之塔、千兵之誓、宴与竞技、巨城之墙、商旅之路、星辰罗盘后能排；没点星时城防 0，点亮巨城之墙后本国每座城城防 25（2026-11-11 城墙不再是楼，城防由星给）；骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；比武场 L2a-5d 挪到角斗场，战魂营上排不了；行会大厅要先有市集（L2a-5d），市集、行会大厅各商路容量 +1；有船坞的城能耕水格",
  "Systems": ["LAND.Districts", "LAND.Progress", "DRIVE.Commands"],
  "Civs": 1,
  "Cities": [
@@ -33,7 +33,7 @@
   { "Do": "Building", "City": "甲城", "Building": "Shrine", "Tile": [6, 6] },
   { "Do": "Building", "City": "甲城", "Building": "Library", "Tile": [5, 4] },
   { "Do": "Building", "City": "甲城", "Building": "Barracks", "Tile": [8, 5] },
-  { "Do": "Building", "City": "甲城", "Building": "AncientWalls", "Tile": [6, 4] },
+  { "Check": "Wall", "City": "甲城", "Value": 0 },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "GrandTemple", "Tile": [ 6, 6 ], "DryRun": true, "Expect": "NotUnlocked" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Market", "Tile": [ 6, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
@@ -44,12 +44,10 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SageAcademy", "Tile": [ 5, 4 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "KnightsHall", "Tile": [ 8, 5 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SandArena", "Tile": [ 8, 5 ], "DryRun": true, "Expect": "ItemNotBuildable" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "ClassicalWalls", "Tile": [ 6, 4 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Market", "Tile": [ 6, 5 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Dockyard", "Tile": [ 5, 6 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Dockyard", "Tile": [ 6, 5 ], "DryRun": true, "Expect": "ItemNotBuildable" },
 
-  { "Do": "Building", "City": "甲城", "Building": "ClassicalWalls" },
   { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
   { "Check": "Wall", "City": "甲城", "Value": 0.25 },
   { "Check": "Effect", "City": "甲城", "Effect": "DivinityRecovery", "Value": 100 },

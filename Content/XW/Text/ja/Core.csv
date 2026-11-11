@@ -27,7 +27,6 @@ AITree.Governor.CityAttack,城壁があり射程内に敵がいれば攻撃す�
 AITree.Governor.Craft,装備を鍛造する（e4）
 AITree.Governor.Production,予約が空になったら区域 / 建物 / 神跡 / 修復を予約する（c3）
 AITree.Governor.Projects,区域プロジェクトを始める（c3）
-AITree.Governor.Purchase,金貨 / 信仰で買う（c3）
 AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
 AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Methods,方略表の AIWeight で方略と聖訓を選ぶ（5c、信条に代わる）
@@ -414,7 +413,6 @@ Rule.Why.Oracle,神託を果たしに行く
 Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝てる見込み {Chance}%
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
 Rule.Why.BuyTile,マスの価値 {Value}、金貨 {Cost} を払い、残り {Left}
-Rule.Why.BuyUnderThreat,近くに敵がいるので金貨で{Item}を買う
 Rule.Why.Capture,交戦国の守りが空になった都市に隣接している。入城して占領する
 Rule.Why.Garrison,都市に他国へ心を寄せる者がいて駐留が足りないため、入城して駐留する
 Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
@@ -474,7 +472,6 @@ Rule.Why.LetUnbelieverConvert,すでに信仰を持っているので、信仰�
 Rule.Why.Migrate,過半数なので移住させる
 Rule.Why.MonsterAtCity,都市のそばの怪物を迎え撃つ
 Rule.Why.MoveToShoot,敵に届く場所まで歩く
-Rule.Why.NeedWalls,。近くに敵がいるので城壁が要る
 Rule.Why.NoJob,仕事がない
 Rule.Why.NotOurWar,こちらが宣戦した戦争ではない
 Rule.Why.NothingUnlocked,（なし）

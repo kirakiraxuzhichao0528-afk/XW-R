@@ -558,11 +558,19 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 		}
 		TArray<FDistrictHandle> Buildings;
 		World.GetDistricts().GetDistrictsOf(CityHandle, Buildings);
-		const FDistrictHandle Wall = World.GetDistricts().FindLine(CityHandle, TEXT("Wall"));
+		FDistrictHandle Top;   // 大地震必降一级：城里级别最高的一栋（同级取格号小的；2.0 落地删城墙，用户 11-11 定，原来是城墙线）
+		int32 TopLevel = 0, TopTile = MAX_int32;
+		for (FDistrictHandle B : bMajor ? Buildings : TArray<FDistrictHandle>())
+		{
+			const FDistrict* D = World.GetDistricts().Find(B);
+			if (!D) { continue; }
+			const int32 Level = D->GetLevel();
+			if (Level > TopLevel || (Level == TopLevel && D->TileIndex < TopTile)) { Top = B; TopLevel = Level; TopTile = D->TileIndex; }
+		}
 		for (FDistrictHandle B : Buildings)
 		{
-			const bool bWall = bMajor && B == Wall;
-			if ((bWall || Draw(World) < (bMajor ? P.QuakeBuildingChanceMajor : P.QuakeBuildingChance) * Harm) && Downgrade(World, B)) { ++Fell; }
+			const bool bTop = bMajor && B == Top;
+			if ((bTop || Draw(World) < (bMajor ? P.QuakeBuildingChanceMajor : P.QuakeBuildingChance) * Harm) && Downgrade(World, B)) { ++Fell; }
 		}
 		const int32 Dead = KillMortals(World, CityHandle, DeathsOf(World, CityHandle, bMajor ? P.QuakeDeathsMajor : P.QuakeDeaths, TEXT("QuakeDeathPct"), Harm));
 		FCityDisaster& D = StateOf(World, CityHandle);

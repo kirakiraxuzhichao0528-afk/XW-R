@@ -35,7 +35,6 @@ namespace
 	const FPostsParams& PostsParams() { return XWParams::Get<FPostsParams>(); }
 
 	// 规则认的几门技艺（兴趣清单的 Id；哪栋楼练哪门写在建筑表的 Craft 列）
-	const FName CraftGuard(TEXT("Craft.Guard"));
 	const FName CraftScholarship(TEXT("Craft.Scholarship"));
 	const FName CraftContemplation(TEXT("Craft.Contemplation"));
 
@@ -205,14 +204,14 @@ namespace
 			break;
 		}
 
-		TArray<FPersonHandle> Guards;
-		if (Query.Wants(TEXT("WallReductionBonus"))) { GetPostHolders(World, Target.City, CraftGuard, Guards); }
+		TArray<FPersonHandle> Guards;   // 熟手守城：兵营线练兵岗位上的熟手（城墙删了以后守卫挪到兵营线，用户 11-11）
+		if (Query.Wants(TEXT("WallReductionBonus"))) { GetPostHolders(World, Target.City, CraftDrill, Guards); }
 		for (FPersonHandle H : Guards)
 		{
-			if (!XWInterests::IsAdept(World, H, CraftGuard)) { continue; }
+			if (!XWInterests::IsAdept(World, H, CraftDrill)) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = PostSourceKind;
-			Hit.SourceId = CraftGuard;
+			Hit.SourceId = CraftDrill;
 			if (const FPerson* Person = World.GetEntities().FindPerson(H); Person && Query.bNames) { Hit.SourceName = Person->Name; }
 			Hit.Entry.Effect = TEXT("WallReductionBonus");
 			Hit.Entry.Value = P.GuardAdeptWallBonus;
