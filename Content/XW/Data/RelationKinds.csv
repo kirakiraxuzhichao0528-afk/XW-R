@@ -123,6 +123,11 @@ SwornSibling,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Favorite,Bond,Favor,Yes,Person,,,Yes,,,Person
 Leverage,Bond,Secret,Yes,Person,,,Yes,,,Person
 Eyes,Bond,Secret,Yes,Person,,,Yes,,,Person
+Duty.CapitalLabor,Office,Office,Yes,Civilization,,,,,,Person
+Duty.CapitalBuild,Office,Office,Yes,Civilization,,,,,,Person
+Duty.Preach,Office,Office,Yes,Civilization,,,,,,Person
+Duty.Explore,Office,Office,Yes,Civilization,,,,,,Person
+PromoteFirst,Bond,Favor,Yes,Person,,,Yes,,,Person
 Chosen,Divine,Gaze,Yes,Person,Yes,,Yes,,,God
 Displeasure,Divine,Displeasure,,Person,,,Yes,,,God
 Ally,Nation,Alliance,Yes,Civilization,,Yes,Yes,,,Civilization

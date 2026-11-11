@@ -180,6 +180,23 @@ namespace XWOffices
 	XWCORE_API bool InheritFief(FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
 	XWCORE_API bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
 
+	// --- 内容审核第 1 批（2026-11-12）：改封、没有封地的爵、削过几等 ---
+
+	/** 改封：封君的封地主城换成本国一座王领的城（不是首都、不在封地里），他迁过去当城主，原来的主城回到王领；返回两城一年产出合计之差（新 − 旧）。不能改返回 false */
+	XWCORE_API bool CanMoveFief(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Lord, FCityHandle To);
+	XWCORE_API bool MoveFief(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Lord, FCityHandle To, float& OutYieldDiff);
+	/** 没有封地的爵（追授勾世袭的继承人、削到除爵又复爵的人）：关系网络计数「TitleRank」（人 → 本国）；以后封给他封地时照这一等起 */
+	XWCORE_API int32 GetTitleRank(const FXWWorld& World, FPersonHandle Person);
+	XWCORE_API void GrantTitle(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Rank);
+	/** 他最高的爵：有封地看封地的爵，否则看没有封地的爵 */
+	XWCORE_API int32 GetHighestRank(const FXWWorld& World, FPersonHandle Person);
+	/** 削爵记下削了几等（计数「PeerLost」，人 → 本国），复爵最多还到这么多 */
+	XWCORE_API int32 GetPeerLost(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
+	/** 恢复爵位一等：有封地晋一等，没有封地记成没有封地的爵；削过的数减一 */
+	XWCORE_API bool RestorePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
+	/** 他的继承人（世袭用）：最年长的成年、活着、本国的子女 */
+	XWCORE_API FPersonHandle GetEldestChild(const FXWWorld& World, FPersonHandle Parent, FCivilizationHandle Civ);
+
 	/** 王位怎么接（主信的神的途径表 `Succession`）：Hereditary · Abdication · Election · Divine · Protagonist；没有主神照选举 */
 	XWCORE_API FName GetSuccessionRule(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 王指定的继承人（世袭用；职守「储君」，一国一位）。别的继承方式指定了也不读 */

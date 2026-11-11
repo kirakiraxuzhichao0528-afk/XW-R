@@ -429,6 +429,14 @@ Edicts,MediateRelief,15,调解：双方对对方仇恨、怨恨各减多少
 Edicts,MediateGratitude,3,调解：双方对王感恩加多少
 Edicts,TeamRefuseLine,40,派队的敕令：同伴对领队的恨（怨恨 2.0 落地 B4-4 并进恨）到这么多就不肯同队（规则兜底挑同伴读同一条）（L9c-E1 从代码挪来，数不变）
 Edicts,BefriendOpinionLine,60,谋划「交好」：目标国对本国的关系值到这么多算成（L9c-E1 从代码挪来，数不变）
+Edicts,PromoteFirstMax,3,优先晋升（内容审核第 1 批，占位）：一国同时点名几人
+Edicts,MoveFiefScale,0.2,改封：两座城一年产出合计之差 × 这个 = 封君感恩或记恨的量（占位）
+Edicts,MoveFiefCap,20,改封：感恩或记恨的量封顶（占位）
+Edicts,EvaluateYears,10,考绩：看最近几年办的差事（占位）
+Edicts,EvaluateUpScore,6,考绩：办成一桩按评价 1 ~ 4 分；分到这么多升一品（占位）
+Edicts,EvaluateFailPenalty,2,考绩：办砸一桩扣这么多分；分小于 0 或查出过贪污罢官（占位）
+Edicts,ReliefYears,5,赈灾：钱到了那座城几年里安宁加一些（占位）
+Edicts,ReliefSerenity,15,赈灾：安宁加多少（约一档；占位）
 Edicts,CourtUses,3,一次临世能下几道敕令（汇总第 41 条：三种三次不变；只算犹格之国王自己定内容的，准了的提议、交办、指派不算；2.0 落地 C1-6）
 Edicts,CelebrateRespect,2,庆功：本国人对王尊敬 +（2.0 落地 C1-6；占位）
 Edicts,SummonsPerCourt,2,召见：一次临世能召见几次（不占敕令次数；2.0 落地 C1-7，C1 问 1 按推荐）

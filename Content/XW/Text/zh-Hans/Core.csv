@@ -916,6 +916,7 @@ Report.Volcano,{City}的火山监视塔报：附近的火山活跃了，可能�
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
 # 袭爵（Q-147）
 Memo.PeerSuccession.Said,{Speaker}请示：家父过世，求王准他承袭{City}的封地。
+Memo.InspectCaseReport.Said,巡察这卷案：递上来的奏章里，有 {Count} 本与实情不符。
 Command.EdictCannotInherit,这座城不是待袭的封地，或他不能承袭
 # 群聊工作台（2.0 落地 C1-7）；台词是占位，剧情定稿后统一重写
 Command.TalkNotYog,只有主角能主持
@@ -971,4 +972,26 @@ Talk.King.Notice.Said,（王定下调子：{Text}）
 Talk.King.Show.Said,（王拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（王问众人该怎么办）
 Command.TalkNotAppeared,主角没有现身在外，或这人不在他那一片
+Command.EdictBadDuty,要指派的是首都派工、首都营建、传教、探索中的一件
+Command.EdictDutyTakenOver,这件事已经由立着的机构办了
+Command.EdictDutyAway,武官、使节常年在外；别的城的总督管不了首都
+Command.EdictDutyNotInCapital,首都的事要人在首都
+Command.EdictAlreadyDuty,他已经担着这件事
+Command.EdictDutyClash,他担着的事和这件兼不了（只有首都派工与首都营建、传教与探索能兼）
+Command.EdictCannotMoveFief,他不是封君，或新城不是本国王领的城（不能是首都、不能是别人的封地）
+Command.EdictNotDeceased,只能给本国的故人
+Command.EdictBadRank,这一等要比追授过的高
+Command.EdictAlreadyBuried,已经赐过葬礼
+Command.EdictDiedLongAgo,只能给这次临世期间去世的人
+Command.EdictCannotRise,他已经到了能晋升的最高一阶
+Command.EdictAlreadyFirst,已经点过他的名
+Command.EdictFirstFull,同时点名的人已满
+Command.EdictNotPrisoner,他不在黯影地牢里
+Command.EdictNothingToPardon,他没有在押、没有罚俸、也没有追缴
+Command.EdictNeverStripped,他没有被削过爵
+Command.EdictNoGoods,要说清买什么
+Command.EdictNoCase,要选本国一卷还开着的案
+Command.EdictCaseInspected,这卷案已经查过
+Command.EdictMembersOneTarget,一道派几个人时不能带协办
+Command.EdictNotEnoughHands,人手不够：每个目标要一位承办人
 Talk.King.Amend.Said,（王当面收回了交给{Who}的差事）

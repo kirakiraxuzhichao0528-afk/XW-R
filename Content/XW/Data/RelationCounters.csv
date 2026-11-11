@@ -49,3 +49,8 @@ TalkRebuked,Person,Person
 TalkPraised,Person,Person
 TalkAdopted,Person,Person
 TalkRebutted,Person,Person
+TitleRank,Person,Civilization
+PeerLost,Person,Civilization
+EvalGood,Person,Civilization
+EvalFair,Person,Civilization
+EvalPoor,Person,Civilization

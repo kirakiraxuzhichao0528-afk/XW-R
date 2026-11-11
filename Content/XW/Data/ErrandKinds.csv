@@ -40,3 +40,6 @@ Relocate,No,1,Endurance | Agility,0,,Yes,,
 Trade,No,1,Intelligence | Agility,0,,Yes,,Yes
 # 在路上（2.0 落地 B5-5）：建改良、探查藏宝点、闯神迹在路上那一段与召回；Goal 写去做什么、目标写去哪；到了地方开正式那一桩时自动收尾，召回进了城收尾；走路由规则兜底的外派工作带着
 Travel,No,1,Endurance | Agility,0,,Yes,,Yes
+Relief,No,1,Endurance | Agility,0,,,,
+Purchase,No,1,Intelligence | Agility,0,,,,
+InspectCase,No,1,Intelligence | Agility,0,,,,

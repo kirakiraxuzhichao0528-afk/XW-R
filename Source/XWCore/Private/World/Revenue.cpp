@@ -447,6 +447,21 @@ bool GrantRemission(FXWWorld& World, FCivilizationHandle Civ, FCityHandle City)
 	return true;
 }
 
+void NoteGraft(FXWWorld& World, FCityHandle City, FPersonHandle Person, float Gold)
+{
+	if (Gold <= 0.0f || !World.GetCities().Find(City)) { return; }
+	FCityRevenue& R = World.Revenue.Cities.FindOrAdd(City);
+	R.Graft.Add(EYieldType::Gold, Gold);
+	R.Grafter = Person;   // 同一年城主也贪了的话记后来的这个（年账只记一个贪的人）
+}
+
+void NoteRelief(FXWWorld& World, FCityHandle City, int32 UntilTurn)
+{
+	if (!World.GetCities().Find(City)) { return; }
+	int32& Until = World.Revenue.Cities.FindOrAdd(City).ReliefUntil;
+	Until = FMath::Max(Until, UntilTurn);
+}
+
 void NoteSubsidy(FXWWorld& World, FCityHandle City)
 {
 	Ledger(World, City).LastSubsidyTurn = World.GetCurrentTurn();
@@ -473,6 +488,18 @@ float Recover(FXWWorld& World, FPersonHandle Person)
 	World.Revenue.Exposed.FindOrAdd(Person) -= Take;
 	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().RecoverResentment, TEXT("Recover")); }
 	return Take;
+}
+
+bool IsDocked(const FXWWorld& World, FPersonHandle Person)
+{
+	const int32* Until = World.Revenue.DockedUntil.Find(Person);
+	return Until && World.GetCurrentTurn() < *Until;
+}
+
+void Pardon(FXWWorld& World, FPersonHandle Person, bool bClearExposed)
+{
+	World.Revenue.DockedUntil.Remove(Person);
+	if (bClearExposed) { World.Revenue.Exposed.Remove(Person); }
 }
 
 void DockPay(FXWWorld& World, FPersonHandle Person)

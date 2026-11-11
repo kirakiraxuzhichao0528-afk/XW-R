@@ -43,11 +43,14 @@ struct FCityRevenue
 	int32 NegativeTurns = 0;
 	/** 上一次拨款的回合（讨价还价档的城主这一年拨过款才照建城规划，L4-8） */
 	int32 LastSubsidyTurn = INDEX_NONE;
+	/** 赈灾到哪回合（内容审核第 1 批）：之前这座城安宁加一些（敕令那边按它给效果） */
+	int32 ReliefUntil = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityRevenue& R)
 	{
 		Ar << R.Due << R.Paid << R.Withheld << R.Graft << R.Grafter;
 		Ar << R.LastDue << R.LastPaid << R.LastWithheld << R.LastGraft << R.LastGrafter << R.NegativeTurns << R.LastSubsidyTurn;
+		Ar << R.ReliefUntil;   // 内容审核第 1 批
 		return Ar;
 	}
 };
@@ -162,6 +165,14 @@ namespace XWRevenue
 	XWCORE_API float Recover(FXWWorld& World, FPersonHandle Person);
 	/** 记一笔拨款（敕令「拨款」、规则兜底的王补平） */
 	XWCORE_API void NoteSubsidy(FXWWorld& World, FCityHandle City);
+	/** 经手人贪的（内容审核第 1 批：赈灾、采买）：这一笔记进那座城今年的年账「贪」，贪的人记成他；巡察照年账查 */
+	XWCORE_API void NoteGraft(FXWWorld& World, FCityHandle City, FPersonHandle Person, float Gold);
+	/** 赈灾的钱到了（内容审核第 1 批）：记到哪回合 */
+	XWCORE_API void NoteRelief(FXWWorld& World, FCityHandle City, int32 UntilTurn);
 	/** 罚俸：几年不领俸 */
 	XWCORE_API void DockPay(FXWWorld& World, FPersonHandle Person);
+	/** 他在罚俸吗 */
+	XWCORE_API bool IsDocked(const FXWWorld& World, FPersonHandle Person);
+	/** 特赦、大赦（内容审核第 1 批）：罚俸停；bClearExposed 时查出的贪污也不再追缴 */
+	XWCORE_API void Pardon(FXWWorld& World, FPersonHandle Person, bool bClearExposed);
 }

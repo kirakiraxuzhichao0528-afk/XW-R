@@ -95,10 +95,14 @@ struct FDeceasedRecord
 	int32 DiedTurn = 0;
 	FName Cause;
 	FExperienceLog Life;
+	/** 追授的爵（1 男 ~ 5 公；0 = 没有）、赐过葬没有（内容审核第 1 批） */
+	uint8 PosthumousRank = 0;
+	bool bFuneral = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FDeceasedRecord& R)
 	{
 		Ar << R.Name << R.Rank << R.Civ << R.BornTurn << R.DiedTurn << R.Cause << R.Life;
+		Ar << R.PosthumousRank << R.bFuneral;   // 内容审核第 1 批
 		return Ar;
 	}
 };

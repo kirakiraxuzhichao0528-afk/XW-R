@@ -70,12 +70,14 @@ XWCore/Private/World/EdictActions.cpp,AddFrom,Respect,EdictExposed
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Spend,?,
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Bribe,Bribe
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,PrivyGrant,PrivyGrant
+XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Relief,Relief
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Reward,Reward
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Subsidy,Subsidy
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,?,
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Contempt,PermitMarriage
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Fear,ReleaseHostage
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,Mediated
+XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,MoveFief
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,PromiseKept
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,Proxy
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,RestKept
@@ -91,9 +93,13 @@ XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Respect,EdictPressure
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Respect,ExecutedPeer
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Trust,RestBroken
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Trust,Trust
+XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,EvalFair,EvalFair
+XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,EvalGood,EvalGood
+XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,EvalPoor,EvalPoor
 XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,PromiseRest,PromiseRest
 XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,RestLeft,RestLeft
 XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,RestPromised,RestPromised
+XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,AssignDuty,AssignDuty
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Eyes,GrantSecretMemorial
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Favorite,Favor
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Favorite,Unfavor
@@ -102,6 +108,8 @@ XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Hostage,ReleaseHostage
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Leverage,Honeytrap
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Leverage,Watch
 XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,MarriageBanned,ForbidMarriage
+XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,PromoteFirst,PromoteFirst
+XWCore/Private/World/EdictActions.cpp,XWNetwork::SetLabel,Promoted,Promoted
 XWCore/Private/World/EffectExecutor.cpp,XWNetwork::Add,Terror,Skill
 XWCore/Private/World/Entry.cpp,XWNetwork::Add,Apprentice,Apprentice
 XWCore/Private/World/Entry.cpp,XWNetwork::SetLabel,Apprentice,Apprentice

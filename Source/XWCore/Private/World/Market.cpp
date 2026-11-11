@@ -418,6 +418,67 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool 
 	return R;
 }
 
+int32 BuyFor(FXWWorld& World, FPersonHandle King, FCityHandle City, FName Goods, float Budget)
+{
+	if (Budget <= 0.0f || !World.GetCities().Find(City) || Goods.IsNone()) { return 0; }
+	int32 Count = 0;
+	const FResourceDefinition* Res = XWResources::Find(Goods);
+	if (Res && (Res->Class == EResourceClass::Luxury || Res->Class == EResourceClass::Strategic))   // 奇珍、战略资源：一份一份买
+	{
+		while (Budget > 0.0f)
+		{
+			const float Price = Res->Class == EResourceClass::Luxury ? GetLuxuryPrice(World, City, Goods, King) : GetStrategicPrice(World, City, Goods, King);
+			if (Price <= 0.0f || Price > Budget || !CheckBuyLuxury(World, King, City, Goods, 1, true).bOk) { break; }
+			if (!BuyLuxury(World, King, City, Goods, 1, true).bOk) { break; }
+			Budget -= Price;
+			++Count;
+		}
+	}
+	else   // 道具：这座城集市上挂着的这一种，从便宜的买起
+	{
+		struct FOffer { FItemHandle Item; float Price; };
+		TArray<FItemHandle> Listed;
+		GetListed(World, City, Listed);
+		TArray<FOffer> Offers;
+		for (FItemHandle H : Listed)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* D = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (!D || D->Category != Goods) { continue; }
+			const float Price = GetPrice(World, City, H, King);
+			if (Price >= 0.0f) { Offers.Add({ H, Price }); }
+		}
+		Offers.StableSort([](const FOffer& A, const FOffer& B) { return A.Price < B.Price || (A.Price == B.Price && A.Item < B.Item); });
+		for (const FOffer& O : Offers)
+		{
+			if (O.Price > Budget || !CheckBuy(World, King, O.Item, true).bOk) { continue; }
+			if (Buy(World, King, O.Item, true).bOk) { Budget -= O.Price; ++Count; }
+		}
+	}
+	const TArray<FAuctionLot> Lots = World.Commerce.Lots;   // 拍卖会：这座城的拍品照预算代出价（先拷一份，出价会动拍卖会）
+	for (const FAuctionLot& Lot : Lots)
+	{
+		if (Lot.City != City || Budget <= 0.0f) { continue; }
+		bool bMatch = false;
+		if (Lot.Kind == EAuctionLotKind::Item)
+		{
+			const FItemInstance* It = World.Items.Find(Lot.Item);
+			const FItemDef* D = It ? XWItems::FindDef(It->DefId) : nullptr;
+			bMatch = D && D->Category == Goods;
+		}
+		else if (Lot.Kind == EAuctionLotKind::Luxury) { bMatch = Lot.Thing == Goods; }
+		if (!bMatch) { continue; }
+		const float Offer = FMath::Min(Budget, XWCommerce::GetLotValue(World, Lot));
+		if (Offer < XWCommerce::GetReserve(World, Lot)) { continue; }
+		if (XWCommerce::CheckBid(World, King, Lot.Id, EAuctionPurse::City, Offer, FPersonHandle()).bOk && XWCommerce::Bid(World, King, Lot.Id, EAuctionPurse::City, Offer, FPersonHandle()).bOk)
+		{
+			Budget -= Offer;
+			++Count;
+		}
+	}
+	return Count;
+}
+
 FCommandResult CheckSell(const FXWWorld& World, FPersonHandle Seller, FItemHandle Item)
 {
 	const FPerson* S = Trader(World, Seller);

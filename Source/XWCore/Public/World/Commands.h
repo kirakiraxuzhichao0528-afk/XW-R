@@ -189,6 +189,11 @@ struct FXWCommand
 	FName Method;
 	/** 朱批准了奏章附带的提议（第一版落地 L3c）：精力只算批这一本的，这道令自己不再花 */
 	bool bRescripted = false;
+	/** 一道敕令选几个目标（内容审核第 1 批）：不空时按它拆，每个目标一份；差事类的 Actors 是各自的承办人（和 Targets 一一对上），整道只占一次 */
+	TArray<FPersonHandle> Targets;
+	TArray<FPersonHandle> Actors;
+	/** 旨意单的期限（年；0 = 用差事种类的默认期限，内容审核第 1 批） */
+	int32 Deadline = 0;
 	/** 群聊工作台（C1-7）：引用这一场第几句、出示或放进群文件的文书 Id */
 	int32 Quote = INDEX_NONE;
 	int32 Doc = INDEX_NONE;

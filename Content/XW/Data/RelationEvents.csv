@@ -107,6 +107,16 @@ EdictTrainingGratitude,EdictDone.Training,Subject,CivKing,Gratitude,5,,
 EdictBribeGratitude,EdictDone.Bribe,Subject,CivKing,Gratitude,10,,
 EdictBribeLoyalty,EdictDone.Bribe,Subject,King,Loyalty,-5,,
 EdictBribeLeverage,EdictDone.Bribe,CivKing,Subject,Leverage,1,,
+# 内容审核第 1 批（2026-11-12，数是占位）：特赦、复爵、追授、赐葬、考绩；改封的感恩或记恨按两城产出差在代码里写
+EdictPardonGratitude,EdictDone.Pardon,Subject,CivKing,Gratitude,15,,
+EdictPardonRelief,EdictDone.Pardon,Subject,CivKing,Hatred,-15,,
+EdictRestoreGratitude,EdictDone.RestorePeer,Subject,CivKing,Gratitude,10,,
+EdictRestoreRelief,EdictDone.RestorePeer,Subject,CivKing,Hatred,-10,,
+EdictPosthumousGratitude,EdictDone.PosthumousPeer,Mourners,CivKing,Gratitude,8,,
+EdictFuneralGratitude,EdictDone.Funeral,Mourners,CivKing,Gratitude,6,,
+EdictFuneralAffection,EdictDone.Funeral,Mourners,CivKing,Affection,3,,
+EdictEvalGoodGratitude,EdictDone.Evaluate,Subject,CivKing,Gratitude,5,CountIs1,
+EdictEvalPoorHatred,EdictDone.Evaluate,Subject,CivKing,Hatred,8,CountIs2,
 EdictSowDiscordTrust,EdictDone.SowDiscord,King,Subject,Trust,-15,,
 EdictSowDiscordAffection,EdictDone.SowDiscord,King,Subject,Affection,-10,,
 EdictSowDiscordResent,EdictDone.SowDiscord,Subject,King,Hatred,5,,
@@ -157,3 +167,9 @@ ExpFoundedCity,CityFounded,Subject,Other,Experience.FoundedCity,1,,0
 ExpDeported,Deported,Subject,Other,Experience.Deported,1,,0
 ExpLostHome,Chronicle.CityCaptured,CityPeople,Other,Experience.LostHome,1,,0
 ExpLostSoulmate,SoulmateLost,Subject,Other,Experience.LostSoulmate,1,,0
+ExpJailed,EdictDone.Imprison,Subject,CivKing,Experience.Jailed,1,,0
+ExpPardoned,EdictDone.Pardon,Subject,CivKing,Experience.Pardoned,1,,0
+ExpStripped,EdictDone.DemotePeer,Subject,CivKing,Experience.Stripped,1,,0
+ExpRestored,EdictDone.RestorePeer,Subject,CivKing,Experience.Restored,1,,0
+ExpReviewGood,EdictDone.Evaluate,Subject,CivKing,Experience.ReviewGood,1,CountIs1,0
+ExpReviewBad,EdictDone.Evaluate,Subject,CivKing,Experience.ReviewBad,1,CountIs2,0

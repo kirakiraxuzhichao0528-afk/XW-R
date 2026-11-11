@@ -731,6 +731,14 @@ namespace
 		V.Field(TEXT("MediateGratitude"), P.MediateGratitude);
 		V.Field(TEXT("TeamRefuseLine"), P.TeamRefuseLine);
 		V.Field(TEXT("BefriendOpinionLine"), P.BefriendOpinionLine);
+		V.Field(TEXT("PromoteFirstMax"), P.PromoteFirstMax);   // 内容审核第 1 批
+		V.Field(TEXT("MoveFiefScale"), P.MoveFiefScale);
+		V.Field(TEXT("MoveFiefCap"), P.MoveFiefCap);
+		V.Field(TEXT("EvaluateYears"), P.EvaluateYears);
+		V.Field(TEXT("EvaluateUpScore"), P.EvaluateUpScore);
+		V.Field(TEXT("EvaluateFailPenalty"), P.EvaluateFailPenalty);
+		V.Field(TEXT("ReliefYears"), P.ReliefYears);
+		V.Field(TEXT("ReliefSerenity"), P.ReliefSerenity);
 	}
 
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)

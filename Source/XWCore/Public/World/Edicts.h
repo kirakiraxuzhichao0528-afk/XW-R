@@ -314,6 +314,20 @@ struct FEdictParams
 	float TeamRefuseLine = 40.0f;
 	/** 谋划「交好」：目标国对本国的关系值到这么多算成（第一版落地 L9c-E1 从代码挪来） */
 	float BefriendOpinionLine = 60.0f;
+
+	// --- 内容审核第 1 批（2026-11-12，数都是占位，交数值统一调）---
+	/** 优先晋升：一国同时点名几人 */
+	int32 PromoteFirstMax = 3;
+	/** 改封：两座城一年产出合计之差 × 这个 = 封君感恩（换好了）或记恨（换差了）的量，封顶 MoveFiefCap */
+	float MoveFiefScale = 0.2f;
+	float MoveFiefCap = 20.0f;
+	/** 考绩：看最近几年的差事；办成一桩按评价 1 ~ 4 分、办砸一桩扣 FailPenalty；分 ≥ UpScore 升一品，< 0 或查出过贪污罢官，其余留任 */
+	float EvaluateYears = 10.0f;
+	float EvaluateUpScore = 6.0f;
+	float EvaluateFailPenalty = 2.0f;
+	/** 赈灾：钱到了那座城几年里安宁加多少 */
+	float ReliefYears = 5.0f;
+	float ReliefSerenity = 15.0f;
 };
 
 namespace XWEdicts

@@ -66,15 +66,15 @@ Random.LateBloom,Random,Uncommon,Mixed,,PromotionBonusPct 10 ; DivinityCondense 
 Acquired.Favorite,Acquired,,Mixed,Pending,ErrandProgress 5,0
 Acquired.Disfavored,Acquired,,Bad,Pending,LoyaltyTarget -5,0
 Acquired.NewNoble,Acquired,,Good,Pending,ErrandProgress 5,0
-Acquired.Stripped,Acquired,,Bad,Pending,LoyaltyTarget -10,0
-Acquired.Restored,Acquired,,Good,Pending,LoyaltyTarget 10,0
+Acquired.Stripped,Acquired,,Bad,Experience:Stripped:1,LoyaltyTarget -10,0
+Acquired.Restored,Acquired,,Good,Experience:Restored:1,LoyaltyTarget 10,0
 Acquired.Rollercoaster,Acquired,,Mixed,Pending,Attr.Intelligence 1 ; LoyaltyTarget -5,0
-Acquired.Jailed,Acquired,,Mixed,Pending,Attr.Endurance 1,0
-Acquired.Pardoned,Acquired,,Good,Pending,LoyaltyTarget 5,0
+Acquired.Jailed,Acquired,,Mixed,Experience:Jailed:1,Attr.Endurance 1,0
+Acquired.Pardoned,Acquired,,Good,Experience:Pardoned:1,LoyaltyTarget 5,0
 Acquired.Docked,Acquired,,Bad,Pending,ErrandProgress -5,0
 Acquired.Corrupt,Acquired,,Bad,Pending,LoyaltyTarget -5,0
-Acquired.ReviewGood,Acquired,,Good,Pending,ErrandProgress 5,0
-Acquired.ReviewBad,Acquired,,Bad,Pending,ErrandProgress -5,0
+Acquired.ReviewGood,Acquired,,Good,Experience:ReviewGood:2,ErrandProgress 5,0
+Acquired.ReviewBad,Acquired,,Bad,Experience:ReviewBad:1,ErrandProgress -5,0
 Acquired.Defier,Acquired,,Mixed,Pending,LoyaltyTarget -5 ; Attr.Agility 1,0
 Acquired.ErrandMaster,Acquired,,Good,Pending,ErrandProgress 10,0
 Acquired.Botched,Acquired,,Bad,Pending,ErrandProgress -5,0

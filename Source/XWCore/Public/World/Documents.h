@@ -177,6 +177,9 @@ struct FDocCase
 	FName Suggest;
 	int32 Brief = INDEX_NONE;
 	bool bWithheld = false;
+	/** 巡察一事（内容审核第 1 批）：查过的回合（一卷案只查一次）、查出有不实的文书（下一朝交定罪） */
+	int32 InspectedTurn = INDEX_NONE;
+	bool bFoundFalse = false;
 
 	bool IsOpen() const { return Status == ECaseStatus::Open; }
 
@@ -186,6 +189,7 @@ struct FDocCase
 		Ar << C.Thread << C.Civ << C.Kind << C.Subject << C.SubjectRef << C.SubjectKey << C.Asks << C.Owner << C.Memorials;
 		Ar << C.bSudden << C.Court << C.OpenedTurn << Status << C.Outcome << C.ClosedTurn;
 		Ar << C.Suggest << C.Brief << C.bWithheld;
+		Ar << C.InspectedTurn << C.bFoundFalse;   // 内容审核第 1 批
 		C.Status = (ECaseStatus)Status;
 		return Ar;
 	}

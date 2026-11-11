@@ -112,5 +112,10 @@ namespace XWMarket
 	XWCORE_API FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool bCityFunds = false);
 	XWCORE_API FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool bCityFunds = false);
 	XWCORE_API FCommandResult CheckSell(const FXWWorld& World, FPersonHandle Seller, FItemHandle Item);
+	/**
+	 * 采买（内容审核第 1 批）：王用国库在这座城买，花到预算为止。Goods 是道具种类（Appeasement / Equipment）或奇珍、战略资源的 Id；
+	 * 集市上挂着的按价从便宜的买起，这座城开着拍卖会的照预算代出价（拍到的照拍卖会进库）。返回买到、出了价的件数
+	 */
+	XWCORE_API int32 BuyFor(FXWWorld& World, FPersonHandle King, FCityHandle City, FName Goods, float Budget);
 	XWCORE_API FCommandResult Sell(FXWWorld& World, FPersonHandle Seller, FItemHandle Item);
 }

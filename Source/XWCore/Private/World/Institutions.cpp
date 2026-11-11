@@ -198,6 +198,15 @@ namespace
 	FXWDataTableRegistrar GDuties(TEXT("InstitutionDuties"), [](TArray<FString>& OutErrors) { Ensure(); LoadDuties(OutErrors); });
 }
 
+bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
+{
+	for (const FDutyRow& D : DutyRows())
+	{
+		if (D.Duty == Duty && D.Institution != TEXT("Assignee") && IsFounded(World, Civ, D.Institution)) { return true; }
+	}
+	return false;
+}
+
 void RegisterDuty(FName Duty, FDutyHandler Handler) { Handlers().Add(Duty, Handler); }
 void SetDoerResolver(FDoerResolver InResolver) { Resolver() = InResolver; }
 

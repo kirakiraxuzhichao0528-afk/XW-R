@@ -433,6 +433,7 @@ namespace
 
 	/** 这本奏章是不是这座城递上来的（上奏的人住在那座城，或说的是那座城的城主） */
 	void Inspect(FXWWorld& World, FCivilizationHandle Civ, FCityHandle City, FPersonHandle Inspector);
+	void InspectCase(FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FPersonHandle Inspector);
 
 	/** 审计院每年巡察（2.0 落地 B7-4）：首都以外的城，按去年贪得多的先查，同样多的按登记序；一年查 Count 座 */
 	void InspectDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
@@ -452,6 +453,48 @@ namespace
 		const FPerson* A = World.GetEntities().FindPerson(M.Author);
 		const FCityHandle Home = World.GetCities().GetCityOf(M.Author).IsSet() ? World.GetCities().GetCityOf(M.Author) : (A ? A->FromCity : FCityHandle());
 		return Home == City;
+	}
+
+	/**
+	 * 巡察一事办成（内容审核第 1 批，用户 11-12 定甲）：这卷案里递上来的奏章逐份对事实，不实的王看到真数（心声算读过）；
+	 * 有不实的就在案卷上记一笔（下一朝交定罪，不当场处置），写一份钉住的查明报告
+	 */
+	void InspectCase(FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FPersonHandle Inspector)
+	{
+		FDocCase* Case = World.Documents.Cases.FindByPredicate([Thread](const FDocCase& X) { return X.Thread == Thread; });
+		if (!Case || Case->Civ != Civ) { return; }
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		FDocument Report;
+		Report.Kind = TEXT("InspectReport");
+		Report.Thread = Thread;
+		Report.Speaker = FNetNode::Of(Inspector);
+		Report.Audience.Add(FNetNode::Of(King));
+		Report.Said.Source = EWordingSource::Template;
+		Report.Said.Key = TEXT("Memo.InspectCaseReport.Said");
+		Report.bPinned = true;
+		for (FMemorial& M : World.Memorials.List)
+		{
+			if (!Case->Memorials.Contains(M.Id) || IsTruthful(World, M)) { continue; }
+			M.bInnerRead = true;   // 王看到真数
+			Case->bFoundFalse = true;
+			FDocFact Fact;
+			Fact.Key = TEXT("Amount");
+			Fact.About = FNetNode::Of(M.Author);
+			if (const FDocument* Doc = XWDocs::Find(World, M.Document); Doc && Doc->Facts.Num() > 0) { Fact.TrueValue = Doc->Facts[0].TrueValue; }
+			Fact.StatedValue = Fact.TrueValue;
+			Report.Facts.Add(Fact);
+			FWorldEvent E;
+			E.Kind = EWorldEventKind::InspectFound;
+			E.Civ = Civ;
+			E.Person = M.Author;
+			E.Other = Inspector;
+			E.Count = M.Id;
+			const FDocument* Original = XWDocs::Find(World, M.Original);
+			E.Amount = Original && !XWDocs::IsTruthful(*Original) ? 1.0f : 0.0f;
+			XWEvents::Note(World, MoveTemp(E));
+		}
+		Report.Said.Args.Add(NumArg(TEXT("Count"), (float)Report.Facts.Num()));
+		XWDocs::Write(World, MoveTemp(Report));
 	}
 
 	/**
@@ -960,6 +1003,8 @@ namespace
 		case EWorldEventKind::EdictDone:
 			if (Event.Id == TEXT("Inspect") && Event.Civ == Civ) { Inspect(World, Event.Civ, Event.City, Event.Person); }   // 巡查办成（L3d-6）
 			if (Event.Id == TEXT("Inspect")) { break; }
+			if (Event.Id == TEXT("InspectCase") && Event.Civ == Civ) { InspectCase(World, Event.Civ, FMath::RoundToInt(Event.Amount), Event.Person); }   // 巡察一事（内容审核第 1 批；Amount = 案号）
+			if (Event.Id == TEXT("InspectCase")) { break; }
 			[[fallthrough]];   // 往下：谢恩
 		case EWorldEventKind::GovernorAppointed:   // 谢恩：受了赏、恩宠、任命的人
 		{

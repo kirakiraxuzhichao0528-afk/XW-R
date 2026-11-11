@@ -110,3 +110,15 @@ ExecuteCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,Yes,Seven,,,,,,Rescri
 Imprison,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes,Six,,,,,Kind.Imprison,Edict
 Pillage,Foreign,Quick,Instant,,City,No,0,0,0,0,,,,,Eight,,,,,,Delegated
 Massacre,Foreign,Quick,Instant,,City,No,0,0,0,0,,,,,King,,,,,,Delegated
+AssignDuty,Appoint,Quick,Instant,,Person,No,0,0,0,0,,,,,Page,,,,,Kind.Appoint,Free
+MoveFief,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
+PosthumousPeer,Rite,Quick,Instant,,None,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
+PromoteFirst,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Queen,,,,,Kind.Cultivate,Edict
+Evaluate,Appoint,Quick,Instant,,None,No,0,0,0,0,,,,,Six,,,,,Kind.Evaluate,Free
+Relief,Dispatch,Intent,Errand,,City,No,0,0,0,0,Relief,,,,Knight,,People,,Yes,Kind.Grant,Edict
+Purchase,Dispatch,Intent,Errand,,City,No,0,0,0,0,Purchase,,,,Knight,,People,,Yes,Kind.Purchase,Edict
+Funeral,Rite,Quick,Instant,,None,No,0,0,30,0,,,,,Queen,,,,,Kind.Ceremony,Edict
+Release,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Three,,,,,Kind.Pardon,Edict
+Pardon,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Five,,,,,Kind.Pardon,Edict
+RestorePeer,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Pardon,Edict
+InspectCase,Dispatch,Intent,Errand,,None,No,0,0,0,0,InspectCase,,,,Knight,,People,,Yes,Kind.Inspect,Edict

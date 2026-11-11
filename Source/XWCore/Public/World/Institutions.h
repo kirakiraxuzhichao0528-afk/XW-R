@@ -68,6 +68,8 @@ namespace XWInstitutions
 	/** 机构办事的人是谁（官职那边登记：主事，空缺时品最高的官；机构不回头调官职） */
 	using FDoerResolver = FPersonHandle (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
 	XWCORE_API void RegisterDuty(FName Duty, FDutyHandler Handler);
+	/** 这一国这件事已经由立着的机构办了（表里有不是 Assignee 的一行、那个机构立着）；内容审核第 1 批「指派专人」读它 */
+	XWCORE_API bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 	XWCORE_API void SetDoerResolver(FDoerResolver Resolver);
 
 	/** 每年：各国立着的机构把表里的事办了（只办登记了办法的；没人办就不办） */

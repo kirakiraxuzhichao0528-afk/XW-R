@@ -4370,6 +4370,10 @@ namespace
 				Candidates.StableSort([&Unfit](const FCandidate& A, const FCandidate& B) { return !Unfit(A) && Unfit(B); });
 			}
 		}
+		Candidates.StableSort([&World, King](const FCandidate& A, const FCandidate& B)   // 王点名优先晋升的排在最前（内容审核第 1 批：敕令「优先晋升」）
+		{
+			return XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("PromoteFirst"), FNetNode::Of(A.Person)) && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("PromoteFirst"), FNetNode::Of(B.Person));
+		});
 		for (const FCandidate& Cand : Candidates)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(Cand.Person);
