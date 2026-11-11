@@ -196,6 +196,7 @@
 | `XWCore:World/BuildingPosts` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/BuildingTiles` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/Captives` | [BASE.Combat](NATIONS/战斗.md) |
+| `XWCore:World/Cases` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `XWCore:World/CityBorders` | [LAND.City](ECON/城市.md) |
 | `XWCore:World/CityDefense` | [BASE.CityDefense](NATIONS/城市攻防.md) |
@@ -344,6 +345,8 @@
 | `Data/BargainTerms.csv` | [AGENT.Obedience](COURT/听令.md) |
 | `Data/BondRules.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/Buildings.csv` | [LAND.Districts](ECON/建筑.md) |
+| `Data/CaseAsks.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
+| `Data/CaseKinds.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Data/CourtSegments.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |

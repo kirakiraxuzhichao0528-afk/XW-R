@@ -173,8 +173,29 @@ FString RenderInner(const FXWWorld& World, const FDocument& Doc)
 	return DocRender(World, Doc, Doc.Inner, true);
 }
 
+int32 OpenCase(FXWWorld& World, FDocCase&& Draft)
+{
+	Draft.Thread = NewThread(World);
+	Draft.OpenedTurn = World.GetCurrentTurn();
+	Draft.Status = ECaseStatus::Open;
+	const int32 Thread = Draft.Thread;
+	World.Documents.Cases.Add(MoveTemp(Draft));
+	return Thread;
+}
+
+const FDocCase* FindCase(const FXWWorld& World, int32 Thread)
+{
+	return World.Documents.Cases.FindByPredicate([Thread](const FDocCase& C) { return C.Thread == Thread; });
+}
+
+FDocCase* FindCaseMutable(FXWWorld& World, int32 Thread)
+{
+	return World.Documents.Cases.FindByPredicate([Thread](const FDocCase& C) { return C.Thread == Thread; });
+}
+
 void Serialize(FArchive& Ar, FXWDocuments& Docs)
 {
 	Ar << Docs.List << Docs.NextId << Docs.NextThread;
+	Ar << Docs.Cases;   // 案（2.0 落地 C1-2，存档 195）
 }
 }

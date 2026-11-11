@@ -27,6 +27,7 @@
 #include "World/Chronicle.h"
 #include "World/Documents.h"
 #include "World/Edicts.h"
+#include "World/Cases.h"
 #include "World/Errands.h"
 #include "World/Governor.h"
 #include "World/Network.h"
@@ -68,6 +69,22 @@ const TCHAR* GetMemorialStatusId(EMemorialStatus Status)
 	}
 }
 
+const TCHAR* GetCaseSubjectId(ECaseSubject Subject)
+{
+	switch (Subject)
+	{
+	case ECaseSubject::None: return TEXT("None");
+	case ECaseSubject::Person: return TEXT("Person");
+	case ECaseSubject::City: return TEXT("City");
+	case ECaseSubject::Civ: return TEXT("Civ");
+	case ECaseSubject::Errand: return TEXT("Errand");
+	case ECaseSubject::Scheme: return TEXT("Scheme");
+	case ECaseSubject::Institution: return TEXT("Institution");
+	case ECaseSubject::Clique: return TEXT("Clique");
+	default: return TEXT("Unknown");
+	}
+}
+
 const TCHAR* GetMemorialVerdictId(EMemorialVerdict Verdict)
 {
 	switch (Verdict)
@@ -94,7 +111,7 @@ namespace
 
 	void LoadCauses(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Group"), TEXT("ReadOnly"), TEXT("AI") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Group"), TEXT("ReadOnly"), TEXT("AI"), TEXT("CaseKind"), TEXT("Asks"), TEXT("Subject"), TEXT("Sudden") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("MemorialCauses.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -112,6 +129,13 @@ namespace
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("ReadOnly")), D.bReadOnly, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("AI")), D.bAI, OutErrors);
+			D.CaseKind = XWData::ParseIdCell(T, Row, TEXT("CaseKind"));   // 案（2.0 落地 C1-2）
+			XWData::ParseIdList(T, Row, TEXT("Asks"), D.Asks);
+			XWData::ParseEnumCell(T, Row, TEXT("Subject"), &GetCaseSubjectId, D.Subject, OutErrors, true, ECaseSubject::None);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Sudden")), D.bSudden, OutErrors);
+			if (!D.CaseKind.IsNone() && D.CaseKind != FName(TEXT("FromErrand")) && !XWCases::FindKind(D.CaseKind)) { OutErrors.Add(T.Where(Row, TEXT("CaseKind")) + TEXT(" unknown case kind")); }
+			for (FName A : D.Asks) { if (!XWCases::FindAsk(A)) { OutErrors.Add(T.Where(Row, TEXT("Asks")) + TEXT(" unknown ask ") + A.ToString()); } }
+			if (!D.CaseKind.IsNone() && D.Asks.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Asks")) + TEXT(" must not be empty when CaseKind is set")); }
 			if (D.Group.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" must not be empty")); }
 			// 措辞模板：说出口的那一句必须有（心声缺了就不显示）
 			if (!D.Id.IsNone() && !XWText::Has(*FString::Printf(TEXT("Memo.%s.Said"), *D.Id.ToString()))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" has no text Memo.<Id>.Said")); }
@@ -225,6 +249,8 @@ namespace
 		/** 谋划的献策：哪一桩谋划、献的那一组敕令 */
 		int32 Scheme = INDEX_NONE;
 		TArray<FString> Bundle;
+		/** 案的主题是差事时差事的 Id（2.0 落地 C1-2） */
+		int32 Ref = INDEX_NONE;
 	};
 
 	FDocArg NodeArg(const TCHAR* Name, FNetNode Node) { FDocArg A; A.Name = Name; A.Kind = FDocArg::EKind::Node; A.Node = Node; return A; }
@@ -354,6 +380,7 @@ namespace
 		}
 		const int32 Id = M.Id;
 		const bool bArrived = M.Status == EMemorialStatus::Pending;
+		if (bArrived) { XWCases::File(World, M, D.Ref); }   // 递到王手里的归卷（2.0 落地 C1-2；压下的不进）
 		World.Memorials.List.Add(MoveTemp(M));
 		if (bArrived)
 		{
@@ -591,6 +618,7 @@ namespace
 			const FErrand* E = XWErrands::Find(World, Event.Count);
 			if (!E || E->Issuer != FNetNode::Of(King) || E->Kind.ToString().StartsWith(TEXT("TileWork")) || !PersonOfCiv(E->Leader)) { break; }
 			FDraft D;
+			D.Ref = Event.Count;
 			D.Author = E->Leader;
 			D.Subject = E->Leader;
 			D.Args.Add(RawArg(TEXT("Errand"), XWData::Text(TEXT("ErrandKinds"), E->Kind.ToString(), TEXT("Name"))));

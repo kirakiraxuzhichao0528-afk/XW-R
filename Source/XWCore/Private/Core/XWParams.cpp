@@ -662,6 +662,7 @@ namespace
 		V.Field(TEXT("WillLegitimacyWeight"), P.WillLegitimacyWeight);
 		V.Field(TEXT("WillLegitimacyMid"), P.WillLegitimacyMid);
 		V.Field(TEXT("DelegateCloseAffection"), P.DelegateCloseAffection);
+		V.Field(TEXT("CaseMergeCourts"), P.CaseMergeCourts);
 	}
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)

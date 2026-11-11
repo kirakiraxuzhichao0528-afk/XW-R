@@ -456,6 +456,7 @@ Memorials,WillDreadWeight,0.5,他心里的王（意愿，同过审）= 恩 + 这
 Memorials,WillLegitimacyWeight,0.3,他心里的王：名分的权（L9c-E1 从代码挪来，数不变）
 Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 从代码挪来，数不变）
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
+Memorials,CaseMergeCourts,1,案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2；草稿写在 Case 段，并进奏章段）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（古典、蒸汽；累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Era,GodsQuasiCount,3,世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算；2.0 落地 B9-1）
 OuterGods,DivinityPerStrength,1260,外层外的外神造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300；2.0 落地 B9-3，占位）

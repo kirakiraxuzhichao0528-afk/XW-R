@@ -35,6 +35,10 @@ XWCORE_API const TCHAR* GetMemorialStatusId(EMemorialStatus Status);
 enum class EMemorialVerdict : uint8 { Approve = 0, Reject, Amend, Hold, Read, Num };
 XWCORE_API const TCHAR* GetMemorialVerdictId(EMemorialVerdict Verdict);
 
+/** 案的主题是什么（事由表 `Subject`，并卷用；2.0 落地 C1-2） */
+enum class ECaseSubject : uint8 { None = 0, Person, City, Civ, Errand, Scheme, Institution, Clique, Num };
+XWCORE_API const TCHAR* GetCaseSubjectId(ECaseSubject Subject);
+
 /** 事由表的一行 */
 struct FMemorialCauseDef
 {
@@ -51,6 +55,12 @@ struct FMemorialCauseDef
 	bool bReadOnly = false;
 	/** 别国的王也收（L8c5，用户定 4 乙：只递要王拍板的） */
 	bool bAI = false;
+	/** 进哪类案（`CaseKinds.csv`；`FromErrand` = 随差事归回原案）、诉求（`CaseAsks.csv`）、主题（2.0 落地 C1-2） */
+	FName CaseKind;
+	TArray<FName> Asks;
+	ECaseSubject Subject = ECaseSubject::None;
+	/** 突发：两次临世之间就能处理（用户 11-08 定 12 种） */
+	bool bSudden = false;
 };
 
 /** 附带的提议：准了就下的那道令（指令的几栏；下的人是主角，由指令层补上） */
@@ -115,6 +125,8 @@ struct FMemorial
 	/** 谋划的献策（2026-11-01 用户定）：为哪一桩谋划献的（谋划 Id）；献的那一组敕令，每道一条完整的指令（`XWCommand::ToJson`），准了逐道照常下 */
 	int32 Scheme = INDEX_NONE;
 	TArray<FString> Bundle;
+	/** 归进了哪卷案（线号；没进案为 INDEX_NONE，2.0 落地 C1-2） */
+	int32 Case = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FMemorial& M)
 	{
@@ -123,6 +135,7 @@ struct FMemorial
 		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject;   // 学者献策的星 2.0 落地 B6-14 删
 		Ar << Status << M.HeldSince << M.bInnerRead << M.DecidedBy << Verdict << M.DecidedTurn;
 		Ar << M.Scheme << M.Bundle;   // 存档 175（谋划的献策）
+		Ar << M.Case;   // 存档 195（2.0 落地 C1-2）
 		M.Form = (EMemorialForm)Form;
 		M.Status = (EMemorialStatus)Status;
 		M.Verdict = (EMemorialVerdict)Verdict;
@@ -213,6 +226,8 @@ struct FMemorialParams
 	float WillLegitimacyMid = 50.0f;
 	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（第一版落地 L9c-E1 从代码挪来） */
 	float DelegateCloseAffection = 40.0f;
+	/** 案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2） */
+	int32 CaseMergeCourts = 1;
 };
 
 namespace XWMemorials

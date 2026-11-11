@@ -1,0 +1,19 @@
+﻿# 案类（2.0 落地 C1-2，用户 11-04 定十四类；卡 COURT/呈报）。一类一行；名字在文字表 CaseKinds.<Id>.Name
+# Owners：负责人，从左往右第一个找得到的人（| 隔开）：Inst.<机构> = 这个机构办事的人（主事，空缺时品最高的官）· Office.<官> = 当这个官的人 · Subject.Governor = 主题城（或主题人所在的城）的城主 · Rule.TopGeneral = 本国品最高的武官；都找不到 = 无人负责
+# 不能当负责人：王本人；告人的案里的被告（D7-3）
+# Gate：对应敕令的哪一门（交办、负责人建议的去向从这一门挑；C1-5、C1-6 读）
+Id,Owners,Gate
+Case.Military,Inst.War | Rule.TopGeneral,Gate.Military
+Case.Finance,Inst.Treasury | Inst.CountingHouse,Gate.Treasury
+Case.Personnel,Inst.Interior | Inst.Chamberlain,Gate.Office
+Case.Works,Inst.Works | Inst.CountingHouse,Gate.Works
+Case.Justice,Inst.Justice | Inst.Chamberlain,Gate.Justice
+Case.Audit,Inst.Audit | Inst.CountingHouse,Gate.Watch
+Case.Foreign,Inst.ForeignFaith | Office.Envoy,Gate.Rites
+Case.Rites,Inst.ForeignFaith | Inst.ChapelRoyal,Gate.Rites
+Case.Learning,Inst.ForeignFaith | Inst.ChapelRoyal,Gate.Military
+Case.Local,Subject.Governor,Gate.Office
+Case.Disaster,Subject.Governor,Gate.Treasury
+Case.People,Subject.Governor,Gate.Office
+Case.Court,Inst.PrivyCouncil | Inst.Chamberlain,Gate.Policy
+Case.Household,Inst.Chamberlain,Gate.Rites

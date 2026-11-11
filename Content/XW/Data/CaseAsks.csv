@@ -1,0 +1,12 @@
+﻿# 诉求（2.0 落地 C1-2，D7-3 第四节八种；卡 COURT/呈报）。名字在文字表 CaseAsks.<Id>.Name
+# ToReport：Yes = 只有这一种诉求的奏章不进案（并进年报、年账，C2）
+# Default：王这次临世不理会时怎样（C1-5 的结算读）：None 没事 · OwnerDecides 负责人照国策倾向办 · Stall 拖着、递的人失望 · AccusedActs 被告灭证或反咬 · GraceDown 恩减 · Resent 不满 · Scapegoat 找替罪羊 · Conclude 得出结论
+Id,ToReport,Default
+Ask.Inform,Yes,None
+Ask.Decide,,OwnerDecides
+Ask.Resources,,Stall
+Ask.Accuse,,AccusedActs
+Ask.Plead,,GraceDown
+Ask.Credit,,Resent
+Ask.SelfGuard,,Scapegoat
+Ask.Probe,,Conclude

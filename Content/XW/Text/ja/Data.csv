@@ -1553,3 +1553,26 @@ CourtSegments.Seg.Summons.Name,召見
 CourtSegments.Seg.Docs.Name,文書の決裁
 CourtSegments.Seg.SecretOrder.Name,密令
 CourtSegments.Seg.Seal.Name,押印
+# 案類と訴え（2.0 落地 C1-2）
+CaseKinds.Case.Military.Name,軍務
+CaseKinds.Case.Finance.Name,財務
+CaseKinds.Case.Personnel.Name,人事
+CaseKinds.Case.Works.Name,営造
+CaseKinds.Case.Justice.Name,刑事
+CaseKinds.Case.Audit.Name,監察
+CaseKinds.Case.Foreign.Name,外交
+CaseKinds.Case.Rites.Name,儀礼と神務
+CaseKinds.Case.Learning.Name,学術と探索
+CaseKinds.Case.Local.Name,地方
+CaseKinds.Case.Disaster.Name,災異
+CaseKinds.Case.People.Name,民情
+CaseKinds.Case.Court.Name,朝政
+CaseKinds.Case.Household.Name,家事と人情
+CaseAsks.Ask.Inform.Name,報告
+CaseAsks.Ask.Decide.Name,裁定
+CaseAsks.Ask.Resources.Name,資金と人手の要請
+CaseAsks.Ask.Accuse.Name,告発
+CaseAsks.Ask.Plead.Name,嘆願
+CaseAsks.Ask.Credit.Name,功績の申告
+CaseAsks.Ask.SelfGuard.Name,保身
+CaseAsks.Ask.Probe.Name,探り

@@ -1740,3 +1740,26 @@ CourtSegments.Seg.Summons.Name,召见
 CourtSegments.Seg.Docs.Name,批阅文书
 CourtSegments.Seg.SecretOrder.Name,密令
 CourtSegments.Seg.Seal.Name,用印
+# 案类与诉求（2.0 落地 C1-2）
+CaseKinds.Case.Military.Name,军务
+CaseKinds.Case.Finance.Name,财计
+CaseKinds.Case.Personnel.Name,人事
+CaseKinds.Case.Works.Name,营造
+CaseKinds.Case.Justice.Name,刑名
+CaseKinds.Case.Audit.Name,监察
+CaseKinds.Case.Foreign.Name,外交
+CaseKinds.Case.Rites.Name,礼仪与神务
+CaseKinds.Case.Learning.Name,学术与探索
+CaseKinds.Case.Local.Name,地方
+CaseKinds.Case.Disaster.Name,灾异
+CaseKinds.Case.People.Name,民情
+CaseKinds.Case.Court.Name,朝局
+CaseKinds.Case.Household.Name,家事人情
+CaseAsks.Ask.Inform.Name,知悉
+CaseAsks.Ask.Decide.Name,定夺
+CaseAsks.Ask.Resources.Name,要钱要人
+CaseAsks.Ask.Accuse.Name,告人
+CaseAsks.Ask.Plead.Name,求情
+CaseAsks.Ask.Credit.Name,邀功
+CaseAsks.Ask.SelfGuard.Name,自保
+CaseAsks.Ask.Probe.Name,试探

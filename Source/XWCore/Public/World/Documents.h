@@ -140,12 +140,60 @@ struct FDocument
 	}
 };
 
+/** 案的状态：开着（等临世或当场处理）、处理了、按默认走向结了 */
+enum class ECaseStatus : uint8 { Open = 0, Decided, Defaulted, Num };
+
+/**
+ * 一卷案（2.0 落地 C1-2，骨架「文书与案」：一卷案是文书的一条线）：一件事从递上来到处理完的整条线。
+ * 案类、诉求、负责人由使用方（呈报 `XWCases`）填；这里只存，不回头查别的系统。
+ */
+struct FDocCase
+{
+	/** 线号（= 这卷案的 Id，文书的 Thread） */
+	int32 Thread = INDEX_NONE;
+	FCivilizationHandle Civ;
+	/** 案类（`CaseKinds.csv`） */
+	FName Kind;
+	/** 主题：说的是谁、哪座城、哪一国、哪个组织；Ref 是不在关系网络里的主题（差事、谋划的 Id），Key 是机构 Id */
+	FNetNode Subject;
+	int32 SubjectRef = INDEX_NONE;
+	FName SubjectKey;
+	/** 诉求（`CaseAsks.csv`），并卷时合起来 */
+	TArray<FName> Asks;
+	/** 负责人（开案时定，临世呈册前再定一次）；空 = 无人负责 */
+	FPersonHandle Owner;
+	/** 递进来的奏章（呈报的 Id），按先后 */
+	TArray<int32> Memorials;
+	/** 突发：两次临世之间就能处理，处理完才能结束这一年（用户 11-08） */
+	bool bSudden = false;
+	/** 开案那年在第几朝（并卷看它） */
+	int32 Court = 0;
+	int32 OpenedTurn = 0;
+	ECaseStatus Status = ECaseStatus::Open;
+	/** 处理了：走向（`CaseActions.csv` 或诉求的默认走向）、哪回合 */
+	FName Outcome;
+	int32 ClosedTurn = INDEX_NONE;
+
+	bool IsOpen() const { return Status == ECaseStatus::Open; }
+
+	friend FArchive& operator<<(FArchive& Ar, FDocCase& C)
+	{
+		uint8 Status = (uint8)C.Status;
+		Ar << C.Thread << C.Civ << C.Kind << C.Subject << C.SubjectRef << C.SubjectKey << C.Asks << C.Owner << C.Memorials;
+		Ar << C.bSudden << C.Court << C.OpenedTurn << Status << C.Outcome << C.ClosedTurn;
+		C.Status = (ECaseStatus)Status;
+		return Ar;
+	}
+};
+
 /** 全部文书（进存档） */
 struct FXWDocuments
 {
 	TArray<FDocument> List;
 	int32 NextId = 0;
 	int32 NextThread = 0;
+	/** 案（2.0 落地 C1-2） */
+	TArray<FDocCase> Cases;
 };
 
 /**
@@ -174,6 +222,10 @@ namespace XWDocs
 	// 保留：L8b 起用（大模型的回答到了，填进说出口的话或心声）
 	XWCORE_API void SetModelText(FXWWorld& World, int32 Id, bool bInner, const FString& Text);
 
+	/** 开一卷案：线号由这里给（新开一条线），Civ、案类、主题、诉求、负责人、开案那年第几朝由使用方填。返回线号 */
+	XWCORE_API int32 OpenCase(FXWWorld& World, FDocCase&& Draft);
+	XWCORE_API const FDocCase* FindCase(const FXWWorld& World, int32 Thread);
+	XWCORE_API FDocCase* FindCaseMutable(FXWWorld& World, int32 Thread);
 	/** 有没有不实（任一条事实不是「真」） */
 	XWCORE_API bool IsTruthful(const FDocument& Doc);
 	/** 规则模板的键：BaseKey 加最严重那条事实的状态（True / Concealed / Deceived / Altered），没有这个键就用 BaseKey */

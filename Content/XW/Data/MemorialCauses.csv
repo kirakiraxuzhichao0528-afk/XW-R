@@ -3,35 +3,36 @@
 # Badness：坏消息有多坏（0 ~ 60，上奏的人瞒意用）；Group：代批时归哪一组；ReadOnly：Yes = 只阅不批（表、禀报、请罪）
 # 措辞模板在文字表 Core.csv 的 Memo.<Id>.Said（必须有）、Memo.<Id>.Said.Concealed（瞒的时候说的）、Memo.<Id>.Inner.<事实状态>（心声）；先只写中文占位（2026-10-24 用户定）
 # AI（第一版落地 L8c5，用户定 4 乙）：Yes = 别国的王也收（只递要王拍板的：不是只阅的；外交来书、学者献策别国的王当场自己定，不走奏章）
-Id,Form,Urgent,Turns,Badness,Group,ReadOnly,AI
-ErrandProgress,Report,No,0,0,Errand,Yes,No
-ErrandDone,Report,No,0,0,Errand,Yes,No
-ErrandFailed,Confession,No,0,30,Errand,Yes,No
-ErrandExposed,Confession,No,0,40,Errand,Yes,No
-SchemeEnded,Report,No,0,0,Errand,Yes,No
-SchemeAdvice,Proposal,No,1,0,Routine,No,No
-CityAttacked,Report,Yes,1,30,Military,Yes,No
-CityLost,Report,Yes,1,50,Military,Yes,No
-CityHeld,Memo,No,0,0,Memo,Yes,No
-WarDeclared,Report,Yes,1,40,Foreign,Yes,No
-CityDefected,Report,Yes,1,50,Routine,Yes,No
-Omen,Report,No,0,0,Divine,Yes,No
-Thanks,Memo,No,0,0,Memo,Yes,No
-Promoted,Memo,No,0,0,Memo,Yes,No
-ForeignDeal,Request,Yes,1,0,Foreign,No,No
-ForeignPeace,Request,Yes,1,0,Foreign,No,No
-YearReport,Report,No,0,20,Routine,Yes,No
-Greeting,Memo,No,0,0,Memo,Yes,No
-Impeach,Impeach,No,2,0,Impeach,No,Yes
-Petition,Petition,No,2,20,Petition,No,Yes
-Marriage,Request,No,2,0,Routine,No,Yes
-FactionPetition,Petition,Yes,1,40,Petition,No,Yes
-TaxReport,Report,No,0,30,Routine,Yes,No
-RemissionRequest,Request,No,2,10,Routine,No,Yes
-BuildPlan,Proposal,No,2,0,Routine,No,Yes
-Disaster,Report,No,0,30,Routine,Yes,No
-ReliefRequest,Request,No,2,0,Routine,No,Yes
-DisasterOmen,Report,No,0,0,Divine,Yes,No
-SacrificePlea,Request,Yes,1,0,Divine,No,Yes
-AllyCall,Request,Yes,1,0,Foreign,No,No
-ForeignAlliance,Request,No,2,0,Foreign,No,No
+# CaseKind（2.0 落地 C1-2）：进哪类案（CaseKinds.csv；FromErrand = 随差事归回原案）· Asks：诉求（CaseAsks.csv，| 隔开；只有 Ask.Inform 的不进案）· Subject：并卷的主题（Person · City · Civ · Errand · Scheme · Institution · Clique · None）· Sudden：Yes = 突发（两次临世之间就能处理，用户 11-08 定 12 种）
+Id,Form,Urgent,Turns,Badness,Group,ReadOnly,AI,CaseKind,Asks,Subject,Sudden
+ErrandProgress,Report,No,0,0,Errand,Yes,No,FromErrand,Ask.Inform,Errand,
+ErrandDone,Report,No,0,0,Errand,Yes,No,FromErrand,Ask.Credit,Errand,
+ErrandFailed,Confession,No,0,30,Errand,Yes,No,FromErrand,Ask.SelfGuard,Errand,
+ErrandExposed,Confession,No,0,40,Errand,Yes,No,FromErrand,Ask.SelfGuard,Errand,
+SchemeEnded,Report,No,0,0,Errand,Yes,No,Case.Court,Ask.Inform,Scheme,
+SchemeAdvice,Proposal,No,1,0,Routine,No,No,Case.Court,Ask.Decide,Scheme,
+CityAttacked,Report,Yes,1,30,Military,Yes,No,Case.Military,Ask.Inform | Ask.Resources,City,Yes
+CityLost,Report,Yes,1,50,Military,Yes,No,Case.Military,Ask.Inform | Ask.SelfGuard,City,
+CityHeld,Memo,No,0,0,Memo,Yes,No,Case.Military,Ask.Credit,City,
+WarDeclared,Report,Yes,1,40,Foreign,Yes,No,Case.Military,Ask.Inform,Civ,
+CityDefected,Report,Yes,1,50,Routine,Yes,No,Case.Local,Ask.Inform,City,
+Omen,Report,No,0,0,Divine,Yes,No,Case.Rites,Ask.Inform,None,
+Thanks,Memo,No,0,0,Memo,Yes,No,Case.Personnel,Ask.Inform | Ask.Probe,Person,
+Promoted,Memo,No,0,0,Memo,Yes,No,Case.Personnel,Ask.Inform,Person,
+ForeignDeal,Request,Yes,1,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
+ForeignPeace,Request,Yes,1,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
+YearReport,Report,No,0,20,Routine,Yes,No,Case.Finance,Ask.Inform,None,
+Greeting,Memo,No,0,0,Memo,Yes,No,Case.Personnel,Ask.Probe,Person,
+Impeach,Impeach,No,2,0,Impeach,No,Yes,Case.Audit,Ask.Accuse,Person,
+Petition,Petition,No,2,20,Petition,No,Yes,Case.People,Ask.Plead,City,
+Marriage,Request,No,2,0,Routine,No,Yes,Case.Household,Ask.Decide,Person,
+FactionPetition,Petition,Yes,1,40,Petition,No,Yes,Case.Court,Ask.Decide | Ask.Probe,Clique,
+TaxReport,Report,No,0,30,Routine,Yes,No,Case.Finance,Ask.Inform,None,
+RemissionRequest,Request,No,2,10,Routine,No,Yes,Case.Finance,Ask.Resources,City,
+BuildPlan,Proposal,No,2,0,Routine,No,Yes,Case.Works,Ask.Decide,City,
+Disaster,Report,No,0,30,Routine,Yes,No,Case.Disaster,Ask.Inform,City,
+ReliefRequest,Request,No,2,0,Routine,No,Yes,Case.Disaster,Ask.Resources,City,Yes
+DisasterOmen,Report,No,0,0,Divine,Yes,No,Case.Disaster,Ask.Inform,City,
+SacrificePlea,Request,Yes,1,0,Divine,No,Yes,Case.Rites,Ask.Plead,Person,
+AllyCall,Request,Yes,1,0,Foreign,No,No,Case.Military,Ask.Decide,Civ,Yes
+ForeignAlliance,Request,No,2,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
