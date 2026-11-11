@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C3 楼线与地形特色</title>
+<style>
+	/* C3-9 第一批预览（清单 DevDocs/5-Flow/Plans/2.0落地方案/C3-模型清单.md）：三条楼线各级并排、两位神的地形底座、人形比例尺。外观同 style_gallery.html：整屏三维，左上控制条，单一深色 */
+	:root { --bar: #140d12e0; --fg: #efe4cc; --dim: #b9ab95; --btn: #2a1f26; --line: #4d3b45; --on: #c8263a; --on-fg: #fff3e6; color-scheme: dark; }
+	html, body { height: 100%; }
+	body { margin: 0; background: #0e0a12; color: var(--fg); font: 13px/1.6 system-ui, "Microsoft YaHei", sans-serif; overflow: hidden; }
+	canvas { display: block; }
+	#bar { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--bar); padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+	#bar .lab { color: var(--dim); }
+	#bar button { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar button.on { background: var(--on); color: var(--on-fg); border-color: var(--on); }
+	#bar button:focus-visible, #bar input:focus-visible, #bar select:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+	#bar input[type=range] { width: 96px; vertical-align: middle; accent-color: var(--on); }
+	#bar select { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; font: inherit; max-width: 18em; }
+	#bar output { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--dim); }
+	#hint { color: var(--dim); max-width: 64em; }
+	#hide { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar.closed { display: none; }
+	#err { position: absolute; left: 12px; bottom: 12px; color: #ff9a8a; background: #140d12e0; padding: 6px 10px; border-radius: 6px; display: none; white-space: pre-wrap; max-width: calc(100% - 48px); z-index: 3; }
+	@media (max-width: 640px) { #bar { font-size: 12px; padding: 6px 8px; } #hint { display: none; } }
+</style>
+</head>
+<body>
+<button id="hide">收起面板</button>
+<div id="bar">
+	<div class="row">
+		<span class="lab">看</span><select id="pick"></select><button id="all">全部</button><button id="game">游戏视角</button>
+		<span class="lab">时间</span><input id="tod" type="range" min="0" max="24" step="0.1" value="10"> <output id="todv"></output>
+	</div>
+	<div class="row">
+		<span class="lab">画法</span><button data-shade="toon" class="on">卡通 + 墨线</button><button data-shade="flat">平涂</button>
+		<span class="lab">文明色</span><button data-civ="c0303a" class="on">红</button><button data-civ="3a6fc8">蓝</button><button data-civ="3f9a52">绿</button><button data-civ="d8a23a">金</button>
+		<span class="lab">比例尺</span><button data-man="1" class="on">显示</button><button data-man="0">不显示</button>
+	</div>
+	<div id="hint">每排一条楼线，左到右是 1 → 3 级；下面两排是达贡、克苏鲁的地形底座：空底座、底座上摆粮仓、底座上摆图书馆（楼不缩放）。名字下面写第几级、沿用还是新做、最高点（米；游戏里乘 100 是厘米）。每格旁边站的小人是地图上的人，高 1 米（游戏里实测 100 厘米）。拖动转镜头，右键平移，滚轮缩放。</div>
+</div>
+<div id="err"></div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<script type="module">
+// C3-9 第一批预览。本地：起 .claude/launch.json 的 xw-three-py（或 node Scripts/three/serve.mjs）后打开 /c3_buildings.html
+import { THREE, Batch, SH, SEASON, matFor, updateFoliage, HALOS, LIGHTS, FLAMES, makeOutline, setWindowGlow, T } from './style/kit.mjs';
+import { FLOATERS, campus } from './style/build.mjs';
+import { ROTORS } from './style/batch1.mjs';
+import { LINES, granary } from './c3_lines.mjs';
+import { LOOKS, seat } from './c3_homelook.mjs';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+addEventListener('error', e => { const el = $('err'); el.style.display = 'block'; el.textContent += (e.message || e) + '\n'; });
+addEventListener('unhandledrejection', e => { const el = $('err'); el.style.display = 'block'; el.textContent += (e.reason && e.reason.message || e.reason) + '\n'; });
+
+const R = 1.1547, SQ3 = Math.sqrt(3), SEA = -0.3, MAN_H = 1.0;   // 地图上的人：实测 100.3 厘米（XWMapCharacterLayer.h）
+let CIV = 0xc0303a, shade = 'toon', TOD = 10, showMan = true;
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 500); camera.layers.enable(1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = 1.45;
+const outline = makeOutline(renderer, camera);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+scene.fog = new THREE.Fog(0x15102a, 80, 220);
+{ const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 4, 4); SH.uSnowMask.value = new THREE.CanvasTexture(c); SH.uMapMin.value.set(-200, -200); SH.uMapSize.value.set(400, 400); }
+
+// 一排一行：三条楼线各级；两套地形底座各三件（空、摆 1 级粮仓、摆 2 级图书馆）
+function entries() {
+	const rows = LINES.map(L => ({ title: L.zh, sub: '楼线', water: null, items: L.levels.map(v => ({ name: v.id, label: v.zh, sub: `${L.zh} ${v.lv} 级 · ${v.status}`, make: v.make, man: [1.2, 0, 0.62] })) }));
+	for (const look of LOOKS) {
+		const on = make => civ => { const g = new THREE.Group(); g.add(look.base({ civ })); g.add(seat(make(civ), look.top)); return g; };
+		const man = [1.2, 0.07, 0.62];   // 水上的两排：小人站在旁边的小船上（看得出底座比水面高多少）
+		rows.push({ title: `${look.god} · ${look.zh}`, sub: look.where, water: look.water, items: [
+			{ name: `${look.id}_Base`, label: `${look.zh}（空）`, sub: `${look.god}的地形底座 · 新做`, make: civ => look.base({ civ }), man },
+			{ name: `${look.id}_Granary`, label: `${look.zh} + 粮仓`, sub: '底座上原样摆 1 级粮仓', make: on(civ => granary({ tier: 1, civ })), man },
+			{ name: `${look.id}_Academy`, label: `${look.zh} + 图书馆`, sub: '底座上原样摆 2 级图书馆', make: on(civ => campus({ tier: 2, civ })), man },
+		] });
+	}
+	return rows;
+}
+
+const cell = (c, r) => [SQ3 * R * (c + 0.5 * (r & 1)), 1.5 * R * r];
+function label(text, sub, big) {
+	const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 560; c.height = 100;
+	x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = '#140d12'; x.fillStyle = big ? '#ffd9a0' : '#efe4cc';
+	x.font = `bold ${big ? 36 : 30}px "Microsoft YaHei", sans-serif`; x.strokeText(text, 280, 40); x.fillText(text, 280, 40);
+	x.font = '21px "Microsoft YaHei", sans-serif'; x.fillStyle = '#d8c8a8'; x.strokeText(sub, 280, 82); x.fillText(sub, 280, 82);
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, depthTest: false, fog: false })); s.scale.set(2.9, 0.52, 1); s.layers.set(1); return s;
+}
+// 人形比例尺：地图上的人是 2D 纸娃娃（朝镜头的片），这里画一个同样大小的小人，高 1 米，袍子是文明色
+function manSprite() {
+	const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+	x.lineJoin = 'round'; x.lineWidth = 8; x.strokeStyle = '#1b1218';
+	x.fillStyle = '#3a2a30'; for (const px of [40, 68]) { x.beginPath(); x.rect(px, 196, 20, 52); x.stroke(); x.fill(); }
+	x.fillStyle = '#' + CIV.toString(16).padStart(6, '0'); x.beginPath(); x.moveTo(44, 112); x.lineTo(84, 112); x.lineTo(100, 206); x.lineTo(28, 206); x.closePath(); x.stroke(); x.fill();
+	x.fillStyle = '#f0d2b4'; for (const px of [24, 104]) { x.beginPath(); x.arc(px, 168, 9, 0, 6.2832); x.stroke(); x.fill(); }
+	x.beginPath(); x.arc(64, 68, 44, 0, 6.2832); x.stroke(); x.fill();
+	x.fillStyle = '#2a1a20'; x.beginPath(); x.arc(64, 62, 46, Math.PI * 1.02, Math.PI * 1.98); x.quadraticCurveTo(64, 44, 18, 62); x.closePath(); x.fill();
+	x.fillStyle = '#1b1218'; for (const px of [50, 78]) { x.beginPath(); x.arc(px, 80, 5, 0, 6.2832); x.fill(); }
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), alphaTest: 0.5, fog: false }));
+	s.center.set(0.5, 0); s.scale.set(MAN_H / 2, MAN_H, 1); s.layers.set(1); s.userData.man = true; return s;
+}
+const G = new THREE.Group(); scene.add(G);
+let SPOTS = [], MEN = [];
+function clear() {
+	G.traverse(m => { if (m.isMesh) m.geometry.dispose(); if (m.isLight && LIGHTS.includes(m)) LIGHTS.splice(LIGHTS.indexOf(m), 1); if (m.isSprite && HALOS.includes(m)) HALOS.splice(HALOS.indexOf(m), 1); });
+	G.clear(); FLAMES.length = 0; ROTORS.length = 0; FLOATERS.length = 0; SPOTS = []; MEN = [];
+}
+// 模型最高点（不算烟）
+function topOf(o) { const b = new THREE.Box3(); o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh && !m.userData.smoke) { m.geometry.computeBoundingBox(); b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } }); return b.max.y; }
+function build() {
+	clear();
+	const rows = entries(), ground = new Batch(), side = new Batch();
+	rows.forEach((row, ri) => {
+		const r = ri * 2, water = !!row.water, top = water ? SEA : 0;
+		const [lx, lz] = cell(-1.25, r), t = label(row.title, row.sub, true); t.position.set(lx, top + 0.7, lz); G.add(t);
+		row.items.forEach((it, ci) => {
+			const c = ci * 2, [x, z] = cell(c, r);
+			for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [(r & 1) ? 1 : -1, 1], [(r & 1) ? 1 : -1, -1]]) {
+				const [tx, tz] = cell(c + dc, r + dr);
+				const col = water ? (row.water === 'deep' ? 0x1d4f66 : 0x2f8088) : [0x86a062, 0x8a9a64, 0x7e9a5c][(c + dc + (r + dr) * 3 + 99) % 3];
+				ground.add({ col }, new THREE.CylinderGeometry(R * 0.999, R * 0.999, 0.02, 6).translate(0, -0.01, 0), T(tx, top, tz));
+				side.add(water ? 0x173f4a : 0x5a3c33, new THREE.CylinderGeometry(R, R, 2, 6).translate(0, -1, 0), T(tx, top - 0.02, tz));
+			}
+			const o = it.make(CIV); o.position.set(x, top, z); G.add(o);
+			const h = topOf(o) - top;
+			const m = manSprite(); m.position.set(x + it.man[0], top + it.man[1], z + it.man[2]); G.add(m); MEN.push(m);
+			if (water) { const bt = new Batch(); bt.add(0x4e3e3a, new THREE.CylinderGeometry(0.3, 0.22, 0.1, 6), T(0, 0.02, 0, 0, 0, 0, 1, 1, 0.55)); bt.add(0xa8947e, new THREE.CylinderGeometry(0.25, 0.25, 0.012, 6), T(0, 0.066, 0, 0, 0, 0, 1, 1, 0.5)); const bg = new THREE.Group(); bt.into(bg); bg.position.set(x + it.man[0], top, z + it.man[2]); bg.userData.man = true; G.add(bg); MEN.push(bg); }
+			const l = label(it.label, `${it.sub} · 高 ${h.toFixed(2)}`); l.position.set(x, top + Math.max(h, 1.1) + 0.5, z); G.add(l);
+			SPOTS.push({ name: it.name, text: `${row.title} — ${it.label}`, x, z, y: top, h });
+		});
+	});
+	const g = new THREE.Group(); ground.into(g, { cast: false }); side.into(g, { cast: false }); G.add(g);
+	const xs = SPOTS.map(s => s.x), zs = SPOTS.map(s => s.z), w = Math.max(...xs) - Math.min(...xs) + 6, hh = Math.max(...zs) - Math.min(...zs) + 6;
+	Object.assign(sun.shadow.camera, { left: -w, right: w, top: hh, bottom: -hh, near: 1, far: 200 }); sun.shadow.camera.updateProjectionMatrix();
+	sun.target.position.set((Math.min(...xs) + Math.max(...xs)) / 2, 0, (Math.min(...zs) + Math.max(...zs)) / 2);
+	$('pick').innerHTML = SPOTS.map((s, i) => `<option value="${i}">${s.text}</option>`).join('');
+	applyShading(); seasonApply(); applyLight(); applyMen();
+}
+function applyShading() { scene.traverse(o => { if (o.isMesh && (o.userData.col !== undefined || o.userData.fol)) o.material = matFor(o.userData, shade); }); outline.post.uniforms.inkOn.value = shade === 'toon' ? 1 : 0; applyGlass(); }
+function seasonApply() { SEASON.a = SEASON.b = 1; SEASON.t = 1; SH.uSnow.value = 0; const hidden = updateFoliage(); scene.traverse(o => { if (o.isMesh && o.userData.fol) o.visible = !hidden.has(o.userData.fol); }); }
+function applyMen() { for (const m of MEN) m.visible = showMan; }
+
+// 昼夜（关键帧同 style_gallery.html）
+const KEYS = [
+	{ h: 0, bg: 0x0b0a22, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x15102a, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+	{ h: 5, bg: 0x0f0f2c, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x18142e, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+	{ h: 6.5, bg: 0x6a5a8a, sunC: 0xffb07a, sunI: 1.3, hemiS: 0xa894c8, hemiG: 0x3a2a30, hemiI: 0.95, fog: 0x6a4a6a, lamp: 0.55, halo: 0.6, vig: 0.5, day: 0.65 },
+	{ h: 9, bg: 0x8fb4d8, sunC: 0xfff1d8, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, fog: 0x9cb4c4, lamp: 0.04, halo: 0.3, vig: 0.38, day: 1 },
+	{ h: 15.5, bg: 0x8fb4d8, sunC: 0xfff0d0, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, fog: 0x9cb4c4, lamp: 0.04, halo: 0.3, vig: 0.38, day: 1 },
+	{ h: 18, bg: 0x7a3a5a, sunC: 0xff8a50, sunI: 1.3, hemiS: 0xb084a8, hemiG: 0x40202a, hemiI: 0.95, fog: 0x6a3a52, lamp: 0.6, halo: 0.7, vig: 0.5, day: 0.6 },
+	{ h: 19.8, bg: 0x14102e, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x18122c, lamp: 1, halo: 1, vig: 0.6, day: 0.3 },
+	{ h: 24, bg: 0x0b0a22, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x15102a, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+];
+const CK = ['bg', 'sunC', 'hemiS', 'hemiG', 'fog'], L = {}, ca = new THREE.Color(), cb = new THREE.Color();
+let NIGHT = 0;
+function applyLight() {
+	let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].h <= TOD) i++;
+	const a = KEYS[i], b = KEYS[i + 1], t = (TOD - a.h) / (b.h - a.h);
+	for (const k of Object.keys(a)) if (k !== 'h') L[k] = CK.includes(k) ? ca.set(a[k]).lerp(cb.set(b[k]), t).getHex() : a[k] + (b[k] - a[k]) * t;
+	const el = Math.sin((TOD - 6) / 12 * Math.PI), az = (TOD - 6) / 12 * Math.PI, up = el > -0.02;
+	const dir = up ? new THREE.Vector3(Math.cos(az), Math.max(el, 0.05), 0.45).normalize() : new THREE.Vector3(-Math.cos(az), Math.max(-el, 0.05), 0.4).normalize();
+	sun.position.copy(sun.target.position).addScaledVector(dir, 80); sun.color.set(L.sunC); sun.intensity = L.sunI;
+	hemi.color.set(L.hemiS); hemi.groundColor.set(L.hemiG); hemi.intensity = L.hemiI;
+	scene.background = new THREE.Color(L.bg); scene.fog.color.set(L.fog);
+	for (const l of LIGHTS) l.intensity = l.userData.base * L.lamp * 2.2;
+	for (const h of HALOS) h.material.opacity = h.userData.kind === 'beacon' || h.userData.kind === 'eye' ? Math.max(0.6, L.halo) : L.halo;
+	NIGHT = Math.max(0, 1 - L.day * 1.25);
+	setWindowGlow(0.08 + 0.92 * NIGHT); applyGlass();
+	outline.post.uniforms.vig.value = L.vig;
+	for (const m of MEN) if (m.isSprite) m.material.color.setScalar(0.45 + 0.55 * L.day);
+	$('todv').textContent = `${String(Math.floor(TOD)).padStart(2, '0')}:${String(Math.floor(TOD % 1 * 60)).padStart(2, '0')}`;
+}
+// 玻璃顶：白天是淡青的玻璃，夜里从里面透出灯光
+function applyGlass() { scene.traverse(o => { if (o.isMesh && o.userData.glass && o.material.emissive) { o.material.emissive.setHex(0xffb860); o.material.emissiveIntensity = NIGHT * 0.9; } }); }
+
+// 俯角 55°（A1-06 游戏视角）、从 +Z 看（门朝镜头）
+function lookAt(x, y, z, d) { controls.target.set(x, y + 0.6, z); camera.position.set(x, y + 0.6 + Math.sin(0.96) * d, z + Math.cos(0.96) * d); controls.update(); }
+function lookAll() { if (!SPOTS.length) return; const xs = SPOTS.map(s => s.x), zs = SPOTS.map(s => s.z); lookAt((Math.min(...xs) + Math.max(...xs)) / 2 - 0.8, 0, (Math.min(...zs) + Math.max(...zs)) / 2, 13 + Math.max(Math.max(...xs) - Math.min(...xs), (Math.max(...zs) - Math.min(...zs)) * 1.6) * 0.9); }
+let cur = null;
+function group(attr, fn) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { document.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); }); }
+group('shade', v => { shade = v; applyShading(); });
+group('civ', v => { CIV = parseInt(v, 16); build(); });
+group('man', v => { showMan = v === '1'; applyMen(); });
+$('tod').oninput = e => { TOD = +e.target.value; applyLight(); };
+$('pick').onchange = e => { cur = SPOTS[+e.target.value]; if (cur) lookAt(cur.x, cur.y, cur.z, 5 + cur.h * 1.2); };
+$('all').onclick = () => { cur = null; lookAll(); };
+$('game').onclick = () => { const s = cur || SPOTS[0]; lookAt(s.x, s.y, s.z, 11); };
+$('hide').onclick = () => { $('bar').classList.toggle('closed'); $('hide').textContent = $('bar').classList.contains('closed') ? '展开面板' : '收起面板'; };
+function resize() {
+	const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2), ss = pr >= 2 ? 1 : 1.5;
+	renderer.setPixelRatio(pr); renderer.setSize(w, h); outline.setSize(Math.round(w * pr * ss), Math.round(h * pr * ss));
+	camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+build(); lookAll();
+// 截图核对用：?look=<名字>&d=<距离>&tod=<几点>&bar=0
+{
+	const q = new URLSearchParams(location.search), s = SPOTS.find(s => s.name === q.get('look'));
+	if (q.get('tod')) { TOD = +q.get('tod'); $('tod').value = TOD; applyLight(); }
+	if (s) { cur = s; lookAt(s.x, s.y, s.z, +(q.get('d') || 6.5)); }
+	if (q.get('bar') === '0') $('hide').click();
+}
+window.C3 = { spots: () => SPOTS, lookAt, tod: v => { TOD = v; $('tod').value = v; applyLight(); }, controls, camera };
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+	const t = clock.getElapsedTime(); SH.uTime.value = t; outline.post.uniforms.time.value = t % 1000;
+	controls.update();
+	for (const f of FLAMES) f.scale.set(1 + Math.sin(t * 13) * 0.06, 1 + Math.sin(t * 9.3 + (f.id || 0)) * 0.12, 1);
+	for (const f of FLOATERS) { if (!f.parent) continue; f.position.y = f.userData.y0 + Math.sin(t * 1.3 + f.userData.ph) * 0.04; f.rotation.y = t * 0.4 + f.userData.ph; if (f.userData.halo) f.userData.halo.position.y = f.position.y; }
+	for (const w of ROTORS) w.rotation.z = -t * 0.8;
+	outline.render(scene);
+});
+</script>
+</body>
+</html>

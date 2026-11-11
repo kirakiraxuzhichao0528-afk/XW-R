@@ -28,6 +28,16 @@
         "import http.server,os;os.chdir(r'E:\\epic\\XW-redesign\\Content\\XW');H=http.server.SimpleHTTPRequestHandler;H.extensions_map.update({'.mjs':'text/javascript','.js':'text/javascript','.csv':'text/plain; charset=utf-8'});http.server.ThreadingHTTPServer(('127.0.0.1',5198),H).serve_forever()"
       ],
       "port": 5198
+    },
+    {
+      "name": "xw-three-py",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3",
+        "-c",
+        "import http.server,os;os.chdir(r'E:\\epic\\XW-redesign\\Scripts\\three');B=http.server.SimpleHTTPRequestHandler;H=type('H',(B,),{'end_headers':lambda s:(s.send_header('Cache-Control','no-store'),B.end_headers(s))[1]});H.extensions_map.update({'.mjs':'text/javascript','.js':'text/javascript'});http.server.ThreadingHTTPServer(('127.0.0.1',5199),H).serve_forever()"
+      ],
+      "port": 5199
     }
   ]
 }
