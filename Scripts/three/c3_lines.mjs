@@ -43,7 +43,7 @@ function ironEye(B, g, x, y, z, k = 1) {
 // 取材：加利西亚 / 阿斯图里亚斯的 hórreo、挪威 stabbur（石柱 + 蘑菇头垫石把仓身架离地面防鼠）；洛汗式陡草顶、山墙头交叉的卷须。
 // 1 级：十二根蘑菇头垫石托着的木板仓（一道道通风横条）、陡草顶山墙朝镜头；门前圆木梯、麻袋堆、粮筐、骷髅头稻草人、红烛符阵；
 //       左边一只编条矮粮囤（2 级从它长成塔）。
-// 2 级：仓整座留着（加文明色幡与门灯）；粮囤长成石砌圆筒储粮塔——紫黑石板锥顶、金顶饰、吊货横梁吊着麻袋、塔身绕一道石触须、塔窗夜里亮。
+// 2 级（蒸汽时代的星解锁）：仓整座留着（加文明色幡）；粮囤长成石砌圆筒储粮塔——铆钉铁箍、紫黑石板锥顶、金顶饰、铸铁吊臂吊着麻袋、塔后蒸汽卷扬机的铁烟囱、塔身绕一道石触须、塔窗夜里亮。
 // ====================================================================
 const SACK = [0xc8b07a, 0xb0985e, 0xd8c08a];
 function sack(B, x, y, z, k, seed) {
@@ -143,10 +143,15 @@ export function granary({ tier = 1, civ = 0x3a6fc8, seed = 23 } = {}) {
 		B.add(C.ink2, new THREE.ExtrudeGeometry(dr, { depth: 0.02, bevelEnabled: false, curveSegments: 6 }), T(tx + Math.sin(da) * (tr - 0.008), y + 0.07, tz + Math.cos(da) * (tr - 0.008), 0, da, 0));
 		for (const [a, yy] of [[-0.55, 0.36], [-0.3, 0.66]]) archWindow(B, tx + Math.sin(a) * (tr + 0.003), y + yy, tz + Math.cos(a) * (tr + 0.003), a, 0.045, 0.11, C.stone_dk);
 		coneRoof(B, tx, y + th + 0.045, tz, tr + 0.08, 0.46, C.slate, 14);
+		// 蒸汽档（储粮塔挂在蒸汽时代的星上）：塔身四道铆钉铁箍，塔后一台小蒸汽卷扬机的铁烟囱，吊臂换成铸铁
+		hoops(B, tx, y + 0.12, tz, tr, th - 0.2, 4, IRON, 0.012);
+		for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832; B.add(RIVET, new THREE.SphereGeometry(0.008, 5, 4), T(tx + Math.cos(a) * (tr + 0.012), y + th - 0.19, tz + Math.sin(a) * (tr + 0.012))); }
+		ironStack(B, g, tx - 0.2, y, tz - 0.28, 1.25, 0.04);
+		puffs(B, tx - 0.2, y + 1.3, tz - 0.28, 3, seed + 8, 0xe8e2ec, 0.8);
 		// 吊货横梁朝镜头伸出，滑轮、绳、吊着的麻袋
 		const by = y + 0.84, bz0 = tz + tr - 0.04;
-		B.add(DARKWOOD, new THREE.BoxGeometry(0.04, 0.04, 0.34), T(tx, by, bz0 + 0.15));
-		beam(B, DARKWOOD, [tx, by - 0.14, bz0 + 0.02], [tx, by - 0.01, bz0 + 0.2], 0.022);
+		B.add(IRON, new THREE.BoxGeometry(0.04, 0.045, 0.34), T(tx, by, bz0 + 0.15));
+		beam(B, IRON, [tx, by - 0.14, bz0 + 0.02], [tx, by - 0.01, bz0 + 0.2], 0.022);
 		B.add(IRON_LT, new THREE.TorusGeometry(0.026, 0.008, 5, 12), T(tx, by - 0.04, bz0 + 0.29, 0, Math.PI / 2, 0));
 		B.add(C.ink2, new THREE.CylinderGeometry(0.003, 0.003, 0.22, 3), T(tx, by - 0.17, bz0 + 0.29));
 		sack(B, tx, by - 0.38, bz0 + 0.29, 1.25, seed + 3);
