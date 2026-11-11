@@ -1862,9 +1862,9 @@ namespace
 			Run(C, TEXT("Speak"));
 		}
 		else if (Sub == TEXT("face") && Args.Num() > 2) { FXWCommand C = Talk(TEXT("Face")); C.Quote = FCString::Atoi(*Args[1]); C.Ids.Add(FName(*Args[2])); Run(C, TEXT("Face")); }
-		else if ((Sub == TEXT("mute") || Sub == TEXT("dismiss") || Sub == TEXT("invite")) && Args.Num() > 1)
+		else if ((Sub == TEXT("mute") || Sub == TEXT("dismiss") || Sub == TEXT("invite") || Sub == TEXT("amend")) && Args.Num() > 1)
 		{
-			FXWCommand C = Talk(Sub == TEXT("mute") ? TEXT("Mute") : Sub == TEXT("dismiss") ? TEXT("Dismiss") : TEXT("Invite"));
+			FXWCommand C = Talk(Sub == TEXT("mute") ? TEXT("Mute") : Sub == TEXT("dismiss") ? TEXT("Dismiss") : Sub == TEXT("amend") ? TEXT("Amend") : TEXT("Invite"));
 			C.Target = ParsePerson(World, Args, 1);
 			Run(C, *C.Id.ToString());
 		}
@@ -1884,7 +1884,7 @@ namespace
 		else if (Sub == TEXT("next")) { FXWCommand C = Talk(TEXT("Next")); Run(C, TEXT("Next")); }
 		else if (!Sub.IsEmpty())
 		{
-			XW_DEV_LOG(TEXT("Usage: XW.Talk [open <Council|SmallCouncil> <thread|-> [people...] | say <person> <Intent> [quote] | face <line> <Praise|Nod|Frown|Grim|Sneer> | mute|dismiss|invite <person> | notice <text> | poker [on|off] | file <doc> | save <line> | show <line> <doc> | ask | decide <Act.Id> | next]"));
+			XW_DEV_LOG(TEXT("Usage: XW.Talk [open <Council|SmallCouncil|Space> <thread|-> [people...] | say <person> <Intent> [quote] | face <line> <Praise|Nod|Frown|Grim|Sneer> | mute|dismiss|invite|amend <person> | notice <text> | poker [on|off] | file <doc> | save <line> | show <line> <doc> | ask | decide <Act.Id> | next]"));
 			return;
 		}
 
@@ -3942,7 +3942,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "Lists diplomacy between each pair of civs (peace / guard / war), truce, peace offers, war weariness, faith friction, opinion breakdown and delegations, intel level, pending deals and agreements", DiploShowCmd)
 	XW_DEV_COMMAND(GXWDevCourt, "XW.Court", "Court (2.0 C1): no args = state, oracle cards, case book. Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]", CourtCmd)
-	XW_DEV_COMMAND(GXWDevTalk, "XW.Talk", "Talk workbench (2.0 C1-7): no args = open session (seats, lines, files). Usage: XW.Talk [open <Kind> <thread|-> [people...]|say <person> <Intent> [quote]|face <line> <Face>|mute|dismiss|invite <person>|notice <text>|poker [on|off]|file <doc>|save <line>|show <line> <doc>|ask|decide <Act.Id>|next]", TalkCmd)
+	XW_DEV_COMMAND(GXWDevTalk, "XW.Talk", "Talk workbench (2.0 C1-7): no args = open session (seats, lines, files). Usage: XW.Talk [open <Kind> <thread|-> [people...]|say <person> <Intent> [quote]|face <line> <Face>|mute|dismiss|invite|amend <person>|notice <text>|poker [on|off]|file <doc>|save <line>|show <line> <doc>|ask|decide <Act.Id>|next]", TalkCmd)
 	XW_DEV_COMMAND(GXWDevReport, "XW.Report", "Year report (2.0 C2): prints the report of a year (default: last turn). Usage: XW.Report [turn]", ReportCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "Issues a command through the unified entry (source recorded as DevCommand). Usage: XW.Cmd <JSON>", CmdCmd)
 	XW_DEV_COMMAND(GXWDevObs, "XW.Obs", "Prints a person's observation this turn (AI observation layer). Usage: XW.Obs <person>", ObsCmd)

@@ -191,7 +191,7 @@ namespace
 			{
 				const int32 Year = YearOf(World);
 				if (World.Court.SummonYear != Year) { World.Court.SummonYear = Year; World.Court.SummonsThisYear = 0; }
-				++World.Court.SummonsThisYear;
+				World.Court.SummonsThisYear += 1 + C.People.Num();   // 按人数算，一起召见的同在一个小空间（用户 11-12）
 			}
 		}
 		if (Def.Gold > 0.0f) { XWHoldings::Spend(World, FHolder::Treasury(Civ), EYieldType::Gold, Def.Gold, Def.Id); }
@@ -270,8 +270,10 @@ namespace
 			else
 			{
 				if (!InSuddenCase(World, CivOfIssuer(World, C), C.Target)) { return Fail(TEXT("SummonNotNow"), TEXT("Command.SummonNotNow")); }
+				for (FPersonHandle P : C.People) { if (!InSuddenCase(World, CivOfIssuer(World, C), P)) { return Fail(TEXT("SummonNotNow"), TEXT("Command.SummonNotNow")); } }   // 一起召见的每一位都要和突发案有关
 				const int32 Year = YearOf(World);
-				if (World.Court.SummonYear == Year && World.Court.SummonsThisYear >= Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }
+				const int32 Used = World.Court.SummonYear == Year ? World.Court.SummonsThisYear : 0;
+				if (Used + 1 + C.People.Num() > Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }   // 每年至多三位（用户 11-12，原来两位）
 			}
 		}
 		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（2.0 落地 C1-6；用户 11-08：临世之间不能下敕令）

@@ -45,3 +45,7 @@ GiftedAppeasement,Person,Person
 Offered,Person,God
 Widowed,Person,Person
 Political,Person,Person
+TalkRebuked,Person,Person
+TalkPraised,Person,Person
+TalkAdopted,Person,Person
+TalkRebutted,Person,Person

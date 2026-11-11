@@ -1,0 +1,22 @@
+﻿# 群聊工作台的写回（2.0 落地 C1-7e，用户 11-12 定甲：规则这一步落，量是占位，数值统一调时进 model.py 一起校；方案 群聊工作台 第五节、七之二、七之三）
+# Self：主体 → 另一方（多半是王；反驳、附和是驳他 / 附和他的那个人；被打脸的证据来源另有一行）。心境（Joy 等）写给他自己。「种类 加减」用 ; 隔开
+# Peers：在场的别人 → 主体；Counter：主体 → 另一方记一笔关系网络计数（人格偏移的事件，偏移本身放进数值统一调，用户 11-12 定甲）
+# 脸色、当众斥责与夸一人一议题一次；反驳、附和一对人一议题一次
+Id,Self,Peers,Counter
+Face.Praise,Joy +10,,
+Face.Frown,Fear +5,,
+Face.Grim,Fear +10,,
+Face.Sneer,Fear +15,Contempt +1,
+Rebuke,Hatred +3,Contempt +1,TalkRebuked
+Praise,Gratitude +3,Dislike +1,TalkPraised
+Slapped,Fear +15,Contempt +3,TalkRebuked
+SlappedSource,Hatred +5,,
+OwnWords,Fear +20,Contempt +5,TalkRebuked
+Backfire,,Fear -2,
+LeakSource,,Hatred +3,
+LeakFear,Fear +2,,
+Rebut,Dislike +2,,TalkRebutted
+Agree,Affection +1,,
+Adopted,Trust +3,,TalkAdopted
+AdoptedRival,Dislike +1,,
+Shelved,Trust -2,,

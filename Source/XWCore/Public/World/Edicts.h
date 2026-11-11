@@ -274,7 +274,7 @@ struct FEdictParams
 	float DemoteFear = 3.0f;
 	/** 召见（2.0 落地 C1-7，用户 11-08）：一次临世几次；两次临世之间每年为突发的事召见几位（只能召见那几卷突发案有关的人），不花神性 */
 	int32 SummonsPerCourt = 2;
-	int32 SummonsPerYear = 2;
+	int32 SummonsPerYear = 3;
 	/** 庆功：本国人对王尊敬 +（2.0 落地 C1-6；占位） */
 	float CelebrateRespect = 2.0f;
 	/** 失宠（撤恩宠、贬斥）：同僚对他轻蔑 +（L3d-7） */

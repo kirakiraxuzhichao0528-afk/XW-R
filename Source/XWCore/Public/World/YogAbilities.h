@@ -169,6 +169,8 @@ namespace XWYogAbilities
 	XWCORE_API bool IsRevealed(const FXWWorld& World, FPersonHandle Person);
 	/** 主角真身在这一格旁边（无处不在落地后就在那里；探索时由玩家亲自选读它） */
 	XWCORE_API bool IsPresentAt(const FXWWorld& World, int32 Tile);
+	/** 主角现身在外（不在本国首都里），这个人在他那一片（`PresenceRadius`）里：能当面召见（C1-7、C2-6，用户 11-12） */
+	XWCORE_API bool IsInAppearance(const FXWWorld& World, FPersonHandle Person);
 	/** 无所不知给这个文明加的视野（视野刷新时并进去；不是主角的文明不加） */
 	XWCORE_API void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles);
 

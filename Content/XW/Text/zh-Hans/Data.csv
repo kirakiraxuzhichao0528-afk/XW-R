@@ -1032,6 +1032,10 @@ RelationCounters.Rescues.Name,救过几次
 RelationCounters.Battles.Name,一起打过几仗
 RelationCounters.Widowed.Name,丧偶
 RelationCounters.Political.Name,政治联姻
+RelationCounters.TalkRebuked.Name,当众受辱几次
+RelationCounters.TalkPraised.Name,当众受夸几次
+RelationCounters.TalkAdopted.Name,办法被采纳几次
+RelationCounters.TalkRebutted.Name,被他驳过几次
 RelationCounters.WentTogether.Name,同行几次
 RelationCounters.FavorOwed.Name,欠的人情
 RelationCounters.Arrears.Name,欠饷

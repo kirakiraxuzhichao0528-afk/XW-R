@@ -941,6 +941,10 @@ RelationCounters.Rescues.Name,救った回数
 RelationCounters.Battles.Name,共に戦った回数
 RelationCounters.Widowed.Name,死別
 RelationCounters.Political.Name,政略結婚
+RelationCounters.TalkRebuked.Name,人前で辱められた回数
+RelationCounters.TalkPraised.Name,人前で褒められた回数
+RelationCounters.TalkAdopted.Name,献策が採られた回数
+RelationCounters.TalkRebutted.Name,彼に論破された回数
 RelationCounters.WentTogether.Name,同行した回数
 RelationCounters.FavorOwed.Name,借り
 RelationCounters.Arrears.Name,未払いの俸給

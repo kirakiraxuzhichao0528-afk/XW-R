@@ -610,6 +610,7 @@ Web.Ending.Cause.Usurped,王位被夺
 Web.Ending.Cause.Battle,战死沙场
 Web.Ending.Cause.Slain,死于非命
 Web.Ending.Cause.Other,王已逝去
+Web.Ending.Cause.KingdomFell,国破神陨
 Web.Shell.Subtitle,BEFORE THE VOID
 Web.Settings.ReduceMotion,减少动态
 Web.Settings.QuickAnimations,快速动画（地图上的人不走路、不播动作，直接到位）

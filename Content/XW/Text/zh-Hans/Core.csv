@@ -970,3 +970,5 @@ Talk.King.Invite.Said,（王传{Who}上殿）
 Talk.King.Notice.Said,（王定下调子：{Text}）
 Talk.King.Show.Said,（王拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（王问众人该怎么办）
+Command.TalkNotAppeared,主角没有现身在外，或这人不在他那一片
+Talk.King.Amend.Said,（王当面收回了交给{Who}的差事）

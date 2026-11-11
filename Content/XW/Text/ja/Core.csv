@@ -811,3 +811,5 @@ Talk.King.Invite.Said,（王は{Who}を殿上に呼んだ）
 Talk.King.Notice.Said,（王が議論の調子を定めた：{Text}）
 Talk.King.Show.Said,（王は一通の文書を取り出し、{Who}の言葉に突きつけた）
 Talk.King.AskAll.Said,（王は一同にどうすべきか問うた）
+Command.TalkNotAppeared,主人公は外に現れていない、またはその者はその一帯にいない
+Talk.King.Amend.Said,（王は{Who}に任せた務めをその場で取り下げた）

@@ -610,6 +610,7 @@ Web.Ending.Cause.Usurped,王位を奪われる
 Web.Ending.Cause.Battle,戦場に散る
 Web.Ending.Cause.Slain,非業の死
 Web.Ending.Cause.Other,王は逝った
+Web.Ending.Cause.KingdomFell,国滅びて神も堕つ
 Web.Shell.Subtitle,BEFORE THE VOID
 Web.Settings.ReduceMotion,動きを減らす
 Web.Settings.QuickAnimations,アニメーション簡略化（マップ上の人物は歩かず、動作も省いてすぐ移動）

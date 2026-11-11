@@ -1,7 +1,8 @@
 ﻿# 群聊工作台的场（2.0 落地 C1-7，2026-11-12；卡 COURT/御前日与召见；规则见 Source/XWCore/Public/World/Dialogue.h）
 # Seats：至多几人在场（不含王）；Public：Yes = 全场都听得到；Decide：能不能定下来（空 = 不能 / Yes = 能 / 机构 Id = 立了才能）；Segment：只能在临世的哪一段开（空 = 不限）
-# 小空间（C2-6）等用户定了召见的算法再加
+# 小空间（C2-6，用户 11-12）：两次临世之间；宫里的走敕令「召见」（每年至多三位、一起召见的同在一场、只能见和突发案有关的人），主角现身在外的走「群聊」开场（不占名额、只限那一片里的人）；能不能定照 C2 方案（大法官府立了才能）
 Id,Seats,Public,Decide,Segment
 Council,7,Yes,Yes,Seg.Council
 SmallCouncil,3,,Inst.Chancery,Seg.SmallCouncil
 Summons,3,,Yes,
+Space,3,,Inst.Chancery,

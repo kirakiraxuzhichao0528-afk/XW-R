@@ -1,5 +1,5 @@
 {
- "Name": "l2d-1 结局与时代（第一版落地 L2d）：主角在推荐城址建首都「门扉」；甲攻下门扉——主角先出城站在地图上、仍是犹格的人，犹格文明没城也还在，过一回合不解散、游戏没结束；3 个人升到主教才进古典：甲王、乙王（升两次只算一个）之后还在远古，甲王死了也照样算，主角第三个升上去就进古典；众神时代看同时活着的准神（2.0 落地 B9-1）：乙王成了准神、亚当还关着、主角还封着，只算 1 位，还在古典；亚当救出、主角升到准神，下一年别国有准神、主角禁制解开，3 位凑齐，解封那一年就进众神（前面的蒸汽没进也直接进）；主角死了才是灭亡结局（这里没有凶手，死因 Other）",
+ "Name": "l2d-1 结局与时代（第一版落地 L2d）：主角在推荐城址建首都「门扉」；3 个人升到主教才进古典：甲王、乙王（升两次只算一个）之后还在远古，甲王死了也照样算，主角第三个升上去就进古典；众神时代看同时活着的准神（2.0 落地 B9-1）：乙王成了准神、亚当还关着、主角还封着，只算 1 位，还在古典；亚当救出、主角升到准神，下一年别国有准神、主角禁制解开，3 位凑齐，解封那一年就进众神（前面的蒸汽没进也直接进）；最后甲攻下门扉：犹格之国丢光城，主角陨落、这一局输（死因 KingdomFell，用户 11-12 定；原来「主角出城、犹格文明没城也还在」那几条按新规则删了）",
  "Systems": ["BASE.Shell", "AGENT.Sequence", "YOG.CivBirth", "BASE.CityDefense"],
  "Civs": 2,
  "Cities": [
@@ -15,17 +15,6 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
   { "Check": "Yog", "City": "门扉", "Hero": "主角" },
-
-  { "Do": "Capture", "City": "门扉", "Civ": 0 },
-  { "Check": "City", "City": "门扉", "Civ": 0 },
-  { "Check": "Civ", "Who": "主角", "Civ": 2 },
-  { "Check": "OnMap", "Who": "主角" },
-  { "Check": "Civ", "Civ": 2, "CivExists": true },
-  { "Check": "GameOver", "Is": false },
-  { "Do": "EndTurn" },
-  { "Check": "Civ", "Civ": 2, "CivExists": true },
-  { "Check": "Civ", "Who": "主角", "Civ": 2 },
-  { "Check": "GameOver", "Is": false },
 
   { "Check": "Era", "Is": "Ancient" },
   { "Do": "Promoted", "Who": "甲王", "Rank": "Bishop" },
@@ -48,8 +37,9 @@
   { "Check": "Era", "Is": "Gods" },
 
   { "Check": "GameOver", "Is": false },
-  { "Do": "Kill", "Who": "主角" },
-  { "Check": "GameOver", "Is": true, "Cause": "Other" },
+  { "Do": "Capture", "City": "门扉", "Civ": 0 },
+  { "Check": "City", "City": "门扉", "Civ": 0 },
+  { "Check": "GameOver", "Is": true, "Cause": "KingdomFell" },
   { "Check": "Conservation" }
  ]
 }

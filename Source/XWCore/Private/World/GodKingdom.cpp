@@ -58,12 +58,12 @@ namespace
 		const FCivilization* C = World.GetEntities().FindCivilization(Event.OtherCiv);
 		if (!C) { return; }
 		TArray<FPersonHandle> Gods;
-		for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H) && H != World.GetProtagonist()) { Gods.Add(H); } }   // 主角不陨落：犹格之国丢了城还能重建（11-06 定），和「灭国陨落」冲突，报主会话待定
+		for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H)) { Gods.Add(H); } }   // 主角也一样：犹格之国丢光城，主角陨落、这一局输（用户 11-12 定乙；灭国重建只对别国）
 		for (FPersonHandle H : Gods)
 		{
 			if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s falls with the kingdom"), World.GetCurrentTurn(), *P->Name); }
 			World.YogAbilities.GodSynced.Remove(H);
-			World.KillPerson(H);
+			World.KillPerson(H, World.GetRulerOf(Event.Civ), TEXT("KingdomFell"));   // 主角死了走灭亡结局（YogStart 的死亡监听）
 		}
 	}
 	FXWEventListenerRegistrar GKingdomListen(&OnKingdomEvent, nullptr);

@@ -19,8 +19,8 @@ struct FCommandResult;
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 场 | 种类（`TalkKinds.csv`）：议事会 · 密室小议 · 召见 · 小空间；一场一条文书线（文书的 Thread = 场的 Id）；议题是一卷案（线号，可空） |
- * | 怎么开 | 召见：敕令「召见」（次数照敕令）；议事会、密室小议：临世里到了那一段，指令「群聊」的「开场」；议事会按议题拉人（负责人、主题里的人、递奏章的人、同一机构的官，再按品补），至多 `Seats` 人 |
+ * | 场 | 种类（`TalkKinds.csv`）：议事会 · 密室小议 · 召见 · 小空间（两次临世之间）；一场一条文书线（文书的 Thread = 场的 Id）；议题是一卷案（线号，可空） |
+ * | 怎么开 | 召见：敕令「召见」（次数照敕令）；临世之间下的召见开小空间（在宫里：每年至多 `SummonsPerYear` 位、一起召见的同在一场、只能见和突发案有关的人；用户 11-12）；主角现身在外时，`Open` 小空间能把那一片里的人拉进来，不占名额（用户 11-12 定甲）；议事会、密室小议：临世里到了那一段，指令「群聊」的「开场」；议事会按议题拉人（负责人、主题里的人、递奏章的人、同一机构的官，再按品补），至多 `Seats` 人 |
  * | 立场 | 有议题、有负责人：他对负责人的 好感 + 信任 + 感恩 − 恨 − 厌恶 − 较劲，同一朋党加、对立朋党减，过 `StanceLine` 附和、不到 −`StanceLine` 反对，别的观望；负责人自己附和。没有议题：看他对王的 恩 − 恨 |
  * | 谁接着说 | 王每做一个动作，排至多 `FollowUps` 人：被点名 → 被引用 → 对立方（和上一个说话的人立场相反的）→ 爱出头的（外向 + 胆量最高、最近没说过的）；被禁言的不说 |
  * | 冷场 | 一个议题臣子说满 `TopicLines` 句：「众臣屏息，等王示下」，之后只有被点名、被引用的人开口 |
@@ -31,7 +31,9 @@ struct FCommandResult;
  * | 说法 | 臣子谈议题时，这句话带上奏章里的事实：递的人照奏章原样说；附和的照奏章说出口的数；反对的说真数；观望的不带 |
  * | 出示 | 引用他一句 + 出示一份群文件，规则判（`Judge`）：两边的事实对不上同一项 → 文件是假的且在场有知情、胆大（胆量 ≥ `ExposeLine`）的人 → 王被反打脸、文件改查假；文件是他自己说过的 → 铁证；文件是密报（`SecretKind`）→ 打脸成立、来源曝光；否则 → 矛盾成立、文件改查实。对得上或没有同一项 → 无关、全场沉默。矛盾成立时他按性格请罪、改口、狡辩或反咬 |
  * | 收尾 | 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种；定下来：照一种处理这卷案（指令层走「处理案」），能不能定看种类（`TalkKinds.csv` 的 `Decide`）；下一场：不定就关，这卷留着 |
- * | 写回、人格偏移 | 待用户定（C1-7e、C1-7g），这一步还没写回 |
+ * | 写回（用户 11-12 定甲，量是占位） | `TalkWritebacks.csv`：一行一种事，主体对另一方（多半是王）写 Self、在场别人对主体写 Peers、记一笔计数 Counter。脸色（一人一议题一次）；议事会这种全场听得到的场，阴沉、冷笑算当众斥责、赞赏算当众夸（`TalkFaces.csv` 的 `Public`）；被打脸、铁证、反打脸、密报曝光；反驳、附和（一对人一议题一次）；采纳了谁的办法；下一场搁置时上奏的人失望 |
+ * | 人格偏移（用户 11-12 定甲） | 这一步只记事件：关系网络计数 `TalkRebuked`（当众受辱、被打脸）、`TalkPraised`、`TalkAdopted`（主体 → 王）、`TalkRebutted`（主体 → 驳他的人）；偏移本身放进数值统一调 |
+ * | 改旨 | 召见、小空间里 `Amend`：召回在场一个人手上的敕令差事（照敕令「召回」办，本来就不占次数） |
  * | 一问一答（旧） | 指令「说」照旧：对一个在场的人挑意图（`DialogueIntents.csv`），他照规则那一档回答并写进关系网络；开着大模型等「回答」；答完再排人接着说 |
  * | 结束 | 回合结束全部关掉；还在等回答的照规则那一档 |
  * ============================================================================
@@ -114,6 +116,17 @@ struct FTalkFile
 	}
 };
 
+/** 这一场已经写回过的事（脸色一人一次、反驳与附和一对人一次） */
+struct FTalkMark
+{
+	FName Event;
+	FPersonHandle A;
+	FPersonHandle B;
+
+	friend FArchive& operator<<(FArchive& Ar, FTalkMark& M) { Ar << M.Event << M.A << M.B; return Ar; }
+	bool operator==(const FTalkMark& O) const { return Event == O.Event && A == O.A && B == O.B; }
+};
+
 /** 一个人在这一场的立场 */
 struct FTalkSeat
 {
@@ -142,6 +155,7 @@ struct FDialogue
 	TArray<FTalkSeat> Seats;
 	TArray<FDialogueLine> Lines;
 	TArray<FTalkFile> Files;
+	TArray<FTalkMark> Marks;
 	int32 Turn = 0;
 	/** 一问一答说了几句 */
 	int32 Spoken = 0;
@@ -165,7 +179,7 @@ struct FDialogue
 
 	friend FArchive& operator<<(FArchive& Ar, FDialogue& D)
 	{
-		Ar << D.Id << D.Kind << D.Case << D.Host << D.Seats << D.Lines << D.Files << D.Turn << D.Spoken << D.TopicLines;
+		Ar << D.Id << D.Kind << D.Case << D.Host << D.Seats << D.Lines << D.Files << D.Marks << D.Turn << D.Spoken << D.TopicLines;
 		Ar << D.bOpen << D.bPokerFace << D.Notice << D.Outcome << D.Waiting << D.WaitingIntent << D.RuleTier;
 		return Ar;
 	}
@@ -199,6 +213,17 @@ struct FTalkFaceDef
 	int32 Wind = 0;
 	/** 这句的人自己：Keep 接着说 · Hedge 留余地（改观望）· Recant 改口请罪（改观望） */
 	FName Self;
+	/** 全场听得到的场里还算哪种当众的事（`TalkWritebacks.csv` 的 Rebuke / Praise；空 = 不算） */
+	FName Public;
+};
+
+/** 一种写回（`TalkWritebacks.csv`）：主体 → 另一方（Self）、在场别人 → 主体（Peers）、记一笔计数 */
+struct FTalkWritebackDef
+{
+	FName Id;
+	TArray<TPair<FName, float>> Self;
+	TArray<TPair<FName, float>> Peers;
+	FName Counter;
 };
 
 enum class ETendency : uint8;
@@ -212,6 +237,7 @@ namespace XWDialogue
 	XWCORE_API const FTalkKindDef* FindKind(FName Id);
 	XWCORE_API const FTalkFaceDef* FindFace(FName Id);
 	XWCORE_API const TArray<FTalkFaceDef>& GetFaces();
+	XWCORE_API const FTalkWritebackDef* FindWriteback(FName Id);
 
 	XWCORE_API const FDialogue* Find(const FXWWorld& World, int32 Id);
 	/** 主角现在开着的对话（最新的一场）；没有返回空 */

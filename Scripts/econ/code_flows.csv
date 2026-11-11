@@ -46,6 +46,8 @@ XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,AuctionFee,AuctionFee
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
+XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Talk,Talk
+XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,Deal,Deal
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,GoldPerTurn,GoldPerTurn

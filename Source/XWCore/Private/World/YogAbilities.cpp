@@ -433,6 +433,16 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 
 // --- 心声 ---------------------------------------------------------------------
 
+bool IsInAppearance(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPersonHandle Hero = World.GetProtagonist();
+	const FPerson* H = World.GetEntities().FindPerson(Hero);
+	if (!H || !Person.IsSet() || Person == Hero || !World.GetEntities().FindPerson(Person)) { return false; }
+	if (!H->IsOnMap() && World.GetCities().GetCityOf(Hero) == World.GetCities().GetCapitalOf(H->Civilization)) { return false; }   // 在宫里：不算现身
+	const int32 Center = TileOf(World, Hero), At = TileOf(World, Person);
+	return Center != INDEX_NONE && At != INDEX_NONE && World.GetGrid().GetDistance(Center, At) <= FMath::Max(0, Params().PresenceRadius);
+}
+
 bool IsInnerVoiceOn(const FXWWorld& World) { return World.YogAbilities.PresenceTile != INDEX_NONE || World.YogAbilities.Panels.Num() > 0; }
 
 bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)

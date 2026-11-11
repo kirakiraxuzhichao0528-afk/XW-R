@@ -345,6 +345,19 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
+	/** 群聊里的改旨（C1-7h）：照敕令「召回」那一道下 */
+	FXWCommand MakeAmendRecall(const FXWCommand& C)
+	{
+		FXWCommand X;
+		X.Verb = ECommandVerb::IssueEdict;
+		X.Issuer = C.Issuer;
+		X.Source = C.Source;
+		X.Id = TEXT("Recall");
+		X.Target = C.Target;
+		X.Reason = C.Reason;
+		return X;
+	}
+
 	/** 大招（2.0 落地 B9-7）的结果 → 指令结果 */
 	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(R == EUltimateResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.UltimateRefused"))); }   // 国库神性不足（用户 11-11）
 
@@ -909,7 +922,12 @@ namespace
 		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
 		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
-		case ECommandVerb::Talk:       return XWDialogue::CheckTalk(World, C);    // 群聊工作台（C1-7）
+		case ECommandVerb::Talk:   // 群聊工作台（C1-7）；改旨再查敕令「召回」
+		{
+			const FCommandResult R = XWDialogue::CheckTalk(World, C);
+			if (!R.bOk || C.Id != FName(TEXT("Amend"))) { return R; }
+			return XWEdicts::Check(World, MakeAmendRecall(C));
+		}
 		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
@@ -1167,6 +1185,11 @@ namespace
 				RunCaseAction(World, C, Thread, C.Ids[0]);
 				XWDialogue::MarkDecided(World, C.Slot, C.Ids[0]);
 				return R;
+			}
+			if (C.Id == FName(TEXT("Amend")))   // 改旨：照敕令「召回」办（本来就不占次数），再记一句
+			{
+				const FCommandResult Recall = XWEdicts::Execute(World, MakeAmendRecall(C));
+				if (!Recall.bOk) { return Recall; }
 			}
 			return XWDialogue::Talk(World, C);
 		}
