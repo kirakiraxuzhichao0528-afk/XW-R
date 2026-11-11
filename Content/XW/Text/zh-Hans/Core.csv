@@ -884,3 +884,14 @@ Rule.Why.GoalReached,战果已到战争目标所需，收兵议和
 Command.GodWarRefused,编不成神战的编队：只能派本国站着的天使以上（主角要禁制解开），人数有上限；神要在地上、没人在打；带子里要有空的战场。
 Command.UltimateRefused,放不了大招：要是准神（主角要禁制解开）、他的途径有大招、神性上限够、目标在大地图上；万门归一的两片都要整、不能重叠。
 Command.EdictNoPeerage,他不是本国有封地的封君，或已是公爵（不能再晋）。
+# 第一批新事由（2.0 落地 C1-3；占位，循环做完后重写）
+Memo.CitySacked.Said,{Speaker}请示：{City}已经攻下，城里的人怎么处置，请王定夺。
+Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用还是关着，请王定夺。
+Memo.FundRequest.Said,{Speaker}请示：{City}的城库亏空了，求国库拨钱周转。
+Memo.UnpaidSalary.Said,{Speaker}上书：俸禄欠了还没发，求王做主。
+Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
+Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，请王定人。
+Memo.Retire.Said,{Speaker}年老告退，求王念他多年辛劳。
+Memo.GraftLead.Said,{Speaker}告{Target}：巡查查实他有意瞒报，怕有贪墨。
+Memo.PressureFollowup.Said,{Speaker}请示：{Civ}又来施压，应还是不应，请王定夺。
+Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，派不派人去闯。

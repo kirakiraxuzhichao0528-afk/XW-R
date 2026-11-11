@@ -176,6 +176,7 @@ int32 File(FXWWorld& World, FMemorial& M, int32 Ref)
 	case ECaseSubject::Civ: Draft.Subject = FNetNode::Of(M.Proposal.TargetCiv.IsSet() ? M.Proposal.TargetCiv : M.OnReject.TargetCiv); break;
 	case ECaseSubject::Errand: Draft.SubjectRef = Ref; break;
 	case ECaseSubject::Scheme: Draft.SubjectRef = M.Scheme != INDEX_NONE ? M.Scheme : Ref; break;
+	case ECaseSubject::Institution: Draft.SubjectKey = M.Proposal.Id; break;
 	case ECaseSubject::Clique: Draft.Subject = M.Proposal.Slot != INDEX_NONE ? FNetNode::OfOrganization(M.Proposal.Slot) : FNetNode::Of(Who); break;
 	default: break;
 	}

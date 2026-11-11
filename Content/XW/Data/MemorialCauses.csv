@@ -36,3 +36,14 @@ DisasterOmen,Report,No,0,0,Divine,Yes,No,Case.Disaster,Ask.Inform,City,
 SacrificePlea,Request,Yes,1,0,Divine,No,Yes,Case.Rites,Ask.Plead,Person,
 AllyCall,Request,Yes,1,0,Foreign,No,No,Case.Military,Ask.Decide,Civ,Yes
 ForeignAlliance,Request,No,2,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
+# 第一批新事由（2.0 落地 C1-3，汇总第 43 条；只有犹格之国递；期限 0、不急：处理与默认走向在案上，C1-5）
+CitySacked,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,City,Yes
+CaptiveDisposal,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,Person,Yes
+FundRequest,Request,No,0,0,Routine,No,No,Case.Finance,Ask.Resources,City,
+UnpaidSalary,Request,No,0,20,Routine,No,No,Case.Finance,Ask.SelfGuard | Ask.Resources,Person,
+Recommend,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Person,
+InstitutionHead,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Institution,
+Retire,Petition,No,0,0,Routine,No,No,Case.Personnel,Ask.Plead,Person,
+GraftLead,Impeach,No,0,20,Impeach,No,No,Case.Audit,Ask.Accuse,Person,
+PressureFollowup,Request,No,0,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
+WonderOpen,Request,No,0,0,Routine,No,No,Case.Learning,Ask.Decide,None,

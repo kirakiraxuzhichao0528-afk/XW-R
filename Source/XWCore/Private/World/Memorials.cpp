@@ -34,6 +34,7 @@
 #include "World/Offices.h"
 #include "World/Serenity.h"
 #include "World/WorldEvents.h"
+#include "World/YogStart.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetMemorialFormId(EMemorialForm Form)
@@ -602,6 +603,184 @@ namespace
 		}
 	}
 
+	// --- 第一批新事由（2.0 落地 C1-3，汇总第 43 条：只做读现有状态就能判的 10 条；只有犹格之国递） ---------------
+
+	/** 机构办事的人；机构没立或没人就是首辅（宫务大臣） */
+	FPersonHandle HeadOr(const FXWWorld& World, FCivilizationHandle Civ, const TCHAR* Institution)
+	{
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		const FPersonHandle H = XWOffices::GetHead(World, Civ, Institution);
+		return H.IsSet() && H != King ? H : Minister(World, Civ);
+	}
+
+	void FirstBatchOnEvent(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
+	{
+		if (Civ != XWYogStart::FindYogCivilization(World)) { return; }
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		auto PersonOfCiv = [&](FPersonHandle H) { const FPerson* P = Alive(World, H); return P && P->Civilization == Civ && H != King; };
+		switch (Event.Kind)
+		{
+		case EWorldEventKind::CityChangedHands:   // 城破请示（突发）：本国攻下一座城，城主（没有就首辅）请示怎么处置
+		{
+			if (Event.Civ != Civ || Event.Count != 1) { break; }
+			FDraft D;
+			D.Cause = TEXT("CitySacked");
+			D.Author = GovernorOf(World, Event.City);
+			if (!PersonOfCiv(D.Author)) { D.Author = HeadOr(World, Civ, TEXT("Inst.War")); }
+			D.Subject = D.Author;
+			D.bNoLie = true;
+			D.Proposal.TargetCity = Event.City;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::Captured:   // 俘虏处置（突发）：本国关押了别国的人，俘获他的人（没有就首辅）请示
+		{
+			if (Event.Civ != Civ || Event.OtherCiv == Civ) { break; }
+			FDraft D;
+			D.Cause = TEXT("CaptiveDisposal");
+			D.Author = PersonOfCiv(Event.Other) ? Event.Other : HeadOr(World, Civ, TEXT("Inst.War"));
+			D.Subject = Event.Person;
+			D.bNoLie = true;
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Event.Person)));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::OfficialRetired:   // 告老：告老的官上表求恩
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Person)) { break; }
+			FDraft D;
+			D.Cause = TEXT("Retire");
+			D.Author = Event.Person;
+			D.Subject = Event.Person;
+			D.bNoLie = true;
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::InspectFound:   // 贪腐线索：巡查查明故意瞒报，审计院（没有就首辅）告他
+		{
+			if (Event.Civ != Civ || Event.Amount < 1.0f || !PersonOfCiv(Event.Person)) { break; }
+			FDraft D;
+			D.Cause = TEXT("GraftLead");
+			D.Author = HeadOr(World, Civ, TEXT("Inst.Audit"));
+			if (D.Author == Event.Person) { break; }
+			D.Subject = Event.Person;
+			D.bNoLie = true;
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Event.Person)));
+			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+			break;
+		}
+		case EWorldEventKind::PactChanged:   // 施压的后续（突发）：别国对本国施压，外交（没有就首辅）请示
+		{
+			if (Event.OtherCiv != Civ || !Event.Id.ToString().StartsWith(TEXT("Pressure."))) { break; }
+			FDraft D;
+			D.Cause = TEXT("PressureFollowup");
+			D.Author = HeadOr(World, Civ, TEXT("Inst.ForeignFaith"));
+			D.Subject = D.Author;
+			D.bNoLie = true;
+			D.Proposal.TargetCiv = Event.Civ;
+			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Event.Civ)));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::ExploreFound:   // 神迹可闯：本国发现了一处探索点，管探索的（没有就首辅）请示派不派人
+		{
+			if (Event.Civ != Civ) { break; }
+			FDraft D;
+			D.Cause = TEXT("WonderOpen");
+			D.Author = HeadOr(World, Civ, TEXT("Inst.ForeignFaith"));
+			D.Subject = D.Author;
+			D.bNoLie = true;
+			D.Args.Add(RawArg(TEXT("Site"), Event.OtherName));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		default: break;
+		}
+	}
+
+	/** 年头：请拨款、欠俸、荐人、机构主事 */
+	void FirstBatchYear(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		if (Civ != XWYogStart::FindYogCivilization(World)) { return; }
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+		if (!CivData) { return; }
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+
+		// 请拨款：城库亏空的分城，城主请国库拨钱
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle CH : Cities)
+		{
+			const FPersonHandle Gov = GovernorOf(World, CH);
+			if (CH == Capital || !Gov.IsSet() || Gov == King || XWHoldings::Get(World, FHolder::OfCity(CH), EYieldType::Gold) >= 0.0f || HasOpen(World, TEXT("FundRequest"), Gov, Gov)) { continue; }
+			FDraft D;
+			D.Cause = TEXT("FundRequest");
+			D.Author = Gov;
+			D.Subject = Gov;
+			D.bNoLie = true;
+			D.Proposal.TargetCity = CH;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
+			TrySubmit(World, MoveTemp(D));
+		}
+
+		// 欠俸：欠着俸的官自己上书
+		for (FPersonHandle H : CivData->People)
+		{
+			if (H == King || !Alive(World, H) || !XWOffices::GetOffice(World, H) || HasOpen(World, TEXT("UnpaidSalary"), H, H)) { continue; }
+			bool bOwed = false;
+			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
+			{
+				for (const FRelationTie& T : Book->Ties) { if (XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }
+			}
+			if (!bOwed) { continue; }
+			FDraft D;
+			D.Cause = TEXT("UnpaidSalary");
+			D.Author = H;
+			D.Subject = H;
+			D.bNoLie = true;
+			TrySubmit(World, MoveTemp(D));
+		}
+
+		// 机构主事：立了的机构主事空着，首辅请王定人；荐人：王任免的官有空缺，内政部（没有就首辅）荐一位（一年荐一位）
+		bool bRecommended = false;
+		for (const FOfficeDef& O : XWOffices::GetAll())
+		{
+			if (!XWOffices::IsKingLevel(O) || !XWOffices::IsOfficeOpen(World, Civ, O) || O.Line == EOfficeLine::Governor || O.Line == EOfficeLine::Envoy) { continue; }
+			TArray<FPersonHandle> Holders;
+			XWOffices::GetHolders(World, Civ, O.Id, Holders);
+			if (Holders.Num() >= XWOffices::GetSeatLimit(World, Civ, O)) { continue; }
+			if (O.bHead && !O.Institution.IsNone())
+			{
+				const FPersonHandle Author = Minister(World, Civ);
+				if (!Author.IsSet() || XWOffices::GetHead(World, Civ, O.Institution) == Author) { continue; }
+				FDraft D;
+				D.Cause = TEXT("InstitutionHead");
+				D.Author = Author;
+				D.Subject = Author;
+				D.bNoLie = true;
+				D.Proposal.Id = O.Institution;   // 案的主题：哪个机构
+				D.Args.Add(RawArg(TEXT("Office"), O.DisplayName));
+				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+				continue;
+			}
+			if (bRecommended || !XWOffices::HasOfficialRoom(World, Civ)) { continue; }
+			const FPersonHandle Author = HeadOr(World, Civ, TEXT("Inst.Interior"));
+			const FPersonHandle Pick = Author.IsSet() ? XWOffices::PickForOffice(World, Civ, O, Author) : FPersonHandle();
+			if (!Pick.IsSet() || Pick == Author || HasOpen(World, TEXT("Recommend"), Author, Pick)) { continue; }
+			FDraft D;
+			D.Cause = TEXT("Recommend");
+			D.Author = Author;
+			D.Subject = Pick;
+			D.bNoLie = true;
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Pick)));
+			D.Args.Add(RawArg(TEXT("Office"), O.DisplayName));
+			TrySubmit(World, MoveTemp(D));
+			bRecommended = true;
+		}
+	}
+
 	// --- 听世界事件 -----------------------------------------------------------------
 
 	void OnEventFor(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
@@ -609,6 +788,7 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		auto PersonOfCiv = [&](FPersonHandle H) { const FPerson* P = Alive(World, H); return P && P->Civilization == Civ; };
 		auto CityOfCiv = [&](FCityHandle C) { const FCity* City = World.GetCities().Find(C); return City && City->Civilization == Civ; };
+		FirstBatchOnEvent(World, Civ, Event);   // 2.0 落地 C1-3
 
 		switch (Event.Kind)
 		{
@@ -1359,6 +1539,8 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 			TrySubmit(World, MoveTemp(D));
 		}
 	}
+
+	FirstBatchYear(World, Civ);   // 2.0 落地 C1-3
 }
 }
 
