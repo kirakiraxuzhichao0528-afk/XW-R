@@ -11,15 +11,15 @@ import { THREE, C, T, Batch, jitter, rng, v2, halo, plight } from './style/kit.m
 import { shade, local, eyeSigil, cultBanner, skull, runeRing, tentacleCurl } from './style/build.mjs';
 import { IRON, IRON_LT, RIVET, DARKWOOD, lamp, puffs, taperTube, flat, hoops } from './c3_parts.mjs';
 
-const NIGHT = 0x33204a, NIGHT_DK = 0x1e1430, BLOOD = 0xb3202c, BLOOD_DK = 0x7a1422, PINE = 0x1f5a48, VIOLET = 0x6b3aa6;
-const COPPER = 0xc8703a, COPPER_DK = 0x8e4a28, PUMP = 0xe2741e, PUMP_DK = 0xbc5712, GLOW_O = 0xffa030, GLOW_Y = 0xffd34a;
-const emi = col => ({ col, emi: true, snow: false });
+export const NIGHT = 0x33204a, NIGHT_DK = 0x1e1430, BLOOD = 0xb3202c, BLOOD_DK = 0x7a1422, PINE = 0x1f5a48, VIOLET = 0x6b3aa6;
+export const COPPER = 0xc8703a, COPPER_DK = 0x8e4a28, PUMP = 0xe2741e, PUMP_DK = 0xbc5712, GLOW_O = 0xffa030, GLOW_Y = 0xffd34a;
+export const emi = col => ({ col, emi: true, snow: false });
 const flatUd = col => ({ col, ds: true, snow: false });
-const Y0 = 0.006;
+export const Y0 = 0.006;
 
 // ---------- 共用小件 ----------
 // 脚下一小圈不规则石板；under = 板缝里透出来的颜色（发光就是熔岩缝）
-function slabFloor(B, x, z, R, seed, cols, under, glow = false) {
+export function slabFloor(B, x, z, R, seed, cols, under, glow = false) {
 	const r = rng(seed);
 	B.add(glow ? emi(under) : { col: under, snow: false, detail: true }, new THREE.CircleGeometry(R * 0.93, 20), T(x, 0.004, z, -Math.PI / 2, 0, 0));
 	const put = (px, pz, s) => B.add({ col: cols[(r() * cols.length) | 0], detail: true }, jitter(new THREE.CylinderGeometry(s, s * 1.05, 0.02, 5 + ((r() * 3) | 0)), s * 0.16, seed + Math.round(px * 90 + pz * 70)), T(px, 0.012, pz, 0, r() * 3, 0, 1, 1, 0.8 + r() * 0.35));
@@ -28,7 +28,7 @@ function slabFloor(B, x, z, R, seed, cols, under, glow = false) {
 	for (let i = 0; i < 11; i++) { const a = i / 11 * 6.2832 + r() * 0.2; put(x + Math.cos(a) * R * 0.86, z + Math.sin(a) * R * 0.86, R * (0.17 + r() * 0.06)); }
 }
 // 大蜡烛：粗、矮、流蜡
-function candle(B, g, x, y, z, h, rad, col = BLOOD, glow = true) {
+export function candle(B, g, x, y, z, h, rad, col = BLOOD, glow = true) {
 	B.add(col, new THREE.CylinderGeometry(rad, rad * 1.12, h, 8), T(x, y + h / 2, z));
 	B.add(shade(col, 1.25), new THREE.TorusGeometry(rad * 0.92, rad * 0.22, 4, 10), T(x, y + h, z, Math.PI / 2, 0, 0));
 	for (let i = 0; i < 3; i++) { const a = i * 2.3 + x * 9 + z * 5, d = 0.3 + (i % 2) * 0.25; B.add(shade(col, 1.25), new THREE.SphereGeometry(rad * 0.3, 5, 4), T(x + Math.cos(a) * rad, y + h * (1 - d * 0.5), z + Math.sin(a) * rad, 0, 0, 0, 1, 1 + d * 5, 1)); }
@@ -37,24 +37,24 @@ function candle(B, g, x, y, z, h, rad, col = BLOOD, glow = true) {
 	B.add(emi(GLOW_Y), new THREE.SphereGeometry(rad * 0.26, 6, 4), T(x, y + h + rad * 0.7, z));
 	if (glow) { const hl = halo(GLOW_O, rad * 9, 'candle'); hl.position.set(x, y + h + rad, z); g.add(hl); }
 }
-function crystal(B, g, x, y, z, h, col, rx = 0, rz = 0) {
+export function crystal(B, g, x, y, z, h, col, rx = 0, rz = 0) {
 	B.add(emi(col), flat(new THREE.OctahedronGeometry(1, 0)), T(x, y + h * 0.42, z, rx, 0.6, rz, h * 0.24, h * 0.62, h * 0.24));
 	const hl = halo(col, h * 1.6, 'eye'); hl.position.set(x, y + h * 0.5, z); g.add(hl);
 }
-function mushroom(B, x, y, z, k, cap = BLOOD, lean = 0) {
+export function mushroom(B, x, y, z, k, cap = BLOOD, lean = 0) {
 	B.add(C.mush_stem, new THREE.CylinderGeometry(0.016 * k, 0.026 * k, 0.085 * k, 7), T(x, y + 0.042 * k, z, 0, 0, lean));
 	const tx = x - Math.sin(lean) * 0.085 * k, ty = y + 0.08 * k;
 	B.add(cap, new THREE.SphereGeometry(0.062 * k, 10, 6, 0, 6.2832, 0, Math.PI / 2), T(tx, ty, z, 0, 0, lean, 1, 0.78, 1));
 	for (let i = 0; i < 4; i++) { const a = i * 1.7 + x * 11; B.add(C.cream, new THREE.SphereGeometry(0.011 * k, 5, 4), T(tx + Math.cos(a) * 0.036 * k, ty + 0.034 * k, z + Math.sin(a) * 0.036 * k)); }
 }
-function skullPile(B, x, y, z, k, seed) {
+export function skullPile(B, x, y, z, k, seed) {
 	const r = rng(seed);
 	for (const [dx, dz, dy] of [[-0.05, 0, 0], [0.05, 0.01, 0], [0, 0.05, 0], [0, -0.04, 0], [0, 0.01, 0.05]]) skull(B, x + dx * k, y + (0.028 + dy) * k, z + dz * k, (r() - 0.5) * 1.6, k);
 }
 // 弯角 / 长牙 / 肋骨：一根由粗到细的弯管
-const horn = (B, col, pts, r0, r1 = r0 * 0.12, seg = 22) => taperTube(B, col, pts, r0, r1, seg, 8);
+export const horn = (B, col, pts, r0, r1 = r0 * 0.12, seg = 22) => taperTube(B, col, pts, r0, r1, seg, 8);
 // 大兽头骨（羊）：颅、长吻、黑眼窝里一点红光、卷角、门牙。L 可以是 local()
-function ramSkull(B, g, x, y, z, k, glow = true) {
+export function ramSkull(B, g, x, y, z, k, glow = true) {
 	const L = local(B, T(x, y, z));
 	L.add(C.bone, new THREE.SphereGeometry(0.16 * k, 12, 9), T(0, 0.05 * k, 0, 0, 0, 0, 1, 0.9, 1.05));
 	L.add(C.bone, new THREE.CylinderGeometry(0.05 * k, 0.11 * k, 0.24 * k, 8), T(0, -0.07 * k, 0.11 * k, 2.42, 0, 0));
@@ -71,19 +71,19 @@ function ramSkull(B, g, x, y, z, k, glow = true) {
 	if (glow) { const hl = halo(C.red_glow, 0.5 * k, 'eye'); hl.position.set(x, y + 0.045 * k, z + 0.17 * k); g.add(hl); }
 }
 // 南瓜：一圈鼓出来的瓣，正前一瓣最宽（刻脸用）
-function pumpkin(B, x, y, z, R, H, n = 10) {
+export function pumpkin(B, x, y, z, R, H, n = 10) {
 	B.add(PUMP_DK, new THREE.SphereGeometry(1, 12, 8), T(x, y + H / 2, z, 0, 0, 0, R * 0.8, H * 0.49, R * 0.8));
 	for (let i = 0; i < n; i++) {
 		const a = i / n * 6.2832 + Math.PI / 2, front = i === 0;
 		B.add(i % 2 ? PUMP_DK : PUMP, new THREE.SphereGeometry(1, 10, 8), T(x + Math.cos(a) * R * 0.55, y + H / 2, z + Math.sin(a) * R * 0.55, 0, -a, 0, R * (front ? 0.5 : 0.47), H / 2, R * (front ? 0.5 : 0.34)));
 	}
 }
-function sack(B, x, y, z, k, seed) {
+export function sack(B, x, y, z, k, seed) {
 	const col = [0xc8b07a, 0xb0985e, 0xd8c08a][seed % 3];
 	B.add(col, jitter(new THREE.SphereGeometry(0.05 * k, 8, 6), 0.007 * k, seed), T(x, y + 0.04 * k, z, 0, seed, 0, 1, 0.85, 0.8));
 	B.add(shade(col, 0.8), new THREE.ConeGeometry(0.016 * k, 0.03 * k, 5), T(x, y + 0.085 * k, z));
 }
-function sheaf(B, x, y, z, k = 1) {
+export function sheaf(B, x, y, z, k = 1) {
 	B.add(C.thatch, new THREE.CylinderGeometry(0.022 * k, 0.04 * k, 0.18 * k, 7), T(x, y + 0.09 * k, z));
 	B.add(0xe6b844, new THREE.ConeGeometry(0.06 * k, 0.1 * k, 8), T(x, y + 0.21 * k, z, Math.PI, 0, 0));
 	B.add(BLOOD, new THREE.TorusGeometry(0.028 * k, 0.007 * k, 4, 10), T(x, y + 0.12 * k, z, Math.PI / 2, 0, 0));
@@ -482,14 +482,14 @@ export function darkBarracks({ tier = 1, civ = 0x3a6fc8, seed = 351 } = {}) {
 // 2 级 大图书馆：屋身加高成两层，旁边一座用巨书一本本摞成的歪塔，塔顶一只紫色的眼球。
 // 3 级 印刷工房：门前加一台咬纸的印刷机（上下两排牙当压板），纸带从嘴里吐出来拖到地上，铜管、小汽笛。
 // ====================================================================
-function tome(B, x, y, z, w, h, d, ry, col) {
+export function tome(B, x, y, z, w, h, d, ry, col) {
 	const L = local(B, T(x, y, z, 0, ry, 0));
 	L.add(col, new THREE.BoxGeometry(w, h, d), T(0, h / 2, 0));
 	L.add(C.cream, new THREE.BoxGeometry(w * 0.92, h * 0.7, d * 1.05), T(w * 0.07, h / 2, 0));
 	L.add(C.gold_dk, new THREE.BoxGeometry(w * 0.03, h * 1.02, d * 0.5), T(-w * 0.5, h / 2, 0));
 }
 export function darkLibrary({ tier = 1, civ = 0x3a6fc8, seed = 361 } = {}) {
-	const g = new THREE.Group(), B = new Batch(), t2 = tier >= 2, t3 = tier >= 3, cx = t2 ? 0.14 : 0, cz = -0.14, w = t2 ? 0.86 : 0.8, d = 0.66, bh = t2 ? 0.56 : 0.34, fz = cz + d / 2, MANA_V = 0xb070ff;
+	const g = new THREE.Group(), B = new Batch(), t2 = tier >= 2, t3 = tier >= 3, cx = t2 ? 0.14 : 0, cz = -0.14, w = t2 ? 1.04 : 0.98, d = 0.8, bh = t2 ? 0.58 : 0.36, fz = cz + d / 2, MANA_V = 0xb070ff;
 	slabFloor(B, cx, fz + 0.3, 0.4, seed, [0x4a3a5c, 0x5a4a6a, 0x3a3048], C.ink2);
 	// 屋身
 	B.add(0x4a3c5c, jitter(new THREE.BoxGeometry(w - 0.1, bh, d - 0.06), 0.012, seed + 1), T(cx, Y0 + bh / 2, cz));
@@ -501,7 +501,7 @@ export function darkLibrary({ tier = 1, civ = 0x3a6fc8, seed = 361 } = {}) {
 	for (const s of [-1, 1]) for (let k = 0; k < (t2 ? 2 : 1); k++) B.add(emi(GLOW_O), new THREE.BoxGeometry(0.07, 0.12, 0.012), T(cx + s * 0.25, Y0 + (t2 ? 0.44 - k * 0.27 : 0.2), fz - 0.028));
 	const pl = plight(MANA_V, 0.8, 2.2); pl.position.set(cx, 0.25, fz + 0.3); g.add(pl);
 	// 巨书屋顶
-	const y0 = Y0 + bh, rise = t2 ? 0.46 : 0.4, over = 0.1, a = Math.atan2(rise, w / 2), L = (w / 2 + over) / Math.cos(a), dd = d + 0.12;
+	const y0 = Y0 + bh, rise = t2 ? 0.54 : 0.48, over = 0.1, a = Math.atan2(rise, w / 2), L = (w / 2 + over) / Math.cos(a), dd = d + 0.12;
 	B.add(C.cream, new THREE.ExtrudeGeometry(new THREE.Shape([v2(-w / 2, 0), v2(w / 2, 0), v2(0, rise - 0.03)]), { depth: d + 0.04, bevelEnabled: false }), T(cx, y0, cz - d / 2 - 0.02));
 	for (let k = 1; k < 5; k++) { const f = k / 5; B.add(C.cream_sh, new THREE.BoxGeometry(w * (1 - f) - 0.02, 0.008, 0.006), T(cx, y0 + (rise - 0.03) * f, fz + 0.022)); }
 	for (const s of [-1, 1]) {
@@ -509,7 +509,7 @@ export function darkLibrary({ tier = 1, civ = 0x3a6fc8, seed = 361 } = {}) {
 		for (const zz of [-dd / 2 + 0.05, dd / 2 - 0.05]) B.add(C.gold_dk, new THREE.BoxGeometry(0.1, 0.056, 0.1), T(cx + s * (L - 0.06) * Math.cos(a), y0 + rise - (L - 0.06) * Math.sin(a) + 0.02, cz + zz, 0, 0, -s * a));
 	}
 	B.add(BLOOD, new THREE.CylinderGeometry(0.05, 0.05, dd + 0.02, 8), T(cx, y0 + rise + 0.02, cz, Math.PI / 2, 0, 0));
-	for (const zz of [-0.22, 0, 0.22]) B.add(C.gold, new THREE.TorusGeometry(0.053, 0.012, 4, 12), T(cx, y0 + rise + 0.02, cz + zz));
+	for (const zz of [-0.28, 0, 0.28]) B.add(C.gold, new THREE.TorusGeometry(0.053, 0.012, 4, 12), T(cx, y0 + rise + 0.02, cz + zz));
 	eyeSigil(B, g, cx, y0 + rise * 0.36, fz + 0.03, 0, t2 ? 1.9 : 1.6);
 	// 书签带（文明色）从书脊垂到山墙前
 	B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.06, 0.3), T(cx + 0.2, y0 + rise * 0.5, fz + 0.075, 0.1, 0, 0.1));
@@ -534,7 +534,7 @@ export function darkLibrary({ tier = 1, civ = 0x3a6fc8, seed = 361 } = {}) {
 	}
 	if (t3) {
 		// 咬纸的印刷机
-		const px = cx + 0.5, pz = fz + 0.34, P = local(B, T(px, Y0, pz, 0, -0.35, 0));
+		const px = cx + 0.52, pz = fz + 0.3, P = local(B, T(px, Y0, pz, 0, -0.35, 0, 1.7));
 		for (const s of [-1, 1]) P.add(IRON, new THREE.BoxGeometry(0.04, 0.46, 0.05), T(s * 0.17, 0.23, 0));
 		P.add(IRON, new THREE.BoxGeometry(0.42, 0.06, 0.08), T(0, 0.47, 0)); P.add(IRON_LT, new THREE.BoxGeometry(0.34, 0.07, 0.22), T(0, 0.1, 0.02)); P.add(IRON_LT, new THREE.BoxGeometry(0.3, 0.05, 0.2), T(0, 0.28, 0.02));
 		P.add(COPPER, new THREE.CylinderGeometry(0.02, 0.02, 0.16, 6), T(0, 0.38, 0)); P.add(COPPER, new THREE.CylinderGeometry(0.008, 0.008, 0.26, 4), T(0, 0.52, 0, 0, 0, Math.PI / 2));
@@ -543,8 +543,8 @@ export function darkLibrary({ tier = 1, civ = 0x3a6fc8, seed = 361 } = {}) {
 		P.add(C.cream, new THREE.BoxGeometry(0.2, 0.008, 0.2), T(0, 0.19, 0.2)); P.add(C.cream, new THREE.BoxGeometry(0.2, 0.008, 0.22), T(0, 0.1, 0.36, 0.9, 0, 0)); P.add(C.cream, new THREE.BoxGeometry(0.2, 0.008, 0.26), T(0.02, 0.012, 0.54, 0, 0.2, 0));
 		for (let k = 0; k < 4; k++) P.add(C.ink2, new THREE.BoxGeometry(0.15, 0.002, 0.012), T(0.02, 0.018, 0.46 + k * 0.045, 0, 0.2, 0));
 		eyeSigil(P, g, 0, 0.47, 0.045, 0, 0.6, false);
-		horn(B, COPPER, [[px - 0.16, Y0 + 0.36, pz - 0.08], [px - 0.24, Y0 + 0.5, pz - 0.2], [cx + w / 2 - 0.06, Y0 + 0.4, fz - 0.06]], 0.024, 0.024, 12);
-		B.add(COPPER_DK, new THREE.CylinderGeometry(0.02, 0.03, 0.12, 6), T(px + 0.14, Y0 + 0.56, pz - 0.06)); puffs(B, px + 0.14, Y0 + 0.62, pz - 0.06, 2, seed + 8, 0xe8e0f0, 0.7);
+		horn(B, COPPER, [[px - 0.2, Y0 + 0.6, pz - 0.1], [px - 0.3, Y0 + 0.8, pz - 0.26], [cx + w / 2 - 0.1, Y0 + 0.5, fz - 0.04]], 0.03, 0.03, 12);
+		B.add(COPPER_DK, new THREE.CylinderGeometry(0.03, 0.045, 0.2, 6), T(px + 0.2, Y0 + 0.95, pz - 0.1)); puffs(B, px + 0.2, Y0 + 1.05, pz - 0.1, 3, seed + 8, 0xe8e0f0, 0.9);
 	}
 	B.into(g); return g;
 }
