@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Combat.h"
+#include "World/GodKingdom.h"
 #include "World/BattleState.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
@@ -398,7 +399,8 @@ void TickDowned(FXWWorld& World)
 		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
 		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
 	});
-	Dying.RemoveAll([&World](FPersonHandle H) { return IsExemptFromDownedDeath(World, H); });   // 正被献祭的不死（D-2a；献祭登记，解耦 J8）
+	Dying.RemoveAll([&World](FPersonHandle H) { return IsExemptFromDownedDeath(World, H); });
+	Dying.RemoveAll([&World](FPersonHandle H) { return XWGodKingdom::IsKingdomGod(World, H); });   // 准神倒下不死：国库神性到 0 只是虚弱到极点（神国，用户 11-11）   // 正被献祭的不死（D-2a；献祭登记，解耦 J8）
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -463,6 +465,7 @@ void TickRecovery(FXWWorld& World)
 	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
 	auto RecoverOne = [&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
 	{
+		if (XWGodKingdom::IsKingdomGod(World, Handle)) { return 0.0f; }   // 准神不靠兵营回补：神性就是国库（神国，用户 11-11）
 		const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 瘟疫压低的上限（L7c）
 		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
 		EnsureHealthIn(World, Handle, Person);

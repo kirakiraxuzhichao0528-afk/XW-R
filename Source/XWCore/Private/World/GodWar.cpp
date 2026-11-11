@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/GodWar.h"
+#include "World/GodKingdom.h"
 
 #include "Core/XWParams.h"
 #include "Entity/EntityRegistry.h"
@@ -257,6 +258,7 @@ EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TA
 	W.Since = World.GetCurrentTurn();
 	W.Unit = XWMonsters::Spawn(World, TEXT("Monster.Outer.Shub"), W.Arena);
 	if (!W.Unit.IsSet()) { return EGodWarResult::NoArena; }
+	XWGodKingdom::SyncOne(World, World.GetProtagonist());   // 神国：远征花的就是主角的神性
 	XWHoldings::Spend(World, FHolder::Treasury(World.GetEntities().FindPerson(World.GetProtagonist())->Civilization), EYieldType::Divinity, XWParams::Get<FExpeditionParams>().ShubCost, TEXT("ShubExpedition"));
 	for (FPersonHandle H : Team)
 	{

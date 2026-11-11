@@ -251,6 +251,8 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 			//    ⭐⭐ 这一改让这条测试**严格变紧**：
 			//       ⚠️ 一个容量 2800 的凡人，旧判据允许他装到 2800，
 			//          新判据只允许 100 —— 多出来的那一截该溢出去，不该留在他身上。
+			// 准神例外（C0-03 用户 11-11 改：准神身上有特质，神性就是本国国库，不受理性容量限制）
+			if (Person.Rank == ESequenceRank::QuasiGod) { return; }
 			const float Ceiling = Person.GetDivinityCeiling();
 
 			// ⚠️ 留一点浮点余量

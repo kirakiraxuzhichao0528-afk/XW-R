@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "World/GodKingdom.h"
 
 #include "World/BuildingTiles.h"
 #include "World/Relocation.h"
@@ -2194,6 +2195,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
 	XW_TICK(XWBattle::FinishRound(*this));
 	XW_TICK(XWCombat::TickCombat(*this));
+	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：准神交战掉的神性从国库扣、再对齐国库（用户 11-11）
 	XW_TICK(XWCombat::TickPeriodic(*this));   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
 	XW_TICK(XWCombat::DispatchRoundEnd(*this));   // 回合结束：交战中的人身上监听它的触发器跑（ER-6-11g c6，雪刃近身）
 	XW_TICK(XWCombat::ExpireDisengaged(*this));   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
@@ -2215,7 +2217,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWOuterGods::TickArrivals(*this));
 	XW_TICK(XWOuterGods::TickHarm(*this));
 	XW_TICK(XWUltimates::TickYear(*this));   // 大招：去年的神话形态关掉、别国准神照性格判要不要放（2.0 落地 B9-7、B9-8）
+	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：进神战前对齐国库（用户 11-11）
 	XW_TICK(XWGodWar::TickYear(*this));   // 神战：结算每一场、别国照规则兜底组队（2.0 落地 B9-5）
+	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：神战里神挨的打从国库扣（用户 11-11）
 
 	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
 
@@ -2261,6 +2265,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWFactions::TickYear(*this));   // 派系：谁入、头领、空了的散（L3d-5；职位之后）
 		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
 		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
+		XW_TICK(XWGodKingdom::SyncAll(*this, true));   // 神国：年账之后对齐国库、国库回正的扶起来、灭国的陨落（用户 11-11）
 		XW_TICK(XWMemorials::TickYear(*this));   // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
 		XW_TICK(XWOracles::TickYear(*this));   // 神谕：犹格对主角的不满回落、满了反噬（模板神谕 2026-11-07 删，D1-7）
 	}

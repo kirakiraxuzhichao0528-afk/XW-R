@@ -22,6 +22,7 @@
   { "Do": "Terrain", "Tile": [ 12, 10 ], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat" },
 
   { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "Treasury", "Civ": 2, "Yield": "Divinity", "Value": 2100 },
   { "Do": "JoinCiv", "Who": "丙一", "Civ": 2, "City": "门扉" },
   { "Do": "Terrain", "Tile": [ 20, 20 ], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat" },
   { "Do": "Terrain", "Tile": [ 21, 20 ], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat" },

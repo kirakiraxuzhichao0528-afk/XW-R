@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Adam.h"
+#include "World/GodKingdom.h"
 
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
@@ -102,12 +103,14 @@ bool TryRescueHero(FXWWorld& World, FPersonHandle Victim)
 	if (!Hero || !Adam) { return false; }
 	const float Give = FMath::Min(Hero->DivinityCap * FMath::Clamp(Params().RescueShare, 0.0f, 1.0f), Adam->BoundReason);
 	if (Give <= 0.0f) { return false; }
-	Adam->BoundReason -= Give;   // 亚当把自己的神性灌给他（神性不绑理性，两边一减一加）
-	Hero->BoundReason = Give;
+	Adam->BoundReason -= Give;   // 亚当把自己的神性灌进犹格之国的国库（神国，用户 11-11：主角的神性就是国库）
+	XWHoldings::Earn(World, FHolder::Treasury(Hero->Civilization), EYieldType::Divinity, Give, TEXT("AdamRescue"));
+	Hero = World.GetEntities().FindPerson(Victim);
 	Hero->bIncapacitated = false;
 	Hero->DownedTurn = INDEX_NONE;
 	World.AdamState.RescueReadyTurn = World.GetCurrentTurn() + FMath::Max(1, Params().RescueCooldown);
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Victim);
+	XWGodKingdom::SyncOne(World, Victim);
 	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam poured %.0f divinity into the protagonist (hidden by Nyarlathotep)"), World.GetCurrentTurn(), Give);
 	return true;
 }

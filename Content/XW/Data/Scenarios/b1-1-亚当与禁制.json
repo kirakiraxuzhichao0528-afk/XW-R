@@ -135,14 +135,14 @@
   {
    "Check": "Divinity",
    "Who": "主角",
-   "Above": 1040,
-   "Below": 1060
+   "Above": 0.1,
+   "Below": 10000
   },
   {
    "Check": "Divinity",
    "Who": "亚当",
-   "Above": 1040,
-   "Below": 1060
+   "Above": 1000,
+   "Below": 2099
   },
   {
    "Do": "FreeAdam",

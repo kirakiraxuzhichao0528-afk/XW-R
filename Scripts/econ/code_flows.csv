@@ -132,6 +132,7 @@ XWCore/Private/World/Gaze.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Gaze.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Gaze.cpp,XWNetwork::SetValue,Nature,Nature
 XWCore/Private/World/Gaze.cpp,XWStances::AddFaith,Gazed,Gazed
+XWCore/Private/World/GodKingdom.cpp,XWHoldings::Spend,GodWounded,GodWounded
 XWCore/Private/World/GodWar.cpp,XWHoldings::Spend,ShubExpedition,ShubExpedition
 XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,CapitalGovernor,CapitalGovernor

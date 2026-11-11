@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Ultimates.h"
+#include "World/GodKingdom.h"
 #include "World/Holdings.h"
 
 #include "Core/XWData.h"
@@ -222,7 +223,7 @@ namespace
 			for (FPersonHandle H : A.People)
 			{
 				FPerson* X = World.GetEntities().FindPerson(H);
-				if (!X || (X->Civilization == CasterCiv) != bRestore) { continue; }
+				if (!X || (X->Civilization == CasterCiv) != bRestore || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 对准神无效（神国，用户 11-11）
 				X->BoundReason = bRestore ? FMath::Max(X->BoundReason, X->DivinityCap) : 0.0f;
 			}
 		}
@@ -376,6 +377,8 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	const FUltimateDef& D = *FindForPath(World.GetPathwayOf(Caster));
 	FPerson* X = World.GetEntities().FindPerson(Caster);
 	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库（用户 11-11；原来扣身上的神性上限）
+	XWGodKingdom::SyncOne(World, Caster);   // 神国：神性跟着少
+	X = World.GetEntities().FindPerson(Caster);
 	if (D.bMythic) { X->bMythicFormActive = true; World.Ultimates.Mythic.AddUnique(Caster); }
 	const FCivilizationHandle Civ = X->Civilization;
 	const FString Name = X->Name;

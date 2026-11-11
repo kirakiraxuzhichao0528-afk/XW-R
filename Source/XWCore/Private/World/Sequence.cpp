@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "World/GodKingdom.h"
 #include "World/Wonders.h"
 #include "World/Mutations.h"
 #include "World/Modifiers.h"
@@ -324,7 +325,7 @@ void TickCondense(FXWWorld& World)
 	for (FPersonHandle H : People)   // 注册表序：确定
 	{
 		FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P) { continue; }
+		if (!P || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不再凝聚：他的神性就是国库（神国，用户 11-11）
 		const float Room = P->GetCondenseLimit() - P->DivinityCap;
 		if (Room <= 0.0f) { continue; }
 		float Gain = FMath::Min(Room, CondenseRate(World, H, &AuraCache));
@@ -743,6 +744,7 @@ EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Handle, TArr
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(ESequenceRank::QuasiGod)), Civ->Progress, World.GetTrees())) { return EBreakthroughResult::RiteNotOpen; }
 	if (!HasQuotaOnPathway(World, Pathway, ESequenceRank::QuasiGod)) { return EBreakthroughResult::QuotaFull; }
+	if (XWGodKingdom::HasKingdomGod(World, Person->Civilization, Handle)) { return EBreakthroughResult::QuotaFull; }   // 一国一位准神（神国，用户 11-11；亚当不算）
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 	// 吃什么：身上带的或首都国库的，品级不低于表里写的，种类各不相同（不看首项属性的照表）；按道具登记序挑够件数

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogAbilities.h"
+#include "World/GodKingdom.h"
 #include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Holdings.h"
@@ -425,6 +426,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	}
 	StartCooldown(World, *D);
 	Harm(World, *D);
+	XWGodKingdom::SyncOne(World, C.Issuer);   // 神国：花了国库，神性跟着少（用户 11-11）
 	UE_LOG(LogTemp, Log, TEXT("[XW] Yog ability %s used (turn %d)"), GetYogAbilityId(A), World.GetCurrentTurn());
 	return R;
 }
@@ -508,9 +510,7 @@ bool TickUnseal(FXWWorld& World)
 	});
 	if (!bOtherQuasi) { return false; }
 	P->bSkillsSealed = false;
-	// 解开时身上的神性上限与当前神性一次给满到准神的满额（准神的凝聚天花板；用户 11-11）
-	P->DivinityCap = FMath::Max(P->DivinityCap, GetCondenseCeiling(ESequenceRank::QuasiGod));
-	P->BoundReason = FMath::Max(P->BoundReason, P->DivinityCap);
+	// 解封只解开术式与大招，神性照样等于国库（神国，用户 11-11；之前一版「一次给满到 2520」作废）
 	// 解开就马上有（汇总第 14 条甲）：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
 	const FName Pathway = World.GetPathwayOf(HeroHandle);
 	const FName GodSkill = XWSequence::PickGodSkillFor(World, HeroHandle, Pathway);

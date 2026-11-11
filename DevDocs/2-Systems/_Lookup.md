@@ -239,6 +239,7 @@
 | `XWCore:World/Factions` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Family` | [LAND.Family](SOCIETY/情爱与家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
+| `XWCore:World/GodKingdom` | [YOG.Gods](GODS/神.md) |
 | `XWCore:World/GodWar` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Holdings` | [YOG.Reason](WORLD/账.md) |

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Gaze.h"
+#include "World/GodKingdom.h"
 
 #include "Core/XWData.h"
 #include "Core/XWDiag.h"
@@ -638,6 +639,7 @@ void TickGifts(FXWWorld& World)
 			if (!P || P->IsMonster()) { continue; }
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(G), FNetNode::Of(H));
 			if (!Tie || !Tie->HasLabel(GazedKind) || Tie->Get(GazeKind) < Params.BoonLine) { continue; }
+			if (XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不吃神的恩赐（神国，用户 11-11）
 			const float Room = FMath::Min(Gift, FMath::Max(0.0f, P->GetCondenseLimit() - P->DivinityCap));
 			if (Room <= 0.0f) { continue; }
 			Due.Emplace(H, Room);

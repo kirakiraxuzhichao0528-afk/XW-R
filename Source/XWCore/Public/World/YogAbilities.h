@@ -103,11 +103,14 @@ struct FWorldYogAbilities
 	/** 加价的计数：哪一回合、这一回合用了几次（看这个人、现身共用；C2） */
 	int32 EscalateTurn = INDEX_NONE;
 	int32 EscalateUses = 0;
+	/** 神国（用户 11-11）：每位准神上次同步时的神性（掉了多少从国库扣，靠它对账；没记过的第一次不扣） */
+	TMap<FPersonHandle, float> GodSynced;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldYogAbilities& S)
 	{
 		Ar << S.ReadyTurn << S.Panels << S.PresenceTile;
 		Ar << S.EscalateTurn << S.EscalateUses;   // 存档 196（2.0 落地 C2）
+		XWArchive::SerializeSorted(Ar, S.GodSynced);   // 存档 196（神国）
 		return Ar;
 	}
 };
