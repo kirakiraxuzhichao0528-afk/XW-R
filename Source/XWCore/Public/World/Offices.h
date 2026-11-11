@@ -159,6 +159,7 @@ namespace XWOffices
 	// --- 封地（B7-5 换成爵） ---
 
 	/** 敕令「封爵与封地」：王把本国一座城（不是首都、不在封地里）封给本国一个成年人（不是王、还没有封地），他迁进去当城主 */
+	/** 分封：这座城封给他。他还没有封地就建一块、他当主城城主；已经有封地、城数没到爵位的上限（`Peerages.csv` 的 MaxFiefs）就并进去，这座城挑他的家臣当城主（袭爵与封地上限，用户 11-11） */
 	XWCORE_API bool CanEnfeoffTo(const FXWWorld& World, FCityHandle City, FPersonHandle Lord);
 	XWCORE_API bool EnfeoffTo(FXWWorld& World, FCityHandle City, FPersonHandle Lord);
 	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
@@ -171,6 +172,12 @@ namespace XWOffices
 	XWCORE_API FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City);
 	/** 晋爵 / 削爵（敕令，王下；2.0 落地 B7-5，用户 11-11 定甲）：Delta +1 晋一等（到公为止）、−1 削一等，男爵再削就除爵（封地撤掉）；他得是本国有封地的人 */
 	XWCORE_API bool CanChangePeerage(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
+	/** 世袭（袭爵与封地上限，用户 11-11）：封爵、晋爵时勾上的才世袭；不世袭的封君死了封地就撤 */
+	XWCORE_API void SetHereditary(FXWWorld& World, FPersonHandle Lord, bool bHereditary);
+	XWCORE_API bool IsHereditary(const FXWWorld& World, FPersonHandle Lord);
+	/** 袭爵（袭爵与封地上限，用户 11-11）：Seat 是封君死了、还没人接的封地主城；Heir 是本国成年凡人、自己没封地。爵与世袭随之承袭 */
+	XWCORE_API bool CanInheritFief(const FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
+	XWCORE_API bool InheritFief(FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
 	XWCORE_API bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
 
 	/** 王位怎么接（主信的神的途径表 `Succession`）：Hereditary · Abdication · Election · Divine · Protagonist；没有主神照选举 */

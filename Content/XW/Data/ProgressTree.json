@@ -504,6 +504,10 @@
 				},
 				{
 					"type": "Edict",
+					"id": "ConfirmFiefHeir"
+				},
+				{
+					"type": "Edict",
 					"id": "AssignTile"
 				},
 				{
@@ -777,6 +781,10 @@
 				{
 					"type": "Edict",
 					"id": "PromotePeer"
+				},
+				{
+					"type": "Edict",
+					"id": "ReassignFief"
 				},
 				{
 					"type": "Edict",

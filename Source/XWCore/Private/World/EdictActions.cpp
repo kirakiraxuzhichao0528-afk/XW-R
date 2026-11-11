@@ -431,6 +431,7 @@ namespace
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
 			if ((Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) && !XWOffices::CanChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1)) { return Fail(TEXT("NoPeerage"), TEXT("Command.EdictNoPeerage")); }   // 晋爵、削爵（2.0 落地 B7-5）
 			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
+			if ((Id == TEXT("ConfirmFiefHeir") || Id == TEXT("ReassignFief")) && !XWOffices::CanInheritFief(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotInherit"), TEXT("Command.EdictCannotInherit")); }   // 袭爵（袭爵与封地上限，用户 11-11）
 			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
 			{
 				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyEyes"), TEXT("Command.EdictAlreadyEyes")); }
@@ -606,10 +607,16 @@ namespace
 		else if (Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer"))   // 晋爵、削爵（2.0 落地 B7-5，用户 11-11 定甲）
 		{
 			XWOffices::ChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1);
+			if (Id == TEXT("PromotePeer") && C.bFlag) { XWOffices::SetHereditary(World, C.Target, true); }   // 晋爵时勾了世袭（袭爵与封地上限，用户 11-11）
 		}
-		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）
+		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）；已经有封地的并进去（袭爵与封地上限，用户 11-11）
 		{
 			XWOffices::EnfeoffTo(World, C.TargetCity, C.Target);
+			if (C.bFlag || C.Source == ECommandSource::Rule) { XWOffices::SetHereditary(World, C.Target, true); }   // 封爵时勾了世袭；规则兜底的王封的都世袭（照原来）
+		}
+		else if (Id == TEXT("ConfirmFiefHeir") || Id == TEXT("ReassignFief"))   // 准袭爵（只在案里准，不占次数）、改立袭爵（占一道）（袭爵与封地上限，用户 11-11）
+		{
+			XWOffices::InheritFief(World, C.TargetCity, C.Target);
 		}
 		else if (Id == TEXT("DockPay"))   // 罚俸：几年不领俸，他怨恨王（L4-5）
 		{

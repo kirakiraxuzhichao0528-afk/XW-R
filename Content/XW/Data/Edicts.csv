@@ -70,6 +70,8 @@ Proxy,Dispatch,Intent,Errand,,Person,No,0,15,0,0,Proxy,,,,Knight,Yes,Plot,,,Kind
 GrantSecretMemorial,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Queen,,,,,Kind.Appoint,Edict
 Enfeoff,Reward,Quick,Instant,,Person,Yes,10,0,0,0,,,,,Queen,,,,,Kind.Reward,Edict
 PromotePeer,Reward,Quick,Instant,,Person,Yes,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
+ReassignFief,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
+ConfirmFiefHeir,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,,Rescript
 DemotePeer,Reward,Quick,Instant,,Person,Yes,0,0,0,0,,,,Yes,Knight,,,,,Kind.Sentence,Edict
 EnactPolicy,Policy,Code,Instant,EnactPolicy,None,No,10,0,0,0,,,,,King,,,,,Kind.Policy,Edict
 RevokePolicy,Policy,Code,Instant,RevokePolicy,None,No,0,0,0,0,,,,,Four,,,,,Kind.Policy,Edict

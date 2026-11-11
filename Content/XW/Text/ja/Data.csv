@@ -949,6 +949,7 @@ RelationCounters.FavorOwed.Name,借り
 RelationCounters.Arrears.Name,未払いの俸給
 RelationCounters.Remission.Name,上納の減免
 RelationCounters.PeerRank.Name,爵位
+RelationCounters.Hereditary.Name,世襲
 RelationCounters.PromiseRest.Name,交わした約束
 RelationCounters.RestPromised.Name,事後の休養の約束
 RelationCounters.RestLeft.Name,休養の残りターン
@@ -977,6 +978,8 @@ Edicts.Amnesty.Name,大赦
 Edicts.Celebrate.Name,戦勝祝賀
 Edicts.ChangeEra.Name,新紀元の宣言
 Edicts.DeclareWar.Name,宣戦
+Edicts.ReassignFief.Name,襲爵者の改立
+Edicts.ConfirmFiefHeir.Name,襲爵の許可
 Edicts.GodWar.Name,神戦
 Edicts.ShubExpedition.Name,シュブ＝ニグラス遠征
 Edicts.SurpriseWar.Name,奇襲宣戦

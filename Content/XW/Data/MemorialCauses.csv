@@ -47,3 +47,5 @@ Retire,Petition,No,0,0,Routine,No,No,Case.Personnel,Ask.Plead,Person,
 GraftLead,Impeach,No,0,20,Impeach,No,No,Case.Audit,Ask.Accuse,Person,
 PressureFollowup,Request,No,0,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
 WonderOpen,Request,No,0,0,Routine,No,No,Case.Learning,Ask.Decide,None,
+# 袭爵（Q-147，用户 11-11）：世袭的封君死了，犹格之国由他最年长的成年子女递一卷，王准（准袭爵，不占次数）或改立（改立袭爵，占一道）
+PeerSuccession,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Person,

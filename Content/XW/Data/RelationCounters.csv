@@ -19,6 +19,7 @@ ConsulYears,Person,Civilization
 Arrears,Person,City
 Remission,City,Civilization
 PeerRank,Person,Organization
+Hereditary,Person,Organization
 LoverYears,Person,Person
 ComradeYears,Person,Person
 Fling,Person,Person

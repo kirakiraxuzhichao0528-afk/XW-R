@@ -1040,6 +1040,7 @@ RelationCounters.FavorOwed.Name,欠的人情
 RelationCounters.Arrears.Name,欠饷
 RelationCounters.Remission.Name,减免
 RelationCounters.PeerRank.Name,爵位
+RelationCounters.Hereditary.Name,世袭
 RelationCounters.PromiseRest.Name,许下的承诺
 RelationCounters.RestPromised.Name,许他事后回城休养
 RelationCounters.RestLeft.Name,休养还剩几年
@@ -1068,6 +1069,8 @@ Edicts.Amnesty.Name,大赦
 Edicts.Celebrate.Name,庆功
 Edicts.ChangeEra.Name,立新纪年
 Edicts.DeclareWar.Name,宣战
+Edicts.ReassignFief.Name,改立袭爵
+Edicts.ConfirmFiefHeir.Name,准袭爵
 Edicts.GodWar.Name,神战
 Edicts.ShubExpedition.Name,远征莎布
 Edicts.SurpriseWar.Name,突袭

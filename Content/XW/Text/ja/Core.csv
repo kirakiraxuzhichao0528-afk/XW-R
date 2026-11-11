@@ -757,3 +757,5 @@ Command.SummonNotNow,臨世の外では突発の案件に関わる者しか召�
 Report.Sudden,突発：{Kind}　{Subject}
 Report.Volcano,{City}の火山見張り塔より：近くの火山が活発化、噴火のおそれ
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
+# 襲爵（Q-147）
+Command.EdictCannotInherit,この城は襲爵待ちの封地でないか、この者は継げません

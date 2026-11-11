@@ -683,6 +683,20 @@ namespace
 			TrySubmit(World, MoveTemp(D));
 			break;
 		}
+		case EWorldEventKind::FiefVacant:   // 袭爵（袭爵与封地上限，用户 11-11）：世袭的封君死了，最年长的成年子女递一卷，准了他袭爵
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Other)) { break; }
+			FDraft D;
+			D.Cause = TEXT("PeerSuccession");
+			D.Author = Event.Other;
+			D.Subject = Event.Other;
+			D.bNoLie = true;
+			D.Proposal = EdictProposal(TEXT("ConfirmFiefHeir"), Event.Other);
+			D.Proposal.TargetCity = Event.City;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+			break;
+		}
 		case EWorldEventKind::ExploreFound:   // 神迹可闯：本国发现了一处探索点，管探索的（没有就首辅）请示派不派人
 		{
 			if (Event.Civ != Civ) { break; }

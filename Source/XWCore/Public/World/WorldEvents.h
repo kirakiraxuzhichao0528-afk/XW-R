@@ -121,6 +121,7 @@ enum class EWorldEventKind : uint8
 	Born,               // 生了孩子：Person 孩子，Other 母亲，City 生在哪座城（神的专属区域「深潮圣所」听它，神的专属区域）
 	Unsealed,           // 主角的禁制解开：Person 主角，Id 给的那条神赐（2.0 落地 B1-5；众神时代 B9 读）
 	OfficialRetired,    // 官员告老：Person、Civ（2.0 落地 B7-3）
+	FiefVacant,         // 世袭的封地待袭（袭爵与封地上限，用户 11-11）：Person 死了的封君，Other 最年长的成年子女，City 封地主城，Civ；犹格之国等王在临世里准或改立
 	Num
 };
 

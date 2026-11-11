@@ -915,3 +915,6 @@ Command.SummonNotNow,临世之外只能召见和突发的案有关的人
 Report.Sudden,突发：{Kind}　{Subject}
 Report.Volcano,{City}的火山瞭望塔报：附近的火山活跃了，可能要喷
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
+# 袭爵（Q-147）
+Memo.PeerSuccession.Said,{Speaker}请示：家父过世，求王准他承袭{City}的封地。
+Command.EdictCannotInherit,这座城不是待袭的封地，或他不能承袭
