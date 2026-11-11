@@ -1,5 +1,5 @@
 {
- "Name": "l5d-1 落叶之地（第一版落地 L5d；2.0 落地 B2-5 起不再「探完再落」，改成理性之树每年落）：类型看地形——平原平地是草海叶环、森林是林间叶冢、沙漠是沙海遗叶、丘陵是崖巢落叶。甲城旁放一处草海叶环（难度 1）出图，甲探带图站上去，掷骰固定成能过：同一年先找到入口再挖到（2.0 落地 B6-11 一年两判），开出安抚物进首都库，这一处没了、不再落；再在丘陵放一处崖巢落叶，掷骰固定成没过：找不到入口，图留着、这一处还在；第二年掷成能过，挖到，这一处没了；最后理性之树当场落一批：6 处，每处的难度都照它离树几格那一圈；理性守恒",
+ "Name": "l5d-1 落叶之地（第一版落地 L5d；2.0 落地 B2-5 起不再「探完再落」，改成理性之树每年落）：类型看地形——平原平地是草海叶环、森林是林间叶冢、沙漠是沙海遗叶、丘陵是崖巢落叶。甲城旁放一处草海叶环（难度 1）出图，甲探带图站上去，掷骰固定成能过：同一年先找到入口再挖到（2.0 落地 B6-11 一年两判），开出安抚物进首都库，这一处没了、不再落；再在丘陵放一处崖巢落叶，掷骰固定成没过：找不到入口，图留着、这一处还在；第二年掷成能过，挖到，这一处没了；最后理性之树当场落一批：18 处（Q-151 占位），每处的难度都照它离树几格那一圈；理性守恒",
  "Systems": ["AGENT.Exploration", "AGENT.Appeasement"],
  "Civs": 2,
  "Cities": [
@@ -32,7 +32,7 @@
   { "Do": "Explore", "Who": "甲探", "Map": "图1" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 4 },
   { "Check": "LeafPlaces", "Count": 0 },
 
   { "Do": "LeafSite", "City": "甲城", "Tile": [ 8, 8 ], "Difficulty": 1, "Map": "图2" },
@@ -42,15 +42,15 @@
   { "Do": "Explore", "Who": "甲探", "Map": "图2" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 4 },
   { "Check": "LeafPlaces", "Count": 1 },
   { "Do": "ExploreRoll", "Value": 0.0 },
   { "Do": "Explore", "Who": "甲探", "Map": "图2" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 4 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 8 },
   { "Check": "LeafPlaces", "Count": 0 },
   { "Do": "LeafDrop" },
-  { "Check": "LeafPlaces", "Count": 6, "Rings": true },
+  { "Check": "LeafPlaces", "Count": 18, "Rings": true },
   { "Check": "Conservation" }
  ]
 }

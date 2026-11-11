@@ -36,7 +36,7 @@
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
-  {"Check": "VaultAppeasements", "Civ": 0, "Is": 2},
+  {"Check": "VaultAppeasements", "Civ": 0, "Is": 4},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Check": "LogHas", "Verb": "EnterCity", "Source": "Rule", "Ok": true},

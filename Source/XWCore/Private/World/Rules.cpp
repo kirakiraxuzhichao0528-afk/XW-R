@@ -4131,7 +4131,7 @@ namespace
 	bool NeedsService(const FXWWorld& World, FPersonHandle H);
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock);
 
-	/** 侍奉（晋升补给，第一版落地 L8c6-5）：这座城里只差侍奉的人，凑得齐安抚物的先（市民名单序）；王、城主、手上有工作或差事的不算 */
+	/** 侍奉（晋升补给，第一版落地 L8c6-5）：这座城里只差侍奉的人，凑得齐安抚物的先（市民名单序）；王、城主、外派或办差事的不算；在别的楼当专家的也算（挪过来，2.0 落地 B10） */
 	FPersonHandle FindServant(const FXWWorld& World, const FCity& City, FPersonHandle King, const TSet<FPersonHandle>& Skip)
 	{
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(City.Civilization);
@@ -4143,7 +4143,9 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || Skip.Contains(H) || P->bPostLocked || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
-			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || World.Errands.Walks.Contains(H) || XWErrands::IsBusy(World, H) || !NeedsService(World, H)) { continue; }
+			// 在别的楼当专家的也挑，挪去圣堂（2.0 落地 B10：信徒多半已在别的楼当专家，原来一律跳过，圣堂岗让凡人坐着、信徒攒不上侍奉）；已在侍奉楼里的不挑
+			if (const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H); Post.IsSet() && IsServePost(World, Post)) { continue; }
+			if (World.Errands.Walks.Contains(H) || XWErrands::IsBusy(World, H) || !NeedsService(World, H)) { continue; }
 			if (XWAIDecisions::GetGoal(World, H) == TEXT("AimFaith") || PickPromotionItems(World, H, *P, Stock).Num() > 0) { return H; }   // 敬神的先（L8c6-7）
 			if (!Fallback.IsSet()) { Fallback = H; }
 		}
@@ -5255,6 +5257,8 @@ namespace
 			}
 		}
 		if (Offers.Num() == 0) { return; }
+		// 对得上「途径 × 这一阶」配方的报价下标（升序，挑法不变）：一组只筛一次（2.0 落地 B10：叶子放大成占位以后集市上几百件，每人逐件筛占「晋升买叶子」大半）
+		TMap<TPair<FName, int32>, TArray<int32>> FitByGroup;
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -5264,18 +5268,29 @@ namespace
 			const FName Pathway = World.GetPathwayOf(H);
 			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 			if (Pathway.IsNone() || !Cost) { continue; }
-			bool bAny = false;   // 先用便宜的检查筛：买得起、对得上他这一阶的配方
-			for (const FOffer& O : Offers)
+			const TPair<FName, int32> GroupKey(Pathway, (int32)P->Rank);
+			if (!FitByGroup.Contains(GroupKey))
 			{
-				const FItemInstance* It = World.Items.Find(O.Item);
-				if (It && O.Price <= Gold && XWSequence::FitsPromotion(Pathway, *Cost, *It)) { bAny = true; break; }
+				TArray<int32>& Fill = FitByGroup.Add(GroupKey);
+				for (int32 I = 0; I < Offers.Num(); ++I)
+				{
+					const FItemInstance* It = World.Items.Find(Offers[I].Item);
+					if (It && XWSequence::FitsPromotion(Pathway, *Cost, *It)) { Fill.Add(I); }
+				}
+			}
+			const TArray<int32>& Group = FitByGroup[GroupKey];
+			bool bAny = false;   // 先用便宜的检查筛：买得起、对得上他这一阶的配方
+			for (int32 I : Group)
+			{
+				if (World.Items.Find(Offers[I].Item) && Offers[I].Price <= Gold) { bAny = true; break; }
 			}
 			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
 			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
-			for (const FOffer& O : Offers)
+			for (int32 I : Group)
 			{
+				const FOffer& O = Offers[I];
 				const FItemInstance* It = World.Items.Find(O.Item);
-				if (!It || O.Price > Gold || !XWSequence::FitsPromotion(Pathway, *Cost, *It) || XWItems::IsAvailableTo(World, O.Item, H)) { continue; }
+				if (!It || O.Price > Gold || XWItems::IsAvailableTo(World, O.Item, H)) { continue; }
 				if (!XWMarket::CheckBuy(World, H, O.Item).bOk) { continue; }
 				Fits.Add(&O);
 			}

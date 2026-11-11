@@ -83,6 +83,7 @@ XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,RestBroken
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Love,Honeytrap
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Mediated,Mediated
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Respect,EdictPressure
+XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Respect,ExecutedPeer
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Trust,RestBroken
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Trust,Trust
 XWCore/Private/World/EdictActions.cpp,XWNetwork::AddCount,PromiseRest,PromiseRest
@@ -185,6 +186,7 @@ XWCore/Private/World/Offices.cpp,XWNetwork::Add,Hatred,Hatred
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,FirstOffice,FirstOffice
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,?,
+XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Attainted,Attainted
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Enfeoffed,Enfeoffed
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,HeirNamed,HeirNamed
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,Inherited,Inherited
