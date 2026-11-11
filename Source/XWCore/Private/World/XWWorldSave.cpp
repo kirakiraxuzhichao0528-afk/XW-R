@@ -114,6 +114,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << ReasonPool;
 	Mark(TEXT("Items"));
 	Ar << Items;
+	if (Ar.IsLoading()) { XWItems::TouchPlacement(); }   // 按城库存的缓存作废（2.0 落地 B10）
 	Mark(TEXT("Holdings"));   // 持有的账（第一版落地 L1a）—— 135 → 136
 	XWHoldings::Serialize(Ar, Holdings);
 	Mark(TEXT("Errands"));   // 差事（第一版落地 L1b）—— 136 → 137

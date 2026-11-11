@@ -126,6 +126,7 @@ void FXWWorld::Reset()
 	NextNestTurn = INDEX_NONE;
 	Effects.Reset();
 	Items.Reset();
+	XWItems::TouchPlacement();   // 按城库存的缓存作废（2.0 落地 B10）
 	TurnManager.Reset();
 	Occupancy.Reset();
 	Knowledge.Reset();

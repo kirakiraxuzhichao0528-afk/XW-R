@@ -4308,20 +4308,26 @@ namespace
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock)
 	{
 		TArray<FItemHandle> Out;
+		const FName Pathway = World.GetPathwayOf(H);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
+		if (Pathway.IsNone() || !Cost) { return Out; }
 		TArray<FItemHandle> Stock;   // 先用自己身上带的，再用首都国库的（补完 C3b-0）
 		XWItems::GetHeldBy(World, H, Stock);
 		Stock.Sort();
 		Stock.Append(SharedStock);
-		const FName Pathway = World.GetPathwayOf(H);
-		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
-		if (Pathway.IsNone() || !Cost) { return Out; }
+		// 先筛掉用不上的再按档排（2.0 落地 B10 性能：首都库存上千件时整份排序太慢）；稳定排序，筛掉的本来就跳过，挑出来的不变
+		Stock.RemoveAll([&World, &Pathway, Cost](FItemHandle I)
+		{
+			const FItemInstance* It = World.Items.Find(I);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			return !Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, *Cost, *It);
+		});
 		TSet<FName> Used;
 		for (FItemHandle I : LowestTierFirst(World, Stock))   // 先挑低档，省着高档（L9c-1c）；同一档里照旧先用自己身上带的
 		{
 			if (Out.Num() >= Cost->Count) { break; }
 			const FItemInstance* It = World.Items.Find(I);
-			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, *Cost, *It) || Used.Contains(It->DefId)) { continue; }
+			if (Used.Contains(It->DefId)) { continue; }
 			Used.Add(It->DefId);
 			Out.Add(I);
 		}
@@ -5223,6 +5229,27 @@ namespace
 	 * 集市接需求（L9c T4）：自己晋升用得上的安抚物（加上就凑得齐），集市上的价 ≤ 估价 × 「自己晋升」倍数、自己的钱够就买；
 	 * 换装那一条照旧在「穿装备」那片叶子里
 	 */
+	/** 首都库存里对得上「这条途径 × 这一阶配方」的安抚物（句柄序）；按道具摆放的版本缓存（2.0 落地 B10 性能） */
+	TArray<FItemHandle> CapitalBucket(const FXWWorld& World, FCivilizationHandle Civ, FName Pathway, const FSequencePromotionDef& Cost)
+	{
+		struct FBucketCache { const FXWWorld* World = nullptr; uint32 Version = 0; TMap<TTuple<FCivilizationHandle, FName, const FSequencePromotionDef*>, TArray<FItemHandle>> Buckets; };
+		static FBucketCache Cache;
+		if (Cache.World != &World || Cache.Version != XWItems::GetPlacementVersion()) { Cache.World = &World; Cache.Version = XWItems::GetPlacementVersion(); Cache.Buckets.Reset(); }
+		const TTuple<FCivilizationHandle, FName, const FSequencePromotionDef*> Key(Civ, Pathway, &Cost);
+		if (const TArray<FItemHandle>* Hit = Cache.Buckets.Find(Key)) { return *Hit; }
+		TArray<FItemHandle> Out;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(Civ), Out);
+		Out.Sort();
+		Out.RemoveAll([&World, &Pathway, &Cost](FItemHandle I)
+		{
+			const FItemInstance* It = World.Items.Find(I);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			return !Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, Cost, *It);
+		});
+		Cache.Buckets.Add(Key, Out);
+		return Out;
+	}
+
 	void BuyForPromotion(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		XW_DIAG_SCOPE("Trade: BuyForPromotion");   // 性能取样（L9c 货物流通收拢）
@@ -5305,9 +5332,8 @@ namespace
 			};
 			bool bBought = false;
 			// 首都国库每人只整理一次；「已经凑得齐」也只判一次（PromotesIfAdded 前面那几关调用方都查过了，性能，L9c b50m 第 400 回合这片 4.7 秒）
-			TArray<FItemHandle> Base;
-			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Base);
-			Base.Sort();
+			// 只留对得上他这一阶配方的那一桶（途径 × 这一阶，2.0 落地 B10 性能）：晋升挑件本来就跳过别的，挑出来的不变
+			TArray<FItemHandle> Base = CapitalBucket(World, P->Civilization, Pathway, *Cost);
 			const bool bAlready = Fits.Num() > 0 && PickPromotionItems(World, H, *P, Base).Num() > 0;
 			// 加上一件凑不凑得齐只看它的种类与档（挑法按档排、同种只用一件、新加的排在同档最后），同种同档只算一次
 			TMap<TPair<FName, int32>, bool> AddedFits;

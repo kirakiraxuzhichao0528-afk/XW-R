@@ -119,6 +119,13 @@ namespace XWItems
 	XWCORE_API void GetStoredIn(const FXWWorld& World, FCityHandle City,
 		TArray<FItemHandle>& Out);
 
+	/**
+	 * 道具摆放的版本（2.0 落地 B10 性能）：造、毁、挪、世界重置、读档都 +1。按城的库存（`GetStoredIn`）按它缓存，
+	 * 叶子溢出以后首都库存上千件、每次逐件扫全世界的道具太慢；结果和现扫一样（注册表槽位序）
+	 */
+	XWCORE_API uint32 GetPlacementVersion();
+	XWCORE_API void TouchPlacement();
+
 	/** 带在他身上的（个人持有，补完 C3b-0） */
 	XWCORE_API void GetHeldBy(const FXWWorld& World, FPersonHandle Who,
 		TArray<FItemHandle>& Out);

@@ -14,6 +14,14 @@
 namespace XWItems
 {
 
+namespace
+{
+	uint32& PlacementVersion() { static uint32 V = 1; return V; }
+}
+
+uint32 GetPlacementVersion() { return PlacementVersion(); }
+void TouchPlacement() { ++PlacementVersion(); }
+
 // ---------------------------------------------------------------------------
 // ⭐ 造与毁
 // ---------------------------------------------------------------------------
@@ -36,6 +44,7 @@ FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 	Instance.DefId = DefId;
 	Instance.Where = Where;
 
+	TouchPlacement();
 	return World.Items.Add(MoveTemp(Instance));
 }
 
@@ -44,6 +53,7 @@ FItemHandle PlaceInstance(FXWWorld& World, FItemInstance&& Instance,
 	const FItemLocation& Where)
 {
 	Instance.Where = Where;
+	TouchPlacement();
 	return World.Items.Add(MoveTemp(Instance));
 }
 
@@ -62,6 +72,7 @@ bool Destroy(FXWWorld& World, FItemHandle Handle)
 		Item->StoredReason = 0.0f;
 	}
 
+	TouchPlacement();
 	return World.Items.Remove(Handle);
 }
 
@@ -146,6 +157,7 @@ bool MoveTo(FXWWorld& World, FItemHandle Handle, const FItemLocation& To)
 	if (!Item) { return false; }
 
 	Item->Where = To;
+	TouchPlacement();
 	if (To.Place == EItemPlace::Held) { Item->Owner = To.Person; }   // 主人跟着位置走；穿上时不动（补完 C3b-0）
 	else if (To.Place != EItemPlace::Equipped) { Item->Owner = FPersonHandle(); }
 	return true;
@@ -178,7 +190,13 @@ void GetContainedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle
 
 void GetStoredIn(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
+	// 按摆放版本缓存（2.0 落地 B10 性能）：版本或世界一变就整份作废，结果和现扫一样
+	struct FStoredCache { const FXWWorld* World = nullptr; uint32 Version = 0; TMap<FCityHandle, TArray<FItemHandle>> ByCity; };
+	static FStoredCache Cache;
+	if (Cache.World != &World || Cache.Version != PlacementVersion()) { Cache.World = &World; Cache.Version = PlacementVersion(); Cache.ByCity.Reset(); }
+	if (const TArray<FItemHandle>* Hit = Cache.ByCity.Find(City)) { Out = *Hit; return; }
 	GetAt(World, FItemLocation::InCity(City), Out);
+	Cache.ByCity.Add(City, Out);
 }
 
 void GetHeldBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
