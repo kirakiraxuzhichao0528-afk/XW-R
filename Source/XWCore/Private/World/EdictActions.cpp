@@ -3,7 +3,6 @@
 // 敕令的检查、执行与结算（第一版落地 L3b；表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
-#include "World/CourtDay.h"
 #include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
@@ -227,7 +226,7 @@ namespace
 		if (!Def.Status.IsNone()) { return FailText(TEXT("EdictPending"), XWText::Fmt(TEXT("Command.EdictPending"), TEXT("Step"), FText::FromName(Def.Status))); }
 		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（2.0 落地 C1-6；用户 11-08：临世之间不能下敕令）
 		{
-			if (!XWCourtDay::IsInCourt(World)) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }
+			if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }   // 直接读世界的临世一段（敕令 L3 不往上调临世 L5）
 			if (World.Court.EdictsUsed >= Params().CourtUses) { return Fail(TEXT("EdictUsesOut"), TEXT("Command.EdictUsesOut")); }
 		}
 		if (!IsUnlocked(World, Civ, Def)) { return Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); }

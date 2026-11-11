@@ -138,11 +138,11 @@ namespace XWOracles
 	XWCORE_API void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out);
 	/** 一张牌现在算数的项（带的花色里办得到的） */
 	XWCORE_API void GetCardItems(const FXWWorld& World, const FOracleCard& Card, TArray<const FOracleItemDef*>& Out);
-	/** 临世开时：过了期限的牌到期，再抽一张 */
+	/** 临世开时（临世那边调）：过了期限的牌到期，再抽一张 */
 	XWCORE_API void OnCourtOpened(FXWWorld& World);
 	/** 换牌（一次临世一次）：这次抽的牌放回去重抽，期限不变 */
 	XWCORE_API bool CanSwap(const FXWWorld& World, FString* OutWhy = nullptr);
 	XWCORE_API void Swap(FXWWorld& World);
-	/** 一卷案处理了（呈报那边登记来）：对得上「Case:」的项就消卡 */
+	/** 一卷案处理了（呈报结案时调）：对得上「Case:」的项就消卡 */
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 }

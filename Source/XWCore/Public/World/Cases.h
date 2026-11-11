@@ -82,9 +82,6 @@ namespace XWCases
 	/** 负责人照自己的心思办这一卷（指令层登记：要下提议里的那道令） */
 	using FOwnerDecider = void (*)(FXWWorld& World, int32 Thread);
 	XWCORE_API void SetOwnerDecider(FOwnerDecider Decider);
-	/** 结案时要通知的（神谕牌听「这样处理了一卷」，C1-8）：Cause 是这卷第一本奏章的事由 */
-	using FCloseListener = void (*)(FXWWorld& World, FName Cause, FName Action);
-	XWCORE_API void SetCloseListener(FCloseListener Listener);
 	/** 临世结束：还开着的案按诉求走默认走向 */
 	XWCORE_API void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ);
 

@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "World/Cases.h"
+#include "World/Oracles.h"
 #include "World/Institutions.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
@@ -43,7 +44,6 @@ namespace
 	FXWTextRefreshRegistrar GText([]() { for (FCourtSegmentDef& D : Rows()) { D.DisplayName = XWData::Text(TEXT("CourtSegments"), D.Id.ToString(), TEXT("Name")); } });
 
 	FCivilizationHandle PlayerCiv(const FXWWorld& World) { return XWYogStart::FindYogCivilization(World); }
-	TArray<XWCourtDay::FOpenListener>& OpenListeners() { static TArray<XWCourtDay::FOpenListener> A; return A; }
 }
 
 FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn)
@@ -111,13 +111,8 @@ void Open(FXWWorld& World)
 	World.Court.EdictsUsed = 0;
 	World.Court.SummonsUsed = 0;
 	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册（C1-4）
-	for (FOpenListener L : OpenListeners()) { L(World); }   // 神谕抽牌（C1-8）
+	XWOracles::OnCourtOpened(World);   // 神谕抽牌（C1-8）
 	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d opens (turn %d)"), World.Court.CourtNo, World.GetCurrentTurn());
-}
-
-void AddOpenListener(FOpenListener Listener)
-{
-	OpenListeners().AddUnique(Listener);
 }
 
 bool Next(FXWWorld& World)

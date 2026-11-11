@@ -6,8 +6,6 @@
 #include "World/Holdings.h"
 #include "World/DivinityFlow.h"
 #include "World/YogStart.h"
-#include "World/CourtDay.h"
-#include "World/Cases.h"
 #include "World/Edicts.h"
 #include "Core/XWDiag.h"
 #include "Core/XWParams.h"
@@ -403,14 +401,7 @@ namespace
 		TryFulfil(World, [&Key](const FString& D) { return D == Key || D.StartsWith(Key + TEXT("@")); });   // 「@限定」先不判（C1-8 自定的分叉）
 	}
 	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
-	struct FOracleCourtRegistrar
-	{
-		FOracleCourtRegistrar()
-		{
-			XWCourtDay::AddOpenListener(&XWOracles::OnCourtOpened);
-			XWCases::SetCloseListener(&XWOracles::OnCaseHandled);
-		}
-	} GOracleCourt;
+
 }
 
 const TArray<FOracleItemDef>& GetItems()
@@ -440,7 +431,7 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 		{
 			FString Act;
 			D.Split(TEXT("@"), nullptr, &Act);
-			if (XWCases::FindAction(FName(*Act))) { return true; }
+			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）；城破的怀柔这类不是案的处理，算办不到
 		}
 	}
 	return false;   // 段、权能、世界的事、事件：C1-7、C1-9、C2 接上之前算办不到
@@ -487,7 +478,7 @@ void OnCourtOpened(FXWWorld& World)
 bool CanSwap(const FXWWorld& World, FString* OutWhy)
 {
 	const FOracleCard* Card = World.Oracles.Cards.Num() > 0 ? &World.Oracles.Cards.Last() : nullptr;
-	const bool bOk = XWCourtDay::IsInCourt(World) && Card && Card->Status == EOracleCardStatus::Active && Card->Court == World.Court.CourtNo && !Card->bSwapped;
+	const bool bOk = World.Court.Segment != INDEX_NONE && Card && Card->Status == EOracleCardStatus::Active && Card->Court == World.Court.CourtNo && !Card->bSwapped;
 	if (!bOk && OutWhy) { *OutWhy = XWText::Str(TEXT("Command.OracleNoSwap")); }
 	return bOk;
 }
