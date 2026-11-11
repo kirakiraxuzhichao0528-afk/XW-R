@@ -81,7 +81,7 @@ namespace
 			for (const FString& H : Hides)
 			{
 				if (H == TEXT("Decor")) { R.bHidesDecor = true; continue; }
-				if (H != TEXT("Base") && !XWBuilding::Find(FName(*H))) { OutErrors.Add(T.Where(Row, TEXT("Hides")) + TEXT(" no such building: ") + H); continue; }
+				if (H != TEXT("Base") && H != TEXT("CityBody") && !XWBuilding::Find(FName(*H))) { OutErrors.Add(T.Where(Row, TEXT("Hides")) + TEXT(" no such building: ") + H); continue; }
 				R.Hides.Add(FName(*H));
 			}
 			if (!ParseInt(Row, TierCol, TEXT("Tier"), R.Tier) || !ParseInt(Row, OnTierCol, TEXT("OnTier"), R.OnTier)) { continue; }

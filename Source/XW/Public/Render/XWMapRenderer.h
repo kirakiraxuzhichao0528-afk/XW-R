@@ -230,6 +230,12 @@ public:
 	/** 丘陵 / 山脉在画面上额外加多高（平地 0） */
 	float PixelReliefLift(EElevationType Elevation) const;
 
+	/** 这一格在画面上额外加多高：同 PixelReliefLift，火山格交给整座火山模型时是 0（C3-9） */
+	float TileReliefLift(const FTile& Tile) const;
+
+	/** `MapModels.csv` 有 `Landmark,Volcano`：火山格的山体由模型给，地形不加高、不撒火山口（建图时定，C3-9） */
+	bool bVolcanoByModel = false;
+
 	/**
 	 * 画面曝光补偿（低模地图美术 M-3a，2026-10-19）：挂在常开的「画面」后处理组件上（`LookPostComponent`，优先级 90，
 	 * 盖过观感关卡里的曝光补偿）。依据：像素路线时远景平均亮度 230 / 255、六成近纯白，用户看着「糊」。

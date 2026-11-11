@@ -5,6 +5,8 @@
 #include "World/ResourceTypes.h"
 #include "World/BuildingTiles.h"
 #include "World/Adam.h"
+#include "World/OuterGods.h"
+#include "World/Disasters.h"
 #include "World/LandmarkTypes.h"
 
 #include "Hex/HexGrid.h"
@@ -234,6 +236,13 @@ void AXWMapRenderer::ApplyLook()
 	LookPostComponent->Settings.AutoExposureBias = Override < 50.0f ? Override : ExposureBias;
 	LookPostComponent->bEnabled = true;
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Look: exposure %.2f"), LookPostComponent->Settings.AutoExposureBias);
+}
+
+float AXWMapRenderer::TileReliefLift(const FTile& Tile) const
+{
+	// 火山格的山体由整座火山模型给（C3-9，用户 2026-11-12 定甲）：地形不加高
+	if (bVolcanoByModel && Tile.Feature == EFeatureType::Volcano) { return 0.0f; }
+	return PixelReliefLift(Tile.Elevation);
 }
 
 float AXWMapRenderer::PixelReliefLift(EElevationType Elevation) const
@@ -985,7 +994,8 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 	for (auto& Pair : KayKitLayers)
 	{
 		if (Pair.Value && (Pair.Key.ToString().StartsWith(TEXT("City_")) || Pair.Key.ToString().StartsWith(TEXT("District_"))
-			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_")) || Pair.Key.ToString().StartsWith(TEXT("Construction_"))))
+			|| Pair.Key.ToString().StartsWith(TEXT("Improvement_")) || Pair.Key.ToString().StartsWith(TEXT("Construction_"))
+			|| Pair.Key.ToString().StartsWith(TEXT("Landmark_"))))
 		{
 			Pair.Value->ClearInstances();
 		}
@@ -1153,6 +1163,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			return nullptr;
 		};
 		const FXWMapModelRow* PathRow = XWMapModels::Find(TEXT("Path"), FName(TEXT("Default")));
+		TSet<int32> CoveredTiles;   // 摆了神的地形底座、或自带地形的改良（火山口矿……）的格：不再摆火山（C3-9）
 
 		// 一格一栋（2.0 落地 B5；画风重做 G-5 起一格一座主体）：城心画内城主体（人口档）+ 平台基 + 首都的王座；每格楼按它这条线、这一级挑主体
 		auto PlacePaths = [&](int32 Tile, FCivilizationHandle Civ, const TCHAR* Prefix, bool bVisible)
@@ -1182,20 +1193,22 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				{
 					if (OwnerCity->GetPopulation() >= CityTierPopulation[I]) { PopTier = I + 1; }
 				}
-				if (const FXWMapModelRow* Body = CityBodyFor(Tile, PopTier))
+				// 王座是首都本身（不占格）：照人口档挑那一行；那一行 Hides 写了 CityBody / Base 就不画内城主体 / 平台基（C3-9：首都城心整格只画王座之间，用户 2026-11-12 定甲）
+				const FXWMapModelRow* PalaceRow = OwnerCity->bIsCapital ? XWMapModels::FindBuilding(XWBuildingTiles::GetPalaceId(), PopTier) : nullptr;
+				if (PalaceRow && PalaceRow->Models.Num() == 0) { PalaceRow = nullptr; }
+				const bool bHideBody = PalaceRow && PalaceRow->Hides.Contains(FName(TEXT("CityBody")));
+				const bool bHideBase = PalaceRow && PalaceRow->Hides.Contains(FName(TEXT("Base")));
+				if (const FXWMapModelRow* Body = bHideBody ? nullptr : CityBodyFor(Tile, PopTier))
 				{
 					PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
 				}
-				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("Base"), FName(TEXT("CityCenter"))))
+				if (const FXWMapModelRow* BaseRow = bHideBase ? nullptr : XWMapModels::Find(TEXT("Base"), FName(TEXT("CityCenter"))))
 				{
 					PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
 				}
-				if (OwnerCity->bIsCapital)   // 王座是首都本身（不占格）：照人口档挑那一行
+				if (PalaceRow)
 				{
-					if (const FXWMapModelRow* Row = XWMapModels::FindBuilding(XWBuildingTiles::GetPalaceId(), PopTier); Row && Row->Models.Num() > 0)
-					{
-						PlaceMesh(Row->Model, Tile, FVector2D(Row->OffsetX, Row->OffsetY), Row->Yaw, Row->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
-					}
+					PlaceMesh(PalaceRow->Model, Tile, FVector2D(PalaceRow->OffsetX, PalaceRow->OffsetY), PalaceRow->Yaw, PalaceRow->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
 				}
 				PlacePaths(Tile, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
 			}
@@ -1221,7 +1234,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			{
 				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("HomeBase"), Site->Look))
 				{
-					if (PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible)) { BodyLift = BaseRow->Lift; }
+					if (PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible)) { BodyLift = BaseRow->Lift; CoveredTiles.Add(Tile); }
 				}
 				else { WarnOnce(Site->Look.ToString(), TEXT("no HomeBase row")); }
 			}
@@ -1252,7 +1265,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FXWMapModelRow* ByLook = Site && !Site->Look.IsNone() ? XWMapModels::Find(TEXT("Improvement"), FName(*(Def->Id.ToString() + TEXT("@") + Site->Look.ToString()))) : nullptr;
 			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : ByLook ? ByLook : ByResource ? ByResource : XWMapModels::Find(TEXT("Improvement"), Def->Id);
 			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
-			if (Row->bHidesDecor) { HideDecorOnTile(TileIndex); }   // 模型自带树、山（林下田、火山口矿……）
+			if (Row->bHidesDecor) { HideDecorOnTile(TileIndex); CoveredTiles.Add(TileIndex); }   // 模型自带树、山（林下田、火山口矿……）；火山口矿自带火山，这一格不再摆火山
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}
 
@@ -1271,14 +1284,28 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			}
 		}
 
-		// 亚当的囚笼（C3-9）：亚当还关着时摆在树根中心（`XWAdam::FindTreeRootTile`），救出来就撤
-		if (XWAdam::IsCaged(InWorld))
+		// 地图上单独的几件（C3-9，`MapModels.csv` 的 Landmark 行）：不随区域层开关隐藏，每次刷新按世界状态重摆
+		auto PlaceLandmark = [&](const TCHAR* Id, int32 TileIndex) -> bool
 		{
-			const int32 RootTile = XWAdam::FindTreeRootTile(InWorld);
-			if (const FXWMapModelRow* Cage = XWMapModels::Find(TEXT("Landmark"), FName(TEXT("AdamCage"))); Cage && RootTile != INDEX_NONE)
+			const FXWMapModelRow* Row = XWMapModels::Find(TEXT("Landmark"), FName(Id));
+			if (!Row || !MapRef.GetMainGrid().IsValidIndex(TileIndex)) { return false; }
+			if (Row->bHidesDecor) { HideDecorOnTile(TileIndex); }
+			return PlaceMesh(Row->Model, TileIndex, FVector2D::ZeroVector, Row->Yaw, Row->Scale, FCivilizationHandle(), TEXT("Landmark_"), true, Row->Lift);
+		};
+		// 树根浮空地块：7 格一组，原点在树根中心那一格的顶面（建图时树根几格的地形已画回周围地面的高度）
+		PlaceLandmark(TEXT("RootIsland"), InWorld.GetGenResult().TreeCenterTile);
+		// 亚当的囚笼：亚当还关着时摆在树根中心（`XWAdam::FindTreeRootTile`），救出来就撤
+		if (XWAdam::IsCaged(InWorld)) { PlaceLandmark(TEXT("AdamCage"), XWAdam::FindTreeRootTile(InWorld)); }
+		// 外神落地的征兆：征兆那几年画在挑好的落地格上（`XWOuterGods::GetOmenTile`），落地就撤
+		PlaceLandmark(TEXT("Omen"), XWOuterGods::GetOmenTile(InWorld));
+		// 火山：整座模型（自带山体），在 `ActiveVolcanoes` 里的用活跃那件；楼格、城心、构筑神迹、摆了底座或自带火山的改良的格不摆
+		if (bVolcanoByModel)
+		{
+			for (int32 TileIndex = 0; TileIndex < MapRef.GetMainGrid().GetTileCount(); ++TileIndex)
 			{
-				if (Cage->bHidesDecor) { HideDecorOnTile(RootTile); }
-				PlaceMesh(Cage->Model, RootTile, FVector2D::ZeroVector, Cage->Yaw, Cage->Scale, FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible, Cage->Lift);
+				if (MapRef.GetTile(TileIndex).Feature != EFeatureType::Volcano || CoveredTiles.Contains(TileIndex)) { continue; }
+				if (InWorld.GetDistricts().HasDistrictAt(TileIndex) || InWorld.IsCityCenter(TileIndex) || MapRef.GetConstructedWonders().Contains(TileIndex)) { continue; }
+				if (!(XWDisasters::IsVolcanoActive(InWorld, TileIndex) && PlaceLandmark(TEXT("VolcanoActive"), TileIndex))) { PlaceLandmark(TEXT("Volcano"), TileIndex); }
 			}
 		}
 
@@ -2202,6 +2229,29 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			SlopeDirs.Add(Index, static_cast<EHexDirection>(Terrace.SlopeDir));
 		}
 	}
+	bVolcanoByModel = XWMapModels::Find(TEXT("Landmark"), FName(TEXT("Volcano"))) != nullptr;
+
+	// 树根浮空（C3-9，用户 2026-11-12 定甲）：表里有 `Landmark,RootIsland`，树根几格的地形画回周围地面的高度（树根外一圈陆地最高那层），
+	// 浮空地块整件摆在抬高后的顶面上（RefreshMarkers）；顶面缓存、站位照旧取模拟层抬高的那层，人和囚笼还站在浮空地块上
+	TMap<int32, int32> RootLiftedTier;
+	if (XWMapModels::Find(TEXT("Landmark"), FName(TEXT("RootIsland"))) && Result.TreeRootTiles.Num() > 0)
+	{
+		int32 GroundTier = 0;
+		for (int32 T : Result.TreeRootTiles)
+		{
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+				if (Nb != INDEX_NONE && !Result.TreeRootTiles.Contains(Nb) && Tiers[Nb] >= 0) { GroundTier = FMath::Max(GroundTier, Tiers[Nb]); }
+			}
+		}
+		for (int32 T : Result.TreeRootTiles)
+		{
+			if (!Tiers.IsValidIndex(T) || Tiers[T] < 0) { continue; }
+			RootLiftedTier.Add(T, Tiers[T]);
+			Tiers[T] = GroundTier;
+		}
+	}
 
 	auto TierTopZ = [&](int32 Tier) -> float
 	{
@@ -2304,13 +2354,13 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				const int32 High = Grid.GetNeighbor(Index, static_cast<EHexDirection>((static_cast<int32>(*Down) + 3) % HexDirectionCount));
 				if (High != INDEX_NONE && !SlopeDirs.Contains(High) && Tiers[High] == Tier)
 				{
-					HighLift = PixelReliefLift(Result.Map.GetTile(High).Elevation);
+					HighLift = TileReliefLift(Result.Map.GetTile(High));
 				}
 				TileTopZCache[Index] = TierTopZ(Tier) - LayerH * 0.5f + HighLift * 0.5f + ZLift;
 			}
 			else
 			{
-				TileTopZCache[Index] += PixelReliefLift(Tile.Elevation);
+				TileTopZCache[Index] += TileReliefLift(Tile);
 			}
 		}
 	}
@@ -2322,6 +2372,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		ToonSeaComponent->SetMaterial(0, ToonSeaMID);
 	}
 
+	for (const TPair<int32, int32>& RootPair : RootLiftedTier) { TileTopZCache[RootPair.Key] = TierTopZ(RootPair.Value) + ZLift; }   // 站位照旧在抬高的那层（树根浮空）
 	BuildPixelTerrain(Result, Tiers, SlopeDirs);
 
 	if (!bKayKitDecorations)
@@ -2473,6 +2524,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const float TopZ = (Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
 		DecorTile = Index;
 
+		if (RootLiftedTier.Contains(Index)) { continue; }   // 树根浮空：整组交给浮空地块，不撒装饰（C3-9）
+
 		// 有外观的神迹格（L-4e）整格交给神迹地标，不撒起伏与地貌装饰
 		if (const FLandmarkDef* Wonder = XWLandmarks::FindAt(Result.Map, Index))
 		{
@@ -2482,7 +2535,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 
 		// 起伏：按表散开、彼此交叠（一格一个放格心会排成阵列）；火山格用火山那一行替代山体
 		const FXWMapDecorRow* Volcano = Tile.Feature == EFeatureType::Volcano ? XWMapDecor::FindFeature(Tile.Feature, Tile.Terrain) : nullptr;
-		if (const FXWMapDecorRow* Relief = Volcano ? Volcano : XWMapDecor::FindRelief(Tile.Elevation, Tile.Terrain))
+		if (Tile.Feature == EFeatureType::Volcano && bVolcanoByModel) {}   // 整座火山模型在 RefreshMarkers 里摆（C3-9），这里不撒火山口和山体
+		else if (const FXWMapDecorRow* Relief = Volcano ? Volcano : XWMapDecor::FindRelief(Tile.Elevation, Tile.Terrain))
 		{
 			if (!Tile.IsWater())
 			{
@@ -2586,7 +2640,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		const EHexDirection Up = static_cast<EHexDirection>((static_cast<int32>(Down) + 3) % HexDirectionCount);
 		const int32 High = Grid.GetNeighbor(Index, Up);
 		if (High == INDEX_NONE || SlopeDirs.Contains(High) || Tiers[High] != Tiers[Index]) { return 0.0f; }
-		return PixelReliefLift(Result.Map.GetTile(High).Elevation);
+		return TileReliefLift(Result.Map.GetTile(High));
 	};
 
 	// --- 每格 6 个角的高度（局部，未加 ZLift）：水 = 海底；平地 = 本层；坡 = 斜面（低边落到下一层）
@@ -2616,7 +2670,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 				const uint8 RiverBits = Result.Map.GetTile(Index).RiverEdges;
 				const bool bRiverCorner = (RiverBits & (1u << static_cast<uint8>(GetEdgeDirection(K)))) != 0
 					|| (RiverBits & (1u << static_cast<uint8>(GetEdgeDirection(K + 5)))) != 0;
-				Z = Tier * LayerH + (bRiverCorner ? 0.0f : PixelReliefLift(Result.Map.GetTile(Index).Elevation));
+				Z = Tier * LayerH + (bRiverCorner ? 0.0f : TileReliefLift(Result.Map.GetTile(Index)));
 			}
 			CornerZ[Index * 6 + K] = Z;
 		}
@@ -2629,7 +2683,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		float Sum = 0.0f;
 		for (int32 K = 0; K < 6; ++K) { Sum += CornerZ[Index * 6 + K]; }
 		CenterZ[Index] = (Tiers[Index] < 0 || SlopeDirs.Contains(Index)) ? Sum / 6.0f
-			: Tiers[Index] * LayerH + PixelReliefLift(Result.Map.GetTile(Index).Elevation);
+			: Tiers[Index] * LayerH + TileReliefLift(Result.Map.GetTile(Index));
 	}
 	PixelCornerZ = CornerZ;
 	PixelCenterZ = CenterZ;

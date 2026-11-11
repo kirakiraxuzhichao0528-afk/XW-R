@@ -433,11 +433,12 @@ namespace
 	}
 }
 
-int32 Land(FXWWorld& World, FGodHandle Handle)
+int32 Land(FXWWorld& World, FGodHandle Handle, int32 PreferredTile)
 {
 	FGod* God = World.GetGods().Find(Handle);
 	if (!God || !God->IsBeyondOuter() || !God->IsAlive() || God->Presence != EGodPresence::Beyond) { return INDEX_NONE; }
-	const int32 Tile = PickLandTile(World);
+	// 征兆那年挑好的格（C3-9）还能落就用它，不能落了（这些年里变了）再随机挑
+	const int32 Tile = IsLandable(World, PreferredTile) ? PreferredTile : PickLandTile(World);
 	if (Tile == INDEX_NONE) { return INDEX_NONE; }
 	God = World.GetGods().Find(Handle);
 	God->Presence = EGodPresence::Earth;
@@ -465,12 +466,13 @@ int32 TickArrivals(FXWWorld& World)
 		}
 		Q.NextTurn = From + FMath::Max(1, P.ArriveEveryYears);
 		Q.bOmenNoted = false;
+		Q.NextTile = INDEX_NONE;
 	};
 	if (Q.NextTurn == INDEX_NONE) { Schedule(FMath::Max(0, Barrier.LiftedTurn)); }
 	int32 Landed = 0;
 	if (Now >= Q.NextTurn)
 	{
-		if (Land(World, Q.Next) != INDEX_NONE) { ++Landed; }
+		if (Land(World, Q.Next, Q.NextTile) != INDEX_NONE) { ++Landed; }
 		Schedule(Now);
 	}
 	if (!Q.bOmenNoted)   // 征兆：落地前几年天上的光痕变了，记一条编年史（观天台、回合报告以后读同一个状态）
@@ -482,9 +484,19 @@ int32 TickArrivals(FXWWorld& World)
 		{
 			NoteGod(World, EChronicleKind::OuterOmen, *G, FString(), INDEX_NONE, Q.NextTurn - Now);
 			Q.bOmenNoted = true;
+			Q.NextTile = PickLandTile(World);   // 落地格这时就挑好，征兆画在那里（C3-9）
 		}
 	}
 	return Landed;
+}
+
+int32 GetOmenTile(const FXWWorld& World)
+{
+	const FOuterArrivals& Q = World.OuterArrivals;
+	if (!Q.bOmenNoted || Q.NextTurn == INDEX_NONE || World.GetCurrentTurn() >= Q.NextTurn || World.bGameOver) { return INDEX_NONE; }
+	const FGod* G = World.GetGods().Find(Q.Next);
+	if (!G || !G->IsAlive() || G->Presence != EGodPresence::Beyond) { return INDEX_NONE; }
+	return World.GetGrid().IsValidIndex(Q.NextTile) ? Q.NextTile : INDEX_NONE;
 }
 
 void TickHarm(FXWWorld& World)

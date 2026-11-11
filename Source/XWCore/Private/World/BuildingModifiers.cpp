@@ -23,11 +23,17 @@ namespace
 	/** 楼 Id → 解析好的条目（读表检查时重建；没经过统一读表时第一次用自己建） */
 	TMap<FName, TArray<FModifierEntry>>& EntryCache() { static TMap<FName, TArray<FModifierEntry>> M; return M; }
 	int32& CachedCount() { static int32 N = INDEX_NONE; return N; }
+	/** 写了作用在国（Civ）的效果的楼（观星之塔的 OuterGodOmenYears）：读一国时只看这几栋（开局数据检查 2026-11-12） */
+	TSet<FName>& CivEntryBuildings() { static TSet<FName> S; return S; }
+	/** 这几栋写的国级效果名（读一国时先看问的是不是它们，不是就不翻城，省得每次读国都扫一遍楼） */
+	TSet<FName>& CivEntryEffects() { static TSet<FName> S; return S; }
 
 	void Rebuild(TArray<FString>* OutErrors)
 	{
 		TMap<FName, TArray<FModifierEntry>>& Cache = EntryCache();
 		Cache.Reset();
+		CivEntryBuildings().Reset();
+		CivEntryEffects().Reset();
 		const TArray<FBuildingDef>& All = XWBuilding::GetAll();
 		for (const FBuildingDef& Def : All)
 		{
@@ -38,12 +44,13 @@ namespace
 				if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: %s"), *Def.Id.ToString(), *Error)); }
 				Entries.Reset();
 			}
-			for (const FModifierEntry& E : Entries)   // 建筑给所在城，或从这座城出发的人（3d-7）：效果的作用对象要是城或人
+			for (const FModifierEntry& E : Entries)   // 建筑给所在城，或从这座城出发的人（3d-7），或这座城所属的国（这国任一座城有就算）：效果的作用对象要是城、人或国
 			{
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+				if (Effect && Effect->Scope == EModifierScope::Civ) { CivEntryBuildings().Add(Def.Id); CivEntryEffects().Add(E.Effect); continue; }
 				if (OutErrors && Effect && Effect->Scope != EModifierScope::City && Effect->Scope != EModifierScope::Person)
 				{
-					OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: \"%s\" is not a city or person effect"), *Def.Id.ToString(), *E.Effect.ToString()));
+					OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: \"%s\" is not a city, person or civ effect"), *Def.Id.ToString(), *E.Effect.ToString()));
 				}
 			}
 			Cache.Add(Def.Id, MoveTemp(Entries));
@@ -76,6 +83,45 @@ namespace
 	void ProvideBuildings(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		XW_DIAG_SCOPE("Mod: Buildings");   // 性能取样（L9c 加成提速）
+		if (Target.Scope == EModifierScope::Civ)   // 读一国：只看写了国级效果的那几栋，这国哪座城有就给（取 Max 的不叠加；开局数据检查 2026-11-12）
+		{
+			Entries();   // 确保缓存与名单建过
+			if (CivEntryBuildings().Num() == 0 || !Target.Civ.IsSet()) { return; }
+			bool bAsked = false;
+			for (FName Effect : CivEntryEffects()) { if (Query.Wants(Effect)) { bAsked = true; break; } }
+			if (!bAsked) { return; }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Target.Civ, Cities);
+			for (FCityHandle CityHandle : Cities)
+			{
+				TArray<FName, TInlineAllocator<24>> Ids;
+				const FCity* CityData = World.GetCities().Find(CityHandle);
+				if (CityData && CityData->bIsCapital) { Ids.Add(XWBuildingTiles::GetPalaceId()); }
+				TArray<FDistrictHandle> Handles;
+				World.GetDistricts().GetDistrictsOf(CityHandle, Handles);
+				for (FDistrictHandle Handle : Handles)
+				{
+					if (const FDistrict* District = World.GetDistricts().Find(Handle)) { Ids.Add(District->Building); }
+				}
+				for (FName Id : Ids)
+				{
+					if (!CivEntryBuildings().Contains(Id)) { continue; }
+					const FBuildingDef* Def = XWBuilding::Find(Id);
+					for (const FModifierEntry& E : Entries()[Id])
+					{
+						if (!Query.Wants(E.Effect)) { continue; }
+						const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+						if (!Effect || Effect->Scope != EModifierScope::Civ) { continue; }
+						FModifierHit& Hit = Out.AddDefaulted_GetRef();
+						Hit.SourceKind = BuildingSourceKind;
+						Hit.SourceId = Id;
+						if (Query.bNames && Def) { Hit.SourceName = Def->DisplayName; }
+						Hit.Entry = E;
+					}
+				}
+			}
+			return;
+		}
 		const bool bPerson = Target.Scope == EModifierScope::Person;
 		const FCityHandle City = bPerson ? CityForPerson(World, Target.Person) : (Target.Scope == EModifierScope::City ? Target.City : FCityHandle());
 		if (!City.IsSet()) { return; }

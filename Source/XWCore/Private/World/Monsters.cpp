@@ -224,7 +224,8 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s %s skill \"%s\" is not in NeutralSkills.csv or not converted yet"), File, *D.Name, *D.Skill.ToString()));
 					}
-					if (D.LuxurySet.IsNone() || !XWImprovements::Find(D.LuxurySet))
+					if (D.LuxurySet.IsNone()) { continue; }   // 空 = 不掉奇珍（星空那一层的神、降临的旧日、莎布、蛇人等；开局数据检查 2026-11-12）
+					if (!XWImprovements::Find(D.LuxurySet))
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s %s luxury set \"%s\" is not in Improvements.csv"), File, *D.Name, *D.LuxurySet.ToString()));
 						continue;

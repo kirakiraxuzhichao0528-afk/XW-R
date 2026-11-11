@@ -24,7 +24,8 @@
  * | Lift | 只对 HomeBase、Landmark：台面高（厘米）。HomeBase 上的楼原样摆在台面上；Landmark 整件往上抬这么多 |
  * | HomeBase | 神的地形底座（C3-9）：Id = `HomeBuildSites.csv` 的 Look（Stilt / Monolith / IceHall / Forge / Canopy / Spire）。这一格的楼归这位神的人、又落在他那一行的地形上，就先摆底座、楼抬到台面上 |
  * | Improvement 的 `改良@Look` | 底座地形上的改良变体（C3-9）：先找它，再找「改良+资源」，再找改良本身；Hides 写 `Decor` = 摆了就撤这一格的地貌装饰（模型自带树、山） |
- * | Landmark | 地图上单独的一件（C3-9）：Id = AdamCage（亚当还关着时摆在树根中心）…… |
+ * | Landmark | 地图上单独的一件（C3-9），每次刷新照世界状态重摆、不随区域层开关隐藏：RootIsland（树根浮空地块，原点在树根中心那格的顶面；有这一行，建图时树根几格的地形画回周围地面的高度）· AdamCage（亚当还关着时摆在树根中心）· Omen（外神征兆那几年摆在落地格）· Volcano / VolcanoActive（整座火山；有 Volcano 这一行，火山格的地形不按山加高、不撒火山口） |
+ * | Hides 的 CityBody | 只对王座 Palace 那一行：首都城心不画内城主体（C3-9：整格只画王座之间） |
  * | 改完 | `XW.Data.Reload` 重读，下一次刷新标记时生效 |
  *
  * 模型找不到只打警告，不拦开局。

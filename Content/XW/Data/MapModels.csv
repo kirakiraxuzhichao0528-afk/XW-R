@@ -1,4 +1,4 @@
-﻿# 地图上的模型对照（BV-6 起；画风重做 G-5 起一格一座主体，方案 DevDocs/5-Flow/Plans/画风重做.md）。⚠️ 镜头朝 +Y 看：three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以主体与挂件 Yaw 写 180（门朝镜头）。Kind = District（楼格主体，Id = 楼线英文 id（2.0 落地 B5：原区域 id），Tier = 第几档：0 没建楼、1 一级、2 二级，三级没写往低档找；Pathway = 神的专属区域那条途径的主体，空 = 通用；这一档没有往低档找）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier = 人口档 1 ~ 4，门槛见渲染器「内城主体分档门槛」；挑法：这格地貌 → 地形 → Grassland）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 Base 的楼就不画，如内城的平台基被城墙换掉）/ Path（区域之间的小路，Id = Default，挨着的格也是区域就朝它摆半截，渲染器转向）/ Building（楼，Id = 楼的 Id：Tier 写了 = 建了它区域升到这一档，Model 写 - 就用区域那一档的主体，写了模型就用它当主体（神的特色楼）；Tier 空 = 挂件，长在主体上，建模时已摆好位置，OffsetX / OffsetY 写 0；OnTier = 只在区域是这一档时用这一行（内城是人口档），同一栋楼可按档写几行；Hides = 建了它就不画这几栋 / Base）/ Improvement（改良 Id；写成 改良+资源 的行是这种改良建在这种资源上时用的样子，2.0 落地 B5：矿场、牧猎场合并后按资源显示原来采石场、猎人营地的模型）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地）。Model 相对 /Game/XW/；Lamb_ 开头的是画风重做的样张件（Scripts/three/style/registry.mjs → build_style_models.mjs），文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告。C3-9 起：Lift = 台面高（厘米，只对 HomeBase 与 Landmark）；Kind 加 HomeBase（神的地形底座，Id = HomeBuildSites.csv 的 Look；这一格的楼归这位神的人就先摆底座、楼抬到台面上）与 Landmark（单独一件：AdamCage 亚当还关着时摆在树根中心）；改良 Id 写成 改良@Look 是底座地形上的变体（先于 改良+资源）；Hides 写 Decor = 摆了就撤这一格的地貌装饰（模型自带树、山）
+﻿# 地图上的模型对照（BV-6 起；画风重做 G-5 起一格一座主体，方案 DevDocs/5-Flow/Plans/画风重做.md）。⚠️ 镜头朝 +Y 看：three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以主体与挂件 Yaw 写 180（门朝镜头）。Kind = District（楼格主体，Id = 楼线英文 id（2.0 落地 B5：原区域 id），Tier = 第几档：0 没建楼、1 一级、2 二级，三级没写往低档找；Pathway = 神的专属区域那条途径的主体，空 = 通用；这一档没有往低档找）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier = 人口档 1 ~ 4，门槛见渲染器「内城主体分档门槛」；挑法：这格地貌 → 地形 → Grassland）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 Base 的楼就不画，如内城的平台基被城墙换掉）/ Path（区域之间的小路，Id = Default，挨着的格也是区域就朝它摆半截，渲染器转向）/ Building（楼，Id = 楼的 Id：Tier 写了 = 建了它区域升到这一档，Model 写 - 就用区域那一档的主体，写了模型就用它当主体（神的特色楼）；Tier 空 = 挂件，长在主体上，建模时已摆好位置，OffsetX / OffsetY 写 0；OnTier = 只在区域是这一档时用这一行（内城是人口档），同一栋楼可按档写几行；Hides = 建了它就不画这几栋 / Base）/ Improvement（改良 Id；写成 改良+资源 的行是这种改良建在这种资源上时用的样子，2.0 落地 B5：矿场、牧猎场合并后按资源显示原来采石场、猎人营地的模型）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地）。Model 相对 /Game/XW/；Lamb_ 开头的是画风重做的样张件（Scripts/three/style/registry.mjs → build_style_models.mjs），文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告。C3-9 起：Lift = 台面高（厘米，只对 HomeBase 与 Landmark）；Kind 加 HomeBase（神的地形底座，Id = HomeBuildSites.csv 的 Look；这一格的楼归这位神的人就先摆底座、楼抬到台面上）与 Landmark（单独一件：RootIsland 树根浮空地块、AdamCage 亚当还关着时摆在树根中心、Omen 外神征兆那几年摆在落地格、Volcano / VolcanoActive 整座火山）；王座 Palace 那一行 Hides 写 CityBody / Base = 首都城心不画内城主体 / 平台基；改良 Id 写成 改良@Look 是底座地形上的变体（先于 改良+资源）；Hides 写 Decor = 摆了就撤这一格的地貌装饰（模型自带树、山）
 Kind,Id,Model,Scale,OffsetX,OffsetY,Yaw,Hides,Tier,OnTier,Pathway,Lift,Note
 District,Worship,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,,
 District,Worship,Prim/Meshes/Lamb_HolySite_T1,1,,,180,,1,,,,
@@ -65,10 +65,7 @@ CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P3,1,,,180,,3,,,,
 CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P4,1,,,180,,4,,,,
 Base,CityCenter,Prim/Meshes/Lamb_City_Podium,1,,,180,,,,,,没城墙时的平台基
 Path,Default,Prim/Meshes/Lamb_Path,1,,,,,,,,,区域之间的小路：挨着的格也是区域就朝它摆半截
-Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,,
-Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,,
-Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,,
-Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,4,,,
+Building,Palace,Prim/Meshes/Dark_Palace,1,,,180,Base;CityBody,,,,,C3-9 王座之间：首都城心整格只画它（用户 2026-11-12 定甲；内城主体与平台基不画）
 Building,Granary,Prim/Meshes/Dark_Granary,1,,,180,,1,,,,C3-9 黑暗奇幻
 Building,Monument,Prim/Meshes/Dark_Monument,1,,,180,,1,,,,C3-9 黑暗奇幻
 Building,LordsCastle,Prim/Meshes/Dark_LordsCastle,1,,,180,,1,,,,C3-9 黑暗奇幻
@@ -134,3 +131,7 @@ Improvement,Plantation@Canopy,Prim/Meshes/Dark_CanopyPlantation,1,,,,Decor,,,,,C
 Improvement,Mine@Forge,Prim/Meshes/Dark_VolcanoMine,1,,,,Decor,,,,,C3-9 火山口矿（克图格亚；模型自带火山）
 Improvement,Mine@Spire,Prim/Meshes/Dark_CliffMine,1,,,,Decor,,,,,C3-9 山壁矿（哈斯塔）
 Landmark,AdamCage,Prim/Meshes/Dark_AdamCage,1,,,180,Decor,,,,0,C3-9 亚当的囚笼（树根中心）
+Landmark,RootIsland,Prim/Meshes/Dark_RootIsland,1,,,0,,,,,0,C3-9 树根浮空地块（7 格一组、原点在树根中心那格的顶面；有这一行树根几格的地形就画回周围地面的高度）
+Landmark,Omen,Prim/Meshes/Dark_Omen,1,,,0,Decor,,,,0,C3-9 外神落地的征兆（落地前几年画在挑好的落地格上）
+Landmark,Volcano,Prim/Meshes/Dark_Volcano,1,,,180,,,,,0,C3-9 火山（整座模型自带山体；有这一行火山格的地形就不按山加高、不撒火山口）
+Landmark,VolcanoActive,Prim/Meshes/Dark_VolcanoActive,1,,,180,,,,,0,C3-9 活跃的火山（ActiveVolcanoes 里的）

@@ -245,6 +245,8 @@ struct FOuterArrivals
 	int32 Round = 1;
 	/** 这一位的征兆记过编年史了 */
 	bool bOmenNoted = false;
+	/** 这一位落在哪一格：征兆开始那年就挑好（C3-9，用户 11-12 定：征兆画在落地格上），落地时用它；还没到征兆 = INDEX_NONE */
+	int32 NextTile = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FOuterArrivals& S)
 	{
@@ -252,6 +254,7 @@ struct FOuterArrivals
 		Ar << S.Next;
 		Ar << S.Round;
 		Ar << S.bOmenNoted;
+		Ar << S.NextTile;   // 199（C3-9）
 		return Ar;
 	}
 };
@@ -272,7 +275,10 @@ namespace XWOuterGods
 	XWCORE_API void TickHarm(FXWWorld& World);
 
 	/** 让一位在场外的外层外外神现在就落地（排队到了；场景也走这里）。@return 落在哪一格，落不了 INDEX_NONE */
-	XWCORE_API int32 Land(FXWWorld& World, FGodHandle God);
+	XWCORE_API int32 Land(FXWWorld& World, FGodHandle God, int32 PreferredTile = INDEX_NONE);
+
+	/** 征兆期间（征兆记过、还没落地）下一位外神要落的那一格，渲染器在那里画征兆（C3-9）；不在征兆期间返回 INDEX_NONE */
+	XWCORE_API int32 GetOmenTile(const FXWWorld& World);
 
 	/**
 	 * ⭐⭐ 屏障这一回合要不要撤（M6.6-R）。
