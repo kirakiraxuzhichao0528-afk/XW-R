@@ -428,6 +428,8 @@
 | `Data/SkillEffects.json` | [OUTER.Skills](GROWTH/术式.md) |
 | `Data/SocialRules.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/Statuses.csv` | [BASE.Effects](WORLD/效果.md) |
+| `Data/TalkFaces.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
+| `Data/TalkKinds.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/TerrainYields.csv` | [LAND.Yields](ECON/产出.md) |
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |

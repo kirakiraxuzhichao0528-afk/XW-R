@@ -740,6 +740,8 @@ Case.Brief.Said.Unowned,{Speaker}より：{Kind}の案件が一件、上奏は{C
 Case.Suggest.Act.Approve,願いどおり許可す
 Case.Suggest.Act.Delegate,担当者に任せる
 Case.Suggest.Act.Ignore,捨て置く
+Case.Suggest.Act.Reject,願いを退ける
+Case.Suggest.Act.Shelve,しばらく置いておく
 # 案件の処理（2.0 落地 C1-5）
 Command.NoCase,その案件はないか、すでに処理済みです
 Command.CaseActionLocked,この処理には対応する機関の設立が必要です
@@ -756,3 +758,56 @@ Report.Volcano,{City}の火山見張り塔より：近くの火山が活発化�
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
 # 襲爵（Q-147）
 Command.EdictCannotInherit,この城は襲爵待ちの封地でないか、この者は継げません
+# 群議の場（2.0 落地 C1-7）；台詞は仮、シナリオ確定後にまとめて書き直す
+Command.TalkNotYog,主宰できるのは主人公だけ
+Command.TalkBadKind,その種類の場はない。召見は勅令「召見」で行う
+Command.TalkNotNow,今はその段ではない
+Command.TalkNoCase,議題がまだ開いている自国の案件ではない
+Command.TalkNoOne,まず何人か呼び入れること
+Command.TalkPokerFace,喜怒を色に出さない：表情は見えない
+Command.TalkBadFace,その表情はない
+Command.TalkBadLine,この場にその発言はない、または列席の臣下の発言ではない
+Command.TalkMuted,その者は発言を禁じられている
+Command.TalkFull,もう満席だ
+Command.TalkNotSeen,王はその文書を見ていない
+Command.TalkNoFile,その文書は共有資料にない
+Command.TalkCannotDecide,この場は話し合うだけで決められない
+Command.TalkNeedsInstitution,機関がまだ立っておらず、この場では決められない
+Command.TalkBadAct,その動作はない
+Talk.Say.Support.Said,臣はこの件、よろしいかと存じます。
+Talk.Say.Support.Inner,合わせておけば間違いない。
+Talk.Say.Oppose.Said,臣は賛成いたしかねます。まだ詰めるべきです。
+Talk.Say.Oppose.Inner,この件を通させてはならない。
+Talk.Say.Watch.Said,この件は……臣もまだ考えております。
+Talk.Say.Watch.Inner,まずは風向きを見よう。
+Talk.Say.Vague.Said,臣は……すべて陛下のご聖断に。
+Talk.Say.Vague.Inner,王のお考えが読めない。
+Talk.Agree.Said,{Who}殿の申す通りです。
+Talk.Agree.Inner,{Who}についておけば損はない。
+Talk.Rebut.Said,{Who}殿、それは違います。
+Talk.Rebut.Inner,{Who}がまたでたらめを。
+Talk.Hush.Said,臣下一同、息をひそめて王の言葉を待つ。
+Talk.Face.Hedge.Said,臣の……考えが足りなかったかもしれません。
+Talk.Face.Hedge.Inner,王の機嫌を損ねた。引いておこう。
+Talk.Face.Recant.Said,失言いたしました。どうかお許しを。
+Talk.Face.Recant.Inner,終わった。
+Talk.Show.Irrelevant.Said,殿上は静まり返った。その文書は{Who}の言葉と関係がない。
+Talk.Show.Backfire.Said,陛下、その文書は……手が加えられております。
+Talk.Show.Backfire.Inner,王は偽の帳簿で人の顔を打とうとしている。
+Talk.Show.Leak.Said,殿上の誰もが悟った。誰かが自分たちを見張っている。
+Talk.Show.Plead.Said,臣に罪がございます。ご処分を。
+Talk.Show.Plead.Inner,認めれば少しは軽く済む。
+Talk.Show.Recant.Said,臣の記憶違いでした。こちらを正といたします。
+Talk.Show.Recant.Inner,言い直すしかない。
+Talk.Show.Quibble.Said,それはそれ、臣が申したのは別の話です。
+Talk.Show.Quibble.Inner,絶対に認めない。
+Talk.Show.Counter.Said,その文書は誰が出したのです？その者の腹の内こそ問いただしたい！
+Talk.Show.Counter.Inner,これで押さえつけるつもりか？なら道連れだ。
+Talk.Propose.Said,臣が思いますに、{Action}。
+Talk.Propose.Inner,こうするのが自分に一番いい。
+Talk.King.Mute.Said,（王は{Who}に口を閉じよと命じた）
+Talk.King.Dismiss.Said,（王は{Who}に下がれと命じた）
+Talk.King.Invite.Said,（王は{Who}を殿上に呼んだ）
+Talk.King.Notice.Said,（王が議論の調子を定めた：{Text}）
+Talk.King.Show.Said,（王は一通の文書を取り出し、{Who}の言葉に突きつけた）
+Talk.King.AskAll.Said,（王は一同にどうすべきか問うた）

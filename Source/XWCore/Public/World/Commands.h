@@ -127,7 +127,7 @@ enum class ECommandVerb : uint8
 	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b）
 	MarketBuy,       // 在集市买：Item（挂在集市上的：城库里的、寄卖的；L9c 交易第二轮起本国、同盟、开放边界的集市不用走过去）；或 Id（奇珍、战略资源）+ City + Amount（份数）；用自己的金币，Slot = 1 用他管的那座城的库（只有王与城主，买到的进国库；L9c 货物流通收拢 G4）（个人的指令；第一版落地 L8c6b，`XWMarket`）
 	MarketSell,      // 卖给城：Item（身上带着的）；卖给本国他所在或身边那座城，城库出钱（个人的指令；L8c6b）
-	Speak,           // 说（对话，第一版落地 L8b-5）：Slot（对话 Id）· Target（对谁说，在场的人）· Id（意图：Persuade 劝 / Promise 许诺 / Threaten 威胁 / Probe 试探 / Soothe 安抚）· Reason（自己补的一句，可空）· bFlag（等大模型回答）；只有主角下
+	Speak,           // 说（对话，第一版落地 L8b-5）：Slot（对话 Id）· Target（对谁说，在场的人）· Id（意图：Persuade 劝 / Promise 许诺 / Threaten 威胁 / Probe 试探 / Soothe 安抚）· Reason（自己补的一句，可空）· bFlag（等大模型回答）· Quote（引用这一场第几句，可空；C1-7）；只有主角下
 	DialogueReply,   // 回答（对话，L8b-5）：Slot · Target（回答的人）· Amount（档 0 坏 · 1 中 · 2 好，只能在规则那一档上下一档）· Reason（说出口的话与心声，用「\n---\n」隔开）；大模型的回答走这一条（来源大模型），进指令日志、重放照它
 	AuctionSubmit,   // 交拍品（拍卖会，第一版落地 L9c T5，`XWCommerce`）：Slot（拿什么卖：0 自己身上的 · 1 他管的那座城的库）· Item（道具），或 Id（奇珍 + Amount 份数 / 全局唯一那几级的图纸原件，只有王）；只有王与城主（个人的指令）
 	MarketConsign,   // 寄卖（L9c 交易第二轮）：Item（身上带着的）· City（本国的一座城）；bFlag = 撤回；卖出后卖方拿九成（个人的指令）
@@ -142,6 +142,7 @@ enum class ECommandVerb : uint8
 	YogLook,         // 看这个人（无所不知的一种）：Target（这一年他的面板全开、看得到心声；和现身共用加价；权能，只有主角下；2.0 落地 C2-4）
 	SwapOracle,      // 换神谕牌：这次临世抽的牌放回去重抽，期限不变（一次临世一次；文明的指令，主角下；2.0 落地 C1-8）
 	HandleCase,      // 处理案：Slot（案的线号；一并批准不看）· Id（`CaseActions.csv`：Act.Approve 准 / Act.Reject 驳 / Act.Shelve 搁置 / Act.Delegate 交办 / Act.ApproveAll 一并批准 / Act.Ignore 不理）（文明的指令，王下；2.0 落地 C1-5）
+	Talk,            // 群聊工作台（2.0 落地 C1-7）：Slot（场的 Id；开场时是议题的案线号，可空）· Id（动作：Open 开场 · Face 脸色 · Mute 禁言 · Dismiss 逐出 · Invite 传人上殿 · Notice 公告 · PokerFace 喜怒不形于色 · File 放进群文件 · Save 存一句 · Show 出示 · AskAll 问大家怎么办 · Decide 定下来 · Next 下一场）· Ids[0]（开场的种类 `TalkKinds.csv` / 脸色 `TalkFaces.csv` / 定下来的处理方式 `CaseActions.csv`）· Target（禁言、逐出、传的人）· People（密室小议请的人）· Quote（脸色、存、出示对的第几句）· Doc（放进或出示的文书）· Reason（公告的原话）· bFlag（喜怒不形于色开关）（文明的指令，主角下）
 
 	Num
 };
@@ -188,6 +189,9 @@ struct FXWCommand
 	FName Method;
 	/** 朱批准了奏章附带的提议（第一版落地 L3c）：精力只算批这一本的，这道令自己不再花 */
 	bool bRescripted = false;
+	/** 群聊工作台（C1-7）：引用这一场第几句、出示或放进群文件的文书 Id */
+	int32 Quote = INDEX_NONE;
+	int32 Doc = INDEX_NONE;
 	/** 为什么下这条（可选；规则兜底、大模型写一句，进指令日志） */
 	FString Reason;
 };

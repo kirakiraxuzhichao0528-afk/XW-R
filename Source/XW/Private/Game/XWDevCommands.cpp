@@ -3,6 +3,7 @@
 #include "Engine/World.h"
 #include "World/YearReport.h"
 #include "World/Documents.h"
+#include "World/Dialogue.h"
 #include "World/Cases.h"
 #include "World/CourtDay.h"
 #include "World/BuildingTiles.h"
@@ -1827,6 +1828,88 @@ namespace
 		{
 			XW_DEV_LOG(TEXT("  case %d %s%s memorials %d owner %s suggest %s"), C->Thread, *C->Kind.ToString(), C->bSudden ? TEXT(" (sudden)") : TEXT(""), C->Memorials.Num(),
 				C->Owner.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(C->Owner)) : TEXT("-"), *XWCases::SuggestFor(World, *C).ToString());
+		}
+	}
+
+	// --- XW.Talk（2.0 落地 C1-7：群聊工作台的界面 C3 才做，先用开发命令开场、说、摆脸色、出示、收尾）---------------
+
+	void TalkCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle Hero = World.GetProtagonist();
+		const FDialogue* Open = XWDialogue::FindOpenOf(World, Hero);
+		const FString Sub = Args.Num() > 0 ? Args[0].ToLower() : FString();
+		auto Run = [&World](FXWCommand& C, const TCHAR* What)
+		{
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("%s: %s %s"), What, *R.Code, *R.Text);
+		};
+		auto Talk = [&](const TCHAR* Act) { FXWCommand C; C.Verb = ECommandVerb::Talk; C.Id = Act; C.Slot = Open ? Open->Id : INDEX_NONE; return C; };
+		if (Sub == TEXT("open") && Args.Num() > 1)   // open <Kind> [thread|-] [people...]
+		{
+			FXWCommand C = Talk(TEXT("Open"));
+			C.Ids.Add(FName(*Args[1]));
+			C.Slot = Args.Num() > 2 && Args[2] != TEXT("-") ? FCString::Atoi(*Args[2]) : INDEX_NONE;
+			for (int32 I = 3; I < Args.Num(); ++I) { const FPersonHandle P = ParsePerson(World, Args, I); if (P.IsSet()) { C.People.Add(P); } }
+			Run(C, TEXT("Open"));
+		}
+		else if (Sub == TEXT("say") && Args.Num() > 2)   // say <person> <Intent> [quote line]
+		{
+			FXWCommand C; C.Verb = ECommandVerb::Speak; C.Slot = Open ? Open->Id : INDEX_NONE; C.Target = ParsePerson(World, Args, 1); C.Id = FName(*Args[2]);
+			if (Args.Num() > 3) { C.Quote = FCString::Atoi(*Args[3]); }
+			Run(C, TEXT("Speak"));
+		}
+		else if (Sub == TEXT("face") && Args.Num() > 2) { FXWCommand C = Talk(TEXT("Face")); C.Quote = FCString::Atoi(*Args[1]); C.Ids.Add(FName(*Args[2])); Run(C, TEXT("Face")); }
+		else if ((Sub == TEXT("mute") || Sub == TEXT("dismiss") || Sub == TEXT("invite")) && Args.Num() > 1)
+		{
+			FXWCommand C = Talk(Sub == TEXT("mute") ? TEXT("Mute") : Sub == TEXT("dismiss") ? TEXT("Dismiss") : TEXT("Invite"));
+			C.Target = ParsePerson(World, Args, 1);
+			Run(C, *C.Id.ToString());
+		}
+		else if (Sub == TEXT("notice") && Args.Num() > 1)
+		{
+			FXWCommand C = Talk(TEXT("Notice"));
+			TArray<FString> Words(Args.GetData() + 1, Args.Num() - 1);
+			C.Reason = FString::Join(Words, TEXT(" "));
+			Run(C, TEXT("Notice"));
+		}
+		else if (Sub == TEXT("poker")) { FXWCommand C = Talk(TEXT("PokerFace")); C.bFlag = Args.Num() < 2 || Args[1] != TEXT("off"); Run(C, TEXT("PokerFace")); }
+		else if (Sub == TEXT("file") && Args.Num() > 1) { FXWCommand C = Talk(TEXT("File")); C.Doc = FCString::Atoi(*Args[1]); Run(C, TEXT("File")); }
+		else if (Sub == TEXT("save") && Args.Num() > 1) { FXWCommand C = Talk(TEXT("Save")); C.Quote = FCString::Atoi(*Args[1]); Run(C, TEXT("Save")); }
+		else if (Sub == TEXT("show") && Args.Num() > 2) { FXWCommand C = Talk(TEXT("Show")); C.Quote = FCString::Atoi(*Args[1]); C.Doc = FCString::Atoi(*Args[2]); Run(C, TEXT("Show")); }
+		else if (Sub == TEXT("ask")) { FXWCommand C = Talk(TEXT("AskAll")); Run(C, TEXT("AskAll")); }
+		else if (Sub == TEXT("decide") && Args.Num() > 1) { FXWCommand C = Talk(TEXT("Decide")); C.Ids.Add(FName(*Args[1])); Run(C, TEXT("Decide")); }
+		else if (Sub == TEXT("next")) { FXWCommand C = Talk(TEXT("Next")); Run(C, TEXT("Next")); }
+		else if (!Sub.IsEmpty())
+		{
+			XW_DEV_LOG(TEXT("Usage: XW.Talk [open <Council|SmallCouncil> <thread|-> [people...] | say <person> <Intent> [quote] | face <line> <Praise|Nod|Frown|Grim|Sneer> | mute|dismiss|invite <person> | notice <text> | poker [on|off] | file <doc> | save <line> | show <line> <doc> | ask | decide <Act.Id> | next]"));
+			return;
+		}
+
+		const FDialogue* D = XWDialogue::FindOpenOf(World, Hero);
+		if (!D) { XW_DEV_LOG(TEXT("no open session")); return; }
+		XW_DEV_LOG(TEXT("session %d %s, case %d, topic lines %d, poker face %s, notice '%s'"), D->Id, *D->Kind.ToString(), D->Case, D->TopicLines, D->bPokerFace ? TEXT("on") : TEXT("off"), *D->Notice);
+		FName Why;
+		XW_DEV_LOG(TEXT("  can decide: %s %s"), XWDialogue::CanDecide(World, *D, &Why) ? TEXT("yes") : TEXT("no"), *Why.ToString());
+		for (const FTalkSeat& S : D->Seats)
+		{
+			XW_DEV_LOG(TEXT("  seat %s: %s%s"), *XWNetwork::GetNodeName(World, FNetNode::Of(S.Person)), GetTalkStanceId(S.Stance), S.bMuted ? TEXT(" (muted)") : TEXT(""));
+		}
+		for (int32 I = 0; I < D->Lines.Num(); ++I)
+		{
+			const FDialogueLine& L = D->Lines[I];
+			const FDocument* Doc = XWDocs::Find(World, L.Document);
+			XW_DEV_LOG(TEXT("  [%d] %s (%s, %s%s%s%s): %s | %s"), I, L.Speaker.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(L.Speaker)) : TEXT("-"), *L.Act.ToString(), GetTalkStanceId(L.Stance),
+				L.Quote != INDEX_NONE ? *FString::Printf(TEXT(", quotes %d"), L.Quote) : TEXT(""), L.Face.IsNone() ? TEXT("") : *(TEXT(", face ") + L.Face.ToString()),
+				L.Proposal.IsNone() ? TEXT("") : *(TEXT(", proposes ") + L.Proposal.ToString()),
+				Doc ? *XWDocs::RenderSaid(World, *Doc) : TEXT(""), Doc ? *XWDocs::RenderInner(World, *Doc) : TEXT(""));
+		}
+		for (const FTalkFile& F : D->Files)
+		{
+			const FDocument* Doc = XWDocs::Find(World, F.Document);
+			XW_DEV_LOG(TEXT("  file %d %s (%s): %s"), F.Document, Doc ? *Doc->Kind.ToString() : TEXT("-"), GetTalkTrustId(F.Trust), Doc ? *XWDocs::RenderSaid(World, *Doc) : TEXT(""));
 		}
 	}
 
@@ -3859,6 +3942,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "Lists diplomacy between each pair of civs (peace / guard / war), truce, peace offers, war weariness, faith friction, opinion breakdown and delegations, intel level, pending deals and agreements", DiploShowCmd)
 	XW_DEV_COMMAND(GXWDevCourt, "XW.Court", "Court (2.0 C1): no args = state, oracle cards, case book. Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]", CourtCmd)
+	XW_DEV_COMMAND(GXWDevTalk, "XW.Talk", "Talk workbench (2.0 C1-7): no args = open session (seats, lines, files). Usage: XW.Talk [open <Kind> <thread|-> [people...]|say <person> <Intent> [quote]|face <line> <Face>|mute|dismiss|invite <person>|notice <text>|poker [on|off]|file <doc>|save <line>|show <line> <doc>|ask|decide <Act.Id>|next]", TalkCmd)
 	XW_DEV_COMMAND(GXWDevReport, "XW.Report", "Year report (2.0 C2): prints the report of a year (default: last turn). Usage: XW.Report [turn]", ReportCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "Issues a command through the unified entry (source recorded as DevCommand). Usage: XW.Cmd <JSON>", CmdCmd)
 	XW_DEV_COMMAND(GXWDevObs, "XW.Obs", "Prints a person's observation this turn (AI observation layer). Usage: XW.Obs <person>", ObsCmd)

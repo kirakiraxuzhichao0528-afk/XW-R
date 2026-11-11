@@ -891,12 +891,19 @@ Captives,AIMassacreGrudge,1.1,规则兜底挑屠城：王「记仇」性格系�
 Captives,AIPillageGreed,1.1,规则兜底挑劫掠：王「贪」性格系数 ≥ 这个
 Assassins,MaxGuards,3,刺杀（第一版落地 L7b，数是占位）：目标身边的护卫至多几个
 Assassins,Rounds,2,刺杀那一场小仗打几回合
-Dialogue,MaxGuests,4,对话（第一版落地 L8b-5，Q-075）：一场至多几人（含主角，用户定 3 甲）
-Dialogue,Rounds,6,一场主角最多说几句
-Dialogue,GoodLine,20,他对王的 恩 − 恨 + 倾向 × TendencyWeight 到这么多：好的一档
+Dialogue,GoodLine,20,群聊工作台（2.0 落地 C1-7；原对话 L8b-5）：一问一答时 他对王的 恩 − 恨 + 倾向 × TendencyWeight 到这么多：好的一档
 Dialogue,BadLine,-20,不到这么多：坏的一档
 Dialogue,TendencyWeight,0.4,意图看的那一项倾向（偏离 50 的部分）乘这个
 Dialogue,KeepClosed,20,关了的对话留最近几场（每句的文书一直在）
+Dialogue,FollowUps,3,王一个动作之后至多几人接着说（方案「1 ~ 3 人」）
+Dialogue,TopicLines,12,一个议题臣子说满几句就冷场「众臣屏息，等王示下」，之后只有被点名、被引用的人开口（占位）
+Dialogue,StanceLine,15,立场：对负责人的 好感 + 信任 + 感恩 − 恨 − 厌恶 − 较劲 到这么多附和、到负的这么多反对（没有议题看对王的恩 − 恨；占位）
+Dialogue,FactionLean,20,和负责人同一朋党加这么多、对立朋党减这么多（占位）
+Dialogue,FollowLine,10,爱看风向：顺从 − 胆量 到这么多（跟王的脸色改立场；喜怒不形于色时不敢站队；占位）
+Dialogue,ExposeLine,50,出示假文件：在场知情的人胆量到这么多才敢当场拆穿（占位）
+Dialogue,QuibbleLine,60,出示矛盾成立：他胆量到这么多就狡辩（恨王多于恩就反咬；他自己说过的不能狡辩；占位）
+Dialogue,PleadLine,55,不狡辩时顺从到这么多就请罪，不到就改口（占位）
+Dialogue,SecretKind,SecretReport,密报的文书种类：出示它打脸成立、来源曝光（密卫第 11 阶以后才有）
 Market,Markup,0.2,集市（三级交易，第一版落地 L8c6b，数是占位）：卖价 = 估价（外交交易的物价）×（1 + 这个）× 供需
 Market,Buyback,0.5,卖给城：估价 × 这个
 Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 时）

@@ -50,8 +50,9 @@ namespace XWWebDialogueTopic
 		O->SetNumberField(TEXT("id"), D->Id);
 		O->SetStringField(TEXT("host"), WebHandle(D->Host.Index, D->Host.Generation));
 		TArray<TSharedPtr<FJsonValue>> Guests;
-		for (FPersonHandle G : D->Guests)
+		for (const FTalkSeat& Seat : D->Seats)
 		{
+			const FPersonHandle G = Seat.Person;
 			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 			E->SetStringField(TEXT("h"), WebHandle(G.Index, G.Generation));
 			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, G));

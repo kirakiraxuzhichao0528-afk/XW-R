@@ -986,3 +986,4 @@ Enum.ECommandVerb.SwapOracle,神託の札の交換
 Enum.ECommandVerb.YogLook,この者を見る
 Enum.ECommandVerb.EndCourt,臨世を終える
 Enum.EWorldEventKind.FiefVacant,封地の襲爵待ち
+Enum.ECommandVerb.Talk,群議

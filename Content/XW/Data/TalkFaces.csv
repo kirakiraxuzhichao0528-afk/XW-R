@@ -1,0 +1,9 @@
+﻿# 王的脸色（2.0 落地 C1-7，2026-11-12；群聊工作台方案七之二；规则见 Source/XWCore/Public/World/Dialogue.h）
+# Wind：风向 1 往这句的立场吹（爱看风向的人跟着附和）/ -1 反着吹 / 0 不动；Self：这句的人自己 Keep 接着说 / Hedge 留余地（改观望）/ Recant 改口请罪（改观望）
+# 写回关系网络（方案七之二、七之三）待用户定（C1-7e），这一步没有
+Id,Wind,Self
+Praise,1,Keep
+Nod,1,Keep
+Frown,-1,Hedge
+Grim,-1,Recant
+Sneer,-1,Recant

@@ -11,60 +11,162 @@ struct FCommandResult;
 
 /**
  * ============================================================================
- * 对话与说服（第一版落地 L8b-5，Q-075；方案 Plans/方案草稿/L8b-大模型.md 第七节）
+ * 群聊工作台（2.0 落地 C1-7；方案 Plans/方案草稿/虚无之前2.0-群聊工作台.md；原「对话与说服」L8b-5）
  * ============================================================================
+ *
+ * 只做规则和数据：谁说话、说什么立场、王的动作、群文件与出示、收尾。界面 C3 才做，现在用开发命令 `XW.Talk` 看和操作。
+ * 大模型只写台词（用户 11-04）：规则定谁说、立场档；没接大模型时一律模板句。
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 怎么开 | 主角下敕令「召见」：对象 + People 至多 `MaxGuests - 1` 个（一共至多 4 人，用户定 3 甲，群聊）；一场一条文书线（文书的 Thread） |
- * | 玩家说 | 指令「说」`Speak`：对一个在场的人，挑意图（`DialogueIntents.csv`：劝、许诺、威胁、试探、安抚），可以补一句自己的话（命令的 Reason）；一场最多 `Rounds` 句 |
- * | 规则给范围 | 他对王的 恩 − 恨 + 倾向（表里写哪一项）× `TendencyWeight` 算出一档（好 ≥ `GoodLine`、坏 ≤ `BadLine`、别的中）；这一档的效果写进关系网络（他 → 王）。许诺的好、中两档记一笔人情 `FavorOwed` |
- * | 大模型演 | 开着大模型（`Speak` 的 bFlag）：等模型回「回答」`DialogueReply`（Amount 档、Reason 说出口的话与心声，用 `\n---\n` 隔开），模型挑的档只能在规则那一档上下一档以内（管住不管死）；没开或模型失败：当场照规则那一档、模板句 |
- * | 文书 | 每句一份文书（Thread = 对话 Id）：玩家那句、他的回答（说出口的话 + 心声） |
- * | 结束 | 这一回合结束时关掉；还在等回答的照规则那一档 |
+ * | 场 | 种类（`TalkKinds.csv`）：议事会 · 密室小议 · 召见 · 小空间；一场一条文书线（文书的 Thread = 场的 Id）；议题是一卷案（线号，可空） |
+ * | 怎么开 | 召见：敕令「召见」（次数照敕令）；议事会、密室小议：临世里到了那一段，指令「群聊」的「开场」；议事会按议题拉人（负责人、主题里的人、递奏章的人、同一机构的官，再按品补），至多 `Seats` 人 |
+ * | 立场 | 有议题、有负责人：他对负责人的 好感 + 信任 + 感恩 − 恨 − 厌恶 − 较劲，同一朋党加、对立朋党减，过 `StanceLine` 附和、不到 −`StanceLine` 反对，别的观望；负责人自己附和。没有议题：看他对王的 恩 − 恨 |
+ * | 谁接着说 | 王每做一个动作，排至多 `FollowUps` 人：被点名 → 被引用 → 对立方（和上一个说话的人立场相反的）→ 爱出头的（外向 + 胆量最高、最近没说过的）；被禁言的不说 |
+ * | 冷场 | 一个议题臣子说满 `TopicLines` 句：「众臣屏息，等王示下」，之后只有被点名、被引用的人开口 |
+ * | 王的脸色 | `TalkFaces.csv`：赞赏、点头、皱眉、阴沉、冷笑。对一句话摆：风向往这句的立场（赞赏、点头）或反着（皱眉以下）吹，爱看风向的人（顺从 − 胆量 ≥ `FollowLine`）跟着改立场，硬骨头不动；这句的人自己照表里的反应（接着说 · 留余地 · 改口请罪） |
+ * | 喜怒不形于色 | 开了以后脸色不显示也不起作用；爱看风向的人一律观望、说话含糊 |
+ * | 禁言 · 逐出 · 传人上殿 · 公告 | 禁言的人这一场不再说；逐出的离场；传人上殿加进来（满了不行）；公告是王定的调子（存原话） |
+ * | 群文件 | 开场时放进这卷案的奏章与呈册那一段；王看过的别的文书可以加；选一句存成「某人亲口说过」（查实）。可信程度：未查证 · 查实 · 查假 |
+ * | 说法 | 臣子谈议题时，这句话带上奏章里的事实：递的人照奏章原样说；附和的照奏章说出口的数；反对的说真数；观望的不带 |
+ * | 出示 | 引用他一句 + 出示一份群文件，规则判（`Judge`）：两边的事实对不上同一项 → 文件是假的且在场有知情、胆大（胆量 ≥ `ExposeLine`）的人 → 王被反打脸、文件改查假；文件是他自己说过的 → 铁证；文件是密报（`SecretKind`）→ 打脸成立、来源曝光；否则 → 矛盾成立、文件改查实。对得上或没有同一项 → 无关、全场沉默。矛盾成立时他按性格请罪、改口、狡辩或反咬 |
+ * | 收尾 | 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种；定下来：照一种处理这卷案（指令层走「处理案」），能不能定看种类（`TalkKinds.csv` 的 `Decide`）；下一场：不定就关，这卷留着 |
+ * | 写回、人格偏移 | 待用户定（C1-7e、C1-7g），这一步还没写回 |
+ * | 一问一答（旧） | 指令「说」照旧：对一个在场的人挑意图（`DialogueIntents.csv`），他照规则那一档回答并写进关系网络；开着大模型等「回答」；答完再排人接着说 |
+ * | 结束 | 回合结束全部关掉；还在等回答的照规则那一档 |
  * ============================================================================
  */
 
 struct FDialogueParams
 {
-	/** 一场至多几人（含主角，用户定 3 甲） */
-	int32 MaxGuests = 4;
-	/** 一场主角最多说几句 */
-	int32 Rounds = 6;
 	/** 恩 − 恨 + 倾向 × TendencyWeight 到这么多是好的一档、不到 BadLine 是坏的一档 */
 	float GoodLine = 20.0f;
 	float BadLine = -20.0f;
 	float TendencyWeight = 0.4f;
 	/** 关了的对话留最近几场 */
 	int32 KeepClosed = 20;
+	/** 王一个动作之后至多几人接着说（方案「1 ~ 3 人」） */
+	int32 FollowUps = 3;
+	/** 一个议题臣子说满几句就冷场 */
+	int32 TopicLines = 12;
+	/** 立场：对负责人的账过这么多附和、不到负值反对 */
+	float StanceLine = 15.0f;
+	/** 同一朋党加、对立朋党减 */
+	float FactionLean = 20.0f;
+	/** 爱看风向：顺从 − 胆量 到这么多 */
+	float FollowLine = 10.0f;
+	/** 出示假文件时，知情的人胆量到这么多才敢当场拆穿 */
+	float ExposeLine = 50.0f;
+	/** 矛盾成立后怎么回应：胆量到这么多狡辩（恨王多于恩就反咬），顺从到这么多请罪，都不是就改口 */
+	float QuibbleLine = 60.0f;
+	float PleadLine = 55.0f;
+	/** 密报的文书种类（出示它：打脸成立、来源曝光；密卫第 11 阶以后才有这种文书） */
+	FName SecretKind = TEXT("SecretReport");
 };
+
+/** 立场（对负责人的建议；没有议题时对王） */
+enum class ETalkStance : uint8 { Oppose = 0, Watch, Support, Num };
+/** 群文件的可信程度（王知道的） */
+enum class ETalkTrust : uint8 { Unverified = 0, Verified, False, Num };
+/** 出示的判定 */
+enum class ETalkVerdict : uint8 { Irrelevant = 0, Contradiction, OwnWords, Leak, Backfire, Num };
+
+XWCORE_API const TCHAR* GetTalkStanceId(ETalkStance Stance);
+XWCORE_API const TCHAR* GetTalkTrustId(ETalkTrust Trust);
+XWCORE_API const TCHAR* GetTalkVerdictId(ETalkVerdict Verdict);
 
 struct FDialogueLine
 {
 	FPersonHandle Speaker;
 	int32 Document = INDEX_NONE;
+	/** 引用的是这一场第几句；没有为 INDEX_NONE */
+	int32 Quote = INDEX_NONE;
+	/** 说这句时的立场 */
+	ETalkStance Stance = ETalkStance::Watch;
+	/** 这句是什么（`Say` 表态、`Rebut` 反驳、`Agree` 附和、`Answer` 回答、`King` 王说的、`Face.*` 对脸色的反应、`Show.*` 出示的结果、`Propose` 提办法、`Hush` 冷场、`Notice` 公告……） */
+	FName Act;
+	/** 王对这句摆的脸色（`TalkFaces.csv`；空 = 没有） */
+	FName Face;
+	/** 提的办法（`CaseActions.csv`；只有 `Propose`） */
+	FName Proposal;
 
-	friend FArchive& operator<<(FArchive& Ar, FDialogueLine& L) { Ar << L.Speaker << L.Document; return Ar; }
+	friend FArchive& operator<<(FArchive& Ar, FDialogueLine& L)
+	{
+		uint8 Stance = (uint8)L.Stance;
+		Ar << L.Speaker << L.Document << L.Quote << Stance << L.Act << L.Face << L.Proposal;
+		L.Stance = (ETalkStance)Stance;
+		return Ar;
+	}
+};
+
+/** 一份群文件 */
+struct FTalkFile
+{
+	int32 Document = INDEX_NONE;
+	ETalkTrust Trust = ETalkTrust::Unverified;
+
+	friend FArchive& operator<<(FArchive& Ar, FTalkFile& F)
+	{
+		uint8 Trust = (uint8)F.Trust;
+		Ar << F.Document << Trust;
+		F.Trust = (ETalkTrust)Trust;
+		return Ar;
+	}
+};
+
+/** 一个人在这一场的立场 */
+struct FTalkSeat
+{
+	FPersonHandle Person;
+	ETalkStance Stance = ETalkStance::Watch;
+	bool bMuted = false;
+
+	friend FArchive& operator<<(FArchive& Ar, FTalkSeat& S)
+	{
+		uint8 Stance = (uint8)S.Stance;
+		Ar << S.Person << Stance << S.bMuted;
+		S.Stance = (ETalkStance)Stance;
+		return Ar;
+	}
 };
 
 struct FDialogue
 {
 	int32 Id = INDEX_NONE;
+	/** 场的种类（`TalkKinds.csv`） */
+	FName Kind;
+	/** 议题：一卷案的线号；没有为 INDEX_NONE */
+	int32 Case = INDEX_NONE;
 	FPersonHandle Host;
-	TArray<FPersonHandle> Guests;
+	/** 在场的人（不含王）和各自的立场 */
+	TArray<FTalkSeat> Seats;
 	TArray<FDialogueLine> Lines;
+	TArray<FTalkFile> Files;
 	int32 Turn = 0;
+	/** 一问一答说了几句 */
 	int32 Spoken = 0;
+	/** 这个议题臣子说了几句（冷场看它） */
+	int32 TopicLines = 0;
 	bool bOpen = true;
+	/** 喜怒不形于色 */
+	bool bPokerFace = false;
+	/** 王定的调子（原话） */
+	FString Notice;
+	/** 定下来了：照哪一种处理 */
+	FName Outcome;
 	/** 在等谁回答（玩家说了、开着大模型）；空 = 没在等 */
 	FPersonHandle Waiting;
 	FName WaitingIntent;
 	/** 规则算的那一档（0 坏 · 1 中 · 2 好） */
 	int32 RuleTier = 1;
 
+	XWCORE_API const FTalkSeat* FindSeat(FPersonHandle Person) const;
+	bool IsHere(FPersonHandle Person) const { return FindSeat(Person) != nullptr; }
+
 	friend FArchive& operator<<(FArchive& Ar, FDialogue& D)
 	{
-		Ar << D.Id << D.Host << D.Guests << D.Lines << D.Turn << D.Spoken << D.bOpen << D.Waiting << D.WaitingIntent << D.RuleTier;
+		Ar << D.Id << D.Kind << D.Case << D.Host << D.Seats << D.Lines << D.Files << D.Turn << D.Spoken << D.TopicLines;
+		Ar << D.bOpen << D.bPokerFace << D.Notice << D.Outcome << D.Waiting << D.WaitingIntent << D.RuleTier;
 		return Ar;
 	}
 };
@@ -75,6 +177,30 @@ struct FWorldDialogues
 	int32 NextId = 1;
 };
 
+/** 一种场（`TalkKinds.csv`） */
+struct FTalkKindDef
+{
+	FName Id;
+	/** 至多几人在场（不含王） */
+	int32 Seats = 3;
+	/** 全场都听得到（议事会）；否则只有在场的 */
+	bool bPublic = false;
+	/** 能不能定：空 = 不能；Yes = 能；别的是机构 Id（立了才能） */
+	FName Decide;
+	/** 只能在临世的哪一段开（空 = 不限） */
+	FName Segment;
+};
+
+/** 一种脸色（`TalkFaces.csv`） */
+struct FTalkFaceDef
+{
+	FName Id;
+	/** 风向：1 往这句的立场吹、-1 反着吹、0 不动 */
+	int32 Wind = 0;
+	/** 这句的人自己：Keep 接着说 · Hedge 留余地（改观望）· Recant 改口请罪（改观望） */
+	FName Self;
+};
+
 enum class ETendency : uint8;
 
 namespace XWDialogue
@@ -83,19 +209,35 @@ namespace XWDialogue
 	using FTendencyReader = float (*)(const FXWWorld& World, FPersonHandle Person, ETendency Tendency);
 	XWCORE_API void SetTendencyReader(FTendencyReader Reader);
 
+	XWCORE_API const FTalkKindDef* FindKind(FName Id);
+	XWCORE_API const FTalkFaceDef* FindFace(FName Id);
+	XWCORE_API const TArray<FTalkFaceDef>& GetFaces();
+
 	XWCORE_API const FDialogue* Find(const FXWWorld& World, int32 Id);
-	// 保留：L9a 召见对话框用（打开时找主角开着的那一场）
 	/** 主角现在开着的对话（最新的一场）；没有返回空 */
 	XWCORE_API const FDialogue* FindOpenOf(const FXWWorld& World, FPersonHandle Host);
 	/** 规则算的那一档（0 坏 · 1 中 · 2 好）：他对王的恩 − 恨 + 意图看的倾向 */
 	XWCORE_API int32 GetRuleTier(const FXWWorld& World, FPersonHandle Guest, FPersonHandle Host, FName Intent);
 	XWCORE_API bool IsIntent(FName Intent);
 
+	/** 议事会按议题该拉谁上殿（负责人、主题里的人、递奏章的人、同一机构的官，再按品补；至多 Seats 人） */
+	XWCORE_API void GetCouncilMembers(const FXWWorld& World, FCivilizationHandle Civ, int32 CaseThread, int32 Seats, TArray<FPersonHandle>& Out);
+	/** 他在这一场的立场（规则现算，开场与有人上殿时定下） */
+	XWCORE_API ETalkStance GetStance(const FXWWorld& World, const FDialogue& D, FPersonHandle Person);
+	/** 这一场能不能定下来（种类的 Decide）；不能时 OutWhy 是文字表的键 */
+	XWCORE_API bool CanDecide(const FXWWorld& World, const FDialogue& D, FName* OutWhy = nullptr);
+	/** 出示的判定：他那一句（第几句）对这一份群文件 */
+	XWCORE_API ETalkVerdict Judge(const FXWWorld& World, const FDialogue& D, int32 Line, int32 Document, FPersonHandle* OutExposer = nullptr);
+
 	/** 指令「说」「回答」的检查与执行（指令层调） */
 	XWCORE_API FCommandResult CheckSpeak(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Speak(FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult CheckReply(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Reply(FXWWorld& World, const FXWCommand& C);
+	/** 指令「群聊」（`ECommandVerb::Talk`，Id 是动作）的检查与执行；「定下来」由指令层先处理案再调 `MarkDecided` */
+	XWCORE_API FCommandResult CheckTalk(const FXWWorld& World, const FXWCommand& C);
+	XWCORE_API FCommandResult Talk(FXWWorld& World, const FXWCommand& C);
+	XWCORE_API void MarkDecided(FXWWorld& World, int32 Dialogue, FName Action);
 
 	/** 回合结束：关掉这回合开的对话，还在等回答的照规则那一档 */
 	XWCORE_API void TickTurn(FXWWorld& World);

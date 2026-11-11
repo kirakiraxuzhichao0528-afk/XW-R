@@ -913,14 +913,21 @@ namespace
 		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
 	}
 
-	void Visit(FDialogueParams& P, FXWParamVisitor& V)   // 对话与说服（L8b-5）
+	void Visit(FDialogueParams& P, FXWParamVisitor& V)   // 群聊工作台（C1-7；原对话与说服 L8b-5）
 	{
-		V.Field(TEXT("MaxGuests"), P.MaxGuests);
-		V.Field(TEXT("Rounds"), P.Rounds);
 		V.Field(TEXT("GoodLine"), P.GoodLine);
 		V.Field(TEXT("BadLine"), P.BadLine);
 		V.Field(TEXT("TendencyWeight"), P.TendencyWeight);
 		V.Field(TEXT("KeepClosed"), P.KeepClosed);
+		V.Field(TEXT("FollowUps"), P.FollowUps);
+		V.Field(TEXT("TopicLines"), P.TopicLines);
+		V.Field(TEXT("StanceLine"), P.StanceLine);
+		V.Field(TEXT("FactionLean"), P.FactionLean);
+		V.Field(TEXT("FollowLine"), P.FollowLine);
+		V.Field(TEXT("ExposeLine"), P.ExposeLine);
+		V.Field(TEXT("QuibbleLine"), P.QuibbleLine);
+		V.Field(TEXT("PleadLine"), P.PleadLine);
+		V.Field(TEXT("SecretKind"), P.SecretKind);
 	}
 
 	void Visit(FMarketParams& P, FXWParamVisitor& V)   // 集市与私下买卖（L8c6b）

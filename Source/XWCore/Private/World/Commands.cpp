@@ -210,6 +210,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	case ECommandVerb::HandleCase:          return XWText::Ptr(TEXT("Enum.ECommandVerb.HandleCase"));
+	case ECommandVerb::Talk:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Talk"));
 	case ECommandVerb::SwapOracle:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SwapOracle"));
 	case ECommandVerb::YogLook:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogLook"));
 	case ECommandVerb::EndCourt:            return XWText::Ptr(TEXT("Enum.ECommandVerb.EndCourt"));
@@ -307,6 +308,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::LockPost: return TEXT("LockPost");
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	case ECommandVerb::HandleCase: return TEXT("HandleCase");
+	case ECommandVerb::Talk: return TEXT("Talk");
 	case ECommandVerb::SwapOracle: return TEXT("SwapOracle");
 	case ECommandVerb::YogLook: return TEXT("YogLook");
 	case ECommandVerb::EndCourt: return TEXT("EndCourt");
@@ -907,6 +909,7 @@ namespace
 		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
 		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
+		case ECommandVerb::Talk:       return XWDialogue::CheckTalk(World, C);    // 群聊工作台（C1-7）
 		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
@@ -1153,6 +1156,20 @@ namespace
 		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));
 		case ECommandVerb::AuctionBid:    return XWCommerce::Bid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
+		case ECommandVerb::Talk:   // 群聊工作台（C1-7）：「定下来」照这一种处理这卷案，再记进这一场
+		{
+			if (C.Id == FName(TEXT("Decide")))
+			{
+				const FDialogue* D = XWDialogue::Find(World, C.Slot);
+				const FCommandResult R = XWDialogue::Talk(World, C);
+				if (!R.bOk || !D) { return R; }
+				const int32 Thread = D->Case;
+				RunCaseAction(World, C, Thread, C.Ids[0]);
+				XWDialogue::MarkDecided(World, C.Slot, C.Ids[0]);
+				return R;
+			}
+			return XWDialogue::Talk(World, C);
+		}
 		case ECommandVerb::DialogueReply: return XWDialogue::Reply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
@@ -1656,6 +1673,8 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		O->SetArrayField(TEXT("Promises"), A);
 	}
 	if (C.Scheme != INDEX_NONE) { O->SetNumberField(TEXT("Scheme"), C.Scheme); }
+	if (C.Quote != INDEX_NONE) { O->SetNumberField(TEXT("Quote"), C.Quote); }
+	if (C.Doc != INDEX_NONE) { O->SetNumberField(TEXT("Doc"), C.Doc); }
 	if (!C.Method.IsNone()) { O->SetStringField(TEXT("Method"), C.Method.ToString()); }
 	if (C.bRescripted) { O->SetBoolField(TEXT("Rescripted"), true); }
 	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
@@ -1735,6 +1754,8 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		}
 	}
 	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
+	if (O->TryGetNumberField(TEXT("Quote"), Number)) { Out.Quote = (int32)Number; }
+	if (O->TryGetNumberField(TEXT("Doc"), Number)) { Out.Doc = (int32)Number; }
 	if (O->TryGetStringField(TEXT("Method"), Text)) { Out.Method = FName(*Text); }
 	O->TryGetBoolField(TEXT("Rescripted"), Out.bRescripted);
 	O->TryGetStringField(TEXT("Reason"), Out.Reason);
