@@ -7,7 +7,7 @@ Id,Owner,Cooldown,Terror,Divinity,Later,Escalate
 Omniscience,Hero,0,0,0,,
 Omnipresence,Hero,0,0,20,,Yes
 AllGates,Hero,0,0,500,Yes,
-KinSense,Adam,0,0,5,,
+KinSense,Adam,0,0,0,,
 BloodPull,Adam,3,20,30,,
 ThousandHome,Adam,0,0,0,Yes,
 LookPerson,Hero,0,0,5,,Yes
