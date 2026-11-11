@@ -669,6 +669,7 @@ namespace
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("CourtUses"), P.CourtUses);
 		V.Field(TEXT("SelfStake"), P.SelfStake);
 		V.Field(TEXT("WillPromise"), P.WillPromise);
 		V.Field(TEXT("PromiseGold"), P.PromiseGold);

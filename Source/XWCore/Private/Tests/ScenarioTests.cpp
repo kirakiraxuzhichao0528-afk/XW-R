@@ -34,6 +34,7 @@
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Commands.h"
+#include "World/CourtDay.h"
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
@@ -2701,6 +2702,12 @@ namespace XWScenario
 		{
 			// 改这一局的官位上限（本国成年人的几成，Params 的 Regime.OfficialShare）：{"Do":"OfficialShare","Value":0}（2.0 落地 B7；测别的系统时不让人被拉去当官）
 			Run.World.RegimeParams.OfficialShare = (float)S.GetNumberField(TEXT("Value"));
+			return true;
+		}
+		if (Do == TEXT("Court"))
+		{
+			// 不看日历开一次临世（敕令次数清零、呈册）：{"Do":"Court"}（2.0 落地 C1-6：犹格之国的敕令只在临世里下、一次三道）
+			XWCourtDay::Open(Run.World);
 			return true;
 		}
 		if (Do == TEXT("InstitutionTurn"))

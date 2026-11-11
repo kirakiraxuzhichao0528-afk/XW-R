@@ -23,6 +23,7 @@
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 45 },
   { "Do": "Diplo", "A": 0, "B": 2, "State": "War", "TurnsAgo": 8 },
+  { "Do": "Court" },
   { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "ProposePeace" },
 
   { "Do": "EndTurn" },

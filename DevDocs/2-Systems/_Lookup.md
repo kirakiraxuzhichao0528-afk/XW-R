@@ -353,6 +353,7 @@
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
+| `Data/EdictKinds.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/Edicts.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/Equipment.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `Data/ErrandKinds.csv` | [BASE.Errands](WORLD/差事.md)、[LAND.Improvements](ECON/改良.md) |

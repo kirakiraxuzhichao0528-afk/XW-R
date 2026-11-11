@@ -1583,3 +1583,26 @@ CaseActions.Act.Reject.Name,却下
 CaseActions.Act.Shelve.Name,保留
 CaseActions.Act.Delegate.Name,委任
 CaseActions.Act.Ignore.Name,放置
+# 勅令の種類（2.0 落地 C1-6）
+EdictKinds.Kind.Policy.Name,国策
+EdictKinds.Kind.Appoint.Name,任免
+EdictKinds.Kind.Reward.Name,褒賞
+EdictKinds.Kind.Cultivate.Name,育成
+EdictKinds.Kind.Evaluate.Name,考課
+EdictKinds.Kind.Grant.Name,下賜金
+EdictKinds.Kind.Purchase.Name,買付
+EdictKinds.Kind.Ceremony.Name,式典
+EdictKinds.Kind.Marriage.Name,婚姻
+EdictKinds.Kind.Relations.Name,国交
+EdictKinds.Kind.Pact.Name,盟約
+EdictKinds.Kind.Pressure.Name,圧力
+EdictKinds.Kind.Expedition.Name,出征
+EdictKinds.Kind.WarPeace.Name,宣戦と講和
+EdictKinds.Kind.Crusade.Name,神跡討伐
+EdictKinds.Kind.Imprison.Name,投獄
+EdictKinds.Kind.Sentence.Name,断罪
+EdictKinds.Kind.Pardon.Name,赦免
+EdictKinds.Kind.Construct.Name,営建
+EdictKinds.Kind.FoundCity.Name,築城
+EdictKinds.Kind.Inspect.Name,巡察
+EdictKinds.Kind.Plot.Name,密謀

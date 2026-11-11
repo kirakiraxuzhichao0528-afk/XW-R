@@ -165,6 +165,7 @@
    "Target": 1,
    "Layer": "Geography"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,
@@ -186,6 +187,7 @@
    "Target": 1,
    "Layer": "Surface"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,
@@ -204,6 +206,7 @@
    "Target": 1,
    "Layer": "Domestic"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,
@@ -258,12 +261,14 @@
     6
    ]
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,
    "Target": 0,
    "Order": "SurpriseWar"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,
@@ -373,6 +378,7 @@
    "State": "War",
    "TurnsAgo": 8
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,
@@ -450,6 +456,7 @@
    "Toward": 0,
    "Value": 60
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 2,
@@ -490,6 +497,7 @@
    "Do": "EndTurn",
    "Times": 5
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,

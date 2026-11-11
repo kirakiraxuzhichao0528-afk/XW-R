@@ -81,6 +81,8 @@ namespace XWCourtDay
 
 	/** 临世年、这一朝还没开过：开一次临世，从第一段开始，次数清零；开了返回 true */
 	XWCORE_API bool Begin(FXWWorld& World);
+	/** 不看日历开一次临世（场景、开发命令用；Begin 也走它）：第几次临世 +1、从第一段起、次数清零、呈册 */
+	XWCORE_API void Open(FXWWorld& World);
 	/** 走到下一段；走完了临世就散，返回 false */
 	XWCORE_API bool Next(FXWWorld& World);
 }

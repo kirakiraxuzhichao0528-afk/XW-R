@@ -82,6 +82,20 @@ struct FEdictDef
 	FName PlanKind;
 	/** 一个人去做的事（L9c 神授）：下给神授的人时不花精力、不判听令 */
 	bool bSolo = false;
+	/** 敕令的种（`EdictKinds.csv`，22 种）与路（Edict 敕令 · Free 不占次数 · Rescript 只在案里准 · Delegated 下放 · Entry 入口 · Delete 待删；2.0 落地 C1-6） */
+	FName Kind;
+	FName Route;
+	FString DisplayName;
+};
+
+/** 敕令的种（`EdictKinds.csv`，2.0 落地 C1-6） */
+struct FEdictKindDef
+{
+	FName Id;
+	/** 敕令页的分页（八门） */
+	FName Gate;
+	/** 立了哪个机构才能下（表里先记着，开放现在仍按星位图） */
+	FName Unlock;
 	FString DisplayName;
 };
 
@@ -212,6 +226,8 @@ struct FEdictReviewResult
 /** 参数（`Params.csv` 的 Edicts 段） */
 struct FEdictParams
 {
+	/** 一次临世能下几道敕令（汇总第 41 条：三种三次不变；2.0 落地 C1-6） */
+	int32 CourtUses = 3;
 	// --- 过审（L3b-2；意愿的各项 L3d-4 起在 Obedience 段，和听令同一套）---
 	/** 他自己是对象且吃亏（被撤、被罚）的反对分；得利的人减这么多 */
 	float SelfStake = 30.0f;
@@ -299,6 +315,10 @@ struct FEdictParams
 namespace XWEdicts
 {
 	XWCORE_API const TArray<FEdictDef>& GetAll();
+	XWCORE_API const TArray<FEdictKindDef>& GetKinds();
+	XWCORE_API const FEdictKindDef* FindKind(FName Id);
+	/** 犹格之国王自己定内容的敕令（路是 Edict、不是准了的提议）：只在临世里下、占这次临世的次数（2.0 落地 C1-6） */
+	XWCORE_API bool UsesCourt(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);
 	XWCORE_API const FEdictDef* Find(FName Id);
 	/** 包这条旧指令的敕令（没有返回空） */
 	XWCORE_API const FEdictDef* FindByVerb(ECommandVerb Verb);

@@ -88,6 +88,7 @@
 		{ "Check": "Captive", "Who": "乙兵戊", "Is": false },
 		{ "Check": "InCity", "Who": "乙兵戊", "City": "乙城" },
 
+		{ "Do": "Court" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Imprison", "Target": "犹臣", "Expect": "Ok" },
 		{ "Check": "Captive", "Who": "犹臣", "In": "门扉" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "ReleaseCaptive", "Target": "犹臣", "Expect": "Ok" },
@@ -104,12 +105,14 @@
 
 		{ "Do": "Leave", "Who": "犹刺甲" },
 		{ "Do": "Place", "Who": "犹刺甲", "Tile": [9, 8] },
+		{ "Do": "Court" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Assassinate", "Actor": "犹刺甲", "Target": "丙王", "Expect": "Ok" },
 		{ "Check": "SquadErrand", "Who": "犹刺甲", "Kind": "Assassinate", "Target": "丙王" },
 		{ "Do": "AssassinTurn" },
 		{ "Check": "Dead", "Who": "丙王" },
 		{ "Do": "Leave", "Who": "犹刺乙" },
 		{ "Do": "Place", "Who": "犹刺乙", "Tile": [31, 20] },
+		{ "Do": "Court" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Assassinate", "Actor": "犹刺乙", "Target": "乙王", "Expect": "Ok" },
 		{ "Do": "AssassinTurn" },
 		{ "Check": "Captive", "Who": "犹刺乙", "In": "乙城" },
@@ -136,7 +139,9 @@
 		{ "Check": "SquadNear", "Who": "犹远", "Of": "犹兵丁", "Within": 1 },
 
 		{ "Do": "NetWrite", "From": "犹远", "Kind": "Lover", "To": "犹兵丁", "Value": 1 },
+		{ "Do": "Court" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Separate", "Target": "犹远", "People": ["犹兵丁"], "Slot": 1, "Expect": "NoOffice" },
+		{ "Do": "Court" },
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Separate", "Target": "犹远", "People": ["犹兵丁"], "Slot": 0, "Expect": "Ok" },
 		{ "Check": "InCity", "Who": "犹远", "City": "乙城" },
 		{ "Check": "NetLabel", "From": "犹远", "Kind": "Lover", "To": "犹兵丁", "Has": true },

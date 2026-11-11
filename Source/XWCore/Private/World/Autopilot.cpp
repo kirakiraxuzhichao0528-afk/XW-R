@@ -223,10 +223,13 @@ namespace
 		for (int32 T : Threads) { if (const FDocCase* C = XWDocs::FindCase(World, T)) { HandleCaseBySuggestion(World, Civ, *C, true); } }
 	}
 
-	/** 托管临世的一段（C1-5 起：呈册那一段照建议处理案卷册） */
+	void RunKing(FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 托管临世的一段（C1-5 起：呈册那一段照建议处理案卷册；C1-6 起：批阅文书那一段替王下敕令） */
 	void RunCourtSegment(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
+		if (Seg && Seg->Id == FName(TEXT("Seg.Docs"))) { RunKing(World, Civ); return; }   // 敕令只在临世里下（C1-6）
 		if (!Seg || Seg->Id != FName(TEXT("Seg.Memorials"))) { return; }
 		TArray<const FDocCase*> Book;
 		XWCases::GetBook(World, Civ, Book);

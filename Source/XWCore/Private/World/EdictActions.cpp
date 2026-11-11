@@ -3,6 +3,7 @@
 // 敕令的检查、执行与结算（第一版落地 L3b；表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
+#include "World/CourtDay.h"
 #include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
@@ -156,6 +157,7 @@ namespace
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		World.Edicts.Civs.FindOrAdd(Civ).LastIssued.Add(Def.Id, World.GetCurrentTurn());
+		if (UsesCourt(World, Def, C)) { ++World.Court.EdictsUsed; }   // 占这次临世一次（C1-6）
 		if (Def.Gold > 0.0f) { XWHoldings::Spend(World, FHolder::Treasury(Civ), EYieldType::Gold, Def.Gold, Def.Id); }
 
 		if (NeedsReview(World, Def, C))
@@ -223,6 +225,11 @@ namespace
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		if (!Def.Status.IsNone()) { return FailText(TEXT("EdictPending"), XWText::Fmt(TEXT("Command.EdictPending"), TEXT("Step"), FText::FromName(Def.Status))); }
+		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（2.0 落地 C1-6；用户 11-08：临世之间不能下敕令）
+		{
+			if (!XWCourtDay::IsInCourt(World)) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }
+			if (World.Court.EdictsUsed >= Params().CourtUses) { return Fail(TEXT("EdictUsesOut"), TEXT("Command.EdictUsesOut")); }
+		}
 		if (!IsUnlocked(World, Civ, Def)) { return Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); }
 		if (const int32 Left = GetCooldownLeft(World, Civ, Def); Left > 0) { return FailText(TEXT("EdictCooldown"), XWText::Fmt(TEXT("Command.EdictCooldown"), TEXT("Turns"), XWText::Int(Left))); }
 		if (Def.Gold > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < Def.Gold) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }

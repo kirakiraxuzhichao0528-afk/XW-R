@@ -24,6 +24,7 @@
   { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury", "Star.Tax" ] },
   { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
 
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
   { "Check": "Net", "From": "甲臣", "Kind": "Gratitude", "To": "主角", "AtLeast": 3 },
   { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 1 },

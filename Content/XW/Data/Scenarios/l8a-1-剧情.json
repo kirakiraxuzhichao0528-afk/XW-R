@@ -38,6 +38,7 @@
   { "Do": "NetWrite", "From": "甲", "Kind": "Affection", "To": "乙", "Value": 90 },
   { "Do": "NetWrite", "From": "乙", "Kind": "BestFriend", "To": "甲", "Value": 1 },
   { "Check": "StoryRole", "Id": "Frag.GuanBao", "Role": "Friend", "Roles": { "Hero": "甲", "Friend": "乙" }, "Is": true },
+  { "Do": "Court" },
   { "Do": "DiploOrder", "By": 0, "Target": 2, "Order": "SurpriseWar", "Expect": "InTruce" },
   { "Do": "KillBy", "Who": "主角", "Cause": "Overwork" },
   { "Check": "ReignHistory", "Cause": "Overwork", "AtLeast": 4 },

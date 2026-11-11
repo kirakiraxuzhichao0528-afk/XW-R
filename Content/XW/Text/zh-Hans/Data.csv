@@ -1770,3 +1770,26 @@ CaseActions.Act.Reject.Name,驳
 CaseActions.Act.Shelve.Name,搁置
 CaseActions.Act.Delegate.Name,交办
 CaseActions.Act.Ignore.Name,不理
+# 敕令的种（2.0 落地 C1-6）
+EdictKinds.Kind.Policy.Name,国策
+EdictKinds.Kind.Appoint.Name,任免
+EdictKinds.Kind.Reward.Name,封赏
+EdictKinds.Kind.Cultivate.Name,栽培
+EdictKinds.Kind.Evaluate.Name,考绩
+EdictKinds.Kind.Grant.Name,拨款
+EdictKinds.Kind.Purchase.Name,采买
+EdictKinds.Kind.Ceremony.Name,庆典
+EdictKinds.Kind.Marriage.Name,婚事
+EdictKinds.Kind.Relations.Name,邦交
+EdictKinds.Kind.Pact.Name,盟约
+EdictKinds.Kind.Pressure.Name,施压
+EdictKinds.Kind.Expedition.Name,出征
+EdictKinds.Kind.WarPeace.Name,宣战与议和
+EdictKinds.Kind.Crusade.Name,讨伐神迹
+EdictKinds.Kind.Imprison.Name,下狱
+EdictKinds.Kind.Sentence.Name,判罪
+EdictKinds.Kind.Pardon.Name,赦免
+EdictKinds.Kind.Construct.Name,营建
+EdictKinds.Kind.FoundCity.Name,建城
+EdictKinds.Kind.Inspect.Name,巡察
+EdictKinds.Kind.Plot.Name,密谋

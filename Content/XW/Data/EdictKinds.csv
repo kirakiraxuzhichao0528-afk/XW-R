@@ -1,0 +1,25 @@
+﻿# 敕令 22 种（2.0 落地 C1-6，D7-2 第五节；卡 COURT/敕令）。一次临世能下 Edicts.CourtUses（3）道，一道一种、可选多个目标人。名字在文字表 EdictKinds.<Id>.Name
+# Gate：敕令页的分页（八门）；Unlock：立了哪个机构才能下（空 = 开局就能下）——表里先记着，开放现在仍按星位图（C1-6 自定的分叉，见总结）
+Id,Gate,Unlock
+Kind.Policy,Gate.Policy,
+Kind.Appoint,Gate.Office,
+Kind.Reward,Gate.Office,
+Kind.Cultivate,Gate.Office,Inst.ChapelRoyal
+Kind.Evaluate,Gate.Office,Inst.Interior
+Kind.Grant,Gate.Treasury,Inst.CountingHouse
+Kind.Purchase,Gate.Treasury,
+Kind.Ceremony,Gate.Rites,Inst.ChapelRoyal
+Kind.Marriage,Gate.Rites,
+Kind.Relations,Gate.Rites,Inst.Senate
+Kind.Pact,Gate.Rites,Inst.ForeignFaith
+Kind.Pressure,Gate.Rites,Inst.ForeignFaith
+Kind.Expedition,Gate.Military,
+Kind.WarPeace,Gate.Military,Inst.Senate
+Kind.Crusade,Gate.Military,
+Kind.Imprison,Gate.Justice,
+Kind.Sentence,Gate.Justice,
+Kind.Pardon,Gate.Justice,
+Kind.Construct,Gate.Works,Inst.CountingHouse
+Kind.FoundCity,Gate.Works,
+Kind.Inspect,Gate.Watch,
+Kind.Plot,Gate.Watch,Inst.SecretGuard

@@ -257,6 +257,7 @@
    "Order": "LiftGuard",
    "Expect": "FaithConflict"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,
@@ -264,6 +265,7 @@
    "Order": "HolyWar",
    "Expect": "FaithTooLow"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,
@@ -292,6 +294,7 @@
    "Toward": 1,
    "Value": 60
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 1,
@@ -299,6 +302,7 @@
    "Order": "HolyWar",
    "Expect": "FaithTooLow"
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,
@@ -350,6 +354,7 @@
    "State": "War",
    "TurnsAgo": 8
   },
+  { "Do": "Court" },
   {
    "Do": "DiploOrder",
    "By": 0,

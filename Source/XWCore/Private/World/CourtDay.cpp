@@ -98,13 +98,19 @@ bool Begin(FXWWorld& World)
 {
 	const FCalendar C = GetCalendarOfTurn(World, World.GetCurrentTurn());
 	if (!C.bCourtDay || World.Court.CourtNo >= C.CourtNo || !PlayerCiv(World).IsSet()) { return false; }
-	World.Court.CourtNo = C.CourtNo;
+	World.Court.CourtNo = C.CourtNo - 1;
+	Open(World);
+	return true;
+}
+
+void Open(FXWWorld& World)
+{
+	++World.Court.CourtNo;
 	World.Court.Segment = 0;
 	World.Court.EdictsUsed = 0;
 	World.Court.SummonsUsed = 0;
 	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册（C1-4）
-	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d opens (year %d)"), C.CourtNo, C.Year);
-	return true;
+	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d opens (turn %d)"), World.Court.CourtNo, World.GetCurrentTurn());
 }
 
 bool Next(FXWWorld& World)

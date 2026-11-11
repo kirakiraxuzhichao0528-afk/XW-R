@@ -26,13 +26,18 @@
   { "Do": "InstitutionTurn" },
   { "Check": "Policy", "Civ": 0, "Slots": 2, "Used": 0, "Schemes": 1 },
 
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Tax.SingleWhip", "Expect": "Ok" },
   { "Check": "Policy", "Civ": 0, "Id": "Policy.Tax.SingleWhip", "Enacted": true, "Used": 1 },
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Trade.OpenSea", "Expect": "Locked" },
   { "Do": "Light", "Civ": 0, "Stars": [ "Star.TradeRoad", "Star.Selection" ] },
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Trade.OpenSea", "Expect": "Ok" },
   { "Check": "Policy", "Civ": 0, "Used": 2 },
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Talent.Learning", "Expect": "SlotsFull" },
+  { "Do": "Court" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Tax.SingleWhip", "Expect": "TooSoon" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Office.LordPrivySeal", "Target": "甲兵", "Expect": "Locked" },

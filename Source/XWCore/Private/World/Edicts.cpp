@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Edicts.h"
+#include "World/Institutions.h"
+#include "World/YogStart.h"
 #include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
@@ -111,7 +113,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Form"), TEXT("Settle"), TEXT("Verb"), TEXT("Target"), TEXT("Review"),
-			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Status"), TEXT("Harms"), TEXT("Rank") };
+			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Status"), TEXT("Harms"), TEXT("Rank"), TEXT("Kind"), TEXT("Route") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Edicts.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -151,6 +153,11 @@ namespace
 			D.PlanKind = XWData::ParseIdCell(T, Row, TEXT("PlanKind"));
 			if (D.PlanKind.IsNone()) { D.PlanKind = D.ErrandKind; }
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Solo")), D.bSolo, OutErrors);   // 一个人去做的事（L9c 神授）
+			D.Kind = XWData::ParseIdCell(T, Row, TEXT("Kind"));   // 敕令的种与路（2.0 落地 C1-6）
+			D.Route = XWData::ParseIdCell(T, Row, TEXT("Route"));
+			static const TSet<FName> Routes = { TEXT("Edict"), TEXT("Free"), TEXT("Rescript"), TEXT("Delegated"), TEXT("Entry"), TEXT("Delete") };
+			if (!Routes.Contains(D.Route)) { OutErrors.Add(T.Where(Row, TEXT("Route")) + TEXT(" must be Edict, Free, Rescript, Delegated, Entry or Delete")); }
+			if (D.Route == FName(TEXT("Edict")) && !FindKind(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" not in EdictKinds.csv: ") + D.Kind.ToString()); }
 			if (D.Settle == EEdictSettle::Errand && D.Status.IsNone() && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }
 			if (D.bGateAll && D.Verb == ECommandVerb::Num) { OutErrors.Add(T.Where(Row, TEXT("GateAll")) + TEXT(" only for edicts that wrap a verb")); }
@@ -161,6 +168,30 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("Edicts"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+
+	TArray<FEdictKindDef>& KindStorage() { static TArray<FEdictKindDef> A; return A; }
+	bool& KindsLoaded() { static bool b = false; return b; }
+	void LoadKinds(TArray<FString>& OutErrors)
+	{
+		TArray<FEdictKindDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("EdictKinds.csv"), { TEXT("Id"), TEXT("Gate"), TEXT("Unlock") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FEdictKindDef& D = Out.AddDefaulted_GetRef();
+				D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+				D.Gate = XWData::ParseIdCell(T, Row, TEXT("Gate"));
+				D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
+				D.DisplayName = XWData::Text(TEXT("EdictKinds"), D.Id.ToString(), TEXT("Name"), &OutErrors);
+				if (!D.Unlock.IsNone() && !XWInstitutions::Find(D.Unlock)) { OutErrors.Add(T.Where(Row, TEXT("Unlock")) + TEXT(" unknown institution")); }
+			}
+		}
+		KindStorage() = MoveTemp(Out);
+		KindsLoaded() = true;
+	}
+	FXWDataTableRegistrar GKindTable(TEXT("EdictKinds"), [](TArray<FString>& OutErrors) { LoadKinds(OutErrors); });
+	FXWTextRefreshRegistrar GKindText([]() { for (FEdictKindDef& D : KindStorage()) { D.DisplayName = XWData::Text(TEXT("EdictKinds"), D.Id.ToString(), TEXT("Name")); } });
 	FXWTextRefreshRegistrar GText([]() { for (FEdictDef& D : Storage()) { D.DisplayName = XWData::Text(TEXT("Edicts"), D.Id.ToString(), TEXT("Name")); } });
 
 	bool EdictExists(FName Id) { return Find(Id) != nullptr; }
@@ -215,6 +246,24 @@ const TArray<FEdictDef>& GetAll()
 {
 	if (!Loaded()) { TArray<FString> Errors; Load(Errors); XWData::LogErrors(TEXT("Edicts"), Errors); }
 	return Storage();
+}
+
+const TArray<FEdictKindDef>& GetKinds()
+{
+	if (!KindsLoaded()) { TArray<FString> E; LoadKinds(E); XWData::LogErrors(TEXT("EdictKinds"), E); }
+	return KindStorage();
+}
+
+const FEdictKindDef* FindKind(FName Id)
+{
+	return GetKinds().FindByPredicate([Id](const FEdictKindDef& D) { return D.Id == Id; });
+}
+
+bool UsesCourt(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command)
+{
+	if (Def.Route != FName(TEXT("Edict")) || Command.bRescripted) { return false; }
+	const FPerson* P = World.GetEntities().FindPerson(Command.Issuer);
+	return P && P->Civilization.IsSet() && P->Civilization == XWYogStart::FindYogCivilization(World);
 }
 
 const FEdictDef* Find(FName Id)

@@ -129,6 +129,7 @@
    "Verb": "LiftGuard",
    "TargetCiv": 1
   },
+  { "Do": "Court" },
   {
    "Do": "Cmd",
    "Who": "甲王",
@@ -141,6 +142,7 @@
    "B": 1,
    "State": "War"
   },
+  { "Do": "Court" },
   {
    "Do": "Cmd",
    "Who": "甲王",
@@ -155,6 +157,7 @@
    "State": "War",
    "TurnsAgo": 8
   },
+  { "Do": "Court" },
   {
    "Do": "Cmd",
    "Who": "甲王",
@@ -173,6 +176,7 @@
    "B": 1,
    "State": "Guarded"
   },
+  { "Do": "Court" },
   {
    "Do": "Cmd",
    "Who": "甲王",
@@ -180,6 +184,7 @@
    "TargetCiv": 1,
    "Expect": "InTruce"
   },
+  { "Do": "Court" },
   {
    "Do": "Cmd",
    "Who": "甲王",

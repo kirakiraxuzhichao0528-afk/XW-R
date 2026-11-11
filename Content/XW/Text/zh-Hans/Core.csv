@@ -905,3 +905,6 @@ Case.Suggest.Act.Ignore,不必理会
 Command.NoCase,没有这卷案，或已经处理了
 Command.CaseActionLocked,这种处理要先立相应的机构
 Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳、交办
+# 临世里下敕令（2.0 落地 C1-6）
+Command.EdictNotInCourt,敕令只能在临世时下
+Command.EdictUsesOut,这次临世的敕令次数用完了
