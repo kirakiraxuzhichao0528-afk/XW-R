@@ -203,7 +203,7 @@ export function dStilt({ seed = 601 } = {}) {
 	for (let j = 0; j < 5; j++) { const x = -0.6 + j * 0.3, hg = 0.7 - Math.abs(j - 2) * 0.1; horn(B, C.bone, [[x, D_STILT_TOP, -0.8], [x, D_STILT_TOP + hg * 0.6, -0.9], [x, D_STILT_TOP + hg, -0.72]], 0.03, 0.01, 10); }
 	horn(B, C.bone, [[-0.7, D_STILT_TOP + 0.02, -0.8], [0, D_STILT_TOP + 0.06, -0.84], [0.7, D_STILT_TOP + 0.02, -0.8]], 0.04, 0.035, 10);
 	light(g, SEA_G, 0, 0.6, 0.7, 0.6);
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 // 克苏鲁 · 海中巨石：三层歪着的墨绿黑石，石缝里透绿光，正面石壁上一只大眼，四条触须从海里卷上来，背后两根倒着的刻纹石碑
 export const D_MONO_TOP = 0.36;
@@ -218,7 +218,7 @@ export function dMonolith({ seed = 611 } = {}) {
 	for (const [a, hg, lean] of [[0.4, 0.9, 1], [2.3, 1.1, -1], [3.6, 0.8, 1], [5.2, 1.0, -1]]) { const x = Math.cos(a) * 1.0, z = Math.sin(a) * 1.0; tentacle(B, 0x2a5a4c, [[x * 1.05, -0.2, z * 1.05], [x * 1.1, hg * 0.4, z * 1.1], [x * 0.98, hg * 0.8, z * 0.98], [x * 0.84, hg, z * 0.84 + lean * 0.06], [x * 0.78, hg * 0.86, z * 0.78 + lean * 0.1]], 0.08, 0.012, 28); }
 	for (const s of [-1, 1]) { const L = local(B, T(s * 0.5, D_MONO_TOP, -0.82, -0.25, 0, s * 0.3)); L.add(SLAB, flat(Cyl(0.06, 0.12, 0.9, 4)), T(0, 0.45, 0, 0, PI / 4, 0)); for (let k = 0; k < 3; k++) L.add(emi(SEA_G), Box(0.06, 0.012, 0.006), T(0, 0.3 + k * 0.14, 0.075 - k * 0.012, 0, 0, k * 0.5)); }
 	light(g, SEA_G, 0, 0.6, 0.8, 0.6);
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 // 伊塔库亚 · 冰上殿基：一整块透蓝光的冰台，台角冰刺往外歪，冰里冻着肋骨，骨杆上破风幡，背后一根鹿角头骨图腾
 export const D_ICE_TOP = 0.24;
@@ -232,7 +232,7 @@ export function dIce({ seed = 621 } = {}) {
 	B.add(DARKWOOD, Cyl(0.02, 0.03, 0.9, 6), T(0, D_ICE_TOP + 0.45, -0.82)); ramSkull(B, g, 0, D_ICE_TOP + 0.98, -0.8, 0.8, false);
 	for (const s of [-1, 1]) horn(B, C.bone, [[s * 0.06, D_ICE_TOP + 1.06, -0.82], [s * 0.26, D_ICE_TOP + 1.2, -0.82], [s * 0.3, D_ICE_TOP + 1.42, -0.8], [s * 0.2, D_ICE_TOP + 1.5, -0.8]], 0.022, 0.006, 12);
 	glow(g, GL, 1.2, 0, D_ICE_TOP, 0.4, 'lamp'); light(g, GL, 0, 0.5, 0.8, 0.5);
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 // 克图格亚 · 熔岩锻炉台：一根根玄武岩六棱柱拼的台子，柱缝里是亮着的熔岩，正面往下淌两道，后排高柱像牙，台角一口常燃的火口
 export const D_LAVA_TOP = 0.3;
@@ -249,7 +249,7 @@ export function dLava({ seed = 631 } = {}) {
 	B.add(0x1e1622, jitter(Cyl(0.13, 0.17, 0.26, 7), 0.02, seed), T(0.66, D_LAVA_TOP + 0.1, 0.2)); B.add(emi(C.ember), Sph(0.1, 8, 6), T(0.66, D_LAVA_TOP + 0.24, 0.2)); B.add(emi(GLOW_Y), Cone(0.06, 0.2, 6), T(0.66, D_LAVA_TOP + 0.36, 0.2));
 	glow(g, C.ember, 0.8, 0.66, D_LAVA_TOP + 0.34, 0.2, 'candle'); light(g, C.ember, 0, 0.5, 0.8, 0.8);
 	for (const [x, z] of [[-0.66, 0.3], [-0.5, 0.52]]) { skull(B, x, D_LAVA_TOP + 0.03, z, 0.4, 1.3); }
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 // 伊格 · 林中树台：三棵鳞纹大树穿过木台，一条大蛇缠在树上探头，蜕下的蛇皮搭在枝上，树冠里几双黄眼，藤梯
 export const D_CANOPY_TOP = 0.34;
@@ -274,7 +274,7 @@ export function dCanopy({ seed = 641 } = {}) {
 	horn(B, { col: 0xd8d0b8, snow: false }, [[0.76, 1.0, -0.36], [0.6, 0.9, -0.2], [0.56, 0.6, -0.16], [0.6, 0.42, -0.1]], 0.04, 0.02, 14);
 	for (const s of [-1, 1]) B.add(PINE, Cyl(0.008, 0.008, D_CANOPY_TOP + 0.1, 4), T(0.2 + s * 0.07, D_CANOPY_TOP / 2, 0.82, 0.2, 0, 0)); for (let i = 0; i < 4; i++) B.add(DARKWOOD, Box(0.14, 0.012, 0.02), T(0.2, 0.05 + i * 0.09, 0.85 - i * 0.02));
 	light(g, GLOW_Y, 0, 0.8, 0.6, 0.4);
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 // 哈斯塔 · 山顶高台：削平的山头，台沿垂着破黄幔，四根白面具柱，台心一圈黄印，背后一根歪细石塔挂黄幡
 export const D_SPIRE_TOP = 0.5;
@@ -293,7 +293,7 @@ export function dSpire({ seed = 651 } = {}) {
 	horn(B, shade(ROCK, 0.8), [[sx, D_SPIRE_TOP - 0.1, sz], [sx - 0.03, D_SPIRE_TOP + 0.6, sz], [sx + 0.05, D_SPIRE_TOP + 1.1, sz], [sx + 0.16, D_SPIRE_TOP + 1.5, sz]], 0.12, 0.02, 14);
 	B.add(cloth(YEL), new THREE.ShapeGeometry(new THREE.Shape([v2(0, 0), v2(0.16, 0), v2(0.15, -0.5), v2(0.08, -0.42), v2(0.01, -0.52)])), T(sx - 0.02, D_SPIRE_TOP + 1.2, sz + 0.1)); B.add(emi(GLOW_Y), Octa(0.04), T(sx + 0.16, D_SPIRE_TOP + 1.52, sz));
 	glow(g, GLOW_Y, 0.5, sx + 0.16, D_SPIRE_TOP + 1.52, sz); light(g, GLOW_Y, 0, D_SPIRE_TOP + 0.4, 0.6, 0.5);
-	B.into(g); return g;
+	B.into(g); g.scale.set(1.14, 1, 1.14); return g;
 }
 
 // ====================================================================
@@ -408,6 +408,122 @@ export function dOmen({ seed = 861 } = {}) {
 	B.into(g); return g;
 }
 
+// ====================================================================
+// 底座上的改良变体 4 件（HomeBuildSites.csv：伊格的雨林 / 沼泽不砍树、克图格亚的火山、哈斯塔的山）
+// ====================================================================
+function scaleTree(B, x, z, hh, seed) {
+	const BARK = 0x2e2a26;
+	horn(B, BARK, [[x, 0, z], [x * 1.02, hh * 0.4, z * 1.02], [x * 0.96, hh * 0.8, z * 0.96], [x, hh, z]], 0.13, 0.07, 14);
+	for (let k = 0; k < 6; k++) B.add(shade(BARK, 1.5), Tor(0.125 - k * 0.008, 0.012, 10), T(x * (1 + 0.01 * k), 0.12 + k * hh * 0.13, z * (1 + 0.01 * k), PI / 2, 0, 0));
+	for (let k = 0; k < 4; k++) { const a = k * 1.6 + x * 3; horn(B, BARK, [[x, 0.16, z], [x + Math.cos(a) * 0.16, 0.06, z + Math.sin(a) * 0.16], [x + Math.cos(a) * 0.36, 0, z + Math.sin(a) * 0.36]], 0.055, 0.015, 8); }
+	for (let k = 0; k < 4; k++) { const a = k * 1.6 + z; B.add(k % 2 ? PINE : shade(PINE, 0.75), jitter(Ico(0.26, 1), 0.07, seed + k), T(x + Math.cos(a) * 0.2, hh + 0.05 + (k % 2) * 0.1, z + Math.sin(a) * 0.2 - 0.1, 0, 0, 0, 1, 0.7, 1)); }
+	for (const s of [-1, 1]) B.add(emi(GLOW_Y), Sph(0.016, 5, 4), T(x + s * 0.04, hh - 0.02, z + 0.2));
+}
+// 林下田（伊格）：三棵鳞纹大树留着，黑土垄绕着树根弯，垄上金麦与南瓜，一根挂着蛇皮的桩当稻草人
+export function dCanopyFarm({ civ = 0x3a6fc8, seed = 901 } = {}) {
+	const { g, B } = start();
+	scaleTree(B, -0.6, -0.4, 1.4, seed); scaleTree(B, 0.66, -0.3, 1.2, seed + 1); scaleTree(B, 0.05, -0.8, 1.6, seed + 2);
+	for (let j = 0; j < 4; j++) {
+		const rr = 0.3 + j * 0.2;
+		for (let i = 0; i < 9; i++) { const a = PI * 0.08 + i / 8 * PI * 0.84, x = Math.cos(a) * rr * 1.3, z = 0.05 + Math.sin(a) * rr * 0.9; B.add(det(j % 2 ? SOIL : shade(SOIL, 1.2)), jitter(Box(0.2, 0.05, 0.13), 0.015, seed + i + j * 9), T(x, Y0 + 0.02, z, 0, PI / 2 - a, 0)); if ((i + j) % 4 === 0) pumpkin(B, x, Y0 + 0.03, z, 0.055, 0.075, 7); else if ((i + j) % 2) { B.add(C.thatch, Cyl(0.008, 0.012, 0.1, 4), T(x, Y0 + 0.09, z)); B.add(0xe6b844, Cone(0.028, 0.07, 5), T(x, Y0 + 0.16, z, PI, 0, 0)); } }
+	}
+	B.add(DARKWOOD, Cyl(0.012, 0.014, 0.6, 5), T(0, Y0 + 0.3, 0.2)); B.add(DARKWOOD, Cyl(0.009, 0.009, 0.36, 4), T(0, Y0 + 0.44, 0.2, 0, 0, PI / 2));
+	horn(B, { col: 0xd8d0b8, snow: false }, [[-0.17, Y0 + 0.44, 0.2], [-0.1, Y0 + 0.5, 0.22], [0.1, Y0 + 0.5, 0.22], [0.2, Y0 + 0.36, 0.22], [0.16, Y0 + 0.2, 0.22]], 0.03, 0.012, 14);
+	skull(B, 0, Y0 + 0.62, 0.2, 0, 1.6); B.add(cloth(civ), new THREE.PlaneGeometry(0.08, 0.18), T(0, Y0 + 0.34, 0.215));
+	candle(B, g, 0.6, Y0, 0.66, 0.08, 0.024);
+	B.into(g); return g;
+}
+// 林下果园（伊格）：大树留着，藤顺着树干爬上去结发红光的果，树脚几丛矮果树、果篮、藤梯
+export function dCanopyPlantation({ civ = 0x3a6fc8, seed = 911 } = {}) {
+	const { g, B } = start(), trees = [[-0.6, -0.4, 1.4], [0.66, -0.3, 1.2], [0.05, -0.8, 1.6]];
+	trees.forEach(([x, z, hh], i) => {
+		scaleTree(B, x, z, hh, seed + i);
+		const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, a = t * 7 + i; pts.push([x + Math.cos(a) * 0.15, 0.1 + t * hh * 0.8, z + Math.sin(a) * 0.15]); }
+		horn(B, 0x3f7a3a, pts, 0.018, 0.012, 30);
+		for (let k = 2; k <= 12; k += 2) B.add(emi(C.red_glow), Sph(0.03, 6, 5), T(pts[k][0] * 1.0 + Math.cos(k) * 0.03, pts[k][1] - 0.03, pts[k][2] + Math.sin(k) * 0.03 + 0.02));
+	});
+	for (let i = 0; i < 5; i++) { const x = -0.6 + i * 0.3, z = 0.3 + (i % 2) * 0.26, k = 0.8 + (i % 3) * 0.15; horn(B, 0x3a2630, [[x, Y0, z], [x + 0.03, Y0 + 0.14 * k, z], [x - 0.02, Y0 + 0.26 * k, z]], 0.03 * k, 0.018 * k, 8); B.add(i % 2 ? PINE : shade(PINE, 0.8), jitter(Ico(0.14 * k, 1), 0.035 * k, seed + 10 + i), T(x - 0.02, Y0 + 0.33 * k, z, 0, 0, 0, 1, 0.75, 1)); for (let j = 0; j < 3; j++) B.add(emi(C.red_glow), Sph(0.024 * k, 6, 5), T(x - 0.02 + Math.cos(j * 2.1 + i) * 0.11 * k, Y0 + 0.3 * k, z + Math.sin(j * 2.1 + i) * 0.11 * k)); }
+	glow(g, C.red_glow, 0.6, 0, 0.4, 0.4, 'lamp');
+	B.add(C.thatch_dk, Cyl(0.07, 0.055, 0.07, 9), T(0.56, Y0 + 0.035, 0.6)); for (let j = 0; j < 4; j++) B.add(emi(C.red_glow), Sph(0.024, 6, 5), T(0.56 + Math.sin(j * 2) * 0.03, Y0 + 0.08, 0.6 + Math.cos(j * 2) * 0.03));
+	flag(B, -0.76, Y0, 0.5, 0.6, civ);
+	B.into(g); return g;
+}
+// 火山口矿（克图格亚）：火山照旧，山脚正面开一个矿口（长牙门框、洞里红光），短轨、矿车里烧红的矿、铁镐
+export function dVolcanoMine({ civ = 0x3a6fc8, seed = 921 } = {}) {
+	const g = dVolcano({ active: false, seed }), B = new Batch(), fz = 0.84, my = 0.16;
+	B.add(0x3a2c38, jitter(Cyl(0.3, 0.34, 0.3, 9), 0.03, seed), T(0, my, fz - 0.14, PI / 2, 0, 0));
+	B.add(C.ink, Cyl(0.2, 0.2, 0.06, 14), T(0, my, fz, PI / 2, 0, 0, 1, 1, 1.15)); B.add(emi(C.ember), new THREE.CircleGeometry(0.17, 14), T(0, my - 0.01, fz + 0.032, 0, 0, 0, 1, 1.1, 1)); B.add(emi(GLOW_Y), new THREE.CircleGeometry(0.08, 10), T(0, my - 0.05, fz + 0.034));
+	for (const s of [-1, 1]) horn(B, C.bone, [[s * 0.3, 0, fz + 0.03], [s * 0.36, 0.3, fz + 0.03], [s * 0.2, 0.5, fz], [s * 0.04, 0.54, fz - 0.03]], 0.045, 0.012, 16);
+	for (let i = -2; i <= 2; i++) { const x = i * 0.07; B.add(C.bone, Cone(0.026, i % 2 ? 0.07 : 0.11, 5), T(x, my + Math.sqrt(0.03 - x * x) * 1.1 - (i % 2 ? 0.03 : 0.05), fz + 0.045, PI, 0, 0)); }
+	for (const s of [-1, 1]) B.add(IRON, Box(0.015, 0.012, 0.36), T(s * 0.06, 0.008, fz + 0.2)); for (let i = 0; i < 4; i++) B.add(DARKWOOD, Box(0.2, 0.012, 0.03), T(0, 0.005, fz + 0.06 + i * 0.09));
+	B.add(DARKWOOD, Box(0.18, 0.1, 0.2), T(0, 0.085, fz + 0.26)); for (let i = 0; i < 4; i++) B.add(emi(i % 2 ? GLOW_O : C.ember), Octa(0.04), T(Math.sin(i * 2) * 0.04, 0.155, fz + 0.26 + Math.cos(i * 2) * 0.05, i, i, 0));
+	B.add(DARKWOOD, Cyl(0.009, 0.009, 0.24, 5), T(0.4, 0.1, fz + 0.16, 0, 0, 1.1)); B.add(IRON_LT, Box(0.05, 0.14, 0.02), T(0.5, 0.16, fz + 0.16, 0, 0, -0.4));
+	flag(B, -0.46, 0, fz + 0.1, 0.6, civ); skull(B, 0.3, 0.03, fz + 0.3, -0.3, 1.2);
+	light(g, C.ember, 0, 0.3, fz + 0.3, 0.7);
+	B.into(g); return g;
+}
+// 山壁矿（哈斯塔）：一面陡山壁，壁上凿一个矿洞（洞里黄光），骨桩撑着的之字栈道通上去，洞口垂黄幔、一根白面具柱，壁脚矿车
+export function dCliffMine({ civ = 0x3a6fc8, seed = 931 } = {}) {
+	const { g, B } = start(), ROCK = 0x6a6078, YEL = 0xd8b020;
+	B.add(ROCK, jitter(Cyl(0.6, 0.98, 1.3, 9, ), 0.09, seed), T(0, 0.65, -0.25)); B.add(shade(ROCK, 0.85), jitter(Cone(0.5, 0.7, 7), 0.08, seed + 1), T(-0.1, 1.55, -0.3));
+	for (let i = 0; i < 5; i++) rock(B, Math.cos(i * 1.2 + 0.3) * 0.95, 0, -0.2 + Math.sin(i * 1.2 + 0.3) * 0.9, 0.17, shade(ROCK, 0.85), seed + i, 1.1);
+	const my = 0.72, mz = 0.46;
+	B.add(C.ink, Cyl(0.19, 0.19, 0.2, 14), T(0.1, my, mz - 0.08, PI / 2 - 0.2, 0, 0, 1, 1, 1.2)); B.add(emi(GLOW_Y), new THREE.CircleGeometry(0.15, 14), T(0.1, my - 0.02, mz + 0.03, -0.2, 0, 0, 1, 1.15, 1));
+	for (const s of [-1, 1]) B.add(DARKWOOD, Box(0.04, 0.44, 0.04), T(0.1 + s * 0.2, my, mz + 0.03, -0.2, 0, 0)); B.add(DARKWOOD, Box(0.5, 0.05, 0.05), T(0.1, my + 0.24, mz));
+	B.add(cloth(YEL), new THREE.ShapeGeometry(new THREE.Shape([v2(-0.2, 0), v2(0.2, 0), v2(0.19, -0.14), v2(0.1, -0.08), v2(0, -0.16), v2(-0.1, -0.08), v2(-0.19, -0.14)])), T(0.1, my + 0.22, mz + 0.03));
+	// 之字栈道：三段木板 + 骨桩
+	const segs = [[[-0.7, 0.06, 0.86], [-0.1, 0.3, 0.84]], [[-0.1, 0.3, 0.84], [0.6, 0.5, 0.72]], [[0.6, 0.5, 0.72], [0.14, 0.56, 0.6]]];
+	for (const [a, b] of segs) { const n = 5; for (let i = 0; i <= n; i++) { const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, z = a[2] + (b[2] - a[2]) * t; B.add(i % 2 ? C.wood : C.wood_lt, Box(0.15, 0.02, 0.16), T(x, y, z, 0, Math.atan2(b[2] - a[2], b[0] - a[0]) * -1, Math.atan2(b[1] - a[1], Math.abs(b[0] - a[0])) * Math.sign(b[0] - a[0]))); if (i % 2 === 0) B.add(C.bone, Cyl(0.012, 0.016, y, 4), T(x, y / 2, z + 0.07)); } }
+	B.add(C.bone, Cyl(0.03, 0.04, 0.5, 6), T(0.72, 0.25, 0.5)); const L = local(B, T(0.72, 0.56, 0.5, -0.1, -0.3, 0));
+	L.add(0xf2ece0, Cyl(1, 1, 0.03, 14), T(0, 0, 0, PI / 2, 0, 0, 0.09, 1, 0.12)); for (const s of [-1, 1]) L.add(cloth(C.ink), new THREE.CircleGeometry(0.02, 8), T(s * 0.035, 0.02, 0.017, 0, 0, 0, 1.4, 0.6, 1)); L.add(cloth(C.ink), new THREE.PlaneGeometry(0.03, 0.006), T(0, -0.05, 0.017));
+	B.add(DARKWOOD, Box(0.18, 0.1, 0.2), T(-0.36, 0.085, 0.9)); for (let i = 0; i < 4; i++) B.add(emi(i % 2 ? GLOW_Y : YEL), Octa(0.04), T(-0.36 + Math.sin(i * 2) * 0.04, 0.155, 0.9 + Math.cos(i * 2) * 0.05, i, i, 0));
+	lamp(B, g, 0.34, my + 0.14, mz + 0.06, GLOW_Y, 1.3, true); glow(g, GLOW_Y, 0.6, 0.1, my, mz + 0.06, 'lamp');
+	flag(B, -0.8, 0, 0.6, 0.6, civ);
+	B.into(g); return g;
+}
+
+// ====================================================================
+// 树根浮空地块（地图正中 7 格，重做成黑暗奇幻）：一整片被白树根托在半空的地。
+// 底下是倒垂的紫黑岩团；理性之树的白根从岩里钻出来往下垂、卷、缠，梢上发青白光；边沿一圈倒挂的骨白石牙像一张朝下的嘴；
+// 岩团上睁着几只朝外看的大眼；六条比人粗的铁链从边沿斜拉到地面的骨锚上（有两条已经断了，断头垂着）；四周浮着碎石和断链环。
+// 原点 = 7 格那一片的中心、顶面高度。lift = 比周围地面高多少；top = true 连 7 格顶面一起画（进 UE 时顶面是地块自己）。
+// ====================================================================
+export function dRootIsland({ lift = 2.4, top = true, seed = 941 } = {}) {
+	const g = new THREE.Group(), B = new Batch(), r = rng(seed), R = 1.1547, ROOT = 0xe4ecf8, GL = 0xcfefff, RK = [0x2e2238, 0x3a2c48, 0x241a2c];
+	const cells = [[0, 0]]; for (let k = 0; k < 6; k++) { const a = k * PI / 3; cells.push([Math.cos(a) * 2, Math.sin(a) * 2]); }
+	if (top) for (const [x, z] of cells) { B.add({ col: [0x6a8a5a, 0x62805a, 0x728a52][(Math.round(x + z) + 9) % 3] }, Cyl(R * 0.999, R * 0.999, 0.04, 6), T(x, -0.02, z)); B.add(RK[1], Cyl(R, R, 0.35, 6), T(x, -0.215, z)); }
+	// 倒垂的岩团
+	cells.forEach(([x, z], i) => { const h = i ? 1.0 + r() * 0.5 : 1.9; B.add(RK[i % 3], jitter(Cone(R * (i ? 1.0 : 1.3), h, 7), 0.1, seed + i), T(x * 0.82, -0.38 - h / 2, z * 0.82, PI, r() * 3, 0)); });
+	// 边沿一圈朝下的石牙
+	for (let k = 0; k < 22; k++) { const a = k / 22 * 6.2832, rr = 2.78 + (k % 3) * 0.1, h = (k % 2 ? 0.5 : 0.95) + r() * 0.3; B.add(k % 4 === 0 ? RK[1] : (k % 2 ? shade(C.bone, 0.85) : C.bone), jitter(Cone(0.3 + r() * 0.12, h, 5), 0.04, seed + 30 + k), T(Math.cos(a) * rr, -0.36 - h / 2, Math.sin(a) * rr, PI, r() * 3, 0)); }
+	// 白根：边沿垂下来的粗根（梢上发光），中间一股拧在一起的主根
+	for (let k = 0; k < 14; k++) {
+		const a = k / 14 * 6.2832 + 0.2, rr = 2.5 + (k % 3) * 0.2, x = Math.cos(a) * rr, z = Math.sin(a) * rr, len = 1.0 + r() * 1.0, ox = Math.cos(a), oz = Math.sin(a), curl = k % 2 ? 1 : -1;
+		const end = [x + ox * 0.35 + oz * 0.3 * curl, -0.3 - len, z + oz * 0.35 - ox * 0.3 * curl];
+		horn(B, ROOT, [[x * 0.92, -0.3, z * 0.92], [x + ox * 0.5, -0.3 - len * 0.35, z + oz * 0.5], [x + ox * 0.7, -0.3 - len * 0.75, z + oz * 0.7], end], 0.11, 0.016, 16);
+		B.add(emi(GL), Sph(0.045, 6, 5), T(end[0], end[1] - 0.02, end[2])); if (k % 3 === 0) { const h = halo(GL, 0.5, 'beacon'); h.position.set(end[0], end[1], end[2]); g.add(h); }
+	}
+	for (let k = 0; k < 5; k++) { const a = k * 1.3, pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([Math.cos(a + t * 3) * (0.5 - t * 0.3), -0.8 - t * (lift * 0.8), Math.sin(a + t * 3) * (0.5 - t * 0.3)]); } horn(B, ROOT, pts, 0.16, 0.03, 26); const e = pts[8]; B.add(emi(GL), Sph(0.06, 6, 5), T(e[0], e[1] - 0.03, e[2])); }
+	// 岩团上的大眼
+	for (const [a, yy, k] of [[PI / 2, -0.75, 1.3], [PI / 2 + 0.9, -0.7, 1.0], [PI / 2 - 0.95, -0.72, 1.0], [PI / 2 + 2.2, -0.7, 0.9], [PI / 2 - 2.3, -0.7, 0.9]]) {
+		const x = Math.cos(a) * 3.05, z = Math.sin(a) * 3.05, L = local(B, T(x, yy + 0.1, z, -0.5, PI / 2 - a, 0));
+		L.add(RK[2], jitter(Sph(0.36 * k, 9, 7), 0.04, seed + 70), T(0, 0, -0.1 * k)); L.add(emi(C.eye_white), Sph(0.24 * k, 12, 9), T(0, 0, 0.06 * k, 0, 0, 0, 1.2, 0.85, 0.7)); L.add(emi(0xb070ff), Sph(0.12 * k, 10, 7), T(0, -0.02 * k, 0.19 * k, 0, 0, 0, 1, 1, 0.5)); L.add(C.ink, Sph(0.05 * k, 7, 5), T(0, -0.03 * k, 0.24 * k, 0, 0, 0, 0.6, 1.5, 0.5));
+		const h = halo(0xb070ff, 0.9 * k, 'eye'); h.position.set(x * 1.06, yy, z * 1.06); g.add(h);
+	}
+	// 铁链拉到地面的骨锚；两条断了
+	for (let k = 0; k < 6; k++) {
+		const a = k / 6 * 6.2832 + PI / 6, x0 = Math.cos(a) * 2.9, z0 = Math.sin(a) * 2.9, x1 = Math.cos(a) * 4.3, z1 = Math.sin(a) * 4.3, y0 = -0.35, y1 = -lift, broken = k === 1 || k === 4;
+		const n = 14, cut = broken ? 6 : n;
+		for (let i = 0; i <= cut; i++) { const t = i / n, sag = broken ? 0 : Math.sin(t * PI) * 0.12, x = x0 + (x1 - x0) * (broken ? t * 0.25 : t), z = z0 + (z1 - z0) * (broken ? t * 0.25 : t), y = y0 + (y1 - y0) * (broken ? t * 1.3 : t) - sag; B.add(i % 2 ? IRON : IRON_LT, Tor(0.085, 0.024, 8), T(x, y, z, i % 2 ? PI / 2 : 0.4, -a, i % 2 ? 0 : PI / 2)); }
+		B.add(C.bone, jitter(Cone(0.2, 0.5, 6), 0.03, seed + 90 + k), T(x1, y1 + 0.2, z1, 0, 0, 0)); B.add(IRON, Tor(0.12, 0.03, 10), T(x1, y1 + 0.46, z1, 0, -a, 0));
+		if (broken) for (let i = 0; i < 3; i++) B.add(IRON, Tor(0.085, 0.024, 8), T(x1 - Math.cos(a) * (0.1 + i * 0.16), y1 + 0.03, z1 - Math.sin(a) * (0.1 + i * 0.16), PI / 2, i, 0));
+	}
+	// 浮着的碎石与断环
+	for (let k = 0; k < 12; k++) { const a = r() * 6.2832, rr = 3.2 + r() * 0.8, y = -0.3 - r() * 1.3; if (k % 4 === 3) B.add(IRON_LT, Tor(0.085, 0.024, 8), T(Math.cos(a) * rr, y, Math.sin(a) * rr, r() * 3, r() * 3, 0)); else B.add(RK[k % 3], jitter(new THREE.DodecahedronGeometry(0.1 + r() * 0.15, 0), 0.04, seed + 50 + k), T(Math.cos(a) * rr, y, Math.sin(a) * rr)); }
+	{ const h = halo(GL, 3.4, 'beacon'); h.position.set(0, -1.7, 0); g.add(h); const l = plight(GL, 1.2, 6); l.position.set(0, -1.4, 2.6); g.add(l); }
+	B.into(g); g.position.y = lift; const w = new THREE.Group(); w.add(g); return w;
+}
+
 // ---------- 排表（预览页读）：water = 这一排铺水（'shallow' / 'deep'） ----------
 const on = (base, top, make) => civ => { const g = new THREE.Group(); g.add(base({ civ })); g.add(seat(make(civ), top)); return g; };
 const lookRow = (id, zh, god, where, base, top, water) => ({ zh: `${god} · ${zh}`, sub: `${where} · 黑暗奇幻`, water, items: [
@@ -458,7 +574,16 @@ export const ROWS6 = [
 		{ id: 'D_UbboSathla', zh: '乌波-萨斯拉的残骸', sub: '干涸的原生质池', make: () => dUbbo() },
 		{ id: 'D_Abhoth', zh: '阿布霍斯的残骸', sub: '爬满子嗣的灰池', make: () => dAbhoth() },
 	] },
-	{ zh: '外神落地的征兆', sub: '黑暗奇幻', items: [
+	{ zh: '征兆与底座上的改良', sub: '黑暗奇幻', items: [
 		{ id: 'D_Omen', zh: '落地的征兆', sub: '落地前 10 年', make: () => dOmen() },
+		{ id: 'D_CanopyFarm', zh: '林下田', sub: '伊格 · 雨林、沼泽上的农田', make: civ => dCanopyFarm({ civ }) },
+		{ id: 'D_CanopyPlantation', zh: '林下果园', sub: '伊格 · 雨林、沼泽上的果园', make: civ => dCanopyPlantation({ civ }) },
+	] },
+	{ zh: '底座上的改良（二）', sub: '黑暗奇幻', items: [
+		{ id: 'D_VolcanoMine', zh: '火山口矿', sub: '克图格亚 · 火山上的矿场', make: civ => dVolcanoMine({ civ }) },
+		{ id: 'D_CliffMine', zh: '山壁矿', sub: '哈斯塔 · 山上的矿场', make: civ => dCliffMine({ civ }) },
+	] },
+	{ zh: '树根浮空地块', sub: '地图正中 7 格 · 黑暗奇幻重做', skip: 3, items: [
+		{ id: 'D_RootIsland', zh: '树根浮空地块', sub: '横跨 7 格的一组', make: () => dRootIsland({ lift: 2.4 }), col: 2, man: [3.9, 0, 1.2], wide: true },
 	] },
 ];
