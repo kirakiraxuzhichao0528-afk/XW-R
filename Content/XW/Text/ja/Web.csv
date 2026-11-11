@@ -647,3 +647,22 @@ Web.Tile.Site,探索地
 Web.Tile.Down,倒れている
 Web.Tile.None,なし
 Web.Tile.Pillaged,{Item}（破壊された）
+# 臨世の最小ページ（2.0 落地 C1-11）
+Web.Court.Title,第 {N} 回の臨世
+Web.Court.Segment,いま：{Name}
+Web.Court.Edicts,勅令 {Used}/{Max}
+Web.Court.Summons,召見 {Used}/{Max}
+Web.Court.Cards,神託の札
+Web.Court.NoCard,手元に有効な札はありません
+Web.Court.Deadline,第 {Court} 回の臨世まで
+Web.Court.Swap,札を替える
+Web.Court.Book,案件の冊
+Web.Court.NoCase,処理すべき案件はありません
+Web.Court.Owner,担当：{Name}
+Web.Court.Unowned,担当者なし
+Web.Court.Sudden,突発
+Web.Court.Suggest,進言：
+Web.Court.ApproveAll,一括裁可
+Web.Court.Close,閉じる
+Web.Court.Tutorial,これは最初の臨世です。
+Web.Court.NotInCourt,臨世中ではありません

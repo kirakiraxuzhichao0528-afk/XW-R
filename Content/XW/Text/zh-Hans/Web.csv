@@ -647,3 +647,22 @@ Web.Tile.Site,探索点
 Web.Tile.Down,濒死
 Web.Tile.None,无
 Web.Tile.Pillaged,{Item}（已破坏）
+# 临世的最小页面（2.0 落地 C1-11）
+Web.Court.Title,第 {N} 次临世
+Web.Court.Segment,现在：{Name}
+Web.Court.Edicts,敕令 {Used}/{Max}
+Web.Court.Summons,召见 {Used}/{Max}
+Web.Court.Cards,神谕牌
+Web.Court.NoCard,手上没有开着的牌
+Web.Court.Deadline,到第 {Court} 次临世为止
+Web.Court.Swap,换牌
+Web.Court.Book,案卷册
+Web.Court.NoCase,没有要处理的案
+Web.Court.Owner,负责：{Name}
+Web.Court.Unowned,无人负责
+Web.Court.Sudden,突发
+Web.Court.Suggest,建议：
+Web.Court.ApproveAll,一并批准
+Web.Court.Close,收起
+Web.Court.Tutorial,这是第一次临世。
+Web.Court.NotInCourt,不在临世里

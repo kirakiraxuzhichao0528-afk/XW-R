@@ -11,6 +11,7 @@ flowchart LR
   UI_CapitalPicker["选首都<br/>UI.CapitalPicker"]
   UI_CharacterMaker["角色工坊<br/>UI.CharacterMaker"]
   UI_CityPanel["城市面板<br/>UI.CityPanel"]
+  UI_Court["临世页<br/>UI.Court"]
   UI_CraftPanel["打造弹窗<br/>UI.CraftPanel"]
   UI_DealTable["谈判桌<br/>UI.DealTable"]
   UI_Dialogue["召见对话框<br/>UI.Dialogue"]
@@ -50,6 +51,7 @@ flowchart LR
   classDef tbd stroke-dasharray:4 3
   class UI_BattleBar redo
   class UI_CityPanel redo
+  class UI_Court redo
   class UI_CraftPanel tbd
   class UI_DealTable tbd
   class UI_Dialogue redo

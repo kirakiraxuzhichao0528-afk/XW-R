@@ -14,6 +14,7 @@ import { mountSack } from './panels/sack.mjs';
 import { mountDeal } from './panels/deal.mjs';
 import { mountStory } from './panels/story.mjs';
 import { mountEra } from './panels/era.mjs';
+import { mountCourt } from './panels/court.mjs';
 import { mountLog } from './panels/log.mjs';
 import { mountEnding } from './panels/ending.mjs';
 import { mountTile } from './panels/tile.mjs';
@@ -49,6 +50,7 @@ mountSack(root);                          // L9a-12：城破处置（刚攻下�
 const story = mountStory(root);           // L9a-13：剧情全屏（C1 乙）
 onDev('story', on => story.show(on));
 mountEra(root);                           // L9a-13：时代全屏布告（进新时代那一回合弹一次）
+mountCourt(root);                         // 2.0 落地 C1-11：临世的最小页面（在临世里自动开；预览加 #court）
 const logPage = mountLog(root);           // L9a-13：日志页（L 键；布告、编年史、剧情、战报）
 onDev('log', on => logPage.show(on));
 mountEnding(root);                        // L9a-13：结局（本朝史一段一页 → 结束画面，失败画面开了自己打开）
