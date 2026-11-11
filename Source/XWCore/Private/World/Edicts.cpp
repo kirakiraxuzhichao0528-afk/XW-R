@@ -216,28 +216,6 @@ namespace
 		}
 	}
 
-	/** 审的人：政体审议是议事、投票的是本国有「审议」职能的职位的人（L3d-3）；教会否决的是国教各派一级 */
-	void GetReviewers(const FXWWorld& World, FCivilizationHandle Civ, ERegimeReview Kind, TArray<FPersonHandle>& Out)
-	{
-		Out.Reset();
-		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (Kind == ERegimeReview::ChurchVeto) { return; }   // 教会 2026-11-08 删（D2-6）：没有审的人
-		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())   // 2.0 落地 B7：审的人是三品以上的官（过审投票 C1 删）
-		{
-			if (H != King && XWOffices::IsHighOfficial(World, H)) { Out.AddUnique(H); }
-		}
-		Out.Sort();
-	}
-
-	ERegimeReview ReviewKindOf(const FXWWorld& World, FCivilizationHandle Civ)
-	{
-		const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-		if (!Regime || Regime->Review.IsNone()) { return ERegimeReview::None; }
-		ERegimeReview Kind = ERegimeReview::None;
-		XWData::FindEnumByName(Regime->Review.ToString(), &GetRegimeReviewId, Kind);
-		return Kind;
-	}
 }
 
 // --- 表 -----------------------------------------------------------------------
@@ -338,27 +316,25 @@ bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& 
 
 FEdictReviewResult Review(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, const FXWCommand& Command)
 {
+	// 掌玺大臣府封还（2.0 落地 C1-6，汇总第 44 条：过审投票删，只留封还与王强行）：立了掌玺大臣府、这一道要过审的，
+	// 掌玺大臣看分量（Stake + 对他自己吃亏的）加他对王的不满（意愿是负的部分）；过了线就封还，王可以强行签发（本国人对王尊敬 −）
 	FEdictReviewResult R;
-	R.Kind = ReviewKindOf(World, Civ);
-	if (!NeedsReview(World, Def, Command) || R.Kind == ERegimeReview::None) { return R; }
+	if (!NeedsReview(World, Def, Command)) { return R; }
+	const FPersonHandle King = World.GetRulerOf(Civ);
+	const FPersonHandle Sealer = XWOffices::GetHead(World, Civ, TEXT("Inst.PrivySeal"));
+	if (!Sealer.IsSet() || Sealer == King) { return R; }   // 没立掌玺大臣府、没人：没人拦旨
 	const FEdictParams& P = Params();
-	TArray<FPersonHandle> Reviewers;
-	GetReviewers(World, Civ, R.Kind, Reviewers);
-	if (Reviewers.Num() == 0) { return R; }   // 没人审：照王独断
-	const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-	for (FPersonHandle H : Reviewers)
-	{
-		float Will = XWAuthority::GetWill(World, H, Civ) - Def.Stake - SelfStake(Def, Command, H);   // 意愿和听令同一套（L3d-4）
-		if (Command.Promises.Contains(H)) { Will += Regime && Regime->PromiseWill >= 0.0f ? Regime->PromiseWill : P.WillPromise; }   // 选举议会「拉票」更管用（L3d-1）
-		if (Command.Review == (uint8)EEdictReviewMode::Pressure) { Will += P.WillPressure; }
-		FEdictVote& V = R.Votes.AddDefaulted_GetRef();
-		V.Person = H;
-		V.Will = Will;
-		V.bYes = Will >= 0.0f;
-		(V.bYes ? R.Yes : R.No) += 1;
-	}
-	R.bPassed = R.Kind == ERegimeReview::ChurchVeto ? R.No * 2 <= R.Votes.Num() : R.Yes * 2 > R.Votes.Num();
-	R.ForcePenalty = R.Kind == ERegimeReview::Council ? P.ForceCouncil : R.Kind == ERegimeReview::Vote ? P.ForceVote : P.ForceVeto;
+	float Score = Def.Stake + SelfStake(Def, Command, Sealer) + FMath::Max(0.0f, -XWAuthority::GetWill(World, Sealer, Civ));
+	if (Command.Promises.Contains(Sealer)) { Score -= P.WillPromise; }
+	if (Command.Review == (uint8)EEdictReviewMode::Pressure) { Score -= P.WillPressure; }
+	R.Kind = ERegimeReview::Council;
+	FEdictVote& V = R.Votes.AddDefaulted_GetRef();
+	V.Person = Sealer;
+	V.Will = P.SealStakeLine - Score;
+	V.bYes = Score <= P.SealStakeLine;
+	(V.bYes ? R.Yes : R.No) += 1;
+	R.bPassed = V.bYes;
+	R.ForcePenalty = P.ForceRespect;
 	return R;
 }
 

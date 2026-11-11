@@ -239,10 +239,9 @@ struct FEdictParams
 	float WillPressure = 10.0f;
 	float PressureRespect = 3.0f;
 	float PressureResentment = 2.0f;
-	/** 强行颁布伤名分：议事、投票、教会否决 */
-	float ForceCouncil = 3.0f;
-	float ForceVote = 8.0f;
-	float ForceVeto = 10.0f;
+	/** 掌玺大臣府封还（2.0 落地 C1-6）：分量 + 掌玺大臣对王的不满过了这条线就封还；王强行签发本国人对王尊敬 −（名分现算后就是这个） */
+	float SealStakeLine = 20.0f;
+	float ForceRespect = 5.0f;
 	/** 强行颁布：投反对的人怨恨 + */
 	float ForceResentment = 5.0f;
 	/** 违约：信任 −、怨恨 +、名分 − */

@@ -677,9 +677,8 @@ namespace
 		V.Field(TEXT("WillPressure"), P.WillPressure);
 		V.Field(TEXT("PressureRespect"), P.PressureRespect);
 		V.Field(TEXT("PressureResentment"), P.PressureResentment);
-		V.Field(TEXT("ForceCouncil"), P.ForceCouncil);
-		V.Field(TEXT("ForceVote"), P.ForceVote);
-		V.Field(TEXT("ForceVeto"), P.ForceVeto);
+		V.Field(TEXT("SealStakeLine"), P.SealStakeLine);
+		V.Field(TEXT("ForceRespect"), P.ForceRespect);
 		V.Field(TEXT("ForceResentment"), P.ForceResentment);
 		V.Field(TEXT("BrokenTrust"), P.BrokenTrust);
 		V.Field(TEXT("BrokenResentment"), P.BrokenResentment);

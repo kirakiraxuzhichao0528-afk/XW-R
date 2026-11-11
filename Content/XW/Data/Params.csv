@@ -391,9 +391,8 @@ Edicts,PromiseTurns,1,过审：许诺的期限（回合）（2.0 落地 B0：一
 Edicts,WillPressure,10,过审：施压，全体意愿 +
 Edicts,PressureRespect,3,施压的代价：审的人对王尊敬 −
 Edicts,PressureResentment,1,施压的代价：审的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
-Edicts,ForceCouncil,3,强行颁布：议事政体被谏，名分 −（用户定问题 4 甲）
-Edicts,ForceVote,8,强行颁布：投票政体被驳，名分 −
-Edicts,ForceVeto,10,强行颁布：教会否决，名分 −
+Edicts,SealStakeLine,20,掌玺大臣府封还（2.0 落地 C1-6，汇总第 44 条）：这一道的分量（Stake + 对他自己吃亏的）+ 掌玺大臣对王的不满（意愿的负数部分）过了这条线就封还
+Edicts,ForceRespect,5,封还后王强行签发：本国人对王尊敬 −（原「伤名分」，正统性现算后就是尊敬）
 Edicts,ForceResentment,2.5,强行颁布：投反对的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Edicts,BrokenTrust,10,许诺违约：他对王信任 −
 Edicts,BrokenResentment,5,许诺违约：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
