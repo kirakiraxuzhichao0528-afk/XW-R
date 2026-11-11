@@ -90,72 +90,72 @@ function sheaf(B, x, y, z, k = 1) {
 }
 
 // ====================================================================
-// 粮仓线（样张）：南瓜仓 → 大南瓜仓
-// 1 级：一只刻了脸的大南瓜当仓身——嘴是门（里面亮着）、两只斜眼是窗；头上一顶比身子还大的歪尖草帽，帽尖吊一盏灯；
-//       帽箍上一只头骨；门前两级骨板台阶、麻袋、麦捆、小南瓜灯、红蘑菇、蜡烛、一小圈石板地。
-// 2 级：南瓜更大、帽子更高更歪，帽檐里穿出一对弯角，帽子上长出第三只眼；两侧各两根大肋骨拢着仓身，肋骨尖吊着麻袋；头骨成堆。
+// 粮仓线：冬藏地窖 → 饥年粮塔（名字照 方案草稿/重命名-黑暗奇幻.md 第六节）
+// 1 级 冬藏地窖：一座压着霜和苔的土丘，正面一张嘴就是窖门（石拱、骨牙、里面亮着暖光），两根长牙当门框，丘上两只发光的气孔当眼；
+//       丘顶一截戴歪帽的通气烟囱；门前堆着南瓜、麻袋、麦捆，一盏吊灯。
+// 2 级 饥年粮塔：地窖留着，背后升起一座又细又歪的粮塔——塔身箍着一圈圈肋骨（饿得见骨），塔顶一张讨粮的嘴和两只眼，歪尖帽、帽尖吊灯，骨吊臂吊着麻袋。
 // ====================================================================
 export function darkGranary({ tier = 1, civ = 0x3a6fc8, seed = 301 } = {}) {
-	const g = new THREE.Group(), B = new Batch(), r = rng(seed), t2 = tier >= 2;
-	const R = t2 ? 0.58 : 0.5, H = t2 ? 0.9 : 0.74, cx = 0, cz = -0.08, y = Y0 - 0.03, yT = y + H, fz = cz + R * 1.05;
-	slabFloor(B, cx, fz + 0.3, 0.4, seed, [0x4a3a5c, 0x5a4a6a, 0x3c5a48], C.ink2);
-	pumpkin(B, cx, y, cz, R, H);
-	// 脸：嘴（锯齿）、两只斜眼、鼻
-	const my = y + H * 0.3, mw = R * 0.5, mh = H * 0.19;
-	const mouth = [v2(-mw, mh * 0.6)]; for (let i = 0; i < 6; i++) mouth.push(v2(-mw + (i + 0.5) * mw / 3, mh * (i % 2 ? 0.75 : 0.15)), v2(-mw + (i + 1) * mw / 3, mh * (i === 5 ? 0.6 : 0.5)));
-	for (let i = 0; i < 6; i++) mouth.push(v2(mw - (i + 0.5) * mw / 3, -mh * (i % 2 ? 0.25 : 0.95)), v2(mw - (i + 1) * mw / 3, -mh * (i === 5 ? -0.6 : 0.6)));
-	B.add({ ...emi(GLOW_O), ds: true }, new THREE.ShapeGeometry(new THREE.Shape(mouth)), T(cx, my, fz + 0.006));
-	B.add({ ...emi(GLOW_Y), ds: true }, new THREE.CircleGeometry(mh * 0.45, 10), T(cx, my - mh * 0.1, fz + 0.008, 0, 0, 0, 2.2, 1, 1));
-	for (const s of [-1, 1]) {
-		const eye = new THREE.Shape([v2(-0.085, -0.03), v2(0.07, 0.065), v2(0.08, -0.045)].map(p => v2(p.x * s * R * 2, p.y * R * 2)));
-		B.add({ ...emi(GLOW_O), ds: true }, new THREE.ShapeGeometry(eye), T(cx + s * R * 0.25, y + H * 0.63, fz - 0.006));
-		B.add({ ...flatUd(C.ink), }, new THREE.CircleGeometry(R * 0.035, 8), T(cx + s * R * 0.24, y + H * 0.635, fz - 0.003));
+	const g = new THREE.Group(), B = new Batch(), r = rng(seed), t2 = tier >= 2, cx = t2 ? 0.18 : 0, cz = -0.1, R = 0.58, H = 0.46, fz = cz + R * 0.84;
+	slabFloor(B, cx, fz + 0.36, 0.36, seed, [0x4a3a5c, 0x5a4a6a, 0x3c5a48], C.ink2);
+	// 土丘
+	B.add(0x4a3340, jitter(new THREE.SphereGeometry(1, 14, 9, 0, 6.2832, 0, Math.PI / 2), 0.05, seed), T(cx, Y0 - 0.01, cz, 0, 0, 0, R, H, R * 0.95));
+	for (let i = 0; i < 9; i++) { const a = r() * 6.2832, d = 0.15 + r() * 0.65, q = 0.09 + r() * 0.06; B.add(i % 3 ? PINE : 0xdfe8f0, jitter(new THREE.SphereGeometry(q, 7, 5), 0.02, seed + i), T(cx + Math.cos(a) * R * d, Y0 + H * Math.sqrt(1 - d * d) - 0.025, cz + Math.sin(a) * R * d * 0.95, 0, 0, 0, 1, 0.32, 1)); }
+	// 窖门：石拱洞、暖光、骨牙、长牙门框
+	B.add(0x5a4a66, jitter(new THREE.CylinderGeometry(0.25, 0.25, 0.34, 12), 0.015, seed + 1), T(cx, Y0 + 0.09, fz - 0.03, Math.PI / 2, 0, 0, 1, 1, 1.12));
+	B.add(C.ink, new THREE.CylinderGeometry(0.185, 0.185, 0.02, 14), T(cx, Y0 + 0.1, fz + 0.135, Math.PI / 2, 0, 0, 1, 1, 1.14));
+	B.add(emi(GLOW_O), new THREE.CircleGeometry(0.155, 14), T(cx, Y0 + 0.09, fz + 0.147, 0, 0, 0, 1, 1.1, 1));
+	B.add(emi(GLOW_Y), new THREE.CircleGeometry(0.085, 12), T(cx, Y0 + 0.06, fz + 0.149));
+	for (let i = -2; i <= 2; i++) { const x = i * 0.062; B.add(C.bone, new THREE.ConeGeometry(0.024, i % 2 ? 0.07 : 0.1, 5), T(cx + x, Y0 + 0.09 + Math.sqrt(0.155 * 0.155 - x * x) * 1.1 - (i % 2 ? 0.03 : 0.045), fz + 0.155, Math.PI, 0, 0)); }
+	for (const s of [-1, 1]) horn(B, C.bone, [[cx + s * 0.29, Y0, fz + 0.13], [cx + s * 0.36, 0.3, fz + 0.13], [cx + s * 0.22, 0.52, fz + 0.1], [cx + s * 0.05, 0.58, fz + 0.07]], 0.048, 0.012, 18);
+	const pl = plight(GLOW_O, 0.9, 2.4); pl.position.set(cx, Y0 + 0.15, fz + 0.35); g.add(pl);
+	const hm = halo(GLOW_O, 0.7, 'lamp'); hm.position.set(cx, Y0 + 0.1, fz + 0.18); g.add(hm);
+	for (let i = 0; i < 2; i++) B.add(i ? C.bone : shade(C.bone, 0.86), jitter(new THREE.BoxGeometry(0.3 - i * 0.05, 0.03, 0.09), 0.008, seed + i), T(cx, Y0 + 0.015, fz + 0.24 + i * 0.09));
+	// 眼：两只发光的气孔
+	for (const s of [-1, 1]) { const ex = cx + s * 0.2, ey = Y0 + H * 0.74, ez = cz + R * 0.95 * 0.56; B.add(C.ink, new THREE.SphereGeometry(0.058, 8, 6), T(ex, ey, ez)); B.add(emi(GLOW_Y), new THREE.SphereGeometry(0.04, 8, 6), T(ex, ey + 0.012, ez + 0.03)); const he = halo(GLOW_Y, 0.25, 'eye'); he.position.set(ex, ey + 0.02, ez + 0.05); g.add(he); }
+	// 丘顶的通气烟囱，戴一顶歪帽
+	const vx = cx - 0.16, vz = cz - 0.14, vy = Y0 + H * 0.9;
+	B.add(0x5a4a66, jitter(new THREE.CylinderGeometry(0.06, 0.08, 0.2, 7), 0.012, seed + 4), T(vx, vy + 0.06, vz));
+	B.add(NIGHT, jitter(new THREE.ConeGeometry(0.17, 0.12, 10), 0.012, seed + 5), T(vx, vy + 0.2, vz, 0, 0, 0.12));
+	horn(B, NIGHT, [[vx, vy + 0.19, vz], [vx - 0.02, vy + 0.34, vz], [vx - 0.1, vy + 0.46, vz + 0.02], [vx - 0.2, vy + 0.47, vz + 0.04]], 0.1, 0.012, 16);
+	B.add(BLOOD, new THREE.TorusGeometry(0.095, 0.018, 5, 14), T(vx, vy + 0.24, vz, Math.PI / 2, 0, 0));
+	puffs(B, vx + 0.1, vy + 0.16, vz - 0.02, 2, seed + 6, 0xd8d0e0, 0.7);
+	// 门前：南瓜堆、麻袋、麦捆、蘑菇、蜡烛、吊灯、头骨
+	for (const [px, pz, k] of [[0.46, fz + 0.2, 1.5], [0.6, fz + 0.1, 1.1], [0.52, fz + 0.36, 0.9], [-0.66, cz + 0.1, 1.0]]) {
+		pumpkin(B, cx + px, Y0 - 0.005, pz, 0.085 * k, 0.11 * k, 7);
+		B.add(PINE, new THREE.CylinderGeometry(0.008 * k, 0.014 * k, 0.04 * k, 5), T(cx + px, Y0 + 0.12 * k, pz, 0, 0, 0.3));
+		if (k > 1.2) { for (const s of [-1, 1]) B.add(emi(GLOW_Y), new THREE.SphereGeometry(0.012 * k, 5, 4), T(cx + px + s * 0.026 * k, Y0 + 0.07 * k, pz + 0.082 * k)); B.add(emi(GLOW_Y), new THREE.BoxGeometry(0.06 * k, 0.012 * k, 0.01), T(cx + px, Y0 + 0.035 * k, pz + 0.086 * k)); }
 	}
-	B.add({ ...emi(GLOW_O), ds: true }, new THREE.ShapeGeometry(new THREE.Shape([v2(-0.03, 0), v2(0.03, 0), v2(0, 0.055)])), T(cx, y + H * 0.47, fz + 0.012));
-	const pl = plight(GLOW_O, 0.9, 2.4); pl.position.set(cx, my, fz + 0.2); g.add(pl);
-	const hm = halo(GLOW_O, 0.7, 'lamp'); hm.position.set(cx, my, fz + 0.05); g.add(hm);
-	// 骨板台阶
-	for (let i = 0; i < 2; i++) B.add(i ? C.bone : shade(C.bone, 0.86), jitter(new THREE.BoxGeometry(0.34 - i * 0.06, 0.035, 0.1), 0.008, seed + i), T(cx, Y0 + 0.018 + i * 0.035, fz + 0.12 - i * 0.08));
-	// 歪尖草帽：帽檐（大圆锥）、弯的帽身、红帽箍、帽尖吊灯
-	// 镜头是俯视的：帽子比身子小、往后戴、往后仰，脸才露得出来
-	const hr = R * (t2 ? 0.92 : 0.86), hy = yT - 0.1, hz = cz - R * 0.3;
-	const HL = local(B, T(cx, hy, hz, -0.3, 0, 0.06));
-	HL.add(NIGHT, jitter(new THREE.ConeGeometry(hr, 0.24, 14), 0.025, seed + 3), T(0, 0.1, 0));
-	HL.add(NIGHT_DK, new THREE.CylinderGeometry(hr * 1.01, hr * 1.01, 0.02, 14), T(0, -0.02, 0));
-	const hh = t2 ? 0.9 : 0.7, tip = [0.44, hh * 0.84, 0.1];
-	horn(HL, NIGHT, [[0, 0.05, 0], [0.02, hh * 0.36, 0], [0.12, hh * 0.72, 0.02], [0.3, hh, 0.06], tip], hr * 0.56, 0.02, 26);
-	HL.add(BLOOD, new THREE.TorusGeometry(hr * 0.52, 0.035, 5, 18), T(0.012, 0.17, 0, Math.PI / 2, 0, 0));
-	skull(HL, 0.01, 0.175, hr * 0.54, 0, 1.9);
-	for (const [a, yy, s] of [[1.2, 0.3, 0.07], [-0.7, 0.42, 0.06], [2.6, 0.25, 0.06]]) HL.add(flatUd(BLOOD_DK), new THREE.BoxGeometry(s, s, 0.012), T(Math.sin(a) * hr * 0.4, yy, Math.cos(a) * hr * 0.4, -0.35, a, 0.3));
-	HL.add(C.ink2, new THREE.CylinderGeometry(0.004, 0.004, 0.14, 4), T(tip[0], tip[1] - 0.07, tip[2]));
-	const tw = new THREE.Vector3(tip[0], tip[1] - 0.17, tip[2]).applyMatrix4(T(cx, hy, hz, -0.3, 0, 0.06));
-	lamp(B, g, tw.x, tw.y, tw.z, GLOW_O, 1.6, false);
-	// 藤（卷须）、小南瓜灯、麻袋、麦捆、蘑菇、蜡烛、头骨
-	for (const [a, k] of [[2.5, 1.8], [0.5, 1.5], [-2.2, 1.6]]) tentacleCurl(B, cx + Math.cos(a) * R * 1.02, Y0, cz + Math.sin(a) * R * 1.02, k, PINE, -a);
-	for (const [px, pz, k] of [[-0.42, fz + 0.2, 1], [0.5, fz + 0.12, 0.8]]) {
-		pumpkin(B, px, Y0 - 0.005, pz, 0.085 * k, 0.11 * k, 7);
-		for (const s of [-1, 1]) B.add(emi(GLOW_Y), new THREE.SphereGeometry(0.012 * k, 5, 4), T(px + s * 0.026 * k, Y0 + 0.07 * k, pz + 0.082 * k));
-		B.add(emi(GLOW_Y), new THREE.BoxGeometry(0.06 * k, 0.012 * k, 0.01), T(px, Y0 + 0.035 * k, pz + 0.086 * k));
-		B.add(PINE, new THREE.CylinderGeometry(0.008 * k, 0.014 * k, 0.04 * k, 5), T(px, Y0 + 0.12 * k, pz, 0, 0, 0.3));
+	for (const [dx, dz, dy] of [[-0.07, 0, 0], [0.03, 0.02, 0], [0.0, 0.01, 0.07]]) sack(B, cx - 0.42 + dx, Y0 + dy, fz + 0.26 + dz, 1.3, seed + Math.round(dx * 100) + Math.round(dy * 50) + 9);
+	sheaf(B, cx - 0.62, Y0, fz + 0.1, 1.2); sheaf(B, cx - 0.7, Y0, fz - 0.02, 1.05);
+	mushroom(B, cx + 0.7, Y0, cz + 0.2, 1.4, BLOOD, -0.2); mushroom(B, cx - 0.26, Y0, fz + 0.46, 0.9, VIOLET, 0.1);
+	candle(B, g, cx - 0.2, Y0, fz + 0.22, 0.1, 0.028); candle(B, g, cx + 0.22, Y0, fz + 0.22, 0.14, 0.03, C.cream, false);
+	skull(B, cx + 0.3, Y0 + 0.03, fz + 0.44, -0.4, 1.3);
+	B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.09, 0.2), T(cx + 0.37, 0.3, fz + 0.14, 0, 0, 0));
+	if (t2) {
+		// 饥年粮塔：细、歪、箍着肋骨
+		const tx = -0.52, tz = -0.3, th = 1.3;
+		B.add(0x5a4a66, jitter(new THREE.CylinderGeometry(0.24, 0.27, 0.12, 9), 0.02, seed + 20), T(tx, Y0 + 0.06, tz));
+		B.add(NIGHT, jitter(new THREE.CylinderGeometry(0.14, 0.2, th, 9), 0.012, seed + 21), T(tx, Y0 + th / 2, tz, 0, 0, 0.04));
+		for (let j = 0; j < 5; j++) { const yy = 0.34 + j * 0.16, q = 1 - j * 0.05; for (const s of [-1, 1]) horn(B, C.bone, [[tx + s * 0.04, yy + 0.03, tz - 0.2 * q], [tx + s * 0.27 * q, yy, tz], [tx + s * 0.1, yy - 0.06, tz + 0.23 * q]], 0.024, 0.008, 14); }
+		const my = 1.08, mz = tz + 0.13;
+		B.add(C.ink, new THREE.CylinderGeometry(0.085, 0.085, 0.06, 12), T(tx - 0.04, my, mz, Math.PI / 2, 0, 0, 1, 1, 0.8));
+		B.add(emi(GLOW_O), new THREE.CircleGeometry(0.07, 12), T(tx - 0.04, my, mz + 0.032, 0, 0, 0, 1, 0.8, 1));
+		for (let i = -1; i <= 1; i++) { B.add(C.bone, new THREE.ConeGeometry(0.016, 0.05, 4), T(tx - 0.04 + i * 0.04, my + 0.035, mz + 0.04, Math.PI, 0, 0)); B.add(C.bone, new THREE.ConeGeometry(0.014, 0.04, 4), T(tx - 0.02 + i * 0.04 - 0.02, my - 0.04, mz + 0.04)); }
+		for (const s of [-1, 1]) B.add(emi(GLOW_Y), new THREE.SphereGeometry(0.022, 6, 5), T(tx - 0.045 + s * 0.06, my + 0.13, mz + 0.01));
+		const hy = Y0 + th - 0.02, hx = tx - 0.05;
+		B.add(NIGHT_DK, jitter(new THREE.ConeGeometry(0.3, 0.16, 12), 0.015, seed + 22), T(hx, hy + 0.06, tz, 0, 0, 0.1));
+		const tip = [hx + 0.34, hy + 0.56, tz + 0.08];
+		horn(B, NIGHT_DK, [[hx, hy + 0.05, tz], [hx + 0.02, hy + 0.3, tz], [hx + 0.12, hy + 0.52, tz + 0.03], [hx + 0.25, hy + 0.62, tz + 0.06], tip], 0.19, 0.014, 22);
+		B.add(BLOOD, new THREE.TorusGeometry(0.17, 0.024, 5, 16), T(hx + 0.008, hy + 0.14, tz, Math.PI / 2, 0, 0));
+		B.add(C.ink2, new THREE.CylinderGeometry(0.004, 0.004, 0.12, 4), T(tip[0], tip[1] - 0.06, tip[2]));
+		lamp(B, g, tip[0], tip[1] - 0.15, tip[2], GLOW_O, 1.5, false);
+		const arm = [tx + 0.42, 0.98, tz + 0.2];
+		horn(B, C.bone, [[tx + 0.1, 0.9, tz + 0.08], [tx + 0.26, 1.04, tz + 0.14], arm], 0.03, 0.012, 12);
+		B.add(C.ink2, new THREE.CylinderGeometry(0.003, 0.003, 0.2, 3), T(arm[0], arm[1] - 0.1, arm[2])); sack(B, arm[0], arm[1] - 0.3, arm[2], 1.3, seed + 3);
+		skullPile(B, tx + 0.02, Y0, tz + 0.42, 1.1, seed + 7);
 	}
-	for (const [dx, dz, dy] of [[-0.07, 0, 0], [0.03, 0.02, 0], [0.0, 0.01, 0.07]]) sack(B, cx + 0.33 + dx, Y0 + dy, fz + 0.3 + dz, 1.3, seed + Math.round(dx * 100) + Math.round(dy * 50) + 9);
-	sheaf(B, cx - 0.62, Y0, cz + 0.36, 1.3); sheaf(B, cx - 0.72, Y0, cz + 0.22, 1.15); sheaf(B, cx - 0.56, Y0, cz + 0.47, 1.0);
-	mushroom(B, cx + 0.66, Y0, cz + 0.3, 1.5, BLOOD, -0.2); mushroom(B, cx + 0.74, Y0, cz + 0.2, 1.0, BLOOD, 0.15); mushroom(B, cx - 0.3, Y0, fz + 0.42, 0.9, VIOLET, 0.1);
-	candle(B, g, cx - 0.2, Y0, fz + 0.1, 0.1, 0.028); candle(B, g, cx + 0.21, Y0, fz + 0.08, 0.15, 0.03, BLOOD, false); candle(B, g, cx - 0.27, Y0, fz + 0.16, 0.06, 0.024, C.cream, false);
-	if (!t2) skull(B, cx + 0.56, Y0 + 0.03, fz + 0.3, -0.4, 1.3);
-	else {
-		// 弯角穿出帽檐、帽上第三只眼、两侧肋骨吊麻袋、头骨堆、文明色布条
-		for (const s of [-1, 1]) horn(HL, C.bone, [[s * hr * 0.6, 0.04, 0], [s * hr * 1.2, 0.2, 0], [s * hr * 1.4, 0.5, 0.02], [s * hr * 1.1, 0.76, 0.04]], 0.075, 0.012, 22);
-		eyeSigil(HL, g, 0.03, 0.4, hr * 0.42, 0, 1.6, false);
-		for (const s of [-1, 1]) for (const j of [0, 1]) {
-			const z0 = cz - 0.28 + j * 0.42, top = [cx + s * 0.6, 0.96 - j * 0.14, z0 + 0.03];
-			horn(B, C.bone, [[cx + s * 0.86, Y0, z0], [cx + s * 1.0, 0.45, z0], [cx + s * 0.9, 0.82 - j * 0.1, z0 + 0.02], top], 0.05, 0.012, 20);
-			if (j) { B.add(C.ink2, new THREE.CylinderGeometry(0.003, 0.003, 0.16, 3), T(top[0], top[1] - 0.08, top[2])); sack(B, top[0], top[1] - 0.26, top[2], 1.3, seed + j + (s > 0 ? 3 : 5)); }
-		}
-		skullPile(B, cx + 0.6, Y0, fz + 0.3, 1.25, seed + 7);
-		B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.1, 0.24), T(cx + R * 0.62, y + H * 0.5, cz + R * 0.8, 0, 0.7, 0));
-	}
-	void r; B.into(g); return g;
+	B.into(g); return g;
 }
 
 // ====================================================================
@@ -270,7 +270,14 @@ export function darkForge({ tier = 3, civ = 0x3a6fc8, seed = 321 } = {}) {
 	eyeSigil(GL, g, 0, 0, 0.02, 0, 1.3, false);
 	}
 	if (!t3) {
-		// 1 级：头顶一截石烟囱；2 级：一只角烟囱 + 一只皮风箱
+		// 1 级 铁砧铺：炉边一只比人还宽的大铁砧（骨头墩子上）；2 级 熔渣大锻坊：一只角烟囱、皮风箱、一堆还红着的熔渣
+		const bax = cx - rb - 0.22, baz = cz + 0.42, bk = t2 ? 1.25 : 1.7;
+		B.add(C.bone, new THREE.CylinderGeometry(0.09 * bk, 0.11 * bk, 0.1 * bk, 8), T(bax, Y0 + 0.05 * bk, baz));
+		B.add(IRON, new THREE.BoxGeometry(0.1 * bk, 0.07 * bk, 0.09 * bk), T(bax, Y0 + 0.135 * bk, baz));
+		B.add(IRON_LT, new THREE.BoxGeometry(0.26 * bk, 0.06 * bk, 0.12 * bk), T(bax, Y0 + 0.2 * bk, baz));
+		B.add(IRON_LT, new THREE.ConeGeometry(0.045 * bk, 0.14 * bk, 6), T(bax - 0.19 * bk, Y0 + 0.2 * bk, baz, 0, 0, Math.PI / 2));
+		B.add(emi(GLOW_O), new THREE.BoxGeometry(0.16 * bk, 0.018 * bk, 0.03 * bk), T(bax + 0.02, Y0 + 0.24 * bk, baz, 0, 0.3, 0));
+		if (t2) for (let i = 0; i < 7; i++) { const a = i * 2.4, d = 0.03 + (i % 3) * 0.05, q = 0.07 - (i % 3) * 0.012; B.add(i % 3 === 1 ? emi(0xd8501a) : 0x2a2030, jitter(new THREE.IcosahedronGeometry(q, 0), q * 0.3, seed + 30 + i), T(cx + rb + 0.16 + Math.cos(a) * d, Y0 + q * 0.6 + (i > 4 ? 0.06 : 0), cz - 0.18 + Math.sin(a) * d)); }
 		const qx = cx - rt * 0.45;
 		B.add(shade(BODY, 0.8), jitter(new THREE.CylinderGeometry(0.07, 0.1, 0.3, 7), 0.015, seed + 2), T(qx, top + 0.1, cz - 0.05, 0, 0, 0.12));
 		B.add(emi(C.ember), new THREE.SphereGeometry(0.05, 6, 5), T(qx - 0.02, top + 0.25, cz - 0.05));
@@ -284,13 +291,63 @@ export function darkForge({ tier = 3, civ = 0x3a6fc8, seed = 321 } = {}) {
 	}
 	// 铁砧（骨头墩子上）、锤、蜡烛、头骨、文明色布
 	const ax = 0.3, az = fz + 0.42;
+	if (t3) {
 	B.add(C.bone, new THREE.CylinderGeometry(0.07, 0.085, 0.1, 8), T(ax, Y0 + 0.05, az));
 	B.add(IRON, new THREE.BoxGeometry(0.2, 0.05, 0.09), T(ax, Y0 + 0.125, az)); B.add(IRON, new THREE.ConeGeometry(0.035, 0.1, 6), T(ax + 0.14, Y0 + 0.125, az, 0, 0, -Math.PI / 2));
 	B.add(DARKWOOD, new THREE.CylinderGeometry(0.009, 0.009, 0.2, 5), T(ax - 0.03, Y0 + 0.2, az + 0.01, 0, 0, 0.9)); B.add(IRON_LT, new THREE.BoxGeometry(0.05, 0.05, 0.08), T(ax + 0.045, Y0 + 0.26, az + 0.01, 0, 0, 0.9));
+	}
 	candle(B, g, -0.48, Y0, fz + 0.3, 0.12, 0.03); candle(B, g, -0.56, Y0, fz + 0.22, 0.07, 0.025, BLOOD, false);
 	if (t2) skullPile(B, -0.38, Y0, fz + 0.42, 1.1, seed + 4); else skull(B, -0.38, Y0 + 0.03, fz + 0.4, 0.4, 1.3);
 	B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.11, 0.26), T(cx + rb * 0.6, Y0 + 0.42, zAt(rb * 0.6, Y0 + 0.42) + 0.012, 0, 0.75, 0));
 	B.into(g); return g;
+}
+
+// ====================================================================
+// 祭祀线 2 级：烛火祷堂
+// 一座矮圆的石头小堂，戴一顶淌着蜡的歪红尖顶（顶尖本身就是一根点着的烛）；门楣上一只卷角羊头骨，门里窗里都是烛光；
+// 堂周围立着六根比人还高的巨烛当塔，蜡泪流到地上；符文盘当地，1 级的亡祖碑留在门前。
+// ====================================================================
+export function darkChapel({ civ = 0x3a6fc8, seed = 341 } = {}) {
+	const g = new THREE.Group(), B = new Batch(), r = rng(seed), cz = -0.14, rb = 0.42, rt = 0.36, bh = 0.5, fz = cz + rb - 0.01;
+	B.add({ col: NIGHT_DK, detail: true }, jitter(new THREE.CylinderGeometry(0.86, 0.9, 0.03, 24), 0.012, seed), T(0, 0.012, 0.04));
+	B.add(shade(NIGHT, 1.15), new THREE.TorusGeometry(0.86, 0.022, 4, 24), T(0, 0.028, 0.04, Math.PI / 2, 0, 0));
+	runeRing(B, 0, 0.031, fz + 0.3, 0.22);
+	// 六根巨烛
+	for (const [x, z, h, rad, col] of [[-0.6, -0.16, 1.0, 0.11, C.cream], [0.62, -0.2, 0.82, 0.12, BLOOD], [-0.36, -0.6, 1.2, 0.1, BLOOD], [0.34, -0.62, 0.95, 0.11, C.cream], [0.68, 0.24, 0.42, 0.1, C.cream], [-0.7, 0.26, 0.55, 0.1, BLOOD]]) {
+		B.add(shade(col, 1.1), jitter(new THREE.CylinderGeometry(rad * 1.7, rad * 2, 0.02, 9), 0.02, seed + Math.round(x * 50)), T(x, 0.036, z));
+		candle(B, g, x, 0.03, z, h, rad, col, true);
+	}
+	// 堂身
+	B.add(0x4a3c5c, jitter(new THREE.CylinderGeometry(rt, rb, bh, 12), 0.014, seed + 1), T(0, Y0 + 0.02 + bh / 2, cz));
+	B.add(0x5a4a6e, new THREE.TorusGeometry(rb + 0.01, 0.03, 5, 18), T(0, Y0 + 0.04, cz, Math.PI / 2, 0, 0));
+	// 门、窗
+	B.add(C.ink, new THREE.BoxGeometry(0.22, 0.2, 0.05), T(0, Y0 + 0.12, fz));
+	B.add(C.ink, new THREE.CylinderGeometry(0.11, 0.11, 0.05, 12), T(0, Y0 + 0.22, fz, Math.PI / 2, 0, 0));
+	B.add(emi(GLOW_O), new THREE.BoxGeometry(0.15, 0.2, 0.01), T(0, Y0 + 0.12, fz + 0.028));
+	B.add(emi(GLOW_O), new THREE.CircleGeometry(0.075, 12), T(0, Y0 + 0.22, fz + 0.03));
+	B.add(emi(GLOW_Y), new THREE.CircleGeometry(0.05, 10), T(0, Y0 + 0.1, fz + 0.032, 0, 0, 0, 1, 1.6, 1));
+	for (const s of [-1, 1]) { const a = s * 0.95, rr = (rb + rt) / 2 + 0.004; B.add(emi(GLOW_O), new THREE.BoxGeometry(0.06, 0.2, 0.012), T(Math.sin(a) * rr, Y0 + 0.3, cz + Math.cos(a) * rr, 0, a, 0)); }
+	const pl = plight(GLOW_O, 1.0, 2.4); pl.position.set(0, 0.3, fz + 0.3); g.add(pl);
+	ramSkull(B, g, 0, Y0 + 0.5, fz + 0.02, 0.85);
+	// 淌蜡的歪红尖顶，顶尖一朵火
+	const ry0 = Y0 + bh;
+	B.add(BLOOD_DK, jitter(new THREE.ConeGeometry(0.5, 0.24, 12), 0.02, seed + 2), T(0, ry0 + 0.1, cz, 0, 0, 0.05));
+	const tip = [0.24, ry0 + 0.86, cz + 0.02];
+	horn(B, BLOOD, [[0, ry0 + 0.06, cz], [0.01, ry0 + 0.34, cz], [0.07, ry0 + 0.62, cz], [0.17, ry0 + 0.8, cz + 0.01], tip], 0.3, 0.035, 24);
+	for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + r(), d = 0.2 + r() * 0.2; B.add(C.cream, new THREE.SphereGeometry(0.03, 6, 5), T(Math.cos(a) * d, ry0 + 0.26 - d * 0.4, cz + Math.sin(a) * d, 0, 0, 0, 1, 2.2 + r(), 1)); }
+	B.add(C.cream, new THREE.SphereGeometry(0.05, 7, 5), T(tip[0], tip[1], tip[2]));
+	B.add(emi(GLOW_O), new THREE.ConeGeometry(0.035, 0.12, 6), T(tip[0], tip[1] + 0.09, tip[2]));
+	B.add(emi(GLOW_Y), new THREE.SphereGeometry(0.022, 6, 4), T(tip[0], tip[1] + 0.055, tip[2]));
+	const ht = halo(GLOW_O, 0.6, 'candle'); ht.position.set(tip[0], tip[1] + 0.08, tip[2]); g.add(ht);
+	// 门前：小蜡烛、亡祖碑、旗、头骨
+	for (let i = 0; i < 2; i++) for (const s of [-1, 1]) candle(B, g, s * (0.2 + i * 0.06), 0.027, fz + 0.14 + i * 0.18, 0.12 - i * 0.04, 0.028, (i + (s > 0 ? 1 : 0)) % 2 ? BLOOD : C.cream, false);
+	const O = local(B, T(-0.44, Y0 + 0.02, 0.56, 0, 0.3, 0.07));
+	O.add(C.ink2, flat(new THREE.CylinderGeometry(0.035, 0.08, 0.44, 4)), T(0, 0.22, 0, 0, Math.PI / 4, 0));
+	eyeSigil(O, g, 0, 0.28, 0.04, 0, 0.7, false);
+	O.add(emi(C.red_glow), flat(new THREE.OctahedronGeometry(1, 0)), T(0, 0.48, 0, 0, 0.5, 0, 0.03, 0.06, 0.03));
+	skullPile(B, 0.46, Y0, 0.58, 1.2, seed + 2);
+	cultBanner(B, -0.2, Y0, -0.72, 1.0, 1.8, 0.1); cultBanner(B, 0.14, Y0, -0.74, 0.9, 1.7, -0.1);
+	void civ; B.into(g); return g;
 }
 
 // ====================================================================
@@ -304,7 +361,13 @@ export function darkShrine({ tier = 2, civ = 0x3a6fc8, seed = 331 } = {}) {
 	B.add({ col: NIGHT_DK, detail: true }, jitter(new THREE.CylinderGeometry(0.86, 0.9, 0.03, 24), 0.012, seed), T(0, 0.012, 0.06));
 	B.add(shade(NIGHT, 1.15), new THREE.TorusGeometry(0.86, 0.022, 4, 24), T(0, 0.028, 0.06, Math.PI / 2, 0, 0));
 	const dz = sz + 0.19 * k + 0.03;
-	runeRing(B, 0, 0.031, dz + 0.28, 0.24);
+	if (t3) {
+		B.add(0x4a3c5c, new THREE.TorusGeometry(0.25, 0.035, 5, 18), T(0, 0.045, dz + 0.3, Math.PI / 2, 0, 0));
+		B.add(emi(C.red_glow), new THREE.CircleGeometry(0.24, 18), T(0, 0.05, dz + 0.3, -Math.PI / 2, 0, 0));
+		B.add(emi(0xff8a80), new THREE.CircleGeometry(0.09, 12), T(0.04, 0.052, dz + 0.27, -Math.PI / 2, 0, 0));
+		for (const [x, z, h, rad, col] of [[-0.66, 0.34, 0.6, 0.1, BLOOD], [0.68, 0.36, 0.5, 0.1, C.cream], [-0.5, -0.66, 1.1, 0.1, C.cream], [0.6, -0.62, 0.9, 0.11, BLOOD]]) candle(B, g, x, 0.03, z, h, rad, col, true);
+		for (const s of [-1, 1]) for (let i = 0; i < 3; i++) B.add(emi(C.red_glow), new THREE.SphereGeometry(0.016, 5, 4), T(s * (0.062 + i * 0.004) * k, sy + (0.0 - i * 0.03) * k, sz + (0.165 + i * 0.012) * k, 0, 0, 0, 1, 2.4, 1));
+	} else runeRing(B, 0, 0.031, dz + 0.28, 0.24);
 	if (t3) {
 		// 背后的歪尖塔
 		const bx = 0.06, bz = sz - 0.15 * k;
@@ -332,7 +395,7 @@ export function darkShrine({ tier = 2, civ = 0x3a6fc8, seed = 331 } = {}) {
 		for (const s of [-1, 1]) { const lx = s * 0.26 * k, ly = sy - 0.02 * k, lz = sz + 0.03 * k; B.add(C.ink2, new THREE.CylinderGeometry(0.004, 0.004, 0.12, 3), T(lx, ly + 0.08, lz)); lamp(B, g, lx, ly, lz, C.red_glow, 1.5, false); }
 	}
 	// 两排蜡烛引到门口
-	for (let i = 0; i < 3; i++) for (const s of [-1, 1]) candle(B, g, s * (0.24 + i * 0.05), 0.027, dz + 0.08 + i * 0.16, 0.2 - i * 0.05 + r() * 0.04, 0.034, (i + (s > 0 ? 1 : 0)) % 2 ? BLOOD : C.cream, i === 1);
+	for (let i = 0; i < (t3 ? 1 : 3); i++) for (const s of [-1, 1]) candle(B, g, s * (0.24 + i * 0.05), 0.027, dz + 0.08 + i * 0.16, 0.2 - i * 0.05 + r() * 0.04, 0.034, (i + (s > 0 ? 1 : 0)) % 2 ? BLOOD : C.cream, i === 1);
 	// 1 级的小方尖碑留在门前
 	const O = local(B, T(-0.56, Y0 + 0.02, 0.5, 0, 0.3, 0.07));
 	O.add(C.ink2, flat(new THREE.CylinderGeometry(0.035, 0.08, 0.44, 4)), T(0, 0.22, 0, 0, Math.PI / 4, 0));
@@ -348,17 +411,17 @@ export function darkShrine({ tier = 2, civ = 0x3a6fc8, seed = 331 } = {}) {
 // ---------- 排表（预览页读） ----------
 export const ROWS3 = [
 	{ zh: '粮仓线', sub: '黑暗奇幻 · 全线', items: [
-		{ id: 'DarkGranary1', zh: '南瓜仓', sub: '粮仓线 1 级', make: civ => darkGranary({ tier: 1, civ }) },
-		{ id: 'DarkGranary2', zh: '大南瓜仓', sub: '粮仓线 2 级', make: civ => darkGranary({ tier: 2, civ }) },
+		{ id: 'D_Granary', zh: '冬藏地窖', sub: '粮仓线 1 级（原名粮仓）', make: civ => darkGranary({ tier: 1, civ }) },
+		{ id: 'D_GrainTower', zh: '饥年粮塔', sub: '粮仓线 2 级（原名储粮塔）', make: civ => darkGranary({ tier: 2, civ }) },
 	] },
 	{ zh: '祭祀线', sub: '黑暗奇幻 · 全线', items: [
-		{ id: 'DarkMonument', zh: '骨门碑', sub: '祭祀线 1 级（先祖石碑）', make: civ => darkMonument({ civ }) },
-		{ id: 'DarkShrine', zh: '头骨殿', sub: '祭祀线 2 级（祈祷殿）', make: civ => darkShrine({ tier: 2, civ }) },
-		{ id: 'DarkTemple', zh: '三眼大圣堂', sub: '祭祀线 3 级（大圣堂）', make: civ => darkShrine({ tier: 3, civ }) },
+		{ id: 'D_Monument', zh: '亡祖碑', sub: '祭祀线 1 级（原名先祖石碑）', make: civ => darkMonument({ civ }) },
+		{ id: 'D_Shrine', zh: '烛火祷堂', sub: '祭祀线 2 级（原名祈祷殿）', make: civ => darkChapel({ civ }) },
+		{ id: 'D_GrandTemple', zh: '血誓大教堂', sub: '祭祀线 3 级（原名大圣堂）', make: civ => darkShrine({ tier: 3, civ }) },
 	] },
 	{ zh: '锻造线', sub: '黑暗奇幻 · 全线', items: [
-		{ id: 'DarkSmithy', zh: '石嘴炉', sub: '锻造线 1 级（铁匠铺）', make: civ => darkForge({ tier: 1, civ }) },
-		{ id: 'DarkForgeworks', zh: '独角炉', sub: '锻造线 2 级（大锻造坊）', make: civ => darkForge({ tier: 2, civ }) },
-		{ id: 'DarkForge', zh: '吞铁炉', sub: '锻造线 3 级（蒸汽锻炉）', make: civ => darkForge({ tier: 3, civ }) },
+		{ id: 'D_Smithy', zh: '铁砧铺', sub: '锻造线 1 级（原名铁匠铺）', make: civ => darkForge({ tier: 1, civ }) },
+		{ id: 'D_Forgeworks', zh: '熔渣大锻坊', sub: '锻造线 2 级（原名大锻造坊）', make: civ => darkForge({ tier: 2, civ }) },
+		{ id: 'D_SteamForge', zh: '咆哮蒸汽炉', sub: '锻造线 3 级（原名蒸汽锻炉）', make: civ => darkForge({ tier: 3, civ }) },
 	] },
 ];
