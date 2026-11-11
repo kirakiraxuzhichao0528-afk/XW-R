@@ -38,7 +38,7 @@
 		<span class="lab">文明色</span><button data-civ="c0303a" class="on">红</button><button data-civ="3a6fc8">蓝</button><button data-civ="3f9a52">绿</button><button data-civ="d8a23a">金</button>
 		<span class="lab">比例尺</span><button data-man="1" class="on">显示</button><button data-man="0">不显示</button>
 	</div>
-	<div id="hint">每排一条楼线，左到右是 1 → 3 级；下面两排是达贡、克苏鲁的地形底座：空底座、底座上摆粮仓、底座上摆图书馆（楼不缩放）。名字下面写第几级、沿用还是新做、最高点（米；游戏里乘 100 是厘米）。每格旁边站的小人是地图上的人，高 1 米（游戏里实测 100 厘米）。拖动转镜头，右键平移，滚轮缩放。</div>
+	<div id="hint">前三排各一条楼线，左到右是 1 → 3 级；再往下是第二批（改良、理性之叶线、单级的楼、原来画在城心上的两样、树根浮空地块）。中间两排是达贡、克苏鲁的地形底座：空底座、底座上摆粮仓、底座上摆图书馆（楼不缩放）。名字下面写第几级、沿用还是新做、最高点（米；游戏里乘 100 是厘米）。每格旁边站的小人是地图上的人，高 1 米（游戏里实测 100 厘米）。拖动转镜头，右键平移，滚轮缩放。</div>
 </div>
 <div id="err"></div>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
@@ -49,6 +49,8 @@ import { FLOATERS, campus } from './style/build.mjs';
 import { ROTORS } from './style/batch1.mjs';
 import { LINES, granary } from './c3_lines.mjs';
 import { LOOKS, seat } from './c3_homelook.mjs';
+import { ROWS2 } from './c3_batch2.mjs';
+import { ROWS3 } from './c3_dark.mjs';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const $ = id => document.getElementById(id);
@@ -84,6 +86,7 @@ function entries() {
 			{ name: `${look.id}_Academy`, label: `${look.zh} + 图书馆`, sub: '底座上原样摆 2 级图书馆', make: on(civ => campus({ tier: 2, civ })), man },
 		] });
 	}
+	for (const R2 of [...ROWS3, ...ROWS2]) rows.push({ title: R2.zh, sub: R2.sub, water: null, skip: R2.skip || 0, items: R2.items.map(v => ({ name: v.id, label: v.zh, sub: v.sub, make: v.make, man: v.man || [1.2, 0, 0.62], col: v.col, wide: v.wide })) });
 	return rows;
 }
 
@@ -119,12 +122,15 @@ function topOf(o) { const b = new THREE.Box3(); o.updateMatrixWorld(true); o.tra
 function build() {
 	clear();
 	const rows = entries(), ground = new Batch(), side = new Batch();
-	rows.forEach((row, ri) => {
-		const r = ri * 2, water = !!row.water, top = water ? SEA : 0;
+	let rr = -2;
+	rows.forEach(row => {
+		rr += 2 + (row.skip || 0) * 2;
+		const r = rr, water = !!row.water, top = water ? SEA : 0;
 		const [lx, lz] = cell(-1.25, r), t = label(row.title, row.sub, true); t.position.set(lx, top + 0.7, lz); G.add(t);
 		row.items.forEach((it, ci) => {
-			const c = ci * 2, [x, z] = cell(c, r);
-			for (const [dc, dr] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [(r & 1) ? 1 : -1, 1], [(r & 1) ? 1 : -1, -1]]) {
+			const c = (it.col ?? ci) * 2, [x, z] = cell(c, r);
+			const near = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [(r & 1) ? 1 : -1, 1], [(r & 1) ? 1 : -1, -1]], far = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) far.push([a, b]);
+			for (const [dc, dr] of it.wide ? far : near) {
 				const [tx, tz] = cell(c + dc, r + dr);
 				const col = water ? (row.water === 'deep' ? 0x1d4f66 : 0x2f8088) : [0x86a062, 0x8a9a64, 0x7e9a5c][(c + dc + (r + dr) * 3 + 99) % 3];
 				ground.add({ col }, new THREE.CylinderGeometry(R * 0.999, R * 0.999, 0.02, 6).translate(0, -0.01, 0), T(tx, top, tz));
