@@ -241,7 +241,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
-			if (bPlayer && !World.bAutopilot && World.GetCities().Find(City)->bIsCapital) { continue; }   // 主角的城（就是首都，玩家排产；犹格别的城城主排，第一版落地 L4-7）；托管长跑（L8c5b）首都也照城主树排
+			// 首都也照城主树排（2.0 落地 B7-11：犹格之国不操作也照常转，不再只在托管时排；玩家要亲自管首都排产走「指派专人」，C1-6 没做）
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
