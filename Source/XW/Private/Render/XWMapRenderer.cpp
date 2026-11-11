@@ -4,6 +4,7 @@
 #include "Algo/Reverse.h"
 #include "World/ResourceTypes.h"
 #include "World/BuildingTiles.h"
+#include "World/Adam.h"
 #include "World/LandmarkTypes.h"
 
 #include "Hex/HexGrid.h"
@@ -1090,7 +1091,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			return Mid - FVector2D::DotProduct(Off, Down) * Grade - 16.0f * Grade;   // 同地表组（M-7c）：往低边降，再沉一点免得悬空
 		};
 		auto PlaceMesh = [&](const FString& RelPath, int32 TileIndex, const FVector2D& Off, float Yaw, float Scale,
-			FCivilizationHandle Civ, const TCHAR* LayerPrefix, bool bVisible) -> bool
+			FCivilizationHandle Civ, const TCHAR* LayerPrefix, bool bVisible, float LiftZ = 0.0f) -> bool
 		{
 			const FCityColor& Color = ColorOf(Civ);
 			const FString Path = XWMapModels::ResolvePath(RelPath, Color.Folder, Color.Suffix);
@@ -1117,7 +1118,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			if (Layer->NumCustomDataFloats < 3) { Layer->SetNumCustomDataFloats(3); }
 
 			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
-			const FVector Location(Centre.X + Off.X, Centre.Y + Off.Y, SurfaceZ(TileIndex, Off));
+			const FVector Location(Centre.X + Off.X, Centre.Y + Off.Y, SurfaceZ(TileIndex, Off) + LiftZ);   // LiftZ：摆在神的地形底座台面上（C3-9）
 			const FTransform Xf(FRotator(0.0f, Yaw, 0.0f), Location, FVector(Scale));
 			const int32 Id = Layer->AddInstance(Xf);
 			if (Id != INDEX_NONE)
@@ -1214,7 +1215,17 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FXWMapModelRow* Body = Own && Own->Models.Num() > 0 ? Own
 				: XWMapModels::FindDistrict(District->GetLine(), Own && Own->Tier > 0 ? Own->Tier : District->GetLevel(), FName());
 			if (!Body) { WarnOnce(District->Building.ToString(), TEXT("no body in the table")); }
-			if (!Body || !PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible))
+			// 神的地形底座（C3-9）：这一格对这座城的文明有 `HomeBuildSites.csv` 的一行、Look 在表里有 HomeBase，就先摆底座（顶替这一格的地面），楼原样抬到台面上
+			float BodyLift = 0.0f;
+			if (const FHomeBuildSite* Site = Civ.IsSet() ? XWBuildingTiles::FindHomeSite(InWorld, Civ, Tile) : nullptr; Site && !Site->Look.IsNone())
+			{
+				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("HomeBase"), Site->Look))
+				{
+					if (PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible)) { BodyLift = BaseRow->Lift; }
+				}
+				else { WarnOnce(Site->Look.ToString(), TEXT("no HomeBase row")); }
+			}
+			if (!Body || !PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible, BodyLift))
 			{
 				Put(DistrictMarkers, Tile, Ground(Tile), 0.5f);
 			}
@@ -1235,9 +1246,13 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			// 合并的改良按资源显示原来的样子（2.0 落地 B5：矿场建在石料上画采石场、牧猎场建在鹿上画猎人营地）：先找「改良+资源」那一行
 			const FResourceDefinition* Res = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
 			const FXWMapModelRow* ByResource = Res ? XWMapModels::Find(TEXT("Improvement"), FName(*(Def->Id.ToString() + TEXT("+") + Res->Name.ToString()))) : nullptr;
-			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : ByResource ? ByResource : XWMapModels::Find(TEXT("Improvement"), Def->Id);
-			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
+			// 神的地形底座上的变体（C3-9）：这一格对归属那国有 `HomeBuildSites.csv` 的一行，先找「改良@Look」（林下田、火山口矿……）
 			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
+			const FHomeBuildSite* Site = OwnerCity ? XWBuildingTiles::FindHomeSite(InWorld, OwnerCity->Civilization, TileIndex) : nullptr;
+			const FXWMapModelRow* ByLook = Site && !Site->Look.IsNone() ? XWMapModels::Find(TEXT("Improvement"), FName(*(Def->Id.ToString() + TEXT("@") + Site->Look.ToString()))) : nullptr;
+			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : ByLook ? ByLook : ByResource ? ByResource : XWMapModels::Find(TEXT("Improvement"), Def->Id);
+			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
+			if (Row->bHidesDecor) { HideDecorOnTile(TileIndex); }   // 模型自带树、山（林下田、火山口矿……）
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}
 
@@ -1253,6 +1268,17 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				HideDecorOnTile(TileIndex);
 				PlaceMesh(FString::Printf(TEXT("Prim/Meshes/Prim_CW_%s"), *Map.GetConstructedWonders()[TileIndex].ToString()), TileIndex, FVector2D::ZeroVector, 180.0f, 1.0f,
 					OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible);
+			}
+		}
+
+		// 亚当的囚笼（C3-9）：亚当还关着时摆在树根中心（`XWAdam::FindTreeRootTile`），救出来就撤
+		if (XWAdam::IsCaged(InWorld))
+		{
+			const int32 RootTile = XWAdam::FindTreeRootTile(InWorld);
+			if (const FXWMapModelRow* Cage = XWMapModels::Find(TEXT("Landmark"), FName(TEXT("AdamCage"))); Cage && RootTile != INDEX_NONE)
+			{
+				if (Cage->bHidesDecor) { HideDecorOnTile(RootTile); }
+				PlaceMesh(Cage->Model, RootTile, FVector2D::ZeroVector, Cage->Yaw, Cage->Scale, FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible, Cage->Lift);
 			}
 		}
 

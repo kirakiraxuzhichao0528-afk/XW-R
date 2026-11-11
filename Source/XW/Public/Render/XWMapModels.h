@@ -21,6 +21,10 @@
  * | Tier | Building：建了它区域升到第几档（1 远古、2 古典），Model 不是 `-` 时这一档的主体就用它（神的特色楼）；District：这一行是第几档的主体；CityBody：人口档 |
  * | OnTier | 只对 Building（挂件）：只在区域是这一档时用这一行；同一栋楼可以按档写几行 |
  * | Pathway | 只对 District：神的专属区域的主体（`FDistrict::Pathway`），空 = 通用 |
+ * | Lift | 只对 HomeBase、Landmark：台面高（厘米）。HomeBase 上的楼原样摆在台面上；Landmark 整件往上抬这么多 |
+ * | HomeBase | 神的地形底座（C3-9）：Id = `HomeBuildSites.csv` 的 Look（Stilt / Monolith / IceHall / Forge / Canopy / Spire）。这一格的楼归这位神的人、又落在他那一行的地形上，就先摆底座、楼抬到台面上 |
+ * | Improvement 的 `改良@Look` | 底座地形上的改良变体（C3-9）：先找它，再找「改良+资源」，再找改良本身；Hides 写 `Decor` = 摆了就撤这一格的地貌装饰（模型自带树、山） |
+ * | Landmark | 地图上单独的一件（C3-9）：Id = AdamCage（亚当还关着时摆在树根中心）…… |
  * | 改完 | `XW.Data.Reload` 重读，下一次刷新标记时生效 |
  *
  * 模型找不到只打警告，不拦开局。
@@ -41,6 +45,8 @@ struct FXWMapModelRow
 	int32 Tier = -1;          // 见上表；-1 = 没写
 	int32 OnTier = -1;        // 挂件只在这一档用；-1 = 每档都用
 	FName Pathway;            // District：神的专属区域
+	float Lift = 0.0f;        // HomeBase / Landmark：台面高（厘米）
+	bool bHidesDecor = false; // Hides 写了 Decor：摆了就撤这一格的地貌装饰
 };
 
 namespace XWMapModels

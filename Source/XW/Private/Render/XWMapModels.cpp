@@ -43,6 +43,7 @@ namespace
 		const int32 TierCol = T.FindColumn(TEXT("Tier"));       // 画风重做 G-5
 		const int32 OnTierCol = T.FindColumn(TEXT("OnTier"));
 		const int32 PathwayCol = T.FindColumn(TEXT("Pathway"));
+		const int32 LiftCol = T.FindColumn(TEXT("Lift"));       // C3-9
 		auto ParseInt = [&](int32 Row, int32 Col, const TCHAR* Name, int32& Out)
 		{
 			const FString V = Col != INDEX_NONE ? T.Get(Row, Col).TrimStartAndEnd() : FString();
@@ -74,10 +75,12 @@ namespace
 			if (OffXCol != INDEX_NONE) { XWData::ParseFloatOrZero(T, Row, OffXCol, R.OffsetX, OutErrors); }
 			if (OffYCol != INDEX_NONE) { XWData::ParseFloatOrZero(T, Row, OffYCol, R.OffsetY, OutErrors); }
 			if (YawCol != INDEX_NONE) { XWData::ParseFloatOrZero(T, Row, YawCol, R.Yaw, OutErrors); }
+			if (LiftCol != INDEX_NONE) { XWData::ParseFloatOrZero(T, Row, LiftCol, R.Lift, OutErrors); }
 			TArray<FString> Hides;
 			SplitList(T.Get(Row, HidesCol), Hides);
 			for (const FString& H : Hides)
 			{
+				if (H == TEXT("Decor")) { R.bHidesDecor = true; continue; }
 				if (H != TEXT("Base") && !XWBuilding::Find(FName(*H))) { OutErrors.Add(T.Where(Row, TEXT("Hides")) + TEXT(" no such building: ") + H); continue; }
 				R.Hides.Add(FName(*H));
 			}
@@ -105,17 +108,21 @@ namespace
 			}
 			else if (R.Kind == TEXT("Improvement"))
 			{
-				FString ImpId = R.Id.ToString(), ResId;   // 「改良+资源」：这种改良建在这种资源上时的样子（2.0 落地 B5）
+				FString ImpId = R.Id.ToString(), ResId, Look;   // 「改良+资源」：这种改良建在这种资源上时的样子（2.0 落地 B5）；「改良@Look」：神的地形底座上的变体（C3-9）
+				{
+					FString Head;
+					if (ImpId.Split(TEXT("@"), &Head, &Look)) { ImpId = Head; }
+				}
 				ImpId.Split(TEXT("+"), &ImpId, &ResId);
 				if (!XWImprovements::Find(FName(*ImpId))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such improvement: ") + R.Id.ToString()); continue; }
 				if (!ResId.IsEmpty() && !XWResources::Find(FName(*ResId))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such resource: ") + ResId); continue; }
 			}
-			else if (R.Kind != TEXT("State") && R.Kind != TEXT("Path"))
+			else if (R.Kind != TEXT("State") && R.Kind != TEXT("Path") && R.Kind != TEXT("HomeBase") && R.Kind != TEXT("Landmark"))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / CityBody / Base / Building / Path / Improvement / State: ") + R.Kind);
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / CityBody / Base / Building / Path / Improvement / State / HomeBase / Landmark: ") + R.Kind);
 				continue;
 			}
-			if ((R.Kind == TEXT("Improvement") || R.Kind == TEXT("State") || R.Kind == TEXT("Path")) && R.Models.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" needs a model")); continue; }
+			if ((R.Kind == TEXT("Improvement") || R.Kind == TEXT("State") || R.Kind == TEXT("Path") || R.Kind == TEXT("HomeBase") || R.Kind == TEXT("Landmark")) && R.Models.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" needs a model")); continue; }
 			Out.Add(MoveTemp(R));
 		}
 		Storage() = MoveTemp(Out);
