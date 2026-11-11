@@ -1544,3 +1544,12 @@ WarGoals.Gold.Name,金品の要求
 WarGoals.Person.Name,人物の引き渡し
 WarGoals.Site.Name,聖地の奪取
 WarGoals.Vassal.Name,臣従の強要
+# 临世的段（2.0 落地 C1-1）
+CourtSegments.Seg.Oracle.Name,神託
+CourtSegments.Seg.Memorials.Name,宮内大臣の上奏
+CourtSegments.Seg.Council.Name,評議会
+CourtSegments.Seg.SmallCouncil.Name,密室の協議
+CourtSegments.Seg.Summons.Name,召見
+CourtSegments.Seg.Docs.Name,文書の決裁
+CourtSegments.Seg.SecretOrder.Name,密令
+CourtSegments.Seg.Seal.Name,押印

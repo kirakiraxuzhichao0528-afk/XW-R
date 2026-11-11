@@ -1731,3 +1731,12 @@ WarGoals.Gold.Name,索要钱财
 WarGoals.Person.Name,交出一人
 WarGoals.Site.Name,夺取圣地
 WarGoals.Vassal.Name,迫其称臣
+# 临世的段（2.0 落地 C1-1）
+CourtSegments.Seg.Oracle.Name,神谕
+CourtSegments.Seg.Memorials.Name,宫务大臣呈册
+CourtSegments.Seg.Council.Name,议事会
+CourtSegments.Seg.SmallCouncil.Name,密室小议
+CourtSegments.Seg.Summons.Name,召见
+CourtSegments.Seg.Docs.Name,批阅文书
+CourtSegments.Seg.SecretOrder.Name,密令
+CourtSegments.Seg.Seal.Name,用印

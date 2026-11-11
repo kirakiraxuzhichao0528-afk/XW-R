@@ -16,6 +16,7 @@
 #include "World/Bonds.h"
 #include "World/CityGrowth.h"
 #include "World/Commands.h"
+#include "World/CourtDay.h"
 #include "World/Errands.h"
 #include "World/Memorials.h"
 #include "World/Observation.h"
@@ -297,6 +298,7 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
 	const bool bYear = XWAging::IsNewYear(World);
+	if (XWCourtDay::Begin(World)) { while (XWCourtDay::Next(World)) {} }   // 托管临世（C1-1 骨架）：临世年开一次、按段走完；各段替主角做的事 C1-10 往里加
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKing(World, Civ);

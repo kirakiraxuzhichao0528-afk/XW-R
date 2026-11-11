@@ -243,6 +243,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Commerce;
 	Mark(TEXT("Deceased"));   // 故人（2.0 落地 B3-12）
 	XWArchive::SerializeSorted(Ar, Deceased);
+	Mark(TEXT("Court"));   // 临世走到哪了（2.0 落地 C1-1）—— 194 → 195
+	Ar << Court;
 	// 装备适性的神赐定型段 Aptitudes 2.0 落地 B6-23 删
 
 	if (Ar.IsLoading())

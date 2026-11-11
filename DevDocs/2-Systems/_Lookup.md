@@ -345,6 +345,7 @@
 | `Data/BondRules.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/Buildings.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
+| `Data/CourtSegments.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
