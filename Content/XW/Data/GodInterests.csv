@@ -1,26 +1,23 @@
 ﻿# 神所爱（重做落地 3c-2a 起；L9c 神性与理性 2026-10-31 用户定改成「他在关系网络里造成的变化」）：一位神几行。开局写进关系网络（神 → 兴趣「所爱」，值 = 权重），之后以关系网络为准
 # Pathway：途径 Id；Interest：Interests.csv 里 Change 一类的变化（原始欲望不再算注视）；Weight：每 1 点变化给多少注视
-# 权重按「日常 7 · 冒险 17 · 夺命或献出重要的 40」÷ 典型变化量定（Scripts/econ/model.py --relweights），约 30 回合被注视
+# 两层（数值统一调第一组 A4，用户 11-13 定）：日常一层是本国常发生、贴着这个文明方向的事，权按「本国司祭中位约 30 年到线 80」定，一件事最多给 40（克图格亚、伊塔库亚 60），按 Scripts/econ/model_gaze.py 读长跑的每人每年读数算；大事一层难得、一次给约 40（权 = 40 ÷ 一次的典型量）。侍奉按连着干算：10 年约到 65（恩赐线以上、不到线），再侍奉约 5 年到线。犹格（主角的神）不在这次范围，照旧
 Pathway,Interest,Weight
 Path.Yog,Change.AffectionForeign,0.7
 Path.Yog,Change.TrustForeign,0.68
 Path.Yog,Change.ForeignPromoted,40
-Path.Slumber,Change.Faith,0.035
-Path.Slumber,Change.Terror,0.23
-Path.Slumber,Change.RivalHatred,0.25
-Path.Yellow,Change.Faith,0.035
-Path.Yellow,Change.Respect,0.11
-Path.Yellow,Change.RivalHatred,0.25
-Path.Yellow,Change.Served,2
-Path.Deep,Change.Spouse,17
-Path.Deep,Change.Parent,17
-Path.Deep,Change.Grief,0.25
-Path.Wind,Change.FearForeign,0.14
+Path.Slumber,Change.Served,10
+Path.Slumber,Change.Faith,0.2
+Path.Slumber,Change.Terror,2.2
+Path.Yellow,Change.Served,10
+Path.Yellow,Change.Respect,0.85
+Path.Yellow,Change.RivalHatred,2
+Path.Deep,Change.Spouse,30
+Path.Deep,Change.Parent,40
+Path.Wind,Change.Grief,1.7
+Path.Wind,Change.OwnDespair,2.7
+Path.Wind,Change.FearForeign,0.32
 Path.Wind,Change.GriefForeign,0.25
-Path.Wind,Change.OwnDespair,1.7
-Path.Ember,Change.Anger,0.4
-Path.Ember,Change.Fear,0.17
+Path.Ember,Change.Anger,4
 Path.Ember,Change.Offered,1
-Path.Scale,Change.Gratitude,0.68
-Path.Scale,Change.TiesCut,17
-Path.Scale,Change.Grief,0.25
+Path.Scale,Change.TiesCut,40
+Path.Scale,Change.Gratitude,4
