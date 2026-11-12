@@ -495,19 +495,19 @@ namespace
 
 	/**
 	 * 有天使要晋升就去造神迹（数值统一调第一组 A5，用户 11-13 定甲）：这座城里有主教只差构筑神迹就能升天使
-	 * （本国结了天使的果实、途径名额没满、持有的神性到天使的门槛，城里没有本途径没人绑的神迹），挑他那条途径在这座城能放的、最便宜的一座；
-	 * 有就排上返回 true。理性不看（晋升时吃的叶子会补），安抚物不看（升的时候再买）
+	 * （本国结了天使的果实、途径名额没满，城里没有本途径没人绑的神迹），挑他那条途径在这座城能放的、最便宜的一座；
+	 * 有就排上返回 true。神性、理性不看（神迹要造几年，神性边等边凝；理性晋升时吃的叶子会补），安抚物不看（升的时候再买）。
+	 * awg 查出原来要「持有的神性到天使门槛」一条都排不上（主教卡在神迹的有 3 ~ 7 人，一座都没为天使造），删了
 	 */
 	bool OrderWonderForAngel(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
 	{
 		if (Obs.WonderSites.Num() == 0) { return false; }
-		const float Thr = GetDivinityThreshold(ESequenceRank::Angel);
 		for (FPersonHandle P : City.Citizens)   // 市民表序：确定
 		{
 			const FPerson* Who = World.GetEntities().FindPerson(P);
-			if (!Who || Who->Rank != ESequenceRank::Bishop || Who->GetHeldDivinity() < Thr) { continue; }
+			if (!Who || Who->Rank != ESequenceRank::Bishop) { continue; }
 			if (XWSequence::CanPromote(World, P, Obs.City, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder) { continue; }
-			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { continue; }
+			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("QuotaFull"), City.Civilization.Index); continue; }
 			const FName Pathway = World.GetPathwayOf(P);
 			const FPlacementParts* Best = nullptr;
 			const FWonderDef* BestDef = nullptr;
@@ -517,7 +517,8 @@ namespace
 				if (!Def || Def->Pathway != Pathway || Parts.Tiles.Num() == 0) { continue; }
 				if (!BestDef || Def->ProductionCost < BestDef->ProductionCost) { Best = &Parts; BestDef = Def; }
 			}
-			if (!Best) { continue; }
+			if (!Best) { XWDiag::Count(TEXT("AngelWonder"), TEXT("NoSite"), City.Civilization.Index); continue; }   // 这座城放不下他那条途径的神迹（都造了、没解锁、没地方）
+			XWDiag::Count(TEXT("AngelWonder"), TEXT("Ordered"), City.Civilization.Index);
 			TArray<int32> Tiles = Best->Tiles;
 			Tiles.Sort();
 			FXWCommand C;
@@ -5747,7 +5748,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT(" |"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
 		// 长跑诊断按这一国列，多的在前，最多 12 种：被拒的令按「指令.拒绝码」（RuleRejected，L9c 信徒过半 b50f）；有打造楼却没打成卡在哪一关（CraftSkipped，L9c 年龄链条）
-		for (const TCHAR* Cat : { TEXT("RuleRejected"), TEXT("CraftSkipped"), TEXT("CraftBuy") })
+		for (const TCHAR* Cat : { TEXT("RuleRejected"), TEXT("CraftSkipped"), TEXT("CraftBuy"), TEXT("AngelWonder") })   // AngelWonder：为天使造神迹（数值统一调 A5）
 		{
 			TArray<TPair<FName, int32>> Rows;
 			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat))
@@ -5757,7 +5758,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Rows.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value || (A.Value == B.Value && A.Key.LexicalLess(B.Key)); });
 			FString List;
 			for (int32 I = 0; I < FMath::Min(12, Rows.Num()); ++I) { List += FString::Printf(TEXT("%s%s %d"), I > 0 ? TEXT(", ") : TEXT(" "), *Rows[I].Key.ToString(), Rows[I].Value); }
-			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s %s:%s"), C ? *C->Name : TEXT("?"), FCString::Strcmp(Cat, TEXT("RuleRejected")) == 0 ? TEXT("rejected") : FCString::Strcmp(Cat, TEXT("CraftSkipped")) == 0 ? TEXT("craft skipped") : TEXT("craft buy"), *List)); }
+			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s %s:%s"), C ? *C->Name : TEXT("?"), FCString::Strcmp(Cat, TEXT("RuleRejected")) == 0 ? TEXT("rejected") : FCString::Strcmp(Cat, TEXT("CraftSkipped")) == 0 ? TEXT("craft skipped") : FCString::Strcmp(Cat, TEXT("AngelWonder")) == 0 ? TEXT("angel wonder") : TEXT("craft buy"), *List)); }
 		}
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s explore: %d resolved, %d items found | %d unexplored maps in hand (incl. hidden oracles in progress)"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
