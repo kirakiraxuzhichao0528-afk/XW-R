@@ -524,7 +524,7 @@ NeutralSkills.Skill.200217.Scaling,知力
 NeutralSkills.Skill.200632.Name,反撃の構え
 NeutralSkills.Skill.200632.Target,自身
 NeutralSkills.Skill.200632.Chance,—
-NeutralSkills.Skill.200632.Effect,交戦中、通常攻撃を受けると反撃（ダメージ率 60%）
+NeutralSkills.Skill.200632.Effect,通常攻撃を受けると反撃（60%）。通常攻撃を受けるたびに、この交戦中の攻撃ダメージ +10%（最大 5 層）
 NeutralSkills.Skill.200632.Scaling,能力に依存しない
 NeutralSkills.Skill.200722.Name,爆炎
 NeutralSkills.Skill.200722.Target,攻撃対象
@@ -544,7 +544,7 @@ NeutralSkills.Skill.200787.Scaling,能力に依存しない
 NeutralSkills.Skill.200819.Name,狂戦の怒り
 NeutralSkills.Skill.200819.Target,自身
 NeutralSkills.Skill.200819.Chance,40%
-NeutralSkills.Skill.200819.Effect,このラウンド、通常攻撃を 2 回行い、武装解除を受けない
+NeutralSkills.Skill.200819.Effect,このラウンド、通常攻撃を 2 回行う。発動するたびに、この交戦中の攻撃ダメージ +5%（最大 5 層）
 NeutralSkills.Skill.200819.Scaling,能力に依存しない
 NeutralSkills.Skill.200833.Name,戟の嵐
 NeutralSkills.Skill.200833.Target,敵 2~3 人

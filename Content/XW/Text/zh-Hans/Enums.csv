@@ -367,15 +367,12 @@ Enum.EEffectVerb.RecastFired,重放刚发动的术式
 Enum.EEffectVerb.PickAllySkills,选友方术式
 Enum.EEffectVerb.ForEachInRange,对范围内每个人
 Enum.EEffectVerb.BlockStatus,挡掉
-Enum.EEffectVerb.PayTroops,付出神性
-Enum.EEffectVerb.EnemyDuel,让两个敌人互打
 Enum.EEffectVerb.CastSkill,发动术式
 Enum.EEffectVerb.ConsumeStatus,消耗状态
 Enum.EEffectVerb.Counter,反击
 Enum.EEffectVerb.Damage,造成伤害
 Enum.EEffectVerb.Default,无
 Enum.EEffectVerb.DetonateStatus,引爆状态
-Enum.EEffectVerb.ExtraAction,额外行动
 Enum.EEffectVerb.Heal,恢复兵力
 Enum.EEffectVerb.IgnoreAttribute,无视目标属性
 Enum.EEffectVerb.ModifyAttribute,修改属性
@@ -387,7 +384,6 @@ Enum.EEffectVerb.ModifySkillChance,修改发动率
 Enum.EEffectVerb.ModifySkillRate,修改伤害率
 Enum.EEffectVerb.ModifyStatusDuration,修改状态持续
 Enum.EEffectVerb.PickRandom,随机选择人物
-Enum.EEffectVerb.Recast,再次发动
 Enum.EEffectVerb.RemoveStatus,移除效果
 
 Enum.EElevationType.Flat,平地

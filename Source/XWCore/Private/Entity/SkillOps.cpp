@@ -57,8 +57,6 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::ModifyStatusDuration:return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyStatusDuration"));
 	case EEffectVerb::IgnoreAttribute:   return XWText::Ptr(TEXT("Enum.EEffectVerb.IgnoreAttribute"));
 	case EEffectVerb::ModifyRange:       return XWText::Ptr(TEXT("Enum.EEffectVerb.ModifyRange"));
-	case EEffectVerb::ExtraAction:       return XWText::Ptr(TEXT("Enum.EEffectVerb.ExtraAction"));
-	case EEffectVerb::Recast:            return XWText::Ptr(TEXT("Enum.EEffectVerb.Recast"));
 	case EEffectVerb::AddTrigger:        return XWText::Ptr(TEXT("Enum.EEffectVerb.AddTrigger"));
 	case EEffectVerb::Counter:           return XWText::Ptr(TEXT("Enum.EEffectVerb.Counter"));
 	case EEffectVerb::BasicAttack:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BasicAttack"));
@@ -73,8 +71,6 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::PickAllySkills:    return XWText::Ptr(TEXT("Enum.EEffectVerb.PickAllySkills"));
 	case EEffectVerb::ForEachInRange:    return XWText::Ptr(TEXT("Enum.EEffectVerb.ForEachInRange"));
 	case EEffectVerb::BlockStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BlockStatus"));
-	case EEffectVerb::PayTroops:         return XWText::Ptr(TEXT("Enum.EEffectVerb.PayTroops"));
-	case EEffectVerb::EnemyDuel:         return XWText::Ptr(TEXT("Enum.EEffectVerb.EnemyDuel"));
 	case EEffectVerb::AddTerror:         return XWText::Ptr(TEXT("Enum.EEffectVerb.AddTerror"));
 	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
@@ -99,8 +95,6 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::ModifyStatusDuration: return TEXT("ModifyStatusDuration");
 	case EEffectVerb::IgnoreAttribute: return TEXT("IgnoreAttribute");
 	case EEffectVerb::ModifyRange: return TEXT("ModifyRange");
-	case EEffectVerb::ExtraAction: return TEXT("ExtraAction");
-	case EEffectVerb::Recast: return TEXT("Recast");
 	case EEffectVerb::AddTrigger: return TEXT("AddTrigger");
 	case EEffectVerb::Counter: return TEXT("Counter");
 	case EEffectVerb::BasicAttack: return TEXT("BasicAttack");
@@ -115,8 +109,6 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::PickAllySkills: return TEXT("PickAllySkills");
 	case EEffectVerb::ForEachInRange: return TEXT("ForEachInRange");
 	case EEffectVerb::BlockStatus: return TEXT("BlockStatus");
-	case EEffectVerb::PayTroops: return TEXT("PayTroops");
-	case EEffectVerb::EnemyDuel: return TEXT("EnemyDuel");
 	case EEffectVerb::AddTerror: return TEXT("AddTerror");
 	default: return TEXT("?");
 	}

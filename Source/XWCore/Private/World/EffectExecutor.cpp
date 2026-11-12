@@ -1085,7 +1085,7 @@ namespace
 			const float CasterTroops = Healer
 				? XWCombatStats::GetStatsFor(*Healer, *Ctx.Params).Troops : 0.0f;
 
-			float Amount = CasterTroops * Ctx.Params->HealBaseRatio * Op.Magnitude * Ctx.EffectScale;   // 重放的效果倍率（4e-2b2）
+			float Amount = CasterTroops * Ctx.Params->HealBaseRatio * Op.Magnitude * Ctx.EffectScale * Ctx.HealScale;   // 重放的效果倍率（4e-2b2）；配装（内容审核第 7 批）
 
 			// ⭐ 「受到的恢复效果提高」在这里参与（鳃与蹼·抖擞）
 			Amount *= Ctx.Effects->GetModifierMultiplier(Target,
@@ -1374,48 +1374,7 @@ namespace
 
 		// =============== ⭐⭐⭐ R29 接上的三个 ===============
 
-		case EEffectVerb::ExtraAction:
-		{
-			// ⭐ 记账，⚠️ 由**主循环**去消费 —— 执行器不该自己再跑一轮行动。
-			if (Ctx.PendingExtraActions == nullptr) { ++Report.NotWired; return; }
 
-			int32& Owed = Ctx.PendingExtraActions->FindOrAdd(Target);
-			Owed += FMath::Max(1, Op.Count);
-			++Report.Executed;
-			return;
-		}
-
-		case EEffectVerb::Recast:
-		{
-			// ⚠️⚠️ **禁同名**（用户 2026-09-20 定）——
-			//    ⭐ 原文「除自身外」指的是**这一次施法的人**，不是这条术式；
-			//       两个犹格·索托斯途径的人对打时 A 能选中 B 的同名主技能，B 那条再选回 A，
-			//    ⭐⭐ **无限递归**。所以按名字排。
-			if (!Ctx.CastSkill || Ctx.ActiveSkillPool.Num() == 0)
-			{
-				++Report.NotWired;
-				return;
-			}
-
-			TArray<const FSkillDef*> Pool;
-			for (const FSkillDef* S : Ctx.ActiveSkillPool)
-			{
-				if (S && S->Name != Op.SourceSkillName) { Pool.Add(S); }
-			}
-			if (Pool.Num() == 0) { ++Report.NoTarget; return; }
-
-			// ⚠️ 随机**必须走世界随机流**
-			const int32 Pick = World.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
-
-			// ⚠️⚠️ 复刻出来的那一条**不再往下复刻** —— ⭐ 清空池子断掉链条。
-			//    参照 §3-十三：递归边界是**战斗规则**，不能靠深度限制兜。
-			FEffectContext SubCtx = Ctx;
-			SubCtx.ActiveSkillPool.Reset();
-
-			Report.Add(Ctx.CastSkill(*Pool[Pick], SubCtx));
-			++Report.Executed;
-			return;
-		}
 
 		case EEffectVerb::DetonateStatus:
 		{
@@ -1462,19 +1421,6 @@ namespace
 			return;
 		}
 
-		case EEffectVerb::PayTroops:
-		{
-			// 付出神性（舍身击、血战；第 4 步 4f-1）：照挨打的分法进伤兵池，不吃增减伤，最少留 1 点、不会因此倒下
-			FPerson* P = World.GetEntities().FindPerson(Target);
-			if (!P || !Ctx.Params) { ++Report.NoTarget; return; }
-			const float Held = P->GetHeldDivinity();
-			const float Cost = FMath::Min(Held * Op.Magnitude, Held - 1.0f);
-			if (Cost <= 0.0f) { ++Report.ConditionFailed; return; }
-			P->BoundReason = Held - Cost;
-			P->WoundedTroops += Cost * FMath::Clamp(Ctx.Params->WoundedRatio, 0.0f, 1.0f);
-			++Report.Executed;
-			return;
-		}
 
 		case EEffectVerb::BlockStatus:
 			// 挡掉（定命审判庭；4e-2b2）：只在「被挂控制之前」里有用
@@ -1540,37 +1486,6 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 
 		if (IsFormationTarget(Op.Target)) { ++Report.NotWired; continue; }   // 没有编队了（d2-c）
 
-		// 让两个敌人互打（纷争诅咒；第 4 步 4f-2）：距离内神性最多的敌人攻击神性最少的，后者再策略攻击前者
-		if (Op.Verb == EEffectVerb::EnemyDuel)
-		{
-			FXWWorld& W = *Ctx.World;
-			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
-			TArray<FPersonHandle> Pool;
-			CollectNearby(W, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);
-			FPersonHandle Most, Least;
-			float MostValue = -FLT_MAX, LeastValue = FLT_MAX;
-			for (FPersonHandle H : Pool)
-			{
-				const float V = W.GetEntities().FindPerson(H)->GetHeldDivinity();
-				if (V > MostValue) { MostValue = V; Most = H; }
-				if (V < LeastValue) { LeastValue = V; Least = H; }
-			}
-			if (!Most.IsSet() || !Least.IsSet() || Most == Least) { ++Report.NoTarget; continue; }
-			auto Hit = [&W, &Ctx, &Op, &Report](FPersonHandle From, FPersonHandle To, bool bStrategy)
-			{
-				const FPerson* F = W.GetEntities().FindPerson(From);
-				const FPerson* T = W.GetEntities().FindPerson(To);
-				if (!F || !T || !F->IsStanding() || !T->IsStanding()) { return; }
-				const float Damage = XWEffectHost::ComputeHit(W, From, To, Op.Magnitude * Ctx.EffectScale, bStrategy, -1.0f, Ctx.HitSource);
-				float Dealt = 0.0f;
-				XWEffectHost::ApplyHit(W, From, To, Damage, bStrategy, Ctx.HitSource, false, &Dealt);
-				Report.TotalDamage += Dealt;
-			};
-			Hit(Most, Least, false);
-			Hit(Least, Most, true);
-			++Report.Executed;
-			continue;
-		}
 
 		// 让友方出手（ER-6-11g c5c）：挑属性最高的另一个友方，由他打他攻击距离内最近的两个敌人
 		if (Op.Verb == EEffectVerb::AllyAttack)

@@ -518,6 +518,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		}
 		FEffectContext EntryCtx = MakeContext(World, Person);
 		EntryCtx.SkillId = Id;
+		EntryCtx.HealScale = XWAptitude::GetSchoolMatch(World, Person, Id);   // 配装：恢复也乘（内容审核第 7 批）
 		if (const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(Id); Def && Def->Range != INDEX_NONE) { EntryCtx.SkillRange = Def->Range; }   // 被动给友方挂状态按术式距离（c5c）
 		XWEffectExec::Run(Use, EntryCtx);
 	}
@@ -734,6 +735,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		FEffectContext PCtx = MakeContext(World, ActorHandle);
 		PCtx.AttackTarget = Victim;
 		PCtx.SkillId = S.Skill->Id;
+		PCtx.HealScale = XWAptitude::GetSchoolMatch(World, ActorHandle, S.Skill->Id);
 		PCtx.HitSource = EDamageFilter::PursuitSkill;
 		PCtx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
 		const FRunReport R = XWEffectExec::Run(ProjectedOps(S), PCtx);
@@ -769,6 +771,7 @@ static int32 CastSkillScaled(FXWWorld& World, FPersonHandle Caster, FName SkillI
 	FEffectContext Ctx = MakeContext(World, Caster);
 	Ctx.ChosenTargets = Chosen;
 	Ctx.SkillId = Skill->Id;
+	Ctx.HealScale = XWAptitude::GetSchoolMatch(World, Caster, Skill->Id);
 	Ctx.SkillRange = FMath::Max(0, (Skill->Range == INDEX_NONE ? GetAttackRange(World, Caster) : Skill->Range) + World.Effects.GetRangeBonus(Caster, TEXT("SkillRange")));
 	Ctx.HitSource = Skill->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
 	Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
@@ -1052,6 +1055,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		Ctx.ChosenTargets = Chosen;
 		Ctx.AttackTarget = Target;
 		Ctx.SkillId = S.Skill->Id;
+		Ctx.HealScale = XWAptitude::GetSchoolMatch(World, ActorHandle, S.Skill->Id);
 		Ctx.bAnySide = bRampage && bEnemies;
 		Ctx.SkillRange = SkillRange;
 		Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();   // 这次发动里谁被打中几次（c6）

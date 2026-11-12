@@ -200,7 +200,7 @@ NeutralSkills.Skill.200139.Scaling,智力
 NeutralSkills.Skill.200632.Name,还击架势
 NeutralSkills.Skill.200632.Target,自身
 NeutralSkills.Skill.200632.Chance,—
-NeutralSkills.Skill.200632.Effect,受到普攻时反击（60%）；每反击一次本次交战反击伤害 +10%，最多 5 层
+NeutralSkills.Skill.200632.Effect,受到普攻时反击（60%）；每受一次普攻，本次交战攻击伤害 +10%，最多 5 层
 NeutralSkills.Skill.200632.Scaling,不缩放
 NeutralSkills.Skill.200913.Name,挑战怒吼
 NeutralSkills.Skill.200913.Target,敌单体
@@ -220,7 +220,7 @@ NeutralSkills.Skill.200222.Scaling,不缩放
 NeutralSkills.Skill.200819.Name,双刃连舞
 NeutralSkills.Skill.200819.Target,自身
 NeutralSkills.Skill.200819.Chance,40%
-NeutralSkills.Skill.200819.Effect,本回合普攻两次，每次连击叠一层攻击伤害 +5%（本次交战，最多 5 层）
+NeutralSkills.Skill.200819.Effect,本回合普攻两次；每发动一次，本次交战攻击伤害 +5%，最多 5 层
 NeutralSkills.Skill.200819.Scaling,不缩放
 NeutralSkills.Skill.200931.Name,影遁
 NeutralSkills.Skill.200931.Target,自身
@@ -245,7 +245,7 @@ NeutralSkills.Skill.200224.Scaling,不缩放
 NeutralSkills.Skill.200116.Name,秘术风暴
 NeutralSkills.Skill.200116.Target,敌 1~2 个
 NeutralSkills.Skill.200116.Chance,50%
-NeutralSkills.Skill.200116.Effect,准备 1 回合，1 ~ 2 个敌人策略攻击 230%
+NeutralSkills.Skill.200116.Effect,准备 1 回合，1 ~ 2 个敌人策略攻击 231%
 NeutralSkills.Skill.200116.Scaling,智力
 NeutralSkills.Skill.200758.Name,连锁闪电
 NeutralSkills.Skill.200758.Target,距离内最远的敌人
@@ -513,7 +513,7 @@ NeutralSkills.Skill.200982.Chance,40%
 NeutralSkills.Skill.200982.Effect,对一个敌人策略攻击 2 次各 105%；50% 使其恐慌（目标心气比自身低一定）
 NeutralSkills.Skill.200982.Scaling,智力
 NeutralSkills.Skill.200241.Name,鼓舞号角
-NeutralSkills.Skill.200241.Target,友军 2 个
+NeutralSkills.Skill.200241.Target,友方 2 个
 NeutralSkills.Skill.200241.Chance,—
 NeutralSkills.Skill.200241.Effect,前 2 回合友方每造成一次伤害恐惧 −10；第 3 回合起心气最高的友方伤害 +25%
 NeutralSkills.Skill.200241.Scaling,不缩放
@@ -570,7 +570,7 @@ NeutralSkills.Skill.300208.Scaling,耐力
 NeutralSkills.Skill.200980.Name,乘胜连斩
 NeutralSkills.Skill.200980.Target,攻击目标
 NeutralSkills.Skill.200980.Chance,25%-35%
-NeutralSkills.Skill.200980.Effect,普攻后攻击 150%；之后 60% 再攻击 100%，每次几率 −20%
+NeutralSkills.Skill.200980.Effect,普攻后攻击 150%；再各掷一次：60% 再攻击 100%、24% 再攻击 100%、4.8% 再攻击 100%
 NeutralSkills.Skill.200980.Scaling,敏捷
 NeutralSkills.Skill.300206.Name,回旋风雪
 NeutralSkills.Skill.300206.Target,敌单体
@@ -580,7 +580,7 @@ NeutralSkills.Skill.300206.Scaling,敏捷
 NeutralSkills.Skill.200298.Name,七影避锋
 NeutralSkills.Skill.200298.Target,友群体
 NeutralSkills.Skill.200298.Chance,--
-NeutralSkills.Skill.200298.Effect,交战中前 7 次受到伤害或控制，各 50% 规避；7 次后造成伤害最多的敌人下回合伤害 −50%
+NeutralSkills.Skill.200298.Effect,交战中前 7 次受到伤害，各 50% 规避
 NeutralSkills.Skill.200298.Scaling,敏捷
 NeutralSkills.Skill.200276.Name,疾风圣殿
 NeutralSkills.Skill.200276.Target,友全体
@@ -605,12 +605,12 @@ NeutralSkills.Skill.200263.Scaling,智力
 NeutralSkills.Skill.200244.Name,群智回响之庭
 NeutralSkills.Skill.200244.Target,自己
 NeutralSkills.Skill.200244.Chance,--
-NeutralSkills.Skill.200244.Effect,范围内敌人累计受伤 15 次后，下一回合友方成功发动主动术式 100% 再发动一次
+NeutralSkills.Skill.200244.Effect,第 4 回合起，友方每回合第一次成功发动主动术式后再发动一次
 NeutralSkills.Skill.200244.Scaling,智力
 NeutralSkills.Skill.200888.Name,三重惊惧
 NeutralSkills.Skill.200888.Target,敌单体
 NeutralSkills.Skill.200888.Chance,25%-40%
-NeutralSkills.Skill.200888.Effect,准备 1 回合，一个敌人混乱 1 ~ 2 回合；1 回合后敌人群体沉默，2 回合后缴械，各 1 回合
+NeutralSkills.Skill.200888.Effect,准备 1 回合，一个敌人混乱 1 回合；下一回合敌人群体沉默、缴械各 1 回合
 NeutralSkills.Skill.200888.Scaling,—
 NeutralSkills.Skill.200801.Name,利刃与慈光
 NeutralSkills.Skill.200801.Target,敌群体（有效距离内2个目标）
@@ -620,7 +620,7 @@ NeutralSkills.Skill.200801.Scaling,—
 NeutralSkills.Skill.200784.Name,誓约之环
 NeutralSkills.Skill.200784.Target,友单体
 NeutralSkills.Skill.200784.Chance,--
-NeutralSkills.Skill.200784.Effect,前 4 回合每回合恢复神性最低的友方（150%）；第 5 回合起每回合策略攻击神性最低的敌人 120%
+NeutralSkills.Skill.200784.Effect,前 4 回合每回合恢复神性最低的友方（150%）；第 5 回合起每回合策略攻击最近的敌人 120%
 NeutralSkills.Skill.200784.Scaling,—
 NeutralSkills.Skill.200204.Name,神兵降罚
 NeutralSkills.Skill.200204.Target,敌群体（有效距离内2个目标）
@@ -855,7 +855,7 @@ SignatureSkills.Skill.200961.Scaling,伤害受力量影响
 SignatureSkills.Skill.200694.Name,燎原之风
 SignatureSkills.Skill.200694.Target,3 个敌人
 SignatureSkills.Skill.200694.Chance,40%
-SignatureSkills.Skill.200694.Effect,准备 1 回合，3 个敌人策略攻击 110%，下一次受伤时引发燃烧（220%）
+SignatureSkills.Skill.200694.Effect,准备 1 回合，3 个敌人策略攻击 111%，下一次受伤时引发燃烧（221%）
 SignatureSkills.Skill.200694.Scaling,智力
 SignatureSkills.Skill.200857.Name,双生烈焰
 SignatureSkills.Skill.200857.Target,敌单体 ×2
@@ -885,7 +885,7 @@ SignatureSkills.Skill.200270.Scaling,智力（对抗）
 SignatureSkills.Skill.200090.Name,连环火咒
 SignatureSkills.Skill.200090.Target,3 个敌人
 SignatureSkills.Skill.200090.Chance,35%
-SignatureSkills.Skill.200090.Effect,准备 1 回合，3 个敌人策略攻击 92%，50% 再策略攻击 130% 并燃烧
+SignatureSkills.Skill.200090.Effect,准备 1 回合，3 个敌人策略攻击 92%，50% 再策略攻击 133% 并燃烧（76%，2 回合）
 SignatureSkills.Skill.200090.Scaling,智力
 SignatureSkills.Skill.200092.Name,绯蝶愈焰
 SignatureSkills.Skill.200092.Target,2 个敌人

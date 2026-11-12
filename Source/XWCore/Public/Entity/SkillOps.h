@@ -142,12 +142,6 @@ enum class EEffectVerb : uint8
 	/** 改攻击距离 / 术式距离（`Tag` 区分） */
 	ModifyRange,
 
-	/** 额外行动 / 额外普攻 / 连击 */
-	ExtraAction,
-
-	/** ⭐ 再次发动（本术式 / 指定术式 / 场上随机一条） */
-	Recast,
-
 	/**
 	 * ⭐⭐ 在某事件上挂一串 `SubOps`。
 	 *
@@ -204,12 +198,6 @@ enum class EEffectVerb : uint8
 
 	/** 挡掉（定命审判庭）：「被挂控制之前」触发的，取消这次施加 */
 	BlockStatus,
-
-	/** 付出神性（舍身击、血战；第 4 步 4f-1）：目标按现有神性的 `数值` 比例掉神性（照挨打的分法进伤兵池），不吃增减伤，最少留 1 点 */
-	PayTroops,
-
-	/** 让两个敌人互打（纷争诅咒；第 4 步 4f-2）：术式距离内神性最多的敌人攻击神性最少的（伤害率 = `数值`），后者再对前者策略攻击 */
-	EnemyDuel,
 
 	/** 恐惧 + `Value`（负数 = 退恐惧，心气跟着升；望风而降的恐慌、悬权而动提升友军心气；第一版落地 L7b） */
 	AddTerror,
@@ -969,29 +957,6 @@ inline FEffectOp ModifyRange(EOpTarget Target, int32 Delta, const TCHAR* Which)
 	O.Tag = Which;
 	O.Magnitude = (float)Delta;
 	O.Source = EMagnitudeSource::Literal;
-	return O;
-}
-
-/** `Kind`：`BasicAttack` 多打一次普攻 / `FullTurn` 整个行动再来一次 */
-inline FEffectOp ExtraAction(EOpTarget Target, int32 Times, const TCHAR* Kind)
-{
-	FEffectOp O;
-	O.Verb = EEffectVerb::ExtraAction;
-	O.Target = Target;
-	O.Tag = Kind;
-	O.Count = Times;
-	return O;
-}
-
-/** `Pool`：`Self` 本术式 / `RandomActiveOnField` 场上随机一条主动术式 */
-inline FEffectOp Recast(EOpTarget Target, const TCHAR* Pool,
-	uint16 Flags = EOpFlags::None)
-{
-	FEffectOp O;
-	O.Verb = EEffectVerb::Recast;
-	O.Target = Target;
-	O.Tag = Pool;
-	O.Flags = Flags;
 	return O;
 }
 

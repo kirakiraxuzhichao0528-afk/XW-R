@@ -143,8 +143,6 @@ struct FEffectContext
 	/** ⭐ 发动一条术式 —— ⚠️ 由 `Battle.cpp` 塞进来（执行器不认识术式发动层） */
 	TFunction<FRunReport(const struct FSkillDef&, const FEffectContext&)> CastSkill;
 
-	/** ⭐ 谁欠几次额外行动 —— ⚠️ 主循环消费它 */
-	TMap<FPersonHandle, int32>* PendingExtraActions = nullptr;
 
 	/** ⭐ 当前触发器**已经触发过几次**（`CumulativeCount` 读它） */
 	int32 TriggerFireCount = 0;
@@ -191,6 +189,8 @@ struct FEffectContext
 
 	/** 这次发动的效果倍率（回响万门廊重放 0.5）：伤害率、恢复率、数值都乘它，回合数、次数、几率不变 */
 	float EffectScale = 1.0f;
+	/** 配装（内容审核第 7 批，用户 11-12 定甲）：施法者武器的流派和这条术式对上，恢复也乘（战斗那一层算好往下传，执行器不往上调） */
+	float HealScale = 1.0f;
 
 	/** 「被挂控制之前」：触发器写 true 就挡掉这次施加。空 = 不在这个事件里 */
 	TSharedPtr<bool> CancelApply;

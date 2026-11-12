@@ -336,15 +336,12 @@ Enum.EEffectVerb.RecastFired,発動した術式を再発動
 Enum.EEffectVerb.PickAllySkills,味方の術式を選ぶ
 Enum.EEffectVerb.ForEachInRange,範囲内の一人ずつ
 Enum.EEffectVerb.BlockStatus,防ぐ
-Enum.EEffectVerb.PayTroops,神性を代償にする
-Enum.EEffectVerb.EnemyDuel,敵同士を戦わせる
 Enum.EEffectVerb.CastSkill,術式を発動
 Enum.EEffectVerb.ConsumeStatus,状態を消費
 Enum.EEffectVerb.Counter,反撃
 Enum.EEffectVerb.Damage,ダメージを与える
 Enum.EEffectVerb.Default,なし
 Enum.EEffectVerb.DetonateStatus,状態を起爆
-Enum.EEffectVerb.ExtraAction,追加行動
 Enum.EEffectVerb.Heal,兵力を回復
 Enum.EEffectVerb.IgnoreAttribute,対象の能力を無視
 Enum.EEffectVerb.ModifyAttribute,能力を変更
@@ -356,7 +353,6 @@ Enum.EEffectVerb.ModifySkillChance,発動率を変更
 Enum.EEffectVerb.ModifySkillRate,ダメージ率を変更
 Enum.EEffectVerb.ModifyStatusDuration,状態の持続を変更
 Enum.EEffectVerb.PickRandom,無作為に選ぶ
-Enum.EEffectVerb.Recast,再発動
 Enum.EEffectVerb.RemoveStatus,効果を除去
 Enum.EElevationType.Flat,平地
 Enum.EElevationType.Hills,丘陵
