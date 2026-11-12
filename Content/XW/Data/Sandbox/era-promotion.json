@@ -1,0 +1,32 @@
+{
+ "Name": "沙盘示例（数值统一调 T2）：时代推进看晋升链。两国各一座城、一位王、六个有信仰的凡人（神性 100、理性容量 400 ~ 650），甲城有圣所；打开规则兜底，跑 100 年、每 20 年打一份 [XW.Econ]（各阶人数、晋升卡在哪、时代）。Params 一节只在这一份里盖掉 Params.csv 的数，跑完恢复；这里写的是表里现在的值，试数时改它。用法：XW.Sandbox.Run era-promotion",
+ "Params": {
+  "Era.EntryCount": 3
+ },
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.Preaching" ] }, { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching" ] } ],
+ "RuleAI": true,
+ "CivGods": { "0": "Path.Slumber" },
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [5, 5] },
+  { "Name": "乙城", "Civ": 1, "Tile": [30, 20] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城", "Faith": -1 },
+  { "Id": "甲1", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 400 },
+  { "Id": "甲2", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 450 },
+  { "Id": "甲3", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 500 },
+  { "Id": "甲4", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 550 },
+  { "Id": "甲5", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 600 },
+  { "Id": "甲6", "Civ": 0, "InCity": "甲城", "Faith": 0, "Divinity": 100, "Capacity": 650 },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Building", "City": "甲城", "Building": "Shrine", "Tile": [6, 5] },
+  { "Do": "Report" },
+  { "Do": "EndTurn", "Times": 100, "ReportEvery": 20 },
+  { "Check": "Conservation" }
+ ]
+}

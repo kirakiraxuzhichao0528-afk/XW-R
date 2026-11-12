@@ -1589,7 +1589,7 @@ namespace
 	};
 
 	/** 读 `Params.csv`（2026-09-27 起数据驱动，ER-6-10D D-6；原来写在各结构的默认值里，靠 Git 兜底） */
-	void LoadParams(TArray<FString>& OutErrors)
+	void LoadParams(TArray<FString>& OutErrors, const TMap<FString, FString>* Overrides = nullptr)
 	{
 		static const TArray<FString> Required = { TEXT("System"), TEXT("Field"), TEXT("Value"), TEXT("Note") };
 		FXWCsvTable T;
@@ -1603,6 +1603,16 @@ namespace
 			const FString Key = T.Get(Row, SystemColumn) + TEXT(".") + T.Get(Row, FieldColumn);
 			if (Rows.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row), *Key)); continue; }
 			Rows.Add(Key, Row);
+		}
+		if (Overrides)   // 沙盘盖数（数值统一调 T2）：只改读进来的这一份，不写回表
+		{
+			const int32 ValueColumn = T.FindColumn(TEXT("Value"));
+			for (const TPair<FString, FString>& O : *Overrides)
+			{
+				const int32* Row = Rows.Find(O.Key);
+				if (!Row || !T.Rows[*Row].IsValidIndex(ValueColumn)) { OutErrors.Add(FString::Printf(TEXT("override: no parameter \"%s\" in %s"), *O.Key, ParamFile)); continue; }
+				T.Rows[*Row][ValueColumn] = O.Value;
+			}
 		}
 
 		TSet<FString> Used;
@@ -1632,6 +1642,11 @@ namespace
 		LoadParams(Errors);
 		XWData::LogErrors(TEXT("Params"), Errors);
 	}
+}
+
+void XWParams::ReloadWithOverrides(const TMap<FString, FString>& Overrides, TArray<FString>& OutErrors)
+{
+	LoadParams(OutErrors, &Overrides);
 }
 
 #define XW_DEFINE_PARAMS(Type) 	template <> const Type& XWParams::Get<Type>() { EnsureParams(); return Slot<Type>(); }

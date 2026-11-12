@@ -44,6 +44,12 @@ namespace XWParams
 	template <typename T>
 	const T& Get();
 
+	/**
+	 * 沙盘试数（数值统一调 T2）：重读 `Params.csv`，再按「System.Field → 表里的写法」盖掉几格（数组写 `1|2|3`，开关写 Yes / No）。
+	 * 之后新建的世界拷这一份；试完用空表再调一次就回到表里的数。键不存在、值不对都进 OutErrors。
+	 */
+	XWCORE_API void ReloadWithOverrides(const TMap<FString, FString>& Overrides, TArray<FString>& OutErrors);
+
 }
 
 #define XW_DECLARE_PARAMS(Type) \

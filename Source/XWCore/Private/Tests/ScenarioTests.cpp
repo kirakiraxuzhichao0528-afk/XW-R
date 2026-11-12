@@ -113,6 +113,10 @@
 #include "World/SkillResearch.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
+#include "Core/XWParams.h"
+#include "World/SimStats.h"
+#include "HAL/IConsoleManager.h"
+#include "HAL/PlatformTime.h"
 
 namespace XWScenario
 {
@@ -3218,6 +3222,13 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 沙盘的「打印读数」（数值统一调 T2）：标出哪个沙盘、第几步、第几年，再打一份与长跑同格式的 [XW.Econ] */
+	void Report(FRun& Run, int32 Index)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' step %d turn %d"), *Run.Name, Index + 1, Run.World.GetCurrentTurn());
+		XWSimStats::PrintEconNow(Run.World);
+	}
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -3828,11 +3839,20 @@ namespace XWScenario
 		{
 			XWExploration::DropLeaves(Run.World);   // 理性之树当场落一批（2.0 落地 B2-5）
 		}
+		else if (Do == TEXT("Report"))
+		{
+			Report(Run, Index);
+		}
 		else if (Do == TEXT("EndTurn"))
 		{
-			int32 Times = 1;
+			int32 Times = 1, Every = 0;
 			S.TryGetNumberField(TEXT("Times"), Times);
-			for (int32 I = 0; I < Times; ++I) { Run.World.AdvanceTurn(); }
+			S.TryGetNumberField(TEXT("ReportEvery"), Every);   // 沙盘：每过几年打一次读数（数值统一调 T2）
+			for (int32 I = 0; I < Times; ++I)
+			{
+				Run.World.AdvanceTurn();
+				if (Every > 0 && (I + 1) % Every == 0) { Report(Run, Index); }
+			}
 		}
 		else if (Check == TEXT("Queue"))
 		{
@@ -4724,4 +4744,96 @@ bool FXWCoreScenariosTest::RunTest(const FString& Parameters)
 	}
 	AddInfo(FString::Printf(TEXT("[Scenario] %d files, %d steps"), Files.Num(), Steps));
 	return true;
+}
+
+namespace
+{
+	/**
+	 * XW.Sandbox.Run <沙盘名>（数值统一调 T2，2026-11-12 用户定）：单独跑 `Content/XW/Data/Sandbox/<名>.json` 一份。
+	 * 格式同场景测试，多一项 "Params"：{"System.Field": 值}，只在这一份里盖掉 Params.csv 的数，跑完恢复，不改表。
+	 * 不进 XW.Core.Scenarios、不算测试；检查对不上照样报（[XW.Sandbox] 警告）。不带参数列出全部沙盘。
+	 */
+	void RunSandbox(const TArray<FString>& Args)
+	{
+		const FString Dir = XWData::GetDataDir() / TEXT("Sandbox");
+		if (Args.Num() == 0)
+		{
+			TArray<FString> Files;
+			IFileManager::Get().FindFiles(Files, *(Dir / TEXT("*.json")), true, false);
+			Files.Sort();
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] Usage: XW.Sandbox.Run <name>; %d sandboxes in %s"), Files.Num(), *Dir);
+			for (const FString& F : Files) { UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox]   %s"), *FPaths::GetBaseFilename(F)); }
+			return;
+		}
+		FString File = Args[0];
+		if (!File.EndsWith(TEXT(".json"))) { File += TEXT(".json"); }
+		TSharedPtr<FJsonObject> Json;
+		TArray<FString> LoadErrors;
+		if (!XWData::LoadJson(TEXT("Sandbox") / File, Json, LoadErrors))
+		{
+			for (const FString& E : LoadErrors) { UE_LOG(LogTemp, Error, TEXT("[XW.Sandbox] %s"), *E); }
+			return;
+		}
+
+		// 盖数：世界构造时从表里拷参数，所以要在建 FRun 之前
+		TMap<FString, FString> Overrides;
+		const TSharedPtr<FJsonObject>* ParamsJson = nullptr;
+		if (Json->TryGetObjectField(TEXT("Params"), ParamsJson))
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*ParamsJson)->Values)
+			{
+				FString Value;
+				if (P.Value->Type == EJson::Number)
+				{
+					const double N = P.Value->AsNumber();
+					Value = N == FMath::RoundToDouble(N) ? FString::Printf(TEXT("%lld"), (int64)N) : FString::SanitizeFloat(N);
+				}
+				else { Value = P.Value->AsString(); }
+				Overrides.Add(P.Key, Value);
+			}
+		}
+		if (Overrides.Num() > 0)
+		{
+			TArray<FString> ParamErrors;
+			XWParams::ReloadWithOverrides(Overrides, ParamErrors);
+			for (const FString& E : ParamErrors) { UE_LOG(LogTemp, Error, TEXT("[XW.Sandbox] %s"), *E); }
+			if (ParamErrors.Num() > 0)
+			{
+				TArray<FString> Ignore;
+				XWParams::ReloadWithOverrides(TMap<FString, FString>(), Ignore);
+				return;
+			}
+			for (const TPair<FString, FString>& O : Overrides) { UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] param %s = %s"), *O.Key, *O.Value); }
+		}
+
+		{
+			const double Start = FPlatformTime::Seconds();
+			XWScenario::FRun Run;
+			Run.Name = FPaths::GetBaseFilename(File);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' start"), *Run.Name);
+			int32 Steps = 0;
+			if (XWScenario::Build(Run, *Json))
+			{
+				const TArray<TSharedPtr<FJsonValue>>* StepsJson = nullptr;
+				if (Json->TryGetArrayField(TEXT("Steps"), StepsJson))
+				{
+					for (int32 I = 0; I < StepsJson->Num(); ++I) { XWScenario::RunStep(Run, I, *(*StepsJson)[I]->AsObject()); ++Steps; }
+				}
+			}
+			for (const FString& E : Run.Errors) { UE_LOG(LogTemp, Warning, TEXT("[XW.Sandbox] %s"), *E); }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' done: %d steps, turn %d, %d failed checks, %.1f s"),
+				*Run.Name, Steps, Run.World.GetCurrentTurn(), Run.Errors.Num(), FPlatformTime::Seconds() - Start);
+		}
+
+		if (Overrides.Num() > 0)
+		{
+			TArray<FString> Ignore;
+			XWParams::ReloadWithOverrides(TMap<FString, FString>(), Ignore);   // 回到表里的数
+		}
+	}
+
+	FAutoConsoleCommand GXWSandboxRun(
+		TEXT("XW.Sandbox.Run"),
+		TEXT("Runs one sandbox Content/XW/Data/Sandbox/<name>.json (scenario format plus \"Params\": {\"System.Field\": value} overrides; Report step and EndTurn ReportEvery print [XW.Econ]). Not a test. Usage: XW.Sandbox.Run [name]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&RunSandbox));
 }

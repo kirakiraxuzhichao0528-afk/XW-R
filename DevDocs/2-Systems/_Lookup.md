@@ -424,6 +424,7 @@
 | `Data/RelationKinds.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](ECON/资源.md) |
 | `Data/RewardPools.csv` | [BASE.Errands](WORLD/差事.md) |
+| `Data/Sandbox/era-promotion.json` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `Data/SchemeGoals.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/SequencePromotion.csv` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `Data/Sequences.csv` | [AGENT.Sequence](GROWTH/序列与晋升.md)、[COURT.Authority](COURT/王的威望与权能.md) |

@@ -24,4 +24,6 @@ namespace XWSimStats
 	XWCORE_API void Begin(const FXWWorld& World);
 	XWCORE_API void OnTurnEnd(const FXWWorld& World);
 	XWCORE_API void PrintSummary(const FXWWorld& World);
+	/** 现在就打一份 `[XW.Econ]`（沙盘的 Report 步骤用，数值统一调 T2），格式与长跑每 50 年的同一份 */
+	XWCORE_API void PrintEconNow(const FXWWorld& World);
 }

@@ -867,6 +867,11 @@ void Begin(const FXWWorld& World)
 	XWDiag::SetOn(true);
 }
 
+void PrintEconNow(const FXWWorld& World)
+{
+	PrintEcon(World);
+}
+
 void OnTurnEnd(const FXWWorld& World)
 {
 	const int32 Turn = World.GetCurrentTurn();
