@@ -263,7 +263,7 @@ Enum.ECommandVerb.EnactPolicy,立国策
 Enum.ECommandVerb.RevokePolicy,撤国策
 Enum.ECommandVerb.NameHeir,立储
 Enum.EAppointOfficeResult.Ok,可以
-Enum.EAppointOfficeResult.NoOffice,当前政体没有这个职位
+Enum.EAppointOfficeResult.NoOffice,本国没有这个官职
 Enum.EAppointOfficeResult.Locked,尚未解锁
 Enum.EAppointOfficeResult.Full,人满了
 Enum.EAppointOfficeResult.BadPerson,这个人不能当
@@ -638,7 +638,7 @@ Enum.EProjectKind.Timed,有结果
 
 Enum.EProjectResult.BadCraftOrder,打造订单无效
 Enum.EProjectResult.BadCopyOrder,抄录订单无效：未指定图纸，或该图纸不能抄录（未解锁，或为 A 级及以上）
-Enum.EProjectResult.NoHost,这格楼里没有主教在工作，主持不了招叶
+Enum.EProjectResult.NoHost,这格楼里没有司祭以上的人在工作，主持不了召叶
 Enum.EProjectResult.Default,未知原因
 Enum.EProjectResult.DistrictBusy,该区域已有其他项目在进行
 Enum.EProjectResult.InvalidCity,城市无效
@@ -914,21 +914,15 @@ Enum.ERegimeKind.Polity,政体
 Enum.ERegimeChangeResult.Ok,可以
 Enum.ERegimeChangeResult.Unknown,没有这个体制
 Enum.ERegimeChangeResult.Locked,尚未解锁
-Enum.ERegimeChangeResult.Same,已是该政体
-Enum.ERegimeChangeResult.Cooldown,上次更换政体尚未满冷却
-Enum.ERegimeChangeResult.NeedEntry,转入另一支需先更换为该支的入门政体
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略与教义
 Enum.ERegimeMethodResult.Ok,可以
 Enum.ERegimeMethodResult.Unknown,没有该条
-Enum.ERegimeMethodResult.NoRegime,尚无政体（方略需先有政体）
 Enum.ERegimeMethodResult.WrongRegime,只给别的体制
 Enum.ERegimeMethodResult.WrongGod,仅限信仰其他神的国家
 Enum.ERegimeMethodResult.EraNotReached,世界尚未进入这个时代
 Enum.ERegimeMethodResult.Chosen,本时代该组已选过（下一时代才能更改）
-Enum.ERegimeMethodResult.NoChurch,尚未确立国教（圣训需先确立国教）
 Enum.EMethodKind.Policy,方略
-Enum.EMethodKind.Precept,圣训
 Enum.EImproveResult.BadPlacement,位置不符合该改良的要求
 Enum.EImproveResult.Busy,此人正在执行其他差事
 Enum.EImproveResult.TileBeingWorked,该地块已有人在修建

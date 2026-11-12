@@ -16,19 +16,17 @@ AITree.Dispatch.Preach,派人去别国城传教（d6）
 AITree.Dispatch.ReturnAppeasement,年头：身上用不上的理性之叶交回首都库（L9c 第三轮 3-2）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
-AITree.Dispatch.Oracle,办神谕的小队与神选出门
+AITree.Dispatch.Oracle,办神谕的小队出门
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人去楼里工作 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
 AITree.Dispatch.ExploreSites,主动找探索点：王下派遣「探索」派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
-AITree.Governor.BuyTile,用金币买地块（c3、c4）
 AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
 AITree.Governor.Projects,挂区域项目（c3）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
-AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
 AITree.King.Diplomacy,议和、使节、答复外交（c2）
 AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
@@ -59,7 +57,6 @@ Command.Blocked,无法进入该地块（已被占据、他国领土禁止通行�
 Command.CannotPlace,无法在此建造
 Command.DealFailed,外交提议下不了（见规格 13）
 Command.DiploFailed,外交指令下不了（见规格 13）
-Command.Duplicate,方针重复：
 Command.InBattle,交战中不能待命，轮到此人时请选择空过
 Command.InBattle2,交战中不能托管
 Command.InTerritory,不能在城市领土内建城（本国领土也不行）
@@ -72,13 +69,12 @@ Command.NoActor,没有该主持者
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
-Command.NoDirection,方针表里没有：
 Command.NoDistrict,本城的该地块没有区域
 Command.NoDistrict2,该地块没有区域
 Command.NoIssuer,下令者已不在
 Command.NoKing,王位空缺，今年无法下达国家指令
 Command.NoShooter,没有可出手的守军（城防已空）
-Command.NoSlot,该区域的专家岗位已满
+Command.NoSlot,这栋楼的工位已满
 Command.NotCitizen,需为本城市民
 Command.NotDelegated,未在托管
 Command.NotEnoughCurrency,{Yield}不足（需要 {Price}，现有 {Have}）
@@ -94,7 +90,6 @@ Command.NotQueued,构筑神迹需先加入队列并选好地块才能购买
 Command.NotRunning,本城未在进行该项目
 Command.NotStarving,本城未处于饥荒
 Command.NotUnlocked,本国已有城市，需先点亮「部族之法」才能再建城
-Command.PolityNoNewCity,当前政体除开国首都外不能新建城市，只能攻占
 Command.NotWired,「{Verb}」暂未开放
 Command.NotYourTurn,尚未轮到本城出手
 Command.NotYours,仪式献祭由主持者出发城的城主决定；城主空缺、出城或没有本国出发城时由王决定
@@ -111,7 +106,6 @@ Command.OneAtATime,一次只能排一项，完成后再选（或先撤下）
 Command.CapitalNoMigrate,主角坐镇首都，首都不能迁徙：只能清洗或暂缓
 Command.SameTile,已在该地块
 Command.TooClose,与「{City}」的距离不足 {Distance} 格
-Command.TooMany,方针最多 {Max} 条
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
@@ -119,8 +113,6 @@ Command.NotOffered,这颗星不在本轮献策中
 Command.BadGalaxy,没有这片星河
 Command.BadConstellation,这片星河里没有这个星座
 Command.NotProtagonist,只有主角能下达此令
-Command.AcclaimNotOurs,只能传颂本国人物
-Command.AcclaimNotEnough,传颂点数不足（现有 {Have}，需要 {Need}）
 Command.NoScheme,没有该谋划，或已结束
 Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
 Command.EdictPending,这道敕令尚未完成（当前在 {Step}）
@@ -194,7 +186,7 @@ Command.NoMemorialGroup,没有该组呈报
 Command.BadDelegate,代批只能交给御前重臣（王座之厅点亮后由王任命）
 Command.EdictAlreadyEyes,此人已是王的耳目
 Command.EdictEyesFull,耳目已满
-Command.EdictCannotEnfeoff,无法分封：需为封建政体；城市须属本国、不是首都、不在附庸领地内；人物须为本国成年人、不是王、尚无附庸领地
+Command.EdictCannotEnfeoff,无法分封：城市须属本国、不是首都、不在别人的封地里；人物须为本国成年人、不是王、尚无封地
 Command.BadHeir,无法立储：需为本国成年人物，且不能是王
 Faction.Name,{Head}一派
 Command.Unreachable,今年无法到达
@@ -530,7 +522,6 @@ Rule.Why.RescueGo,"去 [{Col}, {Row}] 救濒死的「{Name}」"
 Rule.Why.RescueHere,救起濒死的本国人物，送回城市
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
-Rule.Why.Direction,立方针：{Direction}
 Rule.Why.Edict,敕令：{Edict}
 Rule.Why.Rescript,御批 {Cause}：{Verdict}
 Rule.Why.StarDirection,星位图研究方向：{Constellation}
@@ -608,7 +599,6 @@ Obedience.Reason.TooDangerous,这事太危险了
 Obedience.Reason.Cherished,那是我在乎的人
 Obedience.Reason.Resentful,我心里恨着王
 Obedience.Reason.Illegitimate,这个王名不正
-Obedience.Reason.ChurchForbids,教会不许
 Obedience.Reason.Ungrateful,王待我不厚
 Obedience.Reason.Unpaid,欠我的薪俸迟迟未发
 Obedience.Reason.Backlash,王驳了我们的联名请愿
@@ -797,7 +787,6 @@ Oracle.Stage.Arm,——先【备战】：对{Foe}的实力需形成压制
 Oracle.Stage.Declare,——先【宣战】：向{Foe}宣战
 Oracle.Stage.Engage,——先【出战】：与{Foe}的人交战{Goal}次
 Oracle.Stage.Hunt,——先【剿怪】：与怪物交战{Goal}次
-Oracle.Stage.Renown,——先【显赫】：建成神迹、攻下城市或完成其他神谕（神选：晋升或探索突破）合计{Goal}次
 Oracle.Stage.Intimidate,——先【立威】：处决、献祭或扣下人质合计{Goal}次
 Oracle.Stage.Parts,——先【备件】：给{Target}凑齐晋升要的理性之叶
 Oracle.Stage.Pioneer,——先【开拓】：找到一处能建城的空地
@@ -813,7 +802,6 @@ Command.OfferNotOfferable,只能献祭理性之叶或装备
 Command.OfferNotThisOne,不能献祭主角或王本人
 Command.OfferNoOracle,手中没有需要献祭的神谕：献祭只在完成神谕时进行
 Command.OfferBadHost,主持献祭者需为本国主信仰这位神的司祭或以上
-Command.OfferNotCarried,神选只能献祭自己的随身物品
 Command.OfferPlea,此人不愿意，递上了求情呈报
 Command.OracleAlreadyDeceiving,这条神谕已在欺瞒中
 Command.OracleAlreadySent,已派人执行

@@ -19,7 +19,7 @@ Yog.NoSubject,そこに自国の臣下はいない
 Yog.AlreadyThere,すでにそこにいる
 Yog.InBattle,交戦中は離れられない
 Yog.NoLanding,そこには降り立つ場所がない
-Yog.Cooldown,あと {Turns} ターン待つ
+Yog.Cooldown,あと {Turns} 年待つ
 Yog.NoDivinity,国庫の神性が足りない（{Need} 必要）
 Yog.Later,未開放
 Yog.NoPerson,その人物はいない

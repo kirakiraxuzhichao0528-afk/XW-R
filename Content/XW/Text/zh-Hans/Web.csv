@@ -269,7 +269,7 @@ Web.Edict.PickTile,城外派遣：在地图上右键目标地块，选择「派�
 Web.Edict.Recall,召回
 Web.Edict.Members,队员
 Web.Edict.SchemeEn,SCHEMES
-Web.Edict.SchemeHint,谋划是王定下的长期目标，不消耗精力；敕令可归入谋划以便归类。到期达成可获得正统性，未达成不受惩罚。
+Web.Edict.SchemeHint,谋划是王定下的长期目标；敕令可归入谋划以便归类。到期达成可获得正统性，未达成不受惩罚。
 Web.Edict.SchemeActive,进行中的谋划
 Web.Edict.SchemeOpen,发起谋划
 Web.Edict.SchemeClose,放弃
@@ -431,9 +431,9 @@ Web.Person.LifeRange,第 {From} ~ {To} 年
 Web.Person.LifeWith,与「{Name}」
 Web.Person.NoLife,尚无记录
 Web.Person.LifeNote,按年排列，新的在上：经历是此人经过的事（种类、对方、次数），编年史是史书中提到此人的条目。
-Web.Person.Adam,亚当之子
+Web.Person.Adam,亚当所生
 Web.Person.AdamNote,由亚当孕育
-Web.Person.AdamSibs,同为亚当之子
+Web.Person.AdamSibs,同为亚当所生
 Web.Person.Gen0,父母辈
 Web.Person.Gen1,同辈
 Web.Person.Gen2,子女辈
@@ -476,7 +476,7 @@ Web.Person.Synergy.Swift,武器流派迅击：迅击术式效果 +10%
 Web.Person.Synergy.Stratagem,武器流派谋略：谋略术式效果 +10%
 Web.City.Available,可建造
 Web.Regime.En,REGIME · COURT · ESC TO RETURN
-Web.Regime.Title,政体与宫廷
+Web.Regime.Title,国策与宫廷
 Web.Regime.Regimes,政体
 Web.Regime.Offices,职位
 Web.Regime.Replace,更换人选
@@ -494,8 +494,8 @@ Web.Regime.Power,实力 {Power}（门槛 {Line}）
 Web.Regime.Discontent,不满 {Value}
 Web.Regime.Backlash,反扑 · 剩余 {Turns} 年
 Web.Regime.Petition,联名请愿待批
-Web.Regime.Methods,方略与圣训
-Web.Regime.Church,教会
+Web.Regime.Methods,方略
+Web.Regime.Church,国教
 Web.Regime.Holdings,财库
 Web.Regime.King,王室私库
 Web.Regime.Treasury,国库

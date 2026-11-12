@@ -102,7 +102,7 @@ CityPanel.Short,尚缺 {Amount} {Yield}
 CityPanel.SpecialistAt,在{District}担任专家
 CityPanel.SpecialistNames,：{Names}
 CityPanel.Specialists,专家 {Count} / {Slots} 位{Names}
-CityPanel.SpecialistsNone,专家：无专家岗位
+CityPanel.SpecialistsNone,在楼里工作：没有工位
 CityPanel.StartContinuous,开始：{Project}（持续）
 CityPanel.StartTimed,开始：{Project}{More}（{Turns} 年）
 CityPanel.StarveConfirm,「{Name}」会饿死，理性回到犹格，人回不来。确定？
@@ -111,7 +111,7 @@ CityPanel.Starving,存粮减少中
 CityPanel.StopContinuous,停：{Project}（每年 {CostYield} −{Cost} → {GainYield} +{Gain}）
 CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 年）
 CityPanel.Surrounded,被围
-CityPanel.TagAdamChild,（亚当之子）
+CityPanel.TagAdamChild,（亚当所生）
 CityPanel.TagNextHit,（下一个受击）
 CityPanel.TagProtagonist,（犹格·索托斯）
 CityPanel.TagShooting,（攻击中）
@@ -308,12 +308,9 @@ PersonPanel.Unslot,卸下
 
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
-PolicyPanel.MethodHeader,圣训 · 本国主神{God}
 PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
 PolicyPanel.Current,现行
 PolicyPanel.NeedResearch,需先点亮「{Node}」
-PolicyPanel.TopMethod,方略与圣训
-PolicyPanel.TopMethodAvailable,方略与圣训：可选
 PolicyPanel.Unlocked,已解锁
 
 PromotePanel.Appeasements,理性之叶
@@ -405,7 +402,7 @@ PersonPanel.FamFather,父亲
 PersonPanel.FamMother,母亲
 PersonPanel.FamSpouse,配偶
 PersonPanel.FamExSpouse,前配偶
-PersonPanel.FamLateSpouse,亡配偶
+PersonPanel.FamLateSpouse,丧偶
 PersonPanel.FamPolitical,政治联姻
 PersonPanel.FamRow,{Name} · {Gender} · {Age} 岁
 PersonPanel.FamRowRole,{Role} {Name} · {Age} 岁
@@ -460,12 +457,8 @@ Bargain.Accept,接受
 Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）
 PolicyPanel.TopRegime,政体
-PolicyPanel.TopRegimeAvailable,政体：可选
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,尚无
-PolicyPanel.RegimeRule,更换政体后冷却 {Turns} 年：期间不能再更换，该政体的加成暂停（首次采用不计）
-PolicyPanel.RegimeCooling,更换政体的冷却剩余 {Turns} 年，期间加成暂停
-PolicyPanel.FirstPolityNotice,点亮「部族之法」后就能采用第一个政体
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,组织：{Name}
 PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
@@ -476,7 +469,6 @@ StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,已选「{Name}」
-PolicyPanel.MethodNone,暂无可选的方略或圣训（圣训需先确立国教）
 PromotePanel.TakenBy,已被{Holder}持有
 CityPanel.MoralePollTerritory,领地里 {Cities} 座城合起来投、一起倒戈
 Pacify.Conciliate,怀柔
@@ -506,15 +498,9 @@ PolicyPanel.ReplaceTitle,为「{Office} {Name}」换人：选择继任者
 PolicyPanel.Appoint,任命
 PolicyPanel.NoOffice,无职位
 PolicyPanel.CandidateLine,力量 {Strength} · 智力 {Intelligence} · {Age} 岁 · 现在：{Now}
-PolicyPanel.ChurchNone,教会：尚无国教
-PolicyPanel.ChurchHow,研完「盟约」、本国人对主神的信仰度合计到 {Faith}，就立主神的教会为国教（每年年头查）
 PolicyPanel.ChurchHeader,国教：{Name}（教义：{Doctrine}）
-PolicyPanel.ChurchNoSect,尚无教派
-PolicyPanel.ChurchHead,教会首领：{Name}
 PolicyPanel.ChurchMembers,成员 {Members} 人（不分国）；本国人里信别的神的 {Others} 人
-PolicyPanel.ChurchNoSectYet,尚无教派：倾向同一教义者满 3 人才能成派
 PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合计 {Faith}
-PolicyPanel.SectTitleStrongest,{Name} · {Members} 人 · 信仰度合计 {Faith} · 最强（教会的教义）
 PolicyPanel.SectHead,一级：{Name}
 PolicyPanel.SectAides,二级：{Names}
 PolicyPanel.Vacant,空缺

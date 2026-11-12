@@ -1,13 +1,13 @@
 ﻿Key,Text
 # 给大模型的提示（第一版落地 L8b，用户定 4 丙：日文版也用中文提示、要求模型用日文答，所以只有这一份中文）。键 Prompt.<用处>.<名字>；占位符 {名字} 由程序填
 Prompt.Desk.ListSep,、
-Prompt.Desk.System,你在回合制策略游戏《虚无之前》里扮演一个人物，替他做决定。世界里神真实存在；理性之树结出文明，神在信徒心底留下呓语；王靠奏章知道下面的事，下敕令让人去办；人人有自己的恩怨、爱憎与私心。只按这个人的人设、身份和看得到的局面挑，不要替别人想；每一题只能从给出的编号里挑。
-Prompt.Desk.KingRole,你是一国的王。下面几题是你这回合要拿的主意，每一题列出了规则算好的几种做法（档越高越紧急，权越高越合规则的心意，考量是各项的分）；你可以照着挑，也可以按你的性格挑别的。
+Prompt.Desk.System,你在回合制策略游戏《虚无之前》里扮演一个人物，替他做决定。世界里神真实存在；理性之树结出文明，王靠奏章知道下面的事，下敕令让人去办；人人有自己的恩怨、爱憎与私心。只按这个人的人设、身份和看得到的局面挑，不要替别人想；每一题只能从给出的编号里挑。
+Prompt.Desk.KingRole,你是一国的王。下面几题是你今年要拿的主意，每一题列出了规则算好的几种做法（档越高越紧急，权越高越合规则的心意，考量是各项的分）；你可以照着挑，也可以按你的性格挑别的。
 Prompt.Desk.GoalRole,下面是几个人，每人一题：他这几年最想要的是什么（个人目标）。按他的性格、恩怨、身份挑一个。
 Prompt.Desk.Persona,【{Name}】{Civ}的人。{Personality} 明显偏高的倾向：{High}；明显偏低的：{Low}。
-Prompt.Desk.KingState,现在是第 {Turn} 回合，国库 {Gold} 金币。
+Prompt.Desk.KingState,现在是第 {Turn} 年，国库 {Gold} 金币。
 Prompt.Desk.Recent,最近和你有关的变化：
-Prompt.Desk.RecentEvent,- 第 {Turn} 回合，{Kind}：{Subject}{Other}
+Prompt.Desk.RecentEvent,- 第 {Turn} 年，{Kind}：{Subject}{Other}
 Prompt.Desk.RecentOther,（对方 {Other}）
 Prompt.Desk.RecentOffer,- {Civ} 递来外交提议：给你 {Gives}；要你 {Wants}
 Prompt.Desk.RecentDemand,- {Civ} 向你索要：{Wants}
@@ -29,10 +29,9 @@ Prompt.Fix.Range,{Field} 里的 {A} 不在 {B} 到 {C} 之间
 Prompt.Fix.Count,{Field} 要写 {A} 到 {B} 项（- 表示不限）
 Prompt.Fix.Empty,{Field} 不能空着
 Prompt.Decision.King_Approach,对各国的态度（一国挑一个）
-Prompt.Decision.King_Direction,国家这几年的方针
 Prompt.Decision.King_Research,下一步研究什么
-Prompt.Decision.King_Edict,这回合下哪几道敕令
-Prompt.Decision.King_EdictBundle,这回合主抓哪一组敕令（一组最多下 3 道，「办神谕」另外附带下）
+Prompt.Decision.King_Edict,今年下哪几道敕令
+Prompt.Decision.King_EdictBundle,今年主抓哪一组敕令（一组最多下 3 道，「办神谕」另外附带下）
 Prompt.Decision.King_Rescript,怎么批奏章（一本挑一个）
 Prompt.Decision.King_Oracle,接哪一条神谕
 Prompt.Decision.Person_Goal,这几年的个人目标
@@ -63,7 +62,7 @@ Prompt.Tendency.Curiosity,好奇
 Prompt.Tendency.Ambition,野心
 Prompt.Tendency.Deference,顺从
 Prompt.Tendency.Warmth,念旧情
-Prompt.Dossier.Turn,第 {Turn} 回合：
+Prompt.Dossier.Turn,第 {Turn} 年：
 Prompt.Dossier.Experience,{Name}
 Prompt.Dossier.With,（和{Other}）
 Prompt.Dossier.At,（在{City}）
@@ -112,13 +111,13 @@ Prompt.Obs.Visible,正看着
 Prompt.Obs.Remembered,记忆中
 Prompt.Obs.Monster,怪物
 Prompt.Obs.Unknown,不知道
-Prompt.Obs.Directions,{Names}（第 {Turn} 回合定）
+Prompt.Obs.Directions,{Names}（第 {Turn} 年定）
 Prompt.Obs.NoDirection,还没定
 Prompt.Obs.Given,我给出
 Prompt.Obs.Received,给我的
 Prompt.Desk.AnswerIn.ja,玩家用的是日文版：工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用日语写；候选编号、决策点名照题目原样写。
 Prompt.Desk.AnswerIn.zh_Hans,工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用简体中文写；候选编号、决策点名照题目原样写。
 Prompt.Desk.StoryRole,下面是几个人，各自刚经历了一段事。每段事有几条走法（每条是这段事里每次抉择的选择，从头到尾连起来）。按他的性格、恩怨、处境，替他挑一条。
-Prompt.Desk.Story,"第 {Q} 题 · 第 {Turn} 回合发生的事：{Summary}\n{Pages}走法（挑一条）："
+Prompt.Desk.Story,第 {Q} 题 · 第 {Turn} 年发生的事：{Summary}\n{Pages}走法（挑一条）：
 Prompt.Desk.Route,{N}. {Text}
 Prompt.Desk.Colon,：

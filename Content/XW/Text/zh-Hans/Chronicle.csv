@@ -46,7 +46,6 @@ ChronicleText.WarDeclared.2,第 {Turn} 年，「{Subject}」向「{Other}」发�
 ChronicleText.WarDeclared,第 {Turn} 年，「{Subject}」向「{Other}」宣战。
 ChronicleText.PeaceMade,第 {Turn} 年，「{Subject}」与「{Other}」议和。
 ChronicleText.KingChanged,第 {Turn} 年，{Subject}成为「{Civ}」的王。
-ChronicleText.DirectionChanged,第 {Turn} 年，「{Civ}」的王把方针定为：{Other}。
 ChronicleText.EraChanged,第 {Turn} 年，「{Civ}」的{Subject}晋升，晋升到该阶的人数达到门槛，世界从{OldEra}进入{Era}。
 ChronicleText.NotableDied,第 {Turn} 年，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
 ChronicleText.Promoted,第 {Turn} 年，「{Civ}」的{Subject}晋升为{Rank}。

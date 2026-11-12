@@ -2,7 +2,7 @@
 # 设置面板（日语版 T-3 从 LOCTEXT 迁来）
 Settings.Apply,適用
 Settings.Autosave,オートセーブ
-Settings.AutosaveFmt,{Turns} ターンごと
+Settings.AutosaveFmt,{Turns} 年ごと
 Settings.AutosaveOff,オフ
 Settings.Back,戻る
 Settings.Defaults,初期設定に戻す
@@ -48,13 +48,13 @@ Settings.KeyFile,キー：設定済み（{Source} から）
 Settings.KeyHint,キーを貼り付けて「キーを保存」を押してください
 Settings.KeyK,外交（リーダーバーの最初の文明）
 Settings.KeyL,布告ログ
-Settings.KeyN,次の命令待ちの人
+Settings.KeyN,次の待機中の人
 Settings.KeyNameMove,W A S D / 矢印キー
 Settings.KeyNameSpace,スペース
 Settings.KeyNewline,キーに改行は入れられません
-Settings.KeyNext,次のイベント（右下のターンボタンと同じ）
+Settings.KeyNext,次のイベント（右下の「この一年を終える」ボタンと同じ）
 Settings.KeyNone,キー：未設定
-Settings.KeyP,政令
+Settings.KeyP,国策
 Settings.KeyR,信条
 Settings.KeySaved,保存しました
 Settings.KeySpace,選択中の人を待機させる。交戦中に手番が来たらパス

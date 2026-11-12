@@ -1,131 +1,131 @@
 ﻿Key,Text
 # Skills.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Skills.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
 
-SignatureSkills.Skill.200021.Name,銀鱗蒼龍破陣
+SignatureSkills.Skill.200021.Name,銀鱗の破陣
 SignatureSkills.Skill.200021.Target,無作為の敵 ×2
 SignatureSkills.Skill.200021.Chance,50%
-SignatureSkills.Skill.200021.Effect,2 回攻撃、各 150%。最初に攻撃を受けた者が受ける攻撃と策略のダメージ +20%、交戦を離れるまで、最大 3 層
-SignatureSkills.Skill.200021.Scaling,ダメージは筋力に依存；脆弱：筋力（原典、対抗）
-SignatureSkills.Skill.200030.Name,九霄龍詔・滌塵
+SignatureSkills.Skill.200021.Effect,2 回攻撃、各 150%。最初に命中した者の受けるダメージ +20%（最大 3 層）
+SignatureSkills.Skill.200021.Scaling,ダメージは筋力に依存；脆弱：筋力（対抗）
+SignatureSkills.Skill.200030.Name,脱鱗の滌塵
 SignatureSkills.Skill.200030.Target,味方 3 人
 SignatureSkills.Skill.200030.Chance,25~35%
-SignatureSkills.Skill.200030.Effect,有害な効果を除去し、ダメージ無効の状態にして、次の 2 回のダメージを防ぐ
+SignatureSkills.Skill.200030.Effect,味方 3 体の有害な効果を除去し、次の 2 回のダメージを無効にする
 SignatureSkills.Skill.200030.Scaling,能力に依存しない
-SignatureSkills.Skill.200070.Name,千刃紅蓮陣
+SignatureSkills.Skill.200070.Name,千刃の紅潮
 SignatureSkills.Skill.200070.Target,敵 2 人
 SignatureSkills.Skill.200070.Chance,必発
-SignatureSkills.Skill.200070.Effect,自身の攻撃ダメージ +40%、敵 2 人に攻撃 120%。ただし通常攻撃はできない
+SignatureSkills.Skill.200070.Effect,必ず発動：自身の攻撃ダメージ +40%、敵 2 体に攻撃 120%。ただしこのラウンドは通常攻撃できない
 SignatureSkills.Skill.200070.Scaling,与ダメージ上昇：筋力
-SignatureSkills.Skill.200251.Name,焚天業火・帰墟
+SignatureSkills.Skill.200251.Name,焚天の終焔
 SignatureSkills.Skill.200251.Target,攻撃対象
 SignatureSkills.Skill.200251.Chance,必発
-SignatureSkills.Skill.200251.Effect,通常攻撃のあと対象を燃焼 150%、2 ラウンド。対象がすでにこの術式の燃焼中なら、残りの燃焼ダメージを起爆し、対象と隣のマスの敵を燃焼 270%、1 ラウンド
-SignatureSkills.Skill.200251.Scaling,知力（原典）
-SignatureSkills.Skill.200283.Name,独断江天
+SignatureSkills.Skill.200251.Effect,通常攻撃のあと燃焼（150%）、2 ラウンド。対象がすでに燃焼中なら残りを起爆し、対象と隣の敵を燃焼（260%）
+SignatureSkills.Skill.200251.Scaling,知力
+SignatureSkills.Skill.200283.Name,孤王の裁断
 SignatureSkills.Skill.200283.Target,敵味方複数
 SignatureSkills.Skill.200283.Chance,50%
-SignatureSkills.Skill.200283.Effect,まず味方複数に攻撃 60%、負傷兵から自身の神性を取り戻す（回復率 120%）。続いて敵複数に策略攻撃 160%、発動するたびにこの部分のダメージ率 +30%、交戦を離れるまで重なる
-SignatureSkills.Skill.200283.Scaling,知力（原典）
-SignatureSkills.Skill.200288.Name,百戦不滅の躯
+SignatureSkills.Skill.200283.Effect,まず味方複数に攻撃 60% して自身を回復（120%）、続いて敵複数に策略攻撃 160%。発動するたび +30%
+SignatureSkills.Skill.200283.Scaling,知力
+SignatureSkills.Skill.200288.Name,蟠鱗不滅の躯
 SignatureSkills.Skill.200288.Target,自身
 SignatureSkills.Skill.200288.Chance,—
-SignatureSkills.Skill.200288.Effect,攻撃ダメージを受けたあと 60% で敵一人に反撃 100%。策略ダメージを受けたあと 40% で敵複数に反撃 80%。神性が初めて上限の 90 / 80 / 70 / 60% を割るたびに、攻撃ダメージ +5%、受ける回復 +5%、最大 4 層
-SignatureSkills.Skill.200288.Scaling,反撃は筋力に依存；二つの加算：筋力 · 耐久（原典）
-SignatureSkills.Skill.200292.Name,万軍取首・天誅
+SignatureSkills.Skill.200288.Effect,攻撃を受けたあと 60% で反撃 100%、策略を受けたあと 40% で敵複数に反撃 80%。神性が線を割るたびに攻撃ダメージと受ける回復がそれぞれ +5%
+SignatureSkills.Skill.200288.Scaling,反撃は筋力に依存；二つの加算：筋力 · 耐久
+SignatureSkills.Skill.200292.Name,首狩りの天罰
 SignatureSkills.Skill.200292.Target,攻撃対象
 SignatureSkills.Skill.200292.Chance,40%
 SignatureSkills.Skill.200292.Effect,通常攻撃のあと対象にさらに猛攻 160%。交戦の第 4 ラウンドからは、距離 3 以内の敵一人にも追加で 100%
 SignatureSkills.Skill.200292.Scaling,ダメージは筋力に依存
-SignatureSkills.Skill.200692.Name,鬼算千機
+SignatureSkills.Skill.200692.Name,千機の乱夢
 SignatureSkills.Skill.200692.Target,敵 2 人
 SignatureSkills.Skill.200692.Chance,35%
 SignatureSkills.Skill.200692.Effect,自身と味方一人の知力 +22%。敵 2 人をそれぞれ無作為に気絶 / 混乱 / 武装解除 / 沈黙のいずれかにする、2 ラウンド
 SignatureSkills.Skill.200692.Scaling,制御：知力（対抗）
-SignatureSkills.Skill.200694.Name,風巻業火燎原
+SignatureSkills.Skill.200694.Name,燎原の風
 SignatureSkills.Skill.200694.Target,敵 3 人
 SignatureSkills.Skill.200694.Chance,40%
-SignatureSkills.Skill.200694.Effect,準備 1 ラウンド。策略攻撃 111%、対象が次にダメージを受けたとき追加で燃焼 221%
-SignatureSkills.Skill.200694.Scaling,知力（原典）
-SignatureSkills.Skill.200805.Name,未酬の智・天問
+SignatureSkills.Skill.200694.Effect,準備 1 ラウンド。敵 3 体に策略攻撃 111%、次にダメージを受けたとき燃焼（221%）を引き起こす
+SignatureSkills.Skill.200694.Scaling,知力
+SignatureSkills.Skill.200805.Name,深淵の問い
 SignatureSkills.Skill.200805.Target,敵 2 人
 SignatureSkills.Skill.200805.Chance,40%
-SignatureSkills.Skill.200805.Effect,策略攻撃 240%。味方複数がこの先 1~2 回受ける策略ダメージ −50%
-SignatureSkills.Skill.200805.Scaling,知力（原典）
-SignatureSkills.Skill.200955.Name,疾雷破空・万鈞
+SignatureSkills.Skill.200805.Effect,敵 2 体に策略攻撃 230%。味方複数がこの先 1 ~ 2 回受ける策略ダメージ −50%
+SignatureSkills.Skill.200805.Scaling,知力
+SignatureSkills.Skill.200955.Name,万鈞の疾雷
 SignatureSkills.Skill.200955.Target,味方 2~3 人
 SignatureSkills.Skill.200955.Chance,20~35%
-SignatureSkills.Skill.200955.Effect,追撃術式の発動率 +100%、追撃ダメージ +40%、1 ラウンド
-SignatureSkills.Skill.200955.Scaling,敏捷（原典）
-SignatureSkills.Skill.200984.Name,恩威並施・天下帰心
+SignatureSkills.Skill.200955.Effect,味方 2 ~ 3 体の追撃の発動率 +100%、追撃ダメージ +40%、1 ラウンド
+SignatureSkills.Skill.200955.Scaling,敏捷
+SignatureSkills.Skill.200984.Name,王の残響
 SignatureSkills.Skill.200984.Target,味方単体
 SignatureSkills.Skill.200984.Chance,40%
 SignatureSkills.Skill.200984.Effect,距離内で知力が最も低い味方が無作為の敵一人に攻撃 160%。自身は敵 2 人に策略攻撃 160%。2 回とも同じ者に当たればその者を 1 ラウンド気絶させる
 SignatureSkills.Skill.200984.Scaling,その味方の攻撃は本人の筋力に依存；策略：知力（補足）；気絶：知力（対抗）
-SignatureSkills.Skill.200986.Name,凌霄盛怒斬
+SignatureSkills.Skill.200986.Name,破空の怒斬
 SignatureSkills.Skill.200986.Target,攻撃対象
 SignatureSkills.Skill.200986.Chance,50%
 SignatureSkills.Skill.200986.Effect,通常攻撃のあとさらに猛攻 260%。対象の神性が上限の半分より高ければ 1 ラウンド気絶させ、そうでなければもう一度攻撃 80%~160%
 SignatureSkills.Skill.200986.Scaling,ダメージは筋力に依存；気絶：知力（対抗）
-SignatureSkills.Skill.200987.Name,千軍奪帥・天罰の矢
+SignatureSkills.Skill.200987.Name,天罰の矢
 SignatureSkills.Skill.200987.Target,自身
 SignatureSkills.Skill.200987.Chance,—
 SignatureSkills.Skill.200987.Effect,通常攻撃に成功するか能動 / 追撃術式を発動するたびに二択：距離 3 以内の敵一人に 180% を与え自身の筋力 +1.0。または敵 2 人に策略攻撃 100% を与えその知力 −0.5。能力の変化は交戦を離れるまで重なる
-SignatureSkills.Skill.200987.Scaling,攻撃は筋力に依存；策略：知力（補足）；能力の増減は固定
+SignatureSkills.Skill.200987.Scaling,攻撃は筋力に依存；策略：知力；能力の増減は固定
 SignatureSkills.Skill.200015.Name,不沈の淵城
 SignatureSkills.Skill.200015.Target,範囲内の味方全員
 SignatureSkills.Skill.200015.Chance,—
 SignatureSkills.Skill.200015.Effect,展開中、毎ラウンド開始時、範囲内の味方それぞれが 80% で負傷兵から取り戻す（回復率 90%）
-SignatureSkills.Skill.200015.Scaling,知力（原典）
+SignatureSkills.Skill.200015.Scaling,知力
 SignatureSkills.Skill.200016.Name,万蛻再生宮
 SignatureSkills.Skill.200016.Target,範囲内の味方全員
 SignatureSkills.Skill.200016.Chance,—
 SignatureSkills.Skill.200016.Effect,展開中、範囲内の味方がダメージを受けたとき 50% で取り戻す（回復率 68%）。一人ごとに 3 回効くたびに確率 +5%、重なる
-SignatureSkills.Skill.200016.Scaling,知力（原典）
+SignatureSkills.Skill.200016.Scaling,知力
 SignatureSkills.Skill.200023.Name,門鍵支配庭
 SignatureSkills.Skill.200023.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200023.Chance,—
 SignatureSkills.Skill.200023.Effect,展開中、範囲内の敵の筋力 / 耐久 / 知力 / 敏捷 それぞれ −15%。範囲内の味方の能動術式の距離 +1
-SignatureSkills.Skill.200023.Scaling,知力（原典、対抗）
+SignatureSkills.Skill.200023.Scaling,知力（対抗）
 SignatureSkills.Skill.200027.Name,疾雷無阻境
 SignatureSkills.Skill.200027.Target,範囲内の味方全員
 SignatureSkills.Skill.200027.Chance,—
 SignatureSkills.Skill.200027.Effect,展開から 3 ラウンド、範囲内の味方の敏捷 +4.1、毎ラウンドそれぞれ 70% で通常攻撃を 2 回できる
-SignatureSkills.Skill.200027.Scaling,知力（原典）
+SignatureSkills.Skill.200027.Scaling,知力
 SignatureSkills.Skill.200254.Name,劫火燎原野
 SignatureSkills.Skill.200254.Target,範囲内の敵全員
 SignatureSkills.Skill.200254.Chance,—
 SignatureSkills.Skill.200254.Effect,敵が毎ラウンド初めて継続ダメージを受けたとき、自身が 50% でその敵に策略攻撃 140%（外れてもそのラウンドは使用済み）。展開の第 3 ラウンドから、敵に継続ダメージが付くとその場でもう一度精算する
-SignatureSkills.Skill.200254.Scaling,知力（原典）
+SignatureSkills.Skill.200254.Scaling,知力
 SignatureSkills.Skill.200255.Name,千重波の回廊
 SignatureSkills.Skill.200255.Target,範囲内の味方全員
 SignatureSkills.Skill.200255.Chance,—
 SignatureSkills.Skill.200255.Effect,味方の通常攻撃ダメージ +25%。味方が通常攻撃を 2 回行うごとに自身が「砂塵」を 1 層得る（最大 20 層）。自身の通常攻撃の後、4 層あるごとに 4 層を消費してもう一度通常攻撃し、層が足りる限り続ける（最大 5 回）
-SignatureSkills.Skill.200255.Scaling,筋力（原典）
+SignatureSkills.Skill.200255.Scaling,筋力
 SignatureSkills.Skill.200257.Name,定命審判廷
 SignatureSkills.Skill.200257.Target,範囲内の敵と味方全員
 SignatureSkills.Skill.200257.Chance,—
 SignatureSkills.Skill.200257.Effect,敵に制御が付く前に、自身が 50% でそのラウンドの被ダメージ +30%、さらに範囲内で神性の割合が最も低い味方が取り戻す（回復率 65%）。味方に挑発・回復封じ・制御が付く前に、50% で防ぐ
-SignatureSkills.Skill.200257.Scaling,知力（原典）
+SignatureSkills.Skill.200257.Scaling,知力
 SignatureSkills.Skill.200264.Name,不滅薪火堂
 SignatureSkills.Skill.200264.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200264.Chance,—
 SignatureSkills.Skill.200264.Effect,展開時と毎ラウンド開始時、範囲内の味方それぞれに「卸力」を 2 層重ねる。ダメージを受ける前に 1 層消費してそのダメージ −10%。卸力が効いたあと 50% で範囲内の敵を燃焼 150%、1 ラウンド、燃えた敵は以後この領域の燃焼から受けるダメージ +80%、解除まで重なる
-SignatureSkills.Skill.200264.Scaling,知力（原典）
+SignatureSkills.Skill.200264.Scaling,知力
 SignatureSkills.Skill.200270.Name,烙罪祭火壇
 SignatureSkills.Skill.200270.Target,範囲内の敵からランダムに 1 人
 SignatureSkills.Skill.200270.Chance,—
 SignatureSkills.Skill.200270.Effect,毎ラウンド開始時に範囲内の敵を 1 人ランダムに選ぶ：受けるダメージ +16%、解除まで重なる。そのラウンド味方の能動術式か通常攻撃による最初の一撃は回避されず、領域の範囲内なら距離を無視する。ラウンド終了時、そのラウンドに 2 回以上傷を受けていれば、被ダメージ上昇がもう 1 層重なり、四能力それぞれ −1.2、解除まで重なる
-SignatureSkills.Skill.200270.Scaling,知力（原典、対抗）
+SignatureSkills.Skill.200270.Scaling,知力（対抗）
 SignatureSkills.Skill.200282.Name,黄衣残響劇場
 SignatureSkills.Skill.200282.Target,範囲内の味方全員
 SignatureSkills.Skill.200282.Chance,—
 SignatureSkills.Skill.200282.Effect,展開中、範囲内の味方の策略ダメージが効いたとき、対象の隣のマスの敵にもう一度与える（そのダメージの 15%）。この割合は毎ラウンド +5%
-SignatureSkills.Skill.200282.Scaling,知力（原典）
+SignatureSkills.Skill.200282.Scaling,知力
 SignatureSkills.Skill.200603.Name,夢魘降臨夜
 SignatureSkills.Skill.200603.Target,範囲内の敵全員
 SignatureSkills.Skill.200603.Chance,—
 SignatureSkills.Skill.200603.Effect,展開 5 ラウンド：最初の 3 ラウンド、範囲内の敵が与えるダメージ −26%。4、5 ラウンド目の開始時、範囲内の敵を 1 ラウンド混乱させる
-SignatureSkills.Skill.200603.Scaling,知力（原典、対抗）
+SignatureSkills.Skill.200603.Scaling,知力（対抗）
 SignatureSkills.Skill.200737.Name,長眠無醒殿
 SignatureSkills.Skill.200737.Target,範囲内の敵全員
 SignatureSkills.Skill.200737.Chance,—
@@ -145,83 +145,83 @@ SignatureSkills.Skill.200966.Name,千門洞開処
 SignatureSkills.Skill.200966.Target,範囲内の味方全員（自身を含む）
 SignatureSkills.Skill.200966.Chance,—
 SignatureSkills.Skill.200966.Effect,毎ラウンドの自身の行動時、味方が装備している能動術式からランダムに 2 つ選ぶ：持ち主の次の行動でその術式の発動率 +10%、ダメージ +30%。選んだうち 1 つでも発動すれば、次は 3 つ選ぶ
-SignatureSkills.Skill.200966.Scaling,知力（補足）
+SignatureSkills.Skill.200966.Scaling,知力
 SignatureSkills.Skill.200983.Name,乱夢迷魂宮
 SignatureSkills.Skill.200983.Target,範囲内の敵全員
 SignatureSkills.Skill.200983.Chance,—
 SignatureSkills.Skill.200983.Effect,自身が能動術式を発動しようとするたびに：範囲内の敵それぞれ 30% で 1 ラウンド混乱。それぞれ 50% で、気絶か混乱中の敵に策略攻撃 220%
-SignatureSkills.Skill.200983.Scaling,知力（原典）
+SignatureSkills.Skill.200983.Scaling,知力
 SignatureSkills.Skill.200991.Name,千創不朽庭
 SignatureSkills.Skill.200991.Target,自身 · 範囲内の敵全員
 SignatureSkills.Skill.200991.Chance,—
 SignatureSkills.Skill.200991.Effect,展開から 4 ラウンド、自身がダメージを受けたとき 60% で取り戻し（回復率 100%）、取り戻したらさらに知力、耐久それぞれ +1.5、解除まで重なる。5 ラウンド目から毎ラウンドの自身の行動時 60% で、範囲内の自身より知力が低い敵全員に策略攻撃 140%
-SignatureSkills.Skill.200991.Scaling,知力（原典）
-SignatureSkills.Skill.200002.Name,乱世百厄
+SignatureSkills.Skill.200991.Scaling,知力
+SignatureSkills.Skill.200002.Name,百厄降世
 SignatureSkills.Skill.200002.Target,敵単体
 SignatureSkills.Skill.200002.Chance,必発
 SignatureSkills.Skill.200002.Effect,敵一人を 9 種の弱体のいずれかに無作為にかける：出血 · 呪い · 燃焼 · 気絶 · 沈黙 · 混乱 · 武装解除 · 挑発 · 回復封じ、2 ラウンド。3 回行い、対象と効果はそれぞれ独立
-SignatureSkills.Skill.200002.Scaling,制御：知力（対抗）；継続ダメージ：知力（補足）
-SignatureSkills.Skill.200008.Name,天罰呪蝕
+SignatureSkills.Skill.200002.Scaling,制御：知力（対抗）；継続ダメージ：知力
+SignatureSkills.Skill.200008.Name,蛇神の毒炎
 SignatureSkills.Skill.200008.Target,範囲内の敵全員
 SignatureSkills.Skill.200008.Chance,35%
-SignatureSkills.Skill.200008.Effect,準備 1 ラウンド。距離内の敵全員に呪い 180%、2 ラウンド。敵がこの呪いのダメージを受けたとき、自身が取り戻す（回復率 60%）
-SignatureSkills.Skill.200008.Scaling,知力（原典）
-SignatureSkills.Skill.200019.Name,紅顔連斬
+SignatureSkills.Skill.200008.Effect,準備 1 ラウンド。距離内の敵全員を燃焼させる（170%）、2 ラウンド。敵がこのダメージを受けたとき、自身が回復する（60%）
+SignatureSkills.Skill.200008.Scaling,知力
+SignatureSkills.Skill.200019.Name,雷影の双撃
 SignatureSkills.Skill.200019.Target,自身
 SignatureSkills.Skill.200019.Chance,—
-SignatureSkills.Skill.200019.Effect,毎ラウンド通常攻撃を 2 回でき、筋力 +5.0。能動術式を発動したあと、攻撃ダメージ +40%、1 ラウンド
+SignatureSkills.Skill.200019.Effect,毎ラウンド通常攻撃を 2 回、敏捷 +5。能動術式を発動したあと攻撃ダメージ +40%、1 ラウンド
 SignatureSkills.Skill.200019.Scaling,能力の加算は固定
 SignatureSkills.Skill.200065.Name,破陣狂瀾
 SignatureSkills.Skill.200065.Target,攻撃対象
 SignatureSkills.Skill.200065.Chance,必発
 SignatureSkills.Skill.200065.Effect,通常攻撃のあとさらに策略攻撃 119%、40% で 1 ラウンド混乱させる
-SignatureSkills.Skill.200065.Scaling,知力（原典）
-SignatureSkills.Skill.200090.Name,奇計迭火
+SignatureSkills.Skill.200065.Scaling,知力
+SignatureSkills.Skill.200090.Name,連環の火呪
 SignatureSkills.Skill.200090.Target,敵 3 人
 SignatureSkills.Skill.200090.Chance,35%
-SignatureSkills.Skill.200090.Effect,準備 1 ラウンド。策略攻撃 92%、50% でさらに策略攻撃 133% と燃焼、2 ラウンドの間毎ラウンド同じ確率でさらに 76%
-SignatureSkills.Skill.200090.Scaling,知力（原典）
+SignatureSkills.Skill.200090.Effect,準備 1 ラウンド。敵 3 体に策略攻撃 92%、50% でさらに策略攻撃 133% と燃焼（76%、2 ラウンド）
+SignatureSkills.Skill.200090.Scaling,知力
 SignatureSkills.Skill.200092.Name,緋蝶癒焔
 SignatureSkills.Skill.200092.Target,敵 2 人
 SignatureSkills.Skill.200092.Chance,40%
-SignatureSkills.Skill.200092.Effect,策略攻撃 119%。味方全員が取り戻す（回復率 109%）
-SignatureSkills.Skill.200092.Scaling,知力（原典）
-SignatureSkills.Skill.200247.Name,焚倉火計
+SignatureSkills.Skill.200092.Effect,敵 2 体に策略攻撃 115%。味方全員が回復する（105%）
+SignatureSkills.Skill.200092.Scaling,知力
+SignatureSkills.Skill.200247.Name,遠焔の追襲
 SignatureSkills.Skill.200247.Target,敵単体
 SignatureSkills.Skill.200247.Chance,35%
-SignatureSkills.Skill.200247.Effect,準備 1 ラウンド。策略攻撃 160%。距離内で最も遠い敵が受ける能動術式のダメージ +15%、50% で燃焼 120%、2 ラウンド
-SignatureSkills.Skill.200247.Scaling,知力（原典）
-SignatureSkills.Skill.200273.Name,随心攪局
+SignatureSkills.Skill.200247.Effect,準備 1 ラウンド。策略攻撃 160%。最も遠い敵を 50% で燃焼（120%）、2 ラウンド
+SignatureSkills.Skill.200247.Scaling,知力
+SignatureSkills.Skill.200273.Name,攪乱者
 SignatureSkills.Skill.200273.Target,敵味方 3 人
 SignatureSkills.Skill.200273.Chance,40%
 SignatureSkills.Skill.200273.Effect,自身以外の無作為な 3 人に攻撃 10%：味方に当たれば、その者が与えるすべてのダメージ +22%、1 ラウンド、すぐに敵複数に攻撃 180% か策略攻撃 180%（その者の筋力と知力の高い方）。敵に当たれば、無作為に沈黙 / 気絶 / 混乱 / 武装解除のいずれか、1 ラウンド
-SignatureSkills.Skill.200273.Scaling,知力（原典）；制御：知力（対抗）
-SignatureSkills.Skill.200279.Name,奇門借術
+SignatureSkills.Skill.200273.Scaling,知力；制御：知力（対抗）
+SignatureSkills.Skill.200279.Name,借門の術
 SignatureSkills.Skill.200279.Target,自身
 SignatureSkills.Skill.200279.Chance,30~65%
-SignatureSkills.Skill.200279.Effect,距離内の自身以外の全員（敵味方）が持つ能動術式から一つを無作為に発動し、準備を飛ばす
+SignatureSkills.Skill.200279.Effect,距離内の誰か（敵味方）が持つ能動術式を一つ無作為に発動し、準備を飛ばす
 SignatureSkills.Skill.200279.Scaling,その術式に準じる
-SignatureSkills.Skill.200287.Name,挙旗討逆
+SignatureSkills.Skill.200287.Name,討伐の旗
 SignatureSkills.Skill.200287.Target,敵 2 人
 SignatureSkills.Skill.200287.Chance,40%
 SignatureSkills.Skill.200287.Effect,攻撃 150%、四能力 それぞれ −5%。対象がこの先受ける 2 回のダメージは、それぞれ 50% で無作為に武装解除 / 沈黙 / 気絶 / 混乱のいずれか、1 ラウンド
-SignatureSkills.Skill.200287.Scaling,ダメージは筋力に依存；能力低下：筋力（原典、対抗）
-SignatureSkills.Skill.200290.Name,九征不休
+SignatureSkills.Skill.200287.Scaling,ダメージは筋力に依存；能力低下：筋力（対抗）
+SignatureSkills.Skill.200290.Name,九門不休
 SignatureSkills.Skill.200290.Target,敵複数
 SignatureSkills.Skill.200290.Chance,—
-SignatureSkills.Skill.200290.Effect,自身が能動術式を 1 回発動するたびに、敵複数に攻撃 90% と策略攻撃 90%、交戦ごとに最大 9 回。毎ラウンド開始時、自身が与えるすべてのダメージ +5%、交戦を離れるまで重なる
-SignatureSkills.Skill.200290.Scaling,攻撃は筋力に依存；策略と与ダメージ上昇：知力（原典）
+SignatureSkills.Skill.200290.Effect,能動術式を発動するたびに敵複数に攻撃 90%（交戦ごとに最大 9 回）。毎ラウンド与ダメージ +5%
+SignatureSkills.Skill.200290.Scaling,攻撃は筋力に依存；策略と与ダメージ上昇：知力
 SignatureSkills.Skill.200297.Name,蛮王鉄躯
 SignatureSkills.Skill.200297.Target,自身
 SignatureSkills.Skill.200297.Chance,—
 SignatureSkills.Skill.200297.Effect,自身が受けるすべてのダメージ −30%。交戦開始から 2 ラウンド、味方全員を護衛する。自身がダメージを 5 回受けるたびに、筋力が最も高い味方が 60% で敵複数に攻撃 120%
-SignatureSkills.Skill.200297.Scaling,被ダメージ軽減：耐久（原典）
-SignatureSkills.Skill.200610.Name,逆毒懾心
+SignatureSkills.Skill.200297.Scaling,被ダメージ軽減：耐久
+SignatureSkills.Skill.200610.Name,逆鱗の毒牙
 SignatureSkills.Skill.200610.Target,敵 1~2 人
 SignatureSkills.Skill.200610.Chance,35%
 SignatureSkills.Skill.200610.Effect,敵を呪い 83% にし武装解除、2 ラウンド
-SignatureSkills.Skill.200610.Scaling,知力（原典）
-SignatureSkills.Skill.200623.Name,錦駒驚敵
+SignatureSkills.Skill.200610.Scaling,知力
+SignatureSkills.Skill.200623.Name,驚駒
 SignatureSkills.Skill.200623.Target,敵単体
 SignatureSkills.Skill.200623.Chance,30%
 SignatureSkills.Skill.200623.Effect,敵一人に攻撃し出血 140%、2 ラウンドの間毎ラウンド 50% で気絶
@@ -234,152 +234,152 @@ SignatureSkills.Skill.200652.Scaling,知力（対抗）
 SignatureSkills.Skill.200680.Name,揚威挑陣
 SignatureSkills.Skill.200680.Target,敵 1~2 人
 SignatureSkills.Skill.200680.Chance,必発
-SignatureSkills.Skill.200680.Effect,攻撃 120%、対象を挑発する。自身が受ける攻撃と策略のダメージ −25%
-SignatureSkills.Skill.200680.Scaling,ダメージは筋力に依存；被ダメージ軽減：耐久（原典）
+SignatureSkills.Skill.200680.Effect,敵 1 ~ 2 体に攻撃 120% して挑発。自身の受けるダメージ −25%
+SignatureSkills.Skill.200680.Scaling,ダメージは筋力に依存；被ダメージ軽減：耐久
 SignatureSkills.Skill.200843.Name,千瘡鉄骨
 SignatureSkills.Skill.200843.Target,自身
 SignatureSkills.Skill.200843.Chance,—
-SignatureSkills.Skill.200843.Effect,交戦開始後、自身が受けるすべてのダメージ −84%、攻撃か策略のダメージを 1 回受けるたびに、その種類の軽減が 1/12 減る。ダメージを 1 回受けるたびに 50% で筋力 / 耐久 / 知力 それぞれ +2.0、交戦を離れるまで重なる。最初の被ダメージは必ず発動し、しかも 1 回多く発動する
+SignatureSkills.Skill.200843.Effect,受けるダメージ −80%、一回受けるごとに 1/12 減る。ダメージを受けるたびに 50% で筋力・耐久 +2
 SignatureSkills.Skill.200843.Scaling,被ダメージ軽減は能力に依存しない；能力の加算は固定
-SignatureSkills.Skill.200857.Name,廃立双呪
+SignatureSkills.Skill.200857.Name,双生の烈焔
 SignatureSkills.Skill.200857.Target,敵単体 ×2
 SignatureSkills.Skill.200857.Chance,30%
 SignatureSkills.Skill.200857.Effect,策略攻撃 2 回、各 140%、対象はそれぞれ選び、それぞれ呪いと燃焼 156%、2 ラウンド
-SignatureSkills.Skill.200857.Scaling,知力（原典）
-SignatureSkills.Skill.200885.Name,宣威連斬
+SignatureSkills.Skill.200857.Scaling,知力
+SignatureSkills.Skill.200885.Name,風嘯の連斬
 SignatureSkills.Skill.200885.Target,攻撃対象
 SignatureSkills.Skill.200885.Chance,必発
-SignatureSkills.Skill.200885.Effect,交戦開始から 3 ラウンド、通常攻撃のあと対象にさらに攻撃 150%。第 4 ラウンドからは、通常攻撃のあと代わりに無作為の敵に 1~3 回攻撃、各 150%
+SignatureSkills.Skill.200885.Effect,最初の 3 ラウンドは通常攻撃のあとさらに攻撃 150%。第 4 ラウンドからは代わりに無作為に 1 ~ 3 回攻撃
 SignatureSkills.Skill.200885.Scaling,ダメージは筋力に依存
-SignatureSkills.Skill.200927.Name,関西連鋒
+SignatureSkills.Skill.200927.Name,狼群の連鋒
 SignatureSkills.Skill.200927.Target,無作為の敵
 SignatureSkills.Skill.200927.Chance,35%
-SignatureSkills.Skill.200927.Effect,無作為の敵に 2~5 回攻撃、1 回目 250%、以後 1 回ごとに 40% 減る。最初の一撃はダメージ無効を無視し、当たった者を 2 ラウンド回復封じにする
+SignatureSkills.Skill.200927.Effect,無作為に 2 ~ 5 回攻撃、1 回目 240%、以後 1 回ごとに 40% 減る。1 回目はダメージ無効を無視し、2 ラウンド回復禁止にする
 SignatureSkills.Skill.200927.Scaling,ダメージは筋力に依存
-SignatureSkills.Skill.200939.Name,陥陣不屈
+SignatureSkills.Skill.200939.Name,鉄鱗の蛇心
 SignatureSkills.Skill.200939.Target,自身
 SignatureSkills.Skill.200939.Chance,—
-SignatureSkills.Skill.200939.Effect,交戦中ずっと制御無効。神性が初めて上限の 90 / 70 / 50 / 30% を割るたびに、ダメージ無効 1 回、さらに自身の次の行動での攻撃系の能動術式の発動率 +120%
+SignatureSkills.Skill.200939.Effect,交戦中ずっと制御無効。神性が 90 / 70 / 50 / 30% を割るたびにダメージを一回無効
 SignatureSkills.Skill.200939.Scaling,能力に依存しない
 SignatureSkills.Skill.200944.Name,鷙狼噬撃
 SignatureSkills.Skill.200944.Target,敵単体
 SignatureSkills.Skill.200944.Chance,40%
-SignatureSkills.Skill.200944.Effect,敵一人に 2 回攻撃、各 160%、2 ラウンド回復封じ。その敵の神性が上限の 60% より高ければもう一度攻撃 160%
+SignatureSkills.Skill.200944.Effect,敵一体に 2 回攻撃、各 155%、2 ラウンド回復禁止。その敵の神性が 60% より高ければもう一度攻撃
 SignatureSkills.Skill.200944.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200948.Name,怒濤襲矢
 SignatureSkills.Skill.200948.Target,攻撃対象
 SignatureSkills.Skill.200948.Chance,40%
-SignatureSkills.Skill.200948.Effect,通常攻撃のあと対象にさらに攻撃 240%。発動するたびに発動率 +10%、重なる
+SignatureSkills.Skill.200948.Effect,通常攻撃のあとさらに攻撃 230%。発動するたびに発動率 +10%
 SignatureSkills.Skill.200948.Scaling,ダメージは筋力に依存
-SignatureSkills.Skill.200968.Name,三環連計
+SignatureSkills.Skill.200968.Name,三環の連鎖
 SignatureSkills.Skill.200968.Target,敵単体
 SignatureSkills.Skill.200968.Chance,20~30%
 SignatureSkills.Skill.200968.Effect,敵一人に連環をかける：まずその敵に〔心智崩壊〕を発動。その敵の知力が自身より低ければ、続いて無作為の敵に〔狂乱の迷宮〕を発動。その敵が混乱中なら、さらに無作為の敵に〔裁きの雷〕を発動。それぞれの効果は元の術式と同じ
 SignatureSkills.Skill.200968.Scaling,その三つの術式に準じる
-SignatureSkills.Skill.200973.Name,驚魘遊説
+SignatureSkills.Skill.200973.Name,驚魘の低吟
 SignatureSkills.Skill.200973.Target,敵 2 人
 SignatureSkills.Skill.200973.Chance,35%
 SignatureSkills.Skill.200973.Effect,準備 1 ラウンド。対象を呪い 98% にし、2 ラウンドの間通常攻撃のたびに追加で策略ダメージ 112%
-SignatureSkills.Skill.200973.Scaling,知力（原典）
-SignatureSkills.Skill.200974.Name,登壇驚魂
+SignatureSkills.Skill.200973.Scaling,知力
+SignatureSkills.Skill.200974.Name,驚魂の台
 SignatureSkills.Skill.200974.Target,敵 2 人
 SignatureSkills.Skill.200974.Chance,40%
 SignatureSkills.Skill.200974.Effect,策略攻撃 120%。1 ラウンドの間、対象が通常攻撃を 1 回受けるたびに追加で呪い 43%
-SignatureSkills.Skill.200974.Scaling,知力（原典）
+SignatureSkills.Skill.200974.Scaling,知力
 SignatureSkills.Skill.200997.Name,絶唱回春
 SignatureSkills.Skill.200997.Target,味方全員
 SignatureSkills.Skill.200997.Chance,40%
-SignatureSkills.Skill.200997.Effect,味方全員が取り戻す（回復率 172%）
-SignatureSkills.Skill.200997.Scaling,知力（原典）
-SignatureSkills.Skill.200999.Name,清濁分明
+SignatureSkills.Skill.200997.Effect,味方全員が負傷から回復する（165%）
+SignatureSkills.Skill.200997.Scaling,知力
+SignatureSkills.Skill.200999.Name,清濁の門
 SignatureSkills.Skill.200999.Target,敵味方単体 ×3
 SignatureSkills.Skill.200999.Chance,45%
-SignatureSkills.Skill.200999.Effect,準備 1 ラウンド。自身以外の一人を無作為に選び、敵なら策略攻撃 175%、味方なら取り戻す（回復率 175%）。3 回繰り返し、対象はそれぞれ選ぶ
-SignatureSkills.Skill.200999.Scaling,知力（原典）
+SignatureSkills.Skill.200999.Effect,準備 1 ラウンド。無作為に 3 回選び、敵なら策略攻撃 170%、味方なら回復 170%
+SignatureSkills.Skill.200999.Scaling,知力
 SignatureSkills.Skill.200020.Name,蝕心毒沼獄
 SignatureSkills.Skill.200020.Target,範囲内の敵全員
 SignatureSkills.Skill.200020.Chance,—
 SignatureSkills.Skill.200020.Effect,展開 1~4 ラウンド目、範囲内の敵に呪い 34%、3 ラウンド目から燃焼 41%、5 ラウンド目から呪い 44%（34% と入れ替え）。範囲から出ると消える。毎回のダメージはダメージ無効を無視
-SignatureSkills.Skill.200020.Scaling,知力（原典、対抗）
+SignatureSkills.Skill.200020.Scaling,知力（対抗）
 SignatureSkills.Skill.200739.Name,怒潮逆流の淵
 SignatureSkills.Skill.200739.Target,範囲内の味方全員
 SignatureSkills.Skill.200739.Chance,—
 SignatureSkills.Skill.200739.Effect,展開 1 ラウンド目、範囲内の味方の攻撃ダメージ +50%、以後毎ラウンド 1/8 ずつ減り、9 ラウンド目からはなくなる
-SignatureSkills.Skill.200739.Scaling,筋力（原典）
+SignatureSkills.Skill.200739.Scaling,筋力
 SignatureSkills.Skill.200962.Name,残響万門廊
 SignatureSkills.Skill.200962.Target,範囲内の味方全員
 SignatureSkills.Skill.200962.Chance,—
 SignatureSkills.Skill.200962.Effect,展開中、自身は能動術式も通常攻撃も行えない。味方が毎ラウンド初めて能動術式の発動に成功した後、40% でその場でもう一度発動する（準備なし）。ダメージ率・回復率・数値は元の 50%
-SignatureSkills.Skill.200962.Scaling,知力（原典）
+SignatureSkills.Skill.200962.Scaling,知力
 SignatureSkills.Skill.200989.Name,王旗不倒の城
 SignatureSkills.Skill.200989.Target,範囲内の味方全員
 SignatureSkills.Skill.200989.Chance,—
 SignatureSkills.Skill.200989.Effect,味方が攻撃ダメージを与える前に筋力 +2.2、策略ダメージを与える前に知力 +2.2、ダメージを受ける前に耐久 +2.2。それぞれ 4 層まで重なる、1 ラウンド
-SignatureSkills.Skill.200989.Scaling,それぞれ対応する能力（原典）
-NeutralSkills.Skill.200100.Name,流れ矢
+SignatureSkills.Skill.200989.Scaling,それぞれ対応する能力
+NeutralSkills.Skill.200100.Name,疾き矢
 NeutralSkills.Skill.200100.Target,敵単体
 NeutralSkills.Skill.200100.Chance,25%
-NeutralSkills.Skill.200100.Effect,攻撃 110%。筋力 −1.5、2 ラウンド
+NeutralSkills.Skill.200100.Effect,敵一体に攻撃 110%。自身が先手のときは 130%
 NeutralSkills.Skill.200100.Scaling,弱体部分：筋力（対抗）
-NeutralSkills.Skill.200108.Name,裂傷
+NeutralSkills.Skill.200108.Name,とどめ
 NeutralSkills.Skill.200108.Target,攻撃対象
 NeutralSkills.Skill.200108.Chance,30%
-NeutralSkills.Skill.200108.Effect,通常攻撃のあとさらに攻撃 115%。筋力 −1.5、2 ラウンド
+NeutralSkills.Skill.200108.Effect,通常攻撃のあと、さらに対象に攻撃 110%
 NeutralSkills.Skill.200108.Scaling,弱体部分：敏捷（対抗）
-NeutralSkills.Skill.200110.Name,血まみれ
+NeutralSkills.Skill.200110.Name,瀉血
 NeutralSkills.Skill.200110.Target,攻撃対象
 NeutralSkills.Skill.200110.Chance,40%
-NeutralSkills.Skill.200110.Effect,対象は毎ラウンド神性を失う（ダメージ率 75%）、2 ラウンド
+NeutralSkills.Skill.200110.Effect,通常攻撃のあと対象を出血させる（ダメージ率 70%）、2 ラウンド
 NeutralSkills.Skill.200110.Scaling,敏捷
-NeutralSkills.Skill.200134.Name,休養
+NeutralSkills.Skill.200134.Name,休息
 NeutralSkills.Skill.200134.Target,味方 1~2 人
 NeutralSkills.Skill.200134.Chance,35%
-NeutralSkills.Skill.200134.Effect,毎ラウンド負傷兵から取り戻す（回復率 87%）、2 ラウンド
+NeutralSkills.Skill.200134.Effect,味方 1 ~ 2 体が毎ラウンド負傷から回復する（回復率 85%）、2 ラウンド
 NeutralSkills.Skill.200134.Scaling,知力
-NeutralSkills.Skill.200192.Name,堅い守り
+NeutralSkills.Skill.200192.Name,盾の壁
 NeutralSkills.Skill.200192.Target,自身
 NeutralSkills.Skill.200192.Chance,—
-NeutralSkills.Skill.200192.Effect,受ける攻撃と策略のダメージ −18%
+NeutralSkills.Skill.200192.Effect,受ける攻撃と策略のダメージ −15%
 NeutralSkills.Skill.200192.Scaling,能力に依存しない
-NeutralSkills.Skill.200199.Name,威圧
+NeutralSkills.Skill.200199.Name,威嚇
 NeutralSkills.Skill.200199.Target,敵 1~2 人
 NeutralSkills.Skill.200199.Chance,30%
-NeutralSkills.Skill.200199.Effect,攻撃ダメージ −15%、2 ラウンド
+NeutralSkills.Skill.200199.Effect,敵 1 ~ 2 体の与える攻撃ダメージ −15%、2 ラウンド
 NeutralSkills.Skill.200199.Scaling,知力（対抗）
 NeutralSkills.Skill.200200.Name,雑念
 NeutralSkills.Skill.200200.Target,敵 1~2 人
 NeutralSkills.Skill.200200.Chance,30%
-NeutralSkills.Skill.200200.Effect,策略ダメージ −15%、2 ラウンド
+NeutralSkills.Skill.200200.Effect,敵 1 ~ 2 体の与える策略ダメージ −15%、2 ラウンド
 NeutralSkills.Skill.200200.Scaling,知力（対抗）
-NeutralSkills.Skill.200212.Name,おびき寄せ
+NeutralSkills.Skill.200212.Name,挑発
 NeutralSkills.Skill.200212.Target,敵単体
 NeutralSkills.Skill.200212.Chance,35%
-NeutralSkills.Skill.200212.Effect,挑発して自身を攻撃させる。筋力 −3.9、2 ラウンド
+NeutralSkills.Skill.200212.Effect,敵一体を 2 ラウンド挑発し、自身の耐久 +2
 NeutralSkills.Skill.200212.Scaling,知力（対抗）
-NeutralSkills.Skill.200225.Name,なぎ払い
+NeutralSkills.Skill.200225.Name,薙ぎ払い
 NeutralSkills.Skill.200225.Target,自身
 NeutralSkills.Skill.200225.Chance,30%
-NeutralSkills.Skill.200225.Effect,通常攻撃のあと隣の敵全員を打つ（75%）、1 ラウンド
+NeutralSkills.Skill.200225.Effect,このラウンドの通常攻撃が対象の隣の敵にも当たる（75%）
 NeutralSkills.Skill.200225.Scaling,—（ダメージは筋力に依存）
-NeutralSkills.Skill.200231.Name,先駆け
+NeutralSkills.Skill.200231.Name,先手取り
 NeutralSkills.Skill.200231.Target,自身
 NeutralSkills.Skill.200231.Chance,—
-NeutralSkills.Skill.200231.Effect,付与されてから 2 ラウンドの間、毎ラウンド 70% で先手
+NeutralSkills.Skill.200231.Effect,交戦開始から 2 ラウンド、毎ラウンド 70% で先手
 NeutralSkills.Skill.200231.Scaling,敏捷
-NeutralSkills.Skill.200638.Name,強打
+NeutralSkills.Skill.200638.Name,重撃
 NeutralSkills.Skill.200638.Target,敵単体
 NeutralSkills.Skill.200638.Chance,30%
-NeutralSkills.Skill.200638.Effect,攻撃 140%
+NeutralSkills.Skill.200638.Effect,敵一体に攻撃 140%
 NeutralSkills.Skill.200638.Scaling,—（ダメージは筋力に依存）
-NeutralSkills.Skill.200639.Name,心を打つ
+NeutralSkills.Skill.200639.Name,念撃
 NeutralSkills.Skill.200639.Target,敵単体
 NeutralSkills.Skill.200639.Chance,45%
-NeutralSkills.Skill.200639.Effect,策略攻撃 87%
+NeutralSkills.Skill.200639.Effect,敵一体に策略攻撃 90%
 NeutralSkills.Skill.200639.Scaling,知力
-NeutralSkills.Skill.200735.Name,索敵
+NeutralSkills.Skill.200735.Name,破邪
 NeutralSkills.Skill.200735.Target,敵 2 人
 NeutralSkills.Skill.200735.Chance,35%
-NeutralSkills.Skill.200735.Effect,強化効果を除去、それぞれに攻撃 75%
+NeutralSkills.Skill.200735.Effect,敵 2 体の強化効果を除去し、それぞれに攻撃 70%
 NeutralSkills.Skill.200735.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200113.Name,吸血斬り
 NeutralSkills.Skill.200113.Target,敵単体
@@ -591,26 +591,26 @@ NeutralSkills.Skill.200754.Target,自身と範囲内の味方
 NeutralSkills.Skill.200754.Chance,—
 NeutralSkills.Skill.200754.Effect,自身の準備が必要な能動術式は 80% で準備を省略。範囲内の味方が能動術式を発動するたび、自身の次の能動術式ダメージ +15%、最大 3 層
 NeutralSkills.Skill.200754.Scaling,能力に依存しない
-NeutralSkills.Skill.200198.Name,三軍大賞
-NeutralSkills.Skill.200204.Name,神兵天降
-NeutralSkills.Skill.200244.Name,正始の変
-NeutralSkills.Skill.200263.Name,火焼連営
-NeutralSkills.Skill.200276.Name,除悪務尽
-NeutralSkills.Skill.200298.Name,七縦七擒
-NeutralSkills.Skill.200647.Name,一騎当千
-NeutralSkills.Skill.200757.Name,旗鼓を立て直す
-NeutralSkills.Skill.200784.Name,桃園の誓い
-NeutralSkills.Skill.200800.Name,衆謀不懈
-NeutralSkills.Skill.200801.Name,利兵謀勝
-NeutralSkills.Skill.200863.Name,撃勢
-NeutralSkills.Skill.200886.Name,三軍の衆
-NeutralSkills.Skill.200888.Name,当陽橋
-NeutralSkills.Skill.200900.Name,塁実迎撃
-NeutralSkills.Skill.200980.Name,勝ちに乗じる
-NeutralSkills.Skill.300205.Name,寒風摧胆
-NeutralSkills.Skill.300206.Name,流風回雪
-NeutralSkills.Skill.300208.Name,寒霜鉄甲
-NeutralSkills.Skill.300209.Name,霜甲成鋒
+NeutralSkills.Skill.200198.Name,諸王の戦旗の殿
+NeutralSkills.Skill.200204.Name,神兵の降罰
+NeutralSkills.Skill.200244.Name,群智の残響の庭
+NeutralSkills.Skill.200263.Name,焚営の烈火
+NeutralSkills.Skill.200276.Name,疾風の聖殿
+NeutralSkills.Skill.200298.Name,七影の避鋒
+NeutralSkills.Skill.200647.Name,千軍覆滅
+NeutralSkills.Skill.200757.Name,再起の歌
+NeutralSkills.Skill.200784.Name,誓約の環
+NeutralSkills.Skill.200800.Name,万謀不輟
+NeutralSkills.Skill.200801.Name,利刃と慈光
+NeutralSkills.Skill.200863.Name,破軍の勢い
+NeutralSkills.Skill.200886.Name,四重の聖癒
+NeutralSkills.Skill.200888.Name,三重の驚懼
+NeutralSkills.Skill.200900.Name,落ちざる塁壁
+NeutralSkills.Skill.200980.Name,乗勝の連斬
+NeutralSkills.Skill.300205.Name,凛冬の噬魂
+NeutralSkills.Skill.300206.Name,回旋の風雪
+NeutralSkills.Skill.300208.Name,氷甲の寒庭
+NeutralSkills.Skill.300209.Name,霜鋒は息まず
 NeutralSkills.Skill.200119.Name,隕火降臨
 NeutralSkills.Skill.200119.Target,敵 2~3 人
 NeutralSkills.Skill.200119.Chance,50%
@@ -639,7 +639,7 @@ NeutralSkills.Skill.200233.Scaling,能力に依存しない
 NeutralSkills.Skill.200241.Name,鼓舞の角笛
 NeutralSkills.Skill.200241.Target,味方 2 人
 NeutralSkills.Skill.200241.Chance,—
-NeutralSkills.Skill.200241.Effect,最初の 2 ターン、味方がダメージを与えるたびに恐怖 −10（士気が上がる）；3 ターン目から自身の行動ごとに、周囲で士気が最も高い味方の与ダメージ +30%（離脱まで）
+NeutralSkills.Skill.200241.Effect,最初の 2 ラウンド、味方がダメージを与えるたびに恐怖 −10（士気が上がる）；3 ラウンド目から自身の行動ごとに、周囲で士気が最も高い味方の与ダメージ +30%（離脱まで）
 NeutralSkills.Skill.200241.Scaling,能力に依存しない
 NeutralSkills.Skill.200243.Name,千変の詭術
 NeutralSkills.Skill.200243.Target,敵 2 人
@@ -724,7 +724,7 @@ NeutralSkills.Skill.200676.Scaling,弱体部分：筋力（対抗）
 NeutralSkills.Skill.200683.Name,心智崩壊
 NeutralSkills.Skill.200683.Target,敵単体
 NeutralSkills.Skill.200683.Chance,40%
-NeutralSkills.Skill.200683.Effect,策略攻撃 209%。筋力、知力 それぞれ −4.5、2 ラウンド
+NeutralSkills.Skill.200683.Effect,敵一体に策略攻撃 209%、筋力・知力 −4.5、2 ラウンド
 NeutralSkills.Skill.200683.Scaling,知力（対抗）
 NeutralSkills.Skill.200714.Name,万矢蔽日
 NeutralSkills.Skill.200714.Target,敵 2 人
@@ -829,7 +829,118 @@ NeutralSkills.Skill.200977.Scaling,知力（弱体部分は対抗）
 NeutralSkills.Skill.200982.Name,恐怖の凝視
 NeutralSkills.Skill.200982.Target,敵 1 人
 NeutralSkills.Skill.200982.Chance,40%
-NeutralSkills.Skill.200982.Effect,策略攻撃 2 回 108%；50% で恐慌（呪詛：毎ターン神性減少、ダメージ率 98%、1 ターン）、相手の士気が自身より低ければ確定
+NeutralSkills.Skill.200982.Effect,敵一体に策略攻撃を 2 回、各 105%。50% で恐慌させる（対象の士気が自身より一定以上低いとき）
 NeutralSkills.Skill.200982.Scaling,知力
 
 # Playstyles.csv（神賜の戦い方、第 4 步 4e-3）
+# 内容审核第 10 批补译（2026-11-12）
+NeutralSkills.Skill.200198.Chance,--
+NeutralSkills.Skill.200198.Effect,交戦開始から 3 ラウンド、範囲内の味方の攻撃ダメージ +30%
+NeutralSkills.Skill.200198.Scaling,筋力
+NeutralSkills.Skill.200198.Target,味方複数（有効距離内の 2 体）
+NeutralSkills.Skill.200204.Chance,--
+NeutralSkills.Skill.200204.Effect,交戦開始から 3 ラウンド、敵 2 体の受ける攻撃と策略のダメージ +25%
+NeutralSkills.Skill.200204.Scaling,—
+NeutralSkills.Skill.200204.Target,敵複数（有効距離内の 2 体）
+NeutralSkills.Skill.200244.Chance,--
+NeutralSkills.Skill.200244.Effect,第 4 ラウンドから、味方は毎ラウンド最初に能動術式の発動に成功したあと、もう一度発動する
+NeutralSkills.Skill.200244.Scaling,知力
+NeutralSkills.Skill.200244.Target,自身
+NeutralSkills.Skill.200263.Chance,35%
+NeutralSkills.Skill.200263.Effect,準備 1 ラウンド。敵全体を燃焼させ（80%）2 ラウンド、さらに敵一体に策略攻撃を 3 回、各 50%
+NeutralSkills.Skill.200263.Scaling,知力
+NeutralSkills.Skill.200263.Target,敵複数（有効距離内の 3 体）
+NeutralSkills.Skill.200276.Chance,--
+NeutralSkills.Skill.200276.Effect,交戦第 4 ラウンドから、範囲内の味方が毎ラウンド 70% で通常攻撃を 2 回行う
+NeutralSkills.Skill.200276.Scaling,敏捷
+NeutralSkills.Skill.200276.Target,味方全体
+NeutralSkills.Skill.200298.Chance,--
+NeutralSkills.Skill.200298.Effect,交戦中、最初の 7 回の被ダメージをそれぞれ 50% で回避
+NeutralSkills.Skill.200298.Scaling,敏捷
+NeutralSkills.Skill.200298.Target,味方複数
+NeutralSkills.Skill.200647.Chance,30%
+NeutralSkills.Skill.200647.Effect,準備 1 ラウンド。敵 3 体に攻撃 260%
+NeutralSkills.Skill.200647.Scaling,筋力
+NeutralSkills.Skill.200647.Target,敵複数（有効距離内の 3 体）
+NeutralSkills.Skill.200731.Chance,35%
+NeutralSkills.Skill.200731.Effect,敵一体に攻撃 145%。味方 2 体の次の 2 回の攻撃ダメージ +25%
+NeutralSkills.Skill.200731.Name,突撃の号令
+NeutralSkills.Skill.200731.Scaling,筋力
+NeutralSkills.Skill.200731.Target,味方複数（有効距離内の 3 体）
+NeutralSkills.Skill.200757.Chance,--
+NeutralSkills.Skill.200757.Effect,交戦第 5 ラウンドから、毎ラウンド味方 2 体が負傷から回復する（140%）
+NeutralSkills.Skill.200757.Scaling,耐久
+NeutralSkills.Skill.200757.Target,味方複数（有効距離内の 2 体）
+NeutralSkills.Skill.200784.Chance,--
+NeutralSkills.Skill.200784.Effect,最初の 4 ラウンドは毎ラウンド神性の最も低い味方を回復（150%）。第 5 ラウンドからは毎ラウンド最も近い敵に策略攻撃 120%
+NeutralSkills.Skill.200784.Scaling,—
+NeutralSkills.Skill.200784.Target,味方単体
+NeutralSkills.Skill.200800.Chance,--
+NeutralSkills.Skill.200800.Effect,能動術式か追撃を発動しようとするたび、40% で距離 5 以内の敵一体に策略攻撃 180%
+NeutralSkills.Skill.200800.Scaling,知力
+NeutralSkills.Skill.200800.Target,敵単体
+NeutralSkills.Skill.200801.Chance,50%
+NeutralSkills.Skill.200801.Effect,準備 1 ラウンド。敵 2 体に策略攻撃 190%。自身と味方一体が負傷から回復する（140%）
+NeutralSkills.Skill.200801.Scaling,—
+NeutralSkills.Skill.200801.Target,敵複数（有効距離内の 2 体）
+NeutralSkills.Skill.200834.Chance,35%
+NeutralSkills.Skill.200834.Effect,準備 1 ラウンド。敵 2 ~ 3 体に攻撃 200%、さらに武装解除 1 ラウンド
+NeutralSkills.Skill.200834.Name,破軍の戟
+NeutralSkills.Skill.200834.Scaling,筋力
+NeutralSkills.Skill.200834.Target,敵複数（有効距離内の 2 ~ 3 体）
+NeutralSkills.Skill.200863.Chance,--
+NeutralSkills.Skill.200863.Effect,毎ラウンドの行動時にそれぞれ 60%：攻撃ダメージ +45%、攻撃が対象の耐久の 50% を無視、1 ラウンド
+NeutralSkills.Skill.200863.Scaling,筋力
+NeutralSkills.Skill.200863.Target,自身
+NeutralSkills.Skill.200881.Chance,--
+NeutralSkills.Skill.200881.Effect,自身と敵 2 体を 2 ラウンド回復禁止にし、敵の四能力 −10%
+NeutralSkills.Skill.200881.Name,血禁の契り
+NeutralSkills.Skill.200881.Scaling,—
+NeutralSkills.Skill.200881.Target,敵複数（有効距離内の 2 体）
+NeutralSkills.Skill.200886.Chance,45%
+NeutralSkills.Skill.200886.Effect,準備 1 ラウンド。味方一体が負傷から 4 回回復する（各 145%）、毎回対象は無作為
+NeutralSkills.Skill.200886.Scaling,耐久
+NeutralSkills.Skill.200886.Target,味方単体
+NeutralSkills.Skill.200888.Chance,25%-40%
+NeutralSkills.Skill.200888.Effect,準備 1 ラウンド。敵一体を 1 ラウンド混乱させる。次のラウンド、敵複数を沈黙・武装解除それぞれ 1 ラウンド
+NeutralSkills.Skill.200888.Scaling,—
+NeutralSkills.Skill.200888.Target,敵単体
+NeutralSkills.Skill.200900.Chance,--
+NeutralSkills.Skill.200900.Effect,通常攻撃を受けたとき、50% で負傷から回復（200%）、50% で弱体効果を除去、50% で次の一回のダメージを無効
+NeutralSkills.Skill.200900.Scaling,耐久
+NeutralSkills.Skill.200900.Target,自身
+NeutralSkills.Skill.200918.Chance,--
+NeutralSkills.Skill.200918.Effect,自身の耐久 +12%。毎ラウンド神性の最も低い味方を回復（160%）
+NeutralSkills.Skill.200918.Name,堅城の守り
+NeutralSkills.Skill.200918.Scaling,耐久
+NeutralSkills.Skill.200918.Target,味方単体
+NeutralSkills.Skill.200920.Chance,--
+NeutralSkills.Skill.200920.Effect,毎ラウンドの行動時に 50% で連撃、1 ラウンド
+NeutralSkills.Skill.200920.Name,疾風の翼
+NeutralSkills.Skill.200920.Scaling,敏捷
+NeutralSkills.Skill.200920.Target,味方単体
+NeutralSkills.Skill.200923.Chance,--
+NeutralSkills.Skill.200923.Effect,交戦開始から 4 ラウンド先手、筋力・敏捷 +4
+NeutralSkills.Skill.200923.Name,先鋒の翼
+NeutralSkills.Skill.200923.Scaling,敏捷
+NeutralSkills.Skill.200923.Target,味方全体
+NeutralSkills.Skill.200980.Chance,25%-35%
+NeutralSkills.Skill.200980.Effect,通常攻撃のあと攻撃 150%。さらに一回ずつ判定：60% で攻撃 100%、24% で攻撃 100%、4.8% で攻撃 100%
+NeutralSkills.Skill.200980.Scaling,敏捷
+NeutralSkills.Skill.200980.Target,攻撃対象
+NeutralSkills.Skill.300205.Chance,35%
+NeutralSkills.Skill.300205.Effect,準備 1 ラウンド。敵全体に策略攻撃 260%
+NeutralSkills.Skill.300205.Scaling,知力
+NeutralSkills.Skill.300205.Target,敵全体
+NeutralSkills.Skill.300206.Chance,35%
+NeutralSkills.Skill.300206.Effect,通常攻撃のあと、無作為の敵にさらに 2 回攻撃（120% ~ 190%）
+NeutralSkills.Skill.300206.Scaling,敏捷
+NeutralSkills.Skill.300206.Target,敵単体
+NeutralSkills.Skill.300208.Chance,--
+NeutralSkills.Skill.300208.Effect,交戦開始から 3 ラウンド、範囲内の味方の受ける攻撃と策略のダメージ −35%
+NeutralSkills.Skill.300208.Scaling,耐久
+NeutralSkills.Skill.300208.Target,味方複数
+NeutralSkills.Skill.300209.Chance,--
+NeutralSkills.Skill.300209.Effect,通常攻撃できない。攻撃ダメージ +30%、毎ラウンド距離 5 以内の敵一体に攻撃 120%
+NeutralSkills.Skill.300209.Scaling,筋力
+NeutralSkills.Skill.300209.Target,自身

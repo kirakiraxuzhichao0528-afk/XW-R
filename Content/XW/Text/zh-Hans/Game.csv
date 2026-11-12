@@ -48,15 +48,15 @@ Demo.FreshWater,临淡水
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
 Demo.HotkeyCapital,选中首都「{City}」
-Demo.HotkeyMethods,打开方略与圣训页
+Demo.HotkeyMethods,打开方略页
 Demo.HotkeyDiplo,打开外交：{Civ}
 Demo.HotkeyDiploBlocked,外交面板现在打不开
 Demo.HotkeyIdle,选中「{Name}」（没命令的 {Count} 人里第 {Index} 个）
 Demo.HotkeyNoCapital,尚无首都
 Demo.HotkeyNoCiv,尚未接触其他国家
 Demo.HotkeyNoIdle,没有待命的人物
-Demo.HotkeyPolicy,打开政令（神令页）
-Demo.HotkeyPolicyBlocked,政令面板现在打不开
+Demo.HotkeyPolicy,打开国策页
+Demo.HotkeyPolicyBlocked,国策页现在打不开
 Demo.HotkeyStar,打开星位图
 Demo.HotkeyStarBlocked,星位图暂不可用
 Demo.HotkeyUnknown,不是快捷键（T / P / R / K / C / N）
@@ -181,7 +181,6 @@ Lens.ImproveLocked,{Name}：要研究「{Node}」{Resource}
 Lens.ImproveOption,{Name}：{Delta}（金币 {Gold}）{Resource}
 Lens.Majority,主流：{God}
 Lens.MajorityFaith,主流信仰：{God}
-Lens.MurmurRing,{God}的呓语圈（半径 {Radius}）
 Lens.NoChange,产出不变
 Lens.NoMajority,没有主流
 Lens.PostLocked,{Name}（锁）
@@ -193,7 +192,7 @@ Lens.TileReserved,该地块已预留给在建的区域或构筑神迹
 Lens.Unrest,信仰动荡中：{God}
 
 MapLabel.Building,{Item} · {Turns} 年
-MapLabel.Downed,濒死 · 剩余 {Turns} 回合
+MapLabel.Downed,濒死 · 剩余 {Turns} 年
 MapLabel.NothingBuilding,暂无在建项目
 
 NoticeCard.Dismiss,知道了
@@ -242,8 +241,6 @@ Widgets.Confirm,确认
 Widgets.VersionFmt,虚无之前  v{Version}
 # 换体制（第 5 步 5b）
 Demo.RegimeSwapWhat,更换为「{Name}」
-Demo.RegimeSwapTitle,更换政体
-Demo.RegimeSwapConfirm,更换为「{Name}」？之后 {Turns} 年内不能再更换，期间该政体的加成暂停。
 Demo.RegimeSwapOk,更换
 Demo.ReplaceWhat,任命 {Name}
 TopBar.TurnEn,TURN
@@ -260,7 +257,7 @@ TopBar.SciCul,科技 {Science} · 文化 {Culture}
 GameUI.UrgentWarn,还有 {Count} 本急奏未批
 CourtNav.Memorials,呈报
 CourtNav.MemorialsEn,Memorials
-CourtNav.Policy,政体
+CourtNav.Policy,国策
 CourtNav.PolicyEn,Regime
 CourtNav.Oracle,神谕
 CourtNav.OracleEn,Oracle

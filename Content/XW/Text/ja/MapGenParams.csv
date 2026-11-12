@@ -9,10 +9,10 @@ MapGenDebug.ContinentalRatio,大陸プレートの割合
 MapGenDebug.Convective,対流性降雨
 MapGenDebug.DownsampleBias,ダウンサンプル時に最大値寄り
 MapGenDebug.Evaporation,水面蒸発率
-MapGenDebug.Floodplain,氾濫原確率
+MapGenDebug.Floodplain,河原の確率
 MapGenDebug.GroupBasic,基本
 MapGenDebug.GroupBiome,バイオーム · 区分の閾値
-MapGenDebug.GroupCoast,海岸と地形
+MapGenDebug.GroupCoast,近海と地形
 MapGenDebug.GroupHydro,水文
 MapGenDebug.GroupLand,海陸とプレート
 MapGenDebug.GroupLandmark,神跡（内容は設計待ち）
@@ -59,7 +59,7 @@ MapGenDebug.RainHumid,湿潤の上限（超えると多雨）
 MapGenDebug.RainNorm,降水正規化の分位
 MapGenDebug.RainSemi,半乾燥の上限
 MapGenDebug.Recycling,陸地の蒸散による還元
-MapGenDebug.Reef,岩礁確率
+MapGenDebug.Reef,暗礁の確率
 MapGenDebug.ResSpacing,同種資源の最小間隔
 MapGenDebug.Resolution,グリッド倍率
 MapGenDebug.RiverPercentile,川の密度（分位）

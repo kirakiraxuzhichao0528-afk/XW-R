@@ -1,7 +1,7 @@
 ﻿Key,Text
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
 Demo.AutosaveFailed,オートセーブに失敗しました
-Demo.Autosaved,オートセーブしました（ターン {Turn}）
+Demo.Autosaved,オートセーブしました（第 {Turn} 年）
 Demo.LoadFailed,ロードに失敗：{Reason}
 Demo.LoadFailedInGame,ロードに失敗：セーブデータが破損しているか互換性がありません
 Demo.Loaded,セーブデータを読み込みました
@@ -31,7 +31,7 @@ NoticeCard.Progress,{Index} / {Total}
 
 NoticeLog.Empty,布告はまだありません。
 NoticeLog.MissingText,（テキストが存在しません：{Id}）
-NoticeLog.TurnLabel,ターン {Turn}
+NoticeLog.TurnLabel,第 {Turn} 年
 
 TileYield.Many,多
 
@@ -53,7 +53,7 @@ Demo.BornIn,「{Name}」が「{City}」で生まれた
 Demo.CanPlaceHere,ここに置ける
 Demo.CannotAttack,攻撃できない：{Reason}
 Demo.CannotPlace,置けない：{Reason}
-Demo.CannotPlaceTile,このマスには置けない：{Reason}
+Demo.CannotPlaceTile,このマスには建てられない：{Reason}
 Demo.CapitalNext,次のおすすめ（{Index} / {Total}）
 Demo.CityHitPreview,都市「{City}」の守備隊「{Defender}」が受ける：神性 {From} → {To}（城壁で {Percent}% 軽減）
 Demo.CityStrikePreview,都市攻撃の予測 {Damage}
@@ -61,20 +61,20 @@ Demo.CityStruck,都市攻撃：命中
 Demo.CivPerson,「{Civ}」の「{Name}」
 Demo.Coastal,海に面する
 Demo.ConfirmDo,決定
-Demo.CraftQueued,鍛造：登録した（{Item}）
+Demo.CraftQueued,鍛造：予約した（{Item}）
 Demo.MethodConfirm,「{Name}」を選ぶ？この時代のうちは変えられず、次の時代になれば替えられる。
 Demo.MethodOk,選ぶ
 Demo.MethodTitle,これを選ぶ？
 Demo.MethodWhat,「{Name}」
 Demo.DealDone,「{Civ}」と取引成立
-Demo.DealRejected,相手はこの取引を断った。「この取引をもっと公平に」を押せば、相手の望みがわかる
+Demo.DealRejected,相手はこの外交提案を断った。「この提案をもっと公平に」を押せば、相手の望みがわかる
 Demo.DefaultCapitalName,ヨグの都
 Demo.DefenseEmpty,都市の守りが空になった
 Demo.DemandRejected,相手は要求を断った
 Demo.Done,{Action}：完了
-Demo.EndTurn,ターン終了
+Demo.EndTurn,この一年を終える
 Demo.Eureka,ひらめき：「{Node}」の研究が大きく進んだ
-Demo.FloatDowned,倒れた
+Demo.FloatDowned,瀕死
 Demo.FloatEvaded,回避
 Demo.FloatDomainDeployed,「{Name}」展開
 Demo.FloatDomainRetracted,「{Name}」解除
@@ -84,19 +84,19 @@ Demo.FreshWater,淡水に面する
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,パネルかマス選択モードが開いているため、ショートカットは効かない
 Demo.HotkeyCapital,首都「{City}」を選択
-Demo.HotkeyMethods,方略と聖訓のページを開く
+Demo.HotkeyMethods,方略のページを開く
 Demo.HotkeyDiplo,外交を開く：{Civ}
 Demo.HotkeyDiploBlocked,外交パネルは今は開けない
 Demo.HotkeyIdle,「{Name}」を選択（命令待ち {Count} 人中 {Index} 人目）
 Demo.HotkeyNoCapital,まだ首都がない
-Demo.HotkeyNoCiv,まだ他の文明と出会っていない
-Demo.HotkeyNoIdle,命令待ちの人はいない
-Demo.HotkeyPolicy,政令を開く（神勅ページ）
-Demo.HotkeyPolicyBlocked,政令パネルは今は開けない
+Demo.HotkeyNoCiv,まだ他の国と出会っていない
+Demo.HotkeyNoIdle,待機中の人はいない
+Demo.HotkeyPolicy,国策のページを開く
+Demo.HotkeyPolicyBlocked,国策のページは今は開けない
 Demo.HotkeyStar,星位図を開く
 Demo.HotkeyStarBlocked,星位図は今は開けない
 Demo.HotkeyUnknown,ショートカットではない（T / P / R / K / C / N）
-Demo.JoinedYog,「{Name}」がヨグの文明に加わった
+Demo.JoinedYog,「{Name}」がヨグの国に加わった
 Demo.LeaveHere,このマスから都市を出る
 Demo.LeaveNeedsCity,まず都市パネルでその人がいる都市を選ぶ
 Demo.LeftCity,{Name}：都市を出た
@@ -105,35 +105,35 @@ Demo.ModelThinkingStart,モデル思考中…
 Demo.NextEvent,次のイベント（{Count}）
 Demo.NoIncomingDeal,この提案はもう取り下げられている
 Demo.NoSelection,誰も選択していない
-Demo.NoWorld,世界がない
-Demo.NotInObservation,観察層がこのマスを含めていない
+Demo.NoWorld,世界が読み込まれていない
+Demo.NotInObservation,このマスはいま操作できない
 Demo.OfferAccepted,「{Civ}」の提案を受け入れた
 Demo.OfferEdit,元の提案は断った。直してから出し直す
 Demo.OfferRejected,「{Civ}」の提案を断った
 Demo.OthersActing,他の文明が行動中
 Demo.OthersActingWait,他の文明が行動中。しばらく待つ
 Demo.PlaceAim,都市攻撃：朱色のマスの敵を選ぶ（左か右クリック）· Esc で取消
-Demo.PlaceConfirmOk,配置する
-Demo.PlaceConfirmTitle,このマスに配置する？
+Demo.PlaceConfirmOk,確定
+Demo.PlaceConfirmTitle,このマスに建てる？
 Demo.PlaceLeave,「{Name}」がどのマスから都市を出るか（青緑のマス）· 右クリックか Esc で取消
 Demo.PlacePick,「{Name}」の場所を選ぶ（薄緑のマスに置ける。数字は隣接ボーナス）· 右クリックか Esc で取消
-Demo.PlaceRemovesImprovement,このマスには改良がある：配置すると撤去され、取りやめても戻らない
-Demo.PlaceStopsWork,このマスを耕している人がいる：配置するとこのマスの産出は止まる
+Demo.PlaceRemovesImprovement,このマスには改良がある：建てると改良は撤去され、取りやめても戻らない
+Demo.PlaceStopsWork,このマスで働いている人がいる：建てるとこのマスの産出は止まる
 Demo.PlaceWork,「{Name}」が耕すマス（赤金のマス）· 右クリックか Esc で取消
 Demo.PreachDone,{Who}の「{City}」への布教が終わった：{Count} 人が改宗
 Demo.PreachInterrupted,{Who}の「{City}」への布教が中断された（{Reason}）
 Demo.PreachOk,布教を始める
 Demo.PreachedOnUs,{Who}がわが都市「{City}」で布教した：{Count} 人が改宗して去った
-Demo.PromoteFailed,{Name}の昇格は失敗した：鎮め物は失われ、神性は差し引かれた
-Demo.PromoteRisk,一段上の鎮め物を使ったため、成功率は {Percent}%。\n失敗すると：これらの鎮め物は失われ（理性はヨグに還る）、神性は差し引かれ、昇格はしない。
+Demo.PromoteFailed,{Name}の昇格は失敗した：理性の葉は失われ、神性は差し引かれた
+Demo.PromoteRisk,一段上の理性の葉を使ったため、成功率は {Percent}%。\n失敗すると：これらの理性の葉は失われ（理性はヨグに還る）、神性は差し引かれ、昇格はしない。
 Demo.PromoteRiskOk,昇格する
 Demo.PromoteRiskTitle,完璧な昇格？
 Demo.Promoted,{Name}が昇格
 Demo.PutOffDone,後回しにした：この件は通知に下げ、状況が変わればまた止める
 Demo.PutOffTag,（後回し）
 Demo.Queued,{Name}：予約した
-Demo.ReplayDiff,リプレイ完了：第 {Index} 命令から食い違い。詳細はログ [XW.Replay]
-Demo.ReplayOk,リプレイ完了：第 {Turn} ターンまで、命令はすべて一致（{Count} 件）
+Demo.ReplayDiff,リプレイ完了：第 {Index} 命令から結果が食い違う。詳細はログ [XW.Replay]
+Demo.ReplayOk,リプレイ完了：第 {Turn} 年まで、命令はすべて一致（{Count} 件）
 Demo.ResearchDone,研究完了：「{Node}」
 Demo.Researching,研究中：{Node}
 Demo.RewindNoGame,進行中のゲームがない
@@ -159,8 +159,8 @@ Demo.StoryNextPage,次のページ
 Demo.SwapWorker,今は「{Name}」が耕している。二人を入れ替える
 Demo.TrialFull,一隊は最大 4 人（隊長を含む）：先に一人外す
 Demo.WonderBuilt,「{City}」が構築神跡「{Wonder}」を完成させた
-Demo.WorkStarted,{Name}：耕作を始めた
-Demo.WorkThis,このマスを耕す：{Yields}
+Demo.WorkStarted,{Name}：働き始めた
+Demo.WorkThis,ここで働く：{Yields}
 Demo.YogStartCapital,まず首都を選ぶ
 GameOver.CauseSlain,{Who}は{Slayer}の手にかかって死んだ。
 GameOver.CauseOldAge,{Who}は天寿を全うした。
@@ -176,15 +176,15 @@ GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構�
 GameOver.LastEvents,最後の出来事
 GameOver.Load,ロード
 GameOver.Menu,メインメニューへ
-GameOver.NoEvents,記録された出来事はない
-GameOver.Stay,残って地図を見る
+GameOver.NoEvents,記録された大きな出来事はない
+GameOver.Stay,マップに残る
 GameOver.TitleAwakening,アザトースの目覚め
 GameOver.TitleDemise,滅亡の結末
-GameOver.TurnLine,第 {Turn} ターン
-GameOver.TurnLineFounded,第 {Founded} ターンに「{City}」を築き、第 {Turn} ターンまで
+GameOver.TurnLine,第 {Turn} 年
+GameOver.TurnLineFounded,第 {Founded} 年に「{City}」を築き、第 {Turn} 年まで
 Lens.Believers,{God}の信者 {Count}
 Lens.CityFaith,「{City}」{Faith}
-Lens.DistrictHere,区域がこのマスを使っているため、改良を建てられない
+Lens.DistrictHere,建物がこのマスを使っているため、改良を建てられない
 Lens.Faithless,無信仰 {Count}
 Lens.ForResource," · 「{Resource}」向け"
 Lens.HasImprovement,改良あり：{Name}{Pillaged}
@@ -192,7 +192,6 @@ Lens.ImproveLocked,{Name}：「{Node}」の研究が必要{Resource}
 Lens.ImproveOption,{Name}：{Delta}（金貨 {Gold}）{Resource}
 Lens.Majority,多数派：{God}
 Lens.MajorityFaith,多数派の信仰：{God}
-Lens.MurmurRing,{God}の譫言の輪（半径 {Radius}）
 Lens.NoChange,産出は変わらない
 Lens.NoMajority,多数派なし
 Lens.PostLocked,{Name}（固定）
@@ -200,47 +199,45 @@ Lens.PostSpecialists,専門職 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,多数派の信仰なし
 Lens.Pillaged,（破壊済み。都市パネルで修復を予約できる）
 Lens.Resource,資源：{Name}
-Lens.TileReserved,このマスは建設中の区域か構築神跡に割り当て済み
+Lens.TileReserved,このマスは建設中の建物か構築神跡のために取ってある
 Lens.Unrest,信仰の動揺中：{God}
-MapLabel.Building,{Item} · {Turns} ターン
-MapLabel.Downed,倒れている · 残り {Turns} ターン
+MapLabel.Building,{Item} · {Turns} 年
+MapLabel.Downed,瀕死 · 残り {Turns} 年
 MapLabel.NothingBuilding,建設中の項目なし
-NoticeLog.EmptyChronicle,この種の出来事はまだない。
+NoticeLog.EmptyChronicle,この種の大きな出来事はまだない。
 NoticeLog.EmptyStory,まだ物語は起きていない。
 NoticeLog.GroupAll,すべて
 NoticeLog.StoryAll,すべて
 NoticeLog.StoryAwaiting,選択待ち
-NoticeLog.StoryAwaitingModel,（モデル）まだ考え中
+NoticeLog.StoryAwaitingModel,（大規模言語モデル）思考中
 NoticeLog.StoryChose,選んだ：{Choices}
-NoticeLog.StoryChoseModel,（モデル）選んだ：{Choices}
+NoticeLog.StoryChoseModel,（大規模言語モデル）選んだ：{Choices}
 NoticeLog.StoryChoseModelWhy,（モデル）選んだ：{Choices}\n理由：{Reason}
 NoticeLog.StoryChoseYou,あなたが選んだ：{Choices}
-NoticeLog.StoryOthers,他の文明
-NoticeLog.StoryYog,ヨグの文明
+NoticeLog.StoryOthers,他国
+NoticeLog.StoryYog,ヨグの国
 NoticeLog.TabChronicle,年代記
 NoticeLog.TabNotice,布告
 NoticeLog.TabStory,物語
-NotifyBar.Dismiss,消す
+NotifyBar.Dismiss,無視
 NotifyBar.PutOff,後回し
 NotifyBar.PutOffTip,後回し：通知に下げ、状況が変わればまた止める
 TopBar.Luxuries,珍品 {Count} 種
-TopBar.ResearchNone,{Tree}：研究なし
+TopBar.ResearchNone,{Tree}：研究していない
 TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
-TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
+TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 年
 TopBar.Privy,王室私庫 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
 TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate}
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
-TopBar.TurnEra,第 {Turn} ターン · {Era}
+TopBar.TurnEra,第 {Turn} 年 · {Era}
 # 体制変更（第 5 步 5b）
 Demo.RegimeSwapWhat,「{Name}」に替える
-Demo.RegimeSwapTitle,政体を替える
-Demo.RegimeSwapConfirm,「{Name}」に替える？この後 {Turns} ターンは替えられず、その間その種類の政体の加算が止まる。
 Demo.RegimeSwapOk,替える
 Demo.ReplaceWhat,{Name} を任命
 TopBar.TurnEn,TURN
-TopBar.EraSub,{Era} · 第 {Turn} ターン
+TopBar.EraSub,{Era} · 第 {Turn} 年
 TopBar.LegitLabel,正統性
 TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
@@ -253,7 +250,7 @@ TopBar.SciCul,科学 {Science} · 文化 {Culture}
 GameUI.UrgentWarn,未裁可の急奏があと {Count} 件
 CourtNav.Memorials,上申
 CourtNav.MemorialsEn,Memorials
-CourtNav.Policy,政体
+CourtNav.Policy,国策
 CourtNav.PolicyEn,Regime
 CourtNav.Oracle,神託
 CourtNav.OracleEn,Oracle
@@ -279,7 +276,7 @@ MapLabel.Site.Done,探索済み
 MapLabel.Site.Leaf,落ち葉の地
 MapMenu.Title,このマス
 MapMenu.Presence,臨在
-MapMenu.PresenceHint,臨在：この一帯がこのターン明るくなり、よく見える。ここで囁く神に見つめられる
+MapMenu.PresenceHint,臨在：この一帯が今年明るくなり、よく見える。ここで囁く神に見つめられる
 Demo.WatchAlert,哨石場：{Name}が近づいた（{Steps} 歩）
 MapMenu.Look,この地を見る
 MapMenu.Send,人を遣わす

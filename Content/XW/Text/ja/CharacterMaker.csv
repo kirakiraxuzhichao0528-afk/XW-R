@@ -29,7 +29,7 @@ CharacterMaker.ModeBatch,ランダム生成
 CharacterMaker.ModeFree,自由設定
 CharacterMaker.MoreColors,もっと…
 CharacterMaker.Name,氏名
-CharacterMaker.NoSaved,保存済みのキャラクターはまだありません。完成したら下で名前を付けて保存してください。
+CharacterMaker.NoSaved,保存済みのキャラクターはまだありません。完成したら下で名前を入力して保存してください。
 CharacterMaker.PctHigh,{Percent}% の人より上 · 珍しい
 CharacterMaker.PctLow,{Percent}% の人より上 · やや低い
 CharacterMaker.PctMid,{Percent}% の人より上
@@ -54,14 +54,14 @@ CharacterMaker.QuizPrev,前の問題
 CharacterMaker.QuizProgress,{Tier} · 第 {Index} 問 / 全 {Count} 問
 CharacterMaker.QuizUnanswered,未回答が {Count} 問あります（未回答は採点しません）
 CharacterMaker.ReasonCap,理性容量
-CharacterMaker.Reroll,別の候補
-CharacterMaker.RollName,別の名前
+CharacterMaker.Reroll,再生成
+CharacterMaker.RollName,ランダムな名前
 CharacterMaker.Save,保存
 CharacterMaker.SaveFail,⚠ 保存に失敗：{Error}
 CharacterMaker.SaveHint,保存名
 CharacterMaker.SaveNoName,⚠ 先に名前を付けてください
 CharacterMaker.SaveOk,「{Name}」を保存しました
-CharacterMaker.SavedCount,保存済み {Count} 人
+CharacterMaker.SavedCount,{Count} 人を保存済み
 CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠ 同名で保存すると上書きされます。ファイル：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 歳 · 理性 {Reason}（{Percent}%）
 CharacterMaker.SkinNoParts,⚠ 肌には差し替えパーツがありません —— この素材では肌は色だけを変えます。\n上の色の列が肌の色です。
@@ -75,10 +75,10 @@ CharacterMaker.Unequip,外す
 CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重
 
-Maker.ErrNoName,先に名前を付けてください
-Maker.ErrNotBuilt,キャラクターがまだ構築されていません
+Maker.ErrNoName,先に名前を入力してください
+Maker.ErrNotBuilt,キャラクターがまだ生成されていません
 Maker.ErrSerialize,シリアライズに失敗しました
-Maker.ErrToJson,JSON を書き出せません
+Maker.ErrToJson,JSON への書き出しに失敗しました
 Maker.ErrWriteFile,ファイルに書き込めません：{Path}
 Maker.ErrWriteTo,{Path} に書き込めません
 

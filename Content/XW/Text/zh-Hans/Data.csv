@@ -124,7 +124,7 @@ Improvements.FishingBoats.Name,渔场
 
 # Projects.csv
 Projects.HiddenOracle.Name,叶之感应
-Projects.CondenseReason.Name,招叶
+Projects.CondenseReason.Name,召叶
 Projects.CopyBlueprint.Name,抄录图纸
 Projects.Craft.Name,打造
 
@@ -303,7 +303,7 @@ Experiences.LostHome.Name,失去过家园
 # PlayerEvents.csv
 PlayerEvents.YogCapital.Name,选首都
 PlayerEvents.YogCapital.Text,选一块土地建首都
-PlayerEvents.AdamChild.Name,亚当之子
+PlayerEvents.AdamChild.Name,亚当所生
 PlayerEvents.AdamChild.Text,亚当孕育的孩子等待你的选择
 PlayerEvents.Story.Name,剧情待选
 PlayerEvents.Story.Text,{Subject}
@@ -316,7 +316,7 @@ PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Research.Name,选研究
 PlayerEvents.Research.Text,{Subject}没在研究
 PlayerEvents.Memorials.Name,急奏
-PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（政令面板「呈报」页，或留中）
+PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（临世时批阅，或留中）
 PlayerEvents.Production.Name,选生产
 PlayerEvents.Production.Text,「{Subject}」的生产队列空了
 PlayerEvents.FaithUnrest.Name,信仰动荡
@@ -324,7 +324,7 @@ PlayerEvents.FaithUnrest.Text,「{Subject}」信仰动荡：杀光，或先拖�
 PlayerEvents.Starving.Name,饿肚子
 PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
 PlayerEvents.Downed.Name,本国人物濒死
-PlayerEvents.Downed.Text,「{Subject}」濒死：{Count} 回合内无人救援就会死亡
+PlayerEvents.Downed.Text,「{Subject}」濒死：{Count} 年内无人救援就会死亡
 PlayerEvents.Preached.Name,他国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 年
 PlayerEvents.Promote.Name,能晋升
@@ -915,7 +915,6 @@ ModifierEffects.BorderCulturePct.Name,城界扩张所需文化
 ModifierEffects.BuildingCostPct.Name,建筑所需生产力
 ModifierEffects.BuyCostPct.Name,购买所需金币
 ModifierEffects.RepairCostPct.Name,修复改良所需生产力
-ModifierEffects.TilePurchasePct.Name,买地所需金币
 ModifierEffects.WallReduction.Name,城墙减伤（百分点）
 ModifierEffects.WallReductionBonus.Name,城墙减伤加成（百分点）
 ModifierEffects.EngagedRecovery.Name,交战期间城的恢复上限
@@ -923,7 +922,7 @@ ModifierEffects.DivinityRecovery.Name,神性回补（每年回上限的百分之
 ModifierEffects.TradeRouteCapacity.Name,商路容量
 ModifierEffects.TradeRouteGold.Name,每条商路金币
 ModifierEffects.TradeRoutePct.Name,商路收入
-ModifierEffects.SpecialistSlots.Name,专家岗位
+ModifierEffects.SpecialistSlots.Name,楼里的工位
 ModifierEffects.StorageSlots.Name,仓库格
 ModifierEffects.SkillResearchPoints.Name,术式研究点数
 ModifierEffects.Craft.Name,能打造
@@ -1015,8 +1014,8 @@ Statuses.Dispel.Name,驱散
 Regimes.Polity.Abdication.Name,禅让制
 Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
 Offices.King.Name,君王
-RegimeOrganizations.Senate.Name,元老院
-RegimeOrganizations.Court.Name,王庭
+RegimeOrganizations.Senate.Name,长老神官会
+RegimeOrganizations.Court.Name,内殿
 Regime.OrganizationName,{Civ}{Organization}
 Regime.FiefName,{City}领
 RelationKinds.OrganOf.Name,隶属
@@ -1038,9 +1037,9 @@ Wonders.BigBen.Placement,临河、挨着商路线的楼
 Wonders.GreatBath.Name,潮汐浴池
 Wonders.GreatBath.Placement,河滩
 Wonders.GreatLighthouse.Name,深渊灯塔
-Wonders.GreatLighthouse.Placement,近海、挨着船坞
+Wonders.GreatLighthouse.Placement,近海、挨着造船所
 Wonders.StatueOfLiberty.Name,海父巨像
-Wonders.StatueOfLiberty.Placement,近海、挨着船坞
+Wonders.StatueOfLiberty.Placement,近海、挨着造船所
 Wonders.Etemenanki.Name,烽火高台
 Wonders.Etemenanki.Placement,河滩或沼泽
 Wonders.TerracottaArmy.Name,焰卫陶兵
@@ -1056,7 +1055,7 @@ Wonders.PanamaCanal.Placement,平地、临海或临湖
 Wonders.Pyramids.Name,沉眠石冢
 Wonders.Pyramids.Placement,沙漠（含河滩）、不是丘陵
 Wonders.MausoleumHalicarnassus.Name,梦者陵寝
-Wonders.MausoleumHalicarnassus.Placement,挨着船坞
+Wonders.MausoleumHalicarnassus.Placement,挨着造船所
 Wonders.Hermitage.Name,沉城藏珍馆
 Wonders.Hermitage.Placement,临河
 Wonders.TempleOfArtemis.Name,风语神庙
@@ -1122,9 +1121,9 @@ RelationCounters.GiftedAppeasement.Name,送过理性之叶
 RelationCounters.Offered.Name,献上的理性
 RelationCounters.Proficiency.Name,熟练
 RelationCounters.HeirYears.Name,做储君的年数
-RelationCounters.FirstOffice.Name,第一次当官的回合
+RelationCounters.FirstOffice.Name,第一次当官的年份
 RelationCounters.InstSway.Name,机构的权势
-RelationCounters.AdmirerPlea.Name,上次向主角陈情的回合
+RelationCounters.AdmirerPlea.Name,上次向主角陈情的年份
 RelationCounters.PactMarriageOffer.Name,求和亲的来书到期
 RelationCounters.MarriageOffered.Name,被提去和亲的期限
 RelationCounters.ConsulYears.Name,做执政官的年数
@@ -1311,7 +1310,6 @@ Experiences.ReviewGood.Name,考评得过上
 Experiences.ReviewBad.Name,考评得过下
 ModifierEffects.NeighborYield.Gold.Name,相邻改良的金币
 RelationCounters.StoneEyeSeen.Name,被格赫罗斯像吓过
-RelationCounters.LeftSerpentNest.Name,从蛇巢粮仓的城迁走
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
@@ -1342,7 +1340,7 @@ ErrandPlans.Bribe.Gift.Name,先送厚礼
 ErrandPlans.Bribe.Middleman.Name,托人牵线
 ErrandPlans.Bribe.Heavy.Name,重金相许
 ErrandPlans.Bribe.Promise.Name,许以前程
-ErrandPlans.SowDiscord.Rival.Name,找他的对头
+ErrandPlans.SowDiscord.Rival.Name,找他的竞争对手
 ErrandPlans.SowDiscord.Wife.Name,从枕边下手
 ErrandPlans.SowDiscord.Forged.Name,伪造书信
 ErrandPlans.SowDiscord.Slow.Name,慢慢挑拨
@@ -2080,7 +2078,7 @@ InstitutionDuties.Duty.Garrison.Desc,照边警和各城城防的缺口派人驻�
 InstitutionDuties.Duty.RecommendGenerals.Desc,将军以上的位置空着时，荐一个人呈给王定
 InstitutionDuties.Duty.Trials.Desc,审黯影地牢里的人：三品以下、罚俸罢官以下的自己判；死刑和三品以上的拟好罪呈给王
 InstitutionDuties.Duty.Inspect.Desc,每年巡察几座城，查账查贪
-InstitutionDuties.Duty.Impeach.Desc,把查出的贪、封君多拿写成弹劾呈给王；往往冲着对头的党
+InstitutionDuties.Duty.Impeach.Desc,把查出的贪、封君多拿写成弹劾呈给王；往往冲着敌对的朋党
 InstitutionDuties.Duty.Watch.Desc,每年派人盯住几个对王怀恨的人、朋党的核心
 InstitutionDuties.Duty.TreasonReport.Desc,朋党要发难、有人谋反时，绕过内殿执事院直接报给王
 InstitutionDuties.Duty.SeekNeighbors.Desc,派一个人往还没认识的邻国走；走到就认识了

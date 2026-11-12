@@ -6,14 +6,14 @@ Front.LoadingSave,読み込み中……
 LoadPage.Back,戻る
 LoadPage.Delete,削除
 LoadPage.DeleteConfirm,削除
-LoadPage.DeleteMsg,「{Name} · ターン {Turn}」を削除しますか？削除すると元に戻せません。
+LoadPage.DeleteMsg,「{Name} · 第 {Turn} 年」を削除しますか？削除すると元に戻せません。
 LoadPage.DeleteTitle,セーブを削除
 LoadPage.Empty,セーブデータがありません
 LoadPage.Load,ロード
 LoadPage.MapInfo,{Width}×{Height} · シード {Seed}
 LoadPage.Title,セーブをロード
-LoadPage.TurnInfo,ターン {Turn} · 文明 {Civs}
-LoadPage.TurnInfoIncompatible,ターン {Turn} · {Compat}
+LoadPage.TurnInfo,第 {Turn} 年 · {Civs} 文明
+LoadPage.TurnInfoIncompatible,第 {Turn} 年 · {Compat}
 
 Look.DayBackLit,昼 · 逆光
 Look.DaySoft,昼 · やわらかな光
@@ -27,7 +27,7 @@ Look.NightDark,夜 · 暗い
 
 
 MainMenu.Continue,続きから
-MainMenu.ContinueHint,{Name} · ターン {Turn} · {Time}
+MainMenu.ContinueHint,{Name} · 第 {Turn} 年 · {Time}
 MainMenu.GameTitle,虚無之前
 MainMenu.Load,セーブをロード
 MainMenu.Loading,移動中……
@@ -45,7 +45,7 @@ MainMenu.WorkshopHint,キャラクター工房：ランダム生成または自�
 MapGenPage.BlockGenerating,マップ生成中、お待ちください……
 MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
 MapGenPage.Generating,生成中……
-MapGenPage.RandomSeed,シード変更
+MapGenPage.RandomSeed,ランダムシード
 MapGenPage.Regenerate,再生成
 MapGenPage.ResetDefaults,初期設定に戻す
 MapGenPage.ValidOk,✓ 開始できます
@@ -67,7 +67,7 @@ SaveFile.StateVersion,セーブ形式が変わりました
 SavePage.Back,戻る
 SavePage.ConfirmOk,OK
 SavePage.ConfirmTitle,確認
-SavePage.DefaultName,ターン {Turn}
+SavePage.DefaultName,第 {Turn} 年
 SavePage.Delete,削除
 SavePage.DeleteMsg,「{Target}」を削除しますか？削除すると元に戻せません。
 SavePage.NameLabel,セーブ名
@@ -76,13 +76,13 @@ SavePage.Overwrite,上書き
 SavePage.OverwriteMsg,現在の進行で「{Target}」を上書きしますか？
 SavePage.Save,保存
 SavePage.SaveFailed,保存に失敗しました
-SavePage.Target,{Name} · ターン {Turn}
+SavePage.Target,{Name} · 第 {Turn} 年
 SavePage.Title,ゲームを保存
 
 Workshop.Back,戻る
 Workshop.CharacterMaker,キャラクター工房
 Workshop.Enter,キャラクター工房へ
-Workshop.MakerDesc,ランダムに生成した候補から一人を選ぶか、最初から自由に設定します。\n作ったキャラクターは保存して、あとで読み込んで続きを編集できます。
+Workshop.MakerDesc,ランダムに生成した候補から選ぶか、最初から自由に設定します。\n保存したキャラクターはいつでも読み込んで編集を続けられます。
 Workshop.MakerNotice,⚠ 移動するとキャラクター工房に切り替わり、現在の画面は閉じます。
 Workshop.MakerTitle,キャラクター工房
 Workshop.MoreComing,その他の内容は開発中
