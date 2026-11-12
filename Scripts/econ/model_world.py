@@ -68,6 +68,7 @@ LEAF_SITES = 6               # PLACEHOLDER (user: fixed sites a year): calibrate
 PIECES = 2                   # Params FallenLeaf.AppeasementsPerSite
 CALL_LEAF_P = 0.5            # PLACEHOLDER: summoning altar calls one site a year once a civ has bishops
 RESEARCH_PER_POP = 1.0       # PLACEHOLDER
+ERA_ENTRY = 3                # Params Era.EntryCount: bishops and above in the world for the classical era
 FRUIT_COST = [60, 1500, 12000, 46000, 160000]   # PLACEHOLDER cumulative research for fruits believer..quasi
 STEAM_RESEARCH = 9000        # PLACEHOLDER: research where the steam trunk starts (for wonder and gear timing only)
 GEAR_SHARE = 0.9             # PLACEHOLDER: share of legendary and mythic leaves the civ spends on mythic gear instead
@@ -417,7 +418,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
 
         # ---- eras, Adam, the seal
         world_rank = [sum(rank_count[c][r] for c in civs) for r in range(6)]
-        if events['classical'] is None and world_rank[3] + world_rank[4] + world_rank[5] >= 3:
+        if events['classical'] is None and world_rank[3] + world_rank[4] + world_rank[5] >= ERA_ENTRY:
             events['classical'] = year
         if events['steam'] is None and world_rank[4] + world_rank[5] >= 3:
             events['steam'] = year
@@ -554,6 +555,13 @@ def _run(args):
     return simulate(*args)
 
 
+def _set_globals(over):
+    # numeric tuning group 1 (2026-11-12): overrides reach the worker processes (Windows spawns them fresh)
+    g = globals()
+    for k, v in over.items():
+        g[k] = v
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=20)
@@ -561,10 +569,19 @@ def main():
     ap.add_argument('--leaves', type=int, default=LEAF_SITES)
     ap.add_argument('--reason', type=float, default=REASON_TOTAL)
     ap.add_argument('--gaze', type=float, default=P_GAZE)
+    # numeric tuning group 1 (2026-11-12): calibrate against the three-seed runs, then try values
+    ap.add_argument('--rpp', type=float, default=RESEARCH_PER_POP, help='research a person makes a year toward the fruits')
+    ap.add_argument('--serve', type=int, default=SERVE_YEARS, help='years a believer serves at a shrine before priest')
+    ap.add_argument('--fruit-scale', type=float, default=1.0, help='multiply FRUIT_COST')
+    ap.add_argument('--entry', type=int, default=3, help='bishops (and above) in the world to enter the classical era')
+    ap.add_argument('--base-only', action='store_true')
     a = ap.parse_args()
+    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry}
     for effort in (False, True):
         jobs = [(s, a.years, effort, a.leaves, a.reason, a.gaze) for s in range(1, a.seeds + 1)]
-        with Pool() as pool:
+        if effort and a.base_only:
+            break
+        with Pool(initializer=_set_globals, initargs=(over,)) as pool:
             rows = pool.map(_run, jobs)
         print(f'=== {"effort (player helps the Old Ones civs)" if effort else "base (left alone)"}: {a.seeds} seeds, leaves {a.leaves}/yr, reason {a.reason:.0f}')
         for k in ['peak_pop', 'peak_year', 'cities', 'cover', 'first_believer', 'first_priest', 'first_bishop', 'classical',
