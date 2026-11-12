@@ -47,7 +47,7 @@ status: 在跑
 | 规则 | 说明 |
 | --- | --- |
 | 国策的倾向（第 5 步 5h 方略的倾向，L3d-2 并进国策表的 `Leans`） | 每条国策若干项「类别 键 ×系数」或「阈值 键 +数」（`ParseAdjustList` 解析）；文明立着这条国策就一直按它调规则兜底的权重与阈值；能调的阈值多了构筑神迹分 `WonderScore`、闯神迹队数 `MaxTrialTeams`、闯神迹距离 `TrialMaxDistance`（调用点已传文明） |
-| 表的内容 | 一行一条「类别、键、值」：研究解锁（解锁种类含「体制」Regime、「敕令」Edict）、研究加分、产出权重、排产区域、阈值、挑体制；国策按国策表的 `AIWeight` 挑，不在这张表 |
+| 表的内容 | 一行一条「类别、键、值」：研究解锁（解锁种类含「体制」Regime、「敕令」Edict、「机构」Institution 3、「国策」Policy 1——后两行数值统一调第一组 11-12 补，原来没有，文化树干 0 分不研）、研究加分、产出权重、排产区域、阈值、挑体制；国策按国策表的 `AIWeight` 挑，不在这张表 |
 | 决策框架的阈值（第一版落地 L8c3） | `KeepRatio` 0.5（双效用去掉远不如最好的）· `InertiaBonus` 1.3（惯性）· `TendencyFactorSpan` 0.25（倾向换乘数的幅度）· `GripMoodLine` 60 · `GripBoost` 30（劣势功能失控）· `AIRecordsPerPerson` 5（决策记录）；读的是[规则AI](规则AI.md)「决策框架」 |
 | 挑体制（第 5 步 5b） | 2026-11-08 删（D2-7）：政体固定一套，类别 `RegimeLean` 与阈值 `RegimeNoNewCityPenalty`、`RegimeFewCities`、`RegimeManyCitiesFactor` 一起删 |
 | `GetKeys` | 一类里写了的全部键（按名排序），跨表校验用 |
