@@ -407,7 +407,7 @@ void GetOpen(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCa
 
 namespace
 {
-	/** 诉求的急缓（数小的在前）：告人、要钱要人、定夺、求情、自保、邀功、试探、知悉 */
+	/** 诉求的急缓（数小的在前）：检举、请拨钱粮、请求定夺、求情、自保、邀功、试探、知悉 */
 	int32 AskRank(const FDocCase& C)
 	{
 		static const TCHAR* Order[] = { TEXT("Ask.Accuse"), TEXT("Ask.Resources"), TEXT("Ask.Decide"), TEXT("Ask.Plead"), TEXT("Ask.SelfGuard"), TEXT("Ask.Credit"), TEXT("Ask.Probe"), TEXT("Ask.Inform") };
@@ -641,7 +641,7 @@ void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ)
 		if (UnderInspection(World, *C)) { continue; }   // 令查（内容审核第 2 批）：查明之前不走默认走向、奏章不作罢
 		TSet<FName> Defaults;
 		for (FName Ask : C->Asks) { if (const FCaseAskDef* D = FindAsk(Ask)) { Defaults.Add(D->Default); } }
-		if (Defaults.Contains(FName(TEXT("OwnerDecides"))) && C->Owner.IsSet() && Decider())   // 定夺：负责人照自己的心思办
+		if (Defaults.Contains(FName(TEXT("OwnerDecides"))) && C->Owner.IsSet() && Decider())   // 请求定夺：负责人照自己的心思办
 		{
 			Decider()(World, Thread);
 			C = XWDocs::FindCase(World, Thread);

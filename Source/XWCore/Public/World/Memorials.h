@@ -237,7 +237,7 @@ struct FMemorialParams
 	float DelegateCloseAffection = 40.0f;
 	/** 案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2） */
 	int32 CaseMergeCourts = 1;
-	/** 案：临世结束没理的求情，递的人感恩 −；没理的要钱要人、邀功，递的人恨 +（2.0 落地 C1-5） */
+	/** 案：临世结束没理的求情，递的人感恩 −；没理的请拨钱粮、邀功，递的人恨 +（2.0 落地 C1-5） */
 	float CaseIgnoreGraceDown = 5.0f;
 	float CaseIgnoreResent = 5.0f;
 	/** 令拟案与量刑（内容审核第 2 批）：一组至多几道；拟的人在乎对象的线、恨对象的线；在乎的人赏的权 ×、罚的权 ÷（恨的反过来） */

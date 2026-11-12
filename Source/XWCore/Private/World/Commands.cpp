@@ -579,7 +579,7 @@ namespace
 		if (Action != FName(TEXT("Act.Shelve"))) { XWCases::Close(World, Thread, Action, false); }
 	}
 
-	/** 临世结束按默认走向「定夺」：负责人照自己的心思办（以王的名义下提议里的令） */
+	/** 临世结束按默认走向「请求定夺」：负责人照自己的心思办（以王的名义下提议里的令） */
 	void OwnerDecides(FXWWorld& World, int32 Thread)
 	{
 		const FDocCase* Case = XWDocs::FindCase(World, Thread);

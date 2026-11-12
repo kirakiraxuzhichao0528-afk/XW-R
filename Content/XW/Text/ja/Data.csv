@@ -1623,8 +1623,8 @@ CaseKinds.Case.People.Name,民情
 CaseKinds.Case.Court.Name,朝政
 CaseKinds.Case.Household.Name,家事と人情
 CaseAsks.Ask.Inform.Name,報告
-CaseAsks.Ask.Decide.Name,裁定
-CaseAsks.Ask.Resources.Name,資金と人手の要請
+CaseAsks.Ask.Decide.Name,裁定の伺い
+CaseAsks.Ask.Resources.Name,資金と食料の要請
 CaseAsks.Ask.Accuse.Name,告発
 CaseAsks.Ask.Plead.Name,嘆願
 CaseAsks.Ask.Credit.Name,功績の申告

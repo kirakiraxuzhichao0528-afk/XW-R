@@ -1,6 +1,6 @@
 ﻿# 案类（2.0 落地 C1-2，用户 11-04 定十四类；卡 COURT/呈报）。一类一行；名字在文字表 CaseKinds.<Id>.Name
 # Owners：负责人，从左往右第一个找得到的人（| 隔开）：Inst.<机构> = 这个机构办事的人（主事，空缺时品最高的官）· Office.<官> = 当这个官的人 · Subject.Governor = 主题城（或主题人所在的城）的城主 · Rule.TopGeneral = 本国品最高的武官 · Duty.<职守> = 指派专人担这件职守的人（内容审核第 2 批）；都找不到 = 无人负责
-# 不能当负责人：王本人；告人的案里的被告（D7-3）
+# 不能当负责人：王本人；检举的案里的被告（D7-3）
 # Gate：对应敕令的哪一门（交办、负责人建议的去向从这一门挑；C1-5、C1-6 读）
 Id,Owners,Gate
 Case.Military,Inst.War | Rule.TopGeneral,Gate.Military

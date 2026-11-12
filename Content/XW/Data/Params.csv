@@ -471,7 +471,7 @@ Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
 Memorials,CaseMergeCourts,1,案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2；草稿写在 Case 段，并进奏章段）
 Memorials,CaseIgnoreGraceDown,5,案：临世结束没理的求情，递的人对王感恩 −（2.0 落地 C1-5；占位）
-Memorials,CaseIgnoreResent,5,案：临世结束没理的要钱要人、邀功，递的人对王恨 +（2.0 落地 C1-5；占位）
+Memorials,CaseIgnoreResent,5,案：临世结束没理的请拨钱粮、邀功，递的人对王恨 +（2.0 落地 C1-5；占位）
 Memorials,DraftMax,2,令拟案：一组至多几道（内容审核第 2 批；占位）
 Memorials,DraftCareLine,50,令拟案与量刑：拟的人在乎对象的线（好感；占位）
 Memorials,DraftHateLine,50,令拟案与量刑：拟的人恨对象的线（仇恨；占位）

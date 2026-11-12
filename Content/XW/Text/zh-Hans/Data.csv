@@ -1890,9 +1890,9 @@ CaseKinds.Case.People.Name,民情
 CaseKinds.Case.Court.Name,朝局
 CaseKinds.Case.Household.Name,家事人情
 CaseAsks.Ask.Inform.Name,知悉
-CaseAsks.Ask.Decide.Name,定夺
-CaseAsks.Ask.Resources.Name,要钱要人
-CaseAsks.Ask.Accuse.Name,告人
+CaseAsks.Ask.Decide.Name,请求定夺
+CaseAsks.Ask.Resources.Name,请拨钱粮
+CaseAsks.Ask.Accuse.Name,检举
 CaseAsks.Ask.Plead.Name,求情
 CaseAsks.Ask.Credit.Name,邀功
 CaseAsks.Ask.SelfGuard.Name,自保
