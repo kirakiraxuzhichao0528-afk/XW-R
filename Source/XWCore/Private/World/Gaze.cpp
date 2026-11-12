@@ -434,6 +434,11 @@ namespace
 			float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent;
 			Delta *= 1.0f + Pct / 100.0f;
 		}
+		else if (P)   // 越界注视（内容审核第 6 批）：不是本国主神的神注视他
+		{
+			const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OtherGodGazePct")).Percent;
+			Delta *= FMath::Max(0.0f, 1.0f + Pct / 100.0f);
+		}
 		FRelationWriteOptions Options;
 		Options.Reason = Def ? Def->Id : NAME_None;
 		Options.MergeTurns = MAX_int32;

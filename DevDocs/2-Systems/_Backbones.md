@@ -39,7 +39,7 @@
 | [BASE.Movement](WORLD/移动.md) |  |  |  | 读 |  |  | 例外 |  |  |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  | 本身·⚠️读写 |  |  |  |
 | [BASE.Person](SOCIETY/人.md) | 读 |  |  |  |  |  |  |  |  |
-| [BASE.PersonaTags](SOCIETY/角色词条.md) |  |  |  | 读写 |  | 读 |  |  | 读 |
+| [BASE.PersonaTags](SOCIETY/角色词条.md) |  |  |  | 读写 |  | 读写 |  |  | 读 |
 | [BASE.Shell](META/游戏流程.md) |  | 读 |  |  |  |  |  | 写 |  |
 | [BASE.Spatial](WORLD/空间查询.md) |  |  |  | 写 |  |  | 本身·例外 |  |  |
 | [BASE.Story](STORY/剧情引擎.md) |  | 读写 |  |  | 读 | 读写 |  |  | 写 |

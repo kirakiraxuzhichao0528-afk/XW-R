@@ -1,39 +1,39 @@
 ﻿# 角色词条（2.0 落地 B3-9；世界构造第七节「词条」，清单照 D7-7、名字照名词矫正 I 批，名字是暂名、数是占位）。一行一条；名字在文字表 Data.csv，键 PersonaTags.<Id>.Name
 # Kind：Origin 出身（12 岁那年读家庭，对得上的几条里按权重抽 1 条，都对不上算 Fallback 那条）· Random 随机（同时抽 2 条，不重复）· Acquired 后天（每个年头判，到了就得，一直在）；Tier：Common / Uncommon / Rare（抽的权重在 Params.csv 的 PersonaTags 段）；Polarity：Good / Bad / Mixed（只给面板与剧情筛人）
-# Condition：出身写 ParentKing 父或母是一国之王 · ParentGovernor 父或母是城主 · ParentCraft:<技艺> 父或母在这门技艺的岗位上 · ParentRank:<序列> 父或母是这一阶 · ParentForeignFaith 父或母主信的不是本国主神 · ParentNoFaith 父母都没有主信的神 · ParentFarmer 父或母在耕地 · ParentRich 父或母的私囊金币过线 · BirthByWater 出生的城挨水 · ParentExperience:<经历> 父或母有过这种经历 · Founder 亚当生的始祖 · AdamBorn 亚当生的其余的人 · NoCivilization 没有国 · ParentForeign 父或母是别国的人 · Orphan 父母都不在了 · Bastard 父母不是夫妻 · Fallback 兜底；后天写 Experience:<经历>:<次数>；Pending = 来源还没接（爵位、品级、官署、考评等在 B7，囚与下狱等没有记录），不抽也不判
-# Effects：效果骨架的人身上的词（ModifierEffects.csv，写法同各表的 Effects，用 ; 隔开）；D7-7 里「心情波动、悲痛、每年恐惧、越界注视」这几种效果现在没有对应的词，先空着；Lifespan：寿命加减几岁（得到时写进折寿 LifespanLost，正数是加寿）
+# Condition：出身写 ParentKing 父或母是一国之王 · ParentGovernor 父或母是城主 · ParentCraft:<技艺> 父或母在这门技艺的岗位上 · ParentRank:<序列> 父或母是这一阶 · ParentForeignFaith 父或母主信的不是本国主神 · ParentNoFaith 父母都没有主信的神 · ParentFarmer 父或母在耕地 · ParentRich 父或母的私囊金币过线 · BirthByWater 出生的城挨水 · ParentExperience:<经历> 父或母有过这种经历 · Founder 亚当生的始祖 · AdamBorn 亚当生的其余的人 · NoCivilization 没有国 · ParentForeign 父或母是别国的人 · Orphan 父母都不在了 · Bastard 父母不是夫妻 · Fallback 兜底；后天写 Experience:<经历>:<次数>；Pending = 来源还没接，不抽也不判（内容审核第 6 批起没有了）；出身另认 ParentPeer:High/Low 父或母的爵是公侯 / 伯子男 · ParentFief 父或母有封地 · ParentOffice:High/Low 三品以上 / 六品以下 · ParentMilitary 武官 · ParentOuterFaith 主信的是外神 · ParentMiner 派在矿井上 · ParentCriminal 下过狱或被处死；后天另认 Favored（王宠信他就在、收回就摘，现算）
+# Effects：效果骨架的人身上的词（ModifierEffects.csv，写法同各表的 Effects，用 ; 隔开）；D7-7 的「心情波动、悲痛、每年恐惧、越界注视」是 MoodSwingPct、GriefPct、YearlyFear（写进心情「惊惧」Terror）、OtherGodGazePct（内容审核第 6 批）；Lifespan：寿命加减几岁（得到时写进折寿 LifespanLost，正数是加寿）
 Id,Kind,Tier,Polarity,Condition,Effects,Lifespan
 Origin.Royal,Origin,Rare,Good,ParentKing,LoyaltyTarget 15 ; Attr.Intelligence 1,0
-Origin.HighNoble,Origin,Rare,Good,Pending,PromotionBonusPct 10,0
-Origin.LowNoble,Origin,Uncommon,Good,Pending,LoyaltyTarget 5,0
-Origin.Lord,Origin,Uncommon,Mixed,Pending,ErrandProgress 10 ; LoyaltyTarget -10,0
+Origin.HighNoble,Origin,Rare,Good,ParentPeer:High,PromotionBonusPct 10,0
+Origin.LowNoble,Origin,Uncommon,Good,ParentPeer:Low,LoyaltyTarget 5,0
+Origin.Lord,Origin,Uncommon,Mixed,ParentFief,ErrandProgress 10 ; LoyaltyTarget -10,0
 Origin.Governor,Origin,Uncommon,Good,ParentGovernor,ErrandProgress 5,0
-Origin.Minister,Origin,Uncommon,Good,Pending,Attr.Intelligence 1 ; ErrandProgress 5,0
-Origin.Clerk,Origin,Common,Mixed,Pending,ErrandProgress 5 ; Attr.Strength -1,0
-Origin.Knight,Origin,Uncommon,Mixed,Pending,FirstBattleDamagePct 10 ; Attr.Intelligence -1,0
+Origin.Minister,Origin,Uncommon,Good,ParentOffice:High,Attr.Intelligence 1 ; ErrandProgress 5,0
+Origin.Clerk,Origin,Common,Mixed,ParentOffice:Low,ErrandProgress 5 ; Attr.Strength -1,0
+Origin.Knight,Origin,Uncommon,Mixed,ParentMilitary,FirstBattleDamagePct 10 ; Attr.Intelligence -1,0
 Origin.Scholar,Origin,Uncommon,Mixed,ParentCraft:Craft.Scholarship,Attr.Intelligence 2 ; Attr.Strength -1,0
 Origin.Angel,Origin,Rare,Good,ParentRank:Angel,DivinityCapPct 10 ; DivinityCondense 1,0
 Origin.Bishop,Origin,Rare,Good,ParentRank:Bishop,DivinityCondense 1 ; OwnGodGazePct 10,0
 Origin.Priest,Origin,Uncommon,Good,ParentRank:Priest,OwnGodGazePct 20,0
 Origin.Believer,Origin,Common,Good,ParentRank:Believer,DivinityCondense 1,0
-Origin.Heathen,Origin,Common,Mixed,ParentForeignFaith,LoyaltyTarget -5,0
-Origin.OuterCult,Origin,Uncommon,Bad,Pending,LoyaltyTarget -5,0
-Origin.Faithless,Origin,Common,Mixed,ParentNoFaith,DivinityCondense -1,0
+Origin.Heathen,Origin,Common,Mixed,ParentForeignFaith,LoyaltyTarget -5 ; OtherGodGazePct 20,0
+Origin.OuterCult,Origin,Uncommon,Bad,ParentOuterFaith,LoyaltyTarget -5 ; YearlyFear 5,0
+Origin.Faithless,Origin,Common,Mixed,ParentNoFaith,DivinityCondense -1 ; YearlyFear -3,0
 Origin.Farmer,Origin,Common,Mixed,ParentFarmer,Attr.Endurance 1 ; Attr.Intelligence -1,0
 Origin.Smith,Origin,Common,Mixed,ParentCraft:Craft.Smithing,Attr.Strength 1 ; Movement -1,0
 Origin.Merchant,Origin,Uncommon,Mixed,ParentRich,ErrandProgress 5 ; LoyaltyTarget -5,0
 Origin.Fisher,Origin,Common,Good,BirthByWater,Attr.Endurance 1,0
 Origin.Hunter,Origin,Common,Good,ParentExperience:SlewMonster,MonsterDamagePct 10,0
-Origin.Miner,Origin,Common,Mixed,Pending,Attr.Strength 1,-5
+Origin.Miner,Origin,Common,Mixed,ParentMiner,Attr.Strength 1,-5
 Origin.Founder,Origin,Rare,Good,Founder,LoyaltyTarget 10 ; Attr.Strength 1 ; Attr.Endurance 1 ; Attr.Intelligence 1 ; Attr.Agility 1,0
 Origin.AdamBorn,Origin,Uncommon,Good,AdamBorn,LoyaltyTarget 5,0
 Origin.Remnant,Origin,Uncommon,Mixed,NoCivilization,Attr.Endurance 2 ; LoyaltyTarget -5,0
-Origin.Foreigner,Origin,Uncommon,Mixed,ParentForeign,LoyaltyTarget -10,0
-Origin.CaptiveKin,Origin,Uncommon,Bad,Pending,LoyaltyTarget -10,0
-Origin.CriminalKin,Origin,Uncommon,Bad,Pending,LoyaltyTarget -5,0
-Origin.Orphan,Origin,Common,Mixed,Orphan,Attr.Endurance 2,0
+Origin.Foreigner,Origin,Uncommon,Mixed,ParentForeign,LoyaltyTarget -10 ; OtherGodGazePct 10,0
+Origin.CaptiveKin,Origin,Uncommon,Bad,ParentExperience:Captured,LoyaltyTarget -10,0
+Origin.CriminalKin,Origin,Uncommon,Bad,ParentCriminal,LoyaltyTarget -5 ; YearlyFear 3,0
+Origin.Orphan,Origin,Common,Mixed,Orphan,Attr.Endurance 2 ; GriefPct 10,0
 Origin.Bastard,Origin,Uncommon,Mixed,Bastard,Attr.Agility 1 ; LoyaltyTarget -5,0
-Origin.Survivor,Origin,Uncommon,Bad,ParentExperience:LostHome,,0
+Origin.Survivor,Origin,Uncommon,Bad,ParentExperience:LostHome,MoodSwingPct 20 ; GriefPct 20,0
 Origin.Commoner,Origin,Common,Mixed,Fallback,,0
 Random.GiantStrength,Random,Rare,Good,,Attr.Strength 4,0
 Random.IronBody,Random,Rare,Good,,Attr.Endurance 4,0
@@ -49,49 +49,49 @@ Random.Dull,Random,Common,Bad,,Attr.Intelligence -2,0
 Random.Frail,Random,Common,Bad,,Attr.Strength -2,0
 Random.EarlyDeath,Random,Uncommon,Bad,,,-20
 Random.SlowCondense,Random,Uncommon,Bad,,DivinityCondense -2,0
-Random.Nightmares,Random,Uncommon,Bad,,,0
+Random.Nightmares,Random,Uncommon,Bad,,YearlyFear 5,0
 Random.Sluggish,Random,Common,Bad,,ErrandProgress -5,0
 Random.Reckless,Random,Common,Mixed,,FirstBattleDamagePct 10 ; Attr.Endurance -1,0
 Random.Squeamish,Random,Common,Mixed,,FirstBattleDamagePct -10 ; Attr.Intelligence 1,0
 Random.MonsterNerve,Random,Uncommon,Mixed,,MonsterDamagePct 20 ; CityAttackDamagePct -10,0
 Random.Sieger,Random,Uncommon,Mixed,,CityAttackDamagePct 20 ; MonsterDamagePct -10,0
-Random.PoetHeart,Random,Common,Mixed,,DivinityCondense 1,0
-Random.Innocent,Random,Common,Mixed,,LoyaltyTarget -5,0
-Random.Stormy,Random,Common,Mixed,,Attr.Strength 1,0
+Random.PoetHeart,Random,Common,Mixed,,DivinityCondense 1 ; GriefPct 20,0
+Random.Innocent,Random,Common,Mixed,,LoyaltyTarget -5 ; GriefPct -20,0
+Random.Stormy,Random,Common,Mixed,,Attr.Strength 1 ; MoodSwingPct 20,0
 Random.Faithful,Random,Common,Mixed,,LoyaltyTarget 10 ; Attr.Intelligence -1,0
 Random.Rebel,Random,Uncommon,Mixed,,ErrandProgress 10 ; LoyaltyTarget -10,0
 Random.Desperado,Random,Uncommon,Mixed,,ErrandProgress 10,-5
-Random.GodBeloved,Random,Rare,Mixed,,OwnGodGazePct 40,0
+Random.GodBeloved,Random,Rare,Mixed,,OwnGodGazePct 40 ; YearlyFear 5,0
 Random.LateBloom,Random,Uncommon,Mixed,,PromotionBonusPct 10 ; DivinityCondense -1,0
-Acquired.Favorite,Acquired,,Mixed,Pending,ErrandProgress 5,0
-Acquired.Disfavored,Acquired,,Bad,Pending,LoyaltyTarget -5,0
-Acquired.NewNoble,Acquired,,Good,Pending,ErrandProgress 5,0
+Acquired.Favorite,Acquired,,Mixed,Favored,ErrandProgress 5,0
+Acquired.Disfavored,Acquired,,Bad,Experience:Unfavored:1,LoyaltyTarget -5,0
+Acquired.NewNoble,Acquired,,Good,Experience:Ennobled:1,ErrandProgress 5,0
 Acquired.Stripped,Acquired,,Bad,Experience:Stripped:1,LoyaltyTarget -10,0
 Acquired.Restored,Acquired,,Good,Experience:Restored:1,LoyaltyTarget 10,0
-Acquired.Rollercoaster,Acquired,,Mixed,Pending,Attr.Intelligence 1 ; LoyaltyTarget -5,0
-Acquired.Jailed,Acquired,,Mixed,Experience:Jailed:1,Attr.Endurance 1,0
+Acquired.Rollercoaster,Acquired,,Mixed,Experience:Demoted:1,Attr.Intelligence 1 ; LoyaltyTarget -5,0
+Acquired.Jailed,Acquired,,Mixed,Experience:Jailed:1,Attr.Endurance 1 ; YearlyFear 3,0
 Acquired.Pardoned,Acquired,,Good,Experience:Pardoned:1,LoyaltyTarget 5,0
-Acquired.Docked,Acquired,,Bad,Pending,ErrandProgress -5,0
-Acquired.Corrupt,Acquired,,Bad,Pending,LoyaltyTarget -5,0
+Acquired.Docked,Acquired,,Bad,Experience:Docked:1,ErrandProgress -5,0
+Acquired.Corrupt,Acquired,,Bad,Experience:GraftExposed:1,LoyaltyTarget -5,0
 Acquired.ReviewGood,Acquired,,Good,Experience:ReviewGood:2,ErrandProgress 5,0
 Acquired.ReviewBad,Acquired,,Bad,Experience:ReviewBad:1,ErrandProgress -5,0
-Acquired.Defier,Acquired,,Mixed,Pending,LoyaltyTarget -5 ; Attr.Agility 1,0
-Acquired.ErrandMaster,Acquired,,Good,Pending,ErrandProgress 10,0
-Acquired.Botched,Acquired,,Bad,Pending,ErrandProgress -5,0
-Acquired.Exposed,Acquired,,Bad,Pending,,0
+Acquired.Defier,Acquired,,Mixed,Experience:Defied:2,LoyaltyTarget -5 ; Attr.Agility 1,0
+Acquired.ErrandMaster,Acquired,,Good,Experience:ErrandPerfect:3,ErrandProgress 10,0
+Acquired.Botched,Acquired,,Bad,Experience:ErrandFailed:1,ErrandProgress -5,0
+Acquired.Exposed,Acquired,,Bad,Experience:ErrandExposed:1,YearlyFear 3,0
 Acquired.Veteran,Acquired,,Good,Experience:Battled:5,FirstBattleDamagePct 10,0
-Acquired.BackFromDeath,Acquired,,Mixed,Experience:Downed:1,Attr.Endurance 1,0
+Acquired.BackFromDeath,Acquired,,Mixed,Experience:Downed:1,Attr.Endurance 1 ; YearlyFear 3,0
 Acquired.MonsterSlayer,Acquired,,Good,Experience:SlewMonster:3,MonsterDamagePct 10,0
-Acquired.Executioner,Acquired,,Mixed,Experience:Executioner:1,FirstBattleDamagePct 5,0
+Acquired.Executioner,Acquired,,Mixed,Experience:Executioner:1,FirstBattleDamagePct 5 ; MoodSwingPct 10,0
 Acquired.Rescuer,Acquired,,Good,Experience:Rescuer:1,LoyaltyTarget 5,0
 Acquired.Rescued,Acquired,,Good,Experience:Rescued:1,LoyaltyTarget 5,0
-Acquired.Captive,Acquired,,Bad,Pending,LoyaltyTarget -5,0
+Acquired.Captive,Acquired,,Bad,Experience:Captured:1,LoyaltyTarget -5,0
 Acquired.CityFounder,Acquired,,Good,Experience:FoundedCity:1,ErrandProgress 5,0
-Acquired.Homeless,Acquired,,Bad,Experience:LostHome:1,,0
+Acquired.Homeless,Acquired,,Bad,Experience:LostHome:1,GriefPct 20,0
 Acquired.Exile,Acquired,,Mixed,Experience:Deported:1,Movement 1 ; LoyaltyTarget -5,0
-Acquired.LostLove,Acquired,,Bad,Experience:LostSoulmate:1,,0
-Acquired.Betrayed,Acquired,,Bad,Pending,,0
-Acquired.Missionary,Acquired,,Good,Experience:Preached:3,,0
+Acquired.LostLove,Acquired,,Bad,Experience:LostSoulmate:1,GriefPct 40,0
+Acquired.Betrayed,Acquired,,Bad,Experience:Cheated:1,MoodSwingPct 20,0
+Acquired.Missionary,Acquired,,Good,Experience:Preached:3,OtherGodGazePct 10,0
 Acquired.TreasureHunter,Acquired,,Good,Experience:Treasure:1,Movement 1,0
 Acquired.WonderVictor,Acquired,,Good,Experience:TrialCleared:1,PromotionBonusPct 5,0
-Acquired.WonderFallen,Acquired,,Bad,Experience:TrialFailed:1,,0
+Acquired.WonderFallen,Acquired,,Bad,Experience:TrialFailed:1,YearlyFear 3,0

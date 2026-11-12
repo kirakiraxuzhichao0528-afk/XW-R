@@ -65,6 +65,10 @@ FirstBattleDamagePct,Person,Percent
 DivinityCondense,Person,Flat
 LoyaltyTarget,Person,Flat
 OwnGodGazePct,Person,Percent
+OtherGodGazePct,Person,Percent
+GriefPct,Person,Percent
+MoodSwingPct,Person,Percent
+YearlyFear,Person,Flat
 Attr.Strength,Person,Flat
 Attr.Endurance,Person,Flat
 Attr.Intelligence,Person,Flat

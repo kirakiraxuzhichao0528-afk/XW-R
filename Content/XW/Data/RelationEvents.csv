@@ -173,3 +173,15 @@ ExpStripped,EdictDone.DemotePeer,Subject,CivKing,Experience.Stripped,1,,0
 ExpRestored,EdictDone.RestorePeer,Subject,CivKing,Experience.Restored,1,,0
 ExpReviewGood,EdictDone.Evaluate,Subject,CivKing,Experience.ReviewGood,1,CountIs1,0
 ExpReviewBad,EdictDone.Evaluate,Subject,CivKing,Experience.ReviewBad,1,CountIs2,0
+ExpCaptured,Captured,Subject,Other,Experience.Captured,1,,0
+ExpUnfavored,EdictDone.Unfavor,Subject,CivKing,Experience.Unfavored,1,,0
+ExpEnnobled,EdictDone.Enfeoff,Subject,CivKing,Experience.Ennobled,1,,0
+ExpDemoted,EdictDone.Demote,Subject,CivKing,Experience.Demoted,1,,0
+ExpDemotedEval,EdictDone.Evaluate,Subject,CivKing,Experience.Demoted,1,CountIs2,0
+ExpDocked,EdictDone.DockPay,Subject,CivKing,Experience.Docked,1,,0
+ExpGraftExposed,InspectFound,Subject,Other,Experience.GraftExposed,1,AmountAtLeast1,0
+ExpDefied,Defied,Subject,Other,Experience.Defied,1,,0
+ExpErrandPerfect,ErrandEnded,Subject,Other,Experience.ErrandPerfect,1,AmountIs3,0
+ExpErrandFailed,ErrandEnded,Subject,Other,Experience.ErrandFailed,1,AmountBelow0,0
+ExpErrandExposed,ErrandExposed,Subject,Other,Experience.ErrandExposed,1,,0
+ExpCheated,Cheated,Subject,Other,Experience.Cheated,1,,0

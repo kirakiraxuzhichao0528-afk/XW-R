@@ -243,6 +243,7 @@ XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,MarriageAlliance,MarriageAlli
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,Released,Released
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,Vassalize,Vassalize
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,WarGoal,WarGoal
+XWCore/Private/World/PersonaTags.cpp,XWNetwork::Add,Terror,PersonaTag
 XWCore/Private/World/Projects.cpp,XWHoldings::Spend,Project,Project
 XWCore/Private/World/Regime.cpp,XWNetwork::SetLabel,RegimeAdopted,RegimeAdopted
 XWCore/Private/World/Relations.cpp,XWNetwork::Add,?,

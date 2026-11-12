@@ -41,9 +41,9 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, Num };
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, AmountIs3, AmountBelow0, AmountAtLeast1, Num };
 	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
-		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
+		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer"), TEXT("AmountIs3"), TEXT("AmountBelow0"), TEXT("AmountAtLeast1") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
 	/** 社会规则的前提 */
@@ -330,6 +330,8 @@ namespace
 		FCivilizationHandle OtherCiv;
 		FGodHandle God;
 		int32 Count = 0;
+		/** 事件的 Amount（差事结束的评价、巡察查明是不是故意瞒；内容审核第 6 批） */
+		float Amount = 0.0f;
 	};
 
 	/** 对 Dead 来说「在乎他的人」：好感过线，或是他的恋人、挚友、朋友（排好序） */
@@ -559,6 +561,9 @@ namespace
 		case EBondCondition::CountIs1: return Ctx.Count == 1;
 		case EBondCondition::CountIs0: return Ctx.Count == 0;
 		case EBondCondition::CountAtLeast1: return Ctx.Count >= 1;
+		case EBondCondition::AmountIs3: return FMath::IsNearlyEqual(Ctx.Amount, 3.0f);   // 差事拿了最高评价（完美）
+		case EBondCondition::AmountBelow0: return Ctx.Amount < 0.0f;   // 差事办砸
+		case EBondCondition::AmountAtLeast1: return Ctx.Amount >= 1.0f;   // 巡察查明是故意瞒
 		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己（重做落地 1e-3：犹格造的人）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(From);
@@ -598,9 +603,17 @@ namespace
 		}
 	}
 
-	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情 */
-	float EventFactor(const FPerson& From, FName Kind)
+	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情；心情再乘词条的效果（内容审核第 6 批：悲痛、心情波动） */
+	float EventFactor(const FXWWorld& World, FPersonHandle H, const FPerson& From, FName Kind)
 	{
+		const bool bGrief = Kind == TEXT("Grief");
+		if (H.IsSet() && (bGrief || Kind == TEXT("Anger") || Kind == TEXT("Terror")))
+		{
+			const FModifierTarget T = FModifierTarget::OfPerson(H);
+			float Pct = XWModifiers::Get(World, T, TEXT("MoodSwingPct")).Percent;
+			if (bGrief) { Pct += XWModifiers::Get(World, T, TEXT("GriefPct")).Percent; }
+			if (Pct != 0.0f) { return FMath::Max(0.0f, 1.0f + Pct / 100.0f) * EventFactor(World, FPersonHandle(), From, Kind); }
+		}
 		if (Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }
 		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }
 		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }   // 心境（1d）：记仇的人更容易愤怒
@@ -675,7 +688,7 @@ namespace
 			if (Target > Before) { XWNetwork::Add(World, A, Row.Kind, B, Target - Before, Options); }
 			return;
 		}
-		float Amount = Row.Amount * EventFactor(*FromPerson, Row.Kind);
+		float Amount = Row.Amount * EventFactor(World, From, *FromPerson, Row.Kind);
 		XWNetwork::Add(World, A, Row.Kind, B, Amount, Options);
 		if (To.IsSet()) { SpreadToClose(World, From, To, Row.Kind, XWNetwork::Get(World, A, Row.Kind, B) - Before); }
 	}
@@ -722,6 +735,7 @@ namespace
 		Ctx.OtherCiv = Event.OtherCiv;
 		Ctx.God = Event.God;
 		Ctx.Count = Event.Count;
+		Ctx.Amount = Event.Amount;
 		const FString Id = Event.Kind == EWorldEventKind::Chronicle
 			? FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)Event.ChronicleKind)
 			: Event.Kind == EWorldEventKind::EdictDone ? FString(TEXT("EdictDone.")) + Event.Id.ToString()   // 敕令办成按敕令分（第一版落地 L3b）

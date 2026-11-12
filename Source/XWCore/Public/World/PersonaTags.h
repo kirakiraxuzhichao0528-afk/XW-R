@@ -74,4 +74,6 @@ namespace XWPersonaTags
 
 	/** 给一个人加一条写入型词条（已经有就不加）；寿命效果当场写进折寿。返回加没加 */
 	XWCORE_API bool Grant(FXWWorld& World, FPersonHandle Person, FName Tag);
+	/** 心情加的时候乘多少（内容审核第 6 批）：悲痛乘 1 + (悲痛 + 心情波动)%，愤怒、惊惧乘 1 + 心情波动%；别的 1 */
+	XWCORE_API float MoodFactor(const FXWWorld& World, FPersonHandle Person, FName Kind);
 }

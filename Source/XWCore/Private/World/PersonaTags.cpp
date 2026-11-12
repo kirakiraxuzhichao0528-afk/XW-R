@@ -20,6 +20,11 @@
 #include "World/Holdings.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
+#include "World/ImprovementTypes.h"
+#include "World/Modifiers.h"
+#include "World/Network.h"
+#include "World/Offices.h"
+#include "Entity/ExperienceTypes.h"
 #include "World/Mutations.h"
 #include "Entity/GodRegistry.h"
 #include "Core/XWText.h"
@@ -33,11 +38,13 @@ namespace
 	const FName CondPending(TEXT("Pending"));
 	const FName CondFallback(TEXT("Fallback"));
 	const FName CondExperience(TEXT("Experience"));
+	const FName CondFavored(TEXT("Favored"));   // 后天里唯一现算的：王对他有「宠信」就在，收回就摘（内容审核第 6 批）
 
 	/** 认得的出身条件（带参数的写「名字:参数」） */
 	const TCHAR* const OriginConditions[] = { TEXT("ParentKing"), TEXT("ParentGovernor"), TEXT("ParentCraft"), TEXT("ParentRank"), TEXT("ParentForeignFaith"),
 		TEXT("ParentNoFaith"), TEXT("ParentFarmer"), TEXT("ParentRich"), TEXT("BirthByWater"), TEXT("ParentExperience"), TEXT("Founder"), TEXT("AdamBorn"),
-		TEXT("NoCivilization"), TEXT("ParentForeign"), TEXT("Orphan"), TEXT("Bastard"), TEXT("Fallback"), TEXT("Pending") };
+		TEXT("NoCivilization"), TEXT("ParentForeign"), TEXT("Orphan"), TEXT("Bastard"), TEXT("Fallback"), TEXT("Pending"),
+		TEXT("ParentPeer"), TEXT("ParentFief"), TEXT("ParentOffice"), TEXT("ParentMilitary"), TEXT("ParentOuterFaith"), TEXT("ParentMiner"), TEXT("ParentCriminal") };   // 内容审核第 6 批
 
 	TArray<FPersonaTagDef>& Defs() { static TArray<FPersonaTagDef> D; return D; }
 	bool& Loaded() { static bool b = false; return b; }
@@ -70,12 +77,13 @@ namespace
 			D.ConditionArg = FName(*Arg);
 			bool bCondOk = true;
 			if (D.Kind == EPersonaTagKind::Random) { bCondOk = Cond.IsEmpty(); }
-			else if (D.Kind == EPersonaTagKind::Acquired) { bCondOk = D.Condition == CondPending || (D.Condition == CondExperience && !Arg.IsEmpty() && D.ConditionCount > 0); }
+			else if (D.Kind == EPersonaTagKind::Acquired) { bCondOk = D.Condition == CondPending || D.Condition == CondFavored || (D.Condition == CondExperience && !Arg.IsEmpty() && D.ConditionCount > 0); }
 			else
 			{
 				bCondOk = false;
 				for (const TCHAR* C : OriginConditions) { bCondOk |= Cond == C; }
 				if ((Cond == TEXT("ParentCraft") || Cond == TEXT("ParentRank") || Cond == TEXT("ParentExperience")) && Arg.IsEmpty()) { bCondOk = false; }
+			if ((Cond == TEXT("ParentPeer") || Cond == TEXT("ParentOffice")) && Arg != TEXT("High") && Arg != TEXT("Low")) { bCondOk = false; }   // High / Low
 				if (Cond == TEXT("ParentRank"))
 				{
 					bool bRank = false;
@@ -189,6 +197,61 @@ namespace
 		if (C == TEXT("ParentForeign")) { return Person.Civilization.IsSet() && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Civilization.IsSet() && PP.Civilization != Person.Civilization; }); }
 		if (C == TEXT("Orphan")) { return !XWKin::IsAdamChild(World, H) && Father.IsSet() && Mother.IsSet() && Parents.Num() == 0; }
 		if (C == TEXT("Bastard")) { return Father.IsSet() && Mother.IsSet() && XWKin::GetSpouse(World, Father) != Mother; }
+		// 内容审核第 6 批：爵、封地、官、武官、外神信众、矿工、罪人
+		if (C == TEXT("ParentPeer"))   // High = 公、侯（4、5 等），Low = 伯、子、男
+		{
+			const bool bHigh = D.ConditionArg == TEXT("High");
+			return AnyParent([&](FPersonHandle PH, const FPerson&) { const int32 R = FMath::Max(XWOffices::GetPeerRank(World, PH), XWOffices::GetTitleRank(World, PH)); return R > 0 && (bHigh ? R >= 4 : R < 4); });
+		}
+		if (C == TEXT("ParentFief"))
+		{
+			return AnyParent([&](FPersonHandle PH, const FPerson& PP)
+			{
+				TArray<FCityHandle> Cities;
+				if (PP.Civilization.IsSet()) { World.GetCities().GetCitiesOf(PP.Civilization, Cities); }
+				return Cities.ContainsByPredicate([&](FCityHandle X) { return XWOffices::GetFiefLord(World, X) == PH; });
+			});
+		}
+		if (C == TEXT("ParentOffice") || C == TEXT("ParentMilitary"))   // High = 三品以上，Low = 六品以下；武官 = 武官一线
+		{
+			return AnyParent([&](FPersonHandle PH, const FPerson&)
+			{
+				TArray<const FOfficeDef*> Offices;
+				XWOffices::GetOffices(World, PH, Offices);
+				if (C == TEXT("ParentMilitary")) { return Offices.ContainsByPredicate([](const FOfficeDef* O) { return O->Line == EOfficeLine::Military; }); }
+				const bool bHigh = D.ConditionArg == TEXT("High");
+				return Offices.ContainsByPredicate([bHigh](const FOfficeDef* O) { return bHigh ? O->Grade <= 3 : O->Grade >= 6; });
+			});
+		}
+		if (C == TEXT("ParentOuterFaith"))   // 主信的神不是哪一国的主神（外神）
+		{
+			TArray<FCivilizationHandle> Civs;
+			World.GetEntities().GetAllCivilizations(Civs);
+			return AnyParent([&](FPersonHandle, const FPerson& PP)
+			{
+				if (!PP.MainGod.IsSet()) { return false; }
+				return !Civs.ContainsByPredicate([&](FCivilizationHandle K) { const FCivilization* X = World.GetEntities().FindCivilization(K); return X && X->PrimaryGod == PP.MainGod; });
+			});
+		}
+		if (C == TEXT("ParentMiner"))   // 派在有矿井的格上
+		{
+			return AnyParent([&](FPersonHandle PH, const FPerson& PP)
+			{
+				const FCity* City = World.GetCities().Find(HomeCity(World, PP, PH));
+				const int32* Tile = City ? City->WorkAssignments.Find(PH) : nullptr;
+				return Tile && *Tile >= 0 && *Tile < World.GetMap().GetTileCount() && XWImprovements::IsKind(World.GetMap().GetTile(*Tile).Improvement, TEXT("Mine"));
+			});
+		}
+		if (C == TEXT("ParentCriminal"))   // 父或母下过狱，或被处死（故人档案的死因）
+		{
+			for (FPersonHandle PH : { Father, Mother })
+			{
+				if (!PH.IsSet()) { continue; }
+				if (const FPerson* PP = World.GetEntities().FindPerson(PH); PP && PP->Experiences.GetCount(TEXT("Jailed")) > 0) { return true; }
+				if (const FDeceasedRecord* R = World.Deceased.Find(PH); R && (R->Cause == TEXT("Executed") || R->Life.GetCount(TEXT("Jailed")) > 0)) { return true; }
+			}
+			return false;
+		}
 		return false;   // Pending、Fallback 不在这里对
 	}
 
@@ -352,6 +415,16 @@ bool Grant(FXWWorld& World, FPersonHandle Person, FName Tag)
 	return true;
 }
 
+float MoodFactor(const FXWWorld& World, FPersonHandle Person, FName Kind)
+{
+	const bool bGrief = Kind == TEXT("Grief");
+	if (!Person.IsSet() || (!bGrief && Kind != TEXT("Anger") && Kind != TEXT("Terror"))) { return 1.0f; }
+	const FModifierTarget T = FModifierTarget::OfPerson(Person);
+	float Pct = XWModifiers::Get(World, T, TEXT("MoodSwingPct")).Percent;
+	if (bGrief) { Pct += XWModifiers::Get(World, T, TEXT("GriefPct")).Percent; }
+	return FMath::Max(0.0f, 1.0f + Pct / 100.0f);
+}
+
 void TickYear(FXWWorld& World)
 {
 	if (!XWAging::IsNewYear(World) || World.bDebugNoPersonaTags) { return; }
@@ -364,9 +437,26 @@ void TickYear(FXWWorld& World)
 		if (!P->bPersonaRolled) { Roll(World, H); }
 		for (const FPersonaTagDef& D : GetAll())   // 后天：到了就得
 		{
-			if (D.Kind != EPersonaTagKind::Acquired || D.Condition != CondExperience) { continue; }
+			if (D.Kind != EPersonaTagKind::Acquired) { continue; }
 			const FPerson* Now = World.GetEntities().FindPerson(H);
-			if (Now && !Now->PersonaTags.Contains(D.Id) && Now->Experiences.GetCount(D.ConditionArg) >= D.ConditionCount) { Grant(World, H, D.Id); }
+			if (!Now) { continue; }
+			if (D.Condition == CondFavored)   // 宠臣（现算）：王宠信他就在，收回就摘
+			{
+				const FPersonHandle King = Now->Civilization.IsSet() ? World.GetRulerOf(Now->Civilization) : FPersonHandle();
+				const bool bFavored = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(H));
+				if (bFavored && !Now->PersonaTags.Contains(D.Id)) { Grant(World, H, D.Id); }
+				else if (!bFavored && Now->PersonaTags.Contains(D.Id)) { if (FPerson* M = World.GetEntities().FindPerson(H)) { M->PersonaTags.Remove(D.Id); XWModifiers::InvalidateGetCache(); } }
+				continue;
+			}
+			if (D.Condition != CondExperience) { continue; }
+			if (!Now->PersonaTags.Contains(D.Id) && Now->Experiences.GetCount(D.ConditionArg) >= D.ConditionCount) { Grant(World, H, D.Id); }
+		}
+		// 每年恐惧（内容审核第 6 批，用户定甲）：词条的「每年恐惧」写进心情「惊惧」（自己对自己，每年回落；心气读它）
+		if (const float Fear = XWModifiers::Get(World, FModifierTarget::OfPerson(H), TEXT("YearlyFear")).Flat; Fear != 0.0f)
+		{
+			const float Have = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf());
+			const float Delta = Fear > 0.0f ? Fear * MoodFactor(World, H, TEXT("Terror")) : FMath::Max(Fear, -Have);
+			if (Delta != 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), Delta, TEXT("PersonaTag")); }
 		}
 	}
 }
