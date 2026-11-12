@@ -65,7 +65,8 @@ SERVE_YEARS = 3              # PLACEHOLDER: priest needs serving at a shrine (wa
 P_GAZE = 0.01                # PLACEHOLDER: a priest gets gazed this year (the gaze chain: deeds the god loves)
 RESEARCH_GROWTH_YEARS = 1e9  # tuning 11-13: research per person grows (1 + year / this); the game's big civs finish the tree by ~300 (a4v)
 GAZE_DEAD = 0                # tuning group 1 A4: civs 1..K whose god has no working gaze route (g1f: Cthulhu, Hastur, Ithaqua gaze almost nobody)
-WONDER_GAP = 60              # PLACEHOLDER: years between a civ's wonders after the angel fruit
+WONDER_GAP = 60              # PLACEHOLDER: years between a civ's wonders after the angel fruit (WONDER_MODE 'gap' only)
+WONDER_BUILD_YEARS = 5       # a wonder built on demand takes about this many years (cost 180-450, a big city ~100 production a year)
 LEAF_SITES = 12              # Params Exploration.LeafPerYear (tuning group 1, 2026-11-12)
 PIECES = 2                   # Params FallenLeaf.AppeasementsPerSite
 CALL_LEAF_P = 0.5            # PLACEHOLDER: summoning altar calls one site a year once a civ has bishops
@@ -100,7 +101,18 @@ OUTER_GODS = 6
 OUTER_STRENGTH = 5.0         # PLACEHOLDER, in "angels"
 QUASI_STRENGTH = 4.0         # PLACEHOLDER, a quasi-god counts as this many angels
 
-GAZE_DEEP = 150              # PLACEHOLDER: the god picks the angel gazed the longest; at least this many years since gazed
+GAZE_DEEP = 0                # game (Sequence.cpp TickGodPick): an elder god picks its most-gazed angel at once; was 150 here
+# ---- condition chain to angels / quasi-gods / the gods era (tuning 2026-11-13: user asked for the chain before more code)
+ANGEL_REASON = 1500          # Sequences.csv Angel DivinityThreshold: reason capacity + the 2 perfect leaves' stored reason must reach it
+BISHOP_REASON = 800          # Sequences.csv Bishop
+ANGEL_DIV_YEARS = 20         # held divinity 800 -> 1500 while a bishop: serve 12 + gaze gift 20 + aura ~3 a year (Params DivinityFlow)
+WONDER_MODE = 'status'       # status: wonders come at WONDER_RATE into a random city, at most WONDER_CAP a civ (a4v/awg)
+                             # build: plus 'build one in the bishop's city' (Rules.cpp OrderWonderForAngel), only while the path has < 3
+                             # move: the bishop who only lacks a wonder moves to the civ's city with a free one
+WONDER_RATE = 0.007          # awg: about 1.4 wonders a big civ by year 300 (wonder stars from ~year 100)
+WONDER_FROM = 100
+WONDER_CAP = 2               # awh: years 300-500 almost none more (the path's last one rarely fits a bishop's city)
+ADAM_MODE = 'never'          # never: nobody clears Adam's site in the long runs (coverage AdamFreed never); angels: the old model rule
 NYAR_BLOCK = 0.6             # PLACEHOLDER: a possession aimed at the next quasi-god succeeds (the angel is killed or ruined)
 NYAR_BLOCK_EFFORT = 0.25     # the player watches (omniscience, the Embroidered Guard) and foils most of them
 WAR_ANGEL_DEATH = 0.01       # PLACEHOLDER: an angel of a civ at war dies this year
@@ -108,7 +120,7 @@ OLD_ONES = 6                 # civ 1..6 believe one Old One each; civ 0 is Yog (
 
 
 class Person:
-    __slots__ = ('civ', 'city', 'age', 'female', 'life', 'reason', 'bound', 'faith', 'rank', 'serve', 'gazed', 'alive', 'gaze_year')
+    __slots__ = ('civ', 'city', 'age', 'female', 'life', 'reason', 'bound', 'faith', 'rank', 'serve', 'gazed', 'alive', 'gaze_year', 'rank_year')
 
     def __init__(self, civ, city, age, female, life, reason, faith):
         self.civ = civ
@@ -124,6 +136,7 @@ class Person:
         self.gazed = False
         self.alive = True
         self.gaze_year = None
+        self.rank_year = None
 
 
 class City:
@@ -175,11 +188,13 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
     stock = [[0] * 6 for _ in civs]
     wonders = [0] * len(civs)
     wonder_next = [None] * len(civs)
+    wonder_cities = [[] for _ in civs]       # one entry per wonder: the city it stands in; an angel binds one
+    fruit_year = [[None] * 5 for _ in civs]
     last_settle = [-99] * len(civs)
     adam_on = True
     min_pool = (pool, 0)
     events = {'classical': None, 'steam': None, 'gods': None, 'first_believer': None, 'first_priest': None,
-              'first_bishop': None, 'first_angel': None, 'first_quasi': None, 'adam_freed': None, 'unsealed': None,
+              'first_bishop': None, 'first_angel': None, 'first_quasi': None, 'adam_freed': None, 'unsealed': None, 'wonders_300': None, 'wonders_500': None,
               'woke': None, 'woke_cause': None, 'elders_1000': None, 'nyar_blocks': None}
     rank_count = [[0] * 6 for _ in civs]
     peak = (0, 0)
@@ -308,13 +323,23 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
         for c in civs:
             research[c] += alive_by_civ[c] * RESEARCH_PER_POP * (1.0 + year / RESEARCH_GROWTH_YEARS) * (EFFORT_RESEARCH if (effort and c != 0) else 1.0)
             while fruits[c] < len(FRUIT_COST) and research[c] >= FRUIT_COST[fruits[c]]:
+                fruit_year[c][fruits[c]] = year
                 fruits[c] += 1
                 if fruits[c] == 4:
                     wonder_next[c] = year + WONDER_GAP // 2
         for c in civs:
-            if wonder_next[c] is not None and year >= wonder_next[c] and wonders[c] < 3:
+            if WONDER_MODE in ('status', 'build', 'move'):
+                if year >= WONDER_FROM and wonders[c] < WONDER_CAP and by_civ[c] and rng.random() < WONDER_RATE:
+                    wonders[c] += 1
+                    wonder_cities[c].append(rng.choice(by_civ[c]))
+            elif wonder_next[c] is not None and year >= wonder_next[c] and wonders[c] < 3:
                 wonders[c] += 1
+                wonder_cities[c].append(by_civ[c][0] if by_civ[c] else None)
                 wonder_next[c] = year + WONDER_GAP
+        if year == 300:
+            events['wonders_300'] = sum(wonders)
+        if year == 500:
+            events['wonders_500'] = sum(wonders)
 
         # ---- leaves: fixed sites a year, shared by civs that can scout (believer fruit); summoning altar later
         scouts = [c for c in civs if fruits[c] >= 1]
@@ -387,9 +412,26 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 if step == 4:
                     if c == 0 or elder[c] or god_reason[c] < SANITY_LINE:
                         continue
-                if step == 3 and wonders[c] <= path_rank[c][4]:
-                    continue
                 cands = [p for p in alive_people if p.rank == step and p.age >= ADULT]
+                if step == 2:
+                    cands = [p for p in cands if p.reason + p.bound + TIER_REASON[2] * 2 >= BISHOP_REASON]
+                if step == 3:
+                    cands = [p for p in cands if p.reason + p.bound + TIER_REASON[3] * 2 >= ANGEL_REASON and p.rank_year is not None and year - p.rank_year >= ANGEL_DIV_YEARS]
+                    bound_angels = path_rank[c][4] + path_rank[c][5]
+                    free_cities = wonder_cities[c][bound_angels:] if WONDER_MODE in ('status', 'build', 'move') else ([None] if wonders[c] > path_rank[c][4] else [])
+                    if WONDER_MODE in ('status', 'build'):
+                        here = [p for p in cands if p.city in free_cities]
+                        if not here and cands and WONDER_MODE == 'build' and wonders[c] < 3:
+                            if rng.random() < 1.0 / WONDER_BUILD_YEARS:   # a few years of production in the bishop's city
+                                wonders[c] += 1
+                                wonder_cities[c].append(cands[0].city)
+                            here = []
+                        cands = here
+                    elif WONDER_MODE == 'move':
+                        if not free_cities:
+                            cands = []
+                    elif not free_cities:
+                        cands = []
                 if step == 0:
                     cands = [p for p in cands if p.faith >= FAITH_LINE]
                 if step == 1:
@@ -409,6 +451,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 rank_count[c][step] -= 1
                 rank_count[c][step + 1] += 1
                 p.rank = step + 1
+                p.rank_year = year
                 new_life = LIFESPAN[step + 1]
                 p.life = None if new_life is None else max(p.life or 0, new_life)
                 if step == 4:
@@ -424,12 +467,13 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
             events['classical'] = year
         if events['steam'] is None and world_rank[4] + world_rank[5] >= 3:
             events['steam'] = year
-        if events['adam_freed'] is None and rank_count[0][4] >= 2:
+        if ADAM_MODE == 'angels' and events['adam_freed'] is None and rank_count[0][4] >= 2:
             events['adam_freed'] = year
         foreign_quasi = sum(rank_count[c][5] for c in civs if c != 0)
         if events['unsealed'] is None and events['adam_freed'] and foreign_quasi >= 1:
             events['unsealed'] = year
-        if events['gods'] is None and foreign_quasi + 1 + (1 if events['adam_freed'] else 0) >= 3:
+        # game (Era.cpp CountLiveQuasiGods): the protagonist counts once unsealed (Adam freed + another civ's quasi-god), Adam once freed
+        if events['gods'] is None and foreign_quasi + (1 if events['unsealed'] else 0) + (1 if events['adam_freed'] else 0) >= 3:
             events['gods'] = year
 
         # ---- war (rough) and Nyarlathotep
@@ -529,7 +573,13 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
             peak = (alive_total, year)
             stats['cover'] = sum(x.territory for x in cities) / LAND_TILES
 
+    ripe = lambda k: sorted(fruit_year[c][k] for c in civs if fruit_year[c][k] is not None)
+    events['fruit_angel_first'] = (ripe(3) or [None])[0]
+    events['fruit_quasi_first'] = (ripe(4) or [None])[0]
+    events['fruit_quasi_third'] = ripe(4)[2] if len(ripe(4)) >= 3 else None
     return {
+        'fruit_angel_first': events['fruit_angel_first'], 'fruit_quasi_first': events['fruit_quasi_first'], 'fruit_quasi_third': events['fruit_quasi_third'],
+        'wonders_300': events['wonders_300'], 'wonders_500': events['wonders_500'],
         'peak_pop': peak[0], 'peak_year': peak[1], 'cities': len(cities), 'cover': stats['cover'],
         'min_pool': min_pool[0], 'min_pool_year': min_pool[1], 'reason_needed': reason_total - min_pool[0] + SANITY_LINE,
         'elders': events.get('elders_1000', 0), 'elders_end': sum(1 for c in range(1, OLD_ONES + 1) if elder[c]), 'old_ones_reason': sorted(god_reason[1:]),
@@ -579,9 +629,13 @@ def main():
     ap.add_argument('--rpp-growth', type=float, default=RESEARCH_GROWTH_YEARS, help='research per person x (1 + year / this)')
     ap.add_argument('--gaze-dead', type=int, default=GAZE_DEAD, help='civs 1..K whose god never gazes (no working route)')
     ap.add_argument('--wonder-gap', type=int, default=WONDER_GAP, help='years between wonders of a civ after the angel fruit (tuning: build one when a bishop is ready for angel, about 5)')
+    ap.add_argument('--wonder-mode', default=WONDER_MODE, help='status | build | move | gap (the old every-WONDER_GAP rule)')
+    ap.add_argument('--adam', default=ADAM_MODE, help='never | angels')
+    ap.add_argument('--angel-reason', type=float, default=ANGEL_REASON)
+    ap.add_argument('--angel-div-years', type=int, default=ANGEL_DIV_YEARS)
     ap.add_argument('--base-only', action='store_true')
     a = ap.parse_args()
-    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry, 'GAZE_DEAD': a.gaze_dead, 'WONDER_GAP': a.wonder_gap, 'RESEARCH_GROWTH_YEARS': a.rpp_growth}
+    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry, 'GAZE_DEAD': a.gaze_dead, 'WONDER_GAP': a.wonder_gap, 'RESEARCH_GROWTH_YEARS': a.rpp_growth, 'WONDER_MODE': a.wonder_mode, 'ADAM_MODE': a.adam, 'ANGEL_REASON': a.angel_reason, 'ANGEL_DIV_YEARS': a.angel_div_years}
     for effort in (False, True):
         jobs = [(s, a.years, effort, a.leaves, a.reason, a.gaze) for s in range(1, a.seeds + 1)]
         if effort and a.base_only:
@@ -589,7 +643,7 @@ def main():
         with Pool(initializer=_set_globals, initargs=(over,)) as pool:
             rows = pool.map(_run, jobs)
         print(f'=== {"effort (player helps the Old Ones civs)" if effort else "base (left alone)"}: {a.seeds} seeds, leaves {a.leaves}/yr, reason {a.reason:.0f}')
-        for k in ['peak_pop', 'peak_year', 'cities', 'cover', 'first_believer', 'first_priest', 'first_bishop', 'classical',
+        for k in ['fruit_angel_first', 'fruit_quasi_first', 'fruit_quasi_third', 'wonders_300', 'wonders_500', 'peak_pop', 'peak_year', 'cities', 'cover', 'first_believer', 'first_priest', 'first_bishop', 'classical',
                   'first_angel', 'steam', 'adam_freed', 'first_quasi', 'unsealed', 'gods', 'elders', 'min_pool', 'min_pool_year', 'reason_needed',
                   'wars_per_civ_century', 'nyar_blocks', 'gold_ratio', 'div_ratio', 'treasury_ratio', 'woke']:
             print(f'  {k:22s} {summarize(rows, k)}')
