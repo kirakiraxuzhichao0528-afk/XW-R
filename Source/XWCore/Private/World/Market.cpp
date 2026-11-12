@@ -3,6 +3,7 @@
 // 三级交易的城与人两级：集市与私下买卖（第一版落地 L8c6b；规则见 Market.h）
 
 #include "World/Market.h"
+#include "World/Modifiers.h"
 
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
@@ -352,6 +353,11 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 	const float Value = ValueOf(World, C->Civilization, B->Civilization, Item);
 	if (Value <= 0.0f) { return -1.0f; }
 	float Markup = MarketP().Markup;
+	if (const FItemInstance* It = World.Items.Find(Item); It && Buyer != World.GetRulerOf(C->Civilization))   // 圣座专卖令：个人买装备更贵（王用国库买不算；内容审核第 5 批）
+	{
+		const FItemDef* Def = XWItems::FindDef(It->DefId);
+		if (Def && Def->Category == XWItems::GetEquipmentCategory()) { Markup += XWModifiers::Get(World, FModifierTarget::OfCity(City), TEXT("GearPricePct")).Percent / 100.0f; }
+	}
 	if (B->Civilization != C->Civilization)   // 外国人：关系值越低越贵
 	{
 		const float Opinion = B->Civilization.IsSet() ? XWDiplomacy::GetOpinion(World, C->Civilization, B->Civilization) : 0.0f;

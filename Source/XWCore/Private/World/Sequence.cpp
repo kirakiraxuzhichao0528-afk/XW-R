@@ -306,8 +306,9 @@ namespace
 		if (!P || P->IsMonster()) { return 0.0f; }
 		const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
 		const float Pray = P->MainGod.IsSet() ? Params.PrayCondense : 0.0f;   // 有主信的神：祈祷
-		return FMath::Max(0.0f, Pray + GetPostCondense(World, Handle) + GetCityAuraCondense(World, Handle, AuraCache)
-			+ XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f));
+		const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondensePct")).Percent;   // 独登绝顶：司祭以下变慢（内容审核第 5 批）
+		return FMath::Max(0.0f, (Pray + GetPostCondense(World, Handle) + GetCityAuraCondense(World, Handle, AuraCache)
+			+ XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f));
 	}
 }
 
@@ -584,6 +585,8 @@ void GetPromotionBonus(const FXWWorld& World, FPersonHandle Handle, const TArray
 	const float Mult = (1.0f + Params.OvertierBonusPerPiece * CountPromotionOvertier(World, Handle, Appeasements))
 		* FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionBonusPct")).Percent / 100.0f);   // 方略 · 人人可登的阶梯（5i）
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] *= Mult; }
+	OutRaw[(int32)EAttribute::Strength] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Strength"), 0.0f);   // 骑士学院设立令（内容审核第 5 批）
+	OutRaw[(int32)EAttribute::Agility] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Agility"), 0.0f);
 }
 
 EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,

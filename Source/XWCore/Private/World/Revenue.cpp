@@ -348,7 +348,7 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, Lord)))
 		{
 			// 多抽（内容审核第 2 批，用户 11-12 定甲）：照现有贪的公式多拿一份金币，记进这座城今年年账的「贪」（贪的人另记成他）；神性不贪
-			const float Skim = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(EYieldType::Gold)) * FMath::Clamp(GetGraftRate(World, Lord), 0.0f, 1.0f);
+			const float Skim = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(EYieldType::Gold)) * FMath::Clamp(GetGraftRate(World, Lord), 0.0f, 1.0f) * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSkimPct")).Percent / 100.0f);   // 土地均分令减半、土地自由令加倍（内容审核第 5 批）
 			if (Skim > 0.0f && XWHoldings::Get(World, Purse, EYieldType::Gold) >= Skim)
 			{
 				XWHoldings::Transfer(World, Purse, FHolder::OfPerson(Lord), EYieldType::Gold, Skim, TEXT("FiefSkim"));
@@ -359,7 +359,8 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 			}
 			for (const EYieldType Y : { EYieldType::Gold, EYieldType::Divinity })
 			{
-				const float Share = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
+				const float SharePct = Peer->SharePct + XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSharePct"), 0.0f);   // 土地自由令（内容审核第 5 批）
+				const float Share = SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
 				if (Share > 0.0f && XWHoldings::Get(World, Purse, Y) >= Share) { XWHoldings::Transfer(World, Purse, Y == EYieldType::Gold ? FHolder::OfPerson(Lord) : FHolder::AccountOf(Lord), Y, Share, TEXT("FiefShare")); }
 			}
 		}

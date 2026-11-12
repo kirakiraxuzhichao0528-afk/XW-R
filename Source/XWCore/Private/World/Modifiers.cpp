@@ -261,6 +261,40 @@ namespace
 	bool CheckTerrainName(FName Name) { ETerrainType T; return XWData::FindEnumByName(Name.ToString(), &GetTerrainId, T); }
 	bool CheckFeatureName(FName Name) { EFeatureType F; return XWData::FindEnumByName(Name.ToString(), &GetFeatureId, F); }
 
+	/** 低于这一阶（内容审核第 5 批：独登绝顶「司祭以下晋升变慢」） */
+	bool CondRankBelow(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(S.Person);
+		ESequenceRank Rank = ESequenceRank::Mortal;
+		return P && XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, Rank) && P->Rank < Rank;
+	}
+
+	/** 边城（内容审核第 5 批：开拓骑士团）：城中心这么多格内有别国的地（参数是格数） */
+	bool CondBorderCity(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		const FCity* City = World.GetCities().Find(S.City);
+		if (!City) { return false; }
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(City->CenterTile, FMath::Max(1, FCString::Atoi(*Name.ToString())), Disk);
+		for (int32 T : Disk)
+		{
+			if (!World.GetGrid().IsValidIndex(T)) { continue; }
+			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+			if (Owner && Owner->Civilization != City->Civilization) { return true; }
+		}
+		return false;
+	}
+
+	/** 新占的城（内容审核第 5 批：异族归化令）：攻下没满这么多年（参数是年数） */
+	bool CondCapturedWithin(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		const FCity* City = World.GetCities().Find(S.City);
+		if (!City || City->CapturedTurn == INDEX_NONE) { return false; }
+		const int32 Years = FMath::Max(1, FCString::Atoi(*Name.ToString()));
+		return World.GetCurrentTurn() - City->CapturedTurn <= Years * FMath::Max(1, World.AgingParams.TurnsPerYear);
+	}
+	bool CheckCount(FName Name) { return FCString::Atoi(*Name.ToString()) > 0; }
+
 	FXWModifierConditionRegistrar GCapital(TEXT("Capital"), &CondCapital, RCity, false);
 	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true, &CheckBuildingName);
 	FXWModifierConditionRegistrar GWater(TEXT("Water"), &CondWater, RCity, false);
@@ -268,6 +302,9 @@ namespace
 	FXWModifierConditionRegistrar GFaith(TEXT("Faith"), &CondFaith, RPerson | RCity | RCiv, true);
 	FXWModifierConditionRegistrar GRank(TEXT("RankAtLeast"), &CondRankAtLeast, RPerson, true, &CheckRankName);
 	FXWModifierConditionRegistrar GOutside(TEXT("OutsideBorders"), &CondOutsideBorders, RPerson, false);
+	FXWModifierConditionRegistrar GRankBelow(TEXT("RankBelow"), &CondRankBelow, RPerson, true, &CheckRankName);
+	FXWModifierConditionRegistrar GBorderCity(TEXT("BorderCity"), &CondBorderCity, RCity, true, &CheckCount);
+	FXWModifierConditionRegistrar GCapturedWithin(TEXT("CapturedWithin"), &CondCapturedWithin, RCity, true, &CheckCount);
 	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName, &TileTerrain);
 	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName, &TileFeature);
 	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河（3d-3b）

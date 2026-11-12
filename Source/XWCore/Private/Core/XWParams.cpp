@@ -123,6 +123,8 @@ namespace
 
 	void Visit(FRegimeParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("InheritDropHatred"), P.InheritDropHatred);   // 内容审核第 5 批
+		V.Field(TEXT("NewCityYears"), P.NewCityYears);
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
 		V.Field(TEXT("AbdicateHeirYears"), P.AbdicateHeirYears);
 		V.Field(TEXT("ConsulTermYears"), P.ConsulTermYears);
@@ -764,6 +766,8 @@ namespace
 		V.Field(TEXT("EvaluateYears"), P.EvaluateYears);
 		V.Field(TEXT("EvaluateUpScore"), P.EvaluateUpScore);
 		V.Field(TEXT("EvaluateFailPenalty"), P.EvaluateFailPenalty);
+		V.Field(TEXT("GuiltFear"), P.GuiltFear);   // 内容审核第 5 批
+		V.Field(TEXT("GuiltHatred"), P.GuiltHatred);
 		V.Field(TEXT("EvaluateDemoteHatred"), P.EvaluateDemoteHatred);
 		V.Field(TEXT("TrialGrudgeLine"), P.TrialGrudgeLine);
 		V.Field(TEXT("ReliefYears"), P.ReliefYears);

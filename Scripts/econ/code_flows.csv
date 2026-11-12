@@ -76,6 +76,7 @@ XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Reward,Reward
 XWCore/Private/World/EdictActions.cpp,XWHoldings::Transfer,Subsidy,Subsidy
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,?,
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Contempt,PermitMarriage
+XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Fear,GuiltByAssociation
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Fear,ReleaseHostage
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,Mediated
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,MoveFief
@@ -86,6 +87,8 @@ XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Gratitude,SpareKept
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,EdictExposed
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,EdictForced
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,EdictPressure
+XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,Evaluated
+XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,GuiltByAssociation
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,Hatred
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Hatred,RestBroken
 XWCore/Private/World/EdictActions.cpp,XWNetwork::Add,Love,Honeytrap
@@ -150,6 +153,7 @@ XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,CapitalGovernor,CapitalGov
 XWCore/Private/World/Governor.cpp,XWNetwork::SetLabel,CapitalLost,CapitalLost
 XWCore/Private/World/Improving.cpp,XWHoldings::Spend,Improve,Improve
 XWCore/Private/World/Institutions.cpp,XWNetwork::SetLabel,?,
+XWCore/Private/World/Institutions.cpp,XWNetwork::SetLabel,DutyTakenOver,DutyTakenOver
 XWCore/Private/World/Interests.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::SetValue,?,
@@ -200,6 +204,7 @@ XWCore/Private/World/Offices.cpp,XWNetwork::Add,Affection,Affection
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Contempt,CityLost
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Gratitude,FiefPartition
 XWCore/Private/World/Offices.cpp,XWNetwork::Add,Hatred,Hatred
+XWCore/Private/World/Offices.cpp,XWNetwork::Add,Hatred,InheritDrop
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Offices.cpp,XWNetwork::AddCount,FirstOffice,FirstOffice
 XWCore/Private/World/Offices.cpp,XWNetwork::SetLabel,?,

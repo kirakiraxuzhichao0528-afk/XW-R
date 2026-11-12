@@ -102,3 +102,22 @@ FloodGuard,Tile,Flag
 DroughtGuard,Tile,Max
 FireSpreadBlock,Tile,Max
 FireChancePct,Tile,Percent
+# 内容审核第 5 批（国策效果，用户 11-12）
+InspectFiefFirst,Civ,Flat
+FiefSkimPct,City,Percent
+FiefSharePct,City,Flat
+GearPricePct,City,Percent
+CandidateHeirBonus,Civ,Flat
+CandidateCommonerBonus,Civ,Flat
+CandidateAbilityPct,Civ,Percent
+PeerObedience,Person,Flat
+PromotionAttr.Strength,Person,Flat
+PromotionAttr.Agility,Person,Flat
+OverduePenalty,Civ,Flat
+NoHeirOnCaptured,Civ,Flat
+AidGoldPct,Civ,Percent
+InheritRankDrop,Civ,Flat
+UpkeepPct,Person,Percent
+ImpeachLinePct,Civ,Percent
+GuiltByAssociation,Civ,Flat
+DivinityCondensePct,Person,Percent

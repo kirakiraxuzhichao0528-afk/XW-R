@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Memorials.h"
+#include "World/Modifiers.h"
 #include "World/Institutions.h"
 #include "Algo/StableSort.h"
 #include "World/Commands.h"
@@ -457,6 +458,10 @@ namespace
 		Cities.RemoveAll([&World](FCityHandle C) { const FCity* X = World.GetCities().Find(C); return !X || X->bIsCapital; });
 		auto GraftOf = [&World](FCityHandle C) { const FCityRevenue* L = XWRevenue::Find(World, C); return L ? L->LastGraft.Get(EYieldType::Gold) : 0.0f; };
 		Algo::StableSortBy(Cities, [&GraftOf](FCityHandle C) { return -GraftOf(C); });
+		if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InspectFiefFirst"), 0.0f) > 0.0f)   // 按田奉纳令：封地先查（内容审核第 5 批）
+		{
+			Algo::StableSortBy(Cities, [&World](FCityHandle C) { return XWOffices::GetFiefLord(World, C).IsSet() ? 0 : 1; });
+		}
 		for (int32 I = 0; I < FMath::Min(Count, Cities.Num()); ++I) { Inspect(World, Civ, Cities[I], Doer); }
 	}
 
@@ -2161,7 +2166,7 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 		{
 			if (A == B) { continue; }
 			const float Grudge = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B));   // 怨恨并进恨（2.0 落地 B4-4）
-			const float Line = P.ImpeachGrudge - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截（L8c6-7）
+			const float Line = P.ImpeachGrudge * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("ImpeachLinePct")).Percent / 100.0f) - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截（L8c6-7）
 			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
 			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
 			FDraft D;

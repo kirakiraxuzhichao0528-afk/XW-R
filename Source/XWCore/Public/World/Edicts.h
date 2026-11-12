@@ -327,6 +327,9 @@ struct FEdictParams
 	float EvaluateYears = 10.0f;
 	float EvaluateUpScore = 6.0f;
 	float EvaluateFailPenalty = 2.0f;
+	/** 一族连罪制（内容审核第 5 批）：有人被判罪时家里的成年人对王怕、恨各加多少（占位） */
+	float GuiltFear = 5.0f;
+	float GuiltHatred = 5.0f;
 	/** 教区署每年考绩（内容审核第 4 批）：被降一品的人对主事恨加多少（占位） */
 	float EvaluateDemoteHatred = 5.0f;
 	/** 戒律署审案：主事对他的恨到这么多就判重一档（续关一年，占位） */

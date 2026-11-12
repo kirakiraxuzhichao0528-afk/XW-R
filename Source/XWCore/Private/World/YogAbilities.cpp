@@ -289,7 +289,6 @@ bool HasSubjectAt(const FXWWorld& World, int32 Tile)
 namespace { XWYogAbilities::FPowerListener& PowerListener() { static XWYogAbilities::FPowerListener L = nullptr; return L; } }
 
 void SetPowerListener(FPowerListener Listener) { PowerListener() = Listener; }
-void NotifyPower(FXWWorld& World, FName Power) { if (PowerListener()) { PowerListener()(World, Power); } }
 
 FHolder PurseOf(const FXWWorld& World, FPersonHandle Person)
 {

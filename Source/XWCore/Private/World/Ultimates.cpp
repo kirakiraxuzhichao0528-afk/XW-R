@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Ultimates.h"
-#include "World/YogAbilities.h"
 #include "World/GodKingdom.h"
 #include "World/Holdings.h"
 
@@ -371,6 +370,10 @@ EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, i
 	return EUltimateResult::Ok;
 }
 
+namespace { XWUltimates::FCastListener& CastListener() { static XWUltimates::FCastListener L = nullptr; return L; } }
+
+void SetCastListener(FCastListener Listener) { CastListener() = Listener; }
+
 EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target)
 {
 	const EUltimateResult R = Check(World, Caster, Tile, Target);
@@ -380,7 +383,7 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库（用户 11-11；原来扣身上的神性上限）
 	XWGodKingdom::SyncOne(World, Caster);   // 神国：神性跟着少
 	X = World.GetEntities().FindPerson(Caster);
-	if (X->bProtagonist) { XWYogAbilities::NotifyPower(World, TEXT("GateOfAll")); X = World.GetEntities().FindPerson(Caster); }   // 神谕「万门归一」（内容审核第 3 批）
+	if (CastListener()) { CastListener()(World, Caster); X = World.GetEntities().FindPerson(Caster); }   // 神谕「万门归一」（内容审核第 3 批）
 	if (D.bMythic) { X->bMythicFormActive = true; World.Ultimates.Mythic.AddUnique(Caster); }
 	const FCivilizationHandle Civ = X->Civilization;
 	const FString Name = X->Name;

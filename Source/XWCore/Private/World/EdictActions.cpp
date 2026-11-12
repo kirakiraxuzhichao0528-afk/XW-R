@@ -596,6 +596,37 @@ namespace
 		}
 	} GDutyRegistrarK4Edicts;
 
+	/**
+	 * 国策的两条（内容审核第 5 批）：一族连罪制——下狱、处死、罢官的人，家里的成年人对王怕 +、恨 +，一起罚俸一年；
+	 * 勤务考核制——差事过了期限没办成，承办的人罚俸一年
+	 */
+	void OnPolicyEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind == EWorldEventKind::EdictIssued && (Event.Id == TEXT("Imprison") || Event.Id == TEXT("Execute") || Event.Id == TEXT("Dismiss")) && Event.Person.IsSet()
+			&& XWModifiers::Apply(World, FModifierTarget::OfCiv(Event.Civ), TEXT("GuiltByAssociation"), 0.0f) > 0.0f)
+		{
+			const FPersonHandle King = World.GetRulerOf(Event.Civ);
+			TArray<FPersonHandle> Kin;
+			XWFamily::GetFamilyMembers(World, XWFamily::GetFamily(World, Event.Person), Kin);
+			for (FPersonHandle H : Kin)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || H == Event.Person || H == King || P->Civilization != Event.Civ || !XWLifeStage::IsAdult(*P)) { continue; }
+				XWNetwork::Add(World, FNetNode::Of(H), TEXT("Fear"), FNetNode::Of(King), Params().GuiltFear, TEXT("GuiltByAssociation"));
+				XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King), Params().GuiltHatred, TEXT("GuiltByAssociation"));
+				if (!XWRevenue::IsDocked(World, H)) { XWRevenue::DockPay(World, H); }
+			}
+		}
+		else if (Event.Kind == EWorldEventKind::ErrandEnded && Event.Amount < 0.0f)
+		{
+			const FErrand* E = World.Errands.List.FindByPredicate([&Event](const FErrand& X) { return X.Id == Event.Count; });
+			const FPerson* Leader = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+			if (!E || !Leader || E->Status != EErrandStatus::Failed || World.GetCurrentTurn() < E->Deadline) { return; }   // 只认到期没办成的
+			if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Leader->Civilization), TEXT("OverduePenalty"), 0.0f) > 0.0f && !XWRevenue::IsDocked(World, E->Leader)) { XWRevenue::DockPay(World, E->Leader); }
+		}
+	}
+	FXWEventListenerRegistrar GPolicyEvents(&OnPolicyEvent, nullptr);
+
 	// --- 新敕令：对象检查 --------------------------------------------------------
 
 	FCommandResult CheckTarget(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)

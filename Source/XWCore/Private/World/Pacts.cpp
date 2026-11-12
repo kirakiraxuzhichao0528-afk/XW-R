@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Pacts.h"
+#include "World/Modifiers.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -46,6 +47,12 @@ namespace
 	const FName VassalKind(TEXT("VassalOf"));
 	const FName EmbargoKind(TEXT("Embargo"));
 	const FName MarriedFromKind(TEXT("MarriedFrom"));
+
+	/** 援助别国的金币：附庸册封制下给得更多（内容审核第 5 批） */
+	float AidGold(const FXWWorld& World, FCivilizationHandle Civ, float Amount)
+	{
+		return Amount * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("AidGoldPct")).Percent / 100.0f);
+	}
 
 	// --- 战争目标表（`WarGoals.csv`，2.0 落地 B8-7）---
 	TArray<FWarGoalDef>& GoalDefs() { static TArray<FWarGoalDef> A; return A; }
@@ -739,7 +746,7 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 	if (Id == TEXT("Aid"))
 	{
 		if (State == EDiplomaticState::War || (C.Amount <= 0.0f && !C.Item.IsSet())) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
-		if (C.Amount > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
+		if (C.Amount > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < AidGold(World, Civ, C.Amount)) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
 		if (C.Item.IsSet() && !XWDiplomacy::CanTradeItem(World, C.Item, Civ)) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
 		return PactOk();
 	}
@@ -861,7 +868,7 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 	else if (Id == TEXT("Aid"))
 	{
 		float Value = 0.0f;
-		if (C.Amount > 0.0f) { XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::Treasury(T), EYieldType::Gold, C.Amount, TEXT("Aid")); Value += C.Amount; }
+		if (C.Amount > 0.0f) { const float Gold = AidGold(World, Civ, C.Amount); XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::Treasury(T), EYieldType::Gold, Gold, TEXT("Aid")); Value += Gold; }   // 附庸册封制：给得更多（内容审核第 5 批）
 		if (C.Item.IsSet())
 		{
 			FDealItem Item;

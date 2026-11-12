@@ -70,6 +70,9 @@ namespace XWUltimates
 	XWCORE_API EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
 	/** 放：扣神性上限、按顺序做原子操作、全世界记怨、编年史 */
 	XWCORE_API EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
+	/** 放了一次大招时通知（神谕「万门归一」登记它，内容审核第 3 批；大招不往神谕调） */
+	using FCastListener = void (*)(FXWWorld& World, FPersonHandle Caster);
+	XWCORE_API void SetCastListener(FCastListener Listener);
 
 	/** 每年：去年开的神话形态关掉；别国的准神照性格判一次要不要放（B9-8） */
 	XWCORE_API void TickYear(FXWWorld& World);

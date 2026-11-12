@@ -88,6 +88,7 @@ FWillParts GetWillParts(const FXWWorld& World, FPersonHandle Who, FCivilizationH
 	const FKingRegard R = GetRegard(World, Who, King);
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 	W.Grace = R.Grace;
+	W.Grace += XWModifiers::Apply(World, FModifierTarget::OfPerson(Who), TEXT("PeerObedience"), 0.0f);   // 世袭荫庇制：有爵的人更听令（条件 Peer，内容审核第 5 批）
 	W.Dread = Pa.WillDread * R.Dread;
 	W.Hate = R.Hate;
 	W.Legitimacy = Pa.WillLegitimacy * (GetLegitimacy(World, Civ) - 50.0f);

@@ -17,6 +17,7 @@
 #include "World/Institutions.h"
 #include "World/Kin.h"
 #include "World/Modifiers.h"
+#include "World/Family.h"
 #include "World/Network.h"
 #include "World/Policies.h"
 #include "World/Regime.h"
@@ -421,11 +422,16 @@ namespace
 		const FNetNode Org = FNetNode::OfOrganization(Fief);
 		Dismiss(World, Heir, TEXT("Inherited"));
 		XWNetwork::SetLabel(World, FNetNode::Of(Heir), FiefLordKind, Org, true, TEXT("Inherited"));
-		if (const int32 Rank = XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, PeerRankCounter); Rank > XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter))   // 爵随封地承袭（2.0 落地 B7-5）
+		const int32 Drop = FMath::Max(0, FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InheritRankDrop"), 0.0f)));   // 降等袭爵制（内容审核第 5 批）：一代降一等，每次袭爵继承的人记王一笔
+		if (Drop > 0) { XWNetwork::Add(World, FNetNode::Of(Heir), TEXT("Hatred"), FNetNode::Of(World.GetRulerOf(Civ)), XWParams::Get<FRegimeParams>().InheritDropHatred, TEXT("InheritDrop")); }
+		if (const int32 Rank = XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, PeerRankCounter) - Drop; Rank > XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter))   // 爵随封地承袭（2.0 落地 B7-5）
 		{
 			XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, PeerRankCounter, Rank - XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter));
 		}
-		if (XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, HereditaryCounter) > 0 && XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, HereditaryCounter) <= 0) { XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, HereditaryCounter, 1); }   // 世袭照旧（袭爵与封地上限，用户 11-11）
+		const FCity* SeatCity = World.GetCities().Find(Seat);
+		const bool bNewCity = SeatCity && SeatCity->CapturedTurn != INDEX_NONE && World.GetCurrentTurn() - SeatCity->CapturedTurn <= XWParams::Get<FRegimeParams>().NewCityYears * FMath::Max(1, World.AgingParams.TurnsPerYear);
+		const bool bNoHeir = bNewCity && XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("NoHeirOnCaptured"), 0.0f) > 0.0f;   // 异族归化令：新占的城不许世袭（内容审核第 5 批）
+		if (!bNoHeir && XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, HereditaryCounter) > 0 && XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, HereditaryCounter) <= 0) { XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, HereditaryCounter, 1); }   // 世袭照旧（袭爵与封地上限，用户 11-11）
 		if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("FiefPartition"), 0.0f) > 0.0f) { PartitionFief(World, Fief, Dead, Heir, Seat); }   // 诸子分封（国策）
 		MoveInto(World, Heir, Seat, Civ, TEXT("Inherited"));
 	}
@@ -684,6 +690,13 @@ namespace
 
 bool HasOfficialRoom(const FXWWorld& World, FCivilizationHandle Civ) { return OfficialRoom(World, Civ) > 0; }
 
+namespace
+{
+	/** 效果条件「有爵」（内容审核第 5 批：世袭荫庇制的听令；听令不往官职调） */
+	bool CondPeer(const FXWWorld& World, const FModifierTarget& S, FName) { return GetPeerRank(World, S.Person) > 0; }
+	FXWModifierConditionRegistrar GPeerCondition(TEXT("Peer"), &CondPeer, ModifierRangeBit(EModifierScope::Person), false);
+}
+
 FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker)
 {
 	const FCity* Cap = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
@@ -696,7 +709,17 @@ FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, cons
 			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P)) { continue; }
 		Cands.Add(H);
 	}
-	return PickBest(World, Cands, [&World, Picker, &Office](FPersonHandle X, const FPerson& P) { return Opinion(World, Picker, X) + Fit(P, Office); }, [](const FPerson& P) { return IntStr(P); });
+	// 国策（内容审核第 5 批）：登用试炼制寒门加分；世袭荫庇制有爵人家的子弟加分、能力看得轻
+	const FModifierTarget CivT = FModifierTarget::OfCiv(Civ);
+	const float HeirBonus = XWModifiers::Apply(World, CivT, TEXT("CandidateHeirBonus"), 0.0f);
+	const float CommonerBonus = XWModifiers::Apply(World, CivT, TEXT("CandidateCommonerBonus"), 0.0f);
+	const float FitMult = FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, CivT, TEXT("CandidateAbilityPct")).Percent / 100.0f);
+	return PickBest(World, Cands, [&World, Picker, &Office, HeirBonus, CommonerBonus, FitMult](FPersonHandle X, const FPerson& P)
+	{
+		const FPersonHandle Parent = XWFamily::GetLineParent(World, X);
+		const bool bPeerKid = Parent.IsSet() && GetPeerRank(World, Parent) > 0;
+		return Opinion(World, Picker, X) + Fit(P, Office) * FitMult + (bPeerKid ? HeirBonus : CommonerBonus);
+	}, [](const FPerson& P) { return IntStr(P); });
 }
 
 bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office)

@@ -396,6 +396,7 @@
 | `Data/Offices.csv` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `Data/OracleArcana.csv` | [YOG.Oracles](GODS/神谕.md) |
 | `Data/OracleItems.csv` | [YOG.Oracles](GODS/神谕.md) |
+| `Data/OracleRewards.csv` | [YOG.Oracles](GODS/神谕.md) |
 | `Data/OuterGodsBeyond.csv` | [YOG.OuterGods](GODS/外神.md) |
 | `Data/Palettes.csv` | [BASE.Person](SOCIETY/人.md) |
 | `Data/PantheonRelations.csv` | [YOG.Gods](GODS/神.md) |

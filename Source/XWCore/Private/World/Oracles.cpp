@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "World/Ultimates.h"
 #include "World/SkillResearch.h"
 #include "World/PersonaTags.h"
 #include "World/Network.h"
@@ -559,6 +560,9 @@ namespace
 	}
 	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
 	struct FOraclePowerRegistrar { FOraclePowerRegistrar() { XWYogAbilities::SetPowerListener(&XWOracles::OnPowerUsed); } } GOraclePower;   // 用了权能（C2）
+	/** 主角放大招就是「万门归一」（内容审核第 3 批） */
+	void OnUltimateCast(FXWWorld& World, FPersonHandle Caster) { if (Caster == World.GetProtagonist()) { XWOracles::OnPowerUsed(World, TEXT("GateOfAll")); } }
+	struct FOracleCastRegistrar { FOracleCastRegistrar() { XWUltimates::SetCastListener(&OnUltimateCast); } } GOracleCast;
 
 }
 

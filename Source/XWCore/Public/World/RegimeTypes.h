@@ -114,6 +114,10 @@ struct FCivilizationRegimes
 /** 体制的数值（`Params.csv` 的 Regime 段） */
 struct FRegimeParams
 {
+	/** 降等袭爵制（内容审核第 5 批）：每次袭爵继承的人对王恨加多少（占位） */
+	float InheritDropHatred = 5.0f;
+	/** 「新占的城」算几年（异族归化令不许世袭；占位） */
+	int32 NewCityYears = 20;
 	/** 禅让：君王到这个岁数、而且储君当满 AbdicateHeirYears 年，就让位（5g 用户定 60 / 3） */
 	int32 AbdicateAge;
 	int32 AbdicateHeirYears;
