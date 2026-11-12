@@ -983,3 +983,6 @@ Enum.ECommandVerb.YogLook,この者を見る
 Enum.ECommandVerb.EndCourt,臨世を終える
 Enum.EWorldEventKind.FiefVacant,封地の襲爵待ち
 Enum.ECommandVerb.Talk,群議
+Enum.EWorldEventKind.AdamFreed,アダム救出
+Enum.EWorldEventKind.CityPacified,攻略した都市への令
+Enum.EWorldEventKind.DutyTakenOver,機関の引き継ぎ

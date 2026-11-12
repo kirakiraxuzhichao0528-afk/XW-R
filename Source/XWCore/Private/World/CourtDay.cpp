@@ -8,6 +8,7 @@
 #include "World/Oracles.h"
 #include "World/Institutions.h"
 #include "World/YogStart.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
 namespace XWCourtDay
@@ -160,3 +161,24 @@ void Finish(FXWWorld& World)
 }
 
 } // namespace XWCourtDay
+
+namespace
+{
+	/** 神谕的「段」办不办得到：这一国有没有这一段（内容审核第 3 批；神谕 L3 不往上调临世 L5，由这里登记） */
+	bool HasSegment(const FXWWorld& World, FCivilizationHandle Civ, FName Segment)
+	{
+		TArray<const FCourtSegmentDef*> Segs;
+		XWCourtDay::GetSegments(World, Civ, Segs);
+		return Segs.ContainsByPredicate([Segment](const FCourtSegmentDef* S) { return S && S->Id == Segment; });
+	}
+
+	/** 临世里下了一道敕令：算在这一段做了决定（密令那一段就靠它） */
+	void OnCourtEdict(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::EdictIssued || Event.Civ != XWYogStart::FindYogCivilization(World)) { return; }
+		if (const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World)) { XWOracles::OnSegmentDone(World, Seg->Id); }
+	}
+
+	struct FOracleSegmentRegistrar { FOracleSegmentRegistrar() { XWOracles::SetSegmentChecker(&HasSegment); } } GOracleSegment;
+	FXWEventListenerRegistrar GCourtEdictListen(&OnCourtEdict, nullptr);
+}

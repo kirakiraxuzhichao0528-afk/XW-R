@@ -94,9 +94,10 @@ namespace
 
 	/** 发一条敕令的世界事件 */
 	void Note(FXWWorld& World, EWorldEventKind Kind, FCivilizationHandle Civ, FName Id, FPersonHandle Person, FPersonHandle Other = FPersonHandle(),
-		FCivilizationHandle OtherCiv = FCivilizationHandle(), FCityHandle City = FCityHandle(), int32 Count = 0, float Amount = 0.0f)
+		FCivilizationHandle OtherCiv = FCivilizationHandle(), FCityHandle City = FCityHandle(), int32 Count = 0, float Amount = 0.0f, FName Detail = NAME_None)
 	{
 		FWorldEvent E;
+		E.Detail = Detail;
 		E.Kind = Kind;
 		E.Civ = Civ;
 		E.Id = Id;
@@ -107,6 +108,20 @@ namespace
 		E.Count = Count;
 		E.Amount = Amount;
 		XWEvents::Note(World, MoveTemp(E));
+	}
+
+	/** 敕令的细目（内容审核第 3 批，用户 11-12 定甲）：任官是被换下的人那个官职（总督先认）；宣战是战争目标（`Ids[0]`，`WarGoals.csv`）；别的空着 */
+	FName DetailOf(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
+	{
+		if (Def.Verb == ECommandVerb::ReplaceOfficer && C.People.Num() > 0)
+		{
+			TArray<const FOfficeDef*> Offices;
+			XWOffices::GetOffices(World, C.People[0], Offices);
+			for (const FOfficeDef* O : Offices) { if (O && O->Line == EOfficeLine::Governor) { return O->Id; } }
+			return Offices.Num() > 0 && Offices[0] ? Offices[0]->Id : NAME_None;
+		}
+		if (Def.Id == TEXT("DeclareWar") && C.Ids.Num() > 0) { return C.Ids[0]; }
+		return NAME_None;
 	}
 
 	/** 对两个人下的敕令（成全与拆散，第一版落地 L6）：Target 是一个，People[0] 是另一个 */
@@ -245,7 +260,7 @@ namespace
 		FCivilizationHandle OtherCiv;
 		FCityHandle City;
 		Subjects(World, Def, C, Person, Other, OtherCiv, City);
-		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, (int32)GetSuit(World, Def), GetPips(Def));   // 是哪张小阿卡纳（神谕记点读它，L8c5t）
+		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, (int32)GetSuit(World, Def), GetPips(Def), DetailOf(World, Def, C));   // 是哪张小阿卡纳（神谕记点读它，L8c5t）；细目（内容审核第 3 批）
 	}
 
 	/** 办成：发「敕令办成」（人际按 `EdictDone.<敕令>` 写情感） */
@@ -507,7 +522,7 @@ namespace
 				const FItemInstance* It = World.Items.Find(C.Item);
 				const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
 				const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
-				const bool bGiftable = ItemDef && (ItemDef->Category == XWItems::GetAppeasementCategory() || ItemDef->Category == XWItems::GetEquipmentCategory());
+				const bool bGiftable = ItemDef && (ItemDef->Category == XWItems::GetAppeasementCategory() || ItemDef->Category == XWItems::GetEquipmentCategory() || ItemDef->Tags.Contains(FName(TEXT("Giftable"))));   // 神谕的新道具（内容审核第 3 批）带 Giftable
 				if (!bGiftable || !(It->Where == FItemLocation::InCity(Capital))) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
 			}
 			if (Id == TEXT("DockPay") && XWRevenue::GetSalary(World, C.Target) <= 0.0f) { return Fail(TEXT("NoSalary"), TEXT("Command.EdictNoSalary")); }   // 罚俸（L4-5）：他领着俸

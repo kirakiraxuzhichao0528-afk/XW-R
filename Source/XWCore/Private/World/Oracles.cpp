@@ -1,6 +1,14 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "World/SkillResearch.h"
+#include "World/PersonaTags.h"
+#include "World/Network.h"
+#include "World/Loyalty.h"
+#include "World/Crafting.h"
+#include "World/AppeasementRoll.h"
+#include "World/AppeasementKinds.h"
+#include "World/Adam.h"
 #include "World/YogAbilities.h"
 #include "Core/XWData.h"
 #include "World/Era.h"
@@ -356,6 +364,131 @@ namespace
 		return false;
 	}
 
+	// --- 内容审核第 3 批（2026-11-12，用户 11-12 定；方案 Plans/方案草稿/内容审核/批3-神谕.md）------------------
+
+	XWOracles::FSegmentChecker& SegmentChecker() { static XWOracles::FSegmentChecker F = nullptr; return F; }
+
+	/** 指派专人的四件事（第 1 批；「托管给机构」办不办得到看有没有人担着） */
+	const FName AssignedDuties[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")) };
+
+	const FName StableLeafId(TEXT("Oracle.StableLeaf"));
+	const FName RerollId(TEXT("Oracle.Reroll"));
+	const FName GrowthId(TEXT("Oracle.Growth"));
+
+	/** 三种新道具（道具第 6 类）：洗词条、稳定的理性之叶、四维成长；都进首都库，赏赐（GrantAppeasement）给人 */
+	void AppendOracleItems(TArray<FItemDef>& Out)
+	{
+		auto Add = [&Out](FName Id, const TCHAR* Key, FName Category)
+		{
+			FItemDef& Def = Out.AddDefaulted_GetRef();
+			Def.Id = Id;
+			Def.DisplayName = XWText::Str(Key);
+			Def.Category = Category;
+			Def.Tags.Add(FName(TEXT("Giftable")));
+			Def.bStorable = true;
+			Def.bDroppable = true;
+			Def.SlotCost = 1;
+		};
+		Add(RerollId, TEXT("Item.OracleReroll"), FName(TEXT("OracleGift")));
+		Add(StableLeafId, TEXT("Item.OracleStableLeaf"), FName(TEXT("StableLeaf")));   // 稳定的：凝固的理性留在物上（守恒），晋升时不吃掉
+		Add(GrowthId, TEXT("Item.OracleGrowth"), FName(TEXT("OracleGift")));
+	}
+
+	bool DescribeOracleItem(const FXWWorld& World, const FItemInstance& Item, const FItemDef& Def, FString& Out)
+	{
+		(void)World;
+		if (Def.Id != GrowthId) { return false; }
+		EAttribute A = EAttribute::Strength;
+		XWData::FindEnumByName(Item.Subject.ToString(), &GetAttributeId, A);
+		Out = XWText::Fmt(TEXT("Item.OracleGrowth.Of"), TEXT("Attr"), FText::FromString(GetAttributeName(A)));
+		return true;
+	}
+	FXWItemKindRegistrar GOracleItems(6, &AppendOracleItems, &DescribeOracleItem);
+
+	/** 赏赐给人时当场生效（用户 11-12 定甲）：洗词条重抽、四维成长加成长，道具用掉；稳定的理性之叶就是带着用 */
+	void OnGiftItem(FXWWorld& World, const FXWCommand& C)
+	{
+		const FItemInstance* It = World.Items.Find(C.Item);
+		if (!It || !(It->Where == FItemLocation::HeldBy(C.Target))) { return; }
+		if (It->DefId == RerollId) { XWPersonaTags::Reroll(World, C.Target); XWItems::Destroy(World, C.Item); }
+		else if (It->DefId == GrowthId)
+		{
+			EAttribute A = EAttribute::Strength;
+			XWData::FindEnumByName(It->Subject.ToString(), &GetAttributeId, A);
+			if (FPerson* P = World.GetEntities().FindPerson(C.Target)) { P->Attributes.Growth[(int32)A] += Params().GrowthGift; }
+			XWItems::Destroy(World, C.Item);
+		}
+	}
+	struct FGiftHook { FGiftHook() { XWEdicts::SetAfterExecute(TEXT("GrantAppeasement"), &OnGiftItem); } } GOracleGiftHook;
+
+	/** 奖池（`OracleRewards.csv`）：一行一种，按时代四列权重 */
+	struct FOracleRewardDef { FName Id; float Weight[4] = { 0.0f, 0.0f, 0.0f, 0.0f }; };
+	TArray<FOracleRewardDef>& RewardRows() { static TArray<FOracleRewardDef> A; return A; }
+	bool& RewardsLoaded() { static bool b = false; return b; }
+	void LoadRewards(TArray<FString>& OutErrors)
+	{
+		TArray<FOracleRewardDef> Out;
+		FXWCsvTable T;
+		static const TSet<FName> Known = { TEXT("Leaf"), TEXT("Gear"), TEXT("SkillCopy"), TEXT("Reroll"), TEXT("StableLeaf"), TEXT("Growth") };
+		if (XWData::LoadCsv(TEXT("OracleRewards.csv"), { TEXT("Id"), TEXT("Ancient"), TEXT("Classical"), TEXT("Steam"), TEXT("Gods") }, T, OutErrors))
+		{
+			const TCHAR* Cols[] = { TEXT("Ancient"), TEXT("Classical"), TEXT("Steam"), TEXT("Gods") };
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FOracleRewardDef& D = Out.AddDefaulted_GetRef();
+				D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+				if (!Known.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" must be Leaf, Gear, SkillCopy, Reroll, StableLeaf or Growth")); }
+				for (int32 E = 0; E < 4; ++E) { D.Weight[E] = FMath::Max(0.0f, FCString::Atof(*T.Get(Row, T.FindColumn(Cols[E])))); }
+			}
+		}
+		RewardRows() = MoveTemp(Out);
+		RewardsLoaded() = true;
+	}
+	FXWDataTableRegistrar GOracleRewards(TEXT("OracleRewards"), [](TArray<FString>& OutErrors) { LoadRewards(OutErrors); });
+
+	/** 一件理性之叶（或稳定的）：凝固的理性从犹格池划走（守恒），进首都库；池子不够就不给 */
+	FName GiveLeaf(FXWWorld& World, FCityHandle Capital, FName DefId, EAppeasementTier Tier)
+	{
+		FItemInstance Item = XWAppeasement::MakeAtTier(DefId, Tier);
+		if (World.GetReasonPool().GetAvailable() < Item.StoredReason) { return NAME_None; }
+		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
+		return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital)).IsSet() ? DefId : NAME_None;
+	}
+
+	/** 消卡时从奖池抽一件进首都库（用户 11-12 定甲：神性照给，另抽一件）；给不出（池子不够、没有可抄的）就不给。返回给了什么 */
+	FName GiveReward(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		if (!RewardsLoaded()) { TArray<FString> E; LoadRewards(E); XWData::LogErrors(TEXT("OracleRewards"), E); }
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+		if (!Capital.IsSet() || RewardRows().Num() == 0) { return NAME_None; }
+		const int32 Era = FMath::Clamp((int32)XWEra::GetEra(World), 0, 3);
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Oracle);
+		float Total = 0.0f;
+		for (const FOracleRewardDef& R : RewardRows()) { Total += R.Weight[Era]; }
+		if (Total <= 0.0f) { return NAME_None; }
+		float Roll = Stream.FRand() * Total;
+		const FOracleRewardDef* Pick = &RewardRows().Last();
+		for (const FOracleRewardDef& R : RewardRows()) { Roll -= R.Weight[Era]; if (Roll <= 0.0f && R.Weight[Era] > 0.0f) { Pick = &R; break; } }
+		const EAppeasementTier Tier = XWAppeasement::PickTier(Era + 1, Stream.FRand());   // 品级跟时代走：远古 1 ~ 众神 4 那一行（D7-5 第四节）
+		if (Pick->Id == TEXT("Leaf"))
+		{
+			const TArray<FAppeasementKindDef>& Kinds = XWAppeasementKinds::GetAll();
+			return Kinds.Num() > 0 ? GiveLeaf(World, Capital, Kinds[Stream.RandRange(0, Kinds.Num() - 1)].Id, Tier) : NAME_None;
+		}
+		if (Pick->Id == TEXT("StableLeaf")) { return GiveLeaf(World, Capital, StableLeafId, Tier); }
+		if (Pick->Id == TEXT("Gear")) { return XWCrafting::MakeGift(World, Civ, Tier, Stream).IsSet() ? Pick->Id : NAME_None; }
+		if (Pick->Id == TEXT("SkillCopy"))
+		{
+			TArray<FName> Skills;
+			XWSkillResearch::GetCandidates(World, Civ, XWSkillResearch::GetResearchGrade(World, Civ), Skills);
+			return Skills.Num() > 0 && XWSkillResearch::MakeCopy(World, Capital, Skills[Stream.RandRange(0, Skills.Num() - 1)]).IsSet() ? Pick->Id : NAME_None;
+		}
+		FItemInstance Item;
+		Item.DefId = Pick->Id == TEXT("Reroll") ? RerollId : GrowthId;
+		if (Pick->Id == TEXT("Growth")) { Item.Subject = FName(GetAttributeId((EAttribute)Stream.RandRange(0, (int32)EAttribute::Num - 1))); }   // 哪一维抽到时定
+		return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital)).IsSet() ? Pick->Id : NAME_None;
+	}
+
 	/** 消卡：尊敬 +、犹格送一份神性进国库（受一年的额度限制） */
 	void Fulfil(FXWWorld& World, FOracleCard& Card, FName Item)
 	{
@@ -377,6 +510,8 @@ namespace
 				XWDivinityFlow::NoteGiven(World, Yog, Given);
 			}
 		}
+		const FName Gift = GiveReward(World, Civ);   // 另从奖池抽一件（内容审核第 3 批）
+		if (!Gift.IsNone()) { UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] reward %s"), *Gift.ToString()); }
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s fulfilled by %s"), *Card.Arcana.ToString(), *Item.ToString());
 	}
 
@@ -397,9 +532,30 @@ namespace
 
 	void OnOracleEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
-		if (Event.Kind != EWorldEventKind::EdictIssued || Event.Civ != XWYogStart::FindYogCivilization(World)) { return; }
-		const FString Key = TEXT("Edict:") + Event.Id.ToString();
-		TryFulfil(World, [&Key](const FString& D) { return D == Key || D.StartsWith(Key + TEXT("@")); });   // 「@限定」先不判（C1-8 自定的分叉）
+		if (Event.Civ != XWYogStart::FindYogCivilization(World)) { return; }
+		FString Key;
+		switch (Event.Kind)
+		{
+		case EWorldEventKind::EdictIssued:
+		{
+			const FString Edict = TEXT("Edict:") + Event.Id.ToString();
+			const FString Detail = Event.Detail.ToString();
+			TryFulfil(World, [&Edict, &Detail, &Event](const FString& D)
+			{
+				if (D == Edict) { return true; }
+				if (!D.StartsWith(Edict + TEXT("@"))) { return false; }
+				const FString Want = D.RightChop(Edict.Len() + 1);   // 「@限定」照事件的细目比（内容审核第 3 批，用户 11-12 定甲）
+				if (Want == TEXT("Extort")) { return Detail == TEXT("Gold") || Detail == TEXT("Person") || Detail == TEXT("Vassal"); }   // 以战相胁：钱、交人、称臣
+				return !Event.Detail.IsNone() && Want == Detail;
+			});
+			return;
+		}
+		case EWorldEventKind::AdamFreed:     Key = TEXT("World:AdamFreed"); break;
+		case EWorldEventKind::CityPacified:  Key = TEXT("Order:PacifyCity@") + Event.Id.ToString(); break;
+		case EWorldEventKind::DutyTakenOver: Key = TEXT("Event:DutyTakenOver"); break;
+		default: return;
+		}
+		TryFulfil(World, [&Key](const FString& D) { return D == Key; });
 	}
 	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
 	struct FOraclePowerRegistrar { FOraclePowerRegistrar() { XWYogAbilities::SetPowerListener(&XWOracles::OnPowerUsed); } } GOraclePower;   // 用了权能（C2）
@@ -419,26 +575,62 @@ const FOracleItemDef* FindItem(FName Id)
 
 bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item)
 {
-	if (Item.Flag.Contains(TEXT("L"))) { return false; }   // 后期才办得到
-	for (const FString& D : Item.Done)
+	for (const FString& D : Item.Done)   // 内容审核第 3 批：按「做了」的种现判，`L` 标记删了
 	{
 		if (D.StartsWith(TEXT("Edict:")))
 		{
 			FString Id = D.RightChop(6);
 			Id.Split(TEXT("@"), &Id, nullptr);
 			const FEdictDef* Def = XWEdicts::Find(FName(*Id));
-			if (Def && Def->Route == FName(TEXT("Edict")) && Def->Status.IsNone() && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
+			const bool bKing = Def && (Def->Route == FName(TEXT("Edict")) || Def->Route == FName(TEXT("Entry")) || Def->Route == FName(TEXT("Free")));   // 王自己下的都算：召见、召回、指派专人、考绩
+			if (bKing && Def->Status.IsNone() && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
 		}
 		else if (D.StartsWith(TEXT("Case:")))
 		{
 			FString Act;
 			D.Split(TEXT("@"), nullptr, &Act);
-			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）；城破的怀柔这类不是案的处理，算办不到
+			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）
 		}
 		else if (D == TEXT("Power:LookPerson") || D == TEXT("Power:Appear")) { return true; }   // 看这个人、现身（C2）：开局就有
+		else if (D == TEXT("Power:GateOfAll"))   // 万门归一：主角解封了
+		{
+			const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
+			if (Hero && !Hero->bSkillsSealed) { return true; }
+		}
+		else if (D.StartsWith(TEXT("Segment:")))   // 这一国有这一段（临世登记）
+		{
+			if (SegmentChecker() && SegmentChecker()(World, Civ, FName(*D.RightChop(8)))) { return true; }
+		}
+		else if (D == TEXT("World:AdamFreed"))   // 亚当还关着、到了蒸汽（11-07 定蒸汽可救）
+		{
+			if (World.GetEntities().FindPerson(World.Adam) && !XWAdam::IsFreed(World) && XWEra::GetEra(World) >= EEra::Steam) { return true; }
+		}
+		else if (D.StartsWith(TEXT("Order:PacifyCity")))   // 本国有攻下没多久、还没下令的城
+		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Civ, Cities);
+			for (FCityHandle City : Cities) { if (XWLoyalty::GetPacifyTurnsLeft(World, City) > 0) { return true; } }
+		}
+		else if (D == TEXT("Event:DutyTakenOver"))   // 有指派着的事（接手的机构没立时才派得了）
+		{
+			for (FName Duty : AssignedDuties)
+			{
+				TArray<FNetNode> Holders;
+				XWNetwork::FindSubjectsToward(World, FNetNode::Of(Civ), Duty, Holders);
+				if (Holders.Num() > 0) { return true; }
+			}
+		}
 	}
-	return false;   // 段、万门归一、世界的事、事件：接上之前算办不到
+	return false;
 }
+
+void OnSegmentDone(FXWWorld& World, FName Segment)
+{
+	const FString Key = TEXT("Segment:") + Segment.ToString();
+	TryFulfil(World, [&Key](const FString& D) { return D == Key; });
+}
+
+void SetSegmentChecker(FSegmentChecker Checker) { SegmentChecker() = Checker; }
 
 void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out)
 {

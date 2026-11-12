@@ -372,4 +372,24 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	return true;
 }
 
+FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle Civ, EAppeasementTier LeafTier, FRandomStream& Stream)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+	if (!C || !Capital.IsSet()) { return FItemHandle(); }
+	TArray<const FEquipmentDef*> Open;
+	for (const FEquipmentDef& D : XWEquipment::GetAll()) { if (XWProgress::IsUnlocked(EUnlockType::Equipment, D.Id, C->Progress, World.GetTrees())) { Open.Add(&D); } }
+	if (Open.Num() == 0) { return FItemHandle(); }
+	const FEquipmentDef* Def = Open[Stream.RandRange(0, Open.Num() - 1)];
+	const float Reason = 2.0f * XWAppeasement::GetTierStoredReason(LeafTier);   // 照打造：两件同档理性之叶的理性
+	if (World.GetReasonPool().GetAvailable() < Reason) { return FItemHandle(); }
+	FItemInstance Made;
+	Made.DefId = Def->Id;
+	Made.Tier = (uint8)GetGearTierOf(LeafTier);
+	const float Mult = World.EquipmentParams.TierMultiplier[FMath::Clamp((int32)LeafTier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
+	Made.StoredReason = World.GetReasonPool().Withdraw(Reason);   // 守恒：从犹格池划走
+	return XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
+}
+
 } // namespace XWCrafting

@@ -121,6 +121,9 @@ enum class EWorldEventKind : uint8
 	Born,               // 生了孩子：Person 孩子，Other 母亲，City 生在哪座城（神的专属区域「深潮圣所」听它，神的专属区域）
 	Unsealed,           // 主角的禁制解开：Person 主角，Id 给的那条神赐（2.0 落地 B1-5；众神时代 B9 读）
 	OfficialRetired,    // 官员告老：Person、Civ（2.0 落地 B7-3）
+	AdamFreed,          // 亚当救出：Civ 救他的国（内容审核第 3 批：神谕「解救亚当」听它）
+	CityPacified,       // 攻下的城下了令：Civ、City、Id = Conciliate / Suppress / Edify（内容审核第 3 批：神谕「城破后怀柔」听它）
+	DutyTakenOver,      // 立了的机构接手一件原来指派专人办的事：Civ、Person 原来指派的人、Id = 那件事（内容审核第 4 批；神谕「托管给机构」听它）
 	FiefVacant,         // 世袭的封地待袭（袭爵与封地上限，用户 11-11）：Person 死了的封君，Other 最年长的成年子女，City 封地主城，Civ；犹格之国等王在临世里准或改立
 	Num
 };
@@ -144,6 +147,8 @@ struct FWorldEvent
 	FGodHandle God;
 	int32 Tile = INDEX_NONE;
 	FName Id;
+	/** 细目（内容审核第 3 批）：下了敕令时是任的哪个官职、宣战的哪种目标；神谕的「@限定」照它比 */
+	FName Detail;
 
 	/** 当场快照的名字：主角（人 / 城 / 文明）、对方（人 / 文明） */
 	FString SubjectName;

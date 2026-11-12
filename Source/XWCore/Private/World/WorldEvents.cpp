@@ -102,6 +102,9 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::ItemAuctioned:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemAuctioned"));
 	case EWorldEventKind::Born:                return XWText::Ptr(TEXT("Enum.EWorldEventKind.Born"));
 	case EWorldEventKind::Unsealed:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Unsealed"));
+	case EWorldEventKind::AdamFreed:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.AdamFreed"));
+	case EWorldEventKind::CityPacified:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityPacified"));
+	case EWorldEventKind::DutyTakenOver:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.DutyTakenOver"));
 	case EWorldEventKind::OfficialRetired:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.OfficialRetired"));
 	case EWorldEventKind::FiefVacant:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.FiefVacant"));
 	case EWorldEventKind::BecameLovers:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.BecameLovers"));
@@ -209,6 +212,9 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::ItemAuctioned: return TEXT("ItemAuctioned");
 	case EWorldEventKind::Born: return TEXT("Born");
 	case EWorldEventKind::Unsealed: return TEXT("Unsealed");
+	case EWorldEventKind::AdamFreed: return TEXT("AdamFreed");
+	case EWorldEventKind::CityPacified: return TEXT("CityPacified");
+	case EWorldEventKind::DutyTakenOver: return TEXT("DutyTakenOver");
 	case EWorldEventKind::OfficialRetired: return TEXT("OfficialRetired");
 	case EWorldEventKind::FiefVacant: return TEXT("FiefVacant");
 	case EWorldEventKind::BecameLovers: return TEXT("BecameLovers");

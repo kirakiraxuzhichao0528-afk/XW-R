@@ -148,6 +148,8 @@ namespace XWYogAbilities
 	/** 主角用了一种权能时通知（神谕牌登记：Power: 那几项，C2）：权能 Id 照神谕项表写的（LookPerson、Appear） */
 	using FPowerListener = void (*)(FXWWorld& World, FName Power);
 	XWCORE_API void SetPowerListener(FPowerListener Listener);
+	/** 别处用了主角的权能时报一声（万门归一在大招里放，内容审核第 3 批） */
+	XWCORE_API void NotifyPower(FXWWorld& World, FName Power);
 	/** 权能从哪付：本国国库（用户 11-11） */
 	XWCORE_API FHolder PurseOf(const FXWWorld& World, FPersonHandle Person);
 	/** 现在用一次要花多少神性（加价的算上这一回合用过几次；C2） */

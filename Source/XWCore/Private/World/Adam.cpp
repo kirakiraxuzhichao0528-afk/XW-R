@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Adam.h"
+#include "World/WorldEvents.h"
 #include "World/GodKingdom.h"
 
 #include "Core/XWParams.h"
@@ -120,6 +121,13 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 	if (!IsCaged(World) || !Civ.IsSet() || !World.GetEntities().FindCivilization(Civ)) { return false; }
 	World.AdamState.bFreed = true;
 	World.AdamState.FreedTurn = World.GetCurrentTurn();
+	{
+		FWorldEvent Freed;   // 内容审核第 3 批：神谕「解救亚当」听它
+		Freed.Kind = EWorldEventKind::AdamFreed;
+		Freed.Civ = Civ;
+		Freed.Person = World.Adam;
+		XWEvents::Note(World, MoveTemp(Freed));
+	}
 	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授（世界构造第 1 层第二轮）
 	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = World.ComputeMaxMovement(*Adam); Adam->MovementLeft = Adam->MaxMovement; }
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道

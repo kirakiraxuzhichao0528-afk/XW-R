@@ -1084,3 +1084,6 @@ Enum.ECommandVerb.YogLook,看这个人
 Enum.ECommandVerb.EndCourt,结束临世
 Enum.EWorldEventKind.FiefVacant,封地待袭
 Enum.ECommandVerb.Talk,群聊
+Enum.EWorldEventKind.AdamFreed,亚当救出
+Enum.EWorldEventKind.CityPacified,攻下的城下了令
+Enum.EWorldEventKind.DutyTakenOver,机构接手

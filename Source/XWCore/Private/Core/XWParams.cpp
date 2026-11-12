@@ -473,6 +473,7 @@ namespace
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("GrowthGift"), P.GrowthGift);   // 内容审核第 3 批
 		V.Field(TEXT("BlightPercentPerLevel"), P.BlightPercentPerLevel);
 		V.Field(TEXT("DispleasureDecayPerYear"), P.DispleasureDecayPerYear);
 		V.Field(TEXT("DispleasureFull"), P.DispleasureFull);

@@ -20,6 +20,7 @@
 #include "World/Memorials.h"
 #include "World/Network.h"
 #include "World/Offices.h"
+#include "World/Oracles.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
 
@@ -1049,6 +1050,7 @@ FCommandResult Talk(FXWWorld& World, const FXWCommand& C)
 	if (Act == TEXT("AskAll"))   // 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种
 	{
 		KingLine(World, D, TEXT("AskAll"), FPersonHandle(), INDEX_NONE);
+		if (const FTalkKindDef* SegKind = FindKind(D.Kind); SegKind && !SegKind->Segment.IsNone() && !CanDecide(World, D)) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 还不能定的场问过大家就算（神谕「密室小议」，内容审核第 3 批）
 		const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;
 		if (!Case) { FollowUp(World, D, FPersonHandle(), FPersonHandle()); return R; }
 		const FCivilizationHandle Civ = CivOfHost(World, D);
@@ -1119,6 +1121,7 @@ void MarkDecided(FXWWorld& World, int32 Dialogue, FName Action)
 	}
 	D->Outcome = Action;
 	D->bOpen = false;
+	if (const FTalkKindDef* SegKind = FindKind(D->Kind); SegKind && !SegKind->Segment.IsNone()) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 在这一段定下来了（神谕「议事会上裁决」，内容审核第 3 批）
 }
 
 void TickTurn(FXWWorld& World)

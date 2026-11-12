@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Loyalty.h"
+#include "World/WorldEvents.h"
 #include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/Chronicle.h"
@@ -646,6 +647,14 @@ EPacifyResult Pacify(FXWWorld& World, FCityHandle CityHandle, FName Kind)
 	City->PacifyKind = Kind;
 	City->PacifyUntil = Kind == SuppressKind ? World.GetCurrentTurn() : World.GetCurrentTurn() + World.LoyaltyParams.PacifyYears * TurnsPerYear(World);
 	if (Kind == SuppressKind) { Suppress(World, CityHandle); }
+	{
+		FWorldEvent Done;   // 内容审核第 3 批：神谕「城破后怀柔」听它
+		Done.Kind = EWorldEventKind::CityPacified;
+		Done.Civ = World.GetCities().Find(CityHandle)->Civilization;
+		Done.City = CityHandle;
+		Done.Id = Kind;
+		XWEvents::Note(World, MoveTemp(Done));
+	}
 	return EPacifyResult::Ok;
 }
 

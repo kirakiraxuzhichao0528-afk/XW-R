@@ -1989,7 +1989,7 @@ OracleItems.Oracle.Magician.Wands.Name,指派专人
 OracleItems.Oracle.Magician.Cups.Name,托管给机构
 OracleItems.Oracle.Magician.Swords.Name,献祭
 OracleItems.Oracle.Magician.Pentacles.Name,营建
-OracleItems.Oracle.HighPriestess.Wands.Name,下一道密令
+OracleItems.Oracle.HighPriestess.Wands.Name,下一道密令或赐密折权
 OracleItems.Oracle.HighPriestess.Cups.Name,看心声
 OracleItems.Oracle.HighPriestess.Swords.Name,监视
 OracleItems.Oracle.HighPriestess.Pentacles.Name,巡察一事
@@ -2020,8 +2020,8 @@ OracleItems.Oracle.Strength.Pentacles.Name,结盟
 OracleItems.Oracle.Hermit.Wands.Name,现身
 OracleItems.Oracle.Hermit.Cups.Name,召见
 OracleItems.Oracle.Hermit.Swords.Name,密室小议
-OracleItems.Oracle.Hermit.Pentacles.Name,收留
-OracleItems.Oracle.WheelOfFortune.Wands.Name,施压
+OracleItems.Oracle.Hermit.Pentacles.Name,另封待袭的封地
+OracleItems.Oracle.WheelOfFortune.Wands.Name,以战相胁
 OracleItems.Oracle.WheelOfFortune.Cups.Name,派驻使节
 OracleItems.Oracle.WheelOfFortune.Swords.Name,禁运
 OracleItems.Oracle.WheelOfFortune.Pentacles.Name,通商
@@ -2052,8 +2052,8 @@ OracleItems.Oracle.Tower.Pentacles.Name,解除附庸
 OracleItems.Oracle.Star.Wands.Name,援助
 OracleItems.Oracle.Star.Cups.Name,传授星位
 OracleItems.Oracle.Star.Swords.Name,借款
-OracleItems.Oracle.Star.Pentacles.Name,拨款赈济
-OracleItems.Oracle.Moon.Wands.Name,改令
+OracleItems.Oracle.Star.Pentacles.Name,赈灾或拨款
+OracleItems.Oracle.Moon.Wands.Name,召回或改旨
 OracleItems.Oracle.Moon.Cups.Name,散布谣言
 OracleItems.Oracle.Moon.Swords.Name,揭发或压下丑闻
 OracleItems.Oracle.Moon.Pentacles.Name,离间
@@ -2066,7 +2066,6 @@ OracleItems.Oracle.Judgement.Cups.Name,准一卷案
 OracleItems.Oracle.Judgement.Swords.Name,考绩
 OracleItems.Oracle.Judgement.Pentacles.Name,议事会上裁决
 OracleItems.Oracle.World.Wands.Name,万门归一
-OracleItems.Oracle.World.Cups.Name,本国晋升准神
 OracleItems.Oracle.World.Swords.Name,纳为附庸
 OracleItems.Oracle.World.Pentacles.Name,建城
 Command.OracleNoSwap,这次临世已经换过牌，或者手上没有这次抽的牌

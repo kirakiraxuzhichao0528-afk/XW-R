@@ -175,3 +175,8 @@ Ultimates.Ultimate.Consume.Name,焚尽
 Ultimates.Ultimate.Serpent.Name,蛇化
 Ultimates.Ultimate.AllDoors.Name,万门归一
 Ultimates.Ultimate.ThousandYoung.Name,千子归巢
+# 神谕的新道具（内容审核第 3 批）
+Item.OracleReroll,重塑之种
+Item.OracleStableLeaf,不凋之叶
+Item.OracleGrowth,生长之露
+Item.OracleGrowth.Of,生长之露（{Attr}）

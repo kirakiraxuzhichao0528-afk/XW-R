@@ -989,3 +989,4 @@ War,ScorePerCity,25,战果（2.0 落地 B8-8，占位）：每占对方一座城
 War,ScorePerDeathPct,1,战果：对方开战时的成年人每死 1% +
 War,ScoreGoalTaken,50,战果：目标到手（城占了、人关在我这里、神迹那一格是我的）+
 War,ScoreMax,100,战果封顶
+Oracle,GrowthGift,0.1,神谕的新道具「四维成长」：赏赐给人时那一维的成长加多少（内容审核第 3 批；占位）

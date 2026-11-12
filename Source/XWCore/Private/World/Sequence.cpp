@@ -523,6 +523,16 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Overtier > World.PromotionParams.OvertierMaxPieces) { return EBreakthroughResult::WrongAppeasementTier; }
 
 	// --- 两道闸：容量算上这几件凝固的理性 ---
+	{
+		TArray<FItemHandle> Held;   // 稳定的理性之叶（神谕的新道具，内容审核第 3 批）：带在身上就算进理性容量，晋升时不吃掉（它的类别不是理性之叶，挑不进上面那几件）
+		XWItems::GetHeldBy(World, Handle, Held);
+		for (FItemHandle H : Held)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* D = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (D && D->Category == FName(TEXT("StableLeaf"))) { Stored += It->StoredReason; }
+		}
+	}
 	const float Threshold = GetDivinityThreshold(Target);
 	if (Person->ReasonCapacity + Stored < Threshold) { return EBreakthroughResult::NotEnoughReason; }
 	if (Person->GetHeldDivinity() < Threshold) { return EBreakthroughResult::NotEnoughDivinity; }

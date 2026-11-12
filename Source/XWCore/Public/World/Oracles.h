@@ -84,6 +84,8 @@ struct FXWOracleState
 /** 神谕的可调参数（`Params.csv` 的 Oracle 段） */
 struct FOracleParams
 {
+	/** 神谕的新道具「四维成长」（内容审核第 3 批）：赏赐给人时那一维的成长加多少（占位） */
+	float GrowthGift = 0.1f;
 	/** 反噬：首都减产几成（一年） */
 	float BlightPercentPerLevel = 15.0f;
 	/** 犹格对主角的不满：每年降；满了反噬一次、清零 */
@@ -151,4 +153,9 @@ namespace XWOracles
 	XWCORE_API void OnPowerUsed(FXWWorld& World, FName Power);
 	/** 一卷案处理了（呈报结案时调）：对得上「Case:」的项就消卡 */
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
+	/** 在临世的这一段做了决定（内容审核第 3 批）：临世里下了敕令、群聊工作台定下来或问过大家时由临世、工作台往下调 */
+	XWCORE_API void OnSegmentDone(FXWWorld& World, FName Segment);
+	/** 「段」那几项办不办得到：这一国有没有这一段（临世登记；神谕不往上调临世） */
+	using FSegmentChecker = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Segment);
+	XWCORE_API void SetSegmentChecker(FSegmentChecker Checker);
 }

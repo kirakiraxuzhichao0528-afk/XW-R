@@ -321,6 +321,14 @@ namespace
 	FXWModifierProviderRegistrar GProvider(&Provide);
 }
 
+void Reroll(FXWWorld& World, FPersonHandle Person)
+{
+	FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !P->bPersonaRolled) { return; }
+	P->PersonaTags.RemoveAll([](FName Tag) { const FPersonaTagDef* D = Find(Tag); return D && D->Kind != EPersonaTagKind::Acquired; });
+	Roll(World, Person);
+}
+
 const TCHAR* GetKindId(EPersonaTagKind Kind)
 {
 	switch (Kind)

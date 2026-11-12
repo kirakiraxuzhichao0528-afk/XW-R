@@ -96,6 +96,8 @@ namespace XWCrafting
 
 	/** 这张单子打出来是哪一档（按第一件安抚物；两件不同档时 `Check` 会拒）；没有安抚物返回 Num */
 	XWCORE_API EGearTier GetGearTier(const FXWWorld& World, const FCraftOrder& Order);
+	/** 神谕送的装备（内容审核第 3 批）：本国已解锁的图纸里抽一件，按两件这一档理性之叶的理性从理性池取、四维照打造的倍率；进首都库。理性池不够或没解锁的图纸返回空 */
+	XWCORE_API FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle Civ, EAppeasementTier LeafTier, FRandomStream& Stream);
 
 	/** 这张单子打出来的四维（面板预计与结算共用）；按 EAttribute 下标 */
 	XWCORE_API void ComputeBonus(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order, float (&Out)[(int32)EAttribute::Num]);

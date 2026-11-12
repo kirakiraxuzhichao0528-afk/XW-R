@@ -1,23 +1,23 @@
 ﻿# 神谕 88 项（2.0 落地 C1-8；卡 GODS/神谕）：神谕 88 项（22 张 × 4 花色）。一张牌带 1 ~ 4 个花色，带的花色那几项算数，做其中任意一项就消卡。名字在文字表 OracleItems.<Id>.Name
 # 依据：D7-5 第二节（一张牌的一生）、第六节（88 项总表与花色方向：权杖 动手 · 圣杯 人情 · 宝剑 刑罚与争斗 · 星币 钱与地）；名词矫正 G 批（手法名）。手法 Id 见 Edicts.csv
-# Done：做了什么算数（| 隔开，任一个）：Edict:<手法>[@限定] 下了这道敕令（在确认页签发时算）· Case:<事由或 Any>@<处理> 案卷册里这样处理了一卷 · Segment:<段> 在这一段做了决定 · Power:<权能> 用了主角的权能（C2）· World:<事> 世界里发生了 · Event:<事> 规则发的事件
-# Flag：W = D7-5 表里的 ⚠ 格（花色和内容对不上，内容审核时再换）· L = 后期才办得到（世界构造定完后新加的）；发牌时只发办得到的项（解锁了、有对象），一张牌带的花色里一项都办不到就重抽
+# Done：做了什么算数（| 隔开，任一个）：Edict:<手法>[@细目] 下了这道敕令（路是 Edict、Entry、Free 都算；细目是任的官职、宣战的目标，Extort = 钱、交人、称臣）· Case:<事由或 Any>@<处理> 案卷册里这样处理了一卷 · Segment:<段> 在这一段做了决定（下了敕令；群聊工作台定下来，还不能定的场问过大家）· Power:<权能> 用了主角的权能 · World:AdamFreed 亚当救出 · Order:PacifyCity@<令> 攻下的城下了令 · Event:DutyTakenOver 机构接手了指派专人的事（内容审核第 3 批）
+# Flag：W = D7-5 表里的 ⚠ 格（花色和内容对不上；用户 11-12 定留着）；L 标记删了：发牌时按「做了」的种现判办不办得到，一张牌带的花色里一项都办不到就重抽。用户 11-12 删了「世界 · 圣杯：本国晋升准神」，共 87 项
 Id,Card,Suit,Done,Flag
 Oracle.Fool.Wands,Fool,Wands,Edict:SendTrial,
-Oracle.Fool.Cups,Fool,Cups,World:RescueAdam,L
-Oracle.Fool.Swords,Fool,Swords,World:ShubExpedition,L
+Oracle.Fool.Cups,Fool,Cups,World:AdamFreed,
+Oracle.Fool.Swords,Fool,Swords,Edict:ShubExpedition,
 Oracle.Fool.Pentacles,Fool,Pentacles,Edict:Purchase,
-Oracle.Magician.Wands,Magician,Wands,Edict:Assign,
-Oracle.Magician.Cups,Magician,Cups,Event:DutyHandedOver,
+Oracle.Magician.Wands,Magician,Wands,Edict:AssignDuty,
+Oracle.Magician.Cups,Magician,Cups,Event:DutyTakenOver,
 Oracle.Magician.Swords,Magician,Swords,Edict:Sacrifice,
 Oracle.Magician.Pentacles,Magician,Pentacles,Edict:Construct,
-Oracle.HighPriestess.Wands,HighPriestess,Wands,Segment:Seg.SecretOrder,
+Oracle.HighPriestess.Wands,HighPriestess,Wands,Segment:Seg.SecretOrder | Edict:GrantSecretMemorial,
 Oracle.HighPriestess.Cups,HighPriestess,Cups,Power:LookPerson,
 Oracle.HighPriestess.Swords,HighPriestess,Swords,Edict:Watch,
-Oracle.HighPriestess.Pentacles,HighPriestess,Pentacles,Edict:InspectMatter,W
+Oracle.HighPriestess.Pentacles,HighPriestess,Pentacles,Edict:InspectCase,W
 Oracle.Empress.Wands,Empress,Wands,Edict:Training,
 Oracle.Empress.Cups,Empress,Cups,Edict:ArrangeMarriage,
-Oracle.Empress.Swords,Empress,Swords,Edict:PrioritizePromotion,W
+Oracle.Empress.Swords,Empress,Swords,Edict:PromoteFirst,W
 Oracle.Empress.Pentacles,Empress,Pentacles,Edict:GrantAppeasement,
 Oracle.Emperor.Wands,Emperor,Wands,Edict:EnactPolicy,
 Oracle.Emperor.Cups,Emperor,Cups,Edict:Appoint,
@@ -32,24 +32,24 @@ Oracle.Lovers.Cups,Lovers,Cups,Edict:Mediate,
 Oracle.Lovers.Swords,Lovers,Swords,Edict:Separate,
 Oracle.Lovers.Pentacles,Lovers,Pentacles,Edict:MarriageAlliance,W
 Oracle.Chariot.Wands,Chariot,Wands,Edict:SendExpedition,
-Oracle.Chariot.Cups,Chariot,Cups,World:GodWar,WL
+Oracle.Chariot.Cups,Chariot,Cups,Edict:GodWar,W
 Oracle.Chariot.Swords,Chariot,Swords,Edict:DeclareWar,
 Oracle.Chariot.Pentacles,Chariot,Pentacles,Edict:SurpriseWar,W
 Oracle.Strength.Wands,Strength,Wands,Edict:AidAlly,
-Oracle.Strength.Cups,Strength,Cups,Case:CitySacked@Conciliate,
+Oracle.Strength.Cups,Strength,Cups,Order:PacifyCity@Conciliate,
 Oracle.Strength.Swords,Strength,Swords,Edict:MakePeace,
 Oracle.Strength.Pentacles,Strength,Pentacles,Edict:Alliance,W
 Oracle.Hermit.Wands,Hermit,Wands,Power:Appear,
 Oracle.Hermit.Cups,Hermit,Cups,Edict:Summon,
 Oracle.Hermit.Swords,Hermit,Swords,Segment:Seg.SmallCouncil,W
-Oracle.Hermit.Pentacles,Hermit,Pentacles,Edict:Shelter,W
-Oracle.WheelOfFortune.Wands,WheelOfFortune,Wands,Edict:Pressure,
+Oracle.Hermit.Pentacles,Hermit,Pentacles,Edict:ReassignFief,W
+Oracle.WheelOfFortune.Wands,WheelOfFortune,Wands,Edict:DeclareWar@Extort,
 Oracle.WheelOfFortune.Cups,WheelOfFortune,Cups,Edict:Envoy,
 Oracle.WheelOfFortune.Swords,WheelOfFortune,Swords,Edict:Embargo,
 Oracle.WheelOfFortune.Pentacles,WheelOfFortune,Pentacles,Edict:MarketTrade,
 Oracle.Justice.Wands,Justice,Wands,Edict:Recover,
 Oracle.Justice.Cups,Justice,Cups,Edict:Reward | Edict:GiftLuxury,
-Oracle.Justice.Swords,Justice,Swords,Edict:Imprison | Edict:ImprisonSecret,
+Oracle.Justice.Swords,Justice,Swords,Edict:Imprison,
 Oracle.Justice.Pentacles,Justice,Pentacles,Edict:DockPay,
 Oracle.HangedMan.Wands,HangedMan,Wands,Edict:RevokePolicy,
 Oracle.HangedMan.Cups,HangedMan,Cups,Edict:Unfavor,
@@ -58,11 +58,11 @@ Oracle.HangedMan.Pentacles,HangedMan,Pentacles,Case:Any@Act.Shelve,W
 Oracle.Death.Wands,Death,Wands,Edict:Dismiss,
 Oracle.Death.Cups,Death,Cups,Edict:BreakAlliance,
 Oracle.Death.Swords,Death,Swords,Edict:Execute,
-Oracle.Death.Pentacles,Death,Pentacles,Edict:Strip,
+Oracle.Death.Pentacles,Death,Pentacles,Edict:DemotePeer,
 Oracle.Temperance.Wands,Temperance,Wands,Edict:Release,
 Oracle.Temperance.Cups,Temperance,Cups,Edict:Amnesty,
 Oracle.Temperance.Swords,Temperance,Swords,Edict:Pardon,
-Oracle.Temperance.Pentacles,Temperance,Pentacles,Edict:Restore,
+Oracle.Temperance.Pentacles,Temperance,Pentacles,Edict:RestorePeer,
 Oracle.Devil.Wands,Devil,Wands,Edict:Proxy,
 Oracle.Devil.Cups,Devil,Cups,Edict:Favor,
 Oracle.Devil.Swords,Devil,Swords,Edict:Hostage,
@@ -81,13 +81,12 @@ Oracle.Moon.Swords,Moon,Swords,Edict:Scandal,
 Oracle.Moon.Pentacles,Moon,Pentacles,Edict:SowDiscord,W
 Oracle.Sun.Wands,Sun,Wands,Edict:Celebrate,
 Oracle.Sun.Cups,Sun,Cups,Edict:PosthumousPeer,
-Oracle.Sun.Swords,Sun,Swords,Edict:Enfeoff@Peer | Edict:PeerUp,W
-Oracle.Sun.Pentacles,Sun,Pentacles,Edict:Enfeoff@Fief | Edict:Refief,
+Oracle.Sun.Swords,Sun,Swords,Edict:Enfeoff | Edict:PromotePeer,W
+Oracle.Sun.Pentacles,Sun,Pentacles,Edict:Enfeoff | Edict:MoveFief | Edict:ReassignFief,
 Oracle.Judgement.Wands,Judgement,Wands,Edict:Inspect,
 Oracle.Judgement.Cups,Judgement,Cups,Case:Any@Act.Approve,
 Oracle.Judgement.Swords,Judgement,Swords,Edict:Evaluate,
 Oracle.Judgement.Pentacles,Judgement,Pentacles,Segment:Seg.Council,W
-Oracle.World.Wands,World,Wands,Power:GateOfAll,L
-Oracle.World.Cups,World,Cups,World:DemigodRise,WL
+Oracle.World.Wands,World,Wands,Power:GateOfAll,
 Oracle.World.Swords,World,Swords,Edict:Vassalize,
 Oracle.World.Pentacles,World,Pentacles,Edict:SendFoundCity,
