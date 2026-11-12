@@ -47,6 +47,11 @@ struct FCityRevenue
 	int32 ReliefUntil = INDEX_NONE;
 	/** 大赦到哪回合（内容审核第 1 批，用户 11-12 加）：之前这座城安宁加一些（民心回暖，敕令那边按它给效果） */
 	int32 AmnestyUntil = INDEX_NONE;
+	/** 多抽（内容审核第 2 批，用户 11-12 定甲）：封君今年从这座城多拿的金币（也算进「贪」）、是谁；去年的那一份巡察查 */
+	float FiefSkim = 0.0f;
+	FPersonHandle FiefSkimmer;
+	float LastFiefSkim = 0.0f;
+	FPersonHandle LastFiefSkimmer;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityRevenue& R)
 	{
@@ -54,6 +59,7 @@ struct FCityRevenue
 		Ar << R.LastDue << R.LastPaid << R.LastWithheld << R.LastGraft << R.LastGrafter << R.NegativeTurns << R.LastSubsidyTurn;
 		Ar << R.ReliefUntil;   // 内容审核第 1 批
 		Ar << R.AmnestyUntil;   // 存档 201
+		Ar << R.FiefSkim << R.FiefSkimmer << R.LastFiefSkim << R.LastFiefSkimmer;   // 存档 201
 		return Ar;
 	}
 };

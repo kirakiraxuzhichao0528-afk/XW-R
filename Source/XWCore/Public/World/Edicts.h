@@ -336,6 +336,18 @@ namespace XWEdicts
 {
 	XWCORE_API const TArray<FEdictDef>& GetAll();
 	XWCORE_API const TArray<FEdictKindDef>& GetKinds();
+	/** 改（内容审核第 2 批）：敕令在 L3、奏章在 L5，奏章那边注册「查这一本」「记改了」两个办法，敕令不往上调 */
+	struct FAmendTarget
+	{
+		/** 这本在哪卷案（INDEX_NONE = 没有这本、不是这一国的、批完了或不在案里） */
+		int32 Case = INDEX_NONE;
+		FName Cause;
+		/** 它带的提议是哪道敕令（不是敕令、或是拟回来的一组 = 空） */
+		FName ProposalEdict;
+	};
+	using FAmendLookup = FAmendTarget (*)(const FXWWorld& World, int32 Memorial, FCivilizationHandle Civ);
+	using FAmendDone = void (*)(FXWWorld& World, int32 Memorial, FPersonHandle By);
+	XWCORE_API void SetAmendHooks(FAmendLookup Lookup, FAmendDone Done);
 	XWCORE_API const FEdictKindDef* FindKind(FName Id);
 	/** 犹格之国王自己定内容的敕令（路是 Edict、不是准了的提议）：只在临世里下、占这次临世的次数（2.0 落地 C1-6） */
 	XWCORE_API bool UsesCourt(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);

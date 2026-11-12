@@ -237,6 +237,20 @@ namespace
 	}
 
 	/** 联姻：对方的王挑谁（未婚成年王族，王自己除外，婚俗允许；年长的先） */
+	/** 别国 From 来求和亲、还没过期的话，它提的那个人（内容审核第 2 批） */
+	FPersonHandle FindMarriageOffer(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		if (XWNetwork::GetCount(World, FNetNode::Of(From), FNetNode::Of(To), TEXT("PactMarriageOffer")) <= Turn) { return FPersonHandle(); }
+		const FCivilization* C = World.GetEntities().FindCivilization(From);
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && P->IsStanding() && XWNetwork::GetCount(World, FNetNode::Of(H), FNetNode::Of(To), TEXT("MarriageOffered")) > Turn) { return H; }
+		}
+		return FPersonHandle();
+	}
+
 	FPersonHandle PickRoyalMatch(const FXWWorld& World, FPersonHandle Ours, FCivilizationHandle Their)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Their);
@@ -422,7 +436,7 @@ namespace
 
 	const TSet<FName>& PactEdicts()
 	{
-		static const TSet<FName> S = { TEXT("Alliance"), TEXT("BreakAlliance"), TEXT("AidAlly"), TEXT("RefuseAlly"), TEXT("Vassalize"), TEXT("ReleaseVassal"), TEXT("MarriageAlliance"),
+		static const TSet<FName> S = { TEXT("Alliance"), TEXT("BreakAlliance"), TEXT("AidAlly"), TEXT("RefuseAlly"), TEXT("Vassalize"), TEXT("ReleaseVassal"), TEXT("MarriageAlliance"), TEXT("AcceptMarriage"),
 			TEXT("MarketTrade"), TEXT("Embargo"), TEXT("Loan"), TEXT("Aid"), TEXT("Teach") };
 		return S;
 	}
@@ -476,6 +490,16 @@ const FWarGoalDef* FindGoalDef(EWarGoalKind Kind)
 const FWarRecord* FindWar(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 {
 	return World.Pacts.Wars.FindByPredicate([By, Target](const FWarRecord& W) { return W.By == By && W.Target == Target; });
+}
+
+void ClearMarriageOffer(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
+{
+	XWNetwork::AddCount(World, FNetNode::Of(From), FNetNode::Of(To), TEXT("PactMarriageOffer"), -XWNetwork::GetCount(World, FNetNode::Of(From), FNetNode::Of(To), TEXT("PactMarriageOffer")));
+	const FCivilization* C = World.GetEntities().FindCivilization(From);
+	for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>())
+	{
+		if (const int32 V = XWNetwork::GetCount(World, FNetNode::Of(H), FNetNode::Of(To), TEXT("MarriageOffered")); V != 0) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(To), TEXT("MarriageOffered"), -V); }
+	}
 }
 
 bool ReadGoal(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle By, FWarRecord& Out)
@@ -675,13 +699,24 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 		return Opinion - P.VassalOpinion + (1.0f - 2.0f * Ratio) * P.VassalPowerWeight >= 0.0f ? PactOk() : Refused(World, T);
 	}
 	if (Id == TEXT("ReleaseVassal")) { return GetSuzerain(World, T) == Civ ? PactOk() : Fail(TEXT("NotVassal"), TEXT("Command.PactNotVassal")); }
+	if (Id == TEXT("AcceptMarriage"))   // 许和亲（内容审核第 2 批）：对方来求的还没过期，对方提的人还在、本国有能配的王族
+	{
+		const FPersonHandle Offered = FindMarriageOffer(World, T, Civ);
+		if (!Offered.IsSet()) { return Fail(TEXT("NoOffer"), TEXT("Command.PactNoOffer")); }
+		if (!PickRoyalMatch(World, Offered, Civ).IsSet()) { return Fail(TEXT("NoMatch"), TEXT("Command.PactNoMatch")); }
+		return PactOk();
+	}
 	if (Id == TEXT("MarriageAlliance"))
 	{
 		const FPerson* Ours = World.GetEntities().FindPerson(C.Target);
 		if (!Ours || Ours->Civilization != Civ || Ours->bProtagonist || !XWLifeStage::IsRomanceAge(*Ours) || XWKin::GetSpouse(World, C.Target).IsSet()) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
 		if (State == EDiplomaticState::War) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
 		if (!PickRoyalMatch(World, C.Target, T).IsSet()) { return Fail(TEXT("NoMatch"), TEXT("Command.PactNoMatch")); }
-		return XWDiplomacy::GetOpinion(World, T, Civ) >= P.MarriageOpinionLine ? PactOk() : Refused(World, T);
+		if (World.IsPlayerControlled(T) && !World.IsPlayerControlled(Civ) && !C.bFlag)   // 别国向玩家提：递来书，玩家朱批（内容审核第 2 批，同结盟）
+		{
+			return XWNetwork::GetCount(World, N(Civ), N(T), TEXT("PactMarriageOffer")) > World.GetCurrentTurn() ? Fail(TEXT("Already"), TEXT("Command.PactAlready")) : PactOk();
+		}
+		return C.bFlag || XWDiplomacy::GetOpinion(World, T, Civ) >= P.MarriageOpinionLine ? PactOk() : Refused(World, T);
 	}
 	if (Id == TEXT("MarketTrade"))
 	{
@@ -759,6 +794,26 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 		XWNetwork::SetLabel(World, N(T), VassalKind, N(Civ), false, TEXT("Released"));
 		XWRelations::AddOpinion(World, T, Civ, EOpinionSource::Aided, P.ReleaseOpinion);
 		Note(World, T, Civ, TEXT("Released"));
+	}
+	else if (Id == TEXT("MarriageAlliance") && World.IsPlayerControlled(T) && !World.IsPlayerControlled(Civ) && !C.bFlag)   // 别国向玩家求和亲：记来书的期限和提的人，奏章递给主角（内容审核第 2 批）
+	{
+		const int32 Now = XWNetwork::GetCount(World, N(Civ), N(T), TEXT("PactMarriageOffer"));
+		XWNetwork::AddCount(World, N(Civ), N(T), TEXT("PactMarriageOffer"), Turn + P.AllianceOfferTurns - Now);
+		const int32 Mine = XWNetwork::GetCount(World, FNetNode::Of(C.Target), N(T), TEXT("MarriageOffered"));
+		XWNetwork::AddCount(World, FNetNode::Of(C.Target), N(T), TEXT("MarriageOffered"), Turn + P.AllianceOfferTurns - Mine);
+	}
+	else if (Id == TEXT("AcceptMarriage"))   // 许和亲：照对方提的人办对方那道和亲（他配本国的王族、迁进本国），来书了结
+	{
+		const FPersonHandle Offered = FindMarriageOffer(World, T, Civ);
+		ClearMarriageOffer(World, T, Civ);
+		if (Offered.IsSet())
+		{
+			FXWCommand Theirs;
+			Theirs.Target = Offered;
+			Theirs.TargetCiv = Civ;
+			Theirs.bFlag = true;   // 已经答应了，不再递来书
+			Execute(World, TEXT("MarriageAlliance"), Theirs, T);
+		}
 	}
 	else if (Id == TEXT("MarriageAlliance"))   // 我方的人嫁 / 娶对方的王族，迁到对方首都、入对方的籍
 	{

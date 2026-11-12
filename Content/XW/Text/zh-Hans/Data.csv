@@ -1052,6 +1052,10 @@ RelationCounters.Offered.Name,献上的理性
 RelationCounters.Proficiency.Name,熟练
 RelationCounters.HeirYears.Name,做储君的年数
 RelationCounters.FirstOffice.Name,第一次当官的回合
+RelationCounters.InstSway.Name,机构的权势
+RelationCounters.AdmirerPlea.Name,上次向主角陈情的回合
+RelationCounters.PactMarriageOffer.Name,求和亲的来书到期
+RelationCounters.MarriageOffered.Name,被提去和亲的期限
 RelationCounters.ConsulYears.Name,做执政官的年数
 Edicts.Reward.Name,赏赐
 Edicts.GiftLuxury.Name,赐奇珍
@@ -1093,6 +1097,8 @@ Edicts.Watch.Name,监视
 Edicts.Proxy.Name,扶植傀儡
 Edicts.Enfeoff.Name,封爵与封地
 Edicts.PromotePeer.Name,晋爵
+Edicts.GrantHereditary.Name,准世袭
+Edicts.AcceptMarriage.Name,许和亲
 Edicts.DemotePeer.Name,削爵
 Edicts.DockPay.Name,罚俸
 Edicts.Recover.Name,追缴赃款
@@ -1401,6 +1407,8 @@ Edicts.Proxy.Desc,在他国扶植一个替王说话的人。
 Edicts.GrantSecretMemorial.Desc,准许此人直接向王递交密函。
 Edicts.Enfeoff.Desc,将封地分给其子孙，削弱强大的附庸。
 Edicts.PromotePeer.Desc,给一位封君晋一等爵（男 → 子 → 伯 → 侯 → 公），封地分成跟着涨。
+Edicts.GrantHereditary.Desc,准一位有爵的人的爵位世袭，不升爵。
+Edicts.AcceptMarriage.Desc,答应别国来求的和亲：照对方提的那个人，配本国的王族。
 Edicts.DemotePeer.Desc,削一位封君一等爵；男爵再削就除爵，封地撤掉。
 Edicts.EnactPolicy.Desc,立一条国策。
 Edicts.RevokePolicy.Desc,撤掉一条国策。
@@ -1819,6 +1827,12 @@ CaseActions.Act.Reject.Name,驳
 CaseActions.Act.Shelve.Name,搁置
 CaseActions.Act.Delegate.Name,交办
 CaseActions.Act.Ignore.Name,不理
+CaseActions.Act.Amend.Name,改
+CaseActions.Act.Inspect.Name,令查
+CaseActions.Act.Draft.Name,令拟案
+CaseDramas.Drama.Succession.Name,袭爵之争
+CaseDramas.Drama.Overmighty.Name,尾大不掉
+CaseDramas.Drama.Arrears.Name,欠俸成怨
 # 敕令的种（2.0 落地 C1-6）
 EdictKinds.Kind.Policy.Name,国策
 EdictKinds.Kind.Appoint.Name,任免

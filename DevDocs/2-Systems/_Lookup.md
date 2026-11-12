@@ -351,6 +351,7 @@
 | `Data/Buildings.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/CaseActions.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/CaseAsks.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
+| `Data/CaseDramas.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/CaseKinds.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Data/CourtSegments.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |

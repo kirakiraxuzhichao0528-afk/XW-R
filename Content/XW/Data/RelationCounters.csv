@@ -54,3 +54,7 @@ PeerLost,Person,Civilization
 EvalGood,Person,Civilization
 EvalFair,Person,Civilization
 EvalPoor,Person,Civilization
+InstSway,Organization,Civilization
+AdmirerPlea,Person,Person
+PactMarriageOffer,Civilization,Civilization
+MarriageOffered,Person,Civilization

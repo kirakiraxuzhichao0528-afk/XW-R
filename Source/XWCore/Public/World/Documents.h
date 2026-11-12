@@ -180,6 +180,11 @@ struct FDocCase
 	/** 巡察一事（内容审核第 1 批）：查过的回合（一卷案只查一次）、查出有不实的文书（下一朝交定罪） */
 	int32 InspectedTurn = INDEX_NONE;
 	bool bFoundFalse = false;
+	/** 令拟案（内容审核第 2 批）：谁拟的、哪回合拟的（一卷只拟一次） */
+	FPersonHandle Drafter;
+	int32 DraftTurn = INDEX_NONE;
+	/** 戏码（内容审核第 2 批，`CaseDramas.csv`）：呈册时判，标上的改变在场的人的立场 */
+	TArray<FName> Dramas;
 
 	bool IsOpen() const { return Status == ECaseStatus::Open; }
 
@@ -190,6 +195,8 @@ struct FDocCase
 		Ar << C.bSudden << C.Court << C.OpenedTurn << Status << C.Outcome << C.ClosedTurn;
 		Ar << C.Suggest << C.Brief << C.bWithheld;
 		Ar << C.InspectedTurn << C.bFoundFalse;   // 内容审核第 1 批
+		Ar << C.Drafter << C.DraftTurn;   // 存档 201（内容审核第 2 批）
+		Ar << C.Dramas;   // 存档 201
 		C.Status = (ECaseStatus)Status;
 		return Ar;
 	}

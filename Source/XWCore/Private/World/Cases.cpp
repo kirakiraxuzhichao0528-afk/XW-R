@@ -6,6 +6,12 @@
 #include "Core/XWParams.h"
 #include "World/CourtDay.h"
 #include "World/Documents.h"
+#include "World/Errands.h"
+#include "World/Factions.h"
+#include "World/Relations.h"
+#include "World/Revenue.h"
+#include "World/Kin.h"
+#include "Entity/LifeStage.h"
 #include "World/Authority.h"
 #include "World/Governor.h"
 #include "World/Institutions.h"
@@ -27,12 +33,13 @@ namespace
 	TArray<FCaseActionDef>& Actions() { static TArray<FCaseActionDef> A; return A; }
 	bool& ActionsLoaded() { static bool b = false; return b; }
 	XWCases::FOwnerDecider& Decider() { static XWCases::FOwnerDecider D = nullptr; return D; }
+	XWCases::FCaseDrafter& DrafterFn() { static XWCases::FCaseDrafter D = nullptr; return D; }
 
 	void LoadActions(TArray<FString>& OutErrors)
 	{
 		TArray<FCaseActionDef> Out;
 		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("CaseActions.csv"), { TEXT("Id"), TEXT("Requires"), TEXT("Between") }, T, OutErrors))
+		if (XWData::LoadCsv(TEXT("CaseActions.csv"), { TEXT("Id"), TEXT("Requires"), TEXT("Between"), TEXT("Via") }, T, OutErrors))
 		{
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
@@ -40,6 +47,8 @@ namespace
 				D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 				D.Requires = XWData::ParseIdCell(T, Row, TEXT("Requires"));
 				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Between")), D.bBetweenCourts, OutErrors);
+				D.Via = XWData::ParseIdCell(T, Row, TEXT("Via"));
+				if (!D.Via.IsNone() && D.Via != FName(TEXT("Edict"))) { OutErrors.Add(T.Where(Row, TEXT("Via")) + TEXT(" unknown via")); }
 				D.DisplayName = XWData::Text(TEXT("CaseActions"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 				if (!D.Requires.IsNone() && !XWInstitutions::Find(D.Requires)) { OutErrors.Add(T.Where(Row, TEXT("Requires")) + TEXT(" unknown institution")); }
 			}
@@ -67,7 +76,7 @@ namespace
 				for (FName O : D.Owners)
 				{
 					const FString S = O.ToString();
-					if (!S.StartsWith(TEXT("Inst.")) && !S.StartsWith(TEXT("Office.")) && O != FName(TEXT("Subject.Governor")) && O != FName(TEXT("Rule.TopGeneral"))) { OutErrors.Add(T.Where(Row, TEXT("Owners")) + TEXT(" unknown owner ") + S); }
+					if (!S.StartsWith(TEXT("Inst.")) && !S.StartsWith(TEXT("Office.")) && !S.StartsWith(TEXT("Duty.")) && O != FName(TEXT("Subject.Governor")) && O != FName(TEXT("Rule.TopGeneral"))) { OutErrors.Add(T.Where(Row, TEXT("Owners")) + TEXT(" unknown owner ") + S); }
 				}
 			}
 		}
@@ -95,6 +104,28 @@ namespace
 	}
 
 	FXWDataTableRegistrar GKinds(TEXT("CaseKinds"), [](TArray<FString>& OutErrors) { LoadKinds(OutErrors); });
+
+	/** 戏码（内容审核第 2 批）：表只列有哪几条，怎么判由代码按 Id 认（同开战理由） */
+	TArray<FName>& Dramas() { static TArray<FName> A; return A; }
+	bool& DramasLoaded() { static bool b = false; return b; }
+	void LoadDramas(TArray<FString>& OutErrors)
+	{
+		TArray<FName> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("CaseDramas.csv"), { TEXT("Id") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				const FName Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+				if (Id != FName(TEXT("Drama.Succession")) && Id != FName(TEXT("Drama.Overmighty")) && Id != FName(TEXT("Drama.Arrears"))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown drama")); continue; }
+				XWData::Text(TEXT("CaseDramas"), Id.ToString(), TEXT("Name"), &OutErrors);
+				Out.Add(Id);
+			}
+		}
+		Dramas() = MoveTemp(Out);
+		DramasLoaded() = true;
+	}
+	FXWDataTableRegistrar GDramas(TEXT("CaseDramas"), [](TArray<FString>& OutErrors) { LoadDramas(OutErrors); });
 	FXWDataTableRegistrar GAsks(TEXT("CaseAsks"), [](TArray<FString>& OutErrors) { LoadAsks(OutErrors); });
 	FXWTextRefreshRegistrar GText([]()
 	{
@@ -131,6 +162,110 @@ namespace
 	}
 
 	bool Accuses(const FDocCase& Case) { return Case.Asks.Contains(FName(TEXT("Ask.Accuse"))); }
+
+	bool HasCause(const FXWWorld& World, const FDocCase& Case, std::initializer_list<const TCHAR*> Causes)
+	{
+		for (int32 Id : Case.Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (!M) { continue; }
+			for (const TCHAR* C : Causes) { if (M->Cause == FName(C)) { return true; } }
+		}
+		return false;
+	}
+
+	float AttrSum(const FPerson& P)
+	{
+		return P.GetEffectiveAttribute(EAttribute::Strength) + P.GetEffectiveAttribute(EAttribute::Endurance) + P.GetEffectiveAttribute(EAttribute::Intelligence) + P.GetEffectiveAttribute(EAttribute::Agility);
+	}
+
+	/** 袭爵之争：袭爵那一本的长子女，和比他能干（四维和高出线）的兄弟姐妹 */
+	bool SuccessionPair(const FXWWorld& World, const FDocCase& Case, FPersonHandle& OutHeir, FPersonHandle& OutAble)
+	{
+		const FMemorialParams& P = XWParams::Get<FMemorialParams>();
+		for (int32 Id : Case.Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			const FPerson* Heir = M && M->Cause == FName(TEXT("PeerSuccession")) ? World.GetEntities().FindPerson(M->Author) : nullptr;
+			if (!Heir) { continue; }
+			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(M->Author));
+			for (const FRelationTie& T : Book ? Book->Ties : TArray<FRelationTie>())
+			{
+				if (!T.HasLabel(TEXT("Father")) && !T.HasLabel(TEXT("Mother"))) { continue; }
+				TArray<FNetNode> Kids;
+				XWNetwork::FindSubjectsToward(World, T.Target, TEXT("Father"), Kids);
+				XWNetwork::FindSubjectsToward(World, T.Target, TEXT("Mother"), Kids);
+				for (const FNetNode& K : Kids)
+				{
+					const FPerson* Sib = World.GetEntities().FindPerson(K.AsPerson());
+					if (!Sib || K.AsPerson() == M->Author || !Sib->IsStanding() || !XWLifeStage::IsAdult(*Sib) || Sib->Civilization != Case.Civ) { continue; }
+					if (AttrSum(*Sib) >= AttrSum(*Heir) + P.HeirGapLine) { OutHeir = M->Author; OutAble = K.AsPerson(); return true; }
+				}
+			}
+		}
+		return false;
+	}
+
+	/** 尾大不掉（并进城主坐大，用户 11-12 定甲）：案说的这个人多拿被查出过，或他管的城人口在本国前几、他对王的恩低于线 */
+	bool IsOvermighty(const FXWWorld& World, const FDocCase& Case)
+	{
+		const FPersonHandle S = Case.Subject.AsPerson();
+		if (!S.IsSet()) { return false; }
+		const FMemorialParams& P = XWParams::Get<FMemorialParams>();
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Case.Civ, Cities);
+		for (FCityHandle C : Cities)
+		{
+			const FCityRevenue* L = XWRevenue::Find(World, C);
+			if (L && L->LastFiefSkimmer == S && XWOffices::GetFiefLord(World, C) == S) { return true; }
+		}
+		const FCityHandle Mine = World.GetCities().GetCityOf(S);
+		if (!Mine.IsSet() || XWGovernor::GetGovernor(World, Mine) != S) { return false; }
+		const FCity* MyCity = World.GetCities().Find(Mine);
+		int32 Bigger = 0;
+		for (FCityHandle C : Cities) { const FCity* X = World.GetCities().Find(C); if (X && MyCity && X->GetPopulation() > MyCity->GetPopulation()) { ++Bigger; } }
+		return Bigger < P.SitBigTop && XWAuthority::GetRegard(World, S, World.GetRulerOf(Case.Civ)).Grace < P.SitBigGraceLine;
+	}
+
+	/** 欠俸成怨：欠着俸、对王恨过线的官 */
+	bool IsAggrievedArrears(const FXWWorld& World, FPersonHandle H, FPersonHandle King, float Line)
+	{
+		if (!XWOffices::GetOffice(World, H)) { return false; }
+		bool bOwed = false;
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
+		{
+			for (const FRelationTie& T : Book->Ties) { if (XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }
+		}
+		return bOwed && XWNetwork::Get(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King)) >= Line;
+	}
+
+	TArray<FName> JudgeDramas(const FXWWorld& World, const FDocCase& Case)
+	{
+		TArray<FName> Out;
+		FPersonHandle Heir, Able;
+		if (SuccessionPair(World, Case, Heir, Able)) { Out.Add(TEXT("Drama.Succession")); }
+		if (IsOvermighty(World, Case)) { Out.Add(TEXT("Drama.Overmighty")); }
+		if (HasCause(World, Case, { TEXT("UnpaidSalary"), TEXT("TreasuryLow") }))
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(Case.Civ);
+			const FPersonHandle King = World.GetRulerOf(Case.Civ);
+			const float Line = XWParams::Get<FMemorialParams>().ArrearsGrudgeLine;
+			int32 N = 0;
+			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != King && IsAggrievedArrears(World, H, King, Line)) { ++N; } }
+			if (N >= 2) { Out.Add(TEXT("Drama.Arrears")); }
+		}
+		const TArray<FName>& Known = XWCases::GetDramas();
+		Out.RemoveAll([&Known](FName D) { return !Known.Contains(D); });
+		return Out;
+	}
+
+	/** 令查了、查的人还在路上（内容审核第 2 批）：查明之前不走默认走向 */
+	bool UnderInspection(const FXWWorld& World, const FDocCase& Case)
+	{
+		if (Case.InspectedTurn == INDEX_NONE) { return false; }
+		const FName Goal(*FString::Printf(TEXT("InspectCase.%d"), Case.Thread));
+		return World.Errands.List.ContainsByPredicate([&Goal](const FErrand& E) { return E.Goal == Goal && E.Status == EErrandStatus::Active; });
+	}
 }
 
 const TArray<FCaseKindDef>& GetKinds()
@@ -175,9 +310,25 @@ FPersonHandle ResolveOwner(const FXWWorld& World, const FDocCase& Case)
 		}
 		else if (O == FName(TEXT("Subject.Governor"))) { H = XWGovernor::GetGovernor(World, CityOf(World, Case)); }
 		else if (O == FName(TEXT("Rule.TopGeneral"))) { H = TopGeneral(World, Case.Civ); }
+		else if (S.StartsWith(TEXT("Duty."))) { H = XWNetwork::FindHolder(World, O, FNetNode::Of(Case.Civ)).AsPerson(); }   // 指派专人担这件职守的人（内容审核第 2 批）
 		if (Ok(H)) { return H; }
 	}
 	return FPersonHandle();
+}
+
+int32 Append(FXWWorld& World, FMemorial& M, int32 Thread)
+{
+	FDocCase* Case = XWDocs::FindCaseMutable(World, Thread);
+	if (!Case || !Case->IsOpen() || Case->Civ != M.Civ) { return INDEX_NONE; }
+	if (const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause))
+	{
+		for (FName A : Cause->Asks) { Case->Asks.AddUnique(A); }
+		Case->bSudden |= Cause->bSudden;
+	}
+	Case->Memorials.Add(M.Id);
+	Case->Owner = ResolveOwner(World, *Case);
+	M.Case = Thread;
+	return Thread;
 }
 
 int32 File(FXWWorld& World, FMemorial& M, int32 Ref)
@@ -187,11 +338,27 @@ int32 File(FXWWorld& World, FMemorial& M, int32 Ref)
 	bool bAllReport = true;
 	for (FName A : Cause->Asks) { const FCaseAskDef* D = FindAsk(A); if (!D || !D->bToReport) { bAllReport = false; } }
 	if (bAllReport) { return INDEX_NONE; }   // 只有知悉：不进案（并进年报，C2）
+	if (Cause->CaseKind == FName(TEXT("FromErrand")))   // 随差事归回原案（内容审核第 2 批）：差事记着出自哪卷案的归回那一卷，结了的重新打开
+	{
+		const FErrand* E = XWErrands::Find(World, Ref);
+		FDocCase* Back = E && E->Case != INDEX_NONE ? XWDocs::FindCaseMutable(World, E->Case) : nullptr;
+		if (Back && Back->Civ == M.Civ)
+		{
+			if (!Back->IsOpen())
+			{
+				Back->Status = ECaseStatus::Open;
+				Back->Outcome = NAME_None;
+				Back->ClosedTurn = INDEX_NONE;
+				Back->Court = XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).CourtNo;
+			}
+			return Append(World, M, Back->Thread);
+		}
+	}
 
 	// 主题
 	FDocCase Draft;
 	Draft.Civ = M.Civ;
-	Draft.Kind = Cause->CaseKind == FName(TEXT("FromErrand")) ? FName(TEXT("Case.Court")) : Cause->CaseKind;   // 随差事归回原案：差事还没记原案（C1-6），先归朝政
+	Draft.Kind = Cause->CaseKind == FName(TEXT("FromErrand")) ? FName(TEXT("Case.Court")) : Cause->CaseKind;   // 平常下的敕令派的差事（没记原案）：归朝局
 	const FPersonHandle Who = M.Subject.IsSet() ? M.Subject : M.Author;
 	switch (Cause->Subject)
 	{
@@ -274,6 +441,7 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 		if (!C.IsOpen() || C.Civ != Civ) { continue; }
 		C.Owner = ResolveOwner(World, C);
 		C.Suggest = SuggestFor(World, C);
+		C.Dramas = JudgeDramas(World, C);   // 戏码（内容审核第 2 批）
 		// 压下：牵连宫务大臣自己、他又不向着王
 		C.bWithheld = Chamberlain.IsSet() && Chamberlain != King && C.Subject == FNetNode::Of(Chamberlain) && Will(World, Chamberlain, King) < 0.0f;
 		if (C.bWithheld || !Chamberlain.IsSet() || Chamberlain == King) { continue; }
@@ -295,6 +463,17 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 		FDocArg Act; Act.Name = TEXT("Suggest"); Act.Kind = FDocArg::EKind::TextKey; Act.Key = FName(*FString::Printf(TEXT("Case.Suggest.%s"), *C.Suggest.ToString()));
 		Doc.Said.Args = { Kind, Owner, Act };
 		C.Brief = XWDocs::Write(World, MoveTemp(Doc));
+		for (FName Drama : C.Dramas)   // 戏码：宫务大臣多一句（文字键 Case.Drama.<Id>）
+		{
+			FDocument Line;
+			Line.Kind = TEXT("CaseBrief");
+			Line.Speaker = FNetNode::Of(Chamberlain);
+			Line.Audience.Add(FNetNode::Of(King));
+			Line.Thread = C.Thread;
+			Line.Said.Source = EWordingSource::Template;
+			Line.Said.Key = FName(*(TEXT("Case.") + Drama.ToString()));
+			XWDocs::Write(World, MoveTemp(Line));
+		}
 	}
 }
 
@@ -317,6 +496,7 @@ const FCaseActionDef* FindAction(FName Id)
 
 FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 {
+	if (Case.bFoundFalse) { return FName(TEXT("Act.Reject")); }   // 令查查出不实（内容审核第 2 批）：建议驳
 	bool bProposal = false;
 	for (int32 Id : Case.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id); M && M->Proposal.IsSet()) { bProposal = true; } }
 	return bProposal ? FName(TEXT("Act.Approve")) : Case.Owner.IsSet() ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Ignore"));
@@ -333,6 +513,12 @@ bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FNa
 	const FDocCase* C = XWDocs::FindCase(World, Thread);
 	if (!C || !C->IsOpen() || C->Civ != Civ || C->bWithheld) { return No(TEXT("Command.NoCase")); }
 	if (!bInCourt && (!C->bSudden || !A->bBetweenCourts)) { return No(TEXT("Command.CaseNotNow")); }
+	if (A->Via == FName(TEXT("Edict"))) { return No(TEXT("Command.CaseViaEdict")); }   // 改、令查：下敕令（带案号），不走这条指令
+	if (Action == FName(TEXT("Act.Draft")))   // 令拟案：一卷只拟一次，律典庭要有人
+	{
+		if (C->DraftTurn != INDEX_NONE) { return No(TEXT("Command.CaseDrafted")); }
+		if (!XWOffices::GetHead(World, Civ, TEXT("Inst.Chancery")).IsSet()) { return No(TEXT("Command.CaseNoDrafter")); }
+	}
 	return true;
 }
 
@@ -362,6 +548,86 @@ void SetOwnerDecider(FOwnerDecider In)
 	Decider() = In;
 }
 
+void NoteDelegated(FXWWorld& World, int32 Thread)
+{
+	const FDocCase* C = XWDocs::FindCase(World, Thread);
+	const FCaseKindDef* Kind = C ? FindKind(C->Kind) : nullptr;
+	if (!Kind || !C->Owner.IsSet()) { return; }
+	for (FName O : Kind->Owners)
+	{
+		if (!O.ToString().StartsWith(TEXT("Inst.")) || XWOffices::GetHead(World, C->Civ, O) != C->Owner) { continue; }
+		const int32 Org = XWInstitutions::GetOrganization(World, C->Civ, O);
+		if (Org != INDEX_NONE) { XWNetwork::AddCount(World, FNetNode::OfOrganization(Org), FNetNode::Of(C->Civ), TEXT("InstSway"), 1); }
+		return;
+	}
+}
+
+const TArray<FName>& GetDramas()
+{
+	if (!DramasLoaded()) { TArray<FString> E; LoadDramas(E); XWData::LogErrors(TEXT("CaseDramas"), E); }
+	return Dramas();
+}
+
+float DramaLean(const FXWWorld& World, const FDocCase& Case, FPersonHandle Person)
+{
+	const FMemorialParams& P = XWParams::Get<FMemorialParams>();
+	const float AffLine = P.DraftCareLine;
+	const FNetNode Me = FNetNode::Of(Person);
+	float Lean = 0.0f;
+	if (Case.Dramas.Contains(FName(TEXT("Drama.Succession"))))   // 袭爵之争：向着能干那个孩子的反对照立长，向着长子女的赞成
+	{
+		FPersonHandle Heir, Able;
+		if (SuccessionPair(World, Case, Heir, Able))
+		{
+			if (XWNetwork::Get(World, Me, TEXT("Affection"), FNetNode::Of(Able)) >= AffLine) { Lean -= P.DramaLean; }
+			if (XWNetwork::Get(World, Me, TEXT("Affection"), FNetNode::Of(Heir)) >= AffLine) { Lean += P.DramaLean; }
+		}
+	}
+	if (Case.Dramas.Contains(FName(TEXT("Drama.Overmighty"))))   // 尾大不掉：他那一党护他，恨他过线的逼王
+	{
+		const FPersonHandle S = Case.Subject.AsPerson();
+		const int32 Org = XWFactions::FindFactionOf(World, S);
+		if (Org != INDEX_NONE && XWFactions::FindFactionOf(World, Person) == Org) { Lean -= P.DramaLean; }
+		else if (XWNetwork::Get(World, Me, TEXT("Hatred"), FNetNode::Of(S)) >= P.DraftHateLine) { Lean += P.DramaLean; }
+	}
+	if (Case.Dramas.Contains(FName(TEXT("Drama.Arrears"))))   // 欠俸成怨：欠着俸的人互相附和，掌钱的辩解
+	{
+		const FPersonHandle King = World.GetRulerOf(Case.Civ);
+		if (IsAggrievedArrears(World, Person, King, P.ArrearsGrudgeLine)) { Lean += P.DramaLean; }
+		else if (XWOffices::GetHead(World, Case.Civ, TEXT("Inst.Treasury")) == Person) { Lean -= P.DramaLean; }
+	}
+	return Lean;
+}
+
+void SetDrafter(FCaseDrafter In)
+{
+	DrafterFn() = In;
+}
+
+int32 Draft(FXWWorld& World, int32 Thread)
+{
+	const FDocCase* C = XWDocs::FindCase(World, Thread);
+	if (!C || !C->IsOpen() || C->DraftTurn != INDEX_NONE || !DrafterFn()) { return INDEX_NONE; }
+	const FPersonHandle Who = XWOffices::GetHead(World, C->Civ, TEXT("Inst.Chancery"));
+	if (!Who.IsSet()) { return INDEX_NONE; }
+	const int32 Id = DrafterFn()(World, Thread, Who);
+	if (Id == INDEX_NONE) { return INDEX_NONE; }
+	if (FDocCase* After = XWDocs::FindCaseMutable(World, Thread)) { After->Drafter = Who; After->DraftTurn = World.GetCurrentTurn(); }
+	return Id;
+}
+
+void CloseIfDone(FXWWorld& World, int32 Thread, FName Outcome)
+{
+	const FDocCase* C = XWDocs::FindCase(World, Thread);
+	if (!C || !C->IsOpen()) { return; }
+	for (int32 Id : C->Memorials)
+	{
+		const FMemorial* M = XWMemorials::Find(World, Id);
+		if (M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held)) { return; }
+	}
+	Close(World, Thread, Outcome, false);
+}
+
 void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FMemorialParams& P = XWParams::Get<FMemorialParams>();
@@ -372,6 +638,7 @@ void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FDocCase* C = XWDocs::FindCase(World, Thread);
 		if (!C) { continue; }
+		if (UnderInspection(World, *C)) { continue; }   // 令查（内容审核第 2 批）：查明之前不走默认走向、奏章不作罢
 		TSet<FName> Defaults;
 		for (FName Ask : C->Asks) { if (const FCaseAskDef* D = FindAsk(Ask)) { Defaults.Add(D->Default); } }
 		if (Defaults.Contains(FName(TEXT("OwnerDecides"))) && C->Owner.IsSet() && Decider())   // 定夺：负责人照自己的心思办
@@ -388,6 +655,17 @@ void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ)
 			if (!AP || AP->IsMonster() || A == King) { continue; }
 			if (Defaults.Contains(FName(TEXT("GraceDown")))) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Gratitude"), FNetNode::Of(King), -P.CaseIgnoreGraceDown, TEXT("CaseIgnored")); }
 			if (Defaults.Contains(FName(TEXT("Stall"))) || Defaults.Contains(FName(TEXT("Resent")))) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(King), P.CaseIgnoreResent, TEXT("CaseIgnored")); }
+		}
+		if (Defaults.Contains(FName(TEXT("Conclude"))))   // 得出结论（内容审核第 2 批，用户 11-12 定甲）：来使求见没人理，那国对本国态度 −
+		{
+			for (int32 Id : C->Memorials)
+			{
+				const FMemorial* M = XWMemorials::Find(World, Id);
+				if (M && M->Cause == FName(TEXT("EnvoyAudience")) && M->Proposal.TargetCiv.IsSet() && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held))
+				{
+					XWRelations::AddOpinion(World, M->Proposal.TargetCiv, Civ, EOpinionSource::RejectedDemand, -P.EnvoySnub);
+				}
+			}
 		}
 		const TArray<int32> Ids = C->Memorials;
 		for (int32 Id : Ids) { XWMemorials::Lapse(World, Id); }

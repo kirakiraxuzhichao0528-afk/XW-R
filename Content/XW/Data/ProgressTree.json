@@ -544,6 +544,22 @@
 			],
 			"unlocks": [
 				{
+					"type": "Edict",
+					"id": "AssignDuty"
+				},
+				{
+					"type": "Edict",
+					"id": "Evaluate"
+				},
+				{
+					"type": "Edict",
+					"id": "Relief"
+				},
+				{
+					"type": "Edict",
+					"id": "Purchase"
+				},
+				{
 					"type": "Institution",
 					"id": "CountingHouse"
 				},
@@ -632,6 +648,26 @@
 				"Star.Inst.Treasury"
 			],
 			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "PromoteFirst"
+				},
+				{
+					"type": "Edict",
+					"id": "Funeral"
+				},
+				{
+					"type": "Edict",
+					"id": "Release"
+				},
+				{
+					"type": "Edict",
+					"id": "Pardon"
+				},
+				{
+					"type": "Edict",
+					"id": "InspectCase"
+				},
 				{
 					"type": "Institution",
 					"id": "ChapelRoyal"
@@ -767,6 +803,18 @@
 			],
 			"unlocks": [
 				{
+					"type": "Edict",
+					"id": "MoveFief"
+				},
+				{
+					"type": "Edict",
+					"id": "PosthumousPeer"
+				},
+				{
+					"type": "Edict",
+					"id": "RestorePeer"
+				},
+				{
 					"type": "Institution",
 					"id": "Chancery"
 				},
@@ -777,6 +825,10 @@
 				{
 					"type": "Edict",
 					"id": "PromotePeer"
+				},
+				{
+					"type": "Edict",
+					"id": "GrantHereditary"
 				},
 				{
 					"type": "Edict",
@@ -1796,6 +1848,10 @@
 				"Star.Inst.Senate"
 			],
 			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "AcceptMarriage"
+				},
 				{
 					"type": "Tag",
 					"id": "Unlock.EnvoyStaff"

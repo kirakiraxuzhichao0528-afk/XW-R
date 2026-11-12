@@ -41,6 +41,8 @@ struct FCaseActionDef
 	FName Requires;
 	/** 两次临世之间也能对突发的案用 */
 	bool bBetweenCourts = false;
+	/** Edict = 这种处理是下一道敕令（改、令查：界面开谕令单、带案号），不走「处理案」指令（内容审核第 2 批） */
+	FName Via;
 	FString DisplayName;
 };
 
@@ -64,6 +66,20 @@ namespace XWCases
 
 	/** 一本递到王手里的奏章归卷（Ref：主题是差事、谋划时的 Id）；不进案返回 INDEX_NONE，否则返回线号并记在奏章上 */
 	XWCORE_API int32 File(FXWWorld& World, FMemorial& M, int32 Ref);
+	/** 递进指定的一卷（令拟案拟回来的、差事禀报归回原案，内容审核第 2 批）；那卷不开着返回 INDEX_NONE */
+	XWCORE_API int32 Append(FXWWorld& World, FMemorial& M, int32 Thread);
+	/** 这卷里没有待批、留中的奏章了就结案（改了一本之后，内容审核第 2 批） */
+	XWCORE_API void CloseIfDone(FXWWorld& World, int32 Thread, FName Outcome);
+	/** 令拟案（内容审核第 2 批）：律典庭办事的人当场拟一组敕令，作一本奏章递进这一卷；拟不出来返回 INDEX_NONE */
+	XWCORE_API int32 Draft(FXWWorld& World, int32 Thread);
+	/** 拟的办法由规则兜底那一层注册（挑敕令要用朝廷 AI 的候选，案在下层，不往上调） */
+	using FCaseDrafter = int32 (*)(FXWWorld& World, int32 Thread, FPersonHandle Drafter);
+	XWCORE_API void SetDrafter(FCaseDrafter Drafter);
+	/** 交办了一卷（内容审核第 2 批）：负责人是哪个机构办事的人，那个机构的权势 +1（机构揽权读） */
+	XWCORE_API void NoteDelegated(FXWWorld& World, int32 Thread);
+	/** 戏码（内容审核第 2 批）：这卷案上的戏码让这个人的立场偏多少（正 = 向着负责人，负 = 反着） */
+	XWCORE_API float DramaLean(const FXWWorld& World, const FDocCase& Case, FPersonHandle Person);
+	XWCORE_API const TArray<FName>& GetDramas();
 
 	/** 这一国开着的案（按开案先后） */
 	XWCORE_API void GetOpen(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCase*>& Out);

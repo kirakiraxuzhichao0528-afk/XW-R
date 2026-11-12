@@ -114,6 +114,8 @@ AssignDuty,Appoint,Quick,Instant,,Person,No,0,0,0,0,,,,,Page,,,,,Kind.Appoint,Fr
 MoveFief,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
 PosthumousPeer,Rite,Quick,Instant,,None,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
 PromoteFirst,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Queen,,,,,Kind.Cultivate,Edict
+GrantHereditary,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Reward,Edict
+AcceptMarriage,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,,Knight,,,,,Kind.Pact,Rescript
 Evaluate,Appoint,Quick,Instant,,None,No,0,0,0,0,,,,,Six,,,,,Kind.Evaluate,Free
 Relief,Dispatch,Intent,Errand,,City,No,0,0,0,0,Relief,,,,Knight,,People,,Yes,Kind.Grant,Edict
 Purchase,Dispatch,Intent,Errand,,City,No,0,0,0,0,Purchase,,,,Knight,,People,,Yes,Kind.Purchase,Edict

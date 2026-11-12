@@ -22,6 +22,7 @@ backbones:
   - BASE.Errands: 读写
   - BASE.Chronicle: 读
   - BASE.Effects: 读
+  - BASE.Documents: 读
 refactor: 重做
 redo: 未排期
 status: 在跑

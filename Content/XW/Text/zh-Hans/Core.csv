@@ -655,6 +655,32 @@ Memo.SchemeEnded.Said,{Speaker}禀报：「{Goal}」的谋划有了结果。
 Memo.SchemeEnded.Inner.True,成没成，王心里有数。
 Memo.SchemeAdvice.Said,{Speaker}为「{Goal}」（{Target}）献策：{Edicts}。
 Memo.SchemeAdvice.Inner.True,这几道下去，这桩谋划就有指望了。
+Memo.DraftOrder.Said,{Speaker}奉命为这一卷{Kind}拟旨：{Edicts}。
+Memo.DraftOrder.Inner.True,照我的意思拟的，王看不看得出来是另一回事。
+Memo.WarPlea.Said,{Speaker}请战：{Civ}欺我太甚，臣愿领兵讨伐。
+Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的官俸（要 {Gold}）。
+Memo.AppointDispute.Said,{Speaker}以为{Office}该用{Target}，{Rival}不合适。
+Memo.FiefPlea.Said,{Speaker}请封：{City}是臣拿下的，求王把它封给臣。
+Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求王赐葬。
+Memo.EvaluationReport.Said,{Speaker}呈上今年的考绩。
+Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请王定夺。
+Memo.PlotCase.Said,{Speaker}告{Target}：暗害{Victim}的事败露了。
+Memo.InnocencePlea.Said,{Speaker}为{Target}喊冤，求王开恩放人。
+Memo.FiefSkim.Said,{Speaker}告{Target}：巡察查出他从封地多拿了一份。
+Memo.EnvoyAudience.Said,{Speaker}奉{Civ}之命，求见王一面。
+Memo.PromotionDispute.Said,{Speaker}不服：{Target}先晋升了，求王下回先给臣。
+Memo.HeirPlea.Said,{Speaker}年纪大了，求王准他的爵位传给子孙。
+Memo.DisasterCoverup.Said,{Speaker}告{Target}：巡察查实他瞒报灾情。
+Memo.CultUnrest.Said,{Speaker}禀报：{City}有{Share}%的人信了别的神，恐生事端。
+Memo.InstitutionSway.Said,{Speaker}进言：{Institution}的权势太大了。
+Memo.FactionFeud.Said,{Speaker}反诉{Target}：结党攻讦，请王罢他。
+Memo.RivalPlea.Said,{Speaker}告{Target}：勾引臣的配偶，求王拆散他们。
+Memo.AdmirerPlea.Said,{Speaker}斗胆上书，只求见王一面。
+Memo.MarriagePlea.Said,{Speaker}请示：{Civ}遣使求和亲，许是不许。
+Memo.Unrest.Said,{Speaker}急报：{City}民心{Morale}，求王拨钱安抚。
+Command.EdictNotPeer,他还没有爵
+Command.EdictAlreadyHereditary,他的爵已经世袭了
+Command.PactNoOffer,对方没有来求和亲，或者来书过期了
 Memo.CityAttacked.Said,{Speaker}急报：{City}遭到攻击！
 Memo.CityAttacked.Said.Concealed,{Speaker}禀报：{City}外头有些骚动，已经压住了。
 Memo.CityAttacked.Inner.True,情况危急，盼王速援。
@@ -673,10 +699,6 @@ Memo.CityDefected.Said,{Speaker}急报：{City}倒向了别国。
 Memo.CityDefected.Said.Concealed,{Speaker}禀报：{City}人心有些浮动。
 Memo.CityDefected.Inner.True,是我们没照顾好那里的人。
 Memo.CityDefected.Inner.Concealed,城已经没了，说出来是要追究的。
-Memo.Unrest.Said,{Speaker}急报：{City}因为信仰起了动荡。
-Memo.Unrest.Said.Concealed,{Speaker}禀报：{City}有些人议论纷纷，不碍事。
-Memo.Unrest.Inner.True,再不处置就要乱了。
-Memo.Unrest.Inner.Concealed,其实已经闹起来了，我压不住。
 Memo.Omen.Said,{Speaker}禀报：近来似乎有神明在看着我。
 Memo.Omen.Inner.True,是{God}，我能感觉到那道目光。
 Memo.Thanks.Said,{Speaker}上表谢恩，愿为王效死。
@@ -895,6 +917,9 @@ Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，派不派人去闯。
 # 呈册（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}呈：{Kind}一卷，共{Count}本，{Owner}负责，建议{Suggest}。
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}一卷，共{Count}本，无人负责，建议{Suggest}。
+Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿上怕要争一争照不照规矩。
+Case.Drama.Overmighty,{Speaker}又道：此人势大，牵一发动全身。
+Case.Drama.Arrears,{Speaker}又道：欠俸的官不少，怨气正大。
 Case.Suggest.Act.Approve,照所请准了
 Case.Suggest.Act.Delegate,交负责的人办
 Case.Suggest.Act.Ignore,不必理会
@@ -904,6 +929,12 @@ Case.Suggest.Act.Shelve,先搁一搁
 Command.NoCase,没有这卷案，或已经处理了
 Command.CaseActionLocked,这种处理要先立相应的机构
 Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳、交办
+Command.CaseViaEdict,这种处理要下敕令：打开谕令单，带上这一卷
+Command.CaseDrafted,这一卷已经拟过一次了
+Command.CaseNoDrafter,律典庭没有能拟旨的人
+Command.CaseDraftEmpty,律典庭对这一卷拟不出可下的敕令
+Command.EdictCannotAmend,这一本没有能改的敕令（来书、议和只能准驳；拟回来的一组不能改）
+Command.EdictAmendOtherKind,只能在同一种敕令里改；换别的就驳了另下一道
 # 临世里下敕令（2.0 落地 C1-6）
 Command.EdictNotInCourt,敕令只能在临世时下
 Command.EdictUsesOut,这次临世的敕令次数用完了

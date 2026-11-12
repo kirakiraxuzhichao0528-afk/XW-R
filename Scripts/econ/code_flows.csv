@@ -40,6 +40,7 @@ XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,Escaped,Escaped
 XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,FledSacrifice,FledSacrifice
 XWCore/Private/World/Cases.cpp,XWNetwork::Add,Gratitude,CaseIgnored
 XWCore/Private/World/Cases.cpp,XWNetwork::Add,Hatred,CaseIgnored
+XWCore/Private/World/Cases.cpp,XWNetwork::AddCount,InstSway,InstSway
 XWCore/Private/World/Combat.cpp,XWHoldings::Spend,FieldRecruit,FieldRecruit
 XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
 XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
@@ -176,7 +177,9 @@ XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Gratitude,MemorialApproved
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Hatred,SecretMemorialLeaked
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Respect,DelegateRescript
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Respect,Respect
+XWCore/Private/World/Memorials.cpp,XWNetwork::AddCount,AdmirerPlea,AdmirerPlea
 XWCore/Private/World/Memorials.cpp,XWNetwork::AddCount,FlatteryPaid,FlatteryPaid
+XWCore/Private/World/Memorials.cpp,XWNetwork::AddCount,InstSway,InstSway
 XWCore/Private/World/Memorials.cpp,XWNetwork::SetLabel,Leverage,GraftExposed
 XWCore/Private/World/Missionary.cpp,XWNetwork::Add,Dislike,PreachedOpenly
 XWCore/Private/World/Missionary.cpp,XWStances::AddFaith,Kin,Kin
@@ -226,8 +229,10 @@ XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,LoanArrears,LoanArrears
 XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,LoanOwed,LoanOwed
 XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,LoanPrincipal,LoanPrincipal
+XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,MarriageOffered,MarriageOffered
 XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,PactAllianceOffer,PactAllianceOffer
 XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,PactMarket,PactMarket
+XWCore/Private/World/Pacts.cpp,XWNetwork::AddCount,PactMarriageOffer,PactMarriageOffer
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,Alliance,Alliance
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,Betrayed,Betrayed
 XWCore/Private/World/Pacts.cpp,XWNetwork::SetLabel,BreakAlliance,BreakAlliance
@@ -242,6 +247,7 @@ XWCore/Private/World/Projects.cpp,XWHoldings::Spend,Project,Project
 XWCore/Private/World/Regime.cpp,XWNetwork::SetLabel,RegimeAdopted,RegimeAdopted
 XWCore/Private/World/Relations.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,FiefShare,FiefShare
+XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,FiefSkim,FiefSkim
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Graft,Graft
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Inherit,Inherit
 XWCore/Private/World/Revenue.cpp,XWHoldings::Transfer,Loot,Loot

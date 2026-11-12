@@ -347,6 +347,16 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 	{
 		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, Lord)))
 		{
+			// 多抽（内容审核第 2 批，用户 11-12 定甲）：照现有贪的公式多拿一份金币，记进这座城今年年账的「贪」（贪的人另记成他）；神性不贪
+			const float Skim = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(EYieldType::Gold)) * FMath::Clamp(GetGraftRate(World, Lord), 0.0f, 1.0f);
+			if (Skim > 0.0f && XWHoldings::Get(World, Purse, EYieldType::Gold) >= Skim)
+			{
+				XWHoldings::Transfer(World, Purse, FHolder::OfPerson(Lord), EYieldType::Gold, Skim, TEXT("FiefSkim"));
+				FCityRevenue& Skimmed = Ledger(World, CityHandle);
+				Skimmed.Graft.Add(EYieldType::Gold, Skim);
+				Skimmed.FiefSkim += Skim;
+				Skimmed.FiefSkimmer = Lord;
+			}
 			for (const EYieldType Y : { EYieldType::Gold, EYieldType::Divinity })
 			{
 				const float Share = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
@@ -430,6 +440,7 @@ void TickYear(FXWWorld& World)
 			Note(World, EWorldEventKind::TaxYear, City->Civilization, H, Governor, R.Grafter, R.Paid.Get(EYieldType::Gold), FMath::RoundToInt(R.Due.Get(EYieldType::Gold)), bShort ? FName(TEXT("Short")) : NAME_None);
 		}
 		R.LastDue = R.Due; R.LastPaid = R.Paid; R.LastWithheld = R.Withheld; R.LastGraft = R.Graft; R.LastGrafter = R.Grafter;
+		R.LastFiefSkim = R.FiefSkim; R.LastFiefSkimmer = R.FiefSkimmer; R.FiefSkim = 0.0f; R.FiefSkimmer = FPersonHandle();
 		R.Due = FYields(); R.Paid = FYields(); R.Withheld = FYields(); R.Graft = FYields(); R.Grafter = FPersonHandle();
 	}
 }

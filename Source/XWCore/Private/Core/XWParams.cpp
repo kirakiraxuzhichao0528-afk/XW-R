@@ -678,6 +678,32 @@ namespace
 		V.Field(TEXT("CaseMergeCourts"), P.CaseMergeCourts);
 		V.Field(TEXT("CaseIgnoreGraceDown"), P.CaseIgnoreGraceDown);
 		V.Field(TEXT("CaseIgnoreResent"), P.CaseIgnoreResent);
+		V.Field(TEXT("DraftMax"), P.DraftMax);
+		V.Field(TEXT("DraftCareLine"), P.DraftCareLine);
+		V.Field(TEXT("DraftHateLine"), P.DraftHateLine);
+		V.Field(TEXT("DraftFriendScale"), P.DraftFriendScale);
+		V.Field(TEXT("DraftFoeScale"), P.DraftFoeScale);
+		V.Field(TEXT("SentenceDockRatio"), P.SentenceDockRatio);
+		V.Field(TEXT("SentenceDemoteRatio"), P.SentenceDemoteRatio);
+		V.Field(TEXT("PromoteRivalLine"), P.PromoteRivalLine);
+		V.Field(TEXT("InnocenceLine"), P.InnocenceLine);
+		V.Field(TEXT("WarPleaGrievance"), P.WarPleaGrievance);
+		V.Field(TEXT("WarPleaHate"), P.WarPleaHate);
+		V.Field(TEXT("TreasuryLowYears"), P.TreasuryLowYears);
+		V.Field(TEXT("EnvoyShift"), P.EnvoyShift);
+		V.Field(TEXT("EnvoySnub"), P.EnvoySnub);
+		V.Field(TEXT("HeirPleaAge"), P.HeirPleaAge);
+		V.Field(TEXT("CultShare"), P.CultShare);
+		V.Field(TEXT("SwayLine"), P.SwayLine);
+		V.Field(TEXT("UnrestReliefPerPop"), P.UnrestReliefPerPop);
+		V.Field(TEXT("AdmirerLine"), P.AdmirerLine);
+		V.Field(TEXT("AdmirerYears"), P.AdmirerYears);
+		V.Field(TEXT("MarriageSnub"), P.MarriageSnub);
+		V.Field(TEXT("HeirGapLine"), P.HeirGapLine);
+		V.Field(TEXT("ArrearsGrudgeLine"), P.ArrearsGrudgeLine);
+		V.Field(TEXT("SitBigTop"), P.SitBigTop);
+		V.Field(TEXT("SitBigGraceLine"), P.SitBigGraceLine);
+		V.Field(TEXT("DramaLean"), P.DramaLean);
 	}
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)

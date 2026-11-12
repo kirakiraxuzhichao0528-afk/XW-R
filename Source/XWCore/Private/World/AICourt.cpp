@@ -24,6 +24,8 @@
 #include "World/Authority.h"
 #include "World/Bonds.h"
 #include "World/Captives.h"
+#include "World/Cases.h"
+#include "World/Documents.h"
 #include "World/CityPlans.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
@@ -1821,6 +1823,80 @@ void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ)
 	XWAICourtImpl::Court() = &C;
 	XWAICourtImpl::RunSchemeAdvice(World, C);
 	XWAICourtImpl::Court() = Before;
+}
+
+namespace
+{
+	/** 这条候选对不对得上案的主题：人 = 对他或派他；城 = 对这座城、城里的人；国 = 对这一国、它的城、它的人；别的主题不筛 */
+	bool OnCaseSubject(const FXWWorld& World, FNetNode Subject, const FXWCommand& Cmd)
+	{
+		if (const FPersonHandle P = Subject.AsPerson(); P.IsSet()) { return Cmd.Target == P || Cmd.Actor == P || Cmd.Targets.Contains(P) || Cmd.People.Contains(P); }
+		if (const FCityHandle City = Subject.AsCity(); City.IsSet()) { return Cmd.TargetCity == City || (Cmd.Target.IsSet() && World.GetCities().GetCityOf(Cmd.Target) == City); }
+		if (const FCivilizationHandle K = Subject.AsCivilization(); K.IsSet())
+		{
+			if (Cmd.TargetCiv == K) { return true; }
+			if (const FCity* City = World.GetCities().Find(Cmd.TargetCity); City && City->Civilization == K) { return true; }
+			const FPerson* T = World.GetEntities().FindPerson(Cmd.Target);
+			return T && T->Civilization == K;
+		}
+		return true;
+	}
+
+	/**
+	 * 令拟案（内容审核第 2 批，用户 11-12 定甲）：用规则兜底的王那套候选与打分，只留这卷案那一门、对得上主题的；
+	 * 再乘拟的人的偏向（对象是他在乎的：赏的 × DraftFriendScale、罚的 × DraftFoeScale；他恨的反过来），不同敕令至多 DraftMax 道
+	 */
+	int32 DraftCase(FXWWorld& World, int32 Thread, FPersonHandle Who)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, Thread);
+		if (!Case) { return INDEX_NONE; }
+		const FCivilizationHandle Civ = Case->Civ;
+		const FNetNode Subject = Case->Subject;
+		const FCaseKindDef* Kind = XWCases::FindKind(Case->Kind);
+		const FName Gate = Kind ? Kind->Gate : NAME_None;
+		XWAICourtImpl::FCourt C;
+		C.bAsPlayer = true;
+		XWAICourtImpl::BuildCourt(World, Civ, C);
+		if (!C.King.IsSet() || !C.Data) { return INDEX_NONE; }
+		XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
+		XWAICourtImpl::Court() = &C;
+		TArray<FAIScored> Pool;
+		XWAICourtImpl::BuildEdictPool(World, C, Pool);
+		XWAICourtImpl::Court() = Before;
+		const FMemorialParams& P = XWParams::Get<FMemorialParams>();
+		TArray<TPair<float, const FXWCommand*>> Picks;
+		for (const FAIScored& X : Pool)
+		{
+			const FXWCommand& Cmd = X.Candidate.Commands[0];
+			const FEdictDef* Def = Cmd.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Cmd.Id) : XWEdicts::FindByVerb(Cmd.Verb);
+			const FEdictKindDef* EK = Def ? XWEdicts::FindKind(Def->Kind) : nullptr;
+			if (!EK || EK->Gate != Gate || !OnCaseSubject(World, Subject, Cmd)) { continue; }
+			float W = X.Weight;
+			const FPersonHandle T = Cmd.Target.IsSet() ? Cmd.Target : Cmd.Targets.Num() > 0 ? Cmd.Targets[0] : FPersonHandle();
+			if (T.IsSet() && T != Who)
+			{
+				const bool bCares = XWNetwork::Cares(World, Who, T, P.DraftCareLine);
+				const bool bHates = !bCares && XWNetwork::Get(World, FNetNode::Of(Who), TEXT("Hatred"), FNetNode::Of(T)) >= P.DraftHateLine;
+				if (bCares) { W *= Def->bHarms ? P.DraftFoeScale : P.DraftFriendScale; }
+				else if (bHates) { W *= Def->bHarms ? P.DraftFriendScale : P.DraftFoeScale; }
+			}
+			Picks.Emplace(W, &Cmd);
+		}
+		Picks.StableSort([](const TPair<float, const FXWCommand*>& A, const TPair<float, const FXWCommand*>& B) { return A.Key > B.Key; });
+		TArray<FXWCommand> Edicts;
+		TSet<FName> Seen;
+		for (const TPair<float, const FXWCommand*>& X : Picks)
+		{
+			if (Edicts.Num() >= FMath::Max(1, P.DraftMax)) { break; }
+			const FName Id = X.Value->Verb == ECommandVerb::IssueEdict ? X.Value->Id : FName(GetCommandVerbId(X.Value->Verb));
+			if (Seen.Contains(Id)) { continue; }
+			Seen.Add(Id);
+			Edicts.Add(*X.Value);
+		}
+		return XWMemorials::SubmitCaseDraft(World, Thread, Who, Edicts);
+	}
+
+	struct FCaseDrafterRegistrar { FCaseDrafterRegistrar() { XWCases::SetDrafter(&DraftCase); } } GCaseDrafter;
 }
 
 void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out)

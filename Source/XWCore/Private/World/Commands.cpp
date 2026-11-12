@@ -3,6 +3,7 @@
 #include "World/Commands.h"
 #include "World/Cases.h"
 #include "World/CourtDay.h"
+#include "Core/XWParams.h"
 #include "World/Documents.h"
 #include "World/Errands.h"
 #include "World/Authority.h"
@@ -574,6 +575,7 @@ namespace
 				XWCommand::Issue(World, R);
 			}
 		}
+		if (Action == FName(TEXT("Act.Delegate"))) { XWCases::NoteDelegated(World, Thread); }   // 机构的权势 +1（内容审核第 2 批）
 		if (Action != FName(TEXT("Act.Shelve"))) { XWCases::Close(World, Thread, Action, false); }
 	}
 
@@ -868,6 +870,11 @@ namespace
 			EMemorialVerdict V = EMemorialVerdict::Num;
 			FString Why;
 			if (!XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V) || !XWMemorials::CanRescript(World, CivOf(World, C), C.Slot, V, &Why)) { return Fail(TEXT("CannotRescript"), Why.IsEmpty() ? XWText::Str(TEXT("Command.NoMemorial")) : Why); }
+			if (V == EMemorialVerdict::Approve)   // 令拟案拟回来的一组（内容审核第 2 批，用户定甲）：准了占一道，这次临世的次数用完就准不了
+			{
+				const FMemorial* M = XWMemorials::Find(World, C.Slot);
+				if (M && M->Cause == FName(TEXT("DraftOrder")) && World.Court.EdictsUsed >= XWParams::Get<FEdictParams>().CourtUses) { return Fail(TEXT("EdictUsesOut"), XWText::Str(TEXT("Command.EdictUsesOut"))); }
+			}
 			FXWCommand Proposal;
 			if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Amend) && XWMemorials::GetProposal(World, C.Slot, V, Proposal))
 			{
@@ -1108,10 +1115,21 @@ namespace
 				const FCommandResult R = Issue(World, P);
 				if (!R.bOk && V != EMemorialVerdict::Reject) { return R; }
 			}
-			TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组敕令逐道下，下不成的跳过（2026-11-01 用户定）
+			TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组敕令逐道下，下不成的跳过（2026-11-01 用户定）；令拟案拟回来的一组只占一道（内容审核第 2 批）
 			if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, C.Slot, Bundle))
 			{
-				for (FXWCommand& B : Bundle) { if (C.Source != ECommandSource::Player) { B.Source = C.Source; } Issue(World, B); }
+				const FMemorial* M = XWMemorials::Find(World, C.Slot);
+				const bool bDraft = M && M->Cause == FName(TEXT("DraftOrder"));
+				const int32 Thread = M ? M->Case : INDEX_NONE;
+				int32 Issued = 0;
+				for (FXWCommand& B : Bundle)
+				{
+					if (C.Source != ECommandSource::Player) { B.Source = C.Source; }
+					B.Case = Thread;   // 差事禀报归回这一卷
+					B.bRescripted |= bDraft;
+					if (Issue(World, B).bOk) { ++Issued; }
+				}
+				if (bDraft && Issued > 0 && XWCourtDay::IsInCourt(World)) { ++World.Court.EdictsUsed; }
 				bWorks = true;
 			}
 			XWMemorials::Rescript(World, C.Slot, V, C.Issuer, bWorks);
@@ -1131,6 +1149,10 @@ namespace
 				for (const FDocCase* Case : Book) { if (Case->Suggest != FName(TEXT("Act.Ignore")) && !Case->Suggest.IsNone()) { Todo.Emplace(Case->Thread, Case->Suggest); } }
 				for (const TPair<int32, FName>& T : Todo) { RunCaseAction(World, C, T.Key, T.Value); }
 				return Ok();
+			}
+			if (C.Id == FName(TEXT("Act.Draft")))   // 令拟案（内容审核第 2 批）：律典庭当场拟一组，递进这一卷
+			{
+				return XWCases::Draft(World, C.Slot) != INDEX_NONE ? Ok() : Fail(TEXT("CaseDraftEmpty"), XWText::Str(TEXT("Command.CaseDraftEmpty")));
 			}
 			RunCaseAction(World, C, C.Slot, C.Id);
 			return Ok();
@@ -1696,6 +1718,8 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		O->SetArrayField(TEXT("Promises"), A);
 	}
 	if (C.Scheme != INDEX_NONE) { O->SetNumberField(TEXT("Scheme"), C.Scheme); }
+	if (C.Case != INDEX_NONE) { O->SetNumberField(TEXT("Case"), C.Case); }
+	if (C.Amends != INDEX_NONE) { O->SetNumberField(TEXT("Amends"), C.Amends); }
 	if (C.Quote != INDEX_NONE) { O->SetNumberField(TEXT("Quote"), C.Quote); }
 	if (C.Doc != INDEX_NONE) { O->SetNumberField(TEXT("Doc"), C.Doc); }
 	if (!C.Method.IsNone()) { O->SetStringField(TEXT("Method"), C.Method.ToString()); }
@@ -1777,6 +1801,8 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		}
 	}
 	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
+	if (O->TryGetNumberField(TEXT("Case"), Number)) { Out.Case = (int32)Number; }
+	if (O->TryGetNumberField(TEXT("Amends"), Number)) { Out.Amends = (int32)Number; }
 	if (O->TryGetNumberField(TEXT("Quote"), Number)) { Out.Quote = (int32)Number; }
 	if (O->TryGetNumberField(TEXT("Doc"), Number)) { Out.Doc = (int32)Number; }
 	if (O->TryGetStringField(TEXT("Method"), Text)) { Out.Method = FName(*Text); }

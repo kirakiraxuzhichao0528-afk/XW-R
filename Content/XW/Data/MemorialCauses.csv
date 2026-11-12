@@ -41,7 +41,7 @@ CitySacked,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,City,Yes
 CaptiveDisposal,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,Person,Yes
 FundRequest,Request,No,0,0,Routine,No,No,Case.Finance,Ask.Resources,City,
 UnpaidSalary,Request,No,0,20,Routine,No,No,Case.Finance,Ask.SelfGuard | Ask.Resources,Person,
-Recommend,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Person,
+Recommend,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Institution,
 InstitutionHead,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Institution,
 Retire,Petition,No,0,0,Routine,No,No,Case.Personnel,Ask.Plead,Person,
 GraftLead,Impeach,No,0,20,Impeach,No,No,Case.Audit,Ask.Accuse,Person,
@@ -49,3 +49,27 @@ PressureFollowup,Request,No,0,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
 WonderOpen,Request,No,0,0,Routine,No,No,Case.Learning,Ask.Decide,None,
 # 袭爵（Q-147，用户 11-11）：世袭的封君死了，犹格之国由他最年长的成年子女递一卷，王准（准袭爵，不占次数）或改立（改立袭爵，占一道）
 PeerSuccession,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Person,
+# 令拟案（内容审核第 2 批）：律典庭办事的人当场拟一组敕令，直接递进王点的那一卷（案类这一栏不用，填朝局占位）；准了逐道下、只占一道；不能改
+DraftOrder,Proposal,No,0,0,Routine,No,No,Case.Court,Ask.Decide,None,
+# 第二批新事由（内容审核第 2 批，2026-11-12；方案 批2-案与事由 第五、七节）：只有犹格之国递；都不急、没有期限；和亲请求、动乱是突发
+WarPlea,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,Civ,
+TreasuryLow,Report,No,0,20,Routine,No,No,Case.Finance,Ask.Inform | Ask.Decide,None,
+AppointDispute,Petition,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide | Ask.Accuse,Institution,
+FiefPlea,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Credit | Ask.Decide,Person,
+FuneralPlea,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Person,
+EvaluationReport,Proposal,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide,Institution,
+SentenceDraft,Proposal,No,0,0,Routine,No,No,Case.Justice,Ask.Decide,Person,
+PlotCase,Impeach,No,0,0,Impeach,No,No,Case.Justice,Ask.Accuse,Person,
+InnocencePlea,Petition,No,0,0,Routine,No,No,Case.Justice,Ask.Plead | Ask.Accuse,Person,
+FiefSkim,Impeach,No,0,20,Impeach,No,No,Case.Audit,Ask.Accuse,Person,
+EnvoyAudience,Request,No,0,0,Foreign,No,No,Case.Foreign,Ask.Probe,Civ,
+PromotionDispute,Petition,No,0,0,Routine,No,No,Case.Rites,Ask.Plead | Ask.Accuse,Person,
+HeirPlea,Petition,No,0,0,Routine,No,No,Case.Local,Ask.Plead,Person,
+DisasterCoverup,Impeach,No,0,20,Impeach,No,No,Case.Disaster,Ask.Accuse,Person,
+CultUnrest,Report,No,0,20,Routine,No,No,Case.People,Ask.Inform | Ask.Decide,City,
+InstitutionSway,Report,No,0,0,Routine,No,No,Case.Court,Ask.Decide,Institution,
+FactionFeud,Impeach,No,0,0,Impeach,No,No,Case.Court,Ask.Accuse,Clique,
+RivalPlea,Impeach,No,0,0,Routine,No,No,Case.Household,Ask.Accuse,Person,
+AdmirerPlea,Petition,No,0,0,Routine,No,No,Case.Household,Ask.Plead,Person,
+MarriagePlea,Request,No,0,0,Foreign,No,No,Case.Foreign,Ask.Decide,Civ,Yes
+Unrest,Request,No,0,30,Routine,No,No,Case.People,Ask.Inform | Ask.Resources,City,Yes

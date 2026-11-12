@@ -527,6 +527,11 @@ namespace
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
 			if ((Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) && !XWOffices::CanChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1)) { return Fail(TEXT("NoPeerage"), TEXT("Command.EdictNoPeerage")); }   // 晋爵、削爵（2.0 落地 B7-5）
 			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
+			if (Id == TEXT("GrantHereditary"))   // 准世袭（内容审核第 2 批，用户 11-12 定甲）：他有爵、还不世袭
+			{
+				if (XWOffices::GetTitleRank(World, C.Target) <= 0) { return Fail(TEXT("NotPeer"), TEXT("Command.EdictNotPeer")); }
+				if (XWOffices::IsHereditary(World, C.Target)) { return Fail(TEXT("AlreadyHereditary"), TEXT("Command.EdictAlreadyHereditary")); }
+			}
 			if ((Id == TEXT("ConfirmFiefHeir") || Id == TEXT("ReassignFief")) && !XWOffices::CanInheritFief(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotInherit"), TEXT("Command.EdictCannotInherit")); }   // 袭爵（袭爵与封地上限，用户 11-11）
 			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
 			{
@@ -756,6 +761,10 @@ namespace
 		{
 			XWOffices::ChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1);
 			if (Id == TEXT("PromotePeer") && C.bFlag) { XWOffices::SetHereditary(World, C.Target, true); }   // 晋爵时勾了世袭（袭爵与封地上限，用户 11-11）
+		}
+		else if (Id == TEXT("GrantHereditary"))   // 准世袭（内容审核第 2 批）：只改世袭，不升爵
+		{
+			XWOffices::SetHereditary(World, C.Target, true);
 		}
 		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）；已经有封地的并进去（袭爵与封地上限，用户 11-11）
 		{
@@ -1010,6 +1019,7 @@ namespace
 			Order.Goal = FName(*FString::Printf(TEXT("InspectCase.%d"), C.Slot));
 			if (FDocCase* Case = World.Documents.Cases.FindByPredicate([&C](const FDocCase& X) { return X.Thread == C.Slot; })) { Case->InspectedTurn = World.GetCurrentTurn(); }
 		}
+		Order.Case = C.Case != INDEX_NONE ? C.Case : Def.Id == TEXT("InspectCase") ? C.Slot : INDEX_NONE;   // 出自哪卷案（内容审核第 2 批）：禀报归回那一卷
 		if (C.Deadline > 0) { Order.Turns = C.Deadline * TurnsPerYear(World); }   // 旨意单的期限（年）
 		return XWErrands::Start(World, Order);
 	}
@@ -1513,8 +1523,42 @@ namespace
 
 FCommandResult CheckOne(const FXWWorld& World, const FXWCommand& C);
 
+static FAmendLookup& AmendLookup() { static FAmendLookup F = nullptr; return F; }
+static FAmendDone& AmendDone() { static FAmendDone F = nullptr; return F; }
+
+void SetAmendHooks(FAmendLookup Lookup, FAmendDone Done)
+{
+	AmendLookup() = Lookup;
+	AmendDone() = Done;
+}
+
+/** 量刑的三样（罚俸、降职、下狱）：贪腐线索、瞒灾追责的量刑改刑时能互换（不同种；用户 11-12 定甲） */
+static bool IsSentenceEdict(FName Id) { return Id == FName(TEXT("DockPay")) || Id == FName(TEXT("Demote")) || Id == FName(TEXT("Imprison")); }
+
+/** 改（内容审核第 2 批，用户定甲）：临世里、案里一本带敕令提议的奏章（不是拟回来的一组），只在同一种里改 */
+static FCommandResult CheckAmend(const FXWWorld& World, const FXWCommand& C)
+{
+	const FAmendTarget T = AmendLookup() ? AmendLookup()(World, C.Amends, CivOfIssuer(World, C)) : FAmendTarget();
+	const FEdictDef* Def = Find(C.Id);
+	if (!Def || T.Case == INDEX_NONE) { return Fail(TEXT("NoMemorial"), TEXT("Command.NoMemorial")); }
+	if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("NotInCourt"), TEXT("Command.EdictNotInCourt")); }
+	const FEdictDef* Was = T.ProposalEdict.IsNone() ? nullptr : Find(T.ProposalEdict);
+	if (!Was) { return Fail(TEXT("CannotAmend"), TEXT("Command.EdictCannotAmend")); }
+	const bool bSentence = (T.Cause == FName(TEXT("GraftLead")) || T.Cause == FName(TEXT("DisasterCoverup"))) && IsSentenceEdict(Was->Id) && IsSentenceEdict(Def->Id);
+	if (Was->Kind != Def->Kind && !bSentence) { return Fail(TEXT("AmendOtherKind"), TEXT("Command.EdictAmendOtherKind")); }
+	return Ok();
+}
+
 FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 {
+	if (C.Amends != INDEX_NONE)
+	{
+		const FCommandResult A = CheckAmend(World, C);
+		if (!A.bOk) { return A; }
+		FXWCommand Plain = C;
+		Plain.Amends = INDEX_NONE;
+		return Check(World, Plain);
+	}
 	if (C.Targets.Num() == 0) { return CheckOne(World, C); }
 	const FEdictDef* Def = Find(C.Id);
 	if (!Def) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }
@@ -1565,6 +1609,15 @@ FCommandResult ExecuteOne(FXWWorld& World, const FXWCommand& C, bool bPay);
 
 FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 {
+	if (C.Amends != INDEX_NONE)   // 改（内容审核第 2 批）：照常下（带上案号），下成了那一本记「改了」
+	{
+		FXWCommand Plain = C;
+		Plain.Amends = INDEX_NONE;
+		if (AmendLookup()) { Plain.Case = AmendLookup()(World, C.Amends, CivOfIssuer(World, C)).Case; }
+		const FCommandResult R = Execute(World, Plain);
+		if (R.bOk && AmendDone()) { AmendDone()(World, C.Amends, C.Issuer); }
+		return R;
+	}
 	if (C.Targets.Num() == 0) { return ExecuteOne(World, C, true); }
 	const FEdictDef* Def = Find(C.Id);   // 一道几个目标：整道只记一次（占次数、冷却、过审）；金币按目标数扣
 	if (!Def) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }

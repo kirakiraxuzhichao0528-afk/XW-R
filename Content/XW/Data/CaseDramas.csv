@@ -1,0 +1,7 @@
+﻿# 戏码（内容审核第 2 批，2026-11-12；方案 DevDocs/5-Flow/Plans/方案草稿/内容审核/批2-案与事由.md 第七节；卡 COURT/呈报）。一条一行，名字在文字表 CaseDramas.<Id>.Name；宫务大臣那一句在 Core.csv 的 Case.Drama.<短名>
+# 判什么由代码按 Id 认（XWCases 的 JudgeDramas）：Drama.Succession 袭爵之争（袭爵那一卷，长子女的四维和比别的成年子女低 Memorials.HeirGapLine）· Drama.Overmighty 尾大不掉（说的这个人多拿被查出过；或他管的城人口在本国前 SitBigTop、对王的恩低于 SitBigGraceLine，并进了城主坐大）· Drama.Arrears 欠俸成怨（欠俸、国库告急那一卷，欠着俸又恨王过 ArrearsGrudgeLine 的官两位以上）
+# 戏码不改结算：只让宫务大臣多一句、群聊工作台里在场的人立场偏 DramaLean
+Id
+Drama.Succession
+Drama.Overmighty
+Drama.Arrears

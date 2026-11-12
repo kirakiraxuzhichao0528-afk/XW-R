@@ -77,6 +77,8 @@ struct FMemorialProposal
 	bool bFlag = false;
 	float Amount = 0.0f;
 	int32 Slot = INDEX_NONE;
+	/** 几个 Id（请战的战争目标，内容审核第 2 批） */
+	TArray<FName> Ids;
 
 	bool IsSet() const { return Verb != ECommandVerb::Num; }
 
@@ -84,6 +86,7 @@ struct FMemorialProposal
 	{
 		uint8 Verb = (uint8)P.Verb;
 		Ar << Verb << P.Id << P.Target << P.Actor << P.People << P.TargetCiv << P.TargetCity << P.bFlag << P.Amount << P.Slot;
+		Ar << P.Ids;   // 存档 201
 		P.Verb = (ECommandVerb)Verb;
 		return Ar;
 	}
@@ -149,10 +152,13 @@ struct FCityYearSnapshot
 	int32 Population = 0;
 	uint8 Morale = 0;
 	FPersonHandle Governor;
+	/** 主信不是本国的神的人占几成（百分数，外神教门滋事比它；内容审核第 2 批） */
+	uint8 CultPct = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityYearSnapshot& S)
 	{
 		Ar << S.Population << S.Morale << S.Governor;
+		Ar << S.CultPct;   // 存档 201
 		return Ar;
 	}
 };
@@ -170,6 +176,8 @@ struct FWorldMemorials
 	TSet<FString> Letters;
 	/** 代批揽权：今年上奏的人对代批的人尊敬已经涨了几次（同一人一年最多 3 次，年头清） */
 	TMap<FPersonHandle, int32> SwayThisYear;
+	/** 来使求见：各国去年对本国的态度（内容审核第 2 批，比它变了多少） */
+	TMap<FCivilizationHandle, float> EnvoyOpinion;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldMemorials& W)
 	{
@@ -178,6 +186,7 @@ struct FWorldMemorials
 		XWArchive::SerializeSorted(Ar, W.LastYear);
 		XWArchive::SerializeSorted(Ar, W.Letters);
 		XWArchive::SerializeSorted(Ar, W.SwayThisYear);
+		XWArchive::SerializeSorted(Ar, W.EnvoyOpinion);   // 存档 201
 		return Ar;
 	}
 };
@@ -231,6 +240,36 @@ struct FMemorialParams
 	/** 案：临世结束没理的求情，递的人感恩 −；没理的要钱要人、邀功，递的人恨 +（2.0 落地 C1-5） */
 	float CaseIgnoreGraceDown = 5.0f;
 	float CaseIgnoreResent = 5.0f;
+	/** 令拟案与量刑（内容审核第 2 批）：一组至多几道；拟的人在乎对象的线、恨对象的线；在乎的人赏的权 ×、罚的权 ÷（恨的反过来） */
+	int32 DraftMax = 2;
+	float DraftCareLine = 50.0f;
+	float DraftHateLine = 50.0f;
+	float DraftFriendScale = 1.5f;
+	float DraftFoeScale = 0.5f;
+	/** 量刑：瞒的比例（|真 − 说| ÷ 真）低于前一条罚俸、低于后一条降职、再高下狱 */
+	float SentenceDockRatio = 0.2f;
+	float SentenceDemoteRatio = 0.5f;
+	/** 第二批新事由的线（内容审核第 2 批；都是占位） */
+	float PromoteRivalLine = 40.0f;
+	float InnocenceLine = 50.0f;
+	float WarPleaGrievance = 60.0f;
+	float WarPleaHate = 40.0f;
+	float TreasuryLowYears = 1.0f;
+	float EnvoyShift = 20.0f;
+	float EnvoySnub = 5.0f;
+	int32 HeirPleaAge = 60;
+	float CultShare = 0.3f;
+	int32 SwayLine = 10;
+	float UnrestReliefPerPop = 2.0f;
+	float AdmirerLine = 60.0f;
+	int32 AdmirerYears = 5;
+	float MarriageSnub = 5.0f;
+	/** 戏码（内容审核第 2 批）：袭爵之争的四维差、欠俸成怨的恨、尾大不掉的城主（人口排前几、恩低于线）、在场的人立场加减 */
+	float HeirGapLine = 20.0f;
+	float ArrearsGrudgeLine = 30.0f;
+	int32 SitBigTop = 3;
+	float SitBigGraceLine = 0.0f;
+	float DramaLean = 20.0f;
 };
 
 namespace XWMemorials
@@ -272,6 +311,10 @@ namespace XWMemorials
 	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);
 	/** 献策准了要下的那一组敕令（以王的名义；不是献策的返回 false） */
 	XWCORE_API bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out);
+	/** 令拟案拟回来的一组（内容审核第 2 批）：拟的人递一本，事由 `DraftOrder`，直接进这一卷；准了逐道下、只占一道，不能改 */
+	XWCORE_API int32 SubmitCaseDraft(FXWWorld& World, int32 Thread, FPersonHandle Author, const TArray<FXWCommand>& Edicts);
+	/** 改（内容审核第 2 批）：王照这本的提议改了下成了，这本记「改了」（上奏的人好感照旧朱批的改减），这卷批完就结案 */
+	XWCORE_API void NoteAmended(FXWWorld& World, int32 Id, FPersonHandle By);
 
 	/** 案按默认走向结了：还没批的奏章就此作罢（不另算失望，失望在案的默认走向里算；2.0 落地 C1-5） */
 	XWCORE_API void Lapse(FXWWorld& World, int32 Id);

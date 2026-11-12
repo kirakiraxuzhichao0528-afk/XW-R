@@ -961,6 +961,10 @@ RelationCounters.Offered.Name,献上した理性
 RelationCounters.Proficiency.Name,熟練
 RelationCounters.HeirYears.Name,世継ぎであった年数
 RelationCounters.FirstOffice.Name,初めて官に就いたターン
+RelationCounters.InstSway.Name,機関の権勢
+RelationCounters.AdmirerPlea.Name,主人公に最後に陳情したターン
+RelationCounters.PactMarriageOffer.Name,和親要請の書簡の期限
+RelationCounters.MarriageOffered.Name,和親に出された期限
 RelationCounters.ConsulYears.Name,執政官であった年数
 Edicts.Reward.Name,褒賞
 Edicts.GiftLuxury.Name,珍品を賜う
@@ -1002,6 +1006,8 @@ Edicts.Watch.Name,大臣の監視
 Edicts.Proxy.Name,代理人の擁立
 Edicts.Enfeoff.Name,領地分封
 Edicts.PromotePeer.Name,陞爵
+Edicts.GrantHereditary.Name,世襲を許す
+Edicts.AcceptMarriage.Name,和親を許す
 Edicts.DemotePeer.Name,降爵
 Edicts.DockPay.Name,減俸
 Edicts.Recover.Name,追徴
@@ -1310,6 +1316,8 @@ Edicts.Proxy.Desc,他国で王の代弁者を育てる。
 Edicts.GrantSecretMemorial.Desc,王に直接密書を出すことを許す。
 Edicts.Enfeoff.Desc,封地を子孫に分け与え、強大な従属領主の力を削ぐ。
 Edicts.PromotePeer.Desc,封君の爵位を一等上げる（男→子→伯→侯→公）。封地の取り分も増える。
+Edicts.GrantHereditary.Desc,爵位を持つ者の爵位を世襲にする。爵は上げない。
+Edicts.AcceptMarriage.Desc,他国からの和親の申し入れを受ける。相手が出した者を自国の王族と結ばせる。
 Edicts.DemotePeer.Desc,封君の爵位を一等下げる。男爵をさらに下げると爵を剥奪し、封地を取り上げる。
 Edicts.EnactPolicy.Desc,国策を一つ立てる。
 Edicts.RevokePolicy.Desc,国策を一つ撤廃する。
@@ -1632,6 +1640,12 @@ CaseActions.Act.Reject.Name,却下
 CaseActions.Act.Shelve.Name,保留
 CaseActions.Act.Delegate.Name,委任
 CaseActions.Act.Ignore.Name,放置
+CaseActions.Act.Amend.Name,改める
+CaseActions.Act.Inspect.Name,調べさせる
+CaseActions.Act.Draft.Name,起草させる
+CaseDramas.Drama.Succession.Name,襲爵争い
+CaseDramas.Drama.Overmighty.Name,尾大掉わず
+CaseDramas.Drama.Arrears.Name,未払いの恨み
 # 勅令の種類（2.0 落地 C1-6）
 EdictKinds.Kind.Policy.Name,国策
 EdictKinds.Kind.Appoint.Name,任免

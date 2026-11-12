@@ -472,6 +472,32 @@ Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这�
 Memorials,CaseMergeCourts,1,案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2；草稿写在 Case 段，并进奏章段）
 Memorials,CaseIgnoreGraceDown,5,案：临世结束没理的求情，递的人对王感恩 −（2.0 落地 C1-5；占位）
 Memorials,CaseIgnoreResent,5,案：临世结束没理的要钱要人、邀功，递的人对王恨 +（2.0 落地 C1-5；占位）
+Memorials,DraftMax,2,令拟案：一组至多几道（内容审核第 2 批；占位）
+Memorials,DraftCareLine,50,令拟案与量刑：拟的人在乎对象的线（好感；占位）
+Memorials,DraftHateLine,50,令拟案与量刑：拟的人恨对象的线（仇恨；占位）
+Memorials,DraftFriendScale,1.5,令拟案：对象是拟的人在乎的——赏的权乘它、罚的权乘 DraftFoeScale；恨的反过来（占位）
+Memorials,DraftFoeScale,0.5,令拟案：见上一行（占位）
+Memorials,SentenceDockRatio,0.2,量刑：瞒的比例低于它罚俸（内容审核第 2 批；占位）
+Memorials,SentenceDemoteRatio,0.5,量刑：瞒的比例低于它降职、再高下狱（占位）
+Memorials,PromoteRivalLine,40,晋升之争：同阶的人对晋升的人较劲过它才递（内容审核第 2 批；占位）
+Memorials,InnocenceLine,50,喊冤：家人对下狱的人好感过它才递（占位）
+Memorials,WarPleaGrievance,60,请战：本国对那国记的怨到它（同开战理由「恨」的线；占位）
+Memorials,WarPleaHate,40,请战：武官对那国的王恨过它才递（占位）
+Memorials,TreasuryLowYears,1,国库告急：国库金币不够几年的官俸（占位）
+Memorials,EnvoyShift,20,来使求见：那国对本国的态度一年变了多少（占位）
+Memorials,EnvoySnub,5,来使求见没人理：那国对本国态度 −（用户 11-12 定甲；占位）
+Memorials,HeirPleaAge,60,替子孙求路：封君到几岁（占位）
+Memorials,CultShare,0.3,外神教门滋事：城里主信不是本国的神的人占几成（占位）
+Memorials,SwayLine,10,机构揽权：权势到它递一次、清零（交办 +1、有主事每年 +1；占位）
+Memorials,UnrestReliefPerPop,2,动乱：请赈灾每个人口几金币（占位）
+Memorials,AdmirerLine,60,爱慕者陈情：对主角的爱慕过它（占位）
+Memorials,AdmirerYears,5,爱慕者陈情：同一个人隔几年至多一次（占位）
+Memorials,MarriageSnub,5,和亲请求驳了：那国对本国态度 −（占位）
+Memorials,HeirGapLine,20,戏码袭爵之争：长子女的四维和比别的成年子女低多少（占位）
+Memorials,ArrearsGrudgeLine,30,戏码欠俸成怨：欠着俸的官对王恨过它（两位以上；占位）
+Memorials,SitBigTop,3,戏码尾大不掉（并进城主坐大，用户 11-12 定甲）：城主的城人口在本国前几（占位）
+Memorials,SitBigGraceLine,0,戏码尾大不掉：城主对王的恩低于它（占位）
+Memorials,DramaLean,20,戏码：在场的人立场加减（占位）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（古典、蒸汽；累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Era,GodsQuasiCount,3,世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算；2.0 落地 B9-1）
 OuterGods,DivinityPerStrength,1260,外层外的外神造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300；2.0 落地 B9-3，占位）

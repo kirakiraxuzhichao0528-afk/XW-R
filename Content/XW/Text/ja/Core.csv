@@ -738,6 +738,9 @@ Command.EdictNoPeerage,自国に封地を持つ封君ではないか、すでに
 # 上奏の冊（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}より：{Kind}の案件が一件、上奏は{Count}通、担当は{Owner}。{Suggest}べきかと存じます。
 Case.Brief.Said.Unowned,{Speaker}より：{Kind}の案件が一件、上奏は{Count}通、担当者はおりません。{Suggest}べきかと存じます。
+Case.Drama.Succession,{Speaker}より：長子は凡庸、他の子が有能で、慣例どおりにするかで揉めそうです。
+Case.Drama.Overmighty,{Speaker}より：この者は勢いが強く、下手に動くと大事になります。
+Case.Drama.Arrears,{Speaker}より：俸禄の未払いが多く、恨みが募っております。
 Case.Suggest.Act.Approve,願いどおり許可す
 Case.Suggest.Act.Delegate,担当者に任せる
 Case.Suggest.Act.Ignore,捨て置く
@@ -747,6 +750,15 @@ Case.Suggest.Act.Shelve,しばらく置いておく
 Command.NoCase,その案件はないか、すでに処理済みです
 Command.CaseActionLocked,この処理には対応する機関の設立が必要です
 Command.CaseNotNow,臨世の外では突発の案件しか扱えず、許可・却下・委任のみです
+Command.CaseViaEdict,この処理は勅令で行います。勅令書を開き、この案件を添えてください
+Command.CaseDrafted,この案件はすでに起草済みです
+Command.CaseNoDrafter,律典庭に起草できる者がいません
+Command.CaseDraftEmpty,律典庭はこの案件に出せる勅令を起草できませんでした
+Command.EdictCannotAmend,この上奏には改められる勅令がありません（来書・講和は許可か却下のみ、起草された一組は改められません）
+Command.EdictAmendOtherKind,同じ種類の勅令の中でしか改められません。別の種類なら却下して改めて下してください
+Command.EdictNotPeer,まだ爵位を持っていません
+Command.EdictAlreadyHereditary,その爵位はすでに世襲です
+Command.PactNoOffer,相手から和親の申し入れがないか、書簡の期限が切れています
 # 臨世の勅令（2.0 落地 C1-6）
 Command.EdictNotInCourt,勅令は臨世のときにしか出せません
 Command.EdictUsesOut,今回の臨世で出せる勅令の回数を使い切りました

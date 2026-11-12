@@ -207,6 +207,8 @@ namespace XWPacts
 
 	// --- 敕令（敕令表 Foreign / Play 的新敕令转到这里）---
 	XWCORE_API bool Handles(FName EdictId);
+	/** 别国 From 向 To 求和亲的来书了结（准、驳、过期；内容审核第 2 批） */
+	XWCORE_API void ClearMarriageOffer(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
 	/** 对象、条件与对方的王答不答应（只读）；不行返回失败 */
 	XWCORE_API FCommandResult Check(const FXWWorld& World, FName EdictId, const FXWCommand& C, FCivilizationHandle Civ);
 	/** 结算（Check 过了才调）；返回办成的档（世界事件 EdictDone 的 Count） */

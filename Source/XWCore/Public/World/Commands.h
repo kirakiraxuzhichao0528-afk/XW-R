@@ -197,6 +197,10 @@ struct FXWCommand
 	/** 群聊工作台（C1-7）：引用这一场第几句、出示或放进群文件的文书 Id */
 	int32 Quote = INDEX_NONE;
 	int32 Doc = INDEX_NONE;
+	/** 出自哪卷案（内容审核第 2 批）：案里准、改、令查、令拟案下的令带着它，拆成差事时记下，差事禀报归回这一卷 */
+	int32 Case = INDEX_NONE;
+	/** 改（内容审核第 2 批）：改的是哪一本奏章带的提议；下成了那一本记「改了」 */
+	int32 Amends = INDEX_NONE;
 	/** 为什么下这条（可选；规则兜底、大模型写一句，进指令日志） */
 	FString Reason;
 };

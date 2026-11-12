@@ -691,6 +691,7 @@ ETalkStance GetStance(const FXWWorld& World, const FDialogue& D, FPersonHandle P
 			- XWNetwork::Get(World, A, TEXT("Hatred"), O) - XWNetwork::Get(World, A, TEXT("Dislike"), O) - XWNetwork::Get(World, A, TEXT("Rivalry"), O);
 		const int32 Fa = XWFactions::FindFactionOf(World, Person), Fo = XWFactions::FindFactionOf(World, Case->Owner);
 		if (Fa != INDEX_NONE && Fo != INDEX_NONE) { Score += Fa == Fo ? DP().FactionLean : -DP().FactionLean; }
+		Score += XWCases::DramaLean(World, *Case, Person);   // 戏码（内容审核第 2 批）
 	}
 	else
 	{
