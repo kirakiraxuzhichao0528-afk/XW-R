@@ -328,6 +328,8 @@ struct FEdictParams
 	/** 赈灾：钱到了那座城几年里安宁加多少 */
 	float ReliefYears = 5.0f;
 	float ReliefSerenity = 15.0f;
+	float AmnestyYears = 3.0f;
+	float AmnestySerenity = 10.0f;
 };
 
 namespace XWEdicts

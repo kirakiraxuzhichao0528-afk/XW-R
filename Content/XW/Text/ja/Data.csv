@@ -1275,7 +1275,7 @@ Edicts.Execute.Desc,処刑を命じる。同僚は恐れ、彼を想う者は恨
 Edicts.ArrangeMarriage.Desc,王が縁組を決めて与える。
 Edicts.Appoint.Desc,役職の者を任命・交代させる。
 Edicts.AppointOffice.Desc,近臣と監察を指名する。
-Edicts.Amnesty.Desc,一都市か全国を赦す。地下牢の自国の者を出し、減俸を止める。
+Edicts.Amnesty.Desc,一都市か全国を赦す。地下牢の自国の者を出し、減俸を止める。その都市は数年、民心が和らぐ。
 Edicts.ChangeEra.Desc,元号を改め、新しい紀元を始める。
 Edicts.DeclareWar.Desc,この国に正式に宣戦する。
 Edicts.SurpriseWar.Desc,予告なく開戦する。名声が傷つく。

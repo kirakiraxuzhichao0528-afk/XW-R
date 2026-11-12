@@ -739,6 +739,8 @@ namespace
 		V.Field(TEXT("EvaluateFailPenalty"), P.EvaluateFailPenalty);
 		V.Field(TEXT("ReliefYears"), P.ReliefYears);
 		V.Field(TEXT("ReliefSerenity"), P.ReliefSerenity);
+		V.Field(TEXT("AmnestyYears"), P.AmnestyYears);
+		V.Field(TEXT("AmnestySerenity"), P.AmnestySerenity);
 	}
 
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)

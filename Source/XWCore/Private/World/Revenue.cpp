@@ -462,6 +462,13 @@ void NoteRelief(FXWWorld& World, FCityHandle City, int32 UntilTurn)
 	Until = FMath::Max(Until, UntilTurn);
 }
 
+void NoteAmnesty(FXWWorld& World, FCityHandle City, int32 UntilTurn)
+{
+	if (!World.GetCities().Find(City)) { return; }
+	int32& Until = World.Revenue.Cities.FindOrAdd(City).AmnestyUntil;
+	Until = FMath::Max(Until, UntilTurn);
+}
+
 void NoteSubsidy(FXWWorld& World, FCityHandle City)
 {
 	Ledger(World, City).LastSubsidyTurn = World.GetCurrentTurn();

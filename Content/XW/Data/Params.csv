@@ -437,6 +437,8 @@ Edicts,EvaluateUpScore,6,考绩：办成一桩按评价 1 ~ 4 分；分到这么
 Edicts,EvaluateFailPenalty,2,考绩：办砸一桩扣这么多分；分小于 0 或查出过贪污罢官（占位）
 Edicts,ReliefYears,5,赈灾：钱到了那座城几年里安宁加一些（占位）
 Edicts,ReliefSerenity,15,赈灾：安宁加多少（约一档；占位）
+Edicts,AmnestyYears,3,大赦：赦免范围内的城几年里民心回暖（用户 11-12 加；占位）
+Edicts,AmnestySerenity,10,大赦：民心回暖时安宁加多少（比赈灾少；占位）
 Edicts,CourtUses,3,一次临世能下几道敕令（汇总第 41 条：三种三次不变；只算犹格之国王自己定内容的，准了的提议、交办、指派不算；2.0 落地 C1-6）
 Edicts,CelebrateRespect,2,庆功：本国人对王尊敬 +（2.0 落地 C1-6；占位）
 Edicts,SummonsPerCourt,2,召见：一次临世能召见几次（不占敕令次数；2.0 落地 C1-7，C1 问 1 按推荐）

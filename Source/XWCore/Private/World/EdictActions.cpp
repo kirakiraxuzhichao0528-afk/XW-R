@@ -957,6 +957,7 @@ namespace
 				TArray<FPersonHandle> Held;
 				XWCaptives::GetCaptivesIn(World, City, Held);
 				for (FPersonHandle H : Held) { if (IsOwnPrisoner(World, Civ, H)) { XWCaptives::Free(World, H, TEXT("Amnesty"), City); ++Count; } }
+				XWRevenue::NoteAmnesty(World, City, World.GetCurrentTurn() + FMath::CeilToInt(Params().AmnestyYears * TurnsPerYear(World)));   // 民心回暖（用户 11-12 加）
 			}
 			if (const FCivilization* CivData = World.GetEntities().FindCivilization(Civ))
 			{
@@ -1193,17 +1194,23 @@ namespace
 
 	FXWModifierProviderRegistrar GProgress(&ProvideProgress);
 
-	/** 赈灾（内容审核第 1 批）：钱到了的城，几年里安宁加一些 */
+	/** 赈灾（内容审核第 1 批）：钱到了的城，几年里安宁加一些；大赦（用户 11-12 加）：赦免过的城几年里民心回暖 */
 	void ProvideRelief(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		if (Target.Scope != EModifierScope::City || !Target.City.IsSet() || !Query.Wants(TEXT("Serenity"))) { return; }
 		const FCityRevenue* R = XWRevenue::Find(World, Target.City);
-		if (!R || R->ReliefUntil == INDEX_NONE || World.GetCurrentTurn() >= R->ReliefUntil) { return; }
-		FModifierHit& H = Out.AddDefaulted_GetRef();
-		H.SourceKind = TEXT("Edict");
-		H.SourceId = TEXT("Relief");
-		H.Entry.Effect = TEXT("Serenity");
-		H.Entry.Value = Params().ReliefSerenity;
+		if (!R) { return; }
+		const int32 Now = World.GetCurrentTurn();
+		auto Add = [&Out](FName Source, float Value)
+		{
+			FModifierHit& H = Out.AddDefaulted_GetRef();
+			H.SourceKind = TEXT("Edict");
+			H.SourceId = Source;
+			H.Entry.Effect = TEXT("Serenity");
+			H.Entry.Value = Value;
+		};
+		if (R->ReliefUntil != INDEX_NONE && Now < R->ReliefUntil) { Add(TEXT("Relief"), Params().ReliefSerenity); }
+		if (R->AmnestyUntil != INDEX_NONE && Now < R->AmnestyUntil) { Add(TEXT("Amnesty"), Params().AmnestySerenity); }
 	}
 	FXWModifierProviderRegistrar GRelief(&ProvideRelief);
 

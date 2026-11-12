@@ -45,12 +45,15 @@ struct FCityRevenue
 	int32 LastSubsidyTurn = INDEX_NONE;
 	/** 赈灾到哪回合（内容审核第 1 批）：之前这座城安宁加一些（敕令那边按它给效果） */
 	int32 ReliefUntil = INDEX_NONE;
+	/** 大赦到哪回合（内容审核第 1 批，用户 11-12 加）：之前这座城安宁加一些（民心回暖，敕令那边按它给效果） */
+	int32 AmnestyUntil = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityRevenue& R)
 	{
 		Ar << R.Due << R.Paid << R.Withheld << R.Graft << R.Grafter;
 		Ar << R.LastDue << R.LastPaid << R.LastWithheld << R.LastGraft << R.LastGrafter << R.NegativeTurns << R.LastSubsidyTurn;
 		Ar << R.ReliefUntil;   // 内容审核第 1 批
+		Ar << R.AmnestyUntil;   // 存档 201
 		return Ar;
 	}
 };
@@ -169,6 +172,8 @@ namespace XWRevenue
 	XWCORE_API void NoteGraft(FXWWorld& World, FCityHandle City, FPersonHandle Person, float Gold);
 	/** 赈灾的钱到了（内容审核第 1 批）：记到哪回合 */
 	XWCORE_API void NoteRelief(FXWWorld& World, FCityHandle City, int32 UntilTurn);
+	/** 大赦过的城（用户 11-12 加）：记到哪回合 */
+	XWCORE_API void NoteAmnesty(FXWWorld& World, FCityHandle City, int32 UntilTurn);
 	/** 罚俸：几年不领俸 */
 	XWCORE_API void DockPay(FXWWorld& World, FPersonHandle Person);
 	/** 他在罚俸吗 */
