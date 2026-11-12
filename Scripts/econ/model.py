@@ -195,7 +195,7 @@ def sweep(m, spec, show):
 
 
 def measured(m, metric):
-	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合> · econ:ranked_share:<回合>
+	"""targets.csv 的量：era:<时代>（进这个时代的回合）· end:turn（一局结束的回合）· coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合> · econ:ranked_share:<回合>
 	· city:<回合>:<cities_per_civ|citizens_per_city|max_citizens>（各国 [XW.Econ] 那一行；max = 人最多的那一国的每城平均，首都另无读数） · reason:pool_min
 	· head:<respect|fear|trust>:<回合>（各国的头被几个人到线，各国平均）；Op 写 info 的只报数不判"""
 	p = metric.split(':')
@@ -244,6 +244,29 @@ def measured(m, metric):
 				citizens += int(q.group(2))
 				best = max(best, int(q.group(2)) / int(q.group(1)))
 		return {'cities_per_civ': cities / max(1, civs), 'citizens_per_city': citizens / max(1, cities), 'max_citizens': best}[p[2]]
+	if p[0] in ('era', 'end'):   # era:<Classical|Steam|Gods> 进这个时代的回合；end:turn 一局结束的回合（犹格失智等）；没走到记 9999（数值统一调 11-13：直接读这一局的日志）
+		r = cur.execute('SELECT log FROM m_runs WHERE run = ?', (m.run,)).fetchone()
+		if not r or not os.path.exists(r[0]):
+			return 9999
+		found = 9999
+		year, told = 0, 9999
+		for line in open(r[0], encoding='utf-8', errors='replace'):
+			if p[0] == 'era':
+				q = re.search(r'\[XW\] Year (\d+)', line)
+				if q:
+					year = int(q.group(1))
+				if told == 9999 and 'The world enters the %s era' % p[1] in line:
+					told = year + 1   # 被守卫停了的局没有 [XW.Era] 那几行：照进时代那句前面的年份（[XW.Era] 记的回合比它大 1）
+				q = re.search(r'\[XW\.Era\] %s entered turn (-?\d+)' % p[1], line)
+				if q and int(q.group(1)) >= 0:
+					found = int(q.group(1))
+			else:
+				q = re.search(r'\[XW\.End\] turn (\d+) .*\| ending (\S+)', line)
+				if q and q.group(2) != '-':
+					found = min(found, int(q.group(1)))
+		if p[0] == 'era' and found == 9999:
+			found = told
+		return found
 	if p[0] == 'reason' and p[1] == 'pool_min':
 		r = cur.execute('SELECT MIN(pool) FROM m_reason WHERE run = ?', (m.run,)).fetchone()
 		return r[0] if r and r[0] is not None else 0
