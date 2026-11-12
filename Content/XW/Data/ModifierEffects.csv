@@ -57,7 +57,6 @@ VisionRadius,City,Flat
 PreachPct,Civ,Percent
 FaithResistPct,Civ,Percent
 OpinionOfUs,Civ,Flat
-OfficeEffectPct,Civ,Percent
 TrialRewardPct,Civ,Percent
 OracleRewardPct,Civ,Percent
 Movement,Person,Flat
@@ -95,9 +94,7 @@ DroughtFoodLossPct,City,Percent
 QuakeDeathPct,City,Percent
 VolcanoWarningTurns,City,Max
 VolcanoDeathPct,City,Percent
-MythicCraft,City,Flag
 KingRespectPerYear,City,Flat
-OuterGodOmenYears,Civ,Max
 FloodGuard,Tile,Flag
 DroughtGuard,Tile,Max
 FireSpreadBlock,Tile,Max

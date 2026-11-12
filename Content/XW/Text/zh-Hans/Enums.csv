@@ -475,14 +475,10 @@ Enum.ELandmarkClass.Revelation,启示
 Enum.ELandmarkClass.Sanctuary,庇护
 
 Enum.ELandmarkEffect.AdjacentDistrictProduction,相邻区域建造加速
-Enum.ELandmarkEffect.AtomicEraBonus,原子能时代加成
-Enum.ELandmarkEffect.CampusAdjacency,学院相邻加成
-Enum.ELandmarkEffect.CommercialAdjacency,商业中心相邻加成
 Enum.ELandmarkEffect.DefenseMinus2,防御减二
 Enum.ELandmarkEffect.DefensePlus15,在此防御 +15
 Enum.ELandmarkEffect.DefensePlus3,防御加三
 Enum.ELandmarkEffect.DoubleAdjacentTerrain,相邻地形翻倍
-Enum.ELandmarkEffect.Eruption,喷发
 Enum.ELandmarkEffect.FreshWater,淡水
 Enum.ELandmarkEffect.FullHealAdjacent,相邻休整满血
 Enum.ELandmarkEffect.HealAnywhereOnVisit,到过就能回复
@@ -490,7 +486,6 @@ Enum.ELandmarkEffect.MovePlusOne,移动加一
 Enum.ELandmarkEffect.NoFreshWater,不给淡水
 Enum.ELandmarkEffect.NoImprovements,不能放改良
 Enum.ELandmarkEffect.SweepAway,卷走
-Enum.ELandmarkEffect.TheaterAdjacency,剧院广场相邻加成
 
 Enum.ELandmarkReward.OneS,一条 S 级构筑术式
 Enum.ELandmarkReward.TwoA,两条 A 级构筑术式

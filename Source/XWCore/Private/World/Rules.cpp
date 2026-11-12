@@ -1683,7 +1683,7 @@ namespace
 		if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
 		{
 			const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
-			if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate") || E->Kind == TEXT("Relocate")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）；搬家由搬家自己带着走（2.0 落地 B5-7）
+			if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate") || E->Kind == TEXT("Relocate") || E->Kind == TEXT("Adrift")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）；搬家由搬家自己带着走（2.0 落地 B5-7）
 			if (E->Kind == TEXT("Explore")) { World.Errands.Walks.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进（L5d）：派他去的那份工作到此为止
 		}
 		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
@@ -2112,9 +2112,10 @@ namespace
 	/** 本文明的人一般怎么走：世界通用参数 + 点没点亮航海、攀岩，各神的地形特色 */
 	FMovementCostParams CivWalkParams(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
-		FMovementCostParams Walk = World.MovementParams;
+		FMovementCostParams Walk = World.GetBaseMovementParams();   // 路按世界时代（内容审核第 9 批）
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return Walk; }
+		Walk.bAbyssEnterable = true;   // 寻路不避开吞舟渊（用户 11-12 定 D 乙）
 		Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ->Progress, World.GetTrees());
 		Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, World.GetTrees());   // 攀岩（L2a-3）
 		XWHomeTerrain::FillMovement(World, CivHandle, Walk);   // 各神的地形特色（2.0 落地 B2-12）：克苏鲁的海、哈斯塔的山

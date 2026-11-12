@@ -432,14 +432,10 @@ Enum.ELandmarkClass.Default,不明
 Enum.ELandmarkClass.Revelation,啓示
 Enum.ELandmarkClass.Sanctuary,庇護
 Enum.ELandmarkEffect.AdjacentDistrictProduction,隣接する区域の建設が速まる
-Enum.ELandmarkEffect.AtomicEraBonus,原子力時代のボーナス
-Enum.ELandmarkEffect.CampusAdjacency,学院の隣接ボーナス
-Enum.ELandmarkEffect.CommercialAdjacency,商業ハブの隣接ボーナス
 Enum.ELandmarkEffect.DefenseMinus2,防御 −2
 Enum.ELandmarkEffect.DefensePlus15,ここでの防御 +15
 Enum.ELandmarkEffect.DefensePlus3,防御 +3
 Enum.ELandmarkEffect.DoubleAdjacentTerrain,隣接地形が倍になる
-Enum.ELandmarkEffect.Eruption,噴火
 Enum.ELandmarkEffect.FreshWater,淡水
 Enum.ELandmarkEffect.FullHealAdjacent,隣接して休むと全快
 Enum.ELandmarkEffect.HealAnywhereOnVisit,訪れればどこでも回復
@@ -447,7 +443,6 @@ Enum.ELandmarkEffect.MovePlusOne,移動 +1
 Enum.ELandmarkEffect.NoFreshWater,淡水をもたらさない
 Enum.ELandmarkEffect.NoImprovements,改良を置けない
 Enum.ELandmarkEffect.SweepAway,押し流す
-Enum.ELandmarkEffect.TheaterAdjacency,劇場広場の隣接ボーナス
 Enum.ELandmarkReward.OneS,S 級の構築術式を一つ
 Enum.ELandmarkReward.TwoA,A 級の構築術式を二つ
 Enum.ELandmarkSite.AnyLand,陸地

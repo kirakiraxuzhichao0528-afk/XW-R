@@ -123,13 +123,8 @@ const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect)
 	case ELandmarkEffect::FullHealAdjacent:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FullHealAdjacent"));
 	case ELandmarkEffect::HealAnywhereOnVisit:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.HealAnywhereOnVisit"));
 	case ELandmarkEffect::AdjacentDistrictProduction: return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AdjacentDistrictProduction"));
-	case ELandmarkEffect::CampusAdjacency:            return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CampusAdjacency"));
-	case ELandmarkEffect::TheaterAdjacency:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.TheaterAdjacency"));
-	case ELandmarkEffect::CommercialAdjacency:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CommercialAdjacency"));
 	case ELandmarkEffect::DoubleAdjacentTerrain:      return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DoubleAdjacentTerrain"));
-	case ELandmarkEffect::AtomicEraBonus:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AtomicEraBonus"));
 	case ELandmarkEffect::NoImprovements:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoImprovements"));
-	case ELandmarkEffect::Eruption:                   return XWText::Ptr(TEXT("Enum.ELandmarkEffect.Eruption"));
 	case ELandmarkEffect::SweepAway:                  return XWText::Ptr(TEXT("Enum.ELandmarkEffect.SweepAway"));
 	default:                                          return TEXT("?");
 	}
@@ -149,13 +144,8 @@ const TCHAR* GetLandmarkEffectId(ELandmarkEffect Value)
 	case ELandmarkEffect::FullHealAdjacent: return TEXT("FullHealAdjacent");
 	case ELandmarkEffect::HealAnywhereOnVisit: return TEXT("HealAnywhereOnVisit");
 	case ELandmarkEffect::AdjacentDistrictProduction: return TEXT("AdjacentDistrictProduction");
-	case ELandmarkEffect::CampusAdjacency: return TEXT("CampusAdjacency");
-	case ELandmarkEffect::TheaterAdjacency: return TEXT("TheaterAdjacency");
-	case ELandmarkEffect::CommercialAdjacency: return TEXT("CommercialAdjacency");
 	case ELandmarkEffect::DoubleAdjacentTerrain: return TEXT("DoubleAdjacentTerrain");
-	case ELandmarkEffect::AtomicEraBonus: return TEXT("AtomicEraBonus");
 	case ELandmarkEffect::NoImprovements: return TEXT("NoImprovements");
-	case ELandmarkEffect::Eruption: return TEXT("Eruption");
 	case ELandmarkEffect::SweepAway: return TEXT("SweepAway");
 	default: return TEXT("?");
 	}

@@ -4,6 +4,7 @@
 // 一小块铺平的地图 + 写死的人 + 一串动作与检查，对不上就报是哪个场景的第几步。加场景不用重新编译。
 // 格式见规格 12「场景测试」。
 
+#include "Movement/MovementRules.h"
 #include "Core/XWText.h"
 #include "Misc/AutomationTest.h"
 #include "World/Adam.h"
@@ -2379,6 +2380,27 @@ namespace XWScenario
 			S.TryGetBoolField(TEXT("Has"), bHas);
 			const int32 T = TileAt(Run, S, TEXT("Tile"));
 			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { Run.World.GetMapMutable().SetRiverOnEdge(T, (EHexDirection)D, bHas); }
+			return true;
+		}
+		if (Do == TEXT("Road"))
+		{
+			// 一格铺上 / 拿掉路（内容审核第 9 批）：{"Do":"Road","Tile":[列,行],"Has":true}
+			bool bHas = true;
+			S.TryGetBoolField(TEXT("Has"), bHas);
+			Run.World.GetMapMutable().SetRoad(TileAt(Run, S, TEXT("Tile")), bHas);
+			return true;
+		}
+		if (Check == TEXT("StepCost"))
+		{
+			// 这个人从一格走到相邻一格的消耗（路随时代升级、桥，内容审核第 9 批）：{"Check":"StepCost","Who":"甲兵","From":[列,行],"To":[列,行],"Is":3}
+			const FString Who = S.GetStringField(TEXT("Who"));
+			const int32 From = TileAt(Run, S, TEXT("From")), To = TileAt(Run, S, TEXT("To"));
+			int32 Dir = INDEX_NONE;
+			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { if (Run.World.GetGrid().GetNeighbor(From, (EHexDirection)D) == To) { Dir = D; break; } }
+			if (Dir == INDEX_NONE || !Run.Person(Who)) { Run.Fail(Index, TEXT("StepCost: tiles not adjacent or unknown person")); return true; }
+			const float Got = XWMovement::GetMapStepCost(Run.World.GetMap(), From, To, (EHexDirection)Dir, Run.World.GetMovementParamsFor(Run.Get(Who)));
+			const float Want = (float)S.GetNumberField(TEXT("Is"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("step cost expected %.2f, got %.2f"), Want, Got)); }
 			return true;
 		}
 		if (Do == TEXT("DisasterTurn")) { XWDisasters::TickTurn(Run.World); return true; }   // 只跑灾害这一步（到期、判新的）

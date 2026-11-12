@@ -96,13 +96,8 @@ enum class ELandmarkEffect : uint8
 	FullHealAdjacent,            // 相邻单位休整一回合满血（死海）
 	HealAnywhereOnVisit,         // 到过的人在任意领土 +10 回复（青春之泉）
 	AdjacentDistrictProduction,  // 相邻格建区域 / 奇观 +50% 生产力（伊卡-吉尔）
-	CampusAdjacency,             // 学院大量相邻加成（大堡礁）
-	TheaterAdjacency,            // 剧院广场大量相邻加成（棉花堡）
-	CommercialAdjacency,         // 商业中心大量相邻加成（棉花堡）
 	DoubleAdjacentTerrain,       // 相邻格地形产出翻倍（百内）   ✅ 已落
-	AtomicEraBonus,              // 原子能时代起 锤 +1 · 科 +2（撒哈拉之眼）
 	NoImprovements,              // 不能放改良（多佛白崖）；本作所有神迹格都不能放   ✅ 已落
-	Eruption,                    // 活火山喷发（维苏威 / 乞力马扎罗 / 艾雅法拉）
 	SweepAway,                   // 进入的人被卷到远处海域（百慕大）
 
 	Num

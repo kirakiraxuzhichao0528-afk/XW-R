@@ -180,6 +180,7 @@
 | `XWCore:World/AIDecisions` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `XWCore:World/AIRules` | [BASE.Weights](DRIVE/规则AI权重表.md) |
 | `XWCore:World/AIUtility` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
+| `XWCore:World/Abyss` | [BASE.World](WORLD/世界与回合.md) |
 | `XWCore:World/Adam` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:World/Aging` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |

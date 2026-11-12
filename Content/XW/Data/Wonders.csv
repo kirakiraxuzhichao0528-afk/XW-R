@@ -4,7 +4,7 @@
 Id,Pathway,ProductionCost,SiteRange,Terrains,Features,Elevations,Placement,Effects
 IshtarGate,Path.Yog,180,Hex3,,,,NearCenter,Yield.Science 8 ; Yield.Culture 4 ; Movement 1
 GreatLibrary,Path.Yog,300,Hex3,,,Flat,NearBuilding:Learning,Yield.Science 12 ; SkillResearchPoints 8
-BigBen,Path.Yog,450,Hex3,,,,River ; NearBuilding:Trade,Yield.Gold 24 ; OfficeEffectPct 15
+BigBen,Path.Yog,450,Hex3,,,,River ; NearBuilding:Trade,Yield.Gold 32
 GreatBath,Path.Deep,180,Hex3,,Floodplains,,,Housing 3 ; Serenity 1 ; TileYield.Divinity 4 | Feature:Floodplains
 GreatLighthouse,Path.Deep,300,Hex3,,,,Sea ; NearBuilding:Dock,Yield.Gold 16 ; TradeRouteCapacity 1
 StatueOfLiberty,Path.Deep,450,Hex3,,,,Sea ; NearBuilding:Dock,IdentityPerYear 2 | >Civ ; LoyaltyTarget 10
@@ -20,6 +20,6 @@ Hermitage,Path.Slumber,450,Hex3,,,,River,Yield.Culture 24 ; YieldPct.Culture 10 
 TempleOfArtemis,Path.Wind,180,Hex3,,,,NearImprovement:Pasture,Yield.Food 12 ; Housing 2 ; TileYield.Gold 4 | Improvement:Pasture
 MachuPicchu,Path.Wind,300,Hex3,,,,High,Yield.Gold 16
 GoldenGateBridge,Path.Wind,450,Hex3,,,Flat,Sea,Serenity 3 ; TradeRoutePct 20 ; Movement 1
-OracleOfDelphi,Path.Yellow,180,Hex3,,,Hills,,Yield.Culture 4 ; Yield.Divinity 8 ; Yield.Divinity 4
+OracleOfDelphi,Path.Yellow,180,Hex3,,,Hills,,Yield.Culture 4 ; Yield.Divinity 12
 Colosseum,Path.Yellow,300,Hex3,,,Flat,NearCenter,Yield.Culture 8 ; Serenity 1 ; Serenity 1 | >Civ
 BolshoiTheatre,Path.Yellow,450,Hex3,,,Flat,NearCenter,Yield.Culture 24 ; IdentityPerYear 1 | >Civ

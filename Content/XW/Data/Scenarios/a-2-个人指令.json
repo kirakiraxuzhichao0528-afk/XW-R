@@ -1,5 +1,5 @@
 {
- "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完一下就轮到别人）、空过（不在交战）、处决（没轮到）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、进楼工作（2.0 落地 B5 并进 WorkTile：格太远做不了）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（凡人没有槽，重做落地 3c）/ 卸术式（槽不对 / 非凡者槽 1 的神赐术式不能卸）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城",
+ "Name": "a-2 个人指令（a2）：19 个个人动词与「建城」都走统一入口——出城 / 进城、攻击（打完一下就轮到别人）、空过（不在交战）、处决（没轮到）、建改良（领土外）、地块动作（没解锁 / 没这个动作）、探查（不在藏宝点）、闯关（没这个神迹）、进楼工作（2.0 落地 B5 并进 WorkTile：格太远做不了）、传教 / 中止、晋升（失败）、穿 / 脱装备、装术式（凡人没有槽，重做落地 3c）/ 卸术式（槽不对 / 非凡者槽 1 的神赐术式不能卸）；建城：领土里不行、太近不行、没律令不行、合格就建成并进城；路随时代升级（内容审核第 9 批）：铺一段路，远古土路没有桥、古典起有桥，蒸汽 0.75、众神 0.5，过河照级",
  "Systems": [
   "DRIVE.Commands",
   "BASE.Movement"
@@ -379,6 +379,234 @@
    "Verb": "FoundCity",
    "Code": "Ok",
    "Role": "Person"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    2,
+    20
+   ],
+   "Terrain": "Grassland",
+   "Feature": "None",
+   "Elevation": "Flat"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    3,
+    20
+   ],
+   "Terrain": "Grassland",
+   "Feature": "None",
+   "Elevation": "Flat"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    6,
+    20
+   ],
+   "Terrain": "Grassland",
+   "Feature": "None",
+   "Elevation": "Flat"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    7,
+    20
+   ],
+   "Terrain": "Grassland",
+   "Feature": "None",
+   "Elevation": "Flat"
+  },
+  {
+   "Do": "River",
+   "Tile": [
+    2,
+    20
+   ],
+   "Has": false
+  },
+  {
+   "Do": "River",
+   "Tile": [
+    6,
+    20
+   ],
+   "Has": false
+  },
+  {
+   "Do": "River",
+   "Tile": [
+    7,
+    20
+   ],
+   "Has": false
+  },
+  {
+   "Do": "River",
+   "Tile": [
+    3,
+    20
+   ],
+   "Has": true
+  },
+  {
+   "Do": "Road",
+   "Tile": [
+    2,
+    20
+   ],
+   "Has": true
+  },
+  {
+   "Do": "Road",
+   "Tile": [
+    3,
+    20
+   ],
+   "Has": true
+  },
+  {
+   "Do": "Road",
+   "Tile": [
+    6,
+    20
+   ],
+   "Has": true
+  },
+  {
+   "Do": "Road",
+   "Tile": [
+    7,
+    20
+   ],
+   "Has": true
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    6,
+    20
+   ],
+   "To": [
+    7,
+    20
+   ],
+   "Is": 1,
+   "Note": "远古土路（没有桥，照没路过河 1 + 2）：沿路一格"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    2,
+    20
+   ],
+   "To": [
+    3,
+    20
+   ],
+   "Is": 3,
+   "Note": "远古土路（没有桥，照没路过河 1 + 2）：两头有路、隔着河"
+  },
+  {
+   "Do": "Era",
+   "Era": "Classical"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    6,
+    20
+   ],
+   "To": [
+    7,
+    20
+   ],
+   "Is": 1,
+   "Note": "古典石路（带桥）：沿路一格"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    2,
+    20
+   ],
+   "To": [
+    3,
+    20
+   ],
+   "Is": 3,
+   "Note": "古典石路（带桥）：两头有路、隔着河"
+  },
+  {
+   "Do": "Era",
+   "Era": "Steam"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    6,
+    20
+   ],
+   "To": [
+    7,
+    20
+   ],
+   "Is": 0.75,
+   "Note": "蒸汽碎石路：沿路一格"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    2,
+    20
+   ],
+   "To": [
+    3,
+    20
+   ],
+   "Is": 2.25,
+   "Note": "蒸汽碎石路：两头有路、隔着河"
+  },
+  {
+   "Do": "Era",
+   "Era": "Gods"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    6,
+    20
+   ],
+   "To": [
+    7,
+    20
+   ],
+   "Is": 0.5,
+   "Note": "众神神工之路：沿路一格"
+  },
+  {
+   "Check": "StepCost",
+   "Who": "甲兵",
+   "From": [
+    2,
+    20
+   ],
+   "To": [
+    3,
+    20
+   ],
+   "Is": 1.5,
+   "Note": "众神神工之路：两头有路、隔着河"
   },
   {
    "Check": "Conservation"

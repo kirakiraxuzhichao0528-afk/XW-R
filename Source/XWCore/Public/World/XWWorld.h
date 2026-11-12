@@ -249,6 +249,9 @@ public:
 	 */
 	FMovementCostParams GetMovementParamsFor(FPersonHandle Person) const;
 
+	/** 世界的移动参数，路按现在的世界时代（内容审核第 9 批：路随时代升级，全世界的路一起升） */
+	FMovementCostParams GetBaseMovementParams() const;
+
 	/** ⭐ 某个文明信的是哪位神。⚠️ 可能没有 —— 那是合法状态（文明比神多） */
 	FGodHandle FindGodOf(FCivilizationHandle Civilization) const;
 

@@ -599,7 +599,7 @@ bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle
 
 bool YieldsToGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 {
-	return !World.IsPlayerControlled(Target) && GetPower(World, Target) < GetPower(World, By) * PP().GoalYieldRatio;
+	return GetPower(World, Target) < GetPower(World, By) * PP().GoalYieldRatio;   // 玩家的国也一样：给不给由规则兜底的王替玩家定（内容审核第 9 批，用户 11-12 定乙）
 }
 
 void GiveGoal(FXWWorld& World, const FWarRecord& G, float Share)

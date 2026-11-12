@@ -23,7 +23,7 @@ namespace
 	/** 楼 Id → 解析好的条目（读表检查时重建；没经过统一读表时第一次用自己建） */
 	TMap<FName, TArray<FModifierEntry>>& EntryCache() { static TMap<FName, TArray<FModifierEntry>> M; return M; }
 	int32& CachedCount() { static int32 N = INDEX_NONE; return N; }
-	/** 写了作用在国（Civ）的效果的楼（观星之塔的 OuterGodOmenYears）：读一国时只看这几栋（开局数据检查 2026-11-12） */
+	/** 写了作用在国（Civ）的效果的楼：读一国时只看这几栋（开局数据检查 2026-11-12） */
 	TSet<FName>& CivEntryBuildings() { static TSet<FName> S; return S; }
 	/** 这几栋写的国级效果名（读一国时先看问的是不是它们，不是就不翻城，省得每次读国都扫一遍楼） */
 	TSet<FName>& CivEntryEffects() { static TSet<FName> S; return S; }

@@ -3,6 +3,7 @@ XWCore/Private/Story/StoryEngine.cpp,XWNetwork::Add,Story,Story
 XWCore/Private/Story/StoryEngine.cpp,XWNetwork::SetLabel,Story,Story
 XWCore/Private/World/AICourt.cpp,XWNetwork::Add,Approach,Approach
 XWCore/Private/World/AIDecisions.cpp,XWNetwork::SetLabel,Goal,Goal
+XWCore/Private/World/Abyss.cpp,XWNetwork::Add,Terror,Disaster
 XWCore/Private/World/Adam.cpp,XWNetwork::Add,Loyalty,AdamBorn
 XWCore/Private/World/Adam.cpp,XWNetwork::Add,Trust,AdamBorn
 XWCore/Private/World/Assassination.cpp,XWHoldings::Spend,PrivatePlot,PrivatePlot

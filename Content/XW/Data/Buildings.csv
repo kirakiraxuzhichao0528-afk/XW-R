@@ -15,10 +15,10 @@ GrainTower,Granary,2,10,Yield.Food 16 ; Housing 8 ; GrowthFoodPct -15 ; FloodFoo
 Barracks,Military,1,0,Yield.Production 8 ; DivinityRecovery 80,1,Production 4 · Gold 8 · Divinity 4,Craft.Drill,120,4,,,,Military | Recovery | Unlock.WarriorsHall
 KnightsHall,Military,2,10,Yield.Production 20 ; DivinityRecovery 100 ; FirstBattleDamagePct 10,2,Production 4 · Gold 8 · Divinity 4,Craft.Drill,195,8,,,,Military | Recovery | Unlock.ThousandOath
 MusketHall,Military,3,20,Yield.Production 28 ; DivinityRecovery 100 ; FirstBattleDamagePct 20,3,Production 4 · Gold 8 · Divinity 4,Craft.Drill,350,12,,,,Military | Recovery | Unlock.Armory
-# 锻造线：铁匠铺 → 大锻造坊 → 蒸汽锻炉；MythicCraft 能打神话装备（还要点了神铸之法，打造那边读）
+# 锻造线：铁匠铺 → 大锻造坊 → 蒸汽锻炉；打神话档装备看星（神铸之法，打造那边读）
 Smithy,Smithing,1,0,Yield.Production 8 ; Craft 1,1,Production 8 · Divinity 4,Craft.Smithing,120,4,,,,Craft | Unlock.BronzeFire
 Forgeworks,Smithing,2,10,Yield.Production 16 ; Craft 1 ; CraftBonus 1,2,Production 8 · Divinity 4,Craft.Smithing,195,8,,,,Craft | Unlock.BlackIronForge
-SteamForge,Smithing,3,20,Yield.Production 24 ; Craft 1 ; CraftBonus 2 ; MythicCraft 1,3,Production 8 · Divinity 4,Craft.Smithing,350,12,,,,Craft | Unlock.SteamForge
+SteamForge,Smithing,3,20,Yield.Production 24 ; Craft 1 ; CraftBonus 3,3,Production 8 · Divinity 4,Craft.Smithing,350,12,,,,Craft | Unlock.SteamForge
 # 学问线：藏书室 → 图书馆 → 印刷馆；研究哪一级术式由星给
 Library,Learning,1,0,Yield.Science 12 ; SkillResearchPoints 4,2,Science 8 · Divinity 4,Craft.Scholarship,90,4,,,,Research | Unlock.ClayAndReed
 SageAcademy,Learning,2,10,Yield.Science 28 ; SkillResearchPoints 8,3,Science 8 · Divinity 4,Craft.Scholarship,250,8,,,,Research | Unlock.SagesTower
@@ -45,6 +45,6 @@ QuakeTower,QuakeTower,1,0,QuakeDeathPct -50,,,,80,4,,,,Disaster | Unlock.StoneWa
 VolcanoWatch,VolcanoWatch,1,0,VolcanoWarningTurns 1 ; VolcanoDeathPct -50,,,,80,4,,WithinFeature:Volcano,,Disaster | Unlock.StoneWall
 # 只在首都：使馆（对外差事加成给全国）、观星塔
 Embassy,Embassy,1,0,Yield.Gold 4 ; EnvoyErrandPct 20,1,Gold 4 · Divinity 4,,150,4,,,Capital,Diplomacy | Unlock.EnvoyStaff
-SkyTower,SkyTower,1,0,OuterGodOmenYears 5,,,,400,12,,,Capital,Omen | Unlock.SkyWatchTower
+SkyTower,SkyTower,1,0,Yield.Science 12,,,,400,12,,,Capital,Omen | Unlock.SkyWatchTower
 # 只在封地主城：领主城堡（并贵族宅邸）；>Territory 是整个封地
 LordsCastle,Domain,1,0,WallReductionBonus +5 | >Territory ; Yield.Production +4 | >Territory ; IdentityPerYear +2 | >Territory ; Yield.Gold +4 | >Territory,,,,120,,,,FiefSeat,Domain | Unlock.LordsOath

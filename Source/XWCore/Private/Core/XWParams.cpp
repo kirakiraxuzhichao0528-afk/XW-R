@@ -54,6 +54,7 @@
 #include "World/Market.h"
 #include "World/Commerce.h"
 #include "World/Relocation.h"
+#include "World/Abyss.h"
 #include "World/Aptitude.h"
 #include "World/Dialogue.h"
 #include "World/Assassination.h"
@@ -117,8 +118,8 @@ namespace
 		V.Field(TEXT("RainforestCost"), P.RainforestCost);
 		V.Field(TEXT("MarshCost"), P.MarshCost);
 		V.Field(TEXT("RiverCrossingExtraCost"), P.RiverCrossingExtraCost);
-		V.Field(TEXT("RoadCost"), P.RoadCost);
-		V.Field(TEXT("RoadRiverCrossingCost"), P.RoadRiverCrossingCost);
+		V.Field(TEXT("RoadCostByEra"), P.RoadCostByEra);   // 路随时代升级（内容审核第 9 批）
+		V.Field(TEXT("RoadBridgeCostByEra"), P.RoadBridgeCostByEra);
 	}
 
 	void Visit(FRegimeParams& P, FXWParamVisitor& V)
@@ -1004,6 +1005,13 @@ namespace
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 	}
 
+	void Visit(FAbyssParams& P, FXWParamVisitor& V)   // 吞舟渊与漂流（内容审核第 9 批）
+	{
+		V.Field(TEXT("SweepMinDistance"), P.SweepMinDistance);
+		V.Field(TEXT("DriftPerYear"), P.DriftPerYear);
+		V.Field(TEXT("AdriftTerror"), P.AdriftTerror);
+	}
+
 	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
 	{
 		V.Field(TEXT("BuyFactor"), P.BuyFactor);
@@ -1470,6 +1478,7 @@ namespace
 			MakeEntry<FMarketParams>(TEXT("Market")),
 			MakeEntry<FCommerceParams>(TEXT("Commerce")),
 			MakeEntry<FRelocationParams>(TEXT("Relocation")),
+			MakeEntry<FAbyssParams>(TEXT("Abyss")),
 			MakeEntry<FAptitudeParams>(TEXT("Aptitude")),
 			MakeEntry<FDialogueParams>(TEXT("Dialogue")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
@@ -1685,6 +1694,7 @@ XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FMarketParams)
 XW_DEFINE_PARAMS(FCommerceParams)
 XW_DEFINE_PARAMS(FRelocationParams)
+XW_DEFINE_PARAMS(FAbyssParams)
 XW_DEFINE_PARAMS(FAptitudeParams)
 XW_DEFINE_PARAMS(FDialogueParams)
 XW_DEFINE_PARAMS(FStancesParams)

@@ -148,23 +148,23 @@ TypeRelationKinds.Supervisor.Name,监督（我督）
 
 # NaturalWonders.csv
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,学院大量相邻加成
+NaturalWonders.NW.BoneReef.EffectText,所在城科技 +8
 NaturalWonders.NW.RotMarsh.Name,腐沃沼泽
-NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 防御 −2；淡水
+NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 在此防御 −2；淡水
 NaturalWonders.NW.SaltBone.Name,盐骨荒原
-NaturalWonders.NW.SaltBone.EffectText,原子能时代起 锤 +1 · 科 +2
+NaturalWonders.NW.SaltBone.EffectText,蒸汽时代起所在城生产 +4、科技 +8
 NaturalWonders.NW.WombHills.Name,胎动丘陵
-NaturalWonders.NW.WombHills.EffectText,移动 +1 · 防御 +3；相邻格建区域 +50% 生产力
+NaturalWonders.NW.WombHills.EffectText,移动 +1 · 在此防御 +3；挨着它的格建楼、构筑神迹 +50% 生产力
 NaturalWonders.NW.ScaleSands.Name,鳞片沙海
-NaturalWonders.NW.ScaleSands.EffectText,商业中心大量相邻加成
+NaturalWonders.NW.ScaleSands.EffectText,所在城金币 +8
 NaturalWonders.NW.ScoredVale.Name,刻痕谷
-NaturalWonders.NW.ScoredVale.EffectText,移动 +1 · 防御 +3；剧院广场大量相邻加成
+NaturalWonders.NW.ScoredVale.EffectText,移动 +1 · 在此防御 +3；所在城文化 +8
 NaturalWonders.NW.TearLake.Name,神泪湖
 NaturalWonders.NW.TearLake.EffectText,不提供淡水；所在城国际商路金币 +4
 NaturalWonders.NW.RiftCliff.Name,裂骨白崖
-NaturalWonders.NW.RiftCliff.EffectText,相邻魅力 +4 · 不能放改良
+NaturalWonders.NW.RiftCliff.EffectText,—
 NaturalWonders.NW.LoneEye.Name,独眼岩
-NaturalWonders.NW.LoneEye.EffectText,相邻魅力 +4
+NaturalWonders.NW.LoneEye.EffectText,—
 NaturalWonders.NW.SpineMesa.Name,脊骨台地
 NaturalWonders.NW.SpineMesa.EffectText,—
 NaturalWonders.NW.CrownVale.Name,冠冕山谷
@@ -174,7 +174,7 @@ NaturalWonders.NW.ThroatFjord.EffectText,—
 NaturalWonders.NW.FingerArch.Name,指骨石拱
 NaturalWonders.NW.FingerArch.EffectText,—
 NaturalWonders.NW.RibTower.Name,肋骨石塔
-NaturalWonders.NW.RibTower.EffectText,相邻格建区域 +50% 生产力
+NaturalWonders.NW.RibTower.EffectText,挨着它的格建楼、构筑神迹 +50% 生产力
 NaturalWonders.NW.BoneField.Name,白骨原野
 NaturalWonders.NW.BoneField.EffectText,相邻格地形产出翻倍
 NaturalWonders.NW.GoldHusk.Name,金骸城
@@ -200,29 +200,29 @@ NaturalWonders.NW.BrokenSteps.EffectText,—
 NaturalWonders.NW.NeedleWood.Name,石针森林
 NaturalWonders.NW.NeedleWood.EffectText,—
 NaturalWonders.NW.PaintedRidge.Name,彩纹山脊
-NaturalWonders.NW.PaintedRidge.EffectText,—（原效果伟人点数本作已删，换成金币）
+NaturalWonders.NW.PaintedRidge.EffectText,—
 NaturalWonders.NW.TideScar.Name,潮刻峡
 NaturalWonders.NW.TideScar.EffectText,—
 NaturalWonders.NW.StillSea.Name,静止之海
-NaturalWonders.NW.StillSea.EffectText,不提供淡水；相邻单位休整一年满血
+NaturalWonders.NW.StillSea.EffectText,不提供淡水；挨着它休整的人一年满血
 NaturalWonders.NW.HiddenBay.Name,藏舟湾
 NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
-NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一年满血
+NaturalWonders.NW.SleepEyeLake.EffectText,淡水；挨着它休整的人一年满血
 NaturalWonders.NW.WhiteTerrace.Name,白阶泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学院 / 商业中心大量相邻加成
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水；所在城安宁 +1、科技 +4、金币 +4、文化 +4
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水；到过的人在任意领土 +10 回复
 NaturalWonders.NW.DormantBasin.Name,蛰伏盆地
 NaturalWonders.NW.DormantBasin.EffectText,移动 +1；在此防御 +15
 NaturalWonders.NW.BurningThroat.Name,灼喉火山
-NaturalWonders.NW.BurningThroat.EffectText,活火山：喷发给相邻大量产出，但人口大量减少
+NaturalWonders.NW.BurningThroat.EffectText,活火山：会活跃、喷发（照灾害）
 NaturalWonders.NW.SnowCrown.Name,雪冠火山
-NaturalWonders.NW.SnowCrown.EffectText,活火山：喷发给少量产出，极高几率损坏建筑与区域
+NaturalWonders.NW.SnowCrown.EffectText,活火山：会活跃、喷发（照灾害）
 NaturalWonders.NW.EmberEye.Name,烬眼火山
-NaturalWonders.NW.EmberEye.EffectText,活火山：不常喷发，喷发给中量产出、损坏几率最大
+NaturalWonders.NW.EmberEye.EffectText,活火山：会活跃、喷发（照灾害）
 NaturalWonders.NW.MawAbyss.Name,吞舟渊
-NaturalWonders.NW.MawAbyss.EffectText,进入的人被卷到远处海域
+NaturalWonders.NW.MawAbyss.EffectText,巨渊：走进去的人被卷到远处的海上
 
 # Equipment.csv
 Equipment.Dagger.Name,匕首
@@ -958,7 +958,6 @@ ModifierEffects.Attr.Agility.Name,敏捷加值
 ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
 ModifierEffects.OracleRewardPct.Name,神谕的奖励（每 +100% 多抽一次）
 ModifierEffects.TrialRewardPct.Name,探索的奖励
-ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.PolicySlots.Name,国策槽
 ModifierEffects.SchemeSlots.Name,谋划数
 ModifierEffects.FiefPartition.Name,均分继承：附庸领地传给子女时分开
@@ -1033,21 +1032,21 @@ Improvements.Canal.Name,水渠
 Wonders.IshtarGate.Name,迎宾之门
 Wonders.IshtarGate.Placement,与市中心相邻
 Wonders.GreatLibrary.Name,群星书库
-Wonders.GreatLibrary.Placement,平地、挨着学院
+Wonders.GreatLibrary.Placement,平地、挨着学问线的楼
 Wonders.BigBen.Name,时之钟塔
-Wonders.BigBen.Placement,临河、挨着商业区
+Wonders.BigBen.Placement,临河、挨着商路线的楼
 Wonders.GreatBath.Name,潮汐浴池
 Wonders.GreatBath.Placement,河滩
 Wonders.GreatLighthouse.Name,深渊灯塔
-Wonders.GreatLighthouse.Placement,近海、挨着港口
+Wonders.GreatLighthouse.Placement,近海、挨着船坞
 Wonders.StatueOfLiberty.Name,海父巨像
-Wonders.StatueOfLiberty.Placement,近海、挨着港口
+Wonders.StatueOfLiberty.Placement,近海、挨着船坞
 Wonders.Etemenanki.Name,烽火高台
 Wonders.Etemenanki.Placement,河滩或沼泽
 Wonders.TerracottaArmy.Name,焰卫陶兵
-Wonders.TerracottaArmy.Placement,平地草原或平原、挨着军营
+Wonders.TerracottaArmy.Placement,平地草原或平原、挨着军营线的楼
 Wonders.RuhrValley.Name,熔炉之谷
-Wonders.RuhrValley.Placement,临河、挨着铁匠街
+Wonders.RuhrValley.Placement,临河、挨着锻造线的楼
 Wonders.HangingGardens.Name,蛇藤花园
 Wonders.HangingGardens.Placement,临河
 Wonders.ChichenItza.Name,羽蛇神殿
@@ -1057,11 +1056,11 @@ Wonders.PanamaCanal.Placement,平地、临海或临湖
 Wonders.Pyramids.Name,沉眠石冢
 Wonders.Pyramids.Placement,沙漠（含河滩）、不是丘陵
 Wonders.MausoleumHalicarnassus.Name,梦者陵寝
-Wonders.MausoleumHalicarnassus.Placement,挨着港口
+Wonders.MausoleumHalicarnassus.Placement,挨着船坞
 Wonders.Hermitage.Name,沉城藏珍馆
 Wonders.Hermitage.Placement,临河
 Wonders.TempleOfArtemis.Name,风语神庙
-Wonders.TempleOfArtemis.Placement,挨着猎人营地
+Wonders.TempleOfArtemis.Placement,挨着牧猎场
 Wonders.MachuPicchu.Name,云巅之城
 Wonders.MachuPicchu.Placement,高处
 Wonders.GoldenGateBridge.Name,跨峡风桥
@@ -1433,6 +1432,7 @@ ErrandKinds.Travel.Name,在路上
 ErrandKinds.Relief.Name,赈灾
 ErrandKinds.Purchase.Name,采买
 ErrandKinds.InspectCase.Name,巡察一事
+ErrandKinds.Adrift.Name,漂流
 RelationKinds.Captive.Name,被囚
 RelationKinds.Fugitive.Name,逃犯
 Edicts.Reward.Desc,从国库拿金币赏给一个人，他会更感激王。
@@ -1552,9 +1552,7 @@ ModifierEffects.DroughtFoodLossPct.Name,旱灾时存粮的损失
 ModifierEffects.QuakeDeathPct.Name,地震死的人
 ModifierEffects.VolcanoWarningTurns.Name,火山活跃提前几年进报告
 ModifierEffects.VolcanoDeathPct.Name,火山喷发死的人
-ModifierEffects.MythicCraft.Name,能打神话装备
 ModifierEffects.KingRespectPerYear.Name,每年本城人对王的尊敬
-ModifierEffects.OuterGodOmenYears.Name,提前几年看见外神来的征兆
 ModifierEffects.FloodGuard.Name,这段河的受淹格不被毁
 ModifierEffects.DroughtGuard.Name,周围几格有人耕的不因旱灾减粮
 ModifierEffects.FireSpreadBlock.Name,周围几格火不蔓延

@@ -102,9 +102,9 @@
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 重做 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle<br>XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |
 | [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 重做 | 部分 |
-| [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 重做 | 在跑 |
+| [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement<br>Params.csv#Abyss | 重做 | 在跑 |
 | [BASE.Spatial](WORLD/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
-| [BASE.World](WORLD/世界与回合.md) | 世界与回合 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule<br>XWCore: Turn/* |  | 重做 | 在跑 |
+| [BASE.World](WORLD/世界与回合.md) | 世界与回合 | L5 |  | XWCore: World/XWWorld<br>XWCore: World/Abyss<br>XWCore: XWCoreModule<br>XWCore: Turn/* |  | 重做 | 在跑 |
 | [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 重做 | 在跑 |
 | [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 重做 | 在跑 |
 | [LAND.Tile](WORLD/地图.md) | 地图 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette<br>XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 重做 | 在跑 |

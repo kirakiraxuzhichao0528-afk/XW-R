@@ -2,12 +2,12 @@
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 # Modifiers（第一版落地 L5d）：给领土里有这座神迹的城的加成，写法同建筑表的 Effects（效果骨架，ModifierEffects.csv；效果 数值 [| 条件 …]，多条用 ; 隔开）；原来写死在代码里的「安宁度」「商路金币」两条效果搬到这里
 Id,Prototype,Class,TileCount,Site,Workable,TileYields,AdjacentYields,Reward,Effects,Modifiers
-NW.BoneReef,大堡礁,Bounty,2,Coast,Yes,Food 12 · Science 8,,TwoA,CampusAdjacency,
+NW.BoneReef,大堡礁,Bounty,2,Coast,Yes,Food 12 · Science 8,,TwoA,,Yield.Science 8
 NW.RotMarsh,潘塔纳尔湿地 + 火山口湖,Bounty,4,FlatGrassland,Yes,Food 12 · Culture 8,,TwoA,MovePlusOne | DefenseMinus2 | FreshWater,
-NW.SaltBone,白沙漠 + 撒哈拉之眼,Bounty,4,FlatDesert,Yes,Gold 12 · Science 4 · Culture 4,,TwoA,AtomicEraBonus,
+NW.SaltBone,白沙漠 + 撒哈拉之眼,Bounty,4,FlatDesert,Yes,Gold 12 · Science 4 · Culture 4,,TwoA,,Yield.Production 4 | EraAtLeast:Steam ; Yield.Science 8 | EraAtLeast:Steam
 NW.WombHills,巧克力山 + 伊卡-吉尔,Bounty,4,Hills,Yes,Food 4 · Production 12 · Science 4,,TwoA,MovePlusOne | DefensePlus3 | AdjacentDistrictProduction,
-NW.ScaleSands,撒哈拉之眼 + 棉花堡,Bounty,3,Desert,Yes,Production 8 · Gold 4 · Science 8,,TwoA,CommercialAdjacency,
-NW.ScoredVale,戈布斯坦 + 棉花堡,Bounty,3,Hills,Yes,Production 4 · Culture 12 · Divinity 4,,TwoA,MovePlusOne | DefensePlus3 | TheaterAdjacency,
+NW.ScaleSands,撒哈拉之眼 + 棉花堡,Bounty,3,Desert,Yes,Production 8 · Gold 4 · Science 8,,TwoA,,Yield.Gold 8
+NW.ScoredVale,戈布斯坦 + 棉花堡,Bounty,3,Hills,Yes,Production 4 · Culture 12 · Divinity 4,,TwoA,MovePlusOne | DefensePlus3,Yield.Culture 8
 NW.TearLake,玫瑰湖 + 帕依提提,Bounty,2,Lake,Yes,Production 4 · Gold 8 · Culture 8,,TwoA,NoFreshWater,ForeignTradeRouteGold 4
 NW.RiftCliff,多佛白崖,Bounty,2,WaterfrontLand,Yes,Food 8 · Gold 8 · Culture 4,,TwoA,NoImprovements,
 NW.LoneEye,乌卢鲁,Afterglow,1,FlatDesertOrPlains,,,Culture 8 · Divinity 4,TwoA,,
@@ -27,12 +27,12 @@ NW.TideScar,吕瑟峡湾,Revelation,3,CoastalLand,,,Production 4,OneS,,
 NW.StillSea,死海,Sanctuary,2,Lake,Yes,Culture 8 · Divinity 8,,OneS,NoFreshWater | FullHealAdjacent,
 NW.HiddenBay,下龙湾,Sanctuary,2,Coast,Yes,Food 12 · Production 4 · Culture 4,,OneS,DefensePlus15,
 NW.SleepEyeLake,火山口湖 + 死海,Sanctuary,1,Lake,Yes,Science 8 · Divinity 16,,OneS,FreshWater | FullHealAdjacent,
-NW.WhiteTerrace,棉花堡,Sanctuary,2,AnyLand,,,,OneS,FreshWater | TheaterAdjacency | CampusAdjacency | CommercialAdjacency,Serenity 1
+NW.WhiteTerrace,棉花堡,Sanctuary,2,AnyLand,,,,OneS,FreshWater,Serenity 1 ; Yield.Science 4 ; Yield.Gold 4 ; Yield.Culture 4
 NW.SpringOfReturn,青春之泉,Sanctuary,1,AnyLand,Yes,Science 12 · Divinity 12,,OneS,FreshWater | HealAnywhereOnVisit,
 NW.DormantBasin,乌布苏盆地 + 下龙湾,Sanctuary,4,Flat,Yes,Food 4 · Production 4 · Divinity 8,,OneS,MovePlusOne | DefensePlus15,
-NW.BurningThroat,维苏威火山,Calamity,1,Volcano,,,Food 4 · Production 8,OneS,Eruption,
-NW.SnowCrown,乞力马扎罗山,Calamity,1,Volcano,,,Food 8 · Production 4,OneS,Eruption,
-NW.EmberEye,艾雅法拉火山,Calamity,2,Volcano,,,Food 4 · Production 4 · Culture 4,OneS,Eruption,
+NW.BurningThroat,维苏威火山,Calamity,1,Volcano,,,Food 4 · Production 8,OneS,,
+NW.SnowCrown,乞力马扎罗山,Calamity,1,Volcano,,,Food 8 · Production 4,OneS,,
+NW.EmberEye,艾雅法拉火山,Calamity,2,Volcano,,,Food 4 · Production 4 · Culture 4,OneS,,
 NW.MawAbyss,百慕大三角区,Calamity,3,Ocean,,,Food 4 · Science 8,OneS,SweepAway,
 NW.Remains.Ghroth,—,Revelation,1,Fallen,,,Divinity 4,OneS,,
 NW.Remains.Tulzscha,—,Revelation,1,Fallen,,,Divinity 4,OneS,,

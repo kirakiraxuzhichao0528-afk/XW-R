@@ -7,6 +7,15 @@
 namespace XWMovement
 {
 
+void ApplyRoadEra(FMovementCostParams& Params, int32 EraIndex)
+{
+	const int32 E = FMath::Clamp(EraIndex, 0, 3);
+	Params.RoadCost = Params.RoadCostByEra[E];
+	Params.bRoadBridge = Params.RoadBridgeCostByEra[E] >= 0.0f;
+	Params.RoadRiverCrossingCost = Params.bRoadBridge ? FMath::Max(Params.RoadBridgeCostByEra[E], Params.RoadCost) : Params.RoadRiverCrossingCost;
+}
+
+
 float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 {
 	if (Tile.bVoid) { return XW_ImpassableCost; }   // 隐藏带子的深渊（2.0 落地 B8c / B2-7）：谁都进不去，飞的也不行
@@ -26,7 +35,8 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 	if (Tile.Landmark.IsValid())
 	{
 		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
-		if (!Landmark || !Landmark->bWorkable)
+		const bool bAbyss = Params.bAbyssEnterable && Landmark && Landmark->HasEffect(ELandmarkEffect::SweepAway);   // 吞舟渊放人进去（内容审核第 9 批），下面照水格算
+		if (!Landmark || !(Landmark->bWorkable || bAbyss))
 		{
 			return XW_ImpassableCost;
 		}
@@ -128,7 +138,7 @@ float GetStepCost(const FTile& From, const FTile& To,
 		//
 		// ⚠️ 只看一头的话，「从路上跳进河对岸的荒地」也会享受到桥 ——
 		//    ⭐ 而桥是架在**两段路之间**的，一头没路就没有桥。
-		if (From.bHasRoad != 0 && To.bHasRoad != 0)
+		if (Params.bRoadBridge && From.bHasRoad != 0 && To.bHasRoad != 0)   // 土路（远古）没有桥：照没路过河（内容审核第 9 批）
 		{
 			// ⚠️ 沿路渡河是**总消耗**，不是在 EnterCost 上再加 ——
 			//    ⭐ 文明6 的道路给的是固定消耗，桥同理。
@@ -203,6 +213,11 @@ bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Pa
 
 bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params)
 {
+	if (Params.bAbyssEnterable && Tile.Landmark.IsValid())   // 吞舟渊：进去就停（卷走），寻路不会从它穿过去（内容审核第 9 批）
+	{
+		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
+		if (Landmark && Landmark->HasEffect(ELandmarkEffect::SweepAway)) { return true; }
+	}
 	return Tile.IsWater() && !Params.bFlying && !Params.bCoastalWading && !Params.IsWalkOnTile(Tile);
 }
 

@@ -5,6 +5,8 @@
 
 #include "World/BuildingTiles.h"
 #include "World/Relocation.h"
+#include "World/Era.h"
+#include "World/Abyss.h"
 #include "Entity/SequenceTable.h"
 
 #include "Core/XWDiag.h"
@@ -909,6 +911,7 @@ bool FXWWorld::MovePersonTo(FPersonHandle PersonHandle, int32 GoalTile)
 
 	if (!MovePersonToInternal(PersonHandle, GoalTile)) { return false; }
 	XWMissionary::Interrupt(*this, PersonHandle, TEXT("Moved"));   // 传教中一动就打断（ER-6-11e b）
+	if (XWAbyss::SweepIfAbyss(*this, PersonHandle)) { return true; }   // 走进吞舟渊：只卷走他一个，跟着的人留下（内容审核第 9 批）
 
 	if (const FPerson* After = Entities.FindPerson(PersonHandle))
 	{
@@ -1020,9 +1023,17 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	return true;
 }
 
-FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) const
+FMovementCostParams FXWWorld::GetBaseMovementParams() const
 {
 	FMovementCostParams Out = MovementParams;
+	XWMovement::ApplyRoadEra(Out, (int32)XWEra::GetEra(*this));
+	return Out;
+}
+
+FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) const
+{
+	FMovementCostParams Out = GetBaseMovementParams();   // 路按世界时代（内容审核第 9 批）
+	const FMovementCostParams Base = Out;
 
 	// ⭐⭐ **天使长出翅膀就能飞**（M6.5，用户定：丙）——
 	//    无视地形消耗 + 能跨水域。
@@ -1030,15 +1041,15 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 	if (const FPerson* Person = Entities.FindPerson(PersonHandle))
 	{
 		Out.bFlying = (Person->Rank >= ESequenceRank::Angel);
+		Out.bAbyssEnterable = !Person->IsMonster();   // 吞舟渊人走得进去、怪物不进（内容审核第 9 批）
 
-		// --- ⭐⭐ 道路与桥按本国点亮的星（第一版落地 L2a-3，原按时代表）---
-		//   基础值在 `Params.csv`（每格 1、有路渡河 3），星的效果往下减（车轮与缰绳：每格 0.75、渡河 1）。
-		//   ⭐ 真正值钱的是**桥**：单格从 1 降到 0.75 在移动力只有 2 的尺度上几乎看不出来，⚠️ 而渡河从 3 降到 1 是实打实的地形解锁。
+		// --- 道路与桥：路的级跟世界时代（`GetBaseMovementParams`），本国的星（骑乘术）再往下减 ---
 		if (const FCivilization* Civ = Entities.FindCivilization(Person->Civilization))
 		{
 			const FModifierTarget OfCiv = FModifierTarget::OfCiv(Person->Civilization);
-			Out.RoadCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadCost"), MovementParams.RoadCost));
-			Out.RoadRiverCrossingCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadRiverCrossingCost"), MovementParams.RoadRiverCrossingCost));
+			// 骑乘术叠在路的级上（用户 11-12 定乙）：进格不低于 0.1，桥不低于这一级的进格
+			Out.RoadCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadCost"), Base.RoadCost));
+			if (Out.bRoadBridge) { Out.RoadRiverCrossingCost = FMath::Max(Out.RoadCost, XWModifiers::Apply(*this, OfCiv, TEXT("RoadRiverCrossingCost"), Base.RoadRiverCrossingCost)); }
 
 			// ⭐ 航海（星「航海」，能力 CoastalWading；2.0 落地 B2 起所有没结冰的水格都能走）
 			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
@@ -2486,7 +2497,8 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	// 「前往」的人接着走（玩家介入 A-6a）：移动力已重置、视野已刷新，在规则之前（玩家下令的那个时间点）
 	XW_TICK(XWMoveOrders::TickGoals(*this));
-	XW_TICK(XWRelocation::TickTurn(*this));   // 搬家：路上的人到了进城；新的一年住不下、没活干的人搬去本国有空的城（2.0 落地 B5-7；同样在规则之前）
+	XW_TICK(XWRelocation::TickTurn(*this));
+	XW_TICK(XWAbyss::TickAdrift(*this));   // 漂流：被吞舟渊卷到海上的人往陆地漂、挨到了上岸（内容审核第 9 批）   // 搬家：路上的人到了进城；新的一年住不下、没活干的人搬去本国有空的城（2.0 落地 B5-7；同样在规则之前）
 	XW_TICK(XWMorale::FollowLeaders(*this));   // 小队的队员跟到队长身边（第一版落地 L7b）
 
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。

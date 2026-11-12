@@ -96,6 +96,20 @@ struct FMovementCostParams
 	float RoadRiverCrossingCost;
 
 	/**
+	 * 路随时代升级（内容审核第 9 批，用户 11-12 定）：路的级就是世界时代，时代一到全世界已有的路一起升。
+	 * 每个时代（远古 · 古典 · 蒸汽 · 众神）一格的进格消耗与沿路过河（桥）的消耗；桥那一列 < 0 = 这一级没有桥（土路）。
+	 * `XWMovement::ApplyRoadEra` 按时代填上面的 `RoadCost`、`RoadRiverCrossingCost` 与 `bRoadBridge`
+	 */
+	float RoadCostByEra[4] = { 1.0f, 1.0f, 0.75f, 0.5f };
+	float RoadBridgeCostByEra[4] = { -1.0f, 3.0f, 2.25f, 1.5f };
+
+	/** 路上有没有桥（古典起）：没有桥时沿路过河照没路算 */
+	bool bRoadBridge = true;
+
+	/** 吞舟渊（带「卷走」的天然神迹，内容审核第 9 批）放不放进去：人放（站得上那片海才走得到），怪物不放；进去的人由 `XWAbyss::SweepIfAbyss` 卷走 */
+	bool bAbyssEnterable = false;
+
+	/**
 	 * 水域是否可通行。
 	 * ⏳ M1 只有陆上活动，海军单位是后面的事。届时这里会变成按单位类型判断。
 	 */
@@ -168,6 +182,9 @@ struct FMovementCostParams
 
 namespace XWMovement
 {
+	/** 按世界时代（`EEra` 的序号 0 ~ 3）填路的消耗与有没有桥（内容审核第 9 批：路随时代升级） */
+	XWCORE_API void ApplyRoadEra(FMovementCostParams& Params, int32 EraIndex);
+
 	/**
 	 * 进入某格的移动消耗。
 	 * @return 消耗值；不可通行时返回 XW_ImpassableCost
