@@ -1811,15 +1811,14 @@ namespace
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
 		XW_DEV_LOG(TEXT("court %d, in court: %s, segment: %s, edicts %d, summons %d, unhandled %d"), World.Court.CourtNo, XWCourtDay::IsInCourt(World) ? TEXT("yes") : TEXT("no"),
 			Seg ? *Seg->Id.ToString() : TEXT("-"), World.Court.EdictsUsed, World.Court.SummonsUsed, XWCourtDay::CountUnhandled(World));
-		TArray<const FOracleCard*> Cards;
-		XWOracles::GetActiveCards(World, Cards);
-		for (const FOracleCard* Card : Cards)
+		if (const FOracleCard* Card = XWOracles::GetCurrentCard(World))
 		{
 			TArray<const FOracleItemDef*> Items;
 			XWOracles::GetCardItems(World, *Card, Items);
 			FString List;
 			for (const FOracleItemDef* I : Items) { List += (List.IsEmpty() ? TEXT("") : TEXT(", ")) + I->Id.ToString(); }
-			XW_DEV_LOG(TEXT("  card %s until court %d: %s"), *Card->Arcana.ToString(), Card->Deadline, *List);
+			XW_DEV_LOG(TEXT("  card %s (%s%s, settles at court %d): %s"), *Card->Arcana.ToString(), Card->Status == EOracleCardStatus::Done ? TEXT("done") : TEXT("not done"),
+				Card->bSwapped ? TEXT(", swapped") : TEXT(""), Card->Court + 1, *List);
 		}
 		TArray<const FDocCase*> Book;
 		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);

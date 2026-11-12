@@ -44,26 +44,27 @@ namespace XWWebCourtTopic
 		O->SetNumberField(TEXT("summonsUsed"), World.Court.SummonsUsed);
 		O->SetNumberField(TEXT("summonsMax"), EP.SummonsPerCourt);
 
-		// 神谕牌
+		// 神谕牌：这一次的牌（完成 / 未完成、能不能换）；四个花色都给，亮 = 这张牌允许的做法（用户 11-12）
 		TArray<TSharedPtr<FJsonValue>> Cards;
-		TArray<const FOracleCard*> Active;
-		XWOracles::GetActiveCards(World, Active);
-		for (const FOracleCard* Card : Active)
+		if (const FOracleCard* Card = XWOracles::GetCurrentCard(World))
 		{
 			const TSharedRef<FJsonObject> C = MakeShared<FJsonObject>();
 			C->SetStringField(TEXT("arcana"), Card->Arcana.ToString());
 			C->SetStringField(TEXT("name"), XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name")));
-			C->SetNumberField(TEXT("deadline"), Card->Deadline);
+			C->SetNumberField(TEXT("deadline"), Card->Court + 1);
+			C->SetBoolField(TEXT("done"), Card->Status == EOracleCardStatus::Done);
 			C->SetBoolField(TEXT("swapped"), Card->bSwapped);
-			C->SetBoolField(TEXT("canSwap"), Card->Court == World.Court.CourtNo && XWOracles::CanSwap(World));
+			C->SetBoolField(TEXT("canSwap"), XWOracles::CanSwap(World));
 			TArray<TSharedPtr<FJsonValue>> Items;
-			TArray<const FOracleItemDef*> Defs;
-			XWOracles::GetCardItems(World, *Card, Defs);
-			for (const FOracleItemDef* D : Defs)
+			TArray<FOracleCardFace> Faces;
+			XWOracles::GetCardFaces(*Card, Faces);
+			for (const FOracleCardFace& F : Faces)
 			{
 				const TSharedRef<FJsonObject> I = MakeShared<FJsonObject>();
-				I->SetStringField(TEXT("suit"), D->Suit.ToString());
-				I->SetStringField(TEXT("name"), D->DisplayName);
+				I->SetStringField(TEXT("suit"), F.Suit.ToString());
+				I->SetStringField(TEXT("name"), F.Item ? F.Item->DisplayName : FString());
+				I->SetBoolField(TEXT("lit"), F.bLit);
+				I->SetBoolField(TEXT("done"), F.Item && F.Item->Id == Card->DoneItem);
 				Items.Add(MakeShared<FJsonValueObject>(I));
 			}
 			C->SetArrayField(TEXT("items"), Items);

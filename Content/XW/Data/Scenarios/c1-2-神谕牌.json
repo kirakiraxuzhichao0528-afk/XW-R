@@ -1,5 +1,5 @@
 {
- "Name": "c1-2 神谕牌（2.0 落地 C1-8，用户 11-11 批）：临世一开抽一张牌（场景把它换成「正义·圣杯」：赏赐算数）；下了赏赐就消卡，本国人对王尊敬 +3；下一次临世再抽一张（换成「愚者·权杖」：派人闯神迹才算数，场景里不做）；期限两次临世，到第四次临世还没办就到期",
+ "Name": "c1-2 神谕牌（2.0 落地 C1-8；用户 11-12 改同时只开一张、期限一次临世）：临世一开抽一张，换一次（再换不行），场景把它换成「正义·圣杯」：赏赐算数；下了赏赐就完成、当场发恩赐（本国人对王尊敬 +3）；这次的牌换成「愚者·权杖」（派人闯神迹才算数，场景里不做），再下一次临世结算成未完成",
  "Systems": ["YOG.Oracles", "COURT.CourtDay", "COURT.Edicts"],
  "Civs": 2,
  "Peace": true,
@@ -23,18 +23,18 @@
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 50 },
 
   { "Do": "Court" },
+  { "Check": "OracleCards", "Active": 1, "Done": 0, "Failed": 0 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "SwapOracle", "Expect": "Ok" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "SwapOracle", "Expect": "CannotSwapOracle" },
   { "Do": "OracleCard", "Arcana": "Justice", "Suits": [ "Cups" ] },
-  { "Check": "OracleCards", "Active": 1, "Done": 0, "Expired": 0 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
-  { "Check": "OracleCards", "Active": 0, "Done": 1, "Expired": 0 },
+  { "Check": "OracleCards", "Active": 0, "Done": 1, "Failed": 0 },
   { "Check": "Net", "From": "甲臣", "Kind": "Respect", "To": "主角", "AtLeast": 52.9 },
 
   { "Do": "Court" },
   { "Do": "OracleCard", "Arcana": "Fool", "Suits": [ "Wands" ] },
-  { "Check": "OracleCards", "Active": 1, "Done": 1 },
+  { "Check": "OracleCards", "Active": 1, "Done": 1, "Failed": 0 },
   { "Do": "Court" },
-  { "Check": "OracleCards", "Done": 1, "Expired": 0 },
-  { "Do": "Court" },
-  { "Check": "OracleCards", "Done": 1, "Expired": 1 }
+  { "Check": "OracleCards", "Done": 1, "Failed": 1 }
  ]
 }

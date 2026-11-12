@@ -2893,7 +2893,7 @@ namespace XWScenario
 		}
 		if (Do == TEXT("OracleCard"))   // 把这次抽的牌换成指定的（抽牌是随机的）：{"Do":"OracleCard","Arcana":"Justice","Suits":["Cups"]}
 		{
-			if (Run.World.Oracles.Cards.Num() == 0) { Run.Fail(Index, TEXT("no oracle card")); return true; }
+			if (!XWOracles::GetCurrentCard(Run.World)) { Run.Fail(Index, TEXT("no oracle card")); return true; }
 			FOracleCard& Card = Run.World.Oracles.Cards.Last();
 			Card.Arcana = FName(*S.GetStringField(TEXT("Arcana")));
 			Card.Suits.Reset();
@@ -2901,13 +2901,13 @@ namespace XWScenario
 			if (S.TryGetArrayField(TEXT("Suits"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { Card.Suits.Add(FName(*V->AsString())); } }
 			return true;
 		}
-		if (Check == TEXT("OracleCards"))   // 牌各几张：{"Check":"OracleCards","Active":1,"Done":0,"Expired":0}
+		if (Check == TEXT("OracleCards"))   // 牌各几张：{"Check":"OracleCards","Active":1,"Done":0,"Failed":0}
 		{
 			int32 N[(int32)EOracleCardStatus::Num] = {};
 			for (const FOracleCard& C : Run.World.Oracles.Cards) { ++N[(int32)C.Status]; }
 			Compare(TEXT("Active"), (float)N[(int32)EOracleCardStatus::Active]);
 			Compare(TEXT("Done"), (float)N[(int32)EOracleCardStatus::Done]);
-			Compare(TEXT("Expired"), (float)N[(int32)EOracleCardStatus::Expired]);
+			Compare(TEXT("Failed"), (float)N[(int32)EOracleCardStatus::Failed]);
 			return true;
 		}
 		if (Do == TEXT("HandleCaseFirst"))   // 主角处理这一国这一类第一卷开着的案（场景里不知道线号）：{"Do":"HandleCaseFirst","Civ":2,"Kind":"Case.Military","Act":"Act.Approve","Expect":"Ok"}

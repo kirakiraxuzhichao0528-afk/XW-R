@@ -657,6 +657,8 @@ Web.Court.Cards,神谕牌
 Web.Court.NoCard,手上没有开着的牌
 Web.Court.Deadline,到第 {Court} 次临世为止
 Web.Court.Swap,换牌
+Web.Court.Done,完成
+Web.Court.NotDone,未完成
 Web.Court.Book,案卷册
 Web.Court.NoCase,没有要处理的案
 Web.Court.Owner,负责：{Name}

@@ -46,38 +46,49 @@ struct FOracleItemDef
 	FString DisplayName;
 };
 
-enum class EOracleCardStatus : uint8 { Active = 0, Done, Expired, Num };
+/** Active = 还没做（界面写「未完成」）· Done = 完成 · Failed = 下一次临世结算时还没做（未完成） */
+enum class EOracleCardStatus : uint8 { Active = 0, Done, Failed, Num };
 
-/** 主角手上的一张神谕牌（2.0 落地 C1-8） */
+/** 主角手上的一张神谕牌（2.0 落地 C1-8；用户 11-12 改：同时只开一张、期限一次临世） */
 struct FOracleCard
 {
 	/** 大阿卡纳（`OracleArcana.csv`） */
 	FName Arcana;
-	/** 带的花色（1 ~ 4 个），只发办得到的项 */
+	/** 亮着的花色（1 ~ 4 个）：这张牌允许的做法，抽的时候每个都办得到；没亮的照样画、暗着 */
 	TArray<FName> Suits;
-	/** 第几次临世抽的、到第几次临世为止（期限两次临世）；这次临世换过没有 */
+	/** 第几次临世抽的（下一次临世进神谕那一段时结算）；换过没有（一张换一次） */
 	int32 Court = 0;
-	int32 Deadline = 0;
 	bool bSwapped = false;
 	EOracleCardStatus Status = EOracleCardStatus::Active;
-	/** 消卡：做的是哪一项、哪回合 */
+	/** 完成：做的是哪一项、哪回合 */
 	FName DoneItem;
 	int32 DoneTurn = INDEX_NONE;
+	/** 结算过没有；完成时当场发的恩赐（奖池抽到的那一件，没给出就空；结算时展示） */
+	bool bSettled = false;
+	FName Gift;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleCard& C)
 	{
 		uint8 Status = (uint8)C.Status;
-		Ar << C.Arcana << C.Suits << C.Court << C.Deadline << C.bSwapped << Status << C.DoneItem << C.DoneTurn;
+		Ar << C.Arcana << C.Suits << C.Court << C.bSwapped << Status << C.DoneItem << C.DoneTurn << C.bSettled << C.Gift;
 		C.Status = (EOracleCardStatus)Status;
 		return Ar;
 	}
+};
+
+/** 牌面上的一个花色（四个都给，亮 = 这张牌允许的做法） */
+struct FOracleCardFace
+{
+	FName Suit;
+	const FOracleItemDef* Item = nullptr;
+	bool bLit = false;
 };
 
 /** 神谕的世界状态（进存档） */
 struct FXWOracleState
 {
 	TMap<FCityHandle, FOracleBlight> Blights;
-	/** 主角的神谕牌（抽过的都在，开着的是 Active；2.0 落地 C1-8） */
+	/** 主角的神谕牌（抽过的都在，最后一张没结算的是这一次的；2.0 落地 C1-8） */
 	TArray<FOracleCard> Cards;
 };
 
@@ -100,15 +111,14 @@ struct FOracleParams
 	float OfferWillingResentment = 10.0f;
 	/** 在乎到这么多才算在乎的人（献上心甘情愿的人时读） */
 	float CareLine = 40.0f;
-	/** 神谕牌（2.0 落地 C1-8）：期限几次临世；带 1 ~ 4 个花色的权重；消卡、到期本国人对王尊敬 ±；到期犹格不满 +；消卡的神性 = 这个 × 时代档 */
-	int32 DeadlineCourts = 2;
+	/** 神谕牌（2.0 落地 C1-8；期限一律一次临世，用户 11-12）：带 1 ~ 4 个花色的权重；完成（当场）、结算时未完成本国人对王尊敬 ±；未完成犹格不满 +；恩赐的神性 = 这个 × 时代档 */
 	float SuitWeight1 = 4.0f;
 	float SuitWeight2 = 3.0f;
 	float SuitWeight3 = 2.0f;
 	float SuitWeight4 = 1.0f;
 	float RespectDone = 3.0f;
 	float RespectExpired = 4.0f;
-	float DispleasureExpired = 25.0f;
+	float DispleasureExpired = 75.0f;
 	float DivinityPerTier = 40.0f;
 	/** 托管临世挑敕令时，牌上对得上的那几道权重乘这个（C1-10） */
 	float AutopilotEdictBoost = 3.0f;
@@ -136,15 +146,19 @@ namespace XWOracles
 
 	XWCORE_API const TArray<FOracleItemDef>& GetItems();
 	XWCORE_API const FOracleItemDef* FindItem(FName Id);
-	/** 这一项现在办不办得到（敕令解锁了、是临世里的敕令；处理案的都办得到；段、权能、世界的事、事件先都算办不到） */
+	/** 这一项现在办不办得到（抽牌、换牌时判：亮着的花色每个都要办得到；能不能办成另说） */
 	XWCORE_API bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item);
-	/** 开着的牌（抽的先后） */
+	/** 还没做的牌（同时最多一张） */
 	XWCORE_API void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out);
-	/** 一张牌现在算数的项（带的花色里办得到的） */
+	/** 这一次的牌（还没结算的那张，完成的也算；没有就空） */
+	XWCORE_API const FOracleCard* GetCurrentCard(const FXWWorld& World);
+	/** 一张牌算数的项（亮着的花色那几项；抽的时候已判过办得到，这里不再判） */
 	XWCORE_API void GetCardItems(const FXWWorld& World, const FOracleCard& Card, TArray<const FOracleItemDef*>& Out);
-	/** 临世开时（临世那边调）：过了期限的牌到期，再抽一张 */
+	/** 一张牌的四个花色（亮 = 允许、暗 = 不允许），界面画牌面用 */
+	XWCORE_API void GetCardFaces(const FOracleCard& Card, TArray<FOracleCardFace>& Out);
+	/** 进神谕那一段时（临世开时临世那边调）：先结算上一张（没完成给惩罚；完成的当场已发恩赐），再抽一张 */
 	XWCORE_API void OnCourtOpened(FXWWorld& World);
-	/** 换牌（一次临世一次）：这次抽的牌放回去重抽，期限不变 */
+	/** 换牌（一张换一次，还没做的才能换）：这次抽的牌放回去重抽，还是下一次临世结算 */
 	XWCORE_API bool CanSwap(const FXWWorld& World, FString* OutWhy = nullptr);
 	XWCORE_API void Swap(FXWWorld& World);
 	/** 开着的牌里有没有「下这道敕令」算数的项（托管临世照牌挑敕令，C1-10） */

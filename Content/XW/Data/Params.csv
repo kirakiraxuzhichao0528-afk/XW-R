@@ -669,15 +669,14 @@ Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王�
 Oracle,OfferOtherResentment,2.5,献上一个人：信别的神的本国人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Oracle,OfferWillingResentment,5,献上心甘情愿的人：在乎他的人对王恨 +（不心甘情愿的照关系事件表「献祭」）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
-Oracle,DeadlineCourts,2,神谕牌（2.0 落地 C1-8）：期限两次临世（D7-5 第六节）
 Oracle,SuitWeight1,4,一张牌带 1 个花色的权重（带 2、3、4 个的见下三行）
 Oracle,SuitWeight2,3,一张牌带 2 个花色的权重
 Oracle,SuitWeight3,2,一张牌带 3 个花色的权重
 Oracle,SuitWeight4,1,一张牌带 4 个花色的权重
-Oracle,RespectDone,3,消卡：本国人对王尊敬 +（正统性现算后就是加名分）
-Oracle,RespectExpired,4,到期：本国人对王尊敬 −
-Oracle,DispleasureExpired,25,到期：犹格对主角的不满 +（满了照旧反噬；占位）
-Oracle,DivinityPerTier,40,消卡的奖励：神性 = 这个 × 世界时代档（1 ~ 4），从犹格身上扣、进国库，受犹格一年送神性的额度限制（新道具奖励 C1-8 没做）
+Oracle,RespectDone,3,完成时当场（恩赐）：本国人对王尊敬 +（正统性现算后就是加名分）
+Oracle,RespectExpired,4,结算时未完成（惩罚）：本国人对王尊敬 −
+Oracle,DispleasureExpired,75,结算时未完成（惩罚）：犹格对主角的不满 +（满了年头反噬；不满每年 −10、五年一次临世：75 是连着两张不做、第二张结算后的年头反噬，70 才是连着三张；用户 11-12 定乙，占位留给数值统一调）
+Oracle,DivinityPerTier,40,恩赐：神性 = 这个 × 世界时代档（1 ~ 4），从犹格身上扣、进国库，受犹格一年送神性的额度限制；另从奖池 OracleRewards.csv 抽一件
 Oracle,AutopilotEdictBoost,3,托管临世挑敕令时，神谕牌上对得上的那几道权重乘这个（2.0 落地 C1-10；占位）
 Adam,LeakDivinity,20,亚当在囚时每年往主角那一国国库透多少神性（用户 11-11 由个人账改国库）（2.0 落地 B1-8，占位）
 Adam,RescueShare,0.5,主角神性掉到 0 时亚当灌回主角神性上限的几成（从亚当自己的神性里出；B1-8，占位）

@@ -5,7 +5,7 @@
 import { t, needText, subscribe, command, action, reportRects, ready, isGame } from '../xw.mjs';
 
 const KEYS = ['Web.Court.Title', 'Web.Court.Segment', 'Web.Court.Edicts', 'Web.Court.Summons', 'Web.Court.Cards', 'Web.Court.NoCard', 'Web.Court.Deadline',
-  'Web.Court.Swap', 'Web.Court.Book', 'Web.Court.NoCase', 'Web.Court.Owner', 'Web.Court.Unowned', 'Web.Court.Sudden', 'Web.Court.Suggest', 'Web.Court.ApproveAll',
+  'Web.Court.Swap', 'Web.Court.Done', 'Web.Court.NotDone', 'Web.Court.Book', 'Web.Court.NoCase', 'Web.Court.Owner', 'Web.Court.Unowned', 'Web.Court.Sudden', 'Web.Court.Suggest', 'Web.Court.ApproveAll',
   'Web.Court.Close', 'Web.Court.Tutorial', 'Web.Court.NotInCourt', 'Web.Tarot.Wands', 'Web.Tarot.Cups', 'Web.Tarot.Swords', 'Web.Tarot.Pentacles'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -36,9 +36,10 @@ export function mountCourt(root) {
 
   function render() {
     const d = data;
-    const cards = (d.cards || []).map(c => `<div class="card"><b>${esc(c.name)}</b> <span class="dim">${esc(t('Web.Court.Deadline', { Court: c.deadline }))}</span>
+    // 四个花色都画：亮 = 这张牌允许的做法，暗 = 不允许（用户 11-12）
+    const cards = (d.cards || []).map(c => `<div class="card"><b>${esc(c.name)}</b> <span class="dim">${esc(t('Web.Court.Deadline', { Court: c.deadline }))} · ${esc(t(c.done ? 'Web.Court.Done' : 'Web.Court.NotDone'))}</span>
       ${c.canSwap ? `<button class="b" data-swap>${esc(t('Web.Court.Swap'))}</button>` : ''}
-      <ul>${(c.items || []).map(i => `<li><span class="dim">${esc(t('Web.Tarot.' + i.suit))}</span> ${esc(i.name)}</li>`).join('')}</ul></div>`).join('') || `<p class="dim">${esc(t('Web.Court.NoCard'))}</p>`;
+      <ul>${(c.items || []).map(i => `<li class="${i.lit ? '' : 'off'}"><span class="dim">${esc(t('Web.Tarot.' + i.suit))}</span> ${esc(i.name)}</li>`).join('')}</ul></div>`).join('') || `<p class="dim">${esc(t('Web.Court.NoCard'))}</p>`;
     const book = (d.book || []).map(c => `<div class="case${c.sudden ? ' sudden' : ''}"><div><b>${esc(c.kind)}</b> · ${esc((c.asks || []).join(' / '))}
       ${c.subject ? ' · ' + esc(c.subject) : ''} · ${c.count}${c.sudden ? ` <span class="tag">${esc(t('Web.Court.Sudden'))}</span>` : ''}</div>
       <div class="dim">${esc(c.owner ? t('Web.Court.Owner', { Name: c.owner }) : t('Web.Court.Unowned'))} · ${esc(t('Web.Court.Suggest'))} ${esc(c.suggestName)}</div>
@@ -78,6 +79,7 @@ const CSS = `
 .court-page header b { font-family: var(--f-display); font-size: 20px; color: var(--gold); }
 .court-page h3 { margin: 14px 0 6px; font-size: 15px; color: var(--gold); }
 .court-page .dim { color: var(--bone-dim); }
+.court-page li.off { opacity: .35; }
 .court-page .card, .court-page .case { border: 1px solid rgba(201,168,106,.35); padding: 8px 10px; margin: 6px 0; }
 .court-page .case.sudden { border-color: #c0504d; }
 .court-page .tag { color: #e07a6e; }

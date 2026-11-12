@@ -657,6 +657,8 @@ Web.Court.Cards,神託の札
 Web.Court.NoCard,手元に有効な札はありません
 Web.Court.Deadline,第 {Court} 回の臨世まで
 Web.Court.Swap,札を替える
+Web.Court.Done,達成
+Web.Court.NotDone,未達成
 Web.Court.Book,案件の冊
 Web.Court.NoCase,処理すべき案件はありません
 Web.Court.Owner,担当：{Name}

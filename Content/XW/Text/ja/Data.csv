@@ -1689,7 +1689,7 @@ OracleArcana.Moon.Name,月
 OracleArcana.Sun.Name,太陽
 OracleArcana.Judgement.Name,審判
 OracleArcana.World.Name,世界
-Command.OracleNoSwap,今回の臨世ではすでに札を替えたか、今回引いた札がありません
+Command.OracleNoSwap,この札はすでに替えたか、今回引いた未達成の札がありません
 ModifierEffects.InspectFiefFirst.Name,巡察で封地を優先
 ModifierEffects.FiefSkimPct.Name,封君の上乗せ取り
 ModifierEffects.FiefSharePct.Name,封地の取り分

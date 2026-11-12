@@ -335,7 +335,7 @@ namespace
 
 	const TArray<FName>& Arcanas() { XWOracles::GetItems(); return ArcanaRows(); }
 
-	/** 一张牌：抽大阿卡纳、按权重定带几个花色、只留带了办得到的项的花色；一项都办不到就重抽（最多试 22 次） */
+	/** 一张牌：抽大阿卡纳、按权重定带几个花色、只留带了办得到的项的花色；一项都办不到就重抽（最多试 22 次）；Except 那张不抽（换牌） */
 	bool DrawCard(FXWWorld& World, FCivilizationHandle Civ, FName Except, FOracleCard& Out)
 	{
 		const FOracleParams& P = Params();
@@ -490,14 +490,10 @@ namespace
 		return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital)).IsSet() ? Pick->Id : NAME_None;
 	}
 
-	/** 消卡：尊敬 +、犹格送一份神性进国库（受一年的额度限制） */
-	void Fulfil(FXWWorld& World, FOracleCard& Card, FName Item)
+	/** 恩赐（完成时当场发，用户 11-12 定甲）：尊敬 +、犹格送一份神性进国库（受一年的额度限制）、另从奖池抽一件进首都库 */
+	void Grant(FXWWorld& World, FOracleCard& Card, FCivilizationHandle Civ)
 	{
 		const FOracleParams& P = Params();
-		Card.Status = EOracleCardStatus::Done;
-		Card.DoneItem = Item;
-		Card.DoneTurn = World.GetCurrentTurn();
-		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 		XWAuthority::AddLegitimacy(World, Civ, P.RespectDone, TEXT("OracleDone"));
 		const FGodHandle Yog = World.GetGods().FindPlayerGod();
 		if (FGod* God = World.GetGods().Find(Yog))
@@ -511,12 +507,33 @@ namespace
 				XWDivinityFlow::NoteGiven(World, Yog, Given);
 			}
 		}
-		const FName Gift = GiveReward(World, Civ);   // 另从奖池抽一件（内容审核第 3 批）
-		if (!Gift.IsNone()) { UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] reward %s"), *Gift.ToString()); }
-		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s fulfilled by %s"), *Card.Arcana.ToString(), *Item.ToString());
+		Card.Gift = GiveReward(World, Civ);   // 另从奖池抽一件（内容审核第 3 批）
+		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
 	}
 
-	/** 开着的牌里，算数的项对得上 Key（如 Edict:Reward、Case:Any@Act.Approve）的消掉（一次只消一张：先抽的先消） */
+	/** 惩罚（下一次临世结算时还没完成）：尊敬 −、犹格不满 +（满了照旧在年头反噬） */
+	void Punish(FXWWorld& World, FOracleCard& Card, FCivilizationHandle Civ)
+	{
+		const FOracleParams& P = Params();
+		Card.Status = EOracleCardStatus::Failed;
+		XWAuthority::AddLegitimacy(World, Civ, -P.RespectExpired, TEXT("OracleExpired"));
+		const FPersonHandle Hero = World.GetProtagonist();
+		const FGodHandle Yog = World.GetGods().FindPlayerGod();
+		if (Yog.IsSet() && Hero.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), P.DispleasureExpired, TEXT("OracleExpired")); }
+		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s not done"), *Card.Arcana.ToString());
+	}
+
+	/** 完成：记下做的是哪一项，当场发恩赐（用户 11-12 定甲）；下一次临世结算时这张只展示得了什么 */
+	void MarkDone(FXWWorld& World, FOracleCard& Card, FName Item)
+	{
+		Card.Status = EOracleCardStatus::Done;
+		Card.DoneItem = Item;
+		Card.DoneTurn = World.GetCurrentTurn();
+		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s done by %s"), *Card.Arcana.ToString(), *Item.ToString());
+		Grant(World, Card, XWYogStart::FindYogCivilization(World));
+	}
+
+	/** 还没做的牌里，算数的项对得上 Key（如 Edict:Reward、Case:Any@Act.Approve）的记完成（同时只开一张） */
 	void TryFulfil(FXWWorld& World, TFunctionRef<bool(const FString& Done)> Match)
 	{
 		for (FOracleCard& Card : World.Oracles.Cards)
@@ -526,7 +543,7 @@ namespace
 			XWOracles::GetCardItems(World, Card, Items);
 			for (const FOracleItemDef* I : Items)
 			{
-				for (const FString& D : I->Done) { if (Match(D)) { Fulfil(World, Card, I->Id); return; } }
+				for (const FString& D : I->Done) { if (Match(D)) { MarkDone(World, Card, I->Id); return; } }
 			}
 		}
 	}
@@ -641,42 +658,54 @@ void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out)
 	for (const FOracleCard& C : World.Oracles.Cards) { if (C.Status == EOracleCardStatus::Active) { Out.Add(&C); } }
 }
 
+const FOracleCard* GetCurrentCard(const FXWWorld& World)
+{
+	const FOracleCard* Card = World.Oracles.Cards.Num() > 0 ? &World.Oracles.Cards.Last() : nullptr;
+	return Card && !Card->bSettled ? Card : nullptr;
+}
+
 void GetCardItems(const FXWWorld& World, const FOracleCard& Card, TArray<const FOracleItemDef*>& Out)
 {
-	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+	(void)World;   // 抽的时候判过办得到；这里再判的话，「解救亚当」「城破后怀柔」「托管给机构」做完那一下就判成办不到，永远完成不了
 	for (const FOracleItemDef& D : GetItems())
 	{
-		if (D.Card == Card.Arcana && Card.Suits.Contains(D.Suit) && IsDoable(World, Civ, D)) { Out.Add(&D); }
+		if (D.Card == Card.Arcana && Card.Suits.Contains(D.Suit)) { Out.Add(&D); }
+	}
+}
+
+void GetCardFaces(const FOracleCard& Card, TArray<FOracleCardFace>& Out)
+{
+	static const FName SuitIds[] = { TEXT("Wands"), TEXT("Cups"), TEXT("Swords"), TEXT("Pentacles") };
+	for (const FName Suit : SuitIds)
+	{
+		FOracleCardFace& F = Out.AddDefaulted_GetRef();
+		F.Suit = Suit;
+		F.Item = GetItems().FindByPredicate([&](const FOracleItemDef& D) { return D.Card == Card.Arcana && D.Suit == Suit; });
+		F.bLit = Card.Suits.Contains(Suit);
 	}
 }
 
 void OnCourtOpened(FXWWorld& World)
 {
-	const FOracleParams& P = Params();
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet()) { return; }
 	const int32 CourtNo = World.Court.CourtNo;
-	const FPersonHandle Hero = World.GetProtagonist();
-	const FGodHandle Yog = World.GetGods().FindPlayerGod();
-	for (FOracleCard& Card : World.Oracles.Cards)   // 到期：尊敬 −、犹格不满 +（满了照旧反噬）
+	for (FOracleCard& Card : World.Oracles.Cards)   // 先结算上一张：没完成的给惩罚；完成的当场已发恩赐，这里只收起（用户 11-12）
 	{
-		if (Card.Status != EOracleCardStatus::Active || CourtNo <= Card.Deadline) { continue; }
-		Card.Status = EOracleCardStatus::Expired;
-		XWAuthority::AddLegitimacy(World, Civ, -P.RespectExpired, TEXT("OracleExpired"));
-		if (Yog.IsSet() && Hero.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), P.DispleasureExpired, TEXT("OracleExpired")); }
-		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s expired"), *Card.Arcana.ToString());
+		if (Card.bSettled || Card.Court >= CourtNo) { continue; }
+		Card.bSettled = true;
+		if (Card.Status == EOracleCardStatus::Active) { Punish(World, Card, Civ); }
 	}
-	FOracleCard Card;
+	FOracleCard Card;   // 再抽一张；一张办得到的都没有，这次就没有神谕
 	if (!DrawCard(World, Civ, NAME_None, Card)) { return; }
 	Card.Court = CourtNo;
-	Card.Deadline = CourtNo + FMath::Max(1, P.DeadlineCourts) - 1;
 	UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] court %d draws %s (%d suits)"), CourtNo, *Card.Arcana.ToString(), Card.Suits.Num());
 	World.Oracles.Cards.Add(MoveTemp(Card));
 }
 
 bool CanSwap(const FXWWorld& World, FString* OutWhy)
 {
-	const FOracleCard* Card = World.Oracles.Cards.Num() > 0 ? &World.Oracles.Cards.Last() : nullptr;
+	const FOracleCard* Card = GetCurrentCard(World);
 	const bool bOk = World.Court.Segment != INDEX_NONE && Card && Card->Status == EOracleCardStatus::Active && Card->Court == World.Court.CourtNo && !Card->bSwapped;
 	if (!bOk && OutWhy) { *OutWhy = XWText::Str(TEXT("Command.OracleNoSwap")); }
 	return bOk;

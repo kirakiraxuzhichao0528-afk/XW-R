@@ -104,7 +104,7 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 	for (const FOracleCard* Card : Cards)
 	{
 		Add(Out, EYearReportColumn::Header, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
-			TEXT("Court"), XWText::Int(Card->Deadline)));
+			TEXT("Court"), XWText::Int(Card->Court + 1)));   // 下一次临世结算
 	}
 
 	Out.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return (uint8)A.Column < (uint8)B.Column; });

@@ -2065,7 +2065,7 @@ OracleItems.Oracle.Judgement.Pentacles.Name,议事会上裁决
 OracleItems.Oracle.World.Wands.Name,万门归一
 OracleItems.Oracle.World.Swords.Name,纳为附庸
 OracleItems.Oracle.World.Pentacles.Name,建城
-Command.OracleNoSwap,这次临世已经换过牌，或者手上没有这次抽的牌
+Command.OracleNoSwap,这张牌已经换过，或者手上没有这次抽的、还没完成的牌
 # 机构每年办事的说明（内容审核第 4 批）
 InstitutionDuties.Duty.CapitalLabor.Desc,每年把首都的人排进楼里的工作位和地块。负责的人会把好位置先给自己党里的人
 InstitutionDuties.Duty.CapitalBuild.Desc,每年照建城规划给首都排一项新的楼或改良；王下的营建敕令排在最前

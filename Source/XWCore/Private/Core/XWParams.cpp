@@ -486,7 +486,6 @@ namespace
 		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
 		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
 		V.Field(TEXT("CareLine"), P.CareLine);
-		V.Field(TEXT("DeadlineCourts"), P.DeadlineCourts);
 		V.Field(TEXT("SuitWeight1"), P.SuitWeight1);
 		V.Field(TEXT("SuitWeight2"), P.SuitWeight2);
 		V.Field(TEXT("SuitWeight3"), P.SuitWeight3);
