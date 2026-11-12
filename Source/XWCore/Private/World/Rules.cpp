@@ -1796,9 +1796,13 @@ namespace
 		const FMovementCostParams Walk = World.GetMovementParamsFor(Who);
 		const FXWCommand* Best = nullptr;
 		int32 BestDist = MAX_int32;
+		// 没有目标格（寻访邻国只给了要找的那座城，路边走边找）：出城就行，挑第一格。
+		// 原来拿 INDEX_NONE 去量距离会炸；机构的寻访邻国一直没人研到、走不到这里，数值统一调第一组修了文化树干以后才走到
+		const bool bNoTarget = !World.GetGrid().IsValidIndex(TargetTile);
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::LeaveCity || !World.GetGrid().IsValidIndex(C.Tile)) { continue; }
+			if (bNoTarget) { OutLeave = C; return true; }
 			const int32 D = World.GetGrid().GetDistance(C.Tile, TargetTile);
 			if (D >= BestDist) { continue; }
 			if (C.Tile != TargetTile && (!Knowledge || !PathExists(World, *Knowledge, Walk, C.Tile, TargetTile))) { continue; }

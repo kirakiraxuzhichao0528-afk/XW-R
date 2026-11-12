@@ -1,5 +1,7 @@
 ﻿# 规则兜底的权重与阈值（AI 第 c 步起）。规则见 docs/基地/1-规格/14-AI与指令.md「规则兜底」。Kind 与 Key 都写英文 Id（日语版 T-1b）。Kind：ResearchUnlock 研究解锁（Key 填解锁种类 Id：Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment / SkillGrade / Edict；星解锁的标签 Tag 展开成带这个标签的楼、改良，各按自己的种类算，L2a）、ResearchBonus 研究加分（Key 填解锁的 Id，在种类分之外再加）、ResearchEffect 星的效果每条的分（Key 填效果 Id 或 Default，L2a-3）、YieldWeight 产出权重（Key 填产出 Id）、LinePriority 排产楼线（Key 填楼线 Id：Worship 等，2.0 落地 B5）、Threshold 阈值（Key 见下，Note 写了中文含义）、RegimeLean 挑体制（Key 填「体制 Id.因素」，因素是君主的四维 Strength / Endurance / Intelligence / Agility 或八维 Ni / Ne / Si / Se / Ti / Te / Fi / Fe；分 = 权重 × 四维 ÷ 12 或八维 ÷ 50 之和，第 5 步 5b）。各文明第一版都用这一份（用户 2026-10-04 定）
 Kind,Key,Value,Note
+ResearchUnlock,Institution,3,研究：解锁一个机构（和体制同分；数值统一调第一组，用户 11-12 定丙：原来没这一行，文化树干的机构星 0 分、挑不上）
+ResearchUnlock,Policy,1,研究：解锁一项国策（同上，原来没这一行）
 ResearchUnlock,Regime,3,研究：解锁一种体制（政体或宗教体制）
 ResearchUnlock,SequenceRank,3,研究：解锁一阶序列
 ResearchUnlock,Building,2,研究：解锁一种建筑

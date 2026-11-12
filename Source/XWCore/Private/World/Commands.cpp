@@ -1673,7 +1673,7 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 	if (C.Tiles.Num() > 0)
 	{
 		TArray<TSharedPtr<FJsonValue>> A;
-		for (int32 T : C.Tiles) { A.Add(TileValue(World, T)); }
+		for (int32 T : C.Tiles) { A.Add(World.GetGrid().IsValidIndex(T) ? TileValue(World, T) : MakeShared<FJsonValueNull>()); }   // 没有目标格（寻访邻国）写 null，和 People 一一对得上
 		O->SetArrayField(TEXT("Tiles"), A);
 	}
 	if (C.Target.IsSet()) { O->SetStringField(TEXT("Target"), HandleText(C.Target)); }
@@ -1747,7 +1747,8 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		for (const TSharedPtr<FJsonValue>& V : *A)
 		{
 			int32 T = INDEX_NONE;
-			if (!ParseTile(World, V, T)) { OutError = TEXT("each Tiles item must be [col, row]"); return false; }
+			if (V.IsValid() && V->IsNull()) { Out.Tiles.Add(INDEX_NONE); continue; }   // 没有目标格
+			if (!ParseTile(World, V, T)) { OutError = TEXT("each Tiles item must be [col, row] or null"); return false; }
 			Out.Tiles.Add(T);
 		}
 	}

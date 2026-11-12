@@ -45,6 +45,33 @@ namespace
 
 	// --- King.Research：星的分（原研究叶子的算法搬来，L8c4） -----------------------
 
+	/**
+	 * 下一颗还没结的果实（果实表的顺序）与通往它的路：它没点的树枝，连同这些树枝没点的前置，一路往上（数值统一调第一组，用户 11-12 定丙）。
+	 * 返回那颗果实的阶；全结了返回 None
+	 */
+	FName NextFruitPath(const FXWWorld& World, const FCivilization& Civ, TSet<FName>& OutPath)
+	{
+		const FProgressTreeSet& Trees = World.GetTrees();
+		for (const FProgressFruit& F : Trees.GetFruits())
+		{
+			if (XWProgress::IsFruitRipe(F.Rank, Civ.Progress, Trees)) { continue; }
+			TArray<FName> Stack;
+			for (FName B : F.Branches) { if (!Civ.Progress.HasResearched(B)) { Stack.Add(B); } }
+			while (Stack.Num() > 0)
+			{
+				const FName Id = Stack.Pop();
+				if (OutPath.Contains(Id)) { continue; }
+				OutPath.Add(Id);
+				if (const FProgressNode* N = Trees.FindNode(Id))
+				{
+					for (FName Pre : N->Prerequisites) { if (!Civ.Progress.HasResearched(Pre)) { Stack.Add(Pre); } }
+				}
+			}
+			return F.Rank;
+		}
+		return NAME_None;
+	}
+
 	float StarScore(const FXWWorld& World, FCivilizationHandle CivHandle, const FCivilization& Civ, const FProgressNode& Node, FString* OutWhy = nullptr, float* OutCost = nullptr)
 	{
 		// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的途径的构筑神迹本国用不上，不算（L2a）
@@ -84,6 +111,19 @@ namespace
 			const float W = XWAIRules::GetWeight(TEXT("ResearchUnlock"), FName(GetUnlockTypeId(EUnlockType::SequenceRank)), 0.0f, &Civ);
 			Value += W;
 			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(EUnlockType::SequenceRank), *Node.Fruit.ToString()); }
+		}
+		else
+		{
+			// 通往下一颗果实的路（数值统一调第一组，用户 11-12 定丙）：果实树枝的前置星也按「解锁一阶序列」算一份。
+			// 原来漏了：文化树干的机构星只解锁机构，分低，司祭果实的师徒制（前置宫廷礼拜堂）永远挑不上，一直在远古（N1 查出）
+			TSet<FName> Path;
+			const FName Next = NextFruitPath(World, Civ, Path);
+			if (Path.Contains(Node.Id))
+			{
+				const float W = XWAIRules::GetWeight(TEXT("ResearchUnlock"), FName(GetUnlockTypeId(EUnlockType::SequenceRank)), 0.0f, &Civ);
+				Value += W;
+				if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(EUnlockType::SequenceRank), *Next.ToString()); }
+			}
 		}
 		const float Cost = FMath::Max(1.0f, Node.Cost);   // 灵感、传播 2.0 落地 B6-14 删
 		if (OutCost) { *OutCost = Cost; }

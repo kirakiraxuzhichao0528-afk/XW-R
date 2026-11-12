@@ -24,7 +24,8 @@
 #   -Extra "XW.Sim.Autopilot 1"         开跑前多下的命令（多条用逗号）
 #   -StaggerSec 120                     每局错开几秒启动（同时起会卡）
 #   -LimitMin 720                       每局最多跑几分钟，超了收掉、汇总里照实写
-#   -PerfRef <日志>                     对照的一局：同一年 [XW.Perf] 最耗时一项涨到 2 倍以上就全部停（变慢就当场停）
+#   -PerfRef <日志>                     对照的一局：同一年 [XW.Perf] 最耗时一项涨到 2 倍以上就全部停（变慢就当场停）；
+#                                       路径里写 {seed} 就每个种子各对各的（例 Saved	ools\sim\sim_n1_s{seed}.log），种子不同的局不好比
 #   -Build                              开跑前先编译（关 Adaptive Unity）；不加就用现在编好的
 #
 # 结果都在 -Dir：每局日志 sim_<Tag>_s<种子>.log、进度 <Tag>_progress.txt、汇总 <Tag>_summary.md（Scripts\econ\seeds_summary.py）；
@@ -72,7 +73,6 @@ for ($i = 0; $i -lt $WaitMin * 4; $i++) {
   Start-Sleep -Seconds 15
 }
 
-$ref = if ($PerfRef) { Get-PerfTops $PerfRef } else { @{} }
 $runs = @()
 foreach ($s in ($Seeds -split ",")) {
   $seed = $s.Trim(); if (-not $seed) { continue }
@@ -84,7 +84,8 @@ foreach ($s in ($Seeds -split ",")) {
   else { $cmds += "XW.Sim.Run $Turns $seed" }
   $a = "`"$Root\XW.uproject`" -ExecCmds=`"" + ($cmds -join ",") + "`" -unattended -nopause -nosplash -NullRHI -abslog=`"$log`""
   $p = Start-Process -FilePath $exe -ArgumentList $a -PassThru
-  $runs += [pscustomobject]@{ Seed = $seed; Log = $log; Proc = $p; Start = Get-Date; State = "running"; Checked = 0 }
+  $ref = if ($PerfRef) { Get-PerfTops ($PerfRef -replace "\{seed\}", $seed) } else { @{} }
+  $runs += [pscustomobject]@{ Seed = $seed; Log = $log; Proc = $p; Start = Get-Date; State = "running"; Checked = 0; Ref = $ref }
   Note "seed $seed started (pid $($p.Id)), log $log"
   if ($s -ne ($Seeds -split ",")[-1]) { Start-Sleep -Seconds $StaggerSec }
 }
@@ -105,9 +106,9 @@ while (@($runs | Where-Object { $_.State -eq "running" }).Count -gt 0) {
       foreach ($turn in ($tops.Keys | Where-Object { $_ -gt $r.Checked } | Sort-Object)) {   # 上次看过以后新打的每一截都比
         $r.Checked = $turn
         $msg = "seed $($r.Seed) turn $turn : top $([int]$tops[$turn]) ms per turn"
-        if ($ref.ContainsKey($turn)) { $msg += " (ref $([int]$ref[$turn]))" }
+        if ($r.Ref.ContainsKey($turn)) { $msg += " (ref $([int]$r.Ref[$turn]))" }
         Note $msg
-        if ($ref.ContainsKey($turn) -and $tops[$turn] -ge 2 * $ref[$turn]) { $slow = "seed $($r.Seed) turn $turn" }
+        if ($r.Ref.ContainsKey($turn) -and $tops[$turn] -ge 2 * $r.Ref[$turn]) { $slow = "seed $($r.Seed) turn $turn" }
       }
     }
     if ($slow) {
