@@ -211,6 +211,7 @@ namespace
 			if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" duplicate id")); continue; }
 
 			Node.DisplayName = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Name"), &OutErrors);
+			Node.Description = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Desc"));   // 说明可以不写
 			if (!O.TryGetStringField(TEXT("tree"), Text)
 				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeId, Node.Tree))
 			{
@@ -347,7 +348,11 @@ namespace
 	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
 	FXWTextRefreshRegistrar GTreeText([]()
 	{
-		for (FProgressNode& N : TreeStorage().GetAllNodesForText()) { N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name")); }
+		for (FProgressNode& N : TreeStorage().GetAllNodesForText())
+		{
+			N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name"));
+			N.Description = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Desc"));
+		}
 	});   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 跨表校验：解锁的东西要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。

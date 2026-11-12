@@ -9,7 +9,8 @@
 # Group（L9c 第 11 行界面，派遣树七小类，只给 Dispatch 填）：Post 城里的岗位 · Build 城外营建 · Explore 探索与神迹 · People 人事 · Faith 信仰 · Military 军务 · Plot 密谋；PlanKind：派遣下去走的差事挑做法用哪种差事的规划网（AI/ErrandPlans.json）——差事结算的照 ErrandKind，派出城的传教、出征在这里填
 # Solo（L9c 神授，2026-11-01）：Yes = 一个人去做的事；下给神授的人时不花精力、不判听令（玩家直接操控）；没写的是一整队或暗中的，照旧花精力、过听令
 # Kind、Route（2.0 落地 C1-6，照 C1 数据草稿）：Kind 敕令的种（EdictKinds.csv）；Route：Edict 敕令（犹格之国只在临世里下、占次数）· Free 不占次数 · Rescript 只在案里准 · Delegated 下放给机构 · Entry 入口（召见、改令）· Delete 待删（C1-12）
-Id,Class,Form,Settle,Verb,Target,Review,Stake,Danger,Gold,CooldownYears,ErrandKind,GateAll,Status,Harms,Rank,Secret,Group,PlanKind,Solo,Kind,Route
+# Unlock（内容审核第 8 批，用户 11-12 定甲）：这一道自己要立哪个机构才能下（Institutions.csv 的 Id），只写按手法的例外；空 = 看它的种（EdictKinds.csv 的 Unlock）；种也空 = 开局就能下。星上不再挂敕令
+Id,Class,Form,Settle,Verb,Target,Review,Stake,Danger,Gold,CooldownYears,ErrandKind,GateAll,Status,Harms,Rank,Secret,Group,PlanKind,Solo,Kind,Route,Unlock
 Reward,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Three,,,,,Kind.Reward,Edict
 GiftLuxury,Reward,Quick,Instant,Gift,Person,No,0,0,0,0,,,,,Three,,,,,Kind.Reward,Edict
 GrantAppeasement,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Four,,,,,Kind.Reward,Edict
@@ -31,7 +32,7 @@ Execute,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes,King,,,,,Kind.Se
 ArrangeMarriage,Reward,Quick,Instant,ArrangeMarriage,Person,No,0,0,0,0,,,,,Five,,,,,Kind.Marriage,Edict
 Appoint,Appoint,Quick,Instant,ReplaceOfficer,Person,Yes,10,0,0,0,,,,,Queen,,,,,Kind.Appoint,Edict
 AppointOffice,Appoint,Quick,Instant,AppointOffice,Person,No,0,0,0,0,,,,,Queen,,,,,,Delete
-Amnesty,Rite,Quick,Instant,,None,Yes,0,0,0,5,,,,,King,,,,,Kind.Pardon,Edict
+Amnesty,Rite,Quick,Instant,,None,Yes,0,0,0,5,,,,,King,,,,,Kind.Pardon,Edict,Inst.ChapelRoyal
 ChangeEra,Rite,Quick,Instant,,None,Yes,0,0,50,10,,,,,King,,,,,Kind.Ceremony,Edict
 Celebrate,Rite,Quick,Instant,,None,No,0,0,30,5,,,,,King,,,,,Kind.Ceremony,Edict
 DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,,,King,,,,,Kind.WarPeace,Edict
@@ -64,7 +65,6 @@ SendGarrison,Dispatch,Intent,Instant,,City,No,0,0,0,0,,,,,Page,,Post,,Yes,,Deleg
 SendScout,Dispatch,Intent,Instant,,None,No,0,5,0,0,,,,,Page,,Explore,,Yes,,Delegated
 Recall,Dispatch,Quick,Instant,,Person,No,0,0,0,0,,,,,Page,,People,,Yes,,Entry
 AssignTile,Dispatch,Quick,Instant,,None,No,0,0,0,0,,,,,Page,,Post,,Yes,,Delegated
-AssignSpecialist,Dispatch,Quick,Instant,,None,No,0,0,0,0,,,,,Page,,Post,,Yes,,Delete
 Watch,Dispatch,Intent,Errand,,Person,No,0,10,0,0,Watch,,,Yes,Knight,Yes,Plot,,,Kind.Plot,Edict
 Proxy,Dispatch,Intent,Errand,,Person,No,0,15,0,0,Proxy,,,,Knight,Yes,Plot,,,Kind.Plot,Edict
 GrantSecretMemorial,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Queen,,,,,Kind.Appoint,Edict
@@ -123,4 +123,4 @@ Funeral,Rite,Quick,Instant,,None,No,0,0,30,0,,,,,Queen,,,,,Kind.Ceremony,Edict
 Release,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Three,,,,,Kind.Pardon,Edict
 Pardon,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Five,,,,,Kind.Pardon,Edict
 RestorePeer,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,,Knight,,,,,Kind.Pardon,Edict
-InspectCase,Dispatch,Intent,Errand,,None,No,0,0,0,0,InspectCase,,,,Knight,,People,,Yes,Kind.Inspect,Edict
+InspectCase,Dispatch,Intent,Errand,,None,No,0,0,0,0,InspectCase,,,,Knight,,People,,Yes,Kind.Inspect,Edict,Inst.Audit

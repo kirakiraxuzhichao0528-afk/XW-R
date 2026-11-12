@@ -31,7 +31,7 @@ export function mountTile(root) {
 
   async function putHere(h) {   // 派过来（耕这块 / 当这里的专家），再锁岗
     const p = data.post;
-    const r = await command({ Verb: 'IssueEdict', Id: p.kind === 'district' ? 'AssignSpecialist' : 'AssignTile', Actor: h, Tiles: [JSON.parse(p.at)], TargetCity: p.city });
+    const r = await command({ Verb: 'IssueEdict', Id: 'AssignTile', Actor: h, Tiles: [JSON.parse(p.at)], TargetCity: p.city });
     if (r.ok) { const l = await command({ Verb: 'LockPost', Target: h, Flag: true }); msg = l.ok ? '' : (l.text || l.code || ''); } else msg = r.text || r.code || '';
     render();
   }

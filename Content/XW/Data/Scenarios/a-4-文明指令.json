@@ -130,6 +130,9 @@
    "TargetCiv": 1
   },
   { "Do": "Court" },
+  { "Do": "Light", "Civ": 0, "Stars": ["Star.Inst.Senate"]},
+  { "Do": "Light", "Civ": 1, "Stars": ["Star.Inst.Senate"]},
+  { "Do": "InstitutionTurn" },
   {
    "Do": "Cmd",
    "Who": "甲王",

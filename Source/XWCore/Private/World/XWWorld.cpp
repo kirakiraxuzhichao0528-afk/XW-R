@@ -2629,9 +2629,15 @@ void FXWWorld::TickTreasuries()
 					const FCity* HomeCity = Cities.Find(Home);
 					const FHolder Payer = HomeCity && HomeCity->Civilization == CivHandle ? FHolder::OfCity(Home) : FHolder::Treasury(CivHandle);
 					XWHoldings::Spend(*this, Payer, EYieldType::Gold, XWCombatStats::GetUpkeepFor(*Person, CombatParams), TEXT("Upkeep"));
-					// 差事工钱（L9c 货物流通收拢 G10）：在外办差事、外派工作的人每回合另拿一份（新钱，不从城库出）；城里市民的工钱在城的结账里发
+					// 差事工钱（L9c 货物流通收拢 G10）：在外办差事、外派工作的人每回合另拿一份；城里市民的工钱在城的结账里发。
+					// 不再凭空发（内容审核第 8 批，D7-4 第三节）：从这桩差事的受益人转给他（王下的是国库），没写受益人的从本国国库；付不出照样转、库成负数算欠饷
 					const float ErrandWage = XWParams::Get<FRevenueParams>().ErrandWage;
-					if (ErrandWage > 0.0f && !Person->IsMonster() && XWErrands::IsOccupied(*this, PersonHandle)) { XWHoldings::Earn(*this, FHolder::OfPerson(PersonHandle), EYieldType::Gold, ErrandWage, TEXT("ErrandWage")); }
+					if (ErrandWage > 0.0f && !Person->IsMonster() && XWErrands::IsOccupied(*this, PersonHandle))
+					{
+						const FErrand* Job = XWErrands::FindActiveOf(*this, PersonHandle);
+						const FHolder WagePayer = Job && Job->Beneficiary.IsSet() ? Job->Beneficiary : FHolder::Treasury(CivHandle);
+						XWHoldings::Transfer(*this, WagePayer, FHolder::OfPerson(PersonHandle), EYieldType::Gold, ErrandWage, TEXT("ErrandWage"));
+					}
 				}
 			}
 		}

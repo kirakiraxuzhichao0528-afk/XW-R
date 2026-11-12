@@ -606,6 +606,7 @@ namespace
 			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != Liar && Alive(World, H)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(Liar), Amount, bGraft ? FName(TEXT("GraftExposed")) : FName(TEXT("LieExposed"))); } }
 			if (bGraft && King.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Liar), true, TEXT("GraftExposed")); }
 		}
+		for (FPersonHandle Grafter : Grafters) { XWRevenue::Recover(World, Grafter); }   // 查出多少拿多少（内容审核第 8 批，D7-4 第三节）：巡察查出的贪当场追回国库，不再从奖池凭空给钱
 	}
 
 	/** 天灾（第一版落地 L7c）：受灾的城主报灾、分城再请赈济或减免；本国最高的祭司（司祭以上）递异象，心里信不信是天意看他向不向着王 */

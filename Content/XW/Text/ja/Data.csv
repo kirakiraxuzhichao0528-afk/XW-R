@@ -27,8 +27,6 @@ RelationKinds.ExSpouse.Name,元配偶者
 RelationKinds.FamilyMember.Name,一族の者
 RelationKinds.FamilyHead.Name,族長
 Family.Name,{Founder}家
-UnlockTexts.Believer.Name,信徒への昇格を開く
-UnlockTexts.Believer.Text,凡人が信徒へ昇格できる：いる都市に祖霊の石碑があり、第一属性がこの途の主属性である鎮め物を二つ取り込む
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}の息子）
 Name.DaughterOf,{Name}（{Father}の娘）
@@ -305,10 +303,6 @@ PlayerEvents.AdamOffer.Name,アダムがまた産める
 PlayerEvents.AdamOffer.Text,アダムはあなたのためにもう一人産める（残り {Count} 回）
 UnlockTexts.ClearWoods.Name,森の伐採
 UnlockTexts.ClearWoods.Text,自国の領土で、森のマスに立つ人は森を伐り払い、生産力を得られる。そのマスが属する都市の建設中の項目に入る。一度でそのターンの移動力を使い切る
-UnlockTexts.Office.Intimate.Name,側近
-UnlockTexts.Office.Intimate.Text,王は首都から側近を一人任命できる（二級の職位）。上申書の代理裁可は側近にしか任せられない
-UnlockTexts.Office.Censor.Name,監察
-UnlockTexts.Office.Censor.Text,王は監察を二人任命できる（二級の職位）：巡察・監視が四分の一速く進み、上申書が王に直接届く
 UnlockTexts.ClearRainforest.Name,熱帯雨林の伐採
 UnlockTexts.ClearRainforest.Text,熱帯雨林を伐り払い、食料と生産力を得る（半分ずつ）
 UnlockTexts.DrainMarsh.Name,湿原の干拓
@@ -327,8 +321,6 @@ UnlockTexts.FlatlandDash.Name,平地の疾走
 UnlockTexts.FlatlandDash.Text,ターン開始時に森や熱帯雨林のない平地（丘陵ではない）に立っていれば、そのターンの移動力 +1
 UnlockTexts.Siege.Name,攻城
 UnlockTexts.Siege.Text,都市を攻めるとき、城壁の軽減のうち 20 ポイントを無視する
-UnlockTexts.CityLords.Name,城主の任命
-UnlockTexts.CityLords.Text,各都市に城主が一人置かれ、その都市にボーナスを与える。城主が都市にいないときは王が代わりに命じる
 UnlockTexts.FoundMoreCities.Name,さらなる都市
 UnlockTexts.FoundMoreCities.Text,二つ目以降の都市を築ける（部族の掟の前は一つだけ）。ヨグの文明は今も一つだけ
 UnlockTexts.TradeRoute.Name,行商
@@ -337,10 +329,6 @@ UnlockTexts.Missionary.Name,布教
 UnlockTexts.Missionary.Text,他国の都市のそばへ人を送って布教し、都市の人を自国の神へ改宗させられる
 UnlockTexts.BorderControl.Name,国境の固め
 UnlockTexts.BorderControl.Text,平時、他国の人は自国が国境開放を与えない限り勝手に領土へ入れない。他国と国境開放を結べる
-UnlockTexts.ConvertFaithless.Name,帰依
-UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖堂の祈りの石で専門家になると、6 ターン後に自国の神へ改宗する
-UnlockTexts.PantheonTier1.Name,信条の第一段
-UnlockTexts.PantheonTier1.Text,自国の神に第一段の信条を選べる（国庫の信仰 20 が必要）
 UnlockTexts.GiftedSkillChoice.Name,神賜術式
 UnlockTexts.GiftedSkillChoice.Text,非凡者の最初の術式枠に、この途径の神が賜る六つの術式から一つを選べる
 LeaderLines.Greeting.Friendly.1.Text,{Us}の友よ、{Civ}の門はいつでもそなたらに開かれている。
@@ -1224,7 +1212,6 @@ Edicts.SendGarrison.Name,駐屯
 Edicts.SendScout.Name,偵察
 Edicts.Recall.Name,呼び戻し
 Edicts.AssignTile.Name,耕作
-Edicts.AssignSpecialist.Name,専門職
 Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,生贄を捧げる
 RelationKinds.Envoy.Name,駐在使節
@@ -1268,7 +1255,6 @@ ErrandKinds.Rescue.Name,救助
 ErrandKinds.Garrison.Name,駐屯
 ErrandKinds.Scout.Name,偵察
 ErrandKinds.Farm.Name,耕作
-ErrandKinds.Specialist.Name,建物で働く
 ErrandKinds.TileWork.Name,改良の建設
 ErrandKinds.Relocate.Name,移住
 ErrandKinds.Trade.Name,行商
@@ -1324,7 +1310,6 @@ Edicts.SendGarrison.Desc,街に人を送り駐屯させる。
 Edicts.SendScout.Desc,未踏の地へ人を歩かせ続け、行き先がなくなれば戻らせる。
 Edicts.Recall.Desc,手元の仕事を置いて城へ戻らせる。任務は取りやめ、道中でも交戦中でも戦わず先に退く
 Edicts.AssignTile.Desc,街の者に土地を耕させる。
-Edicts.AssignSpecialist.Desc,街の者を専門職に就かせる。
 Edicts.SendExplore.Desc,一隊を探索に送る。
 Edicts.Watch.Desc,人を付けて大臣を見張らせる。
 Edicts.Proxy.Desc,他国で王の代弁者を育てる。

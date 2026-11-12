@@ -85,6 +85,8 @@ struct FEdictDef
 	/** 敕令的种（`EdictKinds.csv`，22 种）与路（Edict 敕令 · Free 不占次数 · Rescript 只在案里准 · Delegated 下放 · Entry 入口 · Delete 待删；2.0 落地 C1-6） */
 	FName Kind;
 	FName Route;
+	/** 这一道自己要立哪个机构才能下（`Edicts.csv` 的 Unlock，只写按手法的例外：大赦、巡察一事）；空 = 看种（内容审核第 8 批） */
+	FName Unlock;
 	FString DisplayName;
 };
 
@@ -94,7 +96,7 @@ struct FEdictKindDef
 	FName Id;
 	/** 敕令页的分页（八门） */
 	FName Gate;
-	/** 立了哪个机构才能下（表里先记着，开放现在仍按星位图） */
+	/** 立了哪个机构才能下（内容审核第 8 批起真按它开放：立过这个机构就能下；空 = 开局） */
 	FName Unlock;
 	FString DisplayName;
 };

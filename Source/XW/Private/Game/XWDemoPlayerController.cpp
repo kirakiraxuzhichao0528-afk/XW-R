@@ -3619,7 +3619,7 @@ void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, T
 			Add(TEXT("Preach"), FString::Printf(TEXT("\"Tiles\":[%s],\"TargetCity\":\"%d.%d\""), *TileJson(Foot), CityHandle.Index, CityHandle.Generation), City->Name);   // 传教（L9c 派遣树合进「传教」）
 		}
 	}
-	// 本国的城（L9c 第 11 行界面）：城心驻守；城的地块耕地、建改良；有区域的格当专家
+	// 本国的城（L9c 第 11 行界面）：城心驻守；城的地块与楼去格上工作、建改良（楼的工作位并进来，内容审核第 8 批）
 	const bool bOwnCity = City && City->Civilization == Civ;
 	if (bOwnCity)
 	{
@@ -3630,7 +3630,6 @@ void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, T
 			Add(TEXT("AssignTile"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
 			Add(TEXT("SendImprove"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
 		}
-		if (World.GetDistricts().GetDistrictAt(Tile).IsSet()) { Add(TEXT("AssignSpecialist"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name); }
 	}
 	// 没探明的地方：自动探索往这边走（L9c 第 11 行界面）
 	if (const FCivilizationKnowledge* Known = World.GetKnowledge(Civ); Known && !Known->IsExplored(Tile))

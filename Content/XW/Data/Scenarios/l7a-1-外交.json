@@ -39,6 +39,8 @@
   { "Do": "Treasury", "Civ": 4, "Yield": "Gold", "Value": 1000 },
   { "Do": "StoryOpinion", "From": 0, "Toward": 4, "Value": 80 },
   { "Do": "Court" },
+  { "Do": "Light", "Civ": 4, "Stars": ["Star.Inst.Senate", "Star.Inst.Ministries"]},
+  { "Do": "InstitutionTurn" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Alliance", "TargetCiv": 1, "Expect": "LowOpinion" },
   { "Do": "Court" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Alliance", "TargetCiv": 0, "Expect": "Ok" },

@@ -18,7 +18,6 @@
   { "Check": "Obs", "Who": "甲A", "Action": "Attack", "ActionTile": [ 11, 10 ] },
   { "Check": "Obs", "Who": "甲A", "Unavailable": "Pass", "Has": false },
   { "Check": "Obs", "Who": "甲A", "Unavailable": "StopPreach", "Has": false },
-  { "Check": "Obs", "Who": "甲A", "Unavailable": "FoundCity", "Code": "NotUnlocked" },
   { "Check": "Obs", "Who": "甲王", "Action": "LeaveCity" },
   { "Check": "Obs", "Who": "甲王", "Action": "Move", "Has": false },
   { "Check": "Obs", "Who": "甲王", "Unavailable": "Move", "Has": false },

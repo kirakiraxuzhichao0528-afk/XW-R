@@ -1974,7 +1974,7 @@ namespace
 		const FXWCommand O = PostOrderOf(C);
 		if (!XWCommand::Issue(World, O).bOk) { return false; }
 		FErrandOrder Order;   // 记一桩一直做的差事（L9c 派遣树，用户定每种派遣都记账）
-		Order.Kind = C.Id == TEXT("AssignSpecialist") ? FName(TEXT("Specialist")) : FName(TEXT("Farm"));
+		Order.Kind = FName(TEXT("Farm"));   // 去格上工作：地或楼都记这一种（内容审核第 8 批，用户 11-12 定乙）
 		Order.Issuer = FNetNode::Of(C.Issuer);
 		Order.Beneficiary = FHolder::Treasury(P->Civilization);
 		Order.Leader = C.Actor;
@@ -2029,7 +2029,6 @@ namespace
 			Post.Check = &CheckPostEdict;
 			Post.Run = &RunPostEdict;
 			XWEdicts::SetDispatch(TEXT("AssignTile"), Post);
-			XWEdicts::SetDispatch(TEXT("AssignSpecialist"), Post);
 			XWEdicts::FEdictDispatch Recall;
 			Recall.Check = &CheckRecall;
 			Recall.Run = &RunRecall;
@@ -5856,7 +5855,7 @@ void TickJobErrands(FXWWorld& World)
 	for (const FErrand& E : World.Errands.List)
 	{
 		if (E.Status != EErrandStatus::Active) { continue; }
-		if (JobOfErrandKind(E.Kind) != EPersonJobKind::Num || E.Kind == TEXT("Farm") || E.Kind == TEXT("Specialist") || E.Kind == TravelKind) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
+		if (JobOfErrandKind(E.Kind) != EPersonJobKind::Num || E.Kind == TEXT("Farm") || E.Kind == TravelKind) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
 	}
 	for (int32 Id : Ids)
 	{
@@ -5870,11 +5869,12 @@ void TickJobErrands(FXWWorld& World)
 			if (!Job || FName(GetPersonJobKindId(Job->Kind)) != E->Goal || !P->IsOnMap()) { XWErrands::Finish(World, Id, true); }
 			continue;
 		}
-		if (E->Kind == TEXT("Farm") || E->Kind == TEXT("Specialist"))   // 城里的岗位（L9c 派遣树）：换了地、离了岗、出了城就收尾
+		if (E->Kind == TEXT("Farm"))   // 城里的岗位（L9c 派遣树）：换了地、离了岗、出了城就收尾；楼的工作位也记这一种（内容审核第 8 批）
 		{
 			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(E->Leader));
 			const int32* Tile = City ? City->WorkAssignments.Find(E->Leader) : nullptr;
-			const bool bStill = E->Kind == TEXT("Farm") ? (Tile && *Tile == E->TargetTile) : World.GetDistricts().GetSpecialistDistrict(E->Leader).IsSet();
+			const FDistrict* Post = World.GetDistricts().Find(World.GetDistricts().GetSpecialistDistrict(E->Leader));
+			const bool bStill = (Tile && *Tile == E->TargetTile) || (Post && Post->TileIndex == E->TargetTile);
 			if (!bStill) { XWErrands::Finish(World, Id, true); }
 			continue;
 		}

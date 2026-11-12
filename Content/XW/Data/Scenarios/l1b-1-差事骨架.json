@@ -100,7 +100,7 @@
    "Name": "巡查",
    "Status": "Succeeded",
    "Grade": "Perfect",
-   "Rewards": 1
+   "Rewards": 0
   },
   {
    "Check": "LedgerAudit"

@@ -18,7 +18,7 @@ AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
 AITree.Dispatch.Oracle,办神谕的小队与神选出门
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
-AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
+AITree.Dispatch.Specialist,城里的人去楼里工作 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
 AITree.Dispatch.ExploreSites,主动找探索点：王下派遣「探索」派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
 AITree.Governor.BuyTile,用金币买地块（c3、c4）
@@ -124,7 +124,7 @@ Command.AcclaimNotEnough,传颂点数不足（现有 {Have}，需要 {Need}）
 Command.NoScheme,没有该谋划，或已结束
 Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
 Command.EdictPending,这道敕令尚未完成（当前在 {Step}）
-Command.EdictLocked,尚未点亮解锁这道敕令的星
+Command.EdictLocked,还没立起下这道敕令的机构
 Command.EdictCooldown,这道敕令冷却中（剩余 {Turns} 年）
 Command.EdictNoGold,国库金币不足
 Command.EdictNoPrivyGold,王室私库金币不足
@@ -543,9 +543,9 @@ Rule.Why.RouteInternationalInfiltrate,国际路线，渗透
 Rule.Why.ShootAfterMove,移动后攻击
 Rule.Why.ShootInRange,射程内有敌人，攻击
 Rule.Why.SlotSkill,槽位 {Slot} 为空，装备已解锁的「{Skill}」（术式表中第一条可装备的）
-Rule.Why.Specialist,前往{District}担任{Specialist}：{Why}
-Rule.Why.SpecialistBetter,担任专家价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
-Rule.Why.SpecialistNoTile,担任专家价值 {Value}，未分到地块（最好的空闲地块 {Best}）
+Rule.Why.Specialist,前往{District}工作：{Why}
+Rule.Why.SpecialistBetter,去楼里工作价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
+Rule.Why.SpecialistNoTile,去楼里工作价值 {Value}，未分到地块（最好的空闲地块 {Best}）
 Rule.Why.TileBetter,空闲地块（{Free}）优于担任专家（{Value}）
 Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.TrialHere,讨伐神迹「{Landmark}」的守卫，{Team} 人

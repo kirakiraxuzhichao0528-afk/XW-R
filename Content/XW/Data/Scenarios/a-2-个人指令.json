@@ -365,12 +365,6 @@
   },
   {
    "Do": "Cmd",
-   "Who": "乙开",
-   "Verb": "FoundCity",
-   "Expect": "NotUnlocked"
-  },
-  {
-   "Do": "Cmd",
    "Who": "甲开",
    "Verb": "FoundCity"
   },

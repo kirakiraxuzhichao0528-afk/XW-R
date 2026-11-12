@@ -121,7 +121,7 @@ Command.AcclaimNotEnough,称揚点が足りない（{Have}／必要 {Need}）
 Command.NoScheme,その謀はない、またはもう終わった
 Command.NoEdict,その勅令はない（元の命令を包む勅令は元の命令で下す）
 Command.EdictPending,この勅令はまだない（{Step} で作る）
-Command.EdictLocked,この勅令を開く星がまだ灯っていない
+Command.EdictLocked,この勅令を出す機関がまだ設けられていない
 Command.EdictCooldown,この勅令はまだ下せない（あと {Turns} ターン）
 Command.EdictNoGold,国庫の金貨が足りない
 Command.EdictNoPrivyGold,王室私庫の金貨が足りない
@@ -503,7 +503,7 @@ Rule.Why.RouteInternationalInfiltrate,国際交易路、浸透
 Rule.Why.ShootAfterMove,歩いてから攻撃する
 Rule.Why.ShootInRange,射程内に敵がいるので攻撃する
 Rule.Why.SlotSkill,枠 {Slot} が空いているので、解いた「{Skill}」を装着する（術式表で最初に装着できるもの）
-Rule.Why.Specialist,{District}で{Specialist}になる：{Why}
+Rule.Why.Specialist,{District}で働く：{Why}
 Rule.Why.SpecialistBetter,専門家としての価値 {Value}、耕しているマスや空いている最良のマス（{Best}）より高い
 Rule.Why.SpecialistNoTile,専門家としての価値 {Value}、割り当てられたマスがない（空いている最良のマス {Best}）
 Rule.Why.TileBetter,空いているマス（{Free}）の方が専門家（{Value}）より高い

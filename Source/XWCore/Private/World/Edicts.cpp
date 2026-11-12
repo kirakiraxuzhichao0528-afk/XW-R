@@ -157,6 +157,11 @@ namespace
 			D.Route = XWData::ParseIdCell(T, Row, TEXT("Route"));
 			static const TSet<FName> Routes = { TEXT("Edict"), TEXT("Free"), TEXT("Rescript"), TEXT("Delegated"), TEXT("Entry"), TEXT("Delete") };
 			if (!Routes.Contains(D.Route)) { OutErrors.Add(T.Where(Row, TEXT("Route")) + TEXT(" must be Edict, Free, Rescript, Delegated, Entry or Delete")); }
+			if (const int32 UnlockCol = T.FindColumn(TEXT("Unlock")); UnlockCol != INDEX_NONE)   // 按手法的例外（内容审核第 8 批）
+			{
+				D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
+				if (!D.Unlock.IsNone() && !XWInstitutions::Find(D.Unlock)) { OutErrors.Add(T.Where(Row, TEXT("Unlock")) + TEXT(" unknown institution")); }
+			}
 			if (D.Route == FName(TEXT("Edict")) && !FindKind(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" not in EdictKinds.csv: ") + D.Kind.ToString()); }
 			if (D.Settle == EEdictSettle::Errand && D.Status.IsNone() && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }
@@ -289,8 +294,12 @@ float GetDanger(FName Id)
 
 bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def)
 {
-	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	return C && XWProgress::IsUnlocked(EUnlockType::Edict, Def.Id, C->Progress, World.GetTrees());
+	// 敕令跟机构走（内容审核第 8 批，用户 11-12 定甲）：先看这一道自己写的机构（按手法的例外），再看它的种（`EdictKinds.csv` 的 Unlock）；
+	// 都空 = 开局就能下（没有种的：案里准、下放、入口）；立过这个机构就能下，被新机构接替了也算。星上不再挂敕令
+	if (!World.GetEntities().FindCivilization(Civ)) { return false; }
+	FName Institution = Def.Unlock;
+	if (Institution.IsNone()) { if (const FEdictKindDef* Kind = FindKind(Def.Kind)) { Institution = Kind->Unlock; } }
+	return Institution.IsNone() || XWInstitutions::WasFounded(World, Civ, Institution);
 }
 
 int32 GetCooldownLeft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def)

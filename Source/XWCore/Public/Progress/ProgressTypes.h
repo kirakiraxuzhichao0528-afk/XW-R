@@ -140,6 +140,8 @@ struct FProgressNode
 {
 	FName Id;
 	FString DisplayName;
+	/** 一句说明，只写味道（文字表 `ProgressTree.<星>.Desc`；没写 = 空；内容审核第 8 批，D7-6） */
+	FString Description;
 	EProgressTree Tree = EProgressTree::Technology;
 
 	/** ⚠️ 前置可以有多个，且是 **AND** —— 全部研完才能开始 */

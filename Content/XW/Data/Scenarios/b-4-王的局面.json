@@ -18,6 +18,8 @@
   { "Id": "甲探", "Civ": 0, "Tile": [ 10, 5 ] }
  ],
  "Steps": [
+  { "Do": "Light", "Civ": 0, "Stars": ["Star.Inst.Senate"]},
+  { "Do": "InstitutionTurn" },
   { "Do": "OfficialShare", "Value": 1 },
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },

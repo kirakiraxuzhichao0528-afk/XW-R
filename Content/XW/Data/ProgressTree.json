@@ -140,38 +140,6 @@
 				{
 					"type": "Wonder",
 					"id": "Pyramids"
-				},
-				{
-					"type": "Edict",
-					"id": "DeclareWar"
-				},
-				{
-					"type": "Edict",
-					"id": "SurpriseWar"
-				},
-				{
-					"type": "Edict",
-					"id": "ReleaseCaptive"
-				},
-				{
-					"type": "Edict",
-					"id": "RansomCaptive"
-				},
-				{
-					"type": "Edict",
-					"id": "RecruitCaptive"
-				},
-				{
-					"type": "Edict",
-					"id": "ExecuteCaptive"
-				},
-				{
-					"type": "Edict",
-					"id": "Pillage"
-				},
-				{
-					"type": "Edict",
-					"id": "Massacre"
 				}
 			],
 			"effects": "WallReduction 20"
@@ -294,10 +262,6 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.PrintHouse"
-				},
-				{
-					"type": "Other",
-					"id": "FasterCopy"
 				}
 			],
 			"effects": ""
@@ -333,14 +297,6 @@
 				"Star.SteamEngine"
 			],
 			"unlocks": [
-				{
-					"type": "Other",
-					"id": "SteamTravel"
-				},
-				{
-					"type": "Other",
-					"id": "FasterSeaRoutes"
-				},
 				{
 					"type": "Tag",
 					"id": "Unlock.SteamDock"
@@ -391,12 +347,7 @@
 			"prerequisites": [
 				"Star.ForbiddenTome"
 			],
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "CraftMythicGear"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -442,12 +393,7 @@
 			"prerequisites": [
 				"Star.SkyWatch"
 			],
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "GodWarAscent"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -463,72 +409,12 @@
 					"id": "Chamberlain"
 				},
 				{
-					"type": "Edict",
-					"id": "SendExpedition"
-				},
-				{
-					"type": "Edict",
-					"id": "SendTrial"
-				},
-				{
-					"type": "Edict",
-					"id": "SendRescue"
-				},
-				{
-					"type": "Edict",
-					"id": "SendExplore"
-				},
-				{
-					"type": "Edict",
-					"id": "SendImprove"
-				},
-				{
-					"type": "Edict",
-					"id": "SendGarrison"
-				},
-				{
-					"type": "Edict",
-					"id": "SendScout"
-				},
-				{
-					"type": "Edict",
-					"id": "GodWar"
-				},
-				{
-					"type": "Edict",
-					"id": "ShubExpedition"
-				},
-				{
-					"type": "Edict",
-					"id": "ConfirmFiefHeir"
-				},
-				{
-					"type": "Edict",
-					"id": "AssignTile"
-				},
-				{
-					"type": "Edict",
-					"id": "AssignSpecialist"
-				},
-				{
-					"type": "Edict",
-					"id": "Recall"
-				},
-				{
-					"type": "Edict",
-					"id": "Preach"
-				},
-				{
-					"type": "Edict",
-					"id": "EnactPolicy"
-				},
-				{
-					"type": "Edict",
-					"id": "RevokePolicy"
-				},
-				{
 					"type": "Tag",
 					"id": "Unlock.First"
+				},
+				{
+					"type": "Other",
+					"id": "FoundMoreCities"
 				}
 			],
 			"effects": ""
@@ -544,96 +430,12 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "AssignDuty"
-				},
-				{
-					"type": "Edict",
-					"id": "Evaluate"
-				},
-				{
-					"type": "Edict",
-					"id": "Relief"
-				},
-				{
-					"type": "Edict",
-					"id": "Purchase"
-				},
-				{
 					"type": "Institution",
 					"id": "CountingHouse"
 				},
 				{
-					"type": "Edict",
-					"id": "SendFoundCity"
-				},
-				{
-					"type": "Other",
-					"id": "CityLords"
-				},
-				{
-					"type": "Other",
-					"id": "FoundMoreCities"
-				},
-				{
 					"type": "Wonder",
 					"id": "IshtarGate"
-				},
-				{
-					"type": "Edict",
-					"id": "Reward"
-				},
-				{
-					"type": "Edict",
-					"id": "GiftLuxury"
-				},
-				{
-					"type": "Edict",
-					"id": "Appoint"
-				},
-				{
-					"type": "Edict",
-					"id": "Demote"
-				},
-				{
-					"type": "Edict",
-					"id": "Dismiss"
-				},
-				{
-					"type": "Edict",
-					"id": "AppointOffice"
-				},
-				{
-					"type": "Edict",
-					"id": "DockPay"
-				},
-				{
-					"type": "Edict",
-					"id": "Subsidize"
-				},
-				{
-					"type": "Edict",
-					"id": "PrivyGrant"
-				},
-				{
-					"type": "Edict",
-					"id": "Remission"
-				},
-				{
-					"type": "Edict",
-					"id": "Mediate"
-				},
-				{
-					"type": "Edict",
-					"id": "AdoptPlan"
-				},
-				{
-					"type": "Edict",
-					"id": "Construct"
-				},
-				{
-					"type": "Edict",
-					"id": "Sacrifice"
 				}
 			],
 			"effects": ""
@@ -649,116 +451,12 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "PromoteFirst"
-				},
-				{
-					"type": "Edict",
-					"id": "Funeral"
-				},
-				{
-					"type": "Edict",
-					"id": "Release"
-				},
-				{
-					"type": "Edict",
-					"id": "Pardon"
-				},
-				{
-					"type": "Edict",
-					"id": "InspectCase"
-				},
-				{
 					"type": "Institution",
 					"id": "ChapelRoyal"
 				},
 				{
-					"type": "Edict",
-					"id": "Inspect"
-				},
-				{
-					"type": "Edict",
-					"id": "Recover"
-				},
-				{
-					"type": "Edict",
-					"id": "GrantSecretMemorial"
-				},
-				{
-					"type": "Other",
-					"id": "Office.Censor"
-				},
-				{
-					"type": "Other",
-					"id": "Office.Intimate"
-				},
-				{
-					"type": "Edict",
-					"id": "Execute"
-				},
-				{
-					"type": "Edict",
-					"id": "Imprison"
-				},
-				{
-					"type": "Edict",
-					"id": "ArrangeMarriage"
-				},
-				{
-					"type": "Edict",
-					"id": "Favor"
-				},
-				{
-					"type": "Edict",
-					"id": "Amnesty"
-				},
-				{
-					"type": "Edict",
-					"id": "Unfavor"
-				},
-				{
-					"type": "Edict",
-					"id": "Summon"
-				},
-				{
-					"type": "Edict",
-					"id": "Training"
-				},
-				{
-					"type": "Edict",
-					"id": "PermitMarriage"
-				},
-				{
-					"type": "Edict",
-					"id": "ForbidMarriage"
-				},
-				{
-					"type": "Edict",
-					"id": "Separate"
-				},
-				{
-					"type": "Edict",
-					"id": "Watch"
-				},
-				{
-					"type": "Edict",
-					"id": "Proxy"
-				},
-				{
-					"type": "Edict",
-					"id": "Bribe"
-				},
-				{
-					"type": "Other",
-					"id": "PantheonTier1"
-				},
-				{
 					"type": "Wonder",
 					"id": "Etemenanki"
-				},
-				{
-					"type": "Edict",
-					"id": "HolyWar"
 				}
 			],
 			"effects": ""
@@ -776,18 +474,6 @@
 				{
 					"type": "Institution",
 					"id": "Senate"
-				},
-				{
-					"type": "Edict",
-					"id": "SowDiscord"
-				},
-				{
-					"type": "Edict",
-					"id": "Rumor"
-				},
-				{
-					"type": "Edict",
-					"id": "Incite"
 				}
 			],
 			"effects": ""
@@ -803,56 +489,8 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "MoveFief"
-				},
-				{
-					"type": "Edict",
-					"id": "PosthumousPeer"
-				},
-				{
-					"type": "Edict",
-					"id": "RestorePeer"
-				},
-				{
 					"type": "Institution",
 					"id": "Chancery"
-				},
-				{
-					"type": "Edict",
-					"id": "Enfeoff"
-				},
-				{
-					"type": "Edict",
-					"id": "PromotePeer"
-				},
-				{
-					"type": "Edict",
-					"id": "GrantHereditary"
-				},
-				{
-					"type": "Edict",
-					"id": "ReassignFief"
-				},
-				{
-					"type": "Edict",
-					"id": "DemotePeer"
-				},
-				{
-					"type": "Edict",
-					"id": "Honeytrap"
-				},
-				{
-					"type": "Edict",
-					"id": "Hostage"
-				},
-				{
-					"type": "Edict",
-					"id": "ReleaseHostage"
-				},
-				{
-					"type": "Edict",
-					"id": "Scandal"
 				}
 			],
 			"effects": ""
@@ -870,10 +508,6 @@
 				{
 					"type": "Institution",
 					"id": "PrivySeal"
-				},
-				{
-					"type": "Edict",
-					"id": "Assassinate"
 				}
 			],
 			"effects": ""
@@ -989,12 +623,7 @@
 			"prerequisites": [
 				"Star.Inst.PrivyCouncil"
 			],
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "PactAgainstOuterGods"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1006,12 +635,7 @@
 			"prerequisites": [
 				"Star.GodsPact"
 			],
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "ExpeditionShub"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1023,12 +647,7 @@
 			"prerequisites": [
 				"Star.Expedition"
 			],
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "GodWarMobilize"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1045,10 +664,6 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.Stargazer"
-				},
-				{
-					"type": "Other",
-					"id": "ScoutFallenLeaf"
 				}
 			],
 			"effects": ""
@@ -1117,12 +732,7 @@
 				"Star.Inst.Chapel"
 			],
 			"fruit": "Priest",
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "MasterAndDisciple"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1143,10 +753,6 @@
 				{
 					"type": "Project",
 					"id": "CondenseReason"
-				},
-				{
-					"type": "Edict",
-					"id": "Explore"
 				}
 			],
 			"effects": ""
@@ -1191,10 +797,6 @@
 				{
 					"type": "Wonder",
 					"id": "OracleOfDelphi"
-				},
-				{
-					"type": "Edict",
-					"id": "GrantAppeasement"
 				}
 			],
 			"effects": ""
@@ -1249,12 +851,7 @@
 				"Star.TitanWall"
 			],
 			"fruit": "Angel",
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "BuildPathWonder"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1267,12 +864,7 @@
 				"Star.WonderCraft"
 			],
 			"fruit": "Angel",
-			"unlocks": [
-				{
-					"type": "Other",
-					"id": "BuildPathWonderClassical"
-				}
-			],
+			"unlocks": [],
 			"effects": ""
 		},
 		{
@@ -1322,11 +914,6 @@
 			],
 			"fruit": "Angel",
 			"unlocks": [
-				{
-					"type": "Tag",
-					"id": "Unlock.Heraldry",
-					"pending": "Later"
-				},
 				{
 					"type": "Wonder",
 					"id": "MausoleumHalicarnassus"
@@ -1639,10 +1226,6 @@
 			],
 			"unlocks": [
 				{
-					"type": "Other",
-					"id": "EarlyCivContact"
-				},
-				{
 					"type": "Tag",
 					"id": "Unlock.GrandArena"
 				},
@@ -1703,34 +1286,6 @@
 				{
 					"type": "Policy",
 					"id": "Policy.Trade.OpenSea"
-				},
-				{
-					"type": "Edict",
-					"id": "MarketTrade"
-				},
-				{
-					"type": "Edict",
-					"id": "Embargo"
-				},
-				{
-					"type": "Edict",
-					"id": "Loan"
-				},
-				{
-					"type": "Edict",
-					"id": "Aid"
-				},
-				{
-					"type": "Edict",
-					"id": "Envoy"
-				},
-				{
-					"type": "Edict",
-					"id": "Trade"
-				},
-				{
-					"type": "Edict",
-					"id": "MakePeace"
 				}
 			],
 			"effects": ""
@@ -1802,38 +1357,6 @@
 				{
 					"type": "Policy",
 					"id": "Policy.Teach.Assimilate"
-				},
-				{
-					"type": "Edict",
-					"id": "Alliance"
-				},
-				{
-					"type": "Edict",
-					"id": "BreakAlliance"
-				},
-				{
-					"type": "Edict",
-					"id": "AidAlly"
-				},
-				{
-					"type": "Edict",
-					"id": "RefuseAlly"
-				},
-				{
-					"type": "Edict",
-					"id": "Vassalize"
-				},
-				{
-					"type": "Edict",
-					"id": "ReleaseVassal"
-				},
-				{
-					"type": "Edict",
-					"id": "Guard"
-				},
-				{
-					"type": "Edict",
-					"id": "LiftGuard"
 				}
 			],
 			"effects": ""
@@ -1849,20 +1372,8 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "AcceptMarriage"
-				},
-				{
 					"type": "Tag",
 					"id": "Unlock.EnvoyStaff"
-				},
-				{
-					"type": "Edict",
-					"id": "MarriageAlliance"
-				},
-				{
-					"type": "Edict",
-					"id": "Teach"
 				}
 			],
 			"effects": ""
@@ -2034,14 +1545,6 @@
 				{
 					"type": "Policy",
 					"id": "Policy.Office.Collective"
-				},
-				{
-					"type": "Edict",
-					"id": "ChangeEra"
-				},
-				{
-					"type": "Edict",
-					"id": "Celebrate"
 				}
 			],
 			"effects": ""

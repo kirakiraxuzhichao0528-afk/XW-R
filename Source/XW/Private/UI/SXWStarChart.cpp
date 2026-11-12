@@ -241,6 +241,7 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		if (S.Missing.Num() > 0 && !P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(S.Missing, *XWText::Str(TEXT("Common.ListSep")))))); }
 		XWStarChart::GetUnlocks(World, N.Id, S.Unlocks);
 		S.Lines.Add(XWText::Fmt(TEXT("StarChart.Unlocks"), TEXT("Items"), FText::FromString(DescribeUnlocks(World, N.Id))));
+		if (!N.Description.IsEmpty()) { S.Lines.Add(N.Description); }   // 星的说明（内容审核第 8 批）
 	}
 
 	// ---- 放射状排布（E-2）：根在中心；三棵树各占一个扇区；每个节点挂在同树里圈数最大的前置下面，叶子在扇区里均分角度，父节点取孩子的中间 ----

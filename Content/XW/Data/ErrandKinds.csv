@@ -5,8 +5,8 @@
 # Occupies（2026-10-26 用户定：人不能分身）：Yes = 占人手，在办的人不耕地、不当专家（开始时从地块与专家位上撤下来）；现在只有历练
 # Ongoing（L9c 派遣树，用户定每种派遣都记差事账）：Yes = 一直做的（耕地、专家岗、驻守、自动探索），没有期限、不涨进度、不算在忙，换岗、撤回或派了别的事就结束
 Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
-Inspect,No,2,Intelligence | Agility,0,Inspect,,
-Watch,Yes,2,Intelligence | Agility,50,Watch,,
+Inspect,No,2,Intelligence | Agility,0,,,
+Watch,Yes,2,Intelligence | Agility,50,,,
 Proxy,Yes,2,Intelligence | Agility,50,,,
 # 地块经营（第一版落地 L2a-5b）：派人修改良（新修与修复被毁的，2.0 落地 B5 起一种 TileWork、一年完工），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
 TileWork,No,1,Strength | Endurance,0,,,
@@ -33,7 +33,6 @@ Rescue,No,3,Strength | Endurance,0,,Yes,,
 Garrison,No,1,Strength | Endurance,0,,Yes,,Yes
 Scout,No,1,Endurance | Agility,0,,Yes,,Yes
 Farm,No,1,Strength | Endurance,0,,,,Yes
-Specialist,No,1,Intelligence | Agility,0,,,,Yes
 # 搬家（2.0 落地 B5-7）：住不下、没活干的人自己搬去本国有空的城；真走过去，一年走不到分几年，期限按路程另给；搬家自己带着走（规则兜底不调他）
 Relocate,No,1,Endurance | Agility,0,,Yes,,
 # 跑商（2.0 落地 B5-5 一人一事）：商人走商路，商路在就一直做，商路结束（到家、超时、人死、城没了）收尾；商路自己带着走
