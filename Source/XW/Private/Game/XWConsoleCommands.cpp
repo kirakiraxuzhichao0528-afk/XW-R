@@ -2,6 +2,8 @@
 
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Game/XWNewGameConfigIO.h"
+#include "Game/XWSaveFile.h"
+#include "Game/XWSessionSubsystem.h"
 #include "Misc/FileHelper.h"
 #include "World/PersonaTags.h"
 #include "World/BuildingPosts.h"
@@ -170,6 +172,12 @@ TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 TAutoConsoleVariable<int32> CVarSimUseLastConfig(TEXT("XW.Sim.UseLastConfig"), 0,
 	TEXT("1 = XW.Sim.Run uses the last new-game settings for the map (MapGen in Saved/XW/LastNewGame.json: seed, size and terrain parameters, not capped at 200); seed and size on the command line are ignored"));
 
+TAutoConsoleVariable<FString> CVarSimSaveAt(TEXT("XW.Sim.SaveAt"), TEXT(""),
+	TEXT("Turns (years) at which XW.Sim.Run / XW.Sim.RunFrom save a snapshot, separated by + because -ExecCmds splits on commas, e.g. 150+300+600; files go to Saved/XW/SimSnapshots/<XW.Sim.SaveTag>_t<turn>.xwsave (numeric tuning T1)"));
+
+TAutoConsoleVariable<FString> CVarSimSaveTag(TEXT("XW.Sim.SaveTag"), TEXT("sim"),
+	TEXT("File name prefix of the XW.Sim.SaveAt snapshots"));
+
 TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
 	TEXT("XW.Sim.Run does not ask the model but replays this log (*.replay.jsonl written by an XW.Sim.LLMTurns run), then compares with the command log next to it (AI g7)"));
 
@@ -181,6 +189,25 @@ TAutoConsoleVariable<int32> CVarSimLedgerProbe(TEXT("XW.Sim.LedgerProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print every city's gold in / out by reason for the last two full years ([XW.LedgerCity], L4 diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, pick the first pair of civilizations with a trade route and print valuations, immediate answers and \"make this deal fairer\" counters for a few deals ([XW.Deal], E-4a diagnostics)"));
+
+void RunSimBody(FXWWorld& World, int32 Turns, const FXWNewGameConfig& Config, bool bFresh);
+
+/** 快照的文件夹（数值统一调 T1）：Saved/XW/SimSnapshots */
+FString SimSnapshotDir() { return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("SimSnapshots")); }
+
+/** 这一回合在 XW.Sim.SaveAt 的清单里就存一份快照（数值统一调 T1：调后期的数从快照接着跑，不用每次从第 1 年跑） */
+void SaveSnapshotIfDue(FXWWorld& World, const FXWNewGameConfig& Config)
+{
+	const FString At = CVarSimSaveAt.GetValueOnGameThread();
+	if (At.IsEmpty()) { return; }
+	TArray<FString> Parts;
+	At.ParseIntoArray(Parts, TEXT("+"), true);
+	const int32 Now = World.GetCurrentTurn();
+	if (!Parts.ContainsByPredicate([Now](const FString& P) { return P.IsNumeric() && FCString::Atoi(*P) == Now; })) { return; }
+	const FString Path = FPaths::Combine(SimSnapshotDir(), FString::Printf(TEXT("%s_t%04d.xwsave"), *CVarSimSaveTag.GetValueOnGameThread(), Now));
+	const bool bOk = XWSaveFile::Save(Path, World, Config, FString::Printf(TEXT("sim t%d"), Now));
+	UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Snapshot at turn %d -> %s (%s)"), Now, *FPaths::ConvertRelativePathToFull(Path), bOk ? TEXT("ok") : TEXT("FAILED"));
+}
 
 void RunSimulation(const TArray<FString>& Args)
 {
@@ -228,8 +255,38 @@ void RunSimulation(const TArray<FString>& Args)
 
 	World.InitializeNewGame(Context);
 	World.StartGame();
+	FXWNewGameConfig Config;
+	Config.MapGen = Params;
+	RunSimBody(World, Turns, Config, true);
+}
+
+/**
+ * XW.Sim.RunFrom <快照> [年数=100]（数值统一调 T1）：读 XW.Sim.SaveAt 存的快照（文件名或完整路径），接着跑 N 年，读数照 XW.Sim.Run。
+ * 只改数值、不改参数结构时快照照样能读（存档的规则指纹只看参数结构的大小）；存档版本一升，旧快照就作废。
+ * 统计（覆盖表、累计的账）从读档那一年重新算；世界的读数（每 50 年的 [XW.Econ]、[XW.Reason]、[XW.End]）和一直跑的同一年逐行一致。
+ */
+void RunSimulationFrom(const TArray<FString>& Args)
+{
+	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Usage: XW.Sim.RunFrom <snapshot file name or path> [turns=100]")); return; }
+	FString Path = Args[0];
+	if (!FPaths::FileExists(Path))
+	{
+		Path = FPaths::Combine(SimSnapshotDir(), Args[0]);
+		if (!FPaths::FileExists(Path)) { Path += TEXT(".xwsave"); }
+	}
+	const int32 Turns = FMath::Clamp(ArgInt(Args, 1, 100), 1, 2000);
+	FXWWorld World;
+	FXWSaveSummary Summary;
+	if (!XWSaveFile::Load(Path, World, Summary)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Cannot load the snapshot %s"), *Path); return; }
+	UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Resumed from %s at turn %d; running %d more turns"), *FPaths::ConvertRelativePathToFull(Path), World.GetCurrentTurn(), Turns);
+	RunSimBody(World, Turns, Summary.Config, false);
+}
+
+/** 长跑的回合循环与读数（XW.Sim.Run、XW.Sim.RunFrom 共用；bFresh = 真开局，托管主角只在真开局开） */
+void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Config, const bool bFresh)
+{
 	XWSimStats::Begin(World);   // 长跑统计：计时、经济快照、覆盖表、分叉量尺（第一版落地 L8c1）
-	const bool bAutopilot = CVarSimAutopilot.GetValueOnGameThread() != 0 && XWAutopilot::Begin(World);   // 主角托管长跑（第一版落地 L8c5b）：建首都、生亚当之子，之后每回合替玩家走一遍
+	const bool bAutopilot = bFresh && CVarSimAutopilot.GetValueOnGameThread() != 0 && XWAutopilot::Begin(World);   // 主角托管长跑（第一版落地 L8c5b）：建首都、生亚当之子，之后每回合替玩家走一遍
 
 	// --- ⭐ 跑回合 ---
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
@@ -292,6 +349,7 @@ void RunSimulation(const TArray<FString>& Args)
 		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.AskAhead(World); ModelDesk.WriteMemorials(World); }   // 下一回合要真问：提前问（L8b-2）；托管长跑的犹格文明有奏章，交模型改写（L8b-4）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
+		SaveSnapshotIfDue(World, Config);   // 数值统一调 T1
 		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
@@ -1077,8 +1135,13 @@ static FAutoConsoleCommand GXWRewriteCharacters(
 
 static FAutoConsoleCommand GXWRunSimulation(
 	TEXT("XW.Sim.Run"),
-	TEXT("Runs a headless game from a real start and prints statistics. Usage: XW.Sim.Run [turns=60] [seed] [width] [height]"),
+	TEXT("Runs a headless game from a real start and prints statistics. Usage: XW.Sim.Run [turns=60] [seed] [width] [height]; XW.Sim.SaveAt 150+300+600 saves snapshots on the way"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulation));
+
+static FAutoConsoleCommand GXWRunSimulationFrom(
+	TEXT("XW.Sim.RunFrom"),
+	TEXT("Loads a snapshot saved by XW.Sim.SaveAt and runs N more turns with the same statistics as XW.Sim.Run. Usage: XW.Sim.RunFrom <snapshot> [turns=100]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&RunSimulationFrom));
 
 /** XW.Replay <存档名>（AI g7）：读档，照存档时那份指令日志和回放日志往下走到日志末尾，报告和原来是否逐条一致 */
 static void ReplayFromSave(const TArray<FString>& Args)
