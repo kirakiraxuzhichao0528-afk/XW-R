@@ -28,7 +28,7 @@ Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选�
 Regime,ConfidenceLegitimacy,10,主角的文明信任投票没过：名分 −（不换人，L3d-1 用户定问题 2 甲）
 Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯王死时长子之外的成年子女各分一座城另立诸侯国，分到的人与长子对王感恩 +
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
-Regime,KingGradeLine,3,官职（2.0 落地 B7）：品 ≤ 这个（三品以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
+Regime,KingGradeLine,3,官职（2.0 落地 B7）：位阶 ≤ 这个（第三位阶以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
 Regime,RetireLifeShare,0.85,告老：岁数到自己寿命的这么多就告老（超凡者按各自寿命比例；草稿的 65 岁与四维线换成这一条，B7 实现时定）
 Regime,BaseCentralization,0.6,集权：一个机构都没立时；每立一个加 Institutions.csv 的 CentralizationAdd，12 阶全立 0.8（= B7 前各国固定的数；草稿 0.2 起步会让开局各国听令大跌、贪大涨，B7 实现时改成 0.6 起，账 B10 用模型核）
 Regime,OfficialShare,0.1,补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（向下取整；人少时不把干活的人都拉去当官，B7 实现时加的占位）
@@ -433,7 +433,7 @@ Edicts,PromoteFirstMax,3,优先晋升（内容审核第 1 批，占位）：一�
 Edicts,MoveFiefScale,0.2,改封：两座城一年产出合计之差 × 这个 = 封君感恩或记恨的量（占位）
 Edicts,MoveFiefCap,20,改封：感恩或记恨的量封顶（占位）
 Edicts,EvaluateYears,10,考绩：看最近几年办的差事（占位）
-Edicts,EvaluateUpScore,6,考绩：办成一桩按评价 1 ~ 4 分；分到这么多升一品（占位）
+Edicts,EvaluateUpScore,6,考绩：办成一桩按评价 1 ~ 4 分；分到这么多升一位阶（占位）
 Edicts,EvaluateFailPenalty,2,考绩：办砸一桩扣这么多分；分小于 0 或查出过贪污罢官（占位）
 Edicts,ReliefYears,5,赈灾：钱到了那座城几年里安宁加一些（占位）
 Edicts,ReliefSerenity,15,赈灾：安宁加多少（约一档；占位）
@@ -715,7 +715,7 @@ Factions,ConcessionFear,3,准了：王向派系让步，本国人对王畏惧 �
 Factions,BacklashYears,2,驳了或过期：反扑，成员这么多年内对王的敕令一律抗旨（用户定问题 5；起兵、篡位刺杀挂 L7b）
 Factions,PetitionWaitTurns,2,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑（2.0 落地 B0：一回合一年，原 6，÷4）
 Factions,ProxyGratitude,15,扶植代理人办成：他对下令的王感恩 +（L3d-6）
-Factions,JoinAffection,30,朋党（2.0 落地 B7-8，世界构造第十一节第 5 条）：本国三品以上的官是核心，和他有师门、同乡、姻亲（配偶与配偶的亲人）、同期（同一年第一次当官）之一、对他好感到这个的人入他的党，一人一党
+Factions,JoinAffection,30,朋党（2.0 落地 B7-8，世界构造第十一节第 5 条）：本国第三位阶以上的官是核心，和他有师门、同乡、姻亲（配偶与配偶的亲人）、同期（同一年第一次当官）之一、对他好感到这个的人入他的党，一人一党
 Factions,MinMembers,3,朋党少于这么多人就散（扶植的傀儡起的不算）
 Factions,CentralizationBase,1.5,派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 Revenue,TaxLight,0.15,上交比例（第一版落地 L4-2，按 100 回合长跑实测定：分城一回合进 2 金上下）：国策「轻徭」
@@ -740,7 +740,7 @@ Revenue,SalaryOfficial,1,俸禄（每回合，L4-5，按实测定）：二级职
 Revenue,SalaryRetainer,0.8,俸禄：三级职位（L9c 增强挂星：底子回 0.2，翻倍交给国策「养廉」）（2.0 落地 B0：一回合一年，原 0.2，×4）
 Revenue,CitizenWage,1.48,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）（2.0 落地 B0：一回合一年，原 0.37，×4）
 Revenue,ErrandWage,4.2,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）（2.0 落地 B0：一回合一年，原 1.05，×4）
-Revenue,GoldYieldScale,2.52,城的金币产出 × 这个（2.0 落地 B10，用户 11-11 选甲：官俸按品从国库发，金币产出乘约 1.2；model_world.py 用 b10a 流水算，2.016 × 1.25 = 2.52 时满员官俸约占国库进项 89%，留一成余地）
+Revenue,GoldYieldScale,2.52,城的金币产出 × 这个（2.0 落地 B10，用户 11-11 选甲：官俸按位阶从国库发，金币产出乘约 1.2；model_world.py 用 b10a 流水算，2.016 × 1.25 = 2.52 时满员官俸约占国库进项 89%，留一成余地）
 Revenue,ArrearsResentment,2,欠饷：每回合对城主（首都是王）恨 +（2.0 落地 B0：一回合一年，原 1，×4）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Revenue,ArrearsResentmentTurns,1,欠饷：连着欠满这么多回合以后不再加怨恨（2.0 落地 B0：一回合一年，原 4，÷4）
 Revenue,ArrearsUpkeepMin,2,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷（2.0 落地 B0：一回合一年，原 0.5，×4）
@@ -993,7 +993,7 @@ War,ScorePerDeathPct,1,战果：对方开战时的成年人每死 1% +
 War,ScoreGoalTaken,50,战果：目标到手（城占了、人关在我这里、神迹那一格是我的）+
 War,ScoreMax,100,战果封顶
 Oracle,GrowthGift,0.1,神谕的新道具「四维成长」：赏赐给人时那一维的成长加多少（内容审核第 3 批；占位）
-Edicts,EvaluateDemoteHatred,5,教区署每年考绩（内容审核第 4 批）：被降一品的人对主事恨加多少（占位）
+Edicts,EvaluateDemoteHatred,5,教区署每年考绩（内容审核第 4 批）：被降一位阶的人对主事恨加多少（占位）
 Edicts,TrialGrudgeLine,40,戒律署审案（内容审核第 4 批）：主事对他的恨到这么多就判重一档、续关一年（占位）
 Regime,InheritDropHatred,5,降等袭爵制（内容审核第 5 批）：每次袭爵继承的人对王恨加多少（占位）
 Regime,NewCityYears,20,「新占的城」算几年：异族归化令下不许世袭（内容审核第 5 批；占位）

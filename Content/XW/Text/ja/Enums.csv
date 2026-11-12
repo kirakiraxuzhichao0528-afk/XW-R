@@ -141,7 +141,7 @@ Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂で専門家を
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBreakthroughResult.NotChosen,この経路の神に選ばれていない
-Enum.EBreakthroughResult.RiteNotOpen,自国にこの位階の果実がまだ実っておらず、昇格の儀式は開かれていない
+Enum.EBreakthroughResult.RiteNotOpen,自国にこの階の果実がまだ実っておらず、昇格の儀式は開かれていない
 Enum.EChronicleKind.BarrierLifted,障壁の撤去
 Enum.EChronicleKind.CityCaptured,都市の陥落
 Enum.EChronicleKind.CityDefected,都市の寝返り

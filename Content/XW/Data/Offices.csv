@@ -1,8 +1,8 @@
 ﻿# 官职（2.0 落地 B7-1，2026-11-09，取代 RegimeOffices.csv；卡 COURT/官爵与朋党）。一行一个官；名字在文字表 Data.csv 的 Offices.<Id>.Name；官职是关系网络的一种关系（人 → 机构的组织），种类 Id 就是官的 Id
 # Institution：属哪个机构（Institutions.csv）；空 = 不挂机构、开局就有（武官、总督、使节），挂在本国朝廷的组织上；机构被接替时这一机构的官转到接替者同一位置的官
-# Grade：品，一品最高、数字越小越高（10 = 未入流）；Junior：Yes = 从品（俸照正品）；Head：Yes = 主事（案的负责人、机构办事的人）；主事空缺时同机构品最高的官照办例行事务（用户 11-08）
+# Grade：位阶，第一位阶最高、数字越小越高（10 = 无位阶）；Junior：Yes = 准位阶（俸照正位阶）；Head：Yes = 主事（案的负责人、机构办事的人）；主事空缺时同机构位阶最高的官照办例行事务（用户 11-08）
 # Seats：最多几人；City = 每座非首都、不是封地的城一人；Civ = 每个认识了、没在打仗的国一人；0 = 有官名、不开位子
-# Line：Civil 文 · Military 武 · Governor 总督 · Envoy 使节；任免：品 ≤ Params 的 Offices.KingGradeLine 归王（犹格之国等临世），其余归内政部（没立就是王）
+# Line：Civil 文 · Military 武 · Governor 总督 · Envoy 使节；任免：位阶 ≤ Params 的 Offices.KingGradeLine 归王（犹格之国等临世），其余归内政部（没立就是王）
 Id,Institution,Grade,Junior,Seats,Head,Line
 Office.LordChamberlain,Inst.Chamberlain,4,,1,Yes,Civil
 Office.CourtSecretary,Inst.Chamberlain,4,Yes,1,,Civil

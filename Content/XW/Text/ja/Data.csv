@@ -1456,9 +1456,11 @@ Offices.Office.General.Name,将軍
 Offices.Office.Governor.Name,総督
 Offices.Office.Envoy.Name,使節
 Institutions.OrgName,{Civ}{Inst}
-Offices.Grade.Main,{N}品
-Offices.Grade.Junior,従{N}品
-Offices.Grade.Unranked,流外
+Offices.Grade.Main,第{N}位階
+Offices.Grade.Junior,准{N}位階
+Offices.Grade.Unranked,位階なし
+Offices.Grade.MainShort,{N}階
+Offices.Grade.JuniorShort,准{N}階
 RelationKinds.Office.LordChamberlain.Name,内殿執事長
 RelationKinds.Office.CourtSecretary.Name,内殿書記
 RelationKinds.Office.CountingClerk.Name,私庫書記
@@ -1710,9 +1712,9 @@ InstitutionDuties.Duty.Accounts.Desc,毎年、上納の不足や横取りのあ�
 InstitutionDuties.Duty.CapitalBuild.Desc,毎年、築城計画に沿って首都に新しい建物か改良を一つ予約する。王の造営勅令は最優先
 InstitutionDuties.Duty.CapitalLabor.Desc,毎年、首都の人を建物の持ち場とマスに割り振る。担当者は良い持ち場を自分の朋党の者に先に回す
 InstitutionDuties.Duty.Envoys.Desc,面識はあるがまだ使節のいない国に使節を送る
-InstitutionDuties.Duty.Evaluate.Desc,毎年、三品以下の官を考課し、一品上げる・留任・一品下げるのいずれかにする。降格された者は担当者を恨む
+InstitutionDuties.Duty.Evaluate.Desc,毎年、第三位階以下の官を考課し、位階を一つ上げる・留任・位階を一つ下げるのいずれかにする。降格された者は担当者を恨む
 InstitutionDuties.Duty.Explore.Desc,毎年、神跡や落ち葉の地へ人を送る。掘り当てたものは国庫に入る
-InstitutionDuties.Duty.FillVacancies.Desc,毎年、三品以下の欠員を補う。三品以上と総督の欠員は王に上申する
+InstitutionDuties.Duty.FillVacancies.Desc,毎年、第三位階以下の欠員を補う。第三位階以上と総督の欠員は王に上申する
 InstitutionDuties.Duty.Garrison.Desc,国境の警戒と各都市の守りの穴に応じて駐屯の人を送る
 InstitutionDuties.Duty.Impeach.Desc,見つけた着服や、封君の取り過ぎを弾劾文にして王に上げる。たいていは敵対する朋党を狙う
 InstitutionDuties.Duty.Inspect.Desc,毎年いくつかの都市を巡察し、帳簿と着服を調べる
@@ -1722,7 +1724,7 @@ InstitutionDuties.Duty.PromotionOrder.Desc,首都の蔵の理性の葉を誰に�
 InstitutionDuties.Duty.RecommendGenerals.Desc,将軍以上の席が空いたとき、一人を推挙して王に決めてもらう
 InstitutionDuties.Duty.SeekNeighbors.Desc,まだ面識のない隣国へ一人を向かわせる。たどり着けば面識ができる
 InstitutionDuties.Duty.TreasonReport.Desc,朋党が事を起こそうとしたり謀反を企てる者がいるとき、内殿執事院を通さず直接王に報告する
-InstitutionDuties.Duty.Trials.Desc,影の地下牢の囚人を裁く：三品以下で罰俸・罷免までの罪は自ら判じ、死刑と三品以上は罪状を起草して王に上げる
+InstitutionDuties.Duty.Trials.Desc,影の地下牢の囚人を裁く：第三位階以下で罰俸・罷免までの罪は自ら判じ、死刑と第三位階以上は罪状を起草して王に上げる
 InstitutionDuties.Duty.Watch.Desc,毎年、王を恨む者や朋党の中心人物を何人か見張らせる
 OracleArcana.Chariot.Theme,征伐
 OracleArcana.Death.Theme,終焉

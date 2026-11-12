@@ -1,4 +1,4 @@
-﻿# 官俸按品（2.0 落地 B7-6，2026-11-09）：国库发，进本人的个人账；兼几个官领几份。Gold、Divinity 都是每年；D7-2b 的数 × 4 换成每年，占位，落地前进 Scripts/econ/model_world.py
+﻿# 官俸按位阶（2.0 落地 B7-6，2026-11-09）：国库发，进本人的个人账；兼几个官领几份。Gold、Divinity 都是每年；D7-2b 的数 × 4 换成每年，占位，落地前进 Scripts/econ/model_world.py
 Grade,Gold,Divinity
 1,28,11.2
 2,22,8.8

@@ -44,7 +44,7 @@ ChronicleText.WarDeclared.2,第 {Turn} 年、「{Subject}」は「{Other}」に�
 ChronicleText.WarDeclared,第 {Turn} 年、「{Subject}」は「{Other}」に宣戦した。
 ChronicleText.PeaceMade,第 {Turn} 年、「{Subject}」と「{Other}」は和平を結んだ。
 ChronicleText.KingChanged,第 {Turn} 年、{Subject}が「{Civ}」の王となった。
-ChronicleText.EraChanged,第 {Turn} 年、「{Civ}」の{Subject}の昇格で、この位階に至った者が世界で規定の数に達し、世界は{OldEra}から{Era}へと歩み入った。
+ChronicleText.EraChanged,第 {Turn} 年、「{Civ}」の{Subject}の昇格で、この階に至った者が世界で規定の数に達し、世界は{OldEra}から{Era}へと歩み入った。
 ChronicleText.NotableDied,第 {Turn} 年、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
 ChronicleText.Promoted,第 {Turn} 年、「{Civ}」の{Subject}は{Rank}へ昇格した。
 ChronicleText.LandmarkCleared,第 {Turn} 年、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
