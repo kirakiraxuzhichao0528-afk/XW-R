@@ -453,6 +453,11 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog."), Error);
 		}
 	}
+	// 进各时代的年份（数值统一调 T3 的多种子汇总读；-1 = 没进；前缀不是 [XW.Sim]，不进基线比对）
+	for (int32 E = 1; E < (int32)EEra::Num; ++E)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW.Era] %s entered turn %d"), GetEraId((EEra)E), World.Era.EnteredTurn[E]);
+	}
 
 	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 旧 H-54 / Q-032）---
 	//
