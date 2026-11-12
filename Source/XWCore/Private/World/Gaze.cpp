@@ -534,6 +534,12 @@ namespace
 		}
 	}
 
+	// 数值统一调 A4（2026-11-12）：每人每种变化的原始量（乘权以前），一局结束时按神报国内成年人每年的分位数（DescribeStats）。
+	// 只读数：不进存档、不影响结果；一个进程里几局会叠在一起，只给长跑看
+	using FGazeRawKey = TTuple<FGodHandle, int32, FPersonHandle>;
+	TMap<FGazeRawKey, float>& GazeRawTotals() { static TMap<FGazeRawKey, float> M; return M; }
+	int32& GazeRawStartTurn() { static int32 T = INDEX_NONE; return T; }
+
 	void OnNetChange(FXWWorld& World, const FNetChange& Change)
 	{
 		if (Change.Subject.Kind != ENetNodeKind::Person) { return; }   // 神写的注视、文明之间的关系不算
@@ -583,6 +589,8 @@ namespace
 			if (Other && E.Spec.Filter != EChangeFilter::Self && E.Spec.Filter != EChangeFilter::Target && !OtherPasses(World, E, *Other, *C)) { continue; }
 			const FInterestDef* Def = XWInterests::Get(E.Interest);
 			XWDiag::Count(TEXT("GazeChange"), Def ? Def->Id : NAME_None, C->Civilization.IsSet() ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表：各种变化给了几次注视
+			if (GazeRawStartTurn() == INDEX_NONE) { GazeRawStartTurn() = World.GetCurrentTurn(); }
+			GazeRawTotals().FindOrAdd(FGazeRawKey(E.God, E.Interest, Causer)) += FMath::Abs(Change.Delta);
 			AddGaze(World, E.God, Causer, E.Interest, FMath::Abs(Change.Delta) * E.Weight, E.Spec.Filter == EChangeFilter::Foreign);
 		}
 	}
@@ -737,6 +745,39 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			});
 		}
 		OutLines.Add(FString::Printf(TEXT("%s: watched %d, top %.1f, gazed %d, boon %d, mark %d"), God ? *God->Pathway.ToString() : TEXT("?"), Watched, Top, Gazed, Boons, Marks));
+
+		// 数值统一调 A4：这位神主信的国里，成年人（18 岁起）与司祭每人每年各种变化的原始量（乘权以前）：p50 / p90 / 平均 / 有过的比例
+		if (!God || GazeRawStartTurn() == INDEX_NONE) { continue; }
+		TSet<int32> Loves;
+		for (const TPair<FGazeRawKey, float>& KV : GazeRawTotals()) { if (KV.Key.Get<0>() == G) { Loves.Add(KV.Key.Get<1>()); } }
+		const int32 Span = FMath::Max(1, World.GetCurrentTurn() - GazeRawStartTurn());
+		for (const int32 Interest : Loves)
+		{
+			TArray<float> Adults, Priests;
+			TArray<FString> Rows;
+			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+			{
+				if (P.IsMonster() || P.Age < 18 || !P.Civilization.IsSet()) { return; }
+				const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
+				if (!Civ || Civ->PrimaryGod != G) { return; }
+				const float* Sum = GazeRawTotals().Find(FGazeRawKey(G, Interest, H));
+				const float PerYear = (Sum ? *Sum : 0.0f) / (float)FMath::Max(1, FMath::Min(Span, P.Age - 17));
+				Adults.Add(PerYear);
+				if (P.Rank == ESequenceRank::Priest) { Priests.Add(PerYear); }
+				if (PerYear > 0.0f) { Rows.Add(FString::Printf(TEXT("raw row %s %d %d %d %d %.3f"), *God->Pathway.ToString(), Interest, H.Index, P.Age, (int32)P.Rank, PerYear)); }   // 一人一行：神 兴趣 人 年龄 阶 每年
+			});
+			auto Describe = [](TArray<float>& V)
+			{
+				if (V.Num() == 0) { return FString(TEXT("n 0")); }
+				V.Sort();
+				float Mean = 0.0f; int32 Any = 0;
+				for (float X : V) { Mean += X; Any += X > 0.0f ? 1 : 0; }
+				return FString::Printf(TEXT("n %d p50 %.2f p90 %.2f mean %.2f any %.0f%%"), V.Num(), V[V.Num() / 2], V[FMath::Min(V.Num() - 1, V.Num() * 9 / 10)], Mean / V.Num(), 100.0f * Any / V.Num());
+			};
+			const FInterestDef* Def = XWInterests::Get(Interest);
+			OutLines.Add(FString::Printf(TEXT("%s raw per year since turn %d %s | adults %s | priests %s"), *God->Pathway.ToString(), GazeRawStartTurn(), Def ? *Def->Id.ToString() : TEXT("?"), *Describe(Adults), *Describe(Priests)));
+			OutLines.Append(Rows);
+		}
 	}
 }
 
