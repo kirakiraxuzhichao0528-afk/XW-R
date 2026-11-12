@@ -63,6 +63,7 @@ NEED_GRADE = [0, 1, 2, 3, 5] # to believer: common; priest: fine; bishop: flawle
 QUOTA = [None, None, 27, 9, 3, 1]   # Sequences.csv Quota per path (priest 27, bishop 9, angel 3, quasi 1)
 SERVE_YEARS = 3              # PLACEHOLDER: priest needs serving at a shrine (was 10 turns)
 P_GAZE = 0.01                # PLACEHOLDER: a priest gets gazed this year (the gaze chain: deeds the god loves)
+GAZE_DEAD = 0                # tuning group 1 A4: civs 1..K whose god has no working gaze route (g1f: Cthulhu, Hastur, Ithaqua gaze almost nobody)
 WONDER_GAP = 60              # PLACEHOLDER: years between a civ's wonders after the angel fruit
 LEAF_SITES = 12              # Params Exploration.LeafPerYear (tuning group 1, 2026-11-12)
 PIECES = 2                   # Params FallenLeaf.AppeasementsPerSite
@@ -353,7 +354,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 servants = sorted([p for p in city.people if p.rank == 1], key=lambda q: -q.serve)[:slots]
                 for p in servants:
                     p.serve += 1
-            if fruits[c] >= 3:
+            if fruits[c] >= 3 and not (1 <= c <= GAZE_DEAD):
                 pg = p_gaze * (1.5 if (effort and c != 0) else 1.0)
                 for p in city.people:
                     if p.rank == 2 and not p.gazed and rng.random() < pg:
@@ -574,9 +575,10 @@ def main():
     ap.add_argument('--serve', type=int, default=SERVE_YEARS, help='years a believer serves at a shrine before priest')
     ap.add_argument('--fruit-scale', type=float, default=1.0, help='multiply FRUIT_COST')
     ap.add_argument('--entry', type=int, default=3, help='bishops (and above) in the world to enter the classical era')
+    ap.add_argument('--gaze-dead', type=int, default=GAZE_DEAD, help='civs 1..K whose god never gazes (no working route)')
     ap.add_argument('--base-only', action='store_true')
     a = ap.parse_args()
-    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry}
+    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry, 'GAZE_DEAD': a.gaze_dead}
     for effort in (False, True):
         jobs = [(s, a.years, effort, a.leaves, a.reason, a.gaze) for s in range(1, a.seeds + 1)]
         if effort and a.base_only:

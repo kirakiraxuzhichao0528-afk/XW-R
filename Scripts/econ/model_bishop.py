@@ -69,15 +69,18 @@ def _rows(m):
 			served.setdefault(q.group(1), {})[t] = int(q.group(2))
 		q = re.match(r'(?:turn \d+ )?(.+?) promotion: ', line)
 		if q:
-			b = {'gazed': 0, 'other': 0, 'none': 0}
+			b = {'gazed': 0, 'other': 0, 'none': 0, 'fruit': 0}
 			for seg in line.split(' | ')[-1].split(', '):
 				if not seg.startswith('Priest>Bishop '):
 					continue
 				n = int(seg.rsplit(' ', 1)[1])
-				if '被别的神注视过' in seg:
+				# 拒绝原因的文字 11 月改过（数值统一调第一组查出旧写法认不出，全算成「过了注视」）：新旧两种都认
+				if '被别的神注视过' in seg or '曾被其他神注视' in seg:
 					b['other'] += n
-				elif '没有被主信的神注视过' in seg:
+				elif '没有被主信的神注视过' in seg or '尚未被主信仰的神注视' in seg:
 					b['none'] += n
+				elif '还没结这一阶的果实' in seg:
+					b['fruit'] += n   # 本国还没结主教果实，晋升仪式没开放（2.0 星位图）
 				else:
 					b['gazed'] += n   # 过了注视那一关、卡在后面（理性、神性、安抚物）
 			blocks.setdefault(q.group(1), {})[t] = b
