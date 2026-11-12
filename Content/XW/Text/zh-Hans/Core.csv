@@ -545,6 +545,7 @@ Rule.Why.Unrest,改信新神者 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,前往濒死敌人所在的地块
 Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
+Rule.Why.WonderForAngel,{Person} 只差一座构筑神迹就能升天使：构筑神迹{Wonder}
 Rule.Why.Plan,按建城规划：{Item}
 Rule.Why.Worked,（正在劳作）
 Rule.Why.DisasterRisk,；这座城常闹天灾（洪水、旱灾、火山、地震、火灾），减灾另加分

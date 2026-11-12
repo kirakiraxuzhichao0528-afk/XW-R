@@ -493,9 +493,49 @@ namespace
 		return false;
 	}
 
+	/**
+	 * 有天使要晋升就去造神迹（数值统一调第一组 A5，用户 11-13 定甲）：这座城里有主教只差构筑神迹就能升天使
+	 * （本国结了天使的果实、途径名额没满、持有的神性到天使的门槛，城里没有本途径没人绑的神迹），挑他那条途径在这座城能放的、最便宜的一座；
+	 * 有就排上返回 true。理性不看（晋升时吃的叶子会补），安抚物不看（升的时候再买）
+	 */
+	bool OrderWonderForAngel(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
+	{
+		if (Obs.WonderSites.Num() == 0) { return false; }
+		const float Thr = GetDivinityThreshold(ESequenceRank::Angel);
+		for (FPersonHandle P : City.Citizens)   // 市民表序：确定
+		{
+			const FPerson* Who = World.GetEntities().FindPerson(P);
+			if (!Who || Who->Rank != ESequenceRank::Bishop || Who->GetHeldDivinity() < Thr) { continue; }
+			if (XWSequence::CanPromote(World, P, Obs.City, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder) { continue; }
+			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { continue; }
+			const FName Pathway = World.GetPathwayOf(P);
+			const FPlacementParts* Best = nullptr;
+			const FWonderDef* BestDef = nullptr;
+			for (const FPlacementParts& Parts : Obs.WonderSites)
+			{
+				const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
+				if (!Def || Def->Pathway != Pathway || Parts.Tiles.Num() == 0) { continue; }
+				if (!BestDef || Def->ProductionCost < BestDef->ProductionCost) { Best = &Parts; BestDef = Def; }
+			}
+			if (!Best) { continue; }
+			TArray<int32> Tiles = Best->Tiles;
+			Tiles.Sort();
+			FXWCommand C;
+			C.Verb = ECommandVerb::EnqueueWonder;
+			C.Issuer = Obs.Issuer;
+			C.City = Obs.City;
+			C.Id = Best->Wonder;
+			C.Tile = Tiles[0];
+			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.WonderForAngel"), TEXT("Wonder"), FText::FromString(BestDef->DisplayName), TEXT("Person"), FText::FromString(Who->Name)));
+			return true;
+		}
+		return false;
+	}
+
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
 	{
 		if (Obs.Queue.Num() > 0) { return; }
+		if (!World.IsPlayerControlled(City.Civilization) && OrderWonderForAngel(World, Obs, City, Out)) { return; }   // 有天使要晋升就去造神迹（A5）：排在建城规划前面；玩家的国由玩家定
 		if (City.bIsCapital && World.IsPlayerControlled(City.Civilization) && !XWInstitutions::HasDutyDoer(World, City.Civilization, TEXT("Duty.CapitalBuild"))) { return; }   // 首都营建没人负责：不排新的，已经在建的照建（内容审核第 4 批，第 1 批定）
 		if (OrderFromPlan(World, Obs, City, Out)) { return; }   // 王定的建城规划先排（L4-8）
 		FXWCommand Best;

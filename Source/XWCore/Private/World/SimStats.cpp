@@ -122,7 +122,7 @@ namespace
 			{
 				if (Ranks[R] > 0) { RankText += FString::Printf(TEXT("%s%s %d"), RankText.IsEmpty() ? TEXT("") : TEXT(" "), GetSequenceRankId((ESequenceRank)R), Ranks[R]); }
 			}
-			// 晋升卡在哪：本国市民升下一阶（到主教为止）不带安抚物问一遍 CanPromote，按结果数；另数神性、理性够不够门槛（L8c2 诊断）
+			// 晋升卡在哪：本国市民升下一阶（到天使为止；数值统一调 A5 起含主教 → 天使）不带安抚物问一遍 CanPromote，按结果数；另数神性、理性够不够门槛（L8c2 诊断）
 			TMap<FString, int32> Blocks;
 			int32 DivOk = 0, ReasonOk = 0, Asked = 0, CapOk = 0, Ready = 0;
 			int32 Priests = 0, Seeking = 0, GazedOwn = 0;   // 司祭里求注视的、被主信的神注视过的（L9c 神性与理性）
@@ -134,7 +134,7 @@ namespace
 				for (FPersonHandle P : City->Citizens)
 				{
 					const FPerson* Who = World.GetEntities().FindPerson(P);
-					if (!Who || Who->Rank >= ESequenceRank::Bishop) { continue; }
+					if (!Who || Who->Rank >= ESequenceRank::Angel) { continue; }
 					if (Who->Rank == ESequenceRank::Priest)
 					{
 						++Priests;

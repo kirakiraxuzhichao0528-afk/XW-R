@@ -505,6 +505,7 @@ Rule.Why.Unrest,新しい神を信じた者 {Converted} / {Population} 人、{Ch
 Rule.Why.WalkToFallen,瀕死の敵のマスまで歩く
 Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
+Rule.Why.WonderForAngel,{Person}は構築神跡があれば天使に昇格できる：構築神跡{Wonder}
 Rule.Why.Plan,築城計画どおり：{Item}
 Rule.Why.Worked,（作業中）
 Rule.Why.DisasterRisk,；この都市は天災（洪水・旱魃・噴火・地震・火災）が起きやすく、減災を加点

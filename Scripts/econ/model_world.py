@@ -44,9 +44,9 @@ LIFESPAN = [60, 160, 300, 600, 2000, None]   # Sequences.csv: mortal, believer, 
 MORTAL_VARIANCE = 50         # Params Aging.MortalVariance (two-uniform average)
 
 # ---------------------------------------------------------------- reason
-REASON_TOTAL = 3_300_000     # first-round result: about 3 million keeps Yog sane past year 1300 (soul share 0.3)
-SANITY_LINE = 10_000         # every god: reason 10k
-SOUL_TO_GOD = 0.3            # Params Reason.SoulToGodShare
+REASON_TOTAL = 2_000_000     # Params Reason.Total (tuning group 2, user 2026-11-13: game shortened to about 600 years; was 3.3M)
+SANITY_LINE = 150_000        # Params Reason.SanityLine (tuning group 2, 2026-11-13; was 500k in the game, 10k here)
+SOUL_TO_GOD = 0.5            # Params Reason.SoulToGodShare (tuning group 2, 2026-11-13; was 0.3)
 TIER_REASON = [10, 20, 40, 80, 160, 320]     # Params Promotion.TierStoredReason
 TIERS_BY_DIFF = [            # AppeasementTiers.csv: weights of the six grades by difficulty 1..4
     [100, 40, 8, 0, 0, 0],
@@ -63,6 +63,7 @@ NEED_GRADE = [0, 1, 2, 3, 5] # to believer: common; priest: fine; bishop: flawle
 QUOTA = [None, None, 27, 9, 3, 1]   # Sequences.csv Quota per path (priest 27, bishop 9, angel 3, quasi 1)
 SERVE_YEARS = 3              # PLACEHOLDER: priest needs serving at a shrine (was 10 turns)
 P_GAZE = 0.01                # PLACEHOLDER: a priest gets gazed this year (the gaze chain: deeds the god loves)
+RESEARCH_GROWTH_YEARS = 1e9  # tuning 11-13: research per person grows (1 + year / this); the game's big civs finish the tree by ~300 (a4v)
 GAZE_DEAD = 0                # tuning group 1 A4: civs 1..K whose god has no working gaze route (g1f: Cthulhu, Hastur, Ithaqua gaze almost nobody)
 WONDER_GAP = 60              # PLACEHOLDER: years between a civ's wonders after the angel fruit
 LEAF_SITES = 12              # Params Exploration.LeafPerYear (tuning group 1, 2026-11-12)
@@ -93,7 +94,7 @@ MEET_AFTER_CITIES = 2
 P_WAR = 0.004                # PLACEHOLDER base chance a met pair starts a war this year
 WAR_DEATH = 0.02             # adults lost a war year
 NYAR_GAP = (15, 30)           # years between possessions
-INNER_BARRIER_YEAR = 1000
+INNER_BARRIER_YEAR = 600     # Params Reason.InnerBarrierLiftYear (tuning group 2, 2026-11-13; was 1000)
 OUTER_GAP = 25               # PLACEHOLDER years between outer gods
 OUTER_GODS = 6
 OUTER_STRENGTH = 5.0         # PLACEHOLDER, in "angels"
@@ -305,7 +306,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
         for city in cities:
             alive_by_civ[city.civ] += len(city.people)
         for c in civs:
-            research[c] += alive_by_civ[c] * RESEARCH_PER_POP * (EFFORT_RESEARCH if (effort and c != 0) else 1.0)
+            research[c] += alive_by_civ[c] * RESEARCH_PER_POP * (1.0 + year / RESEARCH_GROWTH_YEARS) * (EFFORT_RESEARCH if (effort and c != 0) else 1.0)
             while fruits[c] < len(FRUIT_COST) and research[c] >= FRUIT_COST[fruits[c]]:
                 fruits[c] += 1
                 if fruits[c] == 4:
@@ -575,10 +576,12 @@ def main():
     ap.add_argument('--serve', type=int, default=SERVE_YEARS, help='years a believer serves at a shrine before priest')
     ap.add_argument('--fruit-scale', type=float, default=1.0, help='multiply FRUIT_COST')
     ap.add_argument('--entry', type=int, default=3, help='bishops (and above) in the world to enter the classical era')
+    ap.add_argument('--rpp-growth', type=float, default=RESEARCH_GROWTH_YEARS, help='research per person x (1 + year / this)')
     ap.add_argument('--gaze-dead', type=int, default=GAZE_DEAD, help='civs 1..K whose god never gazes (no working route)')
+    ap.add_argument('--wonder-gap', type=int, default=WONDER_GAP, help='years between wonders of a civ after the angel fruit (tuning: build one when a bishop is ready for angel, about 5)')
     ap.add_argument('--base-only', action='store_true')
     a = ap.parse_args()
-    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry, 'GAZE_DEAD': a.gaze_dead}
+    over = {'RESEARCH_PER_POP': a.rpp, 'SERVE_YEARS': a.serve, 'FRUIT_COST': [c * a.fruit_scale for c in FRUIT_COST], 'ERA_ENTRY': a.entry, 'GAZE_DEAD': a.gaze_dead, 'WONDER_GAP': a.wonder_gap, 'RESEARCH_GROWTH_YEARS': a.rpp_growth}
     for effort in (False, True):
         jobs = [(s, a.years, effort, a.leaves, a.reason, a.gaze) for s in range(1, a.seeds + 1)]
         if effort and a.base_only:
