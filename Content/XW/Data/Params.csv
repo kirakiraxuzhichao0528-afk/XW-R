@@ -990,3 +990,5 @@ War,ScorePerDeathPct,1,战果：对方开战时的成年人每死 1% +
 War,ScoreGoalTaken,50,战果：目标到手（城占了、人关在我这里、神迹那一格是我的）+
 War,ScoreMax,100,战果封顶
 Oracle,GrowthGift,0.1,神谕的新道具「四维成长」：赏赐给人时那一维的成长加多少（内容审核第 3 批；占位）
+Edicts,EvaluateDemoteHatred,5,教区署每年考绩（内容审核第 4 批）：被降一品的人对主事恨加多少（占位）
+Edicts,TrialGrudgeLine,40,戒律署审案（内容审核第 4 批）：主事对他的恨到这么多就判重一档、续关一年（占位）

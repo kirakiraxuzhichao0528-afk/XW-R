@@ -9,6 +9,7 @@
 #include "Progress/ProgressTree.h"
 #include "World/Chronicle.h"
 #include "World/Network.h"
+#include "World/WorldEvents.h"
 #include "World/Regime.h"
 #include "World/XWWorld.h"
 
@@ -210,6 +211,57 @@ bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 void RegisterDuty(FName Duty, FDutyHandler Handler) { Handlers().Add(Duty, Handler); }
 void SetDoerResolver(FDoerResolver InResolver) { Resolver() = InResolver; }
 
+FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
+{
+	TArray<FNetNode> Holders;
+	XWNetwork::FindSubjectsToward(World, FNetNode::Of(Civ), Duty, Holders);
+	for (const FNetNode& N : Holders)
+	{
+		const FPersonHandle H = N.AsPerson();
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && P->Civilization == Civ && XWNetwork::HasLabel(World, N, Duty, FNetNode::Of(Civ))) { return H; }
+	}
+	return FPersonHandle();
+}
+
+bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
+{
+	for (const FDutyRow& D : DutyRows())
+	{
+		if (D.Duty != Duty || D.Institution == TEXT("Assignee") || !IsFounded(World, Civ, D.Institution)) { continue; }
+		return Resolver() && Resolver()(World, Civ, D.Institution).IsSet();
+	}
+	return GetAssignee(World, Civ, Duty).IsSet();
+}
+
+namespace
+{
+	/** 首都派工、首都营建要人在首都（第 1 批第四节）；出了首都这一年这两件停 */
+	bool AssigneeCanWork(const FXWWorld& World, FCivilizationHandle Civ, FName Duty, FPersonHandle Who)
+	{
+		if (Duty != TEXT("Duty.CapitalLabor") && Duty != TEXT("Duty.CapitalBuild")) { return true; }
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		return P && !P->IsOnMap() && World.GetCities().GetCityOf(Who) == World.GetCities().GetCapitalOf(Civ);
+	}
+
+	/** 立了接手的机构：撤掉原来指派的人的职守，发「机构接手」（神谕「托管给机构」听它，内容审核第 3 批） */
+	void HandOver(FXWWorld& World, FCivilizationHandle Civ, FName Duty)
+	{
+		for (;;)
+		{
+			const FPersonHandle Who = GetAssignee(World, Civ, Duty);
+			if (!Who.IsSet()) { return; }
+			XWNetwork::SetLabel(World, FNetNode::Of(Who), Duty, FNetNode::Of(Civ), false, TEXT("DutyTakenOver"));
+			FWorldEvent E;
+			E.Kind = EWorldEventKind::DutyTakenOver;
+			E.Civ = Civ;
+			E.Person = Who;
+			E.Id = Duty;
+			XWEvents::Note(World, MoveTemp(E));
+		}
+	}
+}
+
 void TickYear(FXWWorld& World)
 {
 	if (!DutiesLoaded()) { TArray<FString> E; LoadDuties(E); XWData::LogErrors(TEXT("InstitutionDuties"), E); }
@@ -220,12 +272,27 @@ void TickYear(FXWWorld& World)
 	{
 		if (!World.GetCities().GetCapitalOf(Civ).IsSet()) { continue; }
 		TSet<FName> Done;
-		for (const FDutyRow& D : DutyRows())   // 表序：确定
+		for (const FDutyRow& D : DutyRows())   // 表序：确定。Assignee 行在表头，立了接手机构的先撤职守
+		{
+			if (D.Institution == TEXT("Assignee") && IsDutyTakenOver(World, Civ, D.Duty)) { HandOver(World, Civ, D.Duty); }
+		}
+		for (const FDutyRow& D : DutyRows())
 		{
 			const FDutyHandler* H = Handlers().Find(D.Duty);
-			if (!H || Done.Contains(D.Duty) || D.Institution == TEXT("Assignee") || !IsFounded(World, Civ, D.Institution)) { continue; }
-			const FPersonHandle Doer = Resolver()(World, Civ, D.Institution);
-			if (!Doer.IsSet()) { continue; }   // 机构立了没人：这件事今年没人办
+			if (!H || Done.Contains(D.Duty)) { continue; }
+			FPersonHandle Doer;
+			if (D.Institution == TEXT("Assignee"))   // 指派专人（内容审核第 4 批）：没立接手的机构时由他办
+			{
+				if (IsDutyTakenOver(World, Civ, D.Duty)) { continue; }
+				Doer = GetAssignee(World, Civ, D.Duty);
+				if (!Doer.IsSet() || !AssigneeCanWork(World, Civ, D.Duty, Doer)) { continue; }
+			}
+			else
+			{
+				if (!IsFounded(World, Civ, D.Institution)) { continue; }
+				Doer = Resolver()(World, Civ, D.Institution);
+				if (!Doer.IsSet()) { continue; }   // 机构立了没人：这件事今年没人办
+			}
 			Done.Add(D.Duty);
 			(*H)(World, Civ, Doer, D.Count);
 		}

@@ -18,6 +18,7 @@
 #include "World/Errands.h"
 #include "World/Factions.h"
 #include "World/Institutions.h"
+#include "Algo/StableSort.h"
 #include "World/Market.h"
 #include "World/Governor.h"
 #include "World/Holdings.h"
@@ -493,6 +494,107 @@ namespace
 		}
 		return false;
 	}
+
+	/** 降一品：同一个机构、同一线里品低一级、还有空位的官（没有就留在原位；内容审核第 4 批） */
+	bool DemoteOneGrade(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person)
+	{
+		const FOfficeDef* Now = XWOffices::GetOffice(World, Person);
+		if (!Now) { return false; }
+		for (const FOfficeDef& O : XWOffices::GetAll())
+		{
+			if (O.Institution != Now->Institution || O.Line != Now->Line || O.Grade != Now->Grade + 1) { continue; }
+			if (XWOffices::CanAppointOffice(World, Civ, Person, O.Id) != EAppointOfficeResult::Ok) { continue; }
+			XWOffices::DismissFrom(World, Person, Now->Id, TEXT("Evaluated"));
+			XWOffices::AppointOffice(World, Civ, Person, O.Id);
+			return true;
+		}
+		return false;
+	}
+
+	/** 教区署每年考绩（内容审核第 4 批）：三品以下的官照第 1 批的评分出档，升一品、留、降一品，当场生效；主事对本党宽一档；被降的人记恨主事 */
+	void EvaluateDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)Count;
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return; }
+		const int32 DoerFaction = XWFactions::FindFactionOf(World, Doer);
+		const TArray<FPersonHandle> People = C->People;
+		for (FPersonHandle H : People)
+		{
+			const FOfficeDef* Now = H != Doer ? XWOffices::GetOffice(World, H) : nullptr;
+			if (!Now || Now->Grade <= 3) { continue; }   // 三品以上不碰（一品最高）
+			FName Verdict = ProposeEvaluation(World, H);
+			if (Verdict == TEXT("Dismiss") && DoerFaction != INDEX_NONE && XWFactions::FindFactionOf(World, H) == DoerFaction) { Verdict = TEXT("Keep"); }   // 本党宽一档
+			if (Verdict == TEXT("Up")) { PromoteOneGrade(World, Civ, H); XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(Civ), TEXT("EvalGood")); }
+			else if (Verdict == TEXT("Dismiss"))
+			{
+				DemoteOneGrade(World, Civ, H);
+				XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(Civ), TEXT("EvalPoor"));
+				XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(Doer), Params().EvaluateDemoteHatred, TEXT("Evaluated"));
+			}
+			else { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(Civ), TEXT("EvalFair")); }
+		}
+	}
+
+	/** 戒律署审案（内容审核第 4 批）：黯影地牢里三品以下的本国人自己判——主事恨他的续关一年，其余放出，查出过贪的罚俸；三品以上留给王 */
+	void TrialsDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)Count;
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return; }
+		TArray<FPersonHandle> Held;
+		for (FPersonHandle H : C->People) { if (IsOwnPrisoner(World, Civ, H)) { Held.Add(H); } }
+		for (FPersonHandle H : Held)
+		{
+			const FOfficeDef* O = XWOffices::GetOffice(World, H);
+			if (O && O->Grade <= 3) { continue; }   // 死刑和三品以上拟罪进案卷等临世（用户 11-08）：案的事由随第 2 批
+			if (XWNetwork::Get(World, FNetNode::Of(Doer), TEXT("Hatred"), FNetNode::Of(H)) >= Params().TrialGrudgeLine) { continue; }   // 主事恨他：判重一档，续关
+			XWCaptives::Free(World, H, TEXT("Tried"), XWCaptives::GetPrison(World, H));
+			if (XWRevenue::GetExposed(World, H) > 0.0f && !XWRevenue::IsDocked(World, H)) { XWRevenue::DockPay(World, H); }
+		}
+	}
+
+	/** 黯影圣典每年监视（内容审核第 4 批）：对王恨最高的几个本国人（朋党头领先），照敕令「监视」派人，不占次数 */
+	void WatchDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		if (!C || !King.IsSet()) { return; }
+		TArray<TPair<FPersonHandle, float>> Suspects;
+		for (FPersonHandle H : C->People)
+		{
+			if (H == King || H == Doer || !World.GetEntities().FindPerson(H)) { continue; }
+			const float Hate = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King));
+			const int32 Faction = XWFactions::FindFactionOf(World, H);
+			const bool bHead = Faction != INDEX_NONE && XWFactions::GetHead(World, Faction) == H;
+			if (Hate > 0.0f || bHead) { Suspects.Emplace(H, Hate + (bHead ? 100.0f : 0.0f)); }
+		}
+		Algo::StableSortBy(Suspects, [](const TPair<FPersonHandle, float>& X) { return -X.Value; });
+		int32 Sent = 0;
+		for (const TPair<FPersonHandle, float>& S : Suspects)
+		{
+			if (Sent >= FMath::Max(1, Count)) { break; }
+			FXWCommand W;
+			W.Verb = ECommandVerb::IssueEdict;
+			W.Id = TEXT("Watch");
+			W.Issuer = King;
+			W.Actor = Doer;
+			W.Target = S.Key;
+			W.Source = ECommandSource::Rule;
+			W.bRescripted = true;   // 机构办的：不占临世的次数
+			if (XWEdicts::Execute(World, W).bOk) { ++Sent; }
+		}
+	}
+
+	struct FDutyRegistrarK4Edicts
+	{
+		FDutyRegistrarK4Edicts()
+		{
+			XWInstitutions::RegisterDuty(TEXT("Duty.Evaluate"), &EvaluateDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Trials"), &TrialsDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Watch"), &WatchDuty);
+		}
+	} GDutyRegistrarK4Edicts;
 
 	// --- 新敕令：对象检查 --------------------------------------------------------
 

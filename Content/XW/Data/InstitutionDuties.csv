@@ -1,7 +1,8 @@
 ﻿# 机构每年自己办的事（2.0 落地 B7-4，2026-11-09；世界构造第十一节第 3 条）。一国一年结算一次；名字在文字表 Data.csv 的 InstitutionDuties.<Duty>.Name
-# Institution：哪个机构办（立着的才办）；Assignee 行是「没立机构时由指派专人办」，指派是 C1 的敕令手法，B7 还没有指派，这几行现在不跑；同一件事几个机构都能办时只认立着的那个
+# Institution：哪个机构办（立着的才办）；Assignee 行是「没立机构时由指派专人办」（敕令「指派专人」写的关系网络职守；立了接手的机构那年职守撤掉，内容审核第 4 批）；同一件事几个机构都能办时只认立着的那个
 # Count：每年办几件；Calls、Output、Pick、Note 只给人看。办事的人是这个机构的主事（主事空缺时品最高的官，用户 11-08），没人就不办
-# B7 落地时接上的只有 Duty.Inspect（审计院每年巡察几城、查贪），别的事照旧由原来的结算办（年账、首都排产与派工、传教、探索、驻守、补缺……），机构立了以后算它办的；接上一件改一件的代码（登记 XWInstitutions::RegisterDuty）
+# 接上的（登记 XWInstitutions::RegisterDuty）：巡察（B7）、寻访邻国与派驻使节（B8）；内容审核第 4 批接传教、探索、首都营建、驻守、考绩、审案、弹劾、监视；别的还照原来的结算办（见方案 批4-机构办事.md 第九节）。玩家国（犹格之国）的传教、探索、首都营建没人办就停；别国照旧由规则兜底的王派
+# 练兵一行删了（不是要人拿主意的事，内容审核第 4 批）
 Institution,Duty,Count,Calls,Output,Pick,Note
 Assignee,Duty.CapitalLabor,0,PersonJobs 首都派工,None,Need,首都派工：把首都的人排进楼和地块（一人一事那一格，B5）；Count 0 = 不限
 Assignee,Duty.CapitalBuild,1,XWCityPlans 首都排产,None,Need,首都排产营建：读建城规划挑下一栋
@@ -23,7 +24,6 @@ Inst.ForeignFaith,Duty.Envoys,0,XWOffices 任使节,Network,Faction,给认识了
 Inst.Interior,Duty.Evaluate,0,XWOffices 考绩,Network,Faction,考三品以下的官：升、降、留；被降的人记恨主事；三品以上不碰
 Inst.Interior,Duty.FillVacancies,0,XWOffices::Appoint,Network,Faction,补三品以下的空缺；三品以上和城主的空缺进案卷等临世
 Inst.War,Duty.Garrison,0,Rules 派人树 SendGarrison,Errand,Need,驻守：照边警和城防缺口派人
-Inst.War,Duty.Drill,0,CityDefense 练兵,None,Need,练兵：军营的教练照常
 Inst.War,Duty.RecommendGenerals,1,XWOffices 荐将,Case,Faction,荐将：将军以上是王的事，进案卷等临世
 Inst.Works,Duty.CapitalBuild,1,XWCityPlans 首都排产,None,Need,接替指派专人；每年挑一项（楼或改良）排进首都
 Inst.Justice,Duty.Trials,0,XWCaptives 审下狱的人,Case,Grudge,审下狱的人：三品以下、罚俸罢官以下自己判；死刑和三品以上拟罪进案卷等临世（用户 11-08 定）

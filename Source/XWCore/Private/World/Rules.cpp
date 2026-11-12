@@ -496,6 +496,7 @@ namespace
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
 	{
 		if (Obs.Queue.Num() > 0) { return; }
+		if (City.bIsCapital && World.IsPlayerControlled(City.Civilization) && !XWInstitutions::HasDutyDoer(World, City.Civilization, TEXT("Duty.CapitalBuild"))) { return; }   // 首都营建没人负责：不排新的，已经在建的照建（内容审核第 4 批，第 1 批定）
 		if (OrderFromPlan(World, Obs, City, Out)) { return; }   // 王定的建城规划先排（L4-8）
 		FXWCommand Best;
 		float BestScore = -1.0f;
@@ -2623,8 +2624,13 @@ namespace
 	}
 
 	/** 派人去探查：本文明在外探查的没到上限；每座还能外派的城看离它最近的能去的点，挑属性最合适的人（按地形猜类型） */
+	/** 内容审核第 4 批：玩家国的传教、探索由办这件事的人（指派专人或机构主事）每年派，派人树那一片不再替他派；别国照旧 */
+	bool& DutyRunning() { static bool b = false; return b; }
+	bool LeftToDuty(const FXWWorld& World, FCivilizationHandle Civ) { return World.IsPlayerControlled(Civ) && !DutyRunning(); }
+
 	void DispatchExplorers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
+		if (LeftToDuty(World, CivHandle)) { return; }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const FPersonHandle King = World.GetKingOf(CivHandle);
@@ -2815,6 +2821,7 @@ namespace
 	/** 派人去传教：解开秘传、有主神、本文明在外传教的没到上限；在各座还能外派的城里，取离目标城最近的那一对派（城里布道最高的人） */
 	void DispatchPreachers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
+		if (LeftToDuty(World, CivHandle)) { return; }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !Civ->PrimaryGod.IsSet() || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return; }
 		int32 Preachers = 0;
@@ -4920,6 +4927,50 @@ namespace
 
 	struct FSeekRegistrar { FSeekRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.SeekNeighbors"), &SeekNeighborsDuty); } } GSeekNeighbors;
 
+	// --- 内容审核第 4 批：传教、探索、驻守由办这件事的人每年办（Count、偏近、偏本党先不接，见方案第九节）---
+	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats);   // 定义在后面（派人树的驻守）
+	void PreachDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)Doer;
+		if (!World.IsPlayerControlled(Civ)) { return; }   // 别国照旧由派人树派
+		FRuleStats Stats;
+		TGuardValue<bool> Guard(DutyRunning(), true);
+		for (int32 I = 0; I < FMath::Max(1, Count); ++I)
+		{
+			const int32 Before = Stats.Issued;
+			DispatchPreachers(World, Civ, Stats);
+			if (Stats.Issued == Before) { break; }
+		}
+	}
+	void ExploreDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)Doer; (void)Count;
+		if (!World.IsPlayerControlled(Civ)) { return; }
+		FRuleStats Stats;
+		TGuardValue<bool> Guard(DutyRunning(), true);
+		DispatchExplorers(World, Civ, Stats);
+	}
+	void GarrisonDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)Doer; (void)Count;
+		FRuleStats Stats;
+		StaffGarrisons(World, Civ, Stats);
+	}
+	void CapitalBuildDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		(void)World; (void)Civ; (void)Doer; (void)Count;   // 有人负责时首都照规划排产（DecideProduction 读 HasDutyDoer）；登记它只为让「有人办」成立
+	}
+	struct FDutyRegistrarK4
+	{
+		FDutyRegistrarK4()
+		{
+			XWInstitutions::RegisterDuty(TEXT("Duty.Preach"), &PreachDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Explore"), &ExploreDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Garrison"), &GarrisonDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.CapitalBuild"), &CapitalBuildDuty);
+		}
+	} GDutyRegistrarK4;
+
 	struct FDispatchTreeContext
 	{
 		FXWWorld& World;
@@ -5550,7 +5601,7 @@ namespace
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 			if (World.bAutopilot) { World.Errands.Walks.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
-			XW_TICK(StaffGarrisons(World, CivHandle, Stats));   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
+			if (!XWInstitutions::IsDutyTakenOver(World, CivHandle, TEXT("Duty.Garrison"))) { XW_TICK(StaffGarrisons(World, CivHandle, Stats)); }   // 驻守（1e-2c-2）：城边的本国人进城补足驻军；立了圣战署由它办（内容审核第 4 批）
 		}
 		else
 		{

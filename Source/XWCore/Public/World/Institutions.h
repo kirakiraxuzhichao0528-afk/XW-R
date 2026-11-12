@@ -71,6 +71,10 @@ namespace XWInstitutions
 	/** 这一国这件事已经由立着的机构办了（表里有不是 Assignee 的一行、那个机构立着）；内容审核第 1 批「指派专人」读它 */
 	XWCORE_API bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 	XWCORE_API void SetDoerResolver(FDoerResolver Resolver);
+	/** 这件事指派给了谁（关系网络职守 `Duty.*`，人 → 本国；内容审核第 4 批）；没有返回空 */
+	XWCORE_API FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
+	/** 这一国今年这件事有没有人办：接手的机构立着且有人，或指派了专人 */
+	XWCORE_API bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 
 	/** 每年：各国立着的机构把表里的事办了（只办登记了办法的；没人办就不办） */
 	XWCORE_API void TickYear(FXWWorld& World);

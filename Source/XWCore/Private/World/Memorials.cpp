@@ -462,6 +462,32 @@ namespace
 
 	struct FDutyRegistrar { FDutyRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.Inspect"), &InspectDuty); } } GInspectDuty;
 
+	/** 圣职监察院的弹劾（内容审核第 4 批）：巡察查出过贪的本国人，由主事写弹劾进案卷；对头党的先写；同一对人开着的不再递 */
+	void ImpeachDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return; }
+		const int32 DoerFaction = XWFactions::FindFactionOf(World, Doer);
+		TArray<FPersonHandle> Targets;
+		for (FPersonHandle H : C->People) { if (H != Doer && XWRevenue::GetExposed(World, H) > 0.0f && !HasOpen(World, TEXT("Impeach"), Doer, H)) { Targets.Add(H); } }
+		Algo::StableSortBy(Targets, [&World, DoerFaction](FPersonHandle H) { const int32 F = XWFactions::FindFactionOf(World, H); return F != INDEX_NONE && F != DoerFaction ? 0 : 1; });   // 偏打对头的党
+		int32 Filed = 0;
+		for (FPersonHandle H : Targets)
+		{
+			if (Count > 0 && Filed >= Count) { break; }
+			FDraft D;
+			D.Cause = TEXT("Impeach");
+			D.Author = Doer;
+			D.Subject = H;
+			D.Amount = XWRevenue::GetExposed(World, H);
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(H)));
+			D.Proposal = EdictProposal(TEXT("Demote"), H);
+			TrySubmit(World, MoveTemp(D));
+			++Filed;
+		}
+	}
+	struct FImpeachRegistrar { FImpeachRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.Impeach"), &ImpeachDuty); } } GImpeachDuty;
+
 	bool FromCity(const FXWWorld& World, const FMemorial& M, FCityHandle City)
 	{
 		const FPerson* A = World.GetEntities().FindPerson(M.Author);

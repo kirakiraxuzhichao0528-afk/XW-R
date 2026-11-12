@@ -764,6 +764,8 @@ namespace
 		V.Field(TEXT("EvaluateYears"), P.EvaluateYears);
 		V.Field(TEXT("EvaluateUpScore"), P.EvaluateUpScore);
 		V.Field(TEXT("EvaluateFailPenalty"), P.EvaluateFailPenalty);
+		V.Field(TEXT("EvaluateDemoteHatred"), P.EvaluateDemoteHatred);
+		V.Field(TEXT("TrialGrudgeLine"), P.TrialGrudgeLine);
 		V.Field(TEXT("ReliefYears"), P.ReliefYears);
 		V.Field(TEXT("ReliefSerenity"), P.ReliefSerenity);
 		V.Field(TEXT("AmnestyYears"), P.AmnestyYears);
