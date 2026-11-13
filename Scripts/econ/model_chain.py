@@ -20,7 +20,8 @@
   准神：古神年份照实测；要有本途径天使；准神果实照实测星数（≥ 70 颗算结了）；神话叶子按改法：
         status = 全世界神话库存的 1/20（--path-share）在这一国首都、合途径、种类凑得齐，到 2 件那一年；one = 只要 1 件；legend = 降到传说（品级 4 及以上）；perfect = 降到完美（品级 3 及以上）；
   众神：第三条途径出准神那一年（亚当这次不动，用户 11-13）
-  神话叶子（用户 11-13 定：提高掉率 + 保底）：--mults 掉率倍数（自然来的按实测神话库存 × 倍数 × 份额）；--waits 保底：被挑中、果实也结了、只差叶子满几年就投（- = 不投）
+  神话叶子（用户 11-13 定：提高掉率 + 保底）：--mults 掉率倍数（自然来的按实测神话库存 × 倍数 × 份额）；--waits 保底：被挑中、果实也结了、只差叶子满几年就投（- = 不投）；
+        --site-delay 投成落叶之地时多等的年数（派人 + 挖成的期望：派人约 2 年 + 1 / 一年挖成的几率；几率 0.9 → 3、0.5 → 4、0.36 → 5）
 """
 import re, sys
 from collections import defaultdict
@@ -148,6 +149,8 @@ def main(argv):
 	horizon = 700
 	mults = [float(x) for x in next((argv[i + 1] for i, a in enumerate(argv) if a == '--mults'), '1,3').split(',')]
 	waits = [None if x == '-' else int(x) for x in next((argv[i + 1] for i, a in enumerate(argv) if a == '--waits'), '-,10,20').split(',')]
+	# 保底投到落叶之地（用户 11-13 定丙）：他那座城派人（等城里有空、有可派的人，约 1 ~ 3 年）+ 一年两判（找入口、挖），难度 4 每判 60% ~ 95%，一年成的几率约 0.36 ~ 0.9；没过图留着、下一年再挖
+	site_delay = float(next((argv[i + 1] for i, a in enumerate(argv) if a == '--site-delay'), 0))
 	seeds = read(paths)
 	for seed, S in sorted(seeds.items()):
 		print('\n=== seed %s' % seed)
@@ -172,7 +175,7 @@ def main(argv):
 							quasi[civ] = None
 							continue
 						chosen = max(ready)   # 古神挑中这位天使、果实也结了：只差叶子
-						got = [x for x in (natural, chosen + wait if wait is not None else None) if x is not None]
+						got = [x for x in (natural, chosen + wait + site_delay if wait is not None else None) if x is not None]
 						quasi[civ] = max(chosen, min(got)) if got else None
 					qs = sorted(y for y in quasi.values() if y)
 					gods = qs[2] if len(qs) >= 3 else None
