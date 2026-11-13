@@ -19,7 +19,8 @@
         build = move 之外，本途径不到 3 座时约 BUILD 年再造一座；每国约 SLOT 年轮到一次晋升（王一年升一人，主教排在别人后面）
   准神：古神年份照实测；要有本途径天使；准神果实照实测星数（≥ 70 颗算结了）；神话叶子按改法：
         status = 全世界神话库存的 1/20（--path-share）在这一国首都、合途径、种类凑得齐，到 2 件那一年；one = 只要 1 件；legend = 降到传说（品级 4 及以上）；perfect = 降到完美（品级 3 及以上）；
-  众神：第三条途径出准神那一年；adam = 有人救出亚当（第 ADAM 年）后只要一位别国准神（加亚当、加解封的主角）
+  众神：第三条途径出准神那一年（亚当这次不动，用户 11-13）
+  神话叶子（用户 11-13 定：提高掉率 + 保底）：--mults 掉率倍数（自然来的按实测神话库存 × 倍数 × 份额）；--waits 保底：被挑中、果实也结了、只差叶子满几年就投（- = 不投）
 """
 import re, sys
 from collections import defaultdict
@@ -145,6 +146,8 @@ def main(argv):
 	adam = int(next((argv[i + 1] for i, a in enumerate(argv) if a == '--adam'), 400))
 	share = float(next((argv[i + 1] for i, a in enumerate(argv) if a == '--path-share'), 0.05))   # 全世界那一档的叶子里，在这一国首都、合途径、种类凑得齐的份额；awh：种子 20261113 第 250 年起有被挑中的天使、全世界神话 8 ~ 22 件，到第 500 年没容纳成，份额 < 2/22，取 1/20
 	horizon = 700
+	mults = [float(x) for x in next((argv[i + 1] for i, a in enumerate(argv) if a == '--mults'), '1,3').split(',')]
+	waits = [None if x == '-' else int(x) for x in next((argv[i + 1] for i, a in enumerate(argv) if a == '--waits'), '-,10,20').split(',')]
 	seeds = read(paths)
 	for seed, S in sorted(seeds.items()):
 		print('\n=== seed %s' % seed)
@@ -154,24 +157,27 @@ def main(argv):
 			'| legendary+:', ' '.join('%d:%d' % (t, S['legend'][t]) for t in sorted(S['legend']) if t % 100 == 0))
 		quasi_fruit = {c: first_year(S['stars'].get(c, {}), lambda v: v >= 70) for c in PATH_OF}
 		print('  quasi fruit (stars >= 70):', {c: y for c, y in quasi_fruit.items() if y})
-		for mode in ('status', 'move', 'build'):
+		for mode in ('status', 'move'):
 			ang = angels_timeline(S, mode, slot, build, horizon)
 			all_years = sorted(y for ys in ang.values() for y in ys)
 			steam = all_years[2] if len(all_years) >= 3 else None
-			for leaves in ('status', 'one', 'legend', 'perfect'):
-				need = 1 if leaves == 'one' else 2
-				tier = leaves if leaves in ('legend', 'perfect') else 'myth'
-				leaf_year = mythic_year(S, need, tier, share)
-				quasi = {}
-				for civ, ys in ang.items():
-					god = GOD_OF[PATH_OF[civ]]
-					parts = [S['elder'].get(god), ys[0] if ys else None, quasi_fruit.get(civ), leaf_year]
-					quasi[civ] = None if None in parts else max(parts)
-				qs = sorted(y for y in quasi.values() if y)
-				gods = qs[2] if len(qs) >= 3 else None
-				gods_adam = max(qs[0], adam) if qs else None
-				print('  angels %-6s leaves %-6s | steam %4s | quasi %s | gods %4s | with Adam freed by %d: %4s'
-					% (mode, leaves, steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi), gods, adam, gods_adam))
+			for mult in mults:
+				for wait in waits:
+					natural = mythic_year(S, 2, 'myth', share * mult)
+					quasi = {}
+					for civ, ys in ang.items():
+						god = GOD_OF[PATH_OF[civ]]
+						ready = [S['elder'].get(god), ys[0] if ys else None, quasi_fruit.get(civ)]
+						if None in ready:
+							quasi[civ] = None
+							continue
+						chosen = max(ready)   # 古神挑中这位天使、果实也结了：只差叶子
+						got = [x for x in (natural, chosen + wait if wait is not None else None) if x is not None]
+						quasi[civ] = max(chosen, min(got)) if got else None
+					qs = sorted(y for y in quasi.values() if y)
+					gods = qs[2] if len(qs) >= 3 else None
+					print('  angels %-6s mythic x%-4g guarantee %-5s | steam %4s | quasi %s | gods %4s'
+						% (mode, mult, ('-' if wait is None else '%dy' % wait), steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi if quasi[c] or c in ('瓦卢西亚', '卡尔克萨', '福马尔哈特')), gods))
 
 
 if __name__ == '__main__':

@@ -132,24 +132,38 @@ FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person)
 	return FCityHandle();
 }
 
+namespace
+{
+	/** 一座城集市上挂着的：城库里的（不在拍卖会上；bHoldBack 时去掉给晋升留的安抚物）+ 寄卖的（挂的先后） */
+	void BuildListed(const FXWWorld& World, FCityHandle City, bool bHoldBack, TArray<FItemHandle>& Out)
+	{
+		Out.Reset();
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, City, Stock);
+		Stock.Sort();
+		Stock.RemoveAll([&World](FItemHandle H) { return XWCommerce::IsOnAuction(World, H); });   // 挂在拍卖会上的不上集市（L9c T5）
+		if (bHoldBack && HoldBack()) { HoldBack()(World, City, Stock); }
+		Out = MoveTemp(Stock);
+		for (const FConsignment& C : World.Commerce.Consignments)   // 寄卖的（挂的先后，L9c 交易第二轮）
+		{
+			if (C.City == City && IsConsigned(World, C.Item)) { Out.Add(C.Item); }
+		}
+	}
+}
+
 void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
 	if (ListedCache())
 	{
 		if (const TArray<FItemHandle>* Hit = ListedCache()->Find(City)) { Out = *Hit; return; }
 	}
-	Out.Reset();
-	TArray<FItemHandle> Stock;
-	XWItems::GetStoredIn(World, City, Stock);
-	Stock.Sort();
-	Stock.RemoveAll([&World](FItemHandle H) { return XWCommerce::IsOnAuction(World, H); });   // 挂在拍卖会上的不上集市（L9c T5）
-	if (HoldBack()) { HoldBack()(World, City, Stock); }
-	Out = MoveTemp(Stock);
-	for (const FConsignment& C : World.Commerce.Consignments)   // 寄卖的（挂的先后，L9c 交易第二轮）
-	{
-		if (C.City == City && IsConsigned(World, C.Item)) { Out.Add(C.Item); }
-	}
+	BuildListed(World, City, true, Out);
 	if (ListedCache()) { ListedCache()->Add(City, Out); }
+}
+
+void GetListedIgnoringHoldBack(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
+{
+	BuildListed(World, City, false, Out);
 }
 
 bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City)

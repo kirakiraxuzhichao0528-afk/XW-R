@@ -930,7 +930,7 @@ namespace
 		{
 			Out.Reset();
 			TArray<FItemHandle> Listed;
-			XWMarket::GetListed(World, City, Listed);
+			XWMarket::GetListedIgnoringHoldBack(World, City, Listed);   // 只要装备：「给晋升留的」只挪安抚物，不过那一道，装备一件不差（性能，数值统一调 11-13）
 			for (FItemHandle Item : Listed)
 			{
 				const FItemInstance* It = World.Items.Find(Item);
