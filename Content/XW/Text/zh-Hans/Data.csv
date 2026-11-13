@@ -1866,6 +1866,9 @@ WarGoals.Gold.Name,索要钱财
 WarGoals.Person.Name,交出一人
 WarGoals.Site.Name,夺取圣地
 WarGoals.Vassal.Name,迫其称臣
+WarReasons.Hatred.Name,怨恨难消
+WarReasons.KingAim.Name,王者野心
+WarReasons.Prize.Name,争夺宝地
 # 临世的段（2.0 落地 C1-1）
 CourtSegments.Seg.Oracle.Name,神谕
 CourtSegments.Seg.Memorials.Name,内殿执事长呈册

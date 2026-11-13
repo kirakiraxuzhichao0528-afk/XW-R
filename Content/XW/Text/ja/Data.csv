@@ -1599,6 +1599,9 @@ WarGoals.Gold.Name,金品の要求
 WarGoals.Person.Name,人物の引き渡し
 WarGoals.Site.Name,聖地の奪取
 WarGoals.Vassal.Name,臣従の強要
+WarReasons.Hatred.Name,消えぬ恨み
+WarReasons.KingAim.Name,王の野望
+WarReasons.Prize.Name,要地の争奪
 # 临世的段（2.0 落地 C1-1）
 CourtSegments.Seg.Oracle.Name,神託
 CourtSegments.Seg.Memorials.Name,内殿執事長の上奏
