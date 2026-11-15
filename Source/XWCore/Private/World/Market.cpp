@@ -17,6 +17,7 @@
 #include "World/Disasters.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
+#include "World/AppeasementTypes.h"
 #include "World/Network.h"
 #include "World/Pacts.h"
 #include "World/ResourceTypes.h"
@@ -164,6 +165,13 @@ void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out
 void GetListedIgnoringHoldBack(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
 	BuildListed(World, City, false, Out);
+}
+
+bool IsOpenGoods(const FXWWorld& World, FItemHandle Item)
+{
+	const FItemInstance* It = World.Items.Find(Item);
+	const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+	return Def && Def->Category == XWItems::GetAppeasementCategory() && (It->Tier == (uint8)EAppeasementTier::Perfect || It->Tier == (uint8)EAppeasementTier::Mythic);
 }
 
 bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City)
@@ -393,7 +401,8 @@ FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle 
 	if (!B) { return Result(false, TEXT("BadPerson"), TEXT("Command.MarketBadPerson")); }
 	const FCityHandle City = GetListingCity(World, Item);   // 全国集市（L9c 交易第二轮）：东西挂在哪就是哪座城的集市
 	const FCity* C = World.GetCities().Find(City);
-	if (!C || !CanReach(World, Buyer, City)) { return Result(false, TEXT("NoMarket"), TEXT("Command.MarketNoMarket")); }
+	const bool bOpen = C && B->Civilization.IsSet() && C->Civilization.IsSet() && IsOpenGoods(World, Item);   // 完美、神话叶子任何一国都能买（用户 11-15 第 58 问乙）；交战、禁运下面照旧挡
+	if (!C || !(bOpen || CanReach(World, Buyer, City))) { return Result(false, TEXT("NoMarket"), TEXT("Command.MarketNoMarket")); }
 	if (Carries(World, Buyer, Item)) { return Result(false, TEXT("BadPerson"), TEXT("Command.MarketBadPerson")); }   // 不买自己寄卖的
 	TArray<FItemHandle> Listed;
 	GetListed(World, City, Listed);

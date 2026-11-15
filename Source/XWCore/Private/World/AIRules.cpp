@@ -27,7 +27,7 @@ namespace
 		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),
 		TEXT("MaxExplorers"), TEXT("ExploreMaxDistance"), TEXT("TreasureMapStockCap"), TEXT("AppeasementStockCap"), TEXT("AppeasementGearCap"), TEXT("CraftPromoteReserve"), TEXT("HillExploreMinDivinity"), TEXT("BlueprintCopyStock"),
 		TEXT("TradeNeedSelfPromote"), TEXT("TradeNeedCarePerPoint"), TEXT("TradeCareLine"), TEXT("TradeNeedCivPromote"), TEXT("TradeNeedGearMax"), TEXT("TradeNeedCraftLack"), TEXT("TradeNeedLuxuryPerSerenity"), TEXT("TradeNeedLikerShare"), TEXT("TradeNeedBlueprintPerGrade"), TEXT("TradeNeedHoard"), TEXT("TradeLuxuryKeep"), TEXT("TradeBidGoldShare"),   // 交易与拍卖（L9c）
-		TEXT("MaxPreachers"), TEXT("PreachMaxDistance"), TEXT("AngelMovePerYear"),
+		TEXT("MaxPreachers"), TEXT("PreachMaxDistance"),
 		TEXT("MaxTrialTeams"), TEXT("TrialMaxDistance"), TEXT("TrialMinSuccessRate"), TEXT("TrialMaxLossStreak"), TEXT("EquipmentStockSurplus"),
 		TEXT("ExpeditionSizeTier1"), TEXT("ExpeditionSizeTier2"), TEXT("ExpeditionSizeTier3"), TEXT("EnemyGroupRange"),
 		TEXT("MaxRescuers"), TEXT("RescueMaxDistance"),

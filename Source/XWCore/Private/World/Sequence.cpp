@@ -413,6 +413,19 @@ FName FreeWonderIn(const FXWWorld& World, FCityHandle City, FName Pathway)
 	return NAME_None;
 }
 
+FName FreeWonderOfCiv(const FXWWorld& World, FCivilizationHandle Civ, FName Pathway)
+{
+	if (!Civ.IsSet()) { return NAME_None; }
+	for (const FWonderDef& Def : XWWonder::GetAll())   // 表序：确定
+	{
+		if (Def.Pathway != Pathway) { continue; }
+		const FCity* Owner = World.GetCities().Find(XWWonder::GetOwnerCity(World, Def.Id));
+		if (!Owner || Owner->Civilization != Civ) { continue; }
+		if (!GetWonderAngel(World, Def.Id).IsSet()) { return Def.Id; }
+	}
+	return NAME_None;
+}
+
 FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill)
 {
 	FPersonHandle Found;
@@ -493,8 +506,8 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		}
 		break;
 	}
-	case ESequencePromoteNeed::Wonder:   // 天使（6c）：就在这座城有一座本途径、没人绑的构筑神迹
-		if (FreeWonderIn(World, CityHandle, Pathway).IsNone()) { return EBreakthroughResult::NoWonder; }
+	case ESequencePromoteNeed::Wonder:   // 天使（6c）：本国有一座本途径、没人绑的构筑神迹（哪座城都行；用户 11-15 第 55 问甲，原来要住在那座城）
+		if (FreeWonderOfCiv(World, Person->Civilization, Pathway).IsNone()) { return EBreakthroughResult::NoWonder; }
 		break;
 	default:
 		break;
@@ -636,9 +649,9 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 
 	// 主教（3c-2c）：神赐术式放进神赐槽（构筑槽之后那一格），受封于主信的神；信徒、司祭只得序列、理性容量和四维加值
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (Target == ESequenceRank::Angel)   // 天使（6c）：绑这座城里那座本途径、没人绑的构筑神迹
+	if (Target == ESequenceRank::Angel)   // 天使（6c）：绑本国表序第一座本途径、没人绑的构筑神迹（用户 11-15 第 55 问甲）
 	{
-		const FName Wonder = FreeWonderIn(World, CityHandle, World.GetPathwayOf(Handle));
+		const FName Wonder = FreeWonderOfCiv(World, Person->Civilization, World.GetPathwayOf(Handle));
 		Person->BoundWonder = Wonder;
 		if (const FMutationDef* Mutation = XWMutation::Find(World.GetPathwayOf(Handle)))   // 异化（6d）：身上长出本途径那一种
 		{

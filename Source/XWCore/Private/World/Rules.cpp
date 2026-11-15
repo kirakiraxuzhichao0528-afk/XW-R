@@ -503,7 +503,7 @@ namespace
 	bool OrderWonderForAngel(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
 	{
 		if (Obs.WonderSites.Num() == 0) { return false; }
-		TArray<FCityHandle> OwnCities;   // 本国别的城里有这条途径没人绑的神迹：主教搬过去（MoveBishopsToWonders），不另造（数值统一调，用户 11-13 定）
+		TArray<FCityHandle> OwnCities;   // 本国别的城里有这条途径没人绑的神迹就不另造：本国有一座就能升（用户 11-15 第 55 问甲）
 		World.GetCities().GetCitiesOf(City.Civilization, OwnCities);
 		for (FPersonHandle P : City.Citizens)   // 市民表序：确定
 		{
@@ -511,7 +511,7 @@ namespace
 			if (!Who || Who->Rank != ESequenceRank::Bishop) { continue; }
 			if (XWSequence::CanPromote(World, P, Obs.City, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder) { continue; }
 			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("QuotaFull"), City.Civilization.Index); continue; }
-			if (OwnCities.ContainsByPredicate([&World, P](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, World.GetPathwayOf(P)).IsNone(); })) { continue; }   // 本国有，搬过去
+			if (OwnCities.ContainsByPredicate([&World, P](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, World.GetPathwayOf(P)).IsNone(); })) { continue; }   // 本国有，不另造
 			const FName Pathway = World.GetPathwayOf(P);
 			const FPlacementParts* Best = nullptr;
 			const FWonderDef* BestDef = nullptr;
@@ -534,7 +534,7 @@ namespace
 			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.WonderForAngel"), TEXT("Wonder"), FText::FromString(BestDef->DisplayName), TEXT("Person"), FText::FromString(Who->Name)));
 			return true;
 		}
-		// 本国别的城有只差神迹的主教、本国哪座城都没有本途径没人绑的神迹、也没有哪座城正在造本途径的：这座城放得下就造，主教之后搬过来
+		// 本国别的城有只差神迹的主教、本国哪座城都没有本途径没人绑的神迹、也没有哪座城正在造本途径的：这座城放得下就造（本国有一座就能升，用户 11-15 第 55 问甲）
 		// （「本国一座都没有，才去造新的」，用户 11-13；原来只在主教住的城造，那座城常放不下剩下那座，aq 长跑一座都没造成）
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
 		if (!Civ) { return false; }
@@ -574,118 +574,6 @@ namespace
 			return true;
 		}
 		return false;
-	}
-
-	/**
-	 * 这个人从本城往那座城，出城站哪一格走得到（用户 11-15 第 42 问甲：走不到的城跳过，不再出城空转）：本城周围一格每一格各用现有寻路
-	 * 往那座城的市中心找路（别的市中心、不让进的领土照旧绕开；不看格上站着的人，那只挡一时），由近到远排；城建在断崖边时，
-	 * 市中心两边都连着、出城那一格却只在一边，所以按出城的格算。同一回合（每年一次）按国、两城、会不会攀岩缓存，下一年重算
-	 */
-	const TArray<int32>& ExitTilesTowards(const FXWWorld& World, FPersonHandle H, const FCity& From, const FCity& To)
-	{
-		struct FCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FString, TArray<int32>> Known; };
-		static FCache Cache;
-		if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn()) { Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Known.Reset(); }
-		static const TArray<int32> None;
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P) { return None; }
-		const FMovementCostParams Move = World.GetMovementParamsFor(H);
-		const FString Key = FString::Printf(TEXT("%d.%d.%d.%d.%d"), P->Civilization.Index, From.CenterTile, To.CenterTile, Move.bClimbing ? 1 : 0, Move.bFlying ? 1 : 0);
-		if (const TArray<int32>* Found = Cache.Known.Find(Key)) { return *Found; }
-		TArray<int32> Around;
-		World.GetGrid().GetNeighbors(From.CenterTile, Around);
-		Around.Sort([&World, &To](int32 A, int32 B)
-		{
-			const int32 DA = World.GetGrid().GetDistance(A, To.CenterTile), DB = World.GetGrid().GetDistance(B, To.CenterTile);
-			return DA != DB ? DA < DB : A < B;
-		});
-		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
-		const int32 Goal = To.CenterTile;
-		TArray<int32> Exits;
-		for (int32 Exit : Around)
-		{
-			if (!XWMovement::IsStandable(World.GetMap(), Exit, Move) || !XWDiplomacy::MayEnterTerritory(World, H, Exit)) { continue; }
-			FPathRequest Request;
-			Request.StartTile = Exit;
-			Request.GoalTile = Goal;
-			Request.CostParams = Move;
-			Request.IsBlocked.BindLambda([&World, H, Goal](int32 Tile)
-			{
-				if (Tile != Goal && World.IsCityCenter(Tile)) { return true; }
-				return !XWDiplomacy::MayEnterTerritory(World, H, Tile);
-			});
-			if (Pathfinder.FindPath(Request).bSuccess) { Exits.Add(Exit); }
-		}
-		return Cache.Known.Add(Key, MoveTemp(Exits));
-	}
-
-	/**
-	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定；11-15 第 41、42 问甲补三条）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
-	 * 理性、神性已到天使门槛的先挑；搬去本国有这种神迹、还没有主教正搬去、从本城周围某一格出城有陆路（`ExitTilesTowards`）的城，由近到远试，从走得到的那一格出城；这会儿被人挡住的留在城里、试下一座（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
-	 * 本国一座这种神迹都没有，才由城主「只差神迹就造」（OrderWonderForAngel）。玩家的国不跑
-	 */
-	void MoveBishopsToWonders(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
-	{
-		if (!XWAging::IsNewYear(World) || World.IsPlayerControlled(CivHandle)) { return; }
-		const int32 Max = FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("AngelMovePerYear")));
-		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-		if (Max <= 0 || !Civ) { return; }
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(CivHandle, Cities);
-		TSet<FCityHandle> Heading;   // 已经有主教正搬去的城
-		for (FPersonHandle H : Civ->People)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			const FErrand* E = P && P->Rank == ESequenceRank::Bishop ? XWErrands::FindActiveOf(World, H) : nullptr;
-			if (E && E->Kind == FName(TEXT("Relocate"))) { Heading.Add(E->Target.AsCity()); }
-		}
-		const FPersonHandle King = World.GetRulerOf(CivHandle);
-		// 先挑够格的（用户 11-15 第 41 问甲）：理性容量加上晋升要吃的叶子凝固的理性、手上神性，都已到天使门槛；同档按名单序
-		const float Threshold = GetDivinityThreshold(ESequenceRank::Angel);
-		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Bishop);
-		const float LeafReason = Cost ? Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) : 0.0f;
-		TArray<FPersonHandle> Order;
-		for (int32 Pass = 0; Pass < 2; ++Pass)
-		{
-			for (FPersonHandle H : Civ->People)
-			{
-				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || P->Rank != ESequenceRank::Bishop) { continue; }
-				const bool bReady = P->ReasonCapacity + LeafReason >= Threshold && P->GetHeldDivinity() >= Threshold;
-				if (bReady == (Pass == 0)) { Order.Add(H); }
-			}
-		}
-		int32 Moved = 0;
-		for (FPersonHandle H : Order)
-		{
-			if (Moved >= Max) { break; }
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			const FCityHandle Here = World.GetCities().GetCityOf(H);
-			const FCity* HereCity = World.GetCities().Find(Here);
-			if (!P || P->Rank != ESequenceRank::Bishop || P->IsMonster() || !P->IsStanding() || !HereCity || H == King || H == XWGovernor::GetGovernor(World, *HereCity) || XWErrands::FindActiveOf(World, H)) { continue; }
-			const FName Pathway = World.GetPathwayOf(H);
-			if (XWSequence::CanPromote(World, H, Here, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
-			TArray<TPair<int32, FCityHandle>> Targets;   // 由近到远挨个试（用户 11-15 第 41 问甲）；陆路走不到的跳过、不出城（第 42 问甲）
-			for (FCityHandle C : Cities)   // 注册表序：一样近取先登记的（稳定排序）
-			{
-				const FCity* To = World.GetCities().Find(C);
-				if (!To || C == Here || Heading.Contains(C) || XWSequence::FreeWonderIn(World, C, Pathway).IsNone()) { continue; }
-				Targets.Add({ World.GetGrid().GetDistance(HereCity->CenterTile, To->CenterTile), C });
-			}
-			Targets.StableSort([](const TPair<int32, FCityHandle>& A, const TPair<int32, FCityHandle>& B) { return A.Key < B.Key; });
-			for (const TPair<int32, FCityHandle>& T : Targets)
-			{
-				const FCity* To = World.GetCities().Find(T.Value);
-				const TArray<int32>& Exits = To ? ExitTilesTowards(World, H, *HereCity, *To) : TArray<int32>();
-				if (Exits.Num() == 0) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Unreachable"), CivHandle.Index); continue; }   // 出城哪一格都走不到：不出城
-				const int32* Exit = Exits.FindByPredicate([&World, H](int32 Tile) { return World.CanLeaveCity(H, Tile) == ECityPassResult::Ok; });   // 那一格现在站得下（一格一人）
-				if (!Exit || !XWRelocation::SendTo(World, H, T.Value, *Exit)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Blocked"), CivHandle.Index); continue; }   // 走得到，但出城的格或路上这会儿被人占着：留在城里，试下一座
-				Heading.Add(T.Value);
-				++Moved;
-				XWDiag::Count(TEXT("AngelWonder"), TEXT("Moved"), CivHandle.Index);
-				break;
-			}
-		}
 	}
 
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
@@ -1013,6 +901,15 @@ namespace
 		if (!City) { return; }
 		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City->Civilization, InOut);
 		InOut.RemoveAll([&Reserved](FItemHandle H) { return Reserved.Contains(H); });
+		// 首都库里合本国途径的完美、神话叶子留着不挂（本国的天使晋升、准神容纳从首都库直接拿；不合本途径的挂出来，任何一国都能买；用户 11-15 第 58 问乙）
+		const FCivilization* Civ = City->bIsCapital ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		if (!Civ || Civ->Pathway.IsNone()) { return; }
+		const FName Pathway = Civ->Pathway;
+		InOut.RemoveAll([&World, &Pathway](FItemHandle H)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			return It && XWMarket::IsOpenGoods(World, H) && XWSequence::FitsPathway(Pathway, It->DefId);
+		});
 	}
 	struct FMarketHoldBackHook { FMarketHoldBackHook() { XWMarket::SetHoldBack(&HoldBackForPromotion); } } GMarketHoldBackHook;
 
@@ -5501,8 +5398,16 @@ namespace
 			const FPersonHandle Probe = Civ->People[0];
 			TArray<FCityHandle> Markets;
 			XWMarket::GetMarketsFor(World, Probe, Markets);
-			for (FCityHandle Market : Markets)
+			const int32 Reachable = Markets.Num();
+			if (XWAging::IsNewYear(World))   // 别国集市上的完美、神话叶子每年年头看一次（任何一国都能买，用户 11-15 第 58 问乙；耗时：一国一年一次）
 			{
+				TArray<FCityHandle> All;
+				World.GetCities().GetAllCities(All);   // 注册表序：确定
+				for (FCityHandle C : All) { if (!Markets.Contains(C)) { Markets.Add(C); } }
+			}
+			for (int32 MI = 0; MI < Markets.Num(); ++MI)
+			{
+				const FCityHandle Market = Markets[MI];
 				const FCity* M = World.GetCities().Find(Market);
 				if (!M) { continue; }
 				TArray<FItemHandle> Listed;
@@ -5512,6 +5417,7 @@ namespace
 					const FItemInstance* It = World.Items.Find(Item);
 					const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 					if (!Def || Def->Category != XWItems::GetAppeasementCategory()) { continue; }
+					if (MI >= Reachable && !XWMarket::IsOpenGoods(World, Item)) { continue; }   // 够不着的集市只看对所有国开放的那两档
 					const float Price = XWMarket::GetPrice(World, Market, Item, Probe);
 					FDealItem D;
 					D.Kind = (uint8)EDealItemKind::Item;
@@ -5664,12 +5570,97 @@ namespace
 		}
 	}
 
+	/**
+	 * 替被挑中的天使买容纳叶子（数值统一调，用户 11-15 第 57 问甲）：每年年头一次、每国。本国被神挑中的天使容纳只卡在叶子时，
+	 * 王用国库替他买还缺的那几件（晋升表天使那一行：神话 2 件、种类不同、首项属性对本途径；身上带的与首都库里已有的、合用的种类先算上），
+	 * 所有集市（本国、同盟、开放边界，加上完美与神话叶子任何一国都能买）里从便宜的买起，买到进首都库；国库不够这一年先不买；没有王不买
+	 */
+	void BuyContainLeaves(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		if (!XWAging::IsNewYear(World) || World.IsPlayerControlled(CivHandle)) { return; }
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
+		if (!King.IsSet() || !Capital.IsSet() || !Cost) { return; }
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);   // 登记序：确定
+		for (FGodHandle G : Gods)
+		{
+			const FPersonHandle Angel = XWSequence::GetChosenOf(World, G);
+			const FPerson* A = World.GetEntities().FindPerson(Angel);
+			if (!A || A->Civilization != CivHandle || XWSequence::CanContain(World, Angel) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			const FName Pathway = World.GetPathwayOf(Angel);
+			if (Pathway.IsNone()) { continue; }
+			auto Fits = [&World, &Pathway, Cost](FItemHandle I, FName* OutKind)
+			{
+				const FItemInstance* It = World.Items.Find(I);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (!Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, *Cost, *It)) { return false; }
+				if (OutKind) { *OutKind = It->DefId; }
+				return true;
+			};
+			TSet<FName> Have;   // 已经凑得到的种类
+			TArray<FItemHandle> Own;
+			XWItems::GetHeldBy(World, Angel, Own);
+			TArray<FItemHandle> Stored;
+			XWItems::GetStoredIn(World, Capital, Stored);
+			Own.Append(Stored);
+			for (FItemHandle I : Own) { FName Kind; if (Fits(I, &Kind)) { Have.Add(Kind); } }
+			int32 Need = Cost->Count - Have.Num();
+			if (Need <= 0) { continue; }
+			struct FOffer { FItemHandle Item; float Price; FName Kind; };
+			TArray<FOffer> Offers;
+			TArray<FCityHandle> All;
+			World.GetCities().GetAllCities(All);   // 注册表序：确定
+			for (FCityHandle Market : All)
+			{
+				TArray<FItemHandle> Listed;
+				XWMarket::GetListed(World, Market, Listed);
+				for (FItemHandle I : Listed)
+				{
+					FName Kind;
+					if (!Fits(I, &Kind) || Have.Contains(Kind)) { continue; }
+					const float Price = XWMarket::GetPrice(World, Market, I, King);
+					if (Price >= 0.0f) { Offers.Add({ I, Price, Kind }); }
+				}
+			}
+			if (Offers.Num() == 0) { XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainNoOffer"), CivHandle.Index); continue; }
+			Offers.StableSort([](const FOffer& X, const FOffer& Y) { return X.Price < Y.Price; });
+			for (const FOffer& O : Offers)
+			{
+				if (Need <= 0) { break; }
+				if (Have.Contains(O.Kind)) { continue; }
+				const FCommandResult Check = XWMarket::CheckBuy(World, King, O.Item, true);
+				if (!Check.bOk)
+				{
+					if (Check.Code == TEXT("NotEnoughGold")) { XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainNoGold"), CivHandle.Index); break; }
+					continue;
+				}
+				FXWCommand C;
+				C.Verb = ECommandVerb::MarketBuy;
+				C.Issuer = King;
+				C.Item = O.Item;
+				C.Slot = 1;   // 国库出钱，买到进首都库
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.BuyContainLeaf"), TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Person"), FText::FromString(A->Name), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
+				if (IssueOne(World, Stats, C))
+				{
+					Have.Add(O.Kind);
+					--Need;
+					XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainBought"), CivHandle.Index);
+				}
+				A = World.GetEntities().FindPerson(Angel);
+				if (!A) { break; }
+			}
+		}
+	}
+
 	/** 派人树的叶子「交易」（L9c T4、T5）：集市买晋升用的；年头交拍品；开拍那回合出价 */
 	void TradeTurn(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const XWMarket::FListedCacheScope ListedCache;   // 集市清单每城只算一次（L9c 地图 M4）
 		const XWTastes::FNeedCacheScope NeedCache;   // 估价时「本国有没有人用得上」每件只算一次（性能，L9c 货物流通收拢）
 		BuyForPromotion(World, CivHandle, Stats);
+		BuyContainLeaves(World, CivHandle, Stats);   // 替被挑中的天使买容纳叶子（一年一次，用户 11-15 第 57 问甲）
 		if (XWAging::IsNewYear(World)) { BuyLovedLuxury(World, CivHandle, Stats); }
 		TArray<FPersonHandle> Joiners;
 		GetAuctionJoiners(World, CivHandle, Joiners);
@@ -5706,7 +5697,6 @@ namespace
 			Add(TEXT("ExploreSites"), &ExploreInitiative, TEXT("AITree.Dispatch.ExploreSites"));
 			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("AITree.Dispatch.Specialist"));
 			Add(TEXT("ReturnAppeasement"), &ReturnAppeasement, TEXT("AITree.Dispatch.ReturnAppeasement"));
-			Add(TEXT("AngelMove"), &MoveBishopsToWonders, TEXT("AITree.Dispatch.AngelMove"));   // 主教搬到有神迹的城（数值统一调，用户 11-13 定）
 			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
 			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
 			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));

@@ -204,6 +204,8 @@ namespace XWSequence
 
 	/** 这座城里一座本途径、没有天使绑着的构筑神迹（表序第一座）；没有返回 NAME_None（天使晋升要它，6c） */
 	XWCORE_API FName FreeWonderIn(const FXWWorld& World, FCityHandle City, FName Pathway);
+	/** 这一国（任何一座城）本途径、没人绑的构筑神迹，表序第一座；没有返回 None（天使晋升，用户 11-15 第 55 问甲） */
+	XWCORE_API FName FreeWonderOfCiv(const FXWWorld& World, FCivilizationHandle Civ, FName Pathway);
 
 	/**
 	 * 吃安抚物晋升能不能做（重做落地 3c / 3c-2c）。现在开放到主教；天使、准神挂到第 6 步以后（报 NotOpenYet）。

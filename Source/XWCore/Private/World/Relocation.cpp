@@ -265,34 +265,4 @@ void TickTurn(FXWWorld& World)
 	if (XWAging::IsNewYear(World)) { Dispatch(World, Incoming); }
 }
 
-bool SendTo(FXWWorld& World, FPersonHandle H, FCityHandle To, int32 ExitTile)
-{
-	const FCity* Target = World.GetCities().Find(To);
-	const FCityHandle From = World.GetCities().GetCityOf(H);
-	if (!Target || !From.IsSet() || From == To || XWErrands::FindActiveOf(World, H)) { return false; }
-	if (World.LeaveCity(H, ExitTile) != ECityPassResult::Ok) { return false; }
-	Target = World.GetCities().Find(To);
-	if (!Target || !GoNextTo(World, H, *Target)) { World.EnterCity(H); return false; }
-	const int32 Goal = World.GetEntities().FindPerson(H)->MoveGoal;
-	const FMovePlan Plan = Goal != INDEX_NONE ? XWMoveOrders::Plan(World, H, Goal) : FMovePlan();
-	FErrandOrder Order;
-	Order.Kind = RelocateKind;
-	Order.Issuer = FNetNode::Of(H);
-	Order.Leader = H;
-	Order.Target = FNetNode::Of(To);
-	Order.TargetTile = Target->CenterTile;
-	Order.Turns = FMath::Max(1, Plan.Turns) + 2;
-	if (XWErrands::Start(World, Order) == INDEX_NONE)
-	{
-		if (FPerson* Back = World.GetEntities().FindPerson(H)) { Back->MoveGoal = INDEX_NONE; }
-		World.EnterCity(H);
-		return false;
-	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s relocates to %s"), *World.GetEntities().FindPerson(H)->Name, *Target->Name);
-	if (TryArrive(World, H, *Target))
-	{
-		if (const FErrand* E = XWErrands::FindActiveOf(World, H); E && E->Kind == RelocateKind) { XWErrands::Finish(World, E->Id, true); }
-	}
-	return true;
-}
 }

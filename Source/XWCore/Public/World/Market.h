@@ -59,6 +59,8 @@ namespace XWMarket
 	XWCORE_API FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person);
 	/** 他能不能在这座城的集市买（全国集市：本国、同盟、对方开放了边界的不用走过去；别的外国人要站在那里） */
 	XWCORE_API bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City);
+	/** 这件货单独对所有国开放（完美、神话两档理性之叶；不看边界与同盟，外国人照常加价，交战、禁运照旧买不了；用户 11-15 第 58 问乙） */
+	XWCORE_API bool IsOpenGoods(const FXWWorld& World, FItemHandle Item);
 	/** 他能买的集市（城登记序：本国的、同盟与开放边界那几国的、他站着的那一座） */
 	XWCORE_API void GetMarketsFor(const FXWWorld& World, FPersonHandle Buyer, TArray<FCityHandle>& Out);
 	/** 这件挂在哪座城的集市（城库里的就是那座；寄卖的是寄卖的那座）；没挂返回空 */
