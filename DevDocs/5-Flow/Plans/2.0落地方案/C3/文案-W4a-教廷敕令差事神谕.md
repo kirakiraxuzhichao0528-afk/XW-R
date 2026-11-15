@@ -352,3 +352,20 @@ zh-Hans 里「封君」共 12 处。
 | `Edicts.MoveFief.Desc`、`Policies.Policy.Teach.Assimilate.Description`、`InstitutionDuties.Duty.Impeach.Desc` | 已在第一节，新值跟着改成「领主」 |
 | `Command.EdictNoPeerage`、`Command.EdictCannotMoveFief` | 在 [W2](文案-W2-点不了的原因.md) 的表里，新值跟着改成「领主」 |
 | `ModifierEffects.FiefSkimPct.Name`「封君多拿」 | 在 [W4b](文案-W4b-楼效果资源神迹星.md) 的表里，新值跟着改成「领主额外分成」 |
+
+## 七、写百科查出的 5 处（主会话 11-15 转定）
+
+写百科 1 时对文字表查出的叫法不一，主会话 11-15 定。「薪俸」统一成「俸禄」，和发俸、欠俸、罚俸对得上（术语表已是「俸禄」）。
+
+| 表 | 键 | 旧 | 新 | 依据 |
+| --- | --- | --- | --- | --- |
+| Web | `Web.Report.Orders` | 谕令进展 | 敕令进展 | 「谕令」是旧叫法，现行术语是敕令 |
+| Data | `CaseKinds.Case.Court.Name` | 朝局 | 教廷 | 朝廷已改教廷（第五节） |
+| Core | `Obedience.Reason.Unpaid` | 欠我的薪俸迟迟未发 | 欠我的俸禄迟迟未发 | 薪俸 → 俸禄 |
+| Data | `ModifierEffects.SalaryPct.Name` | 薪俸 | 俸禄 | 薪俸 → 俸禄 |
+| Web | `Web.Edict.Pressure` | （缺键，谕令单的施压钮没有字） | 施压 | 新加键；`edicts.mjs` 已在读 |
+
+| 其余 2 处 | 去向 |
+| --- | --- |
+| `Command.EdictNoSalary` | 在 [W2](文案-W2-点不了的原因.md) 2.3 的表里，新值的「薪俸」跟着改成「俸禄」 |
+| `Demo.SaveBeforeStart` | 在 [W1](文案-W1-钮与状态.md) 的表里，新值改成「需要：选好首都并建城」（建首都时亚当当场生下第一人，不另等） |
