@@ -322,11 +322,11 @@ def angel_gates(S, civ, q, share, move, slot=5, horizon=700, wonder_extra=0):
 	return years
 
 
-def gods_of(S, q, share, move, line=150000, fruit_scale=1.0, leaf_wait=10, yog_line=None, wonder_extra=0, horizon=700):
+def gods_of(S, q, share, move, line=150000, fruit_scale=1.0, leaf_wait=10, yog_line=None, wonder_extra=0, horizon=700, myth_mult=3.0):
 	"""每条途径准神的四个关口与年份、犹格失智、众神"""
 	yog = cross_year(S['pool'], yog_line or line)
 	quasi_fruit = {c: first_year(S['stars'].get(c, {}), lambda v: v >= 70) for c in BIG}
-	natural = mythic_year(S, 2, 'myth', 0.05 * 3)
+	natural = mythic_year(S, 2, 'myth', 0.05 * myth_mult)
 	rows = {}
 	for civ in BIG:
 		god = GOD_OF[PATH_OF[civ]]
@@ -417,11 +417,15 @@ def gates(argv):
 		('leaves free + all qualify', dict(share=1.0, q=0.45), {}),
 		('leaves free + all qualify + line 100k', dict(share=1.0, q=0.45), dict(line=100000)),
 		('leaves free + all qualify + wonder + line 100k', dict(share=1.0, q=0.45, wonder_extra=1), dict(line=100000)),
+		('Q52+53: no moving, guarantee 5y, line 100k', dict(move=0), dict(leaf_wait=5, line=100000)),
+		('  + leaves output x1.5', dict(move=0, share_mult=1.5), dict(leaf_wait=5, line=100000, myth_mult=4.5)),
+		('  + leaves output x2', dict(move=0, share_mult=2.0), dict(leaf_wait=5, line=100000, myth_mult=6.0)),
+		('  + leaves output x3', dict(move=0, share_mult=3.0), dict(leaf_wait=5, line=100000, myth_mult=9.0)),
 	]
 	for name, ak, gk in cases:
 		out = []
 		for seed, S in sorted(seeds.items()):
-			q, share, mv = ak.get('q', Q), ak.get('share', SHARE), ak.get('move', MOVE)
+			q, share, mv = ak.get('q', Q), ak.get('share', SHARE) * ak.get('share_mult', 1.0), ak.get('move', MOVE)
 			we = ak.get('wonder_extra', 0)
 			st = steam_of(S, q, share, mv, wonder_extra=we)
 			rows, yog, third, gods = gods_of(S, q, share, mv, wonder_extra=we, **gk)
