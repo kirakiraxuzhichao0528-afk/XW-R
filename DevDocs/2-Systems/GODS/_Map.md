@@ -20,6 +20,7 @@ flowchart LR
   YOG_Faith -.-> X_ECON
   YOG_Faith --> YOG_Gaze
   YOG_Oracles -.-> X_STORY
+  YOG_OuterGods -.-> X_STORY
   X_COURT(("COURT"))
   X_ECON(("ECON"))
   X_SOCIETY(("SOCIETY"))

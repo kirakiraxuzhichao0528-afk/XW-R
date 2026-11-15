@@ -14,6 +14,7 @@ flowchart LR
   X_GODS -.-> BASE_Story
   X_GROWTH -.-> BASE_Story
   X_GODS -.-> BASE_Story
+  X_GODS -.-> BASE_Story
   X_GODS(("GODS"))
   X_GROWTH(("GROWTH"))
   X_SOCIETY(("SOCIETY"))
