@@ -208,7 +208,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Classical",
-			"cost": 2100,
+			"cost": 1470,
 			"prerequisites": [
 				"Star.TitanWall"
 			],
@@ -229,7 +229,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 3500,
+			"cost": 2450,
 			"prerequisites": [
 				"Star.ThousandOath"
 			],
@@ -250,7 +250,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 4200,
+			"cost": 2940,
 			"prerequisites": [
 				"Star.Gunpowder"
 			],
@@ -271,7 +271,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 4900,
+			"cost": 3430,
 			"prerequisites": [
 				"Star.Printing"
 			],
@@ -292,7 +292,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 5600,
+			"cost": 3920,
 			"prerequisites": [
 				"Star.SteamEngine"
 			],
@@ -309,7 +309,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 6300,
+			"cost": 4410,
 			"prerequisites": [
 				"Star.Railway"
 			],
@@ -326,7 +326,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Forbidden",
-			"cost": 7000,
+			"cost": 4900,
 			"prerequisites": [
 				"Star.JointStock"
 			],
@@ -343,7 +343,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Forbidden",
-			"cost": 7700,
+			"cost": 5390,
 			"prerequisites": [
 				"Star.ForbiddenTome"
 			],
@@ -355,7 +355,7 @@
 			"tree": "Technology",
 			"kind": "Trunk",
 			"era": "Forbidden",
-			"cost": 8400,
+			"cost": 5880,
 			"prerequisites": [
 				"Star.Godforge"
 			],
@@ -534,7 +534,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 2800,
+			"cost": 1960,
 			"prerequisites": [
 				"Star.Inst.Ministries"
 			],
@@ -551,7 +551,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 3500,
+			"cost": 2450,
 			"prerequisites": [
 				"Star.Inst.Works"
 			],
@@ -568,7 +568,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 4200,
+			"cost": 2940,
 			"prerequisites": [
 				"Star.Inst.Justice"
 			],
@@ -585,7 +585,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 4900,
+			"cost": 3430,
 			"prerequisites": [
 				"Star.Inst.Audit"
 			],
@@ -602,7 +602,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Steam",
-			"cost": 5600,
+			"cost": 3920,
 			"prerequisites": [
 				"Star.Inst.SecretGuard"
 			],
@@ -619,7 +619,7 @@
 			"tree": "Civic",
 			"kind": "Trunk",
 			"era": "Gods",
-			"cost": 8400,
+			"cost": 5880,
 			"prerequisites": [
 				"Star.Inst.PrivyCouncil"
 			],

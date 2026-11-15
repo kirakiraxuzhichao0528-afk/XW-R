@@ -72,7 +72,8 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 		const bool bWater = XWMovement::StopsOnEnter(World.GetMap().GetTile(To), Move);   // 航海不停（2.0 落地 B2）
 		const bool bZoc = bZocApplies && IsInHostileZoneOfControl(World, To, *P);   // 含登记的来源（哨堡，L2a-5b）
 		if (bZoc && Out.ZocStop == INDEX_NONE) { Out.ZocStop = I; }
-		if (bWater || bZoc) { Left = 0.0f; }
+		const bool bClimb = XWMovement::IsClimbStep(World.GetMap(), From, To, Move);   // 攀岩同样用光这回合的移动力（同寻路与 `MovePersonToInternal`，L2a-3）；漏了的话停脚点算到断崖那头，一走就失败、前往令被清掉，人卡在原地（11-15 主教搬家）
+		if (bWater || bZoc || bClimb) { Left = 0.0f; }
 	}
 	Out.Turns = Turn;
 	Out.bOk = true;

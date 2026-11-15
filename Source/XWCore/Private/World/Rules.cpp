@@ -69,6 +69,7 @@
 #include "World/AppeasementTypes.h"
 #include "World/Crafting.h"
 #include "World/SequencePromotion.h"
+#include "World/AppeasementRoll.h"
 #include "World/SignatureSkills.h"
 #include "World/NeutralSkillPool.h"
 #include "World/Sequence.h"
@@ -576,8 +577,8 @@ namespace
 	}
 
 	/**
-	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
-	 * 搬去本国离他最近、有这种神迹、还没有主教正搬去的那座城（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
+	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定；11-15 第 41 问甲补两条）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
+	 * 理性、神性已到天使门槛的先挑；搬去本国有这种神迹、还没有主教正搬去的城，由近到远试，走不到的试下一座（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
 	 * 本国一座这种神迹都没有，才由城主「只差神迹就造」（OrderWonderForAngel）。玩家的国不跑
 	 */
 	void MoveBishopsToWonders(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -596,8 +597,23 @@ namespace
 			if (E && E->Kind == FName(TEXT("Relocate"))) { Heading.Add(E->Target.AsCity()); }
 		}
 		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		// 先挑够格的（用户 11-15 第 41 问甲）：理性容量加上晋升要吃的叶子凝固的理性、手上神性，都已到天使门槛；同档按名单序
+		const float Threshold = GetDivinityThreshold(ESequenceRank::Angel);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Bishop);
+		const float LeafReason = Cost ? Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) : 0.0f;
+		TArray<FPersonHandle> Order;
+		for (int32 Pass = 0; Pass < 2; ++Pass)
+		{
+			for (FPersonHandle H : Civ->People)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->Rank != ESequenceRank::Bishop) { continue; }
+				const bool bReady = P->ReasonCapacity + LeafReason >= Threshold && P->GetHeldDivinity() >= Threshold;
+				if (bReady == (Pass == 0)) { Order.Add(H); }
+			}
+		}
 		int32 Moved = 0;
-		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 名单序：确定
+		for (FPersonHandle H : Order)
 		{
 			if (Moved >= Max) { break; }
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -606,21 +622,21 @@ namespace
 			if (!P || P->Rank != ESequenceRank::Bishop || P->IsMonster() || !P->IsStanding() || !HereCity || H == King || H == XWGovernor::GetGovernor(World, *HereCity) || XWErrands::FindActiveOf(World, H)) { continue; }
 			const FName Pathway = World.GetPathwayOf(H);
 			if (XWSequence::CanPromote(World, H, Here, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
-			FCityHandle Best;
-			int32 BestDist = MAX_int32;
-			for (FCityHandle C : Cities)   // 注册表序：一样近取先登记的
+			TArray<TPair<int32, FCityHandle>> Targets;   // 由近到远挨个试，走不到（隔着水、断崖，或路上站满了人）就试下一座（用户 11-15 第 41 问甲）
+			for (FCityHandle C : Cities)   // 注册表序：一样近取先登记的（稳定排序）
 			{
 				const FCity* To = World.GetCities().Find(C);
 				if (!To || C == Here || Heading.Contains(C) || XWSequence::FreeWonderIn(World, C, Pathway).IsNone()) { continue; }
-				const int32 D = World.GetGrid().GetDistance(HereCity->CenterTile, To->CenterTile);
-				if (D < BestDist) { Best = C; BestDist = D; }
+				Targets.Add({ World.GetGrid().GetDistance(HereCity->CenterTile, To->CenterTile), C });
 			}
-			if (!Best.IsSet()) { continue; }
-			if (XWRelocation::SendTo(World, H, Best))
+			Targets.StableSort([](const TPair<int32, FCityHandle>& A, const TPair<int32, FCityHandle>& B) { return A.Key < B.Key; });
+			for (const TPair<int32, FCityHandle>& T : Targets)
 			{
-				Heading.Add(Best);
+				if (!XWRelocation::SendTo(World, H, T.Value)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Unreachable"), CivHandle.Index); continue; }
+				Heading.Add(T.Value);
 				++Moved;
 				XWDiag::Count(TEXT("AngelWonder"), TEXT("Moved"), CivHandle.Index);
+				break;
 			}
 		}
 	}
