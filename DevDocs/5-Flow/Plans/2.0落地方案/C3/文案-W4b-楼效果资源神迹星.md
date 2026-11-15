@@ -36,7 +36,7 @@
 | Data | `ModifierEffects.YearlyFear.Name` | 每年惊惧 | 每年恐惧 | 心境的术语是「恐惧」 |
 | Data | `ModifierEffects.MoodSwingPct.Name` | 心情波动 | 心境波动 | 术语是「心境」 |
 | Data | `ModifierEffects.GraftPct.Name` | 城主贪的份额 | 城主贪墨的份额 | 和城市面板「贪墨」一个词 |
-| Data | `ModifierEffects.FiefSkimPct.Name` | 封君多拿 | 封君额外分成 | 口语「多拿」 |
+| Data | `ModifierEffects.FiefSkimPct.Name` | 封君多拿 | 领主额外分成 | 口语「多拿」 |
 | Data | `ModifierEffects.FiefPartition.Name` | 均分继承：附庸领地传给子女时分开 | 均分继承：封地由子女分得 | 术语是「封地」；附庸是国与国 |
 | Data | `ModifierEffects.EnvoyErrandPct.Name` | 从这里出发的人对外、密谕的差事进度 | 本城派出的外交与密令差事进度 | 临世段名叫「密令」 |
 | Data | `ModifierEffects.FallenLeafPieces.Name` | 落叶之地多开的理性之叶 | 落叶之地多得的理性之叶 | 口语「多开」 |
