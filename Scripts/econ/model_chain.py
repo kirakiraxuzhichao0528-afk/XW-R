@@ -183,7 +183,7 @@ def main(argv):
 						% (mode, mult, ('-' if wait is None else '%dy' % wait), steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi if quasi[c] or c in ('瓦卢西亚', '卡尔克萨', '福马尔哈特')), gods))
 
 
-if __name__ == '__main__' and '--fruit-price' not in sys.argv:
+if __name__ == '__main__' and '--fruit-price' not in sys.argv and '--gates' not in sys.argv:
 	main(sys.argv[1:])
 
 
@@ -218,3 +218,216 @@ def fruit_price(argv):
 
 if __name__ == '__main__' and '--fruit-price' in sys.argv:
 	fruit_price(sys.argv[1:])
+
+
+# ---- 第 51 问（用户 11-15 甲）：补走路、按关口算天使，校准到 aql 三局，再分众神三处卡点、算改法 ----
+#   py -3 Scripts/econ/model_chain.py --gates Saved/tools/sim/sim_aql_s*.log
+#   天使第 k 位：本国结了天使果实（实测：Bishop>Angel 不再报「果实没结」的那一格）· 本途径第 k 座神迹已造（实测）
+#     · 当了 20 年主教、够格的（理性容量 + 2 件完美的凝固理性 ≥ 1500、神性 ≥ 1500）≥ k 人：主教数 × Q
+#     · 2 件合途径的完美叶子：全世界完美及以上存量 × SHARE ≥ 2（一位天使用掉 2 件）
+#     · 走路：够格的不在神迹城里，就要搬过去；搬一次连没走成再派算 MOVE 年
+#     · 一国一年升一人（王挑），两位天使至少隔 SLOT 年
+#   准神：本途径第一位天使（神挑注视最深的那位；代码不要求古神，古神年份只列出来对照） · 准神果实（星 ≥ 70，实测）· 2 件神话叶子（自然 / 保底等 10 年 + 挖 4 年）
+#   众神：第三条途径的准神；犹格理性池跌破理智线那一年（实测曲线，没跌破的按最后 100 年斜率外推）先到就没有众神
+BIG = ('瓦卢西亚', '卡尔克萨', '福马尔哈特', '伊哈·恩斯雷', '拉莱耶', '波瑞亚')
+
+
+def read_gates(paths):
+	seeds = read(paths)
+	for p in paths:
+		seed = re.search(r'_s(\d+)\.log$', p).group(1)
+		S = seeds[seed]
+		S.update(angel_years=defaultdict(list), quasi={}, rite=defaultdict(dict), pool={}, godr=defaultdict(dict), chosen={}, contain_fruit={})
+		year = 0
+		for line in open(p, encoding='utf-8', errors='replace'):
+			m = re.search(r'\[XW\] Year (\d+)', line)
+			if m:
+				year = int(m.group(1))
+			m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 天使', line)
+			if m and civ_of(m.group(2)):
+				S['angel_years'][civ_of(m.group(2))].append(year)
+			m = re.search(r'\[XW\] (\S+) chose (\S+) ', line)
+			if m:
+				S['chosen'][m.group(2)] = m.group(1)
+			m = re.search(r'\[XW\] (\S+) contained the trait', line)
+			if m:
+				god = S['chosen'].get(m.group(1))
+				civ = next((c for c, pth in PATH_OF.items() if GOD_OF[pth] == god), None)
+				if civ and civ not in S['quasi']:
+					S['quasi'][civ] = year
+			m = re.search(r'\[XW\.Econ\] turn (\d+) (\S+) promotion: .*', line)
+			if m and m.group(2) in PATH_OF:
+				r = re.search(r'Bishop>Angel 本国还没结这一阶的果实[^ ]* (\d+)', line)
+				S['rite'][m.group(2)][int(m.group(1))] = int(r.group(1)) if r else 0
+			m = re.search(r'Rule AI (\S+) angel wonder:.*?Contain\.本国还没结这一阶的果实[^ ]* (\d+)', line)
+			if m:
+				S['contain_fruit'][m.group(1)] = int(m.group(2))
+			m = re.search(r'\[XW\.Reason\] turn (\d+) pool (\d+) .*?\| gods \d+ \((.*?)\)', line)
+			if m:
+				t = int(m.group(1))
+				S['pool'][t] = int(m.group(2))
+				for g in m.group(3).split(', '):
+					k = g.split(' ')
+					if len(k) >= 2 and k[1].isdigit():
+						S['godr'][k[0]][t] = int(k[1])
+	return seeds
+
+
+def cross_year(series, line, horizon=900):
+	"""曲线越过 line 的那一年（升的找 ≥，降的找 <）；没越过的按最后 100 年斜率外推"""
+	ts = sorted(series)
+	if len(ts) < 2:
+		return None
+	up = series[ts[-1]] >= series[ts[0]]
+	if (up and series[ts[0]] >= line) or (not up and series[ts[0]] < line):
+		return float(ts[0])
+	for a, b in zip(ts, ts[1:]):
+		va, vb = series[a], series[b]
+		if (up and va < line <= vb) or (not up and va >= line > vb):
+			return a + (b - a) * (line - va) / (vb - va)
+	back = [t for t in ts if t <= ts[-1] - 100]
+	t0 = back[-1] if back else ts[0]
+	slope = (series[ts[-1]] - series[t0]) / max(1, ts[-1] - t0)
+	if slope == 0 or (up and slope < 0) or (not up and slope > 0):
+		return None
+	y = ts[-1] + (line - series[ts[-1]]) / slope
+	return y if y <= horizon else None
+
+
+def angel_gates(S, civ, q, share, move, slot=5, horizon=700, wonder_extra=0):
+	"""一国天使出现的年份（关口模型）"""
+	path = PATH_OF[civ]
+	bs = S['bishops'].get(civ, {})
+	if not bs or max(bs.values()) == 0:
+		return []
+	rite = S['rite'].get(civ, {})
+	fruit = next((t for t in sorted(rite) if rite[t] == 0 and step(bs, t) > 0), None)
+	got = S['angel_years'].get(civ, [])
+	if got:
+		fruit = min(fruit if fruit is not None else 999, got[0])
+	if fruit is None:
+		return []
+	walls = sorted(y for (y, c, w, p) in S['wonders'] if p == path)
+	years, last = [], -999
+	for t in range(fruit, horizon + 1):
+		k = len(years) + 1
+		n_w = min(3, sum(1 for y in walls if y <= t) + (wonder_extra if walls else 0))
+		ready = int(step(bs, t - 20) * q + 0.5)   # 四舍五入：主教少的国（1 ~ 2 位）也可能有一位够格
+		leaves = int(step(S['perfect'], t) * share / 2 + 1e-9) + len(years)
+		if n_w >= k and ready >= k and leaves >= k and t - last >= slot:
+			y = t + move
+			if y <= horizon:
+				years.append(y)
+				last = y
+	return years
+
+
+def gods_of(S, q, share, move, line=150000, fruit_scale=1.0, leaf_wait=10, yog_line=None, wonder_extra=0, horizon=700):
+	"""每条途径准神的四个关口与年份、犹格失智、众神"""
+	yog = cross_year(S['pool'], yog_line or line)
+	quasi_fruit = {c: first_year(S['stars'].get(c, {}), lambda v: v >= 70) for c in BIG}
+	natural = mythic_year(S, 2, 'myth', 0.05 * 3)
+	rows = {}
+	for civ in BIG:
+		god = GOD_OF[PATH_OF[civ]]
+		elder = cross_year(S['godr'].get(god, {}), line)
+		ang = angel_gates(S, civ, q, share, move, wonder_extra=wonder_extra, horizon=horizon)
+		a1 = ang[0] if ang else None
+		fr = quasi_fruit.get(civ)
+		if fr is not None and fruit_scale != 1.0:
+			fr = fr - (1 - fruit_scale) * S['contain_fruit'].get(civ, 0)   # 被挑中后等果实的年数按价钱缩（问 38 的读法）
+		g = dict(angel=a1, fruit=fr)   # 古神不是关口：代码里神挑天使（TickGodPick）与容纳（CanContain）都不看神到没到理智线（卡上写要古神，对不上）
+		if None in g.values():
+			g['elder'] = elder
+			rows[civ] = (g, None, None)
+			continue
+		chosen = max(g.values())
+		leaf = min(x for x in (natural, chosen + leaf_wait + 4) if x is not None)
+		g['elder'] = elder
+		rows[civ] = (g, leaf, max(chosen, leaf))
+	qs = sorted(v[2] for v in rows.values() if v[2])
+	third = qs[2] if len(qs) >= 3 else None
+	gods = third if third and (yog is None or third < yog) else None
+	return rows, yog, third, gods
+
+
+def steam_of(S, q, share, move, **kw):
+	ys = sorted(y for c in BIG for y in angel_gates(S, c, q, share, move, **kw))
+	return ys[2] + 1 if len(ys) >= 3 else None
+
+
+def fmt(v):
+	return '%d' % round(v) if v is not None else '—'
+
+
+def gates(argv):
+	sys.stdout.reconfigure(encoding='utf-8')
+	load_wonders()
+	paths = [a for a in argv if a.endswith('.log')]
+	seeds = read_gates(paths)
+	# 校准：Q、SHARE、MOVE —— 对 aql 每国实测天使年份（每国前 3 位；没出的按 650 算）
+	# 先对蒸汽年份（没进的按 650），同分再对每国天使年份（权 0.2）
+	best = None
+	for q in (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6):
+		for share in (0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.1, 0.15, 0.2):
+			for mv in range(0, 101, 5):
+				e_steam, e_ang = 0, 0
+				for S in seeds.values():
+					real_all = sorted(y for c in BIG for y in S['angel_years'].get(c, []))
+					real_steam = real_all[2] + 1 if len(real_all) >= 3 else 650
+					st = steam_of(S, q, share, mv)
+					e_steam += abs(min(st if st else 650, 650) - min(real_steam, 650))
+					for civ in BIG:
+						model = angel_gates(S, civ, q, share, mv)[:3]
+						real = [y for y in S['angel_years'].get(civ, []) if y <= 600][:3]
+						for i in range(max(len(model), len(real))):
+							a = min(model[i], 650) if i < len(model) else 650
+							b = real[i] if i < len(real) else 650
+							e_ang += abs(a - b)
+				err = e_steam + 0.2 * e_ang
+				if best is None or err < best[0]:
+					best = (err, q, share, mv, e_steam, e_ang)
+	err, Q, SHARE, MOVE, E_STEAM, E_ANG = best
+	print('calibrated on %d runs: Q %.2f  SHARE %.3f  MOVE %d years  (steam error %d years over the runs, angel-year error %d)' % (len(seeds), Q, SHARE, MOVE, E_STEAM, E_ANG))
+	for seed, S in sorted(seeds.items()):
+		print('\n=== seed %s' % seed)
+		real_all = sorted(y for c in BIG for y in S['angel_years'].get(c, []))
+		print('  angels real   %s | steam real %s' % (', '.join('%s %s' % (c[:2], S['angel_years'][c]) for c in BIG if S['angel_years'].get(c)), real_all[2] + 1 if len(real_all) >= 3 else '—'))
+		print('  angels model  %s | steam model %s' % (', '.join('%s %s' % (c[:2], angel_gates(S, c, Q, SHARE, MOVE)) for c in BIG if angel_gates(S, c, Q, SHARE, MOVE)), fmt(steam_of(S, Q, SHARE, MOVE))))
+		print('  steam, one gate at a time on the old model (move, Q 0.45, leaves free, no walking): old %s | Q only %s | leaves only %s | walking only %s | all %s'
+			% tuple(fmt(x) for x in (steam_of(S, 0.45, 1.0, 0), steam_of(S, Q, 1.0, 0), steam_of(S, 0.45, SHARE, 0), steam_of(S, 0.45, 1.0, MOVE), steam_of(S, Q, SHARE, MOVE))))
+		rows, yog, third, gods = gods_of(S, Q, SHARE, MOVE)
+		for civ in BIG:
+			g, leaf, qy = rows[civ]
+			if any(v for v in g.values()):
+				print('  %s: elder %s · first angel %s · quasi fruit %s · mythic leaves %s -> quasi %s (real %s)' % (civ, fmt(g['elder']), fmt(g['angel']), fmt(g['fruit']), fmt(leaf), fmt(qy), S['quasi'].get(civ, '—')))
+		print('  Yog loses reason %s | third quasi %s | gods era %s' % (fmt(yog), fmt(third), fmt(gods)))
+	# 改法（模型）：每样单独、再几样合起来；三局的蒸汽、众神
+	print('\n=== what-if (steam / gods per run: 20260920, 20261112, 20261113)')
+	cases = [
+		('now', {}, {}),
+		('angel leaves free (perfect guarantee)', dict(share=1.0), {}),
+		('all bishops qualify (angel reason line lower)', dict(q=0.45), {}),
+		('walking instant', dict(move=0), {}),
+		('one more wonder per path (cap 3)', dict(wonder_extra=1), {}),
+		('quasi fruit price x0.5', {}, dict(fruit_scale=0.5)),
+		('mythic guarantee wait 10 -> 0', {}, dict(leaf_wait=0)),
+		('sanity line 150k -> 100k (gods and Yog)', {}, dict(line=100000)),
+		('Yog line only 150k -> 100k', {}, dict(yog_line=100000)),
+		('leaves free + all qualify', dict(share=1.0, q=0.45), {}),
+		('leaves free + all qualify + line 100k', dict(share=1.0, q=0.45), dict(line=100000)),
+		('leaves free + all qualify + wonder + line 100k', dict(share=1.0, q=0.45, wonder_extra=1), dict(line=100000)),
+	]
+	for name, ak, gk in cases:
+		out = []
+		for seed, S in sorted(seeds.items()):
+			q, share, mv = ak.get('q', Q), ak.get('share', SHARE), ak.get('move', MOVE)
+			we = ak.get('wonder_extra', 0)
+			st = steam_of(S, q, share, mv, wonder_extra=we)
+			rows, yog, third, gods = gods_of(S, q, share, mv, wonder_extra=we, **gk)
+			out.append('%s / %s (Yog %s)' % (fmt(st), fmt(gods), fmt(yog)))
+		print('  %-48s %s' % (name, ' | '.join(out)))
+
+
+if __name__ == '__main__' and '--gates' in sys.argv:
+	gates(sys.argv[1:])
