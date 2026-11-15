@@ -183,5 +183,38 @@ def main(argv):
 						% (mode, mult, ('-' if wait is None else '%dy' % wait), steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi if quasi[c] or c in ('瓦卢西亚', '卡尔克萨', '福马尔哈特')), gods))
 
 
-if __name__ == '__main__':
+if __name__ == '__main__' and '--fruit-price' not in sys.argv:
 	main(sys.argv[1:])
+
+
+# ---- 准神果实降价（用户 11-15 问 38 甲：那几颗星降价）：读长跑里每国「容纳卡在果实」的年数（Contain.* 计数）与准神出现的年份 ----
+#   py -3 Scripts/econ/model_chain.py --fruit-price Saved/tools/sim/sim_aqh_s*.log --scales 1,0.7,0.5,0.3
+#   模型：被挑中以后等果实的那几年，研究几乎都花在准神果实独有的 15 颗星上（星位图：现价合计 79100），等的年数 ≈ 现在 × 降价倍数；
+#   准神出现的年份 = 原来 − (1 − 倍数) × 等果实的年数；众神 = 第三位准神（三条途径各一位，亚当不救）
+def fruit_price(argv):
+	sys.stdout.reconfigure(encoding='utf-8')
+	scales = [float(x) for x in next((argv[i + 1] for i, a in enumerate(argv) if a == '--scales'), '1,0.7,0.5,0.3').split(',')]
+	GOD_CIV = {'伊格': '瓦卢西亚', '哈斯塔': '卡尔克萨', '克图格亚': '福马尔哈特', '达贡': '伊哈·恩斯雷', '克苏鲁': '拉莱耶', '伊塔库亚': '波瑞亚'}
+	for p in [a for a in argv if a.endswith('.log')]:
+		year, wait, quasi, chosen_by = 0, {}, {}, {}
+		for line in open(p, encoding='utf-8', errors='replace'):
+			m = re.search(r'\[XW\] Year (\d+)', line)
+			if m:
+				year = int(m.group(1))
+			m = re.search(r'\[XW\] (\S+) chose (\S+) ', line)
+			if m and m.group(1) in GOD_CIV:
+				chosen_by[m.group(2)] = GOD_CIV[m.group(1)]
+			m = re.search(r'\[XW\] (\S+) contained the trait', line)
+			if m and m.group(1) in chosen_by:
+				quasi[chosen_by[m.group(1)]] = year
+			m = re.search(r'Rule AI (\S+) angel wonder:.*?Contain\.本国还没结这一阶的果实[^ ]* (\d+)', line)
+			if m:
+				wait[m.group(1)] = int(m.group(2))
+		print('%s: quasi-gods %s; years waiting for the fruit %s' % (re.sub(r'^.*sim_', '', p), quasi, wait))
+		for k in scales:
+			new = sorted(y - (1 - k) * wait.get(c, 0) for c, y in quasi.items())
+			print('   price x%-4g quasi-gods %s -> gods era %s' % (k, ', '.join('%.0f' % y for y in new), ('%.0f' % new[2]) if len(new) >= 3 else '— (only %d paths get a quasi-god)' % len(new)))
+
+
+if __name__ == '__main__' and '--fruit-price' in sys.argv:
+	fruit_price(sys.argv[1:])
