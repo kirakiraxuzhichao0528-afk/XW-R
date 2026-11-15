@@ -95,10 +95,13 @@ struct FLeafSite
 	/** 招叶招来的（2.0 落地 B6-12）：挖出来多几件（隐修院）、品级高几档（禁 3）；每年落的都是 0 */
 	int32 BonusPieces = 0;
 	int32 BonusTier = 0;
+	/** 神话叶子的保底（数值统一调，用户 11-13 定）：为哪位被古神挑中的天使投的、他那条途径；挖到开出他容纳要的神话叶子。每年落的、招叶的都是空 */
+	FPersonHandle GiftFor;
+	FName GiftPathway;
 
 	friend FArchive& operator<<(FArchive& Ar, FLeafSite& S)
 	{
-		Ar << S.Tile << S.Kind << S.Difficulty << S.Map << S.Explorer << S.BonusPieces << S.BonusTier;
+		Ar << S.Tile << S.Kind << S.Difficulty << S.Map << S.Explorer << S.BonusPieces << S.BonusTier << S.GiftFor << S.GiftPathway;
 		return Ar;
 	}
 };
@@ -189,6 +192,17 @@ struct FFallenLeafParams
 	float ThresholdPerDifficulty = 4.0f;
 	/** 探查成功开几件安抚物（第二件起换一种：首都库里最少的那种；L9c 信徒过半） */
 	int32 AppeasementsPerSite = 2;
+};
+
+/** 神话叶子的保底（`Params.csv` 的 MythicGift 段，数值统一调，用户 11-13 定） */
+struct FMythicGiftParams
+{
+	/** 被古神挑中的天使只差叶子满几年就投 */
+	int32 WaitYears = 10;
+	/** 投的那一处落叶之地的难度 */
+	int32 Difficulty = 4;
+	/** 投在他那座城几格内（本国领土、对得上一种类型、不是城心） */
+	int32 Radius = 3;
 };
 
 /** 落叶之地的一种（`FallenLeafKinds.csv` 一行） */
@@ -317,6 +331,13 @@ namespace XWExploration
 	XWCORE_API FItemHandle CreateMap(FXWWorld& World, FCityHandle City);
 	/** 在指定格放一处落叶之地并出图（场景与命令用）；Kind 空 = 看地形。返回图 */
 	XWCORE_API FItemHandle CreateMapAt(FXWWorld& World, FCityHandle City, int32 Tile, FName Kind = NAME_None, int32 Difficulty = 0);
+	/**
+	 * 神话叶子的保底（数值统一调，用户 11-13 定）：在被挑中的天使住的城 `MythicGift.Radius` 格内本国领土上投一处难度 `MythicGift.Difficulty` 的落叶之地，
+	 * 宝图进本国首都库；挖到开出他容纳要的神话叶子（晋升表天使那一行的件数与品级、种类不同、主属性对本途径）。没挖成照常没了。投成了返回 true
+	 */
+	XWCORE_API bool PlaceMythicGift(FXWWorld& World, FPersonHandle Angel, FName Pathway);
+	/** 地图上还有为这条途径投的、没挖完的那一处（古神挑的天使会换人，按途径认） */
+	XWCORE_API bool HasMythicGift(const FXWWorld& World, FName Pathway);
 	/** 这座城能落叶之地的格（城 `SearchRadius` 格内、走得到、对得上一种） */
 	XWCORE_API void GetCandidateTiles(const FXWWorld& World, FCityHandle City, TArray<int32>& Out);
 	XWCORE_API const FLeafSite* FindLeafOfMap(const FXWWorld& World, FItemHandle Map);

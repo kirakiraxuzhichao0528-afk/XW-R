@@ -13,6 +13,10 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/Personality.h"
 #include "Entity/SequenceTable.h"
+#include "World/Sequence.h"
+#include "World/SequencePromotion.h"
+#include "World/Spatial.h"
+#include "Core/XWDiag.h"
 #include "Hex/HexGrid.h"
 #include "Movement/MovementRules.h"
 #include "Progress/CivilizationProgress.h"
@@ -915,6 +919,35 @@ namespace
 			return;
 		}
 
+		if (!Site.GiftPathway.IsNone())   // 神话叶子的保底（数值统一调，用户 11-13 定）：开出天使容纳要的那几件，种类不同、主属性对本途径
+		{
+			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
+			TArray<FString> Gifted;
+			FPersonHandle Recipient;   // 挖到那一刻古神挑着的那位（古神按注视度换人，投的时候挑的那位可能已经不是了）；没有就是投时的那位
+			World.GetGods().ForEachGod([&World, &Site, &Recipient](FGodHandle G, const FGod& God) { if (!Recipient.IsSet() && God.Pathway == Site.GiftPathway) { Recipient = XWSequence::GetChosenOf(World, G); } });
+			if (!Recipient.IsSet() || !World.GetEntities().FindPerson(Recipient)) { Recipient = Site.GiftFor; }
+			if (Cost)
+			{
+				int32 Given = 0;
+				for (const FAppeasementKindDef& K : XWAppeasementKinds::GetAll())   // 表序：确定
+				{
+					if (Given >= Cost->Count) { break; }
+					if (!Cost->bAnyAttribute && !XWSequence::FitsPathway(Site.GiftPathway, K.Id)) { continue; }
+					const FItemHandle Leaf = GiveAppeasement(World, Person->Civilization, Site.Tile, Cost->Tier, K.Id);
+					// 直接交到被挑中的天使手上（他还活着）：进首都库会被集市卖掉、被别人的晋升当越级件吃掉（aq 长跑查出保底挖了几十处、一位准神都没容纳成）
+					if (Leaf.IsSet() && World.GetEntities().FindPerson(Recipient)) { XWItems::MoveTo(World, Leaf, FItemLocation::HeldBy(Recipient)); }
+					Gifted.Add(XWItems::Describe(World, Leaf));
+					++Given;
+				}
+			}
+			const FString What = FString::Join(Gifted, TEXT(", "));
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s searched the mythic gift place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
+			XWDiag::Count(TEXT("MythicGift"), TEXT("Dug"), Person->Civilization.Index);
+			NoteLeaf(World, Site.Explorer, Site.Tile, Gifted.Num(), What);
+			Finish();
+			return;
+		}
+
 		// 开几件：底子 + 他出发那座城的探查所多开的（人的效果 FallenLeafPieces，原星「寻叶之术」B6-15 挪到楼）+ 招叶时隐修院多的；
 		// 第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级（招叶时点了禁 3 的高几档）
 		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfPerson(Site.Explorer), TEXT("FallenLeafPieces")).Flat) + Site.BonusPieces);
@@ -1446,6 +1479,46 @@ FItemHandle CreateMapAt(FXWWorld& World, FCityHandle CityHandle, int32 Tile, FNa
 	const FItemHandle Map = XWItems::Create(World, GetMapDefId(), FItemLocation::InCity(Capital));
 	if (Map.IsSet()) { World.Exploration.Leaves[Index].Map = Map; }
 	return Map;
+}
+
+bool HasMythicGift(const FXWWorld& World, FName Pathway)
+{
+	return !Pathway.IsNone() && World.Exploration.Leaves.ContainsByPredicate([Pathway](const FLeafSite& S) { return S.GiftPathway == Pathway; });
+}
+
+bool PlaceMythicGift(FXWWorld& World, FPersonHandle Angel, FName Pathway)
+{
+	const FMythicGiftParams& GP = XWParams::Get<FMythicGiftParams>();
+	const FPerson* P = World.GetEntities().FindPerson(Angel);
+	const FCityHandle CityHandle = World.GetCities().GetCityOf(Angel);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!P || !City || Pathway.IsNone() || HasMythicGift(World, Pathway)) { return false; }
+	// 城 Radius 格内、本国领土、不是城心、对得上一种类型、没被占；挑最近的（一样近按格号）
+	int32 Best = INDEX_NONE, BestDist = MAX_int32;
+	TArray<FSpatialTileHit> Tiles;
+	XWSpatial::GetTilesWithin(World, City->CenterTile, FMath::Max(1, GP.Radius), ESpatialDistance::Hex, Tiles);
+	for (const FSpatialTileHit& Hit : Tiles)
+	{
+		const int32 T = Hit.Tile;
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+		if (T == City->CenterTile || !Owner || Owner->Civilization != City->Civilization) { continue; }
+		if (LeafTaken(World, T) || World.GetMap().GetTile(T).Landmark.IsValid() || GetLeafKindAt(World, T).IsNone()) { continue; }
+		const int32 D = World.GetGrid().GetDistance(City->CenterTile, T);
+		if (D < BestDist || (D == BestDist && T < Best)) { Best = T; BestDist = D; }
+	}
+	if (Best == INDEX_NONE) { return false; }
+	const int32 Index = PlaceLeaf(World, Best, NAME_None, FMath::Clamp(GP.Difficulty, 1, 4));
+	if (Index == INDEX_NONE) { return false; }
+	World.Exploration.Leaves[Index].GiftFor = Angel;
+	World.Exploration.Leaves[Index].GiftPathway = Pathway;
+	if (!CreateMapAt(World, CityHandle, Best).IsSet())   // 首都库满了等：这一处撤掉，明年再投
+	{
+		World.Exploration.Leaves.RemoveAt(Index);
+		return false;
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] A mythic gift place falls near %s for %s (tile %d)"), *City->Name, *P->Name, Best);
+	XWDiag::Count(TEXT("MythicGift"), TEXT("Placed"), City->Civilization.Index);
+	return true;
 }
 
 FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)

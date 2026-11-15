@@ -14,6 +14,7 @@ AITree.Dispatch.FoundCity,派人出城建新城（d3）
 AITree.Dispatch.Improve,每座城派人建改良（d2）
 AITree.Dispatch.Preach,派人去别国城传教（d6）
 AITree.Dispatch.ReturnAppeasement,年头：身上用不上的理性之叶交回首都库（L9c 第三轮 3-2）
+AITree.Dispatch.AngelMove,只差构筑神迹的主教搬到本国有本途径没人绑神迹的城（数值统一调）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
 AITree.Dispatch.Oracle,办神谕的小队出门

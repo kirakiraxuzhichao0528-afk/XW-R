@@ -292,6 +292,7 @@ XWCore/Private/World/Romance.cpp,XWNetwork::SetLabel,SwornSibling,SwornOath
 XWCore/Private/World/Romance.cpp,XWNetwork::SetValue,Lust,Fling
 XWCore/Private/World/Sequence.cpp,XWHoldings::Spend,Condense,Condense
 XWCore/Private/World/Sequence.cpp,XWNetwork::AddCount,?,
+XWCore/Private/World/Sequence.cpp,XWNetwork::AddCount,MythicWait,MythicWait
 XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,Converted,Converted
 XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,GodPick,GodPick
 XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,Promoted,Promoted

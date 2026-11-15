@@ -946,6 +946,7 @@ RelationCounters.RestPromised.Name,事後の休養の約束
 RelationCounters.RestLeft.Name,休養の残り年数
 RelationCounters.AffairFound.Name,見つけた密通
 RelationCounters.Served.Name,奉仕
+RelationCounters.MythicWait.Name,神話の葉を待つ年数
 RelationCounters.GiftedAppeasement.Name,鎮めの品を贈った回数
 RelationCounters.Offered.Name,献上した理性
 RelationCounters.Proficiency.Name,熟練

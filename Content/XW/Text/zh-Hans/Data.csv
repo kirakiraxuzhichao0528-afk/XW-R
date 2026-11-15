@@ -1117,6 +1117,7 @@ RelationCounters.RestPromised.Name,许他事后回城休养
 RelationCounters.RestLeft.Name,休养还剩几年
 RelationCounters.AffairFound.Name,发现的私情
 RelationCounters.Served.Name,侍奉
+RelationCounters.MythicWait.Name,等神话叶子的年数
 RelationCounters.GiftedAppeasement.Name,送过理性之叶
 RelationCounters.Offered.Name,献上的理性
 RelationCounters.Proficiency.Name,熟练

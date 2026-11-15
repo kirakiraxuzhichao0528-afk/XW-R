@@ -37,6 +37,7 @@ LinePriority,Embassy,1,同上（使节区，第一版落地 L3b-8；AI 还不下
 LinePriority,Granary,1,同上（粮仓线；产出与住房另算）
 Threshold,PlanSuggestItems,6,营建献策：城主一份规划排几项（第一版落地 L4-8）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
+Threshold,AngelMovePerYear,1,规则兜底：只差构筑神迹的主教每国每年最多搬几位到本国有本途径没人绑神迹的城（数值统一调，用户 11-13 定）
 Threshold,UnrestSerenityWeight,16,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）（2.0 落地 B0：产出 × 4 后同一把尺子，原 4，×4）
 Threshold,HousingTightWeight,8,城主：人口 ≥ 住房 − 1 时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,HousingLooseWeight,2,城主：住房不紧张时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）

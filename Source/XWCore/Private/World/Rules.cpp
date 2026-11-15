@@ -502,12 +502,15 @@ namespace
 	bool OrderWonderForAngel(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
 	{
 		if (Obs.WonderSites.Num() == 0) { return false; }
+		TArray<FCityHandle> OwnCities;   // 本国别的城里有这条途径没人绑的神迹：主教搬过去（MoveBishopsToWonders），不另造（数值统一调，用户 11-13 定）
+		World.GetCities().GetCitiesOf(City.Civilization, OwnCities);
 		for (FPersonHandle P : City.Citizens)   // 市民表序：确定
 		{
 			const FPerson* Who = World.GetEntities().FindPerson(P);
 			if (!Who || Who->Rank != ESequenceRank::Bishop) { continue; }
 			if (XWSequence::CanPromote(World, P, Obs.City, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder) { continue; }
 			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("QuotaFull"), City.Civilization.Index); continue; }
+			if (OwnCities.ContainsByPredicate([&World, P](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, World.GetPathwayOf(P)).IsNone(); })) { continue; }   // 本国有，搬过去
 			const FName Pathway = World.GetPathwayOf(P);
 			const FPlacementParts* Best = nullptr;
 			const FWonderDef* BestDef = nullptr;
@@ -530,7 +533,96 @@ namespace
 			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.WonderForAngel"), TEXT("Wonder"), FText::FromString(BestDef->DisplayName), TEXT("Person"), FText::FromString(Who->Name)));
 			return true;
 		}
+		// 本国别的城有只差神迹的主教、本国哪座城都没有本途径没人绑的神迹、也没有哪座城正在造本途径的：这座城放得下就造，主教之后搬过来
+		// （「本国一座都没有，才去造新的」，用户 11-13；原来只在主教住的城造，那座城常放不下剩下那座，aq 长跑一座都没造成）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
+		if (!Civ) { return false; }
+		for (FPersonHandle P : Civ->People)   // 名单序：确定
+		{
+			const FPerson* Who = World.GetEntities().FindPerson(P);
+			const FCityHandle Home = World.GetCities().GetCityOf(P);
+			if (!Who || Who->Rank != ESequenceRank::Bishop || !Home.IsSet() || Home == Obs.City) { continue; }
+			const FName Pathway = World.GetPathwayOf(P);
+			if (XWSequence::CanPromote(World, P, Home, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
+			if (OwnCities.ContainsByPredicate([&World, Pathway](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, Pathway).IsNone(); })) { continue; }
+			const bool bQueued = OwnCities.ContainsByPredicate([&World, Pathway](FCityHandle C)
+			{
+				const FCity* X = World.GetCities().Find(C);
+				return X && X->ProductionQueue.ContainsByPredicate([Pathway](const FProductionItem& I) { const FWonderDef* D = I.Type == EProductionItemType::Wonder ? XWWonder::Find(I.BuildingId) : nullptr; return D && D->Pathway == Pathway; });
+			});
+			if (bQueued) { continue; }
+			const FPlacementParts* Best = nullptr;
+			const FWonderDef* BestDef = nullptr;
+			for (const FPlacementParts& Parts : Obs.WonderSites)
+			{
+				const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
+				if (!Def || Def->Pathway != Pathway || Parts.Tiles.Num() == 0) { continue; }
+				if (!BestDef || Def->ProductionCost < BestDef->ProductionCost) { Best = &Parts; BestDef = Def; }
+			}
+			if (!Best) { continue; }
+			TArray<int32> Tiles = Best->Tiles;
+			Tiles.Sort();
+			FXWCommand C;
+			C.Verb = ECommandVerb::EnqueueWonder;
+			C.Issuer = Obs.Issuer;
+			C.City = Obs.City;
+			C.Id = Best->Wonder;
+			C.Tile = Tiles[0];
+			XWDiag::Count(TEXT("AngelWonder"), TEXT("OrderedElsewhere"), City.Civilization.Index);
+			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.WonderForAngel"), TEXT("Wonder"), FText::FromString(BestDef->DisplayName), TEXT("Person"), FText::FromString(Who->Name)));
+			return true;
+		}
 		return false;
+	}
+
+	/**
+	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
+	 * 搬去本国离他最近、有这种神迹、还没有主教正搬去的那座城（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
+	 * 本国一座这种神迹都没有，才由城主「只差神迹就造」（OrderWonderForAngel）。玩家的国不跑
+	 */
+	void MoveBishopsToWonders(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		if (!XWAging::IsNewYear(World) || World.IsPlayerControlled(CivHandle)) { return; }
+		const int32 Max = FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("AngelMovePerYear")));
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (Max <= 0 || !Civ) { return; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		TSet<FCityHandle> Heading;   // 已经有主教正搬去的城
+		for (FPersonHandle H : Civ->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FErrand* E = P && P->Rank == ESequenceRank::Bishop ? XWErrands::FindActiveOf(World, H) : nullptr;
+			if (E && E->Kind == FName(TEXT("Relocate"))) { Heading.Add(E->Target.AsCity()); }
+		}
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		int32 Moved = 0;
+		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 名单序：确定
+		{
+			if (Moved >= Max) { break; }
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FCityHandle Here = World.GetCities().GetCityOf(H);
+			const FCity* HereCity = World.GetCities().Find(Here);
+			if (!P || P->Rank != ESequenceRank::Bishop || P->IsMonster() || !P->IsStanding() || !HereCity || H == King || H == XWGovernor::GetGovernor(World, *HereCity) || XWErrands::FindActiveOf(World, H)) { continue; }
+			const FName Pathway = World.GetPathwayOf(H);
+			if (XWSequence::CanPromote(World, H, Here, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
+			FCityHandle Best;
+			int32 BestDist = MAX_int32;
+			for (FCityHandle C : Cities)   // 注册表序：一样近取先登记的
+			{
+				const FCity* To = World.GetCities().Find(C);
+				if (!To || C == Here || Heading.Contains(C) || XWSequence::FreeWonderIn(World, C, Pathway).IsNone()) { continue; }
+				const int32 D = World.GetGrid().GetDistance(HereCity->CenterTile, To->CenterTile);
+				if (D < BestDist) { Best = C; BestDist = D; }
+			}
+			if (!Best.IsSet()) { continue; }
+			if (XWRelocation::SendTo(World, H, Best))
+			{
+				Heading.Add(Best);
+				++Moved;
+				XWDiag::Count(TEXT("AngelWonder"), TEXT("Moved"), CivHandle.Index);
+			}
+		}
 	}
 
 	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
@@ -2593,6 +2685,8 @@ namespace
 		int32 Tile = INDEX_NONE;
 		FItemHandle Map;
 		int32 Distance = 0;
+		/** 神话叶子保底投的那一处：先去挖（数值统一调 11-13：大国压着十几张图，按远近排会一等几十年） */
+		bool bGift = false;
 	};
 
 	/** 落叶之地是哪一种（宝图上写着；看地形定，第一版落地 L5d） */
@@ -2637,9 +2731,10 @@ namespace
 			if (Distance > Range || !XWMovement::IsStandable(World.GetMap(), Site.Tile, Walk)) { continue; }
 			if (World.GetOccupancy().GetPeopleAt(Site.Tile).ContainsByPredicate([Walker](FPersonHandle H) { return H != Walker; })) { continue; }   // 有别人站着：站不进去
 			if (Threats.ContainsByPredicate([&World, &Site, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Site.Tile) <= SafeDistance; })) { continue; }
-			Candidates.Add({ Site.Tile, Site.Map, Distance });
+			Candidates.Add({ Site.Tile, Site.Map, Distance, !Site.GiftPathway.IsNone() });
 		}
 		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.Distance; });
+		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.bGift ? 0 : 1; });   // 保底那一处排最前，其余照远近（数值统一调 11-13）
 		return Candidates;
 	}
 
@@ -4571,6 +4666,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不寄卖，件先留在身上（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
+			if (P->Rank >= ESequenceRank::Angel) { continue; }   // 天使身上的叶子留着等容纳（神话叶子的保底交到他手上；数值统一调 11-13）
 			TArray<FItemHandle> Held;
 			XWItems::GetHeldBy(World, H, Held);
 			Held.Sort();
@@ -5547,6 +5643,7 @@ namespace
 			Add(TEXT("ExploreSites"), &ExploreInitiative, TEXT("AITree.Dispatch.ExploreSites"));
 			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("AITree.Dispatch.Specialist"));
 			Add(TEXT("ReturnAppeasement"), &ReturnAppeasement, TEXT("AITree.Dispatch.ReturnAppeasement"));
+			Add(TEXT("AngelMove"), &MoveBishopsToWonders, TEXT("AITree.Dispatch.AngelMove"));   // 主教搬到有神迹的城（数值统一调，用户 11-13 定）
 			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
 			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
 			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));

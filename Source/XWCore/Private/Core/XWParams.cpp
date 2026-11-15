@@ -318,6 +318,13 @@ namespace
 		V.Field(TEXT("AppeasementsPerSite"), P.AppeasementsPerSite);
 	}
 
+	void Visit(FMythicGiftParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("WaitYears"), P.WaitYears);
+		V.Field(TEXT("Difficulty"), P.Difficulty);
+		V.Field(TEXT("Radius"), P.Radius);
+	}
+
 	void Visit(FWonderParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("LostRaceGoldShare"), P.LostRaceGoldShare);
@@ -1433,6 +1440,7 @@ namespace
 			MakeEntry<FTradeParams>(TEXT("Trade")),
 			MakeEntry<FUnitActionParams>(TEXT("UnitAction")),
 			MakeEntry<FFallenLeafParams>(TEXT("FallenLeaf")),
+			MakeEntry<FMythicGiftParams>(TEXT("MythicGift")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
@@ -1664,6 +1672,7 @@ XW_DEFINE_PARAMS(FSerenityParams)
 XW_DEFINE_PARAMS(FTradeParams)
 XW_DEFINE_PARAMS(FUnitActionParams)
 XW_DEFINE_PARAMS(FFallenLeafParams)
+XW_DEFINE_PARAMS(FMythicGiftParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FEquipmentParams)

@@ -9,6 +9,7 @@
 #include "Entity/DistrictTypes.h"
 #include "Entity/BuildingTypes.h"
 #include "Core/XWParams.h"
+#include "Core/XWDiag.h"
 #include "Entity/SequenceTable.h"
 #include "World/WorldEvents.h"
 
@@ -28,6 +29,7 @@
 #include "World/SkillSlots.h"
 #include "World/SkillEffects.h"
 #include "World/Network.h"
+#include "World/Exploration.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 #include "Progress/CivilizationProgress.h"
@@ -739,7 +741,22 @@ void TickGodPick(FXWWorld& World)
 			if (const FPerson* P = World.GetEntities().FindPerson(Best)) { UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s (gaze %.0f) to contain its trait"), *God->Name, *P->Name, BestGaze); }
 		}
 		const FPersonHandle Chosen = GetChosenOf(World, G);
-		if (Chosen.IsSet()) { TryContain(World, Chosen); }
+		if (!Chosen.IsSet()) { continue; }
+		const EBreakthroughResult ContainWhy = TryContain(World, Chosen);
+		if (const FPerson* CP = World.GetEntities().FindPerson(Chosen); CP && CP->Civilization.IsSet())   // 长跑诊断：被挑中的天使容纳卡在哪（每国 `Rule AI <国> angel wonder:` 一行，数值统一调 11-13）
+		{
+			XWDiag::Count(TEXT("AngelWonder"), FName(*(FString(TEXT("Contain.")) + GetBreakthroughResultName(ContainWhy))), CP->Civilization.Index);
+		}
+		if (ContainWhy == EBreakthroughResult::WrongAppeasementCount)   // 神话叶子的保底（数值统一调，用户 11-13 定）：只差叶子满 WaitYears 年，在他城旁投一处落叶之地；没挖成（那一处没了）下一年再投
+		{
+			const FPerson* CP = World.GetEntities().FindPerson(Chosen);   // 按神 → 他的国计：古神挑的天使会换人，等的年数不跟着清零
+			const FNetNode Nation = CP && CP->Civilization.IsSet() ? FNetNode::Of(CP->Civilization) : FNetNode();
+			if (Nation.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(G), Nation, TEXT("MythicWait"), 1); }
+			if (Nation.IsSet() && XWNetwork::GetCount(World, FNetNode::Of(G), Nation, TEXT("MythicWait")) >= XWParams::Get<FMythicGiftParams>().WaitYears && !XWExploration::HasMythicGift(World, God->Pathway))
+			{
+				XWExploration::PlaceMythicGift(World, Chosen, God->Pathway);
+			}
+		}
 	}
 }
 

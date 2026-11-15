@@ -8,19 +8,20 @@
 
 | 指标 | 现在 | 基线 |
 | --- | --- | --- |
-| 互相调用（对） | 8 | 8 |
+| 互相调用（对） | 9 | 8 |
 | 最大的环（个系统） | 27 | 27 |
 | 向上层调用（条） | 3 | 3 |
-| 规则层之间的调用（条） | 449 | 449 |
+| 规则层之间的调用（条） | 452 | 449 |
 | 驱动与呈现层发出的调用（不计） | 542 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
-## 互相调用（8 对）
+## 互相调用（9 对）
 
 | 系统 A | 系统 B | A 调 B 经由 | B 调 A 经由 |
 | --- | --- | --- | --- |
 | [AGENT.Appeasement](GROWTH/安抚物与装备.md) | [AGENT.Sequence](GROWTH/序列与晋升.md) | `XWSequence` | `XWAppeasementKinds` |
+| [AGENT.Exploration](GROWTH/探索.md) | [AGENT.Sequence](GROWTH/序列与晋升.md) | `XWSequence`、`XWSequencePromotion` | `XWExploration` |
 | [AGENT.Sequence](GROWTH/序列与晋升.md) | [BASE.Effects](WORLD/效果.md) | `XWModifiers` | `XWEra` |
 | [BASE.Bonds](SOCIETY/关系规则.md) | [LAND.Districts](ECON/建筑.md) | `XWBuildingPosts` | `XWStances` |
 | [BASE.Bonds](SOCIETY/关系规则.md) | [LAND.Family](SOCIETY/情爱与家族.md) | `XWKin` | `XWBonds`、`XWStances` |
@@ -49,9 +50,9 @@
 | 系统 | 调用（规则层） | 被调用（规则层） | 代码有、设计没声明 |
 | --- | --- | --- | --- |
 | [AGENT.Appeasement](GROWTH/安抚物与装备.md) | AGENT.Sequence、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Network、BASE.Person、LAND.Progress、LAND.Resources、OUTER.Skills、YOG.Reason | AGENT.Exploration、AGENT.Sequence、BASE.Combat、BASE.Tastes、LAND.Diplomacy、LAND.Monsters、LAND.Production、LAND.Trade、YOG.Oracles | 10 |
-| [AGENT.Exploration](GROWTH/探索.md) | AGENT.Appeasement、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Errands、BASE.Movement、BASE.Network、LAND.Landmarks、LAND.Monsters、LAND.Progress、OUTER.Skills、YOG.CivBirth、YOG.Reason | BASE.Story、LAND.Production、YOG.OuterGods | 13 |
+| [AGENT.Exploration](GROWTH/探索.md) | AGENT.Appeasement、AGENT.Sequence、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Errands、BASE.Movement、BASE.Network、BASE.Spatial、LAND.Landmarks、LAND.Monsters、LAND.Progress、OUTER.Skills、YOG.CivBirth、YOG.Reason | AGENT.Sequence、BASE.Story、LAND.Production、YOG.OuterGods | 15 |
 | [AGENT.Obedience](COURT/听令.md) | BASE.Chronicle、BASE.Data、BASE.Network、BASE.Person、BASE.Tastes、COURT.Authority、LAND.Government、LAND.Governor、LAND.Resources、YOG.Reason | — | 10 |
-| [AGENT.Sequence](GROWTH/序列与晋升.md) | AGENT.Appeasement、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Network、BASE.Person、LAND.Districts、LAND.Progress、LAND.Wonders、OUTER.Skills、YOG.Gods、YOG.Reason | AGENT.Appeasement、BASE.Effects、BASE.PersonaTags、BASE.Tastes、COURT.Authority、YOG.Oracles | 12 |
+| [AGENT.Sequence](GROWTH/序列与晋升.md) | AGENT.Appeasement、AGENT.Exploration、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Network、BASE.Person、LAND.Districts、LAND.Progress、LAND.Wonders、OUTER.Skills、YOG.Gods、YOG.Reason | AGENT.Appeasement、AGENT.Exploration、BASE.Effects、BASE.PersonaTags、BASE.Tastes、COURT.Authority、YOG.Oracles | 13 |
 | [BASE.Bonds](SOCIETY/关系规则.md) | BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Effects、BASE.Errands、BASE.Experience、BASE.Network、BASE.Person、LAND.Districts、LAND.Family | BASE.Combat、BASE.Story、COURT.Authority、COURT.Edicts、LAND.City、LAND.Districts、LAND.Family、LAND.Governor、LAND.Loyalty、YOG.CivBirth、YOG.Faith、YOG.Gaze、YOG.Oracles | 9 |
 | [BASE.Chronicle](STORY/编年史与世界事件.md) | BASE.Data、BASE.Network | AGENT.Appeasement、AGENT.Exploration、AGENT.Obedience、AGENT.Sequence、BASE.Bonds、BASE.CityDefense、BASE.Combat、BASE.Errands、BASE.Story、COURT.Authority、COURT.Edicts、LAND.Diplomacy、LAND.Disasters、LAND.Family、LAND.Finance、LAND.Government、LAND.Governor、LAND.Improvements、LAND.Loyalty、LAND.Production、LAND.Trade、LAND.Wonders、OUTER.Skills、YOG.CivBirth、YOG.Faith、YOG.Gaze、YOG.Gods、YOG.Oracles、YOG.OuterGods | 2 |
 | [BASE.CityDefense](NATIONS/城市攻防.md) | BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Effects、BASE.Movement、BASE.Person、LAND.Districts、LAND.Governor、LAND.Progress、YOG.Reason | BASE.Combat、LAND.Diplomacy、LAND.Loyalty、LAND.Monsters、LAND.Trade、YOG.OuterGods | 10 |
@@ -69,7 +70,7 @@
 | [BASE.PersonaTags](SOCIETY/角色词条.md) | AGENT.Sequence、BASE.Data、BASE.Effects、BASE.Network、BASE.Person、LAND.Districts、LAND.Family、LAND.Governor、LAND.Improvements、YOG.CivBirth、YOG.Gaze、YOG.Reason | YOG.Oracles | 12 |
 | [BASE.Save](META/存档.md) | BASE.Data、BASE.Documents、BASE.Errands、BASE.Network、LAND.MapGen、YOG.Gaze、YOG.Oracles、YOG.Reason | — | 8 |
 | [BASE.Shell](META/游戏流程.md) | — | — | — |
-| [BASE.Spatial](WORLD/空间查询.md) | BASE.Data、BASE.Movement | BASE.Combat、BASE.Effects、COURT.Authority、LAND.Wonders、OUTER.Skills | 2 |
+| [BASE.Spatial](WORLD/空间查询.md) | BASE.Data、BASE.Movement | AGENT.Exploration、BASE.Combat、BASE.Effects、COURT.Authority、LAND.Wonders、OUTER.Skills | 2 |
 | [BASE.Story](STORY/剧情引擎.md) | AGENT.Exploration、BASE.Bonds、BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Errands、BASE.Experience、BASE.Network、BASE.Person、LAND.Diplomacy、LAND.Family、LAND.Resources、YOG.CivBirth、YOG.Gods、YOG.Reason | — | 10 |
 | [BASE.Tastes](SOCIETY/爱好与需求.md) | AGENT.Appeasement、AGENT.Sequence、BASE.CombatState、BASE.Data、BASE.Network、LAND.City、LAND.Family、LAND.Resources、YOG.Reason | AGENT.Obedience、LAND.Diplomacy | 9 |
 | [BASE.Vision](NATIONS/视野与认知.md) | BASE.Data、LAND.Resources | — | 2 |

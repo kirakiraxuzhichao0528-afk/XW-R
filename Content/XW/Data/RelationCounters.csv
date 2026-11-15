@@ -12,6 +12,7 @@ RestLeft,Person,Person
 FlatteryPaid,Person,Person
 AffairFound,Person,Person
 Served,Person,God
+MythicWait,God,Civilization
 Proficiency,Person,Interest
 HeirYears,Person,Civilization
 FirstOffice,Person,Civilization

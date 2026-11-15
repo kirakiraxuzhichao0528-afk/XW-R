@@ -15,6 +15,7 @@
    {"Type": "Action", "Leaf": "ExploreSites"},
    {"Type": "Action", "Leaf": "Specialist"},
    {"Type": "Action", "Leaf": "ReturnAppeasement"},
+   {"Type": "Action", "Leaf": "AngelMove"},
    {"Type": "Action", "Leaf": "Promote"},
    {"Type": "Action", "Leaf": "SlotSkills"},
    {"Type": "Action", "Leaf": "Equip"},
