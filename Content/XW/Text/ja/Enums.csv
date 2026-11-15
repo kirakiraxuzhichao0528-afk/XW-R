@@ -860,7 +860,7 @@ Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか�
 Enum.EReplaceOfficerResult.Default,不明な理由
 Enum.EWonderResult.WrongPathway,自国の主神の道の構築神跡ではない
 Enum.EWonderResult.NotUnlocked,この構築神跡を解き放つ星をまだ灯していない
-Enum.EBreakthroughResult.NoWonder,この都市に自分の道の、まだ誰も結びついていない構築神跡がない（天使への昇格はその構築神跡のある都市で）
+Enum.EBreakthroughResult.NoWonder,自国に自分の道の、まだ誰も結びついていない構築神跡がない（天使への昇格には自国に一つ必要）
 Enum.ETasteTier.Love,大好き
 Enum.ETasteTier.Like,好き
 Enum.ETasteTier.Neutral,どちらでも

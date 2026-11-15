@@ -621,7 +621,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		const float Roll = World.DebugPromotionRoll >= 0.0f ? World.DebugPromotionRoll : World.GetRandom(EXWRandom::Promotion).FRand();
 		if (Roll >= Chance)
 		{
-			for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); }
+			{ XW_DIAG_SCOPE("Leaf: PromoteFailed"); for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); } }
 			FPerson* Person = World.GetEntities().FindPerson(Handle);
 			SpendPromotionDivinity(*Person, NextRank(Person->Rank), World.SequenceParams);
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s failed a perfect promotion (success %.1f%%): appeasements lost, divinity left %.0f"),
@@ -632,6 +632,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 
 	// --- 吃掉：凝固的理性从物搬进人的理性容量（池子不动，守恒） ---
 	{
+		XW_DIAG_SCOPE("Leaf: Promote");
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		for (FItemHandle H : Appeasements)
 		{
@@ -813,6 +814,7 @@ EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
 	const EBreakthroughResult Why = CanContain(World, Handle, &Leaves);
 	if (Why != EBreakthroughResult::Ok) { return Why; }
 	{
+		XW_DIAG_SCOPE("Leaf: Contain");
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		for (FItemHandle H : Leaves)
 		{

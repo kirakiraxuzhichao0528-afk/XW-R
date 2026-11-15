@@ -10,6 +10,7 @@
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWDiag.h"
 
 namespace XWItems
 {
@@ -49,10 +50,27 @@ FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 }
 
 
+namespace
+{
+	/** 条件链通查（用户 11-16 第 59 问）：理性之叶按品级记「造出 / 没了」，记在哪国、在哪一段计时里发生的；只在长跑诊断里打，不进存档 */
+	void NoteLeaf(const FXWWorld& World, const FItemInstance& It, const TCHAR* Flow)
+	{
+		if (!XWDiag::IsOn()) { return; }
+		const FItemDef* Def = FindDef(It.DefId);
+		if (!Def || Def->Category != GetAppeasementCategory()) { return; }
+		int32 Civ = INDEX_NONE;
+		if (It.Where.Place == EItemPlace::City) { if (const FCity* C = World.GetCities().Find(It.Where.City)) { Civ = C->Civilization.Index; } }
+		else if (It.Where.Person.IsSet()) { if (const FPerson* P = World.GetEntities().FindPerson(It.Where.Person)) { Civ = P->Civilization.Index; } }
+		const TCHAR* Scope = XWDiag::CurrentScopeRef();
+		XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("%s.T%d.%s"), Flow, (int32)It.Tier, Scope ? Scope : TEXT("-"))), Civ);
+	}
+}
+
 FItemHandle PlaceInstance(FXWWorld& World, FItemInstance&& Instance,
 	const FItemLocation& Where)
 {
 	Instance.Where = Where;
+	NoteLeaf(World, Instance, TEXT("Made"));
 	TouchPlacement();
 	return World.Items.Add(MoveTemp(Instance));
 }
@@ -61,6 +79,7 @@ bool Destroy(FXWWorld& World, FItemHandle Handle)
 {
 	FItemInstance* Item = World.Items.Find(Handle);
 	if (!Item) { return false; }
+	NoteLeaf(World, *Item, TEXT("Gone"));
 
 	// --- ⚠️⚠️ 凝固的理性**要还给犹格** ---
 	//

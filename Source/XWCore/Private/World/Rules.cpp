@@ -893,6 +893,7 @@ namespace
 	 */
 	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople = MAX_int32, TMap<FItemHandle, FPersonHandle>* OutWho = nullptr);
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock);
+	const TSet<FItemHandle>& ReservedForContain(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 集市不挂给晋升留的安抚物（三级交易，L8c6b） */
 	void HoldBackForPromotion(const FXWWorld& World, FCityHandle CityHandle, TArray<FItemHandle>& InOut)
@@ -931,7 +932,9 @@ namespace
 		int32 People = 0;
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		if (!C) { return Out; }
+		for (FItemHandle I : ReservedForContain(World, Civ)) { if (Stock.Contains(I)) { Out.Add(I); } }   // 先给被挑中的天使留容纳的那几件（用户 11-16 第 59 问甲）
 		TArray<FItemHandle> Left = Stock;   // 前一个人留下的，后面的人不再算
+		Left.RemoveAll([&Out](FItemHandle I) { return Out.Contains(I); });
 		for (FPersonHandle H : C->People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -4391,6 +4394,56 @@ namespace
 		return false;
 	}
 
+	/**
+	 * 首都库里给本国被神挑中的天使留的容纳叶子（用户 11-16 第 59 问甲）：晋升表天使那一行（神话 2 件、种类不同、首项属性对本途径），
+	 * 他身上已带的种类先算上，缺几件就从首都库里按句柄序留几件；晋升（`PickPromotionItems`）、打造与集市、拍卖（`ReservedForPromotion`）都不拿。
+	 * 按回合 + 道具摆放版本 + 国缓存（耗时：每国每回合至多算一次，扫一遍首都库）
+	 */
+	const TSet<FItemHandle>& ReservedForContain(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		struct FCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; uint32 Version = 0; TMap<FCivilizationHandle, TSet<FItemHandle>> ByCiv; };
+		static FCache Cache;
+		if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn() || Cache.Version != XWItems::GetPlacementVersion())
+		{
+			Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Version = XWItems::GetPlacementVersion(); Cache.ByCiv.Reset();
+		}
+		if (const TSet<FItemHandle>* Hit = Cache.ByCiv.Find(Civ)) { return *Hit; }
+		TSet<FItemHandle>& Out = Cache.ByCiv.Add(Civ);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
+		if (!Capital.IsSet() || !Cost) { return Out; }
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);   // 登记序：确定
+		TArray<FItemHandle> Stored;
+		for (FGodHandle G : Gods)
+		{
+			const FPersonHandle Angel = XWSequence::GetChosenOf(World, G);
+			const FPerson* A = World.GetEntities().FindPerson(Angel);
+			const FName Pathway = A ? World.GetPathwayOf(Angel) : NAME_None;
+			if (!A || A->Civilization != Civ || Pathway.IsNone()) { continue; }
+			auto KindOf = [&World, &Pathway, Cost](FItemHandle I) -> FName
+			{
+				const FItemInstance* It = World.Items.Find(I);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				return Def && Def->Category == XWItems::GetAppeasementCategory() && XWSequence::FitsPromotion(Pathway, *Cost, *It) ? It->DefId : NAME_None;
+			};
+			TSet<FName> Kinds;
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, Angel, Held);
+			for (FItemHandle I : Held) { const FName K = KindOf(I); if (!K.IsNone()) { Kinds.Add(K); } }
+			if (Stored.Num() == 0) { XWItems::GetStoredIn(World, Capital, Stored); Stored.Sort(); }
+			for (FItemHandle I : Stored)
+			{
+				if (Kinds.Num() >= Cost->Count) { break; }
+				const FName K = KindOf(I);
+				if (K.IsNone() || Kinds.Contains(K) || Out.Contains(I)) { continue; }
+				Kinds.Add(K);
+				Out.Add(I);
+			}
+		}
+		return Out;
+	}
+
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock)
 	{
 		TArray<FItemHandle> Out;
@@ -4401,6 +4454,10 @@ namespace
 		XWItems::GetHeldBy(World, H, Stock);
 		Stock.Sort();
 		Stock.Append(SharedStock);
+		if (const TSet<FItemHandle>& Kept = ReservedForContain(World, P.Civilization); Kept.Num() > 0)   // 给被挑中的天使留的容纳叶子谁都不拿（用户 11-16 第 59 问甲）
+		{
+			Stock.RemoveAll([&Kept](FItemHandle I) { return Kept.Contains(I); });
+		}
 		// 先筛掉用不上的再按档排（2.0 落地 B10 性能：首都库存上千件时整份排序太慢）；稳定排序，筛掉的本来就跳过，挑出来的不变
 		Stock.RemoveAll([&World, &Pathway, Cost](FItemHandle I)
 		{
@@ -5455,6 +5512,10 @@ namespace
 			{
 				if (World.Items.Find(Offers[I].Item) && Offers[I].Price <= Gold) { bAny = true; break; }
 			}
+			if (!bAny && P->Rank == ESequenceRank::Bishop && XWAging::IsNewYear(World) && XWDiag::IsOn() && XWSequence::CanPromote(World, H, Here, NAME_None, {}) == EBreakthroughResult::WrongAppeasementCount)
+			{
+				XWDiag::Count(TEXT("Leaf"), TEXT("NoOffer.Bishop"), CivHandle.Index);   // 条件链通查：主教只差叶子、集市上买不到合用的（一年记一次）
+			}
 			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
 			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
 			for (int32 I : Group)
@@ -5599,13 +5660,22 @@ namespace
 				if (OutKind) { *OutKind = It->DefId; }
 				return true;
 			};
-			TSet<FName> Have;   // 已经凑得到的种类
-			TArray<FItemHandle> Own;
-			XWItems::GetHeldBy(World, Angel, Own);
+			// 容纳只认他身上带的（`CanContain` 走 `IsAvailableTo`；L9c 交易第二轮起国库的不算人人能用）：首都库里合用的，王先赐到他身上（同晋升，用户 11-16 第 59 问甲）
+			TSet<FName> Have;   // 他身上已经有的种类
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, Angel, Held);
+			for (FItemHandle I : Held) { FName Kind; if (Fits(I, &Kind)) { Have.Add(Kind); } }
 			TArray<FItemHandle> Stored;
 			XWItems::GetStoredIn(World, Capital, Stored);
-			Own.Append(Stored);
-			for (FItemHandle I : Own) { FName Kind; if (Fits(I, &Kind)) { Have.Add(Kind); } }
+			Stored.Sort();
+			for (FItemHandle I : Stored)
+			{
+				if (Have.Num() >= Cost->Count) { break; }
+				FName Kind;
+				if (!Fits(I, &Kind) || Have.Contains(Kind) || !XWItems::MoveTo(World, I, FItemLocation::HeldBy(Angel))) { continue; }
+				Have.Add(Kind);
+				XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainGranted"), CivHandle.Index);
+			}
 			int32 Need = Cost->Count - Have.Num();
 			if (Need <= 0) { continue; }
 			struct FOffer { FItemHandle Item; float Price; FName Kind; };
@@ -5646,6 +5716,7 @@ namespace
 				{
 					Have.Add(O.Kind);
 					--Need;
+					XWItems::MoveTo(World, O.Item, FItemLocation::HeldBy(Angel));   // 买到首都库，王赐到他身上
 					XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainBought"), CivHandle.Index);
 				}
 				A = World.GetEntities().FindPerson(Angel);

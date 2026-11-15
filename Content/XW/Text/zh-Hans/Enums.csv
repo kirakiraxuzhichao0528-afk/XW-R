@@ -961,7 +961,7 @@ Enum.EReplaceOfficerResult.NotInCity,三级职位只能从上级所在城市中�
 Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
 Enum.EWonderResult.NotUnlocked,本国尚未点亮解锁这座构筑神迹的星
-Enum.EBreakthroughResult.NoWonder,本城没有本途径中未被绑定的构筑神迹（晋升天使需在该构筑神迹所在的城市）
+Enum.EBreakthroughResult.NoWonder,本国没有本途径中未被绑定的构筑神迹（晋升天使要本国有一座）
 Enum.ETasteTier.Love,最爱
 Enum.ETasteTier.Like,喜欢
 Enum.ETasteTier.Neutral,无所谓

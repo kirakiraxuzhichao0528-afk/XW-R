@@ -39,6 +39,8 @@
 #include "World/XWWorld.h"
 #include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/Wonders.h"
 #include "World/YieldTypes.h"
 
 namespace
@@ -723,6 +725,119 @@ namespace
 		return Out;
 	}
 
+	// ---- 条件链通查（用户 11-16 第 59 问）：链上每一环的实测，只在长跑里打，不进存档 ----
+
+	/** 一次性事件：各国每阶果实哪年结、各位神哪年成古神（每回合看一遍，记过的不再打） */
+	void NoteChainEvents(const FXWWorld& World)
+	{
+		struct FSeen { const FXWWorld* World = nullptr; TSet<FString> Keys; };
+		static FSeen Seen;
+		if (Seen.World != &World) { Seen.World = &World; Seen.Keys.Reset(); }
+		const int32 Year = World.GetCurrentTurn();
+		World.GetEntities().ForEachCivilization([&World, Year](FCivilizationHandle H, const FCivilization& Civ)
+		{
+			for (int32 R = (int32)ESequenceRank::Believer; R <= (int32)ESequenceRank::QuasiGod; ++R)
+			{
+				const FName Id(GetSequenceRankId((ESequenceRank)R));
+				const FString Key = FString::Printf(TEXT("F%d.%d"), H.Index, R);
+				if (Seen.Keys.Contains(Key) || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, Id, Civ.Progress, World.GetTrees())) { continue; }
+				Seen.Keys.Add(Key);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d %s fruit %s"), Year, *Civ.Name, *Id.ToString());
+			}
+		});
+		World.GetGods().ForEachGod([Year](FGodHandle G, const FGod& God)
+		{
+			const FString Key = FString::Printf(TEXT("E%d"), G.Index);
+			if (God.State != EGodState::Elder || Seen.Keys.Contains(Key)) { return; }
+			Seen.Keys.Add(Key);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d god %s elder (reason %.0f)"), Year, *God.Name, God.Reason);
+		});
+	}
+
+	/** 每 50 回合一行一国：果实、各阶人数、本途径神迹各在哪一步、被挑中的天使缺什么、首都合途径的叶子按品级、叶子的来去 */
+	void PrintChain(const FXWWorld& World)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		const TMap<FName, XWDiag::FCount>* Leaf = XWDiag::GetCounts().Find(TEXT("Leaf"));
+		World.GetEntities().ForEachCivilization([&World, Turn, Leaf](FCivilizationHandle H, const FCivilization& Civ)
+		{
+			if (Civ.People.Num() == 0 || Civ.Pathway.IsNone()) { return; }
+			FString Fruits;
+			for (int32 R = (int32)ESequenceRank::Believer; R <= (int32)ESequenceRank::QuasiGod; ++R)
+			{
+				const FName Id(GetSequenceRankId((ESequenceRank)R));
+				if (XWProgress::IsUnlocked(EUnlockType::SequenceRank, Id, Civ.Progress, World.GetTrees())) { Fruits += Id.ToString().Left(2) + TEXT(" "); }
+			}
+			int32 Ranks[(int32)ESequenceRank::God + 1] = {};
+			for (FPersonHandle P : Civ.People) { if (const FPerson* X = World.GetEntities().FindPerson(P)) { ++Ranks[FMath::Clamp((int32)X->Rank, 0, (int32)ESequenceRank::God)]; } }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(H, Cities);
+			FString Wonders;
+			for (const FWonderDef& Def : XWWonder::GetAll())   // 表序
+			{
+				if (Def.Pathway != Civ.Pathway) { continue; }
+				const FCity* Owner = World.GetCities().Find(XWWonder::GetOwnerCity(World, Def.Id));
+				const TCHAR* State = nullptr;
+				if (Owner) { State = Owner->Civilization != H ? TEXT("taken") : (XWSequence::GetWonderAngel(World, Def.Id).IsSet() ? TEXT("bound") : TEXT("free")); }
+				else if (!XWProgress::IsUnlocked(EUnlockType::Wonder, Def.Id, Civ.Progress, World.GetTrees())) { State = TEXT("locked"); }
+				else
+				{
+					const bool bQueued = Cities.ContainsByPredicate([&World, &Def](FCityHandle C)
+					{
+						const FCity* X = World.GetCities().Find(C);
+						return X && X->ProductionQueue.ContainsByPredicate([&Def](const FProductionItem& I) { return I.Type == EProductionItemType::Wonder && I.BuildingId == Def.Id; });
+					});
+					State = bQueued ? TEXT("queued") : (Cities.ContainsByPredicate([&World, &Def](FCityHandle C) { return XWWonder::FindPlaceableTile(World, C, Def.Id) != INDEX_NONE; }) ? TEXT("placeable") : TEXT("nosite"));
+				}
+				Wonders += FString::Printf(TEXT("%s:%s "), *Def.Id.ToString(), State);
+			}
+			FString Chosen = TEXT("none");
+			World.GetGods().ForEachGod([&World, &Civ, H, &Chosen](FGodHandle G, const FGod& God)
+			{
+				if (God.Pathway != Civ.Pathway) { return; }
+				const FPersonHandle A = XWSequence::GetChosenOf(World, G);
+				const FPerson* P = World.GetEntities().FindPerson(A);
+				if (!P || P->Civilization != H) { return; }
+				Chosen = FString::Printf(TEXT("%s reason %.0f div %.0f gaze %.0f contain %s"), *P->Name, P->ReasonCapacity, P->GetHeldDivinity(),
+					XWNetwork::Get(World, FNetNode::Of(G), TEXT("Gaze"), FNetNode::Of(A)), GetBreakthroughResultName(XWSequence::CanContain(World, A)));
+			});
+			int32 Fit[6] = {};
+			TArray<FItemHandle> Stock;
+			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(H), Stock);
+			for (FItemHandle I : Stock)
+			{
+				const FItemInstance* It = World.Items.Find(I);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (Def && Def->Category == XWItems::GetAppeasementCategory() && XWSequence::FitsPathway(Civ.Pathway, It->DefId)) { ++Fit[FMath::Clamp((int32)It->Tier, 0, 5)]; }
+			}
+			// 叶子的来去（累计）：Made 造出、Gone 没了（按在哪一段：Leaf: Promote / Contain / Craft / PromoteFailed，其余并作 other）、Bought 买到
+			int32 Made[6] = {}, Promote[6] = {}, Contain[6] = {}, Craft[6] = {}, Other[6] = {}, BoughtOwn[6] = {}, BoughtForeign[6] = {};
+			if (Leaf)
+			{
+				for (const TPair<FName, XWDiag::FCount>& Pair : *Leaf)
+				{
+					const int32* N = Pair.Value.ByCiv.Find(H.Index);
+					if (!N) { continue; }
+					const FString K = Pair.Key.ToString();
+					const int32 T = FMath::Clamp(K.Contains(TEXT(".T")) ? FCString::Atoi(*K.Mid(K.Find(TEXT(".T")) + 2, 1)) : 0, 0, 5);
+					if (K.StartsWith(TEXT("Made."))) { Made[T] += *N; }
+					else if (K.StartsWith(TEXT("Bought."))) { (K.Contains(TEXT(".foreign.")) ? BoughtForeign[T] : BoughtOwn[T]) += *N; }
+					else if (K.StartsWith(TEXT("Gone.")))
+					{
+						if (K.EndsWith(TEXT("Leaf: Promote"))) { Promote[T] += *N; }
+						else if (K.EndsWith(TEXT("Leaf: Contain"))) { Contain[T] += *N; }
+						else if (K.EndsWith(TEXT("Leaf: Craft"))) { Craft[T] += *N; }
+						else { Other[T] += *N; }
+					}
+				}
+			}
+			auto Six = [](const int32* V) { return FString::Printf(TEXT("%d/%d/%d/%d/%d/%d"), V[0], V[1], V[2], V[3], V[4], V[5]); };
+			UE_LOG(LogTemp, Display, TEXT("[XW.Chain] turn %d %s | fruits %s| bishops %d angels %d quasi %d | wonders %s| chosen %s | capital fitting leaves by tier %s | leaves made %s, eaten promote %s contain %s craft %s other %s, bought own %s foreign %s"),
+				Turn, *Civ.Name, *Fruits, Ranks[(int32)ESequenceRank::Bishop], Ranks[(int32)ESequenceRank::Angel], Ranks[(int32)ESequenceRank::QuasiGod], *Wonders, *Chosen,
+				*Six(Fit), *Six(Made), *Six(Promote), *Six(Contain), *Six(Craft), *Six(Other), *Six(BoughtOwn), *Six(BoughtForeign));
+		});
+	}
+
 	void PrintCoverage(const FXWWorld& World)
 	{
 		FXWCsvTable T;
@@ -875,9 +990,11 @@ void PrintEconNow(const FXWWorld& World)
 void OnTurnEnd(const FXWWorld& World)
 {
 	const int32 Turn = World.GetCurrentTurn();
+	if (XWDiag::IsOn()) { NoteChainEvents(World); }   // 条件链通查：果实、古神哪年（用户 11-16 第 59 问）
 	if (Turn <= 0 || Turn % Interval != 0) { return; }
 	XWDiag::DumpTimes(Turn, Interval);
 	PrintEcon(World);
+	PrintChain(World);
 }
 
 void PrintSummary(const FXWWorld& World)

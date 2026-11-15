@@ -45,7 +45,7 @@ MORTAL_VARIANCE = 50         # Params Aging.MortalVariance (two-uniform average)
 
 # ---------------------------------------------------------------- reason
 REASON_TOTAL = 2_000_000     # Params Reason.Total (tuning group 2, user 2026-11-13: game shortened to about 600 years; was 3.3M)
-SANITY_LINE = 150_000        # Params Reason.SanityLine (tuning group 2, 2026-11-13; was 500k in the game, 10k here)
+SANITY_LINE = 100_000        # Params Reason.SanityLine (2026-11-15 Q55: 150k -> 100k; tuning group 2 had 150k)
 SOUL_TO_GOD = 0.5            # Params Reason.SoulToGodShare (tuning group 2, 2026-11-13; was 0.3)
 TIER_REASON = [10, 20, 40, 80, 160, 320]     # Params Promotion.TierStoredReason
 TIERS_BY_DIFF = [            # AppeasementTiers.csv: weights of the six grades by difficulty 1..4
@@ -410,7 +410,7 @@ def simulate(seed, years=1300, effort=False, leaf_sites=LEAF_SITES, reason_total
                 if quota is not None and path_rank[c][step + 1] >= quota:
                     continue
                 if step == 4:
-                    if c == 0 or elder[c] or god_reason[c] < SANITY_LINE:
+                    if c == 0 or elder[c]:   # the game does not need the god to be past the sanity line to pick and contain (2026-11-15 Q54)
                         continue
                 cands = [p for p in alive_people if p.rank == step and p.age >= ADULT]
                 if step == 2:

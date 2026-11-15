@@ -7,6 +7,7 @@
 
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Core/XWDiag.h"
 #include "Entity/EntityRegistry.h"
 #include "World/Captives.h"
 #include "World/CityDefense.h"
@@ -429,6 +430,16 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool 
 	if (!R.bOk) { return R; }
 	const FCityHandle City = GetListingCity(World, Item);
 	const float Price = GetPrice(World, City, Item, Buyer);
+	if (const FItemInstance* It = World.Items.Find(Item); It && XWDiag::IsOn())   // 条件链通查：叶子买到多少（品级、本国 / 外国、国库 / 个人）
+	{
+		const FItemDef* Def = XWItems::FindDef(It->DefId);
+		const FPerson* B = World.GetEntities().FindPerson(Buyer);
+		const FCity* C = World.GetCities().Find(City);
+		if (Def && Def->Category == XWItems::GetAppeasementCategory() && B && C)
+		{
+			XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("Bought.T%d.%s.%s"), (int32)It->Tier, B->Civilization == C->Civilization ? TEXT("own") : TEXT("foreign"), bCityFunds ? TEXT("treasury") : TEXT("person"))), B->Civilization.Index);
+		}
+	}
 	const FConsignment* Cons = World.Commerce.Consignments.FindByPredicate([Item](const FConsignment& X) { return X.Item == Item; });
 	const FPersonHandle Seller = Cons && IsConsigned(World, Item) ? Cons->Seller : FPersonHandle();
 	World.Commerce.Consignments.RemoveAll([Item](const FConsignment& X) { return X.Item == Item; });

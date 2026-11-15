@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Crafting.h"
+#include "Core/XWDiag.h"
 #include "World/Holdings.h"
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementRoll.h"
@@ -343,6 +344,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 
 	// --- 安抚物：理性转进装备（每次都成功，装备重核 6g-1 删了越级与失败） ---
 	double Reason = 0.0;   // 精确累加，装备那一格 float 的舍入差额退回池子（守恒）
+	XW_DIAG_SCOPE("Leaf: Craft");
 	for (FItemHandle H : Order.Appeasements)
 	{
 		if (FItemInstance* It = World.Items.Find(H))

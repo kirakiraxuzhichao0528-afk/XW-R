@@ -322,7 +322,7 @@ def angel_gates(S, civ, q, share, move, slot=5, horizon=700, wonder_extra=0):
 	return years
 
 
-def gods_of(S, q, share, move, line=150000, fruit_scale=1.0, leaf_wait=10, yog_line=None, wonder_extra=0, horizon=700, myth_mult=3.0):
+def gods_of(S, q, share, move, line=100000, fruit_scale=1.0, leaf_wait=10, yog_line=None, wonder_extra=0, horizon=700, myth_mult=3.0):
 	"""每条途径准神的四个关口与年份、犹格失智、众神"""
 	yog = cross_year(S['pool'], yog_line or line)
 	quasi_fruit = {c: first_year(S['stars'].get(c, {}), lambda v: v >= 70) for c in BIG}
@@ -366,9 +366,13 @@ def gates(argv):
 	paths = [a for a in argv if a.endswith('.log')]
 	seeds = read_gates(paths)
 	# 校准：Q、SHARE、MOVE —— 对 aql 每国实测天使年份（每国前 3 位；没出的按 650 算）
+	fixed = next((argv[i + 1] for i, a in enumerate(argv) if a == '--params'), None)   # 不校准、直接用给定的 Q,SHARE,MOVE（拿别的几局校好的值来预测这一局）
+	if fixed:
+		Q, SHARE, MOVE = (float(x) for x in fixed.split(','))
+		print('fixed params: Q %.2f  SHARE %.3f  MOVE %d years' % (Q, SHARE, MOVE))
 	# 先对蒸汽年份（没进的按 650），同分再对每国天使年份（权 0.2）
 	best = None
-	for q in (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6):
+	for q in (() if fixed else (0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6)):
 		for share in (0.01, 0.02, 0.03, 0.04, 0.05, 0.07, 0.1, 0.15, 0.2):
 			for mv in range(0, 101, 5):
 				e_steam, e_ang = 0, 0
@@ -387,8 +391,10 @@ def gates(argv):
 				err = e_steam + 0.2 * e_ang
 				if best is None or err < best[0]:
 					best = (err, q, share, mv, e_steam, e_ang)
-	err, Q, SHARE, MOVE, E_STEAM, E_ANG = best
-	print('calibrated on %d runs: Q %.2f  SHARE %.3f  MOVE %d years  (steam error %d years over the runs, angel-year error %d)' % (len(seeds), Q, SHARE, MOVE, E_STEAM, E_ANG))
+	if not fixed:
+		err, Q, SHARE, MOVE, E_STEAM, E_ANG = best
+	if not fixed:
+		print('calibrated on %d runs: Q %.2f  SHARE %.3f  MOVE %d years  (steam error %d years over the runs, angel-year error %d)' % (len(seeds), Q, SHARE, MOVE, E_STEAM, E_ANG))
 	for seed, S in sorted(seeds.items()):
 		print('\n=== seed %s' % seed)
 		real_all = sorted(y for c in BIG for y in S['angel_years'].get(c, []))
