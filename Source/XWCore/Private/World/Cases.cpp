@@ -290,6 +290,28 @@ const FCaseAskDef* FindAsk(FName Id)
 	return GetAsks().FindByPredicate([Id](const FCaseAskDef& D) { return D.Id == Id; });
 }
 
+namespace
+{
+	/** 案类 Owners 的一项落到哪个人（Office 那一项从名单里挑第一个合格的） */
+	template <typename TOk>
+	FPersonHandle OwnerFrom(const FXWWorld& World, const FDocCase& Case, FName O, TOk&& Ok)
+	{
+		const FString S = O.ToString();
+		if (S.StartsWith(TEXT("Inst."))) { return XWOffices::GetHead(World, Case.Civ, O); }
+		if (S.StartsWith(TEXT("Office.")))
+		{
+			TArray<FPersonHandle> Holders;
+			XWOffices::GetHolders(World, Case.Civ, FName(*S.RightChop(7)), Holders);
+			for (FPersonHandle X : Holders) { if (Ok(X)) { return X; } }
+			return FPersonHandle();
+		}
+		if (O == FName(TEXT("Subject.Governor"))) { return XWGovernor::GetGovernor(World, CityOf(World, Case)); }
+		if (O == FName(TEXT("Rule.TopGeneral"))) { return TopGeneral(World, Case.Civ); }
+		if (S.StartsWith(TEXT("Duty."))) { return XWNetwork::FindHolder(World, O, FNetNode::Of(Case.Civ)).AsPerson(); }   // 指派专人担这件职守的人（内容审核第 2 批）
+		return FPersonHandle();
+	}
+}
+
 FPersonHandle ResolveOwner(const FXWWorld& World, const FDocCase& Case)
 {
 	const FCaseKindDef* Kind = FindKind(Case.Kind);
@@ -299,21 +321,46 @@ FPersonHandle ResolveOwner(const FXWWorld& World, const FDocCase& Case)
 	auto Ok = [&](FPersonHandle H) { return H.IsSet() && H != King && H != Accused; };
 	for (FName O : Kind->Owners)
 	{
-		const FString S = O.ToString();
-		FPersonHandle H;
-		if (S.StartsWith(TEXT("Inst."))) { H = XWOffices::GetHead(World, Case.Civ, O); }
-		else if (S.StartsWith(TEXT("Office.")))
-		{
-			TArray<FPersonHandle> Holders;
-			XWOffices::GetHolders(World, Case.Civ, FName(*S.RightChop(7)), Holders);
-			for (FPersonHandle X : Holders) { if (Ok(X)) { H = X; break; } }
-		}
-		else if (O == FName(TEXT("Subject.Governor"))) { H = XWGovernor::GetGovernor(World, CityOf(World, Case)); }
-		else if (O == FName(TEXT("Rule.TopGeneral"))) { H = TopGeneral(World, Case.Civ); }
-		else if (S.StartsWith(TEXT("Duty."))) { H = XWNetwork::FindHolder(World, O, FNetNode::Of(Case.Civ)).AsPerson(); }   // 指派专人担这件职守的人（内容审核第 2 批）
+		const FPersonHandle H = OwnerFrom(World, Case, O, Ok);
 		if (Ok(H)) { return H; }
 	}
 	return FPersonHandle();
+}
+
+void GetDelegates(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	const FPersonHandle King = World.GetRulerOf(Case.Civ);
+	const FPersonHandle Accused = Accuses(Case) && Case.Subject.Kind == ENetNodeKind::Person ? Case.Subject.AsPerson() : FPersonHandle();
+	TSet<FPersonHandle> Governors;
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Case.Civ, Cities);
+		for (FCityHandle City : Cities) { const FPersonHandle G = XWGovernor::GetGovernor(World, City); if (G.IsSet()) { Governors.Add(G); } }
+	}
+	auto Eligible = [&](FPersonHandle H)   // 本国有圣职或管城的成年人；不是王、不是被告
+	{
+		if (!H.IsSet() || H == King || H == Accused) { return false; }
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P && P->Civilization == Case.Civ && XWLifeStage::IsAdult(*P) && (XWOffices::GetOffice(World, H) != nullptr || Governors.Contains(H));
+	};
+	auto Add = [&](FPersonHandle H) { if (Eligible(H)) { Out.AddUnique(H); } };
+	Add(Case.Owner);   // ① 负责人
+	if (const FCaseKindDef* Kind = FindKind(Case.Kind))   // ② 案类 Owners 里找得到的
+	{
+		for (FName O : Kind->Owners) { Add(OwnerFrom(World, Case, O, Eligible)); }
+	}
+	for (int32 Id : Case.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id)) { Add(M->Author); } }   // ③ 递这卷奏章的人
+	TArray<FPersonHandle> Rest;   // ④ 其余：位阶高的在前，同位阶没在办差事的在前，再按注册表序
+	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson&) { if (Eligible(H) && !Out.Contains(H)) { Rest.Add(H); } });
+	auto GradeOf = [&World](FPersonHandle H) { const FOfficeDef* O = XWOffices::GetOffice(World, H); return O ? O->Grade : 99; };
+	Rest.StableSort([&](FPersonHandle A, FPersonHandle B)
+	{
+		const int32 GA = GradeOf(A), GB = GradeOf(B);
+		if (GA != GB) { return GA < GB; }
+		return !XWErrands::IsBusy(World, A) && XWErrands::IsBusy(World, B);
+	});
+	Out.Append(Rest);
 }
 
 int32 Append(FXWWorld& World, FMemorial& M, int32 Thread)
@@ -502,7 +549,7 @@ FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 	return bProposal ? FName(TEXT("Act.Approve")) : Case.Owner.IsSet() ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Ignore"));
 }
 
-bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy)
+bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy, FPersonHandle Delegate)
 {
 	auto No = [OutWhy](const TCHAR* Key) { if (OutWhy) { *OutWhy = XWText::Str(Key); } return false; };
 	const FCaseActionDef* A = FindAction(Action);
@@ -518,6 +565,12 @@ bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FNa
 	{
 		if (C->DraftTurn != INDEX_NONE) { return No(TEXT("Command.CaseDrafted")); }
 		if (!XWOffices::GetHead(World, Civ, TEXT("Inst.Chancery")).IsSet()) { return No(TEXT("Command.CaseNoDrafter")); }
+	}
+	if (Action == FName(TEXT("Act.Delegate")) && Delegate.IsSet())   // 委派给挑的人（用户 11-15 第 48 问甲）
+	{
+		TArray<FPersonHandle> Cands;
+		GetDelegates(World, *C, Cands);
+		if (!Cands.Contains(Delegate)) { return No(TEXT("Command.CaseBadDelegate")); }
 	}
 	return true;
 }
@@ -548,14 +601,14 @@ void SetOwnerDecider(FOwnerDecider In)
 	Decider() = In;
 }
 
-void NoteDelegated(FXWWorld& World, int32 Thread)
+void NoteDelegated(FXWWorld& World, int32 Thread, FPersonHandle Delegate)
 {
 	const FDocCase* C = XWDocs::FindCase(World, Thread);
 	const FCaseKindDef* Kind = C ? FindKind(C->Kind) : nullptr;
-	if (!Kind || !C->Owner.IsSet()) { return; }
+	if (!Kind || !Delegate.IsSet()) { return; }
 	for (FName O : Kind->Owners)
 	{
-		if (!O.ToString().StartsWith(TEXT("Inst.")) || XWOffices::GetHead(World, C->Civ, O) != C->Owner) { continue; }
+		if (!O.ToString().StartsWith(TEXT("Inst.")) || XWOffices::GetHead(World, C->Civ, O) != Delegate) { continue; }
 		const int32 Org = XWInstitutions::GetOrganization(World, C->Civ, O);
 		if (Org != INDEX_NONE) { XWNetwork::AddCount(World, FNetNode::OfOrganization(Org), FNetNode::Of(C->Civ), TEXT("InstSway"), 1); }
 		return;

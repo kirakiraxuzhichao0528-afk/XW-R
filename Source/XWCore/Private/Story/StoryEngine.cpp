@@ -17,6 +17,7 @@
 #include "World/Items.h"
 #include "World/Network.h"
 #include "World/Oracles.h"
+#include "World/OuterGods.h"
 #include "World/Relations.h"
 #include "World/ResourceTypes.h"
 #include "World/YogAbilities.h"
@@ -904,8 +905,27 @@ FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Sl
 	return bWar ? FName(TEXT("Battle")) : FName(TEXT("Slain"));   // 战死：死在交战里（怪物、交战国的人）
 }
 
+namespace
+{
+	/** 世界尽头的结局（不是主角死）：卷首语、终局段、收尾按它换（用户 11-15 第 49 问甲） */
+	bool IsWorldEnd(FName Cause)
+	{
+		return Cause == FName(TEXT("YogMadness")) || Cause == FName(TEXT("AzathothWakes")) || Cause == FName(TEXT("ShubSlain"));
+	}
+}
+
+void OnWorldEnd(FXWWorld& World)
+{
+	if (!World.bGameOver || !IsWorldEnd(World.EndingCause) || World.StoryState.ReignHistory.Num() > 0) { return; }
+	World.StoryState.EndingCause = World.EndingCause;
+	BuildReignHistory(World, World.GetProtagonist(), World.EndingCause, World.StoryState.ReignHistory);
+	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *World.EndingCause.ToString(), World.StoryState.ReignHistory.Num());
+}
+
 void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs)
 {
+	const bool bWorldEnd = IsWorldEnd(Cause);
+	const bool bLast = Cause == FName(TEXT("YogMadness")) || Cause == FName(TEXT("AzathothWakes"));   // 世界归于虚无：此后再没有人记史
 	OutParagraphs.Reset();
 	const FStoryParams& P = Params();
 	const FPerson* HeroPerson = World.GetEntities().FindPerson(Hero);
@@ -916,11 +936,12 @@ void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, T
 	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
 
 	OutParagraphs.Add(XWText::Fmt(TEXT("Reign.Title"), TEXT("Civ"), FText::FromString(CivName)));
+	OutParagraphs.Add(XWText::Str(*(FString(TEXT("Reign.Opening.")) + (bWorldEnd ? Cause.ToString() : FString(TEXT("HeroDeath"))))));   // 卷首语
 
 	// 开国
 	const FChronicleEntry* Founding = Entries.FindByPredicate([Civ](const FChronicleEntry& E) { return E.Kind == EChronicleKind::CityFounded && E.Civ == Civ; });
 	OutParagraphs.Add(Founding
-		? XWText::Fmt(TEXT("Reign.Founding"), TEXT("Turn"), XWText::Int(Founding->Turn), TEXT("Hero"), FText::FromString(HeroName), TEXT("City"), FText::FromString(Founding->SubjectName), TEXT("Civ"), FText::FromString(CivName))
+		? XWText::Fmt(TEXT("Reign.Founding"), TEXT("Year"), XWText::Int(Founding->Turn / FMath::Max(1, World.AgingParams.TurnsPerYear)), TEXT("Hero"), FText::FromString(HeroName), TEXT("City"), FText::FromString(Founding->SubjectName), TEXT("Civ"), FText::FromString(CivName))
 		: XWText::Fmt(TEXT("Reign.FoundingUnknown"), TEXT("Hero"), FText::FromString(HeroName), TEXT("Civ"), FText::FromString(CivName)));
 
 	// 每个时代的大事：进大事记、本国看得到的；重要度 2 以上，或本国自己的事。按重要度留前几件，再按先后排
@@ -973,13 +994,15 @@ void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, T
 		}
 	}
 
-	// 死因
-	const FString DeathKey = FString(TEXT("Reign.Death.")) + Cause.ToString();
-	OutParagraphs.Add(XWText::Fmt(XWText::Has(*DeathKey) ? *DeathKey : TEXT("Reign.Death.Other"), TEXT("Hero"), FText::FromString(HeroName), TEXT("Turn"), XWText::Int(World.GetCurrentTurn())));
+	// 终局：主角死按死因；世界尽头按结局
+	const int32 Year = World.GetCurrentTurn() / FMath::Max(1, World.AgingParams.TurnsPerYear);
+	const FString EndKey = (bWorldEnd ? FString(TEXT("Reign.End.")) : FString(TEXT("Reign.Death."))) + Cause.ToString();
+	OutParagraphs.Add(XWText::Fmt(XWText::Has(*EndKey) ? *EndKey : TEXT("Reign.Death.Other"), TEXT("Hero"), FText::FromString(HeroName), TEXT("Year"), XWText::Int(Year),
+		TEXT("Count"), XWText::Int(XWOuterGods::CountAwakeOnEarth(World))));
 
 	// 留下的世界：各国、诸神
 	{
-		FString Text = XWText::Str(TEXT("Reign.WorldHead"));
+		FString Text = XWText::Str(bLast ? TEXT("Reign.WorldHeadLast") : TEXT("Reign.WorldHead"));
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
 		for (FCivilizationHandle C : Civs)
@@ -998,6 +1021,7 @@ void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, T
 		World.GetGods().ForEachGod([&Elders](FGodHandle, const FGod& G) { if (G.State == EGodState::Elder) { Elders.Add(G.Name); } });
 		Text += TEXT("\n") + (Elders.Num() > 0 ? XWText::Fmt(TEXT("Reign.Elders"), TEXT("Gods"), FText::FromString(FString::Join(Elders, *XWText::Str(TEXT("Common.ListSep"))))) : XWText::Str(TEXT("Reign.NoElders")));
 		OutParagraphs.Add(Text);
+		if (bLast) { OutParagraphs.Add(XWText::Str(TEXT("Reign.NoMoreHistory"))); }
 	}
 }
 

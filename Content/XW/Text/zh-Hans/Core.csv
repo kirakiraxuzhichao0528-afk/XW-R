@@ -920,6 +920,7 @@ Command.CaseActionLocked,这种处理要先立相应的机构
 Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳、交办
 Command.CaseViaEdict,这种处理要下敕令：打开谕令单，带上这一卷
 Command.CaseDrafted,这一卷已经拟过一次了
+Command.CaseBadDelegate,需要：本国有圣职或管城的成年人，不是吾神，也不是被检举的人
 Command.CaseNoDrafter,律典庭没有能拟旨的人
 Command.CaseDraftEmpty,律典庭对这一卷拟不出可下的敕令
 Command.EdictCannotAmend,这一本没有能改的敕令（来书、议和只能准驳；拟回来的一组不能改）

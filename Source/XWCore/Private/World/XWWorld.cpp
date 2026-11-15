@@ -2356,6 +2356,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⭐ 措辞是**撤去**不是破碎 —— 犹格的主动决策，堵不如疏。
 	XW_TICK(XWOuterGods::TickBarrier(*this));
 	XW_TICK(XWOuterGods::TickEndings(*this));   // 世界尽头：犹格失智、阿撒托斯苏醒（2.0 落地 B0-5、B0-7）
+	XW_TICK(XWStoryEngine::OnWorldEnd(*this));   // 世界尽头的三种结局也拼本朝史（用户 11-15 第 49 问甲；终结莎布在前面神战结算里定）
 	XW_TICK(XWAdam::TickYear(*this));   // 亚当在囚：往主角个人账透神性（2.0 落地 B1-8）
 	XW_TICK(XWNyarlathotep::TickYear(*this));   // 奈亚附身：到年份挑一个关系紧张的国的王附几年，他的国对那一国记大怨（2.0 落地 B8-12）
 	XW_TICK(XWYogAbilities::TickUnseal(*this));   // 主角的禁制：别国出了准神、亚当已救出就解开（2.0 落地 B1-5）

@@ -547,11 +547,11 @@ namespace
 	}
 
 	/** 处理一卷案（2.0 落地 C1-5）：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
-	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action)
+	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action, FPersonHandle Delegate = FPersonHandle())
 	{
 		const FDocCase* Case = XWDocs::FindCase(World, Thread);
 		if (!Case || !Case->IsOpen() || Action == FName(TEXT("Act.Ignore"))) { return; }
-		const FPersonHandle Owner = Case->Owner;
+		const FPersonHandle Owner = Delegate.IsSet() ? Delegate : Case->Owner;   // 交办：吾神挑的人代批，没挑是负责人（用户 11-15 第 48 问甲）
 		const TArray<int32> Ids = Case->Memorials;
 		for (int32 Id : Ids)
 		{
@@ -575,7 +575,7 @@ namespace
 				XWCommand::Issue(World, R);
 			}
 		}
-		if (Action == FName(TEXT("Act.Delegate"))) { XWCases::NoteDelegated(World, Thread); }   // 机构的权势 +1（内容审核第 2 批）
+		if (Action == FName(TEXT("Act.Delegate"))) { XWCases::NoteDelegated(World, Thread, Owner); }   // 机构的权势 +1（内容审核第 2 批）
 		if (Action != FName(TEXT("Act.Shelve"))) { XWCases::Close(World, Thread, Action, false); }
 	}
 
@@ -886,7 +886,7 @@ namespace
 		}
 		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
 		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
-		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
+		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle()) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
 		case ECommandVerb::EndCourt: return C.Issuer == World.GetProtagonist() && XWCourtDay::IsInCourt(World) ? Ok() : Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt")));   // 结束临世（用户 11-11）
 		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌（C1-8）
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
@@ -1154,7 +1154,7 @@ namespace
 			{
 				return XWCases::Draft(World, C.Slot) != INDEX_NONE ? Ok() : Fail(TEXT("CaseDraftEmpty"), XWText::Str(TEXT("Command.CaseDraftEmpty")));
 			}
-			RunCaseAction(World, C, C.Slot, C.Id);
+			RunCaseAction(World, C, C.Slot, C.Id, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle());
 			return Ok();
 		}
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));

@@ -35,7 +35,7 @@ flowchart TB
   COURT -->|1| GODS
   GODS -->|1| COURT
   GODS -->|1| ECON
-  GODS -->|2| STORY
+  GODS -->|3| STORY
   GROWTH -->|1| COURT
   GROWTH -->|1| STORY
   SOCIETY -->|1| COURT

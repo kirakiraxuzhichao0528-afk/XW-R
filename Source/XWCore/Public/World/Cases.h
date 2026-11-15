@@ -75,8 +75,10 @@ namespace XWCases
 	/** 拟的办法由规则兜底那一层注册（挑敕令要用朝廷 AI 的候选，案在下层，不往上调） */
 	using FCaseDrafter = int32 (*)(FXWWorld& World, int32 Thread, FPersonHandle Drafter);
 	XWCORE_API void SetDrafter(FCaseDrafter Drafter);
-	/** 交办了一卷（内容审核第 2 批）：负责人是哪个机构办事的人，那个机构的权势 +1（机构揽权读） */
-	XWCORE_API void NoteDelegated(FXWWorld& World, int32 Thread);
+	/** 交办了一卷（内容审核第 2 批）：代批的人是案类 Owners 里哪个机构办事的人，那个机构的权势 +1（机构揽权读；用户 11-15 第 48 问甲：挑了别人不加） */
+	XWCORE_API void NoteDelegated(FXWWorld& World, int32 Thread, FPersonHandle Delegate);
+	/** 委派神官的候选（用户 11-15 第 48 问甲）：本国有圣职或管城的成年人，不含王与检举的被告；次序 负责人 → 案类 Owners 里找得到的 → 递这卷奏章的人 → 其余按位阶高低、同位阶没在办差事的在前 */
+	XWCORE_API void GetDelegates(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out);
 	/** 戏码（内容审核第 2 批）：这卷案上的戏码让这个人的立场偏多少（正 = 向着负责人，负 = 反着） */
 	XWCORE_API float DramaLean(const FXWWorld& World, const FDocCase& Case, FPersonHandle Person);
 	XWCORE_API const TArray<FName>& GetDramas();
@@ -90,7 +92,7 @@ namespace XWCases
 	/** 负责人建议的去向：奏章带着提议的「准」，有负责人的「交办」，都没有「不理」 */
 	XWCORE_API FName SuggestFor(const FXWWorld& World, const FDocCase& Case);
 	/** 能不能这样处理这卷案（一并批准不看 Thread）：案开着、是这一国的、没被压下；机构立了；临世之外只能对突发的案用两次临世之间能用的 */
-	XWCORE_API bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy = nullptr);
+	XWCORE_API bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy = nullptr, FPersonHandle Delegate = FPersonHandle());
 	/** 结案（走向记下来；bDefault = 按默认走向结的） */
 	XWCORE_API void Close(FXWWorld& World, int32 Thread, FName Outcome, bool bDefault);
 	/** 这一国开着、没被压下的突发的案有几卷（处理完才能结束这一年，用户 11-08） */

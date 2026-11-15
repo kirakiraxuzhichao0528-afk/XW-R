@@ -742,6 +742,7 @@ Command.CaseActionLocked,この処理には対応する機関の設立が必要�
 Command.CaseNotNow,臨世の外では突発の案件しか扱えず、許可・却下・委任のみです
 Command.CaseViaEdict,この処理は勅令で行います。勅令書を開き、この案件を添えてください
 Command.CaseDrafted,この案件はすでに起草済みです
+Command.CaseBadDelegate,必要：本国で聖職に就くか都市を治める成人（吾が神と告発された者を除く）
 Command.CaseNoDrafter,律典庭に起草できる者がいません
 Command.CaseDraftEmpty,律典庭はこの案件に出せる勅令を起草できませんでした
 Command.EdictCannotAmend,この上奏には改められる勅令がありません（来書・講和は許可か却下のみ、起草された一組は改められません）

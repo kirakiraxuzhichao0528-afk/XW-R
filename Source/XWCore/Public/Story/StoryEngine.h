@@ -298,4 +298,6 @@ namespace XWStoryEngine
 	XWCORE_API FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
 	/** 按编年史拼本朝史（主角死的那一刻调；也给开发命令看「如果现在死」） */
 	XWCORE_API void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs);
+	/** 世界尽头的三种结局（犹格失智、阿撒托斯苏醒、终结莎布）到来那一年拼本朝史（用户 11-15 第 49 问甲）；主角死的在死亡通知里拼；拼过就不再拼。每回合在世界尽头判定之后 */
+	XWCORE_API void OnWorldEnd(FXWWorld& World);
 }
