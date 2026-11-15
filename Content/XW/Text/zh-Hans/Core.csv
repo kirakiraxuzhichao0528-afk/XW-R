@@ -547,6 +547,7 @@ Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
 Rule.Why.WonderForAngel,{Person} 只差一座构筑神迹就能升天使：构筑神迹{Wonder}
 Rule.Why.BuyContainLeaf,王用国库替被挑中的天使 {Person} 买容纳用的叶子：{Item}（{Gold} 金币）
+Rule.Why.BuyAngelLeaf,王用国库替只差叶子的主教 {Person} 买升天使用的叶子：{Item}（{Gold} 金币）
 Rule.Why.Plan,按建城规划：{Item}
 Rule.Why.Worked,（正在劳作）
 Rule.Why.DisasterRisk,；这座城常闹天灾（洪水、旱灾、火山、地震、火灾），减灾另加分

@@ -507,6 +507,7 @@ Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
 Rule.Why.WonderForAngel,{Person}は構築神跡があれば天使に昇格できる：構築神跡{Wonder}
 Rule.Why.BuyContainLeaf,王が国庫から、選ばれた天使{Person}が特質を宿すための葉を買う：{Item}（{Gold}金貨）
+Rule.Why.BuyAngelLeaf,王が国庫から、葉だけが足りない司教{Person}の天使昇格用の葉を買う：{Item}（{Gold}金貨）
 Rule.Why.Plan,築城計画どおり：{Item}
 Rule.Why.Worked,（作業中）
 Rule.Why.DisasterRisk,；この都市は天災（洪水・旱魃・噴火・地震・火災）が起きやすく、減災を加点

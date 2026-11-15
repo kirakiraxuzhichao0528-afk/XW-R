@@ -789,7 +789,21 @@ namespace
 					});
 					State = bQueued ? TEXT("queued") : (Cities.ContainsByPredicate([&World, &Def](FCityHandle C) { return XWWonder::FindPlaceableTile(World, C, Def.Id) != INDEX_NONE; }) ? TEXT("placeable") : TEXT("nosite"));
 				}
-				Wonders += FString::Printf(TEXT("%s:%s "), *Def.Id.ToString(), State);
+				FString Why;
+				if (State && FCString::Strcmp(State, TEXT("nosite")) == 0)   // 放不下：本国每座城的每块地按放不下的原因数一遍（地形不合 / 占着 / 太远…，用户 11-16 第 62 问）
+				{
+					TMap<FString, int32> Reasons;
+					for (FCityHandle C : Cities)
+					{
+						const FCity* X = World.GetCities().Find(C);
+						if (!X) { continue; }
+						for (int32 Tile : X->OwnedTiles) { ++Reasons.FindOrAdd(XWWonder::GetResultName(XWWonder::CanPlace(World, C, Def.Id, Tile))); }
+					}
+					Reasons.KeySort(TLess<FString>());
+					for (const TPair<FString, int32>& R : Reasons) { Why += FString::Printf(TEXT("%s%s=%d"), Why.IsEmpty() ? TEXT("(") : TEXT(","), *R.Key, R.Value); }
+					if (!Why.IsEmpty()) { Why += TEXT(")"); }
+				}
+				Wonders += FString::Printf(TEXT("%s:%s%s "), *Def.Id.ToString(), State, *Why);
 			}
 			FString Chosen = TEXT("none");
 			World.GetGods().ForEachGod([&World, &Civ, H, &Chosen](FGodHandle G, const FGod& God)

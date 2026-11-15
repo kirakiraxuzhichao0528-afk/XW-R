@@ -237,7 +237,7 @@ def read_gates(paths):
 	for p in paths:
 		seed = re.search(r'_s(\d+)\.log$', p).group(1)
 		S = seeds[seed]
-		S.update(angel_years=defaultdict(list), quasi={}, rite=defaultdict(dict), pool={}, godr=defaultdict(dict), chosen={}, contain_fruit={})
+		S.update(angel_years=defaultdict(list), quasi={}, rite=defaultdict(dict), pool={}, godr=defaultdict(dict), chosen={}, contain_fruit={}, fitperf=defaultdict(dict), reason_stuck=defaultdict(dict))
 		year = 0
 		for line in open(p, encoding='utf-8', errors='replace'):
 			m = re.search(r'\[XW\] Year (\d+)', line)
@@ -262,6 +262,12 @@ def read_gates(paths):
 			m = re.search(r'Rule AI (\S+) angel wonder:.*?Contain\.本国还没结这一阶的果实[^ ]* (\d+)', line)
 			if m:
 				S['contain_fruit'][m.group(1)] = int(m.group(2))
+			m = re.search(r'\[XW\.Chain\] turn (\d+) (\S+) \|.*capital fitting leaves by tier (\d+)/(\d+)/(\d+)/(\d+)/', line)
+			if m:
+				S['fitperf'][m.group(2)][int(m.group(1))] = int(m.group(6))   # 完美（品级 3）
+			m = re.search(r'\[XW\.Econ\] turn (\d+) (\S+) promotion: .*Bishop>Angel 理性不够 (\d+)', line)
+			if m:
+				S['reason_stuck'][m.group(2)][int(m.group(1))] = int(m.group(3))
 			m = re.search(r'\[XW\.Reason\] turn (\d+) pool (\d+) .*?\| gods \d+ \((.*?)\)', line)
 			if m:
 				t = int(m.group(1))
@@ -312,8 +318,13 @@ def angel_gates(S, civ, q, share, move, slot=5, horizon=700, wonder_extra=0):
 	for t in range(fruit, horizon + 1):
 		k = len(years) + 1
 		n_w = min(3, sum(1 for y in walls if y <= t) + (wonder_extra if walls else 0))
-		ready = int(step(bs, t - 20) * q + 0.5)   # 四舍五入：主教少的国（1 ~ 2 位）也可能有一位够格
-		leaves = int(step(S['perfect'], t) * share / 2 + 1e-9) + len(years)
+		qq = q.get(civ, q.get('*', 0.25)) if isinstance(q, dict) else q   # 按国分理性（用户 11-16 第 64 问甲）：dict = 每国够格的比例
+		ready = int(step(bs, t - 20) * qq + 0.5)   # 四舍五入：主教少的国（1 ~ 2 位）也可能有一位够格
+		fit = S.get('fitperf', {}).get(civ)
+		if share == 'path' and fit:   # 按途径分叶子：本国首都合本途径的完美叶子（[XW.Chain] 实测）
+			leaves = int(step(fit, t) / 2 + 1e-9) + len(years)
+		else:
+			leaves = int(step(S['perfect'], t) * (1.0 if share == 'path' else share) / 2 + 1e-9) + len(years)
 		if n_w >= k and ready >= k and leaves >= k and t - last >= slot:
 			y = t + move
 			if y <= horizon:

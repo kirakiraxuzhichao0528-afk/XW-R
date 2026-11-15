@@ -5517,6 +5517,12 @@ namespace
 				XWDiag::Count(TEXT("Leaf"), TEXT("NoOffer.Bishop"), CivHandle.Index);   // 条件链通查：主教只差叶子、集市上买不到合用的（一年记一次）
 			}
 			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			{   // 带上叶子也升不了（理性、神性、名额）又没信心的不买：原来买了升不了，交回时又挂出去，别人再买，来回几千次（用户 11-16 第 64 问甲）
+				const ESequenceRank Next = (ESequenceRank)((int32)P->Rank + 1);
+				const float Thr = GetDivinityThreshold(Next);
+				const bool bReady = P->ReasonCapacity + Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) >= Thr && P->GetHeldDivinity() >= Thr && XWSequence::HasQuotaOnPathway(World, Pathway, Next);
+				if (!bReady && !IsConfidentToPromote(World, CivHandle, H, *P)) { XWDiag::Count(TEXT("Leaf"), TEXT("SkipNotReady"), CivHandle.Index); continue; }
+			}
 			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
 			for (int32 I : Group)
 			{
@@ -5632,10 +5638,89 @@ namespace
 	}
 
 	/**
-	 * 替被挑中的天使买容纳叶子（数值统一调，用户 11-15 第 57 问甲）：每年年头一次、每国。本国被神挑中的天使容纳只卡在叶子时，
-	 * 王用国库替他买还缺的那几件（晋升表天使那一行：神话 2 件、种类不同、首项属性对本途径；身上带的与首都库里已有的、合用的种类先算上），
-	 * 所有集市（本国、同盟、开放边界，加上完美与神话叶子任何一国都能买）里从便宜的买起，买到进首都库；国库不够这一年先不买；没有王不买
+	 * 王替一个人凑晋升 / 容纳的叶子（用户 11-15 第 57 问甲、11-16 第 61 问甲，同一套做法）：Cost 那一行的件数、品级、种类不同、首项属性对本途径；
+	 * 他身上已有的种类先算上；首都库里合用的王先赐到他身上（Skip 里的不拿：给别人留着的容纳叶子）；还缺的在所有能买的集市
+	 * （本国、同盟、开放边界，加上完美与神话叶子任何一国都能买）里从便宜的买起，国库出钱，买到当即赐到他身上；国库不够这一年先不买。
+	 * 计数 `AngelWonder.<Tag>Granted / Bought / NoOffer / NoGold`
 	 */
+	void KingSuppliesLeaves(FXWWorld& World, FCivilizationHandle CivHandle, FPersonHandle King, FCityHandle Capital, FPersonHandle Who, const FSequencePromotionDef& Cost,
+		const TSet<FItemHandle>* Skip, const TCHAR* Tag, const TCHAR* WhyKey, FRuleStats& Stats)
+	{
+		const FName Pathway = World.GetPathwayOf(Who);
+		if (Pathway.IsNone()) { return; }
+		auto Diag = [CivHandle, Tag](const TCHAR* What) { XWDiag::Count(TEXT("AngelWonder"), FName(*(FString(Tag) + What)), CivHandle.Index); };
+		auto Fits = [&World, &Pathway, &Cost](FItemHandle I, FName* OutKind)
+		{
+			const FItemInstance* It = World.Items.Find(I);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, Cost, *It)) { return false; }
+			if (OutKind) { *OutKind = It->DefId; }
+			return true;
+		};
+		TSet<FName> Have;   // 他身上已经有的种类（容纳、晋升都只认身上带的或王赐的）
+		TArray<FItemHandle> Held;
+		XWItems::GetHeldBy(World, Who, Held);
+		for (FItemHandle I : Held) { FName Kind; if (Fits(I, &Kind)) { Have.Add(Kind); } }
+		TArray<FItemHandle> Stored;
+		XWItems::GetStoredIn(World, Capital, Stored);
+		Stored.Sort();
+		for (FItemHandle I : Stored)
+		{
+			if (Have.Num() >= Cost.Count) { break; }
+			FName Kind;
+			if ((Skip && Skip->Contains(I)) || !Fits(I, &Kind) || Have.Contains(Kind) || !XWItems::MoveTo(World, I, FItemLocation::HeldBy(Who))) { continue; }
+			Have.Add(Kind);
+			Diag(TEXT("Granted"));
+		}
+		int32 Need = Cost.Count - Have.Num();
+		if (Need <= 0) { return; }
+		struct FOffer { FItemHandle Item; float Price; FName Kind; };
+		TArray<FOffer> Offers;
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);   // 注册表序：确定
+		for (FCityHandle Market : All)
+		{
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, Market, Listed);
+			for (FItemHandle I : Listed)
+			{
+				FName Kind;
+				if (!Fits(I, &Kind) || Have.Contains(Kind)) { continue; }
+				const float Price = XWMarket::GetPrice(World, Market, I, King);
+				if (Price >= 0.0f) { Offers.Add({ I, Price, Kind }); }
+			}
+		}
+		if (Offers.Num() == 0) { Diag(TEXT("NoOffer")); return; }
+		Offers.StableSort([](const FOffer& X, const FOffer& Y) { return X.Price < Y.Price; });
+		for (const FOffer& O : Offers)
+		{
+			if (Need <= 0) { break; }
+			if (Have.Contains(O.Kind)) { continue; }
+			const FCommandResult Check = XWMarket::CheckBuy(World, King, O.Item, true);
+			if (!Check.bOk)
+			{
+				if (Check.Code == TEXT("NotEnoughGold")) { Diag(TEXT("NoGold")); break; }
+				continue;
+			}
+			const FPerson* P = World.GetEntities().FindPerson(Who);
+			if (!P) { break; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::MarketBuy;
+			C.Issuer = King;
+			C.Item = O.Item;
+			C.Slot = 1;   // 国库出钱，买到进首都库
+			C.Reason = XWText::Fmt(WhyKey, TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Person"), FText::FromString(P->Name), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
+			if (IssueOne(World, Stats, C))
+			{
+				Have.Add(O.Kind);
+				--Need;
+				XWItems::MoveTo(World, O.Item, FItemLocation::HeldBy(Who));   // 买到首都库，王赐到他身上
+				Diag(TEXT("Bought"));
+			}
+		}
+	}
+
+	/** 替被挑中的天使买容纳叶子（用户 11-15 第 57 问甲）：每年年头一次、每国；本国被神挑中的天使容纳只卡在叶子时，王替他凑（`KingSuppliesLeaves`，晋升表天使那一行：神话 2 件）；没有王不买 */
 	void BuyContainLeaves(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		if (!XWAging::IsNewYear(World) || World.IsPlayerControlled(CivHandle)) { return; }
@@ -5650,78 +5735,43 @@ namespace
 			const FPersonHandle Angel = XWSequence::GetChosenOf(World, G);
 			const FPerson* A = World.GetEntities().FindPerson(Angel);
 			if (!A || A->Civilization != CivHandle || XWSequence::CanContain(World, Angel) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-			const FName Pathway = World.GetPathwayOf(Angel);
-			if (Pathway.IsNone()) { continue; }
-			auto Fits = [&World, &Pathway, Cost](FItemHandle I, FName* OutKind)
-			{
-				const FItemInstance* It = World.Items.Find(I);
-				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-				if (!Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, *Cost, *It)) { return false; }
-				if (OutKind) { *OutKind = It->DefId; }
-				return true;
-			};
-			// 容纳只认他身上带的（`CanContain` 走 `IsAvailableTo`；L9c 交易第二轮起国库的不算人人能用）：首都库里合用的，王先赐到他身上（同晋升，用户 11-16 第 59 问甲）
-			TSet<FName> Have;   // 他身上已经有的种类
-			TArray<FItemHandle> Held;
-			XWItems::GetHeldBy(World, Angel, Held);
-			for (FItemHandle I : Held) { FName Kind; if (Fits(I, &Kind)) { Have.Add(Kind); } }
-			TArray<FItemHandle> Stored;
-			XWItems::GetStoredIn(World, Capital, Stored);
-			Stored.Sort();
-			for (FItemHandle I : Stored)
-			{
-				if (Have.Num() >= Cost->Count) { break; }
-				FName Kind;
-				if (!Fits(I, &Kind) || Have.Contains(Kind) || !XWItems::MoveTo(World, I, FItemLocation::HeldBy(Angel))) { continue; }
-				Have.Add(Kind);
-				XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainGranted"), CivHandle.Index);
-			}
-			int32 Need = Cost->Count - Have.Num();
-			if (Need <= 0) { continue; }
-			struct FOffer { FItemHandle Item; float Price; FName Kind; };
-			TArray<FOffer> Offers;
-			TArray<FCityHandle> All;
-			World.GetCities().GetAllCities(All);   // 注册表序：确定
-			for (FCityHandle Market : All)
-			{
-				TArray<FItemHandle> Listed;
-				XWMarket::GetListed(World, Market, Listed);
-				for (FItemHandle I : Listed)
-				{
-					FName Kind;
-					if (!Fits(I, &Kind) || Have.Contains(Kind)) { continue; }
-					const float Price = XWMarket::GetPrice(World, Market, I, King);
-					if (Price >= 0.0f) { Offers.Add({ I, Price, Kind }); }
-				}
-			}
-			if (Offers.Num() == 0) { XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainNoOffer"), CivHandle.Index); continue; }
-			Offers.StableSort([](const FOffer& X, const FOffer& Y) { return X.Price < Y.Price; });
-			for (const FOffer& O : Offers)
-			{
-				if (Need <= 0) { break; }
-				if (Have.Contains(O.Kind)) { continue; }
-				const FCommandResult Check = XWMarket::CheckBuy(World, King, O.Item, true);
-				if (!Check.bOk)
-				{
-					if (Check.Code == TEXT("NotEnoughGold")) { XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainNoGold"), CivHandle.Index); break; }
-					continue;
-				}
-				FXWCommand C;
-				C.Verb = ECommandVerb::MarketBuy;
-				C.Issuer = King;
-				C.Item = O.Item;
-				C.Slot = 1;   // 国库出钱，买到进首都库
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.BuyContainLeaf"), TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Person"), FText::FromString(A->Name), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
-				if (IssueOne(World, Stats, C))
-				{
-					Have.Add(O.Kind);
-					--Need;
-					XWItems::MoveTo(World, O.Item, FItemLocation::HeldBy(Angel));   // 买到首都库，王赐到他身上
-					XWDiag::Count(TEXT("AngelWonder"), TEXT("ContainBought"), CivHandle.Index);
-				}
-				A = World.GetEntities().FindPerson(Angel);
-				if (!A) { break; }
-			}
+			KingSuppliesLeaves(World, CivHandle, King, Capital, Angel, *Cost, nullptr, TEXT("Contain"), TEXT("Rule.Why.BuyContainLeaf"), Stats);
+		}
+	}
+
+	/**
+	 * 替只差叶子的主教买升天使的完美叶子（用户 11-16 第 61 问甲，同第 57 问的做法）：每年年头一次、每国。本国主教里晋升检查卡在叶子
+	 * （前面几关都过了：本国结了天使果实、本国有空神迹），而且带上叶子就升得了（理性容量 + 2 件完美凝固的理性、手上神性都到天使门槛，途径名额没满）的，
+	 * 按名单序挑，最多挑本国本途径空神迹那么多位；王替每位凑（`KingSuppliesLeaves`，晋升表主教那一行：完美 2 件；给被挑中的天使留着的不拿）；没有王不买
+	 */
+	void BuyAngelLeaves(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		if (!XWAging::IsNewYear(World) || World.IsPlayerControlled(CivHandle)) { return; }
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Bishop);
+		if (!King.IsSet() || !Capital.IsSet() || !Civ || !Cost || Civ->Pathway.IsNone()) { return; }
+		int32 Slots = 0;   // 本国本途径的空神迹：一座只升得了一位
+		for (const FWonderDef& Def : XWWonder::GetAll())
+		{
+			const FCity* Owner = Def.Pathway == Civ->Pathway ? World.GetCities().Find(XWWonder::GetOwnerCity(World, Def.Id)) : nullptr;
+			if (Owner && Owner->Civilization == CivHandle && !XWSequence::GetWonderAngel(World, Def.Id).IsSet()) { ++Slots; }
+		}
+		if (Slots <= 0) { return; }
+		const float Threshold = GetDivinityThreshold(ESequenceRank::Angel);
+		const float LeafReason = Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier);
+		const TSet<FItemHandle>& Kept = ReservedForContain(World, CivHandle);
+		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 名单序：确定
+		{
+			if (Slots <= 0) { break; }
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FCityHandle Here = World.GetCities().GetCityOf(H);
+			if (!P || P->Rank != ESequenceRank::Bishop || !Here.IsSet()) { continue; }
+			if (XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			if (P->ReasonCapacity + LeafReason < Threshold || P->GetHeldDivinity() < Threshold || !XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(H), ESequenceRank::Angel)) { continue; }
+			KingSuppliesLeaves(World, CivHandle, King, Capital, H, *Cost, &Kept, TEXT("Angel"), TEXT("Rule.Why.BuyAngelLeaf"), Stats);
+			--Slots;
 		}
 	}
 
@@ -5732,6 +5782,7 @@ namespace
 		const XWTastes::FNeedCacheScope NeedCache;   // 估价时「本国有没有人用得上」每件只算一次（性能，L9c 货物流通收拢）
 		BuyForPromotion(World, CivHandle, Stats);
 		BuyContainLeaves(World, CivHandle, Stats);   // 替被挑中的天使买容纳叶子（一年一次，用户 11-15 第 57 问甲）
+		BuyAngelLeaves(World, CivHandle, Stats);   // 替只差叶子的主教买完美叶子（一年一次，用户 11-16 第 61 问甲）
 		if (XWAging::IsNewYear(World)) { BuyLovedLuxury(World, CivHandle, Stats); }
 		TArray<FPersonHandle> Joiners;
 		GetAuctionJoiners(World, CivHandle, Joiners);
