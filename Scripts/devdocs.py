@@ -43,7 +43,7 @@ COMMANDS_H = SOURCE / 'XWCore' / 'Public' / 'World' / 'Commands.h'
 # 系统分组（2026-10-23 自上而下重新设计：原来三横一竖的线作废）。编号是永久流水号，不随分组改
 SYSTEM_LINES = ['COURT', 'STORY', 'ECON', 'GROWTH', 'SOCIETY', 'NATIONS', 'GODS', 'DRIVE', 'WORLD', 'META']
 LINE_NAMES = {
-    'COURT': '核心 · 朝廷', 'STORY': '核心 · 剧情与记录',
+    'COURT': '核心 · 教廷', 'STORY': '核心 · 剧情与记录',
     'ECON': '支撑 · 经济', 'GROWTH': '支撑 · 成长', 'SOCIETY': '支撑 · 人与社会',
     'NATIONS': '支撑 · 国与国', 'GODS': '支撑 · 诸神',
     'DRIVE': '驱动', 'WORLD': '底座 · 世界', 'META': '底座 · 元系统',
