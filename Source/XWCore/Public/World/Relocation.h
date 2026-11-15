@@ -43,6 +43,6 @@ namespace XWRelocation
 	/** 每回合开头（移动力重置、前往令走完之后，规则之前）：路上的人到了就进城、被挡了接着走；新的一年挑人出发 */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
-	/** 让这个人搬去本国这座城（照搬家走：出城、开一桩「搬家」差事走过去，到了进城）；走不了返回 false 并留在原城（规则兜底「主教搬到有神迹的城」，数值统一调，用户 11-13 定） */
-	XWCORE_API bool SendTo(FXWWorld& World, FPersonHandle Person, FCityHandle To);
+	/** 让这个人搬去本国这座城（照搬家走：出城、开一桩「搬家」差事走过去，到了进城）；走不了返回 false 并留在原城（规则兜底「主教搬到有神迹的城」，数值统一调，用户 11-13 定）。ExitTile：出城站哪一格（不填由出城自己挑；11-15 第 42 问甲） */
+	XWCORE_API bool SendTo(FXWWorld& World, FPersonHandle Person, FCityHandle To, int32 ExitTile = INDEX_NONE);
 }

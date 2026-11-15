@@ -577,8 +577,51 @@ namespace
 	}
 
 	/**
-	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定；11-15 第 41 问甲补两条）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
-	 * 理性、神性已到天使门槛的先挑；搬去本国有这种神迹、还没有主教正搬去的城，由近到远试，走不到的试下一座（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
+	 * 这个人从本城往那座城，出城站哪一格走得到（用户 11-15 第 42 问甲：走不到的城跳过，不再出城空转）：本城周围一格每一格各用现有寻路
+	 * 往那座城的市中心找路（别的市中心、不让进的领土照旧绕开；不看格上站着的人，那只挡一时），由近到远排；城建在断崖边时，
+	 * 市中心两边都连着、出城那一格却只在一边，所以按出城的格算。同一回合（每年一次）按国、两城、会不会攀岩缓存，下一年重算
+	 */
+	const TArray<int32>& ExitTilesTowards(const FXWWorld& World, FPersonHandle H, const FCity& From, const FCity& To)
+	{
+		struct FCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FString, TArray<int32>> Known; };
+		static FCache Cache;
+		if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn()) { Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Known.Reset(); }
+		static const TArray<int32> None;
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return None; }
+		const FMovementCostParams Move = World.GetMovementParamsFor(H);
+		const FString Key = FString::Printf(TEXT("%d.%d.%d.%d.%d"), P->Civilization.Index, From.CenterTile, To.CenterTile, Move.bClimbing ? 1 : 0, Move.bFlying ? 1 : 0);
+		if (const TArray<int32>* Found = Cache.Known.Find(Key)) { return *Found; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(From.CenterTile, Around);
+		Around.Sort([&World, &To](int32 A, int32 B)
+		{
+			const int32 DA = World.GetGrid().GetDistance(A, To.CenterTile), DB = World.GetGrid().GetDistance(B, To.CenterTile);
+			return DA != DB ? DA < DB : A < B;
+		});
+		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
+		const int32 Goal = To.CenterTile;
+		TArray<int32> Exits;
+		for (int32 Exit : Around)
+		{
+			if (!XWMovement::IsStandable(World.GetMap(), Exit, Move) || !XWDiplomacy::MayEnterTerritory(World, H, Exit)) { continue; }
+			FPathRequest Request;
+			Request.StartTile = Exit;
+			Request.GoalTile = Goal;
+			Request.CostParams = Move;
+			Request.IsBlocked.BindLambda([&World, H, Goal](int32 Tile)
+			{
+				if (Tile != Goal && World.IsCityCenter(Tile)) { return true; }
+				return !XWDiplomacy::MayEnterTerritory(World, H, Tile);
+			});
+			if (Pathfinder.FindPath(Request).bSuccess) { Exits.Add(Exit); }
+		}
+		return Cache.Known.Add(Key, MoveTemp(Exits));
+	}
+
+	/**
+	 * 主教搬到有神迹的城（数值统一调，用户 11-13 定；11-15 第 41、42 问甲补三条）：每年一次，本国主教里只卡在「本城没有本途径没人绑的神迹」、途径天使名额没满的，
+	 * 理性、神性已到天使门槛的先挑；搬去本国有这种神迹、还没有主教正搬去、从本城周围某一格出城有陆路（`ExitTilesTowards`）的城，由近到远试，从走得到的那一格出城；这会儿被人挡住的留在城里、试下一座（走搬家差事）；一座神迹同时只派一位，每国每年最多 `AngelMovePerYear` 位。
 	 * 本国一座这种神迹都没有，才由城主「只差神迹就造」（OrderWonderForAngel）。玩家的国不跑
 	 */
 	void MoveBishopsToWonders(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -622,7 +665,7 @@ namespace
 			if (!P || P->Rank != ESequenceRank::Bishop || P->IsMonster() || !P->IsStanding() || !HereCity || H == King || H == XWGovernor::GetGovernor(World, *HereCity) || XWErrands::FindActiveOf(World, H)) { continue; }
 			const FName Pathway = World.GetPathwayOf(H);
 			if (XWSequence::CanPromote(World, H, Here, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
-			TArray<TPair<int32, FCityHandle>> Targets;   // 由近到远挨个试，走不到（隔着水、断崖，或路上站满了人）就试下一座（用户 11-15 第 41 问甲）
+			TArray<TPair<int32, FCityHandle>> Targets;   // 由近到远挨个试（用户 11-15 第 41 问甲）；陆路走不到的跳过、不出城（第 42 问甲）
 			for (FCityHandle C : Cities)   // 注册表序：一样近取先登记的（稳定排序）
 			{
 				const FCity* To = World.GetCities().Find(C);
@@ -632,7 +675,11 @@ namespace
 			Targets.StableSort([](const TPair<int32, FCityHandle>& A, const TPair<int32, FCityHandle>& B) { return A.Key < B.Key; });
 			for (const TPair<int32, FCityHandle>& T : Targets)
 			{
-				if (!XWRelocation::SendTo(World, H, T.Value)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Unreachable"), CivHandle.Index); continue; }
+				const FCity* To = World.GetCities().Find(T.Value);
+				const TArray<int32>& Exits = To ? ExitTilesTowards(World, H, *HereCity, *To) : TArray<int32>();
+				if (Exits.Num() == 0) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Unreachable"), CivHandle.Index); continue; }   // 出城哪一格都走不到：不出城
+				const int32* Exit = Exits.FindByPredicate([&World, H](int32 Tile) { return World.CanLeaveCity(H, Tile) == ECityPassResult::Ok; });   // 那一格现在站得下（一格一人）
+				if (!Exit || !XWRelocation::SendTo(World, H, T.Value, *Exit)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("Blocked"), CivHandle.Index); continue; }   // 走得到，但出城的格或路上这会儿被人占着：留在城里，试下一座
 				Heading.Add(T.Value);
 				++Moved;
 				XWDiag::Count(TEXT("AngelWonder"), TEXT("Moved"), CivHandle.Index);

@@ -265,12 +265,12 @@ void TickTurn(FXWWorld& World)
 	if (XWAging::IsNewYear(World)) { Dispatch(World, Incoming); }
 }
 
-bool SendTo(FXWWorld& World, FPersonHandle H, FCityHandle To)
+bool SendTo(FXWWorld& World, FPersonHandle H, FCityHandle To, int32 ExitTile)
 {
 	const FCity* Target = World.GetCities().Find(To);
 	const FCityHandle From = World.GetCities().GetCityOf(H);
 	if (!Target || !From.IsSet() || From == To || XWErrands::FindActiveOf(World, H)) { return false; }
-	if (World.LeaveCity(H) != ECityPassResult::Ok) { return false; }
+	if (World.LeaveCity(H, ExitTile) != ECityPassResult::Ok) { return false; }
 	Target = World.GetCities().Find(To);
 	if (!Target || !GoNextTo(World, H, *Target)) { World.EnterCity(H); return false; }
 	const int32 Goal = World.GetEntities().FindPerson(H)->MoveGoal;
