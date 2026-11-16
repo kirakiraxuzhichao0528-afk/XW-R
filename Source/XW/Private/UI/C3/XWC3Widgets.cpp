@@ -1,0 +1,834 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/XWC3Widgets.h"
+
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/XWWidgets.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Rendering/DrawElements.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace XWC3
+{
+	using namespace XWTheme;   // 只在 XWC3 里（统一构建时不漏到别的文件）
+
+	namespace
+	{
+		const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("WhiteBrush"); }
+		const FSlateBrush* None() { return FCoreStyle::Get().GetBrush("NoBrush"); }
+		const FSlateBrush* Round(float Radius)
+		{
+			static TMap<int32, TUniquePtr<FSlateRoundedBoxBrush>> Cache;
+			const int32 Key = FMath::RoundToInt(Radius * 10.f);
+			if (const TUniquePtr<FSlateRoundedBoxBrush>* F = Cache.Find(Key)) { return F->Get(); }
+			FSlateRoundedBoxBrush* B = new FSlateRoundedBoxBrush(FLinearColor::White, Radius);
+			Cache.Add(Key, TUniquePtr<FSlateRoundedBoxBrush>(B));
+			return B;
+		}
+		FLinearColor WithAlpha(FLinearColor C, float A) { C.A = A; return C; }
+
+		void PaintCircle(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Center, float R, const FLinearColor& C)
+		{
+			FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(FVector2f(R * 2.f, R * 2.f), FSlateLayoutTransform(Center - FVector2f(R, R))), Round(R), ESlateDrawEffect::None, C);
+		}
+
+		void PaintLine(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& A, const FVector2f& B, const FLinearColor& C, float W)
+		{
+			TArray<FVector2f> P{ A, B };
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), P, ESlateDrawEffect::None, C, true, W);
+		}
+
+		/** 一条虚线（名词虚线、链接点线、面板内圈） */
+		void PaintDashes(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& A, const FVector2f& B, const FLinearColor& C, float W, float Dash, float Space)
+		{
+			const FVector2f D = B - A;
+			const float Len = D.Size();
+			if (Len <= 0.f) { return; }
+			const FVector2f U = D / Len;
+			for (float S = 0.f; S < Len; S += Dash + Space)
+			{
+				PaintLine(Out, Layer, Geo, A + U * S, A + U * FMath::Min(S + Dash, Len), C, W);
+			}
+		}
+
+		/** 横向渐变：从左 From 到右 To，分 Bands 段画 */
+		void PaintHGradient(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& From, const FLinearColor& To, int32 Bands = 16)
+		{
+			Bands = FMath::Max(Bands, 32);
+		const float W = Size.X / Bands;
+			for (int32 I = 0; I < Bands; ++I)
+			{
+				PaintRect(Out, Layer, Geo, Pos + FVector2f(W * I, 0.f), FVector2f(W + 0.5f, Size.Y), FMath::Lerp(From, To, (I + 0.5f) / Bands));
+			}
+		}
+
+		/** 悬停一段时间后出提示（名词、警报、对比条共用） */
+		struct FHoverTimer
+		{
+			double Since = -1.0;
+			bool bShown = false;
+			/** 返回这一帧该不该出提示 */
+			bool Tick(bool bHovered, double Now, int32 Level, double Delay = 0.4)
+			{
+				const TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
+				if (bShown && (!Host.IsValid() || !Host->GetTip(Level).IsValid())) { bShown = false; }
+				if (!bHovered) { Since = -1.0; return false; }
+				if (Since < 0.0) { Since = Now; }
+				if (!bShown && Now - Since >= Delay) { bShown = true; return true; }
+				return false;
+			}
+		};
+
+		/** 一块会出提示的东西（警报、对比条用；名词用 STerm） */
+		class SHoverTip : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SHoverTip) {}
+				SLATE_DEFAULT_SLOT(FArguments, Content)
+				SLATE_ARGUMENT(FTipFactory, Tip)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& InArgs) { Tip = InArgs._Tip; ChildSlot[InArgs._Content.Widget]; }
+			virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override
+			{
+				if (Timer.Tick(IsHovered(), Now, 1) && Tip)
+				{
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(Tip(1)), Geo, SharedThis(this)); }
+				}
+			}
+		private:
+			FTipFactory Tip;
+			FHoverTimer Timer;
+		};
+	}
+
+	// --- 基础 ------------------------------------------------------------------
+
+	TSharedRef<SWidget> Label(const FText& InText, const FSlateFontInfo& Font, const FLinearColor& Color, bool bWrap, float WrapAt)
+	{
+		return SNew(STextBlock).Text(InText).Font(Font).ColorAndOpacity(FSlateColor(Color)).AutoWrapText(bWrap && WrapAt <= 0.f).WrapTextAt(WrapAt);
+	}
+
+	void PaintRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color)
+	{
+		FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(Size, FSlateLayoutTransform(Pos)), White(), ESlateDrawEffect::None, Color);
+	}
+
+	void PaintFrame(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size,
+		const FLinearColor& Outer, float OuterW, const FLinearColor& Inner, float InnerW, bool bSkipBottom)
+	{
+		auto Ring = [&](FVector2f P, FVector2f S, const FLinearColor& C, float W)
+		{
+			if (W <= 0.f) { return; }
+			PaintRect(Out, Layer, Geo, P, FVector2f(S.X, W), C);
+			PaintRect(Out, Layer, Geo, P + FVector2f(0.f, W), FVector2f(W, S.Y - W * (bSkipBottom ? 1.f : 2.f)), C);
+			PaintRect(Out, Layer, Geo, P + FVector2f(S.X - W, W), FVector2f(W, S.Y - W * (bSkipBottom ? 1.f : 2.f)), C);
+			if (!bSkipBottom) { PaintRect(Out, Layer, Geo, P + FVector2f(0.f, S.Y - W), FVector2f(S.X, W), C); }
+		};
+		Ring(Pos, Size, Outer, OuterW);
+		Ring(Pos + FVector2f(OuterW, OuterW), Size - FVector2f(OuterW * 2.f, bSkipBottom ? OuterW : OuterW * 2.f), Inner, InnerW);
+	}
+
+	void PaintDashedRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color, float Dash)
+	{
+		const FVector2f A = Pos, B = Pos + FVector2f(Size.X, 0.f), C = Pos + Size, D = Pos + FVector2f(0.f, Size.Y);
+		PaintDashes(Out, Layer, Geo, A, B, Color, 1.f, Dash, Dash);
+		PaintDashes(Out, Layer, Geo, B, C, Color, 1.f, Dash, Dash);
+		PaintDashes(Out, Layer, Geo, D, C, Color, 1.f, Dash, Dash);
+		PaintDashes(Out, Layer, Geo, A, D, Color, 1.f, Dash, Dash);
+	}
+
+	// --- P1 ~ P3 面板 ----------------------------------------------------------
+
+	TSharedRef<SWidget> RibbonTitle(const FText& InText, bool bGod)
+	{
+		FSlateFontInfo F = Kai(ESize::H2, true);
+		F.LetterSpacing = 357;   // 10px / 28px
+		return SNew(SBox).HeightOverride(48.f).MinDesiredWidth(200.f)
+		[
+			SNew(SBorder).BorderImage(Ribbon(bGod ? TEXT("ribbon/title_god") : TEXT("ribbon/title_red"))).Padding(FMargin(50.f, 0.f)).VAlign(VAlign_Center).HAlign(HAlign_Center)
+			[
+				Label(InText, F, Cream)
+			]
+		];
+	}
+
+	void SPanelC3::Construct(const FArguments& InArgs)
+	{
+		Kind = InArgs._Kind;
+		bDash = InArgs._bDash || Kind == EPanel::God;
+		const float Edge = Kind == EPanel::Big ? 5.f : 3.f;
+		TSharedRef<SOverlay> O = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SBox).Padding(InArgs._Padding + FMargin(Edge))[InArgs._Content.Widget]];
+		if (InArgs._bCorners)
+		{
+			const FString Orn = TEXT("deco/orn");
+			auto Corner = [&](EHorizontalAlignment H, EVerticalAlignment V, FVector2f Flip)
+			{
+				O->AddSlot().HAlign(H).VAlign(V).Padding(-6.f)
+				[
+					SNew(SBox).WidthOverride(62.f).HeightOverride(62.f).RenderTransform(FSlateRenderTransform(FScale2f(Flip.X, Flip.Y))).RenderTransformPivot(FVector2D(0.5, 0.5))
+					[SNew(SImage).Image(Image(Orn))]
+				];
+			};
+			Corner(HAlign_Left, VAlign_Top, FVector2f(1.f, 1.f));
+			Corner(HAlign_Right, VAlign_Top, FVector2f(-1.f, 1.f));
+			Corner(HAlign_Left, VAlign_Bottom, FVector2f(1.f, -1.f));
+			Corner(HAlign_Right, VAlign_Bottom, FVector2f(-1.f, -1.f));
+		}
+		if (!InArgs._Title.IsEmpty())
+		{
+			O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, -24.f, 0.f, 0.f))[RibbonTitle(InArgs._Title, Kind == EPanel::God)];
+		}
+		ChildSlot[O];
+	}
+
+	int32 SPanelC3::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+	{
+		const FVector2f S = FVector2f(Geo.GetLocalSize());
+		const bool bBig = Kind == EPanel::Big;
+		PaintRect(Out, Layer, Geo, FVector2f(0.f, bBig ? 14.f : 8.f), S, bBig ? WithAlpha(Shadow, 0.55f) : Shadow);   // 下沉投影，不模糊
+		PaintRect(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, XWTheme::Panel);
+		PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, Ink, bBig ? 3.f : 2.f, Line, bBig ? 2.f : 1.f);
+		if (bDash) { PaintDashedRect(Out, Layer + 1, Geo, FVector2f(6.f, 6.f), S - FVector2f(12.f, 12.f), GoldLine, 4.f); }
+		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+	}
+
+	// --- P4 ~ P6 按钮 ----------------------------------------------------------
+
+	void SButtonC3::Construct(const FArguments& InArgs)
+	{
+		const EButton K = InArgs._Kind;
+		auto Br = [](const TCHAR* N) { const FSlateBrush* B = Ribbon(N); return B ? *B : FSlateBrush(); };
+		FVector2f Size(240.f, 56.f);
+		FSlateFontInfo F = Kai(ESize::H3, true);
+		FLinearColor Ink0 = Cream;
+		switch (K)
+		{
+		case EButton::Main:
+			Style.SetNormal(Br(TEXT("ribbon/main"))).SetHovered(Br(TEXT("ribbon/main_hover"))).SetPressed(Br(TEXT("ribbon/main_down"))).SetDisabled(Br(TEXT("ribbon/main_off")));
+			break;
+		case EButton::God:
+			Style.SetNormal(Br(TEXT("ribbon/god"))).SetHovered(Br(TEXT("ribbon/god_hover"))).SetPressed(Br(TEXT("ribbon/god"))).SetDisabled(Br(TEXT("ribbon/main_off")));
+			break;
+		case EButton::Second:
+			Size = FVector2f(200.f, 46.f); F = Kai(ESize::XL, true); Ink0 = XWTheme::Text;
+			Style.SetNormal(Br(TEXT("ribbon/second"))).SetHovered(Br(TEXT("ribbon/second_hover"))).SetPressed(Br(TEXT("ribbon/second"))).SetDisabled(Br(TEXT("ribbon/second")));
+			break;
+		case EButton::Paper:
+			Size = FVector2f(130.f, 46.f); F = Kai(ESize::XL, true);
+			Style.SetNormal(Br(TEXT("ribbon/paper"))).SetHovered(Br(TEXT("ribbon/paper_hover"))).SetPressed(Br(TEXT("ribbon/paper"))).SetDisabled(Br(TEXT("ribbon/main_off")));
+			break;
+		case EButton::PaperLine:
+		{
+			Size = FVector2f(130.f, 46.f); F = Kai(ESize::XL, true); Ink0 = WoodText;
+			const FSlateRoundedBoxBrush L(FLinearColor::Transparent, 0.f, WoodLine, 1.5f);
+			const FSlateRoundedBoxBrush LH(WithAlpha(WoodLine, 0.15f), 0.f, WoodLine, 1.5f);
+			Style.SetNormal(L).SetHovered(LH).SetPressed(LH).SetDisabled(L);
+			break;
+		}
+		}
+		F.LetterSpacing = 180;   // 4px
+		if (InArgs._Width > 0.f) { Size.X = InArgs._Width; }
+		Style.SetNormalPadding(FMargin(0.f)).SetPressedPadding(FMargin(0.f, 2.f, 0.f, -2.f));   // 按下沉 2px
+		const bool bEnabled = InArgs._bEnabled;
+		const FSimpleDelegate OnClicked = InArgs._OnClicked;
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).WidthOverride(Size.X).HeightOverride(Size.Y)
+				[
+					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
+					.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
+					[
+						SNew(STextBlock).Text(InArgs._Text).Font(F)
+						.ColorAndOpacity_Lambda([this, Ink0, bEnabled]()
+						{
+							if (!bEnabled) { return FSlateColor(OffText); }
+							return FSlateColor(Button.IsValid() && Button->IsHovered() && Ink0 == XWTheme::Text ? Cream : Ink0);
+						})
+					]
+				]
+			];
+		if (!bEnabled && !InArgs._Why.IsEmpty())   // 做不了的不藏，下面写原因
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f).HAlign(HAlign_Center)[Label(InArgs._Why, Sans(ESize::XS), Bad)];
+		}
+		ChildSlot[V];
+	}
+
+	// --- P7 页签 ---------------------------------------------------------------
+
+	void STab::Construct(const FArguments& InArgs)
+	{
+		bOn = InArgs._bOn;
+		bDot = InArgs._bDot;
+		OnClicked = InArgs._OnClicked;
+		FSlateFontInfo F = Kai(ESize::L);
+		F.LetterSpacing = 125;   // 2px
+		ChildSlot
+		[
+			SNew(SBox).HeightOverride(52.f).Padding(FMargin(10.f, 0.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Text(InArgs._Text).Font(F)
+				.ColorAndOpacity_Lambda([this]() { return FSlateColor(bOn.Get() ? Cream : IsHovered() ? XWTheme::Text : Dim); })
+			]
+		];
+	}
+
+	int32 STab::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+	{
+		const FVector2f S = FVector2f(Geo.GetLocalSize());
+		const bool bSel = bOn.Get();
+		PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, bSel ? RedTab : IsHovered() ? XWTheme::Panel2 : Ink2);
+		PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Line2, 1.5f, FLinearColor::Transparent, 0.f, true);   // 不画下边
+		if (bSel) { PaintRect(Out, Layer + 1, Geo, FVector2f(1.5f, 1.5f), FVector2f(S.X - 3.f, 3.f), Red); }
+		if (bDot)
+		{
+			PaintCircle(Out, Layer + 1, Geo, FVector2f(S.X - 15.f, 13.f), 7.f, Ink);
+			PaintCircle(Out, Layer + 2, Geo, FVector2f(S.X - 15.f, 13.f), 5.f, Red);
+		}
+		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 3, Style, bParentEnabled);
+	}
+
+	FReply STab::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E)
+	{
+		if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
+		OnClicked.ExecuteIfBound();
+		return FReply::Handled();
+	}
+
+	// --- P8 折叠块 -------------------------------------------------------------
+
+	void SFold::Construct(const FArguments& InArgs)
+	{
+		bOpen = InArgs._bOpen;
+		Body = InArgs._Content.Widget;
+		FSlateFontInfo F = Kai(ESize::L, true);
+		F.LetterSpacing = 125;
+		ChildSlot
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBorder).BorderImage(None()).Padding(FMargin(36.f, 0.f, 14.f, 0.f))
+				.OnMouseButtonDown_Lambda([this](const FGeometry&, const FPointerEvent& E)
+				{
+					if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
+					bOpen = !bOpen;
+					return FReply::Handled();
+				})
+				[
+					SNew(SBox).HeightOverride(40.f).VAlign(VAlign_Center)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(InArgs._Title, F, Gold)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
+						[InArgs._Summary.IsValid() ? InArgs._Summary.ToSharedRef() : SNullWidget::NullWidget]
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SBox).Padding(FMargin(16.f, 10.f, 16.f, 12.f)).Visibility_Lambda([this]() { return bOpen ? EVisibility::Visible : EVisibility::Collapsed; })
+				[Body.IsValid() ? Body.ToSharedRef() : SNullWidget::NullWidget]
+			]
+		];
+	}
+
+	int32 SFold::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+	{
+		const FVector2f S = FVector2f(Geo.GetLocalSize());
+		PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, Ink2);
+		PaintRect(Out, Layer, Geo, FVector2f(1.5f, 1.5f), FVector2f(S.X - 3.f, 40.f), XWTheme::Panel2);
+		PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Line2, 1.5f, FLinearColor::Transparent, 0.f);
+		// 金三角：收着朝右，展开朝下
+		const FVector2f C(22.f, 21.5f);
+		TArray<FVector2f> Tri = bOpen
+			? TArray<FVector2f>{ C + FVector2f(-6.f, -4.5f), C + FVector2f(6.f, -4.5f), C + FVector2f(0.f, 4.5f) }
+			: TArray<FVector2f>{ C + FVector2f(-4.5f, -6.f), C + FVector2f(4.5f, 0.f), C + FVector2f(-4.5f, 6.f) };
+		XWPaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
+		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+	}
+
+	// --- P9、P10 条 ------------------------------------------------------------
+
+	namespace
+	{
+		class SBarC3 : public SLeafWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SBarC3) {}
+				SLATE_ARGUMENT(float, Fraction)
+				SLATE_ARGUMENT(FLinearColor, Fill)
+				SLATE_ARGUMENT(float, Width)
+				SLATE_ARGUMENT(TOptional<FLinearColor>, Right)   // 对比条：右边那一色
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A) { Frac = FMath::Clamp(A._Fraction, 0.f, 1.f); Fill = A._Fill; W = A._Width; Right = A._Right; }
+			virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(W, 14.f); }
+			virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Slot);
+				const FVector2f In(3.f, 3.f), InS = S - FVector2f(6.f, 6.f);
+				if (Right.IsSet()) { PaintRect(Out, Layer + 1, Geo, In, InS, Right.GetValue()); }
+				PaintRect(Out, Layer + 1, Geo, In, FVector2f(InS.X * Frac, InS.Y), Fill);
+				PaintFrame(Out, Layer + 2, Geo, FVector2f::ZeroVector, S, Ink, 1.5f, Line, 1.f);
+				return Layer + 2;
+			}
+		private:
+			float Frac = 0.f, W = 220.f;
+			FLinearColor Fill;
+			TOptional<FLinearColor> Right;
+		};
+	}
+
+	TSharedRef<SWidget> Bar(float Fraction, const FLinearColor& Fill, float Width)
+	{
+		return SNew(SBarC3).Fraction(Fraction).Fill(Fill).Width(Width);
+	}
+
+	TSharedRef<SWidget> CompareBar(const FText& Ours, const FText& Theirs, float OursShare, const FText& Word, const FText& Approx, float Width)
+	{
+		FTipFactory Tip = [Word, Approx](int32) { FTipContent C; C.Title = Word; C.Rows.Add(Label(Approx, Sans(ESize::M), XWTheme::Text)); return C; };
+		return SNew(SHoverTip).Tip(Tip)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f)[Label(Ours, Sans(ESize::S), XWTheme::Text)]
+				+ SHorizontalBox::Slot().AutoWidth()[Label(Theirs, Sans(ESize::S), XWTheme::Text)]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[SNew(SBarC3).Fraction(OursShare).Fill(Gold).Width(Width).Right(TOptional<FLinearColor>(RedDeep))]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Word, Kai(ESize::XL, true), Gold)]
+		];
+	}
+
+	// --- P11 悬停框 ------------------------------------------------------------
+
+	namespace
+	{
+		class STipFrame : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(STipFrame) {}
+				SLATE_DEFAULT_SLOT(FArguments, Content)
+				SLATE_ATTRIBUTE(bool, bPinned)
+				SLATE_ARGUMENT(float, Width)
+				SLATE_ARGUMENT(FMargin, Padding)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A)
+			{
+				bPinned = A._bPinned;
+				ChildSlot[SNew(SBox).WidthOverride(A._Width).Padding(A._Padding)[A._Content.Widget]];
+			}
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				PaintRect(Out, Layer, Geo, FVector2f(0.f, 8.f), S, Shadow);
+				if (bPinned.Get()) { PaintFrame(Out, Layer, Geo, FVector2f(-2.f, -2.f), S + FVector2f(4.f, 4.f), WithAlpha(God, 0.45f), 2.f, FLinearColor::Transparent, 0.f); }
+				PaintRect(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, XWTheme::Panel);
+				PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, Ink, 2.f, Line, 1.f);
+				// 上沿正中一个墨色梯形小舌，指向来源
+				const float Cx = S.X * 0.5f;
+				XWPaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 23.f, 0.f), FVector2f(Cx + 23.f, 0.f), FVector2f(Cx + 15.f, 12.f), FVector2f(Cx - 15.f, 12.f) }, Ink);
+				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 3, Style, bParentEnabled);
+			}
+		private:
+			TAttribute<bool> bPinned;
+		};
+	}
+
+	TSharedRef<SWidget> TipBox(const FTipContent& C, TAttribute<bool> bPinned, float Width)
+	{
+		FSlateFontInfo TF = Kai(ESize::XL, true);
+		TF.LetterSpacing = 110;
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(C.Title, TF, C.bTitleGod ? GodLight : Gold, true)];
+		for (const TSharedRef<SWidget>& Row : C.Rows) { V->AddSlot().AutoHeight().Padding(0.f, 1.f)[Row]; }
+		if (!C.Flavor.IsEmpty())
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line2))]];
+			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(C.Flavor, Kai(ESize::M), Dim, true)];
+		}
+		TSharedRef<SOverlay> O = SNew(SOverlay) + SOverlay::Slot()[V];
+		if (!C.PinnedLabel.IsEmpty())   // 右上角写「已钉住」
+		{
+			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -16.f, -8.f, 0.f))
+			[
+				SNew(STextBlock).Text(C.PinnedLabel).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(GodLight))
+				.Visibility_Lambda([bPinned]() { return bPinned.Get() ? EVisibility::Visible : EVisibility::Collapsed; })
+			];
+		}
+		return SNew(STipFrame).bPinned(bPinned).Width(Width).Padding(FMargin(18.f, 22.f, 18.f, 12.f))[O];
+	}
+
+	// --- P12 名词虚线 ----------------------------------------------------------
+
+	void STerm::Construct(const FArguments& InArgs)
+	{
+		Level = FMath::Clamp(InArgs._Level, 1, 2);
+		Tip = InArgs._Tip;
+		ChildSlot.Padding(0.f, 0.f, 0.f, 3.f)[Label(InArgs._Text, Sans(ESize::B), GodText)];
+	}
+
+	void STerm::OnMouseEnter(const FGeometry& Geo, const FPointerEvent& E)
+	{
+		SCompoundWidget::OnMouseEnter(Geo, E);
+		HoverStart = FSlateApplication::Get().GetCurrentTime();
+	}
+
+	void STerm::Tick(const FGeometry& Geo, const double Now, const float Dt)
+	{
+		const TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
+		if (bShown && (!Host.IsValid() || !Host->GetTip(Level).IsValid())) { bShown = false; }
+		if (!IsHovered()) { HoverStart = -1.0; return; }
+		if (HoverStart < 0.0) { HoverStart = Now; }
+		if (bShown || !Tip || !Host.IsValid() || Now - HoverStart < 0.4) { return; }
+		bShown = true;
+		const int32 L = Level;
+		TWeakPtr<SXWLayerHost> WeakHost = Host;
+		Host->ShowTip(L, TipBox(Tip(L), TAttribute<bool>::CreateLambda([WeakHost, L]() { const TSharedPtr<SXWLayerHost> H = WeakHost.Pin(); return H.IsValid() && H->IsPinned(L); })), Geo, SharedThis(this));
+	}
+
+	int32 STerm::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+	{
+		const int32 L = SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer, Style, bParentEnabled);
+		const FVector2f S = FVector2f(Geo.GetLocalSize());
+		PaintDashes(Out, L + 1, Geo, FVector2f(0.f, S.Y - 1.f), FVector2f(S.X, S.Y - 1.f), God, 1.5f, 4.f, 3.f);
+		return L + 1;
+	}
+
+	// --- P13 链接 --------------------------------------------------------------
+
+	void SLink::Construct(const FArguments& InArgs)
+	{
+		OnClicked = InArgs._OnClicked;
+		Menu = InArgs._Menu;
+		ChildSlot.Padding(0.f, 0.f, 0.f, 3.f)
+		[
+			SNew(STextBlock).Text(InArgs._Text).Font(InArgs._Font)
+			.ColorAndOpacity_Lambda([this]() { return FSlateColor(IsHovered() ? GoldLight : XWTheme::Text); })
+		];
+	}
+
+	int32 SLink::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
+	{
+		const int32 L = SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer, Style, bParentEnabled);
+		const FVector2f S = FVector2f(Geo.GetLocalSize());
+		PaintDashes(Out, L + 1, Geo, FVector2f(0.f, S.Y - 1.f), FVector2f(S.X, S.Y - 1.f), IsHovered() ? GoldLight : WithAlpha(Gold, 0.75f), 1.5f, 1.5f, 2.f);
+		return L + 1;
+	}
+
+	FReply SLink::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E)
+	{
+		if (E.GetEffectingButton() == EKeys::LeftMouseButton) { OnClicked.ExecuteIfBound(); return FReply::Handled(); }
+		if (E.GetEffectingButton() == EKeys::RightMouseButton && Menu)
+		{
+			if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true)) { Host->ShowMenu(Menu(), E.GetScreenSpacePosition()); }
+			return FReply::Handled();
+		}
+		return FReply::Unhandled();
+	}
+
+	// --- P14 右键菜单 ----------------------------------------------------------
+
+	namespace
+	{
+		class SMenuRow : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SMenuRow) {}
+				SLATE_ARGUMENT(FMenuItem, Item)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A)
+			{
+				Item = A._Item;
+				const FLinearColor Off = FLinearColor::FromSRGBColor(FColor(0x6b, 0x60, 0x68));
+				const FLinearColor IconC = !Item.bEnabled ? Off : Item.bPower ? GodLight : XWTheme::Text;
+				ChildSlot
+				[
+					SNew(SBox).MinDesiredHeight(36.f).Padding(FMargin(14.f, 0.f)).VAlign(VAlign_Center)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
+						[SNew(SBox).WidthOverride(20.f).HeightOverride(20.f)[SNew(SImage).Image(Image(TEXT("menu/") + Item.Icon)).ColorAndOpacity(FSlateColor(IconC))]]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+						[
+							SNew(STextBlock).Text(Item.Text).Font(Sans(ESize::B))
+							.ColorAndOpacity_Lambda([this, Off]() { return FSlateColor(!Item.bEnabled ? Off : IsHovered() ? Cream : XWTheme::Text); })
+						]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)
+						[Label(Item.Note, Sans(ESize::XS), !Item.bEnabled ? Bad : Item.bPower ? GodLight : Dim)]
+					]
+				];
+			}
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				if (Item.bEnabled && IsHovered())   // 悬停：左 3px 神紫竖条 + 紫渐变
+				{
+					const FVector2f S = FVector2f(Geo.GetLocalSize());
+					PaintHGradient(Out, Layer, Geo, FVector2f::ZeroVector, S, WithAlpha(God, 0.35f), WithAlpha(God, 0.f));
+					PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, FVector2f(3.f, S.Y), God);
+				}
+				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+			}
+			virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
+			{
+				if (!Item.bEnabled) { return FReply::Handled(); }
+				if (E.GetEffectingButton() == EKeys::LeftMouseButton)
+				{
+					Item.OnClicked.ExecuteIfBound();
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->CloseMenu(); }
+				}
+				return FReply::Handled();
+			}
+		private:
+			FMenuItem Item;
+		};
+
+		TSharedRef<SWidget> Separator()
+		{
+			return SNew(SBox).HeightOverride(1.f).Padding(0.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line2))];
+		}
+	}
+
+	TSharedRef<SWidget> ContextMenu(const TSharedRef<SWidget>& Header, const TArray<FMenuItem>& Items, float Width)
+	{
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(14.f, 0.f, 14.f, 6.f)[Header]
+			+ SVerticalBox::Slot().AutoHeight()[Separator()];
+		for (const FMenuItem& It : Items)
+		{
+			if (It.bSeparatorBefore) { V->AddSlot().AutoHeight().Padding(0.f, 4.f)[Separator()]; }
+			V->AddSlot().AutoHeight()[SNew(SMenuRow).Item(It)];
+		}
+		return SNew(STipFrame).Width(Width).bPinned(false).Padding(FMargin(0.f, 14.f, 0.f, 8.f))[V];
+	}
+
+	// --- P15 警报行 ------------------------------------------------------------
+
+	namespace
+	{
+		class SAlertDot : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SAlertDot) {}
+				SLATE_ARGUMENT(FAlert, Alert)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A)
+			{
+				Alert = A._Alert;
+				const FLinearColor C = Alert.bRed ? Red : Gold;
+				TSharedRef<SOverlay> O = SNew(SOverlay)
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+					[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(TEXT("alert/") + Alert.Icon)).ColorAndOpacity(FSlateColor(Cream))]];
+				if (Alert.Count > 0)
+				{
+					O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -8.f, -8.f, 0.f))
+					[
+						SNew(SBorder).BorderImage(Round(9.f)).BorderBackgroundColor(Ink).Padding(2.f)
+						[
+							SNew(SBorder).BorderImage(Round(7.f)).BorderBackgroundColor(C).Padding(FMargin(4.f, 0.f))
+							[Label(FText::AsNumber(Alert.Count), Sans(ESize::XS, true), Ink)]
+						]
+					];
+				}
+				ChildSlot[SNew(SBox).WidthOverride(44.f).HeightOverride(44.f)[O]];
+			}
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FLinearColor C = Alert.bRed ? Red : Gold;
+				const FVector2f Ctr = FVector2f(Geo.GetLocalSize()) * 0.5f;
+				if (IsHovered()) { PaintCircle(Out, Layer, Geo, Ctr, 29.f, WithAlpha(C, 0.35f)); }
+				PaintCircle(Out, Layer, Geo, Ctr, 22.f, C);      // 外 2px 色环
+				PaintCircle(Out, Layer + 1, Geo, Ctr, 20.f, Ink);   // 3px 墨框
+				PaintCircle(Out, Layer + 2, Geo, Ctr, 17.f, XWTheme::Slot);
+				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 3, Style, bParentEnabled);
+			}
+			virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override
+			{
+				if (Timer.Tick(IsHovered(), Now, 1))
+				{
+					FTipContent T; T.Title = Alert.Line;
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false, 260.f), Geo, SharedThis(this)); }
+				}
+			}
+		private:
+			FAlert Alert;
+			FHoverTimer Timer;
+		};
+	}
+
+	TSharedRef<SWidget> AlertRow(const FText& LabelText, const TArray<FAlert>& Alerts)
+	{
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)[Label(LabelText, Sans(ESize::XS), Dim)];
+		for (const FAlert& A : Alerts) { H->AddSlot().AutoWidth().Padding(5.f, 0.f)[SNew(SAlertDot).Alert(A)]; }
+		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 209))).Padding(FMargin(14.f, 4.f))[H];
+	}
+
+	// --- P16 页头格 ------------------------------------------------------------
+
+	namespace
+	{
+		class SCellFrame : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SCellFrame) {}
+				SLATE_DEFAULT_SLOT(FArguments, Content)
+				SLATE_ARGUMENT(bool, bYear)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A) { bYear = A._bYear; ChildSlot[SNew(SBox).HeightOverride(44.f).Padding(FMargin(14.f, 0.f, bYear ? 26.f : 14.f, 0.f)).VAlign(VAlign_Center)[A._Content.Widget]]; }
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				if (bYear)   // 朱底，右端斜切
+				{
+					XWPaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X * 0.94f, S.Y * 0.5f), FVector2f(S.X, S.Y), FVector2f(0.f, S.Y) }, Red);
+				}
+				else
+				{
+					PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Panel);
+					PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Ink, 1.5f, IsHovered() ? Gold : Line, 1.f);
+				}
+				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+			}
+		private:
+			bool bYear = false;
+		};
+	}
+
+	TSharedRef<SWidget> Cell(const FText& LabelText, const FText& Value, const FText& Sub, bool bYear, bool bGodValue)
+	{
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+		if (bYear)
+		{
+			FSlateFontInfo F = Kai(ESize::H3, true);
+			F.LetterSpacing = 136;
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Value, F, Cream)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), FLinearColor::FromSRGBColor(FColor(0xff, 0xe3, 0xdc)))];
+		}
+		else
+		{
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[Label(LabelText, Sans(ESize::XS), Dim)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Value, Sans(ESize::XL, true), bGodValue ? GodLight : Cream)];
+			if (!Sub.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), Up)]; }
+		}
+		return SNew(SCellFrame).bYear(bYear)[H];
+	}
+
+	// --- P17 ~ P21 -------------------------------------------------------------
+
+	TSharedRef<SWidget> Picture(const FString& Name, float Size)
+	{
+		const FSlateBrush* B = Image(Name);
+		const FVector2f S = B ? FVector2f(B->ImageSize) : FVector2f(16.f, 16.f);
+		const float W = Size > 0.f ? Size : S.X;
+		const float H = Size > 0.f ? Size * S.Y / FMath::Max(1.f, S.X) : S.Y;
+		return SNew(SBox).WidthOverride(W).HeightOverride(H)[SNew(SImage).Image(B)];
+	}
+
+	TSharedRef<SWidget> Portrait(const FString& Frame, const FLinearColor& Face, float Size)
+	{
+		return SNew(SBox).WidthOverride(Size).HeightOverride(Size)
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("frame/") + Frame))]
+			+ SOverlay::Slot().Padding(Size * 0.16f)[SNew(SImage).Image(Image(TEXT("frame/bust"))).ColorAndOpacity(FSlateColor(Face))]
+		];
+	}
+
+	namespace
+	{
+		class SCloseX : public SLeafWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SCloseX) {}
+			SLATE_END_ARGS()
+			void Construct(const FArguments&) {}
+			virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(40.0, 40.0); }
+			virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+			{
+				const float K = (float)Geo.GetLocalSize().X / 76.f;   // 样张的 viewBox 76
+				PaintLine(Out, Layer, Geo, FVector2f(28.f, 28.f) * K, FVector2f(48.f, 48.f) * K, Gold, 3.f * K);
+				PaintLine(Out, Layer, Geo, FVector2f(48.f, 28.f) * K, FVector2f(28.f, 48.f) * K, Gold, 3.f * K);
+				return Layer;
+			}
+		};
+	}
+
+	TSharedRef<SWidget> CloseButton(FSimpleDelegate OnClicked)
+	{
+		return SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+			.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
+			[
+				SNew(SBox).WidthOverride(40.f).HeightOverride(40.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
+					+ SOverlay::Slot()[SNew(SCloseX)]
+				]
+			];
+	}
+
+	namespace
+	{
+		class SQuoteFrame : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SQuoteFrame) {}
+				SLATE_DEFAULT_SLOT(FArguments, Content)
+				SLATE_ARGUMENT(bool, bVoice)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A) { bVoice = A._bVoice; ChildSlot[A._Content.Widget]; }
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				const FLinearColor C = bVoice ? Voice : God;
+				PaintHGradient(Out, Layer, Geo, FVector2f::ZeroVector, S, WithAlpha(C, 0.16f), WithAlpha(Ink2, 0.9f));
+				PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S,
+					bVoice ? FLinearColor::FromSRGBColor(FColor(0x2a, 0x5a, 0x50)) : FLinearColor::FromSRGBColor(FColor(0x3c, 0x2f, 0x5a)), 1.5f, FLinearColor::Transparent, 0.f);
+				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+			}
+		private:
+			bool bVoice = false;
+		};
+	}
+
+	TSharedRef<SWidget> Quote(const FText& InText, bool bVoice, float Width)
+	{
+		const FLinearColor C = bVoice ? FLinearColor::FromSRGBColor(FColor(0xc8, 0xf5, 0xea)) : GodText;
+		return SNew(SBox).WidthOverride(Width)
+		[
+			SNew(SQuoteFrame).bVoice(bVoice)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(16.f, 14.f, 14.f, 0.f)
+				[SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)[SNew(SImage).Image(Image(TEXT("menu/listen"))).ColorAndOpacity(FSlateColor(bVoice ? Voice : GodLight))]]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, Kai(ESize::XL), C, true)]
+			]
+		];
+	}
+
+	TSharedRef<SWidget> Keys(const TArray<FKeyHint>& Pairs)
+	{
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+		static FSlateRoundedBoxBrush Cap(FLinearColor::Transparent, 4.f, FLinearColor::FromSRGBColor(FColor(0xa8, 0x9a, 0x86)), 1.5f);
+		for (const FKeyHint& P : Pairs)
+		{
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 5.f, 0.f)
+			[SNew(SBorder).BorderImage(&Cap).Padding(FMargin(6.f, 1.f))[Label(P.Key, Sans(ESize::XS), Cream)]];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(P.Text, Sans(ESize::XS), Dim)];
+		}
+		return H;
+	}
+}

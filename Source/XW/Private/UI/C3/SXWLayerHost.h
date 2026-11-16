@@ -1,0 +1,91 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Widgets/SCompoundWidget.h"
+#include "Widgets/DeclarativeSyntaxSupport.h"
+
+class SOverlay;
+class SCanvas;
+class SDPIScaler;
+
+/**
+ * C3 新界面的层与栈（规格-00-样式板 第八节，M13）。
+ *
+ * 从下到上：常驻 → 整页 → 面板 → 弹卡 → 模态 → 提示。整页、面板、弹卡是栈，只显示最上面一页、Esc 退一层；
+ * 模态独占输入；提示（悬停、名词、右键菜单）在最上，不进栈，点别处关。
+ * 挂在游戏视口最上面（旧网页层、旧面板照旧在下面），开发命令打开时才出现。
+ * 设计分辨率 1600 x 900：整个宿主按屏幕短边缩放到 900。
+ */
+class SXWLayerHost : public SCompoundWidget
+{
+public:
+	enum class ELayer : uint8 { Resident, Page, Panel, Card, Modal };
+
+	SLATE_BEGIN_ARGS(SXWLayerHost) {}
+	SLATE_END_ARGS()
+	void Construct(const FArguments& InArgs);
+
+	/** 挂在视口上的那一个；bCreate = 还没有就建一个挂上 */
+	static TSharedPtr<SXWLayerHost> Get(bool bCreate = true);
+	/** 从视口上拿下（开发命令「关闭」、关游戏） */
+	static void Remove();
+
+	/** 推一页到某一层（Page / Panel / Card 是栈；Modal 同时只有一个，后面压暗；Resident 常在） */
+	void Push(ELayer Layer, const TSharedRef<SWidget>& Widget);
+	/** 关某一层最上面那一页；返回关了没有 */
+	bool Pop(ELayer Layer);
+	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶 */
+	bool CloseTop();
+	/** 全清 */
+	void ClearAll();
+
+	// --- 提示层 ---
+	/** 出一层悬停（Level 1 或 2；出第 1 层时先关掉别的）；Anchor 是来源控件的几何，提示贴在它下面正中 */
+	void ShowTip(int32 Level, const TSharedRef<SWidget>& Tip, const FGeometry& Anchor, const TWeakPtr<SWidget>& Source);
+	/** 关掉 Level 及以上的悬停 */
+	void CloseTips(int32 FromLevel = 1);
+	/** 钉住 / 取消钉住某一层 */
+	void SetPinned(int32 Level, bool bPinned);
+	bool IsPinned(int32 Level) const;
+	/** 这一层的悬停框（名词判断「在不在提示里」用） */
+	TSharedPtr<SWidget> GetTip(int32 Level) const;
+	/** 右键菜单：在鼠标处出一张，点别处或选了一项就关 */
+	void ShowMenu(const TSharedRef<SWidget>& Menu, const FVector2D& ScreenPos);
+	/** 同上，位置用设计分辨率（1600 x 900）的坐标（开发命令演示用） */
+	void ShowMenuAtDesign(const TSharedRef<SWidget>& Menu, const FVector2D& DesignPos);
+	void CloseMenu();
+	/** 只有一个模态时用：确认框（压暗 + 正中） */
+	void ShowModal(const TSharedRef<SWidget>& Widget) { Push(ELayer::Modal, Widget); }
+
+	virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override;
+	virtual bool SupportsKeyboardFocus() const override { return true; }
+	virtual FReply OnKeyDown(const FGeometry& Geo, const FKeyEvent& E) override;
+
+private:
+	struct FTip
+	{
+		TSharedPtr<SWidget> Widget;
+		TWeakPtr<SWidget> Source;
+		bool bPinned = false;
+		double Shown = 0.0;
+		double LastInside = 0.0;
+		double OnTipSince = -1.0;
+	};
+
+	TSharedPtr<SDPIScaler> Scaler;
+	TSharedPtr<SOverlay> Layers[5];
+	TArray<TSharedRef<SWidget>> Stacks[5];
+	TSharedPtr<SOverlay> ModalRoot;
+	TSharedPtr<SCanvas> TipCanvas;
+	TSharedPtr<SOverlay> MenuRoot;
+	FTip Tips[2];
+	FGeometry LastGeo;
+	float DPIScale = 1.0f;
+
+	void Rebuild(ELayer Layer);
+	void TakeFocus();
+	FVector2D ToLocal(const FVector2D& Abs) const;
+	void PlaceTip(int32 Level);
+};

@@ -1,0 +1,387 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/SXWStyleBoard.h"
+
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/XWC3Widgets.h"
+#include "UI/C3/XWTheme.h"
+#include "Core/XWText.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+
+namespace XWC3Board
+{
+	FText T(const TCHAR* Key) { return XWText::Get(*(FString(TEXT("UI.Board.")) + Key)); }
+
+	/** 小节名（金色文楷，样式板自己用） */
+	TSharedRef<SWidget> Section(const TCHAR* Key)
+	{
+		using namespace XWTheme; using namespace XWC3;
+
+		FSlateFontInfo F = Kai(ESize::XL, true);
+		F.LetterSpacing = 110;
+		return SNew(SBox).Padding(FMargin(0.f, 0.f, 0.f, 8.f))[Label(T(Key), F, Gold)];
+	}
+
+	TSharedRef<SWidget> Row(std::initializer_list<TSharedRef<SWidget>> Items, float Gap = 6.f)
+	{
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+		for (const TSharedRef<SWidget>& W : Items) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, Gap, 0.f)[W]; }
+		return H;
+	}
+
+	/** 名词「神性」的两层悬停（第 2 层里的名词不再出提示） */
+	XWC3::FTipContent DivinityTip(int32 Level)
+	{
+		using namespace XWTheme; using namespace XWC3;
+
+		FTipContent C;
+		C.Title = T(TEXT("Tip.DivTitle"));
+		C.bTitleGod = true;
+		C.PinnedLabel = T(TEXT("Tip.Pinned"));
+		C.Rows.Add(Row({
+			Label(T(TEXT("Tip.DivBodyA")), Sans(ESize::M), XWTheme::Text),
+			SNew(STerm).Text(T(TEXT("Term.Listen"))).Level(2).Tip([](int32 L)
+			{
+				FTipContent D;
+				D.Title = T(TEXT("Term.Listen"));
+				D.bTitleGod = true;
+				D.PinnedLabel = T(TEXT("Tip.Pinned"));
+				D.Rows.Add(Label(T(TEXT("Tip.ListenBody")), Sans(ESize::M), XWTheme::Text, true));
+				D.Flavor = T(TEXT("Tip.Second"));
+				return D;
+			}),
+		}, 2.f));
+		C.Rows.Add(Label(T(TEXT("Tip.DivBodyB")), Sans(ESize::M), XWTheme::Text, true));
+		C.Rows.Add(Label(T(TEXT("Tip.DivRow")), Sans(ESize::M), Dim, true));
+		C.Flavor = T(TEXT("Tip.DivFlavor"));
+		return C;
+	}
+}
+
+void SXWStyleBoard::Construct(const FArguments& InArgs)
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[MakeTopRow()]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
+		[
+			AlertRow(T(TEXT("Alerts")), {
+				{ TEXT("war"), true, 0, T(TEXT("Alert.War")) },
+				{ TEXT("exposed"), true, 1, T(TEXT("Alert.Exposed")) },
+				{ TEXT("volcano"), true, 0, T(TEXT("Alert.Volcano")) },
+				{ TEXT("unpaid"), false, 1, T(TEXT("Alert.Unpaid")) },
+				{ TEXT("faction"), false, 1, T(TEXT("Alert.Faction")) },
+				{ TEXT("graft"), false, 1, T(TEXT("Alert.Graft")) },
+				{ TEXT("captive"), false, 1, T(TEXT("Alert.Captive")) },
+				{ TEXT("vacancy"), false, 1, T(TEXT("Alert.Vacancy")) },
+				{ TEXT("outbid"), false, 1, T(TEXT("Alert.Outbid")) },
+			})
+		];
+	if (!AreFontsLoaded())
+	{
+		Page->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)[Label(T(TEXT("FontWarn")), Sans(ESize::S), Bad)];
+	}
+	Page->AddSlot().FillHeight(1.f).Padding(22.f, 14.f, 22.f, 0.f)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 22.f, 0.f)[MakeColumnA()]
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 22.f, 0.f)[MakeColumnB()]
+		+ SHorizontalBox::Slot().FillWidth(1.f)[MakeColumnC()]
+	];
+	Page->AddSlot().AutoHeight().Padding(10.f, 4.f, 10.f, 8.f)
+	[
+		Keys({
+			{ XWText::Get(TEXT("UI.Key.Hover")), T(TEXT("Key.Hover")) },
+			{ XWText::Get(TEXT("UI.Key.Middle")), T(TEXT("Key.Pin")) },
+			{ XWText::Get(TEXT("UI.Key.Right")), T(TEXT("Key.Right")) },
+			{ FText::FromString(TEXT("Esc")), T(TEXT("Key.Esc")) },
+		})
+	];
+
+	ChildSlot
+	[
+		SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0d, 0x0a, 0x0f))).Padding(0.f)
+		[
+			Page
+		]
+	];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeTopRow()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0e, 0x0a, 0x11))).Padding(FMargin(18.f, 10.f))
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Cell(FText::GetEmpty(), T(TEXT("Year")), T(TEXT("Era")), true)]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Cell(T(TEXT("NextCourt")), T(TEXT("NextCourtValue")), FText::GetEmpty())]
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(TEXT("Title")), Kai(ESize::XL, true), Dim)]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[Cell(T(TEXT("Gold")), T(TEXT("GoldValue")), T(TEXT("GoldSub")))]
+		+ SHorizontalBox::Slot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[Cell(T(TEXT("Divinity")), T(TEXT("DivinityValue")), T(TEXT("DivinitySub")), false, true)]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
+		[CloseButton(FSimpleDelegate::CreateLambda([]() { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->ClearAll(); } }))]
+	];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	// 颜色：名字 + 色块
+	struct FSwatch { const TCHAR* Key; FLinearColor C; };
+	const FSwatch Swatches[] = {
+		{ TEXT("Color.Ink"), Ink }, { TEXT("Color.Ink2"), Ink2 }, { TEXT("Color.Panel"), XWTheme::Panel }, { TEXT("Color.Panel2"), XWTheme::Panel2 },
+		{ TEXT("Color.Slot"), XWTheme::Slot }, { TEXT("Color.Line"), Line }, { TEXT("Color.Line2"), Line2 }, { TEXT("Color.Line3"), Line3 },
+		{ TEXT("Color.RedTab"), RedTab }, { TEXT("Color.Cream"), Cream }, { TEXT("Color.Text"), XWTheme::Text }, { TEXT("Color.Dim"), Dim },
+		{ TEXT("Color.Red"), Red }, { TEXT("Color.Gold"), Gold }, { TEXT("Color.God"), God }, { TEXT("Color.Voice"), Voice },
+		{ TEXT("Color.Good"), Good }, { TEXT("Color.Bad"), Bad }, { TEXT("Color.Wood"), WoodLine },
+	};
+	TSharedRef<SWrapBox> Wrap = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(4.0, 6.0));
+	for (const FSwatch& S : Swatches)
+	{
+		Wrap->AddSlot()
+		[
+			SNew(SBox).WidthOverride(46.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line).Padding(1.f)[SNew(SBox).WidthOverride(30.f).HeightOverride(22.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(S.C))]]]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(S.Key), Sans(ESize::XS), Dim)]
+			]
+		];
+	}
+
+	const FSlateFontInfo Body = Sans(ESize::B);
+	TSharedRef<SWidget> Person = SNew(SPanelC3).Title(T(TEXT("PanelPerson")))
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("PersonBody")), Body, XWTheme::Text, true)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+		[
+			Row({
+				SNew(SLink).Text(T(TEXT("Valusia"))),
+				Label(T(TEXT("To")), Body, XWTheme::Text),
+				SNew(SLink).Text(T(TEXT("Hem"))),
+				Label(T(TEXT("War")), Body, XWTheme::Text),
+			}, 4.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+		[
+			Row({
+				Label(T(TEXT("TermLead")), Body, XWTheme::Text),
+				SNew(STerm).Text(T(TEXT("Term.Divinity"))).Level(1).Tip(&DivinityTip),
+				Label(T(TEXT("TermTail")), Body, XWTheme::Text),
+			}, 2.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+		[
+			Row({
+				Label(T(TEXT("RightClick")), Body, XWTheme::Text),
+				SNew(SLink).Text(T(TEXT("Karis"))).Menu([]() { return MakeMenu(); }),
+			}, 4.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+		[
+			Row({
+				Portrait(TEXT("pframe"), FLinearColor::FromSRGBColor(FColor(0x5a, 0x4a, 0x6a)), 64.f),
+				Portrait(TEXT("pframered"), FLinearColor::FromSRGBColor(FColor(0x4a, 0x4a, 0x5a)), 64.f),
+				Portrait(TEXT("pframedim"), FLinearColor::FromSRGBColor(FColor(0x4a, 0x4a, 0x4a)), 64.f),
+				Picture(TEXT("frame/faceframe"), 52.f),
+				Picture(TEXT("frame/facevac"), 52.f),
+			}, 10.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(T(TEXT("PersonFlavor")), Kai(ESize::B), Dim)]
+	];
+
+	FSlateFontInfo KaiLine = Kai(ESize::XL);
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.Color"))]
+		+ SVerticalBox::Slot().AutoHeight()[Wrap]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Section(TEXT("Sec.Font"))]
+		+ SVerticalBox::Slot().AutoHeight()[Row({ Label(T(TEXT("Kai")), Sans(ESize::XS), Dim), Label(T(TEXT("KaiSample")), KaiLine, Cream) }, 12.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Row({ Label(T(TEXT("Sans")), Sans(ESize::XS), Dim), Label(T(TEXT("SansSample")), Sans(ESize::B), XWTheme::Text) }, 12.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
+		[
+			Row({ Label(FText::FromString(TEXT("H2 28")), Kai(ESize::H2, true), Cream), Label(FText::FromString(TEXT("H3 22")), Kai(ESize::H3, true), Cream),
+				Label(FText::FromString(TEXT("XL 18")), Kai(ESize::XL, true), Gold), Label(FText::FromString(TEXT("L 16")), Sans(ESize::L), XWTheme::Text),
+				Label(FText::FromString(TEXT("B 15")), Sans(ESize::B), XWTheme::Text), Label(FText::FromString(TEXT("M 14")), Sans(ESize::M), XWTheme::Text),
+				Label(FText::FromString(TEXT("S 13")), Sans(ESize::S), Dim), Label(FText::FromString(TEXT("XS 12")), Sans(ESize::XS), Dim) }, 10.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 32.f, 0.f, 0.f)[Person];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeColumnB()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	TSharedRef<SWidget> GodPanel = SNew(SPanelC3).Kind(EPanel::God).Title(T(TEXT("PanelGod")))
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("GodNeed")), Sans(ESize::B), Bad)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Top)
+			[SNew(SButtonC3).Kind(EButton::Main).Width(210.f).Text(T(TEXT("EndYear"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWStyleBoard::OpenConfirm))]
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Top)
+			[SNew(SButtonC3).Kind(EButton::Main).Width(210.f).Text(T(TEXT("EndYear"))).bEnabled(false).Why(T(TEXT("EndYearWhy")))]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center)[SNew(SButtonC3).Kind(EButton::God).Width(210.f).Text(T(TEXT("Cast")))]
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Second).Text(T(TEXT("BackCourt")))]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f).HAlign(HAlign_Center)
+		[
+			Row({ SNew(SButtonC3).Kind(EButton::Paper).Text(T(TEXT("Seal"))), SNew(SButtonC3).Kind(EButton::PaperLine).Text(T(TEXT("Shelve"))) }, 14.f)
+		]
+	];
+
+	TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+	const TCHAR* TabKeys[] = { TEXT("Tab.Overview"), TEXT("Tab.Relations"), TEXT("Tab.Life"), TEXT("Tab.Mood") };
+	for (int32 I = 0; I < 4; ++I)
+	{
+		Tabs->AddSlot().FillWidth(I == 3 ? 1.7f : 1.f).Padding(0.f, 0.f, I < 3 ? 6.f : 0.f, 0.f)
+		[
+			SNew(STab).Text(T(TabKeys[I])).bDot(I == 1)
+			.bOn_Lambda([this, I]() { return Tab == I; })
+			.OnClicked(FSimpleDelegate::CreateLambda([this, I]() { Tab = I; }))
+		];
+	}
+
+	struct FPart { const TCHAR* Key; FLinearColor C; };
+	auto Sum = [](std::initializer_list<FPart> Parts)
+	{
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+		for (const FPart& P : Parts) { H->AddSlot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[Label(T(P.Key), Sans(ESize::S), P.C)]; }
+		return H;
+	};
+
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.Panel"))]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 26.f, 0.f, 0.f)[GodPanel]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 26.f, 0.f, 0.f)[Section(TEXT("Sec.Tab"))]
+		+ SVerticalBox::Slot().AutoHeight()[Tabs]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)[Section(TEXT("Sec.Fold"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SFold).Title(T(TEXT("Fold.Battle"))).bOpen(true)
+			.Summary(Sum({ { TEXT("Fold.BattleSum"), Bad }, { TEXT("Fold.BattleSum2"), XWTheme::Text }, { TEXT("Fold.BattleSum3"), Gold } }))
+			[Label(T(TEXT("Fold.BattleBody")), Sans(ESize::B), XWTheme::Text, true)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 7.f, 0.f, 0.f)
+		[
+			SNew(SFold).Title(T(TEXT("Fold.Loot"))).Summary(Sum({ { TEXT("Fold.LootSum"), XWTheme::Text } }))
+			[Label(T(TEXT("Fold.LootBody")), Sans(ESize::B), XWTheme::Text, true)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 7.f, 0.f, 0.f)
+		[
+			SNew(SFold).Title(T(TEXT("Fold.Around"))).Summary(Sum({ { TEXT("Fold.AroundSum"), Good } }))
+			[Label(T(TEXT("Fold.AroundBody")), Sans(ESize::B), XWTheme::Text, true)]
+		];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeColumnC()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	auto BarRow = [](const TCHAR* Key, float F, const FLinearColor& C)
+	{
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(52.f)[Label(T(Key), Sans(ESize::S), Dim)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Bar(F, C, 200.f)];
+	};
+	// 静态的悬停（钉住的第一层 + 第二层），截图里看得到；真的悬停在左栏「神性」上
+	FTipContent Second;
+	Second.Title = T(TEXT("Term.Listen"));
+	Second.bTitleGod = true;
+	Second.Rows.Add(Label(T(TEXT("Tip.ListenBody")), Sans(ESize::M), XWTheme::Text, true));
+	Second.Flavor = T(TEXT("Tip.Second"));
+
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.Bar"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[BarRow(TEXT("Bar.Divinity"), 0.57f, God)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[BarRow(TEXT("Bar.Blood"), 0.8f, Red)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[BarRow(TEXT("Bar.Progress"), 0.5f, Gold)]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)
+			[CompareBar(T(TEXT("Cmp.Ours")), T(TEXT("Cmp.Theirs")), 0.66f, T(TEXT("Cmp.Word")), T(TEXT("Cmp.Tip")), 200.f)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Section(TEXT("Sec.Quote"))]
+		+ SVerticalBox::Slot().AutoHeight()[Quote(T(TEXT("Quote.God")), false, 460.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Quote(T(TEXT("Quote.Voice")), true, 460.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Section(TEXT("Sec.Tip"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[TipBox(DivinityTip(1), true, 270.f)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 70.f, 0.f, 0.f)[TipBox(Second, false, 210.f)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[Section(TEXT("Sec.Seal"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ Picture(TEXT("seal/wax"), 40.f), Picture(TEXT("seal/waxdoor"), 40.f), Picture(TEXT("seal/medal"), 48.f), Picture(TEXT("seal/medring"), 44.f),
+				Picture(TEXT("seal/medred"), 44.f), Picture(TEXT("seal/medgod"), 44.f), Picture(TEXT("seal/medlock"), 44.f), Picture(TEXT("seal/mednext"), 44.f),
+				Picture(TEXT("deco/orn"), 40.f), Picture(TEXT("deco/scroll"), 40.f) }, 8.f)
+		];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeMenu()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	TSharedRef<SWidget> Header = Row({ Label(T(TEXT("Karis")), Sans(ESize::S), Cream), Label(T(TEXT("Menu.Who")), Sans(ESize::S), Dim) }, 4.f);
+	TArray<FMenuItem> Items;
+	auto Add = [&Items](const TCHAR* Icon, const TCHAR* Key, const TCHAR* Note, bool bPower, bool bEnabled, bool bSep)
+	{
+		FMenuItem M;
+		M.Icon = Icon; M.Text = T(Key); M.Note = Note ? T(Note) : FText::GetEmpty();
+		M.bPower = bPower; M.bEnabled = bEnabled; M.bSeparatorBefore = bSep;
+		Items.Add(M);
+	};
+	Add(TEXT("person"), TEXT("Menu.View"), nullptr, false, true, false);
+	Add(TEXT("listen"), TEXT("Menu.Listen"), TEXT("Menu.ListenCost"), true, true, true);
+	Add(TEXT("summon"), TEXT("Menu.Summon"), TEXT("Menu.SummonCost"), true, true, false);
+	Add(TEXT("presence"), TEXT("Menu.Presence"), TEXT("Menu.PresenceWhy"), true, false, false);
+	Add(TEXT("locate"), TEXT("Menu.Locate"), nullptr, false, true, true);
+	return ContextMenu(Header, Items);
+}
+
+void SXWStyleBoard::OpenConfirm()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
+	if (!Host.IsValid()) { return; }
+	TWeakPtr<SXWLayerHost> Weak = Host;
+	auto Close = FSimpleDelegate::CreateLambda([Weak]() { if (TSharedPtr<SXWLayerHost> H = Weak.Pin()) { H->Pop(SXWLayerHost::ELayer::Modal); } });
+	Host->ShowModal(
+		SNew(SBox).WidthOverride(460.f)
+		[
+			SNew(SPanelC3).Title(T(TEXT("ConfirmTitle")))
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("ConfirmBody")), Sans(ESize::B), XWTheme::Text, true)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Center)
+				[
+					Row({ SNew(SButtonC3).Kind(EButton::Main).Text(XWText::Get(TEXT("UI.Common.Confirm"))).OnClicked(Close),
+						SNew(SButtonC3).Kind(EButton::Second).Text(XWText::Get(TEXT("UI.Common.Cancel"))).OnClicked(Close) }, 14.f)
+				]
+			]
+		]);
+}

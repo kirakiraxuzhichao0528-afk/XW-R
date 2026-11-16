@@ -1,0 +1,59 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+// C3 新界面的开发命令（规格-00-样式板 第一节）：XW.UI.Board 打开样式板；XW.UI.Show <名> 直接打开一张界面。
+// 这一步只认 Board，以后每步加一张。
+
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWStyleBoard.h"
+#include "HAL/IConsoleManager.h"
+
+namespace XWC3Commands
+{
+	/** 名字 → 打开它；不认识返回 false */
+	bool ShowScreen(const FString& Name)
+	{
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
+		if (!Host.IsValid())
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XW.UI] no game viewport"));
+			return true;
+		}
+		if (Name.Equals(TEXT("Board"), ESearchCase::IgnoreCase))
+		{
+			Host->ClearAll();
+			Host->Push(SXWLayerHost::ELayer::Page, SNew(SXWStyleBoard));
+			return true;
+		}
+		if (Name.Equals(TEXT("BoardMenu"), ESearchCase::IgnoreCase))   // 在样式板的「卡丽丝」上出右键菜单（截图核对用）
+		{
+			Host->ShowMenuAtDesign(SXWStyleBoard::MakeMenu(), FVector2D(240.0, 656.0));
+			return true;
+		}
+		if (Name.Equals(TEXT("Close"), ESearchCase::IgnoreCase))
+		{
+			Host->ClearAll();
+			SXWLayerHost::Remove();
+			return true;
+		}
+		return false;
+	}
+
+	void BoardCmd(const TArray<FString>& Args)
+	{
+		ShowScreen(TEXT("Board"));
+		UE_LOG(LogTemp, Display, TEXT("[XW.UI] style board opened (Esc closes the top layer; XW.UI.Show Close removes the C3 layer)"));
+	}
+
+	void ShowCmd(const TArray<FString>& Args)
+	{
+		if (Args.Num() == 0 || !ShowScreen(Args[0]))
+		{
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardMenu | Close> [demo data]"));
+		}
+	}
+
+	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardMenu | Close> [demo data]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
+}

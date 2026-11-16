@@ -1,0 +1,181 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/XWTheme.h"
+
+#include "Brushes/SlateDynamicImageBrush.h"
+#include "Fonts/CompositeFont.h"
+#include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
+#include "Styling/CoreStyle.h"
+
+namespace XWTheme
+{
+	namespace
+	{
+		FLinearColor Hex(uint8 R, uint8 G, uint8 B, float A = 1.0f)
+		{
+			FLinearColor C = FLinearColor::FromSRGBColor(FColor(R, G, B));
+			C.A = A;
+			return C;
+		}
+	}
+
+	const FLinearColor Ink       = Hex(0x0a, 0x08, 0x0b);
+	const FLinearColor Ink2      = Hex(0x0b, 0x09, 0x0c);
+	const FLinearColor Panel     = Hex(0x17, 0x13, 0x1a);
+	const FLinearColor Panel2    = Hex(0x14, 0x10, 0x16);
+	const FLinearColor Slot      = Hex(0x1d, 0x17, 0x20);
+	const FLinearColor Line      = Hex(0x3d, 0x33, 0x40);
+	const FLinearColor Line2     = Hex(0x2c, 0x24, 0x30);
+	const FLinearColor Line3     = Hex(0x3a, 0x31, 0x3d);
+	const FLinearColor Cream     = Hex(0xfb, 0xec, 0xc9);
+	const FLinearColor Text      = Hex(0xe6, 0xd6, 0xb4);
+	const FLinearColor Dim       = Hex(0xa8, 0x9a, 0x86);
+	const FLinearColor Red       = Hex(0xef, 0x2b, 0x3d);
+	const FLinearColor RedLight  = Hex(0xf2, 0x40, 0x4f);
+	const FLinearColor RedDeep   = Hex(0xa3, 0x14, 0x1f);
+	const FLinearColor RedDark   = Hex(0x5a, 0x1a, 0x24);
+	const FLinearColor RedTab    = Hex(0x2a, 0x1a, 0x20);
+	const FLinearColor Gold      = Hex(0xe9, 0xb9, 0x49);
+	const FLinearColor GoldLight = Hex(0xff, 0xe3, 0xa0);
+	const FLinearColor GoldLine  = Hex(0xe9, 0xb9, 0x49, 0.3f);
+	const FLinearColor God       = Hex(0x9b, 0x7b, 0xf0);
+	const FLinearColor GodLight  = Hex(0xc7, 0xb3, 0xff);
+	const FLinearColor GodText   = Hex(0xe3, 0xd6, 0xff);
+	const FLinearColor Voice     = Hex(0x58, 0xdc, 0xc0);
+	const FLinearColor Good      = Hex(0x9f, 0xd0, 0x8a);
+	const FLinearColor Up        = Hex(0x8f, 0xe0, 0xa6);
+	const FLinearColor Bad       = Hex(0xff, 0x8a, 0x96);
+	const FLinearColor WoodDark  = Hex(0x2a, 0x1a, 0x10);
+	const FLinearColor WoodLine  = Hex(0x8a, 0x6a, 0x40);
+	const FLinearColor WoodText  = Hex(0x6b, 0x52, 0x36);
+	const FLinearColor Dark      = Hex(0x08, 0x05, 0x0a, 0.62f);
+	const FLinearColor Shadow    = Hex(0x00, 0x00, 0x00, 0.5f);
+	const FLinearColor OffFill   = Hex(0x2a, 0x22, 0x30);
+	const FLinearColor OffText   = Hex(0x8a, 0x7f, 0x88);
+
+	float Px(ESize Size)
+	{
+		switch (Size)
+		{
+		case ESize::XS: return 12.f;
+		case ESize::S:  return 13.f;
+		case ESize::M:  return 14.f;
+		case ESize::B:  return 15.f;
+		case ESize::L:  return 16.f;
+		case ESize::XL: return 18.f;
+		case ESize::H3: return 22.f;
+		case ESize::H2: return 28.f;
+		case ESize::H1: return 36.f;
+		default:        return 15.f;
+		}
+	}
+
+	namespace
+	{
+		const FName Regular(TEXT("Regular"));
+		const FName Bold(TEXT("Bold"));
+
+		struct FFamily
+		{
+			const TCHAR* RegularPath;
+			const TCHAR* BoldPath;
+			TSharedPtr<FStandaloneCompositeFont> Font;
+			bool bTried = false;
+		};
+
+		// 合成字体 XW_Kai、XW_Sans（第五节）：FontFace 资产由 Scripts/import_xw_ui_fonts.py、import_xw_c3_fonts.py 导入
+		FFamily KaiFamily{ TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Regular.FF_LXGWWenKai_Regular"), TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Medium.FF_LXGWWenKai_Medium") };
+		FFamily SansFamily{ TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Regular.FF_NotoSansSC_Regular"), TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Bold.FF_NotoSansSC_Bold") };
+
+		const TSharedPtr<FStandaloneCompositeFont>& Load(FFamily& F)
+		{
+			if (!F.bTried)
+			{
+				F.bTried = true;
+				const UObject* R = LoadObject<UObject>(nullptr, F.RegularPath);
+				const UObject* B = LoadObject<UObject>(nullptr, F.BoldPath);
+				if (R && B)
+				{
+					F.Font = MakeShared<FStandaloneCompositeFont>();   // FGCObject：替我们持有两张 FontFace
+					F.Font->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(Regular)).Font = FFontData(R);
+					F.Font->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(Bold)).Font = FFontData(B);
+				}
+				else
+				{
+					UE_LOG(LogTemp, Warning, TEXT("[XWTheme] font asset missing (%s / %s); falling back to the engine default font"), F.RegularPath, F.BoldPath);
+				}
+			}
+			return F.Font;
+		}
+
+		FSlateFontInfo Make(FFamily& F, ESize Size, bool bBold)
+		{
+			const TSharedPtr<FStandaloneCompositeFont>& Font = Load(F);
+			if (Font.IsValid()) { return FSlateFontInfo(Font, Px(Size), bBold ? Bold : Regular); }
+			return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", Px(Size));
+		}
+
+		TMap<FString, TUniquePtr<FSlateBrush>>& Brushes() { static TMap<FString, TUniquePtr<FSlateBrush>> M; return M; }
+
+		FString PngPath(const FString& Name)
+		{
+			return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW/UI/C3") / (Name + TEXT(".png")));
+		}
+
+		/** 贴图是 2 倍图：读 PNG 头里的宽高，显示大小取一半 */
+		FVector2D DesignSizeOf(const FString& File)
+		{
+			TArray<uint8> Head;
+			if (!FFileHelper::LoadFileToArray(Head, *File) || Head.Num() < 24) { return FVector2D(16.0, 16.0); }
+			auto Be32 = [&Head](int32 At) { return (Head[At] << 24) | (Head[At + 1] << 16) | (Head[At + 2] << 8) | Head[At + 3]; };
+			return FVector2D(Be32(16) * 0.5, Be32(20) * 0.5);
+		}
+	}
+
+	FSlateFontInfo Kai(ESize Size, bool bBold) { return Make(KaiFamily, Size, bBold); }
+	FSlateFontInfo Sans(ESize Size, bool bBold) { return Make(SansFamily, Size, bBold); }
+	bool AreFontsLoaded() { return Load(KaiFamily).IsValid() && Load(SansFamily).IsValid(); }
+
+	const FSlateBrush* Image(const FString& Name)
+	{
+		if (const TUniquePtr<FSlateBrush>* Found = Brushes().Find(Name)) { return Found->Get(); }
+		const FString File = PngPath(Name);
+		if (!FPaths::FileExists(File))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XWTheme] image missing: %s"), *File);
+			Brushes().Add(Name, nullptr);
+			return nullptr;
+		}
+		// 动态画刷：不在已登记的样式集里，资源管理器按需从磁盘读（FSlateImageBrush 读不到，画成白块）
+		FSlateBrush* B = new FSlateDynamicImageBrush(FName(*File), DesignSizeOf(File));
+		Brushes().Add(Name, TUniquePtr<FSlateBrush>(B));
+		return B;
+	}
+
+	const FSlateBrush* Ribbon(const FString& Name)
+	{
+		const FString Key = TEXT("ribbon:") + Name;
+		if (const TUniquePtr<FSlateBrush>* Found = Brushes().Find(Key)) { return Found->Get(); }
+		const FString File = PngPath(Name);
+		if (!FPaths::FileExists(File))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[XWTheme] ribbon missing: %s"), *File);
+			Brushes().Add(Key, nullptr);
+			return nullptr;
+		}
+		// 燕尾切口占宽的 6% ~ 8%：两头各留 9% 不拉伸
+		FSlateBrush* B = new FSlateDynamicImageBrush(FName(*File), DesignSizeOf(File));
+		B->DrawAs = ESlateBrushDrawType::Box;
+		B->Margin = FMargin(0.09f, 0.0f, 0.09f, 0.0f);
+		Brushes().Add(Key, TUniquePtr<FSlateBrush>(B));
+		return B;
+	}
+
+	void Shutdown()
+	{
+		Brushes().Empty();
+		KaiFamily.Font.Reset(); KaiFamily.bTried = false;
+		SansFamily.Font.Reset(); SansFamily.bTried = false;
+	}
+}
