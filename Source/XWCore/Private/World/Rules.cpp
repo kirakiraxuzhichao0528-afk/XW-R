@@ -5517,11 +5517,11 @@ namespace
 				XWDiag::Count(TEXT("Leaf"), TEXT("NoOffer.Bishop"), CivHandle.Index);   // 条件链通查：主教只差叶子、集市上买不到合用的（一年记一次）
 			}
 			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-			{   // 带上叶子也升不了（理性、神性、名额）又没信心的不买：原来买了升不了，交回时又挂出去，别人再买，来回几千次（用户 11-16 第 64 问甲）
+			{   // 只给带上叶子就升得了（理性、神性、名额）的人买，不看信心（用户 11-16 第 72 问乙）：原来有信心但还升不了的也买，没用上就寄卖回去、别人再买，aqp 一局来回 14223 次
 				const ESequenceRank Next = (ESequenceRank)((int32)P->Rank + 1);
 				const float Thr = GetDivinityThreshold(Next);
 				const bool bReady = P->ReasonCapacity + Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) >= Thr && P->GetHeldDivinity() >= Thr && XWSequence::HasQuotaOnPathway(World, Pathway, Next);
-				if (!bReady && !IsConfidentToPromote(World, CivHandle, H, *P)) { XWDiag::Count(TEXT("Leaf"), TEXT("SkipNotReady"), CivHandle.Index); continue; }
+				if (!bReady) { XWDiag::Count(TEXT("Leaf"), TEXT("SkipNotReady"), CivHandle.Index); continue; }
 			}
 			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
 			for (int32 I : Group)
