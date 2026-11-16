@@ -1079,6 +1079,7 @@ namespace
 		V.Field(TEXT("LustPerYear"), P.LustPerYear);
 		V.Field(TEXT("LustNeedAffinity"), P.LustNeedAffinity);
 		V.Field(TEXT("ChildLustLine"), P.ChildLustLine);
+		V.Field(TEXT("ChildAvoidLine"), P.ChildAvoidLine);
 		V.Field(TEXT("FlingLine"), P.FlingLine);
 		V.Field(TEXT("FlingAffection"), P.FlingAffection);
 		V.Field(TEXT("CrushLine"), P.CrushLine);

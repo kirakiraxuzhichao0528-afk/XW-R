@@ -30,6 +30,8 @@ struct FRomanceParams
 	float LustPerYear = 15.0f;
 	/** 生孩子：父亲除了配偶、恋人，也可以是彼此情欲都到这里的人（2.0 落地 B1-12） */
 	float ChildLustLine = 30.0f;
+	/** 生孩子的父亲兜底（用户 11-16 第 74 问丁、第 76 问甲）：配偶、恋人、情欲到线的都没有时，从同城成年男子里挑；她对他恨意或恐惧到这条线的不挑 */
+	float ChildAvoidLine = 40.0f;
 	float LustNeedAffinity = 0.2f;
 	float FlingLine = 60.0f;
 	/** 露水情缘：两人好感 + */

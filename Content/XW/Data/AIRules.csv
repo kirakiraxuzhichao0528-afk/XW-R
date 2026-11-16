@@ -94,6 +94,7 @@ Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人�
 Threshold,GazePlotMin,10,求注视（L9c 神性与理性）：年头私下暗害——挑的人预计给的注视减去关系代价，到这么多才动手
 Threshold,GazeCareCost,0.5,求注视：私下暗害的关系代价 = 他对那人的好感（亲人至少 50）× 念旧情 × 这个
 Threshold,PriestQuotaTight,27,王挑司祭（L9c 神性与理性，用户定）：这条途径司祭名额剩到这么多以下，理性够主教的信徒排在前面；27 = 名额本身，从一开始就先看理性（10-31 用户定，原 9）
+Threshold,BishopQuotaTight,9,王挑主教（用户 11-16 第 73 问甲，照司祭那条）：这条途径主教名额剩到这么多以下，理性够天使（理性容量 + 无暇 2 件 + 完美 2 件 ≥ 天使门槛）的司祭排在前面；9 = 主教名额，从一开始
 Threshold,PromotePairLook,6,普通人：集市买晋升件缺两件时（L9c 货不够 ③），只在他买得起、对得上配方的最便宜的这么多件里两两配对
 Threshold,ConfidenceLine,40,普通人：对自己晋升的信心到这么多，每年年头交回安抚物时，卡在理性或神性的人也把下一阶的件留在身上（L9c 晋升信心，2026-10-30 用户定甲、线 40；信心 = 喜悦 − max(绝望，恐惧) + 下面几项；模型 Scripts/econ/model_confidence.py）
 Threshold,ConfidenceOffice,20,普通人：晋升信心——有职位（关系网络 Office 组，教派的职位不算）或是王的宠臣 + 这么多（被王看重）

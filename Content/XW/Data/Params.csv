@@ -822,6 +822,7 @@ Disaster,ReliefDeathGold,10,估赈济：每死一个人折金
 Romance,LustPerYear,15.0,情爱与羁绊（第一版落地 L6）：情欲 —— 同城、被吸引、合拍度到 LustNeedAffinity 的两人之间每年涨这个 × 性格「贪」
 Romance,LustNeedAffinity,0.2,情欲：合拍度要到这个
 Romance,ChildLustLine,30,生孩子：父亲除了配偶、恋人，也可以是彼此情欲都到这里的人（2.0 落地 B1-12，世界构造第七节；占位）
+Romance,ChildAvoidLine,40,生孩子的父亲兜底（用户 11-16 第 74 问丁、第 76 问甲）：配偶、恋人、情欲到线的都没有时从同城成年男子（18 ~ 60）里按她的好感 + 在乎度挑；近亲不挑；她对他恨意或恐惧到这条线的不挑
 Romance,FlingLine,60.0,情欲到这个、对方也被他吸引、两人不是恋人：有一次露水情缘（情欲清零；每人每年最多一次）；配偶同城就被发现
 Romance,FlingAffection,5.0,露水情缘：两人互相好感 +
 Romance,CrushLine,40.0,暗恋（现算）：我对他爱慕到这个、他对我不到

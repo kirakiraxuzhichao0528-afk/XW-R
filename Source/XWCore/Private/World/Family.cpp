@@ -15,6 +15,7 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/Personality.h"
 #include "World/Kin.h"
+#include "World/Bonds.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
 #include "World/Romance.h"
@@ -276,6 +277,19 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 				if (!L.IsSet() || L == Spouse || !(Tie.HasLabel(TEXT("Lover")) || bLust) || !CanFather(L)) { continue; }
 				const float Love = Tie.Get(TEXT("Love"));
 				if (Love > FatherLove || (Love == FatherLove && Father != Spouse && L.Index < Father.Index)) { Father = L; FatherLove = Love; }
+			}
+		}
+		if (!Father.IsSet())   // 兜底（用户 11-16 第 74 问丁）：同城成年男子（18 ~ 60、站着、不是主角），不是她三代以内的近亲、她对他恨意或恐惧没到线；按她对他「好感 + 在乎度」挑，一样高取句柄小的
+		{
+			const float AvoidLine = XWParams::Get<FRomanceParams>().ChildAvoidLine;
+			float Best = -FLT_MAX;
+			for (FPersonHandle F : City->Citizens)
+			{
+				const FPerson* Man = World.GetEntities().FindPerson(F);
+				if (!Man || !CanFather(F) || Man->bProtagonist || !Man->IsStanding() || XWKin::IsCloseKin(World, H, F)) { continue; }
+				if (FamGet(World, H, TEXT("Hatred"), F) >= AvoidLine || FamGet(World, H, TEXT("Fear"), F) >= AvoidLine) { continue; }
+				const float Score = FamGet(World, H, TEXT("Affection"), F) + XWBonds::GetCare(World, H, F);
+				if (Score > Best || (Score == Best && Father.IsSet() && F.Index < Father.Index)) { Best = Score; Father = F; }
 			}
 		}
 		if (!Father.IsSet()) { continue; }

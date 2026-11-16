@@ -4534,6 +4534,20 @@ namespace
 				Candidates.StableSort([&Unfit](const FCandidate& A, const FCandidate& B) { return !Unfit(A) && Unfit(B); });
 			}
 		}
+		{   // 王挑主教也先看理性（用户 11-16 第 73 问甲，照上面司祭那条）：主教名额剩到 BishopQuotaTight 以下，理性够天使的司祭排在别的司祭前面；
+			// 一条途径主教只有 9 位、活 600 年，不够格的先占满了就出不了天使（aqq 瓦卢西亚）；只排先后，没有够格的照旧升别的
+			const FCivilization* CivB = World.GetEntities().FindCivilization(CivHandle);
+			const FName Pathway = CivB ? CivB->Pathway : NAME_None;
+			const int32 Left = Pathway.IsNone() ? 0 : GetSequenceQuota(ESequenceRank::Bishop) - XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::Bishop);
+			if (!Pathway.IsNone() && Left <= FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("BishopQuotaTight"))))
+			{
+				const float Thr = GetDivinityThreshold(ESequenceRank::Angel);
+				const FPromotionParams& PP = XWParams::Get<FPromotionParams>();
+				const float Ahead = 2.0f * PP.TierStoredReason[2] + 2.0f * PP.TierStoredReason[3];   // 到天使前还要吃的凝固理性：无暇 2 件（升主教）+ 完美 2 件（升天使）
+				auto Unfit = [&World, Thr, Ahead](const FCandidate& C) { const FPerson* P = World.GetEntities().FindPerson(C.Person); return P && P->Rank == ESequenceRank::Priest && P->ReasonCapacity + Ahead < Thr; };
+				Candidates.StableSort([&Unfit](const FCandidate& A, const FCandidate& B) { return !Unfit(A) && Unfit(B); });
+			}
+		}
 		Candidates.StableSort([&World, King](const FCandidate& A, const FCandidate& B)   // 王点名优先晋升的排在最前（内容审核第 1 批：敕令「优先晋升」）
 		{
 			return XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("PromoteFirst"), FNetNode::Of(A.Person)) && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("PromoteFirst"), FNetNode::Of(B.Person));
@@ -4709,10 +4723,31 @@ namespace
 					if (!bConfident) { Unsure = MoveTemp(Keep); Keep.Reset(); }
 				}
 			}
+			// 身上合本人下一阶配方的（种类不同、低档先、留够配方件数）一律留着，不因首都库里有别的、或这会儿升不了就挂出去（用户 11-16 第 75 问丙）
+			TArray<FItemHandle> KeepOwn;
+			if (const FSequencePromotionDef* OwnCost = XWSequencePromotion::FindFor(P->Rank); OwnCost && !World.GetPathwayOf(H).IsNone())
+			{
+				const FName OwnPath = World.GetPathwayOf(H);
+				TArray<FItemHandle> Fitting = Held.FilterByPredicate([&World, &OwnPath, OwnCost](FItemHandle I)
+				{
+					const FItemInstance* It = World.Items.Find(I);
+					return It && XWSequence::FitsPromotion(OwnPath, *OwnCost, *It);
+				});
+				TSet<FName> Kinds;
+				for (FItemHandle I : LowestTierFirst(World, Fitting))
+				{
+					if (KeepOwn.Num() >= OwnCost->Count) { break; }
+					const FItemInstance* It = World.Items.Find(I);
+					if (!It || Kinds.Contains(It->DefId)) { continue; }
+					Kinds.Add(It->DefId);
+					KeepOwn.Add(I);
+				}
+			}
 			const FCityHandle Market = City.IsSet() && World.GetCities().Find(City) && World.GetCities().Find(City)->Civilization == CivHandle ? City : Capital;
 			for (FItemHandle I : Held)   // L9c 交易第二轮：用不上的挂集市寄卖（原来交回首都库）；已经挂着的不动
 			{
 				if (Keep.Contains(I)) { XWDiag::Count(TEXT("AppeasementReturn"), Kept, CivHandle.Index); continue; }
+				if (KeepOwn.Contains(I)) { XWDiag::Count(TEXT("AppeasementReturn"), TEXT("KeptOwn"), CivHandle.Index); continue; }
 				if (XWMarket::IsConsigned(World, I) || XWCommerce::IsOnAuction(World, I) || !XWMarket::CheckConsign(World, H, I, Market, false).bOk) { continue; }
 				XWDiag::Count(TEXT("AppeasementReturn"), Unsure.Contains(I) ? TEXT("ConsignedUnsure") : TEXT("Consigned"), CivHandle.Index);
 				FXWCommand C;
