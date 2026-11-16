@@ -155,8 +155,25 @@ void SXWCourtShell::Open(bool bGuide)
 	TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 	if (!Host.IsValid() || !XWC3Court::EnsureCourt()) { UE_LOG(LogTemp, Warning, TEXT("[XW.UI] no game or court cannot open")); return; }
 	Host->ClearAll();
-	Host->Push(SXWLayerHost::ELayer::Page, SNew(SXWCourtShell));
+	TSharedRef<SXWCourtShell> Shell = SNew(SXWCourtShell);
+	Current() = Shell;
+	Host->Push(SXWLayerHost::ELayer::Page, Shell);
 	XWC3Guide::Start(bGuide);
+}
+
+TWeakPtr<SXWCourtShell>& SXWCourtShell::Current()
+{
+	static TWeakPtr<SXWCourtShell> S;
+	return S;
+}
+
+void SXWCourtShell::ToggleRackForDev()
+{
+	if (TSharedPtr<SXWCourtShell> S = Current().Pin())
+	{
+		const FPointerEvent E(0, FVector2D::ZeroVector, FVector2D::ZeroVector, TSet<FKey>(), EKeys::LeftMouseButton, 0.f, FModifierKeysState());
+		S->Rack->OnMouseButtonDown(S->Rack->GetTickSpaceGeometry(), E);   // 点在栏头那一截（局部 0, 0）
+	}
 }
 
 void SXWCourtShell::Construct(const FArguments& InArgs)

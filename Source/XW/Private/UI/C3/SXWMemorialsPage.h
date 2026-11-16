@@ -24,5 +24,7 @@ namespace XWC3Memorials
 	bool OwnsMain();
 	/** 一份祈愿的摘要卡（标题「短名 · 主题」，三行：呈报人 · 内容 · 附带敕令）；扇面与祈愿栏共用 */
 	XWC3::FTipContent CaseTip(const FDocCase& Case);
+	/** 开发命令：停在第一份上（截图用） */
+	void DevHoverFirst();
 }
 

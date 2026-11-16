@@ -9,6 +9,7 @@
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWPetitionPaper.h"
+#include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/XWC3Court.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
@@ -61,6 +62,15 @@ namespace XWC3Commands
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 			if (S && S->Id == FName(TEXT("Seg.Oracle"))) { FXWCommand C; C.Verb = ECommandVerb::CourtNext; XWC3Court::Issue(C); }
 			else if (!S || S->Id != FName(TEXT("Seg.Memorials"))) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] memorials already passed this court; open another with XW.Court open")); }
+			return true;
+		}
+		if (Name.Equals(TEXT("MemorialsHover"), ESearchCase::IgnoreCase)) { XWC3Memorials::DevHoverFirst(); return true; }   // 截图用：停在第一份上
+		if (Name.Equals(TEXT("RackFold"), ESearchCase::IgnoreCase)) { SXWCourtShell::ToggleRackForDev(); return true; }      // 截图用：栏收 / 展
+		if (Name.Equals(TEXT("Petition"), ESearchCase::IgnoreCase))   // 不带线号：第一份
+		{
+			TArray<const FDocCase*> Book;
+			XWC3Court::Book(Book);
+			if (Book.Num() > 0) { XWC3Petition::Show(Book[0]->Thread); }
 			return true;
 		}
 		if (Name.Equals(TEXT("Close"), ESearchCase::IgnoreCase))

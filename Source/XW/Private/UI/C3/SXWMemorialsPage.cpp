@@ -325,6 +325,13 @@ namespace XWC3Memorials
 		return Book.Num() > 0;
 	}
 
+	void DevHoverFirst()
+	{
+		TArray<const FDocCase*> Book;
+		XWC3Court::Book(Book);
+		XWC3MemorialsImpl::HoverThread() = Book.Num() > 0 ? Book[0]->Thread : INDEX_NONE;
+	}
+
 	XWC3::FTipContent CaseTip(const FDocCase& Case)
 	{
 		using namespace XWTheme;

@@ -34,6 +34,9 @@ public:
 	void TryEndCourt();
 	/** 走到下一段（动词 CourtNext）；神谕页的「确认」也走这里 */
 	void Continue();
+	/** 开着的那一个外壳（开发命令用）；栏收 / 展（截图用） */
+	static TWeakPtr<SXWCourtShell>& Current();
+	static void ToggleRackForDev();
 
 private:
 	bool bMapMode = false;

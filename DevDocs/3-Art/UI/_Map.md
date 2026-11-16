@@ -25,6 +25,7 @@ flowchart LR
   UI_MainMenu["主菜单<br/>UI.MainMenu"]
   UI_MapOverlay["地图叠加层<br/>UI.MapOverlay"]
   UI_Market["集市<br/>UI.Market"]
+  UI_MemorialsPage["呈册页<br/>UI.MemorialsPage"]
   UI_NewGameWizard["开局向导<br/>UI.NewGameWizard"]
   UI_NoticeCard["布告<br/>UI.NoticeCard"]
   UI_NotifyBar["通知栏<br/>UI.NotifyBar"]
@@ -46,10 +47,12 @@ flowchart LR
   UI_Workshop["工坊<br/>UI.Workshop"]
   UI_CourtShell --> UI_StarChart
   UI_CourtShell --> UI_OraclePage
+  UI_CourtShell --> UI_MemorialsPage
   UI_GameUI --> UI_PolicyPanel
   UI_GameUI --> UI_OraclePanel
   UI_GameUI --> UI_StarChart
   UI_GameUI --> UI_PersonPanel
+  UI_MemorialsPage --> UI_CourtShell
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
