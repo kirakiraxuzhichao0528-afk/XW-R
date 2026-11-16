@@ -208,7 +208,7 @@ namespace XWC3CourtDialogs
 							+ SHorizontalBox::Slot().FillWidth(0.42f).VAlign(VAlign_Center)
 							[
 								SNew(SVerticalBox)
-								+ SVerticalBox::Slot().AutoHeight()[Label(XWC3Court::KindName(C), Kai(ESize::XL, true), Cream)]
+								+ SVerticalBox::Slot().AutoHeight()[Label(XWC3Court::ShortName(C), Kai(ESize::XL, true), Cream)]
 								+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWC3Court::WhoAsks(C), Sans(ESize::XS), Dim)]
 							]
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 18.f, 0.f)[Label(FText::FromString(TEXT("\u2192")), Sans(ESize::B), Dim)]

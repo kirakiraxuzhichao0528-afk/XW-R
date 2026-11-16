@@ -231,6 +231,11 @@ namespace XWC3
 		bool bUrgent = false;
 		FText Title;         // 类
 		FText Line;          // 谁递的 · 要什么
+		// C3 第 3 步（呈册）补的
+		bool bEmpty = false;          // 空位（呈册段还没收下）：虚线圆，不画图标
+		bool bCurrent = false;        // 正在处理的那份：外圈金光
+		TFunction<FTipContent()> Tip; // 悬停卡（空 = 照 Title / Line 出一句）
+		FSimpleDelegate OnClicked;    // 左键（呈册起：出全文）
 	};
 	/** S5 祈愿栏：栏头图标 + 件数红章，一份一个小牌（奖章底 + 诉求图标，急的压红火漆）；悬停一份出一句；多了写「+N」 */
 	class SRack : public SCompoundWidget
@@ -241,9 +246,13 @@ namespace XWC3
 		void Construct(const FArguments& InArgs);
 		void SetTokens(const TArray<FRackToken>& Tokens);
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
+		/** 栏头下的下拉钮：收起 = 只剩栏头与件数，展开 = 一列小牌（规格-03 第 3-5 问甲，默认展开） */
+		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
+		bool IsCollapsed() const { return bCollapsed; }
 	private:
 		TSharedPtr<class SVerticalBox> List;
 		int32 Count = 0;
+		bool bCollapsed = false;
 	};
 
 	/** S9 入口页的一行：图标、名字、一句做什么、右边次数；做不了的灰着写「需要：……」；选中的红底 */
@@ -305,4 +314,23 @@ namespace XWC3
 
 	/** 犹格的不满条：两端金菱形、四格刻度；Before 以下画神紫，Before ~ Now 画红（这次涨的那截）；Full 是满值 */
 	TSharedRef<SWidget> DispleasureBar(float Before, float Now, float Full, float Width = 220.f, float Height = 14.f);
+
+	// --- C3 第 3 步（呈册）补的部件（规格-03 第三节 M3）---
+
+	/**
+	 * 祈愿牌：带颗粒的羊皮纸、双线框、四角卷草、底部钥孔（memo/pet）；虚线圆托（memo/medal）里一枚诉求图标；名字写在缎带上（悬停时缎带变红）；
+	 * 急的右上压红火漆。设计尺寸 156 × 216（样张 03），Scale 缩放
+	 */
+	class SPetitionCard : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SPetitionCard) : _Scale(1.f), _bUrgent(false), _bHot(false) {}
+			SLATE_ARGUMENT(FString, Icon)     // Content/XW/UI/C3/icon/<Icon>.png
+			SLATE_ARGUMENT(FText, Title)
+			SLATE_ARGUMENT(float, Scale)
+			SLATE_ARGUMENT(bool, bUrgent)
+			SLATE_ATTRIBUTE(bool, bHot)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& InArgs);
+	};
 }

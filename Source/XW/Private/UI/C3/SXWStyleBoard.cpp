@@ -415,6 +415,13 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 					.bEnabled(false).Why(T(TEXT("Court.HubWhy"))).bSelected(false)
 				]
 			]
+		]
+		// 祈愿牌（C3 第 3 步）：平常、悬停（缎带红、急的压火漆）
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.Petition"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ Item(TEXT("Petition.Normal"), SNew(SPetitionCard).Icon(TEXT("ic-shield")).Title(XWText::Get(TEXT("MemorialCauses.CityHeld.Short"))).Scale(0.7f)),
+				Item(TEXT("Petition.Hot"), SNew(SPetitionCard).Icon(TEXT("ic-crown")).Title(XWText::Get(TEXT("MemorialCauses.WarPlea.Short"))).Scale(0.7f).bUrgent(true).bHot(true)) }, 30.f)
 		];
 
 	TSharedRef<SWidget> Right = SNew(SVerticalBox)

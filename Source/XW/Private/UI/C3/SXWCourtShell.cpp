@@ -7,6 +7,8 @@
 #include "UI/C3/SXWGuide.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWOraclePage.h"
+#include "UI/C3/SXWMemorialsPage.h"
+#include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
@@ -170,7 +172,12 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()[SAssignNew(Center, SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })]
 		+ SOverlay::Slot().VAlign(VAlign_Top)[Top]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 70.f, 14.f, 0.f))
-		[SNew(SBox).WidthOverride(82.f).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[Rack.ToSharedRef()]]
+		[SNew(SBox).WidthOverride(82.f).Visibility_Lambda([this]()
+		{
+			const FXWWorld* W = XWC3Court::World();
+			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
+			return bMapMode || (S && S->Id == FName(TEXT("Seg.Oracle"))) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;   // 神谕段不画栏（样张 02，C3 第 3 步）
+		})[Rack.ToSharedRef()]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(26.f, 0.f, 0.f, 12.f))
 		[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[MakeBottomLeft()]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 36.f, 24.f))
@@ -337,8 +344,13 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
+			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyNext")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Court.KeyClose")) } })]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 呈册（C3 第 3 步）
+		[
+			SNew(SBox).Visibility_Lambda([]() { return XWC3Memorials::OwnsMain() ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Keys({ { XWText::Get(TEXT("UI.Memorials.KeyHover")), XWText::Get(TEXT("UI.Memorials.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Memorials.KeyClick")), XWText::Get(TEXT("UI.Memorials.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Memorials.Receive")) } })]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 神谕页第一屏（C3 第 2 步）
 		[
@@ -381,7 +393,9 @@ TSharedRef<SWidget> SXWCourtShell::MakeMainButton()
 	TSharedRef<SWidget> End = SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.End"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::TryEndCourt));
 	XWC3Guide::Mark(TEXT("Court.Next"), Next);
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
+		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() && !XWC3Memorials::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
+		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Memorials::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Memorials.Receive"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::Continue))]]   // 呈册：收下祈愿（C3 第 3 步）
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && !S->bFixed && !bInHub ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[End]];
 }
 
@@ -446,13 +460,23 @@ void SXWCourtShell::Refresh(bool bForce)
 		ShownBook = Book.Num();
 		RebuildCenter();
 		TArray<XWC3::FRackToken> Tokens;
+		const bool bEmpty = XWC3Memorials::OwnsMain();   // 呈册段还没收下：空位（规格-03 M6）
 		for (const FDocCase* C : Book)
 		{
 			XWC3::FRackToken T;
+			T.bEmpty = bEmpty;
 			T.Icon = XWC3Court::KindIcon(*C);
 			T.bUrgent = C->bSudden;
-			T.Title = XWC3Court::KindName(*C);
+			T.Title = XWC3Court::ShortName(*C);
 			T.Line = XWC3Court::WhoAsks(*C);
+			const int32 Thread = C->Thread;
+			T.Tip = [Thread]()
+			{
+				const FXWWorld* W = XWC3Court::World();
+				const FDocCase* Case = W ? XWDocs::FindCase(*W, Thread) : nullptr;
+				return Case ? XWC3Memorials::CaseTip(*Case) : XWC3::FTipContent();
+			};
+			T.OnClicked = FSimpleDelegate::CreateLambda([Thread]() { XWC3Petition::Show(Thread); });
 			Tokens.Add(T);
 		}
 		Rack->SetTokens(Tokens);

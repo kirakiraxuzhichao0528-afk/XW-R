@@ -305,3 +305,36 @@ UI.Oracle.KeyHover,悬停花色
 UI.Oracle.KeyHoverDo,显示做法
 UI.Oracle.NoCard,这一次没有神谕
 UI.Oracle.NoCardFlavor,犹格没有开口。
+# C3 第 3 步：呈册（规格-03；执事长的话照口吻-教廷）
+UI.Memorials.SpeechCount,本届临世，呈祈愿{Count}份。
+UI.Memorials.SpeechTop,「{Top}」一事最为紧急，伏请吾神垂视。
+UI.Memorials.SpeechCalm,并无急务，伏请吾神过目。
+UI.Memorials.NoHead,内殿执事院无主事，由犹格代读。
+UI.Memorials.Chamberlain,内殿执事长
+UI.Memorials.Reporter,呈报人
+UI.Memorials.ReporterLine,呈报人：{Who}
+UI.Memorials.Content,内容
+UI.Memorials.Proposal,附带敕令
+UI.Memorials.ProposalNote,同时下达 · 不占敕令
+UI.Memorials.Many,{Name}等 {N} 人
+UI.Memorials.Receive,收下祈愿
+UI.Memorials.KeyHover,鼠标停留
+UI.Memorials.KeyHoverDo,显示摘要
+UI.Memorials.KeyClick,点击
+UI.Memorials.KeyClickDo,查看全文
+UI.Memorials.Owner,负责人
+UI.Memorials.Nobody,无人负责
+UI.Memorials.Suggest,内殿执事长建议：{Act}
+UI.Memorials.Brief,内殿执事长：
+UI.Memorials.Inner,心声：{Text}
+UI.Memorials.Close,关闭
+UI.Memorials.Menu.View,查看人物
+UI.Memorials.Menu.Listen,听心声
+UI.Memorials.Menu.Free,本年首次免费
+UI.Memorials.Menu.Cost,神性 {N}
+UI.Memorials.Menu.Summon,召见
+UI.Memorials.Menu.SummonWhy,需要：走完前三段
+UI.Memorials.Menu.Locate,在地图上显示
+UI.Board.Sec.Petition,祈愿牌（第 3 步）
+UI.Board.Petition.Normal,平常
+UI.Board.Petition.Hot,悬停（急）

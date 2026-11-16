@@ -14,6 +14,7 @@
 #include "World/CourtDay.h"
 #include "World/Documents.h"
 #include "World/Memorials.h"
+#include "World/Network.h"
 #include "World/YieldTypes.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
@@ -98,6 +99,27 @@ namespace XWC3Court
 	{
 		const FCaseKindDef* K = XWCases::FindKind(Case.Kind);
 		return FText::FromString(K ? K->DisplayName : Case.Kind.ToString());
+	}
+
+	FText ShortName(const FDocCase& Case)
+	{
+		const FXWWorld* W = World();
+		const FMemorial* M = W && Case.Memorials.Num() > 0 ? XWMemorials::Find(*W, Case.Memorials[0]) : nullptr;
+		if (M && !M->Cause.IsNone())
+		{
+			const FString Key = TEXT("MemorialCauses.") + M->Cause.ToString() + TEXT(".Short");
+			if (XWText::Has(*Key)) { return XWText::Get(*Key); }
+		}
+		return KindName(Case);
+	}
+
+	FText SubjectName(const FDocCase& Case)
+	{
+		const FXWWorld* W = World();
+		if (!W) { return FText::GetEmpty(); }
+		if (Case.Subject.IsSet()) { return FText::FromString(XWNetwork::GetNodeName(*W, Case.Subject)); }
+		if (!Case.SubjectKey.IsNone()) { return XWText::Get(*(TEXT("Institutions.") + Case.SubjectKey.ToString() + TEXT(".Name"))); }
+		return FText::GetEmpty();
 	}
 
 	FString KindIcon(const FDocCase& Case)

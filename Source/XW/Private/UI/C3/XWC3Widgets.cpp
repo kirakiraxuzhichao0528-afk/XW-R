@@ -927,6 +927,36 @@ namespace XWC3
 		];
 	}
 
+	namespace
+	{
+		/** 祈愿栏的空位：虚线圆（样张 03 的 .tok.empty） */
+		class SEmptySlot : public SLeafWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SEmptySlot) {}
+			SLATE_END_ARGS()
+			void Construct(const FArguments&) {}
+			virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(54.0, 54.0); }
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				const FVector2f C = S * 0.5f;
+				const float R = FMath::Min(S.X, S.Y) * 0.5f - 2.f;
+				for (int32 I = 0; I < 24; I += 2)   // 12 段虚线
+				{
+					TArray<FVector2f> Pts;
+					for (int32 K = 0; K <= 4; ++K)
+					{
+						const float A = (I + K * 0.25f) * UE_TWO_PI / 24.f;
+						Pts.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R);
+					}
+					FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Pts, ESlateDrawEffect::None, FLinearColor::FromSRGBColor(FColor(0x4b, 0x3f, 0x55)), true, 2.f);
+				}
+				return Layer;
+			}
+		};
+	}
+
 	void SRack::Construct(const FArguments& InArgs)
 	{
 		ChildSlot.Padding(FMargin(12.f, 74.f, 12.f, 16.f))[SAssignNew(List, SVerticalBox)];
@@ -936,21 +966,48 @@ namespace XWC3
 	{
 		Count = Tokens.Num();
 		List->ClearChildren();
-		constexpr int32 MaxShown = 6;
+		List->SetVisibility(bCollapsed ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible);
+		constexpr int32 MaxShown = 8;
 		for (int32 I = 0; I < Tokens.Num() && I < MaxShown; ++I)
 		{
 			const FRackToken T = Tokens[I];
-			TSharedRef<SOverlay> O = SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medal")))]
-				+ SOverlay::Slot().Padding(12.f)[SNew(SImage).Image(Image(TEXT("icon/") + T.Icon)).ColorAndOpacity(FSlateColor(Cream))];
+			if (T.bEmpty)   // 空位：虚线圆（呈册段还没收下）
+			{
+				List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 10.f)[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[SNew(SEmptySlot)]];
+				continue;
+			}
+			TSharedRef<SOverlay> O = SNew(SOverlay);
+			if (T.bCurrent) { O->AddSlot().Padding(FMargin(-5.f))[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(GoldLight))]; }   // 正在处理：外圈金光
+			O->AddSlot()[SNew(SImage).Image(Image(TEXT("seal/medal")))];
+			O->AddSlot().Padding(12.f)[SNew(SImage).Image(Image(TEXT("icon/") + T.Icon)).ColorAndOpacity(FSlateColor(Cream))];
 			if (T.bUrgent) { O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -4.f, -6.f, 0.f))[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(TEXT("seal/wax")))]]; }
-			FTipFactory Tip = [T](int32) { FTipContent C; C.Title = T.Title; C.Rows.Add(Label(T.Line, Sans(ESize::M), XWTheme::Text, true)); return C; };
-			List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 10.f)[SNew(SHoverTip).Tip(Tip)[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[O]]];
+			FTipFactory Tip = T.Tip
+				? FTipFactory([T](int32) { return T.Tip(); })
+				: FTipFactory([T](int32) { FTipContent C; C.Title = T.Title; C.Rows.Add(Label(T.Line, Sans(ESize::M), XWTheme::Text, true)); return C; });
+			const FSimpleDelegate Click = T.OnClicked;
+			List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 10.f)
+			[
+				SNew(SHoverTip).Tip(Tip)
+				[
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+					.OnClicked_Lambda([Click]() { Click.ExecuteIfBound(); return FReply::Handled(); })
+					[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[O]]
+				]
+			];
 		}
 		if (Tokens.Num() > MaxShown)
 		{
 			List->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(FString::Printf(TEXT("+%d"), Tokens.Num() - MaxShown)), Sans(ESize::S, true), Dim)];
 		}
+	}
+
+	FReply SRack::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E)
+	{
+		const FVector2f P = FVector2f(Geo.AbsoluteToLocal(E.GetScreenSpacePosition()));
+		if (E.GetEffectingButton() != EKeys::LeftMouseButton || P.Y > 70.f) { return FReply::Unhandled(); }   // 栏头与下拉钮那一截
+		bCollapsed = !bCollapsed;
+		List->SetVisibility(bCollapsed ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible);
+		return FReply::Handled();
 	}
 
 	int32 SRack::OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const
@@ -965,7 +1022,8 @@ namespace XWC3
 		const float Cx = S.X * 0.5f;
 		if (Hd) { FSlateDrawElement::MakeBox(Out, Layer + 2, Geo.ToPaintGeometry(FVector2f(48.f, 42.f), FSlateLayoutTransform(FVector2f(Cx - 24.f, 10.f))), Hd); }
 		XWPaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 22.f, 52.f), FVector2f(Cx + 22.f, 52.f), FVector2f(Cx + 14.f, 66.f), FVector2f(Cx - 14.f, 66.f) }, Ink);
-		XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 6.f, 55.f), FVector2f(Cx + 6.f, 55.f), FVector2f(Cx, 61.f) }, Gold);
+		if (bCollapsed) { XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 3.f, 53.f), FVector2f(Cx + 3.f, 58.f), FVector2f(Cx - 3.f, 63.f) }, Gold); }
+		else { XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 6.f, 55.f), FVector2f(Cx + 6.f, 55.f), FVector2f(Cx, 61.f) }, Gold); }
 		if (Count > 0)
 		{
 			PaintCircle(Out, Layer + 3, Geo, FVector2f(S.X - 16.f, 16.f), 12.f, Ink);
@@ -1229,5 +1287,40 @@ namespace XWC3
 	{
 		return SNew(SDispleasureBar).Before(Before).Now(Now).Full(Full).Size(FVector2D(Width, Height));
 	}
-}
 
+	// --- C3 第 3 步（呈册）补的部件 ---------------------------------------------
+
+	void SPetitionCard::Construct(const FArguments& InArgs)
+	{
+		FSlateFontInfo TF = Kai(ESize::XL, true);
+		TF.Size = 21.f;
+		TF.LetterSpacing = 190;   // 4px
+		TAttribute<bool> Hot = InArgs._bHot;
+		TSharedRef<SOverlay> O = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("memo/pet")))]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(36.f, 26.f, 0.f, 0.f))[SNew(SBox).WidthOverride(84.f).HeightOverride(84.f)[SNew(SImage).Image(Image(TEXT("memo/medal")))]]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(50.f, 40.f, 0.f, 0.f))
+			[SNew(SBox).WidthOverride(56.f).HeightOverride(56.f).Padding(8.f)[SNew(SImage).Image(Image(TEXT("icon/") + InArgs._Icon)).ColorAndOpacity(FSlateColor(Cream))]]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(16.f, 128.f, 0.f, 0.f))
+			[
+				SNew(SBox).WidthOverride(124.f).HeightOverride(36.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SImage).Image_Lambda([Hot]() { return Image(Hot.Get() ? TEXT("memo/ttl_hot") : TEXT("memo/ttl")); })]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(InArgs._Title, TF, Cream)]
+				]
+			];
+		if (InArgs._bUrgent)
+		{
+			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -14.f, -14.f, 0.f))[SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)[SNew(SImage).Image(Image(TEXT("seal/wax")))]];
+		}
+		const float K = InArgs._Scale;
+		ChildSlot
+		[
+			SNew(SBox).WidthOverride(156.f * K).HeightOverride(216.f * K)
+			[
+				SNew(SDPIScaler).DPIScale(K)[SNew(SBox).WidthOverride(156.f).HeightOverride(216.f)[O]]
+			]
+		];
+	}
+}

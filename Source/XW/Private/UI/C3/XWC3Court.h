@@ -32,6 +32,10 @@ namespace XWC3Court
 	FText WhoAsks(const FDocCase& Case);
 	/** 一卷祈愿的类（军务、人事……）的显示名 */
 	FText KindName(const FDocCase& Case);
+	/** 一份祈愿的短名（第一本奏章事由的 `MemorialCauses.<事由>.Short`，规格-03 第 3-2 问甲）：祈愿牌、栏、奏章纸标题、结束确认都用它；没有就退回案类名 */
+	FText ShortName(const FDocCase& Case);
+	/** 主题叫什么（人、城、国名；机构主题照机构名）；没有主题返回空 */
+	FText SubjectName(const FDocCase& Case);
 	/** 一卷祈愿在祈愿栏与结束确认里的图标（Content/XW/UI/C3/icon/ 下的名字） */
 	FString KindIcon(const FDocCase& Case);
 	/** 一卷祈愿不处理会怎样（照诉求的默认走向）；bBad = 对吾神不好（红） */

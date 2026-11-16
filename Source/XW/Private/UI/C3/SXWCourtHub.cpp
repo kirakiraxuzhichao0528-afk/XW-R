@@ -5,6 +5,7 @@
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWGuide.h"
 #include "UI/C3/SXWOraclePage.h"
+#include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
@@ -164,6 +165,7 @@ namespace XWC3CourtHub
 		const FXWWorld* W = XWC3Court::World();
 		const FString Seg = Segment.ToString();
 		if (Seg == TEXT("Seg.Oracle")) { return XWC3Oracle::MakePage(Shell); }   // C3 第 2 步：神谕页
+		if (Seg == TEXT("Seg.Memorials") && XWC3Memorials::OwnsMain()) { return XWC3Memorials::MakePage(Shell); }   // C3 第 3 步：呈册（没有祈愿时照旧「无事」页）
 		// 这一段的页在第几步做（C3.md 第五节）
 		int32 Step = 5;
 		if (Seg == TEXT("Seg.Oracle")) { Step = 2; } else if (Seg == TEXT("Seg.Memorials")) { Step = 3; } else if (Seg == TEXT("Seg.Docs")) { Step = 4; } else if (Seg == TEXT("Seg.SecretOrder")) { Step = 6; }

@@ -8,6 +8,11 @@
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWOraclePage.h"
+#include "UI/C3/SXWPetitionPaper.h"
+#include "UI/C3/XWC3Court.h"
+#include "World/Commands.h"
+#include "World/CourtDay.h"
+#include "World/XWWorld.h"
 #include "HAL/IConsoleManager.h"
 
 namespace XWC3Commands
@@ -48,6 +53,16 @@ namespace XWC3Commands
 		if (Name.Equals(TEXT("Oracle"), ESearchCase::IgnoreCase)) { XWC3Oracle::ResetSeen(); SXWCourtShell::Open(false); return true; }
 		if (Name.Equals(TEXT("OracleCard"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Oracle::ShowOverlay(); return true; }
 		if (Name.Equals(TEXT("OracleHover"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Oracle::DevHoverFirstLit(); return true; }
+		// C3 第 3 步：呈册（在神谕段先走到呈册；已走过呈册打一行提示）
+		if (Name.Equals(TEXT("Memorials"), ESearchCase::IgnoreCase))
+		{
+			SXWCourtShell::Open(false);
+			const FXWWorld* W = XWC3Court::World();
+			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
+			if (S && S->Id == FName(TEXT("Seg.Oracle"))) { FXWCommand C; C.Verb = ECommandVerb::CourtNext; XWC3Court::Issue(C); }
+			else if (!S || S->Id != FName(TEXT("Seg.Memorials"))) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] memorials already passed this court; open another with XW.Court open")); }
+			return true;
+		}
 		if (Name.Equals(TEXT("Close"), ESearchCase::IgnoreCase))
 		{
 			Host->ClearAll();
@@ -65,14 +80,15 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("Petition"), ESearchCase::IgnoreCase)) { XWC3Petition::Show(FCString::Atoi(*Args[1])); return; }   // 只读奏章纸：XW.UI.Show Petition <线号>
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }
