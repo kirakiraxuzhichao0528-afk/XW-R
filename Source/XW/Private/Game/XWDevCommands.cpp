@@ -1816,7 +1816,19 @@ namespace
 			const FCommandResult R = IssueAsHero(World, C);
 			XW_DEV_LOG(TEXT("SwapOracle: %s %s"), *R.Code, *R.Text);
 		}
-		else if (!Sub.IsEmpty()) { XW_DEV_LOG(TEXT("Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]")); return; }
+		else if (Sub == TEXT("card") && Args.Num() > 2)   // 把这次的牌换成指定的（同场景 OracleCard；截图、核对用）：XW.Court card Tower Wands Cups
+		{
+			if (!XWOracles::GetCurrentCard(World)) { XW_DEV_LOG(TEXT("no oracle card")); return; }
+			FOracleCard& Card = World.Oracles.Cards.Last();
+			Card.Arcana = FName(*Args[1]);
+			Card.Suits.Reset();
+			for (int32 I = 2; I < Args.Num(); ++I) { Card.Suits.Add(FName(*Args[I])); }
+		}
+		else if (Sub == TEXT("power") && Args.Num() > 1)   // 当作主角用了这种权能（只走神谕消卡那一路：对得上 Power: 的项就完成、当场发恩赐）
+		{
+			XWOracles::OnPowerUsed(World, FName(*Args[1]));
+		}
+		else if (!Sub.IsEmpty()) { XW_DEV_LOG(TEXT("Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap|card <Arcana> <Suit>...|power <Power>]")); return; }
 
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
 		XW_DEV_LOG(TEXT("court %d, in court: %s, segment: %s, edicts %d, summons %d, unhandled %d"), World.Court.CourtNo, XWCourtDay::IsInCourt(World) ? TEXT("yes") : TEXT("no"),
@@ -3950,7 +3962,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevExploreList, "XW.Explore.List", "Lists exploration sites. Usage: XW.Explore.List", ExploreListCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "Lists diplomacy between each pair of civs (peace / guard / war), truce, peace offers, war weariness, faith friction, opinion breakdown and delegations, intel level, pending deals and agreements", DiploShowCmd)
-	XW_DEV_COMMAND(GXWDevCourt, "XW.Court", "Court (2.0 C1): no args = state, oracle cards, case book. Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap]", CourtCmd)
+	XW_DEV_COMMAND(GXWDevCourt, "XW.Court", "Court (2.0 C1): no args = state, oracle cards, case book. Usage: XW.Court [open|next|goto <Seg.Id>|end|handle <thread> <Act.Id>|swap|card <Arcana> <Suit>...|power <Power>]", CourtCmd)
 	XW_DEV_COMMAND(GXWDevTalk, "XW.Talk", "Talk workbench (2.0 C1-7): no args = open session (seats, lines, files). Usage: XW.Talk [open <Kind> <thread|-> [people...]|say <person> <Intent> [quote]|face <line> <Face>|mute|dismiss|invite|amend <person>|notice <text>|poker [on|off]|file <doc>|save <line>|show <line> <doc>|ask|decide <Act.Id>|next]", TalkCmd)
 	XW_DEV_COMMAND(GXWDevReport, "XW.Report", "Year report (2.0 C2): prints the report of a year (default: last turn). Usage: XW.Report [turn]", ReportCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "Issues a command through the unified entry (source recorded as DevCommand). Usage: XW.Cmd <JSON>", CmdCmd)

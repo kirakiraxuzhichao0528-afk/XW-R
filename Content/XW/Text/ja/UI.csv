@@ -30,6 +30,14 @@ UI.Board.Court.BarsDone,固定的几段走完
 UI.Board.Court.PipsSome,用了一次
 UI.Board.Court.PipsNone,用完了
 UI.Board.Court.HubWhy,需要：设立黯影圣典
+UI.Board.Sec.OracleCard,塔罗牌（第 2 步）
+UI.Board.Sec.OracleSuit,花色与不满（第 2 步）
+UI.Board.Oracle.CardDone,完成
+UI.Board.Oracle.CardFailed,未完成
+UI.Board.Oracle.SuitLit,亮
+UI.Board.Oracle.SuitHot,悬停
+UI.Board.Oracle.SuitOff,暗
+UI.Board.Oracle.Bar,红的那截是这次涨的
 UI.Board.Color.Ink,墨
 UI.Board.Color.Ink2,深底
 UI.Board.Color.Panel,面板
@@ -175,7 +183,7 @@ UI.Court.OracleNone,神谕 · 这次临世没有牌
 UI.Court.OracleActive,进行中
 UI.Court.OracleDone,已完成
 UI.Court.OracleFailed,已过期
-UI.Court.OracleLater,这次临世要应的事；神谕的牌面在第 2 步做
+UI.Court.OracleLater,左键看牌面与做法
 UI.Court.OracleFlavor,祂的话，你尚未应。
 UI.Court.OracleFlavorDone,祂听见了。
 UI.Court.Edicts,敕令
@@ -266,3 +274,34 @@ UI.Tutorial.End,前面几段走完了。这里还能去批阅文书、召见、�
 UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。
 UI.Tutorial.HintNext,前面几段一段接一段，走过就不回头。
 UI.Tutorial.HintMap,临世的时候，地图也看得见。点这里，看一眼你的城；再点「回到临世」就回来。
+# C3 第 2 步：神谕（规格-02；功能字照规格第七节）
+UI.Oracle.Displeasure,犹格的不满
+UI.Oracle.Grace,恩赐
+UI.Oracle.Punish,惩罚
+UI.Oracle.Done,完成
+UI.Oracle.Failed,未完成
+UI.Oracle.Continue,继续
+UI.Oracle.Confirm,确认
+UI.Oracle.Swap,换一张
+UI.Oracle.SwapLeft,余 {N} 次
+UI.Oracle.Swapped,本次已换过
+UI.Oracle.Divinity,国库神性
+UI.Oracle.Respect,本国人的尊敬
+UI.Oracle.DispleasureUp,犹格的不满
+UI.Oracle.Backlash,犹格反噬：今年末首都减产一年
+UI.Oracle.Gift.Gear,一件装备
+UI.Oracle.Gift.SkillCopy,一份术式抄本
+UI.Oracle.How,做法
+UI.Oracle.DoneLabel,完成
+UI.Oracle.DoneRule,当场得恩赐；期限到下次临世。
+UI.Oracle.SuitOff,这张牌不允许这种做法。
+UI.Oracle.Suit.Wands,权杖
+UI.Oracle.Suit.Cups,圣杯
+UI.Oracle.Suit.Swords,宝剑
+UI.Oracle.Suit.Pentacles,星币
+UI.Oracle.TipTitle,{Suit} · {Item}
+UI.Oracle.Deadline,期限：到第 {N} 次临世
+UI.Oracle.KeyHover,悬停花色
+UI.Oracle.KeyHoverDo,显示做法
+UI.Oracle.NoCard,这一次没有神谕
+UI.Oracle.NoCardFlavor,犹格没有开口。

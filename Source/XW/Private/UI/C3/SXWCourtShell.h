@@ -32,6 +32,8 @@ public:
 	void ShowHub();
 	void EnterSegment(FName Segment);
 	void TryEndCourt();
+	/** 走到下一段（动词 CourtNext）；神谕页的「确认」也走这里 */
+	void Continue();
 
 private:
 	bool bMapMode = false;
@@ -50,5 +52,4 @@ private:
 	TSharedRef<SWidget> MakeMainButton();
 	void Refresh(bool bForce);
 	void RebuildCenter();
-	void Continue();
 };

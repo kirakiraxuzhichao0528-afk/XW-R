@@ -452,8 +452,42 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(22.f, 18.f, 22.f, 0.f)
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 60.f, 0.f)[Left]
-			+ SHorizontalBox::Slot().AutoWidth()[Right]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 40.f, 0.f)[Left]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 40.f, 0.f)[Right]
+			+ SHorizontalBox::Slot().AutoWidth()[MakeOracleColumn()]
+		];
+}
+
+TSharedRef<SWidget> SXWStyleBoard::MakeOracleColumn()
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	auto Caption = [](const TCHAR* Key) { return Label(T(Key), Sans(ESize::S), Dim); };
+	auto Item = [&Caption](const TCHAR* Key, const TSharedRef<SWidget>& W)
+	{
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[W]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f, 0.f, 0.f)[Caption(Key)];
+	};
+	// C3 第 2 步（神谕）：塔罗牌（盖完成 / 未完成火漆）、花色圆托（亮、悬停、暗）、犹格的不满条（红的是这次涨的）
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.OracleCard"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ Item(TEXT("Oracle.CardDone"), SNew(SOracleCard).Arcana(TEXT("Emperor")).Scale(0.4f).Seal(EOracleSeal::Done)),
+				Item(TEXT("Oracle.CardFailed"), SNew(SOracleCard).Arcana(TEXT("Tower")).Scale(0.4f).Seal(EOracleSeal::Failed)) }, 34.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.OracleSuit"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ Item(TEXT("Oracle.SuitLit"), SuitToken(TEXT("Wands"), true, false, 48.f)),
+				Item(TEXT("Oracle.SuitHot"), SuitToken(TEXT("Cups"), true, true, 48.f)),
+				Item(TEXT("Oracle.SuitOff"), SuitToken(TEXT("Swords"), false, false, 48.f)),
+				Item(TEXT("Oracle.SuitOff"), SuitToken(TEXT("Pentacles"), false, false, 48.f)) }, 16.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)
+		[
+			Item(TEXT("Oracle.Bar"), Row({ Label(XWText::Get(TEXT("UI.Oracle.Displeasure")), Sans(ESize::B), Dim), DispleasureBar(25.f, 100.f, 100.f, 160.f) }, 10.f))
 		];
 }
 

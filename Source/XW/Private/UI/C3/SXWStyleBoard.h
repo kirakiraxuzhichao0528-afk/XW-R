@@ -30,5 +30,6 @@ private:
 	TSharedRef<SWidget> MakeColumnB();
 	TSharedRef<SWidget> MakeColumnC();
 	TSharedRef<SWidget> MakeCourtPage();   // 第二页
+	TSharedRef<SWidget> MakeOracleColumn();   // 第二页第三栏：神谕的牌与花色（C3 第 2 步）
 	void OpenConfirm();
 };

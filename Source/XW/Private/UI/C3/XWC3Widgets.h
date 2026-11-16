@@ -276,4 +276,33 @@ namespace XWC3
 
 	/** S6 角上的小钮（看地图、敕令 剩 N）：面板底、图标（Content/XW/UI/C3 下的名字，如 menu/locate）+ 文楷，后面一个小字 */
 	TSharedRef<SWidget> SmallButton(const FString& Icon, const FText& Text, TAttribute<FText> Note, bool bEnabled, FSimpleDelegate OnClicked, const FText& Why = FText::GetEmpty());
+
+	// --- C3 第 2 步（神谕）补的部件（规格-02 第三节）---
+
+	/** P11 悬停框的外壳（墨边、面板底、上沿小舌），里面放什么自己拼（神谕花色的提示） */
+	TSharedRef<SWidget> TipFrame(const TSharedRef<SWidget>& Content, float Width, const FMargin& Padding = FMargin(18.f, 22.f, 18.f, 12.f));
+
+	/** M11 塔罗牌上盖的火漆 */
+	enum class EOracleSeal : uint8 { None, Done, Failed };
+
+	/**
+	 * M11 塔罗牌：牌框（墨边、金双线、四角金钉、顶部号码底、画框内角卷草）+ 莱德-韦特牌面（Content/XW/UI/C3/Tarot/<Id>.png）
+	 * + 顶部罗马数字 + 底部缎带写牌名；Seal 盖完成（红）/ 未完成（暗）火漆。设计尺寸 240 × 412（样张 02），Scale 缩放（小牌 0.375 约 90 × 155）
+	 */
+	class SOracleCard : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SOracleCard) : _Scale(1.f), _Seal(EOracleSeal::None) {}
+			SLATE_ARGUMENT(FName, Arcana)
+			SLATE_ARGUMENT(float, Scale)
+			SLATE_ARGUMENT(EOracleSeal, Seal)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& InArgs);
+	};
+
+	/** 花色圆托：金边圆托 + 花色图标（Wands · Cups · Swords · Pentacles）；亮 = 金、暗 = 灰半透明；bHot = 悬停着 */
+	TSharedRef<SWidget> SuitToken(FName Suit, bool bLit, TAttribute<bool> bHot = false, float Size = 60.f);
+
+	/** 犹格的不满条：两端金菱形、四格刻度；Before 以下画神紫，Before ~ Now 画红（这次涨的那截）；Full 是满值 */
+	TSharedRef<SWidget> DispleasureBar(float Before, float Now, float Full, float Width = 220.f, float Height = 14.f);
 }

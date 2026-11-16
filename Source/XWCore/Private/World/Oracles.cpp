@@ -148,7 +148,7 @@ void TickYear(FXWWorld& World)
 	const FGodHandle Yog = World.GetGods().FindPlayerGod();
 	if (!HeroP || !Yog.IsSet()) { return; }
 	const float Now = XWNetwork::Get(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero));
-	if (Now >= P.DispleasureFull)   // 长期背离：满了反噬一次、清零（Q-058）
+	if (WillBacklash(World))   // 长期背离：满了反噬一次、清零（Q-058）；神谕页的年末预告读同一个判断
 	{
 		XWNetwork::SetValue(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), 0.0f, TEXT("DispleasureFull"));
 		Backlash(World, HeroP->Civilization, Yog);
@@ -291,12 +291,14 @@ void Serialize(FArchive& Ar, FXWOracleState& State)
 namespace
 {
 	TArray<FName>& ArcanaRows() { static TArray<FName> A; return A; }
+	TMap<FName, int32>& ArcanaNumbers() { static TMap<FName, int32> M; return M; }
 	TArray<FOracleItemDef>& ItemRows() { static TArray<FOracleItemDef> A; return A; }
 	bool& CardsLoaded() { static bool b = false; return b; }
 
 	void LoadCards(TArray<FString>& OutErrors)
 	{
 		TArray<FName> Arcana;
+		TMap<FName, int32> Numbers;
 		FXWCsvTable A;
 		if (XWData::LoadCsv(TEXT("OracleArcana.csv"), { TEXT("Id"), TEXT("Number") }, A, OutErrors))
 		{
@@ -304,7 +306,9 @@ namespace
 			{
 				const FName Id = XWData::ParseIdCell(A, Row, TEXT("Id"));
 				Arcana.Add(Id);
+				Numbers.Add(Id, FCString::Atoi(*A.Get(Row, A.FindColumn(TEXT("Number")))));
 				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Name"), &OutErrors);
+				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Voice"), &OutErrors);   // 神谕页花色悬停的味道句（C3 第 2 步）
 			}
 		}
 		TArray<FOracleItemDef> Items;
@@ -324,9 +328,11 @@ namespace
 				if (!Arcana.Contains(D.Card)) { OutErrors.Add(T.Where(Row, TEXT("Card")) + TEXT(" not in OracleArcana.csv")); }
 				if (!Suits.Contains(D.Suit)) { OutErrors.Add(T.Where(Row, TEXT("Suit")) + TEXT(" must be Wands, Cups, Swords or Pentacles")); }
 				if (D.Done.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Done")) + TEXT(" must not be empty")); }
+				XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("How"), &OutErrors);   // 神谕页花色悬停的做法一句（C3 第 2 步）
 			}
 		}
 		ArcanaRows() = MoveTemp(Arcana);
+		ArcanaNumbers() = MoveTemp(Numbers);
 		ItemRows() = MoveTemp(Items);
 		CardsLoaded() = true;
 	}
@@ -583,6 +589,13 @@ namespace
 
 }
 
+int32 GetArcanaNumber(FName Arcana)
+{
+	GetItems();
+	const int32* N = ArcanaNumbers().Find(Arcana);
+	return N ? *N : INDEX_NONE;
+}
+
 const TArray<FOracleItemDef>& GetItems()
 {
 	if (!CardsLoaded()) { TArray<FString> E; LoadCards(E); XWData::LogErrors(TEXT("OracleItems"), E); }
@@ -752,6 +765,59 @@ void OnCaseHandled(FXWWorld& World, FName Cause, FName Action)
 		if (!D.RightChop(5).Split(TEXT("@"), &Left, &Right)) { return false; }
 		return Right == A && (Left == TEXT("Any") || Left == C);
 	});
+}
+
+float GetDispleasure(const FXWWorld& World)
+{
+	const FGodHandle Yog = World.GetGods().FindPlayerGod();
+	const FPersonHandle Hero = World.GetProtagonist();
+	return Yog.IsSet() && Hero.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero)) : 0.0f;
+}
+
+float GetDispleasureFull()
+{
+	return Params().DispleasureFull;
+}
+
+bool WillBacklash(const FXWWorld& World)
+{
+	return GetDispleasure(World) >= Params().DispleasureFull;
+}
+
+bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out)
+{
+	Out = FOracleSettlement();
+	const FOracleCard* Last = nullptr;
+	for (const FOracleCard& Card : World.Oracles.Cards) { if (Card.bSettled && Card.Court < World.Court.CourtNo) { Last = &Card; } }
+	if (!Last) { return false; }
+	const FOracleParams& P = Params();
+	Out.Card = Last;
+	Out.bDone = Last->Status == EOracleCardStatus::Done;
+	if (Out.bDone)
+	{
+		Out.Respect = P.RespectDone;
+		Out.Gift = Last->Gift;
+		// 神性：恩赐当场进国库、受一年额度限制，牌上不记数，照账上那一笔读（细账过了年限就读按年合计）
+		const FHolder Treasury = FHolder::Treasury(XWYogStart::FindYogCivilization(World));
+		const FName Reason(TEXT("OracleDone"));
+		bool bFound = false;
+		for (const FLedgerEntry& E : World.Holdings.Entries)
+		{
+			if (E.Reason == Reason && E.Yield == EYieldType::Divinity && E.To == Treasury && E.FirstTurn <= Last->DoneTurn && Last->DoneTurn <= E.LastTurn) { Out.Divinity += E.Amount; bFound = true; }
+		}
+		if (!bFound)
+		{
+			const int32 Year = Last->DoneTurn / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+			for (const FLedgerYearSum& S : World.Holdings.Sums) { if (S.Reason == Reason && S.Yield == EYieldType::Divinity && S.Holder == Treasury && S.Year == Year) { Out.Divinity += S.In; } }
+		}
+	}
+	else
+	{
+		Out.Respect = -P.RespectExpired;
+		Out.DispleasureAdded = P.DispleasureExpired;
+		Out.bBacklash = WillBacklash(World);   // 年末 TickYear 落（结算时还没落），和 TickYear 同一个判断
+	}
+	return true;
 }
 
 } // namespace XWOracles

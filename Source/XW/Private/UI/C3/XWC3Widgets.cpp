@@ -17,6 +17,10 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Widgets/Layout/SDPIScaler.h"
+#include "Widgets/SLeafWidget.h"
+#include "Core/XWText.h"
+#include "World/Oracles.h"
 
 namespace XWC3
 {
@@ -1086,4 +1090,144 @@ namespace XWC3
 		FTipFactory Tip = [Why](int32) { FTipContent C; C.Title = Why; return C; };
 		return SNew(SHoverTip).Tip(Tip)[Btn];
 	}
+
+	// --- C3 第 2 步（神谕）补的部件 ---------------------------------------------
+
+	TSharedRef<SWidget> TipFrame(const TSharedRef<SWidget>& Content, float Width, const FMargin& Padding)
+	{
+		return SNew(STipFrame).Width(Width).bPinned(false).Padding(Padding)[Content];
+	}
+
+	namespace
+	{
+		FString Roman(int32 N)
+		{
+			if (N <= 0) { return TEXT("0"); }   // 愚者是 0（莱德-韦特的写法）
+			static const int32 V[] = { 10, 9, 5, 4, 1 };
+			static const TCHAR* S[] = { TEXT("X"), TEXT("IX"), TEXT("V"), TEXT("IV"), TEXT("I") };
+			FString R;
+			for (int32 I = 0; I < 5; ++I) { while (N >= V[I]) { R += S[I]; N -= V[I]; } }
+			return R;
+		}
+
+		/** 火漆：蜡滴 + 字，整块转 -14 度 */
+		TSharedRef<SWidget> SealWidget(bool bDone)
+		{
+			FSlateFontInfo F = Kai(ESize::H2, true);
+			F.Size = bDone ? 30.f : 21.f;
+			F.LetterSpacing = bDone ? 0 : -40;   // 三个字挤一点，留在蜡印的圈里
+			return SNew(SBox).WidthOverride(130.f).HeightOverride(130.f)
+				.RenderTransform(FSlateRenderTransform(FQuat2D(FMath::DegreesToRadians(-14.f)))).RenderTransformPivot(FVector2D(0.5, 0.5))
+				.Visibility(EVisibility::HitTestInvisible)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SImage).Image(Image(bDone ? TEXT("oracle/seal_done") : TEXT("oracle/seal_fail")))]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 0.f, 4.f))
+					[Label(XWText::Get(bDone ? TEXT("UI.Oracle.Done") : TEXT("UI.Oracle.Failed")), F, bDone ? Cream : Dim)]
+				];
+		}
+	}
+
+	void SOracleCard::Construct(const FArguments& InArgs)
+	{
+		const FString Id = InArgs._Arcana.ToString();
+		FSlateFontInfo NumF = Kai(ESize::L, true);
+		NumF.LetterSpacing = 125;
+		FSlateFontInfo NameF = Kai(ESize::H3, true);
+		NameF.LetterSpacing = 270;   // 6px
+		TSharedRef<SOverlay> Card = SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("oracle/frame")))]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(20.f, 44.f, 0.f, 0.f))
+			[SNew(SBox).WidthOverride(200.f).HeightOverride(300.f)[SNew(SImage).Image(Image(TEXT("Tarot/") + Id))]]
+			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("oracle/frame_over")))]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 10.f, 0.f, 0.f))
+			[Label(FText::FromString(Roman(XWOracles::GetArcanaNumber(InArgs._Arcana))), NumF, Cream)]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 0.f, 18.f))
+			[
+				SNew(SBox).WidthOverride(180.f).HeightOverride(38.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("oracle/name")))]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(XWText::Get(*(TEXT("OracleArcana.") + Id + TEXT(".Name"))), NameF, Cream)]
+				]
+			];
+		if (InArgs._Seal != EOracleSeal::None)   // 样张：右下压出牌外 40px、离底 72px
+		{
+			Card->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, -40.f, 72.f))[SealWidget(InArgs._Seal == EOracleSeal::Done)];
+		}
+		const float K = InArgs._Scale;
+		ChildSlot
+		[
+			SNew(SBox).WidthOverride(240.f * K).HeightOverride(412.f * K)
+			[
+				SNew(SDPIScaler).DPIScale(K)[SNew(SBox).WidthOverride(240.f).HeightOverride(412.f)[Card]]
+			]
+		];
+	}
+
+	TSharedRef<SWidget> SuitToken(FName Suit, bool bLit, TAttribute<bool> bHot, float Size)
+	{
+		const float Icon = Size * 28.f / 60.f;
+		return SNew(SBox).WidthOverride(Size).HeightOverride(Size).RenderOpacity(bLit ? 1.f : 0.3f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(-6.f))
+				[
+					SNew(SBox).WidthOverride(Size + 12.f).HeightOverride(Size + 12.f)
+					.Visibility_Lambda([bHot]() { return bHot.Get() ? EVisibility::HitTestInvisible : EVisibility::Hidden; })
+					[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(WithAlpha(Cream, 0.35f)))]
+				]
+				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(bLit ? FLinearColor::White : FLinearColor(0.5f, 0.5f, 0.5f, 1.f)))]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+				[
+					SNew(SBox).WidthOverride(Icon).HeightOverride(Icon)
+					[
+						SNew(SImage).Image(Image(TEXT("oracle/suit_") + Suit.ToString()))
+						.ColorAndOpacity_Lambda([bLit, bHot]() { return FSlateColor(!bLit ? Dim : bHot.Get() ? GoldLight : Gold); })
+					]
+				]
+			];
+	}
+
+	namespace
+	{
+		class SDispleasureBar : public SLeafWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SDispleasureBar) {}
+				SLATE_ARGUMENT(float, Before)
+				SLATE_ARGUMENT(float, Now)
+				SLATE_ARGUMENT(float, Full)
+				SLATE_ARGUMENT(FVector2D, Size)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A) { Before = A._Before; Now = A._Now; Full = FMath::Max(1.f, A._Full); Size = A._Size; }
+			virtual FVector2D ComputeDesiredSize(float) const override { return Size; }
+			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+			{
+				const FVector2f S = FVector2f(Geo.GetLocalSize());
+				const float D = S.Y * 0.5f;   // 两端菱形半宽
+				const FVector2f P(D, S.Y * 0.14f), Q(S.X - 2.f * D, S.Y * 0.72f);   // 槽
+				PaintRect(Out, Layer, Geo, P, Q, FLinearColor::FromSRGBColor(FColor(0x2a, 0x22, 0x30)));
+				const float A = FMath::Clamp(Before / Full, 0.f, 1.f), B = FMath::Clamp(Now / Full, 0.f, 1.f);
+				PaintRect(Out, Layer + 1, Geo, P, FVector2f(Q.X * FMath::Min(A, B), Q.Y), God);
+				if (B > A) { PaintRect(Out, Layer + 1, Geo, FVector2f(P.X + Q.X * A, P.Y), FVector2f(Q.X * (B - A), Q.Y), Red); }   // 这次涨的那截
+				for (int32 I = 1; I < 4; ++I) { PaintRect(Out, Layer + 2, Geo, FVector2f(P.X + Q.X * I / 4.f, P.Y), FVector2f(1.f, Q.Y), FLinearColor::FromSRGBColor(FColor(0x12, 0x0b, 0x18))); }
+				PaintFrame(Out, Layer + 2, Geo, P, Q, FLinearColor::FromSRGBColor(FColor(0x4b, 0x3f, 0x55)), 1.5f, FLinearColor::Transparent, 0.f);
+				for (const float X : { D, S.X - D })
+				{
+					XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(X - D, D), FVector2f(X, 0.f), FVector2f(X + D, D), FVector2f(X, S.Y) }, Gold);
+				}
+				return Layer + 3;
+			}
+		private:
+			float Before = 0.f, Now = 0.f, Full = 100.f;
+			FVector2D Size;
+		};
+	}
+
+	TSharedRef<SWidget> DispleasureBar(float Before, float Now, float Full, float Width, float Height)
+	{
+		return SNew(SDispleasureBar).Before(Before).Now(Now).Full(Full).Size(FVector2D(Width, Height));
+	}
 }
+

@@ -84,6 +84,21 @@ struct FOracleCardFace
 	bool bLit = false;
 };
 
+/** 上一张牌的结算（只读，C3 第 2 步神谕页用）：完成发了什么、没完成罚了什么、犹格的不满涨了多少 */
+struct FOracleSettlement
+{
+	const FOracleCard* Card = nullptr;
+	bool bDone = false;
+	/** 完成：进国库的神性（照账上 OracleDone 那一笔）、尊敬 +、奖池那一件（没给出就空） */
+	float Divinity = 0.0f;
+	float Respect = 0.0f;
+	FName Gift;
+	/** 没完成：尊敬 −（Respect 是负数）、犹格的不满这次涨了多少 */
+	float DispleasureAdded = 0.0f;
+	/** 没完成且不满已满：年末会反噬（首都减产一年） */
+	bool bBacklash = false;
+};
+
 /** 神谕的世界状态（进存档） */
 struct FXWOracleState
 {
@@ -146,6 +161,8 @@ namespace XWOracles
 
 	XWCORE_API const TArray<FOracleItemDef>& GetItems();
 	XWCORE_API const FOracleItemDef* FindItem(FName Id);
+	/** 大阿卡纳的号（`OracleArcana.csv` 的 Number，Waite 序：愚者 0 ~ 世界 21）；不认识返回 INDEX_NONE */
+	XWCORE_API int32 GetArcanaNumber(FName Arcana);
 	/** 这一项现在办不办得到（抽牌、换牌时判：亮着的花色每个都要办得到；能不能办成另说） */
 	XWCORE_API bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item);
 	/** 还没做的牌（同时最多一张） */
@@ -169,6 +186,13 @@ namespace XWOracles
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 	/** 在临世的这一段做了决定（内容审核第 3 批）：临世里下了敕令、群聊工作台定下来或问过大家时由临世、工作台往下调 */
 	XWCORE_API void OnSegmentDone(FXWWorld& World, FName Segment);
+	/** 上一张结算了的牌（这一次临世开时结算的那张）；没有返回 false（C3 第 2 步） */
+	XWCORE_API bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out);
+	/** 犹格对主角的不满：现在多少、满值 */
+	XWCORE_API float GetDispleasure(const FXWWorld& World);
+	XWCORE_API float GetDispleasureFull();
+	/** 今年末的年头结算（`TickYear`）会不会反噬：先看满没满（满了就反噬、清零，不回落），没满才回落；TickYear 与神谕页的预告共用这一个判断 */
+	XWCORE_API bool WillBacklash(const FXWWorld& World);
 	/** 「段」那几项办不办得到：这一国有没有这一段（临世登记；神谕不往上调临世） */
 	using FSegmentChecker = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Segment);
 	XWCORE_API void SetSegmentChecker(FSegmentChecker Checker);

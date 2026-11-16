@@ -7,6 +7,7 @@
 #include "UI/C3/SXWStyleBoard.h"
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWOraclePage.h"
 #include "HAL/IConsoleManager.h"
 
 namespace XWC3Commands
@@ -43,6 +44,10 @@ namespace XWC3Commands
 		if (Name.Equals(TEXT("CourtEntry"), ESearchCase::IgnoreCase)) { Host->ClearAll(); XWC3CourtDialogs::ShowEntry(); return true; }
 		if (Name.Equals(TEXT("CourtEnd"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3CourtDialogs::ShowEndConfirm(); return true; }
 		if (Name.Equals(TEXT("CourtBanner"), ESearchCase::IgnoreCase)) { Host->ClearAll(); XWC3CourtDialogs::ShowBanner(); return true; }
+		// C3 第 2 步：神谕页（结算再看一遍）、浮层、第二屏停在第一个亮的花色上（截图用）
+		if (Name.Equals(TEXT("Oracle"), ESearchCase::IgnoreCase)) { XWC3Oracle::ResetSeen(); SXWCourtShell::Open(false); return true; }
+		if (Name.Equals(TEXT("OracleCard"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Oracle::ShowOverlay(); return true; }
+		if (Name.Equals(TEXT("OracleHover"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Oracle::DevHoverFirstLit(); return true; }
 		if (Name.Equals(TEXT("Close"), ESearchCase::IgnoreCase))
 		{
 			Host->ClearAll();
@@ -62,12 +67,12 @@ namespace XWC3Commands
 	{
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

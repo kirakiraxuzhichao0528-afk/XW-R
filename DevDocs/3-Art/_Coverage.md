@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 重做 | [UI.BargainCard](UI/讨价还价卡.md)、[UI.Market](UI/集市.md) | — |  |
 | [COURT.Authority](../2-Systems/COURT/王的威望与权能.md) | COURT | 部分 | 重做 | [UI.GameUI](UI/局内界面.md)、[UI.MapOverlay](UI/地图叠加层.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
-| [COURT.CourtDay](../2-Systems/COURT/御前日与召见.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.Dialogue](UI/召见对话框.md) | — |  |
+| [COURT.CourtDay](../2-Systems/COURT/御前日与召见.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.Dialogue](UI/召见对话框.md)、[UI.OraclePage](UI/神谕页.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/呈报.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/制度.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
@@ -48,7 +48,7 @@
 | [YOG.Faith](../2-Systems/GODS/信仰.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 重做 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
-| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
+| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.OraclePage](UI/神谕页.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | [ART.Tarot](Visual/塔罗牌面.md) |  |
 | [YOG.OuterGods](../2-Systems/GODS/外神.md) | GODS | 在跑 | 重做 | — | [ART.MapRenderer](Visual/地图渲染器.md) | 没有界面展示 |
 | [BASE.Weights](../2-Systems/DRIVE/规则AI权重表.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.Commands](../2-Systems/DRIVE/指令与观察.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |

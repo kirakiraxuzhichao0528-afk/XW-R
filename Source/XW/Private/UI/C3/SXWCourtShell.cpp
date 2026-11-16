@@ -6,6 +6,7 @@
 #include "UI/C3/SXWCourtHub.h"
 #include "UI/C3/SXWGuide.h"
 #include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
@@ -116,6 +117,13 @@ namespace XWC3ShellImpl
 				]
 			];
 		}
+		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
+		{
+			if (E.GetEffectingButton() != EKeys::LeftMouseButton || XWC3Guide::IsBlocking()) { return FReply::Unhandled(); }
+			XWC3Oracle::ShowOverlay();   // 神谕浮层（C3 第 2 步）
+			return FReply::Handled();
+		}
+		virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(EMouseCursor::Hand); }
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
@@ -329,8 +337,18 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SBox).Visibility_Lambda([this]() { return IsHub() ? EVisibility::Collapsed : EVisibility::Visible; })
+			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyNext")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Court.KeyClose")) } })]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 神谕页第一屏（C3 第 2 步）
+		[
+			SNew(SBox).Visibility_Lambda([]() { return XWC3Oracle::Screen() == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Oracle.Continue")) } })]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 神谕页第二屏
+		[
+			SNew(SBox).Visibility_Lambda([]() { return XWC3Oracle::Screen() == 2 ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Keys({ { XWText::Get(TEXT("UI.Oracle.KeyHover")), XWText::Get(TEXT("UI.Oracle.KeyHoverDo")) }, { FText::FromString(TEXT("R")), XWText::Get(TEXT("UI.Oracle.Swap")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Oracle.Confirm")) } })]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
@@ -363,7 +381,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeMainButton()
 	TSharedRef<SWidget> End = SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.End"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::TryEndCourt));
 	XWC3Guide::Mark(TEXT("Court.Next"), Next);
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
+		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && !S->bFixed && !bInHub ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[End]];
 }
 
@@ -475,6 +493,7 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 		return FReply::Unhandled();
 	}
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口
+	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页（C3 第 2 步）：Enter 继续 / 确认、R 换一张
 	if (Seg && Seg->bFixed && E.GetKey() == EKeys::Enter) { Continue(); return FReply::Handled(); }
 	if (Seg && !Seg->bFixed && bInHub) { return XWC3CourtHub::OnHubKey(E); }
 	return FReply::Unhandled();
