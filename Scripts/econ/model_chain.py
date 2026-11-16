@@ -24,6 +24,9 @@
         --site-delay 投成落叶之地时多等的年数（派人 + 挖成的期望：派人约 2 年 + 1 / 一年挖成的几率；几率 0.9 → 3、0.5 → 4、0.36 → 5）
 """
 import re, sys
+import os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import model_market
 from collections import defaultdict
 
 PATH_OF = {'瓦卢西亚': 'Path.Scale', '卡尔克萨': 'Path.Yellow', '福马尔哈特': 'Path.Ember', '伊哈·恩斯雷': 'Path.Deep', '拉莱耶': 'Path.Slumber', '波瑞亚': 'Path.Wind'}
@@ -321,7 +324,10 @@ def angel_gates(S, civ, q, share, move, slot=5, horizon=700, wonder_extra=0):
 		qq = q.get(civ, q.get('*', 0.25)) if isinstance(q, dict) else q   # 按国分理性（用户 11-16 第 64 问甲）：dict = 每国够格的比例
 		ready = int(step(bs, t - 20) * qq + 0.5)   # 四舍五入：主教少的国（1 ~ 2 位）也可能有一位够格
 		fit = S.get('fitperf', {}).get(civ)
-		if share == 'path' and fit:   # 按途径分叶子：本国首都合本途径的完美叶子（[XW.Chain] 实测）
+		if share == 'market' and S.get('mkt'):   # 供需模型给的：本国首都合途径的 + 全世界挂出来、合途径的（用户 11-16 第 70 问甲，model_market.py）
+			D, P, ff = S['mkt']
+			leaves = int(model_market.availability(D, civ, t, 3, P, ff) / 2 + 1e-9) + len(years)
+		elif share == 'path' and fit:   # 按途径分叶子：本国首都合本途径的完美叶子（[XW.Chain] 实测）
 			leaves = int(step(fit, t) / 2 + 1e-9) + len(years)
 		else:
 			leaves = int(step(S['perfect'], t) * (1.0 if share == 'path' else share) / 2 + 1e-9) + len(years)
@@ -340,6 +346,9 @@ def gods_of(S, q, share, move, line=100000, fruit_scale=1.0, leaf_wait=10, yog_l
 	natural = mythic_year(S, 2, 'myth', 0.05 * myth_mult)
 	rows = {}
 	for civ in BIG:
+		if share == 'market' and S.get('mkt'):   # 神话叶子也按供需模型：合本途径、拿得到 ≥ 2 件的那一年
+			D, P, ff = S['mkt']
+			natural = next((t for t in range(0, horizon + 1, 10) if model_market.availability(D, civ, t, 5, P, ff) * myth_mult / 3.0 >= 2), None)
 		god = GOD_OF[PATH_OF[civ]]
 		elder = cross_year(S['godr'].get(god, {}), line)
 		ang = angel_gates(S, civ, q, share, move, wonder_extra=wonder_extra, horizon=horizon)
@@ -376,6 +385,11 @@ def gates(argv):
 	load_wonders()
 	paths = [a for a in argv if a.endswith('.log')]
 	seeds = read_gates(paths)
+	if '--market' in argv:   # 接供需模型（第 70 问甲 M4）：叶子那两关改用 model_market 的「拿得到几件」
+		ff = model_market.fit_fraction()
+		for p in paths:
+			sd = re.search(r'_s(\d+)\.log$', p).group(1)
+			seeds[sd]['mkt'] = (model_market.read(p), dict(model_market.PARAMS), ff)
 	# 校准：Q、SHARE、MOVE —— 对 aql 每国实测天使年份（每国前 3 位；没出的按 650 算）
 	fixed = next((argv[i + 1] for i, a in enumerate(argv) if a == '--params'), None)   # 不校准、直接用给定的 Q,SHARE,MOVE（拿别的几局校好的值来预测这一局）
 	if fixed:
