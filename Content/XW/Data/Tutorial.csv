@@ -1,0 +1,11 @@
+﻿# 第一次临世的教学（C3 第 1 步，规格-01 E4；用户 11-15 第 50 问甲：必走 3 步 + 第一次碰到才出的 3 条提示）
+# Group：Must 必走（压暗别处、只亮那一项、点「下一步」才能动）· Hint 第一次碰到才出（不压暗、不拦操作，「知道了」之后不再出）
+# Text：文字键（UI.csv）；Target：亮哪一项（外壳登记的控件 Id）；When：Start 外壳打开时 · Hub 走到入口页 · NextSegment 走到下一段 · Hover 第一次悬停那一项
+# 「已经看过」记在本机设置（GameUserSettings 的 XW.C3Guide 段），不进存档；控制台变量 xw.ui.guide = 0 整套不出
+Id,Group,Order,Text,Target,When
+Must.Open,Must,1,UI.Tutorial.Open,Court.S1,Start
+Must.Uses,Must,2,UI.Tutorial.Uses,Court.Uses,Start
+Must.End,Must,3,UI.Tutorial.End,Court.End,Hub
+Hint.Oracle,Hint,1,UI.Tutorial.HintOracle,Court.Oracle,Hover
+Hint.Next,Hint,2,UI.Tutorial.HintNext,Court.Bars,NextSegment
+Hint.Map,Hint,3,UI.Tutorial.HintMap,Court.Map,Hover

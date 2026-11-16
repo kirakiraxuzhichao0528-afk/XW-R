@@ -5,6 +5,8 @@
 
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWStyleBoard.h"
+#include "UI/C3/SXWCourtDialogs.h"
+#include "UI/C3/SXWCourtShell.h"
 #include "HAL/IConsoleManager.h"
 
 namespace XWC3Commands
@@ -29,6 +31,12 @@ namespace XWC3Commands
 			Host->ShowMenuAtDesign(SXWStyleBoard::MakeMenu(), FVector2D(240.0, 656.0));
 			return true;
 		}
+		// C3 第 1 步：临世外壳与外壳之外的三张、教学（流程接上以前都由这里打开，第 91 问甲）
+		if (Name.Equals(TEXT("Court"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); return true; }
+		if (Name.Equals(TEXT("Guide"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(true); return true; }
+		if (Name.Equals(TEXT("CourtEntry"), ESearchCase::IgnoreCase)) { Host->ClearAll(); XWC3CourtDialogs::ShowEntry(); return true; }
+		if (Name.Equals(TEXT("CourtEnd"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3CourtDialogs::ShowEndConfirm(); return true; }
+		if (Name.Equals(TEXT("CourtBanner"), ESearchCase::IgnoreCase)) { Host->ClearAll(); XWC3CourtDialogs::ShowBanner(); return true; }
 		if (Name.Equals(TEXT("Close"), ESearchCase::IgnoreCase))
 		{
 			Host->ClearAll();
@@ -48,12 +56,12 @@ namespace XWC3Commands
 	{
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardMenu | Close> [demo data]"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardMenu | Close> [demo data]"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

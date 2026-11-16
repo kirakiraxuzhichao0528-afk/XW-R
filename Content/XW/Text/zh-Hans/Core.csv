@@ -928,6 +928,11 @@ Command.EdictCannotAmend,这一本没有能改的敕令（来书、议和只能�
 Command.EdictAmendOtherKind,只能在同一种敕令里改；换别的就驳了另下一道
 # 临世里下敕令（2.0 落地 C1-6）
 Command.EdictNotInCourt,敕令只能在临世时下
+Command.CourtNoNext,这里没有下一段：去可选的四样之一，或者结束临世
+Command.CourtNoSegment,没有这一段
+Command.CourtFixedSegment,固定的三段照次序走，走过的回不去
+Command.CourtSegmentLocked,需要：设立{Institution}
+Command.CourtFixedFirst,固定的三段还没走完
 Command.EdictUsesOut,这次临世的敕令次数用完了
 # 召见的次数（2.0 落地 C1-7）
 Command.SummonsOut,这次能召见的次数用完了

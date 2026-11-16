@@ -167,7 +167,8 @@ namespace XWTheme
 		// 燕尾切口占宽的 6% ~ 8%：两头各留 9% 不拉伸
 		FSlateBrush* B = new FSlateDynamicImageBrush(FName(*File), DesignSizeOf(File));
 		B->DrawAs = ESlateBrushDrawType::Box;
-		B->Margin = FMargin(0.09f, 0.0f, 0.09f, 0.0f);
+		const float M = Name.Contains(TEXT("fold")) ? 0.2f : 0.09f;   // 带折尾的两头更宽
+		B->Margin = FMargin(M, 0.0f, M, 0.0f);
 		Brushes().Add(Key, TUniquePtr<FSlateBrush>(B));
 		return B;
 	}

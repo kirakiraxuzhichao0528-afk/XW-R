@@ -215,6 +215,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SwapOracle:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SwapOracle"));
 	case ECommandVerb::YogLook:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogLook"));
 	case ECommandVerb::EndCourt:            return XWText::Ptr(TEXT("Enum.ECommandVerb.EndCourt"));
+	case ECommandVerb::CourtNext:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtNext"));
+	case ECommandVerb::CourtGoTo:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtGoTo"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -313,6 +315,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::SwapOracle: return TEXT("SwapOracle");
 	case ECommandVerb::YogLook: return TEXT("YogLook");
 	case ECommandVerb::EndCourt: return TEXT("EndCourt");
+	case ECommandVerb::CourtNext: return TEXT("CourtNext");
+	case ECommandVerb::CourtGoTo: return TEXT("CourtGoTo");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -889,6 +893,18 @@ namespace
 		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle()) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
 		case ECommandVerb::EndCourt: return C.Issuer == World.GetProtagonist() && XWCourtDay::IsInCourt(World) ? Ok() : Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt")));   // 结束临世（用户 11-11）
 		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌（C1-8）
+		case ECommandVerb::CourtNext:   // 临世走到下一段（C3 第 1 步）
+		{
+			FString Why;
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::CanNext(World, &Why) ? Ok() : Fail(TEXT("CannotCourtNext"), Why);
+		}
+		case ECommandVerb::CourtGoTo:   // 临世去一样可选的段（C3 第 1 步）
+		{
+			FString Why;
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::CanGoTo(World, C.Id, &Why) ? Ok() : Fail(TEXT("CannotCourtGoTo"), Why);
+		}
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
 		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
@@ -1139,6 +1155,8 @@ namespace
 		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
 		case ECommandVerb::SwapOracle: XWOracles::Swap(World); return Ok();   // 换神谕牌（C1-8）
 		case ECommandVerb::EndCourt: XWCourtDay::Finish(World); return Ok();   // 结束临世（用户 11-11）
+		case ECommandVerb::CourtNext: XWCourtDay::Next(World); return Ok();
+		case ECommandVerb::CourtGoTo: XWCourtDay::GoTo(World, C.Id); return Ok();
 		case ECommandVerb::HandleCase:   // 处理案（2.0 落地 C1-5）：一并批准照呈册的建议，其余照这一种
 		{
 			if (C.Id == FName(TEXT("Act.ApproveAll")))

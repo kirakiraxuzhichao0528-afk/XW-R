@@ -12,6 +12,7 @@ flowchart LR
   UI_CharacterMaker["角色工坊<br/>UI.CharacterMaker"]
   UI_CityPanel["城市面板<br/>UI.CityPanel"]
   UI_Court["临世页<br/>UI.Court"]
+  UI_CourtShell["临世外壳<br/>UI.CourtShell"]
   UI_CraftPanel["打造弹窗<br/>UI.CraftPanel"]
   UI_DealTable["谈判桌<br/>UI.DealTable"]
   UI_Dialogue["召见对话框<br/>UI.Dialogue"]
@@ -42,6 +43,7 @@ flowchart LR
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
   UI_Workshop["工坊<br/>UI.Workshop"]
+  UI_CourtShell --> UI_StarChart
   UI_GameUI --> UI_PolicyPanel
   UI_GameUI --> UI_OraclePanel
   UI_GameUI --> UI_StarChart

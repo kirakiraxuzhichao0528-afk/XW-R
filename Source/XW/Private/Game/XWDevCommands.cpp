@@ -1785,8 +1785,18 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FString Sub = Args.Num() > 0 ? Args[0].ToLower() : FString();
 		if (Sub == TEXT("open")) { XWCourtDay::Open(World); }
-		else if (Sub == TEXT("next")) { XWCourtDay::Next(World); }
-		else if (Sub == TEXT("goto") && Args.Num() > 1) { if (!XWCourtDay::GoTo(World, FName(*Args[1]))) { XW_DEV_LOG(TEXT("cannot go to %s"), *Args[1]); } }
+		else if (Sub == TEXT("next"))   // C3 第 1 步：走指令层（进指令日志）
+		{
+			FXWCommand C; C.Verb = ECommandVerb::CourtNext;
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("CourtNext: %s %s"), *R.Code, *R.Text);
+		}
+		else if (Sub == TEXT("goto") && Args.Num() > 1)
+		{
+			FXWCommand C; C.Verb = ECommandVerb::CourtGoTo; C.Id = FName(*Args[1]);
+			const FCommandResult R = IssueAsHero(World, C);
+			XW_DEV_LOG(TEXT("CourtGoTo %s: %s %s"), *Args[1], *R.Code, *R.Text);
+		}
 		else if (Sub == TEXT("end"))
 		{
 			XW_DEV_LOG(TEXT("unhandled cases: %d"), XWCourtDay::CountUnhandled(World));

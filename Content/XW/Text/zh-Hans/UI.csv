@@ -20,6 +20,7 @@ UI.Board.Sec.Bar,条与对比条
 UI.Board.Sec.Quote,引文
 UI.Board.Sec.Tip,悬停与名词
 UI.Board.Sec.Seal,印、奖章与角花
+UI.Board.Sec.Court,临世外壳的部件
 UI.Board.Color.Ink,墨
 UI.Board.Color.Ink2,深底
 UI.Board.Color.Panel,面板
@@ -131,3 +132,128 @@ UI.Board.Key.Hover,停 0.4 秒：提示
 UI.Board.Key.Pin,在提示上：钉住（或停 1.5 秒）
 UI.Board.Key.Right,名字：菜单；提示：关掉这一层
 UI.Board.Key.Esc,关闭最上面一层
+
+# C3 第 1 步：临世外壳（规格-01；功能字照 00b 与 01 第七节，氛围字只用 01 第七节那 9 句里用得上的）
+UI.Court.CourtNo,第 {N} 次临世
+UI.Court.CourtNoFirst,{No} · {When}
+UI.Court.BeforeYear1,第 1 年之前
+UI.Court.Between,第 {A} 年与第 {B} 年之间
+UI.Court.S1Flavor,第 {A} 年已尽，第 {B} 年未始
+UI.Court.S1FlavorFirst,纪年未始
+UI.Court.Seg.Seg.Oracle,神谕
+UI.Court.Seg.Seg.Memorials,呈册
+UI.Court.Seg.Seg.Council,议事会
+UI.Court.Seg.Seg.SmallCouncil,密室小议
+UI.Court.Seg.Seg.Summons,召见
+UI.Court.Seg.Seg.Docs,批阅文书
+UI.Court.Seg.Seg.SecretOrder,密令
+UI.Court.FixedDone,{Last}已结束
+UI.Court.SegTitle,临世的段
+UI.Court.SegRow,{Seg} · {State}
+UI.Court.SegDone,已完成
+UI.Court.SegNow,进行中
+UI.Court.SegLater,未开始
+UI.Court.NextTip,走到下一段，走过的不能回去。
+UI.Court.NextFlavor,朝会没有散了再开的道理。
+UI.Court.StarTitle,下一颗星
+UI.Court.TreeTech,知识
+UI.Court.TreeCivic,社会
+UI.Court.StarNone,{Tree}：未选
+UI.Court.StarYears,{Tree}：{Star} · 还要 {Years} 年
+UI.Court.StarStuck,{Tree}：{Star} · 没有产出
+UI.Court.StarClick,左键：打开星位图
+UI.Court.OracleNone,神谕 · 这次临世没有牌
+UI.Court.OracleActive,进行中
+UI.Court.OracleDone,已完成
+UI.Court.OracleFailed,已过期
+UI.Court.OracleLater,这次临世要应的事；神谕的牌面在第 2 步做
+UI.Court.OracleFlavor,祂的话，你尚未应。
+UI.Court.OracleFlavorDone,祂听见了。
+UI.Court.Edicts,敕令
+UI.Court.Summons,召见
+UI.Court.EdictsLeft,这次临世还能下 {N} 道敕令
+UI.Court.SummonsLeft,这次临世还能召见 {N} 次
+UI.Court.UsedUp,本次已用完
+UI.Court.UsedUpFlavor,余下的事，留待下次临世。
+UI.Court.Map,看地图
+UI.Court.MapTip,收起临世，看地图。
+UI.Court.MapFlavor,俯瞰你的大地。
+UI.Court.BackToCourt,回到临世
+UI.Court.Edict,敕令
+UI.Court.EdictLeft,剩 {N}
+UI.Court.EdictLater,谕令单在第 6 步做
+UI.Court.Continue,继续
+UI.Court.NoReturn,过了这一段就回不来
+UI.Court.End,结束临世
+UI.Court.KeyNext,继续
+UI.Court.KeyClose,关闭
+UI.Court.KeySelect,选择
+UI.Court.KeyEnterLeft,Enter / 左键
+UI.Court.KeyEnter,进入
+UI.Court.Nothing,无事
+UI.Court.NothingFlavor,凡人尚不敢惊扰你。
+UI.Court.PageLater,这一段的页在第 {Step} 步做
+UI.Court.Back,返回
+UI.Court.NeedInst,需要：设立{Institution}
+UI.Court.Copies,份
+UI.Court.Left,剩
+UI.Court.Times,次
+UI.Court.NoLimit,不限次
+UI.Court.UnhandledLeft,还有 {N} 份祈愿未处理
+UI.Court.Hub.Seg.Docs.Name,批阅文书
+UI.Court.Hub.Seg.Docs.Desc,逐份审阅、处理祈愿
+UI.Court.Hub.Seg.Docs.Help,一份一份看这五年递上来的祈愿：批准、驳回、搁置，或者委派神官。
+UI.Court.Hub.Seg.Docs.Flavor,纸上的字，比说出口的话老实。
+UI.Court.Hub.Seg.Summons.Name,召见
+UI.Court.Hub.Seg.Summons.Desc,传召至多 3 人当面商议
+UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后上殿商议；可当场裁决该祈愿。
+UI.Court.Hub.Seg.Summons.Flavor,他们会在殿外候着，直到你开口。
+UI.Court.Hub.Seg.SmallCouncil.Name,密室小议
+UI.Court.Hub.Seg.SmallCouncil.Desc,选至多 3 人私下商议
+UI.Court.Hub.Seg.SmallCouncil.Help,挑几个人关起门来商量；设立律典庭以后才能当场裁决。
+UI.Court.Hub.Seg.SmallCouncil.Flavor,门关上以后，说的话才是真的。
+UI.Court.Hub.Seg.SecretOrder.Name,密令
+UI.Court.Hub.Seg.SecretOrder.Desc,不经朝议下达的敕令
+UI.Court.Hub.Seg.SecretOrder.Help,不经圣印院，直接下暗中的敕令。
+UI.Court.Hub.Seg.SecretOrder.Flavor,有些事，不必让所有人知道。
+UI.Court.Nobody,无人
+UI.Court.WhoAsks,{Who} · {Ask}
+UI.Court.Ignore.Ask.Inform,只是禀报，无需处理
+UI.Court.Ignore.Ask.Decide,交由负责人按国策倾向处理
+UI.Court.Ignore.Ask.Resources,延误；{Who}失望
+UI.Court.Ignore.Ask.Accuse,被检举者可能销毁证据或反诉
+UI.Court.Ignore.Ask.Plead,不予处理；{Who}对吾神的感恩下降
+UI.Court.Ignore.Ask.Credit,不予处理；{Who}不满
+UI.Court.Ignore.Ask.SelfGuard,{Who}会找替罪羊
+UI.Court.Ignore.Ask.Probe,{Who}得出自己的结论
+UI.Court.EndLead,还有 {N} 份祈愿没处理，结束后照下面这样走：
+UI.Court.MoreRows,另有 {N} 份
+UI.Court.UnusedVoid,未用的敕令 {Edicts} 道、召见 {Summons} 次，结束后作废。
+UI.Court.StarRule,科技未选下一颗星，结束后由规则代选。
+UI.Court.Done,完成
+UI.Court.NotDone,未完成
+UI.Court.LastOracle,上一张神谕
+UI.Court.Petitions,祈愿
+UI.Court.Urgent,紧急
+UI.Court.Enter,进入临世
+UI.Court.MapFirst,先看地图
+UI.Court.YearN,第 {N} 年
+UI.Court.CourtOver,临世结束
+UI.Court.BannerHandled,已处理祈愿 {N} / {Total}
+UI.Court.BannerEdicts,已下达敕令 {N}
+UI.Court.BannerSummons,已召见 {N}
+UI.Court.BannerOracle,神谕 {State}
+UI.Court.CloseBanner,关闭横幅
+# C3 第 1 步：第一次临世的教学（台词占位，循环做完后和剧情一起写，C4）
+UI.Tutorial.Who,犹格 · 索托斯
+UI.Tutorial.Next,下一步
+UI.Tutorial.GotIt,知道了
+UI.Tutorial.StepOf,第 {N} / {Total} 步
+UI.Tutorial.Placeholder,台词占位：犹格的口吻，循环做完后和剧情一起写（C4）。
+UI.Tutorial.PlaceholderShort,台词占位。
+UI.Tutorial.Open,这是第一次临世，在第 1 年之前。往后每五年，你都会回到这里。
+UI.Tutorial.Uses,每一次临世，你能下三道敕令，召见两次。用一次，这里就灭一格；灭尽了，便只能等下一次临世。
+UI.Tutorial.End,前面几段走完了。这里还能去批阅文书、召见、密室小议；办完了，点「结束临世」，就进入这五年。
+UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。
+UI.Tutorial.HintNext,前面几段一段接一段，走过就不回头。
+UI.Tutorial.HintMap,临世的时候，地图也看得见。点这里，看一眼你的城；再点「回到临世」就回来。

@@ -53,15 +53,16 @@ namespace XWC3
 	TSharedRef<SWidget> RibbonTitle(const FText& Text, bool bGod);
 
 	/** P4 ~ P6 按钮的种类 */
-	enum class EButton : uint8 { Main, God, Second, Paper, PaperLine };
+	enum class EButton : uint8 { Main, God, Second, Paper, PaperLine, FoldMain, FoldDark };   // Fold*：带折尾的红钮 / 黑钮（临世外壳，C3 第 1 步）
 
 	/** P4 ~ P6 燕尾钮：常、悬停（亮一档）、按下（下沉 2px）、做不了（灰着，下面写原因） */
 	class SButtonC3 : public SCompoundWidget
 	{
 	public:
-		SLATE_BEGIN_ARGS(SButtonC3) : _Kind(EButton::Main), _Width(0.f), _bEnabled(true) {}
+		SLATE_BEGIN_ARGS(SButtonC3) : _Kind(EButton::Main), _Width(0.f), _TextShift(0.f), _bEnabled(true) {}
 			SLATE_ARGUMENT(EButton, Kind)
 			SLATE_ARGUMENT(float, Width)   // 0 = 照种类（主钮 240、次钮 200、纸上的钮 130）
+			SLATE_ARGUMENT(float, TextShift)   // 字往左挪多少（钮上右边还要放一行小字时，如入口页「结束临世」旁的「还有 N 份祈愿未处理」）
 			SLATE_ARGUMENT(FText, Text)
 			SLATE_ARGUMENT(bool, bEnabled)
 			SLATE_ARGUMENT(FText, Why)
@@ -211,4 +212,68 @@ namespace XWC3
 	/** P21 键位提示：键帽 + 说明 */
 	struct FKeyHint { FText Key; FText Text; };
 	TSharedRef<SWidget> Keys(const TArray<FKeyHint>& Pairs);
+
+	// --- C3 第 1 步（临世外壳）补的部件（规格-01 第七节）---
+
+	/** 给任意一块加悬停（停 0.4 秒出 P11） */
+	TSharedRef<SWidget> WithTip(const TSharedRef<SWidget>& Content, FTipFactory Tip);
+
+	/** S2 段进度：固定的几段各一道短杠（走过的暗红、现在的亮红、没到的灰），后面写现在这一段的名字；Current = Count 表示都走完了 */
+	TSharedRef<SWidget> SegmentBars(TAttribute<int32> Count, TAttribute<int32> Current, TAttribute<FText> Name, FTipFactory Tip);
+
+	/** S4 次数菱形：名字（名词虚线）+ Total 颗菱形，用了的灭；悬停出说明 */
+	TSharedRef<SWidget> Pips(const FText& Name, TAttribute<int32> Total, TAttribute<int32> Used, FTipFactory Tip);
+
+	/** S5 祈愿栏的一份 */
+	struct FRackToken
+	{
+		FString Icon;        // Content/XW/UI/C3/icon/<Icon>.png
+		bool bUrgent = false;
+		FText Title;         // 类
+		FText Line;          // 谁递的 · 要什么
+	};
+	/** S5 祈愿栏：栏头图标 + 件数红章，一份一个小牌（奖章底 + 诉求图标，急的压红火漆）；悬停一份出一句；多了写「+N」 */
+	class SRack : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SRack) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments& InArgs);
+		void SetTokens(const TArray<FRackToken>& Tokens);
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
+	private:
+		TSharedPtr<class SVerticalBox> List;
+		int32 Count = 0;
+	};
+
+	/** S9 入口页的一行：图标、名字、一句做什么、右边次数；做不了的灰着写「需要：……」；选中的红底 */
+	class SHubRow : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SHubRow) : _bEnabled(true) {}
+			SLATE_ARGUMENT(FString, Icon)       // Content/XW/UI/C3/icon/<Icon>.png
+			SLATE_ARGUMENT(FText, Name)
+			SLATE_ARGUMENT(FText, Desc)
+			SLATE_ARGUMENT(FText, Prefix)       // 大字前的小字（剩）
+			SLATE_ARGUMENT(FText, Count)        // 右边的大字（5、2）；空就只写 Unit
+			SLATE_ARGUMENT(FText, Unit)         // 份、次、不限次
+			SLATE_ARGUMENT(bool, bEnabled)
+			SLATE_ARGUMENT(FText, Why)          // 做不了的原因
+			SLATE_ATTRIBUTE(bool, bSelected)
+			SLATE_EVENT(FSimpleDelegate, OnClicked)
+			SLATE_EVENT(FSimpleDelegate, OnHovered)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& InArgs);
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
+		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
+		virtual void OnMouseEnter(const FGeometry& Geo, const FPointerEvent& E) override;
+		virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(bEnabled ? EMouseCursor::Hand : EMouseCursor::Default); }
+	private:
+		bool bEnabled = true;
+		TAttribute<bool> bSelected;
+		FSimpleDelegate OnClicked, OnHovered;
+	};
+
+	/** S6 角上的小钮（看地图、敕令 剩 N）：面板底、图标（Content/XW/UI/C3 下的名字，如 menu/locate）+ 文楷，后面一个小字 */
+	TSharedRef<SWidget> SmallButton(const FString& Icon, const FText& Text, TAttribute<FText> Note, bool bEnabled, FSimpleDelegate OnClicked, const FText& Why = FText::GetEmpty());
 }

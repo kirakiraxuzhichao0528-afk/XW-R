@@ -1,0 +1,46 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+
+class FXWWorld;
+struct FXWCommand;
+struct FCommandResult;
+struct FDocCase;
+
+/**
+ * C3 临世外壳（第 1 步）读世界、发指令的几个小函数：外壳读的是真实的临世状态（`FXWWorld::Court`），按钮发指令层的动词
+ * （玩家下令，进指令日志、能存档重放；规格-01 第一节）。不改游戏流程（第 91 问甲）：游戏照旧托管，这一套只在开发命令打开时出现。
+ */
+namespace XWC3Court
+{
+	/** 正在跑的一局的世界（没有返回 nullptr） */
+	const FXWWorld* World();
+	FXWWorld* WorldMutable();
+	/** 犹格之国 */
+	FCivilizationHandle YogCiv();
+	/** 以主角的名义下一条玩家指令（下令的人是主角，来源玩家） */
+	FCommandResult Issue(FXWCommand Command);
+	/** 不在临世里就开一次（临世年照日历开，不是临世年也开，同开发命令 XW.Court open）；返回现在在不在临世里 */
+	bool EnsureCourt();
+
+	/** 「第 N 次临世」悬停的「第 5 年与第 6 年之间」/「第 1 年之前」 */
+	FText BetweenYears();
+	/** 一卷祈愿：谁递的 · 要什么 */
+	FText WhoAsks(const FDocCase& Case);
+	/** 一卷祈愿的类（军务、人事……）的显示名 */
+	FText KindName(const FDocCase& Case);
+	/** 一卷祈愿在祈愿栏与结束确认里的图标（Content/XW/UI/C3/icon/ 下的名字） */
+	FString KindIcon(const FDocCase& Case);
+	/** 一卷祈愿不处理会怎样（照诉求的默认走向）；bBad = 对吾神不好（红） */
+	FText IgnoreLine(const FDocCase& Case, bool& bBad);
+	/** 这次临世的祈愿：开着、没压下的（数与列表） */
+	void Book(TArray<const FDocCase*>& Out);
+
+	/** 星位图：两条树干各在研哪颗、还要几年（空着写「未选」）；bAnyEmpty = 有树干空着 */
+	FText NextStars(bool& bAnyEmpty);
+	/** 打开（旧的）星位图面板（第 18 步之前） */
+	void OpenStarChart();
+}

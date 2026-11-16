@@ -27,5 +27,6 @@ private:
 	TSharedRef<SWidget> MakeColumnA();
 	TSharedRef<SWidget> MakeColumnB();
 	TSharedRef<SWidget> MakeColumnC();
+	TSharedRef<SWidget> MakeCourtCell();   // C3 第 1 步补的部件
 	void OpenConfirm();
 };

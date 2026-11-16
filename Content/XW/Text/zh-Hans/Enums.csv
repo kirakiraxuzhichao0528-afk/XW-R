@@ -1073,6 +1073,8 @@ Enum.ECommandVerb.HandleCase,处理案
 Enum.ECommandVerb.SwapOracle,换神谕牌
 Enum.ECommandVerb.YogLook,看这个人
 Enum.ECommandVerb.EndCourt,结束临世
+Enum.ECommandVerb.CourtNext,临世下一段
+Enum.ECommandVerb.CourtGoTo,临世去一处
 Enum.EWorldEventKind.FiefVacant,封地待袭
 Enum.ECommandVerb.Talk,群聊
 Enum.EWorldEventKind.AdamFreed,亚当救出

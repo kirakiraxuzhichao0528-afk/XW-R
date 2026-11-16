@@ -601,6 +601,23 @@ void SetOwnerDecider(FOwnerDecider In)
 	Decider() = In;
 }
 
+FIgnoreOutcome GetIgnoreOutcome(const FDocCase& Case)
+{
+	auto IsBad = [](FName D)
+	{
+		return !(D.IsNone() || D == FName(TEXT("None")) || D == FName(TEXT("OwnerDecides")) || D == FName(TEXT("Conclude")));
+	};
+	FIgnoreOutcome Out;
+	for (FName A : Case.Asks)
+	{
+		const FCaseAskDef* Def = FindAsk(A);
+		if (!Def || Def->bToReport) { continue; }
+		const bool bBad = IsBad(Def->Default);
+		if (Out.Ask.IsNone() || (bBad && !Out.bBad)) { Out.Ask = A; Out.Default = Def->Default; Out.bBad = bBad; }
+	}
+	return Out;
+}
+
 void NoteDelegated(FXWWorld& World, int32 Thread, FPersonHandle Delegate)
 {
 	const FDocCase* C = XWDocs::FindCase(World, Thread);

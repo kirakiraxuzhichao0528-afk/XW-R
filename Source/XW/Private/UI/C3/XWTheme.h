@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Fonts/SlateFontInfo.h"
 #include "Styling/SlateBrush.h"
+#include "Core/XWText.h"
 
 /**
  * C3 新界面的主题（规格-00-样式板 第三 ~ 五节，M1、M2）。
@@ -69,6 +70,10 @@ namespace XWTheme
 	const FSlateBrush* Image(const FString& Name);
 	/** 三段贴图（带状标题、燕尾钮）：左右两头不拉伸，中间拉伸 */
 	const FSlateBrush* Ribbon(const FString& Name);
+
+	/** 带命名参数取文字、给 FText（XWText::Fmt 给的是 FString） */
+	template <typename... ArgTypes>
+	FText Fmt(const TCHAR* Key, ArgTypes&&... Args) { return FText::FormatNamed(XWText::Get(Key), Forward<ArgTypes>(Args)...); }
 
 	/** 进游戏前释放画刷与字体（模块关时） */
 	void Shutdown();

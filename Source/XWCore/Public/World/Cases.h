@@ -107,4 +107,7 @@ namespace XWCases
 	XWCORE_API void PrepareBook(FXWWorld& World, FCivilizationHandle Civ);
 	/** 案卷册：这一国开着、没被压下的案，按呈册的次序 */
 	XWCORE_API void GetBook(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FDocCase*>& Out);
+	/** 这卷不处理会怎样（结束临世的确认里写，C3 第 1 步）：取诉求里默认走向最坏的那一个；bBad = 对吾神不好（不算坏的：没事、负责人办、得出结论） */
+	struct FIgnoreOutcome { FName Ask; FName Default; bool bBad = false; };
+	XWCORE_API FIgnoreOutcome GetIgnoreOutcome(const FDocCase& Case);
 }

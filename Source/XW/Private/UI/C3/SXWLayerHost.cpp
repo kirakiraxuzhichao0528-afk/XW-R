@@ -130,6 +130,16 @@ void SXWLayerHost::TakeFocus()
 
 FReply SXWLayerHost::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 {
+	// 菜单与提示先关；再让最上面那一页自己处理（外壳的 Enter、上下键，子页里 Esc 回入口），它不要再按层关
+	if (E.GetKey() == EKeys::Escape && (MenuRoot->GetVisibility() != EVisibility::Collapsed || Tips[0].Widget.IsValid())) { CloseTop(); return FReply::Handled(); }
+	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page })
+	{
+		if (Stacks[(int32)L].Num() == 0) { continue; }
+		const TSharedRef<SWidget> Top = Stacks[(int32)L].Last();
+		const FReply R = Top->OnKeyDown(Top->GetTickSpaceGeometry(), E);
+		if (R.IsEventHandled()) { return R; }
+		break;
+	}
 	if (E.GetKey() == EKeys::Escape && CloseTop()) { return FReply::Handled(); }
 	return FReply::Unhandled();
 }

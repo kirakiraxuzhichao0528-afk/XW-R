@@ -97,4 +97,10 @@ namespace XWCourtDay
 	XWCORE_API void Finish(FXWWorld& World);
 	/** 走到下一段；走完了临世就散，返回 false */
 	XWCORE_API bool Next(FXWWorld& World);
+	/** 指令 CourtNext 的检查：在临世里、现在是固定的段（可选的四样里没有「下一段」，去别处用 GoTo、散朝用 EndCourt）；不能走时 OutWhy 写原因 */
+	XWCORE_API bool CanNext(const FXWWorld& World, FString* OutWhy = nullptr);
+	/** 指令 CourtGoTo 的检查：段存在、立了它要的机构、是可选的、固定的三段已走完；不能去时 OutWhy 写原因 */
+	XWCORE_API bool CanGoTo(const FXWWorld& World, FName Segment, FString* OutWhy = nullptr);
+	/** 这一回合的临世在哪一年之后（临世不占年份，用户 11-12）：开局第 1 回合是 0（第 1 年之前），之后是第 N 年与第 N+1 年之间的 N。读当前回合的历法，开发命令在日历外多开的临世也对得上 */
+	XWCORE_API int32 GetYearBeforeCourt(const FXWWorld& World);
 }

@@ -3,6 +3,7 @@
 #include "World/CourtDay.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 #include "World/Cases.h"
 #include "World/Documents.h"
 #include "World/Oracles.h"
@@ -143,6 +144,40 @@ bool GoTo(FXWWorld& World, FName Segment)
 	if (World.Court.Segment < LastFixed) { return false; }   // 固定的三段还没走完
 	World.Court.Segment = To;
 	return true;
+}
+
+bool CanNext(const FXWWorld& World, FString* OutWhy)
+{
+	auto No = [OutWhy](const TCHAR* Key) { if (OutWhy) { *OutWhy = XWText::Str(Key); } return false; };
+	const FCourtSegmentDef* Cur = GetCurrentSegment(World);
+	if (!Cur) { return No(TEXT("Command.EdictNotInCourt")); }
+	if (!Cur->bFixed) { return No(TEXT("Command.CourtNoNext")); }
+	return true;
+}
+
+bool CanGoTo(const FXWWorld& World, FName Segment, FString* OutWhy)
+{
+	auto No = [OutWhy](const FString& Why) { if (OutWhy) { *OutWhy = Why; } return false; };
+	if (!IsInCourt(World)) { return No(XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+	const FCourtSegmentDef* Def = GetAllSegments().FindByPredicate([Segment](const FCourtSegmentDef& D) { return D.Id == Segment; });
+	if (!Def) { return No(XWText::Str(TEXT("Command.CourtNoSegment"))); }
+	if (Def->bFixed) { return No(XWText::Str(TEXT("Command.CourtFixedSegment"))); }   // 固定的三段只照次序走，走过的回不去
+	if (!Def->Requires.IsNone() && !XWInstitutions::IsFounded(World, PlayerCiv(World), Def->Requires))
+	{
+		const FInstitutionDef* I = XWInstitutions::Find(Def->Requires);
+		return No(XWText::Fmt(TEXT("Command.CourtSegmentLocked"), TEXT("Institution"), FText::FromString(I ? I->DisplayName : Def->Requires.ToString())));
+	}
+	TArray<const FCourtSegmentDef*> Segs;
+	GetSegments(World, PlayerCiv(World), Segs);
+	int32 LastFixed = INDEX_NONE;
+	for (int32 I = 0; I < Segs.Num(); ++I) { if (Segs[I]->bFixed) { LastFixed = I; } }
+	if (World.Court.Segment < LastFixed) { return No(XWText::Str(TEXT("Command.CourtFixedFirst"))); }
+	return true;
+}
+
+int32 GetYearBeforeCourt(const FXWWorld& World)
+{
+	return FMath::Max(0, GetCalendarOfTurn(World, World.GetCurrentTurn()).Year - 1);
 }
 
 int32 CountUnhandled(const FXWWorld& World)

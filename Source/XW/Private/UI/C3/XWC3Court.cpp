@@ -1,0 +1,166 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWTheme.h"
+
+#include "Core/XWText.h"
+#include "Engine/World.h"
+#include "Entity/EntityRegistry.h"
+#include "Game/XWDemoGameMode.h"
+#include "Game/XWDemoPlayerController.h"
+#include "Progress/CivilizationProgress.h"
+#include "World/Cases.h"
+#include "World/Commands.h"
+#include "World/CourtDay.h"
+#include "World/Documents.h"
+#include "World/Memorials.h"
+#include "World/YieldTypes.h"
+#include "World/YogStart.h"
+#include "World/XWWorld.h"
+
+namespace XWC3Court
+{
+	namespace
+	{
+		AXWDemoGameMode* Mode()
+		{
+			UWorld* W = GWorld;
+			return W ? W->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+		}
+	}
+
+	const FXWWorld* World()
+	{
+		AXWDemoGameMode* M = Mode();
+		return M ? M->GetSimWorld() : nullptr;
+	}
+
+	FXWWorld* WorldMutable()
+	{
+		AXWDemoGameMode* M = Mode();
+		return M ? M->GetSimWorldForDev() : nullptr;
+	}
+
+	FCivilizationHandle YogCiv()
+	{
+		const FXWWorld* W = World();
+		return W ? XWYogStart::FindYogCivilization(*W) : FCivilizationHandle();
+	}
+
+	FCommandResult Issue(FXWCommand Command)
+	{
+		AXWDemoGameMode* M = Mode();
+		const FXWWorld* W = World();
+		if (!M || !W) { FCommandResult R; R.Code = TEXT("NoWorld"); return R; }
+		Command.Issuer = W->GetProtagonist();
+		return M->IssuePlayerCommand(Command, YogCiv());
+	}
+
+	bool EnsureCourt()
+	{
+		FXWWorld* W = WorldMutable();
+		if (!W) { return false; }
+		if (!XWCourtDay::IsInCourt(*W) && !XWCourtDay::Begin(*W)) { XWCourtDay::Open(*W); }   // 同开发命令 XW.Court open
+		return XWCourtDay::IsInCourt(*W);
+	}
+
+	FText BetweenYears()
+	{
+		const FXWWorld* W = World();
+		const int32 Before = W ? XWCourtDay::GetYearBeforeCourt(*W) : 0;
+		if (Before <= 0) { return XWText::Get(TEXT("UI.Court.BeforeYear1")); }
+		return XWTheme::Fmt(TEXT("UI.Court.Between"), TEXT("A"), XWText::Int(Before), TEXT("B"), XWText::Int(Before + 1));
+	}
+
+	namespace
+	{
+		FText AuthorName(const FDocCase& Case)
+		{
+			const FXWWorld* W = World();
+			for (int32 Id : Case.Memorials)
+			{
+				const FMemorial* M = W ? XWMemorials::Find(*W, Id) : nullptr;
+				const FPerson* P = M ? W->GetEntities().FindPerson(M->Author) : nullptr;
+				if (P) { return FText::FromString(P->Name); }
+			}
+			return XWText::Get(TEXT("UI.Court.Nobody"));
+		}
+	}
+
+	FText WhoAsks(const FDocCase& Case)
+	{
+		const XWCases::FIgnoreOutcome O = XWCases::GetIgnoreOutcome(Case);
+		const FCaseAskDef* Ask = XWCases::FindAsk(O.Ask);
+		return XWTheme::Fmt(TEXT("UI.Court.WhoAsks"), TEXT("Who"), AuthorName(Case), TEXT("Ask"), FText::FromString(Ask ? Ask->DisplayName : FString()));
+	}
+
+	FText KindName(const FDocCase& Case)
+	{
+		const FCaseKindDef* K = XWCases::FindKind(Case.Kind);
+		return FText::FromString(K ? K->DisplayName : Case.Kind.ToString());
+	}
+
+	FString KindIcon(const FDocCase& Case)
+	{
+		// 样张 05 的五个诉求图标：盾（军务）、人（人事、地方、民情）、冠（朝局、外交、财计、营造）、碑（礼仪与神务、家事、灾异）、链（刑名、监察）
+		const FString K = Case.Kind.ToString();
+		if (K == TEXT("Case.Military")) { return TEXT("ic-shield"); }
+		if (K == TEXT("Case.Personnel") || K == TEXT("Case.Local") || K == TEXT("Case.People") || K == TEXT("Case.Learning")) { return TEXT("ic-person"); }
+		if (K == TEXT("Case.Rites") || K == TEXT("Case.Household") || K == TEXT("Case.Disaster")) { return TEXT("ic-grave"); }
+		if (K == TEXT("Case.Justice") || K == TEXT("Case.Audit")) { return TEXT("ic-chain"); }
+		return TEXT("ic-crown");
+	}
+
+	FText IgnoreLine(const FDocCase& Case, bool& bBad)
+	{
+		const XWCases::FIgnoreOutcome O = XWCases::GetIgnoreOutcome(Case);
+		bBad = O.bBad;
+		const FString Key = FString(TEXT("UI.Court.Ignore.")) + (O.Ask.IsNone() ? FString(TEXT("Ask.Inform")) : O.Ask.ToString());
+		return XWTheme::Fmt(*Key, TEXT("Who"), AuthorName(Case));
+	}
+
+	void Book(TArray<const FDocCase*>& Out)
+	{
+		Out.Reset();
+		if (const FXWWorld* W = World()) { XWCases::GetBook(*W, YogCiv(), Out); }
+	}
+
+	FText NextStars(bool& bAnyEmpty)
+	{
+		bAnyEmpty = false;
+		const FXWWorld* W = World();
+		const FCivilization* C = W ? W->GetEntities().FindCivilization(YogCiv()) : nullptr;
+		if (!C) { return FText::GetEmpty(); }
+		const FYields PerTurn = W->ComputeCivilizationYields(YogCiv());
+		FString Lines;
+		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
+		{
+			const EProgressTree Tree = (EProgressTree)T;
+			const FName Cur = C->Progress.GetCurrentResearch(Tree);
+			const FProgressNode* N = Cur.IsNone() ? nullptr : W->GetTrees().FindNode(Cur);
+			const FText TreeName = XWText::Get(Tree == EProgressTree::Technology ? TEXT("UI.Court.TreeTech") : TEXT("UI.Court.TreeCivic"));
+			FText Line;
+			if (!N)
+			{
+				bAnyEmpty = true;
+				Line = XWTheme::Fmt(TEXT("UI.Court.StarNone"), TEXT("Tree"), TreeName);
+			}
+			else
+			{
+				const float Fuel = PerTurn.Get(Tree == EProgressTree::Technology ? EYieldType::Science : EYieldType::Culture);
+				const float Left = FMath::Max(0.0f, N->Cost - C->Progress.GetInvested(N->Id));
+				Line = Fuel > 0.0f
+					? XWTheme::Fmt(TEXT("UI.Court.StarYears"), TEXT("Tree"), TreeName, TEXT("Star"), FText::FromString(N->DisplayName), TEXT("Years"), XWText::Int(FMath::Max(1, FMath::CeilToInt(Left / Fuel))))
+					: XWTheme::Fmt(TEXT("UI.Court.StarStuck"), TEXT("Tree"), TreeName, TEXT("Star"), FText::FromString(N->DisplayName));
+			}
+			Lines += (Lines.IsEmpty() ? TEXT("") : TEXT("\n")) + Line.ToString();
+		}
+		return FText::FromString(Lines);
+	}
+
+	void OpenStarChart()
+	{
+		UWorld* W = GWorld;
+		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->OpenStarChartForDev(); }
+	}
+}
