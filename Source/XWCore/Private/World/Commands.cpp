@@ -1346,7 +1346,7 @@ namespace
 					&& (XWPacts::ReadGoal(World, C, By, Goal) || XWPacts::PickGoal(World, By, C.TargetCiv, TArray<EWarGoalKind>(), Goal));   // 宣战定目标（2.0 落地 B8-7）：没给就按估价挑一个
 				if (bGoal && XWPacts::YieldsToGoal(World, By, C.TargetCiv))   // 对方打不过：看到目标就照给、不打（施压的「照办」并进来）
 				{
-					XWPacts::GiveGoal(World, Goal);
+					XWPacts::YieldGoal(World, Goal);   // 照给留痕：记怨、记编年史（用户 11-16 第 86 问甲）
 					return Ok();
 				}
 				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, By, C.TargetCiv, Order));

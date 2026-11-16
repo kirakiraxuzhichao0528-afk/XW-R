@@ -198,6 +198,8 @@ namespace XWPacts
 	XWCORE_API bool YieldsToGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target);
 	/** 照给：Giver 把目标交给 Receiver；Share < 1 时按战果折价（城、人、称臣、那一处折成估价 × Share 的金币） */
 	XWCORE_API void GiveGoal(FXWWorld& World, const FWarRecord& Goal, float Share = 1.0f);
+	/** 被施压照给（用户 11-16 第 86 问甲、第 88 问甲）：先 GiveGoal，再给照给方对施压方记一笔怨（`ForcedYield`，`Diplomacy.OpinionGoalYielded`），写编年史「被迫让步」；五种目标一样 */
+	XWCORE_API void YieldGoal(FXWWorld& World, const FWarRecord& Goal);
 	/** 宣战时记目标（开战那一下已经记了一场空的，这里把目标填进去） */
 	XWCORE_API void SetWarGoal(FXWWorld& World, const FWarRecord& Goal);
 	/** 目标已经在 By 手里（城占了、人关在 By 那里、神迹那一格是 By 的） */

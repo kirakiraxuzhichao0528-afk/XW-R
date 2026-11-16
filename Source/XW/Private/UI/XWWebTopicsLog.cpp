@@ -30,7 +30,8 @@ namespace XWWebLogTopicImpl
 	bool IsBattle(EChronicleKind Kind)
 	{
 		return Kind == EChronicleKind::WarDeclared || Kind == EChronicleKind::PeaceMade || Kind == EChronicleKind::CityCaptured
-			|| Kind == EChronicleKind::CityRazed || Kind == EChronicleKind::CityHeld || Kind == EChronicleKind::CivilizationFell;
+			|| Kind == EChronicleKind::CityRazed || Kind == EChronicleKind::CityHeld || Kind == EChronicleKind::CivilizationFell
+			|| Kind == EChronicleKind::GoalYielded;   // 被迫让步（第 86 问）
 	}
 }
 

@@ -206,6 +206,8 @@ struct FDiplomacyParams
 	float OpinionWarOnOthersSurprise = -9.0f;
 	float OpinionWarOnOthersHoly = -3.0f;
 	float OpinionCityTaken = -15.0f;
+	/** 关系值记账：被施压照给（实力不到宣战方的一半、不战照给目标；五种目标一样，攻下城的一半，用户 11-16 第 86 问甲） */
+	float OpinionGoalYielded = -7.5f;
 	/** 关系值记账：把我建的城解放还给我（玩家介入 A-1） */
 	float OpinionCityLiberated = 20.0f;
 	float OpinionPeaceMade = 10.0f;

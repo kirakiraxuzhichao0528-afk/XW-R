@@ -293,6 +293,7 @@ Diplomacy,OpinionWarOnOthersFormal,-6,关系值记账：对别国正式宣战，
 Diplomacy,OpinionWarOnOthersSurprise,-9,关系值记账：对别国突袭宣战
 Diplomacy,OpinionWarOnOthersHoly,-3,关系值记账：对别国宣圣战
 Diplomacy,OpinionCityTaken,-15,关系值记账：打下我一座城（叛离、迁徙让出的不算）
+Diplomacy,OpinionGoalYielded,-7.5,关系值记账：被施压照给（被宣战方实力不到一半、不战照给目标；五种目标一样；攻下城的一半；用户 11-16 第 86 问甲）
 Diplomacy,OpinionCityLiberated,20,关系值记账：把我建的城解放还给我（玩家介入 A-1，占位）
 Diplomacy,OpinionPeaceMade,10,关系值记账：和我议和（双方都记）
 Diplomacy,OpinionRetain,0.8853,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落（2.0 落地 B0：一回合一年，原 0.97，4 次方）

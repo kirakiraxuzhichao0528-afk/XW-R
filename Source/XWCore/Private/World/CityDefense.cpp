@@ -327,7 +327,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s liberated, returned to %s (from %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
 		return true;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s captured by %s (formerly %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s %s %s (formerly %s)"), *CityName, bConquest ? TEXT("captured by") : TEXT("ceded to"), To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));   // 交城、照给写 ceded to（第 86 问）
 
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::CityCaptured;

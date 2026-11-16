@@ -55,6 +55,12 @@ ChronicleText.BarrierLifted,第 {Turn} 年，犹格撤去了屏障（{Subject}�
 ChronicleText.YogMadness,第 {Turn} 年，{Subject}的理性跌破了理智线：两层屏障一齐撤去，世界归于虚无。
 ChronicleText.AzathothWakes,第 {Turn} 年，四位外神同时立在大地上，阿撒托斯醒了。
 ChronicleText.InstitutionFounded,第 {Turn} 年，「{Civ}」设立{Other}。
+ChronicleText.GoalYielded,第 {Turn} 年，「{Civ}」向「{Other}」宣战，提出要求；「{Other}」没有应战，答应了要求。
+ChronicleText.GoalYielded.0,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出城「{Subject}」；「{Other}」没有应战，答应了要求。
+ChronicleText.GoalYielded.1,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出 {Subject} 金币；「{Other}」没有应战，答应了要求。
+ChronicleText.GoalYielded.2,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出「{Subject}」；「{Other}」没有应战，答应了要求。
+ChronicleText.GoalYielded.3,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出圣地；「{Other}」没有应战，答应了要求。
+ChronicleText.GoalYielded.4,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求称臣；「{Other}」没有应战，答应了要求。
 ChronicleText.Unsealed,第 {Turn} 年，{Subject}身上的禁制解开了：别国出了一位准神，被救出的亚当也在世上。
 ChronicleText.OuterOmen,第 {Turn} 年，天上的光痕变了：{Subject}还有 {Count} 年就到。
 ChronicleText.OuterLanded,第 {Turn} 年，外神{Subject}落到了大地上。

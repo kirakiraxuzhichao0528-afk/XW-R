@@ -45,6 +45,7 @@ enum class EOpinionSource : uint8
 	HeldCaptives,    // 扣着我的人（囚，第一版落地 L7b）
 	Pillaged,        // 劫掠了我的城（L7b）
 	Massacred,       // 屠城（L7b）：原主记，认识攻方的国也记一笔
+	ForcedYield,     // 逼我让步：对我宣战、我实力不到一半不战照给了它的目标（用户 11-16 第 86 问甲、第 88 问甲）
 	Ultimate,        // 放了大招（2.0 落地 B8-14，世界构造第十四节）：全世界每一国对放的那一国记一笔大怨；记账在 B9
 
 	AtWar,           // 正在交战

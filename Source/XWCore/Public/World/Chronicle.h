@@ -99,6 +99,7 @@ enum class EChronicleKind : uint8
 	ShubExpeditionLost, // 远征莎布输了，去的人都死（B9-9）：同上
 	UltimateCast,      // 准神放了大招（B9-7）：Person、Civ、主角名 = 放的人、对方名 = 大招名、Tile、Count = 范围里几人
 	InstitutionFounded, // 立机构（2.0 落地 B7-2）：Civ、Id = 机构、对方名 = 机构名；Count 1 = 接替了旧机构，主角名 = 旧机构名
+	GoalYielded,       // 被迫让步（用户 11-16 第 86 问甲）：宣战方实力是我两倍以上，我不战照给它的目标；Civ 宣战方、OtherCiv 照给方、Count / Id = 目标种类、主角名 = 城名 / 金币数 / 人名
 
 	Num
 };

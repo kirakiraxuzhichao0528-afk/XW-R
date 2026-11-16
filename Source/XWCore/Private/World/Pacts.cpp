@@ -629,6 +629,27 @@ void GiveGoal(FXWWorld& World, const FWarRecord& G, float Share)
 	Note(World, Receiver, Giver, FName(*(FString(TEXT("WarGoal.")) + GetWarGoalKindId(Kind))), FMath::RoundToInt(Share * 100.0f));
 }
 
+void YieldGoal(FXWWorld& World, const FWarRecord& G)
+{
+	// 照给留痕（用户 11-16 第 86 问甲、第 88 问甲）：名字在照给之前快照
+	FChronicleEntry Entry;
+	Entry.Kind = EChronicleKind::GoalYielded;
+	Entry.Civ = G.By;
+	Entry.OtherCiv = G.Target;
+	Entry.Count = G.Kind;   // 按目标种类分句：ChronicleText.GoalYielded.<种类序号>
+	Entry.Id = FName(GetWarGoalKindId((EWarGoalKind)G.Kind));
+	Entry.City = G.City;
+	Entry.Person = G.Person;
+	Entry.Tile = G.Tile;
+	Entry.Amount = G.Amount;
+	if ((EWarGoalKind)G.Kind == EWarGoalKind::City) { if (const FCity* C = World.GetCities().Find(G.City)) { Entry.SubjectName = C->Name; } }
+	else if ((EWarGoalKind)G.Kind == EWarGoalKind::Gold) { Entry.SubjectName = FString::FromInt(FMath::RoundToInt(G.Amount)); }
+	else if ((EWarGoalKind)G.Kind == EWarGoalKind::Person) { if (const FPerson* P = World.GetEntities().FindPerson(G.Person)) { Entry.SubjectName = P->Name; } }
+	GiveGoal(World, G);
+	XWRelations::AddOpinion(World, G.Target, G.By, EOpinionSource::ForcedYield, World.DiplomacyParams.OpinionGoalYielded);
+	XWChronicle::Note(World, MoveTemp(Entry));
+}
+
 void SetWarGoal(FXWWorld& World, const FWarRecord& Goal)
 {
 	OpenWar(World, Goal.By, Goal.Target);
