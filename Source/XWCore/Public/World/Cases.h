@@ -110,4 +110,18 @@ namespace XWCases
 	/** 这卷不处理会怎样（结束临世的确认里写，C3 第 1 步）：取诉求里默认走向最坏的那一个；bBad = 对吾神不好（不算坏的：没事、负责人办、得出结论） */
 	struct FIgnoreOutcome { FName Ask; FName Default; bool bBad = false; };
 	XWCORE_API FIgnoreOutcome GetIgnoreOutcome(const FDocCase& Case);
+
+	/** 这一卷这样处理会怎样（C3 第 4 步「会怎样」，只读、照现有规则推，不改结算）：执行 · 人物 · 当地三句（空 = 这一项没有）；委派时逐本预演 */
+	struct FCasePreview
+	{
+		FString Exec;
+		FString People;
+		FString Local;
+		int32 Approves = 0;
+		int32 Rejects = 0;
+		int32 Holds = 0;
+		/** 会完成手上的神谕牌 */
+		bool bOracle = false;
+	};
+	XWCORE_API FCasePreview Preview(const FXWWorld& World, int32 Thread, FName Action, FPersonHandle Delegate = FPersonHandle());
 }

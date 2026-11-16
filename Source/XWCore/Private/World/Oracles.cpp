@@ -767,6 +767,27 @@ void OnCaseHandled(FXWWorld& World, FName Cause, FName Action)
 	});
 }
 
+bool WouldCompleteCase(const FXWWorld& World, FName Cause, FName Action)
+{
+	const FString A = Action.ToString(), C = Cause.ToString();
+	TArray<const FOracleCard*> Cards;
+	GetActiveCards(World, Cards);
+	for (const FOracleCard* Card : Cards)
+	{
+		TArray<const FOracleItemDef*> Items;
+		GetCardItems(World, *Card, Items);
+		for (const FOracleItemDef* I : Items)
+		{
+			for (const FString& D : I->Done)
+			{
+				FString Left, Right;
+				if (D.StartsWith(TEXT("Case:")) && D.RightChop(5).Split(TEXT("@"), &Left, &Right) && Right == A && (Left == TEXT("Any") || Left == C)) { return true; }
+			}
+		}
+	}
+	return false;
+}
+
 float GetDispleasure(const FXWWorld& World)
 {
 	const FGodHandle Yog = World.GetGods().FindPlayerGod();

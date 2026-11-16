@@ -500,6 +500,13 @@ const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
 	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && !ErrandIsOngoing(E) && (E.Leader == Person || E.Members.Contains(Person)); });
 }
 
+int32 CountActiveOf(const FXWWorld& World, FPersonHandle Person)
+{
+	int32 N = 0;
+	for (const FErrand& E : World.Errands.List) { if (E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person))) { ++N; } }
+	return N;
+}
+
 float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);

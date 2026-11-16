@@ -1149,3 +1149,17 @@ Memo.RivalPlea.Brief,有人勾引他的配偶，求王拆散
 Memo.AdmirerPlea.Brief,斗胆上书，只求见王一面
 Memo.MarriagePlea.Brief,别国遣使求和亲，许是不许
 Memo.Unrest.Brief,城里民心浮动，求王拨钱安抚
+# C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）
+Case.Preview.Approve.Exec,按奏章执行
+Case.Preview.Approve.ExecWith,按奏章执行，同时下达敕令「{Edict}」（不占敕令）
+Case.Preview.Approve.People,{Who}对吾神：感恩上升
+Case.Preview.Approve.Local,{City}：金币 +{Amount}
+Case.Preview.Reject.Exec,不予执行
+Case.Preview.Reject.People,{Who}：驳得有理不失恩，驳得没理好感与尊敬下降
+Case.Preview.Ignore.Exec,临世结束照诉求走：{Line}
+Case.Preview.Delegate.Exec,委派{Who}：不占敕令；他会批准 {A} 份、驳回 {R} 份
+Case.Preview.Delegate.Hidden,其中 {N} 份会被压下，吾神将看不到
+Case.Preview.Inspect.Exec,派人去查，查明前不走默认走向，下次临世裁决
+Case.Preview.Inspect.People,占 1 道敕令
+Case.Preview.Draft.Exec,律典庭当场拟一组敕令，递进这一卷
+Case.Preview.Amend.Exec,照一本的提议改了再下（谕令单在第 6 步做）

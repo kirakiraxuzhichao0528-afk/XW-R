@@ -1635,15 +1635,15 @@ CaseAsks.Ask.Credit.Name,功績の申告
 CaseAsks.Ask.SelfGuard.Name,保身
 CaseAsks.Ask.Probe.Name,探り
 # 案件の処理（2.0 落地 C1-5）
-CaseActions.Act.ApproveAll.Name,一括裁可
-CaseActions.Act.Approve.Name,許可
-CaseActions.Act.Reject.Name,却下
-CaseActions.Act.Shelve.Name,保留
-CaseActions.Act.Delegate.Name,委任
-CaseActions.Act.Ignore.Name,放置
-CaseActions.Act.Amend.Name,改める
-CaseActions.Act.Inspect.Name,調べさせる
-CaseActions.Act.Draft.Name,起草させる
+CaseActions.Act.ApproveAll.Name,全部批准
+CaseActions.Act.Approve.Name,批准
+CaseActions.Act.Reject.Name,驳回
+CaseActions.Act.Shelve.Name,搁置
+CaseActions.Act.Delegate.Name,委派神官
+CaseActions.Act.Ignore.Name,不予处理
+CaseActions.Act.Amend.Name,修改后批准
+CaseActions.Act.Inspect.Name,调查核实
+CaseActions.Act.Draft.Name,律典庭拟案
 CaseDramas.Drama.Succession.Name,襲爵争い
 CaseDramas.Drama.Overmighty.Name,尾大掉わず
 CaseDramas.Drama.Arrears.Name,未払いの恨み

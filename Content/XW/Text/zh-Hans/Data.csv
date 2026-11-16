@@ -1902,15 +1902,15 @@ CaseAsks.Ask.Credit.Name,邀功
 CaseAsks.Ask.SelfGuard.Name,自保
 CaseAsks.Ask.Probe.Name,试探
 # 处理案（2.0 落地 C1-5）
-CaseActions.Act.ApproveAll.Name,一并批准
-CaseActions.Act.Approve.Name,准
-CaseActions.Act.Reject.Name,驳
+CaseActions.Act.ApproveAll.Name,全部批准
+CaseActions.Act.Approve.Name,批准
+CaseActions.Act.Reject.Name,驳回
 CaseActions.Act.Shelve.Name,搁置
-CaseActions.Act.Delegate.Name,交办
-CaseActions.Act.Ignore.Name,不理
-CaseActions.Act.Amend.Name,改
-CaseActions.Act.Inspect.Name,令查
-CaseActions.Act.Draft.Name,令拟案
+CaseActions.Act.Delegate.Name,委派神官
+CaseActions.Act.Ignore.Name,不予处理
+CaseActions.Act.Amend.Name,修改后批准
+CaseActions.Act.Inspect.Name,调查核实
+CaseActions.Act.Draft.Name,律典庭拟案
 CaseDramas.Drama.Succession.Name,袭爵之争
 CaseDramas.Drama.Overmighty.Name,尾大不掉
 CaseDramas.Drama.Arrears.Name,欠俸成怨

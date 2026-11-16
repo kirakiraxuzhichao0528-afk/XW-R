@@ -618,6 +618,62 @@ FIgnoreOutcome GetIgnoreOutcome(const FDocCase& Case)
 	return Out;
 }
 
+FCasePreview Preview(const FXWWorld& World, int32 Thread, FName Action, FPersonHandle Delegate)
+{
+	FCasePreview P;
+	const FDocCase* C = XWDocs::FindCase(World, Thread);
+	if (!C) { return P; }
+	const FMemorial* First = C->Memorials.Num() > 0 ? XWMemorials::Find(World, C->Memorials[0]) : nullptr;
+	const FText Who = First ? FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(First->Author))) : FText::GetEmpty();
+	const FMemorial* Prop = nullptr;
+	for (int32 Id : C->Memorials) { const FMemorial* M = XWMemorials::Find(World, Id); if (M && M->Proposal.Verb != ECommandVerb::Num) { Prop = M; break; } }
+	const FString A = Action.ToString();
+	if (A == TEXT("Act.Approve") || A == TEXT("Act.ApproveAll"))
+	{
+		FString Edict;
+		if (Prop) { Edict = XWText::Str(*(TEXT("Edicts.") + (Prop->Proposal.Id.IsNone() ? FString() : Prop->Proposal.Id.ToString()) + TEXT(".Name"))); }
+		P.Exec = Prop && !Prop->Proposal.Id.IsNone() ? XWText::Fmt(TEXT("Case.Preview.Approve.ExecWith"), TEXT("Edict"), FText::FromString(Edict)) : XWText::Str(TEXT("Case.Preview.Approve.Exec"));
+		P.People = XWText::Fmt(TEXT("Case.Preview.Approve.People"), TEXT("Who"), Who);
+		if (Prop && Prop->Proposal.Amount > 0.0f && Prop->Proposal.TargetCity.IsSet())   // 钱照写（U3：数只写钱）
+		{
+			P.Local = XWText::Fmt(TEXT("Case.Preview.Approve.Local"), TEXT("City"), FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(Prop->Proposal.TargetCity))), TEXT("Amount"), XWText::Int(FMath::RoundToInt(Prop->Proposal.Amount)));
+		}
+	}
+	else if (A == TEXT("Act.Reject"))
+	{
+		P.Exec = XWText::Str(TEXT("Case.Preview.Reject.Exec"));
+		P.People = XWText::Fmt(TEXT("Case.Preview.Reject.People"), TEXT("Who"), Who);
+	}
+	else if (A == TEXT("Act.Shelve") || A == TEXT("Act.Ignore"))   // 4-1 甲：搁置与不予处理一样，临世结束照诉求走
+	{
+		const FIgnoreOutcome O = GetIgnoreOutcome(*C);
+		const FString Key = FString(TEXT("UI.Court.Ignore.")) + (O.Ask.IsNone() ? FString(TEXT("Ask.Inform")) : O.Ask.ToString());
+		P.Exec = XWText::Fmt(TEXT("Case.Preview.Ignore.Exec"), TEXT("Line"), FText::FromString(XWText::Fmt(*Key, TEXT("Who"), Who)));
+	}
+	else if (A == TEXT("Act.Delegate"))   // 4-2 甲：照规则逐本预演
+	{
+		for (int32 Id : C->Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (!M || !Delegate.IsSet()) { continue; }
+			const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, true);
+			if (V == EMemorialVerdict::Approve || V == EMemorialVerdict::Amend) { ++P.Approves; } else if (V == EMemorialVerdict::Reject) { ++P.Rejects; } else { ++P.Holds; }
+		}
+		const FText D = Delegate.IsSet() ? FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(Delegate))) : FText::GetEmpty();
+		P.Exec = XWText::Fmt(TEXT("Case.Preview.Delegate.Exec"), TEXT("Who"), D, TEXT("A"), XWText::Int(P.Approves), TEXT("R"), XWText::Int(P.Rejects));
+		if (P.Holds > 0) { P.People = XWText::Fmt(TEXT("Case.Preview.Delegate.Hidden"), TEXT("N"), XWText::Int(P.Holds)); }
+	}
+	else if (A == TEXT("Act.Inspect"))
+	{
+		P.Exec = XWText::Str(TEXT("Case.Preview.Inspect.Exec"));
+		P.People = XWText::Str(TEXT("Case.Preview.Inspect.People"));
+	}
+	else if (A == TEXT("Act.Draft")) { P.Exec = XWText::Str(TEXT("Case.Preview.Draft.Exec")); }
+	else if (A == TEXT("Act.Amend")) { P.Exec = XWText::Str(TEXT("Case.Preview.Amend.Exec")); }
+	P.bOracle = First && XWOracles::WouldCompleteCase(World, First->Cause, Action);   // 4-4 甲
+	return P;
+}
+
 void NoteDelegated(FXWWorld& World, int32 Thread, FPersonHandle Delegate)
 {
 	const FDocCase* C = XWDocs::FindCase(World, Thread);
