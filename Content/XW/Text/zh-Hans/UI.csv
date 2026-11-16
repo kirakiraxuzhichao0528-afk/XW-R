@@ -20,7 +20,16 @@ UI.Board.Sec.Bar,条与对比条
 UI.Board.Sec.Quote,引文
 UI.Board.Sec.Tip,悬停与名词
 UI.Board.Sec.Seal,印、奖章与角花
-UI.Board.Sec.Court,临世外壳的部件
+UI.Board.CourtPage,第二页：C3 各步新加的部件
+UI.Board.Sec.CourtBar,段进度与次数菱形（第 1 步）
+UI.Board.Sec.CourtHub,入口行（第 1 步）
+UI.Board.Sec.CourtRack,祈愿栏（第 1 步）
+UI.Board.Sec.CourtButtons,角上的小钮与折尾缎带钮（第 1 步）
+UI.Board.Court.BarsNow,走到第二段
+UI.Board.Court.BarsDone,固定的几段走完
+UI.Board.Court.PipsSome,用了一次
+UI.Board.Court.PipsNone,用完了
+UI.Board.Court.HubWhy,需要：设立黯影圣典
 UI.Board.Color.Ink,墨
 UI.Board.Color.Ink2,深底
 UI.Board.Color.Panel,面板

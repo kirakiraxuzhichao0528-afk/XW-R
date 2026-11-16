@@ -152,7 +152,7 @@ namespace XWC3CourtDialogs
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("menu/listen"), Red), Card ? XWText::Get(bDone ? TEXT("UI.Court.Done") : TEXT("UI.Court.NotDone")) : FText::FromString(TEXT("-")), bDone ? Gold : Bad, XWText::Get(TEXT("UI.Court.LastOracle")))]
 					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("icon/g-docs"), Cream), XWText::Int(Book.Num()), Cream, XWText::Get(TEXT("UI.Court.Petitions")))]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("seal/wax"), FLinearColor::White), XWText::Int(Urgent), Bad, XWText::Get(TEXT("UI.Court.Urgent")))]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("seal/wax"), FLinearColor::White), XWText::Int(Urgent), Urgent > 0 ? Bad : Cream, XWText::Get(TEXT("UI.Court.Urgent")))]
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f, 0.f, 0.f)
 				[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Enter"))).OnClicked(FSimpleDelegate::CreateLambda(Enter))]
@@ -211,7 +211,7 @@ namespace XWC3CourtDialogs
 								+ SVerticalBox::Slot().AutoHeight()[Label(XWC3Court::KindName(C), Kai(ESize::XL, true), Cream)]
 								+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWC3Court::WhoAsks(C), Sans(ESize::XS), Dim)]
 							]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 18.f, 0.f)[Label(FText::FromString(TEXT("->")), Sans(ESize::B), Dim)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 18.f, 0.f)[Label(FText::FromString(TEXT("\u2192")), Sans(ESize::B), Dim)]
 							+ SHorizontalBox::Slot().FillWidth(0.58f).VAlign(VAlign_Center)[Label(Result, Sans(ESize::B), bBad ? Bad : Gold, true)]
 						]
 					]

@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 新界面的开发命令（规格-00-样式板 第一节）：XW.UI.Board 打开样式板；XW.UI.Show <名> 直接打开一张界面。
+// C3 新界面的开发命令（规格-00-样式板 第一节）：XW.UI.Board 打开样式板（XW.UI.Board Court 第二页）；XW.UI.Show <名> 直接打开一张界面。
 // 这一步只认 Board，以后每步加一张。
 
 #include "UI/C3/SXWLayerHost.h"
@@ -26,6 +26,12 @@ namespace XWC3Commands
 			Host->Push(SXWLayerHost::ELayer::Page, SNew(SXWStyleBoard));
 			return true;
 		}
+		if (Name.Equals(TEXT("BoardCourt"), ESearchCase::IgnoreCase))   // 样式板第二页：C3 各步新加的部件
+		{
+			Host->ClearAll();
+			Host->Push(SXWLayerHost::ELayer::Page, SNew(SXWStyleBoard).bCourtPage(true));
+			return true;
+		}
 		if (Name.Equals(TEXT("BoardMenu"), ESearchCase::IgnoreCase))   // 在样式板的「卡丽丝」上出右键菜单（截图核对用）
 		{
 			Host->ShowMenuAtDesign(SXWStyleBoard::MakeMenu(), FVector2D(240.0, 656.0));
@@ -48,7 +54,7 @@ namespace XWC3Commands
 
 	void BoardCmd(const TArray<FString>& Args)
 	{
-		ShowScreen(TEXT("Board"));
+		ShowScreen(Args.Num() > 0 && Args[0].Equals(TEXT("Court"), ESearchCase::IgnoreCase) ? TEXT("BoardCourt") : TEXT("Board"));
 		UE_LOG(LogTemp, Display, TEXT("[XW.UI] style board opened (Esc closes the top layer; XW.UI.Show Close removes the C3 layer)"));
 	}
 
@@ -56,12 +62,12 @@ namespace XWC3Commands
 	{
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
-	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board"),
+	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

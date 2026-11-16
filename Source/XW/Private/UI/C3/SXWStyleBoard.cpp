@@ -68,6 +68,18 @@ void SXWStyleBoard::Construct(const FArguments& InArgs)
 {
 	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
 
+	if (InArgs._bCourtPage)
+	{
+		ChildSlot
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0d, 0x0a, 0x0f))).Padding(0.f)
+			[
+				MakeCourtPage()
+			]
+		];
+		return;
+	}
+
 	TSharedRef<SVerticalBox> Page = SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[MakeTopRow()]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
@@ -338,20 +350,26 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnC()
 			Row({ Picture(TEXT("seal/wax"), 40.f), Picture(TEXT("seal/waxdoor"), 40.f), Picture(TEXT("seal/medal"), 48.f), Picture(TEXT("seal/medring"), 44.f),
 				Picture(TEXT("seal/medred"), 44.f), Picture(TEXT("seal/medgod"), 44.f), Picture(TEXT("seal/medlock"), 44.f), Picture(TEXT("seal/mednext"), 44.f),
 				Picture(TEXT("deco/orn"), 40.f), Picture(TEXT("deco/scroll"), 40.f) }, 8.f)
-		]
-		// C3 第 1 步补的部件（规格-01 第七节）：段进度、次数菱形、祈愿栏、入口行、角上的小钮、折尾缎带钮
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)[Section(TEXT("Sec.Court"))]
-		+ SVerticalBox::Slot().AutoHeight()[MakeCourtCell()];
+		];
 }
 
-TSharedRef<SWidget> SXWStyleBoard::MakeCourtCell()
+TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 {
 	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
 
 	auto NoTip = [](int32) { return FTipContent(); };
+	auto Caption = [](const TCHAR* Key) { return Label(T(Key), Sans(ESize::S), Dim); };
+	auto Item = [&Caption](const TCHAR* Key, const TSharedRef<SWidget>& W)
+	{
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[W]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Caption(Key)];
+	};
+
+	// 祈愿栏：三份，第一份急的压红火漆
 	TSharedRef<SRack> Rack = SNew(SRack);
 	TArray<FRackToken> Tokens;
-	for (const TCHAR* Icon : { TEXT("ic-shield"), TEXT("ic-person"), TEXT("ic-crown") })
+	for (const TCHAR* Icon : { TEXT("ic-shield"), TEXT("ic-person"), TEXT("ic-crown"), TEXT("ic-grave"), TEXT("ic-chain") })
 	{
 		FRackToken R;
 		R.Icon = Icon;
@@ -359,32 +377,83 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtCell()
 		Tokens.Add(R);
 	}
 	Rack->SetTokens(Tokens);
-	auto HubKey = [](const TCHAR* Field) { return XWText::Get(*(FString(TEXT("UI.Court.Hub.Seg.Docs.")) + Field)); };
+	auto Hub = [](const TCHAR* Seg, const TCHAR* Field) { return XWText::Get(*FString::Printf(TEXT("UI.Court.Hub.%s.%s"), Seg, Field)); };
 
-	return SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(78.f)[Rack]]
-		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(14.f, 0.f, 0.f, 0.f)
+	TSharedRef<SWidget> Left = SNew(SVerticalBox)
+		// 段进度与次数菱形
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.CourtBar"))]
+		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
+			Row({ Item(TEXT("Court.BarsNow"), SegmentBars(3, 1, XWText::Get(TEXT("UI.Court.Seg.Seg.Memorials")), NoTip)),
+				Item(TEXT("Court.BarsDone"), SegmentBars(3, 3, XWTheme::Fmt(TEXT("UI.Court.FixedDone"), TEXT("Last"), XWText::Get(TEXT("UI.Court.Seg.Seg.Council"))), NoTip)) }, 40.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)
+		[
+			Row({ Item(TEXT("Court.PipsSome"), Pips(XWText::Get(TEXT("UI.Court.Edicts")), 3, 1, NoTip)),
+				Item(TEXT("Court.PipsNone"), Pips(XWText::Get(TEXT("UI.Court.Summons")), 2, 2, NoTip)) }, 40.f)
+		]
+		// 入口行：选中、平常、做不了
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.CourtHub"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SBox).WidthOverride(462.f)
 			[
-				Row({ SegmentBars(3, 1, XWText::Get(TEXT("UI.Court.Seg.Seg.Memorials")), NoTip),
-					Pips(XWText::Get(TEXT("UI.Court.Edicts")), 3, 1, NoTip),
-					Pips(XWText::Get(TEXT("UI.Court.Summons")), 2, 0, NoTip) }, 16.f)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
-			[
-				SNew(SBox).WidthOverride(400.f)
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
 				[
-					SNew(SHubRow).Icon(TEXT("g-docs")).Name(HubKey(TEXT("Name"))).Desc(HubKey(TEXT("Desc")))
+					SNew(SHubRow).Icon(TEXT("g-docs")).Name(Hub(TEXT("Seg.Docs"), TEXT("Name"))).Desc(Hub(TEXT("Seg.Docs"), TEXT("Desc")))
 					.Count(FText::AsNumber(5)).Unit(XWText::Get(TEXT("UI.Court.Copies"))).bSelected(true)
 				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)
+				[
+					SNew(SHubRow).Icon(TEXT("g-summon")).Name(Hub(TEXT("Seg.Summons"), TEXT("Name"))).Desc(Hub(TEXT("Seg.Summons"), TEXT("Desc")))
+					.Prefix(XWText::Get(TEXT("UI.Court.Left"))).Count(FText::AsNumber(2)).Unit(XWText::Get(TEXT("UI.Court.Times"))).bSelected(false)
+				]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SHubRow).Icon(TEXT("g-secret")).Name(Hub(TEXT("Seg.SecretOrder"), TEXT("Name"))).Desc(Hub(TEXT("Seg.SecretOrder"), TEXT("Desc")))
+					.bEnabled(false).Why(T(TEXT("Court.HubWhy"))).bSelected(false)
+				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+		];
+
+	TSharedRef<SWidget> Right = SNew(SVerticalBox)
+		// 祈愿栏
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.CourtRack"))]
+		+ SVerticalBox::Slot().AutoHeight()[Row({ SNew(SBox).WidthOverride(78.f)[Rack] }, 0.f)]
+		// 角上的小钮与折尾缎带钮
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.CourtButtons"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ SmallButton(TEXT("menu/locate"), XWText::Get(TEXT("UI.Court.Map")), FText::GetEmpty(), true, FSimpleDelegate()),
+				SmallButton(TEXT("icon/g-docs"), XWText::Get(TEXT("UI.Court.Edict")), XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(3)), false, FSimpleDelegate()) }, 12.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
+		[
+			Row({ SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Continue"))),
+				SNew(SButtonC3).Kind(EButton::FoldDark).Text(XWText::Get(TEXT("UI.Court.MapFirst"))) }, 16.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
+		[
+			SNew(SBox).WidthOverride(466.f)
 			[
-				Row({ SmallButton(TEXT("menu/locate"), XWText::Get(TEXT("UI.Court.Map")), FText::GetEmpty(), true, FSimpleDelegate()),
-					SNew(SButtonC3).Kind(EButton::FoldMain).Width(220.f).Text(XWText::Get(TEXT("UI.Court.Continue"))) }, 12.f)
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SButtonC3).Kind(EButton::Main).Width(466.f).TextShift(70.f).Text(XWText::Get(TEXT("UI.Court.End")))]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 22.f, 0.f))
+				[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(3)), Sans(ESize::XS), Cream)]]
 			]
+		];
+
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(22.f, 14.f, 22.f, 0.f)
+		[
+			Row({ Label(T(TEXT("Title")), Kai(ESize::XL, true), Dim), Label(T(TEXT("CourtPage")), Kai(ESize::XL, true), Gold) }, 14.f)
+		]
+		+ SVerticalBox::Slot().FillHeight(1.f).Padding(22.f, 18.f, 22.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 60.f, 0.f)[Left]
+			+ SHorizontalBox::Slot().AutoWidth()[Right]
 		];
 }
 
