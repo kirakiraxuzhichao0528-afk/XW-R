@@ -9,7 +9,7 @@ GreatBath,Path.Deep,180,Hex3,,Floodplains,,,Housing 3 ; Serenity 1 ; TileYield.D
 GreatLighthouse,Path.Deep,300,Hex3,,,,Sea ; NearBuilding:Dock,Yield.Gold 16 ; TradeRouteCapacity 1
 StatueOfLiberty,Path.Deep,450,Hex3,,,,Sea ; NearBuilding:Dock,IdentityPerYear 2 | >Civ ; LoyaltyTarget 10
 Etemenanki,Path.Ember,180,Hex3,,Floodplains | Marsh,,,TileYield.Production 4 | Feature:Marsh ; TileYield.Science 4 | Feature:Marsh ; TileYield.Production 4 | Feature:Floodplains ; TileYield.Science 4 | Feature:Floodplains
-TerracottaArmy,Path.Ember,300,Hex3,Grassland | Plains,,Flat,NearBuilding:Military,FirstBattleDamagePct 10 ; Yield.Production 8
+TerracottaArmy,Path.Ember,300,Hex3,,,,NearBuilding:Military,FirstBattleDamagePct 10 ; Yield.Production 8
 RuhrValley,Path.Ember,450,Hex3,,,,River ; NearBuilding:Smithing,YieldPct.Production 20 ; TileYield.Production 4 | Improvement:Mine
 HangingGardens,Path.Scale,180,Hex3,,,,River,Housing 2 ; GrowthFoodPct -10 | >Civ
 ChichenItza,Path.Scale,300,Hex3,,,,,TileYield.Culture 8 | Feature:Rainforest ; TileYield.Production 4 | Feature:Rainforest
