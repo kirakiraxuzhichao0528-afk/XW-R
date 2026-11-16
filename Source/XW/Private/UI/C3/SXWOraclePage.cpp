@@ -331,9 +331,9 @@ namespace XWC3OracleImpl
 			];
 			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 36.f, 24.f))
 			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Oracle.Confirm"))).OnClicked(FSimpleDelegate::CreateStatic(&Confirm))];
-			for (int32 I = 0; I < Faces.Num(); ++I)   // 花色的提示，画在最上面；样张在 (960, 628)，居中的槽位左边距整个算偏移：960 - (1600 - 320) / 2 = 320
+			for (int32 I = 0; I < Faces.Num(); ++I)   // 花色的提示，画在最上面：左边 x 960（居中的槽位左边距整个算偏移：960 - (1600 - 320) / 2 = 320），底边对齐花色那一排，避开下面的钮（主会话 11-17）
 			{
-				O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(320.f, 628.f, 0.f, 0.f))
+				O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(320.f, 0.f, 0.f, 200.f))   // 底边对齐花色那一排（y 700），不压下面的钮
 				[
 					SNew(SBox).Visibility_Lambda([I]() { return HoverSuit() == I ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 					[SuitTip(*Card, Faces[I])]
