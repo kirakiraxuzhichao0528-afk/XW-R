@@ -186,6 +186,8 @@ namespace XWOracles
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
 	/** 这样处理一卷（事由 Cause，处理 Action）会不会完成手上的牌（只读，界面「会怎样」的神谕一行；C3 第 4 步） */
 	XWCORE_API bool WouldCompleteCase(const FXWWorld& World, FName Cause, FName Action);
+	/** 这道敕令会完成手上牌的哪一项（只读，谕令单「神谕」一块；照记完成的同一判法，含「@细目」；不会返回空） */
+	XWCORE_API const FOracleItemDef* WouldCompleteEdict(const FXWWorld& World, FName EdictId, FName Detail);
 	/** 在临世的这一段做了决定（内容审核第 3 批）：临世里下了敕令、群聊工作台定下来或问过大家时由临世、工作台往下调 */
 	XWCORE_API void OnSegmentDone(FXWWorld& World, FName Segment);
 	/** 上一张结算了的牌（这一次临世开时结算的那张）；没有返回 false（C3 第 2 步） */

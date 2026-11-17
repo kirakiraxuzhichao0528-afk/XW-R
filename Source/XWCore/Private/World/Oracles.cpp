@@ -554,6 +554,18 @@ namespace
 		}
 	}
 
+	/** 「Edict:<手法>[@细目]」对不对得上这道敕令（记完成与谕令单预判共用） */
+	bool EdictMatches(const FString& D, FName EdictId, FName Detail)
+	{
+		const FString Edict = TEXT("Edict:") + EdictId.ToString();
+		if (D == Edict) { return true; }
+		if (!D.StartsWith(Edict + TEXT("@"))) { return false; }
+		const FString Want = D.RightChop(Edict.Len() + 1);   // 「@限定」照事件的细目比（内容审核第 3 批，用户 11-12 定甲）
+		const FString Det = Detail.ToString();
+		if (Want == TEXT("Extort")) { return Det == TEXT("Gold") || Det == TEXT("Person") || Det == TEXT("Vassal"); }   // 以战相胁：钱、交人、称臣
+		return !Detail.IsNone() && Want == Det;
+	}
+
 	void OnOracleEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Civ != XWYogStart::FindYogCivilization(World)) { return; }
@@ -562,16 +574,8 @@ namespace
 		{
 		case EWorldEventKind::EdictIssued:
 		{
-			const FString Edict = TEXT("Edict:") + Event.Id.ToString();
-			const FString Detail = Event.Detail.ToString();
-			TryFulfil(World, [&Edict, &Detail, &Event](const FString& D)
-			{
-				if (D == Edict) { return true; }
-				if (!D.StartsWith(Edict + TEXT("@"))) { return false; }
-				const FString Want = D.RightChop(Edict.Len() + 1);   // 「@限定」照事件的细目比（内容审核第 3 批，用户 11-12 定甲）
-				if (Want == TEXT("Extort")) { return Detail == TEXT("Gold") || Detail == TEXT("Person") || Detail == TEXT("Vassal"); }   // 以战相胁：钱、交人、称臣
-				return !Event.Detail.IsNone() && Want == Detail;
-			});
+			const FName Id = Event.Id, Detail = Event.Detail;
+			TryFulfil(World, [Id, Detail](const FString& D) { return EdictMatches(D, Id, Detail); });
 			return;
 		}
 		case EWorldEventKind::AdamFreed:     Key = TEXT("World:AdamFreed"); break;
@@ -765,6 +769,19 @@ void OnCaseHandled(FXWWorld& World, FName Cause, FName Action)
 		if (!D.RightChop(5).Split(TEXT("@"), &Left, &Right)) { return false; }
 		return Right == A && (Left == TEXT("Any") || Left == C);
 	});
+}
+
+const FOracleItemDef* WouldCompleteEdict(const FXWWorld& World, FName EdictId, FName Detail)
+{
+	TArray<const FOracleCard*> Cards;
+	GetActiveCards(World, Cards);
+	for (const FOracleCard* Card : Cards)
+	{
+		TArray<const FOracleItemDef*> Items;
+		GetCardItems(World, *Card, Items);
+		for (const FOracleItemDef* I : Items) { for (const FString& D : I->Done) { if (EdictMatches(D, EdictId, Detail)) { return I; } } }
+	}
+	return nullptr;
 }
 
 bool WouldCompleteCase(const FXWWorld& World, FName Cause, FName Action)

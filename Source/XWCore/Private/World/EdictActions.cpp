@@ -1948,3 +1948,58 @@ void TickTurn(FXWWorld& World)
 }
 
 } // namespace XWEdicts
+
+namespace XWEdicts
+{
+
+FName GetDetail(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command)
+{
+	return DetailOf(World, Def, Command);
+}
+
+void GetCandidates(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictCandidate>& Out)
+{
+	Out.Reset();
+	const FPersonHandle King = World.GetRulerOf(Civ);
+	const FErrandKindDef* Kind = XWErrands::FindKind(Def.PlanKind.IsNone() ? Def.ErrandKind : Def.PlanKind);
+	const TArray<EAttribute> Attrs = Kind && Kind->Attributes.Num() > 0 ? Kind->Attributes : TArray<EAttribute>{ EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
+	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+	{
+		if (P.Civilization != Civ || P.bProtagonist || P.bGranted || P.IsMonster() || !P.IsStanding() || !XWLifeStage::IsAdult(P) || H == King) { return; }
+		FEdictCandidate C;
+		C.Person = H;
+		float Sum = 0.0f;
+		for (EAttribute A : Attrs) { Sum += P.GetEffectiveAttribute(A); }
+		C.Attr = Sum / Attrs.Num();
+		C.Grace = XWAuthority::GetRegard(World, H, King).Grace;
+		C.Score = C.Grace + C.Attr;
+		C.Busy = XWErrands::CountActiveOf(World, H);
+		Out.Add(C);
+	});
+	Out.StableSort([](const FEdictCandidate& A, const FEdictCandidate& B) { return (A.Busy > 0) != (B.Busy > 0) ? A.Busy == 0 : A.Score > B.Score; });
+}
+
+FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Command)
+{
+	FEdictEstimate E;
+	const FEdictDef* Def = Command.Id.IsNone() ? FindByVerb(Command.Verb) : Find(Command.Id);
+	if (!Def) { return E; }
+	E.bInstant = Def->Settle == EEdictSettle::Instant;
+	if (!E.bInstant)
+	{
+		const FErrandKindDef* Kind = XWErrands::FindKind(Def->PlanKind.IsNone() ? Def->ErrandKind : Def->PlanKind);
+		E.Turns = Command.Deadline > 0 ? Command.Deadline : (Kind ? Kind->DefaultTurns : 0);
+	}
+	E.Amount = Command.Amount;
+	const float Need = FMath::Max(0.0f, Command.Amount) + Def->Gold;
+	if (Need > 0.0f)
+	{
+		E.GoldBefore = XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold);
+		E.GoldAfter = E.GoldBefore - Need;
+		E.Budget = E.GoldBefore >= Need * 1.5f ? FName(TEXT("Enough")) : E.GoldBefore >= Need ? FName(TEXT("Tight")) : FName(TEXT("Short"));
+	}
+	E.City = Command.TargetCity.IsSet() ? Command.TargetCity : Command.City;
+	return E;
+}
+
+} // namespace XWEdicts

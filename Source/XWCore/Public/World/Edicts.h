@@ -380,6 +380,36 @@ namespace XWEdicts
 	/** 这道令要不要过审（处死看对象的职位） */
 	XWCORE_API bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);
 
+	// --- 给谕令单读的（C3 第 6 步，只读，不改规则）---
+
+	/** 敕令的细目（任官是被换下的人那个官职、宣战是战争目标；神谕「@细目」照它比） */
+	XWCORE_API FName GetDetail(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);
+
+	/** 承办人候选一位：按（对王的恩 + 这类差事看的几维平均）排；Busy = 手上在办几件 */
+	struct FEdictCandidate
+	{
+		FPersonHandle Person;
+		float Score = 0.0f;
+		float Attr = 0.0f;
+		float Grace = 0.0f;
+		int32 Busy = 0;
+	};
+	/** 一道敕令的承办人候选（本国成年、站得住、不是主角也没神授的人），没差事的在前、各自按分数高到低；原网页 SuggestLeader 那一套搬进来，返回全部 */
+	XWCORE_API void GetCandidates(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictCandidate>& Out);
+
+	/** 一道敕令的预计（不开差事、不改世界）：立即生效还是差事、差事大约几回合；带钱的预算够不够（Enough · Tight · Short）与国库前后；立即拨给城的落点 */
+	struct FEdictEstimate
+	{
+		bool bInstant = true;
+		int32 Turns = 0;
+		FName Budget;
+		float GoldBefore = 0.0f;
+		float GoldAfter = 0.0f;
+		FCityHandle City;
+		float Amount = 0.0f;
+	};
+	XWCORE_API FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Command);
+
 	/**
 	 * 差遣外派（第一版落地 L8c6-1）：派人出城做外派工作的敕令（出征、建城、闯神迹、救人、探查、传教）。
 	 * 外派工作在规则兜底那一层，敕令只管关卡（精力、听令）：检查与执行交给那边登记的派人。
