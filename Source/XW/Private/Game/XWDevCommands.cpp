@@ -51,8 +51,17 @@
 #include "World/Sequence.h"
 #include "Entity/SequenceTable.h"
 #include "World/PlayerEvents.h"
-#include "UI/SXWBargainCard.h"
 #include "UI/XWMapHighlights.h"
+#include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWCityPage.h"
+#include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWDiplomacyPage.h"
+#include "UI/C3/SXWEdictSheet.h"
+#include "UI/C3/SXWEnding.h"
+#include "UI/C3/SXWOraclePage.h"
+#include "UI/C3/SXWRegimePanel.h"
+#include "UI/C3/XWC3Menus.h"
+#include "UI/C3/XWC3Stars.h"
 #include "Render/XWMapRenderer.h"
 #include "World/CivilizationBirth.h"
 #include "World/Experience.h"
@@ -2419,18 +2428,6 @@ namespace
 		XW_DEV_LOG(TEXT("Parent (%s): %s"), bFather ? TEXT("father") : TEXT("mother"), XWKin::SetParent(World, Child, Parent, bFather, TEXT("Dev")) ? TEXT("ok") : TEXT("refused"));
 	}
 
-	/** 讨价还价卡（1f-3）：打出这个人这回合的卡（标题、那句话、条件、答不答得了） */
-	void ObeyCard(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Obey.Card <person>")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		FXWBargainCardData D;
-		XWBargainCard::Build(World, ParsePerson(World, Args, 0), D);
-		if (!D.bValid) { XW_DEV_LOG(TEXT("No bargain this turn")); return; }
-		XW_DEV_LOG(TEXT("Bargain card: %s | %s | terms: %s | accept %s"), *D.Title, *D.Text, *FString::Join(D.Terms, TEXT(" / ")), D.bCanAccept ? TEXT("on") : *(TEXT("off: ") + D.AcceptReason));
-	}
-
 	void PersonHurt(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3072,93 +3069,54 @@ namespace
 			Yog.IsSet() ? TEXT("present") : TEXT("not yet (the whole map is visible before choosing the capital)"), Counts[0], Counts[1], Counts[2], Tiles);
 	}
 
-	/** 谈判桌（玩家介入 E-4d）：照桌子操作 */
-	void DealTableCmd(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		AXWDemoPlayerController* PC = GetPC(Mode);
-		if (!PC) { return; }
-		static const TMap<FString, int32> Codes = { { TEXT("give"), 0 }, { TEXT("want"), 1 }, { TEXT("takegive"), 2 }, { TEXT("takewant"), 3 }, { TEXT("submit"), 10 }, { TEXT("fair"), 11 },
-			{ TEXT("clear"), 12 }, { TEXT("accept"), 20 }, { TEXT("reject"), 21 }, { TEXT("edit"), 22 } };
-		if (Args.Num() >= 2 && Args[0] == TEXT("open")) { PC->OpenDealTable(ParseCiv(*Mode->GetSimWorldForDev(), Args, 1), Args.Num() >= 3 && Args[2] == TEXT("demand")); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("view")) { PC->OpenIncomingDeal(ParseCiv(*Mode->GetSimWorldForDev(), Args, 1)); }
-		else if (Args.Num() >= 1 && Codes.Contains(Args[0])) { PC->DealActionForDev(Codes[Args[0]], Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribeDealTableForDev());
-	}
-
-	/** 外交面板（玩家介入 E-4c）：照面板操作 */
+	/** 外交（C3 第 17 步）：开新外交页，带文明序号就选中那一国；wars = 战争页签 */
 	void DiploPanelCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		AXWDemoPlayerController* PC = GetPC(Mode);
-		if (!PC) { return; }
-		if (Args.Num() >= 2 && Args[0] == TEXT("open")) { PC->OpenDiploPanel(ParseCiv(*Mode->GetSimWorldForDev(), Args, 1)); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("click")) { PC->ClickDiploForDev(FCString::Atoi(*Args[1])); }
-		else if (Args.Num() >= 1 && Args[0] == TEXT("confirm")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribeDiploPanelForDev());
+		if (!Mode) { return; }
+		XWC3Diplomacy::ETab Tab = XWC3Diplomacy::ETab::Nations;
+		FCivilizationHandle Civ;
+		for (int32 I = 0; I < Args.Num(); ++I)
+		{
+			if (Args[I] == TEXT("wars")) { Tab = XWC3Diplomacy::ETab::Wars; }
+			else if (Args[I].IsNumeric()) { Civ = ParseCiv(*Mode->GetSimWorldForDev(), Args, I); }
+		}
+		XWC3Diplomacy::Open(Tab, Civ);
 	}
 
-	/** 政令面板（玩家介入 E-3b）：照面板操作 */
+	/** 敕令（C3 第 6 步）：开临世与谕令单完整版；regime = 开教廷面板（C3 第 14 步） */
 	void PolicyPanel(const TArray<FString>& Args)
 	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPolicyPanel(0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("memorials") ? 3 : 0); }   // 圣训、教会页与换政体 2026-11-08 删（D2）
-		else if (Args.Num() >= 1 && Args[0] == TEXT("confirm")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribePolicyPanelForDev());
+		if (!GetMode()) { return; }
+		if (Args.Num() >= 1 && Args[0] == TEXT("regime")) { XWC3Regime::Open(0); return; }
+		SXWCourtShell::Open(false);
+		XWC3Edict::OpenFull();
 	}
 
+	/** 神谕（C3 第 2 步）：开临世，停在神谕页（结算再看一遍） */
 	void Oracle(const TArray<FString>& Args)
 	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode) { return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCivilizationHandle Player = XWChronicle::FindPlayerCiv(World);
-		if (Args.Num() >= 1 && Player.IsSet())   // 发 <牌 Id> / 完成 / 到期：只对犹格文明
-		{
-			if (Args[0] == TEXT("open"))   // 打开献祭与神谕面板（D-6b）
-			{
-				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->OpenOraclePanel(); }
-			}
-			else if (Args[0] == TEXT("click") && Args.Num() >= 3)   // 点面板上第几行祭品的第几个按钮（从 0 数，D-6c 验收用）
-			{
-				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ClickOracleForDev(FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])); }
-			}
-			else if (Args[0] == TEXT("host") && Args.Num() >= 3)   // 第几行祭品选第几个主持者
-			{
-				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->PickOracleHostForDev(FCString::Atoi(*Args[1]), FCString::Atoi(*Args[2])); }
-			}
-			else if (Args[0] == TEXT("confirm"))   // 确认框开着时当作点了确认（献本国的人）
-			{
-				if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }
-			}
-			else if (Args[0] == TEXT("luxury") && Args.Num() >= 2)   // 勾 / 取消一种奇珍
-			{
-				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ToggleOracleLuxuryForDev(FName(*Args[1])); }
-			}
-		}
-		if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("Panel:\n%s"), *PC->DescribeOraclePanelForDev()); }   // D-6c
+		if (!GetMode()) { return; }
+		if (Args.Num() < 1 || Args[0] != TEXT("open")) { XW_DEV_LOG(TEXT("Usage: XW.Oracle open")); return; }
+		XWC3Oracle::ResetSeen();
+		SXWCourtShell::Open(false);
 	}
 
+	/** 星位图（C3 第 18 步）：开新星位图；带星 Id 就选中那颗 */
 	void StarChart(const TArray<FString>& Args)
 	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenStarChartForDev(); }
-		else if (Args.Num() >= 1) { PC->PickStarForDev(FName(*Args[0])); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribeStarChart());
+		if (!GetMode()) { return; }
+		XWC3Stars::Open(Args.Num() >= 1 && Args[0] != TEXT("open") ? FName(*Args[0]) : NAME_None);
 	}
 
+	/** 城市面板（C3 第 13 步）：开本国首都的新城市面板，停在第几页 */
 	void CityTab(const TArray<FString>& Args)
 	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>")); return; }
-		PC->OpenCityTabForDev(FCString::Atoi(*Args[0]));
-		XW_DEV_LOG(TEXT("City panel switched to page %s"), *Args[0]);
+		if (!GetMode() || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Tab <page 1 ~ 3>")); return; }
+		XWC3City::OpenIndex(INDEX_NONE, FCString::Atoi(*Args[0]));
 	}
 
-	/** 选中一座城（和点地图上的城一样；网页层在时打开网页城市页，L9a-7 验收用） */
+	/** 选中一座城（和点地图上的城一样） */
 	void CitySelect(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3169,51 +3127,6 @@ namespace
 		if (City.IsSet()) { PC->SelectCity(City); XW_DEV_LOG(TEXT("Selected city %s"), *Args[0]); }
 	}
 
-	void CityPlaceAt(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.PlaceAt <tile> [confirm]")); return; }
-		XW_DEV_LOG(TEXT("%s"), *PC->PlaceAtForDev(FCString::Atoi(*Args[0]), Args.Num() >= 2 && Args[1] == TEXT("confirm")));
-	}
-
-	void CityPanel(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1) { PC->PressCityPanelEntry(FCString::Atoi(*Args[0])); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribeCityPanel());
-	}
-
-	/** 人物面板的装备 / 术式槽（E-6a）：bGear = 装备（槽号 0 武器 / 1 防具），否则术式（槽号 1~4）；选 n = 列表第 n 项（从 0 数） */
-	void UnitSlotCmd(const TArray<FString>& Args, bool bGear)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 2)
-		{
-			const int32 N = FCString::Atoi(*Args[1]);
-			const int32 Slot = bGear ? N : N - 1;
-			if (Args[0] == TEXT("swap")) { PC->OnPersonPanelSlot(bGear ? 1 : 3, Slot); }
-			else if (Args[0] == TEXT("unequip") || Args[0] == TEXT("unslot")) { PC->OnPersonPanelSlot(bGear ? 0 : 2, Slot); }
-			else if (Args[0] == TEXT("pick")) { PC->OnPersonPanelSlot(4, N); }
-		}
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribePersonPanel());
-	}
-	void UnitGear(const TArray<FString>& Args) { UnitSlotCmd(Args, true); }
-	/** 晋升弹窗（E-6b）：开 = 对选中的人打开；换 n = 展开 / 收起第 n 件（从 0 数）；选 n = 换上列表第 n 项；术式 n；确认 = 点「晋升」；确认框 = 点确认框 */
-	void UnitPromote(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPromote(PC->GetSelectedPerson()); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("swap")) { PC->OnPromoteAction(0, FCString::Atoi(*Args[1])); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("pick")) { PC->OnPromoteAction(1, FCString::Atoi(*Args[1])); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("skill")) { PC->OnPromoteAction(2, FCString::Atoi(*Args[1])); }
-		else if (Args.Num() >= 1 && Args[0] == TEXT("confirm")) { PC->OnPromoteAction(10, 0); }
-		else if (Args.Num() >= 1 && Args[0] == TEXT("dialog")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
-	}
-	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
 	/** 文字表（日语版 T-0）：各语言几条、当前语言缺哪些键 */
 	void TextStatus(const TArray<FString>& Args)
 	{
@@ -3230,14 +3143,13 @@ namespace
 		XWText::SetLanguage(Args[0]);
 		XW_DEV_LOG(TEXT("Text language: %s"), *XWText::GetLanguage());
 	}
-	/** 失败画面（E-9）：覆灭 / 苏醒 = 只弹画面看样子（不改世界）；关 = 当作点了「留下来看地图」；不带参数打出画面内容 */
+	/** 结局（C3 第 25 步）：开新结局页（没结束时只是预览，不改世界）；带死因 Id 就按它；close = 关掉 */
 	void DevGameOver(const TArray<FString>& Args)
 	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1 && Args[0] == TEXT("close")) { PC->CloseGameOver(); }
-		else if (Args.Num() >= 1) { PC->OpenGameOver(Args[0] == TEXT("awakening")); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribeGameOverForDev());
+		if (!GetMode()) { return; }
+		if (Args.Num() >= 1 && Args[0] == TEXT("close")) { XWC3Ending::Close(); return; }
+		const bool bCause = Args.Num() >= 1 && Args[0] != TEXT("fall") && Args[0] != TEXT("awakening");
+		XWC3Ending::Open(bCause ? FName(*Args[0]) : NAME_None, false);
 	}
 	/** 快捷键（E-8b）：当作按了这个键（T / P / R / K / C / N），走同一个处理函数 */
 	void DevKey(const TArray<FString>& Args)
@@ -3266,35 +3178,6 @@ namespace
 			XWLLM::IsEnabled() ? TEXT("on") : TEXT("off"), Settings && Settings->IsLLMEnabled() ? TEXT("on") : TEXT("off"),
 			Settings ? Settings->GetAutosaveIntervalTurns() : -1, Mode ? (Mode->IsTutorialOn() ? TEXT("on") : TEXT("off")) : TEXT("—"),
 			bKey ? *FString::Printf(TEXT("configured (from %s)"), *Where) : TEXT("not configured"));
-	}
-	/** 打造弹窗（E-7f）：开 = 当作点了产出页「挂：打造…」；装备 n / 换 n / 选 n / 奇珍 n；确认 = 点「挂上」 */
-	void CityCraft(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		XW_DEV_LOG(TEXT("%s"), *PC->CraftForDev(Args.Num() >= 1 ? Args[0] : FString(), Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0));
-	}
-	/** 闯关弹窗（E-6c2）：开 n = 按人物面板第 n 个「闯关：神迹名…」（从 0 数）；人 n = 勾 / 取消第 n 个候选；确认 = 闯这一关 */
-	void UnitTrial(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		XW_DEV_LOG(TEXT("%s"), *PC->TrialForDev(Args.Num() >= 1 ? Args[0] : FString(), Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0));
-	}
-	/** 传教（E-6c1）：城 n = 按人物面板第 n 个「传教：城名…」（从 0 数，打出确认卡）；确认 = 点确认卡；中止 = 按「中止传教」 */
-	void UnitPreach(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		XW_DEV_LOG(TEXT("%s"), *PC->PreachForDev(Args.Num() >= 1 ? Args[0] : FString(), Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0));
-	}
-
-	void UnitPanel(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		if (Args.Num() >= 1) { PC->PressPersonPanelAction(FCString::Atoi(*Args[0])); }
-		XW_DEV_LOG(TEXT("%s"), *PC->DescribePersonPanel());
 	}
 
 	void TileWhyNoPick(const TArray<FString>& Args)
@@ -3489,13 +3372,11 @@ namespace
 		XW_DEV_LOG(TEXT("Highlights cleared (ranges, gradient, selection)"));
 	}
 
+	/** 布告记录（C3 第 16 步编年史接替）：开编年史；2 = 只看剧情 */
 	void LogOpen(const TArray<FString>& Args)
 	{
-		AXWDemoGameMode* Mode = GetMode();
-		AXWDemoPlayerController* PC = Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr;
-		if (!PC) { return; }
-		if (Args.Num() >= 1) { PC->SetNoticeLogTab(FMath::Clamp(FCString::Atoi(*Args[0]), 0, 2)); }
-		PC->ToggleNoticeLog();
+		if (!GetMode()) { return; }
+		XWC3Chronicle::Open(Args.Num() < 1 ? XWC3Chronicle::EFilter::Keep : (FCString::Atoi(*Args[0]) == 2 ? XWC3Chronicle::EFilter::Story : XWC3Chronicle::EFilter::All));
 	}
 
 	void StoryChoose(const TArray<FString>& Args)
@@ -3637,10 +3518,9 @@ namespace
 	void MapMenuCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		AXWDemoPlayerController* PC = GetPC(Mode);
-		if (!Mode || !PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [pick | lit | <item>] | XW.Map.Menu #<tile> [pick | lit | <item>]")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [lit] | XW.Map.Menu #<tile> [lit]")); return; }
 		const bool bIndex = Args[0].StartsWith(TEXT("#"));
-		if (!bIndex && Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]")); return; }
+		if (!bIndex && Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [lit] | XW.Map.Menu #<tile> [lit]")); return; }
 		const int32 Tile = bIndex ? FCString::Atoi(*Args[0].Mid(1)) : Mode->GetSimWorldForDev()->GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args[0]), FCString::Atoi(*Args[1])));
 		if (Args.Last() == TEXT("lit"))   // 只改状态、不走规则（主角没到司祭时看那一片亮起）
 		{
@@ -3648,11 +3528,8 @@ namespace
 			XW_DEV_LOG(TEXT("Presence tile set to %d (state only)"), Tile);
 			return;
 		}
-		const int32 Plain = bIndex ? 1 : 2;   // 后面还有一个不是 pick 的词：点名点那一项（L9a-14 补：Look、Send、Send.<敕令>）
-		const FName Item = Args.Num() > Plain && Args.Last() != TEXT("pick") ? FName(*Args.Last()) : NAME_None;
-		const bool bOk = PC->OpenMapMenuForDev(Tile, Args.Last() == TEXT("pick"), Item);
-		XW_DEV_LOG(TEXT("Map menu at tile %d: %s"), Tile, bOk ? TEXT("opened") : TEXT("not opened (no protagonist or bad tile)"));
-		for (const FXWMapMenuItem& It : PC->GetMapMenuItemsForDev()) { XW_DEV_LOG(TEXT("  %s  %s  %s%s"), *It.Id.ToString(), *It.Label, *It.Note, It.bEnabled ? TEXT("") : *(TEXT("  (") + It.Why + TEXT(")"))); }
+		XWC3Menus::ShowForTile(Tile, FVector2D(800.0, 450.0));   // C3 第 11 步的地块右键菜单（设计分辨率正中）
+		XW_DEV_LOG(TEXT("Map menu at tile %d"), Tile);
 	}
 
 	/** 建改良（看工地用，L9a-14）：照玩家指令「建改良」下（`XW.Cmd` 的 JSON 带逗号，-ExecCmds 里写不进去） */
@@ -3987,7 +3864,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)
-	XW_DEV_COMMAND(GXWDevObeyCard, "XW.Obey.Card", "Prints the bargain card of a person this turn (1f-3). Usage: XW.Obey.Card <person>", ObeyCard)
 	XW_DEV_COMMAND(GXWDevKinShow, "XW.Kin.Show", "Kin (redo step 2a): parents, spouse, ex and late spouses, children, siblings, grandparents, grandchildren. Usage: XW.Kin.Show <person>", KinShow)
 	XW_DEV_COMMAND(GXWDevKinMarry, "XW.Kin.Marry", "Kin (2a): marries two people directly, or divorces one. Usage: XW.Kin.Marry <person> <person | divorce> [political]", KinMarry)
 	XW_DEV_COMMAND(GXWDevKinParent, "XW.Kin.Parent", "Kin (2a): records a parent (father if the parent is male, else mother). Usage: XW.Kin.Parent <child> <parent>", KinParent)
@@ -4024,13 +3900,13 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryFire, "XW.Story.Fire", "Fires a world trigger and resolves it at once (for story writing). Usage: XW.Story.Fire <trigger> [subject] [other]", StoryFire)
 	XW_DEV_COMMAND(GXWDevStoryTeller, "XW.Story.Teller", "Shows the storyteller of Yog's civilization: tension now, target, pressure or relief (L8a). Usage: XW.Story.Teller", StoryTeller)
 	XW_DEV_COMMAND(GXWDevStoryHistory, "XW.Story.History", "Prints the reign history (as if the protagonist died now when alive; L8a). Usage: XW.Story.History [cause]", StoryHistory)
-	XW_DEV_COMMAND(GXWDevLogOpen, "XW.Log.Toggle", "Opens / closes the log panel (same as L), optionally on a page. Usage: XW.Log.Toggle [0 notices | 1 chronicle | 2 stories]", LogOpen)
+	XW_DEV_COMMAND(GXWDevLogOpen, "XW.Log.Toggle", "Opens the C3 chronicle (step 16, replaces the notice log); 2 = stories only. Usage: XW.Log.Toggle [0 | 1 | 2]", LogOpen)
 	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "Clicks option n of the playing story (from 0; -1 = continue). Usage: XW.Story.Choose <n> [Advisor]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "Closes all queued notices. Usage: XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "Saves to a named slot (not the quick save slot). Usage: XW.Dev.Save <slot name>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "Loads a named slot. Usage: XW.Dev.Load <slot name>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance] | City [#n] [distance] | D (list districts) | D.<district Id> [#n] [distance]", LookFind)
-	XW_DEV_COMMAND(GXWDevMapMenu, "XW.Map.Menu", "Opens the map right-click menu on a tile (L9a-14); pick = as if the first item (Presence) was clicked; lit = only sets the presence tile (state only). Any other last word clicks that item: Look, Send, Send.<edict> (prints the listed items). Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]", MapMenuCmd)
+	XW_DEV_COMMAND(GXWDevMapMenu, "XW.Map.Menu", "Opens the C3 map right-click menu on a tile (step 11); lit = only sets the presence tile (state only). Usage: XW.Map.Menu <col> <row> [lit] | XW.Map.Menu #<tile> [lit]", MapMenuCmd)
 	XW_DEV_COMMAND(GXWDevMapImprove, "XW.Map.Improve", "Builds an improvement under a person's feet through the player command (to look at the work site mark, L9a-14). Usage: XW.Map.Improve <person> <improvement Id>", MapImproveCmd)
 	XW_DEV_COMMAND(GXWDevDisaster, "XW.Disaster", "Sets disaster state only, no rules (to look at map marks, L9a-14). Usage: XW.Disaster <city index> <flood | drought | clear>", DisasterCmd)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
@@ -4039,13 +3915,12 @@ namespace
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "Lens (E-1): without args prints what the current lens draws; None / Improve / Faith switches to it. Usage: XW.Lens [None | Improve | Faith]", Lens)
 	XW_DEV_COMMAND(GXWDevTileIcons, "XW.TileIcons", "Toggles the yield and resource icons on map tiles (players cannot; they read a tile through the right-click menu). Usage: XW.TileIcons", TileIcons)
 	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "Fog of war (E-5): on / off (off shows the whole map); without args prints Yog unexplored / explored-not-visible / visible tile counts. Usage: XW.Fog [on | off]", FogCmd)
-	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)
-	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Diplomacy panel (E-4c): without args prints the leader bar, portraits and panel; open <civ index> = open that civ's panel; click n = click button n (0.. orders, 100.. peace answers, 200.. deal answers); confirm = click the open confirm dialog. Usage: XW.Diplo.Panel [open civ | click n | confirm]", DiploPanelCmd)
-	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / methods / church (5l) / memorials (L3c); adopt <regime Id or name>; pick <method Id or name> (5c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/methods/church/memorials | adopt X | pick X | confirm]", PolicyPanel)
-	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (L5b): without args lists each civ's oracles, chosen ones and all templates; deal <template Id> [tier] / fulfill [side] / expire [side] act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | deal <Id> [tier] | fulfill [side] | expire [side]] (open = open the oracle panel; click picks one of the three or offers; rows and buttons from 0)", Oracle)
-	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
-	XW_DEV_COMMAND(GXWDevCitySelect, "XW.City.Select", "Selects a city like clicking it on the map (opens the web city page when the web layer is on). Usage: XW.City.Select <city index | ->", CitySelect)
-	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
+	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Opens the C3 diplomacy page (step 17); a civ index selects that civ; wars = the wars tab. Usage: XW.Diplo.Panel [open] [civ] [wars]", DiploPanelCmd)
+	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Opens the court shell with the full edict sheet (C3 step 6); regime = the regime panel (C3 step 14). Usage: XW.Policy [open | regime]", PolicyPanel)
+	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Opens the court shell on the C3 oracle page (step 2). Usage: XW.Oracle open", Oracle)
+	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Opens the C3 star chart (step 18); a star Id selects that star. Usage: XW.Star [open | star Id]", StarChart)
+	XW_DEV_COMMAND(GXWDevCitySelect, "XW.City.Select", "Selects a city like clicking it on the map. Usage: XW.City.Select <city index | ->", CitySelect)
+	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Opens the C3 city panel of the capital (step 13) on a page. Usage: XW.City.Tab <page 1 ~ 3>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
 	XW_DEV_COMMAND(GXWDevCityPacify, "XW.City.Pacify", "Orders a captured city (step 5k): Conciliate / Suppress / Edify, once, within the window after capture. Usage: XW.City.Pacify <city> <kind>", CityPacify)
 	XW_DEV_COMMAND(GXWDevPosts, "XW.Posts", "Lists building posts (3d-4): who holds each post, proficiency, adepts, mentors; last line totals. Usage: XW.Posts", PostsCmd)
@@ -4054,9 +3929,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevModAdd, "XW.Mod.Add", "Debug: attach modifier entries to a target (not saved). Usage: XW.Mod.Add <tile|city|civ|person|world> [target] <effect> <value> [| condition ...] [; ...]", ModAddCmd)
 	XW_DEV_COMMAND(GXWDevModClear, "XW.Mod.Clear", "Debug: remove all entries added by XW.Mod.Add", ModClearCmd)
 	XW_DEV_COMMAND(GXWDevRange, "XW.Range", "Tiles, people and cities within a range around a tile, with distances (skeleton spatial: Hex / Cliff / Walk / Adjacent). Usage: XW.Range <range Id | Hex:N | Cliff:N | Walk:N | Adjacent:1> <tile index | city:N>", RangeCmd)
-	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
-	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)
-	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "Prints the person panel (each button enabled or not and why); with a number, clicks button n first (from 0). Usage: XW.Unit.Panel [n]", UnitPanel)
 	XW_DEV_COMMAND(GXWDevTileWhyNoPick, "XW.Tile.WhyNoPick", "Why the mouse picks no tile: blocking switches, widgets at that point from outer to inner, whether it counts as on the map. Usage: XW.Tile.WhyNoPick [x y] (viewport pixels; default = current mouse)", TileWhyNoPick)
 	XW_DEV_COMMAND(GXWDevTilePickAt, "XW.Tile.PickAt", "As if the mouse were at a viewport pixel, shows the tile under it; with pick, also clicks. Usage: XW.Tile.PickAt <x> <y> [pick]", TilePickAt)
 	XW_DEV_COMMAND(GXWDevTilePickCheck, "XW.Tile.PickCheck", "Pick self-check: for visible tiles, picks at the projected tile center and checks it returns the same tile. Usage: XW.Tile.PickCheck", TilePickCheck)
@@ -4068,15 +3940,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "Selects a Yog person, on the map or in a Yog city (E-6a); - = clear. Usage: XW.Unit.Select <person | ->", UnitSelect)
 	XW_DEV_COMMAND(GXWDevTextStatus, "XW.Text.Status", "Text tables (T-0): entries per language, and which keys the current language is missing. Usage: XW.Text.Status", TextStatus)
 	XW_DEV_COMMAND(GXWDevTextLang, "XW.Text.Lang", "Text tables (T-0): switch the text-table language for this session (does not save the setting). Usage: XW.Text.Lang <zh-Hans | ja>", TextLang)
-	XW_DEV_COMMAND(GXWDevGameOver, "XW.Dev.GameOver", "Game over screen (E-9): fall / awakening = show the screen only, the world is unchanged; close = click \"stay and view the map\"; without args prints the screen. Usage: XW.Dev.GameOver [fall | awakening | close]", DevGameOver)
+	XW_DEV_COMMAND(GXWDevGameOver, "XW.Dev.GameOver", "Opens the C3 ending page (step 25; a preview while the game is not over, the world is unchanged); a cause Id previews that cause; close = close it. Usage: XW.Dev.GameOver [fall | awakening | <cause Id> | close]", DevGameOver)
 	XW_DEV_COMMAND(GXWDevKey, "XW.Dev.Key", "Hotkey (E-8b): presses the key through the same handler as the keyboard. Usage: XW.Dev.Key <T star chart | P policy | R creeds | K diplomacy | C capital | N next idle person>", DevKey)
 	XW_DEV_COMMAND(GXWDevSettings, "XW.Settings", "Settings (E-8a): llm on / off (saved to the settings file, applies at once); tutorial on / off (this game's tutorial); without args prints current settings (the key only as present or not and its source). Usage: XW.Settings [llm on | llm off | tutorial on | tutorial off]", SettingsCmd)
-	XW_DEV_COMMAND(GXWDevCityCraft, "XW.City.Craft", "Craft dialog (E-7f): open = click \"queue: craft\" on the yields page of the selected city (or the capital); gear n = choose equipment n (from 0); swap n = expand / collapse appeasement n; pick n = take list item n; luxury n = choose luxury n; confirm = click queue, prints the result and the city panel; without args prints the dialog. Usage: XW.City.Craft [open | gear n | swap n | pick n | luxury n | confirm]", CityCraft)
-	XW_DEV_COMMAND(GXWDevUnitTrial, "XW.Unit.Trial", "Trial dialog (E-6c2): open n = press trial button n on the selected person panel (from 0) to open the dialog; person n = toggle candidate n (0 is the leader, cannot be cleared); confirm = click attempt, prints the result and the person panel; without args prints the dialog. Usage: XW.Unit.Trial [open n | person n | confirm]", UnitTrial)
-	XW_DEV_COMMAND(GXWDevUnitPreach, "XW.Unit.Preach", "Preaching (E-6c1): city n = press preach button n on the selected person panel (from 0), prints the confirm card; confirm = click start preaching on the card; stop = press stop preaching; without args prints the person panel. Usage: XW.Unit.Preach [city n | confirm | stop]", UnitPreach)
-	XW_DEV_COMMAND(GXWDevUnitPromote, "XW.Unit.Promote", "Promote dialog (E-6b): open = open for the selected person; swap n = expand / collapse the list of item n (from 0); pick n = take list item n; skill n = choose god skill n; confirm = click promote (a confirm dialog appears when the chance is below 100 percent); dialog = click promote in that dialog. Usage: XW.Unit.Promote [open | swap n | pick n | skill n | confirm | dialog]", UnitPromote)
-	XW_DEV_COMMAND(GXWDevUnitGear, "XW.Unit.Gear", "Person panel gear slots (E-6a): swap n = expand / collapse slot n list (0 main hand / 1 off hand / 2 armor); pick n = click list item n; unequip n. Usage: XW.Unit.Gear [swap n | pick n | unequip n]", UnitGear)
-	XW_DEV_COMMAND(GXWDevUnitSkill, "XW.Unit.Skill", "Person panel skill slots (E-6a): swap n = expand / collapse slot n list (1~4); pick n = click list item n (from 0); unslot n. Usage: XW.Unit.Skill [swap n | pick n | unslot n]", UnitSkill)
 	XW_DEV_COMMAND(GXWDevUnitPreview, "XW.Unit.Preview", "As if hovering a tile (draws the path preview for the selected person). Usage: XW.Unit.Preview <tile>", UnitPreview)
 	XW_DEV_COMMAND(GXWDevUnitGoTo, "XW.Unit.GoTo", "The selected person walks to a tile (like a right click: Move if reachable this turn, otherwise GoTo). Usage: XW.Unit.GoTo <tile>", UnitGoTo)
 	XW_DEV_COMMAND(GXWDevUnitAttack, "XW.Unit.Attack", "The selected person attacks the enemy or enemy city on a tile (like right-clicking an enemy). Usage: XW.Unit.Attack <tile>", UnitAttack)

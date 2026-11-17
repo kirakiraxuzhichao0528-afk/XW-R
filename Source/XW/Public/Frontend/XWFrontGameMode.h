@@ -16,12 +16,10 @@ class SWidget;
  * ============================================================================
  *
  * 【背景】加载默认观感关卡，镜头看天空盒，⭐ 每秒水平转 0.5°（用户定）。
- * 【界面】右下角版本号（MF.1）+ 底部主菜单（MF.2，SXWMainMenu）。
- * 【读档】MF.8：读档请求放进会话，切到 L_XWGame 后由游戏模式读；读失败退回这里并在主菜单下方提示原因。
+ * 【界面】右下角版本号（MF.1）+ C3 主菜单（第 23 步，`XWC3ShellPages::OpenMainMenu`，宿主 `FXWC3ShellHost`）。
+ *    「工坊」不重做（23-11 甲）：主菜单把 `SXWWorkshopPage` 推到整页层，关掉时重开主菜单。
+ * 【读档】MF.8：读档请求放进会话，切到 L_XWGame 后由游戏模式读；读失败退回这里（原因现在只进日志）。
  * 【没有 Pawn】前端不需要任何可操控的东西。
- * 【网页主菜单】第一版落地 L9a-15（用户定 1 甲）：这里也建网页层（`index.html?ingame&front`，话题 `shell` / `prefs`，`FXWWebShell`）；
- *    网页第一次起来要一两秒，这段时间 Slate 主菜单先顶着，网页报 `shell.ready` 后收起；「工坊」还是 Slate（不重做），回到主页时网页接回去。
- *    网页层是唯一的界面（L9a-16，用户定甲），没有开关。
  * ============================================================================
  */
 UCLASS()
@@ -82,23 +80,17 @@ private:
 	UPROPERTY()
 	TObjectPtr<ACameraActor> BackgroundCamera;
 
-	/** 建主菜单并挂到视口（BeginPlay 与切语言后重建共用） */
-	void BuildMenu();
+	/** 建版本号并挂到视口（BeginPlay 与切语言后重建共用） */
+	void BuildVersionLabel();
 
 	TSharedPtr<SWidget> RootWidget;
-	TSharedPtr<class SXWMainMenu> MainMenu;
 
-	/** 网页主菜单（L9a-15） */
-	void StartWeb();
-	void HandleWebAction(const FString& Name, const FString& Arg);
-	/** 网页起来了且不在工坊：收起 Slate 主菜单、键盘给网页 */
-	void ShowWebMenu();
-	TSharedPtr<class FXWWebUI> WebUI;
-	TSharedPtr<class FXWWebShell> WebShell;
-	bool bWebReady = false;
-	bool bInWorkshop = false;
+	/** C3 主菜单（第 23 步）：设宿主、开整页主菜单 */
+	void OpenMenu();
+	/** 工坊（23-11 甲）：Slate 工坊页推到 C3 整页层 */
+	void OpenWorkshop();
 	bool bStarting = false;
-	/** 建主菜单时文字表的修订号：变了（切语言、重读表）就重建（日语版 T-3） */
+	/** 建版本号时文字表的修订号：变了（切语言、重读表）就重建（日语版 T-3） */
 	uint32 BuiltTextRevision = 0;
 
 	float CurrentYaw = 0.0f;

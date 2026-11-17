@@ -10,10 +10,7 @@ LoadPage.DeleteMsg,「{Name} · 第 {Turn} 年」を削除しますか？削除�
 LoadPage.DeleteTitle,セーブを削除
 LoadPage.Empty,セーブデータがありません
 LoadPage.Load,ロード
-LoadPage.MapInfo,{Width}×{Height} · シード {Seed}
 LoadPage.Title,セーブをロード
-LoadPage.TurnInfo,第 {Turn} 年 · {Civs} 文明
-LoadPage.TurnInfoIncompatible,第 {Turn} 年 · {Compat}
 
 Look.DayBackLit,昼 · 逆光
 Look.DaySoft,昼 · やわらかな光
@@ -67,7 +64,6 @@ SaveFile.StateVersion,セーブ形式が変わりました
 SavePage.Back,戻る
 SavePage.ConfirmOk,OK
 SavePage.ConfirmTitle,確認
-SavePage.DefaultName,第 {Turn} 年
 SavePage.Delete,削除
 SavePage.DeleteMsg,「{Target}」を削除しますか？削除すると元に戻せません。
 SavePage.NameLabel,セーブ名

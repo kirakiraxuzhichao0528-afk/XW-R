@@ -20,7 +20,6 @@
 #include "Entity/LifeStage.h"
 #include "Entity/PersonTypes.h"
 #include "Game/XWDemoPlayerController.h"
-#include "UI/XWWidgets.h"
 #include "Progress/ProgressTypes.h"
 #include "Vision/VisionTypes.h"
 #include "Misc/ConfigCacheIni.h"
@@ -363,7 +362,7 @@ namespace XWC3CityImpl
 			TArray<FVector2f> Tri = bOpen
 				? TArray<FVector2f>{ C + FVector2f(-6.f, -4.5f), C + FVector2f(6.f, -4.5f), C + FVector2f(0.f, 4.5f) }
 				: TArray<FVector2f>{ C + FVector2f(-4.5f, -6.f), C + FVector2f(4.5f, 0.f), C + FVector2f(-4.5f, 6.f) };
-			XWPaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
+			XWC3::PaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
 			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
 		}
 	private:

@@ -29,6 +29,8 @@ namespace XWC3
 	void PaintFrame(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size,
 		const FLinearColor& Outer, float OuterW, const FLinearColor& Inner, float InnerW, bool bSkipBottom = false);
 	/** 虚线框（面板内圈 GoldLine） */
+	/** 在控件里填一个多边形（切角、缎带、菱形；Slate 没有 clip-path）。C3 第 26 步从旧 `UI/XWWidgets` 的 XWPaintPolygon 搬来，新界面不再 include 旧部件 */
+	void PaintPolygon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color);
 	void PaintDashedRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color, float Dash);
 
 	/** P1 面板的三种 */

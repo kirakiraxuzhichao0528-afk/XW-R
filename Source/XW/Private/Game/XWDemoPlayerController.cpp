@@ -4,20 +4,15 @@
 #include "UI/C3/SXWHud.h"
 #include "UI/C3/SXWNoticeCard.h"
 #include "UI/C3/SXWStoryPage.h"
-#include "UI/C3/SXWHud.h"
 #include "Render/XWLambLook.h"
 #include "World/BattleState.h"
 #include "World/SignatureSkills.h"
 #include "World/Spatial.h"
 
 #include "World/Chronicle.h"
-#include "World/Exploration.h"
-#include "World/Authority.h"
-#include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
-#include "UI/XWPortraitStudio.h"
-#include "UI/XWLeaderLines.h"
-#include "World/Rules.h"
+#include "Story/StoryEngine.h"
+#include "Progress/UnlockTexts.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -30,6 +25,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/SBoxPanel.h"
 
 #include "Game/XWDemoGameMode.h"
 #include "Game/XWGameUserSettings.h"
@@ -47,15 +43,12 @@
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWTileHighlightLayer.h"
-#include "UI/SXWCapitalPicker.h"
-#include "UI/XWWebTopicsOpening.h"
 #include "World/PlayerEvents.h"
 #include "World/MoveOrders.h"
 #include "World/Commands.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
 #include "World/Combat.h"
-#include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/WorldEvents.h"
@@ -77,53 +70,30 @@
 #include "Layout/WidgetPath.h"
 #include "Widgets/SViewport.h"
 #include "UI/XWStyle.h"
-#include "UI/XWWidgets.h"
-#include "UI/XWWebUI.h"
-#include "UI/XWWebShell.h"
-#include "UI/XWWebWizard.h"
-#include "UI/XWWebTopicsPerson.h"
-#include "UI/XWWebTopicsCity.h"
-#include "UI/XWWebTopicsRegime.h"
-#include "UI/XWWebTopicsDiplo.h"
-#include "UI/XWWebTopicsDeal.h"
-#include "UI/XWWebTopicsLog.h"
-#include "UI/XWWebTopicsTile.h"
-#include "UI/XWWebTopicsMarket.h"
-#include "UI/XWWebTopicsStars.h"
 #include "World/Captives.h"
-#include "World/Serenity.h"
-#include "World/Morale.h"
 #include "UI/SXWVoiceBubbles.h"
 #include "World/YogAbilities.h"
-#include "Dom/JsonObject.h"
-#include "HAL/IConsoleManager.h"
 #include "World/Family.h"
 #include "UI/C3/SXWShellPages.h"
 #include "UI/C3/XWC3Shell.h"
 #include "UI/C3/SXWNewGamePage.h"
 #include "UI/C3/SXWEnding.h"
+#include "UI/C3/XWC3Wizard.h"
+#include "UI/C3/XWC3Stars.h"
+#include "UI/C3/SXWDiplomacyPage.h"
+#include "UI/C3/SXWRegimePanel.h"
+#include "UI/C3/SXWChroniclePanel.h"
+#include "World/Observation.h"
 
 namespace
 {
-	// 视口里的层级：产出图标贴着地图最底下，回合条 / 向导在其上，暂停菜单再盖上去；
-	// 提示条最上（暂停菜单里保存后也要看得见）
+	// 视口里的层级：地图文字层贴着地图最底下，心声气泡、低语在其上；提示条最上（暂停菜单里保存后也要看得见）。
+	// 面板、布告、剧情、暂停菜单都是 C3 的页（`UI/C3/`），层级归它们自己的宿主
 	constexpr int32 ZOrderYieldLayer = 5;
 	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
 	constexpr int32 ZOrderMapBanner = 3;        // 城市横幅压在地图高亮之下：邻格的路径回合数、倒计时、飘字不被它盖住（A-6 验收）
-	constexpr int32 ZOrderCapitalBanner = 20;   // 选首都（A-4c）：横幅、悬停卡片在 HUD 之上，确认卡在布告之下
-	constexpr int32 ZOrderCapitalConfirm = 130;
 	constexpr int32 ZOrderHud = 10;
-	constexpr int32 ZOrderWebLayer = 60;
-	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上，Slate 界面之下        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
-
-	constexpr int32 ZOrderPauseMenu = 100;
-	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
-	constexpr int32 ZOrderNotice = 150;
-	// ⭐ 日志面板压在布告之下（NB.2）—— ⚠️ 日志开着时收不到 L，也碰不到
-	constexpr int32 ZOrderNoticeLog = 140;
-	// 剧情（A-3c）：开场页、对话压在布告之下（剧情播到一半弹布告，布告先读）；顾问只在 HUD 之上
-	constexpr int32 ZOrderStory = 145;
-	constexpr int32 ZOrderAdvisor = 50;
+	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上
 	constexpr int32 ZOrderToast = 200;
 
 	constexpr double ToastSeconds = 3.0;
@@ -168,35 +138,13 @@ void AXWDemoPlayerController::BeginPlay()
 
 void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	RemoveWidget(WizardRoot);
-	RemoveWidget(TurnBarRoot);
-	RemoveWidget(CourtNavRoot);
-	RemoveWidget(TurnBannerRoot);
 	RemoveWidget(WhisperRoot);
 	RemoveWidget(ToastRoot);
-	RemoveWidget(NoticeRoot);
-	RemoveWidget(NoticeLogRoot);
-	RemoveWidget(StoryRoot);
-	RemoveWidget(AdvisorRoot);
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(HighlightLayerRoot);
-	RemoveWidget(CapitalBannerRoot);
-	RemoveWidget(CapitalCardRoot);
-	RemoveWidget(CapitalConfirmRoot);
-	RemoveWidget(BattleQueueRoot);
-	RemoveWidget(BattleNoteRoot);
-	RemoveWidget(PersonPanelRoot);
-	RemoveWidget(CityPanelRoot);
-	RemoveWidget(PlacePromptRoot);
-	RemoveWidget(PlaceConfirmRoot);
 	RemoveWidget(MapLabelRoot);
 	RemoveWidget(MapBannerRoot);
-	RemoveWidget(ViewpointBarRoot);
-	RemoveWidget(TopBarRoot);
-	RemoveWidget(StarChartRoot);
-	RemoveWidget(OracleRoot);
-	RemoveWidget(NotifyRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
 
@@ -237,7 +185,7 @@ void AXWDemoPlayerController::EnterSetup()
 
 	SetCameraLocked(true);
 	SetGameInputMode();
-	StartSetupWeb();   // 网页开局向导（L9a-15；L9a-16 起没有 Slate 向导）
+	StartSetupWizard();   // 开局向导（C3 第 24 步）
 }
 
 // ---------------------------------------------------------------------------
@@ -345,36 +293,7 @@ void AXWDemoPlayerController::BuildGameHud()
 	MapLabelRoot = MakeLabelLayer(EXWMapLabelPart::Overlay);
 	GEngine->GameViewport->AddViewportWidgetContent(MapLabelRoot.ToSharedRef(), ZOrderYieldLayer);
 
-	// 战斗预览卡（A-6b）：跟着鼠标
-	BattleNoteRoot = SNew(SBox)
-		.HAlign(HAlign_Left)
-		.VAlign(VAlign_Top)
-		.Visibility(EVisibility::HitTestInvisible)
-		[
-			SAssignNew(BattleNote, SXWPointerNote)
-			.LinesGetter([WeakThis]() { return WeakThis.IsValid() ? WeakThis->BattlePreviewLines : TArray<FString>(); })
-		];
-	BattleNote->SetVisibility(EVisibility::Collapsed);
-	GEngine->GameViewport->AddViewportWidgetContent(BattleNoteRoot.ToSharedRef(), ZOrderCapitalBanner + 1);
-
-	// 人物卡、城市面板是网页的（L9a-6 / L9a-7；L9a-16 删了 Slate 的）
-
-	// 放置提示条与确认框搬进网页（L9a-16，用户定 3 甲）：话题 place
-
-	// --- 顶栏（A-9a）：顶上横一条，有犹格文明才出 --------------------------------
-	TopBarRoot =
-		SNew(SBox)
-		.HAlign(HAlign_Fill)
-		.VAlign(VAlign_Top)
-		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid && !WeakThis->bLegacyTopBarHidden ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
-		[
-			SNew(SXWTopBar)
-			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
-			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
-
-	// 朝政入口、领袖条、通知栏、回合条、回合横幅删了（L9a-16，用户定：网页主界面接替；回合横幅与领袖条不要，5 乙）
+	// 面板、常驻层、布告、剧情、暂停菜单都是 C3 的页（`UI/C3/`，第 1 ~ 25 步）；这里只搭地图上的几层与提示条
 	bGameHudBuilt = true;
 
 	// --- 神迹的低语（R-8）：发光的字浮在模型头顶上 30 厘米，跟着镜头走；淡入 1 秒、停 2.6 秒、淡出 1 秒 --------------------
@@ -467,208 +386,6 @@ void AXWDemoPlayerController::BuildGameHud()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ToastRoot.ToSharedRef(), ZOrderToast);
 
-	// 暂停菜单是网页的（L9a-15；L9a-16 删了 Slate 的）
-
-	// --- 网页界面层（L9a-1）：整层透明叠在 Slate 界面之上、布告与暂停菜单之下；面板逐块从 Slate 搬过来（L9a-2 起） ---
-	// 网页层是唯一的界面（L9a-16，用户定甲）：没有开关，建不起来就没有界面（日志里看 SXWWebLayer 的报错）
-	{
-		FXWWebUIHooks Hooks;
-		Hooks.GetWorld = [WeakThis]() -> const FXWWorld*
-		{
-			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			return Mode ? Mode->GetSimWorld() : nullptr;
-		};
-		Hooks.GetCiv = [Hooks]() -> FCivilizationHandle
-		{
-			const FXWWorld* W = Hooks.GetWorld();
-			return W ? XWYogStart::FindYogCivilization(*W) : FCivilizationHandle();
-		};
-		Hooks.Issue = [WeakThis](const FXWCommand& Command) -> FCommandResult
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-			const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-			if (!Civ.IsSet()) { return FCommandResult(); }
-			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
-			// 网页面板自己显示结果；Slate 那边照旧刷新（顶栏的精力、政令面板）
-			WeakThis->TopBarAt = -1.0;
-			WeakThis->RefreshPolicyPanel(true);
-			return Result;
-		};
-		Hooks.Action = [WeakThis](const FString& Name, const FString& Arg) { if (WeakThis.IsValid()) { WeakThis->HandleWebAction(Name, Arg); } };
-		Hooks.GetStamp = [WeakThis]() -> uint32 { return WeakThis.IsValid() ? WeakThis->GetPanelStamp() : 0; };   // 面板只在世界变了时重算（2026-11-02）
-		WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
-		WebUI->SetLocalTopic(TEXT("hud"), [WeakThis]() -> TSharedPtr<FJsonObject> { return WeakThis.IsValid() ? WeakThis->BuildWebHud() : nullptr; });
-		WebUI->SetLocalTopic(TEXT("person"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 人物卡与人物页（L9a-6）
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (!W) { return nullptr; }
-			WeakThis->RefreshPersonPanel(false);
-			return XWWebPersonTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->GetWebPerson(), WeakThis->PersonPanelData);
-		});
-		WebUI->SetLocalTopic(TEXT("city"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 城市面板（L9a-7）：选中的城
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (!W) { return nullptr; }
-			WeakThis->RefreshCityPanel(false);
-			return XWWebCityTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->CityPanelData);
-		});
-		WebUI->SetLocalTopic(TEXT("regime"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 体制与朝廷页（L9a-8）：换人的选择在控制器
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			return W ? XWWebRegimeTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->PolicySel) : nullptr;
-		});
-		WebUI->SetLocalTopic(TEXT("diplo"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 外交页（L9a-9）：看哪一国在控制器
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (!W) { return nullptr; }
-			WeakThis->RefreshDiploPanel(false);
-			return XWWebDiploTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->DiploCiv, WeakThis->DiploData);
-		});
-		WebUI->SetLocalTopic(TEXT("stars"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 三维星位图（L9c 界面统一更新 U7）：页开着才给星
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (!W) { return nullptr; }
-			const bool bOpen = WeakThis->WebPage == TEXT("stars");
-			if (bOpen) { WeakThis->RefreshStarChart(false); }
-			return XWWebStarsTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->StarChartData, bOpen);
-		});
-		WebUI->SetLocalTopic(TEXT("market"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 集市页（L9c 界面统一更新 U6）：挑的买家在控制器；页开着才列货
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			return W ? XWWebMarketTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->MarketBuyer, WeakThis->WebPage == TEXT("market")) : nullptr;
-		});
-		WebUI->SetLocalTopic(TEXT("deal"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 谈判桌（L9a-9 补）：桌上的状态在控制器
-		{
-			if (!WeakThis.IsValid()) { return nullptr; }
-			if (WeakThis->bDealOpen) { WeakThis->RefreshDealTable(false); }
-			return XWWebDealTopic::Build(WeakThis->DealData, WeakThis->bDealOpen);
-		});
-		WebUI->SetLocalTopic(TEXT("story"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 剧情页（L9a-13，用户定 C1 乙全屏）：当前这一页
-		{
-			if (WeakThis.IsValid() && WeakThis->bStoryOpen && WeakThis->WebStory.IsValid()) { return WeakThis->WebStory; }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		}, true);   // 开场剧情在犹格文明建起来之前（L9a-15 补）
-		WebUI->SetLocalTopic(TEXT("trial"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 闯关弹窗（L9a-16）：探索神迹挑同伴
-		{
-			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-			const bool bOn = WeakThis.IsValid() && WeakThis->bTrialOpen && WeakThis->TrialData.bValid;
-			O->SetBoolField(TEXT("valid"), bOn);
-			if (!bOn) { return O; }
-			const FXWTrialData& D = WeakThis->TrialData;
-			O->SetStringField(TEXT("title"), D.Title);
-			O->SetStringField(TEXT("stage"), D.Stage);
-			TArray<TSharedPtr<FJsonValue>> Members;
-			for (const FXWTrialMember& M : D.Members)
-			{
-				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-				E->SetStringField(TEXT("label"), M.Label);
-				E->SetBoolField(TEXT("leader"), M.bLeader);
-				E->SetBoolField(TEXT("selected"), M.bSelected);
-				E->SetBoolField(TEXT("canPick"), M.bCanPick);
-				E->SetStringField(TEXT("why"), M.Why);
-				Members.Add(MakeShared<FJsonValueObject>(E));
-			}
-			O->SetArrayField(TEXT("members"), Members);
-			O->SetNumberField(TEXT("chance"), D.Chance);
-			O->SetStringField(TEXT("chanceText"), D.ChanceText);
-			O->SetStringField(TEXT("fail"), D.Fail);
-			O->SetStringField(TEXT("reward"), D.Reward);
-			O->SetBoolField(TEXT("canTry"), D.bCanTry);
-			O->SetStringField(TEXT("why"), D.Why);
-			return O;
-		});
-		WebUI->SetLocalTopic(TEXT("bargain"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 讨价还价卡（L9a-16）
-		{
-			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-			const bool bOn = WeakThis.IsValid() && WeakThis->bBargainOpen && WeakThis->BargainData.bValid;
-			O->SetBoolField(TEXT("valid"), bOn);
-			if (!bOn) { return O; }
-			const FXWBargainCardData& D = WeakThis->BargainData;
-			O->SetStringField(TEXT("title"), D.Title);
-			O->SetStringField(TEXT("text"), D.Text);
-			TArray<TSharedPtr<FJsonValue>> Terms;
-			for (const FString& T : D.Terms) { Terms.Add(MakeShared<FJsonValueString>(T)); }
-			O->SetArrayField(TEXT("terms"), Terms);
-			O->SetBoolField(TEXT("canAccept"), D.bCanAccept);
-			O->SetStringField(TEXT("why"), D.AcceptReason);
-			return O;
-		});
-		WebUI->SetLocalTopic(TEXT("place"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 放置提示条与确认框（L9a-16）
-		{
-			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-			if (!WeakThis.IsValid()) { O->SetBoolField(TEXT("valid"), false); return O; }
-			O->SetBoolField(TEXT("valid"), WeakThis->bPlacing || WeakThis->bConfirmOpen);
-			O->SetStringField(TEXT("prompt"), WeakThis->bPlacing ? WeakThis->GetPlacePromptText().ToString() : FString());
-			if (WeakThis->bConfirmOpen)
-			{
-				const TSharedRef<FJsonObject> Cf = MakeShared<FJsonObject>();
-				Cf->SetStringField(TEXT("title"), WeakThis->ConfirmTitle);
-				Cf->SetStringField(TEXT("text"), WeakThis->PendingConfirmText);
-				Cf->SetStringField(TEXT("ok"), WeakThis->ConfirmOkText);
-				O->SetObjectField(TEXT("confirm"), Cf);
-			}
-			return O;
-		});
-		WebUI->SetLocalTopic(TEXT("advisor"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 顾问卡（L9a-16）
-		{
-			if (WeakThis.IsValid() && WeakThis->WebAdvisor.IsValid()) { return WeakThis->WebAdvisor; }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		}, true);
-		WebUI->SetLocalTopic(TEXT("notice"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 布告卡（L9a-16）
-		{
-			if (WeakThis.IsValid() && WeakThis->bNoticeOpen && WeakThis->WebNotice.IsValid()) { return WeakThis->WebNotice; }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		}, true);
-		WebUI->SetLocalTopic(TEXT("log"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 日志页（L9a-13）：开着才拼，布告记录在游戏模式手里
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->WebPage == TEXT("log") ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (W) { return XWWebLogTopic::Build(*W, M->GetNoticeLog()); }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		});
-		WebUI->SetLocalTopic(TEXT("tile"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 「看这一格」小卡（L9a-14 补，用户定 1 甲）
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->LookTile != INDEX_NONE ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (W) { return XWWebTileTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->LookTile, WeakThis->LookAt); }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		});
-		WebUI->SetLocalTopic(TEXT("ending"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 结局（L9a-13，用户定 C3）：本朝史 → 结束画面
-		{
-			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			if (W) { return XWWebEndingTopic::Build(*W, WeakThis->GameOverData, WeakThis->bGameOverOpen, WeakThis->bStoryOpen, WeakThis->GameOverSerial); }
-			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
-			Off->SetBoolField(TEXT("valid"), false);
-			return Off;
-		});
-		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
-		// 常驻话题：跟着时间（提示条、等大模型）或控制器的临时状态走、算起来便宜的，每次都算；其余的面板看世界戳（2026-11-02）
-		for (const TCHAR* Live : { TEXT("hud"), TEXT("advisor"), TEXT("notice"), TEXT("place"), TEXT("bargain"), TEXT("story"), TEXT("trial"), TEXT("ending"),
-			TEXT("shell"), TEXT("prefs"), TEXT("promote"), TEXT("craft"), TEXT("capital"), TEXT("child") })
-		{
-			WebUI->MarkLive(FName(Live));
-		}
-		WebUI->Start(ZOrderWebLayer);
-	}
-
 	// --- 地图心声气泡（L9a-2）：地图标记之上、Slate 界面之下；跟着镜头每帧挪 ---
 	VoiceRoot = SAssignNew(VoiceBubbles, SXWVoiceBubbles)
 		.RendererGetter([WeakThis]() -> const AXWMapRenderer*
@@ -692,10 +409,10 @@ void AXWDemoPlayerController::BuildGameHud()
 	bVoiceWasOn = false;
 	VoiceBurstTurn = -1;
 
-	// 搭界面之前排着的剧情（主菜单读档）现在出；换语言重搭时网页层是新的，也重出一遍
+	// 搭界面之前排着的剧情（主菜单读档）现在出；换语言重搭时也重出一遍
 	if (StoryQueue.Num() > 0) { ShowStoryPage(false); }
-	else if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }
-	ShowNextNotice();   // 搭界面之前排着的布告（网页层建好才出）
+	else if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }
+	ShowNextNotice();   // 搭界面之前排着的布告（局内界面搭好才出）
 
 	BuiltTextRevision = XWText::GetRevision();
 }
@@ -703,8 +420,6 @@ void AXWDemoPlayerController::BuildGameHud()
 void AXWDemoPlayerController::RemoveGameHud()
 {
 	bGameHudBuilt = false;
-	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
-	WebPage.Empty();
 	RemoveWidget(VoiceRoot);
 	VoiceBubbles.Reset();
 	RemoveWidget(YieldLayerRoot);
@@ -712,17 +427,6 @@ void AXWDemoPlayerController::RemoveGameHud()
 	RemoveWidget(HighlightLayerRoot);
 	RemoveWidget(MapBannerRoot);
 	RemoveWidget(MapLabelRoot);
-	RemoveWidget(BattleNoteRoot);
-	RemoveWidget(PersonPanelRoot);
-	RemoveWidget(CityPanelRoot);
-	RemoveWidget(PlacePromptRoot);
-	RemoveWidget(TopBarRoot);
-	RemoveWidget(LeaderBarRoot);
-	RemoveWidget(NotifyRoot);
-	RemoveWidget(ViewpointBarRoot);
-	RemoveWidget(TurnBarRoot);
-	RemoveWidget(CourtNavRoot);
-	RemoveWidget(TurnBannerRoot);
 	RemoveWidget(WhisperRoot);
 	RemoveWidget(ToastRoot);
 	YieldLayer.Reset();
@@ -733,19 +437,9 @@ void AXWDemoPlayerController::RemoveGameHud()
 void AXWDemoPlayerController::RebuildForLanguage()
 {
 	const bool bPause = bPauseMenuOpen;
-	// 按需打开的面板直接关掉（重开时用新语言）；布告、剧情、失败画面不动
-	ClosePromote();
-	CloseCraft();
-	CloseTrial();
-	CloseStarChart();
-	CloseOraclePanel();
-	ClosePolicyPanel();
-	CloseDealTable();
-	CloseDiploPanel();
+	// 布告、剧情、结局不动
 	RemoveGameHud();
 	BuildGameHud();
-	RefreshPersonPanel(true);
-	RefreshCityPanel(true);
 	if (bPause) { OpenPauseMenu(); }
 }
 
@@ -757,10 +451,8 @@ void AXWDemoPlayerController::EnterGame()
 	}
 
 	bInSetup = false;
-	RemoveWidget(WizardRoot);
 	XWC3NewGame::Close();   // C3 第 24 步
-	WebWizard.Reset();   // 开局向导的网页层拆掉，局内界面另建一层（L9a-15）
-	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
+	Wizard.Reset();
 
 	BuildGameHud();
 
@@ -825,7 +517,6 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 	GetMousePosition(MouseX, MouseY);
 	bSimulatedPointer = true;
 	SimulatedFromMouse = FVector2D(MouseX, MouseY);
-	SimulatedCardAnchor = ScreenPx;
 	if (bClick)
 	{
 		MapHighlights->Selected = Tile;
@@ -836,8 +527,8 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 
 FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) const
 {
-	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / capital card %d / right button held %d / mouse shown %d | choosing capital %d"),
-		bNoticeOpen, bStoryOpen, bPauseMenuOpen, bCapitalConfirmOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
+	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / right button held %d / mouse shown %d | choosing capital %d"),
+		bNoticeOpen, bStoryOpen, bPauseMenuOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
 	if (!FSlateApplication::IsInitialized()) { return Out; }
 	FSlateApplication& App = FSlateApplication::Get();
 	FVector2D Abs = App.GetCursorPos();
@@ -869,7 +560,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bBargainOpen || bPromoteOpen || bTrialOpen || bCraftOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -886,15 +577,6 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		{
 			MapHighlights->Selected = MapHighlights->Hover;
 			if (MapHighlights->Hover != INDEX_NONE) { OnTileClicked.Broadcast(MapHighlights->Hover); }
-			if (Lens == EXWLens::Posts && MapHighlights->Hover != INDEX_NONE)   // 岗位透镜：点一格开小卡，挑人、锁岗（L9c 神授）
-			{
-				float MX = 0.0f, MY = 0.0f;
-				GetMousePosition(MX, MY);
-				int32 VX = 0, VY = 0;
-				GetViewportSize(VX, VY);
-				const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, VX), FMath::Max(1, VY))));
-				PickMapMenuItem(TEXT("Look"), MapHighlights->Hover, FVector2f(MX / Dpi, MY / Dpi));
-			}
 		}
 	}
 	if (bLogHoverTile && MapHighlights->Hover != Before)
@@ -920,9 +602,9 @@ namespace
 	};
 }
 
-FXWTileInfo AXWDemoPlayerController::DescribeTileForCapital(int32 Tile) const
+AXWDemoPlayerController::FCapitalTileInfo AXWDemoPlayerController::DescribeTileForCapital(int32 Tile) const
 {
-	FXWTileInfo Info;
+	FCapitalTileInfo Info;
 	Info.Tile = Tile;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
@@ -999,20 +681,18 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	FocusNextCapitalSite();   // 镜头先对到第 1 处
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	// 选首都的说明、「下一个推荐」、悬停卡都是网页画的（话题 capital，L9a-15 / L9a-16）
-	HoverInfo = FXWTileInfo();
-
+	CapitalPickedTile = INDEX_NONE;
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
 	PlayStory(TEXT("Advisor.PickCapital"));   // 犹格说一句（新手指引关着就不说）
-	if (!(IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu")) && IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu"))->GetInt() != 0))   // C3 第 24 步（24-12 甲）：说明、候选卡、键位是新的一层；地图上的亮片与标号照旧
 	{
+		// C3 第 24 步（24-12 甲）：说明、候选卡、键位是 C3 的一层；地图上的亮片与标号在这里
 		FXWC3CapitalHost C3;
 		C3.GetSites = [WeakThis](TArray<FXWC3CapitalSite>& Out)
 		{
 			if (!WeakThis.IsValid()) { return; }
 			for (int32 I = 0; I < WeakThis->CapitalSites.Num(); ++I)
 			{
-				const FXWTileInfo Info = WeakThis->DescribeTileForCapital(WeakThis->CapitalSites[I]);
+				const FCapitalTileInfo Info = WeakThis->DescribeTileForCapital(WeakThis->CapitalSites[I]);
 				FXWC3CapitalSite S;
 				S.Tile = WeakThis->CapitalSites[I]; S.Rank = I + 1; S.Score = Info.Score;
 				S.Terrain = Info.Terrain; S.Yields = Info.Yields; S.Resource = Info.Resource; S.Water = Info.Water;
@@ -1056,7 +736,7 @@ void AXWDemoPlayerController::EndCapitalPick()
 	if (!bCapitalPicking) { return; }
 	bCapitalPicking = false;
 	XWC3Capital::End();   // C3 第 24 步
-	CloseCapitalConfirm();
+	CapitalPickedTile = INDEX_NONE;
 	OnTileClicked.Remove(CapitalClickHandle);
 	if (MapHighlights.IsValid())
 	{
@@ -1064,62 +744,26 @@ void AXWDemoPlayerController::EndCapitalPick()
 		MapHighlights->Markers.Reset();
 		MapHighlights->Selected = INDEX_NONE;
 	}
-	RemoveWidget(CapitalBannerRoot);
-	RemoveWidget(CapitalCardRoot);
-	CapitalCard.Reset();
 	CapitalSites.Reset();
 	ApplyLens();   // 透镜（E-1）
 }
 
 void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 {
-	if (!bCapitalPicking || bCapitalConfirmOpen || !GEngine || !GEngine->GameViewport) { return; }
-	if (XWC3Capital::IsActive())   // C3 第 24 步：只有候选出卡；别的格照旧提示不能建的原因
-	{
-		if (XWC3Capital::OnTileClicked(Tile)) { return; }
-		const FXWTileInfo Info = DescribeTileForCapital(Tile);
-		ShowToast(FText::FromString(Info.WhyNot.IsEmpty() ? XWText::Str(TEXT("Capital.OnlyCandidates")) : Info.WhyNot), true);
-		return;
-	}
-	ConfirmInfo = DescribeTileForCapital(Tile);
-	if (ConfirmInfo.WhyNot.IsEmpty() && !CapitalSites.Contains(Tile)) { ConfirmInfo.WhyNot = XWText::Str(TEXT("Capital.OnlyCandidates")); }   // 只能在 5 处候选里选（2.0 落地 B1-3）
-	if (!ConfirmInfo.WhyNot.IsEmpty())   // 不能建：提示原因，不弹卡，也不留选中
-	{
-		if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }
-		ShowToast(FText::FromString(ConfirmInfo.WhyNot), true);
-		return;
-	}
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	if (WebUI.IsValid())   // 网页确认卡（L9a-15）：摆在点的那一处，城名、建城、换一块回 capital.*
-	{
-		float MouseX = 0.0f, MouseY = 0.0f;
-		int32 SizeX = 0, SizeY = 0;
-		GetViewportSize(SizeX, SizeY);
-		const FVector2D Px = bSimulatedPointer ? SimulatedCardAnchor : GetMousePosition(MouseX, MouseY) ? FVector2D(MouseX, MouseY) : FVector2D(SizeX * 0.5, SizeY * 0.5);
-		WebCapitalAt = SizeX > 0 && SizeY > 0 ? FVector2D(Px.X / SizeX, Px.Y / SizeY) : FVector2D(0.5, 0.5);
-		bCapitalConfirmOpen = true;
-		SetCameraLocked(true);
-		WebUI->RefreshSoon();
-		return;
-	}
-}
-
-void AXWDemoPlayerController::CloseCapitalConfirm()
-{
-	if (!bCapitalConfirmOpen) { return; }
-	bCapitalConfirmOpen = false;
-	RemoveWidget(CapitalConfirmRoot);
-	if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }
-	RestoreInputAfterNotice();
+	if (!bCapitalPicking || !GEngine || !GEngine->GameViewport) { return; }
+	// C3 第 24 步：只有候选出卡；别的格提示不能建的原因
+	if (XWC3Capital::OnTileClicked(Tile)) { CapitalPickedTile = Tile; return; }
+	const FCapitalTileInfo Info = DescribeTileForCapital(Tile);
+	ShowToast(FText::FromString(Info.WhyNot.IsEmpty() ? XWText::Str(TEXT("Capital.OnlyCandidates")) : Info.WhyNot), true);
 }
 
 void AXWDemoPlayerController::ConfirmCapitalForDev(const FString& Name)
 {
-	if (!bCapitalConfirmOpen) { return; }
+	// 开发命令：在上一次左键出卡的那处候选建都（同候选卡的「在此建都」）
+	if (!bCapitalPicking || CapitalPickedTile == INDEX_NONE) { return; }
 	AXWDemoGameMode* Mode = GetDemoMode();
-	const int32 At = ConfirmInfo.Tile;
+	const int32 At = CapitalPickedTile;
 	const FString Use = Name.IsEmpty() && Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : Name;
-	CloseCapitalConfirm();
 	const EYogStartResult Result = Mode ? Mode->FoundYogCapital(At, Use) : EYogStartResult::NoCivilization;
 	if (Result != EYogStartResult::Ok) { ShowToast(FText::FromString(GetYogStartResultName(Result)), true); }
 }
@@ -1139,21 +783,7 @@ void AXWDemoPlayerController::TickCapitalPick()
 		const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five };
 		for (int32 I = 0; I < 5; ++I) { if (WasInputKeyJustPressed(Digits[I])) { XWC3Capital::ShowSite(I); } }
 	}
-
-	// 悬停卡片：内容跟着悬停的格换，位置放在鼠标右下方（贴边就翻到另一侧）
-	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	if (Hover == HoverInfo.Tile) { return; }
-	HoverInfo = Hover == INDEX_NONE ? FXWTileInfo() : DescribeTileForCapital(Hover);
-	float MouseX = 0.0f, MouseY = 0.0f;
-	int32 SizeX = 0, SizeY = 0;
-	GetViewportSize(SizeX, SizeY);
-	FVector2D Anchor(-1.0, -1.0);
-	if (bSimulatedPointer) { Anchor = SimulatedCardAnchor; }   // 开发命令模拟的鼠标
-	else if (GetMousePosition(MouseX, MouseY)) { Anchor = FVector2D(MouseX, MouseY); }
-	if (SizeX > 0 && SizeY > 0 && Anchor.X >= 0.0) { WebCapitalHoverAt = FVector2D(Anchor.X / SizeX, Anchor.Y / SizeY); }
-	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 }
-
 
 // ---------------------------------------------------------------------------
 // 事件队列（玩家介入 A-5）
@@ -1177,73 +807,20 @@ void AXWDemoPlayerController::CollectPlayerEvents(TArray<FPlayerEvent>& Out) con
 	Out.StableSort([](const FPlayerEvent& A, const FPlayerEvent& B) { return A.bBlocking && !B.bBlocking; });
 }
 
-FText AXWDemoPlayerController::GetTurnButtonText() const
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	if (!Mode) { return FText::GetEmpty(); }
-	if (Mode->IsModelThinking()) { return XWText::Get(TEXT("Demo.OthersActing")); }   // 等别的文明（大模型还在答）
-	const double Now = FPlatformTime::Seconds();
-	if (CachedEventsAt < 0.0 || Now - CachedEventsAt > 0.25)   // 每帧都算太贵（要观察每个人），隔一会儿算一次
-	{
-		CollectPlayerEvents(CachedEvents);
-		CachedEventsAt = Now;
-	}
-	int32 Blocking = 0;
-	const AXWDemoGameMode* TurnMode = GetDemoMode();
-	if (TurnMode && TurnMode->IsYogStartPending()) { for (const FPlayerEvent& E : CachedEvents) { Blocking += E.bBlocking ? 1 : 0; } }   // 2.0 Z2：只有开局挡人
-	if (Blocking > 0) { return FText::FormatNamed(XWText::Get(TEXT("Demo.NextEvent")), TEXT("Count"), Blocking); }
-	return XWText::Get(TEXT("Demo.EndTurn"));
-}
-
 void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 {
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
-	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
-	else if (Event.Kind == TEXT("Oracle")) { OpenOraclePanel(); }   // 神谕待挑：打开神谕页（L9a-16 核对 Ready 时补的，原来只弹一句）
-	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
-	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
-	else if (Event.Kind == TEXT("Memorials")) { OpenPolicyPanel(3); }   // 急奏：打开政令面板「奏章」页（第一版落地 L3c；别国的交易、议和改成外交来书）
-	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
+	else if ((Event.Kind == TEXT("Starving") || Event.Kind == TEXT("Production")) && Event.City.IsSet()) { SelectCity(Event.City); }   // 饿肚子（B-d）、生产队列空了（A-8a）：选中那座城
+	else if (Event.Kind == TEXT("Research")) { XWC3Stars::Open(); }   // 研究空了：打开星位图（C3 第 18 步）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));
 }
 
-void AXWDemoPlayerController::OpenCityTabForDev(int32 Tab)
-{
-	CityTabRequest = Tab;
-	++CityTabSerial;
-	if (!MapLabels.IsValid() || !MapLabels->SelectedCity.IsSet())
-	{
-		const AXWDemoGameMode* Mode = GetDemoMode();
-		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-		const FCityHandle Capital = World ? World->GetCities().GetCapitalOf(XWYogStart::FindYogCivilization(*World)) : FCityHandle();
-		if (Capital.IsSet()) { SelectCity(Capital); }
-	}
-	RefreshCityPanel(true);
-}
-
-void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	FXWCommand C;
-	C.Verb = ECommandVerb::PutOff;
-	C.Issuer = World->GetKingOf(Civ);
-	C.Id = FName(*PutOffKey);
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
-	ShowToast(Result.bOk ? XWText::Get(TEXT("Demo.PutOffDone")) : FText::FromString(Result.Text), !Result.bOk);
-	CachedEventsAt = -1.0;
-	NotifyAt = -1.0;
-	TickNotifications();
-}
-
 void AXWDemoPlayerController::IssueKingCommand(ECommandVerb Verb, bool bFlag)
 {
-	// 顶栏的王的指令（第一版落地 L3a）：透支开关、传颂王；走指令层，进指令日志
+	// 王的指令（第一版落地 L3a；现在只有 V 键的心声开关）：走指令层，进指令日志
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -1255,8 +832,6 @@ void AXWDemoPlayerController::IssueKingCommand(ECommandVerb Verb, bool bFlag)
 	C.bFlag = bFlag;
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
 	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
-	TopBarAt = -1.0;
-	RefreshTopBar();
 }
 
 void AXWDemoPlayerController::PressTurnButton()
@@ -1303,35 +878,12 @@ FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
 	return FPersonHandle();
 }
 
-FPersonHandle AXWDemoPlayerController::FindVisibleOtherAt(int32 Tile) const
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return FPersonHandle(); }
-	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
-	const FCivilizationKnowledge* Knowledge = Yog.IsSet() ? World->GetKnowledge(Yog) : nullptr;
-	if (!Knowledge || !Knowledge->IsVisible(Tile)) { return FPersonHandle(); }   // 迷雾里的不给看（看面板也要先看得见）
-	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
-	{
-		const FPerson* P = World->GetEntities().FindPerson(H);
-		if (P && P->Civilization != Yog && P->IsOnMap() && !P->IsMonster()) { return H; }
-	}
-	return FPersonHandle();
-}
-
 void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 {
-	if (Person != SelectedPerson) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; PersonAim = 0; }   // 换了人，「换…」列表收起（E-6a）、选目标取消
 	SelectedPerson = Person;
-	ViewedPerson = FPersonHandle();
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();
-	RefreshPersonPanel(true);
 }
-
-// ---------------------------------------------------------------------------
-// 人物面板（玩家介入 A-7a）
-// ---------------------------------------------------------------------------
 
 uint32 AXWDemoPlayerController::GetPanelStamp() const
 {
@@ -1340,134 +892,11 @@ uint32 AXWDemoPlayerController::GetPanelStamp() const
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	uint32 H = World ? HashCombine(GetTypeHash(World->GetCurrentTurn()), GetTypeHash(World->CommandLog.Num())) : 0;
 	H = HashCombine(H, GetTypeHash(Mode && Mode->IsModelThinking()));
-	// 界面这一头：选中的、开着的
+	// 界面这一头：选中的人与城、开着的透镜
 	H = HashCombine(H, GetTypeHash(SelectedPerson));
-	H = HashCombine(H, GetTypeHash(ViewedPerson));
 	H = HashCombine(H, GetTypeHash(MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle()));
-	H = HashCombine(H, GetTypeHash(WebPage));
-	H = HashCombine(H, GetTypeHash(LookTile));
-	H = HashCombine(H, GetTypeHash(DiploCiv));
-	H = HashCombine(H, GetTypeHash(MarketBuyer));
-	H = HashCombine(H, GetTypeHash(CityLibraryOpen));
-	H = HashCombine(H, GetTypeHash(CityTabSerial));
 	H = HashCombine(H, GetTypeHash((uint8)Lens));
-	H = HashCombine(H, GetTypeHash((bStarChartOpen ? 1 : 0) | (bOracleOpen ? 2 : 0) | (bPolicyOpen ? 4 : 0) | (bDiploOpen ? 8 : 0) | (bDealOpen ? 16 : 0)));
 	return H;
-}
-
-void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && PersonPanelAt >= 0.0 && PersonPanelStamp == Stamp) { return; }   // 世界戳没变就不重算（2026-11-02；原每 0.25 秒一次）
-	PersonPanelAt = Now;
-	PersonPanelStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPersonHandle Who = GetWebPerson();   // 没选人时是网页上看的别国的人（L9a-6）
-	if (!World || !Who.IsSet()) { PersonPanelData = FXWPersonPanelData(); return; }
-	XWPersonPanel::Build(*World, Who, PersonPanelData, PersonChooserKind, PersonChooserSlot);
-}
-
-// ---------------------------------------------------------------------------
-// 晋升弹窗（玩家介入 E-6b）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenPromote(FPersonHandle Person)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport || !Person.IsSet()) { return; }
-	bool bShow = false;
-	const FString Why = XWPromotePanel::CanOpen(*World, Person, bShow);
-	if (!Why.IsEmpty()) { ShowToast(FText::FromString(Why), true); return; }
-	PromoteState = FXWPromoteState();
-	PromoteState.Person = Person;
-	XWPromotePanel::AutoPick(*World, PromoteState);   // 按配方先挑好品级正好的（用户定）
-	RefreshPromote();
-	if (!PromoteData.bValid) { return; }
-	if (!bPromoteOpen && WebUI.IsValid())   // 网页晋升弹窗（L9a-15）：数据给话题 promote，网页自己打开
-	{
-		bPromoteOpen = true;
-		SetCameraLocked(true);
-		WebUI->RefreshSoon();
-	}
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::ClosePromote()
-{
-	if (!bPromoteOpen) { return; }
-	bPromoteOpen = false;
-	RemoveWidget(PromoteRoot);
-	RestoreInputAfterNotice();
-	RefreshPersonPanel(true);
-}
-
-void AXWDemoPlayerController::RefreshPromote()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World) { PromoteData = FXWPromoteData(); return; }
-	XWPromotePanel::Build(*World, PromoteState, PromoteData);
-}
-
-FString AXWDemoPlayerController::DescribePromoteForDev()
-{
-	RefreshPromote();
-	return bPromoteOpen ? XWPromotePanel::Describe(PromoteData) : FString(TEXT("promote dialog is not open"));
-}
-
-void AXWDemoPlayerController::OnPromoteAction(int32 Code, int32 Index)
-{
-	RefreshPromote();
-	switch (Code)
-	{
-	case 0:   // 展开 / 收起第 n 件的「换…」
-		PromoteState.OpenSlot = PromoteState.OpenSlot == Index ? INDEX_NONE : Index;
-		break;
-	case 1:   // 换上列表第 n 项
-		if (PromoteData.Options.IsValidIndex(Index) && PromoteState.Picks.IsValidIndex(PromoteState.OpenSlot))
-		{
-			PromoteState.Picks[PromoteState.OpenSlot] = PromoteData.Options[Index].Item;
-			PromoteState.OpenSlot = INDEX_NONE;
-		}
-		break;
-	case 2:   // 选第 n 条神赐术式
-		if (PromoteData.Skills.IsValidIndex(Index)) { PromoteState.GodSkill = PromoteData.Skills[Index].Id; }
-		break;
-	case 10:   // 晋升：成功率不到 100% 先确认（用户定）
-	{
-		if (!PromoteData.bCanPromote) { ShowToast(FText::FromString(PromoteData.Why), true); break; }
-		const FXWCommand Cmd = XWPromotePanel::MakeCommand(PromoteState, PromoteData.City);
-		if (PromoteData.Chance < 1.0f)
-		{
-			TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-			OpenConfirm(XWText::Get(TEXT("Demo.PromoteRiskTitle")),
-				XWText::Fmt(TEXT("Demo.PromoteRisk"), TEXT("Percent"), XWText::Num(PromoteData.Chance * 100.0f)),
-				XWText::Get(TEXT("Demo.PromoteRiskOk")), [WeakThis, Cmd]() { if (WeakThis.IsValid()) { WeakThis->IssuePromote(Cmd); } });
-			break;
-		}
-		IssuePromote(Cmd);
-		return;
-	}
-	default: break;
-	}
-	RefreshPromote();
-}
-
-void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(Command.Issuer) : nullptr;
-	if (!P) { return; }
-	const FString Name = XWFamily::GetDisplayName(*World, Command.Issuer);
-	const FCommandResult Result = Mode->IssuePlayerCommand(Command, P->Civilization);
-	if (Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.Promoted")), TEXT("Name"), FText::FromString(Name)), false); ClosePromote(); }
-	else if (Result.Code == TEXT("PromotionFailed")) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.PromoteFailed")), TEXT("Name"), FText::FromString(Name)), true); ClosePromote(); }
-	else { ShowToast(FText::FromString(Result.Text), true); RefreshPromote(); }
-	Mode->RefreshViewForDev();
 }
 
 // ---------------------------------------------------------------------------
@@ -1476,395 +905,11 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 
 void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 {
-	if (!(IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu")) && IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu"))->GetInt() != 0))   // C3 第 25 步（25-9 甲）：新结局；旧网页结局留着不走，第 26 步删
-	{
-		if (bGameOverOpen) { return; }
-		bGameOverOpen = true;
-		XWC3Ending::Open(NAME_None, false);
-		return;
-	}
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport) { return; }
-	const FCivilizationHandle Viewer = XWYogStart::FindYogCivilization(*World).IsSet() ? XWYogStart::FindYogCivilization(*World) : KnownYogCiv;
-	XWGameOver::Build(*World, Viewer, bAwakening, GameOverData);
-	CloseGameOver();
-	if (WebUI.IsValid())   // 网页结局（L9a-13，用户定 C3）：结局那段剧情演完 → 本朝史一段一页 → 结束画面；按钮回 ending.*
-	{
-		bGameOverOpen = true;
-		++GameOverSerial;
-		WebUI->RefreshSoon();
-		SetCameraLocked(true);
-		RestoreInputAfterNotice();
-		return;
-	}
-}
-
-void AXWDemoPlayerController::CloseGameOver()
-{
-	if (!bGameOverOpen) { return; }
-	bGameOverOpen = false;
-	RemoveWidget(GameOverRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::OpenLoadPage()
-{
-	OpenPauseMenu();   // 暂停菜单直接翻到读档（C3 第 23 步）
-	XWC3ShellPages::OpenSaves(false);
-}
-
-// ---------------------------------------------------------------------------
-// 打造弹窗（玩家介入 E-7f）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenCraft(FCityHandle City)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport || !City.IsSet()) { return; }
-	const FString Why = XWCraftPanel::CanOpen(*World, City);
-	if (!Why.IsEmpty()) { ShowToast(FText::FromString(Why), true); return; }
-	CraftState = FXWCraftState();
-	CraftState.City = City;
-	RefreshCraft();
-	if (!CraftData.bValid) { return; }
-	const FXWCraftCard* First = CraftData.Cards.FindByPredicate([](const FXWCraftCard& C) { return C.bReady; });   // 先选第一件凑得出单子的
-	if (!First && CraftData.Cards.Num() > 0) { First = &CraftData.Cards[0]; }
-	if (First) { XWCraftPanel::SelectEquipment(*World, CraftState, First->Id); RefreshCraft(); }
-	if (!bCraftOpen && WebUI.IsValid())   // 网页打造弹窗（L9a-15）：数据给话题 craft，网页自己打开
-	{
-		bCraftOpen = true;
-		SetCameraLocked(true);
-		WebUI->RefreshSoon();
-	}
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::CloseCraft()
-{
-	if (!bCraftOpen) { return; }
-	bCraftOpen = false;
-	RemoveWidget(CraftRoot);
-	RestoreInputAfterNotice();
-	RefreshCityPanel(true);
-}
-
-void AXWDemoPlayerController::RefreshCraft()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World) { CraftData = FXWCraftData(); return; }
-	XWCraftPanel::Build(*World, CraftState, CraftData);
-}
-
-void AXWDemoPlayerController::OnCraftAction(int32 Code, int32 Index)
-{
-	if (!bCraftOpen) { return; }
-	RefreshCraft();
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World) { return; }
-	switch (Code)
-	{
-	case 0:   // 选第 n 件装备：安抚物、奇珍按默认重新挑
-		if (CraftData.Cards.IsValidIndex(Index)) { XWCraftPanel::SelectEquipment(*World, CraftState, CraftData.Cards[Index].Id); }
-		break;
-	case 1:   // 展开 / 收起第 n 件安抚物的「换…」
-		CraftState.OpenSlot = CraftState.OpenSlot == Index ? INDEX_NONE : Index;
-		break;
-	case 2:   // 换上列表第 n 项
-		if (CraftData.Options.IsValidIndex(Index) && CraftState.Picks.IsValidIndex(CraftState.OpenSlot))
-		{
-			XWCraftPanel::PickOption(*World, CraftState, CraftData.Options[Index].Item);   // 换到别的档时另几件跟着换成同档的（装备重核 6g-1）
-		}
-		break;
-	case 3:   // 选第 n 种奇珍
-		if (CraftData.Luxuries.IsValidIndex(Index)) { CraftState.Luxury = CraftData.Luxuries[Index].Id; }
-		break;
-	case 4:   // 谁出钱：城库，或主角、神授的人（L9c 界面统一更新 B6）
-		if (CraftData.Patrons.IsValidIndex(Index)) { CraftState.Patron = CraftData.Patrons[Index].Person; }
-		break;
-	case 10:   // 挂上
-	{
-		if (!CraftData.bCanStart) { LastCraftResult = CraftData.Why; ShowToast(FText::FromString(CraftData.Why), true); return; }
-		const FCity* City = World->GetCities().Find(CraftState.City);
-		if (!City) { return; }
-		AXWDemoGameMode* M = GetDemoMode();
-		const FCommandResult Result = M->IssuePlayerCommand(CraftData.Command, City->Civilization);
-		const FXWCraftCard* Card = CraftData.Cards.FindByPredicate([this](const FXWCraftCard& C) { return C.Id == CraftState.Equipment; });
-		LastCraftResult = Result.bOk ? XWText::Fmt(TEXT("Demo.CraftQueued"), TEXT("Item"), FText::FromString(Card ? Card->Title : FString(TEXT("?")))) : Result.Text;
-		ShowToast(FText::FromString(LastCraftResult), !Result.bOk);
-		if (Result.bOk) { CloseCraft(); }
-		M->RefreshViewForDev();
-		return;
-	}
-	default: break;
-	}
-	RefreshCraft();
-}
-
-FString AXWDemoPlayerController::CraftForDev(const FString& Op, int32 N)
-{
-	if (Op == TEXT("open"))
-	{
-		OpenCityTabForDev(0);
-		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([](const FXWCityPanelEntry& E) { return E.bCraft; });
-		if (Entry == INDEX_NONE) { return TEXT("the yields page has no craft entry (this city cannot craft)"); }
-		OnCityPanelEntry(Entry);
-	}
-	else if (Op == TEXT("gear")) { OnCraftAction(0, N); }
-	else if (Op == TEXT("swap")) { OnCraftAction(1, N); }
-	else if (Op == TEXT("pick")) { OnCraftAction(2, N); }
-	else if (Op == TEXT("luxury")) { OnCraftAction(3, N); }
-	else if (Op == TEXT("confirm"))
-	{
-		if (!bCraftOpen) { return TEXT("craft dialog is not open"); }
-		LastCraftResult.Reset();
-		OnCraftAction(10, 0);
-		RefreshCityPanel(true);
-		return LastCraftResult + TEXT("\n") + XWCityPanel::Describe(CityPanelData);
-	}
-	RefreshCraft();
-	return bCraftOpen ? XWCraftPanel::Describe(CraftData) : FString(TEXT("craft dialog is not open"));
-}
-
-// ---------------------------------------------------------------------------
-// 闯关弹窗（玩家介入 E-6c2）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenTrial(FPersonHandle Person, FName Landmark)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport || !Person.IsSet() || Landmark.IsNone()) { return; }
-	TrialState = FXWTrialState();
-	TrialState.Person = Person;
-	TrialState.Landmark = Landmark;
-	XWTrialPanel::AutoPick(*World, TrialState);   // 同伴按这一关判定的四维从高到低挑满（用户定）
-	RefreshTrial();
-	if (!TrialData.bValid) { return; }
-	if (!bTrialOpen)   // 网页闯关弹窗（L9a-16）：数据给话题 trial，网页自己打开
-	{
-		bTrialOpen = true;
-		SetCameraLocked(true);
-	}
-	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::CloseTrial()
-{
-	if (!bTrialOpen) { return; }
-	bTrialOpen = false;
-	RemoveWidget(TrialRoot);
-	RestoreInputAfterNotice();
-	RefreshPersonPanel(true);
-}
-
-void AXWDemoPlayerController::RefreshTrial()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World) { TrialData = FXWTrialData(); return; }
-	XWTrialPanel::Build(*World, TrialState, TrialData);
-}
-
-FString AXWDemoPlayerController::TrialForDev(const FString& Op, int32 N)
-{
-	if (Op == TEXT("open"))
-	{
-		RefreshPersonPanel(true);
-		TArray<int32> Buttons;
-		for (int32 I = 0; I < PersonPanelData.Actions.Num(); ++I) { if (PersonPanelData.Actions[I].bTrial) { Buttons.Add(I); } }
-		if (!Buttons.IsValidIndex(N)) { return FString::Printf(TEXT("no trial button %d (%d in total)"), N, Buttons.Num()); }
-		const FXWPanelAction A = PersonPanelData.Actions[Buttons[N]];
-		if (!A.bEnabled) { return FString::Printf(TEXT("'%s' disabled: %s"), *A.Label, *A.Reason); }
-		OnPersonPanelAction(Buttons[N]);
-	}
-	else if (Op == TEXT("person")) { OnTrialAction(0, N); }
-	else if (Op == TEXT("confirm"))
-	{
-		if (!bTrialOpen) { return TEXT("trial dialog is not open"); }
-		LastTrialResult.Reset();
-		OnTrialAction(10, 0);
-		return (LastTrialResult.IsEmpty() ? TrialData.Why : LastTrialResult) + TEXT("\n") + DescribePersonPanel();
-	}
-	RefreshTrial();
-	return bTrialOpen ? XWTrialPanel::Describe(TrialData) : FString(TEXT("trial dialog is not open"));
-}
-
-void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
-{
-	if (!bTrialOpen) { return; }
-	RefreshTrial();
-	if (Code == 0)   // 勾 / 取消第 n 个候选
-	{
-		if (!TrialData.Members.IsValidIndex(Index)) { return; }
-		const FXWTrialMember& M = TrialData.Members[Index];
-		if (M.bLeader) { return; }
-		if (TrialState.Companions.Contains(M.Person)) { TrialState.Companions.Remove(M.Person); }
-		else if (!M.bCanPick) { ShowToast(FText::FromString(M.Why), true); }
-		else if (TrialState.Companions.Num() >= XWExploration::GetParams().MaxTeam - 1) { ShowToast(XWText::Get(TEXT("Demo.TrialFull")), true); }
-		else { TrialState.Companions.Add(M.Person); }
-		RefreshTrial();
-		return;
-	}
-	if (Code != 10) { return; }
-	if (!TrialData.bCanTry) { ShowToast(FText::FromString(TrialData.Why), true); return; }
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(TrialState.Person) : nullptr;
-	const FLandmarkDef* Def = XWLandmarks::Find(TrialState.Landmark);
-	if (!P || !Def) { return; }
-	const FCivilizationHandle Civ = P->Civilization;
-	const FString Name = Def->DisplayName;
-	const FCommandResult Result = Mode->IssuePlayerCommand(XWTrialPanel::MakeCommand(TrialState), Civ);
-	if (!Result.bOk) { LastTrialResult = Result.Text; ShowToast(FText::FromString(Result.Text), true); RefreshTrial(); return; }
-	// 探索（第一版落地 L5d）：指令只是派出去，之后一章两回合、在探索里推进
-	LastTrialResult = XWText::Fmt(TEXT("Demo.ExploreSent"), TEXT("Name"), FText::FromString(Name), TEXT("Count"), XWText::Int(TrialState.Companions.Num() + 1));
-	ShowToast(FText::FromString(LastTrialResult), false);
-	CloseTrial();
-	Mode->RefreshViewForDev();
-}
-
-void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
-{
-	RefreshPersonPanel(true);
-	const FXWPanelAction* Do = nullptr;
-	switch (Code)
-	{
-	case 0: if (PersonPanelData.GearRows.IsValidIndex(Index)) { Do = &PersonPanelData.GearRows[Index].Remove; } break;
-	case 2: if (PersonPanelData.SkillRows.IsValidIndex(Index)) { Do = &PersonPanelData.SkillRows[Index].Remove; } break;
-	case 1: case 3:   // 展开 / 收起「换…」
-	{
-		const int32 Kind = Code == 1 ? 1 : 2;
-		const bool bSame = PersonChooserKind == Kind && PersonChooserSlot == Index;
-		PersonChooserKind = bSame ? 0 : Kind;
-		PersonChooserSlot = bSame ? INDEX_NONE : Index;
-		RefreshPersonPanel(true);
-		return;
-	}
-	case 4: if (PersonPanelData.ChooserOptions.IsValidIndex(Index)) { Do = &PersonPanelData.ChooserOptions[Index]; } break;
-	default: break;
-	}
-	if (!Do || !Do->bHasCommand) { return; }
-	if (!Do->bEnabled) { ShowToast(FText::FromString(Do->Reason), true); return; }
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(GetWebPerson()) : nullptr;   // 网页上看的别国的人只能送礼（指令层会拒绝别的，L9a-6）
-	if (!P) { return; }
-	const FXWPanelAction Copy = *Do;
-	const FPerson* Issuer = World->GetEntities().FindPerson(Copy.Command.Issuer);   // 送礼的令是王下的，算王的文明（补完 C3b-1）
-	const FCommandResult Result = Mode->IssuePlayerCommand(Copy.Command, Issuer ? Issuer->Civilization : P->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Done"), TEXT("Action"), FText::FromString(Copy.Label)) : Result.Text), !Result.bOk);
-	if (Result.bOk && Code == 4) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; }
-	Mode->RefreshViewForDev();
-	RefreshPersonPanel(true);
-}
-
-void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
-{
-	RefreshPersonPanel(true);
-	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
-	const FXWPanelAction Action = PersonPanelData.Actions[Index];
-	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
-	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
-	if (Action.bPreach) { OpenPreachConfirm(Action); return; }   // 传教（E-6c1）：先弹确认卡
-	if (Action.bTrial) { OpenTrial(SelectedPerson, Action.Command.Id); return; }   // 闯关弹窗（E-6c2）
-	if (Action.bLeaveCity)   // 城里的人出城（E-6a）：照城市面板的出城走
-	{
-		const int32 Entry = CityPanelData.Entries.IndexOfByPredicate([this](const FXWCityPanelEntry& E) { return E.bLeave && E.Command.Issuer == SelectedPerson; });
-		if (Entry == INDEX_NONE) { ShowToast(XWText::Get(TEXT("Demo.LeaveNeedsCity")), true); return; }
-		OnCityPanelEntry(Entry);
-		return;
-	}
-	if (Action.bAimMove || Action.bAimAttack)   // 移动、攻击：进选目标，下一次左键点格下令
-	{
-		PersonAim = Action.bAimAttack ? 2 : 1;
-		ShowToast(FText::FromString(Action.Hint), false);
-		return;
-	}
-	if (!Action.bHasCommand) { ShowToast(FText::FromString(Action.Hint), false); return; }
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
-	if (!P) { return; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(Action.Command, P->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Done"), TEXT("Action"), FText::FromString(Action.Label)) : Result.Text), !Result.bOk);
-	Mode->RefreshViewForDev();
-	PathPreviewTile = INDEX_NONE;
-	RefreshSelectionHighlights();   // 进城了就顺手取消选中
-	RefreshPersonPanel(true);
-}
-
-void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World) { return; }
-	const FString Label = Action.Label.EndsWith(TEXT("…")) ? Action.Label.LeftChop(1) : Action.Label;
-	const FXWCommand Command = Action.Command;
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(FText::FromString(Label + XWText::Str(TEXT("Common.QuestionMark"))), XWPersonPanel::DescribePreach(*World, Command.Issuer, Command.City), XWText::Get(TEXT("Demo.PreachOk")), [WeakThis, Command, Label]()
-	{
-		if (!WeakThis.IsValid()) { return; }
-		AXWDemoGameMode* M = WeakThis->GetDemoMode();
-		const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-		const FPerson* P = W ? W->GetEntities().FindPerson(Command.Issuer) : nullptr;
-		if (!P) { return; }
-		const FCommandResult Result = M->IssuePlayerCommand(Command, P->Civilization);
-		WeakThis->ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Started"), TEXT("Action"), FText::FromString(Label)) : Result.Text), !Result.bOk);
-		M->RefreshViewForDev();
-		WeakThis->RefreshPersonPanel(true);
-	});
-}
-
-FString AXWDemoPlayerController::PreachForDev(const FString& Op, int32 N)
-{
-	if (Op == TEXT("confirm")) { const bool bDid = ConfirmPendingForDev(); return FString(bDid ? TEXT("clicked confirm\n") : TEXT("no confirm dialog\n")) + DescribePersonPanel(); }
-	RefreshPersonPanel(true);
-	TArray<int32> Preach;
-	int32 Stop = INDEX_NONE;
-	for (int32 I = 0; I < PersonPanelData.Actions.Num(); ++I)
-	{
-		const FXWPanelAction& A = PersonPanelData.Actions[I];
-		if (A.bPreach) { Preach.Add(I); }
-		else if (A.bHasCommand && A.Command.Verb == ECommandVerb::StopPreach) { Stop = I; }
-	}
-	if (Op == TEXT("stop"))
-	{
-		if (Stop == INDEX_NONE) { return TEXT("no stop preaching button"); }
-		OnPersonPanelAction(Stop);
-		return DescribePersonPanel();
-	}
-	if (Op == TEXT("city"))
-	{
-		if (!Preach.IsValidIndex(N)) { return FString::Printf(TEXT("no preach button %d (%d in total)"), N, Preach.Num()); }
-		const FXWPanelAction A = PersonPanelData.Actions[Preach[N]];
-		OnPersonPanelAction(Preach[N]);
-		return PendingConfirm ? FString::Printf(TEXT("confirm dialog '%s?':\n%s"), *A.Label.LeftChop(1), *PendingConfirmText) : FString::Printf(TEXT("no confirm dialog: %s"), *A.Reason);
-	}
-	FString S = DescribePersonPanel();   // 不带参数：面板，再加通知栏里传教的几条和最近 5 回合的编年史「传教」
-	for (const FXWHappening& H : Happenings)
-	{
-		if (H.Key.StartsWith(TEXT("M|"))) { S += TEXT("\n  notify bar: ") + H.Text; }
-	}
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	if (const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr)
-	{
-		for (const FChronicleEntry& E : World->GetChronicle().GetEntries())
-		{
-			if (E.Kind == EChronicleKind::Preached && E.Turn >= World->GetCurrentTurn() - 5) { S += TEXT("\n  chronicle: ") + XWChronicle::Describe(E); }
-		}
-	}
-	return S;
-}
-
-FString AXWDemoPlayerController::DescribePersonPanel()
-{
-	RefreshPersonPanel(true);
-	return XWPersonPanel::Describe(PersonPanelData);
+	// C3 第 25 步（25-9 甲）：新结局页；bAwakening 不再分画面
+	(void)bAwakening;
+	if (bGameOverOpen) { return; }
+	bGameOverOpen = true;
+	XWC3Ending::Open(NAME_None, false);
 }
 
 void AXWDemoPlayerController::RefreshSelectionHighlights()
@@ -1891,7 +936,6 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 		MapHighlights->ClearRange(FName(TEXT("AttackRange")));
 		MapHighlights->ClearRange(FName(TEXT("BattleZone")));
 		MapHighlights->Path = FXWHighlightPath();
-		ShowBattleQueue(TArray<FXWQueueEntry>());
 		return;
 	}
 	MapHighlights->Selected = P->TileIndex;
@@ -1913,7 +957,7 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	}
 	if (Reach.Num() > 0) { MapHighlights->SetRange(MoveRangeId, Reach, XWHighlightColors::Move); }
 	else { MapHighlights->ClearRange(MoveRangeId); }
-	RefreshBattleHighlights(*World, *P);   // 攻击范围、交战区域、出手队列条（A-6b）
+	RefreshBattleHighlights(*World, *P);   // 攻击范围、交战区域（A-6b）
 	SelectionRefreshedAt = FPlatformTime::Seconds();
 }
 
@@ -2009,8 +1053,6 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
-	if (HandleMapMenuClick()) { return; }   // 右键菜单开着：这一下归菜单（L9a-14）
-	if (bPlacing) { OnPlacementClick(Tile); return; }   // 放置区域、构筑神迹时左键归放置（A-8b）
 	// 点到的格子动一下（地图美术重做 R-8：枝叶沙沙、窗亮起来、水起涟漪、神迹醒过来），神迹浮出低语
 	if (AXWDemoGameMode* FxMode = GetDemoMode())
 	{
@@ -2026,14 +1068,6 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 			}
 		}
 	}
-	if (PersonAim != 0 && SelectedPerson.IsSet())   // 人物面板点了「移动」「攻击」：这一下左键就是下令（同右键）
-	{
-		if (PersonAim == 2 && !IsEnemyTargetTile(Tile)) { ShowToast(XWText::Get(TEXT("Demo.AimNeedEnemy")), true); return; }   // 攻击没点到敌人：留在选目标
-		PersonAim = 0;
-		OrderSelectedTo(Tile);
-		return;
-	}
-	PersonAim = 0;
 	// 点了敌人头上的「俘获」（第一版落地 L9a-12）：选中的人下「俘获」
 	if (SelectedPerson.IsSet() && MapLabels.IsValid())
 	{
@@ -2071,20 +1105,13 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 		const FCity* C = World ? World->GetCities().Find(World->GetCities().GetTileOwner(Tile)) : nullptr;
 		if (C && C->CenterTile == Tile) { City = World->GetCities().GetTileOwner(Tile); }
 	}
-	if (City.IsSet())
+	if (City.IsSet())   // 开城市面板、外交走 C3 的右键菜单与链接（第 11、13、17 步）
 	{
 		SelectCity(City);
-		const AXWDemoGameMode* Mode = GetDemoMode();   // 点别国的城横幅：开它的外交面板（E-4c）
-		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-		const FCity* C = World ? World->GetCities().Find(City) : nullptr;
-		const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-		if (C && C->Civilization.IsSet() && C->Civilization != Yog && FindBannerAtMouse() == City) { OpenDiploPanel(C->Civilization); }
 		return;
 	}
 	SelectCity(FCityHandle());
-	const FPersonHandle Who = FindOwnPersonAt(Tile);
-	SelectPerson(Who);   // 点到自己人就选他；点别处取消
-	if (!Who.IsSet() && WebUI.IsValid()) { ViewedPerson = FindVisibleOtherAt(Tile); PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; RefreshPersonPanel(true); }   // 网页人物卡能看别国的人（L9a-6）
+	SelectPerson(FindOwnPersonAt(Tile));   // 点到自己人就选他；点别处取消
 }
 
 void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
@@ -2103,13 +1130,8 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 	}
 	if (WasInputKeyJustReleased(EKeys::RightMouseButton))
 	{
-		if (RightDrag < 3.0f && bPlacing && PlaceEntry.bAim && PlaceEntry.PlaceTiles.Contains(RightPressTile)) { OnPlacementClick(RightPressTile); }   // 城出手瞄准：右键敌人就打（A-8e）
-		else if (RightDrag < 3.0f && bPlacing) { EndPlacement(); }   // 放置模式：右键单击取消（A-8b）
-		else if (RightDrag < 3.0f && PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); }   // 「移动」「攻击」选目标：右键单击取消
-		else if (RightDrag < 3.0f && XWC3Hud::IsOpen() && !bCapitalPicking) { XWC3Hud::OnMapRightClick(RightPressTile); }   // C3 第 11 步：新常驻层开着时右键出新菜单、或取消选目标（11-8 甲）
+		if (RightDrag < 3.0f && XWC3Hud::IsOpen() && !bCapitalPicking) { XWC3Hud::OnMapRightClick(RightPressTile); }   // C3 第 11 步：常驻层开着时右键出地图菜单（XWC3Menus）、或取消选目标（11-8 甲）
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
-		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && !bCapitalPicking) { OpenMapMenu(RightPressTile); }   // 没选人：右键菜单（亲临，L9a-14 用户定 C4 甲）
-		else if (RightDrag < 3.0f) { CloseMapMenu(); }
 		RightPressTile = INDEX_NONE;
 	}
 	if (SelectedPerson.IsSet() && FPlatformTime::Seconds() - SelectionRefreshedAt > 0.5)   // 人走了、回合过了：范围跟着变
@@ -2118,7 +1140,6 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 		PathPreviewTile = INDEX_NONE;
 	}
 	UpdatePathPreview();
-	UpdateBattlePreview();   // 鼠标停在敌人上：战斗预览（A-6b）
 	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格：交战里空过，平时待命（A-7c）
 	if (!IsInputKeyDown(EKeys::RightMouseButton)) { PrevHoverTile = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE; }
 }
@@ -2131,26 +1152,6 @@ namespace
 {
 	const FName AttackRangeId(TEXT("AttackRange"));
 	const FName BattleZoneId(TEXT("BattleZone"));
-}
-
-bool AXWDemoPlayerController::PlaceAtPointer(const TSharedPtr<SWidget>& Card, const FVector2f& CardSize)
-{
-	if (!Card.IsValid()) { return false; }
-	float MouseX = 0.0f, MouseY = 0.0f;
-	int32 SizeX = 0, SizeY = 0;
-	GetViewportSize(SizeX, SizeY);
-	FVector2D Anchor(-1.0, -1.0);
-	if (bSimulatedPointer) { Anchor = SimulatedCardAnchor; }
-	else if (GetMousePosition(MouseX, MouseY)) { Anchor = FVector2D(MouseX, MouseY); }
-	if (SizeX <= 0 || Anchor.X < 0.0) { return false; }
-	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
-	const FVector2f Local(Anchor.X / Dpi, Anchor.Y / Dpi);
-	const FVector2f View(SizeX / Dpi, SizeY / Dpi);
-	FVector2f Pos = Local + FVector2f(22.0f, 22.0f);
-	if (Pos.X + CardSize.X > View.X) { Pos.X = Local.X - 22.0f - CardSize.X; }
-	if (Pos.Y + CardSize.Y > View.Y) { Pos.Y = Local.Y - 22.0f - CardSize.Y; }
-	Card->SetRenderTransform(FSlateRenderTransform(Pos));
-	return true;
 }
 
 void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, const FPerson& Me)
@@ -2179,118 +1180,25 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 	if (Range.Num() > 0) { MapHighlights->SetRange(AttackRangeId, Range, XWHighlightColors::Attack, /*bFill*/ false, 1.6f); }
 	else { MapHighlights->ClearRange(AttackRangeId); }
 
-	// 交战区域（米白细轮廓）与出手队列条
+	// 交战区域（米白细轮廓）：交战里的城与人站的格（出手顺序看 C3 第 19 步观战）
 	const int32 Z = XWBattleState::FindZoneOf(World, SelectedPerson);
-	TArray<FXWQueueEntry> Entries;
 	if (Z != INDEX_NONE)
 	{
 		const FBattleZone& Zone = World.BattleZones[Z];
 		TArray<int32> ZoneTiles;
 		for (int32 I = 0; I < Zone.Order.Num(); ++I)
 		{
-			FXWQueueEntry& E = Entries.AddDefaulted_GetRef();
-			E.bCurrent = I == Zone.Cursor;
-			E.bDone = I < Zone.Cursor;
 			if (const FCityHandle CityHandle = Zone.CityAt(I); CityHandle.IsSet())
 			{
-				const FCity* City = World.GetCities().Find(CityHandle);
-				E.bCity = true;
-				E.Name = City ? City->Name : TEXT("?");
-				E.Side = City && City->Civilization == Me.Civilization ? 0 : XWCityDefense::IsHostileTo(World, SelectedPerson, CityHandle) ? 1 : 2;
-				if (City) { ZoneTiles.AddUnique(City->CenterTile); }
+				if (const FCity* City = World.GetCities().Find(CityHandle)) { ZoneTiles.AddUnique(City->CenterTile); }
 				continue;
 			}
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
-			E.Name = P ? XWFamily::GetDisplayName(World, Zone.Order[I]) : TEXT("?");
-			E.Side = P && P->Civilization == Me.Civilization ? 0 : P && XWRelations::AreHostile(World, Me, *P) ? 1 : 2;
-			if (P)   // 心气、崩溃与振奋、兜底在打的（第一版落地 L9a-12）
-			{
-				E.Morale = FMath::Clamp(XWSerenity::GetPersonMorale(World, Zone.Order[I]) / 100.0f, 0.0f, 1.0f);
-				const EMoraleBreak Break = XWMorale::GetBreak(World, Zone.Order[I]);
-				const int32* Inspired = World.Morale.Inspired.Find(Zone.Order[I]);
-				E.bInspired = Break == EMoraleBreak::None && Inspired && *Inspired >= World.GetCurrentTurn();
-				E.Mark = Break != EMoraleBreak::None ? XWText::Str(*(FString(TEXT("BattleBar.Break.")) + GetMoraleBreakId(Break))) : E.bInspired ? XWText::Str(TEXT("BattleBar.Inspired")) : FString();
-				E.bAuto = E.Side == 0;   // 2.0 落地 B8-11：本国的人都由规则兜底打
-			}
 			if (P && P->IsOnMap()) { ZoneTiles.AddUnique(P->TileIndex); }
 		}
 		MapHighlights->SetRange(BattleZoneId, ZoneTiles, XWHighlightColors::Zone, /*bFill*/ false, 1.4f);
 	}
 	else { MapHighlights->ClearRange(BattleZoneId); }
-	ShowBattleQueue(Entries);
-}
-
-void AXWDemoPlayerController::ShowBattleQueue(const TArray<FXWQueueEntry>& Entries)
-{
-	FString Signature;
-	for (const FXWQueueEntry& E : Entries) { Signature += FString::Printf(TEXT("%s%d%d%d%d%s%d|"), *E.Name, E.Side, E.bCurrent, E.bDone, FMath::RoundToInt(E.Morale * 20.0f), *E.Mark, E.bAuto); }
-	if (Signature == BattleQueueSignature) { return; }
-	BattleQueueSignature = Signature;
-	RemoveWidget(BattleQueueRoot);
-	if (Entries.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
-	BattleQueueRoot = SNew(SBox)
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))
-		.Visibility(EVisibility::HitTestInvisible)
-		[
-			SNew(SXWBattleQueueBar).Entries(Entries)
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(BattleQueueRoot.ToSharedRef(), ZOrderCapitalBanner);
-}
-
-void AXWDemoPlayerController::UpdateBattlePreview()
-{
-	BattlePreviewLines.Reset();
-	AXWDemoGameMode* Mode = GetDemoMode();
-	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	const FPerson* Me = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
-	if (bPlacing) { FillPlacementLines(); }   // 放置模式：这张卡写放置的明细（A-8b）
-	else if (Me && Hover != INDEX_NONE && !bCapitalPicking)
-	{
-		FPersonHandle Target;
-		FCityHandle TargetCity;
-		for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Hover))
-		{
-			const FPerson* P = World->GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && XWRelations::AreHostile(*World, *Me, *P)) { Target = H; break; }
-		}
-		if (!Target.IsSet())
-		{
-			const FCityHandle CityHandle = World->GetCities().GetTileOwner(Hover);
-			const FCity* City = World->GetCities().Find(CityHandle);
-			if (City && City->CenterTile == Hover && XWCityDefense::IsHostileTo(*World, SelectedPerson, CityHandle)) { TargetCity = CityHandle; Target = XWCityDefense::GetDefender(*World, CityHandle); }
-		}
-		if (Target.IsSet() || TargetCity.IsSet())
-		{
-			FXWCommand C;
-			C.Verb = ECommandVerb::Attack;
-			C.Issuer = SelectedPerson;
-			C.Tile = Hover;
-			const FCommandResult Check = XWCommand::Check(*World, C);
-			const FPerson* T = World->GetEntities().FindPerson(Target);
-			if (T)
-			{
-				const float Damage = XWCombat::PreviewHit(*World, SelectedPerson, Target, 1.0f, /*bStrategy*/ false);
-				const float Health = XWCombat::GetHealth(*T, World->CombatParams);
-				BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.AttackPreview"), TEXT("Damage"), XWText::Num(Damage)));
-				BattlePreviewLines.Add(TargetCity.IsSet()
-					? XWText::Fmt(TEXT("Demo.CityHitPreview"), TEXT("City"), FText::FromString(World->GetCities().Find(TargetCity)->Name), TEXT("Defender"), FText::FromString(T->Name), TEXT("From"), XWText::Num(Health), TEXT("To"), XWText::Num(FMath::Max(0.0f, Health - Damage)), TEXT("Percent"), XWText::Num(XWCityDefense::GetWallReduction(*World, TargetCity) * 100.0f))
-					: XWText::Fmt(TEXT("Demo.HitPreview"), TEXT("Name"), FText::FromString(T->Name), TEXT("From"), XWText::Num(Health), TEXT("To"), XWText::Num(FMath::Max(0.0f, Health - Damage))));
-				BattlePreviewLines.Add(XWText::Str(TEXT("Demo.SkillsNotCounted")));
-			}
-			else { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.DefenseEmpty"))); }
-			if (!Check.bOk) { BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.CannotAttack"), TEXT("Reason"), FText::FromString(Check.Text))); }
-		}
-	}
-	if (!bPlacing && BattlePreviewLines.Num() == 0 && Lens != EXWLens::None && Hover != INDEX_NONE)   // 透镜：悬停这一格的明细（E-1）
-	{
-		if (const TArray<FString>* Lines = LensData.Hover.Find(Hover)) { BattlePreviewLines = *Lines; }
-	}
-	if (!BattleNote.IsValid()) { return; }
-	const bool bShow = BattlePreviewLines.Num() > 0 && PlaceAtPointer(BattleNote, FVector2f(280.0f, 120.0f));
-	BattleNote->SetVisibility(bShow ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 }
 
 FCommandResult AXWDemoPlayerController::PassSelected()
@@ -2307,7 +1215,6 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
 	Mode->RefreshViewForDev();
 	RefreshSelectionHighlights();
-	RefreshPersonPanel(true);
 	return Result;
 }
 
@@ -2327,345 +1234,10 @@ void AXWDemoPlayerController::SelectCity(FCityHandle City)
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCity* C = World ? World->GetCities().Find(City) : nullptr;
-	if (!C) { MapHighlights->ClearRange(CityTerritoryId); RefreshCityPanel(true); return; }
+	if (!C) { MapHighlights->ClearRange(CityTerritoryId); return; }
 	SelectPerson(FPersonHandle());   // 选城就不选人
 	MapHighlights->Selected = C->CenterTile;
 	MapHighlights->SetRange(CityTerritoryId, C->OwnedTiles, XWHighlightColors::Selected, /*bFill*/ false, 1.4f);
-	RefreshCityPanel(true);   // 城市面板（A-8a）
-	if (WebUI.IsValid() && CityPanelData.bValid) { WebUI->Call(TEXT("open"), TEXT("\"city\"")); }   // 网页城市页（L9a-7）：本国的城
-}
-
-// ---------------------------------------------------------------------------
-// 城市面板（玩家介入 A-8a）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::RefreshCityPanel(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && CityPanelAt >= 0.0 && CityPanelStamp == Stamp) { return; }   // 城主观察层要试遍可建的东西：世界戳没变就不重算（2026-11-02；原每秒一次）
-	CityPanelAt = Now;
-	CityPanelStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCityHandle City = MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle();
-	if (!World || !City.IsSet()) { CityPanelData = FXWCityPanelData(); return; }
-	if (City != CityLibraryCity) { CityLibraryOpen = FItemHandle(); CityLibraryCity = City; }   // 换了城：库页收起
-	XWCityPanel::Build(*World, City, XWYogStart::FindYogCivilization(*World), CityPanelData, CityLibraryOpen);
-	CityPanelData.OpenTab = CityTabRequest;   // 事件跳过来要开哪一页（A-8e）
-	CityPanelData.OpenTabSerial = CityTabSerial;
-}
-
-void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
-{
-	RefreshCityPanel(true);
-	if (!CityPanelData.Entries.IsValidIndex(Index)) { return; }
-	const FXWCityPanelEntry Entry = CityPanelData.Entries[Index];
-	if (!Entry.bEnabled) { ShowToast(FText::FromString(Entry.Reason), true); return; }
-	if (Entry.bInfo) { return; }   // 区域页的一行字（E-7a）
-	if (Entry.bCraft) { OpenCraft(CityPanelData.City); return; }   // 挂打造：打开打造弹窗（E-7f）
-	if (Entry.LibraryToggle.IsSet()) { CityLibraryOpen = CityLibraryOpen == Entry.LibraryToggle ? FItemHandle() : Entry.LibraryToggle; RefreshCityPanel(true); return; }   // 库页展开 / 收起（E-7c）
-	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
-	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
-	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
-	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		const FXWCityPanelEntry Copy = Entry;
-		OpenConfirm(FText::FromString(Copy.Label.Left(Copy.Label.Find(*XWText::Str(TEXT("Common.ParenOpen"))))), Copy.Confirm, XWText::Get(TEXT("Demo.ConfirmDo")), [WeakThis, Copy]()
-		{
-			if (!WeakThis.IsValid()) { return; }
-			AXWDemoGameMode* M = WeakThis->GetDemoMode();
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			const FCity* C = W ? W->GetCities().Find(Copy.Command.City) : nullptr;
-			if (!C) { return; }
-			const FCommandResult R = M->IssuePlayerCommand(Copy.Command, C->Civilization);
-			WeakThis->ShowToast(FText::FromString(R.bOk ? XWText::Fmt(TEXT("Demo.Done"), TEXT("Action"), FText::FromString(Copy.Label.Left(Copy.Label.Find(*XWText::Str(TEXT("Common.ParenOpen")))))) : R.Text), !R.bOk);
-			M->RefreshViewForDev();
-			WeakThis->RefreshCityPanel(true);
-		});
-		return;
-	}
-	if (!Entry.bHasCommand) { ShowToast(FText::FromString(Entry.Hint), false); return; }
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCity* City = World ? World->GetCities().Find(CityPanelData.City) : nullptr;
-	if (!City) { return; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(Entry.Command, City->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Done"), TEXT("Action"), FText::FromString(Entry.Label)) : Result.Text), !Result.bOk);
-	if (Result.bOk && Entry.Page == 5) { CityLibraryOpen = FItemHandle(); }   // 库页：穿上了 / 交出去了就收起（E-7c）
-	Mode->RefreshViewForDev();
-	RefreshCityPanel(true);
-}
-
-// ---------------------------------------------------------------------------
-// 放置区域、构筑神迹（玩家介入 A-8b）
-// ---------------------------------------------------------------------------
-
-namespace
-{
-	const FLinearColor PlaceFill(0.30f, 0.72f, 0.40f, 0.32f);   // 能放的格：淡绿
-
-}
-
-void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !MapHighlights.IsValid()) { return; }
-	EndPlacement();
-	bPlacing = true;
-	PlaceEntry = Entry;
-	MapHighlights->TileFills.Reset();
-	MapHighlights->Markers.Reset();
-	for (int32 Tile : Entry.PlaceTiles)
-	{
-		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : Entry.bWork ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂
-		if (Entry.bLeave || Entry.bAim || Entry.bWork || !Entry.PlaceWonder.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
-	}
-}
-
-void AXWDemoPlayerController::EndPlacement()
-{
-	ClosePlaceConfirm();
-	if (!bPlacing) { return; }
-	bPlacing = false;
-	if (MapHighlights.IsValid())
-	{
-		MapHighlights->TileFills.Reset();
-		MapHighlights->Markers.Reset();
-	}
-	ApplyLens();   // 透镜开着就画回来（E-1）
-}
-
-TArray<FString> AXWDemoPlayerController::PlacementWarnings(int32 Tile) const
-{
-	TArray<FString> Out;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return Out; }
-	if (World->GetMap().GetTile(Tile).Improvement.IsValid()) { Out.Add(XWText::Str(TEXT("Demo.PlaceRemovesImprovement"))); }
-	TArray<FCityHandle> Cities;
-	World->GetCities().GetAllCities(Cities);
-	for (FCityHandle H : Cities)
-	{
-		const FCity* C = World->GetCities().Find(H);
-		bool bWorked = false;
-		if (C) { for (const TPair<FPersonHandle, int32>& W : C->WorkAssignments) { if (W.Value == Tile) { bWorked = true; break; } } }
-		if (bWorked)
-		{
-			Out.Add(XWText::Str(TEXT("Demo.PlaceStopsWork")));
-			break;
-		}
-	}
-	return Out;
-}
-
-void AXWDemoPlayerController::FillPlacementLines()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City.IsSet() ? PlaceEntry.Command.City : CityPanelData.City) : nullptr;   // 出城的指令不带城（A-8d）
-	if (!City || Hover == INDEX_NONE) { return; }
-	if (PlaceEntry.bAim)   // 城出手（A-8e）：同人的战斗预览
-	{
-		if (!PlaceEntry.PlaceTiles.Contains(Hover)) { return; }
-		const FPersonHandle Shooter = XWCityDefense::GetShooter(*World, PlaceEntry.Command.City);
-		for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Hover))
-		{
-			const FPerson* T = World->GetEntities().FindPerson(H);
-			if (!T || !T->IsStanding() || T->Civilization == City->Civilization) { continue; }
-			FXWWorld* Sim = GetDemoMode() ? GetDemoMode()->GetSimWorldForDev() : nullptr;   // 预览要可写的世界（同人的战斗预览），不改状态
-			const float Damage = Sim ? XWCombat::PreviewHit(*Sim, Shooter, H, 1.0f, /*bStrategy*/ false) : 0.0f;
-			const float Health = XWCombat::GetHealth(*T, World->CombatParams);
-			BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.CityStrikePreview"), TEXT("Damage"), XWText::Num(Damage)));
-			BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.HitPreview"), TEXT("Name"), FText::FromString(T->Name), TEXT("From"), XWText::Num(Health), TEXT("To"), XWText::Num(FMath::Max(0.0f, Health - Damage))));
-			BattlePreviewLines.Add(XWText::Str(TEXT("Demo.SkillsNotCounted")));
-			break;
-		}
-		return;
-	}
-	if (PlaceEntry.bLeave)   // 出城（A-8d）
-	{
-		if (PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.LeaveHere"))); }
-		return;
-	}
-	if (PlaceEntry.bWork)   // 耕…（E-7e）：这一格的产出；有人在耕写两人对调
-	{
-		if (!PlaceEntry.PlaceTiles.Contains(Hover)) { return; }
-		const FCivilization* Civ = World->GetEntities().FindCivilization(City->Civilization);
-		const FCivilizationProgress NoProgress;
-		BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.WorkThis"), TEXT("Yields"), FText::FromString(XWData::FormatYields(FYieldTable::GetPlaceholder().ComputeTileYields(World->GetMap(), Hover, Civ ? &Civ->Progress : &NoProgress)))));
-		for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments)
-		{
-			const FPerson* Q = W.Value == Hover ? World->GetEntities().FindPerson(W.Key) : nullptr;
-			if (Q && W.Key != PlaceEntry.Command.Issuer) { BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.SwapWorker"), TEXT("Name"), FText::FromString(Q->Name))); }
-		}
-		return;
-	}
-	if (PlaceEntry.PlaceTiles.Contains(Hover))
-	{
-		BattlePreviewLines.Add(XWText::Str(TEXT("Demo.CanPlaceHere")));
-		BattlePreviewLines.Append(PlacementWarnings(Hover));
-		return;
-	}
-	if (World->GetGrid().GetDistance(City->CenterTile, Hover) > World->CityParams.WorkRadius) { return; }   // 工作范围（3 环）以内才说原因（用户定甲）
-	FXWCommand C = PlaceEntry.Command;
-	C.Tile = Hover;
-	const FCommandResult Check = XWCommand::Check(*World, C);
-	BattlePreviewLines.Add(XWText::Fmt(TEXT("Demo.CannotPlace"), TEXT("Reason"), FText::FromString(Check.bOk ? XWText::Str(TEXT("Demo.NotInObservation")) : Check.Text)));
-}
-
-void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
-{
-	if (!bPlacing || Tile == INDEX_NONE) { return; }
-	if (!PlaceEntry.PlaceTiles.Contains(Tile))
-	{
-		const AXWDemoGameMode* Mode = GetDemoMode();
-		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-		FXWCommand C = PlaceEntry.Command;
-		C.Tile = Tile;
-		const FCommandResult Check = World ? XWCommand::Check(*World, C) : FCommandResult();
-		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.CannotPlaceTile")), TEXT("Reason"), FText::FromString(Check.Text)), true);   // 不退出放置模式
-		return;
-	}
-	const TArray<FString> Warnings = (PlaceEntry.bLeave || PlaceEntry.bAim || PlaceEntry.bWork) ? TArray<FString>() : PlacementWarnings(Tile);   // 出城、城出手没有后果要确认
-	if (Warnings.Num() == 0) { IssuePlacement(Tile); return; }
-	// 有后果：先确认（用户 2026-10-09 定甲）
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(XWText::Get(TEXT("Demo.PlaceConfirmTitle")), FString::Join(Warnings, TEXT("\n")), XWText::Get(TEXT("Demo.PlaceConfirmOk")), [WeakThis, Tile]() { if (WeakThis.IsValid()) { WeakThis->IssuePlacement(Tile); } });
-	PlaceConfirmTile = Tile;
-}
-
-FText AXWDemoPlayerController::GetPlacePromptText() const
-{
-	if (!bPlacing) { return FText::GetEmpty(); }
-	const FXWCityPanelEntry& E = PlaceEntry;
-	if (E.bLeave) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceLeave")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
-	if (E.bAim) { return XWText::Get(TEXT("Demo.PlaceAim")); }   // A-8e
-	if (E.bWork) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceWork")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" ——"))))); }   // E-7e
-	const FString What = E.Label.Left(E.Label.Find(TEXT(" · ")));   // 区域也取列表那一行的名字（神的专属区域，神的专属区域）
-	return FText::FormatNamed(XWText::Get(TEXT("Demo.PlacePick")), TEXT("Name"), FText::FromString(What));
-}
-
-void AXWDemoPlayerController::ClosePlaceConfirm()
-{
-	RemoveWidget(PlaceConfirmRoot);
-	bConfirmOpen = false;
-	ConfirmTitle.Reset();
-	ConfirmOkText.Reset();
-	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	PlaceConfirmTile = INDEX_NONE;
-	PendingConfirm = nullptr;
-	PendingConfirmText.Reset();
-}
-
-void AXWDemoPlayerController::OpenConfirm(const FText& Title, const FString& Message, const FText& OkText, TFunction<void()> OnOk)
-{
-	ClosePlaceConfirm();
-	PendingConfirm = MoveTemp(OnOk);
-	PendingConfirmText = Message;
-	ConfirmTitle = Title.ToString();   // 网页确认框（L9a-16）：话题 place 的 confirm，回 place.ok / place.cancel
-	ConfirmOkText = OkText.ToString();
-	bConfirmOpen = true;
-	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-}
-
-void AXWDemoPlayerController::IssuePlacement(int32 Tile)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City.IsSet() ? PlaceEntry.Command.City : CityPanelData.City) : nullptr;   // 出城的指令不带城（A-8d）
-	if (!City) { EndPlacement(); return; }
-	FXWCommand C = PlaceEntry.Command;
-	C.Tile = Tile;
-	const FString Label = PlaceEntry.Label;
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, City->Civilization);
-	ShowToast(FText::FromString(Result.bOk ? (PlaceEntry.bAim ? XWText::Str(TEXT("Demo.CityStruck")) : XWText::Fmt(PlaceEntry.bLeave ? TEXT("Demo.LeftCity") : PlaceEntry.bWork ? TEXT("Demo.WorkStarted") : TEXT("Demo.Queued"), TEXT("Name"), FText::FromString(Label.Left(Label.Find(TEXT(" · ")))))) : Result.Text), !Result.bOk);
-	if (!Result.bOk) { return; }   // 没成：留在放置模式
-	EndPlacement();
-	Mode->RefreshViewForDev();
-	RefreshCityPanel(true);
-}
-
-FString AXWDemoPlayerController::PlaceAtForDev(int32 Tile, bool bConfirm)
-{
-	if (!bPlacing) { return TEXT("not in placement mode (click a district or wonder with XW.City.Panel n first)"); }
-	OnPlacementClick(Tile);
-	if (bConfirmOpen)
-	{
-		if (!bConfirm) { return TEXT("confirm dialog shown (add confirm to click queue)"); }
-		TFunction<void()> Fn = MoveTemp(PendingConfirm);
-		ClosePlaceConfirm();
-		if (Fn) { Fn(); }
-	}
-	return bPlacing ? TEXT("still in placement mode (cannot place on this tile? see the hint bar)") : TEXT("queued, left placement mode");
-}
-
-// ---------------------------------------------------------------------------
-// 顶栏（玩家介入 A-9a）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::RefreshTopBar()
-{
-	const double Now = FPlatformTime::Seconds();
-	if (TopBarAt >= 0.0 && Now - TopBarAt < 0.5) { return; }   // 每 0.5 秒按世界重算
-	TopBarAt = Now;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { TopBarData = FXWTopBarData(); return; }
-	XWTopBar::Build(*World, Civ, TopBarData);
-	RefreshLeaderBar();   // 领袖条跟顶栏一起每 0.5 秒重算（E-4c）
-}
-
-// ---------------------------------------------------------------------------
-// 星位图（玩家介入 A-9b）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenStarChart(int32 Tree)
-{
-	if (WebUI.IsValid()) { RefreshStarChart(true); WebUI->Call(TEXT("open"), FString::Printf(TEXT("\"stars\",%d"), Tree)); }   // 三维星位图（网页，L9c 界面统一更新 U7）
-}
-
-void AXWDemoPlayerController::CloseStarChart()
-{
-	if (!bStarChartOpen) { return; }
-	bStarChartOpen = false;
-	RemoveWidget(StarChartRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::RefreshStarChart(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && StarChartAt >= 0.0 && StarChartStamp == Stamp) { return; }
-	StarChartAt = Now;
-	StarChartStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { StarChartData = FXWStarChartData(); return; }
-	XWStarChart::Build(*World, Civ, StarChartData);
-}
-
-void AXWDemoPlayerController::OnStarPick(FName NodeId)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	FXWCommand C;
-	C.Verb = ECommandVerb::SetResearch;
-	C.Issuer = World->GetKingOf(Civ);
-	C.Id = NodeId;
-	const FProgressNode* Node = World->GetTrees().FindNode(NodeId);
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
-	ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Researching"), TEXT("Node"), FText::FromString(Node ? Node->DisplayName : NodeId.ToString())) : Result.Text), !Result.bOk);
-	RefreshStarChart(true);
-	TopBarAt = -1.0;
 }
 
 // ---------------------------------------------------------------------------
@@ -2706,12 +1278,12 @@ void AXWDemoPlayerController::ClearLensDrawing()
 	if (!MapHighlights.IsValid()) { return; }
 	for (const FName& Id : LensRingIds) { MapHighlights->ClearRange(Id); }
 	LensRingIds.Reset();
-	if (!bPlacing && !bCapitalPicking) { MapHighlights->TileFills.Reset(); MapHighlights->Markers.Reset(); }
+	if (!bCapitalPicking) { MapHighlights->TileFills.Reset(); MapHighlights->Markers.Reset(); }
 }
 
 void AXWDemoPlayerController::ApplyLens()
 {
-	if (!MapHighlights.IsValid() || bPlacing || bCapitalPicking) { return; }   // 放置模式、选首都自己占着填色
+	if (!MapHighlights.IsValid() || bCapitalPicking) { return; }   // 选首都自己占着填色
 	ClearLensDrawing();
 	if (Lens == EXWLens::None) { return; }
 	MapHighlights->TileFills = LensData.Fills;
@@ -2737,710 +1309,6 @@ FString AXWDemoPlayerController::DescribeLensForDev()
 	return S;
 }
 
-// ---------------------------------------------------------------------------
-// 献祭与神谕面板（玩家介入 D-6b）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenOraclePanel()
-{
-	if (!GEngine || !GEngine->GameViewport) { return; }
-	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"oracle\"")); }   // 神谕全屏页（网页，L9a-5）
-}
-
-void AXWDemoPlayerController::CloseOraclePanel()
-{
-	if (!bOracleOpen) { return; }
-	bOracleOpen = false;
-	RemoveWidget(OracleRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::RefreshOraclePanel(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && OracleAt >= 0.0 && OracleStamp == Stamp) { return; }
-	OracleAt = Now;
-	OracleStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { OracleData = FXWOraclePanelData(); return; }
-	XWOraclePanel::Build(*World, Civ, OracleSel, OracleData);
-}
-
-FString AXWDemoPlayerController::DescribeOraclePanelForDev()
-{
-	RefreshOraclePanel(true);
-	FString S = OracleData.Header + TEXT("\n") + FString::Join(OracleData.OracleLines, TEXT("\n")) + TEXT("\n") + FString::Join(OracleData.RunLines, TEXT("\n"));
-	if (!OracleData.Notice.IsEmpty()) { S += TEXT("\n") + OracleData.Notice; }
-	for (int32 V = 0; V < OracleData.Victims.Num(); ++V)
-	{
-		const FXWOracleVictim& Row = OracleData.Victims[V];
-		S += FString::Printf(TEXT("\n[%d] %s | host: %s"), V, *Row.Title, Row.HostNames.IsValidIndex(Row.HostIndex) ? *FString::Printf(TEXT("%s (%d / %d)"), *Row.HostNames[Row.HostIndex], Row.HostIndex, Row.HostNames.Num()) : TEXT("none"));
-		for (int32 O = 0; O < Row.Options.Num(); ++O)
-		{
-			const FXWOracleOption& B = Row.Options[O];
-			S += FString::Printf(TEXT("\n    (%d) %s · %s%s%s"), O, *B.Label, *B.Detail, B.bOracle ? TEXT(" / matches oracle") : TEXT(""), B.bEnabled ? TEXT(" | clickable") : *(TEXT(" | disabled: ") + B.Why));
-		}
-	}
-	for (const FXWOracleLuxury& L : OracleData.Luxuries) { S += FString::Printf(TEXT("\nluxury %s (%s) x%d%s%s"), *L.Name, *L.Id.ToString(), L.Count, L.bChecked ? TEXT(" checked") : TEXT(""), L.bEnabled ? TEXT("") : TEXT(" disabled")); }
-	return S;
-}
-
-void AXWDemoPlayerController::OnOracleHost(const FString& Key, int32 HostIndex)
-{
-	const FXWOracleVictim* V = OracleData.Victims.FindByPredicate([&Key](const FXWOracleVictim& X) { return X.Key == Key; });
-	if (V && V->Hosts.IsValidIndex(HostIndex)) { OracleSel.Hosts.Add(Key, V->Hosts[HostIndex]); }
-	RefreshOraclePanel(true);
-}
-
-void AXWDemoPlayerController::OnOracleLuxury(FName Id)
-{
-	if (OracleSel.Luxuries.Contains(Id)) { OracleSel.Luxuries.Remove(Id); }
-	else
-	{
-		OracleSel.Luxuries.Add(Id);   // 献祭附带奇珍 L5b 删了，面板不再列奇珍
-	}
-	RefreshOraclePanel(true);
-}
-
-void AXWDemoPlayerController::OnOracleIssue(int32 VictimIndex, int32 OptionIndex)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !OracleData.Victims.IsValidIndex(VictimIndex) || !OracleData.Victims[VictimIndex].Options.IsValidIndex(OptionIndex)) { return; }
-	const FXWOracleVictim V = OracleData.Victims[VictimIndex];
-	const FXWOracleOption O = V.Options[OptionIndex];
-	TArray<FName> Lux;
-	for (const FXWOracleLuxury& L : OracleData.Luxuries) { if (L.bChecked) { Lux.Add(L.Id); } }
-	const FXWCommand C = XWOraclePanel::MakeCommand(*World, V, O, Lux);
-	const FString What = XWText::Fmt(TEXT("Demo.RitualWhat"), TEXT("Ritual"), FText::FromString(O.Label), TEXT("Victim"), FText::FromString(V.Title.Left(V.Title.Find(*XWText::Str(TEXT("Common.ParenOpen"))))));
-	if (!V.bOwnPerson) { IssueOracleCommand(C, What); return; }
-	// 本国的人：先确认（D-6c，用户定）
-	FString Message = XWText::Fmt(TEXT("Demo.SacrificeOwn"), TEXT("Name"), FText::FromString(V.Title.Left(V.Title.Find(*XWText::Str(TEXT("Common.ParenOpen"))))));
-	if (V.bProtagonist) { Message += TEXT("\n") + XWText::Str(TEXT("Demo.SacrificeProtagonist")); }
-	if (V.bKing) { Message += TEXT("\n") + XWText::Str(TEXT("Demo.SacrificeKing")); }
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(XWText::Get(TEXT("Demo.SacrificeOwnTitle")), Message, XWText::Get(TEXT("Demo.SacrificeOwnOk")),
-		[WeakThis, C, What]() { if (WeakThis.IsValid()) { WeakThis->IssueOracleCommand(C, What); } });
-}
-
-void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, const FString& What)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
-	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
-	if (Result.bOk) { OracleSel.Luxuries.Reset(); }   // 奇珍跟着这一场献上了
-	RefreshOraclePanel(true);
-	TopBarAt = -1.0;
-}
-
-// ---------------------------------------------------------------------------
-// 政令面板（玩家介入 E-3b）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
-{
-	if (!GEngine || !GEngine->GameViewport) { return; }
-	// 奏章页换成网页的全屏奏章（L9a-3）：所有入口（朝政入口、通知、下一个事件、开发命令）都走这里
-	if (Page == 3 && WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"memorials\"")); return; }
-	if (WebUI.IsValid()) { PolicySel.Page = 0; PolicySel.ReplaceHolder = FPersonHandle(); WebUI->Call(TEXT("open"), TEXT("\"regime\"")); }   // 体制与朝廷页（网页，L9a-8，一页看全）
-}
-
-void AXWDemoPlayerController::ClosePolicyPanel()
-{
-	if (!bPolicyOpen) { return; }
-	bPolicyOpen = false;
-	RemoveWidget(PolicyRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && PolicyAt >= 0.0 && PolicyStamp == Stamp) { return; }
-	PolicyAt = Now;
-	PolicyStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { PolicyData = FXWPolicyPanelData(); return; }
-	XWPolicyPanel::Build(*World, Civ, PolicySel, PolicyData);
-}
-
-FString AXWDemoPlayerController::DescribePolicyPanelForDev()
-{
-	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("memorials"));
-	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
-	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
-	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
-	{
-		for (const FXWPolicyChoice& C : List)
-		{
-			S += FString::Printf(TEXT("\n  %s%s | %s | '%s'%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" clickable") : *(TEXT(" disabled: ") + C.Why));
-		}
-	};
-	if (PolicyData.Page == 0)
-	{
-		if (!PolicyData.ReplaceTitle.IsEmpty()) { S += TEXT("\n") + PolicyData.ReplaceTitle; Print(PolicyData.Candidates); }
-		S += TEXT("\n-- officers"); Print(PolicyData.Officers);
-	}
-	return S;
-}
-
-void AXWDemoPlayerController::OnPolicyMemorial(int32 Index, int32 Action)
-{
-	// 奏章页（第一版落地 L3c）：0 准（只阅的是阅）/ 1 驳 / 2 留中 / 3 看心声
-	if (!PolicyData.Memorials.IsValidIndex(Index)) { return; }
-	const FXWMemorialView M = PolicyData.Memorials[Index];
-	FXWCommand C;
-	C.Slot = M.Id;
-	if (Action == 3) { C.Verb = ECommandVerb::ReadInner; }
-	else
-	{
-		C.Verb = ECommandVerb::Rescript;
-		C.Id = Action == 0 ? (M.bReadOnly ? FName(TEXT("Read")) : FName(TEXT("Approve"))) : Action == 1 ? FName(TEXT("Reject")) : FName(TEXT("Hold"));
-	}
-	IssuePolicyCommand(C, M.Title);
-}
-
-void AXWDemoPlayerController::OnPolicyPage(int32 Page)
-{
-	PolicySel.Page = FMath::Clamp(Page, 0, 3);
-	PolicySel.ReplaceHolder = FPersonHandle();
-	RefreshPolicyPanel(true);
-}
-
-void AXWDemoPlayerController::OnPolicyOfficer(int32 Index)
-{
-	PolicySel.ReplaceHolder = PolicyData.Officers.IsValidIndex(Index) ? PolicyData.Officers[Index].Person : FPersonHandle();   // -1 = 取消
-	RefreshPolicyPanel(true);
-}
-
-void AXWDemoPlayerController::OnPolicyCandidate(int32 Index)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Candidates.IsValidIndex(Index)) { return; }
-	const FXWPolicyChoice C = PolicyData.Candidates[Index];
-	const FXWCommand Cmd = XWPolicyPanel::MakeReplaceCommand(*World, Civ, PolicySel.ReplaceHolder, C.Person);
-	PolicySel.ReplaceHolder = FPersonHandle();
-	IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.ReplaceWhat"), TEXT("Name"), FText::FromString(C.Title)));
-}
-
-bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
-{
-	RefreshPolicyPanel(true);
-	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
-	(void)Match;   // 政体不能换了（D2-7）：面板上没有能点的选项
-	return false;
-}
-
-void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
-	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
-	RefreshPolicyPanel(true);
-	TopBarAt = -1.0;
-}
-
-// ---------------------------------------------------------------------------
-// 领袖条与外交面板（玩家介入 E-4c）
-// ---------------------------------------------------------------------------
-
-const FSlateBrush* AXWDemoPlayerController::GetPortraitBrush(FPersonHandle Person)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-	if (!World || !Person.IsSet() || !GetWorld()) { return nullptr; }
-	if (!IsValid(PortraitStudio))
-	{
-		FActorSpawnParameters Params;
-		Params.ObjectFlags |= RF_Transient;
-		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		PortraitStudio = GetWorld()->SpawnActor<AXWPortraitStudio>(AXWPortraitStudio::StaticClass(), FTransform::Identity, Params);
-		if (!IsValid(PortraitStudio)) { return nullptr; }
-	}
-	return PortraitStudio->GetPortrait(*World, Person);
-}
-
-void AXWDemoPlayerController::RefreshLeaderBar()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { LeaderBarData = FXWLeaderBarData(); return; }
-	XWDiploPanel::BuildLeaderBar(*World, Civ, LeaderBarData);
-	CheckLeaderMoments(*World, Civ);   // 初次认识、被宣战（E-4d）
-}
-
-void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target, const FString& Moment)
-{
-	if (!GEngine || !GEngine->GameViewport || !Target.IsSet()) { return; }
-	DiploCiv = Target;
-	if (const AXWDemoGameMode* M = GetDemoMode(); M && M->GetSimWorld())   // 对方开口说一句（E-4d）
-	{
-		DiploLine = XWLeaderLines::Pick(*M->GetSimWorld(), Moment, Target, XWYogStart::FindYogCivilization(*M->GetSimWorld()));
-	}
-	RefreshDiploPanel(true);
-	if (!DiploData.bValid) { return; }
-	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"diplo\"")); WebUI->RefreshSoon(); }   // 外交页（网页，L9a-9）
-}
-
-void AXWDemoPlayerController::CloseDiploPanel()
-{
-	if (!bDiploOpen) { return; }
-	bDiploOpen = false;
-	RemoveWidget(DiploRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::RefreshDiploPanel(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && DiploAt >= 0.0 && DiploStamp == Stamp) { return; }
-	DiploAt = Now;
-	DiploStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { DiploData = FXWDiploPanelData(); return; }
-	XWDiploPanel::Build(*World, Civ, DiploCiv, DiploData);
-	DiploData.LeaderLine = DiploLine;
-}
-
-FString AXWDemoPlayerController::DescribeDiploPanelForDev()
-{
-	RefreshDiploPanel(true);
-	RefreshLeaderBar();
-	FString S = FString::Printf(TEXT("leader bar: %d"), LeaderBarData.Entries.Num());
-	for (const FXWLeaderEntry& E : LeaderBarData.Entries) { S += TEXT("\n  ") + E.Tooltip; }
-	if (IsValid(PortraitStudio)) { S += TEXT("\n") + PortraitStudio->Describe(); }
-	if (DiploData.bValid) { S += TEXT("\n") + XWDiploPanel::Describe(DiploData); }
-	return S;
-}
-
-void AXWDemoPlayerController::OnDiploAction(int32 Index)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	const TArray<FXWDiploAction>& List = Index >= 200 ? DiploData.DealAnswers : Index >= 100 ? DiploData.PeaceAnswers : DiploData.Actions;
-	const int32 I = Index >= 200 ? Index - 200 : Index >= 100 ? Index - 100 : Index;
-	if (!List.IsValidIndex(I)) { return; }
-	const FXWDiploAction A = List[I];
-	if (A.Verb == ECommandVerb::ProposeDeal) { OpenDealTable(DiploCiv, A.bFlag); return; }   // 交易 / 索要：开谈判桌（E-4d）
-	if (Index >= 200) { OpenIncomingDeal(DiploCiv); return; }                              // 看交易（E-4d）
-	const FXWCommand Cmd = XWDiploPanel::MakeCommand(*World, Civ, DiploCiv, A);
-	const FString What = FString::Printf(TEXT("%s · %s"), *DiploData.Title, *A.Label);
-	if (A.ConfirmText.IsEmpty()) { IssueDiploCommand(Cmd, What); return; }
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);   // 宣战先确认（E-4c 用户定）
-	OpenConfirm(FText::FromString(A.Label + XWText::Str(TEXT("Common.QuestionMark"))), A.ConfirmText, FText::FromString(A.Label),
-		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssueDiploCommand(Cmd, What); } });
-}
-
-void AXWDemoPlayerController::IssueDiploCommand(const FXWCommand& Command, const FString& What)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
-	ShowToast(FText::FromString(Result.bOk ? FString::Printf(TEXT("%s · %s"), *What, *Result.Text) : Result.Text), !Result.bOk);
-	if (Result.bOk)   // 对方的反应（E-4d）
-	{
-		const TCHAR* Moment = Command.Verb == ECommandVerb::FormalWar || Command.Verb == ECommandVerb::SurpriseWar || Command.Verb == ECommandVerb::HolyWar ? TEXT("WeDeclaredWar")
-			: Command.Verb == ECommandVerb::AcceptPeace ? TEXT("Reply.Accept") : Command.Verb == ECommandVerb::RejectPeace ? TEXT("Reply.Reject") : nullptr;
-		if (Moment) { DiploLine = XWLeaderLines::Pick(*World, Moment, Command.TargetCiv, Civ); }
-	}
-	RefreshDiploPanel(true);
-	RefreshLeaderBar();
-	TopBarAt = -1.0;
-}
-
-// ---------------------------------------------------------------------------
-// 谈判桌与领袖说话（玩家介入 E-4d）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::OpenDealTable(FCivilizationHandle Partner, bool bDemand)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Yog.IsSet() || !Partner.IsSet()) { return; }
-	DealState = FXWDealTableState();
-	DealState.Partner = Partner;
-	DealState.bDemand = bDemand;
-	DealState.LeaderLine = XWLeaderLines::Pick(*World, TEXT("Greeting"), Partner, Yog);
-	ShowDealTable();
-}
-
-void AXWDemoPlayerController::OpenIncomingDeal(FCivilizationHandle Partner)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Yog.IsSet() || !XWDealTable::LoadIncoming(*World, Yog, Partner, DealState)) { ShowToast(XWText::Get(TEXT("Demo.NoIncomingDeal")), true); return; }
-	ShowDealTable();
-}
-
-void AXWDemoPlayerController::ShowDealTable()
-{
-	if (!GEngine || !GEngine->GameViewport) { return; }
-	RefreshDealTable(true);
-	if (!DealData.bValid) { return; }
-	if (WebUI.IsValid()) { bDealOpen = true; WebUI->Call(TEXT("open"), TEXT("\"deal\"")); WebUI->RefreshSoon(); }   // 网页谈判桌（L9a-9 补，用户定现在做）
-}
-
-void AXWDemoPlayerController::TickBargain()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport) { CloseBargain(); return; }
-	if (bBargainOpen)
-	{
-		XWBargainCard::Build(*World, BargainData.Person, BargainData);   // 回合过了（条件作废）就关
-		if (!BargainData.bValid) { CloseBargain(); }
-		return;
-	}
-	const FPersonHandle Pending = XWBargainCard::FindPending(*World, XWYogStart::FindYogCivilization(*World));
-	if (!Pending.IsSet()) { return; }
-	XWBargainCard::Build(*World, Pending, BargainData);
-	if (!BargainData.bValid) { return; }
-	bBargainOpen = true;   // 网页讨价还价卡（L9a-16）：数据给话题 bargain
-	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	SetCameraLocked(true);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::AnswerBargain(bool bAccept)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(BargainData.Person) : nullptr;
-	if (Mode && P)
-	{
-		FXWCommand C;
-		C.Verb = ECommandVerb::AnswerBargain;
-		C.Target = BargainData.Person;
-		C.bFlag = bAccept;
-		const FCommandResult Result = Mode->IssuePlayerCommand(C, P->Civilization);
-		if (!Result.Text.IsEmpty()) { ShowToast(FText::FromString(Result.Text), !Result.bOk); }
-	}
-	CloseBargain();
-}
-
-void AXWDemoPlayerController::CloseBargain()
-{
-	if (!bBargainOpen) { return; }
-	bBargainOpen = false;
-	RemoveWidget(BargainRoot);
-	BargainData = FXWBargainCardData();
-	SetCameraLocked(false);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::CloseDealTable()
-{
-	if (!bDealOpen) { return; }
-	bDealOpen = false;
-	RemoveWidget(DealRoot);
-	RefreshDiploPanel(true);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::RefreshDealTable(bool bForce)
-{
-	const double Now = FPlatformTime::Seconds();
-	const uint32 Stamp = GetPanelStamp();
-	if (!bForce && DealAt >= 0.0 && DealStamp == Stamp) { return; }
-	DealAt = Now;
-	DealStamp = Stamp;
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Yog.IsSet()) { DealData = FXWDealTableData(); return; }
-	XWDealTable::Build(*World, Yog, DealState, DealData);
-}
-
-FString AXWDemoPlayerController::DescribeDealTableForDev()
-{
-	RefreshDealTable(true);
-	return bDealOpen ? XWDealTable::Describe(DealData) : FString(TEXT("deal table is not open"));
-}
-
-void AXWDemoPlayerController::OnDealAction(int32 Code, int32 Index)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!World || !Yog.IsSet()) { return; }
-	const FCivilizationHandle Partner = DealState.Partner;
-	auto Line = [&](const TCHAR* Moment) { return XWLeaderLines::Pick(*World, Moment, Partner, Yog); };
-	auto Answer = [&](bool bAccept) -> FCommandResult
-	{
-		FXWCommand C;
-		C.Verb = ECommandVerb::AnswerDeal;
-		C.TargetCiv = Partner;
-		C.bFlag = bAccept;
-		return Mode->IssuePlayerCommand(C, Yog);
-	};
-	switch (Code)
-	{
-	case 0: case 1: XWDealTable::AddFromPool(*World, Yog, DealState, Code == 0, Index); DealState.Note.Reset(); break;
-	case 2: case 3: XWDealTable::RemoveAt(DealState, Code == 2, Index); DealState.Note.Reset(); break;
-	case 12: DealState.Gives.Reset(); DealState.Wants.Reset(); DealState.Note.Reset(); break;
-	case 10:   // 提交：对方当场按估价答（E-4a）
-	{
-		FXWCommand C;
-		C.Verb = ECommandVerb::ProposeDeal;
-		C.TargetCiv = Partner;
-		C.Gives = DealState.Gives;
-		C.Wants = DealState.Wants;
-		C.bFlag = DealState.bDemand;
-		const FCommandResult Proposed = Mode->IssuePlayerCommand(C, Yog);
-		if (!Proposed.bOk) { DealState.Note = XWDealTable::DealWhy(XWDiplomacy::CanProposeDeal(*World, Yog, Partner, DealState.Gives, DealState.Wants, DealState.bDemand)); break; }
-		FDealValuation V;
-		const FCommandResult R = XWRules::AnswerDealNow(*World, Partner, Yog, V);
-		if (R.bOk && V.bAccept)
-		{
-			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.DealDone")), TEXT("Civ"), FText::FromString(DealData.TheirName)), false);
-			DiploLine = Line(TEXT("Deal.Accept"));
-			CloseDealTable();
-			TopBarAt = -1.0;
-			return;
-		}
-		DealState.LeaderLine = Line(TEXT("Deal.Reject"));
-		DealState.Note = XWText::Str(DealState.bDemand ? TEXT("Demo.DemandRejected") : TEXT("Demo.DealRejected"));
-		break;
-	}
-	case 11:   // 让这一交易更公平（E-4a 的还价）
-	{
-		TArray<FDealItem> G, W;
-		FString Why;
-		if (XWDiplomacy::MakeFairer(*World, Partner, Yog, DealState.Gives, DealState.Wants, DealState.bDemand, G, W, Why))
-		{
-			DealState.Gives = MoveTemp(G);
-			DealState.Wants = MoveTemp(W);
-			DealState.LeaderLine = Line(TEXT("Deal.Counter"));
-		}
-		else { DealState.LeaderLine = Line(TEXT("Deal.CannotMeet")); }
-		DealState.Note = Why;
-		break;
-	}
-	case 20: case 21:   // 答复别国提来的那份
-	{
-		const FCommandResult R = Answer(Code == 20);
-		ShowToast(FText::FromString(R.bOk ? XWText::Fmt(Code == 20 ? TEXT("Demo.OfferAccepted") : TEXT("Demo.OfferRejected"), TEXT("Civ"), FText::FromString(DealData.TheirName)) : R.Text), !R.bOk);
-		if (R.bOk) { DiploLine = Line(Code == 20 ? TEXT("Reply.Accept") : TEXT("Reply.Reject")); CloseDealTable(); TopBarAt = -1.0; return; }
-		break;
-	}
-	case 22:   // 改一改再提：原来那份拒掉，翻成我方提议
-		Answer(false);
-		XWDealTable::Reverse(DealState);
-		DealState.Note = XWText::Str(TEXT("Demo.OfferEdit"));
-		break;
-	default: break;
-	}
-	RefreshDealTable(true);
-}
-
-void AXWDemoPlayerController::CheckLeaderMoments(const FXWWorld& World, FCivilizationHandle Yog)
-{
-	// 初次认识、被宣战：自动打开那一国的外交面板（E-4d 用户定，照文明6）。读档、重开时现有的当见过
-	const int32 ChronicleNum = World.GetChronicle().Num();
-	if (LeaderWorld != &World)
-	{
-		LeaderWorld = &World;
-		KnownLeaderCivs.Reset();
-		for (const FXWLeaderEntry& E : LeaderBarData.Entries) { KnownLeaderCivs.Add(E.Civ); }
-		SeenChronicle = ChronicleNum;
-		return;
-	}
-	FCivilizationHandle Pop;
-	FString Moment;
-	for (const FXWLeaderEntry& E : LeaderBarData.Entries)
-	{
-		if (KnownLeaderCivs.Contains(E.Civ)) { continue; }
-		KnownLeaderCivs.Add(E.Civ);
-		Pop = E.Civ;
-		Moment = TEXT("FirstMeet");
-	}
-	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
-	for (int32 I = FMath::Clamp(SeenChronicle, 0, Entries.Num()); I < Entries.Num(); ++I)
-	{
-		if (Entries[I].Kind == EChronicleKind::WarDeclared && Entries[I].OtherCiv == Yog) { Pop = Entries[I].Civ; Moment = TEXT("TheyDeclaredWar"); }
-	}
-	SeenChronicle = ChronicleNum;
-	if (Pop.IsSet() && !bCapitalPicking && !bDealOpen) { OpenDiploPanel(Pop, Moment); }
-}
-
-// ---------------------------------------------------------------------------
-// 通知栏（玩家介入 A-9c）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::AddHappening(FXWHappening Happening)
-{
-	if (Happenings.ContainsByPredicate([&Happening](const FXWHappening& H) { return H.Key == Happening.Key; })) { return; }
-	Happenings.Insert(MoveTemp(Happening), 0);   // 新的在上
-}
-
-void AXWDemoPlayerController::TickNotifications()
-{
-	const double Now = FPlatformTime::Seconds();
-	if (NotifyAt >= 0.0 && Now - NotifyAt < 0.5) { return; }
-	NotifyAt = Now;
-	NotifyEntries.Reset();
-	NotifyActions.Reset();
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle CivHandle = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	const FCivilization* Civ = World ? World->GetEntities().FindCivilization(CivHandle) : nullptr;
-	if (Civ) { KnownYogCiv = CivHandle; }   // 失败画面（E-9）：覆灭之后文明删了，靠这里记着的筛编年史
-	if (!World || !Civ) { return; }
-	const int32 Turn = World->GetCurrentTurn();
-
-	// 世界换了（读档、重开）：现有的人、神迹都当见过（尤里卡 2.0 落地 B6-14 删）
-	const bool bNewWorld = World != LastNotifyWorld;
-	if (bNewWorld)
-	{
-		LastNotifyWorld = World;
-		Happenings.Reset();
-		NotifyDismissed.Reset();
-		NotifyKnownPeople = TSet<FPersonHandle>(Civ->People);
-		NotifySeenWonders.Reset();
-	}
-	// 有人诞生（犹格文明多了的人）
-	for (FPersonHandle H : Civ->People)
-	{
-		if (NotifyKnownPeople.Contains(H)) { continue; }
-		NotifyKnownPeople.Add(H);
-		const FPerson* P = World->GetEntities().FindPerson(H);
-		const FCity* City = World->GetCities().Find(World->GetCities().GetCityOf(H));
-		FXWHappening Hp;
-		Hp.Key = FString::Printf(TEXT("P|%s"), *H.ToString());
-		const FString Shown = P ? XWFamily::GetDisplayName(*World, H) : FString(TEXT("?"));   // 重名加括号
-		Hp.Text = City ? XWText::Fmt(TEXT("Demo.BornIn"), TEXT("Name"), FText::FromString(Shown), TEXT("City"), FText::FromString(City->Name)) : XWText::Fmt(TEXT("Demo.JoinedYog"), TEXT("Name"), FText::FromString(Shown));
-		Hp.Turn = Turn;
-		Hp.Person = H;
-		Hp.City = World->GetCities().GetCityOf(H);
-		AddHappening(MoveTemp(Hp));
-	}
-	// 构筑神迹建成（全世界的，编年史转来的那份）
-	for (const FWorldEvent& E : World->RecentEvents)
-	{
-		if (E.Kind != EWorldEventKind::Chronicle || E.ChronicleKind != (uint8)EChronicleKind::WonderBuilt) { continue; }
-		const FString Key = FString::Printf(TEXT("W|%d|%s"), E.Turn, *E.Id.ToString());
-		if (NotifySeenWonders.Contains(Key)) { continue; }
-		NotifySeenWonders.Add(Key);
-		if (bNewWorld) { continue; }
-		const FCity* City = World->GetCities().Find(E.City);
-		FXWHappening Hp;
-		Hp.Key = Key;
-		Hp.Text = XWText::Fmt(TEXT("Demo.WonderBuilt"), TEXT("City"), FText::FromString(City ? City->Name : FString(TEXT("?"))), TEXT("Wonder"), FText::FromString(E.OtherName));
-		Hp.Turn = E.Turn;
-		Hp.Tile = E.Tile;
-		Hp.City = E.City;
-		AddHappening(MoveTemp(Hp));
-	}
-	// 传教（E-6c1，读编年史「传教」）：犹格的人传完 / 被打断、别国的人对犹格的城传完 / 被打断，各一条
-	{
-		const TArray<FChronicleEntry>& Entries = World->GetChronicle().GetEntries();
-		for (int32 I = Entries.Num() - 1; I >= 0 && Entries[I].Turn >= Turn - 2; --I)
-		{
-			const FChronicleEntry& C = Entries[I];
-			if (C.Kind != EChronicleKind::Preached || (C.Civ != CivHandle && C.OtherCiv != CivHandle)) { continue; }
-			const FString Key = FString::Printf(TEXT("M|%d|%s|%s|%d"), C.Turn, *C.Person.ToString(), *C.City.ToString(), C.Count);
-			if (NotifySeenWonders.Contains(Key)) { continue; }   // 和构筑神迹共用一个「见过」集合：读档、重开时现有的当见过
-			NotifySeenWonders.Add(Key);
-			if (bNewWorld) { continue; }
-			const bool bOurs = C.Civ == CivHandle;
-			const FString Who = bOurs ? XWText::Fmt(TEXT("CraftPanel.Quoted"), TEXT("Name"), FText::FromString(C.SubjectName)) : XWText::Fmt(TEXT("Demo.CivPerson"), TEXT("Civ"), FText::FromString(C.CivName), TEXT("Name"), FText::FromString(C.SubjectName));
-			FXWHappening Hp;
-			Hp.Key = Key;
-			Hp.Text = C.Count < 0 ? XWText::Fmt(TEXT("Demo.PreachInterrupted"), TEXT("Who"), FText::FromString(Who), TEXT("City"), FText::FromString(C.OtherName), TEXT("Reason"), FText::FromString(XWChronicle::DescribeId(C.Id)))
-				: bOurs ? XWText::Fmt(TEXT("Demo.PreachDone"), TEXT("Who"), FText::FromString(Who), TEXT("City"), FText::FromString(C.OtherName), TEXT("Count"), XWText::Int(C.Count))
-				: XWText::Fmt(TEXT("Demo.PreachedOnUs"), TEXT("Who"), FText::FromString(Who), TEXT("City"), FText::FromString(C.OtherName), TEXT("Count"), XWText::Int(C.Count));
-			Hp.Turn = C.Turn;
-			Hp.Person = bOurs ? C.Person : FPersonHandle();
-			Hp.City = C.City;
-			Hp.Tile = C.Tile;
-			AddHappening(MoveTemp(Hp));
-		}
-	}
-	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
-
-	// 拼条目：先事件（挡的在前），再大事（新的在上）；最多 8 条
-	TSet<FString> Present;
-	CollectPlayerEvents(CachedEvents);
-	CachedEventsAt = Now;
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	NotifyPutOffKeys.Reset();
-	for (const FPlayerEvent& E : CachedEvents)
-	{
-		const FString Key = FString::Printf(TEXT("E|%s|%s"), *E.Kind.ToString(), *E.Text);
-		Present.Add(Key);
-		if (!E.bBlocking && NotifyDismissed.Contains(Key)) { continue; }
-		FXWNotifyEntry& N = NotifyEntries.AddDefaulted_GetRef();
-		N.Kind = E.bBlocking ? 0 : 1;
-		N.Text = E.bPutOff ? E.Text + XWText::Str(TEXT("Demo.PutOffTag")) : E.Text;
-		N.bDismissable = !E.bBlocking || !E.PutOffKey.IsEmpty();
-		N.bPutOff = E.bBlocking && !E.PutOffKey.IsEmpty();   // 挡着、能先不管（B-d）
-		N.Key = Key;
-		if (N.bPutOff) { NotifyPutOffKeys.Add(Key, E.PutOffKey); }
-		const FPlayerEvent Copy = E;
-		NotifyActions.Add([WeakThis, Copy]() { if (WeakThis.IsValid()) { WeakThis->GoToEvent(Copy); } });
-	}
-	for (const FXWHappening& H : Happenings)
-	{
-		Present.Add(H.Key);
-		if (NotifyDismissed.Contains(H.Key)) { continue; }
-		FXWNotifyEntry& N = NotifyEntries.AddDefaulted_GetRef();
-		N.Kind = 2;
-		N.Text = H.Text;
-		N.bDismissable = true;
-		N.Key = H.Key;
-		const FXWHappening Copy = H;
-		NotifyActions.Add([WeakThis, Copy]()
-		{
-			if (!WeakThis.IsValid()) { return; }
-			if (Copy.bStar) { WeakThis->OpenStarChart(3); return; }
-			const AXWDemoGameMode* M = WeakThis->GetDemoMode();
-			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
-			const FPerson* P = W ? W->GetEntities().FindPerson(Copy.Person) : nullptr;
-			if (P && P->IsOnMap()) { WeakThis->FocusCameraOnTile(P->TileIndex); WeakThis->SelectPerson(Copy.Person); return; }
-			if (Copy.City.IsSet()) { WeakThis->SelectCity(Copy.City); if (const FCity* C = W ? W->GetCities().Find(Copy.City) : nullptr) { WeakThis->FocusCameraOnTile(C->CenterTile); } return; }
-			if (Copy.Tile != INDEX_NONE) { WeakThis->FocusCameraOnTile(Copy.Tile); }
-		});
-	}
-	if (NotifyEntries.Num() > 8) { NotifyEntries.SetNum(8); NotifyActions.SetNum(8); }
-	for (auto It = NotifyDismissed.CreateIterator(); It; ++It) { if (!Present.Contains(It.Key())) { It.RemoveCurrent(); } }   // 那一条不在了：下次出现照样显示
-}
-
-FString AXWDemoPlayerController::DescribeStarChart()
-{
-	RefreshStarChart(true);
-	FString S = StarChartData.Header;
-	for (const FXWStarNode& N : StarChartData.Nodes)
-	{
-		S += FString::Printf(TEXT("\n  [%s ring %d %.0f deg] %s / %s / button '%s'%s"), GetProgressTreeName((EProgressTree)N.Tree), N.Depth, FMath::RadiansToDegrees(N.Angle), *N.Id.ToString(), *N.State, *N.Button, N.bEnabled ? TEXT("") : TEXT(" (disabled)"));
-	}
-	return S;
-}
-
 void AXWDemoPlayerController::TickResearchNotices()
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
@@ -3459,21 +1327,9 @@ void AXWDemoPlayerController::TickResearchNotices()
 		const FProgressNode* Node = World->GetTrees().FindNode(E.Id);
 		FXWNoticeArgs Args;
 		Args.Subject = Node ? Node->DisplayName : E.Id.ToString();
-		Args.Other = XWStarChart::DescribeUnlocks(*World, E.Id);
+		Args.Other = XWProgress::DescribeUnlocksLine(*World, E.Id);   // C3 第 18 步（18-1 甲）搬进 XWCore 的说明
 		if (!XWC3Hud::IsOpen()) { ShowNotice(TEXT("Notice.ResearchDone"), Args); }   // 研究完成弹卡（用户定甲）；C3 第 21 步：新常驻层开着时不弹（21-2 甲）
-		FXWHappening H;   // 通知栏也记一条（A-9c）
-		H.Key = TEXT("R|") + Key;
-		H.Text = XWText::Fmt(TEXT("Demo.ResearchDone"), TEXT("Node"), FText::FromString(Args.Subject));
-		H.Turn = E.Turn;
-		H.bStar = true;
-		AddHappening(MoveTemp(H));
 	}
-}
-
-FString AXWDemoPlayerController::DescribeCityPanel()
-{
-	RefreshCityPanel(true);
-	return XWCityPanel::Describe(CityPanelData);
 }
 
 FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
@@ -3490,276 +1346,6 @@ FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
 		if (R.Value.ContainsPoint(Local)) { return R.Key; }
 	}
 	return FCityHandle();
-}
-
-bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At, bool bSend)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !MapLabels.IsValid() || !World->GetGrid().IsValidIndex(Tile) || !World->GetProtagonist().IsSet()) { return false; }
-	float MouseX = 0.0f, MouseY = 0.0f;
-	int32 SizeX = 0, SizeY = 0;
-	GetViewportSize(SizeX, SizeY);
-	if (SizeX <= 0) { return false; }
-	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
-	if (At) { MouseX = At->X * Dpi; MouseY = At->Y * Dpi; }
-	else if (!GetMousePosition(MouseX, MouseY)) { return false; }
-	if (bSend)   // 「派人去」那一层（L9a-14 补，用户定 2 甲）
-	{
-		BuildSendMenu(*World, Tile, MapLabels->MenuItems);
-		MapLabels->MenuHint = XWText::Str(TEXT("MapMenu.SendHint"));
-		MapLabels->MenuTile = Tile;
-		MapLabels->MenuAt = FVector2f(MouseX / Dpi, MouseY / Dpi);
-		MapMenuTurn = World->GetCurrentTurn();
-		return true;
-	}
-	// 亲临（神事 3）：能不能下照指令的检查（没到那一阶、冷却、这回合已经亲临过、精力不够），点不了的灰掉写原因
-	FXWCommand C;
-	C.Verb = ECommandVerb::YogPresence;
-	C.Source = ECommandSource::Player;
-	C.Issuer = World->GetProtagonist();
-	C.Tile = Tile;
-	FXWMapMenuItem Item;
-	Item.Id = TEXT("Presence");
-	Item.Label = XWText::Str(TEXT("MapMenu.Presence"));
-	const FCommandResult Check = XWCommand::Check(*World, C);
-	Item.bEnabled = Check.bOk;
-	Item.Why = Check.bOk ? FString() : Check.Text;
-	FXWMapMenuItem Look;   // 看这一格（L9a-14 补，用户定 1 甲）：网页小卡
-	Look.Id = TEXT("Look");
-	Look.Label = XWText::Str(TEXT("MapMenu.Look"));
-	FXWMapMenuItem Send;   // 派人去：同一处再开一层，列这一格合适的差遣敕令
-	Send.Id = TEXT("Send");
-	Send.Label = XWText::Str(TEXT("MapMenu.Send"));
-	Send.Note = XWText::Str(TEXT("MapMenu.SendNote"));
-	MapLabels->MenuItems = { Item, Look, Send };
-	MapLabels->MenuHint = XWText::Str(TEXT("MapMenu.PresenceHint"));
-	MapLabels->MenuTile = Tile;
-	MapLabels->MenuAt = FVector2f(MouseX / Dpi, MouseY / Dpi);
-	MapMenuTurn = World->GetCurrentTurn();
-	return true;
-}
-
-void AXWDemoPlayerController::CloseMapMenu()
-{
-	if (!MapLabels.IsValid()) { return; }
-	MapLabels->MenuItems.Reset();
-	MapLabels->MenuItemRects.Reset();
-	MapLabels->MenuTile = INDEX_NONE;
-	MapMenuTurn = INDEX_NONE;
-}
-
-bool AXWDemoPlayerController::HandleMapMenuClick()
-{
-	if (!MapLabels.IsValid() || MapLabels->MenuItems.Num() == 0) { return false; }
-	float MouseX = 0.0f, MouseY = 0.0f;
-	int32 SizeX = 0, SizeY = 0;
-	GetViewportSize(SizeX, SizeY);
-	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
-	FName Picked;
-	if (SizeX > 0 && GetMousePosition(MouseX, MouseY))
-	{
-		const FVector2D Local(MouseX / Dpi, MouseY / Dpi);
-		for (int32 I = 0; I < MapLabels->MenuItemRects.Num() && I < MapLabels->MenuItems.Num(); ++I)
-		{
-			if (MapLabels->MenuItemRects[I].ContainsPoint(Local) && MapLabels->MenuItems[I].bEnabled) { Picked = MapLabels->MenuItems[I].Id; }
-		}
-	}
-	const int32 Tile = MapLabels->MenuTile;
-	const FVector2f At = MapLabels->MenuAt;
-	CloseMapMenu();
-	if (!Picked.IsNone()) { PickMapMenuItem(Picked, Tile, At); }
-	return true;
-}
-
-void AXWDemoPlayerController::PickMapMenuItem(FName Id, int32 Tile, FVector2f At)
-{
-	if (Id == TEXT("Send")) { OpenMapMenu(Tile, &At, true); return; }   // 派人去：同一处再开一层
-	if (Id == TEXT("Look"))   // 看这一格：网页小卡开在菜单那里
-	{
-		int32 SizeX = 0, SizeY = 0;
-		GetViewportSize(SizeX, SizeY);
-		const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
-		LookTile = Tile;
-		LookAt = SizeX > 0 && SizeY > 0 ? FVector2f(At.X * Dpi / SizeX, At.Y * Dpi / SizeY) : FVector2f(0.5f, 0.5f);
-		if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"tile\"")); WebUI->RefreshSoon(); }
-		return;
-	}
-	RunMapMenuItem(Id, Tile);
-}
-
-void AXWDemoPlayerController::RunMapMenuItem(FName Id, int32 Tile)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (const FString* Draft = MapMenuDispatch.Find(Id))   // 派人去的一项：开敕令页 / 探索页，那道差遣和这一格已经填好，挑人在页里（L9a-14 补）
-	{
-		if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), *Draft); }
-		return;
-	}
-	if (!World || Id != TEXT("Presence")) { return; }
-	FXWCommand C;
-	C.Verb = ECommandVerb::YogPresence;
-	C.Source = ECommandSource::Player;
-	C.Issuer = World->GetProtagonist();
-	C.Tile = Tile;
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, XWYogStart::FindYogCivilization(*World));
-	ShowToast(FText::FromString(Result.Text), !Result.bOk);
-	Mode->RefreshViewForDev();
-}
-
-void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, TArray<FXWMapMenuItem>& OutItems)
-{
-	// 这一格上有什么，对应哪道差遣敕令（规则兜底的 `SendEdictDefs`）、拟令里要带什么。能不能下最后照敕令自己的检查（敕令页挑了人才算得出）；
-	// 这里先按星点没点亮、冷却、精力把下不了的灰掉写原因
-	OutItems.Reset();
-	MapMenuDispatch.Reset();
-	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
-	const FPersonHandle King = World.GetRulerOf(Civ);
-	if (!Civ.IsSet() || !King.IsSet()) { return; }
-	const FHexGrid& Grid = World.GetGrid();
-	const FHexOffset At = Grid.ToOffset(Tile);
-	const FString TileName = XWText::Fmt(TEXT("MapMenu.TileName"), TEXT("Col"), XWText::Int(At.Col), TEXT("Row"), XWText::Int(At.Row));
-	auto TileJson = [&Grid](int32 X) { const FHexOffset O = Grid.ToOffset(X); return FString::Printf(TEXT("[%d,%d]"), O.Col, O.Row); };
-	auto JsonText = [](const FString& S) { return S.Replace(TEXT("\\"), TEXT("\\\\")).Replace(TEXT("\""), TEXT("\\\"")); };
-	// 落脚格：这一格站不了（水、神迹本身、别国的城心）时挑挨着的一格陆地
-	auto Foothold = [&World, &Grid](int32 X, TFunctionRef<bool(int32)> Bad)
-	{
-		if (!World.GetMap().GetTile(X).IsWater() && !Bad(X)) { return X; }
-		TArray<int32> Near;
-		Grid.GetNeighbors(X, Near);
-		for (int32 N : Near) { if (!World.GetMap().GetTile(N).IsWater() && !Bad(N)) { return N; } }
-		return X;
-	};
-	auto Add = [&](const TCHAR* EdictId, const FString& Fixed, const FString& What)
-	{
-		const FEdictDef* Def = XWEdicts::Find(FName(EdictId));
-		if (!Def) { return; }
-		FXWMapMenuItem Item;
-		Item.Id = FName(*(FString(TEXT("Send.")) + EdictId));
-		Item.Label = Def->DisplayName;
-		Item.Note = What;
-		FXWCommand Probe;
-		Probe.Verb = ECommandVerb::IssueEdict;
-		Probe.Id = Def->Id;
-		Probe.Issuer = King;
-		const int32 Cooldown = XWEdicts::GetCooldownLeft(World, Civ, *Def);
-		if (!XWEdicts::IsUnlocked(World, Civ, *Def)) { Item.Why = XWText::Str(TEXT("Web.Edict.Locked")); }
-		else if (Cooldown > 0) { Item.Why = XWText::Fmt(TEXT("Web.Edict.Cooldown"), TEXT("Turns"), XWText::Int(Cooldown)); }
-		Item.bEnabled = Item.Why.IsEmpty();
-		MapMenuDispatch.Add(Item.Id, FString::Printf(TEXT("\"edicts\",{\"id\":\"%s\",\"where\":\"%s\",\"fixed\":{%s}}"), EdictId, *JsonText(What + TEXT(" · ") + TileName), *Fixed));
-		OutItems.Add(Item);
-	};
-
-	// 探索点：神迹是「闯神迹」，带神迹 Id；别的探索点走探索页（探索敕令在那里挑队）
-	const FExploreSite* Site = XWExploration::FindSiteAt(World, Tile);
-	if (Site && XWExploration::IsKnownBy(*Site, Civ) && !Site->bDone)
-	{
-		if (Site->Kind == EExploreSiteKind::Wonder && !Site->Landmark.IsNone())
-		{
-			const int32 Foot = Foothold(Tile, [&World, Site](int32 X) { return XWExploration::IsAt(World, *Site, X); });
-			Add(TEXT("SendTrial"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"%s\"]"), *TileJson(Foot), *Site->Landmark.ToString()), GetExploreSiteKindName(Site->Kind));
-		}
-		else
-		{
-			FXWMapMenuItem Item;
-			Item.Id = TEXT("Send.ExploreSite");
-			Item.Label = XWText::Str(TEXT("MapMenu.SendExploreSite"));
-			Item.Note = GetExploreSiteKindName(Site->Kind);
-			MapMenuDispatch.Add(Item.Id, FString::Printf(TEXT("\"explore\",%d"), Site->Id));
-			OutItems.Add(Item);
-		}
-	}
-	// 落叶之地：宝图在本国城里才派得了（探宝）
-	for (const FLeafSite& Leaf : World.Exploration.Leaves)
-	{
-		if (Leaf.Tile != Tile || !Leaf.Map.IsSet()) { continue; }
-		const FItemInstance* MapItem = World.Items.Find(Leaf.Map);
-		const FCity* Holder = MapItem && MapItem->Where.Place == EItemPlace::City ? World.GetCities().Find(MapItem->Where.City) : nullptr;
-		if (Holder && Holder->Civilization == Civ) { Add(TEXT("SendExplore"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapLabel.Site.Leaf"))); }
-	}
-	// 城：交战中的城出征，别的别国城传教
-	const FCityHandle CityHandle = World.GetCities().GetTileOwner(Tile);
-	const FCity* City = World.GetCities().Find(CityHandle);
-	const bool bForeignCity = City && City->Civilization.IsSet() && City->Civilization != Civ;
-	if (bForeignCity)
-	{
-		if (XWRelations::IsAtWar(World.GetEntities(), Civ, City->Civilization))
-		{
-			Add(TEXT("SendExpedition"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"Expedition_%d_%d\"]"), *TileJson(City->CenterTile), World.GetCurrentTurn(), City->CenterTile), City->Name);
-		}
-		else
-		{
-			const int32 Center = City->CenterTile;
-			const int32 Foot = Foothold(Center, [Center](int32 X) { return X == Center; });
-			Add(TEXT("Preach"), FString::Printf(TEXT("\"Tiles\":[%s],\"TargetCity\":\"%d.%d\""), *TileJson(Foot), CityHandle.Index, CityHandle.Generation), City->Name);   // 传教（L9c 派遣树合进「传教」）
-		}
-	}
-	// 本国的城（L9c 第 11 行界面）：城心驻守；城的地块与楼去格上工作、建改良（楼的工作位并进来，内容审核第 8 批）
-	const bool bOwnCity = City && City->Civilization == Civ;
-	if (bOwnCity)
-	{
-		const FString CityJson = FString::Printf(TEXT("\"TargetCity\":\"%d.%d\""), CityHandle.Index, CityHandle.Generation);
-		if (Tile == City->CenterTile) { Add(TEXT("SendGarrison"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name); }
-		else if (!World.GetMap().GetTile(Tile).IsWater())
-		{
-			Add(TEXT("AssignTile"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
-			Add(TEXT("SendImprove"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
-		}
-	}
-	// 没探明的地方：自动探索往这边走（L9c 第 11 行界面）
-	if (const FCivilizationKnowledge* Known = World.GetKnowledge(Civ); Known && !Known->IsExplored(Tile))
-	{
-		Add(TEXT("SendScout"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendUnknown")));
-	}
-	// 人：交战中的别国人站在这里出征；倒下的本国人救人
-	bool bEnemy = false, bDowned = false;
-	for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
-	{
-		const FPerson* O = World.GetEntities().FindPerson(H);
-		if (!O) { continue; }
-		if (O->Civilization == Civ && O->IsIncapacitated()) { bDowned = true; }
-		else if (O->Civilization.IsSet() && O->Civilization != Civ && O->IsStanding() && XWRelations::IsAtWar(World.GetEntities(), Civ, O->Civilization)) { bEnemy = true; }
-	}
-	if (bEnemy && !bForeignCity) { Add(TEXT("SendExpedition"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"Expedition_%d_%d\"]"), *TileJson(Tile), World.GetCurrentTurn(), Tile), XWText::Str(TEXT("MapMenu.SendEnemy"))); }
-	if (bDowned) { Add(TEXT("SendRescue"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendDowned"))); }
-	// 空地：没有城占着的陆地建城（到了地方建不了，规则兜底会就近再挑）
-	if (!World.GetMap().GetTile(Tile).IsWater() && !CityHandle.IsSet() && !Site) { Add(TEXT("SendFoundCity"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendLand"))); }
-
-	if (OutItems.Num() == 0)
-	{
-		FXWMapMenuItem None;
-		None.Id = TEXT("Send.None");
-		None.Label = XWText::Str(TEXT("MapMenu.Send"));
-		None.bEnabled = false;
-		None.Why = XWText::Str(TEXT("MapMenu.SendNothing"));
-		OutItems.Add(None);
-	}
-}
-
-bool AXWDemoPlayerController::OpenMapMenuForDev(int32 Tile, bool bPick, FName Item)
-{
-	int32 SizeX = 0, SizeY = 0;
-	GetViewportSize(SizeX, SizeY);
-	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
-	const FVector2f At(SizeX * 0.55f / Dpi, SizeY * 0.55f / Dpi);
-	const bool bSendItem = Item.ToString().StartsWith(TEXT("Send."));
-	if (!OpenMapMenu(Tile, &At, bSendItem)) { return false; }
-	if (!Item.IsNone())   // 点名点哪一项（L9a-14 补：Look、Send、Send.<敕令>）；点不了的照样不点
-	{
-		const FXWMapMenuItem* Found = MapLabels->MenuItems.FindByPredicate([Item](const FXWMapMenuItem& X) { return X.Id == Item; });
-		if (!Found || !Found->bEnabled) { return true; }
-		CloseMapMenu();
-		PickMapMenuItem(Item, Tile, At);
-		return true;
-	}
-	if (bPick && MapLabels->MenuItems.Num() > 0 && MapLabels->MenuItems[0].bEnabled)
-	{
-		const FName Id = MapLabels->MenuItems[0].Id;
-		CloseMapMenu();
-		RunMapMenuItem(Id, Tile);
-	}
-	return true;
 }
 
 void AXWDemoPlayerController::TickPresenceHighlight()
@@ -3798,8 +1384,7 @@ void AXWDemoPlayerController::TickMapLabels()
 	}
 	const double Now = FPlatformTime::Seconds();
 	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
-	// 右键菜单过了回合、换了世界就收；亲临那一片跟着世界亮、灭（L9a-14）
-	if (MapLabels->MenuItems.Num() > 0 && (World != LastLabelWorld || World->GetCurrentTurn() != MapMenuTurn)) { CloseMapMenu(); }
+	// 亲临那一片跟着世界亮、灭（L9a-14）
 	if (World != LastLabelWorld) { PresenceLitTile = INDEX_NONE - 1; }   // 读档后重设一次
 	TickPresenceHighlight();
 
@@ -3854,10 +1439,8 @@ void AXWDemoPlayerController::TickMapLabels()
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
-	if (WebUI.IsValid()) { WebUI->Tick(DeltaTime); }
-	if (WebShell.IsValid()) { WebShell->Tick(); }   // 显示模式确认倒数（L9a-15）
-	XWC3Shell::Tick();   // C3 第 23 步：同上
-	if (WebWizard.IsValid()) { WebWizard->Tick(); }   // 网页开局向导：发起生成、重建 3D 预览
+	XWC3Shell::Tick();   // C3 第 23 步：显示模式确认倒数
+	if (Wizard.IsValid()) { Wizard->Tick(); }   // 开局向导（C3 第 24 步）：发起生成、重建 3D 预览
 	// 地图心声气泡（L9a-2）：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
 	if (VoiceBubbles.IsValid())
 	{
@@ -3891,18 +1474,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
 	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
 	TickMapLabels();              // 飘字（A-6c）
-	RefreshPersonPanel(false);    // 人物面板（A-7a）
-	RefreshCityPanel(false);      // 城市面板（A-8a）
-	TickBargain();                // 讨价还价卡（重做落地 1f-3）
-	RefreshTopBar();              // 顶栏（A-9a）
-	if (bStarChartOpen) { RefreshStarChart(false); }   // 星位图（A-9b）
-	if (bOracleOpen) { RefreshOraclePanel(false); }    // 献祭与神谕（D-6b）
-	if (bPolicyOpen) { RefreshPolicyPanel(false); }    // 政令（E-3b）
-	if (bDiploOpen) { RefreshDiploPanel(false); }      // 外交（E-4c）
-	if (bDealOpen) { RefreshDealTable(false); }        // 谈判桌（E-4d）
 	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
 	TickResearchNotices();        // 研究完成弹卡（A-9b）
-	TickNotifications();          // 通知栏（A-9c）
 
 	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
 	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
@@ -3914,18 +1487,14 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	// ⚠️ 菜单打开时键盘走 Slate（UIOnly），Esc 由菜单自己处理，这里收不到
 	if (bPauseMenuOpen)
 	{
-		if (!bWebPause && !XWC3ShellPages::IsPauseOpen()) { ClosePauseMenu(); }   // 新暂停菜单被 Esc 关掉了：这里收尾（C3 第 23 步）
+		if (!XWC3ShellPages::IsPauseOpen()) { ClosePauseMenu(); }   // 暂停菜单被 Esc 关掉了：这里收尾（C3 第 23 步）
 		return;
 	}
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
 		if (XWC3Capital::HandleEscape()) { return; }   // C3 第 24 步：选首都时关候选卡 / 问回不回地图设置
-		if (!WebPage.IsEmpty() && WebUI.IsValid()) { WebUI->Call(TEXT("close"), TEXT("\"\"")); return; }   // 网页的整页面板（L9a-3 起）先关
-		if (MapLabels.IsValid() && MapLabels->MenuItems.Num() > 0) { CloseMapMenu(); return; }   // 右键菜单（L9a-14）
-		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
-		if (PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); return; }   // 再退出「移动」「攻击」选目标
-		if (SelectedPerson.IsSet() || ViewedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a；网页上看的别国的人一起，L9a-6）
+		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
 		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
 		OpenPauseMenu();
 		return;
@@ -3963,11 +1532,10 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	// ⭐⭐ L：布告日志（NB.2，用户定：只要快捷键，不动暂停菜单）
-	//    ⚠️ 面板开着时键盘走 Slate，再按 L 关掉由面板自己处理
+	// L：编年史（原布告日志 NB.2 的入口；C3 第 16 步）。有面板或选格模式开着时不触发
 	if (WasInputKeyJustPressed(EKeys::L))
 	{
-		ToggleNoticeLog();   // 网页日志页：开着再按 L 关
+		if (!IsHotkeyBlocked()) { ToggleNoticeLog(); }
 		return;
 	}
 
@@ -3976,11 +1544,16 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	// V：心声开关（L5f 规则、L9a-2 接上；免费）。有面板或选格模式开着时不触发
 	if (WasInputKeyJustPressed(EKeys::V))
 	{
-		if (!IsHotkeyBlocked()) { HandleWebAction(TEXT("voice"), FString()); }
+		if (!IsHotkeyBlocked())
+		{
+			const AXWDemoGameMode* Mode = GetDemoMode();
+			const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+			IssueKingCommand(ECommandVerb::SetInnerVoice, !(World && XWYogAbilities::IsInnerVoiceOn(*World)));
+		}
 		return;
 	}
 
-	// 快捷键（E-8b）：T 星位图 · P 政令 · R 信条 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
+	// 快捷键（E-8b）：T 星位图 · P / R 教廷 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
 	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C, EKeys::N })
 	{
 		if (!WasInputKeyJustPressed(Key)) { continue; }
@@ -3999,8 +1572,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 bool AXWDemoPlayerController::IsHotkeyBlocked() const
 {
-	return !WebPage.IsEmpty() || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
-		|| bCapitalPicking || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
+	return bGameOverOpen || bCapitalPicking;
 }
 
 FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
@@ -4011,28 +1583,27 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return XWText::Str(TEXT("Demo.RewindNoGame")); }
 	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
-	if (Key == FName(TEXT("T")))
+	if (Key == FName(TEXT("T")))   // C3 第 18 步星位图
 	{
-		OpenStarChart(3);
-		bOutOk = bStarChartOpen;
-		return bOutOk ? XWText::Str(TEXT("Demo.HotkeyStar")) : XWText::Str(TEXT("Demo.HotkeyStarBlocked"));
+		XWC3Stars::Open();
+		bOutOk = true;
+		return XWText::Str(TEXT("Demo.HotkeyStar"));
 	}
-	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))
+	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))   // C3 第 14 步教廷（圣训页 2026-11-08 删，R 键也开这一页）
 	{
-		const bool bMethods = false;   // 圣训页 2026-11-08 删（D2-1），R 键也开政体页
-		OpenPolicyPanel(0);
-		bOutOk = bPolicyOpen;
-		return bOutOk ? XWText::Str(bMethods ? TEXT("Demo.HotkeyMethods") : TEXT("Demo.HotkeyPolicy")) : XWText::Str(TEXT("Demo.HotkeyPolicyBlocked"));
+		XWC3Regime::Open(0);
+		bOutOk = true;
+		return XWText::Str(TEXT("Demo.HotkeyPolicy"));
 	}
-	if (Key == FName(TEXT("K")))
+	if (Key == FName(TEXT("K")))   // C3 第 17 步外交：选接触过的第一国，页里照旧能换
 	{
-		RefreshLeaderBar();
-		if (LeaderBarData.Entries.Num() == 0) { return XWText::Str(TEXT("Demo.HotkeyNoCiv")); }
-		const FCivilizationHandle Target = LeaderBarData.Entries[0].Civ;   // 领袖条上第一个；面板里照旧能换
-		OpenDiploPanel(Target);
-		bOutOk = bDiploOpen;
+		const FCivObservation Obs = XWObserve::ObserveCivilization(*World, Yog);
+		if (Obs.Others.Num() == 0) { return XWText::Str(TEXT("Demo.HotkeyNoCiv")); }
+		const FCivilizationHandle Target = Obs.Others[0].Handle;
+		XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, Target);
+		bOutOk = true;
 		const FCivilization* Civ = World->GetEntities().FindCivilization(Target);
-		return bOutOk ? XWText::Fmt(TEXT("Demo.HotkeyDiplo"), TEXT("Civ"), FText::FromString(Civ ? Civ->Name : FString(TEXT("?")))) : XWText::Str(TEXT("Demo.HotkeyDiploBlocked"));
+		return XWText::Fmt(TEXT("Demo.HotkeyDiplo"), TEXT("Civ"), FText::FromString(Civ ? Civ->Name : FString(TEXT("?"))));
 	}
 	if (Key == FName(TEXT("C")))
 	{
@@ -4063,7 +1634,7 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 
 void AXWDemoPlayerController::OpenPauseMenu()
 {
-	// C3 第 23 步（23-1 甲）：新暂停菜单；网页暂停菜单（OpenWebPause）留着不走，第 26 步删
+	// C3 第 23 步（23-1 甲）：暂停菜单
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	FXWC3ShellHost Host;
 	Host.bInGame = true;
@@ -4124,7 +1695,6 @@ void AXWDemoPlayerController::OpenPauseMenu()
 void AXWDemoPlayerController::ClosePauseMenu()
 {
 	XWC3ShellPages::ClosePause();
-	CloseWebPause();
 	if (bPauseMenuOpen) { bPauseMenuOpen = false; SetCameraLocked(false); SetGameInputMode(); }
 }
 
@@ -4265,34 +1835,17 @@ void AXWDemoPlayerController::ShowNextNotice()
 		return;
 	}
 
+	if (!bGameHudBuilt && !XWC3Hud::IsOpen()) { return; }   // 局内界面还没搭：排着，BuildGameHud 搭完再出
+
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 
-	// ⭐ 每条现建一个控件：⚠️ 文字直接传进去，不走属性 lambda ——
-	//    队列头会变，绑 lambda 反而要多操心生命周期。
+	// ⭐ 文字直接传进去，不走属性 lambda —— 队列头会变，绑 lambda 反而要多操心生命周期。
+	// C3 第 21 步：布告卡（21-6 甲），「关闭」回到 DismissCurrentNotice
 	const FPendingNotice& Current = NoticeQueue[0];
 	const int32 Ordinal = NoticeBatchTotal - NoticeQueue.Num() + 1;
-	if (XWC3Hud::IsOpen())   // C3 第 21 步：新常驻层开着时出新的布告卡（21-6 甲），「关闭」回到 DismissCurrentNotice
-	{
-		bNoticeOpen = true;
-		SetCameraLocked(true);
-		XWC3Notice::Show(Current.Title, Current.Body, Ordinal, NoticeBatchTotal, FSimpleDelegate::CreateLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->DismissCurrentNotice(); } }));
-		return;
-	}
-	if (!WebUI.IsValid()) { return; }   // 网页层还没建：排着，BuildGameHud 搭完再出（L9a-16 起布告只走网页）
-	{
-		WebNotice = MakeShared<FJsonObject>();   // 网页布告卡（L9a-16）：话题 notice，「知道了」回 notice.ok
-		WebNotice->SetBoolField(TEXT("valid"), true);
-		WebNotice->SetStringField(TEXT("title"), Current.Title.ToString());
-		WebNotice->SetStringField(TEXT("body"), Current.Body.ToString());
-		WebNotice->SetNumberField(TEXT("index"), Ordinal);
-		WebNotice->SetNumberField(TEXT("total"), NoticeBatchTotal);
-		WebNotice->SetNumberField(TEXT("serial"), ++WebStorySerial);
-		bNoticeOpen = true;
-		SetCameraLocked(true);
-		WebUI->RefreshSoon();
-		return;
-	}
-
+	bNoticeOpen = true;
+	SetCameraLocked(true);
+	XWC3Notice::Show(Current.Title, Current.Body, Ordinal, NoticeBatchTotal, FSimpleDelegate::CreateLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->DismissCurrentNotice(); } }));
 }
 
 void AXWDemoPlayerController::DismissCurrentNotice()
@@ -4302,12 +1855,6 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 		return;
 	}
 
-	if (GEngine && GEngine->GameViewport && NoticeRoot.IsValid())
-	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(NoticeRoot.ToSharedRef());
-	}
-	NoticeRoot.Reset();
-	WebNotice.Reset();
 	XWC3Notice::Close();   // C3 第 21 步
 	bNoticeOpen = false;
 
@@ -4325,79 +1872,19 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 
 	NoticeBatchTotal = 0;
 
-	// ⭐ 底下可能还压着日志面板或暂停菜单 —— ⚠️ 交给它统一处理
+	// ⭐ 底下可能还压着暂停菜单 —— ⚠️ 交给它统一处理
 	RestoreInputAfterNotice();
 }
 
 void AXWDemoPlayerController::ToggleNoticeLog()
 {
-	// 网页日志页（L9a-13；L9a-16 起旧的 Slate 布告记录删了，布告是日志页的第一个页签）：开着就关；别的整页开着时不开
-	if (!WebUI.IsValid()) { return; }
-	if (WebPage == TEXT("log")) { WebUI->Call(TEXT("close"), TEXT("\"\"")); }
-	else if (WebPage.IsEmpty()) { WebUI->Call(TEXT("open"), TEXT("\"log\"")); }
+	// 原布告日志页（L9a-13）随网页层删了（C3 第 26 步）：L 键开编年史（第 16 步）；布告记录照旧在游戏模式的布告日志里（进存档）
+	XWC3Chronicle::Open();
 }
 
 void AXWDemoPlayerController::RestoreInputAfterNotice()
 {
-	// ⚠️⚠️ 不能一关掉就直接恢复游戏输入 —— ⭐ 底下可能还压着别的模态：
-	//    布告卡片 / 日志面板 / 暂停菜单。⚠️ 直接放开的话那一个会失去焦点，
-	//    ⭐⭐ 表现是「面板还在，但键盘不理它」。
-	TSharedPtr<SWidget> Focus;
-	if (bNoticeOpen && NoticeRoot.IsValid())
-	{
-		Focus = NoticeRoot;
-	}
-	else if (bStoryOpen && StoryRoot.IsValid())
-	{
-		Focus = StoryRoot;
-	}
-	else if (bStarChartOpen && StarChartRoot.IsValid())   // 星位图（A-9b）
-	{
-		Focus = StarChartRoot;
-	}
-	else if (bOracleOpen && OracleRoot.IsValid())   // 献祭与神谕（D-6b）
-	{
-		Focus = OracleRoot;
-	}
-	else if (bPolicyOpen && PolicyRoot.IsValid())   // 政令（E-3b）
-	{
-		Focus = PolicyRoot;
-	}
-	else if (bPromoteOpen && PromoteRoot.IsValid())   // 晋升弹窗（E-6b）
-	{
-		Focus = PromoteRoot;
-	}
-	else if (bTrialOpen && TrialRoot.IsValid())   // 闯关弹窗（E-6c2）
-	{
-		Focus = TrialRoot;
-	}
-	else if (bCraftOpen && CraftRoot.IsValid())   // 打造弹窗（E-7f）
-	{
-		Focus = CraftRoot;
-	}
-	else if (bGameOverOpen && GameOverRoot.IsValid())   // 失败画面（E-9）
-	{
-		Focus = GameOverRoot;
-	}
-	else if (bDealOpen && DealRoot.IsValid())   // 谈判桌（E-4d，压在外交面板上面）
-	{
-		Focus = DealRoot;
-	}
-	else if (bDiploOpen && DiploRoot.IsValid())   // 外交（E-4c）
-	{
-		Focus = DiploRoot;
-	}
-
-	if (Focus.IsValid())
-	{
-		FInputModeUIOnly Mode;
-		Mode.SetWidgetToFocus(Focus);
-		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-		SetInputMode(Mode);
-		bShowMouseCursor = true;
-		return;
-	}
-
+	// 布告卡、剧情页、结局都是 C3 的页，键盘焦点归它们自己的宿主；这里只放开镜头与回合输入
 	SetCameraLocked(false);
 	SetGameInputMode();
 }
@@ -4439,12 +1926,10 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 {
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
-	TSharedPtr<SWidget>& Root = bAdvisor ? AdvisorRoot : StoryRoot;
-	RemoveWidget(Root);
 	if (Queue.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
 
 	if (bAdvisor && (bStoryOpen || StoryQueue.Num() > 0)) { return; }   // 顾问等开场页、对话播完再出（A-3d：新手指引开关还没定）
-	if (!bGameHudBuilt) { return; }   // 局内界面还没搭（主菜单读档时等玩家选的剧情先于 EnterGame 弹）：排着，BuildGameHud 搭完再出，免得落到 Slate 页上
+	if (!bGameHudBuilt) { return; }   // 局内界面还没搭（主菜单读档时等玩家选的剧情先于 EnterGame 弹）：排着，BuildGameHud 搭完再出
 
 	FStorySession& Session = Queue[0];
 	const FStoryDef* Story = XWStory::FindStory(Session.Id);
@@ -4474,72 +1959,25 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
-	if (XWC3Hud::IsOpen())   // C3 第 21 步：新常驻层开着时出新的剧情页（21-6 甲）；顾问也走对话版式（21-4 甲）
-	{
-		XWC3Story::FPageView V;
-		V.bOpening = Story->Kind == EStoryKind::Opening;
-		V.bMain = Story->Layer == EStoryLayer::Main;
-		V.bEnding = Story->Layer == EStoryLayer::Ending;
-		V.bYog = Page.Speaker == TEXT("Yog");
-		V.Title = FText::FromString(Story->Title);
-		V.Speaker = FText::FromString(XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
-		V.Body = FText::FromString(XWStory::FormatText(*World, Page.Text, Session.Binding));
-		V.Options = Options;
-		V.Continue = Continue;
-		V.Image = V.bOpening ? Page.Image : XWStory::GetSpeakerPortrait(Page);
-		V.Page = Session.Page + 1;
-		V.Total = Story->Pages.Num();
-		if (!bAdvisor) { bStoryOpen = true; }
-		SetCameraLocked(true);
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		XWC3Story::Show(V, [WeakThis, bAdvisor](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, I); } },
-			FSimpleDelegate::CreateLambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } }));   // 跳过 = 照旧 EndStory（21-8 甲）
-		return;
-	}
-	if (bAdvisor && WebUI.IsValid())   // 网页顾问卡（L9a-16）：不挡操作，右下一张小卡；话题 advisor
-	{
-		WebAdvisor = MakeShared<FJsonObject>();
-		WebAdvisor->SetBoolField(TEXT("valid"), true);
-		WebAdvisor->SetStringField(TEXT("speaker"), XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
-		WebAdvisor->SetStringField(TEXT("body"), XWStory::FormatText(*World, Page.Text, Session.Binding));
-		TArray<TSharedPtr<FJsonValue>> Opts;
-		for (const FText& O : Options) { Opts.Add(MakeShared<FJsonValueString>(O.ToString())); }
-		WebAdvisor->SetArrayField(TEXT("options"), Opts);
-		WebAdvisor->SetStringField(TEXT("cont"), Continue.ToString());
-		const FString Portrait = XWStory::GetSpeakerPortrait(Page);
-		WebAdvisor->SetStringField(TEXT("image"), Portrait.IsEmpty() ? FString() : TEXT("story/") + Portrait);
-		WebAdvisor->SetNumberField(TEXT("page"), Session.Page + 1);
-		WebAdvisor->SetNumberField(TEXT("total"), Story->Pages.Num());
-		WebAdvisor->SetNumberField(TEXT("serial"), ++WebStorySerial);
-		WebUI->RefreshSoon();
-		return;
-	}
-	if (!bAdvisor && WebUI.IsValid())   // 网页剧情页（L9a-13，用户定 C1 乙全屏视觉小说）：页面数据给话题 story，选了回 story.choose
-	{
-		WebStory = MakeShared<FJsonObject>();
-		WebStory->SetBoolField(TEXT("valid"), true);
-		WebStory->SetStringField(TEXT("id"), Story->Id);
-		WebStory->SetStringField(TEXT("kind"), Story->Kind == EStoryKind::Opening ? TEXT("Opening") : TEXT("Dialog"));
-		WebStory->SetBoolField(TEXT("main"), Story->Layer == EStoryLayer::Main);
-		WebStory->SetBoolField(TEXT("ending"), Story->Layer == EStoryLayer::Ending);
-		WebStory->SetStringField(TEXT("title"), Story->Title);
-		WebStory->SetStringField(TEXT("speaker"), XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
-		WebStory->SetStringField(TEXT("body"), XWStory::FormatText(*World, Page.Text, Session.Binding));
-		TArray<TSharedPtr<FJsonValue>> Opts;
-		for (const FText& O : Options) { Opts.Add(MakeShared<FJsonValueString>(O.ToString())); }
-		WebStory->SetArrayField(TEXT("options"), Opts);
-		WebStory->SetStringField(TEXT("cont"), Continue.ToString());
-		const FString Image = Story->Kind == EStoryKind::Opening ? Page.Image : XWStory::GetSpeakerPortrait(Page);
-		WebStory->SetStringField(TEXT("image"), Image.IsEmpty() ? FString() : TEXT("story/") + Image);
-		WebStory->SetNumberField(TEXT("page"), Session.Page + 1);
-		WebStory->SetNumberField(TEXT("total"), Story->Pages.Num());
-		WebStory->SetNumberField(TEXT("serial"), ++WebStorySerial);
-		bStoryOpen = true;
-		SetCameraLocked(true);
-		WebUI->Call(TEXT("open"), TEXT("\"story\""));
-		WebUI->RefreshSoon();
-		return;
-	}
+	// C3 第 21 步：剧情页（21-6 甲）；顾问也走对话版式（21-4 甲）
+	XWC3Story::FPageView V;
+	V.bOpening = Story->Kind == EStoryKind::Opening;
+	V.bMain = Story->Layer == EStoryLayer::Main;
+	V.bEnding = Story->Layer == EStoryLayer::Ending;
+	V.bYog = Page.Speaker == TEXT("Yog");
+	V.Title = FText::FromString(Story->Title);
+	V.Speaker = FText::FromString(XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
+	V.Body = FText::FromString(XWStory::FormatText(*World, Page.Text, Session.Binding));
+	V.Options = Options;
+	V.Continue = Continue;
+	V.Image = V.bOpening ? Page.Image : XWStory::GetSpeakerPortrait(Page);
+	V.Page = Session.Page + 1;
+	V.Total = Story->Pages.Num();
+	if (!bAdvisor) { bStoryOpen = true; }
+	SetCameraLocked(true);
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	XWC3Story::Show(V, [WeakThis, bAdvisor](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, I); } },
+		FSimpleDelegate::CreateLambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } }));   // 跳过 = 照旧 EndStory（21-8 甲）
 }
 
 void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
@@ -4595,8 +2033,6 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 void AXWDemoPlayerController::EndStory(bool bAdvisor)
 {
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
-	RemoveWidget(bAdvisor ? AdvisorRoot : StoryRoot);
-	if (bAdvisor) { WebAdvisor.Reset(); }
 	if (Queue.Num() > 0 && Queue[0].bWorldChoice)   // 世界剧情走完：选择路径提交给世界（A-3f2）
 	{
 		const FStorySession Done = Queue[0];
@@ -4626,7 +2062,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 	{
 		bStoryOpen = false;
 		RestoreInputAfterNotice();
-		if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }   // 等着的顾问可以出了（A-3d）
+		if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }   // 等着的顾问可以出了（A-3d）
 	}
 }
 
@@ -4647,9 +2083,7 @@ void AXWDemoPlayerController::ShowAwaitingStories()
 	});
 	if (!FrontBefore.IsEmpty() && (AdvisorQueue.Num() == 0 || AdvisorQueue[0].Id != FrontBefore))   // 正显示的那张撤了
 	{
-		WebAdvisor.Reset();
 		if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }
-		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}
 	TArray<FString> Ids;
 	for (const FStoryRecord& Record : World->StoryState.Records)
@@ -4663,240 +2097,4 @@ void AXWDemoPlayerController::ShowAwaitingStories()
 		QueuedWorldStories.Add(Id);
 		PlayStory(Id, XWStoryEngine::MakeBinding(*World, *Record), /*bPreview*/ false, /*bWorldChoice*/ true);
 	}
-}
-
-// ---------------------------------------------------------------------------
-// 网页主界面（第一版落地 L9a-2）：右侧朝政入口、世界动向（通知栏）、结束回合缎带、心声圆钮走网页；
-// 这里给网页局内界面的状态（话题 hud），收网页的「界面动作」
-// ---------------------------------------------------------------------------
-
-TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-	// 大面板、选首都、选格开着时网页主界面收起（同原来的朝政入口、通知栏）
-	O->SetBoolField(TEXT("hidden"), !TopBarData.bValid || IsHotkeyBlocked() || bBargainOpen || bStoryOpen || XWC3Hud::IsOpen());   // C3 10b-10：新常驻层开着时旧网页主界面不出
-	O->SetBoolField(TEXT("cityPanel"), CityPanelData.bValid && !SelectedPerson.IsSet() && MapLabels.IsValid() && MapLabels->SelectedCity.IsSet());
-	O->SetBoolField(TEXT("personPanel"), GetWebPerson().IsSet());   // 网页人物卡在左下（含看的别国的人，L9a-6）
-	O->SetBoolField(TEXT("leaderBar"), LeaderBarData.Entries.Num() > 0);
-	O->SetNumberField(TEXT("memoPending"), TopBarData.MemorialsPending);
-	O->SetNumberField(TEXT("memoUrgent"), TopBarData.MemorialsUrgent);
-	O->SetStringField(TEXT("oracle"), TopBarData.Oracle);
-	O->SetStringField(TEXT("policy"), TopBarData.Policy);
-	O->SetStringField(TEXT("turnButton"), GetTurnButtonText().ToString());
-	O->SetStringField(TEXT("warn"), TopBarData.MemorialsUrgent > 0
-		? FText::FormatNamed(XWText::Get(TEXT("GameUI.UrgentWarn")), TEXT("Count"), FText::AsNumber(TopBarData.MemorialsUrgent)).ToString() : FString());
-	O->SetBoolField(TEXT("voice"), World && XWYogAbilities::IsInnerVoiceOn(*World));
-	TArray<TSharedPtr<FJsonValue>> Events;
-	for (const FXWNotifyEntry& E : NotifyEntries)
-	{
-		const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
-		V->SetNumberField(TEXT("kind"), E.Kind);
-		V->SetStringField(TEXT("text"), E.Text);
-		V->SetStringField(TEXT("key"), E.Key);
-		V->SetBoolField(TEXT("dismissable"), E.bDismissable);
-		V->SetBoolField(TEXT("putOff"), E.bPutOff);
-		Events.Add(MakeShared<FJsonValueObject>(V));
-	}
-	O->SetArrayField(TEXT("events"), Events);
-	// 透镜与左下小地图（L9c，2026-11-01 用户提）：开着的透镜；地形一格一个字母，本国疆域、城、镜头看着的那一块
-	O->SetStringField(TEXT("lens"), GetLensId(Lens));
-	O->SetBoolField(TEXT("yieldOn"), YieldLayer.IsValid() && YieldLayer->IsShowing());
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	const FCivilizationKnowledge* Known = World && Civ.IsSet() ? World->GetKnowledge(Civ) : nullptr;
-	if (World && Known)
-	{
-		const FHexGrid& Grid = World->GetGrid();
-		const int32 W = Grid.GetWidth(), H = World->GetMap().GetMainHeight();   // 小地图只画大地图（隐藏带子不画，B8c / B2-7）
-		FString Cells, Own;
-		Cells.Reserve(W * H);
-		Own.Reserve(W * H);
-		for (int32 Row = 0; Row < H; ++Row)
-		{
-			for (int32 Col = 0; Col < W; ++Col)
-			{
-				const int32 T = Grid.ToIndex(FHexOffset{ Col, Row });
-				TCHAR Ch = TEXT('u');
-				if (Known->IsExplored(T))
-				{
-					const FTile& Tile = World->GetMap().GetTile(T);
-					Ch = Tile.Terrain == ETerrainType::Ocean ? TEXT('w') : Tile.IsWater() ? TEXT('s')
-						: Tile.Elevation == EElevationType::Mountains ? TEXT('m') : Tile.Elevation == EElevationType::Hills ? TEXT('h')
-						: Tile.Feature == EFeatureType::Forest || Tile.Feature == EFeatureType::Rainforest ? TEXT('f')
-						: Tile.Terrain == ETerrainType::Desert ? TEXT('d') : Tile.Terrain == ETerrainType::Tundra || Tile.Terrain == ETerrainType::Snow ? TEXT('t')
-						: Tile.Terrain == ETerrainType::Plains ? TEXT('p') : TEXT('g');
-				}
-				Cells.AppendChar(Ch);
-				const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(T));
-				Own.AppendChar(City && City->Civilization == Civ ? TEXT('1') : TEXT('0'));
-			}
-		}
-		const TSharedRef<FJsonObject> Mini = MakeShared<FJsonObject>();
-		Mini->SetNumberField(TEXT("w"), W);
-		Mini->SetNumberField(TEXT("h"), H);
-		Mini->SetStringField(TEXT("cells"), Cells);
-		Mini->SetStringField(TEXT("own"), Own);
-		TArray<TSharedPtr<FJsonValue>> Cities;
-		TArray<FCityHandle> All;
-		World->GetCities().GetAllCities(All);
-		for (FCityHandle CH : All)
-		{
-			const FCity* City = World->GetCities().Find(CH);
-			if (!City || !Known->IsExplored(City->CenterTile)) { continue; }
-			const FHexOffset Off = Grid.ToOffset(City->CenterTile);
-			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-			E->SetNumberField(TEXT("x"), Off.Col);
-			E->SetNumberField(TEXT("y"), Off.Row);
-			E->SetBoolField(TEXT("own"), City->Civilization == Civ);
-			Cities.Add(MakeShared<FJsonValueObject>(E));
-		}
-		Mini->SetArrayField(TEXT("cities"), Cities);
-		int32 SizeX = 0, SizeY = 0;
-		GetViewportSize(SizeX, SizeY);
-		const int32 Center = SizeX > 0 ? PickTileAtScreen(FVector2D(SizeX * 0.5f, SizeY * 0.5f)) : INDEX_NONE;
-		if (Center != INDEX_NONE)   // 镜头看着的那一块：按屏幕中心那一格框一块（宽 22、高 14 格，近似）
-		{
-			const FHexOffset C0 = Grid.ToOffset(Center);
-			TArray<TSharedPtr<FJsonValue>> View;
-			for (const int32 V : { C0.Col - 11, C0.Row - 7, 22, 14 }) { View.Add(MakeShared<FJsonValueNumber>(V)); }
-			Mini->SetArrayField(TEXT("view"), View);
-		}
-		O->SetObjectField(TEXT("minimap"), Mini);
-	}
-	return O;
-}
-
-void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString& Arg)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	UE_LOG(LogTemp, Display, TEXT("[XW.Web] action %s %s"), *Name, Name == TEXT("shell.key") ? TEXT("(hidden)") : *Arg);   // 密钥不进日志
-	if (Name == TEXT("memorials")) { OpenPolicyPanel(3); }
-	else if (Name == TEXT("regime")) { OpenPolicyPanel(0); }
-	else if (Name == TEXT("oracle")) { OpenOraclePanel(); }
-	else if (Name == TEXT("stars")) { OpenStarChart((int32)EProgressTree::Num); }
-	else if (Name == TEXT("diplo"))
-	{
-		bool bOk = false;
-		const FString Note = HandleHotkey(FName(TEXT("K")), bOk);
-		if (!bOk && !Note.IsEmpty()) { ShowToast(FText::FromString(Note), true); }
-	}
-	else if (Name == TEXT("king"))
-	{
-		if (World && World->GetProtagonist().IsSet()) { SelectPerson(World->GetProtagonist()); }
-	}
-	else if (Name == TEXT("edicts")) { if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"edicts\"")); } }   // 敕令全屏页（网页，L9a-4）
-	// 左下小地图的透镜（L9c）：地图 / 改良 / 信仰 / 岗位换透镜；产出、资源两层开关
-	else if (Name == TEXT("lens"))
-	{
-		{ SetLens(Arg == TEXT("Improve") ? EXWLens::Improve : Arg == TEXT("Faith") ? EXWLens::Faith : Arg == TEXT("Posts") ? EXWLens::Posts : EXWLens::None); }
-		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	}
-	else if (Name == TEXT("minimap"))   // 点小地图：镜头飞过去（参数「列 行」）
-	{
-		FString A, B;
-		if (World && Arg.Split(TEXT(" "), &A, &B))
-		{
-			const int32 T = World->GetGrid().ToIndex(FHexOffset{ FCString::Atoi(*A), FCString::Atoi(*B) });
-			if (World->GetGrid().IsValidIndex(T)) { FocusCameraOnTile(T); }
-		}
-	}
-	else if (Name == TEXT("endturn")) { PressTurnButton(); }
-	else if (Name == TEXT("page")) { WebPage = Arg; }
-	else if (Name == TEXT("stars.pick")) { OnStarPick(FName(*Arg)); }   // 星位图：准这一颗（SetResearch）
-	else if (Name == TEXT("market.buyer"))   // 集市页换买家（「下标.代数」）
-	{
-		FString A, B;
-		MarketBuyer = Arg.Split(TEXT("."), &A, &B) ? FPersonHandle(FCString::Atoi(*A), FCString::Atoi(*B)) : FPersonHandle();
-	}   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
-	// 人物卡与人物页（L9a-6）：按钮、槽照 Slate 人物面板的序号走同一条路（选目标、弹窗、确认卡都在那里）
-	else if (Name == TEXT("person.act")) { if (SelectedPerson.IsSet()) { OnPersonPanelAction(FCString::Atoi(*Arg)); } }
-	else if (Name == TEXT("person.slot"))
-	{
-		FString A, B;
-		if (GetWebPerson().IsSet() && Arg.Split(TEXT(" "), &A, &B)) { OnPersonPanelSlot(FCString::Atoi(*A), FCString::Atoi(*B)); }
-	}
-	else if (Name == TEXT("person.pick"))   // 族谱、关系图点人：本国活着的人选中他；别的只看
-	{
-		FString A, B;
-		const FPersonHandle H = Arg.Split(TEXT("."), &A, &B) ? FPersonHandle(FCString::Atoi(*A), FCString::Atoi(*B)) : FPersonHandle();
-		const FPerson* P = World ? World->GetEntities().FindPerson(H) : nullptr;
-		if (P && P->Civilization == XWYogStart::FindYogCivilization(*World)) { SelectPerson(H); }
-		else if (P) { SelectPerson(FPersonHandle()); ViewedPerson = H; RefreshPersonPanel(true); }
-	}
-	else if (Name == TEXT("person.close")) { SelectPerson(FPersonHandle()); }
-	// 城市页（L9a-7）：按钮照 Slate 城市面板的序号走同一条路（放置、瞄准、确认框、打造弹窗都在那里）
-	else if (Name == TEXT("city.entry")) { OnCityPanelEntry(FCString::Atoi(*Arg)); }
-	else if (Name == TEXT("city.close")) { SelectCity(FCityHandle()); }
-	// 外交页（L9a-9）：按钮照 Slate 外交面板的序号（0 起指令、100 起答议和、200 起看交易）；点左列换国
-	else if (Name == TEXT("diplo.act")) { OnDiploAction(FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
-	// 谈判桌（L9a-9 补）：参数「代码 序号」，和 Slate 谈判桌同一套代码
-	else if (Name == TEXT("deal.act"))
-	{
-		FString A, B;
-		if (!Arg.Split(TEXT(" "), &A, &B)) { A = Arg; B = TEXT("0"); }
-		RefreshDealTable(true);
-		OnDealAction(FCString::Atoi(*A), FCString::Atoi(*B));
-		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	}
-	else if (Name == TEXT("story.choose")) { OnStoryChoose(false, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 剧情页（L9a-13）：-1 = 继续
-	else if (Name == TEXT("tile.close")) { LookTile = INDEX_NONE; if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 「看这一格」小卡关了（L9a-14 补）
-	else if (Name == TEXT("ending.load")) { CloseGameOver(); OpenLoadPage(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 结束画面（L9a-13）
-	else if (Name == TEXT("ending.menu")) { if (Mode) { Mode->ReturnToFrontEnd(); } }
-	else if (Name == TEXT("ending.stay")) { CloseGameOver(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 留下来看地图：回合已经不能再过
-	else if (Name == TEXT("story.skip")) { EndStory(false); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
-	else if (Name == TEXT("advisor.choose")) { OnStoryChoose(true, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 顾问卡（L9a-16）：-1 = 继续
-	else if (Name == TEXT("advisor.skip")) { EndStory(true); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
-	else if (Name == TEXT("trial.act"))   // 闯关弹窗（L9a-16）：「代码 序号」，同原 Slate 弹窗（0 勾候选 · 10 派出去）
-	{
-		FString A, B;
-		if (!Arg.Split(TEXT(" "), &A, &B)) { A = Arg; B = TEXT("0"); }
-		OnTrialAction(FCString::Atoi(*A), FCString::Atoi(*B));
-		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	}
-	else if (Name == TEXT("trial.close")) { CloseTrial(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
-	else if (Name == TEXT("bargain.answer")) { AnswerBargain(Arg == TEXT("1")); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 讨价还价卡（L9a-16）：1 答应 · 0 不答应
-	else if (Name == TEXT("place.ok")) { TFunction<void()> Fn = MoveTemp(PendingConfirm); ClosePlaceConfirm(); if (Fn) { Fn(); } if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 确认框（L9a-16）
-	else if (Name == TEXT("place.cancel")) { ClosePlaceConfirm(); }
-	else if (Name == TEXT("notice.ok")) { DismissCurrentNotice(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 布告卡「知道了」（L9a-16）
-	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
-	else if (Name == TEXT("diplo.pick"))
-	{
-		FString A, B;
-		if (Arg.Split(TEXT("."), &A, &B)) { OpenDiploPanel(FCivilizationHandle(FCString::Atoi(*A), FCString::Atoi(*B))); }
-	}
-	// 体制与朝廷页（L9a-8）：参数「页 序号」，先切到 Slate 体制面板的那一页再走原来的处理（确认框、换人都在那里）
-	else if (Name.StartsWith(TEXT("regime.")))
-	{
-		TArray<FString> P;
-		Arg.ParseIntoArray(P, TEXT(" "));
-		const int32 Page = P.Num() > 0 ? FCString::Atoi(*P[0]) : 0, A = P.Num() > 1 ? FCString::Atoi(*P[1]) : -1, B = P.Num() > 2 ? FCString::Atoi(*P[2]) : -1;
-		if (PolicySel.Page != Page) { PolicySel.Page = Page; if (Page != 0) { PolicySel.ReplaceHolder = FPersonHandle(); } }
-		RefreshPolicyPanel(true);
-		if (Name == TEXT("regime.officer")) { OnPolicyOfficer(A); }
-		else if (Name == TEXT("regime.candidate")) { OnPolicyCandidate(A); }
-		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
-	}
-	else if (Name == TEXT("voice"))
-	{
-		// 心声开关（免费，L5f）：和 V 键同一条路
-		IssueKingCommand(ECommandVerb::SetInnerVoice, !(World && XWYogAbilities::IsInnerVoiceOn(*World)));
-	}
-	else if (Name == TEXT("notify") || Name == TEXT("dismiss"))
-	{
-		const int32 I = NotifyEntries.IndexOfByPredicate([&Arg](const FXWNotifyEntry& E) { return E.Key == Arg; });
-		if (I == INDEX_NONE) { return; }
-		if (Name == TEXT("notify"))
-		{
-			if (NotifyActions.IsValidIndex(I)) { TFunction<void()> A = NotifyActions[I]; A(); }
-			return;
-		}
-		if (const FString* PutOffKey = NotifyPutOffKeys.Find(Arg)) { PutOffEvent(*PutOffKey); return; }   // 先不管（B-d）
-		NotifyDismissed.Add(Arg, World ? World->GetCurrentTurn() : 0);
-		NotifyAt = -1.0;
-		TickNotifications();
-	}
-	else if (HandleShellWebAction(Name, Arg)) {}   // 外壳与弹窗（L9a-15）
-	else { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown action %s"), *Name); }
 }

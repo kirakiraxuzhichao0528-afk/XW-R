@@ -37,8 +37,15 @@
 #include "World/Diplomacy.h"
 #include "World/Rules.h"
 #include "World/Autopilot.h"
-#include "UI/SXWDiploPanel.h"
-#include "UI/SXWDealTable.h"
+#include "World/Chronicle.h"
+#include "World/Commands.h"
+#include "World/Observation.h"
+#include "World/Pacts.h"
+#include "World/Relations.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
+#include "Vision/VisionTypes.h"
 #include "UI/XWLeaderLines.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
@@ -182,7 +189,7 @@ TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
 	TEXT("XW.Sim.Run does not ask the model but replays this log (*.replay.jsonl written by an XW.Sim.LLMTurns run), then compares with the command log next to it (AI g7)"));
 
 TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
-	TEXT("1 = after XW.Sim.Run, print the leader strip and diplomacy panel from the first civilization that met another ([XW.Diplo], E-4c diagnostics)"));
+	TEXT("1 = after XW.Sim.Run, print the civilizations known to the first civilization that met another, then its opinion, intel, pacts, recent events and diplomatic orders toward the first of them, read from the rule layer ([XW.Diplo], E-4c diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimPostsProbe(TEXT("XW.Sim.PostsProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print every building post: holders, proficiency, adepts, mentors, and a total line ([XW.Posts], 3d-4 diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimLedgerProbe(TEXT("XW.Sim.LedgerProbe"), 0,
@@ -799,31 +806,145 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			for (const FString& Line : PostLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Posts] %s"), *Line); }
 		}
 
-		// 外交面板诊断（玩家介入 E-4c）：第 0 个文明的领袖条和面板；只读，不改世界
+		// 外交诊断（玩家介入 E-4c）：第一个认识别国的文明看到的各国一行，对其中第一国的关系、情报、盟约、最近的事与外交指令能不能下；
+		// C3 第 26 步起不经旧外交面板，直接读规则层（观察、关系值、指令检查）；只读，不改世界
 		if (CVarSimDiploProbe.GetValueOnGameThread() > 0)
 		{
 			TArray<FCivilizationHandle> ProbeCivs;
 			World.GetEntities().GetAllCivilizations(ProbeCivs);
-			FXWLeaderBarData Bar;
+			FCivObservation ProbeObs;
 			int32 Viewer = 0;   // 挑第一个认识别国的文明
 			for (; Viewer < ProbeCivs.Num(); ++Viewer)
 			{
-				XWDiploPanel::BuildLeaderBar(World, ProbeCivs[Viewer], Bar);
-				if (Bar.Entries.Num() > 0) { break; }
+				ProbeObs = XWObserve::ObserveCivilization(World, ProbeCivs[Viewer]);
+				ProbeObs.Others.RemoveAll([&World](const FObservedCiv& O) { return World.GetEntities().FindCivilization(O.Handle) == nullptr; });
+				if (ProbeObs.Others.Num() > 0) { break; }
 			}
 			if (ProbeCivs.IsValidIndex(Viewer))
 			{
-				const FCivilization* V = World.GetEntities().FindCivilization(ProbeCivs[Viewer]);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s leader strip: %d"), V ? *V->Name : TEXT("?"), Bar.Entries.Num());
-				for (const FXWLeaderEntry& E : Bar.Entries) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s (initial %s)"), *E.Tooltip, *E.Initial); }
-				if (Bar.Entries.Num() > 0)
+				const FCivilizationHandle ViewerCiv = ProbeCivs[Viewer];
+				const FCivilization* V = World.GetEntities().FindCivilization(ViewerCiv);
+				const FDiplomacyParams& DP = World.DiplomacyParams;
+				auto KingName = [&World](FCivilizationHandle Civ) -> FString
 				{
-					FXWDiploPanelData Panel;
-					XWDiploPanel::Build(World, ProbeCivs[Viewer], Bar.Entries[0].Civ, Panel);
-					TArray<FString> Lines;
-					XWDiploPanel::Describe(Panel).ParseIntoArrayLines(Lines);
-					for (const FString& L : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s"), *L); }
+					const FPerson* King = World.GetEntities().FindPerson(World.GetKingOf(Civ));
+					return King ? King->Name : FString(TEXT("vacant"));
+				};
+				auto Initial = [&World](FCivilizationHandle Civ) -> FString
+				{
+					const FPerson* King = World.GetEntities().FindPerson(World.GetKingOf(Civ));
+					const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+					const FString Name = King ? King->Name : C ? C->Name : FString();
+					return Name.IsEmpty() ? FString(TEXT("?")) : Name.Left(1);
+				};
+				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s leader strip: %d"), V ? *V->Name : TEXT("?"), ProbeObs.Others.Num());
+				for (const FObservedCiv& O : ProbeObs.Others)
+				{
+					const FCivilization* C = World.GetEntities().FindCivilization(O.Handle);
+					FDealOffer PendingOffer;
+					const bool bPending = O.bTheyOfferPeace || XWDiplomacy::FindDealOffer(World, O.Handle, ViewerCiv, PendingOffer);
+					const FString Tip = FString::Printf(TEXT("%s | king %s | %s | opinion %+.0f (%s)%s"), *C->Name, *KingName(O.Handle), GetDiplomaticStateName((EDiplomaticState)O.State),
+						O.MyOpinion.Total, XWDiplomacy::GetOpinionLevelName(World, O.MyOpinion.Total), bPending ? TEXT(" | pending offer") : TEXT(""));
+					UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s (initial %s)"), *Tip, *Initial(O.Handle));
 				}
+
+				// 对第一国：照旧面板的各行
+				const FObservedCiv& O = ProbeObs.Others[0];
+				const FCivilizationHandle Target = O.Handle;
+				const FCivilization* Them = World.GetEntities().FindCivilization(Target);
+				const FGod* God = World.GetGods().Find(World.FindGodOf(Target));
+				const EDiplomaticState State = XWRelations::GetState(World, ViewerCiv, Target);
+				TArray<FString> Rows;
+				const FString Truce = O.TruceUntil != INDEX_NONE ? FString::Printf(TEXT(", truce %d turns"), FMath::Max(0, O.TruceUntil - World.GetCurrentTurn())) : FString();
+				Rows.Add(FString::Printf(TEXT("%s | king %s, god %s, %s%s"), *Them->Name, *KingName(Target), God ? *God->Name : TEXT("none"), GetDiplomaticStateName(State), *Truce));
+				auto OpinionRow = [&World](const TCHAR* Who, const FOpinionBreakdown& B)
+				{
+					TArray<FString> Parts;
+					if (B.Goodwill >= 0.5f) { Parts.Add(FString::Printf(TEXT("goodwill %+.0f"), B.Goodwill)); }
+					if (B.Grievance >= 0.5f) { Parts.Add(FString::Printf(TEXT("grievance %+.0f"), -B.Grievance)); }
+					for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+					{
+						if (FMath::Abs(B.Contributions[I]) >= 0.5f) { Parts.Add(FString::Printf(TEXT("%s %+.0f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I])); }
+					}
+					return FString::Printf(TEXT("%s %+.0f (%s)%s"), Who, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), Parts.Num() > 0 ? *(TEXT(": ") + FString::Join(Parts, TEXT(" / "))) : TEXT(""));
+				};
+				Rows.Add(OpinionRow(TEXT("they to us"), XWDiplomacy::ComputeOpinion(World, Target, ViewerCiv)));
+				Rows.Add(OpinionRow(TEXT("us to them"), XWDiplomacy::ComputeOpinion(World, ViewerCiv, Target)));
+				Rows.Add(FString::Printf(TEXT("intel %s"), GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, ViewerCiv, Target))));
+				Rows.Add(FString::Printf(TEXT("faith friction ours %.1f, theirs %.1f (guard line %.0f, holy war line %.0f)"),
+					XWDiplomacy::GetFaithFriction(World, ViewerCiv, Target), XWDiplomacy::GetFaithFriction(World, Target, ViewerCiv), DP.FrictionGuardLine, DP.FrictionHolyWarLine));
+				Rows.Add(FString::Printf(TEXT("delegation sent %s, received %s, trade route %s"), O.bDelegationSent ? TEXT("yes") : TEXT("no"), O.bDelegationReceived ? TEXT("yes") : TEXT("no"), O.bTradeRoute ? TEXT("yes") : TEXT("no")));
+				{
+					TArray<FString> Pacts;
+					if (XWPacts::AreAllies(World, ViewerCiv, Target)) { Pacts.Add(TEXT("allies")); }
+					if (XWPacts::GetSuzerain(World, Target) == ViewerCiv) { Pacts.Add(TEXT("our vassal")); }
+					if (XWPacts::GetSuzerain(World, ViewerCiv) == Target) { Pacts.Add(TEXT("our suzerain")); }
+					if (XWPacts::IsEmbargoed(World, ViewerCiv, Target)) { Pacts.Add(TEXT("embargo")); }
+					if (XWNetwork::GetCount(World, FNetNode::Of(ViewerCiv), FNetNode::Of(Target), TEXT("PactMarket")) > World.GetCurrentTurn()) { Pacts.Add(TEXT("open market")); }
+					if (const int32 Owed = XWNetwork::GetCount(World, FNetNode::Of(ViewerCiv), FNetNode::Of(Target), TEXT("LoanOwed")); Owed > 0) { Pacts.Add(FString::Printf(TEXT("loan owed %d gold"), Owed)); }
+					for (const FWarRecord* War : { XWPacts::FindWar(World, ViewerCiv, Target), XWPacts::FindWar(World, Target, ViewerCiv) })
+					{
+						if (!War || War->Kind >= (uint8)EWarGoalKind::Num) { continue; }
+						Pacts.Add(FString::Printf(TEXT("%s war goal %s, score %d"), War->By == ViewerCiv ? TEXT("our") : TEXT("their"), GetWarGoalKindId((EWarGoalKind)War->Kind), FMath::RoundToInt(XWPacts::GetWarScore(World, War->By, War->Target))));
+					}
+					if (Pacts.Num() > 0) { Rows.Add(TEXT("pacts: ") + FString::Join(Pacts, TEXT(", "))); }
+				}
+				const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();   // 最近的事：编年史里两国之间的
+				for (int32 I = Entries.Num() - 1, Shown = 0; I >= 0 && Shown < 5; --I)
+				{
+					const FChronicleEntry& E = Entries[I];
+					if ((E.Civ == Target && E.OtherCiv == ViewerCiv) || (E.Civ == ViewerCiv && E.OtherCiv == Target))
+					{
+						Rows.Add(FString::Printf(TEXT("recent: turn %d %s"), E.Turn, *XWChronicle::Describe(E)));
+						++Shown;
+					}
+				}
+				// 外交指令：关系不对、对方没提的不列，其余问指令层；三种宣战要先确认
+				int32 Button = 0;
+				auto Order = [&World, &Rows, ViewerCiv, Target](ECommandVerb Verb, int32 Index, const TCHAR* Group, bool bHideWrongState, bool bConfirm) -> bool
+				{
+					FXWCommand C;
+					C.Verb = Verb;
+					C.Issuer = World.GetKingOf(ViewerCiv);
+					C.Source = ECommandSource::Player;
+					C.TargetCiv = Target;
+					const FCommandResult R = XWCommand::Check(World, C);
+					if (!R.bOk && bHideWrongState && (R.Code == TEXT("WrongState") || R.Code == TEXT("NoOffer"))) { return false; }
+					Rows.Add(FString::Printf(TEXT("%s (%d) %s%s%s"), Group, Index, GetCommandVerbName(Verb), R.bOk ? TEXT(" | on") : *FString::Printf(TEXT(" | off: %s %s"), *R.Code, *R.Text), bConfirm ? TEXT(" | confirm first") : TEXT("")));
+					return true;
+				};
+				for (const ECommandVerb Verb : { ECommandVerb::Guard, ECommandVerb::LiftGuard, ECommandVerb::FormalWar, ECommandVerb::SurpriseWar, ECommandVerb::HolyWar, ECommandVerb::ProposePeace, ECommandVerb::SendDelegation })
+				{
+					const bool bWar = Verb == ECommandVerb::FormalWar || Verb == ECommandVerb::SurpriseWar || Verb == ECommandVerb::HolyWar;
+					if (Order(Verb, Button, TEXT("button"), true, bWar)) { ++Button; }
+				}
+				{
+					// 交易、索要：没有商路的不能；索要还要关系值到敌视
+					const bool bRoute = XWDiplomacy::HasTradeRouteBetween(World, ViewerCiv, Target);
+					const float Opinion = XWDiplomacy::GetOpinion(World, ViewerCiv, Target);
+					Rows.Add(FString::Printf(TEXT("button (%d) deal%s"), Button++, bRoute ? TEXT(" | on") : TEXT(" | off: no trade route")));
+					const FString DemandWhy = !bRoute ? FString(TEXT("no trade route")) : FString::Printf(TEXT("opinion %.0f above the hostile line %.0f"), Opinion, DP.OpinionHostileLine);
+					Rows.Add(FString::Printf(TEXT("button (%d) demand%s"), Button++, bRoute && Opinion <= DP.OpinionHostileLine ? TEXT(" | on") : *(TEXT(" | off: ") + DemandWhy)));
+				}
+				if (O.bTheyOfferPeace)   // 它的议和提议
+				{
+					Order(ECommandVerb::AcceptPeace, 100, TEXT("peace"), false, false);
+					Order(ECommandVerb::RejectPeace, 101, TEXT("peace"), false, false);
+				}
+				FDealOffer TheirOffer;   // 它的交易提议：清单与我的估价
+				if (XWDiplomacy::FindDealOffer(World, Target, ViewerCiv, TheirOffer))
+				{
+					TArray<FString> G, W;
+					for (const FDealItem& D : TheirOffer.Gives) { G.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+					for (const FDealItem& D : TheirOffer.Wants) { W.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+					Rows.Add(FString::Printf(TEXT("deal: incoming %s (turn %d)"), TheirOffer.bDemand ? TEXT("demand") : TEXT("deal"), TheirOffer.Turn));
+					if (!TheirOffer.bDemand) { Rows.Add(TEXT("deal: they give ") + (G.Num() > 0 ? FString::Join(G, TEXT(", ")) : FString(TEXT("nothing")))); }
+					Rows.Add(TEXT("deal: they want ") + (W.Num() > 0 ? FString::Join(W, TEXT(", ")) : FString(TEXT("nothing"))));
+					const FDealValuation DV = XWDiplomacy::EvaluateDeal(World, ViewerCiv, Target, TheirOffer.Gives, TheirOffer.Wants, false);
+					Rows.Add(FString::Printf(TEXT("deal: value received %.0f, given %.0f (%s %.0f)"), DV.Received, DV.Given, DV.Received >= DV.Given ? TEXT("gain") : TEXT("loss"), FMath::Abs(DV.Received - DV.Given)));
+					Rows.Add(TEXT("deal (200) view deal | on"));
+				}
+				for (const FString& R : Rows) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s"), *R); }
 			}
 		}
 
@@ -882,26 +1003,68 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				const float Half = FMath::FloorToFloat(XWHoldings::Get(World, FHolder::Treasury(B), EYieldType::Gold) * 0.5f);
 				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("(4) give 1 gold, want %.0f gold (half of their treasury)"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
 				Show(TEXT("(5) gift 20 gold"), { Gold(20.0f) }, None, false);
-				// 谈判桌的数据层走一遍（E-4d）：从能放的里摆一份，看态度、还价、提交后的答复和对方的话
+				// 摆一份交易走一遍（E-4d；C3 第 26 步起不经旧谈判桌，直接读规则层）：从能放的里摆一份（它的一份奇珍、我们的 10 金），看态度、还价和对方的话
 				{
-					FXWDealTableState State;
-					State.Partner = B;
-					TArray<FDealItem> Theirs, Mine;
-					XWDealTable::GetPool(World, A, B, false, Theirs);
-					XWDealTable::GetPool(World, A, B, true, Mine);
+					auto IsAmount = [](const FDealItem& D) { const EDealItemKind K = (EDealItemKind)D.Kind; return K == EDealItemKind::Gold || K == EDealItemKind::GoldPerTurn || K == EDealItemKind::Resource; };
+					const FCivObservation DealObs = XWObserve::ObserveCivilization(World, A);
+					const FDealParts* Parts = DealObs.DealParts.FindByPredicate([B](const FDealParts& P) { return P.Partner == B; });
+					TArray<FDealItem> Theirs, Mine;   // 能放的：拿不出的不列
+					if (Parts)
+					{
+						for (const FDealItem& D : Parts->CanAsk) { if (!IsAmount(D) || D.Amount != 0.0f) { Theirs.Add(D); } }
+						for (const FDealItem& D : Parts->CanGive) { if (!IsAmount(D) || D.Amount != 0.0f) { Mine.Add(D); } }
+					}
+					TArray<FDealItem> Gives, Wants;
+					auto Place = [](const FDealItem& P, float Step, TArray<FDealItem>& Side)   // 摆一步：金 10、其余 1，不超过拿得出的
+					{
+						FDealItem D = P;
+						D.Amount = P.Amount >= 0.0f ? FMath::Min(Step, FMath::FloorToFloat(P.Amount)) : Step;
+						if (D.Amount > 0.0f) { Side.Add(D); }
+					};
 					const int32 LuxRow = Theirs.IndexOfByPredicate([](const FDealItem& D) { const FResourceDefinition* R = (EDealItemKind)D.Kind == EDealItemKind::Resource ? XWResources::Find(D.Id) : nullptr; return R && R->Class == EResourceClass::Luxury; });
 					const int32 GoldRow = Mine.IndexOfByPredicate([](const FDealItem& D) { return (EDealItemKind)D.Kind == EDealItemKind::Gold; });
-					if (LuxRow != INDEX_NONE) { XWDealTable::AddFromPool(World, A, State, false, LuxRow); }
-					if (GoldRow != INDEX_NONE) { XWDealTable::AddFromPool(World, A, State, true, GoldRow); }
-					FXWDealTableData Table;
-					XWDealTable::Build(World, A, State, Table);
-					TArray<FString> TableLines;
-					XWDealTable::Describe(Table).ParseIntoArrayLines(TableLines);
-					for (const FString& L : TableLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table %s"), *L); }
+					if (LuxRow != INDEX_NONE) { Place(Theirs[LuxRow], 1.0f, Wants); }
+					if (GoldRow != INDEX_NONE) { Place(Mine[GoldRow], 10.0f, Gives); }
+					auto Attitude = [&World, A, B](const TArray<FDealItem>& G, const TArray<FDealItem>& W, FString* OutWhyNot) -> FString
+					{
+						if (G.Num() == 0 && W.Num() == 0) { if (OutWhyNot) { *OutWhyNot = TEXT("table empty"); } return TEXT("table empty"); }
+						const EDealResult R = XWDiplomacy::CanProposeDeal(World, A, B, G, W, false);
+						if (R != EDealResult::Ok) { if (OutWhyNot) { *OutWhyNot = GetDealResultName(R); } return FString::Printf(TEXT("cannot propose: %s"), GetDealResultName(R)); }
+						const FDealValuation V = XWDiplomacy::EvaluateDeal(World, B, A, G, W, false);
+						if (V.bAccept) { return TEXT("will accept"); }
+						return V.Shortfall() <= FMath::Max(10.0f, 0.25f * FMath::Max(V.Given, V.Received)) ? TEXT("short a little") : TEXT("short a lot");
+					};
+					auto PoolLabel = [&World](const FDealItem& D) -> FString
+					{
+						switch ((EDealItemKind)D.Kind)
+						{
+						case EDealItemKind::Gold:        return D.Amount < 0.0f ? FString(TEXT("gold (amount unknown)")) : FString::Printf(TEXT("gold (have %.0f)"), D.Amount);
+						case EDealItemKind::GoldPerTurn: return D.Amount < 0.0f ? FString(TEXT("gold per turn (amount unknown)")) : FString::Printf(TEXT("gold per turn (have %.0f)"), D.Amount);
+						case EDealItemKind::Resource:    { FDealItem One = D; One.Amount = 1.0f; return FString::Printf(TEXT("%s (have %.0f)"), *XWDiplomacy::DescribeDealItem(World, One), D.Amount); }
+						default:                         return XWDiplomacy::DescribeDealItem(World, D);
+						}
+					};
+					auto StepOf = [](const FDealItem& D) -> const TCHAR*
+					{
+						switch ((EDealItemKind)D.Kind)
+						{
+						case EDealItemKind::Gold:        return TEXT("+10");
+						case EDealItemKind::GoldPerTurn: return TEXT("+1");
+						case EDealItemKind::Resource:    return TEXT("+1 unit");
+						default:                         return TEXT("place");
+						}
+					};
+					FString WhyNot;
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table deal with %s | %s"), *CB->Name, *Attitude(Gives, Wants, &WhyNot));
+					for (int32 I = 0; I < Gives.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table table/give[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Gives[I])); }
+					for (int32 I = 0; I < Wants.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table table/want[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Wants[I])); }
+					for (int32 I = 0; I < Mine.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table pool/give[%d] %s (%s)"), I, *PoolLabel(Mine[I]), StepOf(Mine[I])); }
+					for (int32 I = 0; I < Theirs.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table pool/want[%d] %s (%s)"), I, *PoolLabel(Theirs[I]), StepOf(Theirs[I])); }
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table submit: %s"), WhyNot.IsEmpty() ? TEXT("on") : *(TEXT("off: ") + WhyNot));
 					TArray<FDealItem> G2, W2;
 					FString Why;
-					if (XWDiplomacy::MakeFairer(World, B, A, State.Gives, State.Wants, false, G2, W2, Why)) { State.Gives = G2; State.Wants = W2; }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *XWDealTable::Attitude(World, A, State));
+					if (XWDiplomacy::MakeFairer(World, B, A, Gives, Wants, false, G2, W2, Why)) { Gives = G2; Wants = W2; }
+					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *Attitude(Gives, Wants, nullptr));
 					for (const TCHAR* Moment : { TEXT("Greeting"), TEXT("FirstMeet"), TEXT("TheyDeclaredWar"), TEXT("WeDeclaredWar"), TEXT("Deal.Accept"), TEXT("Deal.Reject"), TEXT("Deal.Counter"), TEXT("Deal.CannotMeet"), TEXT("Reply.Accept"), TEXT("Reply.Reject") })
 					{
 						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] line %s: %s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));

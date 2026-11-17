@@ -44,12 +44,6 @@ Obedience.Reason.Feud,あの者とは一緒に行かない
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,探索隊の派遣
 ModifierEffects.ForeignTradeRouteGold.Name,他国への交易路の金
-ExplorePanel.Title,討伐：{Landmark}・守護者 {Difficulty} 段
-ExplorePanel.Stage,{Danger}守護者の血はあと {Blood}。
-ExplorePanel.Member,{Name}{Self}・四能力の平均 {Value}・神性 {Divinity}
-ExplorePanel.Chance,勝てる見込み約 {Percent}%（{Count} 人）
-ExplorePanel.Fail,着いたら守護者と戦う。{Years} 年戦って勝てないか、その場の者が皆倒れたら負け。守護者は傷を負ったまま残る。途中で引き返せる
-ExplorePanel.Reward,勝てば：A 級構築術式の図面二枚か S 級一枚（研究すれば解ける）
 Demo.ExploreSent,送り出した：{Count} 人が{Name}の探索へ
 ExploreTemplates.Wonder.Fallen.Name,堕天使
 Monsters.Monster.FallenAngel.Name,堕天使

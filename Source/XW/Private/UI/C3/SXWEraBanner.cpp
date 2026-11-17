@@ -195,7 +195,7 @@ namespace XWC3EraBanner
 		if (!Wd) { return false; }
 		const EEra Era = XWEra::GetEra(*Wd);
 		const int32 Entered = Wd->Era.EnteredTurn[(int32)Era];
-		// 进新时代的那一年：结算里进的记的是这一年或刚翻到的下一年（同旧 era.mjs「进的回合就是现在」）
+		// 进新时代的那一年：结算里进的记的是这一年或刚翻到的下一年（进的回合就是现在）
 		return Era != EEra::Ancient && !Shown().Contains((int32)Era) && Entered != INDEX_NONE && (Entered == Turn || Entered == Turn + 1);
 	}
 

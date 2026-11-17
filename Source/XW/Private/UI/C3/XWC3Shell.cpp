@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 第 23 步：外壳的表现层逻辑（说明见头文件）。设置的「应用」、倒数、可选档照 UI/XWWebShell.cpp 抄过来，一行逻辑不改
+// C3 第 23 步：外壳的表现层逻辑（说明见头文件）。设置的「应用」、倒数、可选档
 
 #include "UI/C3/XWC3Shell.h"
 

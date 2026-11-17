@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 
-class FXWWebWizard;
+class FXWC3Wizard;
 
 /** 选首都那一层要宿主（局内控制器）给的几样（C3 第 24 步） */
 struct FXWC3CapitalSite
@@ -29,12 +29,12 @@ struct FXWC3CapitalHost
 
 /**
  * C3 第 24 步：开局向导（整页层左边一块面板，右边露出 3D 预览）与选首都（顶上一行说明、候选卡、键位）。规格-24，样张 c3-flow/13-开局与菜单 第二、三屏。
- * 生成、校验、重建预览照旧由 `FXWWebWizard` 驱动（第 26 步删网页层前把驱动搬进 C3）；这里只画，读它的话题 JSON、发它的动作。
+ * 生成、校验、重建预览由 `FXWC3Wizard`（`UI/C3/XWC3Wizard`，第 26 步从网页层搬来）驱动；这里只画，读它的话题 JSON、发它的动作。
  * 「下一步」生成世界、「在此建都」建都都照旧由游戏模式直接调（不走指令层），规则不改。
  */
 namespace XWC3NewGame
 {
-	void Open(TSharedPtr<FXWWebWizard> Wizard, int32 Page = 0);
+	void Open(TSharedPtr<FXWC3Wizard> Wizard, int32 Page = 0);
 	void Close();
 	bool IsOpen();
 	/** 开发命令：用上一次打开时的向导重开（不在开局设置里打日志） */

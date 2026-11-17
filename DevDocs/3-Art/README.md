@@ -8,7 +8,7 @@
 | `Visual/*.md` | 视觉资产卡：按类别一张，含技术美术；模板 `../4-Engineering/Templates/美术卡.md` |
 | `Visual/区域建筑改良美术需求表.md` | 给美术照着产出：全部区域、建筑、改良一行一件，介绍、外观、状态（2026-10-23） |
 | `UI/*.md` | 界面卡：一个面板或页面一张；模板 `../4-Engineering/Templates/界面卡.md` |
-| `UI/界面风格.md` | 对应 `XWStyle`：颜色、字体、控件规范（待写） |
+| `UI/界面风格.md` | 对应 `XWTheme`、`XWC3Widgets`：颜色、字体、控件规范 |
 | `_Assets.md` | 资产进度看板（生成） |
 | `UI/_Map.md` | 界面跳转图（生成） |
 | `_Coverage.md` | 呈现覆盖：系统 × 界面 × 资产（生成） |

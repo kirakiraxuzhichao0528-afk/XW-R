@@ -10,40 +10,14 @@ CapitalPicker.ConfirmTitle,ここに首都を築く？
 CapitalPicker.NameHint,都市に名前をつける
 CapitalPicker.NameLabel,都市名
 CapitalPicker.NeedName,先に都市に名前をつける
-CapitalPicker.None,なし
 CapitalPicker.Other,別のマスにする
-CapitalPicker.Resource,資源
-CapitalPicker.Score,候補地の評価
-CapitalPicker.ScoreRank,{Score}（おすすめ {Rank} 位）
-CapitalPicker.Terrain,地形
-CapitalPicker.Water,水
-CapitalPicker.Yields,産出
 CityPanel.Adjacency,隣接ボーナス：{Bonus}
 CityPanel.AdjacencyNone,隣接ボーナス：なし
-CityPanel.AimLabel,攻撃（射程内の敵を選ぶ）
 CityPanel.AlreadyPutOff,すでに後回し中
-CityPanel.AppeasementRow,{Name} · {Tier} · 1 個あたり凝固した理性 {Reason}
-CityPanel.Built,建設済み：{Buildings}
 CityPanel.BuiltNone,建設済み：まだ建物はない
-CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
-CityPanel.CityTurn,この都市の手番
-CityPanel.Collapse,たたむ
-CityPanel.Current,建設中：{Item}（{Done} / {Cost}）· あと {Turns}
-CityPanel.DefenderRow,{Name} · 耐久+知力 {Value} · 神性 {Divinity}{Tag}
-CityPanel.DefendersHeader,攻撃を受ける守備隊（耐久 + 知力の高い順）：
-CityPanel.Dequeue,取り下げる（進捗は残り、あとで予約すれば続きから）
-CityPanel.DistrictBuilding,建設中：{Item}（{Done} / {Cost}）
-CityPanel.DistrictQueued,予約中：{Item}（{Done} / {Cost}）
-CityPanel.Empty,空
-CityPanel.EnemyTiles,都市の周囲 {Count} マスに敵がいる
-CityPanel.Engaged,交戦中
-CityPanel.EquipTarget,→ {Name}（{Slot}は今：{Worn}）
-CityPanel.EquipTo,装備させる…
-CityPanel.Exploring,（{Name}が探査中）
 CityPanel.Group.Adam,アダム
 CityPanel.Group.Building,建物
 CityPanel.Group.Citizens,城内の住民
-CityPanel.Group.District,区域
 CityPanel.Group.Faith,信仰
 CityPanel.Group.Project,プロジェクト
 CityPanel.Group.Queue,建設中
@@ -57,248 +31,28 @@ CityPanel.Group.Vault.Equipment,装備
 CityPanel.Group.Vault.Map,宝の地図
 CityPanel.Group.Vault.Other,その他
 CityPanel.Group.Vault.Trait,特質
-CityPanel.Group.Wonder,構築神跡
-CityPanel.Growth,食料 {Food} / {Needed} · 毎年 {Surplus}
-CityPanel.GrowthTurns,約 {Turns} 年で人口 +1
-CityPanel.HandTo,託す…
-CityPanel.HandToRow,→ {Name} · そこまで {Distance} マス
-CityPanel.Housing,住居 {Housing} · 人口 {Population}
-CityPanel.Idle,手すき
-CityPanel.Leave,{Name} ——都市を出る
-CityPanel.Locate,位置を見る
-CityPanel.NoCitizens,都市に住民がいない
-CityPanel.NoDefenders,攻撃を受ける守備隊：なし（守りは空）
-CityPanel.NoGrowth,人口は増えない
-CityPanel.NoProduction,生産力が 0
-CityPanel.NoShooter,攻撃可能な守備隊なし
-CityPanel.NoStandTile,都市の周りに立てるマスがない
-CityPanel.NoTargetInRange,射程内に攻撃できる敵がいない
-CityPanel.NoWalls,城壁：なし（城壁がないと攻撃できない）
-CityPanel.NoWallsShort,城壁がないので攻撃できない
-CityPanel.NoWorkTile,働けるマスがない
-CityPanel.NoneOnMap,地図上に自国の人がいない（先に都市を出る）
-CityPanel.NotEngaged,交戦していない
-CityPanel.NothingBuilding,建設中のものはない
-CityPanel.PassLabel,パス（今年は行動しない）
 CityPanel.Pathway,{Pathway}の代わり
-CityPanel.PlaceableTiles,置けるマス {Count}
-CityPanel.PostSpecialist,{Name} ——建物で働く：{District}
 CityPanel.PurgeConfirm,新しい神を信じる者を皆殺しにする。死んだ人は戻らない。よいか？
 CityPanel.MigrateLabel,移住（古い神を信じる超凡者は自国の別の都市へ移り、都市は新しい神の文明のものになる）
 CityPanel.MigrateConfirm,この都市は新しい神の文明に渡り、古い神を信じる超凡者は去る。よいか？
 CityPanel.PurgeLabel,皆殺し（新しい神を信じる者を殺し、都市は奪われない）
 CityPanel.PutOffLabel,後回し（この一年の終了は止めないが、引き延ばすと罰がある）
-CityPanel.QueueBuilding,予約：{Building} · {Cost} · {Turns}{Saved}
-CityPanel.RecoverEngaged,回復：交戦中は都市の人々がそれぞれ毎年上限の {Amount}% 回復（負傷兵から先に）
-CityPanel.RecoverNormal,回復：交戦していないので通常どおり
-CityPanel.RecoverSurrounded,回復：包囲されているので都市の人々は回復しない
-CityPanel.Saved,（{Saved} 蓄積済み）
-CityPanel.SentTo,（{Name}に託した）
-CityPanel.ShooterRow,{Name} · 筋力+知力 {Value} · 射程 {Range}{Tag}
-CityPanel.ShootersHeader,攻撃する守備隊（筋力 + 知力の高い順）：
-CityPanel.ShootersHeaderNoWalls,攻撃する守備隊（筋力 + 知力の高い順。城壁がないので攻撃できない）：
-CityPanel.Short,{Yield}があと {Amount} 足りない
-CityPanel.SpecialistAt,{District}で働いている
-CityPanel.SpecialistNames,：{Names}
-CityPanel.Specialists,専門家 {Count} / {Slots} 枠{Names}
-CityPanel.SpecialistsNone,建物で働く：持ち場がない
-CityPanel.StartContinuous,開始：{Project}（継続）
-CityPanel.StartTimed,開始：{Project}{More}（{Turns} 年）
-CityPanel.StarveConfirm,「{Name}」は餓死し、理性はヨグに還り、その人は戻らない。よいか？
-CityPanel.StarveRow,{Name} · {Rank} · 神性 {Divinity}（餓死）
-CityPanel.Starving,蓄えの食料が減っている
-CityPanel.StopContinuous,停止：{Project}（毎年 {CostYield} −{Cost} → {GainYield} +{Gain}）
-CityPanel.StopTimed,停止：{Project}{Target}（{Done} / {Turns} 年目）
-CityPanel.Surrounded,包囲されている
-CityPanel.TagAdamChild,（アダムの生みし者）
-CityPanel.TagNextHit,（次に攻撃を受ける）
-CityPanel.TagProtagonist,（ヨグ＝ソトース）
-CityPanel.TagShooting,（攻撃中）
-CityPanel.Treasury,国庫：金貨 {Gold} · 神性 {Divinity}
-CityPanel.CityPurse,都市の蔵：金貨 {Gold} · 神性 {Divinity}
-CityPanel.Turns,{Turns} 年
 CityPanel.Unrest,信仰の動揺：都市が「{God}」に改宗した · 第 {Turn} 年。引き延ばしても期限は来ないが、全産出 × {Multiplier}、その都市の人々の自国への帰属意識は毎年 −{Identity}
-CityPanel.VaultEmpty,蔵は空
-CityPanel.Walls,城壁：あり · 軽減 {Percent}%
-CityPanel.Work,{Name} ——働かせる…
-CityPanel.Working,"[{Col}, {Row}] で作業中"
 CraftPanel.Appeasements,理性の葉
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,この都市は今は鍛造できない（鍛冶街に鍛冶屋などが必要、かつ鍛造中でないこと）
-CraftPanel.CardDetail,基礎値（主・副）{Bonus} · 理性の葉 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
-CraftPanel.EmptyPick,（空）首都の蔵にもう一つと同じ段の「{Kind}」がない
-CraftPanel.LeadAttr,第一属性が{Attr}の理性の葉
 CraftPanel.Equipment,装備
 CraftPanel.Luxury,珍品
-CraftPanel.LuxuryRow,{Resource} · 在庫 {Stock}
-CraftPanel.MissingKinds,首都の蔵に同じ段の{Kinds}がそろわない
-CraftPanel.Need,{Count} 個必要：{Kinds}（同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話。段の中で高いほど能力値が高い）
-CraftPanel.NoBlueprint,解放済みの装備図面がまだない
-CraftPanel.NoLuxury,珍品の在庫不足
-CraftPanel.NoLuxurySet,在庫が {Units} 個ある珍品がない
 CraftPanel.NoOption,首都の蔵にこの品の代わりになるものがない
-CraftPanel.None,なし
 CraftPanel.Pick,選ぶ
-CraftPanel.PickEquipment,装備を選ぶ
-CraftPanel.PickRow,{Kind}（{Tier}、{Gear}になる）{Count}
 CraftPanel.Picked,選択済み
-CraftPanel.PicksIncomplete,理性の葉がまだ揃っていない
 CraftPanel.Preview,見込み
-CraftPanel.PreviewLine,品級「{Tier}」· 能力値 {Bonus}（主能力は鍛冶の加算 +{Smith} を含む）· 完了時に金貨 {Gold} を支払う（足りなければ待つ）
-CraftPanel.Quoted,「{Name}」
 CraftPanel.Start,開始
-CraftPanel.Strategic,戦略資源：{Units} 個必要。完了時に在庫の多いものから順に引く（現在：{Stocks}）
-CraftPanel.StrategicNone,戦略資源：不要
 CraftPanel.Swap,替える…
-CraftPanel.Reserved,{Name}の昇格用に取り置き
-CraftPanel.Fit,{Class}適性 {Grade}
 CraftPanel.PatronHead,出資者
-CraftPanel.PatronCity,城の蔵
-CraftPanel.PatronRow,{Name}（{Gold} 金）
-CraftPanel.PatronCost,個人出資：材料を首都の市場で {Buy} 金 + 打造 {Gold} 金 = {Total} 金；手持ち {Have} 金
-CraftPanel.Title,鍛造 · 「{City}」の鍛冶街 · {Turns} 年
-DealTable.CannotPropose,この提案は出せない：{Reason}
-DealTable.DemandUnlikely,要求はおそらく受け入れられない
-DealTable.GoldHave,金貨（{Amount} 所持）
-DealTable.GoldPerTurnHave,毎年の金貨（毎年の収入 {Amount}）
-DealTable.GoldPerTurnUnknown,毎年の金貨（量は不明）
-DealTable.GoldUnknown,金貨（量は不明）
 DealTable.NoCounterOnDemand,要求には値切りなし
-DealTable.ResourceHave,{Name}（{Amount} 所持）
-DealTable.ShortMuch,差が大きい
-DealTable.ShortSome,少し足りない
-DealTable.StepPlace,加える
-DealTable.StepUnit,+1 個
-DealTable.TableEmpty,まだ項目がない
-DealTable.TitleDeal,「{Civ}」と外交
-DealTable.TitleDemand,「{Civ}」に要求する
-DealTable.TitleIncomingDeal,「{Civ}」からの外交
-DealTable.TitleIncomingDemand,「{Civ}」からの要求
-DealTable.WhyBadCiv,相手はもういない
-DealTable.WhyBadItem,無効な項目がある：品がない、数が足りない、または取引できない
-DealTable.WhyEmpty,卓上が空（要求のときはこちらが渡す側を空にする）
-DealTable.WhyHasBlueprint,相手はすでにこの図面を持っている
-DealTable.WhyNoKing,首都に城主がおらず、交渉する王がいない
-DealTable.WhyNoOffer,この提案はない（または期限切れ）
-DealTable.WhyNoRoom,受け取る側の首都の蔵に入りきらない
-DealTable.WhyNoRoute,両国の間に交易路がなく、外交ができない
-DealTable.WhyNotHostile,関係値が敵視（≤ −30）でないと要求できない
-DealTable.WhyOk,可能
-DealTable.WhyOther,外交ができない
-DealTable.WillAccept,相手は受け入れるだろう
-DiploPanel.AcceptPeace,和平を受け入れる
-DiploPanel.Deal,外交
-DiploPanel.DeclareHolyWar,聖戦を宣言
-DiploPanel.Delegations,使節：こちら{Sent} · 相手{Received} · 交易路：{Route}
-DiploPanel.Demand,要求
 DiploPanel.FallbackKing,王
 DiploPanel.FallbackUs,そなたら
-DiploPanel.FormalWar,正式に宣戦
-DiploPanel.Friction,信仰の摩擦：こちらから {Ours} · 相手から {Theirs}（{Guard} で自動警戒、{Holy} で聖戦を宣言可能）
-DiploPanel.Guard,警戒を宣言
-DiploPanel.Has,あり
-DiploPanel.HasNot,なし
-DiploPanel.HolyWar,聖戦
-DiploPanel.Intel,情報：{Level}
-DiploPanel.KingVacant,王は空位
-DiploPanel.LiftGuard,警戒を解く
-DiploPanel.NoGod,（主神なし）
-DiploPanel.NoItems,（なし）
-DiploPanel.NoRoute,両国の間に交易路がなく、外交ができない
-DiploPanel.NotSent,派遣していない
-DiploPanel.OfferDeal,相手から外交の提案（第 {Turn} 年）
-DiploPanel.OfferDemand,相手からこちらへの要求（第 {Turn} 年）
-DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
-DiploPanel.PendingOffer,返答待ちの提案がある
-DiploPanel.ProposePeace,和平を提案
-DiploPanel.RecentEvent,第 {Turn} 年 · {Event}
-DiploPanel.RejectPeace,和平を断る
-DiploPanel.SendDelegation,使節を送る
-DiploPanel.Sent,派遣済み
-DiploPanel.Subtitle,王 {King} · {God}を信仰 · {State}{Truce}
-DiploPanel.SurpriseWar,奇襲
-DiploPanel.TheyGive,相手が渡す：{Items}
-DiploPanel.TheyToUs,相手の態度
-DiploPanel.TheyWant,相手が求める：{Items}
-DiploPanel.Tooltip,{Civ} · {King} · {State} · 関係値 {Opinion}（{Level}）{Pending}
-DiploPanel.Truce,停戦の残り {Turns} 年
-DiploPanel.UsToThem,こちらの態度
-DiploPanel.Vacant,空位
-DiploPanel.ValueGain,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の得
-DiploPanel.ValueLoss,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の損
-DiploPanel.ViewDeal,外交を見る
-DiploPanel.WarConfirm,「{Civ}」に{Kind}する？\n自国の人々の絶望 +{Weariness}（以後この戦争が 1 年続くごとに +{PerTurn}。絶望は士気と民心を下げる）。「{Civ}」からこちらへの関係値 {OnUs}、他の文明からこちらへ {OnOthers}。両国間の取引の取り決めはすべて破棄され、使節団は引き上げる。
-DiploPanel.WhyAlreadySent,すでに使節を送っている
-DiploPanel.WhyDemand,こちらから相手への関係値は {Opinion}。{Line}（敵視）に達しないと要求できない
-DiploPanel.WhyFaithConflict,両国の信仰の摩擦がまだ {Line} 以上あり、警戒を解けない
-DiploPanel.WhyFaithTooLow,こちらから相手への信仰の摩擦は {Friction}。{Line} に達すると聖戦を宣言できる
-DiploPanel.WhyGuardShort,正式に宣戦するには先に {Turns} 年警戒し続ける必要がある
-DiploPanel.WhyInTruce,停戦期間中は宣戦できない
-DiploPanel.WhyNoEnvoy,首都から送れる者がいない、または使節の枠が埋まっている
-DiploPanel.WhyNoKing,首都に城主がおらず、命令する王がいない
-DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
-DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない
-DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「境界石」を灯す必要がある
-DiploPanel.WhyWrongState,今の関係ではそれはできない
-OraclePanel.Header,神託と献上 · 国庫神性 {Divinity}（毎年 {PerTurn}）
-OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.NoOracle,神託なし：次の本線は早くて第 {Turn} 年
-OraclePanel.NoVictim,選べる神託も捧げられるものもない：倒れた者や怪物のそばに自国の者が必要
-OraclePanel.TopOracle,神託
-PersonPanel.Attack,攻撃
-PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
-PersonPanel.CancelDelegate,委任を取り消す
-PersonPanel.ChooseGear,{Slot}を替える：首都の蔵の装備
-PersonPanel.ChooseSkill,{Slot}に入れる：自国で解いた術式
-PersonPanel.Delegate,委任：{Job}
-PersonPanel.Delegated,委任中：{Job}
-PersonPanel.Downed,瀕死
-PersonPanel.EnterCity,都市に入る
-PersonPanel.GodSkillFixed,神賜術式。替えられない
-PersonPanel.DomainFixed,神賜領域。替えられない
-PersonPanel.DomainDeployed,神賜領域。展開中
-PersonPanel.ConstructDomainDeployed,構築領域。展開中
-PersonPanel.GoingBlocked,{Tile} 番のマスへ向かう · {Reason}
-PersonPanel.GoingTurns,{Tile} 番のマスへ向かう · あと {Turns} 年
-PersonPanel.Improve,{Improvement}を建てる
-PersonPanel.InCity,「{City}」の中 · {Doing}
-PersonPanel.IsDowned,瀕死
-PersonPanel.LeaveCity,都市を出る
-PersonPanel.Move,移動
-PersonPanel.MoveHint,マスを左クリック：そこへ歩く。一年で着かなければ目的地として記録する（右クリックか Esc で取消）。ボタンを押さずにマスを右クリックしても直接歩ける
-PersonPanel.NoAttackLeft,今年の攻撃回数は使い切った
-PersonPanel.NoGearForSlot,（この枠に使えるものがない）
-PersonPanel.NoMoveLeft,今年の移動力は使い切った
-PersonPanel.NoOtherSkill,（ほかに装着できる術式はまだない）
-PersonPanel.NotOnMap,地図上にいない
-PersonPanel.Pass,パス
-PersonPanel.Personality,性格 {Type} 型 · 主機能 {Dominant}
-PersonPanel.Crafts,技芸：{List}
-PersonPanel.Tags,特徴：{List}
-PersonPanel.Adept,熟練
-PersonPanel.Mentor,師匠 {Name}
-PersonPanel.PreachAllBelieve,都市の人はみな既にあなたの神を信じており、改宗させる相手がいない。
-PersonPanel.PreachCard,「{Name}」が「{City}」（{Owner}）で布教する。\n説法 {Preach} · {Turns} 年必要。期限の時点の説法で判定する。\n
-PersonPanel.PreachEstimate,{Converted} 人が改宗する見込み（都市の不信者は計 {Unbelievers} 人）
-PersonPanel.PreachInterrupt,始めると今年の行動は終わる。都市のそばを離れる、瀕死になる、戦闘に入るといずれも中断される
-PersonPanel.PreachNextGap,。もう一人改宗させるには説法があと {Gap} 足りない。
-PersonPanel.PreachReset,（進捗は消える）。
-PersonPanel.PreachTo,布教：{City}…
-PersonPanel.Preaching,布教中：「{City}」へ {Done} / {Turns} 年
-PersonPanel.Promote,昇格…
-PersonPanel.SentenceEnd,。
-PersonPanel.SkillGrade,{Skill}（{Grade}）
-PersonPanel.SkillSlot,枠 {Slot} {Skill}
-PersonPanel.Slot,枠 {Slot}
-PersonPanel.SlotClosed,まだ開いていない
 PersonPanel.SlotNote,（{Note}）
-PersonPanel.Specialist,建物で働く
-PersonPanel.Standby,待機
-PersonPanel.StandingBy,待機中 · 敵を見たら呼ぶ
-PersonPanel.StopPreach,布教をやめる
-PersonPanel.TrialAt,探索する：{Landmark}…
-PersonPanel.Unequip,外す
-PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
 PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
@@ -306,40 +60,16 @@ PolicyPanel.Current,現行
 PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
 PolicyPanel.Unlocked,解放済み
 PromotePanel.Appeasements,理性の葉
-PromotePanel.BonusLater,（理性の葉を選ぶと表示）
 PromotePanel.Cancel,取消（Esc）
-PromotePanel.EmptyPick,（空）首都の蔵に合う「{Tier}」の理性の葉がない（{Kind}）
-PromotePanel.GateDivinity,持っている神性：{Have}、関門 {Threshold}（昇格すると半分差し引かれる）{Lack}
-PromotePanel.GateDivinityLack,——足りない：もうしばらく貯める
-PromotePanel.GateReason,理性容量：現在 {Have} + 取り込む分 {Stored} = {Total}、関門 {Threshold}{Lack}
-PromotePanel.GateReasonLack,——足りない：凝固した理性の多い理性の葉を取り込まない限り、この生では昇格できない
 PromotePanel.Gates,昇格の条件
 PromotePanel.GodSkill,神賜（9 択：術式か領域。選んだら替えられない）
-PromotePanel.InCity," · 「{City}」にて"
-PromotePanel.Need,「{Tier}」が {Count} 個必要：第一属性が {Kinds}、種類はすべて別（一段上を使うと完璧な昇格になり四能力の上がり幅は大きいが、成功率が下がる）
-PromotePanel.NeedShrine,自分が市民である都市で昇格する必要がある
 PromotePanel.NoOption,首都の蔵にこの品の代わりになるものがない
-PromotePanel.NoPerson,その人はいない
-PromotePanel.NotOpen,この段の昇格はまだ開かれていない
-PromotePanel.Perfect,（完璧な昇格）
 PromotePanel.Pick,これを選択
-PromotePanel.PickGodSkill,神賜術式か領域を一つ選ぶ（選んだら替えられない）
 PromotePanel.Picked,選択済み
 PromotePanel.Preview,プレビュー
-PromotePanel.PreviewLine,成功率：{Chance} · 四能力：{Bonus}
 PromotePanel.Promote,昇格する
-PromotePanel.QuotaFull,定員：この途径のこの段は満員
-PromotePanel.QuotaOk,定員：まだ空きがある
-PromotePanel.SkillTitle,{Skill}（{Kind}）
-PromotePanel.KindRange,{Kind}・距離 {Range}
-PromotePanel.KindRounds,{Kind}・最大 {Rounds} ラウンド
 PromotePanel.Playstyle,戦い方：{Name}
 PromotePanel.Swap,替える…
-PromotePanel.FromSelf,手持ち
-PromotePanel.Stock,首都の蔵でこの段に足りるもの {Vault} 点（王が下賜できる）· {Condensing} 城で理性凝固中
-PromotePanel.Market,市場に足りるもの {Count} 点・最安 {Gold} 金
-PromotePanel.MarketNone,市場に足りるものはない
-PromotePanel.Title,昇格：{Name} · {From} → {To}{Where}
 StarChart.Boost,ひらめき：{Condition}{State}
 StarChart.StateOffered,献策中
 StarChart.StateNotDrawn,今回は引かれていない
@@ -371,70 +101,11 @@ TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,隊長
 TrialPanel.LeaderFixed,開いた人は隊から外せない
 TrialPanel.Odds,見込み
-TrialPanel.Self,（本人）
 TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
 TrialPanel.Try,送り出す
 # 人物面板「关系」页（重做落地 1f-1）
-PersonPanel.FamHouse,{Family} · 族長 {Head}
-PersonPanel.FamHouseNoHead,{Family} · 族長なし
-PersonPanel.FamSelf,本人
-PersonPanel.FamNone,一族に属さない
-PersonPanel.FamParents,両親
-PersonPanel.FamSpouses,配偶者
-PersonPanel.FamChildren,子
-PersonPanel.FamSiblings,兄弟姉妹
-PersonPanel.FamGrandparents,祖父母
-PersonPanel.FamGrandchildren,孫
-PersonPanel.FamUnknown,不明
-PersonPanel.FamUnmarried,未婚
-PersonPanel.FamNoOne,なし
-PersonPanel.FamFather,父
-PersonPanel.FamMother,母
-PersonPanel.FamSpouse,配偶者
-PersonPanel.FamExSpouse,元配偶者
-PersonPanel.FamLateSpouse,伴侶を亡くした
-PersonPanel.FamPolitical,政略結婚
-PersonPanel.FamRow,{Name} · {Gender} · {Age}歳
-PersonPanel.FamRowRole,{Role} {Name} · {Age}歳
-PersonPanel.FamRowDead,{Name}（故人）
-PersonPanel.FamRowRoleDead,{Role} {Name}（故人）
-PersonPanel.RelMorale,士気 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
-PersonPanel.RelMoods,心境：{List}
-PersonPanel.RelNoMood,心境は穏やか
-PersonPanel.RelTastes,好み：{List}
-PersonPanel.RelNoTastes,好み：特に好き嫌いはない
-PersonPanel.RelNeeds,望み：{List}
-PersonPanel.RelNoNeeds,望み：今は特にない
-PersonPanel.NeedLuxury,{Names} が欲しい
-PersonPanel.NeedPromotion,昇格にあと {Count} 個（{Tier}以上、筆頭{Attr}）の理性の葉
-PersonPanel.NeedGear,{Slot}を{Gear}にするにはあと {Count} 個（{Tier}以上、筆頭{Attr}）の理性の葉
-PersonPanel.NeedGaze,{God}に見つめられたい
-PersonPanel.NeedAnyAttr,問わない
-PersonPanel.RelIdentity,「{Civ}」への帰属意識 {Value}{Citizen}
-PersonPanel.RelCitizen,（国民）
-PersonPanel.RelLoyalty,{Role}「{Name}」への忠誠 {Value}
-PersonPanel.RoleRuler,君主
-PersonPanel.RoleGovernor,城主
-PersonPanel.RelFaith,「{God}」への信仰 {Value}{Main}
-PersonPanel.RelMainGod,（主な信仰）
-PersonPanel.RelDead,（故人）
-PersonPanel.RelBy,（{Name}）
-PersonPanel.RelWhyOne,{Turn} 年目 · {Reason} · {What}{By}
-PersonPanel.RelWhyRange,{From}~{To} 年目 · {Reason} · {What}{By}
-PersonPanel.RelLabelOn,{Kind}になった
-PersonPanel.RelLabelOff,{Kind}ではなくなった
 # 城市面板「民心」页（重做落地 1f-2）
 CityPanel.Group.LowestMorale,士気の低い人
-CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
-CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 帰属意識 毎年 {Identity}
-CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
-CityPanel.MoraleAmenities,建物と教義 {Buildings} · 投射 {Ranged} · 神跡 {Landmarks}（珍品は人ごとに別計算）
-CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}
-CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物と教義 {Buildings} · 政体 {Governance}
-CityPanel.MoralePoll,離反：いま投票すれば「{Civ}」へ {Share}%（{Line}% を超えると離反）
-CityPanel.MoraleNoPoll,離反：他国に傾く者はいない
-CityPanel.MoraleGarrison,駐屯と抵抗：自国の人 {People} · 他国に傾く者 {Leaning} · 抵抗者 {Resisters} · 駐屯の強さ {Strength} · 産出 {Yield}%
-CityPanel.MoraleLowRow,{Name} · 士気 {Morale}（{Level}）
 # 讨价还价卡（重做落地 1f-3）
 Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,彼の条件
@@ -460,13 +131,9 @@ StarChart.UnlockRegime,{Kind}：{Summary}
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,「{Name}」を選択済み
 PromotePanel.TakenBy,{Holder}が持っている
-CityPanel.MoralePollTerritory,領地の {Cities} 都市でまとめて投票し、まとめて寝返る
 Pacify.Conciliate,懐柔
 Pacify.Suppress,鎮圧
 Pacify.Edify,教化
-CityPanel.MoralePacifyOpen,攻略直後：あと {Turns} 年、懐柔・鎮圧・教化を命令できる
-CityPanel.MoralePacifyActive,攻略後の命令：{Kind}、あと {Turns} 年有効
-CityPanel.MoralePacifyDone,攻略後の命令：{Kind}
 PolicyPanel.MemoApprove,准
 PolicyPanel.MemoReject,却下
 PolicyPanel.MemoHold,留め置く
@@ -496,38 +163,5 @@ PolicyPanel.SectAides,二級：{Names}
 PolicyPanel.Vacant,空席
 CityPanel.Group.Pacify,攻略した都市への命令
 CityPanel.Group.DoctrineSite,教義の建物
-CityPanel.PacifyConciliate,懐柔：3 年間産出 −25%、住民の新王への好感・信頼が毎年 +5
-CityPanel.PacifySuppress,鎮圧：最も他国に傾く 2 人を処刑し、残りは恐れる；死者の身内は恨む
-CityPanel.PacifyEdify,教化：3 年間、住民の自国の主神への信仰度が毎年 +10
-CityPanel.PacifyConfirm,三つから一つ、今回の攻略で一度だけ。よいか？
 CityPanel.ConvertSite,国教の今の教義の建物に改築（金貨不要、2 年）
 CityPanel.ConvertingSite,改築中：あと {Turns} 年
-CityPanel.WonderBuiltAt,「{City}」に建設済み
-CityPanel.WonderNoSite,この都市の周りに適した地点がない（{Placement}）
-CityPanel.WonderInfo,効果：{Effects}{Angel}
-CityPanel.WonderAngel, · 天使 {Name} と結びついている
-CityPanel.WonderNoAngel, · まだ天使と結びついていない
-PromotePanel.GateWonder,自分の道の、まだ誰も結びついていない構築神跡：「{Wonder}」
-PromotePanel.Mutation,異化が生じる：{Mutation}
-PersonPanel.SlotWonder,結びついた神跡
-PersonPanel.SlotMutation,異化
-PersonPanel.SlotHeld,所持品
-PersonPanel.SlotGift,贈り物
-PersonPanel.GiftFrom,{Name}から贈る
-PersonPanel.ChooseGift,何を贈るか
-PersonPanel.NoGift,（贈れる物がない）
-PersonPanel.GiftFillsNeed,望みを満たす
-PersonPanel.GiftOption,{Name} · {Tag} · 好意 {Affection}
-PersonPanel.WonderAt,「{Wonder}」（{City}）
-CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
-CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}
-DiploPanel.Pacts,盟約：{Items}
-DiploPanel.PactAlly,同盟
-DiploPanel.PactOurVassal,我が従属国
-DiploPanel.PactOurSuzerain,我が宗主
-DiploPanel.PactEmbargo,禁輸中
-DiploPanel.PactMarket,通商中
-DiploPanel.PactLoan,我らに {Gold} 金の借り
-CraftPanel.Certain,必ず成功
-DiploPanel.WarGoalOurs,我が方の戦争目標：{Goal}（戦果 {Score}）
-DiploPanel.WarGoalTheirs,相手の戦争目標：{Goal}（戦果 {Score}）

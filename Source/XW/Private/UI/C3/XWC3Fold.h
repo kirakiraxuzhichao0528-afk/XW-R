@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
-#include "UI/XWWidgets.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -76,7 +75,7 @@ namespace XWC3
 			TArray<FVector2f> Tri = bOpen
 				? TArray<FVector2f>{ C + FVector2f(-6.f, -4.5f), C + FVector2f(6.f, -4.5f), C + FVector2f(0.f, 4.5f) }
 				: TArray<FVector2f>{ C + FVector2f(-4.5f, -6.f), C + FVector2f(4.5f, 0.f), C + FVector2f(-4.5f, 6.f) };
-			XWPaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
+			XWC3::PaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
 			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
 		}
 

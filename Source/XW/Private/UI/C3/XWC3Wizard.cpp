@@ -2,7 +2,7 @@
 
 // 开局向导的网页话题 `wizard`（第一版落地 L9a-15 O1），说明见头文件。生成与 3D 预览的时机照 Slate 向导（SXWMapGenPage、SXWNewGameWizard）
 
-#include "UI/XWWebWizard.h"
+#include "UI/C3/XWC3Wizard.h"
 
 #include "Async/Async.h"
 #include "Core/XWText.h"
@@ -18,13 +18,13 @@
 #include "Misc/Base64.h"
 #include "Render/XWRenderParamTable.h"
 
-namespace XWWebWizardImpl
+namespace XWC3WizardImpl
 {
 	constexpr double WizardRegenDelay = 0.25;    // 同 Slate 第一页：参数停 0.25 秒才发起生成
 	constexpr double WizardPreviewDelay = 0.4;   // 同 Slate 向导：美术参数停 0.4 秒才重建 3D 预览
 
 	TAutoConsoleVariable<int32> CVarWizardAllParams(TEXT("xw.WizardAllParams"), 0,
-		TEXT("New game wizard (web, L9a-15): 1 = also list the hidden parameters (developer tuning, obsolete ones)"));
+		TEXT("New game wizard (C3 step 24): 1 = also list the hidden parameters (developer tuning, obsolete ones)"));
 
 	/** 放在最上面的常用几项（用户定 2 甲）；其余在「细调」 */
 	const TCHAR* const CommonKeys[] = { TEXT("Seed"), TEXT("HexWidth"), TEXT("HexHeight"), TEXT("LandRatio"), TEXT("MountainRatio"), TEXT("HillRatio"),
@@ -57,20 +57,20 @@ namespace XWWebWizardImpl
 	}
 }
 
-bool FXWWebWizard::IsHiddenMapParam(FName Key, bool bGroupExpandedByDefault)
+bool FXWC3Wizard::IsHiddenMapParam(FName Key, bool bGroupExpandedByDefault)
 {
-	using namespace XWWebWizardImpl;
+	using namespace XWC3WizardImpl;
 	return !bGroupExpandedByDefault || InList(Key, ObsoleteMapKeys) || InList(Key, DevMapKeys);
 }
 
-bool FXWWebWizard::IsHiddenRenderParam(FName Key)
+bool FXWC3Wizard::IsHiddenRenderParam(FName Key)
 {
-	return XWWebWizardImpl::InList(Key, XWWebWizardImpl::HiddenRenderKeys);
+	return XWC3WizardImpl::InList(Key, XWC3WizardImpl::HiddenRenderKeys);
 }
 
-TSharedPtr<FJsonObject> FXWWebWizard::BuildTopic() const
+TSharedPtr<FJsonObject> FXWC3Wizard::BuildTopic() const
 {
-	using namespace XWWebWizardImpl;
+	using namespace XWC3WizardImpl;
 	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 	O->SetBoolField(TEXT("valid"), Config != nullptr);
 	if (!Config) { return O; }
@@ -150,7 +150,7 @@ TSharedPtr<FJsonObject> FXWWebWizard::BuildTopic() const
 	return O;
 }
 
-bool FXWWebWizard::HandleAction(const FString& Name, const FString& Arg)
+bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 {
 	if (!Name.StartsWith(TEXT("wizard.")) || !Config) { return false; }
 	const FString Op = Name.Mid(7);
@@ -214,15 +214,15 @@ bool FXWWebWizard::HandleAction(const FString& Name, const FString& Arg)
 	return true;
 }
 
-void FXWWebWizard::MarkDirty()
+void FXWC3Wizard::MarkDirty()
 {
 	++Revision;
 	LastChange = FPlatformTime::Seconds();
 }
 
-void FXWWebWizard::Tick()
+void FXWC3Wizard::Tick()
 {
-	using namespace XWWebWizardImpl;
+	using namespace XWC3WizardImpl;
 	if (!Config) { return; }
 	// 第一次进来先生成一张；参数停 0.25 秒、上一轮回来了才发起
 	if (!bHasResult && LaunchedRevision < 0) { Launch(); }
@@ -239,13 +239,13 @@ void FXWWebWizard::Tick()
 	if (Host.RebuildPreview) { Host.RebuildPreview(Latest.Context, Config->Render); }
 }
 
-void FXWWebWizard::Launch()
+void FXWC3Wizard::Launch()
 {
 	bGenerating = true;
 	LaunchedRevision = Revision;
 	const FMapGenParams Snapshot = Config->MapGen;
 	const int32 ThisRevision = Revision;
-	TWeakPtr<FXWWebWizard> WeakSelf = AsShared();
+	TWeakPtr<FXWC3Wizard> WeakSelf = AsShared();
 	Async(EAsyncExecution::ThreadPool, [Snapshot, ThisRevision, WeakSelf]()
 	{
 		// 生成器与建图器都是纯 XWCore、无可变静态量，可以放后台线程
@@ -262,11 +262,11 @@ void FXWWebWizard::Launch()
 		Result.bValid = Check.bOk;
 		Result.Reason = Check.Reason;
 		Result.Stats = XWMapGenParams::BuildStatsSummary(*Result.Context, Ms);
-		AsyncTask(ENamedThreads::GameThread, [WeakSelf, Result]() { if (TSharedPtr<FXWWebWizard> Self = WeakSelf.Pin()) { Self->OnFinished(Result); } });
+		AsyncTask(ENamedThreads::GameThread, [WeakSelf, Result]() { if (TSharedPtr<FXWC3Wizard> Self = WeakSelf.Pin()) { Self->OnFinished(Result); } });
 	});
 }
 
-void FXWWebWizard::OnFinished(const FResult& Result)
+void FXWC3Wizard::OnFinished(const FResult& Result)
 {
 	bGenerating = false;
 	if (Result.Revision != Revision) { return; }   // 过期结果丢掉：生成期间参数又改过，Tick 会再发起一轮
@@ -275,7 +275,7 @@ void FXWWebWizard::OnFinished(const FResult& Result)
 	RefreshPreview();
 }
 
-void FXWWebWizard::RefreshPreview()
+void FXWC3Wizard::RefreshPreview()
 {
 	if (!bHasResult || !Latest.Context.IsValid()) { return; }
 	TArray<XWMapGenDebug::FDebugColor> Pixels;
@@ -289,12 +289,12 @@ void FXWWebWizard::RefreshPreview()
 	PreviewPng = TEXT("data:image/png;base64,") + FBase64::Encode(Png.GetData(), (uint32)Png.Num());
 }
 
-bool FXWWebWizard::IsValidForStart() const
+bool FXWC3Wizard::IsValidForStart() const
 {
 	return bHasResult && !bGenerating && Revision == Latest.Revision && Latest.bValid;
 }
 
-FString FXWWebWizard::BlockReason() const
+FString FXWC3Wizard::BlockReason() const
 {
 	if (!bHasResult || bGenerating || Revision != Latest.Revision) { return XWText::Str(TEXT("MapGenPage.BlockGenerating")); }
 	if (!Latest.bValid) { return FText::FormatNamed(XWText::Get(TEXT("MapGenPage.BlockInvalid")), TEXT("Reason"), FText::FromString(Latest.Reason)).ToString(); }

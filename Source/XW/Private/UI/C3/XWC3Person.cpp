@@ -13,7 +13,6 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "HAL/IConsoleManager.h"
-#include "UI/XWWidgets.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
 #include "Entity/CivilizationTypes.h"

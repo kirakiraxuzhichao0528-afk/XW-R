@@ -1,7 +1,5 @@
 ﻿Key,Text
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
-BattleBar.City,城·{Name}
-BattleBar.Title,行动顺序
 
 Common.Colon,：
 Common.ListSep,、
@@ -224,13 +222,6 @@ NotifyBar.PutOffTip,先不管：降成提醒，情况变了再挡
 
 TileYield.Many,多
 
-TopBar.Luxuries,奇珍 {Count} 种
-TopBar.ResearchNone,{Tree}：未在研究
-TopBar.ResearchStalled,{Tree}：{Node} · 暂无进度
-TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 年
-TopBar.Privy,王室私库 {Gold} 金币
-TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
-TopBar.Prestige,正统性 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate}
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,这一票投给王，事后有赏。
 TopBar.TurnEra,第 {Turn} 年 · {Era}
@@ -243,18 +234,6 @@ Widgets.VersionFmt,虚无之前  v{Version}
 Demo.RegimeSwapWhat,更换为「{Name}」
 Demo.RegimeSwapOk,更换
 Demo.ReplaceWhat,任命 {Name}
-TopBar.TurnEn,TURN
-TopBar.EraSub,{Era} · 第 {Turn} 年
-TopBar.LegitLabel,正统性
-TopBar.LegitValue,{Value} / 100
-TopBar.Grace,恩 {N}
-TopBar.Dread,威 {N}
-TopBar.Hate,恨 {N}
-TopBar.Gold,金币 {N}
-TopBar.Divinity,神性 {N}
-TopBar.PrivyShort,王室私库 {N}
-TopBar.SciCul,科技 {Science} · 文化 {Culture}
-GameUI.UrgentWarn,还有 {Count} 本急奏未批
 CourtNav.Memorials,呈报
 CourtNav.MemorialsEn,Memorials
 CourtNav.Policy,国策
@@ -263,14 +242,10 @@ CourtNav.Oracle,神谕
 CourtNav.OracleEn,Oracle
 CourtNav.StarChart,星位图
 CourtNav.StarChartEn,Stars
-TopBar.EraNext,下一个时代：{Era} · 还差 {Left} 人升到{Rank}（{Have} / {Need}）
-TopBar.BelieverShare,本国信徒及以上 {Up} / {All} 人（{Pct}%）· 全世界 {WorldUp} / {WorldAll} 人（{WorldPct}%）
 BattleBar.Break.Flee,逃离
 BattleBar.Break.Berserk,发狂
 BattleBar.Break.Freeze,呆滞
 BattleBar.Break.Surrender,投降
-BattleBar.Inspired,振奋
-BattleBar.Auto,{Name}（自动）
 MapLabel.Capture,俘获
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱

@@ -3,7 +3,6 @@
 #include "UI/C3/XWC3Widgets.h"
 
 #include "UI/C3/SXWLayerHost.h"
-#include "UI/XWWidgets.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Fonts/FontMeasure.h"
@@ -140,6 +139,31 @@ namespace XWC3
 		};
 		Ring(Pos, Size, Outer, OuterW);
 		Ring(Pos + FVector2f(OuterW, OuterW), Size - FVector2f(OuterW * 2.f, bSkipBottom ? OuterW : OuterW * 2.f), Inner, InnerW);
+	}
+
+	void PaintPolygon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color)
+	{
+		const int32 N = LocalPoints.Num();
+		if (N < 3 || Color.A <= 0.0f) { return; }
+		const FSlateResourceHandle White = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")));
+		const FSlateRenderTransform& Xf = Geo.GetAccumulatedRenderTransform();
+		const FColor C = Color.ToFColor(true);
+		FVector2f Centre(0.0f, 0.0f);
+		for (const FVector2f& P : LocalPoints) { Centre += P; }
+		Centre /= (float)N;
+		TArray<FSlateVertex> Verts;
+		TArray<SlateIndex> Indices;
+		Verts.Reserve(N + 1);
+		Indices.Reserve(N * 3);
+		Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, Centre, FVector2f(0.5f, 0.5f), C));
+		for (const FVector2f& P : LocalPoints) { Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, P, FVector2f(0.5f, 0.5f), C)); }
+		for (int32 I = 0; I < N; ++I)
+		{
+			Indices.Add(0);
+			Indices.Add((SlateIndex)(1 + I));
+			Indices.Add((SlateIndex)(1 + (I + 1) % N));
+		}
+		FSlateDrawElement::MakeCustomVerts(Out, Layer, White, Verts, Indices, nullptr, 0, 0);
 	}
 
 	void PaintDashedRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color, float Dash)
@@ -372,7 +396,7 @@ namespace XWC3
 		TArray<FVector2f> Tri = bOpen
 			? TArray<FVector2f>{ C + FVector2f(-6.f, -4.5f), C + FVector2f(6.f, -4.5f), C + FVector2f(0.f, 4.5f) }
 			: TArray<FVector2f>{ C + FVector2f(-4.5f, -6.f), C + FVector2f(4.5f, 0.f), C + FVector2f(-4.5f, 6.f) };
-		XWPaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
+		XWC3::PaintPolygon(Out, Layer + 1, Geo, Tri, Gold);
 		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
 	}
 
@@ -457,7 +481,7 @@ namespace XWC3
 				PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, Ink, 2.f, Line, 1.f);
 				// 上沿正中一个墨色梯形小舌，指向来源
 				const float Cx = S.X * 0.5f;
-				XWPaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 23.f, 0.f), FVector2f(Cx + 23.f, 0.f), FVector2f(Cx + 15.f, 12.f), FVector2f(Cx - 15.f, 12.f) }, Ink);
+				XWC3::PaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 23.f, 0.f), FVector2f(Cx + 23.f, 0.f), FVector2f(Cx + 15.f, 12.f), FVector2f(Cx - 15.f, 12.f) }, Ink);
 				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 3, Style, bParentEnabled);
 			}
 		private:
@@ -727,7 +751,7 @@ namespace XWC3
 				const FVector2f S = FVector2f(Geo.GetLocalSize());
 				if (bYear)   // 朱底，右端斜切
 				{
-					XWPaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X * 0.94f, S.Y * 0.5f), FVector2f(S.X, S.Y), FVector2f(0.f, S.Y) }, Red);
+					XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X * 0.94f, S.Y * 0.5f), FVector2f(S.X, S.Y), FVector2f(0.f, S.Y) }, Red);
 				}
 				else
 				{
@@ -942,7 +966,7 @@ namespace XWC3
 				for (int32 I = 0; I < N; ++I)
 				{
 					const FVector2f C(I * 16.f + 8.f, 8.f);   // 用了的从右边灭
-					XWPaintPolygon(Out, Layer, Geo, { C + FVector2f(0.f, -6.5f), C + FVector2f(6.5f, 0.f), C + FVector2f(0.f, 6.5f), C + FVector2f(-6.5f, 0.f) }, I < N - U ? Red : Line3);
+					XWC3::PaintPolygon(Out, Layer, Geo, { C + FVector2f(0.f, -6.5f), C + FVector2f(6.5f, 0.f), C + FVector2f(0.f, 6.5f), C + FVector2f(-6.5f, 0.f) }, I < N - U ? Red : Line3);
 				}
 				return Layer;
 			}
@@ -1106,9 +1130,9 @@ namespace XWC3
 		const FSlateBrush* Hd = Image(TEXT("deco/rackhd"));
 		const float Cx = S.X * 0.5f;
 		if (Hd) { FSlateDrawElement::MakeBox(Out, Layer + 2, Geo.ToPaintGeometry(FVector2f(48.f, 42.f), FSlateLayoutTransform(FVector2f(Cx - 24.f, 10.f))), Hd); }
-		XWPaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 22.f, 52.f), FVector2f(Cx + 22.f, 52.f), FVector2f(Cx + 14.f, 66.f), FVector2f(Cx - 14.f, 66.f) }, Ink);
-		if (bCollapsed) { XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 3.f, 53.f), FVector2f(Cx + 3.f, 58.f), FVector2f(Cx - 3.f, 63.f) }, Gold); }
-		else { XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 6.f, 55.f), FVector2f(Cx + 6.f, 55.f), FVector2f(Cx, 61.f) }, Gold); }
+		XWC3::PaintPolygon(Out, Layer + 2, Geo, { FVector2f(Cx - 22.f, 52.f), FVector2f(Cx + 22.f, 52.f), FVector2f(Cx + 14.f, 66.f), FVector2f(Cx - 14.f, 66.f) }, Ink);
+		if (bCollapsed) { XWC3::PaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 3.f, 53.f), FVector2f(Cx + 3.f, 58.f), FVector2f(Cx - 3.f, 63.f) }, Gold); }
+		else { XWC3::PaintPolygon(Out, Layer + 3, Geo, { FVector2f(Cx - 6.f, 55.f), FVector2f(Cx + 6.f, 55.f), FVector2f(Cx, 61.f) }, Gold); }
 		if (Count > 0)
 		{
 			PaintCircle(Out, Layer + 3, Geo, FVector2f(S.X - 16.f, 16.f), 12.f, Ink);
@@ -1172,10 +1196,10 @@ namespace XWC3
 		const float Cut = 12.f;   // 两头斜切（样张 05 的行）
 		const bool bSel = bSelected.Get() && bEnabled;
 		const FLinearColor Fill = bSel ? RedDeep : IsHovered() && bEnabled ? XWTheme::Panel : FLinearColor::FromSRGBColor(FColor(0x12, 0x0e, 0x14));
-		XWPaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - Cut, S.Y), FVector2f(Cut, S.Y) }, Fill);
+		XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - Cut, S.Y), FVector2f(Cut, S.Y) }, Fill);
 		if (bSel)
 		{
-			XWPaintPolygon(Out, Layer + 1, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - Cut * 0.5f, S.Y * 0.5f), FVector2f(Cut * 0.5f, S.Y * 0.5f) }, WithAlpha(Red, 0.55f));
+			XWC3::PaintPolygon(Out, Layer + 1, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - Cut * 0.5f, S.Y * 0.5f), FVector2f(Cut * 0.5f, S.Y * 0.5f) }, WithAlpha(Red, 0.55f));
 		}
 		if (bDropHot) { PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, FVector2f(Geo.GetLocalSize()), GoldLight, 2.f, FLinearColor::Transparent, 0.f); }   // 拖着一份祈愿停在上面
 		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
@@ -1398,7 +1422,7 @@ namespace XWC3
 				PaintFrame(Out, Layer + 2, Geo, P, Q, FLinearColor::FromSRGBColor(FColor(0x4b, 0x3f, 0x55)), 1.5f, FLinearColor::Transparent, 0.f);
 				for (const float X : { D, S.X - D })
 				{
-					XWPaintPolygon(Out, Layer + 3, Geo, { FVector2f(X - D, D), FVector2f(X, 0.f), FVector2f(X + D, D), FVector2f(X, S.Y) }, Gold);
+					XWC3::PaintPolygon(Out, Layer + 3, Geo, { FVector2f(X - D, D), FVector2f(X, 0.f), FVector2f(X + D, D), FVector2f(X, S.Y) }, Gold);
 				}
 				return Layer + 3;
 			}

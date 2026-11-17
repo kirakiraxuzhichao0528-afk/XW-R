@@ -12,21 +12,20 @@ struct FXWRenderSettings;
 
 /**
  * ============================================================================
- * 开局向导的网页话题 `wizard`（第一版落地 L9a-15 O1，用户定 2 甲；界面卡 UI.NewGameWizard）
+ * 开局向导的驱动（L9a-15 O1；界面卡 UI.NewGameWizard）
  * ============================================================================
  *
- * 照批三样张「主菜单」右边的开局向导：左参数、右预览。两页：
+ * 画面是第 24 步 `XWC3NewGame`（`SXWNewGamePage`）；这里只管参数、生成、校验、预览，页面读 `BuildTopic` 的 JSON、回 `HandleAction`。两页：
  *
  * | 页 | 内容 |
  * | --- | --- |
  * | 地图 | 常用几项在上（种子、尺寸、陆地、山与丘陵、河、资源）；其余照参数表的分组折进「细调」；藏起来的（细调组里给开发调的、过期的）不出，控制台变量 `xw.WizardAllParams 1` 时也列出来；右边 2D 预览（视图可切）、统计、能不能开局 |
  * | 美术 | 光照与天空、美术参数（藏起来的同上）；右边露出 3D 地图（参数停 0.4 秒后重建） |
  *
- * 生成放后台线程（同 Slate 第一页：改完停 0.25 秒才发起，结果带版本号，回来时不是最新的就丢）；预览转成 PNG 推给网页。
- * 网页点了回 `wizard.*`（见 `HandleAction`）。Slate 向导 L9a-16 删了，开局向导只有网页这一个。
+ * 生成放后台线程（改完停 0.25 秒才发起，结果带版本号，回来时不是最新的就丢）；预览转成 PNG（base64）放进话题。
  * ============================================================================
  */
-struct FXWWebWizardHost
+struct FXWC3WizardHost
 {
 	TFunction<void()> Back;
 	TFunction<void(TSharedPtr<FMapGenContext>)> Start;
@@ -35,11 +34,11 @@ struct FXWWebWizardHost
 	TFunction<void(int32 Page)> PageChanged;
 };
 
-class XW_API FXWWebWizard : public TSharedFromThis<FXWWebWizard>
+class XW_API FXWC3Wizard : public TSharedFromThis<FXWC3Wizard>
 {
 public:
 	/** Config：会话子系统里的开局配置，⚠️ 必须比向导活得久 */
-	FXWWebWizard(FXWNewGameConfig* InConfig, FXWWebWizardHost InHost) : Config(InConfig), Host(MoveTemp(InHost)) {}
+	FXWC3Wizard(FXWNewGameConfig* InConfig, FXWC3WizardHost InHost) : Config(InConfig), Host(MoveTemp(InHost)) {}
 
 	TSharedPtr<FJsonObject> BuildTopic() const;
 	bool HandleAction(const FString& Name, const FString& Arg);
@@ -49,7 +48,7 @@ public:
 	static constexpr int32 PageMap = 0;
 	static constexpr int32 PageLook = 1;
 
-	/** 玩家看不到的参数（开发调的、过期的）：开局向导与网页都不列 */
+	/** 玩家看不到的参数（开发调的、过期的）：开局向导不列 */
 	static bool IsHiddenMapParam(FName Key, bool bGroupExpandedByDefault);
 	static bool IsHiddenRenderParam(FName Key);
 
@@ -71,7 +70,7 @@ private:
 	FString BlockReason() const;
 
 	FXWNewGameConfig* Config = nullptr;
-	FXWWebWizardHost Host;
+	FXWC3WizardHost Host;
 	int32 Page = PageMap;
 
 	int32 Revision = 0;

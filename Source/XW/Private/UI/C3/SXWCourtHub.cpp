@@ -12,7 +12,6 @@
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
-#include "UI/XWWidgets.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Input/Events.h"
@@ -80,7 +79,7 @@ namespace XWC3HubImpl
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f(20.f, S.Y * 0.5f), FVector2f(S.X * 0.5f - 34.f, 1.f), L);
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f(S.X * 0.5f + 14.f, S.Y * 0.5f), FVector2f(S.X * 0.5f - 34.f, 1.f), L);
 			const FVector2f C(S.X * 0.5f, S.Y * 0.5f);
-			XWPaintPolygon(Out, Layer, Geo, { C + FVector2f(0.f, -5.f), C + FVector2f(5.f, 0.f), C + FVector2f(0.f, 5.f), C + FVector2f(-5.f, 0.f) }, XWTheme::RedDeep);
+			XWC3::PaintPolygon(Out, Layer, Geo, { C + FVector2f(0.f, -5.f), C + FVector2f(5.f, 0.f), C + FVector2f(0.f, 5.f), C + FVector2f(-5.f, 0.f) }, XWTheme::RedDeep);
 			return Layer;
 		}
 	};

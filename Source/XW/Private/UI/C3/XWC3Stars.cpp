@@ -10,7 +10,6 @@
 #include "UI/C3/XWC3Person.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
-#include "UI/XWWidgets.h"
 
 #include "Core/XWText.h"
 #include "Entity/CivilizationTypes.h"
@@ -308,7 +307,7 @@ namespace XWC3StarsImpl
 				const FLinearColor Fill = St == EStar::Lit ? Gold : St == EStar::Current ? Red : St == EStar::Open ? XWTheme::Panel : XWTheme::Slot;
 				if (N.Kind == EProgressNodeKind::Fruit)   // 果实树枝：菱形
 				{
-					XWPaintPolygon(Out, Layer + 3, Geo, { Q + FVector2f(0.f, -R - 1.f), Q + FVector2f(R + 1.f, 0.f), Q + FVector2f(0.f, R + 1.f), Q + FVector2f(-R - 1.f, 0.f) }, Fill);
+					XWC3::PaintPolygon(Out, Layer + 3, Geo, { Q + FVector2f(0.f, -R - 1.f), Q + FVector2f(R + 1.f, 0.f), Q + FVector2f(0.f, R + 1.f), Q + FVector2f(-R - 1.f, 0.f) }, Fill);
 				}
 				else { Disc(Out, Layer + 3, Geo, Q, R, Fill); }
 				if (St == EStar::Open) { Ring(Out, Layer + 4, Geo, Q, R + 2.5f, Gold, 1.f, 1.f, true); }
@@ -423,7 +422,7 @@ namespace XWC3StarsImpl
 		{
 			TArray<FVector2f> Pts;
 			for (int32 I = 0; I < 16; ++I) { const float A = 2.f * PI * I / 16.f; Pts.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
-			XWPaintPolygon(Out, Layer, Geo, Pts, Col);
+			XWC3::PaintPolygon(Out, Layer, Geo, Pts, Col);
 		}
 		/** 圆环（Frac < 1 画一段弧，从正上方顺时针）；bDashed 画虚线 */
 		static void Ring(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col, float Thick, float Frac, bool bDashed)

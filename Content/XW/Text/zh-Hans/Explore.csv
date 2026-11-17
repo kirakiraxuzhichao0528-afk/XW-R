@@ -44,12 +44,6 @@ Obedience.Reason.Feud,不和他一起去
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,派队探索
 ModifierEffects.ForeignTradeRouteGold.Name,通往他国的商路金币
-ExplorePanel.Title,讨伐：{Landmark} · 守卫 {Difficulty} 档
-ExplorePanel.Stage,{Danger}守卫还有 {Blood} 血。
-ExplorePanel.Member,{Name}{Self} · 四维平均 {Value} · 神性 {Divinity}
-ExplorePanel.Chance,估计打赢的概率约 {Percent}%（{Count} 人）
-ExplorePanel.Fail,到了就和守卫打；打满 {Years} 年没打赢、或在场的人都倒下就算输，守卫带着伤留着；可以中途撤回
-ExplorePanel.Reward,打赢：两条 A 级或一条 S 级构筑术式的图纸（要研究才解开）
 Demo.ExploreSent,派出去了：{Count} 人去探索{Name}
 ExploreTemplates.Wonder.Fallen.Name,堕天使
 Monsters.Monster.FallenAngel.Name,堕天使

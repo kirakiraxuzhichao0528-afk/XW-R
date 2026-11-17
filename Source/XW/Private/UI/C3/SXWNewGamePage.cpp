@@ -6,7 +6,7 @@
 #include "UI/C3/XWC3Shell.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
-#include "UI/XWWebWizard.h"
+#include "UI/C3/XWC3Wizard.h"
 
 #include "Core/XWText.h"
 #include "Dom/JsonObject.h"
@@ -71,7 +71,7 @@ namespace XWC3NewGameImpl
 	{
 	public:
 		SLATE_BEGIN_ARGS(SNewGame) : _Page(0) {}
-			SLATE_ARGUMENT(TSharedPtr<FXWWebWizard>, Wizard)
+			SLATE_ARGUMENT(TSharedPtr<FXWC3Wizard>, Wizard)
 			SLATE_ARGUMENT(int32, Page)
 		SLATE_END_ARGS()
 		static TWeakPtr<SNewGame>& Live() { static TWeakPtr<SNewGame> V; return V; }
@@ -81,7 +81,7 @@ namespace XWC3NewGameImpl
 			Wizard = A._Wizard;
 			Page = FMath::Clamp(A._Page, 0, 1);
 			Pull();
-			if (TSharedPtr<FXWWebWizard> W = Wizard.Pin()) { W->HandleAction(TEXT("wizard.page"), FString::FromInt(Page)); }
+			if (TSharedPtr<FXWC3Wizard> W = Wizard.Pin()) { W->HandleAction(TEXT("wizard.page"), FString::FromInt(Page)); }
 			ChildSlot[SAssignNew(Root, SBox)];
 			Build();
 		}
@@ -104,7 +104,7 @@ namespace XWC3NewGameImpl
 		}
 
 	private:
-		TWeakPtr<FXWWebWizard> Wizard;
+		TWeakPtr<FXWC3Wizard> Wizard;
 		TSharedPtr<FJsonObject> Topic;
 		TMap<FString, double> Values;
 		TSharedPtr<SBox> Root;
@@ -115,13 +115,13 @@ namespace XWC3NewGameImpl
 
 		void Act(const TCHAR* Name, const FString& Arg = FString())
 		{
-			if (TSharedPtr<FXWWebWizard> W = Wizard.Pin()) { W->HandleAction(Name, Arg); }
+			if (TSharedPtr<FXWC3Wizard> W = Wizard.Pin()) { W->HandleAction(Name, Arg); }
 			Pull();
 		}
 
 		void Pull()
 		{
-			TSharedPtr<FXWWebWizard> W = Wizard.Pin();
+			TSharedPtr<FXWC3Wizard> W = Wizard.Pin();
 			Topic = W.IsValid() ? W->BuildTopic() : nullptr;
 			Values.Reset();
 			if (!Topic.IsValid()) { return; }
@@ -375,9 +375,9 @@ namespace XWC3NewGame
 {
 	using namespace XWC3NewGameImpl;
 
-	TWeakPtr<FXWWebWizard>& LastWizard() { static TWeakPtr<FXWWebWizard> V; return V; }
+	TWeakPtr<FXWC3Wizard>& LastWizard() { static TWeakPtr<FXWC3Wizard> V; return V; }
 
-	void Open(TSharedPtr<FXWWebWizard> Wizard, int32 Page)
+	void Open(TSharedPtr<FXWC3Wizard> Wizard, int32 Page)
 	{
 		LastWizard() = Wizard;
 		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(true);
@@ -399,7 +399,7 @@ namespace XWC3NewGame
 
 	void Reopen(int32 Page)
 	{
-		if (TSharedPtr<FXWWebWizard> W = LastWizard().Pin()) { Open(W, Page); return; }
+		if (TSharedPtr<FXWC3Wizard> W = LastWizard().Pin()) { Open(W, Page); return; }
 		UE_LOG(LogTemp, Display, TEXT("[XW.UI] new game: not in setup"));
 	}
 }

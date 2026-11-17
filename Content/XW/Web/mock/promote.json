@@ -1,6 +1,0 @@
-{"valid":true,"title":"晋升：奥斯瓦尔德 · 司祭 → 主教 · 在「门扉」","gates":[{"text":"理性容量：现有 2800 + 吃下去的 120 = 2920，门槛 2600","ok":true},{"text":"持有神性：960，门槛 900（晋升会扣掉一半）","ok":true},{"text":"名额：这条途径的这一阶满了","ok":false}],
-"need":"要 2 件「优秀」，首项属性是 智力 / 敏捷，种类各不相同（高一档的算完美晋升，四维给得多，但会降成功率）",
-"picks":[{"label":"铜铃 · 优秀（智力）","filled":true,"overtier":false,"current":false},{"label":"蛇鳞 · 无暇（敏捷）","filled":true,"overtier":true,"current":false}],"openSlot":1,
-"options":[{"label":"蛇鳞 · 无暇（敏捷）· 完美晋升","filled":true,"overtier":true,"current":true},{"label":"梦脂 · 优秀（敏捷）","filled":true,"overtier":false,"current":false}],
-"skills":[{"group":"门的低语","title":"门的低语（主动 · 距离 3）","detail":"对一个敌人低语，使其下一次出手落空","selected":true,"taken":false,"holder":""},{"group":"门的低语","title":"钥匙的回响（被动）","detail":"每回合开始回复少量心气","selected":false,"taken":true,"holder":"赛菈菲娜"},{"group":"万门之庭","title":"万门之庭（领域 · 距离 2 · 最多 3 回合）","detail":"展开一片门扉，范围里的友方闪避上升","selected":false,"taken":false,"holder":""}],
-"chance":0.85,"preview":"成功率：85% · 四维：智力 +6、敏捷 +4（完美晋升）","canPromote":false,"why":"名额：这条途径的这一阶满了"}
