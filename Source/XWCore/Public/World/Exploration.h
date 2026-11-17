@@ -301,6 +301,16 @@ namespace XWExploration
 	XWCORE_API float EstimateChance(const FXWWorld& World, int32 SiteId, const TArray<FPersonHandle>& Team);
 	/** 这一处的守卫还有多少血（没刷出来按模板守卫的满血算） */
 	XWCORE_API float GetGuardianBlood(const FXWWorld& World, const FExploreSite& Site);
+	/** 守卫还剩几成血（0 ~ 1；还没刷出来算 1）：伤势条、「完好 / 负伤」（C3 第 20 步，只读） */
+	XWCORE_API float GetGuardianHealth(const FXWWorld& World, const FExploreSite& Site);
+	/** 这一处是不是树根下亚当的囚笼 */
+	XWCORE_API bool IsAdamPrison(const FExploreSite& Site);
+	/** 宝图在这一国的落叶之地（宝图在本国的城库或本国人身上；落下的先后） */
+	XWCORE_API void GetLeavesOf(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FLeafSite*>& Out);
+	/** 这一格在落叶的第几圈（0 = 离树最近；`LeafRings.csv` 的行序） */
+	XWCORE_API int32 GetLeafRing(const FXWWorld& World, int32 Tile);
+	/** 这个人去探这一处的两步把握（找入口看智力、挖看这一种的四维；同结算的式子，只是估计，掷骰照旧） */
+	XWCORE_API void EstimateLeafChances(const FXWWorld& World, FPersonHandle Person, const FLeafSite& Site, float& OutFind, float& OutDig);
 
 	/** 这个人是不是哪一处探索点的守卫（守卫不走动，只打射程内的人） */
 	XWCORE_API bool IsGuardian(const FXWWorld& World, FPersonHandle Person);

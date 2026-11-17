@@ -1,0 +1,53 @@
+﻿Key,Text
+# 日本語訳は第 22 歩まで中国語の仮置き。C3 第 20 步：地块小卡（规格-20 三之三）。键只许字母数字点下划线；说明里不用半角逗号
+UI.Tile.Unexplored,未探明
+UI.Tile.Where,{City} {Dir} {N} 格 · {Own}
+UI.Tile.NoOwner,无主之地
+UI.Tile.OurLand,本国领土
+UI.Tile.TheirLand,{Civ}领土
+UI.Tile.LandmarkSub,神迹 · {Class} · {N} 格 · {Where}
+UI.Tile.Dir.Here,原地
+UI.Tile.Dir.E,东
+UI.Tile.Dir.NE,东北
+UI.Tile.Dir.N,北
+UI.Tile.Dir.NW,西北
+UI.Tile.Dir.W,西
+UI.Tile.Dir.SW,西南
+UI.Tile.Dir.S,南
+UI.Tile.Dir.SE,东南
+UI.Tile.GroupGround,地面
+UI.Tile.GroupPeople,人与事
+UI.Tile.DangerVolcano,危险：火山正在活跃，会喷发
+UI.Tile.DangerAbyss,危险：走进去会被卷到远海
+UI.Tile.DangerOuter,危险：外神的落点，还有 {N} 年
+UI.Tile.Terrain,地形
+UI.Tile.River,河边
+UI.Tile.Yields,产出
+UI.Tile.LandmarkClosed,不可工作、不可通行
+UI.Tile.LandmarkNearby,不可工作、不可通行；周围的格产出更高
+UI.Tile.Resource,资源
+UI.Tile.Water,水
+UI.Tile.FreshWater,淡水
+UI.Tile.Improvement,改良
+UI.Tile.Pillaged,{Name}（已破坏）
+UI.Tile.RoadName,路
+UI.Tile.Road.Ancient,土路
+UI.Tile.Road.Classical,石路
+UI.Tile.Road.Steam,碎石路
+UI.Tile.Road.Gods,神工之路
+UI.Tile.WithBridge,{Road} · 有桥
+UI.Tile.Home,地形特色
+UI.Tile.HomeAll,本国的人能在这里建任何楼
+UI.Tile.HomeSome,本国的人能在这里建别人建不了的楼或改良
+UI.Tile.Owner,归属
+UI.Tile.People,所在人物
+UI.Tile.NotVisible,未知（不在视野内）
+UI.Tile.Dying,濒死
+UI.Tile.Site,探索点
+UI.Tile.Work,工地
+UI.Tile.NoWork,无
+UI.Tile.WorkLine,在建 {Name}，还要 {N} 年
+UI.Tile.FootFull,这一年这一片对你全开：人的面板与心声都看得到。
+UI.Tile.FootSeen,上次看见是第 {N} 年；这里写的是那时的样子。
+UI.Tile.OmniTitle,无所不知 · 这一片
+UI.Tile.OmniTip,这一年这一片对你全开；看地方不花神性，一年只看一处。

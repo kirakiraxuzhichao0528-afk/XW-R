@@ -110,6 +110,8 @@ namespace XWMarket
 	XWCORE_API float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPersonHandle Buyer);
 	/** 他身上这件卖给这座城得多少金币 */
 	XWCORE_API float GetBuyback(const FXWWorld& World, FCityHandle City, FItemHandle Item);
+	/** 估价（这座城那一国估的，卖价、收购价的底；C3 第 20 步集市卖价悬停，只读） */
+	XWCORE_API float GetValue(const FXWWorld& World, FCityHandle City, FItemHandle Item);
 
 	/** 指令「买」`MarketBuy`（Issuer 买、Item）、「卖」`MarketSell`（Issuer 卖、Item）的检查与执行（私下买卖 L9c 货物流通收拢 G2 删了，寄卖接替） */
 	/** bCityFunds：同 CheckBuyLuxury，买到的进首都的库（国库，全国打造从这里挑料） */

@@ -1,0 +1,81 @@
+﻿Key,Text
+# C3 第 20 步：集市（规格-20 三之一）。键只许字母数字点下划线；说明里不用半角逗号
+UI.Market.Title,集市
+UI.Market.Flavor,货从哪里来，人往哪里去。
+UI.Market.OnSale,本国在售
+UI.Market.Pieces,{N} 件
+UI.Market.NextAuction,下一场拍卖会
+UI.Market.YearHead,第 {N} 年年头
+UI.Market.TabGoods,货单 {N} 件
+UI.Market.TabAuction,拍卖会 拍品 {N}
+UI.Market.Close,关闭
+UI.Market.Nobody,无
+UI.Market.Empty,无
+UI.Market.LaterStep,第 {N} 步接上
+UI.Market.GroupGear,装备
+UI.Market.GroupLeaf,理性之叶
+UI.Market.GroupMaps,宝图与图纸抄本
+UI.Market.GroupLuxury,奇珍
+UI.Market.GroupStrategic,战略资源
+UI.Market.GroupSummary,{Need} 件本国用得上 · 共 {N} 件 · 最低 {Low} 金币
+UI.Market.HeldBack,另有 {N} 片保留用于晋升
+UI.Market.CapitalHas,首都有 {List}
+UI.Market.ColName,名字
+UI.Market.ColCity,城
+UI.Market.ColConsign,寄卖
+UI.Market.ColPrice,卖价
+UI.Market.ColSupply,供需
+UI.Market.NameTier,{Name}（{Tier}）
+UI.Market.Needed,本国有人缺
+UI.Market.Consigned,寄卖 ·
+UI.Market.Gold,{N} 金币
+UI.Market.PriceTip,估价 {Value} · 供需{Supply} · 外国人加价另算
+UI.Market.Buyback,城收购价 {N}
+UI.Market.Factor,供需倍数 ×{N}
+UI.Market.Tight,偏紧 ↑
+UI.Market.Steady,平稳
+UI.Market.Loose,偏松 ↓
+UI.Market.Units,{N} 份
+UI.Market.PerUnit,一份 {N}
+UI.Market.RoutesLine,这座城出发的商路 {N} 条：通往 {To}
+UI.Market.NoRoutes,这座城没有出发的商路
+UI.Market.Footer,本国人物可在任一城购买；外国人物另有加价。
+UI.Market.LotMaps,宝图
+UI.Market.LotCopies,图纸抄本
+UI.Market.LuxuryUnits,{Name} × {N}
+UI.Market.LotLine,{Seller} · 估价 {Value} · 最高 {Top}
+UI.Market.NoBid,无人出价
+UI.Market.LotsN,{N} 件
+UI.Market.LotsBeaten,被出价压过 · {N} 件
+UI.Market.NoLots,这一场还没有拍品
+UI.Market.LotFooter,每件仅显示当前最高价，不显示出价者。
+UI.Market.Seller,卖方
+UI.Market.FromTreasury,出自国库 / 城库
+UI.Market.FromOwn,个人
+UI.Market.VenueLine,{Venue} 拍卖会 · 第 {N} 年年头开拍
+UI.Market.Bid,出价
+UI.Market.BidNone,本国未出价
+UI.Market.BidTop,本国最高
+UI.Market.BidBelow,本国低于当前最高
+UI.Market.Reserve,起拍
+UI.Market.Value,估价
+UI.Market.Top,当前最高
+UI.Market.Ours,本国
+UI.Market.BidSource,本国出价来源
+UI.Market.SrcTreasury,国库代出
+UI.Market.SrcCity,城库代出
+UI.Market.SrcOwn,个人出价
+UI.Market.Bidder,出价人
+UI.Market.Last,上一场
+UI.Market.LastNone,还没开过拍卖会
+UI.Market.LastSummary,{Item} 最高成交 · 第 {N} 年年头
+UI.Market.LastTip,{Venue} 拍卖会 第 {Y} 年年头 · 成交 {N} 件 · 总价 {Gold} 金币
+UI.Market.OursBoughtUnknown,本国购得：无记录
+UI.Market.JumpChronicle,编年史 ›
+UI.Market.KeyPage,切换分页
+UI.Market.KeyHover,悬停
+UI.Market.KeyHoverDo,货、卖价：说明
+UI.Market.KeyLeft,左键
+UI.Market.KeyCity,城名：打开城市面板
+UI.Market.KeyLot,拍品：查看
+UI.Market.KeyPerson,人名：查看人物

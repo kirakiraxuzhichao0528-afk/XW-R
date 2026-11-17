@@ -389,6 +389,12 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 	return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * (1.0f + Markup));   // 供需涨落（L9c T2）
 }
 
+float GetValue(const FXWWorld& World, FCityHandle City, FItemHandle Item)
+{
+	const FCity* C = World.GetCities().Find(City);
+	return C ? ValueOf(World, C->Civilization, C->Civilization, Item) : 0.0f;
+}
+
 float GetBuyback(const FXWWorld& World, FCityHandle City, FItemHandle Item)
 {
 	const FCity* C = World.GetCities().Find(City);

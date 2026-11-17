@@ -187,6 +187,10 @@ namespace XWCommerce
 	/** 起拍价 */
 	XWCORE_API float GetReserve(const FXWWorld& World, const FAuctionLot& Lot);
 	XWCORE_API const FAuctionLot* FindLot(const FXWWorld& World, int32 LotId);
+	/** 一件拍品当前的最高出价（只给价，不给出价者；没人出价 0；C3 第 20 步） */
+	XWCORE_API float GetTopBid(const FXWWorld& World, int32 LotId);
+	/** 某国在这件拍品上的出价：这一国的出价人里最高的那一笔（没有 nullptr） */
+	XWCORE_API const FAuctionBid* GetBidOf(const FXWWorld& World, int32 LotId, FCivilizationHandle Civ);
 	/** 这件道具挂在拍卖会上没有（挂着的不上集市） */
 	XWCORE_API bool IsOnAuction(const FXWWorld& World, FItemHandle Item);
 	/** 下一场开拍的回合 */

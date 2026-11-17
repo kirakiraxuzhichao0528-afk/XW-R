@@ -1334,6 +1334,52 @@ float GetGuardianBlood(const FXWWorld& World, const FExploreSite& Site)
 	return Pick ? Pick->Blood : 0.0f;
 }
 
+float GetGuardianHealth(const FXWWorld& World, const FExploreSite& Site)
+{
+	float Now = 0.0f, Full = 0.0f;
+	for (FPersonHandle H : Site.Guardians)
+	{
+		const FPerson* G = World.GetEntities().FindPerson(H);
+		const FMonsterDef* D = G ? XWMonsters::FindFor(World, H) : nullptr;
+		if (!G || !D) { continue; }
+		Full += D->Blood;
+		if (G->IsStanding()) { Now += FMath::Max(0.0f, G->GetHeldDivinity()); }
+	}
+	return Full > 0.0f ? FMath::Clamp(Now / Full, 0.0f, 1.0f) : 1.0f;
+}
+
+bool IsAdamPrison(const FExploreSite& Site) { return IsAdamSite(Site); }
+
+void GetLeavesOf(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FLeafSite*>& Out)
+{
+	for (const FLeafSite& L : World.Exploration.Leaves)
+	{
+		const FItemInstance* Map = L.Map.IsSet() ? World.Items.Find(L.Map) : nullptr;
+		if (!Map) { continue; }
+		FCivilizationHandle Of;
+		if (const FCity* C = World.GetCities().Find(Map->Where.City)) { Of = C->Civilization; }
+		else if (const FPerson* P = World.GetEntities().FindPerson(Map->Where.Person)) { Of = P->Civilization; }
+		if (Of.IsSet() && Of == Civ) { Out.Add(&L); }
+	}
+}
+
+int32 GetLeafRing(const FXWWorld& World, int32 Tile)
+{
+	const FLeafRing* R = RingAt(TreeDistance(World, Tile));
+	return R ? (int32)(R - RingRows().GetData()) : 0;
+}
+
+void EstimateLeafChances(const FXWWorld& World, FPersonHandle Person, const FLeafSite& Site, float& OutFind, float& OutDig)
+{
+	OutFind = OutDig = 0.0f;
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FFallenLeafKindDef* Kind = FindLeafKind(Site.Kind);
+	if (!P || !Kind) { return; }
+	const float Gate = LeafParams().ThresholdPerDifficulty * (Site.Difficulty - 1);
+	OutFind = GetCheckChance(P->GetEffectiveAttribute(EAttribute::Intelligence) - Gate);
+	OutDig = GetCheckChance(AttributeAverage(*P, Kind->Attributes) - Gate);
+}
+
 float EstimateChance(const FXWWorld& World, int32 SiteId, const TArray<FPersonHandle>& Team)
 {
 	const FExploreSite* S = FindSite(World, SiteId);

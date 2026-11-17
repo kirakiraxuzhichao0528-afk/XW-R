@@ -331,6 +331,24 @@ bool CanJoin(const FXWWorld& World, FPersonHandle Person, EAuctionPurse Purse, F
 	return Purse == EAuctionPurse::Own || Purse == EAuctionPurse::City;
 }
 
+float GetTopBid(const FXWWorld& World, int32 LotId)
+{
+	float Top = 0.0f;
+	for (const FAuctionBid& B : World.Commerce.Bids) { if (B.Lot == LotId) { Top = FMath::Max(Top, B.Amount); } }
+	return Top;
+}
+
+const FAuctionBid* GetBidOf(const FXWWorld& World, int32 LotId, FCivilizationHandle Civ)
+{
+	const FAuctionBid* Best = nullptr;
+	for (const FAuctionBid& B : World.Commerce.Bids)
+	{
+		const FPerson* P = B.Lot == LotId ? World.GetEntities().FindPerson(B.Bidder) : nullptr;
+		if (P && P->Civilization == Civ && (!Best || B.Amount > Best->Amount)) { Best = &B; }
+	}
+	return Best;
+}
+
 float GetLotValue(const FXWWorld& World, const FAuctionLot& Lot)
 {
 	FDealItem D;
