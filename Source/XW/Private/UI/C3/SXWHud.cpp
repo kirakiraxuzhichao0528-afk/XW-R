@@ -8,6 +8,7 @@
 #include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWLensBox.h"
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWYearReport.h"
 #include "UI/C3/XWC3Court.h"
@@ -277,6 +278,7 @@ namespace XWC3HudImpl
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 200.f, 112.f, 0.f))[SAssignNew(Feed, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 300.f, 20.f))[SAssignNew(Powers, SBox)]   // 权能栏（C3 第 11 步）
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 52.f))[XWC3Lens::MakeBox()]   // 透镜盒与图例（C3 第 26 步 O13、O14）
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
 					[
 						XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })

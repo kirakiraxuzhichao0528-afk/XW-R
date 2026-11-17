@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 #include "Layout/SlateRect.h"
 #include "Widgets/SLeafWidget.h"
+#include "UI/XWLens.h"
 
 class AXWMapRenderer;
 class FXWWorld;
@@ -54,6 +55,8 @@ struct FXWMapLabels
 	TArray<FXWMapMenuItem> MenuItems;
 	/** 菜单底下一行说明（亲临会被注视） */
 	FString MenuHint;
+	/** 现在开的透镜（C3 第 26 步 O18：地图透镜之外只留城上的小标，地上的标收起） */
+	EXWLens Lens = EXWLens::None;
 	mutable TArray<FSlateRect> MenuItemRects;
 	mutable FSlateRect MenuRect;
 };

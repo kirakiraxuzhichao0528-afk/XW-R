@@ -4,6 +4,7 @@
 // 这一步只认 Board，以后每步加一张。
 
 #include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWLensBox.h"
 #include "UI/C3/SXWStyleBoard.h"
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWCourtShell.h"
@@ -163,6 +164,7 @@ namespace XWC3Commands
 		if (Name.Equals(TEXT("Load"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenSaves(false); return true; }
 		if (Name.Equals(TEXT("Credits"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenCredits(); return true; }
 		if (Name.Equals(TEXT("Hud"), ESearchCase::IgnoreCase)) { XWC3Hud::Open(); return true; }   // C3 第 9 步：常驻层（页头与警报行）
+		if (Name.Equals(TEXT("LensLegend"), ESearchCase::IgnoreCase)) { XWC3Lens::DevLegend(); return true; }   // C3 第 26 步：展开图例
 		if (Name.Equals(TEXT("AllGates"), ESearchCase::IgnoreCase)) { XWC3AllGates::Begin(); return true; }   // C3 第 11 步：万门归一第一步
 		if (Name.Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(); return true; }   // C3 第 10 步：上一回合的大事卡队列
 		if (Name.Equals(TEXT("HudClose"), ESearchCase::IgnoreCase)) { XWC3Hud::Close(); return true; }
@@ -259,6 +261,7 @@ namespace XWC3Commands
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("DiplomacyTip"), ESearchCase::IgnoreCase)) { XWC3Diplomacy::DevHoverWar(); return; }
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Petition"), ESearchCase::IgnoreCase)) { XWC3Petition::Show(FCString::Atoi(*Args[1])); return; }   // 只读奏章纸：XW.UI.Show Petition <线号>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Docs"), ESearchCase::IgnoreCase)) { XWC3Docs::Carry(FCString::Atoi(*Args[1])); ShowScreen(TEXT("Docs")); return; }   // 批阅文书停在这一份
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("Lens"), ESearchCase::IgnoreCase)) { XWC3Lens::DevSet(Args[1]); return; }   // XW.UI.Show Lens <Map | Improve | Faith | Work>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("MapMenu"), ESearchCase::IgnoreCase)) { XWC3Menus::ShowForTile(FCString::Atoi(*Args[1]), FVector2D(800.0, 450.0)); return; }   // XW.UI.Show MapMenu <格>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("AllGates"), ESearchCase::IgnoreCase)) { XWC3AllGates::DevOpen(FCString::Atoi(*Args[1]), Args.Num() > 2 ? FCString::Atoi(*Args[2]) : INDEX_NONE); return; }   // XW.UI.Show AllGates <甲> [乙]
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(FCString::Atoi(*Args[1])); return; }   // XW.UI.Show Events <回合>
@@ -301,7 +304,7 @@ namespace XWC3Commands
 		}
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | Lens <name> | LensLegend | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
 		}
 	}
 
@@ -317,6 +320,6 @@ namespace XWC3Commands
 	}
 	FAutoConsoleCommand GXWUILang(TEXT("XW.UI.Lang"), TEXT("C3 step 22: switch the UI text table and the font culture together. Usage: XW.UI.Lang <zh-Hans | ja>"), FConsoleCommandWithArgsDelegate::CreateStatic(&LangCmd));
 
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | Lens <name> | LensLegend | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

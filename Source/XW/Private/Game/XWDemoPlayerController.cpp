@@ -3785,6 +3785,7 @@ void AXWDemoPlayerController::TickMapLabels()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return; }
 	MapLabels->Viewer = XWYogStart::FindYogCivilization(*World);
+	MapLabels->Lens = Lens;   // 地上的标照透镜收起（C3 第 26 步 O18）
 	// 选中的人能俘获的：同一格倒下的、身边投降的敌人（`XWCaptives::CanCapture`，第一版落地 L9a-12）
 	MapLabels->Captures.Reset();
 	if (const FPerson* Me = SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr; Me && Me->IsOnMap())

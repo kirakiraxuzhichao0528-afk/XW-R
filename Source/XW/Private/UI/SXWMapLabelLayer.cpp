@@ -5,6 +5,11 @@
 
 #include "Render/XWMapRenderer.h"
 #include "UI/XWStyle.h"
+#include "UI/C3/XWTheme.h"
+#include "World/Alerts.h"
+#include "World/OuterGods.h"
+#include "World/Relations.h"
+#include "World/YogAbilities.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -187,6 +192,12 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			}
 			CachedAt = Now;
 		}
+		TSet<FCityHandle> AlertCities;   // 本国城的警报（第 9 步 XWAlerts 同一读口）
+		{
+			TArray<FAlertLine> Alerts;
+			XWAlerts::Collect(*World, L.Viewer, Alerts);
+			for (const FAlertLine& A : Alerts) { for (const FAlertItem& I : A.Items) { if (I.City.IsSet()) { AlertCities.Add(I.City); } } }
+		}
 		TArray<FCityHandle> Cities;
 		World->GetCities().GetAllCities(Cities);
 		for (FCityHandle H : Cities)
@@ -246,8 +257,14 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 				MarkX += MarkSize + 4.0f;
 			};
 			const FCityDisaster* D = XWDisasters::Find(*World, H);
-			if (D && D->LastFlood != INDEX_NONE && World->GetCurrentTurn() - D->LastFlood <= 1) { Mark(MarkFlood, TEXT("MapLabel.Mark.Flood"), false); }   // 洪水当回合结算：这一回合与上一回合泡过的都挂
+			if (!bOwn && XWRelations::IsAtWar(World->GetEntities(), L.Viewer, City->Civilization)) { Mark(XWTheme::Red, TEXT("UI.Overlay.Mark.War"), false); }   // 交战中最急，排最左（O2）
+			if (D && D->LastFlood != INDEX_NONE && World->GetCurrentTurn() - D->LastFlood <= 1) { Mark(MarkFlood, TEXT("MapLabel.Mark.Flood"), World->GetCurrentTurn() - D->LastFlood == 0); }   // 洪水当回合结算：这一回合与上一回合泡过的都挂；今年新出的描边
 			if (XWDisasters::IsDrought(*World, H)) { Mark(MarkDrought, TEXT("MapLabel.Mark.Drought"), false); }
+			if (bOwn && AlertCities.Contains(H))   // 警报红点（与常驻层警报行同源，O1）
+			{
+				static const FSlateRoundedBoxBrush Dot(FLinearColor::White, 5.0f);
+				FSlateDrawElement::MakeBox(OutDrawElements, BoxLayer + 2, AllottedGeometry.ToPaintGeometry(FVector2f(10.0f, 10.0f), FSlateLayoutTransform(Pos + FVector2f(Width - 6.0f, -4.0f))), &Dot, ESlateDrawEffect::None, XWTheme::Red);
+			}
 		}
 	}
 
@@ -271,7 +288,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	}
 
 	// --- 工地（L9a-14）：看得见的格上正在修改良的（`TileWork`，2.0 落地 B5 起一种），虚线框 + 「改良名 · 在建 n / 3」 ---
-	if (bBanners && Knowledge)
+	if (bBanners && Knowledge && (L.Lens == EXWLens::None || L.Lens == EXWLens::Improve))   // 工地：地图与改良透镜（O8、O16）
 	{
 		const FName Quick = XWImprove::GetQuickWorkKind();
 		for (const FErrand& E : World->Errands.List)
@@ -292,7 +309,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	}
 
 	// --- 探索点（L9a-14）：本国发现了的，青色菱形 + 种类、难度、第几章、谁在探；探完的变灰。落叶之地只在本国城里有宝图时标 ---
-	if (bBanners && L.Viewer.IsSet())
+	if (bBanners && L.Viewer.IsSet() && L.Lens == EXWLens::None)   // 探索点：只在地图透镜（O9、O18）
 	{
 		const FString Sep(TEXT(" · "));
 		auto DrawSite = [&](int32 Tile, const FString& Text, bool bDone)
@@ -334,6 +351,42 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Difficulty"), TEXT("Level"), XWText::Int(Leaf.Difficulty));
 			S += Sep + (Leaf.Explorer.IsSet() ? TeamOf(Leaf.Explorer) : XWText::Str(TEXT("MapLabel.Site.Idle")));
 			DrawSite(Leaf.Tile, S, false);
+		}
+	}
+
+	// --- 地上的标、权能的标（C3 第 26 步，样张 33）：只在地图透镜（没开别的透镜）时画 ---
+	if (bBanners && L.Viewer.IsSet() && L.Lens == EXWLens::None)
+	{
+		const FSlateFontInfo MarkFont = XWTheme::Sans(XWTheme::ESize::XS, true);
+		auto GroundMark = [&](int32 Tile, const FString& Text, const FLinearColor& Edge, bool bDashed)
+		{
+			FVector2f At;
+			if (Tile == INDEX_NONE || !P.Project(Renderer->GetTileIconAnchor(Tile) + FVector(0.0f, 0.0f, LabelWorldZ * 0.6f), At)) { return; }
+			const FVector2f Box(36.0f, 26.0f);
+			if (bDashed) { LabelDashedRect(OutDrawElements, BoxLayer, AllottedGeometry, At - Box * 0.5f, Box, Edge); }
+			else { LabelDiamond(OutDrawElements, BoxLayer, AllottedGeometry, At, 22.0f, Edge, FLinearColor(0.02f, 0.01f, 0.03f, 0.85f)); }
+			const FVector2f Size = LabelMeasure(Text, MarkFont);
+			const FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, Box.Y * 0.5f + 3.0f);
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, TextPos - FVector2f(6.0f, 1.0f), Size + FVector2f(12.0f, 2.0f), XWTheme::Panel);
+			LabelText(OutDrawElements, TextLayer, AllottedGeometry, TextPos, Text, MarkFont, Edge);
+		};
+		for (const TPair<int32, int32>& V : World->Disasters.ActiveVolcanoes)   // O3 活火山（本国见过的格）
+		{
+			if (Knowledge && Knowledge->IsExplored(V.Key)) { GroundMark(V.Key, XWText::Str(TEXT("UI.Overlay.Volcano")), XWTheme::Red, false); }
+		}
+		const int32 Omen = XWOuterGods::GetOmenTile(*World);   // O4 外神的征兆与落点（虚线框）
+		if (Omen != INDEX_NONE) { GroundMark(Omen, XWText::Str(TEXT("UI.Overlay.Omen")), XWTheme::GodLight, true); }
+		TArray<FGodHandle> Awake;   // O5 在地上的外神
+		XWOuterGods::GetAwakeOnEarth(*World, Awake);
+		for (FGodHandle G : Awake)
+		{
+			const FGod* God = World->GetGods().Find(G);
+			if (God && God->EarthTile != INDEX_NONE) { GroundMark(God->EarthTile, God->Name, XWTheme::God, false); }
+		}
+		if (World->YogAbilities.PresenceTile != INDEX_NONE) { GroundMark(World->YogAbilities.PresenceTile, XWText::Str(TEXT("UI.Overlay.Presence")), XWTheme::GodLight, true); }   // O10 无所不知的那一片
+		if (const FPerson* Hero = World->GetEntities().FindPerson(World->GetProtagonist()); Hero && Hero->IsOnMap())   // O11 现身处：化身真身站在地图上
+		{
+			GroundMark(Hero->TileIndex, XWText::Str(TEXT("UI.Overlay.Avatar")), XWTheme::GodText, false);
 		}
 	}
 
