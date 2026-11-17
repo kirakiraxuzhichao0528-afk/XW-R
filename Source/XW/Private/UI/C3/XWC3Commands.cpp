@@ -11,6 +11,7 @@
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWEdictSheet.h"
 #include "UI/C3/SXWEventCards.h"
 #include "UI/C3/SXWHud.h"
@@ -168,6 +169,19 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("Diplomacy"), ESearchCase::IgnoreCase))   // C3 第 17 步：XW.UI.Show Diplomacy [Nations | Wars] [文明序号]
+		{
+			XWC3Diplomacy::ETab Tab = XWC3Diplomacy::ETab::Nations;
+			int32 Civ = INDEX_NONE;
+			for (int32 i = 1; i < Args.Num(); ++i)
+			{
+				if (Args[i].Equals(TEXT("Wars"), ESearchCase::IgnoreCase)) { Tab = XWC3Diplomacy::ETab::Wars; }
+				else if (Args[i].IsNumeric()) { Civ = FCString::Atoi(*Args[i]); }
+			}
+			XWC3Diplomacy::OpenDev(Tab, Civ);
+			return;
+		}
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("DiplomacyTip"), ESearchCase::IgnoreCase)) { XWC3Diplomacy::DevHoverWar(); return; }
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Petition"), ESearchCase::IgnoreCase)) { XWC3Petition::Show(FCString::Atoi(*Args[1])); return; }   // 只读奏章纸：XW.UI.Show Petition <线号>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Docs"), ESearchCase::IgnoreCase)) { XWC3Docs::Carry(FCString::Atoi(*Args[1])); ShowScreen(TEXT("Docs")); return; }   // 批阅文书停在这一份
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(FCString::Atoi(*Args[1])); return; }   // XW.UI.Show Events <回合>
@@ -182,7 +196,7 @@ namespace XWC3Commands
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("EdictBrief"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Edict::OpenBrief(FName(*Args[1]), FXWCommand(), XWC3Edict::EReason::Self); return; }   // 谕令单简版：XW.UI.Show EdictBrief <敕令 Id>
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 

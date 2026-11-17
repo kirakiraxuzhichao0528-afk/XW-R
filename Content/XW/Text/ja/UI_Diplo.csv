@@ -1,0 +1,185 @@
+﻿Key,Text
+# C3 第 17 步：外交（规格-17）。键只许字母数字点下划线；值里不用半角逗号
+UI.Diplo.Title,外交
+UI.Diplo.Flavor,诸国各怀其神。
+UI.Diplo.HeadSummary,已接触 {Known} 国 · 交战 {War} · 盟友 {Ally}
+UI.Diplo.TabNations,诸国 {N}
+UI.Diplo.TabWars,战事
+UI.Diplo.TabWarsAt,战事 · 交战中 {N}
+UI.Diplo.Close,关闭
+UI.Diplo.KeyTabs,切换分页
+UI.Diplo.KeyLeft,左键
+UI.Diplo.KeyLeftDo,国家、战事：查看 · 块标题：展开 / 收起
+UI.Diplo.KeyRight,右键
+UI.Diplo.KeyRightDo,国家：操作菜单
+UI.Diplo.Year,第 {N} 年
+UI.Diplo.Unknown,未知
+UI.Diplo.None,无
+UI.Diplo.Yes,有
+UI.Diplo.No,无
+UI.Diplo.People,{N} 人
+UI.Diplo.Intel1,粗略
+UI.Diplo.Intel2,一般
+UI.Diplo.Intel3,较详
+UI.Diplo.Intel4,详尽
+UI.Diplo.Intel5,全知
+UI.Diplo.IntelTag,情报 {Word}
+UI.Diplo.IntelFrom,情报{Word}：{From}
+UI.Diplo.IntelTooLow,情报不足：要再深一层才看得到。
+UI.Diplo.SrcCapital,已知首都
+UI.Diplo.SrcEnvoy,互派使节
+UI.Diplo.SrcTrade,有商路
+UI.Diplo.SrcGranted,另有来源
+UI.Diplo.SrcNone,只知道它在哪
+UI.Diplo.Power1,较弱
+UI.Diplo.Power2,略弱
+UI.Diplo.Power3,相当
+UI.Diplo.Power4,略强
+UI.Diplo.Power5,较强
+UI.Diplo.PowerLine,实力 {Word}
+UI.Diplo.PowerTitle,实力
+UI.Diplo.PowerRatio,约为本国的 {X} 倍
+UI.Diplo.ApproachNeutral,中立
+UI.Diplo.ApproachFriendly,友好
+UI.Diplo.ApproachGuarded,警惕
+UI.Diplo.ApproachHostile,敌对
+UI.Diplo.ApproachAfraid,畏惧
+UI.Diplo.TagWar,交战中
+UI.Diplo.TagTruce,停战中
+UI.Diplo.TagAlly,盟友
+UI.Diplo.TagVassal,附庸
+UI.Diplo.TagSuzerain,宗主
+UI.Diplo.TagDebt,欠债
+UI.Diplo.TagPending,待答 {N}
+UI.Diplo.GodLine,主神 {God}
+UI.Diplo.Fog,尚未接触 · 边境外还有国家
+UI.Diplo.NoneKnown,还没有接触任何国家
+UI.Diplo.HeaderLine,国王 {King} · 首都 {Capital} · 主神 {God}
+UI.Diplo.WarWith,与 {Civ} 之战
+UI.Diplo.WarTitle,{A} 与 {B} 之战
+UI.Diplo.WarSince,{Year}起 · {Who}
+UI.Diplo.ByUs,本国宣战
+UI.Diplo.ByThem,对方宣战
+UI.Diplo.PeaceFrom,议和最早 {Year}
+UI.Diplo.GoWars,左键：打开 外交 › 战事 ›
+UI.Diplo.Relation,关系
+UI.Diplo.RelHeadWorse,{Approach}，怨超出恩
+UI.Diplo.RelHeadBetter,{Approach}，恩多于怨
+UI.Diplo.RelSummary,恩 {G} 怨 {R}
+UI.Diplo.Cooling,岁月淡忘
+UI.Diplo.Current,现状
+UI.Diplo.FrictionBelievers,本国信奉{God}的人
+UI.Diplo.FrictionPreachers,对方在本国的传教者
+UI.Diplo.Dealings,往来
+UI.Diplo.Letter,来书
+UI.Diplo.LetterTrade,交易
+UI.Diplo.LetterDemand,索要
+UI.Diplo.LetterAlliance,结盟
+UI.Diplo.LetterMarriage,和亲
+UI.Diplo.DealHeadPending,有 {N} 份待答
+UI.Diplo.DealHeadNone,无待答
+UI.Diplo.DealRecent,近 3 年 {N} 条
+UI.Diplo.NoDealings,近 3 年没有往来。
+UI.Diplo.Pacts,使节与盟约
+UI.Diplo.PactsNone,无使节与盟约
+UI.Diplo.EnvoyBoth,互派使节
+UI.Diplo.EnvoyOurs,本国使节
+UI.Diplo.EnvoyTheirs,对方使节
+UI.Diplo.EnvoyAt,{Who} 驻 {City}
+UI.Diplo.Held,被扣
+UI.Diplo.HeldIn,{Who} · 关在{City}
+UI.Diplo.Alliance,同盟
+UI.Diplo.TheyAreVassal,对方是本国的附庸
+UI.Diplo.WeAreVassal,本国是对方的附庸
+UI.Diplo.Embargo,禁运中
+UI.Diplo.WeGive,本国给出
+UI.Diplo.TheyGive,对方给出
+UI.Diplo.AgreementUntil,{What}到{Year}
+UI.Diplo.Agreement.GoldPerTurn,每年金币
+UI.Diplo.Agreement.NoPreachPromise,不传教承诺
+UI.Diplo.Agreement.OpenBorders,开放边界
+UI.Diplo.Borders,边界
+UI.Diplo.BordersOpen,边界已开放
+UI.Diplo.BordersClosed,边界未开放
+UI.Diplo.Gods,神与准神
+UI.Diplo.MainGod,主神
+UI.Diplo.GodWithState,{God} · {State}
+UI.Diplo.GodState,{Kind} · {Where}
+UI.Diplo.GodOld,旧日
+UI.Diplo.GodElder,古神
+UI.Diplo.GodFallen,已陨落
+UI.Diplo.InSky,在天上
+UI.Diplo.OnEarth,在地上
+UI.Diplo.HasQuasi,有准神 {Who}
+UI.Diplo.NoQuasi,无准神
+UI.Diplo.UltimateCast,{Who} 放出终极权能
+UI.Diplo.GroupOurs,本国交战中 {N} 场
+UI.Diplo.GroupTruce,停战中
+UI.Diplo.GroupOthers,别国之间 {N} 场
+UI.Diplo.OthersNote,仅列出本国已接触国家之间的战事
+UI.Diplo.TruceUntil,停战到{Year}
+UI.Diplo.NoWar,没有战事
+UI.Diplo.WarHeaderLine,{Year} {Who} · {Surprise} · {Holy}
+UI.Diplo.Surprise,突袭
+UI.Diplo.NotSurprise,非突袭
+UI.Diplo.Holy,圣战
+UI.Diplo.NotHoly,非圣战
+UI.Diplo.GoalAndScore,目标与战果
+UI.Diplo.Goal,目标
+UI.Diplo.GoalLine,{Goal}（{State}）
+UI.Diplo.GoalTaken,已达成
+UI.Diplo.GoalNotTaken,未达成
+UI.Diplo.NoGoal,没有目标（盟友参战或独立战争）
+UI.Diplo.ScoreAhead,占优
+UI.Diplo.ScoreEven,势均力敌
+UI.Diplo.ScoreBehind,劣势
+UI.Diplo.ScoreApprox,战果约 {Score} · 议和照给要 {Need}
+UI.Diplo.Weary1,轻微
+UI.Diplo.Weary2,明显
+UI.Diplo.Weary3,难以为继
+UI.Diplo.PeaceLine,{Year}起可提议 · {Offer} · 议和后停战 {Truce} 年
+UI.Diplo.PeaceNone,双方均未提议
+UI.Diplo.PeaceOffered,{Who} {Year}提过
+UI.Diplo.StageGuard,戒备
+UI.Diplo.StageDeclare,宣战
+UI.Diplo.StageWar,交战中
+UI.Diplo.StagePeace,议和
+UI.Diplo.StageTruce,停战
+UI.Diplo.Allies,盟友与附庸
+UI.Diplo.AlliesIn,盟友已出兵
+UI.Diplo.AlliesNone,无盟友参战
+UI.Diplo.OurAllies,本国的盟友
+UI.Diplo.TheirAllies,对方的盟友
+UI.Diplo.SideA,一方的盟友
+UI.Diplo.SideB,另一方的盟友
+UI.Diplo.AllyJoined,{Civ} · {Year}出兵援盟
+UI.Diplo.AllyNotJoined,{Civ} · 未出兵
+UI.Diplo.VassalFollows,{Civ} 随宗主参战
+UI.Diplo.Call,召集
+UI.Diplo.CallLine,{Civ} 召集 · {Year}
+UI.Diplo.WarChronicle,这场仗的编年史
+UI.Diplo.Entries,{N} 条
+UI.Diplo.ChronicleLater,编年史面板在第 16 步接上。
+UI.Diplo.ChronicleLaterShort,第 16 步接上
+UI.Diplo.MenuView,查看国家
+UI.Diplo.MenuCapital,在地图上显示首都
+UI.Diplo.MenuChronicle,编年史
+UI.Diplo.CapitalUnknown,首都未知
+UI.Diplo.Term.Goodwill,恩
+UI.Diplo.Term.Goodwill.Tip,一国对另一国记下的好处：交易、赠礼、援助、议和、解放它的城……
+UI.Diplo.Term.Grievance,怨
+UI.Diplo.Term.Grievance.Tip,一国对另一国记下的仇：宣战、占它的城、违约、扣它的人……
+UI.Diplo.Term.Friction,信仰摩擦
+UI.Diplo.Term.Friction.Tip,别国的神在本国城里传开了，两国便生嫌隙。
+UI.Diplo.Term.Intel,情报
+UI.Diplo.Term.Intel.Tip,本国对一国知道得多深；探到首都、互派使节、有商路都能更深一层。
+UI.Diplo.Term.GodFeud,神谱宿怨
+UI.Diplo.Term.GodFeud.Tip,两国所奉的神本是宿敌。
+UI.Diplo.Term.QuasiGod,准神
+UI.Diplo.Term.QuasiGod.Tip,一国至多一位；有准神的国，王的位置上坐的是化身。
+UI.Diplo.Term.Weariness,厌战
+UI.Diplo.Term.Weariness.Tip,打得久了，国里的人越来越绝望。
+UI.Diplo.Term.Score,战果
+UI.Diplo.Term.Score.Tip,一场仗打到现在，宣战一方占了多少上风；议和时照它兑现目标。
+UI.Diplo.Term.Vassal,附庸
+UI.Diplo.Term.Vassal.Tip,向宗主称臣、年年朝贡的国。

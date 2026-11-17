@@ -331,6 +331,15 @@ namespace XWDiplomacy
 	/** From 对 Toward 攒下的信仰摩擦（w2b；1g 起存在关系网络的国际关系模块） */
 	XWCORE_API float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
 
+	/** 信仰摩擦的三项（C3 第 17 步外交页「关系」块的三格）：From 城里信 Toward 主神的人占几成、Toward 在 From 城里传教的人数、两国主神是不是神谱宿怨 */
+	struct FFaithFrictionParts
+	{
+		float Share = 0.0f;
+		int32 Preachers = 0;
+		bool bGodFeud = false;
+	};
+	XWCORE_API FFaithFrictionParts GetFaithFrictionParts(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward);
+
 	/** 厌战（重做落地 1g-2）：本国活着的人悲痛 + 绝望的平均（0 ~ 200） */
 	XWCORE_API float GetWarWeariness(const FXWWorld& World, FCivilizationHandle Civ);
 
@@ -348,6 +357,16 @@ namespace XWDiplomacy
 	 * 自己对自己 = L5。
 	 */
 	XWCORE_API EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target);
+
+	/** 情报从哪来（C3 第 17 步外交页的小字与悬停；条件同 GetIntelLevel）：探到首都 · 有使节 · 有商路 · 授予的层 */
+	struct FIntelSources
+	{
+		bool bCapital = false;
+		bool bEnvoy = false;
+		bool bTradeRoute = false;
+		EIntelLayer Granted = EIntelLayer::Geography;
+	};
+	XWCORE_API FIntelSources GetIntelSources(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target);
 
 	/**
 	 * 这个人能不能进这一格（w5 边界）——只管领土，不管地形、占格。寻路的挡格判断和 `CanStandAt` 都调它。

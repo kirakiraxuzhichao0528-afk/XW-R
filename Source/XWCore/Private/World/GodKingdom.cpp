@@ -24,6 +24,14 @@ bool HasKingdomGod(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle
 	return false;
 }
 
+FPersonHandle GetKingdomGod(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!C) { return FPersonHandle(); }
+	for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H)) { return H; } }
+	return FPersonHandle();
+}
+
 void SyncOne(FXWWorld& World, FPersonHandle Person, bool bYearEnd)
 {
 	if (!IsKingdomGod(World, Person)) { return; }

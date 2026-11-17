@@ -1080,6 +1080,14 @@ float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCiviliz
 	if (const float* Fixed = World.DebugFriction.Find({ From, Toward })) { return *Fixed; }   // 场景直接定的
 	// 现算（2.0 落地 B8-2）：本国城里信对方神的人占几成、对方在本国传教的人数、神谱宿怨
 	const FDiplomacyParams& P = World.DiplomacyParams;
+	const FFaithFrictionParts Parts = GetFaithFrictionParts(World, From, Toward);
+	return Parts.Share * P.FrictionShareWeight + Parts.Preachers * P.FrictionPerPreacher + (Parts.bGodFeud ? P.FrictionGodFeud : 0.0f);
+}
+
+FFaithFrictionParts GetFaithFrictionParts(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
+{
+	FFaithFrictionParts Out;
+	if (!From.IsSet() || !Toward.IsSet() || From == Toward) { return Out; }
 	const FGodHandle TheirGod = World.FindGodOf(Toward);
 	TArray<FCityHandle> Mine;
 	World.GetCities().GetCitiesOf(From, Mine);
@@ -1106,8 +1114,10 @@ float GetFaithFriction(const FXWWorld& World, FCivilizationHandle From, FCiviliz
 			if (Target && Target->Civilization == From) { ++Preachers; }
 		}
 	}
-	const float Share = Citizens > 0 ? (float)Believers / (float)Citizens : 0.0f;
-	return Share * P.FrictionShareWeight + Preachers * P.FrictionPerPreacher + (HasGodFeud(World, From, Toward) ? P.FrictionGodFeud : 0.0f);
+	Out.Share = Citizens > 0 ? (float)Believers / (float)Citizens : 0.0f;
+	Out.Preachers = Preachers;
+	Out.bGodFeud = HasGodFeud(World, From, Toward);
+	return Out;
 }
 
 float GetWarWeariness(const FXWWorld& World, FCivilizationHandle Civ)
@@ -1233,6 +1243,25 @@ EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCi
 
 	const int32 Granted = Knowledge ? (int32)Knowledge->GetIntelGrant(Target) : (int32)EIntelLayer::Geography;
 	return (EIntelLayer)FMath::Max(Diplomatic, Granted);
+}
+
+FIntelSources GetIntelSources(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Target)
+{
+	FIntelSources Out;
+	const FEntityRegistry& Entities = World.GetEntities();
+	if (!Entities.FindCivilization(Viewer) || !Entities.FindCivilization(Target) || Viewer == Target) { return Out; }
+	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewer);
+	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
+	Out.bCapital = Knowledge && Capital && Capital->Civilization == Target && Knowledge->IsExplored(Capital->CenterTile);
+	Out.bEnvoy = HasDelegation(World, Viewer, Target);
+	for (const FTradeRoute& Route : World.TradeRoutes)
+	{
+		const FCity* Home = World.GetCities().Find(Route.HomeCity);
+		const FCity* Dest = World.GetCities().Find(Route.TargetCity);
+		if (Home && Dest && Home->Civilization == Viewer && Dest->Civilization == Target) { Out.bTradeRoute = true; break; }
+	}
+	Out.Granted = Knowledge ? Knowledge->GetIntelGrant(Target) : EIntelLayer::Geography;
+	return Out;
 }
 
 void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, float Value)

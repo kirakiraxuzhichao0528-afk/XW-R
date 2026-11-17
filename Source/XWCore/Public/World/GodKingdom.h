@@ -28,6 +28,8 @@ namespace XWGodKingdom
 	XWCORE_API bool IsKingdomGod(const FXWWorld& World, FPersonHandle Person);
 	/** 这一国有没有活着的神国之神（Except 不算） */
 	XWCORE_API bool HasKingdomGod(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Except = FPersonHandle());
+	/** 某国的准神是谁（一国一位，C3 第 17 步外交页「神与准神」）；没有返回空 */
+	XWCORE_API FPersonHandle GetKingdomGod(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 同步一位 / 全部；bYearEnd：回合末那一次（顺带扶起国库回正的、灭国的陨落） */
 	XWCORE_API void SyncOne(FXWWorld& World, FPersonHandle Person, bool bYearEnd = false);
 	XWCORE_API void SyncAll(FXWWorld& World, bool bYearEnd = false);
