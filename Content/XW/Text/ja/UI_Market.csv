@@ -1,81 +1,81 @@
 ﻿Key,Text
 # 日本語訳は第 22 歩まで中国語の仮置き。C3 第 20 步：集市（规格-20 三之一）。键只许字母数字点下划线；说明里不用半角逗号
-UI.Market.Title,集市
-UI.Market.Flavor,货从哪里来，人往哪里去。
-UI.Market.OnSale,本国在售
-UI.Market.Pieces,{N} 件
-UI.Market.NextAuction,下一场拍卖会
-UI.Market.YearHead,第 {N} 年年头
-UI.Market.TabGoods,货单 {N} 件
-UI.Market.TabAuction,拍卖会 拍品 {N}
-UI.Market.Close,关闭
-UI.Market.Nobody,无
-UI.Market.Empty,无
-UI.Market.LaterStep,第 {N} 步接上
-UI.Market.GroupGear,装备
-UI.Market.GroupLeaf,理性之叶
-UI.Market.GroupMaps,宝图与图纸抄本
+UI.Market.Title,市場
+UI.Market.Flavor,品はどこから来て、人はどこへ行くのか。
+UI.Market.OnSale,自国の出品
+UI.Market.Pieces,{N}点
+UI.Market.NextAuction,次回のオークション
+UI.Market.YearHead,第{N}年の年初
+UI.Market.TabGoods,品目 {N}点
+UI.Market.TabAuction,オークション 出品{N}
+UI.Market.Close,閉じる
+UI.Market.Nobody,なし
+UI.Market.Empty,なし
+UI.Market.LaterStep,第{N}段階で接続
+UI.Market.GroupGear,装備
+UI.Market.GroupLeaf,理性の葉
+UI.Market.GroupMaps,宝の地図と図面の写し
 UI.Market.GroupLuxury,奇珍
-UI.Market.GroupStrategic,战略资源
-UI.Market.GroupSummary,{Need} 件本国用得上 · 共 {N} 件 · 最低 {Low} 金币
-UI.Market.HeldBack,另有 {N} 片保留用于晋升
-UI.Market.CapitalHas,首都有 {List}
-UI.Market.ColName,名字
-UI.Market.ColCity,城
-UI.Market.ColConsign,寄卖
-UI.Market.ColPrice,卖价
-UI.Market.ColSupply,供需
+UI.Market.GroupStrategic,戦略資源
+UI.Market.GroupSummary,自国で使えるもの{Need}点 · 全{N}点 · 最安{Low}金貨
+UI.Market.HeldBack,ほか{N}枚は昇格用に確保
+UI.Market.CapitalHas,首都の所持：{List}
+UI.Market.ColName,名前
+UI.Market.ColCity,都市
+UI.Market.ColConsign,委託
+UI.Market.ColPrice,売値
+UI.Market.ColSupply,需給
 UI.Market.NameTier,{Name}（{Tier}）
-UI.Market.Needed,本国有人缺
-UI.Market.Consigned,寄卖 ·
-UI.Market.Gold,{N} 金币
-UI.Market.PriceTip,估价 {Value} · 供需{Supply} · 外国人加价另算
-UI.Market.Buyback,城收购价 {N}
-UI.Market.Factor,供需倍数 ×{N}
-UI.Market.Tight,偏紧 ↑
-UI.Market.Steady,平稳
-UI.Market.Loose,偏松 ↓
-UI.Market.Units,{N} 份
-UI.Market.PerUnit,一份 {N}
-UI.Market.RoutesLine,这座城出发的商路 {N} 条：通往 {To}
-UI.Market.NoRoutes,这座城没有出发的商路
-UI.Market.Footer,本国人物可在任一城购买；外国人物另有加价。
-UI.Market.LotMaps,宝图
-UI.Market.LotCopies,图纸抄本
+UI.Market.Needed,自国に必要な者がいる
+UI.Market.Consigned,委託 ·
+UI.Market.Gold,{N}金貨
+UI.Market.PriceTip,見積 {Value} · 需給{Supply} · 他国の者への上乗せは別途
+UI.Market.Buyback,都市の買取価格 {N}
+UI.Market.Factor,需給倍率 ×{N}
+UI.Market.Tight,逼迫 ↑
+UI.Market.Steady,安定
+UI.Market.Loose,緩和 ↓
+UI.Market.Units,{N}個
+UI.Market.PerUnit,一個{N}
+UI.Market.RoutesLine,この都市から出る商路{N}本：行き先 {To}
+UI.Market.NoRoutes,この都市から出る商路はない
+UI.Market.Footer,自国の人物はどの都市でも購入できる。他国の人物は上乗せがある。
+UI.Market.LotMaps,宝の地図
+UI.Market.LotCopies,図面の写し
 UI.Market.LuxuryUnits,{Name} × {N}
-UI.Market.LotLine,{Seller} · 估价 {Value} · 最高 {Top}
-UI.Market.NoBid,无人出价
-UI.Market.LotsN,{N} 件
-UI.Market.LotsBeaten,被出价压过 · {N} 件
-UI.Market.NoLots,这一场还没有拍品
-UI.Market.LotFooter,每件仅显示当前最高价，不显示出价者。
-UI.Market.Seller,卖方
-UI.Market.FromTreasury,出自国库 / 城库
-UI.Market.FromOwn,个人
-UI.Market.VenueLine,{Venue} 拍卖会 · 第 {N} 年年头开拍
-UI.Market.Bid,出价
-UI.Market.BidNone,本国未出价
-UI.Market.BidTop,本国最高
-UI.Market.BidBelow,本国低于当前最高
-UI.Market.Reserve,起拍
-UI.Market.Value,估价
-UI.Market.Top,当前最高
-UI.Market.Ours,本国
-UI.Market.BidSource,本国出价来源
-UI.Market.SrcTreasury,国库代出
-UI.Market.SrcCity,城库代出
-UI.Market.SrcOwn,个人出价
-UI.Market.Bidder,出价人
-UI.Market.Last,上一场
-UI.Market.LastNone,还没开过拍卖会
-UI.Market.LastSummary,{Item} 最高成交 · 第 {N} 年年头
-UI.Market.LastTip,{Venue} 拍卖会 第 {Y} 年年头 · 成交 {N} 件 · 总价 {Gold} 金币
-UI.Market.OursBoughtUnknown,本国购得：无记录
-UI.Market.JumpChronicle,编年史 ›
-UI.Market.KeyPage,切换分页
-UI.Market.KeyHover,悬停
-UI.Market.KeyHoverDo,货、卖价：说明
-UI.Market.KeyLeft,左键
-UI.Market.KeyCity,城名：打开城市面板
-UI.Market.KeyLot,拍品：查看
-UI.Market.KeyPerson,人名：查看人物
+UI.Market.LotLine,{Seller} · 見積 {Value} · 最高 {Top}
+UI.Market.NoBid,入札なし
+UI.Market.LotsN,{N}点
+UI.Market.LotsBeaten,競り負け · {N}点
+UI.Market.NoLots,今回はまだ出品がない
+UI.Market.LotFooter,各品の現在の最高額のみ表示し、入札者は表示しない。
+UI.Market.Seller,出品者
+UI.Market.FromTreasury,国庫 / 都市庫より
+UI.Market.FromOwn,個人
+UI.Market.VenueLine,{Venue}のオークション · 第{N}年の年初に開始
+UI.Market.Bid,入札
+UI.Market.BidNone,自国は未入札
+UI.Market.BidTop,自国が最高額
+UI.Market.BidBelow,自国は現在の最高額を下回る
+UI.Market.Reserve,開始額
+UI.Market.Value,見積
+UI.Market.Top,現在の最高額
+UI.Market.Ours,自国
+UI.Market.BidSource,自国の入札の出どころ
+UI.Market.SrcTreasury,国庫が代払い
+UI.Market.SrcCity,都市庫が代払い
+UI.Market.SrcOwn,個人の入札
+UI.Market.Bidder,入札者
+UI.Market.Last,前回
+UI.Market.LastNone,まだオークションは開かれていない
+UI.Market.LastSummary,{Item}が最高額で落札 · 第{N}年の年初
+UI.Market.LastTip,{Venue}のオークション 第{Y}年の年初 · 落札{N}点 · 総額{Gold}金貨
+UI.Market.OursBoughtUnknown,自国の落札：記録なし
+UI.Market.JumpChronicle,年代記 ›
+UI.Market.KeyPage,ページ切替
+UI.Market.KeyHover,ホバー
+UI.Market.KeyHoverDo,品・売値：説明
+UI.Market.KeyLeft,左クリック
+UI.Market.KeyCity,都市名：都市パネルを開く
+UI.Market.KeyLot,出品：閲覧
+UI.Market.KeyPerson,人名：人物を閲覧

@@ -2,105 +2,105 @@
 # C3 第 18 步：星位图（规格-18）。键只许字母数字点下划线；值里不用半角逗号
 
 # 页头
-UI.Stars.Title,星位图
-UI.Stars.Flavor,群星排成一条路，凡人只看得见脚下几颗。
-UI.Stars.Researching,在研
-UI.Stars.LitCount,已点亮
+UI.Stars.Title,星位図
+UI.Stars.Flavor,群星は一本の道を成すが、凡人の目に映るのは足元の数粒だけ。
+UI.Stars.Researching,研究中
+UI.Stars.LitCount,点灯済み
 UI.Stars.Of,{A} / {B}
-UI.Stars.None,未选
-UI.Stars.WillPick,将选：{X}
-UI.Stars.AutoPick,空着时由规则照星表次序替吾神选
-UI.Stars.NoWorld,没有正在跑的一局
+UI.Stars.None,未選択
+UI.Stars.WillPick,選択予定：{X}
+UI.Stars.AutoPick,空欄のままなら、星表の順に従い規則が我が神に代わって選ぶ
+UI.Stars.NoWorld,進行中の対局がありません
 
 # 星图
-UI.Stars.Era.Forbidden,禁忌之学
-UI.Stars.Fuel.Technology,科技
+UI.Stars.Era.Forbidden,禁忌の学
+UI.Stars.Fuel.Technology,科学
 UI.Stars.Fuel.Civic,文化
-UI.Stars.Lit,已点亮
+UI.Stars.Lit,点灯済み
 UI.Stars.Current,研究中
-UI.Stars.Open,可研究
-UI.Stars.Locked,未解锁
-UI.Stars.Ripe,已结果
-UI.Stars.Unripe,未结果
-UI.Stars.Branches,树枝 {N} / {M}
-UI.Stars.Cost,花费 {N} {Fuel}
-UI.Stars.AfterLine,点亮后：{X}
-UI.Stars.Kind.TechnologyTrunk,科技树干
-UI.Stars.Kind.CivicTrunk,文化树干
-UI.Stars.Kind.TechnologyLeaf,树叶树枝（科技）
-UI.Stars.Kind.CivicLeaf,树叶树枝（文化）
-UI.Stars.Kind.TechnologyFruit,果实树枝（科技）
-UI.Stars.Kind.CivicFruit,果实树枝（文化）
+UI.Stars.Open,研究可能
+UI.Stars.Locked,未解放
+UI.Stars.Ripe,結実済み
+UI.Stars.Unripe,未結実
+UI.Stars.Branches,枝 {N} / {M}
+UI.Stars.Cost,消費 {Fuel}{N}
+UI.Stars.AfterLine,点灯後：{X}
+UI.Stars.Kind.TechnologyTrunk,科学の幹
+UI.Stars.Kind.CivicTrunk,文化の幹
+UI.Stars.Kind.TechnologyLeaf,葉の枝（科学）
+UI.Stars.Kind.CivicLeaf,葉の枝（文化）
+UI.Stars.Kind.TechnologyFruit,果実の枝（科学）
+UI.Stars.Kind.CivicFruit,果実の枝（文化）
 
 # 名词提示（照百科 34）
-UI.Stars.Term.Trunk,树干
-UI.Stars.Term.Trunk.Tip,科技、文化两条树干，各同时研究一颗星；树干上的星按时代排。
-UI.Stars.Term.LeafBranch,树叶树枝
-UI.Stars.Term.LeafBranch.Tip,挂在树干上；点亮后解锁楼、改良、国策、术式研究品级这些。
-UI.Stars.Term.FruitBranch,果实树枝
-UI.Stars.Term.FruitBranch.Tip,生在树干上、通往一颗果实的树枝。一颗果实的几根果实树枝全部点亮、前一颗果实也已结，它就结果，本国的人才能升到这一阶。
-UI.Stars.Term.Gaze,注视
-UI.Stars.Term.Gaze.Tip,一个人反复做某位神所爱的事，这位神就会留意他；留意到一定程度，他便被这位神注视，一生不撤。
-UI.Stars.Term.Threshold,神性门槛
-UI.Stars.Term.Threshold.Tip,升到这一阶，体内神性要先到这一阶的门槛。
+UI.Stars.Term.Trunk,幹
+UI.Stars.Term.Trunk.Tip,科学と文化の二本の幹で、それぞれ同時に一つの星を研究できる。幹の星は時代順に並ぶ。
+UI.Stars.Term.LeafBranch,葉の枝
+UI.Stars.Term.LeafBranch.Tip,幹から伸びる枝。点灯すると建物・改良・国策・術式研究の階位などが解放される。
+UI.Stars.Term.FruitBranch,果実の枝
+UI.Stars.Term.FruitBranch.Tip,幹から伸び、一つの果実へ通じる枝。一つの果実の枝がすべて点灯し、前の果実も結実済みなら実を結び、自国の者がその階位へ昇れるようになる。
+UI.Stars.Term.Gaze,注視
+UI.Stars.Term.Gaze.Tip,ある神が好むことを繰り返す者は、その神の目に留まる。注目が一定に達すると、その神に注視され、生涯解かれない。
+UI.Stars.Term.Threshold,神性の閾値
+UI.Stars.Term.Threshold.Tip,この階位へ昇るには、体内の神性がまずこの階位の閾値に達している必要がある。
 
 # 右栏 · 选中一颗星
-UI.Stars.SetResearch,设为研究
-UI.Stars.NeedStar,需要：{X}
-UI.Stars.Progress,研究进度
-UI.Stars.AboutYears,约 {N} 年
-UI.Stars.NoProgress,无进展
-UI.Stars.InvestedN,已投入 {N}
-UI.Stars.NotStarted,未开始
-UI.Stars.PerYear,{P}% · 每年 {N}
-UI.Stars.Kept,已投入的再次研究时保留
-UI.Stars.After,点亮后
-UI.Stars.Unlocks1,解锁 {X}
-UI.Stars.UnlocksN,解锁 {X} 等 {N} 项
-UI.Stars.Nothing,无
-UI.Stars.PrereqAfter,前置与之后
-UI.Stars.Prereq,前置
-UI.Stars.NoPrereq,无
-UI.Stars.NextN,之后可研究 {N} 颗
-UI.Stars.PrereqDone,前置已齐
-UI.Stars.PrereqMissing,还缺 {N} 颗
+UI.Stars.SetResearch,研究に設定
+UI.Stars.NeedStar,必要：{X}
+UI.Stars.Progress,研究の進捗
+UI.Stars.AboutYears,約{N}年
+UI.Stars.NoProgress,進展なし
+UI.Stars.InvestedN,投入済み{N}
+UI.Stars.NotStarted,未着手
+UI.Stars.PerYear,{P}% · 毎年{N}
+UI.Stars.Kept,投入済みの分は再研究時に引き継がれる
+UI.Stars.After,点灯後
+UI.Stars.Unlocks1,{X}を解放
+UI.Stars.UnlocksN,{X}ほか{N}項目を解放
+UI.Stars.Nothing,なし
+UI.Stars.PrereqAfter,前提と後続
+UI.Stars.Prereq,前提
+UI.Stars.NoPrereq,なし
+UI.Stars.NextN,後続で研究可能な星{N}個
+UI.Stars.PrereqDone,前提は充足
+UI.Stars.PrereqMissing,あと{N}個足りない
 
 # 右栏 · 选中一颗果实
-UI.Stars.Fruit,果实
-UI.Stars.FruitName,{Rank}之果
-UI.Stars.FruitLine,结果后，本国人物可晋升为{Rank}。
-UI.Stars.NeedBranches,需要的树枝
-UI.Stars.BranchesLeft,还缺 {N} 枝
-UI.Stars.AllLit,已全部点亮
-UI.Stars.BranchesSum,{A} / {B} · 可研究 {O} · 未解锁 {L}
-UI.Stars.At,位于 {X}
-UI.Stars.NeedFruit,需要：{Rank}之果
-UI.Stars.PromoteNeed,晋升还需
-UI.Stars.NeedShort.Faith,主信一位神与神性
-UI.Stars.NeedShort.Serve,侍奉与神性
-UI.Stars.NeedShort.Gazed,注视与神性
-UI.Stars.NeedShort.Wonder,构筑神迹与神性
+UI.Stars.Fruit,果実
+UI.Stars.FruitName,{Rank}の果実
+UI.Stars.FruitLine,結実すると、自国の人物は{Rank}へ昇格できる。
+UI.Stars.NeedBranches,必要な枝
+UI.Stars.BranchesLeft,あと{N}本
+UI.Stars.AllLit,すべて点灯済み
+UI.Stars.BranchesSum,{A} / {B} · 研究可能{O} · 未解放{L}
+UI.Stars.At,所在：{X}
+UI.Stars.NeedFruit,必要：{Rank}の果実
+UI.Stars.PromoteNeed,昇格にさらに必要なもの
+UI.Stars.NeedShort.Faith,主信する神と神性
+UI.Stars.NeedShort.Serve,奉仕と神性
+UI.Stars.NeedShort.Gazed,注視と神性
+UI.Stars.NeedShort.Wonder,構築神跡と神性
 UI.Stars.NeedShort.None,神性
-UI.Stars.Need.Faith,有主信的神
-UI.Stars.Need.Serve,在圣堂侍奉够年数
-UI.Stars.Need.Gazed,受一位神注视（晋升为该神途径的主教）
-UI.Stars.Need.Wonder,本国有一座本途径的构筑神迹没有天使绑着
-UI.Stars.Need.Divinity,神性达到门槛
-UI.Stars.NeedQuasi,神挑选 · 容纳仪式
-UI.Stars.NeedQuasiLine,本途径的神从天使里挑被它注视最深的一位，再过容纳仪式。
-UI.Stars.People,本国各阶人数
-UI.Stars.NoneOfRank,尚无{Rank}
-UI.Stars.RankN,{Rank} {N} 人
-UI.Stars.Nobody,没有人
+UI.Stars.Need.Faith,主信する神がいること
+UI.Stars.Need.Serve,聖堂で必要な年数だけ奉仕すること
+UI.Stars.Need.Gazed,一柱の神に注視されること（その神の途径の司教へ昇格）
+UI.Stars.Need.Wonder,自国にこの途径の構築神跡があり、天使に縛られていないこと
+UI.Stars.Need.Divinity,神性が閾値に達していること
+UI.Stars.NeedQuasi,神の選定 · 受容の儀
+UI.Stars.NeedQuasiLine,この途径の神が、最も深く注視する天使を一人選び、受容の儀を行う。
+UI.Stars.People,自国の階位別人数
+UI.Stars.NoneOfRank,{Rank}はまだいない
+UI.Stars.RankN,{Rank} {N}人
+UI.Stars.Nobody,誰もいない
 
 # 键位
-UI.Stars.KeyLeft,左键
-UI.Stars.KeyWheel,滚轮
-UI.Stars.KeyHover,悬停
+UI.Stars.KeyLeft,左クリック
+UI.Stars.KeyWheel,ホイール
+UI.Stars.KeyHover,ホバー
 UI.Stars.KeyEsc,Esc
-UI.Stars.KeyStar,星：查看
-UI.Stars.KeyBranch,树枝：定位到所在星
-UI.Stars.KeyFruit,果实：查看
-UI.Stars.KeyZoom,缩放（右键拖动平移）
-UI.Stars.KeyTerm,紫色虚线词：解释
-UI.Stars.KeyClose,关闭
+UI.Stars.KeyStar,星：閲覧
+UI.Stars.KeyBranch,枝：所属する星へ移動
+UI.Stars.KeyFruit,果実：閲覧
+UI.Stars.KeyZoom,拡大縮小（右クリックドラッグで移動）
+UI.Stars.KeyTerm,紫の点線の語：解説
+UI.Stars.KeyClose,閉じる

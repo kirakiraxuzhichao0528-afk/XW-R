@@ -2,710 +2,710 @@
 # UI.csv の日本語訳。C3 第 0 步の間は中国語の仮置き（第 22 歩で翻訳）
 
 # C3 新界面（2026-11-16 起）：通用
-UI.Common.Confirm,确认
-UI.Common.Cancel,取消
-UI.Key.Hover,悬停
-UI.Key.Middle,中键
-UI.Key.Right,右键
-UI.Key.Left,左键
+UI.Common.Confirm,確認
+UI.Common.Cancel,キャンセル
+UI.Key.Hover,ホバー
+UI.Key.Middle,中ボタン
+UI.Key.Right,右クリック
+UI.Key.Left,左クリック
 # C3 第 0 步样式板（规格-00-样式板；演示数据照 c3-flow/10、20 页）
-UI.Board.Title,样式板
-UI.Board.FontWarn,字体资源没有导入：现在用的是引擎默认字体（跑 Scripts/import_xw_c3_fonts.py）
-UI.Board.Sec.Color,颜色
-UI.Board.Sec.Font,字
-UI.Board.Sec.Panel,面板与按钮
-UI.Board.Sec.Tab,页签
-UI.Board.Sec.Fold,折叠块
-UI.Board.Sec.Bar,条与对比条
-UI.Board.Sec.Quote,引文
-UI.Board.Sec.Tip,悬停与名词
-UI.Board.Sec.Seal,印、奖章与角花
-UI.Board.CourtPage,第二页：C3 各步新加的部件
-UI.Board.Sec.CourtBar,段进度与次数菱形（第 1 步）
-UI.Board.Sec.CourtHub,入口行（第 1 步）
-UI.Board.Sec.CourtRack,祈愿栏（第 1 步）
-UI.Board.Sec.CourtButtons,角上的小钮与折尾缎带钮（第 1 步）
-UI.Board.Court.BarsNow,走到第二段
-UI.Board.Court.BarsDone,固定的几段走完
-UI.Board.Court.PipsSome,用了一次
-UI.Board.Court.PipsNone,用完了
-UI.Board.Court.HubWhy,需要：设立黯影圣典
-UI.Board.Sec.OracleCard,塔罗牌（第 2 步）
-UI.Board.Sec.OracleSuit,花色与不满（第 2 步）
-UI.Board.Oracle.CardDone,完成
-UI.Board.Oracle.CardFailed,未完成
-UI.Board.Oracle.SuitLit,亮
-UI.Board.Oracle.SuitHot,悬停
-UI.Board.Oracle.SuitOff,暗
-UI.Board.Oracle.Bar,红的那截是这次涨的
+UI.Board.Title,スタイルボード
+UI.Board.FontWarn,フォントがインポートされていません：現在はエンジン標準フォントを使用中（Scripts/import_xw_c3_fonts.py を実行）
+UI.Board.Sec.Color,色
+UI.Board.Sec.Font,フォント
+UI.Board.Sec.Panel,パネルとボタン
+UI.Board.Sec.Tab,タブ
+UI.Board.Sec.Fold,折りたたみブロック
+UI.Board.Sec.Bar,バーと比較バー
+UI.Board.Sec.Quote,引用文
+UI.Board.Sec.Tip,ホバーと用語
+UI.Board.Sec.Seal,印・メダル・隅飾り
+UI.Board.CourtPage,2ページ目：C3の各ステップで追加した部品
+UI.Board.Sec.CourtBar,段の進行と回数の菱形（第1ステップ）
+UI.Board.Sec.CourtHub,入口の行（第1ステップ）
+UI.Board.Sec.CourtRack,祈願ラック（第1ステップ）
+UI.Board.Sec.CourtButtons,隅の小ボタンと折り尾リボンボタン（第1ステップ）
+UI.Board.Court.BarsNow,第2段に到達
+UI.Board.Court.BarsDone,固定の段をすべて終えた
+UI.Board.Court.PipsSome,1回使用
+UI.Board.Court.PipsNone,使い切った
+UI.Board.Court.HubWhy,必要：影の聖典の設立
+UI.Board.Sec.OracleCard,タロットカード（第2ステップ）
+UI.Board.Sec.OracleSuit,スートと不興（第2ステップ）
+UI.Board.Oracle.CardDone,完了
+UI.Board.Oracle.CardFailed,未達成
+UI.Board.Oracle.SuitLit,点灯
+UI.Board.Oracle.SuitHot,ホバー
+UI.Board.Oracle.SuitOff,消灯
+UI.Board.Oracle.Bar,赤い部分が今回の増加分
 UI.Board.Color.Ink,墨
-UI.Board.Color.Ink2,深底
-UI.Board.Color.Panel,面板
-UI.Board.Color.Panel2,块头
-UI.Board.Color.Slot,槽
-UI.Board.Color.Line,内框线
-UI.Board.Color.Line2,细线
-UI.Board.Color.Line3,表格线
-UI.Board.Color.RedTab,选中
+UI.Board.Color.Ink2,地色
+UI.Board.Color.Panel,パネル
+UI.Board.Color.Panel2,ブロック見出し
+UI.Board.Color.Slot,スロット
+UI.Board.Color.Line,内枠線
+UI.Board.Color.Line2,細線
+UI.Board.Color.Line3,表の罫線
+UI.Board.Color.RedTab,選択中
 UI.Board.Color.Cream,骨白
-UI.Board.Color.Text,正文
-UI.Board.Color.Dim,暗字
+UI.Board.Color.Text,本文
+UI.Board.Color.Dim,淡色文字
 UI.Board.Color.Red,朱
 UI.Board.Color.Gold,金
 UI.Board.Color.God,神
-UI.Board.Color.Voice,心声
-UI.Board.Color.Good,好
-UI.Board.Color.Bad,坏
+UI.Board.Color.Voice,心の声
+UI.Board.Color.Good,良
+UI.Board.Color.Bad,悪
 UI.Board.Color.Wood,木
-UI.Board.Kai,文楷
-UI.Board.KaiSample,神陨落的地方，仍有东西守着。
-UI.Board.Sans,黑体
-UI.Board.SansSample,今年：官俸 +32 · 亚当 +20 · 听心声 −6
-UI.Board.Year,第 6 年
-UI.Board.Era,古典时代
-UI.Board.NextCourt,下一次临世
-UI.Board.NextCourtValue,4 年后
-UI.Board.Gold,金币
+UI.Board.Kai,楷書体
+UI.Board.KaiSample,神が堕ちた地には、今もなお守るものがある。
+UI.Board.Sans,ゴシック体
+UI.Board.SansSample,今年：官俸 +32 · アダム +20 · 心の声を聴く −6
+UI.Board.Year,第6年
+UI.Board.Era,古典時代
+UI.Board.NextCourt,次の臨世
+UI.Board.NextCourtValue,4年後
+UI.Board.Gold,金貨
 UI.Board.GoldValue,1020
-UI.Board.GoldSub,+120 · 私库 80
+UI.Board.GoldSub,+120 · 私庫 80
 UI.Board.Divinity,神性
 UI.Board.DivinityValue,286
 UI.Board.DivinitySub,+46
-UI.Board.Alerts,警报
-UI.Board.Alert.War,交战中 · 瓦卢西亚：对方第 4 年宣战
-UI.Board.Alert.Exposed,差事败露 · 收买瓦卢西亚：被对方察觉 1 次
-UI.Board.Alert.Volcano,东山火山活跃
-UI.Board.Alert.Unpaid,欠俸 1 人 · 北境城卡斯：已欠 2 年
-UI.Board.Alert.Faction,朋党不满将满 · 伊瑟一派：要联名请愿
-UI.Board.Alert.Graft,贪墨被揭发 · 南河城：哈林经手 6 金币
-UI.Board.Alert.Captive,俘虏待处置 1 人
-UI.Board.Alert.Vacancy,主事空缺 · 奉纳署
-UI.Board.Alert.Outbid,出价被压过 · 潮门拍卖会的魔晶
+UI.Board.Alerts,警報
+UI.Board.Alert.War,交戦中 · ヴァルーシア：相手が第4年に宣戦
+UI.Board.Alert.Exposed,任務発覚 · ヴァルーシア買収：相手に1回察知された
+UI.Board.Alert.Volcano,東山の火山が活動中
+UI.Board.Alert.Unpaid,俸禄未払い1人 · 北境城カース：2年分未払い
+UI.Board.Alert.Faction,朋党の不満が限界間近 · イセル派：連名で請願へ
+UI.Board.Alert.Graft,汚職が発覚 · 南河城：ハリンが6金貨を扱った
+UI.Board.Alert.Captive,処遇待ちの捕虜1人
+UI.Board.Alert.Vacancy,主事が空席 · 奉納署
+UI.Board.Alert.Outbid,入札で上回られた · 潮門オークションの魔晶
 UI.Board.PanelPerson,人物
-UI.Board.PersonBody,卡丽丝今年在北境城办差，进展过半，再一年可以禀报。
-UI.Board.PersonFlavor,她记得每一个欠她的人。
-UI.Board.Valusia,瓦卢西亚
-UI.Board.To,向
-UI.Board.Hem,赫姆
-UI.Board.War,宣战
-UI.Board.TermLead,国库的
+UI.Board.PersonBody,カリスは今年、北境城で任務にあたっており、半ば進んでいる。あと1年で報告できる。
+UI.Board.PersonFlavor,彼女は、自分に借りのある者を一人残らず覚えている。
+UI.Board.Valusia,ヴァルーシア
+UI.Board.To,に
+UI.Board.Hem,ヘム
+UI.Board.War,宣戦
+UI.Board.TermLead,国庫の
 UI.Board.Term.Divinity,神性
-UI.Board.TermTail,花在权能上。
-UI.Board.RightClick,右键名字出菜单：
-UI.Board.Karis,卡丽丝
-UI.Board.Tip.DivTitle,神性 286（国库）
-UI.Board.Tip.DivBodyA,现身、看人、
-UI.Board.Tip.DivBodyB,从这里扣（本年第一次不花）。
-UI.Board.Tip.DivRow,今年：官俸 +32 · 亚当 +20 · 听心声 −6
-UI.Board.Tip.DivFlavor,信仰流回神座，像潮水退回海里。
-UI.Board.Term.Listen,听心声
-UI.Board.Tip.ListenBody,右键一个人选「听心声」：这一年里他的面板全开、心声看得见。
-UI.Board.Tip.Second,第二层：里面的名词不再出提示。
-UI.Board.Tip.Pinned,已钉住
-UI.Board.Menu.Who,· 瓦卢西亚 · 主教
-UI.Board.Menu.View,查看人物
-UI.Board.Menu.Listen,听心声
-UI.Board.Menu.ListenCost,本年首次免费
-UI.Board.Menu.Summon,召见
-UI.Board.Menu.SummonCost,本年还剩 2 位
-UI.Board.Menu.Presence,无处不在
-UI.Board.Menu.PresenceWhy,交战中不能用
-UI.Board.Menu.Locate,在地图上显示
-UI.Board.PanelGod,万门归一
-UI.Board.GodNeed,需要：禁制解开 · 国库神性 2000
-UI.Board.EndYear,结束这一年
-UI.Board.EndYearWhy,需要：处理 2 份突发祈愿
-UI.Board.Cast,发动
-UI.Board.BackCourt,返回临世
-UI.Board.Seal,盖印
-UI.Board.Shelve,搁置
-UI.Board.ConfirmTitle,结束这一年
-UI.Board.ConfirmBody,还有 1 份祈愿没有处理：结束这一年后，按它的默认走向了结。
-UI.Board.Tab.Overview,概况
-UI.Board.Tab.Relations,关系
-UI.Board.Tab.Life,一生
-UI.Board.Tab.Mood,心境与所求
-UI.Board.Fold.Battle,战况
-UI.Board.Fold.BattleSum,第 2 年 · 最后一年
-UI.Board.Fold.BattleSum2,守卫负伤
-UI.Board.Fold.BattleSum3,本国 占优
-UI.Board.Fold.BattleBody,两年内未攻下：编队退回，守卫带伤留在原处。
-UI.Board.Fold.Loot,宝藏
-UI.Board.Fold.LootSum,未知
-UI.Board.Fold.LootBody,传说藏着图纸；拿到之前不知道是什么。
-UI.Board.Fold.Around,对周边
-UI.Board.Fold.AroundSum,湖畔可以耕作
-UI.Board.Fold.AroundBody,神泪湖边的地块可以开垦。
+UI.Board.TermTail,は権能に使われる。
+UI.Board.RightClick,名前を右クリックでメニュー：
+UI.Board.Karis,カリス
+UI.Board.Tip.DivTitle,神性 286（国庫）
+UI.Board.Tip.DivBodyA,顕現・人物の閲覧などの
+UI.Board.Tip.DivBodyB,費用はここから引かれる（今年の初回は無料）。
+UI.Board.Tip.DivRow,今年：官俸 +32 · アダム +20 · 心の声を聴く −6
+UI.Board.Tip.DivFlavor,信仰は神座へ流れ戻る。潮が海へ退くように。
+UI.Board.Term.Listen,心の声を聴く
+UI.Board.Tip.ListenBody,人物を右クリックして「心の声を聴く」を選ぶと：その年のあいだ、その人物のパネルがすべて開き、心の声が見える。
+UI.Board.Tip.Second,第2層：中の用語にはヒントを出さない。
+UI.Board.Tip.Pinned,固定済み
+UI.Board.Menu.Who,· ヴァルーシア · 司教
+UI.Board.Menu.View,人物を見る
+UI.Board.Menu.Listen,心の声を聴く
+UI.Board.Menu.ListenCost,今年の初回は無料
+UI.Board.Menu.Summon,謁見
+UI.Board.Menu.SummonCost,今年はあと2人
+UI.Board.Menu.Presence,遍在
+UI.Board.Menu.PresenceWhy,交戦中は使えない
+UI.Board.Menu.Locate,地図上に表示
+UI.Board.PanelGod,万門帰一
+UI.Board.GodNeed,必要：封印の解除 · 国庫の神性 2000
+UI.Board.EndYear,この年を終える
+UI.Board.EndYearWhy,必要：突発の祈願2件を処理
+UI.Board.Cast,発動
+UI.Board.BackCourt,臨世に戻る
+UI.Board.Seal,捺印
+UI.Board.Shelve,保留
+UI.Board.ConfirmTitle,この年を終える
+UI.Board.ConfirmBody,未処理の祈願が1件あります：この年を終えると、既定の流れで決着します。
+UI.Board.Tab.Overview,概況
+UI.Board.Tab.Relations,関係
+UI.Board.Tab.Life,生涯
+UI.Board.Tab.Mood,心境と望み
+UI.Board.Fold.Battle,戦況
+UI.Board.Fold.BattleSum,第2年 · 最終年
+UI.Board.Fold.BattleSum2,守衛が負傷
+UI.Board.Fold.BattleSum3,自国が優勢
+UI.Board.Fold.BattleBody,2年以内に陥とせなかった場合：部隊は撤退し、守衛は負傷したままその場に残る。
+UI.Board.Fold.Loot,宝物
+UI.Board.Fold.LootSum,不明
+UI.Board.Fold.LootBody,設計図が眠ると伝わる。手に入れるまで中身は分からない。
+UI.Board.Fold.Around,周辺への効果
+UI.Board.Fold.AroundSum,湖畔で耕作できる
+UI.Board.Fold.AroundBody,神涙湖のほとりの土地を開墾できる。
 UI.Board.Bar.Divinity,神性
 UI.Board.Bar.Blood,血
-UI.Board.Bar.Progress,进度
-UI.Board.Cmp.Ours,本国编队 · 4 人
-UI.Board.Cmp.Theirs,守卫
-UI.Board.Cmp.Word,占优
-UI.Board.Cmp.Tip,约七成把握
-UI.Board.Quote.God,高塔倒下之前，没有人抬头看。
-UI.Board.Quote.Voice,他凭什么坐在我上面？等着吧。
-UI.Board.Key.Hover,停 0.4 秒：提示
-UI.Board.Key.Pin,在提示上：钉住（或停 1.5 秒）
-UI.Board.Key.Right,名字：菜单；提示：关掉这一层
-UI.Board.Key.Esc,关闭最上面一层
+UI.Board.Bar.Progress,進行度
+UI.Board.Cmp.Ours,自国部隊 · 4人
+UI.Board.Cmp.Theirs,守衛
+UI.Board.Cmp.Word,優勢
+UI.Board.Cmp.Tip,勝算は約七割
+UI.Board.Quote.God,塔が倒れるまで、誰も顔を上げなかった。
+UI.Board.Quote.Voice,あいつがなぜ俺の上に座っている？ 見ていろ。
+UI.Board.Key.Hover,0.4秒停止：ヒント
+UI.Board.Key.Pin,ヒント上で：固定（または1.5秒停止）
+UI.Board.Key.Right,名前：メニュー；ヒント：この層を閉じる
+UI.Board.Key.Esc,最前面の層を閉じる
 
 # C3 第 1 步：临世外壳（规格-01；功能字照 00b 与 01 第七节，氛围字只用 01 第七节那 9 句里用得上的）
-UI.Court.CourtNo,第 {N} 次临世
+UI.Court.CourtNo,第{N}回臨世
 UI.Court.CourtNoFirst,{No} · {When}
-UI.Court.BeforeYear1,第 1 年之前
-UI.Court.Between,第 {A} 年与第 {B} 年之间
-UI.Court.S1Flavor,第 {A} 年已尽，第 {B} 年未始
-UI.Court.S1FlavorFirst,纪年未始
-UI.Court.Seg.Seg.Oracle,神谕
-UI.Court.Seg.Seg.Memorials,呈册
-UI.Court.Seg.Seg.Council,议事会
-UI.Court.Seg.Seg.SmallCouncil,密室小议
-UI.Court.Seg.Seg.Summons,召见
-UI.Court.Seg.Seg.Docs,批阅文书
+UI.Court.BeforeYear1,1年目以前
+UI.Court.Between,{A}年目と{B}年目の間
+UI.Court.S1Flavor,第{A}年は尽き、第{B}年はいまだ始まらず
+UI.Court.S1FlavorFirst,紀年はいまだ始まらず
+UI.Court.Seg.Seg.Oracle,神託
+UI.Court.Seg.Seg.Memorials,奏上の冊
+UI.Court.Seg.Seg.Council,評議会
+UI.Court.Seg.Seg.SmallCouncil,密室の小議
+UI.Court.Seg.Seg.Summons,謁見
+UI.Court.Seg.Seg.Docs,文書の裁可
 UI.Court.Seg.Seg.SecretOrder,密令
-UI.Court.FixedDone,{Last}已结束
-UI.Court.SegTitle,临世的段
+UI.Court.FixedDone,{Last}は終了した
+UI.Court.SegTitle,臨世の段
 UI.Court.SegRow,{Seg} · {State}
-UI.Court.SegDone,已完成
-UI.Court.SegNow,进行中
-UI.Court.SegLater,未开始
-UI.Court.NextTip,走到下一段，走过的不能回去。
-UI.Court.NextFlavor,朝会没有散了再开的道理。
-UI.Court.StarTitle,下一颗星
-UI.Court.TreeTech,知识
+UI.Court.SegDone,完了
+UI.Court.SegNow,進行中
+UI.Court.SegLater,未着手
+UI.Court.NextTip,次の段へ進む。通り過ぎた段には戻れない。
+UI.Court.NextFlavor,散会した朝議を再び開く道理はない。
+UI.Court.StarTitle,次の星
+UI.Court.TreeTech,知識
 UI.Court.TreeCivic,社会
-UI.Court.StarNone,{Tree}：未选
-UI.Court.StarYears,{Tree}：{Star} · 还要 {Years} 年
-UI.Court.StarStuck,{Tree}：{Star} · 没有产出
-UI.Court.StarClick,左键：打开星位图
-UI.Court.OracleNone,神谕 · 这次临世没有牌
-UI.Court.OracleActive,进行中
-UI.Court.OracleDone,已完成
-UI.Court.OracleFailed,已过期
-UI.Court.OracleLater,左键看牌面与做法
-UI.Court.OracleFlavor,祂的话，你尚未应。
-UI.Court.OracleFlavorDone,祂听见了。
-UI.Court.Edicts,敕令
-UI.Court.Summons,召见
-UI.Court.EdictsLeft,这次临世还能下 {N} 道敕令
-UI.Court.SummonsLeft,这次临世还能召见 {N} 次
-UI.Court.UsedUp,本次已用完
-UI.Court.UsedUpFlavor,余下的事，留待下次临世。
-UI.Court.Map,看地图
-UI.Court.MapTip,收起临世，看地图。
-UI.Court.MapFlavor,俯瞰你的大地。
-UI.Court.BackToCourt,回到临世
-UI.Court.Edict,敕令
-UI.Court.EdictLeft,剩 {N}
-UI.Court.Continue,继续
-UI.Court.NoReturn,过了这一段就回不来
-UI.Court.End,结束临世
-UI.Court.KeyNext,继续
-UI.Court.KeyClose,关闭
-UI.Court.KeySelect,选择
-UI.Court.KeyEnterLeft,Enter / 左键
-UI.Court.KeyEnter,进入
-UI.Court.Nothing,无事
-UI.Court.NothingFlavor,凡人尚不敢惊扰你。
-UI.Court.PageLater,这一段的页在第 {Step} 步做
-UI.Court.Back,返回
-UI.Court.NeedInst,需要：设立{Institution}
-UI.Court.Copies,份
-UI.Court.Left,剩
-UI.Court.Times,次
-UI.Court.NoLimit,不限次
-UI.Court.UnhandledLeft,还有 {N} 份祈愿未处理
-UI.Court.Hub.Seg.Docs.Name,批阅文书
-UI.Court.Hub.Seg.Docs.Desc,逐份审阅、处理祈愿
-UI.Court.Hub.Seg.Docs.Help,一份一份看这五年递上来的祈愿：批准、驳回、搁置，或者委派神官。
-UI.Court.Hub.Seg.Docs.Flavor,纸上的字，比说出口的话老实。
-UI.Court.Hub.Seg.Summons.Name,召见
-UI.Court.Hub.Seg.Summons.Desc,传召至多 3 人当面商议
-UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后上殿商议；可当场裁决该祈愿。
-UI.Court.Hub.Seg.Summons.Flavor,他们会在殿外候着，直到你开口。
-UI.Court.Hub.Seg.SmallCouncil.Name,密室小议
-UI.Court.Hub.Seg.SmallCouncil.Desc,选至多 3 人私下商议
-UI.Court.Hub.Seg.SmallCouncil.Help,挑几个人关起门来商量；设立律典庭以后才能当场裁决。
-UI.Court.Hub.Seg.SmallCouncil.Flavor,门关上以后，说的话才是真的。
+UI.Court.StarNone,{Tree}：未選択
+UI.Court.StarYears,{Tree}：{Star} · あと{Years}年
+UI.Court.StarStuck,{Tree}：{Star} · 産出なし
+UI.Court.StarClick,左クリック：星位図を開く
+UI.Court.OracleNone,神託 · 今回の臨世に札はない
+UI.Court.OracleActive,進行中
+UI.Court.OracleDone,完了
+UI.Court.OracleFailed,期限切れ
+UI.Court.OracleLater,左クリックで札の面とやり方を見る
+UI.Court.OracleFlavor,あの御方の言葉に、まだ応えていない。
+UI.Court.OracleFlavorDone,あの御方は聞き届けた。
+UI.Court.Edicts,勅令
+UI.Court.Summons,謁見
+UI.Court.EdictsLeft,今回の臨世で発布できる勅令はあと{N}件
+UI.Court.SummonsLeft,今回の臨世で謁見できるのはあと{N}回
+UI.Court.UsedUp,今回は使い切った
+UI.Court.UsedUpFlavor,残りの事は、次の臨世に持ち越す。
+UI.Court.Map,地図を見る
+UI.Court.MapTip,臨世をたたみ、地図を見る。
+UI.Court.MapFlavor,あなたの大地を見下ろす。
+UI.Court.BackToCourt,臨世に戻る
+UI.Court.Edict,勅令
+UI.Court.EdictLeft,残り{N}
+UI.Court.Continue,続ける
+UI.Court.NoReturn,この段を過ぎると戻れない
+UI.Court.End,臨世を終える
+UI.Court.KeyNext,続ける
+UI.Court.KeyClose,閉じる
+UI.Court.KeySelect,選択
+UI.Court.KeyEnterLeft,Enter / 左クリック
+UI.Court.KeyEnter,進む
+UI.Court.Nothing,特になし
+UI.Court.NothingFlavor,凡人は、まだあなたを煩わせる勇気がない。
+UI.Court.PageLater,この段のページは第{Step}ステップで作成
+UI.Court.Back,戻る
+UI.Court.NeedInst,必要：{Institution}の設立
+UI.Court.Copies,件
+UI.Court.Left,残り
+UI.Court.Times,回
+UI.Court.NoLimit,回数無制限
+UI.Court.UnhandledLeft,未処理の祈願があと{N}件
+UI.Court.Hub.Seg.Docs.Name,文書の裁可
+UI.Court.Hub.Seg.Docs.Desc,一件ずつ精査し、祈願を処理する
+UI.Court.Hub.Seg.Docs.Help,この五年のあいだに上がってきた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任。
+UI.Court.Hub.Seg.Docs.Flavor,紙の上の文字は、口にした言葉より正直だ。
+UI.Court.Hub.Seg.Summons.Name,謁見
+UI.Court.Hub.Seg.Summons.Desc,最大3人を召して直接協議する
+UI.Court.Hub.Seg.Summons.Help,まず人選を決め、次に議題を選び（省略可）、殿に上がって協議する。その場で該当の祈願を裁決できる。
+UI.Court.Hub.Seg.Summons.Flavor,彼らは殿の外で、あなたが口を開くまで控えている。
+UI.Court.Hub.Seg.SmallCouncil.Name,密室の小議
+UI.Court.Hub.Seg.SmallCouncil.Desc,最大3人を選び非公開で協議する
+UI.Court.Hub.Seg.SmallCouncil.Help,数人を選び、扉を閉ざして相談する。律典庭を設立するまで、その場での裁決はできない。
+UI.Court.Hub.Seg.SmallCouncil.Flavor,扉が閉まってから交わす言葉こそ、本音だ。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
-UI.Court.Hub.Seg.SecretOrder.Desc,不经朝议下达的敕令
-UI.Court.Hub.Seg.SecretOrder.Help,不经圣印院，直接下暗中的敕令。
-UI.Court.Hub.Seg.SecretOrder.Flavor,有些事，不必让所有人知道。
-UI.Court.Nobody,无人
+UI.Court.Hub.Seg.SecretOrder.Desc,朝議を経ずに発布する勅令
+UI.Court.Hub.Seg.SecretOrder.Help,聖印院を通さず、水面下の勅令を直接発布する。
+UI.Court.Hub.Seg.SecretOrder.Flavor,すべての者に知らせる必要のない事もある。
+UI.Court.Nobody,なし
 UI.Court.WhoAsks,{Who} · {Ask}
-UI.Court.Ignore.Ask.Inform,只是禀报，无需处理
-UI.Court.Ignore.Ask.Decide,交由负责人按国策倾向处理
-UI.Court.Ignore.Ask.Resources,延误；{Who}失望
-UI.Court.Ignore.Ask.Accuse,被检举者可能销毁证据或反诉
-UI.Court.Ignore.Ask.Plead,不予处理；{Who}对吾神的感恩下降
-UI.Court.Ignore.Ask.Credit,不予处理；{Who}不满
-UI.Court.Ignore.Ask.SelfGuard,{Who}会找替罪羊
-UI.Court.Ignore.Ask.Probe,{Who}得出自己的结论
-UI.Court.EndLead,还有 {N} 份祈愿没处理，结束后照下面这样走：
-UI.Court.MoreRows,另有 {N} 份
-UI.Court.UnusedVoid,未用的敕令 {Edicts} 道、召见 {Summons} 次，结束后作废。
-UI.Court.StarRule,科技未选下一颗星，结束后由规则代选。
-UI.Court.Done,完成
-UI.Court.NotDone,未完成
-UI.Court.LastOracle,上一张神谕
-UI.Court.Petitions,祈愿
-UI.Court.Urgent,紧急
-UI.Court.Enter,进入临世
-UI.Court.MapFirst,先看地图
-UI.Court.YearN,第 {N} 年
-UI.Court.CourtOver,临世结束
-UI.Court.BannerHandled,已处理祈愿 {N} / {Total}
-UI.Court.BannerEdicts,已下达敕令 {N}
-UI.Court.BannerSummons,已召见 {N}
-UI.Court.BannerOracle,神谕 {State}
-UI.Court.CloseBanner,关闭横幅
+UI.Court.Ignore.Ask.Inform,報告のみ。処理は不要です
+UI.Court.Ignore.Ask.Decide,担当者が国策の傾向に沿って処理します
+UI.Court.Ignore.Ask.Resources,遅延：{Who}が失望します
+UI.Court.Ignore.Ask.Accuse,告発された者が証拠を隠滅または反訴する恐れがあります
+UI.Court.Ignore.Ask.Plead,処理しない：我が神への{Who}の感謝が下がります
+UI.Court.Ignore.Ask.Credit,処理しない：{Who}が不満を抱きます
+UI.Court.Ignore.Ask.SelfGuard,{Who}は身代わりを探します
+UI.Court.Ignore.Ask.Probe,{Who}は自ら結論を出します
+UI.Court.EndLead,未処理の祈願が{N}件あります。終了後は以下のとおりに進みます：
+UI.Court.MoreRows,ほか{N}件
+UI.Court.UnusedVoid,未使用の勅令{Edicts}件・謁見{Summons}回は、終了後に失効します。
+UI.Court.StarRule,科学の次の星が未選択のため、終了後は規則が代わりに選びます。
+UI.Court.Done,完了
+UI.Court.NotDone,未達成
+UI.Court.LastOracle,前回の神託
+UI.Court.Petitions,祈願
+UI.Court.Urgent,緊急
+UI.Court.Enter,臨世に入る
+UI.Court.MapFirst,先に地図を見る
+UI.Court.YearN,第{N}年
+UI.Court.CourtOver,臨世終了
+UI.Court.BannerHandled,処理済みの祈願 {N} / {Total}
+UI.Court.BannerEdicts,発布した勅令 {N}
+UI.Court.BannerSummons,謁見済み {N}
+UI.Court.BannerOracle,神託 {State}
+UI.Court.CloseBanner,バナーを閉じる
 # C3 第 1 步：第一次临世的教学（台词占位，循环做完后和剧情一起写，C4）
-UI.Tutorial.Who,犹格 · 索托斯
-UI.Tutorial.Next,下一步
-UI.Tutorial.GotIt,知道了
-UI.Tutorial.StepOf,第 {N} / {Total} 步
+UI.Tutorial.Who,ヨグ＝ソトース
+UI.Tutorial.Next,次へ
+UI.Tutorial.GotIt,了解
+UI.Tutorial.StepOf,第{N} / {Total}ステップ
 UI.Tutorial.Placeholder,台词占位：犹格的口吻，循环做完后和剧情一起写（C4）。
 UI.Tutorial.PlaceholderShort,台词占位。
-UI.Tutorial.Open,这是第一次临世，在第 1 年之前。往后每五年，你都会回到这里。
-UI.Tutorial.Uses,每一次临世，你能下三道敕令，召见两次。用一次，这里就灭一格；灭尽了，便只能等下一次临世。
-UI.Tutorial.End,前面几段走完了。这里还能去批阅文书、召见、密室小议；办完了，点「结束临世」，就进入这五年。
-UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。
-UI.Tutorial.HintNext,前面几段一段接一段，走过就不回头。
-UI.Tutorial.HintMap,临世的时候，地图也看得见。点这里，看一眼你的城；再点「回到临世」就回来。
+UI.Tutorial.Open,これが最初の臨世、1年目以前です。これから五年ごとに、あなたはここへ戻ってきます。
+UI.Tutorial.Uses,一度の臨世で、勅令は三件発布でき、謁見は二回行えます。一つ使うたびにここが一つ消え、尽きれば次の臨世を待つほかありません。
+UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室の小議に進めます。済んだら「臨世を終える」を押せば、この五年へ入ります。
+UI.Tutorial.HintOracle,神託は、ヨグがこの五年のうちに果たせと命じる事柄です。果たせば褒賞があり、果たせなければヨグの不興を買います。
+UI.Tutorial.HintNext,前の段は一段ずつ続き、通り過ぎたら振り返れません。
+UI.Tutorial.HintMap,臨世のあいだも地図は見られます。ここを押して都市を一目見て、「臨世に戻る」を押せば戻れます。
 # C3 第 2 步：神谕（规格-02；功能字照规格第七节）
-UI.Oracle.Displeasure,犹格的不满
-UI.Oracle.Grace,恩赐
-UI.Oracle.Punish,惩罚
-UI.Oracle.Done,完成
-UI.Oracle.Failed,未完成
-UI.Oracle.Continue,继续
-UI.Oracle.Confirm,确认
-UI.Oracle.Swap,换一张
-UI.Oracle.SwapLeft,余 {N} 次
-UI.Oracle.Swapped,本次已换过
-UI.Oracle.Divinity,国库神性
-UI.Oracle.Respect,本国人的尊敬
-UI.Oracle.DispleasureUp,犹格的不满
-UI.Oracle.Backlash,犹格反噬：今年末首都减产一年
-UI.Oracle.Gift.Gear,一件装备
-UI.Oracle.Gift.SkillCopy,一份术式抄本
-UI.Oracle.How,做法
-UI.Oracle.DoneLabel,完成
-UI.Oracle.DoneRule,当场得恩赐；期限到下次临世。
-UI.Oracle.SuitOff,这张牌不允许这种做法。
-UI.Oracle.Suit.Wands,权杖
-UI.Oracle.Suit.Cups,圣杯
-UI.Oracle.Suit.Swords,宝剑
-UI.Oracle.Suit.Pentacles,星币
+UI.Oracle.Displeasure,ヨグの不興
+UI.Oracle.Grace,恩寵
+UI.Oracle.Punish,罰
+UI.Oracle.Done,完了
+UI.Oracle.Failed,未達成
+UI.Oracle.Continue,続ける
+UI.Oracle.Confirm,確認
+UI.Oracle.Swap,引き直す
+UI.Oracle.SwapLeft,残り{N}回
+UI.Oracle.Swapped,今回は引き直し済み
+UI.Oracle.Divinity,国庫の神性
+UI.Oracle.Respect,自国民の敬意
+UI.Oracle.DispleasureUp,ヨグの不興
+UI.Oracle.Backlash,ヨグの反動：今年末、首都の生産が1年間減少
+UI.Oracle.Gift.Gear,装備1点
+UI.Oracle.Gift.SkillCopy,術式の写本1冊
+UI.Oracle.How,やり方
+UI.Oracle.DoneLabel,完了
+UI.Oracle.DoneRule,その場で恩寵を得る。期限は次の臨世まで。
+UI.Oracle.SuitOff,この札ではこのやり方は認められない。
+UI.Oracle.Suit.Wands,ワンド
+UI.Oracle.Suit.Cups,カップ
+UI.Oracle.Suit.Swords,ソード
+UI.Oracle.Suit.Pentacles,ペンタクル
 UI.Oracle.TipTitle,{Suit} · {Item}
-UI.Oracle.Deadline,期限：到第 {N} 次临世
-UI.Oracle.KeyHover,悬停花色
-UI.Oracle.KeyHoverDo,显示做法
-UI.Oracle.NoCard,这一次没有神谕
-UI.Oracle.NoCardFlavor,犹格没有开口。
+UI.Oracle.Deadline,期限：第{N}回臨世まで
+UI.Oracle.KeyHover,スートにホバー
+UI.Oracle.KeyHoverDo,やり方を表示
+UI.Oracle.NoCard,今回は神託なし
+UI.Oracle.NoCardFlavor,ヨグは口を開かなかった。
 # C3 第 3 步：呈册（规格-03；执事长的话照口吻-教廷）
-UI.Memorials.SpeechCount,本届临世，呈祈愿{Count}份。
-UI.Memorials.SpeechTop,「{Top}」一事最为紧急，伏请吾神垂视。
-UI.Memorials.SpeechCalm,并无急务，伏请吾神过目。
-UI.Memorials.NoHead,内殿执事院无主事，由犹格代读。
-UI.Memorials.Chamberlain,内殿执事长
-UI.Memorials.Reporter,呈报人
-UI.Memorials.ReporterLine,呈报人：{Who}
+UI.Memorials.SpeechCount,今期の臨世にて、祈願{Count}件を奏上いたします。
+UI.Memorials.SpeechTop,「{Top}」の件が最も急を要します。何卒、我が神のご高覧を賜りたく存じます。
+UI.Memorials.SpeechCalm,急ぎの案件はございません。我が神にはご確認を賜りたく存じます。
+UI.Memorials.NoHead,内殿執事院には主事がおらず、ヨグが代読します。
+UI.Memorials.Chamberlain,内殿執事長
+UI.Memorials.Reporter,報告者
+UI.Memorials.ReporterLine,報告者：{Who}
 UI.Memorials.Content,内容
-UI.Memorials.Proposal,附带敕令
-UI.Memorials.ProposalNote,同时下达 · 不占敕令
-UI.Memorials.Many,{Name}等 {N} 人
-UI.Memorials.Receive,收下祈愿
-UI.Memorials.KeyHover,鼠标停留
-UI.Memorials.KeyHoverDo,显示摘要
-UI.Memorials.KeyClick,点击
-UI.Memorials.KeyClickDo,查看全文
-UI.Memorials.Owner,负责人
-UI.Memorials.Nobody,无人负责
-UI.Memorials.Suggest,内殿执事长建议：{Act}
-UI.Memorials.Brief,内殿执事长：
-UI.Memorials.Inner,心声：{Text}
-UI.Memorials.Close,关闭
-UI.Memorials.Menu.View,查看人物
-UI.Memorials.Menu.Listen,听心声
-UI.Memorials.Menu.Free,本年首次免费
+UI.Memorials.Proposal,付随する勅令
+UI.Memorials.ProposalNote,同時に発布 · 勅令枠を消費しない
+UI.Memorials.Many,{Name}ほか{N}人
+UI.Memorials.Receive,祈願を受け取る
+UI.Memorials.KeyHover,マウスを乗せる
+UI.Memorials.KeyHoverDo,概要を表示
+UI.Memorials.KeyClick,クリック
+UI.Memorials.KeyClickDo,全文を見る
+UI.Memorials.Owner,担当者
+UI.Memorials.Nobody,担当者なし
+UI.Memorials.Suggest,内殿執事長の提言：{Act}
+UI.Memorials.Brief,内殿執事長：
+UI.Memorials.Inner,心の声：{Text}
+UI.Memorials.Close,閉じる
+UI.Memorials.Menu.View,人物を見る
+UI.Memorials.Menu.Listen,心の声を聴く
+UI.Memorials.Menu.Free,今年の初回は無料
 UI.Memorials.Menu.Cost,神性 {N}
-UI.Memorials.Menu.Summon,召见
-UI.Memorials.Menu.SummonWhy,需要：走完前三段
-UI.Memorials.Menu.Locate,在地图上显示
-UI.Board.Sec.Petition,祈愿牌（第 3 步）
-UI.Board.Petition.Normal,平常
-UI.Board.Petition.Hot,悬停（急）
+UI.Memorials.Menu.Summon,謁見
+UI.Memorials.Menu.SummonWhy,必要：前の三段を終える
+UI.Memorials.Menu.Locate,地図上に表示
+UI.Board.Sec.Petition,祈願札（第3ステップ）
+UI.Board.Petition.Normal,通常
+UI.Board.Petition.Hot,ホバー（急）
 # C3 第 4 步：批阅文书（规格-04；功能字照第六节；4-1 甲：搁置小字改「暂不处理」）
 UI.Docs.Rack,印架
-UI.Docs.Small.Act.Approve,按奏章执行
-UI.Docs.Small.Act.Reject,不予执行
-UI.Docs.Small.Act.Shelve,暂不处理
-UI.Docs.Small.Act.Delegate,交由一位神官处理
-UI.Docs.Small.Act.Inspect,派人核实，下次临世裁决；占 1 道
-UI.Docs.Small.Act.Amend,照一本的提议改了再下
-UI.Docs.Small.Act.Draft,律典庭当场拟一组敕令
-UI.Docs.Small.Act.Ignore,临世结束照诉求走
-UI.Docs.Others,其他处理（{N}）  >
-UI.Docs.OthersBack,<  收起
-UI.Docs.EdictsOut,敕令 本次已用完
-UI.Docs.Spot,盖印处
-UI.Docs.ProposalNote,批准时同时下达 · 不占敕令
-UI.Docs.HowTitle,{Act} · 预计结果
-UI.Docs.HowIdle,鼠标停在一枚印上看预计结果
-UI.Docs.HowExec,执行
+UI.Docs.Small.Act.Approve,奏章のとおり実行
+UI.Docs.Small.Act.Reject,実行しない
+UI.Docs.Small.Act.Shelve,いったん保留
+UI.Docs.Small.Act.Delegate,神官一人に委任
+UI.Docs.Small.Act.Inspect,人を遣って調査し、次の臨世で裁決する；1件分を消費
+UI.Docs.Small.Act.Amend,提案を反映して修正のうえ発布
+UI.Docs.Small.Act.Draft,律典庭がその場で勅令の一式を起案
+UI.Docs.Small.Act.Ignore,臨世終了時に訴えのとおり進める
+UI.Docs.Others,その他の処理（{N}）  >
+UI.Docs.OthersBack,<  たたむ
+UI.Docs.EdictsOut,勅令 今回は使い切った
+UI.Docs.Spot,捺印箇所
+UI.Docs.ProposalNote,承認時に同時発布 · 勅令枠を消費しない
+UI.Docs.HowTitle,{Act} · 見込まれる結果
+UI.Docs.HowIdle,印にカーソルを合わせると見込みの結果を表示
+UI.Docs.HowExec,実行
 UI.Docs.HowPeople,人物
-UI.Docs.HowLocal,当地
-UI.Docs.HowOracle,神谕
-UI.Docs.HowOracleDone,会完成手上的神谕牌
-UI.Docs.PickPrompt,选择承办神官：由其负责处理「{Name}」。
-UI.Docs.Recommended,执事长推荐
-UI.Docs.Busy,在办差事 {N} 件
-UI.Docs.NotBusy,无在办差事
-UI.Docs.Regard,对吾神：恩 {Grace} · 威 {Dread} · 恨 {Hate}
-UI.Docs.StampNow,盖印
-UI.Docs.PileA,未处理
-UI.Docs.KeySeal,左键印
-UI.Docs.KeySealDo,选取印章
-UI.Docs.KeyHover,悬停印
-UI.Docs.KeyHoverDo,显示预计结果
-UI.Docs.KeyPile,左键那一叠
-UI.Docs.KeyPileDo,下一份
-UI.Docs.KeyEsc,返回入口 / 放回印章
-UI.Docs.Back,返回
-UI.Docs.YearHead,两次临世之间 · 处理完才能结束这一年
-UI.Docs.YearNone,无事
-UI.Board.Sec.DocSeal,印（第 4 步）
+UI.Docs.HowLocal,現地
+UI.Docs.HowOracle,神託
+UI.Docs.HowOracleDone,手元の神託の札を完了させる
+UI.Docs.PickPrompt,担当神官を選択：「{Name}」の処理を任せる。
+UI.Docs.Recommended,執事長の推薦
+UI.Docs.Busy,担当中の任務 {N}件
+UI.Docs.NotBusy,担当中の任務なし
+UI.Docs.Regard,我が神へ：恩 {Grace} · 威 {Dread} · 恨 {Hate}
+UI.Docs.StampNow,押印
+UI.Docs.PileA,未処理
+UI.Docs.KeySeal,左クリック：印
+UI.Docs.KeySealDo,印章を選ぶ
+UI.Docs.KeyHover,ホバー：印
+UI.Docs.KeyHoverDo,見込み結果を表示
+UI.Docs.KeyPile,左クリック：書類の山
+UI.Docs.KeyPileDo,次の一通
+UI.Docs.KeyEsc,入口へ戻る / 印章を戻す
+UI.Docs.Back,戻る
+UI.Docs.YearHead,臨世と臨世の間 · 処理を終えるまでこの年は終えられない
+UI.Docs.YearNone,特になし
+UI.Board.Sec.DocSeal,印（ステップ4）
 # C3 第 5 步：群聊工作台（规格-05；功能字照第六节）
-UI.Talk.Kind.Council,议事会
-UI.Talk.Yog,吾神
-UI.Talk.Kind.Summons,召见
-UI.Talk.Kind.SmallCouncil,密室小议
-UI.Talk.Kind.Space,召见
-UI.Talk.Sub,在场 {N} 人
-UI.Talk.SubTopic,在场 {N} 人 · 第 {T} 个议题
-UI.Talk.Pause,暂停
-UI.Talk.Resume,继续
-UI.Talk.Poker,不露喜怒
-UI.Talk.Coming,{Who} 即将发言
-UI.Talk.KingSays,吾神 {Intent} → {Who}
-UI.Talk.Intent.Persuade,劝说
-UI.Talk.Intent.Promise,许诺
-UI.Talk.Intent.Threaten,威胁
-UI.Talk.Intent.Probe,试探
-UI.Talk.Intent.Soothe,安抚
-UI.Talk.Face.Praise,赞赏
-UI.Talk.Face.Nod,点头
-UI.Talk.Face.Frown,皱眉
-UI.Talk.Face.Grim,阴沉
+UI.Talk.Kind.Council,評議会
+UI.Talk.Yog,我が神
+UI.Talk.Kind.Summons,謁見
+UI.Talk.Kind.SmallCouncil,密室の小議
+UI.Talk.Kind.Space,謁見
+UI.Talk.Sub,在席 {N}人
+UI.Talk.SubTopic,在席 {N}人 · {T}件目の議題
+UI.Talk.Pause,一時停止
+UI.Talk.Resume,続ける
+UI.Talk.Poker,感情を見せない
+UI.Talk.Coming,{Who}がまもなく発言
+UI.Talk.KingSays,我が神 {Intent} → {Who}
+UI.Talk.Intent.Persuade,説得
+UI.Talk.Intent.Promise,約束
+UI.Talk.Intent.Threaten,脅迫
+UI.Talk.Intent.Probe,探り
+UI.Talk.Intent.Soothe,なだめる
+UI.Talk.Face.Praise,称賛
+UI.Talk.Face.Nod,うなずく
+UI.Talk.Face.Frown,眉をひそめる
+UI.Talk.Face.Grim,陰鬱
 UI.Talk.Face.Sneer,冷笑
-UI.Talk.Stance.Support,附和
-UI.Talk.Stance.Watch,观望
-UI.Talk.Stance.Oppose,反对
-UI.Talk.Trust.Unverified,未查证
-UI.Talk.Trust.Verified,查实
-UI.Talk.Trust.False,查假
-UI.Talk.DocKind.Memorial,奏章
-UI.Talk.DocKind.CaseBrief,呈册
-UI.Talk.DocKind.DialogueLine,亲口说过
-UI.Talk.DocKind.InspectReport,查报
-UI.Talk.DocKind.SecretReport,密报
-UI.Talk.DocKind.Other,文书
+UI.Talk.Stance.Support,賛同
+UI.Talk.Stance.Watch,静観
+UI.Talk.Stance.Oppose,反対
+UI.Talk.Trust.Unverified,未確認
+UI.Talk.Trust.Verified,確認済み
+UI.Talk.Trust.False,偽と判明
+UI.Talk.DocKind.Memorial,上奏
+UI.Talk.DocKind.CaseBrief,奏上の冊
+UI.Talk.DocKind.DialogueLine,直接の発言
+UI.Talk.DocKind.InspectReport,調査報告
+UI.Talk.DocKind.SecretReport,密報
+UI.Talk.DocKind.Other,文書
 UI.Talk.Quote,引用
-UI.Talk.Target,对象：{Who}
-UI.Talk.NoteHint,附言（选填）
-UI.Talk.Send,发言
-UI.Talk.NeedTarget,需要：选择对象
-UI.Talk.NeedIntent,需要：选择说法
-UI.Talk.Seats,在场
-UI.Talk.Invite,传人上殿
-UI.Talk.InviteLeft,传人上殿 剩 {N} 位
-UI.Talk.Notice,公告
-UI.Talk.NoticeEmpty,尚未定调。写一句基调，众人依此发言。
-UI.Talk.Files,文件 {N}
-UI.Talk.FilesHint,拖到发言上：出示
-UI.Talk.AskAll,征询众人
-UI.Talk.Decide,裁决
-UI.Talk.NextTopic,下一议题
-UI.Talk.EndCouncil,散会
-UI.Talk.EndSummons,结束召见
-UI.Talk.EndSmall,结束密室小议
-UI.Talk.ShelvedHint,未裁决的祈愿视为搁置
-UI.Talk.NeedTopic,需要：议题
-UI.Talk.ProposalTag,提议：{Act}
-UI.Talk.Inner,心声：{Text}
-UI.Talk.Menu.Quote,引用回复
-UI.Talk.Menu.Save,存进文件
-UI.Talk.Menu.View,查看人物
-UI.Talk.Menu.Listen,听心声
-UI.Talk.Menu.Free,本年首次免费
+UI.Talk.Target,対象：{Who}
+UI.Talk.NoteHint,添え書き（任意）
+UI.Talk.Send,発言
+UI.Talk.NeedTarget,必要：対象を選択
+UI.Talk.NeedIntent,必要：言い方を選択
+UI.Talk.Seats,在席
+UI.Talk.Invite,殿上に召す
+UI.Talk.InviteLeft,殿上に召す 残り{N}名
+UI.Talk.Notice,告示
+UI.Talk.NoticeEmpty,方針が未定です。基調を一文書けば、皆それに沿って発言します。
+UI.Talk.Files,資料 {N}
+UI.Talk.FilesHint,発言にドラッグ：提示
+UI.Talk.AskAll,一同に諮る
+UI.Talk.Decide,裁決
+UI.Talk.NextTopic,次の議題
+UI.Talk.EndCouncil,閉会
+UI.Talk.EndSummons,謁見を終える
+UI.Talk.EndSmall,密室の小議を終える
+UI.Talk.ShelvedHint,未裁決の祈願は保留となる
+UI.Talk.NeedTopic,必要：議題
+UI.Talk.ProposalTag,提議：{Act}
+UI.Talk.Inner,心の声：{Text}
+UI.Talk.Menu.Quote,引用して返信
+UI.Talk.Menu.Save,資料に保存
+UI.Talk.Menu.View,人物を見る
+UI.Talk.Menu.Listen,心の声を聴く
+UI.Talk.Menu.Free,今年の初回は無料
 UI.Talk.Menu.Cost,神性 {N}
-UI.Talk.Menu.SpeakTo,对 {Who} 发言
-UI.Talk.Menu.Mute,禁言
-UI.Talk.Menu.Dismiss,逐出
-UI.Talk.Menu.Amend,收回他的差事
-UI.Talk.Menu.Poker,不露喜怒中
-UI.Talk.Menu.NeedErrand,需要：在办差事
-UI.Talk.Menu.Muted,已禁言
-UI.Talk.DropHere,从右侧祈愿栏拖一份进来开议
-UI.Talk.AllDone,祈愿已议完
-UI.Talk.Step1,1 选择人选
-UI.Talk.Step2,2 选择议题（可不选）
-UI.Talk.Step3,3 上殿
-UI.Talk.GroupAuthors,呈报人
-UI.Talk.GroupOfficers,朝中重臣（按位阶）
-UI.Talk.More,更多（{N} 人）
+UI.Talk.Menu.SpeakTo,{Who}に発言
+UI.Talk.Menu.Mute,発言禁止
+UI.Talk.Menu.Dismiss,退出させる
+UI.Talk.Menu.Amend,任務を取り上げる
+UI.Talk.Menu.Poker,感情を隠し中
+UI.Talk.Menu.NeedErrand,必要：担当中の任務
+UI.Talk.Menu.Muted,発言禁止中
+UI.Talk.DropHere,右の祈願欄から一件ドラッグして開議
+UI.Talk.AllDone,祈願はすべて議了
+UI.Talk.Step1,1 人選を選ぶ
+UI.Talk.Step2,2 議題を選ぶ（省略可）
+UI.Talk.Step3,3 殿上へ
+UI.Talk.GroupAuthors,報告者
+UI.Talk.GroupOfficers,教廷の重臣（位階順）
+UI.Talk.More,他（{N}人）
 UI.Talk.Picked,{N} / {Max}
-UI.Talk.UsesSummon,占用召见 1 次（剩 {N}）
-UI.Talk.NoLimit,不限次
-UI.Talk.NextStep,下一步：选择议题
-UI.Talk.Lineup,召见人选
-UI.Talk.NoTopic,不设议题
-UI.Talk.NoTopicSub,仅商议，不作裁决
-UI.Talk.ByWho,{Who} 呈报
-UI.Talk.Back,上一步
-UI.Talk.UsesOnEnter,上殿后占用召见 1 次（剩 {N}）
-UI.Talk.Enter,上殿
-UI.Talk.KeyRight,右键
-UI.Talk.KeyRightDo,发言 / 人物：操作菜单
-UI.Talk.KeySpace,空格
-UI.Talk.KeySpaceDo,暂停
-UI.Talk.KeyDrag,拖祈愿进群
-UI.Talk.KeyDragDo,换议题
-UI.Board.Sec.Talk,群聊（第 5 步）
+UI.Talk.UsesSummon,謁見を1回消費（残り{N}）
+UI.Talk.NoLimit,回数無制限
+UI.Talk.NextStep,次へ：議題を選ぶ
+UI.Talk.Lineup,謁見の人選
+UI.Talk.NoTopic,議題なし
+UI.Talk.NoTopicSub,協議のみ、裁決はしない
+UI.Talk.ByWho,{Who}の報告
+UI.Talk.Back,前へ
+UI.Talk.UsesOnEnter,殿上に入ると謁見を1回消費（残り{N}）
+UI.Talk.Enter,殿上へ
+UI.Talk.KeyRight,右クリック
+UI.Talk.KeyRightDo,発言 / 人物：操作メニュー
+UI.Talk.KeySpace,スペース
+UI.Talk.KeySpaceDo,一時停止
+UI.Talk.KeyDrag,祈願を群へドラッグ
+UI.Talk.KeyDragDo,議題を変える
+UI.Board.Sec.Talk,群談（ステップ5）
 # C3 第 6 步：谕令单（规格-06；功能字照第六节）
-UI.Edict.Title,敕令
+UI.Edict.Title,勅令
 UI.Edict.TitleSecret,密令
 UI.Edict.TitleWith,{Kind} · {Name}
-UI.Edict.ReasonSelf,事由：吾神亲定
-UI.Edict.ReasonCase,事由：祈愿「{Name}」（{Who}）
-UI.Edict.ReasonCouncil,事由：议事会裁决
-UI.Edict.ReasonOracle,事由：神谕
-UI.Edict.Left,还剩 {N} 道
-UI.Edict.Sub,第 {N} 次临世 · 吾神亲定
-UI.Edict.Step1,1 选择门类
-UI.Edict.Step2,2 选择种类
-UI.Edict.Step3,3 对象与承办人
-UI.Edict.Step4,4 下达
-UI.Edict.Kinds,{N} 种
-UI.Edict.Count,{N} 道
-UI.Edict.NeedInst,需要：设立{Inst}
-UI.Edict.PartNeed,{Kind} 需要：设立{Inst}
-UI.Edict.Cooldown,冷却中，还剩 {N} 年
-UI.Edict.Later19,第 19 步
-UI.Edict.FieldGate,门类 · 种类
-UI.Edict.FieldTarget,目标
-UI.Edict.FieldCity,目标城市
-UI.Edict.FieldActor,承办人
-UI.Edict.FieldPeople,协办
-UI.Edict.FieldAmount,金额
-UI.Edict.FieldBudget,预算
+UI.Edict.ReasonSelf,事由：我が神の御意
+UI.Edict.ReasonCase,事由：祈願「{Name}」（{Who}）
+UI.Edict.ReasonCouncil,事由：評議会の裁決
+UI.Edict.ReasonOracle,事由：神託
+UI.Edict.Left,残り{N}件
+UI.Edict.Sub,第{N}回臨世 · 我が神の御意
+UI.Edict.Step1,1 部門を選ぶ
+UI.Edict.Step2,2 種類を選ぶ
+UI.Edict.Step3,3 対象と担当者
+UI.Edict.Step4,4 発布
+UI.Edict.Kinds,{N}種
+UI.Edict.Count,{N}件
+UI.Edict.NeedInst,必要：{Inst}の設立
+UI.Edict.PartNeed,{Kind} 必要：{Inst}の設立
+UI.Edict.Cooldown,クールダウン中 残り{N}年
+UI.Edict.Later19,ステップ19
+UI.Edict.FieldGate,部門 · 種類
+UI.Edict.FieldTarget,目標
+UI.Edict.FieldCity,対象都市
+UI.Edict.FieldActor,担当者
+UI.Edict.FieldPeople,補佐
+UI.Edict.FieldAmount,金額
+UI.Edict.FieldBudget,予算
 UI.Edict.FieldDeadline,期限
-UI.Edict.FieldMethod,方式
-UI.Edict.FieldResult,预计结果
-UI.Edict.ByActor,由承办人决定
-UI.Edict.Treasury,国库 {N}
-UI.Edict.Change,修改
-UI.Edict.Swap,更换
-UI.Edict.Add,添加
-UI.Edict.Issue,下达
-UI.Edict.Force,强行下达
-UI.Edict.Expand,展开
-UI.Edict.Cancel,取消
-UI.Edict.Back,上一步
-UI.Edict.Next,下一步：下达
-UI.Edict.Picked,已选：{Who}
-UI.Edict.Uses,占 1 道敕令（还剩 {N} 道）
-UI.Edict.NoUse,不占敕令
-UI.Edict.NoTarget,未选
-UI.Edict.Recommended,执事长推荐
-UI.Edict.Busy,在办差事 {N} 件
-UI.Edict.NotBusy,无在办差事
-UI.Edict.Obey,愿意
-UI.Edict.Bargain,有条件
-UI.Edict.Delay,拖延
-UI.Edict.Refuse,拒绝
-UI.Edict.Estimate,预计
-UI.Edict.Instant,立即生效
-UI.Edict.Turns,约 {N} 年
-UI.Edict.BudgetEnough,预算充足
-UI.Edict.BudgetTight,预算偏紧
-UI.Edict.BudgetShort,预算不足
-UI.Edict.Landing,{City} +{Amount}，国库 {A} → {B}
-UI.Edict.Approx,仅为估计。
-UI.Edict.Attitude,承办人态度
+UI.Edict.FieldMethod,方法
+UI.Edict.FieldResult,見込み結果
+UI.Edict.ByActor,担当者に一任
+UI.Edict.Treasury,国庫 {N}
+UI.Edict.Change,変更
+UI.Edict.Swap,入れ替え
+UI.Edict.Add,追加
+UI.Edict.Issue,発布
+UI.Edict.Force,強行発布
+UI.Edict.Expand,展開
+UI.Edict.Cancel,キャンセル
+UI.Edict.Back,前へ
+UI.Edict.Next,次へ：発布
+UI.Edict.Picked,選択済み：{Who}
+UI.Edict.Uses,勅令を1件消費（残り{N}件）
+UI.Edict.NoUse,勅令を消費しない
+UI.Edict.NoTarget,未選択
+UI.Edict.Recommended,執事長の推薦
+UI.Edict.Busy,担当中の任務 {N}件
+UI.Edict.NotBusy,担当中の任務なし
+UI.Edict.Obey,承諾
+UI.Edict.Bargain,条件付き
+UI.Edict.Delay,先延ばし
+UI.Edict.Refuse,拒否
+UI.Edict.Estimate,見込み
+UI.Edict.Instant,即時発効
+UI.Edict.Turns,約{N}年
+UI.Edict.BudgetEnough,予算は十分
+UI.Edict.BudgetTight,予算はやや厳しい
+UI.Edict.BudgetShort,予算不足
+UI.Edict.Landing,{City} +{Amount}、国庫 {A} → {B}
+UI.Edict.Approx,あくまで目安です。
+UI.Edict.Attitude,担当者の態度
 UI.Edict.AttitudeLine,{Who}：{Word}。
-UI.Edict.AcceptTerms,答应条件
-UI.Edict.RejectTerms,不答应
-UI.Edict.Review,圣印院
-UI.Edict.ReviewPass,圣印院 主事 {Who}：不会封还。
-UI.Edict.ReviewFail,会封还。强行下达：本国人对吾神尊敬 −{N}
-UI.Edict.NoReview,不经圣印院
-UI.Edict.Oracle,神谕
-UI.Edict.OracleDone,完成神谕（{Card} · {Suit}：{Item}）
-UI.Edict.OracleNo,与本次神谕无关
-UI.Edict.Uses2,次数
-UI.Edict.Done,已下达
-UI.Edict.GoDo,去办
-UI.Edict.KeyIssue,下达
-UI.Edict.KeyEdit,左键「修改」
-UI.Edict.KeyEditDo,修改该栏
-UI.Edict.KeyEsc,取消
-UI.Board.Sec.Edict,谕令单（第 6 步）
-UI.Edict.More,更多条件
+UI.Edict.AcceptTerms,条件を受ける
+UI.Edict.RejectTerms,受けない
+UI.Edict.Review,聖印院
+UI.Edict.ReviewPass,聖印院 主事 {Who}：差し戻しません。
+UI.Edict.ReviewFail,差し戻されます。強行発布：自国民の我が神への尊敬 −{N}
+UI.Edict.NoReview,聖印院を通さない
+UI.Edict.Oracle,神託
+UI.Edict.OracleDone,神託を完了（{Card} · {Suit}：{Item}）
+UI.Edict.OracleNo,今回の神託とは無関係
+UI.Edict.Uses2,回数
+UI.Edict.Done,発布済み
+UI.Edict.GoDo,取り掛かる
+UI.Edict.KeyIssue,発布
+UI.Edict.KeyEdit,左クリック「変更」
+UI.Edict.KeyEditDo,この欄を変更
+UI.Edict.KeyEsc,キャンセル
+UI.Board.Sec.Edict,勅令書（ステップ6）
+UI.Edict.More,追加条件
 # C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）
-UI.OracleReveal.Title,恩赐
-UI.OracleReveal.DoneLine,完成：{Suit} · {Item}
+UI.OracleReveal.Title,恩寵
+UI.OracleReveal.DoneLine,完了：{Suit} · {Item}
 UI.OracleReveal.RespectTitle,尊敬
-UI.OracleReveal.Respect,本国人对吾神尊敬 +{N}
+UI.OracleReveal.Respect,自国民の我が神への尊敬 +{N}
 UI.OracleReveal.DivinityTitle,神性
-UI.OracleReveal.Divinity,国库神性 +{N}
-UI.OracleReveal.Stored,存入 {City} 库
-UI.OracleReveal.None,无
-UI.OracleReveal.Vault,查看库藏
-UI.OracleReveal.VaultLater,第 13 步
-UI.OracleReveal.Close,关闭
-UI.OracleReveal.KeyClick,左键
-UI.OracleReveal.KeyClickDo,翻开
-UI.OracleReveal.KeyEnterDo,依次翻开
+UI.OracleReveal.Divinity,国庫の神性 +{N}
+UI.OracleReveal.Stored,{City}の蔵に収納
+UI.OracleReveal.None,なし
+UI.OracleReveal.Vault,蔵を見る
+UI.OracleReveal.VaultLater,ステップ13
+UI.OracleReveal.Close,閉じる
+UI.OracleReveal.KeyClick,左クリック
+UI.OracleReveal.KeyClickDo,めくる
+UI.OracleReveal.KeyEnterDo,順にめくる
 # C3 第 8 步：年报（规格-08 第六节）
-UI.YearReport.Title,第 {N} 年年报
-UI.YearReport.NextCourt,下一次临世
-UI.YearReport.NextIn,{N} 年后
-UI.YearReport.NextNow,即将开始
-UI.YearReport.Oracle,神谕
-UI.YearReport.OracleActive,进行中
-UI.YearReport.OracleDone,已完成
-UI.YearReport.OracleFailed,已过期
-UI.YearReport.OracleNone,无
+UI.YearReport.Title,第{N}年 年報
+UI.YearReport.NextCourt,次の臨世
+UI.YearReport.NextIn,{N}年後
+UI.YearReport.NextNow,まもなく開始
+UI.YearReport.Oracle,神託
+UI.YearReport.OracleActive,進行中
+UI.YearReport.OracleDone,完了
+UI.YearReport.OracleFailed,期限切れ
+UI.YearReport.OracleNone,なし
 UI.YearReport.Divinity,神性
-UI.YearReport.Gold,金币
-UI.YearReport.FlowNone,这一年没有进出。
-UI.YearReport.TabUrgent,紧急事项
-UI.YearReport.TabOrders,敕令进展
-UI.YearReport.TabNews,世界大事
-UI.YearReport.TabInform,一般奏报
+UI.YearReport.Gold,金貨
+UI.YearReport.FlowNone,この年は収支なし。
+UI.YearReport.TabUrgent,緊急事項
+UI.YearReport.TabOrders,勅令の進捗
+UI.YearReport.TabNews,世界の大事
+UI.YearReport.TabInform,一般の上奏
 UI.YearReport.TabCount,{Name} {N}
-UI.YearReport.GoRack,祈愿栏 ›
-UI.YearReport.GoMap,地图 ›
-UI.YearReport.GoErrand,差事 ›
-UI.YearReport.ErrandLater,差事面板在第 15 步
-UI.YearReport.More,还有 {N} 条
-UI.YearReport.Accounts,年账 {N} 份
-UI.YearReport.Empty,这一页没有事。
-UI.YearReport.SuddenIn,{N} 份突发祈愿已放入右侧祈愿栏
-UI.YearReport.Close,关闭
-UI.YearReport.KeySwitchDo,切换分页
-UI.YearReport.KeyClick,左键
-UI.YearReport.KeyClickDo,打开详情或移动镜头
+UI.YearReport.GoRack,祈願欄 ›
+UI.YearReport.GoMap,地図 ›
+UI.YearReport.GoErrand,任務 ›
+UI.YearReport.ErrandLater,任務パネルはステップ15
+UI.YearReport.More,他{N}件
+UI.YearReport.Accounts,年次会計 {N}件
+UI.YearReport.Empty,このページに用件はありません。
+UI.YearReport.SuddenIn,突発の祈願{N}件を右の祈願欄に入れました
+UI.YearReport.Close,閉じる
+UI.YearReport.KeySwitchDo,ページを切り替え
+UI.YearReport.KeyClick,左クリック
+UI.YearReport.KeyClickDo,詳細を開く / カメラを移動
 # C3 第 9 步：常驻层页头与警报行（规格-09 第六节）
-UI.Hud.Year,第 {N} 年
-UI.Hud.EraNext,下一个时代：{Era} · 还差 {N} 人升到{Rank}
-UI.Hud.Believers,本国信徒及以上 {A} / {B} 人 · 全世界 {C} / {D}
-UI.Hud.Court,下一次临世
-UI.Hud.CourtIn,{N} 年后
-UI.Hud.CourtAfterYear,本年结束后
-UI.Hud.CourtOracle,{Court} · 神谕 {Card}
-UI.Hud.Oracle,神谕
-UI.Hud.OracleNone,无
-UI.Hud.OracleFlavor,祂的话，你尚未应。
-UI.Hud.Displeasure0,平静
-UI.Hud.Displeasure1,不悦
-UI.Hud.Displeasure2,恼怒
-UI.Hud.Displeasure3,将要降罚
-UI.Hud.Gold,金币
-UI.Hud.Privy,私库 {N}
-UI.Hud.Debt,国库欠债
+UI.Hud.Year,第{N}年
+UI.Hud.EraNext,次の時代：{Era} · あと{N}人が{Rank}に昇る
+UI.Hud.Believers,自国の信徒以上 {A} / {B}人 · 全世界 {C} / {D}
+UI.Hud.Court,次の臨世
+UI.Hud.CourtIn,{N}年後
+UI.Hud.CourtAfterYear,今年の終了後
+UI.Hud.CourtOracle,{Court} · 神託 {Card}
+UI.Hud.Oracle,神託
+UI.Hud.OracleNone,なし
+UI.Hud.OracleFlavor,祂の言葉に、汝はまだ応えていない。
+UI.Hud.Displeasure0,平穏
+UI.Hud.Displeasure1,不機嫌
+UI.Hud.Displeasure2,憤り
+UI.Hud.Displeasure3,罰が間近
+UI.Hud.Gold,金貨
+UI.Hud.Privy,私庫 {N}
+UI.Hud.Debt,国庫が負債
 UI.Hud.Divinity,神性
-UI.Hud.DivinityTitle,神性（国库）
-UI.Hud.DivinityUse,无处不在、看这个人、听心声从这里扣（本年第一次不花）。
-UI.Hud.LastYear,上一年
-UI.Hud.Tech,科技
+UI.Hud.DivinityTitle,神性（国庫）
+UI.Hud.DivinityUse,遍在、この者を見る、心の声はここから差し引かれる（今年の初回は無料）。
+UI.Hud.LastYear,前年
+UI.Hud.Tech,科学
 UI.Hud.TechTitle,研究
-UI.Hud.TechYears,{Node} {N} 年
+UI.Hud.TechYears,{Node} {N}年
 UI.Hud.TechStalled,{Node} 停滞
-UI.Hud.TechNone,未选
-UI.Hud.TechNoneRule,未选，结束临世时由规则代选
-UI.Hud.Outer,外神
+UI.Hud.TechNone,未選択
+UI.Hud.TechNoneRule,未選択：臨世を終える時に規則が代わりに選ぶ
+UI.Hud.Outer,外なる神
 UI.Hud.OuterValue,{N} / {M}
-UI.Hud.OuterNone,地上还没有外神。
-UI.Hud.BarrierUp,屏障还在。
-UI.Hud.BarrierDown,内层屏障已撤。
-UI.Hud.Omen,天上的光痕变了。
-UI.Hud.Alerts,警报
-UI.Hud.Ignore,忽略这一条
-UI.Hud.AlertMore,还有 {0} 件
-UI.Hud.Alert.War,交战中
-UI.Hud.Alert.War.Item,交战中 · {Civ}
-UI.Hud.Alert.ErrandExposed,差事败露
-UI.Hud.Alert.ErrandExposed.Item,{Errand}：被察觉 {N} 次
-UI.Hud.Alert.Volcano,火山活跃
-UI.Hud.Alert.Volcano.Item,{City} 附近火山活跃
-UI.Hud.Alert.OracleBacklash,神谕反噬将至
-UI.Hud.Alert.OracleBacklash.Item,犹格的不满已满，年末首都减产一年。
-UI.Hud.Alert.Arrears,欠俸
-UI.Hud.Alert.Arrears.Item,{City}{Who}：已欠 {N} 年
-UI.Hud.Alert.FactionDiscontent,朋党不满将满
-UI.Hud.Alert.FactionDiscontent.Item,{Who}一派：要联名请愿
-UI.Hud.Alert.GraftExposed,贪墨被揭发
-UI.Hud.Alert.GraftExposed.Item,{Who} 经手 {N} 金币
-UI.Hud.Alert.Captives,俘虏待处置
-UI.Hud.Alert.Captives.Item,{City} 关押 {N} 人
-UI.Hud.Alert.HeadVacant,主事空缺
+UI.Hud.OuterNone,地上にはまだ外なる神がいない。
+UI.Hud.BarrierUp,障壁は健在。
+UI.Hud.BarrierDown,内層の障壁は撤去された。
+UI.Hud.Omen,天の光痕が変わった。
+UI.Hud.Alerts,警報
+UI.Hud.Ignore,この件を無視
+UI.Hud.AlertMore,他{0}件
+UI.Hud.Alert.War,交戦中
+UI.Hud.Alert.War.Item,交戦中 · {Civ}
+UI.Hud.Alert.ErrandExposed,任務露見
+UI.Hud.Alert.ErrandExposed.Item,{Errand}：{N}回察知された
+UI.Hud.Alert.Volcano,火山活動
+UI.Hud.Alert.Volcano.Item,{City}付近で火山が活動中
+UI.Hud.Alert.OracleBacklash,神託の反動が迫る
+UI.Hud.Alert.OracleBacklash.Item,ヨグの不興が満ちた。年末に首都の産出が一年減る。
+UI.Hud.Alert.Arrears,俸禄未払い
+UI.Hud.Alert.Arrears.Item,{City}{Who}：{N}年分の未払い
+UI.Hud.Alert.FactionDiscontent,朋党の不満が限界間近
+UI.Hud.Alert.FactionDiscontent.Item,{Who}派：連名で請願する
+UI.Hud.Alert.GraftExposed,汚職発覚
+UI.Hud.Alert.GraftExposed.Item,{Who}が{N}金貨を取り扱った
+UI.Hud.Alert.Captives,捕虜の処遇待ち
+UI.Hud.Alert.Captives.Item,{City}に{N}人を拘束
+UI.Hud.Alert.HeadVacant,主事空席
 UI.Hud.Alert.HeadVacant.Item,{Inst}
-UI.Hud.Alert.Outbid,出价被压过
-UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被压过
+UI.Hud.Alert.Outbid,入札を上回られた
+UI.Hud.Alert.Outbid.Item,{Who}が{N}で入札、上回られた
 # C3 第 10 步：年里的大地图（导航、世界动向、结束这一年）与大事弹卡（规格-10 第六节）
-UI.Hud.Nav.Report,年报
+UI.Hud.Nav.Report,年報
 UI.Hud.Nav.Person,人物
 UI.Hud.Nav.Church,教廷
 UI.Hud.Nav.Diplomacy,外交
-UI.Hud.Nav.Stars,星位图
-UI.Hud.Nav.Errands,差事
-UI.Hud.Nav.Market,集市
-UI.Hud.Nav.Chronicle,编年史
-UI.Hud.NavLater,第 {N} 步
-UI.Hud.FeedClick,左键：移动镜头
-UI.Hud.EndYear,结束这一年
-UI.Hud.EnterCourt,进入第 {N} 次临世
-UI.Hud.NeedSudden,需要：处理 {N} 份突发祈愿
-UI.Hud.KeyRight,右键一格
-UI.Hud.KeyRightDo,权能与面板
-UI.Hud.KeyRack,左键祈愿栏
-UI.Hud.KeyRackDo,处理突发祈愿
-UI.Events.Title.CityLost,失去城市
-UI.Events.Title.OuterLanded,外神降临
-UI.Events.Title.WarOnUs,宣战
-UI.Events.Title.CityTurned,城市倒戈
-UI.Events.Title.Barrier,内层屏障撤去
-UI.Events.Title.BarrierOuter,外层开口
-UI.Events.Title.UltimateOnUs,终极权能
-UI.Events.Title.Backlash,神谕反噬
-UI.Events.Title.Unsealed,禁制解开
-UI.Events.Title.QuasiGodUp,准神登临
-UI.Events.Title.QuasiGodDied,准神陨落
-UI.Events.Title.AngelDied,天使陨落
-UI.Events.Row.City,城市
-UI.Events.Row.Taker,夺城者
-UI.Events.Row.Who,哪一位
-UI.Events.Row.Awake,地上现有
-UI.Events.AwakeValue,{N} / {M} 位
+UI.Hud.Nav.Stars,星位図
+UI.Hud.Nav.Errands,任務
+UI.Hud.Nav.Market,市場
+UI.Hud.Nav.Chronicle,年代記
+UI.Hud.NavLater,ステップ{N}
+UI.Hud.FeedClick,左クリック：カメラを移動
+UI.Hud.EndYear,この年を終える
+UI.Hud.EnterCourt,第{N}回臨世へ
+UI.Hud.NeedSudden,必要：突発の祈願{N}件を処理
+UI.Hud.KeyRight,右クリック：一マス
+UI.Hud.KeyRightDo,権能とパネル
+UI.Hud.KeyRack,左クリック：祈願欄
+UI.Hud.KeyRackDo,突発の祈願を処理
+UI.Events.Title.CityLost,都市喪失
+UI.Events.Title.OuterLanded,外なる神の降臨
+UI.Events.Title.WarOnUs,宣戦
+UI.Events.Title.CityTurned,都市の離反
+UI.Events.Title.Barrier,内層障壁の撤去
+UI.Events.Title.BarrierOuter,外層の開口
+UI.Events.Title.UltimateOnUs,究極権能
+UI.Events.Title.Backlash,神託の反動
+UI.Events.Title.Unsealed,禁制の解除
+UI.Events.Title.QuasiGodUp,準神の登臨
+UI.Events.Title.QuasiGodDied,準神の滅び
+UI.Events.Title.AngelDied,天使の滅び
+UI.Events.Row.City,都市
+UI.Events.Row.Taker,奪取者
+UI.Events.Row.Who,誰か
+UI.Events.Row.Awake,地上の現存
+UI.Events.AwakeValue,{N} / {M}位
 UI.Events.Row.Civ,国
 UI.Events.Row.Reason,理由
-UI.Events.WarFormal,正式宣战
-UI.Events.WarRaid,突袭
-UI.Events.WarHoly,圣战
-UI.Events.Row.To,投向
+UI.Events.WarFormal,正式な宣戦
+UI.Events.WarRaid,奇襲
+UI.Events.WarHoly,聖戦
+UI.Events.Row.To,向かう先
 UI.Events.Disbanded,解散
-UI.Events.Row.Caster,施放者
-UI.Events.Row.Power,权能
+UI.Events.Row.Caster,発動者
+UI.Events.Row.Power,権能
 UI.Events.Row.Cause,原因
-UI.Events.Row.Effect,后果
-UI.Events.BlightValue,首都产出 −{N}%
+UI.Events.Row.Effect,結果
+UI.Events.BlightValue,首都の産出 −{N}%
 UI.Events.Row.Person,人物
-UI.Events.Locate,查看位置
-UI.Events.Continue,继续
-UI.Events.Queue,第 {I} / {N} 张 · 看完出第 {Year} 年年报
+UI.Events.Locate,位置を見る
+UI.Events.Continue,続ける
+UI.Events.Queue,第{I} / {N}枚 · 見終えたら第{Year}年の年報
 # C3 10b：该开临世时年报里的突发
-UI.YearReport.ToCourt,进临世处理
+UI.YearReport.ToCourt,臨世の処理へ

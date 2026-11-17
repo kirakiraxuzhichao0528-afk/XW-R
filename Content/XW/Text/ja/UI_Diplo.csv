@@ -1,185 +1,185 @@
 ﻿Key,Text
 # C3 第 17 步：外交（规格-17）。键只许字母数字点下划线；值里不用半角逗号
 UI.Diplo.Title,外交
-UI.Diplo.Flavor,诸国各怀其神。
-UI.Diplo.HeadSummary,已接触 {Known} 国 · 交战 {War} · 盟友 {Ally}
-UI.Diplo.TabNations,诸国 {N}
-UI.Diplo.TabWars,战事
-UI.Diplo.TabWarsAt,战事 · 交战中 {N}
-UI.Diplo.Close,关闭
-UI.Diplo.KeyTabs,切换分页
-UI.Diplo.KeyLeft,左键
-UI.Diplo.KeyLeftDo,国家、战事：查看 · 块标题：展开 / 收起
-UI.Diplo.KeyRight,右键
-UI.Diplo.KeyRightDo,国家：操作菜单
-UI.Diplo.Year,第 {N} 年
-UI.Diplo.Unknown,未知
-UI.Diplo.None,无
-UI.Diplo.Yes,有
-UI.Diplo.No,无
-UI.Diplo.People,{N} 人
-UI.Diplo.Intel1,粗略
-UI.Diplo.Intel2,一般
-UI.Diplo.Intel3,较详
-UI.Diplo.Intel4,详尽
+UI.Diplo.Flavor,諸国はそれぞれ己の神を戴く。
+UI.Diplo.HeadSummary,接触済み{Known}国 · 交戦{War} · 同盟{Ally}
+UI.Diplo.TabNations,諸国 {N}
+UI.Diplo.TabWars,戦事
+UI.Diplo.TabWarsAt,戦事 · 交戦中 {N}
+UI.Diplo.Close,閉じる
+UI.Diplo.KeyTabs,ページ切替
+UI.Diplo.KeyLeft,左クリック
+UI.Diplo.KeyLeftDo,国家・戦事：表示 · ブロック見出し：展開 / 折りたたみ
+UI.Diplo.KeyRight,右クリック
+UI.Diplo.KeyRightDo,国家：操作メニュー
+UI.Diplo.Year,第{N}年
+UI.Diplo.Unknown,不明
+UI.Diplo.None,なし
+UI.Diplo.Yes,あり
+UI.Diplo.No,なし
+UI.Diplo.People,{N}人
+UI.Diplo.Intel1,概略
+UI.Diplo.Intel2,普通
+UI.Diplo.Intel3,やや詳細
+UI.Diplo.Intel4,詳細
 UI.Diplo.Intel5,全知
-UI.Diplo.IntelTag,情报 {Word}
-UI.Diplo.IntelFrom,情报{Word}：{From}
-UI.Diplo.IntelTooLow,情报不足：要再深一层才看得到。
-UI.Diplo.SrcCapital,已知首都
-UI.Diplo.SrcEnvoy,互派使节
-UI.Diplo.SrcTrade,有商路
-UI.Diplo.SrcGranted,另有来源
-UI.Diplo.SrcNone,只知道它在哪
-UI.Diplo.Power1,较弱
-UI.Diplo.Power2,略弱
-UI.Diplo.Power3,相当
-UI.Diplo.Power4,略强
-UI.Diplo.Power5,较强
-UI.Diplo.PowerLine,实力 {Word}
-UI.Diplo.PowerTitle,实力
-UI.Diplo.PowerRatio,约为本国的 {X} 倍
+UI.Diplo.IntelTag,情報 {Word}
+UI.Diplo.IntelFrom,情報{Word}：{From}
+UI.Diplo.IntelTooLow,情報不足：もう一段深くしなければ見えない。
+UI.Diplo.SrcCapital,首都を把握済み
+UI.Diplo.SrcEnvoy,使節を相互派遣
+UI.Diplo.SrcTrade,商路あり
+UI.Diplo.SrcGranted,別の情報源あり
+UI.Diplo.SrcNone,所在のみ把握
+UI.Diplo.Power1,やや劣る
+UI.Diplo.Power2,わずかに劣る
+UI.Diplo.Power3,同程度
+UI.Diplo.Power4,わずかに優る
+UI.Diplo.Power5,やや優る
+UI.Diplo.PowerLine,国力 {Word}
+UI.Diplo.PowerTitle,国力
+UI.Diplo.PowerRatio,自国の約{X}倍
 UI.Diplo.ApproachNeutral,中立
 UI.Diplo.ApproachFriendly,友好
-UI.Diplo.ApproachGuarded,警惕
-UI.Diplo.ApproachHostile,敌对
-UI.Diplo.ApproachAfraid,畏惧
-UI.Diplo.TagWar,交战中
-UI.Diplo.TagTruce,停战中
-UI.Diplo.TagAlly,盟友
+UI.Diplo.ApproachGuarded,警戒
+UI.Diplo.ApproachHostile,敵対
+UI.Diplo.ApproachAfraid,畏怖
+UI.Diplo.TagWar,交戦中
+UI.Diplo.TagTruce,停戦中
+UI.Diplo.TagAlly,同盟国
 UI.Diplo.TagVassal,附庸
 UI.Diplo.TagSuzerain,宗主
-UI.Diplo.TagDebt,欠债
-UI.Diplo.TagPending,待答 {N}
+UI.Diplo.TagDebt,負債あり
+UI.Diplo.TagPending,返答待ち {N}
 UI.Diplo.GodLine,主神 {God}
-UI.Diplo.Fog,尚未接触 · 边境外还有国家
-UI.Diplo.NoneKnown,还没有接触任何国家
+UI.Diplo.Fog,未接触 · 国境の外にまだ国がある
+UI.Diplo.NoneKnown,接触した国はまだない
 UI.Diplo.HeaderLine,国王 {King} · 首都 {Capital} · 主神 {God}
-UI.Diplo.WarWith,与 {Civ} 之战
-UI.Diplo.WarTitle,{A} 与 {B} 之战
-UI.Diplo.WarSince,{Year}起 · {Who}
-UI.Diplo.ByUs,本国宣战
-UI.Diplo.ByThem,对方宣战
-UI.Diplo.PeaceFrom,议和最早 {Year}
-UI.Diplo.GoWars,左键：打开 外交 › 战事 ›
-UI.Diplo.Relation,关系
-UI.Diplo.RelHeadWorse,{Approach}，怨超出恩
-UI.Diplo.RelHeadBetter,{Approach}，恩多于怨
+UI.Diplo.WarWith,{Civ}との戦
+UI.Diplo.WarTitle,{A}と{B}の戦
+UI.Diplo.WarSince,{Year}年から · {Who}
+UI.Diplo.ByUs,自国が宣戦
+UI.Diplo.ByThem,相手が宣戦
+UI.Diplo.PeaceFrom,和平の最短 {Year}
+UI.Diplo.GoWars,左クリック：外交 › 戦事 › を開く
+UI.Diplo.Relation,関係
+UI.Diplo.RelHeadWorse,{Approach}、怨が恩を上回る
+UI.Diplo.RelHeadBetter,{Approach}、恩が怨を上回る
 UI.Diplo.RelSummary,恩 {G} 怨 {R}
-UI.Diplo.Cooling,岁月淡忘
-UI.Diplo.Current,现状
-UI.Diplo.FrictionBelievers,本国信奉{God}的人
-UI.Diplo.FrictionPreachers,对方在本国的传教者
+UI.Diplo.Cooling,歳月が薄れさせる
+UI.Diplo.Current,現状
+UI.Diplo.FrictionBelievers,自国で{God}を信じる者
+UI.Diplo.FrictionPreachers,相手国から自国への布教者
 UI.Diplo.Dealings,往来
-UI.Diplo.Letter,来书
-UI.Diplo.LetterTrade,交易
-UI.Diplo.LetterDemand,索要
-UI.Diplo.LetterAlliance,结盟
-UI.Diplo.LetterMarriage,和亲
-UI.Diplo.DealHeadPending,有 {N} 份待答
-UI.Diplo.DealHeadNone,无待答
-UI.Diplo.DealRecent,近 3 年 {N} 条
-UI.Diplo.NoDealings,近 3 年没有往来。
-UI.Diplo.Pacts,使节与盟约
-UI.Diplo.PactsNone,无使节与盟约
-UI.Diplo.EnvoyBoth,互派使节
-UI.Diplo.EnvoyOurs,本国使节
-UI.Diplo.EnvoyTheirs,对方使节
-UI.Diplo.EnvoyAt,{Who} 驻 {City}
-UI.Diplo.Held,被扣
-UI.Diplo.HeldIn,{Who} · 关在{City}
+UI.Diplo.Letter,来書
+UI.Diplo.LetterTrade,取引
+UI.Diplo.LetterDemand,要求
+UI.Diplo.LetterAlliance,同盟
+UI.Diplo.LetterMarriage,政略婚
+UI.Diplo.DealHeadPending,返答待ち {N}件
+UI.Diplo.DealHeadNone,返答待ちなし
+UI.Diplo.DealRecent,直近3年 {N}件
+UI.Diplo.NoDealings,直近3年に往来はない。
+UI.Diplo.Pacts,使節と盟約
+UI.Diplo.PactsNone,使節・盟約なし
+UI.Diplo.EnvoyBoth,使節を相互派遣
+UI.Diplo.EnvoyOurs,自国の使節
+UI.Diplo.EnvoyTheirs,相手の使節
+UI.Diplo.EnvoyAt,{Who} · {City}駐在
+UI.Diplo.Held,拘束中
+UI.Diplo.HeldIn,{Who} · {City}に幽閉
 UI.Diplo.Alliance,同盟
-UI.Diplo.TheyAreVassal,对方是本国的附庸
-UI.Diplo.WeAreVassal,本国是对方的附庸
-UI.Diplo.Embargo,禁运中
-UI.Diplo.WeGive,本国给出
-UI.Diplo.TheyGive,对方给出
-UI.Diplo.AgreementUntil,{What}到{Year}
-UI.Diplo.Agreement.GoldPerTurn,每年金币
-UI.Diplo.Agreement.NoPreachPromise,不传教承诺
-UI.Diplo.Agreement.OpenBorders,开放边界
-UI.Diplo.Borders,边界
-UI.Diplo.BordersOpen,边界已开放
-UI.Diplo.BordersClosed,边界未开放
-UI.Diplo.Gods,神与准神
+UI.Diplo.TheyAreVassal,相手は自国の附庸
+UI.Diplo.WeAreVassal,自国は相手の附庸
+UI.Diplo.Embargo,禁輸中
+UI.Diplo.WeGive,自国が差し出す
+UI.Diplo.TheyGive,相手が差し出す
+UI.Diplo.AgreementUntil,{What} {Year}まで
+UI.Diplo.Agreement.GoldPerTurn,毎年の金貨
+UI.Diplo.Agreement.NoPreachPromise,布教しない約束
+UI.Diplo.Agreement.OpenBorders,国境開放
+UI.Diplo.Borders,国境
+UI.Diplo.BordersOpen,国境は開放済み
+UI.Diplo.BordersClosed,国境は未開放
+UI.Diplo.Gods,神と準神
 UI.Diplo.MainGod,主神
 UI.Diplo.GodWithState,{God} · {State}
 UI.Diplo.GodState,{Kind} · {Where}
-UI.Diplo.GodOld,旧日
-UI.Diplo.GodElder,古神
-UI.Diplo.GodFallen,已陨落
-UI.Diplo.InSky,在天上
-UI.Diplo.OnEarth,在地上
-UI.Diplo.HasQuasi,有准神 {Who}
-UI.Diplo.NoQuasi,无准神
-UI.Diplo.UltimateCast,{Who} 放出终极权能
-UI.Diplo.GroupOurs,本国交战中 {N} 场
-UI.Diplo.GroupTruce,停战中
-UI.Diplo.GroupOthers,别国之间 {N} 场
-UI.Diplo.OthersNote,仅列出本国已接触国家之间的战事
-UI.Diplo.TruceUntil,停战到{Year}
-UI.Diplo.NoWar,没有战事
+UI.Diplo.GodOld,旧支配者
+UI.Diplo.GodElder,旧神
+UI.Diplo.GodFallen,滅びし神
+UI.Diplo.InSky,天上
+UI.Diplo.OnEarth,地上
+UI.Diplo.HasQuasi,準神 {Who}あり
+UI.Diplo.NoQuasi,準神なし
+UI.Diplo.UltimateCast,{Who}が究極権能を放つ
+UI.Diplo.GroupOurs,自国の交戦中 {N}件
+UI.Diplo.GroupTruce,停戦中
+UI.Diplo.GroupOthers,他国間 {N}件
+UI.Diplo.OthersNote,自国が接触済みの国同士の戦事のみ表示
+UI.Diplo.TruceUntil,{Year}まで停戦
+UI.Diplo.NoWar,戦事なし
 UI.Diplo.WarHeaderLine,{Year} {Who} · {Surprise} · {Holy}
-UI.Diplo.Surprise,突袭
-UI.Diplo.NotSurprise,非突袭
-UI.Diplo.Holy,圣战
-UI.Diplo.NotHoly,非圣战
-UI.Diplo.GoalAndScore,目标与战果
-UI.Diplo.Goal,目标
+UI.Diplo.Surprise,奇襲
+UI.Diplo.NotSurprise,奇襲でない
+UI.Diplo.Holy,聖戦
+UI.Diplo.NotHoly,聖戦でない
+UI.Diplo.GoalAndScore,目標と戦果
+UI.Diplo.Goal,目標
 UI.Diplo.GoalLine,{Goal}（{State}）
-UI.Diplo.GoalTaken,已达成
-UI.Diplo.GoalNotTaken,未达成
-UI.Diplo.NoGoal,没有目标（盟友参战或独立战争）
-UI.Diplo.ScoreAhead,占优
-UI.Diplo.ScoreEven,势均力敌
-UI.Diplo.ScoreBehind,劣势
-UI.Diplo.ScoreApprox,战果约 {Score} · 议和照给要 {Need}
-UI.Diplo.Weary1,轻微
-UI.Diplo.Weary2,明显
-UI.Diplo.Weary3,难以为继
-UI.Diplo.PeaceLine,{Year}起可提议 · {Offer} · 议和后停战 {Truce} 年
-UI.Diplo.PeaceNone,双方均未提议
-UI.Diplo.PeaceOffered,{Who} {Year}提过
-UI.Diplo.StageGuard,戒备
-UI.Diplo.StageDeclare,宣战
-UI.Diplo.StageWar,交战中
-UI.Diplo.StagePeace,议和
-UI.Diplo.StageTruce,停战
-UI.Diplo.Allies,盟友与附庸
-UI.Diplo.AlliesIn,盟友已出兵
-UI.Diplo.AlliesNone,无盟友参战
-UI.Diplo.OurAllies,本国的盟友
-UI.Diplo.TheirAllies,对方的盟友
-UI.Diplo.SideA,一方的盟友
-UI.Diplo.SideB,另一方的盟友
-UI.Diplo.AllyJoined,{Civ} · {Year}出兵援盟
+UI.Diplo.GoalTaken,達成済み
+UI.Diplo.GoalNotTaken,未達成
+UI.Diplo.NoGoal,目標なし（同盟国の参戦または独立戦争）
+UI.Diplo.ScoreAhead,優勢
+UI.Diplo.ScoreEven,互角
+UI.Diplo.ScoreBehind,劣勢
+UI.Diplo.ScoreApprox,戦果 約{Score} · 現状での和平に必要 {Need}
+UI.Diplo.Weary1,軽度
+UI.Diplo.Weary2,顕著
+UI.Diplo.Weary3,継戦困難
+UI.Diplo.PeaceLine,{Year}から提案可 · {Offer} · 和平後 {Truce}年停戦
+UI.Diplo.PeaceNone,双方とも提案なし
+UI.Diplo.PeaceOffered,{Who}が{Year}に提案
+UI.Diplo.StageGuard,警戒
+UI.Diplo.StageDeclare,宣戦
+UI.Diplo.StageWar,交戦中
+UI.Diplo.StagePeace,和平
+UI.Diplo.StageTruce,停戦
+UI.Diplo.Allies,同盟国と附庸
+UI.Diplo.AlliesIn,同盟国が出兵済み
+UI.Diplo.AlliesNone,参戦する同盟国なし
+UI.Diplo.OurAllies,自国の同盟国
+UI.Diplo.TheirAllies,相手の同盟国
+UI.Diplo.SideA,一方の同盟国
+UI.Diplo.SideB,もう一方の同盟国
+UI.Diplo.AllyJoined,{Civ} · {Year}に同盟援軍として出兵
 UI.Diplo.AllyNotJoined,{Civ} · 未出兵
-UI.Diplo.VassalFollows,{Civ} 随宗主参战
-UI.Diplo.Call,召集
-UI.Diplo.CallLine,{Civ} 召集 · {Year}
-UI.Diplo.WarChronicle,这场仗的编年史
-UI.Diplo.Entries,{N} 条
-UI.Diplo.OpenChronicle,{N} 条 ›
-UI.Diplo.MenuView,查看国家
-UI.Diplo.MenuCapital,在地图上显示首都
-UI.Diplo.MenuChronicle,编年史
-UI.Diplo.CapitalUnknown,首都未知
+UI.Diplo.VassalFollows,{Civ}は宗主に従い参戦
+UI.Diplo.Call,招集
+UI.Diplo.CallLine,{Civ}が招集 · {Year}
+UI.Diplo.WarChronicle,この戦の年代記
+UI.Diplo.Entries,{N}件
+UI.Diplo.OpenChronicle,{N}件 ›
+UI.Diplo.MenuView,国家を見る
+UI.Diplo.MenuCapital,首都を地図上に表示
+UI.Diplo.MenuChronicle,年代記
+UI.Diplo.CapitalUnknown,首都は不明
 UI.Diplo.Term.Goodwill,恩
-UI.Diplo.Term.Goodwill.Tip,一国对另一国记下的好处：交易、赠礼、援助、议和、解放它的城……
+UI.Diplo.Term.Goodwill.Tip,一国が他国に対して記した恩義：取引・贈り物・援助・和平・その都市の解放など……
 UI.Diplo.Term.Grievance,怨
-UI.Diplo.Term.Grievance.Tip,一国对另一国记下的仇：宣战、占它的城、违约、扣它的人……
+UI.Diplo.Term.Grievance.Tip,一国が他国に対して記した遺恨：宣戦・都市の占領・違約・その民の拘束など……
 UI.Diplo.Term.Friction,信仰摩擦
-UI.Diplo.Term.Friction.Tip,别国的神在本国城里传开了，两国便生嫌隙。
-UI.Diplo.Term.Intel,情报
-UI.Diplo.Term.Intel.Tip,本国对一国知道得多深；探到首都、互派使节、有商路都能更深一层。
-UI.Diplo.Term.GodFeud,神谱宿怨
-UI.Diplo.Term.GodFeud.Tip,两国所奉的神本是宿敌。
-UI.Diplo.Term.QuasiGod,准神
-UI.Diplo.Term.QuasiGod.Tip,一国至多一位；有准神的国，王的位置上坐的是化身。
-UI.Diplo.Term.Weariness,厌战
-UI.Diplo.Term.Weariness.Tip,打得久了，国里的人越来越绝望。
-UI.Diplo.Term.Score,战果
-UI.Diplo.Term.Score.Tip,一场仗打到现在，宣战一方占了多少上风；议和时照它兑现目标。
+UI.Diplo.Term.Friction.Tip,他国の神が自国の都市に広まると、両国の間に溝が生じる。
+UI.Diplo.Term.Intel,情報
+UI.Diplo.Term.Intel.Tip,自国が一国をどれだけ深く知っているか；首都の把握・使節の相互派遣・商路があればさらに一段深まる。
+UI.Diplo.Term.GodFeud,神譜の宿怨
+UI.Diplo.Term.GodFeud.Tip,両国の奉ずる神がもとより宿敵同士である。
+UI.Diplo.Term.QuasiGod,準神
+UI.Diplo.Term.QuasiGod.Tip,一国に最大一柱；準神のいる国では、王の座に化身が就いている。
+UI.Diplo.Term.Weariness,厭戦
+UI.Diplo.Term.Weariness.Tip,戦が長引くと、国の民は次第に絶望してゆく。
+UI.Diplo.Term.Score,戦果
+UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ優位をもたらしたか；和平の際はこれに応じて目標が果たされる。
 UI.Diplo.Term.Vassal,附庸
-UI.Diplo.Term.Vassal.Tip,向宗主称臣、年年朝贡的国。
-UI.Diplo.WatchBattle,观战 ›
+UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国。
+UI.Diplo.WatchBattle,観戦 ›

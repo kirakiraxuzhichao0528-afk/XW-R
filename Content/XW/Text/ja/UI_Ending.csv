@@ -1,69 +1,69 @@
 ﻿Key,Text
 # C3 第 25 步：结局与本朝史（规格-25，系统梳理 4）。结局名与氛围句是占位（照搬旧键），口吻等文案 W6。键只许字母数字点下划线；文字里不用半角逗号
-UI.Ending.Kind,结　局
-UI.Ending.Title.YogMadness,犹格失智
-UI.Ending.Title.AzathothWakes,阿撒托斯苏醒
-UI.Ending.Title.ShubSlain,终结莎布
-UI.Ending.Title.Death.Assassinated,遇刺身亡
-UI.Ending.Title.Death.Usurped,王位被夺
-UI.Ending.Title.Death.Battle,战死沙场
-UI.Ending.Title.Death.Slain,死于非命
-UI.Ending.Title.Death.Sacrifice,献身于神
-UI.Ending.Title.Death.Overwork,积劳而亡
-UI.Ending.Title.Death.OldAge,寿终正寝
-UI.Ending.Title.Death.Other,王已逝去
-UI.Ending.Flavor.YogMadness,门不再有人看守。
-UI.Ending.Flavor.AzathothWakes,盲目的痴愚之神睁开了眼。
-UI.Ending.Flavor.ShubSlain,千万子嗣之母归于寂静。
-UI.Ending.Flavor.Death.Assassinated,刀锋来自暗处。
-UI.Ending.Flavor.Death.Usurped,王座换了主人。
-UI.Ending.Flavor.Death.Battle,化身倒在了战场上。
-UI.Ending.Flavor.Death.Slain,化身倒下了。
-UI.Ending.Flavor.Death.Sacrifice,化身把自己献给了神。
-UI.Ending.Flavor.Death.Overwork,化身耗尽了最后一分力气。
-UI.Ending.Flavor.Death.OldAge,化身走完了一生。
-UI.Ending.Flavor.Death.Other,化身离开了这个世界。
-UI.Ending.Year,第 {N} 年
-UI.Ending.CourtNo,第 {N} 次临世
+UI.Ending.Kind,結　末
+UI.Ending.Title.YogMadness,ヨグ、正気を失う
+UI.Ending.Title.AzathothWakes,アザトース覚醒
+UI.Ending.Title.ShubSlain,シュブ＝ニグラス討滅
+UI.Ending.Title.Death.Assassinated,暗殺
+UI.Ending.Title.Death.Usurped,王位簒奪
+UI.Ending.Title.Death.Battle,戦場に散る
+UI.Ending.Title.Death.Slain,非業の死
+UI.Ending.Title.Death.Sacrifice,神への献身
+UI.Ending.Title.Death.Overwork,過労の果てに
+UI.Ending.Title.Death.OldAge,天寿を全うす
+UI.Ending.Title.Death.Other,王は逝った
+UI.Ending.Flavor.YogMadness,門を見守る者は、もういない。
+UI.Ending.Flavor.AzathothWakes,盲目にして白痴なる神が、目を開いた。
+UI.Ending.Flavor.ShubSlain,千万の仔の母は、静寂に還った。
+UI.Ending.Flavor.Death.Assassinated,刃は暗がりから来た。
+UI.Ending.Flavor.Death.Usurped,玉座は新たな主を得た。
+UI.Ending.Flavor.Death.Battle,化身は戦場に倒れた。
+UI.Ending.Flavor.Death.Slain,化身は倒れた。
+UI.Ending.Flavor.Death.Sacrifice,化身は自らを神に捧げた。
+UI.Ending.Flavor.Death.Overwork,化身は最後の力を使い果たした。
+UI.Ending.Flavor.Death.OldAge,化身は生涯を全うした。
+UI.Ending.Flavor.Death.Other,化身はこの世を去った。
+UI.Ending.Year,第{N}年
+UI.Ending.CourtNo,第{N}回臨世
 UI.Ending.History,本朝史
-UI.Ending.StayOnMap,留在地图
-UI.Ending.ToFront,返回主菜单
-UI.Ending.ToFrontBody,返回主菜单：未保存的进度会丢失。
-UI.Ending.NoHost,需要：先在局内打开过一次暂停菜单
-UI.Ending.Founding,开国
-UI.Ending.Final,终局
-UI.Ending.Range,第 {A} 年 ~ 第 {B} 年
-UI.Ending.Events,{N} 件大事
-UI.Ending.World,这一局的世界
-UI.Ending.GroupTime,时代与年份
-UI.Ending.GroupDoom,末日
-UI.Ending.BarrierAt,屏障第 {N} 年撤去
-UI.Ending.BarrierNot,屏障未撤
-UI.Ending.InnerLifted,内层屏障撤去
-UI.Ending.Outer,外层屏障
-UI.Ending.OuterOpen,开口（同年）
-UI.Ending.OuterClosed,未开
-UI.Ending.OuterLiftedAt,撤去 第 {N} 年
-UI.Ending.OuterLanded,外神降临
-UI.Ending.OuterSlain,外神被击退
-UI.Ending.OldOneBound,古神牵制住的旧日
-UI.Ending.GroupGods,神与准神
-UI.Ending.GodsSum,准神 {N} 位 · 本国 {Ours} 位
-UI.Ending.QuasiEver,准神
-UI.Ending.QuasiOurs,其中本国
-UI.Ending.QuasiLive,现在同时在世
-UI.Ending.GroupWar,战争
-UI.Ending.WarSum,神战 {Wars} 场 · 灭国 {Fell} 次
-UI.Ending.GodWars,神战
-UI.Ending.CivsFell,灭国
+UI.Ending.StayOnMap,マップに残る
+UI.Ending.ToFront,タイトルへ戻る
+UI.Ending.ToFrontBody,タイトルへ戻る：未セーブの進行は失われます。
+UI.Ending.NoHost,必要：ゲーム中にポーズメニューを一度開くこと
+UI.Ending.Founding,建国
+UI.Ending.Final,終局
+UI.Ending.Range,第{A}年 ~ 第{B}年
+UI.Ending.Events,大事{N}件
+UI.Ending.World,この周回の世界
+UI.Ending.GroupTime,時代と年
+UI.Ending.GroupDoom,終末
+UI.Ending.BarrierAt,障壁は第{N}年に撤去
+UI.Ending.BarrierNot,障壁は未撤去
+UI.Ending.InnerLifted,内層の障壁が撤去された
+UI.Ending.Outer,外層の障壁
+UI.Ending.OuterOpen,開口（同年）
+UI.Ending.OuterClosed,未開
+UI.Ending.OuterLiftedAt,撤去 第{N}年
+UI.Ending.OuterLanded,外なる神が降臨
+UI.Ending.OuterSlain,外なる神を撃退
+UI.Ending.OldOneBound,旧神に抑えられた旧支配者
+UI.Ending.GroupGods,神と準神
+UI.Ending.GodsSum,準神{N}柱 · 本国{Ours}柱
+UI.Ending.QuasiEver,準神
+UI.Ending.QuasiOurs,うち本国
+UI.Ending.QuasiLive,現在同時に存命
+UI.Ending.GroupWar,戦争
+UI.Ending.WarSum,神戦{Wars}回 · 滅亡{Fell}回
+UI.Ending.GodWars,神戦
+UI.Ending.CivsFell,滅亡
 UI.Ending.GroupOurs,本国
-UI.Ending.OursSum,城 {Cities} 座 · 人口 {People}
-UI.Ending.Cities,城
-UI.Ending.PeopleNow,现在人口
-UI.Ending.NWei,{N} 位
-UI.Ending.NChang,{N} 场
-UI.Ending.NCi,{N} 次
-UI.Ending.NZuo,{N} 座
-UI.Ending.KeyLeft,左键标题
-UI.Ending.KeyFold,展开 / 收起
-UI.Ending.KeyBack,回到结局横幅
+UI.Ending.OursSum,都市{Cities}か所 · 人口{People}
+UI.Ending.Cities,都市
+UI.Ending.PeopleNow,現在の人口
+UI.Ending.NWei,{N}柱
+UI.Ending.NChang,{N}回
+UI.Ending.NCi,{N}回
+UI.Ending.NZuo,{N}か所
+UI.Ending.KeyLeft,左クリック：見出し
+UI.Ending.KeyFold,展開 / 折りたたむ
+UI.Ending.KeyBack,結末バナーに戻る

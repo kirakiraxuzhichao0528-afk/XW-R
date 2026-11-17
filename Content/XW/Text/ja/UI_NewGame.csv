@@ -1,48 +1,48 @@
 ﻿Key,Text
 # C3 第 24 步：开局向导、选首都（规格-24，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
-UI.NewGame.Title,新游戏
-UI.NewGame.StepMap,地图
-UI.NewGame.StepCapital,选择首都
-UI.NewGame.StepCourt,第一次临世
-UI.NewGame.TabMap,地图
-UI.NewGame.TabLook,美术
-UI.NewGame.Land,陆地比例
-UI.NewGame.LandLow,多海
-UI.NewGame.LandHigh,多陆
-UI.NewGame.Mid,适中
+UI.NewGame.Title,ニューゲーム
+UI.NewGame.StepMap,マップ
+UI.NewGame.StepCapital,首都の選択
+UI.NewGame.StepCourt,最初の臨世
+UI.NewGame.TabMap,マップ
+UI.NewGame.TabLook,ビジュアル
+UI.NewGame.Land,陸地の割合
+UI.NewGame.LandLow,海多め
+UI.NewGame.LandHigh,陸多め
+UI.NewGame.Mid,標準
 UI.NewGame.Mountain,山地
-UI.NewGame.Few,少
-UI.NewGame.Many,多
-UI.NewGame.Seed,种子
-UI.NewGame.RandomSeed,随机种子
-UI.NewGame.Regen,重新生成
-UI.NewGame.AdvancedOpen,高级（展开）
-UI.NewGame.AdvancedClose,高级（收起）
-UI.NewGame.Defaults,恢复默认
-UI.NewGame.Look,光照与天空
-UI.NewGame.On,开
-UI.NewGame.Off,关
-UI.NewGame.Generating,正在生成……
-UI.NewGame.CanStart,✓ 可以开始
-UI.NewGame.CannotStart,不能开始：{Why}
-UI.NewGame.NeedReady,需要：地图生成好且合格
-UI.NewGame.Next,下一步：选择首都
-UI.NewGame.PreviewHint,3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
-UI.Capital.Banner,选择首都的位置（{N} 处候选，别处尚未探明）
-UI.Capital.Candidate,候选 {N}
-UI.Capital.RankN,推荐第 {N}
-UI.Capital.ScoreTitle,城址分
+UI.NewGame.Few,少ない
+UI.NewGame.Many,多い
+UI.NewGame.Seed,シード
+UI.NewGame.RandomSeed,ランダムシード
+UI.NewGame.Regen,再生成
+UI.NewGame.AdvancedOpen,詳細設定（展開）
+UI.NewGame.AdvancedClose,詳細設定（折りたたむ）
+UI.NewGame.Defaults,初期設定に戻す
+UI.NewGame.Look,照明と空
+UI.NewGame.On,オン
+UI.NewGame.Off,オフ
+UI.NewGame.Generating,生成中……
+UI.NewGame.CanStart,✓ 開始できます
+UI.NewGame.CannotStart,開始できません：{Why}
+UI.NewGame.NeedReady,必要：マップの生成が完了し条件を満たしていること
+UI.NewGame.Next,次へ：首都の選択
+UI.NewGame.PreviewHint,3Dプレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールで拡大縮小
+UI.Capital.Banner,首都の位置を選んでください（候補{N}か所、ほかは未探索）
+UI.Capital.Candidate,候補{N}
+UI.Capital.RankN,おすすめ第{N}位
+UI.Capital.ScoreTitle,立地スコア
 UI.Capital.Terrain,地形
-UI.Capital.Yields,产出
-UI.Capital.Resource,资源
+UI.Capital.Yields,産出
+UI.Capital.Resource,資源
 UI.Capital.Water,水
-UI.Capital.None,无
-UI.Capital.CityName,城名
-UI.Capital.NeedName,需要：城名
-UI.Capital.Found,在此建都
-UI.Capital.KeyLeft,左键
-UI.Capital.KeyLeftDo,选择
-UI.Capital.KeySwitch,切换候选
-UI.Capital.KeyBack,返回地图设置
-UI.Capital.BackTitle,返回地图设置
-UI.Capital.BackBody,返回地图设置：这张地图会重新生成。
+UI.Capital.None,なし
+UI.Capital.CityName,都市名
+UI.Capital.NeedName,必要：都市名
+UI.Capital.Found,ここに都を築く
+UI.Capital.KeyLeft,左クリック
+UI.Capital.KeyLeftDo,選択
+UI.Capital.KeySwitch,候補を切り替え
+UI.Capital.KeyBack,マップ設定へ戻る
+UI.Capital.BackTitle,マップ設定へ戻る
+UI.Capital.BackBody,マップ設定へ戻る：このマップは再生成されます。

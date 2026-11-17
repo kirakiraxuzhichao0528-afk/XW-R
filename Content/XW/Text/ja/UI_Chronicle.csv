@@ -1,48 +1,48 @@
 ﻿Key,Text
 # C3 第 16 步：编年史（规格-16）。键只许字母数字点下划线；值里不用半角逗号
-UI.Chronicle.Title,编年史
-UI.Chronicle.Flavor,记下的，便不会被虚无吞没。
-UI.Chronicle.FilterTitle,筛选 · {Name}
-UI.Chronicle.FilterAll,全部
-UI.Chronicle.FilterWar,战事
-UI.Chronicle.FilterStory,剧情
-UI.Chronicle.FilterTop,仅显示 ◆◆◆
-UI.Chronicle.VisibleNote,仅显示本国可知的记录。
-UI.Chronicle.FocusTag,只看 {Name} ×
-UI.Chronicle.FocusPair,{A} 与 {B}
-UI.Chronicle.Court,临世
-UI.Chronicle.CourtTip,每五年一次的御前议事；两次临世之间的年份归在前一次之下。
-UI.Chronicle.CourtNo,第 {N} 次
-UI.Chronicle.Years,第 {A} ~ {B} 年
-UI.Chronicle.YearsNow,第 {A} ~ {B} 年 · 现在第 {N} 年
-UI.Chronicle.Year,第 {N} 年
-UI.Chronicle.Count,{N} 条
-UI.Chronicle.YearReport,那一年的年报 ›
-UI.Chronicle.Empty,这几年没有这一类的记录
+UI.Chronicle.Title,年代記
+UI.Chronicle.Flavor,記されたものは、虚無に呑まれない。
+UI.Chronicle.FilterTitle,絞り込み · {Name}
+UI.Chronicle.FilterAll,全て
+UI.Chronicle.FilterWar,戦事
+UI.Chronicle.FilterStory,物語
+UI.Chronicle.FilterTop,◆◆◆のみ表示
+UI.Chronicle.VisibleNote,自国が知り得る記録のみ表示。
+UI.Chronicle.FocusTag,{Name}のみ ×
+UI.Chronicle.FocusPair,{A}と{B}
+UI.Chronicle.Court,臨世
+UI.Chronicle.CourtTip,五年に一度の御前議事。臨世と臨世の間の年は直前の臨世にまとめる。
+UI.Chronicle.CourtNo,第{N}回
+UI.Chronicle.Years,第{A} ~ {B}年
+UI.Chronicle.YearsNow,第{A} ~ {B}年 · 現在第{N}年
+UI.Chronicle.Year,第{N}年
+UI.Chronicle.Count,{N}件
+UI.Chronicle.YearReport,その年の年報 ›
+UI.Chronicle.Empty,この数年にこの種の記録はない
 UI.Chronicle.Importance,重要度
-UI.Chronicle.Imp3,改变世界格局
-UI.Chronicle.Imp2,一方大事
-UI.Chronicle.Imp1,寻常
-UI.Chronicle.TipTitle,{Kind} · 第 {Year} 年
+UI.Chronicle.Imp3,世界の情勢を変える
+UI.Chronicle.Imp2,一方の大事
+UI.Chronicle.Imp1,尋常
+UI.Chronicle.TipTitle,{Kind} · 第{Year}年
 UI.Chronicle.TipImportance,重要度：{Word}
-UI.Chronicle.AuctionLater,左键：打开 集市 › 拍卖会 ›（第 20 步接上）
-UI.Chronicle.Awaiting,待抉择
-UI.Chronicle.Role,角色：{Who}
-UI.Chronicle.Chosen,所选：{What}
-UI.Chronicle.KeyHover,悬停
-UI.Chronicle.KeyHoverDo,条目：件数、金额等数 · ◆：重要度 · 紫色虚线词：解释
-UI.Chronicle.KeyLeft,左键
-UI.Chronicle.KeyLeftDo,筛选：切换 · 临世、年份：展开 / 收起 · 国名：打开外交
-UI.Chronicle.Close,关闭
+UI.Chronicle.AuctionLater,左クリック：市場 › オークション › を開く（ステップ20で接続）
+UI.Chronicle.Awaiting,決断待ち
+UI.Chronicle.Role,役：{Who}
+UI.Chronicle.Chosen,選択：{What}
+UI.Chronicle.KeyHover,ホバー
+UI.Chronicle.KeyHoverDo,項目：件数・金額などの数 · ◆：重要度 · 紫の破線の語：解説
+UI.Chronicle.KeyLeft,左クリック
+UI.Chronicle.KeyLeftDo,絞り込み：切替 · 臨世・年：展開 / 折りたたむ · 国名：外交を開く
+UI.Chronicle.Close,閉じる
 # 悬停里的数（规格-16 第五节 ②）：一类一条
-UI.Chronicle.Tip.Auction,成交 {Count} 件 · 成交总价 {Amount} 金币
-UI.Chronicle.Tip.OuterOmen,还有 {Count} 年就到
-UI.Chronicle.Tip.OuterSlain,去了 {Count} 人
-UI.Chronicle.Tip.GodWarFailed,去了 {Count} 人
-UI.Chronicle.Tip.ShubSlain,去了 {Count} 人
-UI.Chronicle.Tip.ShubExpeditionLost,去了 {Count} 人
-UI.Chronicle.Tip.Preached,转过来 {Count} 人
-UI.Chronicle.Tip.Cherished,{Count} 个人为之伤心
+UI.Chronicle.Tip.Auction,成立 {Count}件 · 成立総額 {Amount}金貨
+UI.Chronicle.Tip.OuterOmen,あと{Count}年で到来
+UI.Chronicle.Tip.OuterSlain,{Count}人が赴いた
+UI.Chronicle.Tip.GodWarFailed,{Count}人が赴いた
+UI.Chronicle.Tip.ShubSlain,{Count}人が赴いた
+UI.Chronicle.Tip.ShubExpeditionLost,{Count}人が赴いた
+UI.Chronicle.Tip.Preached,{Count}人が改宗した
+UI.Chronicle.Tip.Cherished,{Count}人がこれを悲しんだ
 # 去数的句子（16-2 甲：数挪进悬停）
 ChronicleText.Auction.Plain,第 {Turn} 年，「{Subject}」拍卖会开拍。
 ChronicleText.OuterOmen.Plain,第 {Turn} 年，天上的光痕变了：{Subject}就要来了。
@@ -52,4 +52,4 @@ ChronicleText.ShubSlain.Plain,第 {Turn} 年，{Subject}带人穿过门，在星
 ChronicleText.ShubExpeditionLost.Plain,第 {Turn} 年，{Subject}带人穿过门去找莎布·尼古拉丝，没有一个人回来。
 ChronicleText.Preached.Plain,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来一些人。
 ChronicleText.Cherished.Plain,第 {Turn} 年，「{Civ}」的{Subject}死了，许多人为之伤心。
-UI.Chronicle.Watch,观战 ›
+UI.Chronicle.Watch,観戦 ›

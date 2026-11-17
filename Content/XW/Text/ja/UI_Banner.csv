@@ -1,41 +1,41 @@
 ﻿Key,Text
 # C3 第 21 步：时代横幅、布告卡、剧情外壳（规格-21）与大事弹卡队列里的神迹揭晓两种卡（规格-20 X14 / X15）。键只许字母数字点下划线；值里不用半角逗号
-UI.Era.Kind,新 时 代
-UI.Era.Name,{Era}时代
-UI.Era.Year,第 {N} 年
-UI.Era.FirstTitle,最先升到{Rank}的人
-UI.Era.GodsTitle,同时在世的准神
-UI.Era.Next,下一个时代：{Era} · 还差 {N} 人升到{Rank}
-UI.Era.NextGods,下一个时代：{Era} · 还差 {N} 位准神同时在世
-UI.Era.Last,已是最后一个时代
-UI.Era.Stars,这个时代的星 {N} 颗
-UI.Era.StarChart,星位图 ›
-UI.Era.Continue,继续
+UI.Era.Kind,新 時 代
+UI.Era.Name,{Era}時代
+UI.Era.Year,第{N}年
+UI.Era.FirstTitle,最初に{Rank}へ昇った者
+UI.Era.GodsTitle,同時に存命の準神
+UI.Era.Next,次の時代：{Era} · あと{N}人が{Rank}に昇る
+UI.Era.NextGods,次の時代：{Era} · あと{N}柱の準神が同時に存命であること
+UI.Era.Last,最後の時代です
+UI.Era.Stars,この時代の星 {N}個
+UI.Era.StarChart,星位図 ›
+UI.Era.Continue,続ける
 # 时代的一句（占位，C4 / W6 定稿）
 UI.Era.Flavor.Classical,城墙之外，第一次有人抬头看星。（占位）
 UI.Era.Flavor.Steam,蒸汽升起来，遮住了一半的天。（占位）
 UI.Era.Flavor.Gods,神不再只在天上。（占位）
-UI.Notice.Count,第 {I} / {N} 条
-UI.Notice.Close,关闭
-UI.Story.Narrator,旁白
-UI.Story.Main,主线
-UI.Story.Ending,结局
-UI.Story.PageOf,第 {N} / {M} 页
-UI.Story.Skip,跳过
-UI.Story.KeyContinue,继续
-UI.Story.KeyDigits,数字键
-UI.Story.KeyDigitsDo,选第几项
+UI.Notice.Count,第{I} / {N}件
+UI.Notice.Close,閉じる
+UI.Story.Narrator,ナレーション
+UI.Story.Main,メインストーリー
+UI.Story.Ending,結末
+UI.Story.PageOf,第{N} / {M}ページ
+UI.Story.Skip,スキップ
+UI.Story.KeyContinue,続ける
+UI.Story.KeyDigits,数字キー
+UI.Story.KeyDigitsDo,何番目かを選ぶ
 # 神迹揭晓（大事弹卡队列）
-UI.Events.Title.WonderCleared,宝藏揭晓
-UI.Events.Title.LeafFound,叶落人间
-UI.Events.Flavor.WonderCleared,神陨落的地方，终于让出了它守了千年的东西。
-UI.Events.Flavor.LeafFound,泥土里的叶子，还带着树的余温。
-UI.Events.Row.Wonder,神迹
-UI.Events.WonderClosed,{Name}（已关闭）
-UI.Events.Row.Clearer,攻下者
-UI.Events.TeamOf,{Who} 一队
-UI.Events.Row.Got,得到
-UI.Events.Row.Where,去处
-UI.Events.ToBlueprints,本国图纸 · 研究后可用
-UI.Events.ToStore,存入 {City} 库
-UI.Events.Row.Explorer,探查者
+UI.Events.Title.WonderCleared,宝の公開
+UI.Events.Title.LeafFound,葉、人の世に落つ
+UI.Events.Flavor.WonderCleared,神が堕ちた地は、千年守った物をついに明け渡した。
+UI.Events.Flavor.LeafFound,土の中の葉は、まだ樹の温もりを帯びている。
+UI.Events.Row.Wonder,神跡
+UI.Events.WonderClosed,{Name}（閉鎖済み）
+UI.Events.Row.Clearer,攻略者
+UI.Events.TeamOf,{Who}の一隊
+UI.Events.Row.Got,入手
+UI.Events.Row.Where,行き先
+UI.Events.ToBlueprints,自国の設計図 · 研究後に使用可
+UI.Events.ToStore,{City}の蔵に収納
+UI.Events.Row.Explorer,探索者

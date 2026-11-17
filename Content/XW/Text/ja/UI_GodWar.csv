@@ -1,148 +1,148 @@
 ﻿Key,Text
 # C3 第 19 步：神战编队、远征莎布与观战（规格-19）。键只许字母数字点下划线；值里不用半角逗号
 # --- 编队页（谕令单第三、四步）---
-UI.GodWar.CardGods,地上的神 {N} 位
-UI.GodWar.CardNoGod,地上没有神
-UI.GodWar.CardCost,花国库神性 {N}
-UI.GodWar.NeedUnseal,需要：化身禁制解开
-UI.GodWar.NeedAdam,需要：亚当已救出
-UI.GodWar.NeedTreasury,需要：国库神性 {N}
-UI.GodWar.EarthGods,地上的神 {N} 位
-UI.GodWar.Outer,外神
-UI.GodWar.OldOne,旧日
-UI.GodWar.GodSub,{Kind} · 神性 {N}
-UI.GodWar.Landed,第 {Year} 年降临 · {Where}
-UI.GodWar.OutsideCity,{City}外
-UI.GodWar.AtTile,第 {N} 格
-UI.GodWar.BusyBy,{Civ} 编队交战中
-UI.GodWar.ShowOnMap,在地图上显示 ›
-UI.GodWar.Shub,莎布·尼古拉丝
-UI.GodWar.ShubTarget,莎布（穿门直达）
-UI.GodWar.ShubWarn,花国库神性 {N}（{A} → {B}）。失败（打满期限或全部倒下）：去的人全部战死；化身战死即结局。胜利：结局「终结莎布」。
-UI.GodWar.TeamTitle,编队（{N} / {M}）
-UI.GodWar.TeamHint,左键人加入或移出
-UI.GodWar.LockMark,锁
-UI.GodWar.Locked,必须编入
-UI.GodWar.LockHero,必须编入：开门。
-UI.GodWar.LockAdam,必须编入：以血脉牵引寻找莎布。
-UI.GodWar.TeamSum,编队神性合计 {N}
+UI.GodWar.CardGods,地上の神{N}柱
+UI.GodWar.CardNoGod,地上に神はいない
+UI.GodWar.CardCost,国庫の神性を{N}消費
+UI.GodWar.NeedUnseal,必要：化身の禁制の解除
+UI.GodWar.NeedAdam,必要：アダムの救出
+UI.GodWar.NeedTreasury,必要：国庫の神性{N}
+UI.GodWar.EarthGods,地上の神{N}柱
+UI.GodWar.Outer,外なる神
+UI.GodWar.OldOne,旧支配者
+UI.GodWar.GodSub,{Kind} · 神性{N}
+UI.GodWar.Landed,第{Year}年に降臨 · {Where}
+UI.GodWar.OutsideCity,{City}の外
+UI.GodWar.AtTile,第{N}マス
+UI.GodWar.BusyBy,{Civ}の編隊が交戦中
+UI.GodWar.ShowOnMap,地図で表示 ›
+UI.GodWar.Shub,シュブ＝ニグラス
+UI.GodWar.ShubTarget,シュブ（門を越えて直行）
+UI.GodWar.ShubWarn,国庫の神性を{N}消費（{A} → {B}）。失敗（期限切れ、または全員戦闘不能）：向かった者は全員戦死し、化身が戦死すれば即結末となる。勝利：結末「シュブ討滅」。
+UI.GodWar.TeamTitle,編隊（{N} / {M}）
+UI.GodWar.TeamHint,左クリックで編入・除外
+UI.GodWar.LockMark,錠
+UI.GodWar.Locked,編入必須
+UI.GodWar.LockHero,編入必須：門を開くため。
+UI.GodWar.LockAdam,編入必須：血脈牽引でシュブを探すため。
+UI.GodWar.TeamSum,編隊の神性合計 {N}
 UI.GodWar.TargetSum,{Who} {N}
-UI.GodWar.CandTitle,可编入的人（本国 · 站着 · 天使及以上），按神性排序
-UI.GodWar.CandTitleShub,可编入的人（化身与亚当之外 · 站着 · 天使及以上），按神性排序
-UI.GodWar.PersonSub,{Rank} · 神性 {N}
-UI.GodWar.HeroSub,准神 · 禁制已解开 · 神性即国库 {N}
-UI.GodWar.AdamSub,亚当 · 第 {Year} 年救出 · 神性 {N}
-UI.GodWar.Picked,已选
-UI.GodWar.ClickAdd,左键加入
-UI.GodWar.OnErrand,在办差事
-UI.GodWar.ShowNo,另 {N} 位不可编入（展开）›
-UI.GodWar.HideNo,收起不可编入的 {N} 位
-UI.GodWar.Tray,目标：{Who} · 编队 {N} 人
-UI.GodWar.NoTarget,未选目标
-UI.GodWar.NextIssue,下一步：下达
-UI.GodWar.FieldTeam,编队
-UI.GodWar.FieldCost,花费
-UI.GodWar.TargetLine,{God} {Kind} · 在 {Where}
-UI.GodWar.TeamLine,{Who} 等 {N} 人 · 神性合计 {Sum}
-UI.GodWar.NoTeam,编队是空的
-UI.GodWar.Term,{N} 年　满 {N} 年未击败即撤回
-UI.GodWar.NoCost,无
-UI.GodWar.Cost,国库神性 {N}（{A} → {B}）
-UI.GodWar.Situation,形势：{Word}
-UI.GodWar.SituationTitle,形势
-UI.GodWar.Approx,编队神性合计约为对方的 {X} 倍
-UI.GodWar.Ahead,占优
-UI.GodWar.Even,势均力敌
-UI.GodWar.Behind,劣势
-UI.GodWar.Rounds,一年交战 {R} 轮，最多打 {N} 年。
-UI.GodWar.OnlyEstimate,仅为估计。
-UI.GodWar.IfWin,击败之后
-UI.GodWar.IfLose,未能击败
-UI.GodWar.Win,{God}陨落；残骸坠落，成一座新的天然神迹。编队放回落地处 {N} 格内。
-UI.GodWar.Lose,满 {N} 年或编队全部倒下：撤回地上，{God}照旧祸害附近的城。
-UI.GodWar.ShubWin,结局「终结莎布」：从此不再有新的外神。
-UI.GodWar.ShubLose,去的人全部战死；化身战死即结局。
-UI.GodWar.Result.Ok,可以下达
-UI.GodWar.Result.NoGod,需要：选一位在地上的神
-UI.GodWar.Result.Busy,已有编队在打它
-UI.GodWar.Result.NoTeam,需要：至少编入一人
-UI.GodWar.Result.TooMany,编队已满
-UI.GodWar.Result.BadMember,不在本国或已倒下
-UI.GodWar.Result.CannotFly,需要：天使
-UI.GodWar.Result.Sealed,禁制未解开
-UI.GodWar.Result.NoArena,星空里没有空的战场
-UI.GodWar.Result.NoAdam,需要：亚当在编队里
-UI.GodWar.Result.NoHero,需要：化身在编队里
-UI.GodWar.Result.NoDivinity,国库神性不够
+UI.GodWar.CandTitle,編入できる者（自国 · 立っている · 天使以上）　神性順
+UI.GodWar.CandTitleShub,編入できる者（化身とアダムを除く · 立っている · 天使以上）　神性順
+UI.GodWar.PersonSub,{Rank} · 神性{N}
+UI.GodWar.HeroSub,準神 · 禁制解除済み · 神性は国庫と同じ{N}
+UI.GodWar.AdamSub,アダム · 第{Year}年に救出 · 神性{N}
+UI.GodWar.Picked,選択済み
+UI.GodWar.ClickAdd,左クリックで編入
+UI.GodWar.OnErrand,任務中
+UI.GodWar.ShowNo,ほか{N}人は編入不可（展開）›
+UI.GodWar.HideNo,編入不可の{N}人を折りたたむ
+UI.GodWar.Tray,目標：{Who} · 編隊{N}人
+UI.GodWar.NoTarget,目標未選択
+UI.GodWar.NextIssue,次へ：発布
+UI.GodWar.FieldTeam,編隊
+UI.GodWar.FieldCost,消費
+UI.GodWar.TargetLine,{God} {Kind} · {Where}
+UI.GodWar.TeamLine,{Who}ほか{N}人 · 神性合計{Sum}
+UI.GodWar.NoTeam,編隊は空です
+UI.GodWar.Term,{N}年　{N}年以内に倒せなければ撤退
+UI.GodWar.NoCost,なし
+UI.GodWar.Cost,国庫の神性{N}（{A} → {B}）
+UI.GodWar.Situation,形勢：{Word}
+UI.GodWar.SituationTitle,形勢
+UI.GodWar.Approx,編隊の神性合計は相手の約{X}倍
+UI.GodWar.Ahead,優勢
+UI.GodWar.Even,互角
+UI.GodWar.Behind,劣勢
+UI.GodWar.Rounds,一年につき{R}ラウンド交戦し、最長{N}年まで戦う。
+UI.GodWar.OnlyEstimate,あくまで目安です。
+UI.GodWar.IfWin,撃破した場合
+UI.GodWar.IfLose,撃破できなかった場合
+UI.GodWar.Win,{God}が滅び、残骸が墜ちて新たな天然神跡となる。編隊は降臨地点から{N}マス以内に戻される。
+UI.GodWar.Lose,{N}年が経つか編隊が全滅すると地上へ撤退し、{God}は変わらず近隣の都市を脅かす。
+UI.GodWar.ShubWin,結末「シュブ討滅」：以後、新たな外なる神は現れない。
+UI.GodWar.ShubLose,向かった者は全員戦死し、化身が戦死すれば即結末となる。
+UI.GodWar.Result.Ok,発布できます
+UI.GodWar.Result.NoGod,必要：地上の神を一柱選ぶ
+UI.GodWar.Result.Busy,すでに編隊が交戦中
+UI.GodWar.Result.NoTeam,必要：一人以上の編入
+UI.GodWar.Result.TooMany,編隊が満員です
+UI.GodWar.Result.BadMember,自国所属ではない、または戦闘不能
+UI.GodWar.Result.CannotFly,必要：天使
+UI.GodWar.Result.Sealed,禁制が未解除
+UI.GodWar.Result.NoArena,星空に空いている戦場がない
+UI.GodWar.Result.NoAdam,必要：編隊にアダム
+UI.GodWar.Result.NoHero,必要：編隊に化身
+UI.GodWar.Result.NoDivinity,国庫の神性が不足
 # --- 观战 ---
-UI.Battle.Title,观战
-UI.Battle.TitleGod,观战 · 神战
-UI.Battle.TitleShub,观战 · 远征莎布
-UI.Battle.HeadLine,{Place} · {A} 对 {B} · {Origin}
-UI.Battle.Origin,{Civ}宣战，第 {Year} 年起
-UI.Battle.YearRound,第 {Year} 年 · 第 {R} / {M} 轮
-UI.Battle.YearRoundGod,第 {Year} 年 · 第 {Y} / {YM} 年 · 第 {R} / {M} 轮
+UI.Battle.Title,観戦
+UI.Battle.TitleGod,観戦 · 神戦
+UI.Battle.TitleShub,観戦 · シュブ遠征
+UI.Battle.HeadLine,{Place} · {A} 対 {B} · {Origin}
+UI.Battle.Origin,{Civ}が宣戦、第{Year}年より
+UI.Battle.YearRound,第{Year}年 · 第{R} / {M}ラウンド
+UI.Battle.YearRoundGod,第{Year}年 · 第{Y} / {YM}年 · 第{R} / {M}ラウンド
 UI.Battle.Star,星空
 UI.Battle.Field,野外
-UI.Battle.Us,本国
+UI.Battle.Us,自国
 UI.Battle.Monsters,怪物
-UI.Battle.GodBar,{Who} · 神性 {A} / {B}
-UI.Battle.GodBarLeft,满 {M} 年未击败即撤回地上 · 剩 {N} 年
-UI.Battle.RoundStart,这一轮开始
-UI.Battle.OursHead,本方 {N} 人 · 站着 {A} · 濒死 {B}
-UI.Battle.TheirsHead,敌方 {Side} · {N} 人 · 站着 {A} · 崩溃 {B}
-UI.Battle.Garrison,{Who} · 守军
-UI.Battle.MorePeople,另 {N} 人 ›
-UI.Battle.Fold,收起
-UI.Battle.AllLines,展开全部 ›
-UI.Battle.TagDowned,濒死
-UI.Battle.TagBroke,崩溃
-UI.Battle.TagInspired,振奋
-UI.Battle.TagLow,心气低
-UI.Battle.LogHead,战况 本年 {N} 条
-UI.Battle.LineHit,第 {R} 轮　{Who} 攻击 {Whom}，−{N}
-UI.Battle.LineEvade,第 {R} 轮　{Whom} 闪过了 {Who} 的一击
-UI.Battle.LineDowned,第 {R} 轮　{Whom} 濒死
-UI.Battle.LineBroke,第 {R} 轮　{Whom} 心气见底，崩溃
-UI.Battle.LineInspired,第 {R} 轮　{Whom} 振奋
-UI.Battle.LineCaptured,第 {R} 轮　{Who} 俘获了 {Whom}
-UI.Battle.Order,出手顺序
-UI.Battle.NextRound,第 {R} 轮
-UI.Battle.Prev,上一轮
-UI.Battle.Play,播放
-UI.Battle.Pause,暂停
+UI.Battle.GodBar,{Who} · 神性{A} / {B}
+UI.Battle.GodBarLeft,{M}年以内に倒せなければ地上へ撤退 · 残り{N}年
+UI.Battle.RoundStart,このラウンドの開始
+UI.Battle.OursHead,自軍{N}人 · 立位{A} · 瀕死{B}
+UI.Battle.TheirsHead,敵軍{Side} · {N}人 · 立位{A} · 崩壊{B}
+UI.Battle.Garrison,{Who} · 守備隊
+UI.Battle.MorePeople,ほか{N}人 ›
+UI.Battle.Fold,折りたたむ
+UI.Battle.AllLines,すべて展開 ›
+UI.Battle.TagDowned,瀕死
+UI.Battle.TagBroke,崩壊
+UI.Battle.TagInspired,奮起
+UI.Battle.TagLow,士気低下
+UI.Battle.LogHead,戦況 今年{N}件
+UI.Battle.LineHit,第{R}ラウンド　{Who}が{Whom}を攻撃、−{N}
+UI.Battle.LineEvade,第{R}ラウンド　{Whom}が{Who}の一撃をかわした
+UI.Battle.LineDowned,第{R}ラウンド　{Whom}が瀕死
+UI.Battle.LineBroke,第{R}ラウンド　{Whom}の士気が尽き崩壊
+UI.Battle.LineInspired,第{R}ラウンド　{Whom}が奮起
+UI.Battle.LineCaptured,第{R}ラウンド　{Who}が{Whom}を捕らえた
+UI.Battle.Order,行動順
+UI.Battle.NextRound,第{R}ラウンド
+UI.Battle.Prev,前のラウンド
+UI.Battle.Play,再生
+UI.Battle.Pause,一時停止
 UI.Battle.Fast,×2
-UI.Battle.Jump,跳到本年结果
-UI.Battle.KeySpace,空格
-UI.Battle.KeySpaceDo,播放 / 暂停
-UI.Battle.KeyArrowsDo,上一轮 / 下一轮
-UI.Battle.KeyEscDo,回到地图
-UI.Battle.ResultTitle,本年战果
-UI.Battle.ResLine,{Place} · 第 {Year} 年 · {R} 轮
-UI.Battle.ResSide,{N} 人 · 濒死 {Down} · 崩溃 {Broke}　{Names}
-UI.Battle.Score,战果分
-UI.Battle.ScoreLine,本国 {A} : 对方 {B}，{D}
-UI.Battle.NoScore,不在交战，没有战果分
-UI.Battle.NoChange,不变
-UI.Battle.Morale,心气
-UI.Battle.MoraleLine,敌方崩溃 {A} 人 · 本方振奋 {B} 人
-UI.Battle.Next,接着
-UI.Battle.NextCaught,俘获 {N} 人；俘虏的处置已递成祈愿，下次临世处理。
-UI.Battle.NextLost,本方 {N} 人被俘。
-UI.Battle.NextNone,无
-UI.Battle.Replay,回放
-UI.Battle.ToChronicle,编年史 ›
-UI.Battle.ToWars,外交 · 战事 ›
-UI.Battle.CloseEnter,关闭
-UI.Battle.Res.GodWon,神战告捷
-UI.Battle.Res.GodLost,神战未果
-UI.Battle.Res.ShubWon,远征告捷
-UI.Battle.Res.ShubLost,远征失败
-UI.Battle.Res.Took,攻下
-UI.Battle.Res.Fell,城破
-UI.Battle.Res.Held,守住
-UI.Battle.Res.Repelled,被击退
-UI.Battle.Res.Upper,占上风
-UI.Battle.Res.Lower,失利
-UI.Battle.Res.Even,未分胜负
-UI.Battle.Res.Ongoing,仍在交战
+UI.Battle.Jump,今年の結果へ
+UI.Battle.KeySpace,スペース
+UI.Battle.KeySpaceDo,再生 / 一時停止
+UI.Battle.KeyArrowsDo,前のラウンド / 次のラウンド
+UI.Battle.KeyEscDo,地図に戻る
+UI.Battle.ResultTitle,今年の戦果
+UI.Battle.ResLine,{Place} · 第{Year}年 · {R}ラウンド
+UI.Battle.ResSide,{N}人 · 瀕死{Down} · 崩壊{Broke}　{Names}
+UI.Battle.Score,戦果点
+UI.Battle.ScoreLine,自国{A} : 相手{B}、{D}
+UI.Battle.NoScore,交戦していないため戦果点なし
+UI.Battle.NoChange,変化なし
+UI.Battle.Morale,士気
+UI.Battle.MoraleLine,敵の崩壊{A}人 · 自軍の奮起{B}人
+UI.Battle.Next,この後
+UI.Battle.NextCaught,{N}人を捕らえた。捕虜の処遇は祈願として上程済み、次の臨世で裁定する。
+UI.Battle.NextLost,自軍の{N}人が捕らえられた。
+UI.Battle.NextNone,なし
+UI.Battle.Replay,リプレイ
+UI.Battle.ToChronicle,年代記 ›
+UI.Battle.ToWars,外交 · 戦事 ›
+UI.Battle.CloseEnter,閉じる
+UI.Battle.Res.GodWon,神戦勝利
+UI.Battle.Res.GodLost,神戦失敗
+UI.Battle.Res.ShubWon,遠征勝利
+UI.Battle.Res.ShubLost,遠征失敗
+UI.Battle.Res.Took,攻略
+UI.Battle.Res.Fell,陥落
+UI.Battle.Res.Held,防衛
+UI.Battle.Res.Repelled,撃退された
+UI.Battle.Res.Upper,優勢
+UI.Battle.Res.Lower,劣勢
+UI.Battle.Res.Even,決着つかず
+UI.Battle.Res.Ongoing,交戦中

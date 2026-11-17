@@ -1,28 +1,28 @@
 ﻿Key,Text
 # UI_City.csv の日本語訳。第 22 歩で翻訳するまで中国語の仮置き。C3 第 13 步：城市面板（规格-13）。键只许字母数字点下划线；说明里不用半角逗号
 # 味道句是占位（用户定稿前只写中文）
-UI.City.TabYield,产出与营建
-UI.City.TabPeople,城中人与民心
-UI.City.TabDefense,城防与灾害
-UI.City.Close,关闭
-UI.City.KeyPage,切换分页
-UI.City.KeyLeft,左键
-UI.City.KeyRight,右键
-UI.City.KeyFold,块标题 展开 / 收起
-UI.City.KeyOpen,名字 打开面板
-UI.City.KeyMenu,人名 操作菜单
-UI.City.FootReadOnly,只读：排产由城主安排
-UI.City.FootPeople,左键头像：查看人物
-UI.City.NoCity,这座城已经不在了
-UI.City.Nobody,无
-UI.City.None,无
-UI.City.Unknown,未知（情报不足）
+UI.City.TabYield,産出と建設
+UI.City.TabPeople,城の民と民心
+UI.City.TabDefense,城防と災害
+UI.City.Close,閉じる
+UI.City.KeyPage,ページ切替
+UI.City.KeyLeft,左クリック
+UI.City.KeyRight,右クリック
+UI.City.KeyFold,ブロック見出し 展開 / 折りたたむ
+UI.City.KeyOpen,名前 パネルを開く
+UI.City.KeyMenu,人名 操作メニュー
+UI.City.FootReadOnly,閲覧のみ：生産の割り当ては城主が決めます
+UI.City.FootPeople,左クリックで顔：人物を見る
+UI.City.NoCity,この城はもう存在しません
+UI.City.Nobody,なし
+UI.City.None,なし
+UI.City.Unknown,不明（情報不足）
 UI.City.UnknownShort,？
-UI.City.UnknownTip,情报到「内政」一层才看得到城里的事
-UI.City.LaterStep,第 {N} 步接上
-UI.City.AndMore,等 {N} 件
+UI.City.UnknownTip,城内の事情は情報が「内政」の段階に達すると見られます
+UI.City.LaterStep,第{N}段階で接続
+UI.City.AndMore,ほか{N}件
 UI.City.Pct,{N}%
-UI.City.PerYear,每年 {N}
+UI.City.PerYear,毎年{N}
 UI.City.Numeral.1,一
 UI.City.Numeral.2,二
 UI.City.Numeral.3,三
@@ -33,253 +33,253 @@ UI.City.Numeral.7,七
 UI.City.Numeral.8,八
 UI.City.Numeral.9,九
 # 页头
-UI.City.Ours,本国
+UI.City.Ours,自国
 UI.City.Capital,首都
-UI.City.FiefOf,封地 · 领主
-UI.City.NotFief,非封地
-UI.City.FromCapital,离首都 {N} 格
-UI.City.Unclaimed,无主之城
-UI.City.Faithless,无信仰之城
+UI.City.FiefOf,封地 · 領主
+UI.City.NotFief,封地ではない
+UI.City.FromCapital,首都から{N}マス
+UI.City.Unclaimed,無主の城
+UI.City.Faithless,無信仰の城
 UI.City.Governor,城主
-UI.City.Vacant,空缺
-UI.City.Away,（不在城）
-UI.City.Grade,{N}阶
-UI.City.GradeJunior,准{N}阶
-UI.City.PeerLine,{Peer} · 封地产出拿 {Pct} 成
+UI.City.Vacant,空位
+UI.City.Away,（城を離れている）
+UI.City.Grade,{N}階
+UI.City.GradeJunior,準{N}階
+UI.City.PeerLine,{Peer} · 封地の産出の{Pct}割を取る
 UI.City.Peer.Duke,公爵
 UI.City.Peer.Marquis,侯爵
 UI.City.Peer.Count,伯爵
 UI.City.Peer.Viscount,子爵
 UI.City.Peer.Baron,男爵
 UI.City.Pop,人口
-UI.City.PopHousing,人口 / 住房
-UI.City.HousingTip,住房：基础 {Base}，楼与改良另加 {More}
+UI.City.PopHousing,人口 / 住居
+UI.City.HousingTip,住居：基本{Base}、建物と改良でさらに{More}
 UI.City.Morale,民心
-UI.City.MoraleTip,立场 {Stances} · 心境 {Moods}
-UI.City.Treasury,国库
-UI.City.Purse,城库
-UI.City.PurseGold,金币 {N}
-UI.City.PurseDivinity,神性 {N}
+UI.City.MoraleTip,立場 {Stances} · 心境 {Moods}
+UI.City.Treasury,国庫
+UI.City.Purse,城庫
+UI.City.PurseGold,金貨{N}
+UI.City.PurseDivinity,神性{N}
 # 产出条与来源
-UI.City.YieldUse.Food,养活城里的人；存够了城里多一人
-UI.City.YieldUse.Production,造楼、升级、打造
-UI.City.YieldUse.Gold,进城库；按国策上缴国库
-UI.City.YieldUse.Science,点亮星位图上的星
-UI.City.YieldUse.Culture,攒够了领土扩一格
-UI.City.YieldUse.Divinity,供奉吾神
-UI.City.YieldFlavor.Food,今年的麦子比去年矮一截。
-UI.City.YieldFlavor.Production,铁砧的声音比往年稀了。
-UI.City.YieldFlavor.Gold,账本总比粮仓轻。
-UI.City.YieldFlavor.Science,书库的灯熄得一年比一年晚。
-UI.City.YieldFlavor.Culture,歌谣先于界碑走到边上。
-UI.City.YieldFlavor.Divinity,祷声在夜里最齐。
-UI.City.BlockSources,来源
-UI.City.SrcSummary,耕地 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
-UI.City.SrcMoralePenalty,民心{Level}，非粮产出 −{Pct}%
-UI.City.SrcHead,来源
-UI.City.Src.Tiles,耕地 {N} 格与市中心
-UI.City.Src.Center,城心
-UI.City.Src.Specialist,在岗的人另加
-UI.City.Src.TileBonus,耕地另加
-UI.City.Src.Other,其余加成
-UI.City.Src.GoldScale,金币折算
+UI.City.YieldUse.Food,城の民を養う。蓄えが貯まると城の人口が一人増える
+UI.City.YieldUse.Production,建物の建設・強化・鍛造に使う
+UI.City.YieldUse.Gold,城庫に入る。国策に応じて国庫へ上納する
+UI.City.YieldUse.Science,星位図の星を灯す
+UI.City.YieldUse.Culture,貯まると領土が一マス広がる
+UI.City.YieldUse.Divinity,我が神に捧げる
+UI.City.YieldFlavor.Food,今年の麦は去年より背が低い。
+UI.City.YieldFlavor.Production,鉄床の音が例年より間遠くなった。
+UI.City.YieldFlavor.Gold,帳簿はいつも穀倉より軽い。
+UI.City.YieldFlavor.Science,書庫の灯は年ごとに遅くまで灯っている。
+UI.City.YieldFlavor.Culture,歌は境界石より先に辺境へ着く。
+UI.City.YieldFlavor.Divinity,祈りの声は夜にいちばん揃う。
+UI.City.BlockSources,内訳
+UI.City.SrcSummary,耕地{Tiles}マス · 建物{Buildings}棟 · 商路{Routes}
+UI.City.SrcMoralePenalty,民心{Level}、食料以外の産出 −{Pct}%
+UI.City.SrcHead,内訳
+UI.City.Src.Tiles,耕地{N}マスと市中心
+UI.City.Src.Center,城の中心
+UI.City.Src.Specialist,就業者による加算
+UI.City.Src.TileBonus,耕地による加算
+UI.City.Src.Other,その他の加算
+UI.City.Src.GoldScale,金貨換算
 UI.City.Src.Morale,民心{Level}
 UI.City.Src.Resist,抵抗
-UI.City.SrcBuildingWorkers,{Name}（在岗 {N}）
-UI.City.RouteOut,商路 出 · 通往
-UI.City.RouteIn,商路 入 · 来自
-UI.City.RouteGold,金币 {N}
-UI.City.CultureNext,文化扩边：扩张下一格还需文化 {N}
-UI.City.JumpMarket,集市 ›
+UI.City.SrcBuildingWorkers,{Name}（就業{N}）
+UI.City.RouteOut,商路 送り出し · 行き先
+UI.City.RouteIn,商路 受け入れ · 出所
+UI.City.RouteGold,金貨{N}
+UI.City.CultureNext,文化による拡張：次の一マスまで文化があと{N}
+UI.City.JumpMarket,市場 ›
 # 城库与年账
-UI.City.BlockLedger,城库与年账
-UI.City.ArrearsCount,欠俸 {N} 人
-UI.City.CasesOpen,祈愿 {N} 份未处理
-UI.City.LedgerSummary,城库 {Gold} · 神性 {Div}　今年 截留 {Withheld}
-UI.City.JumpChurch,教廷 · 国库 {N} ›
-UI.City.LedgerYear,年份
-UI.City.LedgerDue,应缴
-UI.City.LedgerPaid,实缴
-UI.City.LedgerWithheld,截留
-UI.City.LedgerGraft,贪墨
-UI.City.LedgerThisYear,今年（第 {N} 年，至今）
-UI.City.LedgerLastYear,去年（第 {N} 年）
-UI.City.TaxRate,上缴比例 {Pct}%
-UI.City.CutOff,今年和首都之间的路断了，交不上
-UI.City.GovRates,城主截留 {Withhold}% · 贪 {Graft}%
-UI.City.Upkeep,楼的维护每年 {N} 金币
-UI.City.Arrears,欠俸
-UI.City.ArrearsYears,已欠 {N} 年
-UI.City.CaseLine,{Name} · 祈愿未处理
-UI.City.ReliefUntil,赈灾到第 {N} 年
-UI.City.AmnestyUntil,大赦到第 {N} 年
-UI.City.FiefSkim,封地多抽
-UI.City.Stored,库藏 {N} 件：{List}{More}
+UI.City.BlockLedger,城庫と年次会計
+UI.City.ArrearsCount,俸禄未払い{N}人
+UI.City.CasesOpen,祈願{N}件が未処理
+UI.City.LedgerSummary,城庫{Gold} · 神性{Div}　今年 留保{Withheld}
+UI.City.JumpChurch,教廷 · 国庫{N} ›
+UI.City.LedgerYear,年
+UI.City.LedgerDue,納付すべき額
+UI.City.LedgerPaid,納付額
+UI.City.LedgerWithheld,留保
+UI.City.LedgerGraft,横領
+UI.City.LedgerThisYear,今年（第{N}年、現在まで）
+UI.City.LedgerLastYear,去年（第{N}年）
+UI.City.TaxRate,上納率{Pct}%
+UI.City.CutOff,今年は首都との道が断たれ、納められない
+UI.City.GovRates,城主の留保{Withhold}% · 横領{Graft}%
+UI.City.Upkeep,建物の維持費は毎年金貨{N}
+UI.City.Arrears,俸禄未払い
+UI.City.ArrearsYears,{N}年未払い
+UI.City.CaseLine,{Name} · 祈願が未処理
+UI.City.ReliefUntil,救済は第{N}年まで
+UI.City.AmnestyUntil,大赦は第{N}年まで
+UI.City.FiefSkim,封地の上乗せ徴収
+UI.City.Stored,蔵{N}点：{List}{More}
 # 改良
 UI.City.BlockImprovements,改良
-UI.City.Ruined,被毁 {N} 处 · 修复中 {Fixing}
-UI.City.RuinedOne,被毁
-UI.City.Fixing,修复中
-UI.City.TileNo,第 {N} 格
+UI.City.Ruined,破壊{N}か所 · 修復中{Fixing}
+UI.City.RuinedOne,破壊
+UI.City.Fixing,修復中
+UI.City.TileNo,第{N}マス
 # 楼
-UI.City.BlockBuildings,楼
-UI.City.BuildingsHead,可升级 {Up} 栋 · {Busy} 栋在建
-UI.City.BuildingsSummary,打造 {Crafts}　规划：{Plan}　未建 {Unbuilt} 栋
-UI.City.JumpStars,星位图 ›
-UI.City.PerWorker,每人 {List}
-UI.City.Building,在建 {Done} / {Cost}
-UI.City.NextLevel,下一级 {Name} · 人口 {N}
-UI.City.StarLit,已点亮
-UI.City.StarDark,未点亮
-UI.City.StarUnlocks,解锁：{Name}
-UI.City.StarClick,左键：在星位图上查看
-UI.City.Craft,打造 {Item} · 在 {Where}
-UI.City.Patron,出资
-UI.City.AboutYears,约 {N} 年
-UI.City.PlanNext,规划下一栋：{Name}
-UI.City.PlanBy,城主献策
-UI.City.Unbuilt,未建：可建 {Can} · 待解锁 {Locked}
-UI.City.UnbuiltTitle,未建
-UI.City.LockedList,待解锁：{List}
+UI.City.BlockBuildings,建物
+UI.City.BuildingsHead,強化可能{Up}棟 · {Busy}棟が建設中
+UI.City.BuildingsSummary,鍛造{Crafts}　計画：{Plan}　未建設{Unbuilt}棟
+UI.City.JumpStars,星位図 ›
+UI.City.PerWorker,一人あたり {List}
+UI.City.Building,建設中 {Done} / {Cost}
+UI.City.NextLevel,次の段階 {Name} · 人口{N}
+UI.City.StarLit,点灯済み
+UI.City.StarDark,未点灯
+UI.City.StarUnlocks,解放：{Name}
+UI.City.StarClick,左クリック：星位図で見る
+UI.City.Craft,鍛造 {Item} · 場所：{Where}
+UI.City.Patron,出資者
+UI.City.AboutYears,約{N}年
+UI.City.PlanNext,次の建設計画：{Name}
+UI.City.PlanBy,城主の進言
+UI.City.Unbuilt,未建設：建設可能{Can} · 解放待ち{Locked}
+UI.City.UnbuiltTitle,未建設
+UI.City.LockedList,解放待ち：{List}
 # 民心
 UI.City.BlockMorale,民心
 UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
-UI.City.MoraleSummary,倾向 {Civ}：倒戈风险 {Risk}　信奉其他神 {Cult}%
-UI.City.RiskNone,无
+UI.City.MoraleSummary,{Civ}に傾倒：寝返りの危険{Risk}　他の神を信奉{Cult}%
+UI.City.RiskNone,なし
 UI.City.RiskLow,低
 UI.City.RiskHigh,高
-UI.City.EffNonFood,非粮产出
-UI.City.EffGrowth,人口增长
-UI.City.EffIdentity,对本国的认同
-UI.City.EffDefect,倒戈线
-UI.City.EffNonFoodTip,民心在这一档时金币、生产、科技、文化、神性都按这个改
-UI.City.EffGrowthTip,长人的快慢按这个改
-UI.City.EffIdentityTip,城里每个人对本国的认同每年这样变
-UI.City.EffDefectTip,倒向同一国的票过了这条线，这座城就倒过去
-UI.City.EffectBack,民心回到「平静」这一项就消失
-UI.City.JoyLine,喜悦来源 {Total} / 需要 {Required}
-UI.City.Defect,倒戈
-UI.City.Leaning,倾向
+UI.City.EffNonFood,食料以外の産出
+UI.City.EffGrowth,人口増加
+UI.City.EffIdentity,自国への帰属意識
+UI.City.EffDefect,寝返りライン
+UI.City.EffNonFoodTip,民心がこの段階のとき、金貨・生産・科学・文化・神性はすべてこの割合で変わる
+UI.City.EffGrowthTip,人口の増える速さがこの割合で変わる
+UI.City.EffIdentityTip,城の民それぞれの自国への帰属意識が毎年これだけ変わる
+UI.City.EffDefectTip,同じ一国へ傾く票がこのラインを超えると、この城は寝返る
+UI.City.EffectBack,民心が「平静」に戻ると、この効果は消える
+UI.City.JoyLine,喜びの源 {Total} / 必要 {Required}
+UI.City.Defect,寝返り
+UI.City.Leaning,傾倒
 UI.City.Votes,票
-UI.City.DefectLine,倒戈线
-UI.City.VotesApprox,倒向它的票约占 {Share}% · 倒戈线 {Line}%
-UI.City.PollTerritory,领地 {N} 城合投
+UI.City.DefectLine,寝返りライン
+UI.City.VotesApprox,そちらへ傾く票は約{Share}% · 寝返りライン{Line}%
+UI.City.PollTerritory,領地{N}城の合算票
 UI.City.JumpDiplo,外交：{Civ} ›
-UI.City.CultLine,信奉其他神的人 {N}%（去年）
+UI.City.CultLine,他の神を信奉する者{N}%（去年）
 UI.City.JumpFaith,信仰 ›
-UI.City.LowestMorale,心气最低
+UI.City.LowestMorale,最も士気が低い者
 # 今年的工作
-UI.City.BlockWork,今年的工作
-UI.City.NoIdle,无人空闲
-UI.City.IdleN,空闲 {N} 人
-UI.City.WorkSummary,共 {N} 人 · 今年迁入 {In}
+UI.City.BlockWork,今年の仕事
+UI.City.NoIdle,手の空いた者はいない
+UI.City.IdleN,手空き{N}人
+UI.City.WorkSummary,計{N}人 · 今年の移入{In}
 UI.City.GroupFarm,耕地
-UI.City.GroupBuilding,楼内工作
-UI.City.GroupErrand,差事与途中
-UI.City.GroupIdle,空闲与未成年
-UI.City.Idle,空闲
-UI.City.AgeN,{N} 岁
-UI.City.JumpErrands,差事面板 ›
+UI.City.GroupBuilding,建物内の仕事
+UI.City.GroupErrand,任務と移動中
+UI.City.GroupIdle,手空きと未成年
+UI.City.Idle,手空き
+UI.City.AgeN,{N}歳
+UI.City.JumpErrands,任務パネル ›
 # 粮食与增长
-UI.City.BlockFood,粮食与增长
-UI.City.Surplus,结余 {N}
-UI.City.Starving,存粮见底
-UI.City.FoodSummary,存粮 {Food} / {Need} · {Years}　今年出生 {Born}
-UI.City.GrowYears,约 {N} 年后增加一人
-UI.City.Shrinking,粮不够吃
-UI.City.NoGrowth,不增不减
-UI.City.BornTitle,今年出生
-UI.City.BornAdam,其中亚当生的 {N} 人
-UI.City.AdamStill,亚当还在给本国生人
-UI.City.AdamDone,亚当不再给本国生人
-UI.City.Eat,{N} 人吃掉
-UI.City.HousingSlow,住房紧，长人慢了 {Pct}%
+UI.City.BlockFood,食料と人口増加
+UI.City.Surplus,余剰{N}
+UI.City.Starving,蓄えが尽きた
+UI.City.FoodSummary,蓄え{Food} / {Need} · {Years}　今年の出生{Born}
+UI.City.GrowYears,約{N}年後に一人増える
+UI.City.Shrinking,食料が足りない
+UI.City.NoGrowth,増減なし
+UI.City.BornTitle,今年の出生
+UI.City.BornAdam,うちアダムが産んだ者{N}人
+UI.City.AdamStill,アダムは今も自国のために子を産んでいる
+UI.City.AdamDone,アダムはもう自国のために子を産まない
+UI.City.Eat,{N}人が消費
+UI.City.HousingSlow,住居が逼迫し、人口の増えが{Pct}%遅い
 # 关押的人
-UI.City.BlockCaptives,关押的人
-UI.City.CaptivesN,共 {N} 人
-UI.City.CaptivePending,俘虏处置：祈愿未处理
-UI.City.CapturedYear,第 {N} 年擒获
-UI.City.CapturedBy,擒获的人
-UI.City.JumpPetition,祈愿 ›
-UI.City.PetitionLater,只有突发的祈愿能在年里处理；别的下次临世处理
+UI.City.BlockCaptives,囚われた者
+UI.City.CaptivesN,計{N}人
+UI.City.CaptivePending,捕虜の処遇：祈願が未処理
+UI.City.CapturedYear,第{N}年に捕縛
+UI.City.CapturedBy,捕縛した者
+UI.City.JumpPetition,祈願 ›
+UI.City.PetitionLater,突発の祈願だけが年の途中で処理できる。ほかは次の臨世で処理する
 # 灾害
-UI.City.BlockDisasters,灾害
-UI.City.DisasterActive,{Kind}活跃中
-UI.City.DisasterSummary,可能发生 {N} 种
-UI.City.Active,活跃中
-UI.City.MayHappen,可能发生
-UI.City.WontHappen,不会发生
+UI.City.BlockDisasters,災害
+UI.City.DisasterActive,{Kind}が発生中
+UI.City.DisasterSummary,発生しうるもの{N}種
+UI.City.Active,発生中
+UI.City.MayHappen,発生しうる
+UI.City.WontHappen,発生しない
 UI.City.Likely,　可能性 {Word}
 UI.City.High,高
 UI.City.Low,低
-UI.City.NoMitigation,没有减灾的楼或改良
-UI.City.GuardCount,{Name}：{N} 处
-UI.City.VolcanoAt,火山（第 {N} 格）
-UI.City.Why.RiverLand,领土里有临河或泛滥平原的地
-UI.City.Why.NoRiverLand,领土里没有临河的地
-UI.City.Why.DryLand,领土一半以上是沙漠、平原
-UI.City.Why.WetCenter,市中心挨着河、湖或绿洲
-UI.City.Why.NotDry,干地不到一半
-UI.City.Why.VolcanoNear,领土两格内有火山
-UI.City.Why.NoVolcano,两格内没有火山
-UI.City.Why.NearPlate,离板块边界近
-UI.City.Why.FarPlate,离板块边界远
-UI.City.Why.Flammable,领土里有树林或草原
-UI.City.Why.NotFlammable,领土里没有树林、草原
-UI.City.Why.TooSmall,人口还少
-UI.City.AfterLine,灾后（沃土、焦土、矿藏露出）：{List}
-UI.City.AfterFertile,沃土到第 {N} 年
-UI.City.AfterBurnt,焦土到第 {N} 年
-UI.City.AfterOre,矿藏露出到第 {N} 年
+UI.City.NoMitigation,災害を軽減する建物や改良がない
+UI.City.GuardCount,{Name}：{N}か所
+UI.City.VolcanoAt,火山（第{N}マス）
+UI.City.Why.RiverLand,領土に川沿いや氾濫原の土地がある
+UI.City.Why.NoRiverLand,領土に川沿いの土地がない
+UI.City.Why.DryLand,領土の半分以上が砂漠・平原
+UI.City.Why.WetCenter,市中心が川・湖・オアシスに接している
+UI.City.Why.NotDry,乾いた土地が半分に満たない
+UI.City.Why.VolcanoNear,領土から二マス以内に火山がある
+UI.City.Why.NoVolcano,二マス以内に火山がない
+UI.City.Why.NearPlate,プレート境界に近い
+UI.City.Why.FarPlate,プレート境界から遠い
+UI.City.Why.Flammable,領土に森林や草原がある
+UI.City.Why.NotFlammable,領土に森林も草原もない
+UI.City.Why.TooSmall,人口がまだ少ない
+UI.City.AfterLine,災害後（沃土・焦土・鉱脈の露出）：{List}
+UI.City.AfterFertile,沃土は第{N}年まで
+UI.City.AfterBurnt,焦土は第{N}年まで
+UI.City.AfterOre,鉱脈の露出は第{N}年まで
 UI.City.RecentHead,近年：{List}
-UI.City.RecentLine,第 {N} 年 {Text}
-UI.City.JumpChronicle,编年史 ›
+UI.City.RecentLine,第{N}年 {Text}
+UI.City.JumpChronicle,年代記 ›
 # 城防
 UI.City.BlockDefense,城防
-UI.City.NotSieged,未被围攻
-UI.City.Sieged,被围攻 · 第 {N} 年起 · 攻方
-UI.City.Engaged,交战中
-UI.City.NotEngaged,未交战
-UI.City.NestNear,附近有兽巢
-UI.City.WallSummary,城防减伤 {Pct}%
-UI.City.WallLine,城防减伤 {Pct}%
-UI.City.WallTitle,城防减伤
-UI.City.WallPart,城墙与星 {N}%
-UI.City.MilitiaPart,守城的民兵 {N}%
-UI.City.Defender,守军
+UI.City.NotSieged,包囲されていない
+UI.City.Sieged,包囲中 · 第{N}年から · 攻め手
+UI.City.Engaged,交戦中
+UI.City.NotEngaged,交戦していない
+UI.City.NestNear,近くに魔物の巣がある
+UI.City.WallSummary,城防による軽減{Pct}%
+UI.City.WallLine,城防による軽減{Pct}%
+UI.City.WallTitle,城防による軽減
+UI.City.WallPart,城壁と星{N}%
+UI.City.MilitiaPart,城を守る民兵{N}%
+UI.City.Defender,守備兵
 UI.City.Shooter,射手
-UI.City.CanShoot,能出手
-UI.City.CannotShoot,不能出手
-UI.City.LastShot,上次出手：第 {N} 年
-UI.City.Nest,兽巢
-UI.City.NestAt,兽巢（第 {N} 格）
-UI.City.Raiding,来袭中
-UI.City.Watching,盯着这座城
+UI.City.CanShoot,攻撃できる
+UI.City.CannotShoot,攻撃できない
+UI.City.LastShot,前回の攻撃：第{N}年
+UI.City.Nest,魔物の巣
+UI.City.NestAt,魔物の巣（第{N}マス）
+UI.City.Raiding,襲撃中
+UI.City.Watching,この城を狙っている
 # 攻占后的处置
-UI.City.BlockCaptured,攻占后的处置
-UI.City.PacifyActive,{Kind} · 还管 {N} 年
-UI.City.PacifyPending,还没下令：待临世处理
-UI.City.CapturedIn,第 {N} 年攻下 · 原属
-UI.City.GarrisonLine,城里 {People} 人：倾向别国 {Leaning} · 抵抗 {Resisters}
+UI.City.BlockCaptured,攻略後の処遇
+UI.City.PacifyActive,{Kind} · あと{N}年
+UI.City.PacifyPending,未下令：臨世で処理待ち
+UI.City.CapturedIn,第{N}年に攻略 · 元の所属
+UI.City.GarrisonLine,城内{People}人：他国に傾倒{Leaning} · 抵抗{Resisters}
 # 底行味道句（占位）
-UI.City.FlavorYield,北风先到北境城，再到王座。
-UI.City.FlavorHungry,粮仓见了底，人们把门关得更早。
-UI.City.FlavorPeople,人们干活时总在看北边的路。
-UI.City.FlavorUneasy,门闩夜里都上了两道。
-UI.City.FlavorDefense,城墙上的火把一夜没灭。
-UI.City.FlavorSiege,城外的营火一夜比一夜近。
+UI.City.FlavorYield,北風は北の城に先に吹き、それから玉座へ届く。
+UI.City.FlavorHungry,穀倉が空になり、人々は戸を早く閉ざすようになった。
+UI.City.FlavorPeople,人々は働きながら、いつも北の道を見ている。
+UI.City.FlavorUneasy,門の閂は夜ごと二重にかけられる。
+UI.City.FlavorDefense,城壁の松明は一晩中消えなかった。
+UI.City.FlavorSiege,城外の野営の火は、夜ごとに近づいてくる。
 # 右键菜单
-UI.City.Menu.ViewPerson,查看人物
-UI.City.Menu.Listen,听心声
-UI.City.Menu.Summon,召见
-UI.City.Menu.SummonWhy,临世时召见
-UI.City.Menu.Presence,无处不在
-UI.City.Menu.Omniscience,无所不知
-UI.City.Menu.Locate,在地图上显示
-UI.City.Menu.ViewCity,查看城市
-UI.City.Menu.OurCity,本国的城
-UI.City.Menu.TheirCity,别国的城
-UI.City.Menu.TileInfo,地块信息
-UI.City.Menu.ViewCiv,查看国家
-UI.City.Menu.LocateCapital,在地图上显示首都
-UI.City.Menu.Chronicle,编年史
+UI.City.Menu.ViewPerson,人物を見る
+UI.City.Menu.Listen,心の声を聴く
+UI.City.Menu.Summon,謁見
+UI.City.Menu.SummonWhy,臨世で謁見
+UI.City.Menu.Presence,遍在
+UI.City.Menu.Omniscience,全知
+UI.City.Menu.Locate,地図上で表示
+UI.City.Menu.ViewCity,都市を見る
+UI.City.Menu.OurCity,自国の城
+UI.City.Menu.TheirCity,他国の城
+UI.City.Menu.TileInfo,マス情報
+UI.City.Menu.ViewCiv,国を見る
+UI.City.Menu.LocateCapital,首都を地図上で表示
+UI.City.Menu.Chronicle,年代記

@@ -1,167 +1,167 @@
 ﻿Key,Text
 # C3 第 14 步：教廷（规格-14，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
 UI.Regime.Title,教廷
-UI.Regime.Flavor.Institutions,众口之上，唯吾神一言。
-UI.Regime.Flavor.Policies,律令一出，人心随之偏移。
-UI.Regime.Flavor.Factions,王座与封地之下，各有暗流。
-UI.Regime.TabInstitutions,机构与神官
+UI.Regime.Flavor.Institutions,万の口の上に、ただ我が神の一言あるのみ。
+UI.Regime.Flavor.Policies,律令ひとたび下れば、人心はそれに傾く。
+UI.Regime.Flavor.Factions,王座と封地の下には、それぞれ暗流がある。
+UI.Regime.TabInstitutions,機関と神官
 UI.Regime.TabPolicies,国策
-UI.Regime.TabFactions,朋党与领主
+UI.Regime.TabFactions,朋党と領主
 UI.Regime.TabLabel,{Name}　{Sum}
-UI.Regime.TabInstSum,已设立 {Founded} · 空缺 {Vacant}
-UI.Regime.TabFacSum,{N} 党 · 领主 {Lords}
+UI.Regime.TabInstSum,設立済み {Founded} · 空席 {Vacant}
+UI.Regime.TabFacSum,{N}党 · 領主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
-UI.Regime.Legitimacy,正统性
-UI.Regime.LegitWhat,本国人对王的尊敬，取平均。高了政令通行，低了城主与朋党各行其是。
-UI.Regime.LegitSource,第 {Year} 年 · {Why} {Delta}
-UI.Regime.LegitBuilding,{City} 的楼 每年 +{N}
-UI.Regime.LegitFlavor,王冠之重，系于俯首之众。
+UI.Regime.Legitimacy,正統性
+UI.Regime.LegitWhat,自国の民が王に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や朋党が勝手に動く。
+UI.Regime.LegitSource,第{Year}年 · {Why} {Delta}
+UI.Regime.LegitBuilding,{City}の建物 毎年 +{N}
+UI.Regime.LegitFlavor,王冠の重みは、頭を垂れる民にかかっている。
 UI.Regime.Regard,恩 · 威 · 恨
 UI.Regime.RegardValue,{G} · {D} · {H}
-UI.Regime.RegardWhat,本国人心里的王：恩是感念，威是畏惧，恨是怨毒。三样都会左右他们听不听令。
-UI.Regime.Central,集权
-UI.Regime.Central.Low,较弱
-UI.Regime.Central.Mid,一般
-UI.Regime.Central.High,较强
-UI.Regime.CentralApprox,约 {N}（立的机构越多越高）
-UI.Regime.CentralReaders,集权高：城主更听令，朋党攒不满更慢，截留与贪墨更少。
-UI.Regime.Offices,圣职
-UI.Regime.OfficesWhat,在任的神官与圣职上限。上限随本国成年人多少而定。
-UI.Regime.Tier,第 {N} 阶
-UI.Regime.Merged,已并入
-UI.Regime.MergedInto,并入 {Inst}
-UI.Regime.NextYear,明年设立
-UI.Regime.NextYearWhat,星已点亮，明年年头设立。
-UI.Regime.NotUnlocked,未解锁
-UI.Regime.Locked,未解锁
-UI.Regime.NeedStar,需要：点亮「{Star}」
-UI.Regime.LadderLegend,亮：已设立 · 暗：已并入 · 金：明年设立 · 灰：未解锁
-UI.Regime.InstHeadTier,第 {N} 阶 · 未设立
-UI.Regime.InstHeadFounded,第 {N} 阶 · 第 {Year} 年设立 · 所在城市 {City}
-UI.Regime.InstCases,议事会里负责：{Kinds}
-UI.Regime.BlockEffects,设立效果
-UI.Regime.EffCentral,集权略升
-UI.Regime.EffSlots,国策槽 +{N}
-UI.Regime.EffReplaces,接替 {Inst}
-UI.Regime.EffSegment,临世多一段：{Seg}
-UI.Regime.EffNone,无
-UI.Regime.BlockStaff,本机构神官
-UI.Regime.StaffHead,主事 {Who} · 神官 {Used} / {Cap}
-UI.Regime.StaffVacant,主事空缺 · {Who} 代理 · 神官 {Used} / {Cap}
-UI.Regime.Vacant,空缺
-UI.Regime.WaitCourt,待临世任命
-UI.Regime.Docked,（扣俸）
-UI.Regime.Salary,俸：金币 {Gold} · 神性 {Div}（每年）
+UI.Regime.RegardWhat,自国の民の心にある王：恩は感謝、威は畏怖、恨は怨毒。三つとも命令に従うかどうかを左右する。
+UI.Regime.Central,集権
+UI.Regime.Central.Low,弱め
+UI.Regime.Central.Mid,標準
+UI.Regime.Central.High,強め
+UI.Regime.CentralApprox,約{N}（設立した機関が多いほど高い）
+UI.Regime.CentralReaders,集権が高いと：城主はより命令に従い、朋党の不満は溜まりにくく、横領や着服も減る。
+UI.Regime.Offices,聖職
+UI.Regime.OfficesWhat,在任する神官と聖職の上限。上限は自国の成人の数で決まる。
+UI.Regime.Tier,第{N}階
+UI.Regime.Merged,統合済み
+UI.Regime.MergedInto,{Inst}に統合
+UI.Regime.NextYear,来年設立
+UI.Regime.NextYearWhat,星は灯った、来年の年初に設立される。
+UI.Regime.NotUnlocked,未解放
+UI.Regime.Locked,未解放
+UI.Regime.NeedStar,必要：「{Star}」を灯す
+UI.Regime.LadderLegend,点灯：設立済み · 消灯：統合済み · 金：来年設立 · 灰：未解放
+UI.Regime.InstHeadTier,第{N}階 · 未設立
+UI.Regime.InstHeadFounded,第{N}階 · 第{Year}年設立 · 所在都市 {City}
+UI.Regime.InstCases,評議会での担当：{Kinds}
+UI.Regime.BlockEffects,設立効果
+UI.Regime.EffCentral,集権がやや上昇
+UI.Regime.EffSlots,国策枠 +{N}
+UI.Regime.EffReplaces,{Inst}を引き継ぐ
+UI.Regime.EffSegment,臨世に一段追加：{Seg}
+UI.Regime.EffNone,なし
+UI.Regime.BlockStaff,この機関の神官
+UI.Regime.StaffHead,責任者 {Who} · 神官 {Used} / {Cap}
+UI.Regime.StaffVacant,責任者空席 · {Who}が代行 · 神官 {Used} / {Cap}
+UI.Regime.Vacant,空席
+UI.Regime.WaitCourt,臨世での任命待ち
+UI.Regime.Docked,（俸禄減額）
+UI.Regime.Salary,俸禄：金貨 {Gold} · 神性 {Div}（毎年）
 UI.Regime.Seats,在任 {Used} / {Cap}
-UI.Regime.BlockCourt,王庭
-UI.Regime.CourtSum,空缺 {Vacant} 位 · 不挂机构的官 {N}
-UI.Regime.BlockGovernors,各城城主
-UI.Regime.GovAllHere,均已到任
-UI.Regime.GovAway,{N} 城城主不在城
-UI.Regime.NotInCity,不在城
-UI.Regime.BlockDuties,年度职责
-UI.Regime.Acting,代理
-UI.Regime.NoDoer,无人办
-UI.Regime.NoDuties,这个机构没有每年要办的事。
-UI.Regime.GraftLine,{City}贪墨
-UI.Regime.ExposedLine,有人贪墨，已揭发
-UI.Regime.Arrears,本年欠俸 {N} 人
-UI.Regime.ArrearsTitle,欠俸的人
-UI.Regime.AccCity,城
-UI.Regime.AccDue,应缴
-UI.Regime.AccPaid,实缴
-UI.Regime.AccWithheld,截留
-UI.Regime.AccGraft,贪墨（经手人）
-UI.Regime.AmnestyUntil,宽宥 到第 {N} 年
-UI.Regime.ReliefUntil,减免 到第 {N} 年
+UI.Regime.BlockCourt,王廷
+UI.Regime.CourtSum,空席 {Vacant}名 · 機関に属さない官 {N}
+UI.Regime.BlockGovernors,各都市の城主
+UI.Regime.GovAllHere,全員着任済み
+UI.Regime.GovAway,{N}都市の城主が不在
+UI.Regime.NotInCity,都市にいない
+UI.Regime.BlockDuties,年次職責
+UI.Regime.Acting,代行
+UI.Regime.NoDoer,担当者なし
+UI.Regime.NoDuties,この機関に毎年行うべき務めはない。
+UI.Regime.GraftLine,{City}で着服
+UI.Regime.ExposedLine,着服あり、告発済み
+UI.Regime.Arrears,今年の俸禄未払い {N}人
+UI.Regime.ArrearsTitle,俸禄未払いの者
+UI.Regime.AccCity,都市
+UI.Regime.AccDue,納付すべき額
+UI.Regime.AccPaid,実納額
+UI.Regime.AccWithheld,留保
+UI.Regime.AccGraft,着服（取扱者）
+UI.Regime.AmnestyUntil,恩赦 第{N}年まで
+UI.Regime.ReliefUntil,減免 第{N}年まで
 UI.Regime.AccTax,税率 {N}%
-UI.Regime.AccCutOff,断缴：城库是负的
-UI.Regime.AccGovRates,城主截留：{W} · 贪：{G}
-UI.Regime.Rate.None,无
+UI.Regime.AccCutOff,納付停止：都市の庫が赤字
+UI.Regime.AccGovRates,城主の留保：{W} · 着服：{G}
+UI.Regime.Rate.None,なし
 UI.Regime.Rate.Low,少
 UI.Regime.Rate.High,多
-UI.Regime.AccFiefSkim,封地截留 {N}（{Who}）
-UI.Regime.AccLastYear,上一年：应缴 {Due} · 实缴 {Paid} · 截留 {Withheld} · 贪墨 {Graft}
-UI.Regime.Exposed,已揭发
-UI.Regime.ExposedGold,贪墨 {N} 金币
-UI.Regime.SlotsName,国策槽
-UI.Regime.SlotsTitle,国策槽 {Used} / {Cap}
-UI.Regime.SlotBase,基础 {N}
+UI.Regime.AccFiefSkim,封地の留保 {N}（{Who}）
+UI.Regime.AccLastYear,前年：納付すべき額 {Due} · 実納額 {Paid} · 留保 {Withheld} · 着服 {Graft}
+UI.Regime.Exposed,告発済み
+UI.Regime.ExposedGold,着服 金貨{N}
+UI.Regime.SlotsName,国策枠
+UI.Regime.SlotsTitle,国策枠 {Used} / {Cap}
+UI.Regime.SlotBase,基本 {N}
 UI.Regime.SlotInst,{Inst} +{N}
-UI.Regime.SlotEffects,其他效果 {N}
-UI.Regime.SchemeSlots,谋划名额 {N}
-UI.Regime.HeldMin,已立 {N} 年 · 满 {Min} 年可撤
-UI.Regime.HeldFree,已立 {N} 年 · 可撤
-UI.Regime.Gainers,受益：{Who}
-UI.Regime.Losers,不满：{Who}
-UI.Regime.Pushing,推行中
-UI.Regime.PushProgress,进度 {Stage} 格 · 受阻 {Blocked} 次
-UI.Regime.EmptySlot,空槽
-UI.Regime.EmptySlotHow,临世时下达敕令「立国策」
-UI.Regime.GroupHeld,已立{Name} · {N} 条
-UI.Regime.GroupNone,未立 · {N} 条
-UI.Regime.TagEnacted,已立
-UI.Regime.TagGroupTaken,同组已立别的
-UI.Regime.StakesLine,{Gain} 受益，{Lose} 不满
+UI.Regime.SlotEffects,その他の効果 {N}
+UI.Regime.SchemeSlots,謀略枠 {N}
+UI.Regime.HeldMin,制定から{N}年 · {Min}年で撤回可
+UI.Regime.HeldFree,制定から{N}年 · 撤回可
+UI.Regime.Gainers,利益を得る者：{Who}
+UI.Regime.Losers,不満を抱く者：{Who}
+UI.Regime.Pushing,推進中
+UI.Regime.PushProgress,進捗 {Stage}段階 · 妨害 {Blocked}回
+UI.Regime.EmptySlot,空き枠
+UI.Regime.EmptySlotHow,臨世で勅令「国策制定」を発布する
+UI.Regime.GroupHeld,制定済み {Name} · {N}件
+UI.Regime.GroupNone,未制定 · {N}件
+UI.Regime.TagEnacted,制定済み
+UI.Regime.TagGroupTaken,同じ組に別の制定済みあり
+UI.Regime.StakesLine,{Gain}が利益を得、{Lose}が不満を抱く
 UI.Regime.King,王
-UI.Regime.Heir,储君
-UI.Regime.HeirNone,未立
+UI.Regime.Heir,世継ぎ
+UI.Regime.HeirNone,未定
 UI.Regime.FactionsTitle,朋党
-UI.Regime.FactionSum,{State} · {N} 人 · 实力{Power}
-UI.Regime.FactionNear,不满将满，要联名请愿
-UI.Regime.FactionCalm,安分
-UI.Regime.FHead,头领
-UI.Regime.Members,成员
-UI.Regime.AndMore,等 {N} 人
-UI.Regime.Discontent,不满
-UI.Regime.DiscApprox,约 {N} / 100
-UI.Regime.DiscWhat,满了就递联名请愿。集权高、王的威望高时涨得慢。
+UI.Regime.FactionSum,{State} · {N}人 · 勢力{Power}
+UI.Regime.FactionNear,不満が限界に近く、連名で請願する
+UI.Regime.FactionCalm,穏やか
+UI.Regime.FHead,頭領
+UI.Regime.Members,構成員
+UI.Regime.AndMore,ほか{N}人
+UI.Regime.Discontent,不満
+UI.Regime.DiscApprox,約{N} / 100
+UI.Regime.DiscWhat,満ちれば連名の請願を出す。集権が高く王の威信が高いと溜まりにくい。
 UI.Regime.Disc.Low,低
 UI.Regime.Disc.Mid,中
-UI.Regime.Disc.High,很高
-UI.Regime.Disc.Near,将满
-UI.Regime.Power.Mid,一般
-UI.Regime.Power.High,较强
-UI.Regime.Power.Top,很强
-UI.Regime.Claimant,拥立
-UI.Regime.ClaimantNone,还没定
-UI.Regime.Petition,联名请愿
-UI.Regime.PetitionSent,已递
-UI.Regime.PetitionNone,未递
-UI.Regime.Backlash,反扑
-UI.Regime.UntilYear,到第 {N} 年
-UI.Regime.None,无
-UI.Regime.NoFactions,本国还没有朋党。
-UI.Regime.LordsTitle,领主
-UI.Regime.LordsWarn,截留或不驻城
-UI.Regime.LordsWarnSum,{N} 人 · 封地截留 {Skim}
-UI.Regime.LordsRest,其余领主
-UI.Regime.LordsRestSum,{N} 人，均驻城
-UI.Regime.Seated,驻城
-UI.Regime.Unseated,不驻城
-UI.Regime.Skim,截留 {N}
-UI.Regime.Hereditary,世袭
-UI.Regime.NotHereditary,不世袭
-UI.Regime.PeerLost,被削的爵：{N} 人
-UI.Regime.Menu.ViewInst,查看机构
-UI.Regime.Menu.ViewHead,查看主事
-UI.Regime.Menu.NeedHead,需要：有主事
-UI.Regime.KeySwitch,切换分页
-UI.Regime.KeyLeft,左键
-UI.Regime.KeyLeftInst,机构：查看
-UI.Regime.KeyLeftFold,块标题：展开 / 收起
-UI.Regime.KeyRight,右键
-UI.Regime.KeyRightDo,人名：操作菜单
-UI.Regime.KeyHover,悬停
-UI.Regime.KeyHoverDo,紫色虚线词：解释
-UI.Regime.KeyClose,关闭
-UI.Regime.Why.Other,其他
-UI.Regime.Why.BardStage,吟游诗人传颂
-UI.Regime.Why.DelegateRescript,代批得当
-UI.Regime.Why.EdictExposed,敕令败露
-UI.Regime.Why.EdictPressure,敕令施压
-UI.Regime.Why.ExecutedPeer,处决领主
-UI.Regime.Why.YogAppeared,吾神显现
+UI.Regime.Disc.High,非常に高い
+UI.Regime.Disc.Near,限界間近
+UI.Regime.Power.Mid,標準
+UI.Regime.Power.High,強め
+UI.Regime.Power.Top,非常に強い
+UI.Regime.Claimant,擁立
+UI.Regime.ClaimantNone,未定
+UI.Regime.Petition,連名の請願
+UI.Regime.PetitionSent,提出済み
+UI.Regime.PetitionNone,未提出
+UI.Regime.Backlash,反撃
+UI.Regime.UntilYear,第{N}年まで
+UI.Regime.None,なし
+UI.Regime.NoFactions,自国にはまだ朋党がない。
+UI.Regime.LordsTitle,領主
+UI.Regime.LordsWarn,留保または不在
+UI.Regime.LordsWarnSum,{N}人 · 封地の留保 {Skim}
+UI.Regime.LordsRest,その他の領主
+UI.Regime.LordsRestSum,{N}人、全員在城
+UI.Regime.Seated,在城
+UI.Regime.Unseated,不在
+UI.Regime.Skim,留保 {N}
+UI.Regime.Hereditary,世襲
+UI.Regime.NotHereditary,世襲でない
+UI.Regime.PeerLost,剥奪された爵位：{N}人
+UI.Regime.Menu.ViewInst,機関を見る
+UI.Regime.Menu.ViewHead,責任者を見る
+UI.Regime.Menu.NeedHead,必要：責任者がいること
+UI.Regime.KeySwitch,ページ切替
+UI.Regime.KeyLeft,左クリック
+UI.Regime.KeyLeftInst,機関：表示
+UI.Regime.KeyLeftFold,ブロック見出し：展開 / 折りたたみ
+UI.Regime.KeyRight,右クリック
+UI.Regime.KeyRightDo,人名：操作メニュー
+UI.Regime.KeyHover,ホバー
+UI.Regime.KeyHoverDo,紫の点線の語：説明
+UI.Regime.KeyClose,閉じる
+UI.Regime.Why.Other,その他
+UI.Regime.Why.BardStage,吟遊詩人の称揚
+UI.Regime.Why.DelegateRescript,適切な代理裁可
+UI.Regime.Why.EdictExposed,勅令の露見
+UI.Regime.Why.EdictPressure,勅令による圧力
+UI.Regime.Why.ExecutedPeer,領主の処刑
+UI.Regime.Why.YogAppeared,我が神の顕現
 PolicyGroups.Tax.Name,赋税
 PolicyGroups.Army.Name,兵制
 PolicyGroups.Teach.Name,教化

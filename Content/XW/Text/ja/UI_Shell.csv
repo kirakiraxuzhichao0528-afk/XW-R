@@ -1,103 +1,103 @@
 ﻿Key,Text
 # C3 第 23 步：主菜单、暂停菜单、设置、存读档、制作人员（规格-23，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
-UI.Shell.Title,虚无之前
+UI.Shell.Title,虚無之前
 UI.Shell.TitleEn,BEFORE THE VOID
-UI.Shell.Continue,继续
-UI.Shell.NewGame,新游戏
-UI.Shell.Load,读档
-UI.Shell.Save,保存
-UI.Shell.Settings,设置
-UI.Shell.Workshop,工坊
-UI.Shell.Quit,退出游戏
-UI.Shell.QuitBody,游戏会关闭。没保存的进度会丢失。　门后的眼睛，仍在等你回来。
-UI.Shell.Pause,暂停
-UI.Shell.Resume,继续
-UI.Shell.ToFront,返回主菜单
-UI.Shell.ToFrontBody,回到主菜单。这一局没保存的进度会丢失。
-UI.Shell.Confirm,确认
-UI.Shell.Cancel,取消
-UI.Shell.Back,返回
-UI.Shell.KeyPick,选择
-UI.Shell.DevBuild,开发版
-UI.Shell.DataErrors,数据表有错
-UI.Shell.DataErrorsBody,数据表有错，开不了局。改好下面这些再试：
-UI.Shell.Loading,正在进入……
-UI.Shell.SaveBlockedThinking,需要：大模型这一年想完
-UI.Shell.SaveBlockedStart,需要：开局做完
+UI.Shell.Continue,続きから
+UI.Shell.NewGame,ニューゲーム
+UI.Shell.Load,ロード
+UI.Shell.Save,セーブ
+UI.Shell.Settings,設定
+UI.Shell.Workshop,ワークショップ
+UI.Shell.Quit,ゲーム終了
+UI.Shell.QuitBody,ゲームを終了します。未セーブの進行は失われます。　門の向こうの眼は、あなたの帰りを待っている。
+UI.Shell.Pause,ポーズ
+UI.Shell.Resume,続ける
+UI.Shell.ToFront,タイトルへ戻る
+UI.Shell.ToFrontBody,タイトルへ戻ります。この周回の未セーブの進行は失われます。
+UI.Shell.Confirm,確認
+UI.Shell.Cancel,キャンセル
+UI.Shell.Back,戻る
+UI.Shell.KeyPick,選択
+UI.Shell.DevBuild,開発版
+UI.Shell.DataErrors,データ表にエラーあり
+UI.Shell.DataErrorsBody,データ表にエラーがあり、開始できません。以下を直してからやり直してください：
+UI.Shell.Loading,読み込み中……
+UI.Shell.SaveBlockedThinking,必要：大規模言語モデルがこの年の思考を終えること
+UI.Shell.SaveBlockedStart,必要：開局処理が終わること
 UI.Settings.TabDisplay,画面
-UI.Settings.TabInterface,界面
-UI.Settings.TabGame,游戏
-UI.Settings.TabModel,大模型
-UI.Settings.TabKeys,按键
-UI.Settings.On,开
-UI.Settings.Off,关
-UI.Settings.Resolution,分辨率
-UI.Settings.EditorNote,分辨率与窗口模式在编辑器里不生效
-UI.Settings.WindowMode,窗口模式
-UI.Settings.Quality,画质
-UI.Settings.VSync,垂直同步
-UI.Settings.Look,光照与天空
-UI.Settings.Language,语言
-UI.Settings.UIScale,界面缩放
-UI.Settings.ReduceMotion,减少动态
-UI.Settings.QuickAnim,快速动画
-UI.Settings.Bubbles,心声气泡
-UI.Settings.BubblesOnV,按 V 时飘一阵
-UI.Settings.BubblesAlways,一直挂着
-UI.Settings.Autosave,自动存档
-UI.Settings.AutosaveYears,每 {N} 年
-UI.Settings.AutosaveKeep,保留最近 {N} 份
-UI.Settings.Tutorial,新手指引
-UI.Settings.TutorialNote,第一次临世时一步步教。本机一份，新开的局跟着它。
-UI.Settings.LLM,大模型
-UI.Settings.LLMLanguage,说话用
-UI.Settings.FollowUI,跟界面
-UI.Settings.LLMEndpoint,联网地址
-UI.Settings.LLMEndpointUsed,实际用：{Endpoint} · {Model}
-UI.Settings.LLMKey,密钥
-UI.Settings.SaveKey,保存密钥
-UI.Settings.LLMState,状态
-UI.Settings.LLMStatusLine,{State} · 在路上 {InFlight} · 排着 {Queued}
-UI.Settings.LLMReady,能用
-UI.Settings.LLMDown,用不了
-UI.Settings.LLMOff,关着
-UI.Settings.Apply,应用
-UI.Settings.NoChange,需要：改过一项
-UI.Settings.Defaults,恢复默认
-UI.Settings.KeepTitle,保留此显示设置？
-UI.Settings.KeepCountdown,{N} 秒后还原。
-UI.Settings.Keep,保留
-UI.Settings.Revert,还原
-UI.Settings.Credits,制作人员 ›
-UI.Saves.New,新建
-UI.Saves.Name,名字
-UI.Saves.Overwrite,覆盖
-UI.Saves.OverwriteBody,覆盖这一份存档。原来存的会被替换。
-UI.Saves.Delete,删除
-UI.Saves.DeleteBody,删除这一份存档。删了就找不回来。
-UI.Saves.LoadBody,读档：这一局没保存的进度会丢失。
-UI.Saves.PickFirst,需要：先选一份存档
-UI.Saves.Empty,还没有存档。
-UI.Saves.DefaultName,第 {N} 年
-UI.Saves.RowInfo,{When} · 地图 {Width} × {Height} · 种子 {Seed}
-UI.Saves.WhenTurn,第 {N} 回合
-UI.Saves.WhenYear,第 {N} 年
-UI.Saves.WhenBetween,第 {A} 年与第 {B} 年之间
+UI.Settings.TabInterface,インターフェース
+UI.Settings.TabGame,ゲーム
+UI.Settings.TabModel,大規模言語モデル
+UI.Settings.TabKeys,キー設定
+UI.Settings.On,オン
+UI.Settings.Off,オフ
+UI.Settings.Resolution,解像度
+UI.Settings.EditorNote,解像度とウィンドウモードはエディタ上では反映されません
+UI.Settings.WindowMode,ウィンドウモード
+UI.Settings.Quality,画質
+UI.Settings.VSync,垂直同期
+UI.Settings.Look,照明と空
+UI.Settings.Language,言語
+UI.Settings.UIScale,UIスケール
+UI.Settings.ReduceMotion,動きを減らす
+UI.Settings.QuickAnim,アニメーション高速化
+UI.Settings.Bubbles,心の声の吹き出し
+UI.Settings.BubblesOnV,Vキーでしばらく漂う
+UI.Settings.BubblesAlways,常に表示
+UI.Settings.Autosave,オートセーブ
+UI.Settings.AutosaveYears,{N}年ごと
+UI.Settings.AutosaveKeep,直近{N}件を保持
+UI.Settings.Tutorial,チュートリアル
+UI.Settings.TutorialNote,最初の臨世で一歩ずつ案内します。この端末で共通で、新しい周回もこれに従います。
+UI.Settings.LLM,大規模言語モデル
+UI.Settings.LLMLanguage,発話言語
+UI.Settings.FollowUI,UIに合わせる
+UI.Settings.LLMEndpoint,接続先アドレス
+UI.Settings.LLMEndpointUsed,使用中：{Endpoint} · {Model}
+UI.Settings.LLMKey,キー
+UI.Settings.SaveKey,キーを保存
+UI.Settings.LLMState,状態
+UI.Settings.LLMStatusLine,{State} · 処理中{InFlight} · 待機中{Queued}
+UI.Settings.LLMReady,利用可能
+UI.Settings.LLMDown,利用不可
+UI.Settings.LLMOff,オフ
+UI.Settings.Apply,適用
+UI.Settings.NoChange,必要：項目を一つ変更すること
+UI.Settings.Defaults,初期設定に戻す
+UI.Settings.KeepTitle,この表示設定を維持しますか？
+UI.Settings.KeepCountdown,{N}秒後に元に戻ります。
+UI.Settings.Keep,維持
+UI.Settings.Revert,元に戻す
+UI.Settings.Credits,クレジット ›
+UI.Saves.New,新規
+UI.Saves.Name,名前
+UI.Saves.Overwrite,上書き
+UI.Saves.OverwriteBody,このセーブデータを上書きします。元のデータは置き換えられます。
+UI.Saves.Delete,削除
+UI.Saves.DeleteBody,このセーブデータを削除します。削除すると元に戻せません。
+UI.Saves.LoadBody,ロード：この周回の未セーブの進行は失われます。
+UI.Saves.PickFirst,必要：先にセーブデータを選ぶこと
+UI.Saves.Empty,セーブデータはまだありません。
+UI.Saves.DefaultName,第{N}年
+UI.Saves.RowInfo,{When} · マップ{Width} × {Height} · シード{Seed}
+UI.Saves.WhenTurn,第{N}年
+UI.Saves.WhenYear,第{N}年
+UI.Saves.WhenBetween,第{A}年と第{B}年の間
 UI.Saves.WhenEra,{Year} · {Era}
-UI.Credits.Title,制作人员
+UI.Credits.Title,クレジット
 UI.Credits.GroupMade,制作
-UI.Credits.Made,（名字待定）
-UI.Credits.GroupFonts,字体
-UI.Credits.FontWenKai,霞鹜文楷 LXGW WenKai · LXGW · SIL Open Font License 1.1
+UI.Credits.Made,（名前は未定）
+UI.Credits.GroupFonts,フォント
+UI.Credits.FontWenKai,霞鶩文楷 LXGW WenKai · LXGW · SIL Open Font License 1.1
 UI.Credits.FontNotoSC,Noto Sans SC · The Noto Project Authors（Google）· SIL Open Font License 1.1
 UI.Credits.FontNotoJP,Noto Sans JP · The Noto Project Authors（Google）· SIL Open Font License 1.1
 UI.Credits.FontKlee,Klee One · The Klee Project Authors（Fontworks）· SIL Open Font License 1.1
 UI.Credits.FontYujiMai,Yuji Mai（佑字 舞）· The Yuji Project Authors（Kinuta Font Factory）· SIL Open Font License 1.1
-UI.Credits.FontMaShanZheng,马善政 Ma Shan Zheng · The Ma Shan Zheng Project Authors · SIL Open Font License 1.1
-UI.Credits.GroupIcons,图标
-UI.Credits.GameIcons,game-icons.net 各位作者 · Creative Commons BY 3.0
-UI.Credits.GroupArt,美术素材
-UI.Credits.ArtCards,署名素材见美术卡清单（CC BY）
-UI.Credits.GroupEngine,引擎
+UI.Credits.FontMaShanZheng,馬善政 Ma Shan Zheng · The Ma Shan Zheng Project Authors · SIL Open Font License 1.1
+UI.Credits.GroupIcons,アイコン
+UI.Credits.GameIcons,game-icons.net の各作者 · Creative Commons BY 3.0
+UI.Credits.GroupArt,アートアセット
+UI.Credits.ArtCards,クレジット表記が必要な素材はアートカードの一覧を参照（CC BY）
+UI.Credits.GroupEngine,エンジン
 UI.Credits.Unreal,Unreal Engine · Epic Games
-UI.Credits.LicenseNote,许可证全文见游戏目录 Licenses
+UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
