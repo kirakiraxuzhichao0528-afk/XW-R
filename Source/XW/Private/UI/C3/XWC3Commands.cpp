@@ -82,6 +82,7 @@ namespace XWC3Commands
 			}
 			FXWCommand G; G.Verb = ECommandVerb::CourtGoTo; G.Id = TEXT("Seg.Docs");
 			XWC3Court::Issue(G);
+			SXWCourtShell::ShowSegmentForDev();
 			return true;
 		}
 		if (Name.StartsWith(TEXT("DocsHover."), ESearchCase::IgnoreCase)) { XWC3Docs::DevHover(FName(*Name.RightChop(10))); return true; }   // DocsHover.Act.Approve
@@ -102,6 +103,7 @@ namespace XWC3Commands
 			}
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 			if (S && S->Id != Want) { FXWCommand G; G.Verb = ECommandVerb::CourtGoTo; G.Id = Want; XWC3Court::Issue(G); }
+			SXWCourtShell::ShowSegmentForDev();
 			return true;
 		}
 		if (Name.Equals(TEXT("Talk"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); return true; }
@@ -124,6 +126,7 @@ namespace XWC3Commands
 			FXWCommand G; G.Verb = ECommandVerb::CourtGoTo; G.Id = TEXT("Seg.SecretOrder");
 			const FCommandResult R = XWC3Court::Issue(G);
 			if (!R.bOk) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] secret order segment: %s %s"), *R.Code, *R.Text); }
+			SXWCourtShell::ShowSegmentForDev();
 			return true;
 		}
 		if (Name.Equals(TEXT("YearReport"), ESearchCase::IgnoreCase)) { XWC3YearReport::Open(); return true; }   // C3 第 8 步：上一年的年报

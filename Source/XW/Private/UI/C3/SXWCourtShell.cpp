@@ -453,6 +453,11 @@ void SXWCourtShell::ShowHub()
 	Refresh(true);
 }
 
+void SXWCourtShell::ShowSegmentForDev()
+{
+	if (TSharedPtr<SXWCourtShell> S = Current().Pin()) { S->bShownFixed = false; S->bInHub = false; S->Refresh(true); }
+}
+
 void SXWCourtShell::EnterSegment(FName Segment)
 {
 	if (XWC3Guide::IsBlocking()) { return; }

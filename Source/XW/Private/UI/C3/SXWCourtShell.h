@@ -37,6 +37,8 @@ public:
 	/** 开着的那一个外壳（开发命令用）；栏收 / 展（截图用） */
 	static TWeakPtr<SXWCourtShell>& Current();
 	static void ToggleRackForDev();
+	/** 开发命令跳段以后：直接显示现在那一段（不停在入口页；固定段走进可选阶段时外壳本来会停在入口页） */
+	static void ShowSegmentForDev();
 
 private:
 	bool bMapMode = false;
