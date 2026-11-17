@@ -85,6 +85,9 @@ public:
 	int32 GetVoiceBubbleMode() const { return VoiceBubbleMode; }
 	void SetVoiceBubbleMode(int32 Mode) { VoiceBubbleMode = FMath::Clamp(Mode, 0, 1); }
 	const FString& GetLLMAnswerLanguage() const { return LLMAnswerLanguage; }
+	/** 新手指引（C3 第 23 步，23-10 甲）：本机一份，C3 教学读控制台变量 `xw.ui.guide`，设置「应用」时同步，新开的局跟着它 */
+	bool IsTutorialOn() const { return bTutorialOn; }
+	void SetTutorialOn(bool bOn) { bTutorialOn = bOn; }
 	/** 不是空、也不在语言选项里的落回空（跟界面） */
 	void SetLLMAnswerLanguage(const FString& Value);
 
@@ -135,6 +138,9 @@ private:
 
 	UPROPERTY(config)
 	FString LLMAnswerLanguage;
+
+	UPROPERTY(config)
+	bool bTutorialOn = true;
 
 	void SetXWDefaults();
 	void SanitizeXW();

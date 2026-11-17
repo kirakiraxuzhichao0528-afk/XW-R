@@ -298,6 +298,21 @@ namespace XWStoryEngine
 	XWCORE_API FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
 	/** 按编年史拼本朝史（主角死的那一刻调；也给开发命令看「如果现在死」） */
 	XWCORE_API void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs);
+	/** 本朝史一行一条（C3 第 25 步，只读）：编年史条目下标、所在时代、是不是大事（重要度 3）；挑法同 BuildReignHistory（进大事记、本国看得到、重要度 2 以上或本国的事，每个时代留 HistoryLinesPerEra 件，按先后） */
+	struct FReignRow { int32 Entry = INDEX_NONE; int32 Era = 0; bool bMajor = false; };
+	XWCORE_API void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignRow>& Out);
+	/** 「这一局的世界」的数（C3 第 25 步，只读；没有记录的不编：神战按编年史数结局条目，人口是现在的） */
+	struct FWorldSummary
+	{
+		int32 InnerLiftedTurn = INDEX_NONE;
+		bool bOuterOpen = false;
+		int32 OuterLiftedTurn = INDEX_NONE;
+		int32 OuterLanded = 0, OuterSlain = 0, OldOneBound = 0;
+		int32 QuasiEver = 0, QuasiOurs = 0, QuasiLive = 0;
+		int32 GodWars = 0, CivsFell = 0;
+		int32 OurCities = 0, OurPeople = 0;
+	};
+	XWCORE_API void GetWorldSummary(const FXWWorld& World, FCivilizationHandle Civ, FWorldSummary& Out);
 	/** 世界尽头的三种结局（犹格失智、阿撒托斯苏醒、终结莎布）到来那一年拼本朝史（用户 11-15 第 49 问甲）；主角死的在死亡通知里拼；拼过就不再拼。每回合在世界尽头判定之后 */
 	XWCORE_API void OnWorldEnd(FXWWorld& World);
 }

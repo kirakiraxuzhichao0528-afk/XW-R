@@ -24,6 +24,9 @@
 #include "UI/C3/SXWOracleReveal.h"
 #include "UI/C3/SXWYearReport.h"
 #include "UI/C3/SXWRegimePanel.h"
+#include "UI/C3/SXWShellPages.h"
+#include "UI/C3/SXWNewGamePage.h"
+#include "UI/C3/SXWEnding.h"
 #include "UI/C3/SXWErrandsPanel.h"
 #include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/SXWCityPage.h"
@@ -153,6 +156,12 @@ namespace XWC3Commands
 		if (Name.Equals(TEXT("Explore"), ESearchCase::IgnoreCase)) { XWC3Explore::Open(); return true; }   // C3 第 20 步：探索点与神迹
 		if (Name.Equals(TEXT("TileClose"), ESearchCase::IgnoreCase)) { XWC3Tile::Close(); return true; }
 		if (Name.Equals(TEXT("City"), ESearchCase::IgnoreCase)) { XWC3City::OpenIndex(INDEX_NONE, INDEX_NONE); return true; }   // C3 第 13 步：城市面板（本国首都）
+		// C3 第 23 步：主菜单（压在当前关卡上，截图用）、暂停、设置、存档、读档、制作人员
+		if (Name.Equals(TEXT("MainMenu"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenMainMenu(); return true; }
+		if (Name.Equals(TEXT("Pause"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenPause(); return true; }
+		if (Name.Equals(TEXT("Save"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenSaves(true); return true; }
+		if (Name.Equals(TEXT("Load"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenSaves(false); return true; }
+		if (Name.Equals(TEXT("Credits"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenCredits(); return true; }
 		if (Name.Equals(TEXT("Hud"), ESearchCase::IgnoreCase)) { XWC3Hud::Open(); return true; }   // C3 第 9 步：常驻层（页头与警报行）
 		if (Name.Equals(TEXT("AllGates"), ESearchCase::IgnoreCase)) { XWC3AllGates::Begin(); return true; }   // C3 第 11 步：万门归一第一步
 		if (Name.Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(); return true; }   // C3 第 10 步：上一回合的大事卡队列
@@ -262,6 +271,27 @@ namespace XWC3Commands
 		}
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("YearReport"), ESearchCase::IgnoreCase)) { XWC3YearReport::Open(FCString::Atoi(*Args[1])); return; }   // 年报：XW.UI.Show YearReport <回合>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("EdictBrief"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Edict::OpenBrief(FName(*Args[1]), FXWCommand(), XWC3Edict::EReason::Self); return; }   // 谕令单简版：XW.UI.Show EdictBrief <敕令 Id>
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("Ending"), ESearchCase::IgnoreCase))   // C3 第 25 步：XW.UI.Show Ending [Cause] [History]
+		{
+			XWC3Ending::Open(Args.Num() > 1 && !Args[1].Equals(TEXT("History"), ESearchCase::IgnoreCase) ? FName(*Args[1]) : NAME_None, Args.Num() > 1 && Args.Last().Equals(TEXT("History"), ESearchCase::IgnoreCase));
+			return;
+		}
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("NewGame"), ESearchCase::IgnoreCase)) { XWC3NewGame::Reopen(Args.Num() > 1 && Args[1].Equals(TEXT("Look"), ESearchCase::IgnoreCase) ? 1 : 0); return; }   // C3 第 24 步
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("Capital"), ESearchCase::IgnoreCase))   // C3 第 24 步：XW.UI.Show Capital [1 ~ 5]
+		{
+			if (!XWC3Capital::IsActive()) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] capital: not picking")); return; }
+			XWC3Capital::ShowSite(FMath::Max(0, (Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 1) - 1));
+			return;
+		}
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("Settings"), ESearchCase::IgnoreCase))   // C3 第 23 步：XW.UI.Show Settings [Display | Interface | Game | Model | Keys]
+		{
+			const FString Tb = Args.Num() > 1 ? Args[1] : FString();
+			const TCHAR* Names[] = { TEXT("Display"), TEXT("Interface"), TEXT("Game"), TEXT("Model"), TEXT("Keys") };
+			int32 Tab = 0;
+			for (int32 I = 0; I < 5; ++I) { if (Tb.Equals(Names[I], ESearchCase::IgnoreCase)) { Tab = I; } }
+			XWC3ShellPages::OpenSettings(Tab);
+			return;
+		}
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Errands"), ESearchCase::IgnoreCase)) { XWC3Errands::Open(Args.Num() > 1 ? FCString::Atoi(*Args[1]) : INDEX_NONE); return; }   // C3 第 15 步：差事 XW.UI.Show Errands [差事 Id]
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Regime"), ESearchCase::IgnoreCase))   // C3 第 14 步：教廷 XW.UI.Show Regime [Institutions | Policies | Factions] [机构 Id]
 		{
@@ -271,7 +301,7 @@ namespace XWC3Commands
 		}
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
 		}
 	}
 
@@ -287,6 +317,6 @@ namespace XWC3Commands
 	}
 	FAutoConsoleCommand GXWUILang(TEXT("XW.UI.Lang"), TEXT("C3 step 22: switch the UI text table and the font culture together. Usage: XW.UI.Lang <zh-Hans | ja>"), FConsoleCommandWithArgsDelegate::CreateStatic(&LangCmd));
 
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

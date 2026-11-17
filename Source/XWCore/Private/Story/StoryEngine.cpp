@@ -922,6 +922,55 @@ void OnWorldEnd(FXWWorld& World)
 	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *World.EndingCause.ToString(), World.StoryState.ReignHistory.Num());
 }
 
+void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignRow>& Out)
+{
+	Out.Reset();
+	const FStoryParams& P = Params();
+	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+	auto Flush = [&](int32 Era, TArray<int32>& Lines)
+	{
+		if (Lines.Num() == 0) { return; }
+		Lines.StableSort([&Entries](int32 A, int32 B) { return XWChronicle::GetImportance(Entries[A]) > XWChronicle::GetImportance(Entries[B]); });
+		if (Lines.Num() > P.HistoryLinesPerEra) { Lines.SetNum(P.HistoryLinesPerEra); }
+		Lines.Sort();
+		for (int32 I : Lines) { FReignRow R; R.Entry = I; R.Era = Era; R.bMajor = XWChronicle::GetImportance(Entries[I]) >= 3; Out.Add(R); }
+		Lines.Reset();
+	};
+	int32 Era = 0;
+	TArray<int32> Lines;
+	for (int32 I = 0; I < Entries.Num(); ++I)
+	{
+		const FChronicleEntry& E = Entries[I];
+		if (E.Kind == EChronicleKind::EraChanged) { Flush(Era, Lines); Era = E.Count; continue; }
+		if (!XWChronicle::GetKindInfo(E.Kind).bDigest || !XWChronicle::IsVisibleTo(E, Civ)) { continue; }
+		if (XWChronicle::GetImportance(E) >= 2 || E.Civ == Civ) { Lines.Add(I); }
+	}
+	Flush(Era, Lines);
+}
+
+void GetWorldSummary(const FXWWorld& World, FCivilizationHandle Civ, FWorldSummary& Out)
+{
+	Out = FWorldSummary();
+	const FChronicle& C = World.GetChronicle();
+	Out.InnerLiftedTurn = World.YogBarrier.bLifted ? World.YogBarrier.LiftedTurn : INDEX_NONE;
+	Out.bOuterOpen = World.YogBarrier.bOuterOpen;
+	for (const FChronicleEntry& E : C.GetEntries())
+	{
+		if (E.Kind == EChronicleKind::YogMadness && World.YogBarrier.bOuterLifted) { Out.OuterLiftedTurn = E.Turn; }
+		if (E.Kind == EChronicleKind::Promoted && E.Count == (int32)ESequenceRank::QuasiGod) { ++Out.QuasiEver; Out.QuasiOurs += E.Civ == Civ; }
+	}
+	Out.OuterLanded = C.CountOf(EChronicleKind::OuterLanded);
+	Out.OuterSlain = C.CountOf(EChronicleKind::OuterSlain);
+	Out.OldOneBound = C.CountOf(EChronicleKind::OldOneBound);
+	Out.QuasiLive = XWEra::CountLiveQuasiGods(World);
+	Out.GodWars = C.CountOf(EChronicleKind::OuterSlain) + C.CountOf(EChronicleKind::GodWarFailed) + C.CountOf(EChronicleKind::ShubSlain) + C.CountOf(EChronicleKind::ShubExpeditionLost);
+	Out.CivsFell = C.CountOf(EChronicleKind::CivilizationFell);
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	Out.OurCities = Cities.Num();
+	if (const FCivilization* CivData = World.GetEntities().FindCivilization(Civ)) { Out.OurPeople = CivData->People.Num(); }
+}
+
 void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs)
 {
 	const bool bWorldEnd = IsWorldEnd(Cause);

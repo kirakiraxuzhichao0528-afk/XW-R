@@ -77,6 +77,11 @@ struct XW_API FXWSaveSummary
 	/** 剧情的表现层进度（玩家介入 A-3d）：新手指引开关、播过的「一局一次」剧情 */
 	FXWStoryProgress Story;
 
+	/** 存档时的年份、时代 Id、在不在临世里（C3 第 23 步：主菜单「继续」与存档行写「第 6 年 · 古典时代」）。旧存档缺 = 0 / 空 */
+	int32 Year = 0;
+	FString Era;
+	bool bInCourt = false;
+
 	// --- 以下不在文件里，读摘要时填 ---------------------------------------------------
 	FString Path;
 	/** 文件名去掉扩展名（Quick / Auto_0010 ……） */

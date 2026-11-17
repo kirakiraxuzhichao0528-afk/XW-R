@@ -98,6 +98,10 @@
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
 #include "World/Family.h"
+#include "UI/C3/SXWShellPages.h"
+#include "UI/C3/XWC3Shell.h"
+#include "UI/C3/SXWNewGamePage.h"
+#include "UI/C3/SXWEnding.h"
 
 namespace
 {
@@ -754,6 +758,7 @@ void AXWDemoPlayerController::EnterGame()
 
 	bInSetup = false;
 	RemoveWidget(WizardRoot);
+	XWC3NewGame::Close();   // C3 第 24 步
 	WebWizard.Reset();   // 开局向导的网页层拆掉，局内界面另建一层（L9a-15）
 	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
 
@@ -999,6 +1004,50 @@ void AXWDemoPlayerController::BeginCapitalPick()
 
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
 	PlayStory(TEXT("Advisor.PickCapital"));   // 犹格说一句（新手指引关着就不说）
+	if (!(IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu")) && IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu"))->GetInt() != 0))   // C3 第 24 步（24-12 甲）：说明、候选卡、键位是新的一层；地图上的亮片与标号照旧
+	{
+		FXWC3CapitalHost C3;
+		C3.GetSites = [WeakThis](TArray<FXWC3CapitalSite>& Out)
+		{
+			if (!WeakThis.IsValid()) { return; }
+			for (int32 I = 0; I < WeakThis->CapitalSites.Num(); ++I)
+			{
+				const FXWTileInfo Info = WeakThis->DescribeTileForCapital(WeakThis->CapitalSites[I]);
+				FXWC3CapitalSite S;
+				S.Tile = WeakThis->CapitalSites[I]; S.Rank = I + 1; S.Score = Info.Score;
+				S.Terrain = Info.Terrain; S.Yields = Info.Yields; S.Resource = Info.Resource; S.Water = Info.Water;
+				Out.Add(S);
+			}
+		};
+		C3.WhyNot = [WeakThis](int32 Tile, const FString& Name) -> FString
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (!W) { return FString(TEXT("-")); }
+			if (Name.IsEmpty()) { return XWText::Str(TEXT("UI.Capital.NeedName")); }
+			const EYogStartResult R = XWYogStart::CheckFound(*W, Tile, Name);
+			return R == EYogStartResult::Ok ? FString() : FString(GetYogStartResultName(R));
+		};
+		C3.SuggestName = [WeakThis]() { const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr; return M && M->GetSimWorld() ? XWYogStart::SuggestCityName(*M->GetSimWorld()) : FString(); };
+		C3.Found = [WeakThis](int32 Tile, const FString& Name)
+		{
+			AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const EYogStartResult R = M ? M->FoundYogCapital(Tile, Name) : EYogStartResult::NoCivilization;
+			if (R != EYogStartResult::Ok && WeakThis.IsValid()) { WeakThis->ShowToast(FText::FromString(GetYogStartResultName(R)), true); }
+		};
+		C3.Focus = [WeakThis](int32 Tile) { if (WeakThis.IsValid()) { WeakThis->FocusCameraOnTile(Tile); if (WeakThis->MapHighlights.IsValid()) { WeakThis->MapHighlights->Selected = Tile; } } };
+		C3.BackToSetup = [WeakThis]()   // 24-6 甲：照「新游戏」的路子重开开局设置，参数留着
+		{
+			if (!WeakThis.IsValid()) { return; }
+			WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis]()
+			{
+				if (!WeakThis.IsValid()) { return; }
+				if (UXWSessionSubsystem* Session = WeakThis->GetGameInstance() ? WeakThis->GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr) { Session->RequestSetup(); }
+				UGameplayStatics::OpenLevel(WeakThis.Get(), FName(XWMaps::Game));
+			});
+		};
+		XWC3Capital::Begin(C3);
+	}
 	UE_LOG(LogTemp, Display, TEXT("[XW] Choose capital: %d buildable tiles, %d recommended"), Scored.Num(), CapitalSites.Num());
 }
 
@@ -1006,6 +1055,7 @@ void AXWDemoPlayerController::EndCapitalPick()
 {
 	if (!bCapitalPicking) { return; }
 	bCapitalPicking = false;
+	XWC3Capital::End();   // C3 第 24 步
 	CloseCapitalConfirm();
 	OnTileClicked.Remove(CapitalClickHandle);
 	if (MapHighlights.IsValid())
@@ -1024,6 +1074,13 @@ void AXWDemoPlayerController::EndCapitalPick()
 void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 {
 	if (!bCapitalPicking || bCapitalConfirmOpen || !GEngine || !GEngine->GameViewport) { return; }
+	if (XWC3Capital::IsActive())   // C3 第 24 步：只有候选出卡；别的格照旧提示不能建的原因
+	{
+		if (XWC3Capital::OnTileClicked(Tile)) { return; }
+		const FXWTileInfo Info = DescribeTileForCapital(Tile);
+		ShowToast(FText::FromString(Info.WhyNot.IsEmpty() ? XWText::Str(TEXT("Capital.OnlyCandidates")) : Info.WhyNot), true);
+		return;
+	}
 	ConfirmInfo = DescribeTileForCapital(Tile);
 	if (ConfirmInfo.WhyNot.IsEmpty() && !CapitalSites.Contains(Tile)) { ConfirmInfo.WhyNot = XWText::Str(TEXT("Capital.OnlyCandidates")); }   // 只能在 5 处候选里选（2.0 落地 B1-3）
 	if (!ConfirmInfo.WhyNot.IsEmpty())   // 不能建：提示原因，不弹卡，也不留选中
@@ -1077,6 +1134,11 @@ void AXWDemoPlayerController::TickCapitalPick()
 		return;
 	}
 	if (!bNeed) { EndCapitalPick(); return; }   // 建好了（或开发命令建的）
+	if (XWC3Capital::IsActive())   // C3 第 24 步：数字键 1 ~ 5 切换候选
+	{
+		const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five };
+		for (int32 I = 0; I < 5; ++I) { if (WasInputKeyJustPressed(Digits[I])) { XWC3Capital::ShowSite(I); } }
+	}
 
 	// 悬停卡片：内容跟着悬停的格换，位置放在鼠标右下方（贴边就翻到另一侧）
 	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
@@ -1414,6 +1476,13 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 
 void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 {
+	if (!(IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu")) && IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu"))->GetInt() != 0))   // C3 第 25 步（25-9 甲）：新结局；旧网页结局留着不走，第 26 步删
+	{
+		if (bGameOverOpen) { return; }
+		bGameOverOpen = true;
+		XWC3Ending::Open(NAME_None, false);
+		return;
+	}
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World || !GEngine || !GEngine->GameViewport) { return; }
@@ -1441,7 +1510,8 @@ void AXWDemoPlayerController::CloseGameOver()
 
 void AXWDemoPlayerController::OpenLoadPage()
 {
-	OpenWebPause(TEXT("load"));   // 网页暂停菜单直接翻到读档（L9a-15）
+	OpenPauseMenu();   // 暂停菜单直接翻到读档（C3 第 23 步）
+	XWC3ShellPages::OpenSaves(false);
 }
 
 // ---------------------------------------------------------------------------
@@ -3785,6 +3855,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	Super::PlayerTick(DeltaTime);
 	if (WebUI.IsValid()) { WebUI->Tick(DeltaTime); }
 	if (WebShell.IsValid()) { WebShell->Tick(); }   // 显示模式确认倒数（L9a-15）
+	XWC3Shell::Tick();   // C3 第 23 步：同上
 	if (WebWizard.IsValid()) { WebWizard->Tick(); }   // 网页开局向导：发起生成、重建 3D 预览
 	// 地图心声气泡（L9a-2）：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
 	if (VoiceBubbles.IsValid())
@@ -3842,11 +3913,13 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	// ⚠️ 菜单打开时键盘走 Slate（UIOnly），Esc 由菜单自己处理，这里收不到
 	if (bPauseMenuOpen)
 	{
+		if (!bWebPause && !XWC3ShellPages::IsPauseOpen()) { ClosePauseMenu(); }   // 新暂停菜单被 Esc 关掉了：这里收尾（C3 第 23 步）
 		return;
 	}
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
+		if (XWC3Capital::HandleEscape()) { return; }   // C3 第 24 步：选首都时关候选卡 / 问回不回地图设置
 		if (!WebPage.IsEmpty() && WebUI.IsValid()) { WebUI->Call(TEXT("close"), TEXT("\"\"")); return; }   // 网页的整页面板（L9a-3 起）先关
 		if (MapLabels.IsValid() && MapLabels->MenuItems.Num() > 0) { CloseMapMenu(); return; }   // 右键菜单（L9a-14）
 		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
@@ -3989,12 +4062,69 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 
 void AXWDemoPlayerController::OpenPauseMenu()
 {
-	OpenWebPause();   // 网页暂停菜单（L9a-15；L9a-16 起没有 Slate 的）
+	// C3 第 23 步（23-1 甲）：新暂停菜单；网页暂停菜单（OpenWebPause）留着不走，第 26 步删
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+	FXWC3ShellHost Host;
+	Host.bInGame = true;
+	Host.Resume = [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePauseMenu(); } };
+	Host.GetTurn = [WeakThis]() { const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr; return M ? M->GetCurrentTurn() : 0; };
+	Host.SaveBlocked = [WeakThis]() -> FString
+	{
+		const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+		if (Mode && Mode->IsModelThinking()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedThinking")); }   // 大模型这回合还没下完（AI g2）
+		if (Mode && Mode->IsYogStartPending()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedStart")); }   // 开局没做完（A-4a）
+		return FString();
+	};
+	Host.Save = [WeakThis](const FString& ExistingPath, const FString& Name) -> FString
+	{
+		AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+		if (!Mode) { return XWText::Str(TEXT("SavePage.SaveFailed")); }
+		if (Mode->IsModelThinking()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedThinking")); }
+		if (Mode->IsYogStartPending()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedStart")); }
+		if (!Mode->SaveManual(ExistingPath, Name)) { return XWText::Str(TEXT("SavePage.SaveFailed")); }
+		WeakThis->ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.Saved")), TEXT("Name"), FText::FromString(Name)));
+		return FString();
+	};
+	// ⚠️ 读档、回主菜单会拆掉局内界面：不在按钮回调里当场做，放到下一帧
+	Host.Load = [WeakThis](const FString& Path)
+	{
+		if (!WeakThis.IsValid()) { return; }
+		WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis, Path]()
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			if (!Mode) { return; }
+			if (Mode->LoadGameFrom(Path)) { WeakThis->ClosePauseMenu(); WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
+			else { WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true); }
+		});
+	};
+	Host.GetLook = [WeakThis]()
+	{
+		const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
+		const UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr;
+		return Looks ? (int32)Looks->GetCurrentLook() : -1;
+	};
+	Host.SelectLook = [WeakThis](int32 Look)   // 光照与天空挪进设置 · 画面（23-7 甲）：记进这一局的配置
+	{
+		AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+		if (Mode && Look >= 0 && Look < (int32)EXWLook::Num) { Mode->SetRunningLook((EXWLook)Look); }
+	};
+	Host.SetTutorial = [WeakThis](bool bOn) { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->SetTutorialOn(bOn); } };
+	Host.ToFront = [WeakThis]()
+	{
+		if (!WeakThis.IsValid()) { return; }
+		WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis]() { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->ReturnToFrontEnd(); } });
+	};
+	Host.Quit = [WeakThis]() { if (WeakThis.IsValid()) { UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false); } };
+	XWC3Shell::SetHost(Host);
+	XWC3ShellPages::OpenPause();
+	if (!bPauseMenuOpen) { bPauseMenuOpen = true; SetCameraLocked(true); }   // 开着时回合输入、快捷键都停（PlayerTick）
 }
 
 void AXWDemoPlayerController::ClosePauseMenu()
 {
+	XWC3ShellPages::ClosePause();
 	CloseWebPause();
+	if (bPauseMenuOpen) { bPauseMenuOpen = false; SetCameraLocked(false); SetGameInputMode(); }
 }
 
 void AXWDemoPlayerController::SetGameInputMode()

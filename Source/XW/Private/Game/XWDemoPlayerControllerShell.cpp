@@ -22,6 +22,7 @@
 #include "UI/XWWebTopicsOpening.h"
 #include "UI/XWWebTopicsPromote.h"
 #include "UI/XWWebUI.h"
+#include "UI/C3/SXWNewGamePage.h"
 #include "World/XWWorld.h"
 #include "World/YogStart.h"
 
@@ -101,7 +102,7 @@ void AXWDemoPlayerController::RegisterShellWebTopics()
 		const FString Next = FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Total > 0 ? Self.CapitalSiteCursor % Total + 1 : 0, TEXT("Total"), Total).ToString();
 		const AXWDemoGameMode* Mode = Self.GetDemoMode();
 		const FString Name = Self.bCapitalConfirmOpen && Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : FString();
-		return XWWebOpeningTopic::BuildCapital(Self.bCapitalPicking, Next, Self.bCapitalConfirmOpen, Self.ConfirmInfo, Name, Self.WebCapitalAt, Self.HoverInfo, Self.WebCapitalHoverAt);
+		return XWWebOpeningTopic::BuildCapital(Self.bCapitalPicking && !XWC3Capital::IsActive(), Next, Self.bCapitalConfirmOpen, Self.ConfirmInfo, Name, Self.WebCapitalAt, Self.HoverInfo, Self.WebCapitalHoverAt);
 	}, true);   // 犹格文明建起来之前就要推
 }
 
@@ -192,7 +193,15 @@ void AXWDemoPlayerController::StartSetupWeb()
 		if (UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr) { Looks->SetLook((EXWLook)Look); }
 	};
 	Host.PageChanged = [WeakThis](int32 Page) { if (WeakThis.IsValid()) { WeakThis->SetCameraLocked(Page != FXWWebWizard::PageLook); } };   // 镜头只在美术页能动
+	const bool bC3 = !(IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu")) && IConsoleManager::Get().FindConsoleVariable(TEXT("xw.ui.oldmenu"))->GetInt() != 0);
+	if (bC3) { Host.PageChanged = [](int32) {}; }   // C3 第 24 步（24-5 甲）：两页都看 3D 预览，镜头都能动
 	WebWizard = MakeShared<FXWWebWizard>(&Session->GetNewGameConfigMutable(), MoveTemp(Host));
+	if (bC3)   // C3 第 24 步（24-12 甲）：新的开局向导；驱动照旧是 FXWWebWizard（宿主每帧 Tick）
+	{
+		SetCameraLocked(false);
+		XWC3NewGame::Open(WebWizard, FXWWebWizard::PageMap);
+		return;
+	}
 	FXWWebUIHooks Hooks;   // 开局设置时还没有世界：只推不等文明的话题、不下指令
 	Hooks.GetWorld = []() -> const FXWWorld* { return nullptr; };
 	Hooks.Action = [WeakThis](const FString& Name, const FString& Arg)

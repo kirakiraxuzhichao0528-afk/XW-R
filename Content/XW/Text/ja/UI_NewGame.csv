@@ -1,0 +1,48 @@
+﻿Key,Text
+# C3 第 24 步：开局向导、选首都（规格-24，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
+UI.NewGame.Title,新游戏
+UI.NewGame.StepMap,地图
+UI.NewGame.StepCapital,选择首都
+UI.NewGame.StepCourt,第一次临世
+UI.NewGame.TabMap,地图
+UI.NewGame.TabLook,美术
+UI.NewGame.Land,陆地比例
+UI.NewGame.LandLow,多海
+UI.NewGame.LandHigh,多陆
+UI.NewGame.Mid,适中
+UI.NewGame.Mountain,山地
+UI.NewGame.Few,少
+UI.NewGame.Many,多
+UI.NewGame.Seed,种子
+UI.NewGame.RandomSeed,随机种子
+UI.NewGame.Regen,重新生成
+UI.NewGame.AdvancedOpen,高级（展开）
+UI.NewGame.AdvancedClose,高级（收起）
+UI.NewGame.Defaults,恢复默认
+UI.NewGame.Look,光照与天空
+UI.NewGame.On,开
+UI.NewGame.Off,关
+UI.NewGame.Generating,正在生成……
+UI.NewGame.CanStart,✓ 可以开始
+UI.NewGame.CannotStart,不能开始：{Why}
+UI.NewGame.NeedReady,需要：地图生成好且合格
+UI.NewGame.Next,下一步：选择首都
+UI.NewGame.PreviewHint,3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
+UI.Capital.Banner,选择首都的位置（{N} 处候选，别处尚未探明）
+UI.Capital.Candidate,候选 {N}
+UI.Capital.RankN,推荐第 {N}
+UI.Capital.ScoreTitle,城址分
+UI.Capital.Terrain,地形
+UI.Capital.Yields,产出
+UI.Capital.Resource,资源
+UI.Capital.Water,水
+UI.Capital.None,无
+UI.Capital.CityName,城名
+UI.Capital.NeedName,需要：城名
+UI.Capital.Found,在此建都
+UI.Capital.KeyLeft,左键
+UI.Capital.KeyLeftDo,选择
+UI.Capital.KeySwitch,切换候选
+UI.Capital.KeyBack,返回地图设置
+UI.Capital.BackTitle,返回地图设置
+UI.Capital.BackBody,返回地图设置：这张地图会重新生成。

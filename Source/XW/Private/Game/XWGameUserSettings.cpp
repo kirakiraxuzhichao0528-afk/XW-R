@@ -163,6 +163,7 @@ void UXWGameUserSettings::SetXWDefaults()
 	bQuickAnimations = false;
 	VoiceBubbleMode = 0;
 	LLMAnswerLanguage.Reset();
+	bTutorialOn = true;
 }
 
 FXWLLMUserOptions UXWGameUserSettings::GetLLMOptions() const

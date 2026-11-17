@@ -26,6 +26,9 @@
 #include "UI/XWWebBridge.h"
 #include "UI/XWWebShell.h"
 #include "UI/XWWebUI.h"
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWShellPages.h"
+#include "UI/C3/XWC3Shell.h"
 
 // ============================================================================
 // AXWFrontGameMode
@@ -170,6 +173,7 @@ static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu, const TShared
 	if (XWData::CheckAll(Errors) == 0) { return true; }
 	if (MainMenu.IsValid()) { MainMenu->ShowDataErrors(Errors); }
 	if (WebShell.IsValid()) { WebShell->ShowDataErrors(Errors); }
+	else { XWC3Shell::ShowDataErrors(Errors); }   // C3 第 23 步
 	return false;
 }
 
@@ -177,10 +181,40 @@ static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu, const TShared
 // 网页主菜单（第一版落地 L9a-15）
 // ---------------------------------------------------------------------------
 
+static TAutoConsoleVariable<int32> CVarXWOldMenu(TEXT("xw.ui.oldmenu"), 0, TEXT("C3 step 23: 1 = front menu uses the old web page instead of the new C3 main menu (removed in step 26)"));
+
 void AXWFrontPlayerController::StartWeb()
 {
 	if (WebUI.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
 	TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
+	if (CVarXWOldMenu.GetValueOnGameThread() == 0)   // C3 第 23 步（23-1 甲）：新主菜单
+	{
+		FXWC3ShellHost C3;
+		// 开局、读档会切关卡：放到下一帧（不在按钮回调里拆界面）
+		C3.NewGame = [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->StartNewGame(); } }); } };
+		C3.Load = [WeakThis](const FString& Path) { if (WeakThis.IsValid()) { WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis, Path]() { if (WeakThis.IsValid()) { WeakThis->LoadGame(Path); } }); } };
+		C3.Workshop = [WeakThis]()   // 工坊不重做（23-11 甲）：新主菜单收起，露出 Slate 工坊页；回到主页时 Tick 里接回去
+		{
+			if (!WeakThis.IsValid() || !WeakThis->MainMenu.IsValid()) { return; }
+			WeakThis->bInWorkshop = true;
+			XWC3ShellPages::CloseMainMenu();
+			WeakThis->MainMenu->SetVisibility(EVisibility::Visible);
+			WeakThis->MainMenu->ShowWorkshopPage();
+			FInputModeUIOnly Mode;
+			Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+			Mode.SetWidgetToFocus(WeakThis->MainMenu);
+			WeakThis->SetInputMode(Mode);
+		};
+		C3.Quit = [WeakThis]() { if (WeakThis.IsValid()) { UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false); } };
+		XWC3Shell::SetHost(C3);
+		XWC3Shell::SyncGuideVariable();
+		XWC3ShellPages::OpenMainMenu();
+		FInputModeUIOnly Mode;
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		SetInputMode(Mode);
+		bShowMouseCursor = true;
+		return;
+	}
 	FXWWebShellHost Host;
 	Host.NewGame = [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->StartNewGame(); } };
 	Host.Load = [WeakThis](const FString& Path) { if (WeakThis.IsValid()) { WeakThis->LoadGame(Path); } };
@@ -302,6 +336,7 @@ void AXWFrontPlayerController::OpenLevelDeferred(const TCHAR* LevelName, const F
 	{
 		MainMenu->ShowLoading(LoadingText);
 	}
+	if (!WebUI.IsValid()) { XWC3Shell::ShowLoading(LoadingText); }   // C3 第 23 步：新主菜单换成「正在进入……」
 	if (WebShell.IsValid() && WebUI.IsValid())   // 网页主菜单也换成「正在进入……」
 	{
 		WebShell->ShowLoading(LoadingText.IsEmpty() ? XWText::Get(TEXT("MainMenu.Loading")) : LoadingText);
@@ -335,6 +370,7 @@ void AXWFrontPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	MainMenu.Reset();
 	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
 	WebShell.Reset();
+	XWC3ShellPages::CloseMainMenu();   // C3 第 23 步：视口跨关卡留着，主菜单别带进游戏关卡
 
 	// ⚠️ 界面缩放写在 CDO 上，编辑器内退出游戏要还原，否则留在编辑器进程里
 	UXWGameUserSettings::RestoreEditorUIScale();
@@ -350,7 +386,20 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 	// 切语言或重读文字表后重建主菜单（日语版 T-3）：放在 Tick 里，避开设置页自己的按钮回调；正在切关卡时不动
 	if (WebUI.IsValid()) { WebUI->Tick(DeltaSeconds); }
 	if (WebShell.IsValid()) { WebShell->Tick(); }   // 显示模式确认倒数
-	if (bInWorkshop && MainMenu.IsValid() && MainMenu->IsOnMainPage()) { bInWorkshop = false; ShowWebMenu(); }   // 从 Slate 工坊回来：网页接回去
+	XWC3Shell::Tick();   // C3 第 23 步：同上
+	if (bInWorkshop && MainMenu.IsValid() && MainMenu->IsOnMainPage())   // 从 Slate 工坊回来：接回主菜单
+	{
+		bInWorkshop = false;
+		if (WebUI.IsValid()) { ShowWebMenu(); }
+		else
+		{
+			MainMenu->SetVisibility(EVisibility::Collapsed);
+			XWC3ShellPages::OpenMainMenu();
+			FInputModeUIOnly Mode;
+			Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+			SetInputMode(Mode);
+		}
+	}
 
 	if (RootWidget.IsValid() && !bStarting && BuiltTextRevision != XWText::GetRevision() && GEngine && GEngine->GameViewport)
 	{

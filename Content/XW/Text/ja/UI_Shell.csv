@@ -1,0 +1,103 @@
+﻿Key,Text
+# C3 第 23 步：主菜单、暂停菜单、设置、存读档、制作人员（规格-23，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
+UI.Shell.Title,虚无之前
+UI.Shell.TitleEn,BEFORE THE VOID
+UI.Shell.Continue,继续
+UI.Shell.NewGame,新游戏
+UI.Shell.Load,读档
+UI.Shell.Save,保存
+UI.Shell.Settings,设置
+UI.Shell.Workshop,工坊
+UI.Shell.Quit,退出游戏
+UI.Shell.QuitBody,游戏会关闭。没保存的进度会丢失。　门后的眼睛，仍在等你回来。
+UI.Shell.Pause,暂停
+UI.Shell.Resume,继续
+UI.Shell.ToFront,返回主菜单
+UI.Shell.ToFrontBody,回到主菜单。这一局没保存的进度会丢失。
+UI.Shell.Confirm,确认
+UI.Shell.Cancel,取消
+UI.Shell.Back,返回
+UI.Shell.KeyPick,选择
+UI.Shell.DevBuild,开发版
+UI.Shell.DataErrors,数据表有错
+UI.Shell.DataErrorsBody,数据表有错，开不了局。改好下面这些再试：
+UI.Shell.Loading,正在进入……
+UI.Shell.SaveBlockedThinking,需要：大模型这一年想完
+UI.Shell.SaveBlockedStart,需要：开局做完
+UI.Settings.TabDisplay,画面
+UI.Settings.TabInterface,界面
+UI.Settings.TabGame,游戏
+UI.Settings.TabModel,大模型
+UI.Settings.TabKeys,按键
+UI.Settings.On,开
+UI.Settings.Off,关
+UI.Settings.Resolution,分辨率
+UI.Settings.EditorNote,分辨率与窗口模式在编辑器里不生效
+UI.Settings.WindowMode,窗口模式
+UI.Settings.Quality,画质
+UI.Settings.VSync,垂直同步
+UI.Settings.Look,光照与天空
+UI.Settings.Language,语言
+UI.Settings.UIScale,界面缩放
+UI.Settings.ReduceMotion,减少动态
+UI.Settings.QuickAnim,快速动画
+UI.Settings.Bubbles,心声气泡
+UI.Settings.BubblesOnV,按 V 时飘一阵
+UI.Settings.BubblesAlways,一直挂着
+UI.Settings.Autosave,自动存档
+UI.Settings.AutosaveYears,每 {N} 年
+UI.Settings.AutosaveKeep,保留最近 {N} 份
+UI.Settings.Tutorial,新手指引
+UI.Settings.TutorialNote,第一次临世时一步步教。本机一份，新开的局跟着它。
+UI.Settings.LLM,大模型
+UI.Settings.LLMLanguage,说话用
+UI.Settings.FollowUI,跟界面
+UI.Settings.LLMEndpoint,联网地址
+UI.Settings.LLMEndpointUsed,实际用：{Endpoint} · {Model}
+UI.Settings.LLMKey,密钥
+UI.Settings.SaveKey,保存密钥
+UI.Settings.LLMState,状态
+UI.Settings.LLMStatusLine,{State} · 在路上 {InFlight} · 排着 {Queued}
+UI.Settings.LLMReady,能用
+UI.Settings.LLMDown,用不了
+UI.Settings.LLMOff,关着
+UI.Settings.Apply,应用
+UI.Settings.NoChange,需要：改过一项
+UI.Settings.Defaults,恢复默认
+UI.Settings.KeepTitle,保留此显示设置？
+UI.Settings.KeepCountdown,{N} 秒后还原。
+UI.Settings.Keep,保留
+UI.Settings.Revert,还原
+UI.Settings.Credits,制作人员 ›
+UI.Saves.New,新建
+UI.Saves.Name,名字
+UI.Saves.Overwrite,覆盖
+UI.Saves.OverwriteBody,覆盖这一份存档。原来存的会被替换。
+UI.Saves.Delete,删除
+UI.Saves.DeleteBody,删除这一份存档。删了就找不回来。
+UI.Saves.LoadBody,读档：这一局没保存的进度会丢失。
+UI.Saves.PickFirst,需要：先选一份存档
+UI.Saves.Empty,还没有存档。
+UI.Saves.DefaultName,第 {N} 年
+UI.Saves.RowInfo,{When} · 地图 {Width} × {Height} · 种子 {Seed}
+UI.Saves.WhenTurn,第 {N} 回合
+UI.Saves.WhenYear,第 {N} 年
+UI.Saves.WhenBetween,第 {A} 年与第 {B} 年之间
+UI.Saves.WhenEra,{Year} · {Era}
+UI.Credits.Title,制作人员
+UI.Credits.GroupMade,制作
+UI.Credits.Made,（名字待定）
+UI.Credits.GroupFonts,字体
+UI.Credits.FontWenKai,霞鹜文楷 LXGW WenKai · LXGW · SIL Open Font License 1.1
+UI.Credits.FontNotoSC,Noto Sans SC · The Noto Project Authors（Google）· SIL Open Font License 1.1
+UI.Credits.FontNotoJP,Noto Sans JP · The Noto Project Authors（Google）· SIL Open Font License 1.1
+UI.Credits.FontKlee,Klee One · The Klee Project Authors（Fontworks）· SIL Open Font License 1.1
+UI.Credits.FontYujiMai,Yuji Mai（佑字 舞）· The Yuji Project Authors（Kinuta Font Factory）· SIL Open Font License 1.1
+UI.Credits.FontMaShanZheng,马善政 Ma Shan Zheng · The Ma Shan Zheng Project Authors · SIL Open Font License 1.1
+UI.Credits.GroupIcons,图标
+UI.Credits.GameIcons,game-icons.net 各位作者 · Creative Commons BY 3.0
+UI.Credits.GroupArt,美术素材
+UI.Credits.ArtCards,署名素材见美术卡清单（CC BY）
+UI.Credits.GroupEngine,引擎
+UI.Credits.Unreal,Unreal Engine · Epic Games
+UI.Credits.LicenseNote,许可证全文见游戏目录 Licenses

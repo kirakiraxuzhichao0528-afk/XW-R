@@ -1,5 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "World/Era.h"
+#include "World/CourtDay.h"
 #include "Game/XWSaveFile.h"
 
 #include "Dom/JsonObject.h"
@@ -38,6 +40,9 @@ namespace
 			Root->SetStringField(TEXT("Name"), Name.Left(XWSaveFile::MaxNameLength));
 		}
 		Root->SetNumberField(TEXT("Turn"), World.GetCurrentTurn());
+		Root->SetNumberField(TEXT("Year"), XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).Year);   // C3 第 23 步：只给存档列表看
+		Root->SetStringField(TEXT("Era"), GetEraId(XWEra::GetEra(World)));
+		Root->SetBoolField(TEXT("InCourt"), XWCourtDay::IsInCourt(World));
 		Root->SetNumberField(TEXT("Civilizations"), CountCivilizations(World));
 		Root->SetStringField(TEXT("SavedAt"), FDateTime::Now().ToIso8601());
 
@@ -100,6 +105,9 @@ namespace
 		Out.Story = FXWStoryProgress();   // 旧存档缺字段：指引开、什么都没播过
 		Root->TryGetBoolField(TEXT("Tutorial"), Out.Story.bTutorial);
 		Root->TryGetStringArrayField(TEXT("StorySeen"), Out.Story.Seen);
+		Root->TryGetNumberField(TEXT("Year"), Out.Year);
+		Root->TryGetStringField(TEXT("Era"), Out.Era);
+		Root->TryGetBoolField(TEXT("InCourt"), Out.bInCourt);
 
 		Out.Config = FXWNewGameConfig();
 		const TSharedPtr<FJsonObject>* Config = nullptr;
