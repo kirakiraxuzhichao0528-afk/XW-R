@@ -275,41 +275,6 @@ namespace XWC3EdictImpl
 			[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))];
 	}
 
-	/** 卷轴的一根木轴（贴图随观感：现在是木色条 + 两头金托） */
-	TSharedRef<SWidget> Rod(float Width)
-	{
-		using namespace XWTheme;
-		return SNew(SBox).WidthOverride(Width + 56.f).HeightOverride(22.f)
-			[
-				SNew(SOverlay)
-				+ SOverlay::Slot().Padding(FMargin(14.f, 3.f))[Fill(WoodDark)]
-				+ SOverlay::Slot().VAlign(VAlign_Center).Padding(FMargin(14.f, 0.f))[Fill(WoodLine, 0.f, 2.f)]
-				+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(Gold, 18.f, 22.f)]
-				+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
-			];
-	}
-
-	/** 卷轴（规格 E1）：上下木轴夹一张纸；密令黑底银字 */
-	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content, float Width)
-	{
-		using namespace XWTheme;
-		TSharedRef<SWidget> Paper = Secret()
-			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2)] + SOverlay::Slot().Padding(3.f)[Fill(Panel)])
-			: StaticCastSharedRef<SWidget>(SNew(SImage).Image(Image(TEXT("docs/paper"))));
-		return SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod(Width)]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-			[
-				SNew(SBox).WidthOverride(Width)
-				[
-					SNew(SOverlay)
-					+ SOverlay::Slot()[Paper]
-					+ SOverlay::Slot().Padding(FMargin(40.f, 26.f, 40.f, 22.f))[Content]
-				]
-			]
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod(Width)];
-	}
-
 	/** 数字框：−、数、+（金额步长 50，期限步长 1） */
 	TSharedRef<SWidget> Number(TFunction<float()> Get, TFunction<void(float)> Set, float Step, const FLinearColor& Col)
 	{
@@ -575,7 +540,7 @@ namespace XWC3EdictImpl
 			V->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Center)[IssueButtons(true)];
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(UsesLine(), Sans(ESize::S), InkDim())];
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 0.f)[Label(FText::FromString(Err()), Sans(ESize::S), RedDeep, true, 520.f)];
-			return Dimmed(Scroll(V, 620.f));
+			return Dimmed(XWC3::Scroll(V, 620.f, Secret()));
 		}
 
 		/** 下达 · 展开 · 取消（简版）；上一步 · 下达（第四屏） */
@@ -986,7 +951,7 @@ namespace XWC3EdictImpl
 				+ SVerticalBox::Slot().FillHeight(1.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Scroll(Left, 600.f)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[XWC3::Scroll(Left, 600.f, Secret())]
 					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(30.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Right]]
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)[IssueButtons(false)];

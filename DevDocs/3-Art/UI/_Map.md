@@ -48,6 +48,7 @@ flowchart LR
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
   UI_Workshop["工坊<br/>UI.Workshop"]
+  UI_YearReport["年报<br/>UI.YearReport"]
   UI_CourtShell --> UI_StarChart
   UI_CourtShell --> UI_OraclePage
   UI_CourtShell --> UI_MemorialsPage
@@ -60,6 +61,7 @@ flowchart LR
   UI_GameUI --> UI_PersonPanel
   UI_MemorialsPage --> UI_CourtShell
   UI_TalkWorkbench --> UI_CourtShell
+  UI_YearReport --> UI_DocsPage
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

@@ -210,6 +210,9 @@ namespace XWC3
 	/** P19 关闭钮（medring + 金叉） */
 	TSharedRef<SWidget> CloseButton(FSimpleDelegate OnClicked);
 
+	/** 卷轴（C3 第 6 步 E1、第 8 步 Y1）：上下两根木轴夹一张纸；bDark = 密令的黑底（字色调用方定）。木轴贴图随观感：现在是木色条 + 两头金托 */
+	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content, float Width, bool bDark = false, const FMargin& Padding = FMargin(40.f, 26.f, 40.f, 22.f));
+
 	/** P20 引文：左到右神紫（或心声青）渐变、1.5px 框；文楷 */
 	TSharedRef<SWidget> Quote(const FText& Text, bool bVoice, float Width = 420.f);
 

@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 重做 | [UI.BargainCard](UI/讨价还价卡.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.Market](UI/集市.md) | — |  |
 | [COURT.Authority](../2-Systems/COURT/王的威望与权能.md) | COURT | 部分 | 重做 | [UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.GameUI](UI/局内界面.md)、[UI.MapOverlay](UI/地图叠加层.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.TalkWorkbench](UI/群聊工作台.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
-| [COURT.CourtDay](../2-Systems/COURT/御前日与召见.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.Dialogue](UI/召见对话框.md)、[UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.OraclePage](UI/神谕页.md)、[UI.TalkWorkbench](UI/群聊工作台.md) | — |  |
+| [COURT.CourtDay](../2-Systems/COURT/御前日与召见.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.Dialogue](UI/召见对话框.md)、[UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.OraclePage](UI/神谕页.md)、[UI.TalkWorkbench](UI/群聊工作台.md)、[UI.YearReport](UI/年报.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.TalkWorkbench](UI/群聊工作台.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/呈报.md) | COURT | 部分 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.DocsPage](UI/批阅文书页.md)、[UI.GameUI](UI/局内界面.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.TalkWorkbench](UI/群聊工作台.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/制度.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
@@ -48,7 +48,7 @@
 | [YOG.Faith](../2-Systems/GODS/信仰.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 重做 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
-| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.OraclePage](UI/神谕页.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | [ART.Tarot](Visual/塔罗牌面.md) |  |
+| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 重做 | [UI.Court](UI/临世页.md)、[UI.CourtShell](UI/临世外壳.md)、[UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.OraclePage](UI/神谕页.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md)、[UI.YearReport](UI/年报.md) | [ART.Tarot](Visual/塔罗牌面.md) |  |
 | [YOG.OuterGods](../2-Systems/GODS/外神.md) | GODS | 在跑 | 重做 | — | [ART.MapRenderer](Visual/地图渲染器.md) | 没有界面展示 |
 | [BASE.Weights](../2-Systems/DRIVE/规则AI权重表.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.Commands](../2-Systems/DRIVE/指令与观察.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
@@ -57,7 +57,7 @@
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/开发与长跑工具.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [DRIVE.RuleAI](../2-Systems/DRIVE/规则AI.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [BASE.Data](../2-Systems/WORLD/数据与工具.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Documents](../2-Systems/WORLD/文书与案.md) | WORLD | 部分 | 重做 | [UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.TalkWorkbench](UI/群聊工作台.md) | — |  |
+| [BASE.Documents](../2-Systems/WORLD/文书与案.md) | WORLD | 部分 | 重做 | [UI.DocsPage](UI/批阅文书页.md)、[UI.EdictSheet](UI/谕令单.md)、[UI.MemorialsPage](UI/呈册页.md)、[UI.TalkWorkbench](UI/群聊工作台.md)、[UI.YearReport](UI/年报.md) | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 重做 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 重做 | [UI.MapOverlay](UI/地图叠加层.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
@@ -67,6 +67,6 @@
 | [LAND.Disasters](../2-Systems/WORLD/灾害.md) | WORLD | 在跑 | 重做 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [LAND.MapGen](../2-Systems/WORLD/地图生成.md) | WORLD | 在跑 | 重做 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Tile](../2-Systems/WORLD/地图.md) | WORLD | 在跑 | 重做 | [UI.Lens](UI/透镜.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md)、[ART.MapRenderer](Visual/地图渲染器.md) |  |
-| [YOG.Reason](../2-Systems/WORLD/账.md) | WORLD | 在跑 | 重做 | [UI.TopBar](UI/顶栏.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
+| [YOG.Reason](../2-Systems/WORLD/账.md) | WORLD | 在跑 | 重做 | [UI.TopBar](UI/顶栏.md)、[UI.YearReport](UI/年报.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [BASE.Save](../2-Systems/META/存档.md) | META | 在跑 | 重做 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |
 | [BASE.Shell](../2-Systems/META/游戏流程.md) | META | 在跑 | 重做 | [UI.GameOver](UI/失败画面.md)、[UI.MainMenu](UI/主菜单.md)、[UI.NewGameWizard](UI/开局向导.md)、[UI.Settings](UI/设置.md) | — |  |

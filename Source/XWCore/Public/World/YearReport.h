@@ -32,10 +32,18 @@ XWCORE_API const TCHAR* GetYearReportColumnId(EYearReportColumn Column);
 struct FYearReportLine
 {
 	EYearReportColumn Column = EYearReportColumn::Inform;
+	/** 一整句（`XW.Report` 打印用） */
 	FString Text;
 	/** 点了去哪：案的线号、城（没有为空） */
 	int32 Case = INDEX_NONE;
 	FCityHandle City;
+	/** 给界面分开画的（C3 第 8 步）：标题、下一行一句（可空）、图标种类（Sudden · Volcano · News · Errand · Inform · Account）、地块（火山）、奏章 Id（知悉）、急不急 */
+	FString Title;
+	FString Sub;
+	FName Icon;
+	int32 Tile = INDEX_NONE;
+	int32 Memorial = INDEX_NONE;
+	bool bUrgent = false;
 };
 
 namespace XWYearReport

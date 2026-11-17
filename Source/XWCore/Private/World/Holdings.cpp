@@ -263,6 +263,27 @@ void DescribeCities(const FXWWorld& World, int32 Year, TArray<FString>& OutLines
 	}
 }
 
+float GetYearFlow(const FXWWorld& World, FHolder Holder, EYieldType Yield, int32 Year, TArray<TPair<FName, float>>& OutByReason)
+{
+	OutByReason.Reset();
+	TMap<FName, float> By;
+	for (const FLedgerEntry& E : World.Holdings.Entries)
+	{
+		if (E.Year != Year || E.Yield != Yield || E.bSecret) { continue; }
+		if (E.To == Holder) { By.FindOrAdd(E.Reason) += E.Amount; }
+		if (E.From == Holder) { By.FindOrAdd(E.Reason) -= E.Amount; }
+	}
+	for (const FLedgerYearSum& S : World.Holdings.Sums)
+	{
+		if (S.Year != Year || S.Yield != Yield || !(S.Holder == Holder)) { continue; }
+		By.FindOrAdd(S.Reason) += S.In - S.Out;
+	}
+	float Net = 0.0f;
+	for (const TPair<FName, float>& P : By) { if (FMath::Abs(P.Value) > KINDA_SMALL_NUMBER) { OutByReason.Add(P); Net += P.Value; } }
+	OutByReason.Sort([](const TPair<FName, float>& A, const TPair<FName, float>& B) { return FMath::Abs(A.Value) > FMath::Abs(B.Value); });
+	return Net;
+}
+
 void ForEachEntry(const FXWWorld& World, TFunctionRef<void(const FLedgerEntry&)> Visit)
 {
 	for (const FLedgerEntry& E : World.Holdings.Entries) { Visit(E); }

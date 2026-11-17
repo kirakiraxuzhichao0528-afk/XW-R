@@ -179,6 +179,8 @@ namespace XWHoldings
 
 	/** 细账逐条（按发生顺序） */
 	XWCORE_API void ForEachEntry(const FXWWorld& World, TFunctionRef<void(const FLedgerEntry&)> Visit);
+	/** 一个持有者一年的净变化与按事由的拆分（只读，C3 第 8 步年报读数；暗中的不算；细账与早年的合计都看）。返回净变化，OutByReason 每个事由一项（进为正、出为负） */
+	XWCORE_API float GetYearFlow(const FXWWorld& World, FHolder Holder, EYieldType Yield, int32 Year, TArray<TPair<FName, float>>& OutByReason);
 	/**
 	 * 对账：每种产出，人、城、国库的余额之和应等于和「世界」之间进出的差（人的神性不算，它不是钱包）。
 	 * 返回最大的差；OutDetail 写每种产出的两边

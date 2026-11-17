@@ -784,6 +784,41 @@ namespace XWC3
 		};
 	}
 
+	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content, float Width, bool bDark, const FMargin& Padding)
+	{
+		auto Fill = [](const FLinearColor& Col, float W, float H)
+		{
+			return SNew(SBox).WidthOverride(W > 0.f ? FOptionalSize(W) : FOptionalSize()).HeightOverride(H > 0.f ? FOptionalSize(H) : FOptionalSize())
+				[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))];
+		};
+		auto Rod = [&Fill, Width]()
+		{
+			return SNew(SBox).WidthOverride(Width + 56.f).HeightOverride(22.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot().Padding(FMargin(14.f, 3.f))[Fill(WoodDark, 0.f, 0.f)]
+					+ SOverlay::Slot().VAlign(VAlign_Center).Padding(FMargin(14.f, 0.f))[Fill(WoodLine, 0.f, 2.f)]
+					+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(Gold, 18.f, 22.f)]
+					+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
+				];
+		};
+		TSharedRef<SWidget> Paper = bDark
+			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2, 0.f, 0.f)] + SOverlay::Slot().Padding(3.f)[Fill(Panel, 0.f, 0.f)])
+			: StaticCastSharedRef<SWidget>(SNew(SImage).Image(Image(TEXT("docs/paper"))));
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod()]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(SBox).WidthOverride(Width)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[Paper]
+					+ SOverlay::Slot().Padding(Padding)[Content]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod()];
+	}
+
 	TSharedRef<SWidget> CloseButton(FSimpleDelegate OnClicked)
 	{
 		return SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)

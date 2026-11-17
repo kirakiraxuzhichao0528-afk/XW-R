@@ -569,3 +569,33 @@ UI.OracleReveal.Close,关闭
 UI.OracleReveal.KeyClick,左键
 UI.OracleReveal.KeyClickDo,翻开
 UI.OracleReveal.KeyEnterDo,依次翻开
+# C3 第 8 步：年报（规格-08 第六节）
+UI.YearReport.Title,第 {N} 年年报
+UI.YearReport.NextCourt,下一次临世
+UI.YearReport.NextIn,{N} 年后
+UI.YearReport.NextNow,即将开始
+UI.YearReport.Oracle,神谕
+UI.YearReport.OracleActive,进行中
+UI.YearReport.OracleDone,已完成
+UI.YearReport.OracleFailed,已过期
+UI.YearReport.OracleNone,无
+UI.YearReport.Divinity,神性
+UI.YearReport.Gold,金币
+UI.YearReport.FlowNone,这一年没有进出。
+UI.YearReport.TabUrgent,紧急事项
+UI.YearReport.TabOrders,敕令进展
+UI.YearReport.TabNews,世界大事
+UI.YearReport.TabInform,一般奏报
+UI.YearReport.TabCount,{Name} {N}
+UI.YearReport.GoRack,祈愿栏 ›
+UI.YearReport.GoMap,地图 ›
+UI.YearReport.GoErrand,差事 ›
+UI.YearReport.ErrandLater,差事面板在第 15 步
+UI.YearReport.More,还有 {N} 条
+UI.YearReport.Accounts,年账 {N} 份
+UI.YearReport.Empty,这一页没有事。
+UI.YearReport.SuddenIn,{N} 份突发祈愿已放入右侧祈愿栏
+UI.YearReport.Close,关闭
+UI.YearReport.KeySwitchDo,切换分页
+UI.YearReport.KeyClick,左键
+UI.YearReport.KeyClickDo,打开详情或移动镜头

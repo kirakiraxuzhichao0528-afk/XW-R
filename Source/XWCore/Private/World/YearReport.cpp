@@ -33,13 +33,15 @@ namespace XWYearReport
 
 namespace
 {
-	void Add(TArray<FYearReportLine>& Out, EYearReportColumn Column, const FString& Text, int32 Case = INDEX_NONE, FCityHandle City = FCityHandle())
+	FYearReportLine& Add(TArray<FYearReportLine>& Out, EYearReportColumn Column, const FString& Text, int32 Case = INDEX_NONE, FCityHandle City = FCityHandle())
 	{
 		FYearReportLine& L = Out.AddDefaulted_GetRef();
 		L.Column = Column;
 		L.Text = Text;
+		L.Title = Text;
 		L.Case = Case;
 		L.City = City;
+		return L;
 	}
 
 	/** 这本奏章的诉求是不是只有「知悉」（不进案卷册的那种） */
@@ -61,8 +63,12 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 	{
 		if (!C.IsOpen() || !C.bSudden || C.bWithheld || C.Civ != Civ) { continue; }
 		const FCaseKindDef* Kind = XWCases::FindKind(C.Kind);
-		Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Sudden"), TEXT("Kind"), FText::FromString(Kind ? Kind->DisplayName : C.Kind.ToString()),
-			TEXT("Subject"), FText::FromString(C.Subject.IsSet() ? XWNetwork::GetNodeName(World, C.Subject) : FString())), C.Thread);
+		const FString KindName = Kind ? Kind->DisplayName : C.Kind.ToString();
+		const FString Subject = C.Subject.IsSet() ? XWNetwork::GetNodeName(World, C.Subject) : FString();
+		FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Sudden"), TEXT("Kind"), FText::FromString(KindName), TEXT("Subject"), FText::FromString(Subject)), C.Thread);
+		L.Title = Subject.IsEmpty() ? KindName : KindName + TEXT(" \u00b7 ") + Subject;
+		L.Icon = TEXT("Sudden");
+		L.bUrgent = true;
 	}
 	// 急报：火山瞭望塔的「先知道」（B8b 的 VolcanoWarningTurns；附近有活跃的火山）
 	TArray<FCityHandle> Cities;
@@ -75,7 +81,10 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 		{
 			if (World.GetGrid().GetDistance(City->CenterTile, V.Key) <= 3)
 			{
-				Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
+				FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
+				L.Icon = TEXT("Volcano");
+				L.Tile = V.Key;
+				L.bUrgent = true;
 				break;
 			}
 		}
@@ -85,7 +94,9 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 	for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
 	{
 		if (E.Turn != Turn || !XWChronicle::IsVisibleTo(E, Civ) || !XWChronicle::ShouldNotice(E)) { continue; }
-		Add(Out, EYearReportColumn::News, XWChronicle::Describe(E));
+		FYearReportLine& L = Add(Out, EYearReportColumn::News, XWChronicle::Describe(E), INDEX_NONE, E.City);
+		L.Icon = TEXT("News");
+		L.Tile = E.Tile;
 	}
 
 	// 谕令进展：差事禀报；知悉：只有知悉一种诉求的奏章
@@ -95,8 +106,14 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
 		if (!Cause) { continue; }
 		const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
-		if (bErrand) { Add(Out, EYearReportColumn::Orders, XWMemorials::RenderSaid(World, M), M.Case); }
-		else if (OnlyInform(*Cause)) { Add(Out, EYearReportColumn::Inform, XWMemorials::RenderSaid(World, M)); }
+		const bool bInform = !bErrand && OnlyInform(*Cause);
+		if (!bErrand && !bInform) { continue; }
+		const FString Said = XWMemorials::RenderSaid(World, M);
+		FYearReportLine& L = Add(Out, bErrand ? EYearReportColumn::Orders : EYearReportColumn::Inform, Said, bErrand ? M.Case : INDEX_NONE);
+		L.Title = XWText::Has(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) ? XWText::Str(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) : Said;   // 标题用事由短名，下一行是奏章的话（没有短名时标题就是那句话）
+		L.Sub = L.Title == Said ? FString() : Said;
+		L.Memorial = M.Id;
+		L.Icon = bErrand ? FName(TEXT("Errand")) : M.Cause == FName(TEXT("YearReport")) ? FName(TEXT("Account")) : FName(TEXT("Inform"));   // 城的年账（界面并成一行，8-3 甲）
 	}
 	// 页头：开着的神谕牌
 	TArray<const FOracleCard*> Cards;
