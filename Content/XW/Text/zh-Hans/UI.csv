@@ -375,3 +375,7 @@ UI.Docs.KeyHoverDo,显示预计结果
 UI.Docs.KeyPile,左键那一叠
 UI.Docs.KeyPileDo,下一份
 UI.Docs.KeyEsc,返回入口 / 放回印章
+UI.Docs.Back,返回
+UI.Docs.YearHead,两次临世之间 · 处理完才能结束这一年
+UI.Docs.YearNone,无事
+UI.Board.Sec.DocSeal,印（第 4 步）

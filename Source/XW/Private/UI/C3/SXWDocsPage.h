@@ -17,6 +17,8 @@ struct FKeyEvent;
 namespace XWC3Docs
 {
 	TSharedRef<SWidget> MakePage(const TWeakPtr<SXWCourtShell>& Shell);
+	/** 年里的突发（两次临世之间）：同一页简化版，只列突发、只有两次临世之间能用的印；没有外壳与切换条，「返回」关这一页（入口第 8、10 步接） */
+	void OpenYear();
 	/** 在批阅文书段（外壳收起自己的键位、栏里点一份 = 换到那份） */
 	bool IsActive();
 	/** 正在批的那一份（栏里亮金圈）；换到某份 */
@@ -30,4 +32,5 @@ namespace XWC3Docs
 	void DevHover(FName Action);
 	void DevPick(FName Action);
 	void DevOthers();
+	void DevStamp();   // 照拿着的印盖下（核对盖印的那一路）
 }

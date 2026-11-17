@@ -83,6 +83,8 @@ namespace XWC3Commands
 		if (Name.StartsWith(TEXT("DocsHover."), ESearchCase::IgnoreCase)) { XWC3Docs::DevHover(FName(*Name.RightChop(10))); return true; }   // DocsHover.Act.Approve
 		if (Name.StartsWith(TEXT("DocsPick."), ESearchCase::IgnoreCase)) { XWC3Docs::DevPick(FName(*Name.RightChop(9))); return true; }
 		if (Name.Equals(TEXT("DocsOthers"), ESearchCase::IgnoreCase)) { XWC3Docs::DevOthers(); return true; }
+		if (Name.Equals(TEXT("DocsStamp"), ESearchCase::IgnoreCase)) { XWC3Docs::DevStamp(); return true; }
+		if (Name.Equals(TEXT("DocsYear"), ESearchCase::IgnoreCase)) { XWC3Docs::OpenYear(); return true; }   // 年里的突发（不在临世里）
 		if (Name.Equals(TEXT("MemorialsHover"), ESearchCase::IgnoreCase)) { XWC3Memorials::DevHoverFirst(); return true; }   // 截图用：停在第一份上
 		if (Name.Equals(TEXT("RackFold"), ESearchCase::IgnoreCase)) { SXWCourtShell::ToggleRackForDev(); return true; }      // 截图用：栏收 / 展
 		if (Name.Equals(TEXT("Petition"), ESearchCase::IgnoreCase))   // 不带线号：第一份
@@ -113,12 +115,12 @@ namespace XWC3Commands
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Docs"), ESearchCase::IgnoreCase)) { XWC3Docs::Carry(FCString::Atoi(*Args[1])); ShowScreen(TEXT("Docs")); return; }   // 批阅文书停在这一份
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

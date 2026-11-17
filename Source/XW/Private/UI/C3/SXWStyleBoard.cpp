@@ -495,6 +495,16 @@ TSharedRef<SWidget> SXWStyleBoard::MakeOracleColumn()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)
 		[
 			Item(TEXT("Oracle.Bar"), Row({ Label(XWText::Get(TEXT("UI.Oracle.Displeasure")), Sans(ESize::B), Dim), DispleasureBar(25.f, 100.f, 100.f, 160.f) }, 10.f))
+		]
+		// 批阅文书的五枚印（C3 第 4 步）
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.DocSeal"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SImage).Image(Image(TEXT("docs/s-ok")))],
+				SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SImage).Image(Image(TEXT("docs/s-no")))],
+				SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SImage).Image(Image(TEXT("docs/s-shelve")))],
+				SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SImage).Image(Image(TEXT("docs/s-deleg")))],
+				SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SImage).Image(Image(TEXT("docs/s-insp")))] }, 8.f)
 		];
 }
 

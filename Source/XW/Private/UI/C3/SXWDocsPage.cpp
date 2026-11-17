@@ -41,6 +41,19 @@ namespace XWC3DocsImpl
 	FString& LastWhy() { static FString V; return V; }
 	TWeakPtr<SXWCourtShell>& ShellRef() { static TWeakPtr<SXWCourtShell> S; return S; }
 	const FName DocsSeg(TEXT("Seg.Docs"));
+	bool& Year() { static bool V = false; return V; }        // 年里的突发（两次临世之间，规格第三节末）
+
+	/** 这一页列的份：临世里同案卷册；年里只列开着的突发 */
+	void DocsBook(TArray<const FDocCase*>& Out)
+	{
+		if (!Year()) { XWC3Court::Book(Out); return; }
+		Out.Reset();
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { return; }
+		TArray<const FDocCase*> Open;
+		XWCases::GetOpen(*W, XWC3Court::YogCiv(), Open);
+		for (const FDocCase* C : Open) { if (C->bSudden) { Out.Add(C); } }
+	}
 
 	struct FSeal { const TCHAR* Act; const TCHAR* Icon; };
 	const FSeal Main[] = { { TEXT("Act.Approve"), TEXT("s-ok") }, { TEXT("Act.Reject"), TEXT("s-no") }, { TEXT("Act.Shelve"), TEXT("s-shelve") }, { TEXT("Act.Delegate"), TEXT("s-deleg") }, { TEXT("Act.Inspect"), TEXT("s-insp") } };
@@ -77,7 +90,7 @@ namespace XWC3DocsImpl
 	void Next(int32 Dir)
 	{
 		TArray<const FDocCase*> Book;
-		XWC3Court::Book(Book);
+		DocsBook(Book);
 		if (Book.Num() == 0) { return; }
 		const int32 I = Book.IndexOfByPredicate([](const FDocCase* C) { return C->Thread == XWC3Docs::CurrentThread(); });
 		Cur() = Book[((I == INDEX_NONE ? 0 : I) + Dir + Book.Num()) % Book.Num()]->Thread;
@@ -440,7 +453,12 @@ namespace XWC3DocsImpl
 		}
 		else
 		{
-			for (const FSeal& S : Main) { Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(SSealRow).Act(S.Act).Icon(S.Icon)]; }
+			for (const FSeal& S : Main)
+			{
+				const FCaseActionDef* D = XWCases::FindAction(FName(S.Act));
+				if (Year() && !(D && D->bBetweenCourts)) { continue; }
+				Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(SSealRow).Act(S.Act).Icon(S.Icon)];
+			}
 		}
 		FSlateFontInfo HF = Kai(ESize::L);
 		HF.LetterSpacing = 300;
@@ -452,7 +470,7 @@ namespace XWC3DocsImpl
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(34.f, 54.f, 0.f, 0.f))[Rows]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 0.f, 20.f))
 				[
-					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).Visibility(Year() ? EVisibility::Collapsed : EVisibility::Visible)
 					.OnClicked_Lambda([]() { Others() = !Others(); Picked() = NAME_None; return FReply::Handled(); })
 					[
 						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(0.f, 8.f))
@@ -480,7 +498,7 @@ namespace XWC3DocsImpl
 		static FString Key()
 		{
 			TArray<const FDocCase*> Book;
-			XWC3Court::Book(Book);
+			DocsBook(Book);
 			return FString::Printf(TEXT("%d|%d|%s|%s|%d|%d|%d"), XWC3Docs::CurrentThread(), Book.Num(), *Picked().ToString(), *Hover().ToString(), Others() ? 1 : 0, Chosen().IsSet() ? Chosen().Index : -1, LastWhy().Len());
 		}
 		void Rebuild()
@@ -489,7 +507,7 @@ namespace XWC3DocsImpl
 			using namespace XWC3;
 			Shown = Key();
 			TArray<const FDocCase*> Book;
-			XWC3Court::Book(Book);
+			DocsBook(Book);
 			const FDocCase* C = CurrentCase();
 			TSharedRef<SOverlay> Page = SNew(SOverlay);
 			if (C)
@@ -513,7 +531,16 @@ namespace XWC3DocsImpl
 					Page->AddSlot()[Abs(995.f, 612.f, HowPanel())];
 				}
 			}
-			Page->AddSlot()[Abs(24.f, 72.f, XWC3CourtHub::MakeSwitchStrip(ShellRef(), DocsSeg))];
+			if (Year())
+			{
+				FSlateFontInfo HF = Kai(ESize::XL, true);
+				HF.LetterSpacing = 190;
+				Page->AddSlot()[Abs(24.f, 24.f, SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.Docs.Back")))
+					.OnClicked(FSimpleDelegate::CreateLambda([]() { Year() = false; if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); } })))];
+				Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 30.f, 0.f, 0.f))[Label(XWText::Get(TEXT("UI.Docs.YearHead")), HF, Gold)];
+				if (!C) { Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Docs.YearNone")), Kai(ESize::H2, true), Dim)]; }
+			}
+			else { Page->AddSlot()[Abs(24.f, 72.f, XWC3CourtHub::MakeSwitchStrip(ShellRef(), DocsSeg))]; }
 			Body->SetContent(
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("docs/desk")))]
@@ -524,10 +551,22 @@ namespace XWC3DocsImpl
 
 namespace XWC3Docs
 {
+	void OpenYear()
+	{
+		using namespace XWC3DocsImpl;
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
+		if (!Host.IsValid()) { return; }
+		Year() = true;
+		Picked() = NAME_None; Hover() = NAME_None; Others() = false; Chosen() = FPersonHandle(); LastWhy().Reset();
+		Host->ClearAll();
+		Host->Push(SXWLayerHost::ELayer::Page, SNew(SDocsPage));
+	}
+
 	TSharedRef<SWidget> MakePage(const TWeakPtr<SXWCourtShell>& Shell)
 	{
 		using namespace XWC3DocsImpl;
 		ShellRef() = Shell;
+		Year() = false;
 		Picked() = NAME_None; Hover() = NAME_None; Others() = false; Chosen() = FPersonHandle(); LastWhy().Reset();
 		if (Carried() != INDEX_NONE) { Cur() = Carried(); Carried() = INDEX_NONE; }
 		return SNew(SDocsPage);
@@ -539,14 +578,14 @@ namespace XWC3Docs
 		const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 		if (!S || S->Id != XWC3DocsImpl::DocsSeg) { return false; }
 		TArray<const FDocCase*> Book;
-		XWC3Court::Book(Book);
+		XWC3DocsImpl::DocsBook(Book);
 		return Book.Num() > 0;
 	}
 
 	int32 CurrentThread()
 	{
 		TArray<const FDocCase*> Book;
-		XWC3Court::Book(Book);
+		XWC3DocsImpl::DocsBook(Book);
 		const int32 C = XWC3DocsImpl::Cur();
 		if (Book.ContainsByPredicate([C](const FDocCase* D) { return D->Thread == C; })) { return C; }
 		return Book.Num() > 0 ? Book[0]->Thread : INDEX_NONE;
@@ -586,4 +625,5 @@ namespace XWC3Docs
 		}
 	}
 	void DevOthers() { XWC3DocsImpl::Others() = true; }
+	void DevStamp() { XWC3DocsImpl::Stamp(); }
 }
