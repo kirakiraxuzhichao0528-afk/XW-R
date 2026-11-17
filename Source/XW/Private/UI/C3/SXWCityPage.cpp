@@ -826,7 +826,7 @@ namespace XWC3CityImpl
 				List->AddSlot().AutoHeight().Padding(FMargin(4.f, 4.f, 4.f, 0.f))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.Stored"), TEXT("N"), I(Stored.Num()), TEXT("List"), FText::FromString(FString::Join(Names, TEXT("、"))), TEXT("More"), More))]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.Stored"), TEXT("N"), I(Stored.Num()), TEXT("List"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")))), TEXT("More"), More))]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[LaterJump(T(TEXT("UI.City.JumpMarket")), 20)]
 				];
 			}
@@ -1010,8 +1010,8 @@ namespace XWC3CityImpl
 			(bOk ? CanNames : LockNames).Add(FText::FromString(B.DisplayName));
 		}
 		TArray<FText> UnbuiltTip;
-		if (CanNames.Num() > 0) { UnbuiltTip.Add(FText::Join(FText::FromString(TEXT("、")), CanNames)); }
-		if (LockNames.Num() > 0) { UnbuiltTip.Add(XWTheme::Fmt(TEXT("UI.City.LockedList"), TEXT("List"), FText::Join(FText::FromString(TEXT("、")), LockNames))); }
+		if (CanNames.Num() > 0) { UnbuiltTip.Add(FText::Join(XWText::Get(TEXT("Common.ListSep")), CanNames)); }
+		if (LockNames.Num() > 0) { UnbuiltTip.Add(XWTheme::Fmt(TEXT("UI.City.LockedList"), TEXT("List"), FText::Join(XWText::Get(TEXT("Common.ListSep")), LockNames))); }
 		UnbuiltTip.Add(XWTheme::Fmt(TEXT("UI.City.Upkeep"), TEXT("N"), N0(W.GetDistricts().GetCityGoldMaintenance(City))));
 		Below->AddSlot().AutoHeight().Padding(FMargin(4.f, 4.f, 4.f, 0.f))
 			[WithTip(Para(XWTheme::Fmt(TEXT("UI.City.Unbuilt"), TEXT("Can"), I(CanNames.Num()), TEXT("Locked"), I(LockNames.Num())), Dim), TipOf(T(TEXT("UI.City.UnbuiltTitle")), UnbuiltTip))];
@@ -1447,11 +1447,11 @@ namespace XWC3CityImpl
 		}
 		TSharedRef<SVerticalBox> BodyBox = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Row]
-			+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 8.f, 4.f, 0.f)[Para(XWTheme::Fmt(TEXT("UI.City.AfterLine"), TEXT("List"), After.Num() > 0 ? FText::Join(FText::FromString(TEXT("、")), After) : T(TEXT("UI.City.None"))))]
+			+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 8.f, 4.f, 0.f)[Para(XWTheme::Fmt(TEXT("UI.City.AfterLine"), TEXT("List"), After.Num() > 0 ? FText::Join(XWText::Get(TEXT("Common.ListSep")), After) : T(TEXT("UI.City.None"))))]
 			+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 4.f, 4.f, 0.f)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.RecentHead"), TEXT("List"), Recent.Num() > 0 ? FText::FromString(FString::Join(Recent, TEXT("；"))) : T(TEXT("UI.City.None"))))]
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.RecentHead"), TEXT("List"), Recent.Num() > 0 ? FText::FromString(FString::Join(Recent, *XWText::Str(TEXT("Common.ListSep")))) : T(TEXT("UI.City.None"))))]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[LaterJump(T(TEXT("UI.City.JumpChronicle")), 16)]
 			];
 		TSharedRef<SHorizontalBox> Sum = SNew(SHorizontalBox);
