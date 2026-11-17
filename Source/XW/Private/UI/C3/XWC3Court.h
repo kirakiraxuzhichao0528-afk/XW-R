@@ -23,7 +23,7 @@ namespace XWC3Court
 	FCivilizationHandle YogCiv();
 	/** 以主角的名义下一条玩家指令（下令的人是主角，来源玩家） */
 	FCommandResult Issue(FXWCommand Command);
-	/** 不在临世里就开一次（临世年照日历开，不是临世年也开，同开发命令 XW.Court open）；返回现在在不在临世里 */
+	/** 不在临世里就开一次（该开临世的回合照日历开，不是也开，同开发命令 XW.Court open）；返回现在在不在临世里 */
 	bool EnsureCourt();
 
 	/** 「第 N 次临世」悬停的「第 5 年与第 6 年之间」/「第 1 年之前」 */

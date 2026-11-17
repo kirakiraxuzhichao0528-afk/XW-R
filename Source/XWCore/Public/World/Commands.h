@@ -145,6 +145,7 @@ enum class ECommandVerb : uint8
 	Talk,            // 群聊工作台（2.0 落地 C1-7）：Slot（场的 Id；开场时是议题的案线号，可空）· Id（动作：Open 开场 · Face 脸色 · Mute 禁言 · Dismiss 逐出 · Invite 传人上殿 · Notice 公告 · PokerFace 喜怒不形于色 · File 放进群文件 · Save 存一句 · Show 出示 · AskAll 问大家怎么办 · Decide 定下来 · Next 下一场）· Ids[0]（开场的种类 `TalkKinds.csv` / 脸色 `TalkFaces.csv` / 定下来的处理方式 `CaseActions.csv`）· Target（禁言、逐出、传的人）· People（密室小议请的人）· Quote（脸色、存、出示对的第几句）· Doc（放进或出示的文书）· Reason（公告的原话）· bFlag（喜怒不形于色开关）（文明的指令，主角下）
 	CourtNext,       // 临世走到下一段：固定的三段照次序，最后一段走完到可选的四样；只在固定段里能下（文明的指令，主角下；C3 第 1 步，外壳的「继续」）
 	CourtGoTo,       // 临世去一样可选的段：Id（段 Id，`CourtSegments.csv`）；固定的三段走完才能去（文明的指令，主角下；C3 第 1 步，外壳入口页）
+	CourtBegin,      // 开临世：到了该开临世的回合（`XWCourtDay::IsCourtDue`）开一次（文明的指令，主角下；C3 10b，进入提醒「进入临世」）
 
 	Num
 };

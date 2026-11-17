@@ -90,7 +90,7 @@ namespace XWC3HudImpl
 		const int32 Now = W.GetCurrentTurn();
 		for (int32 T = Now + 1; T < Now + 200; ++T)
 		{
-			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtDay) { continue; }
+			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtBefore) { continue; }
 			const int32 N = T - Now - 1;
 			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.Hud.CourtIn"), TEXT("N"), XWText::Int(N));
 		}
@@ -314,7 +314,7 @@ namespace XWC3HudImpl
 				T.Line = XWC3Court::WhoAsks(*C);
 				T.Thread = C->Thread;
 				const int32 Th = C->Thread;
-				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });
+				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { if (XWC3Court::IsCourtDue()) { return; } XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });   // 10b-8 甲：该开临世时只出悬停，进临世处理
 				Tokens.Add(T);
 			}
 			Rack->SetTokens(Tokens);
@@ -373,7 +373,7 @@ namespace XWC3HudImpl
 			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 			if (bDue)
 			{
-				V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(300.f).Text(XWTheme::Fmt(TEXT("UI.Hud.EnterCourt"), TEXT("N"), XWText::Int(CourtNo))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3CourtDialogs::ShowEntry))];
+				V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(300.f).Text(XWTheme::Fmt(TEXT("UI.Hud.EnterCourt"), TEXT("N"), XWText::Int(CourtNo))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Hud::PressEndYear))];
 				return V;
 			}
 			if (Sudden > 0 && !bEnding)
@@ -391,7 +391,7 @@ namespace XWC3HudImpl
 					[Label(XWTheme::Fmt(TEXT("UI.Hud.NeedSudden"), TEXT("N"), XWText::Int(Sudden)), Sans(ESize::S, true), Bad)]
 				];
 			}
-			V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(260.f).Text(XWText::Get(TEXT("UI.Hud.EndYear"))).bEnabled(Sudden == 0 && !bEnding).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Court::EndYear))];
+			V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(260.f).Text(XWText::Get(TEXT("UI.Hud.EndYear"))).bEnabled(Sudden == 0 && !bEnding).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Hud::PressEndYear))];
 			return V;
 		}
 		FString LastSig;
@@ -594,6 +594,17 @@ namespace XWC3Hud
 
 	bool IsOpen() { return Root().IsValid(); }
 	TSharedPtr<SWidget> GetRoot() { return Root(); }
+
+	void PressEndYear()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		if (!W || XWCourtDay::IsInCourt(*W) || XWC3Court::IsEndingYear()) { return; }
+		if (H.IsValid() && (H->HasAny(SXWLayerHost::ELayer::Page) || H->HasAny(SXWLayerHost::ELayer::Card) || H->HasAny(SXWLayerHost::ELayer::Modal))) { return; }
+		if (XWC3Court::IsCourtDue()) { XWC3CourtDialogs::ShowEntry(); return; }   // 10b-9 甲：进入临世优先
+		if (XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()) > 0) { return; }
+		XWC3Court::EndYear();
+	}
 
 	void SetNavHandler(FName Item, FSimpleDelegate InOpen)
 	{

@@ -217,6 +217,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::EndCourt:            return XWText::Ptr(TEXT("Enum.ECommandVerb.EndCourt"));
 	case ECommandVerb::CourtNext:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtNext"));
 	case ECommandVerb::CourtGoTo:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtGoTo"));
+	case ECommandVerb::CourtBegin:          return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtBegin"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -317,6 +318,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::EndCourt: return TEXT("EndCourt");
 	case ECommandVerb::CourtNext: return TEXT("CourtNext");
 	case ECommandVerb::CourtGoTo: return TEXT("CourtGoTo");
+	case ECommandVerb::CourtBegin: return TEXT("CourtBegin");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -899,6 +901,9 @@ namespace
 			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
 			return XWCourtDay::CanNext(World, &Why) ? Ok() : Fail(TEXT("CannotCourtNext"), Why);
 		}
+		case ECommandVerb::CourtBegin:   // 开临世（C3 10b）
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::IsCourtDue(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
 		case ECommandVerb::CourtGoTo:   // 临世去一样可选的段（C3 第 1 步）
 		{
 			FString Why;
@@ -1157,6 +1162,7 @@ namespace
 		case ECommandVerb::EndCourt: XWCourtDay::Finish(World); return Ok();   // 结束临世（用户 11-11）
 		case ECommandVerb::CourtNext: XWCourtDay::Next(World); return Ok();
 		case ECommandVerb::CourtGoTo: XWCourtDay::GoTo(World, C.Id); return Ok();
+		case ECommandVerb::CourtBegin: return XWCourtDay::Begin(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
 		case ECommandVerb::HandleCase:   // 处理案（2.0 落地 C1-5）：一并批准照呈册的建议，其余照这一种
 		{
 			if (C.Id == FName(TEXT("Act.ApproveAll")))
@@ -1668,7 +1674,7 @@ bool IsGrantedSolo(const FXWWorld& World, const FXWCommand& Command)
 bool IsGranted(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P && P->bGranted && !World.bAutopilot && P->Civilization.IsSet() && World.IsPlayerControlled(P->Civilization);
+	return P && P->bGranted && !World.bRulesRunPlayerCiv && P->Civilization.IsSet() && World.IsPlayerControlled(P->Civilization);
 }
 
 namespace

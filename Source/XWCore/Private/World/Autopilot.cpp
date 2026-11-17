@@ -250,9 +250,9 @@ namespace
 		FXWCommand C;
 		if (K == TEXT("Story")) { ChooseStories(World, Civ); return true; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
-		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中；突发的案照建议处理（C1-5）
+		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中；突发的案照建议处理（C1-5）；正式游戏（没有替身）突发留给玩家（C3 10b）
 		{
-			HandleSuddenCases(World, Civ);
+			if (World.bPlayerStandIn) { HandleSuddenCases(World, Civ); }
 			XWAIDecisions::RunCourt(World, Civ, true);
 			TArray<int32> Ids;
 			for (const FMemorial& M : World.Memorials.List) { if (M.Civ == Civ && M.bUrgent && M.Status == EMemorialStatus::Pending && !XWMemorials::GetDelegateFor(World, M).IsSet()) { Ids.Add(M.Id); } }
@@ -333,18 +333,19 @@ bool Begin(FXWWorld& World)
 	if (Sites.Num() == 0) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] no recommended site for the Yog capital")); return false; }
 	const EYogStartResult Found = XWYogStart::Found(World, Sites[0], XWYogStart::SuggestCityName(World));
 	if (Found != EYogStartResult::Ok) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] cannot found the Yog capital: %s"), GetYogStartResultId(Found)); return false; }
-	World.bAutopilot = true;
+	World.bRulesRunPlayerCiv = true;
+	World.bPlayerStandIn = true;
 	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] Yog capital founded at tile %d; autopilot on"), Sites[0]);
 	return true;
 }
 
 void RunTurn(FXWWorld& World, bool bInGame)
 {
-	if (!World.bAutopilot || World.bGameOver) { return; }
+	if (!World.bPlayerStandIn || World.bGameOver) { return; }
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
 	const bool bYear = XWAging::IsNewYear(World);
-	if (XWCourtDay::Begin(World)) { do { RunCourtSegment(World, Civ); } while (XWCourtDay::Next(World)); }   // 托管临世：临世年开一次、按段走完（C1-1）；各段替主角做的事 C1-10 往里加
+	if (XWCourtDay::Begin(World)) { do { RunCourtSegment(World, Civ); } while (XWCourtDay::Next(World)); }   // 托管临世：该开临世的回合开一次、按段走完（C1-1）；各段替主角做的事 C1-10 往里加
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKing(World, Civ);
@@ -358,9 +359,23 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	++S.Turns;
 }
 
+void RunChores(FXWWorld& World)
+{
+	if (World.bGameOver) { return; }
+	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
+	const bool bYear = XWAging::IsNewYear(World);
+	ChooseStories(World, Civ);
+	if (bYear) { DelegateRescripts(World, Civ); }
+	RunKing(World, Civ);   // 临世外：敕令类会被「只在临世里下」拒掉，其余照下（10b-2 甲，未逐条核）
+	XWAIDecisions::RunCourt(World, Civ, true);
+	XWAIDecisions::AnswerBargainsAsPlayer(World);
+	ResolveEvents(World, Civ);   // 突发（Memorials 那一支）没有替身时不办，留给玩家
+}
+
 void Report(const FXWWorld& World)
 {
-	if (!World.bAutopilot) { return; }
+	if (!World.bPlayerStandIn) { return; }
 	const FAutopilotStats& S = Stats();
 	const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
 	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turns %d | protagonist %s | game over %s"),

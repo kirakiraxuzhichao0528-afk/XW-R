@@ -65,7 +65,8 @@ namespace XWC3Court
 	{
 		FXWWorld* W = WorldMutable();
 		if (!W) { return false; }
-		if (!XWCourtDay::IsInCourt(*W) && !XWCourtDay::Begin(*W)) { XWCourtDay::Open(*W); }   // 同开发命令 XW.Court open
+		if (!XWCourtDay::IsInCourt(*W) && XWCourtDay::IsCourtDue(*W)) { FXWCommand C; C.Verb = ECommandVerb::CourtBegin; Issue(C); }   // 到了该开的回合：发 CourtBegin 进指令日志（10b-4 甲）
+		if (!XWCourtDay::IsInCourt(*W)) { XWCourtDay::Open(*W); }   // 不是该开的时候（开发命令）：同 XW.Court open
 		return XWCourtDay::IsInCourt(*W);
 	}
 
@@ -214,7 +215,7 @@ namespace XWC3Court
 		if (!W || XWCourtDay::IsInCourt(*W)) { return false; }
 		const XWCourtDay::FCalendar C = XWCourtDay::GetCalendarOfTurn(*W, W->GetCurrentTurn());
 		if (OutCourtNo) { *OutCourtNo = C.CourtNo; }
-		return C.bCourtDay && W->Court.CourtNo < C.CourtNo;   // 同 XWCourtDay::Begin 的判定
+		return XWCourtDay::IsCourtDue(*W);
 	}
 
 	void FocusTile(int32 Tile)

@@ -166,7 +166,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
-		if (World.bAutopilot || !(P->bProtagonist || P->bGranted)) { continue; }   // 主角与神授的人（L9c 神授）；托管长跑不算
+		if (World.bRulesRunPlayerCiv || !(P->bProtagonist || P->bGranted)) { continue; }   // 主角与神授的人（L9c 神授）；托管长跑不算
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.Errands.Walks.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }

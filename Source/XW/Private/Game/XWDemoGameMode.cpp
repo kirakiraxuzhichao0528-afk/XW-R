@@ -31,6 +31,19 @@
 #include "Core/XWText.h"
 #include "World/YogAbilities.h"
 #include "World/Autopilot.h"
+#include "World/CourtDay.h"
+#include "UI/C3/SXWCourtDialogs.h"
+#include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWEventCards.h"
+#include "UI/C3/SXWHud.h"
+#include "UI/C3/SXWYearReport.h"
+#include "UI/C3/XWC3Court.h"
+
+namespace
+{
+	TAutoConsoleVariable<int32> CVarGameAutopilot(TEXT("xw.game.autopilot"), 0,
+		TEXT("C3 10b: 1 = old autopilot (the stand-in runs the court and sudden cases; no year report, no court entry); 0 = the player plays (default)"));
+}
 
 AXWDemoGameMode::AXWDemoGameMode()
 {
@@ -390,9 +403,11 @@ void AXWDemoGameMode::StepTurn()
 	// 开着大模型：回合开始先停在规则之前（g2）；关着照旧一口气跑完
 	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：不问大模型，答案从回放日志读
 
-	// 2.0 Z2：主角不亲自操作，本国和主角由规则托管（托管开关不进存档，读档后这里重新打开）
-	World->bAutopilot = true;
-	XWAutopilot::RunTurn(*World, /*bInGame*/ true);
+	// 托管的两个开关（C3 10b-1 甲；不进存档，每回合这里重新设）：本国的人照规则跑；主角由替身代办只在 xw.game.autopilot 开着时
+	World->bRulesRunPlayerCiv = true;
+	World->bPlayerStandIn = IsGameAutopilot();
+	if (World->bPlayerStandIn) { XWAutopilot::RunTurn(*World, /*bInGame*/ true); }
+	else { XWAutopilot::RunChores(*World); }   // 10b-2 甲：没界面接的杂事照旧替主角办；临世与突发留给玩家
 
 	World->bHoldRuleAI = XWLLM::IsEnabled();
 	World->AdvanceTurn();
@@ -443,6 +458,7 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	if (Result != EYogStartResult::Ok) { return Result; }
 	YogStartStage = EYogStartStage::None;   // 亚当之子建首都时自动生（2026-11-07，D1-5），开局完了
 	RefreshView();
+	ApplyC3Flow();   // C3 10b：开局两步做完，直接进第一次临世
 	// 镜头对到首都（亚当之子也站在这一带）
 	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
 	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
@@ -498,6 +514,31 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
 
 	TryAutosave();
+
+	// C3 10b 三之一第 4、5 行：结算完 → 大事卡（有才出）→ 那一年的年报 → 该开临世出进入提醒
+	if (!bReplaying && QueuedTurns == 0 && !World->bGameOver && XWC3Hud::IsOpen())
+	{
+		const int32 Seen = World->GetCurrentTurn() - 1;
+		XWC3EventCards::Show(Seen, FSimpleDelegate::CreateLambda([Seen]()
+		{
+			XWC3YearReport::Open(Seen, FSimpleDelegate::CreateLambda([]() { if (XWC3Court::IsCourtDue()) { XWC3CourtDialogs::ShowEntry(); } }));
+		}));
+	}
+}
+
+bool AXWDemoGameMode::IsGameAutopilot()
+{
+	return CVarGameAutopilot.GetValueOnGameThread() != 0;
+}
+
+void AXWDemoGameMode::ApplyC3Flow()
+{
+	if (!World.IsValid() || IsYogStartPending()) { return; }
+	World->bRulesRunPlayerCiv = true;
+	World->bPlayerStandIn = IsGameAutopilot();
+	if (World->bPlayerStandIn || bReplaying) { XWC3Hud::Close(); return; }
+	XWC3Hud::Open();
+	if (XWCourtDay::IsInCourt(*World) || XWCourtDay::IsCourtDue(*World)) { SXWCourtShell::Open(false); }   // 读档时在临世里 / 开局两步做完直接进第一次临世（10b-3 甲）
 }
 
 void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
@@ -767,6 +808,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 		return false;
 	}
 	if (!LoadWorldFromBytes(Bytes, Path)) { return false; }
+	ApplyC3Flow();   // C3 10b：读档后新常驻层；在临世里直接开外壳（年报、大事卡不再弹，10b-6 甲）
 	return true;
 }
 

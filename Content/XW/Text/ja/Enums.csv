@@ -979,3 +979,5 @@ Enum.ECommandVerb.Talk,群議
 Enum.EWorldEventKind.AdamFreed,アダム救出
 Enum.EWorldEventKind.CityPacified,攻略した都市への令
 Enum.EWorldEventKind.DutyTakenOver,機関の引き継ぎ
+# C3 10b：开临世的动词
+Enum.ECommandVerb.CourtBegin,开临世

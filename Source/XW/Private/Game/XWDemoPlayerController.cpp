@@ -4,6 +4,7 @@
 #include "UI/C3/SXWHud.h"
 #include "UI/C3/SXWNoticeCard.h"
 #include "UI/C3/SXWStoryPage.h"
+#include "UI/C3/SXWHud.h"
 #include "Render/XWLambLook.h"
 #include "World/BattleState.h"
 #include "World/SignatureSkills.h"
@@ -1213,6 +1214,7 @@ void AXWDemoPlayerController::PressTurnButton()
 		GoToEvent(Events[0]);
 		return;
 	}
+	if (XWC3Hud::IsOpen()) { XWC3Hud::PressEndYear(); return; }   // C3 10b：结束这一年（有突发不走、该开临世出进入提醒）
 	Mode->StepTurn();
 }
 
@@ -4542,7 +4544,7 @@ TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 	// 大面板、选首都、选格开着时网页主界面收起（同原来的朝政入口、通知栏）
-	O->SetBoolField(TEXT("hidden"), !TopBarData.bValid || IsHotkeyBlocked() || bBargainOpen || bStoryOpen);
+	O->SetBoolField(TEXT("hidden"), !TopBarData.bValid || IsHotkeyBlocked() || bBargainOpen || bStoryOpen || XWC3Hud::IsOpen());   // C3 10b-10：新常驻层开着时旧网页主界面不出
 	O->SetBoolField(TEXT("cityPanel"), CityPanelData.bValid && !SelectedPerson.IsSet() && MapLabels.IsValid() && MapLabels->SelectedCity.IsSet());
 	O->SetBoolField(TEXT("personPanel"), GetWebPerson().IsSet());   // 网页人物卡在左下（含看的别国的人，L9a-6）
 	O->SetBoolField(TEXT("leaderBar"), LeaderBarData.Entries.Num() > 0);

@@ -707,3 +707,5 @@ UI.Events.Row.Person,人物
 UI.Events.Locate,查看位置
 UI.Events.Continue,继续
 UI.Events.Queue,第 {I} / {N} 张 · 看完出第 {Year} 年年报
+# C3 10b：该开临世时年报里的突发
+UI.YearReport.ToCourt,进临世处理

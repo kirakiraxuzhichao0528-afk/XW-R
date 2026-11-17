@@ -2495,7 +2495,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
-		if (World.IsPlayerControlled(CivHandle) && !World.bAutopilot) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）；托管长跑照别国派（L8c5b，用户定 4 甲）
+		if (World.IsPlayerControlled(CivHandle) && !World.bRulesRunPlayerCiv) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）；托管长跑照别国派（L8c5b，用户定 4 甲）
 		int32 Settlers = 0;
 		for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)
 		{
@@ -4973,7 +4973,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FPersonHandle King = World.GetRulerOf(CivHandle);
-		if (!Civ || !King.IsSet() || !World.GetEntities().FindPerson(King) || (World.IsPlayerControlled(CivHandle) && !World.bAutopilot)) { return; }
+		if (!Civ || !King.IsSet() || !World.GetEntities().FindPerson(King) || (World.IsPlayerControlled(CivHandle) && !World.bRulesRunPlayerCiv)) { return; }
 		int32 Running = 0;
 		for (const FExploreSite& S : World.Exploration.Sites)
 		{
@@ -5948,12 +5948,12 @@ namespace
 
 		// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
 		// 玩家操控的犹格文明（A-2）：人等玩家下令（托管了的照工作做）；「精英照规则行动」2026-10-29 用户定删了
-		const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bAutopilot;   // 托管长跑（L8c5b，用户定 4 甲）：犹格文明的人照别国派、照别国做
+		const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bRulesRunPlayerCiv;   // 托管长跑（L8c5b，用户定 4 甲）：犹格文明的人照别国派、照别国做
 		if (!bPlayer)
 		{
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
-			if (World.bAutopilot) { World.Errands.Walks.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
+			if (World.bRulesRunPlayerCiv) { World.Errands.Walks.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
 			if (!XWInstitutions::IsDutyTakenOver(World, CivHandle, TEXT("Duty.Garrison"))) { XW_TICK(StaffGarrisons(World, CivHandle, Stats)); }   // 驻守（1e-2c-2）：城边的本国人进城补足驻军；立了圣战署由它办（内容审核第 4 批）
 		}
 		else
@@ -5968,7 +5968,7 @@ namespace
 			// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
-			if (World.bAutopilot && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
+			if (World.bRulesRunPlayerCiv && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
 			if (bPlayer && (P->bProtagonist || XWCommand::IsGranted(World, H)))   // 主角与神授的人（L9c 神授）：玩家给的事照做，其余等玩家
 			{
 				if (World.Errands.Walks.Contains(H))

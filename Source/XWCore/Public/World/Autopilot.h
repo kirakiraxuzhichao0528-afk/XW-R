@@ -32,6 +32,8 @@ namespace XWAutopilot
 	 * bInGame：正式游戏里用（2.0 Z2：主角不亲自操作）。玩家替身那几样主角要折寿的能力不替他用
 	 */
 	XWCORE_API void RunTurn(FXWWorld& World, bool bInGame = false);
+	/** 正式游戏每年替主角办的杂事（C3 10b-2 甲）：选剧情、年头代批、王树、朝廷、答讨价还价、挡回合的玩家事件（饿死选谁、首都队列空……）；不走临世、不办突发（留给玩家）。不看替身开关 */
+	XWCORE_API void RunChores(FXWWorld& World);
 
 	/** 跑完打 `[XW.Auto]` 一段 */
 	XWCORE_API void Report(const FXWWorld& World);

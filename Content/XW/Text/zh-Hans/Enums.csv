@@ -1080,3 +1080,5 @@ Enum.ECommandVerb.Talk,群聊
 Enum.EWorldEventKind.AdamFreed,亚当救出
 Enum.EWorldEventKind.CityPacified,攻下的城下了令
 Enum.EWorldEventKind.DutyTakenOver,机构接手
+# C3 10b：开临世的动词
+Enum.ECommandVerb.CourtBegin,开临世

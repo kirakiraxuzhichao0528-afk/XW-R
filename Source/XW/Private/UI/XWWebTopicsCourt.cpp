@@ -7,6 +7,7 @@
  */
 
 #include "UI/XWWebUI.h"
+#include "UI/C3/SXWHud.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -27,8 +28,8 @@ namespace XWWebCourtTopic
 		O->SetNumberField(TEXT("turn"), World.GetCurrentTurn());
 		O->SetNumberField(TEXT("year"), Cal.Year);
 		O->SetNumberField(TEXT("courtNo"), World.Court.CourtNo);
-		O->SetBoolField(TEXT("inCourt"), XWCourtDay::IsInCourt(World));
-		O->SetBoolField(TEXT("courtYear"), Cal.bCourtDay);
+		O->SetBoolField(TEXT("inCourt"), XWCourtDay::IsInCourt(World) && !XWC3Hud::IsOpen());   // C3 10b-10：新临世外壳接替，旧网页临世页不再开
+		O->SetBoolField(TEXT("courtYear"), Cal.bCourtBefore);
 		O->SetBoolField(TEXT("tutorial"), XWCourtDay::IsTutorial(World));
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
 		O->SetStringField(TEXT("segment"), Seg ? Seg->Id.ToString() : FString());

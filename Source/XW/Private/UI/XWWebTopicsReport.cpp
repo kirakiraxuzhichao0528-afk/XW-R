@@ -6,6 +6,7 @@
  */
 
 #include "UI/XWWebUI.h"
+#include "UI/C3/SXWHud.h"
 
 #include "World/YearReport.h"
 #include "World/XWWorld.h"
@@ -19,7 +20,7 @@ namespace XWWebReportTopic
 		O->SetNumberField(TEXT("turnNow"), World.GetCurrentTurn());
 		O->SetNumberField(TEXT("year"), Year);
 		TArray<FYearReportLine> Lines;
-		if (Year >= 1) { XWYearReport::Build(World, Civ, Year, Lines); }
+		if (Year >= 1 && !XWC3Hud::IsOpen()) { XWYearReport::Build(World, Civ, Year, Lines); }   // C3 10b-10：新年报接替，旧网页年报不再弹
 		TArray<TSharedPtr<FJsonValue>> Arr;
 		for (const FYearReportLine& L : Lines)
 		{

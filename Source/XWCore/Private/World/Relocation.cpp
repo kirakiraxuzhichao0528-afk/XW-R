@@ -30,7 +30,7 @@ namespace
 		if (!P || P->IsMonster() || P->bProtagonist || P->IsIncapacitated() || !XWLifeStage::IsAdult(*P)) { return false; }
 		if (H == King || H == Governor) { return false; }
 		if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || XWOffices::GetOffice(World, H)) { return false; }
-		const bool bGranted = P->bGranted && !World.bAutopilot && World.IsPlayerControlled(P->Civilization);   // 神授的人归玩家（同 XWCommand::IsGranted；城市层不往上调指令层）
+		const bool bGranted = P->bGranted && !World.bRulesRunPlayerCiv && World.IsPlayerControlled(P->Civilization);   // 神授的人归玩家（同 XWCommand::IsGranted；城市层不往上调指令层）
 		return !bGranted && !XWErrands::IsBusy(World, H) && !World.Errands.Walks.Contains(H);
 	}
 

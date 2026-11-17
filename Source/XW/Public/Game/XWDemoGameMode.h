@@ -76,6 +76,11 @@ public:
 	/** 连走 N 回合（`XW.Turn N`）：开着大模型时等每回合的回复回来再走下一回合（g5c） */
 	void StepTurns(int32 Count);
 
+	/** C3 正式流程（10b）：设好托管的两个开关；没开 `xw.game.autopilot` 时打开新常驻层，在临世里就开外壳。开局两步做完、读档后调 */
+	void ApplyC3Flow();
+	/** `xw.game.autopilot` 开着（截图脚本、长跑式的一口气过年：照旧托管，年报、临世都不停） */
+	static bool IsGameAutopilot();
+
 
 	int32 GetCurrentTurn() const;
 

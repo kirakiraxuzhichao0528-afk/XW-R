@@ -104,7 +104,7 @@ void SXWLayerHost::ClearAll()
 {
 	CloseMenu();
 	CloseTips(1);
-	for (int32 I = 0; I < 5; ++I) { Stacks[I].Reset(); Rebuild((ELayer)I); }
+	for (int32 I = 1; I < 5; ++I) { Stacks[I].Reset(); Rebuild((ELayer)I); }   // 常驻层（0）留着：新常驻层不随外壳打开清掉（C3 10b）
 }
 
 void SXWLayerHost::Rebuild(ELayer Layer)

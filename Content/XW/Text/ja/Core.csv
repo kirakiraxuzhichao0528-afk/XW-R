@@ -1141,3 +1141,5 @@ Case.Preview.Inspect.Exec,派人去查，查明前不走默认走向，下次临
 Case.Preview.Inspect.People,占 1 道敕令
 Case.Preview.Draft.Exec,律典庭当场拟一组敕令，递进这一卷
 Case.Preview.Amend.Exec,照一本的提议改了再下（谕令单在第 6 步做）
+# C3 10b：开临世的拒绝原因
+Command.CourtNotDue,需要：到了临世的时候

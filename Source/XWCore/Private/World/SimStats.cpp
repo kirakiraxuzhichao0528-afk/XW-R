@@ -871,7 +871,7 @@ namespace
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString Scope = T.Get(Row, CScope);
-			if (((Scope == TEXT("Player") && !World.bAutopilot) || Scope == TEXT("Later") || Scope == TEXT("Model") || Scope.StartsWith(TEXT("Via:"))) && T.Get(Row, CId) != TEXT("*"))   // 托管长跑（L8c5b）里 Player 项也算；Via:<Id> = 别国走另一条路（L8c8）
+			if (((Scope == TEXT("Player") && !World.bPlayerStandIn) || Scope == TEXT("Later") || Scope == TEXT("Model") || Scope.StartsWith(TEXT("Via:"))) && T.Get(Row, CId) != TEXT("*"))   // 托管长跑（L8c5b）里 Player 项也算；Via:<Id> = 别国走另一条路（L8c8）
 			{
 				Excluded.Add(T.Get(Row, CCat) + TEXT(".") + T.Get(Row, CId));
 				ExcludedList.Add(FString::Printf(TEXT("%s.%s (%s)"), *T.Get(Row, CCat), *T.Get(Row, CId), *Scope));

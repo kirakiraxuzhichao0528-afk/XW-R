@@ -33,6 +33,7 @@ namespace XWC3YearImpl
 {
 	int32& Turn() { static int32 V = 0; return V; }
 	int32& LastOpened() { static int32 V = INDEX_NONE; return V; }
+	FSimpleDelegate& Closed() { static FSimpleDelegate V; return V; }
 	int32& Page() { static int32 V = 0; return V; }
 	bool& Expanded() { static bool V = false; return V; }   // 「还有 N 条」展开（8-2 甲）
 	bool& Accounts() { static bool V = false; return V; }   // 年账一行展开（8-3 甲）
@@ -64,7 +65,7 @@ namespace XWC3YearImpl
 		for (int32 T = Now; T < Now + 200; ++T)
 		{
 			const XWCourtDay::FCalendar C = XWCourtDay::GetCalendarOfTurn(W, T);
-			if (!C.bCourtDay) { continue; }
+			if (!C.bCourtBefore) { continue; }
 			const int32 N = C.Year - NowYear;
 			return N <= 0 ? XWText::Get(TEXT("UI.YearReport.NextNow")) : XWTheme::Fmt(TEXT("UI.YearReport.NextIn"), TEXT("N"), XWText::Int(N));
 		}
@@ -156,7 +157,7 @@ namespace XWC3YearImpl
 		bool bGo = true;
 		FText Why;
 		const FString I = L.Icon.ToString();
-		if (I == TEXT("Sudden")) { Icon = TEXT("alert/exposed"); Go = XWText::Get(TEXT("UI.YearReport.GoRack")); }
+		if (I == TEXT("Sudden")) { Icon = TEXT("alert/exposed"); Go = XWText::Get(XWC3Court::IsCourtDue() ? TEXT("UI.YearReport.ToCourt") : TEXT("UI.YearReport.GoRack")); }
 		else if (I == TEXT("Volcano")) { Icon = TEXT("alert/volcano"); Go = XWText::Get(TEXT("UI.YearReport.GoMap")); }
 		else if (I == TEXT("News")) { Icon = TEXT("menu/locate"); Go = XWText::Get(TEXT("UI.YearReport.GoMap")); bGo = L.City.IsSet() || L.Tile != INDEX_NONE; }
 		else if (I == TEXT("Errand")) { Icon = TEXT("icon/g-summon"); Go = XWText::Get(TEXT("UI.YearReport.GoErrand")); bGo = false; Why = XWText::Get(TEXT("UI.YearReport.ErrandLater")); }
@@ -169,6 +170,7 @@ namespace XWC3YearImpl
 		{
 			if (bAccount) { Accounts() = !Accounts(); Refresh(); return; }
 			const FString Ic = Copy.Icon.ToString();
+			if (Ic == TEXT("Sudden") && XWC3Court::IsCourtDue()) { return; }   // 10b-8 甲：进临世处理
 			if (Ic == TEXT("Sudden") && Copy.Case != INDEX_NONE) { XWC3Docs::Carry(Copy.Case); XWC3Docs::OpenYear(); return; }   // 栏里那份亮金圈，开年里的突发页
 			if (Ic == TEXT("Errand")) { return; }
 			if (Copy.Memorial != INDEX_NONE && (Ic == TEXT("Inform") || Ic == TEXT("Account"))) { ShowMemorial(Copy.Memorial); return; }
@@ -230,6 +232,9 @@ namespace XWC3YearImpl
 		{
 			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); }
 			Live().Reset();
+			const FSimpleDelegate D = Closed();   // 10b：该开临世出进入提醒
+			Closed().Unbind();
+			D.ExecuteIfBound();
 		}
 		void Rebuild()
 		{
@@ -318,7 +323,7 @@ namespace XWC3YearImpl
 				T.Line = XWC3Court::WhoAsks(C);
 				T.Thread = C.Thread;
 				const int32 Th = C.Thread;
-				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });
+				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { if (XWC3Court::IsCourtDue()) { return; } XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });
 				Tokens.Add(T);
 			}
 			Rack->SetTokens(Tokens);   // 年里的祈愿栏：只放开着的突发（8-5 甲）
@@ -357,7 +362,7 @@ namespace XWC3YearReport
 {
 	using namespace XWC3YearImpl;
 
-	void Open(int32 InTurn)
+	void Open(int32 InTurn, FSimpleDelegate OnClosed)
 	{
 		const FXWWorld* W = XWC3Court::World();
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
@@ -369,6 +374,7 @@ namespace XWC3YearReport
 		XWYearReport::Build(*W, XWC3Court::YogCiv(), Turn(), Lines);
 		Page() = Lines.ContainsByPredicate([](const FYearReportLine& L) { return L.Column == EYearReportColumn::Urgent; }) ? 0 : 1;   // 有紧急事项停在那页，没有停在敕令进展
 		if (SYearReport::Live().IsValid()) { SYearReport::Close(); }
+		Closed() = OnClosed;
 		TSharedRef<SYearReport> S = SNew(SYearReport);
 		SYearReport::Live() = S;
 		Host->Push(SXWLayerHost::ELayer::Page, S);

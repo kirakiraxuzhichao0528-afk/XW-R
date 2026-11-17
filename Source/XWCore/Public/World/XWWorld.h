@@ -981,10 +981,12 @@ public:
 	bool bRuleAIPending = false;
 
 	/**
-	 * 主角托管长跑（第一版落地 L8c5b，只给开发命令 `XW.Sim.Run` 的 `XW.Sim.Autopilot 1`；不进存档）：
-	 * 犹格文明的人、首都的城主、交战照规则兜底跑（同别国），主角下的令由 `XWAutopilot` 以玩家的身份下
+	 * 托管的两个开关（C3 10b-1 甲，原来的 bAutopilot 拆开；都不进存档，开局与读档后由游戏模式设好）：
+	 * bRulesRunPlayerCiv：犹格之国的人照规则兜底跑（派人建城、自动探索、个人行动；神授的人不归玩家）——正式游戏与托管长跑都开；
+	 * bPlayerStandIn：主角由替身代办（王一级的事规则当场定、`XWAutopilot::RunTurn` 替他走临世与突发）——只有托管长跑（`XW.Sim.Autopilot 1`）与 `xw.game.autopilot 1` 开
 	 */
-	bool bAutopilot = false;
+	bool bRulesRunPlayerCiv = false;
+	bool bPlayerStandIn = false;
 
 	/** 剧情引擎开着（玩家介入 A-3g2；不进存档）。2026-11-04 用户定先关：游戏循环做完再结合小说重写全部剧情。场景写 "Stories": true 才开 */
 	bool bStoryEngine = false;

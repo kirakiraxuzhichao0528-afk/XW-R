@@ -38,7 +38,7 @@ public:
 	bool Pop(ELayer Layer);
 	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶 */
 	bool CloseTop();
-	/** 全清 */
+	/** 全清（常驻层留着） */
 	void ClearAll();
 	/** 某一层现在有没有页（常驻层页头换样子，C3 第 9 步） */
 	bool HasAny(ELayer Layer) const { return Stacks[(int32)Layer].Num() > 0; }

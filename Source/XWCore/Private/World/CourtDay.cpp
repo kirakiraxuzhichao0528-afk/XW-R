@@ -58,13 +58,19 @@ FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn)
 	FCalendar C;
 	C.Year = Index / PerYear + 1;
 	C.CourtNo = Index / PerCourt + 1;
-	C.bCourtDay = Index % PerCourt == 0;
+	C.bCourtBefore = Index % PerCourt == 0;
 	return C;
 }
 
-bool IsCourtYear(const FXWWorld& World)
+bool IsCourtDue(const FXWWorld& World)
 {
-	return GetCalendarOfTurn(World, World.GetCurrentTurn()).bCourtDay;
+	const FCalendar C = GetCalendarOfTurn(World, World.GetCurrentTurn());
+	return C.bCourtBefore && World.Court.CourtNo < C.CourtNo && !IsInCourt(World) && PlayerCiv(World).IsSet();
+}
+
+bool IsCourtTurn(const FXWWorld& World)
+{
+	return GetCalendarOfTurn(World, World.GetCurrentTurn()).bCourtBefore;
 }
 
 const TArray<FCourtSegmentDef>& GetAllSegments()
@@ -102,7 +108,7 @@ bool IsTutorial(const FXWWorld& World)
 bool Begin(FXWWorld& World)
 {
 	const FCalendar C = GetCalendarOfTurn(World, World.GetCurrentTurn());
-	if (!C.bCourtDay || World.Court.CourtNo >= C.CourtNo || !PlayerCiv(World).IsSet()) { return false; }
+	if (!IsCourtDue(World)) { return false; }
 	World.Court.CourtNo = C.CourtNo - 1;
 	Open(World);
 	return true;

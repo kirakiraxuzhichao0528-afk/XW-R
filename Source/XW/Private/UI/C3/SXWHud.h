@@ -25,6 +25,8 @@ namespace XWC3Hud
 	TSharedPtr<SWidget> GetRoot();
 	/** 左侧导航一项怎么打开（各面板那一步登记；没登记的灰着写「第 N 步」）。Item：Report · Person · Church · Diplomacy · Stars · Errands · Market · Chronicle */
 	void SetNavHandler(FName Item, FSimpleDelegate Open);
+	/** 「结束这一年」被按（钮、Enter、旧网页结束回合）：临世或别的页开着不走；该开临世出进入提醒；有突发不走；否则结束这一年 */
+	void PressEndYear();
 	/** 世界动向加一条（年里新发生的，如放大招；过年清空，10-3 甲） */
 	void PushFeed(const FText& Line, int32 Tile);
 }
