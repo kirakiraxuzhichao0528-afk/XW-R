@@ -108,7 +108,7 @@ namespace XWGodWar
 
 	/**
 	 * 远征莎布（2.0 落地 B9-9，世界构造第十三节第 5 条）：主角禁制解开、亚当已救出，两人都在编队里（亚当用血脉牵引找到莎布，主角开门）；
-	 * 花主角个人账 `Expedition.ShubCost` 神性；编队穿门到星空那一层打莎布（`Monster.Outer.Shub`）。赢 = 结局「终结莎布」，输 = 去的人都死
+	 * 花国库 `Expedition.ShubCost` 神性；编队穿门到星空那一层打莎布（`Monster.Outer.Shub`）。赢 = 结局「终结莎布」，输 = 去的人都死
 	 */
 	XWCORE_API EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team);
 	XWCORE_API EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team);
