@@ -17,6 +17,7 @@ flowchart LR
   UI_DealTable["谈判桌<br/>UI.DealTable"]
   UI_Dialogue["召见对话框<br/>UI.Dialogue"]
   UI_DiploPanel["外交面板<br/>UI.DiploPanel"]
+  UI_DocsPage["批阅文书页<br/>UI.DocsPage"]
   UI_GameOver["失败画面<br/>UI.GameOver"]
   UI_GameUI["局内界面<br/>UI.GameUI"]
   UI_Lens["透镜<br/>UI.Lens"]
@@ -48,6 +49,8 @@ flowchart LR
   UI_CourtShell --> UI_StarChart
   UI_CourtShell --> UI_OraclePage
   UI_CourtShell --> UI_MemorialsPage
+  UI_CourtShell --> UI_DocsPage
+  UI_DocsPage --> UI_CourtShell
   UI_GameUI --> UI_PolicyPanel
   UI_GameUI --> UI_OraclePanel
   UI_GameUI --> UI_StarChart

@@ -49,7 +49,7 @@
 | `XW:UI/C3/SXWCourtDialogs` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWCourtHub` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWCourtShell` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
-| `XW:UI/C3/SXWDocsPage` | [COURT.CourtDay](COURT/御前日与召见.md) |
+| `XW:UI/C3/SXWDocsPage` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md) |
 | `XW:UI/C3/SXWGuide` | [UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWLayerHost` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/C3/SXWMemorialsPage` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
@@ -470,8 +470,8 @@
 | `Text/zh-Hans/CharacterMaker.csv` | [UI.CharacterMaker](../3-Art/UI/角色工坊.md) |
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Data](WORLD/数据与工具.md) |
-| `Text/zh-Hans/Core.csv` | [BASE.Data](WORLD/数据与工具.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
-| `Text/zh-Hans/Data.csv` | [BASE.Data](WORLD/数据与工具.md)、[LAND.Disasters](WORLD/灾害.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `Text/zh-Hans/Core.csv` | [BASE.Data](WORLD/数据与工具.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
+| `Text/zh-Hans/Data.csv` | [BASE.Data](WORLD/数据与工具.md)、[LAND.Disasters](WORLD/灾害.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Data](WORLD/数据与工具.md) |
 | `Text/zh-Hans/Explore.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Text/zh-Hans/Game.csv` | [UI.BattleBar](../3-Art/UI/出手顺序条.md)、[UI.GameOver](../3-Art/UI/失败画面.md)、[UI.GameUI](../3-Art/UI/局内界面.md)、[UI.LogPanel](../3-Art/UI/日志面板.md)、[UI.MapOverlay](../3-Art/UI/地图叠加层.md)、[UI.NotifyBar](../3-Art/UI/通知栏.md) |
@@ -484,7 +484,7 @@
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md)、[UI.Settings](../3-Art/UI/设置.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/zh-Hans/UI.csv` | [UI.CourtShell](../3-Art/UI/临世外壳.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.Style](../3-Art/UI/界面风格.md) |
+| `Text/zh-Hans/UI.csv` | [UI.CourtShell](../3-Art/UI/临世外壳.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.Style](../3-Art/UI/界面风格.md) |
 | `Text/zh-Hans/Voice.csv` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `Text/zh-Hans/Web.csv` | [UI.CapitalPicker](../3-Art/UI/选首都.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.Court](../3-Art/UI/临世页.md)、[UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.DealTable](../3-Art/UI/谈判桌.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.GameOver](../3-Art/UI/失败画面.md)、[UI.LogPanel](../3-Art/UI/日志面板.md)、[UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.MapOverlay](../3-Art/UI/地图叠加层.md)、[UI.Market](../3-Art/UI/集市.md)、[UI.NewGameWizard](../3-Art/UI/开局向导.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md)、[UI.SackChoice](../3-Art/UI/城破处置.md)、[UI.Settings](../3-Art/UI/设置.md)、[UI.StarChart](../3-Art/UI/星位图.md)、[UI.StoryView](../3-Art/UI/剧情界面.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的威望与权能.md) |
