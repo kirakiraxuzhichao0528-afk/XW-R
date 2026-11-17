@@ -13,6 +13,8 @@
 #include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWBattleView.h"
 #include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWEraBanner.h"
+#include "UI/C3/SXWNoticeCard.h"
 #include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWEdictSheet.h"
 #include "UI/C3/SXWEventCards.h"
@@ -183,6 +185,14 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("EraBanner"), ESearchCase::IgnoreCase)) { XWC3EraBanner::ShowDev(Args.Num() > 1 ? Args[1] : FString()); return; }   // C3 第 21 步
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("Notice"), ESearchCase::IgnoreCase)) { XWC3Notice::ShowDev(Args[1]); return; }   // XW.UI.Show Notice <布告 Id>（走控制器的布告队列）
+		if (Args.Num() > 0 && Args[0].Equals(TEXT("Story"), ESearchCase::IgnoreCase))   // XW.UI.Show Story <剧情 Id>：走控制器的预览（同 XW.Story.Play），不进记录
+		{
+			if (Args.Num() < 2) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show Story <story Id>")); return; }
+			XWC3Notice::ShowStoryDev(Args[1]);
+			return;
+		}
 		if (XWC3Person::DevShow(Args)) { return; }   // C3 第 12 步：人物面板 XW.UI.Show Person [人] [Heart] · Family <人>
 		if (Args.Num() > 0 && (Args[0].Equals(TEXT("Battle"), ESearchCase::IgnoreCase) || Args[0].Equals(TEXT("BattleResult"), ESearchCase::IgnoreCase)))   // C3 第 19 步：XW.UI.Show Battle / BattleResult [序号]
 		{
@@ -252,7 +262,7 @@ namespace XWC3Commands
 		}
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
 		}
 	}
 

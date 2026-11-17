@@ -6,6 +6,7 @@
  * 网页一直订着：进这个时代的回合就是这一回合时全屏布告一次（用户定 C2 甲）；读档到别的回合不弹。
  */
 
+#include "UI/C3/SXWHud.h"
 #include "UI/XWWebUI.h"
 
 #include "Entity/SequenceTable.h"
@@ -22,7 +23,7 @@ namespace XWWebEraTopic
 		O->SetStringField(TEXT("name"), GetEraName(Era));
 		O->SetNumberField(TEXT("turnNow"), World.GetCurrentTurn());
 		XWEra::FEraArrival A;
-		if (XWEra::GetArrival(World, Era, A))
+		if (XWEra::GetArrival(World, Era, A) && !XWC3Hud::IsOpen())   // C3 第 21 步：新常驻层开着时出新的时代横幅，旧网页不再弹（21-6 甲）
 		{
 			O->SetNumberField(TEXT("turn"), A.Turn);
 			O->SetStringField(TEXT("rank"), A.Rank != ESequenceRank::Num ? GetSequenceRankName(A.Rank) : TEXT(""));

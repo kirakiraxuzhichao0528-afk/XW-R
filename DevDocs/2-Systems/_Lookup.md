@@ -55,6 +55,7 @@
 | `XW:UI/C3/SXWDiplomacyPage` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
 | `XW:UI/C3/SXWDocsPage` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md) |
 | `XW:UI/C3/SXWEdictSheet` | [UI.EdictSheet](../3-Art/UI/谕令单.md) |
+| `XW:UI/C3/SXWEraBanner` | [UI.NoticeCard](../3-Art/UI/布告.md) |
 | `XW:UI/C3/SXWErrandsPanel` | [UI.Errands](../3-Art/UI/差事.md) |
 | `XW:UI/C3/SXWEventCards` | [UI.EventCards](../3-Art/UI/大事弹卡.md) |
 | `XW:UI/C3/SXWExplorePanel` | [UI.ExplorePanel](../3-Art/UI/探索点与神迹.md) |
@@ -64,10 +65,12 @@
 | `XW:UI/C3/SXWLayerHost` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/C3/SXWMarketPanel` | [UI.Market](../3-Art/UI/集市.md) |
 | `XW:UI/C3/SXWMemorialsPage` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
+| `XW:UI/C3/SXWNoticeCard` | [UI.NoticeCard](../3-Art/UI/布告.md) |
 | `XW:UI/C3/SXWOraclePage` | [UI.OraclePage](../3-Art/UI/神谕页.md)、[YOG.Oracles](GODS/神谕.md) |
 | `XW:UI/C3/SXWOracleReveal` | [UI.OraclePage](../3-Art/UI/神谕页.md) |
 | `XW:UI/C3/SXWPetitionPaper` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
 | `XW:UI/C3/SXWRegimePanel` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
+| `XW:UI/C3/SXWStoryPage` | [UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `XW:UI/C3/SXWStyleBoard` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/C3/SXWTalkPages` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.TalkWorkbench](../3-Art/UI/群聊工作台.md) |
 | `XW:UI/C3/SXWTalkWindow` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.TalkWorkbench](../3-Art/UI/群聊工作台.md) |
@@ -507,6 +510,7 @@
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/UI.csv` | [UI.CourtShell](../3-Art/UI/临世外壳.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.EdictSheet](../3-Art/UI/谕令单.md)、[UI.EventCards](../3-Art/UI/大事弹卡.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.Style](../3-Art/UI/界面风格.md)、[UI.TalkWorkbench](../3-Art/UI/群聊工作台.md)、[UI.TopBar](../3-Art/UI/顶栏.md)、[UI.YearReport](../3-Art/UI/年报.md) |
+| `Text/zh-Hans/UI_Banner.csv` | [UI.EventCards](../3-Art/UI/大事弹卡.md)、[UI.NoticeCard](../3-Art/UI/布告.md)、[UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `Text/zh-Hans/UI_Chronicle.csv` | [UI.LogPanel](../3-Art/UI/日志面板.md) |
 | `Text/zh-Hans/UI_City.csv` | [UI.CityPanel](../3-Art/UI/城市面板.md) |
 | `Text/zh-Hans/UI_Diplo.csv` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |

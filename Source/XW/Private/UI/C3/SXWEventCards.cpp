@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWEventCards.h"
 
+#include "UI/C3/SXWEraBanner.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -22,11 +23,12 @@
 #include "World/Oracles.h"
 #include "World/OuterGods.h"
 #include "World/ReasonPool.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
 namespace XWC3EventImpl
 {
-	struct FCard { FName Card; FChronicleEntry Entry; };
+	struct FCard { FName Card; FChronicleEntry Entry; FWorldEvent Event; bool bEvent = false; };   // bEvent：神迹揭晓两种（C3 第 21 步）读世界事件
 	TArray<FCard>& Queue() { static TArray<FCard> V; return V; }
 	int32& Index() { static int32 V = 0; return V; }
 	int32& ReportYear() { static int32 V = 0; return V; }
@@ -58,6 +60,27 @@ namespace XWC3EventImpl
 		const FChronicleEntry& E = C.Entry;
 		const FString K = C.Card.ToString();
 		auto Row = [&Out](const TCHAR* Key, const FText& V) { if (!V.IsEmpty()) { Out.Add(TPair<FText, FText>(XWText::Get(Key), V)); } };
+		if (C.bEvent)   // 神迹揭晓（第 20 步 X14 / X15，C3 第 21 步接进队列）
+		{
+			const FWorldEvent& Ev = C.Event;
+			const FCity* Cap = W.GetCities().Find(W.GetCities().GetCapitalOf(XWC3Court::YogCiv()));
+			if (K == TEXT("WonderCleared"))
+			{
+				FString Wonder;
+				for (const FChronicleEntry& X : W.GetChronicle().GetEntries()) { if (X.Kind == EChronicleKind::LandmarkCleared && X.Tile == Ev.Tile) { Wonder = X.OtherName; } }
+				Row(TEXT("UI.Events.Row.Wonder"), Wonder.IsEmpty() ? FText::GetEmpty() : XWTheme::Fmt(TEXT("UI.Events.WonderClosed"), TEXT("Name"), FText::FromString(Wonder)));
+				Row(TEXT("UI.Events.Row.Clearer"), Ev.SubjectName.IsEmpty() ? FText::GetEmpty() : XWTheme::Fmt(TEXT("UI.Events.TeamOf"), TEXT("Who"), FText::FromString(Ev.SubjectName)));
+				Row(TEXT("UI.Events.Row.Got"), FText::FromString(Ev.OtherName));
+				Row(TEXT("UI.Events.Row.Where"), XWText::Get(TEXT("UI.Events.ToBlueprints")));   // 20-13 甲
+			}
+			else
+			{
+				Row(TEXT("UI.Events.Row.Explorer"), FText::FromString(Ev.SubjectName));
+				Row(TEXT("UI.Events.Row.Got"), FText::FromString(Ev.OtherName));
+				Row(TEXT("UI.Events.Row.Where"), Cap ? XWTheme::Fmt(TEXT("UI.Events.ToStore"), TEXT("City"), FText::FromString(Cap->Name)) : FText::GetEmpty());
+			}
+			return;
+		}
 		const FCity* City = E.City.IsSet() ? W.GetCities().Find(E.City) : nullptr;
 		const FText CityText = City ? FText::FromString(City->Name) : FText::FromString(E.SubjectName);
 		if (K == TEXT("CityLost")) { Row(TEXT("UI.Events.Row.City"), CityText); Row(TEXT("UI.Events.Row.Taker"), NodeName(W, FNetNode::Of(E.Civ))); }
@@ -89,8 +112,10 @@ namespace XWC3EventImpl
 		else if (K == TEXT("QuasiGod")) { Row(TEXT("UI.Events.Row.Person"), NodeName(W, FNetNode::Of(E.Person))); }
 	}
 
-	int32 TileOf(const FXWWorld& W, const FChronicleEntry& E)
+	int32 TileOf(const FXWWorld& W, const FCard& Card)
 	{
+		if (Card.bEvent) { return Card.Event.Tile; }
+		const FChronicleEntry& E = Card.Entry;
 		if (E.Tile != INDEX_NONE) { return E.Tile; }
 		const FCity* C = E.City.IsSet() ? W.GetCities().Find(E.City) : nullptr;
 		return C ? C->CenterTile : INDEX_NONE;
@@ -139,7 +164,7 @@ namespace XWC3EventImpl
 			const FText Head = Title(C, bGod);
 			TArray<TPair<FText, FText>> Rs;
 			Rows(*W, C, Rs);
-			const int32 Tile = TileOf(*W, C.Entry);
+			const int32 Tile = TileOf(*W, C);
 			TSharedRef<SVerticalBox> RowBox = SNew(SVerticalBox);
 			for (const TPair<FText, FText>& R : Rs)
 			{
@@ -169,7 +194,7 @@ namespace XWC3EventImpl
 							]
 						]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[RibbonTitle(Head, bGod)]
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 6.f)[Label(FText::FromString(XWChronicle::Describe(C.Entry)), Italic, God, true, 360.f)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 6.f)[Label(C.bEvent ? XWText::Get(*(TEXT("UI.Events.Flavor.") + C.Card.ToString())) : FText::FromString(XWChronicle::Describe(C.Entry)), Italic, God, true, 360.f)]
 						+ SVerticalBox::Slot().FillHeight(1.f)[RowBox]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)
 						[
@@ -217,6 +242,26 @@ namespace XWC3EventImpl
 	}
 }
 
+namespace XWC3EventImpl
+{
+	/** 这一年本国攻下神迹、挖到落叶（世界事件 `TrialDone` 打赢、`ExploreDone` 开出东西）：排在大事卡后面 */
+	void AddReveals(const FXWWorld& W, int32 T)
+	{
+		const FCivilizationHandle Me = XWC3Court::YogCiv();
+		for (const FWorldEvent& Ev : W.RecentEvents)
+		{
+			if (Ev.Turn != T || Ev.Civ != Me) { continue; }
+			FCard C;
+			C.bEvent = true;
+			C.Event = Ev;
+			if (Ev.Kind == EWorldEventKind::TrialDone && Ev.Count == 2) { C.Card = TEXT("WonderCleared"); Queue().Add(C); }
+			else if (Ev.Kind == EWorldEventKind::ExploreDone && Ev.Count > 0) { C.Card = TEXT("LeafFound"); Queue().Add(C); }
+		}
+	}
+
+	int32 ShowCards(int32 T, FSimpleDelegate OnDone);
+}
+
 namespace XWC3EventCards
 {
 	using namespace XWC3EventImpl;
@@ -226,10 +271,26 @@ namespace XWC3EventCards
 		const FXWWorld* W = XWC3Court::World();
 		if (!W) { OnDone.ExecuteIfBound(); return 0; }
 		const int32 T = Turn == INDEX_NONE ? FMath::Max(0, W->GetCurrentTurn() - 1) : Turn;
+		if (XWC3EraBanner::IsDue(T))   // 21-1 甲：时代横幅最先，关了再出大事卡、年报
+		{
+			XWC3EraBanner::Show(FSimpleDelegate::CreateLambda([T, OnDone]() { ShowCards(T, OnDone); }));
+			return 1;
+		}
+		return ShowCards(T, OnDone);
+	}
+}
+
+namespace XWC3EventImpl
+{
+	int32 ShowCards(int32 T, FSimpleDelegate OnDone)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { OnDone.ExecuteIfBound(); return 0; }
 		TArray<XWChronicle::FUrgentEvent> Us;
 		XWChronicle::GetUrgentFor(*W, XWC3Court::YogCiv(), T, Us);
 		Queue().Reset();
 		for (const XWChronicle::FUrgentEvent& U : Us) { if (U.Entry) { FCard C; C.Card = U.Card; C.Entry = *U.Entry; Queue().Add(C); } }
+		AddReveals(*W, T);
 		Index() = 0;
 		ReportYear() = XWCourtDay::GetCalendarOfTurn(*W, T).Year;
 		Done() = OnDone;
@@ -242,9 +303,33 @@ namespace XWC3EventCards
 		Push();
 		return Queue().Num();
 	}
+}
+
+namespace XWC3EventCards
+{
+	using namespace XWC3EventImpl;
 
 	void ShowOne(FName Card)
 	{
+		const FXWWorld* W0 = XWC3Court::World();
+		if (W0 && (Card == TEXT("WonderCleared") || Card == TEXT("LeafFound")))   // 揭晓卡：取最近一年本国那一种（截图用）
+		{
+			for (int32 T = W0->GetCurrentTurn(); T >= 0; --T)
+			{
+				Queue().Reset();
+				AddReveals(*W0, T);
+				Queue().RemoveAll([Card](const FCard& C) { return C.Card != Card; });
+				if (Queue().Num() == 0) { continue; }
+				Queue().SetNum(1);
+				Index() = 0;
+				ReportYear() = XWCourtDay::GetCalendarOfTurn(*W0, T).Year;
+				Done().Unbind();
+				Push();
+				return;
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] no recent %s event (world events keep only the last turns)"), *Card.ToString());
+			return;
+		}
 		const FXWWorld* W = XWC3Court::World();
 		if (!W) { return; }
 		for (int32 T = W->GetCurrentTurn(); T >= 0; --T)

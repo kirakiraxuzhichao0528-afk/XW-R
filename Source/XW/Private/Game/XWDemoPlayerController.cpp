@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoPlayerController.h"
+#include "UI/C3/SXWHud.h"
+#include "UI/C3/SXWNoticeCard.h"
+#include "UI/C3/SXWStoryPage.h"
 #include "Render/XWLambLook.h"
 #include "World/BattleState.h"
 #include "World/SignatureSkills.h"
@@ -3384,7 +3387,7 @@ void AXWDemoPlayerController::TickResearchNotices()
 		FXWNoticeArgs Args;
 		Args.Subject = Node ? Node->DisplayName : E.Id.ToString();
 		Args.Other = XWStarChart::DescribeUnlocks(*World, E.Id);
-		ShowNotice(TEXT("Notice.ResearchDone"), Args);   // 研究完成弹卡（用户定甲）
+		if (!XWC3Hud::IsOpen()) { ShowNotice(TEXT("Notice.ResearchDone"), Args); }   // 研究完成弹卡（用户定甲）；C3 第 21 步：新常驻层开着时不弹（21-2 甲）
 		FXWHappening H;   // 通知栏也记一条（A-9c）
 		H.Key = TEXT("R|") + Key;
 		H.Text = XWText::Fmt(TEXT("Demo.ResearchDone"), TEXT("Node"), FText::FromString(Args.Subject));
@@ -4134,6 +4137,13 @@ void AXWDemoPlayerController::ShowNextNotice()
 	//    队列头会变，绑 lambda 反而要多操心生命周期。
 	const FPendingNotice& Current = NoticeQueue[0];
 	const int32 Ordinal = NoticeBatchTotal - NoticeQueue.Num() + 1;
+	if (XWC3Hud::IsOpen())   // C3 第 21 步：新常驻层开着时出新的布告卡（21-6 甲），「关闭」回到 DismissCurrentNotice
+	{
+		bNoticeOpen = true;
+		SetCameraLocked(true);
+		XWC3Notice::Show(Current.Title, Current.Body, Ordinal, NoticeBatchTotal, FSimpleDelegate::CreateLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->DismissCurrentNotice(); } }));
+		return;
+	}
 	if (!WebUI.IsValid()) { return; }   // 网页层还没建：排着，BuildGameHud 搭完再出（L9a-16 起布告只走网页）
 	{
 		WebNotice = MakeShared<FJsonObject>();   // 网页布告卡（L9a-16）：话题 notice，「知道了」回 notice.ok
@@ -4164,6 +4174,7 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 	}
 	NoticeRoot.Reset();
 	WebNotice.Reset();
+	XWC3Notice::Close();   // C3 第 21 步
 	bNoticeOpen = false;
 
 	if (NoticeQueue.Num() > 0)
@@ -4310,7 +4321,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	{
 		Queue.RemoveAt(0);
 		if (Queue.Num() > 0) { ShowStoryPage(bAdvisor); return; }
-		if (!bAdvisor) { bStoryOpen = false; RestoreInputAfterNotice(); }
+		if (!bAdvisor) { bStoryOpen = false; XWC3Story::Close(); RestoreInputAfterNotice(); }
 		return;
 	}
 
@@ -4329,6 +4340,28 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
+	if (XWC3Hud::IsOpen())   // C3 第 21 步：新常驻层开着时出新的剧情页（21-6 甲）；顾问也走对话版式（21-4 甲）
+	{
+		XWC3Story::FPageView V;
+		V.bOpening = Story->Kind == EStoryKind::Opening;
+		V.bMain = Story->Layer == EStoryLayer::Main;
+		V.bEnding = Story->Layer == EStoryLayer::Ending;
+		V.bYog = Page.Speaker == TEXT("Yog");
+		V.Title = FText::FromString(Story->Title);
+		V.Speaker = FText::FromString(XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
+		V.Body = FText::FromString(XWStory::FormatText(*World, Page.Text, Session.Binding));
+		V.Options = Options;
+		V.Continue = Continue;
+		V.Image = V.bOpening ? Page.Image : XWStory::GetSpeakerPortrait(Page);
+		V.Page = Session.Page + 1;
+		V.Total = Story->Pages.Num();
+		if (!bAdvisor) { bStoryOpen = true; }
+		SetCameraLocked(true);
+		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+		XWC3Story::Show(V, [WeakThis, bAdvisor](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, I); } },
+			FSimpleDelegate::CreateLambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } }));   // 跳过 = 照旧 EndStory（21-8 甲）
+		return;
+	}
 	if (bAdvisor && WebUI.IsValid())   // 网页顾问卡（L9a-16）：不挡操作，右下一张小卡；话题 advisor
 	{
 		WebAdvisor = MakeShared<FJsonObject>();
@@ -4454,6 +4487,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 		ShowStoryPage(bAdvisor);
 		return;
 	}
+	XWC3Story::Close();   // C3 第 21 步
 	if (!bAdvisor)
 	{
 		bStoryOpen = false;
