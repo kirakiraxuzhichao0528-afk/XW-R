@@ -46,6 +46,7 @@ private:
 	FName ShownSegment;          // 中间现在画的是哪一段（变了就重画）
 	bool bShownHub = false;
 	int32 ShownBook = -1;
+	int32 ShownCurrent = -2;      // 批阅文书正在批的那份（栏里亮金圈，变了重画栏）
 	double NextRefresh = 0.0;
 	TSharedPtr<SBox> Center;
 	TSharedPtr<XWC3::SRack> Rack;

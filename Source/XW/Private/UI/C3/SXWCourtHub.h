@@ -19,6 +19,8 @@ namespace XWC3CourtHub
 {
 	TSharedRef<SWidget> MakeHub(const TWeakPtr<SXWCourtShell>& Shell);
 	TSharedRef<SWidget> MakeSegmentPage(const TWeakPtr<SXWCourtShell>& Shell, FName Segment, bool bOptional);
+	/** 可选阶段子页左上那一条切换：返回 + 四个小图标（Segment 那一格亮）；批阅文书等真页也用 */
+	TSharedRef<SWidget> MakeSwitchStrip(const TWeakPtr<SXWCourtShell>& Shell, FName Segment);
 	/** 入口页的键：上下选、Enter 进 */
 	FReply OnHubKey(const FKeyEvent& E);
 }

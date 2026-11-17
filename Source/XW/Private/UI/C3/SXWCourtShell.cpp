@@ -8,6 +8,7 @@
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWMemorialsPage.h"
+#include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -361,8 +362,13 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
+			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() || (XWC3Docs::IsActive() && !bInHub) ? EVisibility::Collapsed : EVisibility::Visible; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyNext")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Court.KeyClose")) } })]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 批阅文书（C3 第 4 步）
+		[
+			SNew(SBox).Visibility_Lambda([this]() { return XWC3Docs::IsActive() && !bInHub ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Keys({ { XWText::Get(TEXT("UI.Docs.KeySeal")), XWText::Get(TEXT("UI.Docs.KeySealDo")) }, { XWText::Get(TEXT("UI.Docs.KeyHover")), XWText::Get(TEXT("UI.Docs.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Docs.KeyPile")), XWText::Get(TEXT("UI.Docs.KeyPileDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Docs.KeyEsc")) } })]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 呈册（C3 第 3 步）
 		[
@@ -469,8 +475,10 @@ void SXWCourtShell::Refresh(bool bForce)
 	const bool bHub = Seg && !Seg->bFixed && bInHub;
 	TArray<const FDocCase*> Book;
 	XWC3Court::Book(Book);
-	if (bForce || Id != ShownSegment || bHub != bShownHub || Book.Num() != ShownBook)
+	const int32 Current = XWC3Docs::IsActive() ? XWC3Docs::CurrentThread() : INDEX_NONE;
+	if (bForce || Id != ShownSegment || bHub != bShownHub || Book.Num() != ShownBook || Current != ShownCurrent)
 	{
+		ShownCurrent = Current;
 		const bool bReachedHub = bHub && !bShownHub;
 		ShownSegment = Id;
 		bShownHub = bHub;
@@ -482,6 +490,7 @@ void SXWCourtShell::Refresh(bool bForce)
 		{
 			XWC3::FRackToken T;
 			T.bEmpty = bEmpty;
+			T.bCurrent = C->Thread == Current;   // 批阅文书正在批的那份（C3 第 4 步）
 			T.Icon = XWC3Court::KindIcon(*C);
 			T.bUrgent = C->bSudden;
 			T.Title = XWC3Court::ShortName(*C);
@@ -493,7 +502,7 @@ void SXWCourtShell::Refresh(bool bForce)
 				const FDocCase* Case = W ? XWDocs::FindCase(*W, Thread) : nullptr;
 				return Case ? XWC3Memorials::CaseTip(*Case) : XWC3::FTipContent();
 			};
-			T.OnClicked = FSimpleDelegate::CreateLambda([Thread]() { XWC3Petition::Show(Thread); });
+			T.OnClicked = FSimpleDelegate::CreateLambda([Thread]() { if (XWC3Docs::IsActive()) { XWC3Docs::SetThread(Thread); } else { XWC3Petition::Show(Thread); } });   // 批阅文书里 = 换到那份
 			Tokens.Add(T);
 		}
 		Rack->SetTokens(Tokens);
@@ -533,6 +542,7 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 		if (E.GetKey() == EKeys::Escape) { bMapMode = false; return FReply::Handled(); }
 		return FReply::Unhandled();
 	}
+	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 批阅文书：拿着印时 Esc 先放回
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口
 	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页（C3 第 2 步）：Enter 继续 / 确认、R 换一张
 	if (Seg && Seg->bFixed && E.GetKey() == EKeys::Enter) { Continue(); return FReply::Handled(); }

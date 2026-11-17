@@ -49,6 +49,7 @@
 | `XW:UI/C3/SXWCourtDialogs` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWCourtHub` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWCourtShell` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
+| `XW:UI/C3/SXWDocsPage` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `XW:UI/C3/SXWGuide` | [UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/SXWLayerHost` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/C3/SXWMemorialsPage` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |

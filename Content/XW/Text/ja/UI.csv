@@ -338,3 +338,40 @@ UI.Memorials.Menu.Locate,在地图上显示
 UI.Board.Sec.Petition,祈愿牌（第 3 步）
 UI.Board.Petition.Normal,平常
 UI.Board.Petition.Hot,悬停（急）
+# C3 第 4 步：批阅文书（规格-04；功能字照第六节；4-1 甲：搁置小字改「暂不处理」）
+UI.Docs.Rack,印架
+UI.Docs.Small.Act.Approve,按奏章执行
+UI.Docs.Small.Act.Reject,不予执行
+UI.Docs.Small.Act.Shelve,暂不处理
+UI.Docs.Small.Act.Delegate,交由一位神官处理
+UI.Docs.Small.Act.Inspect,派人核实，下次临世裁决；占 1 道
+UI.Docs.Small.Act.Amend,照一本的提议改了再下
+UI.Docs.Small.Act.Draft,律典庭当场拟一组敕令
+UI.Docs.Small.Act.Ignore,临世结束照诉求走
+UI.Docs.Others,其他处理（{N}）  >
+UI.Docs.OthersBack,<  收起
+UI.Docs.AmendLater,第 6 步
+UI.Docs.EdictsOut,敕令 本次已用完
+UI.Docs.Spot,盖印处
+UI.Docs.ProposalNote,批准时同时下达 · 不占敕令
+UI.Docs.HowTitle,{Act} · 预计结果
+UI.Docs.HowIdle,鼠标停在一枚印上看预计结果
+UI.Docs.HowExec,执行
+UI.Docs.HowPeople,人物
+UI.Docs.HowLocal,当地
+UI.Docs.HowOracle,神谕
+UI.Docs.HowOracleDone,会完成手上的神谕牌
+UI.Docs.PickPrompt,选择承办神官：由其负责处理「{Name}」。
+UI.Docs.Recommended,执事长推荐
+UI.Docs.Busy,在办差事 {N} 件
+UI.Docs.NotBusy,无在办差事
+UI.Docs.Regard,对吾神：恩 {Grace} · 威 {Dread} · 恨 {Hate}
+UI.Docs.StampNow,盖印
+UI.Docs.PileA,未处理
+UI.Docs.KeySeal,左键印
+UI.Docs.KeySealDo,选取印章
+UI.Docs.KeyHover,悬停印
+UI.Docs.KeyHoverDo,显示预计结果
+UI.Docs.KeyPile,左键那一叠
+UI.Docs.KeyPileDo,下一份
+UI.Docs.KeyEsc,返回入口 / 放回印章

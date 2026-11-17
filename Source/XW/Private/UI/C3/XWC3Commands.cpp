@@ -10,6 +10,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/SXWMemorialsPage.h"
+#include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/XWC3Court.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
@@ -64,6 +65,24 @@ namespace XWC3Commands
 			else if (!S || S->Id != FName(TEXT("Seg.Memorials"))) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] memorials already passed this court; open another with XW.Court open")); }
 			return true;
 		}
+		// C3 第 4 步：批阅文书（开临世、走完固定段、去批阅文书）；截图用：停在一枚印上、拿起一枚印、展开其他处理
+		if (Name.Equals(TEXT("Docs"), ESearchCase::IgnoreCase))
+		{
+			SXWCourtShell::Open(false);
+			const FXWWorld* W = XWC3Court::World();
+			for (int32 Guard = 0; W && Guard < 8; ++Guard)
+			{
+				const FCourtSegmentDef* S = XWCourtDay::GetCurrentSegment(*W);
+				if (!S || !S->bFixed) { break; }
+				FXWCommand C; C.Verb = ECommandVerb::CourtNext; XWC3Court::Issue(C);
+			}
+			FXWCommand G; G.Verb = ECommandVerb::CourtGoTo; G.Id = TEXT("Seg.Docs");
+			XWC3Court::Issue(G);
+			return true;
+		}
+		if (Name.StartsWith(TEXT("DocsHover."), ESearchCase::IgnoreCase)) { XWC3Docs::DevHover(FName(*Name.RightChop(10))); return true; }   // DocsHover.Act.Approve
+		if (Name.StartsWith(TEXT("DocsPick."), ESearchCase::IgnoreCase)) { XWC3Docs::DevPick(FName(*Name.RightChop(9))); return true; }
+		if (Name.Equals(TEXT("DocsOthers"), ESearchCase::IgnoreCase)) { XWC3Docs::DevOthers(); return true; }
 		if (Name.Equals(TEXT("MemorialsHover"), ESearchCase::IgnoreCase)) { XWC3Memorials::DevHoverFirst(); return true; }   // 截图用：停在第一份上
 		if (Name.Equals(TEXT("RackFold"), ESearchCase::IgnoreCase)) { SXWCourtShell::ToggleRackForDev(); return true; }      // 截图用：栏收 / 展
 		if (Name.Equals(TEXT("Petition"), ESearchCase::IgnoreCase))   // 不带线号：第一份
@@ -91,14 +110,15 @@ namespace XWC3Commands
 	void ShowCmd(const TArray<FString>& Args)
 	{
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Petition"), ESearchCase::IgnoreCase)) { XWC3Petition::Show(FCString::Atoi(*Args[1])); return; }   // 只读奏章纸：XW.UI.Show Petition <线号>
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("Docs"), ESearchCase::IgnoreCase)) { XWC3Docs::Carry(FCString::Atoi(*Args[1])); ShowScreen(TEXT("Docs")); return; }   // 批阅文书停在这一份
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }
