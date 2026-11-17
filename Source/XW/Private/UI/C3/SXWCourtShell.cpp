@@ -9,6 +9,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWEdictSheet.h"
 #include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/XWC3Court.h"
@@ -353,7 +354,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 			const FXWWorld* W = XWC3Court::World();
 			return XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(W ? FMath::Max(0, XWParams::Get<FEdictParams>().CourtUses - W->Court.EdictsUsed) : 0));
 		}),
-		false, FSimpleDelegate(), XWText::Get(TEXT("UI.Court.EdictLater")));   // 谕令单是第 6 步
+		true, FSimpleDelegate::CreateLambda([this]() { if (!XWC3Guide::IsBlocking() && !bMapMode) { XWC3Edict::OpenFull(); } }));   // 谕令单完整版（C3 第 6 步）
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
@@ -549,6 +550,7 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 		if (E.GetKey() == EKeys::Escape) { bMapMode = false; return FReply::Handled(); }
 		return FReply::Unhandled();
 	}
+	if (XWC3Edict::IsOpen()) { const FReply R = XWC3Edict::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 密令段（C3 第 6 步）
 	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }
 	{ const FReply R = XWC3Talk::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 群聊：空格暂停   // 批阅文书：拿着印时 Esc 先放回
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口

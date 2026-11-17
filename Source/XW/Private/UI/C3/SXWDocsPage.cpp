@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWEdictSheet.h"
 
 #include "UI/C3/SXWCourtHub.h"
 #include "UI/C3/SXWCourtShell.h"
@@ -77,7 +78,7 @@ namespace XWC3DocsImpl
 		const FXWWorld* W = XWC3Court::World();
 		const FDocCase* C = CurrentCase();
 		if (!W || !C) { return false; }
-		if (A == FName(TEXT("Act.Amend"))) { Why = XWText::Get(TEXT("UI.Docs.AmendLater")); return false; }   // 谕令单第 6 步
+		if (A == FName(TEXT("Act.Amend"))) { return !Year() && XWC3Edict::CanAmend(C->Thread, &Why); }   // 修改后批准 = 谕令单简版（C3 第 6 步）
 		if (A == FName(TEXT("Act.Inspect")) && W->Court.EdictsUsed >= XWParams::Get<FEdictParams>().CourtUses) { Why = XWText::Get(TEXT("UI.Docs.EdictsOut")); return false; }
 		TArray<FPersonHandle> Cands;
 		XWCases::GetDelegates(*W, *C, Cands);
@@ -189,6 +190,7 @@ namespace XWC3DocsImpl
 		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
 		{
 			if (E.GetEffectingButton() != EKeys::LeftMouseButton || !bEnabled) { return FReply::Unhandled(); }
+			if (Act == FName(TEXT("Act.Amend"))) { XWC3Edict::OpenAmend(XWC3Docs::CurrentThread(), XWC3Edict::EReason::Case); return FReply::Handled(); }   // 不拿印，开谕令单简版
 			Picked() = Act; LastWhy().Reset();
 			if (NeedsPerson(Act))   // 委派、调查核实：默认停在第一位候选（负责人在最前）
 			{

@@ -7,6 +7,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWEdictSheet.h"
 #include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -172,6 +173,7 @@ namespace XWC3CourtHub
 		if (Seg == TEXT("Seg.Oracle")) { return XWC3Oracle::MakePage(Shell); }   // C3 第 2 步：神谕页
 		if (Seg == TEXT("Seg.Memorials") && XWC3Memorials::OwnsMain()) { return XWC3Memorials::MakePage(Shell); }
 		if (Seg == TEXT("Seg.Docs") && XWC3Docs::IsActive()) { return XWC3Docs::MakePage(Shell); }
+		if (Seg == TEXT("Seg.SecretOrder")) { return XWC3Edict::MakeSecretPage(Shell); }   // C3 第 6 步：密令
 		if (Seg == TEXT("Seg.Council")) { return XWC3Talk::MakeCouncilPage(Shell); }   // C3 第 5 步：议事会、召见、密室小议
 		if (Seg == TEXT("Seg.Summons")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("Summons")); }
 		if (Seg == TEXT("Seg.SmallCouncil")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("SmallCouncil")); }   // C3 第 4 步：批阅文书（没有祈愿时照旧「无事」页）   // C3 第 3 步：呈册（没有祈愿时照旧「无事」页）

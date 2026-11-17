@@ -1,0 +1,1170 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/SXWEdictSheet.h"
+
+#include "UI/C3/SXWCourtHub.h"
+#include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Widgets.h"
+#include "UI/C3/XWTheme.h"
+
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Core/XWParams.h"
+#include "Core/XWText.h"
+#include "Entity/LifeStage.h"
+#include "Framework/Application/SlateApplication.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+#include "World/Authority.h"
+#include "World/Commands.h"
+#include "World/CourtDay.h"
+#include "World/Documents.h"
+#include "World/Edicts.h"
+#include "World/ErrandPlans.h"
+#include "World/Errands.h"
+#include "World/Family.h"
+#include "World/Holdings.h"
+#include "World/Memorials.h"
+#include "World/Network.h"
+#include "World/Obedience.h"
+#include "World/Offices.h"
+#include "World/Oracles.h"
+#include "World/XWWorld.h"
+
+namespace XWC3EdictImpl
+{
+	using XWC3Edict::EReason;
+
+	// --- 状态（界面自己的；规则层只在「下达」时动）---
+	FXWCommand& Draft() { static FXWCommand V; return V; }
+	FName& EdictId() { static FName V; return V; }
+	int32& Step() { static int32 V = 1; return V; }          // 0 简版 · 1 ~ 4 完整版
+	FName& Gate() { static FName V; return V; }
+	bool& Secret() { static bool V = false; return V; }
+	EReason& Why() { static EReason V = EReason::Self; return V; }
+	int32& Thread() { static int32 V = INDEX_NONE; return V; }
+	FString& Err() { static FString V; return V; }
+	bool& Accept() { static bool V = true; return V; }        // 承办人开的条件：答应（6-3 甲，默认答应）
+	bool& More() { static bool V = false; return V; }         // 第三屏「更多条件」展开
+	bool& Overlay() { static bool V = false; return V; }      // 卡片层开着
+	bool& SecretPage() { static bool V = false; return V; }   // 密令段的页在
+	const FName GodWar(TEXT("GodWar"));
+	const FName ShubExpedition(TEXT("ShubExpedition"));
+
+	const FLinearColor& Silver() { static const FLinearColor C = FLinearColor::FromSRGBColor(FColor(0xd4, 0xd8, 0xe0)); return C; }
+	const FLinearColor& SilverDim() { static const FLinearColor C = FLinearColor::FromSRGBColor(FColor(0x8a, 0x90, 0x9a)); return C; }
+	const FLinearColor& Ok() { static const FLinearColor C = FLinearColor::FromSRGBColor(FColor(0x6f, 0xc0, 0x6a)); return C; }
+
+	/** 纸上的字色：正常卷是墨色，密令卷是银字 */
+	FLinearColor InkCol() { return Secret() ? Silver() : XWTheme::WoodDark; }
+	FLinearColor InkDim() { return Secret() ? SilverDim() : XWTheme::WoodText; }
+
+	const FEdictDef* Def() { return EdictId().IsNone() ? nullptr : XWEdicts::Find(EdictId()); }
+
+	FText EdictName(const FEdictDef& D)
+	{
+		const FString Key = TEXT("Edicts.") + D.Id.ToString() + TEXT(".Name");
+		return XWText::Has(*Key) ? XWText::Get(*Key) : FText::FromString(D.DisplayName);
+	}
+	FText KindName(FName Kind) { return XWText::Get(*(TEXT("EdictKinds.") + Kind.ToString() + TEXT(".Name"))); }
+	FText GateName(FName G) { return XWText::Get(*(TEXT("EdictGates.") + G.ToString() + TEXT(".Name"))); }
+	FText InstName(FName Inst) { return XWText::Get(*(TEXT("Institutions.") + Inst.ToString() + TEXT(".Name"))); }
+	FText PersonName(FPersonHandle P)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		return W && P.IsSet() ? FText::FromString(XWFamily::GetDisplayName(*W, P)) : FText::GetEmpty();
+	}
+	FText OfficeName(FPersonHandle P)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FOfficeDef* O = W && P.IsSet() ? XWOffices::GetOffice(*W, P) : nullptr;
+		return O ? XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))) : FText::GetEmpty();
+	}
+	FText CityName(FCityHandle C)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FCity* P = W && C.IsSet() ? W->GetCities().Find(C) : nullptr;
+		return P ? FText::FromString(P->Name) : FText::GetEmpty();
+	}
+	FText CivName(FCivilizationHandle C)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FCivilization* P = W && C.IsSet() ? W->GetEntities().FindCivilization(C) : nullptr;
+		return P ? FText::FromString(P->Name) : FText::GetEmpty();
+	}
+
+	/** 八门（规格 E6 的次序）与借来的图标（八门图标贴图随观感一起出） */
+	struct FGateDef { const TCHAR* Id; const TCHAR* Icon; };
+	const FGateDef Gates[] = {
+		{ TEXT("Gate.Policy"), TEXT("icon/ic-crown") }, { TEXT("Gate.Office"), TEXT("icon/ic-person") }, { TEXT("Gate.Treasury"), TEXT("alert/unpaid") }, { TEXT("Gate.Rites"), TEXT("icon/g-summon") },
+		{ TEXT("Gate.Military"), TEXT("alert/war") }, { TEXT("Gate.Justice"), TEXT("icon/ic-chain") }, { TEXT("Gate.Works"), TEXT("deco/w-site") }, { TEXT("Gate.Watch"), TEXT("icon/g-secret") } };
+
+	/** 谕令单列这一道吗：路是 Edict / Free（准奏、交办、入口、删的不列）；密令只列 bSecret 的（6-4 甲） */
+	bool Listed(const FEdictDef& D)
+	{
+		if (D.Route != FName(TEXT("Edict")) && D.Route != FName(TEXT("Free"))) { return false; }
+		return !Secret() || D.bSecret;
+	}
+	void EdictsOfKind(FName Kind, TArray<const FEdictDef*>& Out)
+	{
+		Out.Reset();
+		for (const FEdictDef& D : XWEdicts::GetAll()) { if (D.Kind == Kind && Listed(D)) { Out.Add(&D); } }
+	}
+	void KindsOfGate(FName G, TArray<const FEdictKindDef*>& Out)
+	{
+		Out.Reset();
+		TArray<const FEdictDef*> Es;
+		for (const FEdictKindDef& K : XWEdicts::GetKinds()) { if (K.Gate == G) { EdictsOfKind(K.Id, Es); if (Es.Num() > 0) { Out.Add(&K); } } }
+	}
+	bool KindOpen(const FEdictKindDef& K)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		TArray<const FEdictDef*> Es;
+		EdictsOfKind(K.Id, Es);
+		for (const FEdictDef* D : Es) { if (W && XWEdicts::IsUnlocked(*W, XWC3Court::YogCiv(), *D)) { return true; } }
+		return false;
+	}
+
+	/** 差事类（有承办人）：结算是差事，或派人出门的（不是一个人的事） */
+	bool NeedsActor(const FEdictDef& D) { return D.Settle == EEdictSettle::Errand || (D.Class == EEdictClass::Dispatch && !D.bSolo); }
+	bool HasMoney(const FEdictDef& D) { return D.Gold > 0.0f || D.Kind == FName(TEXT("Kind.Grant")) || D.Kind == FName(TEXT("Kind.Purchase")) || Draft().Amount > 0.0f; }
+
+	/** 照草稿拼出要下的指令（包旧指令的手法下原指令） */
+	FXWCommand Build()
+	{
+		FXWCommand C = Draft();
+		const FEdictDef* D = Def();
+		const FXWWorld* W = XWC3Court::World();
+		if (!D || !W) { return C; }
+		C.Verb = D->Verb != ECommandVerb::Num ? D->Verb : ECommandVerb::IssueEdict;
+		C.Id = D->Verb != ECommandVerb::Num ? FName() : D->Id;
+		C.Issuer = W->GetProtagonist();
+		C.Source = ECommandSource::Player;
+		return C;
+	}
+
+	FCommandResult CheckNow()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W || !Def()) { FCommandResult R; R.Text = XWText::Str(TEXT("UI.Edict.NoTarget")); return R; }
+		return XWCommand::Check(*W, Build());
+	}
+
+	/** 承办人的灯：听令照下这道敕令判（Obey 愿意 · Bargain 有条件 · Delay 拖延 · Refuse 拒绝） */
+	FObedienceVerdict Judge(FPersonHandle Actor)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W || !Actor.IsSet() || !Def()) { return FObedienceVerdict(); }
+		return XWObedience::Judge(*W, Actor, ECommandVerb::IssueEdict, XWEdicts::GetDanger(EdictId()), Draft().Target);
+	}
+	FText VerdictWord(EObedience A)
+	{
+		switch (A)
+		{
+		case EObedience::Bargain: return XWText::Get(TEXT("UI.Edict.Bargain"));
+		case EObedience::Delay: return XWText::Get(TEXT("UI.Edict.Delay"));
+		case EObedience::Refuse: return XWText::Get(TEXT("UI.Edict.Refuse"));
+		default: return XWText::Get(TEXT("UI.Edict.Obey"));
+		}
+	}
+	FLinearColor VerdictColor(EObedience A) { return A == EObedience::Refuse ? XWTheme::Red : A == EObedience::Delay ? XWTheme::Gold : Ok(); }
+
+	int32 EdictsLeft()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		return W ? FMath::Max(0, XWParams::Get<FEdictParams>().CourtUses - W->Court.EdictsUsed) : 0;
+	}
+	bool Uses()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FEdictDef* D = Def();
+		return W && D && XWEdicts::UsesCourt(*W, *D, Build());
+	}
+	FText UsesLine() { return Uses() ? XWTheme::Fmt(TEXT("UI.Edict.Uses"), TEXT("N"), XWText::Int(EdictsLeft())) : XWText::Get(TEXT("UI.Edict.NoUse")); }
+
+	/** 会不会被圣印院封还（密令不经圣印院；没立圣印院 NeedsReview 是 false） */
+	bool WillBeSealed(FEdictReviewResult* Out = nullptr)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FEdictDef* D = Def();
+		if (!W || !D || Secret() || D->bSecret) { return false; }
+		const FXWCommand C = Build();
+		if (!XWEdicts::NeedsReview(*W, *D, C)) { return false; }
+		const FEdictReviewResult R = XWEdicts::Review(*W, XWC3Court::YogCiv(), *D, C);
+		if (Out) { *Out = R; }
+		return !R.bPassed;
+	}
+
+	void Refresh();
+	void Close();
+
+	/** 选定一道手法：草稿换成这一道的默认（承办人默认执事长推荐的第一位） */
+	void Select(FName Id, bool bKeepDraft)
+	{
+		EdictId() = Id;
+		Err().Reset();
+		Accept() = true;
+		const FEdictDef* D = Def();
+		const FXWWorld* W = XWC3Court::World();
+		if (!bKeepDraft) { Draft() = FXWCommand(); }
+		if (D && W && NeedsActor(*D) && !Draft().Actor.IsSet())
+		{
+			TArray<XWEdicts::FEdictCandidate> Cands;
+			XWEdicts::GetCandidates(*W, XWC3Court::YogCiv(), *D, Cands);
+			if (Cands.Num() > 0) { Draft().Actor = Cands[0].Person; }
+		}
+		if (D) { Gate() = XWEdicts::FindKind(D->Kind) ? XWEdicts::FindKind(D->Kind)->Gate : Gate(); }
+	}
+
+	/** 下达：先发 IssueEdict；承办人开条件（返回 Bargain）就照「答应 / 不答应」发 AnswerBargain（6-3 甲） */
+	void Issue()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FEdictDef* D = Def();
+		if (!W || !D) { return; }
+		if (!XWCourtDay::IsInCourt(*W)) { XWC3Court::EnsureCourt(); }
+		FXWCommand C = Build();
+		if (WillBeSealed()) { C.Review = (uint8)EEdictReviewMode::Force; }   // 强行下达
+		FCommandResult R = XWC3Court::Issue(C);
+		UE_LOG(LogTemp, Log, TEXT("[XW.UI] edict %s: %s %s"), *D->Id.ToString(), *R.Code, *R.Text);
+		if (R.Code == TEXT("Bargain") && C.Actor.IsSet())
+		{
+			FXWCommand A;
+			A.Verb = ECommandVerb::AnswerBargain;
+			A.Target = C.Actor;
+			A.bFlag = Accept();
+			R = XWC3Court::Issue(A);
+			UE_LOG(LogTemp, Log, TEXT("[XW.UI] bargain answer %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
+		}
+		if (!R.bOk) { Err() = R.Text; Refresh(); return; }
+		Close();
+	}
+
+	// --- 小部件：灯、卷轴、数字框 ---
+
+	/** 承办人右边的一个灯（愿意绿 · 拖延金 · 拒绝红） */
+	class SLamp : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SLamp) {}
+			SLATE_ARGUMENT(FLinearColor, Color)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Brush = FSlateRoundedBoxBrush(A._Color, 8.f, XWTheme::Ink, 2.f); }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(16.0, 16.0); }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(), &Brush, ESlateDrawEffect::None, Brush.TintColor.GetSpecifiedColor());
+			return Layer;
+		}
+	private:
+		FSlateRoundedBoxBrush Brush = FSlateRoundedBoxBrush(FLinearColor::White, 8.f);
+	};
+
+	TSharedRef<SWidget> Fill(const FLinearColor& Col, float W = 0.f, float H = 0.f)
+	{
+		return SNew(SBox).WidthOverride(W > 0.f ? FOptionalSize(W) : FOptionalSize()).HeightOverride(H > 0.f ? FOptionalSize(H) : FOptionalSize())
+			[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))];
+	}
+
+	/** 卷轴的一根木轴（贴图随观感：现在是木色条 + 两头金托） */
+	TSharedRef<SWidget> Rod(float Width)
+	{
+		using namespace XWTheme;
+		return SNew(SBox).WidthOverride(Width + 56.f).HeightOverride(22.f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot().Padding(FMargin(14.f, 3.f))[Fill(WoodDark)]
+				+ SOverlay::Slot().VAlign(VAlign_Center).Padding(FMargin(14.f, 0.f))[Fill(WoodLine, 0.f, 2.f)]
+				+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(Gold, 18.f, 22.f)]
+				+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
+			];
+	}
+
+	/** 卷轴（规格 E1）：上下木轴夹一张纸；密令黑底银字 */
+	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content, float Width)
+	{
+		using namespace XWTheme;
+		TSharedRef<SWidget> Paper = Secret()
+			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2)] + SOverlay::Slot().Padding(3.f)[Fill(Panel)])
+			: StaticCastSharedRef<SWidget>(SNew(SImage).Image(Image(TEXT("docs/paper"))));
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod(Width)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(SBox).WidthOverride(Width)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[Paper]
+					+ SOverlay::Slot().Padding(FMargin(40.f, 26.f, 40.f, 22.f))[Content]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod(Width)];
+	}
+
+	/** 数字框：−、数、+（金额步长 50，期限步长 1） */
+	TSharedRef<SWidget> Number(TFunction<float()> Get, TFunction<void(float)> Set, float Step, const FLinearColor& Col)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[SNew(SButtonC3).Kind(EButton::PaperLine).Width(40.f).Text(FText::FromString(TEXT("-"))).OnClicked(FSimpleDelegate::CreateLambda([Get, Set, Step]() { Set(FMath::Max(0.f, Get() - Step)); Refresh(); }))]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)
+			[SNew(SBox).MinDesiredWidth(56.f)[SNew(STextBlock).Font(Sans(ESize::B, true)).ColorAndOpacity(FSlateColor(Col)).Justification(ETextJustify::Center).Text_Lambda([Get]() { return XWText::Int(FMath::RoundToInt(Get())); })]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[SNew(SButtonC3).Kind(EButton::PaperLine).Width(40.f).Text(FText::FromString(TEXT("+"))).OnClicked(FSimpleDelegate::CreateLambda([Get, Set, Step]() { Set(Get() + Step); Refresh(); }))];
+	}
+
+	// --- 候选：对象、承办人 ---
+
+	struct FChoice { FText Name; FText Sub; FPersonHandle Person; FCityHandle City; FCivilizationHandle Civ; };
+
+	/** 对象候选（人：本国站得住的成年人，有圣职的在前；城：本国的在前；国：别的文明） */
+	void TargetChoices(const FEdictDef& D, TArray<FChoice>& Out, int32 Max)
+	{
+		Out.Reset();
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { return; }
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		if (D.Target == EEdictTarget::Person || D.Target == EEdictTarget::PersonOrCiv)
+		{
+			TArray<FChoice> Officers, Others;
+			W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+			{
+				if (P.Civilization != Civ || P.bProtagonist || P.IsMonster() || !XWLifeStage::IsAdult(P)) { return; }
+				FChoice C; C.Person = H; C.Name = PersonName(H); C.Sub = OfficeName(H);
+				(XWOffices::GetOffice(*W, H) ? Officers : Others).Add(C);
+			});
+			Out.Append(Officers);
+			Out.Append(Others);
+		}
+		if (D.Target == EEdictTarget::City)
+		{
+			TArray<FCityHandle> Own;
+			W->GetCities().GetCitiesOf(Civ, Own);
+			for (FCityHandle H : Own) { FChoice C; C.City = H; C.Name = CityName(H); Out.Add(C); }
+			W->GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
+			{
+				if (O == Civ) { return; }
+				TArray<FCityHandle> Theirs;
+				W->GetCities().GetCitiesOf(O, Theirs);
+				for (FCityHandle H : Theirs) { FChoice C; C.City = H; C.Name = CityName(H); C.Sub = CivName(O); Out.Add(C); }
+			});
+		}
+		if (D.Target == EEdictTarget::Civ || D.Target == EEdictTarget::PersonOrCiv)
+		{
+			W->GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
+			{
+				if (O == Civ) { return; }
+				FChoice C; C.Civ = O; C.Name = CivName(O); Out.Insert(C, 0);
+			});
+		}
+		if (Max > 0 && Out.Num() > Max) { Out.SetNum(Max); }
+	}
+
+	bool TargetSet(const FEdictDef& D)
+	{
+		const FXWCommand& C = Draft();
+		switch (D.Target)
+		{
+		case EEdictTarget::Person: return C.Target.IsSet();
+		case EEdictTarget::City: return C.TargetCity.IsSet();
+		case EEdictTarget::Civ: return C.TargetCiv.IsSet();
+		case EEdictTarget::PersonOrCiv: return C.Target.IsSet() || C.TargetCiv.IsSet();
+		default: return true;
+		}
+	}
+	FText TargetText(const FEdictDef& D)
+	{
+		const FXWCommand& C = Draft();
+		if (C.Target.IsSet()) { return PersonName(C.Target); }
+		if (C.TargetCity.IsSet()) { return CityName(C.TargetCity); }
+		if (C.TargetCiv.IsSet()) { return CivName(C.TargetCiv); }
+		return XWText::Get(TEXT("UI.Edict.NoTarget"));
+	}
+	void SetTarget(const FChoice& Ch)
+	{
+		Draft().Target = Ch.Person; Draft().TargetCity = Ch.City; Draft().TargetCiv = Ch.Civ;
+		Err().Reset();
+	}
+
+	/** 「修改」：出一张候选菜单（右键菜单那一套，至多 7 项） */
+	void ShowChoiceMenu(const FText& Head, const TArray<FChoice>& Choices, TFunction<void(const FChoice&)> OnPick)
+	{
+		using namespace XWC3;
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
+		if (!Host.IsValid()) { return; }
+		TArray<FMenuItem> Items;
+		for (const FChoice& Ch : Choices)
+		{
+			if (Items.Num() >= 7) { break; }
+			FMenuItem M;
+			M.Icon = Ch.Person.IsSet() ? TEXT("person") : TEXT("locate");
+			M.Text = Ch.Name;
+			M.Note = Ch.Sub;
+			M.OnClicked = FSimpleDelegate::CreateLambda([Ch, OnPick]() { OnPick(Ch); Refresh(); });
+			Items.Add(M);
+		}
+		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream), Items, 280.f), FSlateApplication::Get().GetCursorPos());
+	}
+
+	void ShowTargetMenu()
+	{
+		const FEdictDef* D = Def();
+		if (!D) { return; }
+		TArray<FChoice> Cs;
+		TargetChoices(*D, Cs, 7);
+		ShowChoiceMenu(XWText::Get(TEXT("UI.Edict.FieldTarget")), Cs, [](const FChoice& Ch) { SetTarget(Ch); });
+	}
+	void ShowActorMenu()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FEdictDef* D = Def();
+		if (!W || !D) { return; }
+		TArray<XWEdicts::FEdictCandidate> Cands;
+		XWEdicts::GetCandidates(*W, XWC3Court::YogCiv(), *D, Cands);
+		TArray<FChoice> Cs;
+		for (const XWEdicts::FEdictCandidate& E : Cands)
+		{
+			FChoice C; C.Person = E.Person; C.Name = PersonName(E.Person);
+			const FObedienceVerdict V = Judge(E.Person);
+			C.Sub = VerdictWord(V.Answer);
+			Cs.Add(C);
+		}
+		ShowChoiceMenu(XWText::Get(TEXT("UI.Edict.FieldActor")), Cs, [](const FChoice& Ch) { Draft().Actor = Ch.Person; Accept() = true; Err().Reset(); });
+	}
+
+	// --- 预计（规格 E12）---
+
+	TSharedRef<SVerticalBox> EstimateRows(const FLinearColor& Col, const FLinearColor& DimCol)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+		const FXWWorld* W = XWC3Court::World();
+		if (!W || !Def()) { return V; }
+		const XWEdicts::FEdictEstimate E = XWEdicts::Estimate(*W, XWC3Court::YogCiv(), Build());
+		FText When = E.bInstant ? XWText::Get(TEXT("UI.Edict.Instant")) : XWTheme::Fmt(TEXT("UI.Edict.Turns"), TEXT("N"), XWText::Int(FMath::Max(1, E.Turns)));
+		V->AddSlot().AutoHeight()[Label(When, Sans(ESize::M, true), Col)];
+		if (!E.Budget.IsNone())
+		{
+			const FString B = E.Budget.ToString();
+			const FLinearColor BC = B == TEXT("Short") ? Red : B == TEXT("Tight") ? Gold : Col;
+			V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(XWText::Get(*(TEXT("UI.Edict.Budget") + B)), Sans(ESize::M), BC)];
+		}
+		if (E.bInstant && E.City.IsSet() && E.Amount > 0.f)
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Landing"), TEXT("City"), CityName(E.City), TEXT("Amount"), XWText::Int(FMath::RoundToInt(E.Amount)), TEXT("A"), XWText::Int(FMath::RoundToInt(E.GoldBefore)), TEXT("B"), XWText::Int(FMath::RoundToInt(E.GoldAfter))), Sans(ESize::M), Col)];
+		}
+		V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Approx")), Sans(ESize::XS), DimCol)];
+		return V;
+	}
+
+	float Treasury()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		return W ? XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Gold) : 0.f;
+	}
+
+	FText ReasonLine()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		switch (Why())
+		{
+		case EReason::Case:
+		{
+			const FDocCase* C = W && Thread() != INDEX_NONE ? XWDocs::FindCase(*W, Thread()) : nullptr;
+			if (C) { return XWTheme::Fmt(TEXT("UI.Edict.ReasonCase"), TEXT("Name"), XWC3Court::ShortName(*C), TEXT("Who"), XWC3Court::WhoAsks(*C)); }
+			return XWText::Get(TEXT("UI.Edict.ReasonSelf"));
+		}
+		case EReason::Council: return XWText::Get(TEXT("UI.Edict.ReasonCouncil"));
+		case EReason::Oracle: return XWText::Get(TEXT("UI.Edict.ReasonOracle"));
+		default: return XWText::Get(TEXT("UI.Edict.ReasonSelf"));
+		}
+	}
+
+	/** 纸上的一栏：名字 · 值 · 右边一个小钮（修改 / 更换 / 添加） */
+	TSharedRef<SWidget> FieldRow(const FText& Name, const TSharedRef<SWidget>& Value, const FText& Btn, FSimpleDelegate OnBtn, float NameW = 110.f)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(NameW)[Label(Name, Kai(ESize::M), InkDim())]]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Value];
+		if (!Btn.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::PaperLine).Width(84.f).Text(Btn).OnClicked(OnBtn)]; }
+		return SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 7.f)[H]
+			+ SVerticalBox::Slot().AutoHeight()[Fill(InkDim().CopyWithNewOpacity(0.35f), 0.f, 1.f)];
+	}
+	TSharedRef<SWidget> ValueText(const FText& T, bool bStrong = true) { return XWC3::Label(T, XWTheme::Kai(XWTheme::ESize::L, bStrong), InkCol()); }
+
+	// --- 整张单子 ---
+
+	class SSheet : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SSheet) {}
+			SLATE_ARGUMENT(bool, bOverlay)
+		SLATE_END_ARGS()
+		static TWeakPtr<SSheet>& Live() { static TWeakPtr<SSheet> V; return V; }
+		void Construct(const FArguments& A)
+		{
+			bOverlay = A._bOverlay;
+			ChildSlot[SAssignNew(Body, SBox)];
+			Rebuild();
+		}
+		virtual bool SupportsKeyboardFocus() const override { return true; }
+		virtual FReply OnKeyDown(const FGeometry& Geo, const FKeyEvent& E) override { return XWC3Edict::OnKey(E); }
+		void Rebuild()
+		{
+			Body->SetContent(Step() == 0 ? MakeBrief() : MakeFull());
+		}
+	private:
+		bool bOverlay = true;
+		TSharedPtr<SBox> Body;
+
+		TSharedRef<SWidget> Dimmed(const TSharedRef<SWidget>& Inner) const
+		{
+			if (!bOverlay) { return Inner; }
+			return SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([]() { return FReply::Handled(); })[Fill(XWTheme::Dark)]]   // 背后压暗、点了不关
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Inner];
+		}
+
+		// 简版（规格第一屏）
+		TSharedRef<SWidget> MakeBrief()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FEdictDef* D = Def();
+			if (!D) { return SNullWidget::NullWidget; }
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(XWTheme::Fmt(TEXT("UI.Edict.TitleWith"), TEXT("Kind"), XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), TEXT("Name"), EdictName(*D)), false)];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 10.f)[Label(ReasonLine(), Sans(ESize::S), InkDim())];
+			if (D->Target != EEdictTarget::None)
+			{
+				const TCHAR* Key = D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget");
+				V->AddSlot().AutoHeight()[FieldRow(XWText::Get(Key), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), FSimpleDelegate::CreateStatic(&ShowTargetMenu))];
+			}
+			if (NeedsActor(*D))
+			{
+				const FObedienceVerdict Vd = Judge(Draft().Actor);
+				TSharedRef<SWidget> Val = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[ValueText(Draft().Actor.IsSet() ? PersonName(Draft().Actor) : XWText::Get(TEXT("UI.Edict.NoTarget")))]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 6.f, 0.f)[SNew(SLamp).Color(VerdictColor(Vd.Answer))]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(VerdictWord(Vd.Answer), Sans(ESize::S), InkDim())];
+				V->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldActor")), Val, XWText::Get(TEXT("UI.Edict.Swap")), FSimpleDelegate::CreateStatic(&ShowActorMenu))];
+			}
+			if (HasMoney(*D))
+			{
+				TSharedRef<SWidget> Val = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, InkCol())]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(Treasury()))), Sans(ESize::S), InkDim())];
+				V->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldAmount")), Val, FText::GetEmpty(), FSimpleDelegate())];
+			}
+			V->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldResult")), EstimateRows(InkCol(), InkDim()), FText::GetEmpty(), FSimpleDelegate())];
+			V->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Center)[IssueButtons(true)];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(UsesLine(), Sans(ESize::S), InkDim())];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 0.f)[Label(FText::FromString(Err()), Sans(ESize::S), RedDeep, true, 520.f)];
+			return Dimmed(Scroll(V, 620.f));
+		}
+
+		/** 下达 · 展开 · 取消（简版）；上一步 · 下达（第四屏） */
+		TSharedRef<SWidget> IssueButtons(bool bBrief)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FCommandResult R = CheckNow();
+			const bool bSealed = WillBeSealed();
+			const FText Why = R.bOk ? FText::GetEmpty() : FText::FromString(R.Text);
+			TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+			if (!bBrief) { H->AddSlot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(XWText::Get(TEXT("UI.Edict.Back"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 3; Refresh(); }))]; }
+			H->AddSlot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Main).Width(200.f).Text(XWText::Get(bSealed ? TEXT("UI.Edict.Force") : TEXT("UI.Edict.Issue"))).bEnabled(R.bOk).Why(Why).OnClicked(FSimpleDelegate::CreateStatic(&Issue))];
+			if (bBrief)
+			{
+				H->AddSlot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(XWText::Get(TEXT("UI.Edict.Expand"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 4; Refresh(); }))];
+				H->AddSlot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(XWText::Get(TEXT("UI.Edict.Cancel"))).OnClicked(FSimpleDelegate::CreateStatic(&Close))];
+			}
+			return H;
+		}
+
+		// 完整版：标题、步骤条、事由行 + 这一屏
+		TSharedRef<SWidget> MakeFull()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FEdictDef* D = Def();
+			const FText Title = D && Step() >= 3
+				? XWTheme::Fmt(TEXT("UI.Edict.TitleWith"), TEXT("Kind"), XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), TEXT("Name"), EdictName(*D))
+				: XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title"));
+			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox);
+			const TCHAR* Keys4[] = { TEXT("UI.Edict.Step1"), TEXT("UI.Edict.Step2"), TEXT("UI.Edict.Step3"), TEXT("UI.Edict.Step4") };
+			for (int32 I = 0; I < 4; ++I)
+			{
+				const int32 N = I + 1;
+				const FLinearColor Col = N == Step() ? (Secret() ? Silver() : Gold) : N < Step() ? Cream : Dim;
+				if (I > 0) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f)[Fill(Line2, 40.f, 1.f)]; }
+				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(Keys4[I]), Kai(ESize::L, N == Step()), Col)];
+			}
+			TSharedRef<SWidget> Screen = Step() == 1 ? GateScreen() : Step() == 2 ? KindScreen() : Step() == 3 ? WhoScreen() : IssueScreen();
+			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(1240.f).HeightOverride(bOverlay ? 760.f : 700.f)
+				[
+					SNew(SPanelC3).Kind(EPanel::Big).Padding(FMargin(34.f, 46.f, 34.f, 22.f))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(Title, false)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Steps]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 14.f)
+						[Label(FText::Format(FText::FromString(TEXT("{0} · {1}")), ReasonLine(), XWTheme::Fmt(TEXT("UI.Edict.Left"), TEXT("N"), XWText::Int(EdictsLeft()))), Sans(ESize::S), Dim)]
+						+ SVerticalBox::Slot().FillHeight(1.f)[Screen]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(Err()), Sans(ESize::S), Bad, true, 900.f)]
+					]
+				];
+			return Dimmed(Inner);
+		}
+
+		// ① 选择门类（八门圆托，悬停：这一门有哪些种 + 一句说明）
+		TSharedRef<SWidget> GateScreen()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			TSharedRef<SWrapBox> Wrap = SNew(SWrapBox).PreferredSize(1120.f).UseAllottedSize(false);
+			for (const FGateDef& G : Gates)
+			{
+				const FName Id(G.Id);
+				TArray<const FEdictKindDef*> Kinds;
+				KindsOfGate(Id, Kinds);
+				int32 NOpen = 0;
+				FText Lock;
+				for (const FEdictKindDef* K : Kinds) { if (KindOpen(*K)) { ++NOpen; } else if (Lock.IsEmpty() && !K->Unlock.IsNone()) { Lock = XWTheme::Fmt(TEXT("UI.Edict.PartNeed"), TEXT("Kind"), KindName(K->Id), TEXT("Inst"), InstName(K->Unlock)); } }
+				const bool bOn = NOpen > 0;
+				if (NOpen == 0 && Kinds.Num() > 0 && !Kinds[0]->Unlock.IsNone()) { Lock = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Kinds[0]->Unlock)); }
+				if (Kinds.Num() == 0 && Secret()) { continue; }   // 密令只画有密令手法的门
+				FString Names;
+				for (const FEdictKindDef* K : Kinds) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + KindName(K->Id).ToString(); }
+				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(250.f).Padding(8.f)
+					[
+						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
+						.OnClicked_Lambda([Id]() { Gate() = Id; Step() = 2; Err().Reset(); Refresh(); return FReply::Handled(); })
+						[
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+							[
+								SNew(SBox).WidthOverride(116.f).HeightOverride(116.f).RenderOpacity(bOn ? 1.f : 0.45f)
+								[
+									SNew(SOverlay)
+									+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
+									+ SOverlay::Slot().Padding(30.f)[SNew(SImage).Image(Image(G.Icon)).ColorAndOpacity(FSlateColor(Secret() ? Silver() : Cream))]
+								]
+							]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::XL, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Kinds"), TEXT("N"), XWText::Int(Kinds.Num())), Sans(ESize::S), Dim)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)[Label(Lock, Sans(ESize::XS), bOn ? Dim : Bad, true, 220.f)]
+						]
+					];
+				const FText Desc = XWText::Get(*(TEXT("EdictGates.") + Id.ToString() + TEXT(".Desc")));
+				const FText NamesT = FText::FromString(Names);
+				const FText Head = GateName(Id);
+				Wrap->AddSlot()[WithTip(Disc, [Head, NamesT, Desc](int32) { FTipContent C; C.Title = Head; C.Rows.Add(Label(NamesT, Sans(ESize::M), XWTheme::Text, true)); C.Flavor = Desc; return C; })];
+			}
+			return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[Wrap];
+		}
+
+		// ② 选择种类：卡直接列手法，按种分组（6-1 甲）
+		TSharedRef<SWidget> KindScreen()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			TArray<const FEdictKindDef*> Kinds;
+			KindsOfGate(Gate(), Kinds);
+			for (const FEdictKindDef* K : Kinds)
+			{
+				TArray<const FEdictDef*> Es;
+				EdictsOfKind(K->Id, Es);
+				const bool bKindOpen = KindOpen(*K);
+				TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(KindName(K->Id), Kai(ESize::XL, true), Secret() ? Silver() : Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Count"), TEXT("N"), XWText::Int(Es.Num())), Sans(ESize::S), Dim)];
+				if (!bKindOpen && !K->Unlock.IsNone()) { Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)), Sans(ESize::S), Bad)]; }
+				V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 6.f)[Head];
+				TSharedRef<SWrapBox> Row = SNew(SWrapBox).PreferredSize(1150.f).UseAllottedSize(false);
+				for (const FEdictDef* E : Es)
+				{
+					FText Why;
+					bool bOn = W && XWEdicts::IsUnlocked(*W, XWC3Court::YogCiv(), *E);
+					if (!bOn) { Why = !K->Unlock.IsNone() ? XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)) : XWText::Get(TEXT("UI.Edict.NoTarget")); }
+					const int32 Cool = W ? XWEdicts::GetCooldownLeft(*W, XWC3Court::YogCiv(), *E) : 0;
+					if (bOn && Cool > 0) { bOn = false; Why = XWTheme::Fmt(TEXT("UI.Edict.Cooldown"), TEXT("N"), XWText::Int(Cool)); }
+					if (bOn && (E->Id == GodWar || E->Id == ShubExpedition)) { bOn = false; Why = XWText::Get(TEXT("UI.Edict.Later19")); }   // 编队页是第 19 步
+					const FName Id = E->Id;
+					const FText Sub = !bOn ? Why : E->Gold > 0.f ? XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(E->Gold))) : FText::GetEmpty();
+					Row->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)
+					[
+						SNew(SBox).WidthOverride(214.f).HeightOverride(78.f)
+						[
+							SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
+							.OnClicked_Lambda([Id]() { Select(Id, false); Step() = 3; Refresh(); return FReply::Handled(); })
+							[
+								SNew(SOverlay)
+								+ SOverlay::Slot()[Fill(bOn ? Panel2 : OffFill)]
+								+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bOn ? (Secret() ? Silver() : Gold) : Line2, 3.f, 0.f)]
+								+ SOverlay::Slot().Padding(FMargin(16.f, 10.f, 10.f, 8.f))
+								[
+									SNew(SVerticalBox)
+									+ SVerticalBox::Slot().AutoHeight()[Label(EdictName(*E), Kai(ESize::L, true), bOn ? Cream : OffText)]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), bOn ? Dim : Bad, true, 186.f)]
+								]
+							]
+						]
+					];
+				}
+				V->AddSlot().AutoHeight()[Row];
+			}
+			return SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[V]]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 8.f, 0.f, 0.f)
+				[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(XWText::Get(TEXT("UI.Edict.Back"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 1; Refresh(); }))];
+		}
+
+		/** 顶上一排已选的签：门类 · 种类 · 手法 · 目标 */
+		TSharedRef<SWidget> Chips()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FEdictDef* D = Def();
+			TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+			auto Chip = [&H](const FText& T)
+			{
+				H->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[Fill(Panel2)]
+					+ SOverlay::Slot().Padding(FMargin(12.f, 4.f))[Label(T, Sans(ESize::S, true), Cream)]
+				];
+			};
+			if (!D) { return H; }
+			Chip(GateName(Gate()));
+			Chip(KindName(D->Kind));
+			Chip(EdictName(*D));
+			if (D->Target != EEdictTarget::None && TargetSet(*D)) { Chip(TargetText(*D)); }
+			return H;
+		}
+
+		// ③ 对象与承办人
+		TSharedRef<SWidget> WhoScreen()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			const FEdictDef* D = Def();
+			if (!W || !D) { return SNullWidget::NullWidget; }
+			TSharedRef<SHorizontalBox> Cols = SNew(SHorizontalBox);
+			if (D->Target != EEdictTarget::None)   // 目标：一行一个（去地图上点随第 10 步局内主界面）
+			{
+				TArray<FChoice> Cs;
+				TargetChoices(*D, Cs, 40);
+				TSharedRef<SVerticalBox> L = SNew(SVerticalBox);
+				for (const FChoice& Ch : Cs)
+				{
+					const bool bPicked = (Ch.Person.IsSet() && Ch.Person == Draft().Target) || (Ch.City.IsSet() && Ch.City == Draft().TargetCity) || (Ch.Civ.IsSet() && Ch.Civ == Draft().TargetCiv);
+					L->AddSlot().AutoHeight().Padding(0.f, 2.f)
+					[
+						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([Ch]() { SetTarget(Ch); Refresh(); return FReply::Handled(); })
+						[
+							SNew(SOverlay)
+							+ SOverlay::Slot()[Fill(bPicked ? RedTab : Panel2)]
+							+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bPicked ? Gold : Line2, 3.f, 0.f)]
+							+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bPicked ? GoldLight : Cream)]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::XS), Dim)]
+							]
+						]
+					];
+				}
+				Cols->AddSlot().FillWidth(0.42f).Padding(0.f, 0.f, 24.f, 0.f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
+				];
+			}
+			if (NeedsActor(*D))   // 承办人：按合适程度排，第一位挂「执事长推荐」
+			{
+				TArray<XWEdicts::FEdictCandidate> Cands;
+				XWEdicts::GetCandidates(*W, XWC3Court::YogCiv(), *D, Cands);
+				if (Cands.Num() > 12) { Cands.SetNum(12); }
+				TSharedRef<SVerticalBox> L = SNew(SVerticalBox);
+				for (int32 I = 0; I < Cands.Num(); ++I)
+				{
+					const XWEdicts::FEdictCandidate E = Cands[I];
+					const bool bPicked = E.Person == Draft().Actor;
+					const FObedienceVerdict Vd = Judge(E.Person);
+					TSharedRef<SHorizontalBox> Tags = SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth()[Label(OfficeName(E.Person), Sans(ESize::XS), Dim)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(E.Busy > 0 ? XWTheme::Fmt(TEXT("UI.Edict.Busy"), TEXT("N"), XWText::Int(E.Busy)) : XWText::Get(TEXT("UI.Edict.NotBusy")), Sans(ESize::XS), E.Busy > 0 ? Bad : Good)];
+					if (I == 0) { Tags->AddSlot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Recommended")), Sans(ESize::XS, true), Gold)]; }
+					L->AddSlot().AutoHeight().Padding(0.f, 2.f)
+					[
+						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([P = E.Person]() { Draft().Actor = P; Accept() = true; Err().Reset(); Refresh(); return FReply::Handled(); })
+						[
+							SNew(SOverlay).RenderOpacity(E.Busy > 0 ? 0.7f : 1.f)
+							+ SOverlay::Slot()[Fill(bPicked ? RedTab : Panel2)]
+							+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bPicked ? Gold : Line2, 3.f, 0.f)]
+							+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+								[
+									SNew(SVerticalBox)
+									+ SVerticalBox::Slot().AutoHeight()[Label(PersonName(E.Person), Kai(ESize::L, true), bPicked ? GoldLight : Cream)]
+									+ SVerticalBox::Slot().AutoHeight()[Tags]
+								]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)
+								[
+									SNew(SVerticalBox)
+									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[Bar(FMath::Clamp(E.Attr / 100.f, 0.f, 1.f), Gold, 120.f)]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[Bar(FMath::Clamp(E.Grace / 100.f, 0.f, 1.f), God, 120.f)]
+								]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f, 6.f, 0.f)[SNew(SLamp).Color(VerdictColor(Vd.Answer))]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(56.f)[Label(VerdictWord(Vd.Answer), Sans(ESize::S), Dim)]]
+							]
+						]
+					];
+				}
+				Cols->AddSlot().FillWidth(0.58f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldActor")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
+				];
+			}
+			// 更多条件：预算、期限、方式（做法：差事规划网第一段）
+			TSharedRef<SVerticalBox> MoreBox = SNew(SVerticalBox);
+			if (More())
+			{
+				if (HasMoney(*D)) { MoreBox->AddSlot().AutoHeight().Padding(0.f, 3.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f)[Label(XWText::Get(TEXT("UI.Edict.FieldBudget")), Sans(ESize::M), Dim)]] + SHorizontalBox::Slot().AutoWidth()[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, Cream)]]; }
+				if (NeedsActor(*D))
+				{
+					MoreBox->AddSlot().AutoHeight().Padding(0.f, 3.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f)[Label(XWText::Get(TEXT("UI.Edict.FieldDeadline")), Sans(ESize::M), Dim)]] + SHorizontalBox::Slot().AutoWidth()[Number([]() { return (float)Draft().Deadline; }, [](float X) { Draft().Deadline = FMath::RoundToInt(X); }, 1.f, Cream)]];
+					const FErrandPlanDef* Plan = D->PlanKind.IsNone() ? nullptr : XWErrandPlans::Find(D->PlanKind);
+					if (Plan && Plan->Nodes.Num() > 0)
+					{
+						TSharedRef<SHorizontalBox> Ms = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f)[Label(XWText::Get(TEXT("UI.Edict.FieldMethod")), Sans(ESize::M), Dim)]];
+						Ms->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[SNew(SButtonC3).Kind(Draft().Method.IsNone() ? EButton::Paper : EButton::PaperLine).Width(150.f).Text(XWText::Get(TEXT("UI.Edict.ByActor"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Draft().Method = NAME_None; Refresh(); }))];
+						for (const FErrandMethodDef& M : Plan->Nodes[0].Methods)
+						{
+							const FName MId = M.Id;
+							Ms->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[SNew(SButtonC3).Kind(Draft().Method == MId ? EButton::Paper : EButton::PaperLine).Width(130.f).Text(FText::FromString(M.DisplayName)).OnClicked(FSimpleDelegate::CreateLambda([MId]() { Draft().Method = MId; Refresh(); }))];
+						}
+						MoreBox->AddSlot().AutoHeight().Padding(0.f, 3.f)[Ms];
+					}
+				}
+			}
+			const bool bReady = TargetSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet());
+			FText Picked = FText::GetEmpty();
+			if (NeedsActor(*D) && Draft().Actor.IsSet()) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), PersonName(Draft().Actor)); }
+			else if (D->Target != EEdictTarget::None && TargetSet(*D)) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), TargetText(*D)); }
+			return SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Chips()]
+				+ SVerticalBox::Slot().FillHeight(1.f)[Cols]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)[MoreBox]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(XWText::Get(TEXT("UI.Edict.Back"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; Refresh(); }))]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(20.f, 0.f)[Label(Picked, Kai(ESize::L), Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(XWText::Get(TEXT("UI.Edict.More"))).OnClicked(FSimpleDelegate::CreateLambda([]() { More() = !More(); Refresh(); }))]
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Main).Width(220.f).Text(XWText::Get(TEXT("UI.Edict.Next"))).bEnabled(bReady).Why(XWText::Get(TEXT("UI.Edict.NoTarget"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 4; Err().Reset(); Refresh(); }))]
+				];
+		}
+
+		/** 第四屏右边的一块（P1 小） */
+		TSharedRef<SWidget> Block(const FText& Title, const TSharedRef<SWidget>& Content)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			return SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Label(Title, Kai(ESize::L, true), Secret() ? Silver() : Gold)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 10.f)[Content]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Fill(Line2, 0.f, 1.f)];
+		}
+
+		// ④ 下达：左一卷写好的敕令，右五块
+		TSharedRef<SWidget> IssueScreen()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			const FEdictDef* D = Def();
+			if (!W || !D) { return SNullWidget::NullWidget; }
+			auto Back = [](int32 To) { return FSimpleDelegate::CreateLambda([To]() { Step() = To; Refresh(); }); };
+			TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
+			Left->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), Kai(ESize::H3, true), InkCol())];
+			Left->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Sub"), TEXT("N"), XWText::Int(W->Court.CourtNo)), Sans(ESize::S), InkDim())];
+			Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldGate")), ValueText(FText::Format(FText::FromString(TEXT("{0} · {1} · {2}")), GateName(Gate()), KindName(D->Kind), EdictName(*D))), XWText::Get(TEXT("UI.Edict.Change")), Back(2))];
+			if (D->Target != EEdictTarget::None) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))]; }
+			if (NeedsActor(*D))
+			{
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldActor")), ValueText(PersonName(Draft().Actor)), XWText::Get(TEXT("UI.Edict.Swap")), Back(3))];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldDeadline")), ValueText(Draft().Deadline > 0 ? XWTheme::Fmt(TEXT("UI.Edict.Turns"), TEXT("N"), XWText::Int(Draft().Deadline)) : XWText::Get(TEXT("UI.Edict.ByActor")), false), XWText::Get(TEXT("UI.Edict.Change")), FSimpleDelegate::CreateLambda([]() { Step() = 3; More() = true; Refresh(); }))];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldMethod")), ValueText(Draft().Method.IsNone() ? XWText::Get(TEXT("UI.Edict.ByActor")) : FText::FromName(Draft().Method), false), XWText::Get(TEXT("UI.Edict.Change")), FSimpleDelegate::CreateLambda([]() { Step() = 3; More() = true; Refresh(); }))];
+			}
+			if (HasMoney(*D))
+			{
+				TSharedRef<SWidget> Val = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, InkCol())]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(Treasury()))), Sans(ESize::S), InkDim())];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldBudget")), Val, FText::GetEmpty(), FSimpleDelegate())];
+			}
+
+			// 右边五块
+			TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
+			Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Estimate")), EstimateRows(Cream, Dim))];
+			if (NeedsActor(*D) && Draft().Actor.IsSet())   // 承办人态度（开条件的写条件，旁边答应 / 不答应）
+			{
+				const FObedienceVerdict Vd = Judge(Draft().Actor);
+				TSharedRef<SVerticalBox> A = SNew(SVerticalBox);
+				A->AddSlot().AutoHeight()
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[SNew(SLamp).Color(VerdictColor(Vd.Answer))]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.AttitudeLine"), TEXT("Who"), PersonName(Draft().Actor), TEXT("Word"), VerdictWord(Vd.Answer)), Sans(ESize::M), Cream)]
+				];
+				if (!Vd.Text.IsEmpty() && Vd.Answer != EObedience::Obey) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Vd.Text), Sans(ESize::S), Dim, true, 400.f)]; }
+				if (Vd.Answer == EObedience::Bargain)
+				{
+					TArray<FBargainTerm> Terms;
+					FString Said;
+					XWObedience::MakeBargain(*W, Draft().Actor, Vd, Terms, Said);
+					if (!Said.IsEmpty()) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Said), Sans(ESize::S), XWTheme::Text, true, 400.f)]; }
+					A->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)[SNew(SButtonC3).Kind(Accept() ? EButton::Main : EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.Edict.AcceptTerms"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Accept() = true; Refresh(); }))]
+						+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(Accept() ? EButton::Second : EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.Edict.RejectTerms"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Accept() = false; Refresh(); }))]
+					];
+				}
+				Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Attitude")), A)];
+			}
+			{   // 圣印院
+				FEdictReviewResult R;
+				const bool bSealed = WillBeSealed(&R);
+				const bool bReviewed = !Secret() && !D->bSecret && XWEdicts::NeedsReview(*W, *D, Build());
+				if (Secret() || D->bSecret) { Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Review")), Label(XWText::Get(TEXT("UI.Edict.NoReview")), Sans(ESize::M), Silver()))]; }
+				else if (bReviewed)
+				{
+					const FText Who = R.Votes.Num() > 0 ? PersonName(R.Votes[0].Person) : FText::GetEmpty();
+					const FText Said1 = bSealed ? XWTheme::Fmt(TEXT("UI.Edict.ReviewFail"), TEXT("N"), XWText::Int(FMath::RoundToInt(XWParams::Get<FEdictParams>().ForceRespect))) : XWTheme::Fmt(TEXT("UI.Edict.ReviewPass"), TEXT("Who"), Who);
+					Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Review")), Label(Said1, Sans(ESize::M), bSealed ? Bad : Cream, true, 400.f))];
+				}
+			}
+			if (const FOracleCard* Card = XWOracles::GetCurrentCard(*W))   // 神谕：算不算完成手上的牌
+			{
+				const FOracleItemDef* Item = XWOracles::WouldCompleteEdict(*W, D->Id, XWEdicts::GetDetail(*W, *D, Build()));
+				const FText CardName = XWText::Get(*(TEXT("OracleArcana.") + Card->Arcana.ToString() + TEXT(".Name")));
+				const FText Said1 = Item
+					? XWTheme::Fmt(TEXT("UI.Edict.OracleDone"), TEXT("Card"), CardName, TEXT("Suit"), XWText::Get(*(TEXT("UI.Oracle.Suit.") + Item->Suit.ToString())), TEXT("Item"), FText::FromString(Item->DisplayName))
+					: XWText::Get(TEXT("UI.Edict.OracleNo"));
+				Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Oracle")), Label(Said1, Sans(ESize::M), Item ? GodLight : Dim, true, 400.f))];
+			}
+			Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Uses2")), Label(UsesLine(), Sans(ESize::M), Cream))];
+
+			return SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.f)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Scroll(Left, 600.f)]
+					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(30.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Right]]
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 8.f, 0.f, 0.f)[IssueButtons(false)];
+		}
+	};
+
+	void Refresh()
+	{
+		if (TSharedPtr<SSheet> S = SSheet::Live().Pin()) { S->Rebuild(); }
+	}
+
+	void Close()
+	{
+		Err().Reset();
+		if (Overlay())
+		{
+			Overlay() = false;
+			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+			SSheet::Live().Reset();
+		}
+		else if (SecretPage())   // 密令段：回到第一步，单子留在段里
+		{
+			Step() = 1; EdictId() = NAME_None; Draft() = FXWCommand();
+			Refresh();
+		}
+	}
+
+	void Open()
+	{
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
+		if (!Host.IsValid()) { return; }
+		if (Overlay()) { Host->Pop(SXWLayerHost::ELayer::Card); }
+		Overlay() = true;
+		TSharedRef<SSheet> S = SNew(SSheet).bOverlay(true);
+		SSheet::Live() = S;
+		Host->Push(SXWLayerHost::ELayer::Card, S);
+	}
+
+	/** 改：这一份里带敕令提议、能改的那一本（照准的提议拼草稿） */
+	int32 AmendableMemorial(int32 InThread, FXWCommand& Out)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FDocCase* C = W && InThread != INDEX_NONE ? XWDocs::FindCase(*W, InThread) : nullptr;
+		if (!C) { return INDEX_NONE; }
+		for (int32 M : C->Memorials)
+		{
+			FXWCommand P;
+			if (!XWMemorials::GetProposal(*W, M, EMemorialVerdict::Approve, P)) { continue; }
+			const FEdictDef* D = P.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(P.Id) : XWEdicts::FindByVerb(P.Verb);
+			if (!D) { continue; }
+			Out = P;
+			Out.Id = D->Id;
+			return M;
+		}
+		return INDEX_NONE;
+	}
+}
+
+namespace XWC3Edict
+{
+	using namespace XWC3EdictImpl;
+
+	void OpenFull()
+	{
+		Secret() = false; SecretPage() = false;
+		Step() = 1; EdictId() = NAME_None; Gate() = NAME_None; Draft() = FXWCommand();
+		Why() = EReason::Self; Thread() = INDEX_NONE; Err().Reset(); More() = false;
+		Open();
+	}
+
+	void OpenBrief(FName Id, const FXWCommand& InDraft, EReason Reason, int32 InThread)
+	{
+		Secret() = false; SecretPage() = false;
+		Draft() = InDraft;
+		Draft().Id = NAME_None;
+		Why() = Reason; Thread() = InThread; More() = false;
+		Select(Id, true);
+		Step() = 0;
+		Open();
+	}
+
+	bool CanAmend(int32 InThread, FText* OutWhy)
+	{
+		FXWCommand P;
+		if (AmendableMemorial(InThread, P) != INDEX_NONE) { return true; }
+		if (OutWhy) { *OutWhy = XWText::Get(TEXT("Command.EdictCannotAmend")); }
+		return false;
+	}
+
+	bool OpenAmend(int32 InThread, EReason Reason, FText* OutWhy)
+	{
+		FXWCommand P;
+		const int32 M = AmendableMemorial(InThread, P);
+		if (M == INDEX_NONE) { if (OutWhy) { *OutWhy = XWText::Get(TEXT("Command.EdictCannotAmend")); } return false; }
+		const FName Id = P.Id;
+		P.Verb = ECommandVerb::Num;
+		P.Amends = M;
+		P.Case = InThread;
+		P.bRescripted = false;
+		OpenBrief(Id, P, Reason, InThread);
+		return true;
+	}
+
+	TSharedRef<SWidget> MakeSecretPage(const TWeakPtr<SXWCourtShell>& Shell)
+	{
+		if (Overlay()) { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); } Overlay() = false; }
+		if (!SecretPage()) { Step() = 1; EdictId() = NAME_None; Gate() = NAME_None; Draft() = FXWCommand(); }
+		Secret() = true; SecretPage() = true;
+		Why() = EReason::Self; Thread() = INDEX_NONE; Err().Reset();
+		TSharedRef<SSheet> S = SNew(SSheet).bOverlay(false);
+		SSheet::Live() = S;
+		return SNew(SOverlay)
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 60.f, 120.f, 40.f))[S]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))[XWC3CourtHub::MakeSwitchStrip(Shell, FName(TEXT("Seg.SecretOrder")))];
+	}
+
+	bool IsOpen()
+	{
+		return Overlay() || (SecretPage() && SSheet::Live().IsValid());
+	}
+
+	FReply OnKey(const FKeyEvent& E)
+	{
+		if (!IsOpen()) { return FReply::Unhandled(); }
+		if (E.GetKey() == EKeys::Enter && (Step() == 0 || Step() == 4)) { if (CheckNow().bOk) { Issue(); } return FReply::Handled(); }
+		if (E.GetKey() == EKeys::Escape)
+		{
+			if (Step() == 0 || Step() == 1) { if (Overlay()) { Close(); return FReply::Handled(); } return FReply::Unhandled(); }   // 密令段第一步：外壳照常回入口
+			Step() -= 1; Err().Reset(); Refresh();
+			return FReply::Handled();
+		}
+		return FReply::Unhandled();
+	}
+
+	FName EdictOfOracleItem(const TArray<FString>& Done)
+	{
+		for (const FString& D : Done)
+		{
+			if (!D.StartsWith(TEXT("Edict:"))) { continue; }
+			FString Id = D.RightChop(6);
+			int32 At = INDEX_NONE;
+			if (Id.FindChar(TEXT('@'), At)) { Id.LeftInline(At); }
+			if (XWEdicts::Find(FName(*Id))) { return FName(*Id); }
+		}
+		return NAME_None;
+	}
+
+	void DevStep(int32 InStep)
+	{
+		if (!IsOpen()) { OpenFull(); }
+		if (InStep >= 3 && EdictId().IsNone())   // 没选手法：挑第一道能下的
+		{
+			const FXWWorld* W = XWC3Court::World();
+			for (const FEdictDef& D : XWEdicts::GetAll()) { if (W && Listed(D) && XWEdicts::IsUnlocked(*W, XWC3Court::YogCiv(), D) && D.Id != GodWar && D.Id != ShubExpedition) { Select(D.Id, false); break; } }
+		}
+		Step() = FMath::Clamp(InStep, 0, 4);
+		Refresh();
+	}
+
+	void DevGate(FName InGate)
+	{
+		if (!IsOpen()) { OpenFull(); }
+		Gate() = InGate; Step() = 2;
+		Refresh();
+	}
+
+	void DevPick(FName Id)
+	{
+		if (!IsOpen()) { OpenFull(); }
+		Select(Id, false);
+		Step() = 3;
+		const FEdictDef* D = Def();
+		if (D && D->Target != EEdictTarget::None && !TargetSet(*D))   // 截图用：目标先挑候选第一位
+		{
+			TArray<FChoice> Cs;
+			TargetChoices(*D, Cs, 1);
+			if (Cs.Num() > 0) { SetTarget(Cs[0]); }
+		}
+		Refresh();
+	}
+}

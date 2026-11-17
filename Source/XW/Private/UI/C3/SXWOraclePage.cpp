@@ -2,6 +2,8 @@
 
 #include "UI/C3/SXWOraclePage.h"
 
+#include "UI/C3/SXWEdictSheet.h"
+
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
@@ -360,11 +362,23 @@ namespace XWC3OracleImpl
 			Lines->AddSlot().AutoHeight()[Label(SuitName(F.Suit), Kai(ESize::L, true), Dim)];
 			Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.SuitOff")), Sans(ESize::S), Dim)];
 		}
+		const FName GoEdict = F.bLit && F.Item && Card.Status == EOracleCardStatus::Active ? XWC3Edict::EdictOfOracleItem(F.Item->Done) : FName();   // 去办（C3 第 6 步，规格-02 第八节）
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[SuitToken(F.Suit, F.bLit, false, 40.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Lines]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)
-			[SNew(SBox).Visibility(bDid ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Oracle.Done")), Kai(ESize::L, true), Gold)]];
+			[SNew(SBox).Visibility(bDid ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Oracle.Done")), Kai(ESize::L, true), Gold)]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)
+			[
+				SNew(SBox).Visibility(GoEdict.IsNone() ? EVisibility::Collapsed : EVisibility::Visible)
+				[
+					SNew(SButtonC3).Kind(EButton::Second).Width(110.f).Text(XWText::Get(TEXT("UI.Edict.GoDo"))).OnClicked(FSimpleDelegate::CreateLambda([GoEdict]()
+					{
+						if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+						XWC3Edict::OpenBrief(GoEdict, FXWCommand(), XWC3Edict::EReason::Oracle);
+					}))
+				]
+			];
 	}
 }
 

@@ -2217,3 +2217,20 @@ ModifierEffects.InheritRankDrop.Name,袭爵降等
 ModifierEffects.ImpeachLinePct.Name,弹劾的门槛
 ModifierEffects.GuiltByAssociation.Name,株连
 ModifierEffects.DivinityCondensePct.Name,凝聚神性
+# C3 第 6 步：谕令单八门（规格-06 E6；门名与一句说明）
+EdictGates.Gate.Policy.Name,国策
+EdictGates.Gate.Policy.Desc,立一条国策，或撤掉一条。
+EdictGates.Gate.Office.Name,任官
+EdictGates.Gate.Office.Desc,任免、赏罚、栽培与考绩。
+EdictGates.Gate.Treasury.Name,钱粮
+EdictGates.Gate.Treasury.Desc,从国库拨钱、采买。
+EdictGates.Gate.Rites.Name,礼仪与外交
+EdictGates.Gate.Rites.Desc,典礼、婚事、与别国往来。
+EdictGates.Gate.Military.Name,军务
+EdictGates.Gate.Military.Desc,出征、宣战、议和与圣战。
+EdictGates.Gate.Justice.Name,刑狱
+EdictGates.Gate.Justice.Desc,下狱、定罪与赦免。
+EdictGates.Gate.Works.Name,营造
+EdictGates.Gate.Works.Desc,营建与建城。
+EdictGates.Gate.Watch.Name,巡察与密谋
+EdictGates.Gate.Watch.Desc,巡察查人，或暗中行事。

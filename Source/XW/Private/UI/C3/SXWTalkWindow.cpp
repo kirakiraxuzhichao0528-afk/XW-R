@@ -2,6 +2,8 @@
 
 #include "UI/C3/SXWTalkWindow.h"
 
+#include "UI/C3/SXWEdictSheet.h"
+
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
@@ -306,9 +308,26 @@ namespace XWC3TalkImpl
 			M.Text = XWText::Get(*(TEXT("CaseActions.") + Def.Id.ToString() + TEXT(".Name")));
 			FString Why;
 			const bool bEdict = Def.Via == FName(TEXT("Edict"));
-			M.bEnabled = !bEdict && XWCases::CanHandle(*W, XWC3Court::YogCiv(), D->Case, Def.Id, &Why);
-			M.Note = bEdict ? XWText::Get(TEXT("UI.Docs.AmendLater")) : FText::FromString(Why);
 			const FName Act = Def.Id;
+			const int32 Thread = D->Case;
+			if (bEdict)   // 修改后批准、调查核实：开谕令单简版（C3 第 6 步）
+			{
+				FText EWhy;
+				const bool bAmend = Act == FName(TEXT("Act.Amend"));
+				M.bEnabled = Thread != INDEX_NONE && (bAmend ? XWC3Edict::CanAmend(Thread, &EWhy) : true);
+				if (Thread == INDEX_NONE) { EWhy = XWText::Get(TEXT("UI.Talk.NeedTopic")); }
+				M.Note = EWhy;
+				M.OnClicked = FSimpleDelegate::CreateLambda([Act, Thread, bAmend]()
+				{
+					if (bAmend) { XWC3Edict::OpenAmend(Thread, XWC3Edict::EReason::Council); return; }
+					FXWCommand Brief; Brief.Slot = Thread; Brief.Case = Thread;
+					XWC3Edict::OpenBrief(TEXT("InspectCase"), Brief, XWC3Edict::EReason::Council, Thread);
+				});
+				Items.Add(M);
+				continue;
+			}
+			M.bEnabled = XWCases::CanHandle(*W, XWC3Court::YogCiv(), D->Case, Def.Id, &Why);
+			M.Note = FText::FromString(Why);
 			M.OnClicked = FSimpleDelegate::CreateLambda([Act]() { XWC3Talk::Act(TEXT("Decide"), [Act](FXWCommand& C) { C.Ids = { Act }; }); });
 			Items.Add(M);
 		}

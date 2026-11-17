@@ -198,7 +198,6 @@ UI.Court.MapFlavor,俯瞰你的大地。
 UI.Court.BackToCourt,回到临世
 UI.Court.Edict,敕令
 UI.Court.EdictLeft,剩 {N}
-UI.Court.EdictLater,谕令单在第 6 步做
 UI.Court.Continue,继续
 UI.Court.NoReturn,过了这一段就回不来
 UI.Court.End,结束临世
@@ -350,7 +349,6 @@ UI.Docs.Small.Act.Draft,律典庭当场拟一组敕令
 UI.Docs.Small.Act.Ignore,临世结束照诉求走
 UI.Docs.Others,其他处理（{N}）  >
 UI.Docs.OthersBack,<  收起
-UI.Docs.AmendLater,第 6 步
 UI.Docs.EdictsOut,敕令 本次已用完
 UI.Docs.Spot,盖印处
 UI.Docs.ProposalNote,批准时同时下达 · 不占敕令
@@ -476,3 +474,83 @@ UI.Talk.KeySpaceDo,暂停
 UI.Talk.KeyDrag,拖祈愿进群
 UI.Talk.KeyDragDo,换议题
 UI.Board.Sec.Talk,群聊（第 5 步）
+# C3 第 6 步：谕令单（规格-06；功能字照第六节）
+UI.Edict.Title,敕令
+UI.Edict.TitleSecret,密令
+UI.Edict.TitleWith,{Kind} · {Name}
+UI.Edict.ReasonSelf,事由：吾神亲定
+UI.Edict.ReasonCase,事由：祈愿「{Name}」（{Who}）
+UI.Edict.ReasonCouncil,事由：议事会裁决
+UI.Edict.ReasonOracle,事由：神谕
+UI.Edict.Left,还剩 {N} 道
+UI.Edict.Sub,第 {N} 次临世 · 吾神亲定
+UI.Edict.Step1,1 选择门类
+UI.Edict.Step2,2 选择种类
+UI.Edict.Step3,3 对象与承办人
+UI.Edict.Step4,4 下达
+UI.Edict.Kinds,{N} 种
+UI.Edict.Count,{N} 道
+UI.Edict.NeedInst,需要：设立{Inst}
+UI.Edict.PartNeed,{Kind} 需要：设立{Inst}
+UI.Edict.Cooldown,冷却中，还剩 {N} 年
+UI.Edict.Later19,第 19 步
+UI.Edict.FieldGate,门类 · 种类
+UI.Edict.FieldTarget,目标
+UI.Edict.FieldCity,目标城市
+UI.Edict.FieldActor,承办人
+UI.Edict.FieldPeople,协办
+UI.Edict.FieldAmount,金额
+UI.Edict.FieldBudget,预算
+UI.Edict.FieldDeadline,期限
+UI.Edict.FieldMethod,方式
+UI.Edict.FieldResult,预计结果
+UI.Edict.ByActor,由承办人决定
+UI.Edict.Treasury,国库 {N}
+UI.Edict.Change,修改
+UI.Edict.Swap,更换
+UI.Edict.Add,添加
+UI.Edict.Issue,下达
+UI.Edict.Force,强行下达
+UI.Edict.Expand,展开
+UI.Edict.Cancel,取消
+UI.Edict.Back,上一步
+UI.Edict.Next,下一步：下达
+UI.Edict.Picked,已选：{Who}
+UI.Edict.Uses,占 1 道敕令（还剩 {N} 道）
+UI.Edict.NoUse,不占敕令
+UI.Edict.NoTarget,未选
+UI.Edict.Recommended,执事长推荐
+UI.Edict.Busy,在办差事 {N} 件
+UI.Edict.NotBusy,无在办差事
+UI.Edict.Obey,愿意
+UI.Edict.Bargain,有条件
+UI.Edict.Delay,拖延
+UI.Edict.Refuse,拒绝
+UI.Edict.Estimate,预计
+UI.Edict.Instant,立即生效
+UI.Edict.Turns,约 {N} 年
+UI.Edict.BudgetEnough,预算充足
+UI.Edict.BudgetTight,预算偏紧
+UI.Edict.BudgetShort,预算不足
+UI.Edict.Landing,{City} +{Amount}，国库 {A} → {B}
+UI.Edict.Approx,仅为估计。
+UI.Edict.Attitude,承办人态度
+UI.Edict.AttitudeLine,{Who}：{Word}。
+UI.Edict.AcceptTerms,答应条件
+UI.Edict.RejectTerms,不答应
+UI.Edict.Review,圣印院
+UI.Edict.ReviewPass,圣印院 主事 {Who}：不会封还。
+UI.Edict.ReviewFail,会封还。强行下达：本国人对吾神尊敬 −{N}
+UI.Edict.NoReview,不经圣印院
+UI.Edict.Oracle,神谕
+UI.Edict.OracleDone,完成神谕（{Card} · {Suit}：{Item}）
+UI.Edict.OracleNo,与本次神谕无关
+UI.Edict.Uses2,次数
+UI.Edict.Done,已下达
+UI.Edict.GoDo,去办
+UI.Edict.KeyIssue,下达
+UI.Edict.KeyEdit,左键「修改」
+UI.Edict.KeyEditDo,修改该栏
+UI.Edict.KeyEsc,取消
+UI.Board.Sec.Edict,谕令单（第 6 步）
+UI.Edict.More,更多条件
