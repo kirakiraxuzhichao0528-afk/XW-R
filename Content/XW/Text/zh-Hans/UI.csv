@@ -554,3 +554,18 @@ UI.Edict.KeyEditDo,修改该栏
 UI.Edict.KeyEsc,取消
 UI.Board.Sec.Edict,谕令单（第 6 步）
 UI.Edict.More,更多条件
+# C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）
+UI.OracleReveal.Title,恩赐
+UI.OracleReveal.DoneLine,完成：{Suit} · {Item}
+UI.OracleReveal.RespectTitle,尊敬
+UI.OracleReveal.Respect,本国人对吾神尊敬 +{N}
+UI.OracleReveal.DivinityTitle,神性
+UI.OracleReveal.Divinity,国库神性 +{N}
+UI.OracleReveal.Stored,存入 {City} 库
+UI.OracleReveal.None,无
+UI.OracleReveal.Vault,查看库藏
+UI.OracleReveal.VaultLater,第 13 步
+UI.OracleReveal.Close,关闭
+UI.OracleReveal.KeyClick,左键
+UI.OracleReveal.KeyClickDo,翻开
+UI.OracleReveal.KeyEnterDo,依次翻开

@@ -454,16 +454,17 @@ namespace
 	FXWDataTableRegistrar GOracleRewards(TEXT("OracleRewards"), [](TArray<FString>& OutErrors) { LoadRewards(OutErrors); });
 
 	/** 一件理性之叶（或稳定的）：凝固的理性从犹格池划走（守恒），进首都库；池子不够就不给 */
-	FName GiveLeaf(FXWWorld& World, FCityHandle Capital, FName DefId, EAppeasementTier Tier)
+	FName GiveLeaf(FXWWorld& World, FCityHandle Capital, FName DefId, EAppeasementTier Tier, FItemHandle& OutItem)
 	{
 		FItemInstance Item = XWAppeasement::MakeAtTier(DefId, Tier);
 		if (World.GetReasonPool().GetAvailable() < Item.StoredReason) { return NAME_None; }
 		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
-		return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital)).IsSet() ? DefId : NAME_None;
+		OutItem = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+		return OutItem.IsSet() ? DefId : NAME_None;
 	}
 
 	/** 消卡时从奖池抽一件进首都库（用户 11-12 定甲：神性照给，另抽一件）；给不出（池子不够、没有可抄的）就不给。返回给了什么 */
-	FName GiveReward(FXWWorld& World, FCivilizationHandle Civ)
+	FName GiveReward(FXWWorld& World, FCivilizationHandle Civ, FItemHandle& OutItem)
 	{
 		if (!RewardsLoaded()) { TArray<FString> E; LoadRewards(E); XWData::LogErrors(TEXT("OracleRewards"), E); }
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
@@ -480,20 +481,22 @@ namespace
 		if (Pick->Id == TEXT("Leaf"))
 		{
 			const TArray<FAppeasementKindDef>& Kinds = XWAppeasementKinds::GetAll();
-			return Kinds.Num() > 0 ? GiveLeaf(World, Capital, Kinds[Stream.RandRange(0, Kinds.Num() - 1)].Id, Tier) : NAME_None;
+			return Kinds.Num() > 0 ? GiveLeaf(World, Capital, Kinds[Stream.RandRange(0, Kinds.Num() - 1)].Id, Tier, OutItem) : NAME_None;
 		}
-		if (Pick->Id == TEXT("StableLeaf")) { return GiveLeaf(World, Capital, StableLeafId, Tier); }
-		if (Pick->Id == TEXT("Gear")) { return XWCrafting::MakeGift(World, Civ, Tier, Stream).IsSet() ? Pick->Id : NAME_None; }
+		if (Pick->Id == TEXT("StableLeaf")) { return GiveLeaf(World, Capital, StableLeafId, Tier, OutItem); }
+		if (Pick->Id == TEXT("Gear")) { OutItem = XWCrafting::MakeGift(World, Civ, Tier, Stream); return OutItem.IsSet() ? Pick->Id : NAME_None; }
 		if (Pick->Id == TEXT("SkillCopy"))
 		{
 			TArray<FName> Skills;
 			XWSkillResearch::GetCandidates(World, Civ, XWSkillResearch::GetResearchGrade(World, Civ), Skills);
-			return Skills.Num() > 0 && XWSkillResearch::MakeCopy(World, Capital, Skills[Stream.RandRange(0, Skills.Num() - 1)]).IsSet() ? Pick->Id : NAME_None;
+			if (Skills.Num() > 0) { OutItem = XWSkillResearch::MakeCopy(World, Capital, Skills[Stream.RandRange(0, Skills.Num() - 1)]); }
+			return OutItem.IsSet() ? Pick->Id : NAME_None;
 		}
 		FItemInstance Item;
 		Item.DefId = Pick->Id == TEXT("Reroll") ? RerollId : GrowthId;
 		if (Pick->Id == TEXT("Growth")) { Item.Subject = FName(GetAttributeId((EAttribute)Stream.RandRange(0, (int32)EAttribute::Num - 1))); }   // 哪一维抽到时定
-		return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital)).IsSet() ? Pick->Id : NAME_None;
+		OutItem = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+		return OutItem.IsSet() ? Pick->Id : NAME_None;
 	}
 
 	/** 恩赐（完成时当场发，用户 11-12 定甲）：尊敬 +、犹格送一份神性进国库（受一年的额度限制）、另从奖池抽一件进首都库 */
@@ -511,9 +514,10 @@ namespace
 				God->Divinity -= Given;
 				XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, Given, TEXT("OracleDone"));
 				XWDivinityFlow::NoteGiven(World, Yog, Given);
+				Card.GivenDivinity = Given;   // 只记下（揭晓卡、结算屏读，7-3 甲）
 			}
 		}
-		Card.Gift = GiveReward(World, Civ);   // 另从奖池抽一件（内容审核第 3 批）
+		Card.Gift = GiveReward(World, Civ, Card.GiftItem);   // 另从奖池抽一件（内容审核第 3 批）
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
 	}
 
@@ -822,6 +826,20 @@ bool WillBacklash(const FXWWorld& World)
 	return GetDispleasure(World) >= Params().DispleasureFull;
 }
 
+bool GetGrace(const FXWWorld& World, const FOracleCard& Card, FOracleSettlement& Out)
+{
+	(void)World;
+	if (Card.Status != EOracleCardStatus::Done) { return false; }
+	Out = FOracleSettlement();
+	Out.Card = &Card;
+	Out.bDone = true;
+	Out.Respect = Params().RespectDone;
+	Out.Divinity = Card.GivenDivinity;   // 牌上记的实数（7-3 甲；受一年额度限制，可能比参数少）
+	Out.Gift = Card.Gift;
+	Out.GiftItem = Card.GiftItem;
+	return true;
+}
+
 bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out)
 {
 	Out = FOracleSettlement();
@@ -829,27 +847,9 @@ bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out)
 	for (const FOracleCard& Card : World.Oracles.Cards) { if (Card.bSettled && Card.Court < World.Court.CourtNo) { Last = &Card; } }
 	if (!Last) { return false; }
 	const FOracleParams& P = Params();
+	if (GetGrace(World, *Last, Out)) { return true; }
 	Out.Card = Last;
-	Out.bDone = Last->Status == EOracleCardStatus::Done;
-	if (Out.bDone)
-	{
-		Out.Respect = P.RespectDone;
-		Out.Gift = Last->Gift;
-		// 神性：恩赐当场进国库、受一年额度限制，牌上不记数，照账上那一笔读（细账过了年限就读按年合计）
-		const FHolder Treasury = FHolder::Treasury(XWYogStart::FindYogCivilization(World));
-		const FName Reason(TEXT("OracleDone"));
-		bool bFound = false;
-		for (const FLedgerEntry& E : World.Holdings.Entries)
-		{
-			if (E.Reason == Reason && E.Yield == EYieldType::Divinity && E.To == Treasury && E.FirstTurn <= Last->DoneTurn && Last->DoneTurn <= E.LastTurn) { Out.Divinity += E.Amount; bFound = true; }
-		}
-		if (!bFound)
-		{
-			const int32 Year = Last->DoneTurn / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
-			for (const FLedgerYearSum& S : World.Holdings.Sums) { if (S.Reason == Reason && S.Yield == EYieldType::Divinity && S.Holder == Treasury && S.Year == Year) { Out.Divinity += S.In; } }
-		}
-	}
-	else
+	Out.bDone = false;
 	{
 		Out.Respect = -P.RespectExpired;
 		Out.DispleasureAdded = P.DispleasureExpired;

@@ -126,6 +126,9 @@ public:
 	/** 「下一个推荐」：镜头轮流对到推荐城址 */
 	void FocusNextCapitalSite();
 
+	/** 镜头移到一格（C3 年报一行左键，第 8 步） */
+	void FocusTileForUI(int32 Tile) { FocusCameraOnTile(Tile); }
+
 	/** 当作在选首都时点了这一格（开发命令验证用；同左键） */
 	void ClickCapitalTile(int32 Tile) { OnCapitalTileClicked(Tile); }
 

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/SXWOracleReveal.h"
 #include "UI/C3/XWTheme.h"
 
 #include "Core/XWText.h"
@@ -54,7 +55,9 @@ namespace XWC3Court
 		const FXWWorld* W = World();
 		if (!M || !W) { FCommandResult R; R.Code = TEXT("NoWorld"); return R; }
 		Command.Issuer = W->GetProtagonist();
-		return M->IssuePlayerCommand(Command, YogCiv());
+		const FCommandResult R = M->IssuePlayerCommand(Command, YogCiv());
+		XWC3OracleReveal::MaybeShow();   // 这一下完成了手上的神谕牌：下一帧弹恩赐揭晓（C3 第 7 步）
+		return R;
 	}
 
 	bool EnsureCourt()
@@ -184,5 +187,12 @@ namespace XWC3Court
 	{
 		UWorld* W = GWorld;
 		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->OpenStarChartForDev(); }
+	}
+
+	void FocusTile(int32 Tile)
+	{
+		UWorld* W = GWorld;
+		if (Tile == INDEX_NONE) { return; }
+		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->FocusTileForUI(Tile); }
 	}
 }

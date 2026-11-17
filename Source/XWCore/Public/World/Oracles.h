@@ -66,11 +66,14 @@ struct FOracleCard
 	/** 结算过没有；完成时当场发的恩赐（奖池抽到的那一件，没给出就空；结算时展示） */
 	bool bSettled = false;
 	FName Gift;
+	/** 完成时实际发了什么（只记不改结算，C3 第 7 步 7-3 甲）：进国库的神性实数、奖池那一件的句柄（没给出、不是道具就空） */
+	float GivenDivinity = 0.0f;
+	FItemHandle GiftItem;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleCard& C)
 	{
 		uint8 Status = (uint8)C.Status;
-		Ar << C.Arcana << C.Suits << C.Court << C.bSwapped << Status << C.DoneItem << C.DoneTurn << C.bSettled << C.Gift;
+		Ar << C.Arcana << C.Suits << C.Court << C.bSwapped << Status << C.DoneItem << C.DoneTurn << C.bSettled << C.Gift << C.GivenDivinity << C.GiftItem;
 		C.Status = (EOracleCardStatus)Status;
 		return Ar;
 	}
@@ -89,10 +92,11 @@ struct FOracleSettlement
 {
 	const FOracleCard* Card = nullptr;
 	bool bDone = false;
-	/** 完成：进国库的神性（照账上 OracleDone 那一笔）、尊敬 +、奖池那一件（没给出就空） */
+	/** 完成：进国库的神性（牌上记的实数）、尊敬 +、奖池那一件（种类，没给出就空；句柄，不是道具或没给出就空） */
 	float Divinity = 0.0f;
 	float Respect = 0.0f;
 	FName Gift;
+	FItemHandle GiftItem;
 	/** 没完成：尊敬 −（Respect 是负数）、犹格的不满这次涨了多少 */
 	float DispleasureAdded = 0.0f;
 	/** 没完成且不满已满：年末会反噬（首都减产一年） */
@@ -192,6 +196,8 @@ namespace XWOracles
 	XWCORE_API void OnSegmentDone(FXWWorld& World, FName Segment);
 	/** 上一张结算了的牌（这一次临世开时结算的那张）；没有返回 false（C3 第 2 步） */
 	XWCORE_API bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out);
+	/** 一张完成的牌的恩赐（只读，C3 第 7 步揭晓卡与第 2 步结算屏共用）：尊敬、神性实数、奖池那一件；没完成返回 false */
+	XWCORE_API bool GetGrace(const FXWWorld& World, const FOracleCard& Card, FOracleSettlement& Out);
 	/** 犹格对主角的不满：现在多少、满值 */
 	XWCORE_API float GetDispleasure(const FXWWorld& World);
 	XWCORE_API float GetDispleasureFull();

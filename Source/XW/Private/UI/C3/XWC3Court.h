@@ -47,4 +47,6 @@ namespace XWC3Court
 	FText NextStars(bool& bAnyEmpty);
 	/** 打开（旧的）星位图面板（第 18 步之前） */
 	void OpenStarChart();
+	/** 镜头移到一格（年报一行左键，C3 第 8 步） */
+	void FocusTile(int32 Tile);
 }

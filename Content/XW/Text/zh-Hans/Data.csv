@@ -2234,3 +2234,10 @@ EdictGates.Gate.Works.Name,营造
 EdictGates.Gate.Works.Desc,营建与建城。
 EdictGates.Gate.Watch.Name,巡察与密谋
 EdictGates.Gate.Watch.Desc,巡察查人，或暗中行事。
+# C3 第 7 步：神谕奖池六种的名字（揭晓卡第三张小牌）
+OracleRewards.Leaf.Name,理性之叶
+OracleRewards.Gear.Name,装备
+OracleRewards.SkillCopy.Name,术式图纸抄本
+OracleRewards.Reroll.Name,洗词条
+OracleRewards.StableLeaf.Name,不凋之叶
+OracleRewards.Growth.Name,生长之露
