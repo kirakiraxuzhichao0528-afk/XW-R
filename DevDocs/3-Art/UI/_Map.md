@@ -8,6 +8,7 @@
 flowchart LR
   UI_BargainCard["讨价还价卡<br/>UI.BargainCard"]
   UI_BattleBar["出手顺序条<br/>UI.BattleBar"]
+  UI_BattleView["观战<br/>UI.BattleView"]
   UI_CapitalPicker["选首都<br/>UI.CapitalPicker"]
   UI_CharacterMaker["角色工坊<br/>UI.CharacterMaker"]
   UI_CityPanel["城市面板<br/>UI.CityPanel"]
@@ -50,6 +51,8 @@ flowchart LR
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
   UI_Workshop["工坊<br/>UI.Workshop"]
   UI_YearReport["年报<br/>UI.YearReport"]
+  UI_BattleView --> UI_LogPanel
+  UI_BattleView --> UI_DiploPanel
   UI_CourtShell --> UI_StarChart
   UI_CourtShell --> UI_OraclePage
   UI_CourtShell --> UI_MemorialsPage
