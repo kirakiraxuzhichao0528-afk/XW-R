@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWDiplomacyPage.h"
 
+#include "UI/C3/SXWChroniclePanel.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -818,18 +819,25 @@ namespace XWC3DiploImpl
 		}
 		Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(SFold).Title(XWText::Get(TEXT("UI.Diplo.Allies"))).bOpen(false)
 			.Summary(Summary({ XWText::Get(bAnyAlly ? TEXT("UI.Diplo.AlliesIn") : TEXT("UI.Diplo.AlliesNone")) }))[Al]];
-		// D16 这场仗的编年史（第 16 步接上）
+		// D16 这场仗的编年史：条数与编年史「战事 · 只看这两国」一致（本国可知的、两国之间的战事条目）
 		int32 Count = 0;
 		if (Wd)
 		{
 			for (const FChronicleEntry& E : Wd->GetChronicle().GetEntries())
 			{
 				const bool bPair = (E.Civ == K.A && E.OtherCiv == K.B) || (E.Civ == K.B && E.OtherCiv == K.A);
-				if (bPair && (!R || E.Turn >= R->StartTurn)) { ++Count; }
+				if (bPair && XWChronicle::IsWar(E.Kind) && XWChronicle::IsVisibleTo(E, Me())) { ++Count; }
 			}
 		}
-		Right->AddSlot().AutoHeight()[SNew(SFold).Title(XWText::Get(TEXT("UI.Diplo.WarChronicle"))).bOpen(false)
-			.Summary(Summary({ Fmt(TEXT("UI.Diplo.Entries"), TEXT("N"), XWText::Int(Count)) }))[TextV(XWText::Get(TEXT("UI.Diplo.ChronicleLater")), Dim)]];
+		XWC3Chronicle::FFocus Pair; Pair.CivA = K.A; Pair.CivB = K.B;
+		Right->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Diplo.WarChronicle")), Kai(ESize::B, true), Cream)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
+			[SNew(SLink).Text(Fmt(TEXT("UI.Diplo.OpenChronicle"), TEXT("N"), XWText::Int(Count))).Font(Sans(ESize::M))
+				.OnClicked(FSimpleDelegate::CreateLambda([Pair]() { XWC3Chronicle::Open(XWC3Chronicle::EFilter::War, Pair); }))]
+		];
 		return Right;
 	}
 
@@ -1005,7 +1013,8 @@ namespace XWC3Diplomacy
 		const int32 Tile = Cap ? Cap->CenterTile : INDEX_NONE;
 		Loc.OnClicked = FSimpleDelegate::CreateLambda([Tile]() { XWC3Court::FocusTile(Tile); });
 		Items.Add(Loc);
-		FMenuItem Chr; Chr.Icon = TEXT("listen"); Chr.Text = XWText::Get(TEXT("UI.Diplo.MenuChronicle")); Chr.bEnabled = false; Chr.Note = XWText::Get(TEXT("UI.Diplo.ChronicleLaterShort"));
+		FMenuItem Chr; Chr.Icon = TEXT("listen"); Chr.Text = XWText::Get(TEXT("UI.Diplo.MenuChronicle"));
+		Chr.OnClicked = FSimpleDelegate::CreateLambda([Civ]() { XWC3Chronicle::FFocus F; F.CivA = Civ; XWC3Chronicle::Open(XWC3Chronicle::EFilter::All, F); });
 		Items.Add(Chr);
 		return ContextMenu(Label(Head, Kai(ESize::S, true), Cream), Items);
 	}

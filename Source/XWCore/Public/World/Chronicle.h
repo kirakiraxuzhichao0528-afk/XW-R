@@ -268,6 +268,18 @@ namespace XWChronicle
 	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）
 	 */
 	XWCORE_API FString Describe(const FChronicleEntry& Entry);
+
+	/** 一句拆成几段（C3 第 16 步编年史页：国名做成链接）：Slot = None 平字，Civ / Subject / Other 是那个占位符填的名字 */
+	enum class EPartSlot : uint8 { None, Civ, Subject, Other };
+	struct FPart
+	{
+		FString Text;
+		EPartSlot Slot = EPartSlot::None;
+	};
+	/** 同 Describe，bPlain = 没有按个数的专句时先找去数的句子 `ChronicleText.<种类 Id>.Plain`（数挪进悬停，U11；没有就用原句） */
+	XWCORE_API void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out);
+	/** 算不算「战事」（编年史的筛选、外交「这场仗的编年史」）：宣战 · 议和 · 城易主 · 摧毁城 · 守住城 · 文明覆灭 · 被迫让步（同旧战报） */
+	XWCORE_API bool IsWar(EChronicleKind Kind);
 	/** 记录里的英文 Id（身份、传教打断原因…）的显示名：查文字表 `Chronicle.Id.<Id>`，`<原因>.Kept` 加「进度保留」；表里没有的照原样（日语版 T-1d / T-4e） */
 	XWCORE_API FString DescribeId(FName Id);
 

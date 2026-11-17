@@ -296,6 +296,50 @@ FString Describe(const FChronicleEntry& Entry)
 	return Text;
 }
 
+void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out)
+{
+	Out.Reset();
+	const FString Plain = TextKey(Entry.Kind) + TEXT(".Plain");
+	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
+	const FString Base = TextKey(Entry.Kind);
+	// 按个数的专句（.0 一件也没有之类）本来就不带数，先用它；再找去数的句子；再用原句
+	FString Text = XWText::Has(*ByCount) ? XWText::Str(*ByCount) : bPlain && XWText::Has(*Plain) ? XWText::Str(*Plain) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
+	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
+	// 除了三个能做链接的占位符，其余照 Describe 先填好
+	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
+	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
+	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
+	Text.ReplaceInline(TEXT("{Count}"), *FString::FromInt(Entry.Count));
+	Text.ReplaceInline(TEXT("{Id}"), *DescribeId(Entry.Id));
+	Text.ReplaceInline(TEXT("{Rank}"), *RankName(Entry.Count));
+	Text.ReplaceInline(TEXT("{Era}"), *EraName(Entry.Count));
+	Text.ReplaceInline(TEXT("{OldEra}"), *EraName(FMath::RoundToInt(Entry.Amount)));
+	Text.ReplaceInline(TEXT("{Killer}"), Entry.OtherName.IsEmpty() ? TEXT("") : *XWText::Fmt(TEXT("Chronicle.Killer"), TEXT("Killer"), FText::FromString(Entry.OtherName)));
+	static const TCHAR* Names[] = { TEXT("{Civ}"), TEXT("{Subject}"), TEXT("{Other}") };
+	int32 From = 0;
+	while (From < Text.Len())
+	{
+		int32 Best = INDEX_NONE, Which = 0;
+		for (int32 i = 0; i < 3; ++i)
+		{
+			const int32 At = Text.Find(Names[i], ESearchCase::CaseSensitive, ESearchDir::FromStart, From);
+			if (At != INDEX_NONE && (Best == INDEX_NONE || At < Best)) { Best = At; Which = i; }
+		}
+		if (Best == INDEX_NONE) { Out.Add({ Text.Mid(From), EPartSlot::None }); break; }
+		if (Best > From) { Out.Add({ Text.Mid(From, Best - From), EPartSlot::None }); }
+		const FString& Name = Which == 0 ? Entry.CivName : Which == 1 ? Entry.SubjectName : Entry.OtherName;
+		if (!Name.IsEmpty()) { Out.Add({ Name, (EPartSlot)(Which + 1) }); }
+		From = Best + FCString::Strlen(Names[Which]);
+	}
+}
+
+bool IsWar(EChronicleKind Kind)
+{
+	return Kind == EChronicleKind::WarDeclared || Kind == EChronicleKind::PeaceMade || Kind == EChronicleKind::CityCaptured
+		|| Kind == EChronicleKind::CityRazed || Kind == EChronicleKind::CityHeld || Kind == EChronicleKind::CivilizationFell
+		|| Kind == EChronicleKind::GoalYielded;
+}
+
 const FKindInfo& GetKindInfo(EChronicleKind Kind)
 {
 	if (!KindsLoaded())

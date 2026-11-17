@@ -2,7 +2,9 @@
 
 #include "UI/C3/SXWHud.h"
 
+#include "UI/C3/SXWChroniclePanel.h"
 #include "UI/C3/SXWCourtDialogs.h"
+#include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWOraclePage.h"
@@ -568,6 +570,8 @@ namespace XWC3Hud
 		Forced() = Mode;
 		if (!NavHandlers().Contains(TEXT("Report"))) { SetNavHandler(TEXT("Report"), FSimpleDelegate::CreateLambda([]() { XWC3YearReport::Open(); })); }
 		if (!NavHandlers().Contains(TEXT("Stars"))) { SetNavHandler(TEXT("Stars"), FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart)); }   // 第 18 步前开旧的星位图
+		if (!NavHandlers().Contains(TEXT("Diplomacy"))) { SetNavHandler(TEXT("Diplomacy"), FSimpleDelegate::CreateLambda([]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, FCivilizationHandle()); })); }   // 第 17 步
+		if (!NavHandlers().Contains(TEXT("Chronicle"))) { SetNavHandler(TEXT("Chronicle"), FSimpleDelegate::CreateLambda([]() { XWC3Chronicle::Open(); })); }   // 第 16 步
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid()) { return; }
 		if (!Root().IsValid())

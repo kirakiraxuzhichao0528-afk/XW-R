@@ -159,8 +159,7 @@ UI.Diplo.Call,召集
 UI.Diplo.CallLine,{Civ} 召集 · {Year}
 UI.Diplo.WarChronicle,这场仗的编年史
 UI.Diplo.Entries,{N} 条
-UI.Diplo.ChronicleLater,编年史面板在第 16 步接上。
-UI.Diplo.ChronicleLaterShort,第 16 步接上
+UI.Diplo.OpenChronicle,{N} 条 ›
 UI.Diplo.MenuView,查看国家
 UI.Diplo.MenuCapital,在地图上显示首都
 UI.Diplo.MenuChronicle,编年史
