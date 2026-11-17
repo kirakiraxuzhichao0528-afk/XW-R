@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWChroniclePanel.h"
 
+#include "UI/C3/SXWBattleView.h"
 #include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWYearReport.h"
@@ -202,6 +203,15 @@ namespace XWC3ChronImpl
 		return C;
 	}
 
+	/** 战事一条：这一年两国交过手、观战记录还在，就挂「观战 ›」（第 19 步） */
+	TSharedRef<SWidget> WatchW(const FChronicleEntry& E)
+	{
+		if (!XWChronicle::IsWar(E.Kind) || !E.Civ.IsSet() || !E.OtherCiv.IsSet() || !XWC3Battle::HasPair(E.Civ, E.OtherCiv, E.Turn)) { return SNullWidget::NullWidget; }
+		const FCivilizationHandle A = E.Civ, B = E.OtherCiv;
+		const int32 Turn = E.Turn;
+		return SNew(SLink).Text(XWText::Get(TEXT("UI.Chronicle.Watch"))).Font(Sans(ESize::S)).OnClicked(FSimpleDelegate::CreateLambda([A, B, Turn]() { XWC3Battle::OpenPair(A, B, Turn); }));
+	}
+
 	TSharedRef<SWidget> RowW(const FRow& R)
 	{
 		TSharedRef<SWidget> Icon = SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(IconOf(R))).ColorAndOpacity(FSlateColor(Dim))];
@@ -226,6 +236,7 @@ namespace XWC3ChronImpl
 		TSharedRef<SWidget> Body = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Icon]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[SentenceW(*E)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[WatchW(*E)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[DiamondW(R.Importance)];
 		return WithTip(SNew(SBox).Padding(FMargin(10.f, 6.f))[Body], [E](int32) { return EntryTip(*E); });
 	}

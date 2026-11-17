@@ -78,6 +78,10 @@ namespace XWBattle
 	/** 轮到一个人时替他行动的登记方（心气崩溃的人，第一版落地 L7b）：做了返回 true，算他行动过；战斗不回头调登记方 */
 	using FAutoAct = bool (*)(FXWWorld& World, FPersonHandle Person);
 	XWCORE_API void AddAutoAct(FAutoAct Act);
+
+	/** 每轮排好出手队列之后、推进之前叫（C3 第 19 步观战记录）：只许读 */
+	using FRoundListener = void (*)(const FXWWorld& World);
+	XWCORE_API void AddRoundListener(FRoundListener Listener);
 }
 
 /** 在 .cpp 里用：`static FXWBattleAutoActRegistrar GAct(&Act);` */

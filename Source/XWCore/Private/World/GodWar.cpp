@@ -218,6 +218,46 @@ EGodWarResult Check(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle G
 	return EGodWarResult::Ok;
 }
 
+float GetBlood(const FXWWorld& World, FGodHandle God)
+{
+	if (!God.IsSet())
+	{
+		const FMonsterDef* D = XWMonsters::Find(TEXT("Monster.Outer.Shub"));
+		return D ? D->Blood : 0.0f;
+	}
+	return BloodOf(World, God);
+}
+
+EGodWarResult CheckMember(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, bool bShub)
+{
+	const FPerson* X = World.GetEntities().FindPerson(Person);
+	const bool bAdam = bShub && Person == World.Adam;   // 远征：亚当可能入了别的国，照样能去
+	if (!X || X->IsMonster() || (!bAdam && X->Civilization != Civ) || !X->IsStanding()) { return EGodWarResult::BadMember; }
+	if (X->bProtagonist && X->bSkillsSealed) { return EGodWarResult::Sealed; }
+	if (!World.GetMovementParamsFor(Person).bFlying) { return EGodWarResult::CannotFly; }
+	return EGodWarResult::Ok;
+}
+
+float GetTeamBlood(const FXWWorld& World, const TArray<FPersonHandle>& Team)
+{
+	float Sum = 0.0f;
+	for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { Sum += X->GetHeldDivinity(); } }
+	return Sum;
+}
+
+int32 GetLandedTurn(const FXWWorld& World, FGodHandle God)
+{
+	const FGod* G = World.GetGods().Find(God);
+	if (!G) { return INDEX_NONE; }
+	const TArray<FChronicleEntry>& All = World.GetChronicle().GetEntries();
+	for (int32 I = All.Num() - 1; I >= 0; --I)
+	{
+		const FChronicleEntry& E = All[I];
+		if ((E.Kind == EChronicleKind::OuterLanded || E.Kind == EChronicleKind::OldOneDescended) && E.SubjectName == G->Name) { return E.Turn; }
+	}
+	return INDEX_NONE;
+}
+
 EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& Team)
 {
 	const FExpeditionParams& E = XWParams::Get<FExpeditionParams>();

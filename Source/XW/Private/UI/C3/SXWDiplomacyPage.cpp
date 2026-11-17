@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWDiplomacyPage.h"
 
+#include "UI/C3/SXWBattleView.h"
 #include "UI/C3/SXWChroniclePanel.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
@@ -837,6 +838,9 @@ namespace XWC3DiploImpl
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
 			[SNew(SLink).Text(Fmt(TEXT("UI.Diplo.OpenChronicle"), TEXT("N"), XWText::Int(Count))).Font(Sans(ESize::M))
 				.OnClicked(FSimpleDelegate::CreateLambda([Pair]() { XWC3Chronicle::Open(XWC3Chronicle::EFilter::War, Pair); }))]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)   // 第 19 步：这一年两国交过手才有
+			[SNew(SBox).Visibility(XWC3Battle::HasPair(K.A, K.B) ? EVisibility::Visible : EVisibility::Collapsed)
+				[SNew(SLink).Text(XWText::Get(TEXT("UI.Diplo.WatchBattle"))).Font(Sans(ESize::M)).OnClicked(FSimpleDelegate::CreateLambda([A = K.A, B = K.B]() { XWC3Battle::OpenPair(A, B); }))]]
 		];
 		return Right;
 	}

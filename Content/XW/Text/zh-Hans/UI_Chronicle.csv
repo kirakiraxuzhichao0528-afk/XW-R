@@ -52,3 +52,4 @@ ChronicleText.ShubSlain.Plain,第 {Turn} 年，{Subject}带人穿过门，在星
 ChronicleText.ShubExpeditionLost.Plain,第 {Turn} 年，{Subject}带人穿过门去找莎布·尼古拉丝，没有一个人回来。
 ChronicleText.Preached.Plain,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来一些人。
 ChronicleText.Cherished.Plain,第 {Turn} 年，「{Civ}」的{Subject}死了，许多人为之伤心。
+UI.Chronicle.Watch,观战 ›

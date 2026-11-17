@@ -183,6 +183,8 @@ namespace XWEvents
 	XWCORE_API void AddListener(FEventListener Listener);
 	XWCORE_API void AddSignalListener(FSignalListener Listener);
 	XWCORE_API void AddDeathListener(FDeathListener Listener);
+	/** 逐条听（C3 第 19 步观战记录）：`Note` 一进来、补好回合之后就叫，挨打合并进旧条目的也叫；只许读，不许改世界 */
+	XWCORE_API void AddRawListener(FEventListener Listener);
 
 	/**
 	 * 一个人死了（`FXWWorld::KillPerson` 在移除之前叫）：只转给听的人，不进事件列表 —— 观察层、规则看到的东西不变。

@@ -4,6 +4,7 @@
 
 #include "UI/C3/SXWCourtHub.h"
 #include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWGodWarTeam.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -216,6 +217,7 @@ namespace XWC3EdictImpl
 		const FEdictDef* D = Def();
 		const FXWWorld* W = XWC3Court::World();
 		if (!bKeepDraft) { Draft() = FXWCommand(); }
+		if (!bKeepDraft && XWC3GodWar::IsTeamEdict(Id)) { XWC3GodWar::InitDraft(Draft(), Id, false); }   // 第 19 步：神战先选一位神、远征先放化身与亚当
 		if (D && W && NeedsActor(*D) && !Draft().Actor.IsSet())
 		{
 			TArray<XWEdicts::FEdictCandidate> Cands;
@@ -671,9 +673,10 @@ namespace XWC3EdictImpl
 					if (!bOn) { Why = !K->Unlock.IsNone() ? XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)) : XWText::Get(TEXT("UI.Edict.NoTarget")); }
 					const int32 Cool = W ? XWEdicts::GetCooldownLeft(*W, XWC3Court::YogCiv(), *E) : 0;
 					if (bOn && Cool > 0) { bOn = false; Why = XWTheme::Fmt(TEXT("UI.Edict.Cooldown"), TEXT("N"), XWText::Int(Cool)); }
-					if (bOn && (E->Id == GodWar || E->Id == ShubExpedition)) { bOn = false; Why = XWText::Get(TEXT("UI.Edict.Later19")); }   // 编队页是第 19 步
+					FText TeamSub;   // 神战、远征（第 19 步）：卡上写地上的神几位 / 花多少国库神性，前提不满足灰着写「需要：……」
+					if (bOn && XWC3GodWar::IsTeamEdict(E->Id)) { bOn = XWC3GodWar::CardState(E->Id, TeamSub); Why = TeamSub; }
 					const FName Id = E->Id;
-					const FText Sub = !bOn ? Why : E->Gold > 0.f ? XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(E->Gold))) : FText::GetEmpty();
+					const FText Sub = !bOn ? Why : !TeamSub.IsEmpty() ? TeamSub : E->Gold > 0.f ? XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(E->Gold))) : FText::GetEmpty();
 					Row->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)
 					[
 						SNew(SBox).WidthOverride(214.f).HeightOverride(78.f)
@@ -734,6 +737,11 @@ namespace XWC3EdictImpl
 			const FXWWorld* W = XWC3Court::World();
 			const FEdictDef* D = Def();
 			if (!W || !D) { return SNullWidget::NullWidget; }
+			if (XWC3GodWar::IsTeamEdict(D->Id))   // 第 19 步：神战、远征的第三步是对象与编队
+			{
+				return XWC3GodWar::TeamScreen(Draft(), D->Id, FSimpleDelegate::CreateStatic(&Refresh),
+					FSimpleDelegate::CreateLambda([]() { Step() = 2; Refresh(); }), FSimpleDelegate::CreateLambda([]() { Step() = 4; Err().Reset(); Refresh(); }));
+			}
 			TSharedRef<SHorizontalBox> Cols = SNew(SHorizontalBox);
 			if (D->Target != EEdictTarget::None)   // 目标：一行一个（去地图上点随第 10 步局内主界面）
 			{
@@ -880,14 +888,22 @@ namespace XWC3EdictImpl
 			Left->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), Kai(ESize::H3, true), InkCol())];
 			Left->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Sub"), TEXT("N"), XWText::Int(W->Court.CourtNo)), Sans(ESize::S), InkDim())];
 			Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldGate")), ValueText(FText::Format(FText::FromString(TEXT("{0} · {1} · {2}")), GateName(Gate()), KindName(D->Kind), EdictName(*D))), XWText::Get(TEXT("UI.Edict.Change")), Back(2))];
-			if (D->Target != EEdictTarget::None) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))]; }
-			if (NeedsActor(*D))
+			const bool bTeam = XWC3GodWar::IsTeamEdict(D->Id);
+			if (bTeam)   // 第 19 步：目标 · 编队 · 期限 · 花费
+			{
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldTarget")), ValueText(XWC3GodWar::TargetValue(Draft(), D->Id)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.GodWar.FieldTeam")), ValueText(XWC3GodWar::TeamValue(Draft())), XWText::Get(TEXT("UI.Edict.Change")), Back(3))];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldDeadline")), ValueText(XWC3GodWar::TermValue(), false), FText::GetEmpty(), FSimpleDelegate())];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.GodWar.FieldCost")), ValueText(XWC3GodWar::CostValue(D->Id), false), FText::GetEmpty(), FSimpleDelegate())];
+			}
+			if (!bTeam && D->Target != EEdictTarget::None) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))]; }
+			if (!bTeam && NeedsActor(*D))
 			{
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldActor")), ValueText(PersonName(Draft().Actor)), XWText::Get(TEXT("UI.Edict.Swap")), Back(3))];
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldDeadline")), ValueText(Draft().Deadline > 0 ? XWTheme::Fmt(TEXT("UI.Edict.Turns"), TEXT("N"), XWText::Int(Draft().Deadline)) : XWText::Get(TEXT("UI.Edict.ByActor")), false), XWText::Get(TEXT("UI.Edict.Change")), FSimpleDelegate::CreateLambda([]() { Step() = 3; More() = true; Refresh(); }))];
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldMethod")), ValueText(Draft().Method.IsNone() ? XWText::Get(TEXT("UI.Edict.ByActor")) : FText::FromName(Draft().Method), false), XWText::Get(TEXT("UI.Edict.Change")), FSimpleDelegate::CreateLambda([]() { Step() = 3; More() = true; Refresh(); }))];
 			}
-			if (HasMoney(*D))
+			if (!bTeam && HasMoney(*D))
 			{
 				TSharedRef<SWidget> Val = SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, InkCol())]
@@ -897,7 +913,13 @@ namespace XWC3EdictImpl
 
 			// 右边五块
 			TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
-			Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Estimate")), EstimateRows(Cream, Dim))];
+			if (bTeam)   // 第 19 步：预计（形势一词）· 击败之后 · 未能击败
+			{
+				Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Estimate")), XWC3GodWar::Forecast(Draft(), D->Id))];
+				Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.GodWar.IfWin")), XWC3GodWar::IfWin(Draft(), D->Id))];
+				Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.GodWar.IfLose")), XWC3GodWar::IfLose(Draft(), D->Id))];
+			}
+			else { Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Estimate")), EstimateRows(Cream, Dim))]; }
 			if (NeedsActor(*D) && Draft().Actor.IsSet())   // 承办人态度（开条件的写条件，旁边答应 / 不答应）
 			{
 				const FObedienceVerdict Vd = Judge(Draft().Actor);
@@ -1115,6 +1137,16 @@ namespace XWC3Edict
 	{
 		if (!IsOpen()) { OpenFull(); }
 		Gate() = InGate; Step() = 2;
+		Refresh();
+	}
+
+	void DevGodWar(const FString& God, bool bSend)
+	{
+		if (!IsOpen()) { OpenFull(); }
+		Select(GodWar, false);
+		XWC3GodWar::PickGod(Draft(), God);
+		if (bSend) { XWC3GodWar::InitDraft(Draft(), GodWar, true); }
+		Step() = bSend ? 4 : 3;
 		Refresh();
 	}
 

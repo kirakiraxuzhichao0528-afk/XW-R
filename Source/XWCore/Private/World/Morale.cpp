@@ -307,6 +307,12 @@ EMoraleBreak GetBreak(const FXWWorld& World, FPersonHandle Person)
 	return S ? S->Kind : EMoraleBreak::None;
 }
 
+bool IsInspired(const FXWWorld& World, FPersonHandle Person)
+{
+	const int32* Until = World.Morale.Inspired.Find(Person);
+	return Until && *Until >= World.GetCurrentTurn();
+}
+
 bool IsSurrendered(const FXWWorld& World, FPersonHandle Person)
 {
 	return GetBreak(World, Person) == EMoraleBreak::Surrender;

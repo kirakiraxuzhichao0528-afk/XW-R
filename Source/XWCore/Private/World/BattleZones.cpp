@@ -70,6 +70,7 @@ namespace
 	}
 
 	TArray<XWBattle::FAutoAct>& AutoActs() { static TArray<XWBattle::FAutoAct> A; return A; }
+	TArray<XWBattle::FRoundListener>& RoundListeners() { static TArray<XWBattle::FRoundListener> V; return V; }   // 观战记录（C3 第 19 步）
 
 	/** 登记方替他行动了没有（心气崩溃，L7b） */
 	bool TryAutoAct(FXWWorld& World, FPersonHandle H)
@@ -335,6 +336,7 @@ void BeginRound(FXWWorld& World)
 	{
 		UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %d battle zones, %d people engaged"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
 	}
+	for (FRoundListener Listener : RoundListeners()) { Listener(World); }   // 观战记录（C3 第 19 步）
 	AdvanceAll(World);
 
 	// --- 不在区域里、还没行动的失控者与怪物自由行动（注册表序）---
@@ -350,6 +352,11 @@ void BeginRound(FXWWorld& World)
 		XWCombat::MonsterAct(World, H);
 		if (World.GetEntities().FindPerson(H)) { MarkActed(World, H); }
 	}
+}
+
+void AddRoundListener(FRoundListener Listener)
+{
+	if (Listener) { RoundListeners().AddUnique(Listener); }
 }
 
 void AddAutoAct(FAutoAct Act)

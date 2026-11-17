@@ -238,6 +238,13 @@ namespace
 	TArray<FDeathListener>& DeathListeners() { static TArray<FDeathListener> List; return List; }
 }
 
+TArray<FEventListener>& RawListeners() { static TArray<FEventListener> List; return List; }
+
+void AddRawListener(FEventListener Listener)
+{
+	if (Listener) { RawListeners().AddUnique(Listener); }
+}
+
 void AddListener(FEventListener Listener)
 {
 	if (Listener) { EventListeners().Add(Listener); }
@@ -267,6 +274,7 @@ void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject)
 void Note(FXWWorld& World, FWorldEvent&& Event)
 {
 	Event.Turn = World.GetCurrentTurn();
+	for (FEventListener Listener : RawListeners()) { Listener(World, Event); }   // 观战记录（C3 第 19 步）：逐条、合并之前
 	const FEntityRegistry& Entities = World.GetEntities();
 
 	// 挨打 / 城防挨打：同一回合同一对人合并（一次出手可能打好几下）

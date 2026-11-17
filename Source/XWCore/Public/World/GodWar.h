@@ -103,6 +103,15 @@ namespace XWGodWar
 
 	XWCORE_API EGodWarResult Check(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team);
 
+	/** 神在星空层那只单位的血（再来的一批按 `RoundStrengthPct` 上浮；规则兜底凑编队比的就是它）；远征莎布传空句柄取莎布的 */
+	XWCORE_API float GetBlood(const FXWWorld& World, FGodHandle God);
+	/** 一个人能不能编入（C3 第 19 步一人一行的原因）：与 `Check` / `CheckExpedition` 同一套判法，只看这个人自己 */
+	XWCORE_API EGodWarResult CheckMember(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, bool bShub);
+	/** 编队神性合计（各人 `GetHeldDivinity`） */
+	XWCORE_API float GetTeamBlood(const FXWWorld& World, const TArray<FPersonHandle>& Team);
+	/** 这位神哪一回合到地上（编年史 `OuterLanded` / `OldOneDescended` 那条，按神名找）；找不到 INDEX_NONE */
+	XWCORE_API int32 GetLandedTurn(const FXWWorld& World, FGodHandle God);
+
 	/** 开打：挑一片空战场、神现身、编队飞上去（城里的先出城） */
 	XWCORE_API EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team);
 

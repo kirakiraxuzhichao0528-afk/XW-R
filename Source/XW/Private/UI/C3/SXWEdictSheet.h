@@ -44,4 +44,6 @@ namespace XWC3Edict
 	void DevStep(int32 Step);
 	void DevGate(FName Gate);
 	void DevPick(FName EdictId);
+	/** C3 第 19 步：神战停在第三步并选中这位神（空 = 第一位）；bSend = 照规则兜底的挑法凑好编队、停在第四步 */
+	void DevGodWar(const FString& God, bool bSend);
 }
