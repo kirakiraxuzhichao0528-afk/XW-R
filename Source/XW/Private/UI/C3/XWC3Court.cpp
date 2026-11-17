@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Stars.h"
 #include "UI/C3/SXWOracleReveal.h"
 #include "UI/C3/XWTheme.h"
 
@@ -185,8 +186,7 @@ namespace XWC3Court
 
 	void OpenStarChart()
 	{
-		UWorld* W = GWorld;
-		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->OpenStarChartForDev(); }
+		XWC3Stars::Open();   // C3 第 18 步：开新的星位图（旧面板第 26 步删）
 	}
 
 	int32& EndingFrom() { static int32 V = INDEX_NONE; return V; }

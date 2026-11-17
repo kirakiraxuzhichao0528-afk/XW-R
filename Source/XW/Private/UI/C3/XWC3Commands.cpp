@@ -29,6 +29,7 @@
 #include "UI/C3/SXWExplorePanel.h"
 #include "UI/C3/SXWTileCard.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Stars.h"
 #include "UI/C3/XWC3Person.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
@@ -185,6 +186,7 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (XWC3Stars::DevShow(Args)) { return; }   // C3 第 18 步：星位图 XW.UI.Show Stars [星 Id 或 阶] · StarsCourt [星 Id]
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("EraBanner"), ESearchCase::IgnoreCase)) { XWC3EraBanner::ShowDev(Args.Num() > 1 ? Args[1] : FString()); return; }   // C3 第 21 步
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Notice"), ESearchCase::IgnoreCase)) { XWC3Notice::ShowDev(Args[1]); return; }   // XW.UI.Show Notice <布告 Id>（走控制器的布告队列）
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Story"), ESearchCase::IgnoreCase))   // XW.UI.Show Story <剧情 Id>：走控制器的预览（同 XW.Story.Play），不进记录

@@ -26,7 +26,7 @@
 | [LAND.Yields](../2-Systems/ECON/产出.md) | ECON | 在跑 | 重做 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/GROWTH/安抚物与装备.md) | GROWTH | 在跑 | 保留 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
 | [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 重做 | [UI.ExplorePanel](UI/探索点与神迹.md)、[UI.MapOverlay](UI/地图叠加层.md)、[UI.RewardShatter](UI/碎瓶结算.md)、[UI.TileCard](UI/地块.md)、[UI.TrialPanel](UI/闯关弹窗.md) | — |  |
-| [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 部分 | 重做 | [UI.NoticeCard](UI/布告.md)、[UI.PersonPanel](UI/人物面板.md)、[UI.PromotePanel](UI/晋升弹窗.md)、[UI.TopBar](UI/顶栏.md) | — |  |
+| [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 部分 | 重做 | [UI.NoticeCard](UI/布告.md)、[UI.PersonPanel](UI/人物面板.md)、[UI.PromotePanel](UI/晋升弹窗.md)、[UI.StarChart](UI/星位图.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [LAND.Landmarks](../2-Systems/GROWTH/神迹.md) | GROWTH | 在跑 | 保留 | [UI.ExplorePanel](UI/探索点与神迹.md)、[UI.TileCard](UI/地块.md) | — |  |
 | [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 保留 | [UI.StarChart](UI/星位图.md) | — |  |
 | [OUTER.Skills](../2-Systems/GROWTH/术式.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
