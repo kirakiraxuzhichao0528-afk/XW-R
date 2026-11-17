@@ -1,0 +1,106 @@
+﻿Key,Text
+# C3 第 15 步：差事（规格-15，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
+UI.Errands.Title,差事
+UI.Errands.Flavor,凡人奔走，皆因一纸敕令。
+UI.Errands.ExposedCell,曾败露
+UI.Errands.GroupDecree,敕令差事
+UI.Errands.GroupDuty,机构年度职责
+UI.Errands.GroupDone,近 5 年已完成
+UI.Errands.SumExposed,{N} 桩败露
+UI.Errands.SumDue,{N} 桩今年到期
+UI.Errands.SumTotal,共 {N} 桩
+UI.Errands.DutySum,{N} 桩 · {Insts}
+UI.Errands.DutyOne,{Title} · {Inst}
+UI.Errands.DoneSum,{N} 桩 · 办成 {Ok} · 办砸 {Bad} · 作罢 {Off} · 曾败露 {Exp}
+UI.Errands.YearN,第 {N} 年
+UI.Errands.YearAllOk,{N} 桩 · 全部办成
+UI.Errands.YearMixed,{N} 桩 · 办成 {Ok}
+UI.Errands.NoneActive,没有在办的敕令差事。
+UI.Errands.NoneDuty,机构没有在办的差事。
+UI.Errands.NoneDone,近 5 年没有办完的差事。
+UI.Errands.Assignee,指派专人
+UI.Errands.KindTarget,{Kind} · {Target}
+UI.Errands.TargetTileName,一处地块
+UI.Errands.Secret,暗中
+UI.Errands.SecretLine,暗中办理，每年都可能败露
+UI.Errands.SecretWhat,暗中的差事每年都可能败露；败露了对方会知道是谁指使的。
+UI.Errands.Nudged,已牵引
+UI.Errands.Exposed,败露 {N} 次
+UI.Errands.NotExposed,未败露
+UI.Errands.Leader,承办 {Who}
+UI.Errands.LeaderMethod,承办 {Who} · {Method}
+UI.Errands.LeaderMember,承办 {Who} · 协办 {Member}
+UI.Errands.Deadline,期限第 {N} 年
+UI.Errands.EndedYear,第 {N} 年完成
+UI.Errands.Status.Succeeded,办成
+UI.Errands.Status.Failed,办砸
+UI.Errands.Status.Abandoned,作罢
+UI.Errands.TargetCity,目标城市
+UI.Errands.TargetPerson,目标人物
+UI.Errands.TargetCiv,目标国家
+UI.Errands.TargetTile,目标地块
+UI.Errands.HeadActive,第 {Start} 年下达 · 期限第 {End} 年
+UI.Errands.HeadDone,第 {Start} 年下达 · 第 {End} 年完成
+UI.Errands.BlockProgress,进度
+UI.Errands.ProgressEta,预计第 {N} 年末交付 · 第 {Seg} 段
+UI.Errands.ProgressWalk,进度看承办人走到哪
+UI.Errands.ProgressStalled,眼下没有进展
+UI.Errands.Seg0,启程
+UI.Errands.Seg1,第一段
+UI.Errands.Seg2,第二段
+UI.Errands.Seg3,第三段
+UI.Errands.Seg4,交付
+UI.Errands.BlockStaff,承办与做法
+UI.Errands.LeaderWord,承办
+UI.Errands.MemberWord,协办
+UI.Errands.MemberWhat,和承办人一起办的人：进度看几个人的本事，败露了一起担。
+UI.Errands.MethodWord,做法
+UI.Errands.MethodWhat,承办人挑的办法。败露过的做法同一段不再用。
+UI.Errands.TriedLine,试过：{Method}（败露了）
+UI.Errands.GoingCity,在路上：去 {City}
+UI.Errands.GoingTile,在路上：去一处地块
+UI.Errands.BlockClues,线索
+UI.Errands.ClueSum,{N} 条
+UI.Errands.BlockMoney,金额
+UI.Errands.MoneyRefund,剩余退回国库
+UI.Errands.MoneyNone,无拨款
+UI.Errands.Grant,国库拨 {Gold} 金币 · {Div} 神性
+UI.Errands.RewardTo,奖励归
+UI.Errands.Treasury,国库
+UI.Errands.BlockOrigin,出处
+UI.Errands.ApprovedAt,第 {N} 次临世批准
+UI.Errands.OpenCase,看那一卷祈愿 ›
+UI.Errands.FromCourt,第 {N} 次临世的敕令「{Kind}」
+UI.Errands.FromWho,{Who} 派的
+UI.Errands.RecallHow,收回差事：召见承办人时下令「召回」
+UI.Errands.BlockResult,结果
+UI.Errands.ResultWord,结果
+UI.Errands.GradeWord,评价
+UI.Errands.GradeWhat,办成才有。看三件事：没败露、没人受伤、提前交付；三样都占是完美，两样上等，一样中等，都没有普通。评价越高奖励越好。
+UI.Errands.EndWord,完成
+UI.Errands.ExposedWord,败露
+UI.Errands.ExposedWhat,暗中的事被人看破了。败露一次关系就坏一层，败露多了差事会办砸。
+UI.Errands.GrantWord,拨款
+UI.Errands.RewardWord,奖励
+UI.Errands.RewardCount,{N} 项
+UI.Errands.PickOne,左边选一桩差事。
+UI.Errands.NoCase,不出自祈愿
+UI.Errands.MenuHead,{Title} · 期限第 {Year} 年
+UI.Errands.Menu.View,查看差事
+UI.Errands.Menu.Pull,血脉牵引
+UI.Errands.Menu.Leader,查看承办人
+UI.Errands.Menu.Target,查看目标
+UI.Errands.Menu.Origin,查看出处
+UI.Errands.PullCost,神性 {N}
+UI.Errands.PullDone,差事已经结束
+UI.Errands.PullNeedAdam,需要：亚当在囚
+UI.Errands.PullCooldown,冷却中，还剩 {N} 年
+UI.Errands.PullNoDivinity,国库神性不足
+UI.Errands.PullCannot,这一桩眼下牵引不了
+UI.Errands.KeyLeft,左键
+UI.Errands.KeyLeftDo,差事：查看 · 组：展开 / 收起
+UI.Errands.KeyRight,右键
+UI.Errands.KeyRightDo,差事：操作菜单
+UI.Errands.KeyHover,悬停
+UI.Errands.KeyHoverDo,紫色虚线词：解释
+UI.Errands.KeyClose,关闭

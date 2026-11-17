@@ -234,6 +234,17 @@ bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 	return GetAssignee(World, Civ, Duty).IsSet();
 }
 
+FPersonHandle GetDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
+{
+	return Resolver() ? Resolver()(World, Civ, Institution) : FPersonHandle();
+}
+
+void GetDuties(FName Institution, TArray<FName>& Out)
+{
+	if (!DutiesLoaded()) { TArray<FString> E; LoadDuties(E); XWData::LogErrors(TEXT("InstitutionDuties"), E); }
+	for (const FDutyRow& D : DutyRows()) { if (D.Institution == Institution) { Out.AddUnique(D.Duty); } }
+}
+
 namespace
 {
 	/** 首都派工、首都营建要人在首都（第 1 批第四节）；出了首都这一年这两件停 */

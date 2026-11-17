@@ -690,6 +690,24 @@ namespace
 
 bool HasOfficialRoom(const FXWWorld& World, FCivilizationHandle Civ) { return OfficialRoom(World, Civ) > 0; }
 
+void GetOfficialCount(const FXWWorld& World, FCivilizationHandle Civ, int32& OutUsed, int32& OutCap)
+{
+	OutUsed = 0;
+	OutCap = 0;
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!C) { return; }
+	int32 Adults = 0;
+	for (FPersonHandle H : C->People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!IsAdultMortal(P)) { continue; }
+		++Adults;
+		const FOfficeDef* O = GetOffice(World, H);
+		OutUsed += O && O->Line != EOfficeLine::Governor;
+	}
+	OutCap = FMath::FloorToInt(Adults * World.RegimeParams.OfficialShare);
+}
+
 namespace
 {
 	/** 效果条件「有爵」（内容审核第 5 批：世袭荫庇制的听令；听令不往官职调） */
@@ -734,7 +752,7 @@ bool IsKingLevel(const FOfficeDef& Office)
 
 bool KingDecidesNow(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	return !World.IsPlayerControlled(Civ) || World.bAutopilot;
+	return !World.IsPlayerControlled(Civ) || World.bPlayerStandIn;   // 正式游戏里王一级的事递案等临世（C3 10b-1 甲）
 }
 
 bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason)
