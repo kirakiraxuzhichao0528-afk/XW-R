@@ -379,3 +379,100 @@ UI.Docs.Back,返回
 UI.Docs.YearHead,两次临世之间 · 处理完才能结束这一年
 UI.Docs.YearNone,无事
 UI.Board.Sec.DocSeal,印（第 4 步）
+# C3 第 5 步：群聊工作台（规格-05；功能字照第六节）
+UI.Talk.Kind.Council,议事会
+UI.Talk.Yog,吾神
+UI.Talk.Kind.Summons,召见
+UI.Talk.Kind.SmallCouncil,密室小议
+UI.Talk.Kind.Space,召见
+UI.Talk.Sub,在场 {N} 人
+UI.Talk.SubTopic,在场 {N} 人 · 第 {T} 个议题
+UI.Talk.Pause,暂停
+UI.Talk.Resume,继续
+UI.Talk.Poker,不露喜怒
+UI.Talk.Coming,{Who} 即将发言
+UI.Talk.KingSays,吾神 {Intent} → {Who}
+UI.Talk.Intent.Persuade,劝说
+UI.Talk.Intent.Promise,许诺
+UI.Talk.Intent.Threaten,威胁
+UI.Talk.Intent.Probe,试探
+UI.Talk.Intent.Soothe,安抚
+UI.Talk.Face.Praise,赞赏
+UI.Talk.Face.Nod,点头
+UI.Talk.Face.Frown,皱眉
+UI.Talk.Face.Grim,阴沉
+UI.Talk.Face.Sneer,冷笑
+UI.Talk.Stance.Support,附和
+UI.Talk.Stance.Watch,观望
+UI.Talk.Stance.Oppose,反对
+UI.Talk.Trust.Unverified,未查证
+UI.Talk.Trust.Verified,查实
+UI.Talk.Trust.False,查假
+UI.Talk.DocKind.Memorial,奏章
+UI.Talk.DocKind.CaseBrief,呈册
+UI.Talk.DocKind.DialogueLine,亲口说过
+UI.Talk.DocKind.InspectReport,查报
+UI.Talk.DocKind.SecretReport,密报
+UI.Talk.DocKind.Other,文书
+UI.Talk.Quote,引用
+UI.Talk.Target,对象：{Who}
+UI.Talk.NoteHint,附言（选填）
+UI.Talk.Send,发言
+UI.Talk.NeedTarget,需要：选择对象
+UI.Talk.NeedIntent,需要：选择说法
+UI.Talk.Seats,在场
+UI.Talk.Invite,传人上殿
+UI.Talk.InviteLeft,传人上殿 剩 {N} 位
+UI.Talk.Notice,公告
+UI.Talk.NoticeEmpty,尚未定调。写一句基调，众人依此发言。
+UI.Talk.Files,文件 {N}
+UI.Talk.FilesHint,拖到发言上：出示
+UI.Talk.AskAll,征询众人
+UI.Talk.Decide,裁决
+UI.Talk.NextTopic,下一议题
+UI.Talk.EndCouncil,散会
+UI.Talk.EndSummons,结束召见
+UI.Talk.EndSmall,结束密室小议
+UI.Talk.ShelvedHint,未裁决的祈愿视为搁置
+UI.Talk.NeedTopic,需要：议题
+UI.Talk.ProposalTag,提议：{Act}
+UI.Talk.Inner,心声：{Text}
+UI.Talk.Menu.Quote,引用回复
+UI.Talk.Menu.Save,存进文件
+UI.Talk.Menu.View,查看人物
+UI.Talk.Menu.Listen,听心声
+UI.Talk.Menu.Free,本年首次免费
+UI.Talk.Menu.Cost,神性 {N}
+UI.Talk.Menu.SpeakTo,对 {Who} 发言
+UI.Talk.Menu.Mute,禁言
+UI.Talk.Menu.Dismiss,逐出
+UI.Talk.Menu.Amend,收回他的差事
+UI.Talk.Menu.Poker,不露喜怒中
+UI.Talk.Menu.NeedErrand,需要：在办差事
+UI.Talk.Menu.Muted,已禁言
+UI.Talk.DropHere,从右侧祈愿栏拖一份进来开议
+UI.Talk.AllDone,祈愿已议完
+UI.Talk.Step1,1 选择人选
+UI.Talk.Step2,2 选择议题（可不选）
+UI.Talk.Step3,3 上殿
+UI.Talk.GroupAuthors,呈报人
+UI.Talk.GroupOfficers,朝中重臣（按位阶）
+UI.Talk.More,更多（{N} 人）
+UI.Talk.Picked,{N} / {Max}
+UI.Talk.UsesSummon,占用召见 1 次（剩 {N}）
+UI.Talk.NoLimit,不限次
+UI.Talk.NextStep,下一步：选择议题
+UI.Talk.Lineup,召见人选
+UI.Talk.NoTopic,不设议题
+UI.Talk.NoTopicSub,仅商议，不作裁决
+UI.Talk.ByWho,{Who} 呈报
+UI.Talk.Back,上一步
+UI.Talk.UsesOnEnter,上殿后占用召见 1 次（剩 {N}）
+UI.Talk.Enter,上殿
+UI.Talk.KeyRight,右键
+UI.Talk.KeyRightDo,发言 / 人物：操作菜单
+UI.Talk.KeySpace,空格
+UI.Talk.KeySpaceDo,暂停
+UI.Talk.KeyDrag,拖祈愿进群
+UI.Talk.KeyDragDo,换议题
+UI.Board.Sec.Talk,群聊（第 5 步）

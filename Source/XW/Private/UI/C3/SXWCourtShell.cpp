@@ -9,6 +9,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -362,8 +363,13 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
-			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() || (XWC3Docs::IsActive() && !bInHub) ? EVisibility::Collapsed : EVisibility::Visible; })
+			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() || (XWC3Docs::IsActive() && !bInHub) || XWC3Talk::OpenDialogue() != INDEX_NONE || XWC3Talk::CouncilOwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyNext")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Court.KeyClose")) } })]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 群聊（C3 第 5 步）
+		[
+			SNew(SBox).Visibility_Lambda([]() { return XWC3Talk::OpenDialogue() != INDEX_NONE || XWC3Talk::CouncilOwnsMain() ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Keys({ { XWText::Get(TEXT("UI.Talk.KeyRight")), XWText::Get(TEXT("UI.Talk.KeyRightDo")) }, { XWText::Get(TEXT("UI.Talk.KeySpace")), XWText::Get(TEXT("UI.Talk.KeySpaceDo")) }, { XWText::Get(TEXT("UI.Talk.KeyDrag")), XWText::Get(TEXT("UI.Talk.KeyDragDo")) } })]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 批阅文书（C3 第 4 步）
 		[
@@ -416,7 +422,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeMainButton()
 	TSharedRef<SWidget> End = SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.End"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::TryEndCourt));
 	XWC3Guide::Mark(TEXT("Court.Next"), Next);
 	return SNew(SOverlay)
-		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() && !XWC3Memorials::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
+		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() && !XWC3Memorials::OwnsMain() && !XWC3Talk::CouncilOwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Memorials::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Memorials.Receive"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::Continue))]]   // 呈册：收下祈愿（C3 第 3 步）
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && !S->bFixed && !bInHub ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[End]];
@@ -475,7 +481,7 @@ void SXWCourtShell::Refresh(bool bForce)
 	const bool bHub = Seg && !Seg->bFixed && bInHub;
 	TArray<const FDocCase*> Book;
 	XWC3Court::Book(Book);
-	const int32 Current = XWC3Docs::IsActive() ? XWC3Docs::CurrentThread() : INDEX_NONE;
+	const int32 Current = XWC3Docs::IsActive() ? XWC3Docs::CurrentThread() : XWC3Talk::CurrentThread();   // 正在批 / 正在议的那份
 	if (bForce || Id != ShownSegment || bHub != bShownHub || Book.Num() != ShownBook || Current != ShownCurrent)
 	{
 		ShownCurrent = Current;
@@ -543,7 +549,8 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 		if (E.GetKey() == EKeys::Escape) { bMapMode = false; return FReply::Handled(); }
 		return FReply::Unhandled();
 	}
-	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 批阅文书：拿着印时 Esc 先放回
+	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }
+	{ const FReply R = XWC3Talk::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 群聊：空格暂停   // 批阅文书：拿着印时 Esc 先放回
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口
 	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页（C3 第 2 步）：Enter 继续 / 确认、R 换一张
 	if (Seg && Seg->bFixed && E.GetKey() == EKeys::Enter) { Continue(); return FReply::Handled(); }

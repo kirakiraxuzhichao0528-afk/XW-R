@@ -56,6 +56,8 @@
 | `XW:UI/C3/SXWOraclePage` | [UI.OraclePage](../3-Art/UI/神谕页.md)、[YOG.Oracles](GODS/神谕.md) |
 | `XW:UI/C3/SXWPetitionPaper` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md) |
 | `XW:UI/C3/SXWStyleBoard` | [UI.Style](../3-Art/UI/界面风格.md) |
+| `XW:UI/C3/SXWTalkPages` | [COURT.CourtDay](COURT/御前日与召见.md) |
+| `XW:UI/C3/SXWTalkWindow` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `XW:UI/C3/XWC3Commands` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/C3/XWC3Court` | [COURT.CourtDay](COURT/御前日与召见.md)、[UI.CourtShell](../3-Art/UI/临世外壳.md) |
 | `XW:UI/C3/XWC3Widgets` | [UI.Style](../3-Art/UI/界面风格.md) |

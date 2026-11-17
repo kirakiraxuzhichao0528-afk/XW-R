@@ -7,6 +7,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
+#include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
@@ -114,7 +115,7 @@ namespace XWC3CourtHub
 				.bSelected_Lambda([I]() { return Sel() == I; })
 				.OnHovered(FSimpleDelegate::CreateLambda([I]() { Sel() = I; }))
 				.OnClicked(FSimpleDelegate::CreateLambda([I]() { Sel() = I; Enter(I); }))
-				.OnThreadDropped(FOnThreadDropped::CreateLambda([I](int32 Thread) { Sel() = I; CarriedThread() = Thread; if (FString(Items[I].Seg) == TEXT("Seg.Docs")) { XWC3Docs::Carry(Thread); } Enter(I); }))   // 拖一份祈愿到这一项上 = 带着这份进去（批阅文书停在这份；召见第 5 步先选上递的人）
+				.OnThreadDropped(FOnThreadDropped::CreateLambda([I](int32 Thread) { Sel() = I; CarriedThread() = Thread; if (FString(Items[I].Seg) == TEXT("Seg.Docs")) { XWC3Docs::Carry(Thread); } else { XWC3Talk::CarryInto(Thread); } Enter(I); }))   // 拖一份祈愿到这一项上 = 带着这份进去（批阅文书停在这份；召见第 5 步先选上递的人）
 			];
 		}
 
@@ -170,7 +171,10 @@ namespace XWC3CourtHub
 		const FString Seg = Segment.ToString();
 		if (Seg == TEXT("Seg.Oracle")) { return XWC3Oracle::MakePage(Shell); }   // C3 第 2 步：神谕页
 		if (Seg == TEXT("Seg.Memorials") && XWC3Memorials::OwnsMain()) { return XWC3Memorials::MakePage(Shell); }
-		if (Seg == TEXT("Seg.Docs") && XWC3Docs::IsActive()) { return XWC3Docs::MakePage(Shell); }   // C3 第 4 步：批阅文书（没有祈愿时照旧「无事」页）   // C3 第 3 步：呈册（没有祈愿时照旧「无事」页）
+		if (Seg == TEXT("Seg.Docs") && XWC3Docs::IsActive()) { return XWC3Docs::MakePage(Shell); }
+		if (Seg == TEXT("Seg.Council")) { return XWC3Talk::MakeCouncilPage(Shell); }   // C3 第 5 步：议事会、召见、密室小议
+		if (Seg == TEXT("Seg.Summons")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("Summons")); }
+		if (Seg == TEXT("Seg.SmallCouncil")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("SmallCouncil")); }   // C3 第 4 步：批阅文书（没有祈愿时照旧「无事」页）   // C3 第 3 步：呈册（没有祈愿时照旧「无事」页）
 		// 这一段的页在第几步做（C3.md 第五节）
 		int32 Step = 5;
 		if (Seg == TEXT("Seg.Oracle")) { Step = 2; } else if (Seg == TEXT("Seg.Memorials")) { Step = 3; } else if (Seg == TEXT("Seg.Docs")) { Step = 4; } else if (Seg == TEXT("Seg.SecretOrder")) { Step = 6; }
