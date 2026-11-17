@@ -1818,6 +1818,117 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	return Total;
 }
 
+// 一座城的产出按来源拆开（C3 第 13 步城市面板，只读）：放在这里挨着 ComputeCityYields，两边的次序一起改
+void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray<FCityYieldSource>& Out)
+{
+	// 照 FXWWorld::ComputeCityYields 的次序一段一段记；那边改了这里跟着改
+	Out.Reset();
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return; }
+	FYields Total;
+	auto Add = [&Out, &Total](FName Kind, FName Id, const FString& Name, int32 Count, const FYields& V)
+	{
+		FCityYieldSource* S = Out.FindByPredicate([Kind, Id](const FCityYieldSource& X) { return X.Kind == Kind && X.Id == Id; });
+		if (!S) { S = &Out.AddDefaulted_GetRef(); S->Kind = Kind; S->Id = Id; S->Name = Name; }
+		S->Count += Count;
+		S->Values += V;
+		Total += V;
+	};
+	// 耕地与市中心（地块自己的产出，按本国看得见的资源）
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	Add(TEXT("Tiles"), NAME_None, FString(), City->WorkAssignments.Num(),
+		ComputeCityYields(CityHandle, World.GetCities(), World.GetMap(), FYieldTable::GetPlaceholder(), World.GrowthParams, Civ ? &Civ->Progress : nullptr));
+	// 城心金币
+	{
+		FYields V;
+		V.Set(EYieldType::Gold, World.DistrictParams.CityCenterGold);
+		Add(TEXT("Center"), NAME_None, FString(), 0, V);
+	}
+	// 效果骨架：点数类一笔一笔记到来源上，百分比类合起来的那一截记 Other
+	const FModifierTarget Target = FModifierTarget::OfCity(CityHandle);
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	{
+		const FName Effect(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)));
+		const float Truth = XWModifiers::Get(World, Target, Effect).Apply(0.0f);
+		const FModifierEffectDef* Def = XWModifiers::FindEffect(Effect);
+		float Listed = 0.0f;
+		if (Def && Def->Stack == EModifierStack::Flat)
+		{
+			TArray<FModifierHit> Hits;
+			XWModifiers::GetActiveHits(World, Target, Effect, Hits);
+			for (const FModifierHit& H : Hits)
+			{
+				FYields V;
+				V.Set((EYieldType)Y, H.Entry.Value);
+				Add(H.SourceKind, H.SourceId, H.SourceName, 0, V);
+				Listed += H.Entry.Value;
+			}
+		}
+		if (!FMath::IsNearlyEqual(Truth, Listed, 0.001f)) { FYields V; V.Set((EYieldType)Y, Truth - Listed); Add(TEXT("Other"), NAME_None, FString(), 0, V); }
+	}
+	// 在楼里工作的人（不超过工作位），每人另加的
+	int32 Working = 0;
+	{
+		TArray<FDistrictHandle> Ds;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Ds);
+		for (FDistrictHandle D : Ds)
+		{
+			const FDistrict* District = World.GetDistricts().Find(D);
+			const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
+			if (!Def) { continue; }
+			const int32 Here = FMath::Min(District->Workers.Num(), Def->WorkerSlots);
+			FYields V;
+			for (int32 I = 0; I < Here; ++I) { V += Def->WorkerYields; }
+			Add(TEXT("Building"), Def->Id, Def->DisplayName, Here, V);
+			Working += Here;
+		}
+		FYields V;
+		for (int32 Y = 0; Working > 0 && Y < (int32)EYieldType::Num; ++Y)
+		{
+			V.Values[Y] = Working * XWModifiers::Apply(World, Target, FName(*(FString(TEXT("SpecialistYield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+		}
+		if (!V.IsZero()) { Add(TEXT("Specialist"), NAME_None, FString(), Working, V); }
+	}
+	// 有人耕的格从加成拿的格产出
+	{
+		FYields V;
+		for (const TPair<FPersonHandle, int32>& A : City->WorkAssignments)
+		{
+			if (!World.GetGrid().IsValidIndex(A.Value)) { continue; }
+			for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+			{
+				V.Values[Y] += XWModifiers::Apply(World, FModifierTarget::OfTile(A.Value), FName(*(FString(TEXT("TileYield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+			}
+		}
+		if (!V.IsZero()) { Add(TEXT("TileBonus"), NAME_None, FString(), 0, V); }
+	}
+	// 金币折算、民心那一档、抵抗：记它们让总数变了多少
+	{
+		FYields V;
+		V.Set(EYieldType::Gold, Total.Get(EYieldType::Gold) * (XWParams::Get<FRevenueParams>().GoldYieldScale - 1.0f));
+		if (!V.IsZero()) { Add(TEXT("GoldScale"), NAME_None, FString(), 0, V); }
+	}
+	if (World.SerenityParams.bEffectsEnabled)
+	{
+		const ESerenityLevel Level = XWSerenity::ComputeCityMorale(CityHandle, World).Level;
+		const FSerenityEffect Fx = GetSerenityEffect(Level);
+		FYields V;
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+		{
+			const float M = Fx.AllYieldMultiplier * ((EYieldType)Y != EYieldType::Food ? Fx.NonFoodMultiplier : 1.0f);
+			V.Values[Y] = Total.Values[Y] * (M - 1.0f);
+		}
+		if (!V.IsZero()) { Add(TEXT("Morale"), FName(GetSerenityLevelId(Level)), FString(), 0, V); }
+	}
+	if (const float Resist = XWLoyalty::GetGarrison(CityHandle, World).GetResistShare(); Resist > 0.0f)
+	{
+		const float M = FMath::Max(0.0f, 1.0f - World.LoyaltyParams.ResistYieldPenalty * Resist);
+		FYields V;
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V.Values[Y] = Total.Values[Y] * (M - 1.0f); }
+		if (!V.IsZero()) { Add(TEXT("Resist"), NAME_None, FString(), 0, V); }
+	}
+}
+
 FYields FXWWorld::ComputeCivilizationYields(FCivilizationHandle Civ) const
 {
 	FYields Total;

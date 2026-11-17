@@ -108,6 +108,8 @@ namespace XWCaptives
 	XWCORE_API FCivilizationHandle GetCaptor(const FXWWorld& World, FPersonHandle Person);
 	/** 关在这座城里的囚（句柄序） */
 	XWCORE_API void GetCaptivesIn(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle>& Out);
+	/** 他被关进来的那一笔（关系网络「囚」最近一次写上的来源）：哪回合、谁擒的、缘由；不是囚返回 false（C3 第 13 步城市面板） */
+	XWCORE_API bool GetCaptureRecord(const FXWWorld& World, FPersonHandle Person, int32& OutTurn, FPersonHandle& OutBy, FName& OutReason);
 	/** 他是本国的逃犯 */
 	XWCORE_API bool IsFugitive(const FXWWorld& World, FPersonHandle Person);
 

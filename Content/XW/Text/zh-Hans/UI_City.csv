@@ -1,0 +1,285 @@
+﻿Key,Text
+# C3 第 13 步：城市面板（规格-13）。键只许字母数字点下划线；说明里不用半角逗号
+# 味道句是占位（用户定稿前只写中文）
+UI.City.TabYield,产出与营建
+UI.City.TabPeople,城中人与民心
+UI.City.TabDefense,城防与灾害
+UI.City.Close,关闭
+UI.City.KeyPage,切换分页
+UI.City.KeyLeft,左键
+UI.City.KeyRight,右键
+UI.City.KeyFold,块标题 展开 / 收起
+UI.City.KeyOpen,名字 打开面板
+UI.City.KeyMenu,人名 操作菜单
+UI.City.FootReadOnly,只读：排产由城主安排
+UI.City.FootPeople,左键头像：查看人物
+UI.City.NoCity,这座城已经不在了
+UI.City.Nobody,无
+UI.City.None,无
+UI.City.Unknown,未知（情报不足）
+UI.City.UnknownShort,？
+UI.City.UnknownTip,情报到「内政」一层才看得到城里的事
+UI.City.LaterStep,第 {N} 步接上
+UI.City.AndMore,等 {N} 件
+UI.City.Pct,{N}%
+UI.City.PerYear,每年 {N}
+UI.City.Numeral.1,一
+UI.City.Numeral.2,二
+UI.City.Numeral.3,三
+UI.City.Numeral.4,四
+UI.City.Numeral.5,五
+UI.City.Numeral.6,六
+UI.City.Numeral.7,七
+UI.City.Numeral.8,八
+UI.City.Numeral.9,九
+# 页头
+UI.City.Ours,本国
+UI.City.Capital,首都
+UI.City.FiefOf,封地 · 领主
+UI.City.NotFief,非封地
+UI.City.FromCapital,离首都 {N} 格
+UI.City.Unclaimed,无主之城
+UI.City.Faithless,无信仰之城
+UI.City.Governor,城主
+UI.City.Vacant,空缺
+UI.City.Away,（不在城）
+UI.City.Grade,{N}阶
+UI.City.GradeJunior,准{N}阶
+UI.City.PeerLine,{Peer} · 封地产出拿 {Pct} 成
+UI.City.Peer.Duke,公爵
+UI.City.Peer.Marquis,侯爵
+UI.City.Peer.Count,伯爵
+UI.City.Peer.Viscount,子爵
+UI.City.Peer.Baron,男爵
+UI.City.Pop,人口
+UI.City.PopHousing,人口 / 住房
+UI.City.HousingTip,住房：基础 {Base}，楼与改良另加 {More}
+UI.City.Morale,民心
+UI.City.MoraleTip,立场 {Stances} · 心境 {Moods}
+UI.City.Treasury,国库
+UI.City.Purse,城库
+UI.City.PurseGold,金币 {N}
+UI.City.PurseDivinity,神性 {N}
+# 产出条与来源
+UI.City.YieldUse.Food,养活城里的人；存够了城里多一人
+UI.City.YieldUse.Production,造楼、升级、打造
+UI.City.YieldUse.Gold,进城库；按国策上缴国库
+UI.City.YieldUse.Science,点亮星位图上的星
+UI.City.YieldUse.Culture,攒够了领土扩一格
+UI.City.YieldUse.Divinity,供奉吾神
+UI.City.YieldFlavor.Food,今年的麦子比去年矮一截。
+UI.City.YieldFlavor.Production,铁砧的声音比往年稀了。
+UI.City.YieldFlavor.Gold,账本总比粮仓轻。
+UI.City.YieldFlavor.Science,书库的灯熄得一年比一年晚。
+UI.City.YieldFlavor.Culture,歌谣先于界碑走到边上。
+UI.City.YieldFlavor.Divinity,祷声在夜里最齐。
+UI.City.BlockSources,来源
+UI.City.SrcSummary,耕地 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
+UI.City.SrcMoralePenalty,民心{Level}，非粮产出 −{Pct}%
+UI.City.SrcHead,来源
+UI.City.Src.Tiles,耕地 {N} 格与市中心
+UI.City.Src.Center,城心
+UI.City.Src.Specialist,在岗的人另加
+UI.City.Src.TileBonus,耕地另加
+UI.City.Src.Other,其余加成
+UI.City.Src.GoldScale,金币折算
+UI.City.Src.Morale,民心{Level}
+UI.City.Src.Resist,抵抗
+UI.City.SrcBuildingWorkers,{Name}（在岗 {N}）
+UI.City.RouteOut,商路 出 · 通往
+UI.City.RouteIn,商路 入 · 来自
+UI.City.RouteGold,金币 {N}
+UI.City.CultureNext,文化扩边：扩张下一格还需文化 {N}
+UI.City.JumpMarket,集市 ›
+# 城库与年账
+UI.City.BlockLedger,城库与年账
+UI.City.ArrearsCount,欠俸 {N} 人
+UI.City.CasesOpen,祈愿 {N} 份未处理
+UI.City.LedgerSummary,城库 {Gold} · 神性 {Div}　今年 截留 {Withheld}
+UI.City.JumpChurch,教廷 · 国库 {N} ›
+UI.City.LedgerYear,年份
+UI.City.LedgerDue,应缴
+UI.City.LedgerPaid,实缴
+UI.City.LedgerWithheld,截留
+UI.City.LedgerGraft,贪墨
+UI.City.LedgerThisYear,今年（第 {N} 年，至今）
+UI.City.LedgerLastYear,去年（第 {N} 年）
+UI.City.TaxRate,上缴比例 {Pct}%
+UI.City.CutOff,今年和首都之间的路断了，交不上
+UI.City.GovRates,城主截留 {Withhold}% · 贪 {Graft}%
+UI.City.Upkeep,楼的维护每年 {N} 金币
+UI.City.Arrears,欠俸
+UI.City.ArrearsYears,已欠 {N} 年
+UI.City.CaseLine,{Name} · 祈愿未处理
+UI.City.ReliefUntil,赈灾到第 {N} 年
+UI.City.AmnestyUntil,大赦到第 {N} 年
+UI.City.FiefSkim,封地多抽
+UI.City.Stored,库藏 {N} 件：{List}{More}
+# 改良
+UI.City.BlockImprovements,改良
+UI.City.Ruined,被毁 {N} 处 · 修复中 {Fixing}
+UI.City.RuinedOne,被毁
+UI.City.Fixing,修复中
+UI.City.TileNo,第 {N} 格
+# 楼
+UI.City.BlockBuildings,楼
+UI.City.BuildingsHead,可升级 {Up} 栋 · {Busy} 栋在建
+UI.City.BuildingsSummary,打造 {Crafts}　规划：{Plan}　未建 {Unbuilt} 栋
+UI.City.JumpStars,星位图 ›
+UI.City.PerWorker,每人 {List}
+UI.City.Building,在建 {Done} / {Cost}
+UI.City.NextLevel,下一级 {Name} · 人口 {N}
+UI.City.StarLit,已点亮
+UI.City.StarDark,未点亮
+UI.City.StarUnlocks,解锁：{Name}
+UI.City.StarClick,左键：在星位图上查看
+UI.City.Craft,打造 {Item} · 在 {Where}
+UI.City.Patron,出资
+UI.City.AboutYears,约 {N} 年
+UI.City.PlanNext,规划下一栋：{Name}
+UI.City.PlanBy,城主献策
+UI.City.Unbuilt,未建：可建 {Can} · 待解锁 {Locked}
+UI.City.UnbuiltTitle,未建
+UI.City.LockedList,待解锁：{List}
+# 民心
+UI.City.BlockMorale,民心
+UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
+UI.City.MoraleSummary,倾向 {Civ}：倒戈风险 {Risk}　信奉其他神 {Cult}%
+UI.City.RiskNone,无
+UI.City.RiskLow,低
+UI.City.RiskHigh,高
+UI.City.EffNonFood,非粮产出
+UI.City.EffGrowth,人口增长
+UI.City.EffIdentity,对本国的认同
+UI.City.EffDefect,倒戈线
+UI.City.EffNonFoodTip,民心在这一档时金币、生产、科技、文化、神性都按这个改
+UI.City.EffGrowthTip,长人的快慢按这个改
+UI.City.EffIdentityTip,城里每个人对本国的认同每年这样变
+UI.City.EffDefectTip,倒向同一国的票过了这条线，这座城就倒过去
+UI.City.EffectBack,民心回到「平静」这一项就消失
+UI.City.JoyLine,喜悦来源 {Total} / 需要 {Required}
+UI.City.Defect,倒戈
+UI.City.Leaning,倾向
+UI.City.Votes,票
+UI.City.DefectLine,倒戈线
+UI.City.VotesApprox,倒向它的票约占 {Share}% · 倒戈线 {Line}%
+UI.City.PollTerritory,领地 {N} 城合投
+UI.City.JumpDiplo,外交：{Civ} ›
+UI.City.CultLine,信奉其他神的人 {N}%（去年）
+UI.City.JumpFaith,信仰 ›
+UI.City.LowestMorale,心气最低
+# 今年的工作
+UI.City.BlockWork,今年的工作
+UI.City.NoIdle,无人空闲
+UI.City.IdleN,空闲 {N} 人
+UI.City.WorkSummary,共 {N} 人 · 今年迁入 {In}
+UI.City.GroupFarm,耕地
+UI.City.GroupBuilding,楼内工作
+UI.City.GroupErrand,差事与途中
+UI.City.GroupIdle,空闲与未成年
+UI.City.Idle,空闲
+UI.City.AgeN,{N} 岁
+UI.City.JumpErrands,差事面板 ›
+# 粮食与增长
+UI.City.BlockFood,粮食与增长
+UI.City.Surplus,结余 {N}
+UI.City.Starving,存粮见底
+UI.City.FoodSummary,存粮 {Food} / {Need} · {Years}　今年出生 {Born}
+UI.City.GrowYears,约 {N} 年后增加一人
+UI.City.Shrinking,粮不够吃
+UI.City.NoGrowth,不增不减
+UI.City.BornTitle,今年出生
+UI.City.BornAdam,其中亚当生的 {N} 人
+UI.City.AdamStill,亚当还在给本国生人
+UI.City.AdamDone,亚当不再给本国生人
+UI.City.Eat,{N} 人吃掉
+UI.City.HousingSlow,住房紧，长人慢了 {Pct}%
+# 关押的人
+UI.City.BlockCaptives,关押的人
+UI.City.CaptivesN,共 {N} 人
+UI.City.CaptivePending,俘虏处置：祈愿未处理
+UI.City.CapturedYear,第 {N} 年擒获
+UI.City.CapturedBy,擒获的人
+UI.City.JumpPetition,祈愿 ›
+UI.City.PetitionLater,只有突发的祈愿能在年里处理；别的下次临世处理
+# 灾害
+UI.City.BlockDisasters,灾害
+UI.City.DisasterActive,{Kind}活跃中
+UI.City.DisasterSummary,可能发生 {N} 种
+UI.City.Active,活跃中
+UI.City.MayHappen,可能发生
+UI.City.WontHappen,不会发生
+UI.City.Likely,　可能性 {Word}
+UI.City.High,高
+UI.City.Low,低
+UI.City.NoMitigation,没有减灾的楼或改良
+UI.City.GuardCount,{Name}：{N} 处
+UI.City.VolcanoAt,火山（第 {N} 格）
+UI.City.Why.RiverLand,领土里有临河或泛滥平原的地
+UI.City.Why.NoRiverLand,领土里没有临河的地
+UI.City.Why.DryLand,领土一半以上是沙漠、平原
+UI.City.Why.WetCenter,市中心挨着河、湖或绿洲
+UI.City.Why.NotDry,干地不到一半
+UI.City.Why.VolcanoNear,领土两格内有火山
+UI.City.Why.NoVolcano,两格内没有火山
+UI.City.Why.NearPlate,离板块边界近
+UI.City.Why.FarPlate,离板块边界远
+UI.City.Why.Flammable,领土里有树林或草原
+UI.City.Why.NotFlammable,领土里没有树林、草原
+UI.City.Why.TooSmall,人口还少
+UI.City.AfterLine,灾后（沃土、焦土、矿藏露出）：{List}
+UI.City.AfterFertile,沃土到第 {N} 年
+UI.City.AfterBurnt,焦土到第 {N} 年
+UI.City.AfterOre,矿藏露出到第 {N} 年
+UI.City.RecentHead,近年：{List}
+UI.City.RecentLine,第 {N} 年 {Text}
+UI.City.JumpChronicle,编年史 ›
+# 城防
+UI.City.BlockDefense,城防
+UI.City.NotSieged,未被围攻
+UI.City.Sieged,被围攻 · 第 {N} 年起 · 攻方
+UI.City.Engaged,交战中
+UI.City.NotEngaged,未交战
+UI.City.NestNear,附近有兽巢
+UI.City.WallSummary,城防减伤 {Pct}%
+UI.City.WallLine,城防减伤 {Pct}%
+UI.City.WallTitle,城防减伤
+UI.City.WallPart,城墙与星 {N}%
+UI.City.MilitiaPart,守城的民兵 {N}%
+UI.City.Defender,守军
+UI.City.Shooter,射手
+UI.City.CanShoot,能出手
+UI.City.CannotShoot,不能出手
+UI.City.LastShot,上次出手：第 {N} 年
+UI.City.Nest,兽巢
+UI.City.NestAt,兽巢（第 {N} 格）
+UI.City.Raiding,来袭中
+UI.City.Watching,盯着这座城
+# 攻占后的处置
+UI.City.BlockCaptured,攻占后的处置
+UI.City.PacifyActive,{Kind} · 还管 {N} 年
+UI.City.PacifyPending,还没下令：待临世处理
+UI.City.CapturedIn,第 {N} 年攻下 · 原属
+UI.City.GarrisonLine,城里 {People} 人：倾向别国 {Leaning} · 抵抗 {Resisters}
+# 底行味道句（占位）
+UI.City.FlavorYield,北风先到北境城，再到王座。
+UI.City.FlavorHungry,粮仓见了底，人们把门关得更早。
+UI.City.FlavorPeople,人们干活时总在看北边的路。
+UI.City.FlavorUneasy,门闩夜里都上了两道。
+UI.City.FlavorDefense,城墙上的火把一夜没灭。
+UI.City.FlavorSiege,城外的营火一夜比一夜近。
+# 右键菜单
+UI.City.Menu.ViewPerson,查看人物
+UI.City.Menu.Listen,听心声
+UI.City.Menu.Summon,召见
+UI.City.Menu.SummonWhy,临世时召见
+UI.City.Menu.Presence,无处不在
+UI.City.Menu.Omniscience,无所不知
+UI.City.Menu.Locate,在地图上显示
+UI.City.Menu.ViewCity,查看城市
+UI.City.Menu.OurCity,本国的城
+UI.City.Menu.TheirCity,别国的城
+UI.City.Menu.TileInfo,地块信息
+UI.City.Menu.ViewCiv,查看国家
+UI.City.Menu.LocateCapital,在地图上显示首都
+UI.City.Menu.Chronicle,编年史

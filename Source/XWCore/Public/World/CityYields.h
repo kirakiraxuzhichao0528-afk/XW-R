@@ -14,6 +14,22 @@ class FDistrictRegistry;
 class FEntityRegistry;
 class FHexGrid;
 class FWorldMap;
+class FXWWorld;
+
+/**
+ * 一座城产出的一个来源（C3 第 13 步城市面板：产出格悬停、来源块一行一个；`XWCityYields::Explain` 给）。
+ * Kind：Tiles 耕地与市中心（Count = 有人耕的格）· Center 城心金币 · Building 一栋楼（楼表的加成 + 在岗的人，Count = 在岗几人）·
+ * Specialist 每个在岗的人另加的 · TileBonus 有人耕的格另从加成拿的 · 其余加成按来源种类（Policy、Wonder、Disaster……，Id 是来源）·
+ * Other 百分比类加成合起来的那一截 · GoldScale 金币折算 · Morale 民心那一档 · Resist 抵抗。乘数类记的是它让总数变了多少（正负）
+ */
+struct FCityYieldSource
+{
+	FName Kind;
+	FName Id;
+	FString Name;
+	int32 Count = 0;
+	FYields Values;
+};
 
 /**
  * ============================================================================
@@ -98,5 +114,8 @@ namespace XWCityYields
 		const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts, const TSet<int32>* HomeWorkable = nullptr);
 
 	/** 这一格能不能被市民工作（山脉与水域不能） */
-	XWCORE_API bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater = false);   // bCityWorksWater：城里有带 WaterWork 标签的楼（船坞，3d-6）
+	XWCORE_API bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater = false);
+
+	/** 一座城这一回合的产出按来源拆开（只读；与 `FXWWorld::ComputeCityYields` 同一套次序，合计等于它；C3 第 13 步） */
+	XWCORE_API void Explain(const FXWWorld& World, FCityHandle City, TArray<FCityYieldSource>& Out);   // bCityWorksWater：城里有带 WaterWork 标签的楼（船坞，3d-6）
 }

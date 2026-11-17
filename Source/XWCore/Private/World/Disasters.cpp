@@ -452,6 +452,43 @@ bool IsEligible(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kin
 	}
 }
 
+FDisasterOutlook Describe(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
+{
+	FDisasterOutlook O;
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FDisasterDef* Def = FindDef(Kind);
+	if (!City || !Def) { return O; }
+	O.bEligible = IsEligible(World, CityHandle, Kind);
+	const FWorldMap& Map = World.GetMap();
+	switch (Kind)
+	{
+	case EDisasterKind::Flood: O.Reason = O.bEligible ? TEXT("RiverLand") : TEXT("NoRiverLand"); break;
+	case EDisasterKind::Drought:
+	{
+		int32 Land = 0, Dry = 0;
+		for (int32 T : City->OwnedTiles)
+		{
+			const FTile& Tile = Map.GetTile(T);
+			if (Tile.IsWater()) { continue; }
+			++Land;
+			if (Tile.Terrain == ETerrainType::Desert || Tile.Terrain == ETerrainType::Plains) { ++Dry; }
+		}
+		O.Reason = O.bEligible ? TEXT("DryLand") : (Land == 0 || Dry * 2 < Land) ? TEXT("NotDry") : TEXT("WetCenter");
+		break;
+	}
+	case EDisasterKind::Volcano: O.Tile = NearestVolcano(World, *City); O.Reason = O.Tile != INDEX_NONE ? TEXT("VolcanoNear") : TEXT("NoVolcano"); break;
+	case EDisasterKind::Quake: O.Reason = O.bEligible ? TEXT("NearPlate") : TEXT("FarPlate"); break;
+	case EDisasterKind::Fire: O.Reason = O.bEligible ? TEXT("Flammable") : TEXT("NotFlammable"); break;
+	default: break;
+	}
+	if (City->GetPopulation() < Def->MinPopulation) { O.Reason = TEXT("TooSmall"); }
+	float Sum = 0.0f;
+	int32 N = 0;
+	for (const FDisasterDef& D : Defs()) { Sum += D.Chance; ++N; }
+	O.bHigh = O.bEligible && ((N > 0 && Def->Chance > Sum / N) || (O.Tile != INDEX_NONE && IsVolcanoActive(World, O.Tile)));
+	return O;
+}
+
 bool IsGuarded(const FXWWorld& World, int32 TileIndex, FName Effect)
 {
 	if (!World.GetGrid().IsValidIndex(TileIndex)) { return false; }

@@ -162,6 +162,18 @@ struct FDisasterParams
 	float ReliefDeathGold = 10.0f;
 };
 
+/** 一座城一种灾害的缘由与可能性（C3 第 13 步城市面板灾害卡，13-3 甲；只读现有的判定，不加规则） */
+struct FDisasterOutlook
+{
+	bool bEligible = false;
+	/** 缘由（文字表 `UI.City.Why.<Reason>`）：会遇到的写为什么会，不会的写缺了什么 */
+	FName Reason;
+	/** 可能性高：这一种的几率（`Disasters.csv` 的 Chance）高于五种的平均，或两格内有活跃的火山 */
+	bool bHigh = false;
+	/** 火山：最近那座的格；别的种类 INDEX_NONE */
+	int32 Tile = INDEX_NONE;
+};
+
 namespace XWDisasters
 {
 	XWCORE_API const FDisasterDef* FindDef(EDisasterKind Kind);
@@ -175,6 +187,8 @@ namespace XWDisasters
 	XWCORE_API bool IsVolcanoActive(const FXWWorld& World, int32 Tile);
 	/** 这座城会不会遇到（地形、人口条件） */
 	XWCORE_API bool IsEligible(const FXWWorld& World, FCityHandle City, EDisasterKind Kind);
+	/** 会不会遇到、为什么、可能性高不高（城市面板灾害卡读；判定同 IsEligible） */
+	XWCORE_API FDisasterOutlook Describe(const FXWWorld& World, FCityHandle City, EDisasterKind Kind);
 
 	/**
 	 * 这一格有没有被减灾的改良护着（2.0 落地 B5-10）：几格内有没被毁的改良、`Mitigation` 列写了 Effect，

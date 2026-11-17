@@ -19,6 +19,7 @@
 #include "UI/C3/SXWOracleReveal.h"
 #include "UI/C3/SXWYearReport.h"
 #include "UI/C3/SXWTalkWindow.h"
+#include "UI/C3/SXWCityPage.h"
 #include "UI/C3/XWC3Court.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
@@ -133,6 +134,7 @@ namespace XWC3Commands
 			SXWCourtShell::ShowSegmentForDev();
 			return true;
 		}
+		if (Name.Equals(TEXT("City"), ESearchCase::IgnoreCase)) { XWC3City::OpenIndex(INDEX_NONE, INDEX_NONE); return true; }   // C3 第 13 步：城市面板（本国首都）
 		if (Name.Equals(TEXT("Hud"), ESearchCase::IgnoreCase)) { XWC3Hud::Open(); return true; }   // C3 第 9 步：常驻层（页头与警报行）
 		if (Name.Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(); return true; }   // C3 第 10 步：上一回合的大事卡队列
 		if (Name.Equals(TEXT("HudClose"), ESearchCase::IgnoreCase)) { XWC3Hud::Close(); return true; }
@@ -170,6 +172,8 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("City"), ESearchCase::IgnoreCase)) { XWC3City::OpenIndex(FCString::Atoi(*Args[1]), Args.Num() > 2 ? FCString::Atoi(*Args[2]) : INDEX_NONE); return; }   // 城市面板：XW.UI.Show City <城序号> [页 1 ~ 3]
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("CityBlock"), ESearchCase::IgnoreCase)) { XWC3City::DevBlock(Args[1]); return; }   // 开着的城市面板只展开一块（截图用）
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Chronicle"), ESearchCase::IgnoreCase))   // C3 第 16 步：XW.UI.Show Chronicle [All|Civ|Person|World|God|War|Story|Top] [回合]
 		{
 			FString Filter = TEXT("All");

@@ -637,6 +637,23 @@ FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
 	return Out;
 }
 
+void GetActiveHits(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FModifierHit>& Out)
+{
+	const FModifierEffectDef* Def = FindEffect(Effect);
+	if (!Def || Def->Scope != Target.Scope) { return; }
+	TArray<FModifierHit> Hits;
+	FModifierQuery Query;
+	Query.Effect = Effect;   // 要这个效果、要显示名
+	Collect(World, Target, Query, Hits);
+	for (FModifierHit& H : Hits)
+	{
+		if (H.Entry.Effect != Effect) { continue; }
+		bool bAll = true;
+		for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= CheckCondition(World, Target, C); }
+		if (bAll) { Out.Add(MoveTemp(H)); }
+	}
+}
+
 void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines)
 {
 	const FModifierEffectDef* Def = FindEffect(Effect);

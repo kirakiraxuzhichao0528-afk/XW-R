@@ -241,6 +241,26 @@ ECaptureResult Capture(FXWWorld& World, FPersonHandle Captor, FPersonHandle Targ
 	return ECaptureResult::Ok;
 }
 
+bool GetCaptureRecord(const FXWWorld& World, FPersonHandle Person, int32& OutTurn, FPersonHandle& OutBy, FName& OutReason)
+{
+	const FCityHandle Prison = GetPrison(World, Person);
+	const FRelationTie* Tie = Prison.IsSet() ? XWNetwork::FindTie(World, FNetNode::Of(Person), FNetNode::Of(Prison)) : nullptr;
+	if (!Tie) { return false; }
+	OutTurn = Tie->FirstTurn;
+	OutBy = FPersonHandle();
+	OutReason = NAME_None;
+	for (int32 I = Tie->Recent.Num() - 1; I >= 0; --I)
+	{
+		const FRelationSource& S = Tie->Recent[I];
+		if (S.Kind != CaptiveKind) { continue; }
+		OutTurn = S.Turn;
+		OutBy = S.By.AsPerson();
+		OutReason = S.Reason;
+		break;
+	}
+	return true;
+}
+
 void Imprison(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FName Reason, FPersonHandle By)
 {
 	FPerson* P = World.GetEntities().FindPerson(Person);
