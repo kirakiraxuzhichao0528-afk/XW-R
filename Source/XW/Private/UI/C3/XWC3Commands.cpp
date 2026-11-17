@@ -27,6 +27,7 @@
 #include "UI/C3/SXWExplorePanel.h"
 #include "UI/C3/SXWTileCard.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Person.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
 #include "World/XWWorld.h"
@@ -182,6 +183,7 @@ namespace XWC3Commands
 
 	void ShowCmd(const TArray<FString>& Args)
 	{
+		if (XWC3Person::DevShow(Args)) { return; }   // C3 第 12 步：人物面板 XW.UI.Show Person [人] [Heart] · Family <人>
 		if (Args.Num() > 0 && (Args[0].Equals(TEXT("Battle"), ESearchCase::IgnoreCase) || Args[0].Equals(TEXT("BattleResult"), ESearchCase::IgnoreCase)))   // C3 第 19 步：XW.UI.Show Battle / BattleResult [序号]
 		{
 			const int32 Index = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 0;

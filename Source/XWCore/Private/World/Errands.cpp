@@ -640,3 +640,19 @@ const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 	default: return TEXT("?");
 	}
 }
+
+// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+
+namespace XWErrands
+{
+	void GetActiveOf(const FXWWorld& World, FPersonHandle Person, TArray<const FErrand*>& Out)
+	{
+		Out.Reset();
+		if (!Person.IsSet()) { return; }
+		for (const FErrand& E : World.Errands.List)
+		{
+			if (E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person))) { Out.Add(&E); }
+		}
+		Out.StableSort([](const FErrand& A, const FErrand& B) { return A.Deadline < B.Deadline; });   // 期限近的在前
+	}
+}

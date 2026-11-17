@@ -250,6 +250,8 @@ namespace XWChronicle
 
 	/** Viewer 看不看得见这一条：全世界都知道的、或 Viewer 当事（`Civ` / `OtherCiv`）；Viewer 空 = 全看得见（C2） */
 	XWCORE_API bool IsVisibleTo(const FChronicleEntry& Entry, FCivilizationHandle Viewer);
+	/** 写到这个人的条目（Viewer 设了就只给它看得到的；C3 第 12 步人物面板「生平」） */
+	XWCORE_API void GetAbout(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Viewer, TArray<const FChronicleEntry*>& Out);
 
 	/** 要不要弹布告（C2）：种类表标了弹，或晋升到门槛序列（准神） */
 	XWCORE_API bool ShouldNotice(const FChronicleEntry& Entry);

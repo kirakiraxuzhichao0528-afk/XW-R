@@ -1,0 +1,330 @@
+﻿Key,Text
+# C3 第 12 步：人物面板（规格-12）。键只许字母数字点下划线；值里不用半角逗号
+
+# 页头与页签
+UI.Person.Rank,序列
+UI.Person.GradeLabel,位阶
+UI.Person.Age,年龄
+UI.Person.Civ,国
+UI.Person.Lifespan,享年
+UI.Person.Died,去世
+UI.Person.Cause,死因
+UI.Person.Grade,{N} 阶
+UI.Person.GradeJunior,准 {N} 阶
+UI.Person.NoGrade,无位阶
+UI.Person.Ageless,不老
+UI.Person.AgeN,{N} 岁
+UI.Person.TabTalent,才干
+UI.Person.TabPowers,神性与权能
+UI.Person.TabHeart,人心
+UI.Person.HeartLocked,12 岁开放
+UI.Person.Unknown,不详
+UI.Person.Empty,没有记录
+UI.Person.YearN,第 {N} 年
+
+# 页头氛围句（按序列；有角色词条味道句时用词条的）
+UI.Person.Flavor.Mortal,日子一天一天地过，他还没想过神。
+UI.Person.Flavor.Believer,他刚学会低头，还没学会害怕。
+UI.Person.Flavor.Priest,他念诵的名字，开始回应他。
+UI.Person.Flavor.Bishop,神看着他，他也看见了神。
+UI.Person.Flavor.Angel,双翼之下，凡人的事已经很远。
+UI.Person.Flavor.QuasiGod,他站的地方，离王座只差一步。
+UI.Person.Flavor.God,神不必解释。
+UI.Person.Flavor.Protagonist,门开着，钥匙在吾神手里。
+UI.Person.Flavor.Dead,名字还在，人已经不在了。
+
+# 死因
+UI.Person.Cause.Other,不详
+UI.Person.Cause.OldAge,寿终
+UI.Person.Cause.Executed,被处死
+UI.Person.Cause.Massacre,死于屠城
+UI.Person.Cause.Suppressed,死于镇压
+UI.Person.Cause.ShubExpedition,死于远征
+UI.Person.Cause.SacrificeWilling,自愿献祭
+UI.Person.Cause.Sacrifice,被献祭
+UI.Person.Cause.OuterGod,死于外神
+UI.Person.Cause.KingdomFell,随国覆灭
+UI.Person.Cause.Grief,哀恸而亡
+UI.Person.Cause.GodWar,死于神战
+UI.Person.Cause.EnvoyKilled,出使被杀
+UI.Person.Cause.Disaster,死于灾害
+UI.Person.Cause.Assassinated,遇刺
+
+# 身份栏
+UI.Person.Pathway,{Path}途径
+UI.Person.OwnCiv,本国
+UI.Person.Where, · 所在
+UI.Person.Outside,{City}外
+UI.Person.OnMap,在野外
+UI.Person.AdamChild,亚当之子
+UI.Person.Late,已故
+UI.Person.Father,父
+UI.Person.Mother,母
+UI.Person.Tags,角色词条
+UI.Person.TagsLater,{N} 年后（12 岁）定型：成长、性格、擅长、角色词条
+UI.Person.TagCorner.Origin,出
+UI.Person.TagCorner.Random,随
+UI.Person.TagCorner.Acquired,后
+UI.Person.TagKind.Origin,出身词条
+UI.Person.TagKind.Random,随机词条
+UI.Person.TagKind.Acquired,后天词条
+UI.Person.TagTitle,{Name} · {Kind}
+UI.Person.TagEffect,效果：{X}
+UI.Person.TagPolarity,性质：{X}
+UI.Person.TagSourceLine,来由：{X}
+UI.Person.Polarity.Good,有利
+UI.Person.Polarity.Bad,有弊
+UI.Person.Polarity.Mixed,有利有弊
+UI.Person.TagSource.Origin,出身
+UI.Person.TagSource.Random,12 岁定型时随机抽到
+UI.Person.TagSource.Acquired,后天得来
+UI.Person.Offices,官与爵
+UI.Person.ToCourt,教廷 ›
+UI.Person.NoOffice,无圣职
+UI.Person.Peer1,男爵
+UI.Person.Peer2,子爵
+UI.Person.Peer3,伯爵
+UI.Person.Peer4,侯爵
+UI.Person.Peer5,公爵
+UI.Person.PeerAny,有爵
+UI.Person.Fief,封地
+UI.Person.Share,（分成 {N}%）
+UI.Person.Faction,朋党
+UI.Person.FactionHead,头领
+UI.Person.FactionMember,成员
+UI.Person.ThisYear,今年
+UI.Person.ToErrands,差事 ›
+UI.Person.Prog0,刚起步
+UI.Person.Prog1,办到一半前
+UI.Person.Prog2,过半
+UI.Person.Prog3,将成
+UI.Person.ErrandProg,进度：{X}
+UI.Person.ErrandLeft,还剩 {N} 年
+UI.Person.ErrandCrew,承办 {Leader} · 协办 {N} 人
+UI.Person.Doing,外派：{X}
+UI.Person.InCity,在{City}
+UI.Person.OnTheRoad,在路上
+
+# 才干页
+UI.Person.Attrs,四维与擅长
+UI.Person.AttrsProtag,四维与性格
+UI.Person.AttrsConcl,长于{Hi}，短于{Lo}
+UI.Person.AttrsChild,{N} 年后定型
+UI.Person.Unformed,未定型
+UI.Person.Growth,成长{X} {M}
+UI.Person.GrowFast,快
+UI.Person.GrowMid,寻常
+UI.Person.GrowSlow,慢
+UI.Person.AttrTip,现在 {V} · 成长系数 {G}
+UI.Person.Aptitude,擅长
+UI.Person.AptItem,{Class} {G}
+UI.Person.AptTip,这一类的分 {N}
+UI.Person.Personality,性格 {Type} 型
+UI.Person.Stress,压力下：{X}
+UI.Person.Adept,熟手 {X}
+UI.Person.AdeptTitle,熟手
+UI.Person.Mentor,师父 {Name}
+UI.Person.Promotion,晋升
+UI.Person.PromotionTo,晋升：{From} → {To}
+UI.Person.PromotionReady,条件都已齐备
+UI.Person.PromotionNeed,需要：{X}
+UI.Person.PromotionNone,已到这条路的尽头
+UI.Person.ToStars,星位图 ›
+UI.Person.Full,已满
+UI.Person.NotFull,未满
+UI.Person.CapHigh,深广
+UI.Person.CapMid,寻常
+UI.Person.CapLow,浅
+UI.Person.Have,有
+UI.Person.HaveNot,无
+UI.Person.GateFruit,本国已结果实「{Rank}」
+UI.Person.GateGazed,被主信的神 {God} 注视
+UI.Person.GateFaith,有主信的神
+UI.Person.GateServe,侍奉够年数
+UI.Person.GateWonder,本国有一座本途径的空神迹
+UI.Person.GateDivinity,体内神性
+UI.Person.GateReason,理性容量够
+UI.Person.GateLeaves,理性之叶
+UI.Person.GateQuota,这一阶还有名额
+UI.Person.GateOther,其他
+UI.Person.NeedYears,需要：再凝聚约 {N} 年
+UI.Person.NeedLeaves,需要：再 {N} 件（{Tier}以上）
+UI.Person.NeedServe,需要：再侍奉 {N} 年
+UI.Person.NeedFruit,需要：结出果实
+UI.Person.NeedFaith,需要：主信一位神
+UI.Person.NeedGazed,需要：神的注视
+UI.Person.NeedWonder,需要：一座空神迹
+UI.Person.NeedDivinity,需要：神性
+UI.Person.NeedReason,需要：更深的理性容量
+UI.Person.NeedQuota,需要：名额
+UI.Person.NeedOther,需要：其他条件
+UI.Person.Estimate,仅为估计
+UI.Person.Gear,装备与术式
+UI.Person.EmptySlot,空槽
+UI.Person.Skills,术式
+UI.Person.SkillsEmpty,术式空 {N} 槽
+UI.Person.SkillsFull,术式已满
+UI.Person.Sealed,术式被封
+UI.Person.PurseLine,随身 {N} 件 · 金币 {Gold}
+UI.Person.Wonder,绑的神迹：{X}
+UI.Person.Mutation,异化：{X}
+UI.Person.Body,身体
+UI.Person.Wounded,带伤
+UI.Person.Unhurt,无伤
+UI.Person.Prime,正当壮年
+UI.Person.Old,已衰老
+UI.Person.LifeLost,折寿 {N} 岁
+UI.Person.LifeNotLost,未折寿
+UI.Person.DeadTalent,{Rank}。人已不在，能查的只剩人心页里的生前事。
+UI.Person.Powers,神性与权能
+UI.Person.Treasury,神性（国库）{N} · 今年 {Y}
+UI.Person.TreasuryShort,国库神性 {N}
+UI.Person.PowerReady,可用
+UI.Person.PowerLocked,未开
+UI.Person.PowerNeed.AllGates,需要：禁制解开
+UI.Person.SealedProtag,术式被封 · 需两位准神解封
+UI.Person.Displeasure,犹格的不满
+UI.Person.Displeasure0,平静
+UI.Person.Displeasure1,微有不耐
+UI.Person.Displeasure2,不满
+UI.Person.Displeasure3,将要发怒
+
+# 人心页
+UI.Person.Voice,心声
+UI.Person.NotHeard,本年未听
+UI.Person.Heard,本年已听
+UI.Person.Listen,听心声
+UI.Person.ListenCost,本年首次免费 · 之后逐次加价
+UI.Person.VoiceTrue,第 {N} 年 · 心声为真
+UI.Person.VoiceCalm,日子还过得去。吾神待我不薄。
+UI.Person.VoiceSour,活着罢了。
+UI.Person.VoiceNothing,没有藏着的事
+UI.Person.SecretsN,隐情 {N} 件
+UI.Person.Secret.Skim,心事
+UI.Person.Secret.Grudge,仇怨
+UI.Person.Secret.Love,爱慕
+UI.Person.Secret.Envy,竞争
+UI.Person.Secret.Fear,惧怕
+UI.Person.SecretSkim,截留{City}的钱 {N} 金币，未被查出
+UI.Person.SecretLine.Grudge,恨意很深，迟早要还
+UI.Person.SecretLine.Love,藏在心里，没说出口
+UI.Person.SecretLine.Envy,暗中较劲
+UI.Person.SecretLine.Fear,怕得厉害
+UI.Person.Regard,对吾神与本国
+UI.Person.Respect,尊敬
+UI.Person.Fear,畏惧
+UI.Person.Hate,恨
+UI.Person.Grace,恩
+UI.Person.FearMore,畏而不敬
+UI.Person.RespectMore,敬多于畏
+UI.Person.RegardConcl,{A}，听令{W}
+UI.Person.RegardSum,尊敬 {R} · 畏惧 {F} · 恨 {H} · 恩 {G}
+UI.Person.Will0,抗拒
+UI.Person.Will1,勉强
+UI.Person.Will2,一般
+UI.Person.Will3,乐从
+UI.Person.WillGrace,恩 {V}
+UI.Person.WillDread,威 {V}
+UI.Person.WillHate,恨 {V}
+UI.Person.WillLegit,正统性 {V}
+UI.Person.WillLoyal,忠诚 {V}
+UI.Person.WillFaith,信仰 {V}
+UI.Person.WillLever,把柄 {V}
+UI.Person.WillFavor,人情 {V}
+UI.Person.WillArrears,欠俸 {V}
+UI.Person.WillHostage,人质 {V}
+UI.Person.Faith,信仰
+UI.Person.Ties,亲近与仇怨
+UI.Person.TiesDead,亲近与仇怨（生前）
+UI.Person.WorstFoe,与{Name}结仇
+UI.Person.TiesSum,仇怨 {F} 人 · 亲近 {C} 人 · 其余 {R} 人
+UI.Person.TieWhy,第 {N} 年 · {Reason} · {What}
+UI.Person.RestN,其余 {N} 人
+UI.Person.Peers,同僚
+UI.Person.Towns,同乡
+UI.Person.Others,其他
+UI.Person.AndMore,还有 {N} 人
+UI.Person.Family,家人
+UI.Person.ToFamily,族谱 ›
+UI.Person.BornIn,生于{City}
+UI.Person.FatherIs,父 {Name}
+UI.Person.MotherIs,母 {Name}
+UI.Person.SpouseIs,配偶 {Name}
+UI.Person.KidsN,子女 {N}
+UI.Person.FamilyHead,{Name}族长
+UI.Person.FamilyOf,{Name}
+UI.Person.Parents,父母
+UI.Person.Spouse,配偶
+UI.Person.Children,子女
+UI.Person.Mood,心境与所求
+UI.Person.MoodCalm,心境平和
+UI.Person.MoraleIs,心气{X}
+UI.Person.Aim,目标
+UI.Person.AimNone,无所求
+UI.Person.Want,想要
+UI.Person.WantLeaves,晋升用的理性之叶
+UI.Person.WantGaze,神的注视
+UI.Person.Likes,偏好
+UI.Person.Hates,厌恶
+UI.Person.Deg0,无
+UI.Person.Deg1,微
+UI.Person.Deg2,一般
+UI.Person.Deg3,强
+UI.Person.Life,生平
+UI.Person.LifeN,{N} 条
+
+# 名词提示（紫色虚线）
+UI.Person.Term.Divinity,神性
+UI.Person.Term.Divinity.Tip,体内承载的神性；靠凝聚抬高上限，在上限以下回补。晋升要体内神性到门槛。
+UI.Person.Term.Reason,理性容量
+UI.Person.Term.Reason.Tip,出生时定下的盒子大小，装神性用；终身不变，到不了门槛就升不上去。
+UI.Person.Term.Boon,恩赐
+UI.Person.Term.Boon.Tip,注视他的神给的好处；被注视期间一直在。
+UI.Person.Term.Purse,私囊
+UI.Person.Term.Purse.Tip,他自己的钱与随身的东西，不算国库。
+UI.Person.Term.Will,听令
+UI.Person.Term.Will.Tip,接到敕令时肯不肯照做；下面列来源与正负。
+UI.Person.Term.Loyalty,忠诚
+UI.Person.Term.Loyalty.Tip,对吾神这位王的忠心。
+UI.Person.Term.Identity,认同
+UI.Person.Term.Identity.Tip,把自己当作哪一国的人。
+UI.Person.Term.Citizen,国民
+UI.Person.Term.Citizen.Tip,登记在本国名下的人。
+UI.Person.Term.Morale,心气
+UI.Person.Term.Morale.Tip,过得顺不顺心；太低会抗命、出走。
+
+# 族谱
+UI.Person.Tree,族谱
+UI.Person.TreeHead,族长 {Name}
+UI.Person.TreeCount,四代 {N} 人
+UI.Person.TreeParents,父母
+UI.Person.TreeSelf,这一辈
+UI.Person.TreeChildren,子女
+UI.Person.TreeGrand,孙辈
+UI.Person.TreeLegend,红框是本人 · 灰色是已故或已离 · 名字左键开他的面板
+
+# 右键菜单（U13）
+UI.Person.Menu.View,查看人物
+UI.Person.Menu.Listen,听心声
+UI.Person.Menu.Free,本年首次免费
+UI.Person.Menu.Cost,神性 {N}
+UI.Person.Menu.Heard,本年已听
+UI.Person.Menu.Summon,召见
+UI.Person.Menu.SummonLeft,还剩 {N} 次
+UI.Person.Menu.SummonYear,本年还剩 {N} 位
+UI.Person.Menu.SummonUsed,本年已召见三位
+UI.Person.Menu.SummonOwn,需要：本国的人
+UI.Person.Menu.Presence,无处不在
+UI.Person.Menu.Locate,在地图上显示
+UI.Person.Menu.NotOnMap,不在地图上
+
+# 键位
+UI.Person.KeyLeft,左键
+UI.Person.KeyRight,右键
+UI.Person.KeyHover,悬停
+UI.Person.KeyEsc,Esc
+UI.Person.KeyFold,块标题：展开 / 收起
+UI.Person.KeyName,名字：打开它的面板
+UI.Person.KeyMenu,人名：操作菜单
+UI.Person.KeyHoverWhat,词与图标：具体数
+UI.Person.KeyClose,关闭

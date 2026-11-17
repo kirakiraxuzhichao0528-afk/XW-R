@@ -263,6 +263,8 @@ namespace XWErrands
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
 	/** 他手上在办几件差事（带队或随行、还开着的；界面「在办差事 N 件」，C3 第 4 步，只读） */
 	XWCORE_API int32 CountActiveOf(const FXWWorld& World, FPersonHandle Person);
+	/** 他承办或协办的在办差事，期限近的在前（C3 第 12 步人物面板「今年」） */
+	XWCORE_API void GetActiveOf(const FXWWorld& World, FPersonHandle Person, TArray<const FErrand*>& Out);
 	/** 他手上一直做的那一桩（耕地、专家岗、驻守、自动探索；L9c 派遣树）；FindActiveOf 不认这几种 */
 	XWCORE_API const FErrand* FindOngoingOf(const FXWWorld& World, FPersonHandle Person);
 	/** 规划网（L8b-3）：这桩差事在等承办人挑做法 */

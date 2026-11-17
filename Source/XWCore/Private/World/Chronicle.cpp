@@ -616,3 +616,18 @@ namespace
 
 
 } // namespace XWChronicle
+
+// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+
+namespace XWChronicle
+{
+	void GetAbout(const FXWWorld& World, FPersonHandle Person, FCivilizationHandle Viewer, TArray<const FChronicleEntry*>& Out)
+	{
+		Out.Reset();
+		if (!Person.IsSet()) { return; }
+		for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+		{
+			if (E.Person == Person && (!Viewer.IsSet() || IsVisibleTo(E, Viewer))) { Out.Add(&E); }
+		}
+	}
+}

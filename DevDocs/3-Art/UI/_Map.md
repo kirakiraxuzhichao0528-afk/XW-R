@@ -20,7 +20,9 @@ flowchart LR
   UI_DiploPanel["外交面板<br/>UI.DiploPanel"]
   UI_DocsPage["批阅文书页<br/>UI.DocsPage"]
   UI_EdictSheet["谕令单<br/>UI.EdictSheet"]
+  UI_Errands["差事<br/>UI.Errands"]
   UI_EventCards["大事弹卡<br/>UI.EventCards"]
+  UI_ExplorePanel["探索点与神迹<br/>UI.ExplorePanel"]
   UI_GameOver["失败画面<br/>UI.GameOver"]
   UI_GameUI["局内界面<br/>UI.GameUI"]
   UI_Lens["透镜<br/>UI.Lens"]
@@ -46,6 +48,7 @@ flowchart LR
   UI_StoryView["剧情界面<br/>UI.StoryView"]
   UI_Style["界面风格<br/>UI.Style"]
   UI_TalkWorkbench["群聊工作台<br/>UI.TalkWorkbench"]
+  UI_TileCard["地块<br/>UI.TileCard"]
   UI_TopBar["顶栏<br/>UI.TopBar"]
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
@@ -59,18 +62,21 @@ flowchart LR
   UI_CourtShell --> UI_DocsPage
   UI_DocsPage --> UI_CourtShell
   UI_EdictSheet --> UI_CourtShell
+  UI_Errands --> UI_PolicyPanel
+  UI_ExplorePanel --> UI_CityPanel
   UI_GameUI --> UI_PolicyPanel
   UI_GameUI --> UI_OraclePanel
   UI_GameUI --> UI_StarChart
   UI_GameUI --> UI_PersonPanel
   UI_MemorialsPage --> UI_CourtShell
   UI_TalkWorkbench --> UI_CourtShell
+  UI_TileCard --> UI_CityPanel
+  UI_TileCard --> UI_ExplorePanel
   UI_YearReport --> UI_DocsPage
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class UI_BattleBar redo
-  class UI_CityPanel redo
   class UI_Court redo
   class UI_CraftPanel tbd
   class UI_DealTable tbd
@@ -78,7 +84,6 @@ flowchart LR
   class UI_DiploPanel redo
   class UI_GameOver redo
   class UI_GameUI redo
-  class UI_Market redo
   class UI_NotifyBar redo
   class UI_OraclePanel redo
   class UI_PersonPanel redo

@@ -34,6 +34,8 @@
 #include "World/XWWorld.h"
 #include "Progress/CivilizationProgress.h"
 #include "Core/XWText.h"
+#include "Progress/ProgressTree.h"
+#include "World/AppeasementRoll.h"
 
 const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 {
@@ -882,3 +884,67 @@ namespace
 
 } // namespace XWSequence
 
+
+// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+
+namespace XWSequence
+{
+	ESequenceRank GetPromotionGates(const FXWWorld& World, FPersonHandle Handle, TArray<FPromotionGate>& Out)
+	{
+		Out.Reset();
+		const FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person || Person->IsMonster() || Person->Rank >= ESequenceRank::Angel) { return ESequenceRank::Num; }   // 准神不走这一套（神挑与容纳仪式）
+		const ESequenceRank Target = (ESequenceRank)((int32)Person->Rank + 1);
+		auto Add = [&Out](FName Id, bool bMet) -> FPromotionGate& { FPromotionGate& G = Out.AddDefaulted_GetRef(); G.Id = Id; G.bMet = bMet; return G; };
+
+		// 果实（同 CanPromote：本国结了这一阶的果实）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+		Add(TEXT("Fruit"), Civ && XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(Target)), Civ->Progress, World.GetTrees()));
+
+		// 这一阶考的（序列表 PromoteNeed）
+		switch (GetSequencePromoteNeed(Target))
+		{
+		case ESequencePromoteNeed::Faith:
+			Add(TEXT("Faith"), Person->MainGod.IsSet());
+			break;
+		case ESequencePromoteNeed::Serve:
+		{
+			const int32 Need = GetSequencePromoteServeTurns(Target), Have = GetServedTurns(World, Handle);
+			Add(TEXT("Serve"), Have >= Need).Missing = FMath::Max(0, Need - Have);
+			break;
+		}
+		case ESequencePromoteNeed::Gazed:
+		{
+			const bool bGazed = Person->MainGod.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(Person->MainGod), TEXT("Gazed"), FNetNode::Of(Handle));
+			Add(TEXT("Gazed"), bGazed).God = Person->MainGod;
+			break;
+		}
+		case ESequencePromoteNeed::Wonder:
+			Add(TEXT("Wonder"), !FreeWonderOfCiv(World, Person->Civilization, World.GetPathwayOf(Handle)).IsNone());
+			break;
+		default:
+			break;
+		}
+
+		// 神性：持有到门槛；上限不到门槛时要先凝聚，按现在的凝聚速度估几年（只是估计）
+		const float Threshold = GetDivinityThreshold(Target);
+		{
+			FPromotionGate& G = Add(TEXT("Divinity"), Person->GetHeldDivinity() >= Threshold);
+			if (!G.bMet)
+			{
+				const float Gap = Threshold - FMath::Max(Person->GetDivinityCeiling(), Person->GetHeldDivinity());
+				const float Rate = GetCondenseRate(World, Handle);
+				G.Years = Gap <= 0.0f ? 0.0f : Rate > 0.0f ? Gap / Rate : -1.0f;
+			}
+		}
+
+		// 理性容量（终身）：容量 + 吃下去的理性之叶 ≥ 门槛；这里按配方件数的标准品级估
+		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
+		const float Leaves = Cost ? Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) : 0.0f;
+		Add(TEXT("Reason"), Person->ReasonCapacity + Leaves >= Threshold);
+
+		// 名额
+		Add(TEXT("Quota"), HasQuotaOnPathway(World, World.GetPathwayOf(Handle), Target));
+		return Target;
+	}
+}

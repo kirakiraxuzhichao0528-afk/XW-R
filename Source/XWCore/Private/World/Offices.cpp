@@ -24,6 +24,7 @@
 #include "World/Territory.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Entity/CityTypes.h"
 
 const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result)
 {
@@ -1249,3 +1250,18 @@ void GetSeated(const FXWWorld& World, TSet<FPersonHandle>& Out)
 }
 
 } // namespace XWOffices
+
+// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+
+namespace XWOffices
+{
+	void GetFiefsOf(const FXWWorld& World, FPersonHandle Lord, TArray<FCityHandle>& Out)
+	{
+		Out.Reset();
+		if (!Lord.IsSet()) { return; }
+		World.GetCities().ForEachCity([&World, Lord, &Out](FCityHandle H, const FCity&)
+		{
+			if (GetFiefLord(World, H) == Lord) { Out.Add(H); }
+		});
+	}
+}

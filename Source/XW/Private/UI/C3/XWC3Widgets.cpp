@@ -1448,4 +1448,57 @@ namespace XWC3
 			]
 		];
 	}
+	// --- C3 第 12 步：只读面板框 ---
+
+	TSharedRef<SWidget> ReadPane(const FReadPaneArgs& Args)
+	{
+		FSlateFontInfo TF = Kai(ESize::H2, true);
+		TF.LetterSpacing = 357;
+		const TCHAR* RibbonName = Args.Ribbon == EPaneRibbon::God ? TEXT("ribbon/title_god") : TEXT("ribbon/title_red");
+		const FLinearColor Tint = Args.Ribbon == EPaneRibbon::Dead ? FLinearColor(0.32f, 0.30f, 0.33f, 1.f) : FLinearColor::White;
+		TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).HeightOverride(48.f).MinDesiredWidth(200.f)
+				[
+					SNew(SBorder).BorderImage(Ribbon(RibbonName)).BorderBackgroundColor(Tint).Padding(FMargin(50.f, 0.f)).VAlign(VAlign_Center).HAlign(HAlign_Center)
+					[Label(Args.Title, TF, Args.Ribbon == EPaneRibbon::Dead ? Dim : Cream)]
+				]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(22.f, 6.f, 14.f, 0.f)[Label(Args.Sub, Kai(ESize::M), Dim)];
+		for (const TSharedRef<SWidget>& R : Args.Reads) { Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)[R]; }
+		Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)[CloseButton(Args.OnClose)];
+
+		TSharedRef<SVerticalBox> Col = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(84.f).Padding(FMargin(0.f, 0.f, 0.f, 6.f))[Head]];
+		if (Args.Tabs.Num() > 0)
+		{
+			TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+			for (int32 I = 0; I < Args.Tabs.Num(); ++I)
+			{
+				const bool bDot = Args.TabDots.IsValidIndex(I) && Args.TabDots[I];
+				const FText Why = Args.TabLocked.IsValidIndex(I) ? Args.TabLocked[I] : FText::GetEmpty();
+				TAttribute<int32> Cur = Args.Tab;
+				TFunction<void(int32)> On = Args.OnTab;
+				TSharedRef<SWidget> T = SNew(STab).Text(Args.Tabs[I]).bDot(bDot)
+					.bOn_Lambda([Cur, I]() { return Cur.Get() == I; })
+					.OnClicked_Lambda([On, I, Why]() { if (Why.IsEmpty() && On) { On(I); } });
+				if (!Why.IsEmpty())
+				{
+					T = WithTip(SNew(SBox).RenderOpacity(0.55f)[T], [Why](int32) { FTipContent C; C.Title = Why; return C; });
+				}
+				Tabs->AddSlot().FillWidth(1.f).Padding(I > 0 ? 6.f : 0.f, 0.f, 0.f, 0.f)[T];
+			}
+			Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Tabs];
+		}
+		Col->AddSlot().FillHeight(1.f)[Args.Body.IsValid() ? Args.Body.ToSharedRef() : SNullWidget::NullWidget];
+
+		return SNew(SBox).Padding(FMargin(112.f, 134.f, 0.f, 0.f)).HAlign(HAlign_Left).VAlign(VAlign_Top)
+			[
+				SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
+				[
+					SNew(SPanelC3).bDash(true).Padding(FMargin(24.f, 10.f, 24.f, 18.f))[Col]
+				]
+			];
+	}
 }

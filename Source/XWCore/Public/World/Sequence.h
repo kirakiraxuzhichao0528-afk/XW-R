@@ -269,4 +269,16 @@ namespace XWSequence
 
 	
 
+	/** 晋升面板的一项（C3 第 12 步人物面板「晋升」块；只读，判断照 CanPromote 同一套） */
+	struct FPromotionGate
+	{
+		FName Id;               // Fruit · Faith · Serve · Gazed · Wonder · Divinity · Reason · Quota（理性之叶还差几件是人身上的需求，界面读 XWTastes::GetNeeds）
+		bool bMet = false;
+		int32 Missing = 0;      // Serve：还差几回合
+		float Years = 0.0f;     // Divinity：再凝聚约几年（只是估计；凝聚不动时 −1）
+		FGodHandle God;         // Gazed：主信的神
+	};
+	/** 下一阶要查的每一项满足没有、缺什么（人物面板用，不能在界面里重写 CanPromote）；返回下一阶，没有下一阶（天使以上、怪物）返回 Num */
+	XWCORE_API ESequenceRank GetPromotionGates(const FXWWorld& World, FPersonHandle Person, TArray<FPromotionGate>& Out);
+
 }

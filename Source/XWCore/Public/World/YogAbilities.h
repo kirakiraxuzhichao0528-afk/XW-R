@@ -135,6 +135,16 @@ struct FInnerView
 	float FaithLead = 0.0f;
 };
 
+/** 心声里的一条隐情（C3 第 12 步人物面板；只在看过心声时给） */
+struct FInnerSecret
+{
+	FName Kind;              // Skim 私吞 · Grudge 恩怨 · Love 爱慕 · Envy 较劲 · Fear 畏惧
+	FPersonHandle Person;    // 对谁（私吞没有）
+	FCityHandle City;        // 私吞从哪座城流走
+	float Amount = 0.0f;     // 私吞的金币；其余是关系网络的数
+	bool bDanger = false;    // 会出事（置顶、红边）
+};
+
 namespace XWYogAbilities
 {
 	XWCORE_API const TArray<FYogAbilityDef>& GetAll();
@@ -162,6 +172,8 @@ namespace XWYogAbilities
 	XWCORE_API bool IsInnerVoiceOn(const FXWWorld& World);
 	/** 他心里（人物面板「他心里」一栏）：这一年没看过他返回 false */
 	XWCORE_API bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out);
+	/** 隐情清单：没败露的私吞、最强的恩怨、藏着的爱慕、较劲、最强的畏惧，最多 5 条，会出事的置顶；没看过心声给空 */
+	XWCORE_API void GetSecrets(const FXWWorld& World, FPersonHandle Person, TArray<FInnerSecret>& Out);
 
 	// --- 看到的：不受情报层限制 ---
 	XWCORE_API bool IsPanelOpen(const FXWWorld& World, FPersonHandle Person);

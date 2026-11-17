@@ -362,4 +362,28 @@ namespace XWC3
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 	};
+	// --- C3 第 12 步（人物面板）补的部件：第 12 ~ 20 步的只读面板共用 ---
+
+	/** 只读面板框的缎带颜色 */
+	enum class EPaneRibbon : uint8 { Red, God, Dead };
+	/** 只读面板框的参数：页头（缎带名、氛围句、读数、关闭）、页签、正文 */
+	struct FReadPaneArgs
+	{
+		FText Title;
+		EPaneRibbon Ribbon = EPaneRibbon::Red;
+		FText Sub;                               // 氛围句（文楷）
+		TArray<TSharedRef<SWidget>> Reads;       // 页头读数（P16 Cell）
+		TArray<FText> Tabs;                      // 空 = 不画页签条
+		TArray<bool> TabDots;                    // 页签红点（与 Tabs 同长或空）
+		TArray<FText> TabLocked;                 // 锁着的页签写原因（空字 = 没锁）
+		TAttribute<int32> Tab;
+		TFunction<void(int32)> OnTab;
+		TSharedPtr<SWidget> Body;
+		FSimpleDelegate OnClose;
+	};
+	/**
+	 * 只读面板框（第 12 ~ 20 步，主会话 11-17 定）：1600 × 900 下摆在 left 112、top 134、1366 × 740（警报行下让出一排）；
+	 * 面板底、硬边双框、内圈金虚线、四角角花；页头左边缎带名 + 氛围句，右边读数格与关闭；页签条高 52；下面正文
+	 */
+	TSharedRef<SWidget> ReadPane(const FReadPaneArgs& Args);
 }

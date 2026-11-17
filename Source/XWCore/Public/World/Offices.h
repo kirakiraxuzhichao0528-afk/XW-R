@@ -172,6 +172,8 @@ namespace XWOffices
 	XWCORE_API int32 GetPeerRank(const FXWWorld& World, FPersonHandle Person);
 	/** 这座城所在封地的封君；不在封地里返回空 */
 	XWCORE_API FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City);
+	/** 他是哪几座城的封地领主（遍历城，不存；C3 第 12 步人物面板「官与爵」） */
+	XWCORE_API void GetFiefsOf(const FXWWorld& World, FPersonHandle Lord, TArray<FCityHandle>& Out);
 	/** 晋爵 / 削爵（敕令，王下；2.0 落地 B7-5，用户 11-11 定甲）：Delta +1 晋一等（到公为止）、−1 削一等，男爵再削就除爵（封地撤掉）；他得是本国有封地的人 */
 	XWCORE_API bool CanChangePeerage(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
 	/** 世袭（袭爵与封地上限，用户 11-11）：封爵、晋爵时勾上的才世袭；不世袭的封君死了封地就撤 */

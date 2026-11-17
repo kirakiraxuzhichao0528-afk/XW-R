@@ -12,7 +12,7 @@
 | 最大的环（个系统） | 27 | 27 |
 | 向上层调用（条） | 3 | 3 |
 | 规则层之间的调用（条） | 453 | 453 |
-| 驱动与呈现层发出的调用（不计） | 666 | — |
+| 驱动与呈现层发出的调用（不计） | 763 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -20,7 +20,7 @@
 
 | 系统 A | 系统 B | A 调 B 经由 | B 调 A 经由 |
 | --- | --- | --- | --- |
-| [AGENT.Appeasement](GROWTH/安抚物与装备.md) | [AGENT.Sequence](GROWTH/序列与晋升.md) | `XWSequence` | `XWAppeasementKinds` |
+| [AGENT.Appeasement](GROWTH/安抚物与装备.md) | [AGENT.Sequence](GROWTH/序列与晋升.md) | `XWSequence` | `XWAppeasement`、`XWAppeasementKinds` |
 | [AGENT.Exploration](GROWTH/探索.md) | [AGENT.Sequence](GROWTH/序列与晋升.md) | `XWSequence`、`XWSequencePromotion` | `XWExploration` |
 | [AGENT.Sequence](GROWTH/序列与晋升.md) | [BASE.Effects](WORLD/效果.md) | `XWModifiers` | `XWEra` |
 | [BASE.Bonds](SOCIETY/关系规则.md) | [LAND.Districts](ECON/建筑.md) | `XWBuildingPosts` | `XWStances` |

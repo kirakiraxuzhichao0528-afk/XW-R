@@ -2,8 +2,10 @@
 
 #include "UI/C3/XWC3ReadPanel.h"
 
+#include "UI/C3/SXWCityPage.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/XWTheme.h"
 
 #include "Core/XWParams.h"
@@ -68,8 +70,7 @@ namespace XWC3Read
 
 	void SelectCity(FCityHandle City)
 	{
-		UWorld* W = GWorld;
-		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->SelectCity(City); }
+		XWC3City::Open(City);   // 第 13 步的新城市面板（压一层，Esc 回原处）
 	}
 
 	namespace
@@ -84,17 +85,7 @@ namespace XWC3Read
 
 	TSharedRef<SWidget> PersonMenu(FPersonHandle Person)
 	{
-		const FXWWorld* W = XWC3Court::World();
-		TArray<FMenuItem> Items;
-		const float Cost = W ? XWYogAbilities::GetCost(*W, EYogAbility::LookPerson) : 0.f;
-		const FPersonHandle P = Person;
-		AddItem(Items, TEXT("person"), XWText::Get(TEXT("UI.Read.Menu.ViewPerson")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
-		AddItem(Items, TEXT("listen"), XWText::Get(TEXT("UI.Read.Menu.Listen")),
-			Cost <= 0.f ? XWText::Get(TEXT("UI.Read.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Read.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, true, true,
-			FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; const FCommandResult R = XWC3Court::Issue(C); UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code); }));
-		AddItem(Items, TEXT("summon"), XWText::Get(TEXT("UI.Read.Menu.Summon")), XWText::Get(TEXT("UI.Read.Menu.SummonWhy")), true, false, false, FSimpleDelegate());
-		AddItem(Items, TEXT("locate"), XWText::Get(TEXT("UI.Read.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
-		return ContextMenu(Label(W ? PersonName(*W, Person) : FText::GetEmpty(), Sans(ESize::S), Cream), Items);
+		return XWC3Person::MakeMenu(Person);   // C3 第 12 步：人的菜单只有一张（规格-12 第四节）
 	}
 
 	TSharedRef<SWidget> CityMenu(FCityHandle City)
@@ -121,7 +112,7 @@ namespace XWC3Read
 		if (!W || !W->GetEntities().FindPerson(Person)) { return Label(XWText::Get(TEXT("UI.Read.None")), Font, Dim); }
 		const FPersonHandle P = Person;
 		return SNew(SLink).Text(PersonName(*W, Person)).Font(Font)
-			.OnClicked(FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }))
+			.OnClicked(FSimpleDelegate::CreateLambda([P]() { XWC3Person::Open(P); }))   // C3 第 12 步：开新人物面板
 			.Menu([P]() { return PersonMenu(P); });
 	}
 

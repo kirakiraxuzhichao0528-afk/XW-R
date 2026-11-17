@@ -25,6 +25,8 @@
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/Network.h"
+#include "Entity/PersonTypes.h"
 
 const TCHAR* GetYogAbilityId(EYogAbility Ability)
 {
@@ -556,4 +558,56 @@ void TickTurn(FXWWorld& World)
 	S.Panels.Reset();
 	S.PresenceTile = INDEX_NONE;   // 视野在这之后的那次刷新里收回
 }
+}
+
+// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+
+namespace XWYogAbilities
+{
+	void GetSecrets(const FXWWorld& World, FPersonHandle Person, TArray<FInnerSecret>& Out)
+	{
+		Out.Reset();
+		FInnerView V;
+		if (!GetInnerView(World, Person, V)) { return; }
+		const FNetNode Me = FNetNode::Of(Person);
+
+		// 没败露的私吞：近两年他经手、暗中流走的钱（收入账的经手人），按从哪里流走的合起来
+		const int32 Year = World.Holdings.Entries.Num() > 0 ? World.Holdings.Entries.Last().Year : 0;
+		TMap<FHolder, float> Skims;
+		for (const FLedgerEntry& E : World.Holdings.Entries)
+		{
+			if (E.Agent == Person && E.bSecret && E.Yield == EYieldType::Gold && E.Year >= Year - 1 && E.Amount > 0.0f) { Skims.FindOrAdd(E.From) += E.Amount; }
+		}
+		for (const TPair<FHolder, float>& S : Skims)
+		{
+			FInnerSecret& X = Out.AddDefaulted_GetRef();
+			X.Kind = TEXT("Skim");
+			X.City = S.Key.AsCity();
+			X.Amount = S.Value;
+			X.bDanger = true;
+		}
+
+		// 最强的恩怨、藏着的爱慕、较劲（同心声）
+		if (V.Grudge.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Grudge"); X.Person = V.Grudge; X.Amount = V.GrudgeValue; X.bDanger = V.GrudgeValue >= 70.0f; }
+		if (V.Love.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Love"); X.Person = V.Love; X.Amount = V.LoveValue; }
+		if (V.Envy.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Envy"); X.Person = V.Envy; X.Amount = V.EnvyValue; }
+
+		// 最强的畏惧：对谁怕得最深（王以外）
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
+		{
+			const FPersonHandle King = World.GetRulerOf(World.GetEntities().FindPerson(Person) ? World.GetEntities().FindPerson(Person)->Civilization : FCivilizationHandle());
+			FPersonHandle Best;
+			float BestV = 0.0f;
+			for (const FRelationTie& T : Book->Ties)
+			{
+				if (T.Target.Kind != ENetNodeKind::Person || T.Target.AsPerson() == King) { continue; }
+				const float F = T.Get(TEXT("Fear"));
+				if (F > BestV) { BestV = F; Best = T.Target.AsPerson(); }
+			}
+			if (Best.IsSet() && BestV >= 20.0f) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Fear"); X.Person = Best; X.Amount = BestV; }
+		}
+
+		Out.StableSort([](const FInnerSecret& A, const FInnerSecret& B) { return A.bDanger && !B.bDanger; });   // 会出事的置顶
+		if (Out.Num() > 5) { Out.SetNum(5); }
+	}
 }
