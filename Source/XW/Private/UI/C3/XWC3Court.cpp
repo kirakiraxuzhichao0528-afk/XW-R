@@ -189,6 +189,34 @@ namespace XWC3Court
 		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->OpenStarChartForDev(); }
 	}
 
+	int32& EndingFrom() { static int32 V = INDEX_NONE; return V; }
+
+	void EndYear()
+	{
+		AXWDemoGameMode* M = Mode();
+		const FXWWorld* W = World();
+		if (!M || !W || IsEndingYear()) { return; }
+		EndingFrom() = W->GetCurrentTurn();
+		M->StepTurns(1);
+	}
+
+	bool IsEndingYear()
+	{
+		const FXWWorld* W = World();
+		if (!W || EndingFrom() == INDEX_NONE) { return false; }
+		if (W->GetCurrentTurn() != EndingFrom()) { EndingFrom() = INDEX_NONE; return false; }
+		return true;
+	}
+
+	bool IsCourtDue(int32* OutCourtNo)
+	{
+		const FXWWorld* W = World();
+		if (!W || XWCourtDay::IsInCourt(*W)) { return false; }
+		const XWCourtDay::FCalendar C = XWCourtDay::GetCalendarOfTurn(*W, W->GetCurrentTurn());
+		if (OutCourtNo) { *OutCourtNo = C.CourtNo; }
+		return C.bCourtDay && W->Court.CourtNo < C.CourtNo;   // 同 XWCourtDay::Begin 的判定
+	}
+
 	void FocusTile(int32 Tile)
 	{
 		UWorld* W = GWorld;

@@ -49,4 +49,9 @@ namespace XWC3Court
 	void OpenStarChart();
 	/** 镜头移到一格（年报一行左键，C3 第 8 步） */
 	void FocusTile(int32 Tile);
+	/** 结束这一年（C3 第 10 步，10-6 甲：调旧的结束回合入口 StepTurns(1)，流程照旧）；按下后到下一回合前算「结算中」 */
+	void EndYear();
+	bool IsEndingYear();
+	/** 这一回合该开临世、还没开（10-7 甲）；OutCourtNo = 第几次 */
+	bool IsCourtDue(int32* OutCourtNo = nullptr);
 }

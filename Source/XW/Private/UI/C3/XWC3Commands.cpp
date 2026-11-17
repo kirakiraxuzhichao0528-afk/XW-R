@@ -12,6 +12,7 @@
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWEdictSheet.h"
+#include "UI/C3/SXWEventCards.h"
 #include "UI/C3/SXWHud.h"
 #include "UI/C3/SXWOracleReveal.h"
 #include "UI/C3/SXWYearReport.h"
@@ -131,6 +132,7 @@ namespace XWC3Commands
 			return true;
 		}
 		if (Name.Equals(TEXT("Hud"), ESearchCase::IgnoreCase)) { XWC3Hud::Open(); return true; }   // C3 第 9 步：常驻层（页头与警报行）
+		if (Name.Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(); return true; }   // C3 第 10 步：上一回合的大事卡队列
 		if (Name.Equals(TEXT("HudClose"), ESearchCase::IgnoreCase)) { XWC3Hud::Close(); return true; }
 		if (Name.Equals(TEXT("YearReport"), ESearchCase::IgnoreCase)) { XWC3YearReport::Open(); return true; }   // C3 第 8 步：上一年的年报
 		if (Name.StartsWith(TEXT("YearPage."), ESearchCase::IgnoreCase)) { XWC3YearReport::DevPage(FCString::Atoi(*Name.RightChop(9))); return true; }
@@ -168,6 +170,8 @@ namespace XWC3Commands
 	{
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Petition"), ESearchCase::IgnoreCase)) { XWC3Petition::Show(FCString::Atoi(*Args[1])); return; }   // 只读奏章纸：XW.UI.Show Petition <线号>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Docs"), ESearchCase::IgnoreCase)) { XWC3Docs::Carry(FCString::Atoi(*Args[1])); ShowScreen(TEXT("Docs")); return; }   // 批阅文书停在这一份
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(FCString::Atoi(*Args[1])); return; }   // XW.UI.Show Events <回合>
+		if (Args.Num() > 1 && Args[0].Equals(TEXT("EventCard"), ESearchCase::IgnoreCase)) { XWC3EventCards::ShowOne(FName(*Args[1])); return; }   // XW.UI.Show EventCard <CityLost | OuterLanded | WarOnUs | ...>
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Hud"), ESearchCase::IgnoreCase))   // 页头固定成四格 / 两格（截图用）：XW.UI.Show Hud Compact | Report | Full | Auto
 		{
 			const FString M = Args[1];
@@ -178,12 +182,12 @@ namespace XWC3Commands
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("EdictBrief"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Edict::OpenBrief(FName(*Args[1]), FXWCommand(), XWC3Edict::EReason::Self); return; }   // 谕令单简版：XW.UI.Show EdictBrief <敕令 Id>
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
+			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"));
 		}
 	}
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
-	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
+	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

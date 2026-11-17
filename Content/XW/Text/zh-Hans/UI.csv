@@ -656,3 +656,54 @@ UI.Hud.Alert.HeadVacant,主事空缺
 UI.Hud.Alert.HeadVacant.Item,{Inst}
 UI.Hud.Alert.Outbid,出价被压过
 UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被压过
+# C3 第 10 步：年里的大地图（导航、世界动向、结束这一年）与大事弹卡（规格-10 第六节）
+UI.Hud.Nav.Report,年报
+UI.Hud.Nav.Person,人物
+UI.Hud.Nav.Church,教廷
+UI.Hud.Nav.Diplomacy,外交
+UI.Hud.Nav.Stars,星位图
+UI.Hud.Nav.Errands,差事
+UI.Hud.Nav.Market,集市
+UI.Hud.Nav.Chronicle,编年史
+UI.Hud.NavLater,第 {N} 步
+UI.Hud.FeedClick,左键：移动镜头
+UI.Hud.EndYear,结束这一年
+UI.Hud.EnterCourt,进入第 {N} 次临世
+UI.Hud.NeedSudden,需要：处理 {N} 份突发祈愿
+UI.Hud.KeyRight,右键一格
+UI.Hud.KeyRightDo,权能与面板
+UI.Hud.KeyRack,左键祈愿栏
+UI.Hud.KeyRackDo,处理突发祈愿
+UI.Events.Title.CityLost,失去城市
+UI.Events.Title.OuterLanded,外神降临
+UI.Events.Title.WarOnUs,宣战
+UI.Events.Title.CityTurned,城市倒戈
+UI.Events.Title.Barrier,内层屏障撤去
+UI.Events.Title.BarrierOuter,外层开口
+UI.Events.Title.UltimateOnUs,终极权能
+UI.Events.Title.Backlash,神谕反噬
+UI.Events.Title.Unsealed,禁制解开
+UI.Events.Title.QuasiGodUp,准神登临
+UI.Events.Title.QuasiGodDied,准神陨落
+UI.Events.Title.AngelDied,天使陨落
+UI.Events.Row.City,城市
+UI.Events.Row.Taker,夺城者
+UI.Events.Row.Who,哪一位
+UI.Events.Row.Awake,地上现有
+UI.Events.AwakeValue,{N} / {M} 位
+UI.Events.Row.Civ,国
+UI.Events.Row.Reason,理由
+UI.Events.WarFormal,正式宣战
+UI.Events.WarRaid,突袭
+UI.Events.WarHoly,圣战
+UI.Events.Row.To,投向
+UI.Events.Disbanded,解散
+UI.Events.Row.Caster,施放者
+UI.Events.Row.Power,权能
+UI.Events.Row.Cause,原因
+UI.Events.Row.Effect,后果
+UI.Events.BlightValue,首都产出 −{N}%
+UI.Events.Row.Person,人物
+UI.Events.Locate,查看位置
+UI.Events.Continue,继续
+UI.Events.Queue,第 {I} / {N} 张 · 看完出第 {Year} 年年报

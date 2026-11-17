@@ -19,6 +19,7 @@ flowchart LR
   UI_DiploPanel["外交面板<br/>UI.DiploPanel"]
   UI_DocsPage["批阅文书页<br/>UI.DocsPage"]
   UI_EdictSheet["谕令单<br/>UI.EdictSheet"]
+  UI_EventCards["大事弹卡<br/>UI.EventCards"]
   UI_GameOver["失败画面<br/>UI.GameOver"]
   UI_GameUI["局内界面<br/>UI.GameUI"]
   UI_Lens["透镜<br/>UI.Lens"]

@@ -2,6 +2,8 @@
 
 #include "UI/C3/SXWHud.h"
 
+#include "UI/C3/SXWCourtDialogs.h"
+#include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWYearReport.h"
@@ -24,6 +26,9 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "World/Alerts.h"
+#include "World/Cases.h"
+#include "World/Chronicle.h"
+#include "World/Documents.h"
 #include "World/CourtDay.h"
 #include "World/Era.h"
 #include "World/Errands.h"
@@ -42,6 +47,26 @@ namespace XWC3HudImpl
 	EMode& Forced() { static EMode V = EMode::Auto; return V; }
 	TMap<FName, int32>& Ignored() { static TMap<FName, int32> V; return V; }   // 忽略时那一类的件数（变多再出，9-8 甲）
 	TSharedPtr<SWidget>& Root() { static TSharedPtr<SWidget> V; return V; }
+	TMap<FName, FSimpleDelegate>& NavHandlers() { static TMap<FName, FSimpleDelegate> V; return V; }
+	struct FFeedLine { FText Line; int32 Tile = INDEX_NONE; int32 Turn = 0; };
+	TArray<FFeedLine>& Pushed() { static TArray<FFeedLine> V; return V; }   // 年里新发生的（PushFeed）
+
+	/** 左侧导航八项（样张 10 的次序）：Id、图标、名字键、没登记时写第几步 */
+	struct FNavDef { const TCHAR* Id; const TCHAR* Icon; int32 Step; };
+	const FNavDef Navs[] = {
+		{ TEXT("Report"), TEXT("icon/g-docs"), 8 }, { TEXT("Person"), TEXT("icon/ic-person"), 12 }, { TEXT("Church"), TEXT("icon/ic-crown"), 14 }, { TEXT("Diplomacy"), TEXT("alert/war"), 17 },
+		{ TEXT("Stars"), TEXT("oracle/g-eye"), 18 }, { TEXT("Errands"), TEXT("icon/g-summon"), 15 }, { TEXT("Market"), TEXT("alert/outbid"), 20 }, { TEXT("Chronicle"), TEXT("deco/scroll"), 16 } };
+
+	/** 警报归到导航哪一项（红点，规格 H1） */
+	FName NavOfAlert(FName Kind)
+	{
+		const FString K = Kind.ToString();
+		if (K == TEXT("War")) { return TEXT("Diplomacy"); }
+		if (K == TEXT("Arrears") || K == TEXT("FactionDiscontent") || K == TEXT("GraftExposed") || K == TEXT("HeadVacant")) { return TEXT("Church"); }
+		if (K == TEXT("ErrandExposed")) { return TEXT("Errands"); }
+		if (K == TEXT("Outbid")) { return TEXT("Market"); }
+		return NAME_None;
+	}
 
 	AXWDemoPlayerController* Controller()
 	{
@@ -187,6 +212,14 @@ namespace XWC3HudImpl
 					SNew(SOverlay)
 					+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top)[SAssignNew(Top, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 70.f, 0.f, 0.f))[SAssignNew(Alerts, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(14.f, 84.f, 0.f, 0.f))[SAssignNew(Nav, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 80.f, 22.f, 0.f))[SAssignNew(Rack, XWC3::SRack)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 200.f, 112.f, 0.f))[SAssignNew(Feed, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
+					[
+						XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })
+					]
 				]
 			];
 		}
@@ -203,14 +236,162 @@ namespace XWC3HudImpl
 			FString Sig = FString::Printf(TEXT("%d|%d|%.0f|%.0f|%d"), W->GetCurrentTurn(), (int32)M,
 				XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Gold), XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity), W->Oracles.Cards.Num());
 			for (const FAlertLine& L : Lines) { Sig += FString::Printf(TEXT("|%s%d%d"), *L.Kind.ToString(), L.Items.Num(), Ignored().FindRef(L.Kind)); }
+			int32 CourtNo = 0;
+			const bool bDue = XWC3Court::IsCourtDue(&CourtNo);
+			Sig += FString::Printf(TEXT("|s%d|d%d|e%d|f%d|r%d|n%d"), XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()), bDue ? 1 : 0, XWC3Court::IsEndingYear() ? 1 : 0, Pushed().Num(), XWC3YearReport::LastOpenedTurn(), NavHandlers().Num());
 			if (Sig == LastSig) { return; }
 			LastSig = Sig;
 			Top->SetContent(MakeTop(*W, M));
 			Alerts->SetContent(MakeAlerts(*W, Lines));
+			Nav->SetContent(MakeNav(*W, Lines));
+			Feed->SetContent(MakeFeed(*W));
+			End->SetContent(MakeEnd(*W, bDue, CourtNo));
+			RefreshRack(*W);
 		}
+		virtual bool SupportsKeyboardFocus() const override { return false; }
 	private:
 		TSharedPtr<SBox> Top;
 		TSharedPtr<SBox> Alerts;
+		TSharedPtr<SBox> Nav;
+		TSharedPtr<SBox> Feed;
+		TSharedPtr<SBox> End;
+		TSharedPtr<XWC3::SRack> Rack;
+
+		/** H1 左侧导航：一项一格（46 圆图标 + 名字），有警报的右上红点；没登记的灰着悬停写「第 N 步」 */
+		TSharedRef<SWidget> MakeNav(const FXWWorld& W, const TArray<FAlertLine>& Lines)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			TSet<FName> Dots;
+			for (const FAlertLine& L : Lines) { const FName N = NavOfAlert(L.Kind); if (!N.IsNone()) { Dots.Add(N); } }
+			if (XWC3YearReport::LastOpenedTurn() != W.GetCurrentTurn() - 1 && W.GetCurrentTurn() > 0) { Dots.Add(TEXT("Report")); }   // 10-4 甲：上一年的年报还没打开过
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			for (const FNavDef& D : Navs)
+			{
+				const FName Id(D.Id);
+				const FSimpleDelegate* Open = NavHandlers().Find(Id);
+				const bool bOn = Open && Open->IsBound();
+				const FSimpleDelegate Click = bOn ? *Open : FSimpleDelegate();
+				const FText Name = XWText::Get(*(TEXT("UI.Hud.Nav.") + Id.ToString()));
+				const FText Later = XWTheme::Fmt(TEXT("UI.Hud.NavLater"), TEXT("N"), XWText::Int(D.Step));
+				TSharedRef<SWidget> Item = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bOn)
+					.OnClicked_Lambda([Click]() { Click.ExecuteIfBound(); return FReply::Handled(); })
+					[
+						SNew(SBox).WidthOverride(64.f).Padding(FMargin(0.f, 6.f))
+						[
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+							[
+								SNew(SOverlay)
+								+ SOverlay::Slot()[SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)[SNew(SImage).Image(Image(TEXT("seal/medring")))]]
+								+ SOverlay::Slot().Padding(12.f)[SNew(SImage).Image(Image(D.Icon)).ColorAndOpacity(FSlateColor(bOn ? Cream : OffText))]
+								+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
+								[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility(Dots.Contains(Id) ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
+							]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::XS), bOn ? Cream : OffText)]
+						]
+					];
+				V->AddSlot().AutoHeight()[WithTip(Item, [Name, bOn, Later](int32) { FTipContent T; T.Title = Name; if (!bOn) { T.Rows.Add(Label(Later, Sans(ESize::S), Dim)); } return T; })];
+			}
+			return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 200))).Padding(FMargin(4.f, 6.f))[V];
+		}
+
+		/** H2 祈愿栏（年里）：只放开着、没压下的突发；左键开年里的突发页停在这份 */
+		void RefreshRack(const FXWWorld& W)
+		{
+			TArray<XWC3::FRackToken> Tokens;
+			TArray<const FDocCase*> Book;
+			XWCases::GetBook(W, XWC3Court::YogCiv(), Book);
+			for (const FDocCase* C : Book)
+			{
+				if (!C || !C->bSudden) { continue; }
+				XWC3::FRackToken T;
+				T.Icon = XWC3Court::KindIcon(*C);
+				T.bUrgent = true;
+				T.Title = XWC3Court::ShortName(*C);
+				T.Line = XWC3Court::WhoAsks(*C);
+				T.Thread = C->Thread;
+				const int32 Th = C->Thread;
+				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });
+				Tokens.Add(T);
+			}
+			Rack->SetTokens(Tokens);
+			Rack->SetVisibility(Tokens.Num() > 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed);
+		}
+
+		/** H3 世界动向：上一年结算记下的、本国看得到且要布告的，加年里新发生的；最新在上，最多 5 条，第 3 条起淡（10-3 甲） */
+		TSharedRef<SWidget> MakeFeed(const FXWWorld& W)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			TArray<FFeedLine> Lines;
+			for (int32 I = Pushed().Num() - 1; I >= 0; --I) { if (Pushed()[I].Turn == W.GetCurrentTurn()) { Lines.Add(Pushed()[I]); } }
+			const TArray<FChronicleEntry>& All = W.GetChronicle().GetEntries();
+			for (int32 I = All.Num() - 1; I >= 0 && Lines.Num() < 5; --I)
+			{
+				const FChronicleEntry& E = All[I];
+				if (E.Turn < W.GetCurrentTurn() - 1) { break; }
+				if (E.Turn != W.GetCurrentTurn() - 1 || !XWChronicle::IsVisibleTo(E, XWC3Court::YogCiv()) || !XWChronicle::ShouldNotice(E)) { continue; }
+				FFeedLine F;
+				F.Line = FText::FromString(XWChronicle::Describe(E));
+				const FCity* C = E.City.IsSet() ? W.GetCities().Find(E.City) : nullptr;
+				F.Tile = E.Tile != INDEX_NONE ? E.Tile : C ? C->CenterTile : INDEX_NONE;
+				Lines.Add(F);
+			}
+			if (Lines.Num() > 5) { Lines.SetNum(5); }
+			if (Lines.Num() == 0) { return SNullWidget::NullWidget; }
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			for (int32 I = 0; I < Lines.Num(); ++I)
+			{
+				const FFeedLine F = Lines[I];
+				V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
+				[
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+					.OnClicked_Lambda([F]() { if (F.Tile != INDEX_NONE) { XWC3Court::FocusTile(F.Tile); } return FReply::Handled(); })
+					[
+						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 200))).Padding(FMargin(10.f, 6.f)).RenderOpacity(I >= 2 ? 0.55f : 1.f)
+						[
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight()[Label(F.Line, Sans(ESize::S), XWTheme::Text, true, 280.f)]
+							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(F.Tile != INDEX_NONE ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Hud.FeedClick")), Sans(ESize::XS), Dim)]]
+						]
+					]
+				];
+			}
+			return SNew(SBox).WidthOverride(300.f)[V];
+		}
+
+		/** H5 结束这一年：平常 · 灰着（有突发）· 进入第 N 次临世 · 结算中 */
+		TSharedRef<SWidget> MakeEnd(const FXWWorld& W, bool bDue, int32 CourtNo)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const int32 Sudden = XWCases::CountOpenSudden(W, XWC3Court::YogCiv());
+			const bool bEnding = XWC3Court::IsEndingYear();
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			if (bDue)
+			{
+				V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(300.f).Text(XWTheme::Fmt(TEXT("UI.Hud.EnterCourt"), TEXT("N"), XWText::Int(CourtNo))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3CourtDialogs::ShowEntry))];
+				return V;
+			}
+			if (Sudden > 0 && !bEnding)
+			{
+				V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 0.f, 6.f)
+				[
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+					.OnClicked_Lambda([]()
+					{
+						TArray<const FDocCase*> Book;
+						if (const FXWWorld* Wd = XWC3Court::World()) { XWCases::GetBook(*Wd, XWC3Court::YogCiv(), Book); }
+						for (const FDocCase* C : Book) { if (C && C->bSudden) { XWC3Docs::Carry(C->Thread); XWC3Docs::OpenYear(); break; } }
+						return FReply::Handled();
+					})
+					[Label(XWTheme::Fmt(TEXT("UI.Hud.NeedSudden"), TEXT("N"), XWText::Int(Sudden)), Sans(ESize::S, true), Bad)]
+				];
+			}
+			V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(260.f).Text(XWText::Get(TEXT("UI.Hud.EndYear"))).bEnabled(Sudden == 0 && !bEnding).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Court::EndYear))];
+			return V;
+		}
 		FString LastSig;
 		double NextCheck = 0.0;
 
@@ -385,6 +566,8 @@ namespace XWC3Hud
 	void Open(EMode Mode)
 	{
 		Forced() = Mode;
+		if (!NavHandlers().Contains(TEXT("Report"))) { SetNavHandler(TEXT("Report"), FSimpleDelegate::CreateLambda([]() { XWC3YearReport::Open(); })); }
+		if (!NavHandlers().Contains(TEXT("Stars"))) { SetNavHandler(TEXT("Stars"), FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart)); }   // 第 18 步前开旧的星位图
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid()) { return; }
 		if (!Root().IsValid())
@@ -407,4 +590,17 @@ namespace XWC3Hud
 
 	bool IsOpen() { return Root().IsValid(); }
 	TSharedPtr<SWidget> GetRoot() { return Root(); }
+
+	void SetNavHandler(FName Item, FSimpleDelegate InOpen)
+	{
+		NavHandlers().Add(Item, InOpen);
+	}
+
+	void PushFeed(const FText& Line, int32 Tile)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		FFeedLine F; F.Line = Line; F.Tile = Tile; F.Turn = W ? W->GetCurrentTurn() : 0;
+		Pushed().Add(F);
+		if (Pushed().Num() > 20) { Pushed().RemoveAt(0); }
+	}
 }

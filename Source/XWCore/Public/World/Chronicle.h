@@ -254,6 +254,15 @@ namespace XWChronicle
 	/** 要不要弹布告（C2）：种类表标了弹，或晋升到门槛序列（准神） */
 	XWCORE_API bool ShouldNotice(const FChronicleEntry& Entry);
 
+	/** 大事弹卡的一张（C3 第 10 步）：卡的种类（CityLost · OuterLanded · WarOnUs · CityTurned · Barrier · UltimateOnUs · Backlash · Unsealed · QuasiGod）与那一条 */
+	struct FUrgentEvent
+	{
+		FName Card;
+		const FChronicleEntry* Entry = nullptr;
+	};
+	/** 第 Turn 回合要弹的大事（只读；只挑这一国看得到、和它有关的，按卡的次序排；神谕反噬等级 0 不弹；化身遇刺规则没记，没有这一种，10-5 甲） */
+	XWCORE_API void GetUrgentFor(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FUrgentEvent>& Out);
+
 	/**
 	 * 一条转成句子（C3）：文字表 `Chronicle.csv` 的 `ChronicleText.<种类 Id>`（日语版 T-6b），一类一句（宣战按 Count 分正式 / 突袭 / 圣战）。
 	 * 占位符：{Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank}（Count 当序列）{Era}（Count 当时代）{OldEra}（Amount 当时代）{Killer}（有凶手时「，死于 某某」）

@@ -15,6 +15,8 @@ namespace XWC3YearReport
 {
 	/** 打开第 Turn 回合那一年的年报（INDEX_NONE = 上一年，同 XW.Report）；手上的神谕牌年里完成了还没揭过的先弹揭晓（7-2 甲） */
 	void Open(int32 Turn = INDEX_NONE);
+	/** 上一次打开的是哪一回合的年报（常驻层导航「年报」的红点，10-4 甲；没打开过 INDEX_NONE） */
+	int32 LastOpenedTurn();
 	/** 开发命令（截图用）：切到第几页（0 紧急事项 · 1 敕令进展 · 2 世界大事 · 3 一般奏报） */
 	void DevPage(int32 Page);
 }

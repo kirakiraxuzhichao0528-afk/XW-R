@@ -334,6 +334,38 @@ bool IsVisibleTo(const FChronicleEntry& Entry, FCivilizationHandle Viewer)
 	return Entry.Civ == Viewer || Entry.OtherCiv == Viewer;
 }
 
+void GetUrgentFor(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FUrgentEvent>& Out)
+{
+	Out.Reset();
+	static const TCHAR* Order[] = { TEXT("CityLost"), TEXT("OuterLanded"), TEXT("WarOnUs"), TEXT("CityTurned"), TEXT("Barrier"), TEXT("UltimateOnUs"), TEXT("Backlash"), TEXT("Unsealed"), TEXT("QuasiGod") };
+	auto CardOf = [Civ](const FChronicleEntry& E) -> FName
+	{
+		switch (E.Kind)
+		{
+		case EChronicleKind::CityCaptured: case EChronicleKind::CityRazed: return E.OtherCiv == Civ ? FName(TEXT("CityLost")) : NAME_None;
+		case EChronicleKind::OuterLanded: case EChronicleKind::OldOneDescended: return FName(TEXT("OuterLanded"));
+		case EChronicleKind::WarDeclared: return E.OtherCiv == Civ ? FName(TEXT("WarOnUs")) : NAME_None;
+		case EChronicleKind::CityDefected: return E.OtherCiv == Civ ? FName(TEXT("CityTurned")) : NAME_None;
+		case EChronicleKind::CityDisbanded: return E.Civ == Civ ? FName(TEXT("CityTurned")) : NAME_None;
+		case EChronicleKind::BarrierLifted: return FName(TEXT("Barrier"));
+		case EChronicleKind::UltimateCast: return E.Civ != Civ ? FName(TEXT("UltimateOnUs")) : NAME_None;
+		case EChronicleKind::OracleBacklash: return E.Count > 0 ? FName(TEXT("Backlash")) : NAME_None;
+		case EChronicleKind::Unsealed: return FName(TEXT("Unsealed"));
+		case EChronicleKind::Promoted: return E.Count == (int32)ESequenceRank::QuasiGod ? FName(TEXT("QuasiGod")) : NAME_None;
+		case EChronicleKind::NotableDied: return E.Count >= (int32)ESequenceRank::Angel ? FName(TEXT("QuasiGod")) : NAME_None;
+		default: return NAME_None;
+		}
+	};
+	for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+	{
+		if (E.Turn != Turn || !IsVisibleTo(E, Civ)) { continue; }
+		const FName Card = CardOf(E);
+		if (!Card.IsNone()) { FUrgentEvent U; U.Card = Card; U.Entry = &E; Out.Add(U); }
+	}
+	auto Rank = [](FName Card) { for (int32 I = 0; I < UE_ARRAY_COUNT(Order); ++I) { if (Card == Order[I]) { return I; } } return 99; };
+	Out.StableSort([&Rank](const FUrgentEvent& A, const FUrgentEvent& B) { return Rank(A.Card) < Rank(B.Card); });
+}
+
 bool ShouldNotice(const FChronicleEntry& Entry)
 {
 	return GetKindInfo(Entry.Kind).bNotice || (Entry.Kind == EChronicleKind::Promoted && GetImportance(Entry) >= 3);

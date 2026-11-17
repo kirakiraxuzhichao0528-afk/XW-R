@@ -32,6 +32,7 @@
 namespace XWC3YearImpl
 {
 	int32& Turn() { static int32 V = 0; return V; }
+	int32& LastOpened() { static int32 V = INDEX_NONE; return V; }
 	int32& Page() { static int32 V = 0; return V; }
 	bool& Expanded() { static bool V = false; return V; }   // 「还有 N 条」展开（8-2 甲）
 	bool& Accounts() { static bool V = false; return V; }   // 年账一行展开（8-3 甲）
@@ -362,6 +363,7 @@ namespace XWC3YearReport
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!W || !Host.IsValid()) { return; }
 		Turn() = InTurn == INDEX_NONE ? FMath::Max(0, W->GetCurrentTurn() - 1) : InTurn;
+		LastOpened() = Turn();
 		Expanded() = false; Accounts() = false;
 		TArray<FYearReportLine> Lines;
 		XWYearReport::Build(*W, XWC3Court::YogCiv(), Turn(), Lines);
@@ -372,6 +374,8 @@ namespace XWC3YearReport
 		Host->Push(SXWLayerHost::ELayer::Page, S);
 		XWC3OracleReveal::MaybeShow();   // 年里完成、还没揭过的神谕牌先弹（卡片层压在年报上，7-2 甲）
 	}
+
+	int32 LastOpenedTurn() { return LastOpened(); }
 
 	void DevPage(int32 InPage)
 	{
