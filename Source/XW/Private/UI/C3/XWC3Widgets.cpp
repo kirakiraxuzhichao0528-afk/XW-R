@@ -648,7 +648,7 @@ namespace XWC3
 				const FLinearColor C = Alert.bRed ? Red : Gold;
 				TSharedRef<SOverlay> O = SNew(SOverlay)
 					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-					[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(TEXT("alert/") + Alert.Icon)).ColorAndOpacity(FSlateColor(Cream))]];
+					[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(Alert.Icon.Contains(TEXT("/")) ? Alert.Icon : TEXT("alert/") + Alert.Icon)).ColorAndOpacity(FSlateColor(Cream))]];
 				if (Alert.Count > 0)
 				{
 					O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -8.f, -8.f, 0.f))
@@ -677,8 +677,24 @@ namespace XWC3
 				if (Timer.Tick(IsHovered(), Now, 1))
 				{
 					FTipContent T; T.Title = Alert.Line;
-					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false, 260.f), Geo, SharedThis(this)); }
+					for (int32 I = 0; I < Alert.More.Num() && I < 5; ++I) { T.Rows.Add(Label(Alert.More[I], Sans(ESize::S), XWTheme::Text, true, 260.f)); }
+					if (Alert.More.Num() > 5) { T.Rows.Add(Label(FText::Format(XWText::Get(TEXT("UI.Hud.AlertMore")), FText::AsNumber(Alert.More.Num() - 5)), Sans(ESize::XS), Dim)); }
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false, 280.f), Geo, SharedThis(this)); }
 				}
+			}
+			virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
+			{
+				if (E.GetEffectingButton() == EKeys::LeftMouseButton && Alert.OnClicked.IsBound()) { Alert.OnClicked.Execute(); return FReply::Handled(); }
+				if (E.GetEffectingButton() == EKeys::RightMouseButton && Alert.OnIgnore.IsBound())
+				{
+					FMenuItem M;
+					M.Icon = TEXT("locate");
+					M.Text = XWText::Get(TEXT("UI.Hud.Ignore"));
+					M.OnClicked = Alert.OnIgnore;
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowMenu(ContextMenu(Label(Alert.Line, Sans(ESize::S), Cream), { M }, 240.f), E.GetScreenSpacePosition()); }
+					return FReply::Handled();
+				}
+				return FReply::Unhandled();
 			}
 		private:
 			FAlert Alert;

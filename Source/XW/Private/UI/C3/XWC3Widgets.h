@@ -196,6 +196,10 @@ namespace XWC3
 		bool bRed = false; // 红（最急）在前，金（要紧）在后
 		int32 Count = 0;   // 0 = 不写件数
 		FText Line;        // 悬停一句
+		// C3 第 9 步补的
+		TArray<FText> More;          // 悬停里一件一行（最多 5 行，多了「还有 N 件」）
+		FSimpleDelegate OnClicked;   // 左键：去对应的地方
+		FSimpleDelegate OnIgnore;    // 右键菜单「忽略这一条」（空 = 没有右键）
 	};
 	TSharedRef<SWidget> AlertRow(const FText& Label, const TArray<FAlert>& Alerts);
 

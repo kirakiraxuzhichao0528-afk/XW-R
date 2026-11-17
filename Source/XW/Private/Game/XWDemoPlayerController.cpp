@@ -358,7 +358,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		SNew(SBox)
 		.HAlign(HAlign_Fill)
 		.VAlign(VAlign_Top)
-		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid && !WeakThis->bLegacyTopBarHidden ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 		[
 			SNew(SXWTopBar)
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })

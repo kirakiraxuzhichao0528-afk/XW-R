@@ -301,6 +301,8 @@ namespace XWOuterGods
 
 	/** 同时活在地上的外神有几位（在地上、没陨落、不是古神） */
 	XWCORE_API int32 CountAwakeOnEarth(const FXWWorld& World);
+	/** 同一个判定的名单（只读，C3 第 9 步页头外神格的悬停） */
+	XWCORE_API void GetAwakeOnEarth(const FXWWorld& World, TArray<FGodHandle>& Out);
 
 
 

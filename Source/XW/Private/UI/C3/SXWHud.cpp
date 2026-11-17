@@ -1,0 +1,410 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/SXWHud.h"
+
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWOraclePage.h"
+#include "UI/C3/SXWYearReport.h"
+#include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Widgets.h"
+#include "UI/C3/XWTheme.h"
+
+#include "Core/XWParams.h"
+#include "Core/XWText.h"
+#include "Engine/World.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/SequenceTable.h"
+#include "Game/XWDemoPlayerController.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTypes.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "World/Alerts.h"
+#include "World/CourtDay.h"
+#include "World/Era.h"
+#include "World/Errands.h"
+#include "World/Holdings.h"
+#include "World/Institutions.h"
+#include "World/Network.h"
+#include "World/Oracles.h"
+#include "World/OuterGods.h"
+#include "World/ReasonPool.h"
+#include "World/XWWorld.h"
+
+namespace XWC3HudImpl
+{
+	using XWC3Hud::EMode;
+
+	EMode& Forced() { static EMode V = EMode::Auto; return V; }
+	TMap<FName, int32>& Ignored() { static TMap<FName, int32> V; return V; }   // 忽略时那一类的件数（变多再出，9-8 甲）
+	TSharedPtr<SWidget>& Root() { static TSharedPtr<SWidget> V; return V; }
+
+	AXWDemoPlayerController* Controller()
+	{
+		UWorld* W = GWorld;
+		return W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr;
+	}
+
+	FText Signed(float V)
+	{
+		const int32 N = FMath::RoundToInt(V);
+		return FText::FromString(N > 0 ? FString::Printf(TEXT("+%d"), N) : N < 0 ? FString::Printf(TEXT("−%d"), -N) : FString(TEXT("±0")));
+	}
+
+	int32 YearOfTurn(int32 T) { return T / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear); }
+
+	/** 下一次临世：往后找第一个临世年；就在这一年结束后写「本年结束后」（9-5 甲） */
+	FText NextCourt(const FXWWorld& W)
+	{
+		const int32 Now = W.GetCurrentTurn();
+		for (int32 T = Now + 1; T < Now + 200; ++T)
+		{
+			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtDay) { continue; }
+			const int32 N = T - Now - 1;
+			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.Hud.CourtIn"), TEXT("N"), XWText::Int(N));
+		}
+		return FText::GetEmpty();
+	}
+
+	FText ReasonName(FName Reason)
+	{
+		const FString Key = TEXT("LedgerReasons.") + Reason.ToString();
+		return XWText::Has(*Key) ? XWText::Get(*Key) : XWText::Get(TEXT("LedgerReasons.Other"));
+	}
+
+	/** 研究：在研哪颗、还要几年（剩余造价 ÷ 每年燃料，向上取整；照旧顶栏） */
+	FText Research(const FXWWorld& W, EProgressTree Tree, bool& bEmpty)
+	{
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		const FCivilization* C = W.GetEntities().FindCivilization(Civ);
+		bEmpty = true;
+		if (!C) { return FText::GetEmpty(); }
+		const FName Cur = C->Progress.GetCurrentResearch(Tree);
+		const FProgressNode* Node = Cur.IsNone() ? nullptr : W.GetTrees().FindNode(Cur);
+		if (!Node) { return XWText::Get(TEXT("UI.Hud.TechNone")); }
+		bEmpty = false;
+		const float Left = FMath::Max(0.0f, Node->Cost - C->Progress.GetInvested(Cur));
+		const float Fuel = W.ComputeCivilizationYields(Civ).Get(Tree == EProgressTree::Technology ? EYieldType::Science : EYieldType::Culture);
+		const int32 Years = Fuel > 0.0f ? FMath::Max(1, FMath::CeilToInt(Left / Fuel)) : 0;
+		return Years > 0 ? XWTheme::Fmt(TEXT("UI.Hud.TechYears"), TEXT("Node"), FText::FromString(Node->DisplayName), TEXT("N"), XWText::Int(Years)) : XWTheme::Fmt(TEXT("UI.Hud.TechStalled"), TEXT("Node"), FText::FromString(Node->DisplayName));
+	}
+
+	/** 一格：页头格 + 悬停；可点的包一层钮 */
+	TSharedRef<SWidget> Cell(const FText& Name, const FText& Value, const FText& Sub, bool bYear, bool bGod, XWC3::FTipFactory Tip, FSimpleDelegate OnClick = FSimpleDelegate())
+	{
+		TSharedRef<SWidget> C = XWC3::Cell(Name, Value, Sub, bYear, bGod);
+		if (OnClick.IsBound())
+		{
+			C = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([OnClick]() { OnClick.ExecuteIfBound(); return FReply::Handled(); })[C];
+		}
+		return Tip ? XWC3::WithTip(C, Tip) : C;
+	}
+
+	/** 流水悬停：上一年按事由列正负（9-7 甲） */
+	XWC3::FTipFactory FlowTip(EYieldType Yield, const FText& Head, const FText& First, bool bDebt)
+	{
+		return [Yield, Head, First, bDebt](int32)
+		{
+			using namespace XWTheme;
+			XWC3::FTipContent T;
+			T.Title = Head;
+			const FXWWorld* W = XWC3Court::World();
+			if (!First.IsEmpty()) { T.Rows.Add(XWC3::Label(First, Sans(ESize::S), XWTheme::Text, true, 300.f)); }
+			if (bDebt) { T.Rows.Add(XWC3::Label(XWText::Get(TEXT("UI.Hud.Debt")), Sans(ESize::S, true), Bad)); }
+			if (!W) { return T; }
+			TArray<TPair<FName, float>> By;
+			XWHoldings::GetYearFlow(*W, FHolder::Treasury(XWC3Court::YogCiv()), Yield, YearOfTurn(W->GetCurrentTurn() - 1), By);
+			T.Rows.Add(XWC3::Label(XWText::Get(By.Num() > 0 ? TEXT("UI.Hud.LastYear") : TEXT("UI.YearReport.FlowNone")), Sans(ESize::XS), Dim));
+			for (int32 I = 0; I < By.Num() && I < 8; ++I)
+			{
+				T.Rows.Add(SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.f)[XWC3::Label(ReasonName(By[I].Key), Sans(ESize::M), XWTheme::Text)]
+					+ SHorizontalBox::Slot().AutoWidth().Padding(16.f, 0.f, 0.f, 0.f)[XWC3::Label(Signed(By[I].Value), Sans(ESize::M, true), By[I].Value >= 0.f ? Good : Bad)]);
+			}
+			return T;
+		};
+	}
+
+	/** 警报一类的样子：图标、一件一句、左键去哪 */
+	FString AlertIcon(FName Kind)
+	{
+		static const TMap<FName, FString> Icons = {
+			{ TEXT("War"), TEXT("war") }, { TEXT("ErrandExposed"), TEXT("exposed") }, { TEXT("Volcano"), TEXT("volcano") }, { TEXT("OracleBacklash"), TEXT("oracle/g-eye") },
+			{ TEXT("Arrears"), TEXT("unpaid") }, { TEXT("FactionDiscontent"), TEXT("faction") }, { TEXT("GraftExposed"), TEXT("graft") }, { TEXT("Captives"), TEXT("captive") },
+			{ TEXT("HeadVacant"), TEXT("vacancy") }, { TEXT("Outbid"), TEXT("outbid") } };
+		const FString* S = Icons.Find(Kind);
+		return S ? *S : FString(TEXT("war"));
+	}
+
+	FText ItemLine(const FXWWorld& W, FName Kind, const FAlertItem& I)
+	{
+		auto Who = [&W](FPersonHandle P) { return P.IsSet() ? FText::FromString(XWNetwork::GetNodeName(W, FNetNode::Of(P))) : FText::GetEmpty(); };
+		auto CityName = [&W](FCityHandle C) { const FCity* P = C.IsSet() ? W.GetCities().Find(C) : nullptr; return P ? FText::FromString(P->Name) : FText::GetEmpty(); };
+		const FString K = TEXT("UI.Hud.Alert.") + Kind.ToString() + TEXT(".Item");
+		if (Kind == TEXT("War")) { return XWTheme::Fmt(*K, TEXT("Civ"), FText::FromString(XWNetwork::GetNodeName(W, FNetNode::Of(I.Civ)))); }
+		if (Kind == TEXT("ErrandExposed"))
+		{
+			const FErrandKindDef* D = XWErrands::FindKind(I.Id);
+			return XWTheme::Fmt(*K, TEXT("Errand"), FText::FromString(D ? D->DisplayName : I.Id.ToString()), TEXT("N"), XWText::Int(I.Count));
+		}
+		if (Kind == TEXT("Volcano")) { return XWTheme::Fmt(*K, TEXT("City"), CityName(I.City)); }
+		if (Kind == TEXT("Arrears")) { return XWTheme::Fmt(*K, TEXT("City"), CityName(I.City), TEXT("Who"), Who(I.Person), TEXT("N"), XWText::Int(I.Count)); }
+		if (Kind == TEXT("FactionDiscontent")) { return XWTheme::Fmt(*K, TEXT("Who"), Who(I.Person)); }
+		if (Kind == TEXT("GraftExposed")) { return XWTheme::Fmt(*K, TEXT("Who"), Who(I.Person), TEXT("N"), XWText::Int(FMath::RoundToInt(I.Amount))); }
+		if (Kind == TEXT("Captives")) { return XWTheme::Fmt(*K, TEXT("City"), CityName(I.City), TEXT("N"), XWText::Int(I.Count)); }
+		if (Kind == TEXT("HeadVacant")) { return XWTheme::Fmt(*K, TEXT("Inst"), XWText::Get(*(TEXT("Institutions.") + I.Id.ToString() + TEXT(".Name")))); }
+		if (Kind == TEXT("Outbid")) { return XWTheme::Fmt(*K, TEXT("Who"), Who(I.Person), TEXT("N"), XWText::Int(FMath::RoundToInt(I.Amount))); }
+		return XWText::Get(*K);
+	}
+
+	/** 左键去哪：地图上有落点的移镜头；面板还没做的不动（第 12 ~ 17 步接） */
+	void GoTo(const FXWWorld& W, const FAlertItem& I)
+	{
+		if (I.Tile != INDEX_NONE) { XWC3Court::FocusTile(I.Tile); return; }
+		const FCity* C = I.City.IsSet() ? W.GetCities().Find(I.City) : nullptr;
+		if (C) { XWC3Court::FocusTile(C->CenterTile); }
+	}
+
+	class SHud : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SHud) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&)
+		{
+			ChildSlot
+			[
+				SNew(SBox).Visibility_Lambda([]()
+				{
+					const FXWWorld* W = XWC3Court::World();
+					return W && !XWCourtDay::IsInCourt(*W) ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;   // 临世里外壳自己的顶条代替
+				})
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top)[SAssignNew(Top, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 70.f, 0.f, 0.f))[SAssignNew(Alerts, SBox)]
+				]
+			];
+		}
+		virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override
+		{
+			SCompoundWidget::Tick(Geo, Now, Dt);
+			if (Now < NextCheck) { return; }
+			NextCheck = Now + 0.5;
+			const FXWWorld* W = XWC3Court::World();
+			if (!W) { return; }
+			const EMode M = CurrentMode();
+			TArray<FAlertLine> Lines;
+			XWAlerts::Collect(*W, XWC3Court::YogCiv(), Lines);
+			FString Sig = FString::Printf(TEXT("%d|%d|%.0f|%.0f|%d"), W->GetCurrentTurn(), (int32)M,
+				XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Gold), XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity), W->Oracles.Cards.Num());
+			for (const FAlertLine& L : Lines) { Sig += FString::Printf(TEXT("|%s%d%d"), *L.Kind.ToString(), L.Items.Num(), Ignored().FindRef(L.Kind)); }
+			if (Sig == LastSig) { return; }
+			LastSig = Sig;
+			Top->SetContent(MakeTop(*W, M));
+			Alerts->SetContent(MakeAlerts(*W, Lines));
+		}
+	private:
+		TSharedPtr<SBox> Top;
+		TSharedPtr<SBox> Alerts;
+		FString LastSig;
+		double NextCheck = 0.0;
+
+		EMode CurrentMode() const
+		{
+			if (Forced() != EMode::Auto) { return Forced(); }
+			TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+			if (H.IsValid() && H->HasAny(SXWLayerHost::ELayer::Page)) { return EMode::Report; }   // 年报（整页层）开着：两格
+			if (H.IsValid() && H->HasAny(SXWLayerHost::ELayer::Panel)) { return EMode::Compact; }   // 只读面板开着：四格
+			return EMode::Full;
+		}
+
+		TSharedRef<SWidget> MakeTop(const FXWWorld& W, EMode M)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FCivilizationHandle Civ = XWC3Court::YogCiv();
+			const FCivilization* C = W.GetEntities().FindCivilization(Civ);
+			TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+			auto Add = [&H](const TSharedRef<SWidget>& Wd) { H->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)[Wd]; };
+
+			// T1 年份
+			const int32 Year = XWCourtDay::GetCalendarOfTurn(W, W.GetCurrentTurn()).Year;
+			const FText EraName = FText::FromString(GetEraName(XWEra::GetEra(W)));
+			Add(Cell(FText::GetEmpty(), XWTheme::Fmt(TEXT("UI.Hud.Year"), TEXT("N"), XWText::Int(Year)), EraName, true, false, [](int32)
+			{
+				FTipContent T;
+				const FXWWorld* Wd = XWC3Court::World();
+				if (!Wd) { return T; }
+				T.Title = FText::FromString(GetEraName(XWEra::GetEra(*Wd)));
+				EEra Next = EEra::Num;
+				int32 Have = 0, Need = 0;
+				if (XWEra::GetNextProgress(*Wd, Next, Have, Need))
+				{
+					T.Rows.Add(Label(XWTheme::Fmt(TEXT("UI.Hud.EraNext"), TEXT("Era"), FText::FromString(GetEraName(Next)), TEXT("N"), XWText::Int(FMath::Max(0, Need - Have)), TEXT("Rank"), FText::FromString(GetSequenceRankName(XWEra::GetEntryRank(Next)))), Sans(ESize::M), XWTheme::Text, true, 300.f));
+				}
+				int32 MineUp = 0, MineAll = 0, WorldUp = 0, WorldAll = 0;
+				const FCivilizationHandle Mine = XWC3Court::YogCiv();
+				Wd->GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+				{
+					if (P.IsMonster() || !P.Civilization.IsSet()) { return; }
+					const bool bUp = P.Rank >= ESequenceRank::Believer;
+					++WorldAll; WorldUp += bUp ? 1 : 0;
+					if (P.Civilization == Mine) { ++MineAll; MineUp += bUp ? 1 : 0; }
+				});
+				T.Rows.Add(Label(XWTheme::Fmt(TEXT("UI.Hud.Believers"), TEXT("A"), XWText::Int(MineUp), TEXT("B"), XWText::Int(MineAll), TEXT("C"), XWText::Int(WorldUp), TEXT("D"), XWText::Int(WorldAll)), Sans(ESize::S), Dim, true, 300.f));
+				return T;
+			}));
+
+			// T2 临世与神谕
+			const FOracleCard* Card = XWOracles::GetCurrentCard(W);
+			const FText CardName = Card ? XWText::Get(*(TEXT("OracleArcana.") + Card->Arcana.ToString() + TEXT(".Name"))) : XWText::Get(TEXT("UI.Hud.OracleNone"));
+			const FText CourtText = M == EMode::Full ? XWTheme::Fmt(TEXT("UI.Hud.CourtOracle"), TEXT("Court"), NextCourt(W), TEXT("Card"), CardName) : NextCourt(W);
+			Add(Cell(XWText::Get(TEXT("UI.Hud.Court")), CourtText, FText::GetEmpty(), false, false, M != EMode::Full ? FTipFactory() : FTipFactory([](int32)
+			{
+				FTipContent T;
+				const FXWWorld* Wd = XWC3Court::World();
+				const FOracleCard* Cd = Wd ? XWOracles::GetCurrentCard(*Wd) : nullptr;
+				T.Title = XWText::Get(TEXT("UI.Hud.Oracle"));
+				if (!Cd) { T.Rows.Add(Label(XWText::Get(TEXT("UI.Hud.OracleNone")), Sans(ESize::M), Dim)); return T; }
+				const TCHAR* St = Cd->Status == EOracleCardStatus::Done ? TEXT("UI.YearReport.OracleDone") : Cd->Status == EOracleCardStatus::Failed ? TEXT("UI.YearReport.OracleFailed") : TEXT("UI.YearReport.OracleActive");
+				T.Rows.Add(Label(FText::Format(FText::FromString(TEXT("{0} · {1}")), XWText::Get(*(TEXT("OracleArcana.") + Cd->Arcana.ToString() + TEXT(".Name"))), XWText::Get(St)), Sans(ESize::M, true), Cream));
+				const float D = XWOracles::GetDispleasure(*Wd), Full = FMath::Max(1.f, XWOracles::GetDispleasureFull());
+				const float Share = D / Full;
+				const TCHAR* Word = Share < 0.25f ? TEXT("UI.Hud.Displeasure0") : Share < 0.5f ? TEXT("UI.Hud.Displeasure1") : Share < 0.75f ? TEXT("UI.Hud.Displeasure2") : TEXT("UI.Hud.Displeasure3");
+				T.Rows.Add(SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.Displeasure")), Sans(ESize::S), Dim)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[DispleasureBar(D, D, Full, 140.f, 10.f)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(XWText::Get(Word), Sans(ESize::S, true), Share >= 0.75f ? Bad : Cream)]);
+				if (Cd->Status == EOracleCardStatus::Active) { T.Flavor = XWText::Get(TEXT("UI.Hud.OracleFlavor")); }
+				return T;
+			}), Card && M == EMode::Full ? FSimpleDelegate::CreateStatic(&XWC3Oracle::ShowOverlay) : FSimpleDelegate()));
+
+			if (M == EMode::Report) { return Wrap(H); }
+
+			// T3 金币、T4 神性
+			const float GoldNow = XWHoldings::Get(W, FHolder::Treasury(Civ), EYieldType::Gold);
+			const float Div = XWHoldings::Get(W, FHolder::Treasury(Civ), EYieldType::Divinity);
+			TArray<TPair<FName, float>> By;
+			const float GoldNet = XWHoldings::GetYearFlow(W, FHolder::Treasury(Civ), EYieldType::Gold, YearOfTurn(W.GetCurrentTurn() - 1), By);
+			const float DivNet = XWHoldings::GetYearFlow(W, FHolder::Treasury(Civ), EYieldType::Divinity, YearOfTurn(W.GetCurrentTurn() - 1), By);
+			const bool bDebt = C && C->bInGoldDebt;
+			FText GoldSub = FText::GetEmpty();
+			if (M == EMode::Full)
+			{
+				const FPersonHandle King = W.GetRulerOf(Civ);
+				GoldSub = King.IsSet() ? FText::Format(FText::FromString(TEXT("{0} · {1}")), Signed(GoldNet), XWTheme::Fmt(TEXT("UI.Hud.Privy"), TEXT("N"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(W, FHolder::OfPerson(King), EYieldType::Gold))))) : Signed(GoldNet);
+			}
+			const FText GoldValue = bDebt ? FText::Format(FText::FromString(TEXT("{0}!")), XWText::Int(FMath::RoundToInt(GoldNow))) : XWText::Int(FMath::RoundToInt(GoldNow));
+			Add(Cell(XWText::Get(TEXT("UI.Hud.Gold")), GoldValue, GoldSub, false, false, M == EMode::Full ? FlowTip(EYieldType::Gold, XWText::Get(TEXT("UI.Hud.Gold")), FText::GetEmpty(), bDebt) : FTipFactory()));
+			Add(Cell(XWText::Get(TEXT("UI.Hud.Divinity")), XWText::Int(FMath::RoundToInt(Div)), M == EMode::Full ? Signed(DivNet) : FText::GetEmpty(), false, true,
+				M == EMode::Full ? FlowTip(EYieldType::Divinity, XWText::Get(TEXT("UI.Hud.DivinityTitle")), XWText::Get(TEXT("UI.Hud.DivinityUse")), false) : FTipFactory()));
+			if (M == EMode::Compact) { return Wrap(H); }
+
+			// T5 科技（9-2 甲：格上只写科技，两条树干都在悬停里；有一条空着亮红点）
+			bool bTechEmpty = false, bCivicEmpty = false;
+			const FText Tech = Research(W, EProgressTree::Technology, bTechEmpty);
+			Research(W, EProgressTree::Civic, bCivicEmpty);
+			TSharedRef<SWidget> TechCell = Cell(XWText::Get(TEXT("UI.Hud.Tech")), Tech, FText::GetEmpty(), false, false, [](int32)
+			{
+				FTipContent T;
+				const FXWWorld* Wd = XWC3Court::World();
+				T.Title = XWText::Get(TEXT("UI.Hud.TechTitle"));
+				if (!Wd) { return T; }
+				for (EProgressTree Tr : { EProgressTree::Technology, EProgressTree::Civic })
+				{
+					bool bE = false;
+					const FText R = Research(*Wd, Tr, bE);
+					T.Rows.Add(Label(FText::Format(FText::FromString(TEXT("{0}\uff1a{1}")), FText::FromString(GetProgressTreeName(Tr)), bE ? XWText::Get(TEXT("UI.Hud.TechNoneRule")) : R), Sans(ESize::M), bE ? Bad : XWTheme::Text, true, 320.f));
+				}
+				return T;
+			}, FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart));
+			Add(SNew(SOverlay)
+				+ SOverlay::Slot()[TechCell]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 4.f, 4.f, 0.f))
+				[SNew(SBox).WidthOverride(8.f).HeightOverride(8.f).Visibility(bTechEmpty || bCivicEmpty ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]);
+
+			// T6 外神
+			Add(Cell(XWText::Get(TEXT("UI.Hud.Outer")), XWTheme::Fmt(TEXT("UI.Hud.OuterValue"), TEXT("N"), XWText::Int(XWOuterGods::CountAwakeOnEarth(W)), TEXT("M"), XWText::Int(XWParams::Get<FReasonPoolParams>().WakeCount)), FText::GetEmpty(), false, false, [](int32)
+			{
+				FTipContent T;
+				const FXWWorld* Wd = XWC3Court::World();
+				T.Title = XWText::Get(TEXT("UI.Hud.Outer"));
+				if (!Wd) { return T; }
+				TArray<FGodHandle> Gods;
+				XWOuterGods::GetAwakeOnEarth(*Wd, Gods);
+				for (FGodHandle G : Gods) { const FGod* Gd = Wd->GetGods().Find(G); if (Gd) { T.Rows.Add(Label(FText::FromString(Gd->Name), Sans(ESize::M, true), GodLight)); } }
+				if (Gods.Num() == 0) { T.Rows.Add(Label(XWText::Get(TEXT("UI.Hud.OuterNone")), Sans(ESize::M), Dim)); }
+				T.Rows.Add(Label(XWText::Get(XWOuterGods::IsBarrierUp(*Wd) ? TEXT("UI.Hud.BarrierUp") : TEXT("UI.Hud.BarrierDown")), Sans(ESize::S), XWTheme::Text));
+				if (XWOuterGods::GetOmenTile(*Wd) != INDEX_NONE) { T.Flavor = XWText::Get(TEXT("UI.Hud.Omen")); }
+				return T;
+			}));
+			return Wrap(H);
+		}
+
+		TSharedRef<SWidget> Wrap(const TSharedRef<SHorizontalBox>& H) const
+		{
+			return SNew(SBox).HeightOverride(64.f).Padding(FMargin(14.f, 10.f, 14.f, 10.f)).HAlign(HAlign_Left)[H];
+		}
+
+		TSharedRef<SWidget> MakeAlerts(const FXWWorld& W, const TArray<FAlertLine>& Lines)
+		{
+			using namespace XWC3;
+			TArray<FAlert> Dots;
+			for (const FAlertLine& L : Lines)
+			{
+				if (const int32* Was = Ignored().Find(L.Kind)) { if (L.Items.Num() <= *Was) { continue; } }   // 忽略了，件数没变多
+				FAlert A;
+				A.Icon = AlertIcon(L.Kind);
+				A.bRed = L.bRed;
+				A.Count = L.Items.Num() > 1 ? L.Items.Num() : 0;
+				A.Line = XWText::Get(*(TEXT("UI.Hud.Alert.") + L.Kind.ToString()));
+				if (L.Kind != TEXT("OracleBacklash")) { for (const FAlertItem& I : L.Items) { A.More.Add(ItemLine(W, L.Kind, I)); } }
+				else { A.More.Add(XWText::Get(TEXT("UI.Hud.Alert.OracleBacklash.Item"))); }
+				const FAlertItem First = L.Items.Num() > 0 ? L.Items[0] : FAlertItem();
+				A.OnClicked = FSimpleDelegate::CreateLambda([First]() { if (const FXWWorld* Wd = XWC3Court::World()) { GoTo(*Wd, First); } });
+				const FName Kind = L.Kind;
+				const int32 N = L.Items.Num();
+				A.OnIgnore = FSimpleDelegate::CreateLambda([Kind, N]() { Ignored().Add(Kind, N); });
+				Dots.Add(A);
+			}
+			if (Dots.Num() == 0) { return SNullWidget::NullWidget; }
+			return AlertRow(XWText::Get(TEXT("UI.Hud.Alerts")), Dots);
+		}
+	};
+}
+
+namespace XWC3Hud
+{
+	using namespace XWC3HudImpl;
+
+	void Open(EMode Mode)
+	{
+		Forced() = Mode;
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
+		if (!Host.IsValid()) { return; }
+		if (!Root().IsValid())
+		{
+			Root() = SNew(SHud);
+			Host->Push(SXWLayerHost::ELayer::Resident, Root().ToSharedRef());
+		}
+		if (AXWDemoPlayerController* PC = Controller()) { PC->SetLegacyTopBarHidden(true); }   // 9-11 甲：旧顶栏藏起
+	}
+
+	void Close()
+	{
+		if (Root().IsValid())
+		{
+			if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->Pop(SXWLayerHost::ELayer::Resident); }
+			Root().Reset();
+		}
+		if (AXWDemoPlayerController* PC = Controller()) { PC->SetLegacyTopBarHidden(false); }
+	}
+
+	bool IsOpen() { return Root().IsValid(); }
+	TSharedPtr<SWidget> GetRoot() { return Root(); }
+}

@@ -40,6 +40,8 @@ public:
 	bool CloseTop();
 	/** 全清 */
 	void ClearAll();
+	/** 某一层现在有没有页（常驻层页头换样子，C3 第 9 步） */
+	bool HasAny(ELayer Layer) const { return Stacks[(int32)Layer].Num() > 0; }
 
 	// --- 提示层 ---
 	/** 出一层悬停（Level 1 或 2；出第 1 层时先关掉别的）；Anchor 是来源控件的几何，提示贴在它下面正中 */

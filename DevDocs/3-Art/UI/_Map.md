@@ -84,6 +84,5 @@ flowchart LR
   class UI_SackChoice tbd
   class UI_StarChart redo
   class UI_StoryView redo
-  class UI_TopBar redo
   class UI_TrialPanel tbd
 ```

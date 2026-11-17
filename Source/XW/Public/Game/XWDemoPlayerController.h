@@ -129,6 +129,10 @@ public:
 	/** 镜头移到一格（C3 年报一行左键，第 8 步） */
 	void FocusTileForUI(int32 Tile) { FocusCameraOnTile(Tile); }
 
+	/** 新常驻层（C3 第 9 步）开着时藏起旧顶栏；关了恢复 */
+	void SetLegacyTopBarHidden(bool bHide) { bLegacyTopBarHidden = bHide; }
+	bool IsLegacyTopBarHidden() const { return bLegacyTopBarHidden; }
+
 	/** 当作在选首都时点了这一格（开发命令验证用；同左键） */
 	void ClickCapitalTile(int32 Tile) { OnCapitalTileClicked(Tile); }
 
@@ -345,6 +349,7 @@ private:
 	TSharedPtr<class FJsonObject> WebNotice;
 	/** 局内界面搭好了没（L9a-16 起替代原来拿回合条控件判断） */
 	bool bGameHudBuilt = false;
+	bool bLegacyTopBarHidden = false;
 	/** 网页确认框（L9a-16，原 SXWConfirmDialog）：标题、按钮字；正文与回调在 PendingConfirmText / PendingConfirm */
 	bool bConfirmOpen = false;
 	FString ConfirmTitle;

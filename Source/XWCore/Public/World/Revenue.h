@@ -170,6 +170,8 @@ namespace XWRevenue
 	/** 巡查查出他贪了多少（奏章那边调）；追缴（敕令）最多追回这么多 */
 	XWCORE_API void NoteExposed(FXWWorld& World, FPersonHandle Person, float Gold);
 	XWCORE_API float GetExposed(const FXWWorld& World, FPersonHandle Person);
+	/** 这个人在这座城被欠了几年俸（关系网络计数 `Arrears`；只读，C3 第 9 步警报、第 14 步教廷） */
+	XWCORE_API int32 GetArrears(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
 	/** 追缴：他的个人持有 → 国库，最多查出的数；返回追回多少 */
 	XWCORE_API float Recover(FXWWorld& World, FPersonHandle Person);
 	/** 记一笔拨款（敕令「拨款」、规则兜底的王补平） */

@@ -599,3 +599,60 @@ UI.YearReport.Close,关闭
 UI.YearReport.KeySwitchDo,切换分页
 UI.YearReport.KeyClick,左键
 UI.YearReport.KeyClickDo,打开详情或移动镜头
+# C3 第 9 步：常驻层页头与警报行（规格-09 第六节）
+UI.Hud.Year,第 {N} 年
+UI.Hud.EraNext,下一个时代：{Era} · 还差 {N} 人升到{Rank}
+UI.Hud.Believers,本国信徒及以上 {A} / {B} 人 · 全世界 {C} / {D}
+UI.Hud.Court,下一次临世
+UI.Hud.CourtIn,{N} 年后
+UI.Hud.CourtAfterYear,本年结束后
+UI.Hud.CourtOracle,{Court} · 神谕 {Card}
+UI.Hud.Oracle,神谕
+UI.Hud.OracleNone,无
+UI.Hud.OracleFlavor,祂的话，你尚未应。
+UI.Hud.Displeasure0,平静
+UI.Hud.Displeasure1,不悦
+UI.Hud.Displeasure2,恼怒
+UI.Hud.Displeasure3,将要降罚
+UI.Hud.Gold,金币
+UI.Hud.Privy,私库 {N}
+UI.Hud.Debt,国库欠债
+UI.Hud.Divinity,神性
+UI.Hud.DivinityTitle,神性（国库）
+UI.Hud.DivinityUse,无处不在、看这个人、听心声从这里扣（本年第一次不花）。
+UI.Hud.LastYear,上一年
+UI.Hud.Tech,科技
+UI.Hud.TechTitle,研究
+UI.Hud.TechYears,{Node} {N} 年
+UI.Hud.TechStalled,{Node} 停滞
+UI.Hud.TechNone,未选
+UI.Hud.TechNoneRule,未选，结束临世时由规则代选
+UI.Hud.Outer,外神
+UI.Hud.OuterValue,{N} / {M}
+UI.Hud.OuterNone,地上还没有外神。
+UI.Hud.BarrierUp,屏障还在。
+UI.Hud.BarrierDown,内层屏障已撤。
+UI.Hud.Omen,天上的光痕变了。
+UI.Hud.Alerts,警报
+UI.Hud.Ignore,忽略这一条
+UI.Hud.AlertMore,还有 {0} 件
+UI.Hud.Alert.War,交战中
+UI.Hud.Alert.War.Item,交战中 · {Civ}
+UI.Hud.Alert.ErrandExposed,差事败露
+UI.Hud.Alert.ErrandExposed.Item,{Errand}：被察觉 {N} 次
+UI.Hud.Alert.Volcano,火山活跃
+UI.Hud.Alert.Volcano.Item,{City} 附近火山活跃
+UI.Hud.Alert.OracleBacklash,神谕反噬将至
+UI.Hud.Alert.OracleBacklash.Item,犹格的不满已满，年末首都减产一年。
+UI.Hud.Alert.Arrears,欠俸
+UI.Hud.Alert.Arrears.Item,{City}{Who}：已欠 {N} 年
+UI.Hud.Alert.FactionDiscontent,朋党不满将满
+UI.Hud.Alert.FactionDiscontent.Item,{Who}一派：要联名请愿
+UI.Hud.Alert.GraftExposed,贪墨被揭发
+UI.Hud.Alert.GraftExposed.Item,{Who} 经手 {N} 金币
+UI.Hud.Alert.Captives,俘虏待处置
+UI.Hud.Alert.Captives.Item,{City} 关押 {N} 人
+UI.Hud.Alert.HeadVacant,主事空缺
+UI.Hud.Alert.HeadVacant.Item,{Inst}
+UI.Hud.Alert.Outbid,出价被压过
+UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被压过

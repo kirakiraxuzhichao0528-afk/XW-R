@@ -169,6 +169,18 @@ bool TickBarrier(FXWWorld& World)
 	return true;
 }
 
+void GetAwakeOnEarth(const FXWWorld& World, TArray<FGodHandle>& Out)
+{
+	Out.Reset();
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);
+	for (FGodHandle H : Gods)
+	{
+		const FGod* God = World.GetGods().Find(H);
+		if (God && !God->bIsPlayerGod && God->Presence == EGodPresence::Earth && God->State == EGodState::Outer) { Out.Add(H); }
+	}
+}
+
 int32 CountAwakeOnEarth(const FXWWorld& World)
 {
 	TArray<FGodHandle> Gods;

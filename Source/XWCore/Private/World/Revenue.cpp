@@ -491,6 +491,11 @@ void NoteExposed(FXWWorld& World, FPersonHandle Person, float Gold)
 	if (Gold > 0.0f) { World.Revenue.Exposed.FindOrAdd(Person) += Gold; }
 }
 
+int32 GetArrears(const FXWWorld& World, FPersonHandle Person, FCityHandle City)
+{
+	return Person.IsSet() && City.IsSet() ? XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(City), ArrearsCounter) : 0;
+}
+
 float GetExposed(const FXWWorld& World, FPersonHandle Person)
 {
 	const float* G = World.Revenue.Exposed.Find(Person);
