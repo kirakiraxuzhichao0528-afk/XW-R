@@ -42,6 +42,7 @@ flowchart LR
   UI_StarChart["星位图<br/>UI.StarChart"]
   UI_StoryView["剧情界面<br/>UI.StoryView"]
   UI_Style["界面风格<br/>UI.Style"]
+  UI_TalkWorkbench["群聊工作台<br/>UI.TalkWorkbench"]
   UI_TopBar["顶栏<br/>UI.TopBar"]
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
@@ -56,6 +57,7 @@ flowchart LR
   UI_GameUI --> UI_StarChart
   UI_GameUI --> UI_PersonPanel
   UI_MemorialsPage --> UI_CourtShell
+  UI_TalkWorkbench --> UI_CourtShell
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

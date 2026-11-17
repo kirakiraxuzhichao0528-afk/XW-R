@@ -123,7 +123,7 @@ namespace XWC3TalkPagesImpl
 			}
 			Body->SetContent(
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("bg/hall")))]
+				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("talk/council")))]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 50.f, 90.f, 0.f))
 				[SNew(SPetitionDrop).OnDropped(FOnThreadDropped::CreateStatic(&OpenCouncil))[Mid]]);
 		}
@@ -216,7 +216,7 @@ namespace XWC3TalkPagesImpl
 			{
 				Body->SetContent(
 					SNew(SOverlay)
-					+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("bg/hall")))]
+					+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("talk/audience")))]
 					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 90.f, 40.f))[XWC3Talk::MakeWindow(640.f, FSimpleDelegate::CreateLambda(Back))]);
 				return;
 			}
