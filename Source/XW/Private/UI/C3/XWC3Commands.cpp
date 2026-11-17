@@ -33,6 +33,8 @@
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Stars.h"
 #include "UI/C3/XWC3Person.h"
+#include "Core/XWText.h"
+#include "Internationalization/Internationalization.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
 #include "World/XWWorld.h"
@@ -275,6 +277,16 @@ namespace XWC3Commands
 
 	FAutoConsoleCommand GXWUIBoard(TEXT("XW.UI.Board"), TEXT("C3 step 0: opens the style board (every shared widget once). Usage: XW.UI.Board [Court] (Court = second page, widgets added from step 1 on)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&BoardCmd));
+	/** XW.UI.Lang <zh-Hans | ja>（C3 第 22 步）：文字表与字体的语言一起切（编辑器里也切当前文化，子字体才跟着换）；开着的新界面关了再开才换字 */
+	void LangCmd(const TArray<FString>& Args)
+	{
+		if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Lang <zh-Hans | ja> (now %s)"), *XWText::GetLanguage()); return; }
+		XWText::SetLanguage(Args[0]);
+		FInternationalization::Get().SetCurrentLanguage(Args[0]);
+		UE_LOG(LogTemp, Display, TEXT("[XW.UI] language %s (reopen the C3 screens to see the new font)"), *Args[0]);
+	}
+	FAutoConsoleCommand GXWUILang(TEXT("XW.UI.Lang"), TEXT("C3 step 22: switch the UI text table and the font culture together. Usage: XW.UI.Lang <zh-Hans | ja>"), FConsoleCommandWithArgsDelegate::CreateStatic(&LangCmd));
+
 	FAutoConsoleCommand GXWUIShow(TEXT("XW.UI.Show"), TEXT("C3: opens one new screen directly. Usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&ShowCmd));
 }

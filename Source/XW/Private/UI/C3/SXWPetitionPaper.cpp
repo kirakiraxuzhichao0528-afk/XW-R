@@ -52,7 +52,7 @@ namespace XWC3Petition
 			if (XWYogAbilities::IsRevealed(*W, M->Author))
 			{
 				Body->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
-				[Label(XWTheme::Fmt(TEXT("UI.Memorials.Inner"), TEXT("Text"), FText::FromString(XWMemorials::RenderInner(*W, *M))), Kai(ESize::M), God, true, 620.f)];
+				[Label(XWTheme::Fmt(TEXT("UI.Memorials.Inner"), TEXT("Text"), FText::FromString(XWMemorials::RenderInner(*W, *M))), XWTheme::VoiceFont(XWTheme::ESize::M), God, true, 620.f)];
 			}
 		}
 		// 内殿执事长那一段、负责人与建议

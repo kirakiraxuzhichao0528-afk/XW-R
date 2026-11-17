@@ -275,7 +275,7 @@ namespace XWC3TalkImpl
 		{
 			const FDocument* Doc = L.Document != INDEX_NONE ? XWDocs::Find(*W, L.Document) : nullptr;
 			const FString Inner = Doc ? XWDocs::RenderInner(*W, *Doc) : FString();
-			if (!Inner.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Talk.Inner"), TEXT("Text"), FText::FromString(Inner)), Kai(ESize::M), Voice, true, 520.f)]; }
+			if (!Inner.IsEmpty()) { Col->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Talk.Inner"), TEXT("Text"), FText::FromString(Inner)), XWTheme::VoiceFont(XWTheme::ESize::M), Voice, true, 520.f)]; }
 		}
 		TSharedRef<SWidget> Avatar = SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)
 			[

@@ -59,6 +59,8 @@ namespace XWTheme
 	FSlateFontInfo Kai(ESize Size, bool bBold = false);
 	/** Noto Sans SC：正文、数字、表格、菜单、悬停正文、键位（第 84 问甲） */
 	FSlateFontInfo Sans(ESize Size, bool bBold = false);
+	/** 心声手写体（C3 第 22 步，合成字体 XW_Voice：中文马善政、日文佑字 舞；没导入时退回文楷）。颜色另有常量 Voice */
+	FSlateFontInfo VoiceFont(ESize Size);
 	/** 两套字都导进来了没有（没导时退回引擎默认字体，样式板顶上写一行提醒） */
 	bool AreFontsLoaded();
 

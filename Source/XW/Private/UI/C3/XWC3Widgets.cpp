@@ -883,7 +883,7 @@ namespace XWC3
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(16.f, 14.f, 14.f, 0.f)
 				[SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)[SNew(SImage).Image(Image(TEXT("menu/listen"))).ColorAndOpacity(FSlateColor(bVoice ? Voice : GodLight))]]
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, Kai(ESize::XL), C, true)]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, bVoice ? VoiceFont(ESize::XL) : Kai(ESize::XL), C, true)]
 			]
 		];
 	}

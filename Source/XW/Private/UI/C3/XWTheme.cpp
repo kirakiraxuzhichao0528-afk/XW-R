@@ -80,13 +80,20 @@ namespace XWTheme
 		{
 			const TCHAR* RegularPath;
 			const TCHAR* BoldPath;
+			/** 日文子家族（C3 第 22 步，Cultures = ja）；没导入就只用中文那一套 */
+			const TCHAR* JaRegularPath;
+			const TCHAR* JaBoldPath;
 			TSharedPtr<FStandaloneCompositeFont> Font;
 			bool bTried = false;
 		};
 
-		// 合成字体 XW_Kai、XW_Sans（第五节）：FontFace 资产由 Scripts/import_xw_ui_fonts.py、import_xw_c3_fonts.py 导入
-		FFamily KaiFamily{ TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Regular.FF_LXGWWenKai_Regular"), TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Medium.FF_LXGWWenKai_Medium") };
-		FFamily SansFamily{ TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Regular.FF_NotoSansSC_Regular"), TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Bold.FF_NotoSansSC_Bold") };
+		// 合成字体 XW_Kai、XW_Sans（第五节）与 XW_Voice（心声手写体，第 22 步）：FontFace 资产由 Scripts/import_xw_ui_fonts.py、import_xw_c3_fonts.py、import_xw_c3_ja_fonts.py 导入
+		FFamily KaiFamily{ TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Regular.FF_LXGWWenKai_Regular"), TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Medium.FF_LXGWWenKai_Medium"),
+			TEXT("/Game/XW/UI/Fonts/FF_KleeOne_Regular.FF_KleeOne_Regular"), TEXT("/Game/XW/UI/Fonts/FF_KleeOne_SemiBold.FF_KleeOne_SemiBold") };
+		FFamily SansFamily{ TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Regular.FF_NotoSansSC_Regular"), TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Bold.FF_NotoSansSC_Bold"),
+			TEXT("/Game/XW/UI/Fonts/FF_NotoSansJP_Regular.FF_NotoSansJP_Regular"), TEXT("/Game/XW/UI/Fonts/FF_NotoSansJP_Bold.FF_NotoSansJP_Bold") };
+		FFamily VoiceFamily{ TEXT("/Game/XW/UI/Fonts/FF_MaShanZheng_Regular.FF_MaShanZheng_Regular"), TEXT("/Game/XW/UI/Fonts/FF_MaShanZheng_Regular.FF_MaShanZheng_Regular"),
+			TEXT("/Game/XW/UI/Fonts/FF_YujiMai_Regular.FF_YujiMai_Regular"), TEXT("/Game/XW/UI/Fonts/FF_YujiMai_Regular.FF_YujiMai_Regular") };
 
 		const TSharedPtr<FStandaloneCompositeFont>& Load(FFamily& F)
 		{
@@ -100,6 +107,16 @@ namespace XWTheme
 					F.Font = MakeShared<FStandaloneCompositeFont>();   // FGCObject：替我们持有两张 FontFace
 					F.Font->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(Regular)).Font = FFontData(R);
 					F.Font->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(Bold)).Font = FFontData(B);
+					const UObject* JR = F.JaRegularPath ? LoadObject<UObject>(nullptr, F.JaRegularPath) : nullptr;
+					const UObject* JB = F.JaBoldPath ? LoadObject<UObject>(nullptr, F.JaBoldPath) : nullptr;
+					if (JR && JB)   // 日文子家族：当前语言是日语时 Slate 挑它（编辑器里要 XW.UI.Lang 切文化才看得到）
+					{
+						FCompositeSubFont& Ja = F.Font->SubTypefaces.AddDefaulted_GetRef();
+						Ja.Cultures = TEXT("ja");
+						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Regular)).Font = FFontData(JR);
+						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Bold)).Font = FFontData(JB);
+					}
+					else { UE_LOG(LogTemp, Warning, TEXT("[XWTheme] Japanese font asset missing (%s); Japanese text uses the Chinese glyphs"), F.JaRegularPath ? F.JaRegularPath : TEXT("-")); }
 				}
 				else
 				{
@@ -135,6 +152,11 @@ namespace XWTheme
 
 	FSlateFontInfo Kai(ESize Size, bool bBold) { return Make(KaiFamily, Size, bBold); }
 	FSlateFontInfo Sans(ESize Size, bool bBold) { return Make(SansFamily, Size, bBold); }
+	FSlateFontInfo VoiceFont(ESize Size)
+	{
+		const TSharedPtr<FStandaloneCompositeFont>& Font = Load(VoiceFamily);
+		return Font.IsValid() ? FSlateFontInfo(Font, Px(Size), Regular) : Kai(Size);   // 没导入时退回文楷
+	}
 	bool AreFontsLoaded() { return Load(KaiFamily).IsValid() && Load(SansFamily).IsValid(); }
 
 	const FSlateBrush* Image(const FString& Name)
