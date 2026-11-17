@@ -286,7 +286,7 @@ namespace XWC3TalkPagesImpl
 			{
 				FString Names;
 				for (FPersonHandle P : Picked()) { Names += (Names.IsEmpty() ? TEXT("") : TEXT("  ")) + XWFamily::GetDisplayName(*W, P); }
-				V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Label(FText::FromString(XWText::Get(TEXT("UI.Talk.Lineup")).ToString() + TEXT("：") + Names), Sans(ESize::L), Cream)];
+				V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Label(FText::FromString(XWText::Get(TEXT("UI.Talk.Lineup")).ToString() + TEXT("\uff1a") + Names), Sans(ESize::L), Cream)];
 				TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(14.0, 10.0));
 				for (const FDocCase* C : Book)
 				{
