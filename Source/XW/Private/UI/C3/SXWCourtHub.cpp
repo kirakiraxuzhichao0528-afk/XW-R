@@ -28,6 +28,8 @@
 
 namespace XWC3HubImpl
 {
+	/** 拖进来带着的那一份（第 5 步召见、群聊接收时读） */
+	int32& CarriedThread() { static int32 V = INDEX_NONE; return V; }
 	/** 可选的四样，照样张 05 的次序 */
 	struct FItem { const TCHAR* Seg; const TCHAR* Icon; };
 	const FItem Items[] = {
@@ -112,6 +114,7 @@ namespace XWC3CourtHub
 				.bSelected_Lambda([I]() { return Sel() == I; })
 				.OnHovered(FSimpleDelegate::CreateLambda([I]() { Sel() = I; }))
 				.OnClicked(FSimpleDelegate::CreateLambda([I]() { Sel() = I; Enter(I); }))
+				.OnThreadDropped(FOnThreadDropped::CreateLambda([I](int32 Thread) { Sel() = I; CarriedThread() = Thread; if (FString(Items[I].Seg) == TEXT("Seg.Docs")) { XWC3Docs::Carry(Thread); } Enter(I); }))   // 拖一份祈愿到这一项上 = 带着这份进去（批阅文书停在这份；召见第 5 步先选上递的人）
 			];
 		}
 

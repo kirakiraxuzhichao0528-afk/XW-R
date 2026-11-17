@@ -270,7 +270,7 @@ namespace XWC3DocsImpl
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2a, 0x1a, 0x10))).Padding(FMargin(16.f, 12.f))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWText::Get(TEXT("UI.Memorials.Proposal")).ToString() + TEXT("：")), Sans(ESize::L), Dim)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWText::Get(TEXT("UI.Memorials.Proposal")).ToString() + TEXT("\uff1a")), Sans(ESize::L), Dim)]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(Prop, Kai(ESize::L, true), Cream)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Docs.ProposalNote")), Sans(ESize::XS), Gold)]
 				]

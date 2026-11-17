@@ -957,6 +957,42 @@ namespace XWC3
 		};
 	}
 
+	namespace
+	{
+		/** 栏里一份小牌：没动就松开 = 左键；按着拖 = 拖这一份（FPetitionDragOp） */
+		class SRackToken : public SCompoundWidget
+		{
+		public:
+			SLATE_BEGIN_ARGS(SRackToken) : _Thread(INDEX_NONE) {}
+				SLATE_DEFAULT_SLOT(FArguments, Content)
+				SLATE_ARGUMENT(int32, Thread)
+				SLATE_ARGUMENT(FString, Icon)
+				SLATE_EVENT(FSimpleDelegate, OnClicked)
+			SLATE_END_ARGS()
+			void Construct(const FArguments& A) { Thread = A._Thread; Icon = A._Icon; OnClicked = A._OnClicked; ChildSlot[A._Content.Widget]; }
+			virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
+			{
+				if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
+				return Thread != INDEX_NONE ? FReply::Handled().DetectDrag(SharedThis(this), EKeys::LeftMouseButton).CaptureMouse(SharedThis(this)) : FReply::Handled().CaptureMouse(SharedThis(this));
+			}
+			virtual FReply OnMouseButtonUp(const FGeometry& Geo, const FPointerEvent& E) override
+			{
+				if (E.GetEffectingButton() != EKeys::LeftMouseButton || !HasMouseCapture()) { return FReply::Unhandled(); }
+				OnClicked.ExecuteIfBound();
+				return FReply::Handled().ReleaseMouseCapture();
+			}
+			virtual FReply OnDragDetected(const FGeometry& Geo, const FPointerEvent& E) override
+			{
+				return FReply::Handled().ReleaseMouseCapture().BeginDragDrop(FPetitionDragOp::New(Thread, Icon));
+			}
+			virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(EMouseCursor::Hand); }
+		private:
+			int32 Thread = INDEX_NONE;
+			FString Icon;
+			FSimpleDelegate OnClicked;
+		};
+	}
+
 	void SRack::Construct(const FArguments& InArgs)
 	{
 		ChildSlot.Padding(FMargin(12.f, 74.f, 12.f, 16.f))[SAssignNew(List, SVerticalBox)];
@@ -984,13 +1020,11 @@ namespace XWC3
 			FTipFactory Tip = T.Tip
 				? FTipFactory([T](int32) { return T.Tip(); })
 				: FTipFactory([T](int32) { FTipContent C; C.Title = T.Title; C.Rows.Add(Label(T.Line, Sans(ESize::M), XWTheme::Text, true)); return C; });
-			const FSimpleDelegate Click = T.OnClicked;
 			List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 10.f)
 			[
 				SNew(SHoverTip).Tip(Tip)
 				[
-					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
-					.OnClicked_Lambda([Click]() { Click.ExecuteIfBound(); return FReply::Handled(); })
+					SNew(SRackToken).Thread(T.Thread).Icon(T.Icon).OnClicked(T.OnClicked)
 					[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[O]]
 				]
 			];
@@ -1042,6 +1076,7 @@ namespace XWC3
 		bEnabled = InArgs._bEnabled;
 		bSelected = InArgs._bSelected;
 		OnClicked = InArgs._OnClicked;
+		OnThreadDropped = InArgs._OnThreadDropped;
 		OnHovered = InArgs._OnHovered;
 		FSlateFontInfo NF = Kai(ESize::XL, true);
 		NF.LetterSpacing = 220;
@@ -1091,7 +1126,46 @@ namespace XWC3
 		{
 			XWPaintPolygon(Out, Layer + 1, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - Cut * 0.5f, S.Y * 0.5f), FVector2f(Cut * 0.5f, S.Y * 0.5f) }, WithAlpha(Red, 0.55f));
 		}
+		if (bDropHot) { PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, FVector2f(Geo.GetLocalSize()), GoldLight, 2.f, FLinearColor::Transparent, 0.f); }   // 拖着一份祈愿停在上面
 		return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+	}
+
+	void SHubRow::OnDragEnter(const FGeometry& Geo, const FDragDropEvent& E)
+	{
+		bDropHot = bEnabled && E.GetOperationAs<FPetitionDragOp>().IsValid();
+	}
+
+	void SHubRow::OnDragLeave(const FDragDropEvent& E)
+	{
+		bDropHot = false;
+	}
+
+	FReply SHubRow::OnDrop(const FGeometry& Geo, const FDragDropEvent& E)
+	{
+		bDropHot = false;
+		const TSharedPtr<FPetitionDragOp> Op = E.GetOperationAs<FPetitionDragOp>();
+		if (!Op.IsValid() || !bEnabled) { return FReply::Unhandled(); }
+		OnThreadDropped.ExecuteIfBound(Op->Thread);
+		return FReply::Handled();
+	}
+
+	TSharedRef<FPetitionDragOp> FPetitionDragOp::New(int32 InThread, const FString& InIcon)
+	{
+		TSharedRef<FPetitionDragOp> Op = MakeShared<FPetitionDragOp>();
+		Op->Thread = InThread;
+		Op->Icon = InIcon;
+		Op->Construct();
+		return Op;
+	}
+
+	TSharedPtr<SWidget> FPetitionDragOp::GetDefaultDecorator() const
+	{
+		return SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medal")))]
+				+ SOverlay::Slot().Padding(12.f)[SNew(SImage).Image(Image(TEXT("icon/") + Icon)).ColorAndOpacity(FSlateColor(Cream))]
+			];
 	}
 
 	FReply SHubRow::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E)

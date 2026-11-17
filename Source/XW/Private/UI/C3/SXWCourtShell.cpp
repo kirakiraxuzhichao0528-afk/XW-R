@@ -491,6 +491,7 @@ void SXWCourtShell::Refresh(bool bForce)
 			XWC3::FRackToken T;
 			T.bEmpty = bEmpty;
 			T.bCurrent = C->Thread == Current;   // 批阅文书正在批的那份（C3 第 4 步）
+			T.Thread = bEmpty ? INDEX_NONE : C->Thread;   // 收下以后才能拖
 			T.Icon = XWC3Court::KindIcon(*C);
 			T.bUrgent = C->bSudden;
 			T.Title = XWC3Court::ShortName(*C);

@@ -6,6 +6,10 @@
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
 #include "UI/C3/XWTheme.h"
+#include "Input/DragAndDrop.h"
+
+/** 一份祈愿拖到某处（线号；C3 第 4 步） */
+DECLARE_DELEGATE_OneParam(FOnThreadDropped, int32);
 
 /**
  * C3 共用部件 P1 ~ P21（规格-00-样式板 第六节）。
@@ -236,6 +240,18 @@ namespace XWC3
 		bool bCurrent = false;        // 正在处理的那份：外圈金光
 		TFunction<FTipContent()> Tip; // 悬停卡（空 = 照 Title / Line 出一句）
 		FSimpleDelegate OnClicked;    // 左键（呈册起：出全文）
+		int32 Thread = INDEX_NONE;    // 这份的线号：设了就能拖（C3 第 4 步：拖到入口页一项上 = 带着这份进去）
+	};
+
+	/** 拖一份祈愿（栏里的小牌）：放到能接的地方交给它，别处弹回（交互卡：拖 = 交给另一样） */
+	class FPetitionDragOp : public FDragDropOperation
+	{
+	public:
+		DRAG_DROP_OPERATOR_TYPE(FPetitionDragOp, FDragDropOperation)
+		int32 Thread = INDEX_NONE;
+		FString Icon;
+		static TSharedRef<FPetitionDragOp> New(int32 InThread, const FString& InIcon);
+		virtual TSharedPtr<SWidget> GetDefaultDecorator() const override;
 	};
 	/** S5 祈愿栏：栏头图标 + 件数红章，一份一个小牌（奖章底 + 诉求图标，急的压红火漆）；悬停一份出一句；多了写「+N」 */
 	class SRack : public SCompoundWidget
@@ -271,16 +287,22 @@ namespace XWC3
 			SLATE_ATTRIBUTE(bool, bSelected)
 			SLATE_EVENT(FSimpleDelegate, OnClicked)
 			SLATE_EVENT(FSimpleDelegate, OnHovered)
+			SLATE_EVENT(FOnThreadDropped, OnThreadDropped)   // 一份祈愿拖到这一行上（C3 第 4 步）
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
 		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
 		virtual void OnMouseEnter(const FGeometry& Geo, const FPointerEvent& E) override;
+		virtual void OnDragEnter(const FGeometry& Geo, const FDragDropEvent& E) override;
+		virtual void OnDragLeave(const FDragDropEvent& E) override;
+		virtual FReply OnDrop(const FGeometry& Geo, const FDragDropEvent& E) override;
 		virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(bEnabled ? EMouseCursor::Hand : EMouseCursor::Default); }
 	private:
 		bool bEnabled = true;
 		TAttribute<bool> bSelected;
 		FSimpleDelegate OnClicked, OnHovered;
+		FOnThreadDropped OnThreadDropped;
+		bool bDropHot = false;
 	};
 
 	/** S6 角上的小钮（看地图、敕令 剩 N）：面板底、图标（Content/XW/UI/C3 下的名字，如 menu/locate）+ 文楷，后面一个小字 */
