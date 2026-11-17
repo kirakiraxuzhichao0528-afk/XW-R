@@ -637,6 +637,23 @@ FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
 	return Out;
 }
 
+FYields GetYieldPercents(const FXWWorld& World, const FModifierTarget& Target)
+{
+	XW_DIAG_SCOPE("Modifiers::GetYieldPercents");
+	FYields Out;
+	TArray<FModifierHit> Hits;
+	bool bCollected = false;
+	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	{
+		const FName Effect(*(FString(TEXT("YieldPct.")) + GetYieldId((EYieldType)Y)));
+		const FModifierEffectDef* Def = FindEffect(Effect);
+		if (!Def || Def->Scope != Target.Scope) { continue; }
+		if (!bCollected) { Collect(World, Target, QueryFor(NAME_None), Hits); bCollected = true; }   // 同 GetYields：只收一遍
+		Out.Values[Y] = SumHits(World, Target, Effect, Def, Hits).Percent;
+	}
+	return Out;
+}
+
 void GetActiveHits(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FModifierHit>& Out)
 {
 	const FModifierEffectDef* Def = FindEffect(Effect);

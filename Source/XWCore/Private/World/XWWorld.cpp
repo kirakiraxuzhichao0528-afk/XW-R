@@ -1775,6 +1775,13 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
+	// --- 产出百分比（效果 `YieldPct.<产出>`：神谕反噬、怀柔、神迹……；Q-160）：加法各项算完以后，同一种产出的百分比相加、整体乘一次，最小 0；
+	//     在金币折算与民心倍率之前（产出卡「修正的先后」、效果卡「叠加」）---
+	{
+		const FYields Pct = XWModifiers::GetYieldPercents(*this, FModifierTarget::OfCity(City));
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Pct.Values[Y] != 0.0f) { Total.Values[Y] = FMath::Max(0.0f, Total.Values[Y] * (1.0f + Pct.Values[Y] / 100.0f)); } }
+	}
+
 	// --- 金币产出 × `Revenue.GoldYieldScale`（L9c 交易第二轮：个人收入分走一部分，补回国库；在安宁度修正之前）---
 	Total.Values[(int32)EYieldType::Gold] *= XWParams::Get<FRevenueParams>().GoldYieldScale;
 
@@ -1901,6 +1908,13 @@ void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray
 			}
 		}
 		if (!V.IsZero()) { Add(TEXT("TileBonus"), NAME_None, FString(), 0, V); }
+	}
+	// 产出百分比（Q-160）：让总数变了多少，记进 Other（百分比类合起来的那一截）
+	{
+		const FYields Pct = XWModifiers::GetYieldPercents(World, FModifierTarget::OfCity(CityHandle));
+		FYields V;
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Pct.Values[Y] != 0.0f) { V.Values[Y] = FMath::Max(0.0f, Total.Values[Y] * (1.0f + Pct.Values[Y] / 100.0f)) - Total.Values[Y]; } }
+		if (!V.IsZero()) { Add(TEXT("Other"), NAME_None, FString(), 0, V); }
 	}
 	// 金币折算、民心那一档、抵抗：记它们让总数变了多少
 	{
