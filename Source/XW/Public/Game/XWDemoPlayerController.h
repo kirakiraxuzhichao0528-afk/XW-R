@@ -129,6 +129,9 @@ public:
 	/** 镜头移到一格（C3 年报一行左键，第 8 步） */
 	void FocusTileForUI(int32 Tile) { FocusCameraOnTile(Tile); }
 
+	/** 地图高亮（C3 第 11 步：权能选目标、万门归一的圈画在这里） */
+	TSharedPtr<FXWMapHighlights> GetMapHighlightsPtr() const { return MapHighlights; }
+
 	/** 新常驻层（C3 第 9 步）开着时藏起旧顶栏；关了恢复 */
 	void SetLegacyTopBarHidden(bool bHide) { bLegacyTopBarHidden = bHide; }
 	bool IsLegacyTopBarHidden() const { return bLegacyTopBarHidden; }

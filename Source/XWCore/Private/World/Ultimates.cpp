@@ -347,6 +347,56 @@ const FUltimateDef* FindForPath(FName Path)
 	return nullptr;
 }
 
+EUltimateResult CheckReady(const FXWWorld& World, FPersonHandle Caster)
+{
+	const FPerson* X = World.GetEntities().FindPerson(Caster);
+	if (!X || X->Rank != ESequenceRank::QuasiGod) { return EUltimateResult::NotQuasiGod; }
+	const FUltimateDef* D = FindForPath(World.GetPathwayOf(Caster));
+	if (!D) { return EUltimateResult::NoUltimate; }
+	if (X->bProtagonist && X->bSkillsSealed) { return EUltimateResult::Sealed; }
+	if (!X->Civilization.IsSet() || XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) < D->Cost) { return EUltimateResult::NoDivinity; }
+	return EUltimateResult::Ok;
+}
+
+bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32 TileB, FSwapPreview& Out)
+{
+	Out = FSwapPreview();
+	const FPerson* X = World.GetEntities().FindPerson(Caster);
+	const FUltimateDef* D = X ? FindForPath(World.GetPathwayOf(Caster)) : nullptr;
+	if (!D || !World.GetGrid().IsValidIndex(TileA) || !World.GetGrid().IsValidIndex(TileB)) { return false; }
+	auto Fill = [&World, D](int32 Center, FSwapSide& S)
+	{
+		TArray<int32> Disk;
+		World.GetGrid().GetSpiral(Center, D->Radius, Disk);
+		TSet<int32> In(Disk);
+		for (int32 T : Disk)
+		{
+			if (!World.GetGrid().IsValidIndex(T)) { continue; }
+			if (World.GetMap().GetTile(T).IsWater()) { ++S.Sea; } else { ++S.Land; }
+		}
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P) { if (P.IsOnMap() && In.Contains(P.TileIndex)) { ++S.People; } });
+		World.GetEntities().ForEachCivilization([&](FCivilizationHandle C, const FCivilization&)
+		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(C, Cities);
+			for (FCityHandle H : Cities) { const FCity* City = World.GetCities().Find(H); if (City && In.Contains(City->CenterTile)) { S.Cities.Add(H); } }
+		});
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);
+		for (FGodHandle G : Gods) { const FGod* God = World.GetGods().Find(G); if (God && God->Presence == EGodPresence::Earth && In.Contains(God->EarthTile)) { S.Gods.Add(G); } }
+	};
+	Fill(TileA, Out.A);
+	Fill(TileB, Out.B);
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle C : Civs) { if (C != X->Civilization) { ++Out.GrievanceCivs; } }
+	Out.Grievance = D->Grievance;
+	Out.DivinityBefore = X->Civilization.IsSet() ? XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) : 0.0f;
+	Out.DivinityAfter = Out.DivinityBefore - D->Cost;
+	Out.bMythic = D->bMythic;
+	return true;
+}
+
 EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target)
 {
 	const FPerson* X = World.GetEntities().FindPerson(Caster);

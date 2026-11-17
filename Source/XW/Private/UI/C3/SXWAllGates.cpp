@@ -1,0 +1,258 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "UI/C3/SXWAllGates.h"
+
+#include "UI/C3/SXWHud.h"
+#include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Widgets.h"
+#include "UI/C3/XWTheme.h"
+
+#include "Core/XWText.h"
+#include "Engine/World.h"
+#include "Entity/EntityRegistry.h"
+#include "Game/XWDemoPlayerController.h"
+#include "Styling/CoreStyle.h"
+#include "UI/XWMapHighlights.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "World/Commands.h"
+#include "World/Network.h"
+#include "World/Ultimates.h"
+#include "World/XWWorld.h"
+
+namespace XWC3AllGatesImpl
+{
+	bool& Active() { static bool V = false; return V; }
+	int32& Step() { static int32 V = 1; return V; }
+	int32& TileA() { static int32 V = INDEX_NONE; return V; }
+	int32& TileB() { static int32 V = INDEX_NONE; return V; }
+	const FName RingId(TEXT("C3.AllGates"));
+	const FName RingAId(TEXT("C3.AllGatesA"));
+	const FName RingBId(TEXT("C3.AllGatesB"));
+
+	void Refresh();
+
+	TSharedPtr<FXWMapHighlights> Highlights()
+	{
+		UWorld* W = GWorld;
+		AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr;
+		return PC ? PC->GetMapHighlightsPtr() : TSharedPtr<FXWMapHighlights>();
+	}
+
+	int32 Radius()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FUltimateDef* D = W ? XWUltimates::FindForPath(W->GetPathwayOf(W->GetProtagonist())) : nullptr;
+		return D ? D->Radius : 3;
+	}
+
+	/** 这一片行不行（同 `Check` 里的「整片」：不出地图、不进带子；第二片还要离第一片够远）；不行写原因键 */
+	bool Whole(int32 Center, int32 Other, const TCHAR*& Why)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		Why = nullptr;
+		if (!W || !W->GetGrid().IsValidIndex(Center)) { Why = TEXT("UI.AllGates.OffMap"); return false; }
+		const int32 R = Radius();
+		TArray<int32> Disk;
+		W->GetGrid().GetSpiral(Center, R, Disk);
+		if (Disk.Num() != 1 + 3 * R * (R + 1)) { Why = TEXT("UI.AllGates.OffMap"); return false; }
+		for (int32 T : Disk) { if (!W->GetGrid().IsValidIndex(T) || W->GetMap().IsArenaTile(T)) { Why = TEXT("UI.AllGates.Band"); return false; } }
+		if (Other != INDEX_NONE && W->GetGrid().GetDistance(Center, Other) <= 2 * R) { Why = TEXT("UI.AllGates.Overlap"); return false; }
+		return true;
+	}
+
+	void Ring(FName Id, int32 Center, const FLinearColor& Col)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		TSharedPtr<FXWMapHighlights> H = Highlights();
+		if (!W || !H.IsValid()) { return; }
+		if (Center == INDEX_NONE || !W->GetGrid().IsValidIndex(Center)) { H->ClearRange(Id); return; }
+		TArray<int32> Disk;
+		W->GetGrid().GetSpiral(Center, Radius(), Disk);
+		Disk.RemoveAll([W](int32 T) { return !W->GetGrid().IsValidIndex(T); });
+		H->SetRange(Id, Disk, Col);
+	}
+
+	void ClearRings()
+	{
+		if (TSharedPtr<FXWMapHighlights> H = Highlights()) { H->ClearRange(RingId); H->ClearRange(RingAId); H->ClearRange(RingBId); }
+	}
+
+	FText NameOf(const FXWWorld& W, FNetNode N) { return N.IsSet() ? FText::FromString(XWNetwork::GetNodeName(W, N)) : FText::GetEmpty(); }
+
+	/** 预览卡一边 */
+	TSharedRef<SWidget> SideRows(const FXWWorld& W, const TCHAR* HeadKey, const XWUltimates::FSwapSide& S)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		FString Cities;
+		for (FCityHandle C : S.Cities) { const FCity* P = W.GetCities().Find(C); if (P) { Cities += (Cities.IsEmpty() ? TEXT("") : TEXT(" · ")) + P->Name; } }
+		FString Gods;
+		for (FGodHandle G : S.Gods) { const FGod* P = W.GetGods().Find(G); if (P) { Gods += (Gods.IsEmpty() ? TEXT("") : TEXT(" · ")) + P->Name; } }
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(HeadKey), Kai(ESize::L, true), GodLight)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.AllGates.LandSea"), TEXT("Land"), XWText::Int(S.Land), TEXT("Sea"), XWText::Int(S.Sea), TEXT("People"), XWText::Int(S.People)), Sans(ESize::S), XWTheme::Text, true, 320.f)];
+		if (!Cities.IsEmpty()) { V->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.AllGates.Cities"), TEXT("Names"), FText::FromString(Cities)), Sans(ESize::S), Cream, true, 320.f)]; }
+		if (!Gods.IsEmpty()) { V->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.AllGates.Gods"), TEXT("Names"), FText::FromString(Gods)), Sans(ESize::S), GodLight, true, 320.f)]; }
+		return V;
+	}
+
+	void Fire()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W || TileA() == INDEX_NONE || TileB() == INDEX_NONE) { return; }
+		XWUltimates::FSwapPreview P;
+		XWUltimates::PreviewSwap(*W, W->GetProtagonist(), TileA(), TileB(), P);
+		FXWCommand C;
+		C.Verb = ECommandVerb::Ultimate;
+		C.Actor = W->GetProtagonist();
+		C.Tile = TileA();
+		C.Tiles = { TileB() };
+		const FCommandResult R = XWC3Court::Issue(C);
+		UE_LOG(LogTemp, Log, TEXT("[XW.UI] all gates %d <-> %d: %s %s"), C.Tile, C.Tiles[0], *R.Code, *R.Text);
+		if (!R.bOk) { return; }
+		const int32 A = C.Tile;
+		XWC3Hud::PushFeed(XWText::Get(TEXT("UI.AllGates.FeedSwap")), A);   // 世界动向两条（U5）
+		XWC3Hud::PushFeed(XWTheme::Fmt(TEXT("UI.AllGates.FeedGrievance"), TEXT("N"), XWText::Int(P.GrievanceCivs), TEXT("G"), XWText::Int(FMath::RoundToInt(P.Grievance))), INDEX_NONE);
+		XWC3AllGates::Cancel();
+	}
+
+	class SAllGates : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SAllGates) {}
+		SLATE_END_ARGS()
+		static TWeakPtr<SAllGates>& Live() { static TWeakPtr<SAllGates> V; return V; }
+		void Construct(const FArguments&)
+		{
+			ChildSlot
+			[
+				SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 120.f, 0.f, 0.f))[SAssignNew(Strip, SBox)]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 120.f, 0.f))[SAssignNew(Card, SBox)]
+			];
+			Rebuild();
+		}
+		virtual bool SupportsKeyboardFocus() const override { return true; }
+		virtual FReply OnKeyDown(const FGeometry& Geo, const FKeyEvent& E) override
+		{
+			if (E.GetKey() == EKeys::Escape) { XWC3AllGates::Cancel(); return FReply::Handled(); }
+			if (E.GetKey() == EKeys::Enter && Step() == 3) { Fire(); return FReply::Handled(); }
+			return FReply::Unhandled();
+		}
+		virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override
+		{
+			SCompoundWidget::Tick(Geo, Now, Dt);
+			if (Step() == 3) { return; }
+			TSharedPtr<FXWMapHighlights> H = Highlights();
+			const int32 Hover = H.IsValid() ? H->Hover : INDEX_NONE;
+			if (Hover == LastHover) { return; }
+			LastHover = Hover;
+			const TCHAR* Why = nullptr;
+			const bool bOk = Hover != INDEX_NONE && Whole(Hover, Step() == 2 ? TileA() : INDEX_NONE, Why);
+			Ring(RingId, Hover, bOk ? FLinearColor(0.61f, 0.48f, 0.94f, 0.45f) : FLinearColor(0.94f, 0.17f, 0.24f, 0.40f));
+			HoverWhy = Hover == INDEX_NONE || bOk ? FText::GetEmpty() : XWText::Get(Why);
+			Rebuild();
+		}
+		void Rebuild()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 18.f, 0.f)[Label(XWText::Get(TEXT("UI.Powers.AllGates")), Kai(ESize::XL, true), GodText)];
+			const TCHAR* Keys3[] = { TEXT("UI.AllGates.Step1"), TEXT("UI.AllGates.Step2"), TEXT("UI.AllGates.Step3") };
+			for (int32 I = 0; I < 3; ++I) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(XWText::Get(Keys3[I]), Sans(ESize::M, I + 1 == Step()), I + 1 == Step() ? Cream : Dim)]; }
+			Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.AllGates.CancelHint")), Sans(ESize::XS), Dim)];
+			TSharedRef<SVerticalBox> StripBox = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2a, 0x1c, 0x48, 230))).Padding(FMargin(22.f, 8.f))[Steps]];
+			if (!HoverWhy.IsEmpty()) { StripBox->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(HoverWhy, Sans(ESize::S, true), Bad)]; }
+			Strip->SetContent(StripBox);
+			Card->SetContent(Step() == 3 ? MakeCard() : SNullWidget::NullWidget);
+		}
+	private:
+		TSharedPtr<SBox> Strip;
+		TSharedPtr<SBox> Card;
+		int32 LastHover = -2;
+		FText HoverWhy;
+
+		TSharedRef<SWidget> MakeCard()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			XWUltimates::FSwapPreview P;
+			if (!W || !XWUltimates::PreviewSwap(*W, W->GetProtagonist(), TileA(), TileB(), P)) { return SNullWidget::NullWidget; }
+			const EUltimateResult R = XWUltimates::Check(*W, W->GetProtagonist(), TileA(), TileB());
+			const bool bOk = R == EUltimateResult::Ok;
+			const FText Why = bOk ? FText::GetEmpty() : XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(XWText::Get(TEXT("UI.AllGates.Preview")), true)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)[SideRows(*W, TEXT("UI.AllGates.SideA"), P.A)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SideRows(*W, TEXT("UI.AllGates.SideB"), P.B)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.AllGates.Cost")), Kai(ESize::L, true), Gold)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.AllGates.CostDivinity"), TEXT("A"), XWText::Int(FMath::RoundToInt(P.DivinityBefore)), TEXT("B"), XWText::Int(FMath::RoundToInt(P.DivinityAfter))), Sans(ESize::S), GodLight)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.AllGates.CostGrievance"), TEXT("N"), XWText::Int(P.GrievanceCivs), TEXT("G"), XWText::Int(FMath::RoundToInt(P.Grievance))), Sans(ESize::S), Bad, true, 320.f)];
+			if (P.bMythic) { V->AddSlot().AutoHeight()[Label(XWText::Get(TEXT("UI.AllGates.Mythic")), Sans(ESize::S), GodText)]; }
+			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(Why, Sans(ESize::S, true), Bad, true, 320.f)];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 12.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(XWText::Get(TEXT("UI.AllGates.Redo"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 1; TileA() = TileB() = INDEX_NONE; ClearRings(); Refresh(); }))]
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::God).Width(160.f).Text(XWText::Get(TEXT("UI.AllGates.Fire"))).bEnabled(bOk).Why(Why).OnClicked(FSimpleDelegate::CreateStatic(&Fire))]
+			];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.AllGates.Fire")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.AllGates.KeyCancel")) } })];
+			return SNew(SBox).WidthOverride(380.f)[SNew(SPanelC3).Kind(EPanel::God).bDash(true).Padding(FMargin(22.f, 36.f, 22.f, 16.f))[V]];
+		}
+	};
+
+	void Refresh() { if (TSharedPtr<SAllGates> S = SAllGates::Live().Pin()) { S->Rebuild(); } }
+}
+
+namespace XWC3AllGates
+{
+	using namespace XWC3AllGatesImpl;
+
+	void Begin()
+	{
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
+		if (!Host.IsValid()) { return; }
+		if (Active()) { Cancel(); }
+		Active() = true;
+		Step() = 1;
+		TileA() = TileB() = INDEX_NONE;
+		TSharedRef<SAllGates> S = SNew(SAllGates);
+		SAllGates::Live() = S;
+		Host->Push(SXWLayerHost::ELayer::Card, S);
+	}
+
+	bool IsActive() { return Active(); }
+
+	void Cancel()
+	{
+		if (!Active()) { return; }
+		Active() = false;
+		ClearRings();
+		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+		SAllGates::Live().Reset();
+	}
+
+	void OnMapClicked(int32 Tile)
+	{
+		if (!Active() || Step() == 3) { return; }
+		const TCHAR* Why = nullptr;
+		if (!Whole(Tile, Step() == 2 ? TileA() : INDEX_NONE, Why)) { return; }
+		if (Step() == 1) { TileA() = Tile; Ring(RingAId, Tile, FLinearColor(0.78f, 0.70f, 1.0f, 0.30f)); Step() = 2; }
+		else { TileB() = Tile; Ring(RingBId, Tile, FLinearColor(0.78f, 0.70f, 1.0f, 0.30f)); if (TSharedPtr<FXWMapHighlights> H = Highlights()) { H->ClearRange(RingId); } Step() = 3; }
+		Refresh();
+	}
+
+	void DevOpen(int32 A, int32 B)
+	{
+		Begin();
+		if (A != INDEX_NONE) { OnMapClicked(A); }
+		if (B != INDEX_NONE) { OnMapClicked(B); }
+	}
+}

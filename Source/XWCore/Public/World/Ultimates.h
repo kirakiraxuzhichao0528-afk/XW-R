@@ -68,6 +68,31 @@ namespace XWUltimates
 
 	/** Target：万门归一要的另一片的中心（别的大招不用） */
 	XWCORE_API EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
+	/** 不看格，现在能不能放（只看准神、途径、禁制、国库；C3 第 11 步权能栏灰着的原因，只读） */
+	XWCORE_API EUltimateResult CheckReady(const FXWWorld& World, FPersonHandle Caster);
+
+	/** 万门归一的对调预览（只读，C3 第 11 步预览卡）：两片各自的陆地 / 海格数、城、站在地上的人、在地上的神 */
+	struct FSwapSide
+	{
+		int32 Land = 0;
+		int32 Sea = 0;
+		int32 People = 0;
+		TArray<FCityHandle> Cities;
+		TArray<FGodHandle> Gods;
+	};
+	struct FSwapPreview
+	{
+		FSwapSide A;
+		FSwapSide B;
+		/** 记怨的国数（世界上别的文明）、记多少；国库前后 */
+		int32 GrievanceCivs = 0;
+		float Grievance = 0.0f;
+		float DivinityBefore = 0.0f;
+		float DivinityAfter = 0.0f;
+		bool bMythic = false;
+	};
+	XWCORE_API bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32 TileB, FSwapPreview& Out);
+
 	/** 放：扣神性上限、按顺序做原子操作、全世界记怨、编年史 */
 	XWCORE_API EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
 	/** 放了一次大招时通知（神谕「万门归一」登记它，内容审核第 3 批；大招不往神谕调） */

@@ -27,6 +27,9 @@ namespace XWC3Hud
 	void SetNavHandler(FName Item, FSimpleDelegate Open);
 	/** 「结束这一年」被按（钮、Enter、旧网页结束回合）：临世或别的页开着不走；该开临世出进入提醒；有突发不走；否则结束这一年 */
 	void PressEndYear();
+	/** 地图左键 / 右键（控制器转来，C3 第 11 步）：在选权能目标或万门归一时用掉这一下；右键没在选就出右键菜单 */
+	void OnMapClicked(int32 Tile);
+	void OnMapRightClick(int32 Tile);
 	/** 世界动向加一条（年里新发生的，如放大招；过年清空，10-3 甲） */
 	void PushFeed(const FText& Line, int32 Tile);
 }

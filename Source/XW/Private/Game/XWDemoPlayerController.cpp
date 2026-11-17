@@ -2036,6 +2036,7 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 		if (RightDrag < 3.0f && bPlacing && PlaceEntry.bAim && PlaceEntry.PlaceTiles.Contains(RightPressTile)) { OnPlacementClick(RightPressTile); }   // 城出手瞄准：右键敌人就打（A-8e）
 		else if (RightDrag < 3.0f && bPlacing) { EndPlacement(); }   // 放置模式：右键单击取消（A-8b）
 		else if (RightDrag < 3.0f && PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); }   // 「移动」「攻击」选目标：右键单击取消
+		else if (RightDrag < 3.0f && XWC3Hud::IsOpen() && !bCapitalPicking) { XWC3Hud::OnMapRightClick(RightPressTile); }   // C3 第 11 步：新常驻层开着时右键出新菜单、或取消选目标（11-8 甲）
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && !bCapitalPicking) { OpenMapMenu(RightPressTile); }   // 没选人：右键菜单（亲临，L9a-14 用户定 C4 甲）
 		else if (RightDrag < 3.0f) { CloseMapMenu(); }

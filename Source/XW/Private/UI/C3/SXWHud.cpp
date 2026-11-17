@@ -3,6 +3,7 @@
 #include "UI/C3/SXWHud.h"
 
 #include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWAllGates.h"
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWDocsPage.h"
@@ -10,6 +11,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/SXWYearReport.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Menus.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -27,7 +29,12 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
+#include "World/Adam.h"
 #include "World/Alerts.h"
+#include "World/Ultimates.h"
+#include "World/YogAbilities.h"
+#include "UI/XWMapHighlights.h"
+#include "Framework/Application/SlateApplication.h"
 #include "World/Cases.h"
 #include "World/Chronicle.h"
 #include "World/Documents.h"
@@ -49,6 +56,31 @@ namespace XWC3HudImpl
 	EMode& Forced() { static EMode V = EMode::Auto; return V; }
 	TMap<FName, int32>& Ignored() { static TMap<FName, int32> V; return V; }   // 忽略时那一类的件数（变多再出，9-8 甲）
 	TSharedPtr<SWidget>& Root() { static TSharedPtr<SWidget> V; return V; }
+	AXWDemoPlayerController* Controller();
+	EYogAbility& Aim() { static EYogAbility V = EYogAbility::Num; return V; }   // 权能栏左键进的选目标（11-2 甲）
+	const FName AimRange(TEXT("C3.PowerAim"));
+
+	/** 选目标时亮紫的格：本国的人站着的格与本国的城心（无所不知、无处不在要那一格有本国神仆；准不准以指令层检查为准） */
+	void ShowAimTiles()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		AXWDemoPlayerController* PC = Controller();
+		TSharedPtr<FXWMapHighlights> H = PC ? PC->GetMapHighlightsPtr() : TSharedPtr<FXWMapHighlights>();
+		if (!W || !H.IsValid()) { return; }
+		TSet<int32> Tiles;
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		W->GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P) { if (P.Civilization == Civ && P.IsOnMap()) { Tiles.Add(P.TileIndex); } });
+		TArray<FCityHandle> Cities;
+		W->GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle C : Cities) { if (const FCity* P = W->GetCities().Find(C)) { Tiles.Add(P->CenterTile); } }
+		H->SetRange(AimRange, Tiles.Array(), FLinearColor(0.61f, 0.48f, 0.94f, 0.40f));
+	}
+	void EndAim()
+	{
+		Aim() = EYogAbility::Num;
+		AXWDemoPlayerController* PC = Controller();
+		if (TSharedPtr<FXWMapHighlights> H = PC ? PC->GetMapHighlightsPtr() : TSharedPtr<FXWMapHighlights>()) { H->ClearRange(AimRange); }
+	}
 	TMap<FName, FSimpleDelegate>& NavHandlers() { static TMap<FName, FSimpleDelegate> V; return V; }
 	struct FFeedLine { FText Line; int32 Tile = INDEX_NONE; int32 Turn = 0; };
 	TArray<FFeedLine>& Pushed() { static TArray<FFeedLine> V; return V; }   // 年里新发生的（PushFeed）
@@ -196,6 +228,32 @@ namespace XWC3HudImpl
 		if (C) { XWC3Court::FocusTile(C->CenterTile); }
 	}
 
+	/** 权能栏一格：图标、名字、紫色小字（做不了的整格淡、小字红写原因）；悬停一句 */
+	TSharedRef<SWidget> PowerCell(EYogAbility A, const FString& Icon, const FText& Note, bool bOn, bool bAiming, FSimpleDelegate OnClick)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		const FText Name = XWText::Get(*(TEXT("UI.Powers.") + FString(GetYogAbilityId(A))));
+		const FText Tip = XWText::Get(*(TEXT("UI.Powers.") + FString(GetYogAbilityId(A)) + TEXT(".Tip")));
+		TSharedRef<SWidget> Cell = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bOn)
+			.OnClicked_Lambda([OnClick]() { OnClick.ExecuteIfBound(); return FReply::Handled(); })
+			[
+				SNew(SBox).WidthOverride(104.f).Padding(FMargin(4.f, 6.f))
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+					[
+						SNew(SOverlay)
+						+ SOverlay::Slot()[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[SNew(SImage).Image(Image(bAiming ? TEXT("seal/medgod") : TEXT("seal/medring")))]]
+						+ SOverlay::Slot().Padding(15.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(bOn ? GodText : OffText))]
+					]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::S, true), bOn ? Cream : OffText)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::XS), bOn ? GodLight : Bad, true, 100.f)]
+				]
+			];
+		return WithTip(Cell, [Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 300.f)); return T; });
+	}
+
 	class SHud : public SCompoundWidget
 	{
 	public:
@@ -218,6 +276,7 @@ namespace XWC3HudImpl
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 80.f, 22.f, 0.f))[SAssignNew(Rack, XWC3::SRack)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 200.f, 112.f, 0.f))[SAssignNew(Feed, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 300.f, 20.f))[SAssignNew(Powers, SBox)]   // 权能栏（C3 第 11 步）
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
 					[
 						XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })
@@ -240,7 +299,8 @@ namespace XWC3HudImpl
 			for (const FAlertLine& L : Lines) { Sig += FString::Printf(TEXT("|%s%d%d"), *L.Kind.ToString(), L.Items.Num(), Ignored().FindRef(L.Kind)); }
 			int32 CourtNo = 0;
 			const bool bDue = XWC3Court::IsCourtDue(&CourtNo);
-			Sig += FString::Printf(TEXT("|s%d|d%d|e%d|f%d|r%d|n%d"), XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()), bDue ? 1 : 0, XWC3Court::IsEndingYear() ? 1 : 0, Pushed().Num(), XWC3YearReport::LastOpenedTurn(), NavHandlers().Num());
+			Sig += FString::Printf(TEXT("|s%d|d%d|e%d|f%d|r%d|n%d|a%d|g%d|c%d|p%d|o%.0f"), XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()), bDue ? 1 : 0, XWC3Court::IsEndingYear() ? 1 : 0, Pushed().Num(), XWC3YearReport::LastOpenedTurn(), NavHandlers().Num(),
+				(int32)Aim(), XWC3AllGates::IsActive() ? 1 : 0, XWAdam::IsCaged(*W) ? 1 : 0, W->YogAbilities.PresenceTile, XWYogAbilities::GetCost(*W, EYogAbility::Omnipresence));
 			if (Sig == LastSig) { return; }
 			LastSig = Sig;
 			Top->SetContent(MakeTop(*W, M));
@@ -248,6 +308,7 @@ namespace XWC3HudImpl
 			Nav->SetContent(MakeNav(*W, Lines));
 			Feed->SetContent(MakeFeed(*W));
 			End->SetContent(MakeEnd(*W, bDue, CourtNo));
+			Powers->SetContent(MakePowers(*W));
 			RefreshRack(*W);
 		}
 		virtual bool SupportsKeyboardFocus() const override { return false; }
@@ -258,6 +319,44 @@ namespace XWC3HudImpl
 		TSharedPtr<SBox> Feed;
 		TSharedPtr<SBox> End;
 		TSharedPtr<XWC3::SRack> Rack;
+		TSharedPtr<SBox> Powers;
+
+		/** W1 ~ W5 权能栏（11-7 甲：临世里只亮无所不知；常驻层在临世里本来不画） */
+		TSharedRef<SWidget> MakePowers(const FXWWorld& W)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			auto Aiming = [](EYogAbility A) { return Aim() == A; };
+			auto StartAim = [](EYogAbility A) { return FSimpleDelegate::CreateLambda([A]() { if (Aim() == A) { EndAim(); } else { Aim() = A; ShowAimTiles(); } }); };
+			// 无所不知：看地方不花；一年一处
+			const bool bSeen = W.YogAbilities.PresenceTile != INDEX_NONE;
+			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::Omniscience, TEXT("oracle/g-eye"), XWText::Get(bSeen ? TEXT("UI.Menu.SeenThisYear") : TEXT("UI.Powers.PlaceFree")), !bSeen, Aiming(EYogAbility::Omniscience), StartAim(EYogAbility::Omniscience))];
+			// 无处不在：本年首次免费 / 神性 N
+			const float Cost = XWYogAbilities::GetCost(W, EYogAbility::Omnipresence);
+			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::Omnipresence, TEXT("menu/presence"), Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, Aiming(EYogAbility::Omnipresence), StartAim(EYogAbility::Omnipresence))];
+			// 万门归一：禁制、国库
+			const FUltimateDef* U = XWUltimates::FindForPath(W.GetPathwayOf(W.GetProtagonist()));
+			const EUltimateResult R = XWUltimates::CheckReady(W, W.GetProtagonist());
+			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
+			const FText UNote = R == EUltimateResult::Ok ? XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(UCost))
+				: R == EUltimateResult::Sealed ? XWText::Get(TEXT("UI.Powers.NeedUnsealed"))
+				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
+				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
+			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed, XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
+			if (XWAdam::IsCaged(W))   // 亚当借的两格
+			{
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Fill).Padding(6.f, 8.f)[SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]];
+				Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::KinSense, TEXT("menu/listen"), XWText::Get(TEXT("UI.Menu.AdamLent")), true, Aiming(EYogAbility::KinSense), StartAim(EYogAbility::KinSense))];
+				const int32 Cool = XWYogAbilities::GetCooldownLeft(W, EYogAbility::BloodPull);
+				Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::BloodPull, TEXT("icon/ic-chain"), Cool > 0 ? XWTheme::Fmt(TEXT("UI.Powers.Cooldown"), TEXT("N"), XWText::Int(Cool)) : XWText::Get(TEXT("UI.Powers.NeedErrands")), false, false, FSimpleDelegate())];   // 11-4 甲：差事面板（第 15 步）里用
+			}
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+			if (XWAdam::IsCaged(W)) { V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 60.f, 2.f)[Label(XWText::Get(TEXT("UI.Powers.AdamLentHead")), Sans(ESize::XS), GodLight)]; }
+			if (Aim() != EYogAbility::Num) { V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.Powers.AimHint")), Sans(ESize::S, true), GodText)]; }
+			V->AddSlot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 210))).Padding(FMargin(6.f, 2.f))[Row]];
+			return V;
+		}
 
 		/** H1 左侧导航：一项一格（46 圆图标 + 名字），有警报的右上红点；没登记的灰着悬停写「第 N 步」 */
 		TSharedRef<SWidget> MakeNav(const FXWWorld& W, const TArray<FAlertLine>& Lines)
@@ -569,6 +668,8 @@ namespace XWC3Hud
 	{
 		Forced() = Mode;
 		if (!NavHandlers().Contains(TEXT("Report"))) { SetNavHandler(TEXT("Report"), FSimpleDelegate::CreateLambda([]() { XWC3YearReport::Open(); })); }
+		static bool bClickHooked = false;   // 地图左键转给常驻层（权能选目标、万门归一，C3 第 11 步）
+		if (!bClickHooked) { if (AXWDemoPlayerController* PC = Controller()) { PC->OnTileClicked.AddLambda([](int32 Tile) { if (XWC3Hud::IsOpen()) { XWC3Hud::OnMapClicked(Tile); } }); bClickHooked = true; } }
 		if (!NavHandlers().Contains(TEXT("Stars"))) { SetNavHandler(TEXT("Stars"), FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart)); }   // 第 18 步前开旧的星位图
 		if (!NavHandlers().Contains(TEXT("Diplomacy"))) { SetNavHandler(TEXT("Diplomacy"), FSimpleDelegate::CreateLambda([]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, FCivilizationHandle()); })); }   // 第 17 步
 		if (!NavHandlers().Contains(TEXT("Chronicle"))) { SetNavHandler(TEXT("Chronicle"), FSimpleDelegate::CreateLambda([]() { XWC3Chronicle::Open(); })); }   // 第 16 步
@@ -594,6 +695,35 @@ namespace XWC3Hud
 
 	bool IsOpen() { return Root().IsValid(); }
 	TSharedPtr<SWidget> GetRoot() { return Root(); }
+
+	void OnMapClicked(int32 Tile)
+	{
+		if (XWC3AllGates::IsActive()) { XWC3AllGates::OnMapClicked(Tile); return; }
+		const EYogAbility A = Aim();
+		const FXWWorld* W = XWC3Court::World();
+		if (A == EYogAbility::Num || !W || Tile == INDEX_NONE) { return; }
+		FXWCommand C;
+		if (A == EYogAbility::Omniscience) { C.Verb = ECommandVerb::YogPresence; C.Tile = Tile; }
+		else if (A == EYogAbility::Omnipresence) { C.Verb = ECommandVerb::YogOmnipresence; C.Tile = Tile; }
+		else if (A == EYogAbility::KinSense)   // 万子同感：那一格站着的人
+		{
+			W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!C.Target.IsSet() && P.IsOnMap() && P.TileIndex == Tile && !P.IsMonster()) { C.Target = H; } });
+			if (!C.Target.IsSet()) { return; }
+			C.Verb = ECommandVerb::YogPanel;
+		}
+		else { return; }
+		const FCommandResult R = XWC3Court::Issue(C);
+		UE_LOG(LogTemp, Log, TEXT("[XW.UI] power %s at %d: %s %s"), GetCommandVerbId(C.Verb), Tile, *R.Code, *R.Text);
+		if (R.bOk) { EndAim(); }
+	}
+
+	void OnMapRightClick(int32 Tile)
+	{
+		if (XWC3AllGates::IsActive()) { XWC3AllGates::Cancel(); return; }   // 右键取消选片
+		if (Aim() != EYogAbility::Num) { EndAim(); return; }
+		if (Tile == INDEX_NONE) { return; }
+		XWC3Menus::ShowForTile(Tile, FSlateApplication::Get().GetCursorPos());
+	}
 
 	void PressEndYear()
 	{
