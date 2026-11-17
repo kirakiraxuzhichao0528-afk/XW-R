@@ -234,6 +234,11 @@ namespace XWC3OracleReveal
 		}));
 	}
 
+	void DevFlip()
+	{
+		for (bool& B : bFlipped) { if (!B) { B = true; return; } }
+	}
+
 	void ShowForDev()
 	{
 		const FXWWorld* W = XWC3Court::World();

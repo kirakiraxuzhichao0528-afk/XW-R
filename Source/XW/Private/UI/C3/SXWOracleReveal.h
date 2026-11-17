@@ -18,4 +18,6 @@ namespace XWC3OracleReveal
 	bool Pending();
 	/** 开发命令 XW.UI.Show OracleReveal：手上那张已完成的牌照实数演一次（不管揭过没有）；没有就打日志 */
 	void ShowForDev();
+	/** 开发命令 XW.UI.Show OracleRevealFlip：翻开下一张（截图用，翻完不关） */
+	void DevFlip();
 }
