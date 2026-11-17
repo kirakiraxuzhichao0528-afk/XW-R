@@ -26,7 +26,7 @@ namespace XWC3Read
 
 	/** 人名链接：左键选中他（旧人物面板，第 12 步换新的）；右键人的菜单 */
 	TSharedRef<SWidget> PersonLink(FPersonHandle Person, const FSlateFontInfo& Font);
-	/** 城名链接：左键选中城（旧城市面板，第 13 步换新的）；右键城的菜单 */
+	/** 城名链接：左键开城市面板（第 13 步的新面板）；右键城的菜单 */
 	TSharedRef<SWidget> CityLink(FCityHandle City, const FSlateFontInfo& Font);
 	TSharedRef<SWidget> PersonMenu(FPersonHandle Person);
 	TSharedRef<SWidget> CityMenu(FCityHandle City);
