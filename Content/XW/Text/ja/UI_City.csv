@@ -172,7 +172,7 @@ UI.City.LowestMorale,最も士気が低い者
 UI.City.BlockWork,今年の仕事
 UI.City.NoIdle,手の空いた者はいない
 UI.City.IdleN,手空き{N}人
-UI.City.WorkSummary,計{N}人 · 今年の移入{In}
+UI.City.WorkSummary,計{N}人 · 今年の移入{In} · 移出{Out}
 UI.City.GroupFarm,耕地
 UI.City.GroupBuilding,建物内の仕事
 UI.City.GroupErrand,任務と移動中

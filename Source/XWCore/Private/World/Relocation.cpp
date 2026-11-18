@@ -215,6 +215,7 @@ namespace
 				Order.Issuer = FNetNode::Of(H);   // 自己搬
 				Order.Leader = H;
 				Order.Target = FNetNode::Of(Picked);
+				Order.FromCity = FromHandle;   // 从哪座城搬走（城市面板「今年迁出」，第 94 问甲）
 				Order.TargetTile = Target->CenterTile;
 				Order.Turns = FMath::Max(1, Plan.Turns) + 2;   // 一年走不到分几年；再多两年被挡的余量，过了作罢
 				if (XWErrands::Start(World, Order) == INDEX_NONE)

@@ -118,6 +118,8 @@ struct FErrand
 	TArray<FName> PlanTried;
 	/** 出自哪卷案（内容审核第 2 批）：禀报归回那一卷；INDEX_NONE = 平常下的 */
 	int32 Case = INDEX_NONE;
+	/** 从哪座城出发（搬家写，城市面板「今年迁出」读；第 94 问甲，存档 205）；别的差事空 */
+	FCityHandle FromCity;
 
 	friend FArchive& operator<<(FArchive& Ar, FErrand& E)
 	{
@@ -128,6 +130,7 @@ struct FErrand
 		Ar << Status << Grade << E.EndTurn << E.Rewards;
 		Ar << E.PlanNode << E.PlanMethod << E.PlanTried;   // 第一版落地 L8b-3（同 164）
 		Ar << E.Case;   // 存档 201（内容审核第 2 批）
+		Ar << E.FromCity;   // 存档 205（第 94 问甲：搬家记出发的城）
 		E.Status = (EErrandStatus)Status;
 		E.Grade = (EErrandGrade)Grade;
 		return Ar;
@@ -153,6 +156,8 @@ struct FErrandOrder
 	float GrantDivinity = 0.0f;
 	/** 出自哪卷案（内容审核第 2 批） */
 	int32 Case = INDEX_NONE;
+	/** 从哪座城出发（搬家） */
+	FCityHandle FromCity;
 };
 
 /** 奖池的一行（`RewardPools.csv`）：带哪些标签、给什么、四档评价各自的权重。Item 不空的是道具类（安抚物、装备、研究，第一版落地 L5b），由使用方自己发 */

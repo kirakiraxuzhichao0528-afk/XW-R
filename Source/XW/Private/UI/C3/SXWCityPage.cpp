@@ -1175,17 +1175,19 @@ namespace XWC3CityImpl
 			else if (XWErrands::FindActiveOf(W, H)) { Errand.Add(H); }
 			else { Idle.Add(H); }
 		}
-		// 今年迁入：今年开的「搬家」差事里目标是这座城的（迁出拼不出：差事不记从哪座城出发，见日志）
+		// 今年迁入 / 迁出：今年开的「搬家」差事里目标是 / 出发自这座城的（迁出读差事的 FromCity，第 94 问甲）
 		const int32 Year = YearOf(W, W.GetCurrentTurn());
-		int32 Arrived = 0;
+		int32 Arrived = 0, Departed = 0;
 		for (const FErrand& E : W.Errands.List)
 		{
-			if (E.Kind == FName(TEXT("Relocate")) && E.Target == FNetNode::Of(City) && YearOf(W, E.StartTurn) == Year) { ++Arrived; }
+			if (E.Kind != FName(TEXT("Relocate")) || YearOf(W, E.StartTurn) != Year) { continue; }
+			if (E.Target == FNetNode::Of(City)) { ++Arrived; }
+			if (E.FromCity == City) { ++Departed; }
 		}
 		const int32 Total = Farm.Num() + InBuilding.Num() + Errand.Num() + Idle.Num() + Minor.Num();
 		TSharedRef<SHorizontalBox> Sum = SNew(SHorizontalBox);
 		Sum->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)[Label(Idle.Num() > 0 ? XWTheme::Fmt(TEXT("UI.City.IdleN"), TEXT("N"), I(Idle.Num())) : T(TEXT("UI.City.NoIdle")), Sans(ESize::M), Idle.Num() > 0 ? Bad : Cream)];
-		Sum->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.City.WorkSummary"), TEXT("N"), I(Total), TEXT("In"), I(Arrived)), Sans(ESize::M), Dim)];
+		Sum->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.City.WorkSummary"), TEXT("N"), I(Total), TEXT("In"), I(Arrived), TEXT("Out"), I(Departed)), Sans(ESize::M), Dim)];
 
 		TSharedRef<SVerticalBox> BodyBox = SNew(SVerticalBox);
 		if (!bInside) { BodyBox->AddSlot().AutoHeight()[Unknown()]; return SNew(SBlock).Id(TEXT("Work")).Title(T(TEXT("UI.City.BlockWork"))).Summary(Sum)[BodyBox]; }

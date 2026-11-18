@@ -350,6 +350,7 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	E.TargetTile = Order.TargetTile;
 	E.Goal = Order.Goal;
 	E.Case = Order.Case;
+	E.FromCity = Order.FromCity;
 	E.GrantGold = FMath::Max(0.0f, Order.GrantGold);
 	E.GrantDivinity = FMath::Max(0.0f, Order.GrantDivinity);
 	E.StartTurn = World.GetCurrentTurn();

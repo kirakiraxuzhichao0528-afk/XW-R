@@ -172,7 +172,7 @@ UI.City.LowestMorale,心气最低
 UI.City.BlockWork,今年的工作
 UI.City.NoIdle,无人空闲
 UI.City.IdleN,空闲 {N} 人
-UI.City.WorkSummary,共 {N} 人 · 今年迁入 {In}
+UI.City.WorkSummary,共 {N} 人 · 今年迁入 {In} · 迁出 {Out}
 UI.City.GroupFarm,耕地
 UI.City.GroupBuilding,楼内工作
 UI.City.GroupErrand,差事与途中
