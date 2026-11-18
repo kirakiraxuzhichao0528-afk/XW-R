@@ -157,8 +157,6 @@ namespace XWProduction
 	XWCORE_API bool Shelve(FCity& City, int32 Index);
 	/** 队尾刚排进的那一项以前撤下过：把存着的进度拿回来，从存档表里删掉 */
 	XWCORE_API void RestoreShelved(FCity& City);
-	/** 这一项存着的进度（没存过为 0） */
-	XWCORE_API float GetShelvedProgress(const FCity& City, const FProductionItem& Item);
 
 	/**
 	 * 能不能把这一项排进队列。

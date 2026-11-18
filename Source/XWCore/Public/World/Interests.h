@@ -38,7 +38,6 @@ struct FInterestDef
 /** 好恶的分档（补完 C3a）：好恶 = 喜爱 − 嫌恶，−100 ~ 100；线在 `Params.csv` 的 Tastes 段 */
 enum class ETasteTier : uint8 { Hate = 0, Dislike, Neutral, Like, Love, Num };
 
-XWCORE_API const TCHAR* GetTasteTierId(ETasteTier Tier);
 
 /** 爱好的可调参数（`Params.csv` 的 Tastes 段；补完 C3a，数值占位） */
 struct FTasteParams

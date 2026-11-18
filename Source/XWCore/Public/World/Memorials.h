@@ -26,7 +26,6 @@ class FXWWorld;
 
 enum class EMemorialForm : uint8 { Report = 0, Request, Proposal, Impeach, Petition, Memo, Confession, Num };
 XWCORE_API const TCHAR* GetMemorialFormId(EMemorialForm Form);
-XWCORE_API const TCHAR* GetMemorialFormName(EMemorialForm Form);
 
 enum class EMemorialStatus : uint8 { Pending = 0, Held, Done, Suppressed, Expired, Num };
 XWCORE_API const TCHAR* GetMemorialStatusId(EMemorialStatus Status);

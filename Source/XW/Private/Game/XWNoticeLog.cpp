@@ -11,17 +11,6 @@
 namespace XWNoticeLog
 {
 
-FXWNoticeArgs ToArgs(const FXWNoticeRecord& Record)
-{
-	FXWNoticeArgs Args;
-	Args.Subject = Record.Subject;
-	Args.Other   = Record.Other;
-	Args.Amount  = Record.Amount;
-	Args.Count   = Record.Count;
-	Args.Turn    = Record.Turn;
-	return Args;
-}
-
 void ToJson(const TArray<FXWNoticeRecord>& Log, FJsonObject& OutRoot)
 {
 	// ⚠️ 空日志不写字段 —— ⭐ 与旧存档（根本没有这个字段）表现一致

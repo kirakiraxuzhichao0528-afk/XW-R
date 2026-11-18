@@ -68,11 +68,6 @@ bool IsCourtDue(const FXWWorld& World)
 	return C.bCourtBefore && World.Court.CourtNo < C.CourtNo && !IsInCourt(World) && PlayerCiv(World).IsSet();
 }
 
-bool IsCourtTurn(const FXWWorld& World)
-{
-	return GetCalendarOfTurn(World, World.GetCurrentTurn()).bCourtBefore;
-}
-
 const TArray<FCourtSegmentDef>& GetAllSegments()
 {
 	if (!Loaded()) { TArray<FString> E; Load(E); XWData::LogErrors(TEXT("CourtSegments"), E); }

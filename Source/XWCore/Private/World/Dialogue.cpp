@@ -611,8 +611,6 @@ const FTalkFaceDef* FindFace(FName Id)
 	return Faces().FindByPredicate([Id](const FTalkFaceDef& D) { return D.Id == Id; });
 }
 
-const TArray<FTalkFaceDef>& GetFaces() { EnsureLoaded(); return Faces(); }
-
 const FTalkWritebackDef* FindWriteback(FName Id)
 {
 	EnsureLoaded();

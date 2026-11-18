@@ -29,8 +29,6 @@ namespace XWDomains
 	/** 这个人槽里的领域（神赐领域、构筑领域都算；第 4 步 4f-3 起可以有几个），按槽序 */
 	XWCORE_API void GetDomainsOf(const FXWWorld& World, FPersonHandle Person, TArray<const FNeutralSkillDef*>& Out);
 
-	/** 这个领域能维持几个交战回合（自带池的 `Duration` 与 `Combat.DomainMaxRounds` 取小的；构筑领域没有 `Duration`；INDEX_NONE = 一直到收起） */
-	XWCORE_API int32 GetMaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain);
 
 	/** 这个人的这个领域现在展开着吗（槽里得有它） */
 	XWCORE_API bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId);

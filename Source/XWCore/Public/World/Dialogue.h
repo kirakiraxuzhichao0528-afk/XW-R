@@ -236,7 +236,6 @@ namespace XWDialogue
 
 	XWCORE_API const FTalkKindDef* FindKind(FName Id);
 	XWCORE_API const FTalkFaceDef* FindFace(FName Id);
-	XWCORE_API const TArray<FTalkFaceDef>& GetFaces();
 	XWCORE_API const FTalkWritebackDef* FindWriteback(FName Id);
 
 	XWCORE_API const FDialogue* Find(const FXWWorld& World, int32 Id);

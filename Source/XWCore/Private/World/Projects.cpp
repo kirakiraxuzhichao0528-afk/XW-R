@@ -397,14 +397,6 @@ float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProje
 	return Def.CostAmount;   // 招叶一次一个价（原凝固理性按件数付，2.0 落地 B6-12 删）
 }
 
-int32 GetCondensePieces(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	const FExplorationParams& P = XWParams::Get<FExplorationParams>();
-	const bool bPlus = C && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("LeafCallingPlus"), C->Progress, World.GetTrees());
-	return FMath::Max(1, P.CondensePieces) + (bPlus ? P.LeafCallBonusSites : 0);
-}
-
 EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Skill)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);

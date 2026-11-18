@@ -123,7 +123,6 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 	case EProductionItemType::Wonder:
 		return A.BuildingId == B.BuildingId;
 
-
 	default:
 		return false;
 	}
@@ -410,12 +409,6 @@ void RestoreShelved(FCity& City)
 	if (At == INDEX_NONE) { return; }
 	Last.AccumulatedProduction = FMath::Min(City.ShelvedProduction[At].AccumulatedProduction, Last.ProductionCost);
 	City.ShelvedProduction.RemoveAt(At);
-}
-
-float GetShelvedProgress(const FCity& City, const FProductionItem& Item)
-{
-	const FProductionItem* S = City.ShelvedProduction.FindByPredicate([&Item](const FProductionItem& X) { return IsSameShelfItem(X, Item); });
-	return S ? S->AccumulatedProduction : 0.0f;
 }
 
 float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency, const FDistrictParams& Params)

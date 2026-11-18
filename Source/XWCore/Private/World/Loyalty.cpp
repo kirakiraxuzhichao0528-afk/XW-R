@@ -602,7 +602,7 @@ namespace
 		if (Target.Scope != EModifierScope::City) { return; }
 		const FCity* City = World.GetCities().Find(Target.City);
 		if (!City || City->PacifyKind != ConciliateKind || World.GetCurrentTurn() >= City->PacifyUntil) { return; }
-		static const TCHAR* Yields[] = { TEXT("YieldPct.Food"), TEXT("YieldPct.Production"), TEXT("YieldPct.Gold"), TEXT("YieldPct.Science"), TEXT("YieldPct.Culture"), TEXT("YieldPct.Faith"), TEXT("YieldPct.Divinity") };
+		static const TCHAR* Yields[] = { TEXT("YieldPct.Food"), TEXT("YieldPct.Production"), TEXT("YieldPct.Gold"), TEXT("YieldPct.Science"), TEXT("YieldPct.Culture"), TEXT("YieldPct.Divinity") };
 		for (const TCHAR* Y : Yields)
 		{
 			if (!Query.Wants(FName(Y))) { continue; }

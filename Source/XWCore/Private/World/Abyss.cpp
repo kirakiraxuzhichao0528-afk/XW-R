@@ -122,12 +122,6 @@ namespace XWAbyss
 		return true;
 	}
 
-	bool IsAdrift(const FXWWorld& World, FPersonHandle Person)
-	{
-		const FErrand* E = XWErrands::FindActiveOf(World, Person);
-		return E && E->Kind == AdriftKind;
-	}
-
 	void TickAdrift(FXWWorld& World)
 	{
 		TArray<int32> Ids;

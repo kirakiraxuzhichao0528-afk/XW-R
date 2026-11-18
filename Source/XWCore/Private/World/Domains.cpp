@@ -187,11 +187,6 @@ void GetDomainsOf(const FXWWorld& World, FPersonHandle Person, TArray<const FNeu
 	}
 }
 
-int32 GetMaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain)
-{
-	return MaxRounds(World, Domain);
-}
-
 namespace
 {
 	/** 不看队友的：他自己能不能展开这个领域；Grade 给出这个领域的等级 */

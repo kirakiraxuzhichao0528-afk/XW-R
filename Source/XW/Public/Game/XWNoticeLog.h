@@ -57,8 +57,6 @@ struct FXWNoticeRecord
 
 namespace XWNoticeLog
 {
-	/** ⭐ 记录 → 占位符实参（面板拼句子时用） */
-	XW_API FXWNoticeArgs ToArgs(const FXWNoticeRecord& Record);
 
 	/**
 	 * ⭐ 往摘要 JSON 里写一个 `NoticeLog` 数组。

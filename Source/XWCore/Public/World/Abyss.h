@@ -44,8 +44,6 @@ namespace XWAbyss
 	/** 刚走到一格之后调：是吞舟渊就把这个人卷走（怪物不卷）；卷走了返回 true */
 	XWCORE_API bool SweepIfAbyss(FXWWorld& World, FPersonHandle Person);
 
-	/** 这个人是不是正漂着 */
-	XWCORE_API bool IsAdrift(const FXWWorld& World, FPersonHandle Person);
 
 	/** 每回合开头（移动力重置、前往令走完之后，规则之前）：漂着的人往陆地漂、挨到了上岸 */
 	XWCORE_API void TickAdrift(FXWWorld& World);

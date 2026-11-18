@@ -23,19 +23,6 @@ const TCHAR* GetInterestCategoryId(EInterestCategory Category)
 	}
 }
 
-const TCHAR* GetTasteTierId(ETasteTier Tier)
-{
-	switch (Tier)
-	{
-	case ETasteTier::Hate:    return TEXT("Hate");
-	case ETasteTier::Dislike: return TEXT("Dislike");
-	case ETasteTier::Neutral: return TEXT("Neutral");
-	case ETasteTier::Like:    return TEXT("Like");
-	case ETasteTier::Love:    return TEXT("Love");
-	default:                  return TEXT("Unknown");
-	}
-}
-
 namespace XWInterests
 {
 

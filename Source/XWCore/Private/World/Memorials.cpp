@@ -58,11 +58,6 @@ const TCHAR* GetMemorialFormId(EMemorialForm Form)
 	}
 }
 
-const TCHAR* GetMemorialFormName(EMemorialForm Form)
-{
-	return XWText::Ptr(*FString::Printf(TEXT("Enum.EMemorialForm.%s"), GetMemorialFormId(Form)));
-}
-
 const TCHAR* GetMemorialStatusId(EMemorialStatus Status)
 {
 	switch (Status)
@@ -1975,7 +1970,6 @@ bool ReadInner(FXWWorld& World, int32 Id)
 	}
 	return true;
 }
-
 
 // --- 代批 -------------------------------------------------------------------------
 

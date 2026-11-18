@@ -349,9 +349,4 @@ FName GetGodSkillPlaystyle(FName Id)
 	return NAME_None;
 }
 
-FString GetPlaystyleName(FName Playstyle)
-{
-	return XWData::Text(TEXT("Playstyles"), Playstyle.ToString(), TEXT("Name"));
-}
-
 } // namespace XWSignatureSkills

@@ -83,6 +83,4 @@ namespace XWSignatureSkills
 	/** 这条神赐属于哪种打法；不是神赐返回 NAME_None */
 	XWCORE_API FName GetGodSkillPlaystyle(FName Id);
 
-	/** 打法的显示名（文字表 `Playstyles.<Id>.Name`） */
-	XWCORE_API FString GetPlaystyleName(FName Playstyle);
 }

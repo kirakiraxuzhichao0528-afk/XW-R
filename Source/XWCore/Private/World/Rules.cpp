@@ -6008,13 +6008,6 @@ void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItem
 	Out = PickPromotionItems(World, Person, *P, Stock);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
 }
 
-TMap<FItemHandle, FPersonHandle> GetPromotionReservations(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople)
-{
-	TMap<FItemHandle, FPersonHandle> Who;
-	ReservedForPromotion(World, Civ, Stock, MaxPeople, &Who);
-	return Who;
-}
-
 FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)
 {
 	FConfidenceDiag D = World.GetCurrentTurn() < GConfidenceTurn ? FConfidenceDiag() : GConfidenceDiag;

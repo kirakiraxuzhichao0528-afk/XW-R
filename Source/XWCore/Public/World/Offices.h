@@ -192,8 +192,6 @@ namespace XWOffices
 	/** 没有封地的爵（追授勾世袭的继承人、削到除爵又复爵的人）：关系网络计数「TitleRank」（人 → 本国）；以后封给他封地时照这一等起 */
 	XWCORE_API int32 GetTitleRank(const FXWWorld& World, FPersonHandle Person);
 	XWCORE_API void GrantTitle(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Rank);
-	/** 他最高的爵：有封地看封地的爵，否则看没有封地的爵 */
-	XWCORE_API int32 GetHighestRank(const FXWWorld& World, FPersonHandle Person);
 	/** 削爵记下削了几等（计数「PeerLost」，人 → 本国），复爵最多还到这么多 */
 	XWCORE_API int32 GetPeerLost(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 	/** 恢复爵位一等：有封地晋一等，没有封地记成没有封地的爵；削过的数减一 */

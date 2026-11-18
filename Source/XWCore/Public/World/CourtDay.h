@@ -70,8 +70,6 @@ namespace XWCourtDay
 	};
 
 	XWCORE_API FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn);
-	/** 当前回合开头有临世（不管开没开） */
-	XWCORE_API bool IsCourtTurn(const FXWWorld& World);
 	/** 当前回合该开临世、还没开（`bCourtBefore` 且这一次还没开过；`Begin` 的前置，C3 10b） */
 	XWCORE_API bool IsCourtDue(const FXWWorld& World);
 

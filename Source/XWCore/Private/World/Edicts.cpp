@@ -21,18 +21,6 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
-const TCHAR* GetTarotSuitId(ETarotSuit Suit)
-{
-	switch (Suit)
-	{
-	case ETarotSuit::Wands:     return TEXT("Wands");
-	case ETarotSuit::Cups:      return TEXT("Cups");
-	case ETarotSuit::Swords:    return TEXT("Swords");
-	case ETarotSuit::Pentacles: return TEXT("Pentacles");
-	default:                    return TEXT("?");
-	}
-}
-
 const TCHAR* GetTarotRankId(ETarotRank Rank)
 {
 	static const TCHAR* const Ids[] = { TEXT("Ace"), TEXT("Two"), TEXT("Three"), TEXT("Four"), TEXT("Five"), TEXT("Six"), TEXT("Seven"), TEXT("Eight"), TEXT("Nine"), TEXT("Ten"), TEXT("Page"), TEXT("Knight"), TEXT("Queen"), TEXT("King") };
@@ -201,7 +189,6 @@ namespace
 
 	bool EdictExists(FName Id) { return Find(Id) != nullptr; }
 	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Edict, &EdictExists);   // 星位图校验：星上写的敕令都在表里
-
 
 	/** 这一票的人对象吃亏还是得利（被撤、被罚的人 +，被赏、被任命的人 −） */
 	float SelfStake(const FEdictDef& Def, const FXWCommand& C, FPersonHandle Voter)

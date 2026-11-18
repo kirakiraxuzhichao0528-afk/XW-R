@@ -975,11 +975,6 @@ void GrantTitle(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, 
 	if (Want > Now) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TitleRankCounter, Want - Now); }
 }
 
-int32 GetHighestRank(const FXWWorld& World, FPersonHandle Person)
-{
-	return FMath::Max(GetPeerRank(World, Person), GetTitleRank(World, Person));
-}
-
 int32 GetPeerLost(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person)
 {
 	return XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), PeerLostCounter);

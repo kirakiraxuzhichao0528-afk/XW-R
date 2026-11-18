@@ -124,8 +124,6 @@ namespace XWMorale
 	XWCORE_API EMoraleBreak GetBreak(const FXWWorld& World, FPersonHandle Person);
 	/** 投降了（站着不动，可被俘获） */
 	XWCORE_API bool IsSurrendered(const FXWWorld& World, FPersonHandle Person);
-	/** 振奋中（`FWorldMorale::Inspired` 到的回合还没过；C3 第 19 步观战小标） */
-	XWCORE_API bool IsInspired(const FXWWorld& World, FPersonHandle Person);
 
 	/** 他这一刻的振奋几率（百分数，夹好了的） */
 	XWCORE_API float GetInspireChance(const FXWWorld& World, FPersonHandle Person);
