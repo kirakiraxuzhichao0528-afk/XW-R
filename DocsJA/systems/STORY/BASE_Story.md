@@ -20,7 +20,7 @@
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: Story/*` | `Source/XWCore/…/Story/*（未確認）` |
+| `XWCore: Story/*` | `Source/XWCore/Public/Story/StoryEngine.h`<br>`Source/XWCore/Public/Story/StoryTable.h`<br>`Source/XWCore/Public/Story/StoryTypes.h`<br>`Source/XWCore/Private/Story/StoryEngine.cpp`<br>`Source/XWCore/Private/Story/StoryTable.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 
