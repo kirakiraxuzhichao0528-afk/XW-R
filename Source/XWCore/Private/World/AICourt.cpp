@@ -1425,7 +1425,19 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	{
 		const FCourt* C = Court();
 		if (!C || C->King != Actor || !EdictPool()) { return; }
-		if (Option == NothingOption) { Out.AddDefaulted(); return; }   // 这回合不下
+		if (Option == NothingOption)   // 这回合不下：底权 ÷ 这回合各组手上几道的平均（用户 11-19 第 127 问甲：和组的「平均」同一把尺子，王下令的频率维持现状）
+		{
+			int32 Bundles = 0, Total = 0;
+			for (const TPair<FName, FEdictBundleDef>& Pair : BundleMap())
+			{
+				TArray<const FAIScored*> Each;
+				SelectBundle(*EdictPool(), Pair.Value, Each);
+				if (Each.Num() > 0) { ++Bundles; Total += Each.Num(); }
+			}
+			FAICandidate& Nothing = Out.AddDefaulted_GetRef();
+			Nothing.Weight = Bundles > 0 ? (float)Bundles / (float)Total : 1.0f;
+			return;
+		}
 		const FEdictBundleDef* B = FindBundle(Option);
 		if (!B) { return; }
 		TArray<const FAIScored*> Picks;
@@ -1437,12 +1449,20 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cand.Weight = 0.0f;
 		for (const FAIScored* P : Picks)
 		{
-			Cand.Weight += P->Weight;
+			Cand.Weight += P->Weight / (float)Picks.Num();   // 第 116 问第二步第 1 条：前 Max 道的平均（原来相加，组越大越容易中）
 			Cand.Commands.Add(P->Candidate.Commands[0]);
 			const FEdictDef* Def = XWEdicts::Find(P->Candidate.Option);
 			const FString Name = Def ? Def->DisplayName : P->Candidate.Option.ToString();
 			const FString Who = P->Candidate.Target.IsSet() ? XWNetwork::GetNodeName(World, P->Candidate.Target) : FString();
 			Cand.Label += (Cand.Label.IsEmpty() ? FString() : FString(TEXT(" / "))) + (Who.IsEmpty() ? Name : Name + TEXT(" ") + Who);
+		}
+		Cand.Inputs.Add(TEXT("K"), (float)Picks.Num());
+		{
+			// 王的个人目标对口的组（考量 B.Goal）：复仇 → 整肃、密谋；求晋身 → 开拓；敛财 → 整肃（追缴）
+			const FName Goal = XWAIDecisions::GetGoal(World, Actor);
+			const bool bFit = (Goal == TEXT("AimRevenge") && (Option == TEXT("Purge") || Option == TEXT("Intrigue")))
+				|| (Goal == TEXT("AimRise") && Option == TEXT("Expand")) || (Goal == TEXT("AimWealth") && Option == TEXT("Purge"));
+			Cand.Inputs.Add(TEXT("GoalFit"), bFit ? 100.0f : 0.0f);
 		}
 		Out.Add(MoveTemp(Cand));
 	}
@@ -1466,6 +1486,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			EdictPool() = nullptr;
 			if (bOk && Picked.Candidate.Option != NothingOption)
 			{
+				XWDiag::Count(TEXT("AIBundleK"), FName(*FString::Printf(TEXT("%s.%d"), *Picked.Candidate.Option.ToString(), FMath::RoundToInt(Picked.Candidate.Inputs.FindRef(TEXT("K"))))), C.Civ.Index);   // 长跑诊断：挑中的组手上几道（和 model_edicts.py 对表，用户 127 问甲）
 				if (const FEdictBundleDef* B = FindBundle(Picked.Candidate.Option)) { SelectBundle(Pool, *B, ToIssue); }
 			}
 		}

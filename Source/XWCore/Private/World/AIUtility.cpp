@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AIUtility.h"
+#include "Story/StoryEngine.h"
 
 #include "Core/XWData.h"
 #include "Core/XWDiag.h"
@@ -9,6 +10,7 @@
 #include "World/AIRules.h"
 #include "World/Dialogue.h"
 #include "World/Aging.h"
+#include "World/Experience.h"
 #include "World/Modifiers.h"
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
@@ -96,9 +98,17 @@ namespace
 
 	bool ValidInput(const FString& Input)
 	{
-		static const TCHAR* Prefixes[] = { TEXT("Tendency."), TEXT("Function."), TEXT("Net."), TEXT("NetIn."), TEXT("Mood."), TEXT("Input.") };
+		static const TCHAR* Prefixes[] = { TEXT("Tendency."), TEXT("Function."), TEXT("Net."), TEXT("NetIn."), TEXT("Mood."), TEXT("Input."), TEXT("Exp.") };
 		for (const TCHAR* P : Prefixes) { if (Input.StartsWith(P) && Input.Len() > FCString::Strlen(P)) { return true; } }
 		return false;
+	}
+
+	/** `Exp.<经历 Id>[+<经历 Id>…]` 的几种经历（第 112 问甲第 3 条：用 + 连写，有其中任一种就算） */
+	void ExpKinds(const FString& Input, TArray<FName>& Out)
+	{
+		TArray<FString> Parts;
+		Input.Mid(4).ParseIntoArray(Parts, TEXT("+"));
+		for (const FString& Part : Parts) { const FName K(*Part.TrimStartAndEnd()); if (!K.IsNone()) { Out.Add(K); } }
 	}
 
 	void LoadConsiderations(FTables& Out, TArray<FString>& OutErrors)
@@ -111,7 +121,15 @@ namespace
 			D.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Id"))));
 			D.Input = T.Get(Row, T.FindColumn(TEXT("Input")));
 			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); continue; }
-			if (!ValidInput(D.Input)) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" must start with Tendency. / Function. / Net. / NetIn. / Mood. / Input.: ") + D.Input); continue; }
+			if (!ValidInput(D.Input)) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" must start with Tendency. / Function. / Net. / NetIn. / Mood. / Input. / Exp.: ") + D.Input); continue; }
+			if (D.Input.StartsWith(TEXT("Exp.")))   // 经历（第 112 问甲第 3 条）：每一种都要在人际事件表的经历行里
+			{
+				TArray<FName> Kinds;
+				ExpKinds(D.Input, Kinds);
+				bool bOk = Kinds.Num() > 0;
+				for (FName K : Kinds) { if (!XWExperience::FindById(K)) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" unknown experience Id (RelationEvents.csv Experience.<Id>): ") + K.ToString()); bOk = false; } }
+				if (!bOk) { continue; }
+			}
 			if (D.Input.StartsWith(TEXT("Tendency.")))
 			{
 				bool bOk = false;
@@ -237,6 +255,21 @@ namespace
 		if (Input.StartsWith(TEXT("NetIn."))) { return C.Target.IsSet() ? XWNetwork::Get(World, C.Target, FName(*Input.Mid(6)), FNetNode::Of(Actor)) : 0.0f; }
 		if (Input.StartsWith(TEXT("Mood."))) { return Mood(World, Actor, *Input.Mid(5)); }
 		if (Input.StartsWith(TEXT("Input."))) { return C.Inputs.FindRef(FName(*Input.Mid(6))); }
+		if (Input.StartsWith(TEXT("Exp.")))
+		{
+			// 经历（第 112 问甲第 3 条）：近 GoalExpYears 年里有过其中任一种 = 100，没有 = 0（读他自己的经历账本；只看有没有，不按次数）
+			const FPerson* P = World.GetEntities().FindPerson(Actor);
+			if (!P) { return 0.0f; }
+			const int32 Window = FMath::Max(1, FMath::RoundToInt(Threshold(TEXT("GoalExpYears")) * FMath::Max(1, World.AgingParams.TurnsPerYear)));
+			TArray<FName> Kinds;
+			ExpKinds(Input, Kinds);
+			for (FName K : Kinds)
+			{
+				const FExperienceSegment* Last = P->Experiences.FindLast(K);
+				if (Last && World.GetCurrentTurn() - Last->LastTurn < Window) { return 100.0f; }
+			}
+			return 0.0f;
+		}
 		return 0.0f;
 	}
 
@@ -356,6 +389,11 @@ float Consider(const FXWWorld& World, FPersonHandle Actor, const FAICandidate& C
 {
 	const FConsiderationDef* D = Get().Considerations.Find(Consideration);
 	return D ? Curve(*D, RawInput(World, Actor, Candidate, D->Input)) : 1.0f;
+}
+
+bool HasConsideration(FName Consideration)
+{
+	return Get().Considerations.Contains(Consideration);
 }
 
 bool HasDecision(FName Decision)
@@ -481,4 +519,24 @@ namespace
 
 	/** 对话按意图看的那项倾向给档（L8b-5）：对话在 L3，倾向在这里算，登记给它 */
 	struct FDialogueTendency { FDialogueTendency() { XWDialogue::SetTendencyReader(&XWAIUtility::GetTendency); } } GDialogueTendency;
+
+	/** 别国剧情抉择读考量（第 112 问甲第 5 条）：剧情在 L4，考量在这里算，登记给它 */
+	float StoryConsider(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target, FName Consideration)
+	{
+		FAICandidate C;
+		if (Target.IsSet()) { C.Target = FNetNode::Of(Target); }
+		return XWAIUtility::Consider(World, Actor, C, Consideration);
+	}
+	float StoryKeepRatio() { return XWAIRules::GetThreshold(TEXT("KeepRatio")); }
+	struct FStoryAIReaders
+	{
+		FStoryAIReaders()
+		{
+			XWStoryEngine::FAIReaders R;
+			R.Consider = &StoryConsider;
+			R.HasConsideration = &XWAIUtility::HasConsideration;
+			R.KeepRatio = &StoryKeepRatio;
+			XWStoryEngine::SetAIReaders(R);
+		}
+	} GStoryAIReaders;
 }

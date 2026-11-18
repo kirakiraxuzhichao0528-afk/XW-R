@@ -203,6 +203,17 @@ struct FStoryOption
 	/** 交给表现层办的事（关闭、跳过开场、打开捏人界面……；空 = 无） */
 	FString Action;
 	TArray<FStoryEffect> Effects;
+	/**
+	 * 别国（AI）走剧情时这个选项的权（第 112 问甲第 5 条，照 CK3 事件选项的 ai_chance）：权 = AIWeight × 各条考量（`AI/Considerations.csv`）相乘；
+	 * 考量的「他」是剧情的主角色，候选对象是第二个绑上的角色（没有就不带对象）。一页里只要有一个看得见的选项写了这两栏之一，
+	 * AI 就在看得见的选项里按权抽（去掉低于最好那个 KeepRatio 的）；都没写照旧取第一个看得见的。玩家的剧情不读它们。
+	 * 剧情表里可选两栏，例：
+	 *   { "Text": "...", "Goto": "Revenge", "AIWeight": 2, "AIConsiders": ["Goal.Vengeance", "Goal.Anger"] }
+	 */
+	float AIWeight = 1.0f;
+	TArray<FName> AIConsiders;
+	/** 写了 AIWeight 或 AIConsiders */
+	bool bAIWeighted = false;
 };
 
 /** 一页 */

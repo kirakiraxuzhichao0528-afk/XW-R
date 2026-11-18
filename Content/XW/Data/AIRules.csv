@@ -132,6 +132,7 @@ Threshold,GripMoodLine,60,决策框架：心境绝望 / 恐惧 / 愤怒任一到
 Threshold,GripBoost,30,决策框架：劣势功能失控时劣势功能分加多少（不超过 100）
 Threshold,AIRecordsPerPerson,5,决策框架：每人留最近几次决策记录（进存档，用户定 3 丙；XW.AI.Why 看）
 Threshold,GoalMinYears,2,个人目标（L8c4，用户定 5 甲）：定了至少几年才重想（结仇、丧偶、被注视、恋爱当场重想）
+Threshold,GoalExpYears,5,个人目标（第 112 问甲第 3 条）：考量的输入 Exp.<经历 Id> 只看近这么多年里有没有过这种经历（被害、丧亲推复仇；被提拔、受封推往上爬；被贬推敛财与复仇）
 Threshold,ThreatPowerRatio,0.7,规则兜底的王（L8c5）：在打仗、自己的实力 < 最强的敌人 × 它算被威胁（敕令「结盟」进紧急档；原 Pacts.ThreatPowerRatio）
 Threshold,ApproachWarBoost,2,外交态度（L8c5）：正在打仗，敌对、畏惧的权 ×
 Threshold,ApproachAllyBoost,1.5,外交态度：是盟友，友好的权 ×

@@ -8,12 +8,12 @@ Sample,Bold,0,1,Sample.Bold,Turn,No,样例：冒险
 Sample,Careful,0,1,Sample.Careful,Turn,No,样例：稳妥
 Sample,Social,0,1,Sample.Social,Turn,No,样例：交际
 King.Research,Star,0,1,,Turn,No,研究（L8c4）：这一手里的星，权 = 解锁物分 ÷ 实际花费（方针的倾向已乘在权重里）
-Errand.Method,Method,0,1,Method.Power | Method.Fit,Event,No,办敕令挑做法（第一版落地 L8b-3）：承办人每到规划网的一个子目标挑一种；考量是他自己这几项四维的高低、合不合他的胆量
-Person.Goal,Love,0,1,Goal.Love,Year,No,个人目标（L8c4）：求爱，对象是那个人
-Person.Goal,Revenge,0,1,Goal.Hatred | Goal.Vengeance,Year,No,个人目标：复仇，对象是那个人
-Person.Goal,Rise,0,1,Goal.Ambition | Goal.RankLow,Year,No,个人目标：往上爬
-Person.Goal,Wealth,0,0.8,Goal.Greed,Year,No,个人目标：敛财
-Person.Goal,Family,0,1,Goal.Warmth | Goal.Family,Year,No,个人目标：护家
+Errand.Method,Method,0,1,Method.Power | Method.Fit | Method.Bond | Method.Goal | Method.Fear,Event,No,办敕令挑做法（第一版落地 L8b-3）：承办人每到规划网的一个子目标挑一种；考量是他自己这几项四维的高低、合不合他的胆量；第 112 问甲第 4 条加：对差事对象的恨或在乎、个人目标、恐惧
+Person.Goal,Love,0,2,Goal.Love | Goal.Joy,Year,No,个人目标（L8c4）：求爱，对象是那个人；喜悦推（第 112 问甲第 3 条：底权 1 × 2 抵掉心境考量没有时的 0.5）
+Person.Goal,Revenge,0,8,Goal.Hatred | Goal.Vengeance | Goal.Grief | Goal.Anger | Goal.ExpWronged,Year,No,个人目标：复仇，对象是那个人；悲痛、愤怒、近年被害或被贬推（第 112 问甲第 3 条：底权 1 × 8 抵掉三条新考量没有时的 0.5）
+Person.Goal,Rise,0,2,Goal.Ambition | Goal.RankLow | Goal.ExpRaised,Year,No,个人目标：往上爬；近年被提拔推（第 112 问甲第 3 条：底权 1 × 2）
+Person.Goal,Wealth,0,1.6,Goal.Greed | Goal.ExpDemoted,Year,No,个人目标：敛财；近年被贬推（第 112 问甲第 3 条：底权 0.8 × 2）
+Person.Goal,Family,0,2,Goal.Warmth | Goal.Family | Goal.Terror,Year,No,个人目标：护家；恐惧推（第 112 问甲第 3 条：底权 1 × 2）
 Person.Goal,Faith,0,1,Goal.Faith,Year,No,个人目标：敬神，对象是主信的神
 Person.Goal,Gaze,1,3,Goal.Faith | Goal.Ambition | Goal.BishopFit,Year,No,个人目标：求注视（L9c 神性与理性；档 0 → 1：【占位：用户 11-11 定先溢出、全部做完后统一调，Q-151；原 档 0】）——司祭、主信的神还没注视过他，对象是主信的神；理性够主教的权 × 2；底权 3（b50m 底权 1 时乘上野心总比敬神低一半以上、被双效用筛掉，一个都没立）
 Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,个人目标：求知
@@ -105,19 +105,19 @@ King.Edict,PressureCounter,0,1,K.Bold,Turn,No,敕令：提反要求（L8c8，紧
 King.Edict,PressureRecruit,0,1,K.Social,Turn,No,敕令：施压里拉第三国（L8c8，紧急档）
 King.Edict,AidAlly,0,1.5,K.Honest | E.Friendly,Turn,No,敕令：援助盟友（L8c8，紧急档）：盟友被宣战召集我们；守信、对盟友关系值不为负的去
 King.Edict,RefuseAlly,0,0.6,K.Timid,Turn,No,敕令：拒绝援助（L8c8，紧急档）：胆小的不去（不答到期也算背盟）
-King.EdictBundle,Nothing,0,1,,Turn,No,敕令组合：这回合不下（底权；L9c 敕令组合）,
-King.EdictBundle,Purge,0,1,,Turn,No,敕令组合：整肃（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,WinOver,0,1,,Turn,No,敕令组合：笼络（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Staff,0,1,,Turn,No,敕令组合：任免（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Marriage,0,1,,Turn,No,敕令组合：婚配（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,CityAffairs,0,1,,Turn,No,敕令组合：理财与城务（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Policy,0,1,,Turn,No,敕令组合：国策（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Relief,0,1,,Turn,No,敕令组合：救灾（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Expand,0,1,,Turn,No,敕令组合：开拓（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Train,0,1,,Turn,No,敕令组合：历练与传教（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Divine,0,1,,Turn,No,敕令组合：神事（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Friendship,0,1,,Turn,No,敕令组合：修好（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Pressure,0,1,,Turn,No,敕令组合：施压（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,War,0,1,,Turn,No,敕令组合：开战（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Intrigue,0,1,,Turn,No,敕令组合：密谋（权 = 组里各道最好那条的权相加）,
-King.EdictBundle,Captives,0,1,,Turn,No,敕令组合：俘虏（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Nothing,0,1,,Turn,No,敕令组合：这回合不下（底权 1 ÷ 这回合各组手上几道的平均，和组的平均同一把尺子；用户 11-19 第 127 问甲）,
+King.EdictBundle,Purge,0,2.67,K.Vengeful | K.Cruel | B.Goal,Turn,No,敕令组合：整肃（权 = 组里各道最好那条的权平均 × 王的倾向、个人目标对口；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,WinOver,0,1.78,K.Warm | K.Generous,Turn,No,敕令组合：笼络（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Staff,0,1.33,K.Rational,Turn,No,敕令组合：任免（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Marriage,0,1.33,K.Warm,Turn,No,敕令组合：婚配（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,CityAffairs,0,1.33,K.Rational,Turn,No,敕令组合：理财与城务（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Policy,0,1.33,K.Rational,Turn,No,敕令组合：国策（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Relief,0,1.33,K.Kind,Turn,No,敕令组合：救灾（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Expand,0,2,K.Ambitious | B.Goal,Turn,No,敕令组合：开拓（权 = 组里各道最好那条的权平均 × 王的倾向、个人目标对口；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Train,0,1.33,K.Ambitious,Turn,No,敕令组合：历练与传教（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Divine,0,1.33,K.Devout,Turn,No,敕令组合：神事（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Friendship,0,1.33,K.Social,Turn,No,敕令组合：修好（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Pressure,0,1.33,K.Bold,Turn,No,敕令组合：施压（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,War,0,1.33,K.Bold,Turn,No,敕令组合：开战（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Intrigue,0,2,K.Sly | B.Goal,Turn,No,敕令组合：密谋（权 = 组里各道最好那条的权平均 × 王的倾向、个人目标对口；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
+King.EdictBundle,Captives,0,1.33,K.Kind,Turn,No,敕令组合：俘虏（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,

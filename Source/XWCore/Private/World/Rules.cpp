@@ -150,6 +150,20 @@ namespace
 		const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
 		if (!Node || !Kind) { return; }
 		const float Bold = XWAIUtility::GetTendency(World, Actor, ETendency::Boldness) / 100.0f;
+		// 第 112 问甲第 4 条：对差事对象（人）的恨与在乎、个人目标、恐惧。冒险 / 稳妥照 Method.Fit 的分法：做法表的 Bold 正 = 冒险、负 = 稳妥、0 = 不偏
+		const FPersonHandle Victim = E->Target.Kind == ENetNodeKind::Person ? E->Target.AsPerson() : FPersonHandle();
+		const bool bVictim = Victim.IsSet() && Victim != Actor && World.GetEntities().FindPerson(Victim);
+		const float Hate = bVictim ? XWBonds::GetHate(World, Actor, Victim) : 0.0f;
+		const float Care = bVictim ? XWBonds::GetCare(World, Actor, Victim) : 0.0f;
+		const float Terror = XWNetwork::Get(World, FNetNode::Of(Actor), TEXT("Terror"), FNetNode::MakeSelf());
+		const FName Goal = XWAIDecisions::GetGoal(World, Actor);
+		float CheapestGold = TNumericLimits<float>::Max(), FastestPct = TNumericLimits<float>::Lowest();   // 这个子目标能选的做法里最省钱的、进度最快的（显功）
+		for (const FErrandMethodDef& M : Node->Methods)
+		{
+			if (!XWErrands::CanUseMethod(World, E->Id, M.Id)) { continue; }
+			CheapestGold = FMath::Min(CheapestGold, M.Gold);
+			FastestPct = FMath::Max(FastestPct, M.ProgressPct);
+		}
 		for (const FErrandMethodDef& M : Node->Methods)
 		{
 			if (!XWErrands::CanUseMethod(World, E->Id, M.Id)) { continue; }
@@ -162,6 +176,11 @@ namespace
 			C.Label = M.DisplayName;
 			C.Inputs.Add(TEXT("Power"), FMath::Clamp(Attrs.Num() > 0 ? Sum / Attrs.Num() / 20.0f : 0.5f, 0.0f, 1.0f));
 			C.Inputs.Add(TEXT("Fit"), FMath::Clamp(0.5f + 0.5f * M.Bold * (2.0f * Bold - 1.0f), 0.0f, 1.0f));
+			const bool bRisky = M.Bold > 0.0f, bSafe = M.Bold < 0.0f;
+			C.Inputs.Add(TEXT("Bond"), bRisky ? Hate : (bSafe ? Care : 0.0f));   // 恨那人 → 狠的做法；在乎那人 → 稳的做法
+			const bool bGoalFit = (Goal == TEXT("AimWealth") && M.Gold <= CheapestGold) || (Goal == TEXT("AimRise") && M.ProgressPct >= FastestPct);
+			C.Inputs.Add(TEXT("GoalFit"), bGoalFit ? 100.0f : 0.0f);   // 敛财 → 最省钱的；往上爬 → 进度最快的
+			C.Inputs.Add(TEXT("FearSafe"), bSafe ? Terror : 0.0f);   // 怕 → 稳的做法
 			Out.Add(MoveTemp(C));
 		}
 	}

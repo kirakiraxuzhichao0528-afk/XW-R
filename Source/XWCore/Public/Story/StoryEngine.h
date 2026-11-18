@@ -18,7 +18,7 @@ struct FStoryDef;
  * 这个触发点上还没发生过的剧情一段段试——选角（触发来的直接绑，「挑」的用剧情自己的随机流抽一个，「剧情.<Id>.<角色>」从记录里接人），
  * 角色和整段的条件都满足就发生。剧情都是唯一的：每段一局只发生一次，全世界算。
  * 三层（第一版落地 L8a）：主干、提示、结局满足就发生；碎片先收成候选，最后由讲故事者按张力与节奏曲线每个文明挑一段（`PickFragments`）。
- * 谁来选：主角色是犹格文明（玩家）的等玩家选；其余由 AI 当场选，每次抉择选第一个能看到的选项（第 116 问甲：不再等大模型选）。
+ * 谁来选：主角色是犹格文明（玩家）的等玩家选；其余由 AI 当场选（第 116 问甲：不再等大模型选）：一页里看得见的选项有写 AIWeight / AIConsiders 的就按权抽（第 112 问甲第 5 条，照 CK3 ai_chance），都没写选第一个能看到的。
  * 发生了就记一条，全留，进存档
  */
 
@@ -213,6 +213,16 @@ struct FStoryRoute
 
 namespace XWStoryEngine
 {
+	/** 别国抉择读规则兜底的考量（第 112 问甲第 5 条）：剧情在规则兜底之下（`C1-07` 层依赖向下），读法由规则兜底登记；没登记时选项只按 AIWeight */
+	struct FAIReaders
+	{
+		float (*Consider)(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target, FName Consideration) = nullptr;
+		bool (*HasConsideration)(FName Consideration) = nullptr;
+		float (*KeepRatio)() = nullptr;
+	};
+	XWCORE_API void SetAIReaders(const FAIReaders& Readers);
+	XWCORE_API const FAIReaders& GetAIReaders();
+
 	/** 新开一局：清空，随机流按地图种子定 */
 	XWCORE_API void Reset(FXWWorld& World, int32 Seed);
 
@@ -243,7 +253,7 @@ namespace XWStoryEngine
 	XWCORE_API EStoryChoiceResult CheckChoice(const FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
 	XWCORE_API EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
 
-	/** 回合推进时还在等玩家选的：替玩家选第一项（同 AI 的走法，A-3f2 用户定甲） */
+	/** 回合推进时还在等玩家选的：替玩家选第一项（A-3f2 用户定甲；不读选项的 AI 权） */
 	XWCORE_API void AutoChooseAwaiting(FXWWorld& World);
 
 	/**

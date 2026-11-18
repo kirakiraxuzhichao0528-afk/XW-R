@@ -17,6 +17,7 @@
 #include "World/Experience.h"
 #include "Entity/CityRegistry.h"
 #include "World/AppeasementTypes.h"
+#include "Story/StoryEngine.h"
 #include "World/Bonds.h"
 #include "World/Errands.h"
 #include "World/Exploration.h"
@@ -1079,6 +1080,27 @@ namespace
 						Option.Goto = GetString(*OptObj, TEXT("Goto"));
 						Option.Action = GetString(*OptObj, TEXT("Action"));
 						if (!Option.Action.IsEmpty() && !Actions().Contains(Option.Action)) { Ctx.Error(FString::Printf(TEXT("Action \"%s\" is not registered (%s)"), *Option.Action, *FString::Join(Actions(), TEXT(" / ")))); }
+						// 别国走剧情时的权（第 112 问甲第 5 条，照 CK3 ai_chance；两栏都可选，写法见 StoryTypes.h FStoryOption）
+						double AIWeight = 1.0;
+						if ((*OptObj)->TryGetNumberField(TEXT("AIWeight"), AIWeight))
+						{
+							Option.bAIWeighted = true;
+							Option.AIWeight = (float)AIWeight;
+							if (AIWeight < 0.0) { Ctx.Error(FString::Printf(TEXT("option \"%s\": AIWeight must not be negative"), *Option.Text)); }
+						}
+						const TArray<TSharedPtr<FJsonValue>>* AIConsiders = nullptr;
+						if ((*OptObj)->TryGetArrayField(TEXT("AIConsiders"), AIConsiders))
+						{
+							Option.bAIWeighted = true;
+							for (const TSharedPtr<FJsonValue>& CV : *AIConsiders)
+							{
+								FString ConsiderId;
+								if (!CV->TryGetString(ConsiderId) || ConsiderId.TrimStartAndEnd().IsEmpty()) { Ctx.Error(TEXT("each item in AIConsiders must be a consideration Id string")); continue; }
+								const FName ConsiderName(*ConsiderId.TrimStartAndEnd());
+								if (XWStoryEngine::GetAIReaders().HasConsideration && !XWStoryEngine::GetAIReaders().HasConsideration(ConsiderName)) { Ctx.Error(FString::Printf(TEXT("AIConsiders \"%s\" is not in AI/Considerations.csv"), *ConsiderId)); continue; }
+								Option.AIConsiders.Add(ConsiderName);
+							}
+						}
 						const TArray<TSharedPtr<FJsonValue>>* EffectValues = nullptr;
 						if ((*OptObj)->TryGetArrayField(TEXT("Effects"), EffectValues))
 						{

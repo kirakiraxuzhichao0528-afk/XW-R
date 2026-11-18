@@ -17,7 +17,7 @@ class FXWWorld;
  *
  *   倾向     每个人从自己的八维分算出 11 项「爱做哪一类事」的读数（`AI/Tendencies.csv`），0 ~ 100；
  *            心境绝望 / 恐惧 / 愤怒到线时劣势功能失控（劣势功能分临时加高）。换成乘数 0.75 ~ 1.25 乘在权上。
- *   考量     一个输入（倾向、八维、关系网络、候选带的数）→ 归一 → 曲线 → 0 ~ 1（`AI/Considerations.csv`；IAUS）。
+ *   考量     一个输入（倾向、八维、关系网络、心境、近几年的经历、候选带的数）→ 归一 → 曲线 → 0 ~ 1（`AI/Considerations.csv`；IAUS）。
  *   决策点   一处要做决定的地方；做法一行一种（`AI/Options.csv`）：档、底权、考量、频率（第 116 问甲删了「问不问大模型」）。
  *            候选由各系统用登记方 `FXWAIOptionRegistrar` 给（规则兜底不回头调各系统）。
  *   挑法     双效用（Dill）：去掉权 0 → 只留最高档 → 去掉权低于最好那个 `KeepRatio` 的 → 加权抽签。
@@ -150,6 +150,8 @@ namespace XWAIUtility
 
 	/** 一条考量的分 0 ~ 1；考量表里没有这一条返回 1（不影响） */
 	XWCORE_API float Consider(const FXWWorld& World, FPersonHandle Actor, const FAICandidate& Candidate, FName Consideration);
+	/** 考量表里有没有这一条（剧情表的 AIConsiders 读表时查，第 112 问甲第 5 条） */
+	XWCORE_API bool HasConsideration(FName Consideration);
 
 	// --- 决策点 ---
 

@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
+#include "Core/XWRandom.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/SequenceTable.h"
@@ -240,10 +241,54 @@ namespace
 	}
 
 	/**
-	 * 顺着跳页走一遍：每次抉择用 Path 里的下一个（从 1 数，按表里的先后）；Path 为空指针 = AI，选第一个能看到的。
+	 * 别国的抉择（第 112 问甲第 5 条，照 CK3 ai_chance）：这一页看得见的选项里有写了 AIWeight / AIConsiders 的，就按权抽：
+	 * 权 = AIWeight × 各条考量（「他」= 主角色，候选对象 = 第二个绑上的角色），去掉权 0 和低于最好那个 KeepRatio 的，加权抽签；
+	 * 随机按（世界种子、回合、剧情 Id、页）开子流，不碰世界和剧情自己的随机流。都没写或权全是 0：照旧第一个看得见的
+	 */
+	int32 PickForAI(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, int32 Page, const TArray<int32>& Visible)
+	{
+		const FStoryPage& StoryPage = Story.Pages[Page];
+		if (!Visible.ContainsByPredicate([&StoryPage](int32 I) { return StoryPage.Options[I].bAIWeighted; })) { return Visible[0]; }
+		const FPersonHandle Main = Binding.Roles.FindRef(Binding.MainRole.IsEmpty() && Story.Roles.Num() > 0 ? Story.Roles[0].Name : Binding.MainRole);
+		FPersonHandle Target;
+		for (const FStoryRole& Role : Story.Roles)
+		{
+			const FPersonHandle H = Binding.Roles.FindRef(Role.Name);
+			if (H.IsSet() && H != Main && World.GetEntities().FindPerson(H)) { Target = H; break; }
+		}
+		const XWStoryEngine::FAIReaders& Readers = XWStoryEngine::GetAIReaders();
+		TArray<float> Weights;
+		float Best = 0.0f;
+		for (int32 I : Visible)
+		{
+			const FStoryOption& Option = StoryPage.Options[I];
+			float W = FMath::Max(0.0f, Option.AIWeight);
+			for (const FName& Id : Option.AIConsiders) { W *= Main.IsSet() && Readers.Consider ? Readers.Consider(World, Main, Target, Id) : 1.0f; }
+			Weights.Add(W);
+			Best = FMath::Max(Best, W);
+		}
+		if (Best <= 0.0f) { return Visible[0]; }
+		const float Floor = Best * (Readers.KeepRatio ? Readers.KeepRatio() : 0.5f);
+		float Total = 0.0f;
+		for (float W : Weights) { if (W > 0.0f && W >= Floor) { Total += W; } }
+		FRandomStream Stream(XWRandom::Seed(World.GetWorldSeed(), (uint32)World.GetCurrentTurn(), GetTypeHash(Story.Id), (uint32)Page));   // FString 的哈希按字串算，开进程不变
+		float Roll = Stream.GetFraction() * Total;
+		int32 Last = Visible[0];
+		for (int32 K = 0; K < Visible.Num(); ++K)
+		{
+			if (Weights[K] <= 0.0f || Weights[K] < Floor) { continue; }
+			Last = Visible[K];
+			Roll -= Weights[K];
+			if (Roll <= 0.0f) { return Visible[K]; }
+		}
+		return Last;
+	}
+
+	/**
+	 * 顺着跳页走一遍：每次抉择用 Path 里的下一个（从 1 数，按表里的先后）；Path 为空指针 = AI：bWeighted 时按选项的 AI 权抽（PickForAI），否则选第一个能看到的。
 	 * 走得通返回 true，OutChoices 是走过的每次抉择；玩家的路径要正好用完、每次都是看得到的选项
 	 */
-	bool Walk(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, const TArray<int32>* Path, TArray<int32>& OutChoices, FXWWorld* ApplyTo = nullptr)
+	bool Walk(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, const TArray<int32>* Path, TArray<int32>& OutChoices, FXWWorld* ApplyTo = nullptr, bool bWeighted = false)
 	{
 		OutChoices.Reset();
 		int32 Page = 0;
@@ -252,7 +297,7 @@ namespace
 			TArray<int32> Visible;
 			XWStory::GetVisibleOptions(World, Story.Pages[Page], Binding, Visible);
 			if (Visible.Num() == 0) { ++Page; continue; }
-			int32 Pick = Visible[0];
+			int32 Pick = !Path && bWeighted ? PickForAI(World, Story, Binding, Page, Visible) : Visible[0];
 			if (Path)
 			{
 				if (!Path->IsValidIndex(OutChoices.Num())) { return false; }   // 少了一次抉择
@@ -269,11 +314,11 @@ namespace
 		return !Path || OutChoices.Num() == Path->Num();   // 多了也不行
 	}
 
-	/** AI 走一遍并执行后果 */
-	TArray<int32> PlayAsAI(FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding)
+	/** AI 走一遍并执行后果；bWeighted = 别国自己的剧情，按选项的 AI 权抽（第 112 问甲第 5 条）；玩家没选、回合推进替选的仍取第一个看得见的 */
+	TArray<int32> PlayAsAI(FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, bool bWeighted)
 	{
 		TArray<int32> Choices;
-		Walk(World, Story, Binding, nullptr, Choices, &World);
+		Walk(World, Story, Binding, nullptr, Choices, &World, bWeighted);
 		return Choices;
 	}
 
@@ -312,7 +357,7 @@ namespace
 		World.StoryState.Records.Add(MoveTemp(Record));
 		if (bPlayer) { return; }
 		// 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
-		const TArray<int32> Choices = PlayAsAI(World, Story, Binding);
+		const TArray<int32> Choices = PlayAsAI(World, Story, Binding, true);   // 别国：按选项的 AI 权抽（第 112 问甲第 5 条）
 		if (FStoryRecord* Added = FindMutable(World, Id)) { Added->Choices = Choices; }
 	}
 
@@ -631,7 +676,7 @@ void AutoChooseAwaiting(FXWWorld& World)
 		Record.bAwaitingPlayer = false;
 		if (const FStoryDef* Story = XWStory::FindStory(Record.Id))
 		{
-			const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, Record));   // 后果在这里执行（A-3g）
+			const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, Record), false);   // 后果在这里执行（A-3g）
 			if (FStoryRecord* Again = FindMutable(World, Record.Id)) { Again->Choices = Choices; }
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s: player did not choose; first option chosen on turn advance"), *Record.Id);
@@ -1010,3 +1055,10 @@ void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, T
 }
 
 } // namespace XWStoryEngine
+
+namespace XWStoryEngine
+{
+	namespace { FAIReaders& Readers() { static FAIReaders R; return R; } }
+	void SetAIReaders(const FAIReaders& In) { Readers() = In; }
+	const FAIReaders& GetAIReaders() { return Readers(); }
+}
