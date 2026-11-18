@@ -133,7 +133,7 @@ status: 在跑
 | 外派工作 差事账的走路记账 `Errands.Walks`（原 `FXWWorld::PersonJobs`，2.0 落地 B8c） | 每人一份：种类（建改良、建城、探查落叶之地、传教、闯神迹、救人、出征、侦察、驻守）、从哪座城派、目标格 / 城、Id、起始回合、连败次数（进存档） |
 | 决策记录 `AIRecords` | 每人最近 5 次决策、每次前 3 名（进存档，L8c3） |
 | 统计 `RuleStats`、诊断计数 `XWDiag` | 只给长跑读数，不进存档 |
-| 托管 `FXWWorld::bRulesRunPlayerCiv` / `bPlayerStandIn` | C3 10b-1 甲把原来的 `bAutopilot` 拆成两个，运行时，不进存档：前一个让犹格之国的人照规则跑（派人建城、自动探索、个人行动、有人没命令；神授的人不归玩家），正式游戏与托管长跑都开；后一个是主角由替身代办（王一级的事当场定 `KingDecidesNow`、`XWAutopilot::RunTurn`、统计里 Player 项不算），只有长跑 `XW.Sim.Autopilot 1` 与 `xw.game.autopilot 1` 开；正式游戏只跑 `XWAutopilot::RunChores`（[临世与召见](../COURT/御前日与召见.md)）：别国剧情选第一项、年头把例行等三组分给代批的人；王树在临世外只留答议和、答交易（`RunKingOutsideCourt`），选星空了一年才补，敕令类不试；自己不跑 `RunCourt`、不替玩家答讨价还价（用户 11-18 第 104 ~ 107、110 问甲；急奏那一支还会跑，Q-164）；托管长跑的 `RunTurn` 不变 |
+| 托管 `FXWWorld::bRulesRunPlayerCiv` / `bPlayerStandIn` | C3 10b-1 甲把原来的 `bAutopilot` 拆成两个，运行时，不进存档：前一个让犹格之国的人照规则跑（派人建城、自动探索、个人行动、有人没命令；神授的人不归玩家），正式游戏与托管长跑都开；后一个是主角由替身代办（王一级的事当场定 `KingDecidesNow`、`XWAutopilot::RunTurn`、统计里 Player 项不算），只有长跑 `XW.Sim.Autopilot 1` 与 `xw.game.autopilot 1` 开；正式游戏只跑 `XWAutopilot::RunChores`（[临世与召见](../COURT/御前日与召见.md)）：别国剧情选第一项、年头把例行等三组分给代批的人；王树在临世外只留答议和、答交易（`RunKingOutsideCourt`），选星空了一年才补，敕令类不试；不跑 `RunCourt`、不替玩家答讨价还价，挡回合的事件里急奏那一支也跳过（用户 11-18 第 104 ~ 107、110、120 问甲）；托管长跑的 `RunTurn` 不变 |
 | 关系网络里的 | 外交态度 `Approach`（国 → 国，一个数 = 态度序号 + 1；2.0 落地 B8-1 原来五个标签并成一个）、个人目标 `Aim*`（人 → 对象）、别国向玩家提结盟的来书期限 `PactAllianceOffer`（L8c7-2） |
 
 ## 规则

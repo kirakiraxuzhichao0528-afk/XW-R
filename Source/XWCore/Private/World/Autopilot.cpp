@@ -344,6 +344,7 @@ namespace
 			for (const FPlayerEvent& E : Events)
 			{
 				if (!E.bBlocking || E.bPutOff) { continue; }
+				if (!World.bPlayerStandIn && E.Kind == TEXT("Memorials")) { continue; }   // 第 120 问甲（Q-164）：正式游戏急奏这一支整段跳过，突发留在祈愿栏、挡「结束这一年」
 				bAny = true;
 				if (Round == 0) { Note(FString::Printf(TEXT("Event.%s.Seen"), *E.Kind.ToString())); }
 				Handle(World, Civ, E);
@@ -354,6 +355,7 @@ namespace
 		for (const FPlayerEvent& E : Events)
 		{
 			if (!E.bBlocking || E.bPutOff) { continue; }
+			if (!World.bPlayerStandIn && E.Kind == TEXT("Memorials")) { continue; }   // 同上：留给玩家，不算卡住
 			Note(FString::Printf(TEXT("Event.%s.Stuck"), *E.Kind.ToString()));
 			UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turn %d stuck: %s %s"), World.GetCurrentTurn(), *E.Kind.ToString(), *E.Text);
 		}
