@@ -975,10 +975,10 @@ namespace
 						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, Cap - TrustNow);
 						if (TrustGain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), TrustGain, Options); }
 					}
-					else   // 合不来的人住久了信任往下掉（2.0 落地 B4-9，世界构造第八节「信任」）：涨的 TogetherDistrustShare 倍，最低到 −上限
+					else   // 合不来的人住久了信任往下掉（2.0 落地 B4-9，世界构造第八节「信任」）：涨的 TogetherDistrustShare 倍，最低到 0（关系网络的值在 0 ~ 100；用户 11-18 第 122 问乙：合不来的感觉由厌恶、怨、恨表现，信任不往负走）
 					{
 						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
-						const float TrustLoss = FMath::Min(P.TogetherTrustPerYear * P.TogetherDistrustShare * Social, TrustNow + Cap);
+						const float TrustLoss = FMath::Min(P.TogetherTrustPerYear * P.TogetherDistrustShare * Social, TrustNow);
 						if (TrustLoss > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), -TrustLoss, Options); }
 					}
 				}

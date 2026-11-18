@@ -186,6 +186,7 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Person)
 			{
 				const FRelationKindDef* Def = XWNetwork::FindKind(Label);
 				if (Def && Def->Module == ERelationModule::Office) { return true; }
+				if (Label.ToString().StartsWith(TEXT("Office."))) { return true; }   // 圣职（`Office.*` 的模块是 Organization、组 Office；用户 11-18 第 121 问甲：有圣职的神官死后也留故人档案）
 			}
 		}
 	}
