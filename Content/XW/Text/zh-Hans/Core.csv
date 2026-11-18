@@ -964,6 +964,11 @@ Talk.King.Notice.Said,（吾神定下调子：{Text}）
 Talk.King.Show.Said,（吾神拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（吾神问众人该怎么办）
 Command.TalkNotAppeared,主角没有现身在外，或这人不在他那一片
+Command.TalkModelOnly,只有大模型能改提的办法
+Command.TalkNotProposal,这一句不是提办法
+Command.TalkReproposed,这一句已经改写过了
+Command.TalkBadProposal,他不能提这种办法
+Command.TalkNoWords,说出口的话和心声都要写
 Command.EdictBadDuty,要指派的是首都派工、首都营建、传教、探索中的一件
 Command.EdictDutyTakenOver,这件事已经由立着的机构办了
 Command.EdictDutyAway,武官、使节常年在外；别的城的总督管不了首都

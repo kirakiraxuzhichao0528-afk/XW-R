@@ -787,6 +787,11 @@ Talk.King.Notice.Said,（吾神が議論の調子を定めた：{Text}）
 Talk.King.Show.Said,（吾神は一通の文書を取り出し、{Who}の言葉に突きつけた）
 Talk.King.AskAll.Said,（吾神は一同にどうすべきか問うた）
 Command.TalkNotAppeared,主人公は外に現れていない、またはその者はその一帯にいない
+Command.TalkModelOnly,提案を差し替えられるのはモデルだけ
+Command.TalkNotProposal,この発言は提案ではない
+Command.TalkReproposed,この発言はすでに書き直されている
+Command.TalkBadProposal,その者はこの処置を提案できない
+Command.TalkNoWords,口にする言葉と心の声の両方が要る
 Command.EdictBadDuty,都の割り振り・都の造営・布教・探索のうち一つを選ぶ
 Command.EdictDutyTakenOver,この仕事はすでに機関が担っている
 Command.EdictDutyAway,武官・使節は常に外にいる。他の都市の総督は都を管理できない

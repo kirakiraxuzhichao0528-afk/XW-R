@@ -18,6 +18,7 @@
 void FXWModelDesk::Cancel()
 {
 	++Generation;
+	AskedProposals.Reset();
 }
 
 void FXWModelDesk::WriteMemorials(FXWWorld& World)
@@ -88,6 +89,52 @@ void FXWModelDesk::ReplyDialogues(FXWWorld& World)
 			if (!Reply.bOk || !XWModelDesk::ParseWrite(Args, Schema, Said, Inner, Tier, Errors)) { Answer(RuleTier, FString()); return; }   // 演不出：照规则那一档、模板句
 			Answer(Tier >= 0 ? Tier : RuleTier, Said + TEXT("\n---\n") + Inner);   // 档越界的已被规整层去掉
 		}, /*bUrgent*/ true);   // 玩家在等
+	}
+}
+
+void FXWModelDesk::ProposeDialogues(FXWWorld& World)
+{
+	if (!XWLLM::IsEnabled() || !XWLLM::IsAvailable()) { return; }   // 没开、连不上：留规则那一句
+	for (const FDialogue& D : World.Dialogues.List)
+	{
+		if (!D.bOpen) { continue; }
+		for (int32 Index = 0; Index < D.Lines.Num(); ++Index)
+		{
+			if (D.Lines[Index].Act != TEXT("Propose")) { continue; }
+			const uint64 Key = ((uint64)(uint32)D.Id << 32) | (uint32)Index;
+			if (AskedProposals.Contains(Key)) { continue; }   // 这一代问过了（回答还在路上或没写出来）
+			FDeskWrite Write;
+			TArray<FName> Candidates;
+			if (!XWModelDesk::BuildProposal(World, D.Id, Index, Write, Candidates)) { continue; }   // 改写过、不在场、被禁言、没有候选
+			AskedProposals.Add(Key);
+			TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Write.System), XWLLM::MakeMessage(TEXT("user"), Write.User) };
+			const TSharedRef<FJsonObject> Schema = XWModelDesk::GetProposeToolParameters(Candidates.Num());
+			TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetProposeToolName(), XWModelDesk::GetProposeToolDescription(), Schema) };
+			const int32 Gen = Generation, Id = D.Id;
+			const FPersonHandle Host = D.Host;
+			FXWWorld* W = &World;
+			XWLLM::SendChat(Messages, Tools, [this, Gen, Id, Index, Host, W, Write, Schema, Candidates, Turn = World.GetCurrentTurn()](const FXWLLMReply& Reply)
+			{
+				if (Gen != Generation) { return; }   // 换过世界：W 已经不在了
+				int32 Pick = INDEX_NONE;
+				FString Said, Inner;
+				TArray<FString> Errors;
+				const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetProposeToolName(), FString()) : FString();
+				Trace(TEXT("propose"), Turn, Write.System, Write.User, Reply, Args);
+				if (!Reply.bOk || !XWModelDesk::ParseProposal(Args, Schema, Pick, Said, Inner, Errors) || !Candidates.IsValidIndex(Pick - 1)) { return; }   // 写不出：留规则那一句
+				FXWCommand C;
+				C.Verb = ECommandVerb::Talk;
+				C.Id = TEXT("Repropose");
+				C.Issuer = Host;
+				C.Source = ECommandSource::Model;
+				C.Slot = Id;
+				C.Quote = Index;
+				C.Ids.Add(Candidates[Pick - 1]);
+				C.Reason = Said + TEXT("\n---\n") + Inner;
+				if (!XWCommand::Check(*W, C).bOk) { return; }   // 回来时已经定下来、下一场、他被逐出或禁言了：不记一条失败的令
+				XWCommand::Issue(*W, C);   // 进指令日志：重放照它
+			}, /*bUrgent*/ true);   // 玩家在等
+		}
 	}
 }
 

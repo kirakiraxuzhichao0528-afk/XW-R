@@ -3,8 +3,6 @@
 
 Capital.OnlyCandidates,推奨された候補地からしか選べない
 DealTable.NoCounterOnDemand,要求には値切りなし
-DiploPanel.FallbackKing,王
-DiploPanel.FallbackUs,そなたら
 PersonPanel.SlotNote,（{Note}）
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み

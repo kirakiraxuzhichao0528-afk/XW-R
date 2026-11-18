@@ -55,9 +55,6 @@ struct FRuleStats
 	int32 ExpeditionAborts = 0;
 	/** 占城（f5）：进城占下交战国城防空了的城几次 */
 	int32 Captures = 0;
-	/** 来源大模型的令（g5c）：下了几条、成了几条（规则补跑时按指令来源数） */
-	int32 ModelIssued = 0;
-	int32 ModelSucceeded = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */

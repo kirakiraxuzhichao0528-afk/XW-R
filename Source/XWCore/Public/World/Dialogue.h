@@ -30,6 +30,7 @@ struct FCommandResult;
  * | 群文件 | 开场时放进这卷案的奏章与呈册那一段；王看过的别的文书可以加；选一句存成「某人亲口说过」（查实）。可信程度：未查证 · 查实 · 查假 |
  * | 说法 | 臣子谈议题时，这句话带上奏章里的事实：递的人照奏章原样说；附和的照奏章说出口的数；反对的说真数；观望的不带 |
  * | 出示 | 引用他一句 + 出示一份群文件，规则判（`Judge`）：两边的事实对不上同一项 → 文件是假的且在场有知情、胆大（胆量 ≥ `ExposeLine`）的人 → 王被反打脸、文件改查假；文件是他自己说过的 → 铁证；文件是密报（`SecretKind`）→ 打脸成立、来源曝光；否则 → 矛盾成立、文件改查实。对得上或没有同一项 → 无关、全场沉默。矛盾成立时他按性格请罪、改口、狡辩或反咬 |
+ * | 给方案（第 117 问甲，2026-11-18） | 问大家怎么办时规则先排好提办法的句子（上一行）；开着大模型时每一句交模型以那个人的身份从候选（`GetProposalCandidates`）里挑一种、写理由和心声，回来下「群聊」的 `Repropose`（来源大模型，进指令日志）。只改玩家看到的提议，定不定仍由玩家「定下来」；模型失败照规则那一句 |
  * | 收尾 | 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种；定下来：照一种处理这卷案（指令层走「处理案」），能不能定看种类（`TalkKinds.csv` 的 `Decide`）；下一场：不定就关，这卷留着 |
  * | 写回（用户 11-12 定甲，量是占位） | `TalkWritebacks.csv`：一行一种事，主体对另一方（多半是王）写 Self、在场别人对主体写 Peers、记一笔计数 Counter。脸色（一人一议题一次）；议事会这种全场听得到的场，阴沉、冷笑算当众斥责、赞赏算当众夸（`TalkFaces.csv` 的 `Public`）；被打脸、铁证、反打脸、密报曝光；反驳、附和（一对人一议题一次）；采纳了谁的办法；下一场搁置时上奏的人失望 |
  * | 人格偏移（用户 11-12 定甲） | 这一步只记事件：关系网络计数 `TalkRebuked`（当众受辱、被打脸）、`TalkPraised`、`TalkAdopted`（主体 → 王）、`TalkRebutted`（主体 → 驳他的人）；偏移本身放进数值统一调 |
@@ -253,13 +254,22 @@ namespace XWDialogue
 	XWCORE_API bool CanDecide(const FXWWorld& World, const FDialogue& D, FName* OutWhy = nullptr);
 	/** 出示的判定：他那一句（第几句）对这一份群文件 */
 	XWCORE_API ETalkVerdict Judge(const FXWWorld& World, const FDialogue& D, int32 Line, int32 Document, FPersonHandle* OutExposer = nullptr);
+	/**
+	 * 提办法时他能提哪几种（第 117 问甲）：这场议题那卷案能用的处理方式（`CaseActions.csv` 的表序，`XWCases::CanHandle`），不含一并批准。
+	 * 没有议题、他不在场或被禁言时为空。「问大家怎么办」里反对的人提的是其中第一种不同于负责人建议的；`Repropose` 只许挑这里面的
+	 */
+	XWCORE_API void GetProposalCandidates(const FXWWorld& World, int32 DialogueId, FPersonHandle Who, TArray<FName>& Out);
 
 	/** 指令「说」「回答」的检查与执行（指令层调） */
 	XWCORE_API FCommandResult CheckSpeak(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Speak(FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult CheckReply(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Reply(FXWWorld& World, const FXWCommand& C);
-	/** 指令「群聊」（`ECommandVerb::Talk`，Id 是动作）的检查与执行；「定下来」由指令层先处理案再调 `MarkDecided` */
+	/**
+	 * 指令「群聊」（`ECommandVerb::Talk`，Id 是动作）的检查与执行；「定下来」由指令层先处理案再调 `MarkDecided`。
+	 * `Repropose`（第 117 问甲，只许来源大模型）：Slot 场、Quote 第几句（Act 是 `Propose`、说的人还在场没被禁言、还是模板句没改过）、
+	 * Ids[0] 改提的办法（要在 `GetProposalCandidates` 里）、Reason「说出口的\n---\n心声」，写进那一句的文书
+	 */
 	XWCORE_API FCommandResult CheckTalk(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Talk(FXWWorld& World, const FXWCommand& C);
 	XWCORE_API void MarkDecided(FXWWorld& World, int32 Dialogue, FName Action);

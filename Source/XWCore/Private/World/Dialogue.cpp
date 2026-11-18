@@ -746,6 +746,21 @@ ETalkVerdict Judge(const FXWWorld& World, const FDialogue& D, int32 Line, int32 
 	return ETalkVerdict::Irrelevant;
 }
 
+void GetProposalCandidates(const FXWWorld& World, int32 DialogueId, FPersonHandle Who, TArray<FName>& Out)
+{
+	Out.Reset();
+	const FDialogue* D = Find(World, DialogueId);
+	if (!D || D->Case == INDEX_NONE) { return; }
+	const FTalkSeat* Seat = D->FindSeat(Who);
+	if (!Seat || Seat->bMuted) { return; }
+	const FCivilizationHandle Civ = CivOfHost(World, *D);
+	for (const FCaseActionDef& A : XWCases::GetActions())   // 表序；一并批准不是一卷案的办法
+	{
+		if (A.Id == TEXT("Act.ApproveAll") || !XWCases::CanHandle(World, Civ, D->Case, A.Id)) { continue; }
+		Out.Add(A.Id);
+	}
+}
+
 FCommandResult CheckSpeak(const FXWWorld& World, const FXWCommand& C)
 {
 	const FDialogue* D = Find(World, C.Slot);
@@ -891,6 +906,25 @@ FCommandResult CheckTalk(const FXWWorld& World, const FXWCommand& C)
 		if (!CanDecide(World, *D, &Why)) { return Result(false, TEXT("CannotDecide"), *Why.ToString()); }
 		FString CaseWhy;
 		if (!XWCases::CanHandle(World, CivOfHost(World, *D), D->Case, C.Ids.Num() > 0 ? C.Ids[0] : NAME_None, &CaseWhy)) { FCommandResult R; R.bOk = false; R.Code = TEXT("CannotHandleCase"); R.Text = CaseWhy; return R; }
+		return Ok();
+	}
+	if (Act == TEXT("Repropose"))   // 给方案（第 117 问甲）：大模型以提办法的人的身份改挑一种、写理由与心声
+	{
+		if (C.Source != ECommandSource::Model) { return Result(false, TEXT("ModelOnly"), TEXT("Command.TalkModelOnly")); }
+		if (!NeedLine()) { return Result(false, TEXT("BadLine"), TEXT("Command.TalkBadLine")); }
+		const FDialogueLine& L = D->Lines[C.Quote];
+		if (L.Act != TEXT("Propose")) { return Result(false, TEXT("NotProposal"), TEXT("Command.TalkNotProposal")); }
+		const FTalkSeat* Seat = D->FindSeat(L.Speaker);
+		if (!Seat || !World.GetEntities().FindPerson(L.Speaker)) { return Result(false, TEXT("NotHere"), TEXT("Command.DialogueNotHere")); }
+		if (Seat->bMuted) { return Result(false, TEXT("Muted"), TEXT("Command.TalkMuted")); }
+		const FDocument* Doc = XWDocs::Find(World, L.Document);
+		if (!Doc || Doc->Said.Source != EWordingSource::Template) { return Result(false, TEXT("Reproposed"), TEXT("Command.TalkReproposed")); }   // 一句只改一次
+		TArray<FName> Candidates;
+		GetProposalCandidates(World, D->Id, L.Speaker, Candidates);
+		if (C.Ids.Num() == 0 || !Candidates.Contains(C.Ids[0])) { return Result(false, TEXT("BadProposal"), TEXT("Command.TalkBadProposal")); }
+		FString Said, Inner;
+		if (!C.Reason.Split(TEXT("\n---\n"), &Said, &Inner)) { Said = C.Reason; }
+		if (Said.TrimStartAndEnd().IsEmpty() || Inner.TrimStartAndEnd().IsEmpty()) { return Result(false, TEXT("NoWords"), TEXT("Command.TalkNoWords")); }   // 两层话都要有：改了办法，模板句就对不上了
 		return Ok();
 	}
 	return Result(false, TEXT("BadTalk"), TEXT("Command.TalkBadAct"));
@@ -1051,7 +1085,6 @@ FCommandResult Talk(FXWWorld& World, const FXWCommand& C)
 		if (const FTalkKindDef* SegKind = FindKind(D.Kind); SegKind && !SegKind->Segment.IsNone() && !CanDecide(World, D)) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 还不能定的场问过大家就算（神谕「密室小议」，内容审核第 3 批）
 		const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;
 		if (!Case) { FollowUp(World, D, FPersonHandle(), FPersonHandle()); return R; }
-		const FCivilizationHandle Civ = CivOfHost(World, D);
 		auto Propose = [&](FPersonHandle Who, FName Action)
 		{
 			FLineDraft L;
@@ -1077,13 +1110,25 @@ FCommandResult Talk(FXWWorld& World, const FXWCommand& C)
 		}
 		if (Opp.IsSet())
 		{
-			for (const FCaseActionDef& A : XWCases::GetActions())
+			TArray<FName> Candidates;   // 和大模型改挑（Repropose）用同一份候选
+			GetProposalCandidates(World, D.Id, Opp, Candidates);
+			for (FName Option : Candidates)
 			{
-				if (A.Id == Suggest || A.Id == TEXT("Act.ApproveAll") || !XWCases::CanHandle(World, Civ, D.Case, A.Id)) { continue; }
-				Propose(Opp, A.Id);
+				if (Option == Suggest) { continue; }
+				Propose(Opp, Option);
 				break;
 			}
 		}
+		return R;
+	}
+	if (Act == TEXT("Repropose"))   // 给方案（第 117 问甲）：改那一句提的办法，写进模型的两层话；不另起一句、不排人接着说
+	{
+		FDialogueLine& L = D.Lines[C.Quote];
+		L.Proposal = C.Ids[0];
+		FString Said, Inner;
+		if (!C.Reason.Split(TEXT("\n---\n"), &Said, &Inner)) { Said = C.Reason; }
+		XWDocs::SetModelText(World, L.Document, false, Said.TrimStartAndEnd());   // 检查已保证两层都不空
+		XWDocs::SetModelText(World, L.Document, true, Inner.TrimStartAndEnd());
 		return R;
 	}
 	if (Act == TEXT("Next"))   // 下一场：不定就关，这卷留着，上奏的人失望

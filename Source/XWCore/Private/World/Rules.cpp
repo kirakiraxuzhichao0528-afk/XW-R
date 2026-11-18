@@ -107,9 +107,8 @@ namespace
 		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 		for (FXWCommand Order : Orders)
 		{
-			if (Order.Source != ECommandSource::Model) { Order.Source = ECommandSource::Rule; }   // 决策点照大模型的答案下的令保持「大模型」（g5）
+			Order.Source = ECommandSource::Rule;   // 第 116 问甲：决策不问大模型，规则兜底下的令都是规则来源
 			const FCommandResult R = Order.Issuer.IsSet() && Order.Issuer == World.GetRulerOf(Civ) ? XWAIDecisions::IssueAsKing(World, Order) : XWCommand::Issue(World, Order);   // 王下的令被过审驳了会施压、强行（L8c5）
-			if (Order.Source == ECommandSource::Model) { ++Stats.ModelIssued; if (R.bOk) { ++Stats.ModelSucceeded; } }   // g5c
 			++Stats.Issued;
 			if (R.bOk) { ++Stats.Succeeded; }
 			if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
@@ -6042,10 +6041,6 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->BattleAttacks : 0, Stats ? Stats->BattlePasses : 0, Stats ? Stats->BattleRetreats : 0, Stats ? Stats->StoodGround : 0));
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s expedition: %d teams sent, target gone %d, recalled %d | cities captured %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Expeditions : 0, Stats ? Stats->ExpeditionDone : 0, Stats ? Stats->ExpeditionAborts : 0, Stats ? Stats->Captures : 0));
-		if (Stats && Stats->ModelIssued > 0)   // 有来源大模型的令才打这一行（平常长跑的汇总不变）
-		{
-			OutLines.Add(FString::Printf(TEXT("Rule AI %s model: %d orders, %d succeeded"), C ? *C->Name : TEXT("?"), Stats->ModelIssued, Stats->ModelSucceeded));
-		}
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{
 			TArray<FString> Keys;

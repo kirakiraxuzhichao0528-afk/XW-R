@@ -142,7 +142,7 @@ enum class ECommandVerb : uint8
 	YogLook,         // 看这个人（无所不知的一种）：Target（这一年他的面板全开、看得到心声；和现身共用加价；权能，只有主角下；2.0 落地 C2-4）
 	SwapOracle,      // 换神谕牌：这次临世抽的牌放回去重抽，期限不变（一次临世一次；文明的指令，主角下；2.0 落地 C1-8）
 	HandleCase,      // 处理案：Slot（案的线号；一并批准不看）· Id（`CaseActions.csv`：Act.Approve 准 / Act.Reject 驳 / Act.Shelve 搁置 / Act.Delegate 交办 / Act.ApproveAll 一并批准 / Act.Ignore 不理）（文明的指令，王下；2.0 落地 C1-5）
-	Talk,            // 群聊工作台（2.0 落地 C1-7）：Slot（场的 Id；开场时是议题的案线号，可空）· Id（动作：Open 开场 · Face 脸色 · Mute 禁言 · Dismiss 逐出 · Invite 传人上殿 · Notice 公告 · PokerFace 喜怒不形于色 · File 放进群文件 · Save 存一句 · Show 出示 · AskAll 问大家怎么办 · Decide 定下来 · Next 下一场）· Ids[0]（开场的种类 `TalkKinds.csv` / 脸色 `TalkFaces.csv` / 定下来的处理方式 `CaseActions.csv`）· Target（禁言、逐出、传的人）· People（密室小议请的人）· Quote（脸色、存、出示对的第几句）· Doc（放进或出示的文书）· Reason（公告的原话）· bFlag（喜怒不形于色开关）（文明的指令，主角下）
+	Talk,            // 群聊工作台（2.0 落地 C1-7）：Slot（场的 Id；开场时是议题的案线号，可空）· Id（动作：Open 开场 · Face 脸色 · Mute 禁言 · Dismiss 逐出 · Invite 传人上殿 · Notice 公告 · PokerFace 喜怒不形于色 · File 放进群文件 · Save 存一句 · Show 出示 · AskAll 问大家怎么办 · Repropose 大模型改提办法（第 117 问甲，只许来源大模型：Quote 第几句、Ids[0] 办法、Reason「说出口的 --- 心声」）· Decide 定下来 · Next 下一场）· Ids[0]（开场的种类 `TalkKinds.csv` / 脸色 `TalkFaces.csv` / 定下来的处理方式 `CaseActions.csv`）· Target（禁言、逐出、传的人）· People（密室小议请的人）· Quote（脸色、存、出示对的第几句）· Doc（放进或出示的文书）· Reason（公告的原话）· bFlag（喜怒不形于色开关）（文明的指令，主角下）
 	CourtNext,       // 临世走到下一段：固定的三段照次序，最后一段走完到可选的四样；只在固定段里能下（文明的指令，主角下；C3 第 1 步，外壳的「继续」）
 	CourtGoTo,       // 临世去一样可选的段：Id（段 Id，`CourtSegments.csv`）；固定的三段走完才能去（文明的指令，主角下；C3 第 1 步，外壳入口页）
 	CourtBegin,      // 开临世：到了该开临世的回合（`XWCourtDay::IsCourtDue`）开一次（文明的指令，主角下；C3 10b，进入提醒「进入临世」）

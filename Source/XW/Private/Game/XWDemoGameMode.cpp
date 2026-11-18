@@ -559,7 +559,7 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 		FString Source, Json;
 		if (!XWReplay::ParseLogLine(LogLines[I], Turn, Source, Json)) { continue; }
 		ReplayExpected.Add(XWReplay::NormalizeLogLine(LogLines[I]));
-		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }
+		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev) || Source == GetCommandSourceId(ECommandSource::Model)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }   // 第 117 问甲：大模型的回答与给方案照日志重放（规则兜底 116 问以后不再出大模型来源的令）
 		ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn);
 	}
 	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("Nothing to replay in the log after this save"); return false; }
@@ -730,6 +730,7 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	if (Command.Verb == ECommandVerb::Speak) { Command.bFlag = XWLLM::IsEnabled(); }   // 对话（L8b-5）：开着大模型就等它演
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
 	if (Result.bOk && Command.Verb == ECommandVerb::Speak && Command.bFlag) { ModelDesk.ReplyDialogues(*World); }
+	if (Result.bOk && Command.Verb == ECommandVerb::Talk && Command.Id == FName(TEXT("AskAll"))) { ModelDesk.ProposeDialogues(*World); }   // 给方案（第 117 问甲）：开着大模型时提办法的人挑办法、写理由与心声；界面 C3 的「征询众人」也走这里
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
 }

@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 大模型写文书：奏章与对话的回答（第一版落地 L8b-4、L8b-5；规则见 ModelDesk.h）。第 116 问甲：大模型不再挑决策，原 L8b-2 的出题与读答案删了
+// 大模型写文书：奏章与对话的回答（第一版落地 L8b-4、L8b-5）、群聊给方案（第 117 问甲；规则见 ModelDesk.h）。第 116 问甲：大模型不再挑决策，原 L8b-2 的出题与读答案删了
 
 #include "World/ModelDesk.h"
 
@@ -50,6 +50,30 @@ namespace
 			{ TEXT("Personality"), FText::FromString(XWPersonality::DescribeForPrompt(P->Personality)) },
 			{ TEXT("High"), FText::FromString(High.IsEmpty() ? FString(TEXT("-")) : High) }, { TEXT("Low"), FText::FromString(Low.IsEmpty() ? FString(TEXT("-")) : Low) } })
 			+ DossierLines(World, H);
+	}
+
+	/** 一种处理方式给模型看的名字：表里的名字，再带上提办法时的说法（`Case.Suggest.<Id>`，有才带） */
+	FString ActionName(FName Action)
+	{
+		const FString Id = Action.ToString();
+		const FString NameKey = TEXT("CaseActions.") + Id + TEXT(".Name");
+		const FString SuggestKey = TEXT("Case.Suggest.") + Id;
+		FString Out = XWText::Has(*NameKey) ? XWText::Str(*NameKey) : Id;
+		if (XWText::Has(*SuggestKey)) { Out += TEXT(" (") + XWText::Str(*SuggestKey) + TEXT(")"); }
+		return Out;
+	}
+
+	/** 这场到第 Before 句之前说过的（最近 8 句），一句一行「名字: 说出口的话」 */
+	FString DialogueHistory(const FXWWorld& World, const FDialogue& D, int32 Before)
+	{
+		FString History;
+		for (int32 I = FMath::Max(0, Before - 8); I < Before && I < D.Lines.Num(); ++I)
+		{
+			const FDocument* Doc = XWDocs::Find(World, D.Lines[I].Document);
+			const FPerson* P = World.GetEntities().FindPerson(D.Lines[I].Speaker);
+			if (Doc && P) { History += P->Name + TEXT(": ") + XWDocs::RenderSaid(World, *Doc) + TEXT("\n"); }
+		}
+		return History;
 	}
 }
 
@@ -149,6 +173,50 @@ bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out
 	return true;
 }
 
+bool BuildProposal(const FXWWorld& World, int32 DialogueId, int32 LineIndex, FDeskWrite& Out, TArray<FName>& OutCandidates)
+{
+	Out = FDeskWrite();
+	OutCandidates.Reset();
+	const FDialogue* D = XWDialogue::Find(World, DialogueId);
+	if (!D || !D->bOpen || !D->Lines.IsValidIndex(LineIndex)) { return false; }
+	const FDialogueLine& L = D->Lines[LineIndex];
+	const FDocument* Doc = XWDocs::Find(World, L.Document);
+	if (L.Act != TEXT("Propose") || !Doc || Doc->Said.Source != EWordingSource::Template || !World.GetEntities().FindPerson(L.Speaker)) { return false; }   // 改写过的不再问
+	XWDialogue::GetProposalCandidates(World, DialogueId, L.Speaker, OutCandidates);   // 不在场、被禁言、没有议题时为空
+	if (OutCandidates.Num() == 0) { return false; }
+	Out.Document = L.Document;
+	const FKingRegard Regard = XWAuthority::GetRegard(World, L.Speaker, D->Host);
+	// 这卷案：案类 + 宫务大臣写的呈册那一段（没有就用第一本奏章）
+	const FDocCase* Case = XWDocs::FindCase(World, D->Case);
+	FString CaseText;
+	if (Case)
+	{
+		const FString KindKey = TEXT("CaseKinds.") + Case->Kind.ToString() + TEXT(".Name");
+		if (XWText::Has(*KindKey)) { CaseText = XWText::Str(*KindKey) + TEXT(": "); }
+		const FDocument* Brief = XWDocs::Find(World, Case->Brief);
+		if (!Brief && Case->Memorials.Num() > 0)
+		{
+			if (const FMemorial* M = XWMemorials::Find(World, Case->Memorials[0])) { Brief = XWDocs::Find(World, M->Document); }
+		}
+		if (Brief) { CaseText += XWDocs::RenderSaid(World, *Brief); }
+	}
+	if (CaseText.IsEmpty()) { CaseText = XWText::Str(TEXT("Prompt.Propose.NoCase")); }
+	FString Options;
+	for (int32 I = 0; I < OutCandidates.Num(); ++I) { Options += FString::Printf(TEXT("%d. %s\n"), I + 1, *ActionName(OutCandidates[I])); }
+	const int32 RuleIndex = OutCandidates.IndexOfByKey(L.Proposal);
+	const FString Rule = RuleIndex != INDEX_NONE ? FString::Printf(TEXT("%d. %s"), RuleIndex + 1, *ActionName(L.Proposal)) : ActionName(L.Proposal);
+	const bool bOwner = Case && Case->Owner == L.Speaker;
+	const FString Stance = (bOwner ? XWText::Str(TEXT("Prompt.Propose.Owner")) : FString())
+		+ XWText::Str(*(FString(TEXT("Prompt.Propose.Stance.")) + GetTalkStanceId(L.Stance)));
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Propose.Role")) + AnswerLanguageLine();
+	Out.User = Persona(World, L.Speaker) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Propose.State"), FFormatNamedArguments{ { TEXT("History"), FText::FromString(DialogueHistory(World, *D, LineIndex)) }, { TEXT("Case"), FText::FromString(CaseText) },
+			{ TEXT("Stance"), FText::FromString(Stance) }, { TEXT("Options"), FText::FromString(Options) }, { TEXT("Rule"), FText::FromString(Rule) } }) + TEXT("\n\n")
+		+ XWText::StrF(TEXT("Prompt.Propose.Answer"), FFormatNamedArguments{ { TEXT("Count"), XWText::Int(OutCandidates.Num()) } });
+	return true;
+}
+
 static FString& AnswerLanguageSetting() { static FString Language; return Language; }
 
 void SetAnswerLanguage(const FString& Language) { AnswerLanguageSetting() = Language; }
@@ -193,6 +261,52 @@ bool ParseWrite(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Sch
 	Root->TryGetStringField(TEXT("inner"), OutInner);
 	Root->TryGetNumberField(TEXT("tier"), OutTier);   // 越界的已被规整层去掉
 	return !OutSaid.IsEmpty() && !OutInner.IsEmpty();
+}
+
+const TCHAR* GetProposeToolName() { return TEXT("propose"); }
+
+FString GetProposeToolDescription() { return XWText::Str(TEXT("Prompt.Propose.Tool")); }
+
+TSharedRef<FJsonObject> GetProposeToolParameters(int32 NumCandidates)
+{
+	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+	TArray<TSharedPtr<FJsonValue>> Required;
+	const TSharedRef<FJsonObject> Pick = SchemaOf(TEXT("integer"));   // 候选的编号，1 起
+	Pick->SetNumberField(TEXT("minimum"), 1);
+	Pick->SetNumberField(TEXT("maximum"), FMath::Max(1, NumCandidates));
+	Props->SetObjectField(TEXT("pick"), Pick);
+	Required.Add(MakeShared<FJsonValueString>(TEXT("pick")));
+	for (const TCHAR* Name : { TEXT("said"), TEXT("inner") })
+	{
+		const TSharedRef<FJsonObject> S = SchemaOf(TEXT("string"));
+		S->SetNumberField(TEXT("minLength"), 1);
+		Props->SetObjectField(Name, S);
+		Required.Add(MakeShared<FJsonValueString>(Name));
+	}
+	return ObjectSchema(Props, Required);
+}
+
+bool ParseProposal(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Schema, int32& OutPick, FString& OutSaid, FString& OutInner, TArray<FString>& OutErrors)
+{
+	OutPick = INDEX_NONE;
+	OutSaid.Reset();
+	OutInner.Reset();
+	const TSharedPtr<FJsonObject> Root = ConformJson(*Schema, ArgumentsJson, OutErrors);
+	if (!Root.IsValid()) { return false; }
+	Root->TryGetStringField(TEXT("said"), OutSaid);
+	Root->TryGetStringField(TEXT("inner"), OutInner);
+	// 越界的 pick 规整层只记错、不去掉：这里照格式的上下限再查一遍
+	double Max = 0.0;
+	const TSharedPtr<FJsonObject>* Props = nullptr;
+	const TSharedPtr<FJsonObject>* PickSchema = nullptr;
+	if (Schema->TryGetObjectField(TEXT("properties"), Props) && (*Props)->TryGetObjectField(TEXT("pick"), PickSchema)) { (*PickSchema)->TryGetNumberField(TEXT("maximum"), Max); }
+	const TSharedPtr<FJsonValue> PickValue = Root->TryGetField(TEXT("pick"));
+	if (PickValue.IsValid() && PickValue->Type == EJson::Number)
+	{
+		const double N = FMath::RoundToDouble(PickValue->AsNumber());
+		if (N >= 1.0 && N <= Max) { OutPick = (int32)N; }
+	}
+	return OutPick != INDEX_NONE && !OutSaid.IsEmpty() && !OutInner.IsEmpty();
 }
 
 FString GetToolDescription() { return XWText::Str(TEXT("Prompt.Desk.Tool")); }
