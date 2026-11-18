@@ -1,4 +1,4 @@
-# 存档（日本語名は本文で）
+# セーブ（存档）
 
 <!-- AUTO:BEGIN（scripts/gen_docs_ja.py が生成。手で直さない） -->
 | 項目 | 内容 |
@@ -35,24 +35,56 @@
 
 ## 概要
 
-（この系統が何をするか、ゲーム体験の中での役割。日本語で 3 ～ 6 行）
+世界状態のシリアライズ、セーブファイル、自動セーブ、新規ゲーム設定の読み書きを担う。プレイヤーにとっては、続きから遊ぶ・好きな時点に戻る・開局設定を次回に引き継ぐための基盤である。
+世界状態そのものの中身は[世界と回合](../WORLD/BASE_World.md)の系統が持ち、この系統は「ファイルの形」と「入出力の入口」だけを扱う。
+読み込みは通常のセーブ／ロードで、回数制限も計数もなく、ロード後の結果は変わらない（`C0-04`）。この系統は「再設計」予定（未排期）で、2.0 では存档版を D4 の最後に 1 度だけ上げる方針。
 
 ## 構成要素
 
-（この系統を構成するもの：主なデータ構造・関数群・処理の流れ。表で）
+| 単位 | 主な内容 |
+| --- | --- |
+| `XWCore: World/XWWorldSave`（`FXWWorld::SerializeState`） | 世界状態の直列化。区画ごとに `Mark(TEXT("..."))` を打って並べる。`FXWWorld::SaveStateVersion`（現在 205）とルールパラメータ指紋 `FXWWorld::GetRuleParamsFingerprint` を先頭に持つ |
+| `XW: Game/XWSaveFile`（`XWSaveFile::`） | ファイルの入出力。`Save`、`Load`、`LoadFromBytes`、`ReadSummary`、`ListSaves`、`FindLatestLoadable`、`DeleteSave`、`PruneAutosaves`、`GetDisplayName`、`GetCompatText`、`GetSlotPath`、`GetAutosaveSlotName`、`MakeManualSlotName` |
+| `XW: Game/XWSaveFile` の型 | `FXWSaveSummary`（摘要）、`EXWSaveCompat`（`Ok` / `Corrupt` / `FileVersion` / `StateVersion` / `RuleParams`）、`FXWSaveSectionRegistrar`（表示層が摘要に項目を足す登録口） |
+| `XW: Game/XWNewGameConfigIO`（`XWNewGameConfigIO::`） | 「前回の開局設定」の読み書き。`Save`、`Load`、`ToJson`、`FromJson`、`GetFilePath`、`FormatVersion` = 1 |
+| `XW: Game/XWNewGameConfigIO` の型 | `FXWConfigSectionRegistrar`（外観 `Look` と美術パラメータ `Render` を表示層が登録して読み書きする口） |
 
 ## 主なルール
 
-（現在有効なルール。中国語原本の「规则」節を要約して日本語で）
+| 項目 | 規則 |
+| --- | --- |
+| ファイル | バイナリ。マジック `XWSV`（`XWSaveFile::Magic`）+ ファイル版（`XWSaveFile::FileVersion` = 1）+ 摘要 JSON + 世界状態（世界状態版とルールパラメータ指紋を自前で持つ）。`Saved/XW/Saves/<スロット名>.xwsave` |
+| 版 | `FXWWorld::SaveStateVersion` はフォーマットを変えるたびに +1 し、毎回の変更内容はその横のコメントに書く。版またはルールパラメータ指紋が合わなければ読み込まず、ログに理由を出す（古いセーブは無効） |
+| 互換性の表示 | 読めないセーブも一覧には出し、灰色にして理由を示す（`EXWSaveCompat` と `GetCompatText`）。一覧は摘要と世界状態先頭の版・指紋だけを読む |
+| 摘要 | 名前、回合、文明数、保存時刻、ゲーム版、開局設定、セーブ時の年・時代 Id・臨世中かどうか。布告ログ、ガイドのオン・オフ、再生済みの物語も摘要に入れる。摘要への項目追加はファイル版を上げず、欠けた項目は既定値で読む。一覧は摘要だけを読む |
+| スロット | クイックセーブ `Quick`（F5）、自動セーブ `Auto_<回合>`（既定 5 回合ごと、既定で最新 5 個を保持、`UXWGameUserSettings` の自動セーブ設定）、手動セーブ `Save_<保存時刻>`（名前は摘要に書く。最大 24 文字 `MaxNameLength`） |
+| 敕令・奏上・派閥など | 世界状態の区画として直列化される（`Edicts`、`Memorials`、`Factions` など。構成は `XWWorldSave.cpp` の `Mark` を参照）。2.0 では精力・伝誦点数・政体などの旧区画が削除済み |
+| ロード後の地図の高さ | 生成コンテキストはセーブに入れない。摘要の地図パラメータで生成し直し、高さの描画だけに使う。地形タイルはセーブが正 |
+| セーブに入らないもの | 指令ログと再生ログ（別ファイル）、隣接ボーナスのキャッシュ、恩寵と四維加算のキャッシュ、職務の逆引き（ロード後に再計算・再構築）、`bGameOver` |
+| 表示層の分 | 開局設定の外観・美術、摘要の布告ログは表示層が自分の cpp で `FXWConfigSectionRegistrar` / `FXWSaveSectionRegistrar` に登録して読み書きする。セーブと開局設定の読み書きは表示層を呼び返さない（Q-074） |
+| 制限 | 大モデルが考え中は保存できない（中国語原本の記載。コード上の分岐は未確認） |
+| 開局設定の保存 | `Saved/XW/LastNewGame.json`。開局ウィザードで「開始」を押した時だけ保存。ファイルが無い・版が合わなければ丸ごと無かったことにして既定値を使う。欠けた項目は既定値、未知のキーは無視、数値は範囲に収める |
 
 ## 状態とセーブ
 
-（この系統が持つ状態、セーブに入る項目）
+| 項目 | 内容 |
+| --- | --- |
+| 持つ状態 | セーブファイルと新規ゲーム設定。世界状態そのものは世界と回合の系統が持つ |
+| 回合時序 | なし |
+| セーブ字段 | 世界状態の各区画（`Mark` 名）と摘要 JSON。個別の字段表は中国語原本では未記入 |
+| セーブ版 | `FXWWorld::SaveStateVersion` = 205、ファイル版 `XWSaveFile::FileVersion` = 1、開局設定 `XWNewGameConfigIO::FormatVersion` = 1 |
 
 ## 文字表
 
-（使っている文字表ファイル `Content/XW/Text/<言語>/*.csv` とキーの接頭辞）
+| ファイル | キー接頭辞 |
+| --- | --- |
+| `Content/XW/Text/<言語>/Menu.csv` | `SaveFile.*`（`Auto` / `Quick` / `Corrupt` / `FileVersion` / `StateVersion` / `RuleParams`。スロットの表示名と読めない理由） |
+| `Content/XW/Text/<言語>/Game.csv` | `Demo.*`（`Autosaved` / `AutosaveFailed` / `LoadFailed` / `NoWorld` など、セーブ・ロード時のトースト） |
 
 ## 画面
 
-（関係する UI。`DocsJA/ui.md` の該当行への参照）
+| 画面 | 参照 |
+| --- | --- |
+| セーブ画面 | [ui.md](../../ui.md) の「セーブページ（存档页）」 |
+| ロード画面 | [ui.md](../../ui.md) の「ロードページ（读档页）」 |
+| 開局ウィザード（前回設定の引き継ぎ） | [ui.md](../../ui.md) の「開局ウィザード（开局向导）」 |
