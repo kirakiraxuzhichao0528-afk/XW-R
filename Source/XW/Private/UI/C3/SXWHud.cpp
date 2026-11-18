@@ -3,6 +3,8 @@
 #include "UI/C3/SXWHud.h"
 
 #include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWCityPage.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWAllGates.h"
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWDiplomacyPage.h"
@@ -195,7 +197,8 @@ namespace XWC3HudImpl
 		static const TMap<FName, FString> Icons = {
 			{ TEXT("War"), TEXT("war") }, { TEXT("ErrandExposed"), TEXT("exposed") }, { TEXT("Volcano"), TEXT("volcano") }, { TEXT("OracleBacklash"), TEXT("oracle/g-eye") },
 			{ TEXT("Arrears"), TEXT("unpaid") }, { TEXT("FactionDiscontent"), TEXT("faction") }, { TEXT("GraftExposed"), TEXT("graft") }, { TEXT("Captives"), TEXT("captive") },
-			{ TEXT("HeadVacant"), TEXT("vacancy") }, { TEXT("Outbid"), TEXT("outbid") } };
+			{ TEXT("HeadVacant"), TEXT("vacancy") }, { TEXT("Outbid"), TEXT("outbid") },
+			{ TEXT("Siege"), TEXT("siege") }, { TEXT("Starving"), TEXT("starve") }, { TEXT("OuterOmen"), TEXT("omen") }, { TEXT("Promotable"), TEXT("promote") } };
 		const FString* S = Icons.Find(Kind);
 		return S ? *S : FString(TEXT("war"));
 	}
@@ -218,12 +221,16 @@ namespace XWC3HudImpl
 		if (Kind == TEXT("Captives")) { return XWTheme::Fmt(*K, TEXT("City"), CityName(I.City), TEXT("N"), XWText::Int(I.Count)); }
 		if (Kind == TEXT("HeadVacant")) { return XWTheme::Fmt(*K, TEXT("Inst"), XWText::Get(*(TEXT("Institutions.") + I.Id.ToString() + TEXT(".Name")))); }
 		if (Kind == TEXT("Outbid")) { return XWTheme::Fmt(*K, TEXT("Who"), Who(I.Person), TEXT("N"), XWText::Int(FMath::RoundToInt(I.Amount))); }
+		if (Kind == TEXT("Siege") || Kind == TEXT("Starving")) { return XWTheme::Fmt(*K, TEXT("City"), CityName(I.City)); }
+		if (Kind == TEXT("Promotable")) { return XWTheme::Fmt(*K, TEXT("Who"), Who(I.Person)); }
 		return XWText::Get(*K);
 	}
 
-	/** 左键去哪：地图上有落点的移镜头；面板还没做的不动（第 12 ~ 17 步接） */
-	void GoTo(const FXWWorld& W, const FAlertItem& I)
+	/** 左键去哪：城被围、饿死人开那座城的城市面板，可晋升开那人的人物面板（第 102 问甲）；其余地图上有落点的移镜头 */
+	void GoTo(const FXWWorld& W, FName Kind, const FAlertItem& I)
 	{
+		if ((Kind == TEXT("Siege") || Kind == TEXT("Starving")) && I.City.IsSet()) { XWC3City::Open(I.City); return; }
+		if (Kind == TEXT("Promotable") && I.Person.IsSet()) { XWC3Person::Open(I.Person); return; }
 		if (I.Tile != INDEX_NONE) { XWC3Court::FocusTile(I.Tile); return; }
 		const FCity* C = I.City.IsSet() ? W.GetCities().Find(I.City) : nullptr;
 		if (C) { XWC3Court::FocusTile(C->CenterTile); }
@@ -650,7 +657,8 @@ namespace XWC3HudImpl
 				if (L.Kind != TEXT("OracleBacklash")) { for (const FAlertItem& I : L.Items) { A.More.Add(ItemLine(W, L.Kind, I)); } }
 				else { A.More.Add(XWText::Get(TEXT("UI.Hud.Alert.OracleBacklash.Item"))); }
 				const FAlertItem First = L.Items.Num() > 0 ? L.Items[0] : FAlertItem();
-				A.OnClicked = FSimpleDelegate::CreateLambda([First]() { if (const FXWWorld* Wd = XWC3Court::World()) { GoTo(*Wd, First); } });
+				const FName ClickKind = L.Kind;
+				A.OnClicked = FSimpleDelegate::CreateLambda([First, ClickKind]() { if (const FXWWorld* Wd = XWC3Court::World()) { GoTo(*Wd, ClickKind, First); } });
 				const FName Kind = L.Kind;
 				const int32 N = L.Items.Num();
 				A.OnIgnore = FSimpleDelegate::CreateLambda([Kind, N]() { Ignored().Add(Kind, N); });
@@ -718,6 +726,8 @@ namespace XWC3Hud
 		UE_LOG(LogTemp, Log, TEXT("[XW.UI] power %s at %d: %s %s"), GetCommandVerbId(C.Verb), Tile, *R.Code, *R.Text);
 		if (R.bOk) { EndAim(); }
 	}
+
+	bool IsAiming() { return Aim() != EYogAbility::Num || XWC3AllGates::IsActive(); }
 
 	void OnMapRightClick(int32 Tile)
 	{

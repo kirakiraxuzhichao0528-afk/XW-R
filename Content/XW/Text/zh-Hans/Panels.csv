@@ -1,56 +1,9 @@
 ﻿Key,Text
 # 各面板与弹窗（日语版 T-3 从 LOCTEXT 迁来）
 
-CapitalPicker.BannerHint,颜色越绿土地越好，数字 1 ~ 5 是推荐的城址。点一块能建的土地。
-CapitalPicker.BannerTitle,选择首都位置
-CapitalPicker.Build,建城
-CapitalPicker.CanBuild,可建立首都
 Capital.OnlyCandidates,只能在推荐的几处里选
-CapitalPicker.ConfirmTitle,在此建立首都？
-CapitalPicker.NameHint,为你的城市命名
-CapitalPicker.NameLabel,城名
-CapitalPicker.NeedName,请先为城市命名
-CapitalPicker.Other,更换地块
 
-CityPanel.Adjacency,相邻加成：{Bonus}
-CityPanel.AdjacencyNone,相邻加成：无
-CityPanel.AlreadyPutOff,已暂缓
-CityPanel.BuiltNone,已建：尚无建筑
-CityPanel.Group.Adam,亚当
-CityPanel.Group.Building,建筑
-CityPanel.Group.Citizens,城中居民
-CityPanel.Group.Faith,信仰
-CityPanel.Group.Project,项目
-CityPanel.Group.Queue,在建
-CityPanel.Group.Repair,修复
-CityPanel.Group.Starve,饿肚子：选一个人饿死
-CityPanel.Group.Strike,城市攻击
-CityPanel.Group.Unrest,信仰动荡
-CityPanel.Group.Vault.Appeasement,理性之叶
-CityPanel.Group.Vault.Empty,库存
-CityPanel.Group.Vault.Equipment,装备
-CityPanel.Group.Vault.Map,宝图
-CityPanel.Group.Vault.Other,其他
-CityPanel.Group.Vault.Trait,特质
-CityPanel.Pathway,替换{Pathway}
-CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
-CityPanel.MigrateLabel,迁徙（信旧神的非凡者迁去本国别的城，城归新神的文明）
-CityPanel.MigrateConfirm,这座城会交给新神的文明，信旧神的非凡者迁走。确定？
-CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
-CityPanel.PutOffLabel,先拖着（不挡着结束这一年，拖着受罚）
-CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 年；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
 
-CraftPanel.Appeasements,理性之叶
-CraftPanel.Cancel,取消（Esc）
-CraftPanel.Equipment,装备
-CraftPanel.Luxury,奇珍
-CraftPanel.NoOption,首都库中没有可替代该件的物品
-CraftPanel.Pick,选择
-CraftPanel.Picked,已选
-CraftPanel.Preview,预计
-CraftPanel.Start,开始
-CraftPanel.Swap,更换…
-CraftPanel.PatronHead,出资方
 
 DealTable.NoCounterOnDemand,索要不还价
 
@@ -67,17 +20,6 @@ PolicyPanel.Current,现行
 PolicyPanel.NeedResearch,需先点亮「{Node}」
 PolicyPanel.Unlocked,已解锁
 
-PromotePanel.Appeasements,理性之叶
-PromotePanel.Cancel,取消（Esc）
-PromotePanel.Gates,晋升条件
-PromotePanel.GodSkill,神赐（9 选 1：术式或领域，选定不能换）
-PromotePanel.NoOption,首都库中没有可替代该件的物品
-PromotePanel.Pick,选择此项
-PromotePanel.Picked,已选
-PromotePanel.Preview,预览
-PromotePanel.Promote,晋升
-PromotePanel.Playstyle,打法：{Name}
-PromotePanel.Swap,更换…
 
 StarChart.Boost,灵感：{Condition}{State}
 StarChart.StateOffered,献策中
@@ -107,15 +49,8 @@ StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解锁：{Items}
 
-TrialPanel.Cancel,取消（Esc）
-TrialPanel.Leader,队长
-TrialPanel.LeaderFixed,打开的人固定在队里
-TrialPanel.Odds,预计
-TrialPanel.Team,队伍（最多 4 人，需为站在该处或相邻地块的本国人物）
-TrialPanel.Try,派遣
 # 人物面板「关系」页（重做落地 1f-1）
 # 城市面板「民心」页（重做落地 1f-2）
-CityPanel.Group.LowestMorale,心气最低者
 # 讨价还价卡（重做落地 1f-3）
 Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,对方的条件
@@ -140,7 +75,6 @@ StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,已选「{Name}」
-PromotePanel.TakenBy,已被{Holder}持有
 Pacify.Conciliate,怀柔
 Pacify.Suppress,镇压
 Pacify.Edify,教化
@@ -171,7 +105,3 @@ PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合计 {Faith}
 PolicyPanel.SectHead,一级：{Name}
 PolicyPanel.SectAides,二级：{Names}
 PolicyPanel.Vacant,空缺
-CityPanel.Group.Pacify,攻占城市处置
-CityPanel.Group.DoctrineSite,教义建筑
-CityPanel.ConvertSite,改建成国教现在教义的那一栋（不花金币，2 年）
-CityPanel.ConvertingSite,改建中：还要 {Turns} 年

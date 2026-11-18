@@ -3,6 +3,7 @@
 #include "World/Alerts.h"
 
 #include "Entity/EntityRegistry.h"
+#include "HAL/PlatformTime.h"
 #include "World/Captives.h"
 #include "World/Commerce.h"
 #include "World/Disasters.h"
@@ -13,9 +14,11 @@
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Offices.h"
+#include "World/OuterGods.h"
 #include "World/Oracles.h"
 #include "World/Relations.h"
 #include "World/Revenue.h"
+#include "World/Sequence.h"
 #include "World/XWWorld.h"
 
 namespace XWAlerts
@@ -35,6 +38,29 @@ namespace
 		return L;
 	}
 	void Drop(TArray<FAlertLine>& Out) { if (Out.Num() > 0 && Out.Last().Items.Num() == 0) { Out.Pop(); } }
+
+	/** 可晋升的名单：逐人查关卡不便宜，界面每半秒问一次、地图层每帧问 → 按世界、国、回合缓存 1 秒 */
+	const TArray<FPersonHandle>& Promotable(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& People)
+	{
+		static const FXWWorld* LastWorld = nullptr;
+		static FCivilizationHandle LastCiv;
+		static int32 LastTurn = INDEX_NONE;
+		static double LastAt = -1.0;
+		static TArray<FPersonHandle> Cached;
+		const double Now = FPlatformTime::Seconds();
+		if (LastWorld == &World && LastCiv == Civ && LastTurn == World.GetCurrentTurn() && Now - LastAt < 1.0) { return Cached; }
+		LastWorld = &World; LastCiv = Civ; LastTurn = World.GetCurrentTurn(); LastAt = Now;
+		Cached.Reset();
+		TArray<XWSequence::FPromotionGate> Gates;
+		for (FPersonHandle H : People)
+		{
+			if (XWSequence::GetPromotionGates(World, H, Gates) == ESequenceRank::Num || Gates.Num() == 0) { continue; }
+			bool bAll = true;
+			for (const XWSequence::FPromotionGate& G : Gates) { if (!G.bMet) { bAll = false; break; } }
+			if (bAll) { Cached.Add(H); }
+		}
+		return Cached;
+	}
 }
 
 void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>& Out)
@@ -51,6 +77,24 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 		{
 			if (Other != Civ && XWRelations::GetState(World, Civ, Other) == EDiplomaticState::War) { FAlertItem I; I.Civ = Other; L.Items.Add(I); }
 		});
+		Drop(Out);
+	}
+	{
+		FAlertLine& L = Line(Out, TEXT("Siege"), true);
+		for (FCityHandle CH : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CH);
+			if (City && City->SiegeStartTurn != INDEX_NONE) { FAlertItem I; I.City = CH; I.Civ = City->SiegeAttacker; I.Tile = City->CenterTile; L.Items.Add(I); }
+		}
+		Drop(Out);
+	}
+	{
+		FAlertLine& L = Line(Out, TEXT("Starving"), true);
+		for (FCityHandle CH : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CH);
+			if (City && City->bStarving) { FAlertItem I; I.City = CH; L.Items.Add(I); }
+		}
 		Drop(Out);
 	}
 	{
@@ -75,6 +119,10 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 			}
 		}
 		Drop(Out);
+	}
+	{
+		const int32 Omen = XWOuterGods::GetOmenTile(World);
+		if (Omen != INDEX_NONE) { FAlertLine& L = Line(Out, TEXT("OuterOmen"), true); FAlertItem I; I.Tile = Omen; L.Items.Add(I); }
 	}
 	if (XWOracles::WillBacklash(World))
 	{
@@ -143,6 +191,11 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 			for (const FAuctionBid& O : World.Commerce.Bids) { if (O.Lot == B.Lot) { Best = FMath::Max(Best, O.Amount); } }
 			if (Best > B.Amount) { FAlertItem I; I.Person = B.Bidder; I.Lot = B.Lot; I.Amount = B.Amount; L.Items.Add(I); }
 		}
+		Drop(Out);
+	}
+	{
+		FAlertLine& L = Line(Out, TEXT("Promotable"), false);
+		for (FPersonHandle H : Promotable(World, Civ, People)) { FAlertItem I; I.Person = H; L.Items.Add(I); }
 		Drop(Out);
 	}
 }

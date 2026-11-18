@@ -21,6 +21,7 @@ UI.Shell.KeyPick,選択
 UI.Shell.DevBuild,開発版
 UI.Shell.DataErrors,データ表にエラーあり
 UI.Shell.DataErrorsBody,データ表にエラーがあり、開始できません。以下を直してからやり直してください：
+UI.Shell.LoadFailed,ロードに失敗しました
 UI.Shell.Loading,読み込み中……
 UI.Shell.SaveBlockedThinking,必要：大規模言語モデルがこの年の思考を終えること
 UI.Shell.SaveBlockedStart,必要：開局処理が終わること

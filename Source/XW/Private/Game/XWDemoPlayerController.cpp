@@ -81,6 +81,7 @@
 #include "UI/C3/XWC3Wizard.h"
 #include "UI/C3/XWC3Stars.h"
 #include "UI/C3/SXWDiplomacyPage.h"
+#include "UI/C3/SXWCityPage.h"
 #include "UI/C3/SXWRegimePanel.h"
 #include "UI/C3/SXWChroniclePanel.h"
 #include "World/Observation.h"
@@ -1068,34 +1069,6 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 			}
 		}
 	}
-	// 点了敌人头上的「俘获」（第一版落地 L9a-12）：选中的人下「俘获」
-	if (SelectedPerson.IsSet() && MapLabels.IsValid())
-	{
-		float MouseX = 0.0f, MouseY = 0.0f;
-		int32 SizeX = 0, SizeY = 0;
-		GetViewportSize(SizeX, SizeY);
-		const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
-		if (SizeX > 0 && GetMousePosition(MouseX, MouseY))
-		{
-			for (const TPair<FPersonHandle, FSlateRect>& R : MapLabels->CaptureRects)
-			{
-				if (!R.Value.ContainsPoint(FVector2D(MouseX / Dpi, MouseY / Dpi))) { continue; }
-				AXWDemoGameMode* Mode = GetDemoMode();
-				const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-				const FPerson* Me = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
-				if (!Me) { break; }
-				FXWCommand C;
-				C.Verb = ECommandVerb::CaptureFallen;
-				C.Source = ECommandSource::Player;
-				C.Issuer = SelectedPerson;
-				C.Target = R.Key;
-				const FCommandResult Result = Mode->IssuePlayerCommand(C, Me->Civilization);
-				ShowToast(FText::FromString(Result.Text), !Result.bOk);
-				Mode->RefreshViewForDev();
-				return;
-			}
-		}
-	}
 	// 点横幅或市中心格：选城（A-6c）
 	FCityHandle City = FindBannerAtMouse();
 	if (!City.IsSet())
@@ -1105,9 +1078,21 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 		const FCity* C = World ? World->GetCities().Find(World->GetCities().GetTileOwner(Tile)) : nullptr;
 		if (C && C->CenterTile == Tile) { City = World->GetCities().GetTileOwner(Tile); }
 	}
-	if (City.IsSet())   // 开城市面板、外交走 C3 的右键菜单与链接（第 11、13、17 步）
+	if (City.IsSet())
 	{
 		SelectCity(City);
+		// 左键城名牌：本国的城开城市面板，别国的城开外交（第 97 问乙 b）；瞄权能、选片时左键归权能
+		if (XWC3Hud::IsOpen() && !XWC3Hud::IsAiming() && FindBannerAtMouse() == City)
+		{
+			const AXWDemoGameMode* Mode = GetDemoMode();
+			const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+			const FCity* C = World ? World->GetCities().Find(City) : nullptr;
+			if (C && C->Civilization.IsSet())
+			{
+				if (C->Civilization == XWYogStart::FindYogCivilization(*World)) { XWC3City::Open(City); }
+				else { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, C->Civilization); }
+			}
+		}
 		return;
 	}
 	SelectCity(FCityHandle());
@@ -1372,16 +1357,6 @@ void AXWDemoPlayerController::TickMapLabels()
 	if (!World) { return; }
 	MapLabels->Viewer = XWYogStart::FindYogCivilization(*World);
 	MapLabels->Lens = Lens;   // 地上的标照透镜收起（C3 第 26 步 O18）
-	// 选中的人能俘获的：同一格倒下的、身边投降的敌人（`XWCaptives::CanCapture`，第一版落地 L9a-12）
-	MapLabels->Captures.Reset();
-	if (const FPerson* Me = SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr; Me && Me->IsOnMap())
-	{
-		World->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
-		{
-			if (H == SelectedPerson || !P.IsOnMap() || P.Civilization == Me->Civilization || World->GetGrid().GetDistance(P.TileIndex, Me->TileIndex) > 1) { return; }
-			if (XWCaptives::CanCapture(*World, SelectedPerson, H) == ECaptureResult::Ok) { MapLabels->Captures.Emplace(H, P.TileIndex); }
-		});
-	}
 	const double Now = FPlatformTime::Seconds();
 	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
 	// 亲临那一片跟着世界亮、灭（L9a-14）

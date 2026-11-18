@@ -390,22 +390,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 		}
 	}
 
-	// --- 俘获：选中的人能俘获的敌人头上一个金框按钮（第一版落地 L9a-12），位置记下来给宿主判点击 ---
-	L.CaptureRects.Reset();
-	for (const TPair<FPersonHandle, int32>& C : L.Captures)
-	{
-		FVector2f At;
-		if (!P.Project(Renderer->GetTileIconAnchor(C.Value) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { continue; }
-		const FString S = XWText::Str(TEXT("MapLabel.Capture"));
-		const FVector2f Size = LabelMeasure(S, SmallFont);
-		const FVector2f Pos = At - FVector2f(Size.X * 0.5f + 10.0f, Size.Y + 34.0f);
-		const FVector2f Box(Size.X + 20.0f, Size.Y + 8.0f);
-		LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, Pos - FVector2f(1.5f, 1.5f), Box + FVector2f(3.0f, 3.0f), XWColors::Gold);
-		LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, Pos, Box, XWColors::InkPanel);
-		LabelText(OutDrawElements, TextLayer, AllottedGeometry, Pos + FVector2f(10.0f, 4.0f), S, SmallFont, XWColors::GoldHi);
-		L.CaptureRects.Emplace(C.Key, FSlateRect(Pos.X, Pos.Y, Pos.X + Box.X, Pos.Y + Box.Y));
-	}
-
 	// --- 飘字：往上飘、淡出 ---
 	const double Now = FPlatformTime::Seconds();
 	const FSlateFontInfo FloatFont = FXWStyle::Font(EXWFontSize::Subtitle, true);

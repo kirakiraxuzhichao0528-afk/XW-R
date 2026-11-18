@@ -76,7 +76,7 @@ UI.Board.Alert.War,交戦中 · ヴァルーシア：相手が第4年に宣戦
 UI.Board.Alert.Exposed,任務発覚 · ヴァルーシア買収：相手に1回察知された
 UI.Board.Alert.Volcano,東山の火山が活動中
 UI.Board.Alert.Unpaid,俸禄未払い1人 · 北境城カース：2年分未払い
-UI.Board.Alert.Faction,朋党の不満が限界間近 · イセル派：連名で請願へ
+UI.Board.Alert.Faction,派閥の不満が限界間近 · イセル派：連名で請願へ
 UI.Board.Alert.Graft,汚職が発覚 · 南河城：ハリンが6金貨を扱った
 UI.Board.Alert.Captive,処遇待ちの捕虜1人
 UI.Board.Alert.Vacancy,主事が空席 · 奉納署
@@ -493,7 +493,6 @@ UI.Edict.Count,{N}件
 UI.Edict.NeedInst,必要：{Inst}の設立
 UI.Edict.PartNeed,{Kind} 必要：{Inst}の設立
 UI.Edict.Cooldown,クールダウン中 残り{N}年
-UI.Edict.Later19,ステップ19
 UI.Edict.FieldGate,部門 · 種類
 UI.Edict.FieldTarget,目標
 UI.Edict.FieldCity,対象都市
@@ -646,7 +645,7 @@ UI.Hud.Alert.OracleBacklash,神託の反動が迫る
 UI.Hud.Alert.OracleBacklash.Item,ヨグの不興が満ちた。年末に首都の産出が一年減る。
 UI.Hud.Alert.Arrears,俸禄未払い
 UI.Hud.Alert.Arrears.Item,{City}{Who}：{N}年分の未払い
-UI.Hud.Alert.FactionDiscontent,朋党の不満が限界間近
+UI.Hud.Alert.FactionDiscontent,派閥の不満が限界間近
 UI.Hud.Alert.FactionDiscontent.Item,{Who}派：連名で請願する
 UI.Hud.Alert.GraftExposed,汚職発覚
 UI.Hud.Alert.GraftExposed.Item,{Who}が{N}金貨を取り扱った
@@ -656,6 +655,14 @@ UI.Hud.Alert.HeadVacant,主事空席
 UI.Hud.Alert.HeadVacant.Item,{Inst}
 UI.Hud.Alert.Outbid,入札を上回られた
 UI.Hud.Alert.Outbid.Item,{Who}が{N}で入札、上回られた
+UI.Hud.Alert.Siege,都市包囲
+UI.Hud.Alert.Siege.Item,{City}が攻撃を受けている
+UI.Hud.Alert.Starving,餓死
+UI.Hud.Alert.Starving.Item,{City}の備蓄が尽きた：一人が餓死する
+UI.Hud.Alert.OuterOmen,外なる神の兆し
+UI.Hud.Alert.OuterOmen.Item,空の光の筋が変わった。
+UI.Hud.Alert.Promotable,昇格可能
+UI.Hud.Alert.Promotable.Item,{Who}は昇格の条件を満たした
 # C3 第 10 步：年里的大地图（导航、世界动向、结束这一年）与大事弹卡（规格-10 第六节）
 UI.Hud.Nav.Report,年報
 UI.Hud.Nav.Person,人物

@@ -105,5 +105,7 @@ namespace XWC3Shell
 
 	// --- 前台的几样（数据表报错、正在进入） ---
 	void ShowDataErrors(const TArray<FString>& Errors);
+	/** 一句提示、一个「确认」（前台读档失败的原因，第 97 问乙 d） */
+	void ShowNotice(const FText& Title, const FText& Body);
 	void ShowLoading(const FText& Txt);
 }

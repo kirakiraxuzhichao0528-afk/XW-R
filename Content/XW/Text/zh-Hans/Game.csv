@@ -155,19 +155,6 @@ GameOver.TitleDemise,灭亡结局
 GameOver.TurnLine,第 {Turn} 年
 GameOver.TurnLineFounded,从第 {Founded} 年建起「{City}」，到第 {Turn} 年
 
-GameUI.Back,返回
-GameUI.Load,读取存档
-GameUI.Looks,切换光照与天空
-GameUI.LooksTitle,光照与天空
-GameUI.PauseTitle,暂　停
-GameUI.Quit,退出游戏
-GameUI.QuitConfirm,退出
-GameUI.QuitMsg,确定要退出吗？\n上次保存之后的进度不会保留。
-GameUI.QuitTitle,退出游戏
-GameUI.Resume,继续
-GameUI.Save,保存游戏
-GameUI.Settings,设置
-GameUI.ToFront,回主菜单
 
 Lens.Believers,信{God} {Count}
 Lens.CityFaith,「{City}」{Faith}
@@ -193,8 +180,6 @@ MapLabel.Building,{Item} · {Turns} 年
 MapLabel.Downed,濒死 · 剩余 {Turns} 年
 MapLabel.NothingBuilding,暂无在建项目
 
-NoticeCard.Dismiss,知道了
-NoticeCard.Progress,{Index} / {Total}
 
 NoticeLog.Empty,暂无布告。
 NoticeLog.EmptyChronicle,暂无此类大事。
@@ -215,9 +200,6 @@ NoticeLog.TabNotice,布告
 NoticeLog.TabStory,剧情
 NoticeLog.TurnLabel,第 {Turn} 年
 
-NotifyBar.Dismiss,忽略
-NotifyBar.PutOff,暂缓
-NotifyBar.PutOffTip,先不管：降成提醒，情况变了再挡
 
 
 TileYield.Many,多
@@ -234,19 +216,6 @@ Widgets.VersionFmt,虚无之前  v{Version}
 Demo.RegimeSwapWhat,更换为「{Name}」
 Demo.RegimeSwapOk,更换
 Demo.ReplaceWhat,任命 {Name}
-CourtNav.Memorials,呈报
-CourtNav.MemorialsEn,Memorials
-CourtNav.Policy,国策
-CourtNav.PolicyEn,Regime
-CourtNav.Oracle,神谕
-CourtNav.OracleEn,Oracle
-CourtNav.StarChart,星位图
-CourtNav.StarChartEn,Stars
-BattleBar.Break.Flee,逃离
-BattleBar.Break.Berserk,发狂
-BattleBar.Break.Freeze,呆滞
-BattleBar.Break.Surrender,投降
-MapLabel.Capture,俘获
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
 MapLabel.Work,{Item} · 在建 {Stage} / 3

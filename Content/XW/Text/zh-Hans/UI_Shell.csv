@@ -21,6 +21,7 @@ UI.Shell.KeyPick,选择
 UI.Shell.DevBuild,开发版
 UI.Shell.DataErrors,数据表有错
 UI.Shell.DataErrorsBody,数据表有错，开不了局。改好下面这些再试：
+UI.Shell.LoadFailed,读档失败
 UI.Shell.Loading,正在进入……
 UI.Shell.SaveBlockedThinking,需要：大模型这一年想完
 UI.Shell.SaveBlockedStart,需要：开局做完

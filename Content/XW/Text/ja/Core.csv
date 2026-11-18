@@ -309,40 +309,6 @@ Production.AtTile,{Name}（マス {Tile}）
 Production.NotImplemented,{Name}（まだ開放されていない）
 Production.Wonder,構築神跡・{Name}（マス {Tile}）
 Prompt.Personality,性格：{Type}型（機能の序列 主機能 → 劣等機能：{Stack}）。普段：{Trait}追い詰められると：{Stress}
-Ritual.BadChoice,加護は産出、成長、安寧から選ぶ
-Ritual.BadVictim,{Ritual}ではこれは捧げられない
-Ritual.Busy,その人はすでに儀式を執り行っている
-Ritual.DuplicateLuxury,添える奇珍は同じ種類にできない
-Ritual.InBattle,交戦中は儀式を執り行えない
-Ritual.LuxuryBonus,。珍品 {Count} 個を添え、報い ×{Mult}
-Ritual.NoCity,祈願には自国の都市を一つ選ぶ
-Ritual.NoDivinity,国庫の神性が足りない（毎年 {PerTurn} 必要）
-Ritual.NoFaith,執り行う者は自国の信仰を持つ人でなければならない
-Ritual.NoItem,この都市の蔵にその品はない
-Ritual.NoLuxury,蔵に「{Name}」がない
-Ritual.NoVictim,その生贄はいない
-Ritual.NotInCity,奉納は供物を納めた都市の中で執り行う
-Ritual.NotLuxury,「{Name}」は珍品ではない
-Ritual.NotNear,都市の中では同じ都市にいる自国の人しか捧げられない
-Ritual.NotNear2,執り行う者は生贄のマスか隣に立つ必要がある（都市にいる自国の人なら、執り行う者が同じ都市にいれば捧げられる）
-Ritual.NotOnMap,執り行う者はマップ上か自国の都市の中にいる必要がある
-Ritual.Ok,可能
-Ritual.PrayerGranted,。「{City}」は第 {Turn} 年まで祈願「{Prayer}」を得る
-Ritual.Started,{Ritual}が始まった：計 {Turns} 年、毎年国庫の神性 −{PerTurn}{Luxury}
-Ritual.Taken,この品はすでに別の儀式に使われている
-Ritual.Taken2,その人はすでに別の儀式にいる
-Ritual.TooManyLuxuries,添えられる珍品は最大 {Max} 個
-Ritual.UnknownRitual,その儀式はない
-Ritual.VoidGone,儀式か国がもうない
-Ritual.VoidHostBattle,執り行う者が戦闘に入った
-Ritual.VoidHostDown,執り行う者が瀕死か、もういない
-Ritual.VoidHostLeft,執り行う者が離れた
-Ritual.VoidNoDivinity,国庫の神性では払えない
-Ritual.VoidOffering,供物がもう蔵にない
-Ritual.VoidPrayerCity,祈願の都市がもう自国のものではない
-Ritual.VoidVictimCity,生贄がもう都市にいない
-Ritual.VoidVictimGone,生贄が救い出されたか、処刑されたか、その場を離れた
-Ritual.WithLuxury,、珍品 {Count} 個を添える
 Rule.Delegate.CannotDelegate,この仕事は委任できない
 Rule.Delegate.NoCiv,どの国にも属していない
 Rule.Delegate.NoDowned,近くに瀕死の自国の人はいない

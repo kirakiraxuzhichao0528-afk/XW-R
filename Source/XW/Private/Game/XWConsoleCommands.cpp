@@ -46,7 +46,6 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Vision/VisionTypes.h"
-#include "UI/XWLeaderLines.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
 #include "World/WorldMap.h"
@@ -1065,10 +1064,6 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 					FString Why;
 					if (XWDiplomacy::MakeFairer(World, B, A, Gives, Wants, false, G2, W2, Why)) { Gives = G2; Wants = W2; }
 					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *Attitude(Gives, Wants, nullptr));
-					for (const TCHAR* Moment : { TEXT("Greeting"), TEXT("FirstMeet"), TEXT("TheyDeclaredWar"), TEXT("WeDeclaredWar"), TEXT("Deal.Accept"), TEXT("Deal.Reject"), TEXT("Deal.Counter"), TEXT("Deal.CannotMeet"), TEXT("Reply.Accept"), TEXT("Reply.Reject") })
-					{
-						UE_LOG(LogTemp, Display, TEXT("[XW.Deal] line %s: %s"), Moment, *XWLeaderLines::Pick(World, Moment, B, A));
-					}
 				}
 				// 当场答复走一遍（提议 → 规则按估价答）
 				if (!Lux.IsNone() && XWDiplomacy::ProposeDeal(World, A, B, { Gold(30.0f) }, { Res(Lux) }, false) == EDealResult::Ok)

@@ -348,40 +348,6 @@ Production.NotImplemented,{Name}（暂未开放）
 Production.Wonder,构筑神迹·{Name}（地块 {Tile}）
 
 Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）。平时：{Trait}压力大时：{Stress}
-Ritual.BadChoice,加成要选产出、增长或安宁
-Ritual.BadVictim,{Ritual}不能献祭此对象
-Ritual.Busy,此人已在主持一场仪式
-Ritual.DuplicateLuxury,附带的奇珍不能重复
-Ritual.InBattle,交战中不能主持仪式
-Ritual.LuxuryBonus,；附带奇珍 {Count} 份，回报 ×{Mult}
-Ritual.NoCity,祈愿需选择一座本国城市
-Ritual.NoDivinity,国库神性不足（每年需要 {PerTurn}）
-Ritual.NoFaith,主持者须为本国有信仰的人物
-Ritual.NoItem,该城的库中没有该物品
-Ritual.NoLuxury,库中没有「{Name}」
-Ritual.NoVictim,没有该祭品
-Ritual.NotInCity,供奉需在存放供品的城市中主持
-Ritual.NotLuxury,「{Name}」不是奇珍
-Ritual.NotNear,在城中只能献祭同城的本国人物
-Ritual.NotNear2,主持者需站在祭品所在地块或相邻地块（城中的本国人物，主持者在同城即可献祭）
-Ritual.NotOnMap,主持者需位于地图上，或在本国城市中
-Ritual.Ok,可以
-Ritual.PrayerGranted,；「{City}」得到祈愿「{Prayer}」到第 {Turn} 年
-Ritual.Started,{Ritual}开始：共 {Turns} 年，每年国库神性 −{PerTurn}{Luxury}
-Ritual.Taken,该物品已用于其他仪式
-Ritual.Taken2,此人已在其他仪式中
-Ritual.TooManyLuxuries,最多附带 {Max} 份奇珍
-Ritual.UnknownRitual,没有这种仪式
-Ritual.VoidGone,仪式或国家已不存在
-Ritual.VoidHostBattle,主持者进入了战斗
-Ritual.VoidHostDown,主持者濒死或已不在
-Ritual.VoidHostLeft,主持者已离开
-Ritual.VoidNoDivinity,国库神性不足以支付
-Ritual.VoidOffering,供品已不在库中
-Ritual.VoidPrayerCity,祈愿的城市已不归本国
-Ritual.VoidVictimCity,祭品已不在城中
-Ritual.VoidVictimGone,祭品已被救走、处决或离开原地
-Ritual.WithLuxury,，附带奇珍 {Count} 份
 
 Rule.Delegate.CannotDelegate,这种工作不能托管
 Rule.Delegate.NoCiv,不属于任何国家

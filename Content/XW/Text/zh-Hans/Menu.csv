@@ -3,14 +3,6 @@
 Front.EnteringMaker,正在进入角色工坊……
 Front.LoadingSave,正在读取……
 
-LoadPage.Back,返回
-LoadPage.Delete,删除
-LoadPage.DeleteConfirm,删除
-LoadPage.DeleteMsg,删除「{Name} · 第 {Turn} 年」？删除后无法恢复。
-LoadPage.DeleteTitle,删除存档
-LoadPage.Empty,尚无存档
-LoadPage.Load,读取
-LoadPage.Title,读取存档
 
 Look.DayBackLit,白昼 · 逆光
 Look.DaySoft,白昼 · 柔光
@@ -44,18 +36,9 @@ MainMenu.WorkshopHint,角色工坊：随机生成或自由设定，存下来下�
 
 MapGenPage.BlockGenerating,地图生成中，稍等……
 MapGenPage.BlockInvalid,✗ 这张图开不了局：{Reason}
-MapGenPage.Generating,生成中……
-MapGenPage.RandomSeed,随机种子
-MapGenPage.Regenerate,重新生成
-MapGenPage.ResetDefaults,恢复默认
-MapGenPage.ValidOk,✓ 可以开始
 
-NewGameWizard.Back,返回
-NewGameWizard.Prev,上一步
 NewGameWizard.PreviewHint,右侧是 3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
 NewGameWizard.Rebuilding,重建中……
-NewGameWizard.Start,开始游戏
-NewGameWizard.WizardTitle,新游戏
 
 SaveFile.Auto,自动存档
 SaveFile.Corrupt,存档已损坏
@@ -64,19 +47,7 @@ SaveFile.Quick,快速存档
 SaveFile.RuleParams,规则结构已变
 SaveFile.StateVersion,存档格式已变
 
-SavePage.Back,返回
-SavePage.ConfirmOk,确定
-SavePage.ConfirmTitle,确认
-SavePage.Delete,删除
-SavePage.DeleteMsg,删除「{Target}」？删除后无法恢复。
-SavePage.NameLabel,存档名
-SavePage.NewSave,＋ 新建存档
-SavePage.Overwrite,覆盖
-SavePage.OverwriteMsg,用当前进度覆盖「{Target}」？
-SavePage.Save,保存
 SavePage.SaveFailed,保存失败
-SavePage.Target,{Name} · 第 {Turn} 年
-SavePage.Title,保存游戏
 
 Workshop.Back,返回
 Workshop.CharacterMaker,角色工坊

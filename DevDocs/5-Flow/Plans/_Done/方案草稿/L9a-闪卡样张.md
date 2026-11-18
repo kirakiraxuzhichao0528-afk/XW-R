@@ -4,7 +4,7 @@
 
 样张：claude.ai「虚无之前 · 闪卡样张」 https://claude.ai/artifact/DAJWcntLTcQU7dEE4UkhpQ ；本地 `RawAssets/UIProto/holo.html`（预览用 `holo-local.html`，启动项 `xw-ui-proto`）。`RawAssets/` 不进 Git。
 
-依据：[神谕](../../../../2-Systems/GODS/神谕.md)（大阿卡纳、逆位、假神谕、看穿假神谕的呈现需求）、[序列表](../../../../2-Systems/0-Backbone/序列表.md)（凡人 → 信徒 → 祭司 → 主教 → 天使 → 准神）、[网页界面层](../../../../3-Art/UI/网页界面层.md)（CEF 叠在地图上、帧率试验）、批一样张 `RawAssets/UIProto/batch1.html` 的神谕页与配色令牌。
+依据：[神谕](../../../../2-Systems/GODS/神谕.md)（大阿卡纳、逆位、假神谕、看穿假神谕的呈现需求）、[序列表](../../../../2-Systems/0-Backbone/序列表.md)（凡人 → 信徒 → 祭司 → 主教 → 天使 → 准神）、网页界面层（CEF 叠在地图上、帧率试验）、批一样张 `RawAssets/UIProto/batch1.html` 的神谕页与配色令牌。
 
 ## 一、参考
 

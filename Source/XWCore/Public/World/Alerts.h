@@ -17,8 +17,11 @@ class FXWWorld;
  * | 类（Kind） | 色 | 来源 |
  * | --- | --- | --- |
  * | War 交战 | 红 | 与本国 `EDiplomaticState::War` 的文明 |
+ * | Siege 城被围 | 红 | 本国城 `SiegeStartTurn` 设着（正在被攻，第 102 问甲） |
+ * | Starving 饿死人 | 红 | 本国城 `bStarving`（存粮见底、要饿死一个人） |
  * | ErrandExposed 差事败露 | 红 | 本国在办、`Exposures > 0` 的差事（9-9 甲：都报） |
  * | Volcano 火山活跃 | 红 | 有火山瞭望塔的本国城三格内有活跃的火山（同年报紧急事项） |
+ * | OuterOmen 外神征兆 | 红 | `XWOuterGods::GetOmenTile` 有格（下一位外神要落的那一格） |
  * | OracleBacklash 神谕反噬将至 | 红 | `XWOracles::WillBacklash`（9-1 甲） |
  * | Arrears 欠俸 | 金 | 关系网络计数 `Arrears`（人 → 城） |
  * | FactionDiscontent 朋党不满将满 | 金 | 本国派系不满到四等分的最后一档（9-10 甲，同第 14 步 14-2） |
@@ -26,6 +29,7 @@ class FXWWorld;
  * | Captives 俘虏待处置 | 金 | 本国城里关着的人 |
  * | HeadVacant 主事空缺 | 金 | 立了的机构没有主事 |
  * | Outbid 出价被压过 | 金 | 本国人的出价低于同一件的最高价 |
+ * | Promotable 可晋升 | 金 | 本国人下一阶的关卡全满足（`XWSequence::GetPromotionGates`，同人物面板「晋升」块）；名单按世界、国、回合缓存 1 秒 |
  */
 
 /** 一件 */

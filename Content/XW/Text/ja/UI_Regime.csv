@@ -6,13 +6,13 @@ UI.Regime.Flavor.Policies,律令ひとたび下れば、人心はそれに傾く
 UI.Regime.Flavor.Factions,王座と封地の下には、それぞれ暗流がある。
 UI.Regime.TabInstitutions,機関と神官
 UI.Regime.TabPolicies,国策
-UI.Regime.TabFactions,朋党と領主
+UI.Regime.TabFactions,派閥と領主
 UI.Regime.TabLabel,{Name}　{Sum}
 UI.Regime.TabInstSum,設立済み {Founded} · 空席 {Vacant}
 UI.Regime.TabFacSum,{N}党 · 領主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
 UI.Regime.Legitimacy,正統性
-UI.Regime.LegitWhat,自国の民が王に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や朋党が勝手に動く。
+UI.Regime.LegitWhat,自国の民が王に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や派閥が勝手に動く。
 UI.Regime.LegitSource,第{Year}年 · {Why} {Delta}
 UI.Regime.LegitBuilding,{City}の建物 毎年 +{N}
 UI.Regime.LegitFlavor,王冠の重みは、頭を垂れる民にかかっている。
@@ -24,7 +24,7 @@ UI.Regime.Central.Low,弱め
 UI.Regime.Central.Mid,標準
 UI.Regime.Central.High,強め
 UI.Regime.CentralApprox,約{N}（設立した機関が多いほど高い）
-UI.Regime.CentralReaders,集権が高いと：城主はより命令に従い、朋党の不満は溜まりにくく、横領や着服も減る。
+UI.Regime.CentralReaders,集権が高いと：城主はより命令に従い、派閥の不満は溜まりにくく、横領や着服も減る。
 UI.Regime.Offices,聖職
 UI.Regime.OfficesWhat,在任する神官と聖職の上限。上限は自国の成人の数で決まる。
 UI.Regime.Tier,第{N}階
@@ -106,7 +106,7 @@ UI.Regime.StakesLine,{Gain}が利益を得、{Lose}が不満を抱く
 UI.Regime.King,王
 UI.Regime.Heir,世継ぎ
 UI.Regime.HeirNone,未定
-UI.Regime.FactionsTitle,朋党
+UI.Regime.FactionsTitle,派閥
 UI.Regime.FactionSum,{State} · {N}人 · 勢力{Power}
 UI.Regime.FactionNear,不満が限界に近く、連名で請願する
 UI.Regime.FactionCalm,穏やか
@@ -131,7 +131,7 @@ UI.Regime.PetitionNone,未提出
 UI.Regime.Backlash,反撃
 UI.Regime.UntilYear,第{N}年まで
 UI.Regime.None,なし
-UI.Regime.NoFactions,自国にはまだ朋党がない。
+UI.Regime.NoFactions,自国にはまだ派閥がない。
 UI.Regime.LordsTitle,領主
 UI.Regime.LordsWarn,留保または不在
 UI.Regime.LordsWarnSum,{N}人 · 封地の留保 {Skim}

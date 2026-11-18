@@ -1,54 +1,7 @@
 ﻿Key,Text
 # Panels.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Panels.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
 
-CapitalPicker.BannerHint,緑が濃いほど良い土地。数字 1 ~ 5 はおすすめの都市候補地。建てられる土地を選ぶ。
-CapitalPicker.BannerTitle,首都の場所を選ぶ
-CapitalPicker.Build,都市を築く
-CapitalPicker.CanBuild,首都を築ける
 Capital.OnlyCandidates,推奨された候補地からしか選べない
-CapitalPicker.ConfirmTitle,ここに首都を築く？
-CapitalPicker.NameHint,都市に名前をつける
-CapitalPicker.NameLabel,都市名
-CapitalPicker.NeedName,先に都市に名前をつける
-CapitalPicker.Other,別のマスにする
-CityPanel.Adjacency,隣接ボーナス：{Bonus}
-CityPanel.AdjacencyNone,隣接ボーナス：なし
-CityPanel.AlreadyPutOff,すでに後回し中
-CityPanel.BuiltNone,建設済み：まだ建物はない
-CityPanel.Group.Adam,アダム
-CityPanel.Group.Building,建物
-CityPanel.Group.Citizens,城内の住民
-CityPanel.Group.Faith,信仰
-CityPanel.Group.Project,プロジェクト
-CityPanel.Group.Queue,建設中
-CityPanel.Group.Repair,修復
-CityPanel.Group.Starve,飢え：餓死させる一人を選ぶ
-CityPanel.Group.Strike,都市の攻撃
-CityPanel.Group.Unrest,信仰の動揺
-CityPanel.Group.Vault.Appeasement,理性の葉
-CityPanel.Group.Vault.Empty,蔵
-CityPanel.Group.Vault.Equipment,装備
-CityPanel.Group.Vault.Map,宝の地図
-CityPanel.Group.Vault.Other,その他
-CityPanel.Group.Vault.Trait,特質
-CityPanel.Pathway,{Pathway}の代わり
-CityPanel.PurgeConfirm,新しい神を信じる者を皆殺しにする。死んだ人は戻らない。よいか？
-CityPanel.MigrateLabel,移住（古い神を信じる超凡者は自国の別の都市へ移り、都市は新しい神の文明のものになる）
-CityPanel.MigrateConfirm,この都市は新しい神の文明に渡り、古い神を信じる超凡者は去る。よいか？
-CityPanel.PurgeLabel,皆殺し（新しい神を信じる者を殺し、都市は奪われない）
-CityPanel.PutOffLabel,後回し（この一年の終了は止めないが、引き延ばすと罰がある）
-CityPanel.Unrest,信仰の動揺：都市が「{God}」に改宗した · 第 {Turn} 年。引き延ばしても期限は来ないが、全産出 × {Multiplier}、その都市の人々の自国への帰属意識は毎年 −{Identity}
-CraftPanel.Appeasements,理性の葉
-CraftPanel.Cancel,取消（Esc）
-CraftPanel.Equipment,装備
-CraftPanel.Luxury,珍品
-CraftPanel.NoOption,首都の蔵にこの品の代わりになるものがない
-CraftPanel.Pick,選ぶ
-CraftPanel.Picked,選択済み
-CraftPanel.Preview,見込み
-CraftPanel.Start,開始
-CraftPanel.Swap,替える…
-CraftPanel.PatronHead,出資者
 DealTable.NoCounterOnDemand,要求には値切りなし
 DiploPanel.FallbackKing,王
 DiploPanel.FallbackUs,そなたら
@@ -59,17 +12,6 @@ PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うもの
 PolicyPanel.Current,現行
 PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
 PolicyPanel.Unlocked,解放済み
-PromotePanel.Appeasements,理性の葉
-PromotePanel.Cancel,取消（Esc）
-PromotePanel.Gates,昇格の条件
-PromotePanel.GodSkill,神賜（9 択：術式か領域。選んだら替えられない）
-PromotePanel.NoOption,首都の蔵にこの品の代わりになるものがない
-PromotePanel.Pick,これを選択
-PromotePanel.Picked,選択済み
-PromotePanel.Preview,プレビュー
-PromotePanel.Promote,昇格する
-PromotePanel.Playstyle,戦い方：{Name}
-PromotePanel.Swap,替える…
 StarChart.Boost,ひらめき：{Condition}{State}
 StarChart.StateOffered,献策中
 StarChart.StateNotDrawn,今回は引かれていない
@@ -97,15 +39,8 @@ StarChart.UnlockSkillGrade,蔵書室の系統で研究点が貯まるとこの�
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解放：{Items}
-TrialPanel.Cancel,取消（Esc）
-TrialPanel.Leader,隊長
-TrialPanel.LeaderFixed,開いた人は隊から外せない
-TrialPanel.Odds,見込み
-TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
-TrialPanel.Try,送り出す
 # 人物面板「关系」页（重做落地 1f-1）
 # 城市面板「民心」页（重做落地 1f-2）
-CityPanel.Group.LowestMorale,士気の低い人
 # 讨价还价卡（重做落地 1f-3）
 Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,彼の条件
@@ -130,7 +65,6 @@ StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略と教義のページ（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,「{Name}」を選択済み
-PromotePanel.TakenBy,{Holder}が持っている
 Pacify.Conciliate,懐柔
 Pacify.Suppress,鎮圧
 Pacify.Edify,教化
@@ -161,7 +95,3 @@ PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合計 {Faith}
 PolicyPanel.SectHead,一級：{Name}
 PolicyPanel.SectAides,二級：{Names}
 PolicyPanel.Vacant,空席
-CityPanel.Group.Pacify,攻略した都市への命令
-CityPanel.Group.DoctrineSite,教義の建物
-CityPanel.ConvertSite,国教の今の教義の建物に改築（金貨不要、2 年）
-CityPanel.ConvertingSite,改築中：あと {Turns} 年

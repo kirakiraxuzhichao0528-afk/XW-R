@@ -369,32 +369,6 @@ UnlockTexts.LeafCallingPlus.Name,叶落更多
 UnlockTexts.LeafCallingPlus.Text,凝固理性时，叶子多落几处
 
 # LeaderLines.csv
-LeaderLines.Greeting.Friendly.1.Text,{Us}的朋友，{Civ}的门一直为你们开着。
-LeaderLines.Greeting.Friendly.2.Text,又见面了。{Civ}记得你们的好意。
-LeaderLines.Greeting.Neutral.1.Text,{King}在此。有什么事，直说吧。
-LeaderLines.Greeting.Neutral.2.Text,{Civ}的王听着。你们想谈什么？
-LeaderLines.Greeting.Hostile.1.Text,你们还敢来？说吧，别浪费我的时间。
-LeaderLines.Greeting.Hostile.2.Text,{Civ}不欢迎{Us}的人。
-LeaderLines.FirstMeet.Any.1.Text,我是{Civ}的{King}。原来荒野那头也有人在。
-LeaderLines.FirstMeet.Any.2.Text,{King}向远方的来者致意。愿我们的神不起争执。
-LeaderLines.TheyDeclaredWar.Any.1.Text,{Civ}的耐心到头了。拿起你们的武器吧。
-LeaderLines.TheyDeclaredWar.Any.2.Text,话说到这里为止。战场上见，{Us}。
-LeaderLines.WeDeclaredWar.Any.1.Text,你们会为这个决定后悔的。
-LeaderLines.WeDeclaredWar.Any.2.Text,好啊。{Civ}从不怕打仗。
-LeaderLines.Deal.Accept.Friendly.1.Text,成交。朋友之间就该这样。
-LeaderLines.Deal.Accept.Any.1.Text,可以，就这么办。
-LeaderLines.Deal.Accept.Any.2.Text,公道。{Civ}接受。
-LeaderLines.Deal.Reject.Hostile.1.Text,你当{Civ}是傻子吗？
-LeaderLines.Deal.Reject.Any.1.Text,这不划算。再想想吧。
-LeaderLines.Deal.Reject.Any.2.Text,{Civ}不能接受这样的条件。
-LeaderLines.Deal.Counter.Any.1.Text,这样改一改，我们就能谈下去。
-LeaderLines.Deal.Counter.Any.2.Text,加上这些，{Civ}就点头。
-LeaderLines.Deal.CannotMeet.Any.1.Text,你们拿不出让我们满意的东西。
-LeaderLines.Deal.CannotMeet.Any.2.Text,算了，这桩买卖谈不成。
-LeaderLines.Reply.Accept.Any.1.Text,很好。{Civ}会记住的。
-LeaderLines.Reply.Accept.Any.2.Text,明智的选择。
-LeaderLines.Reply.Reject.Any.1.Text,真遗憾。我们走着瞧。
-LeaderLines.Reply.Reject.Any.2.Text,随你们的便。
 
 # ProtagonistAbilities.csv
 

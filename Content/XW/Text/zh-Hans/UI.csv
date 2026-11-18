@@ -493,7 +493,6 @@ UI.Edict.Count,{N} 道
 UI.Edict.NeedInst,需要：设立{Inst}
 UI.Edict.PartNeed,{Kind} 需要：设立{Inst}
 UI.Edict.Cooldown,冷却中，还剩 {N} 年
-UI.Edict.Later19,第 19 步
 UI.Edict.FieldGate,门类 · 种类
 UI.Edict.FieldTarget,目标
 UI.Edict.FieldCity,目标城市
@@ -656,6 +655,14 @@ UI.Hud.Alert.HeadVacant,主事空缺
 UI.Hud.Alert.HeadVacant.Item,{Inst}
 UI.Hud.Alert.Outbid,出价被压过
 UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被压过
+UI.Hud.Alert.Siege,城被围
+UI.Hud.Alert.Siege.Item,{City} 正被攻打
+UI.Hud.Alert.Starving,饿死人
+UI.Hud.Alert.Starving.Item,{City} 存粮见底：要饿死一人
+UI.Hud.Alert.OuterOmen,外神征兆
+UI.Hud.Alert.OuterOmen.Item,天上的光痕变了。
+UI.Hud.Alert.Promotable,可晋升
+UI.Hud.Alert.Promotable.Item,{Who} 已够晋升
 # C3 第 10 步：年里的大地图（导航、世界动向、结束这一年）与大事弹卡（规格-10 第六节）
 UI.Hud.Nav.Report,年报
 UI.Hud.Nav.Person,人物

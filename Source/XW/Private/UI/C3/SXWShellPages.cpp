@@ -798,6 +798,25 @@ namespace XWC3Shell
 			]);
 	}
 
+	void ShowNotice(const FText& Title, const FText& Body)
+	{
+		TSharedPtr<SXWLayerHost> H = Host();
+		if (!H.IsValid()) { return; }
+		auto Close = []() { if (TSharedPtr<SXWLayerHost> H2 = SXWLayerHost::Get(false)) { H2->Pop(SXWLayerHost::ELayer::Modal); } };
+		H->ShowModal(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(520.f)
+				[
+					SNew(SPanelC3).Title(Title)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 18.f)[Label(Body, Sans(ESize::L), XWTheme::Text, true, 440.f)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(180.f).Text(T(TEXT("UI.Shell.Confirm"))).OnClicked(FSimpleDelegate::CreateLambda(Close))]
+					]
+				]
+			]);
+	}
+
 	void ShowLoading(const FText& Txt)
 	{
 		TSharedPtr<SXWLayerHost> H = Host();

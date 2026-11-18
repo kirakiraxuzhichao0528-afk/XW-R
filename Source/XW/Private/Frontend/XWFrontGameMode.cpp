@@ -97,7 +97,7 @@ void AXWFrontPlayerController::BeginPlay()
 		if (UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr)
 		{
 			const FText Notice = Session->ConsumeFrontEndNotice();
-			if (!Notice.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); }
+			if (!Notice.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); XWC3Shell::ShowNotice(XWText::Get(TEXT("UI.Shell.LoadFailed")), Notice); }   // 第 97 问乙 d
 			const TArray<FString> DataErrors = Session->ConsumeFrontEndDataErrors();
 			if (DataErrors.Num() > 0) { XWC3Shell::ShowDataErrors(DataErrors); }
 		}
