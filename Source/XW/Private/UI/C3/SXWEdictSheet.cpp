@@ -55,6 +55,7 @@ namespace XWC3EdictImpl
 	int32& Thread() { static int32 V = INDEX_NONE; return V; }
 	FString& Err() { static FString V; return V; }
 	bool& Accept() { static bool V = true; return V; }        // 承办人开的条件：答应（6-3 甲，默认答应）
+	bool& AnswerOnly() { static bool V = false; return V; }   // 第 110 问甲：只答记着的条件（不重下、不重判）
 	bool& More() { static bool V = false; return V; }         // 第三屏「更多条件」展开
 	bool& Overlay() { static bool V = false; return V; }      // 卡片层开着
 	bool& SecretPage() { static bool V = false; return V; }   // 密令段的页在
@@ -233,6 +234,19 @@ namespace XWC3EdictImpl
 		const FXWWorld* W = XWC3Court::World();
 		const FEdictDef* D = Def();
 		if (!W || !D) { return; }
+		if (AnswerOnly())   // 第 110 问甲：条件记在这一回合的 PendingBargains 里，照选的答；过了这一回合就没了
+		{
+			if (!W->PendingBargains.Contains(Draft().Actor)) { Err() = XWText::Str(TEXT("UI.Edict.BargainExpired")); Refresh(); return; }
+			FXWCommand A;
+			A.Verb = ECommandVerb::AnswerBargain;
+			A.Target = Draft().Actor;
+			A.bFlag = Accept();
+			const FCommandResult R = XWC3Court::Issue(A);
+			UE_LOG(LogTemp, Log, TEXT("[XW.UI] bargain answer (pending) %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
+			if (!R.bOk) { Err() = R.Text; Refresh(); return; }
+			Close();
+			return;
+		}
 		if (!XWCourtDay::IsInCourt(*W)) { XWC3Court::EnsureCourt(); }
 		FXWCommand C = Build();
 		if (WillBeSealed()) { C.Review = (uint8)EEdictReviewMode::Force; }   // 强行下达
@@ -931,11 +945,12 @@ namespace XWC3EdictImpl
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.AttitudeLine"), TEXT("Who"), PersonName(Draft().Actor), TEXT("Word"), VerdictWord(Vd.Answer)), Sans(ESize::M), Cream)]
 				];
 				if (!Vd.Text.IsEmpty() && Vd.Answer != EObedience::Obey) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Vd.Text), Sans(ESize::S), Dim, true, 400.f)]; }
-				if (Vd.Answer == EObedience::Bargain)
+				const FPendingBargain* Pending = AnswerOnly() ? W->PendingBargains.Find(Draft().Actor) : nullptr;   // 第 110 问甲：只答时照记着的条件写，不另算
+				if (Vd.Answer == EObedience::Bargain || Pending)
 				{
 					TArray<FBargainTerm> Terms;
 					FString Said;
-					XWObedience::MakeBargain(*W, Draft().Actor, Vd, Terms, Said);
+					if (Pending) { Said = Pending->Text; } else { XWObedience::MakeBargain(*W, Draft().Actor, Vd, Terms, Said); }
 					if (!Said.IsEmpty()) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Said), Sans(ESize::S), XWTheme::Text, true, 400.f)]; }
 					A->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
 					[
@@ -987,6 +1002,7 @@ namespace XWC3EdictImpl
 
 	void Close()
 	{
+		AnswerOnly() = false;   // Close
 		Err().Reset();
 		if (Overlay())
 		{
@@ -1038,6 +1054,7 @@ namespace XWC3Edict
 
 	void OpenFull()
 	{
+		AnswerOnly() = false;   // OpenFull
 		Secret() = false; SecretPage() = false;
 		Step() = 1; EdictId() = NAME_None; Gate() = NAME_None; Draft() = FXWCommand();
 		Why() = EReason::Self; Thread() = INDEX_NONE; Err().Reset(); More() = false;
@@ -1049,10 +1066,19 @@ namespace XWC3Edict
 		Secret() = false; SecretPage() = false;
 		Draft() = InDraft;
 		Draft().Id = NAME_None;
-		Why() = Reason; Thread() = InThread; More() = false;
+		Why() = Reason; Thread() = InThread; More() = false; AnswerOnly() = false;
 		Select(Id, true);
 		Step() = 0;
 		Open();
+	}
+
+	void OpenBargainAnswer(FName Id, const FXWCommand& InDraft, int32 InThread)
+	{
+		OpenBrief(Id, InDraft, EReason::Case, InThread);
+		AnswerOnly() = true;
+		Accept() = true;
+		Step() = 4;
+		Refresh();
 	}
 
 	bool CanAmend(int32 InThread, FText* OutWhy)

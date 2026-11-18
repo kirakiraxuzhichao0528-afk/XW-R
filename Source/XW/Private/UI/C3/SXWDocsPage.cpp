@@ -120,6 +120,12 @@ namespace XWC3DocsImpl
 		}
 		const FCommandResult R = XWC3Court::Issue(Cmd);
 		UE_LOG(LogTemp, Log, TEXT("[XW.UI] stamp %s on %d: %s"), *Picked().ToString(), C->Thread, *R.Code);
+		if (R.Code == TEXT("Bargain") && Cmd.Actor.IsSet())   // 承办人开了条件（第 110 问甲）：当场弹谕令单简版第四步答（只答记着的条件，不重判）
+		{
+			XWC3Edict::OpenBargainAnswer(Cmd.Id, Cmd, C->Thread);
+			Picked() = NAME_None; Chosen() = FPersonHandle(); LastWhy().Reset();
+			return;
+		}
 		if (!R.bOk) { LastWhy() = R.Text; return; }
 		Picked() = NAME_None; Chosen() = FPersonHandle(); LastWhy().Reset();
 		Next(1);

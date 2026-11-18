@@ -27,6 +27,8 @@ namespace XWC3Edict
 	void OpenFull();
 	/** 简版：一道手法、带进来的草稿（改：Amends = 那一本、Case = 线号；调查核实：Slot = 线号）；Thread 是事由那一份（没有 INDEX_NONE） */
 	void OpenBrief(FName EdictId, const FXWCommand& Draft, EReason Reason, int32 Thread = INDEX_NONE);
+	/** 这道令刚下、承办人开了条件（批阅文书「调查核实」，第 110 问甲）：简版停在第四步，「下达」只发 AnswerBargain 答那条记着的条件——这一回合已经判过听令，不再重下、不重判 */
+	void OpenBargainAnswer(FName EdictId, const FXWCommand& Draft, int32 Thread);
 	/** 改一份祈愿里带敕令提议的那一本：找到就开简版（返回 true）；没有可改的返回 false 并写原因 */
 	bool OpenAmend(int32 Thread, EReason Reason, FText* OutWhy = nullptr);
 	/** 这一份有没有能改的提议（批阅文书「修改后批准」、裁决菜单灰不灰） */

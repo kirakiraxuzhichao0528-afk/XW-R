@@ -407,7 +407,7 @@ void RunChores(FXWWorld& World)
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKingOutsideCourt(World, Civ);   // 第 104 ~ 106 问甲：只答议和与交易；选星回临世（空了一年才补）；敕令类不试
 	// 第 107 问甲：不再 RunCourt —— 临世外不替玩家批奏章、不读心声；年里的突发祈愿留在祈愿栏，开着的挡「结束这一年」（XWMemorials::CountBlocking）
-	XWAIDecisions::AnswerBargainsAsPlayer(World);
+	// 第 110 问甲：不再替玩家答讨价还价——谕令单第四步当场答；批阅文书「调查核实」开了条件弹谕令单简版答；没答的下一回合清掉（这道令没下成，不挡结束这一年）
 	ResolveEvents(World, Civ);   // 突发（Memorials 那一支）没有替身时不办，留给玩家
 }
 

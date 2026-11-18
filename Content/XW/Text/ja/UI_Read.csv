@@ -11,3 +11,4 @@ UI.Read.Menu.Locate,地図上に表示
 UI.Read.Menu.ViewCity,都市を見る
 UI.Read.Menu.ViewGovernor,城主を見る
 UI.Read.Menu.NoGovernor,城主不在
+UI.Edict.BargainExpired,条件已经过了这一回合，这道令没下成；要下请重新开谕令单
