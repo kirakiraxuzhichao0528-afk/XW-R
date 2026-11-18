@@ -20,7 +20,7 @@
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: Movement/*` | `Source/XWCore/…/Movement/*（未確認）` |
+| `XWCore: Movement/*` | `Source/XWCore/Public/Movement/HexPathfinder.h`<br>`Source/XWCore/Public/Movement/MapOccupancy.h`<br>`Source/XWCore/Public/Movement/MovementRules.h`<br>`Source/XWCore/Private/Movement/HexPathfinder.cpp`<br>`Source/XWCore/Private/Movement/MapOccupancy.cpp`<br>`Source/XWCore/Private/Movement/MovementRules.cpp` |
 | `XWCore: World/MoveOrders` | `Source/XWCore/Public/World/MoveOrders.h`<br>`Source/XWCore/Private/World/MoveOrders.cpp` |
 
 ### データ表（`Content/XW/Data/`）

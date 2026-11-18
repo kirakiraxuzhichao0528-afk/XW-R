@@ -20,7 +20,7 @@
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: Vision/*` | `Source/XWCore/…/Vision/*（未確認）` |
+| `XWCore: Vision/*` | `Source/XWCore/Public/Vision/CivilizationKnowledge.h`<br>`Source/XWCore/Public/Vision/VisionTypes.h`<br>`Source/XWCore/Private/Vision/CivilizationKnowledge.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 

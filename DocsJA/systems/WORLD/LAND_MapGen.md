@@ -20,8 +20,8 @@
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: MapGen/*` | `Source/XWCore/…/MapGen/*（未確認）` |
-| `XWCore: MapGen/Passes/*` | `Source/XWCore/…/MapGen/Passes/*（未確認）` |
+| `XWCore: MapGen/*` | `Source/XWCore/Public/MapGen/MapGenBatchStats.h`<br>`Source/XWCore/Public/MapGen/MapGenContext.h`<br>`Source/XWCore/Public/MapGen/MapGenDebugImage.h`<br>`Source/XWCore/Public/MapGen/MapGenNoise.h`<br>`Source/XWCore/Public/MapGen/MapGenParamTable.h`<br>`Source/XWCore/Public/MapGen/MapGenPass.h`<br>`Source/XWCore/Public/MapGen/MapGenTypes.h`<br>`Source/XWCore/Public/MapGen/MapGenerator.h`<br>`Source/XWCore/Public/MapGen/SemanticTags.h`<br>`Source/XWCore/Public/MapGen/WorldMapBuilder.h`<br>`Source/XWCore/Private/MapGen/MapGenBatchStats.cpp`<br>`Source/XWCore/Private/MapGen/MapGenContext.cpp`<br>`Source/XWCore/Private/MapGen/MapGenDebugImage.cpp`<br>`Source/XWCore/Private/MapGen/MapGenParamTable.cpp`<br>`Source/XWCore/Private/MapGen/MapGenerator.cpp`<br>`Source/XWCore/Private/MapGen/SemanticTags.cpp`<br>`Source/XWCore/Private/MapGen/WorldMapBuilder.cpp` |
+| `XWCore: MapGen/Passes/*` | `Source/XWCore/Public/MapGen/Passes/BiomePass.h`<br>`Source/XWCore/Public/MapGen/Passes/ClimatePasses.h`<br>`Source/XWCore/Public/MapGen/Passes/GeologyPass.h`<br>`Source/XWCore/Public/MapGen/Passes/HeightFieldPass.h`<br>`Source/XWCore/Public/MapGen/Passes/HydrologyPass.h`<br>`Source/XWCore/Public/MapGen/Passes/PlateTectonicsPass.h`<br>`Source/XWCore/Public/MapGen/Passes/TerracePass.h`<br>`Source/XWCore/Public/MapGen/Passes/TreeRootPass.h`<br>`Source/XWCore/Public/MapGen/Passes/WorldContentPasses.h`<br>`Source/XWCore/Private/MapGen/Passes/BiomePass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/ClimatePasses.cpp`<br>`Source/XWCore/Private/MapGen/Passes/GeologyPass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/HeightFieldPass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/HydrologyPass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/PlateTectonicsPass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/TerracePass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/TreeRootPass.cpp`<br>`Source/XWCore/Private/MapGen/Passes/WorldContentPasses.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 

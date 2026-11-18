@@ -23,7 +23,7 @@
 | `XWCore: World/WorldMap` | `Source/XWCore/Public/World/WorldMap.h`<br>`Source/XWCore/Private/World/WorldMap.cpp` |
 | `XWCore: World/TileTypes` | `Source/XWCore/Public/World/TileTypes.h`<br>`Source/XWCore/Private/World/TileTypes.cpp` |
 | `XWCore: World/TilePalette` | `Source/XWCore/Public/World/TilePalette.h`<br>`Source/XWCore/Private/World/TilePalette.cpp` |
-| `XWCore: Hex/*` | `Source/XWCore/…/Hex/*（未確認）` |
+| `XWCore: Hex/*` | `Source/XWCore/Public/Hex/HexCoords.h`<br>`Source/XWCore/Public/Hex/HexGrid.h`<br>`Source/XWCore/Public/Hex/HexVertexTopology.h`<br>`Source/XWCore/Private/Hex/HexGrid.cpp`<br>`Source/XWCore/Private/Hex/HexVertexTopology.cpp` |
 | `XWCore: Render/HexRaster` | `Source/XWCore/Public/Render/HexRaster.h`<br>`Source/XWCore/Private/Render/HexRaster.cpp` |
 
 ### データ表（`Content/XW/Data/`）

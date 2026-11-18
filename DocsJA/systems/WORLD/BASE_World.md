@@ -23,7 +23,7 @@
 | `XWCore: World/XWWorld` | `Source/XWCore/Public/World/XWWorld.h`<br>`Source/XWCore/Private/World/XWWorld.cpp` |
 | `XWCore: World/Abyss` | `Source/XWCore/Public/World/Abyss.h`<br>`Source/XWCore/Private/World/Abyss.cpp` |
 | `XWCore: XWCoreModule` | `Source/XWCore/Private/XWCoreModule.cpp` |
-| `XWCore: Turn/*` | `Source/XWCore/…/Turn/*（未確認）` |
+| `XWCore: Turn/*` | `Source/XWCore/Public/Turn/TurnManager.h`<br>`Source/XWCore/Public/Turn/TurnTypes.h`<br>`Source/XWCore/Private/Turn/TurnManager.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 
