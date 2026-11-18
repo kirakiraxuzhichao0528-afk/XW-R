@@ -180,9 +180,9 @@ SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任�
 SkillResearch,CopyGoldPerGrade,30,学院项目「抄录图纸」：金币 = 这个 ×（品级序号 + 1），D 30 · C 60 · B 90；A 级起不能抄（第一版落地 L9c T1，2026-10-30 用户定）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备四维按安抚物品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话；打造时两件取平均（装备重核 6g-1）
 Crafting,AdeptSmithBonus,1,熟手铁匠：打造所在的工匠区岗位上有熟手铁匠时，打出来的装备主属性 +几点（装备重核 6g-1，用户定固定数值；几位熟手不叠加）
-Crafting,CommonAppeasements,1,凡品（普通、优秀档的安抚物打）要几件安抚物（L9c 货物流通收拢 G8 用户定：凡品减料；给 2 件也认）
-Crafting,CommonStrategicUnits,3,凡品要几份战略资源（原装备表 6）
-Crafting,CommonLuxuryUnits,1,凡品要几份奇珍（原装备表 2）
+Crafting,CommonAppeasements,1,精制（普通、优秀档的安抚物打）要几件安抚物（L9c 货物流通收拢 G8 用户定：凡品减料；给 2 件也认）
+Crafting,CommonStrategicUnits,3,精制要几份战略资源（原装备表 6）
+Crafting,CommonLuxuryUnits,1,精制要几份奇珍（原装备表 2）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）
 Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 civilopedia 没写，占位）
@@ -327,7 +327,7 @@ Diplomacy,DealLuxuryNewValue,20,交易估价：奇珍每份，答复方一份都
 Diplomacy,DealLuxuryOwnedValue,8,交易估价：奇珍每份，答复方已经有了时值多少
 Diplomacy,DealStrategicValue,10,交易估价：战略资源每份
 Diplomacy,DealItemBaseValue,10,交易估价：物品（安抚物、装备、宝图、特质）每件底价
-Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）；装备不凝固理性，按打一件要的料算（金币 + 战略资源 × DealStrategicValue + 奇珍 × DealLuxuryOwnedValue + 安抚物按装备档对应的品级：凡品按优秀、完美按完美、神话按神话；补完 C3e）
+Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）；装备不凝固理性，按打一件要的料算（金币 + 战略资源 × DealStrategicValue + 奇珍 × DealLuxuryOwnedValue + 安抚物按装备档对应的品级：精制按优秀、秘纹按完美、神铸按神话；补完 C3e）
 Diplomacy,DealNeedScale,1.5,交易估价（补完 C3e）：安抚物、装备本国有人用得上（补上谁的晋升或装备需求），估价乘这个；收进来、交出去都乘
 Diplomacy,DealBlueprintValues,45 | 68 | 100 | 150 | 225,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0（L9c T1 由 20 | 30 | 45 | 68 | 100 抬：图纸抄本也按它估、集市与拍卖照它定价，抄一张 D 30 · C 60 · B 90 金币，原数比抄的价还低、抄了只亏）
 Diplomacy,DealCityBase,300,交易估价：城的底价

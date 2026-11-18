@@ -143,7 +143,6 @@ Command.MarketBadPerson,売買する者は立っていて、虜囚でないこ�
 Command.MarketNoMarket,都市の中にも都市の隣にもいない（都市に売れるのは自国の都市だけ）
 Command.MarketNotListed,この品はこの都市の市場にない
 Command.MarketHostile,両国は交戦中か禁輸中で、売らない
-Command.MarketQuarantined,都市は閉ざされている、中の者にしか売らない
 Command.MarketNoValue,この品は値が付けられない
 Command.MarketNoGold,金貨が足りない
 Command.MarketCannotCarry,この品を持てない

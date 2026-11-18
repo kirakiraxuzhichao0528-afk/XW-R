@@ -146,7 +146,6 @@ Command.MarketBadPerson,交易人需能行动，且不是囚犯
 Command.MarketNoMarket,不在城中，也不在城市周围一格内（只能卖给本国城市）
 Command.MarketNotListed,该物品不在本城集市上
 Command.MarketHostile,两国交战或禁运中，不能交易
-Command.MarketQuarantined,本城封城中，只与城内人物交易
 Command.MarketNoValue,该物品无法估价
 Command.MarketNoGold,金币不足
 Command.MarketCannotCarry,无法携带该物品
