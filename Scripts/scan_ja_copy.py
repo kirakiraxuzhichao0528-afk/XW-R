@@ -18,8 +18,14 @@ TEXT = os.path.join(ROOT, 'Content', 'XW', 'Text')
 HAN = re.compile(r'[㐀-鿿]')
 KANA = re.compile(r'[぀-ヿ]')
 
-# Same in both languages on purpose (proper nouns, single kanji words used as-is in Japanese)
+# Same in both languages on purpose (proper nouns, kanji words used as-is in Japanese): Scripts/ja_same_keys.txt, "table key" per line
 WHITELIST = set()
+_SAME = os.path.join(ROOT, 'Scripts', 'ja_same_keys.txt')
+if os.path.isfile(_SAME):
+    for _l in open(_SAME, encoding='utf-8'):
+        _l = _l.strip()
+        if _l and not _l.startswith('#'):
+            WHITELIST.add(tuple(_l.split(' ', 1)))
 
 
 def read(path):
@@ -40,7 +46,7 @@ def copied(table):
     keys = []
     for k, v in zh.items():
         j = ja.get(k)
-        if j is None or k in WHITELIST:
+        if j is None or (table, k) in WHITELIST:
             continue
         if j == v and HAN.search(v) and not KANA.search(v):
             keys.append(k)

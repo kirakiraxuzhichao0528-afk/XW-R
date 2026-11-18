@@ -63,7 +63,7 @@ UI.Person.Mother,母
 UI.Person.Tags,人物特性
 UI.Person.TagsLater,{N}年後（12歳）に定まる：成長・性格・得意分野・人物特性
 UI.Person.TagCorner.Origin,出
-UI.Person.TagCorner.Random,随
+UI.Person.TagCorner.Random,乱
 UI.Person.TagCorner.Acquired,後
 UI.Person.TagKind.Origin,出自の特性
 UI.Person.TagKind.Random,ランダム特性

@@ -91,7 +91,7 @@ SignatureSkills.Skill.200027.Target,範囲内の味方全員
 SignatureSkills.Skill.200027.Chance,—
 SignatureSkills.Skill.200027.Effect,展開から 3 ラウンド、範囲内の味方の敏捷 +4.1、毎ラウンドそれぞれ 70% で通常攻撃を 2 回できる
 SignatureSkills.Skill.200027.Scaling,知力
-SignatureSkills.Skill.200254.Name,劫火燎原野
+SignatureSkills.Skill.200254.Name,劫火燎原の野
 SignatureSkills.Skill.200254.Target,範囲内の敵全員
 SignatureSkills.Skill.200254.Chance,—
 SignatureSkills.Skill.200254.Effect,敵が毎ラウンド初めて継続ダメージを受けたとき、自身が 50% でその敵に策略攻撃 140%（外れてもそのラウンドは使用済み）。展開の第 3 ラウンドから、敵に継続ダメージが付くとその場でもう一度精算する
@@ -156,7 +156,7 @@ SignatureSkills.Skill.200991.Target,自身 · 範囲内の敵全員
 SignatureSkills.Skill.200991.Chance,—
 SignatureSkills.Skill.200991.Effect,展開から 4 ラウンド、自身がダメージを受けたとき 60% で取り戻し（回復率 100%）、取り戻したらさらに知力、耐久それぞれ +1.5、解除まで重なる。5 ラウンド目から毎ラウンドの自身の行動時 60% で、範囲内の自身より知力が低い敵全員に策略攻撃 140%
 SignatureSkills.Skill.200991.Scaling,知力
-SignatureSkills.Skill.200002.Name,百厄降世
+SignatureSkills.Skill.200002.Name,百厄降臨
 SignatureSkills.Skill.200002.Target,敵単体
 SignatureSkills.Skill.200002.Chance,必発
 SignatureSkills.Skill.200002.Effect,敵一人を 9 種の弱体のいずれかに無作為にかける：出血 · 呪い · 燃焼 · 気絶 · 沈黙 · 混乱 · 武装解除 · 挑発 · 回復封じ、2 ラウンド。3 回行い、対象と効果はそれぞれ独立

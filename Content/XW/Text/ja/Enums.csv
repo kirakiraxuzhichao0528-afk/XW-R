@@ -56,7 +56,7 @@ Enum.EAppearanceSlot.Spear,槍
 Enum.EAppearanceSlot.Staff,杖
 Enum.EAppearanceSlot.SubItem,副手の品
 Enum.EAppearanceSlot.Sword,剣
-Enum.EAppearanceSlot.Wand,短杖
+Enum.EAppearanceSlot.Wand,ワンド
 Enum.EAppeasementTier.Common,並
 Enum.EAppeasementTier.Default,不明な品級
 Enum.EAppeasementTier.Fine,良品
@@ -237,7 +237,7 @@ Enum.EMemorialForm.Memo,上表
 Enum.EMemorialForm.Confession,待罪
 Enum.ECommandVerb.Rescript,御裁可
 Enum.ECommandVerb.ReadInner,心の声を読む
-Enum.ECommandVerb.DelegateRescript,代批
+Enum.ECommandVerb.DelegateRescript,代理裁可
 Enum.ECommandVerb.AppointOffice,側近・監察官の任命
 Enum.ECommandVerb.EnactPolicy,国策の制定
 Enum.ECommandVerb.RevokePolicy,国策の撤廃
@@ -514,7 +514,7 @@ Enum.EOpinionSource.TookOurCities,こちらの都市を奪った
 Enum.EOpinionSource.TradeRoutes,交易路
 Enum.EOpinionSource.TradedWithUs,こちらと取引した
 Enum.EOpinionSource.WarOnOthers,他国への宣戦
-Opinion.Goodwill,恩
+Opinion.Goodwill,好意
 Opinion.Grievance,怨み
 Enum.EOpinionSource.WarOnUs,こちらに宣戦した
 Enum.EPersonJobKind.Expedition,出征
@@ -821,7 +821,7 @@ Enum.ERegimeMethodResult.WrongRegime,ほかの体制専用
 Enum.ERegimeMethodResult.WrongGod,ほかの神を信じる文明専用
 Enum.ERegimeMethodResult.EraNotReached,世界がまだその時代に入っていない
 Enum.ERegimeMethodResult.Chosen,この時代のこの組はもう選んだ（次の時代になれば替えられる）
-Enum.EMethodKind.Policy,方略
+Enum.EMethodKind.Policy,方策
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
 Enum.EImproveResult.Busy,この人は別の用務の最中だ
 Enum.EImproveResult.TileBeingWorked,この土地はもう誰かが手がけている
@@ -980,4 +980,4 @@ Enum.EWorldEventKind.AdamFreed,アダム救出
 Enum.EWorldEventKind.CityPacified,攻略した都市への令
 Enum.EWorldEventKind.DutyTakenOver,機関の引き継ぎ
 # C3 10b：开临世的动词
-Enum.ECommandVerb.CourtBegin,开临世
+Enum.ECommandVerb.CourtBegin,臨世を開く

@@ -16,7 +16,7 @@ Look.NightDark,夜 · 暗い
 
 
 MainMenu.Continue,続きから
-MainMenu.ContinueHint,{Name} · 第 {Turn} 年 · {Time}
+MainMenu.ContinueHint,{Name} · 第{Turn}年 · {Time}
 MainMenu.GameTitle,虚無之前
 MainMenu.Load,セーブをロード
 MainMenu.Loading,移動中……

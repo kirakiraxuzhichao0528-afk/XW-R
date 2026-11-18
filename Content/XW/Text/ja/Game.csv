@@ -16,7 +16,7 @@ Demo.Saved,保存しました：{Name}
 
 NoticeLog.Empty,布告はまだありません。
 NoticeLog.MissingText,（テキストが存在しません：{Id}）
-NoticeLog.TurnLabel,第 {Turn} 年
+NoticeLog.TurnLabel,第{Turn}年
 
 TileYield.Many,多
 
@@ -163,7 +163,7 @@ GameOver.NoEvents,記録された大きな出来事はない
 GameOver.Stay,マップに残る
 GameOver.TitleAwakening,アザトースの目覚め
 GameOver.TitleDemise,滅亡の結末
-GameOver.TurnLine,第 {Turn} 年
+GameOver.TurnLine,第{Turn}年
 GameOver.TurnLineFounded,第 {Founded} 年に「{City}」を築き、第 {Turn} 年まで
 Lens.Believers,{God}の信者 {Count}
 Lens.CityFaith,「{City}」{Faith}
@@ -184,7 +184,7 @@ Lens.Pillaged,（破壊済み。都市パネルで修復を予約できる）
 Lens.Resource,資源：{Name}
 Lens.TileReserved,このマスは建設中の建物か構築神跡のために取ってある
 Lens.Unrest,信仰の動揺中：{God}
-MapLabel.Building,{Item} · {Turns} 年
+MapLabel.Building,{Item} · {Turns}年
 MapLabel.Downed,瀕死 · 残り {Turns} 年
 MapLabel.NothingBuilding,建設中の項目なし
 NoticeLog.EmptyChronicle,この種の大きな出来事はまだない。
@@ -204,7 +204,7 @@ NoticeLog.TabNotice,布告
 NoticeLog.TabStory,物語
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
-TopBar.TurnEra,第 {Turn} 年 · {Era}
+TopBar.TurnEra,第{Turn}年 · {Era}
 # 体制変更（第 5 步 5b）
 Demo.RegimeSwapWhat,「{Name}」に替える
 Demo.RegimeSwapOk,替える

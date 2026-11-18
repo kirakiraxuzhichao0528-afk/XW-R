@@ -12,9 +12,9 @@ UI.Era.Stars,この時代の星 {N}個
 UI.Era.StarChart,星位図 ›
 UI.Era.Continue,続ける
 # 时代的一句（占位，C4 / W6 定稿）
-UI.Era.Flavor.Classical,城墙之外，第一次有人抬头看星。（占位）
-UI.Era.Flavor.Steam,蒸汽升起来，遮住了一半的天。（占位）
-UI.Era.Flavor.Gods,神不再只在天上。（占位）
+UI.Era.Flavor.Classical,城壁の外で、初めて人が星を見上げた。（仮）
+UI.Era.Flavor.Steam,蒸気が立ちのぼり、空の半分を覆い隠した。（仮）
+UI.Era.Flavor.Gods,神はもはや天にだけいるのではない。（仮）
 UI.Notice.Count,第{I} / {N}件
 UI.Notice.Close,閉じる
 UI.Story.Narrator,ナレーション

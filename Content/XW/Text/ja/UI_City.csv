@@ -235,7 +235,7 @@ UI.City.RecentHead,近年：{List}
 UI.City.RecentLine,第{N}年 {Text}
 UI.City.JumpChronicle,年代記 ›
 # 城防
-UI.City.BlockDefense,城防
+UI.City.BlockDefense,城の防備
 UI.City.NotSieged,包囲されていない
 UI.City.Sieged,包囲中 · 第{N}年から · 攻め手
 UI.City.Engaged,交戦中

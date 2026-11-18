@@ -47,7 +47,7 @@ UI.Board.Color.Line,内枠線
 UI.Board.Color.Line2,細線
 UI.Board.Color.Line3,表の罫線
 UI.Board.Color.RedTab,選択中
-UI.Board.Color.Cream,骨白
+UI.Board.Color.Cream,骨色
 UI.Board.Color.Text,本文
 UI.Board.Color.Dim,淡色文字
 UI.Board.Color.Red,朱
@@ -265,8 +265,8 @@ UI.Tutorial.Who,ヨグ＝ソトース
 UI.Tutorial.Next,次へ
 UI.Tutorial.GotIt,了解
 UI.Tutorial.StepOf,第{N} / {Total}ステップ
-UI.Tutorial.Placeholder,台词占位：犹格的口吻，循环做完后和剧情一起写（C4）。
-UI.Tutorial.PlaceholderShort,台词占位。
+UI.Tutorial.Placeholder,台詞は仮置き：ヨグの口調で、ループ完成後にシナリオと共に書く（C4）。
+UI.Tutorial.PlaceholderShort,台詞は仮置き。
 UI.Tutorial.Open,これが最初の臨世、1年目以前です。これから五年ごとに、あなたはここへ戻ってきます。
 UI.Tutorial.Uses,一度の臨世で、勅令は三件発布でき、謁見は二回行えます。一つ使うたびにここが一つ消え、尽きれば次の臨世を待つほかありません。
 UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室の小議に進めます。済んだら「臨世を終える」を押せば、この五年へ入ります。
@@ -338,7 +338,7 @@ UI.Board.Sec.Petition,祈願札（第3ステップ）
 UI.Board.Petition.Normal,通常
 UI.Board.Petition.Hot,ホバー（急）
 # C3 第 4 步：批阅文书（规格-04；功能字照第六节；4-1 甲：搁置小字改「暂不处理」）
-UI.Docs.Rack,印架
+UI.Docs.Rack,印の棚
 UI.Docs.Small.Act.Approve,奏章のとおり実行
 UI.Docs.Small.Act.Reject,実行しない
 UI.Docs.Small.Act.Shelve,いったん保留

@@ -47,7 +47,7 @@ UI.Diplo.ApproachAfraid,畏怖
 UI.Diplo.TagWar,交戦中
 UI.Diplo.TagTruce,停戦中
 UI.Diplo.TagAlly,同盟国
-UI.Diplo.TagVassal,附庸
+UI.Diplo.TagVassal,従属
 UI.Diplo.TagSuzerain,宗主
 UI.Diplo.TagDebt,負債あり
 UI.Diplo.TagPending,返答待ち {N}
@@ -153,7 +153,7 @@ UI.Diplo.TheirAllies,相手の同盟国
 UI.Diplo.SideA,一方の同盟国
 UI.Diplo.SideB,もう一方の同盟国
 UI.Diplo.AllyJoined,{Civ} · {Year}に同盟援軍として出兵
-UI.Diplo.AllyNotJoined,{Civ} · 未出兵
+UI.Diplo.AllyNotJoined,{Civ} · 未出陣
 UI.Diplo.VassalFollows,{Civ}は宗主に従い参戦
 UI.Diplo.Call,招集
 UI.Diplo.CallLine,{Civ}が招集 · {Year}
@@ -180,6 +180,6 @@ UI.Diplo.Term.Weariness,厭戦
 UI.Diplo.Term.Weariness.Tip,戦が長引くと、国の民は次第に絶望してゆく。
 UI.Diplo.Term.Score,戦果
 UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ優位をもたらしたか；和平の際はこれに応じて目標が果たされる。
-UI.Diplo.Term.Vassal,附庸
+UI.Diplo.Term.Vassal,従属
 UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国。
 UI.Diplo.WatchBattle,観戦 ›

@@ -40,7 +40,7 @@ UI.Tile.Home,地形の特色
 UI.Tile.HomeAll,自国の民はここでどんな建物でも建てられる
 UI.Tile.HomeSome,自国の民はここで他国には建てられない建物や改良を建てられる
 UI.Tile.Owner,帰属
-UI.Tile.People,所在人物
+UI.Tile.People,所在の人物
 UI.Tile.NotVisible,不明（視界外）
 UI.Tile.Dying,瀕死
 UI.Tile.Site,探索地点
