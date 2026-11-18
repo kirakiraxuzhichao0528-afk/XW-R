@@ -66,7 +66,6 @@ Demo.LoadFailed,读档失败：{Reason}
 Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
 Demo.Loaded,已读取存档
 Demo.ModelThinking,大模型思考中…
-Demo.ModelThinkingStart,大模型思考中…
 Demo.NextEvent,下一个事件（{Count}）
 Demo.NoIncomingDeal,这份提议已经不在了
 Demo.NoSelection,未选中人物

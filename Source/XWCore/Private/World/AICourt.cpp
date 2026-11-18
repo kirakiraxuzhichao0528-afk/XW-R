@@ -1899,30 +1899,6 @@ namespace
 	struct FCaseDrafterRegistrar { FCaseDrafterRegistrar() { XWCases::SetDrafter(&DraftCase); } } GCaseDrafter;
 }
 
-void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out)
-{
-	Out.Reset();
-	const FPerson* P = World.GetEntities().FindPerson(Actor);
-	if (!P) { return; }
-	if (!Decision.ToString().StartsWith(TEXT("King.")))
-	{
-		XWAIUtility::Score(World, Actor, Decision, Out);
-		return;
-	}
-	if (!P->Civilization.IsSet() || World.GetRulerOf(P->Civilization) != Actor) { return; }
-	XWAICourtImpl::FCourt C;
-	C.bAsPlayer = World.IsPlayerControlled(P->Civilization);
-	XWAICourtImpl::BuildCourt(World, P->Civilization, C);
-	if (!C.King.IsSet() || !C.Data) { return; }
-	XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
-	XWAICourtImpl::Court() = &C;
-	TArray<FAIScored> Pool;   // 挑组合要先有这一回合的敕令候选
-	if (Decision == XWAICourtImpl::BundleDecision) { XWAICourtImpl::BuildEdictPool(World, C, Pool); XWAICourtImpl::EdictPool() = &Pool; }
-	XWAIUtility::Score(World, Actor, Decision, Out);
-	XWAICourtImpl::EdictPool() = nullptr;
-	XWAICourtImpl::Court() = Before;
-}
-
 
 void AnswerBargainsAsPlayer(FXWWorld& World)
 {

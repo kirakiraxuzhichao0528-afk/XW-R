@@ -1607,10 +1607,7 @@ void FXWWorld::RunHeldRules(const FRuleSkip& Skip)
 	if (!bRuleAIPending) { return; }
 	bRuleAIPending = false;
 	XWRules::RunTurn(*this, Skip);
-	XWStoryEngine::ApplyModelAnswers(*this, Skip);   // 大模型答回来的剧情选择（A-3i）：先于新剧情生效
-	bModelPicksStories = Skip.bModelStories;   // 这回合开着大模型：新发生的剧情等它下回合选（A-3i）
-	XWStoryEngine::Resolve(*this, /*bTurnStart*/ true);   // 碎片剧情：补跑完规则那一刻结算（A-3f1）
-	bModelPicksStories = false;
+	XWStoryEngine::Resolve(*this, /*bTurnStart*/ true);   // 碎片剧情：补跑完规则那一刻结算（A-3f1；第 116 问甲起不再等大模型选）
 }
 
 void FXWWorld::AdvanceTurn()

@@ -305,47 +305,15 @@ namespace
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
 		const bool bPlayer = World.IsPlayerControlled(Record.Civ);
 		if (bPlayer) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
-		// 开着大模型（A-3i）：主角色有文明、本人还在，就等下回合由他本人选
-		const bool bModelCandidate = !bPlayer && World.bModelPicksStories && Record.Civ.IsSet() && Record.Roles.Num() > 0
-			&& World.GetEntities().FindPerson(Record.Roles[0].Person) != nullptr;
+		// 第 116 问甲：大模型不再挑决策，别国的剧情不再等大模型选（原 A-3i），一律当场照 AI 的走法
 		const FString Id = Record.Id;
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] Turn %d %s happened: %s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
 		if (bPlayer) { return; }
-		if (bModelCandidate)   // 只有一条路线（没有真的抉择）就不问
-		{
-			TArray<FStoryRoute> Routes;
-			ListRoutes(World, Story, Binding, 2, Routes);
-			if (Routes.Num() >= 2)
-			{
-				if (FStoryRecord* Added = FindMutable(World, Id)) { Added->bAwaitingModel = true; }
-				UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s waits for the model to choose (next turn)"), *Id);
-				return;
-			}
-		}
 		// 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
 		const TArray<int32> Choices = PlayAsAI(World, Story, Binding);
 		if (FStoryRecord* Added = FindMutable(World, Id)) { Added->Choices = Choices; }
-	}
-
-	/** 等大模型选的、而且是上回合或更早发生的（A-3i）：这一轮还没答上，替它选第一项 */
-	void AutoChooseModelOverdue(FXWWorld& World)
-	{
-		const int32 Turn = World.GetCurrentTurn();
-		for (int32 I = 0; I < World.StoryState.Records.Num(); ++I)
-		{
-			const FStoryRecord& Record = World.StoryState.Records[I];
-			if (!Record.bAwaitingModel || Record.Turn >= Turn) { continue; }
-			const FString Id = Record.Id;
-			World.StoryState.Records[I].bAwaitingModel = false;
-			if (const FStoryDef* Story = XWStory::FindStory(Id))
-			{
-				const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, World.StoryState.Records[I]));
-				if (FStoryRecord* Again = FindMutable(World, Id)) { Again->Choices = Choices; }
-			}
-			UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s: the model did not answer; first option chosen"), *Id);
-		}
 	}
 
 	/**
@@ -571,7 +539,6 @@ namespace
 void Resolve(FXWWorld& World, bool bTurnStart)
 {
 	if (!World.bStoryEngine) { return; }
-	if (bTurnStart) { AutoChooseModelOverdue(World); }   // A-3i：上回合等大模型的，这回合没答上
 	TArray<FCandidate> Candidates;   // 碎片的候选：最后由讲故事者挑（L8a）
 	if (bTurnStart && HasStoriesOn(TurnStart))
 	{
@@ -713,39 +680,7 @@ void ListRoutes(const FXWWorld& World, const FStoryDef& Story, const FStoryBindi
 	}
 }
 
-void GetAwaitingModel(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out)
-{
-	Out.Reset();
-	for (const FStoryRecord& R : World.StoryState.Records) { if (R.bAwaitingModel && R.Civ == Civ) { Out.Add(&R); } }
-}
-
-void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip)
-{
-	for (const TPair<FString, FRuleSkip::FStoryPick>& A : Skip.StoryPicks)   // 插入的先后：确定
-	{
-		const FString Id = A.Key;
-		FStoryRecord* Record = FindMutable(World, Id);
-		const FStoryDef* Story = XWStory::FindStory(Id);
-		if (!Record || !Story || !Record->bAwaitingModel) { continue; }
-		Record->bAwaitingModel = false;
-		const FStoryBinding Binding = MakeBinding(World, *Record);
-		TArray<int32> Choices;
-		const bool bOk = Walk(World, *Story, Binding, &A.Value.Path, Choices);   // 先干走一遍：局面变了走不通就替选第一项
-		if (bOk) { Walk(World, *Story, Binding, &A.Value.Path, Choices, &World); }   // 后果
-		else
-		{
-			Choices = PlayAsAI(World, *Story, Binding);
-			UE_LOG(LogTemp, Log, TEXT("[XW.Story] Route chosen by the model for %s no longer works; first option chosen"), *Id);
-		}
-		if (FStoryRecord* Again = FindMutable(World, Id))
-		{
-			Again->Choices = Choices;
-			Again->bByModel = bOk;
-			Again->ModelReason = bOk ? A.Value.Reason : FString();
-		}
-		if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] Model choices for %s: %d (%s)"), *Id, Choices.Num(), *A.Value.Reason); }
-	}
-}
+// 第 116 问甲：大模型不再挑决策——GetAwaitingModel、ApplyModelAnswers（别国剧情等大模型选、答回来生效）删了
 
 FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record)
 {
@@ -786,8 +721,8 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 		TArray<FString> Choices;
 		for (int32 C : R.Choices) { Choices.Add(FString::FromInt(C)); }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(R.Civ);
-		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("(waiting for the player)")) : R.bAwaitingModel ? FString(TEXT("(waiting for the model)"))
-			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" -> ")) : TEXT("(no choice)"), R.bByPlayer ? TEXT(" (player)") : R.bByModel ? TEXT(" (model)") : TEXT(""));
+		const FString Chosen = R.bAwaitingPlayer ? FString(TEXT("(waiting for the player)"))
+			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" -> ")) : TEXT("(no choice)"), R.bByPlayer ? TEXT(" (player)") : TEXT(""));
 		OutLines.Add(FString::Printf(TEXT("  turn %d %s%s | %s | chose %s | %s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT(" (%s)"), *Civ->Name) : TEXT(""),
 			Roles.Num() > 0 ? *FString::Join(Roles, TEXT(", ")) : TEXT("no roles"), *Chosen, *R.Summary));
 	}

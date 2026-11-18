@@ -21,8 +21,6 @@
 #include "World/EquipmentTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
-#include "LLM/XWModelDesk.h"
-#include "LLM/XWLLMClient.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
 #include "MapGen/MapGenBatchStats.h"
@@ -153,13 +151,10 @@ void GenerateCharacters(const TArray<FString>& Args)
 // ⭐⭐ XW.Sim.Run —— 无头跑一局真开局
 // ---------------------------------------------------------------------------
 
-/** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，经大模型调度（g2 里谁都不管）再补跑规则；读数应和不开时完全一样 */
-/** 长跑的最后 N 回合开着大模型真问（g5c 验证用；每回合当场等回复）。平常是 0，长跑只走规则 */
-TAutoConsoleVariable<int32> CVarSimLLMTurns(TEXT("XW.Sim.LLMTurns"), 0,
-	TEXT("> 0: the last this many turns of XW.Sim.Run ask the model for real (waiting for replies each turn); summarized in the \"Rule AI ... model\" lines; call log in Saved/XW/LLMLogs/sim_*.llm.jsonl"));
-
+/** 长跑走「先停、再补」那条路（AI 第 g2 步验证用）：回合开始停在规则之前，再当场补跑规则；读数应和不开时完全一样 */
+// 第 116 问甲：大模型不再挑决策，长跑最后几回合真问大模型的 XW.Sim.LLMTurns（g5c）删了
 TAutoConsoleVariable<int32> CVarSimHoldRules(TEXT("XW.Sim.HoldRules"), 0,
-	TEXT("1 = XW.Sim.Run holds before the rule AI each turn and catches up after the model schedule (g2 check; no requests are sent)"));
+	TEXT("1 = XW.Sim.Run holds before the rule AI each turn and catches up right away (g2 check; the readings must match a run without it)"));
 
 TAutoConsoleVariable<int32> CVarSimPersonalityProbe(TEXT("XW.Sim.PersonalityProbe"), 0,
 	TEXT("After XW.Sim.Run, print the personality (type, stack, eight scores, persona text for the model) of the first N living people; no requests are sent"));
@@ -185,7 +180,7 @@ TAutoConsoleVariable<FString> CVarSimSaveTag(TEXT("XW.Sim.SaveTag"), TEXT("sim")
 	TEXT("File name prefix of the XW.Sim.SaveAt snapshots"));
 
 TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
-	TEXT("XW.Sim.Run does not ask the model but replays this log (*.replay.jsonl written by an XW.Sim.LLMTurns run), then compares with the command log next to it (AI g7)"));
+	TEXT("XW.Sim.Run replays this log (*.replay.jsonl, with the command log *.jsonl next to it) holding the rule AI each turn, then compares the command logs one by one (AI g7)"));
 
 TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print the civilizations known to the first civilization that met another, then its opinion, intel, pacts, recent events and diplomatic orders toward the first of them, read from the rule layer ([XW.Diplo], E-4c diagnostics)"));
@@ -295,20 +290,10 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 	const bool bAutopilot = bFresh && CVarSimAutopilot.GetValueOnGameThread() != 0 && XWAutopilot::Begin(World);   // 主角托管长跑（第一版落地 L8c5b）：建首都、生亚当之子，之后每回合替玩家走一遍
 
 	// --- ⭐ 跑回合 ---
-	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
+	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。第 116 问甲：大模型不再挑决策，长跑不再真问（XW.Sim.LLMTurns 删了）
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
-	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
-	FXWModelDesk ModelDesk;   // 决策框架的大模型调度（L8b-2）
 	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
-	// 重放（g7）：真问的那局把每回合交给规则的那份写进回放日志、指令全写进指令日志；XW.Sim.Replay 照回放日志离线重跑
-	FString RecordBase;   // 不带扩展名
-	if (LLMTurns > 0)
-	{
-		RecordBase = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
-		const FString ModelLogPath = RecordBase + TEXT(".llm.jsonl");
-		ModelDesk.SetLogPath(ModelLogPath);
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] The last %d turns ask the model for real (g5c), call log %s, replay log %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
-	}
+	// 重放（g7）：XW.Sim.Replay 照回放日志（正式游戏每局都写）离线重跑
 	const FString ReplayPath = CVarSimReplay.GetValueOnGameThread();
 	TMap<int32, FString> ReplaySkips;
 	if (!ReplayPath.IsEmpty())
@@ -324,16 +309,14 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replaying from the log (g7): %d turns recorded (%s)"), ReplaySkips.Num(), *ReplayPath);
 	}
-	FString ReplayRecord;
 	int32 TotalBorn = 0;
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
 	{
 		const int32 Before = World.GetEntities().GetPersonCount();
-		const bool bAsk = ReplayPath.IsEmpty() && Turn >= Turns - LLMTurns;
-		World.bHoldRuleAI = bHoldRules || bAsk || !ReplayPath.IsEmpty();
+		World.bHoldRuleAI = bHoldRules || !ReplayPath.IsEmpty();
 		if (bAutopilot) { XWAutopilot::RunTurn(World); }
 		World.AdvanceTurn();
-		if (World.bRuleAIPending && !ReplayPath.IsEmpty())   // 重放：答案从回放日志读，不问大模型
+		if (World.bRuleAIPending && !ReplayPath.IsEmpty())   // 重放：交给规则的那份从回放日志读
 		{
 			FRuleSkip Skip;
 			int32 LineTurn = 0;
@@ -343,16 +326,8 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		}
 		else if (World.bRuleAIPending)
 		{
-			FRuleSkip Full;   // 「先停再补」不问时是空的：长跑不变
-			if (bAsk)
-			{
-				ModelDesk.WaitBlocking(XWLLM::GetConfig().WaitBudgetSeconds);   // 上回合末提前问的（L8b-2）
-				ModelDesk.Fill(Full, World.GetCurrentTurn());
-				ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Full) + TEXT("\n");
-			}
-			World.RunHeldRules(Full);
+			World.RunHeldRules(FRuleSkip());   // 「先停再补」：空的一份，长跑不变
 		}
-		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.AskAhead(World); ModelDesk.WriteMemorials(World); }   // 下一回合要真问：提前问（L8b-2）；托管长跑的犹格文明有奏章，交模型改写（L8b-4）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
 		SaveSnapshotIfDue(World, Config);   // 数值统一调 T1
@@ -650,14 +625,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			for (const FString& Line : GazeLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Gaze] %s"), *Line); }
 		}
 
-		// 重放（g7）：真问的那局写下回放日志和指令日志；照回放日志重跑的那局和旁边的指令日志逐条比对
-		if (!RecordBase.IsEmpty())
-		{
-			FString CommandLines;
-			for (const FCommandLogEntry& E : World.CommandLog) { CommandLines += XWCommand::LogEntryToJson(E) + TEXT("\n"); }
-			FFileHelper::SaveStringToFile(ReplayRecord, *(RecordBase + TEXT(".replay.jsonl")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-			FFileHelper::SaveStringToFile(CommandLines, *(RecordBase + TEXT(".jsonl")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-		}
+		// 重放（g7）：照回放日志重跑的那局和旁边的指令日志逐条比对（第 116 问甲删了 XW.Sim.LLMTurns 那局写回放日志、指令日志）
 		if (!ReplayPath.IsEmpty())
 		{
 			FString Expected = ReplayPath;
@@ -1119,9 +1087,9 @@ static void StepTurns(const TArray<FString>& Args)
 		return;
 	}
 
-	Mode->StepTurns(Turns);   // 开着大模型时等每回合的回复回来再走下一回合（g5c）
+	Mode->StepTurns(Turns);
 
-	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] Queued %d turns (with the model on, each turn waits for replies), now turn %d"),
+	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] Queued %d turns, now turn %d"),
 		Turns, Mode->GetCurrentTurn());
 }
 
@@ -1319,7 +1287,7 @@ static void ReplayFromSave(const TArray<FString>& Args)
 
 static FAutoConsoleCommand GXWReplay(
 	TEXT("XW.Replay"),
-	TEXT("Replays from a save (AI g7): loads it, takes model answers and player orders from the log, stops at the end and compares commands. Usage: XW.Replay <save name>"),
+	TEXT("Replays from a save (AI g7): loads it, takes player orders from the log, stops at the end and compares commands. Usage: XW.Replay <save name>"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ReplayFromSave));
 
 static FAutoConsoleCommand GXWStepTurns(

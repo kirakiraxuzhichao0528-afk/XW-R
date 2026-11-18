@@ -17,7 +17,7 @@
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
  * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
- * | `XW.LLM.Use`、`XW.LLM.Last [n]`、`XW.LLM.Reask` | 玩家设置（地址）；最近一次请求的提示与回答；作废提前问的重问（L8b-8） |
+ * | `XW.LLM.Use`、`XW.LLM.Last [n]` | 玩家设置（地址）；最近一次请求的提示与回答（L8b-8；第 116 问甲删了重问 `XW.LLM.Reask`：大模型不再挑决策，没有提前问的了） |
  */
 namespace
 {
@@ -71,15 +71,6 @@ namespace
 		TArray<FString> Lines;
 		Text.ParseIntoArrayLines(Lines, /*bCullEmpty*/ false);
 		for (const FString& Line : Lines) { XW_LLM_LOG(TEXT("%s"), *Line); }
-	}
-
-	/** 作废这回合提前问的，按现在的局面重问（L8b-8） */
-	void Reask(const TArray<FString>&)
-	{
-		AXWDemoGameMode* Mode = FindMode();
-		if (!Mode) { XW_LLM_LOG(TEXT("Not in a game")); return; }
-		Mode->ReaskModel();
-		XW_LLM_LOG(TEXT("Asked again | in flight %d, queued %d"), XWLLM::NumInFlight(), XWLLM::NumQueued());
 	}
 
 	void On(const TArray<FString>& Args)
@@ -141,6 +132,4 @@ namespace
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Use));
 	FAutoConsoleCommand GXWLLMLast(TEXT("XW.LLM.Last"), TEXT("Prints the prompt and answer of a recent request (0 = latest; the last 20 are kept). Usage: XW.LLM.Last [n]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Last));
-	FAutoConsoleCommand GXWLLMReask(TEXT("XW.LLM.Reask"), TEXT("Drops this turn's early answers and asks again from the current state"),
-		FConsoleCommandWithArgsDelegate::CreateStatic(&Reask));
 }

@@ -18,8 +18,8 @@ struct FStoryDef;
  * 这个触发点上还没发生过的剧情一段段试——选角（触发来的直接绑，「挑」的用剧情自己的随机流抽一个，「剧情.<Id>.<角色>」从记录里接人），
  * 角色和整段的条件都满足就发生。剧情都是唯一的：每段一局只发生一次，全世界算。
  * 三层（第一版落地 L8a）：主干、提示、结局满足就发生；碎片先收成候选，最后由讲故事者按张力与节奏曲线每个文明挑一段（`PickFragments`）。
- * 谁来选：主角色是犹格文明（玩家）的等玩家选；这回合开着大模型（`FXWWorld::bModelPicksStories`）、路线有两条以上的等大模型选
- * （下回合由主角色本人答，A-3i）；其余由 AI 当场选，每次抉择选第一个能看到的选项。发生了就记一条，全留，进存档
+ * 谁来选：主角色是犹格文明（玩家）的等玩家选；其余由 AI 当场选，每次抉择选第一个能看到的选项（第 116 问甲：不再等大模型选）。
+ * 发生了就记一条，全留，进存档
  */
 
 /** 一段剧情里一个角色是谁（当场快照） */
@@ -60,16 +60,12 @@ struct FStoryRecord
 	FCivilizationHandle TriggerOtherCiv;
 	/** 还在等玩家选（主角色的文明由玩家操控时；A-3f2）。等的时候 `Choices` 是空的 */
 	bool bAwaitingPlayer = false;
-	/** 还在等大模型选（A-3i）：下回合由主角色本人答；那回合结算时还没答就替选第一项。等的时候 `Choices` 是空的 */
-	bool bAwaitingModel = false;
 	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；条件里的 `World.TriggerId` / `World.TriggerCount`，L8a） */
 	FName TriggerId;
 	int32 TriggerCount = 0;
 	/** 碎片的张力（发生时从剧情表抄下来：剧情表改了，最近几回合的张力也不变；L8a） */
 	int32 Tension = 0;
-	/** 是大模型选的（A-3i），`ModelReason` 是它给的理由 */
-	bool bByModel = false;
-	FString ModelReason;
+	// 第 116 问甲：大模型不再挑决策，等大模型选 bAwaitingModel、大模型选的 bByModel 与理由 ModelReason 删了（存档 206）
 
 	const FStoryRoleRecord* FindRole(const FString& Role) const { return Roles.FindByPredicate([&Role](const FStoryRoleRecord& R) { return R.Role == Role; }); }
 
@@ -77,7 +73,6 @@ struct FStoryRecord
 	{
 		Ar << R.Id << R.Turn << R.Civ << R.CivName << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
 		Ar << R.TriggerCity << R.TriggerCiv << R.TriggerOtherCiv;
-		Ar << R.bAwaitingModel << R.bByModel << R.ModelReason;   // A-3i（存档 76）
 		Ar << R.TriggerId << R.TriggerCount << R.Tension;   // 第一版落地 L8a
 		return Ar;
 	}
@@ -207,7 +202,7 @@ enum class EStoryChoiceResult : uint8
 
 XWCORE_API const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result);
 
-/** 一段剧情从头走到尾的一条路线（A-3i：给大模型的候选） */
+/** 一段剧情从头走到尾的一条路线（A-3i 起；现在托管长跑挑剧情路线用） */
 struct FStoryRoute
 {
 	/** 每次抉择选那一页的第几个选项（从 1 数） */
@@ -215,8 +210,6 @@ struct FStoryRoute
 	/** 选项原文（人名照现在的填），用「 → 」连 */
 	FString Text;
 };
-
-struct FRuleSkip;
 
 namespace XWStoryEngine
 {
@@ -254,19 +247,10 @@ namespace XWStoryEngine
 	XWCORE_API void AutoChooseAwaiting(FXWWorld& World);
 
 	/**
-	 * 沿跳页列出这段剧情能走的路线（A-3i）：每次抉择只看现在能看到的选项，按表里的先后深搜，最多 Max 条。
+	 * 沿跳页列出这段剧情能走的路线（A-3i；托管长跑 `XWAutopilot` 用）：每次抉择只看现在能看到的选项，按表里的先后深搜，最多 Max 条。
 	 * 没有抉择的剧情返回一条空路线
 	 */
 	XWCORE_API void ListRoutes(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, int32 Max, TArray<FStoryRoute>& Out);
-
-	/** 这个文明在等大模型选的剧情（按发生的先后；A-3i） */
-	XWCORE_API void GetAwaitingModel(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out);
-
-	/**
-	 * 大模型答回来的剧情选择（`FRuleSkip::StoryPicks`，决策框架问的）生效（A-3i）：补跑规则时、结算新剧情之前调。
-	 * 路线走不通（局面变了）就替选第一项；记录标「大模型选的」、存理由
-	 */
-	XWCORE_API void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip);
 
 	/** 这段选了什么，换回选项原文（人名照现在的填），用「 → 」连；没有抉择返回空（日志「剧情」页签用，A-3f3） */
 	XWCORE_API FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record);

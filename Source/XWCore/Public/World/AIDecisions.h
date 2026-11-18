@@ -55,11 +55,6 @@ namespace XWAIDecisions
 	/** 主角托管长跑（L8c5b）：这回合玩家这边开出的讨价还价条件（待答复的）照 `King.Bargain` 答 */
 	XWCORE_API void AnswerBargainsAsPlayer(FXWWorld& World);
 
-	/**
-	 * 预看一个决策点的候选（第一版落地 L8b-2：大模型调度提前问用）：王的决策点（`King.*`）先建朝廷再收；别的（个人目标）直接收。
-	 * 不改世界、不记录；`Out` 按档与权排好
-	 */
-	XWCORE_API void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out);
 	/** From 对 To 的外交态度（没定过 = 中立） */
 	XWCORE_API EAIApproach GetApproach(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
 

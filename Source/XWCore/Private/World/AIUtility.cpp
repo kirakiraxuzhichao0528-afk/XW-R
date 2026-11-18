@@ -50,8 +50,7 @@ FArchive& operator<<(FArchive& Ar, FAIRecordEntry& E)
 
 FArchive& operator<<(FArchive& Ar, FAIRecord& R)
 {
-	Ar << R.Turn << R.Decision << R.Top << R.Chosen;
-	Ar << R.bModel;   // 第一版落地 L8b-2 —— SaveStateVersion 163 → 164
+	Ar << R.Turn << R.Decision << R.Top << R.Chosen;   // 第 116 问甲删了是不是大模型挑的 bModel —— SaveStateVersion 205 → 206
 	return Ar;
 }
 
@@ -79,7 +78,6 @@ namespace
 		EAICadence Cadence = EAICadence::Turn;
 		int32 Every = 1;
 		bool bSocial = false;
-		bool bAskModel = false;
 		/** 考量连乘加补偿（IAUS，L9c 相遇与打仗）：每项按 v + (1 − v) × (1 − 1/n) × v 抬，n 项连乘不再一项小就整体归零 */
 		bool bCompensate = false;
 	};
@@ -139,7 +137,7 @@ namespace
 	void LoadOptions(FTables& Out, TArray<FString>& OutErrors)
 	{
 		FXWCsvTable T;
-		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers"), TEXT("Cadence"), TEXT("Social"), TEXT("AskModel") }, T, OutErrors)) { return; }
+		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers"), TEXT("Cadence"), TEXT("Social") }, T, OutErrors)) { return; }   // 第 116 问甲：AskModel 一列删了
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FOptionDef D;
@@ -162,7 +160,6 @@ namespace
 			if (Cadence.Split(TEXT(":"), &Cadence, &Count)) { D.Every = FMath::Max(1, FCString::Atoi(*Count)); }
 			if (!XWData::FindEnumByName(Cadence, &GetAICadenceId, D.Cadence)) { OutErrors.Add(T.Where(Row, TEXT("Cadence")) + TEXT(" must be Turn / Every:N / Year / Event")); continue; }
 			D.bSocial = T.Get(Row, T.FindColumn(TEXT("Social"))) == TEXT("Yes");
-			D.bAskModel = T.Get(Row, T.FindColumn(TEXT("AskModel"))) == TEXT("Yes");
 			D.bCompensate = T.Get(Row, T.FindColumn(TEXT("Compensate"))) == TEXT("Yes");   // 可选列
 			TArray<FOptionDef>& List = Out.Decisions.FindOrAdd(D.Decision);
 			if (List.ContainsByPredicate([&D](const FOptionDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Option")) + TEXT(" duplicate: ") + D.Id.ToString()); continue; }
@@ -411,20 +408,7 @@ bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAISco
 	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord, true);
 }
 
-namespace { FAIModelPicker& ModelPicker() { static FAIModelPicker P = nullptr; return P; } }
-
-void SetModelPicker(FAIModelPicker Picker) { ModelPicker() = Picker; }
-
-bool IsAskModel(FName Decision)
-{
-	const TArray<FOptionDef>* Options = Get().Decisions.Find(Decision);
-	return Options && Options->ContainsByPredicate([](const FOptionDef& D) { return D.bAskModel; });
-}
-
-FString CandidateKey(const FAICandidate& C)
-{
-	return FString::Printf(TEXT("%s|%d.%d.%d|%s|%d"), *C.Option.ToString(), (int32)C.Target.Kind, C.Target.Index, C.Target.Generation, *C.Id.ToString(), C.Tile);
-}
+// 第 116 问甲：大模型不再挑决策——SetModelPicker、IsAskModel、CandidateKey（大模型的答案对回候选用的键）删了
 
 bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord, bool bBestOnly)
 {
@@ -438,9 +422,7 @@ bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunc
 		All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
 	}
 	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
-	int32 PickedIndex = ModelPicker() && IsAskModel(Decision) ? ModelPicker()(World, Actor, Decision, All) : INDEX_NONE;   // 大模型挑过的先照它（L8b-2）
-	const bool bModel = All.IsValidIndex(PickedIndex);
-	if (!bModel) { PickedIndex = bBestOnly ? All.IndexOfByPredicate([](const FAIScored& S) { return S.Weight > 0.0f; }) : DualUtility(All, Stream); }   // All 已按档、权从高到低排好
+	const int32 PickedIndex = bBestOnly ? All.IndexOfByPredicate([](const FAIScored& S) { return S.Weight > 0.0f; }) : DualUtility(All, Stream);   // All 已按档、权从高到低排好
 	const bool bOk = PickedIndex != INDEX_NONE;
 	if (bOk) { Out = All[PickedIndex]; }
 	const FPerson* P = World.GetEntities().FindPerson(Actor);
@@ -450,8 +432,6 @@ bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunc
 	FAIRecord R;
 	R.Turn = World.GetCurrentTurn();
 	R.Decision = Decision;
-	R.bModel = bModel;
-	if (bModel) { XWDiag::Count(TEXT("AIDecisionModel"), Decision, P && P->Civilization.IsSet() ? P->Civilization.Index : INDEX_NONE); }
 	for (const FAIScored& S : All)   // All 已按档、权排好：前 3 名
 	{
 		if (R.Top.Num() >= 3) { break; }
@@ -473,7 +453,7 @@ void Describe(const FXWWorld& World, FPersonHandle Person, FName Decision, TArra
 	for (const FAIRecord& R : *List)
 	{
 		if (!Decision.IsNone() && R.Decision != Decision) { continue; }
-		OutLines.Add(FString::Printf(TEXT("turn %d %s%s:"), R.Turn, *R.Decision.ToString(), R.bModel ? TEXT(" (model)") : TEXT("")));
+		OutLines.Add(FString::Printf(TEXT("turn %d %s:"), R.Turn, *R.Decision.ToString()));
 		for (int32 I = 0; I < R.Top.Num(); ++I)
 		{
 			const FAIRecordEntry& E = R.Top[I];

@@ -84,7 +84,6 @@ Demo.LeaveHere,このマスから都市を出る
 Demo.LeaveNeedsCity,まず都市パネルでその人がいる都市を選ぶ
 Demo.LeftCity,{Name}：都市を出た
 Demo.ModelThinking,モデル思考中…
-Demo.ModelThinkingStart,モデル思考中…
 Demo.NextEvent,次のイベント（{Count}）
 Demo.NoIncomingDeal,この提案はもう取り下げられている
 Demo.NoSelection,誰も選択していない

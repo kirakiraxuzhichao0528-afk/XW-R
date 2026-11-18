@@ -102,9 +102,6 @@ Threshold,ConfidencePeer,15,普通人：晋升信心——朋友、挚友、战�
 Threshold,ConfidenceRise,20,普通人：晋升信心——个人目标「往上爬」+ 这么多
 Threshold,ConfidenceFaith,10,普通人：晋升信心——个人目标「敬神」+ 这么多
 Threshold,CherishedStayDistance,3,交战：在乎的人（好感到心气的「在乎」线）倒在这么多格以内，这一场不撤（L8c7-1，L7b 待审 h28）
-Threshold,ModelPeoplePerAsk,4,大模型（L8b-2）：个人目标一个请求问几个人（本地模型）
-Threshold,ModelCandidatesShown,5,大模型（第一版落地 L8b-2）：每个决策点给它看按档与权排好的前几个候选
-Threshold,ModelRecentShown,8,大模型（L8b-7）：给王的「最近和你有关的变化」列几件最近发生的事（新的在前）
 Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探索神迹（在探的差事也算）
 Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
 Threshold,TrialMinSuccessRate,0.5,普通人：估计打赢神迹守卫的几率（按派出的队伍算，全队神性 ÷（全队神性 + 守卫的血），2.0 落地 B2-6）到这么多才派
@@ -128,7 +125,6 @@ Threshold,ExpeditionMaxTurns,15,普通人：从派出起这么多回合还没打
 Threshold,ExpeditionGatherDistance,4,普通人：出征的人走到离目标这么多格内停下集合，人到齐（或等满「工作最多等」）再压上去打
 Threshold,NestClearCityDistance,4,普通人：巢母离本国最近的城这么多格以内就出征清巢（晋升补给，L8c6-5；远处的巢仍看 ExpeditionHuntNestMothers）
 Threshold,ExpeditionHuntNestMothers,0,普通人：1 = 出征也去打见过的巢母、古冢守墓者；0 = 只迎击城边的怪（用户 2026-10-05 定甲：凡人远征死得太多，先关）
-Threshold,MaxStoryRoutes,6,大模型（玩家介入 A-3i）：问剧情选哪条路线时最多列几条（沿跳页展开的每次抉择的组合，按表里的先后）；只有一条路线的剧情不问，当场选
 Threshold,KeepRatio,0.5,决策框架（第一版落地 L8c3）：双效用挑法里，权低于同档最好那个的这么多倍就不进抽签（Dill：去掉远不如最好的，免得挑出蠢选项）
 Threshold,InertiaBonus,1.3,决策框架：正在做的那一项权乘这个（惯性，防来回切；文明 5 大战略现任 +50 的意思）
 Threshold,TendencyFactorSpan,0.25,决策框架：倾向换成乘数的幅度：1 + (倾向 ÷ 100 − 0.5) × 2 × 它，0.25 → 0.75 ~ 1.25（C2-03）

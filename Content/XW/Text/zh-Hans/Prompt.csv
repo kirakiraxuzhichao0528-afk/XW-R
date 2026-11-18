@@ -2,41 +2,14 @@
 # 给大模型的提示（第一版落地 L8b，用户定 4 丙：日文版也用中文提示、要求模型用日文答，所以只有这一份中文）。键 Prompt.<用处>.<名字>；占位符 {名字} 由程序填
 Prompt.Desk.ListSep,、
 Prompt.Desk.System,你在回合制策略游戏《虚无之前》里扮演一个人物，替他做决定。世界里神真实存在；理性之树结出文明，王靠奏章知道下面的事，下敕令让人去办；人人有自己的恩怨、爱憎与私心。只按这个人的人设、身份和看得到的局面挑，不要替别人想；每一题只能从给出的编号里挑。
-Prompt.Desk.KingRole,你是一国的王。下面几题是你今年要拿的主意，每一题列出了规则算好的几种做法（档越高越紧急，权越高越合规则的心意，考量是各项的分）；你可以照着挑，也可以按你的性格挑别的。
-Prompt.Desk.GoalRole,下面是几个人，每人一题：他这几年最想要的是什么（个人目标）。按他的性格、恩怨、身份挑一个。
 Prompt.Desk.Persona,【{Name}】{Civ}的人。{Personality} 明显偏高的倾向：{High}；明显偏低的：{Low}。
-Prompt.Desk.KingState,现在是第 {Turn} 年，国库 {Gold} 金币。
-Prompt.Desk.Recent,最近和你有关的变化：
-Prompt.Desk.RecentEvent,- 第 {Turn} 年，{Kind}：{Subject}{Other}
-Prompt.Desk.RecentOther,（对方 {Other}）
-Prompt.Desk.RecentOffer,- {Civ} 递来外交提议：给你 {Gives}；要你 {Wants}
-Prompt.Desk.RecentDemand,- {Civ} 向你索要：{Wants}
-Prompt.Desk.RecentCiv,- 与 {Civ}：{State}，你对它的看法 {Mine}
-Prompt.Desk.Question,【第 {Q} 题】{Decision}（{Picks}）。这一题的选项：
-Prompt.Desk.PicksOne,挑一个
-Prompt.Desk.PicksMany,按先后挑几个，不挑的就不做
-Prompt.Desk.Candidate,  选项 {N}：{Option} → {Target} {Label}（档 {Rank}，权 {Weight}；{Parts}）
-Prompt.Desk.Answer,用工具 pick 回答（或直接写成同样字段的 JSON）：thought 写这个人心里的一句话（不超过 40 字）；q1、q2……依次写第 1、2……题挑的选项编号的列表（第 1 题挑选项 2 就写 q1: [2]），每一题都要写。
 Prompt.Desk.Tool,回答每一题挑了这一题里的哪几个选项，和这个人心里的一句话
-Prompt.Desk.ToolQ,第 {Q} 题挑的选项编号（1 到 {Max}）
-Prompt.Desk.ToolThought,这个人心里的一句话（不超过 40 字）
-Prompt.Fix.Message,你上一次的回答不合格式：{Errors}。照工具的参数格式把整份回答重新写一次。
-Prompt.Fix.Sep,；
 Prompt.Fix.NotJson,没有写成一个 JSON 对象
 Prompt.Fix.Missing,缺了 {Field}
 Prompt.Fix.Type,{Field} 的写法不对（应该是 {A}）
 Prompt.Fix.Range,{Field} 里的 {A} 不在 {B} 到 {C} 之间
 Prompt.Fix.Count,{Field} 要写 {A} 到 {B} 项（- 表示不限）
 Prompt.Fix.Empty,{Field} 不能空着
-Prompt.Decision.King_Approach,对各国的态度（一国挑一个）
-Prompt.Decision.King_Research,下一步研究什么
-Prompt.Decision.King_Edict,今年下哪几道敕令
-Prompt.Decision.King_EdictBundle,今年主抓哪一组敕令（一组最多下 3 道，「办神谕」另外附带下）
-Prompt.Decision.King_Rescript,怎么批奏章（一本挑一个）
-Prompt.Decision.King_Oracle,接哪一条神谕
-Prompt.Decision.Person_Goal,这几年的个人目标
-Prompt.Decision.Errand_Method,手上这桩差事接下来怎么办
-Prompt.Desk.MethodRole,下面是几个正在替王办差事的人，每人一题：这桩差事走到这一步，接下来用哪种办法。按他的性格、本事、和王的关系、私心挑一个。
 Prompt.Memo.Role,你要替一个大臣把他递给王的奏章重写成他自己的口吻。规则已经定好了他说什么、瞒什么（说出口的话里的数照草稿，不许改成真的；心声里是他心里真实的想法）。说出口的话要像古代奏章、合他的身份与性格，不超过 120 字；心声是他心里的一两句，不超过 50 字，可以带他性格的毛病。
 Prompt.Memo.Regard,他心里对王：恩 {Grace}，畏 {Dread}，恨 {Hate}（0 ~ 100）。
 Prompt.Memo.Draft,草稿（规则写的）——说出口的话：{Said}\n心声：{Inner}\n这本奏章{Truthful}。
@@ -117,7 +90,3 @@ Prompt.Obs.Given,我给出
 Prompt.Obs.Received,给我的
 Prompt.Desk.AnswerIn.ja,玩家用的是日文版：工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用日语写；候选编号、决策点名照题目原样写。
 Prompt.Desk.AnswerIn.zh_Hans,工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用简体中文写；候选编号、决策点名照题目原样写。
-Prompt.Desk.StoryRole,下面是几个人，各自刚经历了一段事。每段事有几条走法（每条是这段事里每次抉择的选择，从头到尾连起来）。按他的性格、恩怨、处境，替他挑一条。
-Prompt.Desk.Story,第 {Q} 题 · 第 {Turn} 年发生的事：{Summary}\n{Pages}走法（挑一条）：
-Prompt.Desk.Route,{N}. {Text}
-Prompt.Desk.Colon,：

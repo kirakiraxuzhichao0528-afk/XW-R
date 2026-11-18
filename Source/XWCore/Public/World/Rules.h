@@ -64,25 +64,13 @@ struct FRuleStats
 	TArray<int32> ByVerb;
 };
 
-/** 大模型这回合给规则兜底的答案（不进存档；回放日志照它记，`XWReplay`） */
+/**
+ * 「先停再补」补跑规则时交给规则兜底的那一份（不进存档；回放日志一回合一行，`XWReplay`）。
+ * 第 116 问甲：大模型不再挑决策，原来的 Picks（决策点上挑的）、StoryPicks（别国剧情的抉择）、bModelStories 删了，现在是空的；
+ * 留着这个类型和停、补的流程（长跑「先停再补」、回放都靠它）
+ */
 struct FRuleSkip
 {
-	/** 这回合开着大模型（玩家介入 A-3i）：这一轮新发生的剧情等它下回合选。「先停再补」不问时为 false，长跑不变 */
-	bool bModelStories = false;
-
-	/** 大模型给别国剧情挑的路线（2026-10-29 并进决策框架）：剧情 Id → 每次抉择选第几项（从 1 数）与它的一句话 */
-	struct FStoryPick
-	{
-		TArray<int32> Path;
-		FString Reason;
-	};
-	TMap<FString, FStoryPick> StoryPicks;
-
-	/**
-	 * 大模型在决策框架的决策点上挑的（第一版落地 L8b-2）：键 = `XWRules::ModelPickKey`（人 + 决策点），值 = 候选键（`XWAIUtility::CandidateKey`）按先后。
-	 * 一个决策点一回合挑几次的（下敕令）按顺序一个一个用；用完了挑「不下了」（有的话）。对不上这回合候选的跳过；都对不上照规则兜底抽
-	 */
-	TMap<FString, TArray<FString>> Picks;
 };
 
 
@@ -94,9 +82,6 @@ namespace XWRules
 	 * OutValuation = 估价明细；没有这份提议返回 NoOffer
 	 */
 	XWCORE_API FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCivilizationHandle Proposer, FDealValuation& OutValuation);
-
-	/** 大模型在决策框架上挑的答案的键（L8b-2）：人 + 决策点 */
-	inline FString ModelPickKey(FPersonHandle Who, FName Decision) { return FString::Printf(TEXT("%d.%d|%s"), Who.Index, Who.Generation, *Decision.ToString()); }
 
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
@@ -117,7 +102,7 @@ namespace XWRules
 	/** 刚托管时立刻做这一回合的那一段（下令那一刻，像文明6 的自动探索） */
 	XWCORE_API void RunDelegatedNow(FXWWorld& World, FPersonHandle Person);
 
-	/** 同上，但跳过大模型已经管了的身份（名单空 = 和上面一样） */
+	/** 同上，补跑时用（`FRuleSkip` 现在是空的，和上面一样） */
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
 	/**

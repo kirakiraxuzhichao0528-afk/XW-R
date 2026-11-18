@@ -134,32 +134,7 @@ void ContinueBattles(FXWWorld& World)
 	RunBattles(World, FRuleSkip());
 }
 
-namespace
-{
-	/** 这回合规则兜底照的那份答案（L8b-2：大模型在决策点上挑的）；不在跑规则时是空 */
-	const FRuleSkip*& ActiveSkip() { static const FRuleSkip* S = nullptr; return S; }
-	TMap<FString, TSet<int32>>& PicksUsed() { static TMap<FString, TSet<int32>> M; return M; }
-
-	int32 PickFromModel(const FXWWorld& World, FPersonHandle Actor, FName Decision, const TArray<FAIScored>& Candidates)
-	{
-		const FRuleSkip* Skip = ActiveSkip();
-		const FString Key = ModelPickKey(Actor, Decision);
-		const TArray<FString>* Picks = Skip ? Skip->Picks.Find(Key) : nullptr;
-		if (!Picks || Picks->Num() == 0) { return INDEX_NONE; }
-		TSet<int32>& Used = PicksUsed().FindOrAdd(Key);
-		for (int32 N = 0; N < Picks->Num(); ++N)   // 先后里第一个还没用、对得上这回合候选的（外交态度一国一次地挑，下敕令一道一道地挑）
-		{
-			if (Used.Contains(N)) { continue; }
-			const FString& Want = (*Picks)[N];
-			const int32 I = Candidates.IndexOfByPredicate([&Want](const FAIScored& S) { return XWAIUtility::CandidateKey(S.Candidate) == Want; });
-			if (I != INDEX_NONE) { Used.Add(N); return I; }
-		}
-		if (Used.Num() < Picks->Num()) { return INDEX_NONE; }   // 还有没用上的（对象不在这次的候选里）：这次照规则兜底
-		return Candidates.IndexOfByPredicate([](const FAIScored& S) { return S.Candidate.Option == TEXT("Nothing"); });   // 全用完了：大模型说的就这些，不再下
-	}
-
-	struct FModelPickerHook { FModelPickerHook() { XWAIUtility::SetModelPicker(&PickFromModel); } } GModelPickerHook;
-}
+// 第 116 问甲：大模型不再挑决策——原来挂给决策框架的大模型挑法（PickFromModel、ActiveSkip、PicksUsed、FModelPickerHook）删了
 
 namespace
 {
@@ -213,8 +188,6 @@ namespace
 void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 {
 	if (!World.AIParams.bRuleAI) { return; }
-	TGuardValue<const FRuleSkip*> SkipGuard(ActiveSkip(), Skip.Picks.Num() > 0 ? &Skip : nullptr);   // 大模型挑的（L8b-2）
-	PicksUsed().Reset();
 	PickErrandMethods(World);   // 办敕令挑做法（L8b-3）
 
 	TArray<FCivilizationHandle> Civs;

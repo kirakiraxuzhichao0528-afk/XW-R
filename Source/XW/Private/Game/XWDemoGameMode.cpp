@@ -400,8 +400,8 @@ void AXWDemoGameMode::StepTurn()
 	}
 
 	const double T0 = FPlatformTime::Seconds();
-	// 开着大模型：回合开始先停在规则之前（g2）；关着照旧一口气跑完
-	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：不问大模型，答案从回放日志读
+	// 回合一口气跑完（第 116 问甲：大模型不再挑决策，正式游戏不再停在规则之前等它）
+	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：先停再补，那一份从回放日志读
 
 	// 托管的两个开关（C3 10b-1 甲；不进存档，每回合这里重新设）：本国的人照规则跑；主角由替身代办只在 xw.game.autopilot 开着时
 	World->bRulesRunPlayerCiv = true;
@@ -409,39 +409,11 @@ void AXWDemoGameMode::StepTurn()
 	if (World->bPlayerStandIn) { XWAutopilot::RunTurn(*World, /*bInGame*/ true); }
 	else { XWAutopilot::RunChores(*World); }   // 10b-2 甲：没界面接的杂事照旧替主角办；临世与突发留给玩家
 
-	World->bHoldRuleAI = XWLLM::IsEnabled();
+	World->bHoldRuleAI = false;   // 第 116 问甲：不停（重放时 StepReplayTurn 打开过，这里关回去）
 	World->AdvanceTurn();
-	if (!World->bRuleAIPending)
-	{
-		WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完：这回合没有大模型的答案（g7 回放日志照样一行）
-		FinishTurn(T0);
-		ModelDesk.AskAhead(*World);   // 玩家这一回合开始：给下一次规则兜底提前问（L8b-2；关着大模型时什么都不做）
-		ModelDesk.WriteMemorials(*World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
-		return;
-	}
-	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
-	const FXWWorld* WorldAtStart = World.Get();
-	// 决策框架提前问的（L8b-2）：只等已经在路上的，再放进 Skip（旧的一文明一请求 2026-10-29 删了）
-	ModelDesk.WhenIdle(XWLLM::GetConfig().WaitBudgetSeconds, [WeakThis, WorldAtStart, T0]()
-	{
-		AXWDemoGameMode* Mode = WeakThis.Get();
-		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
-		FRuleSkip Full;
-		Mode->ModelDesk.Fill(Full, Mode->World->GetCurrentTurn());
-		Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Full);   // g7：这回合交给规则的那份进回放日志
-		Mode->World->RunHeldRules(Full);
-		Mode->FinishTurn(T0);
-		Mode->ModelDesk.AskAhead(*Mode->World);
-		Mode->ModelDesk.WriteMemorials(*Mode->World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
-		Mode->PumpTurns();
-	});
-	if (IsModelThinking())   // 真在等：只在开始时提示一次（用户 2026-10-06 定乙）
-	{
-		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
-		{
-			PC->ShowToast(XWText::Get(TEXT("Demo.ModelThinkingStart")));
-		}
-	}
+	WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完（g7 回放日志照样一行）
+	FinishTurn(T0);
+	ModelDesk.WriteMemorials(*World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4；关着大模型时什么都不做）
 }
 
 void AXWDemoGameMode::StepTurns(int32 Count)
@@ -547,14 +519,6 @@ void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
 	const FString Path = FPaths::ChangeExtension(CommandLogPath, TEXT("replay.jsonl"));
 	FFileHelper::SaveStringToFile(XWReplay::SkipToJson(*World, Turn, Skip) + TEXT("\n"), *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
 		&IFileManager::Get(), FILEWRITE_Append);
-}
-
-void AXWDemoGameMode::ReaskModel()
-{
-	if (!World || World->bRuleAIPending) { return; }   // 规则正在等答案：别动
-	ModelDesk.Cancel();   // 在路上的回来也不认
-	ModelDesk.AskAhead(*World);
-	ModelDesk.WriteMemorials(*World);
 }
 
 bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)

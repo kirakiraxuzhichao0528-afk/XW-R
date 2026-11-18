@@ -34,37 +34,8 @@ namespace
 
 FString SkipToJson(const FXWWorld& World, int32 Turn, const FRuleSkip& Skip)
 {
+	// 第 116 问甲：大模型不再挑决策，不再写 modelStories、picks（决策点上挑的）、stories（别国剧情的抉择）；`FRuleSkip` 现在是空的，skip 写成空对象
 	TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
-	if (Skip.bModelStories) { S->SetBoolField(TEXT("modelStories"), true); }   // A-3i：这回合新发生的剧情等大模型选
-	if (Skip.Picks.Num() > 0)   // 大模型在决策点上挑的（L8b-2）：键 → 候选键按先后
-	{
-		const TSharedRef<FJsonObject> Picks = MakeShared<FJsonObject>();
-		TArray<FString> Keys;
-		Skip.Picks.GetKeys(Keys);
-		Keys.Sort();
-		for (const FString& K : Keys)
-		{
-			TArray<TSharedPtr<FJsonValue>> Arr;
-			for (const FString& V : Skip.Picks[K]) { Arr.Add(MakeShared<FJsonValueString>(V)); }
-			Picks->SetArrayField(K, Arr);
-		}
-		S->SetObjectField(TEXT("picks"), Picks);
-	}
-
-	if (Skip.StoryPicks.Num() > 0)   // 别国剧情的抉择（2026-10-29 并进决策框架）：剧情 Id → 路线、理由
-	{
-		const TSharedRef<FJsonObject> Stories = MakeShared<FJsonObject>();
-		for (const TPair<FString, FRuleSkip::FStoryPick>& P : Skip.StoryPicks)   // 插入的先后
-		{
-			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-			TArray<TSharedPtr<FJsonValue>> Path;
-			for (int32 Step : P.Value.Path) { Path.Add(MakeShared<FJsonValueNumber>(Step)); }
-			O->SetArrayField(TEXT("path"), Path);
-			O->SetStringField(TEXT("reason"), P.Value.Reason);
-			Stories->SetObjectField(P.Key, O);
-		}
-		S->SetObjectField(TEXT("stories"), Stories);
-	}
 
 	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	Root->SetNumberField(TEXT("turn"), Turn);
@@ -82,31 +53,7 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 		OutError = TEXT("this line is not a replay log entry (needs turn and skip)");
 		return false;
 	}
-	const TSharedPtr<FJsonObject>& S = *SkipObj;
-	S->TryGetBoolField(TEXT("modelStories"), Out.bModelStories);
-	const TSharedPtr<FJsonObject>* Picks = nullptr;
-	if (S->TryGetObjectField(TEXT("picks"), Picks))   // 大模型在决策点上挑的（L8b-2）
-	{
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*Picks)->Values)
-		{
-			TArray<FString>& List = Out.Picks.Add(P.Key);
-			for (const TSharedPtr<FJsonValue>& V : P.Value->AsArray()) { List.Add(V->AsString()); }
-		}
-	}
-
-	const TSharedPtr<FJsonObject>* Stories = nullptr;
-	if (S->TryGetObjectField(TEXT("stories"), Stories))
-	{
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*Stories)->Values)
-		{
-			const TSharedPtr<FJsonObject> O = P.Value->AsObject();
-			if (!O.IsValid()) { continue; }
-			FRuleSkip::FStoryPick& Pick = Out.StoryPicks.Add(P.Key);
-			const TArray<TSharedPtr<FJsonValue>>* Path = nullptr;
-			if (O->TryGetArrayField(TEXT("path"), Path)) { for (const TSharedPtr<FJsonValue>& V : *Path) { Pick.Path.Add((int32)V->AsNumber()); } }
-			O->TryGetStringField(TEXT("reason"), Pick.Reason);
-		}
-	}
+	// 第 116 问甲：旧回放日志 skip 里的 modelStories、picks、stories 照常能读，读到了不理（大模型不再挑决策）
 	return true;
 }
 

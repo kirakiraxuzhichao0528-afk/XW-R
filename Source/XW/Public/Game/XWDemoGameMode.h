@@ -65,7 +65,7 @@ public:
 
 	/**
 	 * 走一回合并刷新画面。世界没建好时什么都不做。
-	 * 开着大模型时（AI 第 g2 步）：回合开始停在规则之前，等大模型下完令再补跑规则、刷新画面；等的时候再调这里不理会，只提示「思考中」
+	 * 第 116 问甲起大模型不再挑决策：正式游戏不再停在规则之前等它（停、补只剩重放用）；规则还没补跑时再调这里不理会，只提示「思考中」
 	 */
 	void StepTurn();
 
@@ -73,7 +73,7 @@ public:
 	bool IsModelThinking() const;
 
 
-	/** 连走 N 回合（`XW.Turn N`）：开着大模型时等每回合的回复回来再走下一回合（g5c） */
+	/** 连走 N 回合（`XW.Turn N`） */
 	void StepTurns(int32 Count);
 
 	/** C3 正式流程（10b）：设好托管的两个开关；没开 `xw.game.autopilot` 时打开新常驻层，在临世里就开外壳。开局两步做完、读档后调 */
@@ -222,7 +222,7 @@ private:
 	// ---- 重放（AI g7）----
 	/** 这回合交给规则的那份写进回放日志（每回合一行，每局都写） */
 	void WriteReplayLine(int32 Turn, const FRuleSkip& Skip);
-	/** 重放模式下走一回合：不问大模型，答案从回放日志读，规则跑完再照原样下玩家 / 开发命令的令 */
+	/** 重放模式下走一回合：先停再补，交给规则的那份从回放日志读，规则跑完再照原样下玩家 / 开发命令的令 */
 	void StepReplayTurn();
 	/** 把这一回合记下的玩家 / 开发命令的令再下一遍 */
 	void IssueReplayCommands(int32 Turn);
@@ -230,10 +230,9 @@ private:
 	void FinishReplay();
 
 public:
-	/** 大模型调度（L8b-8 开发命令）：最近第 Back 次请求的提示与回答；作废这回合提前问的、按现在的局面重问 */
+	/** 大模型调度（L8b-8 开发命令）：最近第 Back 次请求的提示与回答（第 116 问甲删了重问 ReaskModel） */
 	FString DescribeModelTrace(int32 Back) const { return ModelDesk.DescribeTrace(Back); }
 	int32 NumModelTraces() const { return ModelDesk.NumTraces(); }
-	void ReaskModel();
 	/** `XW.Replay <存档名>`：读档，照存档时那份指令日志和回放日志往下走到日志末尾，然后停下（用户 2026-10-06 定甲）。出错返回 false 并写原因 */
 	bool StartReplay(const FString& SlotName, FString& OutError);
 	bool IsReplaying() const { return bReplaying; }
@@ -242,7 +241,7 @@ private:
 
 	TUniquePtr<FXWWorld> World;
 
-	/** 决策框架的大模型调度（第一版落地 L8b-2）：玩家这一回合开始时提前问，规则跑之前把答案放进 Skip */
+	/** 大模型写文书（奏章 L8b-4、对话 L8b-5）；第 116 问甲起不再挑决策 */
 	FXWModelDesk ModelDesk;
 
 	/** `StepTurns` 还剩几回合要走 */
