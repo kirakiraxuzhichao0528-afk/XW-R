@@ -32,11 +32,20 @@ def parse(path):
 
 def src_files(mod_path):
     mod, p = [x.strip() for x in mod_path.split(':', 1)]
+    p = p.split('（')[0].split('(')[0].strip()
     hits = []
-    for sub in ('Public', 'Private'):
-        for ext in ('.h', '.cpp'):
-            f = os.path.join(ROOT, 'Source', mod, sub, p + ext)
-            if os.path.exists(f): hits.append(f'Source/{mod}/{sub}/{p}{ext}')
+    base = os.path.join(ROOT, 'Source', mod)
+    for sub in ('Public', 'Private', ''):
+        for ext in ('.h', '.cpp', '.inl'):
+            for f in sorted(glob.glob(os.path.join(base, sub, p + ext))):
+                r = os.path.relpath(f, ROOT).replace(os.sep, '/')
+                if r not in hits: hits.append(r)
+    if not hits:
+        # 名前だけで探す（フォルダ構成が変わったもの）
+        name = os.path.basename(p)
+        for f in sorted(glob.glob(os.path.join(base, '**', name + '.*'), recursive=True)):
+            if f.endswith(('.h', '.cpp', '.inl')):
+                hits.append(os.path.relpath(f, ROOT).replace(os.sep, '/'))
     return hits or [f'Source/{mod}/…/{p}（未確認）']
 
 def block(h, rel):
