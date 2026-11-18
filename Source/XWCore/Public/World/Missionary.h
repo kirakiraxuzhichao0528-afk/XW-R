@@ -41,11 +41,12 @@ struct FFaithParams
 	float PreachFriendsLine = 20.0f;
 	float PreachAlmsPct = 20.0f;
 	float PreachAlmsPoorPct = 50.0f;
-	/** 神迹与神谕：本国有人办成这位神的神谕，那座城的人对它信仰度 +、畏惧 +（敬畏 L9c 并进畏惧） */
+	/** 神谕牌办成（第 119 问，用户 126 问甲）：犹格之国各城里主信犹格的人对犹格信仰度 +、畏惧 + */
 	float OracleDoneFaith = 3.0f;
 	float OracleDoneDread = 5.0f;
-	/** 神选在城里：每年同城的人对他的神信仰度 +、畏惧 + */
-	/** 对神的恐惧：神谕反噬落在那座城的人身上 +；目睹献上的同城的人对受献的神 + */
+	/** 神谕反噬落下（用户 125、126 问甲）：犹格之国各城里主信犹格的人对犹格恐惧 +（惩罚不加） */
+	float BacklashDread = 10.0f;
+	/** 目睹献上：同城的人对受献的神恐惧 + */
 	float OfferDread = 5.0f;
 };
 

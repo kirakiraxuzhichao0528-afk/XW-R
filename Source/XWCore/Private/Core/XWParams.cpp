@@ -1381,6 +1381,7 @@ namespace
 		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);
 		V.Field(TEXT("OracleDoneFaith"), P.OracleDoneFaith);
 		V.Field(TEXT("OracleDoneDread"), P.OracleDoneDread);
+		V.Field(TEXT("BacklashDread"), P.BacklashDread);
 		V.Field(TEXT("OfferDread"), P.OfferDread);
 	}
 

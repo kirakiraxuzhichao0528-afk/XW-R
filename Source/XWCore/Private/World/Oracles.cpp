@@ -68,6 +68,28 @@ namespace
 		}
 	}
 
+	/** 犹格之国各城里主信犹格的人对犹格信仰度 +、恐惧 +（第 119 问，用户 125、126 问甲：神谕牌办成、反噬落下）；城序、市民序：确定 */
+	void YogBelieversTowardYog(FXWWorld& World, FCivilizationHandle Civ, float Faith, float Dread, FName Reason)
+	{
+		const FGodHandle Yog = World.GetGods().FindPlayerGod();
+		if (!Yog.IsSet() || !Civ.IsSet() || (Faith == 0.0f && Dread == 0.0f)) { return; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle CityHandle : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (!City) { continue; }
+			const TArray<FPersonHandle> Citizens = City->Citizens;
+			for (FPersonHandle H : Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->IsMonster() || P->MainGod != Yog) { continue; }
+				if (Dread != 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Dread"), FNetNode::Of(Yog), Dread, Reason); }
+				if (Faith != 0.0f) { XWStances::AddFaith(World, H, Yog, Faith, Reason); }
+			}
+		}
+	}
+
 	FGodHandle OfferGod(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle Civ)
 	{
 		if (C.Id.IsNone()) { return World.FindGodOf(Civ); }
@@ -123,6 +145,7 @@ namespace
 		B.Until = World.GetCurrentTurn() + XWParams::Get<FAgingParams>().TurnsPerYear;
 		B.Percent = P.BlightPercentPerLevel;
 		XWAuthority::AddLegitimacy(World, CivH, -XWParams::Get<FAuthorityParams>().LegitimacyOmen, TEXT("Omen"));   // 凶兆（神罚）
+		YogBelieversTowardYog(World, CivH, 0.0f, World.FaithParams.BacklashDread, TEXT("OracleBacklash"));   // 第 119 问：反噬让信犹格的人恐惧（惩罚不加，用户 125 问甲）
 		const FString What = XWText::Fmt(TEXT("Oracle.Blight"), TEXT("Percent"), XWText::Num(P.BlightPercentPerLevel));
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s backlash on %s: %s"), *GodName(World, God), *XWNetwork::GetNodeName(World, FNetNode::Of(CivH)), *What);
 		FChronicleEntry Entry;
@@ -540,7 +563,9 @@ namespace
 		Card.DoneItem = Item;
 		Card.DoneTurn = World.GetCurrentTurn();
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s done by %s"), *Card.Arcana.ToString(), *Item.ToString());
-		Grant(World, Card, XWYogStart::FindYogCivilization(World));
+		const FCivilizationHandle YogCiv = XWYogStart::FindYogCivilization(World);
+		Grant(World, Card, YogCiv);
+		YogBelieversTowardYog(World, YogCiv, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));   // 第 119 问：办成让信犹格的人更信、更畏（用户 126 问甲）
 	}
 
 	/** 还没做的牌里，算数的项对得上 Key（如 Edict:Reward、Case:Any@Act.Approve）的记完成（同时只开一张） */

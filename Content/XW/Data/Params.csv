@@ -212,8 +212,9 @@ Faith,MissionYears,1.5,传教要几年（按一年几回合换成回合、向上
 Faith,KinFaithPerYear,12,人传人（L5c，每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个），只算同城或同族群
 Faith,KinLoverMultiplier,2,人传人：爱人（恋人、挚爱）、配偶那一份再 × 这个
 Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
-Faith,OracleDoneFaith,3,神谕办成（L5c）：那座城的人对这位神信仰度 +
-Faith,OracleDoneDread,5,神谕办成：那座城的人对这位神畏惧 +（敬畏 L9c 关系网络 D 组并进畏惧）
+Faith,OracleDoneFaith,3,神谕牌办成（第 119 问，用户 126 问甲）：犹格之国各城里主信犹格的人对犹格信仰度 +
+Faith,OracleDoneDread,5,神谕牌办成：同上那些人对犹格畏惧 +
+Faith,BacklashDread,10,神谕反噬落下（用户 125、126 问甲）：犹格之国各城里主信犹格的人对犹格恐惧 +；没完成的惩罚不加
 Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierStoredReason,10 | 20 | 40 | 80 | 160 | 320,安抚物各品级凝固的理性：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（掷出来时从犹格池划，吃掉全额进理性容量；L9c-E1 从代码挪来；L9c 神性与理性用户定各档 × 2）
