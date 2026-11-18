@@ -15,6 +15,7 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Game/XWDemoPlayerController.h"
+#include "LLM/XWLLMClient.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -392,6 +393,7 @@ namespace XWC3TalkImpl
 			if (!D) { return TEXT("-"); }
 			FString K = FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d"), D->Id, D->Lines.Num(), Revealed(), D->Seats.Num(), D->Files.Num(), D->bPokerFace ? 1 : 0, *D->Notice,
 				QuoteLine(), Target().IsSet() ? Target().Index : -1, *Intent().ToString(), Paused() ? 1 : 0, D->Case);
+			K += FString::Printf(TEXT("|w%d"), D->Waiting.IsSet() ? D->Waiting.Index : -1);   // 等大模型的那个人变了：重画「正在输入」
 			for (const FTalkSeat& S : D->Seats) { K += FString::Printf(TEXT("|%d%d"), (int32)S.Stance, S.bMuted ? 1 : 0); }
 			for (const FDialogueLine& L : D->Lines) { K += L.Face.ToString(); }
 			for (const FTalkFile& F : D->Files) { K += FString::FromInt((int32)F.Trust); }
@@ -449,6 +451,10 @@ namespace XWC3TalkImpl
 			{
 				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Coming"), TEXT("Who"), PersonName(D->Lines[N].Speaker)), Sans(ESize::S), Dim)];
 			}
+			else if (D->Waiting.IsSet())   // 大模型在答：那个人后面「正在输入……」（全局逻辑「等大模型」）
+			{
+				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Typing"), TEXT("Who"), PersonName(D->Waiting)), Sans(ESize::S), Dim)];
+			}
 			Lines->ScrollToEnd();
 
 			// 输入区（T7）
@@ -505,7 +511,7 @@ namespace XWC3TalkImpl
 							C.Id = Intent();
 							C.Reason = Note();
 							C.Quote = QuoteLine();
-							C.bFlag = false;   // 大模型这一步不接（规格 5-3 甲）
+							C.bFlag = XWLLM::IsEnabled() && XWLLM::IsAvailable();   // 第 113 问甲：开着大模型且有密钥时等它演（规则给档、模型在上下一档内写 said / inner）；关着、没密钥、超时都照规则那一档的模板句
 							Issue(C, TEXT("Speak"));
 							Note().Reset(); QuoteLine() = INDEX_NONE;
 						}))

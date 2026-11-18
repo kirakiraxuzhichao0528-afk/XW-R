@@ -389,6 +389,7 @@ UI.Talk.Pause,暂停
 UI.Talk.Resume,继续
 UI.Talk.Poker,不露喜怒
 UI.Talk.Coming,{Who} 即将发言
+UI.Talk.Typing,{Who} 正在输入……
 UI.Talk.KingSays,吾神 {Intent} → {Who}
 UI.Talk.Intent.Persuade,劝说
 UI.Talk.Intent.Promise,许诺

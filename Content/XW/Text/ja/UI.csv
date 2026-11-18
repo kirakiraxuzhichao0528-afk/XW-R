@@ -389,6 +389,7 @@ UI.Talk.Pause,一時停止
 UI.Talk.Resume,続ける
 UI.Talk.Poker,感情を見せない
 UI.Talk.Coming,{Who}がまもなく発言
+UI.Talk.Typing,{Who}が入力中……
 UI.Talk.KingSays,我が神 {Intent} → {Who}
 UI.Talk.Intent.Persuade,説得
 UI.Talk.Intent.Promise,約束
