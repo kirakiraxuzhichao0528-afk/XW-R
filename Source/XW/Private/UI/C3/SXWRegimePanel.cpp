@@ -802,15 +802,18 @@ namespace XWC3RegimeImpl
 				XWTheme::Fmt(TEXT("UI.Regime.UsedCap"), TEXT("Used"), Int(XWPolicies::CountUsed(*W, Civ)), TEXT("Cap"), Int(XWRegime::GetPolicySlots(*W, Civ))),
 				XWTheme::Fmt(TEXT("UI.Regime.TabFacSum"), TEXT("N"), Int(Factions), TEXT("Lords"), Int(Lords.Num())) };
 			const bool Dots[3] = { bInstDot, false, bFacDot };
-			TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
+			FReadPaneArgs Pane;   // 只读面板框统一用 ReadPane（第 100 问甲）
+			Pane.Title = T(TEXT("UI.Regime.Title"));
+			Pane.Sub = T(FlavorKeys[Page()]);
+			Pane.Reads.Add(Readouts(*W, Civ));
 			for (int32 P = 0; P < 3; ++P)
 			{
-				Tabs->AddSlot().AutoWidth().Padding(0.f, 0.f, 4.f, 0.f)
-				[
-					SNew(STab).Text(XWTheme::Fmt(TEXT("UI.Regime.TabLabel"), TEXT("Name"), T(PageKeys[P]), TEXT("Sum"), Sums[P])).bOn(P == Page()).bDot(Dots[P])
-					.OnClicked(FSimpleDelegate::CreateLambda([P]() { Page() = P; Refresh(); }))
-				];
+				Pane.Tabs.Add(XWTheme::Fmt(TEXT("UI.Regime.TabLabel"), TEXT("Name"), T(PageKeys[P]), TEXT("Sum"), Sums[P]));
+				Pane.TabDots.Add(Dots[P]);
 			}
+			Pane.Tab = Page();
+			Pane.OnTab = [](int32 P) { Page() = P; Refresh(); };
+			Pane.OnClose = FSimpleDelegate::CreateStatic(&XWC3Regime::Close);
 
 			TSharedRef<SWidget> Content = Page() == 0 ? InstitutionPage(*W, Civ, Alerts) : Page() == 1 ? PolicyPage(*W, Civ) : FactionsPage(*W, Civ, Alerts);
 			const TArray<FKeyHint> KeyRow = {
@@ -820,17 +823,10 @@ namespace XWC3RegimeImpl
 				{ T(TEXT("UI.Regime.KeyHover")), T(TEXT("UI.Regime.KeyHoverDo")) },
 				{ FText::FromString(TEXT("Esc")), T(TEXT("UI.Regime.KeyClose")) } };
 
-			TSharedRef<SWidget> Inner = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(FlavorKeys[Page()]), Kai(ESize::L), Dim)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Readouts(*W, Civ)]
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 8.f)[Tabs]
+			Pane.Body = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().FillHeight(1.f)[Content]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Keys(KeyRow)];
-			Root->SetContent(Frame(T(TEXT("UI.Regime.Title")), Inner, FSimpleDelegate::CreateStatic(&XWC3Regime::Close)));
+			Root->SetContent(ReadPane(Pane));
 		}
 	private:
 		TSharedPtr<SBox> Root;

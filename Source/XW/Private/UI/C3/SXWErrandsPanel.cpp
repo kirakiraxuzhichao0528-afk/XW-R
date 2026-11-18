@@ -591,14 +591,13 @@ namespace XWC3ErrandsImpl
 				{ T(TEXT("UI.Errands.KeyRight")), T(TEXT("UI.Errands.KeyRightDo")) },
 				{ T(TEXT("UI.Errands.KeyHover")), T(TEXT("UI.Errands.KeyHoverDo")) },
 				{ FText::FromString(TEXT("Esc")), T(TEXT("UI.Errands.KeyClose")) } };
-			TSharedRef<SWidget> Inner = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(TEXT("UI.Errands.Flavor")), Kai(ESize::L), Dim)]
-					+ SHorizontalBox::Slot().AutoWidth()[Cell(T(TEXT("UI.Errands.ExposedCell")), Int(Exposed), FText::GetEmpty())]
-				]
-				+ SVerticalBox::Slot().FillHeight(1.f).Padding(0.f, 10.f, 0.f, 0.f)
+			FReadPaneArgs Pane;   // 只读面板框统一用 ReadPane（第 100 问甲）
+			Pane.Title = T(TEXT("UI.Errands.Title"));
+			Pane.Sub = T(TEXT("UI.Errands.Flavor"));
+			Pane.Reads.Add(Cell(T(TEXT("UI.Errands.ExposedCell")), Int(Exposed), FText::GetEmpty()));
+			Pane.OnClose = FSimpleDelegate::CreateStatic(&XWC3Errands::Close);
+			Pane.Body = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().FillHeight(1.f)
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(500.f)[LeftColumn(*W, Civ)]]
@@ -606,7 +605,7 @@ namespace XWC3ErrandsImpl
 					+ SHorizontalBox::Slot().FillWidth(1.f)[RightColumn(*W)]
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Keys(KeyRow)];
-			Root->SetContent(Frame(T(TEXT("UI.Errands.Title")), Inner, FSimpleDelegate::CreateStatic(&XWC3Errands::Close)));
+			Root->SetContent(ReadPane(Pane));
 		}
 	private:
 		TSharedPtr<SBox> Root;

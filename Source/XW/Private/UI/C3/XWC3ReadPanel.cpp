@@ -33,21 +33,6 @@ namespace XWC3Read
 	using namespace XWTheme;
 	using namespace XWC3;
 
-	TSharedRef<SWidget> Frame(const FText& Title, const TSharedRef<SWidget>& Content, FSimpleDelegate OnClose)
-	{
-		return SNew(SOverlay)
-			+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Dark)).Visibility(EVisibility::HitTestInvisible)]
-			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
-			[
-				SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
-				[
-					SNew(SOverlay)
-					+ SOverlay::Slot()[SNew(SPanelC3).Title(Title).Padding(FMargin(26.f, 34.f, 26.f, 16.f))[Content]]
-					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -14.f, -14.f, 0.f))[CloseButton(OnClose)]
-				]
-			];
-	}
-
 	FText PersonName(const FXWWorld& World, FPersonHandle Person)
 	{
 		if (!World.GetEntities().FindPerson(Person)) { return XWText::Get(TEXT("UI.Read.None")); }

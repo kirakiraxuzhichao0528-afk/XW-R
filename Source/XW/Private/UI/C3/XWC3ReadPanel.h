@@ -10,13 +10,11 @@ class FXWWorld;
 
 /**
  * C3 只读面板共用的几样（第 14、15 步起，系统梳理 4）：
- *   框（主会话 11-17 定：left 112、top 134、1366 × 740，警报行下面让出一排）、人名 / 城名链接与它们的右键菜单、红点、表格的一行。
+ *   人名 / 城名链接与它们的右键菜单、红点、表格的一行。
  * 局内只读：菜单里只有看、听心声（权能，照第 3 步呈册的同一张）、在地图上显示；没有改世界的项。
  */
 namespace XWC3Read
 {
-	/** 只读面板：压暗的地图上一块 P1 面板（带状标题 Title），右上关闭钮；Content 填满里面 */
-	TSharedRef<SWidget> Frame(const FText& Title, const TSharedRef<SWidget>& Content, FSimpleDelegate OnClose);
 
 	/** 人名（王加称号的那套显示名）；没有这人返回「无」 */
 	FText PersonName(const FXWWorld& World, FPersonHandle Person);
