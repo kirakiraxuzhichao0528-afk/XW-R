@@ -951,7 +951,7 @@ Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 �
 Market,ForeignMarkupPer50,0.3,外国人：关系值每低 50 再加这么多（不低于 ForeignMarkup）
 Market,ConsignSellerShare,0.9,寄卖（L9c 交易第二轮，用户定 A）：卖出后卖方拿这么多，其余进那座城的库
 Market,LuxuryKeep,2,首都集市挂奇珍：国库每种留这么多份不卖，多出来的按份卖给人（用户定 4 乙）
-Market,StrategicKeep,12,首都集市挂战略资源：国库每种留这么多份不卖（够本国两次打造，一件 6 份；L9c 货物流通收拢 G3，用户定战略资源上集市）
+Market,StrategicKeep,12,首都集市挂战略资源：国库每种留这么多份不卖（够本国几次打造：精制一件 3 份〔Crafting.CommonStrategicUnits〕、秘纹与神铸按装备表 StrategicUnits 4 ~ 6 份；L9c 货物流通收拢 G3，用户定战略资源上集市）
 Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
 Commerce,SellFactor,0.9,供需涨落：卖进这座城一份 × 这个
 Commerce,YearlyReturn,0.5,供需涨落：每年年头往 1 回落这么多（0.5 = 一半）

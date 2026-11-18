@@ -73,7 +73,7 @@
 
 ## 主なルール
 
-建物は 32 棟・16 線（`Buildings.csv`。中国語カードの「35 棟 17 線」は古い数で、現在の表は 32 棟・16 線）。数値はすべて仮置き。
+建物は 32 棟・16 線（`Buildings.csv`。玉座の間も一線と数える）。数値はすべて仮置き。
 
 | 線（`Line`） | 段階 1 → 2 → 3 | 限定・配置 |
 | --- | --- | --- |
@@ -101,11 +101,11 @@
 | 建物表 | `Buildings.csv`：`Id,Line,Level,MinPop,Effects,WorkerSlots,WorkerYields,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,Placement,Only,Tags`。一つの線の段階は 1 から連番でなければならない（読み込み時に検査） |
 | 新築と強化 | 生産項目「建物」は目標マスを持つ（`MakeBuildingItem`）。マスにその線がなければ新築（段階 1 のみ）、あれば次の段階へ強化 |
 | 新築できるマス（`XWBuildingTiles::CanBuild`） | 本城の領土、中心から `District.MaxDistanceFromCenter` = 3 以内、城心でない、他の建物がない、構築神跡でない、この城にまだその線がない。地形は陸地で、山・火山・氷・通れない神跡でない（神ごとの例外は下）。配置条件 `Placement`（`Sea`、`Lake`、`NearBuilding:<線>`、`WithinFeature:<地形の特徴>`（半径 `District.WithinFeatureRadius` = 3）など）、限定 `Only`（`Capital` 首都のみ、`FiefSeat` 封地の主城のみ）、城の人口が `MinPop` 以上（段階 2 は 10、段階 3 は 20）。理由は `EDistrictPlacementResult` に入る |
-| 神ごとに建てられる地形（`HomeBuildSites.csv`） | その神を主に信じる国だけ：ダゴン 沿岸と湖、クトゥルフ 外洋、イタクァ 氷と雪原、クトゥグア 火山、イグ 熱帯雨林と湿原、ハスター 山。`Buildings` 列 `All` = 全建物可、`Improvements` 列 = 修められる改良、`KeepFeature` = 建てても地形の特徴を消さない（イグ）、`Workable` = 本城の領土内でそのマスをその神の民に耕作開放（現データでは氷・火山・山の三行。中国語カードはハスターの山だけを挙げる。`XWBuildingTiles::GetHomeWorkable`。仕事の割り当て・「このマスを耕す」・移住の空き仕事の計算がすべて認める）、`Look` = 見た目の種類 |
+| 神ごとに建てられる地形（`HomeBuildSites.csv`） | その神を主に信じる国だけ：ダゴン 沿岸と湖、クトゥルフ 外洋、イタクァ 氷と雪原、クトゥグア 火山、イグ 熱帯雨林と湿原、ハスター 山。`Buildings` 列 `All` = 全建物可、`Improvements` 列 = 修められる改良、`KeepFeature` = 建てても地形の特徴を消さない（イグ）、`Workable` = 本城の領土内でそのマスをその神の民に耕作開放（イタクァの氷、クトゥグアの火山、ハスターの山。`XWBuildingTiles::GetHomeWorkable`。仕事の割り当て・「このマスを耕す」・移住の空き仕事の計算がすべて認める）、`Look` = 見た目の種類 |
 | 完成 | 新築：マスの改良を撤去、地形の特徴を消す（火山と `KeepFeature` は残す）。強化：その場で差し替え、新しいマスを取らず、工事現場も描かない |
 | 建設予約マス | 新築の建物をキューに並べた瞬間に目標マスを押さえる：別の建物・構築神跡を並べられず、改良も建てられず、城の民も耕せない。外せば解放（都市の系統「建設予約マス」） |
 | 災害による損壊 | 地震・大規模な噴火で建物が壊れると一段階下がり、段階 1 なら撤去（`FDistrictRegistry::Downgrade`）。就業枠を超えた人は外に出る。再建は通常の強化 |
-| 建物の効果 | `Effects` 列（効果骨格の書式）：産出、住居、安寧度、毎年の帰属意識、神性の回復（最高値を取る）、鍛造可、術式研究点、人口増加に要る食料、災害軽減（`FloodFoodLossPct`、`DroughtFoodLossPct`、火山監視塔と地動観測塔の `VolcanoDeathPct` / `QuakeDeathPct` で火山・地震の死者半減）など。対象は城（所在の城）、人（この城から出発する人）、国（この城の国。国のどこか一城にあれば成立し、最高値を取って重ならない。中国語カードは星見の塔の `OuterGodOmenYears` を例に挙げるが、現在の `Buildings.csv` とコードには見当たらない：未確認）。城心は金貨 `District.CityCenterGold` = 8 を自前で出す |
+| 建物の効果 | `Effects` 列（効果骨格の書式）：産出、住居、安寧度、毎年の帰属意識、神性の回復（最高値を取る）、鍛造可、術式研究点、人口増加に要る食料、災害軽減（`FloodFoodLossPct`、`DroughtFoodLossPct`、火山監視塔と地動観測塔の `VolcanoDeathPct` / `QuakeDeathPct` で火山・地震の死者半減）など。対象は城（所在の城）、人（この城から出発する人）、国（この城の国。国のどこか一城にあれば成立し、最高値を取って重ならない。現在、国に効く効果を書いた建物はない）。城心は金貨 `District.CityCenterGold` = 8 を自前で出す |
 | 建物で働く | `WorkerSlots` が入れる人数、`WorkerYields` が一人あたりの産出加算（働いている人数分だけ、枠で頭打ち）。人を建物に入れる入口は耕作と同じ（命令「このマスを耕す」を建物マスに向ける = その建物に入る。自動割り当て `AutoAssignCitizens` は建物の空き枠と空き地を産出の重みで一緒に比べる）。建物マス自体は地形の産出を出さない |
 | 維持費 | 建物ごとに `GoldMaintenance`（合計 `GetCityGoldMaintenance`）。金貨が足りなくても建物は壊さない |
 | タグ | `CityHasBuildingTag` でタグを問う。造船所の `WaterWork`：水のマスを耕せ、この城から出る商路が水路を通れる。祭祀線の `Serve`：侍奉・神託・布教が読む |
@@ -121,7 +121,7 @@
 | 就業先の技能 | 建物の `Craft` 列がそこで磨く技能（`GetPostCraft`。興味表の技能 Id でなければ読み込みで弾く）：祭祀線 祭祀、学問線 学問、軍営線 教練、鍛冶線 鍛冶、理性の葉線 隠修、商路線 交易、造船線 航海。闘技線・舞台線・大使館は就業枠があっても技能を磨かない |
 | 毎回合（`TickTurn`、侍奉の後） | 就業者の熟練 +1。まだ熟練者になっていない弟子で、師匠も同じ建物で働いているなら +`Posts.ApprenticeRate`（2）。隠修を磨く人は主に信じる神への信仰度 +`HermitFaithPerTurn`（4）、喜び +`HermitJoyPerTurn`（4） |
 | 毎年（`TickYear`、年次決算の最後） | 朝見：首都があれば、各城の城主（王でない者）の王への忠誠 +`AudienceLoyalty`（2）、好感 +`AudienceAffection`（2）。信仰の場：先祖の碑（祭祀線段階 1 以上）がある城では城の民全員の自国の主神への信仰度 +`MonumentFaithPerYear`（3） |
-| 効果の出所「就業」 | 城を読むとき：学問線の就業者一人ごとに術式研究点「知力 ÷ `ScholarIntelligenceDivisor`（50）」（熟練者は ×`AdeptScale` 1.5）。軍営線に熟練した教官が就業中なら城防の軽減 +`GuardAdeptWallBonus`（5、人数で重ならない）。大図書館のある城では熟練した学者一人ごとに研究点 +`SageAdeptPoints`（1） |
+| 効果の出所「就業」 | 城を読むとき：学問線の就業者一人ごとに術式研究点「知力 ÷ `ScholarIntelligenceDivisor`（50）」（熟練者は ×`AdeptScale` 1.5）。軍営線に熟練した教官が就業中なら城防による軽減 +`GuardAdeptWallBonus`（5、人数で重ならない）。大図書館のある城では熟練した学者一人ごとに研究点 +`SageAdeptPoints`（1） |
 | 籠城 | 城の攻防で守備兵を選ぶとき、軍営線の教練の就業者を優先（`XWCityDefense::GetDefender`） |
 | 鍛冶 | 鍛造には鍛冶線に人が必要（`ECraftCheck::NoSmith`。項目を掛けるとき・完成の決算時に確認し、途中で抜けたら戻るまで決算を待つ）。熟練した鍛冶師がいれば、作った装備の主能力 +`Crafting.AdeptSmithBonus`（1、重ならない） |
 | 教官 | 出発した城に騎士団本部があり軍営線に熟練した教官がいれば、最初の戦闘の与ダメージ +`Posts.DrillAdeptFirstBattlePct`（10%、重ならない） |

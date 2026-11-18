@@ -83,7 +83,7 @@
 | 建城 | 1 人で建てられる（`CityFounding.RequiredFounders` = 1）。城どうしの最小間隔 `CityFounding.MinDistanceBetweenCities` = 5。初期領土は 1 環（`InitialOwnedRadius` = 1）。建てた人はその場で城主になる |
 | 王 | 関係ネットワークの職守「王」で、首都に座す（`FXWWorld::GetKingOf` = `XWGovernor::GetMonarch`） |
 | 建設予約マス | `FCityRegistry::IsTileReserved`：どこかの城の生産キューにある新築の建物・構築神跡の目標マス。そこには別の建物・神跡を並べられず、改良も建てられず、城の民も耕せない。キューから外せば解放。別に保存せず、キューから毎回計算する（その場での強化はマスを取らない） |
-| 住居 | 中心の基本住居 `CityFounding.BaseHousing` = 12、淡水に接すると +`FreshWaterHousingBonus`（6）、海に接すると +`CoastalHousingBonus`（4）。これに建物（穀物倉庫 4、聖座の穀物塔 8、首都の玉座の間 9 など）・構築神跡などが加わる |
+| 住居 | 中心の基本住居 `CityFounding.BaseHousing` = 12、淡水に接すると +`FreshWaterHousingBonus`（6）、海に接すると +`CoastalHousingBonus`（4）。ここまでは建城時に決まる。これに効果骨格の `Housing`（建物：穀物倉庫 4、聖座の穀物塔 8、首都の玉座の間 9 など、構築神跡など）と、領土内の改良の住居（麦畑・漁村・牧場・猟場・果樹園は各 0.5、破壊済みは数えない。`FXWWorld::GetCityImprovementHousing`）が加わる。毎回合計算し直す（`ComputeCityHousing`） |
 | 人口増加に要る食料 | `BaseFoodToGrow` + `FoodPerPopStep` ×（人口 − 1）^`FoodGrowthExponent` = 15 + 1.5 ×（人口 − 1）^1.5。城の民は一人あたり毎年 `CityGrowth.FoodPerCitizen` = 4 の食料を消費する。中心の保底は食料 `CityCenterFoodFloor` = 3、生産力 `CityCenterProductionFloor` = 1 |
 | 住居による増加倍率 | 住居の残りが 1 なら ×`GrowthAtOneHeadroom`（0.5）。満杯なら停止（`bHardStopAtHousing` = Yes）。さらに民心段階の倍率を掛ける |
 | 出生（一年に複数） | 蓄えが足りる分だけ、産める母親の数だけ生まれる（母親は一年に一人まで）。一人生まれるごとに必要食料を差し引き、増えた後の人口で次を計算し直す。まず城内の夫婦（今年すでに産んだ母親は除く）。いなければアダム：その国の生存者が `Adam.StopAtPeople`（10）に達するまで（`FCivilization::bAdamDone`。滅亡後に再建した国は数え直し）、アダムが成人を一人城に産む（出生プールを先に使い、尽きたら男女交互に生成、`Adam.BornMinAge` 18 ～ `BornMaxAge` 24 歳、無信仰、父はアダム、王への信頼 +`Adam.BornTrust` 10・忠誠 +`BornLoyalty` 10）。アダムには一年一人の制限がなく、蓄えだけを見る。どちらもいなければ増えず、食料は残る。一城一年 64 人が上限 |
@@ -96,7 +96,7 @@
 | 無主の城を取る | その文明にまだ首都がなければ首都になる |
 | 元の持ち主の記録 | `FCity::FoundingCivilization`（建城時）、`CapturedFrom`（直近に攻略されたときの元の持ち主）。解放に使う |
 | ヨグの国の城 | 他国と同じく複数の城を持て、攻略した城も残り、取引で城を受け取れ、他国の城の寝返りや移住も受ける（`FXWWorld::IsPlayerControlled` は「プレイヤーの文明か」だけを答える）。違いは：首都には化身が座し、プレイヤーが直接経営して一度に一項目だけ並べる。他の城は城主が生産を決める。建城に誰を出すかはプレイヤーが命じる（規則 AI は出さない）。城をすべて失っても国は解散しない |
-| 士気（個人） | 城の民一人ずつ 0 ～ 100：`Serenity.MoraleBase` 50 + 0.3 ×（自国への帰属意識 − 50）+ 0.2 ×（国の長への忠誠 − 30。王がいれば王、いなければ指導者 `FXWWorld::GetRulerOf`）+ 0.2 ×（本城の城主への忠誠 − 30。王が城主を兼ねるなら一度だけ）+ 0.5 × 喜び − 0.3 ×（悲嘆 + 怒り + 恐怖）− 0.5 × 絶望。心境の項の合計には 1 + 人の効果 `MoodSwingPct` / 100 を掛ける（現データでは出自の特質「虐殺の生き残り」が +20%。中国語カードにあるダゴンの浴場 +50% は現データに見当たらない：未確認）。帰属意識・忠誠がまだなければ支点として扱う。値は関係ネットワーク（立場・人間関係）にあり、重みは `Params.csv` の Serenity 段 |
+| 士気（個人） | 城の民一人ずつ 0 ～ 100：`Serenity.MoraleBase` 50 + 0.3 ×（自国への帰属意識 − 50）+ 0.2 ×（国の長への忠誠 − 30。王がいれば王、いなければ指導者 `FXWWorld::GetRulerOf`）+ 0.2 ×（本城の城主への忠誠 − 30。王が城主を兼ねるなら一度だけ）+ 0.5 × 喜び − 0.3 ×（悲嘆 + 怒り + 恐怖）− 0.5 × 絶望、結果は 0 ～ 100 に収める（`XWSerenity::GetCitizenMorale`）。帰属意識・忠誠がまだなければ支点として扱う。値は関係ネットワーク（立場・人間関係）にあり、重みは `Params.csv` の Serenity 段 |
 | 城の民心 | 城にいて生きている城の民の士気の平均。地図上の人は数えない。誰もいなければ平穏 |
 | 5 段階（`MoraleTiers.csv`、境界は仮置き） | 太平 ≥ 65、平穏 ≥ 50、不安 ≥ 35、騒乱 ≥ 20、狂乱 < 20 |
 | 段階の効果 | 産出：太平は全産出 ×1.08、不安・騒乱・狂乱は食料以外 ×0.92 / 0.8 / 0.7。人口増加：太平 ×1.08、不安 ×0.85、騒乱 ×0.5、狂乱は停止。帰属意識（毎年、事由 CityMood、寝返りにつながる）：太平 +0.75、不安 −0.25、騒乱 −1、狂乱 −2 |
@@ -124,7 +124,7 @@
 | `Enums.csv` | `Enum.ESerenityLevel.*`（Peace / Calm / Uneasy / Turmoil / Frenzy / Default） | `Serenity.cpp` の `GetSerenityLevelName`（民心段階の表示名） |
 | `Enums.csv` | `Enum.ECommandVerb.Starve`、`Enum.EWorldEventKind.BorderGrew` | 城の命令「餓死」、出来事「国境の拡大」 |
 | `Data.csv` | `ErrandKinds.Relocate.Name`、`PlayerEvents.Starving.Name` / `.Text` | 任務「移住」の名前、飢餓イベント |
-| `Data.csv` | `ModifierEffects.Housing.Name`、`ModifierEffects.Serenity.Name`、`ModifierEffects.GrowthFoodPct.Name`、`ModifierEffects.MoodSwingPct.Name` | この系統が読む効果の表示名 |
+| `Data.csv` | `ModifierEffects.Housing.Name`、`ModifierEffects.Serenity.Name`、`ModifierEffects.GrowthFoodPct.Name` | この系統が読む効果の表示名 |
 | `UI_City.csv` | `UI.City.*`（見出し・人口と住居・民心ブロック・今年の仕事・食料と人口増加など） | 都市パネル |
 | `UI.csv` | `UI.Hud.Alert.Starving`、`UI.Hud.Alert.Starving.Item` | ヘッダの警報行（餓死） |
 | `UI_Person.csv` | `UI.Person.MoraleIs` | 人物パネルの個人の士気 |

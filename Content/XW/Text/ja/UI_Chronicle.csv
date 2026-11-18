@@ -25,7 +25,7 @@ UI.Chronicle.Imp2,一方の大事
 UI.Chronicle.Imp1,尋常
 UI.Chronicle.TipTitle,{Kind} · 第{Year}年
 UI.Chronicle.TipImportance,重要度：{Word}
-UI.Chronicle.AuctionLater,左クリック：市場 › オークション › を開く（ステップ20で接続）
+UI.Chronicle.AuctionLater,左クリック：市場 › 競売会 › を開く（ステップ20で接続）
 UI.Chronicle.Awaiting,決断待ち
 UI.Chronicle.Role,役：{Who}
 UI.Chronicle.Chosen,選択：{What}

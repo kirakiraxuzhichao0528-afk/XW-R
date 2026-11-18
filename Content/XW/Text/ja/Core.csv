@@ -163,7 +163,7 @@ Command.AuctionOwnCountry,自国の出品は買えない
 Command.AuctionBelowReserve,入札額が最低価格より低い
 Command.AuctionNeedCityPurse,奇珍と図面原本は国のもの。都市の金で買うこと
 Command.AuctionBadRecipient,贈り物にできるのは自分の金で買う場合だけで、相手が実在すること
-Auction.Lot.Luxury,奇珍「{Name}」×{Units}
+Auction.Lot.Luxury,珍品「{Name}」×{Units}
 Command.DialogueNone,その対話はない、またはあなたが開いたものではない
 Command.DialogueWaiting,まだ返事を待っている
 Command.DialogueDone,この対話はもう十分話した

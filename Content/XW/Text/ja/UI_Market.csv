@@ -4,10 +4,10 @@ UI.Market.Title,市場
 UI.Market.Flavor,品はどこから来て、人はどこへ行くのか。
 UI.Market.OnSale,自国の出品
 UI.Market.Pieces,{N}点
-UI.Market.NextAuction,次回のオークション
+UI.Market.NextAuction,次回の競売会
 UI.Market.YearHead,第{N}年の年初
 UI.Market.TabGoods,品目 {N}点
-UI.Market.TabAuction,オークション 出品{N}
+UI.Market.TabAuction,競売会 出品{N}
 UI.Market.Close,閉じる
 UI.Market.Nobody,なし
 UI.Market.Empty,なし
@@ -52,7 +52,7 @@ UI.Market.LotFooter,各品の現在の最高額のみ表示し、入札者は表
 UI.Market.Seller,出品者
 UI.Market.FromTreasury,国庫 / 都市庫より
 UI.Market.FromOwn,個人
-UI.Market.VenueLine,{Venue}のオークション · 第{N}年の年初に開始
+UI.Market.VenueLine,{Venue}の競売会 · 第{N}年の年初に開始
 UI.Market.Bid,入札
 UI.Market.BidNone,自国は未入札
 UI.Market.BidTop,自国が最高額
@@ -67,9 +67,9 @@ UI.Market.SrcCity,都市庫が代払い
 UI.Market.SrcOwn,個人の入札
 UI.Market.Bidder,入札者
 UI.Market.Last,前回
-UI.Market.LastNone,まだオークションは開かれていない
+UI.Market.LastNone,まだ競売会は開かれていない
 UI.Market.LastSummary,{Item}が最高額で落札 · 第{N}年の年初
-UI.Market.LastTip,{Venue}のオークション 第{Y}年の年初 · 落札{N}点 · 総額{Gold}金貨
+UI.Market.LastTip,{Venue}の競売会 第{Y}年の年初 · 落札{N}点 · 総額{Gold}金貨
 UI.Market.OursBoughtUnknown,自国の落札：記録なし
 UI.Market.JumpChronicle,年代記 ›
 UI.Market.KeyPage,ページ切替
