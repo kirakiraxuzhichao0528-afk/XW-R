@@ -3,6 +3,7 @@
 #include "World/Autopilot.h"
 
 #include "Core/XWDiag.h"
+#include "Core/XWParams.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -108,6 +109,43 @@ namespace
 			O.Issuer = World.GetProtagonist();
 			const FCommandResult R = XWAIDecisions::IssueAsKing(World, O);
 			Note(FString::Printf(TEXT("King.%s.%s"), GetCommandVerbId(O.Verb), R.bOk ? TEXT("Ok") : *R.Code));
+		}
+	}
+
+	/** 正式游戏里临世之外的王树（用户 11-18 第 104 ~ 107 问甲）：只留答别国的议和与交易（`AcceptPeace / RejectPeace / AnswerDeal`，以后改成突发祈愿）；
+	 *  选星回临世，某条树干空了 `AI.ResearchIdleYears` 年还没人选才按王的志向补一颗；议和、派使节、赠礼是敕令，临世外不再去试 */
+	const FXWWorld*& IdleWorld() { static const FXWWorld* W = nullptr; return W; }
+	TMap<int32, int32>& IdleSince() { static TMap<int32, int32> M; return M; }   // 树干 → 空出来的回合（只在内存：读档后从读档那一回合重新数）
+
+	void RunKingOutsideCourt(FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+		if (!CivData) { return; }
+		if (IdleWorld() != &World) { IdleWorld() = &World; IdleSince().Reset(); }
+		const int32 Now = World.GetCurrentTurn();
+		const int32 Wait = FMath::Max(1, FMath::RoundToInt(XWParams::Get<FAIParams>().ResearchIdleYears * FMath::Max(1, World.AgingParams.TurnsPerYear)));
+		TSet<int32> Overdue;
+		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
+		{
+			if (!CivData->Progress.GetCurrentResearch((EProgressTree)T).IsNone()) { IdleSince().Remove(T); continue; }
+			if (Now - IdleSince().FindOrAdd(T, Now) >= Wait) { Overdue.Add(T); }
+		}
+		const FCivObservation Obs = XWObserve::ObserveCivilization(World, Civ);
+		TArray<FXWCommand> Orders;
+		XWRules::DecideKing(World, Obs, Orders);
+		for (FXWCommand& O : Orders)
+		{
+			if (O.Verb == ECommandVerb::SetResearch)
+			{
+				const FProgressNode* N = World.GetTrees().FindNode(O.Id);
+				if (!N || !Overdue.Contains((int32)N->Tree)) { continue; }   // 第 104 问甲：平时在临世里选
+			}
+			else if (O.Verb != ECommandVerb::AcceptPeace && O.Verb != ECommandVerb::RejectPeace && O.Verb != ECommandVerb::AnswerDeal) { continue; }   // 第 106 问甲：敕令类临世外不试
+			O.Source = ECommandSource::Player;
+			O.Issuer = World.GetProtagonist();
+			const FCommandResult R = XWAIDecisions::IssueAsKing(World, O);
+			if (R.bOk && O.Verb == ECommandVerb::SetResearch) { if (const FProgressNode* N = World.GetTrees().FindNode(O.Id)) { IdleSince().Remove((int32)N->Tree); } }
+			Note(FString::Printf(TEXT("Chores.%s.%s"), GetCommandVerbId(O.Verb), R.bOk ? TEXT("Ok") : *R.Code));
 		}
 	}
 
@@ -367,8 +405,8 @@ void RunChores(FXWWorld& World)
 	const bool bYear = XWAging::IsNewYear(World);
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
-	RunKing(World, Civ);   // 临世外：敕令类会被「只在临世里下」拒掉，其余照下（10b-2 甲，未逐条核）
-	XWAIDecisions::RunCourt(World, Civ, true);
+	RunKingOutsideCourt(World, Civ);   // 第 104 ~ 106 问甲：只答议和与交易；选星回临世（空了一年才补）；敕令类不试
+	// 第 107 问甲：不再 RunCourt —— 临世外不替玩家批奏章、不读心声；年里的突发祈愿留在祈愿栏，开着的挡「结束这一年」（XWMemorials::CountBlocking）
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
 	ResolveEvents(World, Civ);   // 突发（Memorials 那一支）没有替身时不办，留给玩家
 }

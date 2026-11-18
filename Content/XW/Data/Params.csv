@@ -351,6 +351,7 @@ AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列�
 AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）（2.0 落地 B0：这是「这一回合和上一回合」的技术窗口，不是游戏里的时长，不换算）
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
+AI,ResearchIdleYears,1,正式游戏：星位图某条树干空了这么多年没人选，规则按王的志向补一颗（用户 11-18 第 104 问甲；选星平时在临世里；托管长跑不读）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
 Story,MaxFragmentsPerTurn,1,讲故事者：一个文明一回合最多几段碎片（第一版落地 L8a，用户定 1）
 Story,TensionWindow,2,讲故事者：现在的张力看最近几回合（碎片的张力之和 + 处境）（2.0 落地 B0：一回合一年，原 8，÷4）

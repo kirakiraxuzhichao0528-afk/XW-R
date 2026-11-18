@@ -43,6 +43,8 @@ struct FAIParams
 	int32 EventKeepTurns = 2;
 	/** 规则兜底开不开（场景默认关，写 "RuleAI": true 才开） */
 	bool bRuleAI = true;
+	/** 正式游戏：星位图某条树干空了这么多年没人选，规则按王的志向补一颗（用户 11-18 第 104 问甲；托管长跑不读它） */
+	float ResearchIdleYears = 1.0f;
 };
 
 /** 自己 */
