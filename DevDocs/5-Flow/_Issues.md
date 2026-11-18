@@ -79,7 +79,7 @@
 | Q-146 | 神战、远征莎布的强弱没对过：场景里主角一下只打莎布约 60（莎布血 20000），远征里亚当站在旁边没出手（星空层只有被打到的人进交战区）；外神单位 9000 ~ 11000 血也要按天使的伤害核。要定：编队怎么都出手、单位的血与四维 | 待定（B10 校准） | [YOG.OuterGods](../2-Systems/GODS/外神.md) | 2.0 落地 B9-9 |
 | Q-163 | 神谕办成、反噬不再写信仰度与恐惧（2026-11-18，系统梳理 4 写 DocsJA 时查出）：卡原写「办成 → 那座城对神信仰度 + `OracleDoneFaith`（3）、畏惧 + `OracleDoneDread`（5）；反噬 → 恐惧 + `BacklashDread`（10）」，2.0 落地 D1-6、D1-7 把神谕改成苏丹牌时这两处调用删了，`OracleDoneFaith`、`OracleDoneDread` 还留在 `Params.csv` 与 `FFaithParams` 没人读，`BacklashDread` 连参数都没了。要用户定：神谕牌完成、没完成的惩罚是否照旧动那座城的信仰与恐惧（接回），还是删掉这两个参数 |  | [YOG.Faith](../2-Systems/GODS/信仰.md) |  |
 
-## DRIVE · 驱动（11）
+## DRIVE · 驱动（10）
 
 | 编号 | 标题 | 状态 | 卡片 | 备注 |
 | --- | --- | --- | --- | --- |
@@ -93,7 +93,6 @@
 | Q-149 | 往二城搬人，二城断粮饿死（2026-11-11 b10b，B10 查出）：福马尔哈特第 50 ~ 150 年往二城搬了 7 人，二城断粮饿死 8 人，国从 25 人缩到 2 人。去处：全部做完后统一调 |  | [DRIVE.RuleAI](../2-Systems/DRIVE/规则AI.md) |  |
 | Q-155 | 「敌意」一行的 `EnmityOracleStrike`（20）读「手上打仗那一族神谕的交战对象」，但 2.0 落地 D1-7 起别国没有神谕、神谕不再要打谁：代码里 `OracleStrikes` 恒为 false（保留给 B8 奈亚附身挑起的开战理由），这一项现在总是 0，卡上写得像还在用；B8 做奈亚附身时改写这一项或删掉（百科 4 写作时查出，11-15） | 待 B8 | [DRIVE.CourtAI](../2-Systems/DRIVE/别国朝廷AI.md) |  |
 | Q-158 | 场景 d-1、d-6、f-2 红（11-16 补查）：第 73 ~ 75 问落地（0f7ba133）后跑的 22 项里，场景测试除 w2b-1（Q-156）外还有这三个红，当时漏报；第 73 问那次（只含第 73 问）全绿，所以是第 74 问（父亲兜底，城里开始生孩子）或第 75 问带出来的，没细分。d-1 步 11「甲闲没进城」、d-6 步 56 / 57「乙民 1 / 2 没转信」、f-2 步 22「甲伤还在地图上」。第 86 问（0f7ba133 之后）没加新的红。要定：照新规则改场景的假设（城里的人数、外派名额），还是查第 74 / 75 问有没有改坏规则 AI。用户 11-16 定第 89 问丙：先留红，不查原因、不改场景，等试玩时再看 |  | [DRIVE.RuleAI](../2-Systems/DRIVE/规则AI.md) |  |
-| Q-164 | 正式游戏临世外还会替玩家批急奏（2026-11-18，系统梳理 4 写 DocsJA 时查出）：第 107 问甲定「临世外不跑 `RunCourt`、不替玩家批奏章」，`RunChores` 本身已不调；但它末尾的 `ResolveEvents` → `Handle` 碰到玩家事件「Memorials」（急奏没批）时，不看 `bPlayerStandIn` 就调 `XWAIDecisions::RunCourt(World, Civ, true)`，再把还没批的急奏明确留中（`Autopilot.cpp` `Handle`）。和 107 甲对不上；要定：正式游戏这一支整段跳过（急奏留在祈愿栏、挡「结束这一年」），还是只留「留中」那一步 |  | [DRIVE.PlayerInput](../2-Systems/DRIVE/开发与长跑工具.md) |  |
 
 ## WORLD · 底座 · 世界（5）
 
@@ -103,7 +102,7 @@
 | Q-032 | 理性池上限写死 100000：犹格迟早会疯，要和清醒度一起定标；2026-10-23 用户定节奏：众神时代才开始有些疯，数照这个反推（见「细则」） | 待设计 | [YOG.Reason](../2-Systems/WORLD/账.md) | (旧 H-81) |
 | Q-143 | 陆地涨到一半以后沙漠多了：10 张 80 × 52 里沙漠占全部格子 19.3%（约占陆地四成），冰占陆地 15.4%；离海远的格降水按大陆性打折（`ContinentalityStrength` 0.15），陆地连成大片后内陆更干。要调的是大陆性或温和带最干那一档 | 待定（观感，B10 或美术前统一看） | [LAND.MapGen](../2-Systems/WORLD/地图生成.md) | 2.0 落地 B2-1 |
 | Q-150 | A* 启发函数在路费低于 1 时会估多（2026-11-11 出练习包方案时读代码查出，未实测）：`HexPathfinder::FindPath` 的启发函数用六边形距离，注释写「每步最小消耗为 1」；星位 `FlatlandDash`（平地疾行）在数据里带 `RoadCost -0.25` 把道路降到 0.75（`XWWorld.cpp` 下限 0.1），这时启发函数会高估，A* 可能交出不是最短的路线。修法：启发乘以本次参数里最小的一步消耗。去处：移动重做时一起改 |  | [BASE.Movement](../2-Systems/WORLD/移动.md) |  |
-| Q-167 | 差事的奖池整条空转：`RewardPools.csv` 只剩表头，`ErrandKinds.csv` 29 种的 `RewardTags` 全空。读它的是 `Errands.cpp` 的 `ErrandSucceed`（`Kind->RewardTags.Num() > 0` 才去 `ErrandPools()` 里按评价权重抽，`ErrandLoadPools` 读表），现在这一段一次都不进：差事办成只定评价，不发奖池奖励（`FErrand::Rewards` 只有使用方 `AddReward` 记的），也不消耗「差事」随机流。看着是有意清空、不是漏填：git 里每一批行都是按用户定的删的——神谕四行 `50a6e2cb`（D1-6、D1-7）、探索各行 `da71d307`（D4-5 ~ D4-7）、神迹两行构筑图纸 `9bc87ed5`（B6-19）、巡察与监视四行和它们的 `RewardTags` `00838b14`（内容审核第 8 批「巡察、监视奖池删」）；2.0 用户定（2026-11-07）也写了「抽奖挪给探索，差事只留评价」。没定的是：抽奖代码、`RewardPools.csv`、`FRewardPoolRow`、`RewardTags` 列删不删（探索若要接抽奖再定）。去处：差事重做（D8）时一起定 |  | [BASE.Errands](../2-Systems/WORLD/差事.md) |  |
+| Q-167 | 差事的奖池整条空转：`RewardPools.csv` 只剩表头，`ErrandKinds.csv` 29 种的 `RewardTags` 全空。读它的是 `Errands.cpp` 的 `ErrandSucceed`（`Kind->RewardTags.Num() > 0` 才去 `ErrandPools()` 里按评价权重抽，`ErrandLoadPools` 读表），现在这一段一次都不进：差事办成只定评价，不发奖池奖励（`FErrand::Rewards` 只有使用方 `AddReward` 记的），也不消耗「差事」随机流。看着是有意清空、不是漏填：git 里每一批行都是按用户定的删的——神谕四行 `50a6e2cb`（D1-6、D1-7）、探索各行 `da71d307`（D4-5 ~ D4-7）、神迹两行构筑图纸 `9bc87ed5`（B6-19）、巡察与监视四行和它们的 `RewardTags` `00838b14`（内容审核第 8 批「巡察、监视奖池删」）；2.0 用户定（2026-11-07）也写了「抽奖挪给探索，差事只留评价」。用户 11-18 定（第 123 问甲）：抽奖代码、`RewardPools.csv`、`FRewardPoolRow`、`RewardTags` 列随差事重做（D8）一起删，现在不动 |  | [BASE.Errands](../2-Systems/WORLD/差事.md) |  |
 
 ## META · 底座 · 元系统（4）
 
