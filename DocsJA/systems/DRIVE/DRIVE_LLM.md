@@ -21,7 +21,9 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/ModelDesk` | `Source/XWCore/Public/World/ModelDesk.h`<br>`Source/XWCore/Private/World/ModelDesk.cpp` |
-| `XW: LLM/*` | `Source/XW/…/LLM/*（未確認）` |
+| `XW: LLM/XWLLMClient` | `Source/XW/Public/LLM/XWLLMClient.h`<br>`Source/XW/Private/LLM/XWLLMClient.cpp` |
+| `XW: LLM/XWModelDesk` | `Source/XW/Public/LLM/XWModelDesk.h`<br>`Source/XW/Private/LLM/XWModelDesk.cpp` |
+| `XW: LLM/XWLLMCommands` | `Source/XW/Private/LLM/XWLLMCommands.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 

@@ -37,7 +37,7 @@ status: 在跑
 
 | 状态 | 说明 |
 | --- | --- |
-| 权重与阈值 | 类别 → 键 → 值（研究解锁 · 研究加分 · 产出权重 · 排产区域 · 阈值 · 挑体制）；产出权重七项、阈值清单一行都不能少，读表时检查 |
+| 权重与阈值 | 类别 → 键 → 值（研究解锁 `ResearchUnlock` · 研究加分 `ResearchBonus` · 星的效果分 `ResearchEffect` · 产出权重 `YieldWeight` · 排产楼线 `LinePriority` · 阈值 `Threshold`）；产出权重六项（信仰并进神性以后 `EYieldType` 6 种）、阈值清单一行都不能少，读表时检查 |
 | 国策的倾向（L3d-2） | 不在这里存：国策表 `Policies.csv` 由 `World/Policies` 读，经 `SetPolicySources` 登记一个来源（一个文明立着的国策的倾向；方针 2026-11-08 删，D2-2）；这张卡不回头调国策 |
 
 文明立了哪几条国策存在文明的体制上（`FCivilization::Regimes.Policies`），不归这张卡。

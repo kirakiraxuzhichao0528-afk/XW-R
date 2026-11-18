@@ -22,6 +22,7 @@
 | --- | --- |
 | `XWCore: World/Oracles` | `Source/XWCore/Public/World/Oracles.h`<br>`Source/XWCore/Private/World/Oracles.cpp` |
 | `XW: UI/C3/SXWOraclePage` | `Source/XW/Private/UI/C3/SXWOraclePage.h`<br>`Source/XW/Private/UI/C3/SXWOraclePage.cpp` |
+| `XW: UI/C3/SXWOracleReveal` | `Source/XW/Private/UI/C3/SXWOracleReveal.h`<br>`Source/XW/Private/UI/C3/SXWOracleReveal.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 
