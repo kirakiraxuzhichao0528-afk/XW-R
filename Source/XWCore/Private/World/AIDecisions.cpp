@@ -131,11 +131,18 @@ namespace
 	}
 
 	/** 每颗能研的星一个候选（`Slot` = 树干；抽牌 2.0 落地 B6-14 删，分 ÷ 花费） */
-	void StarCandidate(const FXWWorld& World, FPersonHandle, FName, TArray<FAICandidate>& Out)
+	void StarCandidate(const FXWWorld& World, FPersonHandle King, FName, TArray<FAICandidate>& Out)
 	{
 		const FCivObservation* Obs = KingObs();
 		const FCivilization* Civ = KingCiv();
 		if (!Obs || !Civ) { return; }
+		// 按星的种类乘王的倾向（第 116 问第二步第 2 条，用户 11-19 第 128 问甲）：禁忌之学 × 好奇；机构、国策星 × 顺从与理智的平均；众神 × 野心；
+		// 两条树干上通往下一颗果实的路 × 野心；对不上的给中性 50（考量 R.Curious / R.Order / R.Ambition，0.5 ~ 0.75，与别的王的考量同一把尺子）
+		TSet<FName> FruitPath;
+		NextFruitPath(World, *Civ, FruitPath);
+		const float Curious = XWAIUtility::GetTendency(World, King, ETendency::Curiosity);
+		const float Order = 0.5f * (XWAIUtility::GetTendency(World, King, ETendency::Deference) + XWAIUtility::GetTendency(World, King, ETendency::Rationality));
+		const float Ambition = XWAIUtility::GetTendency(World, King, ETendency::Ambition);
 		for (const FXWCommand& Cmd : Obs->Actions)
 		{
 			if (Cmd.Verb != ECommandVerb::SetResearch) { continue; }
@@ -148,6 +155,10 @@ namespace
 			float Cost = 0.0f;
 			C.Weight = FMath::Max(0.0f, StarScore(World, Obs->Civ, *Civ, *Node, &Why, &Cost));
 			C.Inputs.Add(TEXT("Cost"), Cost);
+			const bool bInstitutionOrPolicy = Node->Unlocks.ContainsByPredicate([](const FProgressUnlock& U) { return U.Type == EUnlockType::Institution || U.Type == EUnlockType::Policy; });
+			C.Inputs.Add(TEXT("LeanCurious"), Node->Era == TEXT("Forbidden") ? Curious : 50.0f);
+			C.Inputs.Add(TEXT("LeanOrder"), Node->Tree == EProgressTree::Civic && bInstitutionOrPolicy ? Order : 50.0f);
+			C.Inputs.Add(TEXT("LeanAmbition"), (Node->Era == TEXT("Gods") || FruitPath.Contains(Node->Id)) ? Ambition : 50.0f);
 			C.Label = Why;
 			C.Commands.Add(Cmd);
 			C.Commands.Last().Reason = XWText::Fmt(TEXT("Rule.Why.Research"), TEXT("Unlocks"), FText::FromString(Why.IsEmpty() ? XWText::Str(TEXT("Rule.Why.NothingUnlocked")) : Why), TEXT("Cost"), XWText::Num(Cost));

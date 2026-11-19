@@ -7,7 +7,7 @@ Decision,Option,Rank,Weight,Considers,Cadence,Social,Note,Compensate
 Sample,Bold,0,1,Sample.Bold,Turn,No,样例：冒险
 Sample,Careful,0,1,Sample.Careful,Turn,No,样例：稳妥
 Sample,Social,0,1,Sample.Social,Turn,No,样例：交际
-King.Research,Star,0,1,,Turn,No,研究（L8c4）：这一手里的星，权 = 解锁物分 ÷ 实际花费（方针的倾向已乘在权重里）
+King.Research,Star,0,1,R.Curious | R.Order | R.Ambition,Turn,No,研究（L8c4）：这一手里的星，权 = 解锁物分 ÷ 实际花费（方针的倾向已乘在权重里）× 按星的种类乘王的倾向（第 128 问甲；三条对不上时同为中性 0.75，候选之间只比对上的）
 Errand.Method,Method,0,1,Method.Power | Method.Fit | Method.Bond | Method.Goal | Method.Fear,Event,No,办敕令挑做法（第一版落地 L8b-3）：承办人每到规划网的一个子目标挑一种；考量是他自己这几项四维的高低、合不合他的胆量；第 112 问甲第 4 条加：对差事对象的恨或在乎、个人目标、恐惧
 Person.Goal,Love,0,2,Goal.Love | Goal.Joy,Year,No,个人目标（L8c4）：求爱，对象是那个人；喜悦推（第 112 问甲第 3 条：底权 1 × 2 抵掉心境考量没有时的 0.5）
 Person.Goal,Revenge,0,8,Goal.Hatred | Goal.Vengeance | Goal.Grief | Goal.Anger | Goal.ExpWronged,Year,No,个人目标：复仇，对象是那个人；悲痛、愤怒、近年被害或被贬推（第 112 问甲第 3 条：底权 1 × 8 抵掉三条新考量没有时的 0.5）

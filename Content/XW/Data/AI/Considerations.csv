@@ -80,3 +80,6 @@ R.Trust,Input.Distrust,0,200,Inverse,,信上奏的人（0.5 ~ 1）
 # 讨价还价（King.Bargain）
 B.Cheap,Input.Cost,0,1.5,Inverse,,条件不贵（报酬占国库神性的比例、保的是王记仇的人、人情与承诺）
 B.Goal,Input.GoalFit,-200,100,Linear,,敕令组合：王的个人目标对口这一组（没对口 0.667、对口 1；底权 × 1.5 补回）
+R.Curious,Input.LeanCurious,-100,100,Linear,,研究：禁忌之学的星读王的好奇（别的星给 50；第 128 问甲）
+R.Order,Input.LeanOrder,-100,100,Linear,,研究：文化树干解锁机构或国策的星读王的顺从与理智的平均（别的星给 50）
+R.Ambition,Input.LeanAmbition,-100,100,Linear,,研究：众神的星与两条树干上通往下一颗果实的路读王的野心（别的星给 50）
