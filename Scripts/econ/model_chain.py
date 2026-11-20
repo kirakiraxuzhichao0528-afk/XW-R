@@ -54,7 +54,7 @@ def civ_of(city):
 
 
 def read(paths):
-	seeds = defaultdict(lambda: dict(bishops=defaultdict(dict), angels=defaultdict(dict), stars=defaultdict(dict), wonders=[], elder={}, myth={}, legend={}, perfect={}))
+	seeds = defaultdict(lambda: dict(bishops=defaultdict(dict), angels=defaultdict(dict), stars=defaultdict(dict), wonders=[], elder={}, myth={}, legend={}, perfect={}, bpath=defaultdict(lambda: defaultdict(dict))))
 	for p in paths:
 		seed = re.search(r'_s(\d+)\.log$', p).group(1)
 		S = seeds[seed]
@@ -69,6 +69,10 @@ def read(paths):
 				b, a = re.search(r'Bishop (\d+)', r), re.search(r'Angel (\d+)', r)
 				S['bishops'][m.group(2)][t] = int(b.group(1)) if b else 0
 				S['angels'][m.group(2)][t] = int(a.group(1)) if a else 0
+			m = re.search(r'\[XW\.Chain\] turn (\d+) (\S+) paths \| civ \S+ \| bishops by path (.*?) \|', line)
+			if m and m.group(2) in PATH_OF:   # 主教按途径（第 158 问叛逃：信别国神的主教）
+				for pp, n in re.findall(r'(Path\.\w+) (\d+)', m.group(3)):
+					S['bpath'][m.group(2)][pp][int(m.group(1))] = int(n)
 			m = re.search(r'turn (\d+) ([^ ]+) stars: technology (\d+), civic (\d+)', line)
 			if m and m.group(2) in PATH_OF:
 				S['stars'][m.group(2)][int(m.group(1))] = int(m.group(3)) + int(m.group(4))
@@ -136,6 +140,52 @@ def angels_timeline(S, mode, slot, build, horizon):
 	return out
 
 
+CIV_OF_PATH = {p: c for c, p in PATH_OF.items()}
+
+
+def angels_defect(S, slot, horizon, delay, allow_defect=True):
+	"""第 158 问乙：主教按自己的途径算。本国有本途径没人绑的神迹就在本国升；没有就（delay 年后）投奔信的那位神的国，
+	在那里用本途径的空神迹。每国每 slot 年升一人（本国的与投奔来的一起排），每条途径天使最多 3，一座神迹一位天使。
+	allow_defect=False 就是现状（按途径算、不许走）。返回 {升天使的国: [年份]}"""
+	walls = defaultdict(list)   # (国, 途径) → 神迹建成的年份
+	for (y, city, w, p) in S['wonders']:
+		c = civ_of(city)
+		if c and p:
+			walls[(c, p)].append(y)
+	used = defaultdict(int)      # (国, 途径) → 已绑的天使
+	path_n = defaultdict(int)    # 途径 → 天使数
+	took = defaultdict(int)      # (主教所在国, 途径) → 已经升走的
+	last = defaultdict(lambda: -999)
+	out = defaultdict(list)
+	for t in range(0, horizon + 1):
+		cands = defaultdict(list)   # 在哪国升 → [(主教所在国, 途径)]
+		for c, by in S['bpath'].items():
+			for p, series in by.items():
+				ready = int(step(series, t - 20) * 0.45 + 1e-9) - took[(c, p)]
+				if ready <= 0 or path_n[p] >= 3:
+					continue
+				own_free = sum(1 for y in walls[(c, p)] if y <= t) - used[(c, p)]
+				if own_free > 0:
+					cands[c].append((c, p))
+				elif allow_defect and c != CIV_OF_PATH.get(p) and CIV_OF_PATH.get(p):
+					g = CIV_OF_PATH[p]
+					free_g = sum(1 for y in walls[(g, p)] if y <= t - delay) - used[(g, p)]
+					if free_g > 0:
+						cands[g].append((c, p))
+		for host, lst in cands.items():
+			if t - last[host] < slot:
+				continue
+			c, p = lst[0]
+			if path_n[p] >= 3:
+				continue
+			used[(host, p)] += 1
+			path_n[p] += 1
+			took[(c, p)] += 1
+			last[host] = t
+			out[host].append(t)
+	return out
+
+
 def mythic_year(S, need, tier, path_share):
 	src = {'myth': S['myth'], 'legend': S['legend'], 'perfect': S['perfect']}[tier]
 	return first_year(src, lambda v: v * path_share >= need)
@@ -163,8 +213,14 @@ def main(argv):
 			'| legendary+:', ' '.join('%d:%d' % (t, S['legend'][t]) for t in sorted(S['legend']) if t % 100 == 0))
 		quasi_fruit = {c: first_year(S['stars'].get(c, {}), lambda v: v >= 70) for c in PATH_OF}
 		print('  quasi fruit (stars >= 70):', {c: y for c, y in quasi_fruit.items() if y})
-		for mode in ('status', 'move'):
-			ang = angels_timeline(S, mode, slot, build, horizon)
+		delay = int(next((argv[i + 1] for i, a in enumerate(argv) if a == '--defect-delay'), 5))
+		for mode in ('status', 'move', 'bypath', 'defect'):
+			if mode == 'bypath' or mode == 'defect':
+				if not S['bpath']:
+					continue
+				ang = angels_defect(S, slot, horizon, delay, allow_defect=(mode == 'defect'))
+			else:
+				ang = angels_timeline(S, mode, slot, build, horizon)
 			all_years = sorted(y for ys in ang.values() for y in ys)
 			steam = all_years[2] if len(all_years) >= 3 else None
 			for mult in mults:
@@ -186,7 +242,7 @@ def main(argv):
 						% (mode, mult, ('-' if wait is None else '%dy' % wait), steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi if quasi[c] or c in ('瓦卢西亚', '卡尔克萨', '福马尔哈特')), gods))
 
 
-if __name__ == '__main__' and '--fruit-price' not in sys.argv and '--gates' not in sys.argv:
+if __name__ == '__main__' and '--fruit-price' not in sys.argv and '--gates' not in sys.argv and '--wonder-rules' not in sys.argv:
 	main(sys.argv[1:])
 
 
@@ -466,3 +522,95 @@ def gates(argv):
 
 if __name__ == '__main__' and '--gates' in sys.argv:
 	gates(sys.argv[1:])
+
+
+
+# ---- 第 158 问：主教缺神迹的几种修法（叛逃 乙 / 本国任一神迹 甲 / 准神让出神迹 丁），读长跑里的事件算蒸汽 ----
+#   py -3 Scripts/econ/model_chain.py --wonder-rules Saved/tools/sim/sim_q157_s*.log
+#   读：天使、准神的真实年份；各国每 50 年「只差神迹」的主教数（promotion 行 Bishop>Angel 没有本途径未绑的神迹）；
+#       各国神迹的状态（XW.Chain 行 free / bound）与主教按途径（XW.Chain paths 行）；各国天使果实结成的年份。
+#   算：现状 = 第三位天使；每种修法给出「本来卡在神迹上的主教」能升的年份，和真实的天使合起来取第三位（同一途径最多 3 位）。
+#   精度：卡住的主教只在 50 年一格的统计里看得到，开始卡的年份取 max(本国天使果实, 上一格)；准神让出神迹那一年 + 1
+def wonder_rules(argv):
+	sys.stdout.reconfigure(encoding='utf-8')
+	ids = {}
+	for line in open('Content/XW/Data/Wonders.csv', encoding='utf-8-sig'):
+		q = line.strip().split(',')
+		if len(q) > 1 and q[1].startswith('Path.'):
+			ids[q[0]] = q[1]
+	for path in [a for a in argv if a.endswith('.log')]:
+		seed = re.search(r'_s(\d+)\.log$', path).group(1)
+		year = 0
+		angels, quasi, fruit = [], [], {}
+		blocked = defaultdict(dict)     # 国 → {格: 只差神迹的主教数}
+		free = defaultdict(dict)        # 国 → {格: [空着的神迹的途径]}
+		bpath = defaultdict(dict)       # 国 → {格: 人数最多的主教途径}
+		angel_civ = {}
+		for line in open(path, encoding='utf-8', errors='replace'):
+			m = re.search(r'\[XW\] Year (\d+)', line)
+			if m:
+				year = int(m.group(1))
+			m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 天使', line)
+			if m and civ_of(m.group(2)):
+				angels.append((year, civ_of(m.group(2))))
+				angel_civ[m.group(1)] = civ_of(m.group(2))
+			m = re.search(r'\[XW\] (\S+) contained the trait and became a quasi-god', line)
+			if m:
+				quasi.append((year, angel_civ.get(m.group(1))))
+			m = re.search(r'year (\d+) (\S+) fruit Angel', line)
+			if m and m.group(2) in PATH_OF:
+				fruit.setdefault(m.group(2), int(m.group(1)))
+			m = re.search(r'turn (\d+) (\S+) promotion:.*?Bishop>Angel 本国没有本途径中未被绑定的构筑神迹[^ ]* (\d+)', line)
+			if m and m.group(2) in PATH_OF:
+				blocked[m.group(2)][int(m.group(1))] = int(m.group(3))
+			m = re.search(r'\[XW\.Chain\] turn (\d+) (\S+) \| fruits .*?\| wonders (.*?) \|', line)
+			if m and m.group(2) in PATH_OF:
+				free[m.group(2)][int(m.group(1))] = [ids.get(w.split(':')[0]) for w in m.group(3).split() if w.endswith(':free')]
+			m = re.search(r'\[XW\.Chain\] turn (\d+) (\S+) paths \| civ \S+ \| bishops by path (.*?) \|', line)
+			if m and m.group(2) in PATH_OF:
+				by = re.findall(r'(Path\.\w+) (\d+)', m.group(3))
+				if by:
+					bpath[m.group(2)][int(m.group(1))] = max(by, key=lambda x: int(x[1]))[0]
+		real = sorted(y for y, c in angels)
+		def steam(extra):
+			allv = sorted(real + extra)
+			return allv[2] if len(allv) >= 3 else None
+		def first_block(c, ok):
+			"""第一个格：本国有只差神迹的主教，且 ok(格) 成立；返回估的年份"""
+			for T in sorted(blocked[c]):
+				if blocked[c][T] > 0 and ok(T):
+					return max(fruit.get(c, 0), T - 49)
+			return None
+		res = {}
+		# 甲：天使可用本国任一空的构筑神迹（不论途径）
+		res['甲 本国任一空神迹'] = [y for y in (first_block(c, lambda T, c=c: bool(free[c].get(T))) for c in blocked) if y]
+		# 乙：叛逃到信的那位神的国，用那里本途径的空神迹（那国要结了天使果实）
+		ext = []
+		for c in blocked:
+			def ok(T, c=c):
+				p = bpath[c].get(T)
+				g = next((x for x, pp in PATH_OF.items() if pp == p), None)
+				return p and g and g != c and p in (free[g].get(T) or []) and fruit.get(g, 9999) <= T
+			y = first_block(c, ok)
+			if y:
+				ext.append(y)
+		res['乙 叛逃到神的国'] = ext
+		# 丁：升准神时让出天使绑的神迹（本国或投奔来的、卡在神迹上的主教接着用）
+		ext = []
+		for q, c in quasi:
+			if not c:
+				continue
+			T = min([x for x in blocked[c] if x >= q] or [None]) if any(x >= q for x in blocked[c]) else None
+			if T is not None and blocked[c][T] > 0:
+				ext.append(q + 1)
+		res['丁 准神让出神迹'] = ext
+		res['乙 + 丁'] = res['乙 叛逃到神的国'] + res['丁 准神让出神迹']
+		print('=== seed %s | 天使果实 %s | 真实天使 %s | 准神 %s' % (seed, fruit, real, [q for q, c in quasi]))
+		print('  现状          蒸汽 %s' % steam([]))
+		for k, ext in res.items():
+			s = steam(ext)
+			print('  %-14s 蒸汽 %s（%s）| 多出来的天使 %s' % (k, s, ('%+d 年' % (s - steam([]))) if s and steam([]) else '-', sorted(ext)))
+
+
+if __name__ == '__main__' and '--wonder-rules' in sys.argv:
+	wonder_rules(sys.argv[1:])
