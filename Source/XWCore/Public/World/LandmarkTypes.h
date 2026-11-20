@@ -64,7 +64,6 @@ enum class ELandmarkSite : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetLandmarkSiteName(ELandmarkSite Site);
 XWCORE_API const TCHAR* GetLandmarkSiteId(ELandmarkSite Site);   // 英文 Id（日语版 T-1a）
 
 /** 奖励形状：双 S，或一个 S + 两个 A */
@@ -76,7 +75,6 @@ enum class ELandmarkReward : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward);
 XWCORE_API const TCHAR* GetLandmarkRewardId(ELandmarkReward Reward);   // 英文 Id（日语版 T-1a）
 
 /**
@@ -103,15 +101,12 @@ enum class ELandmarkEffect : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect);
 XWCORE_API const TCHAR* GetLandmarkEffectId(ELandmarkEffect Effect);   // 英文 Id（日语版 T-1a）
 
 struct FLandmarkDef
 {
 	FName Id;
 	FString DisplayName;
-	/** 文明6 原型（注释 / 面板用） */
-	FString Prototype;
 
 	ELandmarkClass Class = ELandmarkClass::Bounty;
 	int32 TileCount = 1;

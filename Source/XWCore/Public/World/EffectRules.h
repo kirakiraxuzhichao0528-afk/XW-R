@@ -271,18 +271,5 @@ namespace XWEffectRules
 {
 
 
-	/**
-	 * ⭐⭐⭐ 参照 §3-十二 要的**三个分开的函数**，第三个：
-	 *
-	 * ```
-	 * CanApplyEffect(effect, target)     免疫 —— 阻止施加，⚠️ 不清除已有
-	 * RemoveEffects(filter, target)      净化 —— 删除已有，⚠️ 不阻止再施加
-	 * IsEffectSuppressed(effect, ctx)    压制 —— ⭐ 存在但不参与结算
-	 * ```
-	 *
-	 * ⚠️⚠️ 前两个 `FBattleEffects` 已有雏形（`IsImmuneTo` / `Remove`），
-	 *    ⭐ **压制一直没有** —— 而 `EStackPolicy::Suppress` 要靠它。
-	 */
-	XWCORE_API bool IsEffectSuppressed(const FEffectInstance& Effect,
-		const class FBattleEffects& All);
+	// 压制 `IsEffectSuppressed` 2026-11-20 删（冗余审计 S3-101，用户第 145 问：从没接进结算，没有内容用）
 }

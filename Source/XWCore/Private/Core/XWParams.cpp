@@ -416,7 +416,6 @@ namespace
 		V.Field(TEXT("CareAffection"), P.CareAffection);
 		V.Field(TEXT("FeudLine"), P.FeudLine);
 		V.Field(TEXT("FeudDanger"), P.FeudDanger);
-		V.Field(TEXT("EmbezzleScale"), P.EmbezzleScale);
 		V.Field(TEXT("CheckAttrBase"), P.CheckAttrBase);
 		V.Field(TEXT("CheckAttrSpan"), P.CheckAttrSpan);
 		V.Field(TEXT("CheckChanceMin"), P.CheckChanceMin);

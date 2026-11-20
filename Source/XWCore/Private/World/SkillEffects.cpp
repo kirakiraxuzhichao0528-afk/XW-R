@@ -41,7 +41,7 @@ namespace
 		{
 			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(D.Id);   // 神赐术式的被动也收（ER-6-11g c3b）
 			const bool bBoon = XWSkillEffects::IsBoonId(D.Id) || XWSkillEffects::IsAffixId(D.Id);   // 恩赐（Boon.*）、装备词条（Affix.*，6g-2）：不是术式，一律当被动收
-			if ((!bBoon && (!Skill || Skill->Kind != ESkillKind::Passive)) || !D.Pending.IsEmpty()) { continue; }
+			if ((!bBoon && (!Skill || Skill->Kind != ESkillKind::Passive))) { continue; }
 			FPassiveCache& C = Cache.Add(D.Id);
 			for (const FEffectOp& Op : D.Ops)
 			{
@@ -389,7 +389,7 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(File, Root, OutErrors))
 		{
-			static const TSet<FString> KnownSkillKeys = { TEXT("Ops"), TEXT("Prepare"), TEXT("TargetCount"), TEXT("Pending"), TEXT("SiegeIgnore"), TEXT("Note"), TEXT("NoBasicAttack") };
+			static const TSet<FString> KnownSkillKeys = { TEXT("Ops"), TEXT("Prepare"), TEXT("TargetCount"), TEXT("Note"), TEXT("NoBasicAttack") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : Root->Values)
 			{
 				if (Entry.Key.StartsWith(TEXT("#"))) { continue; }   // 「#说明」之类的注释键
@@ -414,8 +414,6 @@ namespace
 				}
 				else if (O->TryGetNumberField(TEXT("TargetCount"), Number)) { D.TargetsMin = D.TargetsMax = (int32)Number; }
 				if (D.TargetsMin < 1 || D.TargetsMax < D.TargetsMin) { OutErrors.Add(Where + TEXT(" TargetCount must be N or [min, max], at least 1")); }
-				O->TryGetStringField(TEXT("Pending"), D.Pending);
-				if (O->TryGetNumberField(TEXT("SiegeIgnore"), Number)) { D.SiegeIgnorePercent = (float)Number; }
 				O->TryGetBoolField(TEXT("NoBasicAttack"), D.bNoBasicAttack);   // 装着就不能普攻（千刃红莲阵；c5c）
 
 				const TArray<TSharedPtr<FJsonValue>>* Ops = nullptr;
@@ -430,7 +428,7 @@ namespace
 						D.Ops.Add(MoveTemp(Op));
 					}
 				}
-				if (D.Ops.Num() == 0 && D.Pending.IsEmpty() && D.SiegeIgnorePercent <= 0.0f) { OutErrors.Add(Where + TEXT(" has no Ops and no Pending")); }
+				if (D.Ops.Num() == 0) { OutErrors.Add(Where + TEXT(" has no Ops")); }
 
 				if (OutErrors.Num() == Before)
 				{

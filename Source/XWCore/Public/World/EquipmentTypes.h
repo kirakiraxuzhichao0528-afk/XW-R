@@ -75,7 +75,7 @@ struct FEquipmentDef
 	/** 流派（2.0 落地 B6-21）：Assault / Bulwark / Swift / Stratagem；配装看武器的流派和术式的流派对不对得上（B6-20） */
 	FName School;
 
-	/** 时代（B6-21，只给面板和读表校验）：Ancient / Classical / Steam */
+	/** 时代（B6-21，只给读表校验）：Ancient / Classical / Steam */
 	FName Era;
 
 	/** 要哪一种战略资源（B6-21：远古铜、古典铁或马、蒸汽硝石或煤；原来种类不限） */

@@ -2092,7 +2092,7 @@ namespace
 		for (const FNeutralSkillDef* S : Skills)
 		{
 			const FSkillEffectDef* FX = XWSkillEffects::Find(S->Id);
-			const FString Wired = !FX ? FString(TEXT("no effects")) : FX->Pending.IsEmpty() ? FString(TEXT("wired")) : FString::Printf(TEXT("effects wired in %s"), *FX->Pending);
+			const FString Wired = !FX ? FString(TEXT("no effects")) : FString(TEXT("wired"));
 			XW_DEV_LOG(TEXT("  %s%s | %s | %s %s | chance %s | %s | %s"), Algo::Find(Person->SkillSlots, S->Id) ? TEXT("★") : TEXT(""), *S->Name,
 				*XWSignatureSkills::GetGodSkillPlaystyle(S->Id).ToString(), GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
 				*S->Chance, *Wired, *S->Effect);

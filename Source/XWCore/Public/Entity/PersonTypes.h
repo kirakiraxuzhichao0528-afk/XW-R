@@ -100,7 +100,6 @@ struct FPersonality
 	/** 十六型之一（`PersonalityTypes.csv` 的 Id，如 INTJ）；还没定 = NAME_None */
 	FName Type;
 
-	float GetFunction(ECognitiveFunction Function) const { return Functions[(int32)Function]; }
 
 	/** 四个字母，比如 INTJ；还没定是「????」 */
 	XWCORE_API FString GetLetters() const;
@@ -147,11 +146,6 @@ struct FPerson
 {
 	// --- 身份 ---
 	FString Name;
-
-	// 🗑️ 待删（2026-09-19 重构）—— 用户定「出身整个不要了」。
-	//    ⚠️ 仍在序列化里，删的时候一起 `SaveStateVersion` +1。
-	/** 🗑️ 出身。⚠️ 全项目零机制效果，已废弃 */
-	FString Origin;
 
 	FCivilizationHandle Civilization;
 
@@ -216,16 +210,6 @@ struct FPerson
 	 */
 	float ReasonCapacity = 0.0f;
 
-	// 🗑️ 待删（2026-09-19 重构）—— 理性出生时一次划走，没有"恢复"这回事。
-	//    ⭐ 2026-09-22：`ReplenishFromPool` 与每回合那次调用**都已摘掉** ——
-	//    ⚠️ 剩下的障碍只有守恒审计与存档。
-	/** 🗑️ 天赋：理性恢复速度。已废弃 */
-	float ReasonRecoveryRate = 0.0f;
-
-	// 🗑️ 待删（2026-09-19 重构）—— 理性不再被消耗，它恒等于 `ReasonCapacity`。
-	/** 🗑️ 当前持有的理性。已废弃 */
-	float CurrentReason = 0.0f;
-
 	/**
 	 * ⭐⭐ **当前神性** —— ⚠️ 字段名沿用 `BoundReason`（用户 2026-09-19 定），
 	 * 但**它不再绑定任何理性**：
@@ -249,13 +233,6 @@ struct FPerson
 	 * 出生 = 出生时掷的神性（登记进注册表时补上，`FEntityRegistry::AddPerson`）。战斗的血量上限读它
 	 */
 	float DivinityCap = 0.0f;
-
-	/**
-	 * 🗑️ 待删（2026-09-19 重构）——
-	 * ⚠️ 旧含义是「从犹格占用的总理性 = 当前持有 + 已绑定」。
-	 * ⭐ 新模型下这个数就是 `ReasonCapacity`，这个函数没有存在的必要。
-	 */
-	float GetTotalReasonHeld() const { return CurrentReason + BoundReason; }
 
 	/**
 	 * ⭐⭐ 他现在**最多能持有多少神性** —— ⚠️ **两道闸取小**。
@@ -525,14 +502,6 @@ struct FPerson
 	/** 开国者等外人让出城址已等了几回合（ER-6-11d d1-a） */
 	int32 FounderWaitTurns = 0;
 
-	/**
-	 * ⚠️ 入队时他站的那一格 —— ⭐ **队散了要把他放回哪**。
-	 *
-	 * ⚠️⚠️ 人进了队就不在地图上了。城要是被**整个毁掉**，城心都没了，
-	 *    ⭐ 不记下这一格的话，他会永远卡在一个**看不见的地方**，而那不报错。
-	 */
-	int32 QueueReturnTile = INDEX_NONE;
-
 	// ⭐⭐ 2026-09-21：`TrainingPathway` / `PathwayProgress` / `bBathedInGrace`
 	//    **三个字段整组删除**（养成废除，用户定）。⚠️ 存档版本随之 +1。
 	//    ⭐ 晋升现在只看「理性容量 ≥ 神性阶梯门槛 + 当前神性 ≥ 门槛」。
@@ -701,7 +670,6 @@ struct FPerson
 	friend FArchive& operator<<(FArchive& Ar, FPerson& Person)
 	{
 		Ar << Person.Name;
-		Ar << Person.Origin;
 		Ar << Person.Civilization;
 
 		uint8 RankRaw = (uint8)Person.Rank;
@@ -719,8 +687,6 @@ struct FPerson
 		Ar << Person.Height;
 		Ar << Person.Weight;
 		Ar << Person.ReasonCapacity;
-		Ar << Person.ReasonRecoveryRate;
-		Ar << Person.CurrentReason;
 		Ar << Person.BoundReason;
 		Ar << Person.PathwayHistory;
 
@@ -739,7 +705,6 @@ struct FPerson
 		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
 		Ar << Person.FounderWaitTurns;   // ⭐ 2026-09-27（ER-6-11d d1-a）—— 34 → 35
-		Ar << Person.QueueReturnTile;
 		Ar << Person.bMaddened;
 		Ar << Person.MaddenedBy;
 		Ar << Person.bMythicFormActive;

@@ -222,13 +222,7 @@ int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person)
 
 void TickServe(FXWWorld& World)
 {
-	// 侍奉的时间按百分比加快（梦殿 1.5 倍，L9b）：按回合摊开，第 N 回合累计到 N × (1 + %)，计数是整数
-	auto ServeStep = [&World](FCityHandle CityHandle)
-	{
-		const float Rate = 1.0f;   // 梦殿的侍奉加速 2026-11-08 随神的特色删（D3-1）
-		const int32 Turn = World.GetCurrentTurn();
-		return FMath::Max(1, FMath::FloorToInt(Turn * Rate + 1e-4f) - FMath::FloorToInt((Turn - 1) * Rate + 1e-4f));
-	};
+	// 侍奉每回合 +1（梦殿的 1.5 倍加速 2026-11-08 随神的特色删，D3-1；冗余审计 S3-27 把恒为 1 的算式收掉）
 	TSet<FPersonHandle> Served;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
@@ -241,7 +235,7 @@ void TickServe(FXWWorld& World)
 			const FDistrict* D = World.GetDistricts().Find(DH);
 			const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
 			if (!Def || !Def->Tags.Contains(TEXT("Serve"))) { continue; }   // 侍奉：在带「侍奉」的楼里工作（祈祷殿、大圣堂；2.0 落地 B5：原圣地区域）
-			const int32 Step = ServeStep(CityHandle);
+			const int32 Step = 1;
 			for (FPersonHandle H : D->Workers)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
@@ -258,7 +252,7 @@ void TickServe(FXWWorld& World)
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
 		const FPerson* P = World.GetEntities().FindPerson(King);
 		if (!P || !P->MainGod.IsSet() || !Capital.IsSet() || Served.Contains(King)) { continue; }
-		if (World.GetDistricts().CityHasBuildingTag(Capital, TEXT("Serve"))) { XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(P->MainGod), SeqServedCounter, ServeStep(Capital)); }
+		if (World.GetDistricts().CityHasBuildingTag(Capital, TEXT("Serve"))) { XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(P->MainGod), SeqServedCounter, 1); }
 	}
 }
 

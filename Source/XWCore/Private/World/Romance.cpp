@@ -22,7 +22,6 @@
 #include "World/Network.h"
 #include "World/Obedience.h"
 #include "World/Offices.h"
-#include "World/Regime.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -92,7 +91,7 @@ namespace
 
 	struct FMarriageCustom
 	{
-		/** Default / Regime / God */
+		/** Default / God */
 		FName Subject;
 		FName Id;
 		bool bAllowSameSex = true;
@@ -114,9 +113,8 @@ namespace
 				C.Subject = XWData::ParseIdCell(T, Row, TEXT("Subject"));
 				C.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 				const FString SameSex = T.Get(Row, T.FindColumn(TEXT("SameSex")));
-				if (C.Subject != TEXT("Default") && C.Subject != TEXT("Regime") && C.Subject != TEXT("God")) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" must be Default, Regime or God")); continue; }
+				if (C.Subject != TEXT("Default") && C.Subject != TEXT("God")) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" must be Default or God")); continue; }
 				if (C.Subject != TEXT("Default") && C.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" needs an Id")); continue; }
-				if (C.Subject == TEXT("Regime") && !XWRegime::Find(C.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown regime ") + C.Id.ToString()); continue; }
 				if (SameSex != TEXT("Allow") && SameSex != TEXT("Forbid")) { OutErrors.Add(T.Where(Row, TEXT("SameSex")) + TEXT(" must be Allow or Forbid")); continue; }
 				C.bAllowSameSex = SameSex == TEXT("Allow");
 				Out.Add(C);
@@ -607,9 +605,7 @@ namespace XWRomance
 
 bool AllowsSameSex(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	const FRegimeDef* Regime = Civ.IsSet() ? XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity) : nullptr;
-	const FMarriageCustom* C = Regime ? FindCustom(TEXT("Regime"), Regime->Id) : nullptr;
-	if (!C) { C = FindCustom(TEXT("Default"), NAME_None); }
+	const FMarriageCustom* C = FindCustom(TEXT("Default"), NAME_None);   // 国的婚俗按政体查 2026-11-20 删（政体行 D2-7 删了，冗余审计 S3-55）
 	return !C || C->bAllowSameSex;
 }
 

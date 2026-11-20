@@ -41,19 +41,8 @@ class FXWWorld;
 namespace XWAppeasement
 {
 	/**
-	 * ⭐ 掷一件安抚物。
-	 *
-	 * @param SourceId  采自哪种资源（进物品的 Id，只用来起名）
-	 * @param Stream    ⚠️ 必须传进来 —— 掷点要可复现
-	 *
-	 * ⚠️ 返回的物品里 `StoredReason` **还没有从犹格池里扣**。
-	 *    调用方必须扣，否则守恒立刻就破。
-	 */
-
-
-	/**
 	 * 按指定品级造一件（品级已经掷好了）。
-	 * ⚠️ 与 `Roll` 一样，`StoredReason` 还没有从犹格池里扣，调用方必须扣。
+	 * ⚠️ `StoredReason` 还没有从犹格池里扣，调用方必须扣。
 	 */
 	XWCORE_API FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier);
 
@@ -62,5 +51,5 @@ namespace XWAppeasement
 
 
 	/** 同上，但用给定的 0 ~ 1 的数挑档（场景能固定那一掷：走 `DebugExploreRoll`） */
-	XWCORE_API EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost = 1.0f);
+	XWCORE_API EAppeasementTier PickTier(int32 Row, float Fraction);
 }

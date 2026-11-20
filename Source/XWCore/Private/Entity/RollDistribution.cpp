@@ -3,18 +3,7 @@
 #include "Entity/RollDistribution.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetRollShapeName(ERollShape Shape)
-{
-	switch (Shape)
-	{
-	case ERollShape::Uniform:  return XWText::Ptr(TEXT("Enum.ERollShape.Uniform"));
-	case ERollShape::Normal:   return XWText::Ptr(TEXT("Enum.ERollShape.Normal"));
-	case ERollShape::PowerLow: return XWText::Ptr(TEXT("Enum.ERollShape.PowerLow"));
-	default:                   return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetRollShapeName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetRollShapeId(ERollShape Value)
 {
 	switch (Value)

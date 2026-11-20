@@ -28,7 +28,7 @@ struct FNeutralSkillDef
 	FString Name;
 	/** 流派（2.0 落地 B6-18）：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比（B6-20） */
 	FName School;
-	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只给面板和规则兜底挑术式用，执行仍看 Ops */
+	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只读表校验，执行看 Ops（「克制与联动」是新设计，见术式卡） */
 	FName Link;
 	ESkillGrade Grade = ESkillGrade::D;
 	/** Num = 还没换算 */
@@ -39,7 +39,6 @@ struct FNeutralSkillDef
 	FString Chance;
 	FString Effect;
 	FString Scaling;
-	FString Notes;
 
 	bool IsConverted() const { return Kind != ESkillKind::Num; }
 };

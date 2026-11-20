@@ -133,8 +133,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PendingBargains);
 	Mark(TEXT("Network"));   // 关系网络（重做落地 1a）—— 102 → 103
 	XWNetwork::SerializeBooks(Ar, Network);
-	Mark(TEXT("NetworkArchive"));   // 旧账单独一段（用户定）
-	XWNetwork::SerializeArchive(Ar, Network);
 	Mark(TEXT("Organizations"));   // 组织表（重做落地 2d：家族）—— 108 → 109
 	XWNetwork::SerializeOrganizations(Ar, Network);
 	Mark(TEXT("Era"));   // 世界时代（重做落地 3a）—— 110 → 111

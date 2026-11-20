@@ -27,12 +27,6 @@ struct FSkillEffectDef
 	int32 TargetsMin = 1;
 	int32 TargetsMax = 1;
 
-	/** 非空 = 还没接执行（写接到哪一段，例如 d3）；检查放行，执行时计入「没接线」 */
-	FString Pending;
-
-	/** 装着它时打城多忽视几个百分点的城墙减伤（破垣：5；ER-6-11d d3-a） */
-	float SiegeIgnorePercent = 0.0f;
-
 	/** 装着这条就不能普攻（千刃红莲阵；`不能普攻`；ER-6-11g c5c） */
 	bool bNoBasicAttack = false;
 

@@ -218,10 +218,7 @@ namespace
 		const int32 Keep = FMath::Max(1, XWParams::Get<FNetworkParams>().RecentSources);
 		while (Tie.Recent.Num() > Keep)
 		{
-			FArchivedRelationSource& Old = World.Network.Archive.FindOrAdd(Subject).AddDefaulted_GetRef();
-			Old.Target = Tie.Target;
-			Old.Source = Tie.Recent[0];
-			Tie.Recent.RemoveAt(0);
+			Tie.Recent.RemoveAt(0);   // 更早的丢掉、只记个数（旧账 2026-11-20 删，S3-52）
 			++Tie.ArchivedCount;
 		}
 	}
@@ -537,7 +534,6 @@ void PruneDead(FXWWorld& World, FNetNode Subject)
 		Book->Ties = MoveTemp(Kept);
 		if (Book->Ties.Num() == 0) { Net.Books.Remove(Subject); }
 	}
-	Net.Archive.Remove(Subject);
 }
 
 void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out)
@@ -629,18 +625,6 @@ void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArr
 	Out.Sort();
 }
 
-void GetArchived(const FXWWorld& World, FNetNode Subject, FNetNode Target, TArray<FArchivedRelationSource>& Out)
-{
-	Out.Reset();
-	if (const TArray<FArchivedRelationSource>* All = World.Network.Archive.Find(Subject))
-	{
-		for (const FArchivedRelationSource& A : *All)
-		{
-			if (!Target.IsSet() || A.Target == Target) { Out.Add(A); }
-		}
-	}
-}
-
 FString GetNodeName(const FXWWorld& World, FNetNode Node)
 {
 	if (Node.Kind == ENetNodeKind::Self) { return XWText::Str(TEXT("Network.Self")); }
@@ -654,8 +638,9 @@ void Describe(const FXWWorld& World, FNetNode Subject, TArray<FString>& OutLines
 {
 	auto KindName = [](FName Kind) { const FRelationKindDef* Def = FindKind(Kind); return Def ? Def->Name : Kind.ToString(); };
 	const FRelationBook* Book = FindBook(World, Subject);
-	const TArray<FArchivedRelationSource>* Archived = World.Network.Archive.Find(Subject);
-	OutLines.Add(FString::Printf(TEXT("%s: %d ties, %d archived sources"), *GetNodeName(World, Subject), Book ? Book->Ties.Num() : 0, Archived ? Archived->Num() : 0));
+	int32 Archived = 0;
+	if (Book) { for (const FRelationTie& T : Book->Ties) { Archived += T.ArchivedCount; } }
+	OutLines.Add(FString::Printf(TEXT("%s: %d ties, %d archived sources"), *GetNodeName(World, Subject), Book ? Book->Ties.Num() : 0, Archived));
 	if (!Book) { return; }
 	for (const FRelationTie& Tie : Book->Ties)
 	{
@@ -712,11 +697,6 @@ void RebuildHolders(FRelationNetwork& Network)
 			}
 		}
 	}
-}
-
-void SerializeArchive(FArchive& Ar, FRelationNetwork& Network)
-{
-	XWArchive::SerializeSorted(Ar, Network.Archive);
 }
 
 void SerializeOrganizations(FArchive& Ar, FRelationNetwork& Network)

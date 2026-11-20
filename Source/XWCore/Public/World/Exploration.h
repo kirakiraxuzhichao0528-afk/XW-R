@@ -168,8 +168,6 @@ struct FExplorationParams
 	/** 不肯同队：两人互相仇恨到这么多（或是情敌），差遣的危险度 + FeudDanger（听令照常讨价还价） */
 	float FeudLine = 50.0f;
 	float FeudDanger = 30.0f;
-	/** 私吞：队长按贪率留下一件道具的几率倍数（贪率 × 这个数） */
-	float EmbezzleScale = 1.0f;
 	/** 探索的判定：成功率 = (四维 − 这个) ÷ CheckAttrSpan，夹在 CheckChanceMin ~ CheckChanceMax（第一版落地 L9c-E1 从代码挪来） */
 	float CheckAttrBase = 8.0f;
 	/** 探索的判定：四维每多这么多成功率 + 100%（第一版落地 L9c-E1 从代码挪来） */

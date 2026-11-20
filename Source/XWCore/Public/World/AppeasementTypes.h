@@ -99,12 +99,4 @@ XWCORE_API const TCHAR* GetAppeasementTierId(EAppeasementTier Tier);   // 英文
 /** ⚠️⚠️ 占位：几种示例安抚物。真实物品表待设计 */
 namespace XWAppeasement
 {
-	/**
-	 * ⭐ 一件**没有任何效果**的占位安抚物。
-	 *
-	 * ⚠️⚠️ 2026-09-22 起安抚物**不能带着了** —— ⭐ 用户定它只有两个用法：
-	 *    **做装备** 与 **吃掉**。⏳ 两条都还没做，所以它现在确实只是一件东西：
-	 *    有品级、有词条名、有凝固的理性（⚠️ 守恒审计看这一栏），没有效果。
-	 */
-	XWCORE_API FItemInstance MakeGeneric();
 }

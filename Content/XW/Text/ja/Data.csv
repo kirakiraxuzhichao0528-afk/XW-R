@@ -908,7 +908,6 @@ RelationCounters.InstSway.Name,機関の権勢
 RelationCounters.AdmirerPlea.Name,最後に主人公へ陳情した年
 RelationCounters.PactMarriageOffer.Name,和親要請の書簡の期限
 RelationCounters.MarriageOffered.Name,和親に出された期限
-RelationCounters.ConsulYears.Name,執政官であった年数
 Edicts.Reward.Name,褒賞
 Edicts.GiftLuxury.Name,珍品を賜う
 Edicts.GrantAppeasement.Name,下賜
@@ -1091,7 +1090,6 @@ Experiences.Restored.Name,爵を回復した
 Experiences.ReviewGood.Name,考課で上を得た
 Experiences.ReviewBad.Name,考課で下を得た
 ModifierEffects.NeighborYield.Gold.Name,隣接する改良の金貨
-RelationCounters.StoneEyeSeen.Name,グロースの像に怯えた
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前

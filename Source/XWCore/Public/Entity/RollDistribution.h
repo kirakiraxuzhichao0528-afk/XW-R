@@ -53,7 +53,6 @@ enum class ERollShape : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetRollShapeName(ERollShape Shape);
 XWCORE_API const TCHAR* GetRollShapeId(ERollShape Shape);   // 英文 Id（日语版 T-1a）
 
 /** 一个档 */
@@ -88,25 +87,6 @@ struct FRollBand
 	FRollBand(float InMin, float InMax, float InWeight)
 		: Min(InMin), Max(InMax), Weight(InWeight) {}
 
-	/** ⭐ 正态档 */
-	static FRollBand MakeNormal(float InMin, float InMax, float InWeight,
-		float InCenter, float InDeviation)
-	{
-		FRollBand Band(InMin, InMax, InWeight);
-		Band.Shape = ERollShape::Normal;
-		Band.Center = InCenter;
-		Band.Deviation = InDeviation;
-		return Band;
-	}
-
-	/** ⭐ 幂偏斜档 */
-	static FRollBand MakePowerLow(float InMin, float InMax, float InWeight, float InSkew)
-	{
-		FRollBand Band(InMin, InMax, InWeight);
-		Band.Shape = ERollShape::PowerLow;
-		Band.Skew = InSkew;
-		return Band;
-	}
 };
 
 /**

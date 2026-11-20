@@ -16,7 +16,6 @@ MythicWait,God,Civilization
 Proficiency,Person,Interest
 HeirYears,Person,Civilization
 FirstOffice,Person,Civilization
-ConsulYears,Person,Civilization
 Arrears,Person,City
 Remission,City,Civilization
 PeerRank,Person,Organization
@@ -40,7 +39,6 @@ LoanPrincipal,Civilization,Civilization
 LoanOwed,Civilization,Civilization
 LoanArrears,Civilization,Civilization
 HeardFrom,Civilization,Civilization
-StoneEyeSeen,Person,City
 GiftedAppeasement,Person,Person
 Offered,Person,God
 Widowed,Person,Person

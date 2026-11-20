@@ -155,7 +155,6 @@ namespace
 			N.Chance = Def.Chance;
 			N.Effect = Def.Effect;
 			N.Scaling = Def.Scaling;
-			N.Notes = Def.Notes;
 			Out.Add(MoveTemp(N));
 			Paths.Add(Def.Pathway);
 			Styles.Add(Def.Playstyle);
@@ -185,7 +184,6 @@ namespace
 		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
 		const int32 CPathway = Table.FindColumn(TEXT("Pathway"));
 		const int32 CPlaystyle = Table.FindColumn(TEXT("Playstyle"));
-		const int32 CNotes = Table.FindColumn(TEXT("Notes"));
 
 		TSet<FName> Ids;
 		TSet<FString> Names;
@@ -253,7 +251,6 @@ namespace
 			Def.Chance = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Chance"));
 			Def.Effect = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Effect"));
 			Def.Scaling = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Scaling"));
-			Def.Notes = Table.Get(Row, CNotes);
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{

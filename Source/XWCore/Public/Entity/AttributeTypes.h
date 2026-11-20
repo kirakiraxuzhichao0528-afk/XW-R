@@ -98,7 +98,6 @@ enum class EScalingAttribute : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute);
 XWCORE_API const TCHAR* GetScalingAttributeId(EScalingAttribute Attribute);   // 英文 Id（日语版 T-1a）
 
 /** ⭐ 转成 `EAttribute`。⚠️ `None` 返回 `EAttribute::Num` */

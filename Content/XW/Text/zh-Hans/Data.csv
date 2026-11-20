@@ -1079,7 +1079,6 @@ RelationCounters.InstSway.Name,机构的权势
 RelationCounters.AdmirerPlea.Name,上次向主角陈情的年份
 RelationCounters.PactMarriageOffer.Name,求和亲的来书到期
 RelationCounters.MarriageOffered.Name,被提去和亲的期限
-RelationCounters.ConsulYears.Name,做执政官的年数
 Edicts.Reward.Name,赏赐
 Edicts.GiftLuxury.Name,赐奇珍
 Edicts.GrantAppeasement.Name,赐理性之叶
@@ -1262,7 +1261,6 @@ Experiences.Restored.Name,复过爵
 Experiences.ReviewGood.Name,考评得过上
 Experiences.ReviewBad.Name,考评得过下
 ModifierEffects.NeighborYield.Gold.Name,相邻改良的金币
-RelationCounters.StoneEyeSeen.Name,被格赫罗斯像吓过
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字

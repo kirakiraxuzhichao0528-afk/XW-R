@@ -34,34 +34,7 @@ const TCHAR* GetLandmarkClassId(ELandmarkClass Value)
 	}
 }
 
-const TCHAR* GetLandmarkSiteName(ELandmarkSite Site)
-{
-	switch (Site)
-	{
-	case ELandmarkSite::Coast:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Coast"));
-	case ELandmarkSite::Ocean:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Ocean"));
-	case ELandmarkSite::Lake:               return XWText::Ptr(TEXT("Enum.ELandmarkSite.Lake"));
-	case ELandmarkSite::FlatGrassland:      return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatGrassland"));
-	case ELandmarkSite::FlatDesert:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatDesert"));
-	case ELandmarkSite::Desert:             return XWText::Ptr(TEXT("Enum.ELandmarkSite.Desert"));
-	case ELandmarkSite::Hills:              return XWText::Ptr(TEXT("Enum.ELandmarkSite.Hills"));
-	case ELandmarkSite::Flat:               return XWText::Ptr(TEXT("Enum.ELandmarkSite.Flat"));
-	case ELandmarkSite::AnyLand:            return XWText::Ptr(TEXT("Enum.ELandmarkSite.AnyLand"));
-	case ELandmarkSite::CoastalLand:        return XWText::Ptr(TEXT("Enum.ELandmarkSite.CoastalLand"));
-	case ELandmarkSite::WaterfrontLand:     return XWText::Ptr(TEXT("Enum.ELandmarkSite.WaterfrontLand"));
-	case ELandmarkSite::NearForest:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.NearForest"));
-	case ELandmarkSite::NearMountain:       return XWText::Ptr(TEXT("Enum.ELandmarkSite.NearMountain"));
-	case ELandmarkSite::Mountains:          return XWText::Ptr(TEXT("Enum.ELandmarkSite.Mountains"));
-	case ELandmarkSite::FlatDesertOrPlains: return XWText::Ptr(TEXT("Enum.ELandmarkSite.FlatDesertOrPlains"));
-	case ELandmarkSite::PlainsOrGrassland:  return XWText::Ptr(TEXT("Enum.ELandmarkSite.PlainsOrGrassland"));
-	case ELandmarkSite::Rainforest:         return XWText::Ptr(TEXT("Enum.ELandmarkSite.Rainforest"));
-	case ELandmarkSite::Volcano:            return XWText::Ptr(TEXT("Enum.ELandmarkSite.Volcano"));
-	case ELandmarkSite::Fallen:             return XWText::Ptr(TEXT("Enum.ELandmarkSite.Fallen"));
-	default:                                return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkSiteName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
 {
 	switch (Value)
@@ -89,17 +62,7 @@ const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
 	}
 }
 
-const TCHAR* GetLandmarkRewardName(ELandmarkReward Reward)
-{
-	switch (Reward)
-	{
-	case ELandmarkReward::OneS: return XWText::Ptr(TEXT("Enum.ELandmarkReward.OneS"));
-	case ELandmarkReward::TwoA: return XWText::Ptr(TEXT("Enum.ELandmarkReward.TwoA"));
-	default:                         return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkRewardName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
 {
 	switch (Value)
@@ -110,27 +73,7 @@ const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
 	}
 }
 
-const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect)
-{
-	switch (Effect)
-	{
-	case ELandmarkEffect::FreshWater:                 return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FreshWater"));
-	case ELandmarkEffect::NoFreshWater:               return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoFreshWater"));
-	case ELandmarkEffect::MovePlusOne:                return XWText::Ptr(TEXT("Enum.ELandmarkEffect.MovePlusOne"));
-	case ELandmarkEffect::DefensePlus3:               return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefensePlus3"));
-	case ELandmarkEffect::DefenseMinus2:              return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefenseMinus2"));
-	case ELandmarkEffect::DefensePlus15:              return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DefensePlus15"));
-	case ELandmarkEffect::FullHealAdjacent:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FullHealAdjacent"));
-	case ELandmarkEffect::HealAnywhereOnVisit:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.HealAnywhereOnVisit"));
-	case ELandmarkEffect::AdjacentDistrictProduction: return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AdjacentDistrictProduction"));
-	case ELandmarkEffect::DoubleAdjacentTerrain:      return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DoubleAdjacentTerrain"));
-	case ELandmarkEffect::NoImprovements:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoImprovements"));
-	case ELandmarkEffect::SweepAway:                  return XWText::Ptr(TEXT("Enum.ELandmarkEffect.SweepAway"));
-	default:                                          return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkEffectName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkEffectId(ELandmarkEffect Value)
 {
 	switch (Value)
@@ -186,7 +129,6 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name"), &OutErrors);
-			D.Prototype = T.Get(Row, C(TEXT("Prototype")));
 			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetLandmarkClassId, D.Class, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("TileCount")), D.TileCount, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Site"), &GetLandmarkSiteId, D.Site, OutErrors);

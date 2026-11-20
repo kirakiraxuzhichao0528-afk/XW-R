@@ -1,5 +1,5 @@
 {
- "#说明": "术式「做什么」（ER-6-11d d2-b）。名字、类型、距离、目标、几率在 NeutralSkills.csv；这里只写指令。键与取值都写英文（日语版 T-1a / T-1d / T-1e）：Ops（指令列表）· Prepare（掷中后几回合才打出）· TargetCount（N 或 [最少,最多]）· Pending（还没接执行）· SiegeIgnore（打城多忽视几个百分点的城墙减伤）· NoBasicAttack · Note。每条指令：Verb、Target、Value、Turns、Status / Attribute / Range、DamageType、If（条件）、Then（触发后）……中文对照见 docs/基地/5-日志/2026-10-13.md「T-1e」",
+ "#说明": "术式「做什么」（ER-6-11d d2-b）。名字、类型、距离、目标、几率在 NeutralSkills.csv；这里只写指令。键与取值都写英文（日语版 T-1a / T-1d / T-1e）：Ops（指令列表）· Prepare（掷中后几回合才打出）· TargetCount（N 或 [最少,最多]）· NoBasicAttack · Note。每条指令：Verb、Target、Value、Turns、Status / Attribute / Range、DamageType、If（条件）、Then（触发后）……中文对照见 docs/基地/5-日志/2026-10-13.md「T-1e」",
 	"Skill.200100": {"Note": "流矢（B6-18）：攻击 110%，自身先攻时 130%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.1, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true, "Not": true}}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.3, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true}}]},
 	"Skill.200108": {"Note": "裂创（B6-18）：普攻后再攻击 110%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.1}]},
 	"Skill.200110": {"Note": "放血（2.0 落地 B6-18）：流血 70%，2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Bleed", "Value": 0.7, "Turns": 2, "Scaling": "Agility"}]},

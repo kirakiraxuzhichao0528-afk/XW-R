@@ -33,7 +33,7 @@ struct FSignatureSkillDef
 	FString Name;
 	/** 流派（2.0 落地 B6-18）：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比（B6-20） */
 	FName School;
-	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只给面板和规则兜底挑术式用，执行仍看 Ops */
+	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只读表校验，执行看 Ops（「克制与联动」是新设计，见术式卡） */
 	FName Link;
 	ESkillGrade Grade = ESkillGrade::A;
 	ESkillKind Kind = ESkillKind::Active;
@@ -52,7 +52,6 @@ struct FSignatureSkillDef
 	FName Pathway;
 	/** 神赐属于哪种打法（`Playstyles.csv` 的 Id；第 4 步 4e-3）；只有填了 Pathway 的才有 */
 	FName Playstyle;
-	FString Notes;
 
 	bool IsReservedForPathway() const { return !Pathway.IsNone(); }
 };

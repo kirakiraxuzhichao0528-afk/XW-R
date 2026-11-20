@@ -264,7 +264,6 @@ namespace
 			{
 				FString Error;
 				if (!XWModifiers::ParseEntries(Text, Node.Effects, Error)) { OutErrors.Add(Where() + TEXT(" effects: ") + Error); }
-				Node.EffectsText = Text;
 			}
 
 			if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }

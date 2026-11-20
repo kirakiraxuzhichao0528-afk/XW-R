@@ -51,22 +51,4 @@ namespace
 	}
 }
 
-bool IsEffectSuppressed(const FEffectInstance& Effect, const FBattleEffects& All)
-{
-	// ⭐⭐ 参照 §3-十二 要的第三个函数。
-	//
-	//   ⚠️⚠️ 它与免疫、净化是**三件事**：
-	//      免疫 —— 阻止施加，⭐ 不清除已有
-	//      净化 —— 删除已有，⭐ 不阻止再施加
-	//      压制 —— ⭐ **存在但不参与结算**
-	//
-	// ⏳ 现在恒为 false —— ⚠️ 因为 `EStackPolicy::Suppress` 还没有内容在用，
-	//    ⭐ 而 `FEffectInstance` 上也还没有「被谁压制」那个字段（🔗 旧 H-65）。
-	//    ⭐⭐ 函数先立在这儿，是为了**压制不会被顺手写进免疫里** ——
-	//       参照点名这三个不能共用一个函数。
-	(void)Effect;
-	(void)All;
-	return false;
-}
-
 } // namespace XWEffectRules

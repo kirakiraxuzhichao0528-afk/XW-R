@@ -163,10 +163,6 @@ float GetSiegeIgnore(const FXWWorld& World, FPersonHandle Attacker)
 	{
 		Percent += World.CombatParams.SiegeIgnorePercent;   // 星位图「垒石」的攻城
 	}
-	for (int32 I = 0; I < FPerson::SkillSlotCount; ++I)
-	{
-		if (const FSkillEffectDef* FX = XWSkillEffects::Find(P->SkillSlots[I])) { Percent += FX->SiegeIgnorePercent; }   // 破垣
-	}
 	return FMath::Clamp(Percent / 100.0f, 0.0f, 1.0f);
 }
 

@@ -136,10 +136,8 @@ namespace XWPersonTemplates
 	/**
 	 * ⭐⭐ 造一个人 —— **造人唯一的入口**。
 	 *
-	 * ⚠️⚠️ 在此之前造人的参数散在两个命名空间：
-	 *    `XWPersonFactory::RollMortal` 管姓名与人格，
-	 *    ⭐ 而**理性天赋在 `XWReason::RollReasonTraits`** ——
-	 *    ⚠️ 于是「造一个人」没有单一真相，漏调一个就出一个天赋为 0 的人。
+	 * 姓名、人格、理性容量都在这里定（原来散在 `XWPersonFactory::RollMortal` 与 `XWReason::RollReasonTraits`，
+	 *    两者 2026-11-20 冗余审计删了：S3-46、S5-42）；人格走 `XWPersonFactory::RollPersonality`。
 	 *
 	 * ⚠️ 它**不碰犹格的理性池**：容量只是写在人身上的一个数，
 	 *    ⭐ 从池子里划走那一步由调用方做（人还没进世界，划不了账）。

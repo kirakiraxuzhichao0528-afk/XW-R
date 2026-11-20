@@ -167,11 +167,8 @@ void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 
 	const float RecoveryRatio = Stream.FRandRange(
 		Params.MinRecoveryRatio, Params.MaxRecoveryRatio);
-	Person.ReasonRecoveryRate = Person.ReasonCapacity * RecoveryRatio;
+	(void)RecoveryRatio;   // 理性恢复字段 2026-11-20 删（S3-47）；整个函数等系统梳理 5 删（S5-42）
 
-	// ⚠️ 这里只写天赋，**不动 CurrentReason** ——
-	//    理性必须从全局池里取，不能凭空生成，否则守恒立刻就破了。
-	Person.CurrentReason = 0.0f;
 	Person.BoundReason = 0.0f;
 }
 

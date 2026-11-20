@@ -1567,7 +1567,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 					{
 						const FNeutralSkillDef* D = XWEffectHost::FindSkill(Id);
 						const FSkillEffectDef* FX = D ? XWSkillEffects::Find(D->Id) : nullptr;
-						if (!D || !FX || D->Kind != ESkillKind::Active || !FX->Pending.IsEmpty() || (Self && D->Name == Self->Name)) { continue; }
+						if (!D || !FX || D->Kind != ESkillKind::Active || (Self && D->Name == Self->Name)) { continue; }
 						Pool.AddUnique(D->Id);
 					}
 				}
@@ -1618,7 +1618,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 				{
 					const FNeutralSkillDef* D = Id.IsNone() ? nullptr : XWEffectHost::FindSkill(Id);
 					const FSkillEffectDef* FX = D ? XWSkillEffects::Find(D->Id) : nullptr;
-					if (!D || !FX || D->Kind != ESkillKind::Active || !FX->Pending.IsEmpty()) { continue; }
+					if (!D || !FX || D->Kind != ESkillKind::Active) { continue; }
 					Pool.Add({ H, D->Id });
 				}
 			}

@@ -164,8 +164,6 @@ struct FProgressNode
 
 	/** 点亮之后给本国的效果（效果骨架条目，`C0-14`；第一版落地 L2a-3：原时代表里按时代变的数、改良的追加产出） */
 	TArray<FModifierEntry> Effects;
-	/** 效果的原文（界面显示用） */
-	FString EffectsText;
 
 };
 

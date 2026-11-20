@@ -44,7 +44,7 @@ namespace
 		// --- ⭐ 通用安抚物 ---
 		//
 		//   ⚠️ 采集掷出来的安抚物 def 是**它采自哪种资源**，
-		//      ⭐ 但测试与占位构造（`XWAppeasement::MakeGeneric`）
+		//      ⭐ 但探索兜底与测试
 		//         需要一个"就是一件安抚物"的 def。
 		{
 			FItemDef& Def = Out.AddDefaulted_GetRef();

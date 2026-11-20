@@ -166,7 +166,7 @@ namespace
 		{
 			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(P.SkillSlots[I]);
 			const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
-			if (!Skill || !FX || Skill->Kind != Kind || !FX->Pending.IsEmpty()) { continue; }
+			if (!Skill || !FX || Skill->Kind != Kind) { continue; }
 			Out.Add({ Skill, FX });
 		}
 	}
@@ -757,7 +757,7 @@ static int32 CastSkillScaled(FXWWorld& World, FPersonHandle Caster, FName SkillI
 {
 	const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(SkillId);
 	const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
-	if (!Skill || !FX || !FX->Pending.IsEmpty() || !Standing(World, Caster)) { return 0; }
+	if (!Skill || !FX || !Standing(World, Caster)) { return 0; }
 	const int32 Origin = EffectiveTile(World, Caster);
 	bool bNeedsTargets, bEnemies, bHeal;
 	ClassifySkill(*FX, bNeedsTargets, bEnemies, bHeal);

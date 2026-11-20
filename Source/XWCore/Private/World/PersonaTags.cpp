@@ -35,7 +35,6 @@ namespace XWPersonaTags
 namespace
 {
 	const FName SourceKind(TEXT("PersonaTag"));
-	const FName CondPending(TEXT("Pending"));
 	const FName CondFallback(TEXT("Fallback"));
 	const FName CondExperience(TEXT("Experience"));
 	const FName CondFavored(TEXT("Favored"));   // 后天里唯一现算的：王对他有「宠信」就在，收回就摘（内容审核第 6 批）
@@ -43,7 +42,7 @@ namespace
 	/** 认得的出身条件（带参数的写「名字:参数」） */
 	const TCHAR* const OriginConditions[] = { TEXT("ParentKing"), TEXT("ParentGovernor"), TEXT("ParentCraft"), TEXT("ParentRank"), TEXT("ParentForeignFaith"),
 		TEXT("ParentNoFaith"), TEXT("ParentFarmer"), TEXT("ParentRich"), TEXT("BirthByWater"), TEXT("ParentExperience"), TEXT("Founder"), TEXT("AdamBorn"),
-		TEXT("NoCivilization"), TEXT("ParentForeign"), TEXT("Orphan"), TEXT("Bastard"), TEXT("Fallback"), TEXT("Pending"),
+		TEXT("NoCivilization"), TEXT("ParentForeign"), TEXT("Orphan"), TEXT("Bastard"), TEXT("Fallback"),
 		TEXT("ParentPeer"), TEXT("ParentFief"), TEXT("ParentOffice"), TEXT("ParentMilitary"), TEXT("ParentOuterFaith"), TEXT("ParentMiner"), TEXT("ParentCriminal") };   // 内容审核第 6 批
 
 	TArray<FPersonaTagDef>& Defs() { static TArray<FPersonaTagDef> D; return D; }
@@ -77,7 +76,7 @@ namespace
 			D.ConditionArg = FName(*Arg);
 			bool bCondOk = true;
 			if (D.Kind == EPersonaTagKind::Random) { bCondOk = Cond.IsEmpty(); }
-			else if (D.Kind == EPersonaTagKind::Acquired) { bCondOk = D.Condition == CondPending || D.Condition == CondFavored || (D.Condition == CondExperience && !Arg.IsEmpty() && D.ConditionCount > 0); }
+			else if (D.Kind == EPersonaTagKind::Acquired) { bCondOk = D.Condition == CondFavored || (D.Condition == CondExperience && !Arg.IsEmpty() && D.ConditionCount > 0); }
 			else
 			{
 				bCondOk = false;
@@ -252,7 +251,7 @@ namespace
 			}
 			return false;
 		}
-		return false;   // Pending、Fallback 不在这里对
+		return false;   // Fallback 不在这里对
 	}
 
 	/** 按权重挑一条（候选里不重复） */
@@ -284,7 +283,7 @@ namespace
 			if (D.Kind == EPersonaTagKind::Origin)
 			{
 				if (D.Condition == CondFallback) { Fallback = &D; }
-				else if (D.Condition != CondPending && OriginHolds(World, H, *Person, D)) { Origins.Add(&D); }
+				else if (OriginHolds(World, H, *Person, D)) { Origins.Add(&D); }
 			}
 			else if (D.Kind == EPersonaTagKind::Random) { Randoms.Add(&D); }
 		}

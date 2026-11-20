@@ -29,20 +29,7 @@ const TCHAR* GetAttributeId(EAttribute Value)
 	}
 }
 
-const TCHAR* GetScalingAttributeName(EScalingAttribute Attribute)
-{
-	switch (Attribute)
-	{
-	case EScalingAttribute::None:         return XWText::Ptr(TEXT("Enum.EScalingAttribute.None"));
-	case EScalingAttribute::Strength:     return XWText::Ptr(TEXT("Enum.EScalingAttribute.Strength"));
-	case EScalingAttribute::Endurance:    return XWText::Ptr(TEXT("Enum.EScalingAttribute.Endurance"));
-	case EScalingAttribute::Intelligence: return XWText::Ptr(TEXT("Enum.EScalingAttribute.Intelligence"));
-	case EScalingAttribute::Agility:      return XWText::Ptr(TEXT("Enum.EScalingAttribute.Agility"));
-	default:                              return XWText::Ptr(TEXT("Enum.EScalingAttribute.Default"));
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetScalingAttributeName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetScalingAttributeId(EScalingAttribute Value)
 {
 	switch (Value)

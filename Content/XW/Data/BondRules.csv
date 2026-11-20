@@ -1,7 +1,7 @@
 ﻿# 身份线（重做落地 1b）：每年结算一次。Need 全部满足、Also 至少一条（空 = 不要求）、Unless 一条都不满足 → 设上；Clear 任一条满足 → 撤掉（空 = 不撤）
 # 条件写「种类或计数 比较 数」，用 | 隔开；计数：关系网络登记的计数（RelationCounters.csv：Rescues 救过几次、Battles 一起打过几仗、LoverYears 做了几年恋人……）。对称的身份（RelationKinds.csv）两边都满足才设上、任一边满足撤销线就撤
 # 血仇不在这里：由关系事件当场设上，永不撤。结义也不在这里：同伴满 3 年、彼此信任 70、不互相吸引时年头自结（World/Romance，第一版落地 L6）
-# 挚友撤掉 = 反目（第一版落地 L6）：好感跌到 20 以下才撤，撤的时候互相怨恨、竞争补到线（World/Bonds）；对头、宿敌不另存（2.0 落地 B4-3）：读竞争 ≥ 60、恨 ≥ Bonds.NemesisHatred
+# 挚友撤掉 = 反目（第一版落地 L6）：好感跌到 20 以下才撤，撤的时候互相加恨、竞争补到线（World/Bonds）；对头、宿敌不另存（2.0 落地 B4-3）：读竞争 ≥ 60、恨 ≥ Bonds.NemesisHatred
 Bond,Need,Also,Unless,Clear
 Friend,Affection>=50 | Trust>=30,,,Affection<30
 BestFriend,Affection>=70 | Trust>=50,Rescues>=1 | Battles>=3,,Affection<20

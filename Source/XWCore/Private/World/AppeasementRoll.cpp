@@ -79,45 +79,19 @@ namespace
 namespace XWAppeasement
 {
 
-/**
- * ⭐ 某一档在这次掷点里的实际权重。
- *
- * ⚠️⚠️ 倍率是**按档次递进**的，不是给所有非普通档一刀切。
- *
- *   一刀切（我最初的写法）量出来只有 1.45 倍：
- *   四倍同时乘在优秀/无暇上，那两档把概率质量吃掉了，
- *   归一化之后顶端几乎没涨 —— **富矿等于白设**。
- *
- *   ⭐ 递进之后，倍率集中在顶端：
- *      普通 ×1，优秀 ×boost^0.2，…，神话 ×boost。
- *      于是"跑三十格去山里那块静默矿"图的是**神话概率翻几倍**，
- *      而不是"少掷出几件普通货"。
- *
- * ⚠️ 普通档恒为 ×1 —— 富矿不是保底，只是概率高得多。
- */
-static float WeightOf(const TArray<float>& Weights, int32 TierIndex,
-	float RarityBoost)
+/** 某一档的权重（富矿倍率 2026-11-08 删，冗余审计 S3-26 连参数一起删） */
+static float WeightOf(const TArray<float>& Weights, int32 TierIndex)
 {
-	const float Base = Weights.IsValidIndex(TierIndex) ? FMath::Max(0.0f, Weights[TierIndex]) : 0.0f;
-
-	if (TierIndex <= 0 || RarityBoost <= 1.0f)
-	{
-		return Base;
-	}
-
-	const float TopIndex = (float)((int32)EAppeasementTier::Num - 1);
-	const float Progress = (float)TierIndex / FMath::Max(1.0f, TopIndex);
-
-	return Base * FMath::Pow(RarityBoost, Progress);
+	return Weights.IsValidIndex(TierIndex) ? FMath::Max(0.0f, Weights[TierIndex]) : 0.0f;
 }
 
-EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost)
+EAppeasementTier PickTier(int32 Row, float Fraction)
 {
 	const TArray<float>& Params = WeightsOf(Row);   // 按难度那一行（第一版落地 L5d；原按当前时代）
 	float Total = 0.0f;
 	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
 	{
-		Total += WeightOf(Params, Index, RarityBoost);
+		Total += WeightOf(Params, Index);
 	}
 
 	if (Total <= 0.0f)
@@ -129,7 +103,7 @@ EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost)
 	float Roll = FMath::Clamp(Fraction, 0.0f, 1.0f) * Total;
 	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
 	{
-		const float W = WeightOf(Params, Index, RarityBoost);
+		const float W = WeightOf(Params, Index);
 		Roll -= W;
 		if (Roll <= 0.0f && W > 0.0f)
 		{
@@ -138,7 +112,7 @@ EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost)
 	}
 
 	// 浮点误差兜底：最高的一档有权重的
-	for (int32 Index = (int32)EAppeasementTier::Num - 1; Index > 0; --Index) { if (WeightOf(Params, Index, RarityBoost) > 0.0f) { return (EAppeasementTier)Index; } }
+	for (int32 Index = (int32)EAppeasementTier::Num - 1; Index > 0; --Index) { if (WeightOf(Params, Index) > 0.0f) { return (EAppeasementTier)Index; } }
 	return EAppeasementTier::Common;
 }
 

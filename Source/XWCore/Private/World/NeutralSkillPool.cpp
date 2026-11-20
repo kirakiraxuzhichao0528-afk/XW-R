@@ -78,7 +78,6 @@ namespace
 			Def.Chance = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Chance"));
 			Def.Effect = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Effect"));
 			Def.Scaling = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Scaling"));
-			Def.Notes = Table.Get(Row, Table.FindColumn(TEXT("Notes")));
 
 			// 已换算（Kind 填了）就要填满；构筑领域只收 B 级以上、要写距离（第 4 步 4f-3）
 			if (Def.IsConverted())
