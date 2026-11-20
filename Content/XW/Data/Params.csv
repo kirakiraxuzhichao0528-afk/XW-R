@@ -654,11 +654,6 @@ Family,DivorceAffectionBelow,10,离婚（2b，用户定甲）：任一方对另�
 Family,DivorceDislikeLine,50,离婚：厌恶到这里
 Family,DivorceHatredLine,30,离婚：或仇恨到这里
 Gaze,Line,80,神注视：注视度到这里就注视（打上「被注视」，永久）
-Gaze,MadnessMoraleBelow,30,神注视：疯狂，心气低于这里开始算（越低越高），失控直接 100
-Gaze,Transgression,50,神注视：越界，身在别国领土上的读数
-Gaze,CrowdDivisor,5,神注视：恐惧、被膜拜的读数 = 别人对他的畏惧 / 敬重与怀念合计 ÷ 这个（封顶 100）
-Gaze,LustInside,0.5,神注视（3c-2b，用户定）：色欲婚内（对配偶的爱慕、结婚、婚内生子）按这个比例算，婚外算满
-Gaze,WorshipInside,0.5,神注视：被膜拜里本国人的敬重与怀念按这个比例算，外国人算满
 Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，四维恩赐生效（≥ Line 再加特色）；不喂约 7 年掉下去（注视每年回落 10%，数值统一调 A4）
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）

@@ -37,8 +37,6 @@ struct FXWLLMConfig
 	FString Model;
 	float TimeoutSeconds = 60.0f;
 	int32 MaxConcurrent = 10;
-	/** 玩家点下一回合时最多等还在路上的回答多久（秒）；到了还没回来的交给规则兜底（g6a，用户 2026-10-06 定 30） */
-	float WaitBudgetSeconds = 30.0f;
 	/** 读表时有没有出错（出错就不发请求） */
 	bool bValid = false;
 };

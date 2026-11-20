@@ -2,9 +2,6 @@
 # Input：Tendency.<倾向 Id>（这个人的倾向 0 ~ 100）· Function.<Ni 等>（这个人的八维分）· Net.<关系种类>（他对候选对象的值）· NetIn.<关系种类>（候选对象对他的值）· Mood.<心境>（他自己的心境）· Input.<名字>（候选自己带的数）· Exp.<经历 Id>（他近 GoalExpYears 年里有过这种经历 = 100、没有 = 0；几种用 + 连写、有任一种就算；第 112 问甲第 3 条）
 # Curve：Linear 线性 · Inverse 反向 · Step 阶梯（归一后 ≥ Param 才是 1）· Logistic S 形（Param = 陡度，默认 10）
 Id,Input,Min,Max,Curve,Param,Note
-Sample.Bold,Tendency.Boldness,0,100,Linear,,样例：越大胆越想
-Sample.Careful,Tendency.Boldness,0,100,Inverse,,样例：越胆小越想
-Sample.Social,Tendency.Extraversion,0,100,Linear,,样例：越外向越想
 Method.Power,Input.Power,0,1,Linear,,办敕令挑做法（L8b-3）：这种做法看的四维他有多高（平均 ÷ 20）
 Method.Fit,Input.Fit,0,1,Linear,,办敕令挑做法：合不合他的胆量（胆大配冒险的、谨慎配稳的；0.5 = 不偏）
 Method.Bond,Input.Bond,-100,100,Linear,,办敕令挑做法（第 112 问甲第 4 条）：差事对象是人时——冒险的做法读他对那人的恨、稳妥的做法读他对那人的在乎（0.5 ~ 1）
@@ -29,7 +26,6 @@ Goal.Joy,Mood.Joy,-100,100,Linear,,个人目标·求爱：喜悦心境
 Goal.ExpWronged,Exp.Downed+Captured+Jailed+LostSoulmate+Demoted+Stripped,-100,100,Linear,,个人目标·复仇：近几年被害（濒死、被俘、下狱）、失去挚爱、被降职或削爵
 Goal.ExpRaised,Exp.Promoted+Ennobled+ReviewGood,-100,100,Linear,,个人目标·往上爬：近几年晋升、受封、考评得上
 Goal.ExpDemoted,Exp.Demoted+Stripped+Docked,-100,100,Linear,,个人目标·敛财：近几年被降职、削爵、罚俸
-Research.Curiosity,Tendency.Curiosity,0,100,Linear,,研究：王越好奇，各颗星的权越平（只当一项轻的考量）
 # 王（第一版落地 L8c5）：王的倾向当软乘数（0.5 ~ 1，不把权压成 0）
 K.Bold,Tendency.Boldness,-100,100,Linear,,王：越大胆越想（0.5 ~ 1）
 K.Timid,Tendency.Boldness,0,200,Inverse,,王：越胆小越想（0.5 ~ 1）
@@ -50,7 +46,6 @@ E.Fond,Input.Fond,20,100,Linear,,王喜欢他（好感、爱慕取大）
 E.Worthy,Input.Worthy,20,100,Linear,,赏：喜欢的、当官的、心里不向着王的官（拉拢）
 E.Bad,Input.Bad,30,100,Linear,,罚：他恨王、王记他的仇、抗旨没罚（算 80）取大
 E.Hated,Input.Grudge,60,100,Linear,,处死：王记他的仇
-E.Grudge,Input.Grudge,40,100,Linear,,王记他的仇
 E.Distrust,Input.Distrust,50,100,Linear,,王不信他（(50 − 信任) × 2）
 E.Loyal,Input.Grace,40,100,Linear,,他心里向着王（恩）
 E.Jealous,Input.Jealous,40,100,Linear,,王自己爱着恋人中的一个（爱慕、情欲取大）
@@ -65,7 +60,6 @@ E.Divinity,Input.Divinity,0,60,Linear,,国库神性
 E.Friendly,Input.Friendly,0,1,Step,1,态度友好
 E.Hostile,Input.Hostile,0,1,Step,1,态度敌对
 E.Wary,Input.Wary,0,1,Step,1,态度敌对或戒备
-E.Afraid,Input.Afraid,0,1,Step,1,态度畏惧
 E.Stronger,Input.Power,0.8,2,Linear,,实力比（我 ÷ 他）
 # 外交态度（King.Approach）
 A.Like,Input.Opinion,0,60,Linear,,关系值好（我对他）

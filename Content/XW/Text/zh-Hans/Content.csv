@@ -10,10 +10,6 @@ God.Ember.God,克图格亚
 God.Ember.Name,克图格亚
 God.Ember.Trait,熄而不灭·烬中重燃
 
-God.Gaze.AncientCiv,斯特雷戈伊卡瓦尔
-God.Gaze.God,格赫罗斯
-God.Gaze.Name,格赫罗斯
-God.Gaze.Trait,目及即止·视之成石
 
 God.Scale.AncientCiv,瓦卢西亚
 God.Scale.God,伊格
@@ -30,10 +26,6 @@ God.Slumber.Name,克苏鲁
 God.Slumber.Trait,长眠不醒·万梦归真
 
 
-God.Torpor.AncientCiv,恩盖伊
-God.Torpor.God,撒托古亚
-God.Torpor.Name,撒托古亚
-God.Torpor.Trait,蛰而不死·时不我行
 
 God.TraitNumbered,{Name}·其{Index}
 

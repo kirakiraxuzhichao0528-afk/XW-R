@@ -72,7 +72,7 @@ using FAITreeDecisionFn = TFunction<bool(void* Context, const FString& Decision)
 
 namespace XWAITree
 {
-	/** 注册一个叶子（静态初始化时调；同一种树里名字不能重复）。`Type` 只能是动作或条件。`Note` 是说明的文字表键（`AITree.<树>.<叶子>`，日语版 T-5e）：登记时文字表还没读，查询时（`GetLeaves`、树的说明）才取文字 */
+	/** 注册一个叶子（静态初始化时调；同一种树里名字不能重复）。`Type` 只能是动作或条件。`Note` 是说明的文字表键（`AITree.<树>.<叶子>`，日语版 T-5e）：登记时文字表还没读，查询时（树的说明）才取文字 */
 	XWCORE_API void RegisterLeaf(EAITreeKind Kind, const FString& Name, EAITreeNodeType Type, FAITreeLeafFn Fn, const FString& Note);
 
 	/** 跑这种树（第一次用时读文件）。树有错或没读到：什么都不做，返回 false */
@@ -96,13 +96,4 @@ namespace XWAITree
 
 	/** 登记这种树的「效用选择」处理（L8c3）：`Decision` = 节点写的决策点 Id；挑了一种做法、下了令就返回 true（静态初始化时调；一种树一个） */
 	XWCORE_API void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn);
-
-	/** 这种树注册了哪些叶子：名字、类型、说明（编辑器和文档用） */
-	struct FLeafInfo
-	{
-		FString Name;
-		EAITreeNodeType Type = EAITreeNodeType::Action;
-		FString Note;
-	};
-	XWCORE_API void GetLeaves(EAITreeKind Kind, TArray<FLeafInfo>& Out);
 }

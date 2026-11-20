@@ -9,10 +9,6 @@ God.Ember.AncientCiv,フォーマルハウト
 God.Ember.God,クトゥグア
 God.Ember.Name,クトゥグア
 God.Ember.Trait,熄而不滅・燼中重燃
-God.Gaze.AncientCiv,シュトレゴイカバール
-God.Gaze.God,グロース
-God.Gaze.Name,グロース
-God.Gaze.Trait,目及即止・視之成石
 God.Scale.AncientCiv,ヴァルーシア
 God.Scale.God,イグ
 God.Scale.Name,イグ
@@ -25,10 +21,6 @@ God.Slumber.AncientCiv,ルルイエ
 God.Slumber.God,クトゥルフ
 God.Slumber.Name,クトゥルフ
 God.Slumber.Trait,長眠不醒・万夢帰真
-God.Torpor.AncientCiv,ンカイ
-God.Torpor.God,ツァトゥグア
-God.Torpor.Name,ツァトゥグア
-God.Torpor.Trait,蟄而不死・時不我行
 God.TraitNumbered,{Name}・其の{Index}
 God.Wind.AncientCiv,ボレア
 God.Wind.God,イタクァ

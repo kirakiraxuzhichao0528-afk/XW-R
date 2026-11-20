@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 // 规则兜底的王（第一版落地 L8c5，2026-10-26 用户定；方案 Plans/方案草稿/L8c-规则兜底-完整版.md 第十七节）：
-// 别国的王用的就是主角那一套（奏章、听令、敕令、精力）。这里是王拿主意的那几处：外交态度、朱批、答讨价还价、下敕令、挑神谕。
+// 别国的王用的就是主角那一套（奏章、听令、敕令；精力 D1-4 删了）。这里是王拿主意的那几处：外交态度、朱批、答讨价还价、下敕令（挑敕令组合）。
 // 候选按王看得见的人、城、国列（一回合建一次「朝廷」），做法、底权、考量在 AI/Options.csv、AI/Considerations.csv。
 
 #include "World/AIDecisions.h"
@@ -111,13 +111,13 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		bool bThreatened = false;
 		bool bMilitary = false;
 		float Power = 1.0f;
-		/** 以玩家的身份跑（主角托管长跑，L8c5b）：令以主角的名义、来源玩家下，花主角的精力，急事可透支 */
+		/** 以玩家的身份跑（主角托管长跑，L8c5b）：令以主角的名义、来源玩家下 */
 		bool bAsPlayer = false;
 	};
 
 	FCourt*& Court() { static FCourt* P = nullptr; return P; }
 
-	// --- 敕令组合（L9c 回合时间，2026-10-31 用户定；AI/EdictBundles.csv）：规则兜底的王与大模型一回合挑一组、一次下完 ----------
+	// --- 敕令组合（L9c 回合时间，2026-10-31 用户定；AI/EdictBundles.csv）：规则兜底的王一回合挑一组、一次下完（第 116 问起大模型不挑决策） ----------
 
 	struct FEdictBundleDef
 	{
@@ -150,7 +150,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 					B.Edicts.AddUnique(FName(*Part));
 				}
 				if (B.Id.IsNone() || B.Id == NothingOption) { OutErrors.Add(T.Where(Row, TEXT("Bundle")) + TEXT(" bad bundle id")); continue; }
-				FXWAIOptionRegistrar(*BundleDecision.ToString(), *B.Id.ToString(), &GenerateBundle);   // 做法（底权、给不给大模型挑）在 AI/Options.csv 的 King.EdictBundle 行
+				FXWAIOptionRegistrar(*BundleDecision.ToString(), *B.Id.ToString(), &GenerateBundle);   // 做法（底权、考量）在 AI/Options.csv 的 King.EdictBundle 行
 				Out.Add(B.Id, MoveTemp(B));
 			}
 		}
@@ -278,7 +278,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	struct FApproachCtx { FCivilizationHandle Other; };
 	FApproachCtx*& ApproachCtx() { static FApproachCtx* P = nullptr; return P; }
 
-	bool OracleStrikes(const FXWWorld& World, const FCourt& C, FCivilizationHandle Other);
 
 	// --- 进攻倾向（第一版落地 L8c8-3，用户加）：政体 + 国教的教义（AI/AttackLeans.csv）+ 王的性格 ----------
 
@@ -315,11 +314,10 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cand.Inputs.Add(TEXT("Power"), RatioTo(World, *C, X->Other));
 		Cand.Inputs.Add(TEXT("KingGrudge"), TheirKing.IsSet() ? XWBonds::GetGrudge(World, C->King, TheirKing) : 0.0f);
 		{
-			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 + 神谕要打击它 − 关系值（L9c 相遇与打仗：只算 EnmityOpinionShare 成）；考量 A.Dislike 读它
+			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 − 关系值（神谕要打击它一项 Q-155 作废后删了）（L9c 相遇与打仗：只算 EnmityOpinionShare 成）；考量 A.Dislike 读它
 			const FOpinionBreakdown Opinion = XWDiplomacy::ComputeOpinion(World, C->Civ, X->Other);
 			const float Border = -Opinion.Contributions[(int32)EOpinionSource::BorderTension];
-			const float Enmity = Border + Threshold(TEXT("EnmityKingGrudge")) * Cand.Inputs.FindRef(TEXT("KingGrudge"))
-				+ (OracleStrikes(World, *C, X->Other) ? Threshold(TEXT("EnmityOracleStrike")) : 0.0f) - Threshold(TEXT("EnmityOpinionShare")) * Opinion.Total;
+			const float Enmity = Border + Threshold(TEXT("EnmityKingGrudge")) * Cand.Inputs.FindRef(TEXT("KingGrudge")) - Threshold(TEXT("EnmityOpinionShare")) * Opinion.Total;
 			Cand.Inputs.Add(TEXT("Enmity"), FMath::Clamp(Enmity, 0.0f, 100.0f));
 		}
 		const float Agg = Aggression(World, C->Civ);   // 进攻倾向（L8c8-3）：好战的国更容易敌对、不容易只戒备
@@ -456,13 +454,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cmd.Reason = XWText::Fmt(TEXT("Rule.Why.Rescript"), TEXT("Cause"), FText::FromName(M.Cause), TEXT("Verdict"), FText::FromName(Option));
 		Cand.Commands.Add(MoveTemp(Cmd));
 		Out.Add(MoveTemp(Cand));
-	}
-
-	/** 交给哪位近臣代批：本国有近臣职能的人里王最信任的 */
-	FPersonHandle PickIntimate(const FXWWorld& World, const FCourt& C)
-	{
-		const FPersonHandle Head = XWOffices::GetHead(World, C.Civ, TEXT("Inst.Chamberlain"));   // 2.0 落地 B7：近臣换成宫务大臣府办事的人
-		return C.People.ContainsByPredicate([Head](const FCourtPerson& P) { return P.H == Head; }) ? Head : FPersonHandle();
 	}
 
 	void RunRescripts(FXWWorld& World, FCourt& C)
@@ -607,13 +598,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		I.Add(TEXT("Power"), RatioTo(World, C, Other));
 		I.Add(TEXT("Rich"), C.Gold);
 		return I;
-	}
-
-	/** 神谕要打的国（宣战的理由之一）：打仗那一族神谕的交战对象（L9c 神谕过期：原来只认打击，而且拿神去比国，一直对不上） */
-	bool OracleStrikes(const FXWWorld& World, const FCourt& C, FCivilizationHandle Other)
-	{
-		(void)World; (void)C; (void)Other;
-		return false;   // 保留：B8 奈亚附身挑起的开战理由（`EnmityOracleStrike`，2.0 落地 D1-7 起神谕不再要打谁）
 	}
 
 	using FEdictFill = void (*)(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out);
@@ -1020,37 +1004,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	const TMap<FName, FEdictFill>& Fills();
 
 
-	/** 痛苦、绝望刺杀的人（名义对象是本国人时）：王恨的别国人里恨得最深的（不是别国的王、没被关着）；没有就挑关系最差那国的头一个不是王的人 */
-	FPersonHandle ForeignVictim(const FXWWorld& World, const FCourt& C)
-	{
-		auto Ok = [&World, &C](FPersonHandle H)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			return P && !P->IsMonster() && P->Civilization.IsSet() && P->Civilization != C.Civ && World.GetRulerOf(P->Civilization) != H && !XWCaptives::IsCaptive(World, H);
-		};
-		FPersonHandle Best;
-		float BestHate = 0.0f;
-		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(C.King)))
-		{
-			for (const FRelationTie& T : Book->Ties)
-			{
-				const FPersonHandle O = T.Target.AsPerson();
-				const float V = T.Get(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
-				if (V > BestHate && Ok(O)) { BestHate = V; Best = O; }
-			}
-		}
-		if (Best.IsSet()) { return Best; }
-		FCivilizationHandle Worst;
-		float WorstOp = MAX_flt;
-		for (FCivilizationHandle K : C.Known) { const float Op = XWDiplomacy::GetOpinion(World, C.Civ, K); if (K != C.Civ && Op < WorstOp) { WorstOp = Op; Worst = K; } }
-		const FCivilization* W = World.GetEntities().FindCivilization(Worst);
-		for (FPersonHandle H : W ? W->People : TArray<FPersonHandle>()) { if (Ok(H)) { return H; } }
-		return FPersonHandle();
-	}
-
-
-
-
 	// 对外：对象是认识的国，先看态度
 
 	/** 开战理由（`WarReasons.csv`，2.0 落地 B8-6、B8-7）：线、能定哪几种战争目标；代码按 Id 认怎么算 */
@@ -1414,7 +1367,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 
-	/** 这一回合的敕令候选：每道开着的敕令出一遍、打好分，去掉「不下了」和付不起精力的（一回合只出一遍，L9c 敕令组合） */
+	/** 这一回合的敕令候选：每道开着的敕令出一遍、打好分，去掉「不下了」（一回合只出一遍，L9c 敕令组合） */
 	void BuildEdictPool(const FXWWorld& World, const FCourt& C, TArray<FAIScored>& Out)
 	{
 		XW_DIAG_SCOPE("Court: edict candidates");   // 性能取样
@@ -1425,7 +1378,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Out.RemoveAll([&](const FAIScored& S) { return S.Candidate.Option == NothingOption || S.Candidate.Commands.Num() == 0; });
 	}
 
-	/** 一个组合一条候选：档 = 组里最好那条的档，权 = 组里各道最好那条的权相加；命令按先后列上（给大模型看、给记录用，真正下的照 SelectBundle 再挑一遍） */
+	/** 一个组合一条候选：档 = 组里最好那条的档，权 = 组里各道最好那条的权相加；命令按先后列上（给记录用，真正下的照 SelectBundle 再挑一遍） */
 	void GenerateBundle(const FXWWorld& World, FPersonHandle Actor, FName Option, TArray<FAICandidate>& Out)
 	{
 		const FCourt* C = Court();
@@ -1473,8 +1426,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/**
-	 * 下敕令（L9c 敕令组合，2026-10-31 用户定）：候选只出一遍，按 AI/EdictBundles.csv 归成十五组，双效用（开着大模型时大模型）挑一组，
-	 * 组里不同敕令各取最好的一条、最多 Max 道一次下完；「办神谕」不管挑中哪组都附带下。每道照常过敕令检查、扣精力，过不了的跳过。
+	 * 下敕令（L9c 敕令组合，2026-10-31 用户定）：候选只出一遍，按 AI/EdictBundles.csv 归成十五组，双效用挑一组，
+	 * 组里不同敕令各取最好的一条、最多 Max 道一次下完；每道照常过敕令检查，过不了的跳过（「办神谕」D1-7 删了）。
 	 * 原来每挑一道就把六七十道敕令的候选全部重出一遍（b50n 第 400 回合朝廷 2.45 秒）
 	 */
 	void RunEdicts(FXWWorld& World, FCourt& C)
@@ -1775,12 +1728,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (List) { for (const TPair<ETendency, float>& P : *List) { V += P.Value * (Tend(World, King, P.Key) - 50.0f) / 50.0f; } }
 		return FMath::Max(0.0f, V);
 	}
-
-	// --- 神谕：三选一 -------------------------------------------------------------------
-
-
-
-
 
 	// --- 登记 --------------------------------------------------------------------------
 

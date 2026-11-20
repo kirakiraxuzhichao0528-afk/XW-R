@@ -440,15 +440,8 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		UE_LOG(LogTemp, Display, TEXT("[XW.Era] %s entered turn %d"), GetEraId((EEra)E), World.Era.EnteredTurn[E]);
 	}
 
-	// --- ⭐⭐ 犹格的清醒度（2026-09-20，🔗 旧 H-54 / Q-032）---
-	//
-	//   ⚠️⚠️ 这条读数**专门盯一件事**：犹格的理性有没有跟上池子。
-	//      ⭐ 他的 `Reason` 是池余额的一份镜像（`SyncPlayerGodReason`），
-	//         ⚠️ 同步一旦掉了，清醒度会变成 `0 / 9000 = 0` ——
-	//         ⭐⭐ 而那**不会报任何错**，只是玩家自己的神悄悄变成了嘶吼的旧日。
-	//
-	//   ⭐ 顺便它就是「文明越繁盛，犹格越疯」那条曲线的读数：
-	//      ⚠️ 比值跌破 1.0 = 玩家的神跌出古神。
+	// --- 犹格的理性与理智线（11-07 起没有清醒度：理性 ≥ `Reason.SanityLine` 才有理智，`FGod::IsLucid`）---
+	//   也盯犹格的 `Reason` 有没有跟上池子（池余额的镜像，`SyncPlayerGodReason`）：同步掉了不报错，只会悄悄失智。
 	{
 		TArray<FGodHandle> AllGods;
 		World.GetGods().GetAllGods(AllGods);

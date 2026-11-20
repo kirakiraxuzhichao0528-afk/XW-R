@@ -16,7 +16,7 @@ struct FDealValuation;
 /**
  * 规则兜底（AI 第 c 步起，计划 `docs/基地/3-计划/AI.md`，规格 `14-AI与指令`「规则兜底」）。
  *
- * 大模型没覆盖到的身份、大模型超时或出错、长跑与场景测试，都由它下令。
+ * 别国、长跑与场景测试都由它下令（第 116 问起大模型只说话和给方案，不挑决策）。
  * 每回合在「回合开始」的结尾跑一次（和玩家行动同一个窗口）：每个文明先王、再各城主。
  * 只看观察层给的局面与候选，下令走 `XWCommand::Issue`（来源「规则」），随机只用模拟随机流。
  * c2 王：研究、外交；c3 城主：排产、购买、项目、买地、动荡下令、开商路。
@@ -74,7 +74,7 @@ struct FRuleSkip
 namespace XWRules
 {
 	/**
-	 * 玩家提的交易当场由对方的王按估价答（玩家介入 E-4a，规则兜底；开着大模型时由 E-4b 接管）：
+	 * 玩家提的交易当场由对方的王按估价答（玩家介入 E-4a，规则兜底）：
 	 * 找 Proposer 挂给 Answerer 的那份，`XWDiplomacy::EvaluateDeal` 够门槛就下「同意」（同意过不了检查就改下「拒绝」），否则「拒绝」。
 	 * OutValuation = 估价明细；没有这份提议返回 NoOffer
 	 */
@@ -84,7 +84,7 @@ namespace XWRules
 	XWCORE_API void RunTurn(FXWWorld& World);
 	/** 传教、出征的差事与外派工作对一遍（第一版落地 L3b-6）：敕令派的传教排上工作；工作放下了就结束差事（办没办成）；回合结束、差事推进之后调 */
 	XWCORE_API void TickJobErrands(FXWWorld& World);
-	/** 代批（第一版落地 L3c-7）：交给别人的那几组奏章按他的心思批，准了的以王的名义下（不花王的精力）；回合结束调 */
+	/** 代批（第一版落地 L3c-7）：交给别人的那几组奏章按他的心思批，准了的以王的名义下；回合结束调 */
 	XWCORE_API void TickDelegatedRescripts(FXWWorld& World);
 
 	/**
@@ -115,12 +115,7 @@ namespace XWRules
 	/** 城主的决定：拿本城局面，给出要下的指令。Rand = 模拟随机流（开商路要不要渗透） */
 	XWCORE_API void DecideGovernor(const FXWWorld& World, const FCityObservation& Observation, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 
-	/**
-	 * 这件安抚物拿到手他能不能一升就成（L9c 第三轮 3-1，规则兜底赐安抚物用）：安抚物之前的几关都过了，
-	 * 照晋升的挑法从他身上的、首都库里的挑出这一次的几件，里面有这件、拿着它们晋升检查过得去
-	 */
-	XWCORE_API bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
-	/** 同 PromotesWith，一次给出首都库里赐了能凑齐的那几件（不在里面的件 PromotesWith 都是 false；性能：朝廷赐安抚物逐件问会每件重判一遍） */
+	/** 首都库里赐了能让他一升就成的那几件（L9c 第三轮 3-1，规则兜底赐安抚物用）：安抚物之前的几关都过了，照晋升的挑法从他身上的、首都库里的挑出这一次的几件，拿着它们晋升检查过得去 */
 	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
 	/** 侍奉没满不离岗（L8c6-5；第 133 问甲也给「历练」挑领头用）：正在带「侍奉」的楼当专家、侍奉回合还没够下一阶的，或晋升只差侍奉的 */
 	XWCORE_API bool IsHeldByService(const FXWWorld& World, FPersonHandle Person);

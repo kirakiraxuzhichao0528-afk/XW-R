@@ -40,7 +40,6 @@ const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
 	switch (Seed)
 	{
 	case ECivBirthSeed::Wildland:      return XWText::Ptr(TEXT("Enum.ECivBirthSeed.Wildland"));
-	case ECivBirthSeed::FaithlessCity: return XWText::Ptr(TEXT("Enum.ECivBirthSeed.FaithlessCity"));
 	default:                           return XWText::Ptr(TEXT("Enum.ECivBirthSeed.Default"));
 	}
 }
@@ -467,8 +466,7 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 	//       ⭐ 全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
 	World.GetGods().BindPrimaryFaith(GodHandle, Handle, World.GetEntities());
 
-	// ⭐ 2026-09-26（ER-6-4）：开局**没有政体**，律令解锁第一个政体「部族」。
-	//    原来这里直接设「无冠」，无冠已删。
+	// 开局不设政体：2.0 定线性制度、不换政体（原 ER-6-4 的「律令解锁部族」与「无冠」都删了）。
 
 	return Handle;
 }
@@ -488,8 +486,7 @@ static bool CanBeBelieved(const FGod* God)
 //   ⚠️⚠️ 这里原先是三个函数：`RecruitNearby`、`FoundFromFaithlessCity`、`FoundInWildland`
 //      （加上 `FindWildlandSiteNearPeople`）。⭐ 它们组成那条「每回合 4%」的路：
 //      神按槽位挑、城址按槽位挑、附近的人**当场改信** —— 呓语完全没参与。
-//   ⭐ 用户 2026-09-21：「目前文明应该**只有**被呓语影响成为信徒，
-//      然后附近找合适的地方建城**这一条**」—— 整条删掉，换成下面这些。
+//   整条删掉，换成下面这些：文明只有「亚当生的始祖走到附近合适的地方建城」这一条路（2.0 落地 B1-11 起；原来是呓语信徒建城，呓语删了）。
 
 /** ⭐ 半径内逐格基础产出按权重求和 */
 static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World,
@@ -1223,7 +1220,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 	// --- ⭐⭐⭐ ⑤ 诞生新文明：**只有**开国者这一条路（XY-7，2026-09-21）---
 	//
 	//   ⚠️⚠️ 这里原先是「每回合 4% → 无信仰之城优先 → 否则无主之地」。
-	//      ⭐ 用户定：文明**只有**「呓语信徒 → 附近找合适的地方建城」这一条路。
+	//      ⭐ 文明只有「亚当生的始祖走到附近合适的地方建城」这一条路（2.0 落地 B1-11 起；原来是呓语信徒建城，呓语删了）。
 	if (!Params.bAllowWildlandBirth) { return 0; }
 	return TickFounders(World);
 }

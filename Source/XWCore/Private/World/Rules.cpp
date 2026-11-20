@@ -341,7 +341,7 @@ namespace
 		return City ? City->Civilization : FCivilizationHandle();
 	}
 
-	/** 产出按本国的产出权重折算（定了方针就按方针调，g5d） */
+	/** 产出按本国的产出权重折算（g5d；方针 D2-2 删了） */
 	float YieldValue(const FYields& Y, const FCivilization* Civ) { return XWAIRules::WeightedYield(Y, Civ); }
 
 	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ);
@@ -779,8 +779,6 @@ namespace
 		const FCivObservation& Obs;
 		const FCivilization& Civ;
 		TArray<FXWCommand>& Out;
-		/** 大模型的答案（g5；没有就全走规则） */
-		const FRuleSkip* Skip = nullptr;
 	};
 
 	/**
@@ -828,7 +826,7 @@ namespace
 		Out.Add(C);
 	}
 
-	/** 王树的叶子：外交、信条是原来那一段原样调用；方针、研究 L8c4 起走效用选择节点（`XWAIDecisions`）；「做成」= 这一步多出了要下的令 */
+	/** 王树的叶子：外交、信条是原来那一段原样调用；研究 L8c4 起走效用选择节点（`XWAIDecisions`，方针 D2-2 删了）；「做成」= 这一步多出了要下的令 */
 	struct FKingLeaves
 	{
 		FKingLeaves()
@@ -849,7 +847,7 @@ namespace
 	};
 	FKingLeaves GKingLeaves;
 
-	/** 王树的效用选择节点（第一版落地 L8c4）：方针、研究按游戏设计总纲重做，在 `XWAIDecisions` */
+	/** 王树的效用选择节点（第一版落地 L8c4）：研究按游戏设计总纲重做，在 `XWAIDecisions` */
 	struct FKingUtility
 	{
 		FKingUtility()
@@ -871,7 +869,7 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 	// 跑王那棵树（g3d，Content/XW/Data/AI/King.json）。
 	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）；
 	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
-	FKingTreeContext Context{ World, Observation, *Civ, OutOrders, Skip };
+	FKingTreeContext Context{ World, Observation, *Civ, OutOrders };
 	XWAITree::Run(EAITreeKind::King, &Context);
 }
 
@@ -1318,8 +1316,6 @@ namespace
 		const FCivilization& Civ;
 		FRandomStream& Rand;
 		TArray<FXWCommand>& Out;
-		/** 大模型的答案（g5；没有就全走规则） */
-		const FRuleSkip* Skip = nullptr;
 		/** 城的局面里看不看得见站着的敌人：第一个要用的叶子再算（原来在开头算一次，排产和购买都用） */
 		TOptional<bool> Threat;
 
@@ -1365,7 +1361,7 @@ void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomS
 	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 	if (!City || !Civ) { return; }
 	// 跑城主那棵树（g3c，Content/XW/Data/AI/Governor.json）；摧毁不在这里（f5：规则从来不下）
-	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, Skip, {} };
+	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, {} };
 	XWAITree::Run(EAITreeKind::Governor, &Context);
 }
 
@@ -1928,7 +1924,7 @@ namespace
 		return true;
 	}
 
-	// ---- 派遣（第一版落地 L8c6-1 起；L9c 派遣树 P5：首都的人也下派遣）：王下派遣（过精力、听令） ----
+	// ---- 派遣（第一版落地 L8c6-1 起；L9c 派遣树 P5：首都的人也下派遣）：王下派遣（过听令） ----
 
 	struct FSendEdictDef { EPersonJobKind Kind; const TCHAR* Edict; };
 	const FSendEdictDef SendEdictDefs[] = {
@@ -1949,7 +1945,7 @@ namespace
 		return EPersonJobKind::Num;
 	}
 
-	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、花精力、过听令，精力上限跟着放大）；
+	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、过听令）；
 	 *  律令之前只有开国者、没有王（下不了敕令），照旧直接派 */
 	bool NeedsSendEdict(const FXWWorld& World, FPersonHandle Who, EPersonJobKind Kind)
 	{
@@ -2129,7 +2125,7 @@ namespace
 	} GRegisterSendEdicts;
 
 	/**
-	 * 派一队人出城做这份工作（Team[0] 领头）：王本人直接走；别的人王下一道派遣（L9c 起首都的人也是）（领头的人听令，精力按一道算），
+	 * 派一队人出城做这份工作（Team[0] 领头）：王本人直接走；别的人王下一道派遣（L9c 起首都的人也是）（领头的人听令），
 	 * 托管长跑里犹格文明的令以主角的名义、来源「玩家」下（讨价还价当场答）。返回领头的派没派成
 	 */
 	bool SendTeam(FXWWorld& World, FRuleStats& Stats, const TArray<FPersonHandle>& Team, const TArray<FPersonJob>& Jobs, const FString& Why)
@@ -2733,6 +2729,7 @@ namespace
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		// 同时在外探查的上限跟城数走（2.0 落地 B10-5：b10a 两个 12 城的大国各压着 30 多张没探的宝图，上限原来一国 4 人）
 		const int32 Cap = FMath::Max((int32)XWAIRules::GetThreshold(TEXT("MaxExplorers")), FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("MaxExplorersPerCity")) * Cities.Num()));
+		TOptional<bool> bWantsLeaves;
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
 		{
 			int32 Explorers = 0;
@@ -2741,7 +2738,11 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(J.Key);
 				if (J.Value.Kind == EPersonJobKind::Explore && P && P->Civilization == CivHandle) { ++Explorers; }
 			}
-			if (Explorers >= Cap) { return; }
+			if (Explorers >= Cap)   // 到了上限：本国有人晋升只差理性之叶就多派几个（晋升补给 L8c6-5，第 140 问接回；只在到上限时判一次，WantsAppeasement 对本国每人跑晋升检查）
+			{
+				if (!bWantsLeaves.IsSet()) { bWantsLeaves = WantsAppeasement(World, CivHandle); }
+				if (!bWantsLeaves.GetValue() || Explorers >= Cap + (int32)XWAIRules::GetThreshold(TEXT("PromoteNeedExtraExplorers"))) { return; }
+			}
 			const FCity* City = World.GetCities().Find(CityHandle);
 			if (!City || DispatchRoom(World, CityHandle, *City) <= 0) { continue; }
 			TArray<int32> Ring;
@@ -3110,18 +3111,17 @@ namespace
 
 	/**
 	 * 闯神迹配队（d7）：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、
-	 * 神性不多于 档 × 10 的）；落脚格按人分（带上本人从 Ring 查走得到）。Forced（指定的人）排第一个
+	 * 神性不多于 档 × 10 的）；落脚格按人分（带上本人从 Ring 查走得到）
 	 */
 	void BuildTrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity* City, FPersonHandle King, const FSeenLandmark& Inst, int32 Room,
-		int32 Origin, const TArray<int32>& Ring, FPersonHandle Forced, TArray<FPersonHandle>& Team, TArray<int32>& Spots)
+		int32 Origin, const TArray<int32>& Ring, TArray<FPersonHandle>& Team, TArray<int32>& Spots)
 	{
 		const float Risk = TrialRisk(World, Inst.Id);
 		TSet<int32> TakenSpots;
 		for (int32 I = 0; I < Room; ++I)
 		{
 			FPersonHandle Who;
-			if (I == 0 && Forced.IsSet()) { Who = Forced; }
-			else if (City)
+			if (City)
 			{
 				const EAttribute Attr = TrialAttribute(I);
 				float Best = -1.0f;
@@ -3193,7 +3193,7 @@ namespace
 				if (Teams.Contains(Inst.Id) || TrialDoneFor(World, CivHandle, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }   // 没探完、本国发现了、没人在探的才去
 				TArray<FPersonHandle> Team;
 				TArray<int32> Spots;
-				BuildTrialTeam(World, CivHandle, City, King, Inst, Room, City->CenterTile, Ring, FPersonHandle(), Team, Spots);
+				BuildTrialTeam(World, CivHandle, City, King, Inst, Room, City->CenterTile, Ring, Team, Spots);
 				if (Team.Num() == 0) { continue; }
 				int32 BestRank = 0;   // 难度不超过队里最强那人的序列 + 1（L5d）
 				for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { BestRank = FMath::Max(BestRank, (int32)X->Rank); } }
@@ -3641,16 +3641,15 @@ namespace
 		});
 		if (!bAny) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		auto Spare = [](FPersonHandle) { return false; };   // 原来留给王献给神谕（模板神谕 2026-11-07 删，D1-7）
 		// 俘获（第一版落地 L7b）：倒下的是信徒以上的就俘，凡人处决；投降的一律俘（L8c7-1，用户定，L7b 待审 h9）
-		auto FindExecute = [&Spare, &World](const FPersonObservation& O)
+		auto FindExecute = [&World](const FPersonObservation& O)
 		{
 			const FXWCommand* Take = O.Actions.FindByPredicate([&World](const FXWCommand& C)
 			{
 				const FPerson* T = C.Verb == ECommandVerb::CaptureFallen ? World.GetEntities().FindPerson(C.Target) : nullptr;
 				return T && ((T->IsIncapacitated() && T->Rank >= ESequenceRank::Believer) || XWMorale::IsSurrendered(World, C.Target));
 			});
-			return Take ? Take : O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });
+			return Take ? Take : O.Actions.FindByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen; });
 		};
 		if (const FXWCommand* Exec = FindExecute(Obs))
 		{
@@ -3660,7 +3659,7 @@ namespace
 		}
 		for (const FObservedPerson& O : Obs.People)
 		{
-			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1 || Spare(O.Handle)) { continue; }
+			if (!O.bHostile || !O.bDowned || World.GetGrid().GetDistance(O.Tile, P->TileIndex) != 1) { continue; }
 			const FXWCommand* Step = Obs.Actions.FindByPredicate([&O](const FXWCommand& C) { return C.Verb == ECommandVerb::Move && C.Tile == O.Tile; });
 			if (!Step) { continue; }
 			FXWCommand M = *Step;
@@ -3880,15 +3879,14 @@ namespace
 		return Targets;
 	}
 
-	/** 出征挑人（f4）：From 城里四维总和高的先；三档要先挑一个初阶以上的；Forced（大模型选的精英，g6b）先进队。凑不够 Need 返回 false */
-	bool PickSquad(const FXWWorld& World, const FCity& From, FPersonHandle King, int32 Need, bool bNeedExtraordinary, FPersonHandle Forced, TArray<FPersonHandle>& Squad)
+	/** 出征挑人（f4）：From 城里四维总和高的先；三档要先挑一个初阶以上的。凑不够 Need 返回 false */
+	bool PickSquad(const FXWWorld& World, const FCity& From, FPersonHandle King, int32 Need, bool bNeedExtraordinary, TArray<FPersonHandle>& Squad)
 	{
 		TArray<FPersonHandle> Pool;
 		for (FPersonHandle H : From.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, From) || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
-			if (H == Forced) { continue; }
 			Pool.Add(H);
 		}
 		auto Power = [&World](FPersonHandle H)   // 四维总和 × 教义对出征的倾向（5j）
@@ -3900,9 +3898,7 @@ namespace
 		};
 		Algo::StableSortBy(Pool, [&Power](FPersonHandle H) { return -Power(H); });
 		Squad.Reset();
-		if (Forced.IsSet()) { Squad.Add(Forced); }
-		const FPerson* ForcedP = Forced.IsSet() ? World.GetEntities().FindPerson(Forced) : nullptr;
-		if (bNeedExtraordinary && !(ForcedP && ForcedP->Rank != ESequenceRank::Mortal))
+		if (bNeedExtraordinary)
 		{
 			const int32 I = Pool.IndexOfByPredicate([&World](FPersonHandle H) { return World.GetEntities().FindPerson(H)->Rank != ESequenceRank::Mortal; });
 			if (I == INDEX_NONE) { return false; }
@@ -3964,7 +3960,7 @@ namespace
 			}
 			if (!From) { continue; }
 			TArray<FPersonHandle> Squad;
-			if (!PickSquad(World, *From, King, Need, bNeedExtraordinary, FPersonHandle(), Squad)) { continue; }
+			if (!PickSquad(World, *From, King, Need, bNeedExtraordinary, Squad)) { continue; }
 			// 全队要都出得了城：城周围能站、从那里走得到目标附近的格要够人数（一格只站一人），不够就别派，免得派一半当回合收队、下回合又派
 			{
 				const FPersonObservation LeaveObs = XWObserve::ObservePerson(World, Squad[0]);
@@ -5841,8 +5837,6 @@ namespace
 		if (World.GetCurrentTurn() == XWCommerce::GetAuctionTurn(World)) { PlaceBids(World, CivHandle, Joiners, Stats); }
 	}
 
-	// ---- 办神谕（L9c 神谕过期，2026-10-30 用户定乙：小队按种类去办；神选自己办）----
-
 	/** 派人树的叶子：原来的函数原样调用；「做成」= 这一步下了至少一条令（g6b 的「精英照大模型的答案派」2026-10-29 删了） */
 	struct FDispatchLeaves
 	{
@@ -6001,13 +5995,6 @@ namespace
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
 		}
 	}
-}
-
-bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
-{
-	TArray<FItemHandle> Picks;
-	GetPromotionPicks(World, Person, Picks);
-	return Picks.Contains(Item);
 }
 
 bool IsHeldByService(const FXWWorld& World, FPersonHandle Person)
@@ -6337,7 +6324,7 @@ void TickDelegatedRescripts(FXWWorld& World)
 		const bool bHas = XWMemorials::GetProposal(World, Id, EMemorialVerdict::Approve, P);
 		const bool bWorks = bHas && XWCommand::Check(World, P).bOk;
 		const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, bWorks);
-		if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Reject) && XWMemorials::GetProposal(World, Id, V, P)) { XWCommand::Issue(World, P); }   // 以王的名义下（不花王的精力）
+		if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Reject) && XWMemorials::GetProposal(World, Id, V, P)) { XWCommand::Issue(World, P); }   // 以王的名义下（）
 		TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组逐道下
 		if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, Id, Bundle)) { for (const FXWCommand& B : Bundle) { XWCommand::Issue(World, B); } }
 		XWMemorials::Rescript(World, Id, V, Delegate, bWorks);

@@ -69,7 +69,7 @@ status: 在跑
 
 | 参考 | 做法 | 借什么 |
 | --- | --- | --- |
-| CK3 决策的 `ai_will_do`、`ai_check_interval`（[Decisions modding](https://ck3.paradoxwikis.com/Decisions_modding)） | 每个决策一个「AI 会不会做」的百分比块，`base` 加条件修正；多久想一次单独写 | 我们的底权 + 考量 + 频率（`Options.csv`）就是这一套，结构不用换 |
+| CK3 决策的 `ai_will_do`、`ai_check_interval`（[Decisions modding](https://ck3.paradoxwikis.com/Decisions_modding)） | 每个决策一个「AI 会不会做」的百分比块，`base` 加条件修正；多久想一次单独写 | 我们的底权 + 考量（`Options.csv`）就是这一套，结构不用换；多久想一次由调用方定（第 142 问删了频率栏） |
 | CK3 事件选项的 `ai_chance` 与 `ai_value_modifier`（[Event modding](https://ck3.paradoxwikis.com/Event_modding)） | 事件的每个选项一个权：`base` + `modifier`（条件加减）+ 按人格轴（`ai_boldness`、`ai_compassion`、`ai_greed`、`ai_honor`、`ai_rationality`、`ai_sociability`、`ai_vengefulness`、`ai_energy`、`ai_zeal`）乘系数 | 别国剧情的抉择：每个选项写权与考量，不再「永远第一项」 |
 | CK3 特质给人格轴（[Traits](https://ck3.paradoxwikis.com/Traits)，例：勇敢 Boldness +200、Energy +20；慈悲 Compassion +200、Honor +35） | 人格轴不是独立的数，由特质累加 | 我们的 11 项倾向由八维算（`Tendencies.csv`），同一个思路，已有 |
 | Paradox 论坛 [CK3 Dev Diary #104「AI AI AI」](https://forum.paradoxplaza.com/forum/threads/ck3-dev-diary-104-ai-ai-ai.1539411/) 与 [AI modding](https://admin-forum.paradoxplaza.com/forum/threads/ai-modding.1191506) | 开发者：人格要影响 AI 怎么花钱、花在哪；玩家实测：决策按 `ai_will_do` 的概率触发 | 王的敕令组合与研究要读王的人格，不只读局面 |
@@ -170,15 +170,14 @@ status: 在跑
 
 ### 决策框架（第一版落地 L8c3，2026-10-26 用户定）
 
-`World/AIUtility`（`XWAIUtility`）：只是框架，L8c3 不接任何树（样例决策点 `Sample` 只给开发命令试挑），长跑结果不变；L8c4 起按游戏设计总纲重做的决策点用它。
+`World/AIUtility`（`XWAIUtility`）：决策框架，按游戏设计总纲重做的决策点（L8c4 起）都用它；开发命令 `XW.AI.Try` 不带决策点时试挑敕令组合 `King.EdictBundle`。
 
 | 部分 | 规则 |
 | --- | --- |
 | 倾向 | 表与算法在[人](../SOCIETY/人.md)的性格模块（2.0 落地 B3-4，`XWPersonality::GetTendencyScore`），这里 `XWAIUtility::GetTendency` 只加劣势失控。`AI/Tendencies.csv`：11 项（外向、胆量、慈悲、贪、守信、理智、记仇、好奇、野心、顺从、念旧情），每项 = 50 + Σ 权重 × (这个人这个功能的分 − 50) + 类型字母（外向那一行 E +15、I −15），夹在 0 ~ 100。心境「绝望」「恐惧」「愤怒」任一 ≥ `GripMoodLine`（60）时劣势功能分 + `GripBoost`（30）再算（劣势功能失控）。乘数 = 1 + (倾向 ÷ 100 − 0.5) × 2 × `TendencyFactorSpan`（0.25 → 0.75 ~ 1.25） |
 | 考量 | `AI/Considerations.csv`：输入（`Tendency.` 倾向 · `Function.` 八维 · `Net.` 他对候选对象 · `NetIn.` 候选对象对他 · `Mood.` 他的心境 · `Input.` 候选带的数）按 Min ~ Max 归一，过曲线（线性 / 反向 / 阶梯 / S 形）得 0 ~ 1 |
-| 决策点与做法 | `AI/Options.csv` 一行一种做法：档、底权、考量（相乘）、频率、人际类（原来的「问不问大模型」`AskModel` 栏 11-18 第 116 问甲删了：决策不问大模型）；候选由各系统用登记方 `FXWAIOptionRegistrar(决策点, 做法, 生成函数)` 给 |
+| 决策点与做法 | `AI/Options.csv` 一行一种做法：档、底权、考量（相乘）（「问不问大模型」`AskModel` 栏 11-18 第 116 问甲删了：决策不问大模型；频率、人际类两栏 11-21 第 142 问删了：从没接上，多久想一次由调用方定，每回合、年头或有事才想）；候选由各系统用登记方 `FXWAIOptionRegistrar(决策点, 做法, 生成函数)` 给 |
 | 挑法 | 权 = 底权 × 候选的权 × 各条考量 × 惯性（候选报「正在做的那一项」时 × `InertiaBonus` 1.3）。双效用：去掉权 0 → 只留最高档 → 去掉权低于最好的 `KeepRatio`（0.5）→ 加权抽签；随机按（世界种子、回合、人、决策点）开子流，不碰世界的随机流；子键要按字串哈希，不能用 `FName` 的哈希（那是名字表里的序号，每次开进程不一样，长跑会分叉，2.0 落地 B10 查出办差事挑做法这一处） |
-| 频率 | 每回合 / 每 N 回合（按人的编号错开；人际类按外向的乘数调快慢）/ 每年年头 / 有事才想；同一个决策点的做法要一样 |
 | 行为树 | 节点类型 `Utility`（效用选择）：写决策点 Id、没有子节点；跑到时交给这种树登记的处理（`RegisterUtilityHandler`），挑了、下了令算做成 |
 | 决策记录 | 每次挑完记前 3 名（档、权、每条考量的分、抽到哪个），每人留最近 `AIRecordsPerPerson`（5）次，进存档（世界一段 `AIRecords`）；开发命令 `XW.AI.Why <人> [决策点]`；`XW.AI.Try <人> [决策点]` 打这个人的 11 项倾向并试挑一次（不改世界）；长跑 `[XW.AI]` 打每个决策点每种做法被挑了几次 |
 

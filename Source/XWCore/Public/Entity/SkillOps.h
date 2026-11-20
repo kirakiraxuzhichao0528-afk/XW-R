@@ -812,7 +812,7 @@ XWCORE_API bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 /**
  * ⚠️ 不加这一组的话，`GodContent.cpp` 里每条 op 要写六七行赋值 ——
  *    ⭐⭐ 而那会让「术式原文」与「翻译结果」**没法并排看**，
- *    而并排看正是 `FSkillDef::Effect` 原文保留下来的全部理由。
+ *    而并排看正是 `FSignatureSkillDef::Effect` 原文保留下来的全部理由。
  */
 namespace XWOps
 {

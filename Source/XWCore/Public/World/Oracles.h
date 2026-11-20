@@ -17,7 +17,7 @@ struct FCommandResult;
  *
  * 2026-11-07（2.0 落地 D1-6、D1-7）：旧的模板神谕整个删了——别国的神谕与神选、注视座、模板表、阶梯、三选一、
  * 欺瞒、保底、小阿卡纳点数、规则兜底「办神谕」都没了（D7-5：神谕只给主角，改成牌，C1 做）。这里只留 C1 要接着用的：
- *   · 献上（`Offer`，指令「献祭」）：献人或东西给一位神；只在一张牌要献上时才能献，牌 C1 才来，所以现在献不了
+ *   · 献上（`Offer`，指令「献祭」）：献人或东西给一位神；手上开着的牌有「献祭」那一项才能献
  *   · 犹格对主角的不满（关系 `Displeasure`，犹格 → 主角）：每年回落，满了落一次反噬（首都减产一年、凶兆）
  *   · 反噬的首都减产（效果骨架提供方）
  * ============================================================================
@@ -41,8 +41,6 @@ struct FOracleItemDef
 	FName Suit;
 	/** 做了什么算数（任一个）：Edict:<手法>[@限定] · Case:<事由或 Any>@<处理> · Segment:<段> · Power:<权能> · World:<事> · Event:<事> */
 	TArray<FString> Done;
-	/** W = 花色和内容对不上（内容审核再换）· L = 后期才办得到 */
-	FString Flag;
 	FString DisplayName;
 };
 
@@ -151,7 +149,7 @@ namespace XWOracles
 	/**
 	 * 献上（指令「献祭」）：Target = 人（本国有圣堂区的城里的人；或倒下的敌人、怪物，本国的人站在旁边）或 Item（首都库里的安抚物、装备）；
 	 * Id = 献给哪位神（途径 Id，空 = 本国的神）；bFlag = 求情驳回了，不再求情。人不心甘情愿、又是玩家下的：先递一本「求情」奏章。
-	 * 只有手上的神谕牌要献上时才能献（C1 的牌还没来，现在一律「没有要献上的神谕」）
+	 * 手上开着的神谕牌有「献祭」那一项（`Edict:Sacrifice`）才能献，没有就报「没有要献上的神谕」
 	 */
 	XWCORE_API FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C);
 	XWCORE_API FCommandResult Offer(FXWWorld& World, const FXWCommand& C);

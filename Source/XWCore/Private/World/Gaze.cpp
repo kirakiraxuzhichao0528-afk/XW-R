@@ -34,11 +34,6 @@ namespace
 	const FGazeParams& GazeParams() { return XWParams::Get<FGazeParams>(); }
 
 	// ------------------------------------------------------------------
-	// 原始欲望的读法：L9c 起不再算注视，只给教会算教义倾向（GetReading）
-	// ------------------------------------------------------------------
-
-
-	// ------------------------------------------------------------------
 	// 神所爱的关系变化（L9c 神性与理性，2026-10-31 用户定：神看「他在关系网络里造成的变化」）
 	// Interests.csv 的 Change 一类，Reading 写「方向:关系种类[:限定]」
 	// ------------------------------------------------------------------
@@ -309,82 +304,6 @@ namespace
 			}
 			if (Entry.Desires.Num() > 0) { Out.Add(MoveTemp(Entry)); }
 		}
-	}
-
-	/** 别人对他的畏惧、敬重与怀念（一遍扫完所有人的关系簿；恐惧 → Dread，敬重 + 怀念的一半 → Worship） */
-	struct FTowardSums
-	{
-		float Fear = 0.0f;
-		float Esteem = 0.0f;
-	};
-
-	/** 被膜拜分内外（3c-2b）：同一个文明的人的敬重与怀念按 WorshipInside 算，外国人算满 */
-	float EsteemShare(const FXWWorld& World, const FPerson& From, FPersonHandle Target)
-	{
-		const FPerson* T = World.GetEntities().FindPerson(Target);
-		const bool bInside = T && From.Civilization.IsSet() && From.Civilization == T->Civilization;
-		return bInside ? GazeParams().WorshipInside : 1.0f;
-	}
-
-	float CrowdReading(float Sum) { return FMath::Clamp(Sum / FMath::Max(GazeParams().CrowdDivisor, 1.0f), 0.0f, 100.0f); }
-
-	/** 状态类读数（Toward = 别人对他的合计；没有就按需现扫） */
-	float ReadState(const FXWWorld& World, FPersonHandle Person, const FPerson& P, FName Reading, const FTowardSums* Toward)
-	{
-		const FGazeParams& Params = GazeParams();
-		const FNetNode Me = FNetNode::Of(Person);
-		const FNetNode Self = FNetNode::MakeSelf();
-		if (Reading == TEXT("Pain")) { return XWNetwork::Get(World, Me, TEXT("Grief"), Self); }
-		if (Reading == TEXT("Despair")) { return XWNetwork::Get(World, Me, TEXT("Despair"), Self); }
-		if (Reading == TEXT("Rage")) { return XWNetwork::Get(World, Me, TEXT("Anger"), Self); }
-		if (Reading == TEXT("Obsession") || Reading == TEXT("Lust"))   // 他心里最深的那份仇恨 / 爱慕（爱慕的是配偶按 LustInside 算，3c-2b）
-		{
-			const bool bLust = Reading == TEXT("Lust");
-			const FName Kind = bLust ? FName(TEXT("Love")) : FName(TEXT("Hatred"));
-			const FNetNode Spouse = bLust ? FNetNode::Of(XWKin::GetSpouse(World, Person)) : FNetNode();
-			float Best = 0.0f;
-			if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
-			{
-				for (const FRelationTie& Tie : Book->Ties)
-				{
-					const float Share = bLust && Spouse.IsSet() && Tie.Target == Spouse ? Params.LustInside : 1.0f;
-					Best = FMath::Max(Best, Tie.Get(Kind) * Share);
-				}
-			}
-			return Best;
-		}
-		if (Reading == TEXT("Dread") || Reading == TEXT("Worship"))
-		{
-			FTowardSums Local;
-			if (!Toward)
-			{
-				TArray<FNetNode> Subjects;
-				XWNetwork::GetSubjects(World, Subjects);
-				const bool bDeadMe = Me.Kind == ENetNodeKind::Person && !World.GetEntities().FindPerson(Me.AsPerson());   // 怀念并进好感（2.0 落地 B4-6）：对死者的好感就是怀念
-				for (const FNetNode& S : Subjects)
-				{
-					const FPerson* From = S.Kind == ENetNodeKind::Person ? World.GetEntities().FindPerson(S.AsPerson()) : nullptr;
-					if (!From) { continue; }
-					Local.Fear += XWNetwork::Get(World, S, TEXT("Fear"), Me);
-					Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT("Respect"), Me) + (bDeadMe ? XWNetwork::Get(World, S, TEXT("Affection"), Me) : 0.0f)) * EsteemShare(World, *From, Person);
-				}
-				Toward = &Local;
-			}
-			return CrowdReading(Reading == TEXT("Dread") ? Toward->Fear : Toward->Esteem);
-		}
-		if (Reading == TEXT("Madness"))
-		{
-			const float Below = Params.MadnessMoraleBelow;
-			const float Morale = XWSerenity::GetPersonMorale(World, Person);
-			return Below > 0.0f && Morale < Below ? FMath::Clamp((Below - Morale) / Below * 100.0f, 0.0f, 100.0f) : 0.0f;
-		}
-		if (Reading == TEXT("Transgression"))   // 身在别国的领土上
-		{
-			if (!P.IsOnMap() || !P.Civilization.IsSet()) { return 0.0f; }
-			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(P.TileIndex));
-			return Owner && Owner->Civilization.IsSet() && Owner->Civilization != P.Civilization ? Params.Transgression : 0.0f;
-		}
-		return 0.0f;
 	}
 
 	/** 到线了就注视：打上「被注视」（事由 = 欲望 Id）、发世界事件、记编年史 */
@@ -702,12 +621,6 @@ bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person)
 	CheckLine(World, God, Person, Interest);
 	RefreshBoonsFor(World, Person);
 	return IsGazedBy(World, God, Person);
-}
-
-float GetReading(const FXWWorld& World, FPersonHandle Person, FName Reading)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P ? ReadState(World, Person, *P, Reading, nullptr) : 0.0f;
 }
 
 bool IsGazedBy(const FXWWorld& World, FGodHandle God, FPersonHandle Person)

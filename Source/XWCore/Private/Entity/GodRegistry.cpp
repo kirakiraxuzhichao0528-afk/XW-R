@@ -54,46 +54,6 @@ FGodHandle FGodRegistry::FindPlayerGod() const
 	return Result;
 }
 
-int32 FGodRegistry::CountLivingGods() const
-{
-	// ⚠️⚠️ 这个数是**全球准神的理论上限**（L5-1）。
-	//    ⭐ 「放一个外神进来 = +1 个准神的席位」的全部依据就在这里 ——
-	//       所以它必须真的被晋升系统读到（M6.2），不能只是一句设定。
-	//
-	// ⚠️⚠️ **但实际上不会有这么多准神**（2026-09-01 用户指出）。
-	//
-	//    ⭐ 真正的约束是**响动**：准神和神一多，响动就很容易越过阈值 ——
-	//       而越过阈值意味着阿撒托斯可能苏醒，那是结局。
-	//
-	//    ⭐ 所以这个函数返回的是**天花板，不是预期值**。
-	//       ⚠️ 谁在配平衡时照着这个数去算"世界上会有 9 位准神"，
-	//          就一定会把响动的量级配错。
-	//    ⏳ 响动那一层在 M6.4；两者的耦合要在那里体现。
-	//
-	// ⚠️⚠️ **场外的神不算**（M6.6）。
-	//    ⭐ 「放一个外神进来 = +1 个席位」里的"放进来"是有分量的 ——
-	//       它还在星图深处飘着的时候，什么也不给你。
-	//    ⚠️ 不排除的话，加进八位场外外神那一刻，这个上限会从 9 跳到 17，
-	//       ⭐ 而**跳得毫无代价** —— 那正好把这条设计的赌博性抹平了。
-	int32 Count = 0;
-	Gods.ForEach(
-		[&Count](FGodHandle, const FGod& God)
-		{
-			if (God.IsAlive() && God.Presence != EGodPresence::Beyond) { ++Count; }
-		});
-	return Count;
-}
-
-void FGodRegistry::GetUnclaimedGods(TArray<FGodHandle>& OutHandles) const
-{
-	OutHandles.Reset();
-	Gods.ForEach(
-		[&OutHandles](FGodHandle Handle, const FGod& God)
-		{
-			if (God.IsUnclaimed()) { OutHandles.Add(Handle); }
-		});
-}
-
 FGodHandle FGodRegistry::AddGod(FGod&& God)
 {
 	return Gods.Add(MoveTemp(God));

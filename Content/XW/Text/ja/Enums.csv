@@ -148,7 +148,6 @@ Enum.ECityPassResult.NotInCity,どの都市の中にもいない
 Enum.ECityPassResult.NotOnMap,地図上にいない
 Enum.ECityPassResult.Ok,可能
 Enum.ECivBirthSeed.Default,不明な種
-Enum.ECivBirthSeed.FaithlessCity,無信仰の都市
 Enum.ECivBirthSeed.Wildland,主なき地
 Enum.ECommandRole.City,都市
 Enum.ECommandRole.Civilization,文明

@@ -63,19 +63,8 @@ namespace
 		return false;
 	}
 
-	/** 加完 Gain 点之后会不会改信：对这位神到信仰线（`Stances.FaithLine`）而且比他对别的神都高（同立场 `AddFaith` 的判定） */
-	bool WouldConvert(const FXWWorld& World, FPersonHandle H, FGodHandle God, float Gain, float* OutNeed = nullptr)
-	{
-		const float Now = XWStances::GetFaith(World, H, God);
-		float BestOther = 0.0f;
-		World.GetGods().ForEachGod([&](FGodHandle G, const FGod&) { if (G != God) { BestOther = FMath::Max(BestOther, XWStances::GetFaith(World, H, G)); } });
-		const float Want = FMath::Max(XWParams::Get<FStancesParams>().FaithLine, BestOther + KINDA_SMALL_NUMBER);   // 同立场 GetMainGodByFaith
-		if (OutNeed) { *OutNeed = FMath::Max(0.0f, Want - Now); }
-		return FMath::Min(Now + Gain, XWParams::Get<FStancesParams>().FaithMax) >= Want;
-	}
-
 	/**
-	 * 一次传教加给谁、加多少（`Resolve` 与 `Preview` 共用，5c）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵，C-1b），
+	 * 一次传教加给谁、加多少（`Resolve` 用，5c）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵，C-1b），
 	 * 每人加 布道 ÷ 抵御（同分按句柄序，确定性）
 	 */
 	/** 他这一趟传教挑的做法（规划网，L9c 派遣树 P6）；没挑或不在办传教差事 = 空 */
@@ -98,7 +87,6 @@ namespace
 		if (Method == TEXT("Open")) { Out.Preach *= 1.0f + FP.PreachOpenPct / 100.0f; }
 		else if (Method == TEXT("Friends")) { Out.Preach *= 1.0f + FP.PreachFriendsPct / 100.0f; }
 		else if (Method == TEXT("Alms")) { Out.Preach *= (1.0f + FP.PreachAlmsPct / 100.0f) * (XWSerenity::ComputeCityMorale(CityHandle, World).Level >= ESerenityLevel::Uneasy ? 1.0f + FP.PreachAlmsPoorPct / 100.0f : 1.0f); }
-		float BestGap = -1.0f;
 		for (FPersonHandle H : City->Citizens)   // 市民序：确定性
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -108,12 +96,7 @@ namespace
 			const float Resist = FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, God));
 			const float Gain = Out.Preach / Resist;
 			if (OutGains) { OutGains->Emplace(H, Gain); }
-			float Need = 0.0f;
-			if (WouldConvert(World, H, God, Gain, &Need)) { ++Out.Converted; continue; }
-			const float Gap = Need * Resist - Out.Preach;   // 布道要再多多少，这个人这次就转
-			if (BestGap < 0.0f || Gap < BestGap) { BestGap = Gap; }
 		}
-		Out.NextGap = BestGap;
 		return Out;
 	}
 
@@ -249,11 +232,6 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	}
 	NotePreachChronicle(World, Handle, CityHandle, Converted, FString());
 	return Converted;
-}
-
-FPreachPreview Preview(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
-{
-	return PlanPreach(World, Handle, CityHandle, nullptr);
 }
 
 void TickPreaching(FXWWorld& World)

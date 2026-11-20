@@ -28,18 +28,6 @@ const TCHAR* GetAICurveId(EAICurve Curve)
 	}
 }
 
-const TCHAR* GetAICadenceId(EAICadence Cadence)
-{
-	switch (Cadence)
-	{
-	case EAICadence::Turn:  return TEXT("Turn");
-	case EAICadence::Every: return TEXT("Every");
-	case EAICadence::Year:  return TEXT("Year");
-	case EAICadence::Event: return TEXT("Event");
-	default: return TEXT("?");
-	}
-}
-
 FArchive& operator<<(FArchive& Ar, FAIRecordEntry& E)
 {
 	Ar << E.Option << E.Target << E.Id << E.Rank << E.Weight;
@@ -77,9 +65,6 @@ namespace
 		int32 Rank = 0;
 		float Weight = 1.0f;
 		TArray<FName> Considers;
-		EAICadence Cadence = EAICadence::Turn;
-		int32 Every = 1;
-		bool bSocial = false;
 		/** 考量连乘加补偿（IAUS，L9c 相遇与打仗）：每项按 v + (1 − v) × (1 − 1/n) × v 抬，n 项连乘不再一项小就整体归零 */
 		bool bCompensate = false;
 	};
@@ -155,7 +140,7 @@ namespace
 	void LoadOptions(FTables& Out, TArray<FString>& OutErrors)
 	{
 		FXWCsvTable T;
-		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers"), TEXT("Cadence"), TEXT("Social") }, T, OutErrors)) { return; }   // 第 116 问甲：AskModel 一列删了
+		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers") }, T, OutErrors)) { return; }   // 第 116 问甲：AskModel 一列删了；第 142 问：频率 Cadence、Social 两列删了（多久想一次由调用方定）
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FOptionDef D;
@@ -173,15 +158,9 @@ namespace
 				if (!Out.Considerations.Contains(C)) { OutErrors.Add(T.Where(Row, TEXT("Considers")) + TEXT(" unknown consideration: ") + C.ToString()); continue; }
 				D.Considers.Add(C);
 			}
-			// 频率：Turn / Every:N / Year / Event
-			FString Cadence = T.Get(Row, T.FindColumn(TEXT("Cadence"))).TrimStartAndEnd(), Count;
-			if (Cadence.Split(TEXT(":"), &Cadence, &Count)) { D.Every = FMath::Max(1, FCString::Atoi(*Count)); }
-			if (!XWData::FindEnumByName(Cadence, &GetAICadenceId, D.Cadence)) { OutErrors.Add(T.Where(Row, TEXT("Cadence")) + TEXT(" must be Turn / Every:N / Year / Event")); continue; }
-			D.bSocial = T.Get(Row, T.FindColumn(TEXT("Social"))) == TEXT("Yes");
 			D.bCompensate = T.Get(Row, T.FindColumn(TEXT("Compensate"))) == TEXT("Yes");   // 可选列
 			TArray<FOptionDef>& List = Out.Decisions.FindOrAdd(D.Decision);
 			if (List.ContainsByPredicate([&D](const FOptionDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Option")) + TEXT(" duplicate: ") + D.Id.ToString()); continue; }
-			if (List.Num() > 0 && (List[0].Cadence != D.Cadence || List[0].Every != D.Every)) { OutErrors.Add(T.Where(Row, TEXT("Cadence")) + TEXT(" must be the same for every option of a decision point")); continue; }
 			List.Add(D);
 		}
 	}
@@ -401,26 +380,6 @@ bool HasDecision(FName Decision)
 	return Get().Decisions.Contains(Decision);
 }
 
-bool IsDue(const FXWWorld& World, FPersonHandle Actor, FName Decision, bool bEvent)
-{
-	const TArray<FOptionDef>* Options = Get().Decisions.Find(Decision);
-	if (!Options || Options->Num() == 0) { return false; }
-	const FOptionDef& O = (*Options)[0];
-	switch (O.Cadence)
-	{
-	case EAICadence::Turn: return true;
-	case EAICadence::Year: return XWAging::IsNewYear(World);
-	case EAICadence::Event: return bEvent;
-	case EAICadence::Every:
-	{
-		int32 N = O.Every;
-		if (O.bSocial) { N = FMath::Max(1, FMath::RoundToInt(N / GetTendencyFactor(World, Actor, ETendency::Extraversion))); }   // 外向的想得勤
-		return bEvent || (World.GetCurrentTurn() + FMath::Max(0, Actor.Index)) % N == 0;   // 按人的编号错开
-	}
-	default: return false;
-	}
-}
-
 void Score(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out)
 {
 	ScoreAll(World, Actor, Decision, Out);
@@ -439,11 +398,6 @@ bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScor
 bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord)
 {
 	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord);
-}
-
-bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord)
-{
-	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord, true);
 }
 
 // 第 116 问甲：大模型不再挑决策——SetModelPicker、IsAskModel、CandidateKey（大模型的答案对回候选用的键）删了
@@ -505,18 +459,8 @@ void Describe(const FXWWorld& World, FPersonHandle Person, FName Decision, TArra
 
 } // namespace XWAIUtility
 
-// 样例决策点（L8c3）：只给开发命令 XW.AI.Try 试挑用，不接进任何树。三种做法各一个没有对象的候选，分数全靠倾向的考量
 namespace
 {
-	void SampleCandidate(const FXWWorld&, FPersonHandle, FName, TArray<FAICandidate>& Out)
-	{
-		Out.AddDefaulted();
-	}
-
-	FXWAIOptionRegistrar GSampleBold(TEXT("Sample"), TEXT("Bold"), &SampleCandidate);
-	FXWAIOptionRegistrar GSampleCareful(TEXT("Sample"), TEXT("Careful"), &SampleCandidate);
-	FXWAIOptionRegistrar GSampleSocial(TEXT("Sample"), TEXT("Social"), &SampleCandidate);
-
 	/** 对话按意图看的那项倾向给档（L8b-5）：对话在 L3，倾向在这里算，登记给它 */
 	struct FDialogueTendency { FDialogueTendency() { XWDialogue::SetTendencyReader(&XWAIUtility::GetTendency); } } GDialogueTendency;
 

@@ -348,10 +348,4 @@ void Describe(EAITreeKind Kind, TArray<FString>& OutLines)
 	if (T.Nodes.Num() > 0) { DescribeNode(Kind, T, 0, 1, OutLines); }
 }
 
-void GetLeaves(EAITreeKind Kind, TArray<FLeafInfo>& Out)
-{
-	for (const TPair<FString, FLeaf>& L : Leaves(Kind)) { Out.Add({ L.Key, L.Value.Type, L.Value.Note.IsEmpty() ? FString() : XWText::Str(*L.Value.Note) }); }
-	Out.Sort([](const FLeafInfo& A, const FLeafInfo& B) { return A.Name < B.Name; });
-}
-
 } // namespace XWAITree

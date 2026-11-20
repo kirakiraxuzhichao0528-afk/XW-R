@@ -68,16 +68,12 @@ enum class EPreachResult : uint8
 
 XWCORE_API const TCHAR* GetPreachResultName(EPreachResult Result);
 
-/** 传教的预估（玩家介入 E-6c1，确认卡用）：照现在的布道和城里的人，按判定的同一套算 */
+/** 一次传教判定的布道与对象数（`Resolve` 打日志用）：照现在的布道和城里的人算 */
 struct FPreachPreview
 {
 	float Preach = 0.0f;
 	/** 城里不信传教者那位神的人（没信仰的也算；主角不改信，不算在内） */
 	int32 Unbelievers = 0;
-	/** 这一次传完会改信的有几个 */
-	int32 Converted = 0;
-	/** 再多转一个，布道还差多少（5c：按加信仰度算）；没有下一个人 = -1 */
-	float NextGap = -1.0f;
 };
 
 namespace XWMissionary
@@ -108,9 +104,6 @@ namespace XWMissionary
 	 * 到 50 而且最高的就改信（立场 `AddFaith`）。@return 转了几个人
 	 */
 	XWCORE_API int32 Resolve(FXWWorld& World, FPersonHandle Person, FCityHandle City);
-
-	/** 照现在算一次判定会转几个人（玩家介入 E-6c1）：不改世界，与 `Resolve` 同一套挑人 */
-	XWCORE_API FPreachPreview Preview(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
 	/** 每回合结算（战斗之后）：还在传的人检查打断条件、进度 +1、满了判定 */
 	XWCORE_API void TickPreaching(FXWWorld& World);

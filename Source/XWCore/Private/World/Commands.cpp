@@ -1530,7 +1530,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 	if (!Permission.bOk) { return Permission; }
 	FCommandResult Result = CheckVerb(World, Command);
 	if (!Result.bOk) { return Result; }
-	for (const FCommandGate& G : Gates())   // 登记的关卡（王的精力，L3a-1）
+	for (const FCommandGate& G : Gates())   // 登记的关卡（L3a-1；精力 D1-4 删了，现在只记账）
 	{
 		FCommandResult Blocked;
 		if (G.Check && !G.Check(World, Command, Blocked)) { Blocked.bOk = false; return Blocked; }
@@ -1618,7 +1618,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		}
 	}
 	if (Result.bOk) { Result = Execute(World, Command); }
-	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账：扣王的精力（L3a-1）
+	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账（L3a-1）
 	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
 	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder))
 	{

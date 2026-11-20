@@ -41,7 +41,6 @@ Threshold,UnrestSerenityWeight,16,城主：城不安（民心缺安宁）时，�
 Threshold,HousingTightWeight,8,城主：人口 ≥ 住房 − 1 时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,HousingLooseWeight,2,城主：住房不紧张时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）
 Threshold,ProjectReserveMultiple,2,城主：项目要花的那种货币 ≥ 花费 × 这个倍数才挂
-Threshold,ResourceBonus,8,城主：买地时认得出的资源另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋
 Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
 Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城里心向别国的人每人要 0.3 的驻军强度（畏惧每年淡忘 10%，稳态畏惧约 100 × 强度 ÷ 人数，到压服线 30 要 0.3）；不够时城边的本国人进城补，也不派驻守要留的人出城
@@ -148,11 +147,10 @@ Threshold,GoalRiseAppoint,10,王：点名近臣、监察时个人目标「往上
 Threshold,EdictForceBoldness,60,敕令被过审驳了、施压也不过：王的胆量到这么多就强行颁布
 Threshold,SubsidyReserve,50,敕令「拨款」（L8c5）：别国的王给城库亏空的分城拨款，国库至少留这么多（原 Revenue.SubsidyReserve、Disaster.ReliefReserve）
 Threshold,AutoReadInnerDistrust,60,主角托管长跑（L8c5b）：主角不信上奏的人到这么多（(50 − 信任) × 2），批之前先读心声
-Threshold,AggressionMin,0.5,进攻倾向（第一版落地 L8c8-3，用户加）：最低（1 = 一般；政体与教义的加减在 AI/AttackLeans.csv）
+Threshold,AggressionMin,0.5,进攻倾向（第一版落地 L8c8-3，用户加）：最低（1 = 一般；只算王的性格：政体与教义两项 D2-5、D2-7 删了）
 Threshold,AggressionMax,1.5,进攻倾向：最高
 Threshold,AggressionTendencyScale,0.3,进攻倾向：王的性格那一项 = 这个数 ×（胆量 + 记仇 + 野心 − 理智 − 慈悲，各取倾向 − 50）÷ 250
 Threshold,EnmityKingGrudge,0.5,敌意（L8c8-1）：两个王之间的仇算几成
-Threshold,EnmityOracleStrike,20,敌意：神谕要打击它加多少
 Threshold,EnmityOpinionShare,0.5,敌意：关系值算几成（L9c 相遇与打仗 用户定甲：1 → 0.5；关系值里已含一份边境摩擦）
 Threshold,RevokePolicyRatio,2,撤国策（L8c8）：没立的最好那条的分到立着的最差那条的几倍才撤
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
@@ -203,7 +201,6 @@ Threshold,TrainingDivinityShare,0.3,敕令「操练」：拿国库神性的几�
 Threshold,TrainingDivinityMax,20,敕令「操练」：最多给这么多神性
 Threshold,WatchDistrustLine,70,敕令「监视大臣」：二级以上的官，王不信他到这么多
 Threshold,BribeGoldMargin,2,敕令「收买」：国库至少是收买金币的这么多倍
-Threshold,DeceiveHonorLine,40,敕令「欺瞒神谕」：王的守信低于这么多就谎报完成，否则拖着
 Threshold,LoanGoldShare,0.2,敕令「借款」：拿国库金币的几成
 Threshold,AidGoldShare,0.1,敕令「援助」：拿国库金币的几成
 Threshold,ForeignGoldMin,10,敕令「借款 / 援助 / 施压」：金额不到这么多就不下

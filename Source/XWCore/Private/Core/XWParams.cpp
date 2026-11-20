@@ -1205,11 +1205,6 @@ namespace
 	void Visit(FGazeParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("Line"), P.Line);
-		V.Field(TEXT("MadnessMoraleBelow"), P.MadnessMoraleBelow);
-		V.Field(TEXT("Transgression"), P.Transgression);
-		V.Field(TEXT("CrowdDivisor"), P.CrowdDivisor);
-		V.Field(TEXT("LustInside"), P.LustInside);
-		V.Field(TEXT("WorshipInside"), P.WorshipInside);
 		V.Field(TEXT("BoonLine"), P.BoonLine);
 		V.Field(TEXT("FaithOnGaze"), P.FaithOnGaze);
 	}

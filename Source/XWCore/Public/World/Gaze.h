@@ -12,16 +12,6 @@ struct FGazeParams
 {
 	/** 注视度到这里就注视（L9c 起积累读神所爱的关系变化，原来的状态类 Rate、事件类 Kill / KinKill / Divorce / Marry / Child / Pillage / CityAttack、MinStep 删了） */
 	float Line = 80.0f;
-	// 以下原始欲望的读法 L9c 起不再算注视，只给教会算教义倾向（GetReading）
-	/** 疯狂：心气低于这里开始算（心气越低读数越高），失控直接满 */
-	float MadnessMoraleBelow = 30.0f;
-	/** 越界：身在别国领土上这一回合的读数 */
-	float Transgression = 50.0f;
-	/** 恐惧、被膜拜：别人对他的合计 ÷ 它（封顶 100） */
-	float CrowdDivisor = 5.0f;
-	/** 色欲、被膜拜分内外（3c-2b，用户定）：对配偶的爱慕、婚内生子、结婚，本国人的敬重与怀念，按这个比例算；婚外、外国人算满 */
-	float LustInside = 0.5f;
-	float WorshipInside = 0.5f;
 	/** 加成（3c-2b）：被注视过、且现在的注视度 ≥ 它，四维恩赐生效；≥ Line 再加特色 */
 	float BoonLine = 40.0f;
 	/** 代价（3c-2b）：被注视那一刻，对这位神的信仰度加这么多 */
@@ -37,9 +27,6 @@ namespace XWGaze
 {
 	/** 每回合：神爱什么没写进关系网络的先按 `GodInterests.csv` 写（原来爱的原始欲望清掉），按淡忘后的注视度重算恩赐；积累在关系变化的当场 */
 	XWCORE_API void TickTurn(FXWWorld& World);
-
-	/** 这个人这一回合在某种原始欲望上的读数（0~100；没有这种读法返回 0）；L9c 起不再算注视，只给教会算教义倾向 */
-	XWCORE_API float GetReading(const FXWWorld& World, FPersonHandle Person, FName Reading);
 
 	/** 这位神有没有注视过他 */
 	XWCORE_API bool IsGazedBy(const FXWWorld& World, FGodHandle God, FPersonHandle Person);

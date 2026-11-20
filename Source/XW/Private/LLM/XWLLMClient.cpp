@@ -52,16 +52,14 @@ namespace
 			else if (Key == TEXT("Model")) { Out.Model = Value; }
 			else if (Key == TEXT("TimeoutSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
 			else if (Key == TEXT("MaxConcurrent")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
-			else if (Key == TEXT("WaitBudgetSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.WaitBudgetSeconds, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown setting: ") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("WaitBudgetSeconds") })
+		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s missing setting %s"), File, Key)); }
 		}
 		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s TimeoutSeconds must be > 0"), File)); }
 		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s MaxConcurrent must be >= 1"), File)); }
-		if (Out.WaitBudgetSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s WaitBudgetSeconds must be > 0"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		CsvEndpoint() = Storage().Endpoint;

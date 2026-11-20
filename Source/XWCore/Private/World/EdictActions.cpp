@@ -1143,7 +1143,6 @@ namespace
 		Order.Members = C.People;
 		Order.Goal = Def.Id;
 		if (Def.Id == TEXT("Scandal")) { Order.Goal = C.bFlag ? FName(TEXT("Scandal.Expose")) : FName(TEXT("Scandal.Suppress")); }
-		if (Def.Id == TEXT("PursueOracle") && C.bFlag) { Order.Goal = TEXT("Side"); }   // 办支线的小队（L9c 神谕过期）：神谕按 Goal 挂到支线
 		if (C.TargetCity.IsSet())
 		{
 			Order.Target = FNetNode::Of(C.TargetCity);

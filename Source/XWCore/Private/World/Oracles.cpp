@@ -336,7 +336,7 @@ namespace
 		}
 		TArray<FOracleItemDef> Items;
 		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("OracleItems.csv"), { TEXT("Id"), TEXT("Card"), TEXT("Suit"), TEXT("Done"), TEXT("Flag") }, T, OutErrors))
+		if (XWData::LoadCsv(TEXT("OracleItems.csv"), { TEXT("Id"), TEXT("Card"), TEXT("Suit"), TEXT("Done") }, T, OutErrors))
 		{
 			static const TSet<FName> Suits = { TEXT("Wands"), TEXT("Cups"), TEXT("Swords"), TEXT("Pentacles") };
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -346,7 +346,6 @@ namespace
 				D.Card = XWData::ParseIdCell(T, Row, TEXT("Card"));
 				D.Suit = XWData::ParseIdCell(T, Row, TEXT("Suit"));
 				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Done"))), D.Done);
-				D.Flag = T.Get(Row, T.FindColumn(TEXT("Flag")));
 				D.DisplayName = XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("Name"));   // 神谕措辞先只写中文（用户 10-24），缺了不报
 				if (!Arcana.Contains(D.Card)) { OutErrors.Add(T.Where(Row, TEXT("Card")) + TEXT(" not in OracleArcana.csv")); }
 				if (!Suits.Contains(D.Suit)) { OutErrors.Add(T.Where(Row, TEXT("Suit")) + TEXT(" must be Wands, Cups, Swords or Pentacles")); }

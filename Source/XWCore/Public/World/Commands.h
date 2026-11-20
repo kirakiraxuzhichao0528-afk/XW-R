@@ -220,7 +220,7 @@ namespace XWCommand
 {
 	/**
 	 * 指令的关卡（第一版落地 L3a-1）：别的系统登记两个钩子，指令层不回头调它们。
-	 * Check 在权限与动词都查过之后跑，返回 false 就拦下（填 OutFail）；Paid 在执行成功之后跑（王的精力从这里扣）
+	 * Check 在权限与动词都查过之后跑，返回 false 就拦下（填 OutFail）；Paid 在执行成功之后跑（记账）
 	 */
 	using FCommandGateCheck = bool (*)(const FXWWorld& World, const FXWCommand& Command, FCommandResult& OutFail);
 	using FCommandGatePaid = void (*)(FXWWorld& World, const FXWCommand& Command);

@@ -653,7 +653,7 @@ namespace
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
-		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Gaze <person> [pathway] (each god's gaze on him, whether gazed, his boons and primal-desire readings; with a pathway Id, that god gazes on him now)")); return; }
+		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Gaze <person> [pathway] (each god's gaze on him, whether gazed, his boons; with a pathway Id, that god gazes on him now)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
@@ -675,11 +675,6 @@ namespace
 			for (FName B : P->Boons) { Boons.Add(B.ToString()); }
 			XW_DEV_LOG(TEXT("Boons: %s | Str %.1f End %.1f Int %.1f Agi %.1f"), Boons.Num() ? *FString::Join(Boons, TEXT(", ")) : TEXT("-"),
 				P->GetEffectiveAttribute(EAttribute::Strength), P->GetEffectiveAttribute(EAttribute::Endurance), P->GetEffectiveAttribute(EAttribute::Intelligence), P->GetEffectiveAttribute(EAttribute::Agility));
-		}
-		for (const FInterestDef& D : XWInterests::GetAll())
-		{
-			if (D.Category != EInterestCategory::PrimalDesire) { continue; }
-			XW_DEV_LOG(TEXT("  %s: %.1f"), *D.Id.ToString(), XWGaze::GetReading(World, Who, D.Reading));
 		}
 	}
 
@@ -3780,7 +3775,7 @@ namespace
 			Line += FString::Printf(TEXT("%s%s %.0f"), Line.IsEmpty() ? TEXT("") : TEXT(", "), GetTendencyId((ETendency)K), XWAIUtility::GetTendency(World, P, (ETendency)K));
 		}
 		XW_DEV_LOG(TEXT("AI.Try tendencies%s: %s"), XWAIUtility::IsInGrip(World, P) ? TEXT(" (in the grip of the inferior function)") : TEXT(""), *Line);
-		const FName Decision = Args.Num() > 1 ? FName(*Args[1]) : FName(TEXT("Sample"));
+		const FName Decision = Args.Num() > 1 ? FName(*Args[1]) : FName(TEXT("King.EdictBundle"));
 		FAIScored Picked;
 		TArray<FAIScored> All;
 		const bool bOk = XWAIUtility::PickDry(World, P, Decision, Picked, All);
@@ -3799,7 +3794,7 @@ namespace
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
 	XW_DEV_COMMAND(GXWDevAIWhy, "XW.AI.Why", "Rule AI decision framework (L8c3): the last decision records of a person (top 3 options, weights, consideration scores; * = picked). Usage: XW.AI.Why <person> [decision]", AIWhy)
-	XW_DEV_COMMAND(GXWDevAITry, "XW.AI.Try", "Rule AI decision framework (L8c3): a person's 11 tendencies, then a dry pick at a decision point (default Sample; no world change). Usage: XW.AI.Try <person> [decision]", AITry)
+	XW_DEV_COMMAND(GXWDevAITry, "XW.AI.Try", "Rule AI decision framework (L8c3): a person's 11 tendencies, then a dry pick at a decision point (default King.EdictBundle; no world change). Usage: XW.AI.Try <person> [decision]", AITry)
 	XW_DEV_COMMAND(GXWDevMemo, "XW.Memo", "Memorials (L3c): no args = the king's pending memorials (inner = with inner voice, all = every memorial); <Id> approve|reject|amend|hold|read [target=] [amount=]; inner <Id>; delegate <Group> [person]", Memo)
 	XW_DEV_COMMAND(GXWDevEdict, "XW.Edict", "Edicts (L3b): no args = list; <Id> [key=value...] issues it as the player; review <Id> [key=value...] shows the votes. Keys: target actor member city civ amount slot flag review(pressure|force) promise scheme item", Edict)
 	XW_DEV_COMMAND(GXWDevScheme, "XW.Scheme", "Schemes (L3b-7): no args = list; open <goal> civ=<i>|target=<person>; close <id>", Scheme)

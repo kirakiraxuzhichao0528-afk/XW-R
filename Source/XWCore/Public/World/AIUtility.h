@@ -45,19 +45,6 @@ enum class EAICurve : uint8
 
 XWCORE_API const TCHAR* GetAICurveId(EAICurve Curve);
 
-/** 频率 */
-enum class EAICadence : uint8
-{
-	Turn = 0,   // 每回合
-	Every,      // 每 N 回合，按人的编号错开
-	Year,       // 每年年头
-	Event,      // 有事才想（调用方说「有事」才算到期）
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetAICadenceId(EAICadence Cadence);
-
 /** 一个候选：某种做法落到某个对象上（由登记方给） */
 struct FAICandidate
 {
@@ -156,9 +143,6 @@ namespace XWAIUtility
 	// --- 决策点 ---
 
 	XWCORE_API bool HasDecision(FName Decision);
-	// 保留：L8c4 起按总纲重做的决策点用（L8c3 只建框架）
-	/** 这位这回合该不该想这个决策点（频率；`bEvent` = 调用方说有事） */
-	XWCORE_API bool IsDue(const FXWWorld& World, FPersonHandle Actor, FName Decision, bool bEvent = false);
 	/** 收齐候选并打分（不抽签、不记录）；`Out` 按档、权从高到低 */
 	XWCORE_API void Score(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out);
 	/**
@@ -168,8 +152,6 @@ namespace XWAIUtility
 	XWCORE_API bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
 	/** 同上，只在过了 `Filter` 的候选里挑；`SubKey` 进子流的种子（同一个决策点一回合要挑几次时用，比如每片星河一次） */
 	XWCORE_API bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord = true, bool bBestOnly = false);
-	/** 不抽签、直接取最高档里权最大的（同样记录）：几年一次的大方向用（王立方针，L8c4 用户定 1 甲：文明 5 大战略的取法） */
-	XWCORE_API bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
 	/** 同上，不改世界（开发命令试挑用） */
 	XWCORE_API bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, TArray<FAIScored>& OutCandidates);
 

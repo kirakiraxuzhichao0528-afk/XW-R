@@ -130,19 +130,7 @@ struct FEffectContext
 	/** ⭐ 第几回合（从 1 起） */
 	int32 Round = 1;
 
-	// --- ⭐⭐ 2026-09-20（R29）补的四样，专门为了接上那三个动词与两个条件 ---
-
-	/**
-	 * ⭐ 场上**所有主动术式** —— `Recast` 的随机池（🔗 犹格·索托斯主技能靠它）。
-	 *
-	 * ⚠️⚠️ 池子里**含施法者自己那条** —— ⭐ 排同名是在 `Recast` 里做的，
-	 *    因为用户定的规则是「不能选中与**本术式**同名的」，不是「不能选自己」。
-	 */
-	TArray<const struct FSkillDef*> ActiveSkillPool;
-
-	/** ⭐ 发动一条术式 —— ⚠️ 由 `Battle.cpp` 塞进来（执行器不认识术式发动层） */
-	TFunction<FRunReport(const struct FSkillDef&, const FEffectContext&)> CastSkill;
-
+	// --- ⭐⭐ 2026-09-20（R29）补的，接上累计触发的条件 ---
 
 	/** ⭐ 当前触发器**已经触发过几次**（`CumulativeCount` 读它） */
 	int32 TriggerFireCount = 0;

@@ -165,7 +165,6 @@ Enum.ECityPassResult.NotOnMap,不在地图上
 Enum.ECityPassResult.Ok,可以
 
 Enum.ECivBirthSeed.Default,未知种子
-Enum.ECivBirthSeed.FaithlessCity,无信仰之城
 Enum.ECivBirthSeed.Wildland,无主之地
 
 Enum.ECommandRole.City,城
