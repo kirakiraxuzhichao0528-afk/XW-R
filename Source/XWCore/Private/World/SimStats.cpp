@@ -744,14 +744,6 @@ namespace
 				Seen.Keys.Add(Key);
 				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d %s fruit %s"), Year, *Civ.Name, *Id.ToString());
 			}
-			for (const FProgressNode& N : World.GetTrees().GetAllNodes())   // 整条链通查：果实树枝的星点亮那一年（看哪颗晚）
-			{
-				if (N.Kind != EProgressNodeKind::Fruit || !Civ.Progress.HasResearched(N.Id)) { continue; }
-				const FString Key = FString::Printf(TEXT("S%d.%s"), H.Index, *N.Id.ToString());
-				if (Seen.Keys.Contains(Key)) { continue; }
-				Seen.Keys.Add(Key);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d %s star %s (fruit %s)"), Year, *Civ.Name, *N.Id.ToString(), *N.Fruit.ToString());
-			}
 		});
 		World.GetGods().ForEachGod([Year](FGodHandle G, const FGod& God)
 		{
@@ -778,19 +770,6 @@ namespace
 			}
 			int32 Ranks[(int32)ESequenceRank::God + 1] = {};
 			for (FPersonHandle P : Civ.People) { if (const FPerson* X = World.GetEntities().FindPerson(P)) { ++Ranks[FMath::Clamp((int32)X->Rank, 0, (int32)ESequenceRank::God)]; } }
-			{   // 整条链通查（蒸汽晚，2026-11-20）：主教与信徒以上按途径（途径 = 主信的神的途径；天使要本国有「他这条途径」的空神迹）
-				TMap<FName, int32> BishopsByPath, FaithfulByPath;
-				for (FPersonHandle P : Civ.People)
-				{
-					const FPerson* X = World.GetEntities().FindPerson(P);
-					if (!X || X->Rank < ESequenceRank::Believer) { continue; }
-					const FName Path = World.GetPathwayOf(P);
-					++FaithfulByPath.FindOrAdd(Path);
-					if (X->Rank == ESequenceRank::Bishop) { ++BishopsByPath.FindOrAdd(Path); }
-				}
-				auto Join = [](const TMap<FName, int32>& M) { FString Out; for (const TPair<FName, int32>& E : M) { Out += FString::Printf(TEXT("%s %d "), *E.Key.ToString(), E.Value); } return Out; };
-				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] turn %d %s paths | civ %s | bishops by path %s| believers+ by path %s"), Turn, *Civ.Name, *Civ.Pathway.ToString(), *Join(BishopsByPath), *Join(FaithfulByPath));
-			}
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(H, Cities);
 			FString Wonders;

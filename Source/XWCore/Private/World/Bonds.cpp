@@ -41,8 +41,8 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, AmountIs3, AmountBelow0, AmountAtLeast1, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, AmountIs3, AmountBelow0, AmountAtLeast1, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
 		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer"), TEXT("AmountIs3"), TEXT("AmountBelow0"), TEXT("AmountAtLeast1") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
@@ -682,6 +682,12 @@ namespace
 		Options.By = By;
 		Options.MergeTurns = Row.MergeTurns;
 		const float Before = XWNetwork::Get(World, A, Row.Kind, B);
+		if (Row.Condition == EBondCondition::ToAffection)   // 怀念 = 当时的好感（只往上）
+		{
+			const float Target = XWNetwork::Get(World, A, TEXT("Affection"), B);
+			if (Target > Before) { XWNetwork::Add(World, A, Row.Kind, B, Target - Before, Options); }
+			return;
+		}
 		float Amount = Row.Amount * EventFactor(World, From, *FromPerson, Row.Kind);
 		XWNetwork::Add(World, A, Row.Kind, B, Amount, Options);
 		if (To.IsSet()) { SpreadToClose(World, From, To, Row.Kind, XWNetwork::Get(World, A, Row.Kind, B) - Before); }
@@ -1251,7 +1257,7 @@ void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
 			}
 		}
 	}
-	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books) { for (const FRelationTie& T : Pair.Value.Ties) { Archived += T.ArchivedCount; } }   // 旧账 2026-11-20 删（S3-52），改数丢掉的笔数
+	for (const TPair<FNetNode, TArray<FArchivedRelationSource>>& Pair : World.Network.Archive) { Archived += Pair.Value.Num(); }
 	OutLines.Add(FString::Printf(TEXT("Network: %d books, %d ties (%d toward people), %d recent sources, %d archived"), Books, Ties, PersonTies, Sources, Archived));
 	FString LabelLine;
 	TArray<FName> LabelKeys;
