@@ -87,7 +87,6 @@ TileYield.Many,多
 
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,这一票投给王，事后有赏。
-TopBar.TurnEra,第 {Turn} 年 · {Era}
 
 
 Widgets.Cancel,取消

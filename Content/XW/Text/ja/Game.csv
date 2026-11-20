@@ -85,7 +85,6 @@ MapLabel.Downed,瀕死 · 残り {Turns} 年
 MapLabel.NothingBuilding,建設中の項目なし
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
-TopBar.TurnEra,第{Turn}年 · {Era}
 # 体制変更（第 5 步 5b）
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
