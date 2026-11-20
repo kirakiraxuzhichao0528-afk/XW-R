@@ -19,7 +19,6 @@ UI.NewGame.Regen,重新生成
 UI.NewGame.AdvancedOpen,高级（展开）
 UI.NewGame.AdvancedClose,高级（收起）
 UI.NewGame.Defaults,恢复默认
-UI.NewGame.Look,光照与天空
 UI.NewGame.On,开
 UI.NewGame.Off,关
 UI.NewGame.Generating,正在生成……

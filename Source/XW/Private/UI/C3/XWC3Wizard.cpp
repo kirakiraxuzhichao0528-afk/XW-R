@@ -34,8 +34,8 @@ namespace XWC3WizardImpl
 	const TCHAR* const ObsoleteMapKeys[] = { TEXT("StartDist") };
 	/** 开发调的：生成精度（只影响速度与细节）——其余开发参数是默认折叠的那几组（板块、噪声、风、雨、群系、海岸、神迹、起始点的细调） */
 	const TCHAR* const DevMapKeys[] = { TEXT("Resolution") };
-	/** 美术：开发调的（世界环绕的副本、海床深度、水面高度——水体预设会覆盖后两项） */
-	const TCHAR* const HiddenRenderKeys[] = { TEXT("WrapCopies"), TEXT("SeaBedDepth"), TEXT("WaterSurface") };
+	/** 美术：开发调的（海床深度、水面高度） */
+	const TCHAR* const HiddenRenderKeys[] = { TEXT("SeaBedDepth"), TEXT("WaterSurface") };
 
 	bool InList(FName Key, TConstArrayView<const TCHAR*> List)
 	{
@@ -106,17 +106,7 @@ TSharedPtr<FJsonObject> FXWC3Wizard::BuildTopic() const
 	O->SetStringField(TEXT("stats"), bHasResult ? Latest.Stats : FString());
 	O->SetBoolField(TEXT("canStart"), IsValidForStart());
 	O->SetStringField(TEXT("why"), BlockReason());
-	// 美术页
-	TArray<TSharedPtr<FJsonValue>> Looks;
-	for (const FXWLookInfo& L : XWLooks::GetAll())
-	{
-		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetNumberField(TEXT("v"), (int32)L.Look);
-		E->SetStringField(TEXT("label"), L.DisplayName.ToString());
-		E->SetBoolField(TEXT("cur"), L.Look == Config->Look);
-		Looks.Add(MakeShared<FJsonValueObject>(E));
-	}
-	O->SetArrayField(TEXT("looks"), Looks);
+	// 美术页（光照与天空 2026-11-20 删了：游戏地图里光照预设不生效，光和天空由 LambLook 管）
 	TArray<TSharedPtr<FJsonValue>> Render;
 	for (const FXWRenderParamGroup& G : XWRenderParams::GetGroups())
 	{
@@ -195,12 +185,7 @@ bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 		if (Page == PageLook) { LastRenderChange = 0.0; }   // 进美术页：该重建就立刻重建
 		if (Host.PageChanged) { Host.PageChanged(Page); }
 	}
-	else if (Op == TEXT("look"))
-	{
-		const int32 L = FCString::Atoi(*Arg);
-		if (L >= 0 && L < (int32)EXWLook::Num) { Config->Look = (EXWLook)L; if (Host.SelectLook) { Host.SelectLook(L); } }
-	}
-	else if (Op == TEXT("rdefaults"))   // 美术页「恢复默认」（同 Slate 美术页：连光照与天空一起）
+	else if (Op == TEXT("rdefaults"))   // 美术页「恢复默认」（光照预设也回默认：前台菜单、造型台还读 DaySunny）
 	{
 		Config->Render = FXWRenderSettings();
 		Config->Look = XWLooks::Default;

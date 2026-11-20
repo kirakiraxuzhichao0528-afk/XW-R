@@ -33,10 +33,10 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("user default: clouds 0"), Defaults.CloudSparsity, 0);
 
 	// 17 → 9：KayKit 叠块旧画法删了，铺海底、河流六项、地块缩放随之从面板上删掉（低模地图美术 M-7b，2026-10-19）
-	TestEqual(TEXT("exactly 8 art parameters"), XWRenderParams::CountEntries(), 8);   // 2026-10-30 删了渲染器不读的 FoliageMin
+	TestEqual(TEXT("exactly 4 art parameters"), XWRenderParams::CountEntries(), 4);   // 2026-11-20 开局向导美术页清理：水体风格、河流变体、植被上限、环绕副本删了（原 8）
 
 	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
-	TestEqual(TEXT("3 groups: water / decoration / tiles"), Groups.Num(), 3);
+	TestEqual(TEXT("2 groups: water / decoration"), Groups.Num(), 2);
 
 	TSet<FString> Labels;
 	for (const FXWRenderParamGroup& Group : Groups)

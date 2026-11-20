@@ -294,25 +294,7 @@ namespace XWC3NewGameImpl
 			}
 			else
 			{
-				// N9 光照与天空、美术参数
-				TArray<TPair<FString, FText>> Looks;
-				const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
-				if (Topic->TryGetArrayField(TEXT("looks"), Arr))
-				{
-					for (const TSharedPtr<FJsonValue>& V : *Arr)
-					{
-						const TSharedPtr<FJsonObject> L = V->AsObject();
-						if (!L.IsValid()) { continue; }
-						const FString Id = FString::FromInt((int32)L->GetNumberField(TEXT("v")));
-						Looks.Add({ Id, FText::FromString(L->GetStringField(TEXT("label"))) });
-					}
-				}
-				Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Look")), Segs(Looks, [this]()
-				{
-					const TArray<TSharedPtr<FJsonValue>>* A2 = nullptr;
-					if (Topic.IsValid() && Topic->TryGetArrayField(TEXT("looks"), A2)) { for (const TSharedPtr<FJsonValue>& V : *A2) { if (V->AsObject().IsValid() && V->AsObject()->GetBoolField(TEXT("cur"))) { return FString::FromInt((int32)V->AsObject()->GetNumberField(TEXT("v"))); } } }
-					return FString();
-				}, [this](const FString& V) { Act(TEXT("wizard.look"), V); }))];
+				// N9 美术参数（光照与天空 2026-11-20 删了：游戏地图里不生效）
 				AddGroups(Body, TEXT("render"), true);
 				Body->AddSlot().AutoHeight().Padding(0.f, 6.f)[SNew(SLink).Text(T(TEXT("UI.NewGame.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.rdefaults")); Build(); }))];
 			}

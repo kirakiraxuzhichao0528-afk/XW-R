@@ -2,17 +2,7 @@
 # 外观（渲染）参数的分组名、参数名、选项（日语版 T-3 从 LOCTEXT 迁来）
 RenderParams.Clouds,雲のまばらさ（N マスに一つ、0=置かない）
 RenderParams.Decorations,装飾レイヤーを有効化
-RenderParams.FoliageMax,1 マスの植生上限
 RenderParams.GroupDecor,装飾
-RenderParams.GroupTiles,タイル
 RenderParams.GroupWater,水域
-RenderParams.PresetClassic,クラシック
-RenderParams.PresetFantasy,ファンタジー
-RenderParams.PresetLight,軽量
-RenderParams.PresetPirate,海賊
-RenderParams.PresetRetro,レトロ
-RenderParams.RiverVariant,川に _River 変種を使う（縞の向きが乱れる）
 RenderParams.SeaBedDepth,水深（cm）
-RenderParams.WaterPreset,水の表現
 RenderParams.WaterSurface,水面の高さ（負の値で下がる）
-RenderParams.WrapCopies,地図を左右に複製（横方向ループ）

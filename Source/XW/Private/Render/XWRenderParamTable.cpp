@@ -102,27 +102,18 @@ namespace
 		// 显示名沿用 AXWMapRenderer 面板上的 DisplayName（美术定稿里的叫法）
 		// ⚠️ 2026-09-26：「起伏」一组七项移走（高度层与坡进模拟层，三项改成地图生成参数）
 		{
+			// 2026-11-20 开局向导美术页清理：水体风格、河流变体删了（卡通水 M_XWToonWater 整个替换这两项选的材质，只剩载不到时的后备，用默认）
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupWater")));
-			Add(G, TEXT("WaterPreset"), XWText::Get(TEXT("RenderParams.WaterPreset")), EXWRenderParamKind::Enum,
-				[](const FXWRenderSettings& S) { return (float)(int32)S.WaterPreset; },
-				[](FXWRenderSettings& S, float V) { S.WaterPreset = (EXWWaterPreset)FMath::Clamp(FMath::RoundToInt(V), 0, 4); },
-				0.0f, 4.0f,
-				{ XWText::Get(TEXT("RenderParams.PresetLight")), XWText::Get(TEXT("RenderParams.PresetClassic")), XWText::Get(TEXT("RenderParams.PresetFantasy")),
-				  XWText::Get(TEXT("RenderParams.PresetPirate")), XWText::Get(TEXT("RenderParams.PresetRetro")) });
 			XW_R_FLOAT(G, "SeaBedDepth", SeaBedDepth, 5.0f, 1000.0f);
 			XW_R_FLOAT(G, "WaterSurface", WaterSurfaceHeight, -100.0f, 0.0f);
-			XW_R_BOOL(G, "RiverVariant", bWaterUseRiverVariant);
 		}
 		{
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupDecor")));
 			XW_R_BOOL(G, "Decorations", bDecorations);
-			XW_R_INT(G, "FoliageMax", FoliageMax, 0.0f, 8.0f);
+			// 植被上限删了（2026-11-20）：每格几棵由 MapDecor.csv 定，渲染器只看大于 0，1 ~ 8 一样；用默认
 			XW_R_INT(G, "Clouds", CloudSparsity, 0.0f, 200.0f);
 		}
-		{
-			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupTiles")));
-			XW_R_BOOL(G, "WrapCopies", bDrawWrapCopies);
-		}
+		// 「地块」组（左右复制地图）删了（2026-11-20）：游戏走低模路径不画副本，打开反而让点格子错位
 
 #undef XW_R_FLOAT
 #undef XW_R_INT
