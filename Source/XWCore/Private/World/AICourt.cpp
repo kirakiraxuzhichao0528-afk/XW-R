@@ -91,6 +91,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		float Desire = 0.0f;
 		int32 Tier = 0;
 		bool bDefied = false, bFavorite = false, bBusy = false, bKin = false, bOnMap = false;
+		/** 侍奉没满不离岗（`XWRules::IsHeldByService`）：建朝廷时一人判一次，挑差事领头都跳过（第 133、136 问甲；性能：原来每挑一次判一遍 CanPromote） */
+		bool bHeldByService = false;
 	};
 
 	struct FCourt
@@ -237,6 +239,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			X.bDefied = World.Edicts.Defiances.ContainsByPredicate([&](const FEdictDefiance& D) { return D.Civ == Civ && D.Person == H; });
 			X.bFavorite = XWNetwork::HasLabel(World, King, TEXT("Favorite"), FNetNode::Of(H));
 			X.bBusy = XWErrands::IsBusy(World, H);
+			X.bHeldByService = XWRules::IsHeldByService(World, H);
 			X.bKin = bKin;
 			X.bOnMap = P->IsOnMap() && P->IsStanding();
 			Out.People.Add(X);
@@ -544,14 +547,14 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/** 承办人：没在办差事、王看得见、肯接这道敕令的人（听令照做或讨价还价，按敕令的危险度判）里按那一项四维 + 意愿挑（要走路的只挑站在地图上的） */
-	FPersonHandle PickLeader(const FXWWorld& World, const FCourt& C, EAttribute Attr, FPersonHandle Except, bool bOnMap, FName Edict, bool bSkipService = false)
+	FPersonHandle PickLeader(const FXWWorld& World, const FCourt& C, EAttribute Attr, FPersonHandle Except, bool bOnMap, FName Edict)
 	{
 		FPersonHandle Best;
 		float BestScore = -BIG_NUMBER;
 		for (const FCourtPerson& P : C.People)
 		{
 			if (P.bBusy || P.H == Except || (bOnMap && !P.bOnMap) || P.bDefied) { continue; }
-			if (bSkipService && XWRules::IsHeldByService(World, P.H)) { continue; }   // 第 133 问甲：侍奉没满不离岗（历练不拉走在圣堂侍奉、只差侍奉的人）
+			if (P.bHeldByService) { continue; }   // 侍奉没满不离岗：所有差事都不拉走在圣堂侍奉没满年限、晋升只差侍奉的人（第 133 问甲历练，第 136 问甲推到巡察、监视、对外国人与对外国的差遣）
 			const FObedienceVerdict V = XWObedience::Judge(World, P.H, ECommandVerb::IssueEdict, FMath::Max(0.0f, XWEdicts::GetDanger(Edict)));
 			if (V.Answer != EObedience::Obey && V.Answer != EObedience::Bargain) { continue; }
 			const float Will = V.Score;
@@ -579,6 +582,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		for (const FCourtPerson& P : C.People)
 		{
 			if (P.bBusy || (bOnMap && !P.bOnMap) || P.bDefied) { continue; }
+			if (P.bHeldByService) { continue; }   // 侍奉没满不离岗（第 136 问甲，同 PickLeader）
 			const FObedienceVerdict V = XWObedience::Judge(World, P.H, ECommandVerb::IssueEdict, FMath::Max(0.0f, XWEdicts::GetDanger(Edict)));
 			if (V.Answer != EObedience::Obey && V.Answer != EObedience::Bargain) { continue; }
 			const FPerson* Who = World.GetEntities().FindPerson(P.H);
@@ -909,7 +913,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	void FillTraining(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		const float Amount = FMath::RoundToFloat(FMath::Min(C.Divinity * Threshold(TEXT("TrainingDivinityShare")), Threshold(TEXT("TrainingDivinityMax"))));
-		const FPersonHandle Leader = PickLeader(World, C, EAttribute::Strength, FPersonHandle(), false, Def.Id, /*bSkipService*/ true);   // 第 133 问甲
+		const FPersonHandle Leader = PickLeader(World, C, EAttribute::Strength, FPersonHandle(), false, Def.Id);
 		if (!Leader.IsSet()) { return; }
 		FXWCommand Cmd = EdictCommand(C, Def);
 		Cmd.Actor = Leader;

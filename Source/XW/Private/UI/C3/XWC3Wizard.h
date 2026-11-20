@@ -30,7 +30,6 @@ struct FXWC3WizardHost
 	TFunction<void()> Back;
 	TFunction<void(TSharedPtr<FMapGenContext>)> Start;
 	TFunction<void(TSharedPtr<FMapGenContext>, const FXWRenderSettings&)> RebuildPreview;
-	TFunction<void(int32 Look)> SelectLook;
 	TFunction<void(int32 Page)> PageChanged;
 };
 

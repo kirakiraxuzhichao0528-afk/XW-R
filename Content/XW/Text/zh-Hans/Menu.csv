@@ -4,15 +4,7 @@ Front.EnteringMaker,正在进入角色工坊……
 Front.LoadingSave,正在读取……
 
 
-Look.DayBackLit,白昼 · 逆光
-Look.DaySoft,白昼 · 柔光
 Look.DaySunny,白昼 · 晴
-Look.DaySunnyDimBloom,白昼 · 晴（弱泛光）
-Look.DuskDeepOrange,黄昏 · 深橙
-Look.DuskGreen,黄昏 · 青绿
-Look.DuskWarm,黄昏 · 暖
-Look.NightBright,夜 · 亮
-Look.NightDark,夜 · 暗
 
 
 MainMenu.Continue,继续游戏

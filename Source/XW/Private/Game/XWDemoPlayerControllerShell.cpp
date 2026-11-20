@@ -40,11 +40,6 @@ void AXWDemoPlayerController::StartSetupWizard()
 		AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 		if (Mode && Context.IsValid()) { Mode->RebuildPreview(*Context, Render); }
 	};
-	Host.SelectLook = [WeakThis](int32 Look)
-	{
-		const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
-		if (UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr) { Looks->SetLook((EXWLook)Look); }
-	};
 	Host.PageChanged = [](int32) {};   // C3 第 24 步（24-5 甲）：两页都看 3D 预览，镜头都能动
 	Wizard = MakeShared<FXWC3Wizard>(&Session->GetNewGameConfigMutable(), MoveTemp(Host));
 	SetCameraLocked(false);

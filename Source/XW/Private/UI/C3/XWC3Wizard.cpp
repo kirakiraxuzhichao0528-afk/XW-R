@@ -189,7 +189,6 @@ bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 	{
 		Config->Render = FXWRenderSettings();
 		Config->Look = XWLooks::Default;
-		if (Host.SelectLook) { Host.SelectLook((int32)Config->Look); }
 		++RenderRevision;
 		LastRenderChange = FPlatformTime::Seconds();
 	}

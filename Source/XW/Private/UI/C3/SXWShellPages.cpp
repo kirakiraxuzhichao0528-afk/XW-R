@@ -411,11 +411,6 @@ namespace XWC3ShellPagesImpl
 				XWC3Shell::Qualities(Opt);
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Quality")), Segmented(Opt, [this]() { return FString::FromInt(Edit.Quality); }, [this](const FString& V) { Edit.Quality = FCString::Atoi(*V); }))];
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.VSync")), Segmented(OnOff, [this, Bool]() { return Bool(Edit.bVSync); }, [this](const FString& V) { Edit.bVSync = V == TEXT("1"); }))];
-				if (XWC3Shell::GetHost().SelectLook)   // 光照与天空：局内才出（23-7 甲）
-				{
-					XWC3Shell::Looks(Opt);
-					Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Look")), Segmented(Opt, [this]() { return FString::FromInt(Edit.Look); }, [this](const FString& V) { Edit.Look = FCString::Atoi(*V); }))];
-				}
 			}
 			else if (Tab == 1)
 			{

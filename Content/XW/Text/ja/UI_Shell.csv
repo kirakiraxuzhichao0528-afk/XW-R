@@ -37,7 +37,6 @@ UI.Settings.EditorNote,解像度とウィンドウモードはエディタ上で
 UI.Settings.WindowMode,ウィンドウモード
 UI.Settings.Quality,画質
 UI.Settings.VSync,垂直同期
-UI.Settings.Look,照明と空
 UI.Settings.Language,言語
 UI.Settings.UIScale,UIスケール
 UI.Settings.ReduceMotion,動きを減らす

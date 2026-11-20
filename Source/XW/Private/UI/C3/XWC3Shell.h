@@ -26,8 +26,6 @@ struct FXWC3ShellHost
 	/** 存不了的原因（大模型在想、开局没做完）；空 = 能存 */
 	TFunction<FString()> SaveBlocked;
 	TFunction<int32()> GetTurn;
-	TFunction<int32()> GetLook;
-	TFunction<void(int32 Look)> SelectLook;
 	TFunction<void(bool)> SetTutorial;
 };
 
@@ -48,13 +46,12 @@ struct FXWC3Settings
 	bool bLLM = false;
 	FString LLMEndpoint;
 	FString LLMLanguage;
-	int32 Look = -1;
 
 	bool operator==(const FXWC3Settings& O) const
 	{
 		return Resolution == O.Resolution && WindowMode == O.WindowMode && Quality == O.Quality && bVSync == O.bVSync && FMath::IsNearlyEqual(UIScale, O.UIScale)
 			&& Autosave == O.Autosave && Language == O.Language && bReduceMotion == O.bReduceMotion && bQuickAnimations == O.bQuickAnimations && VoiceBubbles == O.VoiceBubbles
-			&& bTutorial == O.bTutorial && bLLM == O.bLLM && LLMEndpoint == O.LLMEndpoint && LLMLanguage == O.LLMLanguage && Look == O.Look;
+			&& bTutorial == O.bTutorial && bLLM == O.bLLM && LLMEndpoint == O.LLMEndpoint && LLMLanguage == O.LLMLanguage;
 	}
 };
 
@@ -88,7 +85,6 @@ namespace XWC3Shell
 	void Autosaves(TArray<FXWC3Option>& Out);
 	void Languages(TArray<FXWC3Option>& Out, bool bFollowUI);
 	void VoiceBubbleModes(TArray<FXWC3Option>& Out);
-	void Looks(TArray<FXWC3Option>& Out);
 	/** 按键一览（只列） */
 	void KeyRows(TArray<TPair<FText, FText>>& Out);
 	/** 大模型：状态一行、密钥一行、实际用的地址与模型 */

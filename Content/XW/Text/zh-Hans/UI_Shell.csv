@@ -37,7 +37,6 @@ UI.Settings.EditorNote,分辨率与窗口模式在编辑器里不生效
 UI.Settings.WindowMode,窗口模式
 UI.Settings.Quality,画质
 UI.Settings.VSync,垂直同步
-UI.Settings.Look,光照与天空
 UI.Settings.Language,语言
 UI.Settings.UIScale,界面缩放
 UI.Settings.ReduceMotion,减少动态

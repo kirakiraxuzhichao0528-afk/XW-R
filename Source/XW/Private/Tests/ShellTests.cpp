@@ -61,7 +61,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWShellAssetsTest::RunTest(const FString& Parameters)
 {
-	TestEqual(TEXT("exactly nine look levels"), XWLooks::GetAll().Num(), 9);
+	TestEqual(TEXT("exactly one look level (DaySunny; the other eight were deleted 2026-11-20)"), XWLooks::GetAll().Num(), 1);
 
 	for (const FXWLookInfo& Info : XWLooks::GetAll())
 	{

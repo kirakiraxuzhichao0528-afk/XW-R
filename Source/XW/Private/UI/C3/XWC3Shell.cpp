@@ -59,7 +59,6 @@ namespace XWC3Shell
 		O.bLLM = S->IsLLMEnabled();
 		O.LLMEndpoint = S->GetLLMOptions().Endpoint;
 		O.LLMLanguage = S->GetLLMAnswerLanguage();
-		O.Look = HostRef().GetLook ? HostRef().GetLook() : -1;
 		return O;
 	}
 
@@ -116,7 +115,6 @@ namespace XWC3Shell
 		Settings->ApplyLLM();   // 当场生效：排着的照旧发到新地址
 		SyncGuideVariable();
 		if (HostRef().SetTutorial) { HostRef().SetTutorial(P.bTutorial); }   // 这一局也跟着（23-10 甲）
-		if (HostRef().SelectLook && P.Look >= 0 && HostRef().GetLook && P.Look != HostRef().GetLook()) { HostRef().SelectLook(P.Look); }   // 光照与天空（23-7 甲，局内才有）
 
 		if (GIsEditor)
 		{
@@ -217,12 +215,6 @@ namespace XWC3Shell
 		Out.Reset();
 		Out.Add({ TEXT("0"), XWText::Get(TEXT("UI.Settings.BubblesOnV")) });
 		Out.Add({ TEXT("1"), XWText::Get(TEXT("UI.Settings.BubblesAlways")) });
-	}
-
-	void Looks(TArray<FXWC3Option>& Out)
-	{
-		Out.Reset();
-		for (const FXWLookInfo& L : XWLooks::GetAll()) { Out.Add({ FString::FromInt((int32)L.Look), L.DisplayName }); }
 	}
 
 	void KeyRows(TArray<TPair<FText, FText>>& Out)

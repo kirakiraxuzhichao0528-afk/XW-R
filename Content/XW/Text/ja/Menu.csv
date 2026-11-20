@@ -4,15 +4,7 @@ Front.EnteringMaker,キャラクター工房に移動中……
 Front.LoadingSave,読み込み中……
 
 
-Look.DayBackLit,昼 · 逆光
-Look.DaySoft,昼 · やわらかな光
 Look.DaySunny,昼 · 晴れ
-Look.DaySunnyDimBloom,昼 · 晴れ（ブルーム弱）
-Look.DuskDeepOrange,夕暮れ · 深い橙
-Look.DuskGreen,夕暮れ · 青緑
-Look.DuskWarm,夕暮れ · 暖色
-Look.NightBright,夜 · 明るい
-Look.NightDark,夜 · 暗い
 
 
 MainMenu.Continue,続きから

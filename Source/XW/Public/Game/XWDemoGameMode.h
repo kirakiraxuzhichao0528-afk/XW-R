@@ -167,8 +167,6 @@ public:
 	/** 这一局的配置（见类注释） */
 	const FXWNewGameConfig& GetRunningConfig() const { return RunningConfig; }
 
-	/** 暂停菜单切换光照与天空：切观感，并记进这一局的配置（之后存档带上） */
-	void SetRunningLook(EXWLook Look);
 
 	/**
 	 * MF.7：读档替换当前这一局 —— 世界换成存档里的，光照 / 美术参数换成存档里的，

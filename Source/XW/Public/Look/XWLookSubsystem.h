@@ -25,19 +25,11 @@ class ULevelStreamingDynamic;
  * ============================================================================
  */
 
-/** 顺序 = 界面上的排列顺序。⚠️ 不要按枚举值存档，存 LevelName */
+/** 只剩 DaySunny（2026-11-20 用户第 134 问甲：游戏地图里光照由 LambLook 管，别的 8 张关卡加载不到，删了；前台菜单、造型台还读它）。⚠️ 不要按枚举值存档，存 LevelName */
 UENUM()
 enum class EXWLook : uint8
 {
 	DaySunny,
-	DaySoft,
-	DayBackLit,
-	DaySunnyDimBloom,
-	DuskWarm,
-	DuskDeepOrange,
-	DuskGreen,
-	NightDark,
-	NightBright,
 
 	Num UMETA(Hidden)
 };

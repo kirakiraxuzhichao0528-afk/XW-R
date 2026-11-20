@@ -19,18 +19,10 @@ namespace XWLooks
 {
 	TConstArrayView<FXWLookInfo> GetAll()
 	{
-		// 中文名按「时段 · 特征」起，与 Scripts/create_xw_look_levels.py 的九张一一对应
+		// 只剩 DaySunny（第 134 问甲删了另外 8 张；读到旧配置、旧存档里的别的关卡名照默认）
 		static const TArray<FXWLookInfo> Looks =
 		{
 			{ EXWLook::DaySunny,         TEXT("XWLook_DaySunny"),         XWText::Get(TEXT("Look.DaySunny")) },
-			{ EXWLook::DaySoft,          TEXT("XWLook_DaySoft"),          XWText::Get(TEXT("Look.DaySoft")) },
-			{ EXWLook::DayBackLit,       TEXT("XWLook_DayBackLit"),       XWText::Get(TEXT("Look.DayBackLit")) },
-			{ EXWLook::DaySunnyDimBloom, TEXT("XWLook_DaySunnyDimBloom"), XWText::Get(TEXT("Look.DaySunnyDimBloom")) },
-			{ EXWLook::DuskWarm,         TEXT("XWLook_DuskWarm"),         XWText::Get(TEXT("Look.DuskWarm")) },
-			{ EXWLook::DuskDeepOrange,   TEXT("XWLook_DuskDeepOrange"),   XWText::Get(TEXT("Look.DuskDeepOrange")) },
-			{ EXWLook::DuskGreen,        TEXT("XWLook_DuskGreen"),        XWText::Get(TEXT("Look.DuskGreen")) },
-			{ EXWLook::NightDark,        TEXT("XWLook_NightDark"),        XWText::Get(TEXT("Look.NightDark")) },
-			{ EXWLook::NightBright,      TEXT("XWLook_NightBright"),      XWText::Get(TEXT("Look.NightBright")) },
 		};
 		return Looks;
 	}

@@ -755,15 +755,6 @@ bool AXWDemoGameMode::SaveManual(const FString& ExistingPath, const FString& Nam
 	return SaveGameTo(Path, Name);
 }
 
-void AXWDemoGameMode::SetRunningLook(EXWLook Look)
-{
-	RunningConfig.Look = Look;
-	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
-	{
-		Looks->SetLook(Look);
-	}
-}
-
 bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 {
 	TArray<uint8> Bytes;

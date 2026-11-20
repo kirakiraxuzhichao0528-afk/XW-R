@@ -1644,17 +1644,6 @@ void AXWDemoPlayerController::OpenPauseMenu()
 			else { WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true); }
 		});
 	};
-	Host.GetLook = [WeakThis]()
-	{
-		const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
-		const UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr;
-		return Looks ? (int32)Looks->GetCurrentLook() : -1;
-	};
-	Host.SelectLook = [WeakThis](int32 Look)   // 光照与天空挪进设置 · 画面（23-7 甲）：记进这一局的配置
-	{
-		AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-		if (Mode && Look >= 0 && Look < (int32)EXWLook::Num) { Mode->SetRunningLook((EXWLook)Look); }
-	};
 	Host.SetTutorial = [WeakThis](bool bOn) { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->SetTutorialOn(bOn); } };
 	Host.ToFront = [WeakThis]()
 	{
