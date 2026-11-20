@@ -544,13 +544,14 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/** 承办人：没在办差事、王看得见、肯接这道敕令的人（听令照做或讨价还价，按敕令的危险度判）里按那一项四维 + 意愿挑（要走路的只挑站在地图上的） */
-	FPersonHandle PickLeader(const FXWWorld& World, const FCourt& C, EAttribute Attr, FPersonHandle Except, bool bOnMap, FName Edict)
+	FPersonHandle PickLeader(const FXWWorld& World, const FCourt& C, EAttribute Attr, FPersonHandle Except, bool bOnMap, FName Edict, bool bSkipService = false)
 	{
 		FPersonHandle Best;
 		float BestScore = -BIG_NUMBER;
 		for (const FCourtPerson& P : C.People)
 		{
 			if (P.bBusy || P.H == Except || (bOnMap && !P.bOnMap) || P.bDefied) { continue; }
+			if (bSkipService && XWRules::IsHeldByService(World, P.H)) { continue; }   // 第 133 问甲：侍奉没满不离岗（历练不拉走在圣堂侍奉、只差侍奉的人）
 			const FObedienceVerdict V = XWObedience::Judge(World, P.H, ECommandVerb::IssueEdict, FMath::Max(0.0f, XWEdicts::GetDanger(Edict)));
 			if (V.Answer != EObedience::Obey && V.Answer != EObedience::Bargain) { continue; }
 			const float Will = V.Score;
@@ -908,7 +909,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	void FillTraining(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		const float Amount = FMath::RoundToFloat(FMath::Min(C.Divinity * Threshold(TEXT("TrainingDivinityShare")), Threshold(TEXT("TrainingDivinityMax"))));
-		const FPersonHandle Leader = PickLeader(World, C, EAttribute::Strength, FPersonHandle(), false, Def.Id);
+		const FPersonHandle Leader = PickLeader(World, C, EAttribute::Strength, FPersonHandle(), false, Def.Id, /*bSkipService*/ true);   // 第 133 问甲
 		if (!Leader.IsSet()) { return; }
 		FXWCommand Cmd = EdictCommand(C, Def);
 		Cmd.Actor = Leader;

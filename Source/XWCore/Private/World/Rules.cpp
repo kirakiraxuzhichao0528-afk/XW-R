@@ -5986,6 +5986,19 @@ bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 	return Picks.Contains(Item);
 }
 
+bool IsHeldByService(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || P->IsMonster()) { return false; }
+	const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Person);
+	if (Post.IsSet() && IsServePost(World, Post) && P->Rank < ESequenceRank::God)
+	{
+		const ESequenceRank Next = (ESequenceRank)((int32)P->Rank + 1);
+		if (XWSequence::GetServedTurns(World, Person) < GetSequencePromoteServeTurns(Next)) { return true; }   // 在圣堂侍奉、年限还没满
+	}
+	return NeedsService(World, Person);   // 晋升只差侍奉
+}
+
 void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out)
 {
 	Out.Reset();

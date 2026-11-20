@@ -122,6 +122,8 @@ namespace XWRules
 	XWCORE_API bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
 	/** 同 PromotesWith，一次给出首都库里赐了能凑齐的那几件（不在里面的件 PromotesWith 都是 false；性能：朝廷赐安抚物逐件问会每件重判一遍） */
 	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
+	/** 侍奉没满不离岗（L8c6-5；第 133 问甲也给「历练」挑领头用）：正在带「侍奉」的楼当专家、侍奉回合还没够下一阶的，或晋升只差侍奉的 */
+	XWCORE_API bool IsHeldByService(const FXWWorld& World, FPersonHandle Person);
 
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);
