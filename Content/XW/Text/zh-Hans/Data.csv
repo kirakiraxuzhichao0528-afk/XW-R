@@ -313,14 +313,10 @@ PlayerEvents.Idle.Name,有人没命令
 PlayerEvents.Idle.Text,「{Subject}」在等你下令
 PlayerEvents.BattleTurnCity.Name,城轮到出手
 PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
-PlayerEvents.Research.Name,选研究
-PlayerEvents.Research.Text,{Subject}没在研究
 PlayerEvents.Memorials.Name,急奏
 PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（临世时批阅，或留中）
 PlayerEvents.Production.Name,选生产
 PlayerEvents.Production.Text,「{Subject}」的生产队列空了
-PlayerEvents.FaithUnrest.Name,信仰动荡
-PlayerEvents.FaithUnrest.Text,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）
 PlayerEvents.Starving.Name,饿肚子
 PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
 PlayerEvents.Downed.Name,本国人物濒死
@@ -362,7 +358,7 @@ UnlockTexts.Missionary.Text,可以派人到他国城市附近传教，让城中�
 UnlockTexts.BorderControl.Name,加固边境
 UnlockTexts.BorderControl.Text,和平时期他国人物不能随意进入本国领土，除非本国向其开放边界；可与他国签订开放边界
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
-UnlockTexts.GiftedSkillChoice.Text,非凡者的第一个术式槽，可从本途径神赐的六条术式中选择一条
+UnlockTexts.GiftedSkillChoice.Text,晋升主教时，从本途径神赐的九条（术式与领域）里选一条
 UnlockTexts.MusketAffixes.Name,火枪词条
 UnlockTexts.MusketAffixes.Text,打造火枪时也能抽词条（完美一条，神话再一条）
 UnlockTexts.LeafCallingPlus.Name,叶落更多
@@ -858,13 +854,6 @@ ModifierEffects.YieldPct.Gold.Name,城市金币（百分比）
 ModifierEffects.YieldPct.Science.Name,城市科技（百分比）
 ModifierEffects.YieldPct.Culture.Name,城市文化（百分比）
 ModifierEffects.YieldPct.Divinity.Name,城市神性（百分比）
-ModifierEffects.YieldMult.Food.Name,城市粮食（独立乘区）
-ModifierEffects.YieldMult.Production.Name,城市生产力（独立乘区）
-ModifierEffects.YieldMult.Gold.Name,城市金币（独立乘区）
-ModifierEffects.YieldMult.Science.Name,城市科技（独立乘区）
-ModifierEffects.YieldMult.Culture.Name,城市文化（独立乘区）
-ModifierEffects.YieldMult.Faith.Name,城市信仰（独立乘区）
-ModifierEffects.YieldMult.Divinity.Name,城市神性（独立乘区）
 ModifierEffects.TileYield.Food.Name,地块粮食（有人劳作）
 ModifierEffects.TileYield.Production.Name,地块生产力（有人劳作）
 ModifierEffects.TileYield.Gold.Name,地块金币（有人劳作）
@@ -887,7 +876,6 @@ ModifierEffects.IdentityPerYear.Name,城里的人对本国认同每年
 ModifierEffects.GrowthFoodPct.Name,人口增长所需粮食
 ModifierEffects.BorderCulturePct.Name,城界扩张所需文化
 ModifierEffects.BuildingCostPct.Name,建筑所需生产力
-ModifierEffects.BuyCostPct.Name,购买所需金币
 ModifierEffects.RepairCostPct.Name,修复改良所需生产力
 ModifierEffects.WallReduction.Name,城墙减伤（百分点）
 ModifierEffects.WallReductionBonus.Name,城墙减伤加成（百分点）
@@ -903,21 +891,13 @@ ModifierEffects.Craft.Name,能打造
 ModifierEffects.CraftBonus.Name,打造的装备主属性加成
 ModifierEffects.StrategicCapacity.Name,战略资源上限
 ModifierEffects.VisionRadius.Name,城的视野半径
-ModifierEffects.OutputWastePct.Name,产出损耗
 ModifierEffects.UpkeepPct.Name,维护费
-ModifierEffects.UpkeepFree.Name,免维护的额度
 ModifierEffects.PreachPct.Name,布道
 ModifierEffects.MissionTurns.Name,传教年数
-ModifierEffects.PassiveWeight.Name,被动传播权重
-ModifierEffects.PassiveRadius.Name,被动传播半径
 ModifierEffects.FaithResistPct.Name,抵御外神
-ModifierEffects.OwnGodPassivePct.Name,本国神的被动传播
-ModifierEffects.PreachKeepProgress.Name,传教被打断不清零
 ModifierEffects.Movement.Name,移动力
 ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
 ModifierEffects.DivinityCondense.Name,凝聚（每年神性上限 +）
-ModifierEffects.ExperiencePct.Name,经历增长
-ModifierEffects.PersonVision.Name,人的视野半径
 ModifierEffects.LoyaltyTarget.Name,对王的忠诚目标
 ModifierEffects.OwnGodGazePct.Name,被本国主神注视的进度
 ModifierEffects.OtherGodGazePct.Name,被别的神注视的进度
@@ -987,14 +967,12 @@ Statuses.Dispel.Name,驱散
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体与宗教体制）
 Regimes.Polity.Abdication.Name,禅让制
 Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
-Offices.King.Name,君王
 RegimeOrganizations.Senate.Name,长老神官会
 RegimeOrganizations.Court.Name,内殿
 Regime.OrganizationName,{Civ}{Organization}
 Regime.FiefName,{City}领
 RelationKinds.OrganOf.Name,隶属
 # 教会与教派（第 5 步 5j）
-Church.SectName,{Church} · {Doctrine}派
 RelationKinds.Fondness.Name,喜爱
 RelationKinds.Aversion.Name,嫌恶
 # 教义场所（第 5 步 5j）
@@ -1383,8 +1361,6 @@ Edicts.ReleaseVassal.Name,解除附庸
 Edicts.Embargo.Name,禁运
 Edicts.Loan.Name,借款
 Edicts.Aid.Name,援助
-RelationKinds.ClanMember.Name,族人
-RelationKinds.Immigrant.Name,排队入城
 Edicts.ReleaseCaptive.Name,释放囚徒
 Edicts.RansomCaptive.Name,赎回
 Edicts.RecruitCaptive.Name,招降
@@ -1701,8 +1677,6 @@ Institutions.OrgName,{Civ}{Inst}
 Offices.Grade.Main,第{N}位阶
 Offices.Grade.Junior,准{N}位阶
 Offices.Grade.Unranked,无位阶
-Offices.Grade.MainShort,{N}阶
-Offices.Grade.JuniorShort,准{N}阶
 RelationKinds.Office.LordChamberlain.Name,内殿执事长
 RelationKinds.Office.CourtSecretary.Name,内殿书记
 RelationKinds.Office.CountingClerk.Name,私库书记
@@ -1841,9 +1815,6 @@ WarGoals.Gold.Name,索要钱财
 WarGoals.Person.Name,交出一人
 WarGoals.Site.Name,夺取圣地
 WarGoals.Vassal.Name,迫其称臣
-WarReasons.Hatred.Name,怨恨难消
-WarReasons.KingAim.Name,王者野心
-WarReasons.Prize.Name,争夺宝地
 # 临世的段（2.0 落地 C1-1）
 CourtSegments.Seg.Oracle.Name,神谕
 CourtSegments.Seg.Memorials.Name,内殿执事长呈册

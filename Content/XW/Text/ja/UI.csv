@@ -390,7 +390,6 @@ UI.Talk.Resume,続ける
 UI.Talk.Poker,感情を見せない
 UI.Talk.Coming,{Who}がまもなく発言
 UI.Talk.Typing,{Who}が入力中……
-UI.Talk.KingSays,我が神 {Intent} → {Who}
 UI.Talk.Intent.Persuade,説得
 UI.Talk.Intent.Promise,約束
 UI.Talk.Intent.Threaten,脅迫
@@ -498,7 +497,6 @@ UI.Edict.FieldGate,部門 · 種類
 UI.Edict.FieldTarget,目標
 UI.Edict.FieldCity,対象都市
 UI.Edict.FieldActor,担当者
-UI.Edict.FieldPeople,補佐
 UI.Edict.FieldAmount,金額
 UI.Edict.FieldBudget,予算
 UI.Edict.FieldDeadline,期限
@@ -508,7 +506,6 @@ UI.Edict.ByActor,担当者に一任
 UI.Edict.Treasury,国庫 {N}
 UI.Edict.Change,変更
 UI.Edict.Swap,入れ替え
-UI.Edict.Add,追加
 UI.Edict.Issue,発布
 UI.Edict.Force,強行発布
 UI.Edict.Expand,展開
@@ -546,12 +543,7 @@ UI.Edict.Oracle,神託
 UI.Edict.OracleDone,神託を完了（{Card} · {Suit}：{Item}）
 UI.Edict.OracleNo,今回の神託とは無関係
 UI.Edict.Uses2,回数
-UI.Edict.Done,発布済み
 UI.Edict.GoDo,取り掛かる
-UI.Edict.KeyIssue,発布
-UI.Edict.KeyEdit,左クリック「変更」
-UI.Edict.KeyEditDo,この欄を変更
-UI.Edict.KeyEsc,キャンセル
 UI.Board.Sec.Edict,勅令書（ステップ6）
 UI.Edict.More,追加条件
 # C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）

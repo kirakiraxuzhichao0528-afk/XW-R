@@ -7,21 +7,6 @@ Front.LoadingSave,読み込み中……
 Look.DaySunny,昼 · 晴れ
 
 
-MainMenu.Continue,続きから
-MainMenu.ContinueHint,{Name} · 第{Turn}年 · {Time}
-MainMenu.GameTitle,虚無之前
-MainMenu.Load,セーブをロード
-MainMenu.Loading,移動中……
-MainMenu.NewGame,ニューゲーム
-MainMenu.NoSaves,セーブデータがありません
-MainMenu.Quit,ゲーム終了
-MainMenu.QuitConfirm,終了
-MainMenu.QuitMsg,『虚無之前』を終了しますか？
-MainMenu.QuitTitle,ゲーム終了
-MainMenu.SealGlyph,虚
-MainMenu.Settings,設定
-MainMenu.Workshop,工房
-MainMenu.WorkshopHint,キャラクター工房：ランダム生成または自由設定。保存すれば次回続きから編集できます
 
 MapGenPage.BlockGenerating,マップ生成中、お待ちください……
 MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
@@ -47,6 +32,3 @@ Workshop.MakerTitle,キャラクター工房
 Workshop.MoreComing,その他の内容は開発中
 Workshop.Title,工房
 
-MainMenu.DataErrorsBack,戻る
-MainMenu.DataErrorsHint,全 {Count} 件。Content/XW/Data の表を直してから開始してください（エディターでは先に XW.Data.Reload で確認できます）
-MainMenu.DataErrorsTitle,データ表にエラーがあり、ゲームを開始できません

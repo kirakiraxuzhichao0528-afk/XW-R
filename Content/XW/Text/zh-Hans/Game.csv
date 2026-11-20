@@ -1,41 +1,13 @@
 ﻿Key,Text
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
 
-Common.Colon,：
 Common.ListSep,、
-Common.ParenOpen,（
 Common.QuestionMark,？
 
-Demo.AimCancelled,已取消选目标
-Demo.AimNeedEnemy,要点朱砂范围里的敌人或敌城（右键或 Esc 取消）
-Demo.AttackPreview,普攻预计 {Damage}
 Demo.AutosaveFailed,自动存档失败
 Demo.Autosaved,已自动存档（第 {Turn} 年）
-Demo.BornIn,「{Name}」在「{City}」诞生
-Demo.CanPlaceHere,可放置于此
-Demo.CannotAttack,无法攻击：{Reason}
-Demo.CannotPlace,无法放置：{Reason}
-Demo.CannotPlaceTile,无法建在该地块：{Reason}
-Demo.CapitalNext,下一个推荐（{Index} / {Total}）
-Demo.CityHitPreview,城「{City}」承受守军「{Defender}」：神性 {From} → {To}（城墙减伤 {Percent}%）
-Demo.CityStrikePreview,城市攻击预计 {Damage}
-Demo.CityStruck,城市攻击：命中
-Demo.CivPerson,「{Civ}」的「{Name}」
 Demo.Coastal,临海
-Demo.ConfirmDo,确定
-Demo.CraftQueued,打造：已加入队列（{Item}）
-Demo.MethodConfirm,选「{Name}」？这个时代不能再改，到下一个时代才能换。
-Demo.MethodOk,选定
-Demo.MethodTitle,选择该条？
-Demo.MethodWhat,「{Name}」
-Demo.DealDone,和「{Civ}」成交
-Demo.DealRejected,对方拒绝了这份外交提议；可以点「让这份提议更公平」看看他们要什么
 Demo.DefaultCapitalName,犹格之城
-Demo.DefenseEmpty,城防已空
-Demo.DemandRejected,对方拒绝了索要
-Demo.Done,{Action}：已完成
-Demo.EndTurn,结束这一年
-Demo.Eureka,尤里卡：「{Node}」的研究进度大涨
 Demo.FloatDowned,濒死
 Demo.FloatEvaded,闪避
 Demo.FloatDomainDeployed,展开「{Name}」
@@ -43,80 +15,34 @@ Demo.FloatDomainRetracted,收起「{Name}」
 Demo.FloatExecuted,处决
 Demo.FloatRescued,已救回
 Demo.FreshWater,临淡水
-Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
 Demo.HotkeyCapital,选中首都「{City}」
-Demo.HotkeyMethods,打开方略页
 Demo.HotkeyDiplo,打开外交：{Civ}
-Demo.HotkeyDiploBlocked,外交面板现在打不开
 Demo.HotkeyIdle,选中「{Name}」（没命令的 {Count} 人里第 {Index} 个）
 Demo.HotkeyNoCapital,尚无首都
 Demo.HotkeyNoCiv,尚未接触其他国家
 Demo.HotkeyNoIdle,没有待命的人物
 Demo.HotkeyPolicy,打开国策页
-Demo.HotkeyPolicyBlocked,国策页现在打不开
 Demo.HotkeyStar,打开星位图
-Demo.HotkeyStarBlocked,星位图暂不可用
 Demo.HotkeyUnknown,不是快捷键（T / P / R / K / C / N）
-Demo.JoinedYog,「{Name}」加入了犹格之国
-Demo.LeaveHere,从此地块出城
-Demo.LeaveNeedsCity,先在城市面板里选中他所在的城
-Demo.LeftCity,{Name}：已出城
 Demo.LoadFailed,读档失败：{Reason}
 Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
 Demo.Loaded,已读取存档
 Demo.ModelThinking,大模型思考中…
-Demo.NextEvent,下一个事件（{Count}）
-Demo.NoIncomingDeal,这份提议已经不在了
 Demo.NoSelection,未选中人物
 Demo.NoWorld,世界未加载
-Demo.NotInObservation,该地块当前不可操作
 Demo.NoticeMissing,布告表里没有：{Id}
-Demo.OfferAccepted,同意了「{Civ}」的提议
-Demo.OfferEdit,原来那份已经拒掉；改好了再提交
-Demo.OfferRejected,拒绝了「{Civ}」的提议
-Demo.OthersActing,其他文明正在行动
 Demo.OthersActingWait,其他文明正在行动，稍等
-Demo.PlaceAim,城出手：点朱砂格上的敌人（左键或右键）· Esc 取消
-Demo.PlaceConfirmOk,确认
-Demo.PlaceConfirmTitle,建在此地块？
-Demo.PlaceLeave,「{Name}」从哪一格出城（青蓝的格）· 右键或 Esc 取消
-Demo.PlacePick,给「{Name}」选一格（淡绿的格能放，数字是相邻加成）· 右键或 Esc 取消
-Demo.PlaceRemovesImprovement,该地块已有改良：建造后改良会被拆除，撤销后也不会恢复
-Demo.PlaceStopsWork,有人在该地块劳作：建造后该地块停止产出
-Demo.PlaceWork,「{Name}」耕哪一格（赤金的格）· 右键或 Esc 取消
-Demo.PreachDone,{Who}对「{City}」传教完成：转过来 {Count} 人
-Demo.PreachInterrupted,{Who}对「{City}」的传教被打断（{Reason}）
-Demo.PreachOk,开始传教
-Demo.PreachedOnUs,{Who}对我们的城「{City}」传教：转走 {Count} 人
-Demo.PromoteFailed,{Name}晋升失败：理性之叶没了，神性照扣
-Demo.PromoteRisk,用了高一档的理性之叶，成功率 {Percent}%。\n失败的话：这几件理性之叶没了（理性还给犹格），神性照扣，人不升。
-Demo.PromoteRiskOk,晋升
-Demo.PromoteRiskTitle,完美晋升？
-Demo.Promoted,{Name} 已晋升
-Demo.PutOffDone,先不管了：这件事降成提醒，情况变了再挡
-Demo.PutOffTag,（暂缓）
-Demo.Queued,{Name}：已加入队列
 Demo.QuickLoadFailed,快速读档失败：没有快速存档，或存档不兼容
 Demo.QuickLoaded,已快速读档
 Demo.QuickSaveFailed,快速存档失败
 Demo.QuickSaved,已快速存档（F9 读取）
 Demo.ReplayDiff,重放结束：第 {Index} 条指令起结果不一致，详见日志 [XW.Replay]
 Demo.ReplayOk,重放完：到第 {Turn} 年，指令逐条一致（{Count} 条）
-Demo.ResearchDone,研究完成：「{Node}」
-Demo.Researching,研究：{Node}
 Demo.RewindNoGame,当前没有进行中的对局
-Demo.RitualWhat,{Ritual}：{Victim}
-Demo.SacrificeKing,王死后照常继承。
-Demo.SacrificeOwn,把本国的「{Name}」献上？他会死去。
-Demo.SacrificeOwnOk,献祭
-Demo.SacrificeOwnTitle,献祭本国人物？
-Demo.SacrificeProtagonist,主角死后会门后归来。
 Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
 Demo.SaveWhileThinking,大模型思考中，稍后再存
 Demo.Saved,已保存：{Name}
-Demo.SkillsNotCounted,主动术式另按几率出手，不算在里面
-Demo.Started,{Action}：已开始
 Demo.StopHere,将在此停留
 Demo.StoryActionPending,暂未开放
 Demo.StoryBegin,开始
@@ -126,33 +52,8 @@ Demo.StoryContinue,继续
 Demo.StoryGotIt,知道了
 Demo.StoryMissing,剧情表里没有：{Id}
 Demo.StoryNextPage,下一页
-Demo.SwapWorker,现在是「{Name}」在耕，两人对调
-Demo.TrialFull,一队最多 4 人（含领队）：先取消一个
-Demo.WonderBuilt,「{City}」建成了构筑神迹「{Wonder}」
-Demo.WorkStarted,{Name}：开始劳作
-Demo.WorkThis,在此劳作：{Yields}
 Demo.YogStartCapital,先选首都
 
-GameOver.CauseSlain,{Who}死于{Slayer}之手。
-GameOver.CauseOldAge,{Who}寿终。
-GameOver.CauseSacrifice,{Who}被献祭了。
-GameOver.CauseOther,{Who}已死亡。
-GameOver.CauseOverwork,{Who}积劳成疾，累死了。
-GameOver.CauseYogMadness,{Who}失去了理智：世界归于虚无。
-GameOver.CauseAzathothWakes,四位外神同时立在大地上，阿撒托斯醒了。
-GameOver.CauseShubSlain,莎布·尼古拉丝死了，再没有新的外神降临。
-GameOver.TitleShubSlain,终结莎布
-GameOver.TitleYogMadness,犹格失智
-GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
-GameOver.LastEvents,最后的大事
-GameOver.Load,读档
-GameOver.Menu,回主菜单
-GameOver.NoEvents,暂无大事记录
-GameOver.Stay,留在地图
-GameOver.TitleAwakening,阿撒托斯苏醒
-GameOver.TitleDemise,灭亡结局
-GameOver.TurnLine,第 {Turn} 年
-GameOver.TurnLineFounded,从第 {Founded} 年建起「{City}」，到第 {Turn} 年
 
 
 Lens.Believers,信{God} {Count}
@@ -173,31 +74,12 @@ Lens.NoMajorityFaith,没有主流信仰
 Lens.Pillaged,（已破坏，城市面板可排修复）
 Lens.Resource,资源：{Name}
 Lens.TileReserved,该地块已预留给在建的区域或构筑神迹
-Lens.Unrest,信仰动荡中：{God}
 
 MapLabel.Building,{Item} · {Turns} 年
 MapLabel.Downed,濒死 · 剩余 {Turns} 年
 MapLabel.NothingBuilding,暂无在建项目
 
 
-NoticeLog.Empty,暂无布告。
-NoticeLog.EmptyChronicle,暂无此类大事。
-NoticeLog.EmptyStory,尚未发生剧情。
-NoticeLog.GroupAll,全部
-NoticeLog.MissingText,（文本已不存在：{Id}）
-NoticeLog.StoryAll,全部
-NoticeLog.StoryAwaiting,等待选择
-NoticeLog.StoryAwaitingModel,（大模型）思考中
-NoticeLog.StoryChose,已选择：{Choices}
-NoticeLog.StoryChoseModel,（大模型）已选择：{Choices}
-NoticeLog.StoryChoseModelWhy,（大模型）选了：{Choices}\n理由：{Reason}
-NoticeLog.StoryChoseYou,你选择了：{Choices}
-NoticeLog.StoryOthers,他国
-NoticeLog.StoryYog,犹格之国
-NoticeLog.TabChronicle,编年史
-NoticeLog.TabNotice,布告
-NoticeLog.TabStory,剧情
-NoticeLog.TurnLabel,第 {Turn} 年
 
 
 
@@ -212,9 +94,6 @@ Widgets.Cancel,取消
 Widgets.Confirm,确认
 Widgets.VersionFmt,虚无之前  v{Version}
 # 换体制（第 5 步 5b）
-Demo.RegimeSwapWhat,更换为「{Name}」
-Demo.RegimeSwapOk,更换
-Demo.ReplaceWhat,任命 {Name}
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
 MapLabel.Work,{Item} · 在建 {Stage} / 3
@@ -225,17 +104,3 @@ MapLabel.Site.Idle,无人探索
 MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地
 MapMenu.Title,这一格
-MapMenu.Presence,亲临
-MapMenu.PresenceHint,亲临：该区域今年被照亮、清晰可见；但会被在此低语的神注视
-Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）
-MapMenu.Look,查看这一格
-MapMenu.Send,派人前往
-MapMenu.SendNote,差事
-MapMenu.SendHint,派遣敕令：点击后在敕令页选择承办人与队员
-MapMenu.TileName,第 {Col} 列 第 {Row} 行
-MapMenu.SendExploreSite,前往探索
-MapMenu.SendEnemy,此处的敌人
-MapMenu.SendDowned,此处濒死的本国人物
-MapMenu.SendLand,此处空地
-MapMenu.SendUnknown,未探明区域
-MapMenu.SendNothing,该地块没有可派人执行的事

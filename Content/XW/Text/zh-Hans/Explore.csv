@@ -17,10 +17,6 @@ Enum.EMonsterHabitat.Guardian,探索点的守卫
 Explore.AdamPrison,树根下亚当的囚笼
 Explore.SiteName,{Kind}·{Template}
 Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸（要研究才能用）
-Explore.Reward.Divinity,国库的神性 +{Amount}
-Explore.Reward.Yield,国库的{Yield} +{Amount}
-Explore.Reward.Blueprint,一张构筑图纸「{Name}」
-Explore.Reward.AbyssEcho,听见了海底的回声
 Explore.Leaf.Check,{Kind}：判定 {Value}，成功率 {Percent}%，{Result}
 Explore.Leaf.Passed,拿到了
 Explore.Leaf.Failed,什么都没拿到
@@ -44,7 +40,5 @@ Obedience.Reason.Feud,不和他一起去
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,派队探索
 ModifierEffects.ForeignTradeRouteGold.Name,通往他国的商路金币
-Demo.ExploreSent,派出去了：{Count} 人去探索{Name}
 ExploreTemplates.Wonder.Fallen.Name,堕天使
 Monsters.Monster.FallenAngel.Name,堕天使
-Explore.Wonder.Danger,里面守着一位堕天使：要天使带着几位主教才可能打赢，去的人可能全死在里面。

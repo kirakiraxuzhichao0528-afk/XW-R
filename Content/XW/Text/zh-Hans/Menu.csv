@@ -7,24 +7,6 @@ Front.LoadingSave,正在读取……
 Look.DaySunny,白昼 · 晴
 
 
-MainMenu.Continue,继续游戏
-MainMenu.ContinueHint,{Name} · 第 {Turn} 年 · {Time}
-MainMenu.DataErrorsBack,返回
-MainMenu.DataErrorsHint,共 {Count} 处。改好 Content/XW/Data 里的表后再开局（编辑器里也可以先用 XW.Data.Reload 看）
-MainMenu.DataErrorsTitle,数据表有错，不能开局
-MainMenu.GameTitle,虚无之前
-MainMenu.Load,读取存档
-MainMenu.Loading,正在进入……
-MainMenu.NewGame,新游戏
-MainMenu.NoSaves,尚无存档
-MainMenu.Quit,退出游戏
-MainMenu.QuitConfirm,退出
-MainMenu.QuitMsg,确定要退出《虚无之前》吗？
-MainMenu.QuitTitle,退出游戏
-MainMenu.SealGlyph,虚
-MainMenu.Settings,设置
-MainMenu.Workshop,工坊
-MainMenu.WorkshopHint,角色工坊：随机生成或自由设定，存下来下次接着改
 
 MapGenPage.BlockGenerating,地图生成中，稍等……
 MapGenPage.BlockInvalid,✗ 这张图开不了局：{Reason}

@@ -17,7 +17,6 @@ AITree.Dispatch.Preach,他国の都市へ布教に人を送る（d6）
 AITree.Dispatch.ReturnAppeasement,年初：手元で使わない理性の葉を首都の庫に戻す（L9c 第三ラウンド 3-2）
 AITree.Dispatch.Promote,神壇のある都市で一人選んで昇格させる（e2）
 AITree.Dispatch.Rescue,倒れた自国の人を救いに人を送る（f2。人命優先で、既定では最初）
-AITree.Dispatch.Oracle,神託の小隊を送り出す
 AITree.Dispatch.SlotSkills,凡人の枠 1 に術式を装着する（e3）
 AITree.Dispatch.Specialist,都市の人を建物で働かせる / 持ち場を離れさせる（d4）
 AITree.Dispatch.Trial,神跡を探索する隊を送る（d7）
@@ -27,9 +26,7 @@ AITree.Governor.Craft,装備を鍛造する（e4）
 AITree.Governor.Production,予約が空になったら区域 / 建物 / 神跡 / 修復を予約する（c3）
 AITree.Governor.Projects,区域プロジェクトを始める（c3）
 AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
-AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Diplomacy,和平、使節団、外交への返答（c2）
-AITree.King.Sacrifice,手元の本線の神託が献上を求めるとき、倒れた敵や怪物、首都の蔵の品を捧げる（第一版 L5b）
 AITree.King.Gift,毎年、王への忠誠が最も低い（40 未満）城主か役職者に贈り物をひとつ贈る（補完 C3b-1）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
 AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくなれば仕事を置いて都市へ戻る。仕事がなければ成功扱いにしない（d1 から）
@@ -62,17 +59,14 @@ Command.OccupiedByErrand,修行に出ていて手が離せない
 Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,前提がまだ研究されていない
-Command.NoActor,その執り行う者はいない
 Command.NoCity,その都市はない
 Command.NoCivilization,命令する人がどの国にも属していない
 Command.NoCivilization2,どの国にも属さない人はこの命令で都市を築けない（国のない人は自分たちで集まって国を興す）
 Command.NoDistrict,この都市のこのマスに建物がない
-Command.NoDistrict2,そのマスに建物がない
 Command.NoIssuer,命令する人はもういない
 Command.NoKing,王が空位のため、今年は国の命令を出せない
 Command.NoShooter,攻撃できる守備兵がいない（守りは空）
 Command.NoSlot,この建物の持ち場はもう埋まっている
-Command.NotCitizen,この都市の市民である必要がある
 Command.NotDelegated,委任していない
 Command.NotEnoughCurrency,{Yield}が足りない（{Price} 必要、手持ち {Have}）
 Command.NotHere,その人はこの都市にいない
@@ -82,14 +76,12 @@ Command.NotInCity,都市の中にいる必要がある
 Command.NotOnMap,マップ上にいない（都市の中なら先に外へ出る）
 Command.NotOnMap2,地図上にいない
 Command.NotPreaching,布教していない
-Command.NotPurchasable,このマスは買えない（持ち主がいる、遠すぎる、またはこの都市の領土に接していない）
 Command.NotQueued,構築神跡は先に予約してマスを選んでから買う
 Command.NotRunning,この都市はこのプロジェクトを進めていない
 Command.NotStarving,この都市は飢饉ではない
 Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「部族の掟」を灯す必要がある
 Command.NotWired,「{Verb}」は未開放
 Command.NotYourTurn,まだこの都市の手番ではない
-Command.NotYours,儀式供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める
 Command.NotYours2,個人の命令は本人しか出せない
 Command.UseDispatch,主人公以外の者は直接指示できない。派遣を出すこと
 Command.CannotGrant,神授できるのは主人公が自国の成人に対してだけ
@@ -100,15 +92,11 @@ Command.NothingThere,予約にその項目はない
 Command.NothingToPutOff,後回しにできる件はない
 Command.Ok,可能
 Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ（または先に取り下げる）
-Command.CapitalNoMigrate,主人公が都に座しているため、都は移住できない：皆殺しにするか、後回しにするしかない
 Command.SameTile,すでにそのマスにいる
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.UnknownAction,そのマスの行動はない（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,その仕事はない
 Command.UnknownNode,その節点はない
-Command.NotOffered,この星は今回の献策に入っていない
-Command.BadGalaxy,その星河はない
-Command.BadConstellation,この星河にその星座はない
 Command.NotProtagonist,これは主人公だけが下せる
 Command.NoScheme,その謀はない、またはもう終わった
 Command.NoEdict,その勅令はない（元の命令を包む勅令は元の命令で下す）
@@ -165,7 +153,6 @@ Command.AuctionBadRecipient,贈り物にできるのは自分の金で買う場�
 Auction.Lot.Luxury,珍品「{Name}」×{Units}
 Command.DialogueNone,その対話はない、またはあなたが開いたものではない
 Command.DialogueWaiting,まだ返事を待っている
-Command.DialogueDone,この対話はもう十分話した
 Command.DialogueNotHere,その者はこの対話にいない
 Command.DialogueBadIntent,そのような言い方はない
 Command.DialogueNotWaiting,この対話はその者の返事を待っていない
@@ -250,7 +237,6 @@ Move.Unstandable,その地形には立てない
 Network.Self,自分
 Obs.AcceptOffer,「{Civ}」の提案を受け入れる：{Reason}
 Obs.Incapacitated,瀕死で動けない
-Obs.NoDistrict,この都市には人を働かせられる建物がない
 Obs.NoMovementLeft,今年の移動力は使い切った
 Obs.NoTargetInRange,射程 {Range} マス内に攻撃できる対象がない
 Obs.NoTradeRoute,出会った国のどことも交易路がなく、外交ができない
@@ -263,20 +249,7 @@ Obs.NothingToSlot,装着できる術式はない（枠が開いていない、�
 Obs.NothingToStart,始められるプロジェクトはない
 Obs.RejectOffer,「{Civ}」の提案を断る：{Reason}
 Obs.Unreachable,周りに今年届くマスがない
-Oracle.BacklashNote,（「{Card}」：{What}）
-Oracle.Converted,信徒 {Count} 人が{God}に改宗した
-Oracle.Deaths,「{City}」で {Count} 人が死んだ
-Oracle.Fulfilled,「{Card}」達成（{Grade}）：{Rewards}
 Oracle.God,神
-Oracle.NoCityToPunish,罰を下す都市がない
-Oracle.NoHeretic,都市に異教徒はおらず、今回は空振りに終わった
-Oracle.NoNest,近くに巣はなく、今回は空振りに終わった
-Oracle.NoReward,報酬なし
-Oracle.NoneYet,神託なし（次の本線は早くて第 {Turn} 年；背き {Defiance} 回）
-Oracle.Raid,近くの巣 {Nests} 箇所で怪物が {Count} 体増え、自国の都市へ向かっている
-Oracle.RewardDivinity,神性 +{Amount}
-Oracle.RewardResearch,研究中の星がそれぞれ {Percent}% 進む
-Oracle.WarningOnly,今回は警告だけ
 Personality.Function.Fe.Stress,感情がうまく通じなくなると、抑えていた思考が皮肉な決めつけとして現れ、人を最悪に見積もり、疑心暗鬼になって責任を人に押しつけやすい。
 Personality.Function.Fe.Trait,温和で思いやりがあり、人付き合いがうまい。皆をつなぐ接着剤で、合意をまとめ、衝突を収め、和を保つのが得意。
 Personality.Function.Fi.Stress,無口で近寄りがたく、冷たく憂鬱に見える。抑えた思考が冷酷な一本気となり、事実や一つの細部に執着して、何がなんでも押し通そうとする。
@@ -366,10 +339,8 @@ Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に�
 Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
 Rule.Why.SeekNeighbor,外務宗教省の命で、まだ知らない隣国を訪ねに行く
-Rule.Why.Oracle,神託を果たしに行く
 Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝てる見込み {Chance}%
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
-Rule.Why.BuyTile,マスの価値 {Value}、金貨 {Cost} を払い、残り {Left}
 Rule.Why.Capture,交戦国の守りが空になった都市に隣接している。入城して占領する
 Rule.Why.Garrison,都市に他国へ心を寄せる者がいて駐留が足りないため、入城して駐留する
 Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
@@ -397,13 +368,8 @@ Rule.Why.TradeNeed.LuxuryLiked,都市に好む者がいて、国にない
 Rule.Why.TradeNeed.Blueprint,自国にこの図面がない
 Rule.Why.TradeNeed.Hoard,蓄財：安ければ買う
 Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
-Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,既知で交戦していない相手。首都に人を常駐させる
-Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
 Rule.Why.EnemyNearGoHome,近くに敵がいるので都市へ戻る
-Rule.Why.Equip,「{Item}」を装備する（加算値 {Value}）{Old}
-Rule.Why.EquipEmptySlot,、この枠はもともと空
-Rule.Why.EquipReplace,、「{Item}」（{Value}）と入れ替える
 Rule.Why.Execute,瀕死の敵を処刑する
 Rule.Why.ExecuteHere,瀕死の敵が足元にいる。処刑する
 Rule.Why.Expedition,{What}：「{Target}」の群れには {Need} 人必要、{Squad} 人で一隊
@@ -412,21 +378,17 @@ Rule.Why.ExploreGo,"[{Col}, {Row}] の落ち葉の地を探りに行く：送り
 Rule.Why.ExploreHere,着いたので落ち葉の地を探る
 Rule.Why.ExploreScore,、判定能力 {Score}
 Rule.Why.ExploreWalk,"[{Col}, {Row}] の落ち葉の地を探りに行く"
-Rule.Why.ForOracle,手元の神託が献上を求めている
 Rule.Why.FoundCityGo,"[{Col}, {Row}] に都市を築きに行く：候補地の評価 {Raw}、送り出した都市から {Distance} マス、割引後 {Score}"
 Rule.Why.FoundCityHere,着いたので都市を築く
 Rule.Why.FoundCityWalk,"[{Col}, {Row}] に都市を築きに行く"
 Rule.Why.Free,費用なし
 Rule.Why.GoHome,{Why}、「{City}」へ戻る
-Rule.Why.GuessUnknown,見分けがつかない
 Rule.Why.HousingTight,。人口 {Population} に住居 {Housing}、住居が手狭
 Rule.Why.CityUneasy,。都市は{Level}、まず安寧を足す
 Rule.Why.ImproveGo,"[{Col}, {Row}] に{Improvement}を建てに行く：収益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Worked}"
 Rule.Why.ImproveHere,{Improvement}を建てる
 Rule.Why.Intruder,領土に入った敵を迎え撃つ
-Rule.Why.LetUnbelieverConvert,すでに信仰を持っているので、信仰のない人に帰依してもらう
-Rule.Why.Migrate,過半数なので移住させる
 Rule.Why.MonsterAtCity,都市のそばの怪物を迎え撃つ
 Rule.Why.MoveToShoot,敵を攻撃できる位置へ移動する
 Rule.Why.NoJob,仕事がない
@@ -442,15 +404,12 @@ Rule.Why.Project,{Project}：{Yield} {Have} ≥ 費用 {Cost} × {Times}
 Rule.Why.CopyBlueprint,図面「{Skill}」を写す（金貨 {Cost}。他国はまだ持っておらず、写しは売れる）
 Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で理性の葉 {Items} 個を取り込む
 Rule.Why.Gift,王への忠誠が {Loyalty} しかないので、贈り物で引き寄せる
-Rule.Why.Purge,過半数に届かないので、粛清して都市を守る
 Rule.Why.RescueGo,"[{Col}, {Row}] で瀕死の「{Name}」を救いに行く"
 Rule.Why.RescueHere,瀕死の自国の人を救い起こし、都市へ送り返す
 Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
 Rule.Why.Edict,勅令：{Edict}
 Rule.Why.Rescript,御裁可 {Cause}：{Verdict}
-Rule.Why.StarDirection,星図の志向を定める：{Constellation}
-Rule.Why.Retreat,退く
 Rule.Why.RetreatOutOfReach,交戦中で敵に届かないので退く
 Rule.Why.RouteDomestic,国内の交易路
 Rule.Why.RouteDomesticInfiltrate,国内の交易路、浸透
@@ -466,7 +425,6 @@ Rule.Why.TileBetter,空いているマス（{Free}）の方が建物で働く（
 Rule.Why.TrialGo,神跡「{Landmark}」の守護者を討ちに行く（{Tier} 段）：{Team} 人の隊、勝てる見込み {Chance}%
 Rule.Why.TrialHere,神跡「{Landmark}」の守護者を討つ、{Team} 人
 Rule.Why.TrialWalk,"[{Col}, {Row}] の神跡を探索しに行く"
-Rule.Why.Unrest,新しい神を信じた者 {Converted} / {Population} 人、{Choice}
 Rule.Why.WalkToFallen,瀕死の敵のマスまで歩く
 Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
@@ -547,9 +505,6 @@ Doc.Demo.Report.Inner.True,数はありのまま、隠すことは何もない�
 Doc.Demo.Report.Inner.Concealed,本当は{Tribute}集まった。少なく報告して、残りは手元に置く。
 Doc.Demo.Report.Inner.Deceived,下からは{Tribute}と上がってきた。間違いないはずだ。
 Doc.Demo.Report.EditorInner,少し減らしておけ、上には分かるまい。
-Command.CityQuarantined,この都市は封鎖中で、出られず交易路も開けない
-Command.EdictAlreadyQuarantined,この都市はすでに封鎖している
-Command.EdictNotQuarantined,この都市は封鎖していない
 Command.MarryForbidden,この国では同性の結婚が許されていない
 Command.MarryFaith,信じる神が同性の結婚を許さず、本人が拒んでいる
 Command.MarryBanned,王が結婚を禁じている
@@ -562,31 +517,8 @@ Command.EdictNoHostage,彼の一番大切な人が自国の都市にいない
 Command.EdictAlreadyHostage,すでに彼の大切な人を押さえている
 Obedience.Reason.Vengeance,血の仇を討つまでは何もする気になれない
 Obedience.Reason.Seduced,心はもうあの人に捧げた
-Oracle.Displeasure,神の不満
-Oracle.BacklashSelf,本人の神性が {Amount} 減った
 Oracle.Blight,首都の食料・生産が一年間それぞれ {Percent}% 減る
 Oracle.BlightSource,神託の反動
-Oracle.HandMain,本線：{Text}
-Oracle.HandSide,支線：{Text}
-Oracle.HandChoice,選択肢 {Slot}：{Text}
-Oracle.NoSeat,神託なし
-Oracle.RewardAppeasement,{Tier}の理性の葉 1 つ
-Oracle.RewardEquipment,装備「{Name}」
-Oracle.RewardYield,{Yield} +{Amount}
-Oracle.Task,{Opener}{Text}（{Tier} 段、第 {Turn} 年まで）
-Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
-Oracle.Arcana,【{Arcana}】{Wants} 
-Oracle.ArcanaWants,{Suits}を求む（{Pips} / {Need}）
-Oracle.ArcanaWantsNone,何もするな
-Oracle.Stage.Arm,——まず【備戦】：{Foe}を上回る力をつけよ
-Oracle.Stage.Declare,——まず【宣戦】：{Foe}に宣戦せよ
-Oracle.Stage.Engage,——まず【出陣】：{Foe}の者と{Goal}度刃を交えよ
-Oracle.Stage.Hunt,——まず【魔物狩り】：魔物と{Goal}度刃を交えよ
-Oracle.Stage.Intimidate,——まず【威圧】：処刑・献上・人質を合わせて{Goal}度
-Oracle.Stage.Parts,——まず【備え】：{Target}の昇格に要る理性の葉を揃えよ
-Oracle.Stage.Pioneer,——まず【開拓】：都市を築ける空き地を見つけよ
-Oracle.Stage.Gift,——まず【献礼の備え】：首都の蔵に{Goal}等級以上の品を
-Oracle.Stage.Victim,——まず【生贄の備え】：囚人・倒れた敵・進んで身を捧げる信徒
 Command.EdictNoFeud,この二人の間に調停すべき恨みはない
 Command.OfferNeedHolySite,自国の者は聖堂のある自国の都市でなければ捧げられない
 Command.OfferNoGod,その神はいないか、すでに隕落している
@@ -598,25 +530,8 @@ Command.OfferNotThisOne,主人公や王自身は捧げられない
 Command.OfferNoOracle,捧げものを求める神託を受けていない：供犠は神託を果たすときだけ
 Command.OfferBadHost,供犠を執り行うのは自国でこの神を主に信じる司祭以上でなければならない
 Command.OfferPlea,本人が拒み、嘆願の上申を差し出した
-Command.OracleAlreadyDeceiving,この神託はすでに欺いている
-Command.OracleAlreadySent,すでに人を遣わしている
-Command.OracleBadSlot,その選択肢はない
-Command.OracleMustChoose,本線の神託は必ず一つ選ばねばならない
-Command.OracleNoChoices,いま選べる神託はない
-Command.OracleNoMain,ヨグの本線の神託を持っていない
-Command.SettleCannotAfford,首都の蔵に必要な等級以上の品がなく、国庫の神性も足りない
-Command.OracleStillWatched,前回の偽りの報告がまだヨグに見られている
 Memo.SacrificePlea.Said,{Speaker}が王に乞う：わたしを{God}に捧げないでください。
 Memo.SacrificePlea.Inner.True,まだ死にたくない。
-Oracle.Opener.Path.Yog,門の向こうから囁きが届く――
-Oracle.Opener.Path.Slumber,夢の中で声が言う――
-Oracle.Opener.Path.Yellow,黄色の文字が浮かび上がる――
-Oracle.Opener.Path.Deep,潮騒の中に言葉がある――
-Oracle.Opener.Path.Wind,風が一言を運んでくる――
-Oracle.Opener.Path.Ember,炎の中に言葉がある――
-Oracle.Opener.Path.Torpor,地の底から緩慢な言葉が届く――
-Oracle.Opener.Path.Scale,蛇の擦れる声が言う――
-Oracle.Opener.Path.Gaze,遠くで何かが見つめ、言う――
 Command.PactRefused,{Civ}の王が承知しない
 Command.PactWrongState,今の両国の関係ではできない
 Command.PactVassal,従属国は自分で同盟や圧力をかけられず、従属国とも同盟できない

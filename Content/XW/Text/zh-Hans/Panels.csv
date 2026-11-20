@@ -11,33 +11,10 @@ DealTable.NoCounterOnDemand,索要不还价
 
 PersonPanel.SlotNote,（{Note}）
 
-PolicyPanel.Choose,选这条
-PolicyPanel.Chosen,已选
-PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
-PolicyPanel.Current,现行
-PolicyPanel.NeedResearch,需先点亮「{Node}」
-PolicyPanel.Unlocked,已解锁
 
 
-StarChart.Boost,灵感：{Condition}{State}
-StarChart.StateOffered,献策中
-StarChart.StateNotDrawn,本轮未抽中
-StarChart.SpreadLine,关系好的 {Count} 国已经点亮这颗星：花费更低，也更常被献策
-StarChart.BoostDone,（已达成）
-StarChart.ButtonCannot,暂不可研究
-StarChart.ButtonCurrent,正在研究
-StarChart.ButtonDone,已研究
-StarChart.ButtonResearch,研究
-StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
-StarChart.Header,星位图 · 每年 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
-StarChart.Missing,尚缺：{Nodes}
-StarChart.NoProgress,暂无进度
 StarChart.NoUnlocks,（没有直接解锁的内容）
-StarChart.StateCurrent,研究中
-StarChart.StateDone,已完成
-StarChart.StateLocked,未解锁
 StarChart.UnlockBuilding,建筑：{Yields}
-StarChart.UnlockDistrict,区域：放在城周 3 格以内，按相邻加成给产出，上面可以盖建筑
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockProject,区域项目：在城市中持续进行
@@ -45,7 +22,6 @@ StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
 StarChart.UnlockSkillGrade,书库这条线攒满研究点能得到该级的构筑术式
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
-StarChart.Unlocks,解锁：{Items}
 
 # 人物面板「关系」页（重做落地 1f-1）
 # 城市面板「民心」页（重做落地 1f-2）
@@ -60,46 +36,8 @@ Bargain.TermGift,物品：索要「{Name}」（由王赠予）
 Bargain.Accept,接受
 Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）
-PolicyPanel.TopRegime,政体
-PolicyPanel.RegimeHeader,{Kind}：{Name}
-PolicyPanel.NoRegime,尚无
-PolicyPanel.RegimeTitle,{Name}（{Era}）
-PolicyPanel.RegimeOrganization,组织：{Name}
-PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
-PolicyPanel.OfficeTier,{Tier} 级：{Offices}
-PolicyPanel.Adopt,采用
-PolicyPanel.NoStar,尚无星位解锁它
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
-PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
-PolicyPanel.MethodChosen,已选「{Name}」
 Pacify.Conciliate,怀柔
 Pacify.Suppress,镇压
 Pacify.Edify,教化
-PolicyPanel.MemoApprove,批准
-PolicyPanel.MemoReject,驳回
-PolicyPanel.MemoHold,留中
-PolicyPanel.MemoRead,已阅
-PolicyPanel.MemoNone,呈报匣中暂无呈报
-PolicyPanel.MemoInnerLine,心声：{Inner}
-PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
-PolicyPanel.MemoUrgent,（急）
-PolicyPanel.MemoSecret,（密函）
-PolicyPanel.MemoHeld,（留中）
-PolicyPanel.MemoDelegated,（交{Name}代批）
-PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}
-PolicyPanel.OfficerCity,辖 {City}
-PolicyPanel.OfficerSuperior,上级：{Name}
-PolicyPanel.OfficerSubs,下属：{Names}
-PolicyPanel.Replace,更换人选
-PolicyPanel.Replacing,正在换人
-PolicyPanel.ReplaceTitle,为「{Office} {Name}」换人：选择继任者
-PolicyPanel.Appoint,任命
-PolicyPanel.NoOffice,无职位
-PolicyPanel.CandidateLine,力量 {Strength} · 智力 {Intelligence} · {Age} 岁 · 现在：{Now}
-PolicyPanel.ChurchHeader,国教：{Name}（教义：{Doctrine}）
-PolicyPanel.ChurchMembers,成员 {Members} 人（不分国）；本国人里信别的神的 {Others} 人
-PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合计 {Faith}
-PolicyPanel.SectHead,一级：{Name}
-PolicyPanel.SectAides,二级：{Names}
-PolicyPanel.Vacant,空缺

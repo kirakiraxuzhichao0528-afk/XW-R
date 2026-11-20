@@ -1,12 +1,6 @@
 ﻿Key,Text
 # C3 只读面板共用（第 14、15 步起，系统梳理 4）：人名、城名的右键菜单。键只许字母数字点下划线；文字里不用半角逗号
 UI.Read.None,无
-UI.Read.Menu.ViewPerson,查看人物
-UI.Read.Menu.Listen,听心声
-UI.Read.Menu.Free,本年首次免费
-UI.Read.Menu.Cost,神性 {N}
-UI.Read.Menu.Summon,召见
-UI.Read.Menu.SummonWhy,在临世的召见里
 UI.Read.Menu.Locate,在地图上显示
 UI.Read.Menu.ViewCity,查看城市
 UI.Read.Menu.ViewGovernor,查看城主

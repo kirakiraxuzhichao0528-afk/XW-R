@@ -283,14 +283,10 @@ PlayerEvents.Idle.Name,命令待ちの人がいる
 PlayerEvents.Idle.Text,「{Subject}」が命令を待っている
 PlayerEvents.BattleTurnCity.Name,都市の手番が来た
 PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
-PlayerEvents.Research.Name,研究を選ぶ
-PlayerEvents.Research.Text,{Subject}は研究していない
 PlayerEvents.Memorials.Name,急ぎの上奏
 PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、御裁可を待っている（臨世のときに裁可するか、留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
 PlayerEvents.Production.Text,「{Subject}」の生産予約が空になった
-PlayerEvents.FaithUnrest.Name,信仰の動揺
-PlayerEvents.FaithUnrest.Text,「{Subject}」で信仰が揺らいでいる：皆殺しにするか、後回しにする（引き延ばすと罰がある）
 PlayerEvents.Starving.Name,飢え
 PlayerEvents.Starving.Text,「{Subject}」の蓄えが尽きた：餓死させる一人を選ぶ
 PlayerEvents.Downed.Name,自国の者が瀕死
@@ -330,7 +326,7 @@ UnlockTexts.Missionary.Text,他国の都市のそばへ人を送って布教し�
 UnlockTexts.BorderControl.Name,国境の固め
 UnlockTexts.BorderControl.Text,平時、他国の人は自国が国境を開放しない限り勝手に領土へ入れない。他国と国境開放を結べる
 UnlockTexts.GiftedSkillChoice.Name,神賜術式
-UnlockTexts.GiftedSkillChoice.Text,非凡者の最初の術式枠に、この途径の神が賜る六つの術式から一つを選べる
+UnlockTexts.GiftedSkillChoice.Text,主教に昇るとき、この途径の神が賜る九つ（術式と領域）から一つを選べる
 PersonalityQuestions.te_1.Prompt,選択肢を比べるとき、個人的な感情より客観的な基準と測れる成果を優先する。
 PersonalityQuestions.te_2.Prompt,情報を、他の人もそのまま使える仕組みや枠組み、手順にまとめるのが自然とできる。
 PersonalityQuestions.te_3.Prompt,仕組みを最大限効率よく磨き上げることに満足を感じる。
@@ -687,13 +683,6 @@ ModifierEffects.YieldPct.Gold.Name,都市の金貨（割合）
 ModifierEffects.YieldPct.Science.Name,都市の科学（割合）
 ModifierEffects.YieldPct.Culture.Name,都市の文化（割合）
 ModifierEffects.YieldPct.Divinity.Name,都市の神性（割合）
-ModifierEffects.YieldMult.Food.Name,都市の食料（独立乗算）
-ModifierEffects.YieldMult.Production.Name,都市の生産力（独立乗算）
-ModifierEffects.YieldMult.Gold.Name,都市の金貨（独立乗算）
-ModifierEffects.YieldMult.Science.Name,都市の科学（独立乗算）
-ModifierEffects.YieldMult.Culture.Name,都市の文化（独立乗算）
-ModifierEffects.YieldMult.Faith.Name,都市の信仰（独立乗算）
-ModifierEffects.YieldMult.Divinity.Name,都市の神性（独立乗算）
 ModifierEffects.TileYield.Food.Name,タイルの食料（働いている時）
 ModifierEffects.TileYield.Production.Name,タイルの生産力（働いている時）
 ModifierEffects.TileYield.Gold.Name,タイルの金貨（働いている時）
@@ -716,7 +705,6 @@ ModifierEffects.IdentityPerYear.Name,都市の人の帰属意識（毎年）
 ModifierEffects.GrowthFoodPct.Name,人口増加に必要な食料
 ModifierEffects.BorderCulturePct.Name,都市境界の拡張に必要な文化
 ModifierEffects.BuildingCostPct.Name,建物に必要な生産力
-ModifierEffects.BuyCostPct.Name,購入に必要な金貨
 ModifierEffects.RepairCostPct.Name,改良の修復に必要な生産力
 ModifierEffects.WallReduction.Name,城壁による被害軽減（ポイント）
 ModifierEffects.WallReductionBonus.Name,城壁の被害軽減ボーナス（ポイント）
@@ -732,21 +720,13 @@ ModifierEffects.Craft.Name,鍛造できる
 ModifierEffects.CraftBonus.Name,鍛造した装備の主能力への加算
 ModifierEffects.StrategicCapacity.Name,戦略資源の上限
 ModifierEffects.VisionRadius.Name,都市の視界半径
-ModifierEffects.OutputWastePct.Name,産出の損耗
 ModifierEffects.UpkeepPct.Name,維持費
-ModifierEffects.UpkeepFree.Name,維持費の免除枠
 ModifierEffects.PreachPct.Name,布教
 ModifierEffects.MissionTurns.Name,伝道の年数
-ModifierEffects.PassiveWeight.Name,受動的な伝播の重み
-ModifierEffects.PassiveRadius.Name,受動的な伝播の半径
 ModifierEffects.FaithResistPct.Name,異神への抵抗
-ModifierEffects.OwnGodPassivePct.Name,自国の神の受動的な伝播
-ModifierEffects.PreachKeepProgress.Name,伝道が中断されても進度を失わない
 ModifierEffects.Movement.Name,移動力
 ModifierEffects.FirstBattleDamagePct.Name,初戦の与ダメージ
 ModifierEffects.DivinityCondense.Name,凝集（毎年神性上限 +）
-ModifierEffects.ExperiencePct.Name,経歴の増加
-ModifierEffects.PersonVision.Name,人の視界半径
 ModifierEffects.LoyaltyTarget.Name,君主への忠誠の目標
 ModifierEffects.OwnGodGazePct.Name,自国の主神に注視される進み
 ModifierEffects.OtherGodGazePct.Name,他の神に注視される進み
@@ -816,14 +796,12 @@ Statuses.Dispel.Name,解呪
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体と宗教体制）
 Regimes.Polity.Abdication.Name,禅譲制
 Regimes.Polity.Abdication.Summary,首都の城主が君王で、君王が後継者に位を譲る。現在：君王は首都 +1 生産力、城主はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
-Offices.King.Name,君王
 RegimeOrganizations.Senate.Name,長老神官会
 RegimeOrganizations.Court.Name,内殿
 Regime.OrganizationName,{Civ}の{Organization}
 Regime.FiefName,{City}従属領
 RelationKinds.OrganOf.Name,所属
 # 教会と教派（第 5 步 5j）
-Church.SectName,{Church}・{Doctrine}派
 RelationKinds.Fondness.Name,好み
 RelationKinds.Aversion.Name,嫌悪
 # 教义场所（第 5 步 5j）
@@ -1212,8 +1190,6 @@ Edicts.ReleaseVassal.Name,従属の解除
 Edicts.Embargo.Name,禁輸
 Edicts.Loan.Name,貸付
 Edicts.Aid.Name,援助
-RelationKinds.ClanMember.Name,一族
-RelationKinds.Immigrant.Name,入城待ち
 Edicts.ReleaseCaptive.Name,釈放
 Edicts.RansomCaptive.Name,身代金
 Edicts.RecruitCaptive.Name,投降勧告
@@ -1434,8 +1410,6 @@ Institutions.OrgName,{Civ}{Inst}
 Offices.Grade.Main,第{N}位階
 Offices.Grade.Junior,准{N}位階
 Offices.Grade.Unranked,位階なし
-Offices.Grade.MainShort,{N}階
-Offices.Grade.JuniorShort,准{N}階
 RelationKinds.Office.LordChamberlain.Name,内殿執事長
 RelationKinds.Office.CourtSecretary.Name,内殿書記
 RelationKinds.Office.CountingClerk.Name,私庫書記
@@ -1574,9 +1548,6 @@ WarGoals.Gold.Name,金品の要求
 WarGoals.Person.Name,人物の引き渡し
 WarGoals.Site.Name,聖地の奪取
 WarGoals.Vassal.Name,臣従の強要
-WarReasons.Hatred.Name,消えぬ恨み
-WarReasons.KingAim.Name,王の野望
-WarReasons.Prize.Name,要地の争奪
 # 临世的段（2.0 落地 C1-1）
 CourtSegments.Seg.Oracle.Name,神託
 CourtSegments.Seg.Memorials.Name,内殿執事長の上奏

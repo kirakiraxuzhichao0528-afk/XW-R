@@ -15,27 +15,6 @@ Enum.EAITreeNodeType.Sequence,依次
 
 
 
-Enum.EAdjacencySource.AnyDistrict,区域
-Enum.EAdjacencySource.CityCenterDistrict,市中心
-Enum.EAdjacencySource.Default,未知
-Enum.EAdjacencySource.GeothermalFissure,地热裂缝
-Enum.EAdjacencySource.GovernmentPlazaDistrict,议政厅
-Enum.EAdjacencySource.HarborDistrict,港口
-Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
-Enum.EAdjacencySource.ArenaDistrict,角斗场
-Enum.EAdjacencySource.Water,水域（近海、湖）
-Enum.EAdjacencySource.Marsh,沼泽
-Enum.EAdjacencySource.OpenPlains,没有改良的平原、冻土
-Enum.EAdjacencySource.Mountain,山脉
-Enum.EAdjacencySource.NaturalWonder,自然奇观
-Enum.EAdjacencySource.Rainforest,雨林
-Enum.EAdjacencySource.Reef,暗礁
-Enum.EAdjacencySource.River,河流
-Enum.EAdjacencySource.SeaResource,海洋资源
-Enum.EAdjacencySource.SpecificLandmark,指定神迹
-Enum.EAdjacencySource.WaterInfrastructureDistrict,水渠/堤坝/运河
-Enum.EAdjacencySource.Wonder,奇观
-Enum.EAdjacencySource.Woods,森林
 
 Enum.EAppearanceColor.Beard,须色
 Enum.EAppearanceColor.Default,未知染色目标
@@ -97,7 +76,6 @@ Enum.EAttribute.Strength,力量
 
 Enum.EBarrierLiftReason.Default,未知原因
 Enum.EBarrierLiftReason.Time,到了时候
-Enum.EBarrierLiftReason.FirstQuasiGod,首位准神诞生
 Enum.EBarrierLiftReason.YogMadness,犹格失智
 Enum.EBarrierLiftReason.None,还立着
 
@@ -126,17 +104,13 @@ Enum.EBattleEvent.StatusConsumed,状态被消耗
 Enum.EBattleEvent.TargetSelected,目标已选定
 Enum.EBattleEvent.UnitBecameWounded,有人濒死
 
-Enum.EBoostConditionType.None,无
-Enum.EBoostConditionType.FirstEvent,本国首次发生
 
 Enum.EBreakthroughResult.AtMaxRank,已经到顶了
 Enum.EBreakthroughResult.BadAppeasement,不是本国首都库中的理性之叶，或有重复
 Enum.EBreakthroughResult.Default,未知原因
 Enum.EBreakthroughResult.InvalidPerson,没有这个人
-Enum.EBreakthroughResult.NeedsTrait,准神必须容纳一份特质
 Enum.EBreakthroughResult.NoPathway,此人没有途径（所在国家无主神）
 Enum.EBreakthroughResult.NoFaith,没有主信仰的神（需有一位神的信仰度最高且达到信仰线）
-Enum.EBreakthroughResult.NoTraitAvailable,没有可容纳的特质（没有古神就没有特质）
 Enum.EBreakthroughResult.NotAtShrine,此人不是本城市民
 Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够
 Enum.EBreakthroughResult.NotEnoughReason,理性不够
@@ -144,7 +118,6 @@ Enum.EBreakthroughResult.NotOpenYet,该阶的晋升尚未开放
 Enum.EBreakthroughResult.Ok,突破成功
 Enum.EBreakthroughResult.PromotionFailed,完美晋升失败：理性之叶已消耗，神性照常扣除
 Enum.EBreakthroughResult.QuotaFull,本途径该阶名额已满
-Enum.EBreakthroughResult.TrialNotPassed,尚未通过对应的试炼
 Enum.EBreakthroughResult.WrongAppeasementCount,理性之叶件数不符
 Enum.EBreakthroughResult.WrongAppeasementKind,理性之叶的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,理性之叶品级不符
@@ -228,7 +201,6 @@ Enum.ECommandVerb.Improve,建改良
 Enum.ECommandVerb.LeaveCity,出城
 Enum.ECommandVerb.Liberate,解放
 Enum.ECommandVerb.LiftGuard,解除戒备
-Enum.ECommandVerb.Migrate,迁徙
 Enum.ECommandVerb.Move,移动
 Enum.ECommandVerb.OpenTradeRoute,开商路
 Enum.ECommandVerb.Pass,空过
@@ -237,7 +209,6 @@ Enum.ECommandVerb.Promote,晋升
 Enum.ECommandVerb.ProposeDeal,提外交
 Enum.ECommandVerb.ProposePeace,提议议和
 Enum.ECommandVerb.Purchase,购买
-Enum.ECommandVerb.Purge,杀光
 Enum.ECommandVerb.PutOff,暂缓
 Enum.ECommandVerb.Raze,摧毁城
 Enum.ECommandVerb.RejectPeace,拒绝议和
@@ -248,13 +219,6 @@ Enum.ECommandVerb.SetResearch,选研究
 Enum.ECommandVerb.IssueEdict,下敕令
 Enum.ECommandVerb.OpenScheme,开谋划
 Enum.ECommandVerb.CloseScheme,放弃谋划
-Enum.EMemorialForm.Report,禀报
-Enum.EMemorialForm.Request,请示
-Enum.EMemorialForm.Proposal,献策
-Enum.EMemorialForm.Impeach,弹劾
-Enum.EMemorialForm.Petition,请愿
-Enum.EMemorialForm.Memo,表
-Enum.EMemorialForm.Confession,请罪
 Enum.ECommandVerb.Rescript,御批
 Enum.ECommandVerb.ReadInner,读心声
 Enum.ECommandVerb.DelegateRescript,代批
@@ -566,8 +530,6 @@ Enum.EOpinionSource.TookOurCities,占了我的城
 Enum.EOpinionSource.TradeRoutes,商路
 Enum.EOpinionSource.TradedWithUs,和我做过交易
 Enum.EOpinionSource.WarOnOthers,对他国宣战
-Opinion.Goodwill,恩
-Opinion.Grievance,怨
 Enum.EOpinionSource.WarOnUs,对我宣战
 
 
@@ -630,7 +592,6 @@ Enum.EProductionResult.WrongCurrency,无法用这种货币购买该物品
 
 Enum.EProgressTree.Civic,王冠星河
 Enum.EProgressTree.Default,未知
-Enum.EProgressTree.Extraordinary,秘仪星河
 Enum.EProgressTree.Technology,贤者星河
 
 Enum.EProjectKind.Continuous,持续
@@ -648,14 +609,6 @@ Enum.EProjectResult.NotUnlocked,星位图尚未解锁
 Enum.EProjectResult.Ok,可以
 Enum.EProjectResult.UnknownProject,没有这个项目
 
-Enum.EPurchaseResult.AlreadyOwned,该地块已有归属
-Enum.EPurchaseResult.Default,？
-Enum.EPurchaseResult.InvalidTile,格子无效
-Enum.EPurchaseResult.NoCity,没有这座城
-Enum.EPurchaseResult.NotAdjacent,不与本城领土相邻
-Enum.EPurchaseResult.NotEnoughGold,金币不够
-Enum.EPurchaseResult.Ok,成交
-Enum.EPurchaseResult.TooFar,超出购买半径
 
 Enum.ERazeResult.Capital,首都不能摧毁
 Enum.ERazeResult.Default,未知原因
@@ -797,10 +750,6 @@ Enum.EUnlockType.SequenceRank,序列
 Enum.EUnlockType.Unit,单位
 Enum.EUnlockType.Wonder,构筑神迹
 
-Enum.EUnrestOrderResult.Default,未知原因
-Enum.EUnrestOrderResult.NoCity,没有这座城
-Enum.EUnrestOrderResult.NotInUnrest,本城未处于信仰动荡中
-Enum.EUnrestOrderResult.Ok,可以
 
 Enum.EWonderResult.AlreadyBuilt,世界上已有这座构筑神迹
 Enum.EWonderResult.AlreadyQueued,本城队列中已有
@@ -859,8 +808,6 @@ Enum.EWorldEventKind.EraChanged,时代更替
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
 Enum.EWorldEventKind.TrialDone,探索了一章
-Enum.EWorldEventKind.UnrestEnded,信仰动荡结束
-Enum.EWorldEventKind.UnrestStarted,信仰动荡开始
 Enum.EWorldEventKind.ErrandStarted,差事开始
 Enum.EWorldEventKind.ErrandAdvanced,差事推进
 Enum.EWorldEventKind.ErrandExposed,差事败露
@@ -911,18 +858,8 @@ Enum.OpinionLevel.Neutral,中立
 
 # 第 5 步 5b：体制
 Enum.ERegimeKind.Polity,政体
-Enum.ERegimeChangeResult.Ok,可以
-Enum.ERegimeChangeResult.Unknown,没有这个体制
-Enum.ERegimeChangeResult.Locked,尚未解锁
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略与教义
-Enum.ERegimeMethodResult.Ok,可以
-Enum.ERegimeMethodResult.Unknown,没有该条
-Enum.ERegimeMethodResult.WrongRegime,只给别的体制
-Enum.ERegimeMethodResult.WrongGod,仅限信仰其他神的国家
-Enum.ERegimeMethodResult.EraNotReached,世界尚未进入这个时代
-Enum.ERegimeMethodResult.Chosen,本时代该组已选过（下一时代才能更改）
-Enum.EMethodKind.Policy,方略
 Enum.EImproveResult.BadPlacement,位置不符合该改良的要求
 Enum.EImproveResult.Busy,此人正在执行其他差事
 Enum.EImproveResult.TileBeingWorked,该地块已有人在修建
@@ -938,12 +875,6 @@ Enum.EGiftResult.NotGiftable,只能赠送奇珍、理性之叶、装备
 Enum.EGiftResult.NotRuler,国库物品只有王能赠送
 Enum.EGiftResult.Nothing,没选要送什么
 Enum.EGiftResult.Default,?
-Enum.EConvertSiteResult.Ok,开始改建
-Enum.EConvertSiteResult.NoCity,没有这座城
-Enum.EConvertSiteResult.NoChurch,尚无国教
-Enum.EConvertSiteResult.NothingToConvert,本城没有其他教义的建筑
-Enum.EConvertSiteResult.AlreadyConverting,已经在改建了
-Enum.EConvertSiteResult.Default,未知原因
 Enum.EBreakthroughResult.GodSkillTaken,这条神赐术式已有人持有
 Enum.ECommandVerb.PacifyCity,攻下的城下令
 Enum.EPacifyResult.Ok,已下令
@@ -962,12 +893,6 @@ Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
 Enum.EWonderResult.NotUnlocked,本国尚未点亮解锁这座构筑神迹的星
 Enum.EBreakthroughResult.NoWonder,本国没有本途径中未被绑定的构筑神迹（晋升天使要本国有一座）
-Enum.ETasteTier.Love,最爱
-Enum.ETasteTier.Like,喜欢
-Enum.ETasteTier.Neutral,无所谓
-Enum.ETasteTier.Dislike,讨厌
-Enum.ETasteTier.Hate,憎恶
-Enum.ETasteTier.Default,?
 Enum.EChronicleKind.Disaster,天灾
 Enum.ETradeResult.Closed,起点或终点封城中，商路暂停
 Enum.EWorldEventKind.Fling,露水情缘

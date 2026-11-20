@@ -1,43 +1,18 @@
 ﻿Key,Text
 # 设置面板（日语版 T-3 从 LOCTEXT 迁来）
-Settings.Apply,適用
-Settings.Autosave,オートセーブ
-Settings.AutosaveFmt,{Turns} 年ごと
 Settings.AutosaveOff,オフ
-Settings.Back,戻る
-Settings.Defaults,初期設定に戻す
-Settings.EditorNote,エディタ内で実行中：解像度とウィンドウモードは反映されません。スタンドアロンで確認してください。
-Settings.Keep,維持
-Settings.KeepMsg,{Seconds} 秒後に自動で元に戻ります
-Settings.KeepTitle,この表示設定を維持しますか？
-Settings.Language,言語
 Settings.ModeBorderless,ボーダーレスウィンドウ
 Settings.ModeFullscreen,フルスクリーン
 Settings.ModeWindowed,ウィンドウ
-Settings.Off,オフ
-Settings.On,オン
 Settings.PercentFmt,{Percent}%
 Settings.QCinematic,シネマティック
-Settings.QCustom,カスタム
 Settings.QEpic,最高
 Settings.QHigh,高
 Settings.QLow,低
 Settings.QMedium,中
-Settings.Quality,画質
 Settings.ResDesktop,デスクトップに合わせる
 Settings.ResFmt,{Width} × {Height}
-Settings.Resolution,解像度
-Settings.Revert,元に戻す
-Settings.TabDisplay,画面
-Settings.TabGame,ゲーム
-Settings.TabInterface,インターフェース
-Settings.Title,設定
-Settings.UIScale,UI の拡大率
-Settings.VSync,垂直同期
-Settings.WindowMode,ウィンドウモード
 
-Settings.ApiKey,APIキー
-Settings.AutosaveNote,直近 5 件のオートセーブを残します。
 Settings.KeyC,首都を選択し、都市パネルを開く
 Settings.KeyCamera,カメラ移動（右ドラッグ、中ボタン、ホイールでも動かせます）
 Settings.KeyEmpty,キーが空です
@@ -45,7 +20,6 @@ Settings.KeyEnv,キー：設定済み（環境変数 {Source} から。ファイ
 Settings.KeyEsc,マス選択モードを抜ける / 選択解除 / ポーズメニュー
 Settings.KeyF5,クイックセーブ / クイックロード
 Settings.KeyFile,キー：設定済み（{Source} から）
-Settings.KeyHint,キーを貼り付けて「キーを保存」を押してください
 Settings.KeyK,外交（リーダーバーの最初の文明）
 Settings.KeyL,布告ログ
 Settings.KeyN,次の待機中の人
@@ -62,10 +36,5 @@ Settings.KeyStatusMsg,{Status} · {Message}
 Settings.KeyT,星位図（研究）
 Settings.KeyWriteFailed,LLM.ini に書き込めません
 Settings.KeyY,マスの産出アイコンの表示切替
-Settings.KeysNote,パネルやダイアログが開いているとき、または入力欄で入力中は、文字キーのショートカットは効きません。キー割り当ては今は変更できません。
-Settings.LLM,大規模言語モデル
 Settings.LanguageJa,日本語
 Settings.LanguageZh,中文
-Settings.SaveKey,キーを保存
-Settings.TabKeys,ショートカット
-Settings.Tutorial,チュートリアル（このゲーム）

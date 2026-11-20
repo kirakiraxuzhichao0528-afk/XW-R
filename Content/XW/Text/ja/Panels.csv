@@ -4,31 +4,8 @@
 Capital.OnlyCandidates,推奨された候補地からしか選べない
 DealTable.NoCounterOnDemand,要求には値切りなし
 PersonPanel.SlotNote,（{Note}）
-PolicyPanel.Choose,これを選ぶ
-PolicyPanel.Chosen,選択済み
-PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
-PolicyPanel.Current,現行
-PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
-PolicyPanel.Unlocked,解放済み
-StarChart.Boost,ひらめき：{Condition}{State}
-StarChart.StateOffered,献策中
-StarChart.StateNotDrawn,今回は引かれていない
-StarChart.SpreadLine,関係の良い {Count} か国がこの星を灯している：費用が下がり、献策にも上がりやすい
-StarChart.BoostDone,（達成済み）
-StarChart.ButtonCannot,今は研究できない
-StarChart.ButtonCurrent,研究中
-StarChart.ButtonDone,研究済み
-StarChart.ButtonResearch,研究する
-StarChart.CostLine,費用 {Cost} · 投入済み {Invested} · {Turns}
-StarChart.Header,星位図 · 毎年 科学 {Science} · 文化 {Culture} · 神性 {Divinity}
-StarChart.Missing,不足：{Nodes}
-StarChart.NoProgress,進捗なし
 StarChart.NoUnlocks,（直接解放されるものはない）
-StarChart.StateCurrent,研究中
-StarChart.StateDone,完了
-StarChart.StateLocked,未解放
 StarChart.UnlockBuilding,建物：{Yields}
-StarChart.UnlockDistrict,区域：都市から 3 マス以内に置き、隣接ボーナスで産出する。上に建物を建てられる
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockProject,建物のプロジェクト：都市で継続して行う
@@ -36,7 +13,6 @@ StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
 StarChart.UnlockSkillGrade,蔵書室の系統で研究点が貯まるとこの級の構築術式を得る
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
-StarChart.Unlocks,解放：{Items}
 # 人物面板「关系」页（重做落地 1f-1）
 # 城市面板「民心」页（重做落地 1f-2）
 # 讨价还价卡（重做落地 1f-3）
@@ -50,46 +26,8 @@ Bargain.TermGift,品物：「{Name}」が欲しい（王から贈る）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）
-PolicyPanel.TopRegime,政体
-PolicyPanel.RegimeHeader,{Kind}：{Name}
-PolicyPanel.NoRegime,まだない
-PolicyPanel.RegimeTitle,{Name}（{Era}）
-PolicyPanel.RegimeOrganization,組織：{Name}
-PolicyPanel.RegimeEntry,この系統の入口：別の系統から移るときはまずこれに替える
-PolicyPanel.OfficeTier,{Tier} 級：{Offices}
-PolicyPanel.Adopt,採用
-PolicyPanel.NoStar,まだどの星もこれを解き放っていない
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略と教義のページ（第 5 步 5c）
-PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
-PolicyPanel.MethodChosen,「{Name}」を選択済み
 Pacify.Conciliate,懐柔
 Pacify.Suppress,鎮圧
 Pacify.Edify,教化
-PolicyPanel.MemoApprove,准
-PolicyPanel.MemoReject,却下
-PolicyPanel.MemoHold,留め置く
-PolicyPanel.MemoRead,閲
-PolicyPanel.MemoNone,上申はない
-PolicyPanel.MemoInnerLine,心の声：{Inner}
-PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
-PolicyPanel.MemoUrgent,（急）
-PolicyPanel.MemoSecret,（密書）
-PolicyPanel.MemoHeld,（留め置き）
-PolicyPanel.MemoDelegated,（{Name}に代批）
-PolicyPanel.OfficerTitle,{Tier} 級 · {Office}：{Name}
-PolicyPanel.OfficerCity,{City} を治める
-PolicyPanel.OfficerSuperior,上役：{Name}
-PolicyPanel.OfficerSubs,配下：{Names}
-PolicyPanel.Replace,人選を変更
-PolicyPanel.Replacing,交代中
-PolicyPanel.ReplaceTitle,「{Office} {Name}」の交代：後任を選ぶ
-PolicyPanel.Appoint,任命
-PolicyPanel.NoOffice,役職なし
-PolicyPanel.CandidateLine,力 {Strength} · 知力 {Intelligence} · {Age} 歳 · 今：{Now}
-PolicyPanel.ChurchHeader,国教：{Name}（教義：{Doctrine}）
-PolicyPanel.ChurchMembers,会員 {Members} 人（国を問わない）；自国民で別の神を信じる者 {Others} 人
-PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合計 {Faith}
-PolicyPanel.SectHead,一級：{Name}
-PolicyPanel.SectAides,二級：{Names}
-PolicyPanel.Vacant,空席

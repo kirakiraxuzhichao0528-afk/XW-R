@@ -390,7 +390,6 @@ UI.Talk.Resume,继续
 UI.Talk.Poker,不露喜怒
 UI.Talk.Coming,{Who} 即将发言
 UI.Talk.Typing,{Who} 正在输入……
-UI.Talk.KingSays,吾神 {Intent} → {Who}
 UI.Talk.Intent.Persuade,劝说
 UI.Talk.Intent.Promise,许诺
 UI.Talk.Intent.Threaten,威胁
@@ -498,7 +497,6 @@ UI.Edict.FieldGate,门类 · 种类
 UI.Edict.FieldTarget,目标
 UI.Edict.FieldCity,目标城市
 UI.Edict.FieldActor,承办人
-UI.Edict.FieldPeople,协办
 UI.Edict.FieldAmount,金额
 UI.Edict.FieldBudget,预算
 UI.Edict.FieldDeadline,期限
@@ -508,7 +506,6 @@ UI.Edict.ByActor,由承办人决定
 UI.Edict.Treasury,国库 {N}
 UI.Edict.Change,修改
 UI.Edict.Swap,更换
-UI.Edict.Add,添加
 UI.Edict.Issue,下达
 UI.Edict.Force,强行下达
 UI.Edict.Expand,展开
@@ -546,12 +543,7 @@ UI.Edict.Oracle,神谕
 UI.Edict.OracleDone,完成神谕（{Card} · {Suit}：{Item}）
 UI.Edict.OracleNo,与本次神谕无关
 UI.Edict.Uses2,次数
-UI.Edict.Done,已下达
 UI.Edict.GoDo,去办
-UI.Edict.KeyIssue,下达
-UI.Edict.KeyEdit,左键「修改」
-UI.Edict.KeyEditDo,修改该栏
-UI.Edict.KeyEsc,取消
 UI.Board.Sec.Edict,谕令单（第 6 步）
 UI.Edict.More,更多条件
 # C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）

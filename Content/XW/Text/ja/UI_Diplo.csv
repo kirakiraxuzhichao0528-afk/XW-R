@@ -158,7 +158,6 @@ UI.Diplo.VassalFollows,{Civ}は宗主に従い参戦
 UI.Diplo.Call,招集
 UI.Diplo.CallLine,{Civ}が招集 · {Year}
 UI.Diplo.WarChronicle,この戦の年代記
-UI.Diplo.Entries,{N}件
 UI.Diplo.OpenChronicle,{N}件 ›
 UI.Diplo.MenuView,国家を見る
 UI.Diplo.MenuCapital,首都を地図上に表示

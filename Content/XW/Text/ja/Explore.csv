@@ -17,10 +17,6 @@ Enum.EMonsterHabitat.Guardian,探索地の番人
 Explore.AdamPrison,樹の根元・アダムの牢
 Explore.SiteName,{Kind}・{Template}
 Explore.Reward.Skill,構築術式「{Skill}」の図面を得た（研究すれば使える）
-Explore.Reward.Divinity,国庫の神性 +{Amount}
-Explore.Reward.Yield,国庫の{Yield} +{Amount}
-Explore.Reward.Blueprint,構築図面「{Name}」一枚
-Explore.Reward.AbyssEcho,海の底のこだまを聞いた
 Explore.Leaf.Check,{Kind}：判定 {Value}、成功率 {Percent}%、{Result}
 Explore.Leaf.Passed,手に入れた
 Explore.Leaf.Failed,何も得られなかった
@@ -44,7 +40,5 @@ Obedience.Reason.Feud,あの者とは一緒に行かない
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,探索隊の派遣
 ModifierEffects.ForeignTradeRouteGold.Name,他国への交易路の金
-Demo.ExploreSent,送り出した：{Count} 人が{Name}の探索へ
 ExploreTemplates.Wonder.Fallen.Name,堕天使
 Monsters.Monster.FallenAngel.Name,堕天使
-Explore.Wonder.Danger,中には堕天使が守っている。天使が司教を何人も連れて行かなければ勝てず、行った者は皆死ぬかもしれない。

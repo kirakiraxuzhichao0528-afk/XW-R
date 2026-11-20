@@ -16,7 +16,6 @@ AITree.Dispatch.Preach,派人去别国城传教（d6）
 AITree.Dispatch.ReturnAppeasement,年头：身上用不上的理性之叶交回首都库（L9c 第三轮 3-2）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
-AITree.Dispatch.Oracle,办神谕的小队出门
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人去楼里工作 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
@@ -26,9 +25,7 @@ AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
 AITree.Governor.Projects,挂区域项目（c3）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
-AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Diplomacy,议和、使节、答复外交（c2）
-AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
 AITree.Person.DoJob,有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）
@@ -65,17 +62,14 @@ Command.OccupiedByErrand,此人正在外出历练，无法抽身
 Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
 Command.MissingPrerequisite,前置尚未研究
-Command.NoActor,没有该主持者
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
 Command.NoDistrict,本城的该地块没有区域
-Command.NoDistrict2,该地块没有区域
 Command.NoIssuer,下令者已不在
 Command.NoKing,王位空缺，今年无法下达国家指令
 Command.NoShooter,没有可出手的守军（城防已空）
 Command.NoSlot,这栋楼的工位已满
-Command.NotCitizen,需为本城市民
 Command.NotDelegated,未在托管
 Command.NotEnoughCurrency,{Yield}不足（需要 {Price}，现有 {Have}）
 Command.NotHere,此人不在本城
@@ -85,14 +79,12 @@ Command.NotInCity,需在城中
 Command.NotOnMap,不在地图上（在城中需先出城）
 Command.NotOnMap2,不在地图上
 Command.NotPreaching,未在传教
-Command.NotPurchasable,无法购买该地块（已有归属、距离过远或不与本城领土相邻）
 Command.NotQueued,构筑神迹需先加入队列并选好地块才能购买
 Command.NotRunning,本城未在进行该项目
 Command.NotStarving,本城未处于饥荒
 Command.NotUnlocked,本国已有城市，需先点亮「部族之法」才能再建城
 Command.NotWired,「{Verb}」暂未开放
 Command.NotYourTurn,尚未轮到本城出手
-Command.NotYours,仪式献祭由主持者出发城的城主决定；城主空缺、出城或没有本国出发城时由王决定
 Command.NotYours2,个人指令只能由本人下达
 Command.UseDispatch,主角以外的人物不能直接指挥，需下达派遣
 Command.CannotGrant,只有主角能对本国成年人物神授
@@ -103,15 +95,11 @@ Command.NothingThere,队列里没有该项
 Command.NothingToPutOff,没有可暂缓的事务
 Command.Ok,可以
 Command.OneAtATime,一次只能排一项，完成后再选（或先撤下）
-Command.CapitalNoMigrate,主角坐镇首都，首都不能迁徙：只能清洗或暂缓
 Command.SameTile,已在该地块
 Command.TooClose,与「{City}」的距离不足 {Distance} 格
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
-Command.NotOffered,这颗星不在本轮献策中
-Command.BadGalaxy,没有这片星河
-Command.BadConstellation,这片星河里没有这个星座
 Command.NotProtagonist,只有主角能下达此令
 Command.NoScheme,没有该谋划，或已结束
 Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
@@ -168,7 +156,6 @@ Command.AuctionBadRecipient,赠人只能用个人资金，且需指定受赠人
 Auction.Lot.Luxury,奇珍「{Name}」× {Units}
 Command.DialogueNone,没有该场对话，或不是你发起的
 Command.DialogueWaiting,仍在等待对方回答
-Command.DialogueDone,本场对话已达上限
 Command.DialogueNotHere,此人不在本场对话中
 Command.DialogueBadIntent,没有这种态度
 Command.DialogueNotWaiting,本场对话未在等待此人回答
@@ -286,7 +273,6 @@ Move.Unstandable,该处地形无法站立
 Network.Self,自己
 Obs.AcceptOffer,同意「{Civ}」的提议：{Reason}
 Obs.Incapacitated,濒死，无法行动
-Obs.NoDistrict,本城没有可安排专家的区域
 Obs.NoMovementLeft,今年移动力已用完
 Obs.NoTargetInRange,射程 {Range} 格内没有可攻击的目标
 Obs.NoTradeRoute,与已接触的国家都没有商路，无法谈判
@@ -300,20 +286,7 @@ Obs.NothingToStart,没有可进行的项目
 Obs.RejectOffer,拒绝「{Civ}」的提议：{Reason}
 Obs.Unreachable,周围没有今年可到达的地块
 
-Oracle.BacklashNote,（「{Card}」：{What}）
-Oracle.Converted,有 {Count} 名信徒改信了{God}
-Oracle.Deaths,「{City}」有 {Count} 人死亡
-Oracle.Fulfilled,「{Card}」已完成（{Grade}）：{Rewards}
 Oracle.God,神
-Oracle.NoCityToPunish,没有可降罚的城市
-Oracle.NoHeretic,城中没有异教徒，此次落空
-Oracle.NoNest,附近没有巢穴，此次落空
-Oracle.NoReward,没有奖励
-Oracle.NoneYet,暂无神谕（下一条主线最早在第 {Turn} 年；已背离 {Defiance} 次）
-Oracle.Raid,附近 {Nests} 个巢穴新增 {Count} 只怪物，正袭向本国城市
-Oracle.RewardDivinity,神性 +{Amount}
-Oracle.RewardResearch,正在研究的星各推进 {Percent}%
-Oracle.WarningOnly,本次只是警告
 
 Personality.Function.Fe.Stress,情感的路走不通时，压下去的思考会冒出来，变成冷嘲热讽，把人往最坏处想，容易疑神疑鬼、把错推到别人身上。
 Personality.Function.Fe.Trait,随和、体贴、懂人情，是大家的黏合剂；擅长凝聚共识、化解冲突、维系和睦。
@@ -406,10 +379,8 @@ Rule.Why.Serve,晋升只差侍奉，前往圣地担任专家
 Rule.Why.Cultivate,主教候选，前来修行、凝聚神性
 Rule.Why.ScoutUnknown,本国尚未发现可探索的地点，前往未知区域侦察
 Rule.Why.SeekNeighbor,奉宣教署之命，寻访尚未结识的邻国
-Rule.Why.Oracle,前往执行神谕
 Rule.Why.ExploreSite,前往讨伐「{Site}」的守卫：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
-Rule.Why.BuyTile,地块价值 {Value}，花费 {Cost} 金币，剩余 {Left}
 Rule.Why.Capture,邻近交战国城防已空的城市，进城占领
 Rule.Why.Garrison,城里有人心向他国，驻军不够，进城驻守
 Rule.Why.CityShoots,射程内有敌人，城市出手
@@ -437,13 +408,8 @@ Rule.Why.TradeNeed.LuxuryLiked,城中有人喜爱、本国没有
 Rule.Why.TradeNeed.Blueprint,本国没有这张图纸
 Rule.Why.TradeNeed.Hoard,敛财：价低即收
 Rule.Why.EquipOwn,装备自己的「{Item}」（加值 {Value}）
-Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,已相识且未交战，派人常驻对方首都
-Rule.Why.District,{District}：基础分 {Base}，该地块相邻加成值 {Adjacency}
 Rule.Why.EnemyNearGoHome,附近有敌人，回城
-Rule.Why.Equip,装备「{Item}」（加值 {Value}）{Old}
-Rule.Why.EquipEmptySlot,，该槽位原本为空
-Rule.Why.EquipReplace,，替换下「{Item}」（{Value}）
 Rule.Why.Execute,处决濒死的敌人
 Rule.Why.ExecuteHere,濒死的敌人就在脚下，执行处决
 Rule.Why.Expedition,{What}：「{Target}」一群需要 {Need} 人，{Squad} 人一队
@@ -452,21 +418,17 @@ Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查落叶之地：离派出城 {Distan
 Rule.Why.ExploreHere,已抵达，探查落叶之地
 Rule.Why.ExploreScore,，判定属性 {Score}
 Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查落叶之地"
-Rule.Why.ForOracle,手中的神谕需要献祭
 Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
 Rule.Why.FoundCityHere,已抵达，建城
 Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
 Rule.Why.Free,无需花费
 Rule.Why.GoHome,{Why}，回「{City}」
-Rule.Why.GuessUnknown,无法辨认
 Rule.Why.HousingTight,；人口 {Population}，住房 {Housing}，住房紧张
 Rule.Why.CityUneasy,；城中{Level}，先提升安宁
 Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
 Rule.Why.ImproveHere,建造{Improvement}
 Rule.Why.Intruder,迎击进了领土的敌人
-Rule.Why.LetUnbelieverConvert,已有信仰，让无信仰者皈依
-Rule.Why.Migrate,已过半，迁徙
 Rule.Why.MonsterAtCity,迎击城外的怪物
 Rule.Why.MoveToShoot,移动到可攻击敌人的位置
 Rule.Why.NoJob,没有工作
@@ -482,15 +444,12 @@ Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
 Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；他国尚无此图纸，抄本可出售）
 Rule.Why.Promote,王最想先晋升此人（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
 Rule.Why.Gift,此人对王的忠诚只有 {Loyalty}，赠礼拉拢
-Rule.Why.Purge,未过半，清洗以保城
 Rule.Why.RescueGo,"去 [{Col}, {Row}] 救濒死的「{Name}」"
 Rule.Why.RescueHere,救起濒死的本国人物，送回城市
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
 Rule.Why.Edict,敕令：{Edict}
 Rule.Why.Rescript,御批 {Cause}：{Verdict}
-Rule.Why.StarDirection,星位图研究方向：{Constellation}
-Rule.Why.Retreat,撤退
 Rule.Why.RetreatOutOfReach,交战中无法攻击到敌人，撤退
 Rule.Why.RouteDomestic,国内路线
 Rule.Why.RouteDomesticInfiltrate,国内路线，渗透
@@ -506,7 +465,6 @@ Rule.Why.TileBetter,空闲地块（{Free}）优于担任专家（{Value}）
 Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.TrialHere,讨伐神迹「{Landmark}」的守卫，{Team} 人
 Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
-Rule.Why.Unrest,改信新神者 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,前往濒死敌人所在的地块
 Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
@@ -698,9 +656,6 @@ Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
 Memo.Marriage.Inner.True,我是真心的。
 Memo.AllWell.Said,{Speaker}禀报：一切如常。
 Memo.AllWell.EditorInner,这事牵扯到我，还是一切如常的好。
-Command.CityQuarantined,本城封城中，不能出城、不能开辟商路
-Command.EdictAlreadyQuarantined,本城已封城
-Command.EdictNotQuarantined,本城未封城
 Memo.Disaster.Said,{Speaker}禀报：{City}遭了{Disaster}，{Loss}
 Memo.Disaster.Said.Concealed,{Speaker}禀报：{City}遭了点{Disaster}，损失不大。
 Memo.Disaster.Inner.True,这回是真伤了元气。
@@ -735,31 +690,8 @@ Command.EdictNoHostage,此人最在乎的人不在本国城市中
 Command.EdictAlreadyHostage,已扣押此人在乎的人
 Obedience.Reason.Vengeance,血仇未报，我什么都不想做
 Obedience.Reason.Seduced,我的心已经给了那个人
-Oracle.Displeasure,神的不满
-Oracle.BacklashSelf,此人自身失去 {Amount} 神性
 Oracle.Blight,首都一年内粮食、生产力各减少 {Percent}%
 Oracle.BlightSource,神谕反噬
-Oracle.HandMain,主线：{Text}
-Oracle.HandSide,支线：{Text}
-Oracle.HandChoice,待选 {Slot}：{Text}
-Oracle.NoSeat,没有神谕
-Oracle.RewardAppeasement,一件{Tier}理性之叶
-Oracle.RewardEquipment,装备「{Name}」
-Oracle.RewardYield,{Yield} +{Amount}
-Oracle.Task,{Opener}{Text}（{Tier} 档，到第 {Turn} 年）
-Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
-Oracle.Arcana,【{Arcana}】{Wants} 
-Oracle.ArcanaWants,对应{Suits}（{Pips} / {Need} 点）
-Oracle.ArcanaWantsNone,不做任何事
-Oracle.Stage.Arm,——先【备战】：对{Foe}的实力需形成压制
-Oracle.Stage.Declare,——先【宣战】：向{Foe}宣战
-Oracle.Stage.Engage,——先【出战】：与{Foe}的人交战{Goal}次
-Oracle.Stage.Hunt,——先【剿怪】：与怪物交战{Goal}次
-Oracle.Stage.Intimidate,——先【立威】：处决、献祭或扣下人质合计{Goal}次
-Oracle.Stage.Parts,——先【备件】：给{Target}凑齐晋升要的理性之叶
-Oracle.Stage.Pioneer,——先【开拓】：找到一处能建城的空地
-Oracle.Stage.Gift,——先【备礼】：首都库中需有{Goal}档以上的物品
-Oracle.Stage.Victim,——先【备祭】：关押的囚犯、濒死的敌人或自愿献身的信徒
 Command.EdictNoFeud,两人之间没有需要调解的仇怨
 Command.OfferNeedHolySite,本国人物需在有圣堂的本国城市中才能献祭
 Command.OfferNoGod,没有这位神，或其已陨落
@@ -771,25 +703,8 @@ Command.OfferNotThisOne,不能献祭主角或王本人
 Command.OfferNoOracle,手中没有需要献祭的神谕：献祭只在完成神谕时进行
 Command.OfferBadHost,主持献祭者需为本国主信仰这位神的司祭或以上
 Command.OfferPlea,此人不愿意，递上了求情呈报
-Command.OracleAlreadyDeceiving,这条神谕已在欺瞒中
-Command.OracleAlreadySent,已派人执行
-Command.OracleBadSlot,没有该项
-Command.OracleMustChoose,主线神谕必须选择一项
-Command.OracleNoChoices,暂无待选的神谕
-Command.OracleNoMain,手中没有犹格的主线神谕
-Command.SettleCannotAfford,首都库中没有达到档位的物品，国库神性也不足
-Command.OracleStillWatched,上一次谎报仍在犹格的注视下
 Memo.SacrificePlea.Said,{Speaker}求王：别把我献给{God}。
 Memo.SacrificePlea.Inner.True,我还不想死。
-Oracle.Opener.Path.Yog,门那边传来低语：
-Oracle.Opener.Path.Slumber,梦里有声音说：
-Oracle.Opener.Path.Yellow,黄色的字迹浮现出来：
-Oracle.Opener.Path.Deep,潮声里有话：
-Oracle.Opener.Path.Wind,风里捎来一句话：
-Oracle.Opener.Path.Ember,火光里有话：
-Oracle.Opener.Path.Torpor,地底深处传来慢吞吞的话：
-Oracle.Opener.Path.Scale,蛇的嘶声说：
-Oracle.Opener.Path.Gaze,远处有什么在注视着，说：
 Command.PactRefused,{Civ}的王拒绝了
 Command.PactWrongState,两国当前的关系不允许此操作
 Command.PactVassal,附庸不能自行结盟或施压，也不能与附庸结盟
