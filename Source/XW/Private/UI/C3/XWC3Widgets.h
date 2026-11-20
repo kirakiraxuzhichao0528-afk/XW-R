@@ -84,10 +84,13 @@ namespace XWC3
 	class STab : public SCompoundWidget
 	{
 	public:
-		SLATE_BEGIN_ARGS(STab) : _bOn(false), _bDot(false) {}
+		SLATE_BEGIN_ARGS(STab) : _bOn(false), _bDot(false), _bCountRed(false) {}
 			SLATE_ARGUMENT(FText, Text)
 			SLATE_ATTRIBUTE(bool, bOn)
 			SLATE_ARGUMENT(bool, bDot)
+			SLATE_ARGUMENT(FString, Icon)       // 字前 28 的图标（Content/XW/UI/C3 下的名字，如 nav/person）；空 = 不画（巡检 F4）
+			SLATE_ARGUMENT(FText, Count)        // 字后的数目小牌（圆角、不加字距，样张 .tab .n）；空 = 不画
+			SLATE_ARGUMENT(bool, bCountRed)     // 数目小牌用红底（紧急、交战）
 			SLATE_EVENT(FSimpleDelegate, OnClicked)
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
@@ -104,11 +107,13 @@ namespace XWC3
 	class SFold : public SCompoundWidget
 	{
 	public:
-		SLATE_BEGIN_ARGS(SFold) : _bOpen(false) {}
+		SLATE_BEGIN_ARGS(SFold) : _bOpen(false), _bSummaryLeft(false) {}
 			SLATE_DEFAULT_SLOT(FArguments, Content)
 			SLATE_ARGUMENT(FText, Title)
 			SLATE_ARGUMENT(TSharedPtr<SWidget>, Summary)
 			SLATE_ARGUMENT(bool, bOpen)
+			SLATE_ARGUMENT(FString, Icon)          // 块标题前 26 的图标；空 = 不画（巡检 F4）
+			SLATE_ARGUMENT(bool, bSummaryLeft)     // 摘要紧跟标题、左对齐（样张 .bh .sm，与 SConclusionFold 一致）；默认靠右
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
@@ -141,10 +146,12 @@ namespace XWC3
 	class STerm : public SCompoundWidget
 	{
 	public:
-		SLATE_BEGIN_ARGS(STerm) : _Level(1) {}
+		SLATE_BEGIN_ARGS(STerm) : _Level(1), _Font(XWTheme::Sans(XWTheme::ESize::B)), _Color(XWTheme::GodText) {}
 			SLATE_ARGUMENT(FText, Text)
 			SLATE_ARGUMENT(int32, Level)
 			SLATE_ARGUMENT(FTipFactory, Tip)
+			SLATE_ARGUMENT(FSlateFontInfo, Font)   // 默认正文 B、神紫字；读数格的名字用小号暗字（巡检 F4）
+			SLATE_ARGUMENT(FLinearColor, Color)
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 		virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override;
@@ -207,6 +214,31 @@ namespace XWC3
 
 	/** P16 页头格（年份格朱底、右端斜切）；悬停内框变金 */
 	TSharedRef<SWidget> Cell(const FText& Label, const FText& Value, const FText& Sub, bool bYear = false, bool bGodValue = false);
+
+	/** P16 页头格的完整版（巡检 F4，样张 24 .cell .m）：左边 30 的圆章图标、名字画名词虚线（给了 Tip 才画，悬停出 P11）、值可上色 */
+	struct FIconCell
+	{
+		FString Icon;                                          // Content/XW/UI/C3 下的名字（如 city/y-gold）；空 = 不画
+		FText Label;
+		FText Value;
+		FText Sub;                                             // 值后的小字（涨跌用 Up 色）
+		FLinearColor ValueColor = FLinearColor(0.f, 0.f, 0.f, 0.f);   // A = 0 → Cream
+		FTipFactory Tip;                                       // 空 = 名字不画虚线
+	};
+	TSharedRef<SWidget> IconCell(const FIconCell& C);
+
+	/** 数目小牌（样张 .tab .n）：圆角 20 高、不加字距；bRed 红底 */
+	TSharedRef<SWidget> CountPill(const FText& N, bool bRed = false);
+
+	/** 圆章图标：金边圆托（seal/medring，或 Ring 指定的 seal/medal 等）+ 正中一枚图标，图标占直径约一半（巡检 F4：图标别缩成小点） */
+	TSharedRef<SWidget> IconDisc(const FString& Icon, float Size, const FLinearColor& Tint = XWTheme::Cream, const FString& Ring = TEXT("seal/medring"));
+
+	/** 小标题：金字文楷 + 右边一道渐隐金线（样张 22 .sg） */
+	TSharedRef<SWidget> GoldHeading(const FText& Text);
+
+	/** 状态小图（样张 20 .chk）：Ok 绿勾、No 红叉、Lock 暗锁环——画出来，不靠字体里的 ✓ ✗ */
+	enum class ECheck : uint8 { Ok, No, Lock };
+	TSharedRef<SWidget> CheckMark(ECheck Kind, float Size = 18.f);
 
 	/** P17 印与奖章、P2 角花等原色贴图（Name 如 "seal/wax"）；Size 0 = 原大 */
 	TSharedRef<SWidget> Picture(const FString& Name, float Size = 0.f);
@@ -378,14 +410,19 @@ namespace XWC3
 		TArray<FText> Tabs;                      // 空 = 不画页签条
 		TArray<bool> TabDots;                    // 页签红点（与 Tabs 同长或空）
 		TArray<FText> TabLocked;                 // 锁着的页签写原因（空字 = 没锁）
+		TArray<FString> TabIcons;                // 页签字前的图标（与 Tabs 同长或空；巡检 F4）
+		TArray<FText> TabCounts;                 // 页签字后的数目小牌（与 Tabs 同长或空；空字 = 不画）。数目别再拼进页签名里
+		TArray<bool> TabCountRed;                // 数目小牌红底（与 Tabs 同长或空）
 		TAttribute<int32> Tab;
 		TFunction<void(int32)> OnTab;
 		TSharedPtr<SWidget> Body;
 		FSimpleDelegate OnClose;
+		TArray<FKeyHint> KeyRow;                 // 键位行：画在框外左下（样张 .keys left 120 bottom 8），各面板统一；空 = 不画
 	};
 	/**
 	 * 只读面板框（第 12 ~ 20 步，主会话 11-17 定）：1600 × 900 下摆在 left 112、top 134、1366 × 740（警报行下让出一排）；
-	 * 面板底、硬边双框、内圈金虚线、四角角花；页头左边缎带名 + 氛围句，右边读数格与关闭；页签条高 52；下面正文
+	 * 面板底、硬边双框、内圈金虚线、四角角花；页头左边缎带名（框内左上）+ 同一行氛围句，右边读数格与关闭（收在页头行里，不压角花）；
+	 * 页签条高 52（图标 + 名 + 数目小牌）；下面正文；键位行在框外左下
 	 */
 	TSharedRef<SWidget> ReadPane(const FReadPaneArgs& Args);
 }

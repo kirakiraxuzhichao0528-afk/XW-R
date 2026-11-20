@@ -23,6 +23,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "World/Commands.h"
@@ -62,7 +63,7 @@ namespace XWC3ShellImpl
 		{
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(0x14, 0x0d, 0x17)));
-			const int32 Bands = 24;
+			const int32 Bands = 112;   // 分得细，1280 宽下也看不出竖条色阶（巡检 F5）
 			const float W = S.X * 0.22f / Bands;
 			for (int32 I = 0; I < Bands; ++I)   // 四周压暗（左右两边）
 			{
@@ -95,7 +96,33 @@ namespace XWC3ShellImpl
 		}
 	};
 
-	/** 神谕入口：金框小格、红眼；牌应验了右下压一枚小印 */
+	/** S2 段进度条：每段一道斜切短杠（样张 .steps：38 × 6、skew -20°、间 6）；走过的暗红、现在的亮红、没到的灰（灰提亮一档，深底上看得出，巡检 F4） */
+	class SCourtSegBars : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SCourtSegBars) {}
+			SLATE_ATTRIBUTE(int32, Count)
+			SLATE_ATTRIBUTE(int32, Current)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Count = A._Count; Current = A._Current; }
+		virtual FVector2D ComputeDesiredSize(float) const override { const int32 N = FMath::Max(1, Count.Get()); return FVector2D(N * 38.0 + (N - 1) * 6.0 + 3.0, 14.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const int32 N = Count.Get(), Cur = Current.Get();
+			const float Y0 = 4.f, H = 6.f, Skew = H * 0.364f;   // tan 20°
+			for (int32 I = 0; I < N; ++I)
+			{
+				const FLinearColor C = I < Cur ? FLinearColor::FromSRGBColor(FColor(0x7d, 0x2a, 0x33)) : I == Cur ? XWTheme::Red : FLinearColor::FromSRGBColor(FColor(0x57, 0x4a, 0x5c));
+				const float X = I * 44.f;
+				XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(X + Skew, Y0), FVector2f(X + 38.f + Skew, Y0), FVector2f(X + 38.f, Y0 + H), FVector2f(X, Y0 + H) }, C);
+			}
+			return Layer;
+		}
+	private:
+		TAttribute<int32> Count, Current;
+	};
+
+	/** 神谕入口：金框小格、金线眼形里一颗红瞳（照样张 .oracle 画，比原来的小图标大、亮）；牌应验了右下压一枚小印 */
 	class SOracleBox : public SCompoundWidget
 	{
 	public:
@@ -105,10 +132,9 @@ namespace XWC3ShellImpl
 		{
 			ChildSlot
 			[
-				SNew(SBox).WidthOverride(30.f).HeightOverride(40.f)
+				SNew(SBox).WidthOverride(34.f).HeightOverride(44.f)
 				[
 					SNew(SOverlay)
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(20.f).HeightOverride(20.f)[SNew(SImage).Image(XWTheme::Image(TEXT("menu/listen"))).ColorAndOpacity(FSlateColor(XWTheme::Red))]]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, -8.f, -6.f))
 					[
 						SNew(SBox).WidthOverride(16.f).HeightOverride(16.f).Visibility_Lambda([]()
@@ -132,9 +158,19 @@ namespace XWC3ShellImpl
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			const FLinearColor Edge = IsHovered() ? XWTheme::GoldLight : XWTheme::Gold;
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Slot);
-			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, IsHovered() ? XWTheme::GoldLight : XWTheme::Gold, 2.f, FLinearColor::Transparent, 0.f);
-			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Edge, 2.f, FLinearColor::Transparent, 0.f);
+			// 眼：样张 viewBox 26 里 M3 13c4-7 16-7 20 0-4 7-16 7-20 0z，瞳 r 3.5；放大 1.1 倍（原图标约 10 px，太小）
+			const float K = 1.1f;
+			const FVector2f O = S * 0.5f - FVector2f(13.f, 13.f) * K;
+			auto P = [&O, K](float X, float Y) { return O + FVector2f(X, Y) * K; };
+			FSlateDrawElement::MakeCubicBezierSpline(Out, Layer + 1, Geo.ToPaintGeometry(), P(3.f, 13.f), P(7.f, 6.f), P(19.f, 6.f), P(23.f, 13.f), 2.f, ESlateDrawEffect::None, Edge);
+			FSlateDrawElement::MakeCubicBezierSpline(Out, Layer + 1, Geo.ToPaintGeometry(), P(23.f, 13.f), P(19.f, 20.f), P(7.f, 20.f), P(3.f, 13.f), 2.f, ESlateDrawEffect::None, Edge);
+			TArray<FVector2f> Pupil;
+			for (int32 I = 0; I < 16; ++I) { const float A = I * UE_TWO_PI / 16.f; Pupil.Add(P(13.f, 13.f) + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 3.8f * K); }
+			XWC3::PaintPolygon(Out, Layer + 1, Geo, Pupil, IsHovered() ? XWTheme::RedLight : XWTheme::Red);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
 		}
 	};
 
@@ -191,13 +227,21 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::Visible; })[SNew(SBackdrop)]]
 		+ SOverlay::Slot()[SAssignNew(Center, SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })]
 		+ SOverlay::Slot().VAlign(VAlign_Top)[Top]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 70.f, 14.f, 0.f))
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 0.f, 14.f, 0.f))
+		[SNew(SBox).Padding_Lambda([this]()
+		{
+			// 殿堂背景（入口页、召见 / 密室小议选人）右上挂着红旗：栏头放到旗下，不压旗（巡检 F5）
+			const FXWWorld* W = XWC3Court::World();
+			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
+			const bool bHall = IsHub() || (S && !bInHub && (S->Id == FName(TEXT("Seg.Summons")) || S->Id == FName(TEXT("Seg.SmallCouncil"))) && XWC3Talk::OpenDialogue() == INDEX_NONE);
+			return FMargin(0.f, bHall ? 296.f : 70.f, 0.f, 0.f);
+		})
 		[SNew(SBox).WidthOverride(82.f).Visibility_Lambda([this]()
 		{
 			const FXWWorld* W = XWC3Court::World();
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 			return bMapMode || (S && S->Id == FName(TEXT("Seg.Oracle"))) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;   // 神谕段不画栏（样张 02，C3 第 3 步）
-		})[Rack.ToSharedRef()]]
+		})[Rack.ToSharedRef()]]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(26.f, 0.f, 0.f, 12.f))
 		[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[MakeBottomLeft()]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 36.f, 24.f))
@@ -233,11 +277,20 @@ TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
 		});
 	XWC3Guide::Mark(TEXT("Court.S1"), S1);
 
-	// S2 固定几段的进度
-	TSharedRef<SWidget> S2 = SegmentBars(
-		TAttribute<int32>::CreateLambda([]() { const FXWWorld* W = XWC3Court::World(); if (!W) { return 0; } TArray<const FCourtSegmentDef*> F; int32 Cur = 0; Fixed(*W, F, Cur); return F.Num(); }),
-		TAttribute<int32>::CreateLambda([]() { const FXWWorld* W = XWC3Court::World(); if (!W) { return 0; } TArray<const FCourtSegmentDef*> F; int32 Cur = 0; Fixed(*W, F, Cur); return Cur; }),
-		TAttribute<FText>::CreateLambda([this]()
+	// S2 固定几段的进度（照规格-01 S2 与样张：每段一道斜杠，后面写段名；共用的 SegmentBars 杠太细、灰杠在深底上看不出，这里自画）
+	FSlateFontInfo SegF = Kai(ESize::L, true);
+	SegF.LetterSpacing = 125;
+	TSharedRef<SWidget> S2 = WithTip(
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+		[
+			SNew(SCourtSegBars)
+			.Count_Lambda([]() { const FXWWorld* W = XWC3Court::World(); if (!W) { return 0; } TArray<const FCourtSegmentDef*> F; int32 Cur = 0; Fixed(*W, F, Cur); return F.Num(); })
+			.Current_Lambda([]() { const FXWWorld* W = XWC3Court::World(); if (!W) { return 0; } TArray<const FCourtSegmentDef*> F; int32 Cur = 0; Fixed(*W, F, Cur); return Cur; })
+		]
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+		[
+		SNew(STextBlock).Font(SegF).ColorAndOpacity(FSlateColor(Cream)).Text_Lambda([this]()
 		{
 			const FXWWorld* W = XWC3Court::World();
 			if (!W) { return FText::GetEmpty(); }
@@ -246,7 +299,8 @@ TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
 			const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(*W);
 			if (!bInHub && Seg) { return SegName(Seg->Id); }
 			return F.Num() > 0 ? XWTheme::Fmt(TEXT("UI.Court.FixedDone"), TEXT("Last"), SegName(F.Last()->Id)) : FText::GetEmpty();
-		}),
+		})
+		],
 		[](int32)
 		{
 			FTipContent C;
@@ -327,7 +381,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
 			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Star]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 26.f, 0.f)[Star]   // 和神谕入口拉开（巡检 F4：挤在一起看不出是两个钮）
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 26.f, 0.f)[Oracle]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Uses]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26.f, 0.f, 0.f, 0.f)   // 看地图时：回到临世
@@ -362,6 +416,12 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 12.f, 0.f)[Map]
 			+ SHorizontalBox::Slot().AutoWidth()[Edict]
 		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+		// 谕令单弹层开着时外壳的键位行收起：谕令单自己在压暗层之上画键位（巡检 F4：键位画在压暗层下面）
+		SNew(SBox).Visibility_Lambda([]() { return XWC3Edict::IsOverlayOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+		[
+		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
 			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() || (XWC3Docs::IsActive() && !bInHub) || XWC3Talk::OpenDialogue() != INDEX_NONE || XWC3Talk::CouncilOwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
@@ -396,6 +456,8 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		[
 			SNew(SBox).Visibility_Lambda([this]() { return IsHub() ? EVisibility::Visible : EVisibility::Collapsed; })
 			[Keys({ { FText::FromString(TEXT("Up / Down")), XWText::Get(TEXT("UI.Court.KeySelect")) }, { XWText::Get(TEXT("UI.Court.KeyEnterLeft")), XWText::Get(TEXT("UI.Court.KeyEnter")) } })]
+		]
+		]
 		];
 }
 

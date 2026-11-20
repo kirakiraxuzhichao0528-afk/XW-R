@@ -5,6 +5,7 @@
 #include "UI/C3/XWC3Person.h"
 
 #include "UI/C3/SXWLayerHost.h"
+#include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Fold.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -24,6 +25,7 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "Styling/CoreStyle.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -59,6 +61,7 @@
 #include "World/Sequence.h"
 #include "World/Serenity.h"
 #include "World/Tastes.h"
+#include "World/Ultimates.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
 #include "Framework/Application/SlateApplication.h"
@@ -292,6 +295,45 @@ namespace XWC3PersonImpl
 		}
 	}
 
+	/** 身份卡的头像（12-8 甲）：成年活人套三张预渲立绘之一（按序列与最好的擅长挑）；故人、孩子仍是剪影 */
+	TSharedRef<SWidget> Face96(const FXWWorld& Wd, const FWho& Who, const FString& Frame)
+	{
+		if (!Who.P || Who.bChild) { return Portrait(Frame, Who.Dead ? Dim : RankColor(Who.Rank), 96.f); }
+		const TCHAR* Art = TEXT("Warrior");
+		if (Who.bProtag) { Art = TEXT("Wizard"); }
+		else
+		{
+			EGearClass Best = EGearClass::Melee;
+			EAptitudeGrade BestG = EAptitudeGrade::Num;
+			for (int32 C = 0; C < (int32)EGearClass::Num; ++C)
+			{
+				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, (EGearClass)C);
+				if (G < BestG) { BestG = G; Best = (EGearClass)C; }
+			}
+			if (Best == EGearClass::Focus) { Art = TEXT("Wizard"); }
+			else if (Who.Rank == ESequenceRank::Priest || Who.Rank == ESequenceRank::Bishop) { Art = TEXT("Cleric"); }
+		}
+		// 立绘是全身像：取上部头肩一块（样张 object-position 50% 12%）
+		static TMap<FString, TSharedRef<FSlateBrush>> Crops;
+		const FString Key(Art);
+		const TSharedRef<FSlateBrush>* Found = Crops.Find(Key);
+		if (!Found)
+		{
+			const FSlateBrush* Src = Image(TEXT("portrait/") + Key);
+			if (!Src) { return Portrait(Frame, RankColor(Who.Rank), 96.f); }
+			TSharedRef<FSlateBrush> NewBrush = MakeShared<FSlateBrush>(*Src);
+			NewBrush->SetUVRegion(FBox2f(FVector2f(0.15f, 0.06f), FVector2f(0.85f, 0.50f)));
+			Found = &Crops.Add(Key, NewBrush);
+		}
+		const FSlateBrush* Crop = &Found->Get();
+		return SNew(SBox).WidthOverride(96.f).HeightOverride(96.f)
+		[
+			SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("frame/") + Frame))]
+			+ SOverlay::Slot().Padding(96.f * 0.12f)[SNew(SImage).Image(Crop)]
+		];
+	}
+
 	TSharedRef<SWidget> IdentityCard(const FXWWorld& Wd, const FWho& Who)
 	{
 		const FString Frame = Who.Dead ? TEXT("pframedim") : Who.bProtag ? TEXT("pframebig") : TEXT("pframe");
@@ -299,11 +341,14 @@ namespace XWC3PersonImpl
 		// 序列 · 途径
 		const FString Path = Who.P ? PathwayName(Wd, Who.H) : FString();
 		TArray<FText> L1 = { RankName(Who.Rank) };
-		if (!Path.IsEmpty()) { L1.Add(Fmt(TEXT("UI.Person.Pathway"), TEXT("Path"), S(Path))); }
-		Lines->AddSlot().AutoHeight()[Txt(Join(L1), ESize::M, RankColor(Who.Rank))];
+		if (Who.bProtag) { L1.Add(T(TEXT("UI.Person.YogAvatar"))); }   // 样张第十一屏：准神 · 犹格的化身 / 君王（终身）
+		else if (!Path.IsEmpty()) { L1.Add(Fmt(TEXT("UI.Person.Pathway"), TEXT("Path"), S(Path))); }
+		// 字长的允许折行（巡检 G-11：「准神 · 犹格 · 索托斯途径」被裁）
+		Lines->AddSlot().AutoHeight()[Label(Join(L1), Sans(ESize::M), RankColor(Who.Rank), true)];
 		if (Who.P)
 		{
-			Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Txt(Join({ Who.bProtag ? T(TEXT("UI.Person.Ageless")) : Fmt(TEXT("UI.Person.AgeN"), TEXT("N"), XWText::Int(Who.P->Age)), S(GetGenderName(Who.P->Gender)) }), ESize::S, Dim)];
+			if (Who.bProtag) { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Label(T(TEXT("UI.Person.KingForLife")), Sans(ESize::S), Dim, true)]; }
+			else { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Label(Join({ Fmt(TEXT("UI.Person.AgeN"), TEXT("N"), XWText::Int(Who.P->Age)), S(GetGenderName(Who.P->Gender)) }), Sans(ESize::S), Dim, true)]; }
 			// 国 · 所在
 			const FCityHandle In = Wd.GetCities().GetCityOf(Who.H);
 			TSharedRef<SHorizontalBox> L3 = SNew(SHorizontalBox)
@@ -350,7 +395,7 @@ namespace XWC3PersonImpl
 				XWC3Person::ShowMenu(H, E.GetScreenSpacePosition());
 				return FReply::Handled();
 			})
-			[Portrait(Frame, Who.Dead ? Dim : RankColor(Who.Rank), 96.f)];
+			[Face96(Wd, Who, Frame)];
 		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(12.f, 10.f))
 			[
 				SNew(SHorizontalBox)
@@ -370,7 +415,7 @@ namespace XWC3PersonImpl
 		TArray<XWPersonaTags::FDisplayedTag> Tags;
 		if (Who.P) { XWPersonaTags::GetDisplayed(Wd, Who.H, Who.bRevealed || Who.bProtag, Tags); }
 		if (Tags.Num() == 0) { return Txt(T(TEXT("UI.Person.Empty")), ESize::S, Dim); }
-		TSharedRef<SWrapBox> Box = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(6.0, 8.0));
+		TSharedRef<SWrapBox> Box = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(2.0, 8.0));
 		for (const XWPersonaTags::FDisplayedTag& G : Tags)
 		{
 			const FPersonaTagDef* Def = XWPersonaTags::Find(G.Id);
@@ -384,17 +429,29 @@ namespace XWC3PersonImpl
 			Lines.Add(Fmt(TEXT("UI.Person.TagSourceLine"), TEXT("X"), KeyOr(TEXT("UI.Person.TagSource.") + KindId, TEXT("UI.Person.TagSource.Acquired"))));
 			const FString FlavorKey = TEXT("PersonaTags.") + G.Id.ToString() + TEXT(".Flavor");
 			const FText Title = Fmt(TEXT("UI.Person.TagTitle"), TEXT("Name"), S(G.Name), TEXT("Kind"), KeyOr(TEXT("UI.Person.TagKind.") + KindId, TEXT("UI.Person.TagKind.Acquired")));
-			TSharedRef<SWidget> Cell = SNew(SBox).WidthOverride(54.f)
+			// 格宽 64、名字可折两行居中；角标是贴在圆章右上的小圆（样张 .tg .kd；巡检 G-11）
+			static const FSlateRoundedBoxBrush KdBrush(Ink, 7.5f, Dim, 1.f);
+			FSlateFontInfo KdFont = Sans(ESize::XS);
+			KdFont.Size = 10.f;
+			TSharedRef<SWidget> Cell = SNew(SBox).WidthOverride(64.f)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 					[
-						SNew(SOverlay)
-						+ SOverlay::Slot()[SNew(SBox).WidthOverride(38.f).HeightOverride(38.f)[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(Col))]]
-						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(S(G.Name.Left(1)), Kai(ESize::M, true), Col)]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, -6.f, -8.f, 0.f)[Label(Corner, Sans(ESize::XS), Dim)]
+						SNew(SBox).WidthOverride(40.f).HeightOverride(40.f)
+						[
+							SNew(SOverlay)
+							+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(Col))]
+							+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(S(G.Name.Left(1)), Kai(ESize::M, true), Col)]
+							+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, -3.f, -5.f, 0.f)
+							[
+								SNew(SBox).WidthOverride(15.f).HeightOverride(15.f)
+								[SNew(SBorder).BorderImage(&KdBrush).Padding(0.f).HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(Corner, KdFont, Dim)]]
+							]
+						]
 					]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(S(G.Name), Sans(ESize::XS), XWTheme::Text)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)
+					[SNew(STextBlock).Text(S(G.Name)).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(XWTheme::Text)).WrapTextAt(62.f).Justification(ETextJustify::Center)]
 				];
 			Box->AddSlot()[TipLines(Cell, Title, Lines, XWText::Has(*FlavorKey) ? XWText::Get(*FlavorKey) : FText::GetEmpty())];
 		}
@@ -483,6 +540,10 @@ namespace XWC3PersonImpl
 		{
 			V->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SideBlock(T(TEXT("UI.Person.Offices")), Offices(Wd, Who), JumpLink(T(TEXT("UI.Person.ToCourt")), nullptr))];
 		}
+		else if (Who.bProtag)   // 主角的官与爵：君王 · 不老（样张第十一屏、R24）
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SideBlock(T(TEXT("UI.Person.Offices")), Txt(T(TEXT("UI.Person.ProtagOffice"))), JumpLink(T(TEXT("UI.Person.ToCourt")), nullptr))];
+		}
 		if (!Who.Dead)
 		{
 			V->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SideBlock(T(TEXT("UI.Person.ThisYear")), ThisYear(Wd, Who), JumpLink(T(TEXT("UI.Person.ToErrands")), nullptr))];
@@ -561,9 +622,10 @@ namespace XWC3PersonImpl
 		}
 		const FText Concl = Who.bChild
 			? Fmt(TEXT("UI.Person.AttrsChild"), TEXT("N"), XWText::Int(FMath::Max(0, XWLifeStage::GetAdultAge() - P.Age)))
+			: Hi == Lo ? T(TEXT("UI.Person.AttrsEven"))   // 四维一样高时不写「长于某，短于某」
 			: Fmt(TEXT("UI.Person.AttrsConcl"), TEXT("Hi"), S(GetAttributeName((EAttribute)Hi)), TEXT("Lo"), S(GetAttributeName((EAttribute)Lo)));
-		return SNew(SConclusionFold).Title(T(bProtagForm ? TEXT("UI.Person.AttrsProtag") : TEXT("UI.Person.Attrs"))).Conclusion(Concl)
-			.Summary(Join({ TypeLine, BestApt })).OpenFlag(Flag(St, TEXT("Attrs"), true))[V];
+		return SNew(SConclusionFold).Icon(TEXT("icon/ic-person")).Title(T(bProtagForm ? TEXT("UI.Person.AttrsProtag") : TEXT("UI.Person.Attrs"))).Conclusion(Concl)
+			.Summary(Join({ TypeLine, BestApt })).OpenFlag(Flag(St, TEXT("Attrs"), !bProtagForm))[V];   // 主角第一次只展开「神性与权能」
 	}
 
 	/** R9 晋升：下一阶要查的一项一行（满足打勾、不满足写「需要：……」），不写门槛与算式 */
@@ -618,7 +680,7 @@ namespace XWC3PersonImpl
 		}
 		if (Next == ESequenceRank::Num) { V->AddSlot().AutoHeight()[Txt(T(TEXT("UI.Person.PromotionNone")), ESize::M, Dim)]; }
 		const FText Concl = Missing.Num() == 0 && Next != ESequenceRank::Num ? T(TEXT("UI.Person.PromotionReady")) : Missing.Num() > 0 ? Fmt(TEXT("UI.Person.PromotionNeed"), TEXT("X"), Join(Missing, *XWText::Str(TEXT("Common.ListSep")))) : FText::GetEmpty();
-		return SNew(SConclusionFold).Title(Title).Conclusion(Concl).OpenFlag(Flag(St, TEXT("Promotion"), false))
+		return SNew(SConclusionFold).Icon(TEXT("alert/promote")).Title(Title).Conclusion(Concl).OpenFlag(Flag(St, TEXT("Promotion"), false))
 			.Jump(JumpLink(T(TEXT("UI.Person.ToStars")), []() { XWC3Court::OpenStarChart(); }))[V];
 	}
 
@@ -660,7 +722,7 @@ namespace XWC3PersonImpl
 			V->AddSlot().AutoHeight()[Txt(Fmt(TEXT("UI.Person.Mutation"), TEXT("X"), KeyOr(TEXT("Mutations.") + P.Mutation.ToString() + TEXT(".Name"), TEXT("UI.Person.Unknown"))))];
 		}
 		const FText Concl = Empty > 0 ? Fmt(TEXT("UI.Person.SkillsEmpty"), TEXT("N"), XWText::Int(Empty)) : T(TEXT("UI.Person.SkillsFull"));
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Gear"))).Conclusion(Concl).Summary(Join(GearNames)).OpenFlag(Flag(St, TEXT("Gear"), false))[V];
+		return SNew(SConclusionFold).Icon(TEXT("city/line-Smithing")).Title(T(TEXT("UI.Person.Gear"))).Conclusion(Concl).Summary(Join(GearNames)).OpenFlag(Flag(St, TEXT("Gear"), false))[V];
 	}
 
 	/** R11 身体 */
@@ -674,30 +736,85 @@ namespace XWC3PersonImpl
 		const FText Lost = P.LifespanLost > 0.f ? Fmt(TEXT("UI.Person.LifeLost"), TEXT("N"), XWText::Int(FMath::RoundToInt(P.LifespanLost))) : T(TEXT("UI.Person.LifeNotLost"));
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Txt(Join({ Wound, Age, Lost }))];
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Body"))).Conclusion(Join({ Wound, Age })).Summary(Lost).OpenFlag(Flag(St, TEXT("Body"), false))[V];
+		return SNew(SConclusionFold).Icon(TEXT("icon/ic-shield")).Title(T(TEXT("UI.Person.Body"))).Conclusion(Join({ Wound, Age })).Summary(Lost).OpenFlag(Flag(St, TEXT("Body"), false))[V];
 	}
 
-	/** R13 主角的「神性与权能」 */
+	/** R13 主角的「神性与权能」（样张第十一屏 .chk）：国库一行；三种权能与术式一行一个，左边状态小图、右边说明；末行犹格的不满 +「神谕 ›」 */
 	TSharedRef<SWidget> PowersBlock(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
 	{
 		TArray<TPair<FName, float>> By;
 		const float Div = XWHoldings::Get(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity);
 		const float Year = XWHoldings::GetYearFlow(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity, Wd.GetCurrentTurn(), By);
+		// 名词只出一次：虚线套在「神性（国库）」上（巡检：原来写成「神性 神性（国库）300」）
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Row({ TermKey(TEXT("Divinity")), Txt(Fmt(TEXT("UI.Person.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(Div)), TEXT("Y"), XWText::Signed(Year)), ESize::M, GodLight) })];
-		for (EYogAbility A : { EYogAbility::Omniscience, EYogAbility::Omnipresence, EYogAbility::AllGates })
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Term(T(TEXT("UI.Person.TreasuryLabel")), T(TEXT("UI.Person.Term.Treasury.Tip")))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(XWText::Int(FMath::RoundToInt(Div)), Sans(ESize::L, true), GodLight)]
+				+ SHorizontalBox::Slot().FillWidth(1.f)[SNullWidget::NullWidget]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Fmt(TEXT("UI.Person.ThisYearFlow"), TEXT("Y"), XWText::Signed(Year)), ESize::S, Dim)]
+			];
+		auto Chk = [&V](ECheck K, const FText& Name, const FText& Note, bool bNoteBad)
 		{
-			const bool bOk = XWYogAbilities::IsUnlocked(Wd, A);
-			const FText Name = S(GetYogAbilityName(A));
-			const FText Note = bOk ? T(TEXT("UI.Person.PowerReady")) : KeyOr(FString(TEXT("UI.Person.PowerNeed.")) + GetYogAbilityId(A), TEXT("UI.Person.PowerLocked"));
-			V->AddSlot().AutoHeight().Padding(0.f, 3.f)[Row({ Txt(Name, ESize::M, bOk ? GodLight : Dim), Txt(Note, ESize::S, bOk ? Dim : Bad) }, 14.f)];
+			V->AddSlot().AutoHeight()
+			[
+				SNew(SBox).MinDesiredHeight(34.f).VAlign(VAlign_Center)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[CheckMark(K, 20.f)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Name, ESize::M, K == ECheck::Ok ? GodLight : XWTheme::Text)]
+					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[Label(Note, Sans(ESize::S), bNoteBad ? Bad : Dim, true)]
+				]
+			];
+			V->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]];
+		};
+		// 无所不知：看地方不花，一年一处（同权能栏）
+		{
+			const bool bOk = XWYogAbilities::IsUnlocked(Wd, EYogAbility::Omniscience);
+			const bool bSeen = Wd.YogAbilities.PresenceTile != INDEX_NONE;
+			Chk(bOk ? ECheck::Ok : ECheck::No, S(GetYogAbilityName(EYogAbility::Omniscience)),
+				bOk ? XWText::Get(bSeen ? TEXT("UI.Menu.SeenThisYear") : TEXT("UI.Powers.PlaceFree")) : T(TEXT("UI.Person.PowerLocked")), !bOk);
 		}
-		if (Who.P->bSkillsSealed) { V->AddSlot().AutoHeight().Padding(0.f, 4.f)[Txt(T(TEXT("UI.Person.SealedProtag")), ESize::M, Bad)]; }
+		// 无处不在：本年首次免费 / 神性 N
+		{
+			const bool bOk = XWYogAbilities::IsUnlocked(Wd, EYogAbility::Omnipresence);
+			const float Cost = XWYogAbilities::GetCost(Wd, EYogAbility::Omnipresence);
+			Chk(bOk ? ECheck::Ok : ECheck::No, S(GetYogAbilityName(EYogAbility::Omnipresence)),
+				!bOk ? T(TEXT("UI.Person.PowerLocked")) : Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), !bOk);
+		}
+		// 万门归一：禁制、国库（同权能栏的写法）
+		FText GatesNote;
+		bool bGatesOk = false;
+		{
+			const FUltimateDef* U = XWUltimates::FindForPath(Wd.GetPathwayOf(Who.H));
+			const EUltimateResult R = XWUltimates::CheckReady(Wd, Who.H);
+			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
+			const FText CostLine = Fmt(TEXT("UI.Person.PowerCost"), TEXT("N"), XWText::Int(UCost));
+			bGatesOk = R == EUltimateResult::Ok;
+			GatesNote = bGatesOk ? CostLine
+				: R == EUltimateResult::Sealed ? Join({ XWText::Get(TEXT("UI.Powers.NeedUnsealed")), CostLine })
+				: R == EUltimateResult::NoDivinity ? Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
+				: KeyOr(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R)), TEXT("UI.Person.PowerLocked"));
+			Chk(bGatesOk ? ECheck::Ok : ECheck::No, S(GetYogAbilityName(EYogAbility::AllGates)), GatesNote, !bGatesOk);
+		}
+		// 术式：被封写原因
+		Chk(Who.P->bSkillsSealed ? ECheck::No : ECheck::Ok, T(TEXT("UI.Person.Skills")), Who.P->bSkillsSealed ? T(TEXT("UI.Person.SealedNote")) : FText::GetEmpty(), Who.P->bSkillsSealed);
 		const float Dis = XWOracles::GetDispleasure(Wd), Full = FMath::Max(1.f, XWOracles::GetDispleasureFull());
 		const FText DisWord = T(Dis < Full * 0.25f ? TEXT("UI.Person.Displeasure0") : Dis < Full * 0.5f ? TEXT("UI.Person.Displeasure1") : Dis < Full * 0.75f ? TEXT("UI.Person.Displeasure2") : TEXT("UI.Person.Displeasure3"));
-		V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Row({ Txt(T(TEXT("UI.Person.Displeasure")), ESize::M, Dim), Txt(DisWord, ESize::M, Dis >= Full * 0.5f ? Bad : Cream) })];
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Powers"))).Conclusion(Fmt(TEXT("UI.Person.TreasuryShort"), TEXT("N"), XWText::Int(FMath::RoundToInt(Div))))
-			.Summary(Join({ T(TEXT("UI.Person.Displeasure")), DisWord })).OpenFlag(Flag(St, TEXT("Powers"), true))[V];
+		V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(T(TEXT("UI.Person.Displeasure")), ESize::M, Dim)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Txt(DisWord, ESize::M, Dis >= Full * 0.5f ? Bad : Cream, true)]
+			+ SHorizontalBox::Slot().FillWidth(1.f)[SNullWidget::NullWidget]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[JumpLink(T(TEXT("UI.Person.ToOracle")), []() { XWC3Oracle::ShowOverlay(); })]
+		];
+		TArray<FText> Sum;
+		if (!bGatesOk) { Sum.Add(Join({ S(GetYogAbilityName(EYogAbility::AllGates)), GatesNote }, TEXT(" "))); }
+		Sum.Add(Join({ T(TEXT("UI.Person.Displeasure")), DisWord }, TEXT(" ")));
+		return SNew(SConclusionFold).Icon(TEXT("city/y-div")).Title(T(TEXT("UI.Person.Powers"))).Conclusion(Fmt(TEXT("UI.Person.TreasuryShort"), TEXT("N"), XWText::Int(FMath::RoundToInt(Div))))
+			.Summary(Join(Sum)).OpenFlag(Flag(St, TEXT("Powers"), true))[V];
 	}
 
 	TSharedRef<SWidget> TalentPage(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
@@ -756,7 +873,7 @@ namespace XWC3PersonImpl
 					})
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Txt(T(TEXT("UI.Person.ListenCost")), ESize::S, Dim)];
-			return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Voice"))).Conclusion(T(TEXT("UI.Person.NotHeard"))).OpenFlag(Flag(St, TEXT("Voice"), true))[Body];
+			return SNew(SConclusionFold).Icon(TEXT("menu/listen")).Title(T(TEXT("UI.Person.Voice"))).Conclusion(T(TEXT("UI.Person.NotHeard"))).OpenFlag(Flag(St, TEXT("Voice"), true))[Body];
 		}
 		FInnerView View;
 		XWYogAbilities::GetInnerView(Wd, Who.H, View);
@@ -785,7 +902,7 @@ namespace XWC3PersonImpl
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(X.bDanger ? RedDark : XWTheme::Panel2).Padding(FMargin(10.f, 6.f))[H]
 			];
 		}
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Voice"))).Conclusion(Concl).bDanger(bDanger)
+		return SNew(SConclusionFold).Icon(TEXT("menu/listen")).Title(T(TEXT("UI.Person.Voice"))).Conclusion(Concl).bDanger(bDanger)
 			.Summary(Join({ T(TEXT("UI.Person.Heard")), Fmt(TEXT("UI.Person.SecretsN"), TEXT("N"), XWText::Int(Secrets.Num())) }))
 			.OpenFlag(Flag(St, TEXT("Voice"), true))[V];
 	}
@@ -821,7 +938,7 @@ namespace XWC3PersonImpl
 			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Row({ Txt(T(TEXT("UI.Person.Faith")), ESize::M, Dim), Txt(GodName(Who.P->MainGod), ESize::M, GodLight), Txt(Degree(Faith)) })];
 		}
 		const FText Concl = Fmt(TEXT("UI.Person.RegardConcl"), TEXT("A"), T(Fear > Respect ? TEXT("UI.Person.FearMore") : TEXT("UI.Person.RespectMore")), TEXT("W"), WillWord);
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Regard"))).Conclusion(Concl).bDanger(Hate >= 50.f)
+		return SNew(SConclusionFold).Icon(TEXT("icon/ic-crown")).Title(T(TEXT("UI.Person.Regard"))).Conclusion(Concl).bDanger(Hate >= 50.f)
 			.Summary(Fmt(TEXT("UI.Person.RegardSum"), TEXT("R"), XWText::Int(FMath::RoundToInt(Respect)), TEXT("F"), XWText::Int(FMath::RoundToInt(Fear)), TEXT("H"), XWText::Int(FMath::RoundToInt(Hate)), TEXT("G"), XWText::Int(FMath::RoundToInt(Grace))))
 			.OpenFlag(Flag(St, TEXT("Regard"), false))[V];
 	}
@@ -940,9 +1057,10 @@ namespace XWC3PersonImpl
 		if (Shown == 0 && RestN == 0) { V->AddSlot().AutoHeight()[Txt(T(TEXT("UI.Person.Empty")), ESize::M, Dim)]; }
 		FText Concl;
 		if (Foes.Num() > 0) { Concl = Fmt(TEXT("UI.Person.WorstFoe"), TEXT("Name"), DisplayName(Wd, Foes[0].Tie->Target.AsPerson())); }
-		return SNew(SConclusionFold).Title(T(Who.Dead ? TEXT("UI.Person.TiesDead") : TEXT("UI.Person.Ties"))).Conclusion(Concl).bDanger(Foes.Num() > 0)
-			.Summary(Fmt(TEXT("UI.Person.TiesSum"), TEXT("F"), XWText::Int(Foes.Num()), TEXT("C"), XWText::Int(Friends.Num()), TEXT("R"), XWText::Int(RestN)))
-			.OpenFlag(Flag(St, TEXT("Ties"), false))[V];
+		return SNew(SConclusionFold).Icon(TEXT("alert/faction")).Title(T(Who.Dead ? TEXT("UI.Person.TiesDead") : TEXT("UI.Person.Ties"))).Conclusion(Concl).bDanger(Foes.Num() > 0)
+			.Summary(Foes.Num() + Friends.Num() + RestN == 0 ? T(TEXT("UI.Person.Empty"))   // 人数全 0 写「没有记录」（R17）
+				: Fmt(TEXT("UI.Person.TiesSum"), TEXT("F"), XWText::Int(Foes.Num()), TEXT("C"), XWText::Int(Friends.Num()), TEXT("R"), XWText::Int(RestN)))
+			.OpenFlag(Flag(St, TEXT("Ties"), Who.bProtag))[V];   // 主角人心页没有心声块：默认展开第一块
 	}
 
 	/** R18 家人：一行摘要 +「族谱 ›」 */
@@ -978,7 +1096,7 @@ namespace XWC3PersonImpl
 		if (Sp.IsSet()) { LinkRow(TEXT("UI.Person.Spouse"), { Sp }); }
 		LinkRow(TEXT("UI.Person.Children"), Kids);
 		if (V->NumSlots() == 0) { V->AddSlot().AutoHeight()[Txt(T(TEXT("UI.Person.Empty")), ESize::M, Dim)]; }
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Family"))).Summary(Join(Parts)).OpenFlag(Flag(St, TEXT("Family"), false))
+		return SNew(SConclusionFold).Icon(TEXT("city/i-pop")).Title(T(TEXT("UI.Person.Family"))).Summary(Join(Parts)).OpenFlag(Flag(St, TEXT("Family"), false))
 			.Jump(JumpLink(T(TEXT("UI.Person.ToFamily")), [H]() { XWC3Person::OpenFamily(H); }))[V];
 	}
 
@@ -1037,7 +1155,7 @@ namespace XWC3PersonImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f)[Moods]
 			+ SVerticalBox::Slot().AutoHeight()[Row({ Pair(TEXT("UI.Person.Aim"), { Aim }), Pair(TEXT("UI.Person.Want"), Want), Pair(TEXT("UI.Person.Likes"), Likes), Pair(TEXT("UI.Person.Hates"), Hates) }, 22.f)];
 		const FText Concl = Strong >= 25.f ? Join({ KindName(StrongKind), Degree(Strong) }, TEXT("")) : T(TEXT("UI.Person.MoodCalm"));
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Mood"))).Conclusion(Concl)
+		return SNew(SConclusionFold).Icon(TEXT("city/i-mood")).Title(T(TEXT("UI.Person.Mood"))).Conclusion(Concl)
 			.Summary(Join({ Fmt(TEXT("UI.Person.MoraleIs"), TEXT("X"), MoraleWord), Aim })).OpenFlag(Flag(St, TEXT("Mood"), false))[V];
 	}
 
@@ -1060,7 +1178,7 @@ namespace XWC3PersonImpl
 			V->AddSlot().AutoHeight().Padding(12.f, 1.f)[Label(Items[I].Value, Kai(ESize::M), XWTheme::Text, true, 820.f)];
 		}
 		if (Items.Num() == 0) { V->AddSlot().AutoHeight()[Txt(T(TEXT("UI.Person.Empty")), ESize::M, Dim)]; }
-		return SNew(SConclusionFold).Title(T(TEXT("UI.Person.Life"))).Conclusion(Fmt(TEXT("UI.Person.LifeN"), TEXT("N"), XWText::Int(Items.Num())))
+		return SNew(SConclusionFold).Icon(TEXT("nav/chronicle")).Title(T(TEXT("UI.Person.Life"))).Conclusion(Fmt(TEXT("UI.Person.LifeN"), TEXT("N"), XWText::Int(Items.Num())))
 			.Summary(Items.Num() > 0 ? Items[0].Value : FText::GetEmpty()).OpenFlag(Flag(St, TEXT("Life"), false))[V];
 	}
 
@@ -1108,21 +1226,36 @@ namespace XWC3PersonImpl
 			P.Ribbon = Who.Dead ? EPaneRibbon::Dead : Who.bProtag ? EPaneRibbon::God : EPaneRibbon::Red;
 			P.Sub = Flavor(*Wd, Who);
 			// 页头读数
+			// 读数格：圆章图标 + 名词虚线（悬停出说明；巡检 G-7）
+			auto Read = [](const TCHAR* Icon, const TCHAR* LabelKey, const FText& Value, const TCHAR* TipKey, const FLinearColor& Col = FLinearColor(0.f, 0.f, 0.f, 0.f))
+			{
+				FIconCell C;
+				C.Icon = Icon;
+				C.Label = T(LabelKey);
+				C.Value = Value;
+				C.ValueColor = Col;
+				if (TipKey)
+				{
+					const FText Word = C.Label, Explain = T(TipKey);
+					C.Tip = [Word, Explain](int32) { FTipContent Tc; Tc.Title = Word; Tc.Rows.Add(Label(Explain, Sans(ESize::M), XWTheme::Text, true, 300.f)); return Tc; };
+				}
+				return IconCell(C);
+			};
 			if (Who.Dead)
 			{
-				P.Reads.Add(Cell(T(TEXT("UI.Person.Lifespan")), XWText::Int(FMath::Max(0, Who.Dead->DiedTurn - Who.Dead->BornTurn)), FText::GetEmpty()));
-				P.Reads.Add(Cell(T(TEXT("UI.Person.Died")), Fmt(TEXT("UI.Person.YearN"), TEXT("N"), XWText::Int(XWCourtDay::GetCalendarOfTurn(*Wd, Who.Dead->DiedTurn).Year)), FText::GetEmpty()));
-				P.Reads.Add(Cell(T(TEXT("UI.Person.Cause")), KeyOr(TEXT("UI.Person.Cause.") + Who.Dead->Cause.ToString(), TEXT("UI.Person.Cause.Other")), FText::GetEmpty()));
+				P.Reads.Add(Read(TEXT("icon/ic-grave"), TEXT("UI.Person.Lifespan"), XWText::Int(FMath::Max(0, Who.Dead->DiedTurn - Who.Dead->BornTurn)), nullptr));
+				P.Reads.Add(Read(TEXT("nav/chronicle"), TEXT("UI.Person.Died"), Fmt(TEXT("UI.Person.YearN"), TEXT("N"), XWText::Int(XWCourtDay::GetCalendarOfTurn(*Wd, Who.Dead->DiedTurn).Year)), nullptr));
+				P.Reads.Add(Read(TEXT("icon/ic-grave"), TEXT("UI.Person.Cause"), KeyOr(TEXT("UI.Person.Cause.") + Who.Dead->Cause.ToString(), TEXT("UI.Person.Cause.Other")), nullptr));
 			}
 			else
 			{
-				P.Reads.Add(Cell(T(TEXT("UI.Person.Rank")), RankName(Who.Rank), FText::GetEmpty(), false, Who.Rank >= ESequenceRank::Angel));
-				if (Who.bProtag) { P.Reads.Add(Cell(T(TEXT("UI.Person.Age")), T(TEXT("UI.Person.Ageless")), FText::GetEmpty())); }
-				else if (Who.bForeign) { P.Reads.Add(Cell(T(TEXT("UI.Person.Civ")), CivName(Who.Civ), FText::GetEmpty())); }
+				P.Reads.Add(Read(TEXT("alert/promote"), TEXT("UI.Person.Rank"), RankName(Who.Rank), TEXT("UI.Person.Term.Rank.Tip"), Who.Rank >= ESequenceRank::Angel ? GodLight : FLinearColor(0.f, 0.f, 0.f, 0.f)));
+				if (Who.bProtag) { P.Reads.Add(Read(TEXT("icon/ic-person"), TEXT("UI.Person.Age"), T(TEXT("UI.Person.Ageless")), TEXT("UI.Person.Term.Age.Tip"))); }
+				else if (Who.bForeign) { P.Reads.Add(Read(TEXT("nav/diplomacy"), TEXT("UI.Person.Civ"), CivName(Who.Civ), TEXT("UI.Person.Term.Civ.Tip"))); }
 				else
 				{
-					if (!Who.bChild) { P.Reads.Add(Cell(T(TEXT("UI.Person.GradeLabel")), Grade(*Wd, Person), FText::GetEmpty())); }
-					P.Reads.Add(Cell(T(TEXT("UI.Person.Age")), XWText::Int(Who.P->Age), FText::GetEmpty()));
+					if (!Who.bChild) { P.Reads.Add(Read(TEXT("icon/ic-crown"), TEXT("UI.Person.GradeLabel"), Grade(*Wd, Person), TEXT("UI.Person.Term.Grade.Tip"))); }
+					P.Reads.Add(Read(TEXT("icon/ic-person"), TEXT("UI.Person.Age"), XWText::Int(Who.P->Age), TEXT("UI.Person.Term.Age.Tip")));
 				}
 			}
 			// 页签：才干（主角是「神性与权能」）· 人心；12 岁以前人心锁着
@@ -1135,6 +1268,7 @@ namespace XWC3PersonImpl
 				bDot = Sec.Num() > 0 && Sec[0].bDanger;
 			}
 			P.TabDots = { false, bDot };
+			P.TabIcons = { FString(Who.bProtag ? TEXT("city/y-div") : TEXT("icon/ic-person")), FString(TEXT("city/i-mood")) };
 			P.TabLocked = { FText::GetEmpty(), Who.bChild ? T(TEXT("UI.Person.HeartLocked")) : FText::GetEmpty() };
 			if (Who.bChild) { St.Tab = 0; }
 			const FPersonHandle H = Person;
@@ -1143,16 +1277,12 @@ namespace XWC3PersonImpl
 			P.OnTab = [Self](int32 I) { if (TSharedPtr<SPersonPage> Pg = Self.Pin()) { Pg->SetTab(I); } };
 			P.OnClose = FSimpleDelegate::CreateLambda([]() { if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->Pop(SXWLayerHost::ELayer::Panel); } });
 			const TSharedRef<SWidget> Page = St.Tab == 0 ? TalentPage(*Wd, Who, St) : HeartPage(*Wd, Who, St);
-			P.Body = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().FillHeight(1.f)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[SideColumn(*Wd, Who)]
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(16.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Page]]
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
-				[Keys({ { T(TEXT("UI.Person.KeyLeft")), T(TEXT("UI.Person.KeyFold")) }, { T(TEXT("UI.Person.KeyLeft")), T(TEXT("UI.Person.KeyName")) },
-					{ T(TEXT("UI.Person.KeyRight")), T(TEXT("UI.Person.KeyMenu")) }, { T(TEXT("UI.Person.KeyHover")), T(TEXT("UI.Person.KeyHoverWhat")) }, { T(TEXT("UI.Person.KeyEsc")), T(TEXT("UI.Person.KeyClose")) } })];
+			P.Body = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[SideColumn(*Wd, Who)]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(16.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Page]];
+			// 键位行在框外左下（只读面板框统一）
+			P.KeyRow = { { T(TEXT("UI.Person.KeyLeft")), T(TEXT("UI.Person.KeyFold")) }, { T(TEXT("UI.Person.KeyLeft")), T(TEXT("UI.Person.KeyName")) },
+				{ T(TEXT("UI.Person.KeyRight")), T(TEXT("UI.Person.KeyMenu")) }, { T(TEXT("UI.Person.KeyHover")), T(TEXT("UI.Person.KeyHoverWhat")) }, { T(TEXT("UI.Person.KeyEsc")), T(TEXT("UI.Person.KeyClose")) } };
 			(void)H;
 			Root->SetContent(ReadPane(P));
 		}

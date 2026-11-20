@@ -67,3 +67,6 @@ UI.Ending.NZuo,{N} 座
 UI.Ending.KeyLeft,左键标题
 UI.Ending.KeyFold,展开 / 收起
 UI.Ending.KeyBack,回到结局横幅
+# 巡检 F4：样张 15 的第三钮
+UI.Ending.Replay,重看结局
+UI.Ending.ReplayWhy,需要：这一局有结局剧情

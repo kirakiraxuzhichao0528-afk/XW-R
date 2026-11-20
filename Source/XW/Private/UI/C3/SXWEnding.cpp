@@ -14,6 +14,7 @@
 #include "Entity/PersonTypes.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Story/StoryEngine.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -77,20 +78,26 @@ namespace XWC3EndingImpl
 			]);
 	}
 
+	/** 读数胶囊（样张 15 .pill）：圆角暗底、细框，字加粗 */
 	TSharedRef<SWidget> Capsule(const FText& Txt)
 	{
-		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Panel2).Padding(FMargin(16.f, 6.f))[Label(Txt, Sans(ESize::M), Cream)];
+		static const FSlateRoundedBoxBrush PillBrush(FLinearColor::FromSRGBColor(FColor(10, 8, 11, 217)), 18.f, Line, 1.f);
+		return SNew(SBorder).BorderImage(&PillBrush).Padding(FMargin(16.f, 6.f))[Label(Txt, Sans(ESize::L, true), Cream)];
 	}
 
+	/** 底部一排钮（样张 15 .bar）：同尺寸、按竖直中线对齐、钮间 16；本朝史页的三钮收窄成一排（巡检 F4） */
 	TSharedRef<SWidget> Buttons(bool bBanner)
 	{
-		TSharedRef<SWrapBox> Row = SNew(SWrapBox).PreferredSize(bBanner ? 1200.f : 500.f).InnerSlotPadding(FVector2D(14.f, 10.f));
-		if (bBanner) { Row->AddSlot()[SNew(SButtonC3).Kind(EButton::Main).Width(200.f).Text(T(TEXT("UI.Ending.History"))).OnClicked(FSimpleDelegate::CreateLambda([]() { History() = true; Refresh(); }))]; }
-		Row->AddSlot()[SNew(SButtonC3).Kind(EButton::Second).Width(200.f).Text(T(TEXT("UI.Ending.StayOnMap"))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Ending::Close))];
-		Row->AddSlot()[SNew(SButtonC3).Kind(EButton::Second).Width(200.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled((bool)XWC3Shell::GetHost().Load).Why(T(TEXT("UI.Ending.NoHost")))
-			.OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenSaves(false); }))];
-		Row->AddSlot()[SNew(SButtonC3).Kind(EButton::Second).Width(200.f).Text(T(TEXT("UI.Ending.ToFront"))).bEnabled((bool)XWC3Shell::GetHost().ToFront).Why(T(TEXT("UI.Ending.NoHost")))
-			.OnClicked(FSimpleDelegate::CreateStatic(&ConfirmToFront))];
+		const float BW = bBanner ? 200.f : 132.f;   // 本朝史页右栏放得下三钮
+		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+		auto Add = [&Row](const TSharedRef<SWidget>& B) { const float LeftGap = Row->NumSlots() > 0 ? 16.f : 0.f; Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(LeftGap, 0.f, 0.f, 0.f)[B]; };
+		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Main).Width(BW).Text(T(TEXT("UI.Ending.History"))).OnClicked(FSimpleDelegate::CreateLambda([]() { History() = true; Refresh(); }))); }
+		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.StayOnMap"))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Ending::Close)));
+		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.Replay"))).bEnabled(false).Why(T(TEXT("UI.Ending.ReplayWhy")))); }   // 样张 15 第三钮；结局剧情没开，先灰着
+		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Shell.Load"))).bEnabled((bool)XWC3Shell::GetHost().Load).Why(T(TEXT("UI.Ending.NoHost")))
+			.OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenSaves(false); })));
+		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.ToFront"))).bEnabled((bool)XWC3Shell::GetHost().ToFront).Why(T(TEXT("UI.Ending.NoHost")))
+			.OnClicked(FSimpleDelegate::CreateStatic(&ConfirmToFront)));
 		return Row;
 	}
 
@@ -98,14 +105,23 @@ namespace XWC3EndingImpl
 	{
 		const FString Id = EndingId(W);
 		const XWCourtDay::FCalendar Cal = XWCourtDay::GetCalendarOfTurn(W, W.GetCurrentTurn());
+		// 样张 15 第一屏：中央门与眼的徽记（借 deco/emblem_open），大字楷体 84、字距 26、墨影（样张的神紫光晕 Slate 文字画不出，没做；巡检 F4）
+		FSlateFontInfo KindFont = Sans(ESize::XL);
+		KindFont.LetterSpacing = 555;
+		FSlateFontInfo BigFont = Kai(ESize::H1, true);
+		BigFont.Size = 84;
+		BigFont.LetterSpacing = 310;
 		return SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(FLinearColor(0.02f, 0.015f, 0.025f, 0.78f)))]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 96.f, 0.f, 0.f))
+			[SNew(SBox).RenderOpacity(0.45f).Visibility(EVisibility::HitTestInvisible)[Picture(TEXT("deco/emblem_open"), 600.f)]]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 250.f, 0.f, 0.f))
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Ending.Kind")), Sans(ESize::L), Dim)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f)[Label(XWText::Get(*(TEXT("UI.Ending.Title.") + Id)), Kai(ESize::H1, true), Cream)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 20.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::L), GodLight)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Ending.Kind")), KindFont, Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)
+				[SNew(STextBlock).Text(XWText::Get(*(TEXT("UI.Ending.Title.") + Id))).Font(BigFont).ColorAndOpacity(FSlateColor(Cream)).ShadowOffset(FVector2D(0.0, 6.0)).ShadowColorAndOpacity(Ink)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 22.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::XL), God)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
 					SNew(SHorizontalBox)
@@ -156,8 +172,11 @@ namespace XWC3EndingImpl
 			const FText Name = Era == 0 ? T(TEXT("UI.Ending.Founding")) : FText::FromString(GetEraName((EEra)Era));
 			Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 			[
-				SNew(SFold).Title(FText::Format(FText::FromString(TEXT("{0}  {1}")), Range, Name))
-				.Summary(Label(XWTheme::Fmt(TEXT("UI.Ending.Events"), TEXT("N"), XWText::Int(N)), Sans(ESize::S), Dim)).bOpen(Era == NowEra)[Table]
+				// 组标题只写时代名；年份范围小号金字、件数暗字放右边（样张 15 .yr；SFold 标题整串一种字距，巡检 F5）
+				SNew(SFold).Title(Name)
+				.Summary(SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Label(Range, Sans(ESize::S), Gold)]
+					+ SHorizontalBox::Slot().AutoWidth()[Label(XWTheme::Fmt(TEXT("UI.Ending.Events"), TEXT("N"), XWText::Int(N)), Sans(ESize::S), Dim)]).bOpen(Era == NowEra)[Table]
 			];
 		}
 		// 终局一行（Reign.End / Reign.Death，同 BuildReignHistory 的键）
@@ -169,12 +188,14 @@ namespace XWC3EndingImpl
 		EndText.ReplaceInline(TEXT("{Hero}"), Hero ? *Hero->Name : TEXT(""));
 		EndText.ReplaceInline(TEXT("{Year}"), *FString::FromInt(YearOf(W, W.GetCurrentTurn())));
 		EndText.ReplaceInline(TEXT("{Count}"), *FString::FromInt(XWOuterGods::CountAwakeOnEarth(W)));
-		Box->AddSlot().AutoHeight().Padding(0.f, 6.f)
+		// 终局自成一组（与各时代组同一种块头与缩进；巡检 F4：原来是组外的孤儿行）
+		Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(100.f)[Label(XWTheme::Fmt(TEXT("UI.Ending.Year"), TEXT("N"), XWText::Int(YearOf(W, W.GetCurrentTurn()))), Sans(ESize::M), Gold)]]
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(110.f)[Label(T(TEXT("UI.Ending.Final")), Sans(ESize::S), Dim)]]
-			+ SHorizontalBox::Slot().FillWidth(1.f)[Label(FText::FromString(EndText), Sans(ESize::M), Cream, true, 600.f)]
+			SNew(SFold).Title(T(TEXT("UI.Ending.Final")))
+			.Summary(Label(XWTheme::Fmt(TEXT("UI.Ending.Year"), TEXT("N"), XWText::Int(YearOf(W, W.GetCurrentTurn()))), Sans(ESize::S), Gold)).bOpen(true)
+			[
+				SNew(SBox).Padding(FMargin(0.f, 4.f))[Label(FText::FromString(EndText), Sans(ESize::M), Cream, true, 600.f)]
+			]
 		];
 		return SNew(SBox).WidthOverride(900.f).HeightOverride(760.f)
 			[SNew(SPanelC3).Title(T(TEXT("UI.Ending.History"))).bDash(true).Padding(FMargin(30.f, 40.f, 30.f, 20.f))[SNew(SScrollBox) + SScrollBox::Slot()[Box]]];
@@ -217,11 +238,17 @@ namespace XWC3EndingImpl
 			+ SVerticalBox::Slot().AutoHeight()[Group(T(TEXT("UI.Ending.GroupWar")), XWTheme::Fmt(TEXT("UI.Ending.WarSum"), TEXT("Wars"), Int(S.GodWars), TEXT("Fell"), Int(S.CivsFell)), false,
 				{ { T(TEXT("UI.Ending.GodWars")), XWTheme::Fmt(TEXT("UI.Ending.NChang"), TEXT("N"), Int(S.GodWars)) }, { T(TEXT("UI.Ending.CivsFell")), XWTheme::Fmt(TEXT("UI.Ending.NCi"), TEXT("N"), Int(S.CivsFell)) } })]
 			+ SVerticalBox::Slot().AutoHeight()[Group(T(TEXT("UI.Ending.GroupOurs")), XWTheme::Fmt(TEXT("UI.Ending.OursSum"), TEXT("Cities"), Int(S.OurCities), TEXT("People"), Int(S.OurPeople)), false,
-				{ { T(TEXT("UI.Ending.Cities")), XWTheme::Fmt(TEXT("UI.Ending.NZuo"), TEXT("N"), Int(S.OurCities)) }, { T(TEXT("UI.Ending.PeopleNow")), Int(S.OurPeople) } })]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)[Buttons(false)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Keys({ { T(TEXT("UI.Ending.KeyLeft")), T(TEXT("UI.Ending.KeyFold")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Ending.KeyBack")) } })];
+				{ { T(TEXT("UI.Ending.Cities")), XWTheme::Fmt(TEXT("UI.Ending.NZuo"), TEXT("N"), Int(S.OurCities)) }, { T(TEXT("UI.Ending.PeopleNow")), Int(S.OurPeople) } })];
+		// 三钮一排固定在右栏底部（样张 15 第二屏）；键位行挪到屏幕左下（见 SEnding::Rebuild；巡检 F4）
 		return SNew(SBox).WidthOverride(560.f).HeightOverride(760.f)
-			[SNew(SPanelC3).Title(T(TEXT("UI.Ending.World"))).Padding(FMargin(24.f, 40.f, 24.f, 20.f))[SNew(SScrollBox) + SScrollBox::Slot()[Box]]];
+			[
+				SNew(SPanelC3).Title(T(TEXT("UI.Ending.World"))).Padding(FMargin(24.f, 40.f, 24.f, 30.f))
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Box]]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Buttons(false)]
+				]
+			];
 	}
 
 	class SEnding : public SCompoundWidget
@@ -252,7 +279,9 @@ namespace XWC3EndingImpl
 			Root->SetContent(SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(FLinearColor(0.02f, 0.015f, 0.025f, 0.85f)))]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(50.f, 70.f, 0.f, 0.f))[HistoryPanel(*W, Civ)]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(990.f, 70.f, 0.f, 0.f))[WorldPanel(*W, Civ)]);
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(990.f, 70.f, 0.f, 0.f))[WorldPanel(*W, Civ)]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 14.f))
+				[Keys({ { T(TEXT("UI.Ending.KeyLeft")), T(TEXT("UI.Ending.KeyFold")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Ending.KeyBack")) } })]);
 		}
 	private:
 		TSharedPtr<SBox> Root;

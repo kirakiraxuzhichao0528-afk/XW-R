@@ -259,6 +259,10 @@ UI.Court.BannerHandled,処理済みの祈願 {N} / {Total}
 UI.Court.BannerEdicts,発布した勅令 {N}
 UI.Court.BannerSummons,謁見済み {N}
 UI.Court.BannerOracle,神託 {State}
+UI.Court.BannerHandledL,処理済みの祈願
+UI.Court.BannerEdictsL,発布した勅令
+UI.Court.BannerSummonsL,謁見済み
+UI.Court.BannerOracleL,神託
 UI.Court.CloseBanner,バナーを閉じる
 # C3 第 1 步：第一次临世的教学（台词占位，循环做完后和剧情一起写，C4）
 UI.Tutorial.Who,ヨグ＝ソトース
@@ -460,6 +464,8 @@ UI.Talk.Picked,{N} / {Max}
 UI.Talk.UsesSummon,謁見を1回消費（残り{N}）
 UI.Talk.NoLimit,回数無制限
 UI.Talk.NextStep,次へ：議題を選ぶ
+UI.Talk.TrayLabel,選択中
+UI.Talk.GroupEmpty,なし
 UI.Talk.Lineup,謁見の人選
 UI.Talk.NoTopic,議題なし
 UI.Talk.NoTopicSub,協議のみ、裁決はしない
@@ -484,6 +490,10 @@ UI.Edict.ReasonCouncil,事由：評議会の裁決
 UI.Edict.ReasonOracle,事由：神託
 UI.Edict.Left,残り{N}件
 UI.Edict.Sub,第{N}回臨世 · 我が神の御意
+UI.Edict.KeyIssue,発布
+UI.Edict.KeyEdit,左クリック
+UI.Edict.KeyEditDo,欄を直す
+UI.Edict.KeyEsc,前の手順へ
 UI.Edict.Step1,1 部門を選ぶ
 UI.Edict.Step2,2 種類を選ぶ
 UI.Edict.Step3,3 対象と担当者

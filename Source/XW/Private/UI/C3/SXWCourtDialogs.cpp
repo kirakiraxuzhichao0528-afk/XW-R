@@ -15,6 +15,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "World/Commands.h"
@@ -56,6 +57,132 @@ namespace XWC3DialogsImpl
 			+ SOverlay::Slot().Padding(Size * 0.27f)[SNew(SImage).Image(XWTheme::Image(Icon)).ColorAndOpacity(FSlateColor(Tint))]
 		];
 	}
+
+	/**
+	 * 进入临世提醒的背景件（样张 01 的 .rays 与 .ring）：卡后一圈紫色放射光（每 15° 一道 4° 宽、alpha .10，由中心向外渐隐）
+	 * 和一圈符文环（r 430 实线、r 405 虚线、八个方位各一个小符号，整体透明度 .35）。巡检 F4：游戏里卡后只有压暗的地图
+	 */
+	class SEntryHalo : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SEntryHalo) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1600.0, 900.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			const float K = S.Y / 900.f;
+			const FVector2f C = S * 0.5f;
+			// 放射光：径向分 14 圈，内圈（r < 165）满 .10，到 r 551 渐隐到 0
+			const int32 Rings = 14;
+			for (int32 W = 0; W < 24; ++W)
+			{
+				const float A0 = FMath::DegreesToRadians(W * 15.f), A1 = FMath::DegreesToRadians(W * 15.f + 4.f);
+				const FVector2f D0(FMath::Cos(A0), FMath::Sin(A0)), D1(FMath::Cos(A1), FMath::Sin(A1));
+				for (int32 R = 0; R < Rings; ++R)
+				{
+					const float R0 = 551.f * R / Rings, R1 = 551.f * (R + 1) / Rings;
+					const float Mid = (R0 + R1) * 0.5f;
+					const float Alpha = 0.10f * FMath::Clamp(1.f - (Mid - 165.f) / (551.f - 165.f), 0.f, 1.f);
+					if (Alpha <= 0.f) { continue; }
+					XWC3::PaintPolygon(Out, Layer, Geo, { C + D0 * R0 * K, C + D0 * R1 * K, C + D1 * R1 * K, C + D1 * R0 * K }, XWTheme::God.CopyWithNewOpacity(Alpha));
+				}
+			}
+			// 符文环
+			const FLinearColor RingC = XWTheme::God.CopyWithNewOpacity(0.35f);
+			TArray<FVector2f> Circle;
+			for (int32 I = 0; I <= 128; ++I) { const float A = I * UE_TWO_PI / 128.f; Circle.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 430.f * K); }
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Circle, ESlateDrawEffect::None, RingC, true, 2.f);
+			for (int32 I = 0; I < 108; ++I)   // 虚线圈：短段 3、空 12
+			{
+				const float A = I * UE_TWO_PI / 108.f;
+				const float B = A + 3.f / 405.f;
+				TArray<FVector2f> Dash = { C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 405.f * K, C + FVector2f(FMath::Cos(B), FMath::Sin(B)) * 405.f * K };
+				FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Dash, ESlateDrawEffect::None, RingC, true, 1.f);
+			}
+			for (int32 I = 0; I < 8; ++I)   // 八个方位的小符号（字体里没有卢恩字母，用两三笔画出来）
+			{
+				const float A = I * UE_TWO_PI / 8.f - UE_HALF_PI;
+				const FVector2f P = C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 418.f * K;
+				const float H = 9.f * K;
+				TArray<FVector2f> Stem = { P + FVector2f(0.f, -H), P + FVector2f(0.f, H) };
+				TArray<FVector2f> Arm = (I % 2 == 0)
+					? TArray<FVector2f>{ P + FVector2f(0.f, -H), P + FVector2f(H * 0.7f, -H * 0.3f), P + FVector2f(0.f, H * 0.2f) }
+					: TArray<FVector2f>{ P + FVector2f(-H * 0.6f, -H * 0.5f), P + FVector2f(0.f, 0.f), P + FVector2f(H * 0.6f, -H * 0.5f) };
+				FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Stem, ESlateDrawEffect::None, RingC, true, 1.6f);
+				FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Arm, ESlateDrawEffect::None, RingC, true, 1.6f);
+			}
+			return Layer;
+		}
+	};
+
+	/** 标题两侧的卷草（样张 01 .flour：80 × 22，一道线收成小卷、尾端小三角、外端红点）；bRight = 右边那一个（镜像） */
+	class SFlourish : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SFlourish) : _bRight(false) {}
+			SLATE_ARGUMENT(bool, bRight)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { bRight = A._bRight; }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(80.0, 22.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			auto P = [this](float X, float Y) { return FVector2f(bRight ? 80.f - X : X, Y); };
+			const FPaintGeometry G = Geo.ToPaintGeometry();
+			TArray<FVector2f> Line0 = { P(78.f, 11.f), P(26.f, 11.f) };
+			FSlateDrawElement::MakeLines(Out, Layer, G, Line0, ESlateDrawEffect::None, XWTheme::Dim, true, 1.6f);
+			FSlateDrawElement::MakeCubicBezierSpline(Out, Layer, G, P(26.f, 11.f), P(17.f, 11.f), P(14.f, 2.f), P(22.f, 2.f), 1.6f, ESlateDrawEffect::None, XWTheme::Dim);
+			FSlateDrawElement::MakeCubicBezierSpline(Out, Layer, G, P(22.f, 2.f), P(30.f, 2.f), P(29.f, 11.f), P(21.f, 11.f), 1.6f, ESlateDrawEffect::None, XWTheme::Dim);
+			TArray<FVector2f> Tri = { P(14.f, 11.f), P(8.f, 6.f), P(8.f, 16.f), P(14.f, 11.f) };
+			FSlateDrawElement::MakeLines(Out, Layer, G, Tri, ESlateDrawEffect::None, XWTheme::Dim, true, 1.6f);
+			TArray<FVector2f> Dot;
+			for (int32 I = 0; I < 12; ++I) { const float A = I * UE_TWO_PI / 12.f; Dot.Add(P(6.f, 11.f) + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 2.5f); }
+			XWC3::PaintPolygon(Out, Layer, Geo, Dot, XWTheme::RedDeep);
+			return Layer;
+		}
+	private:
+		bool bRight = false;
+	};
+
+	/** 标题下的分隔（样张 01 .divider：360 × 18，两段线、正中红菱、两侧金点） */
+	class SEntryDivider : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SEntryDivider) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(360.0, 18.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FLinearColor L = FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a));
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(10.f, 8.25f), FVector2f(140.f, 1.5f), L);
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(210.f, 8.25f), FVector2f(140.f, 1.5f), L);
+			XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(180.f, 1.f), FVector2f(188.f, 9.f), FVector2f(180.f, 17.f), FVector2f(172.f, 9.f) }, XWTheme::RedDeep);
+			for (const float X : { 160.f, 200.f })
+			{
+				TArray<FVector2f> Dot;
+				for (int32 I = 0; I < 12; ++I) { const float A = I * UE_TWO_PI / 12.f; Dot.Add(FVector2f(X, 9.f) + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 2.5f); }
+				XWC3::PaintPolygon(Out, Layer, Geo, Dot, XWTheme::Gold);
+			}
+			return Layer;
+		}
+	};
+
+	/** 读数之间的小菱形（样张 01 .sep：10 × 10、#5b4a3a） */
+	class SSepDiamond : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SSepDiamond) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(10.0, 10.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(5.f, 0.f), FVector2f(10.f, 5.f), FVector2f(5.f, 10.f), FVector2f(0.f, 5.f) }, FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a)));
+			return Layer;
+		}
+	};
 
 	/** 结束临世：散朝（指令 EndCourt），收起确认与外壳，出年份横幅 */
 	void DoEnd()
@@ -145,18 +272,26 @@ namespace XWC3CourtDialogs
 			SNew(SPanelC3).bDash(true).Padding(FMargin(40.f, 86.f, 40.f, 30.f))
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Court.CourtNo"), TEXT("N"), XWText::Int(No)), TitleF, Cream)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 22.f, 0.f, 26.f)[SNew(SBox).WidthOverride(340.f).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a))))]]
-				+ SVerticalBox::Slot().AutoHeight()
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)   // 标题两侧卷草带红点（样张 01，巡检 F4）
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("menu/listen"), Red), Card ? XWText::Get(bDone ? TEXT("UI.Court.Done") : TEXT("UI.Court.NotDone")) : FText::FromString(TEXT("-")), bDone ? Gold : Bad, XWText::Get(TEXT("UI.Court.LastOracle")))]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("icon/g-docs"), Cream), XWText::Int(Book.Num()), Cream, XWText::Get(TEXT("UI.Court.Petitions")))]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[Reading(Medallion(TEXT("seal/wax"), FLinearColor::White), XWText::Int(Urgent), Urgent > 0 ? Bad : Cream, XWText::Get(TEXT("UI.Court.Urgent")))]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[SNew(SFlourish)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Court.CourtNo"), TEXT("N"), XWText::Int(No)), TitleF, Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SFlourish).bRight(true)]
+				]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 18.f, 0.f, 22.f)[SNew(SEntryDivider)]   // 菱形分隔：两段线、正中红菱、两侧金点
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(130.f)[Reading(Medallion(TEXT("menu/listen"), Red), Card ? XWText::Get(bDone ? TEXT("UI.Court.Done") : TEXT("UI.Court.NotDone")) : FText::FromString(TEXT("-")), bDone ? Gold : Bad, XWText::Get(TEXT("UI.Court.LastOracle")))]]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(12.f, 30.f, 12.f, 0.f)[SNew(SSepDiamond)]
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(130.f)[Reading(Medallion(TEXT("icon/g-docs"), Cream), XWText::Int(Book.Num()), Cream, XWText::Get(TEXT("UI.Court.Petitions")))]]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(12.f, 30.f, 12.f, 0.f)[SNew(SSepDiamond)]
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(130.f)[Reading(Medallion(TEXT("seal/wax"), FLinearColor::White), XWText::Int(Urgent), Urgent > 0 ? Bad : Cream, XWText::Get(TEXT("UI.Court.Urgent")))]]
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f, 0.f, 0.f)
 				[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Enter"))).OnClicked(FSimpleDelegate::CreateLambda(Enter))]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 22.f, 0.f, 0.f)   // 拉开：红缎带的折尾往下伸约 10，原来 6 的间隔让两钮挤成一团（巡检 F4）
 				[SNew(SButtonC3).Kind(EButton::FoldDark).Text(XWText::Get(TEXT("UI.Court.MapFirst"))).OnClicked(FSimpleDelegate::CreateLambda(Later))]
 			]
 		];
@@ -165,6 +300,7 @@ namespace XWC3CourtDialogs
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Dark)]
+				+ SOverlay::Slot()[SNew(SEntryHalo).Visibility(EVisibility::HitTestInvisible)]   // 卡后一圈放射光与符文环
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[
 					SNew(SOverlay)
@@ -287,15 +423,19 @@ namespace XWC3CourtDialogs
 		const FOracleCard* Card = XWOracles::GetCurrentCard(*W);
 		const bool bDone = Card && Card->Status == EOracleCardStatus::Done;
 
-		auto Read = [](const FString& Icon, const FText& InText)
+		// 读数格（样张 09 .chip）：名字是正文色，数字金色粗体（巡检 F5：原来整句白色正体）
+		auto Read = [](const FString& Icon, const FText& Name, const FText& Value, const FText& Tail, const FLinearColor& ValueC)
 		{
+			FSlateFontInfo VF = Sans(ESize::H3, true);
 			return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Ink).Padding(1.5f)
 			[
-				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(XWTheme::Panel).Padding(FMargin(12.f, 8.f, 18.f, 8.f))
+				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0e, 0x0a, 0x11)).CopyWithNewOpacity(0.92f)).Padding(FMargin(10.f, 6.f, 20.f, 6.f))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Medallion(Icon, Gold, 34.f)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(InText, Sans(ESize::L), Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Medallion(Icon, Gold, 38.f)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(Name, Sans(ESize::L), XWTheme::Text)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Value, VF, ValueC)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f, 0.f, 0.f)[Label(Tail, Sans(ESize::L), XWTheme::Text)]
 				]
 			];
 		};
@@ -308,7 +448,7 @@ namespace XWC3CourtDialogs
 			SNew(SBannerHost)
 			[
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::Transparent)]   // 左键哪里都关
+				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.35f))]   // 左键哪里都关；压一层薄暗（样张 09 rgba(8,5,10,.35)），横幅下的亮地块、城名牌不再抢字
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 0.f, 120.f))
 				[
 					SNew(SVerticalBox)
@@ -320,14 +460,18 @@ namespace XWC3CourtDialogs
 							[Label(XWTheme::Fmt(TEXT("UI.Court.YearN"), TEXT("N"), XWText::Int(Year)), BigF, Cream)]
 						]
 					]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)[Label(XWText::Get(TEXT("UI.Court.CourtOver")), SubF, Dim)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)   // 副标题：正文色、垫半透明暗底（巡检 F5：灰字压在亮地块上看不清）
+					[
+						SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.7f)).Padding(FMargin(22.f, 4.f))
+						[Label(XWText::Get(TEXT("UI.Court.CourtOver")), SubF, XWTheme::Text)]
+					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-docs"), XWTheme::Fmt(TEXT("UI.Court.BannerHandled"), TEXT("N"), XWText::Int(Handled), TEXT("Total"), XWText::Int(Total)))]
-						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-secret"), XWTheme::Fmt(TEXT("UI.Court.BannerEdicts"), TEXT("N"), XWText::Int(W->Court.EdictsUsed)))]
-						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-summon"), XWTheme::Fmt(TEXT("UI.Court.BannerSummons"), TEXT("N"), XWText::Int(W->Court.SummonsUsed)))]
-						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("menu/listen"), XWTheme::Fmt(TEXT("UI.Court.BannerOracle"), TEXT("State"), XWText::Get(bDone ? TEXT("UI.Court.Done") : TEXT("UI.Court.OracleActive"))))]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-docs"), XWText::Get(TEXT("UI.Court.BannerHandledL")), XWText::Int(Handled), FText::FromString(FString(TEXT("/ ")) + XWText::Int(Total).ToString()), Gold)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-secret"), XWText::Get(TEXT("UI.Court.BannerEdictsL")), XWText::Int(W->Court.EdictsUsed), FText::GetEmpty(), Gold)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("icon/g-summon"), XWText::Get(TEXT("UI.Court.BannerSummonsL")), XWText::Int(W->Court.SummonsUsed), FText::GetEmpty(), Gold)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Read(TEXT("menu/listen"), XWText::Get(TEXT("UI.Court.BannerOracleL")), XWText::Get(bDone ? TEXT("UI.Court.Done") : TEXT("UI.Court.OracleActive")), FText::GetEmpty(), bDone ? Gold : Dim)]
 					]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 18.f))

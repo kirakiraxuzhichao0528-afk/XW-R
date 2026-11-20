@@ -68,3 +68,8 @@ UI.AllGates.Why.Sealed,需要：禁制解开
 UI.AllGates.Why.NoDivinity,需要：国库神性足够
 UI.AllGates.Why.BadTile,第一片不对
 UI.AllGates.Why.BadTarget,第二片不对
+# 巡检 F4：模式条的步名（序号另画圆）、选片中权能栏的小字
+UI.AllGates.StepName1,选第一片
+UI.AllGates.StepName2,选第二片
+UI.AllGates.StepName3,确认发动
+UI.Powers.Picking,选片中

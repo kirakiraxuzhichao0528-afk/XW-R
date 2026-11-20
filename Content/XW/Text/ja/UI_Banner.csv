@@ -39,3 +39,4 @@ UI.Events.Row.Where,行き先
 UI.Events.ToBlueprints,自国の設計図 · 研究後に使用可
 UI.Events.ToStore,{City}の蔵に収納
 UI.Events.Row.Explorer,探索者
+UI.Era.Flavor.Ancient,世界にはまだ名がなく、人は足もとばかり見ていた。（仮）

@@ -12,12 +12,15 @@
 
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "World/Cases.h"
 #include "World/CourtDay.h"
@@ -54,20 +57,22 @@ namespace XWC3YearImpl
 	FText Signed(float V)
 	{
 		const int32 N = FMath::RoundToInt(V);
-		return FText::FromString(N > 0 ? FString::Printf(TEXT("+%d"), N) : N < 0 ? FString::Printf(TEXT("−%d"), -N) : FString(TEXT("0")));
+		return FText::FromString(N > 0 ? FString::Printf(TEXT("+%d"), N) : N < 0 ? FString::Printf(TEXT("−%d"), -N) : FString(TEXT("±0")));   // 与顶栏同写法（巡检 F5）
 	}
 
-	/** 下一次临世：从现在往后找第一个临世年；就是这一年写「即将开始」（8-1 甲） */
+	/**
+	 * 下一次临世（8-1 甲）：这一回合该开、还没开的临世写「即将开始」；否则和顶栏同一算法往后找第一个临世回合，
+	 * 写「N 年后」（下一年就开写「本年结束后」）——年报与顶栏两处对得上（巡检 F5：原来从本回合算起，开过的那次也算成「即将开始」）
+	 */
 	FText NextCourt(const FXWWorld& W)
 	{
+		if (XWC3Court::IsCourtDue()) { return XWText::Get(TEXT("UI.YearReport.NextNow")); }
 		const int32 Now = W.GetCurrentTurn();
-		const int32 NowYear = XWCourtDay::GetCalendarOfTurn(W, Now).Year;
-		for (int32 T = Now; T < Now + 200; ++T)
+		for (int32 T = Now + 1; T < Now + 200; ++T)
 		{
-			const XWCourtDay::FCalendar C = XWCourtDay::GetCalendarOfTurn(W, T);
-			if (!C.bCourtBefore) { continue; }
-			const int32 N = C.Year - NowYear;
-			return N <= 0 ? XWText::Get(TEXT("UI.YearReport.NextNow")) : XWTheme::Fmt(TEXT("UI.YearReport.NextIn"), TEXT("N"), XWText::Int(N));
+			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtBefore) { continue; }
+			const int32 N = T - Now - 1;
+			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.YearReport.NextIn"), TEXT("N"), XWText::Int(N));
 		}
 		return XWText::Get(TEXT("UI.YearReport.OracleNone"));
 	}
@@ -80,31 +85,26 @@ namespace XWC3YearImpl
 		return FText::Format(FText::FromString(TEXT("{0} · {1}")), XWText::Get(*(TEXT("OracleArcana.") + C->Arcana.ToString() + TEXT(".Name"))), XWText::Get(St));
 	}
 
-	/** 一个读数：名在上、值在下；Tip 非空就悬停出拆分 */
+	/**
+	 * 一个读数（样张 11 .rd）：一行「图标 · 名 …… 值」，值靠右、按涨跌上色；Tip 非空时名字画名词虚线、悬停出拆分（巡检 F5）。
+	 * 图标一律同一亮度的线条图（原来神谕用的 oracle/g-eye 是暗红小眼，深底上看不见）
+	 */
 	TSharedRef<SWidget> Readout(const FString& Icon, const FText& Name, const FText& Value, const FLinearColor& Col, XWC3::FTipFactory Tip)
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
-		// 样张 11 .rd：深底框、名字暗、值亮（11-20 试玩：原来用纸面墨色，深底上几乎看不见）
-		TSharedRef<SWidget> W = SNew(SBox).WidthOverride(240.f).Padding(FMargin(4.f, 4.f))
+		TSharedRef<SWidget> NameW = Tip ? StaticCastSharedRef<SWidget>(SNew(STerm).Text(Name).Tip(Tip).Font(Sans(ESize::M)).Color(Dim)) : Label(Name, Sans(ESize::M), Dim);
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
 			[
-				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2c, 0x24, 0x30))).Padding(1.5f)
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(10.f, 6.f))
 				[
-				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0b, 0x09, 0x0c))).Padding(FMargin(10.f, 6.f))
-				[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
-				[SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(Dim))]]
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(Name, Sans(ESize::XS), Dim)]
-					+ SVerticalBox::Slot().AutoHeight()[Label(Value, Kai(ESize::L, true), Col)]
-				]
-				]
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+					[SNew(SBox).WidthOverride(20.f).HeightOverride(20.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(XWTheme::Text))]]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[NameW]
+					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(Value, Sans(ESize::L, true), Col)]
 				]
 			];
-		return Tip ? WithTip(W, Tip) : W;
 	}
 
 	/** 神性、金币一年的净变化与悬停（按来源列正负，8-4 甲：看的那一年） */
@@ -128,7 +128,9 @@ namespace XWC3YearImpl
 			}
 			return C;
 		};
-		return Readout(Icon, Name, Signed(Net), Net > 0.f ? Up : Net < 0.f ? Bad : Cream, Tip);
+		const int32 N = FMath::RoundToInt(Net);
+		const FLinearColor Col = N < 0 ? Bad : Yield == EYieldType::Divinity ? GodLight : N > 0 ? Up : Cream;   // 神性紫、涨绿跌红（样张 11 .rd b.god / .up）
+		return Readout(Icon, Name, Signed(Net), Col, Tip);
 	}
 
 	/** 一般奏报的一本（只读小卡）：呈报人与他的话 */
@@ -148,9 +150,9 @@ namespace XWC3YearImpl
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
 				Scroll(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who), Sans(ESize::S), WoodText)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(XWMemorials::RenderSaid(*W, *M)), Sans(ESize::L), WoodDark, true, 520.f)]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 14.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::PaperLine).Width(120.f).Text(XWText::Get(TEXT("UI.YearReport.Close"))).OnClicked(FSimpleDelegate::CreateLambda(Close))], 600.f)
+					+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who), Sans(ESize::S), Dim)]   // 纸已是深底：字用亮色（原木色墨字看不见）
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(XWMemorials::RenderSaid(*W, *M)), Sans(ESize::L), XWTheme::Text, true, 520.f)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 14.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.YearReport.Close"))).OnClicked(FSimpleDelegate::CreateLambda(Close))], 600.f)
 			]);
 	}
 
@@ -185,30 +187,142 @@ namespace XWC3YearImpl
 			const FCity* C = W && Copy.City.IsSet() ? W->GetCities().Find(Copy.City) : nullptr;
 			XWC3Court::FocusTile(Copy.Tile != INDEX_NONE ? Copy.Tile : C ? C->CenterTile : INDEX_NONE);   // 镜头移过去，年报留着
 		};
-		const FLinearColor TitleCol = L.bUrgent ? RedDeep : WoodDark;
+		const FLinearColor TitleCol = L.bUrgent ? Bad : Cream;   // 深底：亮字（原纸面墨色看不见）
 		TSharedRef<SWidget> Body = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 			.OnClicked_Lambda([Click]() { Click(); return FReply::Handled(); })
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(L.bUrgent ? FLinearColor(0.64f, 0.08f, 0.12f, 0.10f) : FLinearColor(0.f, 0.f, 0.f, 0.f)))]
-				+ SOverlay::Slot().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(L.bUrgent ? 3.f : 0.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(RedDeep))]]
+				+ SOverlay::Slot().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(L.bUrgent ? 3.f : 0.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
 				+ SOverlay::Slot().Padding(FMargin(10.f, 7.f))
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
-					[SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(L.bUrgent ? RedDeep : WoodText))]]
+					[SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(L.bUrgent ? Bad : XWTheme::Text))]]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(Title, Kai(ESize::L, true), TitleCol, true, 400.f)]
-						+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::S), WoodText, true, 400.f)]]
+						+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::S), Dim, true, 400.f)]]
 					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(Go, Sans(ESize::S, true), bGo ? WoodDark : WoodText)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(Go, Sans(ESize::S, true), bGo ? Gold : OffText)]
 				]
 			];
 		if (!bGo && !Why.IsEmpty()) { const FText W2 = Why; return WithTip(Body, [W2](int32) { FTipContent C; C.Title = W2; return C; }); }
 		return Body;
 	}
+
+	// ---------- 年报卷（样张 11 .rep / .rod / .tab；巡检 F5）----------
+
+	/** 一团实心圆（圆轴头、红点） */
+	void PaintDot(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col)
+	{
+		TArray<FVector2f> Pts;
+		for (int32 I = 0; I < 20; ++I) { const float A = 2.f * PI * I / 20.f; Pts.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
+		XWC3::PaintPolygon(Out, Layer, Geo, Pts, Col);
+	}
+
+	/** 木轴：圆角深色轴身（墨边）+ 两头圆形金轴头（径向渐变用三层圆近似）。整件高 30：轴身在下 24，轴头上探 6 */
+	class SRod : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SRod) : _Width(668.f) {}
+			SLATE_ARGUMENT(float, Width)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Wd = A._Width; }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(Wd, 30.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			using namespace XWTheme;
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			// 轴身：3 墨边 + 深底（样张 .rod：#2a2230 → #120d14）；原来用静态圆角画刷画出来是一条白杠（巡检 F4 落地时截图看到）
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(12.f, 6.f), FVector2f(S.X - 24.f, 24.f), FLinearColor::FromSRGBColor(FColor(0x0a, 0x07, 0x0b)));
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(15.f, 9.f), FVector2f(S.X - 30.f, 18.f), FLinearColor::FromSRGBColor(FColor(0x1e, 0x18, 0x22)));
+			XWC3::PaintRect(Out, Layer + 1, Geo, FVector2f(26.f, 10.f), FVector2f(S.X - 52.f, 2.f), FLinearColor::FromSRGBColor(FColor(0x2a, 0x22, 0x30)));   // 上沿一道亮边（渐变的意思）
+			for (const float X : { 14.f, S.X - 14.f })
+			{
+				const FVector2f C(X, 15.f);
+				PaintDot(Out, Layer + 2, Geo, C, 15.f, Ink);
+				PaintDot(Out, Layer + 3, Geo, C, 12.f, FLinearColor::FromSRGBColor(FColor(0x8a, 0x6a, 0x20)));
+				PaintDot(Out, Layer + 4, Geo, C + FVector2f(-1.5f, -1.5f), 8.f, Gold);
+				PaintDot(Out, Layer + 5, Geo, C + FVector2f(-3.f, -3.f), 3.5f, GoldLight);
+			}
+			return Layer + 5;
+		}
+	private:
+		float Wd = 668.f;
+	};
+
+	/** 卷面：深底 rgba(23,19,26,.96)、3 墨边 + 2 内线、下沉投影、内圈 9 的金虚线 */
+	class SRepPaper : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SRepPaper) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { ChildSlot[A._Content.Widget]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			using namespace XWTheme;
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(0.f, 14.f), S, FLinearColor(0.f, 0.f, 0.f, 0.55f));
+			XWC3::PaintRect(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(23, 19, 26, 245)));
+			XWC3::PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, Ink, 3.f, XWTheme::Line, 2.f);
+			XWC3::PaintDashedRect(Out, Layer + 1, Geo, FVector2f(9.f, 9.f), S - FVector2f(18.f, 18.f), GoldLine, 4.f);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+		}
+	};
+
+	/** 分页签（样张 11 .tab）：上图标（30 圆章）、下名；件数是右上角圆角小牌（紧急事项红）；选中上沿 3px 朱 */
+	class SRepTab : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SRepTab) : _bOn(false), _bUrgent(false), _Count(0) {}
+			SLATE_ARGUMENT(FString, Icon)
+			SLATE_ARGUMENT(FText, Name)
+			SLATE_ARGUMENT(bool, bOn)
+			SLATE_ARGUMENT(bool, bUrgent)
+			SLATE_ARGUMENT(int32, Count)
+			SLATE_EVENT(FSimpleDelegate, OnClicked)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A)
+		{
+			using namespace XWTheme;
+			bOn = A._bOn;
+			OnClicked = A._OnClicked;
+			const FLinearColor Ink0 = bOn ? Cream : Dim;
+			TSharedRef<SOverlay> O = SNew(SOverlay)
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f, 8.f, 0.f, 8.f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3::IconDisc(A._Icon, 30.f, Ink0, A._bUrgent ? TEXT("seal/medred") : TEXT("seal/medring"))]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)[XWC3::Label(A._Name, Sans(ESize::M), Ink0)]
+				];
+			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, 6.f, 8.f, 0.f)[XWC3::CountPill(XWText::Int(A._Count), A._bUrgent && A._Count > 0)];
+			ChildSlot[O];
+		}
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			using namespace XWTheme;
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, bOn ? RedTab : IsHovered() ? XWTheme::Panel2 : Ink2);
+			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Line2, 1.5f, FLinearColor::Transparent, 0.f, true);
+			if (bOn) { XWC3::PaintRect(Out, Layer + 1, Geo, FVector2f(1.5f, 1.5f), FVector2f(S.X - 3.f, 3.f), Red); }
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+		}
+		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
+		{
+			if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
+			OnClicked.ExecuteIfBound();
+			return FReply::Handled();
+		}
+		virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(EMouseCursor::Hand); }
+	private:
+		bool bOn = false;
+		FSimpleDelegate OnClicked;
+	};
+
+	const TCHAR* PageIcons[] = { TEXT("alert/exposed"), TEXT("icon/g-summon"), TEXT("menu/locate"), TEXT("icon/g-docs") };   // 与各页行的图标同一套
 
 	class SYearReport : public SCompoundWidget
 	{
@@ -218,11 +332,21 @@ namespace XWC3YearImpl
 		static TWeakPtr<SYearReport>& Live() { static TWeakPtr<SYearReport> V; return V; }
 		void Construct(const FArguments&)
 		{
+			using namespace XWC3;
 			ChildSlot
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor(0.f, 0.f, 0.f, 0.28f))).Visibility(EVisibility::HitTestInvisible)]   // 轻压暗，两侧露地图
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Body, SBox)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)   // 1600 x 900 设计框居中；卷顶 130、高 640（样张 11，上轴离顶栏留 40 以上）
+				[
+					SNew(SBox).WidthOverride(1600.f).HeightOverride(900.f)
+					[
+						SNew(SOverlay)
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 130.f - 14.f, 0.f, 0.f))[SAssignNew(Body, SBox)]
+						+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(12.f, 0.f, 0.f, 10.f))   // 键位行在屏幕左下（样张 .keys left 24 bottom 10）
+						[Keys({ { FText::FromString(TEXT("← →")), XWText::Get(TEXT("UI.YearReport.KeySwitchDo")) }, { XWText::Get(TEXT("UI.YearReport.KeyClick")), XWText::Get(TEXT("UI.YearReport.KeyClickDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.YearReport.Close")) } })]
+					]
+				]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 80.f, 22.f, 0.f))[SAssignNew(Rack, XWC3::SRack)]
 			];
 			Rebuild();
@@ -254,29 +378,31 @@ namespace XWC3YearImpl
 			int32 Counts[4] = { 0, 0, 0, 0 };
 			for (const FYearReportLine& L : Lines) { for (int32 P = 0; P < 4; ++P) { if (L.Column == Pages[P]) { ++Counts[P]; } } }
 
-			// 读数两行两列
+			// 读数两行两列（样张 11 .reads：grid 两列、gap 8）
+			const FText OracleTitle = XWText::Get(TEXT("UI.YearReport.Oracle"));
+			const FText OracleNow = OracleLine(*W);
+			FTipFactory OracleTip = [OracleTitle, OracleNow](int32) { FTipContent C; C.Title = OracleTitle; C.Rows.Add(Label(OracleNow, Sans(ESize::M), XWTheme::Text, true, 260.f)); return C; };
 			TSharedRef<SWidget> Reads = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), Cream, FTipFactory())]
-					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("oracle/g-eye"), XWText::Get(TEXT("UI.YearReport.Oracle")), OracleLine(*W), Cream, FTipFactory())]
+					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), Cream, FTipFactory())]
+					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[Readout(TEXT("menu/listen"), OracleTitle, OracleNow, Cream, OracleTip)]
 				]
-				+ SVerticalBox::Slot().AutoHeight()
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[FlowReadout(*W, EYieldType::Divinity, TEXT("oracle/g-div"), TEXT("UI.YearReport.Divinity"))]
-					+ SHorizontalBox::Slot().AutoWidth()[FlowReadout(*W, EYieldType::Gold, TEXT("alert/unpaid"), TEXT("UI.YearReport.Gold"))]
+					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[FlowReadout(*W, EYieldType::Divinity, TEXT("oracle/g-div"), TEXT("UI.YearReport.Divinity"))]
+					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[FlowReadout(*W, EYieldType::Gold, TEXT("alert/unpaid"), TEXT("UI.YearReport.Gold"))]
 				];
 
-			// 页签
+			// 页签：四格等分，图标在上、名在下，件数是右上角小牌（紧急事项红；巡检 F5，样张 11 .tab）
 			TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 			for (int32 P = 0; P < 4; ++P)
 			{
-				Tabs->AddSlot().AutoWidth().Padding(0.f, 0.f, 4.f, 0.f)
+				Tabs->AddSlot().FillWidth(1.f).Padding(P > 0 ? 6.f : 0.f, 0.f, 0.f, 0.f)
 				[
-					SNew(STab).Text(XWTheme::Fmt(TEXT("UI.YearReport.TabCount"), TEXT("Name"), XWText::Get(PageKeys[P]), TEXT("N"), XWText::Int(Counts[P])))
-					.bOn(P == Page()).bDot(P == 0 && Counts[0] > 0)
+					SNew(SRepTab).Icon(PageIcons[P]).Name(XWText::Get(PageKeys[P])).Count(Counts[P]).bUrgent(P == 0).bOn(P == Page())
 					.OnClicked(FSimpleDelegate::CreateLambda([P]() { Page() = P; Expanded() = false; Refresh(); }))
 				];
 			}
@@ -310,9 +436,9 @@ namespace XWC3YearImpl
 			if (Left > 0)
 			{
 				List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)
-				[SNew(SButtonC3).Kind(EButton::PaperLine).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.YearReport.More"), TEXT("N"), XWText::Int(Left))).OnClicked(FSimpleDelegate::CreateLambda([]() { Expanded() = true; Refresh(); }))];
+				[SNew(SButtonC3).Kind(EButton::Second).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.YearReport.More"), TEXT("N"), XWText::Int(Left))).OnClicked(FSimpleDelegate::CreateLambda([]() { Expanded() = true; Refresh(); }))];
 			}
-			if (Mine.Num() == 0 && Acc.Num() == 0) { List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f)[Label(XWText::Get(TEXT("UI.YearReport.Empty")), Sans(ESize::M), WoodText)]; }
+			if (Mine.Num() == 0 && Acc.Num() == 0) { List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f)[Label(XWText::Get(TEXT("UI.YearReport.Empty")), Sans(ESize::M), Dim)]; }
 
 			// 底行：这一年新开的突发 · 页码圆点 · 关闭
 			int32 NewSudden = 0;
@@ -336,23 +462,33 @@ namespace XWC3YearImpl
 			Rack->SetTokens(Tokens);   // 年里的祈愿栏：只放开着的突发（8-5 甲）
 			Rack->SetVisibility(Tokens.Num() > 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed);
 			TSharedRef<SHorizontalBox> Dots = SNew(SHorizontalBox);
-			for (int32 P = 0; P < 4; ++P) { Dots->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SBox).WidthOverride(8.f).HeightOverride(8.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(P == Page() ? RedDeep : WoodText))]]; }
+			for (int32 P = 0; P < 4; ++P) { Dots->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SBox).WidthOverride(8.f).HeightOverride(8.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(P == Page() ? Red : Line3))]]; }
 
+			auto HLine = [](float H, const FLinearColor& Col) { return SNew(SBox).HeightOverride(H)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))]; };
 			TSharedRef<SWidget> Content = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(XWTheme::Fmt(TEXT("UI.YearReport.Title"), TEXT("N"), XWText::Int(Year)), false)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 6.f)[Reads]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 6.f)[Tabs]
-				+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(360.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]]]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 22.f, 0.f, 0.f)[RibbonTitle(XWTheme::Fmt(TEXT("UI.YearReport.Title"), TEXT("N"), XWText::Int(Year)), false)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(34.f, 16.f, 34.f, 6.f)[Reads]
+				+ SVerticalBox::Slot().AutoHeight().Padding(30.f, 12.f, 30.f, 0.f)[Tabs]
+				+ SVerticalBox::Slot().AutoHeight().Padding(30.f, 0.f)[HLine(2.f, Ink)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(30.f, 0.f)[HLine(1.f, XWTheme::Line)]
+				+ SVerticalBox::Slot().FillHeight(1.f).Padding(30.f, 8.f, 30.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]]
+				+ SVerticalBox::Slot().AutoHeight().Padding(30.f, 6.f, 30.f, 0.f)[HLine(1.f, Line2)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(30.f, 10.f, 30.f, 26.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(NewSudden > 0 ? XWTheme::Fmt(TEXT("UI.YearReport.SuddenIn"), TEXT("N"), XWText::Int(NewSudden)) : FText::GetEmpty(), Sans(ESize::S, true), RedDeep, true, 220.f)]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(NewSudden > 0 ? XWTheme::Fmt(TEXT("UI.YearReport.SuddenIn"), TEXT("N"), XWText::Int(NewSudden)) : FText::GetEmpty(), Sans(ESize::M), Bad, true, 220.f)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[Dots]
-					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::PaperLine).Width(120.f).Text(XWText::Get(TEXT("UI.YearReport.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SYearReport::Close))]
-				]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)
-				[Keys({ { FText::FromString(TEXT("← →")), XWText::Get(TEXT("UI.YearReport.KeySwitchDo")) }, { XWText::Get(TEXT("UI.YearReport.KeyClick")), XWText::Get(TEXT("UI.YearReport.KeyClickDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.YearReport.Close")) } })];
-			Body->SetContent(Scroll(Content, 600.f, false, FMargin(36.f, 24.f, 36.f, 18.f)));
+					+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.YearReport.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SYearReport::Close))]   // P5 红缎带（样张 .ribbon）
+				];
+			// 卷：600 x 640 的卷面，上下木轴各探出卷面 22（轴头再探 12），轴身压卷边 14（样张 .rod.t top -14 / .rod.b bottom -14）
+			Body->SetContent(
+				SNew(SBox).WidthOverride(668.f).HeightOverride(668.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot().Padding(FMargin(34.f, 14.f, 34.f, 14.f))[SNew(SRepPaper)[Content]]
+					+ SOverlay::Slot().VAlign(VAlign_Top).Padding(FMargin(0.f, -6.f, 0.f, 0.f))[SNew(SRod).Width(668.f)]
+					+ SOverlay::Slot().VAlign(VAlign_Bottom)[SNew(SRod).Width(668.f)]
+				]);
 		}
 	private:
 		TSharedPtr<SBox> Body;

@@ -180,7 +180,7 @@ namespace XWC3MarketImpl
 						[
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Dot(A._bDot)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).MinDesiredWidth(110.f)[Label(A._Title, Kai(ESize::B, true), Cream)]]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).MinDesiredWidth(176.f)[Label(A._Title, Kai(ESize::B, true), Cream)]]   // 组名列按最长的组名（宝图与图纸抄本）定宽：各组结论在同一条竖线上（巡检 F5）
 							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[A._Summary.IsValid() ? A._Summary.ToSharedRef() : SNullWidget::NullWidget]
 						]
 					]
@@ -197,7 +197,7 @@ namespace XWC3MarketImpl
 			PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, Ink2);
 			PaintRect(Out, Layer, Geo, FVector2f(1.5f, 1.5f), FVector2f(S.X - 3.f, 36.f), bOpen ? RedTab : XWTheme::Panel2);
 			if (bOpen) { PaintRect(Out, Layer, Geo, FVector2f(1.5f, 1.5f), FVector2f(3.f, 36.f), Red); }
-			PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Line2, 1.5f, FLinearColor::Transparent, 0.f);
+			PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Line2, 2.f, FLinearColor::Transparent, 0.f);   // 2px：竖屏缩到 0.56 时 1.5px 的底边会被取整吃掉（巡检 F5）
 			const FVector2f C(20.f, 19.5f);
 			TArray<FVector2f> Tri = bOpen
 				? TArray<FVector2f>{ C + FVector2f(-6.f, -4.5f), C + FVector2f(6.f, -4.5f), C + FVector2f(0.f, 4.5f) }
@@ -222,6 +222,13 @@ namespace XWC3MarketImpl
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(6.f, bHead ? 2.f : 5.f))[Row]
 			+ SVerticalBox::Slot().AutoHeight()[HLine()];
+	}
+
+	/** 一栏的框：Line2 细框 + 凹底（拍卖会两栏同一种底框、顶对齐；巡检 F5） */
+	TSharedRef<SWidget> Framed(const TSharedRef<SWidget>& Content)
+	{
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Line2)).Padding(1.5f)
+			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(10.f, 8.f))[Content]];
 	}
 
 	/** 一件拍品的名字（品级）；奇珍写「名 × 份」 */
@@ -260,16 +267,7 @@ namespace XWC3MarketImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([]() { Close(); return FReply::Handled(); })[Fill(Dark)]]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
-				[
-					SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
-					[
-						SNew(SOverlay)
-						+ SOverlay::Slot()[SNew(SPanelC3).Title(T(TEXT("UI.Market.Title"))).bDash(true).Padding(FMargin(26.f, 40.f, 26.f, 14.f))[SAssignNew(Body, SBox)]]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -14.f, -14.f, 0.f))[CloseButton(FSimpleDelegate::CreateStatic(&SMarket::Close))]
-					]
-				]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(110.f, 0.f, 0.f, 4.f))[SAssignNew(KeysBox, SBox)]
+				+ SOverlay::Slot()[SAssignNew(Root, SBox)]   // 只读面板框统一用 ReadPane：缎带在框内左上、关闭收进页头行、键位在框外左下（巡检 F5）
 			];
 		}
 		virtual bool SupportsKeyboardFocus() const override { return true; }
@@ -285,8 +283,7 @@ namespace XWC3MarketImpl
 		}
 		void Rebuild();
 	private:
-		TSharedPtr<SBox> Body;
-		TSharedPtr<SBox> KeysBox;
+		TSharedPtr<SBox> Root;
 		TSharedRef<SWidget> Goods(const FXWWorld& W);
 		TSharedRef<SWidget> Auction(const FXWWorld& W, bool& bOutbid);
 	};
@@ -383,7 +380,7 @@ namespace XWC3MarketImpl
 			const FText Sum = Have.Num() == 0 ? T(TEXT("UI.Market.Empty")) : XWTheme::Fmt(TEXT("UI.Market.CapitalHas"), TEXT("List"), FText::FromString(FString::Join(Have, *XWText::Str(TEXT("Common.ListSep")))));
 			List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 5.f)[SNew(SGroup).Id(FName(*FString::Printf(TEXT("Goods.%d"), G))).Title(T(G == 3 ? TEXT("UI.Market.GroupLuxury") : TEXT("UI.Market.GroupStrategic"))).Summary(Label(Sum, Sans(ESize::M), Dim))[Rows]];
 		}
-		List->AddSlot().AutoHeight().Padding(6.f, 6.f)[Label(T(TEXT("UI.Market.Footer")), Sans(ESize::S), Dim)];
+		List->AddSlot().AutoHeight().Padding(6.f, 6.f, 6.f, 10.f)[Label(T(TEXT("UI.Market.Footer")), Sans(ESize::S), Dim)];
 		return SNew(SScrollBox) + SScrollBox::Slot()[List];
 	}
 
@@ -432,7 +429,7 @@ namespace XWC3MarketImpl
 			Left->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 5.f)[SNew(SGroup).Id(FName(*FString::Printf(TEXT("Lots.%d"), G))).Title(T(GNames[G])).bDot(NBeaten > 0).Summary(Label(Sum, Sans(ESize::S), NBeaten > 0 ? Bad : Dim))[Rows]];
 		}
 		if (Lots.Num() == 0) { Left->AddSlot().AutoHeight().Padding(6.f)[Label(T(TEXT("UI.Market.NoLots")), Sans(ESize::M), Dim)]; }
-		Left->AddSlot().AutoHeight().Padding(6.f, 6.f)[Label(T(TEXT("UI.Market.LotFooter")), Sans(ESize::S), Dim, true, 380.f)];
+		Left->AddSlot().AutoHeight().Padding(6.f, 6.f)[Label(T(TEXT("UI.Market.LotFooter")), Sans(ESize::S), Dim, true)];
 
 		// 右栏：选中那件
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
@@ -441,7 +438,7 @@ namespace XWC3MarketImpl
 		if (Sel)
 		{
 			const FCivilization* SC = W.GetEntities().FindCivilization(Sel->Civ);
-			Right->AddSlot().AutoHeight()[Label(LotName(W, *Sel), Kai(ESize::H3, true), Cream)];
+			Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(LotName(W, *Sel), Kai(ESize::H3, true), Cream)];
 			Right->AddSlot().AutoHeight().Padding(0.f, 4.f)
 			[
 				SNew(SHorizontalBox)
@@ -477,7 +474,7 @@ namespace XWC3MarketImpl
 					[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Label(T(TEXT("UI.Market.Bidder")), Sans(ESize::M), Dim)] + SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[PersonLink(W, Mine->Bidder)]]];
 			}
 		}
-		else { Right->AddSlot().AutoHeight()[Label(T(TEXT("UI.Market.NoLots")), Sans(ESize::M), Dim)]; }
+		else { Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Framed(Label(T(TEXT("UI.Market.PickLot")), Sans(ESize::M), Dim))]; }   // 左栏已写「还没有拍品」，右栏不重复；和下面「上一场」留 10（巡检 F5）
 		// 上一场（编年史最近一条拍卖；20-4 甲：本国购得从世界事件拼，这一版写「无记录」）
 		{
 			const TArray<FChronicleEntry>& Es = W.GetChronicle().GetEntries();
@@ -491,7 +488,7 @@ namespace XWC3MarketImpl
 				+ SHorizontalBox::Slot().AutoWidth()[LaterJump(T(TEXT("UI.Market.JumpChronicle")), 16)])[SNullWidget::NullWidget]];
 		}
 		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(400.f)[SNew(SScrollBox) + SScrollBox::Slot()[Left]]]
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(400.f)[SNew(SScrollBox) + SScrollBox::Slot()[Framed(Left)]]]
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(18.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Right]];
 	}
@@ -499,7 +496,7 @@ namespace XWC3MarketImpl
 	void SMarket::Rebuild()
 	{
 		const FXWWorld* W = XWC3Court::World();
-		if (!W) { Body->SetContent(SNullWidget::NullWidget); return; }
+		if (!W) { Root->SetContent(SNullWidget::NullWidget); return; }
 		const FCivilizationHandle Civ = XWC3Court::YogCiv();
 		int32 OnSale = 0;
 		TArray<FCityHandle> Cities;
@@ -508,35 +505,40 @@ namespace XWC3MarketImpl
 		bool bOutbid = false;
 		TSharedRef<SWidget> Content = Page == 0 ? Goods(*W) : Auction(*W, bOutbid);
 		if (Page == 0) { for (const FAuctionLot& L : W->Commerce.Lots) { const FAuctionBid* B = XWCommerce::GetBidOf(*W, L.Id, Civ); if (B && B->Amount < XWCommerce::GetTopBid(*W, L.Id)) { bOutbid = true; } } }
-		auto Readout = [](const FText& Name, const FText& Value) -> TSharedRef<SWidget>
-		{
-			return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(12.f, 5.f))
-				[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Name, Sans(ESize::S), Dim)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(Value, Sans(ESize::L), Cream)]];
-		};
 		TWeakPtr<SMarket> Self = StaticCastSharedRef<SMarket>(AsShared());
-		auto Tab = [Self](int32 P, const FText& InText, bool bOn, bool bDotOn) -> TSharedRef<SWidget>
+
+		// 只读面板框（巡检 F5）：缎带「集市」在框内左上、氛围句同一行；读数格带圆章图标；页签带图标与数目小牌（不再拼进页签名）
+		FReadPaneArgs Pane;
+		Pane.Title = T(TEXT("UI.Market.Title"));
+		Pane.Sub = T(TEXT("UI.Market.Flavor"));
+		FIconCell Sale;
+		Sale.Icon = TEXT("nav/market");
+		Sale.Label = T(TEXT("UI.Market.OnSale"));
+		Sale.Value = XWTheme::Fmt(TEXT("UI.Market.Pieces"), TEXT("N"), I(OnSale));
+		Pane.Reads.Add(IconCell(Sale));
+		FIconCell Next;
+		Next.Icon = TEXT("alert/outbid");   // 没有锤子图标：借警报的「被压价」图标（拍卖）
+		Next.Label = T(TEXT("UI.Market.NextAuction"));
+		Next.Value = XWTheme::Fmt(TEXT("UI.Market.YearHead"), TEXT("N"), I(YearOf(*W, XWCommerce::GetAuctionTurn(*W))));
+		Pane.Reads.Add(IconCell(Next));
+		Pane.Tabs = { T(TEXT("UI.Market.TabGoodsName")), T(TEXT("UI.Market.TabAuctionName")) };
+		Pane.TabIcons = { TEXT("nav/market"), TEXT("alert/outbid") };   // 没有篮子 / 锤子图标：借导航「集市」与警报「被压价」
+		Pane.TabCounts = { I(OnSale), I(W->Commerce.Lots.Num()) };
+		Pane.TabCountRed = { false, bOutbid };
+		Pane.TabDots = { false, bOutbid };
+		Pane.Tab = Page;
+		Pane.OnTab = [Self](int32 P) { if (TSharedPtr<SMarket> S = Self.Pin()) { S->Page = P; S->Rebuild(); } };
+		Pane.OnClose = FSimpleDelegate::CreateStatic(&SMarket::Close);
+		Pane.Body = Content;
+		if (Page == 0)
 		{
-			return SNew(STab).Text(InText).bOn(bOn).bDot(bDotOn).OnClicked(FSimpleDelegate::CreateLambda([Self, P]() { if (TSharedPtr<SMarket> S = Self.Pin()) { S->Page = P; S->Rebuild(); } }));
-		};
-		Body->SetContent(
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(TEXT("UI.Market.Flavor")), Kai(ESize::M), Dim)]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Readout(T(TEXT("UI.Market.OnSale")), XWTheme::Fmt(TEXT("UI.Market.Pieces"), TEXT("N"), I(OnSale)))]
-				+ SHorizontalBox::Slot().AutoWidth()[Readout(T(TEXT("UI.Market.NextAuction")), XWTheme::Fmt(TEXT("UI.Market.YearHead"), TEXT("N"), I(YearOf(*W, XWCommerce::GetAuctionTurn(*W)))))]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 6.f, 0.f)[Tab(0, XWTheme::Fmt(TEXT("UI.Market.TabGoods"), TEXT("N"), I(OnSale)), Page == 0, false)]
-				+ SHorizontalBox::Slot().FillWidth(1.f)[Tab(1, XWTheme::Fmt(TEXT("UI.Market.TabAuction"), TEXT("N"), I(W->Commerce.Lots.Num())), Page == 1, bOutbid)]
-			]
-			+ SVerticalBox::Slot().FillHeight(1.f)[Content]);
-		KeysBox->SetContent(Page == 0
-			? Keys({ { FText::FromString(TEXT("← →")), T(TEXT("UI.Market.KeyPage")) }, { T(TEXT("UI.Market.KeyHover")), T(TEXT("UI.Market.KeyHoverDo")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyCity")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Market.Close")) } })
-			: Keys({ { FText::FromString(TEXT("← →")), T(TEXT("UI.Market.KeyPage")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyLot")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyPerson")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Market.Close")) } }));
+			Pane.KeyRow = { { FText::FromString(TEXT("← →")), T(TEXT("UI.Market.KeyPage")) }, { T(TEXT("UI.Market.KeyHover")), T(TEXT("UI.Market.KeyHoverDo")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyCity")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Market.Close")) } };
+		}
+		else
+		{
+			Pane.KeyRow = { { FText::FromString(TEXT("← →")), T(TEXT("UI.Market.KeyPage")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyLot")) }, { T(TEXT("UI.Market.KeyLeft")), T(TEXT("UI.Market.KeyPerson")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Market.Close")) } };
+		}
+		Root->SetContent(ReadPane(Pane));
 	}
 }
 

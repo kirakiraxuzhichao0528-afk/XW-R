@@ -328,3 +328,17 @@ UI.Person.KeyName,名前：パネルを開く
 UI.Person.KeyMenu,人名：操作メニュー
 UI.Person.KeyHoverWhat,用語とアイコン：具体的な数値
 UI.Person.KeyClose,閉じる
+UI.Person.YogAvatar,ヨグの化身
+UI.Person.KingForLife,君王（終身）
+UI.Person.ProtagOffice,君王 · 不老
+UI.Person.AttrsEven,四能力は均衡
+UI.Person.TreasuryLabel,神性（国庫）
+UI.Person.Term.Treasury.Tip,国庫の神性。権能も大技もここから支払う。上限はない。
+UI.Person.ThisYearFlow,今年 {Y}
+UI.Person.PowerCost,国庫の神性 {N}
+UI.Person.SealedNote,封印中 · 解くには準神二柱が必要
+UI.Person.ToOracle,神託 ›
+UI.Person.Term.Rank.Tip,序列：体内の神性で一階ずつ昇る。凡人から神まで。
+UI.Person.Term.Grade.Tip,位階：就いている聖職のうち最も高い品。
+UI.Person.Term.Age.Tip,一年ごとに一つ歳をとる。寿命が尽きれば老いて死ぬ。
+UI.Person.Term.Civ.Tip,どの国に籍を置いているか。

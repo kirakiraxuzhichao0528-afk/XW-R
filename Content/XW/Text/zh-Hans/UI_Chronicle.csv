@@ -53,3 +53,4 @@ ChronicleText.ShubExpeditionLost.Plain,第 {Turn} 年，{Subject}带人穿过门
 ChronicleText.Preached.Plain,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来一些人。
 ChronicleText.Cherished.Plain,第 {Turn} 年，「{Civ}」的{Subject}死了，许多人为之伤心。
 UI.Chronicle.Watch,观战 ›
+UI.Chronicle.Filter,筛选

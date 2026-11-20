@@ -34,3 +34,12 @@ UI.Overlay.Legend.Ultimate,終極権能が変えた地
 UI.Overlay.Legend.UltimateTip,記録はまだありません。
 UI.Overlay.Legend.PresenceTip,この一年に見通した範囲（一年に一か所）。
 UI.Overlay.Legend.AvatarTip,化身の本体が今いる地点。
+# 巡检 F4 / F5：图例右边一列短说明、图例展开时的键位
+UI.Overlay.Legend.FloodNote,今年の新規は縁取り
+UI.Overlay.Legend.AlertNote,警報列と同じ
+UI.Overlay.Legend.VolcanoNote,活動中
+UI.Overlay.Legend.OmenNote,破線の円
+UI.Overlay.Legend.PresenceNote,一年に一か所
+UI.Overlay.KeyLeft,左クリック
+UI.Overlay.KeyMark,印：対応するパネルを開く
+UI.Overlay.KeyLens,レンズ：切り替え

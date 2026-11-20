@@ -79,6 +79,7 @@ namespace XWC3CityImpl
 	const TCHAR* Section = TEXT("XW.C3.City");   // 本机界面设置（13-8 甲）：上次停哪页、每页展开了哪几块
 	const int32 PageCount = 3;
 	const TCHAR* PageKeys[] = { TEXT("UI.City.TabYield"), TEXT("UI.City.TabPeople"), TEXT("UI.City.TabDefense") };
+	const TCHAR* PageIcons[] = { TEXT("city/y-prod"), TEXT("city/i-pop"), TEXT("icon/ic-shield") };   // 页签的图标（巡检 F4）
 	const TCHAR* YieldIcons[] = { TEXT("city/y-food"), TEXT("city/y-prod"), TEXT("city/y-gold"), TEXT("city/y-sci"), TEXT("city/y-cul"), TEXT("city/y-div") };
 
 	// --- 本机界面设置 -------------------------------------------------------------
@@ -369,6 +370,33 @@ namespace XWC3CityImpl
 		FName Id;
 	};
 
+	/** 产出条的一格：凹底细框，悬停金框（样张 21 .yd / .yd.hov） */
+	class SYieldCell : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SYieldCell) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { ChildSlot.Padding(FMargin(6.f, 4.f))[A._Content.Widget]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, Ink2);
+			PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, IsHovered() ? Gold : Line2, 1.5f, FLinearColor::Transparent, 0.f);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+		}
+	};
+
+	/** 来源一行前面的小图标（样张 21 .row svg）：按来源种类 */
+	FString SourceIcon(const FCityYieldSource& S)
+	{
+		const FString K = S.Kind.ToString();
+		if (K == TEXT("Tiles")) { return TEXT("menu/locate"); }
+		if (K == TEXT("Building")) { return TEXT("city/crest"); }
+		if (K == TEXT("Morale")) { return TEXT("city/i-mood"); }
+		return TEXT("city/i-pop");
+	}
+
 	// --- 产出拆分 -------------------------------------------------------------------
 
 	FText SourceName(const FCityYieldSource& S)
@@ -429,8 +457,7 @@ namespace XWC3CityImpl
 					SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
 					[
 						SNew(SOverlay)
-						+ SOverlay::Slot()[SNew(SPanelC3).bDash(true).Padding(FMargin(0.f, 0.f, 0.f, 0.f))[SAssignNew(Body, SBox)]]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -14.f, -14.f, 0.f))[CloseButton(FSimpleDelegate::CreateStatic(&SCityPage::Close))]
+						+ SOverlay::Slot()[SNew(SPanelC3).bDash(true).Padding(FMargin(0.f, 0.f, 0.f, 0.f))[SAssignNew(Body, SBox)]]   // 关闭钮收进页头行右端，不压角花（巡检 F4）
 					]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(110.f, 0.f, 0.f, 4.f))
@@ -531,7 +558,6 @@ namespace XWC3CityImpl
 		// C3 城主一行（13-7 甲：不在城 Dim，空缺 Bad）
 		TSharedRef<SHorizontalBox> Gov = SNew(SHorizontalBox);
 		const FPersonHandle G = XWGovernor::GetGovernor(W, City);
-		Gov->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[Label(T(TEXT("UI.City.Governor")), Sans(ESize::S), Dim)];
 		if (!G.IsSet()) { Gov->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(T(TEXT("UI.City.Vacant")), Sans(ESize::S, true), Bad)]; }
 		else
 		{
@@ -566,43 +592,77 @@ namespace XWC3CityImpl
 		{
 			TSharedRef<SWidget> R = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(10.f, 5.f))
 				[
-					SNew(SBox).WidthOverride(170.f)
+					SNew(SBox).MinDesiredWidth(176.f)   // 最小宽、读数长了就撑开（巡检 F4：竖屏下「1 / 18」被截成「1 / 1」）
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Icon(Ic, 24.f, Gold)]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Name, Sans(ESize::S), Dim)]
-						+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center)[Label(Value, Sans(ESize::L), Col)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[Label(Value, Sans(ESize::L), Col)]
 					]
 				];
 			return WithTip(R, Tip);
 		};
-		TSharedRef<SHorizontalBox> Reads = SNew(SHorizontalBox);
+		// 读数两列排（样张 21 .reads：grid 2 x 196）
+		TArray<TSharedRef<SWidget>> ReadList;
 		if (bInside)
 		{
-			Reads->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Readout(TEXT("city/i-pop"), T(TEXT("UI.City.PopHousing")), FText::Format(FText::FromString(TEXT("{0} / {1}")), I(Pop), N0(C.Housing)),
-				Pop >= C.Housing ? Bad : Cream, TipOf(T(TEXT("UI.City.PopHousing")), { XWTheme::Fmt(TEXT("UI.City.HousingTip"), TEXT("Base"), N0(C.BaseHousing), TEXT("More"), N0(C.Housing - C.BaseHousing)) }))];
-			Reads->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Readout(TEXT("city/i-mood"), T(TEXT("UI.City.Morale")), FText::Format(FText::FromString(TEXT("{0} {1}")), Level, N0(M.Value)),
-				M.Level >= ESerenityLevel::Uneasy ? Bad : Cream, TipOf(T(TEXT("UI.City.Morale")), { XWTheme::Fmt(TEXT("UI.City.MoraleTip"), TEXT("Stances"), Sg(M.FromStances), TEXT("Moods"), Sg(M.FromMoods)) }))];
-			Reads->AddSlot().AutoWidth()[Readout(TEXT("city/y-gold"), T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), N0(GoldAmt), Cream,
-				TipOf(T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), { XWTheme::Fmt(TEXT("UI.City.PurseGold"), TEXT("N"), N0(GoldAmt)), XWTheme::Fmt(TEXT("UI.City.PurseDivinity"), TEXT("N"), N0(Div)) }))];
+			ReadList.Add(Readout(TEXT("city/i-pop"), T(TEXT("UI.City.PopHousing")), FText::Format(FText::FromString(TEXT("{0} / {1}")), I(Pop), N0(C.Housing)),
+				Pop >= C.Housing ? Bad : Cream, TipOf(T(TEXT("UI.City.PopHousing")), { XWTheme::Fmt(TEXT("UI.City.HousingTip"), TEXT("Base"), N0(C.BaseHousing), TEXT("More"), N0(C.Housing - C.BaseHousing)) })));
+			ReadList.Add(Readout(TEXT("city/i-mood"), T(TEXT("UI.City.Morale")), FText::Format(FText::FromString(TEXT("{0} {1}")), Level, N0(M.Value)),
+				M.Level >= ESerenityLevel::Uneasy ? Bad : Cream, TipOf(T(TEXT("UI.City.Morale")), { XWTheme::Fmt(TEXT("UI.City.MoraleTip"), TEXT("Stances"), Sg(M.FromStances), TEXT("Moods"), Sg(M.FromMoods)) })));
+			ReadList.Add(Readout(TEXT("city/y-gold"), T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), N0(GoldAmt), Cream,
+				TipOf(T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), { XWTheme::Fmt(TEXT("UI.City.PurseGold"), TEXT("N"), N0(GoldAmt)), XWTheme::Fmt(TEXT("UI.City.PurseDivinity"), TEXT("N"), N0(Div)) })));
 		}
 		else
 		{
-			Reads->AddSlot().AutoWidth()[Readout(TEXT("city/i-pop"), T(TEXT("UI.City.Pop")), I(Pop), Cream, TipOf(T(TEXT("UI.City.Pop")), { T(TEXT("UI.City.UnknownTip")) }))];
+			ReadList.Add(Readout(TEXT("city/i-pop"), T(TEXT("UI.City.Pop")), I(Pop), Cream, TipOf(T(TEXT("UI.City.Pop")), { T(TEXT("UI.City.UnknownTip")) })));
+		}
+		TSharedRef<SVerticalBox> Reads = SNew(SVerticalBox);
+		for (int32 R0 = 0; R0 < ReadList.Num(); R0 += 2)
+		{
+			TSharedRef<SHorizontalBox> RRow = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[ReadList[R0]];
+			if (ReadList.IsValidIndex(R0 + 1)) { RRow->AddSlot().AutoWidth().Padding(6.f, 0.f, 0.f, 0.f)[ReadList[R0 + 1]]; }
+			Reads->AddSlot().AutoHeight().Padding(0.f, R0 > 0 ? 6.f : 0.f, 0.f, 0.f)[RRow];
 		}
 
+		// 页头照样张 21 .hd（巡检 F4）：金圈圆徽、红色名牌、城主头像卡、两列读数；关闭钮收进这一行右端
+		const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("WhiteBrush");
 		FSlateFontInfo NameFont = Kai(ESize::H2, true);
 		NameFont.LetterSpacing = 150;
+		TSharedRef<SWidget> Plate = SNew(SBox).HeightOverride(50.f).MinDesiredWidth(160.f)
+			[
+				SNew(SBorder).BorderImage(Ribbon(TEXT("ribbon/title_red"))).Padding(FMargin(26.f, 0.f, 46.f, 0.f)).VAlign(VAlign_Center).HAlign(HAlign_Center)
+				[Label(FText::FromString(C.Name), NameFont, Cream)]
+			];
+		TSharedRef<SWidget> LordCard = SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Line2)).Padding(1.5f)
+			[
+				SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(8.f, 6.f, 18.f, 6.f))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
+					[
+						G.IsSet() ? Clickable(Portrait(TEXT("pframe"), Dim, 52.f), FSimpleDelegate::CreateLambda([G]() { SelectPerson(G); }), [G]() { return PersonMenu(G); })
+						: Portrait(TEXT("pframedim"), Line3, 52.f)
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.City.Governor")), Sans(ESize::XS), Dim)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Gov]
+					]
+				]
+			];
 		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Icon(TEXT("city/crest"), 54.f, FLinearColor::White)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)[IconDisc(TEXT("city/crest"), 84.f, FLinearColor::White)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Clickable(Label(FText::FromString(C.Name), NameFont, Cream), FSimpleDelegate::CreateLambda([H = City]() { FocusCity(H); }), [H = City]() { return CityMenu(H); })]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Own]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Gov]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[Clickable(Plate, FSimpleDelegate::CreateLambda([H = City]() { FocusCity(H); }), [H = City]() { return CityMenu(H); })]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Own]
 			]
-			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0.f, 0.f, 30.f, 0.f)[Reads];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f, 0.f, 0.f)[LordCard]
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(12.f, 0.f, 14.f, 0.f)[Reads]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[CloseButton(FSimpleDelegate::CreateStatic(&SCityPage::Close))];
 	}
 
 	TSharedRef<SWidget> SCityPage::Tabs(const bool Dots[PageCount])
@@ -613,7 +673,7 @@ namespace XWC3CityImpl
 			TWeakPtr<SCityPage> Self = StaticCastSharedRef<SCityPage>(AsShared());
 			Row->AddSlot().FillWidth(1.f).Padding(0.f, 0.f, P + 1 < PageCount ? 6.f : 0.f, 0.f)
 			[
-				SNew(STab).Text(T(PageKeys[P])).bOn(P == Page).bDot(Dots[P])
+				SNew(STab).Text(T(PageKeys[P])).bOn(P == Page).bDot(Dots[P]).Icon(PageIcons[P])
 				.OnClicked(FSimpleDelegate::CreateLambda([Self, P]() { if (TSharedPtr<SCityPage> S = Self.Pin()) { S->SetPage(P); } }))
 			];
 		}
@@ -629,21 +689,16 @@ namespace XWC3CityImpl
 		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 		{
 			const EYieldType Yt = (EYieldType)Y;
-			TSharedRef<SWidget> Cell = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(10.f, 6.f))
+			// 样张 21 .yd：「图标 · 数 · 名」一行居中；神性用紫托、紫字（巡检 F4）
+			const bool bDiv = Yt == EYieldType::Divinity;
+			TSharedRef<SWidget> Cell = SNew(SYieldCell)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
-					[
-						SNew(SOverlay)
-						+ SOverlay::Slot()[Icon(TEXT("city/medring"), 38.f, FLinearColor::White)]
-						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Icon(YieldIcons[Y], 24.f, Gold)]
-					]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[Label(bInside ? N0(Total.Get(Yt)) : T(TEXT("UI.City.UnknownShort")), Sans(ESize::XL, true), Cream)]
-						+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(GetYieldName(Yt)), Sans(ESize::S), Dim)]
-					]
+					+ SHorizontalBox::Slot().FillWidth(1.f)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[IconDisc(YieldIcons[Y], 38.f, bDiv ? GodLight : Gold, bDiv ? TEXT("seal/medgod") : TEXT("city/medring"))]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(bInside ? N0(Total.Get(Yt)) : T(TEXT("UI.City.UnknownShort")), Sans(ESize::XL, true), bDiv ? GodLight : Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(GetYieldName(Yt)), Sans(ESize::S), Dim)]
+					+ SHorizontalBox::Slot().FillWidth(1.f)
 				];
 			Row->AddSlot().FillWidth(1.f).Padding(0.f, 0.f, Y + 1 < (int32)EYieldType::Num ? 6.f : 0.f, 0.f)[bInside ? WithTip(Cell, YieldTip(Src, Yt, Total.Get(Yt))) : Cell];
 		}
@@ -673,15 +728,31 @@ namespace XWC3CityImpl
 		else
 		{
 			// 表头：来源 · 六种产出
-			auto RowOf = [](const TSharedRef<SWidget>& Name, const TArray<FText>& Vals, bool bHead) -> TSharedRef<SWidget>
+			// 样张 21 .row：一行前面来源小图标，各数前面产出小图标（巡检 F4）；列宽不变，照旧对齐
+			auto RowOf = [](const TSharedRef<SWidget>& Name, const TArray<FText>& Vals, bool bHead, const FString& RowIcon) -> TSharedRef<SWidget>
 			{
-				TSharedRef<SHorizontalBox> R = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Name];
-				for (const FText& V : Vals) { R->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(92.f).HAlign(HAlign_Right)[Label(V, Sans(bHead ? ESize::S : ESize::M), bHead ? Dim : XWTheme::Text)]]; }
+				TSharedRef<SHorizontalBox> R = SNew(SHorizontalBox);
+				if (!RowIcon.IsEmpty()) { R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Icon(RowIcon, 18.f, Dim)]; }
+				R->AddSlot().FillWidth(1.f).VAlign(VAlign_Center)[Name];
+				for (int32 Vi = 0; Vi < Vals.Num(); ++Vi)
+				{
+					const bool bNone = !bHead && Vals[Vi].ToString() == TEXT("\u2014");
+					R->AddSlot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(SBox).WidthOverride(92.f).HAlign(HAlign_Right)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)
+							[bNone ? SNullWidget::NullWidget : Icon(YieldIcons[FMath::Clamp(Vi, 0, 5)], bHead ? 16.f : 14.f, bHead ? Gold : Dim)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Vals[Vi], Sans(bHead ? ESize::S : ESize::M), bHead ? Dim : XWTheme::Text)]
+						]
+					];
+				}
 				return SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(FMargin(4.f, 3.f))[R] + SVerticalBox::Slot().AutoHeight()[HLine()];
 			};
 			TArray<FText> Head;
 			for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Head.Add(FText::FromString(GetYieldName((EYieldType)Y))); }
-			List->AddSlot().AutoHeight()[RowOf(Label(T(TEXT("UI.City.SrcHead")), Sans(ESize::S), Dim), Head, true)];
+			List->AddSlot().AutoHeight()[RowOf(Label(T(TEXT("UI.City.SrcHead")), Sans(ESize::S), Dim), Head, true, FString())];
 			for (const FCityYieldSource& S : Src)
 			{
 				if (S.Values.IsZero()) { continue; }
@@ -689,7 +760,7 @@ namespace XWC3CityImpl
 				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { const float V = S.Values.Values[Y]; Vals.Add(FMath::Abs(V) < 0.05f ? FText::FromString(TEXT("—")) : XWText::Signed(V, FMath::Abs(V) < 1.f ? 1 : 0)); }
 				FText Name = SourceName(S);
 				if (S.Kind == FName(TEXT("Building")) && S.Count > 0) { Name = XWTheme::Fmt(TEXT("UI.City.SrcBuildingWorkers"), TEXT("Name"), Name, TEXT("N"), I(S.Count)); }
-				List->AddSlot().AutoHeight()[RowOf(Label(Name, Sans(ESize::M), XWTheme::Text), Vals, false)];
+				List->AddSlot().AutoHeight()[RowOf(Label(Name, Sans(ESize::M), XWTheme::Text), Vals, false, SourceIcon(S))];
 			}
 			// 商路（金币进城库那一笔，不在城产出里，单列）
 			for (const FTradeRoute& R : W.TradeRoutes)
@@ -1599,6 +1670,17 @@ namespace XWC3CityImpl
 
 		FText Hint = Flavor(*W, *C);
 		const FText Foot = Page == 0 ? T(TEXT("UI.City.FootReadOnly")) : Page == 1 ? T(TEXT("UI.City.FootPeople")) : FText::GetEmpty();
+		// 「只读：排产由城主安排」说的是楼的排产：楼那块展开时才出（巡检 F4）；城中人页的那句照旧
+		const int32 PageNow = Page;
+		TSharedRef<SWidget> FootW = SNew(SBox).Visibility_Lambda([PageNow]() { return PageNow != 0 || Opened().Contains(FName(TEXT("Buildings"))) ? EVisibility::Visible : EVisibility::Collapsed; })
+			[Label(Foot, Sans(ESize::S), Dim)];
+		// 三颗分页圆点（样张 .pager：当前页朱、其余暗）
+		TSharedRef<SHorizontalBox> Pager = SNew(SHorizontalBox);
+		for (int32 K = 0; K < PageCount; ++K)
+		{
+			Pager->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(K > 0 ? 6.f : 0.f, 0.f, 0.f, 0.f)
+			[SNew(SBox).WidthOverride(8.f).HeightOverride(8.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(K == Page ? XWTheme::Red : Line3))]];
+		}
 		Body->SetContent(
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(34.f, 14.f, 34.f, 6.f))[Header(*W, *C)]
@@ -1609,8 +1691,9 @@ namespace XWC3CityImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Hint, Kai(ESize::M), Dim)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)[Label(Foot, Sans(ESize::S), Dim)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(T(TEXT("UI.City.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SCityPage::Close))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f)[FootW]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Pager]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.City.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SCityPage::Close))]
 			]);
 	}
 }

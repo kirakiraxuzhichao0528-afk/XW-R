@@ -226,7 +226,13 @@ namespace XWC3StarsImpl
 				const float Side = N.Kind == EProgressNodeKind::Fruit ? -Out : Out;
 				const FName Key(*FString::Printf(TEXT("%s.%d"), *N.Prerequisites[0].ToString(), Side > 0.f ? 1 : 0));
 				const int32 K = Used.FindOrAdd(Key)++;
-				const FVector2f P = *A + FVector2f(Side * (30.f + 22.f * K), (K % 2 == 0 ? -7.f : 7.f));
+				// 朝果实一列伸的树枝：截到果实列外缘再留 10（果实列半宽 45），放不下就换一层；同一挂点上下交替错开 9、19……（巡检 F5，18-4 甲）
+				const bool bInward = (Side > 0.f) == (A->X < Mid);
+				const float Room = bInward ? FMath::Abs(Mid - A->X) - 55.f - 30.f : 1000.f;
+				const int32 PerRow = FMath::Max(1, FMath::FloorToInt(Room / 22.f) + 1);
+				const int32 Col = K % PerRow, Layer0 = K / PerRow;
+				const float DY = (K % 2 == 0 ? -1.f : 1.f) * (9.f + 10.f * Layer0);
+				const FVector2f P = *A + FVector2f(Side * (30.f + 22.f * Col), DY);
 				L.Pos.Add(N.Id, FVector2f(FMath::Clamp(P.X, 12.f, Size.X - 12.f), P.Y));
 				bAny = true;
 			}
@@ -240,6 +246,148 @@ namespace XWC3StarsImpl
 			L.Fruits.Add({ Fr[I].Rank, FVector2f(Mid, FY) });
 		}
 		return L;
+	}
+
+	// ------------------------------------------------------------------ 小图（星图、图例、抬头共用；巡检 F5：照 25 页的符号画，不另出贴图）
+
+	void PaintDiscAt(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col)
+	{
+		TArray<FVector2f> Pts;
+		for (int32 I = 0; I < 20; ++I) { const float A = 2.f * PI * I / 20.f; Pts.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
+		XWC3::PaintPolygon(Out, Layer, Geo, Pts, Col);
+	}
+	/** 圆环：Frac < 1 画一段弧（从正上方顺时针）；bDashed 虚线 */
+	void PaintRingAt(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col, float Thick, float Frac, bool bDashed)
+	{
+		const int32 Seg = 24;
+		const int32 N = FMath::Max(1, FMath::RoundToInt(Seg * Frac));
+		for (int32 I = 0; I < N; ++I)
+		{
+			if (bDashed && I % 2 == 1) { continue; }
+			const float A0 = -PI * 0.5f + 2.f * PI * I / Seg, A1 = -PI * 0.5f + 2.f * PI * (I + 1) / Seg;
+			TArray<FVector2f> Ln = { C + FVector2f(FMath::Cos(A0), FMath::Sin(A0)) * R, C + FVector2f(FMath::Cos(A1), FMath::Sin(A1)) * R };
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, Col, true, Thick);
+		}
+	}
+	/** 果实（样张 25 .fr：40 × 46 的果形 + 果柄）：C 是果身中心，Scale 1 = 原大；结了红身金边绿柄，没结暗身灰边 */
+	void PaintFruit(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float Scale, bool bRipe)
+	{
+		const FLinearColor Edge = bRipe ? Gold : FLinearColor::FromSRGBColor(FColor(0x5b, 0x50, 0x60));
+		const FLinearColor Body = bRipe ? RedDeep : XWTheme::Slot;
+		const FLinearColor Stem = bRipe ? FLinearColor::FromSRGBColor(FColor(0x8f, 0xbf, 0x6a)) : Edge;
+		auto Shape = [&C, Scale](float Grow)
+		{
+			TArray<FVector2f> Pts;
+			for (int32 I = 0; I < 24; ++I)
+			{
+				const float A = 2.f * PI * I / 24.f, Sn = FMath::Sin(A);
+				const float Narrow = Sn < 0.f ? 1.f + 0.22f * Sn : 1.f;   // 上头收窄
+				Pts.Add(C + FVector2f((16.f + Grow) * FMath::Cos(A) * Narrow, (17.f + Grow) * Sn) * Scale);
+			}
+			return Pts;
+		};
+		XWC3::PaintPolygon(Out, Layer, Geo, Shape(2.2f), Edge);
+		XWC3::PaintPolygon(Out, Layer + 1, Geo, Shape(0.f), Body);
+		const FVector2f Top = C + FVector2f(0.f, -17.f) * Scale;
+		TArray<FVector2f> Ln = { Top, Top + FVector2f(2.f, -5.f) * Scale, Top + FVector2f(8.f, -8.f) * Scale };
+		FSlateDrawElement::MakeLines(Out, Layer + 1, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, Stem, true, 2.4f * Scale);
+	}
+
+	/** 图例与抬头的小图 */
+	enum class EGlyph : uint8 { Trunk, Leaf, FruitBranch, Lit, Current, OpenStar, Locked, FruitRipe, FruitUnripe };
+	class SGlyph : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SGlyph) : _Glyph(EGlyph::Lit), _Size(14.f), _Tint(FLinearColor::White), _bMedal(false) {}
+			SLATE_ARGUMENT(EGlyph, Glyph)
+			SLATE_ARGUMENT(float, Size)
+			SLATE_ARGUMENT(FLinearColor, Tint)   // 种类图（树干、树枝）的颜色
+			SLATE_ARGUMENT(bool, bMedal)         // 抬头：金边圆托里画一个大的（样张 25 .hd .m）
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Glyph = A._Glyph; Sz = A._Size; Tint = A._Tint; bMedal = A._bMedal; }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(Sz, Sz); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const float K = (float)Geo.GetLocalSize().X / 20.f;   // 样张图例 viewBox 20
+			const FVector2f C(10.f * K, 10.f * K);
+			if (bMedal)
+			{
+				if (const FSlateBrush* RingBrush = Image(TEXT("seal/medring"))) { FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(), RingBrush); }
+				const float M = K * 0.42f;   // 圆托里的图形占一半
+				switch (Glyph)
+				{
+				case EGlyph::Trunk:
+				{
+					TArray<FVector2f> Star;
+					for (int32 I = 0; I < 8; ++I) { const float A = -PI * 0.5f + PI * I / 4.f; const float R = (I % 2 == 0 ? 18.f : 6.f) * M; Star.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
+					{ const auto First_ = Star[0]; Star.Add(First_); }
+					FSlateDrawElement::MakeLines(Out, Layer + 1, Geo.ToPaintGeometry(), Star, ESlateDrawEffect::None, Tint, true, 2.4f * M);
+					break;
+				}
+				case EGlyph::Leaf:
+					PaintRingAt(Out, Layer + 1, Geo, C, 13.f * M, Tint, 2.4f * M, 1.f, false);
+					PaintDiscAt(Out, Layer + 1, Geo, C, 5.f * M, Tint);
+					break;
+				case EGlyph::FruitBranch:
+				{
+					TArray<FVector2f> D = { C + FVector2f(0.f, -16.f) * M, C + FVector2f(16.f, 0.f) * M, C + FVector2f(0.f, 16.f) * M, C + FVector2f(-16.f, 0.f) * M, C + FVector2f(0.f, -16.f) * M };
+					FSlateDrawElement::MakeLines(Out, Layer + 1, Geo.ToPaintGeometry(), D, ESlateDrawEffect::None, Tint, true, 2.4f * M);
+					break;
+				}
+				default:
+					PaintFruit(Out, Layer + 1, Geo, C + FVector2f(0.f, 1.5f) * K, K * 0.32f, Glyph == EGlyph::FruitRipe);
+					break;
+				}
+				return Layer + 3;
+			}
+			switch (Glyph)
+			{
+			case EGlyph::Trunk: PaintDiscAt(Out, Layer, Geo, C, 7.f * K, Tint); break;   // 与星图同：树干大点、树叶树枝小点、果实树枝菱形
+			case EGlyph::Leaf: PaintDiscAt(Out, Layer, Geo, C, 4.5f * K, Tint); break;
+			case EGlyph::FruitBranch: XWC3::PaintPolygon(Out, Layer, Geo, { C + FVector2f(0.f, -6.f) * K, C + FVector2f(6.f, 0.f) * K, C + FVector2f(0.f, 6.f) * K, C + FVector2f(-6.f, 0.f) * K }, Tint); break;
+			case EGlyph::Lit: PaintDiscAt(Out, Layer, Geo, C, 6.f * K, Gold); break;
+			case EGlyph::Current:
+				PaintDiscAt(Out, Layer, Geo, C, 4.5f * K, Red);
+				PaintRingAt(Out, Layer + 1, Geo, C, 8.f * K, XWTheme::Line, 1.5f, 1.f, false);
+				PaintRingAt(Out, Layer + 1, Geo, C, 8.f * K, Red, 1.5f, 0.6f, false);
+				break;
+			case EGlyph::OpenStar:
+				PaintDiscAt(Out, Layer, Geo, C, 4.5f * K, XWTheme::Panel);
+				PaintRingAt(Out, Layer + 1, Geo, C, 7.5f * K, Gold, 1.2f, 1.f, true);
+				break;
+			case EGlyph::Locked:
+				PaintDiscAt(Out, Layer, Geo, C, 5.f * K, XWTheme::Slot);
+				PaintRingAt(Out, Layer + 1, Geo, C, 6.f * K, XWTheme::Line, 1.5f, 1.f, false);
+				break;
+			default: PaintFruit(Out, Layer, Geo, C, K * 0.4f, Glyph == EGlyph::FruitRipe); break;
+			}
+			return Layer + 2;
+		}
+	private:
+		EGlyph Glyph = EGlyph::Lit;
+		float Sz = 14.f;
+		FLinearColor Tint = FLinearColor::White;
+		bool bMedal = false;
+	};
+
+	/** 抬头（X8，样张 25 .hd）：凹底细框，左 70 图标，右边名（Kai 24）、一行小字、一行暗色说明（Kai） */
+	TSharedRef<SWidget> HeadBox(const TSharedRef<SWidget>& Icon70, const FText& Name, const FText& Meta, const FText& Desc)
+	{
+		FSlateFontInfo TF = Kai(ESize::H3, true);
+		TF.LetterSpacing = 125;
+		TSharedRef<SVerticalBox> Tx = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Label(Name, TF, Cream)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(Meta, Sans(ESize::S), Dim, true, 380.f)];
+		if (!Desc.IsEmpty()) { Tx->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(Desc, Kai(ESize::S), OffText, true, 380.f)]; }
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(14.f, 12.f))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Icon70]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Tx]
+				]
+			];
 	}
 
 	// ------------------------------------------------------------------ 星图控件
@@ -311,6 +459,7 @@ namespace XWC3StarsImpl
 				}
 				else { Disc(Out, Layer + 3, Geo, Q, R, Fill); }
 				if (St == EStar::Open) { Ring(Out, Layer + 4, Geo, Q, R + 2.5f, Gold, 1.f, 1.f, true); }
+				if (St == EStar::Locked) { Ring(Out, Layer + 4, Geo, Q, R + 1.f, XWTheme::Line, 1.5f, 1.f, false); }   // 未解锁：暗点加一圈轮廓（巡检 F5）
 				if (St == EStar::Current)
 				{
 					Ring(Out, Layer + 4, Geo, Q, R + 4.f, XWTheme::Line, 2.f, 1.f, false);
@@ -327,11 +476,11 @@ namespace XWC3StarsImpl
 				const FProgressFruit* Def = Trees.FindFruit(F.Key);
 				int32 Have = 0;
 				if (Def) { for (FName B : Def->Branches) { Have += P.HasResearched(B) ? 1 : 0; } }
-				Disc(Out, Layer + 3, Geo, Q, 13.f, bRipe ? Gold : XWTheme::Slot);
-				Ring(Out, Layer + 4, Geo, Q, 13.f, bRipe ? GoldLight : XWTheme::Line, 1.5f, 1.f, false);
-				if (F.Key == Sel().Fruit) { Ring(Out, Layer + 4, Geo, Q, 18.f, RedLight, 2.f, 1.f, false); }
-				DrawText(Layer + 5, Q + FVector2f(-20.f, 15.f), RankName(F.Key), Name, bRipe ? GoldLight : XWTheme::Text);
-				DrawText(Layer + 5, Q + FVector2f(-20.f, 31.f), bRipe ? T(TEXT("UI.Stars.Ripe")) : XWTheme::Fmt(TEXT("UI.Stars.Branches"), TEXT("N"), XWText::Int(Have), TEXT("M"), XWText::Int(Def ? Def->Branches.Num() : 0)), Small, bRipe ? Gold : Dim);
+				const bool bSelFruit = F.Key == Sel().Fruit;
+				if (bSelFruit) { Disc(Out, Layer + 3, Geo, Q + FVector2f(0.f, 2.f), 19.f, RedLight * FLinearColor(1.f, 1.f, 1.f, 0.35f)); }   // 选中：红光
+				PaintFruit(Out, Layer + 4, Geo, Q, 0.75f, bRipe);
+				DrawText(Layer + 5, Q + FVector2f(-20.f, 19.f), RankName(F.Key), Name, bSelFruit || bRipe ? Cream : XWTheme::Text);
+				DrawText(Layer + 5, Q + FVector2f(-20.f, 35.f), bRipe ? T(TEXT("UI.Stars.Ripe")) : XWTheme::Fmt(TEXT("UI.Stars.Branches"), TEXT("N"), XWText::Int(Have), TEXT("M"), XWText::Int(Def ? Def->Branches.Num() : 0)), Small, bRipe ? Gold : Dim);
 			}
 			// 树干名
 			DrawText(Layer + 5, FVector2f(V(FVector2f(Size.X * 0.32f, 0.f)).X - 14.f, Size.Y - 24.f), FuelName(EProgressTree::Technology), Kai(ESize::M, true), Gold);
@@ -443,9 +592,11 @@ namespace XWC3StarsImpl
 
 	TSharedRef<SWidget> Legend()
 	{
-		auto Dot = [](const FLinearColor& Col, const TCHAR* Key) { return Row({ SNew(SBox).WidthOverride(10.f).HeightOverride(10.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Col)], Txt(XWText::Get(Key), ESize::XS, Dim) }, 5.f); };
-		return Row({ TermKey(TEXT("Trunk")), TermKey(TEXT("LeafBranch")), TermKey(TEXT("FruitBranch")),
-			Dot(Gold, TEXT("UI.Stars.Lit")), Dot(Red, TEXT("UI.Stars.Current")), Dot(XWTheme::Panel, TEXT("UI.Stars.Open")), Dot(XWTheme::Slot, TEXT("UI.Stars.Locked")) }, 14.f);
+		// 每项前一个 14 的小图，画法与星图上一致（巡检 F5，样张 25 .lgd）
+		auto G = [](EGlyph Gl) -> TSharedRef<SWidget> { return SNew(SGlyph).Glyph(Gl).Size(14.f).Tint(XWTheme::Text); };
+		auto Dot = [&G](EGlyph Gl, const TCHAR* Key) { return Row({ G(Gl), Txt(XWText::Get(Key), ESize::XS, Dim) }, 5.f); };
+		return Row({ Row({ G(EGlyph::Trunk), TermKey(TEXT("Trunk")) }, 5.f), Row({ G(EGlyph::Leaf), TermKey(TEXT("LeafBranch")) }, 5.f), Row({ G(EGlyph::FruitBranch), TermKey(TEXT("FruitBranch")) }, 5.f),
+			Dot(EGlyph::Lit, TEXT("UI.Stars.Lit")), Dot(EGlyph::Current, TEXT("UI.Stars.Current")), Dot(EGlyph::OpenStar, TEXT("UI.Stars.Open")), Dot(EGlyph::Locked, TEXT("UI.Stars.Locked")) }, 14.f);
 	}
 
 	// ------------------------------------------------------------------ 右栏：选中一颗星
@@ -454,12 +605,14 @@ namespace XWC3StarsImpl
 	{
 		const EStar St = StateOf(Wd, P, N);
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		// X8 抬头
-		FSlateFontInfo TF = Kai(ESize::H3, true);
-		TF.LetterSpacing = 125;
-		V->AddSlot().AutoHeight()[Label(NodeName(&N), TF, Cream)];
-		V->AddSlot().AutoHeight().Padding(0.f, 4.f)[Txt(Join({ KindName(N), EraName(N.Era), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N.Cost)), TEXT("Fuel"), FuelName(N.Tree)) }), ESize::S, Dim)];
-		if (!N.Description.IsEmpty()) { V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(S(N.Description), Kai(ESize::M), Dim, true, 460.f)]; }
+		// X8 抬头：凹底框 + 按种类与树干的 70 图标（18-8 甲六种：科技金、文化紫）+ 名 + 一行小字 + 暗色说明（巡检 F5）
+		{
+			const EGlyph Gl = N.Kind == EProgressNodeKind::Trunk ? EGlyph::Trunk : N.Kind == EProgressNodeKind::Fruit ? EGlyph::FruitBranch : EGlyph::Leaf;
+			const FLinearColor Tn = N.Tree == EProgressTree::Technology ? Gold : GodLight;
+			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+			[HeadBox(SNew(SGlyph).Glyph(Gl).Size(70.f).Tint(Tn).bMedal(true), NodeName(&N),
+				Join({ KindName(N), EraName(N.Era), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N.Cost)), TEXT("Fuel"), FuelName(N.Tree)) }), S(N.Description))];
+		}
 		// X9 设为研究（只在临世里）
 		if (XWCourtDay::IsInCourt(Wd) && St != EStar::Lit)
 		{
@@ -548,11 +701,10 @@ namespace XWC3StarsImpl
 			Locked += St == EStar::Locked ? 1 : 0;
 		}
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		FSlateFontInfo TF = Kai(ESize::H3, true);
-		TF.LetterSpacing = 125;
-		V->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Stars.FruitName"), TEXT("Rank"), RankName(F.Rank)), TF, Cream)];
-		V->AddSlot().AutoHeight().Padding(0.f, 4.f)[Txt(Join({ T(TEXT("UI.Stars.Fruit")), XWTheme::Fmt(TEXT("UI.Stars.Branches"), TEXT("N"), XWText::Int(Have), TEXT("M"), XWText::Int(F.Branches.Num())), T(bRipe ? TEXT("UI.Stars.Ripe") : TEXT("UI.Stars.Unripe")) }), ESize::S, Dim)];
-		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Stars.FruitLine"), TEXT("Rank"), RankName(F.Rank)), Kai(ESize::M), Dim, true, 460.f)];
+		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+		[HeadBox(SNew(SGlyph).Glyph(bRipe ? EGlyph::FruitRipe : EGlyph::FruitUnripe).Size(70.f).bMedal(true), XWTheme::Fmt(TEXT("UI.Stars.FruitName"), TEXT("Rank"), RankName(F.Rank)),
+			Join({ T(TEXT("UI.Stars.Fruit")), XWTheme::Fmt(TEXT("UI.Stars.Branches"), TEXT("N"), XWText::Int(Have), TEXT("M"), XWText::Int(F.Branches.Num())), T(bRipe ? TEXT("UI.Stars.Ripe") : TEXT("UI.Stars.Unripe")) }),
+			XWTheme::Fmt(TEXT("UI.Stars.FruitLine"), TEXT("Rank"), RankName(F.Rank)))];
 		// X14 需要的树枝：可研究 > 需要前置 > 已点亮（U7）
 		{
 			TArray<const FProgressNode*> Rows;
@@ -681,14 +833,25 @@ namespace XWC3StarsImpl
 			}
 		}
 		CurTip.Add(T(TEXT("UI.Stars.AutoPick")));
-		A.Reads.Add(WithTip(Cell(T(TEXT("UI.Stars.Researching")), Join(Cur), FText::GetEmpty()), [CurTip](int32)
 		{
-			FTipContent Tc;
-			Tc.Title = XWText::Get(TEXT("UI.Stars.Researching"));
-			for (const FText& L : CurTip) { Tc.Rows.Add(Label(L, Sans(ESize::M), XWTheme::Text, true, 300.f)); }
-			return Tc;
-		}));
-		A.Reads.Add(Cell(T(TEXT("UI.Stars.LitCount")), XWTheme::Fmt(TEXT("UI.Stars.Of"), TEXT("A"), XWText::Int(P.Researched.Num()), TEXT("B"), XWText::Int(Trees.GetNodeCount())), FText::GetEmpty()));
+			FIconCell Rc;   // 读数格：图标 + 名词虚线（巡检 F4 / G-7）
+			Rc.Icon = TEXT("nav/stars");
+			Rc.Label = T(TEXT("UI.Stars.Researching"));
+			Rc.Value = Join(Cur);
+			Rc.Tip = [CurTip](int32)
+			{
+				FTipContent Tc;
+				Tc.Title = XWText::Get(TEXT("UI.Stars.Researching"));
+				for (const FText& L : CurTip) { Tc.Rows.Add(Label(L, Sans(ESize::M), XWTheme::Text, true, 300.f)); }
+				return Tc;
+			};
+			A.Reads.Add(IconCell(Rc));
+			FIconCell Lc;
+			Lc.Icon = TEXT("oracle/g-div");
+			Lc.Label = T(TEXT("UI.Stars.LitCount"));
+			Lc.Value = XWTheme::Fmt(TEXT("UI.Stars.Of"), TEXT("A"), XWText::Int(P.Researched.Num()), TEXT("B"), XWText::Int(Trees.GetNodeCount()));
+			A.Reads.Add(IconCell(Lc));
+		}
 		// 选中：没选时科技在研 → 文化在研 → 第一颗可研究
 		FSel& Sl = Sel();
 		if (Sl.Star.IsNone() && Sl.Fruit.IsNone())
@@ -707,6 +870,7 @@ namespace XWC3StarsImpl
 			{ T(TEXT("UI.Stars.KeyWheel")), T(TEXT("UI.Stars.KeyZoom")) },
 			{ T(TEXT("UI.Stars.KeyHover")), T(TEXT("UI.Stars.KeyTerm")) },
 			{ T(TEXT("UI.Stars.KeyEsc")), T(TEXT("UI.Stars.KeyClose")) } };
+		A.KeyRow = K;   // 键位行在框外左下（巡检 F4）
 		A.Body = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[
@@ -721,8 +885,7 @@ namespace XWC3StarsImpl
 					]
 				]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(16.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Right]]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)[Keys(K)];
+			];
 		return ReadPane(A);
 	}
 

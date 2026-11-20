@@ -11,6 +11,8 @@
 #include "Game/XWGameUserSettings.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GeneralProjectSettings.h"
+#include "Rendering/DrawElements.h"
+#include "Rendering/SlateRenderer.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -66,6 +68,36 @@ namespace XWC3ShellPagesImpl
 
 	// --- 菜单的一项（主菜单缎带 / 暂停菜单条） -----------------------------------
 
+	/** 切角条的外形（样张 13 .mi / .pi 的 clip-path）：左右各往里切 L、R 像素到中线；Inset 往里收（画内底用） */
+	TArray<FVector2f> NotchedShape(const FVector2f& S, float L, float R, float Inset)
+	{
+		return { FVector2f(Inset, Inset), FVector2f(S.X - Inset, Inset), FVector2f(S.X - R - Inset, S.Y * 0.5f), FVector2f(S.X - Inset, S.Y - Inset),
+			FVector2f(Inset, S.Y - Inset), FVector2f(L + Inset, S.Y * 0.5f) };
+	}
+
+	/** 填一个多边形，颜色按位置线性渐变（bVertical：上 A 下 B；否则左 A 右 B）。外形对中心是星形就行（同 XWC3::PaintPolygon 的扇形填法） */
+	void PaintGradientPolygon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const TArray<FVector2f>& Pts, const FVector2f& S, const FLinearColor& A, const FLinearColor& B, bool bVertical)
+	{
+		const int32 N = Pts.Num();
+		if (N < 3 || !FSlateApplication::IsInitialized()) { return; }
+		const FSlateResourceHandle Res = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*White());
+		const FSlateRenderTransform& Xf = Geo.GetAccumulatedRenderTransform();
+		auto ColorAt = [&](const FVector2f& P)
+		{
+			const float U = FMath::Clamp(bVertical ? P.Y / FMath::Max(1.f, S.Y) : P.X / FMath::Max(1.f, S.X), 0.f, 1.f);
+			return FMath::Lerp(A, B, U).ToFColor(true);
+		};
+		FVector2f Centre(0.f, 0.f);
+		for (const FVector2f& P : Pts) { Centre += P; }
+		Centre /= (float)N;
+		TArray<FSlateVertex> Verts;
+		TArray<SlateIndex> Indices;
+		Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, Centre, FVector2f(0.5f, 0.5f), ColorAt(Centre)));
+		for (const FVector2f& P : Pts) { Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, P, FVector2f(0.5f, 0.5f), ColorAt(P))); }
+		for (int32 I = 0; I < N; ++I) { Indices.Add(0); Indices.Add((SlateIndex)(1 + I)); Indices.Add((SlateIndex)(1 + (I + 1) % N)); }
+		FSlateDrawElement::MakeCustomVerts(Out, Layer, Res, Verts, Indices, nullptr, 0, 0);
+	}
+
 	class SMenuItemC3 : public SCompoundWidget
 	{
 	public:
@@ -85,11 +117,13 @@ namespace XWC3ShellPagesImpl
 			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			if (bRibbon)
 			{
-				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22.f, 0.f, 10.f, 0.f)
-					[SNew(SBox).WidthOverride(14.f)[SNew(STextBlock).Text(FText::FromString(TEXT(">"))).Font(Sans(ESize::L, true)).ColorAndOpacity_Lambda([this]() { return FSlateColor(bSelected.Get() ? Cream : FLinearColor::Transparent); })]];
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22.f, 0.f, 10.f, 0.f)   // 「>」只跟着能选的那一项（巡检 F5：灰着的项上不出箭头，免得看着像两个高亮）
+					[SNew(SBox).WidthOverride(14.f)[SNew(STextBlock).Text(FText::FromString(TEXT(">"))).Font(Sans(ESize::L, true)).ColorAndOpacity_Lambda([this]() { return FSlateColor(bSelected.Get() && bEnabled ? Cream : FLinearColor::Transparent); })]];
 			}
+			FSlateFontInfo ItemFont = Sans(ESize::H3, false);
+			ItemFont.LetterSpacing = 250;   // 样张 13 .mi / .pi：字距 6px
 			Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).HAlign(bRibbon ? HAlign_Left : HAlign_Center)
-				[SNew(STextBlock).Text(A._Text).Font(Sans(bRibbon ? ESize::H3 : ESize::L, false)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? OffText : bSelected.Get() ? Cream : XWTheme::Text); })];
+				[SNew(STextBlock).Text(A._Text).Font(ItemFont).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? OffText : bSelected.Get() ? Cream : XWTheme::Text); })];
 			if (!A._Note.IsEmpty())
 			{
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 26.f, 0.f)[SNew(STextBlock).Text(A._Note).Font(Sans(ESize::S)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? Bad : bSelected.Get() ? GoldLight : Dim); })];
@@ -98,10 +132,15 @@ namespace XWC3ShellPagesImpl
 		}
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
+			// 样张 13：主菜单缎带只切右端（96%），选中左红右暗红横渐变；暂停菜单条两头燕尾（4% / 96%），底 Ink2，选中上亮下深竖渐变（巡检 F4）
 			const FVector2f Size = Geo.GetLocalSize();
 			const bool bOn = bSelected.Get() && bEnabled;
-			PaintRect(Out, Layer, Geo, FVector2f(0.f, 0.f), Size, bOn ? RedDeep : FLinearColor(0.04f, 0.03f, 0.045f, 0.85f));
-			PaintFrame(Out, Layer + 1, Geo, FVector2f(0.f, 0.f), Size, bOn ? Ink : Line, 1.5f, FLinearColor::Transparent, 0.f);
+			const float L = bRibbon ? 0.f : Size.X * 0.04f, R = Size.X * 0.04f;
+			PaintPolygon(Out, Layer, Geo, NotchedShape(Size, L, R, 0.f), bOn ? Ink : Line);   // 1.5px 外框
+			const TArray<FVector2f> Inner = NotchedShape(Size, L, R, 1.5f);
+			if (bOn && bRibbon) { PaintGradientPolygon(Out, Layer + 1, Geo, Inner, Size, FLinearColor::FromSRGBColor(FColor(0xc4, 0x1b, 0x2a)), FLinearColor::FromSRGBColor(FColor(0x6a, 0x0f, 0x18)), false); }
+			else if (bOn) { PaintGradientPolygon(Out, Layer + 1, Geo, Inner, Size, RedLight, FLinearColor::FromSRGBColor(FColor(0xd5, 0x20, 0x2f)), true); }
+			else { PaintPolygon(Out, Layer + 1, Geo, Inner, bRibbon ? FLinearColor::FromSRGBColor(FColor(10, 8, 11, 230)) : Ink2); }
 			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
 		}
 		virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent& E) override
@@ -193,7 +232,9 @@ namespace XWC3ShellPagesImpl
 			{
 				Confirm(T(TEXT("UI.Shell.Quit")), T(TEXT("UI.Shell.QuitBody")), []() { if (XWC3Shell::GetHost().Quit) { XWC3Shell::GetHost().Quit(); } });
 			} });
-			Sel = 0;
+			for (FEntry& E : Entries) { if (!E.bEnabled && E.Note.IsEmpty()) { E.Note = T(TEXT("UI.Shell.NoHost")); } }   // 灰着的项右边写原因（规格 S9；巡检 F4）
+			Sel = Entries.IndexOfByPredicate([](const FEntry& E) { return E.bEnabled; });   // 起手停在第一个能选的项上（巡检 F5）
+			if (Sel == INDEX_NONE) { Sel = 0; }
 
 			TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 			for (int32 I = 0; I < Entries.Num(); ++I)
@@ -228,6 +269,12 @@ namespace XWC3ShellPagesImpl
 #if !UE_BUILD_SHIPPING
 			Version = FText::Format(FText::FromString(TEXT("{0} · {1}")), Version, T(TEXT("UI.Shell.DevBuild")));
 #endif
+			// 标题照样张 13 .logo：楷体 96、字距 22、下投墨影；英文 18、字距 10（巡检 F4）
+			FSlateFontInfo TitleFont = Kai(ESize::H1, true);
+			TitleFont.Size = 96;
+			TitleFont.LetterSpacing = 230;
+			FSlateFontInfo TitleEnFont = Sans(ESize::XL);
+			TitleEnFont.LetterSpacing = 555;
 			ChildSlot
 			[
 				SNew(SOverlay)
@@ -235,8 +282,8 @@ namespace XWC3ShellPagesImpl
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(150.f, 150.f, 0.f, 0.f))
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.Shell.Title")), Kai(ESize::H1, true), Cream)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 6.f, 0.f, 0.f)[Label(T(TEXT("UI.Shell.TitleEn")), Sans(ESize::M), Dim)]
+					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(T(TEXT("UI.Shell.Title"))).Font(TitleFont).ColorAndOpacity(FSlateColor(Cream)).ShadowOffset(FVector2D(0.0, 6.0)).ShadowColorAndOpacity(Ink)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 4.f, 0.f, 0.f)[Label(T(TEXT("UI.Shell.TitleEn")), TitleEnFont, Dim)]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(150.f, 400.f, 0.f, 0.f))[List]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 24.f, 14.f))[Label(Version, Sans(ESize::S), Dim)]
@@ -248,7 +295,7 @@ namespace XWC3ShellPagesImpl
 
 	// --- 设置 ------------------------------------------------------------------
 
-	/** 分段选择：一格一个选项，选中暗红底红框 */
+	/** 分段选择：一格一个选项（样张 13 .seg b）：平常凹底 Line2 框，选中暗红底红框 */
 	TSharedRef<SWidget> Segmented(const TArray<FXWC3Option>& Options, TFunction<FString()> Get, TFunction<void(const FString&)> Set)
 	{
 		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(4.f, 4.f));
@@ -260,9 +307,13 @@ namespace XWC3ShellPagesImpl
 				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 				.OnClicked_Lambda([Set, V]() { Set(V); return FReply::Handled(); })
 				[
-					SNew(SBorder).BorderImage(White()).Padding(FMargin(14.f, 6.f))
-					.BorderBackgroundColor_Lambda([Get, V]() { return FSlateColor(Get() == V ? RedDark : Panel2); })
-					[SNew(STextBlock).Text(O.Label).Font(Sans(ESize::M)).ColorAndOpacity_Lambda([Get, V]() { return FSlateColor(Get() == V ? Cream : XWTheme::Text); })]
+					SNew(SBorder).BorderImage(White()).Padding(1.5f)
+					.BorderBackgroundColor_Lambda([Get, V]() { return FSlateColor(Get() == V ? Red : Line2); })
+					[
+						SNew(SBorder).BorderImage(White()).Padding(FMargin(12.f, 4.f))
+						.BorderBackgroundColor_Lambda([Get, V]() { return FSlateColor(Get() == V ? RedDark : Ink2); })
+						[SNew(STextBlock).Text(O.Label).Font(Sans(ESize::M)).ColorAndOpacity_Lambda([Get, V]() { return FSlateColor(Get() == V ? Cream : XWTheme::Text); })]
+					]
 				]
 			];
 		}
@@ -299,16 +350,18 @@ namespace XWC3ShellPagesImpl
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Btn(TEXT(">"), 1)];
 	}
 
+	/** 设置的一项（样张 13 .opt）：名 · 控件，下面一句说明，项与项之间 1px 分隔线 */
 	TSharedRef<SWidget> SettingRow(const FText& Name, const TSharedRef<SWidget>& Control, const FText& Note = FText::GetEmpty())
 	{
 		return SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 10.f, 4.f, 0.f)
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(150.f)[Label(Name, Sans(ESize::M), Dim)]]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Control]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(150.f, 0.f, 0.f, 2.f)[SNew(SBox).Visibility(Note.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Note, Sans(ESize::S), Dim, true, 640.f)]];
+			+ SVerticalBox::Slot().AutoHeight().Padding(154.f, 4.f, 0.f, 0.f)[SNew(SBox).Visibility(Note.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Note, Sans(ESize::S), Dim, true, 640.f)]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line2))]];
 	}
 
 	TSharedRef<SWidget> TextBox(const FString& Initial, bool bPassword, TFunction<void(const FString&)> OnChanged)
@@ -393,7 +446,7 @@ namespace XWC3ShellPagesImpl
 			TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 			for (int32 I = 0; I < 5; ++I)
 			{
-				Tabs->AddSlot().AutoWidth().Padding(0.f, 0.f, 4.f, 0.f)[SNew(STab).Text(T(TabKeys[I])).bOn(I == Tab).OnClicked(FSimpleDelegate::CreateLambda([this, I]() { Tab = I; Build(); }))];
+				Tabs->AddSlot().FillWidth(1.f).Padding(0.f, 0.f, I < 4 ? 6.f : 0.f, 0.f)[SNew(STab).Text(T(TabKeys[I])).bOn(I == Tab).OnClicked(FSimpleDelegate::CreateLambda([this, I]() { Tab = I; Build(); }))];   // 五个页签等分一行（样张 13 .tab flex:1）
 			}
 			TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 			TArray<FXWC3Option> Opt;
@@ -456,11 +509,12 @@ namespace XWC3ShellPagesImpl
 				XWC3Shell::KeyRows(Rows);
 				for (const TPair<FText, FText>& R : Rows) { Body->AddSlot().AutoHeight()[SettingRow(R.Key, Label(R.Value, Sans(ESize::M), XWTheme::Text))]; }
 			}
-			// 制作人员（23-5 甲：设置页最底下一行链接）
-			Body->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 14.f, 0.f, 0.f)[SNew(SLink).Text(T(TEXT("UI.Settings.Credits"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenCredits(); }))];
+			// 制作人员（23-5 甲：设置页最底下一行链接）：固定在底行上方，不跟着最后一项浮（巡检 F5）
+			TSharedRef<SWidget> CreditsLink = SNew(SLink).Text(T(TEXT("UI.Settings.Credits"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenCredits(); }));
 
+			// 底行三钮同高、按竖直中线对齐，钮间 12（样张 13 .wbtns gap 12；巡检 F5）
 			TSharedRef<SWidget> Buttons = SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)
 				[
 					SNew(SOverlay)   // 「应用」有改动才亮：两个钮按改没改换着露（改选项不重拼，免得输入框丢焦点）
 					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Collapsed : EVisibility::Visible; })
@@ -469,8 +523,8 @@ namespace XWC3ShellPagesImpl
 					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Visible : EVisibility::Collapsed; })
 						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply"))).bEnabled(false).Why(T(TEXT("UI.Settings.NoChange")))]]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSettings::Back))];
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSettings::Back))];
 
 			Root->SetContent(SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Dark))]
@@ -483,7 +537,8 @@ namespace XWC3ShellPagesImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Tabs]
 							+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Body]]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)[Buttons]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 10.f, 4.f, 0.f)[CreditsLink]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 22.f)[Buttons]   // 下面留出灰钮的原因行
 						]
 					]
 				]);
@@ -590,6 +645,9 @@ namespace XWC3ShellPagesImpl
 					return FReply::Handled();
 				})
 				[
+					SNew(SBorder).BorderImage(White()).Padding(1.5f)   // 选中的一行金框（规格 S17「选中金框」；巡检 F5）
+					.BorderBackgroundColor(Picked == Path && (!bNew || bSave) ? Gold : FLinearColor::Transparent)
+					[
 					SNew(SBorder).BorderImage(White()).Padding(FMargin(12.f, 8.f))
 					.BorderBackgroundColor(Picked == Path && (!bNew || bSave) ? RedTab : Panel2)
 					[
@@ -603,6 +661,7 @@ namespace XWC3ShellPagesImpl
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Right, Sans(ESize::XS), bOk ? Dim : Bad)]
 					]
+					]
 				];
 		}
 
@@ -614,22 +673,23 @@ namespace XWC3ShellPagesImpl
 			if (!bSave && Saves.Num() == 0) { List->AddSlot().AutoHeight().Padding(0.f, 30.f)[Label(T(TEXT("UI.Saves.Empty")), Sans(ESize::M), Dim)]; }
 			const FXWSaveSummary* Sel = Find(Picked);
 			TSharedRef<SHorizontalBox> Bottom = SNew(SHorizontalBox);
+			// 底行（巡检 F4 / F5）：名字 + 输入框 + 三钮不超过面板内宽（960 − 两边 22 = 916），钮间 12，全部按竖直中线对齐
 			if (bSave)
 			{
 				const FString Blocked = XWC3Shell::GetHost().SaveBlocked ? XWC3Shell::GetHost().SaveBlocked() : FString();
 				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(T(TEXT("UI.Saves.Name")), Sans(ESize::M), Dim)];
-				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[TextBox(Name, false, [this](const FString& V) { Name = V.Left(XWSaveFile::MaxNameLength); })];
-				Bottom->AddSlot().AutoWidth().Padding(8.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(Picked.IsEmpty() ? TEXT("UI.Shell.Save") : TEXT("UI.Saves.Overwrite")))
+				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(320.f)[TextBox(Name, false, [this](const FString& V) { Name = V.Left(XWSaveFile::MaxNameLength); })]];
+				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(Picked.IsEmpty() ? TEXT("UI.Shell.Save") : TEXT("UI.Saves.Overwrite")))
 					.bEnabled(Blocked.IsEmpty()).Why(FText::FromString(Blocked)).OnClicked(FSimpleDelegate::CreateLambda([this]() { DoSave(); }))];
 			}
 			else
 			{
-				Bottom->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled(Sel && Sel->IsLoadable()).Why(T(TEXT("UI.Saves.PickFirst")))
+				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled(Sel && Sel->IsLoadable()).Why(T(TEXT("UI.Saves.PickFirst")))
 					.OnClicked(FSimpleDelegate::CreateLambda([this]() { DoLoad(Picked); }))];
 			}
-			Bottom->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Saves.Delete"))).bEnabled(Sel != nullptr).Why(T(TEXT("UI.Saves.PickFirst")))
+			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Saves.Delete"))).bEnabled(Sel != nullptr).Why(T(TEXT("UI.Saves.PickFirst")))
 				.OnClicked(FSimpleDelegate::CreateLambda([this]() { DoDelete(); }))];
-			Bottom->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSaves::Back))];
+			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSaves::Back))];
 
 			Root->SetContent(SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Dark))]
@@ -642,7 +702,7 @@ namespace XWC3ShellPagesImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)[SNew(SBox).Visibility(Error.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Error, Sans(ESize::M), Bad)]]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Bottom]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 24.f)[Bottom]   // 下面留出灰钮的原因行，不贴角花（巡检 F5）
 						]
 					]
 				]);
@@ -667,16 +727,24 @@ namespace XWC3ShellPagesImpl
 			{ TEXT("UI.Credits.GroupArt"), TEXT("UI.Credits.ArtCards") },
 			{ TEXT("UI.Credits.GroupEngine"), TEXT("UI.Credits.Unreal") },
 		};
+		// 规格 S21：一组一个 P8 折叠块（全部展开）；一条一行，前面一个点，折行悬挂缩进（第二行对齐正文，不像新的一条；巡检 F5）
 		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 		const TCHAR* Last = nullptr;
+		TSharedPtr<SVerticalBox> Group;
 		for (const FLine& L : Lines)
 		{
 			if (!Last || FCString::Strcmp(Last, L.Group) != 0)
 			{
 				Last = L.Group;
-				Box->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 4.f)[Label(T(L.Group), Kai(ESize::L, true), Gold)];
+				Group = SNew(SVerticalBox);
+				Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(SFold).Title(T(L.Group)).bOpen(true)[Group.ToSharedRef()]];
 			}
-			Box->AddSlot().AutoHeight().Padding(12.f, 2.f)[Label(T(L.Text), Sans(ESize::M), XWTheme::Text, true, 620.f)];
+			Group->AddSlot().AutoHeight().Padding(4.f, 2.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(16.f)[Label(FText::FromString(TEXT("·")), Sans(ESize::M, true), Gold)]]
+				+ SHorizontalBox::Slot().FillWidth(1.f)[Label(T(L.Text), Sans(ESize::M), XWTheme::Text, true, 600.f)]
+			];
 		}
 		Box->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Label(T(TEXT("UI.Credits.LicenseNote")), Sans(ESize::S), Dim, true, 620.f)];
 		auto Back = []() { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); } };

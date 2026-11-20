@@ -79,3 +79,6 @@ UI.Market.KeyLeft,左键
 UI.Market.KeyCity,城名：打开城市面板
 UI.Market.KeyLot,拍品：查看
 UI.Market.KeyPerson,人名：查看人物
+UI.Market.TabGoodsName,货单
+UI.Market.TabAuctionName,拍卖会
+UI.Market.PickLot,选中一件拍品后显示出价

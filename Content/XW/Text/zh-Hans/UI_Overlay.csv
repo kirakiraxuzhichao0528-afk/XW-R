@@ -34,3 +34,12 @@ UI.Overlay.Legend.Ultimate,终极权能改过的地
 UI.Overlay.Legend.UltimateTip,暂无记录。
 UI.Overlay.Legend.PresenceTip,这一年看清的那一片（一年一处）。
 UI.Overlay.Legend.AvatarTip,化身真身此刻所在的那一格。
+# 巡检 F4 / F5：图例右边一列短说明、图例展开时的键位
+UI.Overlay.Legend.FloodNote,今年新出的描边
+UI.Overlay.Legend.AlertNote,同警报行
+UI.Overlay.Legend.VolcanoNote,正在活跃
+UI.Overlay.Legend.OmenNote,虚线圈
+UI.Overlay.Legend.PresenceNote,一年一处
+UI.Overlay.KeyLeft,左键
+UI.Overlay.KeyMark,标：打开对应面板
+UI.Overlay.KeyLens,透镜：切换

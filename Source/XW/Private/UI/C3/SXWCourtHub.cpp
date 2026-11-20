@@ -18,8 +18,10 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "World/CourtDay.h"
@@ -63,6 +65,62 @@ namespace XWC3HubImpl
 		if (I < 0 || I >= NumItems || !IsOpen(Items[I].Seg)) { return; }
 		if (TSharedPtr<SXWCourtShell> S = ShellRef().Pin()) { S->EnterSegment(Items[I].Seg); }
 	}
+
+	/**
+	 * 入口页背景 bg/hall 正中那道门拱：上半截在面板后面，面板下面只剩两道金竖线伸到底，像多出一个空框（巡检 F4）。
+	 * 用地面的颜色把面板以下的两道竖线和底边盖掉（金线在 1600 × 900 里 x 638 ~ 641、958 ~ 961，底边 y 896 ~ 899）
+	 */
+	class SArchMask : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SArchMask) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1600.0, 900.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FVector2f K = FVector2f(Geo.GetLocalSize()) / FVector2f(1600.f, 900.f);
+			const FLinearColor Floor = FLinearColor::FromSRGBColor(FColor(0x13, 0x0b, 0x12));
+			const FLinearColor Inside = FLinearColor::FromSRGBColor(FColor(0x11, 0x0a, 0x13));
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(634.f, 560.f) * K, FVector2f(12.f, 340.f) * K, Floor);
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(954.f, 560.f) * K, FVector2f(12.f, 340.f) * K, Floor);
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(646.f, 893.f) * K, FVector2f(308.f, 7.f) * K, Inside);
+			return Layer;
+		}
+	};
+
+	/** 切换条「返回」前的「<」（样张 .back 的 M10 2 4 8l6 6） */
+	class SChevron : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SChevron) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(16.0, 16.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			TArray<FVector2f> Pts = { FVector2f(10.f, 2.f), FVector2f(4.f, 8.f), FVector2f(10.f, 14.f) };
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Pts, ESlateDrawEffect::None, XWTheme::Text, true, 2.2f);
+			return Layer;
+		}
+	};
+
+	/** 切换条的底：深底（样张 rgba(10,8,11,.88)）、2px 墨框、里面一道细金线；「返回」右边一道竖分隔由内容自己画 */
+	class SSwitchFrame : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SSwitchFrame) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { ChildSlot.Padding(FMargin(10.f, 6.f))[A._Content.Widget]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(0x0a, 0x08, 0x0b)).CopyWithNewOpacity(0.92f));
+			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Ink, 2.f, XWTheme::Gold.CopyWithNewOpacity(0.45f), 1.f);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+		}
+	};
 
 	/** 分隔：一道线，正中一颗红菱 */
 	class SDiamondRule : public SLeafWidget
@@ -130,20 +188,20 @@ namespace XWC3CourtHub
 			];
 		XWC3Guide::Mark(TEXT("Court.End"), End);
 
-		// 右边一张说明：现在选中的那一样做什么
-		TSharedRef<SWidget> Help = SNew(SBox).WidthOverride(296.f)
-		[
-			SNew(STextBlock).AutoWrapText(true).Font(Sans(ESize::M)).ColorAndOpacity(FSlateColor(XWTheme::Text))
-			.Text_Lambda([]() { return Key(Items[FMath::Clamp(Sel(), 0, NumItems - 1)].Seg, TEXT("Help")); })
-		];
-		TSharedRef<SWidget> HelpFlavor = SNew(STextBlock).AutoWrapText(true).Font(Kai(ESize::M)).ColorAndOpacity(FSlateColor(GodLight))
+		// 右边一张说明：现在选中的那一样做什么。照样张 05 的 .tip：不留空标题行（原来顶上空约 60），宽 320（原 300 折出单字「实。」）
+		const float HelpW = 320.f;
+		TSharedRef<SWidget> Help = SNew(STextBlock).WrapTextAt(HelpW - 36.f).Font(Sans(ESize::M)).ColorAndOpacity(FSlateColor(XWTheme::Text)).LineHeightPercentage(1.15f)
+			.Text_Lambda([]() { return Key(Items[FMath::Clamp(Sel(), 0, NumItems - 1)].Seg, TEXT("Help")); });
+		TSharedRef<SWidget> HelpFlavor = SNew(STextBlock).WrapTextAt(HelpW - 36.f).Font(Kai(ESize::M)).ColorAndOpacity(FSlateColor(GodLight))
 			.Text_Lambda([]() { return Key(Items[FMath::Clamp(Sel(), 0, NumItems - 1)].Seg, TEXT("Flavor")); });
-		FTipContent HelpBox;
-		HelpBox.Rows.Add(Help);
-		HelpBox.Rows.Add(HelpFlavor);
+		TSharedRef<SWidget> HelpCard = TipFrame(
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Help]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[HelpFlavor],
+			HelpW, FMargin(18.f, 22.f, 18.f, 12.f));
 
 		return SNew(SOverlay)
-			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("bg/hall")))]
+			+ SOverlay::Slot()[MakeHallBackdrop()]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 156.f, 0.f, 0.f))
 			[
 				SNew(SBox).WidthOverride(532.f)
@@ -158,7 +216,7 @@ namespace XWC3CourtHub
 				]
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 100.f, 0.f, 0.f))[Picture(TEXT("deco/emblem_open"), 100.f)]
-			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(1104.f, 266.f, 0.f, 0.f))[TipBox(HelpBox, false, 296.f)];
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(1100.f, 262.f, 0.f, 0.f))[HelpCard];
 	}
 
 	TSharedRef<SWidget> MakeSegmentPage(const TWeakPtr<SXWCourtShell>& Shell, FName Segment, bool bOptional)
@@ -182,24 +240,39 @@ namespace XWC3CourtHub
 		// 「无事」：要处理祈愿的几段，这次临世没有祈愿时
 		const bool bNothing = W && (Seg == TEXT("Seg.Memorials") || Seg == TEXT("Seg.Council") || Seg == TEXT("Seg.Docs")) && XWCourtDay::CountUnhandled(*W) == 0;
 
-		FSlateFontInfo Big = Kai(ESize::H1, true);
-		Big.Size = 52.f;
-		Big.LetterSpacing = 300;
-		TSharedRef<SVerticalBox> Mid = SNew(SVerticalBox);
-		if (bNothing)
-		{
-			Mid->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Court.Nothing")), Big, Cream)];
-			Mid->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Court.NothingFlavor")), Kai(ESize::XL), Dim)];
-		}
-		else
-		{
-			Mid->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(*(FString(TEXT("UI.Court.Seg.")) + Seg)), Big, Cream)];
-			Mid->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Court.PageLater"), TEXT("Step"), XWText::Int(Step)), Sans(ESize::B), Dim)];
-		}
-		TSharedRef<SOverlay> O = SNew(SOverlay)
-			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Mid];
+		TSharedRef<SWidget> Mid = bNothing
+			? MakeEmptyState(XWText::Get(TEXT("UI.Court.Nothing")), XWText::Get(TEXT("UI.Court.NothingFlavor")))
+			: MakeEmptyState(XWText::Get(*(FString(TEXT("UI.Court.Seg.")) + Seg)), XWTheme::Fmt(TEXT("UI.Court.PageLater"), TEXT("Step"), XWText::Int(Step)));
+		// 这一段自己的背景（巡检 F4：「无事」页原来是平的暗紫底，和前后几页不连）：批阅文书是书桌、呈册是呈册的底、议事会是议事厅
+		const TCHAR* Bg = Seg == TEXT("Seg.Docs") ? TEXT("docs/desk") : Seg == TEXT("Seg.Memorials") ? TEXT("memo/bg") : Seg == TEXT("Seg.Council") ? TEXT("talk/council") : nullptr;
+		TSharedRef<SOverlay> O = SNew(SOverlay);
+		if (Bg) { O->AddSlot()[SNew(SImage).Image(Image(Bg))]; }
+		O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Mid];
 		if (bOptional) { O->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))[MakeSwitchStrip(Shell, Segment)]; }   // 左上一条切换：返回 + 四个小图标
 		return O;
+	}
+
+	TSharedRef<SWidget> MakeHallBackdrop()
+	{
+		return SNew(SOverlay)
+			+ SOverlay::Slot()[SNew(SImage).Image(XWTheme::Image(TEXT("bg/hall")))]
+			+ SOverlay::Slot()[SNew(XWC3HubImpl::SArchMask)];
+	}
+
+	TSharedRef<SWidget> MakeEmptyState(const FText& Title, const FText& Line)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		FSlateFontInfo Big = Kai(ESize::H1, true);
+		Big.Size = 40.f;
+		Big.LetterSpacing = 300;
+		// 字下垫一块暗底：书桌、殿堂这类亮一些的背景上也读得清
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.02f, 0.015f, 0.025f, 0.72f)).Padding(FMargin(56.f, 26.f))
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Title, Big, Cream)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Label(Line, Kai(ESize::XL), Dim)]
+			];
 	}
 
 	TSharedRef<SWidget> MakeSwitchStrip(const TWeakPtr<SXWCourtShell>& Shell, FName Segment)
@@ -212,10 +285,19 @@ namespace XWC3CourtHub
 			TSharedRef<SHorizontalBox> Strip = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f, 10.f, 0.f)
 				[
-					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(8.f, 4.f))
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(4.f, 0.f))
 					.OnClicked_Lambda([]() { if (TSharedPtr<SXWCourtShell> S = ShellRef().Pin()) { S->ShowHub(); } return FReply::Handled(); })
-					[Label(XWText::Get(TEXT("UI.Court.Back")), Sans(ESize::B), Cream)]
-				];
+					[
+						SNew(SBox).HeightOverride(42.f).VAlign(VAlign_Center)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SChevron)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Court.Back")), Sans(ESize::B), XWTheme::Text)]
+						]
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 4.f, 8.f, 4.f)   // 「返回」右边一道竖分隔（样张 .back 的 border-right）
+				[SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(XWTheme::Line))]];
 			for (int32 I = 0; I < NumItems; ++I)
 			{
 				const bool bOpen = IsOpen(Items[I].Seg);
@@ -242,7 +324,7 @@ namespace XWC3CourtHub
 					]
 				];
 			}
-			return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.04f, 0.03f, 0.045f, 0.88f)).Padding(FMargin(6.f, 6.f))[Strip];
+			return SNew(SSwitchFrame)[Strip];   // 深底 + 墨框 + 细金线（巡检 F4：原来是平的灰紫块、像调试面板）
 	}
 
 	FReply OnHubKey(const FKeyEvent& E)

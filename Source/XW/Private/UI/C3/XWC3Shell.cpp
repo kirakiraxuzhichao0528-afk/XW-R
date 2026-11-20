@@ -10,6 +10,9 @@
 #include "Kismet/KismetSystemLibrary.h"
 #include "LLM/XWLLMClient.h"
 #include "Look/XWLookSubsystem.h"
+#include "UI/C3/XWC3Court.h"
+#include "World/CourtDay.h"
+#include "World/XWWorld.h"
 
 namespace XWC3ShellImpl
 {
@@ -174,7 +177,7 @@ namespace XWC3Shell
 		Out.Reset();
 		for (EWindowMode::Type M : Modes)
 		{
-			Out.Add({ FString::FromInt((int32)M), XWText::Get(M == EWindowMode::Fullscreen ? TEXT("Settings.ModeFullscreen") : M == EWindowMode::WindowedFullscreen ? TEXT("Settings.ModeBorderless") : TEXT("Settings.ModeWindowed")) });
+			Out.Add({ FString::FromInt((int32)M), XWText::Get(M == EWindowMode::Fullscreen ? TEXT("Settings.ModeFullscreen") : M == EWindowMode::WindowedFullscreen ? TEXT("UI.Settings.ModeBorderless") : TEXT("Settings.ModeWindowed")) });
 		}
 	}
 
@@ -273,6 +276,10 @@ namespace XWC3Shell
 
 	FText DefaultSaveName()
 	{
-		return FText::FormatNamed(XWText::Get(TEXT("UI.Saves.DefaultName")), TEXT("N"), FText::AsNumber(HostRef().GetTurn ? HostRef().GetTurn() : 0));
+		// 年份与顶栏同一套算法（日历的年，不是回合号；巡检 F5：新建默认名写「第 0 年」、顶栏写「第 1 年」）
+		const FXWWorld* W = XWC3Court::World();
+		const int32 Turn = HostRef().GetTurn ? HostRef().GetTurn() : W ? W->GetCurrentTurn() : 0;
+		const int32 Year = W ? XWCourtDay::GetCalendarOfTurn(*W, Turn).Year : Turn + 1;
+		return FText::FormatNamed(XWText::Get(TEXT("UI.Saves.DefaultName")), TEXT("N"), FText::AsNumber(Year));
 	}
 }

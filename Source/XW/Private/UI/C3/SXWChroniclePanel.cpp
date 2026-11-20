@@ -140,7 +140,16 @@ namespace XWC3ChronImpl
 	TSharedRef<SWidget> DiamondW(int32 N)
 	{
 		const FText Name = ImportanceName(N);
-		return WithTip(Label(Diamonds(N), Sans(ESize::S), N >= 3 ? XWTheme::Red : N == 2 ? Gold : Dim), [Name](int32)
+		// 样张 27 .imp：亮的金色实心、没到的暗色实心（巡检 F4：原来白 / 灰空心）
+		FString Lit, Unlit;
+		for (int32 i = 0; i < 3; ++i) { (i < N ? Lit : Unlit) += TEXT("\u25C6"); }
+		TSharedRef<SWidget> D = SNew(SBox).MinDesiredWidth(46.f).HAlign(HAlign_Right)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[Label(FText::FromString(Lit), Sans(ESize::S), Gold)]
+				+ SHorizontalBox::Slot().AutoWidth()[Label(FText::FromString(Unlit), Sans(ESize::S), XWTheme::Line)]
+			];
+		return WithTip(D, [Name](int32)
 			{ FTipContent C; C.Title = XWText::Get(TEXT("UI.Chronicle.Importance")); C.Rows.Add(Label(Name, Sans(ESize::M), XWTheme::Text)); return C; });
 	}
 
@@ -150,6 +159,7 @@ namespace XWC3ChronImpl
 		const FString G = GroupOf(*R.Entry);
 		return G == TEXT("Civ") ? TEXT("icon/ic-crown") : G == TEXT("Person") ? TEXT("icon/ic-person") : G == TEXT("God") ? TEXT("oracle/g-eye") : TEXT("menu/locate");
 	}
+	bool IsGodRow(const FRow& R) { return R.Entry && GroupOf(*R.Entry) == TEXT("God"); }
 
 	/** 一条的整句（组、年标题的「最重要的一条」用；16-6 甲：整句，长了截断） */
 	FText Sentence(const FRow& R)
@@ -214,7 +224,8 @@ namespace XWC3ChronImpl
 
 	TSharedRef<SWidget> RowW(const FRow& R)
 	{
-		TSharedRef<SWidget> Icon = SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(IconOf(R))).ColorAndOpacity(FSlateColor(Dim))];
+		// 样张 27 .ce .ic：32 圆章（神的用紫托），图标占一半（巡检 F4：原来 22 的暗色细线）
+		TSharedRef<SWidget> Icon = IconDisc(IconOf(R), 32.f, Cream, IsGodRow(R) ? TEXT("seal/medgod") : TEXT("seal/medring"));
 		if (R.Story)
 		{
 			const FStoryRecord* St = R.Story;
@@ -329,19 +340,52 @@ namespace XWC3ChronImpl
 		return FText::GetEmpty();
 	}
 
+	/** 筛选一类的圆章图标（样张 27 .fl .ic） */
+	FString FilterIcon(EFilter F)
+	{
+		switch (F)
+		{
+		case EFilter::Civ:    return TEXT("icon/ic-crown");
+		case EFilter::Person: return TEXT("icon/ic-person");
+		case EFilter::World:  return TEXT("menu/locate");
+		case EFilter::God:    return TEXT("oracle/g-eye");
+		case EFilter::War:    return TEXT("alert/war");
+		case EFilter::Story:  return TEXT("icon/g-docs");
+		case EFilter::Top:    return TEXT("nav/report");
+		default:              return TEXT("nav/chronicle");
+		}
+	}
+
 	TSharedRef<SWidget> FilterW()
 	{
 		struct FItem { EFilter F; const TCHAR* Key; };
 		static const FItem Items[] = { { EFilter::All, TEXT("UI.Chronicle.FilterAll") }, { EFilter::Civ, TEXT("Chronicle.Group.Civ") }, { EFilter::Person, TEXT("Chronicle.Group.Person") },
 			{ EFilter::World, TEXT("Chronicle.Group.World") }, { EFilter::God, TEXT("Chronicle.Group.God") }, { EFilter::War, TEXT("UI.Chronicle.FilterWar") },
 			{ EFilter::Story, TEXT("UI.Chronicle.FilterStory") }, { EFilter::Top, TEXT("UI.Chronicle.FilterTop") } };
+		const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("WhiteBrush");
 		TSharedRef<SVerticalBox> Col = SNew(SVerticalBox);
 		FText Current;
 		for (const FItem& I : Items) { if (I.F == S().Filter) { Current = XWText::Get(I.Key); } }
-		Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(Fmt(TEXT("UI.Chronicle.FilterTitle"), TEXT("Name"), Current), Kai(ESize::B, true), Cream)];
+		// 样张 27 左栏：一块折叠块（块头红左条 + 金三角 + 「筛选」+ 现在的筛选），块里一行一类、前面圆章图标；整块带框（巡检 F4）
+		FSlateFontInfo HF = Kai(ESize::B, true);
+		HF.LetterSpacing = 125;
+		TSharedRef<SWidget> Head = SNew(SBox).HeightOverride(40.f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(WhiteB).ColorAndOpacity(FSlateColor(RedTab))]
+				+ SOverlay::Slot().HAlign(HAlign_Left)[SNew(SBox).WidthOverride(3.f)[SNew(SImage).Image(WhiteB).ColorAndOpacity(FSlateColor(XWTheme::Red))]]
+				+ SOverlay::Slot().Padding(FMargin(14.f, 0.f, 12.f, 0.f))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(FText::FromString(TEXT("\u25BC")), Sans(ESize::XS), Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Chronicle.Filter")), HF, Cream)]
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(Current, Sans(ESize::S), Dim)]
+				]
+			];
+		TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
 		if (HasFocus())
 		{
-			Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+			Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
 			[
 				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 				.OnClicked_Lambda([]() { S().Focus = FFocus(); Refresh(); return FReply::Handled(); })
@@ -352,21 +396,34 @@ namespace XWC3ChronImpl
 		{
 			const EFilter F = I.F;
 			const bool bOn = F == S().Filter;
-			Col->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)
+			Rows->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)
 			[
 				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 				.OnClicked_Lambda([F]() { S().Filter = F; Refresh(); return FReply::Handled(); })
 				[
-					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(bOn ? RedTab : Ink2)).Padding(FMargin(12.f, 7.f))
+					SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(bOn ? RedTab : Ink2)).Padding(FMargin(8.f, 4.f, 12.f, 4.f))
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.f)[Label(XWText::Get(I.Key), Sans(ESize::M, bOn), bOn ? Cream : XWTheme::Text)]
-						+ SHorizontalBox::Slot().AutoWidth()[Label(XWText::Int(CountOf(F)), Sans(ESize::M), Dim)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
+						[IconDisc(FilterIcon(F), 28.f, bOn ? Cream : XWTheme::Text, F == EFilter::God ? TEXT("seal/medgod") : TEXT("seal/medring"))]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(XWText::Get(I.Key), Sans(ESize::M, bOn), bOn ? Cream : XWTheme::Text)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Int(CountOf(F)), Sans(ESize::M), Dim)]
 					]
 				]
 			];
 		}
-		Col->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Chronicle.VisibleNote")), Sans(ESize::S), Dim, true, 230.f)];
+		Col->AddSlot().AutoHeight()
+		[
+			SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Line2)).Padding(1.5f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Head]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(6.f, 8.f))[Rows]]
+			]
+		];
+		// 「仅显示本国可知的记录」放左栏最底（样张 .foot2）
+		Col->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
+		Col->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Chronicle.VisibleNote")), Sans(ESize::S), Dim, true, 250.f)];
 		return Col;
 	}
 
@@ -382,8 +439,7 @@ namespace XWC3ChronImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Dark))]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
-				[SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)[SAssignNew(Body, SBox)]]
+				+ SOverlay::Slot()[SAssignNew(Body, SBox)]   // ReadPane 自己摆进 1600 x 900 设计框（left 112、top 134）
 			];
 			Rebuild();
 		}
@@ -401,25 +457,16 @@ namespace XWC3ChronImpl
 		void Rebuild()
 		{
 			if (!W()) { Body->SetContent(SNullWidget::NullWidget); return; }
-			Body->SetContent(
-				SNew(SPanelC3).Title(XWText::Get(TEXT("UI.Chronicle.Title"))).Padding(FMargin(30.f, 46.f, 30.f, 16.f))
-				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Chronicle.Flavor")), Kai(ESize::M), Dim)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[CloseButton(FSimpleDelegate::CreateStatic(&SChroniclePanel::Close))]
-					]
-					+ SVerticalBox::Slot().FillHeight(1.f).Padding(0.f, 12.f, 0.f, 0.f)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(260.f)[FilterW()]]
-						+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)[ListW()]
-					]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)
-					[Keys({ { XWText::Get(TEXT("UI.Chronicle.KeyHover")), XWText::Get(TEXT("UI.Chronicle.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Chronicle.KeyLeft")), XWText::Get(TEXT("UI.Chronicle.KeyLeftDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Chronicle.Close")) } })]
-				]);
+			// 只读面板框统一（巡检 F4）：缎带在框内左上、氛围句同一行、关闭收在页头行；键位行在框外左下
+			FReadPaneArgs A;
+			A.Title = XWText::Get(TEXT("UI.Chronicle.Title"));
+			A.Sub = XWText::Get(TEXT("UI.Chronicle.Flavor"));
+			A.OnClose = FSimpleDelegate::CreateStatic(&SChroniclePanel::Close);
+			A.KeyRow = { { XWText::Get(TEXT("UI.Chronicle.KeyHover")), XWText::Get(TEXT("UI.Chronicle.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Chronicle.KeyLeft")), XWText::Get(TEXT("UI.Chronicle.KeyLeftDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Chronicle.Close")) } };
+			A.Body = SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(270.f)[FilterW()]]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)[ListW()];
+			Body->SetContent(ReadPane(A));
 		}
 	private:
 		TSharedPtr<SBox> Body;

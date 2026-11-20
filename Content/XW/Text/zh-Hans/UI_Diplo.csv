@@ -182,3 +182,15 @@ UI.Diplo.Term.Score.Tip,一场仗打到现在，宣战一方占了多少上风�
 UI.Diplo.Term.Vassal,附庸
 UI.Diplo.Term.Vassal.Tip,向宗主称臣、年年朝贡的国。
 UI.Diplo.WatchBattle,观战 ›
+UI.Diplo.LegendWar,交战
+UI.Diplo.LegendWary,戒备或待答
+UI.Diplo.LegendAlly,盟友
+UI.Diplo.LegendOther,其余
+UI.Diplo.NoneKnownHint,派人探索边境外的土地后，接触到的国家会出现在这里。
+UI.Diplo.CellKnown,已接触
+UI.Diplo.CellWar,交战
+UI.Diplo.CellAlly,盟友
+UI.Diplo.TabNationsName,诸国
+UI.Diplo.GroupOursName,本国交战中
+UI.Diplo.GroupOthersName,别国之间
+UI.Diplo.WarCount,{N} 场

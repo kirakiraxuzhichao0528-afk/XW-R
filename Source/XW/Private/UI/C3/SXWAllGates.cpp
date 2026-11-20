@@ -15,7 +15,9 @@
 #include "Game/XWDemoPlayerController.h"
 #include "Styling/CoreStyle.h"
 #include "UI/XWMapHighlights.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Widgets/Images/SImage.h"
+#include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
@@ -121,6 +123,64 @@ namespace XWC3AllGatesImpl
 		XWC3AllGates::Cancel();
 	}
 
+	/** 模式条的框（样张 30 .ustrip）：面板底、3px 墨框、内 2px 线、下沉投影 */
+	class SStripFrame : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SStripFrame) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { ChildSlot.Padding(FMargin(26.f, 10.f))[A._Content.Widget]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			using namespace XWTheme;
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f(0.f, 10.f), S, Shadow);
+			XWC3::PaintRect(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(23, 19, 26, 235)));
+			XWC3::PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S, Ink, 3.f, Line, 2.f);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+		}
+	};
+
+	/** 模式条左边的紫色斜角标签（样张 30 .ustrip .rb：两头往里切 7%） */
+	class SModeTag : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SModeTag) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { ChildSlot[SNew(SBox).HeightOverride(40.f).VAlign(VAlign_Center).Padding(FMargin(34.f, 0.f))[A._Content.Widget]]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			const float K = S.X * 0.07f;
+			XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 0.f), FVector2f(S.X, 0.f), FVector2f(S.X - K, S.Y * 0.5f), FVector2f(S.X, S.Y), FVector2f(0.f, S.Y), FVector2f(K, S.Y * 0.5f) },
+				FLinearColor::FromSRGBColor(FColor(0x5a, 0x3f, 0xb0)));
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
+		}
+	};
+
+	/** 一步：圆里写序号 + 步名；走过的暗紫实心、现在的亮紫实心、没到的空心细框（样张 30 .st） */
+	TSharedRef<SWidget> StepChip(int32 N, const FText& Name, int32 Current)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		static const FSlateRoundedBoxBrush Done(FLinearColor::FromSRGBColor(FColor(0x4a, 0x3a, 0x7a)), 11.f, FLinearColor::FromSRGBColor(FColor(0x4a, 0x3a, 0x7a)), 1.5f);
+		static const FSlateRoundedBoxBrush Now(FLinearColor::FromSRGBColor(FColor(0x7b, 0x5a, 0xe0)), 11.f, FLinearColor::FromSRGBColor(FColor(0x7b, 0x5a, 0xe0)), 1.5f);
+		static const FSlateRoundedBoxBrush Todo(FLinearColor::Transparent, 11.f, FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a)), 1.5f);
+		const bool bDone = N < Current, bNow = N == Current;
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
+			[
+				SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)
+				[
+					SNew(SBorder).BorderImage(bDone ? &Done : bNow ? &Now : &Todo).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f)
+					[Label(FText::AsNumber(N), Sans(ESize::XS, true), bNow || bDone ? Cream : Dim)]
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Name, Sans(ESize::L, bNow), bNow ? Cream : bDone ? XWTheme::Text : Dim)];
+	}
+
 	class SAllGates : public SCompoundWidget
 	{
 	public:
@@ -162,13 +222,21 @@ namespace XWC3AllGatesImpl
 		{
 			using namespace XWTheme;
 			using namespace XWC3;
+			// 模式条照样张 30 .ustrip：紫色斜角标签 + 三步（圆序号、短线连着）+ 取消提示，外框墨边（巡检 F4）
+			FSlateFontInfo TagFont = Kai(ESize::XL, true);
+			TagFont.Size = 20;
+			TagFont.LetterSpacing = 200;
 			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 18.f, 0.f)[Label(XWText::Get(TEXT("UI.Powers.AllGates")), Kai(ESize::XL, true), GodText)];
-			const TCHAR* Keys3[] = { TEXT("UI.AllGates.Step1"), TEXT("UI.AllGates.Step2"), TEXT("UI.AllGates.Step3") };
-			for (int32 I = 0; I < 3; ++I) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(XWText::Get(Keys3[I]), Sans(ESize::M, I + 1 == Step()), I + 1 == Step() ? Cream : Dim)]; }
-			Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.AllGates.CancelHint")), Sans(ESize::XS), Dim)];
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)[SNew(SModeTag)[Label(XWText::Get(TEXT("UI.Powers.AllGates")), TagFont, Cream)]];
+			const TCHAR* Keys3[] = { TEXT("UI.AllGates.StepName1"), TEXT("UI.AllGates.StepName2"), TEXT("UI.AllGates.StepName3") };
+			for (int32 I = 0; I < 3; ++I)
+			{
+				if (I > 0) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f)[SNew(SBox).WidthOverride(30.f).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a))))]]; }
+				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[StepChip(I + 1, XWText::Get(Keys3[I]), Step())];
+			}
+			if (Step() < 3) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(24.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.AllGates.CancelHint")), Sans(ESize::M), Dim)]; }
 			TSharedRef<SVerticalBox> StripBox = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2a, 0x1c, 0x48, 230))).Padding(FMargin(22.f, 8.f))[Steps]];
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SStripFrame)[Steps]];
 			if (!HoverWhy.IsEmpty()) { StripBox->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(HoverWhy, Sans(ESize::S, true), Bad)]; }
 			Strip->SetContent(StripBox);
 			Card->SetContent(Step() == 3 ? MakeCard() : MakeIntro());

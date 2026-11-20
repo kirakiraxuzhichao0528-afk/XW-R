@@ -21,6 +21,10 @@ namespace XWC3CourtHub
 	TSharedRef<SWidget> MakeSegmentPage(const TWeakPtr<SXWCourtShell>& Shell, FName Segment, bool bOptional);
 	/** 可选阶段子页左上那一条切换：返回 + 四个小图标（Segment 那一格亮）；批阅文书等真页也用 */
 	TSharedRef<SWidget> MakeSwitchStrip(const TWeakPtr<SXWCourtShell>& Shell, FName Segment);
+	/** 空状态（「无事」）：各页同一套样子——画面正中一行大字 + 一句说明（巡检 F5：Docs、DocsYear 原来各写各的） */
+	TSharedRef<SWidget> MakeEmptyState(const FText& Title, const FText& Line);
+	/** 殿堂背景（bg/hall）+ 盖掉面板以下那道门拱的两道金竖线：入口页与召见 / 密室小议选人页共用 */
+	TSharedRef<SWidget> MakeHallBackdrop();
 	/** 入口页的键：上下选、Enter 进 */
 	FReply OnHubKey(const FKeyEvent& E);
 }

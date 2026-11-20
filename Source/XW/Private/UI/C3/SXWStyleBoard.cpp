@@ -12,6 +12,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 
 namespace XWC3Board
@@ -61,6 +62,62 @@ namespace XWC3Board
 		C.Rows.Add(Label(T(TEXT("Tip.DivRow")), Sans(ESize::M), Dim, true));
 		C.Flavor = T(TEXT("Tip.DivFlavor"));
 		return C;
+	}
+
+	/** 强弱（U4，样张 00 第三屏 .lvl）：五颗菱形，亮的朱底墨边、灭的凹底暗金边 */
+	class SLevelDiamonds : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SLevelDiamonds) : _Lit(0), _Count(5) {}
+			SLATE_ARGUMENT(int32, Lit)
+			SLATE_ARGUMENT(int32, Count)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Lit = A._Lit; Count = FMath::Max(1, A._Count); }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(Count * 17.0 + (Count - 1) * 3.0, 17.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FLinearColor Edge = FLinearColor::FromSRGBColor(FColor(0x6b, 0x5a, 0x3a));
+			for (int32 I = 0; I < Count; ++I)
+			{
+				const FVector2f C(I * 20.f + 8.5f, 8.5f);
+				const bool bOn = I < Lit;
+				auto Diamond = [&C](float R) { return TArray<FVector2f>{ C + FVector2f(0.f, -R), C + FVector2f(R, 0.f), C + FVector2f(0.f, R), C + FVector2f(-R, 0.f) }; };
+				XWC3::PaintPolygon(Out, Layer, Geo, Diamond(8.5f), bOn ? XWTheme::Ink : Edge);
+				XWC3::PaintPolygon(Out, Layer + 1, Geo, Diamond(6.4f), bOn ? XWTheme::Red : XWTheme::Ink2);
+			}
+			return Layer + 1;
+		}
+	private:
+		int32 Lit = 0;
+		int32 Count = 5;
+	};
+
+	/** 读数格（样张 00 第三屏 .rd）：凹底细框，圆托图标 + 名 + 数 */
+	TSharedRef<SWidget> ReadCell(const TCHAR* Icon, const TCHAR* NameKey, int32 Value)
+	{
+		using namespace XWTheme; using namespace XWC3;
+
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(10.f, 0.f, 12.f, 0.f))
+				[
+					SNew(SBox).HeightOverride(37.f).VAlign(VAlign_Center)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+						[
+							SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)
+							[
+								SNew(SOverlay)
+								+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
+								+ SOverlay::Slot().Padding(5.f)[SNew(SImage).Image(Image(Icon))]
+							]
+						]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(T(NameKey), Sans(ESize::M), Dim)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::AsNumber(Value), Sans(ESize::L, true), Cream)]
+					]
+				]
+			];
 	}
 }
 
@@ -172,7 +229,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 	}
 
 	const FSlateFontInfo Body = Sans(ESize::B);
-	TSharedRef<SWidget> Person = SNew(SPanelC3).Title(T(TEXT("PanelPerson")))
+	TSharedRef<SWidget> Person = SNew(SPanelC3).Title(T(TEXT("PanelPerson"))).Padding(FMargin(30.f, 40.f, 30.f, 36.f))   // 下边多留：味道句不压左下角花（巡检 F4）
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("PersonBody")), Body, XWTheme::Text, true)]
@@ -203,9 +260,9 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
 		[
 			Row({
-				Portrait(TEXT("pframe"), FLinearColor::FromSRGBColor(FColor(0x5a, 0x4a, 0x6a)), 64.f),
-				Portrait(TEXT("pframered"), FLinearColor::FromSRGBColor(FColor(0x4a, 0x4a, 0x5a)), 64.f),
-				Portrait(TEXT("pframedim"), FLinearColor::FromSRGBColor(FColor(0x4a, 0x4a, 0x4a)), 64.f),
+				Portrait(TEXT("pframe"), Cream, 64.f),   // 半身像骨白（样张 #fbecc9，巡检 F4）；暗框的人用次要字色
+				Portrait(TEXT("pframered"), Cream, 64.f),
+				Portrait(TEXT("pframedim"), Dim, 64.f),
 				Picture(TEXT("frame/faceframe"), 52.f),
 				Picture(TEXT("frame/facevac"), 52.f),
 			}, 10.f)
@@ -334,6 +391,31 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnC()
 			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)
 			[CompareBar(T(TEXT("Cmp.Ours")), T(TEXT("Cmp.Theirs")), 0.66f, T(TEXT("Cmp.Word")), T(TEXT("Cmp.Tip")), 200.f)]
 		]
+		// 强弱（U4）与读数格 · 关闭（样张 00 第三屏；巡检 F5 补）
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 30.f, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.Level"))]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					Row({ SNew(SLevelDiamonds).Lit(5), Label(T(TEXT("Level.Deadly")), Sans(ESize::M), Bad),
+						SNew(SBox).WidthOverride(18.f), SNew(SLevelDiamonds).Lit(2), Label(T(TEXT("Level.Easy")), Sans(ESize::M), XWTheme::Text) }, 8.f)
+				]
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.ReadClose"))]
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					Row({ ReadCell(TEXT("deco/w-site"), TEXT("Read.Found"), 4), ReadCell(TEXT("deco/w-fight"), TEXT("Read.Fighting"), 1),
+						CloseButton(FSimpleDelegate()) }, 10.f)
+				]
+			]
+		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Section(TEXT("Sec.Quote"))]
 		+ SVerticalBox::Slot().AutoHeight()[Quote(T(TEXT("Quote.God")), false, 460.f)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Quote(T(TEXT("Quote.Voice")), true, 460.f)]
@@ -442,12 +524,13 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
 		[
+			// 「还有 N 份祈愿未处理」放到钮下方居中：不贴燕尾缺口，竖屏也不被裁（巡检 F4）
 			SNew(SBox).WidthOverride(466.f)
 			[
-				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SButtonC3).Kind(EButton::Main).Width(466.f).TextShift(70.f).Text(XWText::Get(TEXT("UI.Court.End")))]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 22.f, 0.f))
-				[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(3)), Sans(ESize::XS), Cream)]]
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SButtonC3).Kind(EButton::Main).Width(466.f).Text(XWText::Get(TEXT("UI.Court.End")))]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
+				[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(3)), Sans(ESize::S), Cream)]]
 			]
 		];
 
@@ -512,7 +595,8 @@ TSharedRef<SWidget> SXWStyleBoard::MakeMenu()
 {
 	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
 
-	TSharedRef<SWidget> Header = Row({ Label(T(TEXT("Karis")), Sans(ESize::S), Cream), Label(T(TEXT("Menu.Who")), Sans(ESize::S), Dim) }, 4.f);
+	// 表头名字是金色点线链接（样张 00 右键菜单，巡检 F4）
+	TSharedRef<SWidget> Header = Row({ SNew(SLink).Text(T(TEXT("Karis"))).Font(Kai(ESize::B, true)), Label(T(TEXT("Menu.Who")), Sans(ESize::S), Dim) }, 4.f);
 	TArray<FMenuItem> Items;
 	auto Add = [&Items](const TCHAR* Icon, const TCHAR* Key, const TCHAR* Note, bool bPower, bool bEnabled, bool bSep)
 	{

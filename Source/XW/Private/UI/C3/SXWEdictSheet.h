@@ -37,6 +37,8 @@ namespace XWC3Edict
 	TSharedRef<SWidget> MakeSecretPage(const TWeakPtr<SXWCourtShell>& Shell);
 	/** 谕令单开着（外壳把 Enter / Esc 让给它） */
 	bool IsOpen();
+	/** 谕令单是卡片层弹层（不是密令段的页）：外壳把自己的键位行收起，键位由谕令单画在压暗层之上 */
+	bool IsOverlayOpen();
 	/** 外壳转来的键：Enter 下达（第四步与简版）、Esc 上一步 / 关 */
 	FReply OnKey(const FKeyEvent& E);
 	/** 神谕一项的做法里第一道敕令（「Edict:<手法>[@细目]」；没有返回空）：神谕浮层「去办」 */

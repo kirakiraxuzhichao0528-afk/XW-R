@@ -9,6 +9,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Images/SImage.h"
 
 /**
  * 只读面板的折叠块（C3 第 12 步起，人物面板、星位图用）：P8 的样子，块头左边金三角与标题，紧跟一句结论（U6，会出事的红），
@@ -28,6 +29,7 @@ namespace XWC3
 			SLATE_ARGUMENT(FText, Summary)
 			SLATE_ARGUMENT(TSharedPtr<SWidget>, Jump)
 			SLATE_ARGUMENT(bool*, OpenFlag)
+			SLATE_ARGUMENT(FString, Icon)   // 块标题前 26 的图标（Content/XW/UI/C3 下的名字）；空 = 不画（巡检 F4，样张 20 .fd .hd .ic）
 		SLATE_END_ARGS()
 
 		void Construct(const FArguments& A)
@@ -36,8 +38,13 @@ namespace XWC3
 			OpenFlag = A._OpenFlag;
 			FSlateFontInfo F = Kai(ESize::L, true);
 			F.LetterSpacing = 125;
-			TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(A._Title, F, Gold)];
+			TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
+			if (!A._Icon.IsEmpty())
+			{
+				H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
+				[SNew(SBox).WidthOverride(26.f).HeightOverride(26.f)[SNew(SImage).Image(Image(A._Icon)).ColorAndOpacity(FSlateColor(Gold))]];
+			}
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(A._Title, F, Gold)];
 			if (!A._Conclusion.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[Label(A._Conclusion, Sans(ESize::M, true), A._bDanger ? Bad : Cream)]; }
 			H->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[Label(A._Summary, Sans(ESize::S), Dim)];
 			if (A._Jump.IsValid()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[A._Jump.ToSharedRef()]; }

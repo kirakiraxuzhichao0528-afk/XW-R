@@ -101,3 +101,12 @@ UI.Credits.ArtCards,クレジット表記が必要な素材はアートカード
 UI.Credits.GroupEngine,エンジン
 UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
+# 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
+UI.Shell.NoHost,必要：タイトル画面かゲーム中から開くこと
+UI.Settings.ModeBorderless,ボーダーレス全画面
+UI.Board.Sec.Level,強弱
+UI.Board.Sec.ReadClose,読み値の枠 · 閉じる
+UI.Board.Level.Deadly,致命的
+UI.Board.Level.Easy,与しやすい
+UI.Board.Read.Found,発見済み
+UI.Board.Read.Fighting,討伐中

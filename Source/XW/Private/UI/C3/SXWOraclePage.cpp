@@ -18,6 +18,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "World/AppeasementKinds.h"
 #include "World/Commands.h"
@@ -132,6 +133,59 @@ namespace XWC3OracleImpl
 			];
 	}
 
+	/** 底部两角的触须剪影（样张 02 的 .tent：300 × 260、#120a18 粗线、透明度 .55，左右镜像；巡检 F5：游戏里两角发空） */
+	class STentacles : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(STentacles) : _bMirror(false) {}
+			SLATE_ARGUMENT(bool, bMirror)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { bMirror = A._bMirror; }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(300.0, 260.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FLinearColor C = FLinearColor::FromSRGBColor(FColor(0x12, 0x0a, 0x18)).CopyWithNewOpacity(0.55f);
+			auto P = [this](float X, float Y) { return FVector2f(bMirror ? 300.f - X : X, Y); };
+			auto Bez = [&](FVector2f A, FVector2f B, FVector2f C2, FVector2f D)
+			{
+				FSlateDrawElement::MakeCubicBezierSpline(Out, Layer, Geo.ToPaintGeometry(), A, B, C2, D, 22.f, ESlateDrawEffect::None, C);
+			};
+			// 照样张 tentsym 的三条路径换成绝对坐标的三次贝塞尔
+			Bez(P(0.f, 260.f), P(20.f, 200.f), P(10.f, 140.f), P(50.f, 110.f));
+			Bez(P(50.f, 110.f), P(90.f, 80.f), P(120.f, 130.f), P(100.f, 160.f));
+			Bez(P(100.f, 160.f), P(80.f, 190.f), P(50.f, 170.f), P(70.f, 150.f));
+			Bez(P(60.f, 260.f), P(70.f, 200.f), P(100.f, 170.f), P(140.f, 150.f));
+			Bez(P(140.f, 150.f), P(180.f, 130.f), P(220.f, 90.f), P(200.f, 50.f));
+			Bez(P(200.f, 50.f), P(180.f, 10.f), P(140.f, 30.f), P(160.f, 60.f));
+			Bez(P(160.f, 260.f), P(160.f, 220.f), P(190.f, 190.f), P(230.f, 180.f));
+			Bez(P(230.f, 180.f), P(270.f, 170.f), P(300.f, 140.f), P(290.f, 100.f));
+			return Layer;
+		}
+	private:
+		bool bMirror = false;
+	};
+
+	/** 提示框左边指向花色的小三角（样张 .tip:after：左 -12、上 30，高 20 的墨色三角） */
+	class STipPointer : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(STipPointer) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(12.0, 20.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			XWC3::PaintPolygon(Out, Layer, Geo, { FVector2f(0.f, 10.f), FVector2f(12.f, 0.f), FVector2f(12.f, 20.f) }, XWTheme::Ink);
+			return Layer;
+		}
+	};
+
+	/** 味道句的斜体：两套字体都没有斜体字面，用错切画出来（样张 .mood 是 italic） */
+	TSharedRef<SWidget> Italic(const TSharedRef<SWidget>& In)
+	{
+		return SNew(SBox).RenderTransform(FSlateRenderTransform(FShear2f(-0.2f, 0.f))).RenderTransformPivot(FVector2D(0.5, 0.5))[In];
+	}
+
 	/** 花色悬停的提示（规格第四节：标题、做法、完成、味道句；暗的只写一句） */
 	TSharedRef<SWidget> SuitTip(const FOracleCard& Card, const FOracleCardFace& Face)
 	{
@@ -153,7 +207,7 @@ namespace XWC3OracleImpl
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)[SNew(SBox).WidthOverride(44.f)[Label(Key, Sans(ESize::S), Dim)]]
-					+ SHorizontalBox::Slot().FillWidth(1.f)[Label(Body, Sans(ESize::S), XWTheme::Text, true, 230.f)]
+					+ SHorizontalBox::Slot().FillWidth(1.f)[Label(Body, Sans(ESize::S), XWTheme::Text, true, 270.f)]   // 框 320 → 360：不再折出单字「世。」「子。」（巡检 F5）
 				];
 		};
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
@@ -168,14 +222,16 @@ namespace XWC3OracleImpl
 		{
 			V->AddSlot().AutoHeight()[Row(XWText::Get(TEXT("UI.Oracle.How")), XWText::Get(*(TEXT("OracleItems.") + Face.Item->Id.ToString() + TEXT(".How"))))];
 			V->AddSlot().AutoHeight()[Row(XWText::Get(TEXT("UI.Oracle.DoneLabel")), XWText::Get(TEXT("UI.Oracle.DoneRule")))];
-			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(*(TEXT("OracleArcana.") + Card.Arcana.ToString() + TEXT(".Voice"))), Kai(ESize::S), God, true, 284.f)];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Italic(Label(XWText::Get(*(TEXT("OracleArcana.") + Card.Arcana.ToString() + TEXT(".Voice"))), Kai(ESize::S), God, true, 320.f))];
 		}
 		else
 		{
 			V->AddSlot().AutoHeight()[Sep()];
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.SuitOff")), Sans(ESize::S), Dim)];
 		}
-		return TipFrame(V, 320.f, FMargin(18.f, 26.f, 18.f, 12.f));
+		return SNew(SOverlay)
+			+ SOverlay::Slot()[TipFrame(V, 360.f, FMargin(18.f, 26.f, 18.f, 12.f))]
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(-12.f, 30.f, 0.f, 0.f))[SNew(STipPointer)];
 	}
 
 	/** 花色圆托外面一层：悬停时记下是第几个 */
@@ -252,7 +308,9 @@ namespace XWC3OracleImpl
 				[
 					SNew(SBox).WidthOverride(150.f).RenderTransform(FSlateRenderTransform(FScale2D(-1.f, 1.f))).RenderTransformPivot(FVector2D(0.5, 0.5))
 					[SNew(SImage).Image(Image(TEXT("oracle/drape")))]
-				];
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(110.f, 0.f, 0.f, -10.f))[SNew(STentacles)]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 110.f, -10.f))[SNew(STentacles).bMirror(true)];
 			if (!W || Screen == 0)   // 这次没有牌：照「无事」页写一句，外壳的「继续」照常
 			{
 				FSlateFontInfo Big = Kai(ESize::H1, true);
@@ -304,7 +362,7 @@ namespace XWC3OracleImpl
 			for (int32 I = 0; I < Faces.Num(); ++I)
 			{
 				Suits->AddSlot().AutoWidth().Padding(I > 0 ? 12.f : 0.f, 0.f, 0.f, 0.f)
-				[SNew(SSuitHover).Index(I)[SuitToken(Faces[I].Suit, Faces[I].bLit, TAttribute<bool>::CreateLambda([I]() { return HoverSuit() == I; }))]];
+				[SNew(SSuitHover).Index(I)[SuitToken(Faces[I].Suit, Faces[I].bLit, TAttribute<bool>::CreateLambda([I]() { return HoverSuit() == I; }), 68.f)]];   // 60 → 68：图标跟着放大（巡检 F4：没亮的三个认不出）
 			}
 			O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 206.f, 0.f, 0.f))
 			[
@@ -333,9 +391,9 @@ namespace XWC3OracleImpl
 			];
 			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 36.f, 24.f))
 			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Oracle.Confirm"))).OnClicked(FSimpleDelegate::CreateStatic(&Confirm))];
-			for (int32 I = 0; I < Faces.Num(); ++I)   // 花色的提示，画在最上面：左边 x 960（居中的槽位左边距整个算偏移：960 - (1600 - 320) / 2 = 320），底边对齐花色那一排，避开下面的钮（主会话 11-17）
+			for (int32 I = 0; I < Faces.Num(); ++I)   // 花色的提示，画在最上面：照样张 .tip 摆在花色那一排右边（left 972、top 622），左边小三角指着花色（巡检 F4：原来锚窗口底边，离花色远）
 			{
-				O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(320.f, 0.f, 0.f, 200.f))   // 底边对齐花色那一排（y 700），不压下面的钮
+				O->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(972.f, 622.f, 0.f, 0.f))
 				[
 					SNew(SBox).Visibility_Lambda([I]() { return HoverSuit() == I ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 					[SuitTip(*Card, Faces[I])]
@@ -355,7 +413,7 @@ namespace XWC3OracleImpl
 		if (F.bLit && F.Item)
 		{
 			Lines->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Oracle.TipTitle"), TEXT("Suit"), SuitName(F.Suit), TEXT("Item"), FText::FromString(F.Item->DisplayName)), Kai(ESize::L, true), Cream)];
-			Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(*(TEXT("OracleItems.") + F.Item->Id.ToString() + TEXT(".How"))), Sans(ESize::S), XWTheme::Text, true, 300.f)];
+			Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(*(TEXT("OracleItems.") + F.Item->Id.ToString() + TEXT(".How"))), Sans(ESize::S), XWTheme::Text, true, 340.f)];   // 做法句折行、读全（巡检 F4：原来被右边「去办」切掉后半句）
 		}
 		else
 		{
@@ -363,22 +421,22 @@ namespace XWC3OracleImpl
 			Lines->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.SuitOff")), Sans(ESize::S), Dim)];
 		}
 		const FName GoEdict = F.bLit && F.Item && Card.Status == EOracleCardStatus::Active ? XWC3Edict::EdictOfOracleItem(F.Item->Done) : FName();   // 去办（C3 第 6 步，规格-02 第八节）
+		if (!GoEdict.IsNone())   // 「去办」放到做法句下面右对齐，不再和做法句抢一行
+		{
+			Lines->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 4.f, 0.f, 0.f)
+			[
+				SNew(SButtonC3).Kind(EButton::Second).Width(110.f).Text(XWText::Get(TEXT("UI.Edict.GoDo"))).OnClicked(FSimpleDelegate::CreateLambda([GoEdict]()
+				{
+					if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+					XWC3Edict::OpenBrief(GoEdict, FXWCommand(), XWC3Edict::EReason::Oracle);
+				}))
+			];
+		}
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[SuitToken(F.Suit, F.bLit, false, 40.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Lines]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)
-			[SNew(SBox).Visibility(bDid ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Oracle.Done")), Kai(ESize::L, true), Gold)]]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)
-			[
-				SNew(SBox).Visibility(GoEdict.IsNone() ? EVisibility::Collapsed : EVisibility::Visible)
-				[
-					SNew(SButtonC3).Kind(EButton::Second).Width(110.f).Text(XWText::Get(TEXT("UI.Edict.GoDo"))).OnClicked(FSimpleDelegate::CreateLambda([GoEdict]()
-					{
-						if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
-						XWC3Edict::OpenBrief(GoEdict, FXWCommand(), XWC3Edict::EReason::Oracle);
-					}))
-				]
-			];
+			[SNew(SBox).Visibility(bDid ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Oracle.Done")), Kai(ESize::L, true), Gold)]];
 	}
 }
 
@@ -437,10 +495,10 @@ namespace XWC3Oracle
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.f, 0.f, 26.f, 0.f)
 					[SNew(SOracleCard).Arcana(Card->Arcana).Scale(0.45f).Seal(Card->Status == EOracleCardStatus::Done ? EOracleSeal::Done : EOracleSeal::None)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(380.f)[Rows]]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(400.f)[Rows]]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
+				+ SVerticalBox::Slot().AutoHeight().Padding(24.f, 10.f, 24.f, 0.f)   // 左右让出角花（巡检 F5：「期」压在左下角花上、右端菱形贴角花）
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Oracle.Deadline"), TEXT("N"), XWText::Int(Card->Court + 1)), Sans(ESize::M), Dim)]
@@ -452,7 +510,7 @@ namespace XWC3Oracle
 		Host->Push(SXWLayerHost::ELayer::Card,
 			SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda(Close)]   // 点别处关
-			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 76.f, 110.f, 0.f))
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 90.f, 110.f, 0.f))   // 下移 14：顶上红缎带不压常驻顶栏下边线（巡检 F5）
 			[
 				SNew(SPanelC3).Title(XWText::Get(TEXT("UI.Court.Seg.Seg.Oracle"))).bDash(true).Padding(FMargin(22.f, 40.f, 22.f, 16.f))[Content]
 			]);

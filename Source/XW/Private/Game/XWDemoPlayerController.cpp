@@ -910,6 +910,7 @@ void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 	(void)bAwakening;
 	if (bGameOverOpen) { return; }
 	bGameOverOpen = true;
+	RegisterShellHost();   // 结局页的读档、返回主菜单走外壳宿主
 	XWC3Ending::Open(NAME_None, false);
 }
 
@@ -1610,6 +1611,13 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 void AXWDemoPlayerController::OpenPauseMenu()
 {
 	// C3 第 23 步（23-1 甲）：暂停菜单
+	RegisterShellHost();
+	XWC3ShellPages::OpenPause();
+	if (!bPauseMenuOpen) { bPauseMenuOpen = true; SetCameraLocked(true); }   // 开着时回合输入、快捷键都停（PlayerTick）
+}
+
+void AXWDemoPlayerController::RegisterShellHost()
+{
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	FXWC3ShellHost Host;
 	Host.bInGame = true;
@@ -1652,8 +1660,6 @@ void AXWDemoPlayerController::OpenPauseMenu()
 	};
 	Host.Quit = [WeakThis]() { if (WeakThis.IsValid()) { UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false); } };
 	XWC3Shell::SetHost(Host);
-	XWC3ShellPages::OpenPause();
-	if (!bPauseMenuOpen) { bPauseMenuOpen = true; SetCameraLocked(true); }   // 开着时回合输入、快捷键都停（PlayerTick）
 }
 
 void AXWDemoPlayerController::ClosePauseMenu()

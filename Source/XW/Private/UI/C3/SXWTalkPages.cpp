@@ -5,6 +5,7 @@
 #include "UI/C3/SXWTalkWindow.h"
 
 #include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWCourtHub.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/XWC3Court.h"
@@ -20,6 +21,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
@@ -129,6 +131,71 @@ namespace XWC3TalkPagesImpl
 		}
 	};
 
+	/** 托盘上一个空位：虚线圆（样张 06 .slot：62、2px #4b3f55 虚线） */
+	class SDashRing : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SDashRing) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(62.0, 62.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			const FVector2f C = S * 0.5f;
+			const float R = FMath::Min(S.X, S.Y) * 0.5f - 1.5f;
+			for (int32 I = 0; I < 32; I += 2)
+			{
+				TArray<FVector2f> Pts;
+				for (int32 K = 0; K <= 3; ++K) { const float A = (I + K / 3.f) * UE_TWO_PI / 32.f; Pts.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
+				FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Pts, ESlateDrawEffect::None, FLinearColor::FromSRGBColor(FColor(0x4b, 0x3f, 0x55)), true, 2.f);
+			}
+			return Layer;
+		}
+	};
+
+	/** 步骤条的带圈序号（样张 06 .flow3 .s i：22 圆、1.5 描边 #5b4a3a；现在这一步红底） */
+	class SFlowDot : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SFlowDot) {}
+			SLATE_ARGUMENT(bool, bOn)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { bOn = A._bOn; }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(22.0, 22.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const FVector2f C = FVector2f(Geo.GetLocalSize()) * 0.5f;
+			TArray<FVector2f> Ring;
+			for (int32 I = 0; I <= 24; ++I) { const float A = I * UE_TWO_PI / 24.f; Ring.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * 10.f); }
+			if (bOn) { XWC3::PaintPolygon(Out, Layer, Geo, TConstArrayView<FVector2f>(Ring.GetData(), 24), XWTheme::Red); }
+			FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Ring, ESlateDrawEffect::None, bOn ? XWTheme::Red : FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a)), true, 1.5f);
+			return Layer;
+		}
+	private:
+		bool bOn = false;
+	};
+
+	/** 表里步骤名前写着序号（「1 选择人选」），序号画进圆里，名字去掉它 */
+	FText StripNo(const FText& In)
+	{
+		const FString S = In.ToString();
+		int32 I = 0;
+		while (I < S.Len() && FChar::IsDigit(S[I])) { ++I; }
+		return I > 0 && I < S.Len() && S[I] == TEXT(' ') ? FText::FromString(S.Mid(I + 1)) : In;
+	}
+
+	/** 组标题：金字 + 后面一道渐隐的线（样张 06 .grp） */
+	TSharedRef<SWidget> GroupHead(const FText& Title)
+	{
+		using namespace XWTheme;
+		FSlateFontInfo F = Kai(ESize::L, true);
+		F.LetterSpacing = 125;
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[XWC3::Label(Title, F, Gold)]
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a)).CopyWithNewOpacity(0.7f)))]];
+	}
+
 	/** 一位候选：能不能召（召见拼一道敕令问 Check；密室小议都能） */
 	bool CanPick(FPersonHandle P, FText& Why)
 	{
@@ -228,11 +295,23 @@ namespace XWC3TalkPagesImpl
 			FSlateFontInfo TF = Kai(ESize::H3, true);
 			TF.LetterSpacing = 190;
 			// 步骤条
+			// 步骤条：带圈序号、中间短线、居中（照样张 06 .flow3，巡检 G-6：原来左对齐纯文字）
 			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox);
 			const TCHAR* StepKeys[] = { TEXT("UI.Talk.Step1"), TEXT("UI.Talk.Step2"), TEXT("UI.Talk.Step3") };
-			for (int32 I = 0; I < 3; ++I) { Steps->AddSlot().AutoWidth().Padding(0.f, 0.f, 26.f, 0.f)[Label(XWText::Get(StepKeys[I]), Sans(ESize::L, Step() == I + 1), Step() == I + 1 ? Cream : Dim)]; }
+			for (int32 I = 0; I < 3; ++I)
+			{
+				const bool bOn = Step() == I + 1;
+				if (I > 0) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[SNew(SBox).WidthOverride(40.f).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a))))]]; }
+				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SFlowDot).bOn(bOn)]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(XWText::Int(I + 1), Sans(ESize::S), bOn ? Cream : Dim)]
+				];
+				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(StripNo(XWText::Get(StepKeys[I])), Sans(ESize::B), bOn ? Cream : Dim)];
+			}
 			TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)[Steps];
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 10.f)[Steps];
 			TArray<const FDocCase*> Book;
 			XWC3Court::Book(Book);
 			if (Step() == 1)   // ① 选择人选
@@ -256,8 +335,8 @@ namespace XWC3TalkPagesImpl
 				});
 				auto Group = [&V](const FText& Title, const TArray<FPersonHandle>& People, const TMap<FPersonHandle, FText>* Tags)
 				{
-					if (People.Num() == 0) { return; }
-					V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 6.f)[Label(Title, Kai(ESize::L, true), Gold)];
+					V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 8.f)[GroupHead(Title)];   // 组为空也写标题（巡检 G-6：原来两组标题都不出、面板九成空）
+					if (People.Num() == 0) { V->AddSlot().AutoHeight().Padding(4.f, 0.f, 0.f, 10.f)[Label(XWText::Get(TEXT("UI.Talk.GroupEmpty")), Sans(ESize::M), Dim)]; return; }
 					TSharedRef<SWrapBox> Wrap = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(10.0, 10.0));
 					for (FPersonHandle P : People) { Wrap->AddSlot()[PersonCard(P, Tags && Tags->Contains(P) ? (*Tags)[P] : FText::GetEmpty())]; }
 					V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Wrap];
@@ -271,15 +350,40 @@ namespace XWC3TalkPagesImpl
 					[SNew(SButtonC3).Kind(EButton::Paper).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.Talk.More"), TEXT("N"), XWText::Int(Others.Num()))).OnClicked(FSimpleDelegate::CreateLambda([]() { More() = true; }))];
 				}
 				V->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
-				FString Names;
-				for (FPersonHandle P : Picked()) { Names += (Names.IsEmpty() ? TEXT("") : TEXT("  ")) + XWFamily::GetDisplayName(*W, P); }
+				// 托盘（照样张 06 .tray：暗底条，「已选」+ 座位，已选的人头像 + 名字、空座虚线圆，右边次数与「下一步」；巡检 G-6）
+				TSharedRef<SHorizontalBox> Seats = SNew(SHorizontalBox);
+				for (int32 I = 0; I < MaxSeats; ++I)
+				{
+					if (Picked().IsValidIndex(I))
+					{
+						const FPersonHandle P = Picked()[I];
+						Seats->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+							[SNew(SBox).WidthOverride(62.f).HeightOverride(62.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot().Padding(16.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]]]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWFamily::GetDisplayName(*W, P)), Kai(ESize::L, true), Cream)]
+						];
+					}
+					else { Seats->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[SNew(SDashRing)]; }
+				}
 				V->AddSlot().AutoHeight()
 				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(FText::FromString(Names), Kai(ESize::L, true), Cream)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
-					[Label(FText::FromString(XWTheme::Fmt(TEXT("UI.Talk.Picked"), TEXT("N"), XWText::Int(Picked().Num()), TEXT("Max"), XWText::Int(MaxSeats)).ToString() + TEXT(" · ") + (bSummons ? XWTheme::Fmt(TEXT("UI.Talk.UsesSummon"), TEXT("N"), XWText::Int(SummonsLeft)) : XWText::Get(TEXT("UI.Talk.NoLimit"))).ToString()), Sans(ESize::M), Dim)]
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Main).Width(240.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]
+					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line).Padding(1.5f)
+					[
+						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(18.f, 0.f))
+						[
+							SNew(SBox).HeightOverride(86.f)
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.TrayLabel")), Sans(ESize::B), Dim)]
+								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Seats]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
+								[Label(FText::FromString(XWTheme::Fmt(TEXT("UI.Talk.Picked"), TEXT("N"), XWText::Int(Picked().Num()), TEXT("Max"), XWText::Int(MaxSeats)).ToString() + TEXT(" · ") + (bSummons ? XWTheme::Fmt(TEXT("UI.Talk.UsesSummon"), TEXT("N"), XWText::Int(SummonsLeft)) : XWText::Get(TEXT("UI.Talk.NoLimit"))).ToString()), Sans(ESize::M), XWTheme::Text)]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(270.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]   // 宽 240 → 270：「下一步：选择议题」不再被切掉
+							]
+						]
+					]
 				];
 			}
 			else   // ② 选择议题（可不选）
@@ -361,14 +465,17 @@ namespace XWC3TalkPagesImpl
 					]
 				];
 			}
+			// 面板照样张 06 .pick：left 150、top 150、1220 × 640，收在切换条下、底栏上（巡检 G-4：原来下沿到 y≈860，压「敕令」钮、被「结束临世」盖住右下角）
 			Body->SetContent(
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("bg/hall")))]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 60.f, 90.f, 0.f))
+				+ SOverlay::Slot()[XWC3CourtHub::MakeHallBackdrop()]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(150.f, 150.f, 0.f, 0.f))
 				[
-					SNew(SBox).WidthOverride(1100.f).HeightOverride(700.f)
-					[SNew(SPanelC3).Title(XWText::Get(*(TEXT("UI.Talk.Kind.") + PageKind().ToString()))).bDash(true).Padding(FMargin(30.f, 50.f, 30.f, 20.f))[V]]
-				]);
+					SNew(SBox).WidthOverride(1220.f).HeightOverride(640.f)
+					[SNew(SPanelC3).Title(XWText::Get(*(TEXT("UI.Talk.Kind.") + PageKind().ToString()))).bDash(true).Padding(FMargin(36.f, 50.f, 36.f, 24.f))[V]]
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))   // 左上切换条：返回 + 四处（巡检 G-6：原来只能靠 Esc 回）
+				[XWC3CourtHub::MakeSwitchStrip(ShellRef(), FName(*(FString(TEXT("Seg.")) + PageKind().ToString())))]);
 		}
 	};
 }

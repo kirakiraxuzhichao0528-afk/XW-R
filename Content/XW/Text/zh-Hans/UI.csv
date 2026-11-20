@@ -259,6 +259,10 @@ UI.Court.BannerHandled,已处理祈愿 {N} / {Total}
 UI.Court.BannerEdicts,已下达敕令 {N}
 UI.Court.BannerSummons,已召见 {N}
 UI.Court.BannerOracle,神谕 {State}
+UI.Court.BannerHandledL,已处理祈愿
+UI.Court.BannerEdictsL,已下达敕令
+UI.Court.BannerSummonsL,已召见
+UI.Court.BannerOracleL,神谕
 UI.Court.CloseBanner,关闭横幅
 # C3 第 1 步：第一次临世的教学（台词占位，循环做完后和剧情一起写，C4）
 UI.Tutorial.Who,犹格 · 索托斯
@@ -460,6 +464,8 @@ UI.Talk.Picked,{N} / {Max}
 UI.Talk.UsesSummon,占用召见 1 次（剩 {N}）
 UI.Talk.NoLimit,不限次
 UI.Talk.NextStep,下一步：选择议题
+UI.Talk.TrayLabel,已选
+UI.Talk.GroupEmpty,暂无
 UI.Talk.Lineup,召见人选
 UI.Talk.NoTopic,不设议题
 UI.Talk.NoTopicSub,仅商议，不作裁决
@@ -484,6 +490,10 @@ UI.Edict.ReasonCouncil,事由：议事会裁决
 UI.Edict.ReasonOracle,事由：神谕
 UI.Edict.Left,还剩 {N} 道
 UI.Edict.Sub,第 {N} 次临世 · 吾神亲定
+UI.Edict.KeyIssue,下达
+UI.Edict.KeyEdit,左键
+UI.Edict.KeyEditDo,改一栏
+UI.Edict.KeyEsc,返回上一步
 UI.Edict.Step1,1 选择门类
 UI.Edict.Step2,2 选择种类
 UI.Edict.Step3,3 对象与承办人

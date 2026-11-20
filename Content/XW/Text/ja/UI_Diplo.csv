@@ -182,3 +182,15 @@ UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ�
 UI.Diplo.Term.Vassal,従属
 UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国。
 UI.Diplo.WatchBattle,観戦 ›
+UI.Diplo.LegendWar,交戦
+UI.Diplo.LegendWary,警戒・回答待ち
+UI.Diplo.LegendAlly,同盟
+UI.Diplo.LegendOther,その他
+UI.Diplo.NoneKnownHint,国境の外を探索して接触した国がここに並ぶ。
+UI.Diplo.CellKnown,接触済み
+UI.Diplo.CellWar,交戦
+UI.Diplo.CellAlly,同盟
+UI.Diplo.TabNationsName,諸国
+UI.Diplo.GroupOursName,自国の交戦中
+UI.Diplo.GroupOthersName,他国間
+UI.Diplo.WarCount,{N}件

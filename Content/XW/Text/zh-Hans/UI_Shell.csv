@@ -101,3 +101,12 @@ UI.Credits.ArtCards,署名素材见美术卡清单（CC BY）
 UI.Credits.GroupEngine,引擎
 UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,许可证全文见游戏目录 Licenses
+# 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
+UI.Shell.NoHost,需要：从标题画面或局内打开
+UI.Settings.ModeBorderless,无边框全屏
+UI.Board.Sec.Level,强弱
+UI.Board.Sec.ReadClose,读数格 · 关闭
+UI.Board.Level.Deadly,致命
+UI.Board.Level.Easy,好打
+UI.Board.Read.Found,已发现
+UI.Board.Read.Fighting,讨伐中

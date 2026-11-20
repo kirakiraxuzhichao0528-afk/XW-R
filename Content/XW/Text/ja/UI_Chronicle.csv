@@ -53,3 +53,4 @@ ChronicleText.ShubExpeditionLost.Plain,第{Turn}年、{Subject}は者たちを�
 ChronicleText.Preached.Plain,第{Turn}年、「{Civ}」の{Subject}が城「{Other}」で布教し、何人かが改宗した。
 ChronicleText.Cherished.Plain,第{Turn}年、「{Civ}」の{Subject}が死に、多くの人が悲しんだ。
 UI.Chronicle.Watch,観戦 ›
+UI.Chronicle.Filter,絞り込み

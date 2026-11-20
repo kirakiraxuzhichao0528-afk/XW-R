@@ -306,7 +306,12 @@ namespace XWC3HudImpl
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(100.f, 0.f, 0.f, 52.f))[SNew(SBox).Visibility_Lambda(&BottomRowVisibility)[XWC3Lens::MakeBox()]]   // 透镜盒与图例（C3 第 26 步 O13、O14）；左 100 = 导航列右边，图例往上展开不压导航（11-20）
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
 					[
-						SNew(SBox).Visibility_Lambda(&BottomRowVisibility)[XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]
+						SNew(SOverlay).Visibility_Lambda(&BottomRowVisibility)
+						+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Lens::IsLegendOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+							[XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]]
+						// 图例展开时换图例那套键位（样张 33；巡检 F5）
+						+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Lens::IsLegendOpen() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+							[XWC3::Keys({ { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyMark")) }, { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyLens")) } })]]
 					]
 				]
 			];
@@ -367,11 +372,12 @@ namespace XWC3HudImpl
 			const FUltimateDef* U = XWUltimates::FindForPath(W.GetPathwayOf(W.GetProtagonist()));
 			const EUltimateResult R = XWUltimates::CheckReady(W, W.GetProtagonist());
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
-			const FText UNote = R == EUltimateResult::Ok ? XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(UCost))
+			const FText UNote = XWC3AllGates::IsActive() ? XWText::Get(TEXT("UI.Powers.Picking"))   // 进了选片：格子亮起、不再写锁着的原因（巡检 F4）
+				: R == EUltimateResult::Ok ? XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(UCost))
 				: R == EUltimateResult::Sealed ? XWText::Get(TEXT("UI.Powers.NeedUnsealed"))
 				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
-			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed, XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
+			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed || XWC3AllGates::IsActive(), XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
 			if (XWAdam::IsCaged(W))   // 亚当借的两格：组头收进底板，在这两格上面（巡检 F2）
 			{
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Fill).Padding(6.f, 8.f)[SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]];
@@ -601,6 +607,7 @@ namespace XWC3HudImpl
 				if (Cd->Status == EOracleCardStatus::Active) { T.Flavor = XWText::Get(TEXT("UI.Hud.OracleFlavor")); }
 				return T;
 			}), Card && M == EMode::Full ? FSimpleDelegate::CreateStatic(&XWC3Oracle::ShowOverlay) : FSimpleDelegate()));
+			H->AddSlot().FillWidth(1.f)[SNullWidget::NullWidget];   // 年份、临世靠左，读数格贴右排（样张 10 / m10；巡检 F4）
 
 			if (M == EMode::Report) { return Wrap(H); }
 
@@ -664,9 +671,19 @@ namespace XWC3HudImpl
 			return Wrap(H);
 		}
 
+		/** 顶栏通栏暗底（样张 00 .top）：底下 2px 墨线 + 1px 内框线，格与格之间不再露地图（巡检 F4） */
 		TSharedRef<SWidget> Wrap(const TSharedRef<SHorizontalBox>& H) const
 		{
-			return SNew(SBox).HeightOverride(64.f).Padding(FMargin(14.f, 10.f, 14.f, 10.f)).HAlign(HAlign_Left)[H];
+			using namespace XWTheme;
+			const FSlateBrush* W = FCoreStyle::Get().GetBrush("WhiteBrush");
+			return SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()
+				[
+					SNew(SBorder).BorderImage(W).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 232))).Padding(0.f)
+					[SNew(SBox).HeightOverride(64.f).Padding(FMargin(14.f, 10.f, 14.f, 10.f)).HAlign(HAlign_Fill)[H]]
+				]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(2.f)[SNew(SImage).Image(W).ColorAndOpacity(FSlateColor(Ink))]]
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(W).ColorAndOpacity(FSlateColor(Line))]];
 		}
 
 		TSharedRef<SWidget> MakeAlerts(const FXWWorld& W, const TArray<FAlertLine>& Lines)

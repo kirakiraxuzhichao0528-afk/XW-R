@@ -16,4 +16,6 @@ namespace XWC3Lens
 	/** 开发命令：切透镜（Map / Improve / Faith / Work）；展开 / 收起图例 */
 	void DevSet(const FString& Lens);
 	void DevLegend();
+	/** 图例展开着没有（常驻层换键位行用） */
+	bool IsLegendOpen();
 }

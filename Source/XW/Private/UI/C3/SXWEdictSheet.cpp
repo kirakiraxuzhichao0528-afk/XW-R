@@ -105,11 +105,12 @@ namespace XWC3EdictImpl
 		return P ? FText::FromString(P->Name) : FText::GetEmpty();
 	}
 
-	/** 八门（规格 E6 的次序）与借来的图标（八门图标贴图随观感一起出） */
-	struct FGateDef { const TCHAR* Id; const TCHAR* Icon; };
+	/** 八门（规格 E6 的次序）与借来的图标（八门图标贴图随观感一起出）；Pad = 圆托 100 里图标留的边：
+	 *  各图标贴图自带的留白不一样（图形占贴图 0.68 ~ 0.91），按占比换算，让八门的图形看着一样大（约 44，巡检 F4）。钱粮换成钱币（原「欠饷」像电源键） */
+	struct FGateDef { const TCHAR* Id; const TCHAR* Icon; float Pad; };
 	const FGateDef Gates[] = {
-		{ TEXT("Gate.Policy"), TEXT("icon/ic-crown") }, { TEXT("Gate.Office"), TEXT("icon/ic-person") }, { TEXT("Gate.Treasury"), TEXT("alert/unpaid") }, { TEXT("Gate.Rites"), TEXT("icon/g-summon") },
-		{ TEXT("Gate.Military"), TEXT("alert/war") }, { TEXT("Gate.Justice"), TEXT("icon/ic-chain") }, { TEXT("Gate.Works"), TEXT("deco/w-site") }, { TEXT("Gate.Watch"), TEXT("icon/g-secret") } };
+		{ TEXT("Gate.Policy"), TEXT("icon/ic-crown"), 18.5f }, { TEXT("Gate.Office"), TEXT("icon/ic-person"), 18.f }, { TEXT("Gate.Treasury"), TEXT("city/y-gold"), 19.f }, { TEXT("Gate.Rites"), TEXT("icon/g-summon"), 26.f },
+		{ TEXT("Gate.Military"), TEXT("alert/war"), 17.5f }, { TEXT("Gate.Justice"), TEXT("icon/ic-chain"), 22.5f }, { TEXT("Gate.Works"), TEXT("deco/w-site"), 19.f }, { TEXT("Gate.Watch"), TEXT("icon/g-secret"), 26.f } };
 
 	/** 谕令单列这一道吗：路是 Edict / Free（准奏、交办、入口、删的不列）；密令只列 bSecret 的（6-4 甲） */
 	bool Listed(const FEdictDef& D)
@@ -290,6 +291,53 @@ namespace XWC3EdictImpl
 	{
 		return SNew(SBox).WidthOverride(W > 0.f ? FOptionalSize(W) : FOptionalSize()).HeightOverride(H > 0.f ? FOptionalSize(H) : FOptionalSize())
 			[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))];
+	}
+
+	/** 步骤条的带圈序号（样张 08 .flow4 .s i：22 圆、1.5 描边；现在这一步红底、走过的暗红底、没到的只描边） */
+	class SStepDot : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SStepDot) {}
+			SLATE_ARGUMENT(FLinearColor, Fill)
+			SLATE_ARGUMENT(FLinearColor, Edge)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& A) { Brush = FSlateRoundedBoxBrush(A._Fill, 11.f, A._Edge, 1.5f); }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(22.0, 22.0); }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			FSlateDrawElement::MakeBox(Out, Layer, Geo.ToPaintGeometry(), &Brush, ESlateDrawEffect::None, Brush.TintColor.GetSpecifiedColor());
+			return Layer;
+		}
+	private:
+		FSlateRoundedBoxBrush Brush = FSlateRoundedBoxBrush(FLinearColor::White, 11.f);
+	};
+
+	/** 步骤名去掉表里写在前面的序号（「1 选择门类」→「选择门类」；序号画进圆里） */
+	FText StripStepNo(const FText& In)
+	{
+		const FString S = In.ToString();
+		int32 I = 0;
+		while (I < S.Len() && FChar::IsDigit(S[I])) { ++I; }
+		return I > 0 && I < S.Len() && S[I] == TEXT(' ') ? FText::FromString(S.Mid(I + 1)) : In;
+	}
+
+	/** 一步：圆里序号 + 名字（State：-1 走过、0 现在、1 没到） */
+	TSharedRef<SWidget> StepItem(int32 N, const FText& Name, int32 State, bool bSilver)
+	{
+		using namespace XWTheme;
+		const FLinearColor Line5 = FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a));
+		const FLinearColor DoneC = FLinearColor::FromSRGBColor(FColor(0x7d, 0x2a, 0x33));
+		const FLinearColor DotFill = State == 0 ? (bSilver ? FLinearColor::FromSRGBColor(FColor(0x6a, 0x70, 0x7a)) : Red) : State < 0 ? DoneC : FLinearColor::Transparent;
+		const FLinearColor DotEdge = State == 0 ? DotFill : State < 0 ? DoneC : Line5;
+		const FLinearColor TextC = State == 0 ? Cream : State < 0 ? XWTheme::Text : Dim;
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SStepDot).Fill(DotFill).Edge(DotEdge)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[XWC3::Label(XWText::Int(N), Sans(ESize::S, true), State == 0 ? Cream : TextC)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[XWC3::Label(Name, Kai(ESize::L, State == 0), TextC)];
 	}
 
 	/** 数字框：−、数、+（金额步长 50，期限步长 1） */
@@ -514,12 +562,20 @@ namespace XWC3EdictImpl
 		bool bOverlay = true;
 		TSharedPtr<SBox> Body;
 
-		TSharedRef<SWidget> Dimmed(const TSharedRef<SWidget>& Inner) const
+		TSharedRef<SWidget> Dimmed(const TSharedRef<SWidget>& Inner, bool bTop = false) const
 		{
 			if (!bOverlay) { return Inner; }
+			using namespace XWTheme;
+			// 键位：画在压暗层之上（外壳自己的键位行这时收起）；第一步方向键选门，第二、三步左键选，第四步与简版 Enter 下达
+			TArray<XWC3::FKeyHint> K;
+			if (Step() == 1) { K.Add({ FText::FromString(TEXT("Up / Down")), XWText::Get(TEXT("UI.Court.KeySelect")) }); K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyEnter")) }); }
+			if (Step() == 0 || Step() == 4) { K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Edict.KeyIssue")) }); K.Add({ XWText::Get(TEXT("UI.Edict.KeyEdit")), XWText::Get(TEXT("UI.Edict.KeyEditDo")) }); }
+			K.Add({ FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Edict.KeyEsc")) });
 			return SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([]() { return FReply::Handled(); })[Fill(XWTheme::Dark)]]   // 背后压暗、点了不关
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Inner];
+				// 背后压暗、点了不关；比通用的 Dark 再深一档，竖屏下底下入口页的字不再透出来（巡检 F4）
+				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([]() { return FReply::Handled(); })[Fill(FLinearColor(0.012f, 0.008f, 0.016f, 0.84f))]]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(bTop ? VAlign_Top : VAlign_Center).Padding(FMargin(0.f, bTop ? 70.f : 0.f, 0.f, 0.f))[Inner]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 18.f))[XWC3::Keys(K)];
 		}
 
 		// 简版（规格第一屏）
@@ -590,15 +646,14 @@ namespace XWC3EdictImpl
 				: XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title"));
 			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox);
 			const TCHAR* Keys4[] = { TEXT("UI.Edict.Step1"), TEXT("UI.Edict.Step2"), TEXT("UI.Edict.Step3"), TEXT("UI.Edict.Step4") };
-			for (int32 I = 0; I < 4; ++I)
+			for (int32 I = 0; I < 4; ++I)   // 带圈序号、中间一道短线（照样张 08 .flow4，巡检 F5）
 			{
 				const int32 N = I + 1;
-				const FLinearColor Col = N == Step() ? (Secret() ? Silver() : Gold) : N < Step() ? Cream : Dim;
-				if (I > 0) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f)[Fill(Line2, 40.f, 1.f)]; }
-				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(Keys4[I]), Kai(ESize::L, N == Step()), Col)];
+				if (I > 0) { Steps->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[Fill(FLinearColor::FromSRGBColor(FColor(0x5b, 0x4a, 0x3a)), 34.f, 1.f)]; }
+				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[StepItem(N, StripStepNo(XWText::Get(Keys4[I])), N < Step() ? -1 : N == Step() ? 0 : 1, Secret())];
 			}
 			TSharedRef<SWidget> Screen = Step() == 1 ? GateScreen() : Step() == 2 ? KindScreen() : Step() == 3 ? WhoScreen() : IssueScreen();
-			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(1240.f).HeightOverride(bOverlay ? 760.f : 700.f)
+			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(1240.f).HeightOverride(bOverlay ? 700.f : 672.f)   // 弹层收进顶条与底栏之间（巡检 F4：原 760 伸进底栏、角花压「敕令」钮）
 				[
 					SNew(SPanelC3).Kind(EPanel::Big).Padding(FMargin(34.f, 46.f, 34.f, 22.f))
 					[
@@ -611,7 +666,7 @@ namespace XWC3EdictImpl
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(Err()), Sans(ESize::S), Bad, true, 900.f)]
 					]
 				];
-			return Dimmed(Inner);
+			return Dimmed(Inner, true);
 		}
 
 		// ① 选择门类（八门圆托，悬停：这一门有哪些种 + 一句说明）
@@ -628,16 +683,16 @@ namespace XWC3EdictImpl
 				TArray<const FEdictKindDef*> Kinds;
 				KindsOfGate(Id, Kinds);
 				int32 NOpen = 0;
-				FText Lock;
-				for (const FEdictKindDef* K : Kinds) { if (KindOpen(*K)) { ++NOpen; } else if (Lock.IsEmpty() && !K->Unlock.IsNone()) { Lock = XWTheme::Fmt(TEXT("UI.Edict.PartNeed"), TEXT("Kind"), KindName(K->Id), TEXT("Inst"), InstName(K->Unlock)); } }
+				FText LockKind, LockNeed;   // 「某种 需要：设立某院」拆成两行各自居中（巡检 F5：折行剩「官会」且左对齐）
+				for (const FEdictKindDef* K : Kinds) { if (KindOpen(*K)) { ++NOpen; } else if (LockNeed.IsEmpty() && !K->Unlock.IsNone()) { LockKind = KindName(K->Id); LockNeed = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)); } }
 				const bool bOn = NOpen > 0;
-				if (NOpen == 0 && Kinds.Num() > 0 && !Kinds[0]->Unlock.IsNone()) { Lock = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Kinds[0]->Unlock)); }
+				if (NOpen == 0 && Kinds.Num() > 0 && !Kinds[0]->Unlock.IsNone()) { LockKind = FText::GetEmpty(); LockNeed = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Kinds[0]->Unlock)); }
 				if (Kinds.Num() == 0 && Secret()) { continue; }   // 密令只画有密令手法的门
 				FString Names;
 				for (const FEdictKindDef* K : Kinds) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + KindName(K->Id).ToString(); }
 				TSharedPtr<SButton> GateButton;
 				const int32 Me = GateIndex;
-				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(250.f).Padding(8.f)
+				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(236.f).Padding(8.f)
 					[
 						// 每门一格带框；悬停或键盘光标停在这一门：金边（样张 08）
 						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(2.f)
@@ -652,16 +707,19 @@ namespace XWC3EdictImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 							[
-								SNew(SBox).WidthOverride(116.f).HeightOverride(116.f).RenderOpacity(bOn ? 1.f : 0.45f)
+								SNew(SBox).WidthOverride(100.f).HeightOverride(100.f).RenderOpacity(bOn ? 1.f : 0.45f)
 								[
 									SNew(SOverlay)
 									+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
-									+ SOverlay::Slot().Padding(30.f)[SNew(SImage).Image(Image(G.Icon)).ColorAndOpacity(FSlateColor(Secret() ? Silver() : Cream))]
+									+ SOverlay::Slot().Padding(G.Pad)[SNew(SImage).Image(Image(G.Icon)).ColorAndOpacity(FSlateColor(Secret() ? Silver() : Cream))]
 								]
 							]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::XL, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Kinds"), TEXT("N"), XWText::Int(Kinds.Num())), Sans(ESize::S), Dim)]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)[Label(Lock, Sans(ESize::XS), bOn ? Dim : Bad, true, 220.f)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
+							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
 						]
 						]
 						]
@@ -1126,13 +1184,18 @@ namespace XWC3Edict
 		TSharedRef<SSheet> S = SNew(SSheet).bOverlay(false);
 		SSheet::Live() = S;
 		return SNew(SOverlay)
-			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 60.f, 120.f, 40.f))[S]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 128.f, 120.f, 0.f))[S]   // 切换条下面、底栏上面：128 ~ 800（巡检 F4：原来压到「敕令」钮与「结束临世」）
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))[XWC3CourtHub::MakeSwitchStrip(Shell, FName(TEXT("Seg.SecretOrder")))];
 	}
 
 	bool IsOpen()
 	{
 		return Overlay() || (SecretPage() && SSheet::Live().IsValid());
+	}
+
+	bool IsOverlayOpen()
+	{
+		return XWC3EdictImpl::Overlay();
 	}
 
 	FReply OnKey(const FKeyEvent& E)

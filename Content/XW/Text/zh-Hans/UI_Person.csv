@@ -328,3 +328,17 @@ UI.Person.KeyName,名字：打开它的面板
 UI.Person.KeyMenu,人名：操作菜单
 UI.Person.KeyHoverWhat,词与图标：具体数
 UI.Person.KeyClose,关闭
+UI.Person.YogAvatar,犹格的化身
+UI.Person.KingForLife,君王（终身）
+UI.Person.ProtagOffice,君王 · 不老
+UI.Person.AttrsEven,四维均衡
+UI.Person.TreasuryLabel,神性（国库）
+UI.Person.Term.Treasury.Tip,国库里的神性：权能与大招都从这里花；不设上限。
+UI.Person.ThisYearFlow,今年 {Y}
+UI.Person.PowerCost,国库神性 {N}
+UI.Person.SealedNote,被封 · 需两位准神解封
+UI.Person.ToOracle,神谕 ›
+UI.Person.Term.Rank.Tip,序列：靠体内神性一阶一阶往上升，从凡人到神。
+UI.Person.Term.Grade.Tip,位阶：他所任圣职里最高的那一品。
+UI.Person.Term.Age.Tip,每年长一岁；寿数到头会老死。
+UI.Person.Term.Civ.Tip,他登记在哪一国名下。

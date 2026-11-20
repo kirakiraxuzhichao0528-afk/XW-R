@@ -79,3 +79,6 @@ UI.Market.KeyLeft,左クリック
 UI.Market.KeyCity,都市名：都市パネルを開く
 UI.Market.KeyLot,出品：閲覧
 UI.Market.KeyPerson,人名：人物を閲覧
+UI.Market.TabGoodsName,品目
+UI.Market.TabAuctionName,競売会
+UI.Market.PickLot,出品を選ぶと入札状況が表示される

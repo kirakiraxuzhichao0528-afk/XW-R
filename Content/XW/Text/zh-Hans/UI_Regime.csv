@@ -195,3 +195,5 @@ Peerages.Peer.Marquis.Name,侯爵
 Peerages.Peer.Count.Name,伯爵
 Peerages.Peer.Viscount.Name,子爵
 Peerages.Peer.Baron.Name,男爵
+UI.Regime.LegendFounded,已设立
+UI.Regime.NoRecord,没有记录

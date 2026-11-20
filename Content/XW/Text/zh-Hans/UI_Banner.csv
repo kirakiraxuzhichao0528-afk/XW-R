@@ -39,3 +39,4 @@ UI.Events.Row.Where,去处
 UI.Events.ToBlueprints,本国图纸 · 研究后可用
 UI.Events.ToStore,存入 {City} 库
 UI.Events.Row.Explorer,探查者
+UI.Era.Flavor.Ancient,世界还没有名字，人只低头看地。（占位）

@@ -19,7 +19,10 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Rendering/DrawElements.h"
+#include "Rendering/SlateRenderer.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SLeafWidget.h"
 #include "Widgets/SOverlay.h"
 #include "World/CourtDay.h"
 #include "World/Era.h"
@@ -46,6 +49,39 @@ namespace XWC3EraImpl
 		Closed().Unbind();
 		D.ExecuteIfBound();
 	}
+
+	/** 中间一圈淡紫（规格 A：全屏压暗，中间一圈淡紫）：放射渐变，中心神紫、边缘透明，没有矩形边（巡检 F4） */
+	class SGlow : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SGlow) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&) {}
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(1600.0, 900.0); }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			if (!FSlateApplication::IsInitialized()) { return Layer; }
+			const FVector2f S = FVector2f(Geo.GetLocalSize());
+			const FVector2f C = S * 0.5f;
+			const FVector2f R(S.X * 0.42f, S.Y * 0.62f);   // 椭圆，横向铺开
+			const FSlateResourceHandle Res = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush("WhiteBrush"));
+			const FSlateRenderTransform& Xf = Geo.GetAccumulatedRenderTransform();
+			const FColor Mid = FLinearColor(God.R, God.G, God.B, 0.20f).ToFColor(true);
+			const FColor Rim = FLinearColor(God.R, God.G, God.B, 0.f).ToFColor(true);
+			constexpr int32 N = 64;
+			TArray<FSlateVertex> Verts;
+			TArray<SlateIndex> Indices;
+			Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, C, FVector2f(0.5f, 0.5f), Mid));
+			for (int32 I = 0; I < N; ++I)
+			{
+				const float A = 2.f * PI * I / N;
+				Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, C + FVector2f(FMath::Cos(A) * R.X, FMath::Sin(A) * R.Y), FVector2f(0.5f, 0.5f), Rim));
+				Indices.Add(0); Indices.Add((SlateIndex)(1 + I)); Indices.Add((SlateIndex)(1 + (I + 1) % N));
+			}
+			FSlateDrawElement::MakeCustomVerts(Out, Layer, Res, Verts, Indices, nullptr, 0, 0);
+			return Layer;
+		}
+	};
 
 	/** 胶囊读数（15 的 .pill） */
 	TSharedRef<SWidget> Pill(const FText& T)
@@ -139,11 +175,7 @@ namespace XWC3EraImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor(0.02f, 0.01f, 0.03f, 0.88f)))]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-				[
-					SNew(SBox).WidthOverride(900.f).HeightOverride(900.f)
-					[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor(God.R, God.G, God.B, 0.06f)))]
-				]
+				+ SOverlay::Slot()[SNew(SGlow).Visibility(EVisibility::HitTestInvisible)]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[
 					SNew(SVerticalBox)

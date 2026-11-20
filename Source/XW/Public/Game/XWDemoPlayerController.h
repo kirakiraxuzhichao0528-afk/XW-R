@@ -53,6 +53,8 @@ public:
 	void EnterGame();
 
 	void OpenPauseMenu();
+	/** 外壳的宿主（读档、存档、回主菜单、退出……）：暂停菜单、结局页都要（巡检：结局页的读档、返回主菜单原来灰着） */
+	void RegisterShellHost();
 	void ClosePauseMenu();
 	bool IsPauseMenuOpen() const { return bPauseMenuOpen; }
 

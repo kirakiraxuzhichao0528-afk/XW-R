@@ -546,7 +546,12 @@ namespace XWC3DocsImpl
 				Page->AddSlot()[Abs(24.f, 24.f, SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.Docs.Back")))
 					.OnClicked(FSimpleDelegate::CreateLambda([]() { Year() = false; if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); } })))];
 				Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 30.f, 0.f, 0.f))[Label(XWText::Get(TEXT("UI.Docs.YearHead")), HF, Gold)];
-				if (!C) { Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Docs.YearNone")), Kai(ESize::H2, true), Dim)]; }
+				if (!C) { Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[XWC3CourtHub::MakeEmptyState(XWText::Get(TEXT("UI.Docs.YearNone")), XWText::Get(TEXT("UI.Court.NothingFlavor")))]; }   // 空状态与临世里的「无事」同一套（巡检 F5）
+				// 键位条（样张 07：左键印 / 悬停印 / 左键那一叠 / Esc；巡检 F5：年里这一页原来没有）
+				TArray<FKeyHint> K;
+				if (C) { K = { { XWText::Get(TEXT("UI.Docs.KeySeal")), XWText::Get(TEXT("UI.Docs.KeySealDo")) }, { XWText::Get(TEXT("UI.Docs.KeyHover")), XWText::Get(TEXT("UI.Docs.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Docs.KeyPile")), XWText::Get(TEXT("UI.Docs.KeyPileDo")) } }; }
+				K.Add({ FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Docs.Back")) });
+				Page->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 18.f))[Keys(K)];
 			}
 			else { Page->AddSlot()[Abs(24.f, 72.f, XWC3CourtHub::MakeSwitchStrip(ShellRef(), DocsSeg))]; }
 			Body->SetContent(

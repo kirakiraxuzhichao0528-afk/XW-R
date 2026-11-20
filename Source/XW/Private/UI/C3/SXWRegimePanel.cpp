@@ -116,14 +116,14 @@ namespace XWC3RegimeImpl
 	/** 块头结论（右边一句，红的写红） */
 	TSharedRef<SWidget> Summary(const FText& Txt, bool bRed = false) { return Label(Txt, Sans(ESize::S, bRed), bRed ? Bad : Dim); }
 
-	/** 标题前带红点的折叠块 */
-	TSharedRef<SWidget> Fold(const FText& Title, const FText& Sum, bool bRed, bool bOpen, const TSharedRef<SWidget>& Content)
+	/** 标题前带红点的折叠块；摘要紧跟标题（样张 .bh .sm，与人物面板一致；巡检 G-7），标题前可带图标 */
+	TSharedRef<SWidget> Fold(const FText& Title, const FText& Sum, bool bRed, bool bOpen, const TSharedRef<SWidget>& Content, const TCHAR* Icon = nullptr)
 	{
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SFold).Title(Title).Summary(Summary(Sum, bRed)).bOpen(bOpen)[Content]]
+				+ SOverlay::Slot()[SNew(SFold).Title(Title).Summary(Summary(Sum, bRed)).bSummaryLeft(true).Icon(Icon ? FString(Icon) : FString()).bOpen(bOpen)[Content]]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(-4.f, -4.f, 0.f, 0.f))[Dot(bRed)]
 			];
 	}
@@ -191,13 +191,23 @@ namespace XWC3RegimeImpl
 
 		TArray<FText> Lines = { T(TEXT("UI.Regime.LegitWhat")) };
 		Lines.Append(LegitimacySources(W, Civ));
-		TSharedRef<SWidget> L = WithTip(Cell(T(TEXT("UI.Regime.Legitimacy")), Int(FMath::RoundToInt(Legit)), FText::GetEmpty()), Tip(T(TEXT("UI.Regime.Legitimacy")), Lines, T(TEXT("UI.Regime.LegitFlavor"))));
-		TSharedRef<SWidget> G = WithTip(Cell(T(TEXT("UI.Regime.Regard")), XWTheme::Fmt(TEXT("UI.Regime.RegardValue"), TEXT("G"), Int(FMath::RoundToInt(R.Grace)), TEXT("D"), Int(FMath::RoundToInt(R.Dread)), TEXT("H"), Int(FMath::RoundToInt(R.Hate))), FText::GetEmpty()),
+		// 读数格：圆章图标 + 名词虚线，悬停名字出来由（巡检 G-7）
+		auto Read = [](const TCHAR* Icon, const TCHAR* LabelKey, const FText& Value, FTipFactory TipF)
+		{
+			FIconCell C;
+			C.Icon = Icon;
+			C.Label = T(LabelKey);
+			C.Value = Value;
+			C.Tip = MoveTemp(TipF);
+			return IconCell(C);
+		};
+		TSharedRef<SWidget> L = Read(TEXT("icon/ic-crown"), TEXT("UI.Regime.Legitimacy"), Int(FMath::RoundToInt(Legit)), Tip(T(TEXT("UI.Regime.Legitimacy")), Lines, T(TEXT("UI.Regime.LegitFlavor"))));
+		TSharedRef<SWidget> G = Read(TEXT("city/i-mood"), TEXT("UI.Regime.Regard"), XWTheme::Fmt(TEXT("UI.Regime.RegardValue"), TEXT("G"), Int(FMath::RoundToInt(R.Grace)), TEXT("D"), Int(FMath::RoundToInt(R.Dread)), TEXT("H"), Int(FMath::RoundToInt(R.Hate))),
 			Tip(T(TEXT("UI.Regime.Regard")), { T(TEXT("UI.Regime.RegardWhat")) }));
 		const FString Approx = FString::Printf(TEXT("%.2f"), Central);
-		TSharedRef<SWidget> Ce = WithTip(Cell(T(TEXT("UI.Regime.Central")), CentralWord(Central), FText::GetEmpty()),
+		TSharedRef<SWidget> Ce = Read(TEXT("nav/church"), TEXT("UI.Regime.Central"), CentralWord(Central),
 			Tip(T(TEXT("UI.Regime.Central")), { XWTheme::Fmt(TEXT("UI.Regime.CentralApprox"), TEXT("N"), FText::FromString(Approx)), T(TEXT("UI.Regime.CentralReaders")) }));
-		TSharedRef<SWidget> O = WithTip(Cell(T(TEXT("UI.Regime.Offices")), XWTheme::Fmt(TEXT("UI.Regime.UsedCap"), TEXT("Used"), Int(Used), TEXT("Cap"), Int(Cap)), FText::GetEmpty()),
+		TSharedRef<SWidget> O = Read(TEXT("icon/ic-person"), TEXT("UI.Regime.Offices"), XWTheme::Fmt(TEXT("UI.Regime.UsedCap"), TEXT("Used"), Int(Used), TEXT("Cap"), Int(Cap)),
 			Tip(T(TEXT("UI.Regime.Offices")), { T(TEXT("UI.Regime.OfficesWhat")) }));
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)[L]
@@ -252,6 +262,15 @@ namespace XWC3RegimeImpl
 		return ContextMenu(Label(InstName(Id), Sans(ESize::S), Cream), Items);
 	}
 
+	/** 机构徽章（没有逐个机构的徽章贴图，暂用教廷图标）：已设立金环 · 已并入暗 · 明年设立金虚线环 · 未解锁锁；选中红环 */
+	TSharedRef<SWidget> Badge(bool bFounded, bool bMerged, bool bNext, bool bSel, float Size)
+	{
+		if (!bFounded && !bMerged && !bNext) { return Picture(TEXT("seal/medlock"), Size); }
+		const FString Ring = bSel ? TEXT("seal/medal") : bNext ? TEXT("seal/mednext") : TEXT("seal/medring");
+		TSharedRef<SWidget> D = IconDisc(TEXT("nav/church"), Size, bNext ? Gold : Cream, Ring);
+		return bMerged ? StaticCastSharedRef<SWidget>(SNew(SBox).RenderOpacity(0.45f)[D]) : D;
+	}
+
 	/** 阶梯里的一枚：已设立（实）· 已并入（暗）· 明年设立（金虚线）· 未解锁（灰） */
 	class SInstChip : public SCompoundWidget
 	{
@@ -277,11 +296,19 @@ namespace XWC3RegimeImpl
 			else if (bNext) { Col = Gold; Sub = T(TEXT("UI.Regime.NextYear")); }
 			else { Sub = T(TEXT("UI.Regime.NotUnlocked")); }
 			const bool bSel = Sel() == Id;
-			TSharedRef<SWidget> Inner = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bSel ? RedTab : Panel2).Padding(FMargin(8.f, 4.f))
+			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(121.f)
 				[
-					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(InstName(Id), Sans(ESize::S, bFounded), bSel ? GoldLight : Col)]
-					+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::XS), Dim)]]
+					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bSel ? RedTab : Panel2).Padding(FMargin(4.f, 3.f, 6.f, 3.f))
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[Badge(bFounded, bMerged, bNext, bSel, 30.f)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
+						[
+							SNew(SVerticalBox)
+							+ SVerticalBox::Slot().AutoHeight()[Label(InstName(Id), Sans(ESize::S, bFounded), bSel ? GoldLight : Col, true)]
+							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::XS), bNext ? Gold : Dim, true)]]
+						]
+					]
 				];
 			if (!bFounded && !bMerged)
 			{
@@ -308,9 +335,13 @@ namespace XWC3RegimeImpl
 
 	TSharedRef<SWidget> Ladder(const FXWWorld& W)
 	{
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		int32 TopTier = 0;   // 立到第几阶：竖轨这一段以上画金、以下画暗
+		for (const FInstitutionDef& D : XWInstitutions::GetAll()) { if (XWInstitutions::WasFounded(W, Civ, D.Id)) { TopTier = FMath::Max(TopTier, D.Tier); } }
 		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 		for (int32 Tier = 1; Tier <= 12; ++Tier)
 		{
+			// 一排两枚（第七阶四个排成 2 × 2，样张 R8）
 			TSharedRef<SWrapBox> Row = SNew(SWrapBox).PreferredSize(250.f).InnerSlotPadding(FVector2D(4.f, 4.f));
 			int32 N = 0;
 			for (const FInstitutionDef& D : XWInstitutions::GetAll())
@@ -320,14 +351,29 @@ namespace XWC3RegimeImpl
 				++N;
 			}
 			if (N == 0) { continue; }
-			Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
+			const FLinearColor RailCol = Tier <= TopTier ? Gold : Line2;
+			Box->AddSlot().AutoHeight()
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[SNew(SBox).WidthOverride(46.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::XS), Dim)]]
-				+ SHorizontalBox::Slot().FillWidth(1.f)[Row]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 8.f, 0.f)   // 竖轨：一阶一段，连成一条
+				[SNew(SBox).WidthOverride(4.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(RailCol))]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(42.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::XS), Tier <= TopTier ? Gold : Dim)]]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 2.f)[Row]
 			];
 		}
-		Box->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Small(T(TEXT("UI.Regime.LadderLegend")))];
+		// 图例：四种状态各一个小徽章
+		auto Item = [](const TSharedRef<SWidget>& Mark, const TCHAR* Key) -> TSharedRef<SWidget>
+		{
+			return SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)[Mark]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(T(Key), Sans(ESize::XS), Dim)];
+		};
+		TSharedRef<SWrapBox> Legend = SNew(SWrapBox).PreferredSize(320.f).InnerSlotPadding(FVector2D(12.f, 4.f));
+		Legend->AddSlot()[Item(Picture(TEXT("seal/medring"), 16.f), TEXT("UI.Regime.LegendFounded"))];
+		Legend->AddSlot()[Item(SNew(SBox).RenderOpacity(0.45f)[Picture(TEXT("seal/medring"), 16.f)], TEXT("UI.Regime.Merged"))];
+		Legend->AddSlot()[Item(Picture(TEXT("seal/mednext"), 16.f), TEXT("UI.Regime.NextYear"))];
+		Legend->AddSlot()[Item(Picture(TEXT("seal/medlock"), 16.f), TEXT("UI.Regime.NotUnlocked"))];
+		Box->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 12.f)[Legend];   // 底下留白：滚到底不被键位行切（巡检）
 		return Box;
 	}
 
@@ -446,7 +492,7 @@ namespace XWC3RegimeImpl
 				for (FPersonHandle P : OwedSet) { Owed.Add(PersonName(W, P)); }
 				if (Owed.Num() > 0) { Who->AddSlot().AutoWidth().Padding(10.f, 0.f)[WithTip(Label(XWTheme::Fmt(TEXT("UI.Regime.Arrears"), TEXT("N"), Int(Owed.Num())), Sans(ESize::S, true), Bad), Tip(T(TEXT("UI.Regime.ArrearsTitle")), Owed))]; }
 			}
-			Box->AddSlot().AutoHeight()[TableRow({ Plain(Name, XWTheme::Text, true), Small(Desc), Who }, { 150.f, 420.f, 0.f })];
+			Box->AddSlot().AutoHeight()[TableRow({ Plain(Name, XWTheme::Text, true), Label(Desc, Sans(ESize::S), Dim, true, 230.f), Who }, { 120.f, 240.f, 0.f })];
 			if (Duty == FName(TEXT("Duty.Accounts"))) { Box->AddSlot().AutoHeight().Padding(24.f, 2.f, 0.f, 8.f)[Accounts(W, Civ)]; }
 		}
 		if (List.Num() == 0) { Box->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.NoDuties")))]; }
@@ -458,7 +504,9 @@ namespace XWC3RegimeImpl
 	TSharedRef<SWidget> InstitutionPage(const FXWWorld& W, FCivilizationHandle Civ, const TArray<FAlertLine>& Alerts)
 	{
 		const FInstitutionDef* D = XWInstitutions::Find(Sel());
-		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
+		TSharedRef<SVerticalBox> HeadBox = SNew(SVerticalBox);    // 抬头（跨两列）
+		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);   // 左列：设立效果、本机构神官、王庭、各城城主
+		TSharedRef<SVerticalBox> Duty = SNew(SVerticalBox);    // 右列：年度职责（展开）
 		if (D)
 		{
 			// R9 抬头
@@ -468,10 +516,25 @@ namespace XWC3RegimeImpl
 			if (O) { HeadLine = XWTheme::Fmt(TEXT("UI.Regime.InstHeadFounded"), TEXT("N"), Int(D->Tier), TEXT("Year"), Int(YearOf(W, O->FoundedTurn)), TEXT("City"), CityName(W, W.GetCities().GetCapitalOf(Civ))); }
 			TArray<FString> Kinds;
 			for (const FCaseKindDef& K : XWCases::GetKinds()) { if (K.Owners.Contains(D->Id)) { Kinds.Add(K.DisplayName.IsEmpty() ? K.Id.ToString() : K.DisplayName); } }
-			Right->AddSlot().AutoHeight()[Label(InstName(D->Id), Kai(ESize::H3, true), Cream)];
-			Right->AddSlot().AutoHeight()[Small(HeadLine)];
-			if (Kinds.Num() > 0) { Right->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Regime.InstCases"), TEXT("Kinds"), FText::FromString(FString::Join(Kinds, TEXT(" · ")))), XWTheme::Text)]; }
-			Right->AddSlot().AutoHeight()[Gap(8.f)];
+			// R9 抬头：左 72 徽章，右名与一行说明（样张 .hd）
+			const bool bF = XWInstitutions::IsFounded(W, Civ, D->Id);
+			const bool bM = !bF && XWInstitutions::WasFounded(W, Civ, D->Id);
+			TSharedRef<SVerticalBox> HeadText = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Label(InstName(D->Id), Kai(ESize::H3, true), Cream)]
+				+ SVerticalBox::Slot().AutoHeight()[Small(HeadLine)];
+			if (Kinds.Num() > 0) { HeadText->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Regime.InstCases"), TEXT("Kinds"), FText::FromString(FString::Join(Kinds, TEXT(" · ")))), XWTheme::Text)]; }
+			HeadBox->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
+				[
+					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(14.f, 10.f))
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Badge(bF, bM, !bF && !bM && XWInstitutions::IsUnlocked(W, Civ, *D), false, 72.f)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[HeadText]
+					]
+				]
+			];
 
 			// R10 设立效果
 			{
@@ -486,7 +549,7 @@ namespace XWC3RegimeImpl
 					B->AddSlot().AutoHeight()[Body(XWTheme::Fmt(TEXT("UI.Regime.EffSegment"), TEXT("Seg"), XWText::Has(*Key) ? XWText::Get(*Key) : FText::FromName(Seg)))];
 				}
 				if (Parts.Num() == 0) { B->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.EffNone")))]; }
-				Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockEffects")), FText::FromString(FString::Join(Parts, TEXT(" · "))), false, false, B)];
+				Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockEffects")), FText::FromString(FString::Join(Parts, TEXT(" · "))), false, false, B, TEXT("city/y-div"))];
 			}
 			// R11 本机构神官
 			{
@@ -505,7 +568,7 @@ namespace XWC3RegimeImpl
 				const FText Sum = bVacant
 					? XWTheme::Fmt(TEXT("UI.Regime.StaffVacant"), TEXT("Who"), PersonName(W, Doer), TEXT("Used"), Int(Used), TEXT("Cap"), Int(Cap))
 					: XWTheme::Fmt(TEXT("UI.Regime.StaffHead"), TEXT("Who"), PersonName(W, Head), TEXT("Used"), Int(Used), TEXT("Cap"), Int(Cap));
-				Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockStaff")), Sum, bVacant, bVacant, B)];
+				Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockStaff")), Sum, bVacant, bVacant, B, TEXT("icon/ic-person"))];
 			}
 		}
 		// R12 王庭
@@ -513,7 +576,7 @@ namespace XWC3RegimeImpl
 			TSharedRef<SVerticalBox> B = SNew(SVerticalBox);
 			int32 N = 0;
 			for (const FOfficeDef& Of : XWOffices::GetAll()) { if (Of.Institution.IsNone() && XWOffices::IsOfficeOpen(W, Civ, Of)) { B->AddSlot().AutoHeight()[OfficeRow(W, Civ, Of)]; ++N; } }
-			Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockCourt")), XWTheme::Fmt(TEXT("UI.Regime.CourtSum"), TEXT("Vacant"), Int(CountVacancies(W, Civ, FName(), true)), TEXT("N"), Int(N)), false, false, B)];
+			Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockCourt")), XWTheme::Fmt(TEXT("UI.Regime.CourtSum"), TEXT("Vacant"), Int(CountVacancies(W, Civ, FName(), true)), TEXT("N"), Int(N)), false, false, B, TEXT("icon/ic-crown"))];
 		}
 		// R13 各城城主
 		{
@@ -528,23 +591,44 @@ namespace XWC3RegimeImpl
 				Away += !bHere;
 				B->AddSlot().AutoHeight()[TableRow({ CityLink(CH, Sans(ESize::M)), PersonLink(G, Sans(ESize::M)), Plain(bHere ? FText::GetEmpty() : T(TEXT("UI.Regime.NotInCity")), Bad, true) }, { 200.f, 220.f, 0.f })];
 			}
-			Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockGovernors")), Away > 0 ? XWTheme::Fmt(TEXT("UI.Regime.GovAway"), TEXT("N"), Int(Away)) : T(TEXT("UI.Regime.GovAllHere")), Away > 0, false, B)];
+			Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockGovernors")), Away > 0 ? XWTheme::Fmt(TEXT("UI.Regime.GovAway"), TEXT("N"), Int(Away)) : T(TEXT("UI.Regime.GovAllHere")), Away > 0, false, B, TEXT("city/line-Domain"))];
 		}
 		// R14 年度职责
 		if (D)
 		{
 			FText Sum; bool bRed = false;
 			TSharedRef<SWidget> B = Duties(W, Civ, D->Id, Alerts, Sum, bRed);
-			Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockDuties")), Sum, bRed, true, B)];
+			Duty->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.BlockDuties")), Sum, bRed, true, B, TEXT("nav/errands"))];
 		}
 
+		// 正文分两列（样张 R9：左 440 放四块，右边放展开的年度职责）
+		TSharedRef<SHorizontalBox> Cols = SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(D ? 440.f : 900.f)[Right]];
+		if (D) { Cols->AddSlot().FillWidth(1.f).Padding(14.f, 0.f, 0.f, 0.f)[Duty]; }
 		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(330.f)[SNew(SScrollBox) + SScrollBox::Slot()[Ladder(W)]]]
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(18.f)]
-			+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Right]];
+			+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[HeadBox] + SVerticalBox::Slot().AutoHeight()[Cols]]];
 	}
 
 	// --- 页二 · 国策 ---------------------------------------------------------
+
+	/** 空槽的虚线卡（样张 .pol.empty：虚线 Line 色框、半透明凹底） */
+	class SDashedCard : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SDashedCard) {}
+			SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_END_ARGS()
+		void Construct(const FArguments& InArgs) { ChildSlot[InArgs._Content.Widget]; }
+		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
+		{
+			const FVector2f Sz = FVector2f(Geo.GetLocalSize());
+			PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, Sz, FLinearColor(Ink2.R, Ink2.G, Ink2.B, 0.6f));
+			PaintDashedRect(Out, Layer + 1, Geo, FVector2f(1.5f, 1.5f), Sz - FVector2f(3.f, 3.f), XWTheme::Line, 6.f);
+			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
+		}
+	};
 
 	TSharedRef<SWidget> PolicySlot(const FXWWorld& W, FCivilizationHandle Civ, const FPolicyHold* Hold, FName Pushing, int32 Stage, int32 Blocked)
 	{
@@ -561,9 +645,9 @@ namespace XWC3RegimeImpl
 			B->AddSlot().AutoHeight()[Small(Age, Gold)];
 			if (D)
 			{
-				B->AddSlot().AutoHeight().Padding(0.f, 4.f)[Label(FText::FromString(D->Description), Sans(ESize::S), XWTheme::Text, true, 230.f)];
-				if (D->Gainers.Num() > 0) { B->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Regime.Gainers"), TEXT("Who"), StakeList(D->Gainers)), Sans(ESize::S), Good, true, 230.f)]; }
-				if (D->Losers.Num() > 0) { B->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Regime.Losers"), TEXT("Who"), StakeList(D->Losers)), Sans(ESize::S), Bad, true, 230.f)]; }
+				B->AddSlot().AutoHeight().Padding(0.f, 4.f)[Label(FText::FromString(D->Description), Sans(ESize::S), XWTheme::Text, true, 210.f)];
+				if (D->Gainers.Num() > 0) { B->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Regime.Gainers"), TEXT("Who"), StakeList(D->Gainers)), Sans(ESize::S), Good, true, 210.f)]; }
+				if (D->Losers.Num() > 0) { B->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Regime.Losers"), TEXT("Who"), StakeList(D->Losers)), Sans(ESize::S), Bad, true, 210.f)]; }
 			}
 		}
 		else if (!Pushing.IsNone())
@@ -575,11 +659,17 @@ namespace XWC3RegimeImpl
 		}
 		else
 		{
-			B->AddSlot().AutoHeight()[Label(T(TEXT("UI.Regime.EmptySlot")), Kai(ESize::L), Dim)];
-			B->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.EmptySlotHow")))];
+			TSharedRef<SVerticalBox> E = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Regime.EmptySlot")), Kai(ESize::XL, true), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
+				[SNew(STextBlock).Text(T(TEXT("UI.Regime.EmptySlotHow"))).Font(Sans(ESize::S)).ColorAndOpacity(FSlateColor(Dim)).WrapTextAt(220.f).Justification(ETextJustify::Center)];
+			return SNew(SBox).WidthOverride(250.f).HeightOverride(200.f)[SNew(SDashedCard)[SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[E]]];
 		}
-		return SNew(SBox).WidthOverride(250.f).MinDesiredHeight(170.f)
-			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(12.f, 10.f))[B]];
+		return SNew(SBox).WidthOverride(250.f).MinDesiredHeight(200.f)
+			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink).Padding(2.f)
+				[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(14.f, 12.f)).HAlign(HAlign_Center)[B]]
+			];
 	}
 
 	TSharedRef<SWidget> PolicyPage(const FXWWorld& W, FCivilizationHandle Civ)
@@ -588,7 +678,7 @@ namespace XWC3RegimeImpl
 		const int32 Slots = XWRegime::GetPolicySlots(W, Civ);
 		int32 Stage = 0, Blocked = 0;
 		const FName Pushing = XWPolicies::GetPushing(W, Civ, &Stage, &Blocked);
-		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(8.f, 8.f));
+		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(12.f, 8.f));
 		int32 Used = 0;
 		bool bPushShown = Pushing.IsNone();
 		for (int32 I = 0; I < Slots; ++I)
@@ -616,6 +706,8 @@ namespace XWC3RegimeImpl
 		Box->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 12.f)[Row];
 
 		bool bFirstOpen = true;
+		TSharedRef<SVerticalBox> GCols[3] = { SNew(SVerticalBox), SNew(SVerticalBox), SNew(SVerticalBox) };
+		int32 GI = 0;
 		for (const TCHAR* G : Groups)
 		{
 			const FName Group(G);
@@ -636,15 +728,23 @@ namespace XWC3RegimeImpl
 				TArray<FText> Lines = { FText::FromString(D->Description) };
 				if (D->Gainers.Num() > 0 || D->Losers.Num() > 0) { Lines.Add(XWTheme::Fmt(TEXT("UI.Regime.StakesLine"), TEXT("Gain"), StakeList(D->Gainers), TEXT("Lose"), StakeList(D->Losers))); }
 				const FText Name = FText::FromString(D->DisplayName);
-				B->AddSlot().AutoHeight()[WithTip(TableRow({ Plain(Name, bHeld ? Cream : XWTheme::Text, bHeld), Plain(Tag, Col) }, { 260.f, 0.f }), Tip(Name, Lines))];
+				B->AddSlot().AutoHeight()[WithTip(TableRow({ Plain(Name, bHeld ? Cream : XWTheme::Text, bHeld), Plain(Tag, Col) }, { 150.f, 0.f }), Tip(Name, Lines))];
 			}
 			const FText GName = XWText::Get(*(FString(TEXT("PolicyGroups.")) + G + TEXT(".Name")));
 			const FText Sum = Held ? XWTheme::Fmt(TEXT("UI.Regime.GroupHeld"), TEXT("Name"), FText::FromString(Held->DisplayName), TEXT("N"), Int(In.Num()))
 				: XWTheme::Fmt(TEXT("UI.Regime.GroupNone"), TEXT("N"), Int(In.Num()));
 			const bool bOpen = Held && bFirstOpen;
 			if (bOpen) { bFirstOpen = false; }
-			Box->AddSlot().AutoHeight()[Fold(GName, Sum, false, bOpen, B)];
+			GCols[GI % 3]->AddSlot().AutoHeight()[Fold(GName, Sum, false, bOpen, B, TEXT("icon/g-docs"))];
+			++GI;
 		}
+		TSharedRef<SHorizontalBox> Grid = SNew(SHorizontalBox);
+		for (int32 K = 0; K < 3; ++K) { Grid->AddSlot().FillWidth(1.f).Padding(K > 0 ? 12.f : 0.f, 0.f, 0.f, 0.f)[GCols[K]]; }
+		Box->AddSlot().AutoHeight()
+		[
+			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
+			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(10.f, 10.f, 10.f, 4.f))[Grid]]
+		];
 		return SNew(SScrollBox) + SScrollBox::Slot()[Box];
 	}
 
@@ -658,19 +758,21 @@ namespace XWC3RegimeImpl
 		// R30 王与储君
 		const FPersonHandle King = XWGovernor::GetMonarch(W, Civ);
 		const FPersonHandle Heir = XWNetwork::FindHolder(W, FName(TEXT("Heir")), FNetNode::Of(Civ)).AsPerson();
-		TSharedRef<SWidget> Top = SNew(SHorizontalBox)
+		TSharedRef<SWidget> TopRow = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(T(TEXT("UI.Regime.King")), Sans(ESize::M), Dim)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 24.f, 0.f)[PersonLink(King, Kai(ESize::L, true))]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(T(TEXT("UI.Regime.Heir")), Sans(ESize::M), Dim)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)
 			[Heir.IsSet() ? PersonLink(Heir, Kai(ESize::L, true)) : Label(T(TEXT("UI.Regime.HeirNone")), Kai(ESize::L), Dim)];
+		TSharedRef<SWidget> Top = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)
+			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Ink2).Padding(FMargin(14.f, 8.f))[TopRow]];
 
 		// R31 朋党：不满高的在前
 		TArray<const FFactionState*> Mine;
 		for (const FFactionState& F : W.Factions.List) { if (F.Civ == Civ) { Mine.Add(&F); } }
 		Mine.Sort([&W](const FFactionState& A, const FFactionState& B) { return XWFactions::GetDiscontent(W, A.Org) > XWFactions::GetDiscontent(W, B.Org); });
 		TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
-		Left->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(T(TEXT("UI.Regime.FactionsTitle")), Kai(ESize::L, true), Cream)];
+		Left->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[GoldHeading(T(TEXT("UI.Regime.FactionsTitle")))];
 		for (int32 I = 0; I < Mine.Num(); ++I)
 		{
 			const FFactionState& F = *Mine[I];
@@ -697,7 +799,7 @@ namespace XWC3RegimeImpl
 					Plain(F.BacklashUntil != INDEX_NONE && F.BacklashUntil > W.GetCurrentTurn() ? XWTheme::Fmt(TEXT("UI.Regime.UntilYear"), TEXT("N"), Int(YearOf(W, F.BacklashUntil))) : T(TEXT("UI.Regime.None")), XWTheme::Text) }, { 90.f, 0.f })];
 			const FText Name = O ? FText::FromString(O->Name) : FText::GetEmpty();
 			const FText Sum = XWTheme::Fmt(TEXT("UI.Regime.FactionSum"), TEXT("State"), bNear ? T(TEXT("UI.Regime.FactionNear")) : T(TEXT("UI.Regime.FactionCalm")), TEXT("N"), Int(Members.Num()), TEXT("Power"), PowerWord(XWFactions::GetPower(W, F.Org)));
-			Left->AddSlot().AutoHeight()[Fold(Name, Sum, bNear, I == 0, B)];
+			Left->AddSlot().AutoHeight()[Fold(Name, Sum, bNear, I == 0, B, TEXT("alert/faction"))];
 		}
 		if (Mine.Num() == 0) { Left->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.NoFactions")))]; }
 
@@ -739,9 +841,11 @@ namespace XWC3RegimeImpl
 		int32 Lost = 0;
 		if (const FCivilization* C = W.GetEntities().FindCivilization(Civ)) { for (FPersonHandle H : C->People) { Lost += XWOffices::GetPeerLost(W, Civ, H) > 0; } }
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
-		Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(T(TEXT("UI.Regime.LordsTitle")), Kai(ESize::L, true), Cream)];
-		Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.LordsWarn")), XWTheme::Fmt(TEXT("UI.Regime.LordsWarnSum"), TEXT("N"), Int(NWarn), TEXT("Skim"), Int(Skim)), NWarn > 0, true, Warn)];
-		Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.LordsRest")), XWTheme::Fmt(TEXT("UI.Regime.LordsRestSum"), TEXT("N"), Int(NRest)), false, true, Rest)];
+		Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[GoldHeading(T(TEXT("UI.Regime.LordsTitle")))];
+		if (NWarn == 0) { Warn->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.NoRecord")))]; }   // 0 人：写「没有记录」、默认收起（巡检）
+		if (NRest == 0) { Rest->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.NoRecord")))]; }
+		Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.LordsWarn")), NWarn == 0 ? T(TEXT("UI.Regime.NoRecord")) : XWTheme::Fmt(TEXT("UI.Regime.LordsWarnSum"), TEXT("N"), Int(NWarn), TEXT("Skim"), Int(Skim)), NWarn > 0, NWarn > 0, Warn, TEXT("city/line-Domain"))];
+		Right->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Regime.LordsRest")), NRest == 0 ? T(TEXT("UI.Regime.NoRecord")) : XWTheme::Fmt(TEXT("UI.Regime.LordsRestSum"), TEXT("N"), Int(NRest)), false, NRest > 0, Rest, TEXT("city/line-Domain"))];
 		Right->AddSlot().AutoHeight().Padding(0.f, 4.f)[Small(XWTheme::Fmt(TEXT("UI.Regime.PeerLost"), TEXT("N"), Int(Lost)))];
 
 		return SNew(SVerticalBox)
@@ -798,7 +902,7 @@ namespace XWC3RegimeImpl
 			TSet<FPersonHandle> Lords;
 			for (FCityHandle CH : Cities) { const FPersonHandle L = XWOffices::GetFiefLord(*W, CH); if (L.IsSet()) { Lords.Add(L); } }
 			const FText Sums[3] = {
-				XWTheme::Fmt(TEXT("UI.Regime.TabInstSum"), TEXT("Founded"), Int(Founded), TEXT("Vacant"), Int(CountVacancies(*W, Civ, FName(), false))),
+				XWTheme::Fmt(TEXT("UI.Regime.TabInstSum"), TEXT("Founded"), Int(Founded), TEXT("Vacant"), Int(CountVacancies(*W, Civ, FName(), false) + CountVacancies(*W, Civ, FName(), true))),   // 王庭的空缺也算（巡检：页签 0、王庭块 4 对不上）
 				XWTheme::Fmt(TEXT("UI.Regime.UsedCap"), TEXT("Used"), Int(XWPolicies::CountUsed(*W, Civ)), TEXT("Cap"), Int(XWRegime::GetPolicySlots(*W, Civ))),
 				XWTheme::Fmt(TEXT("UI.Regime.TabFacSum"), TEXT("N"), Int(Factions), TEXT("Lords"), Int(Lords.Num())) };
 			const bool Dots[3] = { bInstDot, false, bFacDot };
@@ -806,9 +910,12 @@ namespace XWC3RegimeImpl
 			Pane.Title = T(TEXT("UI.Regime.Title"));
 			Pane.Sub = T(FlavorKeys[Page()]);
 			Pane.Reads.Add(Readouts(*W, Civ));
+			const TCHAR* TabIcons[3] = { TEXT("nav/church"), TEXT("icon/g-docs"), TEXT("icon/ic-chain") };
 			for (int32 P = 0; P < 3; ++P)
 			{
-				Pane.Tabs.Add(XWTheme::Fmt(TEXT("UI.Regime.TabLabel"), TEXT("Name"), T(PageKeys[P]), TEXT("Sum"), Sums[P]));
+				Pane.Tabs.Add(T(PageKeys[P]));
+				Pane.TabCounts.Add(Sums[P]);   // 结论写进小牌，不套页签名的宽字距（巡检 G-7）
+				Pane.TabIcons.Add(TabIcons[P]);
 				Pane.TabDots.Add(Dots[P]);
 			}
 			Pane.Tab = Page();
@@ -823,9 +930,8 @@ namespace XWC3RegimeImpl
 				{ T(TEXT("UI.Regime.KeyHover")), T(TEXT("UI.Regime.KeyHoverDo")) },
 				{ FText::FromString(TEXT("Esc")), T(TEXT("UI.Regime.KeyClose")) } };
 
-			Pane.Body = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().FillHeight(1.f)[Content]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Keys(KeyRow)];
+			Pane.Body = Content;
+			Pane.KeyRow = KeyRow;   // 键位行在框外左下（只读面板框统一）
 			Root->SetContent(ReadPane(Pane));
 		}
 	private:

@@ -67,3 +67,6 @@ UI.Ending.NZuo,{N}か所
 UI.Ending.KeyLeft,左クリック：見出し
 UI.Ending.KeyFold,展開 / 折りたたむ
 UI.Ending.KeyBack,結末バナーに戻る
+# 巡检 F4：样张 15 的第三钮
+UI.Ending.Replay,結末をもう一度見る
+UI.Ending.ReplayWhy,必要：この局に結末のシナリオがあること
