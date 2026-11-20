@@ -5478,6 +5478,7 @@ namespace
 		struct FOffer { FItemHandle Item; float Price; };
 		TArray<FOffer> Offers;
 		{
+			XW_DIAG_SCOPE("Trade: BuyForPromotion offers");   // 第 129 问：细分计时
 			const FPersonHandle Probe = Civ->People[0];
 			TArray<FCityHandle> Markets;
 			XWMarket::GetMarketsFor(World, Probe, Markets);
@@ -5513,6 +5514,7 @@ namespace
 		if (Offers.Num() == 0) { return; }
 		// 对得上「途径 × 这一阶」配方的报价下标（升序，挑法不变）：一组只筛一次（2.0 落地 B10：叶子放大成占位以后集市上几百件，每人逐件筛占「晋升买叶子」大半）
 		TMap<TPair<FName, int32>, TArray<int32>> FitByGroup;
+		TMap<TPair<FName, int32>, TArray<int32>> ByPriceOfGroup;   // 第 129 问第四步：年头配两件用，同一组按价排一次
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -5542,22 +5544,20 @@ namespace
 			{
 				XWDiag::Count(TEXT("Leaf"), TEXT("NoOffer.Bishop"), CivHandle.Index);   // 条件链通查：主教只差叶子、集市上买不到合用的（一年记一次）
 			}
-			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			if (!bAny) { continue; }
+			{
+				XW_DIAG_SCOPE("Trade: BuyForPromotion CanPromote");   // 第 129 问：细分计时
+				if (XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			}
 			{   // 只给带上叶子就升得了（理性、神性、名额）的人买，不看信心（用户 11-16 第 72 问乙）：原来有信心但还升不了的也买，没用上就寄卖回去、别人再买，aqp 一局来回 14223 次
 				const ESequenceRank Next = (ESequenceRank)((int32)P->Rank + 1);
 				const float Thr = GetDivinityThreshold(Next);
 				const bool bReady = P->ReasonCapacity + Cost->Count * XWAppeasement::GetTierStoredReason(Cost->Tier) >= Thr && P->GetHeldDivinity() >= Thr && XWSequence::HasQuotaOnPathway(World, Pathway, Next);
 				if (!bReady) { XWDiag::Count(TEXT("Leaf"), TEXT("SkipNotReady"), CivHandle.Index); continue; }
 			}
-			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
-			for (int32 I : Group)
-			{
-				const FOffer& O = Offers[I];
-				const FItemInstance* It = World.Items.Find(O.Item);
-				if (!It || O.Price > Gold || XWItems::IsAvailableTo(World, O.Item, H)) { continue; }
-				if (!XWMarket::CheckBuy(World, H, O.Item).bOk) { continue; }
-				Fits.Add(&O);
-			}
+			XW_DIAG_SCOPE("Trade: BuyForPromotion fits and pick");   // 第 129 问：细分计时（到这个人的循环末尾）
+			// 对得上他这一阶配方、他买得起的（第 129 问第四步：不再先对每一件都跑 CheckBuy；单件照组里的先后惰性判，年头配两件时才全建）
+			auto Cheap = [&World, H, Gold](const FOffer& O) { const FItemInstance* It = World.Items.Find(O.Item); return It && O.Price <= Gold && !XWItems::IsAvailableTo(World, O.Item, H); };
 			auto BuyOne = [&](const FOffer& O, const TCHAR* Key)
 			{
 				FXWCommand C;
@@ -5570,13 +5570,15 @@ namespace
 			bool bBought = false;
 			// 首都国库每人只整理一次；「已经凑得齐」也只判一次（PromotesIfAdded 前面那几关调用方都查过了，性能，L9c b50m 第 400 回合这片 4.7 秒）
 			// 只留对得上他这一阶配方的那一桶（途径 × 这一阶，2.0 落地 B10 性能）：晋升挑件本来就跳过别的，挑出来的不变
-			TArray<FItemHandle> Base = CapitalBucket(World, P->Civilization, Pathway, *Cost);
-			const bool bAlready = Fits.Num() > 0 && PickPromotionItems(World, H, *P, Base).Num() > 0;
+			TArray<FItemHandle> Base;
+			Base = CapitalBucket(World, P->Civilization, Pathway, *Cost);
+			TOptional<bool> AlreadyCache;   // 「已经凑得齐」只判一次，用到才判（原来 Fits 非空才判；Fits 空时本来也买不成，结果不变）
+			auto Already = [&]() { if (!AlreadyCache.IsSet()) { AlreadyCache = PickPromotionItems(World, H, *P, Base).Num() > 0; } return AlreadyCache.GetValue(); };
 			// 加上一件凑不凑得齐只看它的种类与档（挑法按档排、同种只用一件、新加的排在同档最后），同种同档只算一次
 			TMap<TPair<FName, int32>, bool> AddedFits;
 			auto CompletesWith = [&](FItemHandle Item) -> bool
 			{
-				if (bAlready) { return false; }
+				if (Already()) { return false; }
 				const FItemInstance* It = World.Items.Find(Item);
 				if (!It) { return false; }
 				const bool bInBase = Algo::BinarySearch(Base, Item) != INDEX_NONE;   // 挂在首都、本来就在库里的那件位置不同，不进缓存
@@ -5588,23 +5590,45 @@ namespace
 				if (!bInBase) { AddedFits.Add(Key, bFits); }
 				return bFits;
 			};
-			for (const FOffer* O : Fits)   // 加上这一件就凑齐
+			for (int32 I : Group)   // 加上这一件就凑齐：照组里的先后，便宜的检查 → 凑得齐（有缓存）→ CheckBuy，第一件都过的就买（同原来「先建 Fits 再挑第一件凑得齐的」）
 			{
-				if (!CompletesWith(O->Item)) { continue; }
-				BuyOne(*O, TEXT("Rule.Why.MarketBuyPromote"));
+				const FOffer& O = Offers[I];
+				if (!Cheap(O)) { continue; }
+				if (!CompletesWith(O.Item)) { continue; }
+				if (!XWMarket::CheckBuy(World, H, O.Item).bOk) { continue; }
+				BuyOne(O, TEXT("Rule.Why.MarketBuyPromote"));
 				bBought = true;
 				break;   // 一人一回合买一件
 			}
 			if (bBought || !XWAging::IsNewYear(World)) { continue; }
-			// 缺两件也先买一件（L9c 货不够 ③，用户定都做）：集市上有另一件和它一起就凑得齐、两件的钱都出得起才买；只看最便宜的前几件，免得两两配对太多；
-			// 只在年头配（性能：每次配对都要重算一遍晋升挑法，b50l 每回合配让「交易」到 3.6 秒）
-			Fits.StableSort([](const FOffer& A, const FOffer& B) { return A.Price < B.Price; });
+			XW_DIAG_SCOPE("Trade: BuyForPromotion year pairs");   // 第 129 问：细分计时（年头配两件）
+			// 年头配两件：只看最便宜的前 PromotePairLook 件（第 129 问第四步：先按价排便宜的检查过的、再按价从低往高跑 CheckBuy 凑够就停；
+			// 原来先对每一件都跑 CheckBuy 再排——StableSort 保组里先后，挑出来的前几件不变）
+			TArray<int32>* ByPrice = ByPriceOfGroup.Find(GroupKey);   // 这一组按价排好（StableSort 保组里先后）：一组只排一次，各人照这个先后筛
+			if (!ByPrice) { ByPrice = &ByPriceOfGroup.Add(GroupKey, Group); ByPrice->StableSort([&Offers](int32 A, int32 B) { return Offers[A].Price < Offers[B].Price; }); }
+			const int32 Want = (int32)XWAIRules::GetThreshold(TEXT("PromotePairLook"));
+			TArray<const FOffer*> Fits;
+			{ for (int32 I : *ByPrice) { if (Fits.Num() >= Want) { break; } const FOffer& O = Offers[I]; if (Cheap(O) && XWMarket::CheckBuy(World, H, O.Item).bOk) { Fits.Add(&O); } } }
 			const int32 Look = FMath::Min(Fits.Num(), (int32)XWAIRules::GetThreshold(TEXT("PromotePairLook")));
+			// 两件凑不凑得齐只看两件的种类与档与先后（同 CompletesWith：挑法按档排、同种只用一件、新加的排在同档最后）；都不在首都库里时按种类配对缓存（第 129 问第四步：原来每对都重算一遍晋升挑法）
+			TMap<FString, bool> PairFits;
+			auto PairCompletes = [&](FItemHandle X, FItemHandle Y) -> bool
+			{
+				const FItemInstance* IX = World.Items.Find(X);
+				const FItemInstance* IY = World.Items.Find(Y);
+				if (!IX || !IY || X == Y) { return false; }
+				const bool bInBase = Algo::BinarySearch(Base, X) != INDEX_NONE || Algo::BinarySearch(Base, Y) != INDEX_NONE;
+				const FString Key = FString::Printf(TEXT("%s|%d|%s|%d"), *IX->DefId.ToString(), (int32)IX->Tier, *IY->DefId.ToString(), (int32)IY->Tier);
+				if (const bool* Hit = bInBase ? nullptr : PairFits.Find(Key)) { return *Hit; }
+				const bool bOk = PromotesIfAddedPair(World, H, X, Y, Base);
+				if (!bInBase) { PairFits.Add(Key, bOk); }
+				return bOk;
+			};
 			for (int32 A = 0; A < Look && !bBought; ++A)
 			{
 				for (int32 B = 0; B < Look; ++B)
 				{
-					if (A == B || Fits[A]->Price + Fits[B]->Price > Gold || !PromotesIfAddedPair(World, H, Fits[A]->Item, Fits[B]->Item, Base)) { continue; }
+					if (A == B || Fits[A]->Price + Fits[B]->Price > Gold || !PairCompletes(Fits[A]->Item, Fits[B]->Item)) { continue; }
 					BuyOne(*Fits[A], TEXT("Rule.Why.MarketBuyPromoteFirst"));
 					bBought = true;
 					break;

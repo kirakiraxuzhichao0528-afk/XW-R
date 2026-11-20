@@ -1034,7 +1034,7 @@ void PrintSummary(const FXWWorld& World)
 		Keys.Sort(FNameLexicalLess());
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.Oracle] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
 	}
-	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript"), TEXT("SendEdict"), TEXT("ExploreInitiative") })   // L8c6：差遣外派、探索主动找
+	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript"), TEXT("SendEdict"), TEXT("ExploreInitiative"), TEXT("AIBundleK") })   // L8c6：差遣外派、探索主动找
 	{
 		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
 		if (!Got) { continue; }
