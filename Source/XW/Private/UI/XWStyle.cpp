@@ -186,7 +186,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 	// --- 产出图标（七元产出）------------------------------------------------
 	//
 	// ⭐ 优先用 `Runtime/` 下缩小过的那份：原图 1254²，七张全尺寸 RGBA 约 44 MB 显存，
-	//    而图标在屏幕上最大也就几十像素。⚠️ 缩略图缺失时退回原图，只是费显存，不至于不显示。
+	//    而图标在屏幕上最大也就几十像素。⚠️ 原图 2026-11-21 已挪到 RawAssets/YieldIcons（不进库）：`Runtime/` 缺了图标就是空的。
 	{
 		const FString Base = FPaths::ConvertRelativePathToFull(
 			FPaths::ProjectContentDir() / TEXT("XW/ArtAssets/YieldIcons"));

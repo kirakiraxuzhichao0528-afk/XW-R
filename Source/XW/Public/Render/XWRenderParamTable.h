@@ -18,7 +18,7 @@
  *      - 与第一页重复：种子 / 宽 / 高 / 陆地占比
  *      - 仅白膜网格用：平地 / 丘陵 / 山脉高度
  *      - 材质插槽、材质验证
- *      - 美术定稿标「别动」的：六边形半径、每层高度、水面薄片厚度、水面内缩、隐藏默认天空件
+ *      - 美术定稿标「别动」的：六边形半径、每层高度、隐藏默认天空件
  *      - 「启用 KayKit 素材」：demo 永远开
  *
  * 【为什么是一份独立的值结构】开局配置要存它（跨关卡、以后进存档），
@@ -30,10 +30,8 @@
 struct XW_API FXWRenderSettings
 {
 	// --- 水域 ---
-	EXWWaterPreset WaterPreset = EXWWaterPreset::Lightweight;
 	float SeaBedDepth = 500.0f;
 	float WaterSurfaceHeight = -30.0f;           // AXWMapRenderer::WaterDepth（「水面高度（负值下凹）」）
-	bool bWaterUseRiverVariant = false;
 
 	// --- 装饰 ---
 	bool bDecorations = true;
@@ -43,7 +41,7 @@ struct XW_API FXWRenderSettings
 	// --- 地块 ---（KayKit 叠块的地块缩放、铺海底、河流六项在低模地图美术 M-7b 删了）
 	bool bDrawWrapCopies = false;
 
-	/** 写进渲染器（含重新套用水体预设）；⚠️ 不会自动重建，调用方随后 BuildFromWorld */
+	/** 写进渲染器；⚠️ 不会自动重建，调用方随后 BuildFromWorld */
 	void ApplyTo(AXWMapRenderer& Renderer) const;
 
 	/** 从渲染器读回（测试用来比对类默认值） */

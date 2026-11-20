@@ -219,13 +219,6 @@ void UXWLambLookComponent::Apply(bool bMoveSun)
 	if (bMoveSun)
 	{
 		Sun->SetWorldRotation((-LightDir).Rotation());
-		// 水面（Stylized Water）的高光方向读全局参数集合，不读灯（同 AXWMapRenderer::UpdateWaterSunDirection，原来从演示关卡的太阳取）
-		if (UMaterialParameterCollection* MPC = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/SoStylized/Environment/MPC_GlobalEnvironment.MPC_GlobalEnvironment")))
-		{
-			const FVector D = Sun->GetComponentRotation().Vector();
-			UKismetMaterialLibrary::SetVectorParameterValue(this, MPC, TEXT("Sun Light Direction"), FLinearColor(D.X, D.Y, D.Z, 0.0f));
-			UKismetMaterialLibrary::SetVectorParameterValue(this, MPC, TEXT("Sun Light Rotation"), FLinearColor(D.X, D.Y, D.Z, 0.0f));
-		}
 	}
 	Sun->SetLightColor(LerpCol(A.SunC, B.SunC, T));
 	Sun->SetIntensity(L(A.SunI, B.SunI) * (0.25f + 0.75f * Fade) * SunScale);

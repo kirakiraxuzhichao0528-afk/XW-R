@@ -91,7 +91,7 @@ public:
 
 	// --- 地块产出图标（七元产出）------------------------------------------
 	//
-	//   ⭐ 素材是 `Content/XW/ArtAssets/YieldIcons/` 下的 **PNG 原图**，
+	//   ⭐ 素材是 `Content/XW/ArtAssets/YieldIcons/Runtime/` 下的 **PNG**（缩小版；1254² 原图 2026-11-21 挪到 RawAssets/YieldIcons，不进库），
 	//      不走 .uasset —— Slate 的笔刷可以直接吃磁盘上的图片文件。
 	//   ⚠️⚠️ 代价是**打包后这批 PNG 不会自动进 pak**：要在项目设置的
 	//      「Additional Non-Asset Directories to Package」里加上那个目录，

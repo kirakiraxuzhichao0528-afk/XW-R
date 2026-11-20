@@ -36,8 +36,7 @@
 #include "Render/XWReasonTree.h"
 #include "Render/XWLambLook.h"
 #include "EngineUtils.h"
-// 天空与灯光全部由关卡负责；这里只需要读关卡那盏日光的朝向，
-// 转给 Stylized Water 的全局材质参数集合。
+// 原来读关卡日光朝向、写素材包水的全局材质参数集合（2026-11-21 随水体预设删了）；下面三个头文件留着不碍事
 #include "Engine/DirectionalLight.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
@@ -350,7 +349,6 @@ void AXWMapRenderer::BeginPlay()
 void AXWMapRenderer::OnLookLevelChanged()
 {
 	HideLevelSkyActors();
-	UpdateWaterSunDirection();
 }
 
 void AXWMapRenderer::RegenerateFromStoredParams()
@@ -626,16 +624,10 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		LastMapWidth = Result.Map.GetGrid().GetWidth();
 		LastMapHeight = Result.Map.GetMainHeight();
 		bFogSnapNext = true;
-		// ⭐ 材质栏为空（刚拖进关卡）就先把水体预设套上，同天空盒那边的处理。
-		if (!KayKitWaterMaterial && XWWaterPreset != EXWWaterPreset::Custom)
-		{
-			ApplyWaterPreset(XWWaterPreset);
-		}
-		if (bToonWater) { PrepareToonWater(Result); }
+		PrepareToonWater(Result);
 		BuildKayKitTiles(Result, GenContext);
 		FlushKayKitCustomData();
 		HideLevelSkyActors();
-		UpdateWaterSunDirection();
 		RebuildLandmarkOverlay(Result);
 		if (ReasonTreeComponent && TileTopZCache.Num() == LastMapWidth * LastMapHeight)
 		{
@@ -1055,7 +1047,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		return CityColors[Civ.IsSet() ? ((Civ.Index % 4) + 4) % 4 : 0];
 	};
 
-	// ⚠️ 城市、区域模型的局部加载——不借用 XWKayKit::LoadMesh，
+	// ⚠️ 城市、区域模型的局部加载——不借用 KayKit 的根目录（XWKayKit::LoadMesh 2026-11-21 随 hex_water 薄片删了），
 	//    那个是本函数之后才定义的文件内 static 函数，定义顺序够不到这里。
 	//    路径相对 /Game/XW/（M-8 起；KayKit 的老模型写 KayKit/…）
 	auto LoadCityMesh = [](const FString& RelPath) -> UStaticMesh*
@@ -1667,12 +1659,6 @@ namespace XWKayKit
 	/** 素材根目录。⚠️ 与 Scripts/import_kaykit_all.py 的落位保持一致 */
 	static const TCHAR* Root = TEXT("/Game/XW/KayKit");
 
-	static UStaticMesh* LoadMesh(const FString& RelPath)
-	{
-		const FString Full = FString::Printf(TEXT("%s/%s"), Root, *RelPath);
-		return LoadObject<UStaticMesh>(nullptr, *Full);
-	}
-
 	/**
 	 * 取地形材质。
 	 *
@@ -1695,23 +1681,6 @@ namespace XWKayKit
 		// ⚠️ Opaque 版没建出来时退回遮罩版 —— 宁可闪，也别整片地块没材质。
 		return LoadObject<UMaterialInterface>(nullptr,
 			*FString::Printf(TEXT("%s/Materials/MI_KayKit_%s"), Root, Suffix));
-	}
-
-	/** 地形 → 材质实例后缀。⚠️ 必须与 create_kaykit_terrain_materials.py 同步 */
-	static const TCHAR* TerrainSuffix(ETerrainType Terrain)
-	{
-		switch (Terrain)
-		{
-		case ETerrainType::Plains:    return TEXT("Plains");
-		case ETerrainType::Desert:    return TEXT("Desert");
-		case ETerrainType::Tundra:    return TEXT("Tundra");
-		case ETerrainType::Snow:      return TEXT("Snow");
-		case ETerrainType::Coast:     return TEXT("Coast");
-		case ETerrainType::Ocean:     return TEXT("Ocean");
-		case ETerrainType::Lake:      return TEXT("Lake");
-		case ETerrainType::Grassland:
-		default:                      return TEXT("Grassland");
-		}
 	}
 
 	/** 高度层级：水 -1、平地 0、丘陵 1、山地 2 */
@@ -2023,7 +1992,7 @@ void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) co
 	// ⚠️ 海面材质的那一组覆盖参数（主浪高度 / 波纹密度 / 散射 / 折射 / 粗糙度 /
 	//    焦散）2026-09-15 **已整组删除**：水体预设已能整族切换，作者调好的值
 	//    没必要再被我们盖一遍；主浪高度更是在我们的低面数水面上实测无效。
-	//    要微调直接改 `MI_Water_*` 材质实例资产。
+	//    （素材包水体预设 2026-11-21 已删，海、河只走自做卡通水 M_XWToonWater。）
 }
 
 
@@ -2194,16 +2163,6 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
 
-	UStaticMesh* MeshWater = LoadMesh(TEXT("Tiles/Base/hex_water"));
-
-	if (!MeshWater)
-	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMapRenderer] KayKit tile assets not found; no tiles placed this time.")
-			TEXT("Run Scripts/import_kaykit_all.py first"));
-		return;
-	}
-
 	const float ZLift = GetGeometryZLift();
 
 	// ⭐ 顶面高度缓存清零重建 —— 与程序化路径同一个约定：存的是**局部** Z，已含 ZLift
@@ -2258,47 +2217,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		return (Tier < 0) ? WaterDepth : Tier * LayerH;
 	};
 
-	// 地块、海底、河流由 BuildPixelTerrain 生成；KayKit 块只剩海面薄片
-	// 海面材质：画风重做起是自做卡通水（PrepareToonWater），关掉才用素材包水
-	UMaterialInterface* const SeaMat = (bToonWater && ToonSeaMID) ? static_cast<UMaterialInterface*>(ToonSeaMID.Get()) : KayKitWaterMaterial.Get();
-
-	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
-		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,
-		bool bAllowWaterMaterial = true, float ZScale = 1.0f,
-		float XYScaleMul = 1.0f)
-	{
-		if (!Mesh)
-		{
-			return;
-		}
-		// ⭐ 海面/湖面可由面板指定的水材质接管（如 Stylized Water）。
-		//    ⚠️ Key 里带上标记，免得同一网格的水版与陆版挤进同一层用错材质。
-		//    ⚠️⚠️ 海底那层必须传 bAllowWaterMaterial=false —— 它要的是**不透明**
-		//       底，拿 SINGLE_LAYER_WATER 去当水底等于没有底。
-		const bool bWaterSurface = bAllowWaterMaterial &&
-			(FCString::Strcmp(MatSuffix, TEXT("Ocean")) == 0
-				|| FCString::Strcmp(MatSuffix, TEXT("Coast")) == 0
-				|| FCString::Strcmp(MatSuffix, TEXT("Lake")) == 0);
-		const bool bNeedsMask = false;
-
-		UMaterialInterface* Mat = (bWaterSurface && SeaMat)
-			? SeaMat
-			: LoadTerrainMaterial(MatSuffix, /*bOpaque*/ !bNeedsMask);
-
-		// ⚠️ Key 必须把材质变体也编进去，否则同一网格的遮罩版与不透明版
-		//    会挤进同一层，后建的那个材质会被丢掉。
-		const FName Key(*FString::Printf(TEXT("KK_%s_%s%s%s"), *Mesh->GetName(),
-			MatSuffix, bNeedsMask ? TEXT("_M") : TEXT(""),
-			(bWaterSurface && SeaMat) ? TEXT("_W") : TEXT("")));
-		if (UHierarchicalInstancedStaticMeshComponent* Layer =
-			GetOrCreateKayKitLayer(Key, Mesh, Mat))
-		{
-			Layer->AddInstance(FTransform(
-				FRotator(0.0f, Yaw, 0.0f),
-				FVector(Centre.X, Centre.Y, TopZ + ZLift),
-				FVector(XYScaleMul, XYScaleMul, ZScale)));
-		}
-	};
+	// 地块、海底、河流由 BuildPixelTerrain 生成；海面是卡通水拼成的一整片面（ToonSeaComponent，2026-11-21 起没有 hex_water 薄片后备）
 
 	// --- 第 1 层：顶面（含海岸/河道）+ 断崖裙块 ---------------------------
 	TArray<FVector> SeaV;
@@ -2314,13 +2233,12 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FTile& Tile = Result.Map.GetTile(Index);
 		const int32 Tier = Tiers[Index];
 		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
-		const TCHAR* Suffix = TerrainSuffix(Tile.Terrain);
 
 		// ⭐ 记的是**层顶**，不是坡块下移之后的基座 Z ——
 		//    那个下移只为让素材两端咬合，视觉顶面仍在层顶。
 		TileTopZCache[Index] = TierTopZ(Tier) + ZLift;
 
-		if (Tier < 0 && bToonWater && ToonSeaMID)
+		if (Tier < 0)
 		{
 			// 画风重做的卡通水：水格拼成一整片平的六边形面（下面统一建），不用 hex_water 薄片 —— 它有一圈凸边（墨线描成一格格黑框）和格心的小浪花
 			const int32 Base = SeaV.Num();
@@ -2329,22 +2247,6 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			for (int32 K = 0; K < 6; ++K) { SeaT.Add(Base); SeaT.Add(Base + 1 + (K + 1) % 6); SeaT.Add(Base + 1 + K); }
 			continue;
 		}
-		if (Tier < 0)
-		{
-			// ⭐ 水面压成薄片 —— 整个六棱柱刷水材质会连侧面一起变成水（用户
-			//    2026-09-15）。体积感由下面的海底块负责，水面只留薄薄一层。
-			// ⚠️ hex_water 的顶面在局部 z = -20，按 Sz 缩放后落到 -20×Sz，
-			//    所以实例要抬 20×Sz 才能让水面正好停在 WaterDepth。
-			const float Sz = FMath::Clamp(KayKitWaterSurfaceThickness, 0.02f, 1.0f);
-			// ⚠️ 横向内缩：hex_water 是直柱（115.47），与陆块底面正好贴面，
-			//    而水面高度又落在陆块 z 范围内 → 交界处 z-fighting，
-			//    海岸线那一圈就会闪。缩一点让水退回自己格子里。
-			AddTileMesh(MeshWater, Suffix, Centre, WaterDepth + 20.0f * Sz, 0.0f,
-				/*RiverEdges*/ 0, /*bAllowWaterMaterial*/ true, /*ZScale*/ Sz,
-				/*XYScaleMul*/ FMath::Clamp(KayKitWaterSurfaceInset, 0.85f, 1.0f));
-			continue;
-		}
-
 		{
 			// 地块几何的坡是一个斜面（高边在本层、低边落到下一层），站位取斜面中点；
 			// 丘陵、山脉只在画面上加高（模拟层的高度层不变），站位跟着加；坡的高边跟着高处那格一起抬，中点抬一半
@@ -2839,42 +2741,6 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices"), Section, TotalVerts);
 }
 
-namespace
-{
-	/**
-	 * 水体预设表 —— 每一行对应 Stylized Water 的一个风格族
-	 * （`Materials/Presets/<Style>/`）。
-	 *
-	 * ⚠️⚠️ 2026-09-16 起**只管材质，不再填水深**（水深独立默认 500，用户定）。
-	 *    这里曾有一列 `SeaBedDepth`，取该族材质实测的 `Shallow Damping Depth`
-	 *    （2026-09-15，`Scripts/probe_water_demo.py`）：Lightweight 100 / Classic 250 /
-	 *    Fantasy 300 / Pirate 100 / Retro 400。⭐ 这组数字仍是水深的**下限**。
-	 */
-	struct FXWWaterRow
-	{
-		EXWWaterPreset Preset;
-		const TCHAR* Style;       // 资产目录名，也是材质名里的那一段
-	};
-
-	const FXWWaterRow GXWWaterPresets[] =
-	{
-		{ EXWWaterPreset::Lightweight, TEXT("Lightweight") },
-		{ EXWWaterPreset::Classic,     TEXT("Classic")     },
-		{ EXWWaterPreset::Fantasy,     TEXT("Fantasy")     },
-		{ EXWWaterPreset::Pirate,      TEXT("Pirate")      },
-		{ EXWWaterPreset::Retro,       TEXT("Retro")       },
-	};
-
-	/** 这一族的材质路径。`Suffix` 为空取水面版，`_River` 取河流版。 */
-	FString XWWaterMaterialPath(const TCHAR* Style, const TCHAR* Suffix)
-	{
-		const FString Name = FString::Printf(TEXT("MI_Water_%s%s"), Style, Suffix);
-		return FString::Printf(
-			TEXT("/Game/SoStylized/Environment/Water/Materials/Presets/%s/%s.%s"),
-			Style, *Name, *Name);
-	}
-}
-
 float AXWMapRenderer::PixelGroundZ(float X, float Y) const
 {
 	const int32 Tile = LocalPointToTile(X, Y);
@@ -3346,18 +3212,8 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	for (int32 I = 0, N = FT.Num(); I < N; I += 3) { FT.Append({ FT[I], FT[I + 2], FT[I + 1] }); }
 	for (int32 I = 0, N = OT.Num(); I < N; I += 3) { OT.Append({ OT[I], OT[I + 2], OT[I + 1] }); }
 
-	// 河面材质：水体预设的河流深水版（MI_XWRiver_<族>，Scripts/create_xw_river_fx.py；水只有 1 厘米深也按深水上色、只在岸边起白沫），没有就用海面那个
-	UMaterialInterface* RiverMat = KayKitRiverMaterial ? KayKitRiverMaterial.Get() : KayKitWaterMaterial.Get();
-	if (!bXWWaterUseRiverVariant && (!KayKitRiverMaterial || KayKitRiverMaterial == KayKitWaterMaterial))
-	{
-		for (const FXWWaterRow& Row : GXWWaterPresets)
-		{
-			if (Row.Preset != XWWaterPreset) { continue; }
-			const FString Name = FString::Printf(TEXT("MI_XWRiver_%s"), Row.Style);
-			if (UMaterialInterface* Deep = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/XW/ArtStyle/River/%s.%s"), *Name, *Name))) { RiverMat = Deep; }
-		}
-	}
-	if (bToonWater && ToonRiverMID) { RiverMat = ToonRiverMID; }   // 画风重做：自做卡通水（PrepareToonWater）
+	// 河面材质：自做卡通水（PrepareToonWater；材质载不到时为空，用引擎默认材质）
+	UMaterialInterface* const RiverMat = ToonRiverMID.Get();
 	if (RV.Num() > 0)
 	{
 		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, RUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
@@ -3469,127 +3325,9 @@ void AXWMapRenderer::FlushKayKitCustomData()
 
 
 
-bool AXWMapRenderer::ApplyWaterPreset(EXWWaterPreset Preset)
-{
-	if (Preset == EXWWaterPreset::Custom)
-	{
-		return false;
-	}
-
-	for (const FXWWaterRow& Row : GXWWaterPresets)
-	{
-		if (Row.Preset != Preset)
-		{
-			continue;
-		}
-
-		UMaterialInterface* Sea = LoadObject<UMaterialInterface>(
-			nullptr, *XWWaterMaterialPath(Row.Style, TEXT("")));
-		if (!Sea)
-		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMapRenderer] Water preset sea material failed to load: %s"),
-				*XWWaterMaterialPath(Row.Style, TEXT("")));
-			return false;
-		}
-
-		// ⭐ 河流默认用**同一个**水面材质：`_River` 变体的流动条纹靠沿河 UV，
-		//    而我们的河水是贴在轴对齐 Cube 上的，开了方向会乱（见面板说明）。
-		UMaterialInterface* River = Sea;
-		if (bXWWaterUseRiverVariant)
-		{
-			if (UMaterialInterface* RiverVariant = LoadObject<UMaterialInterface>(
-				nullptr, *XWWaterMaterialPath(Row.Style, TEXT("_River"))))
-			{
-				River = RiverVariant;
-			}
-		}
-
-		// ⭐ 写进面板两栏，而不是绕过它们 —— 与天空/灯光预设同一套做法。
-		//    ⚠️ 不动 `KayKitSeaBedDepth`（2026-09-16 起水深独立）。
-		KayKitWaterMaterial = Sea;
-		KayKitRiverMaterial = River;
-		return true;
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("[XWMapRenderer] Water preset not in the table"));
-	return false;
-}
-
-
-void AXWMapRenderer::UpdateWaterSunDirection()
-{
-	// ⚠️⚠️ `M_StylizedWater` 的高光/闪光方向读的是**全局材质参数集合**
-	//    `MPC_GlobalEnvironment` 里的 `Sun Light Direction`，**不是场景里的那盏灯**。
-	//    它的默认值是 (0,0,1)（朝正天顶），素材包 demo 靠
-	//    `BP_SetStylizedSunDirection` 去写它 —— 我们的关卡没人写，
-	//    水面高光就永远朝天顶（2026-09-15 实测）。
-	// ⭐ 这里从关卡里那盏 `DirectionalLight` 取朝向写进去，
-	//    所以换 `XWLook_*` 关卡时水面高光会跟着那张关卡的太阳走。
-	UWorld* World = GetWorld();
-	if (!World)
-	{
-		return;
-	}
-
-	const ADirectionalLight* Sun = nullptr;
-	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
-	{
-		if (*It && !(*It)->IsHidden())
-		{
-			Sun = *It;
-			break;
-		}
-	}
-	if (!Sun)
-	{
-		return;   // 关卡里没有日光，保持材质自带的默认值
-	}
-
-	UMaterialParameterCollection* MPC = LoadObject<UMaterialParameterCollection>(
-		nullptr, TEXT("/Game/SoStylized/Environment/MPC_GlobalEnvironment.MPC_GlobalEnvironment"));
-	if (!MPC)
-	{
-		return;   // 没装 Stylized Water 就什么也不做
-	}
-
-	const FVector Dir = Sun->GetActorRotation().Vector();
-	const FLinearColor DirColor(Dir.X, Dir.Y, Dir.Z, 0.0f);
-	UKismetMaterialLibrary::SetVectorParameterValue(
-		World, MPC, TEXT("Sun Light Direction"), DirColor);
-	UKismetMaterialLibrary::SetVectorParameterValue(
-		World, MPC, TEXT("Sun Light Rotation"), DirColor);
-
-	// ⚠️ python 侧没有读 MPC 的接口，验证脚本只能靠这行日志。
-	//    所以这里**读回**再打印，而不是打印"我刚写了什么" ——
-	//    后者连参数名拼错都发现不了。
-	const FLinearColor Readback = UKismetMaterialLibrary::GetVectorParameterValue(
-		World, MPC, TEXT("Sun Light Direction"));
-	UE_LOG(LogTemp, Warning,
-		TEXT("XW_MPCSUN wrote=(%.3f,%.3f,%.3f) readback=(%.3f,%.3f,%.3f)"),
-		DirColor.R, DirColor.G, DirColor.B,
-		Readback.R, Readback.G, Readback.B);
-}
-
-
-
 #if WITH_EDITOR
 void AXWMapRenderer::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
-	const FName Changed = PropertyChangedEvent.GetPropertyName();
-
-	// ⚠️ 只在**改预设本身**时套用。否则用户手调了某一栏，下一次改任何别的参数
-	//    都会被预设盖回去，调不动。
-	if (Changed == GET_MEMBER_NAME_CHECKED(AXWMapRenderer, XWWaterPreset)
-		|| Changed == GET_MEMBER_NAME_CHECKED(AXWMapRenderer, bXWWaterUseRiverVariant))
-	{
-		// ⚠️ 河流变体开关也要重套 —— 它决定河流那一栏填水面版还是 `_River` 版。
-		if (ApplyWaterPreset(XWWaterPreset))
-		{
-			RegenerateFromStoredParams();
-		}
-	}
-
 	// 曝光改了就刷新（不重建地图）
 	if (const FProperty* Prop = PropertyChangedEvent.MemberProperty)
 	{
@@ -3861,7 +3599,7 @@ void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWToonWater.M_XWToonWater"));
 	if (!Base)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Toon water material missing, falling back to the stylized water pack"));
+		UE_LOG(LogTemp, Error, TEXT("[XW.Render] Toon water material /Game/XW/ArtStyle/River/M_XWToonWater missing; sea and rivers have no material"));
 		ToonSeaMID = ToonRiverMID = nullptr;
 		return;
 	}

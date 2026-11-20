@@ -528,7 +528,7 @@
 
 （无）
 
-### 资产目录（7）
+### 资产目录（6）
 
 - `/Game/XW/ArtAssets`
 - `/Game/XW/Licenses`
@@ -536,4 +536,3 @@
 - `/Game/ANIME_SKYBOX_V3`
 - `/Game/Collections`
 - `/Game/Developers`
-- `/Game/SoStylized`

@@ -14,8 +14,8 @@ Produces, under /Game/XW/CharacterMaker2D/Data:
 The row structs live in Source/XW/Public/CharacterMaker2D/XWCM2DTypes.h, so this
 only runs against an editor built with that header compiled in.
 
-Two engine-API facts shape how this is written (both found by probing, see
-Scripts/probe_datatable_api.py):
+Two engine-API facts shape how this is written (both found by probing with a
+one-off script in 2026-09, since deleted):
 
   * There is no add_data_table_row in Python. Rows go in through
     fill_data_table_from_json_string, using UE's own DataTable JSON shape:

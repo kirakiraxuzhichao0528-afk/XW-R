@@ -14,39 +14,6 @@ class UMaterialInterface;
 class FMapGenContext;
 
 /**
- * 水体预设 —— **一条 = Stylized Water 素材包的一个风格族**。
- *
- * ⭐ 素材包本身就是按风格分好的：`Materials/Presets/{Classic,Fantasy,Lightweight,
- *    Pirate,Retro}/`，每族都有 `MI_Water_X`（水面）、`MI_Water_X_River`（河流）、
- *    `MI_Water_X_Ocean`（外海）。选一条会同时填好「海面材质」「河流材质」。
- *
- * ⚠️⚠️ 水深**不再**由预设填（2026-09-16 用户定：默认水深 500）。
- *    每个风格的 `Shallow Damping Depth` 不同（2026-09-15 实测 Classic 250 /
- *    Fantasy 300 / Lightweight 100 / Pirate 100 / Retro 400），海比它浅，
- *    整片水都落在"浅水阻尼"区间里，吸收色与散射色**基本不生效**。
- *    ⭐ 500 比五族都深，所以换哪个风格都不用再跟着改水深。
- *    （2026-09-15 ~ 16 之间曾由预设自动填成上面那组值。）
- *
- * ⚠️ `Lightweight` 是唯一**不做位移波**的一族（没开 `WaterDisplacement?`）。
- *    其余四族开着位移波，但我们的水面网格顶点太少，波推不出来 ——
- *    详见「主浪高度」那一项的说明。
- */
-UENUM(BlueprintType)
-enum class EXWWaterPreset : uint8
-{
-	/** ⭐ 最省，且本来就不做位移波，与我们的低面数水面天然相容 */
-	Lightweight  UMETA(DisplayName = "轻量（Lightweight，水深需 ≥ 100）"),
-
-	Classic      UMETA(DisplayName = "经典（Classic，水深需 ≥ 250）"),
-	Fantasy      UMETA(DisplayName = "奇幻（Fantasy，水深需 ≥ 300）"),
-	Pirate       UMETA(DisplayName = "海盗（Pirate，水深需 ≥ 100）"),
-	Retro        UMETA(DisplayName = "复古（Retro，水深需 ≥ 400）"),
-
-	/** 不套预设，直接用下面「海面材质」「河流材质」当前的值 */
-	Custom       UMETA(DisplayName = "自定义（不套预设）"),
-};
-
-/**
  * ============================================================================
  * AXWMapRenderer —— 把 FWorldMap 画成 3D 六边形地块
  * ============================================================================
@@ -174,10 +141,7 @@ public:
 	float RiverFoam = 0.3f;
 
 	// --- 卡通水（画风重做，用户 2026-11-02 定，样张 Scripts/three/style_water.html）---
-	// 海、河都换成自做的 M_XWToonWater（Scripts/create_xw_river_fx.py）：不透明、不读深度，「离岸多远」读距离图；没见过的格子挖掉
-
-	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "自做卡通水（关掉回到素材包水）"))
-	bool bToonWater = true;
+	// 海、河都是自做的 M_XWToonWater（Scripts/create_xw_river_fx.py；2026-11-21 起唯一的水面，没有开关与后备）：不透明、不读深度，「离岸多远」读距离图；没见过的格子挖掉
 
 	/** 0 青绿、1 墨蓝、2 血潮（用户 2026-11-02 定血潮） */
 	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "色调（0 青绿 1 墨蓝 2 血潮）", ClampMin = "0", ClampMax = "2"))
@@ -264,42 +228,6 @@ public:
 	// --- 水域 ------------------------------------------------------------
 
 	/**
-	 * ⭐⭐ 水体预设 —— 一条 = Stylized Water 的一个风格族。
-	 *
-	 * 换水色**改这一栏就够了**：选完会自动把下面「海面材质」「河流材质」
-	 * 两栏填成该风格的材质，之后想微调就直接改那两栏。
-	 * ⚠️ 2026-09-16 起**不再动「水深」**，水深单独默认 500，见那一栏。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "水体预设（= 一个风格族）"))
-	EXWWaterPreset XWWaterPreset = EXWWaterPreset::Lightweight;
-
-	/**
-	 * 河流是否改用该风格的 **`_River` 变体**。
-	 *
-	 * ⚠️⚠️ 默认**关**。`_River` 变体开着 `River?` 开关，靠
-	 *    `River Coordinate ScaleX/Y` + `River Lines ScaleX/Y` 做流动条纹，
-	 *    而**流向来自网格沿河走向的 UV**（素材包用的是沿样条拉伸的 `SM_WaterRiver08`）。
-	 *    我们的河水是贴在轴对齐 `Cube` 上的盒式 UV —— 开了之后条纹方向
-	 *    **和六边形的边没有任何关系**，会乱跑。
-	 * ⭐ 关着时河流用与海面同一个 `MI_Water_X`：没有流动条纹，但方向不会错，水质感一样。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河流用 _River 变体（条纹方向会乱）"))
-	bool bXWWaterUseRiverVariant = false;
-
-	/**
-	 * 海面材质 —— 留空则用 KayKit 调色板自带的水色。
-	 * ⭐ 通常不用手填：上面的「水体预设」会自动填这一栏。
-	 *
-	 * ⚠️ 这类材质是 `SINGLE_LAYER_WATER` 着色模型，**必须下方有不透明水底**
-	 *    才能算折射与吸收 —— 所以下面那个「铺海底」要一起开着。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "海面材质（留空=调色板水色）"))
-	TObjectPtr<UMaterialInterface> KayKitWaterMaterial = nullptr;
-
-	/**
 	 * ⭐ 水深：海底比水面低多少（厘米）。
 	 * 越深，`SINGLE_LAYER_WATER` 的吸收越强、水色越浓。
 	 *
@@ -313,45 +241,6 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
 		meta = (DisplayName = "水深（厘米）", ClampMin = "5.0", ClampMax = "1000.0"))
 	float KayKitSeaBedDepth = 500.0f;
-
-	/**
-	 * 水面薄片厚度比例（相对 `hex_water` 原本 80 cm 的厚度）。
-	 *
-	 * ⚠️ 用户 2026-09-15：整个六棱柱被刷成水材质很怪。水面应该是**一张薄片**，
-	 *    体积感交给下面的海底块去表现。
-	 * ⭐ 0.08 ≈ 6 cm 厚；调到 1.0 就退回原来的整块六棱柱。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "水面薄片厚度（比例）", ClampMin = "0.02", ClampMax = "1.0"))
-	float KayKitWaterSurfaceThickness = 0.08f;
-
-	/**
-	 * 水面横向内缩比例 —— 修**陆海交界那一圈的闪烁**。
-	 *
-	 * ⚠️⚠️ 成因：`hex_water` 是直柱（外接圆 115.47），陆地块底面也是 115.47，
-	 *    两者在格子边界处**正好贴面**；而水面的高度（约 −28）又落在陆块
-	 *    z 范围 [−100, 0] 之内，于是侧面直接相交 → z-fighting，
-	 *    表现就是海岸线那一圈闪（用户 2026-09-15）。
-	 * ⭐ 把水面横向缩一点点，让它退回自己格子里，交界处就不再打架。
-	 *    0.97 ≈ 每边退 3.5 cm，俯视几乎看不出来。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "水面内缩（修海岸闪烁）", ClampMin = "0.85", ClampMax = "1.0"))
-	float KayKitWaterSurfaceInset = 0.97f;
-
-	/**
-	 * ⭐ 河流水面材质 —— 沿河流边摆一层**薄片几何**，贴上真正的水材质。
-	 *
-	 * ⚠️⚠️ 为什么非得加这层几何：着色模型（`SINGLE_LAYER_WATER`）是**材质级**的，
-	 *    不是逐像素的。所以在陆地材质里无论怎么混合，河都只能是「一块蓝色」——
-	 *    这正是用户 2026-09-15 说的「是颜色而不是材质」。
-	 *    要波纹/反射/折射，河流就必须有自己的面去承载那个材质。
-	 * ⭐ 建议指向 `/Game/SoStylized/.../Presets/Classic/MI_Water_Classic_River`。
-	 *    留空则不铺这层，只剩河床色。
-	 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
-		meta = (DisplayName = "河流水面材质（留空=只有河床色）"))
-	TObjectPtr<UMaterialInterface> KayKitRiverMaterial = nullptr;
 
 	// --- 装饰 ------------------------------------------------------------
 
@@ -428,7 +317,7 @@ public:
 	// --- 天空与灯光 --------------------------------------------------------
 	//
 	// ⭐⭐ 天空与灯光**完全交给关卡**，本类不再自己合成任何一套。
-	//    用 `Scripts/create_xw_look_levels.py` 生成的 `/Game/XW/Looks/XWLook_*`：
+	//    用 `/Game/XW/Looks/XWLook_*`（当时由复制 demo 关卡的建关卡脚本生成，脚本与 demo 原关卡 2026-11-21 已删；现只剩 XWLook_DaySunny，主菜单与捏人台用）：
 	//    那是素材包 demo 关卡**整张复制**过来、只删掉地板/方块/植被的结果，
 	//    灯光 / 雾 / 后处理 / `BP_Skybox_Static` 全是 demo 原件 ——
 	//    实测 456 个可比字段与 `Demo_1` 逐一相同。
@@ -525,7 +414,7 @@ public:
 	 *
 	 * ⚠️⚠️ 与名字很像的 `GetTileWorldLocation()` **不是**一回事：那个返回的是
 	 *    **Actor 局部坐标**（只算行列偏移，从不乘 Actor 变换），因为它的调用者
-	 *    `RefreshMarkers` / `AddTileMesh` 写的都是实例的**相对**变换。
+	 *    `RefreshMarkers` 等写的都是实例的**相对**变换。
 	 *    ⭐ 这里乘过 `GetActorTransform()`，返回值能直接喂给
 	 *       `FSceneView::ProjectWorldToScreen`。
 	 *
@@ -653,13 +542,6 @@ public:
 	 */
 	bool bSkipBeginPlayRegenerate = false;
 
-	/**
-	 * MF.5：按当前 XWWaterPreset / bXWWaterUseRiverVariant 重新填海面与河流材质。
-	 * ⚠️ BuildFromWorld 只在材质栏为空时才会自己套预设 —— 运行时换风格必须显式调这个。
-	 * 「自定义」什么都不做。
-	 */
-	void ReapplyWaterPreset() { ApplyWaterPreset(XWWaterPreset); }
-
 private:
 	UPROPERTY(VisibleAnywhere, Category = "XW|地图",
 		meta = (DisplayName = "地图网格组件"))
@@ -739,7 +621,7 @@ private:
 	/** 给水帘、白沫、卡通水的材质填迷雾参数（建图、刷新迷雾时） */
 	void ApplyRiverFxFog(const class UTexture* FogTex, bool bFogOn);
 
-	/** 卡通水的海面：水格拼成的一整片平六边形面（开着卡通水时代替 hex_water 薄片） */
+	/** 卡通水的海面：水格拼成的一整片平六边形面（2026-11-21 起唯一的海面，hex_water 薄片删了） */
 	UPROPERTY(VisibleAnywhere, Category = "XW|卡通水")
 	TObjectPtr<UProceduralMeshComponent> ToonSeaComponent;
 
@@ -820,20 +702,6 @@ private:
 
 	/** 把此前隐藏的关卡 Actor 放回来 */
 	void RestoreLevelSkyActors();
-
-	/**
-	 * 把关卡里那盏 `DirectionalLight` 的朝向写进 Stylized Water 的
-	 * `MPC_GlobalEnvironment`。
-	 * ⚠️ 水材质的高光方向读的是这个全局参数集合而**不是场景里的灯**，
-	 *    默认值 `(0,0,1)` 朝正天顶；没人写它水面高光就永远不对。
-	 */
-	void UpdateWaterSunDirection();
-
-	/**
-	 * 把某条水体预设的海面材质 / 河流材质写进面板两栏（2026-09-16 起不再写水深）。
-	 * 返回 false 表示该条是「自定义」或材质加载失败，此时两栏保持原样。
-	 */
-	bool ApplyWaterPreset(EXWWaterPreset Preset);
 
 #if WITH_EDITOR
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;

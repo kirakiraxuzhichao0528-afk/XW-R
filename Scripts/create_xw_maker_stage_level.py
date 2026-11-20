@@ -11,7 +11,7 @@
 ⚠️⚠️ 它取代了 L_XWMaker（用户 2026-09-19 定）。旧关卡与
    create_xw_maker_level.py 已删除。
 
-照工程既有的建关卡脚本写（create_xw_frontend_levels.py / create_xw_look_levels.py）。
+照工程既有的建关卡脚本写（create_xw_frontend_levels.py；当时还有一个复制 demo 关卡的光照关卡脚本，2026-11-21 已删）。
 """
 import unreal
 

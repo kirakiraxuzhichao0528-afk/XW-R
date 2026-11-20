@@ -21,20 +21,13 @@ void FXWRenderSettings::ApplyTo(AXWMapRenderer& R) const
 	R.KayKitCloudSparsity = CloudSparsity;
 
 	R.bDrawWrapCopies = bDrawWrapCopies;
-
-	// ⚠️ 换风格 / 换河流变体都要重新套预设：材质栏一旦填过，BuildFromWorld 不会再自己套
-	R.XWWaterPreset = WaterPreset;
-	R.bXWWaterUseRiverVariant = bWaterUseRiverVariant;
-	R.ReapplyWaterPreset();
 }
 
 FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 {
 	FXWRenderSettings S;
-	S.WaterPreset = R.XWWaterPreset;
 	S.SeaBedDepth = R.KayKitSeaBedDepth;
 	S.WaterSurfaceHeight = R.WaterDepth;
-	S.bWaterUseRiverVariant = R.bXWWaterUseRiverVariant;
 
 	S.bDecorations = R.bKayKitDecorations;
 	S.FoliageMax = R.KayKitFoliageMax;
@@ -46,9 +39,8 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 
 bool FXWRenderSettings::operator==(const FXWRenderSettings& O) const
 {
-	return WaterPreset == O.WaterPreset && FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
+	return FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
 		&& FMath::IsNearlyEqual(WaterSurfaceHeight, O.WaterSurfaceHeight)
-		&& bWaterUseRiverVariant == O.bWaterUseRiverVariant
 		&& bDecorations == O.bDecorations && FoliageMax == O.FoliageMax
 		&& CloudSparsity == O.CloudSparsity
 		&& bDrawWrapCopies == O.bDrawWrapCopies;

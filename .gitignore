@@ -19,5 +19,8 @@ team-workbench/
 
 # ── 原始素材与第三方素材包（体积大、可再获取）──
 RawAssets/
+# 2026-11-21（冗余审计第 156 问）：PV 成片与展会截图放 RawAssets/PV/成片、RawAssets/BIG展截图；这两个名字的文件夹一律不进库
+新建文件夹*/
+BIG展截图/
 Procedural Cube World-程序化方块世界/
 kaykit-voxel-lab/
