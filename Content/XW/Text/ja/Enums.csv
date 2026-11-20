@@ -130,7 +130,6 @@ Enum.EChronicleKind.KingChanged,王の交代
 Enum.EChronicleKind.LandmarkCleared,神跡の踏破
 Enum.EChronicleKind.NotableDied,重要人物の死
 Enum.EChronicleKind.OracleBacklash,神託の報い
-Enum.EChronicleKind.OracleDealt,神託が下った
 Enum.EChronicleKind.OracleExpired,神託の期限切れ
 Enum.EChronicleKind.OracleFulfilled,神託の成就
 Enum.EChronicleKind.PeaceMade,和平
@@ -214,7 +213,6 @@ Enum.EAppointOfficeResult.NotInCapital,側近は首都にいる人に限る
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
 Enum.EPolicyResult.Locked,まだ解放されていない
-Enum.EPolicyResult.WrongRegime,ほかの政体専用
 Enum.EPolicyResult.Enacted,すでに定めている
 Enum.EPolicyResult.GroupTaken,同じ組の別の国策を定めている
 Enum.EPolicyResult.SlotsFull,国策枠が埋まっている
@@ -509,8 +507,6 @@ Enum.EPreachResult.NotUnlocked,文明はまだ布教できない
 Enum.EPreachResult.Ok,布教を始める
 Enum.EProductionItemType.Building,建物
 Enum.EProductionItemType.Default,不明
-Enum.EProductionItemType.Project,プロジェクト
-Enum.EProductionItemType.Unit,ユニット
 Enum.EProductionItemType.Wonder,構築神跡
 Enum.EProductionResult.AlreadyQueued,すでに予約にある
 Enum.EProductionResult.Default,不明な理由
@@ -518,7 +514,6 @@ Enum.EProductionResult.InvalidCity,都市が無効
 Enum.EProductionResult.InvalidItem,項目が無効
 Enum.EProductionResult.ItemNotBuildable,これは今は建てられない
 Enum.EProductionResult.NotEnoughCurrency,お金が足りない
-Enum.EProductionResult.NotImplemented,未開放
 Enum.EProductionResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EProductionResult.Ok,可能
 Enum.EProductionResult.TileReserved,このマスはすでに別の建物か神跡のために取ってある
@@ -717,7 +712,6 @@ Enum.EWorldEventKind.ErrandEnded,任務終了
 Enum.EWorldEventKind.EdictIssued,勅令が下った
 Enum.EWorldEventKind.EdictDone,勅令の成就
 Enum.EWorldEventKind.EdictDistorted,勅令の骨抜き
-Enum.EWorldEventKind.EdictRejected,勅令の却下
 Enum.EWorldEventKind.EdictForced,強行
 Enum.EWorldEventKind.EdictExposed,密命の露見
 Enum.EWorldEventKind.SchemeEnded,謀の終わり
@@ -755,7 +749,6 @@ Enum.OpinionLevel.Friendly,友好
 Enum.OpinionLevel.Hostile,敵視
 Enum.OpinionLevel.Neutral,中立
 # 第 5 步 5b：体制
-Enum.ERegimeKind.Polity,政体
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略と教義
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
@@ -823,7 +816,6 @@ Enum.EChronicleKind.SwornOath,義兄弟
 Enum.EChronicleKind.Born,誕生
 Enum.EChronicleKind.Favorite,寵愛
 Enum.EChronicleKind.Scandal,醜聞
-Enum.EChronicleKind.Chosen,神選
 Enum.EChronicleKind.Offered,献上
 Enum.EChronicleKind.ElderAscended,旧神への昇格
 Enum.EChronicleKind.Cherished,衆人の哀悼

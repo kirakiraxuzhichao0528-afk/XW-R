@@ -823,8 +823,8 @@ namespace
 		for (const FSpatialTileHit& H : Tiles) { PerRing.FindOrAdd(H.Distance)++; }
 		FString Rings;
 		for (int32 D = 0; D <= R.Radius + 8; ++D) { if (const int32* N = PerRing.Find(D)) { Rings += FString::Printf(TEXT(" d%d=%d"), D, *N); } }
-		XW_DEV_LOG(TEXT("%s (%s, radius %d, falloff %s) around %d (%d, %d), tier %d: %d tiles |%s"), *R.Id.ToString(), GetSpatialDistanceId(R.Distance), R.Radius,
-			GetSpatialFalloffId(R.Falloff), Center, Center % W, Center / W, (int32)World.GetMap().GetTerrace(Center).Tier, Tiles.Num(), *Rings);
+		XW_DEV_LOG(TEXT("%s (%s, radius %d) around %d (%d, %d), tier %d: %d tiles |%s"), *R.Id.ToString(), GetSpatialDistanceId(R.Distance), R.Radius,
+			Center, Center % W, Center / W, (int32)World.GetMap().GetTerrace(Center).Tier, Tiles.Num(), *Rings);
 		FString List;
 		for (const FSpatialTileHit& H : Tiles)
 		{
@@ -2611,7 +2611,7 @@ namespace
 		const FCityHandle To = ParseCity(World, Args, 1);
 		if (!From.IsSet() || !To.IsSet()) { return; }
 
-		const ETradeResult Result = XWTrade::Establish(From, To, /*bPenetrate*/ false, World);
+		const ETradeResult Result = XWTrade::Establish(From, To, World);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("Open trade route: %s (%d now)"), GetTradeResultName(Result), World.TradeRoutes.Num());
 	}

@@ -84,9 +84,6 @@ public:
 
 	int32 GetCurrentTurn() const;
 
-	/** 上一次 StepTurn 的耗时（毫秒） */
-	double GetLastTurnMs() const { return LastTurnMs; }
-
 	bool IsWorldReady() const { return World.IsValid(); }
 
 	/**
@@ -101,7 +98,7 @@ public:
 	bool IsFreshStart() const { return bFreshStart; }
 
 	/**
-	 * 开局还差哪一步（玩家介入 A-4a）：真开局从「选首都」开始，建好首都是「亚当之子」，生下来就完了。
+	 * 开局还差哪一步（玩家介入 A-4a）：真开局从「选首都」开始，选好首都（亚当当场生下第一人）就完了。
 	 * 差着的时候不让结束回合、不让存档。不进存档：读档进来就是完了的
 	 */
 	enum class EYogStartStage : uint8 { None, Capital };
@@ -120,8 +117,6 @@ public:
 	//      ⚠️ 而且 `XWSaveFile::Save()` 根本看不见 PlayerController。
 
 	void AddNoticeRecord(const FXWNoticeRecord& Record) { NoticeLog.Add(Record); }
-
-	const TArray<FXWNoticeRecord>& GetNoticeLog() const { return NoticeLog; }
 
 	/** ⭐⭐ `Once` 问的就是这一句 —— ⚠️ 日志跟着存档走，所以读档后仍然算数 */
 	bool HasShownNotice(const FString& NoticeId) const;
@@ -164,8 +159,6 @@ public:
 	/** MF.9：手动存档。ExistingPath 为空 = 新建一份（文件名取保存时间），否则覆盖那一份 */
 	bool SaveManual(const FString& ExistingPath, const FString& Name);
 
-	/** 这一局的配置（见类注释） */
-	const FXWNewGameConfig& GetRunningConfig() const { return RunningConfig; }
 
 
 	/**
@@ -233,7 +226,6 @@ public:
 	int32 NumModelTraces() const { return ModelDesk.NumTraces(); }
 	/** `XW.Replay <存档名>`：读档，照存档时那份指令日志和回放日志往下走到日志末尾，然后停下（用户 2026-10-06 定甲）。出错返回 false 并写原因 */
 	bool StartReplay(const FString& SlotName, FString& OutError);
-	bool IsReplaying() const { return bReplaying; }
 
 private:
 
@@ -244,9 +236,6 @@ private:
 
 	/** `StepTurns` 还剩几回合要走 */
 	int32 QueuedTurns = 0;
-
-	/** 重放读档时不算回溯（第一版落地 L5f：一局进行中读档才是主角的回溯） */
-	bool bReplayLoading = false;
 
 	/** 没在等大模型时把排着的回合走掉 */
 	void PumpTurns();
@@ -279,7 +268,6 @@ private:
 	/** 剧情的表现层进度（A-3d）：真开局重置，读档从摘要里换上 */
 	FXWStoryProgress StoryProgress;
 	bool bCameraFocused = false;
-	double LastTurnMs = 0.0;
 
 	/** 编年史已经看过（弹过或不用弹）的条数：换世界、读档时对齐到当时的条数，免得把旧事重弹一遍（C2） */
 	int32 ChronicleNotified = 0;

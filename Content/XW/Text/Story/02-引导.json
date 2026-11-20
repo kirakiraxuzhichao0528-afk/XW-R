@@ -45,26 +45,12 @@
       "Pages": [
         {"Speaker": "Advisor", "Text": "我们第一次见到了别的人——{World.TriggerOtherCiv}。他们信的不是犹格。打开外交看看，是派使节，还是先戒备着。"}
       ] },
-    { "Id": "Tutorial.ChosenHeard", "Kind": "Advisor", "Trigger": "Chronicle.Chosen", "Tutorial": true,
-      "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"},
-        {"Name": "Chosen", "From": "Trigger", "Condition": "Chosen.Civ != YogCiv"}
-      ],
-      "Pages": [
-        {"Speaker": "Advisor", "Text": "外面传来消息：别的神选中了{Chosen.Name}。被神选中的人，会替神做神不方便亲手做的事。离这样的人远一点，或者近一点——看你想要什么。"}
-      ] },
     { "Id": "Tutorial.Court", "Kind": "Advisor", "Trigger": "TurnStart", "Tutorial": true, "Condition": "World.Turn >= 20",
       "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
       "Pages": [
         {"Speaker": "Advisor", "Text": "族里的老规矩快管不住这么多人了。点亮星位图上的部族之法，就能定政体、开朝廷：往后的事，一半要靠底下的人替你办。"}
       ] },
-    { "Id": "Hint.Rewind.Oracle", "Kind": "Advisor", "Trigger": "Chronicle.OracleExpired", "Condition": ["World.TriggerCiv == YogCiv", {"Not": "World.Story.Hint.Rewind.City"}],
-      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
-      "Pages": [
-        {"Speaker": "Advisor", "Text": "犹格的神谕没办成。我看你的脸色，像是早就知道会这样。"},
-        {"Speaker": "Advisor", "Text": "要是后悔了，就读个档，回到之前，这一次换个做法。"}
-      ] },
-    { "Id": "Hint.Rewind.City", "Kind": "Advisor", "Trigger": "CityCaptured", "Condition": ["World.TriggerOtherCiv == YogCiv", {"Not": "World.Story.Hint.Rewind.Oracle"}],
+    { "Id": "Hint.Rewind.City", "Kind": "Advisor", "Trigger": "CityCaptured", "Condition": ["World.TriggerOtherCiv == YogCiv"],
       "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
       "Pages": [
         {"Speaker": "Advisor", "Text": "{World.TriggerCity}丢了。城里的人还在喊你的名字。"},

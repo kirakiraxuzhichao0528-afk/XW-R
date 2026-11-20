@@ -27,7 +27,7 @@ namespace
 	{
 		TArray<FInstitutionDef> Out;
 		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("Institutions.csv"), { TEXT("Id"), TEXT("Tier"), TEXT("Unlock"), TEXT("Line"), TEXT("Replaces"), TEXT("CourtOnly"), TEXT("PolicySlots"), TEXT("CentralizationAdd"), TEXT("CourtSegment") }, T, OutErrors))
+		if (XWData::LoadCsv(TEXT("Institutions.csv"), { TEXT("Id"), TEXT("Tier"), TEXT("Unlock"), TEXT("Line"), TEXT("Replaces"), TEXT("PolicySlots"), TEXT("CentralizationAdd"), TEXT("CourtSegment") }, T, OutErrors))
 		{
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
@@ -39,7 +39,6 @@ namespace
 				TArray<FString> Items;
 				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Replaces"))), Items);
 				for (const FString& I : Items) { D.Replaces.Add(FName(I.TrimStartAndEnd())); }
-				D.bCourtOnly = T.Get(Row, T.FindColumn(TEXT("CourtOnly"))) == TEXT("Yes");
 				D.PolicySlots = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("PolicySlots"))));
 				D.CentralizationAdd = FCString::Atof(*T.Get(Row, T.FindColumn(TEXT("CentralizationAdd"))));
 				Items.Reset();

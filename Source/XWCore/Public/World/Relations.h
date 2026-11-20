@@ -52,7 +52,7 @@ enum class EOpinionSource : uint8
 	Delegation,      // 在我这里有代表团
 	TradeRoutes,     // 通往我城的商路
 	FaithFriction,   // 我对它的信仰摩擦
-	Covenant,        // 它的方略让别国对它更有好感（效果 OpinionOfUs，方略 · 歃血为盟，第 5 步 5i）
+	Covenant,        // 盟约：它的效果 OpinionOfUs 让别国对它更有好感（来源：国策「朝贡册封」 +10）
 	SameFront,       // 同一阵线：我主信的神已是古神，对犹格文明（第一版落地 L5c）
 	BorderTension,   // 边境摩擦：它的城离我的城很近（第一版落地 L8c8，用户定 2 甲）
 	RegimeClash,     // 政体不同（L8c8）：2026-11-08 政体固定一套后一直是 0（D2-7），B7 再定
@@ -76,7 +76,7 @@ namespace XWRelations
 
 	XWCORE_API bool IsAtWar(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
 
-	/** 两个人是不是敌对（能不能打、能不能处决、术式算不算敌方）：怪物、失控者、无文明的人不看关系，不同文明看是否交战 */
+	/** 两个人是不是敌对（能不能打、能不能处决、术式算不算敌方）：怪物、无文明的人不看关系，不同文明看是否交战 */
 	XWCORE_API bool AreHostile(const FEntityRegistry& Entities, const FPerson& A, const FPerson& B);
 	XWCORE_API bool AreHostile(const FXWWorld& World, const FPerson& A, const FPerson& B);
 

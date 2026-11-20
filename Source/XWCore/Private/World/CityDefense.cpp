@@ -143,9 +143,9 @@ FPersonHandle GetShooter(const FXWWorld& World, FCityHandle City)
 
 float GetWallReduction(const FXWWorld& World, FCityHandle City)
 {
-	// 城墙各级取最高（效果骨架的 Max 叠法，3d-3）
+	// 城防减伤：星给，多颗取最高（效果骨架的 Max 叠法，3d-3）
 	float Best = XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReduction"), 0.0f);
-	// 信条 · 石基（ER-6-11f b2）：只对本来有城墙的城加 —— 有没有城墙决定城能不能出手
+	// 加值只给本来有城防减伤的城 —— 有没有城防减伤决定城能不能出手
 	if (Best > 0.0f)
 	{
 		Best += XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReductionBonus"), 0.0f);   // 熟手守卫（建筑岗位，3d-4）
@@ -495,5 +495,6 @@ namespace
 		return XWCityDefense::GetDefender(World, Subject.City).IsSet();
 	}
 
+	// 保留：数据表里现在没有条目写「有驻军」，留作加成条件的词表
 	FXWModifierConditionRegistrar GCityDefenseGarrisonCond(TEXT("HasGarrison"), &CityDefenseCondHasGarrison, ModifierRangeBit(EModifierScope::City), false);
 }

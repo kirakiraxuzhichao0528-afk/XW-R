@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 重做 | 在跑 |
 | [COURT.Authority](COURT/王的威望与权能.md) | 王的威望与权能 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 重做 | 部分 |
-| [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue<br>XWCore: World/YearReport<br>XW: UI/XWWebTopicsReport<br>XW: UI/C3/XWC3Court<br>XW: UI/C3/SXWCourtShell<br>XW: UI/C3/SXWCourtHub<br>XW: UI/C3/SXWCourtDialogs<br>XW: UI/C3/SXWMemorialsPage<br>XW: UI/C3/SXWPetitionPaper<br>XW: UI/C3/SXWDocsPage<br>XW: UI/C3/SXWTalkWindow<br>XW: UI/C3/SXWTalkPages | Params.csv#Aging<br>CourtSegments.csv<br>DialogueIntents.csv<br>TalkKinds.csv<br>TalkFaces.csv<br>TalkWritebacks.csv<br>Params.csv#Dialogue | 重做 | 部分 |
+| [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue<br>XWCore: World/YearReport<br>XW: UI/C3/XWC3Court<br>XW: UI/C3/SXWCourtShell<br>XW: UI/C3/SXWCourtHub<br>XW: UI/C3/SXWCourtDialogs<br>XW: UI/C3/SXWMemorialsPage<br>XW: UI/C3/SXWPetitionPaper<br>XW: UI/C3/SXWDocsPage<br>XW: UI/C3/SXWTalkWindow<br>XW: UI/C3/SXWTalkPages | Params.csv#Aging<br>CourtSegments.csv<br>DialogueIntents.csv<br>TalkKinds.csv<br>TalkFaces.csv<br>TalkWritebacks.csv<br>Params.csv#Dialogue | 重做 | 部分 |
 | [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>EdictKinds.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 重做 | 部分 |
 | [DRIVE.PlayerEvents](COURT/呈报.md) | 呈报 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Alerts<br>XWCore: World/Memorials<br>XWCore: World/Cases | PlayerEvents.csv<br>MemorialCauses.csv<br>CaseKinds.csv<br>CaseAsks.csv<br>CaseActions.csv<br>CaseDramas.csv<br>Params.csv#Memorials | 重做 | 部分 |
 | [LAND.Government](COURT/制度.md) | 制度 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Institutions<br>XWCore: World/Policies | Regimes.csv<br>Institutions.csv<br>InstitutionDuties.csv<br>Policies.csv<br>Params.csv#Regime | 重做 | 部分 |
@@ -68,7 +68,7 @@
 | [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination<br>XWCore: World/BattleLog | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 重做 | 在跑 |
 | [BASE.CombatState](NATIONS/敌我与交战.md) | 敌我与交战 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats<br>XWCore: World/Relations |  | 保留 | 在跑 |
 | [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 重做 | 在跑 |
-| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | LeaderLines.csv<br>Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 重做 | 在跑 |
+| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 重做 | 在跑 |
 | [LAND.Monsters](NATIONS/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>NestTiers.csv<br>Params.csv#Monster | 保留 | 在跑 |
 
 ## GODS · 支撑 · 诸神（6）
@@ -79,7 +79,7 @@
 | [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 部分 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow<br>XWCore: World/GodKingdom<br>XWCore: World/HomeTerrain | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow<br>Params.csv#Pathway | 重做 | 在跑 |
-| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles<br>XW: UI/C3/SXWOraclePage | Params.csv#Oracle<br>OracleArcana.csv<br>OracleItems.csv<br>OracleRewards.csv | 重做 | 在跑 |
+| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles<br>XW: UI/C3/SXWOraclePage<br>XW: UI/C3/SXWOracleReveal | Params.csv#Oracle<br>OracleArcana.csv<br>OracleItems.csv<br>OracleRewards.csv | 重做 | 在跑 |
 | [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep<br>XWCore: World/GodWar<br>XWCore: World/Ultimates | Params.csv#Nyar<br>Params.csv#OuterGods<br>OuterGodsBeyond.csv<br>Params.csv#StarBattle<br>Params.csv#Expedition<br>Params.csv#Ultimate<br>Ultimates.csv<br>Monsters.csv | 重做 | 在跑 |
 
 ## DRIVE · 驱动（6）
@@ -89,7 +89,7 @@
 | [BASE.Weights](DRIVE/规则AI权重表.md) | 规则 AI 权重表 | L1 |  | XWCore: World/AIRules | AIRules.csv | 保留 | 在跑 |
 | [DRIVE.Commands](DRIVE/指令与观察.md) | 指令与观察 | L5 |  | XWCore: World/Commands<br>XWCore: World/Observation<br>XWCore: World/Replay |  | 重做 | 在跑 |
 | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv<br>WarReasons.csv | 重做 | 在跑 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/XWLLMClient<br>XW: LLM/XWModelDesk<br>XW: LLM/XWLLMCommands | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 开发与长跑工具 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands<br>XWCore: World/SimStats<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | Sandbox/era-promotion.json | 重做 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>Params.csv#AI | 重做 | 在跑 |
 

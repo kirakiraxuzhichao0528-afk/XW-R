@@ -203,7 +203,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
 	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
 	case ECommandVerb::ExploreChoose:       return XWText::Ptr(TEXT("Enum.ECommandVerb.ExploreChoose"));
-	case ECommandVerb::SetInnerVoice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetInnerVoice"));
 	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
 	case ECommandVerb::YogPresence:         return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPresence"));
 	case ECommandVerb::YogFate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogFate"));
@@ -304,7 +303,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
 	case ECommandVerb::NameHeir: return TEXT("NameHeir");
 	case ECommandVerb::ExploreChoose: return TEXT("ExploreChoose");
-	case ECommandVerb::SetInnerVoice: return TEXT("SetInnerVoice");
 	case ECommandVerb::YogPanel: return TEXT("YogPanel");
 	case ECommandVerb::YogPresence: return TEXT("YogPresence");
 	case ECommandVerb::YogFate: return TEXT("YogFate");
@@ -490,7 +488,7 @@ namespace
 	FCommandResult FromEquip(EEquipResult R) { return FromEnum(R, EquipCodes, XWEquip::GetResultName(R)); }
 	FCommandResult FromSkillSlot(ESkillSlotResult R) { return FromEnum(R, SkillSlotCodes, XWSkillSlots::GetResultName(R)); }
 
-	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
+	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder"), TEXT("NoHost") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
@@ -803,7 +801,7 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
+		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
 			return XWYogAbilities::Check(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
 		{
@@ -1062,7 +1060,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
+		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
 			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:
 		{
@@ -1338,7 +1336,7 @@ namespace
 		case ECommandVerb::CityAttack:     return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), MakeCityActOrder(C)));
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
 		case ECommandVerb::Liberate:       return FromLiberate(XWCityDefense::Liberate(World, C.City));
-		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, C.bFlag, World));
+		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, World));
 
 		// --- 文明 ---
 		case ECommandVerb::SetResearch:

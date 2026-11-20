@@ -288,7 +288,7 @@ namespace XWStoryEngine
 	XWCORE_API void AddTag(FXWWorld& World, FPersonHandle Person, FName Tag);
 
 	// --- 结局与本朝史 ---
-	/** 主角死了：细分死因（OldAge 老死 · Sacrifice 献祭 · Overwork 透支累死 · Assassinated 被刺杀 · Usurped 被篡位 · Battle 战死 · Slain 被杀 · Other 其他） */
+	/** 主角死了：细分死因（OldAge 老死 · Sacrifice 献祭 · Assassinated 被刺杀 · Usurped 被篡位 · Battle 战死 · Slain 被杀 · Other 其他） */
 	XWCORE_API FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
 	/** 按编年史拼本朝史（主角死的那一刻调；也给开发命令看「如果现在死」） */
 	XWCORE_API void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs);

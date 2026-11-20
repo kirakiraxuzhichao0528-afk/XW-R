@@ -1,20 +1,20 @@
 ﻿# 机构（2.0 落地 B7-1，2026-11-09；卡 COURT/制度）：12 阶，四部同一阶，共 15 行。名字在文字表 Data.csv 的 Institutions.<Id>.Name
 # Tier 第几阶；Unlock：星上的机构解锁 Id（ProgressTree.json 里 type Institution 的那一项），点亮的下一年首都的衙门建成、机构立起来（衙门不占格、不排产，B7 实现时定，见 2.0落地-B7.md）；文 1 宫务大臣府开局就立（用户 11-08）
-# Line：衙门的功能线（同线的新机构立起来时原地改建、旧机构作废）；Replaces：立起来时接替谁（旧机构的官转到新机构同级的官，旧的不再并存，| 隔开）；CourtOnly：Yes = 只在临世用、不每年自己办事
+# Line：衙门的功能线（同线的新机构立起来时原地改建、旧机构作废）；Replaces：立起来时接替谁（旧机构的官转到新机构同级的官，旧的不再并存，| 隔开）；每年自己办不办事看 InstitutionDuties.csv 有没有它的行（原 CourtOnly 列 2026-11-20 删，第 146 问）
 # PolicySlots：立了它国策槽 + 几（开局几条在 Params 的 Offices.PolicyBaseSlots）；CentralizationAdd：立了它集权 + 多少（开局在 Params 的 Regime.BaseCentralization 0.6，12 阶全立满 0.8 = 原来各国固定的数；被接替的不扣）；CourtSegment：临世多哪一段（C1 读）；数都是占位
-Id,Tier,Unlock,Line,Replaces,CourtOnly,PolicySlots,CentralizationAdd,CourtSegment
-Inst.Chamberlain,1,Chamberlain,Bureau.Chamber,,Yes,0,0.01,Memorials
-Inst.CountingHouse,2,CountingHouse,Bureau.Finance,,,0,0.01,YearAccounts
-Inst.ChapelRoyal,3,ChapelRoyal,Bureau.Rites,,,0,0.01,
-Inst.Senate,4,Senate,Bureau.Council,,Yes,1,0.01,Council
-Inst.Chancery,5,Chancery,Bureau.Chancery,,Yes,0,0.013,SmallCouncilDecide | DraftOrder
-Inst.PrivySeal,6,PrivySeal,Bureau.Seal,,Yes,0,0.013,SealReview
-Inst.Interior,7,Ministries,Bureau.Interior,,,1,0.017,Delegate
-Inst.Treasury,7,Ministries,Bureau.Finance,Inst.CountingHouse,,0,0.017,Delegate
-Inst.ForeignFaith,7,Ministries,Bureau.Rites,Inst.ChapelRoyal,,0,0.017,Delegate
-Inst.War,7,Ministries,Bureau.War,,,0,0.017,Delegate
-Inst.Works,8,Works,Bureau.Works,,,0,0.013,Delegate
-Inst.Justice,9,Justice,Bureau.Justice,,,1,0.013,Delegate
-Inst.Audit,10,Audit,Bureau.Audit,,,1,0.02,Impeach
-Inst.SecretGuard,11,SecretGuard,Bureau.Secret,,,0,0.01,SecretOrder
-Inst.PrivyCouncil,12,PrivyCouncil,Bureau.Council,Inst.Senate | Inst.Chancery,Yes,1,0.01,StandingCouncil
+Id,Tier,Unlock,Line,Replaces,PolicySlots,CentralizationAdd,CourtSegment
+Inst.Chamberlain,1,Chamberlain,Bureau.Chamber,,0,0.01,Memorials
+Inst.CountingHouse,2,CountingHouse,Bureau.Finance,,0,0.01,YearAccounts
+Inst.ChapelRoyal,3,ChapelRoyal,Bureau.Rites,,0,0.01,
+Inst.Senate,4,Senate,Bureau.Council,,1,0.01,Council
+Inst.Chancery,5,Chancery,Bureau.Chancery,,0,0.013,SmallCouncilDecide | DraftOrder
+Inst.PrivySeal,6,PrivySeal,Bureau.Seal,,0,0.013,SealReview
+Inst.Interior,7,Ministries,Bureau.Interior,,1,0.017,Delegate
+Inst.Treasury,7,Ministries,Bureau.Finance,Inst.CountingHouse,0,0.017,Delegate
+Inst.ForeignFaith,7,Ministries,Bureau.Rites,Inst.ChapelRoyal,0,0.017,Delegate
+Inst.War,7,Ministries,Bureau.War,,0,0.017,Delegate
+Inst.Works,8,Works,Bureau.Works,,0,0.013,Delegate
+Inst.Justice,9,Justice,Bureau.Justice,,1,0.013,Delegate
+Inst.Audit,10,Audit,Bureau.Audit,,1,0.02,Impeach
+Inst.SecretGuard,11,SecretGuard,Bureau.Secret,,0,0.01,SecretOrder
+Inst.PrivyCouncil,12,PrivyCouncil,Bureau.Council,Inst.Senate | Inst.Chancery,1,0.01,StandingCouncil

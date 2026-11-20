@@ -145,7 +145,6 @@ Enum.EChronicleKind.KingChanged,王更替
 Enum.EChronicleKind.LandmarkCleared,神迹通关
 Enum.EChronicleKind.NotableDied,重要人物死去
 Enum.EChronicleKind.OracleBacklash,神谕反噬
-Enum.EChronicleKind.OracleDealt,神谕降下
 Enum.EChronicleKind.OracleExpired,神谕到期
 Enum.EChronicleKind.OracleFulfilled,神谕完成
 Enum.EChronicleKind.PeaceMade,议和
@@ -234,7 +233,6 @@ Enum.EAppointOfficeResult.NotInCapital,御前重臣只能从首都中选任
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该条
 Enum.EPolicyResult.Locked,尚未解锁
-Enum.EPolicyResult.WrongRegime,只给别的政体
 Enum.EPolicyResult.Enacted,已经立着
 Enum.EPolicyResult.GroupTaken,同组已颁行其他国策
 Enum.EPolicyResult.SlotsFull,国策槽满了
@@ -573,8 +571,6 @@ Enum.EPreachResult.Ok,开始传教
 
 Enum.EProductionItemType.Building,建筑
 Enum.EProductionItemType.Default,未知
-Enum.EProductionItemType.Project,工程
-Enum.EProductionItemType.Unit,单位
 Enum.EProductionItemType.Wonder,构筑神迹
 
 Enum.EProductionResult.AlreadyQueued,已在队列中
@@ -583,7 +579,6 @@ Enum.EProductionResult.InvalidCity,城市无效
 Enum.EProductionResult.InvalidItem,条目无效
 Enum.EProductionResult.ItemNotBuildable,该项当前无法建造
 Enum.EProductionResult.NotEnoughCurrency,钱不够
-Enum.EProductionResult.NotImplemented,暂未开放
 Enum.EProductionResult.NotUnlocked,星位图尚未解锁
 Enum.EProductionResult.Ok,可以
 Enum.EProductionResult.TileReserved,该地块已预留给其他区域或神迹
@@ -814,7 +809,6 @@ Enum.EWorldEventKind.ErrandEnded,差事结束
 Enum.EWorldEventKind.EdictIssued,下了敕令
 Enum.EWorldEventKind.EdictDone,敕令办成
 Enum.EWorldEventKind.EdictDistorted,敕令走样
-Enum.EWorldEventKind.EdictRejected,敕令被驳
 Enum.EWorldEventKind.EdictForced,强行颁布
 Enum.EWorldEventKind.EdictExposed,密谕泄露
 Enum.EWorldEventKind.SchemeEnded,谋划结束
@@ -856,7 +850,6 @@ Enum.OpinionLevel.Hostile,敌视
 Enum.OpinionLevel.Neutral,中立
 
 # 第 5 步 5b：体制
-Enum.ERegimeKind.Polity,政体
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略与教义
 Enum.EImproveResult.BadPlacement,位置不符合该改良的要求
@@ -924,7 +917,6 @@ Enum.EChronicleKind.SwornOath,结义
 Enum.EChronicleKind.Born,出生
 Enum.EChronicleKind.Favorite,得宠
 Enum.EChronicleKind.Scandal,丑闻
-Enum.EChronicleKind.Chosen,神选
 Enum.EChronicleKind.Offered,献人
 Enum.EChronicleKind.ElderAscended,旧日支配者变古神
 Enum.EChronicleKind.Cherished,众人哀悼

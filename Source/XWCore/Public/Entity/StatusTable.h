@@ -91,14 +91,14 @@ struct FStatusDef
 	/** 显示名（文字表 `Statuses.<Id>.Name`，中日；专属标记、状态组没有） */
 	FString DisplayName;
 
-	/** ⭐ 核心行为，一句话（设计备注，不给玩家看，写英文） */
+	/** 核心行为，一句话（给开发看的英文备注，代码不读） */
 	FString Behavior;
 
-	/** ⭐ **作用位置** —— ⚠️ 参照那一列，它决定执行器在哪儿读它 */
+	/** 作用位置（给开发看的英文备注，代码不读；执行器在哪儿读这个状态写在代码里） */
 	FString WhereItActs;
 
 	/**
-	 * ⭐ 控制类专用：它关掉 `FActionRights` 的**哪一项**。
+	 * ⭐ 控制类专用：它关掉**哪几项行动**（NoActive / NoBasicAttack / NoOwnTarget / NoHealing），出手前由 `CombatAction.cpp` 照它拦。
 	 *
 	 * ⚠️⚠️ 参照 §3-八：「控制应修改**行动权限**，而不是跳过全部结算」——
 	 *    ⭐ 所以这里存的是权限名，不是「跳过这个人」。

@@ -268,9 +268,6 @@ struct FItemInstance
 	 */
 	FGodHandle SourceGod;
 
-	/** ⚠️ 容纳者跨谱系太远而**半疯**（⭐ 特质专用状态，L4-3） */
-	bool bBearerMaddened = false;
-
 	/**
 	 * ⭐ 「传说·梦脂（承接·厚重）」这种全名。
 	 *
@@ -289,7 +286,6 @@ struct FItemInstance
 		Ar << It.Tier;
 		Ar << It.Affixes;
 		Ar << It.SourceGod;
-		Ar << It.bBearerMaddened;
 		for (float& V : It.EquipmentBonus) { Ar << V; }   // 装备的套、越级件数 2026-10-22 删了（装备重核 6g-1）—— 127 → 128
 		Ar << It.Owner;   // 个人持有（补完 C3b-0）—— 132 → 133
 		Ar << It.Subject;   // 图纸抄本抄的术式（L9c T1）—— 168 → 169

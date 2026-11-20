@@ -24,7 +24,6 @@ const TCHAR* GetPolicyResultId(EPolicyResult Result)
 	case EPolicyResult::Ok:          return TEXT("Ok");
 	case EPolicyResult::Unknown:     return TEXT("Unknown");
 	case EPolicyResult::Locked:      return TEXT("Locked");
-	case EPolicyResult::WrongRegime: return TEXT("WrongRegime");
 	case EPolicyResult::Enacted:     return TEXT("Enacted");
 	case EPolicyResult::GroupTaken:  return TEXT("GroupTaken");
 	case EPolicyResult::SlotsFull:   return TEXT("SlotsFull");
@@ -42,7 +41,6 @@ const TCHAR* GetPolicyResultName(EPolicyResult Result)
 	case EPolicyResult::Ok:          return XWText::Ptr(TEXT("Enum.EPolicyResult.Ok"));
 	case EPolicyResult::Unknown:     return XWText::Ptr(TEXT("Enum.EPolicyResult.Unknown"));
 	case EPolicyResult::Locked:      return XWText::Ptr(TEXT("Enum.EPolicyResult.Locked"));
-	case EPolicyResult::WrongRegime: return XWText::Ptr(TEXT("Enum.EPolicyResult.WrongRegime"));
 	case EPolicyResult::Enacted:     return XWText::Ptr(TEXT("Enum.EPolicyResult.Enacted"));
 	case EPolicyResult::GroupTaken:  return XWText::Ptr(TEXT("Enum.EPolicyResult.GroupTaken"));
 	case EPolicyResult::SlotsFull:   return XWText::Ptr(TEXT("Enum.EPolicyResult.SlotsFull"));

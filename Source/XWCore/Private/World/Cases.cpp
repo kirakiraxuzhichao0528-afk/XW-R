@@ -497,7 +497,6 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 		Doc.Kind = TEXT("CaseBrief");
 		Doc.Speaker = FNetNode::Of(Chamberlain);
 		Doc.Audience.Add(FNetNode::Of(King));
-		Doc.Thread = C.Thread;
 		FDocFact Fact;
 		Fact.Key = TEXT("Count");
 		Fact.About = FNetNode::Of(Chamberlain);
@@ -516,7 +515,6 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 			Line.Kind = TEXT("CaseBrief");
 			Line.Speaker = FNetNode::Of(Chamberlain);
 			Line.Audience.Add(FNetNode::Of(King));
-			Line.Thread = C.Thread;
 			Line.Said.Source = EWordingSource::Template;
 			Line.Said.Key = FName(*(TEXT("Case.") + Drama.ToString()));
 			XWDocs::Write(World, MoveTemp(Line));

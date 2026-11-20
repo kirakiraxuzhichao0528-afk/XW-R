@@ -12,13 +12,13 @@
 class FXWWorld;
 
 /**
- * 奏章（第一版落地 L3c，卡 `DevDocs/2-Systems/COURT/玩家事件.md`）：犹格文明里的人递给王的文书。
+ * 奏章（第一版落地 L3c，卡 `DevDocs/2-Systems/COURT/呈报.md`）：本国的人递给王的文书。
  *
  * - 一本奏章 = 一份文书（`XWDocs`，种类 `Memorial`）+ 一条奏章记录（形态、事由、上奏的人、在谁手里、急不急、期限、附带的提议、状态）
- * - 事由表 `MemorialCauses.csv`：哪种事由什么形态、急不急、期限、坏消息有多坏、读批花哪类精力、代批归哪一组；听世界事件与年头当场生成
- * - 层层上递：三级职位 → 他侍奉的二级 → 王；城里的人 → 城主 → 王；中间一层照递 / 压下 / 改写（「一切如常」）；王特许的「耳目」走密折直达
+ * - 事由表 `MemorialCauses.csv`：哪种事由什么形态、急不急、期限、坏消息有多坏、代批归哪一组、进哪类案；听世界事件与年头当场生成
+ * - 层层上递：有圣职的直接递给王；城里的人 → 城主 → 王；中间一层牵连到自己的，心里不向着王（`XWAuthority::GetWill` < 0）压下，否则改写（「一切如常」）；王特许的「耳目」、审计院的官走密折直达
  * - 上奏的人自己瞒：瞒意 = 坏处 + 恨 − 恩 + 5 × 见王赏好话（最多 4）− 20 × 王握他把柄；≥ 30 就瞒（说出口的值往好里改一半）
- * - 朱批：准（附带的提议照办）/ 驳 / 改 / 留中 / 阅；读批一本 1 点精力；急奏挡回合
+ * - 朱批：准（附带的提议照办）/ 驳 / 改 / 留中 / 阅；急奏挡回合
  * - 代批：一组奏章交给一个人按他的心思批（规则兜底那边执行），他借机揽权
  * - 每一国的王都收（第一版落地 L8c5，AI 复用玩家这边的系统）：犹格文明全收；别国只收事由表 `AI` 栏为 Yes 的（要王拍板的，用户定 4 乙），
  *   由规则兜底的王批（`King.Rescript`）；外交来书、学者献策别国的王当场自己定，不走奏章
@@ -116,14 +116,12 @@ struct FMemorial
 	FMemorialProposal Proposal;
 	FMemorialProposal OnReject;
 	EMemorialStatus Status = EMemorialStatus::Pending;
-	/** 留中从哪回合起（留满 4 回合上奏的人失望） */
+	/** 留中从哪回合起（留满 `Memorials.HoldTurns` 回合上奏的人失望） */
 	int32 HeldSince = INDEX_NONE;
 	/** 王读过心声 */
 	bool bInnerRead = false;
-	/** 谁批的（王或代批的人）、批了什么 */
-	FPersonHandle DecidedBy;
+	/** 批了什么 */
 	EMemorialVerdict Verdict = EMemorialVerdict::Num;
-	int32 DecidedTurn = INDEX_NONE;
 	/** 谋划的献策（2026-11-01 用户定）：为哪一桩谋划献的（谋划 Id）；献的那一组敕令，每道一条完整的指令（`XWCommand::ToJson`），准了逐道照常下 */
 	int32 Scheme = INDEX_NONE;
 	TArray<FString> Bundle;
@@ -135,7 +133,7 @@ struct FMemorial
 		uint8 Form = (uint8)M.Form, Status = (uint8)M.Status, Verdict = (uint8)M.Verdict;
 		Ar << M.Id << M.Cause << Form << M.Civ << M.Author << M.Subject << M.Holder << M.Document << M.Original;
 		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject;   // 学者献策的星 2.0 落地 B6-14 删
-		Ar << Status << M.HeldSince << M.bInnerRead << M.DecidedBy << Verdict << M.DecidedTurn;
+		Ar << Status << M.HeldSince << M.bInnerRead << Verdict;   // 批的人与回合没人读，第 151 问删
 		Ar << M.Scheme << M.Bundle;   // 存档 175（谋划的献策）
 		Ar << M.Case;   // 存档 195（2.0 落地 C1-2）
 		M.Form = (EMemorialForm)Form;
@@ -226,12 +224,6 @@ struct FMemorialParams
 	float GoalRevengeImpeach = 20.0f;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */
 	float GreetingGraceBelow = 30.0f;
-	/** 他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（第一版落地 L9c-E1 从代码挪来） */
-	float WillDreadWeight = 0.5f;
-	/** 他心里的王：名分的权（第一版落地 L9c-E1 从代码挪来） */
-	float WillLegitimacyWeight = 0.3f;
-	/** 他心里的王：名分以这个为中（第一版落地 L9c-E1 从代码挪来） */
-	float WillLegitimacyMid = 50.0f;
 	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（第一版落地 L9c-E1 从代码挪来） */
 	float DelegateCloseAffection = 40.0f;
 	/** 案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2） */
@@ -289,11 +281,11 @@ namespace XWMemorials
 
 	/** 朱批的检查与执行（指令层调；准的提议由指令层另下，提议过不过得了检查也由指令层判好传进来） */
 	XWCORE_API bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemorialVerdict Verdict, FString* OutWhy = nullptr);
-	/** 准（或驳）了要下的那道令（没有返回 false）：下的人是那一国的王（犹格文明是主角、来源玩家；别国来源规则兜底，L8c5）、`bRescripted`（精力只算批这一本的） */
+	/** 准（或驳）了要下的那道令（没有返回 false）：下的人是那一国的王（犹格文明是主角、来源玩家；别国来源规则兜底，L8c5）、`bRescripted`（准了的提议不占临世的次数） */
 	XWCORE_API bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWCommand& Out);
 	/** bProposalWorks：附带的提议过得了检查（驳得没理才失恩） */
 	XWCORE_API void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle By, bool bProposalWorks);
-	/** 读心声（L3c 不花精力，L5f 再定）：读到不实的发「看穿」 */
+	/** 读心声（犹格的能力，免费）：读到不实的发「看穿」 */
 	XWCORE_API bool ReadInner(FXWWorld& World, int32 Id);
 
 	/** 代批：一组交给一个人（空 = 收回）；能交的人 */
@@ -304,7 +296,7 @@ namespace XWMemorials
 	/** 这一本归哪个代批的人管（没有返回空） */
 	XWCORE_API FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M);
 
-	/** 谋划的献策（2026-11-01 用户定）：一位臣子为这桩谋划递一本献策，带一组敕令（Edicts 每道照常下：花精力、过审、听令）；递成了返回奏章 Id */
+	/** 谋划的献策（2026-11-01 用户定）：一位臣子为这桩谋划递一本献策，带一组敕令（Edicts 每道照常下：过审、听令）；递成了返回奏章 Id */
 	XWCORE_API int32 SubmitSchemeAdvice(FXWWorld& World, int32 Scheme, FPersonHandle Author, const TArray<FXWCommand>& Edicts);
 	/** 这桩谋划还有一本献策没批完 */
 	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);

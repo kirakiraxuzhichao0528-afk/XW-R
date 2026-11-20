@@ -295,7 +295,7 @@ int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
 		//      删神性载量时就已经**零消费方**了 —— ⭐ 现在它重新有意义：
 		//      ⭐⭐ 王庭的**秘藏储物室**就是文明库的那 80 格。
 		// ⚠️ 2026-09-27（ER-6-11c d）：用户定「库先不设置上限」—— 城市库（文明库）暂不限格。
-		//    原公式（基础格 + 王庭储物格）留着不读：`BaseCityStorage + GetCityAppeasementSlots`
+		//    基础格参数已删（冗余审计 S2-E19）；仓库上限以后要做归 Q-068
 		return -1;
 
 	default:

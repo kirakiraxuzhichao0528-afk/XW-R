@@ -34,7 +34,6 @@
   { "Check": "AbilityInner", "Who": "甲恋", "Has": true, "Love": "甲臣" },
   { "Check": "AbilityRevealed", "Who": "乙王", "Is": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPresence", "Tile": [ 30, 15 ], "Expect": "AlreadyPresent" },
-  { "Do": "Cmd", "Who": "主角", "Verb": "SetInnerVoice", "Flag": true, "Expect": "BadVerb" },
   { "Do": "SetFaith", "Who": "乙王", "Civ": 1 },
   { "Do": "SetFaith", "Who": "乙民", "Civ": 1 },
   { "Do": "SetFaith", "Who": "甲恋", "Civ": 1 },

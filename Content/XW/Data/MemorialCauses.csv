@@ -1,4 +1,4 @@
-﻿# 奏章的事由（第一版落地 L3c，2026-10-25 用户定；卡 DevDocs/2-Systems/COURT/玩家事件.md）。一种一行；听哪种世界事件、谁上奏写在代码（EdictActions 之外的 Memorials.cpp），这里写这种奏章的样子
+﻿# 奏章的事由（第一版落地 L3c，2026-10-25 用户定；卡 DevDocs/2-Systems/COURT/呈报.md）。一种一行；听哪种世界事件、谁上奏写在代码（EdictActions 之外的 Memorials.cpp），这里写这种奏章的样子
 # Form：Report 禀报 · Request 请示 · Proposal 献策 · Impeach 弹劾 · Petition 请愿 · Memo 表 · Confession 请罪；Urgent：Yes = 急奏，挡回合（要批或明确留中）；Turns：期限（回合，0 = 没有），到期过期按「驳得没理」算
 # Badness：坏消息有多坏（0 ~ 60，上奏的人瞒意用）；Group：代批时归哪一组；ReadOnly：Yes = 只阅不批（表、禀报、请罪）
 # 措辞模板在文字表 Core.csv 的 Memo.<Id>.Said（必须有）、Memo.<Id>.Said.Concealed（瞒的时候说的）、Memo.<Id>.Inner.<事实状态>（心声）；先只写中文占位（2026-10-24 用户定）

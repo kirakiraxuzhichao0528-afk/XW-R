@@ -27,7 +27,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FCityGrowthParams));
 	Mix(sizeof(FDistrictParams));
 	Mix(sizeof(FUnitActionParams));
-	Mix(sizeof(FReasonTraitParams));
 	Mix(sizeof(FRegimeParams));
 	Mix(sizeof(FTradeParams));
 	Mix(sizeof(FPantheonParams));
@@ -133,8 +132,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PendingBargains);
 	Mark(TEXT("Network"));   // 关系网络（重做落地 1a）—— 102 → 103
 	XWNetwork::SerializeBooks(Ar, Network);
-	Mark(TEXT("NetworkArchive"));   // 旧账单独一段（用户定）
-	XWNetwork::SerializeArchive(Ar, Network);
 	Mark(TEXT("Organizations"));   // 组织表（重做落地 2d：家族）—— 108 → 109
 	XWNetwork::SerializeOrganizations(Ar, Network);
 	Mark(TEXT("Era"));   // 世界时代（重做落地 3a）—— 110 → 111
@@ -159,10 +156,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Morale;
 	Mark(TEXT("Captives"));   // 城破处置（L7b）
 	Ar << Captives;
-	Mark(TEXT("PenetrationLedger"));
-	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 
-	// --- 神性、响动、犹格 ----------------------------------------------------------
+	// --- 神性、犹格 ----------------------------------------------------------
 	Mark(TEXT("YogBarrier"));
 	Ar << YogBarrier;
 	Mark(TEXT("Adam"));
@@ -189,10 +184,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << NextNestTurn;
 	Mark(TEXT("LastCityFoundedTurn"));
 	Ar << LastCityFoundedTurn;
-
-	// --- 上一回合报告 -------------------------------------------------
-	Mark(TEXT("LastCombatReport"));
-	Ar << LastCombatReport;
 
 	// --- 编年史（玩家最后带走的东西）-------------------------------------------------
 	Mark(TEXT("Chronicle"));
@@ -257,9 +248,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 		for (int32 P = 0; P < (int32)EXWRandom::Num; ++P) { RandomStreams[P].Initialize(StreamSeeds[P]); }
 
-		// 回合钩子与地块变更委托不在存档里，要重新挂
+		// 回合钩子不在存档里，要重新挂
 		BindTurnHooks();
-		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 		XWGaze::RefreshBoons(*this);   // 恩赐是缓存，从关系网络重算（神注视 3c-2b）
 		RefreshAttributeBonuses();   // 效果骨架给的四维加值也是缓存（5d-1）
 	}

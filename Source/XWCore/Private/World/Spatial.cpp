@@ -28,18 +28,6 @@ const TCHAR* GetSpatialDistanceId(ESpatialDistance Kind)
 	}
 }
 
-const TCHAR* GetSpatialFalloffId(ESpatialFalloff Falloff)
-{
-	switch (Falloff)
-	{
-	case ESpatialFalloff::None:        return TEXT("None");
-	case ESpatialFalloff::Linear:      return TEXT("Linear");
-	case ESpatialFalloff::Inverse:     return TEXT("Inverse");
-	case ESpatialFalloff::Exponential: return TEXT("Exponential");
-	default:                           return TEXT("Unknown");
-	}
-}
-
 namespace XWSpatial
 {
 
@@ -54,7 +42,7 @@ namespace
 
 	void LoadRanges(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Distance"), TEXT("Radius"), TEXT("Falloff"), TEXT("FalloffParam") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Distance"), TEXT("Radius") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Ranges.csv"), Required, T, OutErrors);
 		TArray<FRangeDef> Out;
@@ -66,10 +54,7 @@ namespace
 			D.Id = FName(*Id);
 			if (Out.ContainsByPredicate([&D](const FRangeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate Id: ") + Id); continue; }
 			if (!XWData::ParseEnumCell(T, Row, TEXT("Distance"), &GetSpatialDistanceId, D.Distance, OutErrors)) { continue; }
-			if (!XWData::ParseEnumCell(T, Row, TEXT("Falloff"), &GetSpatialFalloffId, D.Falloff, OutErrors)) { continue; }
 			if (!XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Radius")), D.Radius, OutErrors)) { continue; }
-			const FString Param = T.Get(Row, T.FindColumn(TEXT("FalloffParam"))).TrimStartAndEnd();
-			if (!Param.IsEmpty() && !XWData::ParseFloat(T, Row, T.FindColumn(TEXT("FalloffParam")), D.FalloffParam, OutErrors)) { continue; }
 			if (D.Radius < 0) { OutErrors.Add(T.Where(Row, TEXT("Radius")) + TEXT(" must be >= 0")); continue; }
 			if (D.Distance == ESpatialDistance::Adjacent && D.Radius > 1) { OutErrors.Add(T.Where(Row, TEXT("Radius")) + TEXT(" Adjacent ranges take radius 0 or 1")); continue; }
 			Out.Add(D);
@@ -178,6 +163,7 @@ namespace
 		return SpatialParseCount(Name.ToString(), Filter, Min, Max) && IsKnownTileFilter(Filter);
 	}
 
+	// 保留：数据表里现在没有条目写 Within / NeighborCount，留作加成条件的词表
 	FXWModifierConditionRegistrar GSpatialWithin(TEXT("Within"), &SpatialCondWithin, ModifierRangeBit(EModifierScope::Tile), true, &SpatialCheckWithin);
 	FXWModifierConditionRegistrar GSpatialNeighbors(TEXT("NeighborCount"), &SpatialCondNeighborCount, ModifierRangeBit(EModifierScope::Tile), true, &SpatialCheckNeighborCount);
 }
@@ -304,37 +290,6 @@ bool GetTilesInRange(const FXWWorld& World, FName RangeId, int32 Center, TArray<
 	return true;
 }
 
-float Falloff(ESpatialFalloff Kind, int32 Distance, int32 Radius, float Param)
-{
-	if (Distance < 0 || Distance > Radius) { return 0.0f; }
-	switch (Kind)
-	{
-	case ESpatialFalloff::None:        return 1.0f;
-	case ESpatialFalloff::Linear:      return 1.0f - (float)Distance / (float)(Radius + 1);
-	case ESpatialFalloff::Inverse:     return Distance <= 0 ? 1.0f : 1.0f / (float)Distance;
-	case ESpatialFalloff::Exponential: return FMath::Pow(Param, (float)Distance);
-	default:                           return 0.0f;
-	}
-}
-
-float Falloff(const FRangeDef& Range, int32 Distance)
-{
-	return Falloff(Range.Falloff, Distance, Range.Radius, Range.FalloffParam);
-}
-
-float SumInfluence(const FXWWorld& World, FName RangeId, int32 Center, const TArray<FSpatialSource>& Sources)
-{
-	const FRangeDef* R = FindRange(RangeId);
-	if (!R) { return 0.0f; }
-	float Sum = 0.0f;
-	for (const FSpatialSource& S : Sources)
-	{
-		const int32 D = GetDistance(World, Center, S.Tile, R->Distance, R->Radius);
-		if (D != INDEX_NONE && D <= R->Radius) { Sum += S.Value * Falloff(*R, D); }
-	}
-	return Sum;
-}
-
 bool IsKnownTileFilter(const FString& Filter)
 {
 	if (Filter == TEXT("City") || Filter == TEXT("Capital") || Filter == TEXT("Water") || Filter == TEXT("Landmark")) { return true; }
@@ -354,7 +309,7 @@ bool MatchesTileFilter(const FXWWorld& World, int32 Tile, const FString& Filter)
 	if (Filter == TEXT("City")) { return City && City->CenterTile == Tile; }
 	if (Filter == TEXT("Capital")) { return City && City->CenterTile == Tile && World.GetCities().GetCapitalOf(City->Civilization) == Owner; }
 	if (Filter == TEXT("Water")) { return T.IsWater(); }
-	if (Filter == TEXT("Landmark")) { return T.Landmark.IsValid(); }   // 神迹（方略 · 循着神迹朝圣，5h）
+	if (Filter == TEXT("Landmark")) { return T.Landmark.IsValid(); }   // 有神迹的格（5h）
 	FString Kind, Name;
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { return Name == GetTerrainId(T.Terrain); }

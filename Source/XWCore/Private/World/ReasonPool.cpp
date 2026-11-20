@@ -70,9 +70,7 @@ void FReasonPool::MoveIntoField(float& Field, double Amount)
 	Available += Exact - static_cast<double>(Field);   // 舍入差额 ≥ 0，退回池子
 }
 
-float FReasonPool::AuditConservation(const FEntityRegistry& Entities,
-	const FCityRegistry* Cities, const FGodRegistry* Gods,
-	const FItemRegistry* Items) const
+float FReasonPool::AuditConservation(const FEntityRegistry& Entities, const FGodRegistry* Gods, const FItemRegistry* Items) const
 {
 	double Held = 0.0;
 
@@ -151,28 +149,6 @@ float DrawCapacityFromPool(FPerson& Person, FReasonPool& Pool)
 	//      ⚠️⚠️ 守恒当场变红，而且红的方向看着像"池子凭空少了"。
 	Person.ReasonCapacity = Pool.Withdraw(Person.ReasonCapacity);
 	return Person.ReasonCapacity;
-}
-
-// 🗑️ 待删（2026-09-19 重构）—— 见头文件
-void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
-	const FReasonTraitParams& Params)
-{
-	// 偏斜采样：取 [0,1) 后做幂，指数 >1 会把结果压向 0，
-	// 于是低天赋的人更多、高理性者稀缺。
-	// 稀缺是必须的 —— 否则"谁值得培养"就不成其为决策。
-	const float Roll = FMath::Pow(Stream.FRand(), FMath::Max(0.01f, Params.CapacitySkew));
-
-	Person.ReasonCapacity =
-		FMath::Lerp(Params.MinCapacity, Params.MaxCapacity, Roll);
-
-	const float RecoveryRatio = Stream.FRandRange(
-		Params.MinRecoveryRatio, Params.MaxRecoveryRatio);
-	Person.ReasonRecoveryRate = Person.ReasonCapacity * RecoveryRatio;
-
-	// ⚠️ 这里只写天赋，**不动 CurrentReason** ——
-	//    理性必须从全局池里取，不能凭空生成，否则守恒立刻就破了。
-	Person.CurrentReason = 0.0f;
-	Person.BoundReason = 0.0f;
 }
 
 void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason, float ToGodShare)

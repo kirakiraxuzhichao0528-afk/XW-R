@@ -16,13 +16,13 @@ struct FCity;
  *
  * 【城主是真人】每座城一个，会死、会被俘，占人口。
  *
- * 【什么时候有城主】**没有政体时没有**。建城的人记在 `FCity::Founder`，
- *    研出律令、有了政体之后：开国者还活着就由他当城主，否则按政体的继承规则选。
+ * 【什么时候有城主】建城的人（记在 `FCity::Founder`）当场就是城主；空缺时开国者还活着先由他当，
+ *    否则按职位模块登记的挑法（没登记按体制表那一行的继承规则）选。
  *
  * 【君主】坐镇首都：首都城主就是君主，记在关系网络的职守「君主」（人 → 文明）；
  *    首都城主换人、首都换城时由这里同步（`SyncMonarch`），读君主走 `GetMonarch`。
  *
- * 【政体给什么】一座城的政体加成看当城主那人的职位（职位表 `Effects`，5f 起由 `World/Offices` 交给效果骨架）。
+ * 【体制】各国固定用体制表那一行（2.0 落地 D2-7），只给继承规则，没有加成。
  * ============================================================================
  */
 
@@ -48,15 +48,15 @@ namespace XWGovernor
 	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
 
 
-	/** 挑城主的办法（5g）：职位模块登记，按政体的产生方式挑（可以顺手任命职位、把人迁进这座城）；没登记就用 `PickSuccessor` */
+	/** 挑城主的办法（5g）：职位模块登记（可以顺手任命职位、把人迁进这座城）；没登记就用 `PickSuccessor` */
 	using FGovernorPicker = FPersonHandle (*)(FXWWorld& World, FCityHandle City);
 	XWCORE_API void SetGovernorPicker(FGovernorPicker Picker);
 
-	/** 按当前政体的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
+	/** 按体制表那一行的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
 	XWCORE_API FPersonHandle PickSuccessor(FCityHandle City, const FXWWorld& World);
 
 	/**
-	 * 每回合补城主。⚠️ 没有政体的文明跳过（律令之前没有城主）。
+	 * 每回合补城主。
 	 * 空缺的城：开国者（`FCity::Founder`）还活着就先由他当，然后清掉这个标记；否则按继承规则。
 	 * @return 这一回合补上了几座城
 	 */

@@ -7,7 +7,6 @@ CityFounding,WorkRadius,3,工作范围的环数。3 环 = 37 格（含中心）
 CityFounding,BaseHousing,12,城市中心自带的住房（L9c-M3 由 5 改：用户定单城二三十人、首都约 30）
 CityFounding,FreshWaterHousingBonus,6,临淡水（河流/湖泊）的额外住房（L9c-M3 由 3 改） —— 早期建城选址的头号考量
 CityFounding,CoastalHousingBonus,4,临海的额外住房（L9c-M3 由 1 改）
-CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
 District,PurchaseGoldPerProduction,4,买东西：剩余生产力 × 这个数 = 金币价（civilopedia：建造者 50 → 200、神社 70 → 280、寺庙 120 → 480）
 District,ImprovementGold,50,派人修改良（新修或修复被毁的）开工时付的金币，一个价（2.0 落地 B5：三档并一个价，原 40 · 60 · 90；占位）
@@ -22,10 +21,7 @@ Movement,MarshCost,2,沼泽的通行消耗
 Movement,RiverCrossingExtraCost,2,渡河的额外消耗（2026-09-11 定，文明6 真值）
 Movement,RoadCostByEra,1 | 1 | 0.75 | 0.5,有路的格子的通行消耗（覆盖地形），按世界时代：远古土路 · 古典石路 · 蒸汽碎石路 · 众神神工之路；时代一到全世界的路一起升（内容审核第 9 批，用户 11-12 定；占位）
 Movement,RoadBridgeCostByEra,-1 | 3 | 2.25 | 1.5,两头都有路的过河总消耗（桥），按世界时代；-1 = 没有桥（远古土路），照没路过河（占位）
-Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一项的年数，就在年头让位给储君（5g 用户定）
-Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
-Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选一次（可以连任；5i 用户定）；主角的文明改成信任投票（第一版落地 L3d-1）
-Regime,ConfidenceLegitimacy,10,主角的文明信任投票没过：名分 −（不换人，L3d-1 用户定问题 2 甲）
+Regime,AbdicateAge,60,禅让（王位按禅让接的国）：王到这个岁数就在年头把王位传给最信任的成年人；主角不让（5g 用户定）
 Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯王死时长子之外的成年子女各分一座城另立诸侯国，分到的人与长子对王感恩 +
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
 Regime,KingGradeLine,3,官职（2.0 落地 B7）：位阶 ≤ 这个（第三位阶以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
@@ -160,8 +156,6 @@ Trade,GoldPerTurn,21.6,商人停留期间每回合给起点城的金币（L9c �
 Trade,FaithPerTurn,4,商人停留期间每回合给起点城的信仰（2.0 落地 B0：一回合一年，原 1，×4）
 Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —— 照文明6，国际更赚
 Trade,MaxTravelTurns,10,走了这么多回合还没到就放弃 —— 与派工人同一个坑（2.0 落地 B0：一回合一年，原 40，÷4）
-Trade,PenetrationPerTurn,6,信仰渗透每回合削多少对方城市的忠诚度（2.0 落地 B0：一回合一年，原 1.5，×4）
-Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
 Trade,MerchantShare,0.4,商路给起点城的金币，这么多分给跑这条路的人（L9c 交易第二轮，用户定 5 丙；模型算 400 回合约 1.1 万）（G10：0.2 → 0.4）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
@@ -376,7 +370,6 @@ Authority,GraceRespect,0.4,威望：恩 = 尊敬、好感、感恩按这三个�
 Authority,GraceAffection,0.3,威望：恩里好感的权重
 Authority,GraceGratitude,0.3,威望：恩里感恩的权重
 Authority,DreadContempt,0.5,威望：威 = 畏惧 − 轻蔑 × 它
-Authority,LegitimacyOraclePerTier,4,（2.0 落地 B7-9 起名分现算：加减名分就是加减本国每个人对王的尊敬）名分：主线神谕办成每一档 +、到期没办每一档 −（第一版落地 L5b）
 Authority,LegitimacyOmen,3,名分：凶兆（神罚 = 神谕反噬）−（L5b）
 Authority,LegitimacyDeceitExposed,5,名分：欺瞒神谕败露 −（L5b）
 Authority,WillDread,0.5,听令与过审的意愿（第一版落地 L3d-4，用户定问题 4 乙）：恩 + 这个 × 威 − 恨 + WillLegitimacy ×（名分 − 50）+ WillLoyalty ×（对王忠诚 − WillLoyaltyBase）+ WillFaith ×（对本国主神信仰 − WillFaithBase）+ 把柄 − 人情；听令时正的部分再乘性格「顺从」、减危险度
@@ -470,9 +463,6 @@ Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的�
 Memorials,GoalRevengeImpeach,20,个人目标「复仇」对着那个同僚（第一版落地 L8c6-7）：弹劾他的线降这么多
 Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多（或握着他的把柄）年头递弹劾
 Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
-Memorials,WillDreadWeight,0.5,他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（L9c-E1 从代码挪来，数不变）
-Memorials,WillLegitimacyWeight,0.3,他心里的王：名分的权（L9c-E1 从代码挪来，数不变）
-Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 从代码挪来，数不变）
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
 Memorials,CaseMergeCourts,1,案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2；草稿写在 Case 段，并进奏章段）
 Memorials,CaseIgnoreGraceDown,5,案：临世结束没理的求情，递的人对王感恩 −（2.0 落地 C1-5；占位）

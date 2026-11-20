@@ -79,7 +79,7 @@ enum class ECommandVerb : uint8
 	CityAttack,      // 城出手：Tile · Tiles
 	Raze,            // 摧毁刚占下的城
 	Liberate,        // 解放刚占下的城：还给建城的文明（只有犹格文明能用，玩家介入 A-1）
-	OpenTradeRoute,  // 开商路：TargetCity · bFlag（要不要渗透）
+	OpenTradeRoute,  // 开商路：TargetCity
 
 	// --- 文明 ---
 	SetResearch,     // 选研究：Id（星；只能是这片星河这一手里的，L2a-4）
@@ -120,7 +120,6 @@ enum class ECommandVerb : uint8
 	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
 	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
 	ExploreChoose,   // 探索这一章选哪一项：Amount（探索点 Id）· Id（选择；Withdraw = 撤回）（文明的指令；主角在队里亲自选、关键处朱批照办，第一版落地 L5d）
-	SetInnerVoice,   // 保留：C3 界面重做时删。2.0 落地 B1-6 起心声并进无所不知、万子同感，这条指令一律 BadVerb
 	YogPanel,        // 万子同感（亚当在囚时借给主角）：Target（这一年他的面板全开、看得到心声，不受情报层限制）（只有主角下；2.0 落地 B1-7）
 	YogPresence,     // 无所不知：Tile（有本国臣子的那一格；这一年那一片全开视野，那里的人面板、心声全开）（权能；2.0 落地 B1-6）
 	YogFate,         // 血脉牵引（亚当在囚时借给主角）：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（2.0 落地 B1-7）

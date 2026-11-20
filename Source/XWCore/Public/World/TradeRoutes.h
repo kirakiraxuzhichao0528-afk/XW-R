@@ -18,9 +18,8 @@ class FXWWorld;
  *   因为「每个单位都是独立的人」，派出商人 = 从二十来人的城里
  *   **抽走一个具体的人**。他有名字，走很远，在别人城里待很久。
  *
- *   于是商队天然同时是四样东西：
+ *   于是商队天然同时是三样东西：
  *
- *       信仰渗透的管道   打击对方的忠诚度（M5.4）
  *       情报来源         ⭐ 他看到的东西直接进我方的认知快照
  *       煽动的载体       对应八条压力源里的「非凡单位煽动」
  *       ⚠️ 人质          他在别人地盘上，随时可能死
@@ -34,15 +33,6 @@ class FXWWorld;
  * 【⭐ 道路是贸易的副产品】（L3-1）
  *   商人走过的格子留下道路，不是单独去修的。
  *
- * 【⭐⭐ 信仰渗透是主动选的】（2026-09-01 用户修订，推翻了"自动发生"）
- *
- *   ⚠️ 这个改动比看起来大 —— 它把商队从"一条会顺带传教的产出线"
- *      变成了**一个要下决心去用的介入手段**：
- *      派谁去、什么时候动手、动手之后他还回不回得来，每一条都是选择。
- *
- *   ⚠️ 而玩家表达这个选择的方式仍然是**权重**（架构原则 7）——
- *      玩家调高「渗透倾向」，具体哪一趟动手由 AI 定。
- *      与 M4.5 的政策卡同一套。
  * ============================================================================
  */
 
@@ -50,7 +40,7 @@ class FXWWorld;
 enum class ETradeLegState : uint8
 {
 	Outbound = 0,   // 往目的城走
-	Staying,        // ⭐ 在目的城停留（产出、情报、渗透都在这个阶段）
+	Staying,        // ⭐ 在目的城停留（产出、情报都在这个阶段）
 	Returning,      // 往回走
 
 	Num
@@ -96,13 +86,6 @@ struct FTradeRoute
 	/** ⚠️ 这一段走了几回合了 —— 走不到时要放弃 */
 	int32 TurnsTraveling = 0;
 
-	/**
-	 * ⭐⭐ 这一趟要不要做信仰渗透（2026-09-01 用户定：主动选）。
-	 *
-	 * ⚠️ 不是自动发生的副作用，是**出发前就定下的决心**。
-	 */
-	bool bPenetrate = false;
-
 	/** ⭐ 累计给起点城带回了多少产出 —— 面板与调试用 */
 	FYields TotalYielded;
 
@@ -118,7 +101,6 @@ struct FTradeRoute
 
 		Ar << Route.TurnsStayed;
 		Ar << Route.TurnsTraveling;
-		Ar << Route.bPenetrate;
 		Ar << Route.TotalYielded;
 		return Ar;
 	}
@@ -152,20 +134,8 @@ struct FTradeParams
 	/** ⚠️ 走了这么多回合还没到就放弃 —— 与派工人同一个坑 */
 	int32 MaxTravelTurns;
 
-	/**
-	 * ⭐⭐ 信仰渗透每回合削多少对方城市的忠诚度。
-	 * ⏳ 忠诚度系统在 M5.4 —— 现在只**记账**，等它上线再真的扣。
-	 */
-	float PenetrationPerTurn;
-
 	/** 商路给起点城的金币，这么多分给跑这条路的人（个人持有；L9c 交易第二轮，用户定 5，骑砍 2 的商队） */
 	float MerchantShare = 0.2f;
-
-	/**
-	 * ⭐ AI 有多大倾向去做渗透（0~1）。
-	 * ⚠️ 玩家能改的就是这个数（架构原则 7）—— **不是**"这一趟给我渗透"。
-	 */
-	float PenetrationTendency;
 };
 
 
@@ -177,14 +147,12 @@ namespace XWTrade
 
 	/**
 	 * ⭐ 开一条路线：从起点城抽一个人出来当商人。
-	 *
-	 * @param bPenetrate ⭐ 这一趟要不要渗透（用户定：主动选，不是自动）
 	 */
 	XWCORE_API ETradeResult Establish(FCityHandle From, FCityHandle To,
-		bool bPenetrate, FXWWorld& World);
+		FXWWorld& World);
 
 	/**
-	 * ⭐⭐ 每回合推进所有路线：走路、停留产出、踩出道路、渗透、回家。
+	 * ⭐⭐ 每回合推进所有路线：走路、停留产出、踩出道路、回家。
 	 * @return 这一回合有几条路线在产出
 	 */
 	XWCORE_API int32 TickTradeRoutes(FXWWorld& World);

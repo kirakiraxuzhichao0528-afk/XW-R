@@ -166,7 +166,13 @@ enum class EBattleEvent : uint8
 };
 
 XWCORE_API const TCHAR* GetBattleEventName(EBattleEvent Event);
-XWCORE_API const TCHAR* GetBattleEventId(EBattleEvent Event);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetBattleEventId(EBattleEvent Event);
+/**
+ * 这个事件战斗里真的派发吗。Setup、PrepareRound、AttackDeclared、TargetSelected、UnitBecameWounded、ActorTurnEnd、BattleEnd
+ * 没有派发处：监听它们的触发器永远不会触发，所以术式表读表时拦下（枚举值留着：效果实例的 Trigger 按 uint8 进存档，删值会错位）。
+ * 以后给这几个节点接上 `Dispatch`，把它从这里拿掉
+ */
+XWCORE_API bool IsBattleEventDispatched(EBattleEvent Event);   // 英文 Id（日语版 T-1a）
 
 
 // ---------------------------------------------------------------------------
@@ -456,59 +462,6 @@ struct FEffectInstance
 };
 
 
-// ---------------------------------------------------------------------------
-// ⭐⭐ 控制 = **行动权限**，不是「跳过这个人」
-// ---------------------------------------------------------------------------
-/**
- * ⚠️⚠️ 怯战禁普攻会**间接**掐掉追击，⭐ 但**不能**实现成「禁用他的追击术式」。
- *
- * ⭐ 正确的依赖是：
- * ```
- * 普攻没发生 → 不产生 `BasicAttackCompleted` → 依赖它的追击没有触发机会
- * ```
- *
- * ⚠️ 即便某人不能行动，他**已经建立**的指挥 / 被动 / 持续效果**照旧生效** ——
- *    ⭐ 「混乱」删掉的是行动，不是他之前留下的东西。
- */
-struct FActionRights
-{
-	bool bCanBasicAttack = true;
-	bool bCanCastActive = true;
-	bool bCanCompletePrepared = true;
-	bool bCanCounterattack = true;
-	bool bCanReceiveHealing = true;
-
-	/** ⚠️ 暴走 / 挑衅会关掉它 —— ⭐ 他还能打，只是**不能自己挑**打谁 */
-	bool bCanChooseOwnTarget = true;
-};
-
-
-// ---------------------------------------------------------------------------
-// ⭐⭐ 目标干预：三个目标要分开记
-// ---------------------------------------------------------------------------
-/**
- * ⚠️⚠️ 「**原目标**受到攻击时」与「**实际承伤者**受到伤害时」
- *    是两个不同的触发条件 —— ⭐ 只记一个的话它们会被错误地混为一谈。
- *
- * ```
- * OriginalTarget   ⭐ 攻击者本来要打谁
- * SelectedTarget   ⭐ 经过挑衅 / 暴走等**改选**之后打谁
- * DamageReceiver   ⭐⭐ 经过**援护**重定向之后，伤害实际落在谁身上
- * ```
- */
-struct FDamageRouting
-{
-	FPersonHandle OriginalTarget;
-	FPersonHandle SelectedTarget;
-	FPersonHandle DamageReceiver;
-
-	/** ⭐ 没有任何干预时三者相同 */
-	static FDamageRouting Direct(FPersonHandle Target)
-	{
-		return FDamageRouting{ Target, Target, Target };
-	}
-};
-
 /**
  * ⚠️ 伤害为 0 可能来自**好几种**原因 —— ⭐ 后续触发条件要分得清。
  */
@@ -551,12 +504,6 @@ public:
 
 	/** ⭐ 按过滤器移除 —— ⚠️ 与**免疫**是两回事（移除不阻止之后再被施加） */
 	int32 Remove(TFunctionRef<bool(const FEffectInstance&)> Filter);
-
-	/** ⭐ 这个人身上现在有哪些效果（⚠️ 按施加顺序，确定性） */
-	void GetEffectsOn(FPersonHandle Person, TArray<const FEffectInstance*>& Out) const;
-
-	/** ⭐⭐ 这个人现在**能做什么** —— 由所有 `ActionRestriction` 效果汇总 */
-	FActionRights GetRights(FPersonHandle Person) const;
 
 	/** ⭐ 他免疫这些标签里的任何一个吗 */
 	bool IsImmuneTo(FPersonHandle Person, const TArray<FName>& Tags) const;

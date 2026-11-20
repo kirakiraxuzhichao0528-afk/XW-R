@@ -61,7 +61,6 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::EdictIssued:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictIssued"));
 	case EWorldEventKind::EdictDone:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictDone"));
 	case EWorldEventKind::EdictDistorted:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictDistorted"));
-	case EWorldEventKind::EdictRejected:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictRejected"));
 	case EWorldEventKind::EdictForced:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictForced"));
 	case EWorldEventKind::EdictExposed:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictExposed"));
 	case EWorldEventKind::SchemeEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.SchemeEnded"));
@@ -171,7 +170,6 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::EdictIssued: return TEXT("EdictIssued");
 	case EWorldEventKind::EdictDone: return TEXT("EdictDone");
 	case EWorldEventKind::EdictDistorted: return TEXT("EdictDistorted");
-	case EWorldEventKind::EdictRejected: return TEXT("EdictRejected");
 	case EWorldEventKind::EdictForced: return TEXT("EdictForced");
 	case EWorldEventKind::EdictExposed: return TEXT("EdictExposed");
 	case EWorldEventKind::SchemeEnded: return TEXT("SchemeEnded");

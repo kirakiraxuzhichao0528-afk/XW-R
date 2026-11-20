@@ -457,7 +457,7 @@ namespace
 		}
 		{
 			FField F; F.Name = TEXT("OracleFulfilled"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
-			F.Note = TEXT("OracleFulfilled.<template Id> = how many times Yog's civilization fulfilled that oracle (chronicle)");
+			F.Note = TEXT("OracleFulfilled.<arcana Id> = how many oracle cards of that arcana Yog's civilization fulfilled (chronicle)");
 			F.Get = [](const FXWWorld& W, const FPerson*, const FString& Param, FValue& V)
 			{
 				const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(W);

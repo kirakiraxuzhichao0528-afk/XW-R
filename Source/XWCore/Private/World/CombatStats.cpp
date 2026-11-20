@@ -88,8 +88,7 @@ float GetTroopBandCoefficient(float Troops, const FCombatParams& Params)
 }
 
 float ComputeAttackDamage(const FCombatStats& Attacker, const FCombatStats& Defender,
-	const FCombatParams& Params, float BaseDamageRoll, float DamageRate,
-	float DefenderMultiplier)
+	const FCombatParams& Params, float BaseDamageRoll, float DamageRate)
 {
 	// ⚠️ 没力量就打不出伤害 —— ⭐ 两个乘区都以它为因子
 	if (Attacker.Attack <= 0.0f || DamageRate <= 0.0f) { return 0.0f; }
@@ -128,10 +127,9 @@ float ComputeAttackDamage(const FCombatStats& Attacker, const FCombatStats& Defe
 	//      ⚠️ 掉血 → 输出跟着掉 → 劣势会**滚雪球**。
 	const float BandCoef = GetTroopBandCoefficient(Attacker.Troops, Params);
 
-	// ⭐ 城防加值乘在**守方的防**上（L5-2：保留城市类修正）
+	// 城防减伤不在这里：挨打的人在城里时，`CombatAction.cpp` 另按 `XWCityDefense::GetWallReduction` 乘
 	const float Defense = FMath::Max(0.0f,
-		Defender.Defense * Params.DefenseCoefficient
-		* FMath::Max(0.0f, DefenderMultiplier));
+		Defender.Defense * Params.DefenseCoefficient);
 
 	// ⚠️ 比值型减伤：⭐ **永远到不了 0** —— 接住 L5-2「不做硬免疫」
 	const float DefenseFactor = 1.0f / (1.0f + Defense);

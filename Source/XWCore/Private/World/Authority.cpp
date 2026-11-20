@@ -30,20 +30,6 @@ namespace
 	struct FLegitCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FCivilizationHandle, float> Values; };
 	FLegitCache& LegitCache() { static FLegitCache C; return C; }
 
-	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
-	{
-		if (Event.Kind != EWorldEventKind::Chronicle) { return; }
-		const FAuthorityParams& Pa = Params();
-		switch ((EChronicleKind)Event.ChronicleKind)
-		{
-		case EChronicleKind::OracleFulfilled: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleFulfilled")); } break;   // Count = 档位（主线；支线 0）
-		case EChronicleKind::OracleExpired: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, -Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleExpired")); } break;   // 违背神谕
-		default: break;
-		}
-	}
-
-	FXWEventListenerRegistrar GListen(&OnEvent, nullptr);
-
 	/** 本国活着的人（王除外，注册表序） */
 	void CivPeople(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Except, TArray<FPersonHandle>& Out)
 	{
@@ -58,11 +44,6 @@ namespace
 
 }
 
-
-void TickTurn(FXWWorld& World)
-{
-	// 名分不再有即位初值（2.0 落地 B7-9）：现算，见 GetLegitimacy
-}
 
 // --- 威望与名分 ---------------------------------------------------------------
 

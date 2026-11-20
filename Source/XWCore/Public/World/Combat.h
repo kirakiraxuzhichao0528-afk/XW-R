@@ -16,7 +16,7 @@ struct FCombatParams;
 
 /**
  * ============================================================================
- * ⭐⭐ 战斗演算器 + 重伤 + 失控者无差别攻击（L5-2，M7.3）
+ * ⭐⭐ 战斗演算器 + 重伤（L5-2，M7.3）
  * ============================================================================
  *
  * 【⏳⏳ 演算规则是**占位**的】（2026-09-06 用户定）
@@ -77,38 +77,6 @@ struct FCombatParams;
 // ⚠️ 2026-09-27（ER-6-11d d1-d）：`FCombatBlow` / `FBattleResult`（旧 3v3 一场仗的战报）随旧演算器退役删除。
 
 
-/** ⭐ 这一回合打了些什么 —— ⚠️ 观测层用，不参与判定 */
-struct FCombatTurnReport
-{
-	int32 BattleCount = 0;
-	int32 RampageCount = 0;
-
-	/** ⭐⭐ **谁家出了暴走的失控者**（M8.3 修正）—— ⚠️ 同上，全局计数会串台 */
-	TSet<FCivilizationHandle> RampageCivs;
-
-	/** ⭐⭐ 这一回合有多少人**倒下** */
-	int32 DownedCount = 0;
-
-	/** ⭐⭐ 这一回合有多少人**被处决**（⚠️ 那才是死） */
-	int32 ExecutedCount = 0;
-
-	/** ⭐ 这一回合有多少人**站了起来** */
-	int32 RecoveredCount = 0;
-
-	void Reset() { *this = FCombatTurnReport(); }
-
-	/** MF.7 存档：AI 战略层（同回合里先于战斗结算）读的是上一回合这份报告，所以要进存档 */
-	friend FArchive& operator<<(FArchive& Ar, FCombatTurnReport& R)
-	{
-		Ar << R.BattleCount << R.RampageCount;
-		XWArchive::SerializeSorted(Ar, R.RampageCivs);
-		Ar << R.DownedCount
-		   << R.ExecutedCount << R.RecoveredCount;
-		return Ar;
-	}
-};
-
-
 /** 一次攻击的结果（ER-6-11d d1） */
 enum class EAttackResult : uint8
 {
@@ -124,7 +92,7 @@ enum class EAttackResult : uint8
 	NotYourTurn,       // 交战中，出手队列还没轮到他（d2-a）
 	NothingToDo,       // 没给普攻目标，也没有能放的主动术式（d2-d）
 	CityDefenseEmpty,  // 打市中心格，但这座城的城防已经打空了（占城见 d3-d）
-	CityCannotShoot,   // 城出手：没城墙、没出手守军、本回合打过了，或动手的不是出手守军（d3-b）
+	CityCannotShoot,   // 城出手：没城防减伤、没出手守军、本回合打过了，或动手的不是出手守军（d3-b）
 
 	Num
 };
@@ -163,12 +131,12 @@ namespace XWCombat
 	 * ⭐ 把 `CurrentHealth` 补齐 —— ⚠️ **0 视为"还没初始化"**。
 	 *
 	 * ⭐ 这样老存档不用迁移；⚠️ 而且 `MaxHealth` 是派生的（会随序列、
-	 *    失控、神话形态变），所以每次都要顺手夹一下上限。
+	 *    神话形态变），所以每次都要顺手夹一下上限。
 	 */
 	XWCORE_API void EnsureHealth(FPerson& Person, const FCombatParams& Params);
 
 	/**
-	 * 在世界里的数值：先照 `XWCombatStats::GetStatsFor`，人的血量上限再乘效果「神性上限」`DivinityCapPct`（第一版落地 L7c；原来的写方瘟疫 2026-11-08 删，现在没人写，读法留着），
+	 * 在世界里的数值：先照 `XWCombatStats::GetStatsFor`，人的血量上限再乘效果「神性上限」`DivinityCapPct`（第一版落地 L7c；来源是角色词条，如天使血脉、天生凝聚），
 	 * 兵力跟着夹到新上限。回血、征兵、交手都读这一个
 	 */
 	XWCORE_API FCombatStats GetStatsIn(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);
@@ -347,13 +315,6 @@ namespace XWCombat
 	/** 一轮伤害结算完：打空的怪物先死 */
 	XWCORE_API void ResolveMonsterDeaths(FXWWorld& World);
 
-	/**
-	 * 倒下到期不死的豁免（解耦 J8）：倒下满 `DownedDeathTurns` 回合的人照常死去，但有登记方说「这个人不死」就跳过
-	 * （献祭登记「正被献祭的祭品」）。有一个说是就算；战斗不回头调献祭
-	 */
-	using FDownedDeathExemption = bool (*)(const FXWWorld& World, FPersonHandle Person);
-	XWCORE_API void AddDownedDeathExemption(FDownedDeathExemption Exemption);
-
 	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct` + 效果 `EngagedRecovery`；用户 2026-10-26 定按比例） */
 	XWCORE_API float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle City);
 
@@ -385,10 +346,6 @@ namespace XWCombat
 	/**
 	 * 救助：同一格的**同一边**把他送回最近的城，当场站起来（神性至少 1），之后按城里的恢复规则回血。
 	 * 目标城：他自己文明离这一格最近的城；没文明的人送到他信的那位神的文明最近的城并入籍，那位神没文明就救不了。
-	 *
-	 * 失控者（d1-g）：谁都能救，送到**救助者**文明最近的城并入籍、解除失控；
-	 * 要扣救助者首都库的安抚物 —— 对方当前序列晋升消耗的一半（向上取整，`SequencePromotion.csv`），
-	 * 品级够格就行，先扣最低的。
 	 */
 	XWCORE_API EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen,
 		FCityHandle* OutCity = nullptr);
@@ -415,7 +372,7 @@ namespace XWCombat
 	// ⚠️⚠️ **没有任何东西会发起野战** —— ⭐ 演算器在野外一次都不会跑，
 	//    ⚠️ 打不打得起来完全取决于新 AI。🔗 旧 H-53。
 
-	/** ⭐⭐ 这一回合的战斗总结算 —— ⚠️ 顺序：自愈 → 开战 → 失控者暴走 */
+	/** ⭐⭐ 这一回合的战斗总结算 —— 顺序：自愈 → 怪物休整 → 神迹回血 → 交战中伤兵池衰减 → 倒下满回合数的死去 */
 	XWCORE_API void TickCombat(FXWWorld& World);
 }
 
@@ -423,10 +380,4 @@ namespace XWCombat
 struct XWCORE_API FXWCombatMonsterHooksRegistrar
 {
 	explicit FXWCombatMonsterHooksRegistrar(const XWCombat::FCombatMonsterHooks& Hooks) { XWCombat::SetMonsterHooks(Hooks); }
-};
-
-/** 在 .cpp 里用：`static FXWDownedDeathExemptionRegistrar GExempt(&IsVictim);` */
-struct XWCORE_API FXWDownedDeathExemptionRegistrar
-{
-	explicit FXWDownedDeathExemptionRegistrar(XWCombat::FDownedDeathExemption Exemption) { XWCombat::AddDownedDeathExemption(Exemption); }
 };

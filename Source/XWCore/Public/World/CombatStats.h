@@ -12,8 +12,8 @@
  *
  * 【这个文件现在收什么】
  *
- *   **战斗规则的可调参数** —— 伤害公式、城防加值、队伍上限、回合数、
- *   伤兵与回城恢复、失控与神话形态的乘数。
+ *   **战斗规则的可调参数** —— 伤害公式、城防、队伍上限、回合数、
+ *   伤兵与回城恢复、神话形态的乘数。
  *
  *   它**不再收序列的属性**：名额、神性阶梯、维护费、响动
  *   已经搬到 `Entity/SequenceTable.h`（阶段 6 解 旧 H-10）。
@@ -40,7 +40,7 @@
  *   - 「序列碾压不写成规则，让它从属性差里长出来」（L5-2）
  *     —— 现在由**四维差**承担，而四维靠途径加值拉开（阶段 7）。
  *   - 「取消地形类修正，保留城市类修正」（L5-2）
- *     —— 城墙加值还在，地形修正一个都没有。
+ *     —— 城防减伤还在（`XWCityDefense::GetWallReduction`，星给），地形修正一个都没有。
  * ============================================================================
  */
 
@@ -53,8 +53,7 @@
  *    ⭐ 等 `FAttributes::AddBonus` 那条链接上，高序列的四维自然涨上去，
  *       这条自己就正过来了。
  *
- * ⭐ 字段名保留 `Attack` / `Defense` —— ⚠️ 城防那边有**合成面板**
- *    （城墙当靶子）在直接填这两个字段，改名会把它们打散。
+ * ⭐ 字段名保留 `Attack` / `Defense`：现在分别就是力量、耐力（见下）。
  */
 struct FCombatStats
 {
@@ -292,7 +291,7 @@ struct FCombatParams
 	/** 神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；自带术式表的 Duration 更短的照表 */
 	int32 DomainMaxRounds;
 
-	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（ER-6-11d d3-a，占位） */
+	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城防减伤（ER-6-11d d3-a，占位） */
 	float SiegeIgnorePercent;
 
 	/** 城在交战期间，城里的人每回合各回自己上限的这么多百分点（伤兵池 + 征兵；用户 2026-10-26 定按比例，原来全城合计最多 20） */
@@ -473,12 +472,10 @@ namespace XWCombatStats
 	 *
 	 * @param BaseDamageRoll   ⭐ 0.30~0.39 的那一掷 —— ⚠️ 用 `RollBaseDamage` 取
 	 * @param DamageRate       ⭐ 伤害率，普攻 = 1.0；⏳ 术式带自己的（阶段 7）
-	 * @param DefenderMultiplier ⭐ 城墙给守方的防御加值
 	 */
 	XWCORE_API float ComputeAttackDamage(const FCombatStats& Attacker,
 		const FCombatStats& Defender, const FCombatParams& Params,
-		float BaseDamageRoll, float DamageRate = 1.0f,
-		float DefenderMultiplier = 1.0f);
+		float BaseDamageRoll, float DamageRate = 1.0f);
 
 	/**
 	 * ⭐⭐⭐ 「受 X 属性影响」的缩放（旧 H-61，2026-09-20）。

@@ -1,9 +1,6 @@
-﻿# 体制表（重做落地第 5 步 5b，2026-10-21）：现在只有政体（5e 拆了宗教体制，宗教改成教会与教派，见教会卡），规则见政体卡。Kind 填 Polity；Era 填时代 Id；Line 是脉（政体：Abdication 禅让脉 / Elders 长老脉）；Entry = Yes 是这一脉在这个时代的入口（换到另一脉要先换成入口，满冷却才能换成那一脉的别的）；Organization 是采用时建的组织种类（空 = 不另立，用家族）；Succession 只给政体填（城主空缺时谁接）
-# 解锁：解锁它的星点亮了才能选（ProgressTree.json 的 Regime 解锁，第一版落地 L2a）；Era 不再是门槛，只用来分脉的入口、规则兜底挑更晚的政体
-# Effects：整体效果，效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），给本国的格、城、文明、人，换体制冷却里不给（5d-1）。君主、城主的加成 5f 起挪进职位表 RegimeOffices.csv（看当城主那人的职位）。NewCityBuilding：建新城时直接建上的楼（本国主神有替换的建替换的）；NoNewCity = Yes：除开国首都外不能新建城。数值都是占位，平衡留到 5m。CityMethods = Yes：方略按城记，每位家主给自己的领地选（世袭贵族，5i）
+﻿# 体制表（重做落地第 5 步 5b，2026-10-21）：现在只有政体（5e 拆了宗教体制，宗教改成教会与教派，见教会卡），规则见政体卡。Kind 填 Polity；Organization 是采用时建的组织种类（空 = 不另立，用家族）；Succession 只给政体填（城主空缺时谁接）
 # DefectGovernorShare / DefectFaithWeight / DefectTerritory（倒戈按政体投票，第 5 步 5k，用户定）：城主占全城票的比例（空 = Params Loyalty.GovernorShare）；主信本国主神的市民一票算几票（空 = 1；神授 1.25）；Yes = 同一片领地的城合起来投一次、一起倒戈（封建的诸侯国、贵族的家族领地）
-# Review（审议，第一版落地 L3b-2，照政体卡 5e）：空 = 王独断 · Council 议事（二级职位的人审，被谏可强行，名分 −3）· Vote 投票（二级职位的人投，驳回可强行，名分 −8）· ChurchVeto 教会否决（国教各派一级，过半反对就否决，可强行，名分 −10）
-# PolicySlots / Schemes / Centralization / PromiseWill（政体维度，第一版落地 L3d-1，照政体卡）：国策槽几个、谋划同时能开几个（没有政体时看 Params 的 Regime.NoPolity*）；集权 0 ~ 1（城主听令的意愿 +10 ×（集权 − 0.5），派系攒不满 ×（1.5 − 集权），L4 截留倾向）；许诺换票的意愿（空 = Params 的 Edicts.WillPromise；选举议会「拉票」30）。王庭的楼（本政体的那栋）国策槽 +1、谋划 +1 写在 Effects（PolicySlots / SchemeSlots，条件 HasBuilding:<楼>@Civ）
-# 2026-11-08（2.0 落地 D2-7）：政体不能选、不能换、没有冷却，各国固定用下面这一行（禅让那套的官职，不要侍卫；整体效果清空、可以建新城），看不到、换不了；B7 整个换成机构 12 阶。Line、Entry、NewCityBuilding、NoNewCity 列随换政体删了
-Id,Kind,Era,Organization,Succession,Effects,CityMethods,DefectGovernorShare,DefectFaithWeight,DefectTerritory,Review,PolicySlots,Schemes,Centralization,PromiseWill
-Polity.Abdication,Polity,Ancient,Court,HighestIntellectPlusStrength,,,0.45,,,,2,1,0.8,
+# Schemes：谋划同时能开几个（再加效果 SchemeSlots）
+# 2026-11-08（2.0 落地 D2-7）：政体不能选、不能换、没有冷却，各国固定用下面这一行（禅让那套的官职，不要侍卫；整体效果清空、可以建新城），看不到、换不了；B7 整个换成机构 12 阶。Line、Entry、NewCityBuilding、NoNewCity 列随换政体删了；Era、Effects、CityMethods、Review、PolicySlots、Centralization、PromiseWill 列没人读，2026-11-20 删（冗余审计 S5-56、S5-57；国策槽、集权按机构算，过审是掌玺大臣封还）
+Id,Kind,Organization,Succession,DefectGovernorShare,DefectFaithWeight,DefectTerritory,Schemes
+Polity.Abdication,Polity,Court,HighestIntellectPlusStrength,0.45,,,1

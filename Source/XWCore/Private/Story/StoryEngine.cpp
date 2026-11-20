@@ -876,7 +876,7 @@ void AddTag(FXWWorld& World, FPersonHandle Person, FName Tag)
 FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 {
 	if (Cause == TEXT("SacrificeWilling")) { return TEXT("Sacrifice"); }   // 心甘情愿被献上（L5b）也是献祭
-	if (!Cause.IsNone()) { return Cause; }   // 老死、献祭、透支累死、被刺杀、被篡位：杀他的地方自己写了
+	if (!Cause.IsNone()) { return Cause; }   // 老死、献祭、被刺杀、被篡位：杀他的地方自己写了
 	const FPerson* Hero = World.GetEntities().FindPerson(Dead);
 	const FPerson* Killer = World.GetEntities().FindPerson(Slayer);
 	if (!Killer) { return TEXT("Other"); }

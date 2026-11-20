@@ -198,13 +198,6 @@ namespace
 		return King;
 	}
 
-	/** 他心里的王：意愿（同过审：恩 + 0.5 威 − 恨 + 0.3 × (名分 − 50)） */
-	float WillToward(const FXWWorld& World, FPersonHandle Who, FCivilizationHandle Civ)
-	{
-		const FKingRegard R = XWAuthority::GetRegard(World, Who, World.GetRulerOf(Civ));
-		return R.Grace + XWParams::Get<FMemorialParams>().WillDreadWeight * R.Dread - R.Hate + XWParams::Get<FMemorialParams>().WillLegitimacyWeight * (XWAuthority::GetLegitimacy(World, Civ) - XWParams::Get<FMemorialParams>().WillLegitimacyMid);
-	}
-
 	/** 他自己的瞒意（C0-04：不掷骰） */
 	float ConcealWill(const FXWWorld& World, FPersonHandle Author, FCivilizationHandle Civ, float Badness)
 	{
@@ -359,7 +352,7 @@ namespace
 			{
 				if (Involves(World, M, H))
 				{
-					if (WillToward(World, H, Civ) < 0.0f)
+					if (XWAuthority::GetWill(World, H, Civ) < 0.0f)   // 他心里的王（王的威望卡那一份公式，第 147 问）
 					{
 						M.Status = EMemorialStatus::Suppressed;
 						M.Holder = H;
@@ -506,7 +499,6 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		FDocument Report;
 		Report.Kind = TEXT("InspectReport");
-		Report.Thread = Thread;
 		Report.Speaker = FNetNode::Of(Inspector);
 		Report.Audience.Add(FNetNode::Of(King));
 		Report.Said.Source = EWordingSource::Template;
@@ -702,7 +694,7 @@ namespace
 			D.Author = Priest;
 			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
 			D.Args.Add(RawArg(TEXT("Disaster"), Name));
-			D.Args.Add(RawArg(TEXT("Belief"), XWText::Str(WillToward(World, Priest, Civ) < 0.0f ? TEXT("Memo.DisasterOmen.Believe") : TEXT("Memo.DisasterOmen.Doubt"))));
+			D.Args.Add(RawArg(TEXT("Belief"), XWText::Str(XWAuthority::GetWill(World, Priest, Civ) < 0.0f ? TEXT("Memo.DisasterOmen.Believe") : TEXT("Memo.DisasterOmen.Doubt"))));
 			TrySubmit(World, MoveTemp(D));
 		}
 	}
@@ -1663,7 +1655,6 @@ namespace
 					if ((M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Cause == FName(TEXT("MarriagePlea")) && *It == FString::Printf(TEXT("Marriage:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation))
 					{
 						M.Status = EMemorialStatus::Expired;
-						M.DecidedTurn = World.GetCurrentTurn();
 					}
 				}
 				It.RemoveCurrent();
@@ -1678,7 +1669,6 @@ namespace
 						&& *It == (bAlliance ? FString::Printf(TEXT("Alliance:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation) : FString::Printf(TEXT("AllyCall:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation)))
 					{
 						M.Status = EMemorialStatus::Expired;
-						M.DecidedTurn = World.GetCurrentTurn();
 					}
 				}
 				It.RemoveCurrent();
@@ -1690,7 +1680,6 @@ namespace
 				if ((M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Cause == (bDeal ? FName(TEXT("ForeignDeal")) : FName(TEXT("ForeignPeace"))) && *It == FString::Printf(TEXT("%s:%d.%d"), bDeal ? TEXT("Deal") : TEXT("Peace"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation))
 				{
 					M.Status = EMemorialStatus::Expired;
-					M.DecidedTurn = World.GetCurrentTurn();
 				}
 			}
 			It.RemoveCurrent();
@@ -1891,7 +1880,7 @@ bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out)
 		C.Issuer = bPlayer && World.GetProtagonist().IsSet() ? World.GetProtagonist() : World.GetRulerOf(M->Civ);
 		C.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
 		C.Scheme = M->Scheme;   // 挂在这桩谋划下
-		C.bRescripted = false;   // 每道各花各的精力（用户定）
+		C.bRescripted = false;   // 每道照常下：路是 Edict 的占这次临世的次数（用户定）
 		Out.Add(MoveTemp(C));
 	}
 	return Out.Num() > 0;
@@ -1906,7 +1895,7 @@ void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle
 	const bool bDelegate = By.IsSet() && By != King;
 	if (Verdict == EMemorialVerdict::Hold)
 	{
-		if (bDelegate) { M->Status = EMemorialStatus::Suppressed; M->Holder = By; M->DecidedBy = By; M->DecidedTurn = World.GetCurrentTurn(); return; }   // 代批的人压下：王看不到
+		if (bDelegate) { M->Status = EMemorialStatus::Suppressed; M->Holder = By; return; }   // 代批的人压下：王看不到
 		M->Status = EMemorialStatus::Held;
 		if (M->HeldSince == INDEX_NONE) { M->HeldSince = M->Turn; }
 		return;
@@ -1928,8 +1917,6 @@ void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle
 	}
 	M->Status = EMemorialStatus::Done;
 	M->Verdict = Verdict;
-	M->DecidedBy = By;
-	M->DecidedTurn = World.GetCurrentTurn();
 	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend); }   // 联名上书（L3d-5）
 	if (M->Cause == TEXT("MarriagePlea") && Verdict == EMemorialVerdict::Reject && M->Proposal.TargetCiv.IsSet())   // 驳了和亲（内容审核第 2 批）：那国对本国态度 −，来书了结
 	{
@@ -1998,7 +1985,7 @@ FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M)
 	const FMemorialCauseDef* Cause = FindCause(M.Cause);
 	const FPersonHandle* D = Cause ? World.Memorials.Delegates.Find(Cause->Group) : nullptr;
 	const FPerson* P = D ? Alive(World, *D) : nullptr;
-	return P && P->Civilization == M.Civ ? *D : FPersonHandle();   // 代批只有玩家设（别国的王精力不够时由规则兜底当场交近臣，L8c5）
+	return P && P->Civilization == M.Civ ? *D : FPersonHandle();   // 代批只有玩家设（别国的王自己批，L8c5）
 }
 
 EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPersonHandle Delegate, bool bProposalWorks)
@@ -2025,7 +2012,6 @@ void Lapse(FXWWorld& World, int32 Id)
 	FMemorial* M = FindMutable(World, Id);
 	if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { return; }
 	M->Status = EMemorialStatus::Expired;
-	M->DecidedTurn = World.GetCurrentTurn();
 	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, false); }   // 联名上书没人理：反扑
 }
 
@@ -2043,7 +2029,6 @@ void TickTurn(FXWWorld& World)
 		if (M.Deadline > 0 && Turn >= M.Deadline)   // 过期：按「驳得没理」算一次
 		{
 			M.Status = EMemorialStatus::Expired;
-			M.DecidedTurn = Turn;
 			if (M.OnReject.IsSet() || !M.Proposal.IsSet() || IsTruthful(World, M)) { Disappoint(World, M, P.RejectAffection, P.RejectRespect, TEXT("MemorialExpired")); }
 			if (M.Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M.Proposal.Slot, false); }   // 联名上书过期：反扑
 			continue;

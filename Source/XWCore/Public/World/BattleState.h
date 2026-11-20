@@ -27,9 +27,6 @@ namespace XWBattleState
 	 *
 	 * ⏳ 所以给正在跑商路的商人开一个豁免（⚠️ 我拟的占位规则）。
 	 *
-	 * ⚠️⚠️ **失控者不受这条约束** —— ⭐ 他谁都打，商人也不例外：
-	 *    那是「无差别」的本意，⚠️ 而且失控不是文明做的决定。
-	 *
 	 * 🔗 L6 外交上线后这个函数就该删掉，⭐ 改成「和我交战的才打」。
 	 */
 	XWCORE_API bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person);

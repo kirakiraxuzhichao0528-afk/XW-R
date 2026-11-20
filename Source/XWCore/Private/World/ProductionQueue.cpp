@@ -19,8 +19,6 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 	switch (Type)
 	{
 	case EProductionItemType::Building: return XWText::Ptr(TEXT("Enum.EProductionItemType.Building"));
-	case EProductionItemType::Unit:     return XWText::Ptr(TEXT("Enum.EProductionItemType.Unit"));
-	case EProductionItemType::Project:  return XWText::Ptr(TEXT("Enum.EProductionItemType.Project"));
 	case EProductionItemType::Wonder:   return XWText::Ptr(TEXT("Enum.EProductionItemType.Wonder"));
 	default:                            return XWText::Ptr(TEXT("Enum.EProductionItemType.Default"));
 	}
@@ -38,7 +36,6 @@ const TCHAR* GetProductionResultName(EProductionResult Result)
 	case EProductionResult::WrongCurrency:     return XWText::Ptr(TEXT("Enum.EProductionResult.WrongCurrency"));
 	case EProductionResult::NotEnoughCurrency: return XWText::Ptr(TEXT("Enum.EProductionResult.NotEnoughCurrency"));
 	case EProductionResult::NotUnlocked:       return XWText::Ptr(TEXT("Enum.EProductionResult.NotUnlocked"));
-	case EProductionResult::NotImplemented:    return XWText::Ptr(TEXT("Enum.EProductionResult.NotImplemented"));
 	case EProductionResult::TileReserved:      return XWText::Ptr(TEXT("Enum.EProductionResult.TileReserved"));
 	default:                                   return XWText::Ptr(TEXT("Enum.EProductionResult.Default"));
 	}
@@ -84,7 +81,7 @@ FString FProductionItem::Describe() const
 		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
 
 	default:
-		return XWText::Fmt(TEXT("Production.NotImplemented"), TEXT("Name"), FText::FromString(GetProductionItemTypeName(Type)));
+		return FString(GetProductionItemTypeName(Type));
 	}
 }
 
@@ -210,8 +207,8 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 	}
 
 	default:
-		// ⏳ 单位与工程还没实现
-		return EProductionResult::NotImplemented;
+		// 构筑神迹走 `XWWonder::Enqueue`，不进这里
+		return EProductionResult::ItemNotBuildable;
 	}
 
 	for (const FProductionItem& Queued : City->ProductionQueue)
@@ -251,25 +248,6 @@ EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 		Added.ProductionCost *= FMath::Max(0.0f, 1.0f + BuildingCostPercent / 100.0f);
 	}
 	return EProductionResult::Ok;
-}
-
-/**
- * 把一项真正变成现实。
- * @return 是否成功（目标可能在排队期间失效了）
- */
-static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
-	const FCityRegistry& Cities, FDistrictRegistry& Districts,
-	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params)
-{
-	switch (Item.Type)
-	{
-	case EProductionItemType::Building:
-	case EProductionItemType::Wonder:
-		return true;   // 世界层落地（见 FProductionTickResult::FinishedBuildings / FinishedWonders）
-
-	default:
-		return false;
-	}
 }
 
 FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
@@ -338,25 +316,6 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		{
 			Result.FinishedWonders.Add(Finished);   // 世界层落地
 		}
-		else if (Realize(CityHandle, Finished, Cities, Districts, Map, Grid, Params))
-		{
-			Result.CompletedCount += 1;
-			Result.CompletedDescriptions.Add(Finished.Describe());
-
-		}
-		else
-		{
-			// ⚠️ 排队期间目标失效了（地被别的区域占了、目标区域被拆了…）。
-			//    ⭐ 投进去的生产力**不退** —— 与文明6 一致，
-			//    也让"排队时不检查"的代价落在玩家身上，而不是变成一个软性提示。
-			Result.InvalidatedCount += 1;
-		}
-
-		City = Cities.Find(CityHandle);   // Realize 可能动过城市
-		if (!City)
-		{
-			break;
-		}
 	}
 
 	return Result;
@@ -371,7 +330,7 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 	case EPurchaseCurrency::Gold:
 		// 构筑神迹金币、信仰都能买（玩家介入 A-8c，2026-10-07 用户定，全部文明）；只能买排进队列、选好格子的那座（指令层查）
 		if (Item.Type == EProductionItemType::Wonder) { return true; }
-		// 金币 → 建筑、单位
+		// 金币 → 建筑
 		// ⚠️ 2026-09-22：原先还排除「神迹轨的东西」—— 轨道已删。
 		// ⭐ 2026-09-26：城墙不能用金币买（`bNoGoldPurchase`，文明6 原规则）
 		if (Item.Type == EProductionItemType::Building)
@@ -379,7 +338,7 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 			const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 			return Def && !Def->bNoGoldPurchase;
 		}
-		return Item.Type == EProductionItemType::Unit;
+		return false;
 
 	default:
 		return false;
@@ -478,11 +437,7 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	{
 		return Check;
 	}
-	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）
-	if (!Realize(CityHandle, Item, Cities, Districts, Map, Grid, Params))
-	{
-		return EProductionResult::ItemNotBuildable;
-	}
+	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）：楼由调用方落地
 
 	// 扣钱在调用方（指令层，成功之后才扣）：钱走持有的账（`XWHoldings`，第一版落地 L1a）
 	FCity* City = Cities.Find(CityHandle);

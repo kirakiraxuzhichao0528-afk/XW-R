@@ -240,7 +240,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 	{
 		FItemInstance* It = World.Items.Find(C.Item);
 		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(It->StoredReason)));   // 献上的理性（神注视读）
-		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }   // 走唯一入口（C1-06）
+		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); It->StoredReason = 0.0f; }   // 走唯一入口（C1-06）
 		XWItems::Destroy(World, C.Item);
 	}
 	else
@@ -289,7 +289,6 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 		// 理性全额进那位神（犹格：回池），神性消散；再按死因走死亡
 		const float ReasonBefore = G->Reason;
 		XWReason::ReturnAllReason(*V, World.GetReasonPool(), G->bIsPlayerGod ? nullptr : &G->Reason);
-		if (!G->bIsPlayerGod && World.IsPlayerControlled(Civ)) { G->ReasonFromYog += G->Reason - ReasonBefore; }   // 扶持别的神的读数（L5c）
 		World.KillPerson(C.Target, King, bWilling ? FName(TEXT("SacrificeWilling")) : FName(TEXT("Sacrifice")));
 		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(G->Reason - ReasonBefore)));   // 献上的理性（神注视读）
 	}
@@ -543,6 +542,21 @@ namespace
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
 	}
 
+	/** 编年史记一笔（第 144 问）：办成、到期；关系事件「办成神谕，本国人尊敬王」读它 */
+	void NoteCard(FXWWorld& World, const FOracleCard& Card, FCivilizationHandle Civ, EChronicleKind Kind)
+	{
+		if (!Civ.IsSet()) { return; }
+		const FGodHandle Yog = World.GetGods().FindPlayerGod();
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.Civ = Civ;
+		Entry.God = Yog;
+		Entry.SubjectName = GodName(World, Yog);
+		Entry.OtherName = XWText::Str(*(TEXT("OracleArcana.") + Card.Arcana.ToString() + TEXT(".Name")));
+		Entry.Id = Card.Arcana;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
 	/** 惩罚（下一次临世结算时还没完成）：尊敬 −、犹格不满 +（满了照旧在年头反噬） */
 	void Punish(FXWWorld& World, FOracleCard& Card, FCivilizationHandle Civ)
 	{
@@ -553,6 +567,7 @@ namespace
 		const FGodHandle Yog = World.GetGods().FindPlayerGod();
 		if (Yog.IsSet() && Hero.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), P.DispleasureExpired, TEXT("OracleExpired")); }
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s not done"), *Card.Arcana.ToString());
+		NoteCard(World, Card, Civ, EChronicleKind::OracleExpired);
 	}
 
 	/** 完成：记下做的是哪一项，当场发恩赐（用户 11-12 定甲）；下一次临世结算时这张只展示得了什么 */
@@ -564,6 +579,7 @@ namespace
 		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s done by %s"), *Card.Arcana.ToString(), *Item.ToString());
 		const FCivilizationHandle YogCiv = XWYogStart::FindYogCivilization(World);
 		Grant(World, Card, YogCiv);
+		NoteCard(World, Card, YogCiv, EChronicleKind::OracleFulfilled);
 		YogBelieversTowardYog(World, YogCiv, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));   // 第 119 问：办成让信犹格的人更信、更畏（用户 126 问甲）
 	}
 

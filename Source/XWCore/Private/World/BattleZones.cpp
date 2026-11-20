@@ -59,7 +59,7 @@ namespace
 			&& World.GetCurrentTurn() - P.LastEngagedTurn < FMath::Max(1, World.CombatParams.DisengageTurns);
 	}
 
-	/** 这个人行动完：攻击次数与移动力清零（空过、失控者自动行动后都用它） */
+	/** 这个人行动完：攻击次数与移动力清零（空过、怪物自动行动后都用它） */
 	void MarkActed(FXWWorld& World, FPersonHandle H)
 	{
 		if (FPerson* P = World.GetEntities().FindPerson(H))
@@ -138,7 +138,7 @@ namespace
 
 	void AdvanceAllImpl(FXWWorld& World, bool bForcePass)
 	{
-		if (Advancing(World)) { return; }   // 失控者自动行动里又打了人：由最外层这一圈接着推
+		if (Advancing(World)) { return; }   // 怪物自动行动里又打了人：由最外层这一圈接着推
 		Advancing(World) = true;
 		bool bAny = true;
 		while (bAny)
@@ -339,7 +339,7 @@ void BeginRound(FXWWorld& World)
 	for (FRoundListener Listener : RoundListeners()) { Listener(World); }   // 观战记录（C3 第 19 步）
 	AdvanceAll(World);
 
-	// --- 不在区域里、还没行动的失控者与怪物自由行动（注册表序）---
+	// --- 不在区域里、还没行动的怪物自由行动（注册表序）---
 	TArray<FPersonHandle> FreeMonsters;
 	World.GetEntities().ForEachPerson([&World, &FreeMonsters](FPersonHandle H, const FPerson& P)
 	{

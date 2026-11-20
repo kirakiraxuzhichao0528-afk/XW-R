@@ -1,6 +1,5 @@
 ﻿# 主角的犹格·索托斯的能力（第一版落地 L5f）的文字：能力名、指令名、拦下的原因、神谕旁的心声。能力名都是占位（王的精力与威望卡）
 Key,Text
-Enum.ECommandVerb.SetInnerVoice,心声开关（已停用）
 Enum.ECommandVerb.YogPanel,万子同感
 Enum.ECommandVerb.YogPresence,无所不知
 Enum.ECommandVerb.YogFate,血脉牵引
@@ -15,7 +14,7 @@ Enum.EYogAbility.ThousandHome,千子归巢
 Enum.EYogAbility.LookPerson,洞悉人心
 Enum.ECommandVerb.YogOmnipresence,无处不在
 Yog.NotLent,亚当已不在囚笼里，这项权能不再借给你
-Yog.NoSubject,那里没有本国的臣子
+Yog.NoSubject,那里没有本国的神仆
 Yog.AlreadyThere,你已经在那里了
 Yog.InBattle,交战中不能离开
 Yog.NoLanding,那里没有落脚的地方

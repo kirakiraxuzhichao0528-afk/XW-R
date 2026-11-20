@@ -29,7 +29,6 @@ struct FInstitutionDef
 	FName Unlock;
 	FName Line;
 	TArray<FName> Replaces;
-	bool bCourtOnly = false;
 	int32 PolicySlots = 0;
 	float CentralizationAdd = 0.0f;
 	TArray<FName> CourtSegments;

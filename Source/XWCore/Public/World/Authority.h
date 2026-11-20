@@ -13,12 +13,11 @@ struct FXWCommand;
 enum class ECommandVerb : uint8;
 
 /**
- * 王的精力与威望（第一版落地 L3a，卡 `DevDocs/2-Systems/COURT/王的精力与威望.md`）。
+ * 王的威望（第一版落地 L3a，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）。
  *
- * - 精力（L3a-1）：只有主角有，分四类；每回合开头补满、不能存；用完能透支（每类最多 `Authority.OverdraftMax` 点），
- *   透支攒劳累、折寿，劳累到档疲惫、病、可能累死。王下的指令按 `EnergyCosts.csv` 花精力，经指令层的关卡扣
- * - 威望（L3a-2）：不另存，按关系网络里每个人对王的情感读（恩、威、恨）；名分（正统性）不另存：本国人对王尊敬的平均，每国每回合算一次（2.0 落地 B7-9）
- * - 传颂点数 2026-11-08 删（D2-4）：正统性 B7 起现算
+ * - 威望：不另存，按关系网络里每个人对王的情感读（恩、威、恨）
+ * - 名分（正统性）：不另存，本国人对王尊敬的平均，每国每回合算一次（2.0 落地 B7-9）；加减名分 = 加减本国每个人对王的尊敬
+ * - 意愿（`GetWill`）：他心里的王，只在这里定一份公式；听令、过审（掌玺大臣封还）、呈报（层层上递压不压、异象信不信）、派系都读它
  */
 
 /** 参数（`Params.csv` 的 Authority 段） */
@@ -33,7 +32,6 @@ struct FAuthorityParams
 	/** 威 = 畏惧 − 轻蔑 × 它 */
 	float DreadContempt = 0.5f;
 	/** 主线神谕办成、到期没办：每一档加减多少（第一版落地 L5b：按档位，一 ~ 四档 ±4 ~ ±16）；献上给本国的神（祭祀） */
-	float LegitimacyOraclePerTier = 4.0f;
 	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少（L5b） */
 	float LegitimacyOmen = 3.0f;
 	float LegitimacyDeceitExposed = 5.0f;
@@ -72,10 +70,6 @@ struct FWillParts
 
 namespace XWAuthority
 {
-	// --- 精力（L3a-1）---
-	/** 回合结束：名分补初值；传颂点数入账、AI 传颂（精力、劳累 2026-11-07 删，D1-4） */
-	XWCORE_API void TickTurn(FXWWorld& World);
-
 	// --- 威望与名分（L3a-2）---
 	/** Who 心里的王 King：恩、威、恨 */
 	XWCORE_API FKingRegard GetRegard(const FXWWorld& World, FPersonHandle Who, FPersonHandle King);
@@ -88,7 +82,7 @@ namespace XWAuthority
 	/**
 	 * 意愿（第一版落地 L3d-4，用户定问题 4 乙）：Who 肯不肯替 Civ 的王办事 =
 	 * 恩 + 0.5 威 − 恨 + 0.3 ×（名分 − 50）+ 0.2 ×（对王忠诚 − 30）+ 0.2 ×（对本国主神信仰 − 50）+ 王握他把柄 20 − 王欠他人情 5 / 次。
-	 * 听令（再乘顺从、减危险度）、过审（再减利害）、派系（意愿太低算不满）都读它；他就是王返回 0
+	 * 听令（再乘顺从、减危险度）、过审（再减利害）、呈报（< 0 压下、信异象）、派系（意愿太低算不满）都读它；他就是王返回 0
 	 */
 	XWCORE_API FWillParts GetWillParts(const FXWWorld& World, FPersonHandle Who, FCivilizationHandle Civ);
 	XWCORE_API float GetWill(const FXWWorld& World, FPersonHandle Who, FCivilizationHandle Civ);

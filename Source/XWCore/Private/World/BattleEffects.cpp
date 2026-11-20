@@ -46,6 +46,24 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 }
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetBattleEventName */
+bool IsBattleEventDispatched(EBattleEvent Event)
+{
+	switch (Event)
+	{
+	case EBattleEvent::Setup:
+	case EBattleEvent::PrepareRound:
+	case EBattleEvent::AttackDeclared:
+	case EBattleEvent::TargetSelected:
+	case EBattleEvent::UnitBecameWounded:
+	case EBattleEvent::ActorTurnEnd:
+	case EBattleEvent::BattleEnd:
+	case EBattleEvent::Num:
+		return false;
+	default:
+		return true;
+	}
+}
+
 const TCHAR* GetBattleEventId(EBattleEvent Value)
 {
 	switch (Value)
@@ -188,46 +206,6 @@ int32 FBattleEffects::Remove(TFunctionRef<bool(const FEffectInstance&)> Filter)
 	{
 		return Filter(E);
 	});
-}
-
-void FBattleEffects::GetEffectsOn(FPersonHandle Person,
-	TArray<const FEffectInstance*>& Out) const
-{
-	Out.Reset();
-
-	// ⚠️ 按数组顺序 = 施加顺序 —— ⭐ 确定性
-	for (const FEffectInstance& Effect : Effects)
-	{
-		if (Effect.Owner == Person) { Out.Add(&Effect); }
-	}
-}
-
-FActionRights FBattleEffects::GetRights(FPersonHandle Person) const
-{
-	FActionRights Rights;
-
-	// ⭐⭐ 控制是**减法**：每个限制效果关掉一项权限。
-	//    ⚠️ 没有任何效果时**全开** —— 这正是现在的状态（7a 没有内容）。
-	for (const FEffectInstance& Effect : Effects)
-	{
-		if (Effect.Owner != Person) { continue; }
-		if (Effect.Category != EEffectCategory::ActionRestriction) { continue; }
-
-		// ⏳ 具体关掉哪一项由**标签**决定 —— 🔗 词条在 7b 定。
-		//    ⚠️ 这里刻意不写 `if (Tag == "怯战")` 之类：
-		//       ⭐ 那会把词条硬编码进骨架，而词条还没设计。
-		for (const FName& Tag : Effect.Tags)
-		{
-			if (Tag == TEXT("NoBasicAttack"))  { Rights.bCanBasicAttack = false; }
-			else if (Tag == TEXT("NoActive"))  { Rights.bCanCastActive = false; }
-			else if (Tag == TEXT("NoPrepared")){ Rights.bCanCompletePrepared = false; }
-			else if (Tag == TEXT("NoCounter")) { Rights.bCanCounterattack = false; }
-			else if (Tag == TEXT("NoHealing")) { Rights.bCanReceiveHealing = false; }
-			else if (Tag == TEXT("NoOwnTarget")){ Rights.bCanChooseOwnTarget = false; }
-		}
-	}
-
-	return Rights;
 }
 
 bool FBattleEffects::IsImmuneTo(FPersonHandle Person, const TArray<FName>& Tags) const

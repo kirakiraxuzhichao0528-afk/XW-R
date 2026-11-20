@@ -428,10 +428,10 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	if (YogStartStage != EYogStartStage::Capital) { return EYogStartResult::AlreadyFounded; }
 	const EYogStartResult Result = XWYogStart::Found(*World, Tile, CityName);
 	if (Result != EYogStartResult::Ok) { return Result; }
-	YogStartStage = EYogStartStage::None;   // 亚当之子建首都时自动生（2026-11-07，D1-5），开局完了
+	YogStartStage = EYogStartStage::None;   // 选好首都亚当当场生下第一人（2026-11-07，D1-5），开局完了
 	RefreshView();
 	ApplyC3Flow();   // C3 10b：开局两步做完，直接进第一次临世
-	// 镜头对到首都（亚当之子也站在这一带）
+	// 镜头对到首都（亚当生下的第一人也站在这一带）
 	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
 	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
 	{
@@ -480,7 +480,6 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 	}
 
 	const double T2 = FPlatformTime::Seconds();
-	LastTurnMs = (T2 - T0) * 1000.0;
 
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Turn %d | simulate %.1f ms | refresh markers %.1f ms"),
 		World->GetCurrentTurn(), (T1 - T0) * 1000.0, (T2 - T1) * 1000.0);
@@ -534,9 +533,7 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 	if (!FFileHelper::LoadFileToStringArray(LogLines, *SourceLogPath)) { OutError = TEXT("Cannot read command log: ") + SourceLogPath; return false; }
 	FFileHelper::LoadFileToStringArray(ReplayLines, *FPaths::ChangeExtension(SourceLogPath, TEXT("replay.jsonl")));   // 没有 = 每回合都是空的
 
-	bReplayLoading = true;
 	const bool bLoaded = LoadGameFrom(SavePath);
-	bReplayLoading = false;
 	if (!bLoaded) { OutError = TEXT("Load failed: ") + SavePath; return false; }
 	const int32 SaveTurn = World->GetCurrentTurn();
 

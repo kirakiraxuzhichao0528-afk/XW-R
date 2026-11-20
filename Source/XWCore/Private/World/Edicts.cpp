@@ -83,8 +83,6 @@ const TCHAR* GetRegimeReviewId(ERegimeReview Review)
 	{
 	case ERegimeReview::None:       return TEXT("None");
 	case ERegimeReview::Council:    return TEXT("Council");
-	case ERegimeReview::Vote:       return TEXT("Vote");
-	case ERegimeReview::ChurchVeto: return TEXT("ChurchVeto");
 	default:                        return TEXT("?");
 	}
 }

@@ -128,7 +128,7 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return Make(false, Code, XWText::Str(Key)); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
-	/** 指令 → 权能（`SetInnerVoice` 2.0 落地 B1-6 起不是权能了：心声并进无所不知、万子同感） */
+	/** 指令 → 权能（心声并进无所不知、万子同感，2.0 落地 B1-6） */
 	EYogAbility AbilityOf(ECommandVerb Verb)
 	{
 		switch (Verb)
@@ -457,7 +457,6 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 		Out.KingAffection = XWBonds::GetEffective(World, Person, TEXT("Affection"), King);
 		Out.Regard = XWAuthority::GetRegard(World, Person, King);
 	}
-	float FaithSecond = 0.0f;
 	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
 	{
 		for (const FRelationTie& Tie : Book->Ties)   // 按第一次交集的先后 —— 同值取先来的，确定
@@ -471,15 +470,12 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 			}
 			else if (Tie.Target.AsGod().IsSet())
 			{
-				const float F = Tie.Get(TEXT("Faith"));
-				if (F > Out.Faith) { FaithSecond = Out.Faith; Out.Faith = F; }
-				else if (F > FaithSecond) { FaithSecond = F; }
+				Out.Faith = FMath::Max(Out.Faith, Tie.Get(TEXT("Faith")));
 			}
 		}
 	}
 	Out.Belief = XWStances::GetMainGod(World, Person);
 	if (Out.Belief.IsSet()) { Out.Faith = XWStances::GetFaith(World, Person, Out.Belief); }
-	Out.FaithLead = FMath::Max(0.0f, Out.Faith - FaithSecond);
 	return true;
 }
 

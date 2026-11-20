@@ -819,22 +819,6 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	ShowToast(FText::FromString(Event.Text));
 }
 
-void AXWDemoPlayerController::IssueKingCommand(ECommandVerb Verb, bool bFlag)
-{
-	// 王的指令（第一版落地 L3a；现在只有 V 键的心声开关）：走指令层，进指令日志
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet()) { return; }
-	FXWCommand C;
-	C.Verb = Verb;
-	C.Issuer = World->GetRulerOf(Civ);
-	C.Target = C.Issuer;
-	C.bFlag = bFlag;
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
-	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
-}
-
 void AXWDemoPlayerController::PressTurnButton()
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
@@ -1516,18 +1500,6 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	}
 
 	// 格子上的产出、资源图标：2026-11-07 用户定玩家不再能开（原 Y 键删了），只留开发命令 XW.TileIcons（ToggleTileIcons）
-
-	// V：心声开关（L5f 规则、L9a-2 接上；免费）。有面板或选格模式开着时不触发
-	if (WasInputKeyJustPressed(EKeys::V))
-	{
-		if (!IsHotkeyBlocked())
-		{
-			const AXWDemoGameMode* Mode = GetDemoMode();
-			const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-			IssueKingCommand(ECommandVerb::SetInnerVoice, !(World && XWYogAbilities::IsInnerVoiceOn(*World)));
-		}
-		return;
-	}
 
 	// 快捷键（E-8b）：T 星位图 · P / R 教廷 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
 	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C, EKeys::N })

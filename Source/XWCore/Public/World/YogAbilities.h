@@ -129,10 +129,9 @@ struct FInnerView
 	float LoveValue = 0.0f;
 	FPersonHandle Envy;
 	float EnvyValue = 0.0f;
-	/** 主信的神、信仰度、比第二位领先多少（信仰的把握） */
+	/** 主信的神、信仰度 */
 	FGodHandle Belief;
 	float Faith = 0.0f;
-	float FaithLead = 0.0f;
 };
 
 /** 心声里的一条隐情（C3 第 12 步人物面板；只在看过心声时给） */

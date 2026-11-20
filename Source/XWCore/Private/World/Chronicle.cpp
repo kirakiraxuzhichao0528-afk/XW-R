@@ -31,7 +31,6 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::Born:             return XWText::Ptr(TEXT("Enum.EChronicleKind.Born"));
 	case EChronicleKind::Favorite:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Favorite"));
 	case EChronicleKind::Scandal:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Scandal"));
-	case EChronicleKind::Chosen:           return XWText::Ptr(TEXT("Enum.EChronicleKind.Chosen"));
 	case EChronicleKind::Offered:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Offered"));
 	case EChronicleKind::ElderAscended:    return XWText::Ptr(TEXT("Enum.EChronicleKind.ElderAscended"));
 	case EChronicleKind::Cherished:        return XWText::Ptr(TEXT("Enum.EChronicleKind.Cherished"));
@@ -61,7 +60,6 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::LandmarkCleared:  return XWText::Ptr(TEXT("Enum.EChronicleKind.LandmarkCleared"));
 	case EChronicleKind::WonderBuilt:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WonderBuilt"));
 	case EChronicleKind::BarrierLifted:    return XWText::Ptr(TEXT("Enum.EChronicleKind.BarrierLifted"));
-	case EChronicleKind::OracleDealt:         return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleDealt"));
 	case EChronicleKind::OracleFulfilled:     return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleFulfilled"));
 	case EChronicleKind::OracleExpired:       return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleExpired"));
 	case EChronicleKind::OracleBacklash:      return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleBacklash"));
@@ -89,7 +87,6 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::Born: return TEXT("Born");
 	case EChronicleKind::Favorite: return TEXT("Favorite");
 	case EChronicleKind::Scandal: return TEXT("Scandal");
-	case EChronicleKind::Chosen: return TEXT("Chosen");
 	case EChronicleKind::Offered: return TEXT("Offered");
 	case EChronicleKind::ElderAscended: return TEXT("ElderAscended");
 	case EChronicleKind::Cherished: return TEXT("Cherished");
@@ -119,7 +116,6 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::LandmarkCleared: return TEXT("LandmarkCleared");
 	case EChronicleKind::WonderBuilt: return TEXT("WonderBuilt");
 	case EChronicleKind::BarrierLifted: return TEXT("BarrierLifted");
-	case EChronicleKind::OracleDealt: return TEXT("OracleDealt");
 	case EChronicleKind::OracleFulfilled: return TEXT("OracleFulfilled");
 	case EChronicleKind::OracleExpired: return TEXT("OracleExpired");
 	case EChronicleKind::OracleBacklash: return TEXT("OracleBacklash");

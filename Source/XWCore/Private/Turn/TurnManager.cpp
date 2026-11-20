@@ -32,10 +32,7 @@ void FTurnManager::Reset()
 	bGameStarted = false;
 	bPlayerActionsSubmitted = false;
 
-	PendingEffects.Reset();
-	NextSequenceNumber = 0;
-
-	// ⚠️ 不清委托与处理器 —— 那些是订阅者在启动时注册的，
+	// ⚠️ 不清委托 —— 那些是订阅者在启动时注册的，
 	//    重开一局不该把它们冲掉。
 }
 
@@ -106,87 +103,7 @@ bool FTurnManager::AdvancePhase()
 
 void FTurnManager::ExecutePhase(ETurnPhase Phase)
 {
-	// 顺序有讲究：**先跑到期的延迟效果，再广播阶段通知**。
-	//
-	// 因为延迟效果代表"上一回合就该发生的事"（仪式完成、效果到期），
-	// 逻辑上先于本阶段的新计算。反过来的话，本回合的结算会读到
-	// 尚未生效的旧状态。
-	RunDueEffects(Phase);
-
 	PhaseDelegates[(int32)Phase].Broadcast(CurrentTurn, Phase);
-}
-
-void FTurnManager::RunDueEffects(ETurnPhase Phase)
-{
-	if (PendingEffects.Num() == 0)
-	{
-		return;
-	}
-
-	// 挑出本回合本阶段到期的
-	TArray<FDelayedEffect> DueEffects;
-	for (int32 Index = PendingEffects.Num() - 1; Index >= 0; --Index)
-	{
-		const FDelayedEffect& Effect = PendingEffects[Index];
-		if (Effect.TriggerTurn == CurrentTurn && Effect.TriggerPhase == Phase)
-		{
-			DueEffects.Add(Effect);
-			PendingEffects.RemoveAt(Index, EAllowShrinking::No);
-		}
-	}
-
-	if (DueEffects.Num() == 0)
-	{
-		return;
-	}
-
-	// ★ 按入队序号排序 —— 保证执行顺序完全确定。
-	//   倒序摘取会打乱顺序，所以这里必须重新排。
-	DueEffects.Sort([](const FDelayedEffect& A, const FDelayedEffect& B)
-	{
-		return A.SequenceNumber < B.SequenceNumber;
-	});
-
-	for (const FDelayedEffect& Effect : DueEffects)
-	{
-		if (const FDelayedEffectHandler* Handler = EffectHandlers.Find(Effect.EffectType))
-		{
-			Handler->ExecuteIfBound(Effect);
-		}
-		else
-		{
-			// 没有处理器 = 要么忘了注册，要么存档来自旧版本。
-			// 静默丢弃会让"仪式凭空消失"，所以出个声。
-			UE_LOG(LogTemp, Warning,
-				TEXT("[TurnManager] Delayed effect \"%s\" has no registered handler; dropped"),
-				*Effect.EffectType.ToString());
-		}
-	}
-}
-
-void FTurnManager::RegisterEffectHandler(FName EffectType, FDelayedEffectHandler Handler)
-{
-	EffectHandlers.Add(EffectType, MoveTemp(Handler));
-}
-
-void FTurnManager::ScheduleEffect(FDelayedEffect Effect, int32 DelayTurns,
-	ETurnPhase TriggerPhase)
-{
-	Effect.TriggerTurn = CurrentTurn + FMath::Max(0, DelayTurns);
-	Effect.TriggerPhase = TriggerPhase;
-	Effect.SequenceNumber = NextSequenceNumber++;
-
-	// 同回合排在已经过去的阶段上 = 永远不会触发。
-	// 这多半是调用方算错了延迟，出个声比静默吞掉好。
-	if (Effect.TriggerTurn == CurrentTurn && TriggerPhase <= CurrentPhase)
-	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[TurnManager] Effect \"%s\" was queued for a phase already passed this turn (%s <= current %s); it will not fire"),
-			*Effect.EffectType.ToString(),
-			GetTurnPhaseId(TriggerPhase), GetTurnPhaseId(CurrentPhase));
-	}
-
-	PendingEffects.Add(MoveTemp(Effect));
 }
 
 int32 FTurnManager::RunUntilBlocked(int32 MaxPhases)
@@ -235,11 +152,7 @@ FArchive& operator<<(FArchive& Ar, FTurnManager& Manager)
 
 	Ar << Manager.bGameStarted;
 	Ar << Manager.bPlayerActionsSubmitted;
-	Ar << Manager.PendingEffects;
-	Ar << Manager.NextSequenceNumber;
-
-	// ⚠️ 委托与处理器不进存档 —— 它们是代码，由启动时重新注册。
-	//    队列里排着的效果是数据，所以能跨存档存活。
+	// ⚠️ 委托不进存档 —— 它们是代码，由启动时重新注册。
 
 	return Ar;
 }

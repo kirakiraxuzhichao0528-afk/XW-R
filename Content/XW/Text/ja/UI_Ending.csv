@@ -9,7 +9,6 @@ UI.Ending.Title.Death.Usurped,王位簒奪
 UI.Ending.Title.Death.Battle,戦場に散る
 UI.Ending.Title.Death.Slain,非業の死
 UI.Ending.Title.Death.Sacrifice,神への献身
-UI.Ending.Title.Death.Overwork,過労の果てに
 UI.Ending.Title.Death.OldAge,天寿を全うす
 UI.Ending.Title.Death.Other,王は逝った
 UI.Ending.Flavor.YogMadness,門を見守る者は、もういない。
@@ -20,7 +19,6 @@ UI.Ending.Flavor.Death.Usurped,玉座は新たな主を得た。
 UI.Ending.Flavor.Death.Battle,化身は戦場に倒れた。
 UI.Ending.Flavor.Death.Slain,化身は倒れた。
 UI.Ending.Flavor.Death.Sacrifice,化身は自らを神に捧げた。
-UI.Ending.Flavor.Death.Overwork,化身は最後の力を使い果たした。
 UI.Ending.Flavor.Death.OldAge,化身は生涯を全うした。
 UI.Ending.Flavor.Death.Other,化身はこの世を去った。
 UI.Ending.Year,第{N}年

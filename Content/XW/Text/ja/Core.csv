@@ -278,7 +278,6 @@ Personality.Tier.Standard,標準
 Personality.Trait,普段：{Text}
 Personality.TypeName,{Type}型
 Production.AtTile,{Name}（マス {Tile}）
-Production.NotImplemented,{Name}（まだ開放されていない）
 Production.Wonder,構築神跡・{Name}（マス {Tile}）
 Prompt.Personality,性格：{Type}型（機能の序列 主機能 → 劣等機能：{Stack}）。普段：{Trait}追い詰められると：{Stress}
 Rule.Delegate.CannotDelegate,この仕事は委任できない
@@ -412,9 +411,7 @@ Rule.Why.Edict,勅令：{Edict}
 Rule.Why.Rescript,御裁可 {Cause}：{Verdict}
 Rule.Why.RetreatOutOfReach,交戦中で敵に届かないので退く
 Rule.Why.RouteDomestic,国内の交易路
-Rule.Why.RouteDomesticInfiltrate,国内の交易路、浸透
 Rule.Why.RouteInternational,国際交易路
-Rule.Why.RouteInternationalInfiltrate,国際交易路、浸透
 Rule.Why.ShootAfterMove,移動してから攻撃する
 Rule.Why.ShootInRange,射程内に敵がいるので攻撃する
 Rule.Why.SlotSkill,枠 {Slot} が空いているので、解いた「{Skill}」を装着する（術式表で最初に装着できるもの）
@@ -656,7 +653,7 @@ Command.TalkNoCase,議題がまだ開いている自国の案件ではない
 Command.TalkNoOne,まず何人か呼び入れること
 Command.TalkPokerFace,喜怒を色に出さない：表情は見えない
 Command.TalkBadFace,その表情はない
-Command.TalkBadLine,この場にその発言はない、または列席の臣下の発言ではない
+Command.TalkBadLine,この場にその発言はない、または列席の神僕の発言ではない
 Command.TalkMuted,その者は発言を禁じられている
 Command.TalkFull,もう満席だ
 Command.TalkNotSeen,王はその文書を見ていない

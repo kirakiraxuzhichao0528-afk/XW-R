@@ -295,6 +295,8 @@ namespace
 	}
 	bool CheckCount(FName Name) { return FCString::Atoi(*Name.ToString()) > 0; }
 
+	// 保留：Capital、Faith、OutsideBorders、Elevation（和各系统登记的 AtWar、HasGarrison、NeighborCount、Within）现在数据表里没有条目写，
+	// 留作词表给以后的内容用（Elevation 由各神的地形特色在代码里交出）；用户 11-20 定不删
 	FXWModifierConditionRegistrar GCapital(TEXT("Capital"), &CondCapital, RCity, false);
 	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true, &CheckBuildingName);
 	FXWModifierConditionRegistrar GWater(TEXT("Water"), &CondWater, RCity, false);

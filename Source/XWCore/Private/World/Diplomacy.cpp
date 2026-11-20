@@ -1165,7 +1165,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	}
 	Out.Contributions[(int32)EOpinionSource::TradeRoutes] = FMath::Min(Routes * P.OpinionPerTradeRoute, P.OpinionTradeRouteMax);
 	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(World, From, Toward) * P.OpinionPerFriction;
-	Out.Contributions[(int32)EOpinionSource::Covenant] = XWModifiers::Apply(World, FModifierTarget::OfCiv(Toward), TEXT("OpinionOfUs"), 0.0f);   // 对方的方略（5i）
+	Out.Contributions[(int32)EOpinionSource::Covenant] = XWModifiers::Apply(World, FModifierTarget::OfCiv(Toward), TEXT("OpinionOfUs"), 0.0f);   // 盟约：对方的效果 OpinionOfUs（国策「朝贡册封」）
 	{
 		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));   // 同一阵线（L5c）：我主信的神已是古神，对犹格文明
 		Out.Contributions[(int32)EOpinionSource::SameFront] = Mine && Mine->State == EGodState::Elder && World.IsPlayerControlled(Toward) ? P.OpinionSameFront : 0.0f;

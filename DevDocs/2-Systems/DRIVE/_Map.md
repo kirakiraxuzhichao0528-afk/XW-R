@@ -15,9 +15,12 @@ flowchart LR
   X_SOCIETY -.-> DRIVE_LLM
   X_GODS -.-> DRIVE_RuleAI
   X_ECON -.-> DRIVE_RuleAI
+  X_SOCIETY -.-> DRIVE_RuleAI
+  DRIVE_RuleAI -.-> X_STORY
   X_ECON(("ECON"))
   X_GODS(("GODS"))
   X_SOCIETY(("SOCIETY"))
+  X_STORY(("STORY"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

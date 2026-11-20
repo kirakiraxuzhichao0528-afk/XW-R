@@ -583,7 +583,7 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 		return Erupt(World, NearestVolcano(World, *City), bMajor);
 	case EDisasterKind::Quake:
 	{
-		// 城里的改良和楼按几率被毁（楼降一级），死凡人、人心恐惧；大的城墙线必降一级、死得多；之后几年矿场多一份生产，偶尔露出地热裂隙
+		// 城里的改良和楼按几率被毁（楼降一级），死凡人、人心恐惧；大的城里级别最高的一栋必降一级、死得多；之后几年矿场多一份生产，偶尔露出地热裂隙
 		int32 Ruined = 0, Fell = 0;
 		for (int32 T : City->OwnedTiles)
 		{

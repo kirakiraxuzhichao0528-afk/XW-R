@@ -52,6 +52,8 @@ King.Edict,ArrangeMarriage,0,0.8,E.NotJealous | K.Warm,敕令：赐婚：没成�
 King.Edict,Appoint,0,1,E.Bad | K.Rational,敕令：任命：把不向着王的官换成最向着王的人
 King.Edict,AppointOffice,0,2,K.Rational,敕令：点名近臣、监察（只给玩家这边，主角托管长跑 L8c5b；别国的王每年由职位系统补）
 King.Edict,Enfeoff,0,0.6,E.Fond | K.Warm,敕令：分封：喜欢的近亲
+King.Edict,PromotePeer,0,0.6,E.Fond | K.Warm,敕令：晋爵：王喜欢到分封那条线的封君（第 159 问甲；归笼络组）
+King.Edict,DemotePeer,0,0.6,E.Hated | K.Vengeful,敕令：削爵：王恨到降职那条线的封君（第 159 问甲；归整肃组）
 King.Edict,Amnesty,0,1,E.Unrest | K.Kind,敕令：大赦
 King.Edict,ChangeEra,0,1,E.LowLegit | K.Ambitious,敕令：改元
 King.Edict,PrivyGrant,0,0.3,K.Greedy | E.Rich,敕令：拨内帑（国库一成）
@@ -107,7 +109,6 @@ King.EdictBundle,Policy,0,1.33,K.Rational,敕令组合：国策（权 = 组里�
 King.EdictBundle,Relief,0,1.33,K.Kind,敕令组合：救灾（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Expand,0,2,K.Ambitious | B.Goal,敕令组合：开拓（权 = 组里各道最好那条的权平均 × 王的倾向、个人目标对口；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Train,0,1.33,K.Ambitious,敕令组合：历练与传教（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
-King.EdictBundle,Divine,0,1.33,K.Devout,敕令组合：神事（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Friendship,0,1.33,K.Social,敕令组合：修好（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Pressure,0,1.33,K.Bold,敕令组合：施压（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,War,0,1.33,K.Bold,敕令组合：开战（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,

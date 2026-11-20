@@ -86,9 +86,6 @@ enum class EProductionResult : uint8
 	 */
 	NotUnlocked,
 
-	/** ⏳ 这类东西还没实现 */
-	NotImplemented,
-
 	/** 这一格已经排给别的区域或构筑神迹了（哪座城排的都算；在建占格，2026-10-07） */
 	TileReserved,
 
@@ -101,15 +98,6 @@ XWCORE_API const TCHAR* GetProductionResultName(EProductionResult Result);
 /** 一回合队列推进的结果 */
 struct FProductionTickResult
 {
-	/** 本回合完成了几项 */
-	int32 CompletedCount = 0;
-
-	/** 完成的那些项的描述，给面板与日志 */
-	TArray<FString> CompletedDescriptions;
-
-	/** ⚠️ 完成时目标已失效（地被占了、区域被拆了）而作废的项 */
-	int32 InvalidatedCount = 0;
-
 	/** 完成的楼：世界层落地（`XWBuildingTiles::Build`，2.0 落地 B5） */
 	TArray<FProductionItem> FinishedBuildings;
 
@@ -191,9 +179,7 @@ namespace XWProduction
 	/**
 	 * ⭐ 这种货币能不能买这种东西（L2-6 的购买域）。
 	 *
-	 *     金币  →  普通建筑、普通单位
-	 *     信仰  →  宗教建筑、神迹工程
-	 *     神性  →  ⭐ 只给单位提升层级用
+	 *     金币  →  楼（`bNoGoldPurchase` 的除外）、排进队列的构筑神迹；别的货币都不能买
 	 */
 	XWCORE_API bool IsPurchasableWith(const FProductionItem& Item,
 		EPurchaseCurrency Currency);

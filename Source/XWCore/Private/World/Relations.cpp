@@ -14,7 +14,7 @@ namespace XWRelations
 
 namespace
 {
-	/** 不看文明关系的那部分敌我（怪物、失控者、无文明的人）；返回 true 表示已经有结论 */
+	/** 不看文明关系的那部分敌我（怪物、无文明的人）；返回 true 表示已经有结论 */
 	bool ResolveWithoutRelations(const FPerson& A, const FPerson& B, bool& bOutHostile)
 	{
 		if (A.IsMonster() || B.IsMonster()) { bOutHostile = !(A.IsMonster() && B.IsMonster()); return true; }
@@ -147,5 +147,6 @@ namespace
 		return false;
 	}
 
+	// 保留：数据表里现在没有条目写「在交战」，留作加成条件的词表
 	FXWModifierConditionRegistrar GRelationsAtWarCond(TEXT("AtWar"), &RelationsCondAtWar, ModifierRangeBit(EModifierScope::Civ), false);
 }

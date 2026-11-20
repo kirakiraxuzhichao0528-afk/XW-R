@@ -748,7 +748,7 @@ namespace
 		}
 	}
 
-	/** 开商路：照搬原来的自动规划（用户定甲）——人口够才派；国际优先；国际路线按渗透倾向掷骰。只从认识的城里挑 */
+	/** 开商路：照搬原来的自动规划（用户定甲）——人口够才派；国际优先。只从认识的城里挑 */
 	void DecideTradeRoute(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, FRandomStream& Rand, TArray<FXWCommand>& Out)
 	{
 		if (City.GetPopulation() < World.TradeParams.MinPopulationToSend) { return; }
@@ -756,15 +756,15 @@ namespace
 		bool bBestInternational = false;
 		for (const FXWCommand& C : Obs.Actions)
 		{
-			if (C.Verb != ECommandVerb::OpenTradeRoute || C.bFlag) { continue; }   // 先只看「不渗透」那一条，渗透下面掷
+			if (C.Verb != ECommandVerb::OpenTradeRoute) { continue; }
 			const FCity* To = World.GetCities().Find(C.TargetCity);
 			const bool bInternational = To && To->Civilization != City.Civilization;
 			if (!Best || (bInternational && !bBestInternational)) { Best = &C; bBestInternational = bInternational; }
 		}
 		if (!Best) { return; }
 		FXWCommand C = *Best;
-		C.bFlag = bBestInternational && Rand.FRand() < World.TradeParams.PenetrationTendency;
-		Order(Out, C, XWText::Str(bBestInternational ? (C.bFlag ? TEXT("Rule.Why.RouteInternationalInfiltrate") : TEXT("Rule.Why.RouteInternational")) : (C.bFlag ? TEXT("Rule.Why.RouteDomesticInfiltrate") : TEXT("Rule.Why.RouteDomestic"))));
+		if (bBestInternational) { Rand.FRand(); }   // 渗透删了（冗余审计第 137 问），这一次掷骰先留着：规则随机流宣战扣使节也在用，删了会错位、长跑分叉；下次重记基线时一起删
+		Order(Out, C, XWText::Str(bBestInternational ? TEXT("Rule.Why.RouteInternational") : TEXT("Rule.Why.RouteDomestic")));
 	}
 }
 

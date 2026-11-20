@@ -63,9 +63,8 @@ enum class EChronicleKind : uint8
 	LandmarkCleared,   // 神迹通关：Civ、Id = 神迹、Tile、对方名 = 神迹名
 	WonderBuilt,       // 构筑神迹建成：Civ、City、Id = 神迹、Tile、对方名 = 神迹名
 	BarrierLifted,     // 犹格撤去屏障：全世界
-	OracleDealt,       // 神谕降下（玩家介入 D-3b）：Civ、God、主角名 = 神名、对方名 = 牌名与要求和神的话、Id = 牌、Count = 期限
-	OracleFulfilled,   // 神谕完成：同上，对方名 = 牌名与奖励、Count = 进度
-	OracleExpired,     // 神谕到期没完成：同上，对方名 = 牌名、Count = 进度
+	OracleFulfilled,   // 神谕牌办成（第 144 问补记）：Civ = 犹格之国、God = 犹格、主角名 = 神名、对方名 = 牌名、Id = 牌
+	OracleExpired,     // 神谕牌到下一次临世结算还没办成：同上
 	OracleBacklash,    // 神谕反噬（玩家介入 D-3c）：同上，对方名 = 牌名与罚了什么、Count = 等级（0 = 只警告）
 	Preached,          // 传教（玩家介入 E-6c1）：Civ 传教者的文明、OtherCiv 城的主人、Person、City、主角名 = 传教者、对方名 = 城名、Tile；Count = 转过来几人，打断 = -1、Id = 原因
 	CityDefected,      // 城倒戈（重做落地 1e-2b）：City、主角名 = 城名、Civ = 新主人、OtherCiv = 原主人
@@ -73,7 +72,7 @@ enum class EChronicleKind : uint8
 	GodGazed,          // 神注视了一个人（重做落地 3c-2a）：Person、God、Civ = 他的文明、对方名 = 神名、Id = 是哪种欲望引来的
 	Defrocked,         // 主教以上改信，掉回司祭（3c-2c）：Person、God = 原受封的神、对方名 = 神名、Count = 原序列
 	CityHeld,          // 守住了城（补完 C3c）：City、Civ = 守方、OtherCiv = 攻方（怪物空着）；Count 1 = 攻方是文明、0 = 怪物或没文明的人
-	Disaster,          // 天灾（第一版落地 L7c）：City、Civ = 城的主人、Tile；Count 0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫，Amount = 估的赈济金
+	Disaster,          // 天灾（第一版落地 L7c）：City、Civ = 城的主人、Tile；Count 0 洪水 · 1 旱灾 · 2 火山 · 3 地震 · 4 火灾（`EDisasterKind`），Amount = 估的赈济金
 	// 第一版落地 L8a（补完 D1，编年史 5g）：人的大事。结婚、离婚、结义、出生只记重要人物（王、城主、信徒及以上）
 	Married,           // 结婚：Person、Civ = 他的文明、对方名 = 配偶；Count 1 = 赐婚
 	Divorced,          // 离婚：Person、Civ、对方名 = 前配偶
@@ -81,7 +80,6 @@ enum class EChronicleKind : uint8
 	Born,              // 重要人物的孩子出生：Person = 孩子、Civ、对方名 = 父或母（重要的那一位）
 	Favorite,          // 得宠（敕令「宠信」）：Person、Civ
 	Scandal,           // 丑闻揭发（敕令「丑闻」揭发）：Person、Civ
-	Chosen,            // 神选：Person、God、Civ = 他的文明、对方名 = 神名
 	Offered,           // 献人（被献给神）：Person、Civ、对方名 = 主持的人
 	ElderAscended,     // 旧日变古神：God、主角名 = 神名
 	Cherished,         // 被很多人在乎的人死了：Person、Civ、Count = 在乎他的人数、对方名 = 凶手

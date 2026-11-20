@@ -66,22 +66,6 @@ struct FPantheonParams
 
 	/** 每次迭代挪动多少（0~1） */
 	float StepScale = 0.15f;
-
-	/**
-	 * ⭐ 耦合度归一化的距离 —— 超过它就算"完全不相容"。
-	 *
-	 * ⚠️ 跨这么远去容纳别的神，人会**半疯**（L4-3）。
-	 */
-	float MaxCouplingDistance = 200.0f;
-
-	/**
-	 * ⭐ 耦合度低于这条线，容纳就会**半疯**（⏳ 占位 0.5，M6.3-4）。
-	 *
-	 * ⚠️ 早先它是 `WouldMadden` 的一个默认实参 —— ⭐ 挪进参数结构，
-	 *    是为了它能和别的平衡数值一起被调；
-	 *    ⚠️ 藏在默认实参里的阈值，调参的人根本找不到。
-	 */
-	float MaddenThreshold = 0.5f;
 };
 
 
@@ -101,42 +85,5 @@ namespace XWPantheon
 	 * ⚠️ 犹格（`bIsPlayerGod`）**钉在原点**，不参与迭代。
 	 */
 	XWCORE_API void Layout(FGodRegistry& Gods, FRandomStream& Stream,
-		const FPantheonParams& Params);
-
-	/**
-	 * ⭐ 两位神的**耦合度**：1 = 完全相容，0 = 完全不相容。
-	 *
-	 * ⚠️ 犹格与任何神的耦合度**恒为 1** —— 万能兼容（L4-3）。
-	 *    ⭐ 这不是一条特例分支，是"它在原点"的几何后果；
-	 *       但为了不让浮点误差把它变成 0.97，这里显式返回 1。
-	 */
-	XWCORE_API float GetCoupling(const FGod& A, const FGod& B,
-		const FPantheonParams& Params);
-
-	/**
-	 * ⭐⭐ 两位神在神谱上**方位有多远**（M6.6-R）。
-	 *
-	 * ⚠️⚠️ 这**不是**两点之间的直线距离 —— 而是把两点都归一化到
-	 *    同一个半径之后再量。
-	 *
-	 * ```
-	 * 方位（归一化后的位置）  →  ⭐ 谱系亲疏（耦合度看这个）
-	 * 半径（离原点多远）      →  ⭐ 还有多远到（逼近看这个）
-	 * ```
-	 *
-	 * ⭐ 两个维度分开之后，**逼近不再改变耦合度** ——
-	 *    ⚠️ 否则「一位外神越靠近地球，就越容易被容纳」会凭空冒出来，
-	 *       而那条规则谁也没设计过。
-	 */
-	XWCORE_API float GetSeparation(const FGod& A, const FGod& B,
-		const FPantheonParams& Params);
-
-	/**
-	 * ⭐ 容纳另一位神的特质会不会**半疯**（L4-3）。
-	 *
-	 * ⚠️ 耦合度低于阈值就会 —— 而这正是玩家的介入空间：
-	 *    **促成一次跨谱系的容纳，制造一个半疯的准神**。
-	 */
-	XWCORE_API bool WouldMadden(const FGod& Host, const FGod& Foreign,
 		const FPantheonParams& Params);
 }

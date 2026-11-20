@@ -117,8 +117,6 @@ struct FDocument
 	FNetNode Speaker;
 	TArray<FNetNode> Audience;
 	int32 Turn = 0;
-	/** 所属的线（一场对话、一本奏章层层上递的那一串）；没有为 INDEX_NONE */
-	int32 Thread = INDEX_NONE;
 	/** 被改：改自哪一份 */
 	int32 Parent = INDEX_NONE;
 	TArray<FDocFact> Facts;
@@ -134,7 +132,7 @@ struct FDocument
 
 	friend FArchive& operator<<(FArchive& Ar, FDocument& D)
 	{
-		Ar << D.Id << D.Kind << D.Speaker << D.Audience << D.Turn << D.Thread << D.Parent << D.Facts;
+		Ar << D.Id << D.Kind << D.Speaker << D.Audience << D.Turn << D.Parent << D.Facts;
 		Ar << D.Said << D.Inner << D.Editor << D.EditorInner << D.SeenBy << D.bPinned;
 		return Ar;
 	}
@@ -149,7 +147,7 @@ enum class ECaseStatus : uint8 { Open = 0, Decided, Defaulted, Num };
  */
 struct FDocCase
 {
-	/** 线号（= 这卷案的 Id，文书的 Thread） */
+	/** 线号（= 这卷案的 Id） */
 	int32 Thread = INDEX_NONE;
 	FCivilizationHandle Civ;
 	/** 案类（`CaseKinds.csv`） */
@@ -221,8 +219,7 @@ namespace XWDocs
 {
 	/** 写一份（填好 Kind、Speaker、Audience、Facts、Said、Inner；Id 与回合由这里给）。返回 Id */
 	XWCORE_API int32 Write(FXWWorld& World, FDocument&& Draft);
-	/** 开一条新的线（一场对话、一串上递） */
-	// 保留：L3c 起用（奏章层层上递的那一串），L8b 对话
+	/** 开一条新的线：案的线号（`OpenCase` 用） */
 	XWCORE_API int32 NewThread(FXWWorld& World);
 	/**
 	 * 改写：另起一份链回原件。Changes 里每条按 Key 找原件的事实：说出口的值换成新的，真实的值记原件说出口的值，状态「被改」。

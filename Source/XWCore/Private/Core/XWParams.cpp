@@ -97,7 +97,6 @@ namespace
 		V.Field(TEXT("BaseHousing"), P.BaseHousing);
 		V.Field(TEXT("FreshWaterHousingBonus"), P.FreshWaterHousingBonus);
 		V.Field(TEXT("CoastalHousingBonus"), P.CoastalHousingBonus);
-		V.Field(TEXT("BaseCityStorage"), P.BaseCityStorage);
 	}
 
 	void Visit(FDistrictParams& P, FXWParamVisitor& V)
@@ -127,9 +126,6 @@ namespace
 		V.Field(TEXT("InheritDropHatred"), P.InheritDropHatred);   // 内容审核第 5 批
 		V.Field(TEXT("NewCityYears"), P.NewCityYears);
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
-		V.Field(TEXT("AbdicateHeirYears"), P.AbdicateHeirYears);
-		V.Field(TEXT("ConsulTermYears"), P.ConsulTermYears);
-		V.Field(TEXT("ConfidenceLegitimacy"), P.ConfidenceLegitimacy);
 		V.Field(TEXT("PartitionGratitude"), P.PartitionGratitude);
 		V.Field(TEXT("LostCityContempt"), P.LostCityContempt);
 		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
@@ -296,8 +292,6 @@ namespace
 		V.Field(TEXT("FaithPerTurn"), P.FaithPerTurn);
 		V.Field(TEXT("InternationalMultiplier"), P.InternationalMultiplier);
 		V.Field(TEXT("MaxTravelTurns"), P.MaxTravelTurns);
-		V.Field(TEXT("PenetrationPerTurn"), P.PenetrationPerTurn);
-		V.Field(TEXT("PenetrationTendency"), P.PenetrationTendency);
 		V.Field(TEXT("MerchantShare"), P.MerchantShare);   // L9c 交易第二轮
 	}
 
@@ -680,9 +674,6 @@ namespace
 		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
 		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);   // L8c6-7
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
-		V.Field(TEXT("WillDreadWeight"), P.WillDreadWeight);
-		V.Field(TEXT("WillLegitimacyWeight"), P.WillLegitimacyWeight);
-		V.Field(TEXT("WillLegitimacyMid"), P.WillLegitimacyMid);
 		V.Field(TEXT("DelegateCloseAffection"), P.DelegateCloseAffection);
 		V.Field(TEXT("CaseMergeCourts"), P.CaseMergeCourts);
 		V.Field(TEXT("CaseIgnoreGraceDown"), P.CaseIgnoreGraceDown);
@@ -788,7 +779,6 @@ namespace
 		V.Field(TEXT("GraceAffection"), P.GraceAffection);
 		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
 		V.Field(TEXT("DreadContempt"), P.DreadContempt);
-		V.Field(TEXT("LegitimacyOraclePerTier"), P.LegitimacyOraclePerTier);
 		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
 		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
 		V.Field(TEXT("WillDread"), P.WillDread);

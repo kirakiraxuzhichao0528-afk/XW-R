@@ -22,8 +22,8 @@ class FXWWorld;
  * 【四个模块】情感（人对人的数值）· 身份（人对人的标签）· 立场（对文明 / 人 / 神的数值）· 心境（对象是自己）。
  *   种类在 `RelationKinds.csv`：模块、组、取值、对象、排他、对称（借 flecs 的关系特性）。规则按模块与组读（`C0-12`）。
  *
- * 【来源】每条留最近 N 笔（`Params.csv` 的 Network 段，默认 10）；更早的移进旧账（`Archive`）：
- *   和关系簿分开存、平常不读，要「为什么」时再调（`GetArchived`）。旧账写进存档里单独一段（用户定 5 甲）。
+ * 【来源】每条留最近 N 笔（`Params.csv` 的 Network 段，默认 10）；更早的丢掉，只在 `ArchivedCount` 记个数
+ *   （原来移进旧账 `Archive` 单独存档，没人读，2026-11-20 冗余审计 S3-52 删，用户第 151 问）。
  *
  * 【死者】写关系时顺手记下对象（和主体）的名字与文明（`Names`），人死后照样显示得出。
  * ============================================================================
@@ -224,7 +224,7 @@ struct FRelationTie
 	TArray<FName> Labels;
 	/** 最近几笔来源，旧的在前 */
 	TArray<FRelationSource> Recent;
-	/** 移进旧账的笔数 */
+	/** 超出近期、丢掉的笔数 */
 	int32 ArchivedCount = 0;
 	/** 一起经历过的事的次数 */
 	TArray<FRelationCounter> Counters;
@@ -261,19 +261,6 @@ struct FRelationBook
 	friend FArchive& operator<<(FArchive& Ar, FRelationBook& B)
 	{
 		Ar << B.Ties;
-		return Ar;
-	}
-};
-
-/** 旧账里的一笔：对哪个对象 + 那一笔来源 */
-struct FArchivedRelationSource
-{
-	FNetNode Target;
-	FRelationSource Source;
-
-	friend FArchive& operator<<(FArchive& Ar, FArchivedRelationSource& A)
-	{
-		Ar << A.Target << A.Source;
 		return Ar;
 	}
 };
@@ -319,8 +306,6 @@ struct FNetOrganization
 struct FRelationNetwork
 {
 	TMap<FNetNode, FRelationBook> Books;
-	/** 旧账：主体 → 移出近期的来源（旧的在前）。平常不读 */
-	TMap<FNetNode, TArray<FArchivedRelationSource>> Archive;
 	TMap<FNetNode, FNetNodeName> Names;
 	/** 组织表（2d）：Id 就是下标，不删（断绝了也留着） */
 	TArray<FNetOrganization> Organizations;
@@ -334,7 +319,6 @@ struct FRelationNetwork
 	void Reset()
 	{
 		Books.Reset();
-		Archive.Reset();
 		Names.Reset();
 		Organizations.Reset();
 		Holders.Reset();
@@ -453,18 +437,14 @@ namespace XWNetwork
 	/** 反查：谁对 Target 有这一种（数值 > 0 或身份在），按主体排序 */
 	XWCORE_API void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out);
 
-	/** 调旧账：主体对这个对象移出近期的来源（旧的在前）；Target 不设 = 主体的全部旧账 */
-	XWCORE_API void GetArchived(const FXWWorld& World, FNetNode Subject, FNetNode Target, TArray<FArchivedRelationSource>& Out);
-
 	/** 一个点的名字：活着的现取，死了 / 亡了的用写关系时记下的；Self 是「自己」 */
 	XWCORE_API FString GetNodeName(const FXWWorld& World, FNetNode Node);
 
 	/** 一个主体的关系簿写成几行（开发命令 `XW.Net.Show`）：每条一行，下面是近期来源 */
 	XWCORE_API void Describe(const FXWWorld& World, FNetNode Subject, TArray<FString>& OutLines);
 
-	/** 存档：关系簿与名字一段、旧账一段（`FXWWorld::SerializeState` 调） */
+	/** 存档：关系簿与名字一段、组织一段（`FXWWorld::SerializeState` 调） */
 	XWCORE_API void SerializeBooks(FArchive& Ar, FRelationNetwork& Network);
-	XWCORE_API void SerializeArchive(FArchive& Ar, FRelationNetwork& Network);
 	XWCORE_API void SerializeOrganizations(FArchive& Ar, FRelationNetwork& Network);
 
 	/** 建一个组织（2d），返回它在关系网络里的点 */

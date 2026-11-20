@@ -237,7 +237,7 @@ namespace
 		FName Proposal;
 	};
 
-	/** 写一句：一份文书（Thread = 场的 Id），加进这一场 */
+	/** 写一句：一份文书，加进这一场 */
 	int32 AddLine(FXWWorld& World, FDialogue& D, FLineDraft&& L)
 	{
 		FDocument Doc;
@@ -245,7 +245,6 @@ namespace
 		if (L.Speaker.IsSet()) { Doc.Speaker = FNetNode::Of(L.Speaker); }
 		Doc.Audience.Add(FNetNode::Of(D.Host));
 		for (const FTalkSeat& S : D.Seats) { if (S.Person != L.Speaker) { Doc.Audience.AddUnique(FNetNode::Of(S.Person)); } }
-		Doc.Thread = D.Id;
 		Doc.Facts = MoveTemp(L.Facts);
 		Doc.Said.Source = L.SaidText.IsEmpty() ? EWordingSource::Template : EWordingSource::Model;
 		Doc.Said.Key = L.SaidKey;
@@ -779,7 +778,6 @@ FCommandResult Speak(FXWWorld& World, const FXWCommand& C)
 	FCommandResult R = CheckSpeak(World, C);
 	if (!R.bOk) { return R; }
 	FDialogue* D = FindMutable(World, C.Slot);
-	++D->Spoken;
 	FLineDraft L;
 	L.Speaker = C.Issuer;
 	L.Act = TEXT("King");

@@ -100,7 +100,6 @@ struct FPersonality
 	/** 十六型之一（`PersonalityTypes.csv` 的 Id，如 INTJ）；还没定 = NAME_None */
 	FName Type;
 
-	float GetFunction(ECognitiveFunction Function) const { return Functions[(int32)Function]; }
 
 	/** 四个字母，比如 INTJ；还没定是「????」 */
 	XWCORE_API FString GetLetters() const;
@@ -147,11 +146,6 @@ struct FPerson
 {
 	// --- 身份 ---
 	FString Name;
-
-	// 🗑️ 待删（2026-09-19 重构）—— 用户定「出身整个不要了」。
-	//    ⚠️ 仍在序列化里，删的时候一起 `SaveStateVersion` +1。
-	/** 🗑️ 出身。⚠️ 全项目零机制效果，已废弃 */
-	FString Origin;
 
 	FCivilizationHandle Civilization;
 
@@ -216,16 +210,6 @@ struct FPerson
 	 */
 	float ReasonCapacity = 0.0f;
 
-	// 🗑️ 待删（2026-09-19 重构）—— 理性出生时一次划走，没有"恢复"这回事。
-	//    ⭐ 2026-09-22：`ReplenishFromPool` 与每回合那次调用**都已摘掉** ——
-	//    ⚠️ 剩下的障碍只有守恒审计与存档。
-	/** 🗑️ 天赋：理性恢复速度。已废弃 */
-	float ReasonRecoveryRate = 0.0f;
-
-	// 🗑️ 待删（2026-09-19 重构）—— 理性不再被消耗，它恒等于 `ReasonCapacity`。
-	/** 🗑️ 当前持有的理性。已废弃 */
-	float CurrentReason = 0.0f;
-
 	/**
 	 * ⭐⭐ **当前神性** —— ⚠️ 字段名沿用 `BoundReason`（用户 2026-09-19 定），
 	 * 但**它不再绑定任何理性**：
@@ -249,13 +233,6 @@ struct FPerson
 	 * 出生 = 出生时掷的神性（登记进注册表时补上，`FEntityRegistry::AddPerson`）。战斗的血量上限读它
 	 */
 	float DivinityCap = 0.0f;
-
-	/**
-	 * 🗑️ 待删（2026-09-19 重构）——
-	 * ⚠️ 旧含义是「从犹格占用的总理性 = 当前持有 + 已绑定」。
-	 * ⭐ 新模型下这个数就是 `ReasonCapacity`，这个函数没有存在的必要。
-	 */
-	float GetTotalReasonHeld() const { return CurrentReason + BoundReason; }
 
 	/**
 	 * ⭐⭐ 他现在**最多能持有多少神性** —— ⚠️ **两道闸取小**。
@@ -341,9 +318,6 @@ struct FPerson
 
 	/** 待命（「待命」令，玩家介入 A-7c）：原地待着、不算「有人没命令」；回合开头看见敌人 / 进了交战 / 倒下 / 不在地图上就解除，下了别的个人指令也解除 */
 	bool bStandby = false;
-
-	/** 亚当孕育的第一人（玩家介入 A-8f）：`XWYogStart::BirthChild` 生下时打上，人页、人物面板标出来 */
-	bool bAdamChild = false;
 
 	/** 主角：犹格析出的一份特质（犹格·索托斯的特质）活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
 	bool bProtagonist = false;
@@ -525,44 +499,11 @@ struct FPerson
 	/** 开国者等外人让出城址已等了几回合（ER-6-11d d1-a） */
 	int32 FounderWaitTurns = 0;
 
-	/**
-	 * ⚠️ 入队时他站的那一格 —— ⭐ **队散了要把他放回哪**。
-	 *
-	 * ⚠️⚠️ 人进了队就不在地图上了。城要是被**整个毁掉**，城心都没了，
-	 *    ⭐ 不记下这一格的话，他会永远卡在一个**看不见的地方**，而那不报错。
-	 */
-	int32 QueueReturnTile = INDEX_NONE;
-
 	// ⭐⭐ 2026-09-21：`TrainingPathway` / `PathwayProgress` / `bBathedInGrace`
 	//    **三个字段整组删除**（养成废除，用户定）。⚠️ 存档版本随之 +1。
 	//    ⭐ 晋升现在只看「理性容量 ≥ 神性阶梯门槛 + 当前神性 ≥ 门槛」。
 	//    ⏳ 新的晋升条件（收集素材 → 调配药品 → 服下）待设计。
 
-	/**
-	 * ⚠️⚠️ **半疯**：容纳了跨途径的东西，而神谱耦合度不够（M6.3-4，L4-3）。
-	 *
-	 * > 用户 2026-09-04：「半疯就是让 **LLM 人格变得疯狂偏执，
-	 * >   但是还可以有限交流**，这个可以让 LLM 发挥。」
-	 *
-	 * ⭐⭐ 所以半疯**不是一个数值状态**，是**人格描述**：
-	 *
-	 * ```
-	 * 正常   能交流
-	 * 半疯   ⭐ 能交流，但疯狂偏执     ← 载体是 LLM 人格（⏳ M10）
-	 * ```
-	 *
-	 * ⏳ 在 M10 接上之前，这个标记**没有任何机械后果** ——
-	 *    ⚠️ 所以它必须**在面板上看得见**，否则就是个埋雷。
-	 */
-	bool bMaddened = false;
-
-	/**
-	 * ⭐ 是**哪条途径**的东西让他半疯的（M6.3-4）。
-	 *
-	 * ⏳ M10 的人格提示要用它 —— ⭐ 「一个沉眠途径的人被塞进了燃烬的东西」
-	 *    和「被塞进了深潜的东西」，疯法应当不一样。
-	 */
-	FName MaddenedBy;
 
 
 	/**
@@ -701,7 +642,6 @@ struct FPerson
 	friend FArchive& operator<<(FArchive& Ar, FPerson& Person)
 	{
 		Ar << Person.Name;
-		Ar << Person.Origin;
 		Ar << Person.Civilization;
 
 		uint8 RankRaw = (uint8)Person.Rank;
@@ -719,8 +659,6 @@ struct FPerson
 		Ar << Person.Height;
 		Ar << Person.Weight;
 		Ar << Person.ReasonCapacity;
-		Ar << Person.ReasonRecoveryRate;
-		Ar << Person.CurrentReason;
 		Ar << Person.BoundReason;
 		Ar << Person.PathwayHistory;
 
@@ -739,9 +677,6 @@ struct FPerson
 		// ⚠️⚠️ XY-5（2026-09-21）：呓语影响 —— ⭐ SaveStateVersion 8 → 9
 		Ar << Person.FounderSite;   // ⚠️ XY-7 —— SaveStateVersion 10 → 11
 		Ar << Person.FounderWaitTurns;   // ⭐ 2026-09-27（ER-6-11d d1-a）—— 34 → 35
-		Ar << Person.QueueReturnTile;
-		Ar << Person.bMaddened;
-		Ar << Person.MaddenedBy;
 		Ar << Person.bMythicFormActive;
 		Ar << Person.WoundedTroops;   // ⭐ 伤兵池（2026-09-19 阶段 5）
 		Ar << Person.AttacksLeft;     // ⭐ 2026-09-27（ER-6-11d d1-b）—— 35 → 36
@@ -760,7 +695,6 @@ struct FPerson
 		Ar << Person.bEverLeftCity;      // 碎片剧情（A-3f1）—— 71 → 72
 		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
 		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
-		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
 		Ar << Person.bProtagonist;       // 主角 · 犹格·索托斯（C-1a）—— 84 → 85
 		Ar << Person.FromCity;           // 出发城（D-2c）—— 92 → 93
 		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127

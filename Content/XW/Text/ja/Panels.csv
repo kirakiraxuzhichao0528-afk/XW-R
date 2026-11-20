@@ -26,7 +26,6 @@ Bargain.TermGift,品物：「{Name}」が欲しい（王から贈る）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）
-StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略と教義のページ（第 5 步 5c）
 Pacify.Conciliate,懐柔
 Pacify.Suppress,鎮圧

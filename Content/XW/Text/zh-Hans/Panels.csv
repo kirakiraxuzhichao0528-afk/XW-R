@@ -36,7 +36,6 @@ Bargain.TermGift,物品：索要「{Name}」（由王赠予）
 Bargain.Accept,接受
 Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）
-StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
 Pacify.Conciliate,怀柔
 Pacify.Suppress,镇压

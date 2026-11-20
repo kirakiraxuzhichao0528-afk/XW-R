@@ -178,7 +178,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	return ETradeResult::Ok;
 }
 
-ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
+ETradeResult Establish(FCityHandle From, FCityHandle To,
 	FXWWorld& World)
 {
 	const ETradeResult Check = CanEstablish(From, To, World);
@@ -220,7 +220,6 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 	Route.HomeCity = From;
 	Route.TargetCity = To;
 	Route.State = ETradeLegState::Outbound;
-	Route.bPenetrate = bPenetrate;
 
 	// ⚠️⚠️ **没有任何东西记着这个人被商路占用了** —— 🔗 旧 H-53。
 
@@ -411,18 +410,6 @@ int32 TickTradeRoutes(FXWWorld& World)
 				Route.TotalYielded.Values[(int32)EYieldType::Divinity] += Faith;
 			}
 
-			// ⭐⭐ 信仰渗透 —— ⚠️ **只有出发前就定了要做的才做**。
-			//
-			//    2026-09-01 用户修订：这不是自动发生的副作用，
-			//    是一个要下决心去用的介入手段。
-			//
-			//    ⏳ 忠诚度系统在 M5.4 —— 现在只累计，等它上线再真的扣。
-			if (Route.bPenetrate && bInternational)
-			{
-				World.PenetrationLedger.FindOrAdd(Route.TargetCity)
-					+= World.TradeParams.PenetrationPerTurn;
-			}
-
 			if (Route.TurnsStayed >= World.TradeParams.StayTurns)
 			{
 				Route.State = ETradeLegState::Returning;
@@ -529,15 +516,7 @@ int32 TickTradePlanning(FXWWorld& World)
 
 		if (!Best.IsSet()) { continue; }
 
-		// ⭐⭐ 要不要渗透 —— 玩家能改的只有这个**倾向**（架构原则 7）。
-		//
-		// ⚠️ 刻意**不提供**"这一趟给我渗透"的接口：
-		//    接口一旦存在，迟早有人用它绕过原则 7。
-		//    ⏳ AI 真正的判断（值不值得为此冒险）在 M8。
-		const bool bPenetrate = bBestInternational
-			&& World.GetRandom(EXWRandom::Trade).FRand() < World.TradeParams.PenetrationTendency;
-
-		if (Establish(From, Best, bPenetrate, World) == ETradeResult::Ok)
+		if (Establish(From, Best, World) == ETradeResult::Ok)
 		{
 			++Opened;
 		}

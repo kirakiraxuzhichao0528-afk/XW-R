@@ -69,9 +69,8 @@ ChronicleText.GodWarFailed,第 {Turn} 年、{Other}の {Count} 人が星空へ�
 ChronicleText.ShubSlain,第 {Turn} 年、{Subject}は {Count} 人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。もう新たな外なる神は来ない。
 ChronicleText.ShubExpeditionLost,第 {Turn} 年、{Subject}は {Count} 人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
 ChronicleText.UltimateCast,第 {Turn} 年、{Subject}が{Other}を放った。周囲三マスは永遠に姿を変えた。
-ChronicleText.OracleDealt,第 {Turn} 年、{Subject}は「{Civ}」に神託{Other}を下した。
-ChronicleText.OracleFulfilled,第 {Turn} 年、「{Civ}」は{Subject}の神託{Other}を果たした。
-ChronicleText.OracleExpired,第 {Turn} 年、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。
+ChronicleText.OracleFulfilled,第 {Turn} 年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
+ChronicleText.OracleExpired,第 {Turn} 年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
 ChronicleText.OracleBacklash.0,第 {Turn} 年、{Subject}は「{Civ}」に警告を発した{Other}。
 ChronicleText.OracleBacklash,第 {Turn} 年、{Subject}は「{Civ}」に第 {Count} 段階の報いを下した{Other}。
 ChronicleText.Preached.Neg1,第 {Turn} 年、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
@@ -89,7 +88,6 @@ ChronicleText.SwornOath,第 {Turn} 年、「{Civ}」の{Subject}が{Other}と義
 ChronicleText.Born,第 {Turn} 年、「{Civ}」の{Other}に子{Subject}が生まれた。
 ChronicleText.Favorite,第 {Turn} 年、「{Civ}」の{Subject}が王の寵愛を受けた。
 ChronicleText.Scandal,第 {Turn} 年、「{Civ}」の{Subject}の醜聞が暴かれた。
-ChronicleText.Chosen,第 {Turn} 年、{Other}が「{Civ}」の{Subject}を選んだ。
 ChronicleText.Offered,第 {Turn} 年、「{Civ}」の{Subject}が神に捧げられた。
 ChronicleText.ElderAscended,第 {Turn} 年、旧支配者{Subject}が旧神となった。
 ChronicleText.Cherished,第 {Turn} 年、「{Civ}」の{Subject}が死に、{Count} 人がその死を悼んだ。

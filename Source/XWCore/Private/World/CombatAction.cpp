@@ -391,7 +391,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	if (bStrategy)
 	{
 		// 策略伤害（d2-e，用户定）：攻方力量换成智力、守方耐力换成智力，其余不变。
-		// 调装备加值那一栏，让「有效力量 / 有效耐力」正好等于有效智力——失控、神话形态这些面板倍率照样乘
+		// 调装备加值那一栏，让「有效力量 / 有效耐力」正好等于有效智力——神话形态这些面板倍率照样乘
 		auto Swap = [](FPerson& P, EAttribute To)
 		{
 			P.EquipBonus[(int32)To] += P.GetEffectiveAttribute(EAttribute::Intelligence) - P.GetEffectiveAttribute(To);
@@ -399,7 +399,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		Swap(CA, EAttribute::Strength);
 		Swap(CB, EAttribute::Endurance);
 	}
-	const FCombatStats Mine = XWCombat::GetStatsIn(World, A, CA);   // 兵力夹在瘟疫压低的上限里（L7c）
+	const FCombatStats Mine = XWCombat::GetStatsIn(World, A, CA);   // 兵力夹在乘过「神性上限」的上限里（L7c；来源是角色词条）
 	FCombatStats Theirs = XWCombat::GetStatsIn(World, B, CB);
 	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
 	else   // 攻击无视对方一部分耐力（统帅号令；第 4 步 4f-2）、策略无视对方一部分智力（装备词条，6g-2）：读打人那一方身上的「无视属性」
@@ -424,7 +424,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
 	}
-	if (!PA->IsMonster())   // 方略（5h）：打怪物 · 讨魔护境；打守城的人（他在城里或站在城中心）· 破城为先
+	if (!PA->IsMonster())   // 角色词条（5h 加的效果）：打怪物 `MonsterDamagePct`；打守城的人（他在城里或站在城中心）`CityAttackDamagePct`
 	{
 		const TCHAR* Versus = PB->IsMonster() ? TEXT("MonsterDamagePct")
 			: (World.GetCities().GetCityOf(B).IsSet() || World.IsCityCenter(PB->TileIndex)) ? TEXT("CityAttackDamagePct") : nullptr;
@@ -453,7 +453,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		}
 	}
 
-	// 城防（d3-a）：挨打的人在城里 → 吃城墙减伤，减去攻方的攻城忽视（减到 0 为止）
+	// 城防（d3-a）：挨打的人在城里 → 吃城防减伤（星给），减去攻方的攻城忽视（减到 0 为止）
 	if (!PB->IsOnMap())
 	{
 		const FCityHandle City = World.GetCities().GetCityOf(B);
@@ -593,7 +593,6 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	}
 	if (bDowned)   // 怪物也倒下（玩家介入 D-2a，原 B-12）：满回合才死，可被处决、被献祭
 	{
-		++World.LastCombatReport.DownedCount;
 		Victim->DownedTurn = World.GetCurrentTurn();
 	}
 	MarkEngaged(World, A);
@@ -881,7 +880,7 @@ static EAttackResult CheckActorReady(const FXWWorld& World, FPersonHandle ActorH
 	if (!Actor) { return EAttackResult::NoAttacker; }
 	if (Order.AsCity.IsSet())
 	{
-		// 城出手（d3-b）：动手的必须是这座城的出手守军、城能出手（有城墙、本回合没打过）
+		// 城出手（d3-b）：动手的必须是这座城的出手守军、城能出手（城防减伤大于 0、本回合没打过）
 		if (XWCityDefense::GetShooter(World, Order.AsCity) != ActorHandle || !XWCityDefense::CanShoot(World, Order.AsCity)) { return EAttackResult::CityCannotShoot; }
 	}
 	else if (!Actor->IsOnMap()) { return EAttackResult::NotOnMap; }
@@ -979,7 +978,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 	if (Order.AttackTile != INDEX_NONE && bCanBasic)
 	{
 		int32 Tile = Order.AttackTile;
-		// 挑衅：挑衅者还站着、在射程里，就只能打他（用户定：失控者也遵守；暴走时也是挑衅优先）
+		// 挑衅：挑衅者还站着、在射程里，就只能打他（用户定：暴走时也是挑衅优先）
 		if (const FEffectInstance* Taunt = FindOn(World, ActorHandle, TagTaunt);
 			Taunt && Standing(World, Taunt->Source) && Distance(World, ActorHandle, Taunt->Source) <= Range)
 		{

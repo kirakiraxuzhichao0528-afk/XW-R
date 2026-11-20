@@ -8,8 +8,6 @@
 /** 阶段通知。订阅者按自己关心的阶段绑定。 */
 DECLARE_MULTICAST_DELEGATE_TwoParams(FOnTurnPhase, int32 /*Turn*/, ETurnPhase /*Phase*/);
 
-/** 延迟效果的处理器 */
-DECLARE_DELEGATE_OneParam(FDelayedEffectHandler, const FDelayedEffect& /*Effect*/);
 
 
 /**
@@ -30,7 +28,6 @@ DECLARE_DELEGATE_OneParam(FDelayedEffectHandler, const FDelayedEffect& /*Effect*
  *
  * 【确定性】
  *   同样的初始状态 + 同样的操作序列，跑 N 回合必得同样结果。
- *   延迟效果按 (回合, 阶段, 入队序号) 全序执行，不受哈希与地址影响。
  * ============================================================================
  */
 class XWCORE_API FTurnManager
@@ -101,33 +98,15 @@ public:
 	 */
 	FOnTurnPhase& OnPhase(ETurnPhase Phase);
 
-	// --- 延迟效果 -----------------------------------------------------
-
-	/** 注册某类效果的处理器。处理器是代码，不进存档。 */
-	void RegisterEffectHandler(FName EffectType, FDelayedEffectHandler Handler);
-
-	/**
-	 * 排一个延迟效果。
-	 * @param DelayTurns 几个回合之后触发。0 表示本回合稍后的阶段
-	 */
-	void ScheduleEffect(FDelayedEffect Effect, int32 DelayTurns, ETurnPhase TriggerPhase);
-
-	int32 GetPendingEffectCount() const { return PendingEffects.Num(); }
-
-	/** 供调试与存档查看 */
-	TConstArrayView<FDelayedEffect> GetPendingEffects() const { return PendingEffects; }
-
 	// --- 序列化 -------------------------------------------------------
 
 	/**
-	 * ⚠️ 只序列化**状态**（回合数、阶段、待触发的效果），
-	 *    不序列化委托与处理器 —— 那些是代码，由启动时重新注册。
+	 * ⚠️ 只序列化**状态**（回合数、阶段），不序列化委托 —— 那些是代码，由启动时重新注册。
 	 */
 	friend FArchive& operator<<(FArchive& Ar, FTurnManager& Manager);
 
 private:
 	void ExecutePhase(ETurnPhase Phase);
-	void RunDueEffects(ETurnPhase Phase);
 
 	int32 CurrentTurn = 0;
 	ETurnPhase CurrentPhase = ETurnPhase::TurnBegin;
@@ -137,10 +116,4 @@ private:
 	/** 每个阶段一个委托 */
 	FOnTurnPhase PhaseDelegates[(int32)ETurnPhase::Num];
 
-	TMap<FName, FDelayedEffectHandler> EffectHandlers;
-
-	TArray<FDelayedEffect> PendingEffects;
-
-	/** 单调递增，用于给同回合同阶段的效果定序 */
-	int64 NextSequenceNumber = 0;
 };

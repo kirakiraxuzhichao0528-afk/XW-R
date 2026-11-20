@@ -349,9 +349,6 @@ private:
 	/** 亲临的那一片（`IsPresentAt`）这一回合亮起 */
 	void TickPresenceHighlight();
 
-	/** 王的指令（第一版落地 L3a）：现在只有 V 键的心声开关；bFlag = 开 */
-	void IssueKingCommand(ECommandVerb Verb, bool bFlag);
-
 	// 透镜（玩家介入 E-1）
 	EXWLens Lens = EXWLens::None;
 	FXWLensData LensData;

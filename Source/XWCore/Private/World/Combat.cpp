@@ -29,9 +29,6 @@
 namespace XWCombat
 {
 
-/** 倒下到期不死的豁免（解耦 J8）：定义在文件末尾「怪物钩子」那一节 */
-bool IsExemptFromDownedDeath(const FXWWorld& World, FPersonHandle Person);
-
 // ---------------------------------------------------------------------------
 // ⭐ 小工具
 // ---------------------------------------------------------------------------
@@ -94,7 +91,7 @@ void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 	//      ⭐ ① 随 `CurrentHealth` 一起没了 —— **神性天生就有值**（出生带 10），
 	//         ⚠️⚠️ 不存在「还没初始化」那个状态，也就没有那个
 	//         「0 到底是没初始化还是真没血」的老坑。
-	//   ⭐ ② 还得留：`MaxHealth` 是派生的（序列 / 失控 / 神话形态都会改它），
+	//   ⭐ ② 还得留：`MaxHealth` 是派生的（序列 / 神话形态都会改它），
 	//      ⚠️ 收形态时要把超额的神性夹回去。
 	const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 	if (Stats.MaxHealth <= 0.0f) { return; }
@@ -399,8 +396,7 @@ void TickDowned(FXWWorld& World)
 		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
 		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
 	});
-	Dying.RemoveAll([&World](FPersonHandle H) { return IsExemptFromDownedDeath(World, H); });
-	Dying.RemoveAll([&World](FPersonHandle H) { return XWGodKingdom::IsKingdomGod(World, H); });   // 准神倒下不死：国库神性到 0 只是虚弱到极点（神国，用户 11-11）   // 正被献祭的不死（D-2a；献祭登记，解耦 J8）
+	Dying.RemoveAll([&World](FPersonHandle H) { return XWGodKingdom::IsKingdomGod(World, H); });   // 准神倒下不死：国库神性到 0 只是虚弱到极点（神国，用户 11-11）
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -448,8 +444,6 @@ void TickRecovery(FXWWorld& World)
 {
 	const FCombatParams& Params = World.CombatParams;
 
-	int32 Recovered = 0;
-
 	// --- 神性恢复 = 征兵链（2026-09-26 用户定，ER-6-5 3-c）---
 	//
 	//   掉的神性照旧分两份：92% 进伤兵池、8% 当场阵亡。回到自己的城、且城里有
@@ -463,10 +457,10 @@ void TickRecovery(FXWWorld& World)
 	//   ⚠️ 神性不守恒，这里不记账（用户 2026-09-26：「神性账本本来就不用对上」）。
 	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `FXWWorld::MovePersonTo`）。
 	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
-	auto RecoverOne = [&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
+	auto RecoverOne = [&World, &Params](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
 	{
 		if (XWGodKingdom::IsKingdomGod(World, Handle)) { return 0.0f; }   // 准神不靠兵营回补：神性就是国库（神国，用户 11-11）
-		const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 瘟疫压低的上限（L7c）
+		const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 上限乘效果「神性上限」（L7c；来源是角色词条）
 		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
 		EnsureHealthIn(World, Handle, Person);
 		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
@@ -503,7 +497,6 @@ void TickRecovery(FXWWorld& World)
 			&& Person.GetHeldDivinity() >= Stats.MaxHealth * Params.StandUpRatio)
 		{
 			Person.bIncapacitated = false;
-			++Recovered;
 		}
 		return Used;
 	};
@@ -563,8 +556,6 @@ void TickRecovery(FXWWorld& World)
 		Person = World.GetEntities().FindPerson(Handle);
 		Person->BoundReason += Gain;
 	}
-
-	World.LastCombatReport.RecoveredCount += Recovered;
 }
 
 
@@ -671,14 +662,12 @@ static void TickLandmarkHealing(FXWWorld& World)
 
 void TickCombat(FXWWorld& World)
 {
-	World.LastCombatReport.Reset();
-
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
 	MonsterTickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
 	TickLandmarkHealing(World);        // 神迹回血（ER-4-5c）
 	// ⚠️ 没有开战决策（旧 H-53）
-	// 失控者不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a）
+	// 怪物不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a、d4-c）
 	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
 	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
 }
@@ -690,21 +679,6 @@ void TickCombat(FXWWorld& World)
 namespace
 {
 	FCombatMonsterHooks& CombatMonsterHooks() { static FCombatMonsterHooks Hooks; return Hooks; }
-	TArray<FDownedDeathExemption>& DownedDeathExemptions() { static TArray<FDownedDeathExemption> List; return List; }
-}
-
-void AddDownedDeathExemption(FDownedDeathExemption Exemption)
-{
-	if (Exemption) { DownedDeathExemptions().Add(Exemption); }
-}
-
-bool IsExemptFromDownedDeath(const FXWWorld& World, FPersonHandle Person)
-{
-	for (FDownedDeathExemption Exemption : DownedDeathExemptions())
-	{
-		if (Exemption(World, Person)) { return true; }
-	}
-	return false;
 }
 
 void SetMonsterHooks(const FCombatMonsterHooks& Hooks)

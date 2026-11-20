@@ -418,7 +418,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 	//      ⭐ 真开局里 AI 会把犹格抢走，正好是那个局面。
 	{
 		const float Error = World.GetReasonPool().AuditConservation(
-			World.GetEntities(), &World.GetCities(), &World.GetGods(), &World.Items);
+			World.GetEntities(), &World.GetGods(), &World.Items);
 
 		// ⚠️ 阈值照搬 `XW.Core.ReasonConservation` 的 0.5 ——
 		//    ⭐ 上百回合的浮点累加会有零头，
@@ -674,7 +674,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		}
 
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: dealt %d, fulfilled %d, expired %d, backlash %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
+		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: fulfilled %d, expired %d, backlash %d"),   // 玩家介入 D-3b / D-3c
 			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
 		{   // 角色词条分布（2.0 落地 B3-9）：单独一个前缀，不进 [XW.Sim] 的逐行比对
 			TArray<FString> Lines;

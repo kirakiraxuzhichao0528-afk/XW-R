@@ -17,10 +17,10 @@ class FXWWorld;
  *
  * - 敕令表 `Edicts.csv`：一道一行。包旧指令的（`Verb` 不空，如宣战、任免）玩家照旧下原指令，指令层的关卡先过一遍敕令的检查；
  *   新敕令走动词 `IssueEdict`（Id = 敕令）
- * - 检查：解锁（星）→ 冷却 → 金币 → 精力（`XWAuthority`）→ 过审 → 承办人听令（`XWObedience`）→ 结算
+ * - 检查：解锁 → 冷却 → 金币 → 过审 → 承办人听令（`XWObedience`）→ 结算
  * - 结算：立刻（当场）或差事（`XWErrands`，差事结束时按评价结算）；博弈在 L7a
  * - 只管玩家（来源玩家或场景）；基础敕令挂的星对所有文明都卡对应的动词（`GateAll`，用户定 N1 乙）
- * - 过审按政体的审议（`Regimes.csv` 的 `Review`）：议事 / 投票 / 教会否决；被驳可以强行颁布（伤名分）
+ * - 过审：立了掌玺大臣府的，掌玺大臣看分量与他对王的不满，过线就封还；王可以强行颁布（本国人对王尊敬 −，2.0 落地 C1-6）
  * - 年号、谋划、过审许诺也记在这里（存档一段）
  */
 
@@ -38,8 +38,8 @@ XWCORE_API const TCHAR* GetEdictTargetId(EEdictTarget Target);
 enum class EEdictReview : uint8 { No = 0, Yes, HighOffice, Num };
 XWCORE_API const TCHAR* GetEdictReviewId(EEdictReview Review);
 
-/** 政体的审议（`Regimes.csv` 的 `Review` 列，政体维度「审议」） */
-enum class ERegimeReview : uint8 { None = 0, Council, Vote, ChurchVeto, Num };
+/** 过审的种类：None 没人审 · Council 掌玺大臣封还（2.0 落地 C1-6，过审投票删了） */
+enum class ERegimeReview : uint8 { None = 0, Council, Num };
 XWCORE_API const TCHAR* GetRegimeReviewId(ERegimeReview Review);
 
 /** 过审时玩家选的做法（`FXWCommand::Review`） */
@@ -74,13 +74,13 @@ struct FEdictDef
 	bool bHarms = false;
 	/** 还没做：去向的步号（L7a……）；空 = 这一步做了 */
 	FName Status;
-	/** 是哪张小阿卡纳的点数（第一版落地 L8c5t）：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按精力推（`GetSuit`） */
+	/** 是哪张小阿卡纳的点数（第一版落地 L8c5t）：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按类（`GetSuit`） */
 	ETarotRank Rank = ETarotRank::Num;
 	/** 派遣树的小类（L9c 第 11 行界面；只有 Dispatch 填）：Post 城里的岗位 · Build 城外营建 · Explore 探索与神迹 · People 人事 · Faith 信仰 · Military 军务 · Plot 密谋 */
 	FName Group;
 	/** 派遣下去挑做法用哪种差事的规划网（差事结算的照 ErrandKind；派出城的传教、出征填这里） */
 	FName PlanKind;
-	/** 一个人去做的事（L9c 神授）：下给神授的人时不花精力、不判听令 */
+	/** 一个人去做的事（L9c 神授）：下给神授的人时不判听令 */
 	bool bSolo = false;
 	/** 敕令的种（`EdictKinds.csv`，22 种）与路（Edict 敕令 · Free 不占次数 · Rescript 只在案里准 · Delegated 下放 · Entry 入口 · Delete 待删；2.0 落地 C1-6） */
 	FName Kind;
@@ -219,7 +219,7 @@ struct FEdictReviewResult
 	TArray<FEdictVote> Votes;
 	int32 Yes = 0;
 	int32 No = 0;
-	/** 过了（王独断、没人审、过半赞成；教会否决 = 反对没过半） */
+	/** 过了（没人审，或掌玺大臣没封还） */
 	bool bPassed = true;
 	/** 强行颁布要掉几点名分 */
 	float ForcePenalty = 0.0f;
@@ -363,7 +363,7 @@ namespace XWEdicts
 	XWCORE_API const FEdictDef* Find(FName Id);
 	/** 包这条旧指令的敕令（没有返回空） */
 	XWCORE_API const FEdictDef* FindByVerb(ECommandVerb Verb);
-	/** 这道敕令的花色（第一版落地 L8c5t，用户定 A）：它花的那类精力——内政星币、外交宝剑、军事权杖、神事圣杯；不花精力的按类（国策、赏罚、任免、差遣星币，对外、密谕宝剑，礼仪圣杯） */
+	/** 这道敕令的花色（第一版落地 L8c5t）：暗中的宝剑；其余按类——对外宝剑、礼仪圣杯、别的星币 */
 	XWCORE_API ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def);
 	/** 这道敕令记几点（王牌 ~ 十 = 1 ~ 10，宫廷牌看参数） */
 	XWCORE_API float GetPips(const FEdictDef& Def);
@@ -412,7 +412,7 @@ namespace XWEdicts
 
 	/**
 	 * 差遣外派（第一版落地 L8c6-1）：派人出城做外派工作的敕令（出征、建城、闯神迹、救人、探查、传教）。
-	 * 外派工作在规则兜底那一层，敕令只管关卡（精力、听令）：检查与执行交给那边登记的派人。
+	 * 外派工作在规则兜底那一层，敕令只管关卡（听令）：检查与执行交给那边登记的派人。
 	 * 命令：Actor 领头的人、People 同去的人、Tiles 每人的目标格（按 Actor、People 的顺序）、TargetCity、Ids[0] 工作的 Id、City 从哪座城派
 	 */
 	struct FEdictDispatch

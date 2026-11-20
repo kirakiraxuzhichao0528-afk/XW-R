@@ -303,16 +303,10 @@ Experiences.LostHome.Name,失去过家园
 # PlayerEvents.csv
 PlayerEvents.YogCapital.Name,选首都
 PlayerEvents.YogCapital.Text,选一块土地建首都
-PlayerEvents.AdamChild.Name,亚当所生
-PlayerEvents.AdamChild.Text,亚当孕育的孩子等待你的选择
 PlayerEvents.Story.Name,剧情待选
 PlayerEvents.Story.Text,{Subject}
-PlayerEvents.BattleTurn.Name,轮到出手
-PlayerEvents.BattleTurn.Text,交战中轮到「{Subject}」出手
 PlayerEvents.Idle.Name,有人没命令
 PlayerEvents.Idle.Text,「{Subject}」在等你下令
-PlayerEvents.BattleTurnCity.Name,城轮到出手
-PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Memorials.Name,急奏
 PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（临世时批阅，或留中）
 PlayerEvents.Production.Name,选生产
@@ -325,8 +319,6 @@ PlayerEvents.Preached.Name,他国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 年
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
-PlayerEvents.AdamOffer.Name,亚当能再孕育
-PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} 次）
 
 # UnlockTexts.csv
 UnlockTexts.ClearWoods.Name,砍伐树林
@@ -885,11 +877,9 @@ ModifierEffects.TradeRouteCapacity.Name,商路容量
 ModifierEffects.TradeRouteGold.Name,每条商路金币
 ModifierEffects.TradeRoutePct.Name,商路收入
 ModifierEffects.SpecialistSlots.Name,楼里的工位
-ModifierEffects.StorageSlots.Name,仓库格
 ModifierEffects.SkillResearchPoints.Name,术式研究点数
 ModifierEffects.Craft.Name,能打造
 ModifierEffects.CraftBonus.Name,打造的装备主属性加成
-ModifierEffects.StrategicCapacity.Name,战略资源上限
 ModifierEffects.VisionRadius.Name,城的视野半径
 ModifierEffects.UpkeepPct.Name,维护费
 ModifierEffects.PreachPct.Name,布道
@@ -909,8 +899,6 @@ ModifierEffects.Attr.Endurance.Name,耐力加值
 ModifierEffects.Attr.Intelligence.Name,智力加值
 ModifierEffects.Attr.Agility.Name,敏捷加值
 ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
-ModifierEffects.OracleRewardPct.Name,神谕的奖励（每 +100% 多抽一次）
-ModifierEffects.TrialRewardPct.Name,探索的奖励
 ModifierEffects.PolicySlots.Name,国策槽
 ModifierEffects.SchemeSlots.Name,谋划数
 ModifierEffects.FiefPartition.Name,均分继承：附庸领地传给子女时分开
@@ -966,7 +954,6 @@ Statuses.Cleanse.Name,净化
 Statuses.Dispel.Name,驱散
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体与宗教体制）
 Regimes.Polity.Abdication.Name,禅让制
-Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
 RegimeOrganizations.Senate.Name,长老神官会
 RegimeOrganizations.Court.Name,内殿
 Regime.OrganizationName,{Civ}{Organization}
@@ -1260,7 +1247,6 @@ Experiences.Stripped.Name,被削过爵
 Experiences.Restored.Name,复过爵
 Experiences.ReviewGood.Name,考评得过上
 Experiences.ReviewBad.Name,考评得过下
-ModifierEffects.NeighborYield.Gold.Name,相邻改良的金币
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
@@ -1791,11 +1777,11 @@ Policies.Policy.Talent.MartialSchool.Description,骑士团本部多一个位置�
 Policies.Policy.Talent.Learning.Name,学术振兴令
 Policies.Policy.Talent.Learning.Description,有书库的城多出科技；术式研究更快。
 Policies.Policy.Office.Integrity.Name,厚俸令
-Policies.Policy.Office.Integrity.Description,官俸多三成；贪的少三成。官员得利，奉纳署记恨。
+Policies.Policy.Office.Integrity.Description,官俸多三成；贪的少三成。神官得利，奉纳署记恨。
 Policies.Policy.Office.Merit.Name,勤务考核制
-Policies.Policy.Office.Merit.Description,差事进度更快；差事过了期限没办成，承办的人罚俸。王和教区署得利，全体官员记恨。
+Policies.Policy.Office.Merit.Description,差事进度更快；差事过了期限没办成，承办的人罚俸。王和教区署得利，全体神官记恨。
 Policies.Policy.Office.Collective.Name,一族连罪制
-Policies.Policy.Office.Collective.Description,贪的少三成；城更不安；告发的人多了；有人被判罪，家里的成年人一起罚俸。圣职监察院和戒律署得利，百姓和官员记恨。
+Policies.Policy.Office.Collective.Description,贪的少三成；城更不安；告发的人多了；有人被判罪，家里的成年人一起罚俸。圣职监察院和戒律署得利，百姓和神官记恨。
 Policies.Policy.Teach.Assimilate.Name,异族归化令
 Policies.Policy.Teach.Assimilate.Description,传教更快；新占的城对本国的认同每年多涨一点；新占的城不许封君世袭。王和宣教署得利，有爵的人记恨。
 Policies.Policy.Teach.Tribute.Name,附庸册封制

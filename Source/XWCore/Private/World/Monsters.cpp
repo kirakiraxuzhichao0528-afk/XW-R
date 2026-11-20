@@ -339,7 +339,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	const FMonsterDef* Def = Find(Monster->MonsterSpecies);
 	FString Note = FString::Printf(TEXT("%s died"), *Monster->Name);
 
-	// --- 掉落：击杀者有文明才掉（失控者、没文明的人、没有击杀者都不掉）---
+	// --- 掉落：击杀者有文明才掉（没文明的人、没有击杀者都不掉）---
 	const FPerson* By = World.GetEntities().FindPerson(Killer);
 	FCivilization* Civ = By ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
 	const FMonsterDropDef* Drop = Def ? FindDrop(Def->Tier) : nullptr;

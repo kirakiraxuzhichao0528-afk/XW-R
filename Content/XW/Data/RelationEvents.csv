@@ -4,7 +4,7 @@
 # From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· Protagonist（代行者，1e-3）· CivKing（事件里 Civ 那国的头，重做落地 1e-2c-3）· King（对方所属文明的王）· CityPeople（事件那座城的市民）· Governor（那座城的城主）· Civ / OtherCiv（事件的文明 / 对方文明，To 才能用）· God（事件的神，To 才能用）· Self（From 自己：心境，To 才能用；重做落地 1d）
 # Kind：关系种类 Id（身份写 1 = 设上），或 Count.<计数>（一起经历的次数），或 Experience.<经历 Id>（给 From 记一段经历，对方是 To 里的第一个人；N18，第一版落地 L8a：原 Experiences.csv 并进来，经历行排在表尾，同一件事关系先变）。Amount：怨恨、仇恨、愤怒按 From 的记仇系数放大，感恩、好感、悲痛按念旧情系数放大
 # From 还可以是 Parents（当事人与对方的父母，第 2 步 2b）；Cherished 也算配偶、亡配偶与父母子女（2b）
-# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayPeer（同途径、晋升前和他同一阶的同辈，2.0 落地 B4-2）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）· Soulmate（From 和当事人或对方是挚爱，第一版落地 L6）
+# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayPeer（同途径、晋升前和他同一阶的同辈，2.0 落地 B4-2）· Cherished（死者是他的恋人或挚友）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）· Soulmate（From 和当事人或对方是挚爱，第一版落地 L6）
 # MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
 # Causer：谁造成的（L9c 神性与理性，神看他在关系网络里造成的变化）：Subject / Other；空 = 照旧（感情冲着谁就是谁，心情不记）
 Id,Event,From,To,Kind,Amount,Condition,MergeTurns,Causer

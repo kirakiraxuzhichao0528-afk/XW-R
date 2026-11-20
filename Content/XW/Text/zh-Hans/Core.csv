@@ -316,7 +316,6 @@ Personality.Tier.Standard,标准
 Personality.Trait,平时：{Text}
 Personality.TypeName,{Type} 型
 Production.AtTile,{Name}（地块 {Tile}）
-Production.NotImplemented,{Name}（暂未开放）
 Production.Wonder,构筑神迹·{Name}（地块 {Tile}）
 
 Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）。平时：{Trait}压力大时：{Stress}
@@ -452,9 +451,7 @@ Rule.Why.Edict,敕令：{Edict}
 Rule.Why.Rescript,御批 {Cause}：{Verdict}
 Rule.Why.RetreatOutOfReach,交战中无法攻击到敌人，撤退
 Rule.Why.RouteDomestic,国内路线
-Rule.Why.RouteDomesticInfiltrate,国内路线，渗透
 Rule.Why.RouteInternational,国际路线
-Rule.Why.RouteInternationalInfiltrate,国际路线，渗透
 Rule.Why.ShootAfterMove,移动后攻击
 Rule.Why.ShootInRange,射程内有敌人，攻击
 Rule.Why.SlotSkill,槽位 {Slot} 为空，装备已解锁的「{Skill}」（术式表中第一条可装备的）
@@ -833,7 +830,7 @@ Command.TalkNoCase,议题不是一卷还开着的本国案
 Command.TalkNoOne,要先点几个人进来
 Command.TalkPokerFace,开着喜怒不形于色：脸色不显示
 Command.TalkBadFace,没有这种脸色
-Command.TalkBadLine,这一场没有这一句，或这句不是在场臣子说的
+Command.TalkBadLine,这一场没有这一句，或这句不是在场神仆说的
 Command.TalkMuted,他被禁言了
 Command.TalkFull,人已经满了
 Command.TalkNotSeen,王没看过这份文书

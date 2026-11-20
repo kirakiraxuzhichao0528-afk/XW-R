@@ -158,8 +158,6 @@ struct FDialogue
 	TArray<FTalkFile> Files;
 	TArray<FTalkMark> Marks;
 	int32 Turn = 0;
-	/** 一问一答说了几句 */
-	int32 Spoken = 0;
 	/** 这个议题臣子说了几句（冷场看它） */
 	int32 TopicLines = 0;
 	bool bOpen = true;
@@ -180,7 +178,7 @@ struct FDialogue
 
 	friend FArchive& operator<<(FArchive& Ar, FDialogue& D)
 	{
-		Ar << D.Id << D.Kind << D.Case << D.Host << D.Seats << D.Lines << D.Files << D.Marks << D.Turn << D.Spoken << D.TopicLines;
+		Ar << D.Id << D.Kind << D.Case << D.Host << D.Seats << D.Lines << D.Files << D.Marks << D.Turn << D.TopicLines;
 		Ar << D.bOpen << D.bPokerFace << D.Notice << D.Outcome << D.Waiting << D.WaitingIntent << D.RuleTier;
 		return Ar;
 	}

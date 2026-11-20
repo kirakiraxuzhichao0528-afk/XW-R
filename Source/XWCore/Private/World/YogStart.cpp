@@ -211,7 +211,6 @@ static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ
 	Person.State = Tile != INDEX_NONE ? EPersonState::OnMap : EPersonState::InCity;
 	Person.TileIndex = INDEX_NONE;
 	Person.MovementLeft = Person.MaxMovement;
-	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
 	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
 	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）

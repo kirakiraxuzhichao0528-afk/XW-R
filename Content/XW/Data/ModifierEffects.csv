@@ -48,8 +48,6 @@ TradeRouteGold,City,Flat
 ForeignTradeRouteGold,City,Flat
 TradeRoutePct,City,Percent
 SpecialistSlots,City,Flat
-StorageSlots,City,Flat
-StrategicCapacity,City,Flat
 SkillResearchPoints,City,Flat
 Craft,City,Flag
 CraftBonus,City,Flat
@@ -57,8 +55,6 @@ VisionRadius,City,Flat
 PreachPct,Civ,Percent
 FaithResistPct,Civ,Percent
 OpinionOfUs,Civ,Flat
-TrialRewardPct,Civ,Percent
-OracleRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
 DivinityCondense,Person,Flat
@@ -85,7 +81,6 @@ FiefPartition,Civ,Flag
 SalaryPct,Civ,Percent
 GraftPct,Civ,Percent
 DivinityCapPct,Person,Percent
-NeighborYield.Gold,Tile,Flat
 CondenseTurns,City,Flat
 CondensePieces,City,Flat
 FallenLeafPieces,Person,Flat

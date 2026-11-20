@@ -1,7 +1,7 @@
 {
   "_说明": [
     "灭亡结局（第一版落地 L8a）：主角死了，按死因演一段（Layer Ending，触发点 Ending，World.TriggerId = 死因），演完弹本朝史（剧情引擎按编年史拼，文字模板在文字表 Reign.*）。",
-    "死因：Battle 战死（死在交战里：怪物、交战国的人）· Assassinated 被刺杀（L7b 的刺杀写这个死因）· Usurped 被篡位（L7b 的篡位写这个死因）· Overwork 透支累死 · OldAge 老死 · Sacrifice 献祭（第一版主角不会被献，留着）· Slain 被不在交战的人所杀、Other 其他（两种合一段）。",
+    "死因：Battle 战死（死在交战里：怪物、交战国的人）· Assassinated 被刺杀（L7b 的刺杀写这个死因）· Usurped 被篡位（L7b 的篡位写这个死因）· OldAge 老死 · Sacrifice 献祭（第一版主角不会被献，留着）· Slain 被不在交战的人所杀、Other 其他（两种合一段）。",
     "主角这时还在注册表里（死亡通知在移除之前），所以能当角色。文字都是中文占位，改写自公版作品（_Source）；AGENTS 第五节例外。"
   ],
   "Version": 1,
@@ -29,14 +29,6 @@
         {"Text": "宫门是从里面打开的。来的人你都认识，有几个还是你亲手提拔的。"},
         {"Text": "你听见了他们的心声：不是恨，是等。等得太久了，等到不想再等。"},
         {"Text": "这一朝的故事，由坐上你位子的人去讲。他们会讲得和你记得的不一样。"}
-      ] },
-    { "Id": "Ending.Overwork", "Kind": "Dialog", "Layer": "Ending", "Trigger": "Ending", "Condition": "World.TriggerId == Overwork", "Summary": "{Hero.Name}累死在案前",
-      "_Source": "改写自《出师表》与《三国志·诸葛亮传》「事必躬亲」",
-      "Roles": [{"Name": "Hero", "From": "Trigger"}],
-      "Pages": [
-        {"Text": "奏章堆到了烛台那么高。你批完一本，底下又递上来三本。"},
-        {"Text": "鞠躬尽瘁，死而后已。你一直以为这是一句夸人的话。"},
-        {"Text": "灯油尽了。这一朝的故事，由活下来的人替你讲完。"}
       ] },
     { "Id": "Ending.OldAge", "Kind": "Dialog", "Layer": "Ending", "Trigger": "Ending", "Condition": "World.TriggerId == OldAge", "Summary": "{Hero.Name}寿终正寝",
       "_Source": "改写自《庄子·大宗师》「善吾生者，乃所以善吾死也」",

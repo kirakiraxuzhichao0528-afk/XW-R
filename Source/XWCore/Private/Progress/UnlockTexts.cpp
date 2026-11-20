@@ -75,13 +75,6 @@ namespace
 		case EUnlockType::Project:
 			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Str(TEXT("StarChart.UnlockProject")); }
 			break;
-		case EUnlockType::Regime:   // 体制（5b）
-			if (const FRegimeDef* D = XWRegime::Find(U.Id))
-			{
-				Out.Name = D->DisplayName;
-				Out.Text = XWText::Fmt(TEXT("StarChart.UnlockRegime"), TEXT("Kind"), FText::FromString(GetRegimeKindName(D->Kind)), TEXT("Summary"), FText::FromString(D->Summary));
-			}
-			break;
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
 			break;

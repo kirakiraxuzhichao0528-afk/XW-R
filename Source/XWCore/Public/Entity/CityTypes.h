@@ -210,9 +210,6 @@ struct FCity
 	/** 城是哪一回合被占下的（d3-d：只有占下的那一回合能选摧毁） */
 	int32 CapturedTurn = INDEX_NONE;
 
-	/** 这座城的家主给自己领地选的方略（世袭贵族制，第 5 步 5i，用户定）；别的政体空着 */
-	TArray<FName> Methods;
-
 	/** 攻下后下的令（第 5 步 5k）：Conciliate / Suppress / Edify（空 = 还没下），管到哪一回合（怀柔、教化） */
 	FName PacifyKind;
 	int32 PacifyUntil = 0;
@@ -255,7 +252,6 @@ struct FCity
 		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
-		Ar << City.Methods;       // 第 5 步 5i —— 121 → 122
 		Ar << City.PacifyKind << City.PacifyUntil;          // 第 5 步 5k 怀柔 / 镇压 / 教化 —— 124 → 125
 		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70
 		Ar << City.CapturedFrom;
@@ -334,15 +330,4 @@ struct FCityFoundingParams
 
 	/** 临海的额外住房 */
 	float CoastalHousingBonus;
-
-	/**
-	 * ⭐⭐ **每座城**的基础储物格（2026-09-22 用户定）。
-	 *
-	 * ⭐ 总容量 = 这个数 + 建筑给的储物格（`GetCityAppeasementSlots`）——
-	 *    ⚠️ 王庭只建在首都，⭐⭐ 所以**首都 100 格、别的城 20 格**。
-	 *
-	 * ⚠️⚠️ 2026-09-12 曾把「仓库容量」与「宫殿格子」拆成两个数，
-	 *    ⭐ 理由是采集队同时卸货会挤爆仓库 —— **采集已删，拆开的理由没了**。
-	 */
-	int32 BaseCityStorage;
 };

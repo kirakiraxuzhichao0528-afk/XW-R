@@ -138,7 +138,6 @@ namespace XWCityGrowth
 	XWCORE_API int32 TickCityGrowth(FCityHandle City, const FYields& CityYields,
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
-		const FReasonTraitParams& ReasonParams,
 		/**
 		 * ⭐⭐ **外部**给的增长倍率 —— ⚠️ 现在是**安宁度 × 忠诚度**两者之积。
 		 *

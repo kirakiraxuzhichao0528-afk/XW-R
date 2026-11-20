@@ -150,6 +150,7 @@ namespace
 		{
 			EBattleEvent Event;
 			if (!XWData::FindEnumByName(Text, &GetBattleEventId, Event)) { OutErrors.Add(FString::Printf(TEXT("%s unknown Listen \"%s\" (e.g. BasicAttackCompleted, AfterDamage)"), *Where, *Text)); }
+			else if (!IsBattleEventDispatched(Event)) { OutErrors.Add(FString::Printf(TEXT("%s Listen \"%s\" is never dispatched in battle, the trigger would never fire"), *Where, *Text)); }
 			else { Op.ListenEvent = (uint8)Event; }
 		}
 		// ER-6-11g c2：几率 / 条件（占指令的两个条件位）、每跳几率

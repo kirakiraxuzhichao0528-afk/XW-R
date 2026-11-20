@@ -31,12 +31,4 @@ namespace XWPersonFactory
 	/** 随机一份性格：按人群比例抽十六型，再给八维（`XWPersonality::Roll`，重做落地 0a） */
 	XWCORE_API FPersonality RollPersonality(FRandomStream& Stream);
 
-	/** ⚠️ 占位姓名生成器 */
-	XWCORE_API FString RollName(FRandomStream& Stream);
-
-	/** ⚠️ 占位出身生成器 */
-	XWCORE_API FString RollOrigin(FRandomStream& Stream);
-
-	/** 一次造好一个凡人：姓名、出身、人格都滚好 */
-	XWCORE_API FPerson RollMortal(FRandomStream& Stream);
 }

@@ -113,7 +113,6 @@ void FXWWorld::Reset()
 	PendingBargains.Reset();
 	Network.Reset();
 	AIRecords = FWorldAIRecords();   // 规则兜底的决策记录与个人目标的记账（L8c3、L8c4）
-	PenetrationLedger.Reset();
 	Entities.Reset();
 	Cities.Reset();
 	Districts.Reset();
@@ -176,14 +175,6 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 			TEXT("[XW] World generation validation failed: %s"), *GenCheck.Reason);
 		return;
 	}
-
-	// ⭐⭐ 订阅地块变更，维护魅力度的增量失效（M5.4）。
-	//
-	// ⚠️⚠️ **必须在这里绑，不能在 BindTurnHooks 里**：
-	//    Reset() 会整个换掉 GenResult（连同里面的 FWorldMap），
-	//    委托跟着一起没了；而 bHooksBound 已经是 true，重绑会被跳过。
-	//    ⭐ 症状是"建了矿山却没有任何格子被标脏" —— 不报错，只是不生效。
-	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 
 	const FHexGrid& Grid = GetGrid();
 	const int32 Width = Grid.GetWidth();
@@ -298,8 +289,6 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 		return;
 	}
 
-	// ⚠️ 与直开局同一个理由：Reset 换掉了 GenResult，委托要重新绑
-	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 
 	WorldSeed = Context.GetParams().Seed ^ 0x5EED5EED;
 	ReseedRandom(0);
@@ -320,35 +309,6 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	CivBirthParams.bHumanEmergence = true;
 
 	RefreshAllKnowledge();
-}
-
-/** ⭐ 地图上第一块站得住的地 —— ⚠️ 只在真开局给亚当找落脚点时用 */
-int32 FXWWorld::FindFirstPassableTile() const
-{
-	const FHexGrid& Grid = GetGrid();
-	const int32 TileCount = Grid.GetWidth() * Grid.GetHeight();
-
-	// ⚠️⚠️ **不能写 `TileCount / 2`**（2026-09-20 实机查出）——
-	//
-	//   ⭐ 60x40 的图上 `TileCount / 2 = 1200`，而 `1200 % 60 == 0`：
-	//      ⚠️⚠️ 那是**左边缘的中点**，不是地图中心。
-	//   ⭐⭐ 这一行旁边本来就写着「从地图中心往外找」——
-	//      那个意图**从来没实现过**，而且不报错。
-	const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
-
-	TArray<int32> Spiral;
-	Grid.GetSpiral(Center, FMath::Max(Grid.GetWidth(), Grid.GetHeight()), Spiral);
-
-	for (int32 TileIndex : Spiral)
-	{
-		if (TileIndex < 0 || TileIndex >= TileCount) { continue; }
-		if (XWMovement::IsStandable(GetMap(), TileIndex, MovementParams))
-		{
-			return TileIndex;
-		}
-	}
-
-	return INDEX_NONE;
 }
 
 void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
@@ -1149,29 +1109,6 @@ FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
 
 	// ⚠️ 谁也不信 —— 这是合法状态（外神还没靠近过他），不是错误
 	return NAME_None;
-}
-
-float FXWWorld::ReturnDivinityToGod(FPersonHandle PersonHandle, FGodHandle GodHandle,
-	float Amount)
-{
-	if (Amount <= 0.0f) { return 0.0f; }
-
-	FPerson* Person = Entities.FindPerson(PersonHandle);
-	FGod* God = Gods.Find(GodHandle);
-	if (!Person || !God) { return 0.0f; }
-
-	// 人身上有多少神性就只能还多少（体内神性 ≡ BoundReason）
-	const float Returned = FMath::Min(Amount, Person->BoundReason);
-	if (Returned <= 0.0f) { return 0.0f; }
-
-	Person->BoundReason -= Returned;
-	God->Divinity += Returned;
-
-	// ⚠️⚠️ **这里绝不能 `ReasonPool.Deposit(Returned)`** —— ⭐ `BoundReason`
-	//    **就是神性**，存进理性池等于凭空造理性。
-	//    ⭐ 神性已经还给了神（上面那行），⚠️ 理性池一个字都不该动。
-
-	return Returned;
 }
 
 bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
@@ -2077,9 +2014,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	{
 		FGod* Receiver = Gods.Find(Person->MainGod);
 		const bool bToGod = Receiver && !Receiver->bIsPlayerGod && Receiver->IsAlive();
-		const float ReasonBefore = bToGod ? Receiver->Reason : 0.0f;
 		XWReason::ReturnAllReason(*Person, ReasonPool, bToGod ? &Receiver->Reason : nullptr, XWParams::Get<FReasonPoolParams>().SoulToGodShare);   // 灵魂上天：一部分给神，其余回池
-		if (bToGod && Person->Civilization.IsSet() && IsPlayerControlled(Person->Civilization)) { Receiver->ReasonFromYog += Receiver->Reason - ReasonBefore; }   // 扶持别的神（L5c）
 	}
 
 	const FCivilizationHandle Civ = Person->Civilization;
@@ -2110,8 +2045,6 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 {
 	const FYieldTable& Table = FYieldTable::GetPlaceholder();
-
-	LastResearchReport.Reset();
 
 	// --- ⭐⭐ 决策记录（M8.1）-------------------------------------------
 	//
@@ -2271,7 +2204,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWEvents::Signal(*this, TEXT("Born"), Newborn);   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
 		};
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
-			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
+			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams,
 			ExternalGrowth,
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
 			0.0f,   // 长人后留粮（蛇巢粮仓 2026-11-08 随神的特色删，D3-1）
@@ -2498,7 +2431,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWFactions::TickTurn(*this));   // 派系：攒不满、递联名上书、反扑到期（L3d-5）
 	XW_TICK(XWRules::TickDelegatedRescripts(*this));   // 代批的人批他那几组奏章（L3c-7）
 	XW_TICK(XWMemorials::TickTurn(*this));   // 奏章：外交来书、留中失望、过期、学者献策（L3c）
-	XW_TICK(XWAuthority::TickTurn(*this));   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
 	XW_TICK(XWYogAbilities::TickTurn(*this));   // 犹格·索托斯的能力：这一回合的面板、预兆、亲临清掉（第一版落地 L5f）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
@@ -2887,7 +2819,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 		if (!Completed.IsNone())
 		{
-			LastResearchReport.Completed.Add(Completed);
 			FWorldEvent Done;   // 最近发生的事（AI b5）
 			Done.Kind = EWorldEventKind::ResearchDone;
 			Done.Civ = CivHandle;
@@ -2901,12 +2832,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	XWRegime::EnsureOrganization(*this, CivHandle);
 
 	// 时代不再由星位图推进（重做落地 3a：全世界共用，由晋升推进，`XWEra`）
-}
-
-/** 地块变了 → 周围的区域相邻加成标脏（魅力 L2a-5a 删了，这里只剩相邻加成） */
-void FXWWorld::OnTileChangedForAdjacency(int32 TileIndex, ETileChangeFlags Changes)
-{
-	// 区域相邻加成删了（D3-3），楼格没有相邻缓存（2.0 落地 B5）
 }
 
 const FAppearance& FXWWorld::GetOrRollAppearance(FPersonHandle Person)

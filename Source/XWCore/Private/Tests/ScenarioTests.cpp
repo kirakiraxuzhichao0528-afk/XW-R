@@ -3153,7 +3153,7 @@ namespace XWScenario
 			if (Got != (int32)S.GetNumberField(TEXT("Is"))) { Run.Fail(Index, FString::Printf(TEXT("storyteller direction expected %d, got %d (tension %.1f, target %.1f)"), (int32)S.GetNumberField(TEXT("Is")), Got, XWStoryEngine::GetTension(Run.World, Civ), XWStoryEngine::GetTargetTension(Run.World, Civ))); }
 			return true;
 		}
-		if (Check == TEXT("StoryHappened"))   // {"Check":"StoryHappened","Id":"Ending.Overwork","Is":true}
+		if (Check == TEXT("StoryHappened"))   // {"Check":"StoryHappened","Id":"Ending.Assassinated","Is":true}
 		{
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
@@ -3209,7 +3209,7 @@ namespace XWScenario
 			if (Got != (int32)S.GetNumberField(TEXT("Count"))) { Run.Fail(Index, FString::Printf(TEXT("%s experience %s expected %d, got %d"), *Who, *S.GetStringField(TEXT("Id")), (int32)S.GetNumberField(TEXT("Count")), Got)); }
 			return true;
 		}
-		if (Check == TEXT("ReignHistory"))   // 主角死后拼好的本朝史：{"Check":"ReignHistory","Cause":"Overwork","AtLeast":4}
+		if (Check == TEXT("ReignHistory"))   // 主角死后拼好的本朝史：{"Check":"ReignHistory","Cause":"Assassinated","AtLeast":4}
 		{
 			FString Cause;
 			if (S.TryGetStringField(TEXT("Cause"), Cause) && Run.World.StoryState.EndingCause != FName(*Cause)) { Run.Fail(Index, FString::Printf(TEXT("ending cause expected %s, got %s"), *Cause, *Run.World.StoryState.EndingCause.ToString())); }
@@ -3765,7 +3765,11 @@ namespace XWScenario
 			// 亚当在建首都时生下的第一人（2026-11-07 起自动生，D1-5）：{"Do":"YogChild","As":"Id"}
 			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(Run.World);
 			FPersonHandle Child;
-			Run.World.GetEntities().ForEachPerson([&Child, Yog](FPersonHandle H, const FPerson& P) { if (!Child.IsSet() && P.bAdamChild && P.Civilization == Yog) { Child = H; } });
+			Run.World.GetEntities().ForEachPerson([&Child, Yog, &Run](FPersonHandle H, const FPerson& P) { if (!Child.IsSet() && P.Civilization == Yog && XWKin::IsAdamChild(Run.World, H)) { Child = H; } });
+			if (!Child.IsSet() && !Run.World.Adam.IsSet())   // 不是真开局就没有亚当这个人，认不出父母：取犹格之国开局时除主角外唯一的那个人（S3-50 删了 bAdamChild）
+			{
+				Run.World.GetEntities().ForEachPerson([&Child, Yog](FPersonHandle H, const FPerson& P) { if (!Child.IsSet() && P.Civilization == Yog && !P.bProtagonist) { Child = H; } });
+			}
 			if (!Child.IsSet()) { Run.Fail(Index, TEXT("Adam bore nobody when the capital was founded")); return; }
 			FString As;
 			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Child); }
@@ -4678,7 +4682,7 @@ namespace XWScenario
 		else if (Check == TEXT("Conservation"))
 		{
 			// 理性守恒误差 < 0.01（ER-6-11g a）
-			const float Error = Run.World.GetReasonPool().AuditConservation(Run.World.GetEntities(), &Run.World.GetCities(), &Run.World.GetGods(), &Run.World.Items);
+			const float Error = Run.World.GetReasonPool().AuditConservation(Run.World.GetEntities(), &Run.World.GetGods(), &Run.World.Items);
 			if (Error >= 0.01f) { Run.Fail(Index, FString::Printf(TEXT("reason conservation error %.4f"), Error)); }
 		}
 		else if (Check == TEXT("Divinity"))

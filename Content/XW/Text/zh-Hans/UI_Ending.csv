@@ -9,7 +9,6 @@ UI.Ending.Title.Death.Usurped,王位被夺
 UI.Ending.Title.Death.Battle,战死沙场
 UI.Ending.Title.Death.Slain,死于非命
 UI.Ending.Title.Death.Sacrifice,献身于神
-UI.Ending.Title.Death.Overwork,积劳而亡
 UI.Ending.Title.Death.OldAge,寿终正寝
 UI.Ending.Title.Death.Other,王已逝去
 UI.Ending.Flavor.YogMadness,门不再有人看守。
@@ -20,7 +19,6 @@ UI.Ending.Flavor.Death.Usurped,王座换了主人。
 UI.Ending.Flavor.Death.Battle,化身倒在了战场上。
 UI.Ending.Flavor.Death.Slain,化身倒下了。
 UI.Ending.Flavor.Death.Sacrifice,化身把自己献给了神。
-UI.Ending.Flavor.Death.Overwork,化身耗尽了最后一分力气。
 UI.Ending.Flavor.Death.OldAge,化身走完了一生。
 UI.Ending.Flavor.Death.Other,化身离开了这个世界。
 UI.Ending.Year,第 {N} 年

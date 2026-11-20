@@ -311,20 +311,6 @@
           {"Text": "让他自己缓过来", "Effects": ["Hero.AddRelation Terror Self +10"]}
          ]}
       ] },
-    { "Id": "Frag.DongYong", "Kind": "Dialog", "Trigger": "Chronicle.Chosen", "Category": "Faith", "Tension": -1,
-      "Summary": "神选中了{Hero.Name}",
-      "_Source": "干宝《搜神记》董永与天女",
-      "Roles": [
-        {"Name": "Hero", "From": "Trigger"}
-      ],
-      "Pages": [
-        {"Text": "从前有个穷人卖身葬父，路上遇见一个女子要嫁他，替他织了三百匹绢还了债，临走才说：「我是天上的织女，天帝感你孝心，叫我来帮你。」"},
-        {"Text": "现在，也有一位神看中了{Hero.Name}。神给的东西，总是要还的。",
-         "Options": [
-          {"Text": "王为{Hero.Name}高兴", "Effects": ["Hero.AddRelation Joy Self +15", "Hero.AddRelation Trust Protagonist +5"]},
-          {"Text": "王提醒{Hero.Name}：神的恩情最难还", "Effects": ["Hero.AddRelation Terror Self +5", "Hero.AddRelation Respect Protagonist +10"]}
-         ]}
-      ] },
     { "Id": "Frag.SkyFalling", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Faith", "Tension": 1,
       "Summary": "{Hero.Name}整夜担心天会塌下来",
       "_Source": "《列子·天瑞》杞人忧天",

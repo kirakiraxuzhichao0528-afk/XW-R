@@ -273,16 +273,10 @@ Experiences.Deported.Name,追放されたことがある
 Experiences.LostHome.Name,故郷を失ったことがある
 PlayerEvents.YogCapital.Name,首都を選ぶ
 PlayerEvents.YogCapital.Text,首都を築く土地を選ぶ
-PlayerEvents.AdamChild.Name,アダムの生みし者
-PlayerEvents.AdamChild.Text,アダムが生んだ子があなたの選択を待っている
 PlayerEvents.Story.Name,物語の選択待ち
 PlayerEvents.Story.Text,{Subject}
-PlayerEvents.BattleTurn.Name,手番が来た
-PlayerEvents.BattleTurn.Text,交戦中、「{Subject}」の手番が来た
 PlayerEvents.Idle.Name,命令待ちの人がいる
 PlayerEvents.Idle.Text,「{Subject}」が命令を待っている
-PlayerEvents.BattleTurnCity.Name,都市の手番が来た
-PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
 PlayerEvents.Memorials.Name,急ぎの上奏
 PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、御裁可を待っている（臨世のときに裁可するか、留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
@@ -295,8 +289,6 @@ PlayerEvents.Preached.Name,他国の布教
 PlayerEvents.Preached.Text,{Subject}の布教、すでに {Count} 年
 PlayerEvents.Promote.Name,昇格できる
 PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
-PlayerEvents.AdamOffer.Name,アダムがまた産める
-PlayerEvents.AdamOffer.Text,アダムはあなたのためにもう一人産める（残り {Count} 回）
 UnlockTexts.ClearWoods.Name,森の伐採
 UnlockTexts.ClearWoods.Text,自国の領土で森のマスに立つ人は森を伐り払い、生産力を得られる。そのマスが属する都市の建設中の項目に入る。一度で今年の移動力を使い切る
 UnlockTexts.ClearRainforest.Name,熱帯雨林の伐採
@@ -714,11 +706,9 @@ ModifierEffects.TradeRouteCapacity.Name,交易路の容量
 ModifierEffects.TradeRouteGold.Name,交易路ごとの金貨
 ModifierEffects.TradeRoutePct.Name,交易路の収入
 ModifierEffects.SpecialistSlots.Name,建物の持ち場
-ModifierEffects.StorageSlots.Name,倉庫の枠
 ModifierEffects.SkillResearchPoints.Name,術式研究ポイント
 ModifierEffects.Craft.Name,鍛造できる
 ModifierEffects.CraftBonus.Name,鍛造した装備の主能力への加算
-ModifierEffects.StrategicCapacity.Name,戦略資源の上限
 ModifierEffects.VisionRadius.Name,都市の視界半径
 ModifierEffects.UpkeepPct.Name,維持費
 ModifierEffects.PreachPct.Name,布教
@@ -738,8 +728,6 @@ ModifierEffects.Attr.Endurance.Name,耐久の加算
 ModifierEffects.Attr.Intelligence.Name,知力の加算
 ModifierEffects.Attr.Agility.Name,敏捷の加算
 ModifierEffects.WonderProductionPct.Name,構築神跡への生産力
-ModifierEffects.OracleRewardPct.Name,神託の報酬（+100% ごとに抽選 1 回追加）
-ModifierEffects.TrialRewardPct.Name,探索の報酬
 ModifierEffects.PolicySlots.Name,国策枠
 ModifierEffects.SchemeSlots.Name,謀略数
 ModifierEffects.FiefPartition.Name,均分相続：従属領を子らに分けて継がせる
@@ -795,7 +783,6 @@ Statuses.Cleanse.Name,浄化
 Statuses.Dispel.Name,解呪
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体と宗教体制）
 Regimes.Polity.Abdication.Name,禅譲制
-Regimes.Polity.Abdication.Summary,首都の城主が君王で、君王が後継者に位を譲る。現在：君王は首都 +1 生産力、城主はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
 RegimeOrganizations.Senate.Name,長老神官会
 RegimeOrganizations.Court.Name,内殿
 Regime.OrganizationName,{Civ}の{Organization}
@@ -1089,7 +1076,6 @@ Experiences.Stripped.Name,爵を削られた
 Experiences.Restored.Name,爵を回復した
 Experiences.ReviewGood.Name,考課で上を得た
 Experiences.ReviewBad.Name,考課で下を得た
-ModifierEffects.NeighborYield.Gold.Name,隣接する改良の金貨
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前
@@ -1524,11 +1510,11 @@ Policies.Policy.Talent.MartialSchool.Description,武人が得をし、外務宗�
 Policies.Policy.Talent.Learning.Name,学術振興令
 Policies.Policy.Talent.Learning.Description,書庫のある城の科学が増え、術式の研究が早くなる。
 Policies.Policy.Office.Integrity.Name,俸禄厚遇令
-Policies.Policy.Office.Integrity.Description,官俸が三割増え、着服が三割減る。官が得をし、財務省は恨む。
+Policies.Policy.Office.Integrity.Description,官俸が三割増え、着服が三割減る。神官が得をし、財務省は恨む。
 Policies.Policy.Office.Merit.Name,勤務考課制
-Policies.Policy.Office.Merit.Description,差事の進みが早くなる。王と内務省が得をし、官は恨む。
+Policies.Policy.Office.Merit.Description,差事の進みが早くなる。王と内務省が得をし、神官は恨む。
 Policies.Policy.Office.Collective.Name,一族連座制
-Policies.Policy.Office.Collective.Description,着服が三割減り、城が落ち着かなくなる。会計検査院と司法省が得をし、民と官は恨む。
+Policies.Policy.Office.Collective.Description,着服が三割減り、城が落ち着かなくなる。会計検査院と司法省が得をし、民と神官は恨む。
 Policies.Policy.Teach.Assimilate.Name,異族帰化令
 Policies.Policy.Teach.Assimilate.Description,布教が早くなる。王と外務宗教省が得をし、爵位のある者は恨む。
 Policies.Policy.Teach.Tribute.Name,附庸冊封制

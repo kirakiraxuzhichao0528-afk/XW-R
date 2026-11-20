@@ -903,7 +903,7 @@ namespace
 
 		void ListTradeRoutes()
 		{
-			// 本文明见过城中心的别的城 × 要不要渗透（只对别国的城）
+			// 本文明见过城中心的别的城
 			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(City.Civilization);
 			if (!Knowledge) { return; }
 			TArray<FCityHandle> All;
@@ -913,14 +913,9 @@ namespace
 			{
 				const FCity* Other = World.GetCities().Find(H);
 				if (H == Out.City || !Other || !Knowledge->IsExplored(Other->CenterTile)) { continue; }
-				const int32 Variants = Other->Civilization != City.Civilization ? 2 : 1;
-				for (int32 V = 0; V < Variants; ++V)
-				{
-					FXWCommand C = MakeCity(ECommandVerb::OpenTradeRoute);
-					C.TargetCity = H;
-					C.bFlag = V == 1;
-					Try(C, T);
-				}
+				FXWCommand C = MakeCity(ECommandVerb::OpenTradeRoute);
+				C.TargetCity = H;
+				Try(C, T);
 			}
 			if (T.bFailed) { CloseMostCommon(ECommandVerb::OpenTradeRoute, T, TEXT(""), TEXT("")); }
 		}

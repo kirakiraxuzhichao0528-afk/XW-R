@@ -149,7 +149,7 @@ bool FXWCoreReasonConservationTest::RunTest(const FString& Parameters)
 	// ⚠️ 开局就要成立 —— ⭐ 不然后面每一回合的误差都说不清是谁引进来的
 	{
 		const float Error = World.GetReasonPool().AuditConservation(
-			World.GetEntities(), &World.GetCities(), &World.GetGods(), &World.Items);
+			World.GetEntities(), &World.GetGods(), &World.Items);
 
 		TestTrue(FString::Printf(TEXT("reason conserved at start (error %.4f)"), Error),
 			Error < 0.01f);
@@ -164,7 +164,7 @@ bool FXWCoreReasonConservationTest::RunTest(const FString& Parameters)
 
 	{
 		const float Error = World.GetReasonPool().AuditConservation(
-			World.GetEntities(), &World.GetCities(), &World.GetGods(), &World.Items);
+			World.GetEntities(), &World.GetGods(), &World.Items);
 
 		// ⚠️ 阈值放在 0.5：⭐ 上百回合的浮点累加会有零头，
 		//    ⚠️⚠️ 但**真正的漏账是几十上百的量级**（历史上那次是 0 → 50），
@@ -411,7 +411,7 @@ bool FXWCoreSaveRoundTripTest::RunTest(const FString& Parameters)
 	// ③ 守恒
 	for (const FXWWorld* W : { A.Get(), B.Get() })
 	{
-		const float Error = W->GetReasonPool().AuditConservation(W->GetEntities(), &W->GetCities(), &W->GetGods(), &W->Items);
+		const float Error = W->GetReasonPool().AuditConservation(W->GetEntities(), &W->GetGods(), &W->Items);
 		TestTrue(FString::Printf(TEXT("reason conserved (error %.4f)"), Error), Error < 0.5f);
 	}
 
