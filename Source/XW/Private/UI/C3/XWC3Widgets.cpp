@@ -842,9 +842,13 @@ namespace XWC3
 					+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
 				];
 		};
+		// 样张 11 .rep：端正的纸页（3 黑边 + 2 内线 + 深底）；原来借了批阅文书桌上那张歪放的纸 docs/paper（11-20 试玩：年报整页是斜的）
 		TSharedRef<SWidget> Paper = bDark
 			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2, 0.f, 0.f)] + SOverlay::Slot().Padding(3.f)[Fill(Panel, 0.f, 0.f)])
-			: StaticCastSharedRef<SWidget>(SNew(SImage).Image(Image(TEXT("docs/paper"))));
+			: StaticCastSharedRef<SWidget>(SNew(SOverlay)
+				+ SOverlay::Slot()[Fill(FLinearColor::FromSRGBColor(FColor(0x0a, 0x08, 0x0b)), 0.f, 0.f)]
+				+ SOverlay::Slot().Padding(3.f)[Fill(FLinearColor::FromSRGBColor(FColor(0x3d, 0x33, 0x40)), 0.f, 0.f)]
+				+ SOverlay::Slot().Padding(5.f)[Fill(FLinearColor::FromSRGBColor(FColor(23, 19, 26, 245)), 0.f, 0.f)]);
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod()]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -1517,11 +1521,15 @@ namespace XWC3
 		}
 		Col->AddSlot().FillHeight(1.f)[Args.Body.IsValid() ? Args.Body.ToSharedRef() : SNullWidget::NullWidget];
 
-		return SNew(SBox).Padding(FMargin(112.f, 134.f, 0.f, 0.f)).HAlign(HAlign_Left).VAlign(VAlign_Top)
+		// 摆在居中的 1600 x 900 设计框里（左 112、上 134）：窗口宽高比不是 16:9 时也居中（11-20 试玩：面板偏左下）
+		return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
-				SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
+				SNew(SBox).WidthOverride(1600.f).HeightOverride(900.f).Padding(FMargin(112.f, 134.f, 0.f, 0.f)).HAlign(HAlign_Left).VAlign(VAlign_Top)
 				[
-					SNew(SPanelC3).bDash(true).Padding(FMargin(24.f, 10.f, 24.f, 18.f))[Col]
+					SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
+					[
+						SNew(SPanelC3).bDash(true).Padding(FMargin(24.f, 10.f, 24.f, 18.f))[Col]
+					]
 				]
 			];
 	}

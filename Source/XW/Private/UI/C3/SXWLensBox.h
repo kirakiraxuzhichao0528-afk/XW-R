@@ -13,7 +13,7 @@ class SWidget;
 namespace XWC3Lens
 {
 	TSharedRef<SWidget> MakeBox();
-	/** 开发命令：切透镜（Map / Improve / Faith / Work）；展开图例 */
+	/** 开发命令：切透镜（Map / Improve / Faith / Work）；展开 / 收起图例 */
 	void DevSet(const FString& Lens);
 	void DevLegend();
 }

@@ -574,8 +574,8 @@ namespace XWC3StarsImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(120.f)[Label(NodeName(N), Kai(ESize::M, true), Cream)]]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(Join({ Anchor ? XWTheme::Fmt(TEXT("UI.Stars.At"), TEXT("X"), NodeName(Anchor)) : FText::GetEmpty(), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N->Cost)), TEXT("Fuel"), FuelName(N->Tree)) }), ESize::S, Dim)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Tag, ESize::S, St == EStar::Lit ? Gold : St == EStar::Locked ? Bad : Cream)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Join({ Anchor ? XWTheme::Fmt(TEXT("UI.Stars.At"), TEXT("X"), NodeName(Anchor)) : FText::GetEmpty(), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N->Cost)), TEXT("Fuel"), FuelName(N->Tree)) }), Sans(ESize::S), Dim, /*bWrap*/ true)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Txt(Tag, ESize::S, St == EStar::Lit ? Gold : St == EStar::Locked ? Bad : Cream)]   // 留空（11-20 试玩：「花费 2需要：…」挤成一串）
 					]
 				];
 			}

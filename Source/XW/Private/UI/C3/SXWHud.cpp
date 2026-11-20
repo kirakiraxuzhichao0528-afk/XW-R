@@ -3,6 +3,10 @@
 #include "UI/C3/SXWHud.h"
 
 #include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWErrandsPanel.h"
+#include "UI/C3/SXWMarketPanel.h"
+#include "UI/C3/SXWRegimePanel.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "UI/C3/SXWCityPage.h"
 #include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWAllGates.h"
@@ -91,8 +95,8 @@ namespace XWC3HudImpl
 	/** 左侧导航八项（样张 10 的次序）：Id、图标、名字键、没登记时写第几步 */
 	struct FNavDef { const TCHAR* Id; const TCHAR* Icon; int32 Step; };
 	const FNavDef Navs[] = {
-		{ TEXT("Report"), TEXT("icon/g-docs"), 8 }, { TEXT("Person"), TEXT("icon/ic-person"), 12 }, { TEXT("Church"), TEXT("icon/ic-crown"), 14 }, { TEXT("Diplomacy"), TEXT("alert/war"), 17 },
-		{ TEXT("Stars"), TEXT("oracle/g-eye"), 18 }, { TEXT("Errands"), TEXT("icon/g-summon"), 15 }, { TEXT("Market"), TEXT("alert/outbid"), 20 }, { TEXT("Chronicle"), TEXT("deco/scroll"), 16 } };
+		{ TEXT("Report"), TEXT("nav/report"), 8 }, { TEXT("Person"), TEXT("nav/person"), 12 }, { TEXT("Church"), TEXT("nav/church"), 14 }, { TEXT("Diplomacy"), TEXT("nav/diplomacy"), 17 },
+		{ TEXT("Stars"), TEXT("nav/stars"), 18 }, { TEXT("Errands"), TEXT("nav/errands"), 15 }, { TEXT("Market"), TEXT("nav/market"), 20 }, { TEXT("Chronicle"), TEXT("nav/chronicle"), 16 } };   // 样张 10 导航的八个符号（2026-11-20 起；原来借警报、印章的图）
 
 	/** 警报归到导航哪一项（红点，规格 H1） */
 	FName NavOfAlert(FName Kind)
@@ -280,12 +284,14 @@ namespace XWC3HudImpl
 					SNew(SOverlay)
 					+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Top)[SAssignNew(Top, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 70.f, 0.f, 0.f))[SAssignNew(Alerts, SBox)]
-					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(14.f, 84.f, 0.f, 0.f))[SAssignNew(Nav, SBox)]
+					// 左侧导航：底下让出透镜盒与键位（约 100）；窗口不够高时整列等比缩小（只缩不放），不压到透镜盒（11-20 试玩）
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Fill).Padding(FMargin(14.f, 84.f, 0.f, 100.f))
+					[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Top)[SAssignNew(Nav, SBox)]]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 80.f, 22.f, 0.f))[SAssignNew(Rack, XWC3::SRack)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 200.f, 112.f, 0.f))[SAssignNew(Feed, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 300.f, 20.f))[SAssignNew(Powers, SBox)]   // 权能栏（C3 第 11 步）
-					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 52.f))[XWC3Lens::MakeBox()]   // 透镜盒与图例（C3 第 26 步 O13、O14）
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(100.f, 0.f, 0.f, 52.f))[XWC3Lens::MakeBox()]   // 透镜盒与图例（C3 第 26 步 O13、O14）；左 100 = 导航列右边，图例往上展开不压导航（11-20）
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
 					[
 						XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })
@@ -392,11 +398,14 @@ namespace XWC3HudImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 							[
+								SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)   // 圆框与图标都定死尺寸：格子怎么拉都保持正圆（11-20 试玩：窄高窗口里被拉成椭圆）
+								[
 								SNew(SOverlay)
-								+ SOverlay::Slot()[SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)[SNew(SImage).Image(Image(TEXT("seal/medring")))]]
-								+ SOverlay::Slot().Padding(12.f)[SNew(SImage).Image(Image(D.Icon)).ColorAndOpacity(FSlateColor(bOn ? Cream : OffText))]
+								+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
+								+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(D.Icon)).ColorAndOpacity(FSlateColor(bOn ? Cream : OffText))]]
 								+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
 								[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility(Dots.Contains(Id) ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
+								]
 							]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::XS), bOn ? Cream : OffText)]
 						]
@@ -683,6 +692,11 @@ namespace XWC3Hud
 		if (!NavHandlers().Contains(TEXT("Stars"))) { SetNavHandler(TEXT("Stars"), FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart)); }   // 第 18 步前开旧的星位图
 		if (!NavHandlers().Contains(TEXT("Diplomacy"))) { SetNavHandler(TEXT("Diplomacy"), FSimpleDelegate::CreateLambda([]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, FCivilizationHandle()); })); }   // 第 17 步
 		if (!NavHandlers().Contains(TEXT("Chronicle"))) { SetNavHandler(TEXT("Chronicle"), FSimpleDelegate::CreateLambda([]() { XWC3Chronicle::Open(); })); }   // 第 16 步
+		// 人物、教廷、差事、集市的新面板第 12 ~ 20 步都已落地，原来没挂上导航（11-20 试玩：这几项一直灰着）
+		if (!NavHandlers().Contains(TEXT("Person"))) { SetNavHandler(TEXT("Person"), FSimpleDelegate::CreateLambda([]() { if (const FXWWorld* Wd = XWC3Court::World()) { XWC3Person::Open(Wd->GetProtagonist()); } })); }   // 10-2 甲：化身自己的人物面板
+		if (!NavHandlers().Contains(TEXT("Church"))) { SetNavHandler(TEXT("Church"), FSimpleDelegate::CreateLambda([]() { XWC3Regime::Open(0); })); }
+		if (!NavHandlers().Contains(TEXT("Errands"))) { SetNavHandler(TEXT("Errands"), FSimpleDelegate::CreateLambda([]() { XWC3Errands::Open(); })); }
+		if (!NavHandlers().Contains(TEXT("Market"))) { SetNavHandler(TEXT("Market"), FSimpleDelegate::CreateLambda([]() { XWC3Market::Open(); })); }
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid()) { return; }
 		if (!Root().IsValid())

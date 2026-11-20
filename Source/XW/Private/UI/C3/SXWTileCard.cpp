@@ -139,7 +139,7 @@ namespace XWC3TileImpl
 			if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->GetViewportSize(Vp); }
 			FVector2D Px;
 			if (!R || !PC || Tile == INDEX_NONE || !PC->ProjectWorldLocationToScreen(R->GetTileIconAnchor(Tile), Px)) { return; }
-			const double Scale = 900.0 / FMath::Max(1.0, FMath::Min(Vp.X, Vp.Y));
+			const double Scale = 1.0 / FMath::Max(0.01, (double)SXWLayerHost::DesignScale(Vp));   // 与层宿主同一个缩放
 			const FVector2D D = Px * Scale;
 			const FVector2D Design(Vp.X * Scale, Vp.Y * Scale);
 			if (D.X < 0.0 || D.Y < 0.0 || D.X > Design.X || D.Y > Design.Y) { return; }
@@ -385,7 +385,7 @@ namespace XWC3Tile
 		S->bOmni = bOmniPreview;
 		S->Rebuild();
 		STileCard::Live() = S;
-		Host->Push(SXWLayerHost::ELayer::Card, S);
+		Host->Push(SXWLayerHost::ELayer::Card, S, /*bDim*/ false);
 	}
 
 	void Close()

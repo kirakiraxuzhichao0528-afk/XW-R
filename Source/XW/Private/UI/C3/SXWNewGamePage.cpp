@@ -367,7 +367,7 @@ namespace XWC3NewGame
 		H->ClearAll();
 		TSharedRef<SNewGame> S = SNew(SNewGame).Wizard(Wizard).Page(Page);
 		SNewGame::Live() = S;
-		H->Push(SXWLayerHost::ELayer::Page, S);
+		H->Push(SXWLayerHost::ELayer::Page, S, /*bDim*/ false);
 		if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetKeyboardFocus(S, EFocusCause::SetDirectly); }
 	}
 
@@ -464,7 +464,7 @@ namespace XWC3CapitalImpl
 		TSharedRef<SWidget> W = SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 120.f, 0.f))
 			[SNew(SBox).WidthOverride(300.f)[TipFrame(Body, 300.f)]];
 		Card() = W;
-		H->Push(SXWLayerHost::ELayer::Card, W);
+		H->Push(SXWLayerHost::ELayer::Card, W, /*bDim*/ false);
 	}
 }
 
@@ -490,7 +490,7 @@ namespace XWC3Capital
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 14.f))
 			[Keys({ { T(TEXT("UI.Capital.KeyLeft")), T(TEXT("UI.Capital.KeyLeftDo")) }, { FText::FromString(TEXT("1 ~ 5")), T(TEXT("UI.Capital.KeySwitch")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Capital.KeyBack")) } })];
 		Banner() = B;
-		H->Push(SXWLayerHost::ELayer::Page, B);
+		H->Push(SXWLayerHost::ELayer::Page, B, /*bDim*/ false);
 	}
 
 	void End()

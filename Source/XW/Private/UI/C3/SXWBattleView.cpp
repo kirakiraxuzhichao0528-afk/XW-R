@@ -677,7 +677,7 @@ namespace XWC3BattleImpl
 		if (SResultCard::Live().IsValid()) { SResultCard::Close(); }
 		TSharedRef<SResultCard> C = SNew(SResultCard);
 		SResultCard::Live() = C;
-		Host->Push(SXWLayerHost::ELayer::Card, C);
+		Host->Push(SXWLayerHost::ELayer::Card, C, /*bDim*/ false);
 		FSlateApplication::Get().SetKeyboardFocus(C);
 	}
 
@@ -691,7 +691,7 @@ namespace XWC3BattleImpl
 		{
 			TSharedRef<SBattleView> V = SNew(SBattleView);
 			SBattleView::Live() = V;
-			Host->Push(SXWLayerHost::ELayer::Page, V);
+			Host->Push(SXWLayerHost::ELayer::Page, V, /*bDim*/ false);
 			FSlateApplication::Get().SetKeyboardFocus(V);
 		}
 		else { SBattleView::Refresh(); }

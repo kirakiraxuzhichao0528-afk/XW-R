@@ -126,5 +126,5 @@ namespace XWC3Lens
 		PC->SetLens(L);
 	}
 
-	void DevLegend() { Legend() = true; }
+	void DevLegend() { Legend() = !Legend(); }   // 开发命令：展开 / 收起图例
 }

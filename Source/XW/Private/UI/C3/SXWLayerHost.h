@@ -33,7 +33,10 @@ public:
 	static void Remove();
 
 	/** 推一页到某一层（Page / Panel / Card 是栈；Modal 同时只有一个，后面压暗；Resident 常在） */
-	void Push(ELayer Layer, const TSharedRef<SWidget>& Widget);
+	/** bDim：后面压一层 Dark（P19 弹层压暗）；贴着地图的（开局向导、选首都、万门归一选片、地块小卡、观战）传 false */
+	void Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bDim = true);
+	/** 视口（像素或本地单位都行）到设计稿 1600 x 900 的缩放：整块放得下 */
+	static float DesignScale(const FVector2D& Size);
 	/** 关某一层最上面那一页；返回关了没有 */
 	bool Pop(ELayer Layer);
 	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶 */
@@ -79,6 +82,7 @@ private:
 	TSharedPtr<SDPIScaler> Scaler;
 	TSharedPtr<SOverlay> Layers[5];
 	TArray<TSharedRef<SWidget>> Stacks[5];
+	TArray<TWeakPtr<SWidget>> NoDim;   // 不压暗的那几页
 	TSharedPtr<SOverlay> ModalRoot;
 	TSharedPtr<SCanvas> TipCanvas;
 	TSharedPtr<SOverlay> MenuRoot;

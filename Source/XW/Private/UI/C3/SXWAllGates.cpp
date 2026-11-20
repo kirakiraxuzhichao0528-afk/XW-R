@@ -225,7 +225,7 @@ namespace XWC3AllGates
 		TileA() = TileB() = INDEX_NONE;
 		TSharedRef<SAllGates> S = SNew(SAllGates);
 		SAllGates::Live() = S;
-		Host->Push(SXWLayerHost::ELayer::Card, S);
+		Host->Push(SXWLayerHost::ELayer::Card, S, /*bDim*/ false);
 	}
 
 	bool IsActive() { return Active(); }

@@ -85,16 +85,23 @@ namespace XWC3YearImpl
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
+		// 样张 11 .rd：深底框、名字暗、值亮（11-20 试玩：原来用纸面墨色，深底上几乎看不见）
 		TSharedRef<SWidget> W = SNew(SBox).WidthOverride(240.f).Padding(FMargin(4.f, 4.f))
 			[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2c, 0x24, 0x30))).Padding(1.5f)
+				[
+				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0b, 0x09, 0x0c))).Padding(FMargin(10.f, 6.f))
+				[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
-				[SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(WoodText))]]
+				[SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(Dim))]]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(Name, Sans(ESize::XS), WoodText)]
+					+ SVerticalBox::Slot().AutoHeight()[Label(Name, Sans(ESize::XS), Dim)]
 					+ SVerticalBox::Slot().AutoHeight()[Label(Value, Kai(ESize::L, true), Col)]
+				]
+				]
 				]
 			];
 		return Tip ? WithTip(W, Tip) : W;
@@ -121,7 +128,7 @@ namespace XWC3YearImpl
 			}
 			return C;
 		};
-		return Readout(Icon, Name, Signed(Net), Net >= 0.f ? WoodDark : RedDeep, Tip);
+		return Readout(Icon, Name, Signed(Net), Net > 0.f ? Up : Net < 0.f ? Bad : Cream, Tip);
 	}
 
 	/** 一般奏报的一本（只读小卡）：呈报人与他的话 */
@@ -252,8 +259,8 @@ namespace XWC3YearImpl
 				+ SVerticalBox::Slot().AutoHeight()
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), WoodDark, FTipFactory())]
-					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("oracle/g-eye"), XWText::Get(TEXT("UI.YearReport.Oracle")), OracleLine(*W), WoodDark, FTipFactory())]
+					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), Cream, FTipFactory())]
+					+ SHorizontalBox::Slot().AutoWidth()[Readout(TEXT("oracle/g-eye"), XWText::Get(TEXT("UI.YearReport.Oracle")), OracleLine(*W), Cream, FTipFactory())]
 				]
 				+ SVerticalBox::Slot().AutoHeight()
 				[

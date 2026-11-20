@@ -16,6 +16,8 @@
 #include "Widgets/SOverlay.h"
 
 #include "Game/XWSessionSubsystem.h"
+#include "Game/XWSaveFile.h"
+#include "HAL/IConsoleManager.h"
 #include "Game/XWGameUserSettings.h"
 #include "Look/XWLookSubsystem.h"
 #include "UI/SXWWorkshopPage.h"
@@ -291,3 +293,17 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 		BackgroundCamera->SetActorRotation(FRotator(CameraPitch, CurrentYaw, 0.0f));
 	}
 }
+
+// 开发命令：前台不点鼠标直接读档（截图核对常驻层用，11-20）。不带名字 = 最新一份能读的
+static FAutoConsoleCommandWithWorldAndArgs GXWFrontLoad(TEXT("XW.Front.Load"), TEXT("Front menu: load a save without clicking (for screenshots). Usage: XW.Front.Load [slot name]; no name = the latest loadable save"),
+	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+	{
+		AXWFrontPlayerController* PC = World ? Cast<AXWFrontPlayerController>(World->GetFirstPlayerController()) : nullptr;
+		if (!PC) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.Load: not on the front menu")); return; }
+		FString Path;
+		if (Args.Num() > 0) { Path = XWSaveFile::GetSlotPath(Args[0]); }
+		else { FXWSaveSummary S; if (XWSaveFile::FindLatestLoadable(S)) { Path = S.Path; } }
+		if (Path.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.Load: no loadable save")); return; }
+		UE_LOG(LogTemp, Display, TEXT("[XW.Front] XW.Front.Load %s"), *Path);
+		PC->LoadGame(Path);
+	}));

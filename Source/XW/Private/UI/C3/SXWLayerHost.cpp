@@ -18,7 +18,8 @@ namespace XWC3Host
 {
 	TSharedPtr<SXWLayerHost>& Instance() { static TSharedPtr<SXWLayerHost> H; return H; }
 	constexpr int32 ZOrder = 1000;          // 旧界面最高的 HUD 在几十；新层压在它们上面
-	constexpr float DesignHeight = 900.f;   // 设计分辨率 1600 x 900，短边缩放到 900
+	constexpr float DesignHeight = 900.f;   // 设计分辨率 1600 x 900：整块缩放进窗口（DesignScale）
+	constexpr float DesignWidth = 1600.f;
 	constexpr double TipGrace = 0.15;       // 鼠标离开来源与提示多久收起
 	constexpr double PinAfter = 1.5;        // 停在提示上多久钉住（第六节 P12）
 
@@ -53,6 +54,13 @@ void SXWLayerHost::Construct(const FArguments& InArgs)
 	];
 }
 
+float SXWLayerHost::DesignScale(const FVector2D& Size)
+{
+	// 设计稿 1600 x 900 整块放得下：横屏按高、窄高窗口按宽（2026-11-20 试玩：窄高窗口两边被裁、面板偏到左下）
+	if (Size.X <= 1.0 || Size.Y <= 1.0) { return 1.f; }
+	return (float)FMath::Min(Size.Y / XWC3Host::DesignHeight, Size.X / XWC3Host::DesignWidth);
+}
+
 TSharedPtr<SXWLayerHost> SXWLayerHost::Get(bool bCreate)
 {
 	TSharedPtr<SXWLayerHost>& H = XWC3Host::Instance();
@@ -72,8 +80,10 @@ void SXWLayerHost::Remove()
 	H.Reset();
 }
 
-void SXWLayerHost::Push(ELayer Layer, const TSharedRef<SWidget>& Widget)
+void SXWLayerHost::Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bDim)
 {
+	NoDim.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
+	if (!bDim) { NoDim.Add(Widget); }
 	if (Layer == ELayer::Modal) { Stacks[(int32)Layer].Reset(); }
 	Stacks[(int32)Layer].Add(Widget);
 	Rebuild(Layer);
@@ -118,6 +128,12 @@ void SXWLayerHost::Rebuild(ELayer Layer)
 	}
 	else if (S.Num() > 0)
 	{
+		const SWidget* Top = &S.Last().Get();
+		const bool bDim = Layer != ELayer::Modal && !NoDim.ContainsByPredicate([Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == Top; });
+		if (bDim)   // P19：弹层后面压一层 Dark（11-20 试玩：年报、星位图后面的权能栏、确认钮透出来）
+		{
+			Layers[I]->AddSlot()[SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::HitTestInvisible)];
+		}
 		Layers[I]->AddSlot()[S.Last()];   // 栈：只显示最上面一页
 	}
 	if (Layer == ELayer::Modal) { ModalRoot->SetVisibility(S.Num() > 0 ? EVisibility::Visible : EVisibility::Collapsed); }
@@ -250,8 +266,7 @@ void SXWLayerHost::Tick(const FGeometry& Geo, const double Now, const float Dt)
 {
 	SCompoundWidget::Tick(Geo, Now, Dt);
 	LastGeo = Geo;
-	const float H = Geo.GetLocalSize().Y;
-	DPIScale = H > 1.f ? H / XWC3Host::DesignHeight : 1.f;
+	DPIScale = DesignScale(FVector2D(Geo.GetLocalSize()));
 
 	// 悬停：没钉住的，鼠标离开来源、提示（以及它上面那一层）就收起；停在提示上 1.5 秒钉住
 	for (int32 I = 1; I >= 0; --I)
