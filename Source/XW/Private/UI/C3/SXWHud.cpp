@@ -739,7 +739,6 @@ namespace XWC3Hud
 			Root() = SNew(SHud);
 			Host->Push(SXWLayerHost::ELayer::Resident, Root().ToSharedRef());
 		}
-		if (AXWDemoPlayerController* PC = Controller()) { PC->SetLegacyTopBarHidden(true); }   // 9-11 甲：旧顶栏藏起
 	}
 
 	void Close()
@@ -749,7 +748,6 @@ namespace XWC3Hud
 			if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->Pop(SXWLayerHost::ELayer::Resident); }
 			Root().Reset();
 		}
-		if (AXWDemoPlayerController* PC = Controller()) { PC->SetLegacyTopBarHidden(false); }
 	}
 
 	bool IsOpen() { return Root().IsValid(); }

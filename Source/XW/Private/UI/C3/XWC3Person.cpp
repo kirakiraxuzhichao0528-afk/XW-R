@@ -372,7 +372,7 @@ namespace XWC3PersonImpl
 				L3->AddSlot().AutoWidth().VAlign(VAlign_Center)[Near.IsSet() ? Txt(Fmt(TEXT("UI.Person.Outside"), TEXT("City"), CityName(Near)), ESize::S, Dim) : Txt(T(TEXT("UI.Person.OnMap")), ESize::S, Dim)];
 			}
 			Lines->AddSlot().AutoHeight()[L3];
-			if (Who.P->bAdamChild) { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Txt(T(TEXT("UI.Person.AdamChild")), ESize::S, GodLight)]; }
+			if (XWKin::IsAdamChild(Wd, Who.H)) { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Txt(T(TEXT("UI.Person.AdamChild")), ESize::S, GodLight)]; }
 		}
 		else if (Who.Dead)
 		{

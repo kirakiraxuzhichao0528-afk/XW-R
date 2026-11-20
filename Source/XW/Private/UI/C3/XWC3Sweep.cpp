@@ -6,6 +6,9 @@
 // 只截游戏视口（FScreenshotRequest），不截桌面、不抢焦点。
 
 #include "UI/C3/SXWLayerHost.h"
+#include "Entity/EntityRegistry.h"
+#include "World/XWWorld.h"
+#include "UI/C3/XWC3Court.h"
 
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -29,16 +32,16 @@ namespace XWC3SweepImpl
 		{ TEXT("Oracle"), TEXT("XW.UI.Show Oracle") },
 		{ TEXT("OracleCard"), TEXT("XW.UI.Show OracleCard") },
 		{ TEXT("OracleHover"), TEXT("XW.UI.Show OracleHover") },
-		{ TEXT("Memorials"), TEXT("XW.UI.Show Memorials") },
+		{ TEXT("Memorials"), TEXT("XW.Court goto Seg.Memorials|XW.UI.Show Memorials") },
 		{ TEXT("Docs"), TEXT("XW.UI.Show Docs") },
-		{ TEXT("DocsOthers"), TEXT("XW.UI.Show DocsOthers") },
+		{ TEXT("DocsOthers"), TEXT("XW.Court goto Seg.Docs|XW.UI.Show DocsOthers") },
 		{ TEXT("DocsYear"), TEXT("XW.UI.Show DocsYear") },
-		{ TEXT("Council"), TEXT("XW.UI.Show Council") },
+		{ TEXT("Council"), TEXT("XW.Court goto Seg.Council|XW.UI.Show Council") },
 		{ TEXT("Summons"), TEXT("XW.UI.Show Summons") },
 		{ TEXT("SmallCouncil"), TEXT("XW.UI.Show SmallCouncil") },
-		{ TEXT("Talk"), TEXT("XW.UI.Show Talk") },
+		{ TEXT("Talk"), TEXT("XW.Talk open Council -|XW.UI.Show Talk") },
 		{ TEXT("Edict"), TEXT("XW.UI.Show Edict") },
-		{ TEXT("EdictStep2"), TEXT("XW.UI.Show EdictStep.2") },
+		{ TEXT("EdictStep2"), TEXT("XW.UI.Show Edict|XW.UI.Show EdictGate.Gate.Policy") },
 		{ TEXT("SecretOrder"), TEXT("XW.UI.Show SecretOrder") },
 		{ TEXT("CourtEnd"), TEXT("XW.UI.Show CourtEnd") },
 		{ TEXT("Map"), TEXT("XW.UI.Show Hud Full") },   // 临世结束后常驻层才在：地图、透镜图例、万门归一放到这里
@@ -47,12 +50,12 @@ namespace XWC3SweepImpl
 		{ TEXT("AllGates"), TEXT("XW.UI.Show AllGates") },
 		{ TEXT("OracleReveal"), TEXT("XW.UI.Show OracleReveal") },
 		{ TEXT("YearReport"), TEXT("XW.UI.Show YearReport") },
-		{ TEXT("YearReport2"), TEXT("XW.UI.Show YearPage.2") },
+		{ TEXT("YearReport2"), TEXT("XW.UI.Show YearReport|XW.UI.Show YearPage.2") },
 		{ TEXT("Events"), TEXT("XW.UI.Show Events") },
 		{ TEXT("Person"), TEXT("XW.UI.Show Person") },
 		{ TEXT("PersonHeart"), TEXT("XW.UI.Show Person 0 Heart") },
 		{ TEXT("City"), TEXT("XW.UI.Show City") },
-		{ TEXT("City2"), TEXT("XW.UI.Show City 0 1") },
+		{ TEXT("City2"), TEXT("XW.UI.Show City 0 2") },
 		{ TEXT("Regime"), TEXT("XW.UI.Show Regime") },
 		{ TEXT("RegimePolicies"), TEXT("XW.UI.Show Regime Policies") },
 		{ TEXT("RegimeFactions"), TEXT("XW.UI.Show Regime Factions") },
@@ -68,8 +71,8 @@ namespace XWC3SweepImpl
 		{ TEXT("MarketAuction"), TEXT("XW.UI.Show Market Auction") },
 		{ TEXT("Explore"), TEXT("XW.UI.Show Explore") },
 		{ TEXT("ExploreRoot"), TEXT("XW.UI.Show Explore Root") },
-		{ TEXT("Tile"), TEXT("XW.UI.Show Tile 0") },
-		{ TEXT("EraBanner"), TEXT("XW.UI.Show EraBanner") },
+		{ TEXT("Tile"), TEXT("XW.UI.Show Tile {CapitalTile}") },
+		{ TEXT("EraBanner"), TEXT("XW.Era Classical|XW.UI.Show EraBanner Classical") },
 		{ TEXT("MainMenu"), TEXT("XW.UI.Show MainMenu") },
 		{ TEXT("Pause"), TEXT("XW.UI.Show Pause") },
 		{ TEXT("Settings0"), TEXT("XW.UI.Show Settings Display") },
@@ -94,6 +97,31 @@ namespace XWC3SweepImpl
 		if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->ConsoleCommand(Command); }
 	}
 
+	/** 一张截图前要跑的几条命令（「a|b」隔 0.7 秒一条，先备好状态再开界面）；{CapitalTile} 换成本国首都的格 */
+	void RunAll(const FString& Commands)
+	{
+		FString All = Commands;
+		if (All.Contains(TEXT("{CapitalTile}")))
+		{
+			int32 Tile = 0;
+			if (const FXWWorld* W = XWC3Court::World())
+			{
+				TArray<FCityHandle> Cities;
+				W->GetCities().GetCitiesOf(XWC3Court::YogCiv(), Cities);
+				if (Cities.Num() > 0) { if (const FCity* C = W->GetCities().Find(Cities[0])) { Tile = C->CenterTile; } }
+			}
+			All.ReplaceInline(TEXT("{CapitalTile}"), *FString::FromInt(Tile));
+		}
+		TArray<FString> Parts;
+		All.ParseIntoArray(Parts, TEXT("|"));
+		for (int32 I = 0; I < Parts.Num(); ++I)
+		{
+			const FString One = Parts[I].TrimStartAndEnd();
+			if (I == 0) { Run(One); continue; }
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([One](float) { Run(One); return false; }), 0.7f * I);
+		}
+	}
+
 	void Step(int32 Index, FString Tag, bool bQuit, FString Only)
 	{
 		const int32 Count = UE_ARRAY_COUNT(Shots);
@@ -106,15 +134,16 @@ namespace XWC3SweepImpl
 		}
 		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->ClearAll(); }   // 上一个界面关掉（常驻层留着）
 		const FShot& S = Shots[Index];
-		Run(S.Command);
+		RunAll(S.Command);
 		UE_LOG(LogTemp, Display, TEXT("[XW.UI.Sweep] %d/%d %s: %s"), Index + 1, Count, S.Name, S.Command);
 		const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("XW") / TEXT("Sweep") / Tag / FString::Printf(TEXT("%02d_%s.png"), Index + 1, S.Name));
+		const float Wait = OpenWait + 0.7f * FString(S.Command).Len() / 1000.f + (FString(S.Command).Contains(TEXT("|")) ? 1.5f : 0.f);   // 多条命令的多等一会儿
 		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([File, Index, Tag, bQuit, Only](float)
 		{
 			FScreenshotRequest::RequestScreenshot(File, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
 			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Index, Tag, bQuit, Only](float) { Step(Index + 1, Tag, bQuit, Only); return false; }), ShotWait);
 			return false;
-		}), OpenWait);
+		}), Wait);
 	}
 
 	FAutoConsoleCommand GXWUISweep(TEXT("XW.UI.Sweep"),

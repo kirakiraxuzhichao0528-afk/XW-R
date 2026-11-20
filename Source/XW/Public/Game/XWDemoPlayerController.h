@@ -119,9 +119,6 @@ public:
 	/** 地图高亮（C3 第 11 步：权能选目标、万门归一的圈画在这里） */
 	TSharedPtr<FXWMapHighlights> GetMapHighlightsPtr() const { return MapHighlights; }
 
-	/** C3 第 9 步常驻层开着时调（原来藏旧顶栏；旧顶栏第 26 步已删，只留这个开关给常驻层） */
-	void SetLegacyTopBarHidden(bool bHide) { bLegacyTopBarHidden = bHide; }
-	bool IsLegacyTopBarHidden() const { return bLegacyTopBarHidden; }
 
 	/** 当作在选首都时点了这一格（开发命令验证用；同左键：是候选就出 C3 候选卡） */
 	void ClickCapitalTile(int32 Tile) { OnCapitalTileClicked(Tile); }
@@ -252,7 +249,6 @@ private:
 	bool bStoryOpen = false;
 	/** 局内界面搭好了没 */
 	bool bGameHudBuilt = false;
-	bool bLegacyTopBarHidden = false;
 
 	/** 地图心声气泡（L9a-2）：心声打开那一下、开着时每回合开始飘一阵 */
 	TSharedPtr<SXWVoiceBubbles> VoiceBubbles;
