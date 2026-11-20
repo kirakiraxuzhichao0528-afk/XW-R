@@ -13,6 +13,8 @@
                                                                     理性池（Q-131）：池子总额 × 灵魂上天时交给主信的神的比例，推每 50 回合的池余额、各神、古神
     py -3 Scripts/econ/model.py --run m3d --pop [--set FoodPerCitizen=1] 人口与粮（L9c-M3）：见 Scripts/econ/model_pop.py
     py -3 Scripts/econ/model.py --run d400xxx --trade               交易与拍卖（L9c T6）：各渠道成交几次、拍卖会每场与各类拍品的成交价 ÷ 估价、供需系数与图纸抄本的走势
+    py -3 Scripts/econ/model.py --run aqt_s20261112 --martial [--share 0.5] [--from-farm 1]
+                                                                    国策开武学给骑士团馆 +1 岗（冗余审计第 139 问）：见 Scripts/econ/model_martial.py
     py -3 Scripts/econ/model.py --run d400xxx --money [--set money.wage=0.1 ...]
                                                                     个人金钱与国库（L9c 交易第二轮，C0-20）：五项个人收入、个人花销、国库收支，解出金币产出要提多少
 
@@ -385,6 +387,9 @@ def main():
 	elif '--boost' in sys.argv:
 		from model_boost import boost_report   # 数值增强挂到星、国策、教义（L9c 后续计划第 10 行，Scripts/econ/model_boost.py）
 		boost_report(m, sys.argv)
+	elif '--martial' in sys.argv:
+		from model_martial import martial_report   # 国策开武学接上骑士团馆 +1 岗（冗余审计第 139 问，Scripts/econ/model_martial.py）
+		martial_report(m, sys.argv)
 	elif '--money' in sys.argv:
 		from model_trade import money_model
 		money_model(m, overrides)

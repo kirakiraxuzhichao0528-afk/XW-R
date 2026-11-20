@@ -1,4 +1,4 @@
-﻿# 构筑神迹（第 6 步，2026-10-22 用户定；规则见 DevDocs/2-Systems/LAND/构筑神迹.md）：每条途径 3 座，远古、古典、蒸汽各一座；以现实的世界遗产为原型、用真名，照文明6 人造奇观（6b 用户逐批核定）
+﻿# 构筑神迹（第 6 步，2026-10-22 用户定；规则见 DevDocs/2-Systems/ECON/构筑神迹.md）：每条途径 3 座，远古、古典、蒸汽各一座；以现实的世界遗产为原型、用真名，照文明6 人造奇观（6b 用户逐批核定）
 # Pathway：途径 Id；由哪颗星解锁写在星位图（ProgressTree.json 的 Wonder 解锁，第一版落地 L2a；原 Era 列按世界时代开放）；SiteRange：离市中心多远能放（Ranges.csv 的 Id）；Terrains / Features / Elevations：地形、地貌、起伏要求（空 = 不限，写法同改良表）；Placement：位置条件（XWPlacement：NearCenter、NearBuilding:<楼线>、NearResource:<资源>、NearImprovement:<改良>、River、Sea、Lake、High……）
 # Effects：基本作用，效果骨架写法（XWModifiers::ParseEntries，C0-14）——城的条目给所在城（带 >Civ 的给本国每座城），文明的给全国，人的给本国人，格的给所在城的格；按国教教义的那份在 WonderDoctrineEffects.csv。数值占位
 Id,Pathway,ProductionCost,SiteRange,Terrains,Features,Elevations,Placement,Effects
