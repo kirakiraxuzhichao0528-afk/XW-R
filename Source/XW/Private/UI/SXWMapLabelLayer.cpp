@@ -5,6 +5,7 @@
 
 #include "Render/XWMapRenderer.h"
 #include "UI/XWStyle.h"
+#include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWTheme.h"
 #include "World/Alerts.h"
 #include "World/OuterGods.h"
@@ -163,8 +164,12 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 
 	const FXWMapLabels& L = *Labels;
 	const FCivilizationKnowledge* Knowledge = L.Viewer.IsSet() ? World->GetKnowledge(L.Viewer) : nullptr;
-	const FSlateFontInfo NameFont = FXWStyle::Font(EXWFontSize::Body, true);
-	const FSlateFontInfo SmallFont = FXWStyle::Font(EXWFontSize::Caption);
+	// 城名牌随 C3 界面同一个缩放（设计稿 1600 x 900 放进窗口）；第二行不小于 12（巡检 F2：1280 下只有 7 ~ 9 px）
+	const float LabelScale = FMath::Clamp(SXWLayerHost::DesignScale(FVector2D(LocalSize)), 0.75f, 2.f);
+	FSlateFontInfo NameFont = FXWStyle::Font(EXWFontSize::Body, true);
+	FSlateFontInfo SmallFont = FXWStyle::Font(EXWFontSize::Caption);
+	NameFont.Size = FMath::RoundToFloat(NameFont.Size * LabelScale);
+	SmallFont.Size = FMath::Max(12.f, FMath::RoundToFloat(SmallFont.Size * LabelScale));
 	const int32 BoxLayer = LayerId, TextLayer = LayerId + 1;
 
 	// 拉太远就不画横幅：量一格在屏幕上多宽

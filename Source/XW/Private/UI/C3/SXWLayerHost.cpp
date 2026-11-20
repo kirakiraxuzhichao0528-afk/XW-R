@@ -30,16 +30,25 @@ namespace XWC3Host
 void SXWLayerHost::Construct(const FArguments& InArgs)
 {
 	SetVisibility(EVisibility::SelfHitTestInvisible);
+	// 各层都放进居中的 1600 x 900 设计框（窗口不是 16:9 时上下或左右留边，各层不再各自贴窗口边；巡检 F1，主会话 11-20 定）；压暗铺整个窗口
+	auto Framed = [](const TSharedRef<SWidget>& Content)
+	{
+		return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Visibility(EVisibility::SelfHitTestInvisible)
+			[SNew(SBox).WidthOverride(XWC3Host::DesignWidth).HeightOverride(XWC3Host::DesignHeight).Visibility(EVisibility::SelfHitTestInvisible)[Content]];
+	};
+	auto DimBorder = []() { return SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed); };
 	TSharedRef<SOverlay> Root = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
+	Root->AddSlot()[SAssignNew(MapDim, SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed)];   // 面板层：只压地图，在常驻层下面
 	for (int32 I = 0; I < (int32)ELayer::Modal; ++I)
 	{
-		Root->AddSlot()[SAssignNew(Layers[I], SOverlay).Visibility(EVisibility::SelfHitTestInvisible)];
+		if (I > 0 && I != (int32)ELayer::Panel) { Root->AddSlot()[SAssignNew(Dims[I], SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed)]; }
+		Root->AddSlot()[Framed(SAssignNew(Layers[I], SOverlay).Visibility(EVisibility::SelfHitTestInvisible))];
 	}
 	Root->AddSlot()
 	[
 		SAssignNew(ModalRoot, SOverlay).Visibility(EVisibility::Collapsed)
 		+ SOverlay::Slot()[SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark)]   // 压暗，吃掉点击
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Layers[(int32)ELayer::Modal], SOverlay)]
+		+ SOverlay::Slot()[Framed(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Layers[(int32)ELayer::Modal], SOverlay)])]
 	];
 	Root->AddSlot()[SAssignNew(TipCanvas, SCanvas).Visibility(EVisibility::SelfHitTestInvisible)];
 	Root->AddSlot()[SAssignNew(MenuRoot, SOverlay).Visibility(EVisibility::Collapsed)];
@@ -52,6 +61,17 @@ void SXWLayerHost::Construct(const FArguments& InArgs)
 			Root
 		]
 	];
+}
+
+bool SXWLayerHost::IsCovered() const
+{
+	for (int32 I = 1; I <= 3; ++I)   // 整页、面板、弹卡；贴着地图的（不压暗的）不算
+	{
+		if (Stacks[I].Num() == 0) { continue; }
+		const SWidget* Top = &Stacks[I].Last().Get();
+		if (!NoDim.ContainsByPredicate([Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == Top; })) { return true; }
+	}
+	return false;
 }
 
 float SXWLayerHost::DesignScale(const FVector2D& Size)
@@ -80,10 +100,12 @@ void SXWLayerHost::Remove()
 	H.Reset();
 }
 
-void SXWLayerHost::Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bDim)
+void SXWLayerHost::Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bDim, bool bOpaque)
 {
 	NoDim.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
+	Opaque.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
 	if (!bDim) { NoDim.Add(Widget); }
+	if (bOpaque) { Opaque.Add(Widget); }
 	if (Layer == ELayer::Modal) { Stacks[(int32)Layer].Reset(); }
 	Stacks[(int32)Layer].Add(Widget);
 	Rebuild(Layer);
@@ -128,13 +150,21 @@ void SXWLayerHost::Rebuild(ELayer Layer)
 	}
 	else if (S.Num() > 0)
 	{
-		const SWidget* Top = &S.Last().Get();
-		const bool bDim = Layer != ELayer::Modal && !NoDim.ContainsByPredicate([Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == Top; });
-		if (bDim)   // P19：弹层后面压一层 Dark（11-20 试玩：年报、星位图后面的权能栏、确认钮透出来）
-		{
-			Layers[I]->AddSlot()[SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::HitTestInvisible)];
-		}
 		Layers[I]->AddSlot()[S.Last()];   // 栈：只显示最上面一页
+	}
+	// 压暗（P19）：面板层只压地图（在常驻层下面）；整页、弹卡压整屏；主菜单、结局铺不透明底。只压暗、不吃点击
+	if (Layer != ELayer::Resident && Layer != ELayer::Modal)
+	{
+		const SWidget* Top = S.Num() > 0 ? &S.Last().Get() : nullptr;
+		auto In = [Top](const TArray<TWeakPtr<SWidget>>& A) { return Top && A.ContainsByPredicate([Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == Top; }); };
+		const bool bDim = Top && !In(NoDim);
+		const bool bSolid = Top && In(Opaque);
+		TSharedPtr<SBorder> D = Layer == ELayer::Panel ? MapDim : Dims[I];
+		if (D.IsValid())
+		{
+			D->SetBorderBackgroundColor(bSolid ? XWTheme::Ink : XWTheme::Dark);
+			D->SetVisibility(bDim ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+		}
 	}
 	if (Layer == ELayer::Modal) { ModalRoot->SetVisibility(S.Num() > 0 ? EVisibility::Visible : EVisibility::Collapsed); }
 }

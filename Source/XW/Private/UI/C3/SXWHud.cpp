@@ -98,6 +98,15 @@ namespace XWC3HudImpl
 		{ TEXT("Report"), TEXT("nav/report"), 8 }, { TEXT("Person"), TEXT("nav/person"), 12 }, { TEXT("Church"), TEXT("nav/church"), 14 }, { TEXT("Diplomacy"), TEXT("nav/diplomacy"), 17 },
 		{ TEXT("Stars"), TEXT("nav/stars"), 18 }, { TEXT("Errands"), TEXT("nav/errands"), 15 }, { TEXT("Market"), TEXT("nav/market"), 20 }, { TEXT("Chronicle"), TEXT("nav/chronicle"), 16 } };   // 样张 10 导航的八个符号（2026-11-20 起；原来借警报、印章的图）
 
+	/** 常驻层底行（键位、透镜盒、权能栏、「结束这一年」）：面板、整页、弹卡开着时收起（巡检 F1：不和它们的键位、框叠在一起） */
+	EVisibility BottomRowVisibility()
+	{
+		const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		return H.IsValid() && H->IsCovered() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+	}
+	/** 从导航打开的那一项：面板开着时高亮（样张 10 当前项红圈） */
+	FName& ActiveNav() { static FName V; return V; }
+
 	/** 警报归到导航哪一项（红点，规格 H1） */
 	FName NavOfAlert(FName Kind)
 	{
@@ -250,17 +259,20 @@ namespace XWC3HudImpl
 		TSharedRef<SWidget> Cell = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bOn)
 			.OnClicked_Lambda([OnClick]() { OnClick.ExecuteIfBound(); return FReply::Handled(); })
 			[
-				SNew(SBox).WidthOverride(104.f).Padding(FMargin(4.f, 6.f))
+				SNew(SBox).WidthOverride(120.f).Padding(FMargin(4.f, 6.f))
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 					[
-						SNew(SOverlay)
-						+ SOverlay::Slot()[SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)[SNew(SImage).Image(Image(bAiming ? TEXT("seal/medgod") : TEXT("seal/medring")))]]
-						+ SOverlay::Slot().Padding(15.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(bOn ? GodText : OffText))]
+						SNew(SBox).WidthOverride(58.f).HeightOverride(58.f)   // 圆托与图标定死尺寸，五格一样大、名字同一基线（巡检 F2）
+						[
+							SNew(SOverlay)
+							+ SOverlay::Slot()[SNew(SImage).Image(Image(bAiming ? TEXT("seal/medgod") : TEXT("seal/medring")))]
+							+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(28.f).HeightOverride(28.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(bOn ? GodText : OffText))]]
+						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::S, true), bOn ? Cream : OffText)]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::XS), bOn ? GodLight : Bad, true, 100.f)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::XS), bOn ? GodLight : Bad, true, 114.f)]
 				]
 			];
 		return WithTip(Cell, [Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 300.f)); return T; });
@@ -289,12 +301,12 @@ namespace XWC3HudImpl
 					[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Left).VAlign(VAlign_Top)[SAssignNew(Nav, SBox)]]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 80.f, 22.f, 0.f))[SAssignNew(Rack, XWC3::SRack)]
 					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 200.f, 112.f, 0.f))[SAssignNew(Feed, SBox)]
-					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox)]
-					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 300.f, 20.f))[SAssignNew(Powers, SBox)]   // 权能栏（C3 第 11 步）
-					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(100.f, 0.f, 0.f, 52.f))[XWC3Lens::MakeBox()]   // 透镜盒与图例（C3 第 26 步 O13、O14）；左 100 = 导航列右边，图例往上展开不压导航（11-20）
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 20.f, 20.f))[SAssignNew(End, SBox).Visibility_Lambda(&BottomRowVisibility)]
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 300.f, 20.f))[SAssignNew(Powers, SBox).Visibility_Lambda(&BottomRowVisibility)]   // 权能栏（C3 第 11 步）
+					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(100.f, 0.f, 0.f, 52.f))[SNew(SBox).Visibility_Lambda(&BottomRowVisibility)[XWC3Lens::MakeBox()]]   // 透镜盒与图例（C3 第 26 步 O13、O14）；左 100 = 导航列右边，图例往上展开不压导航（11-20）
 					+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(14.f, 0.f, 0.f, 16.f))
 					[
-						XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })
+						SNew(SBox).Visibility_Lambda(&BottomRowVisibility)[XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]
 					]
 				]
 			];
@@ -316,6 +328,7 @@ namespace XWC3HudImpl
 			const bool bDue = XWC3Court::IsCourtDue(&CourtNo);
 			Sig += FString::Printf(TEXT("|s%d|d%d|e%d|f%d|r%d|n%d|a%d|g%d|c%d|p%d|o%.0f"), XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()), bDue ? 1 : 0, XWC3Court::IsEndingYear() ? 1 : 0, Pushed().Num(), XWC3YearReport::LastOpenedTurn(), NavHandlers().Num(),
 				(int32)Aim(), XWC3AllGates::IsActive() ? 1 : 0, XWAdam::IsCaged(*W) ? 1 : 0, W->YogAbilities.PresenceTile, XWYogAbilities::GetCost(*W, EYogAbility::Omnipresence));
+			{ const TSharedPtr<SXWLayerHost> NH = SXWLayerHost::Get(false); Sig += FString::Printf(TEXT("|nav%s%d"), *ActiveNav().ToString(), NH.IsValid() && NH->HasAny(SXWLayerHost::ELayer::Panel) ? 1 : 0); }   // 导航当前项
 			if (Sig == LastSig) { return; }
 			LastSig = Sig;
 			Top->SetContent(MakeTop(*W, M));
@@ -359,17 +372,20 @@ namespace XWC3HudImpl
 				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
 			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed, XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
-			if (XWAdam::IsCaged(W))   // 亚当借的两格
+			if (XWAdam::IsCaged(W))   // 亚当借的两格：组头收进底板，在这两格上面（巡检 F2）
 			{
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Fill).Padding(6.f, 8.f)[SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]];
-				Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::KinSense, TEXT("menu/listen"), XWText::Get(TEXT("UI.Menu.AdamLent")), true, Aiming(EYogAbility::KinSense), StartAim(EYogAbility::KinSense))];
+				TSharedRef<SHorizontalBox> Lent = SNew(SHorizontalBox);
+				Row->AddSlot().AutoWidth()[SNew(SOverlay)   // 组头叠在两格上方，不占高度：五格同一基线
+					+ SOverlay::Slot()[Lent]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, -16.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Powers.AdamLentHead")), Sans(ESize::XS), GodLight)]];
+				Lent->AddSlot().AutoWidth()[PowerCell(EYogAbility::KinSense, TEXT("menu/listen"), XWText::Get(TEXT("UI.Menu.AdamLent")), true, Aiming(EYogAbility::KinSense), StartAim(EYogAbility::KinSense))];
 				const int32 Cool = XWYogAbilities::GetCooldownLeft(W, EYogAbility::BloodPull);
-				Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::BloodPull, TEXT("icon/ic-chain"), Cool > 0 ? XWTheme::Fmt(TEXT("UI.Powers.Cooldown"), TEXT("N"), XWText::Int(Cool)) : XWText::Get(TEXT("UI.Powers.NeedErrands")), false, false, FSimpleDelegate())];   // 11-4 甲：差事面板（第 15 步）里用
+				Lent->AddSlot().AutoWidth()[PowerCell(EYogAbility::BloodPull, TEXT("icon/ic-chain"), Cool > 0 ? XWTheme::Fmt(TEXT("UI.Powers.Cooldown"), TEXT("N"), XWText::Int(Cool)) : XWText::Get(TEXT("UI.Powers.NeedErrands")), false, false, FSimpleDelegate())];   // 11-4 甲：差事面板（第 15 步）里用
 			}
 			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-			if (XWAdam::IsCaged(W)) { V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 60.f, 2.f)[Label(XWText::Get(TEXT("UI.Powers.AdamLentHead")), Sans(ESize::XS), GodLight)]; }
 			if (Aim() != EYogAbility::Num) { V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.Powers.AimHint")), Sans(ESize::S, true), GodText)]; }
-			V->AddSlot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 210))).Padding(FMargin(6.f, 2.f))[Row]];
+			V->AddSlot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 250))).Padding(FMargin(6.f, 18.f, 6.f, 2.f))[Row]];   // 底板不透：地图上的红眼睛不再透出来（巡检里那「两段红虚线」）
 			return V;
 		}
 
@@ -388,10 +404,12 @@ namespace XWC3HudImpl
 				const FSimpleDelegate* Open = NavHandlers().Find(Id);
 				const bool bOn = Open && Open->IsBound();
 				const FSimpleDelegate Click = bOn ? *Open : FSimpleDelegate();
+				const TSharedPtr<SXWLayerHost> NavHost = SXWLayerHost::Get(false);
+				const bool bCurrent = ActiveNav() == Id && NavHost.IsValid() && NavHost->HasAny(SXWLayerHost::ELayer::Panel);
 				const FText Name = XWText::Get(*(TEXT("UI.Hud.Nav.") + Id.ToString()));
 				const FText Later = XWTheme::Fmt(TEXT("UI.Hud.NavLater"), TEXT("N"), XWText::Int(D.Step));
 				TSharedRef<SWidget> Item = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bOn)
-					.OnClicked_Lambda([Click]() { Click.ExecuteIfBound(); return FReply::Handled(); })
+					.OnClicked_Lambda([Click, Id]() { ActiveNav() = Id; Click.ExecuteIfBound(); return FReply::Handled(); })
 					[
 						SNew(SBox).WidthOverride(64.f).Padding(FMargin(0.f, 6.f))
 						[
@@ -401,7 +419,7 @@ namespace XWC3HudImpl
 								SNew(SBox).WidthOverride(46.f).HeightOverride(46.f)   // 圆框与图标都定死尺寸：格子怎么拉都保持正圆（11-20 试玩：窄高窗口里被拉成椭圆）
 								[
 								SNew(SOverlay)
-								+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
+								+ SOverlay::Slot()[SNew(SImage).Image(Image(bCurrent ? TEXT("seal/medred") : TEXT("seal/medring")))]
 								+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(D.Icon)).ColorAndOpacity(FSlateColor(bOn ? Cream : OffText))]]
 								+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
 								[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility(Dots.Contains(Id) ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]

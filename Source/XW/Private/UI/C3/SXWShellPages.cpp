@@ -708,7 +708,7 @@ namespace XWC3ShellPages
 		H->ClearAll();
 		TSharedRef<SShellMenu> M = SNew(SShellMenu).bPause(false);
 		MainLive() = M;
-		H->Push(SXWLayerHost::ELayer::Page, M);
+		H->Push(SXWLayerHost::ELayer::Page, M, true, /*bOpaque*/ XWC3Shell::GetHost().bInGame);   // 局内打开主菜单：铺不透明底，局内界面不透出来（前台照旧露 3D 背景）
 		Focus(M);
 	}
 

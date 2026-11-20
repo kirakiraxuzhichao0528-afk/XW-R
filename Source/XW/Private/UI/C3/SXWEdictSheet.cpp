@@ -50,6 +50,7 @@ namespace XWC3EdictImpl
 	FName& EdictId() { static FName V; return V; }
 	int32& Step() { static int32 V = 1; return V; }          // 0 简版 · 1 ~ 4 完整版
 	FName& Gate() { static FName V; return V; }
+	int32& GateCursor() { static int32 V = 0; return V; }   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
 	bool& Secret() { static bool V = false; return V; }
 	EReason& Why() { static EReason V = EReason::Self; return V; }
 	int32& Thread() { static int32 V = INDEX_NONE; return V; }
@@ -619,8 +620,10 @@ namespace XWC3EdictImpl
 			using namespace XWTheme;
 			using namespace XWC3;
 			TSharedRef<SWrapBox> Wrap = SNew(SWrapBox).PreferredSize(1120.f).UseAllottedSize(false);
+			int32 GateIndex = -1;
 			for (const FGateDef& G : Gates)
 			{
+				++GateIndex;
 				const FName Id(G.Id);
 				TArray<const FEdictKindDef*> Kinds;
 				KindsOfGate(Id, Kinds);
@@ -632,10 +635,19 @@ namespace XWC3EdictImpl
 				if (Kinds.Num() == 0 && Secret()) { continue; }   // 密令只画有密令手法的门
 				FString Names;
 				for (const FEdictKindDef* K : Kinds) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + KindName(K->Id).ToString(); }
+				TSharedPtr<SButton> GateButton;
+				const int32 Me = GateIndex;
 				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(250.f).Padding(8.f)
 					[
-						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
-						.OnClicked_Lambda([Id]() { Gate() = Id; Step() = 2; Err().Reset(); Refresh(); return FReply::Handled(); })
+						// 每门一格带框；悬停或键盘光标停在这一门：金边（样张 08）
+						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(2.f)
+						.BorderBackgroundColor_Lambda([Me]() { return FSlateColor(GateCursor() == Me ? Gold : Line2); })
+						[
+						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(6.f, 10.f))
+						[
+						SAssignNew(GateButton, SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
+						.OnHovered_Lambda([Me]() { GateCursor() = Me; })
+						.OnClicked_Lambda([Id, Me]() { GateCursor() = Me; Gate() = Id; Step() = 2; Err().Reset(); Refresh(); return FReply::Handled(); })
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -650,6 +662,8 @@ namespace XWC3EdictImpl
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::XL, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Kinds"), TEXT("N"), XWText::Int(Kinds.Num())), Sans(ESize::S), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)[Label(Lock, Sans(ESize::XS), bOn ? Dim : Bad, true, 220.f)]
+						]
+						]
 						]
 					];
 				const FText Desc = XWText::Get(*(TEXT("EdictGates.") + Id.ToString() + TEXT(".Desc")));
@@ -1125,6 +1139,23 @@ namespace XWC3Edict
 	{
 		if (!IsOpen()) { return FReply::Unhandled(); }
 		if (E.GetKey() == EKeys::Enter && (Step() == 0 || Step() == 4)) { if (CheckNow().bOk) { Issue(); } return FReply::Handled(); }
+		if (Step() == 1)   // 第一步：方向键移光标，Enter 进这一门（键位行写的「Up / Down 选择」）
+		{
+			const int32 N = UE_ARRAY_COUNT(Gates);
+			const FKey K = E.GetKey();
+			if (K == EKeys::Up || K == EKeys::Left) { GateCursor() = (GateCursor() + N - 1) % N; Refresh(); return FReply::Handled(); }
+			if (K == EKeys::Down || K == EKeys::Right) { GateCursor() = (GateCursor() + 1) % N; Refresh(); return FReply::Handled(); }
+			if (K == EKeys::Enter)
+			{
+				const FName Id(Gates[FMath::Clamp(GateCursor(), 0, N - 1)].Id);
+				TArray<const FEdictKindDef*> Kinds;
+				KindsOfGate(Id, Kinds);
+				bool bOpen = false;
+				for (const FEdictKindDef* Kd : Kinds) { if (KindOpen(*Kd)) { bOpen = true; } }
+				if (bOpen) { Gate() = Id; Step() = 2; Err().Reset(); Refresh(); }
+				return FReply::Handled();
+			}
+		}
 		if (E.GetKey() == EKeys::Escape)
 		{
 			if (Step() == 0 || Step() == 1) { if (Overlay()) { Close(); return FReply::Handled(); } return FReply::Unhandled(); }   // 密令段第一步：外壳照常回入口

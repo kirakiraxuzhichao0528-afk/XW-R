@@ -287,7 +287,7 @@ namespace XWC3
 					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
 					[
-						SNew(SBox).Padding(FMargin(0.f, 0.f, InArgs._TextShift * 2.f, 0.f))
+						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 6.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线（巡检 F2）
 						[
 							SNew(STextBlock).Text(InArgs._Text).Font(F)
 							.ColorAndOpacity_Lambda([this, Ink0, bEnabled]()
@@ -299,9 +299,12 @@ namespace XWC3
 					]
 				]
 			];
-		if (!bEnabled && !InArgs._Why.IsEmpty())   // 做不了的不藏，下面写原因
+		if (!bEnabled && !InArgs._Why.IsEmpty())   // 做不了的不藏，下面写原因；叠在钮下方、不占行高：一排钮同高同基线（巡检 F2）
 		{
-			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f).HAlign(HAlign_Center)[Label(InArgs._Why, Sans(ESize::XS), Bad)];
+			ChildSlot[SNew(SOverlay)
+				+ SOverlay::Slot()[V]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, -22.f)[Label(InArgs._Why, Sans(ESize::XS), Bad)]];
+			return;
 		}
 		ChildSlot[V];
 	}

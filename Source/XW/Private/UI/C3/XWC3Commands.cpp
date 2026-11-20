@@ -292,6 +292,7 @@ namespace XWC3Commands
 			const TCHAR* Names[] = { TEXT("Display"), TEXT("Interface"), TEXT("Game"), TEXT("Model"), TEXT("Keys") };
 			int32 Tab = 0;
 			for (int32 I = 0; I < 5; ++I) { if (Tb.Equals(Names[I], ESearchCase::IgnoreCase)) { Tab = I; } }
+			if (Tb.IsNumeric()) { Tab = FMath::Clamp(FCString::Atoi(*Tb), 0, 4); }   // 也认页号 0 ~ 4
 			XWC3ShellPages::OpenSettings(Tab);
 			return;
 		}

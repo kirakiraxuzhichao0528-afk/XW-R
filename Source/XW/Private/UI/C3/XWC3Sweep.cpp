@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 巡检（2026-11-20，主会话转用户：界面偏移、重叠一次查全）：开发命令 XW.UI.Sweep <标签> [quit]
+// C3 巡检（2026-11-20，主会话转用户：界面偏移、重叠一次查全）：开发命令 XW.UI.Sweep <标签> [quit] [只截名字以它开头的]
 // 依次打开全部 C3 界面（走 XW.UI.Show 同一套），每个界面停一会儿截一张带界面的图，
 // 存到 Saved/XW/Sweep/<标签>/<序号>_<界面名>.png（标签一般写分辨率，如 1280x720）。截完可选退出。
 // 只截游戏视口（FScreenshotRequest），不截桌面、不抢焦点。
@@ -72,11 +72,11 @@ namespace XWC3SweepImpl
 		{ TEXT("EraBanner"), TEXT("XW.UI.Show EraBanner") },
 		{ TEXT("MainMenu"), TEXT("XW.UI.Show MainMenu") },
 		{ TEXT("Pause"), TEXT("XW.UI.Show Pause") },
-		{ TEXT("Settings0"), TEXT("XW.UI.Show Settings 0") },
-		{ TEXT("Settings1"), TEXT("XW.UI.Show Settings 1") },
-		{ TEXT("Settings2"), TEXT("XW.UI.Show Settings 2") },
-		{ TEXT("Settings3"), TEXT("XW.UI.Show Settings 3") },
-		{ TEXT("Settings4"), TEXT("XW.UI.Show Settings 4") },
+		{ TEXT("Settings0"), TEXT("XW.UI.Show Settings Display") },
+		{ TEXT("Settings1"), TEXT("XW.UI.Show Settings Interface") },
+		{ TEXT("Settings2"), TEXT("XW.UI.Show Settings Game") },
+		{ TEXT("Settings3"), TEXT("XW.UI.Show Settings Model") },
+		{ TEXT("Settings4"), TEXT("XW.UI.Show Settings Keys") },
 		{ TEXT("Save"), TEXT("XW.UI.Show Save") },
 		{ TEXT("Load"), TEXT("XW.UI.Show Load") },
 		{ TEXT("Credits"), TEXT("XW.UI.Show Credits") },
@@ -94,9 +94,10 @@ namespace XWC3SweepImpl
 		if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->ConsoleCommand(Command); }
 	}
 
-	void Step(int32 Index, FString Tag, bool bQuit)
+	void Step(int32 Index, FString Tag, bool bQuit, FString Only)
 	{
 		const int32 Count = UE_ARRAY_COUNT(Shots);
+		while (Index < Count && !Only.IsEmpty() && !FString(Shots[Index].Name).StartsWith(Only)) { ++Index; }   // 只截名字以 Only 开头的几张（补截用）
 		if (Index >= Count)
 		{
 			UE_LOG(LogTemp, Display, TEXT("[XW.UI.Sweep] done %d shots -> Saved/XW/Sweep/%s"), Count, *Tag);
@@ -108,20 +109,20 @@ namespace XWC3SweepImpl
 		Run(S.Command);
 		UE_LOG(LogTemp, Display, TEXT("[XW.UI.Sweep] %d/%d %s: %s"), Index + 1, Count, S.Name, S.Command);
 		const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("XW") / TEXT("Sweep") / Tag / FString::Printf(TEXT("%02d_%s.png"), Index + 1, S.Name));
-		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([File, Index, Tag, bQuit](float)
+		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([File, Index, Tag, bQuit, Only](float)
 		{
 			FScreenshotRequest::RequestScreenshot(File, /*bShowUI*/ true, /*bAddFilenameSuffix*/ false);
-			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Index, Tag, bQuit](float) { Step(Index + 1, Tag, bQuit); return false; }), ShotWait);
+			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([Index, Tag, bQuit, Only](float) { Step(Index + 1, Tag, bQuit, Only); return false; }), ShotWait);
 			return false;
 		}), OpenWait);
 	}
 
 	FAutoConsoleCommand GXWUISweep(TEXT("XW.UI.Sweep"),
-		TEXT("C3: open every screen in turn and take a screenshot with UI of each (layout check). Usage: XW.UI.Sweep <tag, e.g. 1280x720> [quit]. Files: Saved/XW/Sweep/<tag>/<nn>_<screen>.png"),
+		TEXT("C3: open every screen in turn and take a screenshot with UI of each (layout check). Usage: XW.UI.Sweep <tag, e.g. 1280x720> [quit | -] [only screens whose name starts with this]. Files: Saved/XW/Sweep/<tag>/<nn>_<screen>.png"),
 		FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
 		{
 			const FString Tag = Args.Num() > 0 ? Args[0] : FString(TEXT("default"));
 			const bool bQuit = Args.Num() > 1 && Args[1].Equals(TEXT("quit"), ESearchCase::IgnoreCase);
-			Step(0, Tag, bQuit);
+			Step(0, Tag, bQuit, Args.Num() > 2 ? Args[2] : FString());
 		}));
 }

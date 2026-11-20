@@ -140,8 +140,8 @@ namespace XWC3TileImpl
 			FVector2D Px;
 			if (!R || !PC || Tile == INDEX_NONE || !PC->ProjectWorldLocationToScreen(R->GetTileIconAnchor(Tile), Px)) { return; }
 			const double Scale = 1.0 / FMath::Max(0.01, (double)SXWLayerHost::DesignScale(Vp));   // 与层宿主同一个缩放
-			const FVector2D D = Px * Scale;
-			const FVector2D Design(Vp.X * Scale, Vp.Y * Scale);
+			const FVector2D Design(1600.0, 900.0);   // 弹卡层在居中的 1600 x 900 设计框里：减去信封边
+			const FVector2D D = Px * Scale - (FVector2D(Vp.X, Vp.Y) * Scale - Design) * 0.5;
 			if (D.X < 0.0 || D.Y < 0.0 || D.X > Design.X || D.Y > Design.Y) { return; }
 			bOnScreen = true;
 			const double H = Body.IsValid() ? Body->GetDesiredSize().Y : 300.0;

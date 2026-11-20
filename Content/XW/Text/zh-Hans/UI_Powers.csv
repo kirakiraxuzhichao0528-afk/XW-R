@@ -14,7 +14,7 @@ UI.Powers.PlaceFree,看地方不花
 UI.Powers.NeedUnsealed,需要：禁制解开
 UI.Powers.NeedDivinity,需要：国库神性 {N}
 UI.Powers.Cooldown,冷却中，还剩 {N} 年
-UI.Powers.NeedErrands,在差事面板里用
+UI.Powers.NeedErrands,去差事面板用
 UI.Powers.AdamLentHead,亚当借的
 UI.Powers.AimHint,左键地图一格 · 右键取消
 UI.Menu.ViewPerson,查看人物
@@ -29,7 +29,7 @@ UI.Menu.ShowOnMap,在地图上显示
 UI.Menu.PlaceFree,看地方不花神性
 UI.Menu.FirstFree,本年首次免费
 UI.Menu.Divinity,神性 {N}
-UI.Menu.AdamLent,亚当借的 · 不花
+UI.Menu.AdamLent,不花神性
 UI.Menu.SeenThisYear,今年已看过一处
 UI.Menu.NeedCourtEnd,需要：结束临世
 UI.Menu.NoOwner,无主之地
@@ -48,6 +48,11 @@ UI.AllGates.SideB,乙
 UI.AllGates.LandSea,陆地 {Land} 格 · 海 {Sea} 格 · 人 {People}
 UI.AllGates.Cities,城：{Names}
 UI.AllGates.Gods,在地上的神：{Names}
+UI.AllGates.IntroRange,两片各是半径 {R} 格的一整块大地
+UI.AllGates.IntroSwap,两片上的地形、城、人和在地上的神整片对调
+UI.AllGates.IntroCost,花费国库神性 {N}（现有 {Have}）
+UI.AllGates.IntroPrice,全世界各国都对本国记怨
+UI.AllGates.IntroUnstoppable,无法阻挡
 UI.AllGates.Cost,代价
 UI.AllGates.CostDivinity,国库神性 {A} → {B}
 UI.AllGates.CostGrievance,全世界 {N} 国各对本国记怨 {G}

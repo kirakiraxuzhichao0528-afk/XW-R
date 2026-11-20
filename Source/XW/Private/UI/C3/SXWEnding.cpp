@@ -279,7 +279,7 @@ namespace XWC3Ending
 		if (SEnding::Live().IsValid()) { Close(); }
 		TSharedRef<SEnding> S = SNew(SEnding);
 		SEnding::Live() = S;
-		H->Push(SXWLayerHost::ELayer::Page, S);
+		H->Push(SXWLayerHost::ELayer::Page, S, true, /*bOpaque*/ true);   // 结局：铺不透明底（巡检 F1）
 		if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetKeyboardFocus(S, EFocusCause::SetDirectly); }
 	}
 

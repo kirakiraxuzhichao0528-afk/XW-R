@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWAllGates.h"
 
+#include "World/Holdings.h"
 #include "UI/C3/SXWHud.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
@@ -170,13 +171,35 @@ namespace XWC3AllGatesImpl
 				+ SVerticalBox::Slot().AutoHeight()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x2a, 0x1c, 0x48, 230))).Padding(FMargin(22.f, 8.f))[Steps]];
 			if (!HoverWhy.IsEmpty()) { StripBox->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(HoverWhy, Sans(ESize::S, true), Bad)]; }
 			Strip->SetContent(StripBox);
-			Card->SetContent(Step() == 3 ? MakeCard() : SNullWidget::NullWidget);
+			Card->SetContent(Step() == 3 ? MakeCard() : MakeIntro());
 		}
 	private:
 		TSharedPtr<SBox> Strip;
 		TSharedPtr<SBox> Card;
 		int32 LastHover = -2;
 		FText HoverWhy;
+
+		/** 选片时右边的说明卡（样张 11 万门归一；巡检 F3：放大招前要看得到花费与代价） */
+		TSharedRef<SWidget> MakeIntro()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			if (!W) { return SNullWidget::NullWidget; }
+			const FUltimateDef* U = XWUltimates::FindForPath(W->GetPathwayOf(W->GetProtagonist()));
+			const int32 Cost = U ? FMath::RoundToInt(U->Cost) : 0;
+			const int32 Radius = U ? U->Radius : 0;
+			const int32 Have = FMath::RoundToInt(XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity));
+			TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(XWText::Get(TEXT("UI.Powers.AllGates")), true)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.AllGates.IntroRange"), TEXT("R"), XWText::Int(Radius)), Sans(ESize::M), XWTheme::Text, true, 320.f)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.AllGates.IntroSwap")), Sans(ESize::M), XWTheme::Text, true, 320.f)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.AllGates.Cost")), Kai(ESize::L, true), Gold)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.AllGates.IntroCost"), TEXT("N"), XWText::Int(Cost), TEXT("Have"), XWText::Int(Have)), Sans(ESize::S), Have >= Cost ? GodLight : Bad, true, 320.f)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(TEXT("UI.AllGates.IntroPrice")), Sans(ESize::S), Bad, true, 320.f)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.AllGates.IntroUnstoppable")), Kai(ESize::M, true), GodText)];
+			return SNew(SBox).WidthOverride(380.f)[SNew(SPanelC3).Kind(EPanel::God).bDash(true).Padding(FMargin(28.f, 36.f, 28.f, 34.f))[V]];   // 下边多留，不压角花
+		}
 
 		TSharedRef<SWidget> MakeCard()
 		{

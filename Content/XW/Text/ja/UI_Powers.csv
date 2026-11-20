@@ -14,7 +14,7 @@ UI.Powers.PlaceFree,一帯を見るのは無料
 UI.Powers.NeedUnsealed,必要：禁制の解除
 UI.Powers.NeedDivinity,必要：国庫の神性{N}
 UI.Powers.Cooldown,クールダウン中 残り{N}年
-UI.Powers.NeedErrands,任務パネルで使用
+UI.Powers.NeedErrands,任務パネルで使う
 UI.Powers.AdamLentHead,アダムの貸与
 UI.Powers.AimHint,左クリックで地図のマスを選択 · 右クリックでキャンセル
 UI.Menu.ViewPerson,人物を閲覧
@@ -29,7 +29,7 @@ UI.Menu.ShowOnMap,地図で表示
 UI.Menu.PlaceFree,一帯を見るのに神性は消費しない
 UI.Menu.FirstFree,今年の初回は無料
 UI.Menu.Divinity,神性{N}
-UI.Menu.AdamLent,アダムの貸与 · 消費なし
+UI.Menu.AdamLent,神性は不要
 UI.Menu.SeenThisYear,今年はすでに一か所を見た
 UI.Menu.NeedCourtEnd,必要：臨世を終える
 UI.Menu.NoOwner,無主の地
@@ -48,6 +48,11 @@ UI.AllGates.SideB,乙
 UI.AllGates.LandSea,陸地{Land}マス · 海{Sea}マス · 人{People}
 UI.AllGates.Cities,都市：{Names}
 UI.AllGates.Gods,地上の神：{Names}
+UI.AllGates.IntroRange,それぞれ半径{R}マスの大地
+UI.AllGates.IntroSwap,二つの地の地形・都市・人・地上の神をまるごと入れ替える
+UI.AllGates.IntroCost,国庫の神性{N}を消費（現在{Have}）
+UI.AllGates.IntroPrice,世界中の国が自国を怨む
+UI.AllGates.IntroUnstoppable,阻むことはできない
 UI.AllGates.Cost,代償
 UI.AllGates.CostDivinity,国庫の神性 {A} → {B}
 UI.AllGates.CostGrievance,全世界{N}国が、それぞれ自国への怨みを{G}記す
