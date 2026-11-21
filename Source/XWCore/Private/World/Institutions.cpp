@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Institutions.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -295,13 +296,13 @@ void TickYear(FXWWorld& World)
 			{
 				if (IsDutyTakenOver(World, Civ, D.Duty)) { continue; }
 				Doer = GetAssignee(World, Civ, D.Duty);
-				if (!Doer.IsSet() || !AssigneeCanWork(World, Civ, D.Duty, Doer)) { continue; }
+				if (!Doer.IsSet() || !AssigneeCanWork(World, Civ, D.Duty, Doer)) { if (Handlers().Contains(D.Duty)) { XWDiag::Count(TEXT("Duty"), FName(*(D.Duty.ToString() + TEXT(".NoAssignee"))), Civ.Index); } continue; }
 			}
 			else
 			{
 				if (!IsFounded(World, Civ, D.Institution)) { continue; }
 				Doer = Resolver()(World, Civ, D.Institution);
-				if (!Doer.IsSet()) { continue; }   // 机构立了没人：这件事今年没人办
+				if (!Doer.IsSet()) { XWDiag::Count(TEXT("Duty"), FName(*(D.Duty.ToString() + TEXT(".NoHead"))), Civ.Index); continue; }   // 机构立了没人：这件事今年没人办（诊断：两个入口梳理 T9 查量）
 			}
 			Done.Add(D.Duty);
 			(*H)(World, Civ, Doer, D.Count);

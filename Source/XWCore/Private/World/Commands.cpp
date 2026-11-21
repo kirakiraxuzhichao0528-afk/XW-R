@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "Core/XWDiag.h"
 #include "World/Cases.h"
 #include "World/CourtDay.h"
 #include "Core/XWParams.h"
@@ -1579,7 +1580,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 			const FPerson* Who = World.GetEntities().FindPerson(Actor);
 			Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
 		}
-		if (Command.Delegate.IsSet() && Verdict.Answer == EObedience::Bargain) { Verdict.Answer = EObedience::Delay; }   // 机构代下（两个入口梳理 T3，第 173 问甲）：不替王答讨价还价，今年不办这一件
+		if (Command.Delegate.IsSet() && Verdict.Answer == EObedience::Bargain) { Verdict.Answer = EObedience::Delay; XWDiag::Count(TEXT("Duty"), FName(*(Command.Id.ToString() + TEXT(".BargainAsDelay"))), 0); }   // 机构代下（两个入口梳理 T3，第 173 问甲）：不替王答讨价还价，今年不办这一件
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
 		const bool bRuleKing = Command.Source != ECommandSource::Player;   // 别国的王：讨价还价当场由规则兜底答（L8c5）
