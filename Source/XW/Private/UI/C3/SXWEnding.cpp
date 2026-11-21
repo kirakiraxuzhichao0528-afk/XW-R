@@ -88,9 +88,9 @@ namespace XWC3EndingImpl
 	/** 底部一排钮（样张 15 .bar）：同尺寸、按竖直中线对齐、钮间 16；本朝史页的三钮收窄成一排（巡检 F4） */
 	TSharedRef<SWidget> Buttons(bool bBanner)
 	{
-		const float BW = bBanner ? 200.f : 132.f;   // 本朝史页右栏放得下三钮
+		const float BW = bBanner ? 200.f : 148.f;   // 本朝史页右栏放得下三钮、离角花留出 30
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
-		auto Add = [&Row](const TSharedRef<SWidget>& B) { const float LeftGap = Row->NumSlots() > 0 ? 16.f : 0.f; Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(LeftGap, 0.f, 0.f, 0.f)[B]; };
+		auto Add = [&Row, bBanner](const TSharedRef<SWidget>& B) { const float LeftGap = Row->NumSlots() > 0 ? (bBanner ? 16.f : 10.f) : 0.f; Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(LeftGap, 0.f, 0.f, 0.f)[B]; };
 		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Main).Width(BW).Text(T(TEXT("UI.Ending.History"))).OnClicked(FSimpleDelegate::CreateLambda([]() { History() = true; Refresh(); }))); }
 		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.StayOnMap"))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Ending::Close)));
 		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.Replay"))).bEnabled(false).Why(T(TEXT("UI.Ending.ReplayWhy")))); }   // 样张 15 第三钮；结局剧情没开，先灰着

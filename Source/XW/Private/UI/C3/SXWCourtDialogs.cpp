@@ -456,7 +456,7 @@ namespace XWC3CourtDialogs
 					[
 						SNew(SBox).WidthOverride(736.f).HeightOverride(124.f)
 						[
-							SNew(SBorder).BorderImage(Image(TEXT("ribbon/banner"))).Padding(FMargin(0.f, 0.f, 0.f, 28.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
+							SNew(SBorder).BorderImage(Image(TEXT("ribbon/banner"))).Padding(FMargin(0.f, 0.f, 0.f, 18.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)   // 字落在正面中线（巡检第二轮：字顶越过上细线）
 							[Label(XWTheme::Fmt(TEXT("UI.Court.YearN"), TEXT("N"), XWText::Int(Year)), BigF, Cream)]
 						]
 					]

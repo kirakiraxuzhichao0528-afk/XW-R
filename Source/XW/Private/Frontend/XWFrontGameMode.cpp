@@ -307,3 +307,12 @@ static FAutoConsoleCommandWithWorldAndArgs GXWFrontLoad(TEXT("XW.Front.Load"), T
 		UE_LOG(LogTemp, Display, TEXT("[XW.Front] XW.Front.Load %s"), *Path);
 		PC->LoadGame(Path);
 	}));
+
+// 开发命令：前台不点鼠标开新局（巡检截开局向导用，11-21）
+static FAutoConsoleCommandWithWorld GXWFrontNew(TEXT("XW.Front.New"), TEXT("Front menu: start a new game without clicking (for the new-game wizard screenshots). Usage: XW.Front.New"),
+	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
+	{
+		AXWFrontPlayerController* PC = World ? Cast<AXWFrontPlayerController>(World->GetFirstPlayerController()) : nullptr;
+		if (!PC) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.New: not on the front menu")); return; }
+		PC->StartNewGame();
+	}));

@@ -122,12 +122,16 @@ namespace XWC3ShellPagesImpl
 			}
 			FSlateFontInfo ItemFont = Sans(ESize::H3, false);
 			ItemFont.LetterSpacing = 250;   // 样张 13 .mi / .pi：字距 6px
-			Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).HAlign(bRibbon ? HAlign_Left : HAlign_Center)
+			// 说明（灰着的原因）放在名字下方，名字不再被挤断；灰项与能选的项同一种对齐（巡检第二轮 R2-G5）
+			const EHorizontalAlignment Align = bRibbon ? HAlign_Left : HAlign_Center;
+			TSharedRef<SVerticalBox> NameCol = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().HAlign(Align)
 				[SNew(STextBlock).Text(A._Text).Font(ItemFont).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? OffText : bSelected.Get() ? Cream : XWTheme::Text); })];
 			if (!A._Note.IsEmpty())
 			{
-				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 26.f, 0.f)[SNew(STextBlock).Text(A._Note).Font(Sans(ESize::S)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? Bad : bSelected.Get() ? GoldLight : Dim); })];
+				NameCol->AddSlot().AutoHeight().HAlign(Align).Padding(0.f, 1.f, 0.f, 0.f)[SNew(STextBlock).Text(A._Note).Font(Sans(ESize::XS)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? Bad : bSelected.Get() ? GoldLight : Dim); })];
 			}
+			Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, bRibbon ? 26.f : 0.f, 0.f)[NameCol];
 			ChildSlot[SNew(SBox).WidthOverride(W).HeightOverride(H)[Row]];
 		}
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override

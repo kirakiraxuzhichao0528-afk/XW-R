@@ -4,6 +4,8 @@
 // 这一步只认 Board，以后每步加一张。
 
 #include "UI/C3/SXWLayerHost.h"
+#include "Game/XWDemoPlayerController.h"
+#include "Engine/World.h"
 #include "UI/C3/SXWLensBox.h"
 #include "UI/C3/SXWStyleBoard.h"
 #include "UI/C3/SXWCourtDialogs.h"
@@ -47,6 +49,13 @@
 namespace XWC3Commands
 {
 	/** 名字 → 打开它；不认识返回 false */
+	/** 开发命令在局内开主菜单、暂停、结局：先登记外壳宿主，和正式流程一样（巡检第二轮：截图里这几项是假灰） */
+	void DevRegisterShellHost()
+	{
+		UWorld* Wd = GWorld;
+		if (AXWDemoPlayerController* PC = Wd ? Cast<AXWDemoPlayerController>(Wd->GetFirstPlayerController()) : nullptr) { PC->RegisterShellHost(); }
+	}
+
 	bool ShowScreen(const FString& Name)
 	{
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
@@ -158,14 +167,15 @@ namespace XWC3Commands
 		if (Name.Equals(TEXT("TileClose"), ESearchCase::IgnoreCase)) { XWC3Tile::Close(); return true; }
 		if (Name.Equals(TEXT("City"), ESearchCase::IgnoreCase)) { XWC3City::OpenIndex(INDEX_NONE, INDEX_NONE); return true; }   // C3 第 13 步：城市面板（本国首都）
 		// C3 第 23 步：主菜单（压在当前关卡上，截图用）、暂停、设置、存档、读档、制作人员
-		if (Name.Equals(TEXT("MainMenu"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenMainMenu(); return true; }
-		if (Name.Equals(TEXT("Pause"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenPause(); return true; }
+		if (Name.Equals(TEXT("MainMenu"), ESearchCase::IgnoreCase)) { DevRegisterShellHost(); XWC3ShellPages::OpenMainMenu(); return true; }
+		if (Name.Equals(TEXT("Pause"), ESearchCase::IgnoreCase)) { DevRegisterShellHost(); XWC3ShellPages::OpenPause(); return true; }
 		if (Name.Equals(TEXT("Save"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenSaves(true); return true; }
 		if (Name.Equals(TEXT("Load"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenSaves(false); return true; }
 		if (Name.Equals(TEXT("Credits"), ESearchCase::IgnoreCase)) { XWC3ShellPages::OpenCredits(); return true; }
 		if (Name.Equals(TEXT("Hud"), ESearchCase::IgnoreCase)) { XWC3Hud::Open(); return true; }   // C3 第 9 步：常驻层（页头与警报行）
 		if (Name.Equals(TEXT("LensLegend"), ESearchCase::IgnoreCase)) { XWC3Lens::DevLegend(); return true; }   // C3 第 26 步：展开图例
 		if (Name.Equals(TEXT("AllGates"), ESearchCase::IgnoreCase)) { XWC3AllGates::Begin(); return true; }   // C3 第 11 步：万门归一第一步
+		if (Name.Equals(TEXT("AllGatesCancel"), ESearchCase::IgnoreCase)) { XWC3AllGates::Cancel(); return true; }   // 巡检：截完选片退出来，后面几屏不再停在「选片中」
 		if (Name.Equals(TEXT("Events"), ESearchCase::IgnoreCase)) { XWC3EventCards::Show(); return true; }   // C3 第 10 步：上一回合的大事卡队列
 		if (Name.Equals(TEXT("HudClose"), ESearchCase::IgnoreCase)) { XWC3Hud::Close(); return true; }
 		if (Name.Equals(TEXT("YearReport"), ESearchCase::IgnoreCase)) { XWC3YearReport::Open(); return true; }   // C3 第 8 步：上一年的年报
@@ -276,6 +286,7 @@ namespace XWC3Commands
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("EdictBrief"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Edict::OpenBrief(FName(*Args[1]), FXWCommand(), XWC3Edict::EReason::Self); return; }   // 谕令单简版：XW.UI.Show EdictBrief <敕令 Id>
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Ending"), ESearchCase::IgnoreCase))   // C3 第 25 步：XW.UI.Show Ending [Cause] [History]
 		{
+			DevRegisterShellHost();   // 局内开结局：先登记外壳宿主（同正式结局）
 			XWC3Ending::Open(Args.Num() > 1 && !Args[1].Equals(TEXT("History"), ESearchCase::IgnoreCase) ? FName(*Args[1]) : NAME_None, Args.Num() > 1 && Args.Last().Equals(TEXT("History"), ESearchCase::IgnoreCase));
 			return;
 		}

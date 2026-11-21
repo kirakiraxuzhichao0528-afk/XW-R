@@ -119,7 +119,7 @@ namespace XWC3TileImpl
 			ChildSlot
 			[
 				SNew(SCanvas)
-				+ SCanvas::Slot().Position_Lambda([this]() { return Pos; }).Size(FVector2D(340.f, 10.f)).HAlign(HAlign_Left).VAlign(VAlign_Top)
+				+ SCanvas::Slot().Position_Lambda([this]() { return Pos; }).Size_Lambda([this]() { return FVector2D(340.f, Body.IsValid() ? FMath::Max(10.f, (float)Body->GetDesiredSize().Y) : 10.f); }).HAlign(HAlign_Left).VAlign(VAlign_Top)   // 槽高跟着卡（原来写死 10，底板塌成一条线）
 				[
 					SNew(SBox).WidthOverride(340.f).Visibility_Lambda([this]() { return bOnScreen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[SAssignNew(Body, SBox)]
 				]
@@ -283,7 +283,7 @@ namespace XWC3TileImpl
 				const FCivilization* OC = W->GetEntities().FindCivilization(O->Civilization);
 				AddG(T(TEXT("UI.Tile.Owner")), SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth()[SNew(SLink).Text(FText::FromString(O->Name)).OnClicked(FSimpleDelegate::CreateLambda([OwnerH]() { XWC3City::Open(OwnerH); }))]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Label(OC ? FText::FromString(OC->Name) : FText::GetEmpty(), Sans(ESize::M), O->Civilization == Civ ? Gold : XWTheme::Text)]);
+					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Label(OC && OC->Name != O->Name ? FText::FromString(OC->Name) : FText::GetEmpty(), Sans(ESize::M), O->Civilization == Civ ? Gold : XWTheme::Text)]);   // 国名与城名相同（首都）时只写一次（巡检第二轮 R2-G8）
 			}
 		}
 

@@ -296,7 +296,7 @@ namespace XWC3RegimeImpl
 			else if (bNext) { Col = Gold; Sub = T(TEXT("UI.Regime.NextYear")); }
 			else { Sub = T(TEXT("UI.Regime.NotUnlocked")); }
 			const bool bSel = Sel() == Id;
-			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(121.f)
+			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(138.f)   // 五字机构名不折行（巡检第二轮 R2-G8）
 				[
 					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bSel ? RedTab : Panel2).Padding(FMargin(4.f, 3.f, 6.f, 3.f))
 					[
@@ -342,7 +342,7 @@ namespace XWC3RegimeImpl
 		for (int32 Tier = 1; Tier <= 12; ++Tier)
 		{
 			// 一排两枚（第七阶四个排成 2 × 2，样张 R8）
-			TSharedRef<SWrapBox> Row = SNew(SWrapBox).PreferredSize(250.f).InnerSlotPadding(FVector2D(4.f, 4.f));
+			TSharedRef<SWrapBox> Row = SNew(SWrapBox).PreferredSize(290.f).InnerSlotPadding(FVector2D(4.f, 4.f));
 			int32 N = 0;
 			for (const FInstitutionDef& D : XWInstitutions::GetAll())
 			{
@@ -357,7 +357,7 @@ namespace XWC3RegimeImpl
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 8.f, 0.f)   // 竖轨：一阶一段，连成一条
 				[SNew(SBox).WidthOverride(4.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(RailCol))]]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(42.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::XS), Tier <= TopTier ? Gold : Dim)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(58.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::XS), Tier <= TopTier ? Gold : Dim)]]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 2.f)[Row]
 			];
 		}
@@ -606,7 +606,7 @@ namespace XWC3RegimeImpl
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(D ? 440.f : 900.f)[Right]];
 		if (D) { Cols->AddSlot().FillWidth(1.f).Padding(14.f, 0.f, 0.f, 0.f)[Duty]; }
 		return SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(330.f)[SNew(SScrollBox) + SScrollBox::Slot()[Ladder(W)]]]
+			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(375.f)[SNew(SScrollBox) + SScrollBox::Slot()[Ladder(W)]]]
 			+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(18.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[HeadBox] + SVerticalBox::Slot().AutoHeight()[Cols]]];
 	}

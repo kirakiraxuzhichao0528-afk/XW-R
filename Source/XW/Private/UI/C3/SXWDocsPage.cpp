@@ -185,9 +185,8 @@ namespace XWC3DocsImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(ActName(Act), NF, bEnabled ? Cream : Off)]
-						+ SVerticalBox::Slot().AutoHeight()[Label(ActSmall(Act), Sans(ESize::S), Dim)]
+						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::XS), Bad, true, 270.f)]   // 用不了时原因顶替副标题（R2-G8：原来挤在右边把副标题切断）
 					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(bEnabled ? FText::GetEmpty() : Why, Sans(ESize::XS), Bad, true, 140.f)]
 				]
 			];
 		}

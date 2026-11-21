@@ -423,7 +423,7 @@ namespace XWC3ChronImpl
 		];
 		// 「仅显示本国可知的记录」放左栏最底（样张 .foot2）
 		Col->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
-		Col->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Chronicle.VisibleNote")), Sans(ESize::S), Dim, true, 250.f)];
+		Col->AddSlot().AutoHeight().Padding(30.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Chronicle.VisibleNote")), Sans(ESize::S), Dim, true, 220.f)];   // 让开左下角花（R2-G6）
 		return Col;
 	}
 

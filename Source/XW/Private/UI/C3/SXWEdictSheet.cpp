@@ -50,7 +50,8 @@ namespace XWC3EdictImpl
 	FName& EdictId() { static FName V; return V; }
 	int32& Step() { static int32 V = 1; return V; }          // 0 简版 · 1 ~ 4 完整版
 	FName& Gate() { static FName V; return V; }
-	int32& GateCursor() { static int32 V = 0; return V; }   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
+	int32& GateCursor() { static int32 V = 0; return V; }
+	FName& HoverEdict() { static FName V; return V; }   // 第二步悬停的那张种类卡（巡检第二轮：看不出选中哪张）   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
 	bool& Secret() { static bool V = false; return V; }
 	EReason& Why() { static EReason V = EReason::Self; return V; }
 	int32& Thread() { static int32 V = INDEX_NONE; return V; }
@@ -768,10 +769,14 @@ namespace XWC3EdictImpl
 						SNew(SBox).WidthOverride(214.f).HeightOverride(78.f)
 						[
 							SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
+							.OnHovered_Lambda([Id]() { HoverEdict() = Id; })
+							.OnUnhovered_Lambda([Id]() { if (HoverEdict() == Id) { HoverEdict() = NAME_None; } })
 							.OnClicked_Lambda([Id]() { Select(Id, false); Step() = 3; Refresh(); return FReply::Handled(); })
 							[
 								SNew(SOverlay)
-								+ SOverlay::Slot()[Fill(bOn ? Panel2 : OffFill)]
+								+ SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(1.5f)
+									.BorderBackgroundColor_Lambda([Id]() { return FSlateColor(HoverEdict() == Id || EdictId() == Id ? Gold : Line2); })
+									[Fill(bOn ? Panel2 : OffFill)]]
 								+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bOn ? (Secret() ? Silver() : Gold) : Line2, 3.f, 0.f)]
 								+ SOverlay::Slot().Padding(FMargin(16.f, 10.f, 10.f, 8.f))
 								[

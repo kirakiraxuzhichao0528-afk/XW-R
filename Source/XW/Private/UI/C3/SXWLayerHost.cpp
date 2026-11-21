@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/C3/SXWLayerHost.h"
+#include "Widgets/SWindow.h"
 
 #include "UI/C3/XWTheme.h"
 #include "Engine/Engine.h"
@@ -89,6 +90,10 @@ TSharedPtr<SXWLayerHost> SXWLayerHost::Get(bool bCreate)
 	{
 		H = SNew(SXWLayerHost);
 		GEngine->GameViewport->AddViewportWidgetContent(H.ToSharedRef(), XWC3Host::ZOrder);
+		if (TSharedPtr<SWindow> Win = GEngine->GameViewport->GetWindow())   // 窗口最小 1280 x 720（用户 11-21 定：不做竖屏，字不会小到看不清）
+		{
+			Win->SetSizeLimits(FWindowSizeLimits().SetMinWidth(1280.f).SetMinHeight(720.f));
+		}
 	}
 	return H;
 }

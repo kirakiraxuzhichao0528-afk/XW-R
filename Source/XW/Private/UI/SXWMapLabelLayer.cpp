@@ -322,9 +322,14 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			FVector2f At;
 			if (!P.Project(Renderer->GetTileIconAnchor(Tile) + FVector(0.0f, 0.0f, LabelWorldZ * 0.5f), At)) { return; }
 			const FLinearColor Edge = bDone ? XWColors::PaperDim : XWColors::Teal;
-			LabelDiamond(OutDrawElements, BoxLayer, AllottedGeometry, At, 24.0f, Edge, bDone ? XWColors::InkPanel : FLinearColor(0.004f, 0.012f, 0.011f, 0.8f));
 			const FVector2f Size = LabelMeasure(Text, SmallFont);
-			const FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, 22.0f);
+			FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, 22.0f);
+			for (const TPair<FCityHandle, FSlateRect>& R : L.BannerRects)   // 和城名牌重叠：标签与菱形挪到名牌下面（巡检第二轮：探索标签盖住首都名牌）
+			{
+				const FSlateRect Me(TextPos.X - 8.0f, At.Y - 14.0f, TextPos.X + Size.X + 8.0f, TextPos.Y + Size.Y + 2.0f);
+				if (FSlateRect::DoRectanglesIntersect(Me, R.Value)) { const float Down = (float)R.Value.Bottom + 18.0f - At.Y; At.Y += Down; TextPos.Y += Down; }
+			}
+			LabelDiamond(OutDrawElements, BoxLayer, AllottedGeometry, At, 24.0f, Edge, bDone ? XWColors::InkPanel : FLinearColor(0.004f, 0.012f, 0.011f, 0.8f));
 			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, TextPos - FVector2f(8.0f, 1.0f), Size + FVector2f(16.0f, 2.0f), XWColors::InkPanel);
 			LabelText(OutDrawElements, TextLayer, AllottedGeometry, TextPos, Text, SmallFont, bDone ? XWColors::PaperDim : XWColors::Paper);
 		};

@@ -287,7 +287,7 @@ namespace XWC3
 					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
 					[
-						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 6.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线（巡检 F2）
+						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 10.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线（巡检 F2）
 						[
 							SNew(STextBlock).Text(InArgs._Text).Font(F)
 							.ColorAndOpacity_Lambda([this, Ink0, bEnabled]()
@@ -1729,7 +1729,7 @@ namespace XWC3
 			];
 		if (Args.KeyRow.Num() > 0)
 		{
-			Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(108.f, 0.f, 0.f, 4.f))[Keys(Args.KeyRow)];
+			Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(142.f, 0.f, 0.f, 4.f))[Keys(Args.KeyRow)];   // 让开左下角花（巡检第二轮 R2-G6）
 		}
 		return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[

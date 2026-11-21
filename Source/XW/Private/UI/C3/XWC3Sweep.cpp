@@ -44,14 +44,14 @@ namespace XWC3SweepImpl
 		{ TEXT("EdictStep2"), TEXT("XW.UI.Show Edict|XW.UI.Show EdictGate.Gate.Policy") },
 		{ TEXT("SecretOrder"), TEXT("XW.UI.Show SecretOrder") },
 		{ TEXT("CourtEnd"), TEXT("XW.UI.Show CourtEnd") },
-		{ TEXT("Map"), TEXT("XW.UI.Show Hud Full") },   // 临世结束后常驻层才在：地图、透镜图例、万门归一放到这里
+		{ TEXT("Map"), TEXT("XW.Court end|XW.UI.Show Lens Map|XW.UI.Show Hud Full") },   // 临世结束后常驻层才在：地图、透镜图例、万门归一放到这里
 		{ TEXT("MapLegend"), TEXT("XW.UI.Show LensLegend") },
 		{ TEXT("MapLegendOff"), TEXT("XW.UI.Show LensLegend") },   // 再按一次收起图例，后面的截图不被它挡
 		{ TEXT("AllGates"), TEXT("XW.UI.Show AllGates") },
-		{ TEXT("OracleReveal"), TEXT("XW.UI.Show OracleReveal") },
+		{ TEXT("OracleReveal"), TEXT("XW.UI.Show AllGatesCancel|XW.UI.Show OracleReveal") },
 		{ TEXT("YearReport"), TEXT("XW.UI.Show YearReport") },
 		{ TEXT("YearReport2"), TEXT("XW.UI.Show YearReport|XW.UI.Show YearPage.2") },
-		{ TEXT("Events"), TEXT("XW.UI.Show Events") },
+		{ TEXT("Events"), TEXT("XW.UI.Show EventCard WarOnUs") },   // 大事卡队列空时整屏没东西（巡检第二轮 R2-G7）：截一张样例卡
 		{ TEXT("Person"), TEXT("XW.UI.Show Person") },
 		{ TEXT("PersonHeart"), TEXT("XW.UI.Show Person 0 Heart") },
 		{ TEXT("City"), TEXT("XW.UI.Show City") },

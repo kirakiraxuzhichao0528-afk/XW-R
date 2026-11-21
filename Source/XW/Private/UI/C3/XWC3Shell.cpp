@@ -167,6 +167,7 @@ namespace XWC3Shell
 		if (EWindowMode::ConvertIntToWindowMode(WindowMode) == EWindowMode::Fullscreen) { UKismetSystemLibrary::GetSupportedFullscreenResolutions(List); }
 		else { UKismetSystemLibrary::GetConvenientWindowedResolutions(List); }
 		if (Cur.X > 0 && !List.Contains(Cur)) { List.Add(Cur); }
+		List.RemoveAll([](const FIntPoint& P) { return P.X < 1280 || P.Y < 720; });   // 不给比 1280 x 720 小的（用户 11-21）
 		List.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X * A.Y < B.X * B.Y || (A.X * A.Y == B.X * B.Y && A.X < B.X); });
 		Out.Reset();
 		for (const FIntPoint& P : List) { Out.Add({ FString::Printf(TEXT("%dx%d"), P.X, P.Y), ResolutionLabel(P) }); }

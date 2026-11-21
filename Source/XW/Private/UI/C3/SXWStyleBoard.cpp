@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/C3/SXWStyleBoard.h"
+#include "Widgets/Layout/SScaleBox.h"
 
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -178,7 +179,9 @@ void SXWStyleBoard::Construct(const FArguments& InArgs)
 	[
 		SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0d, 0x0a, 0x0f))).Padding(0.f)
 		[
-			Page
+			// 内容比设计框宽、高时整页等比缩小（只缩不放），右栏与底行不再出框（巡检第二轮）
+			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Center).VAlign(VAlign_Top)
+			[SNew(SBox).WidthOverride(1600.f)[Page]]
 		]
 	];
 }

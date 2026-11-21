@@ -460,7 +460,7 @@ namespace XWC3CityImpl
 						+ SOverlay::Slot()[SNew(SPanelC3).bDash(true).Padding(FMargin(0.f, 0.f, 0.f, 0.f))[SAssignNew(Body, SBox)]]   // 关闭钮收进页头行右端，不压角花（巡检 F4）
 					]
 				]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(110.f, 0.f, 0.f, 4.f))
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(142.f, 0.f, 0.f, 4.f))   // 让开左下角花（R2-G6）
 				[
 					Keys({ { FText::FromString(TEXT("← →")), T(TEXT("UI.City.KeyPage")) }, { T(TEXT("UI.City.KeyLeft")), T(TEXT("UI.City.KeyFold")) },
 						{ T(TEXT("UI.City.KeyLeft")), T(TEXT("UI.City.KeyOpen")) }, { T(TEXT("UI.City.KeyRight")), T(TEXT("UI.City.KeyMenu")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.City.Close")) } })

@@ -269,7 +269,7 @@ namespace XWC3NewGameImpl
 				SeedText = FString::Printf(TEXT("%d"), FMath::RoundToInt(Value(TEXT("Seed"))));
 				Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Seed")),
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(160.f)[SNew(SEditableTextBox).Text(FText::FromString(SeedText)).Font(Sans(ESize::M))
+					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(116.f)[SNew(SEditableTextBox).Text(FText::FromString(SeedText)).Font(Sans(ESize::M))
 						.OnTextCommitted_Lambda([this](const FText& V, ETextCommit::Type) { if (V.ToString().IsNumeric()) { Set(TEXT("Seed"), FCString::Atoi(*V.ToString())); Build(); } })]]
 					+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.RandomSeed"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.seed")); Build(); }))]
 					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.Regen"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.regen")); }))])];
@@ -329,12 +329,12 @@ namespace XWC3NewGameImpl
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Tabs]
 						+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Body]]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f)[Status]
-						+ SVerticalBox::Slot().AutoHeight()
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)   // 钮行离下框、角花远一点（巡检第二轮：「下一步」压角花）
 						[
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.back")); }))]
 							+ SHorizontalBox::Slot().FillWidth(1.f)
-							+ SHorizontalBox::Slot().AutoWidth()[Next]
+							+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 12.f, 0.f)[Next]
 						]
 					]
 				];
