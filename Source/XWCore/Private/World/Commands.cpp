@@ -1580,10 +1580,10 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 			const FPerson* Who = World.GetEntities().FindPerson(Actor);
 			Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
 		}
-		if (Command.Delegate.IsSet() && Verdict.Answer == EObedience::Bargain) { Verdict.Answer = EObedience::Delay; XWDiag::Count(TEXT("Duty"), FName(*(Command.Id.ToString() + TEXT(".BargainAsDelay"))), 0); }   // 机构代下（两个入口梳理 T3，第 173 问甲）：不替王答讨价还价，今年不办这一件
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
-		const bool bRuleKing = Command.Source != ECommandSource::Player;   // 别国的王：讨价还价当场由规则兜底答（L8c5）
+		const bool bRuleKing = Command.Source != ECommandSource::Player || Command.Delegate.IsSet();   // 别国的王：讨价还价当场由规则兜底答（L8c5）；机构经手的（犹格之国也一样）由主事以王的授权照同一条规则答，条件由国库出（第 189、190 问乙，2026-11-21）
+		if (Verdict.Answer == EObedience::Bargain && bRuleKing && Command.Delegate.IsSet()) { XWDiag::Count(TEXT("Duty"), FName(*(Command.Id.ToString() + TEXT(".BargainByHead"))), 0); }
 		if (Verdict.Answer == EObedience::Bargain && bRuleKing && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))
 		{
 			if (XWObedience::AnswerByRule(World, Actor, Command, Terms)) { XWObedience::ApplyTerms(World, Actor, Terms); }
