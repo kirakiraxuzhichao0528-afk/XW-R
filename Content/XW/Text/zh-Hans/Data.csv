@@ -1719,12 +1719,18 @@ RelationKinds.Duty.CapitalLabor.Name,首都派工
 RelationKinds.Duty.CapitalBuild.Name,首都营建
 RelationKinds.Duty.Preach.Name,传教
 RelationKinds.Duty.Explore.Name,探索
+RelationKinds.Duty.FoundCity.Name,建城
+RelationKinds.Duty.Trial.Name,讨伐神迹
+RelationKinds.Duty.Rescue.Name,救人
 RelationKinds.PromoteFirst.Name,点名晋升
 # 机构每年办的事（2.0 落地 B7-4）
 InstitutionDuties.Duty.CapitalLabor.Name,首都派工
 InstitutionDuties.Duty.CapitalBuild.Name,首都营建
 InstitutionDuties.Duty.Preach.Name,传教
 InstitutionDuties.Duty.Explore.Name,探索
+InstitutionDuties.Duty.FoundCity.Name,建城
+InstitutionDuties.Duty.Trial.Name,讨伐神迹
+InstitutionDuties.Duty.Rescue.Name,救人
 InstitutionDuties.Duty.Accounts.Name,对账
 InstitutionDuties.Duty.PaySalaries.Name,发俸
 InstitutionDuties.Duty.PromotionOrder.Name,排晋升先后
@@ -2114,6 +2120,9 @@ InstitutionDuties.Duty.CapitalLabor.Desc,每年把首都的人排进楼里的工
 InstitutionDuties.Duty.CapitalBuild.Desc,每年照建城规划给首都排一项新的楼或改良；王下的营建敕令排在最前
 InstitutionDuties.Duty.Preach.Desc,每年从负责人身边挑信徒以上的人出去传教
 InstitutionDuties.Duty.Explore.Desc,每年派人去神迹、落叶之地；挖到的东西归国库
+InstitutionDuties.Duty.FoundCity.Desc,每年派人出城建新城
+InstitutionDuties.Duty.Trial.Desc,每年派一队去闯神迹
+InstitutionDuties.Duty.Rescue.Desc,每年从城里派人救倒下的本国人
 InstitutionDuties.Duty.Accounts.Desc,每年把少交、截留的城列成一卷年账，呈给王知悉
 InstitutionDuties.Duty.PaySalaries.Desc,国库不够发俸时由它定先发谁；本党、位阶高的先拿，被欠的人记恨
 InstitutionDuties.Duty.PromotionOrder.Desc,首都库的理性之叶先给谁：王点名的最先，其余由它排，本党的往前

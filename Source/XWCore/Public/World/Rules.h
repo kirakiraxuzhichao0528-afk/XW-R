@@ -117,6 +117,27 @@ namespace XWRules
 
 	/** 首都库里赐了能让他一升就成的那几件（L9c 第三轮 3-1，规则兜底赐安抚物用）：安抚物之前的几关都过了，照晋升的挑法从他身上的、首都库里的挑出这一次的几件，拿着它们晋升检查过得去 */
 	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
+
+	/** 开拓类的一条候选（两个入口梳理 T1）：派人树照原来的挑法挑的人和地，给谕令单、别国的单独一格用 */
+	struct FExpandCandidate
+	{
+		/** 哪道派遣：SendExplore、Explore（探索点）、SendScout（探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
+		FName Edict;
+		/** 领头的在前 */
+		TArray<FPersonHandle> Team;
+		/** 各人去哪一格（和 Team 一一对上；探索点只有一格） */
+		TArray<int32> Tiles;
+		FCityHandle Home;
+		FCityHandle TargetCity;
+		FName Id;
+		FString Why;
+	};
+
+	/** 这一国此刻会派的开拓类候选，只列不派、不改世界（T1）。Edict：SendExplore（连探索点与探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
+	XWCORE_API void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out);
+
+	/** 别国的王自己下开拓（单独一格，T4，第 175 问甲）：照派人树的挑法最多派 Budget 队，返回派成几队 */
+	XWCORE_API int32 RunExpandSlot(FXWWorld& World, FCivilizationHandle Civ, FName Edict, int32 Budget);
 	/** 侍奉没满不离岗（L8c6-5；第 133 问甲也给「历练」挑领头用）：正在带「侍奉」的楼当专家、侍奉回合还没够下一阶的，或晋升只差侍奉的 */
 	XWCORE_API bool IsHeldByService(const FXWWorld& World, FPersonHandle Person);
 

@@ -1,18 +1,12 @@
 {
  "Name": "派人",
- "Note": "每个文明这回合派哪些工作、城里的人做什么（在每个人按「普通人」那棵树行动之前跑）。叶子是 C++ 里注册的规则步骤（Rules.cpp），数值在 AIRules.csv。AI g3b 从原来 RunPeople 开头原样搬来，顺序不能随手改：长跑基线靠它。g6b 加在最前面的「精英」叶子 10-29 删精英时一起删了",
+ "Note": "每个文明这回合派哪些工作、城里的人做什么（在每个人按「普通人」那棵树行动之前跑）。叶子是 C++ 里注册的规则步骤（Rules.cpp），数值在 AIRules.csv。AI g3b 从原来 RunPeople 开头原样搬来，顺序不能随手改：长跑基线靠它。g6b 加在最前面的「精英」叶子 10-29 删精英时一起删了。两个入口梳理 T1（2026-11-21）：出征、建城、探查、传教、闯神迹、探索点六片拿掉——派人树不再以王的名义下令，开拓类改由机构职守办（InstitutionDuties.csv），出征是王的事（别国的单独一格在朝廷）；救人这一片只留「在外的人自己去」",
  "Root": {
   "Type": "All",
   "Name": "这回合派人",
   "Children": [
    {"Type": "Action", "Leaf": "Rescue"},
-   {"Type": "Action", "Leaf": "Expedition"},
-   {"Type": "Action", "Leaf": "FoundCity"},
    {"Type": "Action", "Leaf": "Improve"},
-   {"Type": "Action", "Leaf": "Explore"},
-   {"Type": "Action", "Leaf": "Preach"},
-   {"Type": "Action", "Leaf": "Trial"},
-   {"Type": "Action", "Leaf": "ExploreSites"},
    {"Type": "Action", "Leaf": "Specialist"},
    {"Type": "Action", "Leaf": "ReturnAppeasement"},
    {"Type": "Action", "Leaf": "Promote"},

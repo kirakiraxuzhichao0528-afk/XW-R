@@ -406,14 +406,15 @@ namespace
 	// --- 内容审核第 1 批（2026-11-12；方案 DevDocs/5-Flow/Plans/方案草稿/内容审核/批1-敕令.md）-----------------
 
 	/** 指派专人的四件事：关系网络「职守」（人 → 本国，一种一位） */
-	const FName DutyKinds[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")) };
+	const FName DutyKinds[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")),
+		FName(TEXT("Duty.FoundCity")), FName(TEXT("Duty.Trial")), FName(TEXT("Duty.Rescue")) };   // 建城、闯神迹、救人（两个入口梳理 T2，第 172、184 ~ 186 问）
 	const FName PromoteFirstKind(TEXT("PromoteFirst"));
 
 	bool IsDutyKind(FName Id) { for (FName D : DutyKinds) { if (D == Id) { return true; } } return false; }
 	/** 首都派工、首都营建要人在首都 */
 	bool IsCapitalDuty(FName Id) { return Id == DutyKinds[0] || Id == DutyKinds[1]; }
 
-	/** 能兼的两对（方案第四节，用户 11-12）：首都派工 + 首都营建；传教 + 探索 */
+	/** 能兼的（方案第四节，用户 11-12）：首都派工 + 首都营建；在外的几件（传教、探索、建城、闯神迹、救人）之间 */
 	bool DutiesCompatible(FName A, FName B) { return A != B && IsCapitalDuty(A) == IsCapitalDuty(B); }
 
 	FCommandResult CheckAssignDuty(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)

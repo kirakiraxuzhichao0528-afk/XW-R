@@ -107,7 +107,6 @@ King.EdictBundle,Marriage,0,1.33,K.Warm,敕令组合：婚配（权 = 组里各�
 King.EdictBundle,CityAffairs,0,1.33,K.Rational,敕令组合：理财与城务（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Policy,0,1.33,K.Rational,敕令组合：国策（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Relief,0,1.33,K.Kind,敕令组合：救灾（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
-King.EdictBundle,Expand,0,2,K.Ambitious | B.Goal,敕令组合：开拓（权 = 组里各道最好那条的权平均 × 王的倾向、个人目标对口；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Train,0,1.33,K.Ambitious,敕令组合：历练与传教（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Friendship,0,1.33,K.Social,敕令组合：修好（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,
 King.EdictBundle,Pressure,0,1.33,K.Bold,敕令组合：施压（权 = 组里各道最好那条的权平均 × 王的倾向；底权补回倾向居中时的乘数；第 116 问第二步第 1 条）,

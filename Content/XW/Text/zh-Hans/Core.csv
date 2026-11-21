@@ -8,18 +8,12 @@ AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手�
 AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
 AITree.Dispatch.Trade,交易：集市买自己晋升用得上的理性之叶；年头交拍品；开拍那年出价（L9c）
-AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
-AITree.Dispatch.Explore,派人探查落叶之地（d5）
-AITree.Dispatch.FoundCity,派人出城建新城（d3）
 AITree.Dispatch.Improve,每座城派人建改良（d2）
-AITree.Dispatch.Preach,派人去别国城传教（d6）
 AITree.Dispatch.ReturnAppeasement,年头：身上用不上的理性之叶交回首都库（L9c 第三轮 3-2）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人去楼里工作 / 离岗（d4）
-AITree.Dispatch.Trial,派一队探索神迹（d7）
-AITree.Dispatch.ExploreSites,主动找探索点：王下派遣「探索」派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
 AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）

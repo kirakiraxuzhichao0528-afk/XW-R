@@ -8,7 +8,6 @@ Marriage,ArrangeMarriage|PermitMarriage|ForbidMarriage|Mediate|Separate|Marriage
 CityAffairs,Subsidize|Remission|PrivyGrant|AdoptPlan|Construct,3,理财与城务：拨款、减免、内帑拨款、采纳营建献策、营建
 Policy,EnactPolicy|RevokePolicy|Amnesty|ChangeEra,3,国策：颁布国策、废除国策、大赦、改元
 Relief,Aid,2,救灾：援助（闭城、开城 2026-11-08 删；收留随营地 2.0 落地 B1-11 删）
-Expand,Explore|SendExplore|SendFoundCity|SendExpedition|SendRescue,3,开拓：探索、探宝、建城、出征、救人
 Train,Training|SendTrial|Preach|Teach,3,历练与传教：历练、闯神迹、传教、传授
 Friendship,Envoy|Alliance|AidAlly|Loan|Trade|MarketTrade|MakePeace|Guard|LiftGuard,3,修好：派使节、结盟、援助盟友、借款、外交、集市互通、议和、驻防、撤防
 Pressure,Embargo|Vassalize|ReleaseVassal|BreakAlliance|RefuseAlly,3,施压：禁运、收为附庸、放附庸、毁约、拒绝援盟（施压三段 2.0 落地 B8-7 并进宣战带目标）

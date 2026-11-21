@@ -1452,12 +1452,18 @@ RelationKinds.Duty.CapitalLabor.Name,都の割り振り
 RelationKinds.Duty.CapitalBuild.Name,都の造営
 RelationKinds.Duty.Preach.Name,布教
 RelationKinds.Duty.Explore.Name,探索
+RelationKinds.Duty.FoundCity.Name,築城
+RelationKinds.Duty.Trial.Name,神跡挑戦
+RelationKinds.Duty.Rescue.Name,救助
 RelationKinds.PromoteFirst.Name,昇格の名指し
 # 机构每年办的事（2.0 落地 B7-4）
 InstitutionDuties.Duty.CapitalLabor.Name,首都の割り振り
 InstitutionDuties.Duty.CapitalBuild.Name,首都の造営
 InstitutionDuties.Duty.Preach.Name,布教
 InstitutionDuties.Duty.Explore.Name,探索
+InstitutionDuties.Duty.FoundCity.Name,築城
+InstitutionDuties.Duty.Trial.Name,神跡挑戦
+InstitutionDuties.Duty.Rescue.Name,救助
 InstitutionDuties.Duty.Accounts.Name,帳合わせ
 InstitutionDuties.Duty.PaySalaries.Name,俸給の支払い
 InstitutionDuties.Duty.PromotionOrder.Name,昇進の順番
@@ -1647,6 +1653,9 @@ InstitutionDuties.Duty.CapitalLabor.Desc,毎年、首都の人を建物の持ち
 InstitutionDuties.Duty.Envoys.Desc,面識はあるがまだ使節のいない国に使節を送る
 InstitutionDuties.Duty.Evaluate.Desc,毎年、第三位階以下の官を考課し、位階を一つ上げる・留任・位階を一つ下げるのいずれかにする。降格された者は担当者を恨む
 InstitutionDuties.Duty.Explore.Desc,毎年、神跡や落ち葉の地へ人を送る。掘り当てたものは国庫に入る
+InstitutionDuties.Duty.FoundCity.Desc,毎年、新しい都市を築きに人を送る。
+InstitutionDuties.Duty.Trial.Desc,毎年、神跡に挑む隊を送る。
+InstitutionDuties.Duty.Rescue.Desc,毎年、倒れた自国の者を都市から救いに行かせる。
 InstitutionDuties.Duty.FillVacancies.Desc,毎年、第三位階以下の欠員を補う。第三位階以上と総督の欠員は王に上申する
 InstitutionDuties.Duty.Garrison.Desc,国境の警戒と各都市の守りの穴に応じて駐屯の人を送る
 InstitutionDuties.Duty.Impeach.Desc,見つけた着服や、封君の取り過ぎを弾劾文にして王に上げる。たいていは敵対する派閥を狙う

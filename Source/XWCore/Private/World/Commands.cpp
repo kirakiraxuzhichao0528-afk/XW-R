@@ -1580,6 +1580,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 			const FPerson* Who = World.GetEntities().FindPerson(Actor);
 			Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
 		}
+		if (Command.Delegate.IsSet() && Verdict.Answer == EObedience::Bargain) { Verdict.Answer = EObedience::Delay; }   // 机构代下（两个入口梳理 T3，第 173 问甲）：不替王答讨价还价，今年不办这一件
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
 		const bool bRuleKing = Command.Source != ECommandSource::Player;   // 别国的王：讨价还价当场由规则兜底答（L8c5）
@@ -1745,6 +1746,7 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 	if (C.Quote != INDEX_NONE) { O->SetNumberField(TEXT("Quote"), C.Quote); }
 	if (C.Doc != INDEX_NONE) { O->SetNumberField(TEXT("Doc"), C.Doc); }
 	if (!C.Method.IsNone()) { O->SetStringField(TEXT("Method"), C.Method.ToString()); }
+	if (C.Delegate.IsSet()) { O->SetStringField(TEXT("Delegate"), HandleText(C.Delegate)); }
 	if (C.bRescripted) { O->SetBoolField(TEXT("Rescripted"), true); }
 	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
 	return O;
@@ -1829,6 +1831,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 	if (O->TryGetNumberField(TEXT("Quote"), Number)) { Out.Quote = (int32)Number; }
 	if (O->TryGetNumberField(TEXT("Doc"), Number)) { Out.Doc = (int32)Number; }
 	if (O->TryGetStringField(TEXT("Method"), Text)) { Out.Method = FName(*Text); }
+	if (O->TryGetStringField(TEXT("Delegate"), Text) && !ParsePerson(World, Text, Out.Delegate)) { OutError = TEXT("unknown person in Delegate: ") + Text; return false; }
 	O->TryGetBoolField(TEXT("Rescripted"), Out.bRescripted);
 	O->TryGetStringField(TEXT("Reason"), Out.Reason);
 	return true;

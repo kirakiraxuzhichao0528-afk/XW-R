@@ -127,6 +127,9 @@ Duty.CapitalLabor,Office,Office,Yes,Civilization,,,,,,Person
 Duty.CapitalBuild,Office,Office,Yes,Civilization,,,,,,Person
 Duty.Preach,Office,Office,Yes,Civilization,,,,,,Person
 Duty.Explore,Office,Office,Yes,Civilization,,,,,,Person
+Duty.FoundCity,Office,Office,Yes,Civilization,,,,,,Person
+Duty.Trial,Office,Office,Yes,Civilization,,,,,,Person
+Duty.Rescue,Office,Office,Yes,Civilization,,,,,,Person
 PromoteFirst,Bond,Favor,Yes,Person,,,Yes,,,Person
 Chosen,Divine,Gaze,Yes,Person,Yes,,Yes,,,God
 Displeasure,Divine,Displeasure,,Person,,,Yes,,,God

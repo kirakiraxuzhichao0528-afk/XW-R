@@ -229,7 +229,7 @@ const FEdictKindDef* FindKind(FName Id)
 
 bool UsesCourt(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command)
 {
-	if (Def.Route != FName(TEXT("Edict")) || Command.bRescripted) { return false; }
+	if (Def.Route != FName(TEXT("Edict")) || Command.bRescripted || Command.Delegate.IsSet()) { return false; }   // 机构代下的不占（两个入口梳理 T3）
 	const FPerson* P = World.GetEntities().FindPerson(Command.Issuer);
 	return P && P->Civilization.IsSet() && P->Civilization == XWYogStart::FindYogCivilization(World);
 }

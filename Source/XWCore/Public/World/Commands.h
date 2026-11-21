@@ -162,6 +162,8 @@ struct FXWCommand
 	FPersonHandle Issuer;
 	/** 个人指令由谁去做（不填 = 下令的人）；只能是下令的人自己 */
 	FPersonHandle Actor;
+	/** 经手人（两个入口梳理 T3，第 173 问甲）：机构主事或被指派的人以王的授权代下（下令的人仍是王，听令照对王判）；填了的：不占临世次数、讨价还价按拖延算（不替王答）。空 = 王亲自下 */
+	FPersonHandle Delegate;
 	ECommandSource Source = ECommandSource::Rule;
 
 	int32 Tile = INDEX_NONE;

@@ -53,6 +53,7 @@
 #include "World/Revenue.h"
 #include "World/Romance.h"
 #include "World/Rules.h"
+#include "World/Institutions.h"
 #include "World/Serenity.h"
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
@@ -1416,10 +1417,10 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 		Cand.Inputs.Add(TEXT("K"), (float)Picks.Num());
 		{
-			// 王的个人目标对口的组（考量 B.Goal）：复仇 → 整肃、密谋；求晋身 → 开拓；敛财 → 整肃（追缴）
+			// 王的个人目标对口的组（考量 B.Goal）：复仇 → 整肃、密谋；敛财 → 整肃（追缴）；求晋身原来对开拓组，开拓组 11-21 拿掉了（两个入口梳理 T4），改成单独一格多下一道
 			const FName Goal = XWAIDecisions::GetGoal(World, Actor);
 			const bool bFit = (Goal == TEXT("AimRevenge") && (Option == TEXT("Purge") || Option == TEXT("Intrigue")))
-				|| (Goal == TEXT("AimRise") && Option == TEXT("Expand")) || (Goal == TEXT("AimWealth") && Option == TEXT("Purge"));
+				|| (Goal == TEXT("AimWealth") && Option == TEXT("Purge"));
 			Cand.Inputs.Add(TEXT("GoalFit"), bFit ? 100.0f : 0.0f);
 		}
 		Out.Add(MoveTemp(Cand));
@@ -1743,6 +1744,50 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			for (const TPair<FName, FEdictFill>& P : Fills()) { FXWAIOptionRegistrar(*EdictDecision.ToString(), *P.Key.ToString(), &GenerateEdict); }
 		}
 	} GRegisterAll;
+
+	/** 别国的王把空着的在外职守指派掉（两个入口梳理 T4，第 175 问甲）：每件挑对王的恩 − 恨最高、还没有在外职守的人，下「指派专人」（不占次数）；
+	 *  机构接手了的不派。首都两件（派工、营建）别国的王自己管着，不派 */
+	void AssignFieldDuties(FXWWorld& World, FCourt& C)
+	{
+		static const TCHAR* Duties[] = { TEXT("Duty.Explore"), TEXT("Duty.Preach"), TEXT("Duty.FoundCity"), TEXT("Duty.Trial"), TEXT("Duty.Rescue") };
+		auto HasFieldDuty = [&World, &C](FPersonHandle H) { for (const TCHAR* D : Duties) { if (XWNetwork::HasLabel(World, FNetNode::Of(H), D, FNetNode::Of(C.Civ))) { return true; } } return false; };
+		for (const TCHAR* Duty : Duties)
+		{
+			if (XWInstitutions::IsDutyTakenOver(World, C.Civ, Duty) || XWInstitutions::GetAssignee(World, C.Civ, Duty).IsSet()) { continue; }
+			TArray<const FCourtPerson*> Picks;
+			for (const FCourtPerson& P : C.People) { if (P.H != C.King && !P.bDefied) { Picks.Add(&P); } }
+			Algo::StableSortBy(Picks, [&HasFieldDuty](const FCourtPerson* P) { return (HasFieldDuty(P->H) ? 1000.0f : 0.0f) - (P->Grace - P->Hate); });   // 还没有在外职守的先，再比恩 − 恨
+			for (int32 I = 0; I < FMath::Min(3, Picks.Num()); ++I)   // 过不了检查（武官、使节、未成年）换下一位，最多试三位
+			{
+				FXWCommand Cmd;
+				Cmd.Verb = ECommandVerb::IssueEdict;
+				Cmd.Id = TEXT("AssignDuty");
+				Cmd.Issuer = C.King;
+				Cmd.Source = ECommandSource::Rule;
+				Cmd.Target = Picks[I]->H;
+				Cmd.Ids.Add(Duty);
+				if (XWAIDecisions::IssueAsKing(World, Cmd).bOk) { XWDiag::Count(TEXT("AssignDuty"), Duty, C.Civ.Index); break; }
+			}
+		}
+	}
+
+	/** 单独一格（两个入口梳理 T4，第 175 问甲；原第 163 问方案甲）：出征和还没指派时的建城，别国的王自己下：
+	 *  下几队 = 候选处数 ×（0.75 + 0.5 × 野心）四舍五入，至少 1、不超过候选处数；求晋身的王多一队 */
+	void RunExpandSlot(FXWWorld& World, FCourt& C)
+	{
+		const float Ambition = Tend(World, C.King, ETendency::Ambition) / 100.0f;
+		const int32 Rise = XWAIDecisions::GetGoal(World, C.King) == TEXT("AimRise") ? 1 : 0;
+		for (const TCHAR* Edict : { TEXT("SendExpedition"), TEXT("SendFoundCity") })
+		{
+			if (FName(Edict) == TEXT("SendFoundCity") && XWInstitutions::HasDutyDoer(World, C.Civ, TEXT("Duty.FoundCity"))) { continue; }
+			TArray<XWRules::FExpandCandidate> List;
+			XWRules::ListExpandCandidates(World, C.Civ, Edict, List);
+			if (List.Num() == 0) { continue; }
+			const int32 Want = FMath::Clamp(FMath::RoundToInt((float)List.Num() * (0.75f + 0.5f * Ambition)) + Rise, 1, List.Num());
+			const int32 Sent = XWRules::RunExpandSlot(World, C.Civ, Edict, Want);
+			XWDiag::Count(TEXT("ExpandSlot"), FName(*FString::Printf(TEXT("%s.%d.%d"), Edict, List.Num(), Sent)), C.Civ.Index);
+		}
+	}
 } // namespace XWAICourtImpl
 
 namespace XWAIDecisions
@@ -1781,6 +1826,11 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	XW_TICK(XWAICourtImpl::RunEdicts(World, C));
 	XWAICourtImpl::RunSchemes(World, C);   // 谋划（L9c 朝政节奏）
+	if (!bAsPlayer)   // 别国：指派职守、出征与没指派时的建城（两个入口梳理 T4）；犹格之国在临世里指派，托管时由替身指派
+	{
+		XW_TICK(XWAICourtImpl::AssignFieldDuties(World, C));
+		XW_TICK(XWAICourtImpl::RunExpandSlot(World, C));
+	}
 	XWAICourtImpl::Court() = nullptr;
 }
 
