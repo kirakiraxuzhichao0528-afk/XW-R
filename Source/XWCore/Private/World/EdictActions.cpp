@@ -555,7 +555,8 @@ namespace
 		}
 	}
 
-	/** 黯影圣典每年监视（内容审核第 4 批）：对王恨最高的几个本国人（朋党头领先），照敕令「监视」派人，不占次数 */
+	/** 黯影圣典每年监视（内容审核第 4 批）：对王恨最高的几个本国人（朋党头领先），照敕令「监视」派人。
+	 *  走职守的同一条路（两个入口梳理 T8）：王授权、主事经手（Delegate），不占临世次数；照常过检查与听令，不施压、不强行，被拒了今年就少办一件 */
 	void WatchDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
@@ -580,9 +581,10 @@ namespace
 			W.Id = TEXT("Watch");
 			W.Issuer = King;
 			W.Actor = Doer;
+			W.Delegate = Doer;   // 经手人：不占临世的次数（XWEdicts::UsesCourt）
 			W.Target = S.Key;
-			W.Source = ECommandSource::Rule;
-			W.bRescripted = true;   // 机构办的：不占临世的次数
+			W.Source = World.IsPlayerControlled(Civ) ? ECommandSource::Player : ECommandSource::Rule;
+			if (!XWEdicts::Check(World, W).bOk) { continue; }   // 过不了检查、听令没过：这一个今年不监视
 			if (XWEdicts::Execute(World, W).bOk) { ++Sent; }
 		}
 	}

@@ -1257,7 +1257,6 @@ namespace
 		V.Field(TEXT("CityObsRadius"), P.CityObsRadius);
 		V.Field(TEXT("EventKeepTurns"), P.EventKeepTurns);
 		V.Field(TEXT("RuleAI"), P.bRuleAI);
-		V.Field(TEXT("ResearchIdleYears"), P.ResearchIdleYears);
 	}
 
 	void Visit(FPersonMovementParams& P, FXWParamVisitor& V)

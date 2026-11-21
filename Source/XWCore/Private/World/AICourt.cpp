@@ -4,6 +4,7 @@
 // 别国的王用的就是主角那一套（奏章、听令、敕令；精力 D1-4 删了）。这里是王拿主意的那几处：外交态度、朱批、答讨价还价、下敕令（挑敕令组合）。
 // 候选按王看得见的人、城、国列（一回合建一次「朝廷」），做法、底权、考量在 AI/Options.csv、AI/Considerations.csv。
 
+#include "World/CourtDay.h"
 #include "World/AIDecisions.h"
 
 #include "Algo/StableSort.h"
@@ -1826,7 +1827,7 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	XW_TICK(XWAICourtImpl::RunEdicts(World, C));
 	XWAICourtImpl::RunSchemes(World, C);   // 谋划（L9c 朝政节奏）
-	if (!bAsPlayer)   // 别国：指派职守、出征与没指派时的建城（两个入口梳理 T4）；犹格之国在临世里指派，托管时由替身指派
+	if (!bAsPlayer || (World.bPlayerStandIn && XWCourtDay::IsInCourt(World)))   // 别国：指派职守、出征与没指派时的建城（两个入口梳理 T4）；犹格之国在临世里指派，托管时替身在临世里照同一套指派
 	{
 		XW_TICK(XWAICourtImpl::AssignFieldDuties(World, C));
 		XW_TICK(XWAICourtImpl::RunExpandSlot(World, C));

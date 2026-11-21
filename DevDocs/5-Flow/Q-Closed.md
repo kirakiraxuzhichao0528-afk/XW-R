@@ -120,3 +120,4 @@
 - Q-046 · 构筑池 S 级换算 · 已解决 · 2026-11-21 · 用户定第 154 问：`NeutralSkills.csv` 的 S 级 20 条在 `SkillEffects.json` 都有效果，`Star.ForbiddenTome` 解锁 S（冗余审计 S3-39）
 - Q-155 · 敌意的 `EnmityOracleStrike` 读神谕交战对象恒为 0 · 作废 · 2026-11-21 · 用户定第 154 问：B8-12 起奈亚附身改写进怨、走恨那条，这一项删（代码由系统梳理 3 删，冗余审计 S3-77）
 - Q-175 · 三段剧情永远不演（`Tutorial.ChosenHeard`、`Hint.Rewind.Oracle`、`Frag.DongYong`）与 `World.OracleFulfilled` 恒 0 · 已解决 · 2026-11-21 · 第 144 问（系统梳理 4）：删 `EChronicleKind::Chosen` 后 `Chronicle.Chosen` 触发点不存在（读表报错），补记 `OracleExpired` 后讲回溯的那段会演错，三段只能删（用户第 153 问原定挂到剧情重写，这次是被迫）；神谕牌办成补记了编年史，`World.OracleFulfilled.<牌>` 有了写方
+- Q-162 · 临世外答别国的议和、交易还是规则兜底替玩家答 · 已解决 · 2026-11-21 · 两个入口梳理 T6（第 177 问甲）：`RunChores` 不再答，议和、交易的来书进批阅文书（事由 ForeignPeace、ForeignDeal），研究空着就空着（系统梳理 1）
