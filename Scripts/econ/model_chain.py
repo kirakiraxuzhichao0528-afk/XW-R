@@ -242,7 +242,7 @@ def main(argv):
 						% (mode, mult, ('-' if wait is None else '%dy' % wait), steam, ', '.join('%s %s' % (c, quasi[c]) for c in quasi if quasi[c] or c in ('瓦卢西亚', '卡尔克萨', '福马尔哈特')), gods))
 
 
-if __name__ == '__main__' and '--fruit-price' not in sys.argv and '--gates' not in sys.argv and '--wonder-rules' not in sys.argv and '--defect-pool' not in sys.argv:
+if __name__ == '__main__' and '--fruit-price' not in sys.argv and '--gates' not in sys.argv and '--wonder-rules' not in sys.argv:
 	main(sys.argv[1:])
 
 
@@ -615,40 +615,3 @@ def wonder_rules(argv):
 if __name__ == '__main__' and '--wonder-rules' in sys.argv:
 	wonder_rules(sys.argv[1:])
 
-
-
-# ---- 第 168 问乙：改信别国之神的人都可能叛逃——估每局有多少人够得上（不跑长跑，读长跑日志） ----
-#   py -3 Scripts/econ/model_chain.py --defect-pool Saved/tools/sim/sim_q157_s*.log
-#   读：XW.Chain 行「believers+ by path」里不是本国途径的人数（改信别国之神的信徒及以上；凡人不在统计里）；
-#       驻守行「(N leaning)」= 对外国认同 > 本国、对王忠诚 < 30 的人（倒戈卡「一个人倒向 X」，与叛逃的条件只差信仰那一项）
-def defect_pool(argv):
-	sys.stdout.reconfigure(encoding='utf-8')
-	for path in [a for a in argv if a.endswith('.log')]:
-		seed = re.search(r'_s(\d+)\.log$', path).group(1)
-		stock = defaultdict(dict)
-		lean = defaultdict(dict)
-		year = 0
-		for line in open(path, encoding='utf-8', errors='replace'):
-			m = re.search(r'\[XW\] Year (\d+)', line)
-			if m:
-				year = int(m.group(1))
-			m = re.search(r'\[XW\.Chain\] turn (\d+) (\S+) paths \| civ (\S+) \| bishops by path ?(.*?) ?\| believers\+ by path ?(.*)$', line)
-			if m:
-				by = re.findall(r'(Path\.\w+) (\d+)', m.group(5))
-				stock[m.group(2)][int(m.group(1))] = sum(int(n) for q, n in by if q != m.group(3))
-			m = re.search(r'Garrison: (\S+) needs .*\((\d+) leaning\)', line)
-			if m:
-				lean[civ_of(m.group(1)) or m.group(1)][year] = max(lean[civ_of(m.group(1)) or m.group(1)].get(year, 0), int(m.group(2)))
-		print('=== seed %s' % seed)
-		for c in stock:
-			if any(stock[c].values()):
-				print('  改信别国之神的信徒及以上 %-6s %s' % (c, ' '.join('%d:%d' % (k, v) for k, v in sorted(stock[c].items()) if k % 50 == 0)))
-		for c in lean:
-			ys = sorted(lean[c])
-			print('  倒向别国（城的驻守行，最多）%-6s %d 人，第 %d ~ %d 年出现 %d 次' % (c, max(lean[c].values()), ys[0], ys[-1], len(ys)))
-		if not any(any(v.values()) for v in stock.values()) and not lean:
-			print('  没有改信别国之神的信徒，也没有倒向别国的城')
-
-
-if __name__ == '__main__' and '--defect-pool' in sys.argv:
-	defect_pool(sys.argv[1:])
