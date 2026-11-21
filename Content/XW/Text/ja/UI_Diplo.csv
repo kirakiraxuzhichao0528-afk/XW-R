@@ -112,7 +112,8 @@ UI.Diplo.InSky,天上
 UI.Diplo.OnEarth,地上
 UI.Diplo.HasQuasi,準神 {Who}あり
 UI.Diplo.NoQuasi,準神なし
-UI.Diplo.UltimateCast,{Who}が究極権能を放つ
+UI.Diplo.UltimateCast,{Who}が究極権能「{Name}」を放つ
+UI.Diplo.UltimateName,究極権能
 UI.Diplo.GroupOurs,自国の交戦中 {N}件
 UI.Diplo.GroupTruce,停戦中
 UI.Diplo.GroupOthers,他国間 {N}件

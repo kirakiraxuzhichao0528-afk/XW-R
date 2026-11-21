@@ -220,8 +220,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
 			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
-			if (WeakThis->GetViewpointCivilization().IsSet()) { return WeakThis->GetViewpointCivilization(); }
-			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 没选视角时跟着战争迷雾走（E-5）：只显示犹格文明探索过的格
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走（E-5）：只显示犹格文明探索过的格（文明视角第 152 问删）
 			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(YieldLayerRoot.ToSharedRef(), ZOrderYieldLayer);
@@ -248,8 +247,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
 			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
-			if (WeakThis->GetViewpointCivilization().IsSet()) { return WeakThis->GetViewpointCivilization(); }
-			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 没选视角时跟着战争迷雾走（E-5）：只显示犹格文明探索过的格
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走（E-5）：只显示犹格文明探索过的格（文明视角第 152 问删）
 			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(ResourceLayerRoot.ToSharedRef(), ZOrderYieldLayer);
@@ -1681,27 +1679,17 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 		return;
 	}
 
-	// ⭐⭐ NB.2：`Once` 问的是**本局弹过没有**，而日志跟着存档走 ——
-	//    ⚠️ 所以读档后屏障那条**不会再弹**（NB.1 时会）。
+	// NB.2：`Once` 问的是本局弹过没有，弹过的布告跟着存档走，所以读档后屏障那条不会再弹
 	AXWDemoGameMode* Mode = GetDemoMode();
 	if (Def->bOnce && Mode != nullptr && Mode->HasShownNotice(NoticeId))
 	{
 		return;
 	}
 
-	// ⭐ 三档都进日志 —— ⚠️ 含 `Toast` 与 `Silent`：
-	//    ⭐⭐ `Silent` 的**唯一出口**就是日志，不记就真的等于没发生过。
+	// 三档都记「弹过」（含 `Toast` 与 `Silent`）
 	if (Mode != nullptr)
 	{
-		FXWNoticeRecord Record;
-		// ⚠️ 调用方显式给了回合就用它（NB.3 编年史补记旧事会用到）
-		Record.Turn     = (Args.Turn != 0) ? Args.Turn : Mode->GetCurrentTurn();
-		Record.NoticeId = NoticeId;
-		Record.Subject  = Args.Subject;
-		Record.Other    = Args.Other;
-		Record.Amount   = Args.Amount;
-		Record.Count    = Args.Count;
-		Mode->AddNoticeRecord(Record);
+		Mode->MarkNoticeShown(NoticeId);
 	}
 
 	const FText Body = FXWNoticeText::Format(Def->Body, Args);
@@ -1820,7 +1808,7 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 
 void AXWDemoPlayerController::ToggleNoticeLog()
 {
-	// 原布告日志页（L9a-13）随网页层删了（C3 第 26 步）：L 键开编年史（第 16 步）；布告记录照旧在游戏模式的布告日志里（进存档）
+	// 原布告日志页（L9a-13）随网页层删了（C3 第 26 步）：L 键开编年史（第 16 步）；游戏模式只记弹过哪些布告（第 152 问）
 	XWC3Chronicle::Open();
 }
 

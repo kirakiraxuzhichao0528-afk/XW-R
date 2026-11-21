@@ -796,7 +796,8 @@ namespace XWC3PersonImpl
 				: R == EUltimateResult::Sealed ? Join({ XWText::Get(TEXT("UI.Powers.NeedUnsealed")), CostLine })
 				: R == EUltimateResult::NoDivinity ? Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: KeyOr(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R)), TEXT("UI.Person.PowerLocked"));
-			Chk(bGatesOk ? ECheck::Ok : ECheck::No, S(GetYogAbilityName(EYogAbility::AllGates)), GatesNote, !bGatesOk);
+			const FText UName = U ? XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString())) : S(GetYogAbilityName(EYogAbility::AllGates));   // 大招表里的名字（第 148 问）
+			Chk(bGatesOk ? ECheck::Ok : ECheck::No, UName, GatesNote, !bGatesOk);
 		}
 		// 术式：被封写原因
 		Chk(Who.P->bSkillsSealed ? ECheck::No : ECheck::Ok, T(TEXT("UI.Person.Skills")), Who.P->bSkillsSealed ? T(TEXT("UI.Person.SealedNote")) : FText::GetEmpty(), Who.P->bSkillsSealed);

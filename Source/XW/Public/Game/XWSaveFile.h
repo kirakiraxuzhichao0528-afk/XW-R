@@ -61,14 +61,8 @@ struct XW_API FXWSaveSummary
 	/** 开局配置（种子、尺寸在 Config.MapGen 里） */
 	FXWNewGameConfig Config;
 
-	/**
-	 * ⭐⭐ 布告日志（NB.2）—— ⚠️ 存 Id + 参数，不存拼好的句子。
-	 *
-	 * ⭐ 放在**摘要**里而不是世界数据里：⚠️⚠️ 这样**不用升 `FileVersion`**，
-	 *    旧存档照样读得了（缺字段 = 空日志）。
-	 * ⚠️ 代价：存档列表读摘要时会多读几 KB —— ⭐ 几百条量级，可忽略。
-	 */
-	TArray<FXWNoticeRecord> NoticeLog;
+	/** 这一局弹过的布告 Id（NB.2；第 152 问缩成集合）：放在摘要里，不升 `FileVersion`，缺字段 = 什么都没弹过 */
+	TArray<FString> ShownNotices;
 
 	/** 存档时正在写的指令日志文件名（`Saved/XW/CommandLogs/` 下）、那时它写到了第几行（AI g7 重放：从这一行往后读）。旧存档缺 = 空 */
 	FString CommandLog;
@@ -125,7 +119,7 @@ namespace XWSaveFile
 	inline constexpr int32 MaxNameLength = 24;
 
 	XW_API bool Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
-		const FString& Name = FString(), const TArray<FXWNoticeRecord>& NoticeLog = TArray<FXWNoticeRecord>(),
+		const FString& Name = FString(), const TArray<FString>& ShownNotices = TArray<FString>(),
 		const FString& CommandLog = FString(), int32 CommandLogLines = 0, const FXWStoryProgress& Story = FXWStoryProgress());
 
 	/**

@@ -475,7 +475,6 @@ namespace XWC3ShellPagesImpl
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Language")), Segmented(Opt, [this]() { return Edit.Language; }, [this](const FString& V) { Edit.Language = V; }))];
 				XWC3Shell::UIScales(Opt);
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.UIScale")), Segmented(Opt, [this]() { return FString::SanitizeFloat(Edit.UIScale); }, [this](const FString& V) { Edit.UIScale = FCString::Atof(*V); }))];
-				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.ReduceMotion")), Segmented(OnOff, [this, Bool]() { return Bool(Edit.bReduceMotion); }, [this](const FString& V) { Edit.bReduceMotion = V == TEXT("1"); }))];
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.QuickAnim")), Segmented(OnOff, [this, Bool]() { return Bool(Edit.bQuickAnimations); }, [this](const FString& V) { Edit.bQuickAnimations = V == TEXT("1"); }))];
 				XWC3Shell::VoiceBubbleModes(Opt);
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Bubbles")), Segmented(Opt, [this]() { return FString::FromInt(Edit.VoiceBubbles); }, [this](const FString& V) { Edit.VoiceBubbles = FCString::Atoi(*V); }))];

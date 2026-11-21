@@ -55,7 +55,6 @@ namespace XWC3Shell
 		O.UIScale = S->GetUIScale();
 		O.Autosave = S->GetAutosaveIntervalTurns();
 		O.Language = S->GetLanguage();
-		O.bReduceMotion = S->IsReduceMotion();
 		O.bQuickAnimations = S->IsQuickAnimations();
 		O.VoiceBubbles = S->GetVoiceBubbleMode();
 		O.bTutorial = S->IsTutorialOn();
@@ -75,7 +74,6 @@ namespace XWC3Shell
 		O.bVSync = false;
 		O.UIScale = 1.0f;
 		O.Autosave = 5;
-		O.bReduceMotion = false;
 		O.bQuickAnimations = false;
 		O.VoiceBubbles = 0;
 		O.bTutorial = true;
@@ -106,7 +104,6 @@ namespace XWC3Shell
 		Settings->SetUIScale(P.UIScale);
 		Settings->SetAutosaveIntervalTurns(P.Autosave);
 		Settings->SetLanguage(P.Language);   // 下面的 Apply*Settings 里生效
-		Settings->SetReduceMotion(P.bReduceMotion);
 		Settings->SetQuickAnimations(P.bQuickAnimations);
 		Settings->SetVoiceBubbleMode(P.VoiceBubbles);
 		Settings->SetTutorialOn(P.bTutorial);

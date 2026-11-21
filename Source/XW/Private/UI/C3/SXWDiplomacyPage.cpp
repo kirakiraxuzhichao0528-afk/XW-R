@@ -598,13 +598,17 @@ namespace XWC3DiploImpl
 		}
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.MainGod")), TextV(Fmt(TEXT("UI.Diplo.GodWithState"), TEXT("God"), G ? FText::FromString(G->Name) : XWText::Get(TEXT("UI.Diplo.Unknown")), TEXT("State"), State)))];
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.Term.QuasiGod")), TextV(Q.IsSet() ? PersonName(Q) : XWText::Get(TEXT("UI.Diplo.None"))))];
+		if (const FUltimateDef* U = Wd && Q.IsSet() ? XWUltimates::FindForPath(Wd->GetPathwayOf(Q)) : nullptr)   // 准神的终极权能叫什么（冗余审计第 148 问）
+		{
+			Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.UltimateName")), TextV(XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString()))))];
+		}
 		// 放过大招没有：编年史里 UltimateCast、施放的人是它的
 		if (Wd)
 		{
 			for (const FChronicleEntry& E : Wd->GetChronicle().GetEntries())
 			{
 				if (E.Kind != EChronicleKind::UltimateCast || E.Civ != H) { continue; }
-				Body->AddSlot().AutoHeight()[Line(Year(E.Turn), TextV(Fmt(TEXT("UI.Diplo.UltimateCast"), TEXT("Who"), PersonName(E.Person))))];
+				Body->AddSlot().AutoHeight()[Line(Year(E.Turn), TextV(Fmt(TEXT("UI.Diplo.UltimateCast"), TEXT("Who"), PersonName(E.Person), TEXT("Name"), FText::FromString(E.OtherName))))];   // 大招名（第 148 问）
 			}
 		}
 		const FText Head = Q.IsSet() ? Fmt(TEXT("UI.Diplo.HasQuasi"), TEXT("Who"), PersonName(Q)) : XWText::Get(TEXT("UI.Diplo.NoQuasi"));

@@ -39,7 +39,6 @@ struct FXWC3Settings
 	float UIScale = 1.0f;
 	int32 Autosave = 5;
 	FString Language;
-	bool bReduceMotion = false;
 	bool bQuickAnimations = false;
 	int32 VoiceBubbles = 0;
 	bool bTutorial = true;
@@ -50,7 +49,7 @@ struct FXWC3Settings
 	bool operator==(const FXWC3Settings& O) const
 	{
 		return Resolution == O.Resolution && WindowMode == O.WindowMode && Quality == O.Quality && bVSync == O.bVSync && FMath::IsNearlyEqual(UIScale, O.UIScale)
-			&& Autosave == O.Autosave && Language == O.Language && bReduceMotion == O.bReduceMotion && bQuickAnimations == O.bQuickAnimations && VoiceBubbles == O.VoiceBubbles
+			&& Autosave == O.Autosave && Language == O.Language && bQuickAnimations == O.bQuickAnimations && VoiceBubbles == O.VoiceBubbles
 			&& bTutorial == O.bTutorial && bLLM == O.bLLM && LLMEndpoint == O.LLMEndpoint && LLMLanguage == O.LLMLanguage;
 	}
 };

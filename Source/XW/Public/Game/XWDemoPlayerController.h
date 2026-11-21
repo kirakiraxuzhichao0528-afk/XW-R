@@ -196,10 +196,6 @@ public:
 	// ⚠️⚠️ 现在切到文明视角**只有产出图标会消失，地形仍然全看得见** ——
 	//    `ApplyFog()` 全工程零调用，地图没有战争迷雾（挂起 旧 H-76）。
 
-	/** ⭐ 未设 = 自由视角 */
-	FCivilizationHandle GetViewpointCivilization() const { return ViewpointCiv; }
-
-	void SetViewpointCivilization(FCivilizationHandle Civ) { ViewpointCiv = Civ; }
 
 private:
 	AXWDemoGameMode* GetDemoMode() const;
@@ -389,8 +385,6 @@ private:
 	bool bSimulatedPointer = false;
 	FVector2D SimulatedFromMouse = FVector2D::ZeroVector;
 
-	/** ⭐ 当前视角。⚠️ 未设 = 自由视角，⭐ 开局默认就是它 */
-	FCivilizationHandle ViewpointCiv;
 
 	FText ToastText;
 	bool bToastError = false;
@@ -412,9 +406,7 @@ private:
 	/** ⭐ 本批一共几条（右下角那个「1 / 3」）；队空了归零 */
 	int32 NoticeBatchTotal = 0;
 
-	// ⭐⭐ NB.2：「弹过没有」搬进了 GameMode 的**布告日志**（进存档）——
-	//    ⚠️ NB.1 时它是这里一个进程内的 `TSet`，读档后就忘了，
-	//    ⭐ 于是屏障那条会重弹。现在问的是 `Mode->HasShownNotice()`。
+	// NB.2：「弹过没有」记在 GameMode 里（进存档，读档后仍然算数），问 `Mode->HasShownNotice()`
 
 	bool bNoticeOpen = false;
 

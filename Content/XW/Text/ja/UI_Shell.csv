@@ -39,7 +39,6 @@ UI.Settings.Quality,画質
 UI.Settings.VSync,垂直同期
 UI.Settings.Language,言語
 UI.Settings.UIScale,UIスケール
-UI.Settings.ReduceMotion,動きを減らす
 UI.Settings.QuickAnim,アニメーション高速化
 UI.Settings.Bubbles,心の声の吹き出し
 UI.Settings.BubblesOnV,Vキーでしばらく漂う

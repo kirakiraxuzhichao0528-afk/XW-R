@@ -37,7 +37,7 @@ const TCHAR* GetYogAbilityId(EYogAbility Ability)
 	case EYogAbility::AllGates:     return TEXT("AllGates");
 	case EYogAbility::KinSense:     return TEXT("KinSense");
 	case EYogAbility::BloodPull:    return TEXT("BloodPull");
-	case EYogAbility::ThousandHome: return TEXT("ThousandHome");
+	case EYogAbility::Unused5:      return TEXT("Unused5");
 	case EYogAbility::LookPerson:   return TEXT("LookPerson");
 	default:                        return TEXT("?");
 	}
@@ -97,6 +97,7 @@ namespace
 		}
 		for (int32 A = 0; A < (int32)EYogAbility::Num; ++A)
 		{
+			if ((EYogAbility)A == EYogAbility::Unused5) { continue; }   // 空位，表里没有这一行
 			if (!Seen.Contains((EYogAbility)A)) { OutErrors.Add(FString::Printf(TEXT("YogAbilities.csv: missing ability %s"), GetYogAbilityId((EYogAbility)A))); }
 		}
 		Storage() = MoveTemp(Out);

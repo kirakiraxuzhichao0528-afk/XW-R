@@ -1,7 +1,7 @@
 ﻿# 主角的权能（2.0 落地 B1-6、B1-7；总纲「门之钥途径的权能」，卡 COURT/王的威望与权能）。一种一行；显示名在文字表 YogAbilities.csv，键 Enum.EYogAbility.<Id>
 # Owner：Hero 主角的（开局全有）· Adam 亚当的（亚当在囚时借给主角，救出后不借）；Cooldown：冷却（年，0 = 没有）；Terror：主角受损，心境「恐惧」+
-# Divinity：用一次花多少神性，从本国国库（首都的库）扣（用户 11-11，原来从主角个人账扣；数是占位）；Later：Yes = 以后做（万门归一、千子归巢改地图 B9）
-# 万门归一要开神话形态；千子归巢是亚当自己的大招（半径 3 内己方回神性、敌方扣神性、地块变沃土），不借
+# Divinity：用一次花多少神性，从本国国库（首都的库）扣（用户 11-11，原来从主角个人账扣；数是占位）；Later：Yes = 这一行只占位（万门归一走大招表 Ultimates.csv）
+# 千子归巢是亚当自己的大招，在大招表 Ultimates.csv（Ultimate.ThousandYoung），这张表不再有占位行（冗余审计第 148 问）
 # Escalate（2.0 落地 C2，汇总第 45 条）：Yes = 同一回合连用加价（看这个人、现身共用一个计数）：第一次不花，第 n 次花 Divinity × min(n, YogAbilities.EscalateCap)；看地方不花神性（删除决定第 3 题）
 Id,Owner,Cooldown,Terror,Divinity,Later,Escalate
 Omniscience,Hero,0,0,0,,
@@ -9,5 +9,4 @@ Omnipresence,Hero,0,0,20,,Yes
 AllGates,Hero,0,0,0,Yes,
 KinSense,Adam,0,0,0,,
 BloodPull,Adam,3,20,30,,
-ThousandHome,Adam,0,0,0,Yes,
 LookPerson,Hero,0,0,5,,Yes

@@ -247,8 +247,8 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	bFreshStart = true;
 	YogStartStage = EYogStartStage::Capital;   // 开局先选首都、再让亚当孕育第一人（A-4a）
 
-	// ⚠️ 新的一局，日志从头开始（NB.2）
-	NoticeLog.Reset();
+	// 新的一局，弹过的布告从头记（NB.2）
+	ShownNotices.Reset();
 	StoryProgress = FXWStoryProgress();   // 剧情进度也从头（A-3d）
 
 	const double T0 = FPlatformTime::Seconds();
@@ -716,7 +716,7 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 		return false;
 	}
 	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
-	return XWSaveFile::Save(Path, *World, RunningConfig, Name, NoticeLog, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
+	return XWSaveFile::Save(Path, *World, RunningConfig, Name, ShownNotices, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
 }
 
 FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCivilizationHandle Civ)
@@ -730,18 +730,6 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	if (Result.bOk && Command.Verb == ECommandVerb::Talk && Command.Id == FName(TEXT("AskAll"))) { ModelDesk.ProposeDialogues(*World); }   // 给方案（第 117 问甲）：开着大模型时提办法的人挑办法、写理由与心声；界面 C3 的「征询众人」也走这里
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
-}
-
-bool AXWDemoGameMode::HasShownNotice(const FString& NoticeId) const
-{
-	for (const FXWNoticeRecord& Record : NoticeLog)
-	{
-		if (Record.NoticeId == NoticeId)
-		{
-			return true;
-		}
-	}
-	return false;
 }
 
 bool AXWDemoGameMode::SaveManual(const FString& ExistingPath, const FString& Name)
@@ -807,9 +795,8 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 	bFreshStart = false;
 	YogStartStage = EYogStartStage::None;   // 存档都是开局完了以后的（A-4a：差着的时候不让存）
 
-	// ⭐⭐ 日志换成存档里那份（NB.2）——
-	//    ⚠️ `Once` 靠它才能在读档后仍然拦住屏障那条
-	NoticeLog = Summary.NoticeLog;
+	// 弹过的布告换成存档里那份（NB.2）：`Once` 靠它在读档后仍然拦住屏障那条
+	ShownNotices = Summary.ShownNotices;
 	StoryProgress = Summary.Story;   // 新手指引开关、播过的剧情（A-3d）
 	if (AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 	{

@@ -74,11 +74,9 @@ public:
 
 	/**
 	 * 设置新三项（第一版落地 L9a-15，批三样张、用户定 3b 乙）：
-	 * 减少动态（网页界面不放动效）、心声气泡（0 = 按 V 时飘一阵；1 = 一直挂着，每回合换一次）、
+	 * 心声气泡（0 = 按 V 时飘一阵；1 = 一直挂着，每回合换一次）、
 	 * 大模型说话用哪种语言（空 = 跟界面；`zh-Hans` / `ja`）。前两项界面自己读；第三项要规则侧的提示词读（交给主线，见设置卡）
 	 */
-	bool IsReduceMotion() const { return bReduceMotion; }
-	void SetReduceMotion(bool bOn) { bReduceMotion = bOn; }
 	/** 快速动画（2026-11-02 用户定）：地图上的人不走路、不播出手与喜事，直接到位；只留倒下、死亡（地图纸娃娃层读） */
 	bool IsQuickAnimations() const { return bQuickAnimations; }
 	void SetQuickAnimations(bool bOn) { bQuickAnimations = bOn; }
@@ -126,9 +124,6 @@ private:
 
 	UPROPERTY(config)
 	FString LLMOnlineEndpoint;
-
-	UPROPERTY(config)
-	bool bReduceMotion = false;
 
 	UPROPERTY(config)
 	bool bQuickAnimations = false;

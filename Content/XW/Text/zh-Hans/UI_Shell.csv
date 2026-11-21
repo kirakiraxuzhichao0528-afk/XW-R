@@ -39,7 +39,6 @@ UI.Settings.Quality,画质
 UI.Settings.VSync,垂直同步
 UI.Settings.Language,语言
 UI.Settings.UIScale,界面缩放
-UI.Settings.ReduceMotion,减少动态
 UI.Settings.QuickAnim,快速动画
 UI.Settings.Bubbles,心声气泡
 UI.Settings.BubblesOnV,按 V 时飘一阵

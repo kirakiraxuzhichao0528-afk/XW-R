@@ -33,7 +33,7 @@ namespace
 	}
 
 	FString BuildSummaryJson(const FXWWorld& World, const FXWNewGameConfig& Config, const FString& Name,
-		const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
+		const TArray<FString>& ShownNotices, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
 	{
 		TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 		if (!Name.IsEmpty())
@@ -52,10 +52,10 @@ namespace
 
 		Root->SetObjectField(TEXT("Config"), XWNewGameConfigIO::ToJson(Config));
 
-		// 表现层登记的（布告日志 NB.2 等；不回头调表现层）
+		// 表现层登记的（弹过的布告 NB.2 等；不回头调表现层）
 		{
 			FXWSaveSummary Content;
-			Content.NoticeLog = NoticeLog;
+			Content.ShownNotices = ShownNotices;
 			for (const FSaveSectionHooks& Section : SaveSections()) { Section.Write(Content, Root.Get()); }
 		}
 
@@ -215,7 +215,7 @@ FString XWSaveFile::MakeManualSlotName()
 }
 
 bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConfig& Config,
-	const FString& Name, const TArray<FXWNoticeRecord>& NoticeLog, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
+	const FString& Name, const TArray<FString>& ShownNotices, const FString& CommandLog, int32 CommandLogLines, const FXWStoryProgress& Story)
 {
 	const double T0 = FPlatformTime::Seconds();
 
@@ -224,7 +224,7 @@ bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConf
 
 	uint32 FileMagic = Magic;
 	int32 Version = FileVersion;
-	FString SummaryText = BuildSummaryJson(World, Config, Name, NoticeLog, CommandLog, CommandLogLines, Story);
+	FString SummaryText = BuildSummaryJson(World, Config, Name, ShownNotices, CommandLog, CommandLogLines, Story);
 	Writer << FileMagic << Version << SummaryText;
 
 	if (!World.SerializeState(Writer))

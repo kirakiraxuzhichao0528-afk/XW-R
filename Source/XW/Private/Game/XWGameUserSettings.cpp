@@ -159,7 +159,6 @@ void UXWGameUserSettings::SetXWDefaults()
 	Language = LanguageOptions[0];
 	bLLMEnabled = false;
 	LLMOnlineEndpoint.Reset();
-	bReduceMotion = false;
 	bQuickAnimations = false;
 	VoiceBubbleMode = 0;
 	LLMAnswerLanguage.Reset();

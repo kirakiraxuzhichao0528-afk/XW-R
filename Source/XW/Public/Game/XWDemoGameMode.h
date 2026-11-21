@@ -109,17 +109,13 @@ public:
 	EYogStartResult FoundYogCapital(int32 Tile, const FString& CityName);
 
 
-	// --- ⭐⭐ 布告日志（NB.2）------------------------------------------
-	//
-	//   ⚠️ 为什么在这里而不在 PlayerController：
-	//   ⭐ 队列是**界面状态**（屏幕上排着几张卡），留在 PC；
-	//   ⭐⭐ 日志是**这一局的状态**，与 `World` / `RunningConfig` 同级，
-	//      ⚠️ 而且 `XWSaveFile::Save()` 根本看不见 PlayerController。
+	// --- 弹过的布告（NB.2；第 152 问缩成 Id 集合）---------------------------
+	//   这一局的状态，跟着存档走（`XWSaveFile::Save()` 看不见 PlayerController）；布告队列是界面状态，留在 PC
 
-	void AddNoticeRecord(const FXWNoticeRecord& Record) { NoticeLog.Add(Record); }
+	void MarkNoticeShown(const FString& NoticeId) { ShownNotices.AddUnique(NoticeId); }
 
-	/** ⭐⭐ `Once` 问的就是这一句 —— ⚠️ 日志跟着存档走，所以读档后仍然算数 */
-	bool HasShownNotice(const FString& NoticeId) const;
+	/** `Once` 的布告问这一句：跟着存档走，读档后仍然算数 */
+	bool HasShownNotice(const FString& NoticeId) const { return ShownNotices.Contains(NoticeId); }
 
 	/** 剧情的表现层进度（玩家介入 A-3d）：新手指引开关、播过的「一局一次」剧情；跟着存档走 */
 	bool IsTutorialOn() const { return StoryProgress.bTutorial; }
@@ -262,8 +258,8 @@ private:
 	/** 开局还差哪一步（A-4a）：真开局置「选首都」，读档置「完了」 */
 	EYogStartStage YogStartStage = EYogStartStage::None;
 
-	/** ⭐ 本局弹过的布告（NB.2）—— ⚠️ 真开局清空，读档从摘要里换上 */
-	TArray<FXWNoticeRecord> NoticeLog;
+	/** 本局弹过的布告 Id（NB.2）：真开局清空，读档从摘要里换上 */
+	TArray<FString> ShownNotices;
 
 	/** 剧情的表现层进度（A-3d）：真开局重置，读档从摘要里换上 */
 	FXWStoryProgress StoryProgress;
