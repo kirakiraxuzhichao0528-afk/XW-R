@@ -619,6 +619,7 @@ namespace
 		Entry.Id = Site.Landmark;
 		Entry.Tile = Site.Tile;
 		if (const FLandmarkDef* L = XWLandmarks::Find(Site.Landmark)) { Entry.OtherName = L->DisplayName; }
+		if (const FPerson* D = World.GetEntities().FindPerson(E.Delegate)) { Entry.AgentName = D->Name; }   // 机构经手派的：「某某奉命」（第 188 问甲）
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 

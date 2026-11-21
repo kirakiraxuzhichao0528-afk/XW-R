@@ -120,6 +120,8 @@ struct FErrand
 	int32 Case = INDEX_NONE;
 	/** 从哪座城出发（搬家写，城市面板「今年迁出」读；第 94 问甲，存档 205）；别的差事空 */
 	FCityHandle FromCity;
+	/** 经手人（第 188 问甲，存档 208）：机构主事或被指派的人照职守派的、城主经手的改良；王亲自下的空。编年史「某某奉命」、年报「机构办了什么」读 */
+	FPersonHandle Delegate;
 
 	friend FArchive& operator<<(FArchive& Ar, FErrand& E)
 	{
@@ -131,6 +133,7 @@ struct FErrand
 		Ar << E.PlanNode << E.PlanMethod << E.PlanTried;   // 第一版落地 L8b-3（同 164）
 		Ar << E.Case;   // 存档 201（内容审核第 2 批）
 		Ar << E.FromCity;   // 存档 205（第 94 问甲：搬家记出发的城）
+		Ar << E.Delegate;   // 存档 208（第 188 问甲：经手人）
 		E.Status = (EErrandStatus)Status;
 		E.Grade = (EErrandGrade)Grade;
 		return Ar;
@@ -158,6 +161,8 @@ struct FErrandOrder
 	int32 Case = INDEX_NONE;
 	/** 从哪座城出发（搬家） */
 	FCityHandle FromCity;
+	/** 经手人（第 188 问甲）；空时取队长这一趟外派记的经手人（`FPersonJob::Delegate`） */
+	FPersonHandle Delegate;
 };
 
 /** 奖池的一行（`RewardPools.csv`）：带哪些标签、给什么、四档评价各自的权重。Item 不空的是道具类（安抚物、装备、研究，第一版落地 L5b），由使用方自己发 */
@@ -205,6 +210,8 @@ struct FPersonJob
 	int32 SinceTurn = 0;
 	/** 闯神迹：领队记这一队连续没过几次（d7） */
 	int32 Misses = 0;
+	/** 经手人（第 188 问甲，存档 208）：这一趟是机构主事、被指派的人或城主经手派的；这一趟先后挂的差事都记他 */
+	FPersonHandle Delegate;
 
 	friend FArchive& operator<<(FArchive& Ar, FPersonJob& Job)
 	{
@@ -213,6 +220,7 @@ struct FPersonJob
 		Job.Kind = (EPersonJobKind)Kind;
 		Ar << Job.Home << Job.TargetTile << Job.TargetCity << Job.Id << Job.SinceTurn;
 		Ar << Job.Misses;   // 2026-10-04（AI d7）—— 65 → 66
+		Ar << Job.Delegate;   // 存档 208（第 188 问甲）
 		return Ar;
 	}
 };
@@ -266,6 +274,8 @@ namespace XWErrands
 	XWCORE_API bool AddMember(FXWWorld& World, int32 Id, FPersonHandle Person);
 	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
+	/** 他手上这件事的经手人（第 188 问甲）：在办那桩差事记的，没有就取这一趟外派记的；王亲自下的返回空 */
+	XWCORE_API FPersonHandle GetDelegateOf(const FXWWorld& World, FPersonHandle Person);
 	/** 他手上在办几件差事（带队或随行、还开着的；界面「在办差事 N 件」，C3 第 4 步，只读） */
 	XWCORE_API int32 CountActiveOf(const FXWWorld& World, FPersonHandle Person);
 	/** 他承办或协办的在办差事，期限近的在前（C3 第 12 步人物面板「今年」） */

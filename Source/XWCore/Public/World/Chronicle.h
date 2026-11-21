@@ -50,7 +50,7 @@ class FXWWorld;
  */
 enum class EChronicleKind : uint8
 {
-	CityFounded = 0,   // 建城：City、Civ、Person = 开国者、Tile
+	CityFounded = 0,   // 建城：City、Civ、Person = 开国者、Tile；经手人名（机构派的）
 	CityCaptured,      // 城易主（f5 占城）：City、Civ 新主、OtherCiv 原主
 	CityRazed,         // 摧毁城：Civ 动手的（城的主人）、主角名 = 城名、Tile
 	CivilizationFell,  // 文明覆灭：Civ
@@ -60,7 +60,7 @@ enum class EChronicleKind : uint8
 	EraChanged,        // 时代更替：Civ、Count = 新时代、Amount = 旧时代
 	NotableDied,       // 重要人物死去（王、城主、初阶及以上）：Person、Civ、Id = 身份（王 / 城主 / 空）、Count = 序列、对方名 = 凶手
 	Promoted,          // 晋升到初阶及以上（准神也在这里）：Person、Civ、Count = 新序列
-	LandmarkCleared,   // 神迹通关：Civ、Id = 神迹、Tile、对方名 = 神迹名
+	LandmarkCleared,   // 神迹通关：Civ、Id = 神迹、Tile、对方名 = 神迹名；经手人名（机构派的）
 	WonderBuilt,       // 构筑神迹建成：Civ、City、Id = 神迹、Tile、对方名 = 神迹名
 	BarrierLifted,     // 犹格撤去屏障：全世界
 	OracleFulfilled,   // 神谕牌办成（第 144 问补记）：Civ = 犹格之国、God = 犹格、主角名 = 神名、对方名 = 牌名、Id = 牌
@@ -145,6 +145,9 @@ struct FChronicleEntry
 	/** 文明名快照（`Civ` 的名字，记的那一刻由 `Note` 填；C3：主角不是文明的那几类，句子里也要说是哪国） */
 	FString CivName;
 
+	/** 经手人名快照（第 188 问甲）：建城、神迹通关是机构主事或被指派的人经手派的，句子写「某某奉命」（文字表 `<句>.Agent`）；王亲自下的空 */
+	FString AgentName;
+
 	friend FArchive& operator<<(FArchive& Ar, FChronicleEntry& E)
 	{
 		Ar << E.Turn;
@@ -161,6 +164,7 @@ struct FChronicleEntry
 		Ar << E.Id;     // 2026-10-06（编年史 C1）—— 67 → 68
 		Ar << E.Tile;
 		Ar << E.CivName;   // 同日（编年史 C3）—— 68 → 69
+		Ar << E.AgentName;   // 存档 208（第 188 问甲）
 		return Ar;
 	}
 };

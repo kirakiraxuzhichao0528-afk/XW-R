@@ -201,9 +201,9 @@ namespace
 
 bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 {
-	for (const FDutyRow& D : DutyRows())
+	for (const FDutyRow& D : DutyRows())   // 第 191 问乙：机构立了还要有人（主事，空缺时品最高的官）才算接手；立了没人时原来指派的人照办
 	{
-		if (D.Duty == Duty && D.Institution != TEXT("Assignee") && IsFounded(World, Civ, D.Institution)) { return true; }
+		if (D.Duty == Duty && D.Institution != TEXT("Assignee") && IsFounded(World, Civ, D.Institution) && Resolver() && Resolver()(World, Civ, D.Institution).IsSet()) { return true; }
 	}
 	return false;
 }
@@ -226,12 +226,7 @@ FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName 
 
 bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 {
-	for (const FDutyRow& D : DutyRows())
-	{
-		if (D.Duty != Duty || D.Institution == TEXT("Assignee") || !IsFounded(World, Civ, D.Institution)) { continue; }
-		return Resolver() && Resolver()(World, Civ, D.Institution).IsSet();
-	}
-	return GetAssignee(World, Civ, Duty).IsSet();
+	return IsDutyTakenOver(World, Civ, Duty) || GetAssignee(World, Civ, Duty).IsSet();   // 接手的机构有人，或指派了专人（第 191 问乙：机构立了没人时专人照办）
 }
 
 FPersonHandle GetDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
@@ -255,7 +250,7 @@ namespace
 		return P && !P->IsOnMap() && World.GetCities().GetCityOf(Who) == World.GetCities().GetCapitalOf(Civ);
 	}
 
-	/** 立了接手的机构：撤掉原来指派的人的职守，发「机构接手」（神谕「托管给机构」听它，内容审核第 3 批） */
+	/** 接手的机构有了人（第 191 问乙：立了还没人时不撤）：撤掉原来指派的人的职守，发「机构接手」（神谕「托管给机构」听它，内容审核第 3 批） */
 	void HandOver(FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 	{
 		for (;;)
@@ -283,7 +278,7 @@ void TickYear(FXWWorld& World)
 	{
 		if (!World.GetCities().GetCapitalOf(Civ).IsSet()) { continue; }
 		TSet<FName> Done;
-		for (const FDutyRow& D : DutyRows())   // 表序：确定。Assignee 行在表头，立了接手机构的先撤职守
+		for (const FDutyRow& D : DutyRows())   // 表序：确定。Assignee 行在表头，接手的机构有了人的先撤职守
 		{
 			if (D.Institution == TEXT("Assignee") && IsDutyTakenOver(World, Civ, D.Duty)) { HandOver(World, Civ, D.Duty); }
 		}

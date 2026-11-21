@@ -29,6 +29,7 @@ Chronicle.Id.EnteredBattle,戦闘に入った
 Chronicle.Id.Kept,、進捗は保持
 
 ChronicleText.CityFounded,第 {Turn} 年、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
+ChronicleText.CityFounded.Agent,第 {Turn} 年、{Agent}が命を受けて人を送り出し、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
 ChronicleText.CityCaptured,第 {Turn} 年、「{Civ}」は「{Other}」の都市「{Subject}」を占領した。
 ChronicleText.CityHeld,第 {Turn} 年、「{Civ}」の都市「{Subject}」は襲来した者を撃退した。
 ChronicleText.CityHeld.1,第 {Turn} 年、「{Civ}」の都市「{Subject}」は「{Other}」の攻撃を撃退した。
@@ -48,6 +49,7 @@ ChronicleText.EraChanged,第 {Turn} 年、「{Civ}」の{Subject}の昇格で、
 ChronicleText.NotableDied,第 {Turn} 年、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
 ChronicleText.Promoted,第 {Turn} 年、「{Civ}」の{Subject}は{Rank}へ昇格した。
 ChronicleText.LandmarkCleared,第 {Turn} 年、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
+ChronicleText.LandmarkCleared.Agent,第 {Turn} 年、{Agent}が命を受けて送り出した一行が、「{Civ}」のために神跡「{Other}」のすべての試練を踏破した。
 ChronicleText.WonderBuilt,第 {Turn} 年、「{Civ}」は「{Subject}」に神跡「{Other}」を築き上げた。
 ChronicleText.BarrierLifted,第 {Turn} 年、ヨグは障壁を取り払った（{Subject}）。外なる神はこれより降臨できる。
 ChronicleText.YogMadness,第 {Turn} 年、{Subject}の理性が正気の線を割り、二重の障壁が同時に取り払われた。世界は虚無に帰した。

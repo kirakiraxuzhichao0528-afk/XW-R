@@ -67,12 +67,13 @@ namespace XWInstitutions
 	/** 机构办事的人是谁（官职那边登记：主事，空缺时品最高的官；机构不回头调官职） */
 	using FDoerResolver = FPersonHandle (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
 	XWCORE_API void RegisterDuty(FName Duty, FDutyHandler Handler);
-	/** 这一国这件事已经由立着的机构办了（表里有不是 Assignee 的一行、那个机构立着）；内容审核第 1 批「指派专人」读它 */
+	/** 这一国这件事已经由机构接手（表里有不是 Assignee 的一行、那个机构立着而且有人办：主事，空缺时品最高的官；第 191 问乙）；
+	 *  立了没人时不算，原来指派的人照办、也还能指派。内容审核第 1 批「指派专人」、驻守读它 */
 	XWCORE_API bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 	XWCORE_API void SetDoerResolver(FDoerResolver Resolver);
 	/** 这件事指派给了谁（关系网络职守 `Duty.*`，人 → 本国；内容审核第 4 批）；没有返回空 */
 	XWCORE_API FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
-	/** 这一国今年这件事有没有人办：接手的机构立着且有人，或指派了专人 */
+	/** 这一国今年这件事有没有人办：接手的机构有人，或指派了专人 */
 	XWCORE_API bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 	/** 机构现在办事的人（登记的那套挑法：主事，空缺时品最高的官）；没登记、没人返回空（只读，C3 第 14 步教廷面板） */
 	XWCORE_API FPersonHandle GetDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);

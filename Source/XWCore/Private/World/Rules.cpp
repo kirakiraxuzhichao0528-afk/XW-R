@@ -2054,6 +2054,7 @@ namespace
 		FRuleStats& Stats = World.RuleStats.FindOrAdd(Lead->Civilization);
 		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 		bool bLead = false;
+		for (FPersonJob& J : Jobs) { J.Delegate = C.Delegate; }   // 经手人跟着这一趟走（第 188 问甲）
 		for (int32 I = 0; I < Team.Num(); ++I)
 		{
 			DropOngoingWork(World, Stats, Team[I]);   // 先撂下手头一直做的活（L9c 派遣树）

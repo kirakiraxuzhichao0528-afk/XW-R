@@ -8,6 +8,7 @@
 #include "World/Chronicle.h"
 #include "World/Disasters.h"
 #include "World/Documents.h"
+#include "World/Errands.h"
 #include "World/Memorials.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
@@ -114,6 +115,40 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 		L.Sub = L.Title == Said ? FString() : Said;
 		L.Memorial = M.Id;
 		L.Icon = bErrand ? FName(TEXT("Errand")) : M.Cause == FName(TEXT("YearReport")) ? FName(TEXT("Account")) : FName(TEXT("Inform"));   // 城的年账（界面并成一行，8-3 甲）
+	}
+	// 机构办了什么（第 188 问甲）：这一年结束、有经手人的差事，按经手人一人一行：办成几件、没办成几件，下一行按种类数。
+	// 「在路上」那一段与一直做的（耕地、驻守……）不算，作罢的不算
+	{
+		struct FByAgent { FPersonHandle Who; int32 Done = 0; int32 Failed = 0; TArray<TPair<FName, int32>> Kinds; };
+		TArray<FByAgent> Agents;
+		for (const FErrand& E : World.Errands.List)   // 差事账序：确定
+		{
+			if (!E.Delegate.IsSet() || E.EndTurn != Turn || (E.Status != EErrandStatus::Succeeded && E.Status != EErrandStatus::Failed) || E.Kind == FName(TEXT("Travel"))) { continue; }
+			const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
+			const FPerson* D = World.GetEntities().FindPerson(E.Delegate);
+			if (!Kind || Kind->bOngoing || !D || D->Civilization != Civ) { continue; }
+			FByAgent* A = Agents.FindByPredicate([&E](const FByAgent& X) { return X.Who == E.Delegate; });
+			if (!A) { A = &Agents.AddDefaulted_GetRef(); A->Who = E.Delegate; }
+			(E.Status == EErrandStatus::Succeeded ? A->Done : A->Failed) += 1;
+			TPair<FName, int32>* K = A->Kinds.FindByPredicate([&E](const TPair<FName, int32>& X) { return X.Key == E.Kind; });
+			if (K) { ++K->Value; } else { A->Kinds.Add({ E.Kind, 1 }); }
+		}
+		for (const FByAgent& A : Agents)
+		{
+			const FPerson* D = World.GetEntities().FindPerson(A.Who);
+			TArray<FString> Parts;
+			for (const TPair<FName, int32>& K : A.Kinds)
+			{
+				const FErrandKindDef* Kind = XWErrands::FindKind(K.Key);
+				Parts.Add(XWText::Fmt(TEXT("Report.DelegatedKind"), TEXT("Kind"), FText::FromString(Kind ? Kind->DisplayName : K.Key.ToString()), TEXT("N"), XWText::Int(K.Value)));
+			}
+			const FString Title = XWText::Fmt(TEXT("Report.Delegated"), TEXT("Who"), FText::FromString(D ? D->Name : FString()), TEXT("Done"), XWText::Int(A.Done), TEXT("Failed"), XWText::Int(A.Failed));
+			const FString Sub = FString::Join(Parts, *XWText::Str(TEXT("Report.DelegatedSep")));
+			FYearReportLine& L = Add(Out, EYearReportColumn::Orders, Title + TEXT(" ") + Sub);
+			L.Title = Title;
+			L.Sub = Sub;
+			L.Icon = TEXT("Errand");
+		}
 	}
 	// 页头：开着的神谕牌
 	TArray<const FOracleCard*> Cards;

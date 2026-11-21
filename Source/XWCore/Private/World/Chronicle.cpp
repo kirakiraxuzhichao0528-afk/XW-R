@@ -273,8 +273,10 @@ FString Describe(const FChronicleEntry& Entry)
 	// 按 Count 分句的先找带次数的那句，没有用不带次数的；当前语言缺的回退中文
 	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
 	const FString Base = TextKey(Entry.Kind);
-	FString Text = XWText::Has(*ByCount) ? XWText::Str(*ByCount) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
+	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的（第 188 问甲）：「某某奉命」那一句
+	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
+	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
 	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
 	auto DescribeId = [](FName Id) { return XWChronicle::DescribeId(Id); };
 	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
@@ -298,9 +300,11 @@ void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out
 	const FString Plain = TextKey(Entry.Kind) + TEXT(".Plain");
 	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
 	const FString Base = TextKey(Entry.Kind);
-	// 按个数的专句（.0 一件也没有之类）本来就不带数，先用它；再找去数的句子；再用原句
-	FString Text = XWText::Has(*ByCount) ? XWText::Str(*ByCount) : bPlain && XWText::Has(*Plain) ? XWText::Str(*Plain) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
+	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的（第 188 问甲）
+	// 经手的那一句先；按个数的专句（.0 一件也没有之类）本来就不带数，再用它；再找去数的句子；再用原句
+	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : bPlain && XWText::Has(*Plain) ? XWText::Str(*Plain) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
+	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
 	// 除了三个能做链接的占位符，其余照 Describe 先填好
 	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
 	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };

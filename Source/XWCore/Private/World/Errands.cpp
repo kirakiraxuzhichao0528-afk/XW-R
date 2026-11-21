@@ -351,6 +351,8 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	E.Goal = Order.Goal;
 	E.Case = Order.Case;
 	E.FromCity = Order.FromCity;
+	E.Delegate = Order.Delegate;
+	if (!E.Delegate.IsSet()) { if (const FPersonJob* Walk = World.Errands.Walks.Find(Order.Leader)) { E.Delegate = Walk->Delegate; } }   // 一趟外派先后挂的差事都记这一趟的经手人（第 188 问甲）
 	E.GrantGold = FMath::Max(0.0f, Order.GrantGold);
 	E.GrantDivinity = FMath::Max(0.0f, Order.GrantDivinity);
 	E.StartTurn = World.GetCurrentTurn();
@@ -499,6 +501,13 @@ const FErrand* FindOngoingOf(const FXWWorld& World, FPersonHandle Person)
 const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
 {
 	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && !ErrandIsOngoing(E) && (E.Leader == Person || E.Members.Contains(Person)); });
+}
+
+FPersonHandle GetDelegateOf(const FXWWorld& World, FPersonHandle Person)
+{
+	if (const FErrand* E = FindActiveOf(World, Person); E && E->Delegate.IsSet()) { return E->Delegate; }
+	const FPersonJob* Walk = World.Errands.Walks.Find(Person);
+	return Walk ? Walk->Delegate : FPersonHandle();
 }
 
 int32 CountActiveOf(const FXWWorld& World, FPersonHandle Person)

@@ -637,6 +637,9 @@ Command.SummonNotNow,臨世の外では突発の案件に関わる者しか謁�
 Report.Sudden,突発：{Kind}　{Subject}
 Report.Volcano,{City}の火山見張り塔より：近くの火山が活発化、噴火のおそれ
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
+Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、不首尾 {Failed} 件
+Report.DelegatedKind,{Kind} {N} 件
+Report.DelegatedSep,、
 # 襲爵（Q-147）
 Command.EdictCannotInherit,この城は襲爵待ちの封地でないか、この者は継げません
 # 群議の場（2.0 落地 C1-7）；台詞は仮、シナリオ確定後にまとめて書き直す

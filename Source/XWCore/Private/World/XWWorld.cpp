@@ -1969,6 +1969,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			Entry.Person = Founder;
 			Entry.SubjectName = CityName;
 			if (const FPerson* F = Entities.FindPerson(Founder)) { Entry.OtherName = F->Name; }
+			if (const FPerson* D = Entities.FindPerson(XWErrands::GetDelegateOf(*this, Founder))) { Entry.AgentName = D->Name; }   // 机构经手派的：「某某奉命」（第 188 问甲）
 			if (const FCity* C = Cities.Find(City)) { Entry.Tile = C->CenterTile; }
 			XWChronicle::Note(*this, MoveTemp(Entry), false);
 		}

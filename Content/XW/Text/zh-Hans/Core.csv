@@ -812,6 +812,9 @@ Command.SummonNotNow,临世之外只能召见和突发的案有关的人
 Report.Sudden,突发：{Kind}　{Subject}
 Report.Volcano,{City}的火山监视塔报：附近的火山活跃了，可能要喷
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
+Report.Delegated,{Who}奉命经手：办成 {Done} 件，没办成 {Failed} 件
+Report.DelegatedKind,{Kind} {N} 件
+Report.DelegatedSep,、
 # 袭爵（Q-147）
 Memo.PeerSuccession.Said,{Speaker}请示：家父过世，求王准他承袭{City}的封地。
 Memo.InspectCaseReport.Said,巡察这卷案：递上来的奏章里，有 {Count} 本与实情不符。

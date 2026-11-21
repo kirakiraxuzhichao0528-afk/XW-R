@@ -1145,6 +1145,7 @@ namespace
 		Order.Leader = C.Actor;
 		Order.Members = C.People;
 		Order.Goal = Def.Id;
+		Order.Delegate = C.Delegate;   // 经手人（第 188 问甲）
 		if (Def.Id == TEXT("Scandal")) { Order.Goal = C.bFlag ? FName(TEXT("Scandal.Expose")) : FName(TEXT("Scandal.Suppress")); }
 		if (C.TargetCity.IsSet())
 		{
