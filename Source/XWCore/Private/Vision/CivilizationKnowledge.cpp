@@ -258,8 +258,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 	const FHexGrid& Grid,
 	const FVisionParams& Params,
 	TSet<int32>& OutVisibleTiles,
-	const FCityRegistry* Cities,
-	const TMap<FCityHandle, int32>* CitySight)
+	const FCityRegistry* Cities)
 {
 	OutVisibleTiles.Reset();
 
@@ -313,8 +312,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 			{
 				continue;
 			}
-			const int32* Extra = CitySight ? CitySight->Find(CityHandle) : nullptr;
-			SeeFrom(City->CenterTile, Extra ? *Extra : 0);   // 城的视野加成（效果 VisionRadius：格赫罗斯像，3d-7）
+			SeeFrom(City->CenterTile, 0);
 			for (int32 TileIndex : City->OwnedTiles)
 			{
 				OutVisibleTiles.Add(TileIndex);
@@ -333,7 +331,6 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
 	const FCityRegistry* Cities,
-	const TMap<FCityHandle, int32>* CitySight,
 	const TSet<int32>* ExtraTiles)
 {
 	FCivilizationKnowledge* Entry = Knowledge.Find(Civilization);
@@ -343,7 +340,7 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 	}
 
 	TSet<int32> VisibleTiles;
-	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities, CitySight);
+	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities);
 	if (ExtraTiles) { VisibleTiles.Append(*ExtraTiles); }
 
 	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
@@ -356,7 +353,6 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 	const FVisionParams& Params,
 	int32 CurrentTurn,
 	const FCityRegistry* Cities,
-	const TMap<FCityHandle, int32>* CitySight,
 	const TMap<FCivilizationHandle, TSet<int32>>* ExtraTiles)
 {
 	// 顺序确定：按注册表的槽位顺序遍历，不按 TMap 的哈希顺序 ——
@@ -366,6 +362,6 @@ void FKnowledgeSystem::RefreshAll(const FEntityRegistry& Registry,
 
 	for (FCivilizationHandle Handle : Civilizations)
 	{
-		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities, CitySight, ExtraTiles ? ExtraTiles->Find(Handle) : nullptr);
+		RefreshCivilization(Handle, Registry, Truth, Occupancy, Grid, Params, CurrentTurn, Cities, ExtraTiles ? ExtraTiles->Find(Handle) : nullptr);
 	}
 }

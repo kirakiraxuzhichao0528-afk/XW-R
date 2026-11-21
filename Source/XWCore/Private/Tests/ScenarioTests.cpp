@@ -3428,8 +3428,7 @@ namespace XWScenario
 				else if (const FDistrict* D = Run.World.GetDistricts().Find(Run.World.GetDistricts().FindLine(*City, Def->Line))) { ET = D->TileIndex; }
 				else { ET = FreeBuildingTile(Run, *City); }
 				Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, ET), Run.World.GetCities(), Run.World.GetDistricts(),
-					Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees(),
-					XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), TEXT("BuildingCostPct")).Percent);
+					Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
 				if (Got == EProductionResult::Ok) { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派
 			}
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("cannot enqueue (result %d)"), (int32)Got)); }

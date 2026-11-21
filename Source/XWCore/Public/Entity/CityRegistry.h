@@ -44,9 +44,6 @@ public:
 	template <typename TFunc>
 	void ForEachCity(TFunc&& Func) const { Cities.ForEach(Forward<TFunc>(Func)); }
 
-	template <typename TFunc>
-	void ForEachCityMutable(TFunc&& Func) { Cities.ForEachMutable(Forward<TFunc>(Func)); }
-
 	/** 这一格属于哪座城。无主时返回无效句柄 */
 	FCityHandle GetTileOwner(int32 TileIndex) const;
 
@@ -107,12 +104,6 @@ public:
 	int32 GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civilization,
 		const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
 		TArray<FPersonHandle>& OutFounders) const;
-
-	/** 地点合法 **且** 人数够 */
-	bool CanFoundCityAt(int32 TileIndex, FCivilizationHandle Civilization,
-		const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
-		const FWorldMap& Map, const FHexGrid& Grid,
-		const FCityFoundingParams& Params) const;
 
 	/**
 	 * 建城。

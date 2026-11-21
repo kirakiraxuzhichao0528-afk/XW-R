@@ -1275,8 +1275,7 @@ namespace
 		{
 			const bool bNew = !World.GetDistricts().HasDistrictAt(C.Tile);
 			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile),
-				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees(),
-				XWModifiers::Get(World, FModifierTarget::OfCity(C.City), TEXT("BuildingCostPct")).Percent);
+				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees());
 			// 在建占格（2026-10-07 用户定丙）：新楼一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
 			if (R == EProductionResult::Ok && bNew && World.GetGrid().IsValidIndex(C.Tile)
 				&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())

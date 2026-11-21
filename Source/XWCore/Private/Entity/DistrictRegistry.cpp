@@ -199,7 +199,8 @@ bool FDistrictRegistry::Upgrade(FDistrictHandle Handle)
 		return false;
 	}
 	District->Building = Next->Id;
-	while (District->Workers.Num() > Next->WorkerSlots)
+	const int32 Max = GetSpecialistSlots(Handle);
+	while (District->Workers.Num() > Max)
 	{
 		District->Workers.Pop();
 	}
@@ -214,7 +215,8 @@ bool FDistrictRegistry::Downgrade(FDistrictHandle Handle)
 	const FBuildingDef* Prev = Level > 1 ? XWBuilding::FindLevel(District->GetLine(), Level - 1) : nullptr;
 	if (!Prev) { return RemoveDistrict(Handle); }
 	District->Building = Prev->Id;
-	while (District->Workers.Num() > Prev->WorkerSlots) { District->Workers.Pop(); }
+	const int32 Max = GetSpecialistSlots(Handle);
+	while (District->Workers.Num() > Max) { District->Workers.Pop(); }
 	return true;
 }
 
@@ -264,21 +266,6 @@ static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle Cit
 	}
 }
 
-int32 FDistrictRegistry::GetCitySpecialistCount(FCityHandle City) const
-{
-	int32 Total = 0;
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		if (const FDistrict* District = Find(Handle))
-		{
-			Total += FMath::Min(District->Workers.Num(), GetSpecialistSlots(Handle));
-		}
-	}
-	return Total;
-}
-
 float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 {
 	float Total = 0.0f;
@@ -295,7 +282,19 @@ int32 FDistrictRegistry::GetSpecialistSlots(FDistrictHandle Handle) const
 {
 	const FDistrict* District = Districts.Find(Handle);
 	const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
-	return Def ? Def->WorkerSlots : 0;
+	if (!Def) { return 0; }
+	const int32* Extra = ExtraSlots.Find(Handle);
+	return FMath::Max(0, Def->WorkerSlots + (Extra ? *Extra : 0));
+}
+
+void FDistrictRegistry::SetExtraSlots(TMap<FDistrictHandle, int32>&& Extra)
+{
+	ExtraSlots = MoveTemp(Extra);
+	Districts.ForEachMutable([this](FDistrictHandle Handle, FDistrict& District)
+	{
+		const int32 Max = GetSpecialistSlots(Handle);
+		while (District.Workers.Num() > Max) { District.Workers.Pop(); }
+	});
 }
 
 int32 FDistrictRegistry::GetFreeSpecialistSlots(FDistrictHandle Handle) const

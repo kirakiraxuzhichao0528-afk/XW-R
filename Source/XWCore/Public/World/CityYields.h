@@ -44,7 +44,7 @@ struct FCityYieldSource
  *
  * 【一个市民只能工作一格】
  *   由 FCity::WorkAssignments 保证（TMap 天然去重）。
- *   但**两个市民不能工作同一格** —— 那要额外检查，见 AssignCitizenToTile。
+ *   两个市民不能工作同一格由自动分配保证。
  * ============================================================================
  */
 namespace XWCityYields
@@ -60,16 +60,6 @@ namespace XWCityYields
 		const FCityRegistry& Cities, const FWorldMap& Map, const FYieldTable& Table,
 		const FCityGrowthParams& GrowthParams,
 		const FCivilizationProgress* Viewer = nullptr);
-
-	/**
-	 * 把市民派去工作某格。
-	 *
-	 * 会拒绝：不在工作范围内、已被别的市民占着、不可工作的地块（山脉/水域）。
-	 * @return 是否成功
-	 */
-	XWCORE_API bool AssignCitizenToTile(FCityHandle City, FPersonHandle Citizen,
-		int32 TileIndex, FCityRegistry& Cities, const FWorldMap& Map,
-		const FHexGrid& Grid, const FCityFoundingParams& FoundingParams);
 
 	/** 让市民闲置 */
 	XWCORE_API void UnassignCitizen(FCityHandle City, FPersonHandle Citizen,

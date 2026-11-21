@@ -101,52 +101,6 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 	return Total;
 }
 
-bool AssignCitizenToTile(FCityHandle CityHandle, FPersonHandle Citizen,
-	int32 TileIndex, FCityRegistry& Cities, const FWorldMap& Map,
-	const FHexGrid& Grid, const FCityFoundingParams& FoundingParams)
-{
-	FCity* City = Cities.Find(CityHandle);
-	if (!City || !Grid.IsValidIndex(TileIndex))
-	{
-		return false;
-	}
-
-	if (!City->Citizens.Contains(Citizen))
-	{
-		return false;   // 不是这座城的人
-	}
-
-	if (!IsTileWorkable(Map.GetTile(TileIndex)) || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格不能工作
-	{
-		return false;
-	}
-
-	// 城市中心不需要人工作，也不该被占用
-	if (TileIndex == City->CenterTile)
-	{
-		return false;
-	}
-
-	// 必须在工作范围内
-	if (Grid.GetDistance(City->CenterTile, TileIndex) > FoundingParams.WorkRadius)
-	{
-		return false;
-	}
-
-	// ⭐ 两个市民不能工作同一格。
-	//    TMap 只保证"一个市民一格"，反方向要自己查。
-	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
-	{
-		if (Assignment.Value == TileIndex && Assignment.Key != Citizen)
-		{
-			return false;
-		}
-	}
-
-	City->WorkAssignments.Add(Citizen, TileIndex);
-	return true;
-}
-
 void UnassignCitizen(FCityHandle CityHandle, FPersonHandle Citizen, FCityRegistry& Cities)
 {
 	if (FCity* City = Cities.Find(CityHandle))
@@ -324,7 +278,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			{
 				const FDistrict* D = Districts->Find(DH);
 				const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
-				if (Def) { FoodBalance += FMath::Min(D->Workers.Num(), Def->WorkerSlots) * Def->WorkerYields.Get(EYieldType::Food); }
+				if (Def) { FoodBalance += FMath::Min(D->Workers.Num(), Districts->GetSpecialistSlots(DH)) * Def->WorkerYields.Get(EYieldType::Food); }
 			}
 		}
 

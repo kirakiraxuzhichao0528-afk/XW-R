@@ -19,7 +19,7 @@ Policy.Army.MeritPeerage,Army,1,5,CityAttackDamagePct +10,Threshold MaxExpeditio
 Policy.Army.Colony,Army,1,5,WallReductionBonus +3 ; TileYield.Food +1 | Improvement:Farm | BorderCity:3,YieldWeight Food ×1.1,General,Inst.Treasury,屯田：边城
 Policy.Talent.Exams,Talent,1,5,Yield.Science +1 | HasBuilding:Library ; CandidateCommonerBonus +10,YieldWeight Science ×1.15,Commoner | Inst.ForeignFaith,Peer,科举取士：候选多寒门、世袭子弟不再优先
 Policy.Talent.Heirs,Talent,1,5,CandidateHeirBonus +20 ; CandidateAbilityPct -20 ; PeerObedience +5 | Peer,,Peer,Commoner | Inst.Audit,恩荫子弟：候选能力差一些
-Policy.Talent.MartialSchool,Talent,1,5,SpecialistSlots +1 | HasBuilding:KnightsHall ; PromotionAttr.Strength +1 ; PromotionAttr.Agility +1,Threshold MaxExpeditions +1,Warrior,Inst.ForeignFaith,开武学
+Policy.Talent.MartialSchool,Talent,1,5,PostSlots.Military +1 ; PromotionAttr.Strength +1 ; PromotionAttr.Agility +1,Threshold MaxExpeditions +1,Warrior,Inst.ForeignFaith,开武学
 Policy.Talent.Learning,,1,5,Yield.Science +1 | HasBuilding:Library ; SkillResearchPoints +1,YieldWeight Science ×1.3,Scholar,,崇文（原藏书万卷；D7-2c 第 27 条，不互斥）
 Policy.Office.Integrity,Office,1,5,SalaryPct +30 ; GraftPct -30,,Official,Inst.Treasury,养廉（原 Policy.Integrity；翻倍改 +30%）
 Policy.Office.Merit,Office,1,5,ErrandProgress +10 ; OverduePenalty 1,,King | Inst.Interior,Official,考成法：拖延的人挨罚；官员对王好感略降

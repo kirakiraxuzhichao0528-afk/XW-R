@@ -33,7 +33,6 @@ enum class EProjectKind : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetProjectKindName(EProjectKind Kind);
 XWCORE_API const TCHAR* GetProjectKindId(EProjectKind Kind);   // 英文 Id（日语版 T-1a）
 
 /** 一种项目 */

@@ -612,7 +612,7 @@ void TickEngagement(FXWWorld& World)
 float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle CityHandle)
 {
 	if (!World.GetCities().Find(CityHandle)) { return 0.0f; }
-	return FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("EngagedRecovery"), World.CombatParams.CityEngagedRecoveryPct));   // 效果骨架：教义 · 克图格亚 / 鳞（5c）
+	return FMath::Max(0.0f, World.CombatParams.CityEngagedRecoveryPct);
 }
 
 /**

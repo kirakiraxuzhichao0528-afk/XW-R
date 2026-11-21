@@ -93,13 +93,10 @@ public:
 	/** 城里有没有带这个标签的楼（每格按现在这一级） */
 	bool CityHasBuildingTag(FCityHandle City, FName Tag) const;
 
-	/** 城里在楼里工作的人数 */
-	int32 GetCitySpecialistCount(FCityHandle City) const;
-
 	/** 城里全部楼的维护费 */
 	float GetCityGoldMaintenance(FCityHandle City) const;
 
-	/** 这格楼的工作位（楼表 `WorkerSlots`） */
+	/** 这格楼的工作位：楼表 `WorkerSlots` + 效果给的额外工作位（`PostSlots.<线>`，见 `SetExtraSlots`），不小于 0 */
 	int32 GetSpecialistSlots(FDistrictHandle District) const;
 	int32 GetFreeSpecialistSlots(FDistrictHandle District) const;
 
@@ -112,11 +109,18 @@ public:
 	/** 这个人在哪格楼里工作（不在楼里返回空句柄） */
 	FDistrictHandle GetSpecialistDistrict(FPersonHandle Person) const;
 
+	/**
+	 * 效果给的额外工作位（冗余审计第 139 问甲：国策、星按楼线加岗，效果 `PostSlots.<线>`）。
+	 * 世界每年派工前与读档后按效果骨架整张换掉（`FXWWorld::RefreshPostSlots`）；换完撤下超编的人。不进存档
+	 */
+	void SetExtraSlots(TMap<FDistrictHandle, int32>&& Extra);
+
 	friend FArchive& operator<<(FArchive& Ar, FDistrictRegistry& Registry);
 
 private:
 	TXWRegistry<FDistrict, FXWDistrictTag> Districts;
 	TMap<int32, FDistrictHandle> TileToDistrict;
+	TMap<FDistrictHandle, int32> ExtraSlots;   // 派生自效果骨架，不进存档
 
 	void RebuildTileIndex();
 };

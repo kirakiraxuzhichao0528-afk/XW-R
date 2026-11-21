@@ -70,7 +70,7 @@ namespace
 			// 教义场所（5j）：教义、位置条件、引导
 			{
 				FString PlaceError;
-				if (!XWPlacement::Parse(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError, { TEXT("Spaced") })) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }
+				if (!XWPlacement::Parse(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError)) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }
 			}
 
 			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）

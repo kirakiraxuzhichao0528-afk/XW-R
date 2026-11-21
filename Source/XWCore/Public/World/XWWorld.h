@@ -8,7 +8,6 @@
 #include "Entity/AuthoredCharacter.h"   // ⭐ 出生池
 #include "Entity/CityRegistry.h"
 #include "World/Chronicle.h"
-#include "World/ProductionLedger.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "MapGen/WorldMapBuilder.h"
@@ -462,9 +461,6 @@ public:
 	FChronicle& GetChronicle() { return Chronicle; }
 	const FChronicle& GetChronicle() const { return Chronicle; }
 
-	/** ⭐⭐ 产能总账（M8.3-8）。⏳ 不进存档 —— ⚠️ 它是证据不是事实 */
-	FProductionLedger& GetProductionLedger() { return ProductionLedger; }
-	const FProductionLedger& GetProductionLedger() const { return ProductionLedger; }
 
 
 
@@ -479,6 +475,9 @@ public:
 	 * 排区域、排构筑神迹成功后调，让那一格的产出从排的那一刻就停（不等回合结算）
 	 */
 	void ReassignCitizensNow(FCityHandle City);
+
+	/** 效果给的楼内额外工作位（`PostSlots.<线>`，冗余审计第 139 问甲）按效果骨架重算、写进登记表；每年派工前与读档后各一次 */
+	void RefreshPostSlots();
 
 	/**
 	 * ⭐ 这座城**领土上的改良设施**一共给多少住房（2026-09-11 补）。
@@ -1289,9 +1288,6 @@ private:
 
 	/** ⭐⭐ 编年史（M8.5）。⭐ 全留 —— ⚠️ 它是这一局的产出物 */
 	FChronicle Chronicle;
-
-	/** ⭐⭐ 产能总账（M8.3-8）。⏳ 不进存档 */
-	FProductionLedger ProductionLedger;
 
 
 	void BindTurnHooks();

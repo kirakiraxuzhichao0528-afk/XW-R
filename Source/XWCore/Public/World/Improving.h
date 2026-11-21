@@ -98,31 +98,7 @@ namespace XWImprove
 	XWCORE_API EImproveResult Start(FPersonHandle Person, FName ImprovementId,
 		FXWWorld& World);
 
-	/**
-	 * ⭐ 这块地**现在**建的是哪一种改良，最自然的选择是什么。
-	 *
-	 * 有资源就配那个资源的改良；没有资源就看地形能建什么。
-	 * ⏳ AI 用；⚠️ 真正的取舍在 M8。
-	 */
-	XWCORE_API FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
-		const FCivilizationProgress* Viewer = nullptr);
-
-	
-
-	/** 这座城修复一块被毁的改良要多少金币：`District.ImprovementGold` × (1 + 修复花费 %)（灾害估赈济也读；2.0 落地 B5：修复改成派人修，不再走排产） */
+	/** 这座城修复一块被毁的改良要多少金币：`District.ImprovementGold`（灾害估赈济也读；2.0 落地 B5：修复改成派人修，不再走排产） */
 	XWCORE_API float GetRepairCost(const FXWWorld& World, FCityHandle City);
 
-	/**
-	 * 别的模块挂进来的两处（神的特色 L9b 登记，改良不回头调它）：改良刚建成（`SetImprovement` 之后）；
-	 * 国境外的这一格能不能建这种改良（不在本国领土时问；没登记 = 不能）
-	 */
-	using FBuiltHook = void (*)(FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FName ImprovementId);
-	using FOutsideCheck = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FName ImprovementId);
-	XWCORE_API void SetHooks(FBuiltHook OnBuilt, FOutsideCheck CanBuildOutside);
 }
-
-/** 在 .cpp 里用：`static FXWImprovementHooksRegistrar GHooks(&OnBuilt, &CanBuildOutside);` */
-struct XWCORE_API FXWImprovementHooksRegistrar
-{
-	FXWImprovementHooksRegistrar(XWImprove::FBuiltHook OnBuilt, XWImprove::FOutsideCheck CanBuildOutside) { XWImprove::SetHooks(OnBuilt, CanBuildOutside); }
-};

@@ -46,9 +46,6 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 
 namespace
 {
-	XWImprove::FBuiltHook GBuiltHook = nullptr;
-	XWImprove::FOutsideCheck GOutsideCheck = nullptr;
-
 	/** 听世界事件：修改良的差事办成，这一格还建得了就建好（第一版落地 L2a-5b） */
 	void ImproveOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -61,7 +58,6 @@ namespace
 		if (XWImprove::CanBuildAt(World, Event.Civ, Tile, ImprovementId) != EImproveResult::Ok) { return; }
 		World.GetMapMutable().SetImprovement(Tile, XWImprovements::FindId(ImprovementId));
 		World.GetMapMutable().SetImprovementPillaged(Tile, false);   // 修复被毁的（2.0 落地 B5）：同一种改良，去掉被毁的标记
-		if (GBuiltHook) { GBuiltHook(World, Event.Civ, Tile, ImprovementId); }   // 登记的钩子：神的特色火耕田刀耕火种（L9b）
 	}
 
 	FXWEventListenerRegistrar GImproveListener(&ImproveOnErrandEnded, nullptr);
@@ -128,12 +124,6 @@ static bool IsInOwnTerritory(int32 TileIndex, FCivilizationHandle Civ,
 	return false;
 }
 
-void SetHooks(FBuiltHook OnBuilt, FOutsideCheck CanBuildOutside)
-{
-	GBuiltHook = OnBuilt;
-	GOutsideCheck = CanBuildOutside;
-}
-
 EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, int32 TileIndex, FName ImprovementId)
 {
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
@@ -143,7 +133,7 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	}
 
 	if (!World.GetGrid().IsValidIndex(TileIndex)
-		|| (!IsInOwnTerritory(TileIndex, CivHandle, World) && !(GOutsideCheck && GOutsideCheck(World, CivHandle, TileIndex, ImprovementId))))   // 登记的钩子：游牧帐能建在国境外的无主地块（L9b）
+		|| !IsInOwnTerritory(TileIndex, CivHandle, World))
 	{
 		return EImproveResult::OutsideTerritory;
 	}
@@ -222,14 +212,7 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 
 bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex)
 {
-	return XWPlacement::Check(World, Def.Placement, TileIndex, [&World, &Def, TileIndex](const FPlacementCond& P, bool& bResult)
-	{
-		if (P.Kind != TEXT("Spaced")) { return false; }   // 教义改良自己的：不挨着同一种
-		TArray<int32> Around;
-		World.GetGrid().GetNeighbors(TileIndex, Around);
-		bResult = !Around.ContainsByPredicate([&World, &Def](int32 T) { if (T == INDEX_NONE) { return false; } const FImprovementId Imp = World.GetMap().GetTile(T).Improvement; return Imp.IsValid() && XWImprovements::IsKind(Imp, Def.Id); });
-		return true;
-	});
+	return XWPlacement::Check(World, Def.Placement, TileIndex);
 }
 
 EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
@@ -364,54 +347,9 @@ void TickTileWorks(FXWWorld& World)
 	}
 }
 
-FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
-	const FCivilizationProgress* Viewer)
-{
-	const FTile& Tile = World.GetMap().GetTile(TileIndex);
-
-	// ⭐ 有资源就配那个资源的改良 —— 那才是这块地真正值钱的地方
-	if (Tile.Resource.IsValid())
-	{
-		const FResourceDefinition* Resource = XWResources::Find(Tile.Resource);
-		if (Resource && XWResources::IsVisibleTo(*Resource, Viewer))
-		{
-			// ⚠️ 安抚物采集点**不改良** —— 它走的是采集那条路（M5.1）
-			if (Resource->Class != EResourceClass::Appeasement)
-			{
-				const FName Matched =
-					XWImprovements::FindImprovementForResource(Resource->Name);
-				if (!Matched.IsNone())
-				{
-					return Matched;
-				}
-			}
-			else
-			{
-				return NAME_None;
-			}
-		}
-	}
-
-	// 没资源就看地形能建什么。⚠️ 按表的顺序取第一个 —— 确定性
-	for (const FImprovementDef& Def : XWImprovements::GetAll())
-	{
-		// ⚠️ 只配资源的那几种不进兜底 —— 这里已经是"这块地没资源"的分支了
-		if (Def.bRequiresResource) { continue; }
-
-		if (Def.MatchesTerrain(Tile.Terrain, Tile.Feature, Tile.Elevation))
-		{
-			return Def.Id;
-		}
-	}
-
-	return NAME_None;
-}
-
-
 float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
 {
-	const float Percent = World.GetCities().Find(CityHandle) ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("RepairCostPct")).Percent : 0.0f;   // 效果骨架：教义（5c）
-	return FMath::Max(0.0f, World.DistrictParams.ImprovementGold * (1.0f + Percent / 100.0f));
+	return FMath::Max(0.0f, World.DistrictParams.ImprovementGold);
 }
 
 bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)

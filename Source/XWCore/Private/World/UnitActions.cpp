@@ -339,7 +339,6 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 				if (World.GetEntities().FindCivilization(CivHandle))
 				{
 					XWHoldings::Earn(World, FHolder::OfCity(Receiver), (EYieldType)Y, Share, TEXT("Harvest"));   // 进这一格所属的城（L4-1）
-					if ((EYieldType)Y == EYieldType::Gold) { Outcome.GoldGranted += Share; }
 				}
 				break;
 			}

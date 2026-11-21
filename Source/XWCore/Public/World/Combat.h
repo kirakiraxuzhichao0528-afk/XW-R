@@ -315,7 +315,7 @@ namespace XWCombat
 	/** 一轮伤害结算完：打空的怪物先死 */
 	XWCORE_API void ResolveMonsterDeaths(FXWWorld& World);
 
-	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct` + 效果 `EngagedRecovery`；用户 2026-10-26 定按比例） */
+	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct`；用户 2026-10-26 定按比例） */
 	XWCORE_API float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle City);
 
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------

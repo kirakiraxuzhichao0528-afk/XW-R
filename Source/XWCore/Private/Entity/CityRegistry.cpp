@@ -208,21 +208,6 @@ int32 FCityRegistry::GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civil
 	return OutFounders.Num();
 }
 
-bool FCityRegistry::CanFoundCityAt(int32 TileIndex, FCivilizationHandle Civilization,
-	const FEntityRegistry& Entities, const FMapOccupancy& Occupancy,
-	const FWorldMap& Map, const FHexGrid& Grid,
-	const FCityFoundingParams& Params) const
-{
-	if (!IsValidCitySite(TileIndex, Map, Grid, Params))
-	{
-		return false;
-	}
-
-	TArray<FPersonHandle> Founders;
-	return GatherFoundersAt(TileIndex, Civilization, Entities, Occupancy, Founders)
-		>= Params.RequiredFounders;
-}
-
 FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civilization,
 	FEntityRegistry& Entities, FMapOccupancy& Occupancy,
 	const FWorldMap& Map, const FHexGrid& Grid,

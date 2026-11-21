@@ -300,7 +300,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	CreatePantheon(/*bBindToCivilizations*/ false);
 
 	// 犹格不投呓语圈（玩家介入 A-2b，2026-10-08 用户定）：犹格文明只能由玩家操控，只从开局玩家选首都来（A-4），
-	// 世界里不会有人因为听犹格的呓语去建犹格文明；无头长跑里因此没有犹格文明。犹格这位神照旧在（清醒度、理性池、响动）
+	// 世界里不会有人因为听犹格的呓语去建犹格文明；无头长跑里因此没有犹格文明。犹格这位神照旧在（理性、理智线、响动）
 
 	// --- 亚当：囚在树根，两位看护者（2.0 落地 B1-8，`SpawnAdam`）---
 	SpawnAdam();
@@ -566,7 +566,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//       ⚠️ 账本一认它，开局就会当场差 800 点。
 		God.Reason = ReasonPool.Withdraw(InitialGodReason);
 
-		// ⚠️⚠️ **神性必须给** —— 清醒度是 `理性 / 神性`（M6.2-2）。
+		// ⚠️⚠️ **神性必须给**（M6.2-2 当时清醒度按 `理性 / 神性` 算；现在神的状态看理性对理智线 `Reason.SanityLine`）。
 		//    ⭐ 早先这个字段从来没被赋过值，一直是 0；
 		//       比值一上线，除以 0 → **每位神开局直接就是古神**，
 		//       而且**不会报任何错**。
@@ -724,8 +724,8 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		}
 	}
 
-	// ⭐⭐ 开局先同步一次 —— ⚠️ 不同步的话回合 0 的犹格清醒度是
-	//    `0 / 9000 = 0`（档 0 嘶吼），⭐ 而他开局就该是最清醒的那位。
+	// ⭐⭐ 开局先同步一次 —— ⚠️ 不同步的话回合 0 的犹格理性是 0，
+	//    落在理智线 `Reason.SanityLine` 以下，⭐ 而他开局就该是清醒的。
 	SyncPlayerGodReason();
 
 	UE_LOG(LogTemp, Log,
@@ -1416,7 +1416,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 			const FCity* C = Cities.Find(H);
 			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
 		}
-		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
+		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人不能占）
 		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !XWBattleState::IsNonCombatant(*this, PersonHandle))
 		{
 			TArray<FCityHandle> All;
@@ -1459,24 +1459,10 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	return ECityPassResult::Ok;
 }
 
-/** 各城的视野加成（效果骨架 `VisionRadius`：格赫罗斯像，3d-7）；只记不为 0 的；Civ 不空时只算这个文明的城 */
-static TMap<FCityHandle, int32> GatherCitySight(const FXWWorld& World, FCivilizationHandle Civ = FCivilizationHandle())
-{
-	TMap<FCityHandle, int32> Out;
-	World.GetCities().ForEachCity([&World, &Out, Civ](FCityHandle Handle, const FCity& City)
-	{
-		if (Civ.IsSet() && City.Civilization != Civ) { return; }
-		const int32 Extra = FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCity(Handle), TEXT("VisionRadius")).Apply(0.0f));
-		if (Extra != 0) { Out.Add(Handle, Extra); }
-	});
-	return Out;
-}
-
 void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const
 {
-	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	FKnowledgeSystem::ComputeVisibleTiles(
-		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
+		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities);
 	XWDiplomacy::AddEnvoySight(*this, Civ, OutTiles);   // 使节常驻的首都（2.0 落地 B8-5）
 	XWYogAbilities::AddPresenceSight(*this, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
 }
@@ -1510,20 +1496,18 @@ static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowle
 
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 {
-	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	TSet<int32> Envoys;
 	XWDiplomacy::AddEnvoySight(*this, Civ, Envoys);
 	Knowledge.RefreshCivilization(Civ, Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight, &Envoys);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Envoys);
 	RefreshPresenceSight(*this, Knowledge, Occupancy, Civ, TurnManager.GetCurrentTurn());
 }
 
 void FXWWorld::RefreshAllKnowledge()
 {
-	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this);
 	const TMap<FCivilizationHandle, TSet<int32>> Envoys = GatherEnvoySight(*this);
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
-		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight, &Envoys);
+		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Envoys);
 	const FPerson* Hero = Entities.FindPerson(GetProtagonist());
 	if (Hero) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
 }
@@ -1637,6 +1621,26 @@ bool FXWWorld::IsCityByWater(FCityHandle CityHandle) const
 	return false;
 }
 
+void FXWWorld::RefreshPostSlots()
+{
+	TMap<FDistrictHandle, int32> Extra;
+	Cities.ForEachCity([this, &Extra](FCityHandle CityHandle, const FCity&)
+	{
+		TArray<FDistrictHandle> Ds;
+		Districts.GetDistrictsOf(CityHandle, Ds);
+		for (FDistrictHandle D : Ds)
+		{
+			const FDistrict* District = Districts.Find(D);
+			if (!District) { continue; }
+			const FName Effect(*(FString(TEXT("PostSlots.")) + District->GetLine().ToString()));
+			if (!XWModifiers::FindEffect(Effect)) { continue; }   // 没有工作位的线（粮仓、王座等）效果表里没有这一行
+			const int32 N = FMath::RoundToInt(XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), Effect).Apply(0.0f));
+			if (N != 0) { Extra.Add(D, N); }
+		}
+	});
+	Districts.SetExtraSlots(MoveTemp(Extra));
+}
+
 void FXWWorld::ReassignCitizensNow(FCityHandle City)
 {
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
@@ -1683,7 +1687,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			const FDistrict* District = Districts.Find(D);
 			const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
 			if (!Def) { continue; }
-			const int32 Here = FMath::Min(District->Workers.Num(), Def->WorkerSlots);
+			const int32 Here = FMath::Min(District->Workers.Num(), Districts.GetSpecialistSlots(D));
 			for (int32 I = 0; I < Here; ++I) { Total += Def->WorkerYields; }
 			Working += Here;
 		}
@@ -1816,7 +1820,7 @@ void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray
 			const FDistrict* District = World.GetDistricts().Find(D);
 			const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
 			if (!Def) { continue; }
-			const int32 Here = FMath::Min(District->Workers.Num(), Def->WorkerSlots);
+			const int32 Here = FMath::Min(District->Workers.Num(), World.GetDistricts().GetSpecialistSlots(D));
 			FYields V;
 			for (int32 I = 0; I < Here; ++I) { V += Def->WorkerYields; }
 			Add(TEXT("Building"), Def->Id, Def->DisplayName, Here, V);
@@ -2052,7 +2056,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//      再摆目标层与战略层 —— ⏳ 战略层现在是占位，🔗 M8.2 换内容。
 	//
 	//   ⚠️ 战术层（建造）在下面的城市循环里记。
-	// ⚠️⚠️ **没有战略层** —— 🔗 旧 H-53。
 
 	// 顺序确定：按注册表槽位遍历，不按哈希 —— 保证模拟可复现
 	TArray<FCityHandle> AllCities;
@@ -2093,15 +2096,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		//    否则每两项之间会白白空一回合。
 		// 特色区域盖途径挪到城市循环前后各一次（神的专属区域：原来每座城扫一遍全部区域）
 
-		// ⚠️⚠️ **没人造建筑、没人上专家岗**（🔗 旧 H-53）。
-		//    ⭐ 「上专家岗」那条尤其要记住：途径养成靠它 ——
-		//       ⚠️ 没有它**一个人都不会积累养成进度**。
+		// 造楼由城主排产（规则兜底），上楼内工作岗由规则兜底 `StaffSpecialists`（Rules.cpp）每年排。
 
 		// ④ 生产队列（生产力只投给队首）
 		const FProductionTickResult BuildResult =
 			XWProduction::TickProduction(CityHandle, CityYields.Get(EYieldType::Production),
-				Cities, Districts, GetMap(), GetGrid(), DistrictParams,
-				XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("WonderProductionPct")).Percent);
+				Cities, Districts, GetMap(), GetGrid(), DistrictParams);
 
 		for (const FProductionItem& Built : BuildResult.FinishedBuildings)   // 楼：新建或原地升级（2.0 落地 B5）
 		{
@@ -2117,15 +2117,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XW_TICK(XWWonder::OnProductionFinished(*this, CityHandle, Wonder));
 		}
 
-		// --- ⭐⭐ 产能总账：投产那一侧（M8.3-8）---
-		//
-		//   ⚠️ `TickProduction` 认不得总账（它只拿 registry）——
-		//      ⭐ 所以它把投向**带回来**，记账在这儿做。
-		//      ⭐⭐ 与上面那段「神迹神性从神身上扣」是同一个套路。
+		// 完成的项记进「最近发生的事」（`TickProduction` 只拿 registry，把完成的带回来在这儿记）
 		for (const FProductionTickResult::FInvestment& Note : BuildResult.Investments)
 		{
-			ProductionLedger.NoteInvested(Note.Id, Note.Invested);
-
 			if (Note.bCompleted)
 			{
 				FWorldEvent Done;   // 最近发生的事（AI b5）
@@ -2134,11 +2128,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				Done.Id = Note.Id;
 				Done.Count = Note.EnqueuedTurn;   // 哪回合排进队列的（静守神谕只算接下以后开工的，L9c 神谕过期）
 				XW_TICK(XWEvents::Note(*this, MoveTemp(Done)));
-
-				// ⏳ 没盖过戳的（测试直接塞进队列的项）当 0 算 —— ⚠️ 别记成负数
-				const int32 Wait = (Note.EnqueuedTurn == INDEX_NONE)
-					? 0 : (GetCurrentTurn() - Note.EnqueuedTurn);
-				ProductionLedger.NoteCompleted(Note.Id, Wait);
 			}
 		}
 
@@ -2257,7 +2246,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWRules::ContinueBattles(*this));
 	}
 
-	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
+	// 这一轮各战斗区域里没轮到的人走完（没轮到的人空过），再结算战斗（ER-6-11d d2-a）
 	XW_TICK(XWBattle::FinishRound(*this));
 	XW_TICK(XWCombat::TickCombat(*this));
 	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：准神交战掉的神性从国库扣、再对齐国库（用户 11-11）
@@ -2276,7 +2265,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 
 	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性（响动 2026-11-07 删，D1-1）
-	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
+	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、火山、地震、火灾的判定（回合 ② 全体结算，第一版落地 L7c）
 
 	// 外神（2.0 落地 B9-4）：外层开口后排队落地，在地上的（含降临的旧日）每年祸害周围的城
 	XW_TICK(XWOuterGods::TickArrivals(*this));
@@ -2341,14 +2330,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️⚠️ 在此之前**没有任何东西让已有的文明去建城**，
 	//       ⭐ 600 回合长跑跑出「城市数峰值 = 0」才发现（第 13 次不报错地关着）。
 	//    ⚠️ 放在文明诞生**之后**：这一回合刚诞生的文明也该轮到它建城。
-	// ⚠️⚠️ **没有任何东西会去建城** —— 🔗 旧 H-53。
 
 	// ⭐ 途径养成推进（M6.3-3）——
 	//    ⚠️ 放在城市结算**之后**：这一回合刚上岗的人应该算数。
 	// ⭐⭐ 2026-09-21：原本每回合推进途径养成进度 —— 养成整套已废除。
-
-	// ⚠️⚠️ **没人承载神性、没人晋升** —— ⭐ 国库的神性堆着没人接，
-	//    也没有人去突破。🔗 旧 H-53。
 
 	// ⭐ 采集冷却推进（M5.1）。
 	// ⚠️ 放在城市结算**之后**：这一回合刚采过的地块要从下一回合才开始倒数，
@@ -2356,7 +2341,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 改良：派人去修是一桩差事（第一版落地 L2a-5b），在下面国库之后、差事推进之前查修的人还在不在那一格
 
-	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 旧 H-53。
+	// 捡地上的道具在下面 `XWEquip::TickPickup`。
 
 	// ⭐ 贸易路线（M5.3）：商人走路、停留产出、踩出道路、渗透、回家
 	if (bAITradePlanning && !AIParams.bRuleAI)   // 规则兜底开着时由城主下令开商路（AI c3）
@@ -2397,7 +2382,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWAssassins::TickTurn(*this));   // 刺客走向目标、到了动手（L7b；在差事推进之前）
 
 	// ⭐⭐ 犹格的理性 = 池子余额 —— ⚠️ **必须在状态推进之前**：
-	//    ⭐ 下一行读的就是清醒度，而清醒度的分子正是这一栏。
+	//    ⭐ 下一行神的状态推进读理性对理智线，犹格的理性就是这一栏。
 	//    ⭐⭐ 人生出来 / 死掉都会动池子，所以这一栏**每回合都在变**。
 	XW_TICK(SyncPlayerGodReason());
 
@@ -2538,8 +2523,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	XW_TICK(XWExploration::HoldLost(*this));   // 落叶之地迷了路的：这一年回不了城（2.0 落地 B6-11）
 
-	// 重置之后分战斗区域、排出手队列：玩家在「回合开始」之后、结算之前行动（`RunTurns` 停在下一回合的回合开始）；
-	// 队首的失控者与自由的失控者这时就动手（ER-6-11d d2-a）
+	// 重置之后分战斗区域、排出手队列：玩家在「回合开始」之后、结算之前行动（`RunTurns` 停在下一回合的回合开始）
 	XW_TICK(XWDomains::BeginRound(*this));   // 领域：到回合数的收起、常驻效果按站位重算（第 4 步 4e-2a）
 	XW_TICK(XWCombat::DispatchRoundBegin(*this));   // 每回合开始的触发器跑（4e-2a）
 	XW_TICK(XWBattle::BeginRound(*this));
@@ -2554,6 +2538,8 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWRelocation::TickTurn(*this));
 	XW_TICK(XWAbyss::TickAdrift(*this));   // 漂流：被吞舟渊卷到海上的人往陆地漂、挨到了上岸（内容审核第 9 批）   // 搬家：路上的人到了进城；新的一年住不下、没活干的人搬去本国有空的城（2.0 落地 B5-7；同样在规则之前）
 	XW_TICK(XWMorale::FollowLeaders(*this));   // 小队的队员跟到队长身边（第一版落地 L7b）
+
+	XW_TICK(RefreshPostSlots());   // 效果给的额外工作位（第 139 问甲）：派工之前按今年的国策、星刷新
 
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。
 	// 开着大模型时先停在这里，等大模型下完令由表现层调 `RunHeldRules` 补跑（g2）

@@ -36,7 +36,7 @@ struct FDistrict
 	/** 现在这一级是哪一栋（楼表 Id）；线和级从楼表查 */
 	FName Building;
 
-	/** 在这栋楼里工作的人（人数上限读楼表 `WorkerSlots`） */
+	/** 在这栋楼里工作的人（人数上限见 `FDistrictRegistry::GetSpecialistSlots`） */
 	TArray<FPersonHandle> Workers;
 
 	/** 这格到没到这一栋：同一条线、级不低于它（升级以后「有祈祷殿」照样为真） */

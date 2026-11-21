@@ -106,21 +106,13 @@ struct FProductionTickResult
 
 
 	/**
-	 * ⭐⭐ 这一回合的锤子**投给了谁**（M8.3-8）。
-	 *
-	 * ⚠️⚠️ `TickProduction` **拿不到 World**（它只拿 registry）——
-	 *    ⭐ 所以投向算出来放这儿，由**世界层**去记进产能总账。
-	 *    ⭐⭐ 套路：
-	 *       ⚠️ 底层不认识上层的东西，就把数字**带回去**，
-	 *       ⚠️⚠️ 而不是在底层偷偷写一个全局。
+	 * 这一回合投产的项（完成的由世界层记进「最近发生的事」）。
+	 * `TickProduction` 拿不到 World（只拿 registry），所以把结果带回去，不在底层写全局。
 	 */
 	struct FInvestment
 	{
 		/** ⭐ 建造项 id —— ⚠️ 口径同 `FProductionItem::GetLedgerId()` */
 		FName Id;
-
-		/** ⭐ 这一回合投进去多少生产力 */
-		float Invested = 0.0f;
 
 		/** ⭐ 这一回合完成了吗 */
 		bool bCompleted = false;
@@ -160,11 +152,11 @@ namespace XWProduction
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
 		const FEntityRegistry& Entities, const FProgressTreeSet& Trees);
 
-	/** 排队。⚠️ 单队列 —— 加在末尾。建筑按 BuildingCostPercent 定价（效果骨架的 `BuildingCostPct`，这里没有世界、由调用方取） */
+	/** 排队。⚠️ 单队列 —— 加在末尾 */
 	XWCORE_API EProductionResult Enqueue(FCityHandle City, const FProductionItem& Item,
 		FCityRegistry& Cities, const FDistrictRegistry& Districts,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-		const FEntityRegistry& Entities, const FProgressTreeSet& Trees, float BuildingCostPercent = 0.0f);
+		const FEntityRegistry& Entities, const FProgressTreeSet& Trees);
 
 	/**
 	 * 一回合的队列推进。
@@ -174,7 +166,7 @@ namespace XWProduction
 	 */
 	XWCORE_API FProductionTickResult TickProduction(FCityHandle City, float Production,
 		FCityRegistry& Cities, FDistrictRegistry& Districts,
-		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params, float WonderProductionPercent = 0.0f);
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params);
 
 	/**
 	 * ⭐ 这种货币能不能买这种东西（L2-6 的购买域）。

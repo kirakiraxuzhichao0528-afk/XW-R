@@ -252,6 +252,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 		BindTurnHooks();
 		XWGaze::RefreshBoons(*this);   // 恩赐是缓存，从关系网络重算（神注视 3c-2b）
 		RefreshAttributeBonuses();   // 效果骨架给的四维加值也是缓存（5d-1）
+		RefreshPostSlots();   // 效果给的楼内额外工作位也是缓存（第 139 问甲）
 	}
 
 	return !Ar.IsError();

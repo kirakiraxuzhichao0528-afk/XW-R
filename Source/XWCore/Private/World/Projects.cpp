@@ -24,17 +24,7 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetProjectKindName(EProjectKind Kind)
-{
-	switch (Kind)
-	{
-	case EProjectKind::Continuous: return XWText::Ptr(TEXT("Enum.EProjectKind.Continuous"));
-	case EProjectKind::Timed:      return XWText::Ptr(TEXT("Enum.EProjectKind.Timed"));
-	default:                       return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetProjectKindName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetProjectKindId(EProjectKind Value)
 {
 	switch (Value)

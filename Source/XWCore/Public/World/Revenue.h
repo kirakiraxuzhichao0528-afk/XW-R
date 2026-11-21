@@ -111,7 +111,6 @@ struct FRevenueParams
 	float GraftDependents = 0.1f;
 	/** 俸禄（每回合）：二级职位、城主、近臣、监察 · 三级 */
 	float SalaryOfficial = 0.25f;
-	float SalaryRetainer = 0.2f;
 	/** 市民工钱（L9c 交易第二轮，用户定 5）：城里每个成年市民每回合拿这么多金币，凭空进他的个人持有（新钱，不从城库扣） */
 	float CitizenWage = 0.07f;
 	/** 差事工钱（L9c 货物流通收拢 G10，用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage） */

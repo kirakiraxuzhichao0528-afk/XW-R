@@ -182,12 +182,8 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 
 	// 奇珍不在这里：2.0 落地 B5 起按人算（本国有的 ∪ 身上有的，每种一次，见 TickYear）
 
-	// 本城建筑
-	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 效果骨架：建筑（3d-3）、教义（5c）
-
-	// 别的城投射过来的：建筑表的范围列 3d-3 删了（没有楼在用），以后范围加成走空间骨架的 Within 条件；FromRanged 暂时恒 0
-
-	// 神迹 · 白阶泉（ER-4-5c）第一版落地 L5d 起走效果骨架（神迹表 Modifiers 列 `Serenity 1`），算在上面那一份里；FromLandmarks 恒 0
+	// 本城建筑、神迹（白阶泉等，神迹表 Modifiers 列）都走效果骨架；范围加成以后走空间骨架的 Within 条件，也算在这一份里
+	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 效果骨架：建筑（3d-3）、教义（5c）、神迹（L5d）
 
 	return Out;
 }

@@ -8,19 +8,7 @@
 #include "World/Modifiers.h"
 #include "Entity/EntityRegistry.h"
 
-const TCHAR* GetResourceClassName(EResourceClass Class)
-{
-	switch (Class)
-	{
-	case EResourceClass::Bonus:       return XWText::Ptr(TEXT("Enum.EResourceClass.Bonus"));
-	case EResourceClass::Appeasement: return XWText::Ptr(TEXT("Enum.EResourceClass.Appeasement"));
-	case EResourceClass::Strategic:   return XWText::Ptr(TEXT("Enum.EResourceClass.Strategic"));
-	case EResourceClass::Luxury:      return XWText::Ptr(TEXT("Enum.EResourceClass.Luxury"));
-	default:                          return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetResourceClassName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetResourceClassId(EResourceClass Value)
 {
 	switch (Value)

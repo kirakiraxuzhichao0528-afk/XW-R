@@ -89,7 +89,7 @@ struct FImprovementDef
 	 *
 	 * ⭐ 文明6 里采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井都是这一类。
 	 * ⚠️ 缺这一条之前它们的三个 Allowed 列表全是空的 = 不限地形，
-	 *    于是 `SuggestImprovement` 的兜底循环会给一块空沙漠推荐**采石场**。
+	 *    于是按地形挑改良时会给一块空沙漠配上**采石场**。
 	 */
 	bool bRequiresResource = false;
 
@@ -119,7 +119,7 @@ struct FImprovementDef
 	/** 不要人工作、不出产，但占住这一格（堤坝、水渠；2.0 落地 B5） */
 	bool bNoWorker = false;
 
-	/** 位置条件（`XWPlacement` 写法；教义改良另有 `Spaced` 不挨着同一种） */
+	/** 位置条件（`XWPlacement` 写法） */
 	FPlacementGroups Placement;
 
 	bool MatchesTerrain(ETerrainType Terrain, EFeatureType Feature,
@@ -144,9 +144,6 @@ struct FImprovementDef
 		return true;
 	}
 
-	/** 算「同类」时认哪一种：神的特色算它替换的那种 */
-	FName GetBaseKind() const { return Id; }   // 神的特色替换 2026-11-08 删（D3-1）
-
 	bool Improves(FName ResourceName) const
 	{
 		return ImprovedResources.Contains(ResourceName);
@@ -166,9 +163,6 @@ namespace XWImprovements
 	/** 这种改良是不是这一种：Id 相同，或它是替换这一种的神的特色（3d-7；相邻加成、信条、神迹按这个认） */
 	XWCORE_API bool IsKind(const FImprovementDef* Def, FName Kind);
 	XWCORE_API bool IsKind(FImprovementId Id, FName Kind);
-
-	/** 主神是这条途径的文明能不能用这种改良（3d-7）：特色只给对应途径；被本国特色替换的通用改良不能用（不管解锁、时代） */
-	XWCORE_API bool IsAvailableTo(FName ImprovementId, FName Pathway);
 
 	/**
 	 * ⭐ 这块地上的资源，该由哪种改良来配。

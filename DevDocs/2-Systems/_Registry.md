@@ -30,7 +30,7 @@
 | [LAND.Districts](ECON/建筑.md) | 建筑 | L3 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/BuildingPosts<br>XWCore: World/BuildingTiles | Buildings.csv<br>HomeBuildSites.csv<br>Params.csv#District<br>Params.csv#Posts<br>Buildings.csv#Effects | 重做 | 在跑 |
 | [LAND.Finance](ECON/财政.md) | 财政 | L3 |  | XWCore: World/Revenue | Params.csv#Revenue | 重做 | 在跑 |
 | [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 重做 | 在跑 |
-| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 重做 | 在跑 |
+| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 重做 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
 | [LAND.Trade](ECON/商路与集市.md) | 商路与集市 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes<br>XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Trade<br>Params.csv#Market<br>Params.csv#Commerce | 重做 | 在跑 |
 | [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |

@@ -521,8 +521,6 @@ Enum.EProductionResult.WrongCurrency,この通貨ではこれは買えない
 Enum.EProgressTree.Civic,王冠の星河
 Enum.EProgressTree.Default,不明
 Enum.EProgressTree.Technology,賢者の星河
-Enum.EProjectKind.Continuous,継続
-Enum.EProjectKind.Timed,成果あり
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
 Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解読、A 級以上は写せない）
 Enum.EProjectResult.NoHost,この建物で働く司祭以上の者がおらず、召葉を執り行えない
@@ -539,10 +537,6 @@ Enum.ERazeResult.Default,不明な理由
 Enum.ERazeResult.NoCity,その都市はない
 Enum.ERazeResult.NotJustCaptured,破壊できるのは攻め落としたその年だけ
 Enum.ERazeResult.Ok,可能
-Enum.EResourceClass.Appeasement,理性の葉
-Enum.EResourceClass.Bonus,ボーナス資源
-Enum.EResourceClass.Luxury,珍品
-Enum.EResourceClass.Strategic,戦略資源
 Enum.ERollShape.Normal,正規分布
 Enum.ERollShape.PowerLow,低め寄り
 Enum.ERollShape.Uniform,一様

@@ -115,8 +115,6 @@ struct FUnitActionOutcome
 
 	float ProductionGranted = 0.0f;
 	float FoodGranted = 0.0f;
-	/** 金币进文明国库（收获铜、玉米） */
-	float GoldGranted = 0.0f;
 
 	bool IsOk() const { return Result == EUnitActionResult::Ok; }
 };

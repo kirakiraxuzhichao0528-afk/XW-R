@@ -288,7 +288,6 @@
 | `XWCore:World/PlayerEvents` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `XWCore:World/Policies` | [LAND.Government](COURT/制度.md) |
 | `XWCore:World/ProductionItem` | [LAND.Production](ECON/生产.md) |
-| `XWCore:World/ProductionLedger` | [LAND.Production](ECON/生产.md) |
 | `XWCore:World/ProductionQueue` | [LAND.Production](ECON/生产.md) |
 | `XWCore:World/ProjectTypes` | [LAND.Production](ECON/生产.md) |
 | `XWCore:World/Projects` | [LAND.Production](ECON/生产.md) |

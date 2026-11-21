@@ -231,7 +231,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 	FCityRegistry& Cities, const FDistrictRegistry& Districts,
 	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-	const FEntityRegistry& Entities, const FProgressTreeSet& Trees, float BuildingCostPercent)
+	const FEntityRegistry& Entities, const FProgressTreeSet& Trees)
 {
 	const EProductionResult Result = CanEnqueue(CityHandle, Item, Cities,
 		Districts, Map, Grid, Params, Entities, Trees);
@@ -242,17 +242,13 @@ EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 
 	// ⚠️ 单队列 —— 加在末尾，不插队
 	FCity* City = Cities.Find(CityHandle);
-	FProductionItem& Added = City->ProductionQueue.Add_GetRef(Item);
-	if (Added.Type == EProductionItemType::Building)   // 教义 · 炉城（5c，效果骨架 BuildingCostPct，由调用方取）：入队时定价，已在队里的不改
-	{
-		Added.ProductionCost *= FMath::Max(0.0f, 1.0f + BuildingCostPercent / 100.0f);
-	}
+	City->ProductionQueue.Add(Item);
 	return EProductionResult::Ok;
 }
 
 FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 	FCityRegistry& Cities, FDistrictRegistry& Districts,
-	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params, float WonderProductionPercent)
+	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params)
 {
 	FProductionTickResult Result;
 
@@ -278,7 +274,7 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		const float Multiplier = (Head.Type == EProductionItemType::Building
 			&& XWLandmarks::IsNextTo(Map, Grid, Head.TargetTile, ELandmarkEffect::AdjacentDistrictProduction, /*bIncludeSelf*/ false))
 			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f
-			: Head.Type == EProductionItemType::Wonder ? FMath::Max(0.01f, 1.0f + WonderProductionPercent / 100.0f) : 1.0f;   // 构筑神迹：方略 · 举国筑奇观（5h）
+			: 1.0f;
 
 		const float Needed = Head.GetRemaining();
 		const float Invested = FMath::Min(Remaining * Multiplier, Needed);
@@ -288,7 +284,6 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		// ⭐⭐ M8.3-8：⚠️ 这一回合的锤子投给了谁 —— ⭐ 只记，不解释
 		FProductionTickResult::FInvestment Note;
 		Note.Id = Head.GetLedgerId();
-		Note.Invested = Invested;
 		Note.EnqueuedTurn = Head.EnqueuedTurn;
 
 		if (!Head.IsComplete())

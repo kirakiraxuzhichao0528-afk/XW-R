@@ -571,7 +571,6 @@ namespace
 		V.Field(TEXT("GraftLeverage"), P.GraftLeverage);
 		V.Field(TEXT("GraftDependents"), P.GraftDependents);
 		V.Field(TEXT("SalaryOfficial"), P.SalaryOfficial);
-		V.Field(TEXT("SalaryRetainer"), P.SalaryRetainer);
 		V.Field(TEXT("CitizenWage"), P.CitizenWage);   // L9c 交易第二轮
 		V.Field(TEXT("ErrandWage"), P.ErrandWage);
 		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
