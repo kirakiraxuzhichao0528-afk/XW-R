@@ -30,6 +30,7 @@
 #include "World/CourtDay.h"
 #include "World/Documents.h"
 #include "World/Edicts.h"
+#include "World/Rules.h"
 #include "World/ErrandPlans.h"
 #include "World/Errands.h"
 #include "World/Family.h"
@@ -50,8 +51,9 @@ namespace XWC3EdictImpl
 	FName& EdictId() { static FName V; return V; }
 	int32& Step() { static int32 V = 1; return V; }          // 0 简版 · 1 ~ 4 完整版
 	FName& Gate() { static FName V; return V; }
-	int32& GateCursor() { static int32 V = 0; return V; }
-	FName& HoverEdict() { static FName V; return V; }   // 第二步悬停的那张种类卡（巡检第二轮：看不出选中哪张）   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
+	int32& GateCursor() { static int32 V = 0; return V; }   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
+	FName& HoverEdict() { static FName V; return V; }   // 第二步悬停的那张种类卡（巡检第二轮：看不出选中哪张）
+	int32& CandPick() { static int32 V = INDEX_NONE; return V; }   // 开拓类挑的是候选清单第几条（两个入口梳理 T7）
 	bool& Secret() { static bool V = false; return V; }
 	EReason& Why() { static EReason V = EReason::Self; return V; }
 	int32& Thread() { static int32 V = INDEX_NONE; return V; }
@@ -212,6 +214,60 @@ namespace XWC3EdictImpl
 	void Refresh();
 	void Close();
 
+	// --- 开拓类的候选（两个入口梳理 T7，第 166 问甲）：建城、出征、探查、探索、闯神迹的目标从派人树列的候选清单里挑 ---
+
+	bool IsExpandEdict(FName Id)
+	{
+		return Id == FName(TEXT("SendExplore")) || Id == FName(TEXT("Explore")) || Id == FName(TEXT("SendFoundCity")) || Id == FName(TEXT("SendExpedition")) || Id == FName(TEXT("SendTrial"));
+	}
+
+	/** 这一道的候选（探查、探索都在 SendExplore 那张清单里，按 Edict 分开）；同一回合、同一道只列一次 */
+	const TArray<XWRules::FExpandCandidate>& Candidates()
+	{
+		static TArray<XWRules::FExpandCandidate> List;
+		static FName ForEdict;
+		static int32 ForTurn = INDEX_NONE;
+		FXWWorld* W = XWC3Court::WorldMutable();
+		if (!W) { List.Reset(); return List; }
+		if (ForEdict != EdictId() || ForTurn != W->GetCurrentTurn())
+		{
+			ForEdict = EdictId();
+			ForTurn = W->GetCurrentTurn();
+			List.Reset();
+			if (IsExpandEdict(EdictId()))
+			{
+				const bool bExplore = EdictId() == FName(TEXT("Explore"));
+				TArray<XWRules::FExpandCandidate> All;
+				XWRules::ListExpandCandidates(*W, XWC3Court::YogCiv(), bExplore ? FName(TEXT("SendExplore")) : EdictId(), All);   // 只列不派
+				for (XWRules::FExpandCandidate& X : All) { if (X.Edict == EdictId() && X.Team.Num() > 0) { List.Add(MoveTemp(X)); } }
+			}
+		}
+		return List;
+	}
+	/** 照第 I 条候选填草稿：领头的当承办人，其余同去；探索点一格写 Tile，别的照各人的格 */
+	void ApplyCandidate(int32 I)
+	{
+		const TArray<XWRules::FExpandCandidate>& L = Candidates();
+		if (!L.IsValidIndex(I)) { return; }
+		const XWRules::FExpandCandidate& X = L[I];
+		FXWCommand& C = Draft();
+		C.Actor = X.Team[0];
+		C.People.Reset();
+		for (int32 K = 1; K < X.Team.Num(); ++K) { C.People.Add(X.Team[K]); }
+		C.Tiles.Reset();
+		C.Tile = INDEX_NONE;
+		if (X.Edict == FName(TEXT("Explore"))) { C.Tile = X.Tiles.Num() > 0 ? X.Tiles[0] : INDEX_NONE; }
+		else { C.Tiles = X.Tiles; }
+		C.City = X.Home;
+		C.TargetCity = X.TargetCity;
+		C.Ids.Reset();
+		if (!X.Id.IsNone()) { C.Ids.Add(X.Id); }
+		C.Reason = X.Why;
+		CandPick() = I;
+		Accept() = true;
+		Err().Reset();
+	}
+
 	/** 选定一道手法：草稿换成这一道的默认（承办人默认执事长推荐的第一位） */
 	void Select(FName Id, bool bKeepDraft)
 	{
@@ -229,6 +285,8 @@ namespace XWC3EdictImpl
 			if (Cands.Num() > 0) { Draft().Actor = Cands[0].Person; }
 		}
 		if (D) { Gate() = XWEdicts::FindKind(D->Kind) ? XWEdicts::FindKind(D->Kind)->Gate : Gate(); }
+		if (!bKeepDraft) { CandPick() = INDEX_NONE; }
+		if (!bKeepDraft && IsExpandEdict(Id) && Candidates().Num() > 0) { ApplyCandidate(0); }   // 开拓类默认清单推荐的第一条（T7）
 	}
 
 	/** 下达：先发 IssueEdict；承办人开条件（返回 Bargain）就照「答应 / 不答应」发 AnswerBargain（6-3 甲） */
@@ -834,7 +892,41 @@ namespace XWC3EdictImpl
 					FSimpleDelegate::CreateLambda([]() { Step() = 2; Refresh(); }), FSimpleDelegate::CreateLambda([]() { Step() = 4; Err().Reset(); Refresh(); }));
 			}
 			TSharedRef<SHorizontalBox> Cols = SNew(SHorizontalBox);
-			if (D->Target != EEdictTarget::None)   // 目标：一行一个（去地图上点随第 10 步局内主界面）
+			const bool bExpand = IsExpandEdict(D->Id);
+			if (bExpand)   // 候选（T7）：派人树照原来的挑法列的目标与人，一行一条；挑了一条，承办人与同去的人照它填
+			{
+				const TArray<XWRules::FExpandCandidate>& Cs = Candidates();
+				TSharedRef<SVerticalBox> L = SNew(SVerticalBox);
+				if (Cs.Num() == 0) { L->AddSlot().AutoHeight().Padding(0.f, 6.f)[Label(XWText::Get(TEXT("UI.Edict.NoCandidate")), Sans(ESize::M), Dim, true, 520.f)]; }
+				for (int32 I = 0; I < Cs.Num(); ++I)
+				{
+					const XWRules::FExpandCandidate& X = Cs[I];
+					const bool bPicked = I == CandPick();
+					const FText Team = XWTheme::Fmt(TEXT("UI.Edict.CandTeam"), TEXT("Who"), PersonName(X.Team[0]), TEXT("N"), XWText::Int(X.Team.Num()));
+					L->AddSlot().AutoHeight().Padding(0.f, 2.f)
+					[
+						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([I]() { ApplyCandidate(I); Refresh(); return FReply::Handled(); })
+						[
+							SNew(SOverlay)
+							+ SOverlay::Slot()[Fill(bPicked ? RedTab : Panel2)]
+							+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bPicked ? Gold : Line2, 3.f, 0.f)]
+							+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
+							[
+								SNew(SVerticalBox)
+								+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(X.Why), Kai(ESize::L, true), bPicked ? GoldLight : Cream, true, 520.f)]
+								+ SVerticalBox::Slot().AutoHeight()[Label(I == 0 ? FText::Format(FText::FromString(TEXT("{0} · {1}")), Team, XWText::Get(TEXT("UI.Edict.Recommended"))) : Team, Sans(ESize::XS), Dim)]
+							]
+						]
+					];
+				}
+				Cols->AddSlot().FillWidth(0.42f).Padding(0.f, 0.f, 24.f, 0.f)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldCandidate")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
+				];
+			}
+			if (!bExpand && D->Target != EEdictTarget::None)   // 目标：一行一个（去地图上点随第 10 步局内主界面）
 			{
 				TArray<FChoice> Cs;
 				TargetChoices(*D, Cs, 40);
@@ -937,7 +1029,7 @@ namespace XWC3EdictImpl
 					}
 				}
 			}
-			const bool bReady = TargetSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet());
+			const bool bReady = TargetSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet()) && (!bExpand || Candidates().IsValidIndex(CandPick()));
 			FText Picked = FText::GetEmpty();
 			if (NeedsActor(*D) && Draft().Actor.IsSet()) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), PersonName(Draft().Actor)); }
 			else if (D->Target != EEdictTarget::None && TargetSet(*D)) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), TargetText(*D)); }
@@ -988,6 +1080,12 @@ namespace XWC3EdictImpl
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.GodWar.FieldCost")), ValueText(XWC3GodWar::CostValue(D->Id), false), FText::GetEmpty(), FSimpleDelegate())];
 			}
 			if (!bTeam && D->Target != EEdictTarget::None) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))]; }
+			if (!bTeam && IsExpandEdict(D->Id) && Candidates().IsValidIndex(CandPick()))   // 开拓类挑的那条候选（T7）
+			{
+				const XWRules::FExpandCandidate& X = Candidates()[CandPick()];
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldCandidate")), ValueText(FText::FromString(X.Why)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))];
+				if (X.Team.Num() > 1) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldWith")), ValueText(XWTheme::Fmt(TEXT("UI.Edict.WithN"), TEXT("N"), XWText::Int(X.Team.Num() - 1)), false), FText::GetEmpty(), FSimpleDelegate())]; }
+			}
 			if (!bTeam && NeedsActor(*D))
 			{
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldActor")), ValueText(PersonName(Draft().Actor)), XWText::Get(TEXT("UI.Edict.Swap")), Back(3))];

@@ -527,6 +527,11 @@ UI.Edict.Uses,占 1 道敕令（还剩 {N} 道）
 UI.Edict.NoUse,不占敕令
 UI.Edict.NoTarget,未选
 UI.Edict.Recommended,执事长推荐
+UI.Edict.FieldCandidate,候选
+UI.Edict.NoCandidate,眼下没有可派的去处：没有合适的地方或没有能去的人
+UI.Edict.CandTeam,{Who} 领头 · 共 {N} 人
+UI.Edict.FieldWith,同去
+UI.Edict.WithN,{N} 人
 UI.Edict.Busy,在办差事 {N} 件
 UI.Edict.NotBusy,无在办差事
 UI.Edict.Obey,愿意

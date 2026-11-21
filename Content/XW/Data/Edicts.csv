@@ -53,13 +53,13 @@ Rumor,Dispatch,Intent,Errand,,PersonOrCiv,No,0,10,0,0,Rumor,,,Yes,Knight,Yes,Plo
 Incite,Dispatch,Intent,Errand,,City,No,0,20,0,0,Incite,,,,Knight,Yes,Plot,,,Kind.Plot,Edict
 Scandal,Dispatch,Intent,Errand,,Person,No,0,10,0,0,Scandal,,,Yes,Knight,Yes,Plot,,,Kind.Plot,Edict
 Inspect,Dispatch,Intent,Errand,,City,No,0,0,0,0,Inspect,,,,Knight,,People,,,Kind.Inspect,Edict
-Explore,Dispatch,Intent,Errand,,None,No,0,20,0,0,Explore,,,,Knight,,Explore,,,,Delegated
+Explore,Dispatch,Intent,Errand,,None,No,0,20,0,0,Explore,,,,Knight,,Explore,,,Kind.Crusade,Edict
 # 差遣外派（第一版落地 L8c6-1，用户定 1 甲）：派别的城的人出城做外派工作（首都的人王直接派），执行在规则兜底的外派工作；Rank Page
 SendExpedition,Dispatch,Intent,Instant,,None,No,0,20,0,0,,,,,Page,,Military,Expedition,,Kind.Expedition,Edict
 SendFoundCity,Dispatch,Intent,Instant,,None,No,0,10,0,0,,,,,Page,,Build,,Yes,Kind.FoundCity,Edict
 SendTrial,Dispatch,Intent,Instant,,None,No,0,20,0,0,,,,,Page,,Explore,,,Kind.Crusade,Edict
 SendRescue,Dispatch,Intent,Instant,,None,No,0,10,0,0,,,,,Page,,People,,Yes,,Delegated
-SendExplore,Dispatch,Intent,Instant,,None,No,0,10,0,0,,,,,Page,,Explore,,Yes,,Delegated
+SendExplore,Dispatch,Intent,Instant,,None,No,0,10,0,0,,,,,Page,,Explore,,Yes,Kind.Crusade,Edict
 SendImprove,Dispatch,Intent,Instant,,None,No,0,0,0,0,,,,,Page,,Build,,Yes,,Delegated
 SendGarrison,Dispatch,Intent,Instant,,City,No,0,0,0,0,,,,,Page,,Post,,Yes,,Delegated
 SendScout,Dispatch,Intent,Instant,,None,No,0,5,0,0,,,,,Page,,Explore,,Yes,,Delegated

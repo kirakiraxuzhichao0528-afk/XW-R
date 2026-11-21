@@ -527,6 +527,11 @@ UI.Edict.Uses,勅令を1件消費（残り{N}件）
 UI.Edict.NoUse,勅令を消費しない
 UI.Edict.NoTarget,未選択
 UI.Edict.Recommended,執事長の推薦
+UI.Edict.FieldCandidate,候補
+UI.Edict.NoCandidate,いま派遣できる先がない：適した場所か行ける者がいない
+UI.Edict.CandTeam,{Who} が率いる・計 {N} 人
+UI.Edict.FieldWith,同行
+UI.Edict.WithN,{N} 人
 UI.Edict.Busy,担当中の任務 {N}件
 UI.Edict.NotBusy,担当中の任務なし
 UI.Edict.Obey,承諾
