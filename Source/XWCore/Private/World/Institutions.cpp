@@ -229,6 +229,21 @@ bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 	return IsDutyTakenOver(World, Civ, Duty) || GetAssignee(World, Civ, Duty).IsSet();   // 接手的机构有人，或指派了专人（第 191 问乙：机构立了没人时专人照办）
 }
 
+FPersonHandle GetDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty, int32* OutCount)
+{
+	if (!DutiesLoaded()) { TArray<FString> E; LoadDuties(E); XWData::LogErrors(TEXT("InstitutionDuties"), E); }
+	const bool bTaken = IsDutyTakenOver(World, Civ, Duty);
+	for (const FDutyRow& D : DutyRows())   // 表序，同 TickYear
+	{
+		if (D.Duty != Duty) { continue; }
+		FPersonHandle Doer;
+		if (D.Institution == TEXT("Assignee")) { if (!bTaken) { Doer = GetAssignee(World, Civ, Duty); } }
+		else if (IsFounded(World, Civ, D.Institution) && Resolver()) { Doer = Resolver()(World, Civ, D.Institution); }
+		if (Doer.IsSet()) { if (OutCount) { *OutCount = D.Count; } return Doer; }
+	}
+	return FPersonHandle();
+}
+
 FPersonHandle GetDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Institution)
 {
 	return Resolver() ? Resolver()(World, Civ, Institution) : FPersonHandle();

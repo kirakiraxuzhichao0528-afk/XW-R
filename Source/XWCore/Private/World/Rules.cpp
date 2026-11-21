@@ -5201,10 +5201,23 @@ namespace
 		Body();
 		XWDiag::Count(TEXT("Duty"), FName(*FString::Printf(TEXT("%s.%d"), Name, Ctx.Sent - Before)), Civ.Index);
 	}
-	void PreachDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	/** 开拓类职守在回合里办（两个入口梳理 T9 修：原来派人树在人行动之前派，挪到年头 TickYear 以后城里的人已排进岗位、外派的量掉一半）：
+	 *  在派人树原来那几片的位置，找这件职守现在办事的人（指派专人或接手机构的主事），由他经手照原来的挑法派；没人就不办 */
+	template <typename F>
+	void RunFieldDuty(const FXWWorld& World, FCivilizationHandle Civ, const TCHAR* Duty, const TCHAR* Name, F&& Body)
 	{
-		FRuleStats Stats;
-		RunDuty(Civ, Doer, TEXT("Preach"), [&]()
+		int32 Count = 1;
+		const FPersonHandle Doer = XWInstitutions::GetDutyDoer(World, Civ, Duty, &Count);
+		if (!Doer.IsSet()) { return; }
+		RunDuty(Civ, Doer, Name, [&]() { Body(Count); });
+	}
+	void FieldFoundCity(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats) { RunFieldDuty(World, Civ, TEXT("Duty.FoundCity"), TEXT("FoundCity"), [&](int32) { DispatchSettler(World, Civ, Stats); }); }
+	void FieldExplore(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats) { RunFieldDuty(World, Civ, TEXT("Duty.Explore"), TEXT("Explore"), [&](int32) { DispatchExplorers(World, Civ, Stats); }); }
+	void FieldExploreSites(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats) { RunFieldDuty(World, Civ, TEXT("Duty.Explore"), TEXT("ExploreSites"), [&](int32) { ExploreInitiative(World, Civ, Stats); }); }
+	void FieldTrial(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats) { RunFieldDuty(World, Civ, TEXT("Duty.Trial"), TEXT("Trial"), [&](int32) { DispatchTrialTeam(World, Civ, Stats); }); }
+	void FieldPreach(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats)
+	{
+		RunFieldDuty(World, Civ, TEXT("Duty.Preach"), TEXT("Preach"), [&](int32 Count)
 		{
 			for (int32 I = 0; I < FMath::Max(1, Count); ++I)
 			{
@@ -5214,31 +5227,14 @@ namespace
 			}
 		});
 	}
-	/** 探索：挖落叶之地、探索点、探路（两个入口梳理 T2：探索点和探路并进来） */
-	void ExploreDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	/** 救人：① 在外的人看见倒下的同胞自己去（个人的事），再 ② 职守「救人」从城里派 */
+	void FieldRescue(FXWWorld& World, FCivilizationHandle Civ, FRuleStats& Stats)
 	{
-		(void)Count;
-		FRuleStats Stats;
-		RunDuty(Civ, Doer, TEXT("Explore"), [&]() { DispatchExplorers(World, Civ, Stats); ExploreInitiative(World, Civ, Stats); });
+		DispatchRescuers(World, Civ, Stats);
+		RunFieldDuty(World, Civ, TEXT("Duty.Rescue"), TEXT("Rescue"), [&](int32) { DispatchRescuers(World, Civ, Stats); });
 	}
-	void FoundCityDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
-	{
-		(void)Count;
-		FRuleStats Stats;
-		RunDuty(Civ, Doer, TEXT("FoundCity"), [&]() { DispatchSettler(World, Civ, Stats); });
-	}
-	void TrialDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
-	{
-		(void)Count;
-		FRuleStats Stats;
-		RunDuty(Civ, Doer, TEXT("Trial"), [&]() { DispatchTrialTeam(World, Civ, Stats); });
-	}
-	void RescueDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
-	{
-		(void)Count;
-		FRuleStats Stats;
-		RunDuty(Civ, Doer, TEXT("Rescue"), [&]() { DispatchRescuers(World, Civ, Stats); });
-	}
+	/** 年头不办（在回合里办，见上）：登记它们只为让「有人办」、接手与诊断照常 */
+	void FieldDutyInTurn(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count) { (void)World; (void)Civ; (void)Doer; (void)Count; }
 	void GarrisonDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		(void)Doer; (void)Count;
@@ -5253,13 +5249,13 @@ namespace
 	{
 		FDutyRegistrarK4()
 		{
-			XWInstitutions::RegisterDuty(TEXT("Duty.Preach"), &PreachDuty);
-			XWInstitutions::RegisterDuty(TEXT("Duty.Explore"), &ExploreDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Preach"), &FieldDutyInTurn);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Explore"), &FieldDutyInTurn);
 			XWInstitutions::RegisterDuty(TEXT("Duty.Garrison"), &GarrisonDuty);
 			XWInstitutions::RegisterDuty(TEXT("Duty.CapitalBuild"), &CapitalBuildDuty);
-			XWInstitutions::RegisterDuty(TEXT("Duty.FoundCity"), &FoundCityDuty);
-			XWInstitutions::RegisterDuty(TEXT("Duty.Trial"), &TrialDuty);
-			XWInstitutions::RegisterDuty(TEXT("Duty.Rescue"), &RescueDuty);
+			XWInstitutions::RegisterDuty(TEXT("Duty.FoundCity"), &FieldDutyInTurn);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Trial"), &FieldDutyInTurn);
+			XWInstitutions::RegisterDuty(TEXT("Duty.Rescue"), &FieldDutyInTurn);
 		}
 	} GDutyRegistrarK4;
 
@@ -5964,7 +5960,12 @@ namespace
 					return X.Stats.Issued > Before;
 				}, Note);
 			};
-			Add(TEXT("Rescue"), &DispatchRescuers, TEXT("AITree.Dispatch.Rescue"));
+			Add(TEXT("Rescue"), &FieldRescue, TEXT("AITree.Dispatch.Rescue"));
+			Add(TEXT("FoundCity"), &FieldFoundCity, TEXT("AITree.Dispatch.FoundCity"));   // 两个入口梳理：这几片由职守的人经手（T9 修：回到原来的位置）
+			Add(TEXT("Explore"), &FieldExplore, TEXT("AITree.Dispatch.Explore"));
+			Add(TEXT("Preach"), &FieldPreach, TEXT("AITree.Dispatch.Preach"));
+			Add(TEXT("Trial"), &FieldTrial, TEXT("AITree.Dispatch.Trial"));
+			Add(TEXT("ExploreSites"), &FieldExploreSites, TEXT("AITree.Dispatch.ExploreSites"));
 			Add(TEXT("Improve"), &DispatchJobs, TEXT("AITree.Dispatch.Improve"));
 			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("AITree.Dispatch.Specialist"));
 			Add(TEXT("ReturnAppeasement"), &ReturnAppeasement, TEXT("AITree.Dispatch.ReturnAppeasement"));
@@ -6073,6 +6074,8 @@ namespace
 		else
 		{
 			XW_TICK(StaffSpecialists(World, CivHandle, Stats));   // 城里的岗位自动排（L9c 神授，用户定首都也自动；锁了岗的不动）
+			FieldFoundCity(World, CivHandle, Stats); FieldExplore(World, CivHandle, Stats); FieldPreach(World, CivHandle, Stats); FieldTrial(World, CivHandle, Stats); FieldExploreSites(World, CivHandle, Stats);   // 职守是机构的事，不等玩家（两个入口梳理 T9 修）
+			RunFieldDuty(World, CivHandle, TEXT("Duty.Rescue"), TEXT("Rescue"), [&](int32) { DispatchRescuers(World, CivHandle, Stats); });
 		}
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）

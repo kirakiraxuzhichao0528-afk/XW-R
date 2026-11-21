@@ -13,6 +13,11 @@ AITree.Dispatch.Improve,各都市から改良を建てに人を送る（d2）
 AITree.Dispatch.ReturnAppeasement,年初：手元で使わない理性の葉を首都の庫に戻す（L9c 第三ラウンド 3-2）
 AITree.Dispatch.Promote,神壇のある都市で一人選んで昇格させる（e2）
 AITree.Dispatch.Rescue,倒れた自国の人を救いに人を送る（f2。人命優先で、既定では最初）
+AITree.Dispatch.FoundCity,職務「築城」：担当者が新しい都市を築きに人を送る
+AITree.Dispatch.Explore,職務「探索」：担当者が落ち葉の地の探索に人を送る
+AITree.Dispatch.Preach,職務「布教」：担当者が他国の都市へ布教に人を送る
+AITree.Dispatch.Trial,職務「神跡挑戦」：担当者が神跡に挑む隊を送る
+AITree.Dispatch.ExploreSites,職務「探索」：担当者が探索地点へ隊を、未知の地へ人を送る
 AITree.Dispatch.SlotSkills,凡人の枠 1 に術式を装着する（e3）
 AITree.Dispatch.Specialist,都市の人を建物で働かせる / 持ち場を離れさせる（d4）
 AITree.Governor.CityAttack,城壁があり射程内に敵がいれば攻撃する（f3）

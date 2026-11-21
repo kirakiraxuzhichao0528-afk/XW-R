@@ -75,6 +75,8 @@ namespace XWInstitutions
 	XWCORE_API FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
 	/** 这一国今年这件事有没有人办：接手的机构有人，或指派了专人 */
 	XWCORE_API bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty);
+	/** 这一国这件事现在由谁办（和每年办事同一套：没被接手时是指派专人，接手了是那个机构的主事）；OutCount 给表里那一行的 Count。没人返回空（两个入口梳理 T9：派人树那几件在回合里办） */
+	XWCORE_API FPersonHandle GetDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty, int32* OutCount = nullptr);
 	/** 机构现在办事的人（登记的那套挑法：主事，空缺时品最高的官）；没登记、没人返回空（只读，C3 第 14 步教廷面板） */
 	XWCORE_API FPersonHandle GetDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
 	/** 表里这个机构每年办的事（`InstitutionDuties.csv` 那几行的 Duty，表序；Institution 填 Assignee = 没立机构时由指派专人办的几件） */
