@@ -35,9 +35,6 @@ UI.Menu.NeedCourtEnd,必要：臨世を終える
 UI.Menu.NoOwner,無主の地
 UI.Menu.OwnCiv,自国
 UI.Menu.Lord,城主 {Who}
-UI.AllGates.Step1,① 一つ目の地を選ぶ
-UI.AllGates.Step2,② 二つ目の地を選ぶ
-UI.AllGates.Step3,③ 発動を確認
 UI.AllGates.CancelHint,右クリック / Esc でキャンセル
 UI.AllGates.OffMap,地図の外
 UI.AllGates.Band,地図の端の帯の中

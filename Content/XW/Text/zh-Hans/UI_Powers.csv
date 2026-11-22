@@ -35,9 +35,6 @@ UI.Menu.NeedCourtEnd,需要：结束临世
 UI.Menu.NoOwner,无主之地
 UI.Menu.OwnCiv,本国
 UI.Menu.Lord,城主 {Who}
-UI.AllGates.Step1,① 选第一片
-UI.AllGates.Step2,② 选第二片
-UI.AllGates.Step3,③ 确认发动
 UI.AllGates.CancelHint,右键 / Esc 取消
 UI.AllGates.OffMap,出了地图
 UI.AllGates.Band,在地图边缘的带子里

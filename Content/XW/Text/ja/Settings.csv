@@ -1,7 +1,6 @@
 ﻿Key,Text
 # 设置面板（日语版 T-3 从 LOCTEXT 迁来）
 Settings.AutosaveOff,オフ
-Settings.ModeBorderless,ボーダーレスウィンドウ
 Settings.ModeFullscreen,フルスクリーン
 Settings.ModeWindowed,ウィンドウ
 Settings.PercentFmt,{Percent}%

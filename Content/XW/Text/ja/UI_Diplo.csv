@@ -2,10 +2,7 @@
 # C3 第 17 步：外交（规格-17）。键只许字母数字点下划线；值里不用半角逗号
 UI.Diplo.Title,外交
 UI.Diplo.Flavor,諸国はそれぞれ己の神を戴く。
-UI.Diplo.HeadSummary,接触済み{Known}国 · 交戦{War} · 同盟{Ally}
-UI.Diplo.TabNations,諸国 {N}
 UI.Diplo.TabWars,戦事
-UI.Diplo.TabWarsAt,戦事 · 交戦中 {N}
 UI.Diplo.Close,閉じる
 UI.Diplo.KeyTabs,ページ切替
 UI.Diplo.KeyLeft,左クリック
@@ -114,9 +111,7 @@ UI.Diplo.HasQuasi,準神 {Who}あり
 UI.Diplo.NoQuasi,準神なし
 UI.Diplo.UltimateCast,{Who}が究極権能「{Name}」を放つ
 UI.Diplo.UltimateName,究極権能
-UI.Diplo.GroupOurs,自国の交戦中 {N}件
 UI.Diplo.GroupTruce,停戦中
-UI.Diplo.GroupOthers,他国間 {N}件
 UI.Diplo.OthersNote,自国が接触済みの国同士の戦事のみ表示
 UI.Diplo.TruceUntil,{Year}まで停戦
 UI.Diplo.NoWar,戦事なし

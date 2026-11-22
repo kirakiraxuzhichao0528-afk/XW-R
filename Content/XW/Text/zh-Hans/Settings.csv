@@ -26,7 +26,6 @@ Settings.KeyWriteFailed,写不进 LLM.ini
 Settings.KeyY,地块产出图标显隐
 Settings.LanguageJa,日本語
 Settings.LanguageZh,中文
-Settings.ModeBorderless,无边框窗口
 Settings.ModeFullscreen,全屏
 Settings.ModeWindowed,窗口
 Settings.PercentFmt,{Percent}%

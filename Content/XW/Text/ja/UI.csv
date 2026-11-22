@@ -255,10 +255,6 @@ UI.Court.Enter,臨世に入る
 UI.Court.MapFirst,先に地図を見る
 UI.Court.YearN,第{N}年
 UI.Court.CourtOver,臨世終了
-UI.Court.BannerHandled,処理済みの祈願 {N} / {Total}
-UI.Court.BannerEdicts,発布した勅令 {N}
-UI.Court.BannerSummons,謁見済み {N}
-UI.Court.BannerOracle,神託 {State}
 UI.Court.BannerHandledL,処理済みの祈願
 UI.Court.BannerEdictsL,発布した勅令
 UI.Court.BannerSummonsL,謁見済み
@@ -501,7 +497,6 @@ UI.Edict.Step4,4 発布
 UI.Edict.Kinds,{N}種
 UI.Edict.Count,{N}件
 UI.Edict.NeedInst,必要：{Inst}の設立
-UI.Edict.PartNeed,{Kind} 必要：{Inst}の設立
 UI.Edict.Cooldown,クールダウン中 残り{N}年
 UI.Edict.FieldGate,部門 · 種類
 UI.Edict.FieldTarget,目標
@@ -593,7 +588,6 @@ UI.YearReport.TabUrgent,緊急事項
 UI.YearReport.TabOrders,勅令の進捗
 UI.YearReport.TabNews,世界の大事
 UI.YearReport.TabInform,一般の上奏
-UI.YearReport.TabCount,{Name} {N}
 UI.YearReport.GoRack,祈願欄 ›
 UI.YearReport.GoMap,地図 ›
 UI.YearReport.GoErrand,任務 ›

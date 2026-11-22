@@ -7,7 +7,6 @@ UI.Regime.Flavor.Factions,王座と封地の下には、それぞれ暗流があ
 UI.Regime.TabInstitutions,機関と神官
 UI.Regime.TabPolicies,国策
 UI.Regime.TabFactions,派閥と領主
-UI.Regime.TabLabel,{Name}　{Sum}
 UI.Regime.TabInstSum,設立済み {Founded} · 空席 {Vacant}
 UI.Regime.TabFacSum,{N}党 · 領主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
@@ -35,7 +34,6 @@ UI.Regime.NextYearWhat,星は灯った、来年の年初に設立される。
 UI.Regime.NotUnlocked,未解放
 UI.Regime.Locked,未解放
 UI.Regime.NeedStar,必要：「{Star}」を灯す
-UI.Regime.LadderLegend,点灯：設立済み · 消灯：統合済み · 金：来年設立 · 灰：未解放
 UI.Regime.InstHeadTier,第{N}階 · 未設立
 UI.Regime.InstHeadFounded,第{N}階 · 第{Year}年設立 · 所在都市 {City}
 UI.Regime.InstCases,評議会での担当：{Kinds}

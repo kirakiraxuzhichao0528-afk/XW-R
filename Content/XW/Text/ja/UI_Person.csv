@@ -177,12 +177,8 @@ UI.Person.LifeLost,寿命が{N}歳縮んだ
 UI.Person.LifeNotLost,寿命の損失なし
 UI.Person.DeadTalent,{Rank}。すでに故人のため、調べられるのは人の心のページにある生前の事柄だけです。
 UI.Person.Powers,神性と権能
-UI.Person.Treasury,神性（国庫）{N} · 今年 {Y}
 UI.Person.TreasuryShort,国庫の神性{N}
-UI.Person.PowerReady,使用可
 UI.Person.PowerLocked,未解放
-UI.Person.PowerNeed.AllGates,必要：禁制の解除
-UI.Person.SealedProtag,術式は封印中 · 解くには準神二柱が必要
 UI.Person.Displeasure,ヨグの不興
 UI.Person.Displeasure0,平静
 UI.Person.Displeasure1,やや苛立ち

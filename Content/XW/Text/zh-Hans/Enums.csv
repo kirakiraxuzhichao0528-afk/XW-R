@@ -79,30 +79,6 @@ Enum.EBarrierLiftReason.Time,到了时候
 Enum.EBarrierLiftReason.YogMadness,犹格失智
 Enum.EBarrierLiftReason.None,还立着
 
-Enum.EBattleEvent.ActiveSkillFired,主动术式发动后
-Enum.EBattleEvent.ActiveSkillRolled,主动术式判定
-Enum.EBattleEvent.ActorTurnBegin,行动开始
-Enum.EBattleEvent.ActorTurnEnd,行动结束
-Enum.EBattleEvent.AfterDamage,伤害之后
-Enum.EBattleEvent.AttackDeclared,宣告攻击
-Enum.EBattleEvent.BasicAttackCompleted,普攻完成
-Enum.EBattleEvent.BattleEnd,战斗结束
-Enum.EBattleEvent.BeforeDamage,伤害落下前
-Enum.EBattleEvent.DamageApplied,伤害已落下
-Enum.EBattleEvent.Default,未知节点
-Enum.EBattleEvent.PrepareRound,准备回合
-Enum.EBattleEvent.PursuitAttempted,试图发动追击
-Enum.EBattleEvent.PursuitFired,追击术式发动后
-Enum.EBattleEvent.BeforeDealDamage,造成伤害之前
-Enum.EBattleEvent.ControlAboutToApply,被挂控制之前
-Enum.EBattleEvent.StatusApplied,状态挂上之后
-Enum.EBattleEvent.AttributeLowered,被施加属性下降后
-Enum.EBattleEvent.RoundBegin,回合开始
-Enum.EBattleEvent.RoundEnd,回合结束
-Enum.EBattleEvent.Setup,布阵
-Enum.EBattleEvent.StatusConsumed,状态被消耗
-Enum.EBattleEvent.TargetSelected,目标已选定
-Enum.EBattleEvent.UnitBecameWounded,有人濒死
 
 
 Enum.EBreakthroughResult.AtMaxRank,已经到顶了
@@ -270,15 +246,6 @@ Enum.ECraftCheck.WrongAppeasementKind,理性之叶的首项属性与装备的属
 
 
 
-Enum.EDamageFilter.ActiveSkill,主动术式
-Enum.EDamageFilter.All,全部
-Enum.EDamageFilter.BasicAttack,普攻
-Enum.EDamageFilter.Counter,反击
-Enum.EDamageFilter.DamageOverTime,持续伤害
-Enum.EDamageFilter.Default,未知
-Enum.EDamageFilter.Physical,攻击
-Enum.EDamageFilter.PursuitSkill,追击术式
-Enum.EDamageFilter.Strategy,策略
 
 Enum.EDealItemKind.Blueprint,图纸
 Enum.EDealItemKind.City,城市
@@ -435,41 +402,8 @@ Enum.ELandmarkClass.Default,未知
 Enum.ELandmarkClass.Revelation,启示
 Enum.ELandmarkClass.Sanctuary,庇护
 
-Enum.ELandmarkEffect.AdjacentDistrictProduction,相邻区域建造加速
-Enum.ELandmarkEffect.DefenseMinus2,防御减二
-Enum.ELandmarkEffect.DefensePlus15,在此防御 +15
-Enum.ELandmarkEffect.DefensePlus3,防御加三
-Enum.ELandmarkEffect.DoubleAdjacentTerrain,相邻地形翻倍
-Enum.ELandmarkEffect.FreshWater,淡水
-Enum.ELandmarkEffect.FullHealAdjacent,相邻休整满血
-Enum.ELandmarkEffect.HealAnywhereOnVisit,到过就能回复
-Enum.ELandmarkEffect.MovePlusOne,移动加一
-Enum.ELandmarkEffect.NoFreshWater,不给淡水
-Enum.ELandmarkEffect.NoImprovements,不能放改良
-Enum.ELandmarkEffect.SweepAway,卷走
 
-Enum.ELandmarkReward.OneS,一条 S 级构筑术式
-Enum.ELandmarkReward.TwoA,两条 A 级构筑术式
 
-Enum.ELandmarkSite.AnyLand,陆地
-Enum.ELandmarkSite.Coast,近海
-Enum.ELandmarkSite.CoastalLand,挨海的陆地
-Enum.ELandmarkSite.Desert,沙漠
-Enum.ELandmarkSite.Flat,平地
-Enum.ELandmarkSite.FlatDesert,平地沙漠
-Enum.ELandmarkSite.FlatDesertOrPlains,平地沙漠或平原
-Enum.ELandmarkSite.FlatGrassland,平地草原
-Enum.ELandmarkSite.Hills,丘陵
-Enum.ELandmarkSite.Lake,湖
-Enum.ELandmarkSite.Mountains,山脉
-Enum.ELandmarkSite.NearForest,挨森林的陆地
-Enum.ELandmarkSite.NearMountain,挨山脉的陆地
-Enum.ELandmarkSite.Ocean,大洋
-Enum.ELandmarkSite.PlainsOrGrassland,平原或草原
-Enum.ELandmarkSite.Rainforest,雨林
-Enum.ELandmarkSite.Volcano,火山
-Enum.ELandmarkSite.Fallen,坠落（建图不放）
-Enum.ELandmarkSite.WaterfrontLand,挨水的陆地
 
 
 Enum.ELiberateResult.Default,未知原因
@@ -486,29 +420,6 @@ Enum.EMonsterHabitat.Hills,丘陵
 Enum.EMonsterHabitat.Plains,原野
 Enum.EMonsterHabitat.Woods,林沼
 
-Enum.EOpTarget.Adjacent,相邻
-Enum.EOpTarget.AllyGroup,我军群体
-Enum.EOpTarget.AllySingle,我军单体
-Enum.EOpTarget.AnyOther,任意一人
-Enum.EOpTarget.AttackTarget,攻击目标
-Enum.EOpTarget.BeyondAttackRange,攻击距离外的敌人
-Enum.EOpTarget.HighestTroops,神性最高的敌人
-Enum.EOpTarget.LowestTroopsRatio,神性比例最低的友方
-Enum.EOpTarget.NearestEnemy,最近的敌人
-Enum.EOpTarget.AllyHighestAttribute,某项属性最高的友方
-Enum.EOpTarget.LowestAttribute,某项属性最低的敌人
-Enum.EOpTarget.Default,未知目标
-Enum.EOpTarget.EnemyBack,敌方后军
-Enum.EOpTarget.EnemyFront,敌方前军
-Enum.EOpTarget.EnemyGroup,敌军群体
-Enum.EOpTarget.EnemyMiddle,敌方中军
-Enum.EOpTarget.EnemySingle,敌军单体
-Enum.EOpTarget.FarthestEnemy,最远的敌人
-Enum.EOpTarget.HighestAttribute,属性最高者
-Enum.EOpTarget.LowestTroops,兵力最低者
-Enum.EOpTarget.Self,自己
-Enum.EOpTarget.TriggerSource,伤害来源
-Enum.EOpTarget.TriggerTarget,被伤害者
 
 Enum.EOpinionSource.AtWar,正在交战
 Enum.EOpinionSource.BrokeDeal,对我违约
@@ -612,16 +523,7 @@ Enum.ERazeResult.Ok,可以
 
 
 
-Enum.ERollShape.Normal,正态
-Enum.ERollShape.PowerLow,偏低
-Enum.ERollShape.Uniform,均匀
 
-Enum.EScalingAttribute.Agility,敏捷
-Enum.EScalingAttribute.Default,未知
-Enum.EScalingAttribute.Endurance,耐力
-Enum.EScalingAttribute.Intelligence,智力
-Enum.EScalingAttribute.None,无
-Enum.EScalingAttribute.Strength,力量
 
 Enum.ESequenceRank.Angel,天使
 Enum.ESequenceRank.Believer,信徒
@@ -976,9 +878,6 @@ Enum.EDistrictPlacementResult.CapitalOnly,只能建在首都
 Enum.EDistrictPlacementResult.FiefSeatOnly,只能建在封地主城
 Enum.EGearClass.Melee,近战
 Enum.EGearClass.Ranged,远射
-Enum.EDamageFilter.Bleed,流血
-Enum.EDamageFilter.Burn,燃烧
-Enum.EBattleEvent.Evaded,规避之后
 Enum.ECommandVerb.HandleCase,处理案
 Enum.ECommandVerb.SwapOracle,换神谕牌
 Enum.ECommandVerb.YogLook,看这个人

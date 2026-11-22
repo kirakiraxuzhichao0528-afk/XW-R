@@ -2,7 +2,6 @@
 # C3 第 16 步：编年史（规格-16）。键只许字母数字点下划线；值里不用半角逗号
 UI.Chronicle.Title,年代記
 UI.Chronicle.Flavor,記されたものは、虚無に呑まれない。
-UI.Chronicle.FilterTitle,絞り込み · {Name}
 UI.Chronicle.FilterAll,全て
 UI.Chronicle.FilterWar,戦事
 UI.Chronicle.FilterStory,物語

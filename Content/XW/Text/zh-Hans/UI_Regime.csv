@@ -7,7 +7,6 @@ UI.Regime.Flavor.Factions,王座与封地之下，各有暗流。
 UI.Regime.TabInstitutions,机构与神官
 UI.Regime.TabPolicies,国策
 UI.Regime.TabFactions,朋党与领主
-UI.Regime.TabLabel,{Name}　{Sum}
 UI.Regime.TabInstSum,已设立 {Founded} · 空缺 {Vacant}
 UI.Regime.TabFacSum,{N} 党 · 领主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
@@ -35,7 +34,6 @@ UI.Regime.NextYearWhat,星已点亮，明年年头设立。
 UI.Regime.NotUnlocked,未解锁
 UI.Regime.Locked,未解锁
 UI.Regime.NeedStar,需要：点亮「{Star}」
-UI.Regime.LadderLegend,亮：已设立 · 暗：已并入 · 金：明年设立 · 灰：未解锁
 UI.Regime.InstHeadTier,第 {N} 阶 · 未设立
 UI.Regime.InstHeadFounded,第 {N} 阶 · 第 {Year} 年设立 · 所在城市 {City}
 UI.Regime.InstCases,议事会里负责：{Kinds}

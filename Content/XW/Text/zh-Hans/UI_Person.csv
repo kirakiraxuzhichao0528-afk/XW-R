@@ -177,12 +177,8 @@ UI.Person.LifeLost,折寿 {N} 岁
 UI.Person.LifeNotLost,未折寿
 UI.Person.DeadTalent,{Rank}。人已不在，能查的只剩人心页里的生前事。
 UI.Person.Powers,神性与权能
-UI.Person.Treasury,神性（国库）{N} · 今年 {Y}
 UI.Person.TreasuryShort,国库神性 {N}
-UI.Person.PowerReady,可用
 UI.Person.PowerLocked,未开
-UI.Person.PowerNeed.AllGates,需要：禁制解开
-UI.Person.SealedProtag,术式被封 · 需两位准神解封
 UI.Person.Displeasure,犹格的不满
 UI.Person.Displeasure0,平静
 UI.Person.Displeasure1,微有不耐

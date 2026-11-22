@@ -6,8 +6,6 @@ UI.Market.OnSale,自国の出品
 UI.Market.Pieces,{N}点
 UI.Market.NextAuction,次回の競売会
 UI.Market.YearHead,第{N}年の年初
-UI.Market.TabGoods,品目 {N}点
-UI.Market.TabAuction,競売会 出品{N}
 UI.Market.Close,閉じる
 UI.Market.Nobody,なし
 UI.Market.Empty,なし

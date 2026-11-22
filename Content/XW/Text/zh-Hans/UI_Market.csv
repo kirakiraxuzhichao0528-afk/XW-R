@@ -6,8 +6,6 @@ UI.Market.OnSale,本国在售
 UI.Market.Pieces,{N} 件
 UI.Market.NextAuction,下一场拍卖会
 UI.Market.YearHead,第 {N} 年年头
-UI.Market.TabGoods,货单 {N} 件
-UI.Market.TabAuction,拍卖会 拍品 {N}
 UI.Market.Close,关闭
 UI.Market.Nobody,无
 UI.Market.Empty,无
