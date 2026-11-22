@@ -168,20 +168,6 @@ bool IsKind(FImprovementId Id, FName Kind)
 	return Id.IsValid() && IsKind(Find(Id), Kind);
 }
 
-FName FindImprovementForResource(FName ResourceName)
-{
-	// ⚠️ 按表的顺序取第一个能配的 —— 确定性，不按哈希。
-	//    ⭐ 一种资源配一种通用改良，所以先遇到的就是答案（神的特色不算，3d-7）。
-	for (const FImprovementDef& Def : GetAll())
-	{
-		if (Def.Improves(ResourceName))
-		{
-			return Def.Id;
-		}
-	}
-	return NAME_None;
-}
-
 } // namespace XWImprovements
 
 

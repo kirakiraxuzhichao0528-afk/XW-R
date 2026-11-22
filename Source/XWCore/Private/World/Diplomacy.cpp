@@ -1816,13 +1816,6 @@ namespace
 		return Count;
 	}
 
-	float SumSide(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizationHandle Other, const TArray<FDealItem>& Items, bool bReceives)
-	{
-		float Sum = 0.0f;
-		for (const FDealItem& D : Items) { Sum += ValueDealItem(World, Evaluator, Other, D, bReceives); }
-		return Sum;
-	}
-
 	/** 往清单里加一项：资源同种的合并份数 */
 	void AddItem(TArray<FDealItem>& Items, const FDealItem& Add)
 	{

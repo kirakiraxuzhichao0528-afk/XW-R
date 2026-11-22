@@ -163,10 +163,4 @@ namespace XWImprovements
 	/** 这种改良是不是这一种：Id 相同，或它是替换这一种的神的特色（3d-7；相邻加成、信条、神迹按这个认） */
 	XWCORE_API bool IsKind(const FImprovementDef* Def, FName Kind);
 	XWCORE_API bool IsKind(FImprovementId Id, FName Kind);
-
-	/**
-	 * ⭐ 这块地上的资源，该由哪种改良来配。
-	 * @return 找不到时返回无效 id（这资源没有对应的改良）
-	 */
-	XWCORE_API FName FindImprovementForResource(FName ResourceName);
 }
