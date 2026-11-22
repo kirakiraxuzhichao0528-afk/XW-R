@@ -108,13 +108,16 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 	}
 	{
 		FAlertLine& L = Line(Out, TEXT("Volcano"), true);
+		TArray<int32> Volcanoes;
+		World.Disasters.ActiveVolcanoes.GetKeys(Volcanoes);
+		Volcanoes.Sort();   // 按格号挑第一座（CS-10-01）
 		for (FCityHandle CH : Cities)
 		{
 			const FCity* City = World.GetCities().Find(CH);
 			if (!City || XWModifiers::Get(World, FModifierTarget::OfCity(CH), TEXT("VolcanoWarningTurns")).Best <= 0.0f) { continue; }
-			for (const TPair<int32, int32>& V : World.Disasters.ActiveVolcanoes)
+			for (const int32 Volcano : Volcanoes)
 			{
-				if (World.GetGrid().GetDistance(City->CenterTile, V.Key) <= 3) { FAlertItem I; I.City = CH; I.Tile = V.Key; L.Items.Add(I); break; }
+				if (World.GetGrid().GetDistance(City->CenterTile, Volcano) <= 3) { FAlertItem I; I.City = CH; I.Tile = Volcano; L.Items.Add(I); break; }
 			}
 		}
 		Drop(Out);

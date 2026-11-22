@@ -74,17 +74,20 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 	// 急报：火山瞭望塔的「先知道」（B8b 的 VolcanoWarningTurns；附近有活跃的火山）
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);
+	TArray<int32> Volcanoes;
+	World.Disasters.ActiveVolcanoes.GetKeys(Volcanoes);
+	Volcanoes.Sort();   // 按格号挑第一座（CS-10-01）
 	for (FCityHandle CH : Cities)
 	{
 		const FCity* City = World.GetCities().Find(CH);
 		if (!City || XWModifiers::Get(World, FModifierTarget::OfCity(CH), TEXT("VolcanoWarningTurns")).Best <= 0.0f) { continue; }
-		for (const TPair<int32, int32>& V : World.Disasters.ActiveVolcanoes)
+		for (const int32 Volcano : Volcanoes)
 		{
-			if (World.GetGrid().GetDistance(City->CenterTile, V.Key) <= 3)
+			if (World.GetGrid().GetDistance(City->CenterTile, Volcano) <= 3)
 			{
 				FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
 				L.Icon = TEXT("Volcano");
-				L.Tile = V.Key;
+				L.Tile = Volcano;
 				L.bUrgent = true;
 				break;
 			}

@@ -580,12 +580,15 @@ namespace XWYogAbilities
 		{
 			if (E.Agent == Person && E.bSecret && E.Yield == EYieldType::Gold && E.Year >= Year - 1 && E.Amount > 0.0f) { Skims.FindOrAdd(E.From) += E.Amount; }
 		}
-		for (const TPair<FHolder, float>& S : Skims)
+		TArray<FHolder> SkimFrom;
+		Skims.GetKeys(SkimFrom);
+		SkimFrom.Sort();   // 按句柄排（CS-10-01）
+		for (const FHolder& From : SkimFrom)
 		{
 			FInnerSecret& X = Out.AddDefaulted_GetRef();
 			X.Kind = TEXT("Skim");
-			X.City = S.Key.AsCity();
-			X.Amount = S.Value;
+			X.City = From.AsCity();
+			X.Amount = Skims[From];
 			X.bDanger = true;
 		}
 
