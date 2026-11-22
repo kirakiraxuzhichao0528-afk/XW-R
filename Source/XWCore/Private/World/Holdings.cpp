@@ -278,9 +278,12 @@ float GetYearFlow(const FXWWorld& World, FHolder Holder, EYieldType Yield, int32
 		if (S.Year != Year || S.Yield != Yield || !(S.Holder == Holder)) { continue; }
 		By.FindOrAdd(S.Reason) += S.In - S.Out;
 	}
+	TArray<FName> Reasons;   // 按名字排再累加（CS-10-01：浮点累加的先后固定）
+	By.GetKeys(Reasons);
+	Reasons.Sort(FNameLexicalLess());
 	float Net = 0.0f;
-	for (const TPair<FName, float>& P : By) { if (FMath::Abs(P.Value) > KINDA_SMALL_NUMBER) { OutByReason.Add(P); Net += P.Value; } }
-	OutByReason.Sort([](const TPair<FName, float>& A, const TPair<FName, float>& B) { return FMath::Abs(A.Value) > FMath::Abs(B.Value); });
+	for (FName R : Reasons) { const float V = By[R]; if (FMath::Abs(V) > KINDA_SMALL_NUMBER) { OutByReason.Emplace(R, V); Net += V; } }
+	OutByReason.StableSort([](const TPair<FName, float>& A, const TPair<FName, float>& B) { return FMath::Abs(A.Value) > FMath::Abs(B.Value); });   // 同额按名字（上面已排）
 	return Net;
 }
 

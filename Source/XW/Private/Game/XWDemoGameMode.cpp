@@ -46,6 +46,14 @@ namespace
 {
 	TAutoConsoleVariable<int32> CVarGameAutopilot(TEXT("xw.game.autopilot"), 0,
 		TEXT("C3 10b: 1 = old autopilot (the stand-in runs the court and sudden cases; no year report, no court entry); 0 = the player plays (default)"));
+
+	/** 存档摘要里的年份、在不在临世里（只给存档列表看）：存档不回头调御前日，由游戏流程这里登记（代码规范落地 B6） */
+	void FillSaveWorldInfo(const FXWWorld& World, FXWSaveSummary& Out)
+	{
+		Out.Year = XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).Year;
+		Out.bInCourt = XWCourtDay::IsInCourt(World);
+	}
+	FXWSaveWorldInfoRegistrar GSaveWorldInfo(&FillSaveWorldInfo);
 }
 
 AXWDemoGameMode::AXWDemoGameMode()

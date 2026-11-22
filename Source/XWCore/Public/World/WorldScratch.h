@@ -4,7 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "World/AuthorityScratch.h"
+#include "World/BattleLogScratch.h"
 #include "World/DevModifierScratch.h"
+#include "World/ItemsScratch.h"
 #include "World/RulesScratch.h"
 
 /**
@@ -20,6 +22,8 @@
 struct FWorldScratch
 {
 	FAuthorityScratch Authority;
+	FBattleLogScratch BattleLog;
 	FDevModifierScratch DevModifiers;   // XW.Mod.Add 的调试修改器（开发命令）
+	FItemsScratch Items;
 	FRulesScratch Rules;
 };

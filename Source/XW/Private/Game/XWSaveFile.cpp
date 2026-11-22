@@ -3,7 +3,6 @@
 #include "Game/XWSaveFile.h"
 
 #include "World/Era.h"
-#include "World/CourtDay.h"
 
 #include "Dom/JsonObject.h"
 #include "GeneralProjectSettings.h"
@@ -25,6 +24,7 @@ namespace
 {
 	struct FSaveSectionHooks { FXWSaveSectionRegistrar::FWrite Write; FXWSaveSectionRegistrar::FRead Read; };
 	TArray<FSaveSectionHooks>& SaveSections() { static TArray<FSaveSectionHooks> List; return List; }
+	TArray<FXWSaveWorldInfoRegistrar::FFill>& WorldInfoFills() { static TArray<FXWSaveWorldInfoRegistrar::FFill> List; return List; }
 
 	int32 CountCivilizations(const FXWWorld& World)
 	{
@@ -41,10 +41,12 @@ namespace
 		{
 			Root->SetStringField(TEXT("Name"), Name.Left(XWSaveFile::MaxNameLength));
 		}
+		FXWSaveSummary WorldInfo;   // 年份、在不在临世里：上层登记的填法填（C3 第 23 步：只给存档列表看）
+		for (const FXWSaveWorldInfoRegistrar::FFill Fill : WorldInfoFills()) { Fill(World, WorldInfo); }
 		Root->SetNumberField(TEXT("Turn"), World.GetCurrentTurn());
-		Root->SetNumberField(TEXT("Year"), XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).Year);   // C3 第 23 步：只给存档列表看
+		Root->SetNumberField(TEXT("Year"), WorldInfo.Year);
 		Root->SetStringField(TEXT("Era"), GetEraId(XWEra::GetEra(World)));
-		Root->SetBoolField(TEXT("InCourt"), XWCourtDay::IsInCourt(World));
+		Root->SetBoolField(TEXT("InCourt"), WorldInfo.bInCourt);
 		Root->SetNumberField(TEXT("Civilizations"), CountCivilizations(World));
 		Root->SetStringField(TEXT("SavedAt"), FDateTime::Now().ToIso8601());
 
@@ -186,6 +188,11 @@ namespace
 FXWSaveSectionRegistrar::FXWSaveSectionRegistrar(FWrite Write, FRead Read)
 {
 	SaveSections().Add({ Write, Read });
+}
+
+FXWSaveWorldInfoRegistrar::FXWSaveWorldInfoRegistrar(FFill Fill)
+{
+	WorldInfoFills().Add(Fill);
 }
 
 FString XWSaveFile::GetSaveDirectory()

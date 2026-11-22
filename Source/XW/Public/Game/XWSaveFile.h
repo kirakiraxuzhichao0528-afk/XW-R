@@ -96,6 +96,16 @@ struct XW_API FXWSaveSectionRegistrar
 	FXWSaveSectionRegistrar(FWrite Write, FRead Read);
 };
 
+/**
+ * 摘要里要从世界读、但读法归上层系统的几项（年份 `Year`、在不在临世里 `bInCourt`）：由上层（游戏流程）在自己的 cpp 里登记一个填法，
+ * 存档不回头调御前日（代码规范落地 B6）。存的时候按登记先后调，填进一份空摘要再写进 JSON；没人登记时写默认值（0 / false）
+ */
+struct XW_API FXWSaveWorldInfoRegistrar
+{
+	using FFill = void (*)(const FXWWorld& World, FXWSaveSummary& Out);
+	explicit FXWSaveWorldInfoRegistrar(FFill Fill);
+};
+
 namespace XWSaveFile
 {
 	inline constexpr uint32 Magic = 0x56535758;   // 'XWSV'（小端写入）

@@ -141,3 +141,44 @@
 | `Game/XWDevCommandsUI.cpp:445` | 地图上各区域计数 `Counts`（`TMap<FString, int32>`）打印 | 安全：同上，只是开发命令输出 | 不改 |
 | `Game/XWDevCommandsUI.cpp:723` | 奏章代办 `World.Memorials.Delegates`（`TMap`）打印 | 安全：同上 | 不改 |
 | `World/Network.cpp:465`、`:542`、`:686`，`World/Romance.cpp:388`，`World/Tastes.cpp:133`、`:464`，`World/Bonds.cpp:1259`、`:1265`，`World/Loyalty.cpp:346`，`Game/XWDevCommandsCity.cpp:98` | `GetKeys` 取键再遍历（关系账、追求者、口味、物资、诊断与开发命令） | 有序，已排：取键后紧接着排序 | 不改 |
+
+## 系统梳理 5（NATIONS、WORLD、META、基础设施；2026-11-23，B1 拆分后的行号）
+
+找法同上：全 Source 里声明成 `TMap` / `TSet` 的名字，在自己名下的 XWCore 文件（归属表里的，加上 B1 从 `XWWorld.cpp` 拆出的 `XWWorldCities` / `XWWorldGenesis` / `XWWorldTreasury` / `XWWorldTurn`、`WorldMovement` / `WorldVision` / `WorldAppearance`、`Core/XWLog`）里找范围 for、`CreateIterator`、`GetKeys`、`GenerateKeyArray`、`.Array()`；名字同时也是 `TArray` 的逐个往回查声明（`C->People`、`Story.Roles`、`World.Holdings.Entries`、`E.Tags`、`GetPeopleAt` 等都是数组，不算；`TArray<TPair<…>>` 也不算）。`XWWorldSave.cpp` 里没有 map 遍历（另有提交在途，没动）。渲染、界面（XW 模块）不在规则代码范围；XW 里本线名下会写存档、日志的几个文件（`XWSaveFile`、`XWNewGameConfigIO`、`XWSessionSubsystem`、`XWDemoGameMode`、`XWGameLog`）没有 map 遍历。共 35 处：不改 32（安全、已排、读表只增插入序确定），已改 2（只给界面），转 C5 1。
+
+| 文件:行 | 遍历什么 | 安全/有序 | 做法 |
+| --- | --- | --- | --- |
+| `Core/XWDiag.cpp:60` | 计时表 `Times()`，收集后按耗时排 | 有序·已排（`[XW.Perf]` 本来就是墙钟） | 不改 |
+| `Core/XWDiag.cpp:69` | 调用方表 `Callers()`：每个被调的写一行 `[XW.Perf] callers of` | 有序（写日志）；每次打印后清空、期间只增，插入序确定；这一行只在性能取样里 | 不改 |
+| `Core/XWDiag.cpp:72` | 同上一个被调的各调用方，收集后按次数排 | 有序·已排 | 不改 |
+| `Core/XWParams.cpp:1603` | 沙盘盖数 `Overrides`（参数名 → 值）：按键改读进来的那一份，对不上的写报错 | 安全（按键各写各的）；报错先后随传入的顺序 | 不改 |
+| `Core/XWParams.cpp:1619` | 读参数表时的 `Rows`（参数名 → 行号）：代码里没有的参数写报错 | 有序（写报错）；读表只增，插入序 = 表里的行序 | 不改 |
+| `Core/XWText.cpp:117` | 文字表 `Tables()`（语言 → 键 → 文字）：别的语言多出的键、占位符对不上的写报错 | 有序（写报错）；读表只增，插入序确定 | 不改 |
+| `Core/XWText.cpp:178` | 同上：有没有哪种语言的这个键是这句话 | 安全（存在判断） | 不改 |
+| `Core/XWText.cpp:213` | 中文表的键：别的语言缺的收集后 `OutKeys.Sort()` | 有序·已排 | 不改 |
+| `Story/StoryEngine.cpp:444` | 选中剧情的角色表 `Binding.Roles`：角色都还在才演 | 安全（全部为真才算） | 不改 |
+| `Story/StoryTable.cpp:802` | JSON 条件对象的键（先判断只有一项） | 安全（只有一项） | 不改 |
+| `Story/StoryTable.cpp:1454` | 剧情覆盖层 JSON 的 `Stories`：按剧情 Id 收进覆盖表，重复的写报错 | 安全（按键各写各的）；报错先后随 JSON 原文 | 不改 |
+| `Story/StoryTable.cpp:1487` | 同上 `Speakers`，按说话人收 | 安全（按键各写各的） | 不改 |
+| `Story/StoryTable.cpp:1501` | 覆盖表 `O.Stories`：按 Id 盖到剧情表上，没有的写报错 | 安全（按键各写各的）；插入序 = JSON 原文 | 不改 |
+| `Story/StoryTable.cpp:1524` | 覆盖表 `O.Speakers`：同上 | 安全（同上） | 不改 |
+| `Vision/CivilizationKnowledge.cpp:158` | 局部 `TSet VisibleTiles`：每格标可见、照抄真相、记最后见到的人 | 安全（按格各写各的）；批量作用域里格变化的广播先后随集合，但 `OnTileChanged` 没人订阅 | 不改 |
+| `World/BuildingModifiers.cpp:91` | 国级效果名 `CivEntryEffects()`：问的是不是其中之一 | 安全（存在判断） | 不改 |
+| `World/Captives.cpp:558` | `Captives.Disposed` 迭代器：过期的删 | 安全（按条件删） | 不改 |
+| `World/Captives.cpp:561` | `Captives.Entrants.GetKeys` 后 `Fresh.Sort()` | 有序·已排 | 不改 |
+| `World/Disasters.cpp:110` | 城的 `WorkAssignments`：数有人耕、合条件的格 | 安全（整数计数） | 不改 |
+| `World/Disasters.cpp:126` | 同上：数有人耕、有矿场的格 | 安全（整数计数） | 不改 |
+| `World/Disasters.cpp:667` | `Disasters.Cities` 迭代器：到期的灾害结束、没了的城删 | 安全（按键各写各的、按条件删） | 不改 |
+| `World/Holdings.cpp:122` | `Holdings.Balances`：要并进首都的，收集后排序 | 有序·已排 | 不改 |
+| `World/Holdings.cpp:254` | 局部 `In` / `Out`（理由 → 数）`GetKeys` 后按名字排 | 有序·已排 | 不改 |
+| `World/Holdings.cpp:282` | 局部 `By`（理由 → 一年的净流）：`Net` 浮点累加、按额排时同额先后 | 有序（浮点累加、同分取先）；`GetYearFlow` 只有界面读（HUD、年报、人物页） | 已改：先取键按名字排再累加，按额排改稳定排序（同额按名字）；不动规则 |
+| `World/Holdings.cpp:299` | `Holdings.Balances.GetKeys` 后排序（守恒审计） | 有序·已排 | 不改 |
+| `World/Morale.cpp:450`、`:454`、`:455`、`:456` | `Morale.Breaks` / `Checked` / `Inspired` / `Focus` 迭代器：过期、不在交战的删 | 安全（按条件删） | 不改 |
+| `World/Morale.cpp:458` | `Morale.BattleTerror.GetKeys` 后 `Keys.Sort()` | 有序·已排 | 不改 |
+| `World/Spatial.cpp:243` | 局部 `Steps`（格 → 步数），随后 `SortHits`（步数、格号全序） | 有序·已排 | 不改 |
+| `World/WorldMap.cpp:283` | `ConstructedWonders`：找这座神迹在哪一格 | 安全（唯一匹配：同一座神迹只能建一次） | 不改 |
+| `World/WorldMap.cpp:322` | 存档：`ConstructedWonders.GetKeys` 后排序 | 有序·已排 | 不改 |
+| `World/XWWorldCities.cpp:150` | 城的 `WorkAssignments`：有人耕的格从加成拿的格产出，浮点累加进城的总产出 | 有序（浮点累加；`WorkAssignments` 进存档，读档后内存里的先后可能变） | 转 C5（规范表里记的 `World/XWWorld.cpp:1839` 就是这一处）：排键会动城产出的浮点末位；注释「名单序，确定性」到时一起改 |
+| `World/XWWorldCities.cpp:286` | 同上，`XWCityYields::Explain` 的「格加成」一行 | 有序（浮点累加）；只有城市页读 | 已改：先取键按人排再累加；不动规则 |
+
+转 C5 的 1 处：`XWWorldCities.cpp:150`。已改 2 处：`Holdings.cpp:282`、`XWWorldCities.cpp:286`（都只给界面）。

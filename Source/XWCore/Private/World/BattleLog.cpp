@@ -14,7 +14,7 @@
 #include "World/XWWorld.h"
 #include "World/CombatStats.h"
 
-namespace
+namespace XWBattleLog
 {
 	struct FLog
 	{
@@ -25,11 +25,21 @@ namespace
 		/** 这一年里人在哪一场（记录序号） */
 		TMap<FPersonHandle, int32> Where;
 	};
+}
 
-	/** 只在内存：按世界分开（测试会开好几个世界） */
-	TMap<const FXWWorld*, FLog>& Logs() { static TMap<const FXWWorld*, FLog> V; return V; }
+namespace
+{
+	using XWBattleLog::FLog;
 
-	FLog& LogOf(const FXWWorld& World) { return Logs().FindOrAdd(&World); }
+	/** 只在内存：放在世界临时块（测试一个进程开很多个世界，换世界就是新的一份；读档清空） */
+	FLog& LogOf(const FXWWorld& World)
+	{
+		TSharedPtr<FLog>& Log = World.Scratch.BattleLog.Log;
+		if (!Log.IsValid()) { Log = MakeShared<FLog>(); }
+		return *Log;
+	}
+
+	FLog* FindLog(const FXWWorld& World) { return World.Scratch.BattleLog.Log.Get(); }
 
 	/** 换年：只留这一年与上一年；回合倒退了（读档、换局）就整个清掉 */
 	void Roll(FLog& L, int32 Turn)
@@ -166,7 +176,7 @@ namespace
 		case EWorldEventKind::Captured:       Kind = EBattleActKind::Captured; break;
 		default: return;
 		}
-		FLog* L = Logs().Find(&World);
+		FLog* L = FindLog(World);
 		if (!L || L->Turn != World.GetCurrentTurn()) { return; }
 		const int32* At = L->Where.Find(E.Person);
 		if (!At) { At = L->Where.Find(E.Other); }

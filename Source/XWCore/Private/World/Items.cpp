@@ -210,13 +210,12 @@ void GetContainedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle
 
 void GetStoredIn(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
-	// 按摆放版本缓存（2.0 落地 B10 性能）：版本或世界一变就整份作废，结果和现扫一样
-	struct FStoredCache { const FXWWorld* World = nullptr; uint32 Version = 0; TMap<FCityHandle, TArray<FItemHandle>> ByCity; };
-	static FStoredCache Cache;
-	if (Cache.World != &World || Cache.Version != PlacementVersion()) { Cache.World = &World; Cache.Version = PlacementVersion(); Cache.ByCity.Reset(); }
-	if (const TArray<FItemHandle>* Hit = Cache.ByCity.Find(City)) { Out = *Hit; return; }
+	// 按摆放版本缓存（2.0 落地 B10 性能）：放在世界临时块（换世界就是新的一份），版本一变就整份作废，结果和现扫一样
+	FItemsScratch& Cache = World.Scratch.Items;
+	if (Cache.StoredVersion != PlacementVersion()) { Cache.StoredVersion = PlacementVersion(); Cache.StoredByCity.Reset(); }
+	if (const TArray<FItemHandle>* Hit = Cache.StoredByCity.Find(City)) { Out = *Hit; return; }
 	GetAt(World, FItemLocation::InCity(City), Out);
-	Cache.ByCity.Add(City, Out);
+	Cache.StoredByCity.Add(City, Out);
 }
 
 void GetHeldBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)

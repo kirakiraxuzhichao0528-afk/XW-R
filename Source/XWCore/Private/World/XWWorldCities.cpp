@@ -282,12 +282,16 @@ void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray
 	// 有人耕的格从加成拿的格产出
 	{
 		FYields V;
-		for (const TPair<FPersonHandle, int32>& A : City->WorkAssignments)
+		TArray<FPersonHandle> Workers;   // 按人排再累加（CS-10-01：浮点累加的先后固定，读档前后一样）
+		City->WorkAssignments.GetKeys(Workers);
+		Workers.Sort();
+		for (FPersonHandle Worker : Workers)
 		{
-			if (!World.GetGrid().IsValidIndex(A.Value)) { continue; }
+			const int32 Tile = City->WorkAssignments[Worker];
+			if (!World.GetGrid().IsValidIndex(Tile)) { continue; }
 			for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 			{
-				V.Values[Y] += XWModifiers::Apply(World, FModifierTarget::OfTile(A.Value), FName(*(FString(TEXT("TileYield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+				V.Values[Y] += XWModifiers::Apply(World, FModifierTarget::OfTile(Tile), FName(*(FString(TEXT("TileYield.")) + GetYieldId((EYieldType)Y))), 0.0f);
 			}
 		}
 		if (!V.IsZero()) { Add(TEXT("TileBonus"), NAME_None, FString(), 0, V); }
