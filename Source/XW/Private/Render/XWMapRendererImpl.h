@@ -10,7 +10,7 @@ class UPointLightComponent;
 struct FXWModelFX;
 
 /**
- * AXWMapRenderer 只在 XWMapRenderer.cpp 里读写的运行期数据：不进反射、不存档，
+ * AXWMapRenderer 只在 XWMapRenderer*.cpp 里读写的运行期数据：不进反射、不存档，
  * 渲染器构造时建一份（`AXWMapRenderer::Impl`）。
  */
 

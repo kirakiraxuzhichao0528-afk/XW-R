@@ -791,6 +791,13 @@ private:
 	/** 局部 XY → 格子（尖顶 odd-r 的逆运算）；出了地图返回 INDEX_NONE（画了左右复制时按横向环绕折回） */
 	int32 LocalPointToTile(float X, float Y) const;
 
-	/** 只给 XWMapRenderer.cpp 用的运行期数据（河道距离图的 CPU 一份、地块角高、崖壁缓存、装饰实例索引、效果层登记），见 `Private/Render/XWMapRendererImpl.h` */
+	/** RefreshMarkers 的几步（XWMapRendererRefresh.cpp）：白膜站在某格地面上的高度、摆一个白膜；城与区域等真模型、人、神 */
+	float MarkerGroundZ(const class FXWWorld& InWorld, int32 TileIndex) const;
+	void PutMarker(class UInstancedStaticMeshComponent* Layer, int32 TileIndex, float GroundZ, float Scale);
+	void RefreshModelMarkers(const class FXWWorld& InWorld);
+	void RefreshPersonMarkers(const class FXWWorld& InWorld);
+	void RefreshGodMarkers(const class FXWWorld& InWorld);
+
+	/** 只给 XWMapRenderer*.cpp 用的运行期数据（河道距离图的 CPU 一份、地块角高、崖壁缓存、装饰实例索引、效果层登记），见 `Private/Render/XWMapRendererImpl.h` */
 	TPimplPtr<FXWMapRendererImpl> Impl;
 };
