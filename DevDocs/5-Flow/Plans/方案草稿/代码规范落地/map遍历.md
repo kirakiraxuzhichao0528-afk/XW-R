@@ -46,3 +46,77 @@
 | `World/Wonders.cpp:351` | `GetConstructedWonders()`，按神迹给效果骨架出条目 | 有序（条目先后进效果骨架的求和与来源列表） | 转 C5：排键会动加成求和的浮点末位与来源先后 |
 
 转 C5 的 5 处：`CityYields.cpp:91`、`:265`，`Diplomacy.cpp:914`、`:1042`，`Wonders.cpp:351`。
+
+## 系统梳理 4（GODS、DRIVE；2026-11-23，B1 拆分后的行号）
+
+找法：全 Source 的头与 `.cpp` 里声明成 `TMap` / `TSet` 的名字（按循环前最近的那次声明定类型），在自己名下 69 个文件里找范围 for、`CreateIterator`、`GetKeys`、`.Array()`；`TArray<TPair<…>>`、注册表 `ForEach`（槽位序）、`std::initializer_list` 不算。共 67 处：安全 / 已排 56，转 C5 11。
+
+| 文件:行 | 遍历什么 | 安全/有序 | 做法 |
+| --- | --- | --- | --- |
+| `World/Rules/RulesCombat.cpp:392` | `Errands.Walks`：本国救人的计数、目标格进 `TSet` | 安全（计数、集合） | 不改 |
+| `World/Rules/RulesCombat.cpp:511` | `Errands.Walks`：这座城在外的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesCombat.cpp:521` | `Errands.Walks`：同一队出征的人，收集后 `Team.Sort()` | 有序·已排 | 不改 |
+| `World/Rules/RulesCombat.cpp:638` | `Errands.Walks`：出征队 Id、目标格进 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesCombat.cpp:653` | `Targeted.Array()`：同一群有没有人去打 | 安全（集合判断） | 不改 |
+| `World/Rules/RulesDispatch.cpp:496` | 城的 `WorkAssignments`：在耕的格进 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesDispatch.cpp:644` | `Errands.Walks`：这座城在外的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesDispatchTree.cpp:96` | `Errands.Walks`：已经有人在探路就返回 | 安全（存在判断） | 不改 |
+| `World/Rules/RulesDispatchTree.cpp:142` | `Errands.Walks`：寻访邻国在路上的人数、对象国进 `TSet` | 安全（计数、集合） | 不改 |
+| `World/Rules/RulesDispatchTree.cpp:329` | `Errands.Walks`：驻军缺口 `Need -=` 在路上的人的驻军强度 | 有序（浮点累加：强度有 2.6 这种不能精确表示的数，减完和门槛比） | 转 C5：排键会动浮点末位，可能改派不派 |
+| `World/Rules/RulesDispatchTree.cpp:391` | `Errands.Walks` 迭代器：人不在地图上的删掉 | 安全（按条件删，剩下的集合与顺序无关） | 不改 |
+| `World/Rules/RulesExpansion.cpp:86` | `Errands.Walks`：本国在外建城的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesExpansion.cpp:170` | `Errands.Walks`：这座城在外建改良的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesExpansion.cpp:333` | `Errands.Walks`：本国在外探查的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesExpansion.cpp:520` | `Errands.Walks`：本国在外传教的人数 | 安全（计数） | 不改 |
+| `World/Rules/RulesExpansion.cpp:700` | `Errands.Walks`：闯同一处神迹的队，收集后 `Team.Sort()` | 有序·已排 | 不改 |
+| `World/Rules/RulesExpansion.cpp:762` | `Errands.Walks`：在闯的神迹进 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesGovernor.cpp:474` | `ReservedForContain` 返回的 `TSet`，库存里有的进结果 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesPeople.cpp:413` | `Errands.Walks`：别人占了的目标格进 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesPromotion.cpp:52` | 城的 `WorkAssignments`：在耕的格进 `TSet` | 安全（集合） | 不改 |
+| `World/Rules/RulesPromotion.cpp:607` | 晋升信心临时块的 `Watch`：结掉升了、死了的，`EndedYears` 浮点累加 | 有序（浮点累加，只进诊断）；表只增不删，插入序确定 | 转 C5：排键会动诊断那一行的浮点末位 |
+| `World/Rules/RulesPromotion.cpp:950` | 同上 `Watch`：还卡着的人数、`OpenYears` 浮点累加 | 有序（同上） | 转 C5（同上） |
+| `World/Rules/RulesTrade.cpp:192` | 国库 `ResourceStockpile`：够数的奇珍收集后按（存量、名字）排 | 有序·已排 | 不改 |
+| `World/Rules/RulesTurn.cpp:223` | `XWDiag::GetCounts()` 的一类：收集后按（次数、名字）排 | 有序·已排 | 不改 |
+| `World/Rules/RulesTurn.cpp:242` | `JobEnds.GetKeys` 后 `Keys.Sort()` | 有序·已排 | 不改 |
+| `World/Rules/RulesTurn.cpp:284` | `Errands.Walks` 迭代器：召回进了城的删掉 | 安全（按条件删） | 不改 |
+| `World/Rules/RulesTurn.cpp:289` | `Errands.Walks`：手上没差事的逐个补开「在路上」差事 | 有序（按顺序改状态：差事编号先后） | 转 C5：排键会改差事编号 |
+| `World/AICourt.cpp:1395` | 敕令组合表 `BundleMap()`：数有几组可下 | 安全（整数计数） | 不改 |
+| `World/AICourt.cpp:1749` | 敕令填法表 `Fills()`：逐个登记决策选项 | 有序（登记先后）；读表一次只增，插入序确定 | 不改 |
+| `World/AICourt.cpp:1932` | `PendingBargains`：这回合等答复的人，收集后 `Actors.Sort()` | 有序·已排 | 不改 |
+| `World/CivilizationBirth.cpp:996` | 局部 `Pick`（神 → 带头的人），收集后按句柄排 | 有序·已排 | 不改 |
+| `World/Commands.cpp:1098` | 城的 `WorkAssignments`：找耕这一格的另一个人（一格只有一人耕） | 安全（唯一匹配） | 不改 |
+| `World/Gaze.cpp:674` | 注视原始量表：这位神有记录的兴趣进 `TSet` | 安全（集合） | 不改 |
+| `World/Gaze.cpp:676` | 上面那个 `TSet`：每种兴趣写一段诊断 | 有序（写日志）；插入序确定 | 转 C5：排键会改诊断行先后 |
+| `World/Missionary.cpp:299` | 局部 `Groups`（城 → 人）：攒信仰推力，全部收集后按（人、神）排再施加 | 有序·已排 | 不改 |
+| `World/Missionary.cpp:315` | 局部 `Sum`（神 → 推力）：同上，收集后排 | 有序·已排 | 不改 |
+| `World/ModelDesk.cpp:333` | 大模型回的 JSON 字段：找名字对得上的那个 | 安全（唯一匹配；只在大模型路上） | 不改 |
+| `World/ModelDesk.cpp:344` | 规格里的字段：逐个从回答里取值写进结果 | 安全（按键各写各的） | 不改 |
+| `World/Observation.cpp:252` | 国库 `ResourceStockpile`：奇珍与战略资源收集后按名字排 | 有序·已排 | 不改 |
+| `World/ObservationActions.cpp:773` | 国库 `ResourceStockpile`：打造部件收集后按名字排 | 有序·已排 | 不改 |
+| `World/Autopilot.cpp:390` | `GetKeys` 后按名字排 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:186` | 局部 `Blocks`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:218` | `Network.Books`：关系条数整数求和 | 安全（整数求和） | 不改 |
+| `World/SimStats.cpp:448` | 国库 `ResourceStockpile`：奇珍种数（整数）、战略资源存量浮点累加 | 有序（浮点累加，只进诊断） | 转 C5：排键会动诊断那一行的末位 |
+| `World/SimStats.cpp:496` | 局部 `Sum`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:507` | `Network.Books`：各种关系值的人数、浮点和 | 有序（浮点累加，只进诊断） | 转 C5：同上 |
+| `World/SimStats.cpp:531` | 局部 `Values`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:538` | 局部 `Labels`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:551` | 局部 `Goals`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:728` | `FCount::ByCiv`：收集后按（次数、国）排 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:798` | 局部 `BishopsByPath` / `FaithfulByPath`：按表里的顺序拼成一行日志 | 有序（写日志） | 转 C5：排键会改 `[XW.Chain]` 那一行 |
+| `World/SimStats.cpp:831` | 局部 `Reasons`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `World/SimStats.cpp:859` | `XWDiag` 一类：按档整数累加 | 安全（整数求和） | 不改 |
+| `World/SimStats.cpp:981` | `XWDiag` 各类：拼每国的「做过的事」向量（`TMap`） | 安全（按键各写各的） | 不改 |
+| `World/SimStats.cpp:995` | `XWDiag` 的 `PolicyEnacted`：本国立过的国策拼成一行日志 | 有序（写日志） | 转 C5：排键会改 `[XW.Branch]` 那一行 |
+| `World/SimStats.cpp:998` | `XWDiag` 各类：本国做过的事总次数 | 安全（整数求和） | 不改 |
+| `World/SimStats.cpp:1010` | 上面的向量：两两余弦相似度的点积、模（double 累加） | 有序（浮点累加，只进诊断） | 转 C5：同上 |
+| `World/SimStats.cpp:1011` | 同上，另一边的模 | 有序（同上） | 转 C5（同上） |
+| `World/SimStats.cpp:1051`、`:1061`、`:1070` | `GetKeys` 后按名字排 | 有序·已排 | 不改 |
+| `World/Ultimates.cpp:249` | 大招挪地块的 `Moves`：先拍快照（`TMap`） | 安全（按键各写各的） | 不改 |
+| `World/Ultimates.cpp:250` | 同上：从快照写到目的格（目的格互不相同） | 安全（按键各写各的） | 不改 |
+| `World/Ultimates.cpp:251` | 同上：跨出边界的河截断（只清，清几遍一样） | 安全（幂等） | 不改 |
+| `XW/Game/XWConsoleCommands.cpp:737` | 局部 `ByReason`，先 `KeySort` 再写 | 有序·已排 | 不改 |
+| `XW/Game/XWConsoleCommands.cpp:927` | 国库 `ResourceStockpile`：有没有奇珍 | 安全（存在判断） | 不改 |
+| `XW/Game/XWConsoleCommands.cpp:940` | `GetKeys` 后按名字排 | 有序·已排 | 不改 |
+
+转 C5 的 11 处：`RulesDispatchTree.cpp:329`、`RulesTurn.cpp:289`（这两处动规则），`RulesPromotion.cpp:607`、`:950`，`Gaze.cpp:676`，`SimStats.cpp:448`、`:507`、`:798`、`:995`、`:1010`、`:1011`（只动长跑诊断行）。没有「改了不动结果」的有序处，本线 B5 没改代码。
