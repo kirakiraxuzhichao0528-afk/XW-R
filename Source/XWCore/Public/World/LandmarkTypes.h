@@ -126,9 +126,6 @@ struct FLandmarkDef
 
 	TArray<ELandmarkEffect> Effects;
 
-	/** 效果的文字（神迹表「组合的效果」列） */
-	FString EffectText;
-
 	bool HasEffect(ELandmarkEffect Effect) const { return Effects.Contains(Effect); }
 };
 

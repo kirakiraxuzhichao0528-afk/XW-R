@@ -78,29 +78,6 @@ namespace
 		return Ctx;
 	}
 
-	/** 展开的人周围（表里的距离、断崖距离）站着的人；bEnemies 选敌对的，否则选同一边的（含他自己）。格号序 */
-	void InRange(const FXWWorld& World, FPersonHandle Holder, int32 Range, bool bEnemies, TArray<FPersonHandle>& Out)
-	{
-		Out.Reset();
-		const FPerson* Me = World.GetEntities().FindPerson(Holder);
-		if (!Me || !Me->IsOnMap()) { return; }
-		TArray<int32> Spiral;
-		World.GetGrid().GetSpiral(Me->TileIndex, FMath::Max(0, Range), Spiral);
-		Spiral.Sort();
-		for (int32 T : Spiral)
-		{
-			const int32 D = XWSpatial::GetDistance(World, Me->TileIndex, T, ESpatialDistance::Cliff);
-			if (D == INDEX_NONE || D > Range) { continue; }
-			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
-			{
-				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding()) { continue; }
-				const bool bHostile = H != Holder && XWRelations::AreHostile(World, *Me, *P);
-				if (bHostile == bEnemies) { Out.Add(H); }
-			}
-		}
-	}
-
 	/** 这条常驻指令该挂在谁身上：走执行器挑人（领域：范围内全部；「属性最高的那一个」等照原文挑一个） */
 	void AuraTargets(FXWWorld& World, FPersonHandle Holder, const FNeutralSkillDef& Domain, const FEffectOp& Op, TArray<FPersonHandle>& Out)
 	{

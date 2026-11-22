@@ -137,7 +137,6 @@ namespace
 			XWData::ParseYieldsCell(T, Row, C(TEXT("AdjacentYields")), D.AdjacentYields, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardId, D.Reward, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);
-			D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText"));
 			if (D.TileCount < 1) { OutErrors.Add(T.Where(Row, TEXT("TileCount")) + TEXT(" at least 1 tile")); }
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -149,7 +148,7 @@ namespace
 
 	FXWDataTableRegistrar GLandmarkTable(TEXT("NaturalWonders"), [](TArray<FString>& OutErrors) { LoadLandmarks(OutErrors); });
 
-	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
 const TArray<FLandmarkDef>& GetAll()
