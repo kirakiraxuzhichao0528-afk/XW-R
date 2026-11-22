@@ -76,7 +76,7 @@ namespace
 		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(
 			SeenMap, TileIndex, Eyes.Progress);
 
-		// 按「产出权重」折算（旧 H-20，2026-10-04：原先七项直接相加，1 点神性 = 1 点食物）
+		// 按「产出权重」折算（2026-10-04：原先七项直接相加，1 点神性 = 1 点食物）
 		return XWAIRules::WeightedYield(Yields, Eyes.Civ);
 	}
 

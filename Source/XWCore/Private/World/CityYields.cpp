@@ -212,7 +212,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		const FYields Yields = Table.ComputeTileYields(Map, TileIndex, Viewer);
 
 		// ⚠️ 贪心评分，不做全局最优 —— 每回合会为每座城调用这个函数。
-		//    权重读 `AIRules.csv` 的「产出权重」（旧 H-20，2026-10-04：原先写死在这里，数值没变）；食物权重最高：早期不长人口什么都免谈。
+		//    权重读 `AIRules.csv` 的「产出权重」（2026-10-04：原先写死在这里，数值没变）；食物权重最高：早期不长人口什么都免谈。
 		const float Score = XWAIRules::WeightedYield(Yields, Civ);   // 定了方针按方针调（AI g5d）
 
 		Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });

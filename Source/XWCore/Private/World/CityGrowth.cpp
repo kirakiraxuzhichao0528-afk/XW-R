@@ -90,7 +90,7 @@ int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	{
 		FoodSurplus *= GetHousingGrowthMultiplier(Population, City->Housing, GrowthParams);
 
-		// ⭐⭐ 外部的增长修正 —— ⚠️ **安宁度 × 忠诚度**（旧 H-98 步骤 2b / 5）。
+		// ⭐⭐ 外部的增长修正 —— ⚠️ **安宁度 × 忠诚度**。
 		//
 		//   ⚠️ 与产出修正**是两件事**：⭐ 安宁度那边扣的是**非食物**产出，
 		//      ⭐⭐ 食物这一侧由这里管 —— 合成一个数一定会把其中一边算错。

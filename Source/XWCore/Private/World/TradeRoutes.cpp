@@ -123,7 +123,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		return ETradeResult::NoCitizenToSend;
 	}
 
-	// 目标国对本国戒备：商人进不去它的领土，开了也走不到（旧 H-159，2026-10-05）
+	// 目标国对本国戒备：商人进不去它的领土，开了也走不到（2026-10-05）
 	if (ToCity->Civilization.IsSet() && FromCity->Civilization.IsSet() && ToCity->Civilization != FromCity->Civilization
 		&& XWRelations::GetState(World, FromCity->Civilization, ToCity->Civilization) == EDiplomaticState::Guarded)
 	{
@@ -164,7 +164,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		if (World.GetDistricts().CityHasBuildingTag(From, TEXT("WaterWork"))) { Request.CostParams.bCoastalWading = true; }   // 从有船坞的城出发的商路走水路（3d-6）
 		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
-		// 旧 H-159：商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
+		// 商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
 		const FCivilizationHandle TraderCiv = FromCity->Civilization;
 		Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && World.IsCityCenter(Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
 		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
@@ -203,8 +203,7 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 	}
 
 	// ⚠️⚠️ 派谁去当商人**没有任何取舍** —— 直接拿市民名单最后一个。
-	//    ⭐ 于是「抽走一个正在干活的市民」是**零成本**的。
-	//    ⏳ 新 AI 要把这一口接回去（🔗 旧 H-53）。
+	//    ⭐ 于是「抽走一个正在干活的市民」是**零成本**的（要不要开这条商路由规则兜底的城主决定）。
 
 	// ⭐ 2026-09-26：出城走 `LeaveCity`（连专家岗一起撤；原先只摘市民名单，专家名单里会留着他）
 	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
@@ -220,8 +219,6 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 	Route.HomeCity = From;
 	Route.TargetCity = To;
 	Route.State = ETradeLegState::Outbound;
-
-	// ⚠️⚠️ **没有任何东西记着这个人被商路占用了** —— 🔗 旧 H-53。
 
 	// 先登记再寻路（外交 w5）：边界规则认「是不是某条商路的商人」来放行，寻路那一刻就得认得出
 	World.TradeRoutes.Add(Route);
