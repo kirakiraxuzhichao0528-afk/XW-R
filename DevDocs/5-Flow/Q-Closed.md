@@ -122,3 +122,4 @@
 - Q-175 · 三段剧情永远不演（`Tutorial.ChosenHeard`、`Hint.Rewind.Oracle`、`Frag.DongYong`）与 `World.OracleFulfilled` 恒 0 · 已解决 · 2026-11-21 · 第 144 问（系统梳理 4）：删 `EChronicleKind::Chosen` 后 `Chronicle.Chosen` 触发点不存在（读表报错），补记 `OracleExpired` 后讲回溯的那段会演错，三段只能删（用户第 153 问原定挂到剧情重写，这次是被迫）；神谕牌办成补记了编年史，`World.OracleFulfilled.<牌>` 有了写方
 - Q-162 · 临世外答别国的议和、交易还是规则兜底替玩家答 · 已解决 · 2026-11-21 · 两个入口梳理 T6（第 177 问甲）：`RunChores` 不再答，议和、交易的来书进批阅文书（事由 ForeignPeace、ForeignDeal），研究空着就空着（系统梳理 1）
 - Q-112 · 庄园（古典改良，一部分金币进族长私囊）· 作废 · 2026-11-22 · 用户定第 210 问：整条删（和世界构造第九节「营生不做私产」冲突，改良定下的 10 种里没有它）；改良卡、产出卡的庄园一并删（系统梳理 2）
+- Q-171 · `World/TilePalette`（`XWTilePalette`）没人 include、渲染器另有一份 `GetTileColor` · 已解决 · 2026-11-22 · 代码规范落地 A4：两份配色逐值一致，渲染器改调 `XWTilePalette::GetTileColor`、删掉自己那份，`TilePalette` 保留（系统梳理 5）

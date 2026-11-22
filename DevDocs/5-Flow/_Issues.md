@@ -139,7 +139,7 @@
 | Q-180 | 统一的「这个人是谁」读法（D5 第四节，用户 2026-11-05 定要）：给一个人答他的职位、序列、性格、经历、恩怨、知道什么、手上的案，只读不存，剧情、规则 AI、大模型、听令共用；现在 `ObservePerson` 还是第一版的局面（周围的格、人、城、能做的事）。规模中到大，不改长跑 | 待设计 | [DRIVE.Commands](../2-Systems/DRIVE/指令与观察.md) | (第 207 问甲 ③，2026-11-22) |
 | Q-181 | 局面里看得到关系（社会关系、立场、婚姻、血缘）、家族、职位、待审批的提议（只给本文明认知范围里的，`C1-05`）：没排进第一版，现在没有读它的人。规模中，不改长跑 | 待设计 | [DRIVE.Commands](../2-Systems/DRIVE/指令与观察.md) | (2026-10-16 重做草稿三、四、七；第 207 问甲 ③，2026-11-22) |
 
-## WORLD · 底座 · 世界（14）
+## WORLD · 底座 · 世界（13）
 
 | 编号 | 标题 | 状态 | 卡片 | 备注 |
 | --- | --- | --- | --- | --- |
@@ -148,7 +148,6 @@
 | Q-150 | A* 启发函数在路费低于 1 时会估多（2026-11-11 出练习包方案时读代码查出，未实测）：`HexPathfinder::FindPath` 的启发函数用六边形距离，注释写「每步最小消耗为 1」；星位 `FlatlandDash`（平地疾行）在数据里带 `RoadCost -0.25` 把道路降到 0.75（`XWWorld.cpp` 下限 0.1），这时启发函数会高估，A* 可能交出不是最短的路线。修法：启发乘以本次参数里最小的一步消耗。去处：待排（11-22 卡头改回保留，第 207 问） |  | [BASE.Movement](../2-Systems/WORLD/移动.md) |  |
 | Q-167 | 差事的奖池整条空转：`RewardPools.csv` 只剩表头，`ErrandKinds.csv` 29 种的 `RewardTags` 全空。读它的是 `Errands.cpp` 的 `ErrandSucceed`（`Kind->RewardTags.Num() > 0` 才去 `ErrandPools()` 里按评价权重抽，`ErrandLoadPools` 读表），现在这一段一次都不进：差事办成只定评价，不发奖池奖励（`FErrand::Rewards` 只有使用方 `AddReward` 记的），也不消耗「差事」随机流。看着是有意清空、不是漏填：git 里每一批行都是按用户定的删的——神谕四行 `50a6e2cb`（D1-6、D1-7）、探索各行 `da71d307`（D4-5 ~ D4-7）、神迹两行构筑图纸 `9bc87ed5`（B6-19）、巡察与监视四行和它们的 `RewardTags` `00838b14`（内容审核第 8 批「巡察、监视奖池删」）；2.0 用户定（2026-11-07）也写了「抽奖挪给探索，差事只留评价」。用户 11-18 定（第 123 问甲）随差事重做一起删；卡头已改回保留（第 207 问），排进代码规范落地 D7 删（这段一次都不进，删了不动长跑） |  | [BASE.Errands](../2-Systems/WORLD/差事.md) |  |
 | Q-170 | 七个阶段只用到两个：② 全体结算、④ 事件判定、⑤ 玩家行动、⑥ AI 行动、⑦ 回合结束都没挂回调，每回合照走一遍；`RunUntilBlocked` 没人调，`bAutoAdvancePlayerPhase` 从没设成真；`TurnTypes.h` 的阶段注释（② 灾害判定、⑤ LLM 预推理、⑥ 消费 LLM 决策）都没做：只留 ① ③ 两段、注释照实改（阶段号进存档，删要升版本；冗余审计 S5-17；11-22 卡头改回保留，第 207 问） | 待办 | [BASE.World](../2-Systems/WORLD/世界与回合.md) |  |
-| Q-171 | `World/TilePalette`（`XWTilePalette`）没人 include：渲染器 `XWMapRenderer.cpp` 另有一份 `GetTileColor`，头注释说的「三处共用一份」不成立：删两个文件，卡头 `code` 跟着改（冗余审计 S5-23；11-22 卡头改回保留，第 207 问） | 待办 | [LAND.Tile](../2-Systems/WORLD/地图.md) |  |
 | Q-172 | `FMapGenerator` 的 `DebugImageDirectory`（`SetDebugImageDirectory` / `GetDebugImageDirectory`）没人调，`MapGenerator.cpp` 那个出调试图的分支走不到（调试图现在由控制台命令直接调 `DumpAll`）：删掉（冗余审计 S5-24；11-22 卡头改回保留，第 207 问） | 待办 | [LAND.MapGen](../2-Systems/WORLD/地图生成.md) |  |
 | Q-173 | 「来源倒下就清掉效果」没接上：`FBattleEffects::OnSourceWounded` 没人调，`FEffectInstance::bPersistsAfterSourceWounded` 从没设成假（进存档）：要定规则，接上或连字段一起删（冗余审计 S5-31，用户 11-20 定挂起；11-22 卡头改回保留，第 207 问） | 待设计 | [BASE.Effects](../2-Systems/WORLD/效果.md) |  |
 | Q-177 | 第 600 年犹格失智（aqw，2026-11-21）：种子 20261112 600 年，第 600 年池子跌破理智线（10 万）→ 两层屏障撤、世界终结（aqt 同一年池子 45.9 万）；第 600 年人口 1076、城 38（aqt 811 / 34），人多城多来自第 189、190 问「主事当场答条件」以后建城 53（aqt 31）。设计目标「整局约 600 年」（上面「理性总量 200 万」一行），这一局正好到点，合不合适留到 L9c 全局调数；同一局没进蒸汽见 Q-174 | 待设计 | [YOG.Reason](../2-Systems/WORLD/账.md) | (第 192 问，2026-11-21) |

@@ -8,6 +8,7 @@
 #include "World/OuterGods.h"
 #include "World/Disasters.h"
 #include "World/LandmarkTypes.h"
+#include "World/TilePalette.h"
 
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenerator.h"
@@ -84,52 +85,6 @@ namespace
 		case ELandmarkClass::Calamity:   return FColor(205,  40,  40);   // 灾厄 · 红
 		default:                         return FColor(255,   0, 255);
 		}
-	}
-
-	/** 地块的显示颜色。与调试面板的生物群系配色保持一致，方便对照。 */
-	FColor GetTileColor(const FTile& Tile)
-	{
-		FColor Color;
-
-		switch (Tile.Terrain)
-		{
-		case ETerrainType::Ocean:     Color = FColor(18,  38,  92);  break;
-		case ETerrainType::Coast:     Color = FColor(58, 118, 178);  break;
-		case ETerrainType::Lake:      Color = FColor(80, 160, 200);  break;
-		case ETerrainType::Grassland: Color = FColor(96, 156,  62);  break;
-		case ETerrainType::Plains:    Color = FColor(166, 168,  84); break;
-		case ETerrainType::Desert:    Color = FColor(216, 198, 130); break;
-		case ETerrainType::Tundra:    Color = FColor(150, 148, 124); break;
-		case ETerrainType::Snow:      Color = FColor(232, 234, 238); break;
-		default:                      Color = FColor(255,   0, 255); break;
-		}
-
-		switch (Tile.Feature)
-		{
-		case EFeatureType::Forest:      Color = FColor(46,  92,  44); break;
-		case EFeatureType::Rainforest:  Color = FColor(24,  70,  34); break;
-		case EFeatureType::Marsh:       Color = FColor(84, 100,  56); break;
-		case EFeatureType::Oasis:       Color = FColor(70, 200, 160); break;
-		case EFeatureType::Ice:         Color = FColor(214, 228, 240); break;
-		case EFeatureType::Reef:        Color = FColor(70, 158, 160); break;
-		case EFeatureType::Floodplains: Color = FColor(126, 170,  76); break;
-		default: break;
-		}
-
-		if (Tile.Elevation == EElevationType::Mountains)
-		{
-			Color = FColor(178, 174, 170);
-		}
-		else if (Tile.Elevation == EElevationType::Hills)
-		{
-			Color = FColor(
-				static_cast<uint8>(Color.R * 0.78f),
-				static_cast<uint8>(Color.G * 0.78f),
-				static_cast<uint8>(Color.B * 0.78f));
-		}
-
-		Color.A = 255;
-		return Color;
 	}
 
 	/**
@@ -743,7 +698,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 			{
 				TileTopZCache[TileIndex] = TopZ;
 			}
-			const FColor Color = GetTileColor(Tile);
+			const FColor Color = XWTilePalette::GetTileColor(Tile);   // 与调试面板、地图生成调试图同一份配色
 
 			const int32 BaseVertex = Vertices.Num();
 
