@@ -26,7 +26,6 @@
 #include "Story/StoryTable.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
-#include "World/Rules.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"

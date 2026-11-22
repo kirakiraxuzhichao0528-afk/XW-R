@@ -4,8 +4,8 @@ name: 规则 AI
 line: DRIVE
 layer: L5
 parent: 
-upstream: [YOG.Faith, LAND.Trade, BASE.Experience]
-downstream: [BASE.Story]
+upstream: [YOG.Faith, LAND.Trade, BASE.Experience, BASE.Story]
+downstream: []
 code:
   - XWCore: World/Rules
   - XWCore: World/Rules/RulesTurn
