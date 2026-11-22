@@ -8,6 +8,7 @@
 #include "World/BehaviorTree.h"
 #include "World/Errands.h"
 #include "World/RuleStats.h"
+#include "World/RulesScratch.h"
 
 class FXWWorld;
 struct FCivObservation;
@@ -109,25 +110,6 @@ namespace XWRules
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);
 
-	/**
-	 * 按人的晋升信心（长跑诊断，L9c 晋升信心 b50f 对模型后用户定加）：年头交回安抚物时，卡在理性、神性的人每一阶第一次判定记一次有没有信心；
-	 * 有信心的从那一年起算「卡着」，到升成、交出件（之后某年判成没信心）、死了为止。只记不存档、不影响规则（开局重算）
-	 */
-	struct FConfidenceDiag
-	{
-		int32 Confident = 0;
-		int32 Unsure = 0;
-		int32 Promoted = 0;
-		int32 GaveUp = 0;
-		int32 Died = 0;
-		/** 已经结束的那几段一共卡了几年 */
-		float EndedYears = 0.0f;
-		/** 还卡着的人数、到现在一共几年 */
-		int32 Open = 0;
-		float OpenYears = 0.0f;
-		/** 按判定时在哪一阶（凡人 · 信徒 · 司祭 · 更高）分开的有信心 / 没信心人数（L9c 货不够，用户定补） */
-		int32 ConfidentByRank[4] = {};
-		int32 UnsureByRank[4] = {};
-	};
+	/** 按人的晋升信心（长跑诊断）：结构 `FConfidenceDiag` 在 `World/RulesScratch.h`，记在世界临时块里 */
 	XWCORE_API FConfidenceDiag GetConfidenceDiag(const FXWWorld& World);
 }

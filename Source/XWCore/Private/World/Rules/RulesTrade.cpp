@@ -279,9 +279,12 @@ namespace
 	/** 首都库存里对得上「这条途径 × 这一阶配方」的安抚物（句柄序）；按道具摆放的版本缓存（2.0 落地 B10 性能） */
 	TArray<FItemHandle> CapitalBucket(const FXWWorld& World, FCivilizationHandle Civ, FName Pathway, const FSequencePromotionDef& Cost)
 	{
-		struct FBucketCache { const FXWWorld* World = nullptr; uint32 Version = 0; TMap<TTuple<FCivilizationHandle, FName, const FSequencePromotionDef*>, TArray<FItemHandle>> Buckets; };
+		struct FBucketCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; uint32 Version = 0; TMap<TTuple<FCivilizationHandle, FName, const FSequencePromotionDef*>, TArray<FItemHandle>> Buckets; };
 		static FBucketCache Cache;
-		if (Cache.World != &World || Cache.Version != XWItems::GetPlacementVersion()) { Cache.World = &World; Cache.Version = XWItems::GetPlacementVersion(); Cache.Buckets.Reset(); }
+		if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn() || Cache.Version != XWItems::GetPlacementVersion())   // 换了世界、回合或道具摆放就作废
+		{
+			Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Version = XWItems::GetPlacementVersion(); Cache.Buckets.Reset();
+		}
 		const TTuple<FCivilizationHandle, FName, const FSequencePromotionDef*> Key(Civ, Pathway, &Cost);
 		if (const TArray<FItemHandle>* Hit = Cache.Buckets.Find(Key)) { return *Hit; }
 		TArray<FItemHandle> Out;

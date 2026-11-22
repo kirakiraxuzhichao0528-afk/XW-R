@@ -457,8 +457,14 @@ namespace
 	// 数值统一调 A4（2026-11-12）：每人每种变化的原始量（乘权以前），一局结束时按神报国内成年人每年的分位数（DescribeStats）。
 	// 只读数：不进存档、不影响结果；一个进程里几局会叠在一起，只给长跑看
 	using FGazeRawKey = TTuple<FGodHandle, int32, FPersonHandle>;
-	TMap<FGazeRawKey, float>& GazeRawTotals() { static TMap<FGazeRawKey, float> M; return M; }
-	int32& GazeRawStartTurn() { static int32 T = INDEX_NONE; return T; }
+	/** 各人各种变化的原始量累计（只给诊断看，不进存档）：认这个世界，换了世界就清 */
+	struct FGazeRaw { const FXWWorld* World = nullptr; int32 StartTurn = INDEX_NONE; TMap<FGazeRawKey, float> Totals; };
+	FGazeRaw& GazeRaw(const FXWWorld& World)
+	{
+		static FGazeRaw R;
+		if (R.World != &World) { R = FGazeRaw(); R.World = &World; }
+		return R;
+	}
 
 	void OnNetChange(FXWWorld& World, const FNetChange& Change)
 	{
@@ -509,8 +515,9 @@ namespace
 			if (Other && E.Spec.Filter != EChangeFilter::Self && E.Spec.Filter != EChangeFilter::Target && !OtherPasses(World, E, *Other, *C)) { continue; }
 			const FInterestDef* Def = XWInterests::Get(E.Interest);
 			XWDiag::Count(TEXT("GazeChange"), Def ? Def->Id : NAME_None, C->Civilization.IsSet() ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表：各种变化给了几次注视
-			if (GazeRawStartTurn() == INDEX_NONE) { GazeRawStartTurn() = World.GetCurrentTurn(); }
-			GazeRawTotals().FindOrAdd(FGazeRawKey(E.God, E.Interest, Causer)) += FMath::Abs(Change.Delta);
+			FGazeRaw& Raw = GazeRaw(World);
+			if (Raw.StartTurn == INDEX_NONE) { Raw.StartTurn = World.GetCurrentTurn(); }
+			Raw.Totals.FindOrAdd(FGazeRawKey(E.God, E.Interest, Causer)) += FMath::Abs(Change.Delta);
 			AddGaze(World, E.God, Causer, E.Interest, FMath::Abs(Change.Delta) * E.Weight, E.Spec.Filter == EChangeFilter::Foreign);
 		}
 	}
@@ -661,10 +668,11 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("%s: watched %d, top %.1f, gazed %d, boon %d, mark %d"), God ? *God->Pathway.ToString() : TEXT("?"), Watched, Top, Gazed, Boons, Marks));
 
 		// 数值统一调 A4：这位神主信的国里，成年人（18 岁起）与司祭每人每年各种变化的原始量（乘权以前）：p50 / p90 / 平均 / 有过的比例
-		if (!God || GazeRawStartTurn() == INDEX_NONE) { continue; }
+		const FGazeRaw& Raw = GazeRaw(World);
+		if (!God || Raw.StartTurn == INDEX_NONE) { continue; }
 		TSet<int32> Loves;
-		for (const TPair<FGazeRawKey, float>& KV : GazeRawTotals()) { if (KV.Key.Get<0>() == G) { Loves.Add(KV.Key.Get<1>()); } }
-		const int32 Span = FMath::Max(1, World.GetCurrentTurn() - GazeRawStartTurn());
+		for (const TPair<FGazeRawKey, float>& KV : Raw.Totals) { if (KV.Key.Get<0>() == G) { Loves.Add(KV.Key.Get<1>()); } }
+		const int32 Span = FMath::Max(1, World.GetCurrentTurn() - Raw.StartTurn);
 		for (const int32 Interest : Loves)
 		{
 			TArray<float> Adults, Priests;
@@ -674,7 +682,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				if (P.IsMonster() || P.Age < 18 || !P.Civilization.IsSet()) { return; }
 				const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
 				if (!Civ || Civ->PrimaryGod != G) { return; }
-				const float* Sum = GazeRawTotals().Find(FGazeRawKey(G, Interest, H));
+				const float* Sum = Raw.Totals.Find(FGazeRawKey(G, Interest, H));
 				const float PerYear = (Sum ? *Sum : 0.0f) / (float)FMath::Max(1, FMath::Min(Span, P.Age - 17));
 				Adults.Add(PerYear);
 				if (P.Rank == ESequenceRank::Priest) { Priests.Add(PerYear); }
@@ -689,7 +697,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				return FString::Printf(TEXT("n %d p50 %.2f p90 %.2f mean %.2f any %.0f%%"), V.Num(), V[V.Num() / 2], V[FMath::Min(V.Num() - 1, V.Num() * 9 / 10)], Mean / V.Num(), 100.0f * Any / V.Num());
 			};
 			const FInterestDef* Def = XWInterests::Get(Interest);
-			OutLines.Add(FString::Printf(TEXT("%s raw per year since turn %d %s | adults %s | priests %s"), *God->Pathway.ToString(), GazeRawStartTurn(), Def ? *Def->Id.ToString() : TEXT("?"), *Describe(Adults), *Describe(Priests)));
+			OutLines.Add(FString::Printf(TEXT("%s raw per year since turn %d %s | adults %s | priests %s"), *God->Pathway.ToString(), Raw.StartTurn, Def ? *Def->Id.ToString() : TEXT("?"), *Describe(Adults), *Describe(Priests)));
 			OutLines.Append(Rows);
 		}
 	}

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "World/AuthorityScratch.h"
 #include "World/DevModifierScratch.h"
+#include "World/RulesScratch.h"
 
 /**
  * 世界持有的临时块：各系统跨回合复用、但不进存档的缓存放这里（代码规范 CS-11-01）。
@@ -20,4 +21,5 @@ struct FWorldScratch
 {
 	FAuthorityScratch Authority;
 	FDevModifierScratch DevModifiers;   // XW.Mod.Add 的调试修改器（开发命令）
+	FRulesScratch Rules;
 };

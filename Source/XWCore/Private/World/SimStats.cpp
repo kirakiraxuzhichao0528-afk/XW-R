@@ -519,7 +519,12 @@ namespace
 					for (FName L : Tie.Labels) { ++Labels.FindOrAdd(L); }
 				}
 			}
-			static TMap<FName, double> LastAvg;   // 上一次快照的平均（只给诊断看，不进存档）
+			struct FLastAvg { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FName, double> Avg; };
+			static FLastAvg Last;   // 上一次快照的平均（只给诊断看，不进存档）；换了世界或回合倒退就清
+			if (Last.World != &World || World.GetCurrentTurn() < Last.Turn) { Last.Avg.Reset(); }
+			Last.World = &World;
+			Last.Turn = World.GetCurrentTurn();
+			TMap<FName, double>& LastAvg = Last.Avg;
 			Values.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
 			Labels.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
 			FString ValueText, LabelText;

@@ -7,6 +7,7 @@
 
 namespace XWRules
 {
+
 // ---- 当专家 / 离岗（d4） ----
 
 float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ)
@@ -565,35 +566,26 @@ namespace
 		return Score >= XWAIRules::GetThreshold(TEXT("ConfidenceLine"));
 	}
 
-	/**
-	 * 交回用不上的安抚物（L9c 第三轮 3-2，2026-10-30 用户定）：每年年头，本国的人（主角除外）身上的安抚物，
-	 * 下一阶用得上的那几件（安抚物之前的几关都过了、照晋升的挑法挑得出来的）：带着它们马上能升就留着；卡在理性、神性的，对自己晋升有信心才留（`IsConfidentToPromote`，L9c 晋升信心）；
-	 * 其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）。长跑诊断 `AppeasementReturn`：每件 KeptReady / KeptConfident / ConsignedUnsure / Consigned
-	 */
-	// 按人的晋升信心诊断（L9c 晋升信心，用户定加）：只记不存档、不影响规则；世界回合倒退（新开一局）时清空
-	struct FConfidenceWatch { int32 JudgedRank = -1; int32 StartTurn = 0; bool bOpen = false; };
-	TMap<FPersonHandle, FConfidenceWatch> GConfidenceWatch;
-	XWRules::FConfidenceDiag GConfidenceDiag;
-	int32 GConfidenceTurn = -1;
-
 	float YearsSince(const FXWWorld& World, int32 Turn) { return (World.GetCurrentTurn() - Turn) / (float)FMath::Max(1, World.AgingParams.TurnsPerYear); }
 
-	void CloseConfidence(const FXWWorld& World, FConfidenceWatch& W, int32 XWRules::FConfidenceDiag::* Reason)
+	void CloseConfidence(const FXWWorld& World, FRulesScratch::FConfidenceWatch& W, int32 XWRules::FConfidenceDiag::* Reason)
 	{
 		if (!W.bOpen) { return; }
 		W.bOpen = false;
-		++(GConfidenceDiag.*Reason);
-		GConfidenceDiag.EndedYears += YearsSince(World, W.StartTurn);
+		FRulesScratch& S = World.Scratch.Rules;
+		++(S.ConfidenceDiag.*Reason);
+		S.ConfidenceDiag.EndedYears += YearsSince(World, W.StartTurn);
 	}
 
-	/** 每个年头一次：升了一阶的、死了的结掉 */
+	/** 每个年头一次：升了一阶的、死了的结掉。世界回合倒退（读档回到更早）时清空 */
 	void TickConfidenceWatch(const FXWWorld& World)
 	{
+		FRulesScratch& S = World.Scratch.Rules;
 		const int32 Turn = World.GetCurrentTurn();
-		if (Turn < GConfidenceTurn) { GConfidenceWatch.Reset(); GConfidenceDiag = XWRules::FConfidenceDiag(); }
-		if (Turn == GConfidenceTurn) { return; }
-		GConfidenceTurn = Turn;
-		for (TPair<FPersonHandle, FConfidenceWatch>& E : GConfidenceWatch)
+		if (Turn < S.ConfidenceTurn) { S.ConfidenceWatch.Reset(); S.ConfidenceDiag = XWRules::FConfidenceDiag(); }
+		if (Turn == S.ConfidenceTurn) { return; }
+		S.ConfidenceTurn = Turn;
+		for (TPair<FPersonHandle, FRulesScratch::FConfidenceWatch>& E : S.ConfidenceWatch)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(E.Key);
 			if (!P) { CloseConfidence(World, E.Value, &XWRules::FConfidenceDiag::Died); }
@@ -604,19 +596,25 @@ namespace
 	/** 交回安抚物时判了一次信心：这一阶第一次判的记一笔；卡着的人这一年判成没信心 = 交出件 */
 	void NoteConfidence(const FXWWorld& World, FPersonHandle H, const FPerson& P, bool bConfident)
 	{
-		FConfidenceWatch& W = GConfidenceWatch.FindOrAdd(H);
+		FRulesScratch& S = World.Scratch.Rules;
+		FRulesScratch::FConfidenceWatch& W = S.ConfidenceWatch.FindOrAdd(H);
 		if ((int32)P.Rank != W.JudgedRank)
 		{
 			CloseConfidence(World, W, &XWRules::FConfidenceDiag::Promoted);
 			W.JudgedRank = (int32)P.Rank;
-			++(bConfident ? GConfidenceDiag.Confident : GConfidenceDiag.Unsure);
-			++(bConfident ? GConfidenceDiag.ConfidentByRank : GConfidenceDiag.UnsureByRank)[FMath::Min(W.JudgedRank, 3)];
+			++(bConfident ? S.ConfidenceDiag.Confident : S.ConfidenceDiag.Unsure);
+			++(bConfident ? S.ConfidenceDiag.ConfidentByRank : S.ConfidenceDiag.UnsureByRank)[FMath::Min(W.JudgedRank, 3)];
 			if (bConfident) { W.bOpen = true; W.StartTurn = World.GetCurrentTurn(); }
 		}
 		else if (!bConfident) { CloseConfidence(World, W, &XWRules::FConfidenceDiag::GaveUp); }
 	}
 }
 
+/**
+ * 交回用不上的安抚物（L9c 第三轮 3-2，2026-10-30 用户定）：每年年头，本国的人（主角除外）身上的安抚物，
+ * 下一阶用得上的那几件（安抚物之前的几关都过了、照晋升的挑法挑得出来的）：带着它们马上能升就留着；卡在理性、神性的，对自己晋升有信心才留（`IsConfidentToPromote`，L9c 晋升信心）；
+ * 其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）。长跑诊断 `AppeasementReturn`：每件 KeptReady / KeptConfident / ConsignedUnsure / Consigned
+ */
 void ReturnAppeasement(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 {
 	if (!XWAging::IsNewYear(World)) { return; }
@@ -927,13 +925,12 @@ void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItem
 
 FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)
 {
-	FConfidenceDiag D = World.GetCurrentTurn() < GConfidenceTurn ? FConfidenceDiag() : GConfidenceDiag;
-	if (World.GetCurrentTurn() >= GConfidenceTurn)
+	const FRulesScratch& S = World.Scratch.Rules;
+	if (World.GetCurrentTurn() < S.ConfidenceTurn) { return FConfidenceDiag(); }
+	FConfidenceDiag D = S.ConfidenceDiag;
+	for (const TPair<FPersonHandle, FRulesScratch::FConfidenceWatch>& E : S.ConfidenceWatch)   // 只增不删的表：插入序，确定
 	{
-		for (const TPair<FPersonHandle, FConfidenceWatch>& E : GConfidenceWatch)
-		{
-			if (E.Value.bOpen) { ++D.Open; D.OpenYears += YearsSince(World, E.Value.StartTurn); }
-		}
+		if (E.Value.bOpen) { ++D.Open; D.OpenYears += YearsSince(World, E.Value.StartTurn); }
 	}
 	return D;
 }

@@ -27,6 +27,11 @@
 | `XW:Game/XWDemoPlayerControllerNotices` | [UI.NoticeCard](../3-Art/UI/布告.md)、[UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `XW:Game/XWDemoPlayerControllerShell` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWDevCommands` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevCommandsCity` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevCommandsPeople` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevCommandsUI` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevCommandsWar` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevCommandsWorld` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWGameLog` | [BASE.Data](WORLD/数据与工具.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](META/游戏流程.md) |
 | `XW:Game/XWNewGameConfigIO` | [BASE.Save](META/存档.md) |

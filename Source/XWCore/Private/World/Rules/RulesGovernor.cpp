@@ -516,7 +516,7 @@ namespace
 	struct FListedGear { FItemHandle Item; FName DefId; float Base = 0.0f; };
 	const TArray<FListedGear>& ListedGearOf(const FXWWorld& World, FCityHandle City, EEquipSlot Slot)
 	{
-		struct FGearCache { int32 Stamp = INDEX_NONE; TMap<TTuple<FCityHandle, uint8>, TArray<FListedGear>> Lists; };
+		struct FGearCache { const FXWWorld* World = nullptr; int32 Stamp = INDEX_NONE; TMap<TTuple<FCityHandle, uint8>, TArray<FListedGear>> Lists; };
 		static FGearCache Cache;
 		static TArray<FListedGear> Scratch;
 		auto Build = [&World, City, Slot](TArray<FListedGear>& Out)
@@ -534,7 +534,7 @@ namespace
 		};
 		const int32 Stamp = XWMarket::GetListedCacheStamp();
 		if (Stamp == INDEX_NONE) { Build(Scratch); return Scratch; }   // 没开挂单缓存：照旧每次现算
-		if (Cache.Stamp != Stamp) { Cache.Lists.Reset(); Cache.Stamp = Stamp; }
+		if (Cache.World != &World || Cache.Stamp != Stamp) { Cache.Lists.Reset(); Cache.World = &World; Cache.Stamp = Stamp; }   // 换了世界或挂单版本就作废
 		const TTuple<FCityHandle, uint8> Key(City, (uint8)Slot);
 		if (const TArray<FListedGear>* Got = Cache.Lists.Find(Key)) { return *Got; }
 		TArray<FListedGear>& Out = Cache.Lists.Add(Key);

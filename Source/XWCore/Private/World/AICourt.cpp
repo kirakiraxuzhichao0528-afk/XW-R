@@ -338,11 +338,13 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		{
 			const bool bHas = XWNetwork::Get(World, N(C.Civ), ApproachKind, N(Other)) > 0.0f;   // 每年年头重定；刚认识的当场定
 			if (bHas && !bYear) { continue; }
-			FApproachCtx X{ Other };
-			ApproachCtx() = &X;
 			FAIScored Picked;
-			const bool bOk = XWAIUtility::PickAmong(World, C.King, ApproachDecision, [](const FAICandidate&) { return true; }, (uint32)Other.Index, Picked, true, true);   // 取最高（同方针）
-			ApproachCtx() = nullptr;
+			bool bOk = false;
+			{
+				FApproachCtx X{ Other };
+				TGuardValue<FApproachCtx*> Scope(ApproachCtx(), &X);
+				bOk = XWAIUtility::PickAmong(World, C.King, ApproachDecision, [](const FAICandidate&) { return true; }, (uint32)Other.Index, Picked, true, true);   // 取最高（同方针）
+			}
 			if (!bOk) { continue; }
 			for (int32 I = 0; I < (int32)EAIApproach::Num; ++I)
 			{
@@ -386,10 +388,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	bool AnswerBargain(const FXWWorld& World, FPersonHandle King, FPersonHandle Actor, const FXWCommand& Command, const TArray<FBargainTerm>& Terms)
 	{
 		FBargainCtx X{ Actor, &Terms };
-		BargainCtx() = &X;
+		TGuardValue<FBargainCtx*> Scope(BargainCtx(), &X);
 		FAIScored Picked;
 		const bool bOk = XWAIUtility::PickAmong(World, King, BargainDecision, [](const FAICandidate&) { return true; }, (uint32)Actor.Index, Picked);
-		BargainCtx() = nullptr;
 		return bOk && Picked.Candidate.Option == TEXT("Accept");
 	}
 
@@ -488,11 +489,13 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			const bool bWorks = !XWMemorials::GetProposal(World, Id, EMemorialVerdict::Approve, Proposal) || XWCommand::Check(World, Proposal).bOk;
 			// 王自己批（精力 2026-11-07 删，D1-4：不再因精力不够交近臣代批）
 			{
-				FRescriptCtx X{ M, bWorks };
-				RescriptCtx() = &X;
 				FAIScored Picked;
-				const bool bOk = XWAIUtility::PickAmong(World, C.King, RescriptDecision, [](const FAICandidate&) { return true; }, (uint32)Id, Picked);
-				RescriptCtx() = nullptr;
+				bool bOk = false;
+				{
+					FRescriptCtx X{ M, bWorks };
+					TGuardValue<FRescriptCtx*> Scope(RescriptCtx(), &X);
+					bOk = XWAIUtility::PickAmong(World, C.King, RescriptDecision, [](const FAICandidate&) { return true; }, (uint32)Id, Picked);
+				}
 				if (bOk && Picked.Candidate.Commands.Num() > 0)
 				{
 					XWCommand::Issue(World, Picked.Candidate.Commands[0]);
@@ -1822,7 +1825,7 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	C.bAsPlayer = bAsPlayer;
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	if (!C.King.IsSet() || !C.Data) { return; }
-	XWAICourtImpl::Court() = &C;
+	TGuardValue<XWAICourtImpl::FCourt*> Scope(XWAICourtImpl::Court(), &C);
 	XW_TICK(XWAICourtImpl::UpdateApproaches(World, C));   // 分段计时（L9c 朝政节奏：p300q 里 RunCourt 涨到 1.3 秒/回合）
 	XW_TICK(XWAICourtImpl::RunRescripts(World, C));
 	XWAICourtImpl::BuildCourt(World, Civ, C);
@@ -1833,7 +1836,6 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 		XW_TICK(XWAICourtImpl::AssignFieldDuties(World, C));
 		XW_TICK(XWAICourtImpl::RunExpandSlot(World, C));
 	}
-	XWAICourtImpl::Court() = nullptr;
 }
 
 void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ)
@@ -1844,10 +1846,8 @@ void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ)
 	C.bAsPlayer = true;
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	if (!C.King.IsSet() || !C.Data) { return; }
-	XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
-	XWAICourtImpl::Court() = &C;
+	TGuardValue<XWAICourtImpl::FCourt*> Scope(XWAICourtImpl::Court(), &C);
 	XWAICourtImpl::RunSchemeAdvice(World, C);
-	XWAICourtImpl::Court() = Before;
 }
 
 namespace
@@ -1883,11 +1883,11 @@ namespace
 		C.bAsPlayer = true;
 		XWAICourtImpl::BuildCourt(World, Civ, C);
 		if (!C.King.IsSet() || !C.Data) { return INDEX_NONE; }
-		XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
-		XWAICourtImpl::Court() = &C;
 		TArray<FAIScored> Pool;
-		XWAICourtImpl::BuildEdictPool(World, C, Pool);
-		XWAICourtImpl::Court() = Before;
+		{
+			TGuardValue<XWAICourtImpl::FCourt*> Scope(XWAICourtImpl::Court(), &C);
+			XWAICourtImpl::BuildEdictPool(World, C, Pool);
+		}
 		const FMemorialParams& P = XWParams::Get<FMemorialParams>();
 		TArray<TPair<float, const FXWCommand*>> Picks;
 		for (const FAIScored& X : Pool)

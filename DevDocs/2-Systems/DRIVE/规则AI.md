@@ -19,6 +19,7 @@ code:
   - XWCore: World/Rules/RulesDispatchTree
   - XWCore: World/Rules/RulesTrade
   - XWCore: World/Rules/RulesShared
+  - XWCore: World/RulesScratch
   - XWCore: World/RuleStats
   - XWCore: World/BehaviorTree
   - XWCore: World/AIUtility
