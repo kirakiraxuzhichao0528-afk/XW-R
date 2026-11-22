@@ -174,7 +174,7 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	}
 
 	// ⚠️ 2026-09-27（ER-6-11a d）：原来这里按途径表发主技能 / 领域（`GrantSkillsForRank`），随 `FPerson::Skills` 作废删除。
-	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式等 旧 H-121。
+	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式在升主教时 9 选 1（`XWSkillSlots`）。
 
 	// ⚠️ 2026-09-21：这里原本要把「沐浴神恩」那道门用掉（下一级重新沐浴）。
 	//    ⭐ 门已随养成废除，此处无事可做。

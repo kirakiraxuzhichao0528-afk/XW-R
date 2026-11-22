@@ -19,7 +19,7 @@ struct FNeutralSkillDef;
  *   术式不看武器（第 4 步 4c：兵种整套删了）
  *
  * 非凡者的神赐槽 = 晋升时选的神赐术式（ER-6-11g c1）：不卸、不能换。槽 2 / 3 等中阶。
- * 一条术式可以多人同时装。效果不执行（旧 H-58），D 级在凡人槽里的投射比例待定。
+ * 一条术式可以多人同时装。效果照 `SkillEffects.json` 执行（凡人槽的投射比例 2.0 取消）。
  *
  * 装上后失效（升成初阶、换了文明而新文明不会、表里删了这条）由 `TickValidate` 每回合统一卸下，
  * 晋升 / 移民 / 改信各条路径都不必分别处理。
@@ -33,7 +33,7 @@ enum class ESkillSlotResult : uint8
 	NoCivilization,   // 「会不会」按文明算
 	BadSlot,          // 槽号不在 1 ~ 4
 	SlotClosed,       // 这个槽还没开放
-	NotMortal,        // 这一格是神赐术式，不能换（名字沿用；旧 H-121）
+	NotMortal,        // 这一格是神赐术式，不能换（名字沿用）
 	UnknownSkill,     // 中立构筑池里没有这条
 	NotUnlocked,      // 本文明还没解开这张图纸
 	EmptySlot,        // 卸术式：这个槽本来就空（AI b2）
