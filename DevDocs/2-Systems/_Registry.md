@@ -26,15 +26,15 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [LAND.City](ECON/城市.md) | 城市 | L3 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry<br>XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: World/Serenity<br>XWCore: World/Relocation | Params.csv#CityFounding<br>Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Serenity<br>MoraleTiers.csv<br>Params.csv#Relocation | 重做 | 在跑 |
-| [LAND.Districts](ECON/建筑.md) | 建筑 | L3 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/BuildingPosts<br>XWCore: World/BuildingTiles | Buildings.csv<br>HomeBuildSites.csv<br>Params.csv#District<br>Params.csv#Posts<br>Buildings.csv#Effects | 重做 | 在跑 |
-| [LAND.Finance](ECON/财政.md) | 财政 | L3 |  | XWCore: World/Revenue | Params.csv#Revenue | 重做 | 在跑 |
-| [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 重做 | 在跑 |
-| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 重做 | 在跑 |
+| [LAND.City](ECON/城市.md) | 城市 | L3 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry<br>XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: World/Serenity<br>XWCore: World/Relocation | Params.csv#CityFounding<br>Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Serenity<br>MoraleTiers.csv<br>Params.csv#Relocation | 保留 | 在跑 |
+| [LAND.Districts](ECON/建筑.md) | 建筑 | L3 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/BuildingPosts<br>XWCore: World/BuildingTiles | Buildings.csv<br>HomeBuildSites.csv<br>Params.csv#District<br>Params.csv#Posts<br>Buildings.csv#Effects | 保留 | 在跑 |
+| [LAND.Finance](ECON/财政.md) | 财政 | L3 |  | XWCore: World/Revenue | Params.csv#Revenue | 保留 | 在跑 |
+| [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 保留 | 在跑 |
+| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 保留 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
-| [LAND.Trade](ECON/商路与集市.md) | 商路与集市 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes<br>XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Trade<br>Params.csv#Market<br>Params.csv#Commerce | 重做 | 在跑 |
-| [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |
-| [LAND.Yields](ECON/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields<br>XWCore: World/Revenue | Params.csv#Revenue<br>TerrainYields.csv | 重做 | 在跑 |
+| [LAND.Trade](ECON/商路与集市.md) | 商路与集市 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes<br>XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Trade<br>Params.csv#Market<br>Params.csv#Commerce | 保留 | 在跑 |
+| [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 保留 | 在跑 |
+| [LAND.Yields](ECON/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields<br>XWCore: World/Revenue | Params.csv#Revenue<br>TerrainYields.csv | 保留 | 在跑 |
 
 ## GROWTH · 支撑 · 成长（6）
 
@@ -75,12 +75,12 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/YogStart<br>XWCore: World/Adam | Params.csv#CivBirth<br>Params.csv#YogStart<br>Params.csv#Adam<br>Protagonist.json | 重做 | 在跑 |
+| [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/YogStart<br>XWCore: World/Adam | Params.csv#CivBirth<br>Params.csv#YogStart<br>Params.csv#Adam<br>Protagonist.json | 保留 | 在跑 |
 | [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 部分 |
-| [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
-| [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow<br>XWCore: World/GodKingdom<br>XWCore: World/HomeTerrain | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow<br>Params.csv#Pathway | 重做 | 在跑 |
-| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles<br>XW: UI/C3/SXWOraclePage<br>XW: UI/C3/SXWOracleReveal | Params.csv#Oracle<br>OracleArcana.csv<br>OracleItems.csv<br>OracleRewards.csv | 重做 | 在跑 |
-| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep<br>XWCore: World/GodWar<br>XWCore: World/Ultimates | Params.csv#Nyar<br>Params.csv#OuterGods<br>OuterGodsBeyond.csv<br>Params.csv#StarBattle<br>Params.csv#Expedition<br>Params.csv#Ultimate<br>Ultimates.csv<br>Monsters.csv | 重做 | 在跑 |
+| [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
+| [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow<br>XWCore: World/GodKingdom<br>XWCore: World/HomeTerrain | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow<br>Params.csv#Pathway | 保留 | 在跑 |
+| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles<br>XW: UI/C3/SXWOraclePage<br>XW: UI/C3/SXWOracleReveal | Params.csv#Oracle<br>OracleArcana.csv<br>OracleItems.csv<br>OracleRewards.csv | 保留 | 在跑 |
+| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep<br>XWCore: World/GodWar<br>XWCore: World/Ultimates | Params.csv#Nyar<br>Params.csv#OuterGods<br>OuterGodsBeyond.csv<br>Params.csv#StarBattle<br>Params.csv#Expedition<br>Params.csv#Ultimate<br>Ultimates.csv<br>Monsters.csv | 保留 | 在跑 |
 
 ## DRIVE · 驱动（6）
 

@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（43）
+## 重做（30）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 在跑 · 等 未排期
 - [AGENT.Obedience](COURT/听令.md) 听令 · 在跑 · 等 未排期
@@ -28,26 +28,13 @@
 - [COURT.CourtDay](COURT/御前日与召见.md) 御前日与召见 · 部分 · 等 未排期
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 未排期
 - [DRIVE.PlayerEvents](COURT/呈报.md) 呈报 · 部分 · 等 未排期
-- [LAND.City](ECON/城市.md) 城市 · 在跑 · 等 未排期
 - [LAND.Diplomacy](NATIONS/外交.md) 外交 · 在跑 · 等 未排期
 - [LAND.Disasters](WORLD/灾害.md) 灾害 · 在跑 · 等 未排期
-- [LAND.Districts](ECON/建筑.md) 建筑 · 在跑 · 等 未排期
 - [LAND.Family](SOCIETY/情爱与家族.md) 情爱与家族 · 部分 · 等 未排期
-- [LAND.Finance](ECON/财政.md) 财政 · 在跑 · 等 未排期
 - [LAND.Government](COURT/制度.md) 制度 · 部分 · 等 未排期
 - [LAND.Governor](COURT/官爵与朋党.md) 官爵与朋党 · 在跑 · 等 未排期
-- [LAND.Improvements](ECON/改良.md) 地块经营 · 在跑 · 等 未排期
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑 · 等 未排期
-- [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 未排期
 - [LAND.Tile](WORLD/地图.md) 地图 · 在跑 · 等 未排期
-- [LAND.Trade](ECON/商路与集市.md) 商路与集市 · 在跑 · 等 未排期
-- [LAND.Wonders](ECON/构筑神迹.md) 构筑神迹 · 在跑 · 等 未排期
-- [LAND.Yields](ECON/产出.md) 产出 · 在跑 · 等 未排期
-- [YOG.CivBirth](GODS/开局与建国.md) 开局与建国 · 在跑 · 等 未排期
-- [YOG.Gaze](GODS/神注视.md) 神注视 · 部分 · 等 未排期
-- [YOG.Gods](GODS/神.md) 神 · 在跑 · 等 未排期
-- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 未排期
-- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 未排期
 - [YOG.Reason](WORLD/账.md) 账 · 在跑 · 等 未排期
 
 ## 删除（0）
@@ -58,7 +45,7 @@
 
 （无）
 
-## 保留（21）
+## 保留（34）
 
 - [AGENT.Appeasement](GROWTH/安抚物与装备.md) 安抚物与装备 · 在跑
 - [BASE.Chronicle](STORY/编年史与世界事件.md) 编年史与世界事件 · 在跑
@@ -74,10 +61,23 @@
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑
 - [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) 开发与长跑工具 · 在跑
 - [DRIVE.RuleAI](DRIVE/规则AI.md) 规则 AI · 在跑
+- [LAND.City](ECON/城市.md) 城市 · 在跑
+- [LAND.Districts](ECON/建筑.md) 建筑 · 在跑
+- [LAND.Finance](ECON/财政.md) 财政 · 在跑
+- [LAND.Improvements](ECON/改良.md) 地块经营 · 在跑
 - [LAND.Landmarks](GROWTH/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑
+- [LAND.Production](ECON/生产.md) 生产 · 在跑
 - [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑
 - [LAND.Resources](ECON/资源.md) 资源 · 在跑
+- [LAND.Trade](ECON/商路与集市.md) 商路与集市 · 在跑
+- [LAND.Wonders](ECON/构筑神迹.md) 构筑神迹 · 在跑
+- [LAND.Yields](ECON/产出.md) 产出 · 在跑
 - [OUTER.Skills](GROWTH/术式.md) 术式 · 在跑
+- [YOG.CivBirth](GODS/开局与建国.md) 开局与建国 · 在跑
 - [YOG.Faith](GODS/信仰.md) 信仰 · 部分
+- [YOG.Gaze](GODS/神注视.md) 神注视 · 部分
+- [YOG.Gods](GODS/神.md) 神 · 在跑
+- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑
+- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑
