@@ -417,7 +417,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 
 	// --- 右键菜单（L9a-14，照批三样张）：标题一行、每项一行（右边小字是花费，点不了的灰掉、下面一行原因）、底下一行说明 ---
 	L.MenuItemRects.Reset();
-	L.MenuRect = FSlateRect();
 	if (L.MenuItems.Num() > 0)
 	{
 		const int32 MenuLayer = TextLayer + 3;
@@ -439,7 +438,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 		if (Pos.Y + Height > LocalSize.Y) { Pos.Y = L.MenuAt.Y - 6.0f - Height; }
 		LabelBox(OutDrawElements, MenuLayer, AllottedGeometry, Pos, FVector2f(Width, Height), XWColors::InkDeep * FLinearColor(1.0f, 1.0f, 1.0f, 0.92f));
 		LabelBox(OutDrawElements, MenuLayer, AllottedGeometry, Pos, FVector2f(Width, 2.0f), MenuViolet);
-		L.MenuRect = FSlateRect(Pos.X, Pos.Y, Pos.X + Width, Pos.Y + Height);
 		LabelText(OutDrawElements, MenuLayer + 1, AllottedGeometry, Pos + FVector2f(PadX, 6.0f), Title, SmallFont, XWColors::PaperDim);
 		const FVector2f Mouse = FVector2f(AllottedGeometry.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
 		float Y = Pos.Y + 6.0f + TitleSize.Y + 6.0f;

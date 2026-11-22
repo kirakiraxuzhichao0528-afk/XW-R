@@ -38,7 +38,6 @@ namespace XWC3ShellPagesImpl
 
 	TWeakPtr<SWidget>& MainLive() { static TWeakPtr<SWidget> V; return V; }
 	TWeakPtr<SWidget>& PauseLive() { static TWeakPtr<SWidget> V; return V; }
-	TWeakPtr<SWidget>& LoadingLive() { static TWeakPtr<SWidget> V; return V; }
 
 	// --- 确认框（模态） -------------------------------------------------------
 

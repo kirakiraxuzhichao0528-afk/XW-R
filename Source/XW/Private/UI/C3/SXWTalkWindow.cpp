@@ -50,7 +50,6 @@ namespace XWC3TalkImpl
 	int32& Revealed() { static int32 V = 0; return V; }       // 放出了几句（规则一次排出至多 3 句，界面一句一句放）
 	int32& RevealDialogue() { static int32 V = INDEX_NONE; return V; }
 	double& NextReveal() { static double V = 0.0; return V; }
-	int32& MenuLine() { static int32 V = INDEX_NONE; return V; }
 
 	const FName IntentIds[] = { TEXT("Persuade"), TEXT("Promise"), TEXT("Threaten"), TEXT("Probe"), TEXT("Soothe") };
 	const FName FaceIds[] = { TEXT("Praise"), TEXT("Nod"), TEXT("Frown"), TEXT("Grim"), TEXT("Sneer") };

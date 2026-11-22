@@ -55,7 +55,6 @@ struct FXWMapLabels
 	/** 现在开的透镜（C3 第 26 步 O18：地图透镜之外只留城上的小标，地上的标收起） */
 	EXWLens Lens = EXWLens::None;
 	mutable TArray<FSlateRect> MenuItemRects;
-	mutable FSlateRect MenuRect;
 };
 
 /**
