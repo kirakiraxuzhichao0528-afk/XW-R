@@ -272,6 +272,10 @@ namespace XWCommand
 	/** 同上，给 JSON 对象（观察层把候选指令嵌进局面用） */
 	XWCORE_API TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FString& OutError);
+	/** 文字 → 句柄：先认「下标.代数」（`ToJson` 写的那种），再按名字找（重名取注册表里第一个）；找不到返回 false、不打日志（代码规范 A4：开发命令也调这三个） */
+	XWCORE_API bool ParsePerson(const FXWWorld& World, const FString& Text, FPersonHandle& Out);
+	XWCORE_API bool ParseCity(const FXWWorld& World, const FString& Text, FCityHandle& Out);
+	XWCORE_API bool ParseCiv(const FXWWorld& World, const FString& Text, FCivilizationHandle& Out);
 
 	/** 日志一条 → 一行 JSON（写文件用） */
 	XWCORE_API FString LogEntryToJson(const FCommandLogEntry& Entry);

@@ -1398,6 +1398,9 @@ namespace
 		return true;
 	}
 
+}
+
+/** 下面三个公开（代码规范 A4，`Commands.h`）：开发命令与 JSON 指令共用一套解析 */
 	bool ParsePerson(const FXWWorld& World, const FString& Text, FPersonHandle& Out)
 	{
 		if (ParseHandleText(Text, Out)) { return true; }
@@ -1437,6 +1440,8 @@ namespace
 		return false;
 	}
 
+namespace
+{
 	TSharedRef<FJsonValue> TileValue(const FXWWorld& World, int32 Tile)
 	{
 		const FHexOffset O = World.GetGrid().ToOffset(Tile);
