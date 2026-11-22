@@ -62,8 +62,6 @@ struct FXWLLMReply
 	FString Reasoning;
 	TArray<FXWLLMToolCall> ToolCalls;
 	FString FinishReason;
-	/** 200 时的原始回复体（排查用） */
-	FString RawBody;
 	int32 PromptTokens = 0;
 	int32 CompletionTokens = 0;
 	/** 从真正发出到收完 */

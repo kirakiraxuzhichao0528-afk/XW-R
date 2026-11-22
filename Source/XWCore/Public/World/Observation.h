@@ -357,8 +357,6 @@ struct FCivObservation
 	/** 每棵树在研的节点与已投入 */
 	TArray<FName> Research;
 	TArray<float> ResearchInvested;
-	/** 国策还空着几个槽（L3d-2，规则兜底填槽用） */
-	int32 PolicySlotsFree = 0;
 	TArray<FSkillBlueprint> Blueprints;
 	TArray<TPair<FName, float>> Stockpile;
 	TArray<FCitySummary> Cities;

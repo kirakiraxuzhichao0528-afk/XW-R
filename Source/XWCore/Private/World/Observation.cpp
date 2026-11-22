@@ -1353,7 +1353,6 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.Research.Add(Node);
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
-	Out.PolicySlotsFree = FMath::Max(0, XWRegime::GetPolicySlots(World, Out.Civ) - XWPolicies::CountUsed(World, Out.Civ));
 	Out.Blueprints = Civ->SkillBlueprints;
 	SortedStockpile(*Civ, Out.Stockpile);
 	TArray<FCityHandle> Cities;

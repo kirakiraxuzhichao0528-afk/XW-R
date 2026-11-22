@@ -98,7 +98,6 @@ namespace
 	/** 解析 200 的回复体：choices[0].message 的文字、思考、工具调用，finish_reason，usage */
 	void ParseBody(const FString& Body, FXWLLMReply& Reply)
 	{
-		Reply.RawBody = Body;
 		TSharedPtr<FJsonObject> Root;
 		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Body);
 		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { Reply.Error = TEXT("reply is not JSON: ") + Clip(Body); return; }
