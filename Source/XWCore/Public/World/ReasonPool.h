@@ -3,13 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/PersonTypes.h"
 
 class FCityRegistry;
 class FEntityRegistry;
 class FGodRegistry;
 class FItemRegistry;
 class FXWWorld;
+struct FPerson;
 
 /**
  * ============================================================================

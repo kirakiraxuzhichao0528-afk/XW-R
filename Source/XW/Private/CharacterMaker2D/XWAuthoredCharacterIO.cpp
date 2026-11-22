@@ -5,6 +5,7 @@
 #include "Dom/JsonObject.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/Personality.h"
+#include "Entity/PersonTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"

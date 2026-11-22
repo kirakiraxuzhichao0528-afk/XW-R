@@ -139,6 +139,7 @@
 | `XWCore:Entity/PersonTemplate` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/PersonTypes` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/Personality` | [BASE.Person](SOCIETY/人.md) |
+| `XWCore:Entity/PersonalityTypes` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/RollDistribution` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/SequenceTable` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:Entity/SkillOpBuilders` | [BASE.Effects](WORLD/效果.md) |

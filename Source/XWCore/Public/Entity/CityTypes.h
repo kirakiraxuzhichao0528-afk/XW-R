@@ -5,7 +5,6 @@
 #include "CoreMinimal.h"
 #include "Core/XWArchive.h"
 #include "Entity/EntityHandles.h"
-#include "Entity/PersonTypes.h"
 #include "World/ProductionItem.h"
 #include "World/ProjectTypes.h"
 

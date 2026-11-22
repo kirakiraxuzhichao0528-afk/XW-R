@@ -3,8 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/AttributeTypes.h"
 #include "World/CombatParams.h"
+
+struct FPerson;
 
 /**
  * ============================================================================

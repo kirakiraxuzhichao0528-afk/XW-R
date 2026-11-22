@@ -425,3 +425,13 @@ FPersonality Roll(FRandomStream& Parent)
 	return Out;
 }
 }
+
+FArchive& operator<<(FArchive& Ar, FPersonality& P)
+{
+	for (float& Value : P.Functions)
+	{
+		Ar << Value;
+	}
+	Ar << P.Type;
+	return Ar;
+}

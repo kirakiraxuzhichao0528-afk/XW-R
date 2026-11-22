@@ -76,7 +76,7 @@ FPathResult XWMovement::PlanPath(const FXWWorld& World, FPersonHandle PersonHand
 		return Pathfinder.FindPath(Request);
 	}
 
-	// 控制区按**敌对**判定（`XWPeople::AreHostile`，ER-6-11d d1-c）—— 自己人不构成阻挡
+	// 控制区按**敌对**判定（`XWRelations::AreHostile`）—— 自己人不构成阻挡
 	Request.IsInEnemyZoC.BindLambda(
 		[&World, PersonHandle](int32 TileIndex)
 		{

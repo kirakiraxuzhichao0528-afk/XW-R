@@ -2,6 +2,8 @@
 
 #include "World/CombatStats.h"
 
+#include "Entity/PersonTypes.h"
+
 namespace XWCombatStats
 {
 

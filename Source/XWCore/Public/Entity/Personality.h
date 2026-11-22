@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/PersonalityTypes.h"
 
 /**
  * ============================================================================

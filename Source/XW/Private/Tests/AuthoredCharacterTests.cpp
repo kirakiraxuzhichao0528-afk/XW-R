@@ -7,6 +7,7 @@
 
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Entity/PersonTemplate.h"
+#include "Entity/PersonTypes.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 

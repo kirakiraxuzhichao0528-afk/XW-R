@@ -5,7 +5,9 @@
 #include "CoreMinimal.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/AttributeTypes.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/PersonalityTypes.h"
+
+struct FPerson;
 
 /**
  * ============================================================================

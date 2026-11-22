@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Core/XWArchive.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/EntityHandles.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/RegimeTypes.h"
 #include "World/YieldTypes.h"

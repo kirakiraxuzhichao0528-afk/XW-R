@@ -7,10 +7,10 @@
 #include "World/EffectExecutor.h"
 #include "Core/XWArchive.h"
 #include "Entity/EntityHandles.h"
-#include "Entity/PersonTypes.h"
 
 struct FNeutralSkillDef;
 class FXWWorld;
+struct FPerson;
 struct FCombatStats;
 struct FCombatParams;
 

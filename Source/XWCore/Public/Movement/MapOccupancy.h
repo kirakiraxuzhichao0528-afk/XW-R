@@ -3,10 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/EntityHandles.h"
 #include "Core/XWArchive.h"
 
 class FEntityRegistry;
+struct FPerson;
 class FHexGrid;
 
 /**

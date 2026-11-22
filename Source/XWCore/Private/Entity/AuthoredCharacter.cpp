@@ -3,6 +3,7 @@
 #include "Entity/AuthoredCharacter.h"
 
 #include "Entity/NameTable.h"
+#include "Entity/PersonTypes.h"
 
 FPerson FAuthoredCharacter::ToPerson(float AttributeBase, float MortalMovement) const
 {

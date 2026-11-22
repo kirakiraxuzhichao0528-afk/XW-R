@@ -7,6 +7,7 @@
 #include "World/ItemTypes.h"
 #include "Entity/GodTypes.h"
 #include "Entity/AttributeTypes.h"
+#include "Entity/SequenceTable.h"
 #include "World/SequenceParams.h"
 
 class FXWWorld;

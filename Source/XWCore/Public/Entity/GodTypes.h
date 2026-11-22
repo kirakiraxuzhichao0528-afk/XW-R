@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "Entity/PersonTypes.h"
+#include "Entity/AttributeTypes.h"
 
 // ⭐ 术式的效果指令表（阶段 7b-3）
 #include "Entity/SkillOps.h"

@@ -4,8 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Entity/AttributeTypes.h"
-#include "Entity/PersonTypes.h"
 #include "Entity/RollDistribution.h"
+
+struct FPerson;
 
 
 /**

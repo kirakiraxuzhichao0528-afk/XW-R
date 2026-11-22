@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "Entity/SequenceTable.h"
 #include "World/Disasters.h"
 #include "World/TileTypes.h"
 

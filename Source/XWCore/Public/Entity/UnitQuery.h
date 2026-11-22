@@ -4,9 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "Entity/PersonTypes.h"
 
 class FEntityRegistry;
+struct FPerson;
 
 /**
  * ============================================================================
