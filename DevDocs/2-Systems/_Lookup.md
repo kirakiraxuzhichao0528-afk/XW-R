@@ -503,8 +503,6 @@
 | 文件 | 卡片 |
 | --- | --- |
 | `/Game/ANIME_SKYBOX_V3` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
-| `/Game/Collections` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
-| `/Game/Developers` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/ArtAssets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `/Game/XW/ArtStyle` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |

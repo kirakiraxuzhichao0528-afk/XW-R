@@ -208,6 +208,10 @@ def data_files():
     return {p for p in out if not any(fnmatch.fnmatch(p, pat) for pat in DATA_EXCLUDE)}
 
 
+# 编辑器在本机生成、不进库的目录（新克隆里没有），不要求美术卡认领
+ASSET_EXCLUDE_ENGINE = {'Collections', 'Developers'}
+
+
 def asset_dirs():
     """需要美术卡认领的资产目录（Content 下的路径，/Game 形式）。"""
     out = []
@@ -215,7 +219,7 @@ def asset_dirs():
         if d.is_dir() and d.name not in ASSET_EXCLUDE_XW:
             out.append('/Game/XW/' + d.name)
     for d in sorted(CONTENT.iterdir()):
-        if d.is_dir() and d.name != 'XW' and not d.name.startswith('__'):
+        if d.is_dir() and d.name != 'XW' and not d.name.startswith('__') and d.name not in ASSET_EXCLUDE_ENGINE:
             out.append('/Game/' + d.name)
     return out
 
