@@ -111,7 +111,7 @@ public:
 
 	/**
 	 * 效果给的额外工作位（冗余审计第 139 问甲：国策、星按楼线加岗，效果 `PostSlots.<线>`）。
-	 * 世界每年派工前与读档后按效果骨架整张换掉（`FXWWorld::RefreshPostSlots`）；换完撤下超编的人。不进存档
+	 * 世界每年派工前与读档后按效果骨架整张换掉（`XWBuildingPosts::RefreshPostSlots`）；换完撤下超编的人。不进存档
 	 */
 	void SetExtraSlots(TMap<FDistrictHandle, int32>&& Extra);
 

@@ -55,6 +55,8 @@
 #include "World/OuterGods.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
+#include "World/Sequence.h"
 #include "Game/XWGameLog.h"
 
 namespace XWC3HudImpl
@@ -164,7 +166,7 @@ namespace XWC3HudImpl
 		if (!Node) { return XWText::Get(TEXT("UI.Hud.TechNone")); }
 		bEmpty = false;
 		const float Left = FMath::Max(0.0f, Node->Cost - C->Progress.GetInvested(Cur));
-		const float Fuel = W.ComputeCivilizationYields(Civ).Get(Tree == EProgressTree::Technology ? EYieldType::Science : EYieldType::Culture);
+		const float Fuel = XWCityYields::ComputeCivilizationYields(W, Civ).Get(Tree == EProgressTree::Technology ? EYieldType::Science : EYieldType::Culture);
 		const int32 Years = Fuel > 0.0f ? FMath::Max(1, FMath::CeilToInt(Left / Fuel)) : 0;
 		return Years > 0 ? XWTheme::Fmt(TEXT("UI.Hud.TechYears"), TEXT("Node"), FText::FromString(Node->DisplayName), TEXT("N"), XWText::Int(Years)) : XWTheme::Fmt(TEXT("UI.Hud.TechStalled"), TEXT("Node"), FText::FromString(Node->DisplayName));
 	}
@@ -370,7 +372,7 @@ namespace XWC3HudImpl
 			const float Cost = XWYogAbilities::GetCost(W, EYogAbility::Omnipresence);
 			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::Omnipresence, TEXT("menu/presence"), Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, Aiming(EYogAbility::Omnipresence), StartAim(EYogAbility::Omnipresence))];
 			// 万门归一：禁制、国库
-			const FUltimateDef* U = XWUltimates::FindForPath(W.GetPathwayOf(W.GetProtagonist()));
+			const FUltimateDef* U = XWUltimates::FindForPath(XWSequence::GetPathwayOf(W, W.GetProtagonist()));
 			const EUltimateResult R = XWUltimates::CheckReady(W, W.GetProtagonist());
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
 			const FText UNote = XWC3AllGates::IsActive() ? XWText::Get(TEXT("UI.Powers.Picking"))   // 进了选片：格子亮起、不再写锁着的原因（巡检 F4）

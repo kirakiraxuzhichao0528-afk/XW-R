@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/AttributeTypes.h"
 #include "World/SignatureSkills.h"
+#include "World/EquipmentParams.h"
 
 /**
  * ============================================================================
@@ -47,14 +48,6 @@ XWCORE_API const TCHAR* GetGearTierName(EGearTier Tier);
 XWCORE_API const TCHAR* GetGearTierId(EGearTier Tier);   // 英文 Id
 /** 安抚物品级落在装备的哪一档：普通 / 优秀 → 凡品，无暇 / 完美 → 完美，传说 / 神话 → 神话 */
 XWCORE_API EGearTier GetGearTierOf(EAppeasementTier Tier);
-
-/** 装备品级倍率的可调参数（数值在 `Params.csv` 的 Equipment 段） */
-struct FEquipmentParams
-{
-	/** 按安抚物品级：普通 / 优秀 / 无暇 / 完美 / 传说 / 神话；打造时两件取平均 */
-	float TierMultiplier[6];
-
-};
 
 /** 一件装备的定义 */
 struct FEquipmentDef

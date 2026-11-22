@@ -20,6 +20,7 @@
 #include "World/YieldTypes.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
 
 namespace XWC3Court
 {
@@ -158,7 +159,7 @@ namespace XWC3Court
 		const FXWWorld* W = World();
 		const FCivilization* C = W ? W->GetEntities().FindCivilization(YogCiv()) : nullptr;
 		if (!C) { return FText::GetEmpty(); }
-		const FYields PerTurn = W->ComputeCivilizationYields(YogCiv());
+		const FYields PerTurn = XWCityYields::ComputeCivilizationYields(*W, YogCiv());
 		FString Lines;
 		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 		{

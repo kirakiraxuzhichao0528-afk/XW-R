@@ -33,6 +33,8 @@
 #include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/Pantheon.h"
 #include "World/Regime.h"
 #include "World/RegimeTypes.h"
 #include "World/Aging.h"
@@ -244,8 +246,8 @@ namespace
 	/** 两国主信的神的途径在神谱上刻意拉远（神谱宿怨，L9c 相遇与打仗） */
 	bool HasGodFeud(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward)
 	{
-		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));
-		const FGod* Theirs = World.GetGods().Find(World.FindGodOf(Toward));
+		const FGod* Mine = World.GetGods().Find(XWPantheon::FindGodOf(World, From));
+		const FGod* Theirs = World.GetGods().Find(XWPantheon::FindGodOf(World, Toward));
 		if (!Mine || !Theirs || Mine->Pathway == Theirs->Pathway) { return false; }
 		const FString A = Mine->Pathway.ToString(), B = Theirs->Pathway.ToString();
 		for (const FPantheonRelation& R : XWPantheonContent::GetRelations()) { if (!R.bNear && ((R.A == A && R.B == B) || (R.A == B && R.B == A))) { return true; } }
@@ -453,7 +455,7 @@ FPersonHandle PostEnvoy(FXWWorld& World, FCivilizationHandle Civ, FCivilizationH
 	if (!Pick.IsSet() || !XWOffices::Appoint(World, Pick, EnvoyOffice, Reason)) { return FPersonHandle(); }
 	// 撤下地图、不在任何城的名单里（同关着的人）：住在对方首都，不算对方市民；俸禄照旧从出发的首都领（出发城）
 	if (const FCityHandle In = World.GetCities().GetCityOf(Pick); In.IsSet()) { World.GetCities().RemoveCitizen(In, Pick); }
-	else if (const FPerson* P0 = World.GetEntities().FindPerson(Pick); P0 && P0->IsOnMap()) { World.TakePersonOffMap(Pick); }
+	else if (const FPerson* P0 = World.GetEntities().FindPerson(Pick); P0 && P0->IsOnMap()) { XWMovement::TakePersonOffMap(World, Pick); }
 	if (FPerson* P = World.GetEntities().FindPerson(Pick))
 	{
 		P->State = EPersonState::OnMap;
@@ -675,7 +677,7 @@ namespace
 	/** 有没有王（首都城主）——有就能下外交指令，人在哪、倒没倒下都行（2026-10-03 用户改：原来要人在首都城里） */
 	EDiploOrderResult CheckKing(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		return World.GetEntities().FindPerson(World.GetKingOf(Civ)) ? EDiploOrderResult::Ok : EDiploOrderResult::NoKing;
+		return World.GetEntities().FindPerson(XWGovernor::GetMonarch(World, Civ)) ? EDiploOrderResult::Ok : EDiploOrderResult::NoKing;
 	}
 
 	/** Proposer 提的议和还在不在（没过期） */
@@ -982,12 +984,12 @@ void TickDiplomacy(FXWWorld& World)
 			const int32 From = Person->TileIndex;
 			Disk.Reset();
 			World.GetGrid().GetSpiral(From, 10, Disk);
-			const FMovementCostParams Move = World.GetMovementParamsFor(PersonHandle);
+			const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, PersonHandle);
 			bool bMoved = false;
 			for (int32 T : Disk)   // 由近到远
 			{
-				if (T == From || World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(PersonHandle, T)) { continue; }
-				bMoved = World.PlacePersonAt(PersonHandle, T);
+				if (T == From || XWCityDefense::IsCityCenter(World, T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !XWMovement::CanStandAt(World, PersonHandle, T)) { continue; }
+				bMoved = XWMovement::PlacePersonAt(World, PersonHandle, T);
 				if (bMoved) { break; }
 			}
 			UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] Borders: %s stands in closed territory, %s"), *Person->Name, bMoved ? TEXT("moved outside the border") : TEXT("no free tile outside within 10 tiles, staying"));
@@ -1053,7 +1055,7 @@ FFaithFrictionParts GetFaithFrictionParts(const FXWWorld& World, FCivilizationHa
 {
 	FFaithFrictionParts Out;
 	if (!From.IsSet() || !Toward.IsSet() || From == Toward) { return Out; }
-	const FGodHandle TheirGod = World.FindGodOf(Toward);
+	const FGodHandle TheirGod = XWPantheon::FindGodOf(World, Toward);
 	TArray<FCityHandle> Mine;
 	World.GetCities().GetCitiesOf(From, Mine);
 	int32 Citizens = 0, Believers = 0;
@@ -1132,7 +1134,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(World, From, Toward) * P.OpinionPerFriction;
 	Out.Contributions[(int32)EOpinionSource::Covenant] = XWModifiers::Apply(World, FModifierTarget::OfCiv(Toward), TEXT("OpinionOfUs"), 0.0f);   // 盟约：对方的效果 OpinionOfUs（国策「朝贡册封」）
 	{
-		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));   // 同一阵线（L5c）：我主信的神已是古神，对犹格文明
+		const FGod* Mine = World.GetGods().Find(XWPantheon::FindGodOf(World, From));   // 同一阵线（L5c）：我主信的神已是古神，对犹格文明
 		Out.Contributions[(int32)EOpinionSource::SameFront] = Mine && Mine->State == EGodState::Elder && World.IsPlayerControlled(Toward) ? P.OpinionSameFront : 0.0f;
 	}
 	{

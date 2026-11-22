@@ -201,6 +201,9 @@ namespace XWModifiers
 	XWCORE_API bool CheckTileLocal(const TArray<FModifierEntry>& Entries, FString& OutError);
 	/** 条目里 `TileYield.*` 各项在这一格上合起来是多少（条件按这一格判断） */
 	XWCORE_API FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile);
+
+	/** 重算每个人身上效果骨架给的四维加值缓存（`FPerson::ModifierAttrBonus`，效果 `Attr.*`；5d-1）：每回合开头、换体制、读档后调 */
+	XWCORE_API void RefreshAttributeBonuses(FXWWorld& World);
 }
 
 /** 在 .cpp 里用：`static FXWModifierProviderRegistrar GProvider(&Provide);` */

@@ -685,7 +685,7 @@ namespace XWC3CityImpl
 
 	TSharedRef<SWidget> SCityPage::YieldStrip(const FXWWorld& W, const TArray<FCityYieldSource>& Src)
 	{
-		const FYields Total = W.ComputeCityYields(City);
+		const FYields Total = XWCityYields::ComputeCityYields(W, City);
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 		{
@@ -1318,7 +1318,7 @@ namespace XWC3CityImpl
 	TSharedRef<SWidget> SCityPage::Food(const FXWWorld& W, const FCity& C, const TArray<FCityYieldSource>& Src, bool& bAlarm)
 	{
 		const int32 Pop = C.GetPopulation();
-		const float FoodYield = W.ComputeCityYields(City).Get(EYieldType::Food);
+		const float FoodYield = XWCityYields::ComputeCityYields(W, City).Get(EYieldType::Food);
 		const float Eat = Pop * W.GrowthParams.FoodPerCitizen;
 		const float HouseMul = XWCityGrowth::GetHousingGrowthMultiplier(Pop, C.Housing, W.GrowthParams);
 		float Surplus = FoodYield - Eat;

@@ -288,7 +288,7 @@ void TickYear(FXWWorld& World)
 		if (!City) { continue; }
 
 		// 朝见：首都有王座大厅时，各城城主对王忠诚、好感 +
-		const FPersonHandle King = World.GetKingOf(City->Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, City->Civilization);
 		const FCityHandle Capital = Cities.GetCapitalOf(City->Civilization);
 		if (King.IsSet() && XWGovernor::GetGovernor(World, *City).IsSet() && XWGovernor::GetGovernor(World, *City) != King && Capital.IsSet() && CityHasBuilding(World, Capital, AudienceBuilding))
 		{

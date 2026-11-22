@@ -9,6 +9,7 @@ struct FPerson;
 struct FAppearance;
 
 class FXWWorld;
+struct FAuthoredCharacter;
 
 /**
  * ============================================================================
@@ -97,4 +98,25 @@ namespace XWAdam
 
 	/** 每年：在囚就往主角个人账透神性 */
 	XWCORE_API void TickYear(FXWWorld& World);
+
+	/**
+	 * 造亚当（2.0 落地 B1-8）：黑山羊途径的准神，囚在理性之树投影正中那一格（`XWAdam::FindTreeRootTile`），移动力 0；
+	 * 两位看护者守在边上（`XWAdam::SeedGuardians`）。真开局调一次；场景用 `{"Do":"SpawnAdam"}`。已经有亚当就不再造
+	 */
+	XWCORE_API void SpawnAdam(FXWWorld& World);
+
+	/** ⭐ 灌入出生池。⚠️ 会**清空**原有的池子与游标 */
+	XWCORE_API void SetBirthPool(FXWWorld& World, TArray<FAuthoredCharacter>&& Characters);
+
+	/** 池子里还剩几个没被生出来 */
+	XWCORE_API int32 GetBirthPoolRemaining(const FXWWorld& World);
+
+	/**
+	 * ⭐⭐ 从池子里取下一个人 —— **取完为止**。
+	 *
+	 * ⚠️ 池子空了返回 `false`，调用方应当退回 `XWPersonTemplates::RollDefault`。
+	 *    ⭐ 不在这里自己退回：⚠️ 那样调用方就分不清"这个人是设计好的"
+	 *    还是"随机滚出来的"，而那正是日志里最该说清的一句。
+	 */
+	XWCORE_API bool TakeFromBirthPool(FXWWorld& World, FPerson& OutPerson, FAppearance& OutAppearance);
 }

@@ -51,6 +51,8 @@
 #include "Game/XWDemoGameMode.h"
 #include "World/Holdings.h"
 #include "World/XWWorld.h"
+#include "World/Adam.h"
+#include "World/Pantheon.h"
 #include "Entity/Personality.h"
 #include "World/Bonds.h"
 #include "World/Stances.h"
@@ -250,7 +252,7 @@ void RunSimulation(const TArray<FString>& Args)
 		TArray<FAuthoredCharacter> Pool = XWAuthoredCharacterIO::LoadAll();
 		if (Pool.Num() > 0)
 		{
-			World.SetBirthPool(MoveTemp(Pool));
+			XWAdam::SetBirthPool(World, MoveTemp(Pool));
 		}
 	}
 
@@ -590,7 +592,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 
 		UE_LOG(LogXW, Display,
 			TEXT("[XW.Sim] Birth pool left %d | reason pool %.0f | civilizations %d | cities %d"),
-			World.GetBirthPoolRemaining(),
+			XWAdam::GetBirthPoolRemaining(World),
 			World.GetReasonPool().GetAvailable(),
 			Civs.Num(),
 			World.GetCities().Num());
@@ -787,12 +789,12 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				const FDiplomacyParams& DP = World.DiplomacyParams;
 				auto KingName = [&World](FCivilizationHandle Civ) -> FString
 				{
-					const FPerson* King = World.GetEntities().FindPerson(World.GetKingOf(Civ));
+					const FPerson* King = World.GetEntities().FindPerson(XWGovernor::GetMonarch(World, Civ));
 					return King ? King->Name : FString(TEXT("vacant"));
 				};
 				auto Initial = [&World](FCivilizationHandle Civ) -> FString
 				{
-					const FPerson* King = World.GetEntities().FindPerson(World.GetKingOf(Civ));
+					const FPerson* King = World.GetEntities().FindPerson(XWGovernor::GetMonarch(World, Civ));
 					const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 					const FString Name = King ? King->Name : C ? C->Name : FString();
 					return Name.IsEmpty() ? FString(TEXT("?")) : Name.Left(1);
@@ -812,7 +814,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				const FObservedCiv& O = ProbeObs.Others[0];
 				const FCivilizationHandle Target = O.Handle;
 				const FCivilization* Them = World.GetEntities().FindCivilization(Target);
-				const FGod* God = World.GetGods().Find(World.FindGodOf(Target));
+				const FGod* God = World.GetGods().Find(XWPantheon::FindGodOf(World, Target));
 				const EDiplomaticState State = XWRelations::GetState(World, ViewerCiv, Target);
 				TArray<FString> Rows;
 				const FString Truce = O.TruceUntil != INDEX_NONE ? FString::Printf(TEXT(", truce %d turns"), FMath::Max(0, O.TruceUntil - World.GetCurrentTurn())) : FString();
@@ -865,7 +867,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				{
 					FXWCommand C;
 					C.Verb = Verb;
-					C.Issuer = World.GetKingOf(ViewerCiv);
+					C.Issuer = XWGovernor::GetMonarch(World, ViewerCiv);
 					C.Source = ECommandSource::Player;
 					C.TargetCiv = Target;
 					const FCommandResult R = XWCommand::Check(World, C);

@@ -59,6 +59,8 @@
 #include "World/Morale.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
+#include "World/Sequence.h"
 #include "Core/XWText.h"
 
 namespace XWObserve
@@ -103,7 +105,7 @@ namespace
 			OutTiles.Add(Tile);
 
 			// 见过的城：城中心见过就算
-			if (World.IsCityCenter(T))
+			if (XWCityDefense::IsCityCenter(World, T))
 			{
 				const FCityHandle CityHandle = World.GetCities().GetTileOwner(T);
 				const FCity* City = World.GetCities().Find(CityHandle);
@@ -622,7 +624,7 @@ namespace
 			}
 			Parts.bListed = true;
 			TArray<const FNeutralSkillDef*> GodSkills;
-			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Handle), GodSkills);
+			XWSignatureSkills::GetGodSkills(XWSequence::GetPathwayOf(World, Handle), GodSkills);
 			for (const FNeutralSkillDef* Def : GodSkills) { if (!XWSequence::GetGodSkillHolder(World, Def->Id).IsSet()) { Parts.GodSkills.Add(Def->Id); } }   // 有人持有的不列（5j）
 			TArray<FItemHandle> Stored;
 			XWItems::GetAvailableTo(World, Handle, Stored);   // 自己身上带的在前，再是首都国库（补完 C3b-0）
@@ -1155,7 +1157,7 @@ namespace
 				Out2.Add(D);
 			};
 			Add(EDealItemKind::Gold, bKnowAll ? FMath::FloorToFloat(XWHoldings::Get(World, FHolder::Treasury(Giver), EYieldType::Gold)) : -1.0f);
-			Add(EDealItemKind::GoldPerTurn, bKnowAll ? FMath::FloorToFloat(World.ComputeCivilizationYields(Giver).Get(EYieldType::Gold)) : -1.0f);
+			Add(EDealItemKind::GoldPerTurn, bKnowAll ? FMath::FloorToFloat(XWCityYields::ComputeCivilizationYields(World, Giver).Get(EYieldType::Gold)) : -1.0f);
 			Add(EDealItemKind::NoPreachPromise, 0.0f);
 			Add(EDealItemKind::OpenBorders, 0.0f);
 			// 城：首都不能交；对方的只列我见过的
@@ -1250,7 +1252,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = XWGovernor::GetGovernor(World, *City); }
 	else if (City->Civilization.IsSet())
 	{
-		const FPersonHandle King = World.GetKingOf(City->Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, City->Civilization);
 		if (World.GetEntities().FindPerson(King)) { Out.Issuer = King; Out.bIssuerIsKing = true; }
 	}
 
@@ -1270,7 +1272,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心（1e-1）
 	Out.Morale = Morale.Value;
 	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
-	Out.Yields = World.ComputeCityYields(CityHandle);
+	Out.Yields = XWCityYields::ComputeCityYields(World, CityHandle);
 	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::OfCity(CityHandle)); }   // 本城的库（首都 = 国库，L4-1）
 	Out.Queue = City->ProductionQueue;
 	Out.Projects = City->Projects;
@@ -1307,7 +1309,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	}
 	// 最近发生的事；王这回合下了什么（指令日志里这回合王下的文明指令，和替这座城代下的城指令）
 	EventsForCity(World, CityHandle, *City, Out.Events);
-	const FPersonHandle King = City->Civilization.IsSet() ? World.GetKingOf(City->Civilization) : FPersonHandle();
+	const FPersonHandle King = City->Civilization.IsSet() ? XWGovernor::GetMonarch(World, City->Civilization) : FPersonHandle();
 	if (King.IsSet())
 	{
 		const FString CityText = FString::Printf(TEXT("%d.%d"), CityHandle.Index, CityHandle.Generation);
@@ -1339,12 +1341,12 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	const FEntityRegistry& Entities = World.GetEntities();
 	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
 	if (!Civ) { return Out; }
-	const FPersonHandle King = World.GetKingOf(CivHandle);
+	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 	if (Entities.FindPerson(King)) { Out.Issuer = King; }
 
 	// --- 本文明 ---
 	Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(CivHandle));
-	Out.Yields = World.ComputeCivilizationYields(CivHandle);
+	Out.Yields = XWCityYields::ComputeCivilizationYields(World, CivHandle);
 	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
 	Out.Era = (int32)XWEra::GetEra(World);   // 全世界共用的时代（重做落地 3a）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
@@ -1411,7 +1413,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		O.bDelegationReceived = XWDiplomacy::HasDelegation(World, Other, CivHandle);
 		if (O.Intel >= EIntelLayer::Surface)
 		{
-			O.King = World.GetKingOf(Other);
+			O.King = XWGovernor::GetMonarch(World, Other);
 			O.God = Them->PrimaryGod;
 			O.TheirOpinion = XWDiplomacy::ComputeOpinion(World, Other, CivHandle);
 			O.CityCount = TheirCities.Num();
@@ -1879,7 +1881,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (const FProductionItem& Item : Obs.Queue)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("item"), World.DescribeProduction(Obs.City, Item));
+		O->SetStringField(TEXT("item"), XWProduction::DescribeProduction(Obs.City, Item));
 		O->SetNumberField(TEXT("progress"), Round1(Item.AccumulatedProduction));
 		O->SetNumberField(TEXT("cost"), Round1(Item.ProductionCost));
 		Queue.Add(MakeShared<FJsonValueObject>(O));
@@ -1902,7 +1904,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		const FDistrict* D = World.GetDistricts().Find(DH);
 		if (!D) { continue; }
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("district"), World.GetDistrictName(*D));
+		O->SetStringField(TEXT("district"), XWBuilding::GetDistrictName(*D));
 		O->SetField(TEXT("tile"), TileValue(World, D->TileIndex));
 		if (const FBuildingDef* Def = XWBuilding::Find(D->Building)) { O->SetStringField(TEXT("building"), NameAndId(Def->DisplayName, D->Building)); O->SetNumberField(TEXT("level"), Def->Level); }
 		TArray<TSharedPtr<FJsonValue>> A;
@@ -1932,7 +1934,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		O->SetStringField(TEXT("rank"), GetSequenceRankName(C.Rank));
 		O->SetNumberField(TEXT("divinity"), Round1(C.Divinity));
 		if (C.WorkTile != INDEX_NONE) { O->SetField(TEXT("works"), TileValue(World, C.WorkTile)); }
-		if (const FDistrict* D = World.GetDistricts().Find(C.SpecialistAt)) { O->SetStringField(TEXT("specialistAt"), World.GetDistrictName(*D)); }
+		if (const FDistrict* D = World.GetDistricts().Find(C.SpecialistAt)) { O->SetStringField(TEXT("specialistAt"), XWBuilding::GetDistrictName(*D)); }
 		Citizens.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Root->SetArrayField(TEXT("citizens"), Citizens);

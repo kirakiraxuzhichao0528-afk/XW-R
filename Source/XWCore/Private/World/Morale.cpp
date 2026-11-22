@@ -22,6 +22,7 @@
 #include "World/Serenity.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 const TCHAR* GetMoraleBreakId(EMoraleBreak Kind)
@@ -223,7 +224,7 @@ namespace
 		const FMovePlan Plan = XWMoveOrders::Plan(World, Who, T->TileIndex);   // 够不着：朝他走
 		for (int32 I = Plan.Tiles.Num() - 2; I > 0; --I)
 		{
-			if (Plan.TurnOf.IsValidIndex(I) && Plan.TurnOf[I] <= 1 && World.MovePersonTo(Who, Plan.Tiles[I])) { break; }
+			if (Plan.TurnOf.IsValidIndex(I) && Plan.TurnOf[I] <= 1 && XWMovement::MovePersonTo(World, Who, Plan.Tiles[I])) { break; }
 		}
 	}
 

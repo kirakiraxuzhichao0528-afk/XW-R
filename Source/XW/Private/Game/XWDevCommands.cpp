@@ -108,11 +108,14 @@
 #include "World/Rules.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/WorldVision.h"
 #include "World/WorldMap.h"
 #include "Hex/HexGrid.h"
 #include "Algo/Find.h"
 #include "World/AIUtility.h"
 #include "Game/XWGameLog.h"
+#include "World/Observation.h"
 
 /**
  * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
@@ -604,7 +607,7 @@ namespace
 			GrantWithPrereqs(Civ->Progress, Trees, FName(*Args[0]), Count);
 		}
 
-		World.RefreshKnowledge(CivHandle);
+		XWVision::RefreshKnowledge(World, CivHandle);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("%s unlocked %d nodes (the AI switches government next turn)"), *Civ->Name, Count);
 	}
@@ -2087,7 +2090,7 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
-		const FName Pathway = World.GetPathwayOf(Who);
+		const FName Pathway = XWSequence::GetPathwayOf(World, Who);
 		TArray<const FNeutralSkillDef*> Skills;
 		XWSignatureSkills::GetGodSkills(Pathway, Skills);
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
@@ -2310,7 +2313,7 @@ namespace
 		{
 			TArray<int32> Around;
 			World.GetGrid().GetNeighbors(P->TileIndex, Around);
-			for (int32 T : Around) { if (World.CanStandAt(Who, T)) { C.Tile = T; break; } }
+			for (int32 T : Around) { if (XWMovement::CanStandAt(World, Who, T)) { C.Tile = T; break; } }
 		}
 		const FCommandResult R = Mode->IssuePlayerCommand(C, P->Civilization);
 		XW_DEV_LOG(TEXT("Obey order %s GoTo %d: %s | %s"), *P->Name, C.Tile, *R.Code, *R.Text);
@@ -2462,7 +2465,7 @@ namespace
 		if (!Who.IsSet() || !RequireOnMap(World, Who) || !RequireTurn(World, Who)) { return; }
 
 		const int32 Tile = FCString::Atoi(*Args[1]);
-		const bool bOk = World.PlacePersonAt(Who, Tile);
+		const bool bOk = XWMovement::PlacePersonAt(World, Who, Tile);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("Place at tile %d: %s"), Tile, bOk ? TEXT("done") : TEXT("cannot stand there"));
 	}
@@ -2475,7 +2478,7 @@ namespace
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet() || !RequireOnMap(World, Who) || !RequireTurn(World, Who)) { return; }
 
-		const bool bMoved = World.MovePersonTo(Who, FCString::Atoi(*Args[1]));
+		const bool bMoved = XWMovement::MovePersonTo(World, Who, FCString::Atoi(*Args[1]));
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("%s %s, now at tile %d, movement left %.1f"), *Person->Name,
@@ -2492,7 +2495,7 @@ namespace
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 
-		const ECityPassResult Result = World.LeaveCity(Who, Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : INDEX_NONE);
+		const ECityPassResult Result = XWMovement::LeaveCity(World, Who, Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : INDEX_NONE);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("Leave city: %s%s"), GetCityPassResultName(Result), Result == ECityPassResult::Ok ? *FString::Printf(TEXT(", at tile %d"), World.GetEntities().FindPerson(Who)->TileIndex) : TEXT(""));
 	}
@@ -2505,7 +2508,7 @@ namespace
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 
-		const ECityPassResult Result = World.EnterCity(Who);
+		const ECityPassResult Result = XWMovement::EnterCity(World, Who);
 		Mode->RefreshViewForDev();
 		XW_DEV_LOG(TEXT("Enter city: %s"), GetCityPassResultName(Result));
 	}
@@ -2553,7 +2556,7 @@ namespace
 		if (!RequireOnMap(World, Who)) { return; }
 		const FLeafSite Site = World.Exploration.Leaves[Index];
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
-		if (Person->TileIndex != Site.Tile && !World.PlacePersonAt(Who, Site.Tile))
+		if (Person->TileIndex != Site.Tile && !XWMovement::PlacePersonAt(World, Who, Site.Tile))
 		{
 			XW_DEV_LOG(TEXT("Cannot stand on tile %d"), Site.Tile);
 			return;
@@ -3030,7 +3033,7 @@ namespace
 		const FPersonHandle Hero = World.GetProtagonist();
 		const FPerson* P = World.GetEntities().FindPerson(Hero);
 		if (!P) { XW_DEV_LOG(TEXT("No protagonist in the world yet (appears after choosing the capital)")); return; }
-		const FName Pathway = World.GetPathwayOf(Hero);
+		const FName Pathway = XWSequence::GetPathwayOf(World, Hero);
 		XW_DEV_LOG(TEXT("Protagonist %s, Key of the Gate | %s | divinity %.0f | reason capacity %.0f | pathway %s quasi-god slots: %d / %d used"), *P->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->ReasonCapacity,
 			*Pathway.ToString(), XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::QuasiGod), GetSequenceQuota(ESequenceRank::QuasiGod));
 	}

@@ -12,6 +12,7 @@
 #include "Entity/GodTypes.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "Entity/CivilizationTypes.h"
@@ -887,8 +888,8 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 		if (!B.IsSet()) { return false; }
 		for (FPersonHandle P : { A, B })
 		{
-			if (!World.GetEntities().FindPerson(P)->IsOnMap()) { World.LeaveCity(P); }
-			World.TakePersonOffMap(P);
+			if (!World.GetEntities().FindPerson(P)->IsOnMap()) { XWMovement::LeaveCity(World, P); }
+			XWMovement::TakePersonOffMap(World, P);
 		}
 
 		// 第一处相邻、同层、都能站的两格（网格序 —— 确定性）
@@ -897,15 +898,15 @@ bool FXWCoreBattleDeterminismTest::RunTest(const FString& Parameters)
 		int32 TA = INDEX_NONE, TB = INDEX_NONE;
 		for (int32 T = 0; T < Grid.GetTileCount() && TB == INDEX_NONE; ++T)
 		{
-			if (!XWMovement::IsStandable(World.GetMap(), T, World.GetMovementParamsFor(A)) || !World.CanStandAt(A, T)) { continue; }
+			if (!XWMovement::IsStandable(World.GetMap(), T, XWMovement::GetMovementParamsFor(World, A)) || !XWMovement::CanStandAt(World, A, T)) { continue; }
 			Grid.GetNeighbors(T, Neighbors);
 			for (int32 N : Neighbors)
 			{
-				if (XWMovement::IsStandable(World.GetMap(), N, World.GetMovementParamsFor(B)) && World.CanStandAt(B, N)
+				if (XWMovement::IsStandable(World.GetMap(), N, XWMovement::GetMovementParamsFor(World, B)) && XWMovement::CanStandAt(World, B, N)
 					&& World.GetMap().GetTerrace(N).Tier == World.GetMap().GetTerrace(T).Tier) { TA = T; TB = N; break; }
 			}
 		}
-		if (TB == INDEX_NONE || !World.PlacePersonAt(A, TA) || !World.PlacePersonAt(B, TB)) { return false; }
+		if (TB == INDEX_NONE || !XWMovement::PlacePersonAt(World, A, TA) || !XWMovement::PlacePersonAt(World, B, TB)) { return false; }
 
 		// 轮流互打，谁倒了就停
 		for (int32 Round = 0; Round < 16; ++Round)

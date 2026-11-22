@@ -25,6 +25,10 @@
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
+#include "World/WorldMovement.h"
+#include "World/Pantheon.h"
+#include "World/WorldVision.h"
 #include "World/Network.h"
 #include "Entity/PersonTypes.h"
 #include "Core/XWLog.h"
@@ -212,7 +216,7 @@ namespace
 			const FGodHandle G = XWStances::GetMainGod(World, H.Person);
 			if (G.IsSet()) { Votes.FindOrAdd(G) += 1; }
 		}
-		const FGodHandle Own = World.FindGodOf(HeroCiv(World));
+		const FGodHandle Own = XWPantheon::FindGodOf(World, HeroCiv(World));
 		FGodHandle Best;
 		int32 Top = 0;
 		for (const TPair<FGodHandle, int32>& V : Votes)
@@ -227,8 +231,8 @@ namespace
 	/** 无处不在：真身落在哪一格（这一格站得住就这一格，不然挨着的、站得住的格里格号最小的；城的市中心落在城边、再进城） */
 	int32 LandingTile(const FXWWorld& World, FPersonHandle HeroHandle, int32 Tile)
 	{
-		const FMovementCostParams Move = World.GetMovementParamsFor(HeroHandle);
-		auto Good = [&](int32 T) { return World.GetGrid().IsValidIndex(T) && !World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, Move) && World.CanStandAt(HeroHandle, T); };
+		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, HeroHandle);
+		auto Good = [&](int32 T) { return World.GetGrid().IsValidIndex(T) && !XWCityDefense::IsCityCenter(World, T) && XWMovement::IsStandable(World.GetMap(), T, Move) && XWMovement::CanStandAt(World, HeroHandle, T); };
 		if (Good(Tile)) { return Tile; }
 		TArray<int32> Neighbors;
 		World.GetGrid().GetNeighbors(Tile, Neighbors);
@@ -358,7 +362,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		if (P && P->IsOnMap() && World.GetGrid().GetDistance(P->TileIndex, C.Tile) <= 1) { return Fail(TEXT("AlreadyThere"), TEXT("Yog.AlreadyThere")); }
 		if (P && !P->IsOnMap() && World.GetCities().GetCityOf(C.Issuer) == OwnCityAt(World, C.Tile) && OwnCityAt(World, C.Tile).IsSet()) { return Fail(TEXT("AlreadyThere"), TEXT("Yog.AlreadyThere")); }
 		if (XWBattleState::FindZoneOf(World, C.Issuer) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("Yog.InBattle")); }
-		if (P && !P->IsOnMap() && World.CanLeaveCity(C.Issuer) != ECityPassResult::Ok) { return Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding")); }
+		if (P && !P->IsOnMap() && XWMovement::CanLeaveCity(World, C.Issuer) != ECityPassResult::Ok) { return Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding")); }
 		return LandingTile(World, C.Issuer, C.Tile) != INDEX_NONE ? Ok() : Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding"));
 	}
 	case EYogAbility::KinSense:
@@ -394,15 +398,15 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	{
 	case EYogAbility::Omniscience:   // 只是视角，不动世界：这一年那一片全开、那里的人看得到心声
 		S.PresenceTile = C.Tile;
-		World.RefreshKnowledge(HeroCiv(World));
+		XWVision::RefreshKnowledge(World, HeroCiv(World));
 		break;
 	case EYogAbility::Omnipresence:   // 真身瞬移过去：有人看见，那一片主流信仰的神注视他
 	{
 		const int32 Land = LandingTile(World, C.Issuer, C.Tile);
 		const FPerson* P = Hero(World);
-		if (P && !P->IsOnMap()) { World.LeaveCity(C.Issuer); }   // 先出城（站到城边），再瞬移
-		World.PlacePersonAt(C.Issuer, Land);
-		if (OwnCityAt(World, C.Tile).IsSet()) { World.EnterCity(C.Issuer); }   // 落在自己的城：进城
+		if (P && !P->IsOnMap()) { XWMovement::LeaveCity(World, C.Issuer); }   // 先出城（站到城边），再瞬移
+		XWMovement::PlacePersonAt(World, C.Issuer, Land);
+		if (OwnCityAt(World, C.Tile).IsSet()) { XWMovement::EnterCity(World, C.Issuer); }   // 落在自己的城：进城
 		if (FPerson* Moved = World.GetEntities().FindPerson(C.Issuer)) { Moved->MovementLeft = 0.0f; }
 		const FGodHandle God = LocalGod(World, C.Tile);
 		if (God.IsSet() && Params().PresenceGaze > 0.0f)
@@ -522,7 +526,7 @@ bool TickUnseal(FXWWorld& World)
 	P->bSkillsSealed = false;
 	// 解封只解开术式与大招，神性照样等于国库（神国，用户 11-11；之前一版「一次给满到 2520」作废）
 	// 解开就马上有（汇总第 14 条甲）：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
-	const FName Pathway = World.GetPathwayOf(HeroHandle);
+	const FName Pathway = XWSequence::GetPathwayOf(World, HeroHandle);
 	const FName GodSkill = XWSequence::PickGodSkillFor(World, HeroHandle, Pathway);
 	P = World.GetEntities().FindPerson(HeroHandle);
 	if (P && !GodSkill.IsNone())

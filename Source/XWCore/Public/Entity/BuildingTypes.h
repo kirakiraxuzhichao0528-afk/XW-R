@@ -105,4 +105,7 @@ namespace XWBuilding
 
 	/** 这一栋的下一级（到顶了返回 nullptr） */
 	XWCORE_API const FBuildingDef* FindNext(FName Id);
+
+	/** 一格楼叫什么：现在这一级的楼名（2.0 落地 B5） */
+	XWCORE_API FString GetDistrictName(const FDistrict& District);
 }

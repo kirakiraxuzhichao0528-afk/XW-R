@@ -197,4 +197,7 @@ namespace XWProduction
 		const FCityRegistry& Cities, const FDistrictRegistry& Districts, const FEntityRegistry& Entities,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
 		const FProgressTreeSet& Trees, float Funds);
+
+	/** 生产队列里一项的显示（同 `FProductionItem::Describe`） */
+	XWCORE_API FString DescribeProduction(FCityHandle City, const FProductionItem& Item);
 }

@@ -35,6 +35,6 @@ namespace XWHomeTerrain
 	/** 这个文明主信的神的途径；没有主信、或这位神没有地形特色也照样返回（调用方看各项是不是空） */
 	XWCORE_API const FPathwayDef* GetPathwayOf(const FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 移动参数里地形特色那几项：偏爱地形的掩码、放开的地形、本国领土的判断（`FXWWorld::GetMovementParamsFor` 调） */
+	/** 移动参数里地形特色那几项：偏爱地形的掩码、放开的地形、本国领土的判断（`XWMovement::GetMovementParamsFor` 调） */
 	XWCORE_API void FillMovement(const FXWWorld& World, FCivilizationHandle Civ, FMovementCostParams& Out);
 }

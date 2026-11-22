@@ -9,6 +9,8 @@
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
+#include "World/Dossier.h"
 
 namespace XWExperience
 {
@@ -177,7 +179,7 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Person)
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster()) { return false; }
 	if (P->Rank >= ESequenceRank::Bishop) { return true; }
-	if (P->Civilization.IsSet() && World.GetKingOf(P->Civilization) == Person) { return true; }
+	if (P->Civilization.IsSet() && XWGovernor::GetMonarch(World, P->Civilization) == Person) { return true; }
 	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))   // 职守类身份：城主、官职（都记在关系网络里，不调官职模块）
 	{
 		for (const FRelationTie& Tie : Book->Ties)

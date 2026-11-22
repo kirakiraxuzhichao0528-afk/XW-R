@@ -23,6 +23,9 @@
 #include "World/DivinityFlow.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
+#include "World/WorldMovement.h"
+#include "World/Pantheon.h"
 #include "World/OuterGods.h"
 #include "World/ResourceTypes.h"
 #include "World/YieldTypes.h"
@@ -605,7 +608,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 			continue;
 		}
 		// 等外人让出城址等超时了才会跳过有人的格；平时照评分挑最合适的（用户 2026-09-27 定）
-		if (bSkipOccupied && Cell != Founder->TileIndex && !World.CanStandAt(FounderHandle, Cell)) { continue; }
+		if (bSkipOccupied && Cell != Founder->TileIndex && !XWMovement::CanStandAt(World, FounderHandle, Cell)) { continue; }
 		Candidates.Add({ Cell, ScoreCitySite(Cell, World),
 			Grid.GetDistance(Founder->TileIndex, Cell) });
 	}
@@ -625,7 +628,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 		const int32 Tile = Candidates[Index].Tile;
 		if (Tile == Founder->TileIndex) { return Tile; }
 
-		const FPathResult Path = World.PlanPath(FounderHandle, Tile,
+		const FPathResult Path = XWMovement::PlanPath(World, FounderHandle, Tile,
 			/*bRespectMovementBudget*/ false);
 		if (Path.bSuccess) { return Tile; }
 	}
@@ -659,7 +662,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 
 	// ⭐ 用户定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）
 	// ⭐⭐ 开国者本人就是这座城的第一任城主（Q-064）
-	const FCityHandle City = World.FoundCityAt(Site, Civ, CivName, FounderHandle);
+	const FCityHandle City = XWCivBirth::FoundCityAt(World, Site, Civ, CivName, FounderHandle);
 
 	if (!City.IsSet())
 	{
@@ -707,7 +710,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 {
 	FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
 	if (!Founder || Founder->TileIndex == Founder->FounderSite) { return true; }
-	if (World.CanStandAt(FounderHandle, Founder->FounderSite)) { Founder->FounderWaitTurns = 0; return true; }
+	if (XWMovement::CanStandAt(World, FounderHandle, Founder->FounderSite)) { Founder->FounderWaitTurns = 0; return true; }
 	if (World.GetGrid().GetDistance(Founder->TileIndex, Founder->FounderSite) > 1) { return false; }   // 还没走到跟前
 
 	// 站在城址上、挡着他的人
@@ -737,11 +740,11 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 		World.GetGrid().GetNeighbors(Founder->FounderSite, Neighbors);
 		for (FPersonHandle Other : Blockers)
 		{
-			const FMovementCostParams Cost = World.GetMovementParamsFor(Other);
+			const FMovementCostParams Cost = XWMovement::GetMovementParamsFor(World, Other);
 			for (int32 Tile : Neighbors)   // ⚠️ 网格邻格序 —— 确定性
 			{
-				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Other, Tile)) { continue; }
-				if (World.PlacePersonAt(Other, Tile))
+				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !XWMovement::CanStandAt(World, Other, Tile)) { continue; }
+				if (XWMovement::PlacePersonAt(World, Other, Tile))
 				{
 					UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] %s yields the site to founder %s, moving to tile %d"),
 						*World.GetEntities().FindPerson(Other)->Name, *Founder->Name, Tile);
@@ -750,7 +753,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 			}
 		}
 		Founder = World.GetEntities().FindPerson(FounderHandle);
-		if (Founder && World.PlacePersonAt(FounderHandle, Founder->FounderSite))   // 让开的同时就走上去，不留空档
+		if (Founder && XWMovement::PlacePersonAt(World, FounderHandle, Founder->FounderSite))   // 让开的同时就走上去，不留空档
 		{
 			Founder = World.GetEntities().FindPerson(FounderHandle);
 			Founder->FounderWaitTurns = 0;
@@ -793,12 +796,12 @@ namespace
 			if (!O || O->Civilization.IsSet() || !O->IsStanding() || !W->MainGod.IsSet() || O->MainGod != W->MainGod) { return false; }
 			TArray<int32> Around;
 			World.GetGrid().GetNeighbors(Tile, Around);
-			const FMovementCostParams Cost = World.GetMovementParamsFor(Other);
+			const FMovementCostParams Cost = XWMovement::GetMovementParamsFor(World, Other);
 			bool bStepped = false;
 			for (int32 T : Around)   // 网格邻格序 —— 确定性
 			{
-				if (T == W->TileIndex || !XWMovement::IsStandable(World.GetMap(), T, Cost) || !World.CanStandAt(Other, T)) { continue; }
-				if (World.PlacePersonAt(Other, T)) { bStepped = true; break; }
+				if (T == W->TileIndex || !XWMovement::IsStandable(World.GetMap(), T, Cost) || !XWMovement::CanStandAt(World, Other, T)) { continue; }
+				if (XWMovement::PlacePersonAt(World, Other, T)) { bStepped = true; break; }
 			}
 			if (!bStepped) { return false; }
 		}
@@ -808,18 +811,18 @@ namespace
 	/** 朝这一格走（一格一格走，占位、移动力、视野都在 `MovePersonTo` 里） */
 	bool FounderWalkToward(FPersonHandle Handle, int32 GoalTile, FXWWorld& World)
 	{
-		FPathResult Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+		FPathResult Path = XWMovement::PlanPath(World, Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
 		const bool bAround = Path.bSuccess && Path.GetStepCount() > 0;
-		if (!bAround) { Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ false); }
+		if (!bAround) { Path = XWMovement::PlanPath(World, Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ false); }
 		if (!Path.bSuccess || Path.GetStepCount() == 0) { return false; }
 		bool bMoved = false;
 		for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(Handle);
 			if (!Person || Person->MovementLeft <= 0.0f) { break; }
-			if (!World.MovePersonTo(Handle, Path.Tiles[Step]))
+			if (!XWMovement::MovePersonTo(World, Handle, Path.Tiles[Step]))
 			{
-				if (bAround || !FounderMakeWay(World, Handle, Path.Tiles[Step]) || !World.MovePersonTo(Handle, Path.Tiles[Step])) { break; }
+				if (bAround || !FounderMakeWay(World, Handle, Path.Tiles[Step]) || !XWMovement::MovePersonTo(World, Handle, Path.Tiles[Step])) { break; }
 			}
 			bMoved = true;
 		}
@@ -832,17 +835,17 @@ namespace
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person || Person->FounderSite == INDEX_NONE || !Person->IsOnMap()) { return false; }
 		int32 Goal = Person->FounderSite;
-		if (Person->TileIndex != Goal && !World.CanStandAt(Handle, Goal))
+		if (Person->TileIndex != Goal && !XWMovement::CanStandAt(World, Handle, Goal))
 		{
 			const FHexGrid& G = World.GetGrid();
 			if (G.GetDistance(Person->TileIndex, Goal) <= 1) { return false; }
 			TArray<int32> Around;
 			G.GetNeighbors(Goal, Around);
-			const FMovementCostParams Cost = World.GetMovementParamsFor(Handle);
+			const FMovementCostParams Cost = XWMovement::GetMovementParamsFor(World, Handle);
 			int32 Best = INDEX_NONE, BestDistance = MAX_int32;
 			for (int32 Tile : Around)
 			{
-				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Handle, Tile)) { continue; }
+				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !XWMovement::CanStandAt(World, Handle, Tile)) { continue; }
 				const int32 D = G.GetDistance(Person->TileIndex, Tile);
 				if (D < BestDistance) { BestDistance = D; Best = Tile; }
 			}
@@ -870,7 +873,7 @@ namespace
 		TArray<int32> Ring;
 		for (int32 Tile = 0; Tile < Grid.GetTileCount(); ++Tile)
 		{
-			if (World.GetMap().IsArenaTile(Tile) || World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }   // 隐藏带子不落（B8c / B2-7）
+			if (World.GetMap().IsArenaTile(Tile) || World.GetOccupancy().IsOccupied(Tile) || XWCityDefense::IsCityCenter(World, Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }   // 隐藏带子不落（B8c / B2-7）
 			if (World.GetGenResult().TreeRootTiles.Contains(Tile) || !World.GetCities().IsValidCitySite(Tile, World.GetMap(), Grid, World.CityParams)) { continue; }   // 落脚处本身就能建城（最差就地建）；树根不算
 			int32 Near = FMath::Max(1, P.FounderSpreadCap);
 			for (int32 A : Anchors) { Near = FMath::Min(Near, Grid.GetDistance(A, Tile)); }
@@ -938,7 +941,7 @@ int32 TickFounders(FXWWorld& World)
 
 		// ER-6-11d d3-0：市中心不能路过以后，他在路上时新建的城可能把唯一的路堵死 —— 走不到了就当场重选
 		if (Person->TileIndex != Person->FounderSite
-			&& !World.PlanPath(Handle, Person->FounderSite, /*bRespectMovementBudget*/ false).bSuccess)
+			&& !XWMovement::PlanPath(World, Handle, Person->FounderSite, /*bRespectMovementBudget*/ false).bSuccess)
 		{
 			const int32 Old = Person->FounderSite;
 			const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
@@ -1068,7 +1071,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 
 		FPerson Person;
 		FAppearance Authored;
-		const bool bFromPool = World.TakeFromBirthPool(Person, Authored);   // 出生池先用（照它的顺序），用完了随机
+		const bool bFromPool = XWAdam::TakeFromBirthPool(World, Person, Authored);   // 出生池先用（照它的顺序），用完了随机
 		if (!bFromPool) { Person = XWPersonTemplates::RollDefault(Rand); }
 		if (Person.Age < AP.BornMinAge) { Person.Age = Rand.RandRange(AP.BornMinAge, FMath::Max(AP.BornMinAge, AP.BornMaxAge)); }
 		Person.State = EPersonState::OnMap;
@@ -1076,7 +1079,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		Person.MovementLeft = Person.MaxMovement;
 		const FPersonHandle Handle = World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Person));
 		if (!Handle.IsSet()) { continue; }
-		World.PlacePersonAt(Handle, Spawn);
+		XWMovement::PlacePersonAt(World, Handle, Spawn);
 		if (bFromPool) { World.Appearances.Add(Handle, Authored); }
 		if (FPerson* Spawned = World.GetEntities().FindPerson(Handle)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }   // 理性从池子里取（守恒）
 		XWKin::SetAdamAsParent(World, Handle);
@@ -1160,7 +1163,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			if (World.IsPlayerControlled(Civ)) { continue; }
 
 			const FString CivName = Read->Name;
-			const FGodHandle GodHandle = World.FindGodOf(Civ);
+			const FGodHandle GodHandle = XWPantheon::FindGodOf(World, Civ);
 
 			// --- ⭐⭐ ① 人变回**个人信徒** —— ⚠️ 信仰跟着人走 ---
 			//

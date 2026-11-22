@@ -197,4 +197,7 @@ namespace XWHoldings
 	XWCORE_API void GetOwnLuxuries(const FXWWorld& World, FPersonHandle Person, TArray<TPair<FName, int32>>& Out);
 	/** 全部（诊断用） */
 	XWCORE_API const TArray<FPersonalLuxury>& GetAllOwnLuxuries(const FXWWorld& World);
+
+	/** 国库累积与维护费。⚠️ 金币耗尽时会强制拆建筑（L3-2） */
+	XWCORE_API void TickTreasuries(FXWWorld& World);
 }

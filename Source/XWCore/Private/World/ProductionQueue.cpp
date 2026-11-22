@@ -453,4 +453,9 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	return EProductionResult::Ok;
 }
 
+FString DescribeProduction(FCityHandle City, const FProductionItem& Item)
+{
+	return Item.Describe();
+}
+
 } // namespace XWProduction

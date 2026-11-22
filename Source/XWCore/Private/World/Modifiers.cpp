@@ -191,7 +191,23 @@ namespace
 		return false;
 	}
 
-	bool CondWater(const FXWWorld& World, const FModifierTarget& S, FName) { return World.IsCityByWater(S.City); }
+	/** 城临水吗：市中心挨着海岸、湖泊或河流（信条 · 近水而居 / 随波，ER-6-11f） */
+	bool IsCityByWater(const FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FCity* CityData = World.GetCities().Find(CityHandle);
+		if (!CityData || !World.GetGrid().IsValidIndex(CityData->CenterTile)) { return false; }
+		if (World.GetMap().GetTile(CityData->CenterTile).IsAdjacentToRiver()) { return true; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(CityData->CenterTile, Around);
+		for (int32 T : Around)
+		{
+			const ETerrainType Terrain = World.GetMap().GetTile(T).Terrain;
+			if (Terrain == ETerrainType::Coast || Terrain == ETerrainType::Lake) { return true; }
+		}
+		return false;
+	}
+
+	bool CondWater(const FXWWorld& World, const FModifierTarget& S, FName) { return IsCityByWater(World, S.City); }
 
 	bool CondEraAtLeast(const FXWWorld& World, const FModifierTarget&, FName Name)
 	{

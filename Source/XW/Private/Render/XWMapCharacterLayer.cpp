@@ -15,6 +15,8 @@
 #include "Render/XWMapRenderer.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/WorldAppearance.h"
+#include "World/WorldMovement.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Game/XWGameLog.h"
 
@@ -95,7 +97,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 				//    ⚠️ 每回合重套一次是纯浪费：一个人的长相不会变。
 				//    ⚠️⚠️ 解析不到的部件在桥那一层会出声（Warning），这里不吞。
 				XWCM2DAppearance::ApplyToCharacter(
-					Actor->Character, InWorld.GetOrRollAppearance(Handle));
+					Actor->Character, XWAppearance::GetOrRollAppearance(InWorld, Handle));
 
 				FShown Fresh;
 				Fresh.Actor = Actor;
@@ -125,7 +127,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 					FPathRequest Request;
 					Request.StartTile = From;
 					Request.GoalTile = Person.TileIndex;
-					Request.CostParams = InWorld.GetMovementParamsFor(Handle);
+					Request.CostParams = XWMovement::GetMovementParamsFor(InWorld, Handle);
 					Request.bAllowBlockedGoal = true;
 					FPathResult Route = Pathfinder.FindPath(Request);
 					if (!Route.bSuccess || Route.Tiles.Num() < 2) { Route.Tiles = { From, Person.TileIndex }; }

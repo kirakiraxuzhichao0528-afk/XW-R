@@ -106,6 +106,18 @@ namespace XWCityYields
 	/** 这一格能不能被市民工作（山脉与水域不能） */
 	XWCORE_API bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater = false);
 
-	/** 一座城这一回合的产出按来源拆开（只读；与 `FXWWorld::ComputeCityYields` 同一套次序，合计等于它；C3 第 13 步） */
+	/** 一座城这一回合的产出按来源拆开（只读；与 `XWCityYields::ComputeCityYields` 同一套次序，合计等于它；C3 第 13 步） */
 	XWCORE_API void Explain(const FXWWorld& World, FCityHandle City, TArray<FCityYieldSource>& Out);   // bCityWorksWater：城里有带 WaterWork 标签的楼（船坞，3d-6）
+
+	/** 某文明这一回合的总产出（各城累加） */
+	XWCORE_API FYields ComputeCivilizationYields(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 某座城这一回合的产出 */
+	XWCORE_API FYields ComputeCityYields(const FXWWorld& World, FCityHandle City);
+
+	/**
+	 * 当场重新派工（在建占格，2026-10-07 用户定甲）：收回耕着区域格、在建占着的格的人，再给闲着的人派工。
+	 * 排区域、排构筑神迹成功后调，让那一格的产出从排的那一刻就停（不等回合结算）
+	 */
+	XWCORE_API void ReassignCitizensNow(FXWWorld& World, FCityHandle City);
 }

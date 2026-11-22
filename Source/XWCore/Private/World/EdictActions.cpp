@@ -44,6 +44,7 @@
 #include "World/Disasters.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWDiag.h"
 
 namespace XWEdicts
@@ -979,7 +980,7 @@ namespace
 			if (C.Slot == 1) { XWOffices::Dismiss(World, C.Target, TEXT("Separated")); Count = 2; }
 			else if (const FCityHandle Exile = ExileCity(World, Civ, C.Target, B); Exile.IsSet())
 			{
-				if (const FPerson* Exiled = World.GetEntities().FindPerson(C.Target); Exiled && Exiled->IsOnMap()) { World.TakePersonOffMap(C.Target); }
+				if (const FPerson* Exiled = World.GetEntities().FindPerson(C.Target); Exiled && Exiled->IsOnMap()) { XWMovement::TakePersonOffMap(World, C.Target); }
 				World.GetCities().AddCitizen(Exile, C.Target, World.GetEntities());
 				World.Errands.Walks.Remove(C.Target);
 			}

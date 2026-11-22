@@ -106,4 +106,7 @@ namespace XWCityDefense
 	 * 城还是原来那国的 → 记编年史「守住了城」（人际听它：守城的人之间加好感、信任，城里其余的人对守城的人感恩），清掉记号
 	 */
 	XWCORE_API void TickSieges(FXWWorld& World);
+
+	/** 这一格是不是某座城的市中心（ER-6-11d d3-0：市中心不能停、不能路过） */
+	XWCORE_API bool IsCityCenter(const FXWWorld& World, int32 TileIndex);
 }

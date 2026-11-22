@@ -142,4 +142,10 @@ const FBuildingDef* FindNext(FName Id)
 	return Def ? FindLevel(Def->Line, Def->Level + 1) : nullptr;
 }
 
+FString GetDistrictName(const FDistrict& District)
+{
+	const FBuildingDef* Def = XWBuilding::Find(District.Building);
+	return Def ? Def->DisplayName : District.Building.ToString();
+}
+
 } // namespace XWBuilding

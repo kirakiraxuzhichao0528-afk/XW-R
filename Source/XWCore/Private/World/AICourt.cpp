@@ -58,6 +58,7 @@
 #include "World/Serenity.h"
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
+#include "World/Pantheon.h"
 
 namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别的 .cpp 的同名小工具（Threshold……）不撞
 {
@@ -1105,7 +1106,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (KingAim && KingAimsAt(World, C, K, KingAim->Line)) { Allow(KingAim); }
 			if (Prize && HasPrizeIn(World, K, (int32)Prize->Line)) { Allow(Prize); }
 			if (Allowed.Num() == 0) { continue; }
-			if (Id == TEXT("HolyWar") && World.FindGodOf(K) == World.FindGodOf(C.Civ)) { continue; }
+			if (Id == TEXT("HolyWar") && XWPantheon::FindGodOf(World, K) == XWPantheon::FindGodOf(World, C.Civ)) { continue; }
 			FWarRecord Goal;
 			if (!XWPacts::PickGoal(World, C.Civ, K, Allowed, Goal)) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);

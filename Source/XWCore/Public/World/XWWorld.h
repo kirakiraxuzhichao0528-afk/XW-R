@@ -3,6 +3,14 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Entity/CityTypes.h"
+#include "Entity/DistrictTypes.h"
+#include "Movement/MovementRules.h"
+#include "Vision/VisionTypes.h"
+#include "World/LandmarkTypes.h"
+#include "Entity/SequenceTable.h"
+#include "World/CityPass.h"
 #include "Core/XWRandom.h"
 #include "Entity/ExperienceTypes.h"
 #include "Entity/AuthoredCharacter.h"   // ⭐ 出生池
@@ -11,51 +19,41 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "MapGen/WorldMapBuilder.h"
-#include "Movement/HexPathfinder.h"
 #include "Movement/MapOccupancy.h"
 #include "Turn/TurnManager.h"
 #include "Vision/CivilizationKnowledge.h"
-#include "World/Missionary.h"
+#include "World/FaithParams.h"
 #include "World/Monsters.h"
-#include "World/CityBorders.h"
+#include "World/BorderParams.h"
 #include "World/BattleEffects.h"
 #include "World/BattleZones.h"
-#include "World/CityGrowth.h"
-#include "World/CityYields.h"
-#include "Progress/CivilizationProgress.h"
-#include "World/RegimeTypes.h"
-#include "Progress/ProgressTree.h"
-#include "World/AppeasementRoll.h"
-#include "World/UnitActions.h"
-#include "World/Improving.h"
+#include "World/CityGrowthParams.h"
+#include "World/RegimeParams.h"
+#include "World/UnitActionParams.h"
 #include "Entity/GodRegistry.h"
-#include "World/Loyalty.h"
+#include "World/LoyaltyParams.h"
 #include "World/Obedience.h"
-#include "World/DivineState.h"
-#include "World/Pantheon.h"
-#include "World/Serenity.h"
+#include "World/DivineStateParams.h"
+#include "World/PantheonParams.h"
+#include "World/SerenityParams.h"
 #include "World/TradeRoutes.h"
 #include "World/OuterGods.h"
-#include "World/CombatStats.h"
-#include "World/Combat.h"
+#include "World/CombatParams.h"
 #include "World/Items.h"
 #include "World/Exploration.h"
-#include "World/Wonders.h"
-#include "World/ProjectTypes.h"
-#include "World/SkillResearch.h"
-#include "World/SkillSlots.h"
-#include "World/Crafting.h"
-#include "World/EquipmentTypes.h"
-#include "World/CivilizationBirth.h"
+#include "World/WonderParams.h"
+#include "World/SkillResearchParams.h"
+#include "World/CraftingParams.h"
+#include "World/EquipmentParams.h"
+#include "World/CivBirthParams.h"
 #include "World/DivinityFlow.h"
 #include "World/AIUtility.h"
-#include "World/Sequence.h"
+#include "World/SequenceParams.h"
 #include "World/ResourceTypes.h"   // FGroundLoot
 #include "World/Oracles.h"
-#include "World/Diplomacy.h"
+#include "World/DiplomacyParams.h"
 #include "World/Network.h"
 #include "World/Era.h"
-#include "World/Authority.h"
 #include "World/YogAbilities.h"
 #include "World/Adam.h"
 #include "World/Nyarlathotep.h"
@@ -67,7 +65,6 @@
 #include "World/CourtDay.h"
 #include "World/Revenue.h"
 #include "World/Commerce.h"
-#include "World/Aptitude.h"
 #include "World/CityPlans.h"
 #include "World/Disasters.h"
 #include "World/Pacts.h"
@@ -75,59 +72,22 @@
 #include "World/Captives.h"
 #include "World/Commands.h"
 #include "World/WorldEvents.h"
-#include "World/Rules.h"
-#include "World/Observation.h"
-#include "World/ProductionQueue.h"
+#include "World/RuleStats.h"
+#include "World/AIParams.h"
 #include "Entity/AppearanceTypes.h"
 #include "World/ReasonPool.h"
 #include "World/Holdings.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
 #include "World/Dialogue.h"
-#include "World/Dossier.h"
-#include "World/Experience.h"
-#include "World/Aging.h"
-#include "World/YogStart.h"
+#include "World/ExperienceParams.h"
+#include "World/AgingParams.h"
+#include "World/YogStartParams.h"
 #include "Story/StoryEngine.h"
 
 class FMapGenContext;
-
-/** 出城 / 进城的结果（2026-09-26） */
-enum class ECityPassResult : uint8
-{
-	Ok = 0,
-	NoPerson,          // 人不存在
-	Incapacitated,     // 重伤走不了（出城）
-	NotInCity,         // 不在任何城里（出城）
-	NotOnMap,          // 不在地图上（进城）
-	NotAtOwnCity,      // 没站在自家文明的城周围一格（进城）
-	CenterFull,        // 城周围一格都站不了（出城；名字沿用旧的「市中心满了」）
-	BadTile,           // 指定的出城格不在城周围一格或站不了（出城）
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetCityPassResultName(ECityPassResult Result);
-
-/**
- * ⭐ 一回合里三棵树的进展。给面板与测试看。
- *
- * ⚠️ 存在的理由与外泄总账相同：**可观测性**。
- *    "这回合研完了什么、谁的时代变了"若只能靠翻每个文明的状态去猜，
- *    长跑里就永远看不出树到底在不在动。
- */
-struct FResearchTurnReport
-{
-	/** 本回合研完的节点 */
-	TArray<FName> Completed;
-
-	// 新达成的灵感 L2a-4 起在世界事件发生时当场记（`XWBoost`），这里不再另列
-
-	void Reset()
-	{
-		Completed.Reset();
-	}
-};
+class FProgressTreeSet;
+struct FRuleSkip;
 
 /**
  * ============================================================================
@@ -235,47 +195,6 @@ public:
 	FGodRegistry& GetGods() { return Gods; }
 	const FGodRegistry& GetGods() const { return Gods; }
 
-	/**
-	 * ⭐⭐ 这个人的移动参数 —— ⚠️ **天使会飞**（M6.5）。
-	 *
-	 * ```
-	 * Rank >= Angel  →  bFlying：无视地形消耗 + 能跨水域（用户定：丙）
-	 * ```
-	 *
-	 * ⚠️⚠️ **凡是给某个人算路的地方都要走这个函数**，别直接用 `MovementParams` ——
-	 *    ⭐ 直接用的话，天使会按凡人的规则走：飞行标记摆在那儿**从来不生效**，
-	 *       而且**不报错**（第十个休眠件就是这么来的）。
-	 */
-	FMovementCostParams GetMovementParamsFor(FPersonHandle Person) const;
-
-	/** 世界的移动参数，路按现在的世界时代（内容审核第 9 批：路随时代升级，全世界的路一起升） */
-	FMovementCostParams GetBaseMovementParams() const;
-
-	/** ⭐ 某个文明信的是哪位神。⚠️ 可能没有 —— 那是合法状态（文明比神多） */
-	FGodHandle FindGodOf(FCivilizationHandle Civilization) const;
-
-	/**
-	 * ⭐⭐ 这个人**实际**走的是哪条途径（M6.3-1）。
-	 *
-	 * ```
-	 * 有单独指派  →  用指派的（⏳ 只有玩家能指派，M9）
-	 * 没有指派    →  ⭐ 跟着他的文明所信之神走 —— 这是**常态**
-	 * ```
-	 *
-	 * > 用户 2026-09-04：「正常文明的途径只有一条。」
-	 *
-	 * ⚠️⚠️ **要问途径就用这个函数，别去读 `FPerson::AssignedPathway`** ——
-	 *    ⭐ 那个字段绝大多数时候是空的，直接读会把几乎所有人读成"没有途径"，
-	 *       而且**不会报错**：技能学不上、半疯判不出来，看起来只是"没触发"。
-	 *
-	 * ⭐ 之所以做成推导而不是出生时写死：文明改信别的神时，
-	 *    所有人的途径**自动跟着变** —— ⚠️ 一行同步代码都不用写，
-	 *    也就没有"忘了同步"这种 bug。
-	 *
-	 * @return 途径 id；⚠️ 无主文明的人返回 `NAME_None`（合法状态）
-	 */
-	FName GetPathwayOf(FPersonHandle Person) const;
-
 
 	FDistrictRegistry& GetDistricts() { return Districts; }
 	const FDistrictRegistry& GetDistricts() const { return Districts; }
@@ -287,7 +206,7 @@ public:
 	 *    直接调 GetPlaceholderTrees()。换成真内容表时那要改三处 ——
 	 *    而漏掉一处的症状是"有的地方认得这个科技，有的地方不认得"。
 	 */
-	const FProgressTreeSet& GetTrees() const { return XWProgress::GetPlaceholderTrees(); }
+	const FProgressTreeSet& GetTrees() const;
 
 	// --- ⭐ 采集冷却（M5.1）------------------------------------------
 	//
@@ -303,15 +222,6 @@ public:
 	 *    只标自己的话，建一座矿山不会让**周围**变难看，
 	 *    而那恰恰是这条规则的全部意义。
 	 */
-	/**
-	 * ⭐⭐ 开局造出这一局的神谱（M6.1）。
-	 * ⚠️ 要在文明都建好之后调 —— 神与文明的绑定是双向的。
-	 */
-	/**
-	 * 造亚当（2.0 落地 B1-8）：黑山羊途径的准神，囚在理性之树投影正中那一格（`XWAdam::FindTreeRootTile`），移动力 0；
-	 * 两位看护者守在边上（`XWAdam::SeedGuardians`）。真开局调一次；场景用 `{"Do":"SpawnAdam"}`。已经有亚当就不再造
-	 */
-	void SpawnAdam();
 
 	// -----------------------------------------------------------------
 	// ⭐⭐ 出生池 —— 亚当先把工坊里做好的那批人生出来（S5，2026-09-20）
@@ -333,8 +243,6 @@ public:
 	 */
 	static constexpr const TCHAR* AdamNameKey = TEXT("Name.Adam");   // 文字表的键（Content.csv）；名字表那边写的是同一个键
 
-	/** ⭐ 灌入出生池。⚠️ 会**清空**原有的池子与游标 */
-	void SetBirthPool(TArray<FAuthoredCharacter>&& Characters);
 
 	/**
 	 * ⭐⭐ 工坊里那条「亚当」—— ⚠️ **他不是亚当的孩子**。
@@ -349,52 +257,6 @@ public:
 	 * ⚠️ 由 `SetBirthPool` 填 —— 所以它必须在 `InitializeNewGame` **之前**调。
 	 */
 	TOptional<FAuthoredCharacter> AuthoredAdam;
-
-	/** 池子里还剩几个没被生出来 */
-	int32 GetBirthPoolRemaining() const
-	{
-		return FMath::Max(0, BirthPool.Num() - BirthPoolCursor);
-	}
-
-	/**
-	 * ⭐⭐ 从池子里取下一个人 —— **取完为止**。
-	 *
-	 * ⚠️ 池子空了返回 `false`，调用方应当退回 `XWPersonTemplates::RollDefault`。
-	 *    ⭐ 不在这里自己退回：⚠️ 那样调用方就分不清"这个人是设计好的"
-	 *    还是"随机滚出来的"，而那正是日志里最该说清的一句。
-	 */
-	bool TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance);
-
-	void CreatePantheon(bool bBindToCivilizations);
-
-	/**
-	 * ⭐⭐⭐ 把犹格的 `FGod::Reason` 同步成**理性池余额**（2026-09-20）。
-	 *
-	 * > 用户：「尤格的理性要**远超神性**要不他很容易就疯了」
-	 *
-	 * 【⚠️⚠️ 为什么非同步不可】
-	 *
-	 *   ⭐ 有没有理智看理性到没到理智线（`FGod::IsLucid`，2026-11-07 起），
-	 *      而犹格的 `Reason` 原来一直写死是 0，读数就错了。
-	 *
-	 * 【⭐ 为什么是同步，不是特判】
-	 *
-	 *   ⭐⭐ 「犹格的理性**就是池子**」这句话本来只写在注释里 ——
-	 *      ⚠️ 让字段真的等于池子，读它的地方**一处都不用特判**。
-	 *   ⚠️ 不会双重记账：`FReasonPool::Audit` **本来就跳过犹格**
-	 *      （`ReasonPool.cpp`，理由就是这一条）。
-	 *
-	 * 【⭐⭐ 一条设定就此变成真机制】
-	 *
-	 *   `ReasonPool.h` 开头写着「文明越繁盛，犹格越疯」——
-	 *   ⭐ 现在它有数了：人越多、池子划走得越多，余额跌破理智线
-	 *      （`Reason.SanityLine`）犹格就失智。
-	 *
-	 *   ⚠️ 池子总量读参数表 `Reason.Total`，不按需要自动扩容 ——
-	 *      自动扩容会把上面这条设定**掐死**（永远疯不了）。
-	 */
-	void SyncPlayerGodReason();
-
 
 
 	/** ⭐ 正在跑的贸易路线（M5.3） */
@@ -459,51 +321,6 @@ public:
 	 */
 	FChronicle& GetChronicle() { return Chronicle; }
 	const FChronicle& GetChronicle() const { return Chronicle; }
-
-
-
-
-	/** 某文明这一回合的总产出（各城累加） */
-	FYields ComputeCivilizationYields(FCivilizationHandle Civ) const;
-
-	/** 某座城这一回合的产出 */
-	FYields ComputeCityYields(FCityHandle City) const;
-
-	/**
-	 * 当场重新派工（在建占格，2026-10-07 用户定甲）：收回耕着区域格、在建占着的格的人，再给闲着的人派工。
-	 * 排区域、排构筑神迹成功后调，让那一格的产出从排的那一刻就停（不等回合结算）
-	 */
-	void ReassignCitizensNow(FCityHandle City);
-
-	/** 效果给的楼内额外工作位（`PostSlots.<线>`，冗余审计第 139 问甲）按效果骨架重算、写进登记表；每年派工前与读档后各一次 */
-	void RefreshPostSlots();
-
-	/**
-	 * ⭐ 这座城**领土上的改良设施**一共给多少住房（2026-09-11 补）。
-	 *
-	 * ⚠️ 农场 / 牧场 / 营地 / 种植园 / 渔船各 0.5（文明6 真值），
-	 *    ⚠️⚠️ 而 `FImprovementDef::Housing` 这个字段在此之前**零个读取点**。
-	 */
-	float GetCityImprovementHousing(FCityHandle City) const;
-
-	/** 城的总住房：基础 + 建筑 + 区域 + 改良 + 构筑神迹 + 信条（近水而居 / 门扉，ER-6-11f b2）。每回合重算时用它 */
-	float ComputeCityHousing(FCityHandle City) const;
-
-	/** 城临水吗：市中心挨着海岸、湖泊或河流（信条 · 近水而居 / 随波，ER-6-11f） */
-	bool IsCityByWater(FCityHandle City) const;
-
-	/**
-	 * 建城。三个同文明的人站在同一格即可 —— **不消耗任何人**。
-	 * @return 新城句柄；条件不满足时无效
-	 */
-	/**
-	 * @param Founder ⭐⭐ **建这座城的那个人 —— 他就是第一任城主**（Q-064）。
-	 *   ⚠️ 用户 2026-09-21 定：「第一位建立文明和城市的那个信徒就是城主」，
-	 *   ⭐ 后续的城则是**被指定为开拓者的那个单位**。
-	 *   ⏳ 留空是允许的（⚠️ 测试与占位路径会这么用），⭐ 那样城一建起来就是空缺。
-	 */
-	FCityHandle FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
-		const FString& CityName, FPersonHandle Founder = FPersonHandle());
 
 
 	/**
@@ -691,7 +508,6 @@ public:
 	int32 NextNestTurn = INDEX_NONE;
 
 
-
 	/**
 	 * ⭐ 最小版「AI 会去打」的总开关（M7.3）。
 	 *
@@ -699,7 +515,6 @@ public:
 	 *    ⚠️ 而测试要能在一个**没人主动开战**的世界里单独验演算器。
 	 */
 	bool bAIWarPlanning = true;
-
 
 
 	// ⚠️ 2026-09-26：旧城防的回合报告随 `CityDefense` 删除
@@ -833,23 +648,6 @@ public:
 	 */
 	TMap<FPersonHandle, FAppearance> Appearances;
 
-	/**
-	 * ⭐⭐ 取一个人的外观，**没有就当场滚一张并记下来**。
-	 *
-	 * ⚠️⚠️ 为什么是懒滚而不是在四个出生点各滚一遍：
-	 *   ⭐ 出生点有四处（城市增长 / 文明诞生 / 直开局 / 亚当），
-	 *      ⚠️ 而其中 `CityGrowth` 根本拿不到 `FXWWorld` —— 要接就得给它
-	 *      多传一个参数，⭐ 而那又是一个模拟层根本不关心的东西。
-	 *   ⭐⭐ 更要紧的：四处各接一遍，**漏一处就是一批没脸的人**，
-	 *      ⚠️ 而那不报错，只会在画面上表现为"有些人是透明的"。
-	 *
-	 * ⭐ 随机流用（世界种子 + 人的句柄）播种 ——
-	 *    ⚠️ 所以**什么时候滚都一样**，不依赖调用顺序，
-	 *    ⭐ 也不会把主模拟流的位置拨乱（那会让整局结果跟着变）。
-	 *
-	 * ⚠️ 玩家在工坊里捏过的人，直接往 `Appearances` 里写就行 ⭐ 这里不会覆盖它。
-	 */
-	const FAppearance& GetOrRollAppearance(FPersonHandle Person);
 
 	/**
 	 * ⭐⭐ **犹格之力** —— 整局最多九次（M6.6，用户定）。
@@ -883,15 +681,13 @@ public:
 	/** 每位神今年从自己身上给出去的神性（神谕奖励、恩赐共用一份年度额度，2026-10-26；`XWDivinityFlow::GetGiftBudget`） */
 	FWorldGodGiving GodGiving;
 	/** 规则兜底每人最近几次的决策记录（第一版落地 L8c3，进存档，用户定；`XWAIUtility::Describe`、开发命令 `XW.AI.Why`） */
-	mutable FWorldAIRecords AIRecords;
+	mutable FWorldAIRecords AIRecords;   // mutable：规则兜底在常量世界里挑完也要记（只是日志与记账，不影响结果）
 	/** 对话（第一版落地 L8b-5）：主角召见开的、这回合还开着的与最近关了的几场 */
-	FWorldDialogues Dialogues;   // mutable：规则兜底在常量世界里挑完也要记（只是日志与记账，不影响结果）
+	FWorldDialogues Dialogues;
 	/** 角色档案（第一版落地 L8b-6）：每人一生的大事，只给大模型看 */
 
 	/** 供需涨落与拍卖会（第一版落地 L9c T2、T5，`World/Commerce`） */
 	FWorldCommerce Commerce;
-
-
 
 
 	/** 宣战与议和的数值（外交 w2） */
@@ -944,23 +740,6 @@ public:
 	FString EndingSlayer;
 	FName EndingCause;
 
-	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
-	float ComputeMaxMovement(const FPerson& Person) const;
-
-	/** 平时一年能走多远（2.0 落地 B5：4 ~ 20 格，按有效敏捷分档；怪物照旧用 MaxMovement） */
-	float ComputeYearlyMovement(const FPerson& Person) const;
-
-	/** 这个人这一回合满的移动力：在交战里是战斗移动力（MaxMovement），平时是一年的路程；都加效果骨架 Movement */
-	float GetTurnMovement(FPersonHandle Handle) const;
-
-
-	/** 一格楼叫什么：现在这一级的楼名（2.0 落地 B5） */
-	FString GetDistrictName(const FDistrict& District) const;
-
-	/** 生产队列里一项的显示（同 `FProductionItem::Describe`） */
-	FString DescribeProduction(FCityHandle City, const FProductionItem& Item) const;
-
-
 
 	/**
 	 * ⚠️⚠️ 占位：文明开局的金币储备。
@@ -977,59 +756,11 @@ public:
 
 	// --- 高层操作 -----------------------------------------------------
 
-	/**
-	 * 规划一条路径（不实际移动）。
-	 *
-	 * @param bAvoidBlocked ⭐ XY-6：把「这个人站不上去的格子」当障碍绕开。
-	 *                      ⚠️ 默认关 —— 现有调用方行为不变。
-	 */
-	FPathResult PlanPath(FPersonHandle Person, int32 GoalTile,
-		bool bRespectMovementBudget = true, bool bAvoidBlocked = false) const;
-
-	/**
-	 * 把人移到目标格，消耗移动力。
-	 *
-	 * 会一并处理：位置、占位索引、移动力扣减、该文明的视野刷新。
-	 *
-	 * @return 是否发生了移动。无路可达或移动力不足时返回 false
-	 *
-	 * ⭐⭐ **移动成功时会顺手把原格上同文明的重伤者一起带走**
-	 *    （2026-09-19 用户定，阶段 5）：
-	 *
-	 * ```
-	 * 赢了 / 平局  →  重伤的人**跟随队伍移动**（回城恢复伤兵、脱离重伤）
-	 * 输了（全队重伤）→  ⚠️ 没人带得动 → 躺在原地等处置
-	 *                    ⭐ 但别的队伍走过来仍然可以把他们带回城
-	 * ```
-	 *
-	 * ⚠️⚠️ 这是**跟随**，不是自主移动 —— ⭐「重伤不能移动」那道闸仍然在，
-	 *    ⚠️ 挡的是他自己走；被队友带走是另一回事。
-	 */
-	bool MovePersonTo(FPersonHandle Person, int32 GoalTile);
-
-	/** 直接把人放到某格（初始化、传送、事件用），不消耗移动力 */
-	bool PlacePersonAt(FPersonHandle Person, int32 TileIndex);
-
-	/**
-	 * 出城（2026-09-26 用户定：人有城中 / 城外两种形态）。
-	 *
-	 * 撤专家岗、撤地块工作、摘出市民名单，站到市中心格上。出城的人**不算这座城的人口**。
-	 * 城主出城不空缺，加成照旧；但他不在城中，就不当守军、不进继承人选。
-	 */
-	ECityPassResult LeaveCity(FPersonHandle Person, int32 PreferredTile = INDEX_NONE);
-
-	/** 出城的检查（不改世界；`LeaveCity` 先调它）。OutTile = 会站到哪一格（AI 第 b2 步抽出来） */
-	ECityPassResult CanLeaveCity(FPersonHandle Person, int32 PreferredTile = INDEX_NONE, int32* OutTile = nullptr) const;
-
-	/** 这一格是不是某座城的市中心（ER-6-11d d3-0：市中心不能停、不能路过） */
-	bool IsCityCenter(int32 TileIndex) const;
 
 	/**
 	 * 这国的头（重做落地 1e-2c-4，用户定甲）：有王就是王；没有王（律令前）就是领头人 —— 首都的开国者还活着、还是本国的人就是他，
 	 * 否则本国序列最高的人，同档取对本国认同最高的，再同取先登记的。立场的忠诚、民心、倒戈、人际事件表的 CivKing 都问它
 	 */
-	/** 王：关系网络的职守「君主」（第 5 步 5b；君主坐镇首都，由首都城主同步） */
-	FPersonHandle GetKingOf(FCivilizationHandle Civ) const;
 	FPersonHandle GetRulerOf(FCivilizationHandle Civ) const;
 
 	/** 代行者（主角，`FPerson::bProtagonist`）；没有返回空 */
@@ -1043,50 +774,6 @@ public:
 	 */
 	bool IsPlayerControlled(FCivilizationHandle Civ) const;
 
-	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
-	ECityPassResult EnterCity(FPersonHandle Person);
-
-	/** 进城的检查（不改世界；`EnterCity` 先调它）。OutCity = 会进哪座城；bOutCapture = 要先占下它（AI 第 b2 步抽出来） */
-	ECityPassResult CanEnterCity(FPersonHandle Person, FCityHandle* OutCity = nullptr, bool* bOutCapture = nullptr) const;
-
-	/**
-	 * ⭐ 把人从地图上**撤下来**（XY-9：排队的人不占格）。
-	 *
-	 * ⚠️ 只清坐标与占位，**不改状态、不改归属** —— ⭐ 于是 `IsOnMap()` 为 false，
-	 *    游荡、呓语、开国者几步都会自动跳过他，不需要新的状态值。
-	 */
-	bool TakePersonOffMap(FPersonHandle Person);
-
-	/**
-	 * ⭐⭐ 这个人**站得上**那一格吗（L5-2 的 1UPT / 3 人同格，M7.2）。
-	 *
-	 * > 「**结队时最多 3 个角色共占一格**，否则 1UPT」
-	 *
-	 * ```
-	 * 同文明  →  ⭐ 最多 3 个（一支队伍）
-	 * 异文明  →  ⚠️ 一个都不行（这才是 1UPT 的本意）
-	 * ```
-	 *
-	 * ⚠️⚠️ 在 M7.2 之前 `FMapOccupancy` **没有任何上限** ——
-	 *    ⭐ 一格上想站几个站几个，1UPT 从来没被约束过。
-	 *
-	 * ⚠️ 无归属的人（外神化身、亚当、流浪者）算**各自独立的一方**：
-	 *    ⭐ 他们不结队，所以一格只容得下一个。
-	 */
-	bool CanStandAt(FPersonHandle Person, int32 TileIndex) const;
-
-
-	/** 该文明此刻能看见哪些格 */
-	void GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) const;
-
-	/** 刷新某文明的认知 */
-	void RefreshKnowledge(FCivilizationHandle Civ);
-
-	/** 刷新所有文明的认知 */
-	void RefreshAllKnowledge();
-
-	/** 重算每个人身上效果骨架给的四维加值缓存（`FPerson::ModifierAttrBonus`，效果 `Attr.*`；5d-1）：每回合开头、换体制、读档后调 */
-	void RefreshAttributeBonuses();
 
 	// --- 存档（MF.7）----------------------------------------------------
 
@@ -1243,17 +930,6 @@ public:
 	int32 GetCurrentTurn() const { return TurnManager.GetCurrentTurn(); }
 
 private:
-	/** ⭐ `MovePersonTo` 的本体 —— ⚠️ 别直接调，外面那层还要带走伤员 */
-	bool MovePersonToInternal(FPersonHandle Person, int32 GoalTile);
-
-	/**
-	 * ⭐⭐ 把 `FromTile` 上**同文明的重伤者**一起挪到 `ToTile`（阶段 5）。
-	 *
-	 * ⚠️ 只在 `MovePersonTo` 真的发生了移动之后调 ——
-	 *    ⭐ 收在一处，⚠️ 免得哪条 `return true` 的路径漏掉（那不会报错）。
-	 */
-	void CarryFallenAlong(int32 FromTile, int32 ToTile, FCivilizationHandle Civ);
-
 	/** 回合开始时：恢复移动力、刷新所有认知 */
 	void OnTurnBegin(int32 Turn, ETurnPhase Phase);
 
@@ -1264,21 +940,6 @@ private:
 	 * 神性压力放在理性恢复之后，否则刚汲取的理性要等下一回合才算数。
 	 */
 	void OnCivilizationResolution(int32 Turn, ETurnPhase Phase);
-
-	/** 国库累积与维护费。⚠️ 金币耗尽时会强制拆建筑（L3-2） */
-	/**
-	 * 建城后把**城市中心**变成一个真的区域，并给首都装上宫殿。
-	 *
-	 * ⚠️ 城市中心此前是隐式的，但建筑必须挂在区域上，
-	 *    而宫殿是一栋真实的建筑（带安抚物格子）。
-	 */
-	void GrantCityCenterAndPalace(FCityHandle City);
-
-	void TickTreasuries();
-
-	/** ⭐ 三棵树的研究推进（M4） */
-	void TickResearch(FCivilizationHandle Civ, const FYields& CivYields);
-
 
 
 	/** ⭐⭐ 编年史（M8.5）。⭐ 全留 —— ⚠️ 它是这一局的产出物 */

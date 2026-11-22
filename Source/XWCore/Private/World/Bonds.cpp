@@ -19,6 +19,7 @@
 #include "World/Relations.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 
 namespace
 {
@@ -485,7 +486,7 @@ namespace
 		case EBondWho::King:   // 对方所属文明的王
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
-			const FPersonHandle King = Other ? World.GetKingOf(Other->Civilization) : FPersonHandle();
+			const FPersonHandle King = Other ? XWGovernor::GetMonarch(World, Other->Civilization) : FPersonHandle();
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}

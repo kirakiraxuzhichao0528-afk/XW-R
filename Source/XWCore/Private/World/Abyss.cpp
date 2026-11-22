@@ -11,6 +11,7 @@
 #include "World/Network.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 namespace
@@ -25,7 +26,7 @@ namespace
 		const FTile& T = World.GetMap().GetTile(Tile);
 		if (T.Terrain != ETerrainType::Ocean || T.Feature == EFeatureType::Ice || T.Landmark.IsValid() || T.bVoid || T.bArena) { return false; }
 		if (World.GetOccupancy().GetPeopleAt(Tile).Num() > 0) { return false; }
-		return World.CanStandAt(Person, Tile);
+		return XWMovement::CanStandAt(World, Person, Tile);
 	}
 
 	/** 往最近的、站得上的陆地漂：只走海格（不进神迹格），返回从这一格出发的路（不含起点，最后一格是陆地）；找不到返回空 */
@@ -33,7 +34,7 @@ namespace
 	{
 		const FWorldMap& Map = World.GetMap();
 		const FHexGrid& Grid = Map.GetGrid();
-		const FMovementCostParams Params = World.GetMovementParamsFor(Person);
+		const FMovementCostParams Params = XWMovement::GetMovementParamsFor(World, Person);
 		TMap<int32, int32> Came;
 		Came.Add(From, INDEX_NONE);
 		TArray<int32> Queue;
@@ -50,7 +51,7 @@ namespace
 				if (T.bVoid || T.bArena) { continue; }
 				if (!T.IsWater())
 				{
-					if (!T.Landmark.IsValid() && XWMovement::IsStandable(Map, N, Params) && World.CanStandAt(Person, N))
+					if (!T.Landmark.IsValid() && XWMovement::IsStandable(Map, N, Params) && XWMovement::CanStandAt(World, Person, N))
 					{
 						TArray<int32> Path;
 						Path.Add(N);
@@ -101,7 +102,7 @@ namespace XWAbyss
 		if (const FErrand* Ongoing = XWErrands::FindOngoingOf(World, Person)) { XWErrands::Finish(World, Ongoing->Id, true); }
 		World.Errands.Walks.Remove(Person);
 
-		if (!World.PlacePersonAt(Person, To)) { return false; }
+		if (!XWMovement::PlacePersonAt(World, Person, To)) { return false; }
 		if (FPerson* Moved = World.GetEntities().FindPerson(Person))
 		{
 			Moved->MovementLeft = 0.0f;
@@ -110,7 +111,7 @@ namespace XWAbyss
 		}
 
 		// 站不住（不会航海）：漂流
-		if (!XWMovement::IsStandable(World.GetMap(), To, World.GetMovementParamsFor(Person)))
+		if (!XWMovement::IsStandable(World.GetMap(), To, XWMovement::GetMovementParamsFor(World, Person)))
 		{
 			FErrandOrder Order;
 			Order.Kind = AdriftKind;
@@ -139,7 +140,7 @@ namespace XWAbyss
 			if (!P || !P->IsOnMap()) { XWErrands::Finish(World, Id, false); continue; }
 
 			// 站得住了（本国点了航海）：不再困着
-			if (XWMovement::IsStandable(World.GetMap(), P->TileIndex, World.GetMovementParamsFor(H))) { XWErrands::Finish(World, Id, true); continue; }
+			if (XWMovement::IsStandable(World.GetMap(), P->TileIndex, XWMovement::GetMovementParamsFor(World, H))) { XWErrands::Finish(World, Id, true); continue; }
 
 			// 往最近的陆地漂几格，不花移动力；挨到陆地就上岸
 			const TArray<int32> Path = PathToShore(World, H, P->TileIndex);
@@ -147,7 +148,7 @@ namespace XWAbyss
 			bool bLanded = false;
 			for (int32 S = 0; S < Steps; ++S)
 			{
-				if (!World.PlacePersonAt(H, Path[S])) { break; }
+				if (!XWMovement::PlacePersonAt(World, H, Path[S])) { break; }
 				if (S == Path.Num() - 1) { bLanded = true; }
 			}
 			if (bLanded) { XWErrands::Finish(World, Id, true); continue; }

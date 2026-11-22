@@ -21,6 +21,9 @@
 #include "World/WorldEvents.h"
 #include "World/Era.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
+#include "World/WorldMovement.h"
+#include "World/WorldVision.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
@@ -130,7 +133,7 @@ namespace
 			for (int32 Tile : Ring)
 			{
 				if (Tile == Center || !World.GetGrid().IsValidIndex(Tile) || World.GetGrid().GetDistance(Center, Tile) != Radius) { continue; }
-				if (World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile)) { continue; }
+				if (World.GetOccupancy().IsOccupied(Tile) || XWCityDefense::IsCityCenter(World, Tile)) { continue; }
 				if (XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { return Tile; }
 			}
 		}
@@ -216,7 +219,7 @@ static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ
 	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
 	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）
 	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
-		? World.PlacePersonAt(Child, Tile)
+		? XWMovement::PlacePersonAt(World, Child, Tile)
 		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));
 	if (!bPlaced)
 	{
@@ -225,7 +228,7 @@ static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ
 	}
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
 	XWEvents::Signal(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
-	World.RefreshAllKnowledge();
+	XWVision::RefreshAllKnowledge(World);
 	if (const FPerson* P = World.GetEntities().FindPerson(Child))
 	{
 		UE_LOG(LogXWCore, Display, TEXT("[XW.YogStart] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
@@ -281,7 +284,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	Person.TileIndex = Tile;
 	Person.MovementLeft = Person.MaxMovement;
 	const FPersonHandle Hero = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
-	if (!Hero.IsSet() || !World.PlacePersonAt(Hero, Tile))
+	if (!Hero.IsSet() || !XWMovement::PlacePersonAt(World, Hero, Tile))
 	{
 		if (Hero.IsSet()) { World.GetEntities().RemovePerson(Hero); }
 		World.GetGods().OnCivilizationLost(Civ);
@@ -294,7 +297,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口（重做落地 1c）
 
 	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）
-	const FCityHandle City = World.FoundCityAt(Tile, Civ, CityName, Hero);
+	const FCityHandle City = XWCivBirth::FoundCityAt(World, Tile, Civ, CityName, Hero);
 	if (!City.IsSet())
 	{
 		UE_LOG(LogXWCore, Error, TEXT("[XW.YogStart] Yog capital could not be founded (tile %d): the check and the founding rule disagree"), Tile);
@@ -303,7 +306,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		World.GetEntities().RemoveCivilization(Civ);
 		return EYogStartResult::BadSite;
 	}
-	World.RefreshAllKnowledge();
+	XWVision::RefreshAllKnowledge(World);
 	// 亚当当场给首都生下第一人（2026-11-07 起不再三选一、不再每个时代孕育，D1-5；B1 换成亚当按粮食生人）
 	if (const EYogStartResult Born = BirthFirstPerson(World, Civ); Born != EYogStartResult::Ok)
 	{

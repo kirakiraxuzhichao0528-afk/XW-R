@@ -307,9 +307,9 @@ XWCore/Private/World/Tastes.cpp,XWNetwork::AddCount,GiftedAppeasement,GiftedAppe
 XWCore/Private/World/Territory.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Ultimates.cpp,XWHoldings::Spend,Ultimate,Ultimate
 XWCore/Private/World/Ultimates.cpp,XWNetwork::Add,Terror,Ultimate
-XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Maintenance,Maintenance
-XWCore/Private/World/XWWorld.cpp,XWHoldings::Spend,Upkeep,Upkeep
-XWCore/Private/World/XWWorld.cpp,XWHoldings::Transfer,ErrandWage,ErrandWage
+XWCore/Private/World/XWWorldTreasury.cpp,XWHoldings::Spend,Maintenance,Maintenance
+XWCore/Private/World/XWWorldTreasury.cpp,XWHoldings::Spend,Upkeep,Upkeep
+XWCore/Private/World/XWWorldTreasury.cpp,XWHoldings::Transfer,ErrandWage,ErrandWage
 XWCore/Private/World/YogAbilities.cpp,XWHoldings::Spend,YogAbility,YogAbility
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Gaze,YogOmnipresence
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Respect,YogAppeared

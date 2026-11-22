@@ -34,6 +34,8 @@
 #include "World/Pacts.h"
 #include "World/Relations.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
+#include "World/Sequence.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Entity/GodTypes.h"
 
@@ -598,7 +600,7 @@ namespace XWC3DiploImpl
 		}
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.MainGod")), TextV(Fmt(TEXT("UI.Diplo.GodWithState"), TEXT("God"), G ? FText::FromString(G->Name) : XWText::Get(TEXT("UI.Diplo.Unknown")), TEXT("State"), State)))];
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.Term.QuasiGod")), TextV(Q.IsSet() ? PersonName(Q) : XWText::Get(TEXT("UI.Diplo.None"))))];
-		if (const FUltimateDef* U = Wd && Q.IsSet() ? XWUltimates::FindForPath(Wd->GetPathwayOf(Q)) : nullptr)   // 准神的终极权能叫什么（冗余审计第 148 问）
+		if (const FUltimateDef* U = Wd && Q.IsSet() ? XWUltimates::FindForPath(XWSequence::GetPathwayOf(*Wd, Q)) : nullptr)   // 准神的终极权能叫什么（冗余审计第 148 问）
 		{
 			Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.UltimateName")), TextV(XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString()))))];
 		}
@@ -621,7 +623,7 @@ namespace XWC3DiploImpl
 		const FXWWorld* Wd = W();
 		const FCivilization* C = Wd ? Wd->GetEntities().FindCivilization(H) : nullptr;
 		const bool bL2 = Knows2(H);
-		const FPersonHandle King = Wd && bL2 ? Wd->GetKingOf(H) : FPersonHandle();
+		const FPersonHandle King = Wd && bL2 ? XWGovernor::GetMonarch(*Wd, H) : FPersonHandle();
 		const FCityHandle Cap = Wd && bL2 ? Wd->GetCities().GetCapitalOf(H) : FCityHandle();
 		const XWDiplomacy::FIntelSources Src = Wd ? XWDiplomacy::GetIntelSources(*Wd, Me(), H) : XWDiplomacy::FIntelSources();
 		TArray<FString> Parts;

@@ -24,6 +24,8 @@
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/WorldVision.h"
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
@@ -355,14 +357,14 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	{
 		World.GetEntities().ReassignPerson(FallenHandle, Civ);   // 没文明的人入籍
 	}
-	World.TakePersonOffMap(FallenHandle);   // ⚠️ 先清占格再入籍（同 EnterCity）
+	XWMovement::TakePersonOffMap(World, FallenHandle);   // ⚠️ 先清占格再入籍（同 EnterCity）
 	World.GetCities().AddCitizen(Nearest, FallenHandle, World.GetEntities());
 
 	FPerson* Saved = World.GetEntities().FindPerson(FallenHandle);
 	Saved->bIncapacitated = false;   // 救回城就算得救（用户定甲）
 	Saved->DownedTurn = INDEX_NONE;
 	Saved->BoundReason = FMath::Max(Saved->BoundReason, 1.0f);   // 当场站起来，神性至少 1；之后按城里的恢复规则回血
-	World.RefreshKnowledge(Civ);
+	XWVision::RefreshKnowledge(World, Civ);
 
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] %s carried the downed %s back to %s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name);
 	if (OutCity) { *OutCity = Nearest; }
@@ -452,7 +454,7 @@ void TickRecovery(FXWWorld& World)
 	//              （远古密修所 20，对应初阶上限 100 → 5 回合补满）；国库不够就只补剩下的
 	//   ```
 	//   ⚠️ 神性不守恒，这里不记账（用户 2026-09-26：「神性账本本来就不用对上」）。
-	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `FXWWorld::MovePersonTo`）。
+	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `XWMovement::MovePersonTo`）。
 	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
 	auto RecoverOne = [&World, &Params](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
 	{
@@ -642,7 +644,7 @@ static void TickLandmarkHealing(FXWWorld& World)
 				Person.WoundedTroops = FMath::Max(0.0f, Person.WoundedTroops - Amount);
 			};
 			// 相邻休整满血：这回合没动（移动力没少）也没打（攻击次数没少）
-			if (bOnMap && Person.MovementLeft >= World.GetTurnMovement(Handle) - KINDA_SMALL_NUMBER && Person.AttacksLeft >= Params.AttacksPerTurn
+			if (bOnMap && Person.MovementLeft >= XWMovement::GetTurnMovement(World, Handle) - KINDA_SMALL_NUMBER && Person.AttacksLeft >= Params.AttacksPerTurn
 				&& XWLandmarks::IsNextTo(Map, Grid, Person.TileIndex, ELandmarkEffect::FullHealAdjacent, /*bIncludeSelf*/ false))
 			{
 				Heal(Missing);

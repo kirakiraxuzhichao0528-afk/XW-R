@@ -9,6 +9,7 @@ class FCityRegistry;
 class FEntityRegistry;
 class FGodRegistry;
 class FItemRegistry;
+class FXWWorld;
 
 /**
  * ============================================================================
@@ -144,4 +145,32 @@ namespace XWReason
 	 *    守恒会悄悄破掉。
 	 */
 	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr, float ToGodShare = 1.0f);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池；ToGodShare：交给神的比例，其余回池（灵魂上天；献上传 1）
+
+	/**
+	 * ⭐⭐⭐ 把犹格的 `FGod::Reason` 同步成**理性池余额**（2026-09-20）。
+	 *
+	 * > 用户：「尤格的理性要**远超神性**要不他很容易就疯了」
+	 *
+	 * 【⚠️⚠️ 为什么非同步不可】
+	 *
+	 *   ⭐ 有没有理智看理性到没到理智线（`FGod::IsLucid`，2026-11-07 起），
+	 *      而犹格的 `Reason` 原来一直写死是 0，读数就错了。
+	 *
+	 * 【⭐ 为什么是同步，不是特判】
+	 *
+	 *   ⭐⭐ 「犹格的理性**就是池子**」这句话本来只写在注释里 ——
+	 *      ⚠️ 让字段真的等于池子，读它的地方**一处都不用特判**。
+	 *   ⚠️ 不会双重记账：`FReasonPool::Audit` **本来就跳过犹格**
+	 *      （`ReasonPool.cpp`，理由就是这一条）。
+	 *
+	 * 【⭐⭐ 一条设定就此变成真机制】
+	 *
+	 *   `ReasonPool.h` 开头写着「文明越繁盛，犹格越疯」——
+	 *   ⭐ 现在它有数了：人越多、池子划走得越多，余额跌破理智线
+	 *      （`Reason.SanityLine`）犹格就失智。
+	 *
+	 *   ⚠️ 池子总量读参数表 `Reason.Total`，不按需要自动扩容 ——
+	 *      自动扩容会把上面这条设定**掐死**（永远疯不了）。
+	 */
+	XWCORE_API void SyncPlayerGodReason(FXWWorld& World);
 }

@@ -19,6 +19,8 @@
 #include "World/SkillEffects.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/WorldVision.h"
 #include "World/Modifiers.h"
 #include "World/BuildingPosts.h"
 #include "Core/XWText.h"
@@ -230,7 +232,7 @@ int32 EvacuateLoyalists(FXWWorld& World, FCityHandle CityHandle)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || P->IsMonster() || P->Civilization != Civ || (!P->bProtagonist && P->Rank == ESequenceRank::Mortal)) { continue; }
-		if (World.LeaveCity(H) == ECityPassResult::Ok) { ++Left; }   // 出不了城的（周围站满了）留下，随城走
+		if (XWMovement::LeaveCity(World, H) == ECityPassResult::Ok) { ++Left; }   // 出不了城的（周围站满了）留下，随城走
 		else { UE_LOG(LogXWCore, Warning, TEXT("[XW.CityDefense] %s could not leave %s before it changed hands"), *P->Name, *City->Name); }
 	}
 	return Left;
@@ -253,8 +255,8 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 	City->SiegeStartTurn = INDEX_NONE;   // 城换了主人，这次攻城没守住（补完 C3c）
 	City->SiegeAttacker = FCivilizationHandle();
 	// 领土不用单独改：FCity::OwnedTiles 就是唯一真相
-	World.RefreshKnowledge(OldOwner);
-	World.RefreshKnowledge(NewOwner);
+	XWVision::RefreshKnowledge(World, OldOwner);
+	XWVision::RefreshKnowledge(World, NewOwner);
 
 	// 首都：新文明本来没首都才让它当；原文明失去首都就取剩下最早建的城
 	{
@@ -456,12 +458,12 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle, bool bForce)
 	{
 		World.GetCities().RemoveCitizen(CityHandle, H);
 		World.GetEntities().ReassignPerson(H, FCivilizationHandle());
-		const FMovementCostParams Move = World.GetMovementParamsFor(H);
+		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, H);
 		bool bOk = false;
 		for (int32 T : Disk)
 		{
-			if (T == Center || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(H, T)) { continue; }
-			bOk = World.PlacePersonAt(H, T);
+			if (T == Center || !XWMovement::IsStandable(World.GetMap(), T, Move) || !XWMovement::CanStandAt(World, H, T)) { continue; }
+			bOk = XWMovement::PlacePersonAt(World, H, T);
 			if (bOk) { break; }
 		}
 		if (bOk) { ++Placed; } else { World.KillPerson(H); ++Lost; }

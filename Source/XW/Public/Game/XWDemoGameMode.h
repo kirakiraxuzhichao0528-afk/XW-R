@@ -9,6 +9,7 @@
 #include "LLM/XWModelDesk.h"
 #include "MapGen/MapGenContext.h"
 #include "World/XWWorld.h"
+#include "World/YogStart.h"
 #include "XWDemoGameMode.generated.h"
 
 class AXWMapRenderer;

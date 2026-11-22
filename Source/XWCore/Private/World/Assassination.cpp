@@ -20,6 +20,7 @@
 #include "World/WorldEvents.h"
 #include "World/Disasters.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "World/Interests.h"
 #include "Entity/GodTypes.h"
 #include "Entity/GodRegistry.h"
@@ -165,7 +166,7 @@ void TickTurn(FXWWorld& World)
 		const int32 Goal = TargetTile(World, E->Target.AsPerson());
 		if (Goal == INDEX_NONE) { XWErrands::Finish(World, Id, false); continue; }   // 目标死了或不见了
 		const FPersonHandle Leader = E->Leader;
-		if (World.GetCities().GetCityOf(Leader).IsSet()) { World.LeaveCity(Leader); }
+		if (World.GetCities().GetCityOf(Leader).IsSet()) { XWMovement::LeaveCity(World, Leader); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
 		if (!L || !L->IsOnMap() || !L->IsStanding() || XWCaptives::IsCaptive(World, Leader)) { continue; }
 		if (World.GetGrid().GetDistance(L->TileIndex, Goal) <= 1) { Strike(World, Id); continue; }

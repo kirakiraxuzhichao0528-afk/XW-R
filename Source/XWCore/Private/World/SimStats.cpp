@@ -37,6 +37,7 @@
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
 #include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
 #include "Progress/CivilizationProgress.h"
@@ -99,12 +100,12 @@ namespace
 				if (!City) { continue; }
 				Pop += City->GetPopulation();
 				Stock += City->FoodStockpile;
-				Food += World.ComputeCityYields(H).Get(EYieldType::Food);
+				Food += XWCityYields::ComputeCityYields(World, H).Get(EYieldType::Food);
 				TArray<FDistrictHandle> D;
 				World.GetDistricts().GetDistrictsOf(H, D);
 				Districts += D.Num();
 			}
-			const FYields Y = World.ComputeCivilizationYields(Civ);
+			const FYields Y = XWCityYields::ComputeCivilizationYields(World, Civ);
 			FString Yields;
 			for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
 			{
@@ -785,7 +786,7 @@ namespace
 				{
 					const FPerson* X = World.GetEntities().FindPerson(P);
 					if (!X || X->Rank < ESequenceRank::Believer) { continue; }
-					const FName Path = World.GetPathwayOf(P);
+					const FName Path = XWSequence::GetPathwayOf(World, P);
 					++FaithfulByPath.FindOrAdd(Path);
 					if (X->Rank == ESequenceRank::Bishop) { ++BishopsByPath.FindOrAdd(Path); }
 				}

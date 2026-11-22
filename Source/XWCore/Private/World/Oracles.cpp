@@ -36,6 +36,8 @@
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
+#include "World/Pantheon.h"
 #include "Core/XWLog.h"
 
 // 2026-11-07（2.0 落地 D1-6、D1-7）：模板神谕、别国的座、神选整个删了，原来的实现靠 Git 兜底（a4c74e1f 之前的 Oracles.cpp，3344 行）
@@ -93,7 +95,7 @@ namespace
 
 	FGodHandle OfferGod(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle Civ)
 	{
-		if (C.Id.IsNone()) { return World.FindGodOf(Civ); }
+		if (C.Id.IsNone()) { return XWPantheon::FindGodOf(World, Civ); }
 		FGodHandle Found;
 		World.GetGods().ForEachGod([&](FGodHandle H, const FGod& G) { if (G.Pathway == C.Id && G.IsAlive()) { Found = H; } });
 		return Found;
@@ -186,7 +188,7 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
 	if (!Issuer) { return Make(false, TEXT("NoIssuer"), TEXT("Command.NoIssuer")); }
 	const FCivilizationHandle Civ = Issuer->Civilization;
-	const bool bKing = World.GetKingOf(Civ) == C.Issuer;
+	const bool bKing = XWGovernor::GetMonarch(World, Civ) == C.Issuer;
 	const FGodHandle God = OfferGod(World, C, Civ);
 	const FGod* G = GodOf(World, God);
 	if (!G || !G->IsAlive()) { return Make(false, TEXT("NoGod"), TEXT("Command.OfferNoGod")); }

@@ -29,6 +29,7 @@
 #include "Entity/GodRegistry.h"
 #include "Core/XWText.h"
 #include "World/XWWorld.h"
+#include "World/Sequence.h"
 
 namespace XWPersonaTags
 {
@@ -163,7 +164,7 @@ namespace
 			}
 			return false;
 		};
-		if (C == TEXT("ParentKing")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && World.GetKingOf(PP.Civilization) == PH; }); }
+		if (C == TEXT("ParentKing")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && XWGovernor::GetMonarch(World, PP.Civilization) == PH; }); }
 		if (C == TEXT("ParentGovernor")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && IsGovernorAnywhere(World, PH, PP); }); }
 		if (C == TEXT("ParentCraft")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return InCraftPost(World, PH, PP, D.ConditionArg); }); }
 		if (C == TEXT("ParentRank")) { return AnyParent([&](FPersonHandle, const FPerson& PP) { return D.ConditionArg == GetSequenceRankId(PP.Rank); }); }
@@ -375,7 +376,7 @@ void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden,
 	// 准神的称号：途径的特质名（2.0 落地 B6-7，世界构造第十五节第 4 条）
 	if (P->Rank == ESequenceRank::QuasiGod)
 	{
-		const FString Title = GetTraitNameFor(World.GetPathwayOf(Person), 0);
+		const FString Title = GetTraitNameFor(XWSequence::GetPathwayOf(World, Person), 0);
 		if (!Title.IsEmpty()) { Out.Add({ FName(TEXT("Title")), Title, FName(TEXT("Good")), false }); }
 	}
 	if (!bShowHidden) { return; }

@@ -72,4 +72,7 @@ namespace XWBuildingPosts
 
 	/** 诊断：各城每个岗位上的人、熟练、熟手、师父，末尾一行全世界合计（开发命令 XW.Posts、长跑 XW.Sim.PostsProbe） */
 	XWCORE_API void Describe(const FXWWorld& World, TArray<FString>& OutLines);
+
+	/** 效果给的楼内额外工作位（`PostSlots.<线>`，冗余审计第 139 问甲）按效果骨架重算、写进登记表；每年派工前与读档后各一次 */
+	XWCORE_API void RefreshPostSlots(FXWWorld& World);
 }

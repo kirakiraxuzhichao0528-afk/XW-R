@@ -31,6 +31,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
 #include "Core/XWData.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Render/XWMapFog.h"
@@ -1122,7 +1123,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			for (int32 D = 0; D < 6; ++D)
 			{
 				const int32 Nb = MapRef.GetMainGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
-				if (Nb == INDEX_NONE || (!InWorld.GetDistricts().HasDistrictAt(Nb) && !InWorld.IsCityCenter(Nb))) { continue; }
+				if (Nb == INDEX_NONE || (!InWorld.GetDistricts().HasDistrictAt(Nb) && !XWCityDefense::IsCityCenter(InWorld, Nb))) { continue; }
 				const FVector2D Dir = DirOf(D);
 				PlaceMesh(PathRow->Model, Tile, FVector2D::ZeroVector, FMath::RadiansToDegrees(FMath::Atan2(-Dir.X, Dir.Y)), PathRow->Scale, Civ, Prefix, bVisible);
 			}
@@ -1252,7 +1253,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			for (int32 TileIndex = 0; TileIndex < MapRef.GetMainGrid().GetTileCount(); ++TileIndex)
 			{
 				if (MapRef.GetTile(TileIndex).Feature != EFeatureType::Volcano || CoveredTiles.Contains(TileIndex)) { continue; }
-				if (InWorld.GetDistricts().HasDistrictAt(TileIndex) || InWorld.IsCityCenter(TileIndex) || MapRef.GetConstructedWonders().Contains(TileIndex)) { continue; }
+				if (InWorld.GetDistricts().HasDistrictAt(TileIndex) || XWCityDefense::IsCityCenter(InWorld, TileIndex) || MapRef.GetConstructedWonders().Contains(TileIndex)) { continue; }
 				if (!(XWDisasters::IsVolcanoActive(InWorld, TileIndex) && PlaceLandmark(TEXT("VolcanoActive"), TileIndex))) { PlaceLandmark(TEXT("Volcano"), TileIndex); }
 			}
 		}

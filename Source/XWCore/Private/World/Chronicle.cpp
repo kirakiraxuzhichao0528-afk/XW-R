@@ -16,6 +16,7 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 
 const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 {
@@ -419,7 +420,7 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
 	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return; }
-	const bool bKing = World.GetKingOf(P->Civilization) == Handle;
+	const bool bKing = XWGovernor::GetMonarch(World, P->Civilization) == Handle;
 	bool bGovernor = false;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(P->Civilization, Cities);
@@ -524,7 +525,7 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Handle)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
 	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return false; }
-	if (P->Rank >= ESequenceRank::Believer || World.GetKingOf(P->Civilization) == Handle) { return true; }
+	if (P->Rank >= ESequenceRank::Believer || XWGovernor::GetMonarch(World, P->Civilization) == Handle) { return true; }
 	const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Handle));
 	return Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Governs")); });   // 城主（职守，5a）
 }

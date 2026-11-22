@@ -49,7 +49,7 @@ struct FMovementCostParams
 	//   决策记录写的是「移动力与地形移动消耗：沿用文明6」，所以相加是偏差。
 	//
 	//   ⚠️ 后果不只是数字：移动力上限 2.0 时，3 点的格子**单步就超预算**，
-	//      要靠「至少能走一格」那条兜底规则才过得去（见 FXWWorld::MovePersonTo）。
+	//      要靠「至少能走一格」那条兜底规则才过得去（见 XWMovement::MovePersonTo）。
 	//
 	// ⚠️ 名字从 XxxExtraCost 改成 XxxCost：现在是**绝对消耗**不是增量。
 	float ForestCost;
@@ -76,7 +76,7 @@ struct FMovementCostParams
 	 * ⭐ 道路是**贸易的副产品**（L3-1），不是单独去修的。
 	 *
 	 * ⚠️⚠️ 2026-09-11 起**按时代分档**（文明6 真数据），由
-	 *    `FXWWorld::GetMovementParamsFor` 按这个人的文明时代填 ——
+	 *    `XWMovement::GetMovementParamsFor` 按这个人的文明时代填 ——
 	 *    ⭐ 默认值是**古代道路**，不再是一上来就给现代路面。
 	 */
 	float RoadCost;
@@ -140,14 +140,14 @@ struct FMovementCostParams
 	 * 航海（星「航海」`Star.ShallowsSailor` 的能力 `CoastalWading`；2.0 落地 B2，用户 11-08 定：「开了近海航行应该是可以在海域畅行无阻的」）：
 	 * 所有水格（近海、深海、湖）都能走，每格和平地一样；结冰的水格（地貌冰）照旧走不了。
 	 * 原来的「离陆地 3 格内」「进水那步用光移动力」「回合开始在水上只有 1」都删了。
-	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 按文明解锁填（船坞熟手、跑商路的商人没点亮也算）；`MovementParams`（无主之人用）恒为 false
+	 * ⚠️ 由 `XWMovement::GetMovementParamsFor` 按文明解锁填（船坞熟手、跑商路的商人没点亮也算）；`MovementParams`（无主之人用）恒为 false
 	 */
 	bool bCoastalWading = false;
 
 	/**
 	 * 攀岩（第一版落地 L2a-3，星「攀崖者」的能力 `Cliffclimb`）：能跨高差一层、没有坡的断崖；
 	 * 跨这一步用光本回合剩下的移动力（寻路把它当本回合的终点，和进水格同一个写法）。高差两层以上、孤台照旧过不去。
-	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 等按文明解锁填；`MovementParams` 恒为 false
+	 * ⚠️ 由 `XWMovement::GetMovementParamsFor` 等按文明解锁填；`MovementParams` 恒为 false
 	 */
 	bool bClimbing = false;
 

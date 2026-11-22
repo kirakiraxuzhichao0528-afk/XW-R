@@ -8,6 +8,7 @@ upstream: [YOG.Faith, LAND.Trade, BASE.Experience]
 downstream: [BASE.Story]
 code:
   - XWCore: World/Rules
+  - XWCore: World/RuleStats
   - XWCore: World/BehaviorTree
   - XWCore: World/AIUtility
   - XWCore: World/AIDecisions

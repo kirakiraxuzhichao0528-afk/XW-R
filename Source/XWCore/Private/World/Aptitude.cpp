@@ -106,7 +106,7 @@ float GetGearMultiplier(const FXWWorld& World, FPersonHandle Person, const FItem
 	case EAptitudeGrade::B: M = P.MultB; break;
 	default:                M = P.MultC; break;
 	}
-	const FName Pathway = World.GetPathwayOf(Person);
+	const FName Pathway = XWSequence::GetPathwayOf(World, Person);
 	if (!Pathway.IsNone())   // 装备主属性对不上途径主属性的再打折（凡人没有途径，不打）
 	{
 		TArray<EAttribute> Primary;

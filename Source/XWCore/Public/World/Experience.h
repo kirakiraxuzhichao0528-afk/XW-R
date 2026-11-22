@@ -4,15 +4,9 @@
 
 #include "CoreMinimal.h"
 #include "Entity/ExperienceTypes.h"
+#include "World/ExperienceParams.h"
 
 class FXWWorld;
-
-/** 经历的数值（`Params.csv` 的 Experience 段） */
-struct FExperienceParams
-{
-	/** 每人每种经历最多留几段：满了丢最旧的，第一段永远留 */
-	int32 MaxSegmentsPerKind = 64;
-};
 
 /** 一种经历（N18，第一版落地 L8a 起写在人际事件表 `RelationEvents.csv` 里：Kind 写 `Experience.<Id>` 的行，谁记、什么时候记都在那一行） */
 struct FExperienceDef

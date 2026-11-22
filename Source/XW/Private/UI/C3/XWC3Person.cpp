@@ -249,7 +249,7 @@ namespace XWC3PersonImpl
 
 	FString PathwayName(const FXWWorld& Wd, FPersonHandle H)
 	{
-		const FPathwayDef* Def = XWPantheonContent::FindPathway(Wd.GetPathwayOf(H));
+		const FPathwayDef* Def = XWPantheonContent::FindPathway(XWSequence::GetPathwayOf(Wd, H));
 		return Def ? Def->DisplayName : FString();
 	}
 
@@ -788,7 +788,7 @@ namespace XWC3PersonImpl
 		FText GatesNote;
 		bool bGatesOk = false;
 		{
-			const FUltimateDef* U = XWUltimates::FindForPath(Wd.GetPathwayOf(Who.H));
+			const FUltimateDef* U = XWUltimates::FindForPath(XWSequence::GetPathwayOf(Wd, Who.H));
 			const EUltimateResult R = XWUltimates::CheckReady(Wd, Who.H);
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
 			const FText CostLine = Fmt(TEXT("UI.Person.PowerCost"), TEXT("N"), XWText::Int(UCost));

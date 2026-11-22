@@ -26,6 +26,7 @@
 #include "World/NeutralSkillPool.h"
 #include "World/Experience.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
@@ -269,7 +270,7 @@ const FMonsterDef* FindFor(const FXWWorld& World, FPersonHandle Handle)
 FPersonHandle Spawn(FXWWorld& World, FName Species, int32 Tile)
 {
 	const FMonsterDef* Def = Find(Species);
-	if (!Def || !World.GetGrid().IsValidIndex(Tile) || World.IsCityCenter(Tile)) { return FPersonHandle(); }
+	if (!Def || !World.GetGrid().IsValidIndex(Tile) || XWCityDefense::IsCityCenter(World, Tile)) { return FPersonHandle(); }
 
 	FPerson Monster;
 	Monster.Name = Def->Name;
@@ -290,8 +291,8 @@ FPersonHandle Spawn(FXWWorld& World, FName Species, int32 Tile)
 
 	const FPersonHandle Handle = World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Monster));
 	if (!Handle.IsSet()) { return FPersonHandle(); }
-	if (!XWMovement::IsStandable(World.GetMap(), Tile, World.GetMovementParamsFor(Handle))
-		|| !World.CanStandAt(Handle, Tile) || !World.PlacePersonAt(Handle, Tile))
+	if (!XWMovement::IsStandable(World.GetMap(), Tile, XWMovement::GetMovementParamsFor(World, Handle))
+		|| !XWMovement::CanStandAt(World, Handle, Tile) || !XWMovement::PlacePersonAt(World, Handle, Tile))
 	{
 		World.GetEntities().RemovePerson(Handle);
 		return FPersonHandle();
@@ -449,7 +450,7 @@ namespace
 	bool WalkToward(FXWWorld& World, FPersonHandle Self, const TArray<int32>& Goals, bool bAdjacent)
 	{
 		const FHexGrid& Grid = World.GetGrid();
-		const FMovementCostParams Move = World.GetMovementParamsFor(Self);
+		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, Self);
 		for (int32 Target : Goals)
 		{
 			const int32 From = World.GetEntities().FindPerson(Self)->TileIndex;
@@ -457,7 +458,7 @@ namespace
 			if (bAdjacent) { Grid.GetNeighbors(Target, Stops); } else { Stops.Add(Target); }
 			Stops.RemoveAll([&World, Self, &Move](int32 T)
 			{
-				return World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(Self, T);
+				return XWCityDefense::IsCityCenter(World, T) || !XWMovement::IsStandable(World.GetMap(), T, Move) || !XWMovement::CanStandAt(World, Self, T);
 			});
 			Stops.Sort([&Grid, From](int32 A, int32 B)
 			{
@@ -466,12 +467,12 @@ namespace
 			});
 			for (int32 Goal : Stops)
 			{
-				const FPathResult Path = World.PlanPath(Self, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+				const FPathResult Path = XWMovement::PlanPath(World, Self, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
 				if (!Path.bSuccess || Path.GetStepCount() == 0) { continue; }
 				bool bMoved = false;
 				for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)
 				{
-					if (!World.MovePersonTo(Self, Path.Tiles[Step])) { break; }
+					if (!XWMovement::MovePersonTo(World, Self, Path.Tiles[Step])) { break; }
 					bMoved = true;
 					if (World.GetEntities().FindPerson(Self)->MovementLeft <= 0.0f) { break; }
 				}
@@ -533,10 +534,10 @@ namespace
 		// 游荡：巢穴 ScoutWanderRadius 格内随机挑一格能站的空地走过去
 		TArray<int32> Disk, Spots;
 		Grid.GetSpiral(World.MonsterNests[NestIndex].Tile, FMath::Max(1, Params.ScoutWanderRadius), Disk);
-		const FMovementCostParams Move = World.GetMovementParamsFor(Self);
+		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, Self);
 		for (int32 T : Disk)
 		{
-			if (T != Here() && !World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, Move) && World.CanStandAt(Self, T)) { Spots.Add(T); }
+			if (T != Here() && !XWCityDefense::IsCityCenter(World, T) && XWMovement::IsStandable(World.GetMap(), T, Move) && XWMovement::CanStandAt(World, Self, T)) { Spots.Add(T); }
 		}
 		if (Spots.Num() == 0) { return false; }
 		const int32 Goal = Spots[World.GetRandom(EXWRandom::Monsters).RandRange(0, Spots.Num() - 1)];
@@ -683,7 +684,7 @@ namespace
 		TArray<int32> Free;
 		for (int32 T : Around)
 		{
-			if (!World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) && World.GetOccupancy().GetPeopleAt(T).Num() == 0) { Free.Add(T); }
+			if (!XWCityDefense::IsCityCenter(World, T) && XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) && World.GetOccupancy().GetPeopleAt(T).Num() == 0) { Free.Add(T); }
 		}
 		if (Free.Num() == 0) { return FPersonHandle(); }
 		return Spawn(World, Species, Free[World.GetRandom(EXWRandom::Monsters).RandRange(0, Free.Num() - 1)]);
@@ -724,7 +725,7 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 		for (int32 T = 0; T < World.GetMap().GetTileCount(); ++T)
 		{
 			const FTile& Tile = World.GetMap().GetTile(T);
-			if (Tile.IsWater() || Tile.bArena || Tile.Landmark.IsValid() || World.IsCityCenter(T) || World.GetDistricts().HasDistrictAt(T)) { continue; }   // 隐藏带子不刷巢（B8c / B2-7）
+			if (Tile.IsWater() || Tile.bArena || Tile.Landmark.IsValid() || XWCityDefense::IsCityCenter(World, T) || World.GetDistricts().HasDistrictAt(T)) { continue; }   // 隐藏带子不刷巢（B8c / B2-7）
 			if (!XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) || World.GetOccupancy().GetPeopleAt(T).Num() > 0) { continue; }
 			bool bOk = true;
 			for (FCivilizationHandle Civ : Civs)

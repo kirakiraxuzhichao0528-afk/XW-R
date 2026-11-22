@@ -24,6 +24,7 @@
 #include "World/Territory.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
 #include "Entity/CityTypes.h"
 
 const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result)
@@ -952,7 +953,7 @@ bool MoveFief(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Lord, FCit
 	if (!CanMoveFief(World, Civ, Lord, To)) { return false; }
 	const int32 Fief = FiefOf(World, Lord);
 	const FCityHandle Seat = GovernedCity(World, Lord, Civ);
-	auto Total = [&World](FCityHandle C) { const FYields Y = World.ComputeCityYields(C); float Sum = 0.0f; for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { Sum += Y.Get((EYieldType)T); } return Sum; };
+	auto Total = [&World](FCityHandle C) { const FYields Y = XWCityYields::ComputeCityYields(World, C); float Sum = 0.0f; for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { Sum += Y.Get((EYieldType)T); } return Sum; };
 	OutYieldDiff = Total(To) - Total(Seat);
 	XWTerritory::SetControl(World, Fief, Seat, false, TEXT("MovedFief"));
 	XWTerritory::SetControl(World, Fief, To, true, TEXT("MovedFief"));

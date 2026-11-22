@@ -35,6 +35,7 @@
 #include "World/Commands.h"
 #include "World/CourtDay.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
 #include "World/YieldTypes.h"
 #include "Game/XWGameLog.h"
 
@@ -100,7 +101,7 @@ namespace XWC3StarsImpl
 		return XWProgress::CanResearch(N.Id, P, Wd.GetTrees()) == EResearchResult::Ok ? EStar::Open : EStar::Locked;
 	}
 	FText StateName(EStar S0) { return T(S0 == EStar::Lit ? TEXT("UI.Stars.Lit") : S0 == EStar::Current ? TEXT("UI.Stars.Current") : S0 == EStar::Open ? TEXT("UI.Stars.Open") : TEXT("UI.Stars.Locked")); }
-	float PerYear(const FXWWorld& Wd, EProgressTree Tree) { return Wd.ComputeCivilizationYields(XWC3Court::YogCiv()).Get(GetTreeFuel(Tree)); }
+	float PerYear(const FXWWorld& Wd, EProgressTree Tree) { return XWCityYields::ComputeCivilizationYields(Wd, XWC3Court::YogCiv()).Get(GetTreeFuel(Tree)); }
 	/** 约几年（每年为 0 返回 −1） */
 	int32 YearsLeft(const FXWWorld& Wd, const FCivilizationProgress& P, const FProgressNode& N)
 	{

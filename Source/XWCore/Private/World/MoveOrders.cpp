@@ -11,6 +11,7 @@
 #include "World/Relations.h"
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
@@ -38,18 +39,18 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 	if (P->IsIncapacitated()) { Out.WhyNot = XWText::Str(TEXT("Move.Downed")); return Out; }
 	if (!World.GetGrid().IsValidIndex(Goal)) { Out.WhyNot = XWText::Str(TEXT("Move.NoTile")); return Out; }
 	if (P->TileIndex == Goal) { Out.WhyNot = XWText::Str(TEXT("Move.Already")); return Out; }
-	const FMovementCostParams Move = World.GetMovementParamsFor(Handle);
+	const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, Handle);
 	if (!XWMovement::IsStandable(World.GetMap(), Goal, Move)) { Out.WhyNot = XWText::Str(TEXT("Move.Unstandable")); return Out; }
-	if (!World.CanStandAt(Handle, Goal))
+	if (!XWMovement::CanStandAt(World, Handle, Goal))
 	{
 		Out.WhyNot = World.GetOccupancy().IsOccupied(Goal) ? XWText::Str(TEXT("Move.Occupied")) : XWText::Str(TEXT("Move.Blocked"));
 		return Out;
 	}
-	const FPathResult Path = World.PlanPath(Handle, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+	const FPathResult Path = XWMovement::PlanPath(World, Handle, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
 	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT("Move.NoPath")); return Out; }
 
 	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
-	const float Full = World.GetTurnMovement(Handle);   // 同回合开始时的移动力（平时一年的路程、交战里战斗移动力，2.0 落地 B5）
+	const float Full = XWMovement::GetTurnMovement(World, Handle);   // 同回合开始时的移动力（平时一年的路程、交战里战斗移动力，2.0 落地 B5）
 	const bool bZocApplies = !XWBattleState::IsNonCombatant(World, Handle);
 	float Left = P->MovementLeft;
 	int32 Turn = 1;
@@ -127,7 +128,7 @@ bool Advance(FXWWorld& World, FPersonHandle Handle)
 	int32 Stop = INDEX_NONE;
 	for (int32 I = 1; I < MovePlan.Tiles.Num() && MovePlan.TurnOf[I] == 1; ++I) { Stop = MovePlan.Tiles[I]; }
 	if (Stop == INDEX_NONE) { return false; }   // 这回合一步都走不动（移动力用完了）：下回合再走
-	const bool bMoved = World.MovePersonTo(Handle, Stop);
+	const bool bMoved = XWMovement::MovePersonTo(World, Handle, Stop);
 	if (FPerson* After = World.GetEntities().FindPerson(Handle); After && (After->TileIndex == Goal || !bMoved))
 	{
 		After->MoveGoal = INDEX_NONE;   // 到了，或这一段没走成（不该发生，别卡住）

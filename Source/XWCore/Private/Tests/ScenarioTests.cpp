@@ -79,6 +79,8 @@
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/Pantheon.h"
 #include "World/YogStart.h"
 #include "Story/StoryEngine.h"
 #include "Story/StoryTable.h"
@@ -118,6 +120,7 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Core/XWLog.h"
+#include "World/Sequence.h"
 
 namespace XWScenario
 {
@@ -194,7 +197,7 @@ namespace XWScenario
 	{
 		if (Stat == TEXT("Serenity")) { return XWSerenity::ComputeCitySerenity(City, Run.World).GetTotal(); }
 		if (Stat == TEXT("Identity")) { return XWLoyalty::GetCityCare(City, Run.World).GetTotal(); }   // 本国照料：本城的人对本国认同每年 +几（1e-2b）
-		if (Stat == TEXT("Housing")) { return Run.World.ComputeCityHousing(City); }
+		if (Stat == TEXT("Housing")) { return XWCityGrowth::ComputeCityHousing(Run.World, City); }
 		if (Stat == TEXT("BorderCulture")) { return XWBorders::GetCultureCost(Run.World, City); }
 		if (Stat == TEXT("EngagedRecovery")) { return XWCombat::GetCityEngagedRecoveryPct(Run.World, City); }
 		if (Stat == TEXT("Repair")) { return XWImprove::GetRepairCost(Run.World, City); }
@@ -430,7 +433,7 @@ namespace XWScenario
 		{
 			if (P.Civilization.IsSet()) { ByCiv.FindOrAdd(P.Civilization).Add(H); All.Add(H); }
 		});
-		for (FPersonHandle H : All) { Run.World.TakePersonOffMap(H); }
+		for (FPersonHandle H : All) { XWMovement::TakePersonOffMap(Run.World, H); }
 
 		TArray<int32> Used;
 		Used.SetNumZeroed(Civs.Num());
@@ -548,7 +551,7 @@ namespace XWScenario
 				}
 			}
 			P.AttacksLeft = Run.World.CombatParams.AttacksPerTurn;
-			P.MaxMovement = Run.World.ComputeMaxMovement(P);   // 四维、序列都按场景写的定下来了，移动力上限跟着重算（2026-10-03）
+			P.MaxMovement = XWMovement::ComputeMaxMovement(Run.World, P);   // 四维、序列都按场景写的定下来了，移动力上限跟着重算（2026-10-03）
 			P.MovementLeft = P.MaxMovement;
 
 			FString InCity;
@@ -560,7 +563,7 @@ namespace XWScenario
 			const TArray<TSharedPtr<FJsonValue>>* Tile = nullptr;
 			if (!O.TryGetArrayField(TEXT("Tile"), Tile) || Tile->Num() != 2) { Run.Errors.Add(Run.Name + TEXT(": ") + Id + TEXT(" Tile must be [col, row]")); return false; }
 			const int32 Index = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*Tile)[0]->AsNumber(), (int32)(*Tile)[1]->AsNumber()));
-			if (!Run.World.PlacePersonAt(H, Index)) { Run.Errors.Add(Run.Name + TEXT(": ") + Id + TEXT(" could not be placed")); return false; }
+			if (!XWMovement::PlacePersonAt(Run.World, H, Index)) { Run.Errors.Add(Run.Name + TEXT(": ") + Id + TEXT(" could not be placed")); return false; }
 		}
 		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Star.StoneWall"],"Era":1}]}（点亮连前置；时代直接写）
 		const TArray<TSharedPtr<FJsonValue>>* Setups = nullptr;
@@ -607,9 +610,9 @@ namespace XWScenario
 				{
 					for (FPersonHandle H : *Pool) { if (!Taken.Contains(H)) { Founder = H; break; } }
 				}
-				if (!Founder.IsSet() || !Run.World.PlacePersonAt(Founder, Tile)) { Run.Errors.Add(Run.Name + TEXT(": founding city ") + CityName + TEXT(" has no founder or the founder cannot stand there")); return false; }
+				if (!Founder.IsSet() || !XWMovement::PlacePersonAt(Run.World, Founder, Tile)) { Run.Errors.Add(Run.Name + TEXT(": founding city ") + CityName + TEXT(" has no founder or the founder cannot stand there")); return false; }
 				Taken.Add(Founder);
-				const FCityHandle City = Run.World.FoundCityAt(Tile, Civs[C], CityName, Founder);
+				const FCityHandle City = XWCivBirth::FoundCityAt(Run.World, Tile, Civs[C], CityName, Founder);
 				if (!City.IsSet()) { Run.Errors.Add(Run.Name + TEXT(": cannot found city ") + CityName); return false; }
 				if (XWGovernor::GetGovernor(Run.World, City) == Founder) { XWGovernor::SetGovernor(Run.World, City, FPersonHandle(), TEXT("Scenario")); }   // 占位的开国者建完就死：2.0 落地 D2-7 起建城的人当场是城主，这里撤掉，城主由场景的 Governor 步骤指定
 				Run.World.KillPerson(Founder);
@@ -1017,7 +1020,7 @@ namespace XWScenario
 				S.TryGetNumberField(TEXT("OrgCount"), Want);
 				if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("organization %s: expected %d, got %d"), *Text, Want, Count)); }
 			}
-			if (S.TryGetStringField(TEXT("Monarch"), Text) && Run.World.GetKingOf(Civ) != Run.Get(Text)) { Run.Fail(Index, TEXT("monarch is not ") + Text); }
+			if (S.TryGetStringField(TEXT("Monarch"), Text) && XWGovernor::GetMonarch(Run.World, Civ) != Run.Get(Text)) { Run.Fail(Index, TEXT("monarch is not ") + Text); }
 			return true;
 		}
 		if (Do == TEXT("Diplo"))
@@ -1882,14 +1885,14 @@ namespace XWScenario
 		}
 		if (Do == TEXT("Faith"))   // 对这个文明的神的信仰度直接设成 Value，主信照立场重算：{"Do":"Faith","Who":"族乙","Civ":1,"Value":0}
 		{
-			const FGodHandle God = Run.World.FindGodOf(Civ);
+			const FGodHandle God = XWPantheon::FindGodOf(Run.World, Civ);
 			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Faith"), FNetNode::Of(God), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
 			XWStances::AddFaith(Run.World, Run.Get(Who), God, 0.0f, TEXT("Scenario"));
 			return true;
 		}
 		if (Do == TEXT("GodReason"))   // 这个文明的神的理性、神性：{"Do":"GodReason","Civ":1,"Reason":100,"Divinity":10}
 		{
-			FGod* G = Run.World.GetGods().Find(Run.World.FindGodOf(Civ));
+			FGod* G = Run.World.GetGods().Find(XWPantheon::FindGodOf(Run.World, Civ));
 			if (!G) { Run.Fail(Index, TEXT("no god")); return true; }
 			double V = 0.0;
 			if (S.TryGetNumberField(TEXT("Reason"), V)) { G->Reason = (float)V; }
@@ -1900,7 +1903,7 @@ namespace XWScenario
 		if (Do == TEXT("SameFront")) { XWDivineState::TickYearSameFront(Run.World); return true; }
 		if (Check == TEXT("GodElder"))   // {"Check":"GodElder","Civ":1,"Is":true}
 		{
-			const FGod* G = Run.World.GetGods().Find(Run.World.FindGodOf(Civ));
+			const FGod* G = Run.World.GetGods().Find(XWPantheon::FindGodOf(Run.World, Civ));
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
 			if (!G || (G->State == EGodState::Elder) != bWant) { Run.Fail(Index, FString::Printf(TEXT("elder expected %d"), bWant ? 1 : 0)); }
@@ -1915,7 +1918,7 @@ namespace XWScenario
 		if (!Do.StartsWith(TEXT("Oracle")) && !Check.StartsWith(TEXT("Oracle"))) { return false; }
 		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
 		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
-		const FGodHandle God = Run.World.FindGodOf(Civ);
+		const FGodHandle God = XWPantheon::FindGodOf(Run.World, Civ);
 		if (Do == TEXT("OracleYear")) { XWOracles::TickYear(Run.World); return true; }
 		if (Do == TEXT("OracleGaze"))   // 这个文明的神对 Who 的注视度设成 Value：{"Do":"OracleGaze","Civ":1,"Who":"甲修","Value":30}
 		{
@@ -2403,7 +2406,7 @@ namespace XWScenario
 			int32 Dir = INDEX_NONE;
 			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { if (Run.World.GetGrid().GetNeighbor(From, (EHexDirection)D) == To) { Dir = D; break; } }
 			if (Dir == INDEX_NONE || !Run.Person(Who)) { Run.Fail(Index, TEXT("StepCost: tiles not adjacent or unknown person")); return true; }
-			const float Got = XWMovement::GetMapStepCost(Run.World.GetMap(), From, To, (EHexDirection)Dir, Run.World.GetMovementParamsFor(Run.Get(Who)));
+			const float Got = XWMovement::GetMapStepCost(Run.World.GetMap(), From, To, (EHexDirection)Dir, XWMovement::GetMovementParamsFor(Run.World, Run.Get(Who)));
 			const float Want = (float)S.GetNumberField(TEXT("Is"));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("step cost expected %.2f, got %.2f"), Want, Got)); }
 			return true;
@@ -2977,7 +2980,7 @@ namespace XWScenario
 		}
 		if (Do == TEXT("SpawnAdam"))   // 造亚当（囚在树根，两位看护者；2.0 落地 B1-8）：{"Do":"SpawnAdam","As":"亚当"}
 		{
-			Run.World.SpawnAdam();
+			XWAdam::SpawnAdam(Run.World);
 			if (!Run.World.GetEntities().FindPerson(Run.World.Adam)) { Run.Fail(Index, TEXT("Adam was not spawned")); return true; }
 			FString As;
 			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.Adam); }
@@ -3320,7 +3323,7 @@ namespace XWScenario
 			const TArray<TSharedPtr<FJsonValue>>* Tile = nullptr;
 			S.TryGetArrayField(TEXT("Tile"), Tile);
 			const int32 To = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*Tile)[0]->AsNumber(), (int32)(*Tile)[1]->AsNumber()));
-			Run.World.MovePersonTo(Run.Get(Who), To);
+			XWMovement::MovePersonTo(Run.World, Run.Get(Who), To);
 		}
 		else if (Do == TEXT("Hurt"))
 		{
@@ -3355,7 +3358,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Leave") || Do == TEXT("Enter"))
 		{
-			const ECityPassResult Got = Do == TEXT("Leave") ? Run.World.LeaveCity(Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) : Run.World.EnterCity(Run.Get(Who));
+			const ECityPassResult Got = Do == TEXT("Leave") ? XWMovement::LeaveCity(Run.World, Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) : XWMovement::EnterCity(Run.World, Run.Get(Who));
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
@@ -3373,7 +3376,7 @@ namespace XWScenario
 		{
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Expect"), bWant);
-			if (Run.World.PlacePersonAt(Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s teleport: expected %s"), *Who, bWant ? TEXT("success") : TEXT("refused"))); }
+			if (XWMovement::PlacePersonAt(Run.World, Run.Get(Who), TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s teleport: expected %s"), *Who, bWant ? TEXT("success") : TEXT("refused"))); }
 		}
 		else if (Do == TEXT("Raze"))
 		{
@@ -3430,7 +3433,7 @@ namespace XWScenario
 				else { ET = FreeBuildingTile(Run, *City); }
 				Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, ET), Run.World.GetCities(), Run.World.GetDistricts(),
 					Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
-				if (Got == EProductionResult::Ok) { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派
+				if (Got == EProductionResult::Ok) { XWCityYields::ReassignCitizensNow(Run.World, *City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派
 			}
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("cannot enqueue (result %d)"), (int32)Got)); }
 		}
@@ -3726,7 +3729,7 @@ namespace XWScenario
 			FCity* C = City ? Run.World.GetCities().Find(*City) : nullptr;
 			if (!C) { Run.Fail(Index, TEXT("no such city")); return; }
 			C->BaseHousing = (float)S.GetNumberField(TEXT("Value"));
-			C->Housing = Run.World.ComputeCityHousing(*City);
+			C->Housing = XWCityGrowth::ComputeCityHousing(Run.World, *City);
 		}
 		else if (Do == TEXT("Governor"))
 		{
@@ -3758,7 +3761,7 @@ namespace XWScenario
 			Run.CivList.Add(Civ);
 			Run.Cities.Add(Name, Run.World.GetCities().GetCapitalOf(Civ));
 			FString As;
-			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.GetKingOf(Civ)); }
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, XWGovernor::GetMonarch(Run.World, Civ)); }
 		}
 		else if (Do == TEXT("YogChild"))
 		{
@@ -3807,7 +3810,7 @@ namespace XWScenario
 			// 顺带记下各城产出、成长所需食物、两两之间的商路金币（ER-6-11f b1）
 			for (const TPair<FString, FCityHandle>& C : Run.Cities)
 			{
-				const FYields Y = Run.World.ComputeCityYields(C.Value);
+				const FYields Y = XWCityYields::ComputeCityYields(Run.World, C.Value);
 				for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#CityYield%s%s"), *C.Key, GetYieldId((EYieldType)I)), Y.Values[I]); }
 				Run.Marks.Add(TEXT("#Growth") + C.Key, FoodToGrow(Run, C.Value));
 				for (const TCHAR* Stat : CityStatNames()) { Run.Marks.Add(FString::Printf(TEXT("#City%s%s"), Stat, *C.Key), CityStat(Run, C.Value, Stat)); }
@@ -4179,7 +4182,7 @@ namespace XWScenario
 			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#CityYield%s%s"), *CityName, *Name));
 			if (!City || Yield == EYieldType::Num || !Marked) { Run.Fail(Index, TEXT("bad CityYieldGain or no Mark")); return; }
-			const float Gain = Run.World.ComputeCityYields(*City).Get(Yield) - *Marked;
+			const float Gain = XWCityYields::ComputeCityYields(Run.World, *City).Get(Yield) - *Marked;
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("'%s' %s expected +%.2f, got +%.2f"), *CityName, *Name, Want, Gain)); }
 		}
@@ -4314,7 +4317,7 @@ namespace XWScenario
 			const FPerson* HeroP = Run.World.GetEntities().FindPerson(Hero);
 			if (!HeroP || HeroP->Name != XWYogStart::GetProtagonist().Name) { Run.Fail(Index, TEXT("protagonist expected to be the one in Protagonist.json")); }
 			if (Run.World.GetCities().GetCityOf(Hero) != Owned[0]) { Run.Fail(Index, TEXT("protagonist expected in the capital")); }
-			if (XWGovernor::GetGovernor(Run.World, *City) != Hero || Run.World.GetKingOf(Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
+			if (XWGovernor::GetGovernor(Run.World, *City) != Hero || XWGovernor::GetMonarch(Run.World, Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
 			FString ChildId;
 			if (S.TryGetStringField(TEXT("Child"), ChildId))
 			{
@@ -4509,7 +4512,7 @@ namespace XWScenario
 		else if (Check == TEXT("Path"))
 		{
 			// Who 到 To 有路（不看移动力），而且不经过 Avoids
-			const FPathResult Path = Run.World.PlanPath(Run.Get(Who), TileAt(Run, S, TEXT("To")), /*bRespectMovementBudget*/ false);
+			const FPathResult Path = XWMovement::PlanPath(Run.World, Run.Get(Who), TileAt(Run, S, TEXT("To")), /*bRespectMovementBudget*/ false);
 			if (!Path.bSuccess) { Run.Fail(Index, Who + TEXT(" cannot reach that tile")); return; }
 			const int32 Avoid = TileAt(Run, S, TEXT("Avoids"));
 			if (Avoid != INDEX_NONE && Path.Tiles.Contains(Avoid)) { Run.Fail(Index, Who + TEXT(" path crosses a tile it should avoid")); }

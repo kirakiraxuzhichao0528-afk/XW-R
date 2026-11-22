@@ -27,6 +27,8 @@
 #include "World/WorldEvents.h"
 #include "World/Disasters.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/Pantheon.h"
 #include "Core/XWLog.h"
 
 const TCHAR* GetCaptureResultId(ECaptureResult R)
@@ -268,7 +270,7 @@ void Imprison(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FName R
 	if (!P || !World.GetCities().Find(Prison)) { return; }
 	if (XWOffices::GetOffice(World, Person)) { XWOffices::Dismiss(World, Person, TEXT("Imprisoned")); }
 	if (const FCityHandle In = World.GetCities().GetCityOf(Person); In.IsSet()) { World.GetCities().RemoveCitizen(In, Person); }
-	else if (P->IsOnMap()) { World.TakePersonOffMap(Person); }
+	else if (P->IsOnMap()) { XWMovement::TakePersonOffMap(World, Person); }
 	P = World.GetEntities().FindPerson(Person);
 	P->State = EPersonState::OnMap;   // 撤下地图、不在任何城的名单里（同排队的人）
 	P->TileIndex = INDEX_NONE;
@@ -298,7 +300,7 @@ void Free(FXWWorld& World, FPersonHandle Person, FName Reason, FCityHandle City)
 	{
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(Jail->CenterTile, Ring);
-		for (int32 T : Ring) { if (World.PlacePersonAt(Person, T)) { break; } }
+		for (int32 T : Ring) { if (XWMovement::PlacePersonAt(World, Person, T)) { break; } }
 	}
 	NoteCaptive(World, EWorldEventKind::CaptiveFreed, Person, FPersonHandle(), Prison, Reason);
 }
@@ -309,7 +311,7 @@ bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
 	if (!P || P->bProtagonist || IsCaptive(World, Person)) { return false; }
 	const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : CaptiveHash(Person.Index, World.GetCurrentTurn(), 7);   // 场景可固定（`OpRoll`）
 	if (Roll * 100.0f >= CP().FleeChance) { return false; }
-	if (World.GetCities().GetCityOf(Person).IsSet() && World.LeaveCity(Person) != ECityPassResult::Ok) { return false; }
+	if (World.GetCities().GetCityOf(Person).IsSet() && XWMovement::LeaveCity(World, Person) != ECityPassResult::Ok) { return false; }
 	P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->IsOnMap()) { return false; }
 	World.Errands.Walks.Remove(Person);
@@ -567,7 +569,7 @@ void TickTurn(FXWWorld& World)
 		const FPerson* King = World.GetEntities().FindPerson(World.GetRulerOf(Civ));
 		if (!King) { continue; }
 		const FPersonHandle By = World.Captives.Entrants.FindRef(H);
-		const FGodHandle God = World.FindGodOf(Civ);
+		const FGodHandle God = XWPantheon::FindGodOf(World, Civ);
 		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低（L8c8-3）
 		if (XWPersonality::GetTrait(King->Personality, ETendency::Vengeance) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
 		else if (XWPersonality::GetTrait(King->Personality, ETendency::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }

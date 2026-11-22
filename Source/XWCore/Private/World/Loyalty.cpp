@@ -24,6 +24,8 @@
 #include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/WorldVision.h"
 #include "Core/XWDiag.h"
 #include "Core/XWLog.h"
 
@@ -140,7 +142,7 @@ namespace
 			FCivilizationHandle Unused;
 			if (GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal)
 			{
-				World.LeaveCity(H);   // 出不了城（周围没空地）就留下，算中立、跟城走（用户定甲）
+				XWMovement::LeaveCity(World, H);   // 出不了城（周围没空地）就留下，算中立、跟城走（用户定甲）
 			}
 		}
 		if (FCity* After = World.GetCities().Find(CityHandle); After && XWGovernor::GetGovernor(World, *After).IsSet() && !After->Citizens.Contains(XWGovernor::GetGovernor(World, *After)))
@@ -253,7 +255,7 @@ namespace
 			if (!Person || Person->IsMonster() || Person->Civilization != From) { continue; }
 			FCivilizationHandle Unused;
 			const bool bAdrift = XWNetwork::Get(World, FNetNode::Of(H), IdentityKind, FNetNode::Of(From)) < World.LoyaltyParams.DisbandIdentityBelow;   // 对本国也没了归属的人不算忠于本国
-			if (!bAdrift && GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal) { World.LeaveCity(H); }   // 出不了城的留下，变成无归属的人
+			if (!bAdrift && GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal) { XWMovement::LeaveCity(World, H); }   // 出不了城的留下，变成无归属的人
 		}
 		FCity* After = World.GetCities().Find(CityHandle);
 		const TArray<FPersonHandle> Staying = After->Citizens;
@@ -267,7 +269,7 @@ namespace
 		After->bFaithless = true;
 		After->bUnclaimed = false;   // 有人，不是空城
 		After->bIsCapital = false;
-		World.RefreshKnowledge(From);
+		XWVision::RefreshKnowledge(World, From);
 		if (bWasCapital) { XWCityDefense::PickCapital(World, From); }
 
 		const FCivilization* FromCiv = World.GetEntities().FindCivilization(From);

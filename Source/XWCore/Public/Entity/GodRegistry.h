@@ -57,7 +57,7 @@ public:
 	 *
 	 * ⚠️⚠️ XY-1 之后这个函数**只回答主神** —— ⭐ 文明可能还信着别的。
 	 *    要「全部所信」读 `FCivilization::Gods`；
-	 *    要「他走哪条途径」用 `FXWWorld::GetPathwayOf`（⚠️ 那是按**人**问的）。
+	 *    要「他走哪条途径」用 `XWSequence::GetPathwayOf`（⚠️ 那是按**人**问的）。
 	 */
 	FGodHandle FindGodOf(FCivilizationHandle Civ) const;
 

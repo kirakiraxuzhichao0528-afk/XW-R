@@ -12,6 +12,7 @@
 #include "World/Monsters.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 #include "Core/XWParams.h"
 #include "World/ReasonPool.h"
 #include "World/Era.h"
@@ -407,7 +408,7 @@ namespace
 		}
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { return; }
-		const FPersonHandle King = World.GetKingOf(City->Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, City->Civilization);
 		TArray<FPersonHandle> Mortals;
 		for (FPersonHandle H : City->Citizens)
 		{

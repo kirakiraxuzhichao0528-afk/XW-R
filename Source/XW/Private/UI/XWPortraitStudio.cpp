@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "Misc/App.h"
 #include "World/XWWorld.h"
+#include "World/WorldAppearance.h"
 #include "Game/XWGameLog.h"
 
 namespace
@@ -116,7 +117,7 @@ const FSlateBrush* AXWPortraitStudio::GetPortrait(FXWWorld& World, FPersonHandle
 	if (const FDone* D = Done.Find(Person)) { return D->Brush.Get(); }
 	if (Failed.Contains(Person) || Posing.IsSet()) { return nullptr; }
 	if (!World.GetEntities().FindPerson(Person) || !EnsureModel()) { Failed.Add(Person); return nullptr; }
-	XWCM2DAppearance::ApplyToCharacter(Model->Character, World.GetOrRollAppearance(Person));
+	XWCM2DAppearance::ApplyToCharacter(Model->Character, XWAppearance::GetOrRollAppearance(World, Person));
 	Model->Character->PlayAnimation(FName(TEXT("Idle")));
 	Model->Character->SetAnimationTime(0.0f);
 	Model->Character->FaceCamera(GetConfig().StudioLocation + FVector(GetConfig().CameraDistance, 0.0f, 0.0f));

@@ -19,6 +19,8 @@
 #include "World/Nyarlathotep.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 namespace XWAdam
@@ -78,7 +80,7 @@ void SeedGuardians(FXWWorld& World)
 		P.MovementLeft = 0.0f;
 		const FPersonHandle H = World.GetEntities().AddUnaffiliatedPerson(MoveTemp(P));
 		if (!H.IsSet()) { continue; }
-		if (!World.PlacePersonAt(H, Spot) && Spot != Cage) { World.PlacePersonAt(H, Cage); }
+		if (!XWMovement::PlacePersonAt(World, H, Spot) && Spot != Cage) { XWMovement::PlacePersonAt(World, H, Cage); }
 		if (FPerson* Spawned = World.GetEntities().FindPerson(H)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }   // 理性从池里划（`C0-01`）
 		World.AdamState.Guardians.Add(H);
 	}
@@ -130,7 +132,7 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 		XWEvents::Note(World, MoveTemp(Freed));
 	}
 	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授（世界构造第 1 层第二轮）
-	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = World.ComputeMaxMovement(*Adam); Adam->MovementLeft = Adam->MaxMovement; }
+	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = XWMovement::ComputeMaxMovement(World, *Adam); Adam->MovementLeft = Adam->MaxMovement; }
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Adam] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
 	return true;
@@ -144,7 +146,7 @@ bool BearForCity(FXWWorld& World, FCityHandle City, FPerson& OutPerson, bool& bO
 	const FCivilization* Civ = C ? World.GetEntities().FindCivilization(C->Civilization) : nullptr;
 	if (!Civ || Civ->bAdamDone) { return false; }
 	FRandomStream& Rand = World.GetRandom(EXWRandom::Birth);
-	bOutFromPool = World.TakeFromBirthPool(OutPerson, OutAppearance);
+	bOutFromPool = XWAdam::TakeFromBirthPool(World, OutPerson, OutAppearance);
 	if (!bOutFromPool)
 	{
 		OutPerson = XWPersonTemplates::RollDefault(Rand);
@@ -159,7 +161,7 @@ void OnBornForCity(FXWWorld& World, FPersonHandle Person, FCityHandle City)
 {
 	XWKin::SetAdamAsParent(World, Person);
 	const FCity* C = World.GetCities().Find(City);
-	const FPersonHandle King = C ? World.GetKingOf(C->Civilization) : FPersonHandle();
+	const FPersonHandle King = C ? XWGovernor::GetMonarch(World, C->Civilization) : FPersonHandle();
 	if (King.IsSet() && King != Person)
 	{
 		if (Params().BornTrust > 0.0f) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Trust"), FNetNode::Of(King), Params().BornTrust, TEXT("AdamBorn")); }

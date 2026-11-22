@@ -13,6 +13,7 @@
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 const TCHAR* GetGodWarResultId(EGodWarResult Result)
@@ -166,7 +167,7 @@ namespace
 				for (FPersonHandle H : Civ->People)
 				{
 					const FPerson* X = World.GetEntities().FindPerson(H);
-					if (X && !X->IsMonster() && X->IsStanding() && !(X->bProtagonist && X->bSkillsSealed) && World.GetMovementParamsFor(H).bFlying) { Flyers.Add(H); }
+					if (X && !X->IsMonster() && X->IsStanding() && !(X->bProtagonist && X->bSkillsSealed) && XWMovement::GetMovementParamsFor(World, H).bFlying) { Flyers.Add(H); }
 				}
 				Flyers.StableSort([&World](const FPersonHandle& A, const FPersonHandle& B) { return World.GetEntities().FindPerson(A)->BoundReason > World.GetEntities().FindPerson(B)->BoundReason; });
 				TArray<FPersonHandle> Team;
@@ -213,7 +214,7 @@ EGodWarResult Check(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle G
 		if (!X || X->IsMonster() || X->Civilization != Civ || !X->IsStanding() || Seen.Contains(H)) { return EGodWarResult::BadMember; }
 		Seen.Add(H);
 		if (X->bProtagonist && X->bSkillsSealed) { return EGodWarResult::Sealed; }   // 主角禁制解开后才能上（世界构造第十三节第 4 条）
-		if (!World.GetMovementParamsFor(H).bFlying) { return EGodWarResult::CannotFly; }
+		if (!XWMovement::GetMovementParamsFor(World, H).bFlying) { return EGodWarResult::CannotFly; }
 	}
 	if (XWExploration::PickFreeArena(World) == INDEX_NONE) { return EGodWarResult::NoArena; }
 	return EGodWarResult::Ok;
@@ -235,7 +236,7 @@ EGodWarResult CheckMember(const FXWWorld& World, FCivilizationHandle Civ, FPerso
 	const bool bAdam = bShub && Person == World.Adam;   // 远征：亚当可能入了别的国，照样能去
 	if (!X || X->IsMonster() || (!bAdam && X->Civilization != Civ) || !X->IsStanding()) { return EGodWarResult::BadMember; }
 	if (X->bProtagonist && X->bSkillsSealed) { return EGodWarResult::Sealed; }
-	if (!World.GetMovementParamsFor(Person).bFlying) { return EGodWarResult::CannotFly; }
+	if (!XWMovement::GetMovementParamsFor(World, Person).bFlying) { return EGodWarResult::CannotFly; }
 	return EGodWarResult::Ok;
 }
 
@@ -280,7 +281,7 @@ EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, co
 		const bool bAdam = P == World.Adam;   // 亚当可能入了别的国，照样能去（血脉牵引）
 		if (!X || X->IsMonster() || (!bAdam && X->Civilization != Civ) || !X->IsStanding() || Seen.Contains(P)) { return EGodWarResult::BadMember; }
 		Seen.Add(P);
-		if (!World.GetMovementParamsFor(P).bFlying) { return EGodWarResult::CannotFly; }
+		if (!XWMovement::GetMovementParamsFor(World, P).bFlying) { return EGodWarResult::CannotFly; }
 	}
 	const FPerson* HeroP = World.GetEntities().FindPerson(Hero);
 	if (!HeroP || XWHoldings::Get(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }   // 花本国国库（用户 11-11）
@@ -303,7 +304,7 @@ EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TA
 	XWHoldings::Spend(World, FHolder::Treasury(World.GetEntities().FindPerson(World.GetProtagonist())->Civilization), EYieldType::Divinity, XWParams::Get<FExpeditionParams>().ShubCost, TEXT("ShubExpedition"));
 	for (FPersonHandle H : Team)
 	{
-		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
+		if (World.GetCities().GetCityOf(H).IsSet() && XWMovement::LeaveCity(World, H) != ECityPassResult::Ok) { continue; }
 		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }
 	}
 	UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] Turn %d: expedition to Shub-Niggurath, %d went through the door"), W.Since, W.Team.Num());
@@ -326,7 +327,7 @@ EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, co
 	if (FPerson* U = World.GetEntities().FindPerson(W.Unit); U && Blood > 0.0f) { U->DivinityCap = Blood; U->BoundReason = Blood; }   // 再来的一批强度上浮（汇总第 38 条）
 	for (FPersonHandle H : Team)
 	{
-		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }   // 在城里：先出城再飞上去
+		if (World.GetCities().GetCityOf(H).IsSet() && XWMovement::LeaveCity(World, H) != ECityPassResult::Ok) { continue; }   // 在城里：先出城再飞上去
 		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }   // 贴着神的单位站：带子里规则兜底不走动，站开了就够不着
 	}
 	const FGod* G = World.GetGods().Find(God);

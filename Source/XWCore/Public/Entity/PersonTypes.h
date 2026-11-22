@@ -302,7 +302,7 @@ struct FPerson
 	/** 出过城（「第一次出城」剧情触发点用，玩家介入 A-3f1）。开局直接站在地图上的人不算出过 */
 	bool bEverLeftCity = false;
 
-	/** 出发城：最后一次出的那座城（`FXWWorld::LeaveCity` 记，玩家介入 D-2c）。献祭归这座城的城主定（不是本国的城了就归王） */
+	/** 出发城：最后一次出的那座城（`XWMovement::LeaveCity` 记，玩家介入 D-2c）。献祭归这座城的城主定（不是本国的城了就归王） */
 	FCityHandle FromCity;
 
 	/** 出生的城（2.0 落地 B3-6，世界构造第七节「入门」）：城里生下、亚当在城里生的记那座城；建城的人没有出生的城就记他建的那座；同乡 = 出生的城相同（`XWEntry::AreTownsfolk`，现算） */
@@ -410,7 +410,7 @@ struct FPerson
 	/** 身上装备的词条（`SkillEffects.json` 的 `Affix.*`，装备重核 6g-2），穿脱时由 `XWEquip` 重算；战斗里当被动读 */
 	TArray<FName> GearAffixes;
 
-	/** 效果骨架给的四维加值（`Attr.*`，人的效果；5d-1 禅让制，用户定甲）。缓存，不存档：`FXWWorld::RefreshAttributeBonuses` 每回合开头、换体制、读档后重算 */
+	/** 效果骨架给的四维加值（`Attr.*`，人的效果；5d-1 禅让制，用户定甲）。缓存，不存档：`XWModifiers::RefreshAttributeBonuses` 每回合开头、换体制、读档后重算 */
 	float ModifierAttrBonus[(int32)EAttribute::Num] = {};
 
 	/**
@@ -437,7 +437,7 @@ struct FPerson
 	 *      已被 XY-2 作废 —— ⭐ 现在先看**他自己信的神**，文明主神只是兜底。
 	 *   ⏳ 只有玩家能往里写（M9 玩家进场）。
 	 *
-	 * ⚠️ 要问一个人**实际**走哪条途径，用 `FXWWorld::GetPathwayOf()`，
+	 * ⚠️ 要问一个人**实际**走哪条途径，用 `XWSequence::GetPathwayOf()`，
 	 *    ⭐ **不要直接读这个字段** —— 直接读会把绝大多数人读成"没有途径"。
 	 *
 	 * ⚠️⚠️ 原先这里写着「文明改信别的神时，所有人的途径**自动跟着变**，
@@ -459,7 +459,7 @@ struct FPerson
 	 *   ⚠️ 于是「还没建城」和「城被打光了」这两种人**问不出途径** ——
 	 *      ⭐⭐ 既不能修炼、也不能重建文明，是一批**什么都做不了的活死人**。
 	 *
-	 * 【⭐ 三个来源，优先级从高到低】（`FXWWorld::GetPathwayOf`）
+	 * 【⭐ 三个来源，优先级从高到低】（`XWSequence::GetPathwayOf`）
 	 *
 	 * ```
 	 * ① AssignedPathway   ⏳ 玩家单独指派（M9）

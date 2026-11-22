@@ -12,6 +12,7 @@
 #include "World/Serenity.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/CombatStats.h"
 
 namespace
 {

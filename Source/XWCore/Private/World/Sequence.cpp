@@ -32,6 +32,7 @@
 #include "World/Exploration.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
+#include "World/CityYields.h"
 #include "Progress/CivilizationProgress.h"
 #include "Core/XWText.h"
 #include "Progress/ProgressTree.h"
@@ -87,7 +88,7 @@ int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Ran
 		[&Count, &World, Pathway, Rank](FPersonHandle Handle, const FPerson& Person)
 		{
 			// 主角开局就是门之钥准神（2.0 落地 B1-4），照常算进去，不再另留名额
-			if (Person.Rank >= Rank && Person.Rank < ESequenceRank::God && World.GetPathwayOf(Handle) == Pathway)   // 本阶及以上合计（重做落地 3b）
+			if (Person.Rank >= Rank && Person.Rank < ESequenceRank::God && XWSequence::GetPathwayOf(World, Handle) == Pathway)   // 本阶及以上合计（重做落地 3b）
 			{
 				++Count;
 			}
@@ -294,7 +295,7 @@ namespace
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || Params.CityAuraCondense <= 0.0f || !City->Citizens.Contains(Handle)) { return 0.0f; }
 		const float* Known = Cache ? Cache->Find(CityHandle) : nullptr;
-		const float Yield = Known ? *Known : World.ComputeCityYields(CityHandle).Get(EYieldType::Divinity);
+		const float Yield = Known ? *Known : XWCityYields::ComputeCityYields(World, CityHandle).Get(EYieldType::Divinity);
 		if (Cache && !Known) { Cache->Add(CityHandle, Yield); }
 		return FMath::Clamp(Yield / FMath::Max(1, City->Citizens.Num()) * Params.CityAuraCondense, 0.0f, Params.CityAuraCondenseMax);
 	}
@@ -463,7 +464,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EBreakthroughResult::InvalidPerson; }
-	const FName Pathway = World.GetPathwayOf(Handle);
+	const FName Pathway = XWSequence::GetPathwayOf(World, Handle);
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	const ESequenceRank Target = NextRank(Person->Rank);
@@ -649,9 +650,9 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (Target == ESequenceRank::Angel)   // 天使（6c）：绑本国表序第一座本途径、没人绑的构筑神迹（用户 11-15 第 55 问甲）
 	{
-		const FName Wonder = FreeWonderOfCiv(World, Person->Civilization, World.GetPathwayOf(Handle));
+		const FName Wonder = FreeWonderOfCiv(World, Person->Civilization, XWSequence::GetPathwayOf(World, Handle));
 		Person->BoundWonder = Wonder;
-		if (const FMutationDef* Mutation = XWMutation::Find(World.GetPathwayOf(Handle)))   // 异化（6d）：身上长出本途径那一种
+		if (const FMutationDef* Mutation = XWMutation::Find(XWSequence::GetPathwayOf(World, Handle)))   // 异化（6d）：身上长出本途径那一种
 		{
 			Person->Mutation = Mutation->Pathway;
 			Person->MutationAffixes = { Mutation->Affix2, Mutation->Affix3 };
@@ -684,7 +685,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		E.Count = (int32)Target;
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	if (Target == ESequenceRank::Angel) { World.RefreshAttributeBonuses(); }   // 异化的四维当场生效（6d）
+	if (Target == ESequenceRank::Angel) { XWModifiers::RefreshAttributeBonuses(World); }   // 异化的四维当场生效（6d）
 	return EBreakthroughResult::Ok;
 }
 
@@ -740,7 +741,7 @@ void TickGodPick(FXWWorld& World)
 		float BestGaze = 0.0f;
 		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)   // 登记序：同样深取先登记的
 		{
-			if (P.IsMonster() || P.Rank != ESequenceRank::Angel || World.GetPathwayOf(H) != God->Pathway) { return; }
+			if (P.IsMonster() || P.Rank != ESequenceRank::Angel || XWSequence::GetPathwayOf(World, H) != God->Pathway) { return; }
 			const float Gaze = XWNetwork::Get(World, FNetNode::Of(G), SeqGazeKind, FNetNode::Of(H));
 			if (Gaze > BestGaze) { BestGaze = Gaze; Best = H; }
 		});
@@ -777,7 +778,7 @@ EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Handle, TArr
 	if (!Person || Person->IsMonster()) { return EBreakthroughResult::InvalidPerson; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	if (Person->Rank != ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }
-	const FName Pathway = World.GetPathwayOf(Handle);
+	const FName Pathway = XWSequence::GetPathwayOf(World, Handle);
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	bool bChosen = false;
 	World.GetGods().ForEachGod([&](FGodHandle G, const FGod& God) { bChosen |= God.Pathway == Pathway && XWNetwork::HasLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Handle)); });
@@ -871,7 +872,7 @@ namespace
 		Entry.OtherName = G ? G->Name : FString();
 		Entry.Count = (int32)Old;
 		XWChronicle::Note(World, MoveTemp(Entry));
-		if (bHadMutation) { World.RefreshAttributeBonuses(); }
+		if (bHadMutation) { XWModifiers::RefreshAttributeBonuses(World); }
 	}
 
 	FXWEventListenerRegistrar GSeqListener(&OnSeqEvent, nullptr);
@@ -915,7 +916,7 @@ namespace XWSequence
 			break;
 		}
 		case ESequencePromoteNeed::Wonder:
-			Add(TEXT("Wonder"), !FreeWonderOfCiv(World, Person->Civilization, World.GetPathwayOf(Handle)).IsNone());
+			Add(TEXT("Wonder"), !FreeWonderOfCiv(World, Person->Civilization, XWSequence::GetPathwayOf(World, Handle)).IsNone());
 			break;
 		default:
 			break;
@@ -939,7 +940,7 @@ namespace XWSequence
 		Add(TEXT("Reason"), Person->ReasonCapacity + Leaves >= Threshold);
 
 		// 名额
-		Add(TEXT("Quota"), HasQuotaOnPathway(World, World.GetPathwayOf(Handle), Target));
+		Add(TEXT("Quota"), HasQuotaOnPathway(World, XWSequence::GetPathwayOf(World, Handle), Target));
 		return Target;
 	}
 }

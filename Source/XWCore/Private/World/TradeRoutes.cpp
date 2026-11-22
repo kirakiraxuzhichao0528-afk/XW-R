@@ -13,6 +13,8 @@
 #include "Movement/HexPathfinder.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
+#include "World/WorldMovement.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "Core/XWText.h"
@@ -148,7 +150,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	{
 		const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
 		int32 Start = INDEX_NONE;
-		switch (World.CanLeaveCity(Merchant, INDEX_NONE, &Start))
+		switch (XWMovement::CanLeaveCity(World, Merchant, INDEX_NONE, &Start))
 		{
 		case ECityPassResult::Ok:         break;
 		case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;   // 同 Establish
@@ -160,13 +162,13 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		FPathRequest Request;
 		Request.StartTile = Start;
 		Request.GoalTile = ToCity->CenterTile;
-		Request.CostParams = World.GetMovementParamsFor(Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
+		Request.CostParams = XWMovement::GetMovementParamsFor(World, Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
 		if (World.GetDistricts().CityHasBuildingTag(From, TEXT("WaterWork"))) { Request.CostParams.bCoastalWading = true; }   // 从有船坞的城出发的商路走水路（3d-6）
 		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
 		const int32 Goal = ToCity->CenterTile;
 		// 商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
 		const FCivilizationHandle TraderCiv = FromCity->Civilization;
-		Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && World.IsCityCenter(Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
+		Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && XWCityDefense::IsCityCenter(World, Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
 		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
 
 		if (!Pathfinder.FindPath(Request).bSuccess)
@@ -207,7 +209,7 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 
 	// ⭐ 2026-09-26：出城走 `LeaveCity`（连专家岗一起撤；原先只摘市民名单，专家名单里会留着他）
 	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
-	switch (World.LeaveCity(Merchant))
+	switch (XWMovement::LeaveCity(World, Merchant))
 	{
 	case ECityPassResult::Ok:         break;
 	case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;
@@ -227,13 +229,13 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 	//    ⭐ 这个检查是从 M5.2 派工人那里学来的：不问的话，
 	//       商人会一直"在路上"直到超时，白占一个商路名额。
 	{
-		const FPathResult Path = World.PlanPath(Merchant, ToCity->CenterTile,
+		const FPathResult Path = XWMovement::PlanPath(World, Merchant, ToCity->CenterTile,
 			/*bRespectMovementBudget*/ false);
 		if (!Path.bSuccess)
 		{
 			World.TradeRoutes.Pop();   // 刚登记的那条撤回
 			// 他还站在市中心格上 —— 走进城，占格一起清（原先直接入籍，占格表里会留着他）
-			World.EnterCity(Merchant);
+			XWMovement::EnterCity(World, Merchant);
 			return ETradeResult::Unreachable;
 		}
 	}
@@ -272,7 +274,7 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 static bool WalkAndPave(FPersonHandle Merchant, int32 GoalTile, FXWWorld& World)
 {
 	const FPathResult Path =
-		World.PlanPath(Merchant, GoalTile, /*bRespectMovementBudget*/ false);
+		XWMovement::PlanPath(World, Merchant, GoalTile, /*bRespectMovementBudget*/ false);
 
 	if (!Path.bSuccess || Path.Tiles.Num() < 2)
 	{
@@ -284,7 +286,7 @@ static bool WalkAndPave(FPersonHandle Merchant, int32 GoalTile, FXWWorld& World)
 
 	for (int32 Index = Path.Tiles.Num() - 1; Index >= 1; --Index)
 	{
-		if (!World.MovePersonTo(Merchant, Path.Tiles[Index]))
+		if (!XWMovement::MovePersonTo(World, Merchant, Path.Tiles[Index]))
 		{
 			continue;
 		}
@@ -420,7 +422,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			{
 				// ⭐ 到家了 —— 人归队，路线结束
 				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
-				World.EnterCity(Route.Merchant);
+				XWMovement::EnterCity(World, Route.Merchant);
 				Dead.Add(Index);
 				break;
 			}
@@ -431,7 +433,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			if (Moved && Moved->TileIndex == HomeCity->CenterTile)
 			{
 				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
-				World.EnterCity(Route.Merchant);
+				XWMovement::EnterCity(World, Route.Merchant);
 				Dead.Add(Index);
 			}
 			else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)

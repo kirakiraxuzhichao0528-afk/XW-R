@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/UnitActionParams.h"
 
 class FXWWorld;
 
@@ -15,7 +16,7 @@ class FXWWorld;
  * 【⭐⭐ 一个人站在一格上，对这一格做一件事】
  *
  *   ⚠️⚠️ 在此之前这类动作是**各写各的**：采集在 `Gathering`，
- *      改良在 `Improving`，建城在 `FXWWorld::FoundCityAt` ——
+ *      改良在 `Improving`，建城在 `XWCivBirth::FoundCityAt` ——
  *      ⭐ 三处各有一套"能不能做"的判断，⚠️ 而"这个人现在能做什么"
  *      这个问题**没有任何地方能回答**：面板要列动作、AI 要挑动作，
  *      都只能挨个去问那三个函数，⚠️ 漏问一个就等于那个动作不存在。
@@ -119,33 +120,6 @@ struct FUnitActionOutcome
 	bool IsOk() const { return Result == EUnitActionResult::Ok; }
 };
 
-
-/** 单位动作的可调参数。⏳ 数值是占位的，形状照文明6 */
-struct FUnitActionParams
-{
-	// 数值全在 `Content/XW/Data/Params.csv` 的 UnitAction 段（ER-6-10D D-6），这里只有字段与说明
-
-	/**
-	 * ⭐⭐ 一次性产出的**基数**与**每个时代的增量**。
-	 *
-	 * ⚠️⚠️ 文明6 里砍伐的收益**随进度递增**，这一条必须有 ——
-	 *    ⭐ 没有它的话「留着以后再砍」永远是亏的，
-	 *       而"什么时候砍"本来是这套动作里唯一的决策。
-	 *
-	 * ⏳ 具体数值是占位的：文明6 标准速度下雨林基数 50，
-	 *    ⚠️ 但那是它自己的生产力量级，直接搬过来不对，等平衡时再校。
-	 */
-	float ClearBaseYield;
-
-	/**
-	 * ⭐ 雨林同时给食物与生产力（文明6 真行为），森林只给生产力。
-	 * ⚠️ 这里是雨林那份**食物**占基数的比例。
-	 */
-	float RainforestFoodShare;
-
-	/** ⭐ 排干沼泽只给食物 */
-	float MarshFoodScale;
-};
 
 
 namespace XWUnitAction

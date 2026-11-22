@@ -162,7 +162,7 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 	}
 
 	// 晋升缺的安抚物：照晋升检查（件数、品级不低于要的、配方看属性时首项属性是本途径的主属性、种类各不相同、在首都库里；L9c-1c / 1d）
-	const FName Pathway = World.GetPathwayOf(Person);
+	const FName Pathway = XWSequence::GetPathwayOf(World, Person);
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 	if (!Pathway.IsNone() && Cost && (int32)P->Rank < (int32)ESequenceRank::Angel)
 	{
@@ -256,7 +256,7 @@ namespace
 			const EAttribute Lead = XWEquipment::GetLeadAttribute(It.DefId);
 			return N.Attributes.Contains(EAttribute::Num) || N.Attributes.Contains(Lead);
 		};
-		const FName Pathway = World.GetPathwayOf(Recipient);
+		const FName Pathway = XWSequence::GetPathwayOf(World, Recipient);
 		const FPerson* P = World.GetEntities().FindPerson(Recipient);
 		const FSequencePromotionDef* Cost = P ? XWSequencePromotion::FindFor(P->Rank) : nullptr;
 		return (Fits(Needs.Promotion) && !Pathway.IsNone() && Cost && XWSequence::FitsPromotion(Pathway, *Cost, It)) || Fits(Needs.Gear);

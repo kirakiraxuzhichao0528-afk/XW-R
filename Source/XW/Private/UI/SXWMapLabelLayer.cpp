@@ -22,6 +22,7 @@
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/XWWorld.h"
+#include "World/ProductionQueue.h"
 #include "World/YieldTypes.h"
 
 #include "Brushes/SlateRoundedBoxBrush.h"
@@ -226,7 +227,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 					const FProductionItem& Item = City->ProductionQueue[0];
 					const float Per = FMath::Max(0.1f, CachedProduction.FindRef(H));
 					const int32 Turns = FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, Item.ProductionCost - Item.AccumulatedProduction) / Per));
-					Sub = XWText::Fmt(TEXT("MapLabel.Building"), TEXT("Item"), FText::FromString(World->DescribeProduction(H, Item)), TEXT("Turns"), XWText::Int(Turns));
+					Sub = XWText::Fmt(TEXT("MapLabel.Building"), TEXT("Item"), FText::FromString(XWProduction::DescribeProduction(H, Item)), TEXT("Turns"), XWText::Int(Turns));
 					Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
 				}
 				else { Sub = XWText::Str(TEXT("MapLabel.NothingBuilding")); }

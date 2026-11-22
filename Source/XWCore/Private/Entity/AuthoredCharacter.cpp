@@ -36,7 +36,7 @@ FPerson FAuthoredCharacter::ToPerson(float AttributeBase, float MortalMovement) 
 	//
 	//   ⭐⭐ 用户原话：「神性就等同于率土的兵力」—— 凡人上限 100（神性阶梯的第一档）。
 	//   ⚠️ 2026-09-26 改成 1~99 随机：这里没有随机流，**由取人的一方滚**
-	//      （`FXWWorld::TakeFromBirthPool` 调 `XWPersonTemplates::RollMortalDivinity`）。
+	//      （`XWAdam::TakeFromBirthPool` 调 `XWPersonTemplates::RollMortalDivinity`）。
 	//      这里先放中位数，工坊预览用。
 	Person.BoundReason = 50.0f;
 	Person.MaxMovement = MortalMovement;

@@ -45,6 +45,7 @@
 #include "World/WorldMap.h"
 #include "World/YogAbilities.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 const TCHAR* GetExploreSiteKindId(EExploreSiteKind Kind)
@@ -443,7 +444,7 @@ namespace
 		for (int32 T : Disk)
 		{
 			if (T == INDEX_NONE || World.GetGrid().GetDistance(Anchor, T) < MinR || !Filter(T)) { continue; }
-			if (World.PlacePersonAt(H, T))
+			if (XWMovement::PlacePersonAt(World, H, T))
 			{
 				if (FPerson* P = World.GetEntities().FindPerson(H)) { P->MoveGoal = INDEX_NONE; }
 				return true;
@@ -496,7 +497,7 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P) { return INDEX_NONE; }
-		if (World.CanStandAt(Who, Site.Tile) && XWMovement::IsStandable(World.GetMap(), Site.Tile, World.GetMovementParamsFor(Who))) { return Site.Tile; }
+		if (XWMovement::CanStandAt(World, Who, Site.Tile) && XWMovement::IsStandable(World.GetMap(), Site.Tile, XWMovement::GetMovementParamsFor(World, Who))) { return Site.Tile; }
 		int32 Best = INDEX_NONE;
 		for (int32 R = 1; R <= 2 && Best == INDEX_NONE; ++R)   // 挨着站不下（树根四周是断崖）再往外一圈（2.0 落地 B8c）
 		{
@@ -505,7 +506,7 @@ namespace
 			int32 BestD = MAX_int32;
 			for (int32 T : Ring)   // 环序：确定
 			{
-				if (T == INDEX_NONE || !World.CanStandAt(Who, T) || !XWMovement::IsStandable(World.GetMap(), T, World.GetMovementParamsFor(Who)) || !XWExploration::IsAt(World, Site, T)) { continue; }
+				if (T == INDEX_NONE || !XWMovement::CanStandAt(World, Who, T) || !XWMovement::IsStandable(World.GetMap(), T, XWMovement::GetMovementParamsFor(World, Who)) || !XWExploration::IsAt(World, Site, T)) { continue; }
 				const int32 D = P->IsOnMap() ? World.GetGrid().GetDistance(P->TileIndex, T) : 0;
 				if (D < BestD) { BestD = D; Best = T; }
 			}
@@ -760,7 +761,7 @@ namespace
 		{
 			for (FPersonHandle H : Team)
 			{
-				if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }   // 还在城里：出城
+				if (World.GetCities().GetCityOf(H).IsSet() && XWMovement::LeaveCity(World, H) != ECityPassResult::Ok) { continue; }   // 还在城里：出城
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->MoveGoal != INDEX_NONE || XWExploration::IsAt(World, Site, P->TileIndex)) { continue; }
 				const int32 Goal = ApproachTile(World, Site, H);

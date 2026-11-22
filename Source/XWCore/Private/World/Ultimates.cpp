@@ -21,6 +21,9 @@
 #include "World/Network.h"
 #include "World/Relations.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
+#include "World/Sequence.h"
+#include "World/WorldVision.h"
 #include "Core/XWLog.h"
 
 const TCHAR* GetUltimateResultId(EUltimateResult Result)
@@ -140,7 +143,7 @@ namespace
 		City->Civilization = FCivilizationHandle();
 		City->bUnclaimed = City->Citizens.Num() == 0;   // 人都睡去了就是空城
 		City->bIsCapital = false;
-		World.RefreshKnowledge(From);
+		XWVision::RefreshKnowledge(World, From);
 		if (bWasCapital) { XWCityDefense::PickCapital(World, From); }
 	}
 
@@ -191,7 +194,7 @@ namespace
 			{
 				const FPerson* X = World.GetEntities().FindPerson(H);
 				if (!X || !X->IsOnMap() || !World.GetMap().GetTile(X->TileIndex).IsWater()) { continue; }
-				if (World.GetMovementParamsFor(H).bFlying) { continue; }   // 能下水的逃走（会飞的）
+				if (XWMovement::GetMovementParamsFor(World, H).bFlying) { continue; }   // 能下水的逃走（会飞的）
 				World.KillPerson(H, Caster, FName(*Cause));
 			}
 		}
@@ -285,7 +288,7 @@ namespace
 		});
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
-		for (FCivilizationHandle C : Civs) { World.RefreshKnowledge(C); }
+		for (FCivilizationHandle C : Civs) { XWVision::RefreshKnowledge(World, C); }
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Ultimates] AllDoors swapped %d tiles, %d cities, %d people, %d problems"), Moves.Num(), Moved.Num(), People.Num(), Bad);
 		return Bad == 0;
 	}
@@ -352,7 +355,7 @@ EUltimateResult CheckReady(const FXWWorld& World, FPersonHandle Caster)
 {
 	const FPerson* X = World.GetEntities().FindPerson(Caster);
 	if (!X || X->Rank != ESequenceRank::QuasiGod) { return EUltimateResult::NotQuasiGod; }
-	const FUltimateDef* D = FindForPath(World.GetPathwayOf(Caster));
+	const FUltimateDef* D = FindForPath(XWSequence::GetPathwayOf(World, Caster));
 	if (!D) { return EUltimateResult::NoUltimate; }
 	if (X->bProtagonist && X->bSkillsSealed) { return EUltimateResult::Sealed; }
 	if (!X->Civilization.IsSet() || XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) < D->Cost) { return EUltimateResult::NoDivinity; }
@@ -363,7 +366,7 @@ bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32
 {
 	Out = FSwapPreview();
 	const FPerson* X = World.GetEntities().FindPerson(Caster);
-	const FUltimateDef* D = X ? FindForPath(World.GetPathwayOf(Caster)) : nullptr;
+	const FUltimateDef* D = X ? FindForPath(XWSequence::GetPathwayOf(World, Caster)) : nullptr;
 	if (!D || !World.GetGrid().IsValidIndex(TileA) || !World.GetGrid().IsValidIndex(TileB)) { return false; }
 	auto Fill = [&World, D](int32 Center, FSwapSide& S)
 	{
@@ -402,7 +405,7 @@ EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, i
 {
 	const FPerson* X = World.GetEntities().FindPerson(Caster);
 	if (!X || X->Rank != ESequenceRank::QuasiGod) { return EUltimateResult::NotQuasiGod; }
-	const FUltimateDef* D = FindForPath(World.GetPathwayOf(Caster));
+	const FUltimateDef* D = FindForPath(XWSequence::GetPathwayOf(World, Caster));
 	if (!D) { return EUltimateResult::NoUltimate; }
 	if (X->bProtagonist && X->bSkillsSealed) { return EUltimateResult::Sealed; }
 	if (!World.GetGrid().IsValidIndex(Tile) || World.GetMap().IsArenaTile(Tile)) { return EUltimateResult::BadTile; }
@@ -429,7 +432,7 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 {
 	const EUltimateResult R = Check(World, Caster, Tile, Target);
 	if (R != EUltimateResult::Ok) { return R; }
-	const FUltimateDef& D = *FindForPath(World.GetPathwayOf(Caster));
+	const FUltimateDef& D = *FindForPath(XWSequence::GetPathwayOf(World, Caster));
 	FPerson* X = World.GetEntities().FindPerson(Caster);
 	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库（用户 11-11；原来扣身上的神性上限）
 	XWGodKingdom::SyncOne(World, Caster);   // 神国：神性跟着少

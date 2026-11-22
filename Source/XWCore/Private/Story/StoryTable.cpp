@@ -4,6 +4,7 @@
 #include "Entity/Personality.h"
 
 #include "Core/XWData.h"
+#include "Core/XWParams.h"
 #include "Dom/JsonObject.h"
 #include "Entity/AttributeTypes.h"
 #include "Entity/GodTypes.h"

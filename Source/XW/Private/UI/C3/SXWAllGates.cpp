@@ -25,6 +25,7 @@
 #include "World/Network.h"
 #include "World/Ultimates.h"
 #include "World/XWWorld.h"
+#include "World/Sequence.h"
 #include "Game/XWGameLog.h"
 
 namespace XWC3AllGatesImpl
@@ -49,7 +50,7 @@ namespace XWC3AllGatesImpl
 	int32 Radius()
 	{
 		const FXWWorld* W = XWC3Court::World();
-		const FUltimateDef* D = W ? XWUltimates::FindForPath(W->GetPathwayOf(W->GetProtagonist())) : nullptr;
+		const FUltimateDef* D = W ? XWUltimates::FindForPath(XWSequence::GetPathwayOf(*W, W->GetProtagonist())) : nullptr;
 		return D ? D->Radius : 3;
 	}
 
@@ -255,7 +256,7 @@ namespace XWC3AllGatesImpl
 			using namespace XWC3;
 			const FXWWorld* W = XWC3Court::World();
 			if (!W) { return SNullWidget::NullWidget; }
-			const FUltimateDef* U = XWUltimates::FindForPath(W->GetPathwayOf(W->GetProtagonist()));
+			const FUltimateDef* U = XWUltimates::FindForPath(XWSequence::GetPathwayOf(*W, W->GetProtagonist()));
 			const int32 Cost = U ? FMath::RoundToInt(U->Cost) : 0;
 			const int32 Radius = U ? U->Radius : 0;
 			const int32 Have = FMath::RoundToInt(XWHoldings::Get(*W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity));

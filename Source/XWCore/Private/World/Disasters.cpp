@@ -20,6 +20,7 @@
 #include "World/Revenue.h"
 #include "World/YieldTypes.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 #include "Entity/PersonTypes.h"
 #include "World/Network.h"
 #include "Entity/DistrictRegistry.h"
@@ -195,7 +196,7 @@ namespace
 	{
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || N <= 0) { return 0; }
-		const FPersonHandle King = World.GetKingOf(City->Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, City->Civilization);
 		TArray<FPersonHandle> Victims;
 		for (int32 I = City->Citizens.Num() - 1; I >= 0 && Victims.Num() < N; --I)
 		{

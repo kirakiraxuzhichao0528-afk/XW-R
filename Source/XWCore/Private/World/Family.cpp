@@ -23,6 +23,7 @@
 #include "World/WorldEvents.h"
 #include "World/Chronicle.h"
 #include "World/XWWorld.h"
+#include "World/WorldAppearance.h"
 #include "Core/XWLog.h"
 
 namespace
@@ -358,8 +359,8 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	}
 
 	// 外观：先随机一套（随性别），肤色、发色、眼色逐项随机取父或母（血统）
-	const FAppearance FatherLook = World.GetOrRollAppearance(Father);
-	const FAppearance MotherLook = World.GetOrRollAppearance(Mother);
+	const FAppearance FatherLook = XWAppearance::GetOrRollAppearance(World, Father);
+	const FAppearance MotherLook = XWAppearance::GetOrRollAppearance(World, Mother);
 	FAppearance Look = XWAppearance::Roll(Stream, World.GetEntities().FindPerson(Child)->Gender);
 	for (EAppearanceColor Color : { EAppearanceColor::Skin, EAppearanceColor::Hair, EAppearanceColor::Eye })
 	{

@@ -16,6 +16,7 @@
 #include "World/Offices.h"
 #include "World/ProductionQueue.h"
 #include "World/XWWorld.h"
+#include "World/WorldMovement.h"
 #include "Core/XWLog.h"
 
 namespace
@@ -39,7 +40,7 @@ namespace
 	void GetMovable(const FXWWorld& World, const FCity& City, TArray<FPersonHandle>& Out, int32& OutIdle)
 	{
 		Out.Reset();
-		const FPersonHandle King = World.GetKingOf(City.Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, City.Civilization);
 		const FPersonHandle Governor = XWGovernor::GetGovernor(World, City);
 		TArray<FPersonHandle> Working;
 		for (FPersonHandle H : City.Citizens)   // 市民数组序：确定
@@ -114,7 +115,7 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || World.GetGrid().GetDistance(P->TileIndex, Target.CenterTile) > 1) { return false; }
-		return World.EnterCity(H) == ECityPassResult::Ok;
+		return XWMovement::EnterCity(World, H) == ECityPassResult::Ok;
 	}
 
 	/** 路上的人：到了进城、差事办成；前往令停了接着走；目标城没了或不归本国了就作罢 */
@@ -202,11 +203,11 @@ namespace
 				FCityHandle Picked;
 				for (FCityHandle T : Targets) { if (RoomOfCached(T) > 0) { Picked = T; break; } }
 				if (!Picked.IsSet()) { break; }   // 本国都满了：留着（城主派人建城，规则兜底 DispatchSettler）
-				if (World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
+				if (XWMovement::LeaveCity(World, H) != ECityPassResult::Ok) { continue; }
 				const FCity* Target = World.GetCities().Find(Picked);
 				if (!GoNextTo(World, H, *Target))   // 走不到：回城
 				{
-					World.EnterCity(H);
+					XWMovement::EnterCity(World, H);
 					continue;
 				}
 				const int32 Goal = World.GetEntities().FindPerson(H)->MoveGoal;   // 这一年就走到了的已经清掉
@@ -222,7 +223,7 @@ namespace
 				if (XWErrands::Start(World, Order) == INDEX_NONE)
 				{
 					if (FPerson* Back = World.GetEntities().FindPerson(H)) { Back->MoveGoal = INDEX_NONE; }
-					World.EnterCity(H);   // 开不了差事（不该发生）：回城
+					XWMovement::EnterCity(World, H);   // 开不了差事（不该发生）：回城
 					continue;
 				}
 				UE_LOG(LogXWCore, Log, TEXT("[XW.Relocation] %s relocates from %s to %s"), *World.GetEntities().FindPerson(H)->Name, *From->Name, *Target->Name);

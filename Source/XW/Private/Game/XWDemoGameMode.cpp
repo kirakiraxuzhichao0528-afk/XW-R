@@ -39,6 +39,8 @@
 #include "UI/C3/SXWYearReport.h"
 #include "UI/C3/XWC3Court.h"
 #include "Game/XWGameLog.h"
+#include "World/Adam.h"
+#include "World/Governor.h"
 
 namespace
 {
@@ -281,7 +283,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 		TArray<FAuthoredCharacter> Pool = XWAuthoredCharacterIO::LoadAll();
 		if (Pool.Num() > 0)
 		{
-			World->SetBirthPool(MoveTemp(Pool));
+			XWAdam::SetBirthPool(*World, MoveTemp(Pool));
 		}
 	}
 
@@ -724,7 +726,7 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 {
 	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = XWText::Str(TEXT("Demo.NoWorld")); return R; }
 	Command.Source = ECommandSource::Player;
-	if (!Command.Issuer.IsSet()) { Command.Issuer = World->GetKingOf(Civ); }
+	if (!Command.Issuer.IsSet()) { Command.Issuer = XWGovernor::GetMonarch(*World, Civ); }
 	if (Command.Verb == ECommandVerb::Speak) { Command.bFlag = XWLLM::IsEnabled(); }   // 对话（L8b-5）：开着大模型就等它演
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
 	if (Result.bOk && Command.Verb == ECommandVerb::Speak && Command.bFlag) { ModelDesk.ReplyDialogues(*World); }

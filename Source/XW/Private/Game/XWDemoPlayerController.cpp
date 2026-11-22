@@ -11,6 +11,7 @@
 
 #include "World/Chronicle.h"
 #include "World/XWWorld.h"
+#include "World/Governor.h"
 #include "Story/StoryEngine.h"
 #include "Progress/UnlockTexts.h"
 
@@ -1977,7 +1978,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 			Command.Id = FName(*Done.Id);
 			for (const int32 Choice : Done.Path) { Command.Ids.Add(FName(*FString::FromInt(Choice))); }
 			Command.Reason = TEXT("player story choice");
-			if (!Mode->GetSimWorld()->GetKingOf(Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
+			if (!XWGovernor::GetMonarch(*Mode->GetSimWorld(), Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
 			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Record->Civ);
 			if (!Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryChoiceFailed")), TEXT("Reason"), FText::FromString(Result.Text)), true); }
 		}

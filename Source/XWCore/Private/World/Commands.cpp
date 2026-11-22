@@ -70,6 +70,8 @@
 #include "World/Exploration.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
+#include "World/CivilizationBirth.h"
+#include "World/WorldMovement.h"
 #include "World/Edicts.h"
 #include "World/Policies.h"
 #include "World/Memorials.h"
@@ -399,14 +401,14 @@ namespace
 			if (!City) { return Fail(TEXT("NoCity"), XWText::Str(TEXT("Command.NoCity"))); }
 			const bool bPresent = XWGovernor::IsGovernorPresent(C.City, World);   // 城主出城不算在任（主角例外，C-1b）
 			if (bPresent && XWGovernor::GetGovernor(World, *City) == C.Issuer) { return Ok(); }
-			if (!bPresent && City->Civilization.IsSet() && World.GetKingOf(City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
+			if (!bPresent && City->Civilization.IsSet() && XWGovernor::GetMonarch(World, City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
 			return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours3")));
 		}
 		case ECommandRole::Civilization:
 		{
 			// 剧情选择（A-3f2）：本文明的人都能下——律令之前没有政体、没有王，剧情照样要选得了；是不是这个文明的剧情由 CheckChoice 查
 			if (C.Verb == ECommandVerb::ChooseStory) { return Issuer->Civilization.IsSet() ? Ok() : Fail(TEXT("NoCivilization"), XWText::Str(TEXT("Command.NoCivilization"))); }
-			const FPersonHandle King = World.GetKingOf(Issuer->Civilization);
+			const FPersonHandle King = XWGovernor::GetMonarch(World, Issuer->Civilization);
 			if (!King.IsSet() || !World.GetEntities().FindPerson(King)) { return Fail(TEXT("NoKing"), XWText::Str(TEXT("Command.NoKing"))); }
 			if (King != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours4"))); }
 			return Ok();
@@ -425,12 +427,12 @@ namespace
 		if (!P->IsOnMap()) { return Fail(TEXT("NotOnMap"), XWText::Str(TEXT("Command.NotOnMap"))); }
 		if (P->IsIncapacitated()) { return Fail(TEXT("Incapacitated"), XWText::Str(TEXT("Command.Incapacitated"))); }
 		if (P->TileIndex == Tile) { return Fail(TEXT("SameTile"), XWText::Str(TEXT("Command.SameTile"))); }
-		if (!World.CanStandAt(Actor, Tile)) { return Fail(TEXT("Blocked"), XWText::Str(TEXT("Command.Blocked"))); }
-		const FPathResult Path = World.PlanPath(Actor, Tile, /*bRespectMovementBudget*/ true);
+		if (!XWMovement::CanStandAt(World, Actor, Tile)) { return Fail(TEXT("Blocked"), XWText::Str(TEXT("Command.Blocked"))); }
+		const FPathResult Path = XWMovement::PlanPath(World, Actor, Tile, /*bRespectMovementBudget*/ true);
 		if (Path.bSuccess && Path.GetStepCount() > 0) { return Ok(); }
 		TArray<int32> Neighbors;   // 挨着的一格、还有移动力：`MovePersonTo` 允许硬走一步——同口径：那一格站得住、不跨断崖（2026-10-04 补）
 		World.GetGrid().GetNeighbors(P->TileIndex, Neighbors);
-		const FMovementCostParams Move = World.GetMovementParamsFor(Actor);
+		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, Actor);
 		if (P->MovementLeft > 0.0f && Neighbors.Contains(Tile)
 			&& XWMovement::IsStandable(World.GetMap(), Tile, Move) && XWMovement::CanCrossTerrace(World.GetMap(), P->TileIndex, Tile, Move))
 		{
@@ -792,11 +794,11 @@ namespace
 		switch (C.Verb)
 		{
 		case ECommandVerb::Move:       return CheckMove(World, A, C.Tile);
-		case ECommandVerb::LeaveCity:  return FromCityPass(World.CanLeaveCity(A, C.Tile));
+		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::CanLeaveCity(World, A, C.Tile));
 		case ECommandVerb::EnterCity:
 		{
 			const FCommandResult R = CheckOnMapStanding(P);
-			return R.bOk ? FromCityPass(World.CanEnterCity(A)) : R;
+			return R.bOk ? FromCityPass(XWMovement::CanEnterCity(World, A)) : R;
 		}
 		case ECommandVerb::Attack:     return FromAttack(XWCombat::CanAct(World, A, MakeActOrder(C)));
 		case ECommandVerb::Pass:
@@ -1052,9 +1054,9 @@ namespace
 		switch (C.Verb)
 		{
 		case ECommandVerb::Move:
-			return World.MovePersonTo(A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable")));
-		case ECommandVerb::LeaveCity:  return FromCityPass(World.LeaveCity(A, C.Tile));
-		case ECommandVerb::EnterCity:  return FromCityPass(World.EnterCity(A));
+			return XWMovement::MovePersonTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable")));
+		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::LeaveCity(World, A, C.Tile));
+		case ECommandVerb::EnterCity:  return FromCityPass(XWMovement::EnterCity(World, A));
 		case ECommandVerb::Attack:     return FromAttack(XWCombat::Act(World, A, MakeActOrder(C)));
 		case ECommandVerb::Pass:
 			return XWBattle::Pass(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
@@ -1086,7 +1088,7 @@ namespace
 			{
 				if (!World.GetDistricts().AssignSpecialist(Post, A, World.GetEntities())) { return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A)); }
 				XWCityYields::UnassignCitizen(Home, A, World.GetCities());
-				World.ReassignCitizensNow(Home);
+				XWCityYields::ReassignCitizensNow(World, Home);
 				return Ok();
 			}
 			if (Was.IsSet()) { World.GetDistricts().RemoveSpecialist(Was, A, World.GetEntities()); }
@@ -1100,7 +1102,7 @@ namespace
 				if (OldTile != INDEX_NONE) { City->WorkAssignments.Add(Other, OldTile); }
 				else { City->WorkAssignments.Remove(Other); }
 			}
-			World.ReassignCitizensNow(Home);
+			XWCityYields::ReassignCitizensNow(World, Home);
 			return Ok();
 		}
 		case ECommandVerb::Dequeue:
@@ -1268,7 +1270,7 @@ namespace
 		case ECommandVerb::FoundCity:
 		{
 			const FPerson* P = World.GetEntities().FindPerson(A);
-			const FCityHandle City = World.FoundCityAt(P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
+			const FCityHandle City = XWCivBirth::FoundCityAt(World, P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
 			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), XWText::Str(TEXT("Command.BadSite2")));
 		}
 
@@ -1285,13 +1287,13 @@ namespace
 				World.GetMapMutable().SetImprovement(C.Tile, FImprovementId());
 			}
 			// 产出从排的那一刻就停：耕着这一格的人当场收回、改派（用户定甲）
-			if (R == EProductionResult::Ok && bNew) { World.ReassignCitizensNow(C.City); }
+			if (R == EProductionResult::Ok && bNew) { XWCityYields::ReassignCitizensNow(World, C.City); }
 			return FromProduction(R);
 		}
 		case ECommandVerb::EnqueueWonder:
 		{
 			const EWonderResult R = XWWonder::Enqueue(World, C.City, C.Id, C.Tile);
-			if (R == EWonderResult::Ok) { World.ReassignCitizensNow(C.City); }   // 在建占格：耕着这一格的人当场收回、改派（2026-10-07）
+			if (R == EWonderResult::Ok) { XWCityYields::ReassignCitizensNow(World, C.City); }   // 在建占格：耕着这一格的人当场收回、改派（2026-10-07）
 			return FromWonder(R);
 		}
 		case ECommandVerb::Purchase:

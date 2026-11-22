@@ -94,6 +94,8 @@
 #include "World/Obedience.h"
 #include "World/Revenue.h"
 #include "World/XWWorld.h"
+#include "World/CityDefense.h"
+#include "World/WorldMovement.h"
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
@@ -521,9 +523,9 @@ namespace
 			const FPerson* Who = World.GetEntities().FindPerson(P);
 			if (!Who || Who->Rank != ESequenceRank::Bishop) { continue; }
 			if (XWSequence::CanPromote(World, P, Obs.City, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder) { continue; }
-			if (!XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(P), ESequenceRank::Angel)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("QuotaFull"), City.Civilization.Index); continue; }
-			if (OwnCities.ContainsByPredicate([&World, P](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, World.GetPathwayOf(P)).IsNone(); })) { continue; }   // 本国有，不另造
-			const FName Pathway = World.GetPathwayOf(P);
+			if (!XWSequence::HasQuotaOnPathway(World, XWSequence::GetPathwayOf(World, P), ESequenceRank::Angel)) { XWDiag::Count(TEXT("AngelWonder"), TEXT("QuotaFull"), City.Civilization.Index); continue; }
+			if (OwnCities.ContainsByPredicate([&World, P](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, XWSequence::GetPathwayOf(World, P)).IsNone(); })) { continue; }   // 本国有，不另造
+			const FName Pathway = XWSequence::GetPathwayOf(World, P);
 			const FPlacementParts* Best = nullptr;
 			const FWonderDef* BestDef = nullptr;
 			for (const FPlacementParts& Parts : Obs.WonderSites)
@@ -554,7 +556,7 @@ namespace
 			const FPerson* Who = World.GetEntities().FindPerson(P);
 			const FCityHandle Home = World.GetCities().GetCityOf(P);
 			if (!Who || Who->Rank != ESequenceRank::Bishop || !Home.IsSet() || Home == Obs.City) { continue; }
-			const FName Pathway = World.GetPathwayOf(P);
+			const FName Pathway = XWSequence::GetPathwayOf(World, P);
 			if (XWSequence::CanPromote(World, P, Home, NAME_None, TArray<FItemHandle>()) != EBreakthroughResult::NoWonder || !XWSequence::HasQuotaOnPathway(World, Pathway, ESequenceRank::Angel)) { continue; }
 			if (OwnCities.ContainsByPredicate([&World, Pathway](FCityHandle C) { return !XWSequence::FreeWonderIn(World, C, Pathway).IsNone(); })) { continue; }
 			const bool bQueued = OwnCities.ContainsByPredicate([&World, Pathway](FCityHandle C)
@@ -948,7 +950,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			const FCityHandle City = World.GetCities().GetCityOf(H);
-			if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(H).IsNone()) { continue; }
+			if (!P || P->IsMonster() || !City.IsSet() || XWSequence::GetPathwayOf(World, H).IsNone()) { continue; }
 			if (XWSequence::CanPromote(World, H, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }   // 安抚物之前的几关还没过
 			const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Left);
 			if (Items.Num() == 0 || XWSequence::CanPromote(World, H, City, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }   // 神性、理性还不够也不留
@@ -968,7 +970,7 @@ namespace
 		for (FPersonHandle H : Civ.People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || World.GetPathwayOf(H).IsNone() || P->Rank >= ESequenceRank::QuasiGod) { continue; }
+			if (!P || P->IsMonster() || XWSequence::GetPathwayOf(World, H).IsNone() || P->Rank >= ESequenceRank::QuasiGod) { continue; }
 			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 			if (Cost && Cost->Tier == Tier) { return true; }
 		}
@@ -1433,13 +1435,13 @@ namespace
 		FPathRequest Request;
 		Request.StartTile = P.TileIndex;
 		Request.GoalTile = Goal;
-		Request.CostParams = World.GetMovementParamsFor(Handle);
+		Request.CostParams = XWMovement::GetMovementParamsFor(World, Handle);
 		Request.IsBlocked.BindLambda([&World, Knowledge, Handle, Goal, Start = P.TileIndex](int32 Tile)
 		{
-			if (Tile != Goal && World.IsCityCenter(Tile)) { return true; }
+			if (Tile != Goal && XWCityDefense::IsCityCenter(World, Tile)) { return true; }
 			if (!Knowledge->IsExplored(Tile)) { return true; }
 			if (!XWDiplomacy::MayEnterTerritory(World, Handle, Tile)) { return true; }
-			return Tile != Start && !(Tile == Goal && World.IsCityCenter(Tile)) && !World.CanStandAt(Handle, Tile);   // 现在站不进去的格（被占）绕开；目标是城中心时是去进城，不看
+			return Tile != Start && !(Tile == Goal && XWCityDefense::IsCityCenter(World, Tile)) && !XWMovement::CanStandAt(World, Handle, Tile);   // 现在站不进去的格（被占）绕开；目标是城中心时是去进城，不看
 		});
 		if (XWBattleState::IsNonCombatant(World, Handle)) { Request.IsInEnemyZoC.BindLambda([](int32) { return false; }); }
 		else
@@ -1798,7 +1800,7 @@ namespace
 	{
 		Order.Source = ECommandSource::Rule;
 		bool bCapture = false;   // 挨着交战国城防空了的城，「进城」就是占城（f5）
-		if (Order.Verb == ECommandVerb::EnterCity) { World.CanEnterCity(Order.Issuer, nullptr, &bCapture); }
+		if (Order.Verb == ECommandVerb::EnterCity) { XWMovement::CanEnterCity(World, Order.Issuer, nullptr, &bCapture); }
 		const FCommandResult R = XWCommand::Issue(World, Order);
 		++Stats.Issued;
 		if (R.bOk) { ++Stats.Succeeded; }
@@ -1896,7 +1898,7 @@ namespace
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Who);
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		const FCivilizationKnowledge* Knowledge = P ? World.GetKnowledge(P->Civilization) : nullptr;
-		const FMovementCostParams Walk = World.GetMovementParamsFor(Who);
+		const FMovementCostParams Walk = XWMovement::GetMovementParamsFor(World, Who);
 		const FXWCommand* Best = nullptr;
 		int32 BestDist = MAX_int32;
 		// 没有目标格（寻访邻国只给了要找的那座城，路边走边找）：出城就行，挑第一格。
@@ -1971,7 +1973,7 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P || !P->Civilization.IsSet() || SendEdictOf(Kind).IsNone()) { return false; }
-		const FPersonHandle King = World.GetKingOf(P->Civilization);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, P->Civilization);
 		return King.IsSet() && King != Who && World.GetEntities().FindPerson(King);
 	}
 
@@ -1993,7 +1995,7 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(OutTeam[I]);
 				TArray<int32> Ring;
 				if (City) { World.GetGrid().GetRing(City->CenterTile, 1, Ring); }
-				for (int32 T : Ring) { if (P && (World.CanStandAt(OutTeam[I], T) || T == P->TileIndex)) { Job.TargetTile = T; break; } }
+				for (int32 T : Ring) { if (P && (XWMovement::CanStandAt(World, OutTeam[I], T) || T == P->TileIndex)) { Job.TargetTile = T; break; } }
 			}
 			Job.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
 			Job.SinceTurn = World.GetCurrentTurn();
@@ -2257,7 +2259,7 @@ namespace
 		Request.CostParams = Params;
 		Request.IsBlocked.BindLambda([&World, &Knowledge, To, Walker](int32 Tile)
 		{
-			if ((Tile != To && World.IsCityCenter(Tile)) || !Knowledge.IsExplored(Tile)) { return true; }
+			if ((Tile != To && XWCityDefense::IsCityCenter(World, Tile)) || !Knowledge.IsExplored(Tile)) { return true; }
 			return Walker.IsSet() && !XWDiplomacy::MayEnterTerritory(World, Walker, Tile);
 		});
 		return Pathfinder.FindPath(Request).bSuccess;
@@ -2266,7 +2268,7 @@ namespace
 	/** 本文明的人一般怎么走：世界通用参数 + 点没点亮航海、攀岩，各神的地形特色 */
 	FMovementCostParams CivWalkParams(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
-		FMovementCostParams Walk = World.GetBaseMovementParams();   // 路按世界时代（内容审核第 9 批）
+		FMovementCostParams Walk = XWMovement::GetBaseMovementParams(World);   // 路按世界时代（内容审核第 9 批）
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return Walk; }
 		Walk.bAbyssEnterable = true;   // 寻路不避开吞舟渊（用户 11-12 定 D 乙）
@@ -2572,7 +2574,7 @@ namespace
 		}
 		if (!From) { return; }
 
-		FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::FoundCity);
+		FPersonHandle Pick = PickWorker(World, *From, *Civ, XWGovernor::GetMonarch(World, CivHandle), EPersonJobKind::FoundCity);
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
@@ -2627,7 +2629,7 @@ namespace
 		if (!Civ) { return; }
 		const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("BuildersPerCity"));
 		const float MinGain = XWAIRules::GetThreshold(TEXT("ImproveMinGain"));
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -2789,7 +2791,7 @@ namespace
 		if (LeftToDuty(World, CivHandle)) { return; }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		// 同时在外探查的上限跟城数走（2.0 落地 B10-5：b10a 两个 12 城的大国各压着 30 多张没探的宝图，上限原来一国 4 人）
@@ -2953,7 +2955,7 @@ namespace
 			Algo::StableSortBy(Ring, [&World, Origin](int32 T) { return World.GetGrid().GetDistance(Origin, T); });   // 离自己近的落脚格先试
 			for (int32 Spot : Ring)
 			{
-				if (Spot == INDEX_NONE || !Knowledge->IsExplored(Spot) || World.IsCityCenter(Spot) || !XWMovement::IsStandable(World.GetMap(), Spot, Walk)) { continue; }
+				if (Spot == INDEX_NONE || !Knowledge->IsExplored(Spot) || XWCityDefense::IsCityCenter(World, Spot) || !XWMovement::IsStandable(World.GetMap(), Spot, Walk)) { continue; }
 				if (World.GetOccupancy().GetPeopleAt(Spot).ContainsByPredicate([Walker](FPersonHandle P) { return P != Walker; })) { continue; }
 				if (Threats.ContainsByPredicate([&World, Spot, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Spot) <= SafeDistance; })) { continue; }
 				if (Walker.IsSet() && !XWDiplomacy::MayEnterTerritory(World, Walker, Spot)) { continue; }
@@ -2993,7 +2995,7 @@ namespace
 		}
 		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("MaxPreachers"), Civ)) { return; }
 
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 		FCityHandle BestCity;
 		FPersonHandle BestWho;
 		FPreachChoice Best;
@@ -3151,7 +3153,7 @@ namespace
 			{
 				if (T == INDEX_NONE || Seen.Contains(T)) { continue; }
 				Seen.Add(T);
-				if (Taken.Contains(T) || !Knowledge->IsExplored(T) || World.IsCityCenter(T) || !XWMovement::IsStandable(World.GetMap(), T, Walk)) { continue; }
+				if (Taken.Contains(T) || !Knowledge->IsExplored(T) || XWCityDefense::IsCityCenter(World, T) || !XWMovement::IsStandable(World.GetMap(), T, Walk)) { continue; }
 				if (World.GetOccupancy().GetPeopleAt(T).ContainsByPredicate([Except](FPersonHandle H) { return H != Except; })) { continue; }
 				if (Threats.ContainsByPredicate([&World, T, SafeDistance](int32 X) { return World.GetGrid().GetDistance(X, T) <= SafeDistance; })) { continue; }
 				Out.Add(T);
@@ -3239,7 +3241,7 @@ namespace
 		if (Teams.Num() + Running >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ)) { return; }
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ);
 		const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -3685,7 +3687,7 @@ namespace
 	bool TryCapture(FXWWorld& World, FPersonHandle H, FRuleStats& Stats)
 	{
 		bool bCapture = false;
-		if (World.CanEnterCity(H, nullptr, &bCapture) != ECityPassResult::Ok || !bCapture) { return false; }
+		if (XWMovement::CanEnterCity(World, H, nullptr, &bCapture) != ECityPassResult::Ok || !bCapture) { return false; }
 		FXWCommand C;
 		C.Verb = ECommandVerb::EnterCity;
 		C.Issuer = H;
@@ -3838,7 +3840,7 @@ namespace
 				FromDist = Dist;
 			}
 			if (!From) { continue; }
-			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::Rescue);
+			const FPersonHandle Pick = PickWorker(World, *From, *Civ, XWGovernor::GetMonarch(World, CivHandle), EPersonJobKind::Rescue);
 			if (!Pick.IsSet()) { continue; }
 			Job.Home = FromHandle;
 			if (SendOut(World, Stats, Pick, Job, Why)) { ++Rescuers; }
@@ -4007,7 +4009,7 @@ namespace
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		const TArray<FExpeditionTarget> Targets = ExpeditionTargets(World, CivHandle);
 
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 		const int32 GroupRadius = (int32)XWAIRules::GetThreshold(TEXT("EnemyGroupRange"));
 		for (const FExpeditionTarget& T : Targets)
 		{
@@ -4183,7 +4185,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (P) { ++Eaters; }
 		}
-		return World.ComputeCityYields(CityHandle).Get(EYieldType::Food) - Eaters * World.GrowthParams.FoodPerCitizen;
+		return XWCityYields::ComputeCityYields(World, CityHandle).Get(EYieldType::Food) - Eaters * World.GrowthParams.FoodPerCitizen;
 	}
 
 	/**
@@ -4326,7 +4328,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const float MinGain = XWAIRules::GetThreshold(TEXT("SpecialistMinNetGain"));
-		const FPersonHandle King = World.GetKingOf(CivHandle);
+		const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -4475,7 +4477,7 @@ namespace
 		{
 			const FPersonHandle Angel = XWSequence::GetChosenOf(World, G);
 			const FPerson* A = World.GetEntities().FindPerson(Angel);
-			const FName Pathway = A ? World.GetPathwayOf(Angel) : NAME_None;
+			const FName Pathway = A ? XWSequence::GetPathwayOf(World, Angel) : NAME_None;
 			if (!A || A->Civilization != Civ || Pathway.IsNone()) { continue; }
 			auto KindOf = [&World, &Pathway, Cost](FItemHandle I) -> FName
 			{
@@ -4503,7 +4505,7 @@ namespace
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock)
 	{
 		TArray<FItemHandle> Out;
-		const FName Pathway = World.GetPathwayOf(H);
+		const FName Pathway = XWSequence::GetPathwayOf(World, H);
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
 		if (Pathway.IsNone() || !Cost) { return Out; }
 		TArray<FItemHandle> Stock;   // 先用自己身上带的，再用首都国库的（补完 C3b-0）
@@ -4617,7 +4619,7 @@ namespace
 			const bool bAllHeld = !Items.ContainsByPredicate([&World, &Cand](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, Cand.Person); });
 			if (bAllHeld ? XWSequence::CanPromote(World, Cand.Person, Cand.City, NAME_None, Items) != EBreakthroughResult::Ok   // 首都库里的件还没赐到他身上：先只看安抚物之前的几关（L9c 交易第二轮）
 				: XWSequence::CanPromote(World, Cand.Person, Cand.City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-			if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, Cand.Person, World.GetPathwayOf(Cand.Person)).IsNone()) { continue; }   // 主教要有神赐术式可选
+			if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, Cand.Person, XWSequence::GetPathwayOf(World, Cand.Person)).IsNone()) { continue; }   // 主教要有神赐术式可选
 			TArray<FItemHandle> Granted;
 			for (FItemHandle Item : Items)   // 首都库里的那几件王先赐到他身上（L9c 交易第二轮：国库的不再人人能用）；不走敕令「赐安抚物」——那道敕令要星解锁，前期就升不了人
 			{
@@ -4635,7 +4637,7 @@ namespace
 			C.Issuer = Cand.Person;
 			C.City = Cand.City;
 			C.Items = Items;
-			if (P->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Cand.Person, World.GetPathwayOf(Cand.Person)); }   // 按四维挑（用户定乙，3c-2c）
+			if (P->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Cand.Person, XWSequence::GetPathwayOf(World, Cand.Person)); }   // 按四维挑（用户定乙，3c-2c）
 			const FCity* City = World.GetCities().Find(Cand.City);
 			C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(Cand.Wish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(Items.Num()));
 			if (IssueOne(World, Stats, C)) { return; }
@@ -4767,7 +4769,7 @@ namespace
 			const FCityHandle City = World.GetCities().GetCityOf(H);
 			TArray<FItemHandle> Keep, Unsure;
 			FName Kept = TEXT("KeptReady");
-			if (City.IsSet() && !World.GetPathwayOf(H).IsNone() && XWSequence::CanPromote(World, H, City, NAME_None, {}) == EBreakthroughResult::WrongAppeasementCount)
+			if (City.IsSet() && !XWSequence::GetPathwayOf(World, H).IsNone() && XWSequence::CanPromote(World, H, City, NAME_None, {}) == EBreakthroughResult::WrongAppeasementCount)
 			{
 				Keep = PickPromotionItems(World, H, *P, Stock);
 				const bool bAllHeld = !Keep.ContainsByPredicate([&World, H](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, H); });
@@ -4781,9 +4783,9 @@ namespace
 			}
 			// 身上合本人下一阶配方的（种类不同、低档先、留够配方件数）一律留着，不因首都库里有别的、或这会儿升不了就挂出去（用户 11-16 第 75 问丙）
 			TArray<FItemHandle> KeepOwn;
-			if (const FSequencePromotionDef* OwnCost = XWSequencePromotion::FindFor(P->Rank); OwnCost && !World.GetPathwayOf(H).IsNone())
+			if (const FSequencePromotionDef* OwnCost = XWSequencePromotion::FindFor(P->Rank); OwnCost && !XWSequence::GetPathwayOf(World, H).IsNone())
 			{
-				const FName OwnPath = World.GetPathwayOf(H);
+				const FName OwnPath = XWSequence::GetPathwayOf(World, H);
 				TArray<FItemHandle> Fitting = Held.FilterByPredicate([&World, &OwnPath, OwnCost](FItemHandle I)
 				{
 					const FItemInstance* It = World.Items.Find(I);
@@ -5274,7 +5276,7 @@ namespace
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FCityHandle City = World.GetCities().GetCityOf(Person);
-		if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return false; }
+		if (!P || P->IsMonster() || !City.IsSet() || XWSequence::GetPathwayOf(World, Person).IsNone()) { return false; }
 		if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return false; }
 		TArray<FItemHandle> Stock;
 		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
@@ -5625,7 +5627,7 @@ namespace
 			const FCityHandle Here = World.GetCities().GetCityOf(H);
 			const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
 			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !Here.IsSet() || Gold <= 0.0f) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
-			const FName Pathway = World.GetPathwayOf(H);
+			const FName Pathway = XWSequence::GetPathwayOf(World, H);
 			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 			if (Pathway.IsNone() || !Cost) { continue; }
 			const TPair<FName, int32> GroupKey(Pathway, (int32)P->Rank);
@@ -5800,7 +5802,7 @@ namespace
 	void KingSuppliesLeaves(FXWWorld& World, FCivilizationHandle CivHandle, FPersonHandle King, FCityHandle Capital, FPersonHandle Who, const FSequencePromotionDef& Cost,
 		const TSet<FItemHandle>* Skip, const TCHAR* Tag, const TCHAR* WhyKey, FRuleStats& Stats)
 	{
-		const FName Pathway = World.GetPathwayOf(Who);
+		const FName Pathway = XWSequence::GetPathwayOf(World, Who);
 		if (Pathway.IsNone()) { return; }
 		auto Diag = [CivHandle, Tag](const TCHAR* What) { XWDiag::Count(TEXT("AngelWonder"), FName(*(FString(Tag) + What)), CivHandle.Index); };
 		auto Fits = [&World, &Pathway, &Cost](FItemHandle I, FName* OutKind)
@@ -5923,7 +5925,7 @@ namespace
 			const FCityHandle Here = World.GetCities().GetCityOf(H);
 			if (!P || P->Rank != ESequenceRank::Bishop || !Here.IsSet()) { continue; }
 			if (XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-			if (P->ReasonCapacity + LeafReason < Threshold || P->GetHeldDivinity() < Threshold || !XWSequence::HasQuotaOnPathway(World, World.GetPathwayOf(H), ESequenceRank::Angel)) { continue; }
+			if (P->ReasonCapacity + LeafReason < Threshold || P->GetHeldDivinity() < Threshold || !XWSequence::HasQuotaOnPathway(World, XWSequence::GetPathwayOf(World, H), ESequenceRank::Angel)) { continue; }
 			KingSuppliesLeaves(World, CivHandle, King, Capital, H, *Cost, &Kept, TEXT("Angel"), TEXT("Rule.Why.BuyAngelLeaf"), Stats);
 			--Slots;
 		}
@@ -6124,7 +6126,7 @@ void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItem
 	Out.Reset();
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	const FCityHandle City = World.GetCities().GetCityOf(Person);
-	if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return; }
+	if (!P || P->IsMonster() || !City.IsSet() || XWSequence::GetPathwayOf(World, Person).IsNone()) { return; }
 	if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return; }   // 安抚物之前的几关还没过
 	TArray<FItemHandle> Stock;
 	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
@@ -6472,7 +6474,7 @@ FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCiv
 	OutValuation = XWDiplomacy::EvaluateDeal(World, Answerer, Proposer, Offer->Gives, Offer->Wants, Offer->bDemand);
 	FXWCommand C;
 	C.Verb = ECommandVerb::AnswerDeal;
-	C.Issuer = World.GetKingOf(Answerer);
+	C.Issuer = XWGovernor::GetMonarch(World, Answerer);
 	C.Source = ECommandSource::Rule;
 	C.TargetCiv = Proposer;
 	C.bFlag = OutValuation.bAccept;
