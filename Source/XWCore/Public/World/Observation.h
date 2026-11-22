@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/RegimeTypes.h"
 #include "Vision/VisionTypes.h"
@@ -42,8 +43,8 @@ struct FObservedSelf
 	float DivinityCeiling = 0.0f;
 	/** 有效四维（含装备、被动术式），按 EAttribute 下标 */
 	float Attributes[4] = {};
-	FItemHandle Equipment[3];
-	FName Skills[4];
+	FItemHandle Equipment[FPerson::EquipSlotCount];
+	FName Skills[FPerson::SkillSlotCount];
 	float MovementLeft = 0.0f;
 	float MaxMovement = 0.0f;
 	int32 AttacksLeft = 0;
