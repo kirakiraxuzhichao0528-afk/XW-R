@@ -69,6 +69,9 @@ namespace XWRelations
 {
 	/** 两个文明之间的关系；同一个文明或有一方无效 → 和平 */
 	XWCORE_API EDiplomaticState GetState(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B);
+
+	/** 关系值来源的英文 Id（数据表、JSON、关系网络的事由都认这个）；全工程只有这一份，`::GetOpinionSourceId` 转调它 */
+	XWCORE_API const TCHAR* GetOpinionSourceId(EOpinionSource Source);
 	XWCORE_API EDiplomaticState GetState(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
 
 	/** A 那一侧记的这条关系；和平（没记）→ nullptr */

@@ -74,41 +74,56 @@ bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer,
 
 namespace
 {
-	/** 记账的来源在关系网络里记作哪个事由（2.0 落地 B8-1 起只记恩、怨两种，来源当事由） */
+	/** 记账的来源在关系网络里记作哪个事由（2.0 落地 B8-1 起只记恩、怨两种，来源当事由）：剧情分好坏，现算的来源（`AtWar` 起）不记账 */
 	FName SourceIdOf(EOpinionSource Kind, bool bNegative)
 	{
-		switch (Kind)
-		{
-		case EOpinionSource::WarOnUs:          return TEXT("WarOnUs");
-		case EOpinionSource::WarOnOthers:      return TEXT("WarOnOthers");
-		case EOpinionSource::TookOurCities:    return TEXT("TookOurCities");
-		case EOpinionSource::MadePeace:        return TEXT("MadePeace");
-		case EOpinionSource::TradedWithUs:     return TEXT("TradedWithUs");
-		case EOpinionSource::BrokeDeal:        return TEXT("BrokeDeal");
-		case EOpinionSource::DemandedFromUs:   return TEXT("DemandedFromUs");
-		case EOpinionSource::RejectedDemand:   return TEXT("RejectedDemand");
-		case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
-		case EOpinionSource::Story:            return bNegative ? TEXT("StoryBad") : TEXT("StoryGood");
-		case EOpinionSource::GiftedUs:         return TEXT("GiftedUs");
-		case EOpinionSource::Slandered:        return TEXT("Slandered");
-		case EOpinionSource::PlotExposed:      return TEXT("PlotExposed");
-		case EOpinionSource::BetrayedAlliance: return TEXT("BetrayedAlliance");
-		case EOpinionSource::MarriageTie: return TEXT("MarriageTie");
-		case EOpinionSource::Aided: return TEXT("Aided");
-		case EOpinionSource::Taught: return TEXT("Taught");
-		case EOpinionSource::Embargoed: return TEXT("Embargoed");
-		case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
-		case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
-		case EOpinionSource::Pillaged: return TEXT("Pillaged");
-		case EOpinionSource::Massacred: return TEXT("Massacred");
-		case EOpinionSource::ForcedYield: return TEXT("ForcedYield");
-		case EOpinionSource::Ultimate: return TEXT("Ultimate");
-		default:                               return NAME_None;
-		}
+		if (Kind == EOpinionSource::Story) { return bNegative ? TEXT("StoryBad") : TEXT("StoryGood"); }
+		return Kind < EOpinionSource::AtWar ? FName(XWRelations::GetOpinionSourceId(Kind)) : NAME_None;
 	}
 
 	const FName GoodwillKind(TEXT("Goodwill"));
 	const FName GrievanceKind(TEXT("Grievance"));
+}
+
+const TCHAR* GetOpinionSourceId(EOpinionSource Value)
+{
+	switch (Value)
+	{
+	case EOpinionSource::WarOnUs: return TEXT("WarOnUs");
+	case EOpinionSource::WarOnOthers: return TEXT("WarOnOthers");
+	case EOpinionSource::TookOurCities: return TEXT("TookOurCities");
+	case EOpinionSource::MadePeace: return TEXT("MadePeace");
+	case EOpinionSource::TradedWithUs: return TEXT("TradedWithUs");
+	case EOpinionSource::BrokeDeal: return TEXT("BrokeDeal");
+	case EOpinionSource::DemandedFromUs: return TEXT("DemandedFromUs");
+	case EOpinionSource::RejectedDemand: return TEXT("RejectedDemand");
+	case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
+	case EOpinionSource::Story: return TEXT("Story");
+	case EOpinionSource::GiftedUs: return TEXT("GiftedUs");
+	case EOpinionSource::Slandered: return TEXT("Slandered");
+	case EOpinionSource::PlotExposed: return TEXT("PlotExposed");
+	case EOpinionSource::BetrayedAlliance: return TEXT("BetrayedAlliance");
+	case EOpinionSource::MarriageTie: return TEXT("MarriageTie");
+	case EOpinionSource::Aided: return TEXT("Aided");
+	case EOpinionSource::Taught: return TEXT("Taught");
+	case EOpinionSource::Embargoed: return TEXT("Embargoed");
+	case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
+	case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
+	case EOpinionSource::Pillaged: return TEXT("Pillaged");
+	case EOpinionSource::Massacred: return TEXT("Massacred");
+	case EOpinionSource::ForcedYield: return TEXT("ForcedYield");
+	case EOpinionSource::Ultimate: return TEXT("Ultimate");
+	case EOpinionSource::AtWar: return TEXT("AtWar");
+	case EOpinionSource::Delegation: return TEXT("Delegation");
+	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
+	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
+	case EOpinionSource::Covenant: return TEXT("Covenant");
+	case EOpinionSource::SameFront: return TEXT("SameFront");
+	case EOpinionSource::BorderTension: return TEXT("BorderTension");
+	case EOpinionSource::RegimeClash: return TEXT("RegimeClash");
+	case EOpinionSource::GodFeud: return TEXT("GodFeud");
+	default: return TEXT("?");
+	}
 }
 
 void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)

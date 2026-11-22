@@ -164,46 +164,10 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOpinionSourceName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOpinionSourceName。表只有一份，在关系模块（`XWRelations::GetOpinionSourceId`） */
 const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 {
-	switch (Value)
-	{
-	case EOpinionSource::WarOnUs: return TEXT("WarOnUs");
-	case EOpinionSource::WarOnOthers: return TEXT("WarOnOthers");
-	case EOpinionSource::TookOurCities: return TEXT("TookOurCities");
-	case EOpinionSource::MadePeace: return TEXT("MadePeace");
-	case EOpinionSource::TradedWithUs: return TEXT("TradedWithUs");
-	case EOpinionSource::BrokeDeal: return TEXT("BrokeDeal");
-	case EOpinionSource::DemandedFromUs: return TEXT("DemandedFromUs");
-	case EOpinionSource::RejectedDemand: return TEXT("RejectedDemand");
-	case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
-	case EOpinionSource::Story: return TEXT("Story");
-	case EOpinionSource::GiftedUs: return TEXT("GiftedUs");
-	case EOpinionSource::Slandered: return TEXT("Slandered");
-	case EOpinionSource::PlotExposed: return TEXT("PlotExposed");
-	case EOpinionSource::BetrayedAlliance: return TEXT("BetrayedAlliance");
-	case EOpinionSource::MarriageTie: return TEXT("MarriageTie");
-	case EOpinionSource::Aided: return TEXT("Aided");
-	case EOpinionSource::Taught: return TEXT("Taught");
-	case EOpinionSource::Embargoed: return TEXT("Embargoed");
-	case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
-	case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
-	case EOpinionSource::Pillaged: return TEXT("Pillaged");
-	case EOpinionSource::Massacred: return TEXT("Massacred");
-	case EOpinionSource::ForcedYield: return TEXT("ForcedYield");
-	case EOpinionSource::Ultimate: return TEXT("Ultimate");
-	case EOpinionSource::AtWar: return TEXT("AtWar");
-	case EOpinionSource::Delegation: return TEXT("Delegation");
-	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
-	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
-	case EOpinionSource::Covenant: return TEXT("Covenant");
-	case EOpinionSource::SameFront: return TEXT("SameFront");
-	case EOpinionSource::BorderTension: return TEXT("BorderTension");
-	case EOpinionSource::RegimeClash: return TEXT("RegimeClash");
-	case EOpinionSource::GodFeud: return TEXT("GodFeud");
-	default: return TEXT("?");
-	}
+	return XWRelations::GetOpinionSourceId(Value);
 }
 
 const TCHAR* GetDealItemKindName(EDealItemKind Kind)
