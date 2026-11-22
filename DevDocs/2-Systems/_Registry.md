@@ -7,13 +7,13 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 重做 | 在跑 |
-| [COURT.Authority](COURT/王的威望与权能.md) | 王的威望与权能 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 重做 | 部分 |
-| [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue<br>XWCore: World/YearReport<br>XW: UI/C3/XWC3Court<br>XW: UI/C3/SXWCourtShell<br>XW: UI/C3/SXWCourtHub<br>XW: UI/C3/SXWCourtDialogs<br>XW: UI/C3/SXWMemorialsPage<br>XW: UI/C3/SXWPetitionPaper<br>XW: UI/C3/SXWDocsPage<br>XW: UI/C3/SXWTalkWindow<br>XW: UI/C3/SXWTalkPages | Params.csv#Aging<br>CourtSegments.csv<br>DialogueIntents.csv<br>TalkKinds.csv<br>TalkFaces.csv<br>TalkWritebacks.csv<br>Params.csv#Dialogue | 重做 | 部分 |
-| [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>EdictKinds.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 重做 | 部分 |
-| [DRIVE.PlayerEvents](COURT/呈报.md) | 呈报 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Alerts<br>XWCore: World/Memorials<br>XWCore: World/Cases | PlayerEvents.csv<br>MemorialCauses.csv<br>CaseKinds.csv<br>CaseAsks.csv<br>CaseActions.csv<br>CaseDramas.csv<br>Params.csv#Memorials | 重做 | 部分 |
-| [LAND.Government](COURT/制度.md) | 制度 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Institutions<br>XWCore: World/Policies | Regimes.csv<br>Institutions.csv<br>InstitutionDuties.csv<br>Policies.csv<br>Params.csv#Regime | 重做 | 部分 |
-| [LAND.Governor](COURT/官爵与朋党.md) | 官爵与朋党 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices<br>XWCore: World/Factions | Offices.csv<br>OfficeGrades.csv<br>Peerages.csv<br>Params.csv#Regime<br>Params.csv#Factions | 重做 | 在跑 |
+| [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
+| [COURT.Authority](COURT/王的威望与权能.md) | 王的威望与权能 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 保留 | 部分 |
+| [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue<br>XWCore: World/YearReport<br>XW: UI/C3/XWC3Court<br>XW: UI/C3/SXWCourtShell<br>XW: UI/C3/SXWCourtHub<br>XW: UI/C3/SXWCourtDialogs<br>XW: UI/C3/SXWMemorialsPage<br>XW: UI/C3/SXWPetitionPaper<br>XW: UI/C3/SXWDocsPage<br>XW: UI/C3/SXWTalkWindow<br>XW: UI/C3/SXWTalkPages | Params.csv#Aging<br>CourtSegments.csv<br>DialogueIntents.csv<br>TalkKinds.csv<br>TalkFaces.csv<br>TalkWritebacks.csv<br>Params.csv#Dialogue | 保留 | 部分 |
+| [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>EdictKinds.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 保留 | 部分 |
+| [DRIVE.PlayerEvents](COURT/呈报.md) | 呈报 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Alerts<br>XWCore: World/Memorials<br>XWCore: World/Cases | PlayerEvents.csv<br>MemorialCauses.csv<br>CaseKinds.csv<br>CaseAsks.csv<br>CaseActions.csv<br>CaseDramas.csv<br>Params.csv#Memorials | 保留 | 部分 |
+| [LAND.Government](COURT/制度.md) | 制度 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Institutions<br>XWCore: World/Policies | Regimes.csv<br>Institutions.csv<br>InstitutionDuties.csv<br>Policies.csv<br>Params.csv#Regime | 保留 | 部分 |
+| [LAND.Governor](COURT/官爵与朋党.md) | 官爵与朋党 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices<br>XWCore: World/Factions | Offices.csv<br>OfficeGrades.csv<br>Peerages.csv<br>Params.csv#Regime<br>Params.csv#Factions | 保留 | 在跑 |
 
 ## STORY · 核心 · 剧情与记录（2）
 
@@ -41,8 +41,8 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](GROWTH/安抚物与装备.md) | 安抚物与装备 | L3 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll<br>XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting<br>XWCore: World/Aptitude | AppeasementKinds.csv<br>AppeasementTiers.csv<br>Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting<br>Params.csv#Aptitude | 保留 | 在跑 |
-| [AGENT.Exploration](GROWTH/探索.md) | 探索 | L3 |  | XWCore: World/Exploration<br>XWCore: World/ExplorationContent | ExploreTemplates.csv<br>FallenLeafKinds.csv<br>LeafRings.csv<br>AppeasementTiers.csv<br>Params.csv#Exploration<br>Params.csv#FallenLeaf<br>Params.csv#MythicGift<br>zh-Hans/Explore.csv | 重做 | 在跑 |
-| [AGENT.Sequence](GROWTH/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations<br>XWCore: World/Era | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv<br>Params.csv#Era | 重做 | 部分 |
+| [AGENT.Exploration](GROWTH/探索.md) | 探索 | L3 |  | XWCore: World/Exploration<br>XWCore: World/ExplorationContent | ExploreTemplates.csv<br>FallenLeafKinds.csv<br>LeafRings.csv<br>AppeasementTiers.csv<br>Params.csv#Exploration<br>Params.csv#FallenLeaf<br>Params.csv#MythicGift<br>zh-Hans/Explore.csv | 保留 | 在跑 |
+| [AGENT.Sequence](GROWTH/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations<br>XWCore: World/Era | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv<br>Params.csv#Era | 保留 | 部分 |
 | [LAND.Landmarks](GROWTH/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [LAND.Progress](GROWTH/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/UnlockTexts | ProgressTree.json<br>UnlockTexts.csv | 保留 | 在跑 |
 | [OUTER.Skills](GROWTH/术式.md) | 术式 | L3 |  | XWCore: World/SignatureSkills<br>XWCore: World/NeutralSkillPool<br>XWCore: World/SkillEffects<br>XWCore: World/SkillResearch<br>XWCore: World/SkillSlots<br>XWCore: World/Domains | SignatureSkills.csv<br>Playstyles.csv<br>NeutralSkills.csv<br>SkillEffects.json<br>Params.csv#SkillResearch<br>zh-Hans/Skills.csv | 保留 | 在跑 |
@@ -51,13 +51,13 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Bonds](SOCIETY/关系规则.md) | 关系规则 | L3 |  | XWCore: World/Entry<br>XWCore: World/Bonds<br>XWCore: World/Stances | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance<br>Params.csv#Stances | 重做 | 部分 |
-| [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes<br>XWCore: World/Dossier | RelationEvents.csv<br>Params.csv#Experience<br>DossierEvents.csv<br>Params.csv#Dossier | 重做 | 在跑 |
-| [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 重做 | 部分 |
-| [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging<br>XWCore: Entity/Personality | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>AI/Tendencies.csv<br>Params.csv#Appearance<br>zh-Hans/Names.csv<br>PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 重做 | 部分 |
-| [BASE.PersonaTags](SOCIETY/角色词条.md) | 角色词条 | L3 |  | XWCore: World/PersonaTags | PersonaTags.csv<br>Params.csv#PersonaTags | 重做 | 部分 |
+| [BASE.Bonds](SOCIETY/关系规则.md) | 关系规则 | L3 |  | XWCore: World/Entry<br>XWCore: World/Bonds<br>XWCore: World/Stances | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance<br>Params.csv#Stances | 保留 | 部分 |
+| [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes<br>XWCore: World/Dossier | RelationEvents.csv<br>Params.csv#Experience<br>DossierEvents.csv<br>Params.csv#Dossier | 保留 | 在跑 |
+| [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
+| [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging<br>XWCore: Entity/Personality | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>AI/Tendencies.csv<br>Params.csv#Appearance<br>zh-Hans/Names.csv<br>PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 保留 | 部分 |
+| [BASE.PersonaTags](SOCIETY/角色词条.md) | 角色词条 | L3 |  | XWCore: World/PersonaTags | PersonaTags.csv<br>Params.csv#PersonaTags | 保留 | 部分 |
 | [BASE.Tastes](SOCIETY/爱好与需求.md) | 爱好与需求 | L3 |  | XWCore: World/Tastes | Params.csv#Tastes | 保留 | 部分 |
-| [LAND.Family](SOCIETY/情爱与家族.md) | 情爱与家族 | L3 |  | XWCore: World/Family<br>XWCore: World/Romance<br>XWCore: World/Kin | Params.csv#Family | 重做 | 部分 |
+| [LAND.Family](SOCIETY/情爱与家族.md) | 情爱与家族 | L3 |  | XWCore: World/Family<br>XWCore: World/Romance<br>XWCore: World/Kin | Params.csv#Family | 保留 | 部分 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |
 
 ## NATIONS · 支撑 · 国与国（6）
@@ -65,10 +65,10 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.CityDefense](NATIONS/城市攻防.md) | 城市攻防 | L3 | BASE.Combat | XWCore: World/CityDefense |  | 保留 | 在跑 |
-| [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination<br>XWCore: World/BattleLog | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 重做 | 在跑 |
+| [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination<br>XWCore: World/BattleLog | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 保留 | 在跑 |
 | [BASE.CombatState](NATIONS/敌我与交战.md) | 敌我与交战 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats<br>XWCore: World/Relations |  | 保留 | 在跑 |
-| [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 重做 | 在跑 |
-| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 重做 | 在跑 |
+| [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 保留 | 在跑 |
+| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 保留 | 在跑 |
 | [LAND.Monsters](NATIONS/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>NestTiers.csv<br>Params.csv#Monster | 保留 | 在跑 |
 
 ## GODS · 支撑 · 诸神（6）
@@ -97,22 +97,22 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
-| [BASE.Documents](WORLD/文书与案.md) | 文书与案 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 重做 | 部分 |
-| [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 重做 | 在跑 |
+| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag<br>XWCore: Core/XWLog<br>XW: Game/XWGameLog | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
+| [BASE.Documents](WORLD/文书与案.md) | 文书与案 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 保留 | 部分 |
+| [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle<br>XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |
-| [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 重做 | 部分 |
-| [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement<br>Params.csv#Abyss | 重做 | 在跑 |
+| [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |
+| [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement<br>Params.csv#Abyss | 保留 | 在跑 |
 | [BASE.Spatial](WORLD/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
-| [BASE.World](WORLD/世界与回合.md) | 世界与回合 | L5 |  | XWCore: World/XWWorld<br>XWCore: World/Abyss<br>XWCore: XWCoreModule<br>XWCore: Turn/* |  | 重做 | 在跑 |
-| [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 重做 | 在跑 |
-| [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 重做 | 在跑 |
-| [LAND.Tile](WORLD/地图.md) | 地图 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette<br>XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 重做 | 在跑 |
-| [YOG.Reason](WORLD/账.md) | 账 | L2 |  | XWCore: World/ReasonPool<br>XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Reason<br>Params.csv#Holdings | 重做 | 在跑 |
+| [BASE.World](WORLD/世界与回合.md) | 世界与回合 | L5 |  | XWCore: World/XWWorld<br>XWCore: World/Abyss<br>XWCore: XWCoreModule<br>XWCore: Turn/* |  | 保留 | 在跑 |
+| [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 保留 | 在跑 |
+| [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
+| [LAND.Tile](WORLD/地图.md) | 地图 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette<br>XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
+| [YOG.Reason](WORLD/账.md) | 账 | L2 |  | XWCore: World/ReasonPool<br>XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Reason<br>Params.csv#Holdings | 保留 | 在跑 |
 
 ## META · 底座 · 元系统（2）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Save](META/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 重做 | 在跑 |
-| [BASE.Shell](META/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode | zh-Hans/Menu.csv<br>zh-Hans/Settings.csv | 重做 | 在跑 |
+| [BASE.Save](META/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 保留 | 在跑 |
+| [BASE.Shell](META/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode | zh-Hans/Menu.csv<br>zh-Hans/Settings.csv | 保留 | 在跑 |
