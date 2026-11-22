@@ -87,13 +87,6 @@ namespace
 
 	bool CivAlive(const FXWWorld& World, FCivilizationHandle C) { return C.IsSet() && World.GetEntities().FindCivilization(C) != nullptr; }
 
-	/** 散列出 [0, 1) 的数（不动随机流） */
-	float PactHash(int32 A, int32 B)
-	{
-		const uint32 H = HashCombine(::GetTypeHash(A * 2654435761u), ::GetTypeHash(B + 0x632BE5ABu));
-		return (H % 1000000u) / 1000000.0f;
-	}
-
 	FCommandResult PactOk()
 	{
 		FCommandResult R;

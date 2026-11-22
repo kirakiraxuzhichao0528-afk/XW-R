@@ -51,7 +51,6 @@ namespace XWItems
 	XWCORE_API const TArray<FItemDef>& GetAllDefs();
 
 	XWCORE_API void GetDefsByCategory(FName Category, TArray<FName>& Out);
-	XWCORE_API void GetDefsByTag(FName Tag, TArray<FName>& Out);
 
 	/** ⭐ 内容表里的类别名（⏳ 现在只有两个） */
 	XWCORE_API FName GetAppeasementCategory();
@@ -61,7 +60,7 @@ namespace XWItems
 
 	/**
 	 * 内容登记（解耦 J4）：别的系统的道具种类在自己的 cpp 里用 `FXWItemKindRegistrar` 登记，道具不回头调它们。
-	 * 建表时按 Order 从小到大接上，同号按登记顺序。Order 就是内容表的顺序（`GetDefsByTag` 跨类别遍历会用到），别随便改。
+	 * 建表时按 Order 从小到大接上，同号按登记顺序。Order 就是内容表的顺序，别随便改。
 	 * 现有：0 通用安抚物 · 1 安抚物种类（安抚物） · 2 装备（装备） · 3 特质 · 4 藏宝图 · 5 图纸抄本（术式研究，L9c T1）
 	 */
 	using FItemDefsAppender = void (*)(TArray<FItemDef>& Out);
@@ -141,13 +140,6 @@ namespace XWItems
 
 	/** ⭐ 这件东西是特质吗（⚠️ 看 def 的类别，不看结构类型） */
 	XWCORE_API bool IsTrait(const FXWWorld& World, FItemHandle Item);
-
-	/** ⭐ 他**容纳**着的特质（⚠️ 背包已删，"揣着"这一路没有了） */
-	XWCORE_API void GetTraitsOf(const FXWWorld& World, FPersonHandle Who,
-		TArray<FItemHandle>& Out);
-
-	/** ⭐ 世上**可抢**的特质 —— ⚠️ 没人容纳、没人拿着、也不在任何城里 */
-	XWCORE_API void GetLooseTraits(const FXWWorld& World, TArray<FItemHandle>& Out);
 
 
 

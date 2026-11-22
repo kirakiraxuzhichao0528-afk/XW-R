@@ -13,39 +13,7 @@
 #include "World/EffectExecutor.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetBattleEventName(EBattleEvent Event)
-{
-	switch (Event)
-	{
-	case EBattleEvent::Setup:                return XWText::Ptr(TEXT("Enum.EBattleEvent.Setup"));
-	case EBattleEvent::PrepareRound:         return XWText::Ptr(TEXT("Enum.EBattleEvent.PrepareRound"));
-	case EBattleEvent::RoundBegin:           return XWText::Ptr(TEXT("Enum.EBattleEvent.RoundBegin"));
-	case EBattleEvent::ActorTurnBegin:       return XWText::Ptr(TEXT("Enum.EBattleEvent.ActorTurnBegin"));
-	case EBattleEvent::ActiveSkillRolled:    return XWText::Ptr(TEXT("Enum.EBattleEvent.ActiveSkillRolled"));
-	case EBattleEvent::AttackDeclared:       return XWText::Ptr(TEXT("Enum.EBattleEvent.AttackDeclared"));
-	case EBattleEvent::TargetSelected:       return XWText::Ptr(TEXT("Enum.EBattleEvent.TargetSelected"));
-	case EBattleEvent::BeforeDamage:         return XWText::Ptr(TEXT("Enum.EBattleEvent.BeforeDamage"));
-	case EBattleEvent::DamageApplied:        return XWText::Ptr(TEXT("Enum.EBattleEvent.DamageApplied"));
-	case EBattleEvent::AfterDamage:          return XWText::Ptr(TEXT("Enum.EBattleEvent.AfterDamage"));
-	case EBattleEvent::BasicAttackCompleted: return XWText::Ptr(TEXT("Enum.EBattleEvent.BasicAttackCompleted"));
-	case EBattleEvent::UnitBecameWounded:    return XWText::Ptr(TEXT("Enum.EBattleEvent.UnitBecameWounded"));
-	case EBattleEvent::StatusConsumed:       return XWText::Ptr(TEXT("Enum.EBattleEvent.StatusConsumed"));
-	case EBattleEvent::PursuitAttempted:     return XWText::Ptr(TEXT("Enum.EBattleEvent.PursuitAttempted"));
-	case EBattleEvent::ActorTurnEnd:         return XWText::Ptr(TEXT("Enum.EBattleEvent.ActorTurnEnd"));
-	case EBattleEvent::RoundEnd:             return XWText::Ptr(TEXT("Enum.EBattleEvent.RoundEnd"));
-	case EBattleEvent::BattleEnd:            return XWText::Ptr(TEXT("Enum.EBattleEvent.BattleEnd"));
-	case EBattleEvent::ActiveSkillFired:     return XWText::Ptr(TEXT("Enum.EBattleEvent.ActiveSkillFired"));
-	case EBattleEvent::PursuitFired:         return XWText::Ptr(TEXT("Enum.EBattleEvent.PursuitFired"));
-	case EBattleEvent::BeforeDealDamage:     return XWText::Ptr(TEXT("Enum.EBattleEvent.BeforeDealDamage"));
-	case EBattleEvent::ControlAboutToApply:  return XWText::Ptr(TEXT("Enum.EBattleEvent.ControlAboutToApply"));
-	case EBattleEvent::StatusApplied:        return XWText::Ptr(TEXT("Enum.EBattleEvent.StatusApplied"));
-	case EBattleEvent::AttributeLowered:     return XWText::Ptr(TEXT("Enum.EBattleEvent.AttributeLowered"));
-	case EBattleEvent::Evaded:               return XWText::Ptr(TEXT("Enum.EBattleEvent.Evaded"));
-	default:                                return XWText::Ptr(TEXT("Enum.EBattleEvent.Default"));
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetBattleEventName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 bool IsBattleEventDispatched(EBattleEvent Event)
 {
 	switch (Event)

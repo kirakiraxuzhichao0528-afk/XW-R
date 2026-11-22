@@ -162,7 +162,6 @@ enum class EBattleEvent : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetBattleEventName(EBattleEvent Event);
 XWCORE_API const TCHAR* GetBattleEventId(EBattleEvent Event);
 /**
  * 这个事件战斗里真的派发吗。Setup、PrepareRound、AttackDeclared、TargetSelected、UnitBecameWounded、ActorTurnEnd、BattleEnd

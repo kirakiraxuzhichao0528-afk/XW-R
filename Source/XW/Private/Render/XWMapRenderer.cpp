@@ -1639,21 +1639,6 @@ namespace XWKayKit
 			*FString::Printf(TEXT("%s/Materials/MI_KayKit_%s"), Root, Suffix));
 	}
 
-	/** 高度层级：水 -1、平地 0、丘陵 1、山地 2 */
-	static int32 ElevationTier(const FTile& Tile)
-	{
-		if (Tile.IsWater())
-		{
-			return -1;
-		}
-		switch (Tile.Elevation)
-		{
-		case EElevationType::Mountains: return 2;
-		case EElevationType::Hills:     return 1;
-		default:                        return 0;
-		}
-	}
-
 	/**
 	 * 挑坡向用的方向优先级 —— 正面 → 侧面 → 背面。
 	 * ⚠️ 顺序即优先级，改这里等于改「断崖出现在哪一侧」。

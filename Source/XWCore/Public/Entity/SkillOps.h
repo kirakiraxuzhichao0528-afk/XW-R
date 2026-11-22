@@ -284,7 +284,6 @@ enum class EOpTarget : uint8
 	Num
 };
 
-XWCORE_API const TCHAR* GetOpTargetName(EOpTarget Target);
 XWCORE_API const TCHAR* GetOpTargetId(EOpTarget Target);   // 英文 Id（日语版 T-1a）
 
 
@@ -563,8 +562,6 @@ inline bool DamageFilterMatches(EDamageFilter Want, EDamageFilter Kind, EDamageF
 	return Want == Kind || (Source != EDamageFilter::Num && Want == Source);
 }
 
-/** 伤害类型的中文名（`SkillEffects.json` 的「伤害类型」栏按它认） */
-XWCORE_API const TCHAR* GetDamageFilterName(EDamageFilter Filter);
 XWCORE_API const TCHAR* GetDamageFilterId(EDamageFilter Filter);   // 英文 Id（日语版 T-1a）
 
 

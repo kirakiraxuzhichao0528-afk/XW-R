@@ -173,15 +173,6 @@ void GetDefsByCategory(FName Category, TArray<FName>& Out)
 	}
 }
 
-void GetDefsByTag(FName Tag, TArray<FName>& Out)
-{
-	Out.Reset();
-	for (const FItemDef& Def : GetAllDefs())
-	{
-		if (Def.HasTag(Tag)) { Out.Add(Def.Id); }
-	}
-}
-
 } // namespace XWItems
 
 FXWItemKindRegistrar::FXWItemKindRegistrar(int32 Order, XWItems::FItemDefsAppender Append, XWItems::FItemDescriber Describe)

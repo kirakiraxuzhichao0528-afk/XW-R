@@ -30,7 +30,4 @@ namespace XWTilePalette
 	 * 因为山脉不可通行，让它在视觉上明确区别于"只是高一点的地"。
 	 */
 	XWCORE_API FColor GetTileColor(const FTile& Tile);
-
-	/** 按迷雾状态压暗。未探索返回近黑，已探索不可见返回压暗版本。 */
-	XWCORE_API FColor ApplyFog(FColor Color, bool bExplored, bool bVisible);
 }

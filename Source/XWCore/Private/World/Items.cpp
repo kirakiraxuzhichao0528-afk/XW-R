@@ -254,30 +254,6 @@ bool IsTrait(const FXWWorld& World, FItemHandle Handle)
 	return Def && Def->Category == GetTraitCategory();
 }
 
-void GetTraitsOf(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
-{
-	Out.Reset();
-	World.Items.ForEach(
-		[&](FItemHandle Handle, const FItemInstance& Item)
-		{
-			// ⚠️ 2026-09-22：背包删了，⭐ 「揣着」这一路没有了 —— 只剩容纳
-			const bool bOnHim =
-				(Item.Where.Place == EItemPlace::Contained && Item.Where.Person == Who);
-
-			if (bOnHim && IsTrait(World, Handle)) { Out.Add(Handle); }
-		});
-}
-
-void GetLooseTraits(const FXWWorld& World, TArray<FItemHandle>& Out)
-{
-	Out.Reset();
-	World.Items.ForEach(
-		[&](FItemHandle Handle, const FItemInstance& Item)
-		{
-			if (Item.Where.IsUnowned() && IsTrait(World, Handle)) { Out.Add(Handle); }
-		});
-}
-
 // ---------------------------------------------------------------------------
 // ⭐ 容量 —— ⚠️ 「人的携带上限」和「城的宫殿格子」统一成一个问题
 // ---------------------------------------------------------------------------

@@ -3,25 +3,7 @@
 #include "Entity/SkillOps.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetDamageFilterName(EDamageFilter Filter)
-{
-	switch (Filter)
-	{
-	case EDamageFilter::All:            return XWText::Ptr(TEXT("Enum.EDamageFilter.All"));
-	case EDamageFilter::BasicAttack:    return XWText::Ptr(TEXT("Enum.EDamageFilter.BasicAttack"));
-	case EDamageFilter::ActiveSkill:    return XWText::Ptr(TEXT("Enum.EDamageFilter.ActiveSkill"));
-	case EDamageFilter::PursuitSkill:   return XWText::Ptr(TEXT("Enum.EDamageFilter.PursuitSkill"));
-	case EDamageFilter::Physical:       return XWText::Ptr(TEXT("Enum.EDamageFilter.Physical"));
-	case EDamageFilter::Strategy:       return XWText::Ptr(TEXT("Enum.EDamageFilter.Strategy"));
-	case EDamageFilter::DamageOverTime: return XWText::Ptr(TEXT("Enum.EDamageFilter.DamageOverTime"));
-	case EDamageFilter::Counter:        return XWText::Ptr(TEXT("Enum.EDamageFilter.Counter"));
-	case EDamageFilter::Bleed:          return XWText::Ptr(TEXT("Enum.EDamageFilter.Bleed"));
-	case EDamageFilter::Burn:           return XWText::Ptr(TEXT("Enum.EDamageFilter.Burn"));
-	default:                            return XWText::Ptr(TEXT("Enum.EDamageFilter.Default"));
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetDamageFilterName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetDamageFilterId(EDamageFilter Value)
 {
 	switch (Value)
@@ -114,37 +96,7 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	}
 }
 
-const TCHAR* GetOpTargetName(EOpTarget Target)
-{
-	switch (Target)
-	{
-	case EOpTarget::Self:             return XWText::Ptr(TEXT("Enum.EOpTarget.Self"));
-	case EOpTarget::AllySingle:       return XWText::Ptr(TEXT("Enum.EOpTarget.AllySingle"));
-	case EOpTarget::AllyGroup:        return XWText::Ptr(TEXT("Enum.EOpTarget.AllyGroup"));
-	case EOpTarget::EnemySingle:      return XWText::Ptr(TEXT("Enum.EOpTarget.EnemySingle"));
-	case EOpTarget::EnemyGroup:       return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyGroup"));
-	case EOpTarget::AttackTarget:     return XWText::Ptr(TEXT("Enum.EOpTarget.AttackTarget"));
-	case EOpTarget::Adjacent:         return XWText::Ptr(TEXT("Enum.EOpTarget.Adjacent"));
-	case EOpTarget::HighestAttribute: return XWText::Ptr(TEXT("Enum.EOpTarget.HighestAttribute"));
-	case EOpTarget::LowestTroops:     return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroops"));
-	case EOpTarget::TriggerSource:    return XWText::Ptr(TEXT("Enum.EOpTarget.TriggerSource"));
-	case EOpTarget::TriggerTarget:    return XWText::Ptr(TEXT("Enum.EOpTarget.TriggerTarget"));
-	case EOpTarget::EnemyFront:       return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyFront"));
-	case EOpTarget::EnemyMiddle:      return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyMiddle"));
-	case EOpTarget::EnemyBack:        return XWText::Ptr(TEXT("Enum.EOpTarget.EnemyBack"));
-	case EOpTarget::AnyOther:         return XWText::Ptr(TEXT("Enum.EOpTarget.AnyOther"));
-	case EOpTarget::FarthestEnemy:    return XWText::Ptr(TEXT("Enum.EOpTarget.FarthestEnemy"));
-	case EOpTarget::BeyondAttackRange:return XWText::Ptr(TEXT("Enum.EOpTarget.BeyondAttackRange"));
-	case EOpTarget::HighestTroops:    return XWText::Ptr(TEXT("Enum.EOpTarget.HighestTroops"));
-	case EOpTarget::LowestTroopsRatio:return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroopsRatio"));
-	case EOpTarget::NearestEnemy:     return XWText::Ptr(TEXT("Enum.EOpTarget.NearestEnemy"));
-	case EOpTarget::AllyHighestAttribute: return XWText::Ptr(TEXT("Enum.EOpTarget.AllyHighestAttribute"));
-	case EOpTarget::LowestAttribute:  return XWText::Ptr(TEXT("Enum.EOpTarget.LowestAttribute"));
-	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetOpTargetName */
+/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetOpTargetId(EOpTarget Value)
 {
 	switch (Value)

@@ -56,28 +56,4 @@ FColor GetTileColor(const FTile& Tile)
 	return Color;
 }
 
-FColor ApplyFog(FColor Color, bool bExplored, bool bVisible)
-{
-	if (!bExplored)
-	{
-		return FColor(10, 10, 14, 255);   // 从未看见：近黑
-	}
-
-	if (bVisible)
-	{
-		return Color;
-	}
-
-	// 已探索但此刻看不见：压暗并去饱和，表达"这是记忆，不是当下"
-	const uint8 Gray = static_cast<uint8>(
-		(Color.R * 0.30f + Color.G * 0.59f + Color.B * 0.11f));
-
-	auto Blend = [Gray](uint8 Channel)
-	{
-		return static_cast<uint8>((Channel * 0.45f + Gray * 0.25f));
-	};
-
-	return FColor(Blend(Color.R), Blend(Color.G), Blend(Color.B), 255);
-}
-
 } // namespace XWTilePalette

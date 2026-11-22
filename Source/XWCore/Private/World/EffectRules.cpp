@@ -16,14 +16,6 @@ namespace
 		return S;
 	}
 
-	FEffectSelector OfCategory(EEffectCategory C)
-	{
-		FEffectSelector S;
-		S.bAnyCategory = false;
-		S.Category = C;
-		return S;
-	}
-
 	bool Matches(const FEffectSelector& Sel, const FEffectInstance& E,
 		const FEffectInstance& Other)
 	{
