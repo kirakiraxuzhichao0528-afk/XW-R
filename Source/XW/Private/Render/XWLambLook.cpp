@@ -21,6 +21,7 @@
 #include "Game/XWDemoGameMode.h"
 #include "Render/XWMapRenderer.h"
 #include "Game/XWGameLog.h"
+#include "World/XWWorld.h"
 
 namespace
 {
@@ -51,6 +52,9 @@ namespace
 
 	// three.js 的方向（Y 朝上）→ UE（Z 朝上）：同模型导入的 (x, y, z) → (x, z, y)
 	FVector FromThree(float X, float Y, float Z) { return FVector(X, Z, Y); }
+
+	/** 钟点对 24 取模（负的也回到 0 ~ 24） */
+	float Wrap24(float H) { return H - 24.0f * FMath::FloorToFloat(H / 24.0f); }
 }
 
 namespace XWFisheye
@@ -108,7 +112,8 @@ void UXWLambLookComponent::BeginPlay()
 	Super::BeginPlay();
 	// 只在游戏地图里开（角色生成那张关卡也会生成渲染器画水面，那里照旧用演示关卡）
 	if (!bLambLook || !UXWLambLookComponent::WantedIn(GetWorld())) { SetComponentTickEnabled(false); return; }
-	Hour = FMath::Fmod(StartHour, 24.0f);
+	Clock = StartHour;
+	Hour = Wrap24(Clock);
 	Build();
 	Apply(true);
 }
@@ -121,8 +126,19 @@ void UXWLambLookComponent::EndPlay(const EEndPlayReason::Type Reason)
 
 void UXWLambLookComponent::SetHour(float InHour)
 {
-	Hour = FMath::Fmod(FMath::Max(0.0f, InHour), 24.0f);
+	const float Delta = Wrap24(InHour) - Hour;   // 记成偏移：之后照旧跟着年走
+	Offset += Delta;
+	Clock += Delta;
+	Hour = Wrap24(Clock);
 	Apply(true);
+	if (bBuilt) { SkyLight->RecaptureSky(); }
+}
+
+int32 UXWLambLookComponent::CurrentTurn() const
+{
+	const AXWDemoGameMode* Mode = GetWorld() ? Cast<AXWDemoGameMode>(GetWorld()->GetAuthGameMode()) : nullptr;
+	const FXWWorld* Sim = Mode ? Mode->GetSimWorld() : nullptr;
+	return Sim ? Sim->GetCurrentTurn() : INDEX_NONE;
 }
 
 void UXWLambLookComponent::Build()
@@ -197,7 +213,7 @@ void UXWLambLookComponent::Build()
 		XWFisheye::SetStrength(FisheyeStrength);   // 点格子、标签照同一个强度换算
 	}
 	Post->RegisterComponent();
-	UE_LOG(LogXW, Log, TEXT("[XW.Lamb] Look built: sun, sky light, fog, sky dome, toon post; start %.1f h, day %.0f s"), Hour, DayLengthSeconds);
+	UE_LOG(LogXW, Log, TEXT("[XW.Lamb] Look built: sun, sky light, fog, sky dome, toon post; start %.1f h, %.1f h per year"), Hour, HoursPerYear);
 }
 
 void UXWLambLookComponent::Apply(bool bMoveSun)
@@ -260,20 +276,32 @@ void UXWLambLookComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	{
 		if (PC->PlayerCameraManager) { Dome->SetWorldLocation(PC->PlayerCameraManager->GetCameraLocation()); }
 	}
+	// 昼夜跟着游戏里的年走（第 196 问乙）：同一年里不动；换年时用 TransitionSeconds 走过去，一下子跨好几年（读档）直接跳
 	if (!bCycle) { return; }
-	Hour = FMath::Fmod(Hour + DeltaTime * 24.0f / FMath::Max(DayLengthSeconds, 10.0f), 24.0f);
-	SinceSun += DeltaTime;
-	SinceCapture += DeltaTime;
-	// 太阳与颜色分步更新（虚拟阴影每次挪太阳都要重画，别每帧挪）；天光每 10 秒重拍一次天空
-	if (SinceSun >= SunStepSeconds)
+	const int32 Turn = CurrentTurn();
+	if (Turn == INDEX_NONE) { return; }
+	const float Want = StartHour + HoursPerYear * (float)Turn + Offset;
+	if (Turn != SeenTurn)
 	{
-		SinceSun = 0.0f;
-		Apply(true);
+		const bool bJump = SeenTurn == INDEX_NONE || Turn < SeenTurn || Turn - SeenTurn > 3 || Want <= Clock;
+		SeenTurn = Turn;
+		if (bJump)
+		{
+			Clock = Want;
+			Hour = Wrap24(Clock);
+			Apply(true);
+			SkyLight->RecaptureSky();
+			return;
+		}
+		Rate = (Want - Clock) / FMath::Max(TransitionSeconds, 0.1f);
 	}
-	if (SinceCapture >= 10.0f)
+	if (Clock < Want)
 	{
-		SinceCapture = 0.0f;
-		SkyLight->RecaptureSky();
+		if (Rate <= 0.0f) { Rate = (Want - Clock) / FMath::Max(TransitionSeconds, 0.1f); }
+		Clock = FMath::Min(Want, Clock + Rate * DeltaTime);
+		Hour = Wrap24(Clock);
+		Apply(true);   // 过渡这两三秒每帧挪太阳（一年一次，阴影重画几帧没关系）
+		if (Clock >= Want) { SkyLight->RecaptureSky(); }
 	}
 }
 

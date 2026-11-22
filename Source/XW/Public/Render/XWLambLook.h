@@ -22,7 +22,7 @@ class UMaterialInstanceDynamic;
  * | --- | --- |
  * | 替代什么 | 演示关卡 `XWLook_*`（素材包的灯光、雾、后处理、天空盒）。开了它，地图里 `UXWLookSubsystem::SetLook` 不再加载演示关卡 |
  * | 自带 | 太阳（夜里是月亮，同一盏平行光换方向与颜色）、天光（拍自做天空）、高度雾、自做天空球 `M_XWLambSky`、三阶 + 墨线后处理 `M_XWToonPost`；地图上关 Lumen |
- * | 昼夜 | 做循环（用户 2026-11-01 定，不按回合抽）：关键帧同 three.js 样张（夜 · 黎明 · 白天 · 黄昏），一圈「一天几秒」；太阳每「太阳几秒挪一次」才挪一下，免得阴影每帧重画 |
+ * | 昼夜 | 跟着游戏里的年走（第 196 问乙，2026-11-22）：几点 = 开局几点 + 每年走几个钟头 × 第几年，同一年里不动（临世、召见期间也不动）；换年时用「换年过渡几秒」走过去，一下子跨好几年（读档）直接跳。关键帧同 three.js 样张（夜 · 黎明 · 白天 · 黄昏） |
  * | 材质 | `Scripts/create_xw_lamb_look.py` 生成 |
  * ============================================================================
  */
@@ -51,14 +51,15 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "昼夜循环"))
 	bool bCycle = true;
 
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "一天几秒", ClampMin = "10"))
-	float DayLengthSeconds = 600.0f;
+	/** 一年走几个钟头：3 = 8 年一个昼夜（第 196 问乙） */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "每年走几个钟头", ClampMin = "0", ClampMax = "24"))
+	float HoursPerYear = 3.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "换年过渡几秒", ClampMin = "0.1"))
+	float TransitionSeconds = 2.5f;
 
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "开局几点", ClampMin = "0", ClampMax = "24"))
 	float StartHour = 10.0f;
-
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "太阳几秒挪一次", ClampMin = "0.1"))
-	float SunStepSeconds = 2.0f;
 
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "太阳亮度倍数"))
 	float SunScale = 3.0f;
@@ -82,7 +83,7 @@ public:
 
 	/** 现在几点（0 ~ 24） */
 	float GetHour() const { return Hour; }
-	/** 跳到几点，立刻重算光照 */
+	/** 跳到几点，立刻重算光照；之后照旧跟着年走（开发命令 `XW.Lamb.Hour`，记成偏移） */
 	void SetHour(float InHour);
 	/** 世界里有没有开着的自做灯光 */
 	static bool IsActiveIn(const UWorld* World);
@@ -107,8 +108,16 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ToonMID;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> FisheyeMID;
 
+	/** 游戏里第几年（没有世界时 INDEX_NONE） */
+	int32 CurrentTurn() const;
+
 	float Hour = 10.0f;
-	float SinceSun = 0.0f;
-	float SinceCapture = 0.0f;
+	/** 不取模的钟点（往前走、不回绕），Hour 是它对 24 取模 */
+	float Clock = 10.0f;
+	/** 换年过渡这一段每秒走几个钟头 */
+	float Rate = 0.0f;
+	/** `XW.Lamb.Hour` 记下的偏移 */
+	float Offset = 0.0f;
+	int32 SeenTurn = INDEX_NONE;
 	bool bBuilt = false;
 };
