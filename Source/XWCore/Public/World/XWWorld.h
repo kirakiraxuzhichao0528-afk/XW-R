@@ -84,6 +84,7 @@
 #include "World/AgingParams.h"
 #include "World/YogStartParams.h"
 #include "Story/StoryEngine.h"
+#include "World/WorldScratch.h"
 
 class FMapGenContext;
 class FProgressTreeSet;
@@ -682,6 +683,7 @@ public:
 	FWorldGodGiving GodGiving;
 	/** 规则兜底每人最近几次的决策记录（第一版落地 L8c3，进存档，用户定；`XWAIUtility::Describe`、开发命令 `XW.AI.Why`） */
 	mutable FWorldAIRecords AIRecords;   // mutable：规则兜底在常量世界里挑完也要记（只是日志与记账，不影响结果）
+	mutable FWorldScratch Scratch;   // 各系统不进存档的缓存（`WorldScratch.h`）；读档时清空
 	/** 对话（第一版落地 L8b-5）：主角召见开的、这回合还开着的与最近关了的几场 */
 	FWorldDialogues Dialogues;
 	/** 角色档案（第一版落地 L8b-6）：每人一生的大事，只给大模型看 */

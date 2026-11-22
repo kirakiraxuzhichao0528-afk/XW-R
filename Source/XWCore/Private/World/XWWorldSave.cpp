@@ -71,6 +71,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 			Ar.SetError();
 			return false;
 		}
+		Scratch = FWorldScratch();   // 缓存不进存档，读档后从空的重建
 	}
 
 	// 调试用：记下每一段在字节流里的起点，存档不一致时能定位到是哪一段
