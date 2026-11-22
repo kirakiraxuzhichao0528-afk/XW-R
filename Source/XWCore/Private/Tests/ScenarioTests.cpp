@@ -3597,7 +3597,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Evade"))
 		{
-			// 直接挂规避（旧 H-151）：{"Do":"Evade","Who":"敌","Uses":1}
+			// 直接挂规避：{"Do":"Evade","Who":"敌","Uses":1}
 			FEffectInstance E;
 			E.Source = E.Owner = Run.Get(Who);
 			E.Category = EEffectCategory::Marker;
@@ -4032,7 +4032,7 @@ namespace XWScenario
 			{
 				Run.Fail(Index, FString::Printf(TEXT("cover expected '%s', got '%s'"), *Text, *Run.NameOf(Run.LastAct.CoveredBy)));
 			}
-			double AttackDamage = 0.0;   // 普攻实际落下的伤害（被规避 = 0；旧 H-151）
+			double AttackDamage = 0.0;   // 普攻实际落下的伤害（被规避 = 0）
 			if (S.TryGetNumberField(TEXT("Damage"), AttackDamage) && !FMath::IsNearlyEqual(Run.LastAct.Attack.Damage, (float)AttackDamage, 0.01f))
 			{
 				Run.Fail(Index, FString::Printf(TEXT("basic attack damage expected %.2f, got %.2f"), AttackDamage, Run.LastAct.Attack.Damage));
@@ -4602,7 +4602,7 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("LossVsPreview"))
 		{
-			// Target 比 Mark 时少掉的神性 = Who 打 Target 这几下的预览之和（旧 H-151 九征不休）：Hits [[伤害率, 是否策略], …]
+			// Target 比 Mark 时少掉的神性 = Who 打 Target 这几下的预览之和（九征不休）：Hits [[伤害率, 是否策略], …]
 			const FPersonHandle T2 = Run.Get(S.GetStringField(TEXT("Target")));
 			const FPerson* TP = Run.World.GetEntities().FindPerson(T2);
 			const float* Marked = Run.Marks.Find(S.GetStringField(TEXT("Target")));

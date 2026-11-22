@@ -677,7 +677,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		Distance(World, ActorHandle, Victim), Dealt > 0.0f || Damage <= 0.0f ? *FString::Printf(TEXT("%.1f damage"), Dealt) : TEXT("evaded"),
 		Report.CoveredBy.IsSet() ? TEXT(" (blocked by cover)") : TEXT(""), bDowned ? TEXT(", downed") : TEXT(""));
 	Report.Attack.Target = Victim;
-	Report.Attack.Damage = Dealt;   // 战报记实际落下的（被规避 = 0；旧 H-151）
+	Report.Attack.Damage = Dealt;   // 战报记实际落下的（被规避 = 0）
 	Report.Attack.bDowned = bDowned;
 
 	// 普攻完成：派发触发器（横扫：打攻击目标周围的敌人）
@@ -712,7 +712,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		{
 			const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
 			const float CounterHit = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
-			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, CounterHit, false, EDamageFilter::Counter, false, &Report.CounterDamage);   // 被规避记 0（旧 H-151）
+			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, CounterHit, false, EDamageFilter::Counter, false, &Report.CounterDamage);   // 被规避记 0
 			UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s counters %s: %.1f damage%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT(", downed") : TEXT(""));
 		}
 	}

@@ -43,8 +43,8 @@ namespace
 			break;
 		}
 
-		// ⏳ `SourceSkillType` / `Direction` / `Filter` 现在没法比 ——
-		//    ⚠️ `FEffectInstance` 上还没有这三个字段（🔗 旧 H-65）。
+		// ⏳ 选择器的 `SourceSkillType` / `Direction` / `Filter` 三项不参与比较 ——
+		//    ⚠️ `FEffectInstance` 上没有前两个字段，`Filter` 有了但这里没接。
 		//    ⭐ 写在这儿而不是悄悄跳过：**选择器有三项是哑的**。
 
 		return true;

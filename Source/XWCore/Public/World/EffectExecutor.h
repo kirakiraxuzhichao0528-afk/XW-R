@@ -25,19 +25,12 @@ struct FCombatParams;
  * ⑤ **执行器**   ⭐⭐ **本文件**
  * ```
  *
- * 【⚠️⚠️ 先说清楚它**现在跑不起来**的两条外因】
- *
- *   🔗 **旧 H-53** AI 整个删除 → ⭐ **没有任何东西会发起战斗**
- *   🔗 **旧 H-49** 征兵链断   → ⭐ 神性 = 兵力，而**没人拿得到神性**
- *
- *   ⚠️ 所以执行器写完也**看不到实机效果** —— ⭐ 但演算器自己的测试跑得到。
- *
  * 【⭐ 分四步做，本轮是前三步】
  *
  * ```
  * 目标解析  13 种 EOpTarget          ⭐ 本轮
  * 条件判定  10 种 EOpCondition       ⭐ 本轮
- * 数值解析  5 种来源 + 旧 H-61 缩放      ⭐ 本轮
+ * 数值解析  5 种来源 + 属性缩放        ⭐ 本轮
  * 动词执行  16 个                     ⚠️ 本轮**只接得动世界支持的那些**
  * ```
  *
@@ -209,8 +202,7 @@ namespace XWEffectExec
 	/**
 	 * ⭐⭐ 算出这条 op 的实际数值。
 	 *
-	 * ⭐ 五种来源 + ⭐⭐ **旧 H-61 的属性缩放** —— ⚠️ 这是 `GetAttributeScale()`
-	 *    第一次真的被调用（R20 落的时候它零调用方）。
+	 * ⭐ 五种来源 + ⭐⭐ **属性缩放**（`GetAttributeScale()`）。
 	 */
 	XWCORE_API float ResolveMagnitude(const FEffectOp& Op, const FEffectContext& Ctx,
 		FPersonHandle Target, EScalingAttribute Scaling);

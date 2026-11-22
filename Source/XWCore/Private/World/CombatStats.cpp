@@ -11,10 +11,8 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 
 	// --- ⭐⭐ 攻 / 防 / 速 **读四维** ---
 	//
-	//   ⚠️⚠️ **过渡态**：途径加值还没接（🔗 阶段 7 / 旧 H-35），
-	//      ⭐⭐ 所以**现在序列完全不影响攻防** ——
-	//      力量成长高的凡人比准神能打。
-	//      ⭐ 等 `FAttributes::AddBonus` 那条链接上，这条自己正过来。
+	//   ⭐ 序列靠晋升时加的四维（`Sequence.cpp`，`FAttributes::AddBonus`）拉开攻防，
+	//      这里不再按序列另加。
 	//
 	//   ⭐ 个体差异由四维自己带（出生滚成长 0.1~3.5），不再另叠一层。
 	Stats.Attack    = Person.GetEffectiveAttribute(EAttribute::Strength);   // 有效四维 = 底值 + 装备（ER-6-11c d）
@@ -30,8 +28,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//
 	//   ⭐⭐ 修法不是调 `HealthByRank`，是**认下「血上限就是神性上限」**：
 	//      映射说兵力 = 神性，那么血上限当然等于神性能装到多少。
-	//      ⭐ 于是等 旧 H-52 把兵力真的换成神性时，**量级已经对好了，
-	//         不用再标定第二次**。
+	//      ⭐ 兵力就是神性，量级天然对齐，**不用另外标定**。
 	//
 	//   ⚠️ 不再乘 `IndividualFactor` —— ⭐ 上限是**规则**，不是掷出来的属性；
 	//      个体差异由四维（成长）和实际持有的神性提供，⚠️ 不该再叠一层名字散列。
@@ -39,12 +36,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 
 	// --- ⭐⭐ 当前兵力 ---
 	//
-	//   ⭐⭐⭐ **兵力就是神性本身**（2026-09-20 R31，🔗 旧 H-52 结案）。
-	//
-	//   ⚠️ 在这之前它喂的是 `CurrentHealth`（一个临时替身）——
-	//      ⭐ 因为 旧 H-49 说没人拿得到神性，直接上神性主伤害恒为 0。
-	//   ⭐⭐ 用户 2026-09-20 定「**出生带 10 点神性**」之后那个前提没了，
-	//      ⚠️ 于是临时替身整个删掉：**现在只有一个数**。
+	//   ⭐⭐⭐ **兵力就是神性本身**（出生带 10 点神性），只有一个数。
 	Stats.Troops = FMath::Min(Person.GetHeldDivinity(), Stats.MaxHealth);
 
 	// --- ⭐ **神话形态：数据增幅 ×1.5**（M7.3，2026-09-06 用户定）---
@@ -105,7 +97,7 @@ float ComputeAttackDamage(const FCombatStats& Attacker, const FCombatStats& Defe
 	// --- ⭐⭐⭐ 「属性基础伤害」**已删除**（2026-09-20 R31）---
 	//
 	//   ⚠️⚠️ 它原本是一块**补丁**：闭式版整个是乘积、第一项就是兵力，
-	//      ⭐ 而当年 旧 H-49 说没人有兵 → 照抄的话**伤害恒为 0**，
+	//      ⭐ 而当年没人有兵 → 照抄的话**伤害恒为 0**，
 	//         所以补了一项「完全无视防御、只看攻击属性」的分量顶着。
 	//
 	//   ⭐⭐ 用户 2026-09-20：「**也不用那个基础值了**」——
@@ -150,7 +142,7 @@ float ComputeAttackDamage(const FCombatStats& Attacker, const FCombatStats& Defe
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐⭐ 「受 X 属性影响」的缩放（旧 H-61，2026-09-20）
+// ⭐⭐⭐ 「受 X 属性影响」的缩放
 // ---------------------------------------------------------------------------
 
 float GetAttributeScale(const FAttributes& Caster, EScalingAttribute Scaling,

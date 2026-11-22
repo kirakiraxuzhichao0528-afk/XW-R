@@ -27,7 +27,7 @@
  *
  * 【⚠️ 本文件**只有表**，没有执行器】
  *
- *   ⭐ 读它的是 `FBattleEffects` —— ⏳ 而那还是空的（🔗 旧 H-58）。
+ *   ⭐ 读它的是 `FBattleEffects`，执行在 `XWEffectExec`（`EffectExecutor.h`）。
  *
  * 【⭐ 建模依据】
  *

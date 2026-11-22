@@ -151,7 +151,7 @@ namespace XWModifiers
 	XWCORE_API float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base);
 	/** `Yield.*` 各项（点数）合起来（3d-3：城市产出里建筑那一份从这里读） */
 	XWCORE_API FYields GetYields(const FXWWorld& World, const FModifierTarget& Target);
-	/** 每种产出的百分比之和（效果 `YieldPct.<产出>`，Q-160）：同一目标只收一遍来源；城的产出在加法各项算完以后整体乘 (1 + 这个 / 100) */
+	/** 每种产出的百分比之和（效果 `YieldPct.<产出>`）：同一目标只收一遍来源；城的产出在加法各项算完以后整体乘 (1 + 这个 / 100) */
 	XWCORE_API FYields GetYieldPercents(const FXWWorld& World, const FModifierTarget& Target);
 	/** 每一笔从哪来：来源、数值、条件、满没满足（界面提示、开发命令用） */
 	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);

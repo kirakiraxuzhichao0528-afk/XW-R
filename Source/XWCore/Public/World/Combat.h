@@ -147,7 +147,7 @@ namespace XWCombat
 	 * ⭐⭐ 掷一下属性基础伤害的随机数（0.30~0.39 十档，阶段 4）。
 	 *
 	 * ⚠️⚠️ **走世界随机流**（`World.GetRandom(EXWRandom::Combat)`）——
-	 *    ⭐ `FMath::Rand` 会让同一局跑两遍结果不同，**且不报错**（🔗 旧 H-48）。
+	 *    ⭐ `FMath::Rand` 会让同一局跑两遍结果不同，**且不报错**。
 	 *
 	 * ⚠️ 每一下攻击掷一次 —— ⭐ 别一场仗只掷一次然后重用，
 	 *    那样普攻就**没有波动**了（而波动正是这一项的一半意义）。
@@ -269,7 +269,7 @@ namespace XWCombat
 
 	/**
 	 * 伤害落到 B 身上：双方进入战斗（进入时施加被动的开战效果），打倒记倒下回合；返回是否打倒。
-	 * OutDealt：实际落下的伤害（被规避 = 0；战报记这个，旧 H-151）
+	 * OutDealt：实际落下的伤害（被规避 = 0；战报记这个）
 	 */
 	XWCORE_API bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage,
 		bool bStrategy = false, EDamageFilter Source = EDamageFilter::BasicAttack, bool bIgnoreEvade = false, float* OutDealt = nullptr);
@@ -369,8 +369,7 @@ namespace XWCombat
 	 */
 	XWCORE_API void TickRecovery(FXWWorld& World);
 
-	// ⚠️⚠️ **没有任何东西会发起野战** —— ⭐ 演算器在野外一次都不会跑，
-	//    ⚠️ 打不打得起来完全取决于新 AI。🔗 旧 H-53。
+	// 这里不发起战斗：开战由规则 AI 与玩家指令决定。
 
 	/** ⭐⭐ 这一回合的战斗总结算 —— 顺序：自愈 → 怪物休整 → 神迹回血 → 交战中伤兵池衰减 → 倒下满回合数的死去 */
 	XWCORE_API void TickCombat(FXWWorld& World);

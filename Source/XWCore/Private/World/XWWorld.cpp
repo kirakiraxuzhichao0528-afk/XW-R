@@ -572,7 +572,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//       比值一上线，除以 0 → **每位神开局直接就是古神**，
 		//       而且**不会报任何错**。
 		//
-		// ⭐⭐⭐ **2026-09-20 起逐神取值**（🔗 旧 H-54）——
+		// ⭐⭐⭐ **逐神取值** ——
 		//    ⚠️⚠️ 原先八位神共用一个 `InitialGodDivinity = 1000`，
 		//    ⭐ 而准神的持有上限是 **2800** ——
 		//       **神比准神还弱**，而且是静默的。
@@ -581,8 +581,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		God.Divinity = XWPantheonContent::GetGodDivinity(Pathway.Id);
 		God.BaseCap = God.Divinity;   // 出生上限（L5a-2）
 
-		// ⭐⭐ 四维（🔗 旧 H-54）—— ⚠️ 在这之前 `FGod` **根本没有这个字段**，
-		//    于是 `OuterGods` 造的替身四维全 0：**零伤害的靶子**。
+		// ⭐⭐ 四维 ——
 		//    ⭐ 八位外神**同预算、不同分配** —— 强弱在神性上，四维只管「擅长什么」。
 		God.Attributes = XWPantheonContent::GetGodAttributes(
 			Pathway.Id, GetOuterGodAttributeTier());
@@ -1713,7 +1712,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- 产出百分比（效果 `YieldPct.<产出>`：神谕反噬、怀柔、神迹……；Q-160）：加法各项算完以后，同一种产出的百分比相加、整体乘一次，最小 0；
+	// --- 产出百分比（效果 `YieldPct.<产出>`：神谕反噬、怀柔、神迹……）：加法各项算完以后，同一种产出的百分比相加、整体乘一次，最小 0；
 	//     在金币折算与民心倍率之前（产出卡「修正的先后」、效果卡「叠加」）---
 	{
 		const FYields Pct = XWModifiers::GetYieldPercents(*this, FModifierTarget::OfCity(City));
@@ -1723,7 +1722,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	// --- 金币产出 × `Revenue.GoldYieldScale`（L9c 交易第二轮：个人收入分走一部分，补回国库；在安宁度修正之前）---
 	Total.Values[(int32)EYieldType::Gold] *= XWParams::Get<FRevenueParams>().GoldYieldScale;
 
-	// --- ⭐⭐ 安宁度的产出修正（旧 H-98 步骤 2b）---
+	// --- ⭐⭐ 安宁度的产出修正 ---
 	//
 	//   ⚠️⚠️ **必须放在最后** —— ⭐ 它是个**百分比**，乘的是上面所有来源的总和。
 	//      放中间就只乘到一部分，而那种错在读数上看不出来。
@@ -1748,7 +1747,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- ⭐⭐ 忠诚度的产出惩罚（旧 H-98 步骤 5）---
+	// --- ⭐⭐ 忠诚度的产出惩罚 ---
 	//
 	if (const FCity* LoyaltyCity = Cities.Find(City))
 	{
@@ -1847,7 +1846,7 @@ void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray
 		}
 		if (!V.IsZero()) { Add(TEXT("TileBonus"), NAME_None, FString(), 0, V); }
 	}
-	// 产出百分比（Q-160）：让总数变了多少，记进 Other（百分比类合起来的那一截）
+	// 产出百分比：让总数变了多少，记进 Other（百分比类合起来的那一截）
 	{
 		const FYields Pct = XWModifiers::GetYieldPercents(World, FModifierTarget::OfCity(CityHandle));
 		FYields V;

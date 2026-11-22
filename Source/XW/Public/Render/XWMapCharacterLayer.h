@@ -43,7 +43,7 @@ class FXWWorld;
  *    「什么时候播什么」在这一层，纸娃娃只照着播（以后换 3D 模型这一层照用）；设置「快速动画」开着只留倒下与死亡。
  *    规则侧一行不改（用户定：不为动画加行为），方案 `DevDocs/5-Flow/Plans/方案草稿/角色动画.md`。
  *
- * 【⚠️ 外观从哪来】`FXWWorld::GetOrRollAppearance()`（外观旁表，旧 H-12），
+ * 【⚠️ 外观从哪来】`FXWWorld::GetOrRollAppearance()`（外观旁表），
  *    经 `XWCM2DAppearance::ApplyToCharacter()` 翻成部件下标。
  *    ⭐ 旁表是**懒滚**的，所以这一层第一次看见某个人时才会滚出他的长相，
  *    ⚠️ 而那用的是独立随机流 —— **不会**因为"看了谁一眼"改变整局走向。
