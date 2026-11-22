@@ -397,6 +397,8 @@ bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 namespace
 {
 	TMap<TPair<FCivilizationHandle, FItemHandle>, bool>*& NeedCache() { static TMap<TPair<FCivilizationHandle, FItemHandle>, bool>* Cache = nullptr; return Cache; }
+	/** 这个作用域的缓存是哪个世界的（第一次查时记下）；别的世界来问不走缓存，作用域结束清掉（代码规范 B4，CS-11-01） */
+	const FXWWorld*& NeedCacheWorld() { static const FXWWorld* World = nullptr; return World; }
 	bool IsNeededInCivUncached(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
 }
 
@@ -407,7 +409,7 @@ FNeedCacheScope::FNeedCacheScope()
 
 FNeedCacheScope::~FNeedCacheScope()
 {
-	if (bOwner) { NeedCache() = nullptr; }
+	if (bOwner) { NeedCache() = nullptr; NeedCacheWorld() = nullptr; }
 }
 
 void InvalidateNeedCache()
@@ -418,6 +420,8 @@ void InvalidateNeedCache()
 bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item)
 {
 	if (!NeedCache()) { return IsNeededInCivUncached(World, Civ, Item); }
+	if (!NeedCacheWorld()) { NeedCacheWorld() = &World; }
+	if (NeedCacheWorld() != &World) { return IsNeededInCivUncached(World, Civ, Item); }
 	const TPair<FCivilizationHandle, FItemHandle> Key(Civ, Item);
 	if (const bool* Hit = NeedCache()->Find(Key)) { return *Hit; }
 	const bool bNeeded = IsNeededInCivUncached(World, Civ, Item);

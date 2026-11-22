@@ -120,3 +120,24 @@
 | `XW/Game/XWConsoleCommands.cpp:940` | `GetKeys` 后按名字排 | 有序·已排 | 不改 |
 
 转 C5 的 11 处：`RulesDispatchTree.cpp:329`、`RulesTurn.cpp:289`（这两处动规则），`RulesPromotion.cpp:607`、`:950`，`Gaze.cpp:676`，`SimStats.cpp:448`、`:507`、`:798`、`:995`、`:1010`、`:1011`（只动长跑诊断行）。没有「改了不动结果」的有序处，本线 B5 没改代码。
+
+## 系统梳理 3（GROWTH、SOCIETY、开发命令）
+
+2026-11-23，B1 拆分后的行号。用 `RawAssets/c3draft/standby-5/code-standard/mapiter2.py` 扫全 `Source`，取归属表里 3 名下的文件，49 处；逐处看声明。遍历 `TArray<TPair>`、初始化列表、定长数组的 32 处是有序容器、1 处是整数循环（误报），不在下表；余下 16 处如下。扫描只认得出同文件里声明成 `TMap` / `TSet` 的名字和 `TPair` 循环变量，别的写法（成员集合用别的元素名遍历）可能漏。
+
+| 文件:行 | 遍历什么 | 安全/有序 | 做法 |
+| --- | --- | --- | --- |
+| `World/Bonds.cpp:1238` | `World.Network.Books`（`TMap<FNetNode, FRelationBook>`），各关系值按种类累加 `ValueSum`（浮点） | 有序：浮点累加的先后随映射顺序变（读档后会变），结果只进长跑诊断行 `Network values ... (avg %.1f)` | 不改，转 C5：要按键排序遍历 `Books` 才定序，改了诊断行的平均数末位可能变 |
+| `World/Bonds.cpp:1246` | `Tie.Labels` 计数进 `TMap<FName, int32> Labels` | 安全：整数计数；打印前 `LabelKeys.Sort` | 不改 |
+| `World/Bonds.cpp:1255` | `World.Network.Books`，整数累加 `ArchivedCount` | 安全：整数求和 | 不改 |
+| `World/Entry.cpp:52` | `City->WorkAssignments`（`TMap<FPersonHandle, int32>`）收集同耕的人 | 安全：收集后紧接着按句柄排序 | 不改 |
+| `World/Loyalty.cpp:387` | 一城的票 `Votes`（`TMap`）按国加进 `Total` | 安全：按键各加各的；城按句柄排序后遍历；挑头名的 `PickTop` 先排键 | 不改 |
+| `World/Loyalty.cpp:390` | `Total`（`TMap`）每项除以总人数 | 安全：按键各写各的 | 不改 |
+| `World/Loyalty.cpp:446` | 外国压力 `Foreign`（`TMap`）筛出 `Pulls` | 安全：筛完紧接着按国句柄排序再写关系网络 | 不改 |
+| `World/SignatureSkills.cpp:129` | 读表检查：每条途径几个流派 `PerPathway`（`TMap`） | 安全：只决定读表报错的先后；映射刚建、没删过，顺序就是表的顺序 | 不改 |
+| `World/SkillEffects.cpp:94`、`:189`、`:394`、`:401` | 效果表 JSON 对象的字段（`FJsonObject::Values`） | 安全：刚读出来的对象、没删过，顺序就是文件顺序；`:394` 建表的先后因此也跟文件走 | 不改 |
+| `Progress/UnlockTexts.cpp:47` | 换语言时刷新 `UnlockTexts()`（`TMap`）每条的名字 | 安全：按键各写各的 | 不改 |
+| `Game/XWDevCommandsCity.cpp:147` | 已建神迹 `GetConstructedWonders()`（`TMap<int32, FName>`），打印本城的 | 安全：只决定开发命令输出的先后，不进规则、不进长跑日志 | 不改 |
+| `Game/XWDevCommandsUI.cpp:445` | 地图上各区域计数 `Counts`（`TMap<FString, int32>`）打印 | 安全：同上，只是开发命令输出 | 不改 |
+| `Game/XWDevCommandsUI.cpp:723` | 奏章代办 `World.Memorials.Delegates`（`TMap`）打印 | 安全：同上 | 不改 |
+| `World/Network.cpp:465`、`:542`、`:686`，`World/Romance.cpp:388`，`World/Tastes.cpp:133`、`:464`，`World/Bonds.cpp:1259`、`:1265`，`World/Loyalty.cpp:346`，`Game/XWDevCommandsCity.cpp:98` | `GetKeys` 取键再遍历（关系账、追求者、口味、物资、诊断与开发命令） | 有序，已排：取键后紧接着排序 | 不改 |
