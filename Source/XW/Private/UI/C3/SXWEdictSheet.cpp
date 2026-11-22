@@ -55,15 +55,15 @@ namespace XWC3EdictImpl
 	int32& GateCursor() { static int32 V = 0; return V; }   // 第一步键盘选门的光标（巡检 F3：看得出选的是哪一门）
 	FName& HoverEdict() { static FName V; return V; }   // 第二步悬停的那张种类卡（巡检第二轮：看不出选中哪张）
 	int32& CandPick() { static int32 V = INDEX_NONE; return V; }   // 开拓类挑的是候选清单第几条（两个入口梳理 T7）
-	bool& Secret() { static bool V = false; return V; }
+	bool& Secret() { static bool bValue = false; return bValue; }
 	EReason& Why() { static EReason V = EReason::Self; return V; }
 	int32& Thread() { static int32 V = INDEX_NONE; return V; }
 	FString& Err() { static FString V; return V; }
-	bool& Accept() { static bool V = true; return V; }        // 承办人开的条件：答应（6-3 甲，默认答应）
-	bool& AnswerOnly() { static bool V = false; return V; }   // 第 110 问甲：只答记着的条件（不重下、不重判）
-	bool& More() { static bool V = false; return V; }         // 第三屏「更多条件」展开
-	bool& Overlay() { static bool V = false; return V; }      // 卡片层开着
-	bool& SecretPage() { static bool V = false; return V; }   // 密令段的页在
+	bool& Accept() { static bool bValue = true; return bValue; }        // 承办人开的条件：答应（6-3 甲，默认答应）
+	bool& AnswerOnly() { static bool bValue = false; return bValue; }   // 第 110 问甲：只答记着的条件（不重下、不重判）
+	bool& More() { static bool bValue = false; return bValue; }         // 第三屏「更多条件」展开
+	bool& Overlay() { static bool bValue = false; return bValue; }      // 卡片层开着
+	bool& SecretPage() { static bool bValue = false; return bValue; }   // 密令段的页在
 	const FName GodWar(TEXT("GodWar"));
 	const FName ShubExpedition(TEXT("ShubExpedition"));
 
@@ -555,7 +555,7 @@ namespace XWC3EdictImpl
 		{
 			V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Landing"), TEXT("City"), CityName(E.City), TEXT("Amount"), XWText::Int(FMath::RoundToInt(E.Amount)), TEXT("A"), XWText::Int(FMath::RoundToInt(E.GoldBefore)), TEXT("B"), XWText::Int(FMath::RoundToInt(E.GoldAfter))), Sans(ESize::M), Col)];
 		}
-		V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Approx")), Sans(ESize::XS), DimCol)];
+		V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Approx")), Sans(ESize::ExtraSmall), DimCol)];
 		return V;
 	}
 
@@ -774,12 +774,12 @@ namespace XWC3EdictImpl
 									+ SOverlay::Slot().Padding(G.Pad)[SNew(SImage).Image(Image(G.Icon)).ColorAndOpacity(FSlateColor(Secret() ? Silver() : Cream))]
 								]
 							]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::XL, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::ExtraLarge, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Kinds"), TEXT("N"), XWText::Int(Kinds.Num())), Sans(ESize::S), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
-							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
+							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
+							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
 						]
 						]
 						]
@@ -807,7 +807,7 @@ namespace XWC3EdictImpl
 				EdictsOfKind(K->Id, Es);
 				const bool bKindOpen = KindOpen(*K);
 				TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(KindName(K->Id), Kai(ESize::XL, true), Secret() ? Silver() : Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(KindName(K->Id), Kai(ESize::ExtraLarge, true), Secret() ? Silver() : Gold)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Count"), TEXT("N"), XWText::Int(Es.Num())), Sans(ESize::S), Dim)];
 				if (!bKindOpen && !K->Unlock.IsNone()) { Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)), Sans(ESize::S), Bad)]; }
 				V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 6.f)[Head];
@@ -841,7 +841,7 @@ namespace XWC3EdictImpl
 								[
 									SNew(SVerticalBox)
 									+ SVerticalBox::Slot().AutoHeight()[Label(EdictName(*E), Kai(ESize::L, true), bOn ? Cream : OffText)]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), bOn ? Dim : Bad, true, 186.f)]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(Sub, Sans(ESize::ExtraSmall), bOn ? Dim : Bad, true, 186.f)]
 								]
 							]
 						]
@@ -915,7 +915,7 @@ namespace XWC3EdictImpl
 							[
 								SNew(SVerticalBox)
 								+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(X.Why), Kai(ESize::L, true), bPicked ? GoldLight : Cream, true, 520.f)]
-								+ SVerticalBox::Slot().AutoHeight()[Label(I == 0 ? FText::Format(FText::FromString(TEXT("{0} · {1}")), Team, XWText::Get(TEXT("UI.Edict.Recommended"))) : Team, Sans(ESize::XS), Dim)]
+								+ SVerticalBox::Slot().AutoHeight()[Label(I == 0 ? FText::Format(FText::FromString(TEXT("{0} · {1}")), Team, XWText::Get(TEXT("UI.Edict.Recommended"))) : Team, Sans(ESize::ExtraSmall), Dim)]
 							]
 						]
 					];
@@ -923,7 +923,7 @@ namespace XWC3EdictImpl
 				Cols->AddSlot().FillWidth(0.42f).Padding(0.f, 0.f, 24.f, 0.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldCandidate")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldCandidate")), Kai(ESize::ExtraLarge, true), Gold)]
 					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
 				];
 			}
@@ -946,7 +946,7 @@ namespace XWC3EdictImpl
 							[
 								SNew(SHorizontalBox)
 								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bPicked ? GoldLight : Cream)]
-								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::XS), Dim)]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::ExtraSmall), Dim)]
 							]
 						]
 					];
@@ -954,7 +954,7 @@ namespace XWC3EdictImpl
 				Cols->AddSlot().FillWidth(0.42f).Padding(0.f, 0.f, 24.f, 0.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), Kai(ESize::ExtraLarge, true), Gold)]
 					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
 				];
 			}
@@ -970,9 +970,9 @@ namespace XWC3EdictImpl
 					const bool bPicked = E.Person == Draft().Actor;
 					const FObedienceVerdict Vd = Judge(E.Person);
 					TSharedRef<SHorizontalBox> Tags = SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth()[Label(OfficeName(E.Person), Sans(ESize::XS), Dim)]
-						+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(E.Busy > 0 ? XWTheme::Fmt(TEXT("UI.Edict.Busy"), TEXT("N"), XWText::Int(E.Busy)) : XWText::Get(TEXT("UI.Edict.NotBusy")), Sans(ESize::XS), E.Busy > 0 ? Bad : Good)];
-					if (I == 0) { Tags->AddSlot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Recommended")), Sans(ESize::XS, true), Gold)]; }
+						+ SHorizontalBox::Slot().AutoWidth()[Label(OfficeName(E.Person), Sans(ESize::ExtraSmall), Dim)]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(E.Busy > 0 ? XWTheme::Fmt(TEXT("UI.Edict.Busy"), TEXT("N"), XWText::Int(E.Busy)) : XWText::Get(TEXT("UI.Edict.NotBusy")), Sans(ESize::ExtraSmall), E.Busy > 0 ? Bad : Good)];
+					if (I == 0) { Tags->AddSlot().AutoWidth().Padding(10.f, 0.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Recommended")), Sans(ESize::ExtraSmall, true), Gold)]; }
 					L->AddSlot().AutoHeight().Padding(0.f, 2.f)
 					[
 						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([P = E.Person]() { Draft().Actor = P; Accept() = true; Err().Reset(); Refresh(); return FReply::Handled(); })
@@ -1004,7 +1004,7 @@ namespace XWC3EdictImpl
 				Cols->AddSlot().FillWidth(0.58f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldActor")), Kai(ESize::XL, true), Gold)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Edict.FieldActor")), Kai(ESize::ExtraLarge, true), Gold)]
 					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
 				];
 			}
@@ -1069,7 +1069,7 @@ namespace XWC3EdictImpl
 			if (!W || !D) { return SNullWidget::NullWidget; }
 			auto Back = [](int32 To) { return FSimpleDelegate::CreateLambda([To]() { Step() = To; Refresh(); }); };
 			TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
-			Left->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), Kai(ESize::H3, true), InkCol())];
+			Left->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), Kai(ESize::Heading3, true), InkCol())];
 			Left->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Sub"), TEXT("N"), XWText::Int(W->Court.CourtNo)), Sans(ESize::S), InkDim())];
 			Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldGate")), ValueText(FText::Format(FText::FromString(TEXT("{0} · {1} · {2}")), GateName(Gate()), KindName(D->Kind), EdictName(*D))), XWText::Get(TEXT("UI.Edict.Change")), Back(2))];
 			const bool bTeam = XWC3GodWar::IsTeamEdict(D->Id);

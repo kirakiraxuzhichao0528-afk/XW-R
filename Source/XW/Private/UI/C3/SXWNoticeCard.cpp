@@ -23,7 +23,7 @@ namespace XWC3NoticeImpl
 	using namespace XWTheme;
 	using namespace XWC3;
 
-	bool& Open() { static bool V = false; return V; }
+	bool& Open() { static bool bValue = false; return bValue; }
 	FSimpleDelegate& OnClose() { static FSimpleDelegate V; return V; }
 
 	void Dismiss()
@@ -69,7 +69,7 @@ namespace XWC3NoticeImpl
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 18.f, 0.f, 0.f)
 							[
 								SNew(SHorizontalBox)
-								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Count, Sans(ESize::XS), Dim)]
+								+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Count, Sans(ESize::ExtraSmall), Dim)]
 								+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(XWText::Get(TEXT("UI.Notice.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&Dismiss))]
 							]
 						]

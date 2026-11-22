@@ -261,7 +261,7 @@ namespace XWC3ChronImpl
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(bOpen ? RedTab : (bYear ? Ink2 : Panel2))).Padding(FMargin(bYear ? 24.f : 12.f, 8.f, 12.f, 8.f))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(FText::FromString(bOpen ? TEXT("▼") : TEXT("▶")), Sans(ESize::XS), Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(FText::FromString(bOpen ? TEXT("▼") : TEXT("▶")), Sans(ESize::ExtraSmall), Gold)]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Left]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Right]
 				]
@@ -377,7 +377,7 @@ namespace XWC3ChronImpl
 				+ SOverlay::Slot().Padding(FMargin(14.f, 0.f, 12.f, 0.f))
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(FText::FromString(TEXT("\u25BC")), Sans(ESize::XS), Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(FText::FromString(TEXT("\u25BC")), Sans(ESize::ExtraSmall), Gold)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Chronicle.Filter")), HF, Cream)]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(Current, Sans(ESize::S), Dim)]
 				]

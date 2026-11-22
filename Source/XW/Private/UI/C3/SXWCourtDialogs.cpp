@@ -255,10 +255,10 @@ namespace XWC3CourtDialogs
 		{
 			return SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Icon]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[Label(Value, Kai(ESize::H3, true), VC)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)[Label(Value, Kai(ESize::Heading3, true), VC)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 0.f)[Label(Name, Sans(ESize::S), Dim)];
 		};
-		FSlateFontInfo TitleF = Kai(ESize::H1, true);
+		FSlateFontInfo TitleF = Kai(ESize::Heading1, true);
 		TitleF.Size = 40.f;
 		TitleF.LetterSpacing = 250;
 		auto Enter = []()
@@ -345,8 +345,8 @@ namespace XWC3CourtDialogs
 							+ SHorizontalBox::Slot().FillWidth(0.42f).VAlign(VAlign_Center)
 							[
 								SNew(SVerticalBox)
-								+ SVerticalBox::Slot().AutoHeight()[Label(XWC3Court::ShortName(C), Kai(ESize::XL, true), Cream)]
-								+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWC3Court::WhoAsks(C), Sans(ESize::XS), Dim)]
+								+ SVerticalBox::Slot().AutoHeight()[Label(XWC3Court::ShortName(C), Kai(ESize::ExtraLarge, true), Cream)]
+								+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWC3Court::WhoAsks(C), Sans(ESize::ExtraSmall), Dim)]
 							]
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 18.f, 0.f)[Label(FText::FromString(TEXT("\u2192")), Sans(ESize::B), Dim)]
 							+ SHorizontalBox::Slot().FillWidth(0.58f).VAlign(VAlign_Center)[Label(Result, Sans(ESize::B), bBad ? Bad : Gold, true)]
@@ -369,7 +369,7 @@ namespace XWC3CourtDialogs
 		}
 		if (bStarEmpty) { Notes->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(XWText::Get(TEXT("UI.Court.StarRule")), Sans(ESize::M), XWTheme::Text)]; }
 
-		FSlateFontInfo TitleF = Kai(ESize::H2, true);
+		FSlateFontInfo TitleF = Kai(ESize::Heading2, true);
 		TitleF.Size = 34.f;
 		TitleF.LetterSpacing = 300;
 		auto Cancel = []() { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Modal); } };
@@ -427,7 +427,7 @@ namespace XWC3CourtDialogs
 		// 读数格（样张 09 .chip）：名字是正文色，数字金色粗体（巡检 F5：原来整句白色正体）
 		auto Read = [](const FString& Icon, const FText& Name, const FText& Value, const FText& Tail, const FLinearColor& ValueC)
 		{
-			FSlateFontInfo VF = Sans(ESize::H3, true);
+			FSlateFontInfo VF = Sans(ESize::Heading3, true);
 			return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Ink).Padding(1.5f)
 			[
 				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0e, 0x0a, 0x11)).CopyWithNewOpacity(0.92f)).Padding(FMargin(10.f, 6.f, 20.f, 6.f))
@@ -440,10 +440,10 @@ namespace XWC3CourtDialogs
 				]
 			];
 		};
-		FSlateFontInfo BigF = Kai(ESize::H1, true);
+		FSlateFontInfo BigF = Kai(ESize::Heading1, true);
 		BigF.Size = 52.f;
 		BigF.LetterSpacing = 320;
-		FSlateFontInfo SubF = Kai(ESize::XL);
+		FSlateFontInfo SubF = Kai(ESize::ExtraLarge);
 		SubF.LetterSpacing = 220;
 		Host->Push(SXWLayerHost::ELayer::Card,
 			SNew(SBannerHost)

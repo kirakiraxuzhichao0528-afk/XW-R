@@ -37,7 +37,7 @@ namespace XWC3GuideImpl
 	};
 
 	TArray<FStep>& Steps() { static TArray<FStep> A; return A; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -76,7 +76,7 @@ namespace XWC3GuideImpl
 
 	// 「已经看过」记在本机设置，不进存档
 	const TCHAR* const Section = TEXT("XW.C3Guide");
-	bool Seen(FName Id) { bool b = false; GConfig->GetBool(Section, *Id.ToString(), b, GGameUserSettingsIni); return b; }
+	bool Seen(FName Id) { bool bSeen = false; GConfig->GetBool(Section, *Id.ToString(), bSeen, GGameUserSettingsIni); return bSeen; }
 	void MarkSeen(FName Id) { GConfig->SetBool(Section, *Id.ToString(), true, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
 
 	TMap<FName, TWeakPtr<SWidget>>& Marks() { static TMap<FName, TWeakPtr<SWidget>> M; return M; }
@@ -147,7 +147,7 @@ namespace XWC3GuideImpl
 				+ SHorizontalBox::Slot().FillWidth(1.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(*S.Text.ToString()), Kai(ESize::H3), Cream, true)]
+					+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(*S.Text.ToString()), Kai(ESize::Heading3), Cream, true)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Tutorial.Placeholder")), Sans(ESize::S), Dim)]
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(20.f, 0.f, 0.f, 0.f)
@@ -306,7 +306,7 @@ namespace XWC3GuideImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(*St.Text.ToString()), Sans(ESize::B, true), Cream, true)]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Tutorial.PlaceholderShort")), Sans(ESize::XS), Dim)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Tutorial.PlaceholderShort")), Sans(ESize::ExtraSmall), Dim)]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SNew(SButtonC3).Kind(EButton::Second).Width(96.f).Text(XWText::Get(TEXT("UI.Tutorial.GotIt"))).OnClicked(FSimpleDelegate::CreateLambda(Ack))]
 					]
 				]

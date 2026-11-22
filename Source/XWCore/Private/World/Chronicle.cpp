@@ -166,13 +166,13 @@ namespace
 	const TCHAR* KindFile = TEXT("ChronicleKinds.csv");
 
 	TArray<FKindInfo>& KindTable() { static TArray<FKindInfo> Table; return Table; }
-	bool& KindsLoaded() { static bool b = false; return b; }
+	bool& KindsLoaded() { static bool bValue = false; return bValue; }
 
-	bool ParseYesNo(const FXWCsvTable& T, int32 Row, int32 Col, const TCHAR* Column, bool& Out, TArray<FString>& OutErrors)
+	bool ParseYesNo(const FXWCsvTable& T, int32 Row, int32 Col, const TCHAR* Column, bool& bOut, TArray<FString>& OutErrors)
 	{
 		const FString V = T.Get(Row, Col).TrimStartAndEnd();
-		if (V == TEXT("Yes")) { Out = true; return true; }
-		if (V == TEXT("No")) { Out = false; return true; }
+		if (V == TEXT("Yes")) { bOut = true; return true; }
+		if (V == TEXT("No")) { bOut = false; return true; }
 		OutErrors.Add(T.Where(Row, Column) + TEXT(" must be Yes / No: ") + V);
 		return false;
 	}

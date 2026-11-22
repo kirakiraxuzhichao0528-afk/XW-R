@@ -31,7 +31,7 @@ namespace
 	TArray<FCaseKindDef>& Kinds() { static TArray<FCaseKindDef> A; return A; }
 	TArray<FCaseAskDef>& Asks() { static TArray<FCaseAskDef> A; return A; }
 	TArray<FCaseActionDef>& Actions() { static TArray<FCaseActionDef> A; return A; }
-	bool& ActionsLoaded() { static bool b = false; return b; }
+	bool& ActionsLoaded() { static bool bValue = false; return bValue; }
 	XWCases::FOwnerDecider& Decider() { static XWCases::FOwnerDecider D = nullptr; return D; }
 	XWCases::FCaseDrafter& DrafterFn() { static XWCases::FCaseDrafter D = nullptr; return D; }
 
@@ -57,8 +57,8 @@ namespace
 		ActionsLoaded() = true;
 	}
 	FXWDataTableRegistrar GActions(TEXT("CaseActions"), [](TArray<FString>& OutErrors) { LoadActions(OutErrors); });
-	bool& KindsLoaded() { static bool b = false; return b; }
-	bool& AsksLoaded() { static bool b = false; return b; }
+	bool& KindsLoaded() { static bool bValue = false; return bValue; }
+	bool& AsksLoaded() { static bool bValue = false; return bValue; }
 
 	void LoadKinds(TArray<FString>& OutErrors)
 	{
@@ -107,7 +107,7 @@ namespace
 
 	/** 戏码（内容审核第 2 批）：表只列有哪几条，怎么判由代码按 Id 认（同开战理由） */
 	TArray<FName>& Dramas() { static TArray<FName> A; return A; }
-	bool& DramasLoaded() { static bool b = false; return b; }
+	bool& DramasLoaded() { static bool bValue = false; return bValue; }
 	void LoadDramas(TArray<FString>& OutErrors)
 	{
 		TArray<FName> Out;

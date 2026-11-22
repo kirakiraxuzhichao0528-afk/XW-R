@@ -374,7 +374,7 @@ namespace XWC3StarsImpl
 	/** 抬头（X8，样张 25 .hd）：凹底细框，左 70 图标，右边名（Kai 24）、一行小字、一行暗色说明（Kai） */
 	TSharedRef<SWidget> HeadBox(const TSharedRef<SWidget>& Icon70, const FText& Name, const FText& Meta, const FText& Desc)
 	{
-		FSlateFontInfo TF = Kai(ESize::H3, true);
+		FSlateFontInfo TF = Kai(ESize::Heading3, true);
 		TF.LetterSpacing = 125;
 		TSharedRef<SVerticalBox> Tx = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(Name, TF, Cream)]
@@ -413,7 +413,7 @@ namespace XWC3StarsImpl
 			const FProgressTreeSet& Trees = Wd->GetTrees();
 			if (CachedSize != Size || CachedCount != Trees.GetNodeCount()) { Lay = MakeLayout(Trees, Size); CachedSize = Size; CachedCount = Trees.GetNodeCount(); }
 			auto V = [this](const FVector2f& Pt) { return Pt * Zoom + Pan; };
-			const FSlateFontInfo Small = Sans(ESize::XS), Name = Kai(ESize::S, true);
+			const FSlateFontInfo Small = Sans(ESize::ExtraSmall), Name = Kai(ESize::S, true);
 			auto DrawText = [&](int32 L0, const FVector2f& At, const FText& X, const FSlateFontInfo& F, const FLinearColor& Col)
 			{
 				FSlateDrawElement::MakeText(Out, L0, Geo.ToPaintGeometry(FVector2f(220.f, 20.f), FSlateLayoutTransform(At)), X, F, ESlateDrawEffect::None, Col);
@@ -595,7 +595,7 @@ namespace XWC3StarsImpl
 	{
 		// 每项前一个 14 的小图，画法与星图上一致（巡检 F5，样张 25 .lgd）
 		auto G = [](EGlyph Gl) -> TSharedRef<SWidget> { return SNew(SGlyph).Glyph(Gl).Size(14.f).Tint(XWTheme::Text); };
-		auto Dot = [&G](EGlyph Gl, const TCHAR* Key) { return Row({ G(Gl), Txt(XWText::Get(Key), ESize::XS, Dim) }, 5.f); };
+		auto Dot = [&G](EGlyph Gl, const TCHAR* Key) { return Row({ G(Gl), Txt(XWText::Get(Key), ESize::ExtraSmall, Dim) }, 5.f); };
 		return Row({ Row({ G(EGlyph::Trunk), TermKey(TEXT("Trunk")) }, 5.f), Row({ G(EGlyph::Leaf), TermKey(TEXT("LeafBranch")) }, 5.f), Row({ G(EGlyph::FruitBranch), TermKey(TEXT("FruitBranch")) }, 5.f),
 			Dot(EGlyph::Lit, TEXT("UI.Stars.Lit")), Dot(EGlyph::Current, TEXT("UI.Stars.Current")), Dot(EGlyph::OpenStar, TEXT("UI.Stars.Open")), Dot(EGlyph::Locked, TEXT("UI.Stars.Locked")) }, 14.f);
 	}

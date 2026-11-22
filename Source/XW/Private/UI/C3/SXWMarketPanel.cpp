@@ -123,7 +123,7 @@ namespace XWC3MarketImpl
 	}
 
 	TSet<FName>& Opened() { static TSet<FName> V; return V; }
-	bool& Loaded() { static bool V = false; return V; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 	void LoadSettings()
 	{
 		if (Loaded()) { return; }
@@ -335,7 +335,7 @@ namespace XWC3MarketImpl
 				FPersonHandle Seller;
 				for (const FConsignment& Cn : W.Commerce.Consignments) { if (Cn.Item == R.Item) { Seller = Cn.Seller; break; } }
 				TSharedRef<SHorizontalBox> NameCell = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(ItemName(W, R.Item), Sans(ESize::M), Cream)];
-				if (R.bNeed) { NameCell->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(RedDark)).Padding(FMargin(6.f, 1.f))[Label(T(TEXT("UI.Market.Needed")), Sans(ESize::XS), Cream)]]; }
+				if (R.bNeed) { NameCell->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(RedDark)).Padding(FMargin(6.f, 1.f))[Label(T(TEXT("UI.Market.Needed")), Sans(ESize::ExtraSmall), Cream)]]; }
 				TSharedRef<SWidget> ConsignCell = Label(FText::GetEmpty(), Sans(ESize::M), Dim);
 				if (Seller.IsSet())
 				{
@@ -438,7 +438,7 @@ namespace XWC3MarketImpl
 		if (Sel)
 		{
 			const FCivilization* SC = W.GetEntities().FindCivilization(Sel->Civ);
-			Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(LotName(W, *Sel), Kai(ESize::H3, true), Cream)];
+			Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(LotName(W, *Sel), Kai(ESize::Heading3, true), Cream)];
 			Right->AddSlot().AutoHeight().Padding(0.f, 4.f)
 			[
 				SNew(SHorizontalBox)

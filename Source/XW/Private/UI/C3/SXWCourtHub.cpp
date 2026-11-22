@@ -184,7 +184,7 @@ namespace XWC3CourtHub
 			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 22.f, 0.f))
 			[
 				SNew(SBox).Visibility(Unhandled > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
-				[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(Unhandled)), Sans(ESize::XS), Cream)]
+				[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(Unhandled)), Sans(ESize::ExtraSmall), Cream)]
 			];
 		XWC3Guide::Mark(TEXT("Court.End"), End);
 
@@ -263,7 +263,7 @@ namespace XWC3CourtHub
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
-		FSlateFontInfo Big = Kai(ESize::H1, true);
+		FSlateFontInfo Big = Kai(ESize::Heading1, true);
 		Big.Size = 40.f;
 		Big.LetterSpacing = 300;
 		// 字下垫一块暗底：书桌、殿堂这类亮一些的背景上也读得清
@@ -271,7 +271,7 @@ namespace XWC3CourtHub
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Title, Big, Cream)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Label(Line, Kai(ESize::XL), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Label(Line, Kai(ESize::ExtraLarge), Dim)]
 			];
 	}
 
@@ -319,7 +319,7 @@ namespace XWC3CourtHub
 									+ SOverlay::Slot().Padding(11.f)[SNew(SImage).Image(Image(FString(TEXT("icon/")) + Items[I].Icon)).ColorAndOpacity(FSlateColor(bOn ? Cream : Gold))]
 								]
 							]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Key(Items[I].Seg, TEXT("Name")), Sans(ESize::XS), bOn ? Cream : Dim)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Key(Items[I].Seg, TEXT("Name")), Sans(ESize::ExtraSmall), bOn ? Cream : Dim)]
 						]
 					]
 				];

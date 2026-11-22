@@ -68,7 +68,7 @@ namespace
 	// --- 表 -------------------------------------------------------------------
 
 	TArray<FYogAbilityDef>& Storage() { static TArray<FYogAbilityDef> List; return List; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{

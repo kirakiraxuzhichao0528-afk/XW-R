@@ -109,7 +109,7 @@ namespace
 	// --- 事由表 -------------------------------------------------------------------
 
 	TArray<FMemorialCauseDef>& CauseStorage() { static TArray<FMemorialCauseDef> List; return List; }
-	bool& CausesLoaded() { static bool b = false; return b; }
+	bool& CausesLoaded() { static bool bValue = false; return bValue; }
 
 	void LoadCauses(TArray<FString>& OutErrors)
 	{

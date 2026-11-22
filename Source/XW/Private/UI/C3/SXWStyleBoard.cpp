@@ -25,7 +25,7 @@ namespace XWC3Board
 	{
 		using namespace XWTheme; using namespace XWC3;
 
-		FSlateFontInfo F = Kai(ESize::XL, true);
+		FSlateFontInfo F = Kai(ESize::ExtraLarge, true);
 		F.LetterSpacing = 110;
 		return SNew(SBox).Padding(FMargin(0.f, 0.f, 0.f, 8.f))[Label(T(Key), F, Gold)];
 	}
@@ -195,7 +195,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeTopRow()
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Cell(FText::GetEmpty(), T(TEXT("Year")), T(TEXT("Era")), true)]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Cell(T(TEXT("NextCourt")), T(TEXT("NextCourtValue")), FText::GetEmpty())]
-		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(TEXT("Title")), Kai(ESize::XL, true), Dim)]
+		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(T(TEXT("Title")), Kai(ESize::ExtraLarge, true), Dim)]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[Cell(T(TEXT("Gold")), T(TEXT("GoldValue")), T(TEXT("GoldSub")))]
 		+ SHorizontalBox::Slot().AutoWidth().Padding(14.f, 0.f, 0.f, 0.f)[Cell(T(TEXT("Divinity")), T(TEXT("DivinityValue")), T(TEXT("DivinitySub")), false, true)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
@@ -226,7 +226,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line).Padding(1.f)[SNew(SBox).WidthOverride(30.f).HeightOverride(22.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(S.C))]]]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(S.Key), Sans(ESize::XS), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(S.Key), Sans(ESize::ExtraSmall), Dim)]
 			]
 		];
 	}
@@ -273,19 +273,19 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Label(T(TEXT("PersonFlavor")), Kai(ESize::B), Dim)]
 	];
 
-	FSlateFontInfo KaiLine = Kai(ESize::XL);
+	FSlateFontInfo KaiLine = Kai(ESize::ExtraLarge);
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.Color"))]
 		+ SVerticalBox::Slot().AutoHeight()[Wrap]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Section(TEXT("Sec.Font"))]
-		+ SVerticalBox::Slot().AutoHeight()[Row({ Label(T(TEXT("Kai")), Sans(ESize::XS), Dim), Label(T(TEXT("KaiSample")), KaiLine, Cream) }, 12.f)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Row({ Label(T(TEXT("Sans")), Sans(ESize::XS), Dim), Label(T(TEXT("SansSample")), Sans(ESize::B), XWTheme::Text) }, 12.f)]
+		+ SVerticalBox::Slot().AutoHeight()[Row({ Label(T(TEXT("Kai")), Sans(ESize::ExtraSmall), Dim), Label(T(TEXT("KaiSample")), KaiLine, Cream) }, 12.f)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Row({ Label(T(TEXT("Sans")), Sans(ESize::ExtraSmall), Dim), Label(T(TEXT("SansSample")), Sans(ESize::B), XWTheme::Text) }, 12.f)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 		[
-			Row({ Label(FText::FromString(TEXT("H2 28")), Kai(ESize::H2, true), Cream), Label(FText::FromString(TEXT("H3 22")), Kai(ESize::H3, true), Cream),
-				Label(FText::FromString(TEXT("XL 18")), Kai(ESize::XL, true), Gold), Label(FText::FromString(TEXT("L 16")), Sans(ESize::L), XWTheme::Text),
+			Row({ Label(FText::FromString(TEXT("H2 28")), Kai(ESize::Heading2, true), Cream), Label(FText::FromString(TEXT("H3 22")), Kai(ESize::Heading3, true), Cream),
+				Label(FText::FromString(TEXT("XL 18")), Kai(ESize::ExtraLarge, true), Gold), Label(FText::FromString(TEXT("L 16")), Sans(ESize::L), XWTheme::Text),
 				Label(FText::FromString(TEXT("B 15")), Sans(ESize::B), XWTheme::Text), Label(FText::FromString(TEXT("M 14")), Sans(ESize::M), XWTheme::Text),
-				Label(FText::FromString(TEXT("S 13")), Sans(ESize::S), Dim), Label(FText::FromString(TEXT("XS 12")), Sans(ESize::XS), Dim) }, 10.f)
+				Label(FText::FromString(TEXT("S 13")), Sans(ESize::S), Dim), Label(FText::FromString(TEXT("XS 12")), Sans(ESize::ExtraSmall), Dim) }, 10.f)
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 32.f, 0.f, 0.f)[Person];
 }
@@ -540,7 +540,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(22.f, 14.f, 22.f, 0.f)
 		[
-			Row({ Label(T(TEXT("Title")), Kai(ESize::XL, true), Dim), Label(T(TEXT("CourtPage")), Kai(ESize::XL, true), Gold) }, 14.f)
+			Row({ Label(T(TEXT("Title")), Kai(ESize::ExtraLarge, true), Dim), Label(T(TEXT("CourtPage")), Kai(ESize::ExtraLarge, true), Gold) }, 14.f)
 		]
 		+ SVerticalBox::Slot().FillHeight(1.f).Padding(22.f, 18.f, 22.f, 0.f)
 		[

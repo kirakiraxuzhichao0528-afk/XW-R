@@ -1470,7 +1470,7 @@ namespace
 	// --- 年号表（L3b-4）---------------------------------------------------------
 
 	TArray<FName>& ReignStorage() { static TArray<FName> List; return List; }
-	bool& ReignsLoaded() { static bool b = false; return b; }
+	bool& ReignsLoaded() { static bool bValue = false; return bValue; }
 
 	void LoadReigns(TArray<FString>& OutErrors)
 	{
@@ -1511,7 +1511,7 @@ namespace
 	};
 
 	TArray<FSchemeGoalDef>& GoalStorage() { static TArray<FSchemeGoalDef> List; return List; }
-	bool& GoalsLoaded() { static bool b = false; return b; }
+	bool& GoalsLoaded() { static bool bValue = false; return bValue; }
 
 	void LoadGoals(TArray<FString>& OutErrors)
 	{

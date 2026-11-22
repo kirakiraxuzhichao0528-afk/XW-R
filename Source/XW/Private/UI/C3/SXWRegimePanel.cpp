@@ -306,7 +306,7 @@ namespace XWC3RegimeImpl
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[Label(InstName(Id), Sans(ESize::S, bFounded), bSel ? GoldLight : Col, true)]
-							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::XS), bNext ? Gold : Dim, true)]]
+							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::ExtraSmall), bNext ? Gold : Dim, true)]]
 						]
 					]
 				];
@@ -357,7 +357,7 @@ namespace XWC3RegimeImpl
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f, 8.f, 0.f)   // 竖轨：一阶一段，连成一条
 				[SNew(SBox).WidthOverride(4.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(RailCol))]]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(58.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::XS), Tier <= TopTier ? Gold : Dim)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(58.f)[Label(XWTheme::Fmt(TEXT("UI.Regime.Tier"), TEXT("N"), Int(Tier)), Sans(ESize::ExtraSmall), Tier <= TopTier ? Gold : Dim)]]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 2.f)[Row]
 			];
 		}
@@ -366,7 +366,7 @@ namespace XWC3RegimeImpl
 		{
 			return SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)[Mark]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(T(Key), Sans(ESize::XS), Dim)];
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(T(Key), Sans(ESize::ExtraSmall), Dim)];
 		};
 		TSharedRef<SWrapBox> Legend = SNew(SWrapBox).PreferredSize(320.f).InnerSlotPadding(FVector2D(12.f, 4.f));
 		Legend->AddSlot()[Item(Picture(TEXT("seal/medring"), 16.f), TEXT("UI.Regime.LegendFounded"))];
@@ -520,7 +520,7 @@ namespace XWC3RegimeImpl
 			const bool bF = XWInstitutions::IsFounded(W, Civ, D->Id);
 			const bool bM = !bF && XWInstitutions::WasFounded(W, Civ, D->Id);
 			TSharedRef<SVerticalBox> HeadText = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Label(InstName(D->Id), Kai(ESize::H3, true), Cream)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(InstName(D->Id), Kai(ESize::Heading3, true), Cream)]
 				+ SVerticalBox::Slot().AutoHeight()[Small(HeadLine)];
 			if (Kinds.Num() > 0) { HeadText->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Regime.InstCases"), TEXT("Kinds"), FText::FromString(FString::Join(Kinds, TEXT(" · ")))), XWTheme::Text)]; }
 			HeadBox->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
@@ -660,7 +660,7 @@ namespace XWC3RegimeImpl
 		else
 		{
 			TSharedRef<SVerticalBox> E = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Regime.EmptySlot")), Kai(ESize::XL, true), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Regime.EmptySlot")), Kai(ESize::ExtraLarge, true), Dim)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
 				[SNew(STextBlock).Text(T(TEXT("UI.Regime.EmptySlotHow"))).Font(Sans(ESize::S)).ColorAndOpacity(FSlateColor(Dim)).WrapTextAt(220.f).Justification(ETextJustify::Center)];
 			return SNew(SBox).WidthOverride(250.f).HeightOverride(200.f)[SNew(SDashedCard)[SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[E]]];
@@ -905,7 +905,7 @@ namespace XWC3RegimeImpl
 				XWTheme::Fmt(TEXT("UI.Regime.TabInstSum"), TEXT("Founded"), Int(Founded), TEXT("Vacant"), Int(CountVacancies(*W, Civ, FName(), false) + CountVacancies(*W, Civ, FName(), true))),   // 王庭的空缺也算（巡检：页签 0、王庭块 4 对不上）
 				XWTheme::Fmt(TEXT("UI.Regime.UsedCap"), TEXT("Used"), Int(XWPolicies::CountUsed(*W, Civ)), TEXT("Cap"), Int(XWRegime::GetPolicySlots(*W, Civ))),
 				XWTheme::Fmt(TEXT("UI.Regime.TabFacSum"), TEXT("N"), Int(Factions), TEXT("Lords"), Int(Lords.Num())) };
-			const bool Dots[3] = { bInstDot, false, bFacDot };
+			const bool bDots[3] = { bInstDot, false, bFacDot };
 			FReadPaneArgs Pane;   // 只读面板框统一用 ReadPane（第 100 问甲）
 			Pane.Title = T(TEXT("UI.Regime.Title"));
 			Pane.Sub = T(FlavorKeys[Page()]);
@@ -916,7 +916,7 @@ namespace XWC3RegimeImpl
 				Pane.Tabs.Add(T(PageKeys[P]));
 				Pane.TabCounts.Add(Sums[P]);   // 结论写进小牌，不套页签名的宽字距（巡检 G-7）
 				Pane.TabIcons.Add(TabIcons[P]);
-				Pane.TabDots.Add(Dots[P]);
+				Pane.TabDots.Add(bDots[P]);
 			}
 			Pane.Tab = Page();
 			Pane.OnTab = [](int32 P) { Page() = P; Refresh(); };

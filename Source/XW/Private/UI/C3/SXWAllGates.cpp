@@ -29,7 +29,7 @@
 
 namespace XWC3AllGatesImpl
 {
-	bool& Active() { static bool V = false; return V; }
+	bool& Active() { static bool bValue = false; return bValue; }
 	int32& Step() { static int32 V = 1; return V; }
 	int32& TileA() { static int32 V = INDEX_NONE; return V; }
 	int32& TileB() { static int32 V = INDEX_NONE; return V; }
@@ -176,7 +176,7 @@ namespace XWC3AllGatesImpl
 				SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)
 				[
 					SNew(SBorder).BorderImage(bDone ? &Done : bNow ? &Now : &Todo).HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.f)
-					[Label(FText::AsNumber(N), Sans(ESize::XS, true), bNow || bDone ? Cream : Dim)]
+					[Label(FText::AsNumber(N), Sans(ESize::ExtraSmall, true), bNow || bDone ? Cream : Dim)]
 				]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Name, Sans(ESize::L, bNow), bNow ? Cream : bDone ? XWTheme::Text : Dim)];
@@ -224,7 +224,7 @@ namespace XWC3AllGatesImpl
 			using namespace XWTheme;
 			using namespace XWC3;
 			// 模式条照样张 30 .ustrip：紫色斜角标签 + 三步（圆序号、短线连着）+ 取消提示，外框墨边（巡检 F4）
-			FSlateFontInfo TagFont = Kai(ESize::XL, true);
+			FSlateFontInfo TagFont = Kai(ESize::ExtraLarge, true);
 			TagFont.Size = 20;
 			TagFont.LetterSpacing = 200;
 			TSharedRef<SHorizontalBox> Steps = SNew(SHorizontalBox)

@@ -38,12 +38,12 @@ namespace XWC3DocsImpl
 	int32& Carried() { static int32 V = INDEX_NONE; return V; }
 	FName& Picked() { static FName V; return V; }          // 拿着的印
 	FName& Hover() { static FName V; return V; }           // 停在哪枚印上
-	bool& Others() { static bool V = false; return V; }     // 「其他处理」展开
+	bool& Others() { static bool bValue = false; return bValue; }     // 「其他处理」展开
 	FPersonHandle& Chosen() { static FPersonHandle V; return V; }
 	FString& LastWhy() { static FString V; return V; }
 	TWeakPtr<SXWCourtShell>& ShellRef() { static TWeakPtr<SXWCourtShell> S; return S; }
 	const FName DocsSeg(TEXT("Seg.Docs"));
-	bool& Year() { static bool V = false; return V; }        // 年里的突发（两次临世之间，规格第三节末）
+	bool& Year() { static bool bValue = false; return bValue; }        // 年里的突发（两次临世之间，规格第三节末）
 
 	/** 这一页列的份：临世里同案卷册；年里只列开着的突发 */
 	void DocsBook(TArray<const FDocCase*>& Out)
@@ -171,7 +171,7 @@ namespace XWC3DocsImpl
 			Act = A._Act;
 			FText Why;
 			bEnabled = CanUse(Act, Why);
-			FSlateFontInfo NF = Kai(ESize::XL, true);
+			FSlateFontInfo NF = Kai(ESize::ExtraLarge, true);
 			NF.Size = 21.f;
 			NF.LetterSpacing = 190;
 			const FLinearColor Off = FLinearColor::FromSRGBColor(FColor(0x6b, 0x60, 0x68));
@@ -186,7 +186,7 @@ namespace XWC3DocsImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(ActName(Act), NF, bEnabled ? Cream : Off)]
-						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::XS), Bad, true, 270.f)]   // 用不了时原因顶替副标题（R2-G8：原来挤在右边把副标题切断）
+						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::ExtraSmall), Bad, true, 270.f)]   // 用不了时原因顶替副标题（R2-G8：原来挤在右边把副标题切断）
 					]
 				]
 			];
@@ -236,10 +236,10 @@ namespace XWC3DocsImpl
 		using namespace XWTheme;
 		using namespace XWC3;
 		const FXWWorld* W = XWC3Court::World();
-		FSlateFontInfo TF = Kai(ESize::H2, true);
+		FSlateFontInfo TF = Kai(ESize::Heading2, true);
 		TF.Size = 34.f;
 		TF.LetterSpacing = 270;
-		FSlateFontInfo BF = Sans(ESize::XL);
+		FSlateFontInfo BF = Sans(ESize::ExtraLarge);
 		BF.Size = 19.f;
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 		FPersonHandle First;
@@ -293,7 +293,7 @@ namespace XWC3DocsImpl
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWText::Get(TEXT("UI.Memorials.Proposal")).ToString() + TEXT("\uff1a")), Sans(ESize::L), Dim)]
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(Prop, Kai(ESize::L, true), Cream)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Docs.ProposalNote")), Sans(ESize::XS), Gold)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(TEXT("UI.Docs.ProposalNote")), Sans(ESize::ExtraSmall), Gold)]
 				]
 			];
 		}
@@ -357,7 +357,7 @@ namespace XWC3DocsImpl
 			return TipFrame(V, 420.f);
 		}
 		const XWCases::FCasePreview P = XWCases::Preview(*W, C->Thread, A, Chosen());
-		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Docs.HowTitle"), TEXT("Act"), ActName(A)), Kai(ESize::XL, true), Gold)];
+		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Docs.HowTitle"), TEXT("Act"), ActName(A)), Kai(ESize::ExtraLarge, true), Gold)];
 		auto Row = [&V](const TCHAR* Key, const FString& S, const FLinearColor& Col)
 		{
 			if (S.IsEmpty()) { return; }
@@ -415,12 +415,12 @@ namespace XWC3DocsImpl
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(XWFamily::GetDisplayName(*W, P)), Kai(ESize::XL, true), Cream)]
-							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(Tags), Sans(ESize::XS), Dim)]
-							+ SVerticalBox::Slot().AutoHeight()[Label(Regard, Sans(ESize::XS), Dim)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(XWFamily::GetDisplayName(*W, P)), Kai(ESize::ExtraLarge, true), Cream)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(Tags), Sans(ESize::ExtraSmall), Dim)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(Regard, Sans(ESize::ExtraSmall), Dim)]
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)
-						[SNew(SBox).Visibility(bOwner ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Docs.Recommended")), Sans(ESize::XS, true), Gold)]]
+						[SNew(SBox).Visibility(bOwner ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Docs.Recommended")), Sans(ESize::ExtraSmall, true), Gold)]]
 					]
 				]
 			];
@@ -521,7 +521,7 @@ namespace XWC3DocsImpl
 			if (C)
 			{
 				Page->AddSlot()[Abs(288.f, 84.f, Paper(*C))];
-				FSlateFontInfo NF = Kai(ESize::XL, true);
+				FSlateFontInfo NF = Kai(ESize::ExtraLarge, true);
 				Page->AddSlot()[Abs(52.f, 552.f, SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 					.OnClicked_Lambda([]() { Next(1); return FReply::Handled(); })
 					[SNew(SBox).WidthOverride(216.f).HeightOverride(248.f)[SNew(SImage).Image(Image(TEXT("docs/pile")))]])];
@@ -541,7 +541,7 @@ namespace XWC3DocsImpl
 			}
 			if (Year())
 			{
-				FSlateFontInfo HF = Kai(ESize::XL, true);
+				FSlateFontInfo HF = Kai(ESize::ExtraLarge, true);
 				HF.LetterSpacing = 190;
 				Page->AddSlot()[Abs(24.f, 24.f, SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.Docs.Back")))
 					.OnClicked(FSimpleDelegate::CreateLambda([]() { Year() = false; if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); } })))];

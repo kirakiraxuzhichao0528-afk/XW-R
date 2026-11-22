@@ -87,7 +87,7 @@ namespace XWC3CityImpl
 
 	int32& LastPage() { static int32 V = INDEX_NONE; return V; }
 	TSet<FName>& Opened() { static TSet<FName> V; return V; }
-	bool& Loaded() { static bool V = false; return V; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void LoadSettings()
 	{
@@ -193,7 +193,7 @@ namespace XWC3CityImpl
 	{
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(Name, Kai(ESize::B, true), Cream)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(Sub, Sans(ESize::XS), Dim)];
+			+ SVerticalBox::Slot().AutoHeight()[Label(Sub, Sans(ESize::ExtraSmall), Dim)];
 	}
 
 	TSharedRef<SWidget> PersonMenu(FPersonHandle P)
@@ -502,7 +502,7 @@ namespace XWC3CityImpl
 
 		TSharedRef<SWidget> Unknown() const { return Para(T(TEXT("UI.City.Unknown")), Dim); }
 		TSharedRef<SWidget> Header(const FXWWorld& W, const FCity& C);
-		TSharedRef<SWidget> Tabs(const bool Dots[PageCount]);
+		TSharedRef<SWidget> Tabs(const bool bDots[PageCount]);
 		TSharedRef<SWidget> YieldStrip(const FXWWorld& W, const TArray<FCityYieldSource>& Src);
 		TSharedRef<SWidget> Sources(const FXWWorld& W, const FCity& C, const TArray<FCityYieldSource>& Src, bool& bAlarm);
 		TSharedRef<SWidget> Ledger(const FXWWorld& W, const FCity& C, bool& bAlarm);
@@ -628,7 +628,7 @@ namespace XWC3CityImpl
 
 		// 页头照样张 21 .hd（巡检 F4）：金圈圆徽、红色名牌、城主头像卡、两列读数；关闭钮收进这一行右端
 		const FSlateBrush* WhiteB = FCoreStyle::Get().GetBrush("WhiteBrush");
-		FSlateFontInfo NameFont = Kai(ESize::H2, true);
+		FSlateFontInfo NameFont = Kai(ESize::Heading2, true);
 		NameFont.LetterSpacing = 150;
 		TSharedRef<SWidget> Plate = SNew(SBox).HeightOverride(50.f).MinDesiredWidth(160.f)
 			[
@@ -648,7 +648,7 @@ namespace XWC3CityImpl
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.City.Governor")), Sans(ESize::XS), Dim)]
+						+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.City.Governor")), Sans(ESize::ExtraSmall), Dim)]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Gov]
 					]
 				]
@@ -666,7 +666,7 @@ namespace XWC3CityImpl
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[CloseButton(FSimpleDelegate::CreateStatic(&SCityPage::Close))];
 	}
 
-	TSharedRef<SWidget> SCityPage::Tabs(const bool Dots[PageCount])
+	TSharedRef<SWidget> SCityPage::Tabs(const bool bDots[PageCount])
 	{
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 		for (int32 P = 0; P < PageCount; ++P)
@@ -674,7 +674,7 @@ namespace XWC3CityImpl
 			TWeakPtr<SCityPage> Self = StaticCastSharedRef<SCityPage>(AsShared());
 			Row->AddSlot().FillWidth(1.f).Padding(0.f, 0.f, P + 1 < PageCount ? 6.f : 0.f, 0.f)
 			[
-				SNew(STab).Text(T(PageKeys[P])).bOn(P == Page).bDot(Dots[P]).Icon(PageIcons[P])
+				SNew(STab).Text(T(PageKeys[P])).bOn(P == Page).bDot(bDots[P]).Icon(PageIcons[P])
 				.OnClicked(FSimpleDelegate::CreateLambda([Self, P]() { if (TSharedPtr<SCityPage> S = Self.Pin()) { S->SetPage(P); } }))
 			];
 		}
@@ -697,7 +697,7 @@ namespace XWC3CityImpl
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[IconDisc(YieldIcons[Y], 38.f, bDiv ? GodLight : Gold, bDiv ? TEXT("seal/medgod") : TEXT("city/medring"))]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(bInside ? N0(Total.Get(Yt)) : T(TEXT("UI.City.UnknownShort")), Sans(ESize::XL, true), bDiv ? GodLight : Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(bInside ? N0(Total.Get(Yt)) : T(TEXT("UI.City.UnknownShort")), Sans(ESize::ExtraLarge, true), bDiv ? GodLight : Cream)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(GetYieldName(Yt)), Sans(ESize::S), Dim)]
 					+ SHorizontalBox::Slot().FillWidth(1.f)
 				];
@@ -1002,12 +1002,12 @@ namespace XWC3CityImpl
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(First ? First->DisplayName : Def->Line.ToString()), Sans(ESize::XS), Dim)]
+						+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(First ? First->DisplayName : Def->Line.ToString()), Sans(ESize::ExtraSmall), Dim)]
 						+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(Def->DisplayName), Kai(ESize::B, true), Cream)]
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Slots > 0 ? Label(FText::Format(FText::FromString(TEXT("{0}/{1}")), I(D->Workers.Num()), I(Slots)), Sans(ESize::S), Dim) : SNullWidget::NullWidget]
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(FText::FromString(Fx), Sans(ESize::XS), XWTheme::Text, true, 180.f)];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(FText::FromString(Fx), Sans(ESize::ExtraSmall), XWTheme::Text, true, 180.f)];
 			if (bHere)
 			{
 				Cell->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.City.Building"), TEXT("Done"), N0(Building->AccumulatedProduction), TEXT("Cost"), N0(Building->ProductionCost)), Sans(ESize::S, true), RedLight)];
@@ -1217,8 +1217,8 @@ namespace XWC3CityImpl
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(Frame, Dim, 52.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(PersonName(W, P), Sans(ESize::XS), Cream, true, 74.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::XS), Dim, true, 74.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(PersonName(W, P), Sans(ESize::ExtraSmall), Cream, true, 74.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::ExtraSmall), Dim, true, 74.f)]
 			],
 			FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }), [P]() { return PersonMenu(P); });
 	}
@@ -1276,7 +1276,7 @@ namespace XWC3CityImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWText::Get(NameKey), Sans(ESize::B), Gold)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[Label(XWText::Int(People.Num()), Sans(ESize::XL), Cream)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[Label(XWText::Int(People.Num()), Sans(ESize::ExtraLarge), Cream)]
 						+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center)[Jump.IsValid() ? Jump.ToSharedRef() : SNullWidget::NullWidget]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[People.Num() > 0 ? StaticCastSharedRef<SWidget>(Faces) : Label(XWText::Get(TEXT("UI.City.None")), Sans(ESize::M), Dim)]
@@ -1483,16 +1483,16 @@ namespace XWC3CityImpl
 			const FText Name = XWText::Get(*(TEXT("Disasters.") + KindId + TEXT(".Name")));
 			TSharedRef<SVerticalBox> Card = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Icon(Icons[K], 46.f, bActive ? Red : Gold)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Name, Kai(ESize::XL, true), Cream)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Name, Kai(ESize::ExtraLarge, true), Cream)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f)
 				[
 					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(O.bEligible ? FLinearColor(0.227f, 0.102f, 0.133f) : FLinearColor(0.102f, 0.086f, 0.11f))).Padding(FMargin(8.f, 2.f))
 					[Label(T(bActive ? TEXT("UI.City.Active") : O.bEligible ? TEXT("UI.City.MayHappen") : TEXT("UI.City.WontHappen")), Sans(ESize::S), O.bEligible ? FLinearColor(1.f, 0.7f, 0.733f) : Dim)]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[Label(FText::Format(FText::FromString(TEXT("{0}{1}")), XWText::Get(*(TEXT("UI.City.Why.") + O.Reason.ToString())),
-					O.bEligible ? XWTheme::Fmt(TEXT("UI.City.Likely"), TEXT("Word"), T(O.bHigh ? TEXT("UI.City.High") : TEXT("UI.City.Low"))) : FText::GetEmpty()), Sans(ESize::XS), Dim, true, 220.f)]
+					O.bEligible ? XWTheme::Fmt(TEXT("UI.City.Likely"), TEXT("Word"), T(O.bHigh ? TEXT("UI.City.High") : TEXT("UI.City.Low"))) : FText::GetEmpty()), Sans(ESize::ExtraSmall), Dim, true, 220.f)]
 				+ SVerticalBox::Slot().AutoHeight()[HLine()]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(Mit.Num() > 0 ? FText::FromString(FString::Join(Mit, TEXT("\n"))) : T(TEXT("UI.City.NoMitigation")), Sans(ESize::XS), XWTheme::Text, true, 220.f)];
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(Mit.Num() > 0 ? FText::FromString(FString::Join(Mit, TEXT("\n"))) : T(TEXT("UI.City.NoMitigation")), Sans(ESize::ExtraSmall), XWTheme::Text, true, 220.f)];
 			if (Kind == EDisasterKind::Volcano && O.Tile != INDEX_NONE)
 			{
 				Card->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[TileLink(O.Tile, XWTheme::Fmt(TEXT("UI.City.VolcanoAt"), TEXT("N"), I(O.Tile)), T(bActive ? TEXT("UI.City.Active") : TEXT("UI.City.MayHappen")))];
@@ -1658,12 +1658,12 @@ namespace XWC3CityImpl
 			X = Disasters(*W, *C, bA); P2.Add({ X, bA ? 0 : 2 });
 			X = Defense(*W, *C, bA); P2.Add({ X, bA ? 0 : 2 });
 		}
-		bool Dots[PageCount];
+		bool bDots[PageCount];
 		TArray<FB>* Pages[PageCount] = { &P0, &P1, &P2 };
 		for (int32 K = 0; K < PageCount; ++K)
 		{
 			Pages[K]->StableSort([](const FB& A, const FB& B) { return A.Rank < B.Rank; });
-			Dots[K] = Pages[K]->ContainsByPredicate([](const FB& B) { return B.Rank == 0; });
+			bDots[K] = Pages[K]->ContainsByPredicate([](const FB& B) { return B.Rank == 0; });
 		}
 		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 		if (Page == 0) { List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[YieldStrip(*W, Src)]; }
@@ -1685,7 +1685,7 @@ namespace XWC3CityImpl
 		Body->SetContent(
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(34.f, 14.f, 34.f, 6.f))[Header(*W, *C)]
-			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(30.f, 4.f, 30.f, 0.f))[Tabs(Dots)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(30.f, 4.f, 30.f, 0.f))[Tabs(bDots)]
 			+ SVerticalBox::Slot().FillHeight(1.f).Padding(FMargin(30.f, 8.f, 30.f, 6.f))[SNew(SScrollBox) + SScrollBox::Slot()[List]]
 			+ SVerticalBox::Slot().AutoHeight()[HLine()]
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(34.f, 6.f, 34.f, 14.f))

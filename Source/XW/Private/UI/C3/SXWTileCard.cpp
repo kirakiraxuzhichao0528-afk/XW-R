@@ -214,7 +214,7 @@ namespace XWC3TileImpl
 			: Tl.Feature != EFeatureType::None ? FText::Format(FText::FromString(TEXT("{0} · {1}")), FText::FromString(GetTerrainName(Tl.Terrain)), FText::FromString(GetFeatureName(Tl.Feature)))
 			: FText::FromString(GetTerrainName(Tl.Terrain));
 		FText Sub = Lm ? XWTheme::Fmt(TEXT("UI.Tile.LandmarkSub"), TEXT("Class"), FText::FromString(GetLandmarkClassName(Lm->Class)), TEXT("N"), I(Lm->TileCount), TEXT("Where"), Where(*W, Tile, Civ)) : Where(*W, Tile, Civ);
-		Card->AddSlot().AutoHeight()[Label(Name, Kai(ESize::XL, true), Cream)];
+		Card->AddSlot().AutoHeight()[Label(Name, Kai(ESize::ExtraLarge, true), Cream)];
 		Card->AddSlot().AutoHeight()[Label(Sub, Sans(ESize::S), Dim, true, 300.f)];
 
 		// 地面

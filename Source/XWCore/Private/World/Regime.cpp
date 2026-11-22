@@ -48,7 +48,7 @@ namespace
 	const TCHAR* OrganOfKind = TEXT("OrganOf");
 
 	TArray<FRegimeDef>& RegimeRows() { static TArray<FRegimeDef> T; return T; }
-	bool& RegimeLoaded() { static bool b = false; return b; }
+	bool& RegimeLoaded() { static bool bValue = false; return bValue; }
 
 	void RegimeFillTexts()
 	{

@@ -221,7 +221,7 @@ namespace XWC3MemorialsImpl
 				: XWText::Get(TEXT("UI.Memorials.Chamberlain"));
 			FSlateFontInfo PF = Kai(ESize::B, true);
 			PF.LetterSpacing = 110;
-			FSlateFontInfo SF = Sans(ESize::XL);
+			FSlateFontInfo SF = Sans(ESize::ExtraLarge);
 			O->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(148.f, 92.f, 0.f, 0.f))   // 撕边羊皮纸 + 名牌 + 一句话
 			[
 				SNew(SBox).WidthOverride(540.f).HeightOverride(118.f)

@@ -158,7 +158,7 @@ namespace XWC3DiploImpl
 	TSharedRef<SWidget> Tag(const FText& Txt, const FLinearColor& Col, bool bFill = false)
 	{
 		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(bFill ? RedDark : Ink2)).Padding(FMargin(7.f, 1.f))
-			[Label(Txt, Sans(ESize::XS, true), Col)];
+			[Label(Txt, Sans(ESize::ExtraSmall, true), Col)];
 	}
 	/** 名词虚线（U8）：一句解释取百科的一句话 */
 	TSharedRef<SWidget> Term(const TCHAR* Name)
@@ -266,7 +266,7 @@ namespace XWC3DiploImpl
 			}
 			if (bFog) { LineTo(C, C + FogPos(), Line2, 1.f); }
 			// 各国圆徽：圆托（选中的红托、本国紫托）+ 国名头一个字；名字写在圆徽下面、居中
-			const FSlateFontInfo F = Sans(ESize::XS, true);
+			const FSlateFontInfo F = Sans(ESize::ExtraSmall, true);
 			const FSlateFontInfo FI = Kai(ESize::B, true);
 			const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
 			auto Crest = [&](const FVector2f& P, float R, const TCHAR* Ring, const FLinearColor& Edge, const FText& Name, const FText& Initial)
@@ -317,7 +317,7 @@ namespace XWC3DiploImpl
 		for (const FL& I : Items)
 		{
 			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[SNew(SBox).WidthOverride(18.f).HeightOverride(I.Thick)[SNew(SImage).Image(WhiteB).ColorAndOpacity(FSlateColor(I.Col))]];
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Label(XWText::Get(I.Key), Sans(ESize::XS), Dim)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[Label(XWText::Get(I.Key), Sans(ESize::ExtraSmall), Dim)];
 		}
 		return H;
 	}
@@ -631,7 +631,7 @@ namespace XWC3DiploImpl
 		if ((int32)Src.Granted > (int32)EIntelLayer::Geography) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcGranted")).ToString()); }
 		const FText Sources = Parts.Num() > 0 ? FText::FromString(FString::Join(Parts, TEXT(" · "))) : XWText::Get(TEXT("UI.Diplo.SrcNone"));
 		TSharedRef<SHorizontalBox> Top = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(CivName(H), Kai(ESize::H3, true), Cream)];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(CivName(H), Kai(ESize::Heading3, true), Cream)];
 		if (TSharedPtr<SWidget> R = RelationTag(H)) { Top->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[R.ToSharedRef()]; }
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Top]
@@ -660,7 +660,7 @@ namespace XWC3DiploImpl
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
 		if (!S().Civ.IsSet())   // 没有认识的国：右边不留整块空白，写一句说明
 		{
-			Right->AddSlot().AutoHeight().Padding(0.f, 40.f, 0.f, 0.f).HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnown")), Kai(ESize::XL), Dim)];
+			Right->AddSlot().AutoHeight().Padding(0.f, 40.f, 0.f, 0.f).HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnown")), Kai(ESize::ExtraLarge), Dim)];
 			Right->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f).HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnownHint")), Sans(ESize::S), Dim)];
 		}
 		if (S().Civ.IsSet())
@@ -763,7 +763,7 @@ namespace XWC3DiploImpl
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[SNew(SBox).WidthOverride(12.f).HeightOverride(12.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))]]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 0.f)[Label(XWText::Get(Keys[i]), Sans(ESize::S, i == Current), i <= Current ? Cream : Dim)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Years.IsValidIndex(i) ? Years[i] : FText::GetEmpty(), Sans(ESize::XS), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Years.IsValidIndex(i) ? Years[i] : FText::GetEmpty(), Sans(ESize::ExtraSmall), Dim)]
 			];
 		}
 		return Row;
@@ -805,7 +805,7 @@ namespace XWC3DiploImpl
 			Line1 = Fmt(TEXT("UI.Diplo.WarHeaderLine"), TEXT("Year"), Year(R->StartTurn), TEXT("Who"), K.bOurs ? XWText::Get(R->By == Me() ? TEXT("UI.Diplo.ByUs") : TEXT("UI.Diplo.ByThem")) : CivName(R->By),
 				TEXT("Surprise"), XWText::Get(T && T->bSurprise ? TEXT("UI.Diplo.Surprise") : TEXT("UI.Diplo.NotSurprise")), TEXT("Holy"), XWText::Get(T && T->bHolyWar ? TEXT("UI.Diplo.Holy") : TEXT("UI.Diplo.NotHoly")));
 		}
-		Right->AddSlot().AutoHeight()[Label(K.bOurs ? Fmt(TEXT("UI.Diplo.WarWith"), TEXT("Civ"), CivName(K.B)) : WarTitle(K), Kai(ESize::H3, true), Cream)];
+		Right->AddSlot().AutoHeight()[Label(K.bOurs ? Fmt(TEXT("UI.Diplo.WarWith"), TEXT("Civ"), CivName(K.B)) : WarTitle(K), Kai(ESize::Heading3, true), Cream)];
 		Right->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 10.f)[Label(Line1, Sans(ESize::M), XWTheme::Text)];
 		if (bLimited)
 		{
@@ -926,7 +926,7 @@ namespace XWC3DiploImpl
 					+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]]
 					// 脚注在左栏最底、上面一道细线（样张 .foot2）
 					+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(WhiteB).ColorAndOpacity(FSlateColor(Line2))]]
-					+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 10.f)[Label(XWText::Get(TEXT("UI.Diplo.OthersNote")), Sans(ESize::XS), Dim, true, 370.f)]
+					+ SVerticalBox::Slot().AutoHeight().Padding(12.f, 10.f)[Label(XWText::Get(TEXT("UI.Diplo.OthersNote")), Sans(ESize::ExtraSmall), Dim, true, 370.f)]
 				]
 			]
 			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)[SNew(SScrollBox) + SScrollBox::Slot()[Detail]];

@@ -120,7 +120,7 @@ namespace XWC3ShellPagesImpl
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22.f, 0.f, 10.f, 0.f)   // 「>」只跟着能选的那一项（巡检 F5：灰着的项上不出箭头，免得看着像两个高亮）
 					[SNew(SBox).WidthOverride(14.f)[SNew(STextBlock).Text(FText::FromString(TEXT(">"))).Font(Sans(ESize::L, true)).ColorAndOpacity_Lambda([this]() { return FSlateColor(bSelected.Get() && bEnabled ? Cream : FLinearColor::Transparent); })]];
 			}
-			FSlateFontInfo ItemFont = Sans(ESize::H3, false);
+			FSlateFontInfo ItemFont = Sans(ESize::Heading3, false);
 			ItemFont.LetterSpacing = 250;   // 样张 13 .mi / .pi：字距 6px
 			// 说明（灰着的原因）放在名字下方，名字不再被挤断；灰项与能选的项同一种对齐（巡检第二轮 R2-G5）
 			const EHorizontalAlignment Align = bRibbon ? HAlign_Left : HAlign_Center;
@@ -129,7 +129,7 @@ namespace XWC3ShellPagesImpl
 				[SNew(STextBlock).Text(A._Text).Font(ItemFont).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? OffText : bSelected.Get() ? Cream : XWTheme::Text); })];
 			if (!A._Note.IsEmpty())
 			{
-				NameCol->AddSlot().AutoHeight().HAlign(Align).Padding(0.f, 1.f, 0.f, 0.f)[SNew(STextBlock).Text(A._Note).Font(Sans(ESize::XS)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? Bad : bSelected.Get() ? GoldLight : Dim); })];
+				NameCol->AddSlot().AutoHeight().HAlign(Align).Padding(0.f, 1.f, 0.f, 0.f)[SNew(STextBlock).Text(A._Note).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity_Lambda([this]() { return FSlateColor(!bEnabled ? Bad : bSelected.Get() ? GoldLight : Dim); })];
 			}
 			Row->AddSlot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, bRibbon ? 26.f : 0.f, 0.f)[NameCol];
 			ChildSlot[SNew(SBox).WidthOverride(W).HeightOverride(H)[Row]];
@@ -274,10 +274,10 @@ namespace XWC3ShellPagesImpl
 			Version = FText::Format(FText::FromString(TEXT("{0} · {1}")), Version, T(TEXT("UI.Shell.DevBuild")));
 #endif
 			// 标题照样张 13 .logo：楷体 96、字距 22、下投墨影；英文 18、字距 10（巡检 F4）
-			FSlateFontInfo TitleFont = Kai(ESize::H1, true);
+			FSlateFontInfo TitleFont = Kai(ESize::Heading1, true);
 			TitleFont.Size = 96;
 			TitleFont.LetterSpacing = 230;
-			FSlateFontInfo TitleEnFont = Sans(ESize::XL);
+			FSlateFontInfo TitleEnFont = Sans(ESize::ExtraLarge);
 			TitleEnFont.LetterSpacing = 555;
 			ChildSlot
 			[
@@ -454,7 +454,7 @@ namespace XWC3ShellPagesImpl
 			}
 			TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 			TArray<FXWC3Option> Opt;
-			auto Bool = [](bool b) { return b ? FString(TEXT("1")) : FString(TEXT("0")); };
+			auto Bool = [](bool bOn) { return bOn ? FString(TEXT("1")) : FString(TEXT("0")); };
 			TArray<FXWC3Option> OnOff = { { TEXT("1"), T(TEXT("UI.Settings.On")) }, { TEXT("0"), T(TEXT("UI.Settings.Off")) } };
 			if (Tab == 0)
 			{
@@ -662,7 +662,7 @@ namespace XWC3ShellPagesImpl
 							+ SVerticalBox::Slot().AutoHeight()[Label(Title, Kai(ESize::L, true), bOk ? Cream : OffText)]
 							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(Sub.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Sub, Sans(ESize::S), Dim)]]
 						]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Right, Sans(ESize::XS), bOk ? Dim : Bad)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Right, Sans(ESize::ExtraSmall), bOk ? Dim : Bad)]
 					]
 					]
 				];
@@ -890,6 +890,6 @@ namespace XWC3Shell
 		H->ClearAll();
 		H->Push(SXWLayerHost::ELayer::Page, SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(FLinearColor(0.02f, 0.015f, 0.025f, 0.85f)))]
-			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(Txt.IsEmpty() ? T(TEXT("UI.Shell.Loading")) : Txt, Kai(ESize::H2, true), Cream)]);
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(Txt.IsEmpty() ? T(TEXT("UI.Shell.Loading")) : Txt, Kai(ESize::Heading2, true), Cream)]);
 	}
 }

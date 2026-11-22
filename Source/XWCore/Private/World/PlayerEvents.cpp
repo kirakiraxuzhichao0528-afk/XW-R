@@ -32,7 +32,7 @@ namespace
 	const TCHAR* TableFile = TEXT("PlayerEvents.csv");
 
 	TMap<FName, FPlayerEventDef>& Defs() { static TMap<FName, FPlayerEventDef> M; return M; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{

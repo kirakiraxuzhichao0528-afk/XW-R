@@ -52,7 +52,7 @@ namespace XWTheme
 	extern const FLinearColor OffText;    // #8a7f88 做不了的钮字
 
 	// --- 字号九档（第四节；1600 x 900 下的像素，FontDPI = 72 所以字号 = 像素）---
-	enum class ESize : uint8 { XS, S, M, B, L, XL, H3, H2, H1 };
+	enum class ESize : uint8 { ExtraSmall, S, M, B, L, ExtraLarge, Heading3, Heading2, Heading1 };
 	float Px(ESize Size);
 
 	/** 文楷：标题、名字、按钮、年份、氛围句 */

@@ -84,7 +84,7 @@ namespace XWC3RevealImpl
 						[
 							SNew(SVerticalBox).Visibility_Lambda([this]() { return bFlipped[Index] ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(A._Title, Kai(ESize::L, true), A._bEmpty ? Dim : Gold)]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(A._Body, Sans(ESize::XS), A._bEmpty ? Dim : Cream, true, 84.f)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(A._Body, Sans(ESize::ExtraSmall), A._bEmpty ? Dim : Cream, true, 84.f)]
 						]
 					]
 				]

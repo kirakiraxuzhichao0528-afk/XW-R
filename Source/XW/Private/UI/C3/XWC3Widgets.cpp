@@ -179,7 +179,7 @@ namespace XWC3
 
 	TSharedRef<SWidget> RibbonTitle(const FText& InText, bool bGod)
 	{
-		FSlateFontInfo F = Kai(ESize::H2, true);
+		FSlateFontInfo F = Kai(ESize::Heading2, true);
 		F.LetterSpacing = 357;   // 10px / 28px
 		return SNew(SBox).HeightOverride(48.f).MinDesiredWidth(200.f)
 		[
@@ -238,7 +238,7 @@ namespace XWC3
 		const EButton K = InArgs._Kind;
 		auto Br = [](const TCHAR* N) { const FSlateBrush* B = Ribbon(N); return B ? *B : FSlateBrush(); };
 		FVector2f Size(240.f, 56.f);
-		FSlateFontInfo F = Kai(ESize::H3, true);
+		FSlateFontInfo F = Kai(ESize::Heading3, true);
 		FLinearColor Ink0 = Cream;
 		switch (K)
 		{
@@ -249,11 +249,11 @@ namespace XWC3
 			Style.SetNormal(Br(TEXT("ribbon/god"))).SetHovered(Br(TEXT("ribbon/god_hover"))).SetPressed(Br(TEXT("ribbon/god"))).SetDisabled(Br(TEXT("ribbon/main_off")));
 			break;
 		case EButton::Second:
-			Size = FVector2f(200.f, 46.f); F = Kai(ESize::XL, true); Ink0 = XWTheme::Text;
+			Size = FVector2f(200.f, 46.f); F = Kai(ESize::ExtraLarge, true); Ink0 = XWTheme::Text;
 			Style.SetNormal(Br(TEXT("ribbon/second"))).SetHovered(Br(TEXT("ribbon/second_hover"))).SetPressed(Br(TEXT("ribbon/second"))).SetDisabled(Br(TEXT("ribbon/second")));
 			break;
 		case EButton::Paper:
-			Size = FVector2f(130.f, 46.f); F = Kai(ESize::XL, true);
+			Size = FVector2f(130.f, 46.f); F = Kai(ESize::ExtraLarge, true);
 			Style.SetNormal(Br(TEXT("ribbon/paper"))).SetHovered(Br(TEXT("ribbon/paper_hover"))).SetPressed(Br(TEXT("ribbon/paper"))).SetDisabled(Br(TEXT("ribbon/main_off")));
 			break;
 		case EButton::FoldMain:
@@ -261,12 +261,12 @@ namespace XWC3
 			Style.SetNormal(Br(TEXT("ribbon/fold_main"))).SetHovered(Br(TEXT("ribbon/fold_main_hover"))).SetPressed(Br(TEXT("ribbon/fold_main_down"))).SetDisabled(Br(TEXT("ribbon/fold_main_off")));
 			break;
 		case EButton::FoldDark:
-			Size = FVector2f(294.f, 57.f); F = Kai(ESize::XL, true); Ink0 = XWTheme::Text;
+			Size = FVector2f(294.f, 57.f); F = Kai(ESize::ExtraLarge, true); Ink0 = XWTheme::Text;
 			Style.SetNormal(Br(TEXT("ribbon/fold_dark"))).SetHovered(Br(TEXT("ribbon/fold_dark_hover"))).SetPressed(Br(TEXT("ribbon/fold_dark"))).SetDisabled(Br(TEXT("ribbon/fold_dark")));
 			break;
 		case EButton::PaperLine:
 		{
-			Size = FVector2f(130.f, 46.f); F = Kai(ESize::XL, true); Ink0 = WoodText;
+			Size = FVector2f(130.f, 46.f); F = Kai(ESize::ExtraLarge, true); Ink0 = WoodText;
 			const FSlateRoundedBoxBrush L(FLinearColor::Transparent, 0.f, WoodLine, 1.5f);
 			const FSlateRoundedBoxBrush LH(WithAlpha(WoodLine, 0.15f), 0.f, WoodLine, 1.5f);
 			Style.SetNormal(L).SetHovered(LH).SetPressed(LH).SetDisabled(L);
@@ -303,7 +303,7 @@ namespace XWC3
 		{
 			ChildSlot[SNew(SOverlay)
 				+ SOverlay::Slot()[V]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, -22.f)[Label(InArgs._Why, Sans(ESize::XS), Bad)]];
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, -22.f)[Label(InArgs._Why, Sans(ESize::ExtraSmall), Bad)]];
 			return;
 		}
 		ChildSlot[V];
@@ -565,14 +565,14 @@ namespace XWC3
 
 	TSharedRef<SWidget> TipBox(const FTipContent& C, TAttribute<bool> bPinned, float Width)
 	{
-		FSlateFontInfo TF = Kai(ESize::XL, true);
+		FSlateFontInfo TF = Kai(ESize::ExtraLarge, true);
 		TF.LetterSpacing = 110;
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 		if (!C.PinnedLabel.IsEmpty())   // 「已钉住」单独一行、在标题上面（巡检 F4：原来和标题同一行，贴着标题右括号）
 		{
 			V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 0.f, 2.f)
 			[
-				SNew(STextBlock).Text(C.PinnedLabel).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(GodLight))
+				SNew(STextBlock).Text(C.PinnedLabel).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(GodLight))
 				.Visibility_Lambda([bPinned]() { return bPinned.Get() ? EVisibility::Visible : EVisibility::Collapsed; })
 			];
 		}
@@ -682,7 +682,7 @@ namespace XWC3
 							.ColorAndOpacity_Lambda([this, Off]() { return FSlateColor(!Item.bEnabled ? Off : IsHovered() ? Cream : XWTheme::Text); })
 						]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)
-						[Label(Item.Note, Sans(ESize::XS), !Item.bEnabled ? Bad : Item.bPower ? GodLight : Dim)]
+						[Label(Item.Note, Sans(ESize::ExtraSmall), !Item.bEnabled ? Bad : Item.bPower ? GodLight : Dim)]
 					]
 				];
 			}
@@ -753,7 +753,7 @@ namespace XWC3
 						SNew(SBorder).BorderImage(Round(9.f)).BorderBackgroundColor(Ink).Padding(2.f)
 						[
 							SNew(SBorder).BorderImage(Round(7.f)).BorderBackgroundColor(C).Padding(FMargin(4.f, 0.f))
-							[Label(FText::AsNumber(Alert.Count), Sans(ESize::XS, true), Ink)]
+							[Label(FText::AsNumber(Alert.Count), Sans(ESize::ExtraSmall, true), Ink)]
 						]
 					];
 				}
@@ -775,7 +775,7 @@ namespace XWC3
 				{
 					FTipContent T; T.Title = Alert.Line;
 					for (int32 I = 0; I < Alert.More.Num() && I < 5; ++I) { T.Rows.Add(Label(Alert.More[I], Sans(ESize::S), XWTheme::Text, true, 260.f)); }
-					if (Alert.More.Num() > 5) { T.Rows.Add(Label(FText::Format(XWText::Get(TEXT("UI.Hud.AlertMore")), FText::AsNumber(Alert.More.Num() - 5)), Sans(ESize::XS), Dim)); }
+					if (Alert.More.Num() > 5) { T.Rows.Add(Label(FText::Format(XWText::Get(TEXT("UI.Hud.AlertMore")), FText::AsNumber(Alert.More.Num() - 5)), Sans(ESize::ExtraSmall), Dim)); }
 					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false, 280.f), Geo, SharedThis(this)); }
 				}
 			}
@@ -802,7 +802,7 @@ namespace XWC3
 	TSharedRef<SWidget> AlertRow(const FText& LabelText, const TArray<FAlert>& Alerts)
 	{
 		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)[Label(LabelText, Sans(ESize::XS), Dim)];
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 4.f, 0.f)[Label(LabelText, Sans(ESize::ExtraSmall), Dim)];
 		for (const FAlert& A : Alerts) { H->AddSlot().AutoWidth().Padding(5.f, 0.f)[SNew(SAlertDot).Alert(A)]; }
 		return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(14, 10, 17, 209))).Padding(FMargin(14.f, 4.f))[H];
 	}
@@ -843,16 +843,16 @@ namespace XWC3
 		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
 		if (bYear)
 		{
-			FSlateFontInfo F = Kai(ESize::H3, true);
+			FSlateFontInfo F = Kai(ESize::Heading3, true);
 			F.LetterSpacing = 136;
 			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Value, F, Cream)];
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), FLinearColor::FromSRGBColor(FColor(0xff, 0xe3, 0xdc)))];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::ExtraSmall), FLinearColor::FromSRGBColor(FColor(0xff, 0xe3, 0xdc)))];
 		}
 		else
 		{
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[Label(LabelText, Sans(ESize::XS), Dim)];
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Value, Sans(ESize::XL, true), bGodValue ? GodLight : Cream)];
-			if (!Sub.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::XS), Up)]; }
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[Label(LabelText, Sans(ESize::ExtraSmall), Dim)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Value, Sans(ESize::ExtraLarge, true), bGodValue ? GodLight : Cream)];
+			if (!Sub.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(Sub, Sans(ESize::ExtraSmall), Up)]; }
 		}
 		return SNew(SCellFrame).bYear(bYear)[H];
 	}
@@ -862,7 +862,7 @@ namespace XWC3
 		return SNew(SBox).MinDesiredWidth(20.f).HeightOverride(20.f)
 		[
 			SNew(SBorder).BorderImage(Round(10.f)).BorderBackgroundColor(bRed ? Red : Line3).Padding(FMargin(5.f, 0.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)
-			[Label(N, Sans(ESize::XS, true), Cream)]
+			[Label(N, Sans(ESize::ExtraSmall, true), Cream)]
 		];
 	}
 
@@ -886,14 +886,14 @@ namespace XWC3
 		}
 		if (C.Tip)
 		{
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[SNew(STerm).Text(C.Label).Tip(C.Tip).Font(Sans(ESize::XS)).Color(Dim)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[SNew(STerm).Text(C.Label).Tip(C.Tip).Font(Sans(ESize::ExtraSmall)).Color(Dim)];
 		}
 		else
 		{
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[Label(C.Label, Sans(ESize::XS), Dim)];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 2.f, 8.f, 0.f)[Label(C.Label, Sans(ESize::ExtraSmall), Dim)];
 		}
-		H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(C.Value, Sans(ESize::XL, true), C.ValueColor.A > 0.f ? C.ValueColor : Cream)];
-		if (!C.Sub.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(C.Sub, Sans(ESize::XS), Up)]; }
+		H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(C.Value, Sans(ESize::ExtraLarge, true), C.ValueColor.A > 0.f ? C.ValueColor : Cream)];
+		if (!C.Sub.IsEmpty()) { H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 3.f, 0.f, 0.f)[Label(C.Sub, Sans(ESize::ExtraSmall), Up)]; }
 		return SNew(SCellFrame).bYear(false)[H];
 	}
 
@@ -1086,7 +1086,7 @@ namespace XWC3
 
 	namespace
 	{
-		FSlateFontInfo QuoteGlyphFont() { FSlateFontInfo F = Kai(ESize::H1, true); F.Size = 46.f; return F; }
+		FSlateFontInfo QuoteGlyphFont() { FSlateFontInfo F = Kai(ESize::Heading1, true); F.Size = 46.f; return F; }
 	}
 
 	TSharedRef<SWidget> Quote(const FText& InText, bool bVoice, float Width)
@@ -1099,7 +1099,7 @@ namespace XWC3
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(14.f, 2.f, 10.f, 0.f)   // 样张：左上一个大引号（原来是眼睛图标）
 				[SNew(SBox).WidthOverride(28.f).HeightOverride(44.f)[Label(FText::FromString(TEXT("\u201C")), QuoteGlyphFont(), bVoice ? Voice : GodLight)]]
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, bVoice ? VoiceFont(ESize::XL) : Kai(ESize::XL), C, true)]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, bVoice ? VoiceFont(ESize::ExtraLarge) : Kai(ESize::ExtraLarge), C, true)]
 			]
 		];
 	}
@@ -1111,8 +1111,8 @@ namespace XWC3
 		for (const FKeyHint& P : Pairs)
 		{
 			H->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 5.f, 0.f)
-			[SNew(SBorder).BorderImage(&Cap).Padding(FMargin(6.f, 1.f))[Label(P.Key, Sans(ESize::XS), Cream)]];
-			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(P.Text, Sans(ESize::XS), Dim)];
+			[SNew(SBorder).BorderImage(&Cap).Padding(FMargin(6.f, 1.f))[Label(P.Key, Sans(ESize::ExtraSmall), Cream)]];
+			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(P.Text, Sans(ESize::ExtraSmall), Dim)];
 		}
 		return H;
 	}
@@ -1345,7 +1345,7 @@ namespace XWC3
 		OnClicked = InArgs._OnClicked;
 		OnThreadDropped = InArgs._OnThreadDropped;
 		OnHovered = InArgs._OnHovered;
-		FSlateFontInfo NF = Kai(ESize::XL, true);
+		FSlateFontInfo NF = Kai(ESize::ExtraLarge, true);
 		NF.LetterSpacing = 220;
 		const FLinearColor Off = FLinearColor::FromSRGBColor(FColor(0x6b, 0x60, 0x68));
 		TSharedRef<SHorizontalBox> Right = SNew(SHorizontalBox);
@@ -1353,7 +1353,7 @@ namespace XWC3
 		else
 		{
 			if (!InArgs._Prefix.IsEmpty()) { Right->AddSlot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.f, 0.f, 4.f, 3.f)[Label(InArgs._Prefix, Sans(ESize::S), Cream)]; }
-			if (!InArgs._Count.IsEmpty()) { Right->AddSlot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.f, 0.f, 4.f, 0.f)[Label(InArgs._Count, Kai(ESize::H3, true), Gold)]; }
+			if (!InArgs._Count.IsEmpty()) { Right->AddSlot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.f, 0.f, 4.f, 0.f)[Label(InArgs._Count, Kai(ESize::Heading3, true), Gold)]; }
 			Right->AddSlot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.f, 0.f, 0.f, 3.f)[Label(InArgs._Unit, Sans(ESize::S), Cream)];
 		}
 		const FString Icon = InArgs._Icon;
@@ -1485,7 +1485,7 @@ namespace XWC3
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
 				[SNew(SBox).WidthOverride(18.f).HeightOverride(18.f)[SNew(SImage).Image(Image(Icon)).ColorAndOpacity(FSlateColor(bEnabled ? XWTheme::Text : Off))]]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(InText, F, bEnabled ? Cream : Off)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 2.f, 0.f, 0.f)[SNew(STextBlock).Text(Note).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(Dim))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 2.f, 0.f, 0.f)[SNew(STextBlock).Text(Note).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Dim))]
 			]
 		];
 		TSharedRef<SWidget> Btn = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bEnabled)
@@ -1517,7 +1517,7 @@ namespace XWC3
 		/** 火漆：蜡滴 + 字，整块转 -14 度 */
 		TSharedRef<SWidget> SealWidget(bool bDone)
 		{
-			FSlateFontInfo F = Kai(ESize::H2, true);
+			FSlateFontInfo F = Kai(ESize::Heading2, true);
 			F.Size = bDone ? 30.f : 21.f;
 			F.LetterSpacing = bDone ? 0 : -40;   // 三个字挤一点，留在蜡印的圈里
 			return SNew(SBox).WidthOverride(130.f).HeightOverride(130.f)
@@ -1537,7 +1537,7 @@ namespace XWC3
 		const FString Id = InArgs._Arcana.ToString();
 		FSlateFontInfo NumF = Kai(ESize::L, true);
 		NumF.LetterSpacing = 125;
-		FSlateFontInfo NameF = Kai(ESize::H3, true);
+		FSlateFontInfo NameF = Kai(ESize::Heading3, true);
 		NameF.LetterSpacing = 270;   // 6px
 		TSharedRef<SOverlay> Card = SNew(SOverlay)
 			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("oracle/frame")))]
@@ -1638,7 +1638,7 @@ namespace XWC3
 
 	void SPetitionCard::Construct(const FArguments& InArgs)
 	{
-		FSlateFontInfo TF = Kai(ESize::XL, true);
+		FSlateFontInfo TF = Kai(ESize::ExtraLarge, true);
 		TF.Size = 21.f;
 		TF.LetterSpacing = 190;   // 4px
 		TAttribute<bool> Hot = InArgs._bHot;
@@ -1673,7 +1673,7 @@ namespace XWC3
 
 	TSharedRef<SWidget> ReadPane(const FReadPaneArgs& Args)
 	{
-		FSlateFontInfo TF = Kai(ESize::H2, true);
+		FSlateFontInfo TF = Kai(ESize::Heading2, true);
 		TF.LetterSpacing = 357;
 		const TCHAR* RibbonName = Args.Ribbon == EPaneRibbon::God ? TEXT("ribbon/title_god") : TEXT("ribbon/title_red");
 		const FLinearColor Tint = Args.Ribbon == EPaneRibbon::Dead ? FLinearColor(0.32f, 0.30f, 0.33f, 1.f) : FLinearColor::White;

@@ -38,8 +38,8 @@ namespace XWC3YearImpl
 	int32& LastOpened() { static int32 V = INDEX_NONE; return V; }
 	FSimpleDelegate& Closed() { static FSimpleDelegate V; return V; }
 	int32& Page() { static int32 V = 0; return V; }
-	bool& Expanded() { static bool V = false; return V; }   // 「还有 N 条」展开（8-2 甲）
-	bool& Accounts() { static bool V = false; return V; }   // 年账一行展开（8-3 甲）
+	bool& Expanded() { static bool bValue = false; return bValue; }   // 「还有 N 条」展开（8-2 甲）
+	bool& Accounts() { static bool bValue = false; return bValue; }   // 年账一行展开（8-3 甲）
 	const EYearReportColumn Pages[] = { EYearReportColumn::Urgent, EYearReportColumn::Orders, EYearReportColumn::News, EYearReportColumn::Inform };
 	const TCHAR* PageKeys[] = { TEXT("UI.YearReport.TabUrgent"), TEXT("UI.YearReport.TabOrders"), TEXT("UI.YearReport.TabNews"), TEXT("UI.YearReport.TabInform") };
 	const int32 PageRows = 5;

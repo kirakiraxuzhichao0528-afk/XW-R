@@ -39,7 +39,7 @@ namespace XWC3EndingImpl
 	int32 YearOf(const FXWWorld& W, int32 Turn) { return XWCourtDay::GetCalendarOfTurn(W, Turn).Year; }
 
 	FName& CauseRef() { static FName V; return V; }
-	bool& History() { static bool B = false; return B; }
+	bool& History() { static bool bValue = false; return bValue; }
 	void Refresh();
 
 	bool IsWorldEnd(FName C) { return C == FName(TEXT("YogMadness")) || C == FName(TEXT("AzathothWakes")) || C == FName(TEXT("ShubSlain")); }
@@ -106,9 +106,9 @@ namespace XWC3EndingImpl
 		const FString Id = EndingId(W);
 		const XWCourtDay::FCalendar Cal = XWCourtDay::GetCalendarOfTurn(W, W.GetCurrentTurn());
 		// 样张 15 第一屏：中央门与眼的徽记（借 deco/emblem_open），大字楷体 84、字距 26、墨影（样张的神紫光晕 Slate 文字画不出，没做；巡检 F4）
-		FSlateFontInfo KindFont = Sans(ESize::XL);
+		FSlateFontInfo KindFont = Sans(ESize::ExtraLarge);
 		KindFont.LetterSpacing = 555;
-		FSlateFontInfo BigFont = Kai(ESize::H1, true);
+		FSlateFontInfo BigFont = Kai(ESize::Heading1, true);
 		BigFont.Size = 84;
 		BigFont.LetterSpacing = 310;
 		return SNew(SOverlay)
@@ -121,7 +121,7 @@ namespace XWC3EndingImpl
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Ending.Kind")), KindFont, Dim)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)
 				[SNew(STextBlock).Text(XWText::Get(*(TEXT("UI.Ending.Title.") + Id))).Font(BigFont).ColorAndOpacity(FSlateColor(Cream)).ShadowOffset(FVector2D(0.0, 6.0)).ShadowColorAndOpacity(Ink)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 22.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::XL), God)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 22.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::ExtraLarge), God)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
 					SNew(SHorizontalBox)

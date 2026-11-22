@@ -432,7 +432,7 @@ namespace XWC3PersonImpl
 			const FText Title = Fmt(TEXT("UI.Person.TagTitle"), TEXT("Name"), S(G.Name), TEXT("Kind"), KeyOr(TEXT("UI.Person.TagKind.") + KindId, TEXT("UI.Person.TagKind.Acquired")));
 			// 格宽 64、名字可折两行居中；角标是贴在圆章右上的小圆（样张 .tg .kd；巡检 G-11）
 			static const FSlateRoundedBoxBrush KdBrush(Ink, 7.5f, Dim, 1.f);
-			FSlateFontInfo KdFont = Sans(ESize::XS);
+			FSlateFontInfo KdFont = Sans(ESize::ExtraSmall);
 			KdFont.Size = 10.f;
 			TSharedRef<SWidget> Cell = SNew(SBox).WidthOverride(64.f)
 				[
@@ -452,7 +452,7 @@ namespace XWC3PersonImpl
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)
-					[SNew(STextBlock).Text(S(G.Name)).Font(Sans(ESize::XS)).ColorAndOpacity(FSlateColor(XWTheme::Text)).WrapTextAt(62.f).Justification(ETextJustify::Center)]
+					[SNew(STextBlock).Text(S(G.Name)).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(XWTheme::Text)).WrapTextAt(62.f).Justification(ETextJustify::Center)]
 				];
 			Box->AddSlot()[TipLines(Cell, Title, Lines, XWText::Has(*FlavorKey) ? XWText::Get(*FlavorKey) : FText::GetEmpty())];
 		}
@@ -564,8 +564,8 @@ namespace XWC3PersonImpl
 		for (int32 I = 0; I < GrowthMarks(G); ++I) { Marks += TEXT("▲"); }
 		TSharedRef<SWidget> Body = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(S(GetAttributeName(A)), Kai(ESize::M, true), bHigh ? GoldLight : Dim)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(bUnset ? T(TEXT("UI.Person.Unformed")) : XWText::Int(FMath::RoundToInt(V)), Sans(ESize::H3, true), bLow ? Dim : bHigh ? GoldLight : Cream)]
-			+ SVerticalBox::Slot().AutoHeight()[bUnset ? SNullWidget::NullWidget : Label(Fmt(TEXT("UI.Person.Growth"), TEXT("X"), GrowthWord(G), TEXT("M"), S(Marks)), Sans(ESize::XS), Dim)];
+			+ SVerticalBox::Slot().AutoHeight()[Label(bUnset ? T(TEXT("UI.Person.Unformed")) : XWText::Int(FMath::RoundToInt(V)), Sans(ESize::Heading3, true), bLow ? Dim : bHigh ? GoldLight : Cream)]
+			+ SVerticalBox::Slot().AutoHeight()[bUnset ? SNullWidget::NullWidget : Label(Fmt(TEXT("UI.Person.Growth"), TEXT("X"), GrowthWord(G), TEXT("M"), S(Marks)), Sans(ESize::ExtraSmall), Dim)];
 		const TSharedRef<SWidget> Framed = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bHigh ? RedTab : Ink2).Padding(FMargin(12.f, 8.f))[Body];
 		return TipLines(Framed, S(GetAttributeName(A)), { Fmt(TEXT("UI.Person.AttrTip"), TEXT("V"), XWText::Num(V, 1), TEXT("G"), XWText::Num(G, 2)) });
 	}
@@ -1312,7 +1312,7 @@ namespace XWC3PersonImpl
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(bSelf ? TEXT("pframered") : bDead ? TEXT("pframedim") : TEXT("pframe"), bDead ? Dim : XWTheme::Text, 40.f)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f)[XWC3Person::NameLink(P, Kai(ESize::M, true))]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Txt(Sub, ESize::XS, Dim)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Txt(Sub, ESize::ExtraSmall, Dim)]
 				]
 			];
 	}

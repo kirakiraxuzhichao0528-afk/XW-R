@@ -367,7 +367,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	// --- 地上的标、权能的标（C3 第 26 步，样张 33）：只在地图透镜（没开别的透镜）时画 ---
 	if (bBanners && L.Viewer.IsSet() && L.Lens == EXWLens::None)
 	{
-		const FSlateFontInfo MarkFont = XWTheme::Sans(XWTheme::ESize::XS, true);
+		const FSlateFontInfo MarkFont = XWTheme::Sans(XWTheme::ESize::ExtraSmall, true);
 		auto GroundMark = [&](int32 Tile, const FString& Text, const FLinearColor& Edge, bool bDashed)
 		{
 			FVector2f At;

@@ -22,7 +22,7 @@ namespace
 	const TCHAR* OrganOfKind = TEXT("OrganOf");
 
 	TArray<FInstitutionDef>& Rows() { static TArray<FInstitutionDef> A; return A; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -172,7 +172,7 @@ namespace
 {
 	struct FDutyRow { FName Institution; FName Duty; int32 Count = 1; };
 	TArray<FDutyRow>& DutyRows() { static TArray<FDutyRow> A; return A; }
-	bool& DutiesLoaded() { static bool b = false; return b; }
+	bool& DutiesLoaded() { static bool bValue = false; return bValue; }
 	TMap<FName, FDutyHandler>& Handlers() { static TMap<FName, FDutyHandler> M; return M; }
 	FDoerResolver& Resolver() { static FDoerResolver R = nullptr; return R; }
 

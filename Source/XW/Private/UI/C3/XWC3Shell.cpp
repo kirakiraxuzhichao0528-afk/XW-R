@@ -21,7 +21,7 @@ namespace XWC3ShellImpl
 	constexpr double VideoConfirmSeconds = 15.0;
 
 	FXWC3ShellHost& HostRef() { static FXWC3ShellHost H; return H; }
-	bool& Confirming() { static bool B = false; return B; }
+	bool& Confirming() { static bool bValue = false; return bValue; }
 	double& Deadline() { static double D = 0.0; return D; }
 	FText& KeyMessage() { static FText T; return T; }
 

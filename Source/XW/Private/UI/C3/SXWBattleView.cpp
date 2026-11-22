@@ -251,12 +251,12 @@ namespace XWC3BattleImpl
 					+ SVerticalBox::Slot().AutoHeight()
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(1.f)[Label(Name, Sans(ESize::XS, true), bActor ? GoldLight : Cream)]
+						+ SHorizontalBox::Slot().FillWidth(1.f)[Label(Name, Sans(ESize::ExtraSmall, true), bActor ? GoldLight : Cream)]
 						+ SHorizontalBox::Slot().AutoWidth()[Label(Float, Sans(ESize::S, true), Bad)]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f)[Bar(U.MaxHealth > 0.f ? U.Health / U.MaxHealth : 0.f, God, 84.f)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 1.f)[U.bMonster ? SNullWidget::NullWidget : Bar(U.Morale / 100.f, Gold, 84.f)]
-					+ SVerticalBox::Slot().AutoHeight()[Label(TagOf(U), Sans(ESize::XS), U.bInspired ? Gold : Bad)]
+					+ SVerticalBox::Slot().AutoHeight()[Label(TagOf(U), Sans(ESize::ExtraSmall), U.bInspired ? Gold : Bad)]
 				]
 			]
 		];
@@ -297,14 +297,14 @@ namespace XWC3BattleImpl
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Bar(U.MaxHealth > 0.f ? U.Health / U.MaxHealth : 0.f, God, 90.f)]
 							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[U.bMonster ? SNullWidget::NullWidget : Bar(U.Morale / 100.f, Gold, 60.f)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(TagOf(U), Sans(ESize::XS), U.bInspired ? Gold : Bad)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(TagOf(U), Sans(ESize::ExtraSmall), U.bInspired ? Gold : Bad)]
 						]
 					]
 				];
 			}
 			if (Mine.Num() > 4)
 			{
-				Body->AddSlot().AutoHeight()[SNew(SLink).Text(bMore ? XWText::Get(TEXT("UI.Battle.Fold")) : Fmt(TEXT("UI.Battle.MorePeople"), TEXT("N"), XWText::Int(Mine.Num() - 4))).Font(Sans(ESize::XS))
+				Body->AddSlot().AutoHeight()[SNew(SLink).Text(bMore ? XWText::Get(TEXT("UI.Battle.Fold")) : Fmt(TEXT("UI.Battle.MorePeople"), TEXT("N"), XWText::Int(Mine.Num() - 4))).Font(Sans(ESize::ExtraSmall))
 					.OnClicked(FSimpleDelegate::CreateLambda([Flag = &bMore, Refresh]() { *Flag = !*Flag; Refresh.ExecuteIfBound(); }))];
 			}
 		}
@@ -482,7 +482,7 @@ namespace XWC3BattleImpl
 			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 330.f)]; }
 			if (Done.Num() > 4)
 			{
-				Lines->AddSlot().AutoHeight().Padding(0.f, 4.f)[SNew(SLink).Text(XWText::Get(S().bAllLines ? TEXT("UI.Battle.Fold") : TEXT("UI.Battle.AllLines"))).Font(Sans(ESize::XS))
+				Lines->AddSlot().AutoHeight().Padding(0.f, 4.f)[SNew(SLink).Text(XWText::Get(S().bAllLines ? TEXT("UI.Battle.Fold") : TEXT("UI.Battle.AllLines"))).Font(Sans(ESize::ExtraSmall))
 					.OnClicked(FSimpleDelegate::CreateLambda([]() { S().bAllLines = !S().bAllLines; Refresh(); }))];
 			}
 
@@ -506,7 +506,7 @@ namespace XWC3BattleImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(U.Name), Sans(ESize::XS), IsOurs(U) ? Gold : Bad)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(U.Name), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
 					];
 					++Shown;
 				}
@@ -645,7 +645,7 @@ namespace XWC3BattleImpl
 						SNew(SPanelC3).Title(XWText::Get(TEXT("UI.Battle.ResultTitle"))).Padding(FMargin(30.f, 48.f, 30.f, 18.f))
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Word, Kai(ESize::H2, true), GoldLight)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Word, Kai(ESize::Heading2, true), GoldLight)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 4.f)[Label(Fmt(TEXT("UI.Battle.ResLine"), TEXT("Place"), PlaceText(), TEXT("Year"), YearOf(R.Turn), TEXT("R"), XWText::Int(Rounds)), Sans(ESize::S), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 12.f)[Label(Sentence, Sans(ESize::M), XWTheme::Text, true, 560.f)]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(SideName(true), SideLine(true))]

@@ -36,7 +36,7 @@ namespace XWC3EraImpl
 
 	const FXWWorld* W() { return XWC3Court::World(); }
 	TSet<int32>& Shown() { static TSet<int32> V; return V; }   // 这一局出过横幅的时代（界面自己记，不进存档）
-	bool& Open() { static bool V = false; return V; }
+	bool& Open() { static bool bValue = false; return bValue; }
 	FSimpleDelegate& Closed() { static FSimpleDelegate V; return V; }
 
 	FText EraName(EEra E) { return Fmt(TEXT("UI.Era.Name"), TEXT("Era"), FText::FromString(GetEraName(E))); }
@@ -167,7 +167,7 @@ namespace XWC3EraImpl
 			const FString FlavorKey = FString(TEXT("UI.Era.Flavor.")) + GetEraId(Era);
 			FSlateFontInfo Kind = Sans(ESize::L);
 			Kind.LetterSpacing = 1000;
-			FSlateFontInfo Big = Kai(ESize::H1, true);
+			FSlateFontInfo Big = Kai(ESize::Heading1, true);
 			Big.Size = 84;
 			Big.LetterSpacing = 260;
 			FSlateFontInfo Flav = Kai(ESize::L);

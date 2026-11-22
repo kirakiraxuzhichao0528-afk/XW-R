@@ -156,7 +156,7 @@ namespace XWC3ExploreImpl
 	{
 		if (InTag.IsEmpty()) { return SNullWidget::NullWidget; }
 		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Line2)).Padding(1.f)
-			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(6.f, 0.f))[Label(InTag, Sans(ESize::XS), GodText)]];
+			[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(6.f, 0.f))[Label(InTag, Sans(ESize::ExtraSmall), GodText)]];
 	}
 
 	/** 红字提醒前的「!」小牌 */
@@ -196,7 +196,7 @@ namespace XWC3ExploreImpl
 		void Rebuild();
 	private:
 		TSharedPtr<SBox> Body;
-		bool GroupOpen[3] = { false, false, false };   // 左栏三组（神迹 · 落叶之地 · 树根与残骸）展开与否；选中项所在的组总展开（巡检 F5：默认只展开当前组）
+		bool bGroupOpen[3] = { false, false, false };   // 左栏三组（神迹 · 落叶之地 · 树根与残骸）展开与否；选中项所在的组总展开（巡检 F5：默认只展开当前组）
 		bool bGuardOpen = false;                        // 守卫一行展开与否（样张：收着，展开看剪影、名字、菱形）
 		TSharedRef<SWidget> Row(const FText& Name, const FText& InTag, const FText& Summary, const FText& State, bool bDim, bool bOn, ESel S, int32 Id, bool bMenu, const FString& Icon);
 		TSharedRef<SWidget> SiteDetail(const FXWWorld& W, const FExploreSite& S);
@@ -243,7 +243,7 @@ namespace XWC3ExploreImpl
 		V->AddSlot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(D ? D->DisplayName : XWExploration::Describe(W, S)), Kai(ESize::H3, true), Cream)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(D ? D->DisplayName : XWExploration::Describe(W, S)), Kai(ESize::Heading3, true), Cream)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[SNew(STerm).Text(ClassName).Tip([ClassName, ClassId](int32) { FTipContent C; C.Title = ClassName; C.Rows.Add(Label(XWText::Get(*(TEXT("UI.Explore.ClassTip.") + ClassId)), Sans(ESize::M), XWTheme::Text, true, 280.f)); return C; })]
 		];
 		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(WhereLine(W, S.Tile), Sans(ESize::M), Dim)];
@@ -266,7 +266,7 @@ namespace XWC3ExploreImpl
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(bLead ? TEXT("pframebig") : TEXT("pframe"), Dim, 52.f)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[PersonLink(W, P)]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(X && X->IsIncapacitated() ? T(TEXT("UI.Explore.Down")) : FText::GetEmpty(), Sans(ESize::XS), Bad)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(X && X->IsIncapacitated() ? T(TEXT("UI.Explore.Down")) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Bad)]
 				];
 			}
 			TSharedRef<SHorizontalBox> YearCells = SNew(SHorizontalBox);
@@ -309,7 +309,7 @@ namespace XWC3ExploreImpl
 				+ SHorizontalBox::Slot().FillWidth(1.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(GName, Kai(ESize::H3, true), Cream)]
+					+ SVerticalBox::Slot().AutoHeight()[Label(GName, Kai(ESize::Heading3, true), Cream)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Diamonds(Tier, 5, Red)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(Word, Sans(ESize::M, true), Bad)]]
 					+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.Explore.Danger")), Kai(ESize::M), Dim, true)]
 				];
@@ -350,7 +350,7 @@ namespace XWC3ExploreImpl
 		V->AddSlot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(Kd ? Kd->DisplayName : L.Kind.ToString()), Kai(ESize::H3, true), Cream)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(Kd ? Kd->DisplayName : L.Kind.ToString()), Kai(ESize::Heading3, true), Cream)]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[SNew(STerm).Text(RingWord).Tip([RingWord](int32) { FTipContent C; C.Title = RingWord; C.Rows.Add(Label(XWText::Get(TEXT("UI.Explore.RingTip")), Sans(ESize::M), XWTheme::Text, true, 280.f)); return C; })]
 		];
 		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(WhereLine(W, L.Tile), Sans(ESize::M), Dim)];
@@ -397,7 +397,7 @@ namespace XWC3ExploreImpl
 		for (FPersonHandle G : W.AdamState.Guardians) { const FPerson* P = W.GetEntities().FindPerson(G); if (P && P->IsStanding()) { ++Standing; } }
 		const bool bCaged = XWAdam::IsCaged(W);
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		V->AddSlot().AutoHeight()[Label(T(TEXT("UI.Explore.Root.Name")), Kai(ESize::H3, true), Cream)];
+		V->AddSlot().AutoHeight()[Label(T(TEXT("UI.Explore.Root.Name")), Kai(ESize::Heading3, true), Cream)];
 		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(T(TEXT("UI.Explore.Root.Where")), Sans(ESize::M), Dim, true)];
 		if (!bCaged)   // 20-9 甲：救出以后只留一句结果与守卫
 		{
@@ -498,13 +498,13 @@ namespace XWC3ExploreImpl
 		int32 SelGroup = 2;
 		if (Sel == ESel::Leaf) { SelGroup = 1; }
 		else if (Sel == ESel::Site) { SelGroup = Wonders.ContainsByPredicate([this](const FExploreSite* S) { return S->Id == SelId; }) ? 0 : 2; }
-		GroupOpen[SelGroup] = true;
+		bGroupOpen[SelGroup] = true;
 		TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
 		auto Group = [this, &Left](int32 G, const FText& Title, const FText& Sum, const FString& Icon, const TSharedRef<SWidget>& Content)
 		{
 			Left->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
-				SNew(SConclusionFold).Title(Title).Icon(Icon).Summary(Sum).OpenFlag(&GroupOpen[G])[Content]
+				SNew(SConclusionFold).Title(Title).Icon(Icon).Summary(Sum).OpenFlag(&bGroupOpen[G])[Content]
 			];
 		};
 		{

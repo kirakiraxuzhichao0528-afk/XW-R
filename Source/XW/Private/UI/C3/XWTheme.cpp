@@ -59,15 +59,15 @@ namespace XWTheme
 	{
 		switch (Size)
 		{
-		case ESize::XS: return 12.f;
+		case ESize::ExtraSmall: return 12.f;
 		case ESize::S:  return 13.f;
 		case ESize::M:  return 14.f;
 		case ESize::B:  return 15.f;
 		case ESize::L:  return 16.f;
-		case ESize::XL: return 18.f;
-		case ESize::H3: return 22.f;
-		case ESize::H2: return 28.f;
-		case ESize::H1: return 36.f;
+		case ESize::ExtraLarge: return 18.f;
+		case ESize::Heading3: return 22.f;
+		case ESize::Heading2: return 28.f;
+		case ESize::Heading1: return 36.f;
 		default:        return 15.f;
 		}
 	}

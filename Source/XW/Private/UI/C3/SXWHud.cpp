@@ -194,7 +194,7 @@ namespace XWC3HudImpl
 			if (!W) { return T; }
 			TArray<TPair<FName, float>> By;
 			XWHoldings::GetYearFlow(*W, FHolder::Treasury(XWC3Court::YogCiv()), Yield, YearOfTurn(W->GetCurrentTurn() - 1), By);
-			T.Rows.Add(XWC3::Label(XWText::Get(By.Num() > 0 ? TEXT("UI.Hud.LastYear") : TEXT("UI.YearReport.FlowNone")), Sans(ESize::XS), Dim));
+			T.Rows.Add(XWC3::Label(XWText::Get(By.Num() > 0 ? TEXT("UI.Hud.LastYear") : TEXT("UI.YearReport.FlowNone")), Sans(ESize::ExtraSmall), Dim));
 			for (int32 I = 0; I < By.Num() && I < 8; ++I)
 			{
 				T.Rows.Add(SNew(SHorizontalBox)
@@ -273,7 +273,7 @@ namespace XWC3HudImpl
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::S, true), bOn ? Cream : OffText)]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::XS), bOn ? GodLight : Bad, true, 114.f)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::ExtraSmall), bOn ? GodLight : Bad, true, 114.f)]
 				]
 			];
 		return WithTip(Cell, [Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 300.f)); return T; });
@@ -385,7 +385,7 @@ namespace XWC3HudImpl
 				TSharedRef<SHorizontalBox> Lent = SNew(SHorizontalBox);
 				Row->AddSlot().AutoWidth()[SNew(SOverlay)   // 组头叠在两格上方，不占高度：五格同一基线
 					+ SOverlay::Slot()[Lent]
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, -16.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Powers.AdamLentHead")), Sans(ESize::XS), GodLight)]];
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, -16.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Powers.AdamLentHead")), Sans(ESize::ExtraSmall), GodLight)]];
 				Lent->AddSlot().AutoWidth()[PowerCell(EYogAbility::KinSense, TEXT("menu/listen"), XWText::Get(TEXT("UI.Menu.AdamLent")), true, Aiming(EYogAbility::KinSense), StartAim(EYogAbility::KinSense))];
 				const int32 Cool = XWYogAbilities::GetCooldownLeft(W, EYogAbility::BloodPull);
 				Lent->AddSlot().AutoWidth()[PowerCell(EYogAbility::BloodPull, TEXT("icon/ic-chain"), Cool > 0 ? XWTheme::Fmt(TEXT("UI.Powers.Cooldown"), TEXT("N"), XWText::Int(Cool)) : XWText::Get(TEXT("UI.Powers.NeedErrands")), false, false, FSimpleDelegate())];   // 11-4 甲：差事面板（第 15 步）里用
@@ -432,7 +432,7 @@ namespace XWC3HudImpl
 								[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility(Dots.Contains(Id) ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
 								]
 							]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::XS), bOn ? Cream : OffText)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f, 0.f, 0.f)[Label(Name, Sans(ESize::ExtraSmall), bOn ? Cream : OffText)]
 						]
 					];
 				V->AddSlot().AutoHeight()[WithTip(Item, [Name, bOn, Later](int32) { FTipContent T; T.Title = Name; if (!bOn) { T.Rows.Add(Label(Later, Sans(ESize::S), Dim)); } return T; })];
@@ -497,7 +497,7 @@ namespace XWC3HudImpl
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[Label(F.Line, Sans(ESize::S), XWTheme::Text, true, 280.f)]
-							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(F.Tile != INDEX_NONE ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Hud.FeedClick")), Sans(ESize::XS), Dim)]]
+							+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility(F.Tile != INDEX_NONE ? EVisibility::HitTestInvisible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Hud.FeedClick")), Sans(ESize::ExtraSmall), Dim)]]
 						]
 					]
 				];

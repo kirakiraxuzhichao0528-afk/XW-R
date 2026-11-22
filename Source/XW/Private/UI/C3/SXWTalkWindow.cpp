@@ -46,7 +46,7 @@ namespace XWC3TalkImpl
 	FPersonHandle& Target() { static FPersonHandle V; return V; }
 	FName& Intent() { static FName V; return V; }
 	FString& Note() { static FString V; return V; }
-	bool& Paused() { static bool V = false; return V; }
+	bool& Paused() { static bool bValue = false; return bValue; }
 	int32& Revealed() { static int32 V = 0; return V; }       // 放出了几句（规则一次排出至多 3 句，界面一句一句放）
 	int32& RevealDialogue() { static int32 V = INDEX_NONE; return V; }
 	double& NextReveal() { static double V = 0.0; return V; }
@@ -132,7 +132,7 @@ namespace XWC3TalkImpl
 				];
 			}
 			Header->AddSlot().AutoHeight()[Faces];
-			if (bPoker) { Header->AddSlot().AutoHeight()[Label(XWText::Get(TEXT("UI.Talk.Menu.Poker")), Sans(ESize::XS), Dim)]; }
+			if (bPoker) { Header->AddSlot().AutoHeight()[Label(XWText::Get(TEXT("UI.Talk.Menu.Poker")), Sans(ESize::ExtraSmall), Dim)]; }
 		}
 		if (bLine)
 		{
@@ -244,7 +244,7 @@ namespace XWC3TalkImpl
 				[Label(FText::FromString(PersonName(Q.Speaker).ToString() + TEXT("\uff1a") + QT), Sans(ESize::S), Dim)]
 			];
 		}
-		Bubble->AddSlot().AutoHeight()[Label(FText::FromString(Said), Sans(ESize::XL), bHost ? GodText : Cream, true, 520.f)];
+		Bubble->AddSlot().AutoHeight()[Label(FText::FromString(Said), Sans(ESize::ExtraLarge), bHost ? GodText : Cream, true, 520.f)];
 		if (!L.Proposal.IsNone())
 		{
 			Bubble->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Talk.ProposalTag"), TEXT("Act"), XWText::Get(*(TEXT("CaseActions.") + L.Proposal.ToString() + TEXT(".Name")))), Sans(ESize::S, true), Gold)];
@@ -260,7 +260,7 @@ namespace XWC3TalkImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Label(PersonName(L.Speaker), Kai(ESize::L, true), Gold)]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(OfficeName(L.Speaker), Sans(ESize::XS), Dim)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(OfficeName(L.Speaker), Sans(ESize::ExtraSmall), Dim)]
 			];
 		}
 		Col->AddSlot().AutoHeight().HAlign(bHost ? HAlign_Right : HAlign_Left).Padding(0.f, 4.f, 0.f, 0.f)
@@ -416,7 +416,7 @@ namespace XWC3TalkImpl
 			// 群头（T2）
 			int32 Topic = 0;
 			for (const FDialogue& X : W->Dialogues.List) { if (X.Kind == D->Kind && X.Turn == D->Turn && X.Id <= D->Id) { ++Topic; } }
-			FSlateFontInfo HF = Kai(ESize::H3, true);
+			FSlateFontInfo HF = Kai(ESize::Heading3, true);
 			HF.LetterSpacing = 190;
 			TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 18.f, 0.f)
@@ -533,7 +533,7 @@ namespace XWC3TalkImpl
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
 						[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(StanceColor(S.Stance)))]]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(PersonName(P), Sans(ESize::M, true), S.bMuted ? OffText : (Target() == P ? GoldLight : Cream))]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(S.bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : StanceName(S.Stance), Sans(ESize::XS), Dim)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(S.bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : StanceName(S.Stance), Sans(ESize::ExtraSmall), Dim)]
 					]
 				];
 			}
@@ -570,7 +570,7 @@ namespace XWC3TalkImpl
 					]
 				];
 			}
-			Side->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.FilesHint")), Sans(ESize::XS), Dim)];
+			Side->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.FilesHint")), Sans(ESize::ExtraSmall), Dim)];
 			Side->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
 			FName DecideWhy;
 			const bool bCanDecide = XWDialogue::CanDecide(*W, *D, &DecideWhy);

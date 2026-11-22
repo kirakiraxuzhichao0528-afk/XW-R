@@ -112,9 +112,9 @@ namespace XWC3GodWarImpl
 		if (!Wd) { return; }
 		D.People.StableSort([Wd, Id](const FPersonHandle& A, const FPersonHandle& B)
 		{
-			const bool LA = Locked(Id, A), LB = Locked(Id, B);
-			if (LA != LB) { return LA; }
-			if (LA && LB) { return A == Wd->GetProtagonist(); }
+			const bool bLockedA = Locked(Id, A), bLockedB = Locked(Id, B);
+			if (bLockedA != bLockedB) { return bLockedA; }
+			if (bLockedA && bLockedB) { return A == Wd->GetProtagonist(); }
 			const FPerson* PA = Wd->GetEntities().FindPerson(A);
 			const FPerson* PB = Wd->GetEntities().FindPerson(B);
 			return (PA ? PA->GetHeldDivinity() : 0.f) > (PB ? PB->GetHeldDivinity() : 0.f);
@@ -143,7 +143,7 @@ namespace XWC3GodWarImpl
 		No.StableSort([&Blood](const TPair<FPersonHandle, EGodWarResult>& A, const TPair<FPersonHandle, EGodWarResult>& B) { return Blood(A.Key) > Blood(B.Key); });
 	}
 
-	bool& ShowNo() { static bool V = false; return V; }
+	bool& ShowNo() { static bool bValue = false; return bValue; }
 
 	TSharedRef<SWidget> Fill(const FLinearColor& Col, float Wd = 0.f, float H = 0.f)
 	{
@@ -182,14 +182,14 @@ namespace XWC3GodWarImpl
 		else if (D->People.Num() >= MaxTeam(Id)) { State = ResultText(EGodWarResult::TooMany); StateCol = Bad; }
 		else { State = XWText::Get(TEXT("UI.GodWar.ClickAdd")); }
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(State, Sans(ESize::S, true), StateCol)];
-		if (bOk && Wd && XWErrands::IsBusy(*Wd, H)) { Right->AddSlot().AutoHeight().HAlign(HAlign_Right)[Label(XWText::Get(TEXT("UI.GodWar.OnErrand")), Sans(ESize::XS), Dim)]; }   // 19-4 甲：照样能编入
+		if (bOk && Wd && XWErrands::IsBusy(*Wd, H)) { Right->AddSlot().AutoHeight().HAlign(HAlign_Right)[Label(XWText::Get(TEXT("UI.GodWar.OnErrand")), Sans(ESize::ExtraSmall), Dim)]; }   // 19-4 甲：照样能编入
 		TSharedRef<SWidget> Body = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Portrait(TEXT("pframe"), Dim, 40.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Label(PersonName(H), Kai(ESize::B, true), bIn ? GoldLight : Cream)]
-				+ SVerticalBox::Slot().AutoHeight()[Label(Sub, Sans(ESize::XS), Dim)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(Sub, Sans(ESize::ExtraSmall), Dim)]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Right];
 		const bool bCanToggle = bOk && !Locked(Id, H) && (bIn || D->People.Num() < MaxTeam(Id));
@@ -213,9 +213,9 @@ namespace XWC3GodWarImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[Fill(H.IsSet() ? Panel2 : Ink2)]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 6.f, 0.f, 0.f)[H.IsSet() ? Portrait(TEXT("pframe"), Dim, 52.f) : Label(FText::FromString(TEXT("+")), Kai(ESize::XL), Line3)]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(2.f, 0.f, 2.f, 6.f)[Label(H.IsSet() ? PersonName(H) : FText::GetEmpty(), Sans(ESize::XS), Cream)]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, 2.f, 4.f, 0.f)[Label(Locked(Id, H) ? XWText::Get(TEXT("UI.GodWar.LockMark")) : FText::GetEmpty(), Sans(ESize::XS, true), Gold)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 6.f, 0.f, 0.f)[H.IsSet() ? Portrait(TEXT("pframe"), Dim, 52.f) : Label(FText::FromString(TEXT("+")), Kai(ESize::ExtraLarge), Line3)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(2.f, 0.f, 2.f, 6.f)[Label(H.IsSet() ? PersonName(H) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Cream)]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, 2.f, 4.f, 0.f)[Label(Locked(Id, H) ? XWText::Get(TEXT("UI.GodWar.LockMark")) : FText::GetEmpty(), Sans(ESize::ExtraSmall, true), Gold)]
 			];
 			if (H.IsSet() && Locked(Id, H))
 			{
@@ -244,13 +244,13 @@ namespace XWC3GodWarImpl
 		const int32 Tile = G->EarthTile;
 		TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(GodName(H), Kai(ESize::L, true), bPicked ? GoldLight : Cream)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.GodSub"), TEXT("Kind"), GodKind(H), TEXT("N"), Num(XWGodWar::GetBlood(*Wd, H))), Sans(ESize::XS), Dim)]
-			+ SVerticalBox::Slot().AutoHeight()[Label(Landed != INDEX_NONE ? Fmt(TEXT("UI.GodWar.Landed"), TEXT("Year"), Year(Landed), TEXT("Where"), WhereOf(Tile)) : WhereOf(Tile), Sans(ESize::XS), Dim)];
-		if (Busy.IsSet()) { Lines->AddSlot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.BusyBy"), TEXT("Civ"), CivName(Busy)), Sans(ESize::XS, true), Bad)]; }
+			+ SVerticalBox::Slot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.GodSub"), TEXT("Kind"), GodKind(H), TEXT("N"), Num(XWGodWar::GetBlood(*Wd, H))), Sans(ESize::ExtraSmall), Dim)]
+			+ SVerticalBox::Slot().AutoHeight()[Label(Landed != INDEX_NONE ? Fmt(TEXT("UI.GodWar.Landed"), TEXT("Year"), Year(Landed), TEXT("Where"), WhereOf(Tile)) : WhereOf(Tile), Sans(ESize::ExtraSmall), Dim)];
+		if (Busy.IsSet()) { Lines->AddSlot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.BusyBy"), TEXT("Civ"), CivName(Busy)), Sans(ESize::ExtraSmall, true), Bad)]; }
 		TSharedRef<SWidget> Body = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Lines]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
-			[SNew(SLink).Text(XWText::Get(TEXT("UI.GodWar.ShowOnMap"))).Font(Sans(ESize::XS)).OnClicked(FSimpleDelegate::CreateLambda([Tile]() { XWC3Court::FocusTile(Tile); }))];
+			[SNew(SLink).Text(XWText::Get(TEXT("UI.GodWar.ShowOnMap"))).Font(Sans(ESize::ExtraSmall)).OnClicked(FSimpleDelegate::CreateLambda([Tile]() { XWC3Court::FocusTile(Tile); }))];
 		return Press(RowBox(Body, bPicked, Busy.IsSet()), FSimpleDelegate::CreateLambda([D, Tile, OnChanged]() { D->Tile = Tile; OnChanged.ExecuteIfBound(); }), !Busy.IsSet());
 	}
 
@@ -341,17 +341,17 @@ namespace XWC3GodWar
 		{
 			TArray<FGodHandle> Gods;
 			EarthGods(Gods);
-			L->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(Fmt(TEXT("UI.GodWar.EarthGods"), TEXT("N"), XWText::Int(Gods.Num())), Kai(ESize::XL, true), Gold)];
+			L->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(Fmt(TEXT("UI.GodWar.EarthGods"), TEXT("N"), XWText::Int(Gods.Num())), Kai(ESize::ExtraLarge, true), Gold)];
 			if (Gods.Num() == 0) { L->AddSlot().AutoHeight()[Label(XWText::Get(TEXT("UI.GodWar.CardNoGod")), Sans(ESize::M), Dim)]; }
 			for (FGodHandle H : Gods) { L->AddSlot().AutoHeight().Padding(0.f, 2.f)[GodRow(D, H, OnChanged)]; }
 		}
 		else
 		{
 			const float Tr = Treasury();
-			L->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.GodWar.ShubTarget")), Kai(ESize::XL, true), Gold)];
+			L->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.GodWar.ShubTarget")), Kai(ESize::ExtraLarge, true), Gold)];
 			L->AddSlot().AutoHeight()[RowBox(SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(TEXT("UI.GodWar.Shub")), Kai(ESize::L, true), GoldLight)]
-				+ SVerticalBox::Slot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.GodSub"), TEXT("Kind"), XWText::Get(TEXT("UI.GodWar.Outer")), TEXT("N"), Num(Target)), Sans(ESize::XS), Dim)], true)];
+				+ SVerticalBox::Slot().AutoHeight()[Label(Fmt(TEXT("UI.GodWar.GodSub"), TEXT("Kind"), XWText::Get(TEXT("UI.GodWar.Outer")), TEXT("N"), Num(Target)), Sans(ESize::ExtraSmall), Dim)], true)];
 			L->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Label(Fmt(TEXT("UI.GodWar.ShubWarn"), TEXT("N"), Num(EP().ShubCost), TEXT("A"), Num(Tr), TEXT("B"), Num(Tr - EP().ShubCost)), Sans(ESize::M), Bad, true, 420.f)];
 		}
 
@@ -374,7 +374,7 @@ namespace XWC3GodWar
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Label(Fmt(TEXT("UI.GodWar.TeamTitle"), TEXT("N"), XWText::Int(Draft.People.Num()), TEXT("M"), XWText::Int(MaxTeam(EdictId))), Kai(ESize::XL, true), Gold)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Label(Fmt(TEXT("UI.GodWar.TeamTitle"), TEXT("N"), XWText::Int(Draft.People.Num()), TEXT("M"), XWText::Int(MaxTeam(EdictId))), Kai(ESize::ExtraLarge, true), Gold)]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(12.f, 0.f, 0.f, 2.f)[Label(XWText::Get(TEXT("UI.GodWar.TeamHint")), Sans(ESize::S), Dim)]
 			]
 			+ SVerticalBox::Slot().AutoHeight()[Slots(D, EdictId, OnChanged)]

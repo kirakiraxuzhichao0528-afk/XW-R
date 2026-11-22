@@ -73,10 +73,10 @@ namespace
 
 	TArray<FOfficeDef>& OfficeRows() { static TArray<FOfficeDef> A; return A; }
 	TArray<FOfficeGradeDef>& GradeRows() { static TArray<FOfficeGradeDef> A; return A; }
-	bool& OfficesLoaded() { static bool b = false; return b; }
-	bool& GradesLoaded() { static bool b = false; return b; }
+	bool& OfficesLoaded() { static bool bValue = false; return bValue; }
+	bool& GradesLoaded() { static bool bValue = false; return bValue; }
 	TArray<FPeerageDef>& PeerRows() { static TArray<FPeerageDef> A; return A; }
-	bool& PeersLoaded() { static bool b = false; return b; }
+	bool& PeersLoaded() { static bool bValue = false; return bValue; }
 
 	void LoadOffices(TArray<FString>& OutErrors)
 	{

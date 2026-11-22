@@ -23,7 +23,7 @@ namespace XWC3StoryImpl
 	using namespace XWTheme;
 	using namespace XWC3;
 
-	bool& Open() { static bool V = false; return V; }
+	bool& Open() { static bool bValue = false; return bValue; }
 	TFunction<void(int32)>& Choose() { static TFunction<void(int32)> V; return V; }
 	FSimpleDelegate& Skip() { static FSimpleDelegate V; return V; }
 
@@ -45,7 +45,7 @@ namespace XWC3StoryImpl
 	/** 段标胶囊（主线金、结局红） */
 	TSharedRef<SWidget> SegTag(const FText& T, const FLinearColor& Col)
 	{
-		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Col)).Padding(FMargin(10.f, 2.f))[Label(T, Sans(ESize::XS, true), Ink)];
+		return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Col)).Padding(FMargin(10.f, 2.f))[Label(T, Sans(ESize::ExtraSmall, true), Ink)];
 	}
 
 	/** 一项选项：键帽数字 + 字；悬停左边紫竖条 */

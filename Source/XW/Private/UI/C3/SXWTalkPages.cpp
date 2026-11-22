@@ -40,9 +40,9 @@ namespace XWC3TalkPagesImpl
 	int32& Step() { static int32 V = 1; return V; }
 	TArray<FPersonHandle>& Picked() { static TArray<FPersonHandle> V; return V; }
 	int32& Topic() { static int32 V = INDEX_NONE; return V; }     // 议题线号；INDEX_NONE = 不设议题
-	bool& More() { static bool V = false; return V; }
+	bool& More() { static bool bValue = false; return bValue; }
 	FName& PageKind() { static FName V; return V; }
-	bool& Carried() { static bool V = false; return V; }   // 入口页拖进来的：进页时不清选择
+	bool& Carried() { static bool bValue = false; return bValue; }   // 入口页拖进来的：进页时不清选择
 
 	const FDialogue* OpenOf(FName Kind)
 	{
@@ -118,7 +118,7 @@ namespace XWC3TalkPagesImpl
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().FillHeight(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)
-							[Label(XWText::Get(Book.Num() > 0 ? TEXT("UI.Talk.DropHere") : TEXT("UI.Talk.AllDone")), Kai(ESize::H3, true), Dim)]
+							[Label(XWText::Get(Book.Num() > 0 ? TEXT("UI.Talk.DropHere") : TEXT("UI.Talk.AllDone")), Kai(ESize::Heading3, true), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 							[SNew(SButtonC3).Kind(EButton::Second).Width(200.f).Text(XWText::Get(TEXT("UI.Talk.EndCouncil"))).OnClicked(FSimpleDelegate::CreateLambda(End))]
 						]
@@ -241,8 +241,8 @@ namespace XWC3TalkPagesImpl
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(W ? XWFamily::GetDisplayName(*W, P) : FString()), Kai(ESize::L, true), Cream)]
-							+ SVerticalBox::Slot().AutoHeight()[Label(O ? XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))) : FText::GetEmpty(), Sans(ESize::XS), Dim)]
-							+ SVerticalBox::Slot().AutoHeight()[Label(Tag, Sans(ESize::XS), Gold)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(O ? XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Dim)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(Tag, Sans(ESize::ExtraSmall), Gold)]
 						]
 					]
 				]
@@ -293,7 +293,7 @@ namespace XWC3TalkPagesImpl
 			const int32 SummonsLeft = FMath::Max(0, EP.SummonsPerCourt - W->Court.SummonsUsed);
 			const FTalkKindDef* K = XWDialogue::FindKind(PageKind());
 			const int32 MaxSeats = K ? K->Seats : 3;
-			FSlateFontInfo TF = Kai(ESize::H3, true);
+			FSlateFontInfo TF = Kai(ESize::Heading3, true);
 			TF.LetterSpacing = 190;
 			// 步骤条
 			// 步骤条：带圈序号、中间短线、居中（照样张 06 .flow3，巡检 G-6：原来左对齐纯文字）
@@ -404,7 +404,7 @@ namespace XWC3TalkPagesImpl
 						SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([Thread]() { Topic() = Thread; return FReply::Handled(); })
 						[
 							SNew(SVerticalBox).RenderOpacity(bTheirs || Topic() == Thread ? 1.f : 0.55f)
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(bTheirs ? XWTheme::Fmt(TEXT("UI.Talk.ByWho"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, By))) : FText::GetEmpty(), Sans(ESize::XS, true), Gold)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(bTheirs ? XWTheme::Fmt(TEXT("UI.Talk.ByWho"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, By))) : FText::GetEmpty(), Sans(ESize::ExtraSmall, true), Gold)]
 							+ SVerticalBox::Slot().AutoHeight()[SNew(SPetitionCard).Icon(XWC3Court::KindIcon(*C)).Title(XWC3Court::ShortName(*C)).bUrgent(C->bSudden).Scale(0.7f).bHot(Topic() == Thread)]
 						]
 					];
@@ -419,7 +419,7 @@ namespace XWC3TalkPagesImpl
 							[
 								SNew(SVerticalBox)
 								+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Talk.NoTopic")), Kai(ESize::L, true), Cream)]
-								+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.NoTopicSub")), Sans(ESize::XS), Dim, true, 82.f)]
+								+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.NoTopicSub")), Sans(ESize::ExtraSmall), Dim, true, 82.f)]
 							]
 						]
 					]

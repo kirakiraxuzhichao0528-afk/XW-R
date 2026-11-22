@@ -83,7 +83,7 @@ namespace
 	TArray<FTalkKindDef>& Kinds() { static TArray<FTalkKindDef> A; return A; }
 	TArray<FTalkFaceDef>& Faces() { static TArray<FTalkFaceDef> A; return A; }
 	TArray<FTalkWritebackDef>& Writebacks() { static TArray<FTalkWritebackDef> A; return A; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void ParseEffects(const FString& Cell, TArray<TPair<FName, float>>& Out, const FString& Where, TArray<FString>& OutErrors)
 	{

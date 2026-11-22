@@ -62,7 +62,7 @@ namespace
 	constexpr int32 PushBlocks = 3;
 
 	TArray<FPolicyDef>& Rows() { static TArray<FPolicyDef> T; return T; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void FillTexts()
 	{

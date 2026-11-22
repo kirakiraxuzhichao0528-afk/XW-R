@@ -18,7 +18,7 @@
 
 namespace XWC3LensImpl
 {
-	bool& Legend() { static bool V = false; return V; }
+	bool& Legend() { static bool bValue = false; return bValue; }
 
 	AXWDemoPlayerController* Controller()
 	{
@@ -127,7 +127,7 @@ namespace XWC3LensImpl
 								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)   // 标名是名词虚线，悬停一句（样张 U8）
 								[SNew(STerm).Text(Name).Level(1).Tip([Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 280.f)); return T; })]
 								+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)
-								[Label(Rows[I].Note ? XWText::Get(Rows[I].Note) : FText::GetEmpty(), Sans(ESize::XS), Dim)]
+								[Label(Rows[I].Note ? XWText::Get(Rows[I].Note) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Dim)]
 							]
 						];
 					}

@@ -94,7 +94,7 @@ using namespace Shared;
 namespace
 {
 	TArray<FEdictDef>& Storage() { static TArray<FEdictDef> List; return List; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -161,7 +161,7 @@ namespace
 	FXWDataTableRegistrar GTable(TEXT("Edicts"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 
 	TArray<FEdictKindDef>& KindStorage() { static TArray<FEdictKindDef> A; return A; }
-	bool& KindsLoaded() { static bool b = false; return b; }
+	bool& KindsLoaded() { static bool bValue = false; return bValue; }
 	void LoadKinds(TArray<FString>& OutErrors)
 	{
 		TArray<FEdictKindDef> Out;

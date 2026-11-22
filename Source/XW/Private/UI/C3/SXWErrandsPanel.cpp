@@ -217,7 +217,7 @@ namespace XWC3ErrandsImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring"))).ColorAndOpacity(FSlateColor(Col))]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(FText::FromString(FString::Printf(TEXT("%d"), FMath::RoundToInt(Frac * 100.f))), Sans(ESize::XS, true), Cream)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(FText::FromString(FString::Printf(TEXT("%d"), FMath::RoundToInt(Frac * 100.f))), Sans(ESize::ExtraSmall, true), Cream)]
 			];
 	}
 
@@ -235,7 +235,7 @@ namespace XWC3ErrandsImpl
 			if (!E) { ChildSlot[SNullWidget::NullWidget]; return; }
 			const bool bActive = E->Status == EErrandStatus::Active;
 			TSharedRef<SHorizontalBox> Tags = SNew(SHorizontalBox);
-			auto AddTag = [&Tags](const FText& Txt, const FLinearColor& Col) { Tags->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Label(Txt, Sans(ESize::XS, true), Col)]; };
+			auto AddTag = [&Tags](const FText& Txt, const FLinearColor& Col) { Tags->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[Label(Txt, Sans(ESize::ExtraSmall, true), Col)]; };
 			if (IsSecret(*E)) { AddTag(T(TEXT("UI.Errands.Secret")), GodLight); }
 			if (bActive && XWErrands::IsNudged(*W, Id)) { AddTag(T(TEXT("UI.Errands.Nudged")), GodLight); }
 			if (!bActive)
@@ -396,7 +396,7 @@ namespace XWC3ErrandsImpl
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).WidthOverride(110.f).HeightOverride(6.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Col))]]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)[Label(T(Keys[I]), Sans(ESize::XS, I == Current), I == Current ? Cream : Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)[Label(T(Keys[I]), Sans(ESize::ExtraSmall, I == Current), I == Current ? Cream : Dim)]
 			];
 		}
 		return Row;
@@ -494,7 +494,7 @@ namespace XWC3ErrandsImpl
 			+ SHorizontalBox::Slot().FillWidth(1.f)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Label(KindName(E->Kind), Kai(ESize::H3, true), Cream)]
+				+ SVerticalBox::Slot().AutoHeight()[Label(KindName(E->Kind), Kai(ESize::Heading3, true), Cream)]
 				+ SVerticalBox::Slot().AutoHeight()[Small(Tg.IsEmpty() ? When : FText::Format(FText::FromString(TEXT("{0} {1} · {2}")), Cat, Tg, When))]
 			]
 		];

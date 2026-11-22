@@ -33,8 +33,8 @@ namespace XWC3EventImpl
 	TArray<FCard>& Queue() { static TArray<FCard> V; return V; }
 	int32& Index() { static int32 V = 0; return V; }
 	int32& ReportYear() { static int32 V = 0; return V; }
-	bool& Open() { static bool V = false; return V; }
-	bool& Docked() { static bool V = false; return V; }   // 「查看位置」后卡缩到左边
+	bool& Open() { static bool bValue = false; return bValue; }
+	bool& Docked() { static bool bValue = false; return bValue; }   // 「查看位置」后卡缩到左边
 	FSimpleDelegate& Done() { static FSimpleDelegate V; return V; }
 
 	void Refresh();

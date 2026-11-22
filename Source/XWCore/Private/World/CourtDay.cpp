@@ -19,7 +19,7 @@ namespace XWCourtDay
 namespace
 {
 	TArray<FCourtSegmentDef>& Rows() { static TArray<FCourtSegmentDef> A; return A; }
-	bool& Loaded() { static bool b = false; return b; }
+	bool& Loaded() { static bool bValue = false; return bValue; }
 
 	void Load(TArray<FString>& OutErrors)
 	{

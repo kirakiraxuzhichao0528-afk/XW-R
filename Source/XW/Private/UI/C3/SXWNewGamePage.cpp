@@ -396,7 +396,7 @@ namespace XWC3CapitalImpl
 	using XWC3NewGameImpl::T;
 
 	FXWC3CapitalHost& Host() { static FXWC3CapitalHost H; return H; }
-	bool& Active() { static bool B = false; return B; }
+	bool& Active() { static bool bValue = false; return bValue; }
 	TWeakPtr<SWidget>& Banner() { static TWeakPtr<SWidget> V; return V; }
 	TWeakPtr<SWidget>& Card() { static TWeakPtr<SWidget> V; return V; }
 	FString& CityName() { static FString S; return S; }

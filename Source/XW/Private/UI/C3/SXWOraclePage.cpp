@@ -71,9 +71,9 @@ namespace XWC3OracleImpl
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
-		FSlateFontInfo NF = Sans(ESize::XL);
+		FSlateFontInfo NF = Sans(ESize::ExtraLarge);
 		NF.Size = 20.f;
-		FSlateFontInfo VF = Sans(ESize::XL, true);
+		FSlateFontInfo VF = Sans(ESize::ExtraLarge, true);
 		VF.Size = 22.f;
 		const FLinearColor Sep = bFirst ? FLinearColor::Transparent : Line2;
 		return SNew(SVerticalBox)
@@ -192,7 +192,7 @@ namespace XWC3OracleImpl
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
-		FSlateFontInfo TF = Kai(ESize::XL, true);
+		FSlateFontInfo TF = Kai(ESize::ExtraLarge, true);
 		TF.Size = 19.f;
 		TF.LetterSpacing = 110;
 		const FText Title = Face.bLit && Face.Item
@@ -314,14 +314,14 @@ namespace XWC3OracleImpl
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 110.f, -10.f))[SNew(STentacles).bMirror(true)];
 			if (!W || Screen == 0)   // 这次没有牌：照「无事」页写一句，外壳的「继续」照常
 			{
-				FSlateFontInfo Big = Kai(ESize::H1, true);
+				FSlateFontInfo Big = Kai(ESize::Heading1, true);
 				Big.Size = 52.f;
 				Big.LetterSpacing = 300;
 				O->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(TEXT("UI.Oracle.NoCard")), Big, Cream)]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.NoCardFlavor")), Kai(ESize::XL), Dim)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Oracle.NoCardFlavor")), Kai(ESize::ExtraLarge), Dim)]
 				];
 				Body->SetContent(O);
 				return;
@@ -374,7 +374,7 @@ namespace XWC3OracleImpl
 			// 换一张（余 1 次 / 本次已换过）、确认
 			FString Why;
 			const bool bCanSwap = XWOracles::CanSwap(*W, &Why);
-			FSlateFontInfo SF = Kai(ESize::XL, true);
+			FSlateFontInfo SF = Kai(ESize::ExtraLarge, true);
 			SF.LetterSpacing = 110;
 			O->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 352.f, 42.f))
 			[
