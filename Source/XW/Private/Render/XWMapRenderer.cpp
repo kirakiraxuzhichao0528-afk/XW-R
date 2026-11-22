@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Render/XWMapRenderer.h"
+#include "Render/XWMapRendererImpl.h"
 #include "Algo/Reverse.h"
 #include "World/ResourceTypes.h"
 #include "World/BuildingTiles.h"
@@ -110,6 +111,8 @@ namespace
 
 AXWMapRenderer::AXWMapRenderer()
 {
+	Impl = MakePimpl<FXWMapRendererImpl>();
+
 	// 效果层的灯要呼吸、点击时闪一下（R-8）：有效果了才开 Tick（SpawnModelFX / ReactTile）
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
@@ -1940,8 +1943,8 @@ void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) co
 
 void AXWMapRenderer::ClearKayKitLayers()
 {
-	DecorInstancesByTile.Reset();
-	DecorHiddenTiles.Reset();
+	Impl->DecorInstancesByTile.Reset();
+	Impl->DecorHiddenTiles.Reset();
 	ClearModelFX(0);   // R-8：层上的实例下面一起清
 	ClearModelFX(1);
 	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
@@ -1966,10 +1969,10 @@ void AXWMapRenderer::ClearKayKitLayers()
 
 void AXWMapRenderer::HideDecorOnTile(int32 TileIndex)
 {
-	if (DecorHiddenTiles.Contains(TileIndex)) { return; }
-	DecorHiddenTiles.Add(TileIndex);
+	if (Impl->DecorHiddenTiles.Contains(TileIndex)) { return; }
+	Impl->DecorHiddenTiles.Add(TileIndex);
 	TArray<TPair<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>, int32>> Instances;
-	DecorInstancesByTile.MultiFind(TileIndex, Instances);
+	Impl->DecorInstancesByTile.MultiFind(TileIndex, Instances);
 	for (const TPair<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>, int32>& Instance : Instances)
 	{
 		UHierarchicalInstancedStaticMeshComponent* Layer = Instance.Key.Get();
@@ -1982,7 +1985,7 @@ void AXWMapRenderer::HideDecorOnTile(int32 TileIndex)
 	}
 	// 装饰带的效果（间歇泉的蒸汽之类）一起藏，点了也不再冒（R-8）
 	TArray<FXWReactRef> Refs;
-	ReactByTile[0].MultiFind(TileIndex, Refs);
+	Impl->ReactByTile[0].MultiFind(TileIndex, Refs);
 	for (const FXWReactRef& R : Refs)
 	{
 		UInstancedStaticMeshComponent* Layer = R.Layer.Get();
@@ -1993,7 +1996,7 @@ void AXWMapRenderer::HideDecorOnTile(int32 TileIndex)
 			Layer->UpdateInstanceTransform(R.Id, Transform, /*bWorldSpace=*/false, /*bMarkRenderStateDirty=*/true);
 		}
 	}
-	PlacedFXByTile[0].Remove(TileIndex);
+	Impl->PlacedFXByTile[0].Remove(TileIndex);
 }
 
 
@@ -2252,7 +2255,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			const int32 Added = Layer->AddInstance(Xf);
 			if (DecorTile != INDEX_NONE)
 			{
-				DecorInstancesByTile.Add(DecorTile, { Layer, Added });
+				Impl->DecorInstancesByTile.Add(DecorTile, { Layer, Added });
 				SpawnModelFX(Mesh, Layer, Added, Xf, { DecorTile }, 0);   // R-8
 			}
 		}
@@ -2346,7 +2349,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 					const int32 Added = Layer->AddInstance(Xf);
 					if (DecorTile != INDEX_NONE)
 					{
-						DecorInstancesByTile.Add(DecorTile, { Layer, Added });
+						Impl->DecorInstancesByTile.Add(DecorTile, { Layer, Added });
 						SpawnModelFX(Mesh, Layer, Added, Xf, { DecorTile }, 0);   // R-8
 					}
 				}
@@ -2529,8 +2532,8 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		CenterZ[Index] = (Tiers[Index] < 0 || SlopeDirs.Contains(Index)) ? Sum / 6.0f
 			: Tiers[Index] * LayerH + TileReliefLift(Result.Map.GetTile(Index));
 	}
-	PixelCornerZ = CornerZ;
-	PixelCenterZ = CenterZ;
+	Impl->PixelCornerZ = CornerZ;
+	Impl->PixelCenterZ = CenterZ;
 
 	// --- 格子信息图 ---------------------------------------------------------
 	TArray<FColor> Info;
@@ -2686,7 +2689,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 float AXWMapRenderer::PixelGroundZ(float X, float Y) const
 {
 	const int32 Tile = LocalPointToTile(X, Y);
-	if (Tile == INDEX_NONE || !PixelCenterZ.IsValidIndex(Tile) || !PixelCornerZ.IsValidIndex(Tile * 6 + 5)) { return -100000.0f; }
+	if (Tile == INDEX_NONE || !Impl->PixelCenterZ.IsValidIndex(Tile) || !Impl->PixelCornerZ.IsValidIndex(Tile * 6 + 5)) { return -100000.0f; }
 	const FVector C = GetTileWorldLocation(Tile, LastMapWidth, LastMapHeight);
 	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
 	const FVector2D Corner[6] =
@@ -2695,7 +2698,7 @@ float AXWMapRenderer::PixelGroundZ(float X, float Y) const
 		FVector2D(0.0, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5), FVector2D(-HalfWidth, -HexRadius * 0.5),
 	};
 	const FVector2D P(X - C.X, Y - C.Y);
-	const float Cz = PixelCenterZ[Tile];
+	const float Cz = Impl->PixelCenterZ[Tile];
 	// 扇形三角（格心、角 K、角 K+1）里的重心坐标
 	for (int32 K = 0; K < 6; ++K)
 	{
@@ -2705,7 +2708,7 @@ float AXWMapRenderer::PixelGroundZ(float X, float Y) const
 		const double U = (P.X * B.Y - P.Y * B.X) / Det, V = (A.X * P.Y - A.Y * P.X) / Det;
 		if (U >= -1e-4 && V >= -1e-4 && U + V <= 1.0 + 1e-4)
 		{
-			return Cz + U * (PixelCornerZ[Tile * 6 + K] - Cz) + V * (PixelCornerZ[Tile * 6 + (K + 1) % 6] - Cz);
+			return Cz + U * (Impl->PixelCornerZ[Tile * 6 + K] - Cz) + V * (Impl->PixelCornerZ[Tile * 6 + (K + 1) % 6] - Cz);
 		}
 	}
 	return Cz;
@@ -2713,8 +2716,8 @@ float AXWMapRenderer::PixelGroundZ(float X, float Y) const
 
 float AXWMapRenderer::RiverSdfAt(float X, float Y) const
 {
-	const int32 I = FMath::FloorToInt((X - RiverSdfMin.X) / RiverSdfStep), J = FMath::FloorToInt((Y - RiverSdfMin.Y) / RiverSdfStep);
-	return (I >= 0 && J >= 0 && I < RiverSdfW && J < RiverSdfH && RiverSdfCm.Num() == RiverSdfW * RiverSdfH) ? RiverSdfCm[J * RiverSdfW + I] : 1e9f;
+	const int32 I = FMath::FloorToInt((X - Impl->RiverSdfMin.X) / RiverSdfStep), J = FMath::FloorToInt((Y - Impl->RiverSdfMin.Y) / RiverSdfStep);
+	return (I >= 0 && J >= 0 && I < Impl->RiverSdfW && J < Impl->RiverSdfH && Impl->RiverSdfCm.Num() == Impl->RiverSdfW * Impl->RiverSdfH) ? Impl->RiverSdfCm[J * Impl->RiverSdfW + I] : 1e9f;
 }
 
 namespace
@@ -2755,7 +2758,7 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
-	if (PixelCornerZ.Num() != TileCount * 6 || PixelCenterZ.Num() != TileCount) { return; }
+	if (Impl->PixelCornerZ.Num() != TileCount * 6 || Impl->PixelCenterZ.Num() != TileCount) { return; }
 
 	const float HalfW = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
 	const FVector2D CornerOffsets[6] =
@@ -2807,8 +2810,8 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	}
 	if (Edges.Num() == 0)
 	{
-		RiverSdfCm.Reset();
-		RiverSdfW = RiverSdfH = 0;
+		Impl->RiverSdfCm.Reset();
+		Impl->RiverSdfW = Impl->RiverSdfH = 0;
 		return;
 	}
 	// 每个顶点挨着哪几格
@@ -2825,8 +2828,8 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	{
 		const FIntPoint K = KeyOf(Verts[V].P);
 		const FVector2D C = CenterOf(T);
-		for (int32 I = 0; I < 6; ++I) { if (KeyOf(C + CornerOffsets[I]) == K) { return PixelCornerZ[T * 6 + I]; } }
-		return PixelCenterZ[T];
+		for (int32 I = 0; I < 6; ++I) { if (KeyOf(C + CornerOffsets[I]) == K) { return Impl->PixelCornerZ[T * 6 + I]; } }
+		return Impl->PixelCenterZ[T];
 	};
 
 	// --- 2. 连成河道：从端点、汇流点出发走到下一个端点或汇流点 ----------------------
@@ -2885,10 +2888,10 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 				const int32 S0 = Sides[0], S1 = Sides[1];
 				const bool bCliff = FMath::Max(FMath::Abs(CornerZAt(S0, Line[N]) - CornerZAt(S1, Line[N])), FMath::Abs(CornerZAt(S0, Line[N + 1]) - CornerZAt(S1, Line[N + 1]))) > 5.0f;
 				// 两侧有落差，或一侧是丘陵 / 山（压了角，边上一样高，往格心是上坡）：水整条挪到低的一侧
-				if (bCliff || FMath::Abs(PixelCenterZ[S0] - PixelCenterZ[S1]) > 5.0f)
+				if (bCliff || FMath::Abs(Impl->PixelCenterZ[S0] - Impl->PixelCenterZ[S1]) > 5.0f)
 				{
-					const float H0 = CornerZAt(S0, Line[N]) + CornerZAt(S0, Line[N + 1]) + PixelCenterZ[S0];
-					const float H1 = CornerZAt(S1, Line[N]) + CornerZAt(S1, Line[N + 1]) + PixelCenterZ[S1];
+					const float H0 = CornerZAt(S0, Line[N]) + CornerZAt(S0, Line[N + 1]) + Impl->PixelCenterZ[S0];
+					const float H1 = CornerZAt(S1, Line[N]) + CornerZAt(S1, Line[N + 1]) + Impl->PixelCenterZ[S1];
 					const FVector2D Mid = (E.A + E.B) * 0.5;
 					E.bShift = true;
 					E.Low = (CenterOf(H0 > H1 ? S1 : S0) - Mid).GetSafeNormal();
@@ -3192,10 +3195,10 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	if (FogComponent && FogComponent->GetFogTexture()) { ApplyRiverFxFog(FogComponent->GetFogTexture(), true); }
 
 	// --- 5. 到河道的距离图（10 厘米一格，编码 d ∈ [−40, 87.5] 厘米 → 0 ~ 255）--------------
-	RiverSdfMin = FVector2D(-HexRadius * 2.0f, -HexRadius * 2.0f);
-	RiverSdfW = Align(FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / RiverSdfStep), 256);   // 宽对齐 256（上传时行距不用补齐）
-	RiverSdfH = FMath::CeilToInt((MapH * 1.5f * HexRadius + HexRadius * 4.0f) / RiverSdfStep);
-	RiverSdfCm.Init(1e9f, RiverSdfW * RiverSdfH);
+	Impl->RiverSdfMin = FVector2D(-HexRadius * 2.0f, -HexRadius * 2.0f);
+	Impl->RiverSdfW = Align(FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / RiverSdfStep), 256);   // 宽对齐 256（上传时行距不用补齐）
+	Impl->RiverSdfH = FMath::CeilToInt((MapH * 1.5f * HexRadius + HexRadius * 4.0f) / RiverSdfStep);
+	Impl->RiverSdfCm.Init(1e9f, Impl->RiverSdfW * Impl->RiverSdfH);
 	for (const TArray<FRiverSample>& Samples : LineSamples)
 	{
 		for (int32 I = 0; I + 1 < Samples.Num(); ++I)
@@ -3204,30 +3207,30 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 			const FRiverSample& B = Samples[I + 1];
 			if (A.bHidden || B.bHidden) { continue; }
 			const float Reach = FMath::Max(A.HalfWidth, B.HalfWidth) + 40.0f;
-			const int32 X0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.X, B.P.X) - Reach - RiverSdfMin.X) / RiverSdfStep));
-			const int32 X1 = FMath::Min(RiverSdfW - 1, FMath::CeilToInt((FMath::Max(A.P.X, B.P.X) + Reach - RiverSdfMin.X) / RiverSdfStep));
-			const int32 Y0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.Y, B.P.Y) - Reach - RiverSdfMin.Y) / RiverSdfStep));
-			const int32 Y1 = FMath::Min(RiverSdfH - 1, FMath::CeilToInt((FMath::Max(A.P.Y, B.P.Y) + Reach - RiverSdfMin.Y) / RiverSdfStep));
+			const int32 X0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.X, B.P.X) - Reach - Impl->RiverSdfMin.X) / RiverSdfStep));
+			const int32 X1 = FMath::Min(Impl->RiverSdfW - 1, FMath::CeilToInt((FMath::Max(A.P.X, B.P.X) + Reach - Impl->RiverSdfMin.X) / RiverSdfStep));
+			const int32 Y0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.Y, B.P.Y) - Reach - Impl->RiverSdfMin.Y) / RiverSdfStep));
+			const int32 Y1 = FMath::Min(Impl->RiverSdfH - 1, FMath::CeilToInt((FMath::Max(A.P.Y, B.P.Y) + Reach - Impl->RiverSdfMin.Y) / RiverSdfStep));
 			const FVector2D D = B.P - A.P;
 			const float LL = FMath::Max(float(D.SizeSquared()), 1e-4f);
 			for (int32 J = Y0; J <= Y1; ++J)
 			{
 				for (int32 I2 = X0; I2 <= X1; ++I2)
 				{
-					const FVector2D Q(RiverSdfMin.X + (I2 + 0.5f) * RiverSdfStep, RiverSdfMin.Y + (J + 0.5f) * RiverSdfStep);
+					const FVector2D Q(Impl->RiverSdfMin.X + (I2 + 0.5f) * RiverSdfStep, Impl->RiverSdfMin.Y + (J + 0.5f) * RiverSdfStep);
 					const float T = FMath::Clamp(float(FVector2D::DotProduct(Q - A.P, D)) / LL, 0.0f, 1.0f);
 					const float Dist = float(FVector2D::Distance(Q, A.P + D * T)) - FMath::Lerp(A.HalfWidth, B.HalfWidth, T);
-					float& Cell = RiverSdfCm[J * RiverSdfW + I2];
+					float& Cell = Impl->RiverSdfCm[J * Impl->RiverSdfW + I2];
 					Cell = FMath::Min(Cell, Dist);
 				}
 			}
 		}
 	}
 	TArray<uint8> Bytes;
-	Bytes.SetNumUninitialized(RiverSdfCm.Num());
+	Bytes.SetNumUninitialized(Impl->RiverSdfCm.Num());
 	// 先夹再取整：没盖到的格是 1e9，乘 2 再取整会溢出成负数、夹成 0（= 贴着河），离河远的地方全画成河床（2026-11-02 查出）
-	for (int32 K = 0; K < RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp((RiverSdfCm[K] + 40.0f) * 2.0f, 0.0f, 255.0f))); }
-	RiverSdfTexture = UTexture2D::CreateTransient(RiverSdfW, RiverSdfH, PF_G8);
+	for (int32 K = 0; K < Impl->RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp((Impl->RiverSdfCm[K] + 40.0f) * 2.0f, 0.0f, 255.0f))); }
+	RiverSdfTexture = UTexture2D::CreateTransient(Impl->RiverSdfW, Impl->RiverSdfH, PF_G8);
 	if (RiverSdfTexture)
 	{
 		RiverSdfTexture->Filter = TF_Bilinear;
@@ -3244,10 +3247,10 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	{
 		if (!Mid || !RiverSdfTexture) { continue; }
 		Mid->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
-		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(RiverSdfMin.X, RiverSdfMin.Y, RiverSdfW * RiverSdfStep, 0.0f));
-		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
+		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(Impl->RiverSdfMin.X, Impl->RiverSdfMin.Y, Impl->RiverSdfW * RiverSdfStep, 0.0f));
+		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), Impl->RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
 	}
-	UE_LOG(LogXW, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, RiverSdfW, RiverSdfH, *FallWhere);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, Impl->RiverSdfW, Impl->RiverSdfH, *FallWhere);
 }
 
 void AXWMapRenderer::FlushKayKitCustomData()
@@ -3638,8 +3641,8 @@ void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizat
 	TArray<uint8> Explored;
 	Explored.SetNumZeroed(TileCount);
 	if (Knowledge) { for (int32 I = 0; I < TileCount; ++I) { Explored[I] = Knowledge->IsExplored(I) ? 1 : 0; } }
-	if (Explored == AbyssExploredCache && AbyssSkirtComponent->GetNumSections() > 0) { return; }
-	AbyssExploredCache = Explored;
+	if (Explored == Impl->AbyssExploredCache && AbyssSkirtComponent->GetNumSections() > 0) { return; }
+	Impl->AbyssExploredCache = Explored;
 	AbyssSkirtComponent->ClearAllMeshSections();
 	if (!Knowledge) { return; }
 
@@ -3766,7 +3769,7 @@ void AXWMapRenderer::AddFXParticles(const FXWModelFXItem& Item, const FTransform
 		Layer->SetCustomData(Id, Data, false);
 		if (Set < 2)
 		{
-			for (int32 T : Tiles) { ReactByTile[Set].Add(T, { Layer, Id, 6, true }); }
+			for (int32 T : Tiles) { Impl->ReactByTile[Set].Add(T, { Layer, Id, 6, true }); }
 		}
 	}
 	Layer->MarkRenderStateDirty();
@@ -3780,7 +3783,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 	if (Layer && InstanceId != INDEX_NONE && IsPrimMesh(Mesh))
 	{
 		if (Layer->NumCustomDataFloats < 4) { Layer->SetNumCustomDataFloats(4); }
-		for (int32 T : Tiles) { ReactByTile[Set].Add(T, { Layer, InstanceId, 3, false }); }
+		for (int32 T : Tiles) { Impl->ReactByTile[Set].Add(T, { Layer, InstanceId, 3, false }); }
 	}
 	const FXWModelFX* FX = XWModelFX::Find(Mesh->GetFName());
 	if (!FX) { return; }
@@ -3790,7 +3793,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 	Placed.FX = FX;
 	Placed.Xf = Xf;
 	Placed.Top = GetActorTransform().TransformPosition(Xf.TransformPosition(FVector(B.Origin.X, B.Origin.Y, B.Origin.Z + B.BoxExtent.Z)));
-	for (int32 T : Tiles) { PlacedFXByTile[Set].Add(T, Placed); }
+	for (int32 T : Tiles) { Impl->PlacedFXByTile[Set].Add(T, Placed); }
 
 	const float S = (float)Xf.GetScale3D().X;
 	const uint32 Base = (uint32)Tiles[0] * 2654435761u ^ (uint32)GetTypeHash(Mesh->GetFName()) ^ (uint32)InstanceId * 40503u;
@@ -3821,13 +3824,13 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 			Data[8] = bMist && Item.Outer > 0.0f ? Item.Inner / Item.Outer : 0.0f;
 			Data[9] = bMist ? Item.Opacity : 1.0f;
 			Surf->SetCustomData(Id, Data, true);
-			for (int32 T : Tiles) { ReactByTile[Set].Add(T, { Surf, Id, 1, true }); }
+			for (int32 T : Tiles) { Impl->ReactByTile[Set].Add(T, { Surf, Id, 1, true }); }
 			break;
 		}
 		case EXWModelFXType::Light:
 		{
 			// ⚠️ 装饰（Set 0 里不是天然神迹的）不点灯：一片林子上百盏灯撑不住
-			if (FXLights.Num() >= FXLightLimit || (Set == 0 && FX->React != TEXT("wonder"))) { break; }
+			if (Impl->FXLights.Num() >= FXLightLimit || (Set == 0 && FX->React != TEXT("wonder"))) { break; }
 			UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 			if (!Light) { break; }
 			Light->SetMobility(EComponentMobility::Movable);
@@ -3839,7 +3842,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 			Light->SetAttenuationRadius(Item.Radius * S);
 			Light->SetCastShadows(false);
 			Light->RegisterComponent();
-			FXWFXLight& L = FXLights.AddDefaulted_GetRef();
+			FXWFXLight& L = Impl->FXLights.AddDefaulted_GetRef();
 			L.Light = Light;
 			L.Base = Item.Intensity * FXLightScale;
 			L.Pulse = Item.Pulse;
@@ -3856,13 +3859,13 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 
 void AXWMapRenderer::ClearModelFX(int32 Set)
 {
-	ReactByTile[Set].Reset();
-	PlacedFXByTile[Set].Reset();
-	for (int32 I = FXLights.Num() - 1; I >= 0; --I)
+	Impl->ReactByTile[Set].Reset();
+	Impl->PlacedFXByTile[Set].Reset();
+	for (int32 I = Impl->FXLights.Num() - 1; I >= 0; --I)
 	{
-		if (FXLights[I].Set != Set) { continue; }
-		if (UPointLightComponent* L = FXLights[I].Light.Get()) { L->DestroyComponent(); }
-		FXLights.RemoveAtSwap(I);
+		if (Impl->FXLights[I].Set != Set) { continue; }
+		if (UPointLightComponent* L = Impl->FXLights[I].Light.Get()) { L->DestroyComponent(); }
+		Impl->FXLights.RemoveAtSwap(I);
 	}
 }
 
@@ -3877,7 +3880,7 @@ FString AXWMapRenderer::ReactTile(int32 TileIndex, FVector& OutWhisperAt)
 	for (int32 Set = 0; Set < 2; ++Set)
 	{
 		TArray<FXWReactRef> Refs;
-		ReactByTile[Set].MultiFind(TileIndex, Refs);
+		Impl->ReactByTile[Set].MultiFind(TileIndex, Refs);
 		for (const FXWReactRef& R : Refs)
 		{
 			UInstancedStaticMeshComponent* Layer = R.Layer.Get();
@@ -3888,7 +3891,7 @@ FString AXWMapRenderer::ReactTile(int32 TileIndex, FVector& OutWhisperAt)
 	}
 	for (UInstancedStaticMeshComponent* Layer : Dirty) { Layer->MarkRenderStateDirty(); }
 
-	for (FXWFXLight& L : FXLights)
+	for (FXWFXLight& L : Impl->FXLights)
 	{
 		if (L.Tiles.Contains(TileIndex)) { L.Flash = 1.0f; }
 	}
@@ -3902,7 +3905,7 @@ FString AXWMapRenderer::ReactTile(int32 TileIndex, FVector& OutWhisperAt)
 	for (int32 Set = 0; Set < 2; ++Set)
 	{
 		TArray<FXWPlacedFX> Placed;
-		PlacedFXByTile[Set].MultiFind(TileIndex, Placed);
+		Impl->PlacedFXByTile[Set].MultiFind(TileIndex, Placed);
 		for (const FXWPlacedFX& P : Placed)
 		{
 			if (Whisper.IsEmpty() && !P.FX->Whisper.IsEmpty()) { Whisper = P.FX->Whisper; OutWhisperAt = P.Top; }
@@ -3916,7 +3919,7 @@ FString AXWMapRenderer::ReactTile(int32 TileIndex, FVector& OutWhisperAt)
 			}
 		}
 	}
-	BurstUntil = Now + FXBurstSeconds;
+	Impl->BurstUntil = Now + FXBurstSeconds;
 	SetActorTickEnabled(true);
 	return Whisper;
 }
@@ -3927,7 +3930,7 @@ void AXWMapRenderer::Tick(float DeltaSeconds)
 	const UWorld* World = GetWorld();
 	const float Now = World ? World->GetTimeSeconds() : 0.0f;
 	// 灯：呼吸（pulse = 频率）+ 点击时亮一下再暗回去（同 fx.mjs update）
-	for (FXWFXLight& L : FXLights)
+	for (FXWFXLight& L : Impl->FXLights)
 	{
 		UPointLightComponent* Light = L.Light.Get();
 		if (!Light) { continue; }
@@ -3935,9 +3938,9 @@ void AXWMapRenderer::Tick(float DeltaSeconds)
 		const float Breath = L.Pulse > 0.0f ? 0.2f * FMath::Sin(Now * L.Pulse + L.Phase) : 0.0f;
 		Light->SetIntensity(L.Base * (1.0f + Breath) + L.Base * L.Flash * 3.0f);
 	}
-	if (BurstUntil > 0.0 && Now > BurstUntil)
+	if (Impl->BurstUntil > 0.0 && Now > Impl->BurstUntil)
 	{
-		BurstUntil = -1.0;
+		Impl->BurstUntil = -1.0;
 		for (int32 Which = 0; Which < 2; ++Which)
 		{
 			if (UHierarchicalInstancedStaticMeshComponent* Burst = GetFXLayer(2, Which)) { Burst->ClearInstances(); }

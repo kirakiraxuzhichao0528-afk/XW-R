@@ -7,11 +7,13 @@
 #include "MapGen/WorldMapBuilder.h"
 #include "Hex/HexGrid.h"
 #include "Entity/EntityHandles.h"
+#include "Templates/PimplPtr.h"
 #include "XWMapRenderer.generated.h"
 
 class UProceduralMeshComponent;
 class UMaterialInterface;
 class FMapGenContext;
+struct FXWMapRendererImpl;
 
 /**
  * ============================================================================
@@ -577,8 +579,6 @@ private:
 	/** 深渊的崖壁（画风重做）：见过的格子朝没见过一侧（和地图南北边）的格边，往下一直落进深渊；写自定义深度，迷雾后处理不压它 */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> AbyssSkirtComponent;
-	/** 上一次建崖壁时每格见没见过（变了才重建） */
-	TArray<uint8> AbyssExploredCache;
 	void RebuildAbyssSkirt(const FXWWorld& InWorld, const class FCivilizationKnowledge* Knowledge);
 
 	/** 格子信息图：一格一像素，R 地形 · G 地貌 · B 河流边 · A 临水边（位序 = EHexDirection） */
@@ -642,16 +642,8 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class UTexture2D> RiverSdfTexture;
 
-	/** 同一张距离图的 CPU 一份（装饰让开河），格距 RiverSdfStep */
-	TArray<float> RiverSdfCm;
-	FVector2D RiverSdfMin = FVector2D::ZeroVector;
-	int32 RiverSdfW = 0;
-	int32 RiverSdfH = 0;
+	/** 河道距离图的格距（厘米） */
 	static constexpr float RiverSdfStep = 10.0f;
-
-	/** 地块几何每格 6 个角与格心的高度（局部，未加 ZLift），BuildPixelTerrain 填 */
-	TArray<float> PixelCornerZ;
-	TArray<float> PixelCenterZ;
 
 	/** 局部坐标一点的地块顶面高度（未加 ZLift；按格心 + 六角扇形插值）；没建过图返回很低的值 */
 	float PixelGroundZ(float X, float Y) const;
@@ -771,47 +763,7 @@ private:
 	UPROPERTY()
 	TMap<FName, TObjectPtr<class UHierarchicalInstancedStaticMeshComponent>> KayKitLayers;
 
-	/** 每格撒下的装饰实例（层 + 下标）：建了区域的格子把它们缩成 0 藏起来。重建地图时清空 */
-	TMultiMap<int32, TPair<TWeakObjectPtr<class UHierarchicalInstancedStaticMeshComponent>, int32>> DecorInstancesByTile;
-
-	/** 已经藏过装饰的格子 */
-	TSet<int32> DecorHiddenTiles;
-
-	// --- 效果层（地图美术重做 R-8；`XWModelFX.h`、`Scripts/import_prim_fx.py`）---------------------------------
-	//   两组：0 = 地图层（装饰、天然神迹，重建地图时清），1 = 标记层（区域、楼、改良、构筑神迹，刷新标记时清）
-	struct FXWReactRef
-	{
-		TWeakObjectPtr<class UInstancedStaticMeshComponent> Layer;
-		int32 Id = INDEX_NONE;
-		/** 点击时刻写进第几个实例数据：模型 3（M_XWPrimVC）、粒子 6、着色面 1 */
-		int32 ClickIndex = 3;
-		/** 是效果（粒子、着色面），不是模型本身：藏装饰时一起藏 */
-		bool bFX = false;
-	};
-	struct FXWPlacedFX
-	{
-		const struct FXWModelFX* FX = nullptr;
-		FTransform Xf;
-		/** 模型顶上（世界坐标），低语浮在这 */
-		FVector Top = FVector::ZeroVector;
-	};
-	struct FXWFXLight
-	{
-		TWeakObjectPtr<class UPointLightComponent> Light;
-		float Base = 0.0f;
-		float Pulse = 0.0f;
-		float Flash = 0.0f;
-		float Phase = 0.0f;
-		TArray<int32> Tiles;
-		int32 Set = 0;
-	};
-	TMultiMap<int32, FXWReactRef> ReactByTile[2];
-	TMultiMap<int32, FXWPlacedFX> PlacedFXByTile[2];
-	TArray<FXWFXLight> FXLights;
-	/** 只在点击时出现的粒子（落叶、钟声）：放完这一阵就清 */
-	double BurstUntil = -1.0;
-
-	/** 一个模型摆下去以后：照 ModelFX.json 生成灯、粒子、雾、着色面，登记到这几格（点哪格都反应）。Set 见上 */
+	/** 一个模型摆下去以后：照 ModelFX.json 生成灯、粒子、雾、着色面，登记到这几格（点哪格都反应）。Set：0 = 地图层（装饰、天然神迹，重建地图时清），1 = 标记层（区域、楼、改良、构筑神迹，刷新标记时清） */
 	void SpawnModelFX(class UStaticMesh* Mesh, class UInstancedStaticMeshComponent* Layer, int32 InstanceId, const FTransform& Xf, const TArray<int32>& Tiles, int32 Set);
 	void ClearModelFX(int32 Set);
 	/** 效果层的实例层：Which 0 粒子（加亮）· 1 粒子（普通）· 2 着色面；Set 2 = 点击时冒一阵的粒子 */
@@ -838,4 +790,7 @@ private:
 
 	/** 局部 XY → 格子（尖顶 odd-r 的逆运算）；出了地图返回 INDEX_NONE（画了左右复制时按横向环绕折回） */
 	int32 LocalPointToTile(float X, float Y) const;
+
+	/** 只给 XWMapRenderer.cpp 用的运行期数据（河道距离图的 CPU 一份、地块角高、崖壁缓存、装饰实例索引、效果层登记），见 `Private/Render/XWMapRendererImpl.h` */
+	TPimplPtr<FXWMapRendererImpl> Impl;
 };

@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/SkillOps.h"
+#include "Entity/SkillOpTypes.h"
 #include "World/BattleEffects.h"
 
 /**

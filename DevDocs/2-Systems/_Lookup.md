@@ -43,6 +43,7 @@
 | `XW:Render/XWMapFog` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWMapRendererImpl` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWModelFX` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWReasonTree` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
@@ -140,6 +141,8 @@
 | `XWCore:Entity/Personality` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/RollDistribution` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/SequenceTable` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
+| `XWCore:Entity/SkillOpBuilders` | [BASE.Effects](WORLD/效果.md) |
+| `XWCore:Entity/SkillOpTypes` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/SkillOps` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/StatusTable` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/UnitQuery` | [BASE.Entity](WORLD/实体表.md) |

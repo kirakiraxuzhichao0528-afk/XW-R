@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "Entity/SkillOps.h"
+#include "Entity/SkillOpTypes.h"
 
 class FXWWorld;
 struct FNeutralSkillDef;

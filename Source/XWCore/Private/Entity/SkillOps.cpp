@@ -22,7 +22,8 @@ const TCHAR* GetDamageFilterId(EDamageFilter Value)
 	}
 }
 
-const TCHAR* GetEffectVerbName(EEffectVerb Verb)
+/** 动词的显示名（只给本文件的校验报错用） */
+static const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 {
 	switch (Verb)
 	{
