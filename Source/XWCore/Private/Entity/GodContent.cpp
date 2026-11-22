@@ -4,6 +4,8 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "World/Items.h"
+#include "World/ItemTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/Disasters.h"
 #include "World/TileTypes.h"
@@ -291,3 +293,41 @@ FString GetAncientCivilizationName(FName PathwayId)
 }
 
 } // namespace XWPantheonContent
+
+namespace
+{
+	/** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
+	constexpr int32 TraitDefsPerPathway = 4;
+
+	/** 特质道具（道具表序号 3，解耦 J4）：途径表在神这侧，由这里按表序登记给道具表，道具不回头读途径 */
+	void AppendTraits(TArray<FItemDef>& Out)
+	{
+		// --- ⭐⭐ 特质：一条途径 × 几份 ---
+		//
+		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
+		for (const FPathwayDef& Pathway : XWPantheonContent::GetPathways())
+		{
+			if (Pathway.bNoGod) { continue; }   // 不生成神的途径没有特质（2.0 落地 B1-1）
+			for (int32 Index = 0; Index < TraitDefsPerPathway; ++Index)
+			{
+				FItemDef& Def = Out.AddDefaulted_GetRef();
+				Def.Id = FName(*FString::Printf(TEXT("Trait.%s.%d"),
+					*Pathway.Id.ToString(), Index));
+				Def.DisplayName = GetTraitNameFor(Pathway.Id, Index);
+				Def.Category = XWItems::GetTraitCategory();
+				Def.Tags.Add(FName(TEXT("Divine")));
+				Def.Tags.Add(FName(TEXT("Unique")));
+				Def.Tags.Add(FName(TEXT("Lootable")));
+
+				// ⚠️ 2026-09-22：`bCarryable` 随背包删除 —— ⭐ 「揣着」这一路没有了
+				Def.bStorable = true;       // ⭐⭐ 而且**只能**放进首都国库
+				Def.bDroppable = true;
+				Def.bContainable = true;    // ⭐⭐ **只有它能被容纳**
+				Def.bUnique = true;
+				Def.SlotCost = 0;           // ⚠️ 不占宫殿的安抚物格子
+			}
+		}
+	}
+
+	FXWItemKindRegistrar GTraitItems(3, &AppendTraits);
+}

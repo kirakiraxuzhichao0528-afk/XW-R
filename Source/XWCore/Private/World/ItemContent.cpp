@@ -2,10 +2,9 @@
 
 #include "World/Items.h"
 
-#include "Entity/GodTypes.h"
-#include "Entity/GodRegistry.h"
 #include "World/ResourceTypes.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 /**
  * ============================================================================
@@ -30,9 +29,6 @@ FName GetAppeasementCategory() { return FName(TEXT("Appeasement")); }
 FName GetTraitCategory()       { return FName(TEXT("Trait")); }
 FName GetEquipmentCategory()   { return FName(TEXT("Equipment")); }
 
-/** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
-static constexpr int32 GTraitDefsPerPathway = 4;
-
 namespace
 {
 	struct FKind { int32 Order; FItemDefsAppender Append; };
@@ -56,35 +52,6 @@ namespace
 		}
 	}
 
-	void AppendTraits(TArray<FItemDef>& Out)
-	{
-		// --- ⭐⭐ 特质：一条途径 × 几份 ---
-		//
-		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
-		for (const FPathwayDef& Pathway : XWPantheonContent::GetPathways())
-		{
-			if (Pathway.bNoGod) { continue; }   // 不生成神的途径没有特质（2.0 落地 B1-1）
-			for (int32 Index = 0; Index < GTraitDefsPerPathway; ++Index)
-			{
-				FItemDef& Def = Out.AddDefaulted_GetRef();
-				Def.Id = FName(*FString::Printf(TEXT("Trait.%s.%d"),
-					*Pathway.Id.ToString(), Index));
-				Def.DisplayName = GetTraitNameFor(Pathway.Id, Index);
-				Def.Category = GetTraitCategory();
-				Def.Tags.Add(FName(TEXT("Divine")));
-				Def.Tags.Add(FName(TEXT("Unique")));
-				Def.Tags.Add(FName(TEXT("Lootable")));
-
-				// ⚠️ 2026-09-22：`bCarryable` 随背包删除 —— ⭐ 「揣着」这一路没有了
-				Def.bStorable = true;       // ⭐⭐ 而且**只能**放进首都国库
-				Def.bDroppable = true;
-				Def.bContainable = true;    // ⭐⭐ **只有它能被容纳**
-				Def.bUnique = true;
-				Def.SlotCost = 0;           // ⚠️ 不占宫殿的安抚物格子
-			}
-		}
-	}
-
 	void AppendTreasureMap(TArray<FItemDef>& Out)
 	{
 		// --- 秘藏神启（宝图，2026-09-26 ER-6-7；第一版落地 L5d 起指向一处落叶之地）---
@@ -103,9 +70,8 @@ namespace
 		}
 	}
 
-	// 安抚物种类（序号 1）在 `AppeasementKinds.cpp`，装备（序号 2）在 `EquipmentTypes.cpp` 登记（解耦 J4）
+	// 安抚物种类（序号 1）在 `AppeasementKinds.cpp`，装备（序号 2）在 `EquipmentTypes.cpp`，特质（序号 3）在神那侧 `Entity/GodContent.cpp` 登记（解耦 J4；特质按途径表生成，途径表在上层）
 	FXWItemKindRegistrar GGenericItems(0, &AppendGeneric);
-	FXWItemKindRegistrar GTraitItems(3, &AppendTraits);
 	FXWItemKindRegistrar GTreasureMapItems(4, &AppendTreasureMap);
 }
 
@@ -138,6 +104,10 @@ const TArray<FItemDef>& GetAllDefs()
 		TArray<FKind> Sorted = ItemKinds();
 		Sorted.StableSort([](const FKind& A, const FKind& B) { return A.Order < B.Order; });
 		for (const FKind& Kind : Sorted) { Kind.Append(Out); }
+		if (!Out.ContainsByPredicate([](const FItemDef& D) { return D.Category == GetTraitCategory(); }))
+		{
+			UE_LOG(LogXWCore, Warning, TEXT("[XW.Items] No trait item defs registered (the gods side registers them, order 3)"));
+		}
 
 		// 🔗 加一类新道具：在它自己的 cpp 里用 `FXWItemKindRegistrar` 登记一段，别的什么都不用动。
 
