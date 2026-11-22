@@ -3,7 +3,6 @@
 #include "World/Alerts.h"
 
 #include "Entity/EntityRegistry.h"
-#include "HAL/PlatformTime.h"
 #include "World/Captives.h"
 #include "World/Commerce.h"
 #include "World/Disasters.h"
@@ -39,17 +38,17 @@ namespace
 	}
 	void Drop(TArray<FAlertLine>& Out) { if (Out.Num() > 0 && Out.Last().Items.Num() == 0) { Out.Pop(); } }
 
-	/** 可晋升的名单：逐人查关卡不便宜，界面每半秒问一次、地图层每帧问 → 按世界、国、回合缓存 1 秒 */
+	/** 可晋升的名单：逐人查关卡不便宜，界面每半秒问一次、地图层每帧问 → 按世界、国、回合、指令序号、人数缓存（下了任何一条指令就重算，代码规范 A6） */
 	const TArray<FPersonHandle>& Promotable(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FPersonHandle>& People)
 	{
 		static const FXWWorld* LastWorld = nullptr;
 		static FCivilizationHandle LastCiv;
 		static int32 LastTurn = INDEX_NONE;
-		static double LastAt = -1.0;
+		static int32 LastSeq = INDEX_NONE;
+		static int32 LastNum = INDEX_NONE;
 		static TArray<FPersonHandle> Cached;
-		const double Now = FPlatformTime::Seconds();
-		if (LastWorld == &World && LastCiv == Civ && LastTurn == World.GetCurrentTurn() && Now - LastAt < 1.0) { return Cached; }
-		LastWorld = &World; LastCiv = Civ; LastTurn = World.GetCurrentTurn(); LastAt = Now;
+		if (LastWorld == &World && LastCiv == Civ && LastTurn == World.GetCurrentTurn() && LastSeq == World.NextCommandSeq && LastNum == People.Num()) { return Cached; }
+		LastWorld = &World; LastCiv = Civ; LastTurn = World.GetCurrentTurn(); LastSeq = World.NextCommandSeq; LastNum = People.Num();
 		Cached.Reset();
 		TArray<XWSequence::FPromotionGate> Gates;
 		for (FPersonHandle H : People)
