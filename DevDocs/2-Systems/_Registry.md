@@ -65,7 +65,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.CityDefense](NATIONS/城市攻防.md) | 城市攻防 | L3 | BASE.Combat | XWCore: World/CityDefense |  | 保留 | 在跑 |
-| [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination<br>XWCore: World/BattleLog | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 保留 | 在跑 |
+| [BASE.Combat](NATIONS/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones<br>XWCore: World/Morale<br>XWCore: World/Captives<br>XWCore: World/Assassination<br>XWCore: World/BattleLog<br>XWCore: World/BattleLogScratch | Params.csv#Combat<br>Params.csv#Morale<br>Params.csv#Captives<br>Params.csv#Assassins | 保留 | 在跑 |
 | [BASE.CombatState](NATIONS/敌我与交战.md) | 敌我与交战 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats<br>XWCore: World/CombatParams<br>XWCore: World/Relations |  | 保留 | 在跑 |
 | [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 保留 | 在跑 |
 | [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/DiplomacyParams<br>XWCore: World/DiplomacyAcquaintance<br>XWCore: World/DiplomacyDeals<br>XWCore: World/DiplomacyShared<br>XWCore: World/Pacts | Params.csv#Diplomacy<br>Params.csv#Pacts<br>Params.csv#War<br>WarGoals.csv | 保留 | 在跑 |
@@ -108,7 +108,7 @@
 | [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 保留 | 在跑 |
 | [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
 | [LAND.Tile](WORLD/地图.md) | 地图 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette<br>XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
-| [YOG.Reason](WORLD/账.md) | 账 | L2 |  | XWCore: World/ReasonPool<br>XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Reason<br>Params.csv#Holdings | 保留 | 在跑 |
+| [YOG.Reason](WORLD/账.md) | 账 | L2 |  | XWCore: World/ReasonPool<br>XWCore: World/Items<br>XWCore: World/ItemsScratch<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Reason<br>Params.csv#Holdings | 保留 | 在跑 |
 
 ## META · 底座 · 元系统（2）
 

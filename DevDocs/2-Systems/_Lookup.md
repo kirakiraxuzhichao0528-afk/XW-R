@@ -213,6 +213,7 @@
 | `XWCore:World/Autopilot` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XWCore:World/BattleEffects` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BattleLog` | [BASE.Combat](NATIONS/战斗.md) |
+| `XWCore:World/BattleLogScratch` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/BattleState` | [BASE.CombatState](NATIONS/敌我与交战.md) |
 | `XWCore:World/BattleZones` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/BehaviorTree` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
@@ -295,6 +296,7 @@
 | `XWCore:World/ItemContent` | [YOG.Reason](WORLD/账.md) |
 | `XWCore:World/ItemTypes` | [YOG.Reason](WORLD/账.md) |
 | `XWCore:World/Items` | [YOG.Reason](WORLD/账.md) |
+| `XWCore:World/ItemsScratch` | [YOG.Reason](WORLD/账.md) |
 | `XWCore:World/Kin` | [LAND.Family](SOCIETY/情爱与家族.md) |
 | `XWCore:World/LandmarkContent` | [LAND.Landmarks](GROWTH/神迹.md) |
 | `XWCore:World/LandmarkModifiers` | [BASE.Effects](WORLD/效果.md) |
