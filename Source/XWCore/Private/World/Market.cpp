@@ -91,33 +91,55 @@ void SetHoldBack(FHoldBack Fn) { HoldBack() = Fn; }
 
 namespace
 {
-	TMap<FCityHandle, TArray<FItemHandle>>*& ListedCache() { static TMap<FCityHandle, TArray<FItemHandle>>* Cache = nullptr; return Cache; }
-	int32& ListedStamp() { static int32 Stamp = 0; return Stamp; }
+	/** 挂单缓存：只在 FListedCacheScope 开着时有；记着是哪个世界、哪一回合填的，换了就作废 */
+	struct FListedCacheState
+	{
+		TMap<FCityHandle, TArray<FItemHandle>>* Cache = nullptr;
+		const FXWWorld* World = nullptr;
+		int32 Turn = INDEX_NONE;
+		// 版本号全局单调递增、只给别处比相等、不进结果（跨世界留着无妨，CS-11 例外）
+		int32 Stamp = 0;
+	};
+	FListedCacheState& Listed() { static FListedCacheState State; return State; }
+
+	/** 缓存认这个世界、这一回合：头一次用就记下；换了世界或回合就清空、换版本 */
+	void BindListedCache(const FXWWorld& World)
+	{
+		FListedCacheState& S = Listed();
+		const int32 Turn = World.GetCurrentTurn();
+		if (S.World == &World && S.Turn == Turn) { return; }
+		if (S.World) { S.Cache->Reset(); ++S.Stamp; }
+		S.World = &World;
+		S.Turn = Turn;
+	}
 }
 
 FListedCacheScope::FListedCacheScope()
 {
-	if (!ListedCache()) { ListedCache() = &Cache; bOwner = true; ++ListedStamp(); }   // 套着开只认最外层；新开一层换版本
+	FListedCacheState& S = Listed();
+	if (!S.Cache) { S.Cache = &Cache; S.World = nullptr; S.Turn = INDEX_NONE; bOwner = true; ++S.Stamp; }   // 套着开只认最外层；新开一层换版本
 }
 
 FListedCacheScope::~FListedCacheScope()
 {
-	if (bOwner) { ListedCache() = nullptr; }
+	if (bOwner) { Listed().Cache = nullptr; Listed().World = nullptr; }
 }
 
 void InvalidateListedCache()
 {
-	if (ListedCache()) { ListedCache()->Reset(); ++ListedStamp(); }
+	FListedCacheState& S = Listed();
+	if (S.Cache) { S.Cache->Reset(); ++S.Stamp; }
 }
 
 void InvalidateListedCacheOf(FCityHandle City)
 {
-	if (ListedCache()) { ListedCache()->Remove(City); ++ListedStamp(); }
+	FListedCacheState& S = Listed();
+	if (S.Cache) { S.Cache->Remove(City); ++S.Stamp; }
 }
 
 int32 GetListedCacheStamp()
 {
-	return ListedCache() ? ListedStamp() : INDEX_NONE;
+	return Listed().Cache ? Listed().Stamp : INDEX_NONE;
 }
 
 FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person)
@@ -155,12 +177,14 @@ namespace
 
 void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
-	if (ListedCache())
+	FListedCacheState& S = Listed();
+	if (S.Cache)
 	{
-		if (const TArray<FItemHandle>* Hit = ListedCache()->Find(City)) { Out = *Hit; return; }
+		BindListedCache(World);
+		if (const TArray<FItemHandle>* Hit = S.Cache->Find(City)) { Out = *Hit; return; }
 	}
 	BuildListed(World, City, true, Out);
-	if (ListedCache()) { ListedCache()->Add(City, Out); }
+	if (S.Cache) { S.Cache->Add(City, Out); }
 }
 
 void GetListedIgnoringHoldBack(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)

@@ -75,12 +75,16 @@ namespace
 		// 一条线的级要从 1 连着往上，不重号
 		TMap<FName, TArray<int32>> Levels;
 		for (const FBuildingDef& D : Out) { Levels.FindOrAdd(D.Line).Add(D.Level); }
-		for (TPair<FName, TArray<int32>>& L : Levels)
+		TArray<FName> Lines;
+		Levels.GetKeys(Lines);
+		Lines.Sort(FNameLexicalLess());   // 报错按线名排
+		for (FName Line : Lines)
 		{
-			L.Value.Sort();
-			for (int32 I = 0; I < L.Value.Num(); ++I)
+			TArray<int32>& Got = Levels[Line];
+			Got.Sort();
+			for (int32 I = 0; I < Got.Num(); ++I)
 			{
-				if (L.Value[I] != I + 1) { OutErrors.Add(FString::Printf(TEXT("%s line \"%s\" levels must be 1, 2, 3 without gaps or repeats"), BuildingFile, *L.Key.ToString())); break; }
+				if (Got[I] != I + 1) { OutErrors.Add(FString::Printf(TEXT("%s line \"%s\" levels must be 1, 2, 3 without gaps or repeats"), BuildingFile, *Line.ToString())); break; }
 			}
 		}
 

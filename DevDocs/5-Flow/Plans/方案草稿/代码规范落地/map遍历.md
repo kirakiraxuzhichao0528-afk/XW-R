@@ -17,3 +17,32 @@
 | `World/PlayerEvents.cpp:204` | `Errands.Walks`（人 → 外出），有没有人正去救这一格 | 安全（存在判断） | 不改 |
 | `World/EdictActions.cpp:830` | `Edicts.Civs`（国 → 敕令状态），按国定年号名 | 安全（按键各写各的） | 不改 |
 | `World/MemorialsEvents.cpp:382` | `Memorials.Letters`（外交来书的键），别国撤回或过期的信作废、删键 | 安全（按键各写各的：只把对上的奏章标过期） | 不改 |
+
+## 系统梳理 2（ECON、MapGen、外交；2026-11-23，B1 拆分后的行号）
+
+找法：全 Source 里声明成 `TMap` / `TSet` 的名字，在自己名下 92 个文件里找范围 for、`CreateIterator`、`GetKeys`、`.Array()`，名字同时也是 `TArray` 的逐个往回查声明。共 20 处；注册表 `ForEach`（`TXWRegistry`，槽位序）和 `TArray` 不算。
+
+| 文件:行 | 遍历什么 | 安全/有序 | 做法 |
+| --- | --- | --- | --- |
+| `Entity/BuildingTypes.cpp:81` | 读楼表时的局部 `Levels`（线 → 级），查级号连不连 | 有序（写报错） | 已改：先取键按名字排再查；只动报错先后，不动结果 |
+| `Entity/CityRegistry.cpp:360` | 地图重排后城的 `WorkAssignments`，逐条改格号或删 | 安全（按键各写各的） | 不改 |
+| `Entity/CityRegistry.cpp:368` | 重建 `TileToCity`（外层是注册表 `ForEach`，往 map 里按格加） | 安全（按键各写各的） | 不改 |
+| `Entity/CityRegistry.cpp:382` | 划格时旧城的 `WorkAssignments`，删耕这一格的 | 安全（按值删） | 不改 |
+| `MapGen/Passes/TerracePass.cpp:386` | 局部 `Change`（格 → 新台阶），查改了之后坡度够不够 | 安全（只判断，有一处不行就整体不行） | 不改 |
+| `MapGen/Passes/TerracePass.cpp:396` | 同上 `Change`，写回台阶 | 安全（按键各写各的） | 不改 |
+| `World/BuildingPosts.cpp:89` | `XWAIRules::GetKeys`（里面已按名字排） | 有序·已排 | 不改 |
+| `World/CityPlans.cpp:95` | `GetConstructedWonders()`，查这座神迹建没建 | 安全（集合判断） | 不改 |
+| `World/CityPlans.cpp:152` | `CityPlans.Cities` 的键 | 有序·已排（按句柄下标） | 不改 |
+| `World/CityYields.cpp:91` | 城的 `WorkAssignments`，各格产出累加 | 有序（浮点累加） | 转 C5：排键会动浮点末位 |
+| `World/CityYields.cpp:160` | 同上，删被区域、在建占着的格 | 安全（按键删） | 不改 |
+| `World/CityYields.cpp:175` | 同上，收进 `Taken` 集合 | 安全（集合成员） | 不改 |
+| `World/CityYields.cpp:265` | 同上，粮食收支累加 | 有序（浮点累加） | 转 C5：排键会动浮点末位 |
+| `World/Diplomacy.cpp:914` | 文明的 `Relations`（每回合外交 ①）：议和提议过期（按键写）+ 收集到点的停战对，随后按收集的先后 `SetState` 回和平 | 有序（按顺序改状态：删的先后决定 `Relations` 之后的内部排列） | 转 C5（规范表里记的 `Diplomacy.cpp:940` 就是这一处）：排键会动之后的遍历顺序 |
+| `World/Diplomacy.cpp:1042` | 文明的 `Relations`（每回合外交 ⑤），自己宣的仗每回合厌战累加 | 有序（浮点累加） | 转 C5：排键会动浮点末位 |
+| `World/DiplomacyDeals.cpp:145` | 局部 `Resources`（资源 → 份数），有一项超过库存就不行 | 安全（只判断） | 不改 |
+| `World/Relocation.cpp:60` | 城的 `WorkAssignments`，收进 `Worked` 集合 | 安全（集合成员） | 不改 |
+| `World/Serenity.cpp:310` | 局部 `TSet Have`（本国奇珍），换成下标后整份排序 | 有序·已排（收集后排序） | 不改 |
+| `World/Wonders.cpp:208` | 局部 `TSet Ring`（扩边的格）`.Array()` | 有序·已排（转数组后排序） | 不改 |
+| `World/Wonders.cpp:351` | `GetConstructedWonders()`，按神迹给效果骨架出条目 | 有序（条目先后进效果骨架的求和与来源列表） | 转 C5：排键会动加成求和的浮点末位与来源先后 |
+
+转 C5 的 5 处：`CityYields.cpp:91`、`:265`，`Diplomacy.cpp:914`、`:1042`，`Wonders.cpp:351`。
