@@ -195,7 +195,7 @@ def key_users(clean):
     for l in lits:
         if ('%s' in l or '%d' in l or '{' in l) and re.fullmatch(r'[A-Za-z_][\w.%{}]*', l) \
                 and len(re.split(r'%[sd]|\{', l)[0]) >= 5:
-            pat = re.escape(l).replace('%s', r'\w+').replace('%d', r'\d+')
+            pat = re.escape(l).replace('%s', r'[\w.]+').replace('%d', r'\d+')   # %s 填的 Id 可以带点（Ultimate.EternalSleep）
             fmts.append(re.compile(re.sub(r'\\\{\w+\\\}', r'\\w+', pat)))
     tables = set(re.findall(r'XWData::Text\(\s*TEXT\("(\w+)"\)', src))
     return lits, data, concat, fmts, tables, set(WORD.findall(src))
