@@ -21,6 +21,7 @@
 #include "World/Network.h"
 #include "World/Relations.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetUltimateResultId(EUltimateResult Result)
 {
@@ -279,13 +280,13 @@ namespace
 		int32 Bad = 0;
 		World.GetCities().ForEachCity([&](FCityHandle H, const FCity& C)
 		{
-			if (C.CenterTile != INDEX_NONE && World.GetMap().GetTile(C.CenterTile).IsWater()) { ++Bad; UE_LOG(LogTemp, Warning, TEXT("[XW] AllDoors: city %s center on water"), *C.Name); }
+			if (C.CenterTile != INDEX_NONE && World.GetMap().GetTile(C.CenterTile).IsWater()) { ++Bad; UE_LOG(LogXWCore, Warning, TEXT("[XW.Ultimates] AllDoors: city %s center on water"), *C.Name); }
 			for (int32 T : C.OwnedTiles) { if (World.GetCities().GetTileOwner(T) != H) { ++Bad; } }
 		});
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
 		for (FCivilizationHandle C : Civs) { World.RefreshKnowledge(C); }
-		UE_LOG(LogTemp, Log, TEXT("[XW] AllDoors swapped %d tiles, %d cities, %d people, %d problems"), Moves.Num(), Moved.Num(), People.Num(), Bad);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Ultimates] AllDoors swapped %d tiles, %d cities, %d people, %d problems"), Moves.Num(), Moved.Num(), People.Num(), Bad);
 		return Bad == 0;
 	}
 
@@ -459,7 +460,7 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	Entry.Tile = Tile;
 	Entry.Count = A.People.Num();
 	XWChronicle::Note(World, MoveTemp(Entry));
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s casts %s at tile %d (%d people, %d cities)"), World.GetCurrentTurn(), *Name, *D.Id.ToString(), Tile, A.People.Num(), A.Cities.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Ultimates] Turn %d: %s casts %s at tile %d (%d people, %d cities)"), World.GetCurrentTurn(), *Name, *D.Id.ToString(), Tile, A.People.Num(), A.Cities.Num());
 	return EUltimateResult::Ok;
 }
 

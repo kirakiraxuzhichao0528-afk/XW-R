@@ -39,6 +39,7 @@
 #include "World/Institutions.h"
 #include "World/Offices.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
 {
@@ -847,7 +848,7 @@ namespace
 			XWRelations::AddOpinion(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
 		}
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
-		UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d war %s > %s (%s) | weariness %.1f / %.1f"), World.GetCurrentTurn(), *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d war %s > %s (%s) | weariness %.1f / %.1f"), World.GetCurrentTurn(), *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
 			bSurprise ? TEXT("surprise") : bHoly ? TEXT("holy") : TEXT("formal"), GetWarWeariness(World, By), GetWarWeariness(World, Target));   // 长跑诊断（L9c 相遇与打仗）
 	}
 }
@@ -890,7 +891,7 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		// 长跑诊断（L9c 相遇与打仗）：打了几回合、谁宣的、谁提的和、双方当时的厌战
 		if (const FDiplomaticTie* War = XWRelations::FindTie(Entities, By, Target))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d peace %s ~ %s after %d turns | declared by %s | proposed by %s | weariness %.1f / %.1f"), Turn, *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d peace %s ~ %s after %d turns | declared by %s | proposed by %s | weariness %.1f / %.1f"), Turn, *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
 				Turn - War->SinceTurn, War->bDeclaredByUs ? *Entities.FindCivilization(By)->Name : XWRelations::FindTie(Entities, Target, By) && XWRelations::FindTie(Entities, Target, By)->bDeclaredByUs ? *Entities.FindCivilization(Target)->Name : TEXT("-"),
 				*Entities.FindCivilization(Target)->Name, GetWarWeariness(World, By), GetWarWeariness(World, Target));
 		}
@@ -961,7 +962,7 @@ void TickDiplomacy(FXWWorld& World)
 			if (GetFaithFriction(World, Victim, Source) >= P.FrictionGuardLine && XWRelations::GetState(Entities, Victim, Source) == EDiplomaticState::Peace)
 			{
 				SetState(Entities, Victim, Source, EDiplomaticState::Guarded, Next);
-				UE_LOG(LogTemp, Log, TEXT("[XW] Faith conflict: friction of %s toward %s is %.1f, over the line; switching to Guarded"),
+				UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] Faith conflict: friction of %s toward %s is %.1f, over the line; switching to Guarded"),
 					*Entities.FindCivilization(Victim)->Name, *Entities.FindCivilization(Source)->Name, GetFaithFriction(World, Victim, Source));
 			}
 		}
@@ -1025,7 +1026,7 @@ void TickDiplomacy(FXWWorld& World)
 				bMoved = World.PlacePersonAt(PersonHandle, T);
 				if (bMoved) { break; }
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW] Borders: %s stands in closed territory, %s"), *Person->Name, bMoved ? TEXT("moved outside the border") : TEXT("no free tile outside within 10 tiles, staying"));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] Borders: %s stands in closed territory, %s"), *Person->Name, bMoved ? TEXT("moved outside the border") : TEXT("no free tile outside within 10 tiles, staying"));
 			if (bMoved)
 			{
 				FWorldEvent E;
@@ -1398,7 +1399,7 @@ namespace
 		E.Civ = Me;
 		E.OtherCiv = Other;
 		XWEvents::Note(World, MoveTemp(E));
-		UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d met %s > %s (%s)"), World.GetCurrentTurn(), *World.GetEntities().FindCivilization(Me)->Name,
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d met %s > %s (%s)"), World.GetCurrentTurn(), *World.GetEntities().FindCivilization(Me)->Name,
 			*World.GetEntities().FindCivilization(Other)->Name, *Reason.ToString());   // 长跑诊断（L9c 相遇与打仗）
 	}
 
@@ -1787,7 +1788,7 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 		E.OtherCiv = By;
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] Deal done: %s -> %s %d items, %s -> %s %d items%s"),
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] Deal done: %s -> %s %d items, %s -> %s %d items%s"),
 		*From->Name, *Entities.FindCivilization(By)->Name, Offer.Gives.Num(), *Entities.FindCivilization(By)->Name, *From->Name, Offer.Wants.Num(), Offer.bDemand ? TEXT(" (demand)") : TEXT(""));
 	return EDealResult::Ok;
 }
@@ -1802,7 +1803,7 @@ namespace
 	RemoveAgreement(World, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
 	XWRelations::AddOpinion(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
 	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s broke a deal: preached to the other side during the promise"), *World.GetEntities().FindCivilization(Preacher)->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] %s broke a deal: preached to the other side during the promise"), *World.GetEntities().FindCivilization(Preacher)->Name);
 }
 
 	/** 外交听的世界事件（重做落地 1g，`C1-14`）：城易主记关系值、开始传教查承诺 */
@@ -1816,7 +1817,7 @@ namespace
 				XWRelations::AddOpinion(World, Event.OtherCiv, Event.Civ, EOpinionSource::TookOurCities, P.OpinionCityTaken);
 				const FCivilization* Taker = World.GetEntities().FindCivilization(Event.Civ);
 				const FCivilization* Loser = World.GetEntities().FindCivilization(Event.OtherCiv);
-				UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d city %s < %s"), World.GetCurrentTurn(), Taker ? *Taker->Name : TEXT("-"), Loser ? *Loser->Name : TEXT("-"));   // 长跑诊断（L9c 相遇与打仗）
+				UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d city %s < %s"), World.GetCurrentTurn(), Taker ? *Taker->Name : TEXT("-"), Loser ? *Loser->Name : TEXT("-"));   // 长跑诊断（L9c 相遇与打仗）
 			}
 			else if (Event.Count == 2) { XWRelations::AddOpinion(World, Event.Civ, Event.OtherCiv, EOpinionSource::LiberatedOurCity, P.OpinionCityLiberated); }   // 解放：原主（新主人）对解放者记一笔
 		}

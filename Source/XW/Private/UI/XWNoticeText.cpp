@@ -3,6 +3,7 @@
 #include "UI/XWNoticeText.h"
 
 #include "Story/StoryTable.h"
+#include "Game/XWGameLog.h"
 
 FXWNoticeText& FXWNoticeText::Get()
 {
@@ -37,7 +38,7 @@ bool FXWNoticeText::Reload()
 		IdToIndex.Add(Def.Id, Defs.Num());
 		Defs.Add(MoveTemp(Def));
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XWNoticeText] %d notices (story table generation %d)"), Defs.Num(), BuiltGeneration);
+	UE_LOG(LogXW, Log, TEXT("[XW.NoticeText] %d notices (story table generation %d)"), Defs.Num(), BuiltGeneration);
 	return true;
 }
 

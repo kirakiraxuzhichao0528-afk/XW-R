@@ -13,6 +13,7 @@
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetGodWarResultId(EGodWarResult Result)
 {
@@ -91,7 +92,7 @@ namespace
 		Inst.Tiles.Add(T);
 		World.GetGenResultMutable().Landmarks.Add(MoveTemp(Inst));
 		XWExploration::AddWonderSite(World, DefId, T);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s's remains fell on tile %d as %s"), *G->Name, T, *DefId.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] %s's remains fell on tile %d as %s"), *G->Name, T, *DefId.ToString());
 	}
 
 	/** 远征莎布收尾（B9-9）：赢了 = 结局「终结莎布」（B9-10），去的人放回首都旁；输了去的人都死 */
@@ -106,7 +107,7 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 		if (!bWon)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the expedition to Shub-Niggurath was lost; nobody came back"), World.GetCurrentTurn());
+			UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] Turn %d: the expedition to Shub-Niggurath was lost; nobody came back"), World.GetCurrentTurn());
 			for (FPersonHandle H : W.Team) { if (World.GetEntities().FindPerson(H)) { World.KillPerson(H, FPersonHandle(), TEXT("ShubExpedition")); } }
 			return;
 		}
@@ -125,7 +126,7 @@ namespace
 			World.EndingCause = TEXT("ShubSlain");
 			World.EndingWho = Hero ? Hero->Name : FString();
 			World.EndingSlayer.Reset();
-			UE_LOG(LogTemp, Display, TEXT("[XW] Shub-Niggurath slain; game over (ShubSlain)"));
+			UE_LOG(LogXWCore, Display, TEXT("[XW.GodWar] Shub-Niggurath slain; game over (ShubSlain)"));
 		}
 	}
 
@@ -305,7 +306,7 @@ EGodWarResult StartExpedition(FXWWorld& World, FCivilizationHandle Civ, const TA
 		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
 		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: expedition to Shub-Niggurath, %d went through the door"), W.Since, W.Team.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] Turn %d: expedition to Shub-Niggurath, %d went through the door"), W.Since, W.Team.Num());
 	World.GodWars.Active.Add(MoveTemp(W));
 	return EGodWarResult::Ok;
 }
@@ -329,7 +330,7 @@ EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, co
 		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }   // 贴着神的单位站：带子里规则兜底不走动，站开了就够不着
 	}
 	const FGod* G = World.GetGods().Find(God);
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: god war against %s, %d flew up"), W.Since, G ? *G->Name : TEXT("?"), W.Team.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] Turn %d: god war against %s, %d flew up"), W.Since, G ? *G->Name : TEXT("?"), W.Team.Num());
 	World.GodWars.Active.Add(MoveTemp(W));
 	return EGodWarResult::Ok;
 }
@@ -362,7 +363,7 @@ void TickYear(FXWWorld& World)
 			if (FGod* G = World.GetGods().Find(W.God))
 			{
 				G->State = EGodState::Fallen;   // 消灭：不再算四位之一（世界构造第十三节第 3 条）
-				UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s slain in the god war"), Now, *G->Name);
+				UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] Turn %d: %s slain in the god war"), Now, *G->Name);
 			}
 			Note(World, EChronicleKind::OuterSlain, W);
 			FallAsWonder(World, W.God);

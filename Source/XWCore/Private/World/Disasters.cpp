@@ -23,6 +23,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/Network.h"
 #include "Entity/DistrictRegistry.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetDisasterKindId(EDisasterKind Kind)
 {
@@ -182,7 +183,7 @@ namespace
 		Entry.Amount = Relief;
 		Entry.Tile = C->CenterTile;
 		XWChronicle::Note(World, MoveTemp(Entry));
-		UE_LOG(LogTemp, Log, TEXT("[XW] Disaster %s%s struck %s, relief %.1f"), bMajor ? TEXT("(major) ") : TEXT(""), GetDisasterKindId(Kind), *C->Name, Relief);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Disasters] Disaster %s%s struck %s, relief %.1f"), bMajor ? TEXT("(major) ") : TEXT(""), GetDisasterKindId(Kind), *C->Name, Relief);
 		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C->Civilization.Index);   // 长跑的覆盖表（L8c1-4）
 	}
 
@@ -690,7 +691,7 @@ void TickTurn(FXWWorld& World)
 			else if (Roll(World, Volcano->Chance))
 			{
 				World.Disasters.ActiveVolcanoes.Add(T, Turn);
-				UE_LOG(LogTemp, Log, TEXT("[XW] Volcano at tile %d became active"), T);
+				UE_LOG(LogXWCore, Log, TEXT("[XW.Disasters] Volcano at tile %d became active"), T);
 			}
 		}
 	}

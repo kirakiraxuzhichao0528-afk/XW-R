@@ -55,7 +55,7 @@ int32 FHexGrid::GetNeighbor(int32 Index, EHexDirection Direction) const
 
 	// 在轴向空间里加方向向量，再转回索引。
 	// 环绕与边界判定都由 ToIndex 统一处理。
-	const FHexAxial Neighbor = ToAxial(Index) + HexCoords::GetDirectionVector(Direction);
+	const FHexAxial Neighbor = ToAxial(Index) + XWHexCoords::GetDirectionVector(Direction);
 	return ToIndex(Neighbor);
 }
 
@@ -73,7 +73,7 @@ void FHexGrid::GetNeighbors(int32 Index, TArray<int32>& OutNeighbors) const
 	const FHexAxial Center = ToAxial(Index);
 	for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
 	{
-		const int32 NeighborIndex = ToIndex(Center + HexCoords::AxialDirections[DirIndex]);
+		const int32 NeighborIndex = ToIndex(Center + XWHexCoords::AxialDirections[DirIndex]);
 		if (NeighborIndex != INDEX_NONE)
 		{
 			OutNeighbors.Add(NeighborIndex);
@@ -109,7 +109,7 @@ int32 FHexGrid::GetDistance(int32 IndexA, int32 IndexB) const
 	for (int32 Shift = -1; Shift <= 1; ++Shift)
 	{
 		const FHexAxial Shifted(B.Q + Shift * Width, B.R);
-		Best = FMath::Min(Best, HexCoords::AxialDistance(A, Shifted));
+		Best = FMath::Min(Best, XWHexCoords::AxialDistance(A, Shifted));
 	}
 
 	return Best;
@@ -139,7 +139,7 @@ void FHexGrid::GetRing(int32 Center, int32 Radius, TArray<int32>& OutRing) const
 	// 环遍历的关键，换个起点就走不出闭合的环。
 	const FHexAxial CenterAxial = ToAxial(Center);
 	FHexAxial Current = CenterAxial
-		+ HexCoords::AxialDirections[static_cast<int32>(EHexDirection::SouthWest)] * Radius;
+		+ XWHexCoords::AxialDirections[static_cast<int32>(EHexDirection::SouthWest)] * Radius;
 
 	for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
 	{
@@ -153,7 +153,7 @@ void FHexGrid::GetRing(int32 Center, int32 Radius, TArray<int32>& OutRing) const
 				OutRing.Add(TileIndex);
 			}
 
-			Current = Current + HexCoords::AxialDirections[DirIndex];
+			Current = Current + XWHexCoords::AxialDirections[DirIndex];
 		}
 	}
 }

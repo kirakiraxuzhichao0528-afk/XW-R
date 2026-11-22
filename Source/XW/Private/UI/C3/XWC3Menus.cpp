@@ -25,6 +25,7 @@
 #include "World/TileTypes.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3MenusImpl
 {
@@ -86,7 +87,7 @@ namespace XWC3MenusImpl
 		M.OnClicked = FSimpleDelegate::CreateLambda([Cmd]()
 		{
 			const FCommandResult R = XWC3Court::Issue(Cmd);
-			UE_LOG(LogTemp, Log, TEXT("[XW.UI] power %s: %s %s"), GetCommandVerbId(Cmd.Verb), *R.Code, *R.Text);
+			UE_LOG(LogXW, Log, TEXT("[XW.UI] power %s: %s %s"), GetCommandVerbId(Cmd.Verb), *R.Code, *R.Text);
 		});
 		return M;
 	}

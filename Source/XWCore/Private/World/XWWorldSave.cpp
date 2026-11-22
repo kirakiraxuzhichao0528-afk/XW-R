@@ -4,6 +4,7 @@
 #include "World/XWWorld.h"
 
 #include "Core/XWArchive.h"
+#include "Core/XWLog.h"
 
 // ============================================================================
 // FXWWorld 存档（MF.7）
@@ -57,13 +58,13 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	{
 		if (Version != SaveStateVersion)
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XWSave] World state version mismatch: save %d, current %d"), Version, SaveStateVersion);
+			UE_LOG(LogXWCore, Error, TEXT("[XW.Save] World state version mismatch: save %d, current %d"), Version, SaveStateVersion);
 			Ar.SetError();
 			return false;
 		}
 		if (Fingerprint != GetRuleParamsFingerprint())
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XWSave] Rule parameter layout changed (fingerprint %u != %u); refusing to load this save"),
+			UE_LOG(LogXWCore, Error, TEXT("[XW.Save] Rule parameter layout changed (fingerprint %u != %u); refusing to load this save"),
 				Fingerprint, GetRuleParamsFingerprint());
 			Ar.SetError();
 			return false;

@@ -15,6 +15,7 @@
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWSkillResearch
 {
@@ -158,7 +159,7 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 		AddBlueprint(*Civ, Skill);
 		OutGained.Add(Skill);
 		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s researched skill %s (grade %s, %.0f points, %d candidates)"),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.SkillResearch] %s researched skill %s (grade %s, %.0f points, %d candidates)"),
 			*Civ->Name, Def ? *Def->Name : *Skill.ToString(), GetSkillGradeName(Grade), Cost, Candidates.Num());
 	}
 }
@@ -269,7 +270,7 @@ bool UseCopy(FXWWorld& World, FCivilizationHandle CivHandle, FItemHandle Item)
 	AddBlueprint(*Civ, Skill);   // B6-19 起直接会
 	Civ->SkillBlueprints.Last().bFromCopy = true;
 	XWItems::Destroy(World, Item);   // 抄本不凝固理性，销毁不动池子
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s used a blueprint copy of %s"), *Civ->Name, *Skill.ToString());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.SkillResearch] %s used a blueprint copy of %s"), *Civ->Name, *Skill.ToString());
 	return true;
 }
 

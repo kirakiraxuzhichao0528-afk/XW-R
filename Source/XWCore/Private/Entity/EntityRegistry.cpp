@@ -2,6 +2,7 @@
 
 #include "Entity/EntityRegistry.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 {
@@ -86,8 +87,8 @@ bool FEntityRegistry::RemoveCivilization(FCivilizationHandle Handle)
 	//   ⭐ 真正的网仍然是**每回合的理性守恒审计** —— 真漏了它会当场变红。
 	if (Civilization->People.Num() > 0)
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] Removing civilization %s while its roster still has %d people: they are removed too, and their reason is NOT returned to Yog. Callers should KillPerson or ReassignPerson first."),
+		UE_LOG(LogXWCore, Warning,
+			TEXT("[XW.EntityRegistry] Removing civilization %s while its roster still has %d people: they are removed too, and their reason is NOT returned to Yog. Callers should KillPerson or ReassignPerson first."),
 			*Civilization->Name, Civilization->People.Num());
 	}
 

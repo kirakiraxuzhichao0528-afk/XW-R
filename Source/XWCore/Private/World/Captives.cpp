@@ -27,6 +27,7 @@
 #include "World/WorldEvents.h"
 #include "World/Disasters.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetCaptureResultId(ECaptureResult R)
 {
@@ -279,7 +280,7 @@ void Imprison(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FName R
 	World.Morale.Breaks.Remove(Person);
 	if (P->Civilization.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(P->Civilization), false, Reason); }
 	XWNetwork::SetLabel(World, FNetNode::Of(Person), CaptiveKind, FNetNode::Of(Prison), true, Reason, FNetNode::Of(By));
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s is held in %s (%s)"), *P->Name, *World.GetCities().Find(Prison)->Name, *Reason.ToString());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s is held in %s (%s)"), *P->Name, *World.GetCities().Find(Prison)->Name, *Reason.ToString());
 	NoteCaptive(World, EWorldEventKind::Captured, Person, By, Prison, Reason);
 }
 
@@ -313,7 +314,7 @@ bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
 	if (!P || !P->IsOnMap()) { return false; }
 	World.Errands.Walks.Remove(Person);
 	XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(Civ), true, TEXT("FledSacrifice"));
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s flees rather than be offered"), *P->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s flees rather than be offered"), *P->Name);
 	NoteCaptive(World, EWorldEventKind::FledSacrifice, Person, FPersonHandle(), World.GetCities().GetCapitalOf(Civ), NAME_None);
 	return true;
 }
@@ -472,7 +473,7 @@ void Pillage(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	}
 	if (City->CapturedFrom.IsSet()) { XWRelations::AddOpinion(World, City->CapturedFrom, Captor, EOpinionSource::Pillaged, P.PillageOpinion); }
 	NoteCaptive(World, EWorldEventKind::CitySacked, By, FPersonHandle(), CityHandle, TEXT("Pillage"));
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s pillaged"), *City->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s pillaged"), *City->Name);
 }
 
 void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
@@ -522,7 +523,7 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 		XWRelations::AddOpinion(World, O, Captor, EOpinionSource::Massacred, P.MassacreWitnessOpinion);
 	}
 	NoteCaptive(World, EWorldEventKind::CitySacked, By, FPersonHandle(), CityHandle, TEXT("Massacre"));
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s massacred: %d died"), *Name, Dead);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s massacred: %d died"), *Name, Dead);
 }
 
 // --- 每年、每回合 ----------------------------------------------------------

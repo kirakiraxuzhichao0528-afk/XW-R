@@ -25,6 +25,7 @@
 #include "World/ReasonPool.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3EventImpl
 {
@@ -296,7 +297,7 @@ namespace XWC3EventImpl
 		Done() = OnDone;
 		if (Queue().Num() == 0)
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] no urgent events for turn %d"), T);
+			UE_LOG(LogXW, Display, TEXT("[XW.UI] no urgent events for turn %d"), T);
 			const FSimpleDelegate D = Done(); Done().Unbind(); D.ExecuteIfBound();
 			return 0;
 		}
@@ -327,7 +328,7 @@ namespace XWC3EventCards
 				Push();
 				return;
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] no recent %s event (world events keep only the last turns)"), *Card.ToString());
+			UE_LOG(LogXW, Display, TEXT("[XW.UI] no recent %s event (world events keep only the last turns)"), *Card.ToString());
 			return;
 		}
 		const FXWWorld* W = XWC3Court::World();
@@ -348,7 +349,7 @@ namespace XWC3EventCards
 				return;
 			}
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.UI] no chronicle entry for event card %s"), *Card.ToString());
+		UE_LOG(LogXW, Display, TEXT("[XW.UI] no chronicle entry for event card %s"), *Card.ToString());
 	}
 
 	bool IsOpen() { return Open(); }

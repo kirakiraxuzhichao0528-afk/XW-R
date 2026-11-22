@@ -5,6 +5,7 @@
 
 #include "HAL/FileManager.h"
 #include "Misc/Paths.h"
+#include "Core/XWLog.h"
 
 namespace XWText
 {
@@ -85,7 +86,7 @@ namespace
 		if (!Warned().Contains(Key))
 		{
 			Warned().Add(Key);
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Text] missing key: %s"), Key);
+			UE_LOG(LogXWCore, Warning, TEXT("[XW.Text] missing key: %s"), Key);
 		}
 		return FString::Printf(TEXT("{%s}"), Key);
 	}

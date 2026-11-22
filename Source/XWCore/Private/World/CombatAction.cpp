@@ -32,6 +32,7 @@
 #include "World/SignatureSkills.h"
 #include "World/SkillSlots.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWCombat
 {
@@ -313,7 +314,7 @@ namespace
 	void LogFired(const FXWWorld& World, FPersonHandle Actor, const FNeutralSkillDef& Skill, const FRunReport& R)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Actor);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s casts %s: %s"), P ? *P->Name : TEXT("?"), *Skill.Name, *R.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s casts %s: %s"), P ? *P->Name : TEXT("?"), *Skill.Name, *R.ToString());
 	}
 }
 
@@ -541,7 +542,7 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
 	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(World, B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s evaded a hit"), *Victim->Name);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s evaded a hit"), *Victim->Name);
 		MarkEngaged(World, A);
 		MarkEngaged(World, B);
 		FWorldEvent Evade;   // 只为飘字记（玩家介入 A-6c）
@@ -672,7 +673,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	float Dealt = 0.0f;
 	const bool bDowned = ApplyHit(World, ActorHandle, Victim, Damage, false, EDamageFilter::BasicAttack, false, &Dealt);
 	const FPerson* V = World.GetEntities().FindPerson(Victim);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s attacks %s (range %d): %s%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s attacks %s (range %d): %s%s%s"), *World.GetEntities().FindPerson(ActorHandle)->Name, *V->Name,
 		Distance(World, ActorHandle, Victim), Dealt > 0.0f || Damage <= 0.0f ? *FString::Printf(TEXT("%.1f damage"), Dealt) : TEXT("evaded"),
 		Report.CoveredBy.IsSet() ? TEXT(" (blocked by cover)") : TEXT(""), bDowned ? TEXT(", downed") : TEXT(""));
 	Report.Attack.Target = Victim;
@@ -712,7 +713,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 			const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
 			const float CounterHit = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
 			const bool bCounterDowned = ApplyHit(World, Victim, ActorHandle, CounterHit, false, EDamageFilter::Counter, false, &Report.CounterDamage);   // 被规避记 0（旧 H-151）
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s counters %s: %.1f damage%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT(", downed") : TEXT(""));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s counters %s: %.1f damage%s"), *VP->Name, *AP->Name, Report.CounterDamage, bCounterDowned ? TEXT(", downed") : TEXT(""));
 		}
 	}
 
@@ -789,7 +790,7 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Caster);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s recasts %s at %.0f%%"), P ? *P->Name : TEXT("?"), *SkillId.ToString(), Scale * 100.0f);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s recasts %s at %.0f%%"), P ? *P->Name : TEXT("?"), *SkillId.ToString(), Scale * 100.0f);
 	return CastSkillScaled(World, Caster, SkillId, FPersonHandle(), Scale);
 }
 
@@ -1041,7 +1042,7 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 				Mark.RemainingRounds = S.FX->Prepare + 1;   // 挂上那回合 + 准备的回合
 				World.Effects.Apply(MoveTemp(Mark));
 				Report.Prepared.Add(S.Skill->Id);
-				UE_LOG(LogTemp, Log, TEXT("[XW] %s prepares %s"), *Actor->Name, *S.Skill->Name);
+				UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s prepares %s"), *Actor->Name, *S.Skill->Name);
 			}
 			else
 			{
@@ -1150,7 +1151,7 @@ static void TickDot(FXWWorld& World, const FEffectInstance& E, bool bStrategy)
 	}
 	const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime, false, E.SourceSkill);   // 带上挂它的术式（同源修正；4e-2b1）
 	ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime, E.Snapshot.Contains(TEXT("IgnoreEvasion")));
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s %s, loses %.1f divinity"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CombatAction] %s %s, loses %.1f divinity"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
 	if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
 	{
 		FEffectContext Ctx = MakeContext(World, E.Source);

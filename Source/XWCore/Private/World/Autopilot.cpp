@@ -30,6 +30,7 @@
 #include "World/XWWorld.h"
 #include "World/YogStart.h"
 #include "Entity/SequenceTable.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -320,7 +321,7 @@ namespace
 			if (!E.bBlocking || E.bPutOff) { continue; }
 			if (!World.bPlayerStandIn && E.Kind == TEXT("Memorials")) { continue; }   // 同上：留给玩家，不算卡住
 			Note(FString::Printf(TEXT("Event.%s.Stuck"), *E.Kind.ToString()));
-			UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turn %d stuck: %s %s"), World.GetCurrentTurn(), *E.Kind.ToString(), *E.Text);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Auto] turn %d stuck: %s %s"), World.GetCurrentTurn(), *E.Kind.ToString(), *E.Text);
 		}
 	}
 }
@@ -333,12 +334,12 @@ bool Begin(FXWWorld& World)
 	Stats() = FAutopilotStats();
 	TArray<int32> Sites;
 	XWYogStart::RecommendSites(World, 1, Sites);
-	if (Sites.Num() == 0) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] no recommended site for the Yog capital")); return false; }
+	if (Sites.Num() == 0) { UE_LOG(LogXWCore, Error, TEXT("[XW.Auto] no recommended site for the Yog capital")); return false; }
 	const EYogStartResult Found = XWYogStart::Found(World, Sites[0], XWYogStart::SuggestCityName(World));
-	if (Found != EYogStartResult::Ok) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] cannot found the Yog capital: %s"), GetYogStartResultId(Found)); return false; }
+	if (Found != EYogStartResult::Ok) { UE_LOG(LogXWCore, Error, TEXT("[XW.Auto] cannot found the Yog capital: %s"), GetYogStartResultId(Found)); return false; }
 	World.bRulesRunPlayerCiv = true;
 	World.bPlayerStandIn = true;
-	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] Yog capital founded at tile %d; autopilot on"), Sites[0]);
+	UE_LOG(LogXWCore, Display, TEXT("[XW.Auto] Yog capital founded at tile %d; autopilot on"), Sites[0]);
 	return true;
 }
 
@@ -381,14 +382,14 @@ void Report(const FXWWorld& World)
 	if (!World.bPlayerStandIn) { return; }
 	const FAutopilotStats& S = Stats();
 	const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
-	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turns %d | protagonist %s | game over %s"),
+	UE_LOG(LogXWCore, Display, TEXT("[XW.Auto] turns %d | protagonist %s | game over %s"),
 		S.Turns, Hero ? *FString::Printf(TEXT("alive, rank %s"), GetSequenceRankId(Hero->Rank)) : TEXT("dead"), World.bGameOver ? TEXT("yes") : TEXT("no"));
 	if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(AutoCategory))
 	{
 		TArray<FName> Keys;
 		Got->GetKeys(Keys);
 		Keys.Sort(FNameLexicalLess());
-		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.Auto] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
+		for (const FName& K : Keys) { UE_LOG(LogXWCore, Display, TEXT("[XW.Auto] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 }
 

@@ -55,6 +55,7 @@
 #include "World/OuterGods.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3HudImpl
 {
@@ -770,7 +771,7 @@ namespace XWC3Hud
 		}
 		else { return; }
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] power %s at %d: %s %s"), GetCommandVerbId(C.Verb), Tile, *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] power %s at %d: %s %s"), GetCommandVerbId(C.Verb), Tile, *R.Code, *R.Text);
 		if (R.bOk) { EndAim(); }
 	}
 

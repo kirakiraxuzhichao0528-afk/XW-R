@@ -21,6 +21,7 @@
 #include "World/XWWorld.h"
 #include "World/ReasonPool.h"
 #include "Core/XWParams.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -48,12 +49,12 @@ namespace
 	{
 		if (Args.Num() < 1)
 		{
-			UE_LOG(LogTemp, Display, TEXT("Usage: XW.Reason.%s <0..1> (negative = back to the rules)"), *Param.ToString());
+			UE_LOG(LogXW, Display, TEXT("Usage: XW.Reason.%s <0..1> (negative = back to the rules)"), *Param.ToString());
 			return;
 		}
 		const float Value = FCString::Atof(*Args[0]);
 		ForEachReasonTree(World, [Param, Value](UXWReasonTreeComponent& Tree) { Tree.SetOverride(Param, Value); });
-		UE_LOG(LogTemp, Display, TEXT("[XW.Reason] %s = %.2f"), *Param.ToString(), Value);
+		UE_LOG(LogXW, Display, TEXT("[XW.Reason] %s = %.2f"), *Param.ToString(), Value);
 	}
 
 	FAutoConsoleCommandWithWorldAndArgs GXWReasonCoverCmd(TEXT("XW.Reason.Cover"),
@@ -86,7 +87,7 @@ UStaticMeshComponent* UXWReasonTreeComponent::MakeMesh(const TCHAR* Mesh, const 
 	UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("%s%s.%s"), MatDir, Material, Material));
 	if (!Asset || !Mat)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Reason] Missing %s or %s (run Scripts/import_reason_tree.py)"), Mesh, Material);
+		UE_LOG(LogXW, Warning, TEXT("[XW.Reason] Missing %s or %s (run Scripts/import_reason_tree.py)"), Mesh, Material);
 		return nullptr;
 	}
 	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(GetOwner(), FName(Mesh));
@@ -151,7 +152,7 @@ void UXWReasonTreeComponent::Build(const FVector& Center, TFunctionRef<float(flo
 	SetShown(bShowReasonTree);
 	ApplyParams();
 	SetComponentTickEnabled(true);
-	UE_LOG(LogTemp, Log, TEXT("[XW.Reason] Tree at %s"), *TreeBase.ToString());
+	UE_LOG(LogXW, Log, TEXT("[XW.Reason] Tree at %s"), *TreeBase.ToString());
 }
 
 void UXWReasonTreeComponent::BuildRoots(const FVector& Center, TFunctionRef<float(float, float)> GroundAt)
@@ -163,7 +164,7 @@ void UXWReasonTreeComponent::BuildRoots(const FVector& Center, TFunctionRef<floa
 	const TArray<TSharedPtr<FJsonValue>>* Roots = nullptr;
 	if (!XWData::LoadJson(TEXT("ReasonRoots.json"), Root, Errors) || !Root.IsValid() || !Root->TryGetArrayField(TEXT("roots"), Roots) || !Roots)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Reason] ReasonRoots.json not loaded (%s); the tree has no roots."), Errors.Num() ? *Errors[0] : TEXT("?"));
+		UE_LOG(LogXW, Warning, TEXT("[XW.Reason] ReasonRoots.json not loaded (%s); the tree has no roots."), Errors.Num() ? *Errors[0] : TEXT("?"));
 		return;
 	}
 

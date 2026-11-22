@@ -23,6 +23,7 @@
 #include "World/XWWorld.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 /** 英文 Id（日语版 T-1e）：场景的 Expect 写它 */
 const TCHAR* GetYogStartResultId(EYogStartResult Result)
@@ -227,7 +228,7 @@ static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ
 	World.RefreshAllKnowledge();
 	if (const FPerson* P = World.GetEntities().FindPerson(Child))
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
+		UE_LOG(LogXWCore, Display, TEXT("[XW.YogStart] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
 	}
 	return EYogStartResult::Ok;
 }
@@ -296,7 +297,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const FCityHandle City = World.FoundCityAt(Tile, Civ, CityName, Hero);
 	if (!City.IsSet())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW] Yog capital could not be founded (tile %d): the check and the founding rule disagree"), Tile);
+		UE_LOG(LogXWCore, Error, TEXT("[XW.YogStart] Yog capital could not be founded (tile %d): the check and the founding rule disagree"), Tile);
 		World.KillPerson(Hero);   // 理性还池子
 		World.GetGods().OnCivilizationLost(Civ);
 		World.GetEntities().RemoveCivilization(Civ);
@@ -306,9 +307,9 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	// 亚当当场给首都生下第一人（2026-11-07 起不再三选一、不再每个时代孕育，D1-5；B1 换成亚当按粮食生人）
 	if (const EYogStartResult Born = BirthFirstPerson(World, Civ); Born != EYogStartResult::Ok)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] Adam could not bear the first person: %s"), GetYogStartResultId(Born));
+		UE_LOG(LogXWCore, Warning, TEXT("[XW.YogStart] Adam could not bear the first person: %s"), GetYogStartResultId(Born));
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s born: %s founded the capital at tile %d"), *CityName, *Def.Name, Tile);
+	UE_LOG(LogXWCore, Display, TEXT("[XW.YogStart] Yog civilization %s born: %s founded the capital at tile %d"), *CityName, *Def.Name, Tile);
 	if (OutCiv) { *OutCiv = Civ; }
 	return EYogStartResult::Ok;
 }
@@ -356,7 +357,7 @@ namespace
 		World.EndingWho = Person->Name;
 		World.EndingSlayer = Killer ? Killer->Name : FString();
 		World.EndingCause = !Cause.IsNone() ? Cause : Killer ? FName(TEXT("Slain")) : FName(TEXT("Other"));
-		UE_LOG(LogTemp, Display, TEXT("[XW] The protagonist %s died (%s%s%s); game over"), *Person->Name, *World.EndingCause.ToString(),
+		UE_LOG(LogXWCore, Display, TEXT("[XW.YogStart] The protagonist %s died (%s%s%s); game over"), *Person->Name, *World.EndingCause.ToString(),
 			Killer ? TEXT(", by ") : TEXT(""), Killer ? *Killer->Name : TEXT(""));
 	}
 

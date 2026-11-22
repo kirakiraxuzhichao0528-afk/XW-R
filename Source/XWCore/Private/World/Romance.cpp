@@ -24,6 +24,7 @@
 #include "World/Offices.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -175,7 +176,7 @@ namespace
 			}
 		}
 		RomNote(World, EWorldEventKind::ForbiddenLoveFound, A, B, World.GetCities().GetCityOf(A));
-		UE_LOG(LogTemp, Log, TEXT("[XW] Forbidden love found: %s and %s"), PA ? *PA->Name : TEXT("?"), RomAlive(World, B) ? *RomAlive(World, B)->Name : TEXT("?"));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Romance] Forbidden love found: %s and %s"), PA ? *PA->Name : TEXT("?"), RomAlive(World, B) ? *RomAlive(World, B)->Name : TEXT("?"));
 	}
 
 	// ------------------------------------------------------------------
@@ -251,7 +252,7 @@ namespace
 			Cheated.Count = 1;
 			XWEvents::Note(World, MoveTemp(Cheated));
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] Fling: %s and %s"), RomAlive(World, A) ? *RomAlive(World, A)->Name : TEXT("?"), RomAlive(World, B) ? *RomAlive(World, B)->Name : TEXT("?"));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Romance] Fling: %s and %s"), RomAlive(World, A) ? *RomAlive(World, A)->Name : TEXT("?"), RomAlive(World, B) ? *RomAlive(World, B)->Name : TEXT("?"));
 	}
 
 	/** 情欲：同城、被吸引、合拍度够的人之间每年涨（× 贪）；到线、对方也被他吸引、两人不是恋人 → 一次露水情缘（每人每年最多一次） */
@@ -425,7 +426,7 @@ namespace
 		}
 		for (FPersonHandle H : Dying)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s died of grief"), RomAlive(World, H) ? *RomAlive(World, H)->Name : TEXT("?"));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Romance] %s died of grief"), RomAlive(World, H) ? *RomAlive(World, H)->Name : TEXT("?"));
 			World.KillPerson(H, FPersonHandle(), TEXT("Grief"));
 		}
 	}
@@ -494,7 +495,7 @@ namespace
 			XWKin::Adopt(World, Orphan, B, TEXT("Adopted"));
 			for (FPersonHandle Parent : { A, B }) { XWNetwork::Add(World, FNetNode::Of(Parent), TEXT("Affection"), FNetNode::Of(Orphan), RP().AdoptAffection, TEXT("Adopted")); }
 			RomNote(World, EWorldEventKind::Adopted, Orphan, A, CH);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s and %s adopted %s"), *PA->Name, *PB->Name, *RomAlive(World, Orphan)->Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Romance] %s and %s adopted %s"), *PA->Name, *PB->Name, *RomAlive(World, Orphan)->Name);
 		}
 	}
 
@@ -571,7 +572,7 @@ namespace
 				if (RomHash(F, World.GetCurrentTurn() * 3 + 1) < RP().PurgeFavoriteChance)
 				{
 					XWOffices::Dismiss(World, F, TEXT("Purged"));   // 靠山一倒就被清算（董贤）
-					UE_LOG(LogTemp, Log, TEXT("[XW] Former favorite %s was purged"), *RomAlive(World, F)->Name);
+					UE_LOG(LogXWCore, Log, TEXT("[XW.Romance] Former favorite %s was purged"), *RomAlive(World, F)->Name);
 				}
 			}
 		}

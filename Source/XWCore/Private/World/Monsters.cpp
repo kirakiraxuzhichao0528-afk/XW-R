@@ -27,6 +27,7 @@
 #include "World/Experience.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 {
@@ -298,7 +299,7 @@ FPersonHandle Spawn(FXWWorld& World, FName Species, int32 Tile)
 
 	FPerson* Placed = World.GetEntities().FindPerson(Handle);
 	Placed->Name = FString::Printf(TEXT("%s·%d"), *Def->Name, Handle.Index);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s appeared at tile %d (blood %.0f)"), *Placed->Name, Tile, Def->Blood);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Monsters] %s appeared at tile %d (blood %.0f)"), *Placed->Name, Tile, Def->Blood);
 	return Handle;
 }
 
@@ -393,7 +394,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 			: FString::Printf(TEXT(" | dropped at tile %d: %s"), Monster->TileIndex, Items.IsEmpty() ? TEXT("(no drops)") : *Items);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s"), *Note);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Monsters] %s"), *Note);
 	World.MonsterDeathNotes.Add(Note);
 	World.KillPerson(MonsterHandle, Killer);   // 怪物的神性消散（KillPerson 里跳过散落）
 	return Note;
@@ -499,7 +500,7 @@ namespace
 			Nest.Raiders.Add(Self);
 			Nest.LastSpawnTurn = World.GetCurrentTurn();   // 从报信这一回合起算放怪间隔
 			const FCity* City = World.GetCities().Find(Nest.Target);
-			UE_LOG(LogTemp, Log, TEXT("[XW] Nest at tile %d: scout reported, raiding %s"), Nest.Tile, City ? *City->Name : TEXT("?"));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Monsters] Nest at tile %d: scout reported, raiding %s"), Nest.Tile, City ? *City->Name : TEXT("?"));
 		};
 
 		FMonsterNest& Nest = World.MonsterNests[NestIndex];
@@ -698,7 +699,7 @@ int32 CreateNest(FXWWorld& World, int32 Tile)
 	if (!Nest.Mother.IsSet()) { return INDEX_NONE; }
 	Nest.Scout = SpawnNear(World, Tile, PickSpecies(World, Nest.Habitat, /*bScout*/ true));
 	Nest.LastSpawnTurn = World.GetCurrentTurn();
-	UE_LOG(LogTemp, Log, TEXT("[XW] Nest appeared at tile %d (%s)"), Tile, GetMonsterHabitatId(Nest.Habitat));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Monsters] Nest appeared at tile %d (%s)"), Tile, GetMonsterHabitatId(Nest.Habitat));
 	return World.MonsterNests.Add(MoveTemp(Nest));
 }
 

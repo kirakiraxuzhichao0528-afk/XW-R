@@ -58,6 +58,7 @@
 #include "World/SimStats.h"
 #include "World/ReasonPool.h"
 #include "Core/XWParams.h"
+#include "Game/XWGameLog.h"
 
 /**
  * ============================================================================
@@ -137,12 +138,12 @@ void GenerateCharacters(const TArray<FString>& Args)
 
 	if (Written <= 0)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW] Batch generation failed: %s"), *Error);
+		UE_LOG(LogXW, Error, TEXT("[XW.ConsoleCommands] Batch generation failed: %s"), *Error);
 		return;
 	}
 
-	UE_LOG(LogTemp, Display,
-		TEXT("[XW] Batch generated %d characters (seed %d) -> %s"),
+	UE_LOG(LogXW, Display,
+		TEXT("[XW.ConsoleCommands] Batch generated %d characters (seed %d) -> %s"),
 		Written, Seed, *XWAuthoredCharacterIO::GetFilePath());
 }
 
@@ -207,7 +208,7 @@ void SaveSnapshotIfDue(FXWWorld& World, const FXWNewGameConfig& Config)
 	if (!Parts.ContainsByPredicate([Now](const FString& P) { return P.IsNumeric() && FCString::Atoi(*P) == Now; })) { return; }
 	const FString Path = FPaths::Combine(SimSnapshotDir(), FString::Printf(TEXT("%s_t%04d.xwsave"), *CVarSimSaveTag.GetValueOnGameThread(), Now));
 	const bool bOk = XWSaveFile::Save(Path, World, Config, FString::Printf(TEXT("sim t%d"), Now));
-	UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Snapshot at turn %d -> %s (%s)"), Now, *FPaths::ConvertRelativePathToFull(Path), bOk ? TEXT("ok") : TEXT("FAILED"));
+	UE_LOG(LogXW, Display, TEXT("[XW.Sim] Snapshot at turn %d -> %s (%s)"), Now, *FPaths::ConvertRelativePathToFull(Path), bOk ? TEXT("ok") : TEXT("FAILED"));
 }
 
 void RunSimulation(const TArray<FString>& Args)
@@ -228,9 +229,9 @@ void RunSimulation(const TArray<FString>& Args)
 		if (XWNewGameConfigIO::Load(Last))
 		{
 			Params = Last.MapGen;
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Map from the last new-game settings: seed %d, %d x %d"), Params.Seed, Params.HexWidth, Params.HexHeight);
+			UE_LOG(LogXW, Display, TEXT("[XW.Sim] Map from the last new-game settings: seed %d, %d x %d"), Params.Seed, Params.HexWidth, Params.HexHeight);
 		}
-		else { UE_LOG(LogTemp, Warning, TEXT("[XW.Sim] Cannot read the last new-game settings (%s); using the command line parameters"), *XWNewGameConfigIO::GetFilePath()); }
+		else { UE_LOG(LogXW, Warning, TEXT("[XW.Sim] Cannot read the last new-game settings (%s); using the command line parameters"), *XWNewGameConfigIO::GetFilePath()); }
 	}
 
 	FMapGenContext Context;
@@ -268,7 +269,7 @@ void RunSimulation(const TArray<FString>& Args)
  */
 void RunSimulationFrom(const TArray<FString>& Args)
 {
-	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Usage: XW.Sim.RunFrom <snapshot file name or path> [turns=100]")); return; }
+	if (Args.Num() == 0) { UE_LOG(LogXW, Display, TEXT("[XW.Sim] Usage: XW.Sim.RunFrom <snapshot file name or path> [turns=100]")); return; }
 	FString Path = Args[0];
 	if (!FPaths::FileExists(Path))
 	{
@@ -278,8 +279,8 @@ void RunSimulationFrom(const TArray<FString>& Args)
 	const int32 Turns = FMath::Clamp(ArgInt(Args, 1, 100), 1, 2000);
 	FXWWorld World;
 	FXWSaveSummary Summary;
-	if (!XWSaveFile::Load(Path, World, Summary)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Cannot load the snapshot %s"), *Path); return; }
-	UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Resumed from %s at turn %d; running %d more turns"), *FPaths::ConvertRelativePathToFull(Path), World.GetCurrentTurn(), Turns);
+	if (!XWSaveFile::Load(Path, World, Summary)) { UE_LOG(LogXW, Error, TEXT("[XW.Sim] Cannot load the snapshot %s"), *Path); return; }
+	UE_LOG(LogXW, Display, TEXT("[XW.Sim] Resumed from %s at turn %d; running %d more turns"), *FPaths::ConvertRelativePathToFull(Path), World.GetCurrentTurn(), Turns);
 	RunSimBody(World, Turns, Summary.Config, false);
 }
 
@@ -292,14 +293,14 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 	// --- ⭐ 跑回合 ---
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。第 116 问甲：大模型不再挑决策，长跑不再真问（XW.Sim.LLMTurns 删了）
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
-	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
+	if (bHoldRules) { UE_LOG(LogXW, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
 	// 重放（g7）：XW.Sim.Replay 照回放日志（正式游戏每局都写）离线重跑
 	const FString ReplayPath = CVarSimReplay.GetValueOnGameThread();
 	TMap<int32, FString> ReplaySkips;
 	if (!ReplayPath.IsEmpty())
 	{
 		TArray<FString> Lines;
-		if (!FFileHelper::LoadFileToStringArray(Lines, *ReplayPath)) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Cannot read the replay log: %s"), *ReplayPath); return; }
+		if (!FFileHelper::LoadFileToStringArray(Lines, *ReplayPath)) { UE_LOG(LogXW, Error, TEXT("[XW.Sim] Cannot read the replay log: %s"), *ReplayPath); return; }
 		for (const FString& Line : Lines)
 		{
 			int32 Turn = 0;
@@ -307,7 +308,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			FString Error;
 			if (!Line.TrimStartAndEnd().IsEmpty() && XWReplay::SkipFromJson(World, Line, Turn, Ignored, Error)) { ReplaySkips.Add(Turn, Line); }
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replaying from the log (g7): %d turns recorded (%s)"), ReplaySkips.Num(), *ReplayPath);
+		UE_LOG(LogXW, Display, TEXT("[XW.Sim] Replaying from the log (g7): %d turns recorded (%s)"), ReplaySkips.Num(), *ReplayPath);
 	}
 	int32 TotalBorn = 0;
 	for (int32 Turn = 0; Turn < Turns; ++Turn)
@@ -331,7 +332,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
 		SaveSnapshotIfDue(World, Config);   // 数值统一调 T1
-		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
+		if (World.bGameOver) { UE_LOG(LogXW, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
 	// --- ⭐⭐ 读数 ---
@@ -345,7 +346,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		if (Adam)
 		{
 			const FTile& Tile = World.GetMap().GetTile(Adam->TileIndex);
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Adam: tile %d (%d, %d) | terrain %d | ocean %s | water %s | movement %.0f"),
 				Adam->TileIndex,
 				Adam->TileIndex % World.GetGrid().GetWidth(),
@@ -357,7 +358,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		}
 		else
 		{
-			UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Adam does not exist; he was not born."));
+			UE_LOG(LogXW, Error, TEXT("[XW.Sim] Adam does not exist; he was not born."));
 		}
 	}
 
@@ -374,7 +375,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				Tiles.Add(Person.TileIndex);
 			});
 
-		UE_LOG(LogTemp, Display,
+		UE_LOG(LogXW, Display,
 			TEXT("[XW.Sim] Ran %d turns | %d people on the map on %d distinct tiles | %d added in total"),
 			Turns, OnMap, Tiles.Num(), TotalBorn);
 	}
@@ -400,7 +401,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				++ByClass[(int32)Def->Class];
 			}
 		}
-		UE_LOG(LogTemp, Display,
+		UE_LOG(LogXW, Display,
 			TEXT("[XW.Sim] Resources | bonus %d | appeasement %d | strategic %d | luxury %d"),
 			ByClass[(int32)EResourceClass::Bonus],
 			ByClass[(int32)EResourceClass::Appeasement],
@@ -425,19 +426,19 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		//    ⭐⭐ 而真正的漏账是几十上百的量级。
 		if (Error < 0.5f)
 		{
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Reason conservation holds: error %.4f"), Error);
 		}
 		else
 		{
-			UE_LOG(LogTemp, Error,
+			UE_LOG(LogXW, Error,
 				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog."), Error);
 		}
 	}
 	// 进各时代的年份（数值统一调 T3 的多种子汇总读；-1 = 没进；前缀不是 [XW.Sim]，不进基线比对）
 	for (int32 E = 1; E < (int32)EEra::Num; ++E)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Era] %s entered turn %d"), GetEraId((EEra)E), World.Era.EnteredTurn[E]);
+		UE_LOG(LogXW, Display, TEXT("[XW.Era] %s entered turn %d"), GetEraId((EEra)E), World.Era.EnteredTurn[E]);
 	}
 
 	// --- 犹格的理性与理智线（11-07 起没有清醒度：理性 ≥ `Reason.SanityLine` 才有理智，`FGod::IsLucid`）---
@@ -451,7 +452,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			const FGod* God = World.GetGods().Find(Handle);
 			if (!God || !God->bIsPlayerGod) { continue; }
 
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Yog: reason %.0f (= pool balance) | divinity %.0f | above sanity line %.0f%s"),
 				God->Reason, God->Divinity, God->Reason - XWParams::Get<FReasonPoolParams>().SanityLine,
 				!God->IsLucid(XWParams::Get<FReasonPoolParams>().SanityLine)
@@ -470,7 +471,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			const FGod* God = World.GetGods().Find(Handle);
 			if (!God || !God->PrimaryBeliever.IsSet()) { continue; }
 
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Worshipped: %s%s | reason %.0f | divinity %.0f"),
 				*God->Name,
 				God->bIsPlayerGod ? TEXT(" (player god)") : TEXT(""),
@@ -546,7 +547,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			// ⭐ 体制读数（5b：没有政体 = 律令前，还不能建第二座城）
 			const FRegimeDef* Polity = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Polity);
 
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | people %d (in cities %d / on map %d) | cities: %s"),
 				*Civ->Name,
 				God ? *God->Name : TEXT("NO GOD"),
@@ -577,10 +578,10 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 					if (Person.MainGod.IsSet()) { ++Believers; }
 				});
 
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XW.Sim] Unaffiliated people %d (believers without a state %d | touched by murmurs, not yet believing %d | founders on the way %d | heading to a city %d | queueing %d) | Adam not counted"),
 				Wandering, Believers, Whispered, Founders, Heading, Queued);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Monsters %d"), Monsters);
+			UE_LOG(LogXW, Display, TEXT("[XW.Sim] Monsters %d"), Monsters);
 		}
 	}
 
@@ -588,7 +589,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
 
-		UE_LOG(LogTemp, Display,
+		UE_LOG(LogXW, Display,
 			TEXT("[XW.Sim] Birth pool left %d | reason pool %.0f | civilizations %d | cities %d"),
 			World.GetBirthPoolRemaining(),
 			World.GetReasonPool().GetAvailable(),
@@ -598,7 +599,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		// 规则兜底的统计（AI 第 c 步）：放在「商路」那行之前——长跑脚本看到商路那行就收工
 		TArray<FString> RuleLines;
 		XWRules::DescribeStats(World, RuleLines);
-		for (const FString& Line : RuleLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] %s"), *Line); }
+		for (const FString& Line : RuleLines) { UE_LOG(LogXW, Display, TEXT("[XW.Sim] %s"), *Line); }
 
 		// 编年史各类几条（编年史重构 C1）：前缀不是 [XW.Sim]，不进长跑基线的比较
 		{
@@ -608,14 +609,14 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				const int32 N = World.GetChronicle().CountOf((EChronicleKind)K);
 				if (N > 0) { Parts.Add(FString::Printf(TEXT("%s %d"), GetChronicleKindName((EChronicleKind)K), N)); }
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Chronicle] %d entries: %s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT(", ")));
+			UE_LOG(LogXW, Display, TEXT("[XW.Chronicle] %d entries: %s"), World.GetChronicle().Num(), *FString::Join(Parts, TEXT(", ")));
 		}
 
 		// 神注视（重做落地 3c-2a）：前缀不是 [XW.Sim]，不进长跑基线的比较
 		{
 			TArray<FString> GazeLines;
 			XWGaze::DescribeStats(World, GazeLines);
-			for (const FString& Line : GazeLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Gaze] %s"), *Line); }
+			for (const FString& Line : GazeLines) { UE_LOG(LogXW, Display, TEXT("[XW.Gaze] %s"), *Line); }
 		}
 
 		// 重放（g7）：照回放日志重跑的那局和旁边的指令日志逐条比对（第 116 问甲删了 XW.Sim.LLMTurns 那局写回放日志、指令日志）
@@ -631,10 +632,10 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			{
 				const FString Got = World.CommandLog.IsValidIndex(I) ? XWReplay::NormalizeLogLine(XWCommand::LogEntryToJson(World.CommandLog[I])) : FString();
 				const FString Want = Lines.IsValidIndex(I) ? XWReplay::NormalizeLogLine(Lines[I]) : FString();
-				if (Got != Want) { Diff = I; UE_LOG(LogTemp, Display, TEXT("[XW.Sim]   original: %s\n[XW.Sim]   replayed: %s"), *Want, *Got); break; }
+				if (Got != Want) { Diff = I; UE_LOG(LogXW, Display, TEXT("[XW.Sim]   original: %s\n[XW.Sim]   replayed: %s"), *Want, *Got); break; }
 			}
-			if (Diff == INDEX_NONE) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replay: command log matches one by one (%d)"), Lines.Num()); }
-			else { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Replay: mismatch from command %d (original %d, replayed %d)"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
+			if (Diff == INDEX_NONE) { UE_LOG(LogXW, Display, TEXT("[XW.Sim] Replay: command log matches one by one (%d)"), Lines.Num()); }
+			else { UE_LOG(LogXW, Display, TEXT("[XW.Sim] Replay: mismatch from command %d (original %d, replayed %d)"), Diff + 1, Lines.Num(), World.CommandLog.Num()); }
 		}
 
 		// 剧情的解释（A-3a 验证用）：放在「商路」那行之前，等着这行的脚本才看得到；不开就什么都不打
@@ -646,10 +647,10 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			for (const FString& Id : Ids)
 			{
 				const FStoryDef* Story = XWStory::FindStory(Id.TrimStartAndEnd());
-				if (!Story) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] No story %s"), *Id); continue; }
+				if (!Story) { UE_LOG(LogXW, Display, TEXT("[XW.Story] No story %s"), *Id); continue; }
 				TArray<FString> Lines;
 				XWStory::Explain(World, *Story, FPersonHandle(), Lines);
-				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+				for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Story] %s"), *Line); }
 			}
 			TArray<FPersonHandle> People;
 			World.GetEntities().GetAllPeople(People);
@@ -657,33 +658,33 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			{
 				TArray<FString> Lines;
 				XWStory::ListRoles(World, People[0], Lines);
-				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+				for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Story] %s"), *Line); }
 			}
 			{
 				TArray<FString> Records;   // 碎片剧情的记录（A-3f1）
 				XWStoryEngine::DescribeRecords(World, 30, Records);
-				for (const FString& Line : Records) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+				for (const FString& Line : Records) { UE_LOG(LogXW, Display, TEXT("[XW.Story] %s"), *Line); }
 				TArray<FString> Lines;   // 经历账本的分布（A-3e），再把段最多的那个人的账本整本打出来
 				XWExperience::DescribeWorld(World, Lines);
 				FPersonHandle Richest;
 				int32 Most = 0;
 				World.GetEntities().ForEachPerson([&Richest, &Most](FPersonHandle H, const FPerson& P) { if (P.Experiences.Segments.Num() > Most) { Most = P.Experiences.Segments.Num(); Richest = H; } });
 				if (Richest.IsSet()) { XWExperience::Describe(World, Richest, Lines); }
-				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s"), *Line); }
+				for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Story] %s"), *Line); }
 			}
 		}
 
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: fulfilled %d, expired %d, backlash %d"),   // 玩家介入 D-3b / D-3c
+		UE_LOG(LogXW, Display, TEXT("[XW.Sim] Oracles: fulfilled %d, expired %d, backlash %d"),   // 玩家介入 D-3b / D-3c
 			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
 		{   // 角色词条分布（2.0 落地 B3-9）：单独一个前缀，不进 [XW.Sim] 的逐行比对
 			TArray<FString> Lines;
 			XWPersonaTags::DescribeWorld(World, Lines);
-			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Persona] %s"), *Line); }
+			for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Persona] %s"), *Line); }
 		}
 		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
 		XWAutopilot::Report(World);   // 主角托管长跑（L8c5b）：[XW.Auto] 一段
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
+		UE_LOG(LogXW, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
 
 		// 性格诊断（重做落地 0c）：前 N 个活人的类型、功能栈、八维与给大模型的那段性格；只读，不联网
 		if (const int32 ProbeCount = CVarSimPersonalityProbe.GetValueOnGameThread(); ProbeCount > 0)
@@ -698,8 +699,8 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				{
 					Scores += FString::Printf(TEXT("%s%s %.0f"), F > 0 ? TEXT(" ") : TEXT(""), GetCognitiveFunctionId((ECognitiveFunction)F), P.Personality.Functions[F]);
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Personality] %s | %s | %s"), *P.Name, *P.Personality.GetLetters(), *Scores);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Personality]   %s"), *XWPersonality::DescribeForPrompt(P.Personality));
+				UE_LOG(LogXW, Display, TEXT("[XW.Personality] %s | %s | %s"), *P.Name, *P.Personality.GetLetters(), *Scores);
+				UE_LOG(LogXW, Display, TEXT("[XW.Personality]   %s"), *XWPersonality::DescribeForPrompt(P.Personality));
 			});
 		}
 
@@ -742,7 +743,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				++Shown;
 				XWNetwork::Describe(World, FNetNode::Of(H), Lines);
 			});
-			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Network] %s"), *Line); }
+			for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Network] %s"), *Line); }
 		}
 
 		// 城持有诊断（第一版落地 L4）：只读
@@ -754,7 +755,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			{
 				TArray<FString> Lines;
 				XWHoldings::DescribeCities(World, Y, Lines);
-				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.LedgerCity] %s"), *Line); }
+				for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.LedgerCity] %s"), *Line); }
 			}
 		}
 
@@ -763,7 +764,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 		{
 			TArray<FString> PostLines;
 			XWBuildingPosts::Describe(World, PostLines);
-			for (const FString& Line : PostLines) { UE_LOG(LogTemp, Display, TEXT("[XW.Posts] %s"), *Line); }
+			for (const FString& Line : PostLines) { UE_LOG(LogXW, Display, TEXT("[XW.Posts] %s"), *Line); }
 		}
 
 		// 外交诊断（玩家介入 E-4c）：第一个认识别国的文明看到的各国一行，对其中第一国的关系、情报、盟约、最近的事与外交指令能不能下；
@@ -797,7 +798,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 					const FString Name = King ? King->Name : C ? C->Name : FString();
 					return Name.IsEmpty() ? FString(TEXT("?")) : Name.Left(1);
 				};
-				UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s leader strip: %d"), V ? *V->Name : TEXT("?"), ProbeObs.Others.Num());
+				UE_LOG(LogXW, Display, TEXT("[XW.Diplo] %s leader strip: %d"), V ? *V->Name : TEXT("?"), ProbeObs.Others.Num());
 				for (const FObservedCiv& O : ProbeObs.Others)
 				{
 					const FCivilization* C = World.GetEntities().FindCivilization(O.Handle);
@@ -805,7 +806,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 					const bool bPending = O.bTheyOfferPeace || XWDiplomacy::FindDealOffer(World, O.Handle, ViewerCiv, PendingOffer);
 					const FString Tip = FString::Printf(TEXT("%s | king %s | %s | opinion %+.0f (%s)%s"), *C->Name, *KingName(O.Handle), GetDiplomaticStateName((EDiplomaticState)O.State),
 						O.MyOpinion.Total, XWDiplomacy::GetOpinionLevelName(World, O.MyOpinion.Total), bPending ? TEXT(" | pending offer") : TEXT(""));
-					UE_LOG(LogTemp, Display, TEXT("[XW.Diplo]   %s (initial %s)"), *Tip, *Initial(O.Handle));
+					UE_LOG(LogXW, Display, TEXT("[XW.Diplo]   %s (initial %s)"), *Tip, *Initial(O.Handle));
 				}
 
 				// 对第一国：照旧面板的各行
@@ -904,7 +905,7 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 					Rows.Add(FString::Printf(TEXT("deal: value received %.0f, given %.0f (%s %.0f)"), DV.Received, DV.Given, DV.Received >= DV.Given ? TEXT("gain") : TEXT("loss"), FMath::Abs(DV.Received - DV.Given)));
 					Rows.Add(TEXT("deal (200) view deal | on"));
 				}
-				for (const FString& R : Rows) { UE_LOG(LogTemp, Display, TEXT("[XW.Diplo] %s"), *R); }
+				for (const FString& R : Rows) { UE_LOG(LogXW, Display, TEXT("[XW.Diplo] %s"), *R); }
 			}
 		}
 
@@ -929,10 +930,10 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 			}
 			const FCivilization* CA = World.GetEntities().FindCivilization(A);
 			const FCivilization* CB = World.GetEntities().FindCivilization(B);
-			if (!CA || !CB) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] No two civilizations with a trade route")); }
+			if (!CA || !CB) { UE_LOG(LogXW, Display, TEXT("[XW.Deal] No two civilizations with a trade route")); }
 			else
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s proposes to %s; their opinion of it %.0f; %s gold %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, XWHoldings::Get(World, FHolder::Treasury(A), EYieldType::Gold));
+				UE_LOG(LogXW, Display, TEXT("[XW.Deal] %s proposes to %s; their opinion of it %.0f; %s gold %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, XWHoldings::Get(World, FHolder::Treasury(A), EYieldType::Gold));
 				FName Lux;
 				TArray<FName> Keys;
 				CB->ResourceStockpile.GetKeys(Keys);
@@ -943,15 +944,15 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 				auto Show = [&World, A, B](const TCHAR* Title, const TArray<FDealItem>& G, const TArray<FDealItem>& W, bool bDemand)
 				{
 					const FDealValuation V = XWDiplomacy::EvaluateDeal(World, B, A, G, W, bDemand);
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s: %s | %s"), Title, V.bAccept ? TEXT("accept") : TEXT("refuse"), *V.Why);
-					for (const FString& L : V.Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal]     %s"), *L); }
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal] %s: %s | %s"), Title, V.bAccept ? TEXT("accept") : TEXT("refuse"), *V.Why);
+					for (const FString& L : V.Lines) { UE_LOG(LogXW, Display, TEXT("[XW.Deal]     %s"), *L); }
 					TArray<FDealItem> G2, W2;
 					FString Why;
 					const bool bOk = XWDiplomacy::MakeFairer(World, B, A, G, W, bDemand, G2, W2, Why);
 					TArray<FString> GN, WN;
 					for (const FDealItem& D : G2) { GN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
 					for (const FDealItem& D : W2) { WN.Add(XWDiplomacy::DescribeDealItem(World, D)); }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal]   fairer: %s | %s | give %s | want %s"), bOk ? TEXT("counter-offer") : TEXT("cannot meet"), *Why, *FString::Join(GN, TEXT(", ")), *FString::Join(WN, TEXT(", ")));
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal]   fairer: %s | %s | give %s | want %s"), bOk ? TEXT("counter-offer") : TEXT("cannot meet"), *Why, *FString::Join(GN, TEXT(", ")), *FString::Join(WN, TEXT(", ")));
 				};
 				TArray<FDealItem> None;
 				if (!Lux.IsNone())
@@ -1015,23 +1016,23 @@ void RunSimBody(FXWWorld& World, const int32 Turns, const FXWNewGameConfig& Conf
 						}
 					};
 					FString WhyNot;
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table deal with %s | %s"), *CB->Name, *Attitude(Gives, Wants, &WhyNot));
-					for (int32 I = 0; I < Gives.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table table/give[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Gives[I])); }
-					for (int32 I = 0; I < Wants.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table table/want[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Wants[I])); }
-					for (int32 I = 0; I < Mine.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table pool/give[%d] %s (%s)"), I, *PoolLabel(Mine[I]), StepOf(Mine[I])); }
-					for (int32 I = 0; I < Theirs.Num(); ++I) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table pool/want[%d] %s (%s)"), I, *PoolLabel(Theirs[I]), StepOf(Theirs[I])); }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table submit: %s"), WhyNot.IsEmpty() ? TEXT("on") : *(TEXT("off: ") + WhyNot));
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal] table deal with %s | %s"), *CB->Name, *Attitude(Gives, Wants, &WhyNot));
+					for (int32 I = 0; I < Gives.Num(); ++I) { UE_LOG(LogXW, Display, TEXT("[XW.Deal] table table/give[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Gives[I])); }
+					for (int32 I = 0; I < Wants.Num(); ++I) { UE_LOG(LogXW, Display, TEXT("[XW.Deal] table table/want[%d] %s"), I, *XWDiplomacy::DescribeDealItem(World, Wants[I])); }
+					for (int32 I = 0; I < Mine.Num(); ++I) { UE_LOG(LogXW, Display, TEXT("[XW.Deal] table pool/give[%d] %s (%s)"), I, *PoolLabel(Mine[I]), StepOf(Mine[I])); }
+					for (int32 I = 0; I < Theirs.Num(); ++I) { UE_LOG(LogXW, Display, TEXT("[XW.Deal] table pool/want[%d] %s (%s)"), I, *PoolLabel(Theirs[I]), StepOf(Theirs[I])); }
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal] table submit: %s"), WhyNot.IsEmpty() ? TEXT("on") : *(TEXT("off: ") + WhyNot));
 					TArray<FDealItem> G2, W2;
 					FString Why;
 					if (XWDiplomacy::MakeFairer(World, B, A, Gives, Wants, false, G2, W2, Why)) { Gives = G2; Wants = W2; }
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *Attitude(Gives, Wants, nullptr));
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal] table counter: %s -> attitude %s"), *Why, *Attitude(Gives, Wants, nullptr));
 				}
 				// 当场答复走一遍（提议 → 规则按估价答）
 				if (!Lux.IsNone() && XWDiplomacy::ProposeDeal(World, A, B, { Gold(30.0f) }, { Res(Lux) }, false) == EDealResult::Ok)
 				{
 					FDealValuation V;
 					const FCommandResult R = XWRules::AnswerDealNow(World, B, A, V);
-					UE_LOG(LogTemp, Display, TEXT("[XW.Deal] answer to (1): %s (%s)"), *R.Text, *V.Why);
+					UE_LOG(LogXW, Display, TEXT("[XW.Deal] answer to (1): %s (%s)"), *R.Text, *V.Why);
 				}
 			}
 		}
@@ -1052,7 +1053,7 @@ void ReloadNoticeText()
 	const bool bStoryOk = XWStory::Reload(StoryErrors);
 	XWData::LogErrors(TEXT("Story"), StoryErrors);
 	FXWNoticeText& Notices = FXWNoticeText::Get();   // 剧情表换过会自己重建
-	UE_LOG(LogTemp, Display, TEXT("[XW.Text] Story table%s: %d stories, %d notices (%s)"),
+	UE_LOG(LogXW, Display, TEXT("[XW.Text] Story table%s: %d stories, %d notices (%s)"),
 		bStoryOk ? TEXT("reloaded") : TEXT("errors (see above; bad stories are left out, and a previously loaded table is kept as a whole)"),
 		XWStory::GetStories().Num(), Notices.Num(), *XWStory::GetStoryDir());
 }
@@ -1075,14 +1076,14 @@ static void StepTurns(const TArray<FString>& Args)
 	AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
 	if (!Mode)
 	{
-		UE_LOG(LogTemp, Warning,
+		UE_LOG(LogXW, Warning,
 			TEXT("[XW.Turn] No XWDemoGameMode in this level; this command only works in the game level"));
 		return;
 	}
 
 	Mode->StepTurns(Turns);
 
-	UE_LOG(LogTemp, Display, TEXT("[XW.Turn] Queued %d turns, now turn %d"),
+	UE_LOG(LogXW, Display, TEXT("[XW.Turn] Queued %d turns, now turn %d"),
 		Turns, Mode->GetCurrentTurn());
 }
 
@@ -1096,7 +1097,7 @@ static void ReloadDataTables()
 	XWData::GetTableNames(Names);
 	TArray<FString> Errors;
 	const int32 Count = XWData::CheckAll(Errors);   // 与开局前的检查同一道（ER-6-10D D-0）
-	UE_LOG(LogTemp, Display, TEXT("[XW.Data] Reloaded %d tables (%s): %s"), Names.Num(), *FString::Join(Names, TEXT(", ")),
+	UE_LOG(LogXW, Display, TEXT("[XW.Data] Reloaded %d tables (%s): %s"), Names.Num(), *FString::Join(Names, TEXT(", ")),
 		Count == 0 ? TEXT("no errors") : *FString::Printf(TEXT("%d errors, see the Error lines above"), Count));
 }
 
@@ -1116,15 +1117,15 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 		++Shown;
 		if (!Def.IsConverted())
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s | %s | not converted"), GetSkillGradeName(Def.Grade), *Def.Name, *Def.Id.ToString());
+			UE_LOG(LogXW, Display, TEXT("[XW.Skill] %s %s | %s | not converted"), GetSkillGradeName(Def.Grade), *Def.Name, *Def.Id.ToString());
 			continue;
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, range %s, %s, %s | %s | %s"),
+		UE_LOG(LogXW, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, range %s, %s, %s | %s | %s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.School.ToString(), *Def.Id.ToString(), GetSkillKindName(Def.Kind),
 			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] Neutral pool %d, showing %d"), All.Num(), Shown);
+	UE_LOG(LogXW, Display, TEXT("[XW.Skill] Neutral pool %d, showing %d"), All.Num(), Shown);
 }
 
 /** ⭐ XW.Skill.List —— 看自带术式表读进来的样子（ER-6-10）。可带品级过滤：XW.Skill.List S；第一个参数写「中立」改列中立构筑池 */
@@ -1138,14 +1139,14 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 	{
 		if (Args.Num() > 0 && Args[0] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
-		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, range %s, %s, %s | %s | %s%s"),
+		UE_LOG(LogXW, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, range %s, %s, %s | %s | %s%s"),
 			GetSkillGradeName(Def.Grade), *Def.Name, *Def.School.ToString(), GetSkillKindName(Def.Kind),
 			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT(" (%d turns)"), Def.Duration),
 			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,
 			Def.IsReservedForPathway() ? *FString::Printf(TEXT(" | god skill: %s"), *Def.Pathway.ToString()) : TEXT(""));
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Skill] Signature skills %d, showing %d"), All.Num(), Shown);
+	UE_LOG(LogXW, Display, TEXT("[XW.Skill] Signature skills %d, showing %d"), All.Num(), Shown);
 }
 
 /** XW.Equip.List [槽] —— 看装备表读进来的样子（ER-6-11c） */
@@ -1163,10 +1164,10 @@ static void ListEquipment(const TArray<FString>& Args)
 		}
 		FString Shape = D.Slot == EEquipSlot::Weapon ? FString::Printf(TEXT("range %d, tags"), D.Range) : FString(TEXT("tags"));
 		for (EAttribute A : D.Tags) { Shape += TEXT(" ") + FString(GetAttributeId(A)); }
-		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s (%s) | %s | %s | cost appeasements %d, strategic %d, luxury %d, gold %.0f"),
+		UE_LOG(LogXW, Display, TEXT("[XW.Equip] %s %s (%s) | %s | %s | cost appeasements %d, strategic %d, luxury %d, gold %.0f"),
 			GetEquipSlotName(D.Slot), *D.Name, *D.Id.ToString(), *Shape, *Bonus, D.Appeasements, D.StrategicUnits, D.LuxuryUnits, D.GoldCost);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] Equipment %d, showing %d"), XWEquipment::GetAll().Num(), Shown);
+	UE_LOG(LogXW, Display, TEXT("[XW.Equip] Equipment %d, showing %d"), XWEquipment::GetAll().Num(), Shown);
 }
 
 /**
@@ -1211,7 +1212,7 @@ static void RunMapGenBatch(const TArray<FString>& Args)
 	}
 	TArray<FString> Lines;
 	Stats.ToReport().ParseIntoArrayLines(Lines, false);
-	for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.MapGenBatch] %s"), *Line); }
+	for (const FString& Line : Lines) { UE_LOG(LogXW, Display, TEXT("[XW.MapGenBatch] %s"), *Line); }
 }
 
 static FAutoConsoleCommand GXWMapGenBatch(
@@ -1246,10 +1247,10 @@ static void RewriteCharacters()
 	const int32 Written = XWAuthoredCharacterIO::RewriteAll(Error);
 	if (Written < 0)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW] Characters rewrite failed: %s"), *Error);
+		UE_LOG(LogXW, Error, TEXT("[XW.ConsoleCommands] Characters rewrite failed: %s"), *Error);
 		return;
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW] Characters rewritten: %d -> %s"), Written, *XWAuthoredCharacterIO::GetFilePath());
+	UE_LOG(LogXW, Display, TEXT("[XW.ConsoleCommands] Characters rewritten: %d -> %s"), Written, *XWAuthoredCharacterIO::GetFilePath());
 }
 
 static FAutoConsoleCommand GXWRewriteCharacters(
@@ -1272,10 +1273,10 @@ static void ReplayFromSave(const TArray<FString>& Args)
 {
 	UWorld* World = GWorld;
 	AXWDemoGameMode* Mode = World ? World->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
-	if (!Mode) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] No XWDemoGameMode in this level; only works in the game level")); return; }
-	if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.Replay] Usage: XW.Replay <save name> (file name in the save folder without extension, e.g. Quick, Auto_0010)")); return; }
+	if (!Mode) { UE_LOG(LogXW, Warning, TEXT("[XW.Replay] No XWDemoGameMode in this level; only works in the game level")); return; }
+	if (Args.Num() == 0) { UE_LOG(LogXW, Display, TEXT("[XW.Replay] Usage: XW.Replay <save name> (file name in the save folder without extension, e.g. Quick, Auto_0010)")); return; }
 	FString Error;
-	if (!Mode->StartReplay(Args[0], Error)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Replay] %s"), *Error); }
+	if (!Mode->StartReplay(Args[0], Error)) { UE_LOG(LogXW, Warning, TEXT("[XW.Replay] %s"), *Error); }
 }
 
 static FAutoConsoleCommand GXWReplay(

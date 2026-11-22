@@ -13,6 +13,7 @@
 
 #include "Render/XWMapRenderer.h"
 #include "Core/XWText.h"
+#include "Game/XWGameLog.h"
 
 
 namespace XWLooks
@@ -87,7 +88,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 			Current = nullptr;
 		}
 		CurrentLook = Look;
-		UE_LOG(LogTemp, Log, TEXT("[XWLook] Lamb look active: demo look level not loaded (%s)"), XWLooks::GetInfo(Look).LevelName);
+		UE_LOG(LogXW, Log, TEXT("[XW.Look] Lamb look active: demo look level not loaded (%s)"), XWLooks::GetInfo(Look).LevelName);
 		return;
 	}
 
@@ -105,7 +106,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 
 	if (!bSuccess || !Streaming)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWLook] Look level failed to load: %s"), *XWLooks::GetPackageName(Look));
+		UE_LOG(LogXW, Error, TEXT("[XW.Look] Look level failed to load: %s"), *XWLooks::GetPackageName(Look));
 		CurrentLook = EXWLook::Num;
 		return;
 	}
@@ -114,7 +115,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 	CurrentLook = Look;
 	Current->OnLevelShown.AddDynamic(this, &UXWLookSubsystem::HandleLevelShown);
 
-	UE_LOG(LogTemp, Log, TEXT("[XWLook] Switched look: %s"), XWLooks::GetInfo(Look).LevelName);
+	UE_LOG(LogXW, Log, TEXT("[XW.Look] Switched look: %s"), XWLooks::GetInfo(Look).LevelName);
 }
 
 void UXWLookSubsystem::HandleLevelShown()

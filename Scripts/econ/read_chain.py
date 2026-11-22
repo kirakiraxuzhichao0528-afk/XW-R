@@ -20,7 +20,7 @@ def read(path):
 		quasi=[], bishops_first={}, counters={}, wonders_built=[], gift=[])
 	year = 0
 	for line in open(path, encoding='utf-8', errors='replace'):
-		m = re.search(r'\[XW\] Year (\d+)', line)
+		m = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 		if m:
 			year = int(m.group(1))
 		m = re.search(r'\[XW\.Chain\] year (\d+) (\S+) fruit (\S+)', line)
@@ -41,18 +41,18 @@ def read(path):
 		m = re.search(r'\[XW\.Era\] (\w+) entered turn (-?\d+)', line)
 		if m:
 			R['era'][m.group(1)] = int(m.group(2))
-		m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 天使', line)
+		m = re.search(r'\[XW(?:\.\w+)?\] (\S+) promoted at (\S+) to 天使', line)
 		if m:
 			civ = next((c for c in BIG if m.group(2).startswith(c)), m.group(2))
 			R['angels'][civ].append(year)
-		m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 主教', line)
+		m = re.search(r'\[XW(?:\.\w+)?\] (\S+) promoted at (\S+) to 主教', line)
 		if m:
 			civ = next((c for c in BIG if m.group(2).startswith(c)), m.group(2))
 			R['bishops_first'].setdefault(civ, year)
-		m = re.search(r'\[XW\] (\S+) contained the trait', line)
+		m = re.search(r'\[XW(?:\.\w+)?\] (\S+) contained the trait', line)
 		if m:
 			R['quasi'].append((year, m.group(1)))
-		m = re.search(r'\[XW\] (\S+) built wonder (\S+) ', line)
+		m = re.search(r'\[XW(?:\.\w+)?\] (\S+) built wonder (\S+) ', line)
 		if m:
 			R['wonders_built'].append((year, m.group(1), m.group(2)))
 		m = re.search(r'Rule AI (\S+) angel wonder: (.*)', line)

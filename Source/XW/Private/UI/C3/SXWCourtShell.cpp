@@ -32,6 +32,7 @@
 #include "World/Edicts.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3ShellImpl
 {
@@ -192,7 +193,7 @@ namespace XWC3ShellImpl
 void SXWCourtShell::Open(bool bGuide)
 {
 	TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
-	if (!Host.IsValid() || !XWC3Court::EnsureCourt()) { UE_LOG(LogTemp, Warning, TEXT("[XW.UI] no game or court cannot open")); return; }
+	if (!Host.IsValid() || !XWC3Court::EnsureCourt()) { UE_LOG(LogXW, Warning, TEXT("[XW.UI] no game or court cannot open")); return; }
 	Host->ClearAll();
 	TSharedRef<SXWCourtShell> Shell = SNew(SXWCourtShell);
 	Current() = Shell;
@@ -497,7 +498,7 @@ void SXWCourtShell::Continue()
 	FXWCommand C;
 	C.Verb = ECommandVerb::CourtNext;
 	const FCommandResult R = XWC3Court::Issue(C);
-	UE_LOG(LogTemp, Log, TEXT("[XW.UI] CourtNext: %s"), *R.Code);
+	UE_LOG(LogXW, Log, TEXT("[XW.UI] CourtNext: %s"), *R.Code);
 	if (R.bOk) { XWC3Guide::OnNextSegment(); }
 	Refresh(true);
 }
@@ -527,7 +528,7 @@ void SXWCourtShell::EnterSegment(FName Segment)
 	C.Verb = ECommandVerb::CourtGoTo;
 	C.Id = Segment;
 	const FCommandResult R = XWC3Court::Issue(C);
-	UE_LOG(LogTemp, Log, TEXT("[XW.UI] CourtGoTo %s: %s %s"), *Segment.ToString(), *R.Code, *R.Text);
+	UE_LOG(LogXW, Log, TEXT("[XW.UI] CourtGoTo %s: %s %s"), *Segment.ToString(), *R.Code, *R.Text);
 	if (R.bOk) { bInHub = false; }
 	Refresh(true);
 }

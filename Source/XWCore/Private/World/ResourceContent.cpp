@@ -7,6 +7,7 @@
 #include "World/XWWorld.h"
 #include "World/Modifiers.h"
 #include "Entity/EntityRegistry.h"
+#include "Core/XWLog.h"
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetResourceClassId(EResourceClass Value)
@@ -233,7 +234,7 @@ void TickGroundLoot(FXWWorld& World)
 			const FResourceDefinition* Def = Find(Pile.Resources[R]);
 			Got += FString::Printf(TEXT("%s%s %d"), Got.IsEmpty() ? TEXT("") : *XWText::Str(TEXT("Common.ListSep")), Def ? *Def->DisplayName : *Pile.Resources[R].ToString(), Pile.Counts[R]);
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s at tile %d picked up %s for %s"), *Finder, Pile.Tile, *Got, *Civ->Name);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.ResourceContent] %s at tile %d picked up %s for %s"), *Finder, Pile.Tile, *Got, *Civ->Name);
 		World.GroundLoot.RemoveAt(I);
 	}
 }

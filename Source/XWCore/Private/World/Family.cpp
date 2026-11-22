@@ -23,6 +23,7 @@
 #include "World/WorldEvents.h"
 #include "World/Chronicle.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -104,7 +105,7 @@ namespace
 		const FPerson* B = World.GetEntities().FindPerson(Betrayed);
 		const FPerson* C = World.GetEntities().FindPerson(Cheater);
 		const FPerson* R = World.GetEntities().FindPerson(Rival);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s found out %s and %s (%s)"), B ? *B->Name : TEXT("?"), C ? *C->Name : TEXT("?"), R ? *R->Name : TEXT("?"),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s found out %s and %s (%s)"), B ? *B->Name : TEXT("?"), C ? *C->Name : TEXT("?"), R ? *R->Name : TEXT("?"),
 			Count == 2 ? TEXT("a child") : TEXT("lovers"));
 	}
 }
@@ -139,7 +140,7 @@ bool Wed(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged, FNam
 	FamNote(World, EWorldEventKind::Married, A, B, bArranged ? 1 : 0);
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s and %s married%s"), *PA->Name, *PB->Name, bArranged ? TEXT(" (arranged)") : TEXT(""));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s and %s married%s"), *PA->Name, *PB->Name, bArranged ? TEXT(" (arranged)") : TEXT(""));
 	return true;
 }
 
@@ -238,7 +239,7 @@ void TickYear(FXWWorld& World)
 		if (XWKin::Divorce(World, Pair.Key, TEXT("Sour")))
 		{
 			FamNote(World, EWorldEventKind::Divorced, Pair.Key, Pair.Value, 0);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s and %s divorced"), *World.GetEntities().FindPerson(Pair.Key)->Name, *World.GetEntities().FindPerson(Pair.Value)->Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s and %s divorced"), *World.GetEntities().FindPerson(Pair.Key)->Name, *World.GetEntities().FindPerson(Pair.Value)->Name);
 		}
 	}
 }
@@ -333,7 +334,7 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 		E.City = World.GetCities().GetCityOf(Mother);
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogTemp, Log, TEXT("[XW] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
+	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
 	// 婚外生子一定被发现：母亲的配偶、父亲的配偶（不是对方的话）各发现一次（用户定）
 	const FPersonHandle MotherSpouse = XWKin::GetSpouse(World, Mother), FatherSpouse = XWKin::GetSpouse(World, Father);
 	if (MotherSpouse.IsSet() && MotherSpouse != Father) { FamAffairFound(World, MotherSpouse, Mother, Father, 2); }
@@ -431,7 +432,7 @@ namespace
 		if (!Members.ContainsByPredicate([&World](FPersonHandle H) { return World.GetEntities().FindPerson(H) != nullptr; }))
 		{
 			Org->bEnded = true;
-			UE_LOG(LogTemp, Log, TEXT("[XW] Family %s ended"), *Org->Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Family] Family %s ended"), *Org->Name);
 		}
 	}
 
@@ -455,7 +456,7 @@ namespace
 		}
 		const FNetOrganization* Org = XWNetwork::FindOrganization(World, Family);
 		FamNote(World, EWorldEventKind::FamilyFounded, Founder, FPersonHandle(), Org ? Org->Id : 0);
-		UE_LOG(LogTemp, Log, TEXT("[XW] Family %s founded (%d members)"), Org ? *Org->Name : TEXT("?"), Queue.Num());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Family] Family %s founded (%d members)"), Org ? *Org->Name : TEXT("?"), Queue.Num());
 		if (FamLivingAdult(World, Founder)) { XWNetwork::SetLabel(World, FNetNode::Of(Founder), FamHeadKind, Family, true, TEXT("Founded")); }
 		FamEnsureHead(World, Family, FPersonHandle());
 		return Family;

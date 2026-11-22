@@ -34,6 +34,7 @@
 #include "World/Adam.h"
 #include "World/Kin.h"
 #include "Core/XWParams.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
 {
@@ -165,8 +166,8 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 
 		if (Left > 0.0f)
 		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XW] Civilization %s dissolved; %.1f divinity in the treasury dissipates (no city or person to take it)."),
+			UE_LOG(LogXWCore, Warning,
+				TEXT("[XW.CivilizationBirth] Civilization %s dissolved; %.1f divinity in the treasury dissipates (no city or person to take it)."),
 				*Name, Left);
 		}
 	}
@@ -174,8 +175,8 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 	// 犹格文明人死完不再直接结束游戏：主角死了才是灭亡结局（第一版落地 L2d，听死亡通知在 `YogStart`）
 	const bool bRemoved = World.GetEntities().RemoveCivilization(Civ);
 
-	UE_LOG(LogTemp, Log,
-		TEXT("[XW] Civilization %s has no people left: %d unclaimed cities remain, and its god starts wandering the sky."),
+	UE_LOG(LogXWCore, Log,
+		TEXT("[XW.CivilizationBirth] Civilization %s has no people left: %d unclaimed cities remain, and its god starts wandering the sky."),
 		*Name, Orphaned);
 
 	// ⚠️ M8.5：进编年史 —— ⭐ 名字已经在 `Name` 里快照过了
@@ -271,8 +272,8 @@ int32 ReapFallenGods(FXWWorld& World)
 
 		++Reaped;
 
-		UE_LOG(LogTemp, Log,
-			TEXT("[XW] %s fell: civilization %s is destroyed, %d people survive (unaffiliated), %d cities become faithless."),
+		UE_LOG(LogXWCore, Log,
+			TEXT("[XW.CivilizationBirth] %s fell: civilization %s is destroyed, %d people survive (unaffiliated), %d cities become faithless."),
 			*GodName, *CivName, Orphans, Faithless);
 	}
 
@@ -397,8 +398,8 @@ int32 TickOccupation(FXWWorld& World)
 			XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都（5b）
 
 			const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
-			UE_LOG(LogTemp, Log,
-				TEXT("[XW] Unclaimed / faithless city %s was taken by %s."),
+			UE_LOG(LogXWCore, Log,
+				TEXT("[XW.CivilizationBirth] Unclaimed / faithless city %s was taken by %s."),
 				*City->Name, Civ ? *Civ->Name : TEXT("?"));
 		}
 		else
@@ -411,8 +412,8 @@ int32 TickOccupation(FXWWorld& World)
 			City->bUnclaimed = false;
 			City->bFaithless = true;
 
-			UE_LOG(LogTemp, Log,
-				TEXT("[XW] Unaffiliated people moved into unclaimed city %s; it is now a faithless city that lacks a god."),
+			UE_LOG(LogXWCore, Log,
+				TEXT("[XW.CivilizationBirth] Unaffiliated people moved into unclaimed city %s; it is now a faithless city that lacks a god."),
 				*City->Name);
 		}
 
@@ -435,8 +436,8 @@ static FString MakeNewCivilizationName(const FGod& God, ECivBirthSeed Seed)
 
 	// ⚠️⚠️ 表里没配 —— **出声**，并给一个一眼看得出是占位的名字。
 	//    ⭐ 给个漂亮的默认名的话，新加的神会一直没人发现漏配了。
-	UE_LOG(LogTemp, Warning,
-		TEXT("[XW] %s (%s) has no ancient civilization name; using a placeholder."),
+	UE_LOG(LogXWCore, Warning,
+		TEXT("[XW.CivilizationBirth] %s (%s) has no ancient civilization name; using a placeholder."),
 		*God.Name, *God.Pathway.ToString());
 	return XWText::Fmt(TEXT("Name.PeopleOf"), TEXT("God"), FText::FromString(God.Name), TEXT("Seed"), FText::FromString(GetCivBirthSeedName(Seed)));
 }
@@ -664,8 +665,8 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	{
 		// ⚠️⚠️ 选址用的是建城同一个合法判定，走到这里说明两者之间**有别的条件不一致**
 		//    （比如人数判定）—— ⭐ 出声，并把文明撤掉，别留一个无城文明。
-		UE_LOG(LogTemp, Error,
-			TEXT("[XW] Founder %s reached the site (tile %d) but could not found a city; civilization %s revoked."),
+		UE_LOG(LogXWCore, Error,
+			TEXT("[XW.CivilizationBirth] Founder %s reached the site (tile %d) but could not found a city; civilization %s revoked."),
 			*FounderName, Site, *CivName);
 
 		World.GetEntities().ReassignPerson(FounderHandle, FCivilizationHandle());
@@ -686,8 +687,8 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 
 	const FGod* God = World.GetGods().Find(GodHandle);
 	const FHexGrid& Grid = World.GetGrid();
-	UE_LOG(LogTemp, Log,
-		TEXT("[XW] %s at (%d, %d) founded %s; a civilization of %s is born."),
+	UE_LOG(LogXWCore, Log,
+		TEXT("[XW.CivilizationBirth] %s at (%d, %d) founded %s; a civilization of %s is born."),
 		*FounderName, Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 		*CivName, God ? *God->Name : TEXT("an unknown god"));
 
@@ -742,7 +743,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Other, Tile)) { continue; }
 				if (World.PlacePersonAt(Other, Tile))
 				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] %s yields the site to founder %s, moving to tile %d"),
+					UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] %s yields the site to founder %s, moving to tile %d"),
 						*World.GetEntities().FindPerson(Other)->Name, *Founder->Name, Tile);
 					break;
 				}
@@ -768,7 +769,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	if (!Founder) { return false; }
 	Founder->FounderSite = New;
 	Founder->FounderWaitTurns = 0;
-	UE_LOG(LogTemp, Log, TEXT("[XW] Founder %s site %d occupied by outsiders for %d turns: %s"), *Founder->Name, Old,
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] Founder %s site %d occupied by outsiders for %d turns: %s"), *Founder->Name, Old,
 		World.CivBirthParams.FounderWaitTurns, New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
 	return false;
 }
@@ -927,8 +928,8 @@ int32 TickFounders(FXWWorld& World)
 			if (!Person) { continue; }
 			Person->FounderSite = New;
 
-			UE_LOG(LogTemp, Log,
-				TEXT("[XW] Founder %s site %d invalid (someone founded a city nearby first): %s"),
+			UE_LOG(LogXWCore, Log,
+				TEXT("[XW.CivilizationBirth] Founder %s site %d invalid (someone founded a city nearby first): %s"),
 				*Person->Name, Old,
 				New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
 
@@ -944,7 +945,7 @@ int32 TickFounders(FXWWorld& World)
 			Person = World.GetEntities().FindPerson(Handle);
 			if (!Person) { continue; }
 			Person->FounderSite = New;
-			UE_LOG(LogTemp, Log, TEXT("[XW] Founder %s can no longer reach site %d (path blocked by a city): %s"),
+			UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] Founder %s can no longer reach site %d (path blocked by a city): %s"),
 				*Person->Name, Old, New == INDEX_NONE ? TEXT("no reachable site in range, wandering for now") : TEXT("site re-chosen"));
 			if (New == INDEX_NONE) { continue; }
 		}
@@ -1010,8 +1011,8 @@ int32 TickFounders(FXWWorld& World)
 		if (Site == INDEX_NONE)
 		{
 			// ⚠️ 用 Verbose：⭐ 他下回合还会再试，Log 级会刷屏
-			UE_LOG(LogTemp, Verbose,
-				TEXT("[XW] %s now believes in %s, but no valid site nearby; wandering, retry next turn."),
+			UE_LOG(LogXWCore, Verbose,
+				TEXT("[XW.CivilizationBirth] %s now believes in %s, but no valid site nearby; wandering, retry next turn."),
 				*Person->Name, *God->Name);
 			continue;
 		}
@@ -1019,8 +1020,8 @@ int32 TickFounders(FXWWorld& World)
 		Person->FounderSite = Site;
 		GodsWithFounder.Add(GodHandle);
 
-		UE_LOG(LogTemp, Log,
-			TEXT("[XW] %s becomes founder for %s: site (%d, %d), score %.1f, %d tiles away."),
+		UE_LOG(LogXWCore, Log,
+			TEXT("[XW.CivilizationBirth] %s becomes founder for %s: site (%d, %d), score %.1f, %d tiles away."),
 			*Person->Name, *God->Name,
 			Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 			ScoreCitySite(Site, World), Grid.GetDistance(Person->TileIndex, Site));
@@ -1063,7 +1064,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		if (!CanBeBelieved(God) || God->bIsPlayerGod || !God->IsAlive() || HasBeliever.Contains(GodHandle)) { continue; }   // 有文明的、陨落的、犹格都不在这里（B1-14：神陨落了不重建）
 		const FPathwayDef* Path = XWPantheonContent::FindPathway(God->Pathway);
 		const int32 Spawn = PickFounderSpawn(World, Path ? Path->FounderTerrain : TArray<FName>(), Anchors);
-		if (Spawn == INDEX_NONE) { UE_LOG(LogTemp, Warning, TEXT("[XW] Adam cannot bear a founder for %s: no free land"), *God->Name); continue; }
+		if (Spawn == INDEX_NONE) { UE_LOG(LogXWCore, Warning, TEXT("[XW.CivilizationBirth] Adam cannot bear a founder for %s: no free land"), *God->Name); continue; }
 
 		FPerson Person;
 		FAppearance Authored;
@@ -1086,7 +1087,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 		HasBeliever.Add(GodHandle);
 		++Born;
 		const FPerson* F = World.GetEntities().FindPerson(Handle);
-		UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s, founder for %s, at tile %d (site %d)"), F ? *F->Name : TEXT("?"), *God->Name, Spawn, F ? F->FounderSite : INDEX_NONE);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] Adam bore %s, founder for %s, at tile %d (site %d)"), F ? *F->Name : TEXT("?"), *God->Name, Spawn, F ? F->FounderSite : INDEX_NONE);
 	}
 	return Born;
 }
@@ -1196,8 +1197,8 @@ int32 TickCivilizationBirth(FXWWorld& World)
 
 			World.GetEntities().RemoveCivilization(Civ);
 
-			UE_LOG(LogTemp, Log,
-				TEXT("[XW] Civilization %s lost its last city: %d people become individual believers; the faith remains and they can gather to found a city again."),
+			UE_LOG(LogXWCore, Log,
+				TEXT("[XW.CivilizationBirth] Civilization %s lost its last city: %d people become individual believers; the faith remains and they can gather to found a city again."),
 				*CivName, Kept);
 
 			// ⭐ 进编年史 —— ⚠️ 这是「文明覆灭」的另一种死法

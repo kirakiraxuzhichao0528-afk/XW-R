@@ -25,6 +25,7 @@
 #include "World/Network.h"
 #include "World/Ultimates.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3AllGatesImpl
 {
@@ -115,7 +116,7 @@ namespace XWC3AllGatesImpl
 		C.Tile = TileA();
 		C.Tiles = { TileB() };
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] all gates %d <-> %d: %s %s"), C.Tile, C.Tiles[0], *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] all gates %d <-> %d: %s %s"), C.Tile, C.Tiles[0], *R.Code, *R.Text);
 		if (!R.bOk) { return; }
 		const int32 A = C.Tile;
 		XWC3Hud::PushFeed(XWText::Get(TEXT("UI.AllGates.FeedSwap")), A);   // 世界动向两条（U5）

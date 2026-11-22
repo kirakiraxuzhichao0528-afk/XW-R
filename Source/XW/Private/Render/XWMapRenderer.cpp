@@ -47,6 +47,7 @@
 #include "Components/PostProcessComponent.h"
 #include "HAL/IConsoleManager.h"
 #include "UObject/UObjectIterator.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -234,7 +235,7 @@ void AXWMapRenderer::ApplyLook()
 	LookPostComponent->Settings.bOverride_AutoExposureBias = true;
 	LookPostComponent->Settings.AutoExposureBias = Override < 50.0f ? Override : ExposureBias;
 	LookPostComponent->bEnabled = true;
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Look: exposure %.2f"), LookPostComponent->Settings.AutoExposureBias);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Look: exposure %.2f"), LookPostComponent->Settings.AutoExposureBias);
 }
 
 float AXWMapRenderer::TileReliefLift(const FTile& Tile) const
@@ -600,8 +601,8 @@ void AXWMapRenderer::ApplyVertexColorMaterial()
 		}
 	}
 
-	UE_LOG(LogTemp, Warning,
-		TEXT("[XWMapRenderer] Vertex color material not found; terrain colors will not show (geometry still visible)"));
+	UE_LOG(LogXW, Warning,
+		TEXT("[XW.Render] Vertex color material not found; terrain colors will not show (geometry still visible)"));
 }
 
 void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGenContext* GenContext)
@@ -863,8 +864,8 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 
 	ApplyVertexColorMaterial();
 
-	UE_LOG(LogTemp, Log,
-		TEXT("[XWMapRenderer] Built %d tiles x %d copies, %d vertices / %d triangles"),
+	UE_LOG(LogXW, Log,
+		TEXT("[XW.Render] Built %d tiles x %d copies, %d vertices / %d triangles"),
 		TileCount, CopyCount, Vertices.Num(), Triangles.Num() / 3);
 
 	RebuildLandmarkOverlay(Result);
@@ -944,7 +945,7 @@ void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
 		}
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Wonder looks:%s"), *LookWhere);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Wonder looks:%s"), *LookWhere);
 	if (Vertices.Num() == 0) { return; }
 	LandmarkMeshComponent->CreateMeshSection(0, Vertices, Triangles, Normals, UVs,
 		VertexColors, Tangents, false);
@@ -1070,7 +1071,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 		{
 			if (Warned.Contains(What)) { return; }
 			Warned.Add(What);
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Model %s: %s (MapModels.csv)"), Why, *What);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Render] Model %s: %s (MapModels.csv)"), Why, *What);
 		};
 		UMaterialInterface* DecorMaterial = nullptr;
 		bool bDecorMaterialLoaded = false;
@@ -1844,7 +1845,7 @@ void AXWMapRenderer::AddWonderLook(const FWorldGenResult& Result, const FLandmar
 		if (!Mesh)
 		{
 			static TSet<FString> Warned;
-			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Wonder mesh missing: %s (WonderLook.csv)"), *Full); }
+			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogXW, Warning, TEXT("[XW.Render] Wonder mesh missing: %s (WonderLook.csv)"), *Full); }
 			return;
 		}
 		if (MaxRadius > 0.0f)
@@ -2297,7 +2298,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		if (!Mesh)
 		{
 			static TSet<FString> Warned;
-			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Decor mesh missing: %s (MapDecor.csv)"), *Full); }
+			if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogXW, Warning, TEXT("[XW.Render] Decor mesh missing: %s (MapDecor.csv)"), *Full); }
 			return;
 		}
 		// ⚠️ KayKit 装饰必须用不偏移 UV 的 Decor 材质：地形色靠横向平移 UV，树木 / 岩石跟着平移会被整体染色。
@@ -2381,7 +2382,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				if (!Mesh)
 				{
 					static TSet<FString> Warned;
-					if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Ground mesh missing: %s (MapDecor.csv)"), *Full); }
+					if (!Warned.Contains(Full)) { Warned.Add(Full); UE_LOG(LogXW, Warning, TEXT("[XW.Render] Ground mesh missing: %s (MapDecor.csv)"), *Full); }
 					break;
 				}
 				const FName Key(*FString::Printf(TEXT("KKG_%s"), *Mesh->GetName()));
@@ -2509,7 +2510,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			}
 			if (Best != INDEX_NONE) { Where += FString::Printf(TEXT(" %s=%d,%d"), GetFeatureId(F), Best % MapW, Best / MapW); }
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Render] Decor samples:%s"), *Where);
+		UE_LOG(LogXW, Log, TEXT("[XW.Render] Decor samples:%s"), *Where);
 	}
 }
 
@@ -2626,7 +2627,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/M_XWTerrain.M_XWTerrain"));
 		if (!Base)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Terrain material missing (run Scripts/create_xw_terrain.py)"));
+			UE_LOG(LogXW, Warning, TEXT("[XW.Render] Terrain material missing (run Scripts/create_xw_terrain.py)"));
 		}
 		else if (!PixelTerrainMaterial || PixelTerrainMaterial->Parent != Base)
 		{
@@ -2736,9 +2737,9 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			Where += FString::Printf(TEXT(" %d,%d"), Pair.Key % MapW, Row);
 			if (++Shown >= 4) { break; }
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain slopes:%s"), *Where);
+		UE_LOG(LogXW, Log, TEXT("[XW.Render] Pixel terrain slopes:%s"), *Where);
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices"), Section, TotalVerts);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices"), Section, TotalVerts);
 }
 
 float AXWMapRenderer::PixelGroundZ(float X, float Y) const
@@ -3203,9 +3204,9 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 		{
 			const float L = FMath::Max3((RV[RT[I]] - RV[RT[I + 1]]).Size(), (RV[RT[I + 1]] - RV[RT[I + 2]]).Size(), (RV[RT[I]] - RV[RT[I + 2]]).Size());
 			MaxTri = FMath::Max(MaxTri, L);
-			if (L > 200.0f) { ++Big; if (Big <= 3) { UE_LOG(LogTemp, Warning, TEXT("[XW.Render] River big tri %d: %s %s %s"), I / 3, *RV[RT[I]].ToString(), *RV[RT[I + 1]].ToString(), *RV[RT[I + 2]].ToString()); } }
+			if (L > 200.0f) { ++Big; if (Big <= 3) { UE_LOG(LogXW, Warning, TEXT("[XW.Render] River big tri %d: %s %s %s"), I / 3, *RV[RT[I]].ToString(), *RV[RT[I + 1]].ToString(), *RV[RT[I + 2]].ToString()); } }
 		}
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Render] River tris %d, longest edge %.0f, over 2 m %d"), RT.Num() / 3, MaxTri, Big);
+		UE_LOG(LogXW, Warning, TEXT("[XW.Render] River tris %d, longest edge %.0f, over 2 m %d"), RT.Num() / 3, MaxTri, Big);
 	}
 	// 两面都要：三角形的绕向随河道方向变，不按朝向剔
 	for (int32 I = 0, N = RT.Num(); I < N; I += 3) { RT.Append({ RT[I], RT[I + 2], RT[I + 1] }); }
@@ -3305,7 +3306,7 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(RiverSdfMin.X, RiverSdfMin.Y, RiverSdfW * RiverSdfStep, 0.0f));
 		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, RiverSdfW, RiverSdfH, *FallWhere);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, RiverSdfW, RiverSdfH, *FallWhere);
 }
 
 void AXWMapRenderer::FlushKayKitCustomData()
@@ -3367,8 +3368,8 @@ void AXWMapRenderer::RestoreLevelSkyActors()
 
 	if (HiddenSkyActors.Num() > 0)
 	{
-		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapRenderer] Restored %d previously hidden level actors"),
+		UE_LOG(LogXW, Log,
+			TEXT("[XW.Render] Restored %d previously hidden level actors"),
 			HiddenSkyActors.Num());
 	}
 	HiddenSkyActors.Reset();
@@ -3457,8 +3458,8 @@ void AXWMapRenderer::HideLevelSkyActors()
 
 	if (Hidden > 0)
 	{
-		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapRenderer] Hid %d default sky actors of the level (not deleted)"), Hidden);
+		UE_LOG(LogXW, Log,
+			TEXT("[XW.Render] Hid %d default sky actors of the level (not deleted)"), Hidden);
 	}
 }
 
@@ -3599,7 +3600,7 @@ void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWToonWater.M_XWToonWater"));
 	if (!Base)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW.Render] Toon water material /Game/XW/ArtStyle/River/M_XWToonWater missing; sea and rivers have no material"));
+		UE_LOG(LogXW, Error, TEXT("[XW.Render] Toon water material /Game/XW/ArtStyle/River/M_XWToonWater missing; sea and rivers have no material"));
 		ToonSeaMID = ToonRiverMID = nullptr;
 		return;
 	}
@@ -3686,7 +3687,7 @@ void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
 		ToonSeaMID->SetScalarParameterValue(TEXT("CoastSizeY"), H * Step);
 	}
 	if (FogComponent && FogComponent->GetFogTexture()) { ApplyRiverFxFog(FogComponent->GetFogTexture(), true); }
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Toon water: palette %d, %d coast edges, coast map %dx%d"), ToonWaterPalette, CoastEdges, W, H);
+	UE_LOG(LogXW, Log, TEXT("[XW.Render] Toon water: palette %d, %d coast edges, coast map %dx%d"), ToonWaterPalette, CoastEdges, W, H);
 }
 
 void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizationKnowledge* Knowledge)
@@ -3737,7 +3738,7 @@ void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizat
 	if (Verts.Num() == 0) { return; }
 	AbyssSkirtComponent->CreateMeshSection_LinearColor(0, Verts, Tris, Normals, UV, Colors, TArray<FProcMeshTangent>(), false);
 	if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Prim/Materials/M_XWPrimVC.M_XWPrimVC"))) { AbyssSkirtComponent->SetMaterial(0, Mat); }
-	UE_LOG(LogTemp, Log, TEXT("[XW.Abyss] Skirt rebuilt: %d edge walls"), Verts.Num() / 12);
+	UE_LOG(LogXW, Log, TEXT("[XW.Abyss] Skirt rebuilt: %d edge walls"), Verts.Num() / 12);
 }
 
 
@@ -3781,7 +3782,7 @@ UHierarchicalInstancedStaticMeshComponent* AXWMapRenderer::GetFXLayer(int32 Set,
 	if (!Mesh || !Material)
 	{
 		static bool bWarned = false;
-		if (!bWarned) { bWarned = true; UE_LOG(LogTemp, Warning, TEXT("[XW.Render] FX mesh or material missing; run Scripts/import_prim_fx.py (models will have no particles)")); }
+		if (!bWarned) { bWarned = true; UE_LOG(LogXW, Warning, TEXT("[XW.Render] FX mesh or material missing; run Scripts/import_prim_fx.py (models will have no particles)")); }
 		return nullptr;
 	}
 	UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(Key, Mesh, Material);

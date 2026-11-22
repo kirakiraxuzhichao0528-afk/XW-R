@@ -4,6 +4,7 @@
 
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -192,7 +193,7 @@ void FTerracePass::Execute(FMapGenContext& Context)
 				++Context.RiverValleyLowered;
 			}
 		}
-		UE_LOG(LogTemp, Log, TEXT("[MapGen] River valley: lowered %d tiles"), Context.RiverValleyLowered);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.MapGen] River valley: lowered %d tiles"), Context.RiverValleyLowered);
 	}
 
 	// 1d. 限制相邻落差：两格都是能走的陆地（不是山）时最多差 TerraceMaxStep 层，高的往下削，直到不再变。挨着山、挨着水的断崖不管
@@ -501,8 +502,8 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		}
 	}
 
-	UE_LOG(LogTemp, Log,
-		TEXT("[MapGen] Terraces and ramps: edge tiles %d, valid protrusions %d | walkable land %d | random ramps %d, added ramps %d (riverside %d), local fix ramps %d (%d tiles re-tiered) | plateaus cut off from the main land %d: islets %d tiles (<= %d), large %d tiles | of which cut off by mountains %d tiles"),
+	UE_LOG(LogXWCore, Log,
+		TEXT("[XW.MapGen] Terraces and ramps: edge tiles %d, valid protrusions %d | walkable land %d | random ramps %d, added ramps %d (riverside %d), local fix ramps %d (%d tiles re-tiered) | plateaus cut off from the main land %d: islets %d tiles (<= %d), large %d tiles | of which cut off by mountains %d tiles"),
 		EdgeTiles, ShapeSites, LandTiles, RandomSlopes, PatchedSlopes + RiverSlopes, RiverSlopes, CarvedSlopes, CarvedTiles, SeparatePieces, StrandedTiles,
 		Params.TerraceStrandedMaxSize, LargeSeparateTiles, CutByMountains);
 }

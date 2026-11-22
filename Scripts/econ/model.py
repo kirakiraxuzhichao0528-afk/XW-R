@@ -254,7 +254,7 @@ def measured(m, metric):
 		year, told = 0, 9999
 		for line in open(r[0], encoding='utf-8', errors='replace'):
 			if p[0] == 'era':
-				q = re.search(r'\[XW\] Year (\d+)', line)
+				q = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 				if q:
 					year = int(q.group(1))
 				if told == 9999 and 'The world enters the %s era' % p[1] in line:

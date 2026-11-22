@@ -15,6 +15,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Core/XWText.h"
+#include "Game/XWGameLog.h"
 
 namespace XWLLM
 {
@@ -246,7 +247,7 @@ FString SaveApiKey(const FString& Key)
 	if (!bWritten) { Lines.Add(TEXT("ApiKey=") + Clean); }
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(Path), /*Tree*/ true);
 	if (!FFileHelper::SaveStringArrayToFile(Lines, *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM)) { return XWText::Str(TEXT("Settings.KeyWriteFailed")); }
-	UE_LOG(LogTemp, Display, TEXT("[XW.LLM] Key written to %s (content not printed)"), *Path);
+	UE_LOG(LogXW, Display, TEXT("[XW.LLM] Key written to %s (content not printed)"), *Path);
 	return FString();
 }
 

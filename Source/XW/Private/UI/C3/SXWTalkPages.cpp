@@ -32,6 +32,7 @@
 #include "World/Memorials.h"
 #include "World/Offices.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3TalkPagesImpl
 {
@@ -81,7 +82,7 @@ namespace XWC3TalkPagesImpl
 		C.Ids = { FName(TEXT("Council")) };
 		C.Slot = Thread;
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] Talk Open Council %d: %s %s"), Thread, *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] Talk Open Council %d: %s %s"), Thread, *R.Code, *R.Text);
 	}
 
 	/** 议事会页：开着就是群聊窗，没开是一句「从右侧祈愿栏拖一份进来开议」；整页接得住拖来的祈愿 */
@@ -460,7 +461,7 @@ namespace XWC3TalkPagesImpl
 							}
 							C.Slot = Topic();
 							const FCommandResult R = XWC3Court::Issue(C);
-							UE_LOG(LogTemp, Log, TEXT("[XW.UI] enter %s: %s %s"), bSummons ? TEXT("Summons") : TEXT("SmallCouncil"), *R.Code, *R.Text);
+							UE_LOG(LogXW, Log, TEXT("[XW.UI] enter %s: %s %s"), bSummons ? TEXT("Summons") : TEXT("SmallCouncil"), *R.Code, *R.Text);
 						}))
 					]
 				];

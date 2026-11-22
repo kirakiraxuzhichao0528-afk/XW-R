@@ -21,6 +21,7 @@
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWGaze
 {
@@ -317,7 +318,7 @@ namespace
 		if (!XWNetwork::SetLabel(World, G, GazedKind, Me, true, Id)) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FGod* GodData = World.GetGods().Find(God);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s gazes upon %s (%s)"), GodData ? *GodData->Name : TEXT("?"), P ? *P->Name : TEXT("?"), *Id.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Gaze] %s gazes upon %s (%s)"), GodData ? *GodData->Name : TEXT("?"), P ? *P->Name : TEXT("?"), *Id.ToString());
 		XWStances::AddFaith(World, Person, God, GazeParams().FaithOnGaze, TEXT("Gazed"));   // 代价：被拉向这位神（3c-2b）
 		P = World.GetEntities().FindPerson(Person);
 
@@ -417,7 +418,7 @@ namespace
 				if (E.Spec.Dir == EChangeDir::Promoted) { C.Promoted.Add(E); continue; }
 				for (FName K : E.Spec.Kinds)
 				{
-					if (E.Spec.Dir == EChangeDir::Count ? !XWNetwork::FindCounter(K) : !XWNetwork::FindKind(K)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Gaze] unknown relation kind or counter %s in %s"), *K.ToString(), *D.Reading.ToString()); continue; }
+					if (E.Spec.Dir == EChangeDir::Count ? !XWNetwork::FindCounter(K) : !XWNetwork::FindKind(K)) { UE_LOG(LogXWCore, Warning, TEXT("[XW.Gaze] unknown relation kind or counter %s in %s"), *K.ToString(), *D.Reading.ToString()); continue; }
 					C.ByKind.FindOrAdd(K).Add(E);
 				}
 			}

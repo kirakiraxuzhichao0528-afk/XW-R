@@ -24,6 +24,7 @@
 #include "World/Edicts.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3DialogsImpl
 {
@@ -190,7 +191,7 @@ namespace XWC3DialogsImpl
 		FXWCommand C;
 		C.Verb = ECommandVerb::EndCourt;
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] EndCourt: %s %s"), *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] EndCourt: %s %s"), *R.Code, *R.Text);
 		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false))
 		{
 			H->Pop(SXWLayerHost::ELayer::Modal);

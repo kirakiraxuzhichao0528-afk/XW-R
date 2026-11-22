@@ -27,6 +27,7 @@
 #include "Progress/ProgressTree.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetPreachResultName(EPreachResult Result)
 {
@@ -170,7 +171,7 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	Person->AttacksLeft = 0;          // 这一回合的行动用完
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s starts preaching to %s"), *Person->Name, City ? *City->Name : TEXT("?"));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Missionary] %s starts preaching to %s"), *Person->Name, City ? *City->Name : TEXT("?"));
 	if (City)   // 世界事件「开始传教」（重做落地 1g，G4）：外交听它查「承诺不对我传教」
 	{
 		FWorldEvent E;
@@ -198,7 +199,7 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 	}
 	NotePreachChronicle(World, Handle, Person->PreachCity, -1, FString(Why));
 	Person = World.GetEntities().FindPerson(Handle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress reset"), *Person->Name, Why);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Missionary] %s preaching interrupted (%s), progress reset"), *Person->Name, Why);
 	Person->PreachCity = FCityHandle();
 	Person->PreachTurns = 0;
 	return true;
@@ -221,7 +222,7 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"), Handle);   // 立场入口：到信仰线而且最高由立场改信（5c）；记是谁传的（神注视读，L9c）
 		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Missionary] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachDone;

@@ -16,6 +16,7 @@
 #include "Misc/Paths.h"
 #include "Containers/Ticker.h"
 #include "UnrealClient.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3SweepImpl
 {
@@ -128,14 +129,14 @@ namespace XWC3SweepImpl
 		while (Index < Count && !Only.IsEmpty() && !FString(Shots[Index].Name).StartsWith(Only)) { ++Index; }   // 只截名字以 Only 开头的几张（补截用）
 		if (Index >= Count)
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI.Sweep] done %d shots -> Saved/XW/Sweep/%s"), Count, *Tag);
+			UE_LOG(LogXW, Display, TEXT("[XW.UI.Sweep] done %d shots -> Saved/XW/Sweep/%s"), Count, *Tag);
 			if (bQuit) { FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([](float) { Run(TEXT("quit")); return false; }), 3.f); }
 			return;
 		}
 		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->ClearAll(); }   // 上一个界面关掉（常驻层留着）
 		const FShot& S = Shots[Index];
 		RunAll(S.Command);
-		UE_LOG(LogTemp, Display, TEXT("[XW.UI.Sweep] %d/%d %s: %s"), Index + 1, Count, S.Name, S.Command);
+		UE_LOG(LogXW, Display, TEXT("[XW.UI.Sweep] %d/%d %s: %s"), Index + 1, Count, S.Name, S.Command);
 		const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectSavedDir() / TEXT("XW") / TEXT("Sweep") / Tag / FString::Printf(TEXT("%02d_%s.png"), Index + 1, S.Name));
 		const float Wait = OpenWait + 0.7f * FString(S.Command).Len() / 1000.f + (FString(S.Command).Contains(TEXT("|")) ? 1.5f : 0.f);   // 多条命令的多等一会儿
 		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([File, Index, Tag, bQuit, Only](float)

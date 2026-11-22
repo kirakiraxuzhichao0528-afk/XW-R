@@ -11,6 +11,7 @@
 #include "World/YogStart.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWCourtDay
 {
@@ -117,7 +118,7 @@ void Open(FXWWorld& World)
 	World.Court.SummonsUsed = 0;
 	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册（C1-4）
 	XWOracles::OnCourtOpened(World);   // 神谕抽牌（C1-8）
-	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d opens (turn %d)"), World.Court.CourtNo, World.GetCurrentTurn());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Court] court %d opens (turn %d)"), World.Court.CourtNo, World.GetCurrentTurn());
 }
 
 bool Next(FXWWorld& World)
@@ -193,7 +194,7 @@ void Finish(FXWWorld& World)
 	if (!IsInCourt(World)) { return; }
 	World.Court.Segment = INDEX_NONE;
 	XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向（C1-5）
-	UE_LOG(LogTemp, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
 }
 
 } // namespace XWCourtDay

@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -80,7 +81,7 @@ namespace
 		TArray<FString> Errors;
 		if (!XWData::LoadJson(TEXT("ModelFX.json"), Root, Errors) || !Root.IsValid())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Render] ModelFX.json not loaded (%s); models will have no lights or particles."), Errors.Num() ? *Errors[0] : TEXT("?"));
+			UE_LOG(LogXW, Warning, TEXT("[XW.Render] ModelFX.json not loaded (%s); models will have no lights or particles."), Errors.Num() ? *Errors[0] : TEXT("?"));
 			return;
 		}
 		const TSharedPtr<FJsonObject>* Models = nullptr;
@@ -185,7 +186,7 @@ namespace
 				}
 			}
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Render] ModelFX: %d models"), ModelFXStorage().Num());
+		UE_LOG(LogXW, Log, TEXT("[XW.Render] ModelFX: %d models"), ModelFXStorage().Num());
 	}
 }
 

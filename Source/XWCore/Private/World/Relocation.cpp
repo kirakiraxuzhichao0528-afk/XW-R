@@ -16,6 +16,7 @@
 #include "World/Offices.h"
 #include "World/ProductionQueue.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -224,7 +225,7 @@ namespace
 					World.EnterCity(H);   // 开不了差事（不该发生）：回城
 					continue;
 				}
-				UE_LOG(LogTemp, Log, TEXT("[XW] %s relocates from %s to %s"), *World.GetEntities().FindPerson(H)->Name, *From->Name, *Target->Name);
+				UE_LOG(LogXWCore, Log, TEXT("[XW.Relocation] %s relocates from %s to %s"), *World.GetEntities().FindPerson(H)->Name, *From->Name, *Target->Name);
 				++Sent;
 				--RoomOfCached(Picked);
 				if (TryArrive(World, H, *Target))

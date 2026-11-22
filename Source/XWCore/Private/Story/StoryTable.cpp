@@ -30,6 +30,7 @@
 #include "Story/StoryEngine.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetStoryKindName(EStoryKind Kind)
 {
@@ -906,7 +907,7 @@ namespace
 		if (Image.IsEmpty()) { return; }
 		if (!FPaths::FileExists(GetStoryDir() / Image))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.Story] %s: image \"%s\" does not exist (shown without the image)"), *Ctx.Where, *Image);
+			UE_LOG(LogXWCore, Warning, TEXT("[XW.Story] %s: image \"%s\" does not exist (shown without the image)"), *Ctx.Where, *Image);
 		}
 	}
 
@@ -1234,7 +1235,7 @@ namespace
 		if (!LeftField->bWired)
 		{
 			OutNote = FString::Printf(TEXT("placeholder: \"%s\" is not wired yet, counts as false"), *LeftField->Name);
-			UE_LOG(LogTemp, Verbose, TEXT("[XW.Story] %s"), *OutNote);
+			UE_LOG(LogXWCore, Verbose, TEXT("[XW.Story] %s"), *OutNote);
 			return EStoryTruth::False;
 		}
 		OutNote = FString::Printf(TEXT("%s.%s%s = %s"), *Leaf.Left.Who, *Leaf.Left.Field, Leaf.Left.Param.IsEmpty() ? TEXT("") : *(TEXT(".") + Leaf.Left.Param), *DescribeValue(World, LeftField, L));
@@ -1643,7 +1644,7 @@ bool Reload(TArray<FString>& OutErrors)
 	Table().IdToIndex = MoveTemp(IdToIndex);
 	Table().bLoaded = true;
 	ApplyLanguage(OutErrors);   // 盖当前语言（中文时只还原），Generation 在里面 +1
-	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Story table: %d stories, %d speakers (%d files)"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Story table: %d stories, %d speakers (%d files)"), Table().Stories.Num(), Table().Speakers.Num(), Files.Num());
 	return OutErrors.Num() == ErrorsBefore;
 }
 

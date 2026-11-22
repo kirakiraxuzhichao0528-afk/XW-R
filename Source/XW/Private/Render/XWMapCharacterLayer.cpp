@@ -16,6 +16,7 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -193,7 +194,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	for (const auto& Pair : ActiveByPerson) { Queued += Pair.Value.Acts.Num(); }
 	if (Walking > 0 || Queued > 0 || Dying.Num() > DyingBefore)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XWMapCharacterLayer] animate: %d walking, %d actions queued, %d dying%s"),
+		UE_LOG(LogXW, Log, TEXT("[XW.MapCharacterLayer] animate: %d walking, %d actions queued, %d dying%s"),
 			Walking, Queued, Dying.Num() - DyingBefore, bQuick ? TEXT(" (quick animations)") : TEXT(""));
 	}
 
@@ -201,8 +202,8 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	if (OnMapCount > PlacedCount && !bWarnedCapped)
 	{
 		bWarnedCapped = true;
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMapCharacterLayer] %d people on the map, over the cap %d; ")
+		UE_LOG(LogXW, Warning,
+			TEXT("[XW.MapCharacterLayer] %d people on the map, over the cap %d; ")
 			TEXT("the extra ones are drawn as placeholder cones this round. Raise MaxCharacters to draw all (measure frame time first)"),
 			OnMapCount, MaxCharacters);
 	}
@@ -212,8 +213,8 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	if (PlacedCount != LastLoggedCount)
 	{
 		LastLoggedCount = PlacedCount;
-		UE_LOG(LogTemp, Log,
-			TEXT("[XWMapCharacterLayer] %d paper dolls (%d people on the map | %d idle in the pool)"),
+		UE_LOG(LogXW, Log,
+			TEXT("[XW.MapCharacterLayer] %d paper dolls (%d people on the map | %d idle in the pool)"),
 			PlacedCount, OnMapCount, FreePool.Num());
 	}
 
@@ -420,8 +421,8 @@ AXWCM2DCharacterActor* AXWMapCharacterLayer::Acquire()
 		if (!bWarnedNoAssets)
 		{
 			bWarnedNoAssets = true;
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMapCharacterLayer] CM2D rig cannot be built (missing data asset?);")
+			UE_LOG(LogXW, Warning,
+				TEXT("[XW.MapCharacterLayer] CM2D rig cannot be built (missing data asset?);")
 				TEXT(" people on the map fall back to placeholder cones. Run Scripts/import_2d_charactermaker.py first"));
 		}
 		Spawned->Destroy();

@@ -21,6 +21,7 @@
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Entity/GodTypes.h"
+#include "Core/XWLog.h"
 
 FString FRunReport::ToString() const
 {
@@ -820,14 +821,14 @@ namespace
 		const FPerson* From = Ctx.World->GetEntities().FindPerson(Ctx.Caster);
 		const FPerson* To = Ctx.World->GetEntities().FindPerson(Owner);
 		const bool bByEnemy = From && To && Owner != Ctx.Caster && XWRelations::AreHostile(*Ctx.World, *From, *To);
-		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0 || !bByEnemy;
+		E.bBeneficial = EnumHasAnyFlags(Op.Flags, EOpFlags::Beneficial) || !bByEnemy;
 
 		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }
-		if (Op.Flags & EOpFlags::Undispellable) { E.Snapshot.Add(TEXT("Undispellable"), 1.0f); }   // 净化、驱散清不掉（威压咆哮；L5e）
+		if (EnumHasAnyFlags(Op.Flags, EOpFlags::Undispellable)) { E.Snapshot.Add(TEXT("Undispellable"), 1.0f); }   // 净化、驱散清不掉（威压咆哮；L5e）
 		E.Snapshot.Add(TEXT("AppliedTurn"), (float)Ctx.World->GetCurrentTurn());   // 哪一回合挂上的：同一回合队友重复施加算冲突（L9c 术式搭配）
 
 		// ⭐ 持续：`PersistToEnd` 覆盖 `Count`
-		if (Op.Flags & EOpFlags::PersistToEnd)
+		if (EnumHasAnyFlags(Op.Flags, EOpFlags::PersistToEnd))
 		{
 			E.ExpireAnchor = EExpireAnchor::BattleEnd;
 			E.RemainingRounds = -1;
@@ -839,7 +840,7 @@ namespace
 		}
 
 		// 到施法者下次行动前（回合数照样兜底；ER-6-11g c3b 起状态与修正也能写）
-		if (Op.Flags & EOpFlags::UntilSourceTurn)
+		if (EnumHasAnyFlags(Op.Flags, EOpFlags::UntilSourceTurn))
 		{
 			E.ExpireAnchor = EExpireAnchor::SourceTurnBegin;
 			E.AnchorUnit = Ctx.Caster;
@@ -979,7 +980,7 @@ namespace
 			// ⭐ ER-6-11d d2-d：和普攻走同一条路——四维吃修正、造成 / 受到的伤害吃修正与被动、双方进入战斗
 			if (!World.GetEntities().FindPerson(Ctx.Caster) || !World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
 			// ⚠️ `Op.Magnitude` 是**伤害率**（150% 写成 1.5），不是伤害值
-			const bool bStrategy = (Op.Flags & EOpFlags::IsStrategy) != 0;
+			const bool bStrategy = EnumHasAnyFlags(Op.Flags, EOpFlags::IsStrategy);
 			if (Target == Ctx.Caster) { ++Report.NoTarget; return; }   // 术式伤害不打自己（独断江天打友方那一下；c5b）
 			if (Ctx.HitSource == EDamageFilter::PursuitSkill)   // 援护也拦追击（c5c，用户定）
 			{
@@ -996,9 +997,9 @@ namespace
 			// 写了「伤害类型：持续伤害」的这一下按持续伤害算（烈焰爆裂当场受一次燃烧；4f-2）
 			const EDamageFilter HitSource = Op.Filter == EDamageFilter::DamageOverTime ? EDamageFilter::DamageOverTime : Ctx.HitSource;
 			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, HitSource,
-				(Op.Flags & EOpFlags::IgnoreDefense) != 0, Ctx.SkillId);
+				EnumHasAnyFlags(Op.Flags, EOpFlags::IgnoreDefense), Ctx.SkillId);
 			float Dealt = 0.0f;
-			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
+			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, HitSource, EnumHasAnyFlags(Op.Flags, EOpFlags::IgnoreEvasion), &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
 			Report.TotalDamage += Dealt;   // 被规避记 0（旧 H-151）
 			++Report.Executed;
@@ -1013,8 +1014,8 @@ namespace
 			E.Tags.Reset();
 			E.Tags.Add(Op.Verb == EEffectVerb::ModifySkillChance ? FName(TEXT("SkillChance")) : FName(TEXT("SkillRate")));
 			E.Filter = Op.Filter;
-			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }
-			if (Op.Flags & EOpFlags::DamageSkillsOnly) { E.Snapshot.Add(TEXT("DamageOnly"), 1.0f); }
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::SameSkillOnly)) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::DamageSkillsOnly)) { E.Snapshot.Add(TEXT("DamageOnly"), 1.0f); }
 			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条（千门洞开处；4e-2b2）
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }
 			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }
@@ -1183,7 +1184,7 @@ namespace
 			{
 				E.Probability = Op.TickChance;
 				E.SubOps = Op.SubOps;   // 每跳之后
-				if (Op.Flags & EOpFlags::IgnoreEvasion) { E.Snapshot.Add(TEXT("IgnoreEvasion"), 1.0f); }   // 每跳无视免伤（蚀心毒沼狱；4e-2b1）
+				if (EnumHasAnyFlags(Op.Flags, EOpFlags::IgnoreEvasion)) { E.Snapshot.Add(TEXT("IgnoreEvasion"), 1.0f); }   // 每跳无视免伤（蚀心毒沼狱；4e-2b1）
 				for (const FEffectInstance& Old : Ctx.Effects->GetAll())
 				{
 					if (Old.Owner != Target || !Old.Tags.Contains(Tag)) { continue; }
@@ -1280,7 +1281,7 @@ namespace
 
 			// ⚠️⚠️ **方向必须写进去** —— ⭐ 不写的话「造成的伤害 +10%」
 			//    和「受到的伤害 +10%」在读取口看来一模一样。
-			if (Op.Flags & EOpFlags::SameSkillOnly) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }   // 只认同一条术式打出的伤害（不熄薪火堂；4e-2b1）
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::SameSkillOnly)) { E.Snapshot.Add(TEXT("SameSkill"), 1.0f); }   // 只认同一条术式打出的伤害（不熄薪火堂；4e-2b1）
 			if (!Ctx.PickedSkill.IsNone()) { E.Tags.Add(Ctx.PickedSkill); E.Snapshot.Add(TEXT("ForSkill"), 1.0f); }   // 只对挑中的那条术式（千门洞开处；4e-2b2）
 			if (Op.Verb == EEffectVerb::ModifyDamageDealt)
 			{
@@ -1300,7 +1301,7 @@ namespace
 				E.Tags.Add(TEXT("StatusDuration"));
 			}
 
-			if (Op.Flags & EOpFlags::SetInsteadOfAdd)
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::SetInsteadOfAdd))
 			{
 				E.Tags.Add(TEXT("SetInsteadOfAdd"));
 			}
@@ -1351,8 +1352,8 @@ namespace
 			E.SubOps = Op.SubOps;
 			// 最多触发几次（`次数`；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
 			E.RemainingTriggers = (Op.Uses > 0) ? RollUses(Op, World) : -1;
-			if (Op.Flags & EOpFlags::CountMisses) { E.Snapshot.Add(TEXT("CountMisses"), 1.0f); }   // 没掷中也扣次数（c4）
-			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), Op.AddStacks >= 3 ? (float)Op.AddStacks : 1.0f); }   // 二选一（c6）；N 选 1 记 N（L5e）
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::CountMisses)) { E.Snapshot.Add(TEXT("CountMisses"), 1.0f); }   // 没掷中也扣次数（c4）
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::TwoBranches)) { E.Snapshot.Add(TEXT("TwoBranches"), Op.AddStacks >= 3 ? (float)Op.AddStacks : 1.0f); }   // 二选一（c6）；N 选 1 记 N（L5e）
 			if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }   // 触发器自己的几率（4e-2b1）
 			if (Op.Growth == EValueGrowth::PerMiss) { E.Snapshot.Add(TEXT("MissGrow"), Op.GrowthStep); }   // 没触发几率涨、触发后清零
 			E.Filter = Op.Filter;   // 只认某类伤害触发（劫火燎原野只认持续伤害；4e-2b2）
@@ -1361,7 +1362,7 @@ namespace
 			{
 				E.Snapshot.Add(FName(*FString::Printf(TEXT("Line%d"), L)), Op.HpLines[L]);
 			}
-			if (Op.Flags & EOpFlags::UntilSourceTurn)   // 到施法者下次行动前（回合数照样兜底）
+			if (EnumHasAnyFlags(Op.Flags, EOpFlags::UntilSourceTurn))   // 到施法者下次行动前（回合数照样兜底）
 			{
 				E.ExpireAnchor = EExpireAnchor::SourceTurnBegin;
 				E.AnchorUnit = Ctx.Caster;
@@ -1574,7 +1575,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			}
 			if (Pool.Num() == 0) { ++Report.NoTarget; continue; }
 			const int32 K = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1) : W.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s borrows %s"), *Me->Name, *XWEffectHost::FindSkill(Pool[K])->Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.EffectExecutor] %s borrows %s"), *Me->Name, *XWEffectHost::FindSkill(Pool[K])->Name);
 			if (XWEffectHost::CastSkillAs(W, Ctx.Caster, Pool[K], FPersonHandle()) > 0) { ++Report.Executed; } else { ++Report.NoTarget; }
 			continue;
 		}
@@ -1696,7 +1697,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		for (int32 R = 0; R < Repeats; ++R)
 		{
 			// ⭐ `IndependentTargets`：每次重新选一遍目标
-			if (R > 0 && (Op.Flags & EOpFlags::IndependentTargets))
+			if (R > 0 && EnumHasAnyFlags(Op.Flags, EOpFlags::IndependentTargets))
 			{
 				ResolveTargets(Op, Ctx, Targets);
 				if (Targets.Num() == 0) { ++Report.NoTarget; break; }

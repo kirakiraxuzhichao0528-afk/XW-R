@@ -32,6 +32,7 @@
 #include "World/Network.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3ErrandsImpl
 {
@@ -184,7 +185,7 @@ namespace XWC3ErrandsImpl
 		{
 			FXWCommand C; C.Verb = ECommandVerb::YogFate; C.Slot = Id;
 			const FCommandResult R = XWC3Court::Issue(C);
-			UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogFate %d: %s"), Id, *R.Code);
+			UE_LOG(LogXW, Log, TEXT("[XW.UI] YogFate %d: %s"), Id, *R.Code);
 			Refresh();
 		}));
 		const FPersonHandle Leader = E->Leader;

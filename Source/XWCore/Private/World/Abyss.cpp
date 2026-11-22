@@ -11,6 +11,7 @@
 #include "World/Network.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -105,7 +106,7 @@ namespace XWAbyss
 		{
 			Moved->MovementLeft = 0.0f;
 			Moved->MoveGoal = INDEX_NONE;
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s swept by the abyss from tile %d to %d"), *Moved->Name, From, To);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Abyss] %s swept by the abyss from tile %d to %d"), *Moved->Name, From, To);
 		}
 
 		// 站不住（不会航海）：漂流

@@ -30,6 +30,7 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result)
 {
@@ -162,7 +163,7 @@ namespace
 	void ApplyEffect(FXWWorld& World, const FStoryDef& Story, const FStoryEffect& E, const FStoryBinding& Binding)
 	{
 		const TArray<FString>& A = E.Args;
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect: %s"), *Story.Id, *E.Text);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Story] %s effect: %s"), *Story.Id, *E.Text);
 		if (E.Name == TEXT("ScheduleStory"))
 		{
 			FStoryScheduled& S = World.StoryState.Scheduled.AddDefaulted_GetRef();
@@ -182,7 +183,7 @@ namespace
 		}
 		const FPersonHandle Who = Binding.Roles.FindRef(E.Who);
 		FPerson* P = World.GetEntities().FindPerson(Who);
-		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": %s is gone, skipped"), *Story.Id, *E.Text, *E.Who); return; }
+		if (!P) { UE_LOG(LogXWCore, Log, TEXT("[XW.Story] %s effect \"%s\": %s is gone, skipped"), *Story.Id, *E.Text, *E.Who); return; }
 		FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 		if (E.Name == TEXT("AddExperience"))
 		{
@@ -215,7 +216,7 @@ namespace
 			const FPerson* H = World.GetEntities().FindPerson(Holder);
 			const FCityHandle HerCity = World.GetCities().GetCityOf(Who);
 			const bool bSameCity = H && HerCity.IsSet() && (World.GetCities().GetCityOf(Holder) == HerCity || H->FromCity == HerCity);   // 同城（他已出城就看他出发的城）
-			if (!Errand || !bSameCity || !XWErrands::AddMember(World, Errand->Id, Who)) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": not in the same city or already busy, skipped"), *Story.Id, *E.Text); }
+			if (!Errand || !bSameCity || !XWErrands::AddMember(World, Errand->Id, Who)) { UE_LOG(LogXWCore, Log, TEXT("[XW.Story] %s effect \"%s\": not in the same city or already busy, skipped"), *Story.Id, *E.Text); }
 		}
 		else if (E.Name == TEXT("SetTag"))   // 贴标签（L8a：序幕里主角最初的反应）
 		{
@@ -234,7 +235,7 @@ namespace
 			else { Target = FNetNode::Of(Binding.Roles.FindRef(To)); }
 			const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
 			const bool bSelf = Target == FNetNode::Of(Who);
-			if (!Def || !Target.IsSet() || bSelf != (Def->Target == ENetNodeKind::Self)) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": no fitting target, skipped"), *Story.Id, *E.Text); return; }
+			if (!Def || !Target.IsSet() || bSelf != (Def->Target == ENetNodeKind::Self)) { UE_LOG(LogXWCore, Log, TEXT("[XW.Story] %s effect \"%s\": no fitting target, skipped"), *Story.Id, *E.Text); return; }
 			if (Def->bLabel) { XWNetwork::SetLabel(World, FNetNode::Of(Who), Kind, Target, ParseSigned(A[2]) > 0.0f, FName(TEXT("Story"))); }
 			else { XWNetwork::Add(World, FNetNode::Of(Who), Kind, Target, ParseSigned(A[2]), FName(TEXT("Story"))); }
 		}
@@ -353,7 +354,7 @@ namespace
 		// 第 116 问甲：大模型不再挑决策，别国的剧情不再等大模型选（原 A-3i），一律当场照 AI 的走法
 		const FString Id = Record.Id;
 		World.StoryState.RecordIndex.Add(Record.Id, World.StoryState.Records.Num());
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] Turn %d %s happened: %s"), Record.Turn, *Record.Id, *Record.Summary);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Turn %d %s happened: %s"), Record.Turn, *Record.Id, *Record.Summary);
 		World.StoryState.Records.Add(MoveTemp(Record));
 		if (bPlayer) { return; }
 		// 先记下（算发生过）再走：后果里可能安排后续剧情（A-3g）
@@ -444,7 +445,7 @@ namespace
 				for (const TPair<FString, FPersonHandle>& Role : Chosen->Binding.Roles) { bStillThere = bStillThere && IsCastable(World, Role.Value); }   // 前面发生的剧情的后果可能动了人
 				if (bStillThere)
 				{
-					UE_LOG(LogTemp, Log, TEXT("[XW.Story] Teller picked %s (tension %d, wanted %d) out of %d"), *Chosen->Story->Id, Chosen->Story->Tension, Want, Pool.Num());
+					UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Teller picked %s (tension %d, wanted %d) out of %d"), *Chosen->Story->Id, Chosen->Story->Tension, Want, Pool.Num());
 					Happen(World, *Chosen->Story, Chosen->Binding);
 				}
 				Pool.RemoveAll([&Category, Chosen](const FCandidate* C) { return C == Chosen || (!Category.IsEmpty() && C->Story->Category == Category); });
@@ -564,7 +565,7 @@ namespace
 		const FName Ending = ClassifyEnding(World, Dead, Slayer, Cause);
 		World.StoryState.EndingCause = Ending;
 		BuildReignHistory(World, Dead, Ending, World.StoryState.ReignHistory);
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *Ending.ToString(), World.StoryState.ReignHistory.Num());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *Ending.ToString(), World.StoryState.ReignHistory.Num());
 		if (!World.bStoryEngine) { return; }
 		FStoryPendingTrigger Item;
 		Item.Trigger = TEXT("Ending");
@@ -614,7 +615,7 @@ void Resolve(FXWWorld& World, bool bTurnStart)
 			Item.Turn = World.GetCurrentTurn();
 			FStoryBinding Binding;
 			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }   // 安排下的是前一段的后续：不经讲故事者
-			else { UE_LOG(LogTemp, Log, TEXT("[XW.Story] Scheduled %s: conditions not met when due, dropped"), *S.Id); }
+			else { UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Scheduled %s: conditions not met when due, dropped"), *S.Id); }
 		}
 	}
 	PickFragments(World, Candidates);
@@ -664,7 +665,7 @@ EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FStrin
 	const FStoryBinding Binding = MakeBinding(World, *Record);
 	TArray<int32> Walked;
 	Walk(World, *XWStory::FindStory(Id), Binding, &Path, Walked, &World);   // 后果（A-3g）
-	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Player choices for %s: %d"), *Id, Path.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Player choices for %s: %d"), *Id, Path.Num());
 	return EStoryChoiceResult::Ok;
 }
 
@@ -679,7 +680,7 @@ void AutoChooseAwaiting(FXWWorld& World)
 			const TArray<int32> Choices = PlayAsAI(World, *Story, MakeBinding(World, Record), false);   // 后果在这里执行（A-3g）
 			if (FStoryRecord* Again = FindMutable(World, Record.Id)) { Again->Choices = Choices; }
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s: player did not choose; first option chosen on turn advance"), *Record.Id);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Story] %s: player did not choose; first option chosen on turn advance"), *Record.Id);
 	}
 }
 
@@ -899,7 +900,7 @@ void OnWorldEnd(FXWWorld& World)
 	if (!World.bGameOver || !IsWorldEnd(World.EndingCause) || World.StoryState.ReignHistory.Num() > 0) { return; }
 	World.StoryState.EndingCause = World.EndingCause;
 	BuildReignHistory(World, World.GetProtagonist(), World.EndingCause, World.StoryState.ReignHistory);
-	UE_LOG(LogTemp, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *World.EndingCause.ToString(), World.StoryState.ReignHistory.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *World.EndingCause.ToString(), World.StoryState.ReignHistory.Num());
 }
 
 void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignRow>& Out)

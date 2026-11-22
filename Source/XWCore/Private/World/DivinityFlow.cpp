@@ -8,6 +8,7 @@
 #include "Entity/GodRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWDivinityFlow
 {
@@ -39,7 +40,7 @@ void TickGods(FXWWorld& World)
 		if (God.Divinity <= 0.0f)
 		{
 			God.State = EGodState::Fallen;   // 神性降到 0 就陨落（已关的挂起）；收尾在 `ReapFallenGods`
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s's divinity reached 0: fallen"), *God.Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.DivinityFlow] %s's divinity reached 0: fallen"), *God.Name);
 			return;
 		}
 		const float Cap = GetGodCap(God);
@@ -86,7 +87,7 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World)
 		God->Reason = 0.0f;
 		World.GetReasonPool().Deposit(Reason);
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s fell: %.1f divinity dissipated, %.1f reason returned to the tree"), *God->Name, Total, Reason);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.DivinityFlow] %s fell: %.1f divinity dissipated, %.1f reason returned to the tree"), *God->Name, Total, Reason);
 	return Total;
 }
 

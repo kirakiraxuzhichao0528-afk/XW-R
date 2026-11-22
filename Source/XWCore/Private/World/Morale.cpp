@@ -22,6 +22,7 @@
 #include "World/Serenity.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetMoraleBreakId(EMoraleBreak Kind)
 {
@@ -124,7 +125,7 @@ namespace
 			if (H != Who) { XWNetwork::Add(World, FNetNode::Of(H), TerrorKind, FNetNode::MakeSelf(), -P.InspireTerrorRelief, TEXT("Inspired")); }
 		}
 		Note(World, EWorldEventKind::MoraleInspired, Who, NAME_None);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s is inspired"), *Me->Name);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Morale] %s is inspired"), *Me->Name);
 	}
 
 	/** 崩溃记成状态，连累同队、同区域本方的人 */
@@ -139,7 +140,7 @@ namespace
 			: MAX_int32;   // 逃离、投降：到脱离交战
 		World.Morale.Breaks.Add(Who, S);
 		const FPerson* Me = World.GetEntities().FindPerson(Who);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s breaks (%s)"), Me ? *Me->Name : TEXT("?"), GetMoraleBreakId(Kind));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Morale] %s breaks (%s)"), Me ? *Me->Name : TEXT("?"), GetMoraleBreakId(Kind));
 		Note(World, EWorldEventKind::MoraleBroke, Who, GetMoraleBreakId(Kind));
 		if (!Me) { return; }
 

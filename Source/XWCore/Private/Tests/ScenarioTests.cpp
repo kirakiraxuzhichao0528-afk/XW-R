@@ -117,6 +117,7 @@
 #include "World/SimStats.h"
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
+#include "Core/XWLog.h"
 
 namespace XWScenario
 {
@@ -3216,7 +3217,7 @@ namespace XWScenario
 			int32 AtLeast = 1;
 			S.TryGetNumberField(TEXT("AtLeast"), AtLeast);
 			if (Run.World.StoryState.ReignHistory.Num() < AtLeast) { Run.Fail(Index, FString::Printf(TEXT("reign history expected at least %d paragraphs, got %d"), AtLeast, Run.World.StoryState.ReignHistory.Num())); }
-			for (const FString& P : Run.World.StoryState.ReignHistory) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] reign history: %s"), *P); }
+			for (const FString& P : Run.World.StoryState.ReignHistory) { UE_LOG(LogXWCore, Log, TEXT("[XW.Story] reign history: %s"), *P); }
 			return true;
 		}
 		return false;
@@ -3225,7 +3226,7 @@ namespace XWScenario
 	/** 沙盘的「打印读数」（数值统一调 T2）：标出哪个沙盘、第几步、第几年，再打一份与长跑同格式的 [XW.Econ] */
 	void Report(FRun& Run, int32 Index)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' step %d turn %d"), *Run.Name, Index + 1, Run.World.GetCurrentTurn());
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox] '%s' step %d turn %d"), *Run.Name, Index + 1, Run.World.GetCurrentTurn());
 		XWSimStats::PrintEconNow(Run.World);
 	}
 
@@ -4743,9 +4744,9 @@ bool FXWCoreScenariosTest::RunTest(const FString& Parameters)
 			}
 		}
 		for (const FString& E : Run.Errors) { AddError(E); }
-		AddInfo(FString::Printf(TEXT("[Scenario] %s: %s"), *Run.Name, Run.Errors.Num() == 0 ? TEXT("passed") : TEXT("failed")));
+		AddInfo(FString::Printf(TEXT("[XW.Scenario] %s: %s"), *Run.Name, Run.Errors.Num() == 0 ? TEXT("passed") : TEXT("failed")));
 	}
-	AddInfo(FString::Printf(TEXT("[Scenario] %d files, %d steps"), Files.Num(), Steps));
+	AddInfo(FString::Printf(TEXT("[XW.Scenario] %d files, %d steps"), Files.Num(), Steps));
 	return true;
 }
 
@@ -4764,8 +4765,8 @@ namespace
 			TArray<FString> Files;
 			IFileManager::Get().FindFiles(Files, *(Dir / TEXT("*.json")), true, false);
 			Files.Sort();
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] Usage: XW.Sandbox.Run <name>; %d sandboxes in %s"), Files.Num(), *Dir);
-			for (const FString& F : Files) { UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox]   %s"), *FPaths::GetBaseFilename(F)); }
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox] Usage: XW.Sandbox.Run <name>; %d sandboxes in %s"), Files.Num(), *Dir);
+			for (const FString& F : Files) { UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox]   %s"), *FPaths::GetBaseFilename(F)); }
 			return;
 		}
 		FString File = Args[0];
@@ -4774,7 +4775,7 @@ namespace
 		TArray<FString> LoadErrors;
 		if (!XWData::LoadJson(TEXT("Sandbox") / File, Json, LoadErrors))
 		{
-			for (const FString& E : LoadErrors) { UE_LOG(LogTemp, Error, TEXT("[XW.Sandbox] %s"), *E); }
+			for (const FString& E : LoadErrors) { UE_LOG(LogXWCore, Error, TEXT("[XW.Sandbox] %s"), *E); }
 			return;
 		}
 
@@ -4799,21 +4800,21 @@ namespace
 		{
 			TArray<FString> ParamErrors;
 			XWParams::ReloadWithOverrides(Overrides, ParamErrors);
-			for (const FString& E : ParamErrors) { UE_LOG(LogTemp, Error, TEXT("[XW.Sandbox] %s"), *E); }
+			for (const FString& E : ParamErrors) { UE_LOG(LogXWCore, Error, TEXT("[XW.Sandbox] %s"), *E); }
 			if (ParamErrors.Num() > 0)
 			{
 				TArray<FString> Ignore;
 				XWParams::ReloadWithOverrides(TMap<FString, FString>(), Ignore);
 				return;
 			}
-			for (const TPair<FString, FString>& O : Overrides) { UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] param %s = %s"), *O.Key, *O.Value); }
+			for (const TPair<FString, FString>& O : Overrides) { UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox] param %s = %s"), *O.Key, *O.Value); }
 		}
 
 		{
 			const double Start = FPlatformTime::Seconds();
 			XWScenario::FRun Run;
 			Run.Name = FPaths::GetBaseFilename(File);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' start"), *Run.Name);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox] '%s' start"), *Run.Name);
 			int32 Steps = 0;
 			if (XWScenario::Build(Run, *Json))
 			{
@@ -4823,8 +4824,8 @@ namespace
 					for (int32 I = 0; I < StepsJson->Num(); ++I) { XWScenario::RunStep(Run, I, *(*StepsJson)[I]->AsObject()); ++Steps; }
 				}
 			}
-			for (const FString& E : Run.Errors) { UE_LOG(LogTemp, Warning, TEXT("[XW.Sandbox] %s"), *E); }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Sandbox] '%s' done: %d steps, turn %d, %d failed checks, %.1f s"),
+			for (const FString& E : Run.Errors) { UE_LOG(LogXWCore, Warning, TEXT("[XW.Sandbox] %s"), *E); }
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Sandbox] '%s' done: %d steps, turn %d, %d failed checks, %.1f s"),
 				*Run.Name, Steps, Run.World.GetCurrentTurn(), Run.Errors.Num(), FPlatformTime::Seconds() - Start);
 		}
 

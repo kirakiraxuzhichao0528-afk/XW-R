@@ -85,6 +85,7 @@
 #include "UI/C3/SXWRegimePanel.h"
 #include "UI/C3/SXWChroniclePanel.h"
 #include "World/Observation.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -566,7 +567,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		// 左键穿过界面落到了视口上，却没算在地图上（点在面板空白处也会这样）：整屏控件忘了设穿透时靠这行查
 		if (!bBlocked && WasInputKeyJustPressed(EKeys::LeftMouseButton))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW.Tile] Left click landed on the viewport but not on the map: %s"), *DescribePointerAt(nullptr));
+			UE_LOG(LogXW, Log, TEXT("[XW.Tile] Left click landed on the viewport but not on the map: %s"), *DescribePointerAt(nullptr));
 		}
 	}
 	else
@@ -580,7 +581,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 	}
 	if (bLogHoverTile && MapHighlights->Hover != Before)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Tile] Under cursor: %d"), MapHighlights->Hover);
+		UE_LOG(LogXW, Display, TEXT("[XW.Tile] Under cursor: %d"), MapHighlights->Hover);
 	}
 }
 
@@ -727,7 +728,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 		};
 		XWC3Capital::Begin(C3);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW] Choose capital: %d buildable tiles, %d recommended"), Scored.Num(), CapitalSites.Num());
+	UE_LOG(LogXW, Display, TEXT("[XW.DemoPlayerController] Choose capital: %d buildable tiles, %d recommended"), Scored.Num(), CapitalSites.Num());
 }
 
 void AXWDemoPlayerController::EndCapitalPick()
@@ -1674,7 +1675,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 	{
 		// ⚠️⚠️ 写错 Id **必须看得见** —— ⭐ 默默不弹的话，
 		//    「那段话没出来」的原因有十几种，查起来最费时间。
-		UE_LOG(LogTemp, Warning, TEXT("[XWNotice] Notice not in the table: %s"), *NoticeId);
+		UE_LOG(LogXW, Warning, TEXT("[XW.Notice] Notice not in the table: %s"), *NoticeId);
 		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.NoticeMissing")), TEXT("Id"), FText::FromString(NoticeId)), true);
 		return;
 	}
@@ -1703,7 +1704,7 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 
 	case EXWNoticeLevel::Silent:
 		// ⏳ NB.2 之前没有日志，这一档现在**等于什么都不做**
-		UE_LOG(LogTemp, Log, TEXT("[XWNotice] (silent) %s"), *Body.ToString());
+		UE_LOG(LogXW, Log, TEXT("[XW.Notice] (silent) %s"), *Body.ToString());
 		return;
 
 	case EXWNoticeLevel::Modal:
@@ -1828,7 +1829,7 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 	const FStoryDef* Story = XWStory::FindStory(StoryId);
 	if (!Story)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW.Story] Story not in the table: %s"), *StoryId);
+		UE_LOG(LogXW, Warning, TEXT("[XW.Story] Story not in the table: %s"), *StoryId);
 		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryMissing")), TEXT("Id"), FText::FromString(StoryId)), true);
 		return;
 	}
@@ -1925,7 +1926,7 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 		for (const FStoryEffect& Effect : Option.Effects)
 		{
 			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行（A-3g）
-			UE_LOG(LogTemp, Display, TEXT("[XW.Story] %s chose \"%s\": effect \"%s\" not applied until A-3g"), *Session.Id, *Option.Text, *Effect.Text);
+			UE_LOG(LogXW, Display, TEXT("[XW.Story] %s chose \"%s\": effect \"%s\" not applied until A-3g"), *Session.Id, *Option.Text, *Effect.Text);
 		}
 		if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening"))
 		{

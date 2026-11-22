@@ -9,6 +9,7 @@
 #include "Render/XWMapRenderer.h"
 #include "Render/XWReasonTree.h"
 #include "HAL/IConsoleManager.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -17,7 +18,7 @@ namespace
 	{
 		if (!World || Args.Num() < 2)
 		{
-			UE_LOG(LogTemp, Display, TEXT("Usage: XW.Look.Goto <col> <row> [distance]"));
+			UE_LOG(LogXW, Display, TEXT("Usage: XW.Look.Goto <col> <row> [distance]"));
 			return;
 		}
 		AXWMapRenderer* Renderer = nullptr;
@@ -30,7 +31,7 @@ namespace
 		{
 			It->FocusOnPoint(Anchor);
 			if (Args.Num() > 2) { It->SetZoomDistance(FCString::Atof(*Args[2])); }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Look] Goto %d,%d -> %s"), Col, Row, *Anchor.ToString());
+			UE_LOG(LogXW, Display, TEXT("[XW.Look] Goto %d,%d -> %s"), Col, Row, *Anchor.ToString());
 			break;
 		}
 	}
@@ -44,7 +45,7 @@ namespace
 	{
 		if (!World || Args.Num() < 2)
 		{
-			UE_LOG(LogTemp, Display, TEXT("Usage: XW.Look.Tree <metres from the trunk axis> <pitch drag> [bearing deg]"));
+			UE_LOG(LogXW, Display, TEXT("Usage: XW.Look.Tree <metres from the trunk axis> <pitch drag> [bearing deg]"));
 			return;
 		}
 		const UXWReasonTreeComponent* Tree = nullptr;
@@ -60,7 +61,7 @@ namespace
 			It->ExitLookUp();
 			It->SetFocusLocation(FVector(Axis.X, Axis.Y, 0.0f) + Out * Dist);
 			It->SetView(Bearing + 180.0f, Drag);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Look] Tree view %.0fm bearing %.0f drag %.1f"), Dist / 100.0f, Bearing, Drag);
+			UE_LOG(LogXW, Display, TEXT("[XW.Look] Tree view %.0fm bearing %.0f drag %.1f"), Dist / 100.0f, Bearing, Drag);
 			break;
 		}
 	}

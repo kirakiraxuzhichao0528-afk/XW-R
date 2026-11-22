@@ -10,6 +10,7 @@
 #include "World/Chronicle.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetEraId(EEra Era)
 {
@@ -146,7 +147,7 @@ bool Enter(FXWWorld& World, EEra Era, FPersonHandle By)
 	World.Era.EnteredTurn[(int32)Era] = World.GetCurrentTurn();
 	World.Era.EnteredBy[(int32)Era] = By;
 	World.Era.EnteredByName[(int32)Era] = P ? P->Name : FString();
-	UE_LOG(LogTemp, Log, TEXT("[XW] The world enters the %s era (by %s)"), GetEraId(Era), P ? *P->Name : TEXT("-"));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Era] The world enters the %s era (by %s)"), GetEraId(Era), P ? *P->Name : TEXT("-"));
 
 	FChronicleEntry Entry;   // 编年史：时代更替（全世界一条，写是谁的晋升带来的）
 	Entry.Kind = EChronicleKind::EraChanged;

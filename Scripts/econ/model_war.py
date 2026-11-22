@@ -403,7 +403,7 @@ def read_log(path):
 			q = re.search(r'turn (\d+) city (.+?) < (.+)$', line.strip())
 			if q: cities.append((int(q.group(1)), q.group(2), q.group(3))); continue
 		elif 'joins the war against' in line:
-			joins.append(line.strip().split('[XW] ', 1)[-1])
+			joins.append(re.split(r'\[XW(?:\.\w+)?\] ', line.strip(), maxsplit=1)[-1])
 		elif '[XW.Econ]' in line and ' pair ' in line:
 			q = re.search(r'turn (\d+) pair (.+?) > (.+?): opinion (-?\d+) .*\| (\w+) \| (\w+)$', line.strip())
 			if q: pairs.setdefault(int(q.group(1)), []).append((q.group(2), q.group(3), int(q.group(4)), q.group(5), q.group(6), line.strip()))

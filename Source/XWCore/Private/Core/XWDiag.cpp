@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Core/XWDiag.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -59,10 +60,10 @@ void DumpTimes(int32 Turn, int32 Turns, int32 Top)
 	for (const TPair<const void*, FTime>& P : Times()) { Sorted.Add(P.Value); }
 	Sorted.Sort([](const FTime& A, const FTime& B) { return A.Seconds > B.Seconds; });
 	const double Per = 1000.0 / FMath::Max(1, Turns);
-	UE_LOG(LogTemp, Display, TEXT("[XW.Perf] turn %d: the last %d turns, ms per turn and calls per turn (nested items overlap)"), Turn, Turns);
+	UE_LOG(LogXWCore, Display, TEXT("[XW.Perf] turn %d: the last %d turns, ms per turn and calls per turn (nested items overlap)"), Turn, Turns);
 	for (int32 I = 0; I < FMath::Min(Top, Sorted.Num()); ++I)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Perf]   %9.2f ms  %9.1f calls  %s"), Sorted[I].Seconds * Per, Sorted[I].Calls / (double)FMath::Max(1, Turns), Sorted[I].Name);
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Perf]   %9.2f ms  %9.1f calls  %s"), Sorted[I].Seconds * Per, Sorted[I].Calls / (double)FMath::Max(1, Turns), Sorted[I].Name);
 	}
 	Times().Reset();
 	for (const TPair<const void*, TMap<const void*, int32>>& C : Callers())   // 调它最多的几段（每回合平均次数）
@@ -76,7 +77,7 @@ void DumpTimes(int32 Turn, int32 Turns, int32 Top)
 			const TCHAR* From = static_cast<const TCHAR*>(Rows[I].Key);
 			Line += FString::Printf(TEXT("%s%s %.0f"), I > 0 ? TEXT(" | ") : TEXT(""), From ? From : TEXT("(top)"), Rows[I].Value / (double)FMath::Max(1, Turns));
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Perf] callers of %s: %s"), CalleeNames().FindRef(C.Key), *Line);
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Perf] callers of %s: %s"), CalleeNames().FindRef(C.Key), *Line);
 	}
 	Callers().Reset();
 }

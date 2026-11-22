@@ -45,6 +45,7 @@
 #include "World/WorldMap.h"
 #include "World/YogAbilities.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetExploreSiteKindId(EExploreSiteKind Kind)
 {
@@ -661,7 +662,7 @@ namespace
 		if (IsAdamSite(Site)) { if (Civ.IsSet()) { XWAdam::Free(World, Civ); } }   // 救亚当（2.0 落地 B8c）：看护者都倒了，亚当入那一国
 		else if (E && Civ.IsSet()) { GiveSiteRewards(World, Site, *E, Civ, Text); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d (%s) won by %s, grade %s: %s"),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] Exploration site %d (%s) won by %s, grade %s: %s"),
 			Site.Id, *Site.Template.ToString(), L ? *L->Name : TEXT("?"), E ? GetErrandGradeId(E->Grade) : TEXT("?"), *FString::Join(Text, TEXT(" ")));
 		NoteTrial(World, Site, Leader, 2, FString::Join(Text, TEXT(" ")));
 		SettleBonds(World, Site, Leader);
@@ -708,7 +709,7 @@ namespace
 	void Lose(FXWWorld& World, FExploreSite& Site)
 	{
 		const FPersonHandle Leader = LeaderOf(World, Site);
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: the team lost to the guardian"), Site.Id);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] Exploration site %d: the team lost to the guardian"), Site.Id);
 		NoteTrial(World, Site, Leader, 0, FString());
 		XWErrands::Finish(World, Site.Errand, false);
 		SettleBonds(World, Site, Leader);
@@ -786,7 +787,7 @@ namespace
 			SpawnGuardians(World, Site);
 			if (Site.Guardians.Num() == 0) { Complete(World, Site); return; }   // 刷不出守卫（四周站不下）：当作没人拦
 			Site.FightSince = World.GetCurrentTurn();
-			UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: the guardian appeared"), Site.Id);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] Exploration site %d: the guardian appeared"), Site.Id);
 		}
 		TickFight(World, Site);
 	}
@@ -813,7 +814,7 @@ namespace
 		}
 
 		// 落叶之地开局不撒（2.0 落地 B2-5）：从 `LeafFirstYear` 起每年落几处（`DropYearlyLeaves`）
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration seeded: %d sites"), X.Sites.Num());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] Exploration seeded: %d sites"), X.Sites.Num());
 		(void)Grid; (void)Map; (void)P;
 	}
 
@@ -885,7 +886,7 @@ namespace
 				World.Exploration.Lost.AddUnique(Site.Explorer);   // 迷路（汇总-数据草稿 B6-7）
 				Detail += XWText::Str(TEXT("Explore.Leaf.Strayed"));
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s could not find the way into a fallen leaf place (%s). %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s could not find the way into a fallen leaf place (%s). %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
 			NoteLeaf(World, Site.Explorer, Site.Tile, 0, FString());
 			return;
 		}
@@ -914,7 +915,7 @@ namespace
 				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
 				Detail += XWText::Fmt(TEXT("Explore.Leaf.Lost"), TEXT("Amount"), XWText::Num(Lost));
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found nothing. %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s searched a fallen leaf place (%s): found nothing. %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
 			NoteLeaf(World, Site.Explorer, Site.Tile, 0, FString());
 			Finish();
 			return;
@@ -942,7 +943,7 @@ namespace
 				}
 			}
 			const FString What = FString::Join(Gifted, TEXT(", "));
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s searched the mythic gift place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s searched the mythic gift place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
 			XWDiag::Count(TEXT("MythicGift"), TEXT("Dug"), Person->Civilization.Index);
 			NoteLeaf(World, Site.Explorer, Site.Tile, Gifted.Num(), What);
 			Finish();
@@ -967,7 +968,7 @@ namespace
 			Found.Add(XWItems::Describe(World, GiveAppeasement(World, Person->Civilization, Site.Tile, Tier, Piece)));
 		}
 		const FString What = FString::Join(Found, TEXT(", "));
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s searched a fallen leaf place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
 		NoteLeaf(World, Site.Explorer, Site.Tile, Found.Num(), What);
 		Finish();
 	}
@@ -1028,7 +1029,7 @@ namespace
 				if (!Capital.IsSet() || !HasRoom(World, Capital)) { continue; }
 				if (XWExploration::CreateMapAt(World, Capital, Tile).IsSet())
 				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] %s saw an omen of a fallen leaf at tile %d; a treasure map goes to the capital"), *P->Name, Tile);
+					UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s saw an omen of a fallen leaf at tile %d; a treasure map goes to the capital"), *P->Name, Tile);
 					break;
 				}
 			}
@@ -1049,7 +1050,7 @@ namespace
 		World.Exploration.LastLeafYear = Year;
 		const int32 Placed = XWExploration::DropLeaves(World);
 		TickOmens(World, World.Exploration.Leaves.Num() - Placed);   // 新落的几处在表尾（满了先撤的是表头）
-		UE_LOG(LogTemp, Log, TEXT("[XW] Year %d: %d fallen leaf places dropped, %d on the map"), Year, Placed, World.Exploration.Leaves.Num());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] Year %d: %d fallen leaf places dropped, %d on the map"), Year, Placed, World.Exploration.Leaves.Num());
 	}
 }
 
@@ -1285,7 +1286,7 @@ int32 Start(FXWWorld& World, int32 SiteId, FPersonHandle Leader, const TArray<FP
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (P && !IsAt(World, *S, P->TileIndex)) { const int32 Goal = ApproachTile(World, *S, H); if (Goal != INDEX_NONE) { XWMoveOrders::GoTo(World, H, Goal); } }
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s leads %d people to explore %s (site %d, difficulty %d)"),
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s leads %d people to explore %s (site %d, difficulty %d)"),
 		*L->Name, Members.Num() + 1, *Describe(World, *S), SiteId, S->Difficulty);
 	return ErrandId;
 }
@@ -1471,7 +1472,7 @@ int32 CallLeaves(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Host)
 		}
 	}
 	const FPerson* H = World.GetEntities().FindPerson(Host);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s called the tree at %s: %d fallen leaf places in its land"), H ? *H->Name : TEXT("?"), *City->Name, Placed);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s called the tree at %s: %d fallen leaf places in its land"), H ? *H->Name : TEXT("?"), *City->Name, Placed);
 	return Placed;
 }
 
@@ -1563,7 +1564,7 @@ bool PlaceMythicGift(FXWWorld& World, FPersonHandle Angel, FName Pathway)
 		World.Exploration.Leaves.RemoveAt(Index);
 		return false;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] A mythic gift place falls near %s for %s (tile %d)"), *City->Name, *P->Name, Best);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] A mythic gift place falls near %s for %s (tile %d)"), *City->Name, *P->Name, Best);
 	XWDiag::Count(TEXT("MythicGift"), TEXT("Placed"), City->Civilization.Index);
 	return true;
 }
@@ -1575,7 +1576,7 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
 	if (!Capital.IsSet() || !HasRoom(World, Capital))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] %s hidden oracle cannot be issued: no capital or the vault is full; retry next turn"), *City->Name);
+		UE_LOG(LogXWCore, Warning, TEXT("[XW.Exploration] %s hidden oracle cannot be issued: no capital or the vault is full; retry next turn"), *City->Name);
 		return FItemHandle();
 	}
 	// 先找现成的：城 SearchRadius 格内走得到、还没人有图的落叶之地，离城最近的（同距按生成序）
@@ -1590,11 +1591,11 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 	}
 	if (Best == INDEX_NONE)   // 感应不到：附近没有还没人知道的落叶（2.0 落地 B6-10：不再凭空在城附近落一处，落叶只从树上落）
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s sensed no unknown fallen leaf place within %d tiles"), *City->Name, LeafParams().SearchRadius);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s sensed no unknown fallen leaf place within %d tiles"), *City->Name, LeafParams().SearchRadius);
 		return FItemHandle();
 	}
 	const FItemHandle Map = CreateMapAt(World, CityHandle, Best);
-	if (Map.IsSet()) { UE_LOG(LogTemp, Log, TEXT("[XW] %s obtained a hidden oracle pointing to tile %d"), *City->Name, Best); }
+	if (Map.IsSet()) { UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s obtained a hidden oracle pointing to tile %d"), *City->Name, Best); }
 	return Map;
 }
 

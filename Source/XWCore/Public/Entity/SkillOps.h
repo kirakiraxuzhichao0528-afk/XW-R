@@ -613,62 +613,60 @@ enum class ETriggerConsume : uint8
 // ---------------------------------------------------------------------------
 // ⭐ `FEffectOp` 的位标志
 // ---------------------------------------------------------------------------
-namespace EOpFlags
+enum class EOpFlags : uint16
 {
-	enum Type : uint16
-	{
-		None               = 0,
+	None               = 0,
 
-		/** 策略伤害（⭐ 不置位 = 物理攻击） */
-		IsStrategy         = 1 << 0,
+	/** 策略伤害（⭐ 不置位 = 物理攻击） */
+	IsStrategy         = 1 << 0,
 
-		/** 无视规避 */
-		IgnoreEvasion      = 1 << 1,
+	/** 无视规避 */
+	IgnoreEvasion      = 1 << 1,
 
-		/** ⭐ 无视距离（犹格·索托斯主技能） */
-		IgnoreRange        = 1 << 2,
+	/** ⭐ 无视距离（犹格·索托斯主技能） */
+	IgnoreRange        = 1 << 2,
 
-		/** ⭐ 多次攻击**每次重新选目标**（哈斯塔主技能） */
-		IndependentTargets = 1 << 3,
+	/** ⭐ 多次攻击**每次重新选目标**（哈斯塔主技能） */
+	IndependentTargets = 1 << 3,
 
-		/** 施加的状态**不可被移除**（炽芒之相） */
-		Undispellable      = 1 << 4,
+	/** 施加的状态**不可被移除**（炽芒之相） */
+	Undispellable      = 1 << 4,
 
-		/** 持续至战斗结束 —— ⚠️ 覆盖 `Count` */
-		PersistToEnd       = 1 << 5,
+	/** 持续至战斗结束 —— ⚠️ 覆盖 `Count` */
+	PersistToEnd       = 1 << 5,
 
-		/** 每场战斗只生效一次（新鳞 · 蜕） */
-		OncePerBattle      = 1 << 6,
+	/** 每场战斗只生效一次（新鳞 · 蜕） */
+	OncePerBattle      = 1 << 6,
 
-		/** ⭐ 施加的是**有益**效果 —— ⚠️ 只服务于「移除增益 / 移除减益」 */
-		Beneficial         = 1 << 7,
+	/** ⭐ 施加的是**有益**效果 —— ⚠️ 只服务于「移除增益 / 移除减益」 */
+	Beneficial         = 1 << 7,
 
-		/** ⭐ 读属性时**取快照**（参照 §七：快照 vs 实时读取要说清） */
-		SnapshotAttributes = 1 << 8,
+	/** ⭐ 读属性时**取快照**（参照 §七：快照 vs 实时读取要说清） */
+	SnapshotAttributes = 1 << 8,
 
-		/**
-		 * ⭐⭐ **赋值**而不是**增减**。
-		 *
-		 * ⚠️ 率土文本里「**视为**」和「提高 / 降低」是两件事：
-		 *    ⭐ 万门之相「距离**视为**全场」、重瞳·凝视「敏捷**视为** 0」——
-		 *    ⚠️ 用增减表达的话，它们会随目标原值变化，**而原文是绝对的**。
-		 */
-		SetInsteadOfAdd    = 1 << 9,
-		/** 挂触发器：施法者下次行动时失效（ER-6-11g c3a，`到施法者下次行动前`） */
-		UntilSourceTurn    = 1 << 10,
-		/** 造成伤害：这一下无视目标的防御（攻击无视耐力、策略无视智力；ER-6-11g c3a，`无视防御`） */
-		IgnoreDefense      = 1 << 11,
-		/** 挂触发器：子指令的几率没掷中也扣次数（举旗讨逆「接下来 2 次伤害，每次 50%」；ER-6-11g c4，`没掷中也算次数`） */
-		CountMisses        = 1 << 12,
-		/** 修改发动率：只算本术式（`只算本术式`；ER-6-11g c5b） */
-		SameSkillOnly      = 1 << 13,
-		/** 修改发动率：只算带伤害的术式（`只算带伤害的`；ER-6-11g c5b） */
-		DamageSkillsOnly   = 1 << 14,
-		/** 挂触发器：每次触发先二选一（各 50%），子指令按「分支」分（千军夺帅；ER-6-11g c6，`二选一`）。
-		 *  N 选 1（`Branches: N`，诡术大师、混沌加护；L5e）也置这一位，N 存在触发器用不上的 `AddStacks` 里（不加存档字段） */
-		TwoBranches        = 1 << 15,
-	};
-}
+	/**
+	 * ⭐⭐ **赋值**而不是**增减**。
+	 *
+	 * ⚠️ 率土文本里「**视为**」和「提高 / 降低」是两件事：
+	 *    ⭐ 万门之相「距离**视为**全场」、重瞳·凝视「敏捷**视为** 0」——
+	 *    ⚠️ 用增减表达的话，它们会随目标原值变化，**而原文是绝对的**。
+	 */
+	SetInsteadOfAdd    = 1 << 9,
+	/** 挂触发器：施法者下次行动时失效（ER-6-11g c3a，`到施法者下次行动前`） */
+	UntilSourceTurn    = 1 << 10,
+	/** 造成伤害：这一下无视目标的防御（攻击无视耐力、策略无视智力；ER-6-11g c3a，`无视防御`） */
+	IgnoreDefense      = 1 << 11,
+	/** 挂触发器：子指令的几率没掷中也扣次数（举旗讨逆「接下来 2 次伤害，每次 50%」；ER-6-11g c4，`没掷中也算次数`） */
+	CountMisses        = 1 << 12,
+	/** 修改发动率：只算本术式（`只算本术式`；ER-6-11g c5b） */
+	SameSkillOnly      = 1 << 13,
+	/** 修改发动率：只算带伤害的术式（`只算带伤害的`；ER-6-11g c5b） */
+	DamageSkillsOnly   = 1 << 14,
+	/** 挂触发器：每次触发先二选一（各 50%），子指令按「分支」分（千军夺帅；ER-6-11g c6，`二选一`）。
+	 *  N 选 1（`Branches: N`，诡术大师、混沌加护；L5e）也置这一位，N 存在触发器用不上的 `AddStacks` 里（不加存档字段） */
+	TwoBranches        = 1 << 15,
+};
+ENUM_CLASS_FLAGS(EOpFlags)
 
 
 // ---------------------------------------------------------------------------
@@ -730,7 +728,7 @@ struct FEffectOp
 	EModifierLayer Layer = EModifierLayer::Additive;
 	EDamageFilter  Filter = EDamageFilter::All;
 
-	uint16 Flags = EOpFlags::None;
+	EOpFlags Flags = EOpFlags::None;
 
 	/**
 	 * 这一条吃哪一维（ER-6-11d d2-b）。None = 不缩放。
@@ -818,7 +816,7 @@ namespace XWOps
 {
 
 inline FEffectOp Damage(EOpTarget Target, float Rate, int32 Count = 1,
-	uint16 Flags = EOpFlags::None)
+	EOpFlags Flags = EOpFlags::None)
 {
 	FEffectOp O;
 	O.Verb = EEffectVerb::Damage;
@@ -839,7 +837,7 @@ inline FEffectOp Heal(EOpTarget Target, float Rate)
 }
 
 inline FEffectOp ApplyStatus(EOpTarget Target, const TCHAR* Tag, float Mag = 0.0f,
-	int32 Rounds = 1, uint16 Flags = EOpFlags::None)
+	int32 Rounds = 1, EOpFlags Flags = EOpFlags::None)
 {
 	FEffectOp O;
 	O.Verb = EEffectVerb::ApplyStatus;
@@ -974,7 +972,7 @@ inline FEffectOp Trigger(EOpTarget Target, uint8 Event, TArray<FEffectOp> SubOps
 }
 
 /** ⭐ 加位标志 —— ⚠️ 传值返回，可以套在构造器外面 */
-inline FEffectOp Flag(FEffectOp Op, uint16 Flags)
+inline FEffectOp Flag(FEffectOp Op, EOpFlags Flags)
 {
 	Op.Flags |= Flags;
 	return Op;

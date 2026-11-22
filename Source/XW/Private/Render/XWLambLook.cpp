@@ -20,6 +20,7 @@
 #include "Materials/MaterialInterface.h"
 #include "Game/XWDemoGameMode.h"
 #include "Render/XWMapRenderer.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -164,7 +165,7 @@ void UXWLambLookComponent::Build()
 		SkyMID = UMaterialInstanceDynamic::Create(SkyMat, this);
 		Dome->SetMaterial(0, SkyMID);
 	}
-	else { UE_LOG(LogTemp, Warning, TEXT("[XW.Lamb] M_XWLambSky missing (run Scripts/create_xw_lamb_look.py)")); }
+	else { UE_LOG(LogXW, Warning, TEXT("[XW.Lamb] M_XWLambSky missing (run Scripts/create_xw_lamb_look.py)")); }
 	Dome->RegisterComponent();
 
 	Post = NewObject<UPostProcessComponent>(Owner, TEXT("LambPost"));
@@ -187,7 +188,7 @@ void UXWLambLookComponent::Build()
 		ToonMID->SetScalarParameterValue(TEXT("Width"), InkWidth);
 		S.AddBlendable(ToonMID, 1.0f);
 	}
-	else { UE_LOG(LogTemp, Warning, TEXT("[XW.Lamb] M_XWToonPost missing (run Scripts/create_xw_lamb_look.py)")); }
+	else { UE_LOG(LogXW, Warning, TEXT("[XW.Lamb] M_XWToonPost missing (run Scripts/create_xw_lamb_look.py)")); }
 	if (UMaterialInterface* FishMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Materials/M_XWFisheyePost.M_XWFisheyePost")))
 	{
 		FisheyeMID = UMaterialInstanceDynamic::Create(FishMat, this);
@@ -196,7 +197,7 @@ void UXWLambLookComponent::Build()
 		XWFisheye::SetStrength(FisheyeStrength);   // 点格子、标签照同一个强度换算
 	}
 	Post->RegisterComponent();
-	UE_LOG(LogTemp, Log, TEXT("[XW.Lamb] Look built: sun, sky light, fog, sky dome, toon post; start %.1f h, day %.0f s"), Hour, DayLengthSeconds);
+	UE_LOG(LogXW, Log, TEXT("[XW.Lamb] Look built: sun, sky light, fog, sky dome, toon post; start %.1f h, day %.0f s"), Hour, DayLengthSeconds);
 }
 
 void UXWLambLookComponent::Apply(bool bMoveSun)
@@ -283,7 +284,7 @@ static FAutoConsoleCommandWithWorldAndArgs GXWLambHour(TEXT("XW.Lamb.Hour"), TEX
 		if (!World || Args.Num() < 1) { return; }
 		for (TActorIterator<AXWMapRenderer> It(World); It; ++It)
 		{
-			if (UXWLambLookComponent* Look = It->FindComponentByClass<UXWLambLookComponent>()) { Look->SetHour(FCString::Atof(*Args[0])); UE_LOG(LogTemp, Display, TEXT("[XW.Lamb] Hour %.2f"), Look->GetHour()); }
+			if (UXWLambLookComponent* Look = It->FindComponentByClass<UXWLambLookComponent>()) { Look->SetHour(FCString::Atof(*Args[0])); UE_LOG(LogXW, Display, TEXT("[XW.Lamb] Hour %.2f"), Look->GetHour()); }
 		}
 	}));
 static FAutoConsoleCommandWithWorldAndArgs GXWLambCycle(TEXT("XW.Lamb.Cycle"), TEXT("Stops (0) or runs (1) the map's day-night cycle. Usage: XW.Lamb.Cycle <0|1>"),

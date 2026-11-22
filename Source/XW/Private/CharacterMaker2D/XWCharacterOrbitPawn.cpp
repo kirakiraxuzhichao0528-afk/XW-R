@@ -8,6 +8,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "Game/XWGameLog.h"
 
 AXWCharacterOrbitPawn::AXWCharacterOrbitPawn()
 {
@@ -58,7 +59,7 @@ void AXWCharacterOrbitPawn::LogDiagnostics(const TCHAR* Tag) const
 		GEngine->GameViewport->GetViewportSize(ViewportSize);
 	}
 
-	UE_LOG(LogTemp, Display,
+	UE_LOG(LogXW, Display,
 		TEXT("[XWOrbit:%s] view target=%s | viewport %.0fx%.0f (aspect %.3f) | FOV %.1f | focus (%.0f,%.0f,%.0f) | distance %.0f | camera world position (%.0f,%.0f,%.0f) | pitch %.1f yaw %.1f"),
 		Tag,
 		ViewTarget ? *ViewTarget->GetName() : TEXT("(none)"),
@@ -140,8 +141,8 @@ void AXWCharacterOrbitPawn::RecomputeDistance()
 	//    ⭐⭐ 否则表现是“参数传了但不起作用”，最难查。
 	if (Distance > MaxDistance + 1.0f)
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWOrbit] Framing needs %.0f but MaxDistance is only %.0f; clamped, the shot will be too tight."),
+		UE_LOG(LogXW, Warning,
+			TEXT("[XW.Orbit] Framing needs %.0f but MaxDistance is only %.0f; clamped, the shot will be too tight."),
 			Distance, MaxDistance);
 	}
 
@@ -260,7 +261,7 @@ void AXWCharacterOrbitPawn::Tick(float DeltaSeconds)
 		if (APlayerCameraManager* CamMgr = PC->PlayerCameraManager)
 		{
 			const FVector Loc = CamMgr->GetCameraLocation();
-			UE_LOG(LogTemp, Display,
+			UE_LOG(LogXW, Display,
 				TEXT("[XWOrbit:Rendered] camera manager FOV %.1f | position (%.0f,%.0f,%.0f) | rotation %s | arm length %.0f | component FOV %.1f"),
 				CamMgr->GetFOVAngle(), Loc.X, Loc.Y, Loc.Z,
 				*CamMgr->GetCameraRotation().ToCompactString(),

@@ -6,6 +6,7 @@
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "Core/XWLog.h"
 
 // ---------------------------------------------------------------------------
 // FXWCsvTable
@@ -467,7 +468,7 @@ void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors)
 {
 	for (const FString& Error : Errors)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XW.Data] %s: %s"), TableName, *Error);
+		UE_LOG(LogXWCore, Error, TEXT("[XW.Data] %s: %s"), TableName, *Error);
 	}
 }
 

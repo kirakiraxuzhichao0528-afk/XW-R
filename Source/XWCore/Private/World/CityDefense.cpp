@@ -22,6 +22,7 @@
 #include "World/Modifiers.h"
 #include "World/BuildingPosts.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -230,7 +231,7 @@ int32 EvacuateLoyalists(FXWWorld& World, FCityHandle CityHandle)
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || P->IsMonster() || P->Civilization != Civ || (!P->bProtagonist && P->Rank == ESequenceRank::Mortal)) { continue; }
 		if (World.LeaveCity(H) == ECityPassResult::Ok) { ++Left; }   // 出不了城的（周围站满了）留下，随城走
-		else { UE_LOG(LogTemp, Warning, TEXT("[XW] %s could not leave %s before it changed hands"), *P->Name, *City->Name); }
+		else { UE_LOG(LogXWCore, Warning, TEXT("[XW.CityDefense] %s could not leave %s before it changed hands"), *P->Name, *City->Name); }
 	}
 	return Left;
 }
@@ -320,10 +321,10 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	const FCivilization* From = World.GetEntities().FindCivilization(OldOwner);
 	if (bLiberation)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s liberated, returned to %s (from %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s liberated, returned to %s (from %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
 		return true;
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s %s %s (formerly %s)"), *CityName, bConquest ? TEXT("captured by") : TEXT("ceded to"), To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));   // 交城、照给写 ceded to（第 86 问）
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s %s %s (formerly %s)"), *CityName, bConquest ? TEXT("captured by") : TEXT("ceded to"), To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));   // 交城、照给写 ceded to（第 86 问）
 
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::CityCaptured;
@@ -481,7 +482,7 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle, bool bForce)
 		for (FDistrictHandle H : Handles) { World.GetDistricts().RemoveDistrict(H); }
 	}
 	World.GetCities().DestroyCity(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s razed: %d people became unaffiliated nearby, %d found no place"), *CityName, Placed, Lost);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s razed: %d people became unaffiliated nearby, %d found no place"), *CityName, Placed, Lost);
 	return ERazeResult::Ok;
 }
 

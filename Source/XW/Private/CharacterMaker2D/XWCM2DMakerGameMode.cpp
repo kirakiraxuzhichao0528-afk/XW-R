@@ -25,6 +25,7 @@
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Core/XWText.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -83,7 +84,7 @@ void AXWCM2DMakerGameMode::BuildPlatform()
 	UStaticMesh* Tile = PlatformTile.LoadSynchronous();
 	if (!Tile)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[CM2DMaker] Platform tile failed to load: %s"),
+		UE_LOG(LogXW, Warning, TEXT("[XW.Maker] Platform tile failed to load: %s"),
 			*PlatformTile.ToString());
 		return;
 	}
@@ -233,8 +234,8 @@ void AXWCM2DMakerGameMode::SetupCamera()
 		{
 			PC->SetViewTarget(Camera);
 		}
-		UE_LOG(LogTemp, Log,
-			TEXT("[CM2DMaker] Character height %.1f uu, ratio %.2f -> camera distance %.1f, platform top Z=%.1f"),
+		UE_LOG(LogXW, Log,
+			TEXT("[XW.Maker] Character height %.1f uu, ratio %.2f -> camera distance %.1f, platform top Z=%.1f"),
 			CharHeight, Fraction, Distance, PlatformTopZ);
 	}
 }
@@ -372,7 +373,7 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 		return false;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[CM2DMaker] Saved character \"%s\", %d in total -> %s"),
+	UE_LOG(LogXW, Log, TEXT("[XW.Maker] Saved character \"%s\", %d in total -> %s"),
 		*CharacterName, Entries.Num(), *Path);
 	OutError.Empty();
 	return true;

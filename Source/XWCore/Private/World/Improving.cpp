@@ -21,6 +21,7 @@
 #include "World/Relations.h"
 #include "World/WorldEvents.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetImproveResultName(EImproveResult Result)
 {
@@ -360,7 +361,7 @@ bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
 	World.GetMapMutable().SetImprovementPillaged(Tile, true);
 	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
 	const FPerson* P = World.GetEntities().FindPerson(By);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Improving] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）
 		E.Kind = EWorldEventKind::ImprovementPillaged;

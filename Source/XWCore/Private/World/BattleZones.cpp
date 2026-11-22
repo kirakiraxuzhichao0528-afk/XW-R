@@ -9,6 +9,7 @@
 #include "World/Combat.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWBattle
 {
@@ -334,7 +335,7 @@ void BeginRound(FXWWorld& World)
 
 	if (World.BattleZones.Num() > 0)
 	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %d battle zones, %d people engaged"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.BattleZones] Turn %d: %d battle zones, %d people engaged"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
 	}
 	for (FRoundListener Listener : RoundListeners()) { Listener(World); }   // 观战记录（C3 第 19 步）
 	AdvanceAll(World);

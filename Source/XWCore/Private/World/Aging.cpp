@@ -6,6 +6,7 @@
 #include "Entity/LifeStage.h"
 #include "Entity/SequenceTable.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWAging
 {
@@ -68,7 +69,7 @@ int32 Tick(FXWWorld& World)
 	{
 		if (const FPerson* Person = World.GetEntities().FindPerson(H))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s died of old age (age %d, lifespan %.0f)"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Aging] %s died of old age (age %d, lifespan %.0f)"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
 		}
 		World.KillPerson(H, FPersonHandle(), TEXT("OldAge"));   // 死因给死亡通知（灭亡结局读，L2d）
 	}

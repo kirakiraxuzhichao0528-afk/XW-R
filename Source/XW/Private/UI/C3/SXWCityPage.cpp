@@ -70,6 +70,7 @@
 #include "World/TradeRoutes.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3CityImpl
 {
@@ -1709,7 +1710,7 @@ namespace XWC3City
 		if (!W || !Host.IsValid()) { return; }
 		LoadSettings();
 		if (!City.IsSet()) { City = W->GetCities().GetCapitalOf(XWC3Court::YogCiv()); }
-		if (!W->GetCities().Find(City)) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] city panel: no such city")); return; }
+		if (!W->GetCities().Find(City)) { UE_LOG(LogXW, Display, TEXT("[XW.UI] city panel: no such city")); return; }
 		TSharedRef<SCityPage> S = SNew(SCityPage).City(City);
 		S->Page = InPage != INDEX_NONE ? FMath::Clamp(InPage, 0, PageCount - 1) : FMath::Max(0, LastPage());
 		LastPage() = S->Page;
@@ -1727,7 +1728,7 @@ namespace XWC3City
 		{
 			TArray<FCityHandle> All;
 			W->GetCities().GetAllCities(All);
-			if (!All.IsValidIndex(CityIndex)) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] bad city index %d (%d cities)"), CityIndex, All.Num()); return; }
+			if (!All.IsValidIndex(CityIndex)) { UE_LOG(LogXW, Display, TEXT("[XW.UI] bad city index %d (%d cities)"), CityIndex, All.Num()); return; }
 			City = All[CityIndex];
 		}
 		Open(City, InPage == INDEX_NONE ? INDEX_NONE : InPage - 1);

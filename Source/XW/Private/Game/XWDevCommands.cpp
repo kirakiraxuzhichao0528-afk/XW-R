@@ -112,6 +112,7 @@
 #include "Hex/HexGrid.h"
 #include "Algo/Find.h"
 #include "World/AIUtility.h"
+#include "Game/XWGameLog.h"
 
 /**
  * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
@@ -131,7 +132,7 @@ namespace
 {
 	const TCHAR* GDevPrefix = TEXT("[XW.Dev]");
 
-	#define XW_DEV_LOG(Format, ...) UE_LOG(LogTemp, Display, TEXT("%s ") Format, GDevPrefix, ##__VA_ARGS__)
+	#define XW_DEV_LOG(Format, ...) UE_LOG(LogXW, Display, TEXT("%s ") Format, GDevPrefix, ##__VA_ARGS__)
 
 	AXWDemoGameMode* GetMode()
 	{

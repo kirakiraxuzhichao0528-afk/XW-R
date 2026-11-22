@@ -31,6 +31,7 @@
 #include "World/Pantheon.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason)
 {
@@ -151,7 +152,7 @@ void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth)
 	}
 	if (bOuterNow) { Barrier.bOuterLifted = true; }
 	// 措辞是撤去，不是破碎：犹格的主动决策（失智那一次除外，日志照样写撤去）
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Yog lifted the %s barrier (%s)."), Turn, bOuterNow ? TEXT("inner and outer") : TEXT("inner"), GetBarrierLiftReasonId(Reason));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.OuterGods] Turn %d: Yog lifted the %s barrier (%s)."), Turn, bOuterNow ? TEXT("inner and outer") : TEXT("inner"), GetBarrierLiftReasonId(Reason));
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::BarrierLifted;
 	Entry.SubjectName = GetBarrierLiftReasonName(Reason);
@@ -208,7 +209,7 @@ void TickEndings(FXWWorld& World)
 		Entry.Kind = Kind;
 		Entry.SubjectName = Who;
 		XWChronicle::Note(World, MoveTemp(Entry));
-		UE_LOG(LogTemp, Display, TEXT("[XW] World's end: %s; game over"), *Cause.ToString());
+		UE_LOG(LogXWCore, Display, TEXT("[XW.OuterGods] World's end: %s; game over"), *Cause.ToString());
 	};
 	// B0-5 犹格失智：理性（就是池子余额，`SyncPlayerGodReason` 刚同步过）低于理智线；不显示犹格理性的数（用户定）
 	TArray<FGodHandle> Gods;
@@ -371,7 +372,7 @@ namespace
 			if (!O) { continue; }
 			O->Presence = EGodPresence::Earth;
 			O->EarthTile = Tile;
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s descends to tile %d"), *O->Name, Tile);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.OuterGods] %s descends to tile %d"), *O->Name, Tile);
 			NoteGod(World, EChronicleKind::OldOneDescended, *O, FString(), Tile);
 		}
 	}
@@ -455,7 +456,7 @@ int32 Land(FXWWorld& World, FGodHandle Handle, int32 PreferredTile)
 	God = World.GetGods().Find(Handle);
 	God->Presence = EGodPresence::Earth;
 	God->EarthTile = Tile;
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s lands on tile %d"), World.GetCurrentTurn(), *God->Name, Tile);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.OuterGods] Turn %d: %s lands on tile %d"), World.GetCurrentTurn(), *God->Name, Tile);
 	NoteGod(World, EChronicleKind::OuterLanded, *God, FString(), Tile);
 	return Tile;
 }

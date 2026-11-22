@@ -25,6 +25,7 @@
 #include "World/CourtDay.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3OracleImpl
 {
@@ -254,7 +255,7 @@ namespace XWC3OracleImpl
 		FXWCommand C;
 		C.Verb = ECommandVerb::SwapOracle;
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] SwapOracle: %s"), *R.Code);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] SwapOracle: %s"), *R.Code);
 	}
 
 	void Confirm()

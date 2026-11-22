@@ -12,6 +12,7 @@
 #include "Entity/CityRegistry.h"
 #include "World/Interests.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -55,7 +56,7 @@ namespace
 		const FRelationCounterDef* Def = XWNetwork::FindCounter(Counter);
 		if (Def && Def->Subject == Subject.Kind && Def->Target == Target.Kind) { return true; }
 		static TSet<FName> Logged;
-		if (!Logged.Contains(Counter)) { Logged.Add(Counter); UE_LOG(LogTemp, Warning, TEXT("[XWNetwork] counter %s is not in RelationCounters.csv or its subject / target kind does not match"), *Counter.ToString()); }
+		if (!Logged.Contains(Counter)) { Logged.Add(Counter); UE_LOG(LogXWCore, Warning, TEXT("[XW.Network] counter %s is not in RelationCounters.csv or its subject / target kind does not match"), *Counter.ToString()); }
 		return false;
 	}
 

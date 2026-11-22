@@ -11,6 +11,7 @@
 #include "World/Offices.h"
 #include "World/Placement.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -78,7 +79,7 @@ namespace
 		FString Error;
 		if (!XWPlacement::Parse(Def.Placement, Groups, Error))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW] Buildings.csv %s Placement: %s"), *Def.Id.ToString(), *Error);
+			UE_LOG(LogXWCore, Warning, TEXT("[XW.BuildingTiles] Buildings.csv %s Placement: %s"), *Def.Id.ToString(), *Error);
 			Groups.Reset();
 		}
 		return Cache.Add(Def.Id, MoveTemp(Groups));

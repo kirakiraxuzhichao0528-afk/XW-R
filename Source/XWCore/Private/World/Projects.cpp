@@ -23,6 +23,7 @@
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 /** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
 const TCHAR* GetProjectKindId(EProjectKind Value)
@@ -201,7 +202,7 @@ namespace
 			return Active && XWSkillResearch::MakeCopy(World, City, Active->Target).IsSet();
 		}
 
-		UE_LOG(LogTemp, Warning, TEXT("[XW] Project %s produced \"%s\" but no system handles it yet"),
+		UE_LOG(LogXWCore, Warning, TEXT("[XW.Projects] Project %s produced \"%s\" but no system handles it yet"),
 			*Def.DisplayName, *Def.ResultId.ToString());
 		return true;
 	}

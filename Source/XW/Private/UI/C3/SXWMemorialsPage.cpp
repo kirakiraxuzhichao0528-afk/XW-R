@@ -25,6 +25,7 @@
 #include "World/Offices.h"
 #include "World/YogAbilities.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3MemorialsImpl
 {
@@ -144,7 +145,7 @@ namespace XWC3MemorialsImpl
 		Add(TEXT("person"), XWText::Get(TEXT("UI.Memorials.Menu.View")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
 		Add(TEXT("listen"), XWText::Get(TEXT("UI.Memorials.Menu.Listen")),
 			Cost <= 0.f ? XWText::Get(TEXT("UI.Memorials.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Memorials.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, true, true,
-			FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; const FCommandResult R = XWC3Court::Issue(C); UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code); }));
+			FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; const FCommandResult R = XWC3Court::Issue(C); UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code); }));
 		Add(TEXT("summon"), XWText::Get(TEXT("UI.Memorials.Menu.Summon")), XWText::Get(TEXT("UI.Memorials.Menu.SummonWhy")), true, false, false, FSimpleDelegate());
 		Add(TEXT("locate"), XWText::Get(TEXT("UI.Memorials.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
 		const TSharedRef<SWidget> Header = Label(PersonName(P), Sans(ESize::S), Cream);

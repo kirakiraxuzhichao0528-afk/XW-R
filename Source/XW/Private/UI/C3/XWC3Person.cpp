@@ -65,6 +65,7 @@
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3PersonImpl
 {
@@ -869,7 +870,7 @@ namespace XWC3PersonImpl
 					{
 						FXWCommand X; X.Verb = ECommandVerb::YogLook; X.Target = H;
 						const FCommandResult R = XWC3Court::Issue(X);
-						UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
+						UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
 						XWC3Person::Open(H, XWC3Person::EPage::Heart);
 					})
 				]
@@ -1441,7 +1442,7 @@ namespace XWC3Person
 			{
 				FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P;
 				const FCommandResult R = XWC3Court::Issue(C);
-				UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
+				UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
 				if (TSharedPtr<SPersonPage> Cur = Top().Pin()) { if (Cur->GetPerson() == P) { Cur->Rebuild(); } }
 			}));
 			// 召见：只打开召见页（第 5 步），不在这里下令；别国的人灰着
@@ -1472,7 +1473,7 @@ namespace XWC3Person
 			{
 				FXWCommand C; C.Verb = ECommandVerb::YogOmnipresence; C.Tile = Tile;
 				const FCommandResult R = XWC3Court::Issue(C);
-				UE_LOG(LogTemp, Log, TEXT("[XW.UI] YogOmnipresence: %s"), *R.Code);
+				UE_LOG(LogXW, Log, TEXT("[XW.UI] YogOmnipresence: %s"), *R.Code);
 			}));
 		}
 		// 在地图上显示：关面板，镜头移过去
@@ -1512,7 +1513,7 @@ namespace XWC3Person
 		const bool bPerson = Args[0].Equals(TEXT("Person"), ESearchCase::IgnoreCase), bFamily = Args[0].Equals(TEXT("Family"), ESearchCase::IgnoreCase);
 		if (!bPerson && !bFamily) { return false; }
 		const FXWWorld* Wd = W();
-		if (!Wd) { UE_LOG(LogTemp, Warning, TEXT("[XW.UI] no world")); return true; }
+		if (!Wd) { UE_LOG(LogXW, Warning, TEXT("[XW.UI] no world")); return true; }
 		FPersonHandle H = Wd->GetProtagonist();
 		bool bHeart = false;
 		for (int32 I = 1; I < Args.Num(); ++I)
@@ -1529,7 +1530,7 @@ namespace XWC3Person
 			bool bFound = false;
 			for (FPersonHandle P : People) { const FPerson* X = Wd->GetEntities().FindPerson(P); if (X && X->Name == A) { H = P; bFound = true; break; } }
 			if (!bFound) { for (const TPair<FPersonHandle, FDeceasedRecord>& D : Wd->Deceased) { if (D.Value.Name == A) { H = D.Key; bFound = true; break; } } }   // 故人按名字
-			if (!bFound) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] person not found: %s"), *A); }
+			if (!bFound) { UE_LOG(LogXW, Display, TEXT("[XW.UI] person not found: %s"), *A); }
 		}
 		if (bFamily) { OpenFamily(H); }
 		else { Open(H, bHeart ? EPage::Heart : EPage::Talent); }

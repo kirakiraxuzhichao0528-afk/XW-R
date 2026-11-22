@@ -11,6 +11,7 @@
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 #include "Core/XWDiag.h"
+#include "Core/XWLog.h"
 
 namespace XWItems
 {
@@ -35,8 +36,8 @@ FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 	//    ⚠️ 悄悄造一件出来会让它永远查不到能力位。
 	if (!Def)
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] Tried to make \"%s\" but the item table has no such row."),
+		UE_LOG(LogXWCore, Warning,
+			TEXT("[XW.Items] Tried to make \"%s\" but the item table has no such row."),
 			*DefId.ToString());
 		return FItemHandle();
 	}

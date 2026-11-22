@@ -36,6 +36,7 @@
 #include "World/CourtDay.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3StarsImpl
 {
@@ -626,7 +627,7 @@ namespace XWC3StarsImpl
 				{
 					FXWCommand C; C.Verb = ECommandVerb::SetResearch; C.Id = Id;
 					const FCommandResult R = XWC3Court::Issue(C);
-					UE_LOG(LogTemp, Log, TEXT("[XW.UI] SetResearch %s: %s"), *Id.ToString(), *R.Code);
+					UE_LOG(LogXW, Log, TEXT("[XW.UI] SetResearch %s: %s"), *Id.ToString(), *R.Code);
 					Refresh();
 				})
 			];

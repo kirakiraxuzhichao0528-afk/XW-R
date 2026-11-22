@@ -36,6 +36,7 @@
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 // 2026-11-07（2.0 落地 D1-6、D1-7）：模板神谕、别国的座、神选整个删了，原来的实现靠 Git 兜底（a4c74e1f 之前的 Oracles.cpp，3344 行）
 
@@ -147,7 +148,7 @@ namespace
 		XWAuthority::AddLegitimacy(World, CivH, -XWParams::Get<FAuthorityParams>().LegitimacyOmen, TEXT("Omen"));   // 凶兆（神罚）
 		YogBelieversTowardYog(World, CivH, 0.0f, World.FaithParams.BacklashDread, TEXT("OracleBacklash"));   // 第 119 问：反噬让信犹格的人恐惧（惩罚不加，用户 125 问甲）
 		const FString What = XWText::Fmt(TEXT("Oracle.Blight"), TEXT("Percent"), XWText::Num(P.BlightPercentPerLevel));
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s backlash on %s: %s"), *GodName(World, God), *XWNetwork::GetNodeName(World, FNetNode::Of(CivH)), *What);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] %s backlash on %s: %s"), *GodName(World, God), *XWNetwork::GetNodeName(World, FNetNode::Of(CivH)), *What);
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::OracleBacklash;
 		Entry.Civ = CivH;
@@ -292,7 +293,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 		World.KillPerson(C.Target, King, bWilling ? FName(TEXT("SacrificeWilling")) : FName(TEXT("Sacrifice")));
 		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(G->Reason - ReasonBefore)));   // 献上的理性（神注视读）
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s offers to %s"), *XWNetwork::GetNodeName(World, FNetNode::Of(Civ)), *G->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] %s offers to %s"), *XWNetwork::GetNodeName(World, FNetNode::Of(Civ)), *G->Name);
 	return R;
 }
 
@@ -539,7 +540,7 @@ namespace
 			}
 		}
 		Card.Gift = GiveReward(World, Civ, Card.GiftItem);   // 另从奖池抽一件（内容审核第 3 批）
-		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
 	}
 
 	/** 编年史记一笔（第 144 问）：办成、到期；关系事件「办成神谕，本国人尊敬王」读它 */
@@ -566,7 +567,7 @@ namespace
 		const FPersonHandle Hero = World.GetProtagonist();
 		const FGodHandle Yog = World.GetGods().FindPlayerGod();
 		if (Yog.IsSet() && Hero.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Yog), DispleasureKind, FNetNode::Of(Hero), P.DispleasureExpired, TEXT("OracleExpired")); }
-		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s not done"), *Card.Arcana.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] card %s not done"), *Card.Arcana.ToString());
 		NoteCard(World, Card, Civ, EChronicleKind::OracleExpired);
 	}
 
@@ -576,7 +577,7 @@ namespace
 		Card.Status = EOracleCardStatus::Done;
 		Card.DoneItem = Item;
 		Card.DoneTurn = World.GetCurrentTurn();
-		UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] card %s done by %s"), *Card.Arcana.ToString(), *Item.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] card %s done by %s"), *Card.Arcana.ToString(), *Item.ToString());
 		const FCivilizationHandle YogCiv = XWYogStart::FindYogCivilization(World);
 		Grant(World, Card, YogCiv);
 		NoteCard(World, Card, YogCiv, EChronicleKind::OracleFulfilled);
@@ -760,7 +761,7 @@ void OnCourtOpened(FXWWorld& World)
 	FOracleCard Card;   // 再抽一张；一张办得到的都没有，这次就没有神谕
 	if (!DrawCard(World, Civ, NAME_None, Card)) { return; }
 	Card.Court = CourtNo;
-	UE_LOG(LogTemp, Log, TEXT("[XW.Oracle] court %d draws %s (%d suits)"), CourtNo, *Card.Arcana.ToString(), Card.Suits.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] court %d draws %s (%d suits)"), CourtNo, *Card.Arcana.ToString(), Card.Suits.Num());
 	World.Oracles.Cards.Add(MoveTemp(Card));
 }
 

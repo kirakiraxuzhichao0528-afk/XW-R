@@ -60,7 +60,7 @@ def read(paths):
 		S = seeds[seed]
 		year = 0
 		for line in open(p, encoding='utf-8', errors='replace'):
-			m = re.search(r'\[XW\] Year (\d+)', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 			if m:
 				year = int(m.group(1))
 			m = re.search(r'turn (\d+) ([^:]+): cities.*ranks: (.*)$', line)
@@ -76,7 +76,7 @@ def read(paths):
 			m = re.search(r'turn (\d+) ([^ ]+) stars: technology (\d+), civic (\d+)', line)
 			if m and m.group(2) in PATH_OF:
 				S['stars'][m.group(2)][int(m.group(1))] = int(m.group(3)) + int(m.group(4))
-			m = re.search(r'\[XW\] (\S+) built wonder (\S+) ', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) built wonder (\S+) ', line)
 			if m and civ_of(m.group(1)):
 				w = (year, m.group(1), m.group(2), WONDER_PATH.get(m.group(2)))
 				if w not in S['wonders']:
@@ -257,13 +257,13 @@ def fruit_price(argv):
 	for p in [a for a in argv if a.endswith('.log')]:
 		year, wait, quasi, chosen_by = 0, {}, {}, {}
 		for line in open(p, encoding='utf-8', errors='replace'):
-			m = re.search(r'\[XW\] Year (\d+)', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 			if m:
 				year = int(m.group(1))
-			m = re.search(r'\[XW\] (\S+) chose (\S+) ', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) chose (\S+) ', line)
 			if m and m.group(1) in GOD_CIV:
 				chosen_by[m.group(2)] = GOD_CIV[m.group(1)]
-			m = re.search(r'\[XW\] (\S+) contained the trait', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) contained the trait', line)
 			if m and m.group(1) in chosen_by:
 				quasi[chosen_by[m.group(1)]] = year
 			m = re.search(r'Rule AI (\S+) angel wonder:.*?Contain\.本国还没结这一阶的果实[^ ]* (\d+)', line)
@@ -299,16 +299,16 @@ def read_gates(paths):
 		S.update(angel_years=defaultdict(list), quasi={}, rite=defaultdict(dict), pool={}, godr=defaultdict(dict), chosen={}, contain_fruit={}, fitperf=defaultdict(dict), reason_stuck=defaultdict(dict))
 		year = 0
 		for line in open(p, encoding='utf-8', errors='replace'):
-			m = re.search(r'\[XW\] Year (\d+)', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 			if m:
 				year = int(m.group(1))
-			m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 天使', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) promoted at (\S+) to 天使', line)
 			if m and civ_of(m.group(2)):
 				S['angel_years'][civ_of(m.group(2))].append(year)
-			m = re.search(r'\[XW\] (\S+) chose (\S+) ', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) chose (\S+) ', line)
 			if m:
 				S['chosen'][m.group(2)] = m.group(1)
-			m = re.search(r'\[XW\] (\S+) contained the trait', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) contained the trait', line)
 			if m:
 				god = S['chosen'].get(m.group(1))
 				civ = next((c for c, pth in PATH_OF.items() if GOD_OF[pth] == god), None)
@@ -547,14 +547,14 @@ def wonder_rules(argv):
 		bpath = defaultdict(dict)       # 国 → {格: 人数最多的主教途径}
 		angel_civ = {}
 		for line in open(path, encoding='utf-8', errors='replace'):
-			m = re.search(r'\[XW\] Year (\d+)', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] Year (\d+)', line)
 			if m:
 				year = int(m.group(1))
-			m = re.search(r'\[XW\] (\S+) promoted at (\S+) to 天使', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) promoted at (\S+) to 天使', line)
 			if m and civ_of(m.group(2)):
 				angels.append((year, civ_of(m.group(2))))
 				angel_civ[m.group(1)] = civ_of(m.group(2))
-			m = re.search(r'\[XW\] (\S+) contained the trait and became a quasi-god', line)
+			m = re.search(r'\[XW(?:\.\w+)?\] (\S+) contained the trait and became a quasi-god', line)
 			if m:
 				quasi.append((year, angel_civ.get(m.group(1))))
 			m = re.search(r'year (\d+) (\S+) fruit Angel', line)

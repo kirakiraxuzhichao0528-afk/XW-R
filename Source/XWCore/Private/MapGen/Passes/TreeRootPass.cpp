@@ -7,6 +7,7 @@
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/TileTypes.h"
+#include "Core/XWLog.h"
 
 void FTreeRootPass::Execute(FMapGenContext& Context)
 {
@@ -70,5 +71,5 @@ void FTreeRootPass::Execute(FMapGenContext& Context)
 	}
 
 	Context.TreeCenterTile = Center;
-	UE_LOG(LogTemp, Log, TEXT("[MapGen] Tree root: center %d, %d tiles, tier %d (map top %d)"), Center, Root.Num(), RootTier, TopTier);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.MapGen] Tree root: center %d, %d tiles, tier %d (map top %d)"), Center, Root.Num(), RootTier, TopTier);
 }

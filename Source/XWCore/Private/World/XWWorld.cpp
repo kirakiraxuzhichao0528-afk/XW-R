@@ -70,6 +70,7 @@
 #include "Core/XWText.h"
 #include "World/YogAbilities.h"
 #include "World/HomeTerrain.h"
+#include "Core/XWLog.h"
 
 FXWWorld::FXWWorld()
 {
@@ -171,8 +172,8 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	const FWorldGenValidation GenCheck = GenResult.Validate();
 	if (!GenCheck.bOk)
 	{
-		UE_LOG(LogTemp, Error,
-			TEXT("[XW] World generation validation failed: %s"), *GenCheck.Reason);
+		UE_LOG(LogXWCore, Error,
+			TEXT("[XW.World] World generation validation failed: %s"), *GenCheck.Reason);
 		return;
 	}
 
@@ -284,8 +285,8 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	const FWorldGenValidation GenCheck = GenResult.ValidateForNewGame(MovementParams);
 	if (!GenCheck.bOk)
 	{
-		UE_LOG(LogTemp, Error,
-			TEXT("[XW] World generation validation failed: %s"), *GenCheck.Reason);
+		UE_LOG(LogXWCore, Error,
+			TEXT("[XW.World] World generation validation failed: %s"), *GenCheck.Reason);
 		return;
 	}
 
@@ -348,15 +349,15 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 		BirthPool.Add(MoveTemp(Character));
 	}
 
-	UE_LOG(LogTemp, Display,
-		TEXT("[XW] Birth pool filled with %d people | authored Adam: %s"),
+	UE_LOG(LogXWCore, Display,
+		TEXT("[XW.World] Birth pool filled with %d people | authored Adam: %s"),
 		BirthPool.Num(),
 		AuthoredAdam.IsSet() ? TEXT("yes") : TEXT("no (rolled at start)"));
 
 	if (ExtraAdams > 0)
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] The list has %d extra \"%s\"; dropped, only the first is used."),
+		UE_LOG(LogXWCore, Warning,
+			TEXT("[XW.World] The list has %d extra \"%s\"; dropped, only the first is used."),
 			ExtraAdams, *XWText::Str(AdamNameKey));
 	}
 }
@@ -374,14 +375,14 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 
 			if (BirthPool.Num() > 0)
 			{
-				UE_LOG(LogTemp, Display,
-					TEXT("[XW] All %d people of the birth pool are born; random generation from now on."),
+				UE_LOG(LogXWCore, Display,
+					TEXT("[XW.World] All %d people of the birth pool are born; random generation from now on."),
 					BirthPool.Num());
 			}
 			else
 			{
-				UE_LOG(LogTemp, Warning,
-					TEXT("[XW] The birth pool is empty (no list loaded); everyone Adam places is rolled at random."));
+				UE_LOG(LogXWCore, Warning,
+					TEXT("[XW.World] The birth pool is empty (no list loaded); everyone Adam places is rolled at random."));
 			}
 		}
 		return false;
@@ -415,8 +416,8 @@ void FXWWorld::SpawnAdam()
 		{
 			// ⚠️ 用 Error：⭐ 一张没有深海的地图是生成器出了问题，
 			//    而"亚当没落地"的症状是**一局里永远不会有人类**。
-			UE_LOG(LogTemp, Error,
-				TEXT("[XW] World start: no tree root tile; Adam has no prison and was not born."));
+			UE_LOG(LogXWCore, Error,
+				TEXT("[XW.World] World start: no tree root tile; Adam has no prison and was not born."));
 		}
 		else
 		{
@@ -447,8 +448,8 @@ void FXWWorld::SpawnAdam()
 				//    会按池子实付回写，守恒不破。
 				AdamPerson.ReasonCapacity = Authored.ReasonCapacity;
 
-				UE_LOG(LogTemp, Display,
-					TEXT("[XW] Adam uses the authored entry: reason capacity %.0f | growth %.2f/%.2f/%.2f/%.2f"),
+				UE_LOG(LogXWCore, Display,
+					TEXT("[XW.World] Adam uses the authored entry: reason capacity %.0f | growth %.2f/%.2f/%.2f/%.2f"),
 					AdamPerson.ReasonCapacity,
 					AdamPerson.Attributes.Growth[0], AdamPerson.Attributes.Growth[1],
 					AdamPerson.Attributes.Growth[2], AdamPerson.Attributes.Growth[3]);
@@ -492,8 +493,8 @@ void FXWWorld::SpawnAdam()
 				}
 
 				// 把坐标打出来：验证「他到底在不在」靠这一行
-				UE_LOG(LogTemp, Display,
-					TEXT("[XW] Adam born in the prison at the tree root: tile %d (%d, %d), movement 0."),
+				UE_LOG(LogXWCore, Display,
+					TEXT("[XW.World] Adam born in the prison at the tree root: tile %d (%d, %d), movement 0."),
 					Site, Site % GetGrid().GetWidth(), Site / GetGrid().GetWidth());
 			}
 		}
@@ -728,8 +729,8 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 	//    落在理智线 `Reason.SanityLine` 以下，⭐ 而他开局就该是清醒的。
 	SyncPlayerGodReason();
 
-	UE_LOG(LogTemp, Log,
-		TEXT("[XW] Pantheon ready: %d gods, %d in play (+Yog), %d outside."),
+	UE_LOG(LogXWCore, Log,
+		TEXT("[XW.World] Pantheon ready: %d gods, %d in play (+Yog), %d outside."),
 		Gods.Num(), OnField, All.Num() - OnField);
 }
 
@@ -1541,7 +1542,7 @@ void FXWWorld::AdvanceTurn()
 	// 上回合停下的规则兜底还没补跑就推进：先补上（谁都不跳过），免得这回合少了规则那一步（g2 兜底，正常流程不会走到）
 	if (bRuleAIPending)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XW] Turn %d advanced before the held rules ran; running them first"), TurnManager.GetCurrentTurn());
+		UE_LOG(LogXWCore, Warning, TEXT("[XW.World] Turn %d advanced before the held rules ran; running them first"), TurnManager.GetCurrentTurn());
 		RunHeldRules(FRuleSkip());
 	}
 
@@ -1917,8 +1918,8 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			if (!CivData || !XWProgress::IsUnlocked(EUnlockType::Other,
 				TEXT("FoundMoreCities"), CivData->Progress, GetTrees()))
 			{
-				UE_LOG(LogTemp, Log,
-					TEXT("[XW] %s has not researched Code of Laws; cannot found more cities (has %d)."),
+				UE_LOG(LogXWCore, Log,
+					TEXT("[XW.World] %s has not researched Code of Laws; cannot found more cities (has %d)."),
 					CivData ? *CivData->Name : TEXT("?"), Existing.Num());
 				return FCityHandle();
 			}
@@ -2182,13 +2183,13 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				if (bAdamFromPool) { Appearances.Add(Newborn, AdamAppearance); }
 				XW_TICK(XWAdam::OnBornForCity(*this, Newborn, CityHandle));
 				const FPerson* Joined = Entities.FindPerson(Newborn);
-				UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s into %s"), Joined ? *Joined->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
+				UE_LOG(LogXWCore, Log, TEXT("[XW.World] Adam bore %s into %s"), Joined ? *Joined->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 			}
 			else   // 孩子落地（2c）：记父母、继承信仰度、混外观
 			{
 				XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
 				const FPerson* Kid = Entities.FindPerson(Newborn);
-				UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
+				UE_LOG(LogXWCore, Log, TEXT("[XW.World] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 			}
 			XWAdam::NoteCivPeople(*this, CityHandle);   // 这一国活人到了 N，亚当不再给它生（2.0 落地 B10，用户 11-11 定丙）
 			XWEvents::Signal(*this, TEXT("Born"), Newborn);   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
@@ -2207,7 +2208,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			{
 				Hungry->bStarving = false;
 				const FPerson* Dying = Entities.FindPerson(Victim);
-				UE_LOG(LogTemp, Log, TEXT("[XW] %s ran out of food; %s starved"), *Hungry->Name, Dying ? *Dying->Name : TEXT("?"));
+				UE_LOG(LogXWCore, Log, TEXT("[XW.World] %s ran out of food; %s starved"), *Hungry->Name, Dying ? *Dying->Name : TEXT("?"));
 				KillPerson(Victim);
 			}
 		}
@@ -2729,8 +2730,8 @@ void FXWWorld::TickTreasuries()
 			if (!Civ->bInGoldDebt)
 			{
 				Civ->bInGoldDebt = true;
-				UE_LOG(LogTemp, Log,
-					TEXT("[XW] Civilization %s is in debt (treasury %.1f gold); forced demolition is off, so buildings stay, but the debt cannot be repaid yet."),
+				UE_LOG(LogXWCore, Log,
+					TEXT("[XW.World] Civilization %s is in debt (treasury %.1f gold); forced demolition is off, so buildings stay, but the debt cannot be repaid yet."),
 					*Civ->Name, XWHoldings::Get(*this, FHolder::Treasury(CivHandle), EYieldType::Gold));
 			}
 		}

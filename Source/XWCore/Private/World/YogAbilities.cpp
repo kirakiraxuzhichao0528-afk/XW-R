@@ -27,6 +27,7 @@
 #include "World/XWWorld.h"
 #include "World/Network.h"
 #include "Entity/PersonTypes.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetYogAbilityId(EYogAbility Ability)
 {
@@ -430,7 +431,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	StartCooldown(World, *D);
 	Harm(World, *D);
 	XWGodKingdom::SyncOne(World, C.Issuer);   // 神国：花了国库，神性跟着少（用户 11-11）
-	UE_LOG(LogTemp, Log, TEXT("[XW] Yog ability %s used (turn %d)"), GetYogAbilityId(A), World.GetCurrentTurn());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.YogAbilities] Yog ability %s used (turn %d)"), GetYogAbilityId(A), World.GetCurrentTurn());
 	return R;
 }
 
@@ -543,7 +544,7 @@ bool TickUnseal(FXWWorld& World)
 		Entry.SubjectName = P ? P->Name : FString();
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the protagonist's seal broke (god skill %s)"), World.GetCurrentTurn(), *GodSkill.ToString());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.YogAbilities] Turn %d: the protagonist's seal broke (god skill %s)"), World.GetCurrentTurn(), *GodSkill.ToString());
 	return true;
 }
 

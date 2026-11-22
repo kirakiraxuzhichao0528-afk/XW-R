@@ -45,6 +45,7 @@
 #include "World/CourtDay.h"
 #include "World/XWWorld.h"
 #include "HAL/IConsoleManager.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3Commands
 {
@@ -61,7 +62,7 @@ namespace XWC3Commands
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW.UI] no game viewport"));
+			UE_LOG(LogXW, Warning, TEXT("[XW.UI] no game viewport"));
 			return true;
 		}
 		if (Name.Equals(TEXT("Board"), ESearchCase::IgnoreCase))
@@ -98,7 +99,7 @@ namespace XWC3Commands
 			const FXWWorld* W = XWC3Court::World();
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 			if (S && S->Id == FName(TEXT("Seg.Oracle"))) { FXWCommand C; C.Verb = ECommandVerb::CourtNext; XWC3Court::Issue(C); }
-			else if (!S || S->Id != FName(TEXT("Seg.Memorials"))) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] memorials already passed this court; open another with XW.Court open")); }
+			else if (!S || S->Id != FName(TEXT("Seg.Memorials"))) { UE_LOG(LogXW, Display, TEXT("[XW.UI] memorials already passed this court; open another with XW.Court open")); }
 			return true;
 		}
 		// C3 第 4 步：批阅文书（开临世、走完固定段、去批阅文书）；截图用：停在一枚印上、拿起一枚印、展开其他处理
@@ -157,7 +158,7 @@ namespace XWC3Commands
 			}
 			FXWCommand G; G.Verb = ECommandVerb::CourtGoTo; G.Id = TEXT("Seg.SecretOrder");
 			const FCommandResult R = XWC3Court::Issue(G);
-			if (!R.bOk) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] secret order segment: %s %s"), *R.Code, *R.Text); }
+			if (!R.bOk) { UE_LOG(LogXW, Display, TEXT("[XW.UI] secret order segment: %s %s"), *R.Code, *R.Text); }
 			SXWCourtShell::ShowSegmentForDev();
 			return true;
 		}
@@ -207,7 +208,7 @@ namespace XWC3Commands
 	void BoardCmd(const TArray<FString>& Args)
 	{
 		ShowScreen(Args.Num() > 0 && Args[0].Equals(TEXT("Court"), ESearchCase::IgnoreCase) ? TEXT("BoardCourt") : TEXT("Board"));
-		UE_LOG(LogTemp, Display, TEXT("[XW.UI] style board opened (Esc closes the top layer; XW.UI.Show Close removes the C3 layer)"));
+		UE_LOG(LogXW, Display, TEXT("[XW.UI] style board opened (Esc closes the top layer; XW.UI.Show Close removes the C3 layer)"));
 	}
 
 	void ShowCmd(const TArray<FString>& Args)
@@ -217,7 +218,7 @@ namespace XWC3Commands
 		if (Args.Num() > 1 && Args[0].Equals(TEXT("Notice"), ESearchCase::IgnoreCase)) { XWC3Notice::ShowDev(Args[1]); return; }   // XW.UI.Show Notice <布告 Id>（走控制器的布告队列）
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Story"), ESearchCase::IgnoreCase))   // XW.UI.Show Story <剧情 Id>：走控制器的预览（同 XW.Story.Play），不进记录
 		{
-			if (Args.Num() < 2) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show Story <story Id>")); return; }
+			if (Args.Num() < 2) { UE_LOG(LogXW, Display, TEXT("[XW.UI] usage: XW.UI.Show Story <story Id>")); return; }
 			XWC3Notice::ShowStoryDev(Args[1]);
 			return;
 		}
@@ -293,7 +294,7 @@ namespace XWC3Commands
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("NewGame"), ESearchCase::IgnoreCase)) { XWC3NewGame::Reopen(Args.Num() > 1 && Args[1].Equals(TEXT("Look"), ESearchCase::IgnoreCase) ? 1 : 0); return; }   // C3 第 24 步
 		if (Args.Num() > 0 && Args[0].Equals(TEXT("Capital"), ESearchCase::IgnoreCase))   // C3 第 24 步：XW.UI.Show Capital [1 ~ 5]
 		{
-			if (!XWC3Capital::IsActive()) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] capital: not picking")); return; }
+			if (!XWC3Capital::IsActive()) { UE_LOG(LogXW, Display, TEXT("[XW.UI] capital: not picking")); return; }
 			XWC3Capital::ShowSite(FMath::Max(0, (Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 1) - 1));
 			return;
 		}
@@ -316,7 +317,7 @@ namespace XWC3Commands
 		}
 		if (Args.Num() == 0 || !ShowScreen(Args[0]))
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | Lens <name> | LensLegend | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
+			UE_LOG(LogXW, Display, TEXT("[XW.UI] usage: XW.UI.Show <Board | BoardCourt | BoardMenu | Court | Oracle | OracleCard | OracleHover | Memorials | Petition <thread> | Docs [thread] | DocsHover.<Act> | DocsPick.<Act> | DocsOthers | DocsYear | Council | Summons | SmallCouncil | Talk | TalkMenu.<n> | TalkPick.<n> | TalkStep.<n> | CouncilOpen | Hud [Compact|Report|Full] | HudClose | Events [turn] | MapMenu <tile> | Lens <name> | LensLegend | AllGates [a] [b] | EventCard <kind> | YearReport [turn] | YearPage.<n> | OracleReveal | OracleRevealFlip | Diplomacy [Nations|Wars] [civ] | DiplomacyTip | Chronicle [filter] [turn] | EraBanner [era] | Notice <id> | Story <id> | GodWar [god] | GodWarSend | Battle [n] | BattleResult [n] | Edict | EdictBrief <Id> | EdictStep.<n> | EdictGate.<Gate> | EdictPick.<Id> | SecretOrder | CourtEntry | CourtEnd | CourtBanner | Regime [Institutions|Policies|Factions] [inst] | Errands [id] | MainMenu | Pause | Settings [tab] | Save | Load | Credits | NewGame [Map|Look] | Capital [n] | Ending [cause] [History] | City [index] [page] | CityBlock <block> | Market [Goods|Auction] [lot] | Explore [id|Leaf <tile>|Root] | Tile <tile> [Omni] | TileClose | Guide | Close>"));
 		}
 	}
 
@@ -325,10 +326,10 @@ namespace XWC3Commands
 	/** XW.UI.Lang <zh-Hans | ja>（C3 第 22 步）：文字表与字体的语言一起切（编辑器里也切当前文化，子字体才跟着换）；开着的新界面关了再开才换字 */
 	void LangCmd(const TArray<FString>& Args)
 	{
-		if (Args.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] usage: XW.UI.Lang <zh-Hans | ja> (now %s)"), *XWText::GetLanguage()); return; }
+		if (Args.Num() == 0) { UE_LOG(LogXW, Display, TEXT("[XW.UI] usage: XW.UI.Lang <zh-Hans | ja> (now %s)"), *XWText::GetLanguage()); return; }
 		XWText::SetLanguage(Args[0]);
 		FInternationalization::Get().SetCurrentLanguage(Args[0]);
-		UE_LOG(LogTemp, Display, TEXT("[XW.UI] language %s (reopen the C3 screens to see the new font)"), *Args[0]);
+		UE_LOG(LogXW, Display, TEXT("[XW.UI] language %s (reopen the C3 screens to see the new font)"), *Args[0]);
 	}
 	FAutoConsoleCommand GXWUILang(TEXT("XW.UI.Lang"), TEXT("C3 step 22: switch the UI text table and the font culture together. Usage: XW.UI.Lang <zh-Hans | ja>"), FConsoleCommandWithArgsDelegate::CreateStatic(&LangCmd));
 

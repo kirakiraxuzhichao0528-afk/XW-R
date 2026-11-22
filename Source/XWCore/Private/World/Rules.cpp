@@ -95,6 +95,7 @@
 #include "World/Revenue.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWRules
 {
@@ -1750,7 +1751,7 @@ namespace
 		const EPersonJobKind Kind = Job->Kind;
 		World.Errands.Walks.Remove(Handle);
 		++Stats.JobEnds.FindOrAdd(FString::Printf(TEXT("Delegated %s: %s"), GetPersonJobKindId(Kind), *WhyEnd.Code));
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s delegated job %s stopped: %s"), *P.Name, GetPersonJobKindId(Kind), *WhyEnd.Code);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Rules] %s delegated job %s stopped: %s"), *P.Name, GetPersonJobKindId(Kind), *WhyEnd.Code);
 	}
 
 	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
@@ -6015,7 +6016,7 @@ namespace
 				Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });
 			}
 			Near.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key != B.Key ? A.Key > B.Key : A.Value.Index < B.Value.Index; });
-			if (Near.IsEmpty()) { UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s needs %.1f more garrison strength (%d leaning), nobody next to it"), *City->Name, Need, G.Leaning); }
+			if (Near.IsEmpty()) { UE_LOG(LogXWCore, Log, TEXT("[XW.Rules] Garrison: %s needs %.1f more garrison strength (%d leaning), nobody next to it"), *City->Name, Need, G.Leaning); }
 			for (const TPair<float, FPersonHandle>& N : Near)
 			{
 				if (Need <= 0.0f) { break; }
@@ -6030,7 +6031,7 @@ namespace
 					Job.SinceTurn = World.GetCurrentTurn();
 					World.Errands.Walks.Add(N.Value, Job);
 					Need -= N.Key;
-					UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s heads for %s (%d leaning)"), *P->Name, *City->Name, G.Leaning);
+					UE_LOG(LogXWCore, Log, TEXT("[XW.Rules] Garrison: %s heads for %s (%d leaning)"), *P->Name, *City->Name, G.Leaning);
 					continue;
 				}
 				FXWCommand C;
@@ -6041,7 +6042,7 @@ namespace
 				{
 					World.Errands.Walks.Remove(N.Value);
 					Need -= N.Key;
-					UE_LOG(LogTemp, Log, TEXT("[XW] Garrison: %s enters %s (%d leaning)"), *World.GetEntities().FindPerson(N.Value)->Name, *City->Name, G.Leaning);
+					UE_LOG(LogXWCore, Log, TEXT("[XW.Rules] Garrison: %s enters %s (%d leaning)"), *World.GetEntities().FindPerson(N.Value)->Name, *City->Name, G.Leaning);
 				}
 			}
 		}

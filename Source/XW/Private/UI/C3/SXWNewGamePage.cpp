@@ -25,6 +25,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3NewGameImpl
 {
@@ -382,7 +383,7 @@ namespace XWC3NewGame
 	void Reopen(int32 Page)
 	{
 		if (TSharedPtr<FXWC3Wizard> W = LastWizard().Pin()) { Open(W, Page); return; }
-		UE_LOG(LogTemp, Display, TEXT("[XW.UI] new game: not in setup"));
+		UE_LOG(LogXW, Display, TEXT("[XW.UI] new game: not in setup"));
 	}
 }
 

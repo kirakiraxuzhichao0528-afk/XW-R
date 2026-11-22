@@ -12,6 +12,7 @@
 #include "World/SkillResearch.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWSkillSlots
 {
@@ -126,7 +127,7 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 		Person->SkillSlots[Slot] = NAME_None;
 		++Removed;
 		const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s slot %d skill %s removed: %s"),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.SkillSlots] %s slot %d skill %s removed: %s"),
 			*Person->Name, Slot + 1, Def ? *Def->Name : *Skill.ToString(), GetResultId(Result));
 	}
 	return Removed;

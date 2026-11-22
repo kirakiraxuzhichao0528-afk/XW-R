@@ -26,6 +26,7 @@
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWShellPages.h"
 #include "UI/C3/XWC3Shell.h"
+#include "Game/XWGameLog.h"
 
 // ============================================================================
 // AXWFrontGameMode
@@ -99,7 +100,7 @@ void AXWFrontPlayerController::BeginPlay()
 		if (UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr)
 		{
 			const FText Notice = Session->ConsumeFrontEndNotice();
-			if (!Notice.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); XWC3Shell::ShowNotice(XWText::Get(TEXT("UI.Shell.LoadFailed")), Notice); }   // 第 97 问乙 d
+			if (!Notice.IsEmpty()) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); XWC3Shell::ShowNotice(XWText::Get(TEXT("UI.Shell.LoadFailed")), Notice); }   // 第 97 问乙 d
 			const TArray<FString> DataErrors = Session->ConsumeFrontEndDataErrors();
 			if (DataErrors.Num() > 0) { XWC3Shell::ShowDataErrors(DataErrors); }
 		}
@@ -299,12 +300,12 @@ static FAutoConsoleCommandWithWorldAndArgs GXWFrontLoad(TEXT("XW.Front.Load"), T
 	FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
 	{
 		AXWFrontPlayerController* PC = World ? Cast<AXWFrontPlayerController>(World->GetFirstPlayerController()) : nullptr;
-		if (!PC) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.Load: not on the front menu")); return; }
+		if (!PC) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] XW.Front.Load: not on the front menu")); return; }
 		FString Path;
 		if (Args.Num() > 0) { Path = XWSaveFile::GetSlotPath(Args[0]); }
 		else { FXWSaveSummary S; if (XWSaveFile::FindLatestLoadable(S)) { Path = S.Path; } }
-		if (Path.IsEmpty()) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.Load: no loadable save")); return; }
-		UE_LOG(LogTemp, Display, TEXT("[XW.Front] XW.Front.Load %s"), *Path);
+		if (Path.IsEmpty()) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] XW.Front.Load: no loadable save")); return; }
+		UE_LOG(LogXW, Display, TEXT("[XW.Front] XW.Front.Load %s"), *Path);
 		PC->LoadGame(Path);
 	}));
 
@@ -313,6 +314,6 @@ static FAutoConsoleCommandWithWorld GXWFrontNew(TEXT("XW.Front.New"), TEXT("Fron
 	FConsoleCommandWithWorldDelegate::CreateLambda([](UWorld* World)
 	{
 		AXWFrontPlayerController* PC = World ? Cast<AXWFrontPlayerController>(World->GetFirstPlayerController()) : nullptr;
-		if (!PC) { UE_LOG(LogTemp, Warning, TEXT("[XW.Front] XW.Front.New: not on the front menu")); return; }
+		if (!PC) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] XW.Front.New: not on the front menu")); return; }
 		PC->StartNewGame();
 	}));

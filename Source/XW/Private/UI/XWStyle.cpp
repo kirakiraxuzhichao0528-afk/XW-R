@@ -12,6 +12,7 @@
 #include "Misc/Paths.h"
 
 #include "World/YieldTypes.h"
+#include "Game/XWGameLog.h"
 
 static_assert((int32)EYieldType::Num == FXWStyle::YieldIconCount,
 	"yield icon count must match EYieldType; a new yield needs a new icon.");
@@ -167,8 +168,8 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		}
 		else
 		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XWStyle] LXGW WenKai font asset not found (%s / %s). Run Scripts/import_xw_ui_fonts.py first; falling back to the engine default font."),
+			UE_LOG(LogXW, Warning,
+				TEXT("[XW.Style] LXGW WenKai font asset not found (%s / %s). Run Scripts/import_xw_ui_fonts.py first; falling back to the engine default font."),
 				RegularFacePath, MediumFacePath);
 		}
 	}
@@ -213,8 +214,8 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 
 		if (MissingCount > 0)
 		{
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XWStyle] %d yield icon PNGs not found (%s); those yields will not show on the map."),
+			UE_LOG(LogXW, Warning,
+				TEXT("[XW.Style] %d yield icon PNGs not found (%s); those yields will not show on the map."),
 				MissingCount, *Base);
 		}
 	}

@@ -42,6 +42,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/Wonders.h"
 #include "World/YieldTypes.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -195,14 +196,14 @@ namespace
 					if (Def && Def->Category == XWItems::GetAppeasementCategory() && XWSequence::FitsPathway(C->Pathway, It->DefId)) { ++Fit[FMath::Clamp((int32)It->Tier, 0, 7)]; }
 				}
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | priests %d, seeking gaze %d, gazed by own god %d | %s"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | priests %d, seeking gaze %d, gazed by own god %d | %s"),
 				Turn, *C->Name, Asked, CapOk, DivOk, ReasonOk, Ready, Fit[0], Fit[1], Fit[2], Priests, Seeking, GazedOwn, *BlockText);
 			if (NoFaith.N > 0)
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s no main god: %d | faith in own god avg %.1f, >= 25 %d | highest faith: own god %d, other civ's god %d, outer god %d, none %d | holy site specialists %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s no main god: %d | faith in own god avg %.1f, >= 25 %d | highest faith: own god %d, other civ's god %d, outer god %d, none %d | holy site specialists %d"),
 					Turn, *C->Name, NoFaith.N, NoFaith.OwnSum / NoFaith.N, NoFaith.Own25, NoFaith.Best[0], NoFaith.Best[1], NoFaith.Best[2], NoFaith.Best[3], NoFaith.HolySite);
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s: cities %d | people %d (citizens %d) | food yield %.0f, stockpile %.0f | districts %d | %s | treasury gold %.0f | ranks: %s"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s: cities %d | people %d (citizens %d) | food yield %.0f, stockpile %.0f | districts %d | %s | treasury gold %.0f | ranks: %s"),
 				Turn, *C->Name, Cities.Num(), People, Pop, Food, Stock, Districts, *Yields, Gold, RankText.IsEmpty() ? TEXT("none") : *RankText);
 		}
 		int32 Alive = 0, Stateless = 0, Monsters = 0;
@@ -221,7 +222,7 @@ namespace
 			const FItemDef* Def = XWItems::FindDef(It.DefId);
 			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Tiers[FMath::Clamp((int32)It.Tier, 0, 7)]; }
 		});
-		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
 		// 交易（第一版落地 L9c T6 诊断）：供需系数（条数、最低、最高、平均）、图纸抄本（库里 / 身上）、图纸（全部 / 抄本得来的 / 解开的）、挂着的拍品与出价、开过几场
 		{
 			float FMin = 1.0f, FMax = 1.0f, FSum = 0.0f;
@@ -287,17 +288,17 @@ namespace
 				{   // 按人的晋升信心（L9c 晋升信心）：每人每一阶第一次判定有没有信心；有信心卡着的，结束的按原因、卡了几年，还卡着的几人、几年
 					const XWRules::FConfidenceDiag D = XWRules::GetConfidenceDiag(World);
 					const int32 Ended = D.Promoted + D.GaveUp + D.Died;
-					UE_LOG(LogTemp, Display, TEXT("[XW.Confidence] turn %d judged confident %d unsure %d | ended %d promoted %d gave up %d died %d years %.1f | still holding %d years %.1f | by rank (mortal believer priest higher) confident %d %d %d %d unsure %d %d %d %d"),
+					UE_LOG(LogXWCore, Display, TEXT("[XW.Confidence] turn %d judged confident %d unsure %d | ended %d promoted %d gave up %d died %d years %.1f | still holding %d years %.1f | by rank (mortal believer priest higher) confident %d %d %d %d unsure %d %d %d %d"),
 						Turn, D.Confident, D.Unsure, Ended, D.Promoted, D.GaveUp, D.Died, D.EndedYears, D.Open, D.OpenYears,
 						D.ConfidentByRank[0], D.ConfidentByRank[1], D.ConfidentByRank[2], D.ConfidentByRank[3], D.UnsureByRank[0], D.UnsureByRank[1], D.UnsureByRank[2], D.UnsureByRank[3]);
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Gear] turn %d people %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
 					Turn, People, Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
 			}
 			// 每年年头交回安抚物（L9c 晋升信心）：开局到现在，留在身上的（马上能升 / 有信心）、没信心挂出去的、用不上挂出去的，各几件
 			const TMap<FName, XWDiag::FCount>* Returned = XWDiag::GetCounts().Find(TEXT("AppeasementReturn"));
 			auto ReturnCount = [Returned](const TCHAR* Id) { const XWDiag::FCount* C = Returned ? Returned->Find(FName(Id)) : nullptr; return C ? C->Total : 0; };
-			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d | purses >= 40 %d >= 80 %d"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d | purses >= 40 %d >= 80 %d"),
 				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
 				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux,
 				ReturnCount(TEXT("KeptReady")), ReturnCount(TEXT("KeptConfident")), ReturnCount(TEXT("ConsignedUnsure")), ReturnCount(TEXT("Consigned")), Purse40, Purse80);
@@ -324,7 +325,7 @@ namespace
 				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 				if (!C) { continue; }
 				const FListed L = ByCiv.FindRef(Civ);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Market] turn %d %s consigned appeasements (common fine higher): capital %d %d %d | other cities %d %d %d | gear %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Market] turn %d %s consigned appeasements (common fine higher): capital %d %d %d | other cities %d %d %d | gear %d"),
 					Turn, *C->Name, L.N[0][0], L.N[0][1], L.N[0][2], L.N[1][0], L.N[1][1], L.N[1][2], L.Gear);
 			}
 		}
@@ -391,11 +392,11 @@ namespace
 						}
 					}
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s appeasements where (common fine higher): capital %d %d %d | other cities %d %d %d | carried %d %d %d | believers %d served 0/1-4/5-9/10+: %d %d %d %d | holy-site specialists: believers %d, others %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s appeasements where (common fine higher): capital %d %d %d | other cities %d %d %d | carried %d %d %d | believers %d served 0/1-4/5-9/10+: %d %d %d %d | holy-site specialists: believers %d, others %d"),
 					Turn, *C->Name, W.N[0][0], W.N[0][1], W.N[0][2], W.N[1][0], W.N[1][1], W.N[1][2], W.N[2][0], W.N[2][1], W.N[2][2],
 					Believers, Served[0], Served[1], Served[2], Served[3], SlotBelievers, SlotOthers);
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements elsewhere: stateless people %d, monsters %d, ground or unclaimed %d"), Turn, StatelessHeld, MonsterHeld, Ground);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d appeasements elsewhere: stateless people %d, monsters %d, ground or unclaimed %d"), Turn, StatelessHeld, MonsterHeld, Ground);
 		}
 		// 装备（L9c 信徒过半）：各国穿着的、城库里的、带着的件数；信徒及以上几人、其中穿着至少一件的几人
 		{
@@ -464,11 +465,11 @@ namespace
 						if (Imp && Imp->Improves(Res->Name) && XWResources::IsVisibleTo(*Res, &C->Progress)) { ++StrategicWorked; }
 					}
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d | strategic stock %.0f, tiles %d, worked %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d | strategic stock %.0f, tiles %d, worked %d"),
 					Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing, CraftOpen, CraftBusy, CraftLocked, CraftNoPlace, LuxKinds, Strategic, StrategicTiles, StrategicWorked);
 				// 星位图（L9c 增强挂星）：两条树干各点亮几颗（秘仪 B6-15 并掉）、挂在星上的增强拿到没有（只问效果，不认星名），模型 --boost 拿来校点亮的回合
 				const FProgressTreeSet& Trees = World.GetTrees();
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s stars: technology %d, civic %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s stars: technology %d, civic %d"),
 					Turn, *C->Name, C->Progress.CountResearched(EProgressTree::Technology, Trees), C->Progress.CountResearched(EProgressTree::Civic, Trees));   // 招叶、落叶的增强 2.0 落地 B6-12 起挂在楼上
 			}
 		}
@@ -495,7 +496,7 @@ namespace
 			{
 				Text += FString::Printf(TEXT("%s%s in=%.1f out=%.1f"), Text.IsEmpty() ? TEXT("") : TEXT(" | "), *V.Key, V.Value.Key, V.Value.Value);
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Ledger] turn %d %s"), Turn, *Text);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Ledger] turn %d %s"), Turn, *Text);
 		}
 		// 关系网络盘点（第一版落地 L9c-3a 诊断）：每种数值关系 条数 / 平均 / ≥ 40 / ≥ 60 / 和上一次快照比平均涨落；身份（标签）只数条数
 		{
@@ -529,8 +530,8 @@ namespace
 				LastAvg.Add(V.Key, Avg);
 			}
 			for (const TPair<FName, int32>& L : Labels) { LabelText += FString::Printf(TEXT("%s%s %d"), LabelText.IsEmpty() ? TEXT("") : TEXT(", "), *L.Key.ToString(), L.Value); }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Net] turn %d values: %s"), Turn, *ValueText);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Net] turn %d labels: %s"), Turn, *LabelText);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Net] turn %d values: %s"), Turn, *ValueText);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Net] turn %d labels: %s"), Turn, *LabelText);
 		}
 		// 个人目标的分布（L8c4）：有国籍的成年人各定了哪种
 		TMap<FName, int32> Goals;
@@ -542,7 +543,7 @@ namespace
 		Goals.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
 		FString GoalText;
 		for (const TPair<FName, int32>& G : Goals) { GoalText += FString::Printf(TEXT("%s%s %d"), GoalText.IsEmpty() ? TEXT("") : TEXT(", "), G.Key.IsNone() ? TEXT("none") : *G.Key.ToString(), G.Value); }
-		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d personal goals: %s"), Turn, *GoalText);
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d personal goals: %s"), Turn, *GoalText);
 		// 外交态度与关系值（L8c5）：别国的王对认识的国各定了哪种，关系值（我对他）最低、平均、最高
 		{
 			static const TCHAR* const Names[] = { TEXT("Neutral"), TEXT("Friendly"), TEXT("Guarded"), TEXT("Hostile"), TEXT("Afraid") };
@@ -566,7 +567,7 @@ namespace
 			}
 			FString Text;
 			for (int32 I = 0; I < (int32)EAIApproach::Num; ++I) { Text += FString::Printf(TEXT("%s%s %d"), I ? TEXT(", ") : TEXT(""), Names[I], Count[I]); }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d approaches: %s | opinion min %.0f avg %.0f max %.0f over %d pairs | at war %d"), Turn, *Text, Pairs ? Lo : 0.0f, Pairs ? Sum / Pairs : 0.0f, Pairs ? Hi : 0.0f, Pairs, Wars);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d approaches: %s | opinion min %.0f avg %.0f max %.0f over %d pairs | at war %d"), Turn, *Text, Pairs ? Lo : 0.0f, Pairs ? Sum / Pairs : 0.0f, Pairs ? Hi : 0.0f, Pairs, Wars);
 			// 逐对外交（L9c 相遇与打仗，model_war.py 校准用）：关系值的记账合计与现状各项、两个王之间的仇、实力比、态度、三档关系
 			for (FCivilizationHandle A : AllCivs)
 			{
@@ -584,7 +585,7 @@ namespace
 					const FPersonHandle KA = World.GetRulerOf(A), KB = World.GetRulerOf(B);
 					const float Grudge = KA.IsSet() && KB.IsSet() ? XWBonds::GetGrudge(World, KA, KB) : 0.0f;
 					const float Ratio = XWPacts::GetPower(World, A) / FMath::Max(1.0f, XWPacts::GetPower(World, B));
-					UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d pair %s > %s: opinion %.0f | records %.0f (goodwill %.0f) | border %.0f | god %.0f | routes %.0f | delegation %.0f | war %.0f | friction %.1f | grudge %.0f | power %.2f | %s | %s"),
+					UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d pair %s > %s: opinion %.0f | records %.0f (goodwill %.0f) | border %.0f | god %.0f | routes %.0f | delegation %.0f | war %.0f | friction %.1f | grudge %.0f | power %.2f | %s | %s"),
 						Turn, *CA->Name, *CB->Name, O.Total, Records, O.Goodwill, C(EOpinionSource::BorderTension), C(EOpinionSource::GodFeud), C(EOpinionSource::TradeRoutes),
 						C(EOpinionSource::Delegation), C(EOpinionSource::AtWar), C(EOpinionSource::FaithFriction), Grudge, Ratio, Names[(int32)XWAIDecisions::GetApproach(World, A, B)],
 						GetDiplomaticStateName(XWRelations::GetState(World.GetEntities(), A, B)));
@@ -622,12 +623,12 @@ namespace
 					Fear = Toward(TEXT("Fear"), 40.0f);
 					Trust = Toward(TEXT("Trust"), 40.0f);
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s weariness %.1f (grief %.1f, despair %.1f) | at war %d | toward king: respect>=%.0f %d, fear>=%.0f %d, trust>=40 %d | people %d"),
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d %s weariness %.1f (grief %.1f, despair %.1f) | at war %d | toward king: respect>=%.0f %d, fear>=%.0f %d, trust>=40 %d | people %d"),
 					Turn, *CA->Name, Living ? (Grief + Despair) / Living : 0.0f, Living ? Grief / Living : 0.0f, Living ? Despair / Living : 0.0f, AtWar,
 					60.0f, Respect, 40.0f, Fear, Trust, Living);
 			}
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
 		// 理性的去处：池余额、活人的理性容量（平均、不到信徒门槛 100 的人数）、各神吸收的、道具凝固的
 		{
@@ -651,7 +652,7 @@ namespace
 				if (G.Reason >= 1.0f) { GodText += FString::Printf(TEXT("%s%s %.0f%s"), GodText.IsEmpty() ? TEXT("") : TEXT(", "), *G.Name, G.Reason, G.State == EGodState::Elder ? TEXT(" elder") : TEXT("")); }
 			});
 			const FReasonPool& Pool = World.GetReasonPool();
-			UE_LOG(LogTemp, Display, TEXT("[XW.Reason] turn %d pool %.0f of %.0f | people %.0f (n %d, avg %.0f, under 100: %d) | gods %.0f (%s) | items %.0f"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Reason] turn %d pool %.0f of %.0f | people %.0f (n %d, avg %.0f, under 100: %d) | gods %.0f (%s) | items %.0f"),
 				Turn, Pool.GetAvailable(), Pool.GetTotalReason(), PeopleReason, Counted, Counted ? PeopleReason / Counted : 0.0, Low, GodReason, GodText.IsEmpty() ? TEXT("none") : *GodText, ItemReason);
 		}
 		// 末日（2.0 落地 B9，B10-1 读数）：古神、缠住、降临与落地、场外排队、正在打的神战、准神、屏障、结局
@@ -668,7 +669,7 @@ namespace
 			});
 			int32 Quasi = 0;
 			World.GetEntities().ForEachPerson([&Quasi](FPersonHandle, const FPerson& P) { Quasi += P.Rank == ESequenceRank::QuasiGod ? 1 : 0; });
-			UE_LOG(LogTemp, Display, TEXT("[XW.End] turn %d barrier inner %s outer %s | quasi-gods %d | elders %d bound %d | on earth old %d outer %d | beyond %d (next turn %d, round %d) | fallen %d | god wars %d | ending %s"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.End] turn %d barrier inner %s outer %s | quasi-gods %d | elders %d bound %d | on earth old %d outer %d | beyond %d (next turn %d, round %d) | fallen %d | god wars %d | ending %s"),
 				Turn, World.YogBarrier.bActive ? TEXT("up") : TEXT("lifted"), World.YogBarrier.bOuterOpen ? TEXT("open") : TEXT("closed"), Quasi, Elders, Bound, OldOnEarth, OuterOnEarth,
 				OuterBeyond, World.OuterArrivals.NextTurn, World.OuterArrivals.Round, Fallen, World.GodWars.Active.Num(), World.bGameOver ? *World.EndingCause.ToString() : TEXT("-"));
 		}
@@ -742,7 +743,7 @@ namespace
 				const FString Key = FString::Printf(TEXT("F%d.%d"), H.Index, R);
 				if (Seen.Keys.Contains(Key) || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, Id, Civ.Progress, World.GetTrees())) { continue; }
 				Seen.Keys.Add(Key);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d %s fruit %s"), Year, *Civ.Name, *Id.ToString());
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] year %d %s fruit %s"), Year, *Civ.Name, *Id.ToString());
 			}
 			for (const FProgressNode& N : World.GetTrees().GetAllNodes())   // 整条链通查：果实树枝的星点亮那一年（看哪颗晚）
 			{
@@ -750,7 +751,7 @@ namespace
 				const FString Key = FString::Printf(TEXT("S%d.%s"), H.Index, *N.Id.ToString());
 				if (Seen.Keys.Contains(Key)) { continue; }
 				Seen.Keys.Add(Key);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d %s star %s (fruit %s)"), Year, *Civ.Name, *N.Id.ToString(), *N.Fruit.ToString());
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] year %d %s star %s (fruit %s)"), Year, *Civ.Name, *N.Id.ToString(), *N.Fruit.ToString());
 			}
 		});
 		World.GetGods().ForEachGod([Year](FGodHandle G, const FGod& God)
@@ -758,7 +759,7 @@ namespace
 			const FString Key = FString::Printf(TEXT("E%d"), G.Index);
 			if (God.State != EGodState::Elder || Seen.Keys.Contains(Key)) { return; }
 			Seen.Keys.Add(Key);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Chain] year %d god %s elder (reason %.0f)"), Year, *God.Name, God.Reason);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] year %d god %s elder (reason %.0f)"), Year, *God.Name, God.Reason);
 		});
 	}
 
@@ -789,7 +790,7 @@ namespace
 					if (X->Rank == ESequenceRank::Bishop) { ++BishopsByPath.FindOrAdd(Path); }
 				}
 				auto Join = [](const TMap<FName, int32>& M) { FString Out; for (const TPair<FName, int32>& E : M) { Out += FString::Printf(TEXT("%s %d "), *E.Key.ToString(), E.Value); } return Out; };
-				UE_LOG(LogTemp, Display, TEXT("[XW.Chain] turn %d %s paths | civ %s | bishops by path %s| believers+ by path %s"), Turn, *Civ.Name, *Civ.Pathway.ToString(), *Join(BishopsByPath), *Join(FaithfulByPath));
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] turn %d %s paths | civ %s | bishops by path %s| believers+ by path %s"), Turn, *Civ.Name, *Civ.Pathway.ToString(), *Join(BishopsByPath), *Join(FaithfulByPath));
 			}
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(H, Cities);
@@ -867,7 +868,7 @@ namespace
 				}
 			}
 			auto Six = [](const int32* V) { return FString::Printf(TEXT("%d/%d/%d/%d/%d/%d"), V[0], V[1], V[2], V[3], V[4], V[5]); };
-			UE_LOG(LogTemp, Display, TEXT("[XW.Chain] turn %d %s | fruits %s| bishops %d angels %d quasi %d | wonders %s| chosen %s | capital fitting leaves by tier %s | leaves made %s, eaten promote %s contain %s craft %s other %s, bought own %s foreign %s"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] turn %d %s | fruits %s| bishops %d angels %d quasi %d | wonders %s| chosen %s | capital fitting leaves by tier %s | leaves made %s, eaten promote %s contain %s craft %s other %s, bought own %s foreign %s"),
 				Turn, *Civ.Name, *Fruits, Ranks[(int32)ESequenceRank::Bishop], Ranks[(int32)ESequenceRank::Angel], Ranks[(int32)ESequenceRank::QuasiGod], *Wonders, *Chosen,
 				*Six(Fit), *Six(Made), *Six(Promote), *Six(Contain), *Six(Craft), *Six(Other), *Six(BoughtOwn), *Six(BoughtForeign));
 		});
@@ -913,7 +914,7 @@ namespace
 				const int32 N = C ? C->Total : 0;
 				const bool bBelow = N < Min;
 				CoreBelow += bBelow && bCore ? 1 : 0;
-				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] %s %s.%s: %d (min %d)%s | %s"), bCore ? TEXT("core") : TEXT("item"), *Category.ToString(), *Id, N, Min,
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage] %s %s.%s: %d (min %d)%s | %s"), bCore ? TEXT("core") : TEXT("item"), *Category.ToString(), *Id, N, Min,
 					bBelow ? TEXT(" BELOW") : TEXT(""), C ? *ByCivText(World, *C) : TEXT("-"));
 				continue;
 			}
@@ -924,7 +925,7 @@ namespace
 			for (const FName& I : Ids) { if (const XWDiag::FCount* C = Got ? Got->Find(I) : nullptr) { Total += C->Total; ++Seen; } }
 			Items += Ids.Num();
 			Happened += Seen;
-			UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] %s (%s): %d / %d happened, %d times"), *Category.ToString(), *T.Get(Row, CNote), Seen, Ids.Num(), Total);
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage] %s (%s): %d / %d happened, %d times"), *Category.ToString(), *T.Get(Row, CNote), Seen, Ids.Num(), Total);
 			TArray<TPair<FName, int32>> Hit;
 			TArray<FString> Never;
 			for (const FName& I : Ids)
@@ -939,18 +940,18 @@ namespace
 				const float Share = Total > 0 ? 100.0f * H.Value / Total : 0.0f;
 				const bool bOver = MaxShare > 0.0f && Share > MaxShare;
 				OverShare += bOver ? 1 : 0;
-				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage]   %s %d (%.0f%%)%s | %s"), *H.Key.ToString(), H.Value, Share, bOver ? TEXT(" OVER") : TEXT(""), *ByCivText(World, Got->FindChecked(H.Key)));
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage]   %s %d (%.0f%%)%s | %s"), *H.Key.ToString(), H.Value, Share, bOver ? TEXT(" OVER") : TEXT(""), *ByCivText(World, Got->FindChecked(H.Key)));
 			}
 			for (int32 I = 0; I < Never.Num(); I += 12)
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage]   never: %s"), *FString::Join(TArray<FString>(Never.GetData() + I, FMath::Min(12, Never.Num() - I)), TEXT(", ")));
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage]   never: %s"), *FString::Join(TArray<FString>(Never.GetData() + I, FMath::Min(12, Never.Num() - I)), TEXT(", ")));
 			}
 		}
 		for (int32 I = 0; I < ExcludedList.Num(); I += 8)
 		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] not counted: %s"), *FString::Join(TArray<FString>(ExcludedList.GetData() + I, FMath::Min(8, ExcludedList.Num() - I)), TEXT(", ")));
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage] not counted: %s"), *FString::Join(TArray<FString>(ExcludedList.GetData() + I, FMath::Min(8, ExcludedList.Num() - I)), TEXT(", ")));
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] total: %d / %d items happened | core below min %d | over share %d | not counted (player only / model only / later) %d"), Happened, Items, CoreBelow, OverShare, ExcludedList.Num());
+		UE_LOG(LogXWCore, Display, TEXT("[XW.Coverage] total: %d / %d items happened | core below min %d | over share %d | not counted (player only / model only / later) %d"), Happened, Items, CoreBelow, OverShare, ExcludedList.Num());
 	}
 
 	// --- 分叉量尺 ---------------------------------------------------------------
@@ -989,7 +990,7 @@ namespace
 			}
 			int32 Total = 0;
 			for (const TCHAR* Cat : Categories) { if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat)) { for (const TPair<FName, XWDiag::FCount>& P : *Got) { Total += P.Value.ByCiv.FindRef(Civ.Index); } } }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s: %s | policies %s | %d kinds of things done, %d times"),
+			UE_LOG(LogXWCore, Display, TEXT("[XW.Branch] %s: %s | policies %s | %d kinds of things done, %d times"),
 				*C->Name, *Regimes, Policies.IsEmpty() ? TEXT("none") : *Policies, V.Num(), Total);
 			Vectors.Add(MoveTemp(V));
 			Names.Add(C->Name);
@@ -1003,7 +1004,7 @@ namespace
 				for (const TPair<FString, float>& P : Vectors[A]) { NA += P.Value * P.Value; if (const float* Q = Vectors[B].Find(P.Key)) { Dot += P.Value * *Q; } }
 				for (const TPair<FString, float>& P : Vectors[B]) { NB += P.Value * P.Value; }
 				const double Sim = NA > 0.0 && NB > 0.0 ? Dot / FMath::Sqrt(NA * NB) : 0.0;
-				UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s ~ %s: %.2f%s"), *Names[A], *Names[B], Sim, Sim > 0.8 ? TEXT(" TOO ALIKE") : TEXT(""));
+				UE_LOG(LogXWCore, Display, TEXT("[XW.Branch] %s ~ %s: %.2f%s"), *Names[A], *Names[B], Sim, Sim > 0.8 ? TEXT(" TOO ALIKE") : TEXT(""));
 			}
 		}
 	}
@@ -1043,7 +1044,7 @@ void PrintSummary(const FXWWorld& World)
 		TArray<FName> Keys;
 		Got->GetKeys(Keys);
 		Keys.Sort(FNameLexicalLess());
-		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
+		for (const FName& K : Keys) { UE_LOG(LogXWCore, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
 	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar"), TEXT("OracleGaze") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人
@@ -1053,7 +1054,7 @@ void PrintSummary(const FXWWorld& World)
 		TArray<FName> Keys;
 		Got->GetKeys(Keys);
 		Keys.Sort(FNameLexicalLess());
-		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.Oracle] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
+		for (const FName& K : Keys) { UE_LOG(LogXWCore, Display, TEXT("[XW.Oracle] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript"), TEXT("SendEdict"), TEXT("ExploreInitiative"), TEXT("AIBundleK"), TEXT("SchemeAdvice"), TEXT("Duty"), TEXT("AssignDuty"), TEXT("ExpandSlot") })   // L8c6：差遣外派、探索主动找
 	{
@@ -1062,7 +1063,7 @@ void PrintSummary(const FXWWorld& World)
 		TArray<FName> Keys;
 		Got->GetKeys(Keys);
 		Keys.Sort(FNameLexicalLess());
-		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
+		for (const FName& K : Keys) { UE_LOG(LogXWCore, Display, TEXT("[XW.AI] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	XWDiag::SetOn(false);
 }

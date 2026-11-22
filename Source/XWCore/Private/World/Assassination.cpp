@@ -26,6 +26,7 @@
 #include "Entity/LifeStage.h"
 #include "Entity/Personality.h"
 #include "World/AIRules.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -195,7 +196,7 @@ bool TryFactionPlot(FXWWorld& World, FPersonHandle Leader, FCivilizationHandle C
 	Order.Target = FNetNode::Of(Hero);
 	Order.Goal = TEXT("FactionPlot");
 	const bool bOk = XWErrands::Start(World, Order) != INDEX_NONE;
-	if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW] %s plots against the protagonist"), *L->Name); }
+	if (bOk) { UE_LOG(LogXWCore, Log, TEXT("[XW.Assassination] %s plots against the protagonist"), *L->Name); }
 	return bOk;
 }
 
@@ -297,7 +298,7 @@ bool TryPrivatePlot(FXWWorld& World, FPersonHandle Plotter, FPersonHandle Victim
 	Order.Goal = PrivatePlotGoal;
 	if (XWErrands::Start(World, Order) == INDEX_NONE) { return false; }
 	XWHoldings::Spend(World, Purse, EYieldType::Gold, AP().PrivatePlotGold, TEXT("PrivatePlot"));   // 雇人的钱
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s plots privately against %s"), *P->Name, *V->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Assassination] %s plots privately against %s"), *P->Name, *V->Name);
 	return true;
 }
 

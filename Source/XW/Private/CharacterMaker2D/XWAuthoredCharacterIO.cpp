@@ -13,6 +13,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Core/XWText.h"
+#include "Game/XWGameLog.h"
 
 namespace XWAuthoredCharacterIO
 {
@@ -227,8 +228,8 @@ TArray<FAuthoredCharacter> LoadAll()
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
 	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid())
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] %s cannot be read (invalid JSON); treated as empty."),
+		UE_LOG(LogXW, Warning,
+			TEXT("[XW.Maker] %s cannot be read (invalid JSON); treated as empty."),
 			*GetFilePath());
 		return Out;
 	}
@@ -237,8 +238,8 @@ TArray<FAuthoredCharacter> LoadAll()
 	Root->TryGetNumberField(KeyVersion, Version);
 	if (Version != FormatVersion)
 	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWMaker] Character file version %d, current is %d; whole file treated as empty."),
+		UE_LOG(LogXW, Warning,
+			TEXT("[XW.Maker] Character file version %d, current is %d; whole file treated as empty."),
 			Version, FormatVersion);
 		return Out;
 	}
@@ -262,7 +263,7 @@ TArray<FAuthoredCharacter> LoadAll()
 		{
 			// ⚠️ 单条坏了只跳过这一条 —— ⭐ 不因为一条坏数据丢掉整份，
 			//    ⚠️ 但**要出声**：静默跳过的话，"我捏的人不见了"就查不出原因。
-			UE_LOG(LogTemp, Warning, TEXT("[XWMaker] Skipped a bad character: %s"), *Why);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Maker] Skipped a bad character: %s"), *Why);
 		}
 	}
 
@@ -451,8 +452,8 @@ int32 GenerateBatch(int32 Count, int32 Seed, FString& OutError)
 		{
 			// ⚠️ 模板滚出一个不合法的人是**模板的问题** —— ⭐ 要出声，
 			//    静默跳过的话只表现为“怎么少了几个”。
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XWMaker] Batch generation skipped one: %s"), *Why);
+			UE_LOG(LogXW, Warning,
+				TEXT("[XW.Maker] Batch generation skipped one: %s"), *Why);
 			continue;
 		}
 

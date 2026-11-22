@@ -17,6 +17,7 @@
 #include "World/ProductionQueue.h"
 #include "Core/XWText.h"
 #include "Core/XWDiag.h"
+#include "Core/XWLog.h"
 
 namespace XWWonder
 {
@@ -152,7 +153,7 @@ namespace
 		{
 			XWHoldings::Earn(World, FHolder::OfCity(CityHandle), EYieldType::Gold, ToGold, TEXT("WonderRefund"));
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s %s: %.0f production invested, %.0f moved to the next item, %.0f converted to gold"),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Wonders] %s %s: %.0f production invested, %.0f moved to the next item, %.0f converted to gold"),
 			*City->Name, *Why, Invested, ToNext, ToGold);
 	}
 
@@ -210,7 +211,7 @@ namespace
 		for (int32 T : Claim) { Claimed += World.GetCities().ClaimTile(CityHandle, T) ? 1 : 0; }
 
 		const FCity* City = World.GetCities().Find(CityHandle);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s built wonder %s (tile %d); borders grew by %d tiles."),
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Wonders] %s built wonder %s (tile %d); borders grew by %d tiles."),
 			City ? *City->Name : TEXT("?"), Def ? *Def->DisplayName : *Id.ToString(), Tile, Claimed);
 	}
 }

@@ -7,6 +7,7 @@
 #include "World/Aging.h"
 #include "World/Relations.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetNyarHiddenId(ENyarHidden Kind)
 {
@@ -86,7 +87,7 @@ void TickYear(FXWWorld& World)
 	Pos.TargetCiv = Target;
 	XWRelations::AddOpinion(World, HostCiv, Target, EOpinionSource::Story, -P.HatredAdd);   // 王突然真心恨那一国（来源记作剧情，不露奈亚）
 	Hide(World, ENyarHidden::Possession, Pos.Host);
-	UE_LOG(LogTemp, Log, TEXT("[XW] Year %d: Nyarlathotep possesses the ruler of civ %d (against civ %d) until turn %d"), Year, HostCiv.Index, Target.Index, Pos.EndTurn);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Nyarlathotep] Year %d: Nyarlathotep possesses the ruler of civ %d (against civ %d) until turn %d"), Year, HostCiv.Index, Target.Index, Pos.EndTurn);
 }
 
 }

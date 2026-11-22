@@ -8,6 +8,7 @@
 
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
+#include "Game/XWGameLog.h"
 
 /**
  * 大模型的开发命令（AI 第 g1 步）。不需要正在跑的一局。
@@ -21,7 +22,7 @@
  */
 namespace
 {
-	#define XW_LLM_LOG(Format, ...) UE_LOG(LogTemp, Display, TEXT("[XW.LLM] ") Format, ##__VA_ARGS__)
+	#define XW_LLM_LOG(Format, ...) UE_LOG(LogXW, Display, TEXT("[XW.LLM] ") Format, ##__VA_ARGS__)
 
 	void PrintKeyHelp()
 	{

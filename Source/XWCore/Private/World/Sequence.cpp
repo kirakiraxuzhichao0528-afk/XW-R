@@ -36,6 +36,7 @@
 #include "Core/XWText.h"
 #include "Progress/ProgressTree.h"
 #include "World/AppeasementRoll.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 {
@@ -367,7 +368,7 @@ namespace
 			if (Op.Scaling != EScalingAttribute::None) { ++Counts[(int32)Op.Scaling]; }
 			else if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::AllyAttack)
 			{
-				++Counts[(int32)((Op.Flags & EOpFlags::IsStrategy) != 0 ? EScalingAttribute::Intelligence : EScalingAttribute::Strength)];
+				++Counts[(int32)(EnumHasAnyFlags(Op.Flags, EOpFlags::IsStrategy) ? EScalingAttribute::Intelligence : EScalingAttribute::Strength)];
 			}
 			CountEatenAttributes(Op.SubOps, Counts);
 		}
@@ -620,7 +621,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 			{ XW_DIAG_SCOPE("Leaf: PromoteFailed"); for (FItemHandle H : Appeasements) { XWItems::Destroy(World, H); } }
 			FPerson* Person = World.GetEntities().FindPerson(Handle);
 			SpendPromotionDivinity(*Person, NextRank(Person->Rank), World.SequenceParams);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s failed a perfect promotion (success %.1f%%): appeasements lost, divinity left %.0f"),
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s failed a perfect promotion (success %.1f%%): appeasements lost, divinity left %.0f"),
 				*Person->Name, Chance * 100.0f, Person->GetHeldDivinity());
 			return EBreakthroughResult::PromotionFailed;
 		}
@@ -673,7 +674,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Actual);
 	}
 	const FCity* City = World.GetCities().Find(CityHandle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s promoted at %s to %s: %s"), *Person->Name, City ? *City->Name : TEXT("?"),
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s promoted at %s to %s: %s"), *Person->Name, City ? *City->Name : TEXT("?"),
 		GetSequenceRankName(Target), *Gains);
 	{
 		FWorldEvent E;
@@ -748,7 +749,7 @@ void TickGodPick(FXWWorld& World)
 		{
 			if (Was.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Was), false, TEXT("GodPick")); }
 			XWNetwork::SetLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Best), true, TEXT("GodPick"));
-			if (const FPerson* P = World.GetEntities().FindPerson(Best)) { UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s (gaze %.0f) to contain its trait"), *God->Name, *P->Name, BestGaze); }
+			if (const FPerson* P = World.GetEntities().FindPerson(Best)) { UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s chose %s (gaze %.0f) to contain its trait"), *God->Name, *P->Name, BestGaze); }
 		}
 		const FPersonHandle Chosen = GetChosenOf(World, G);
 		if (!Chosen.IsSet()) { continue; }
@@ -824,7 +825,7 @@ EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
 	}
 	ApplyBreakthrough(Handle, ESequenceRank::QuasiGod, World);
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s contained the trait and became a quasi-god (%d leaves eaten)"), Person ? *Person->Name : TEXT("?"), Leaves.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s contained the trait and became a quasi-god (%d leaves eaten)"), Person ? *Person->Name : TEXT("?"), Leaves.Num());
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::Promoted;
@@ -860,7 +861,7 @@ namespace
 		const FCivilizationHandle Civ = P->Civilization;
 		if (Bound.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Event.Person), SeqOrdainedKind, FNetNode::Of(Bound), false, TEXT("Converted")); }
 		const FGod* G = World.GetGods().Find(Bound);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s converted and fell from %s back to Priest"), *Name, GetSequenceRankId(Old));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s converted and fell from %s back to Priest"), *Name, GetSequenceRankId(Old));
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::Defrocked;
 		Entry.Person = Event.Person;

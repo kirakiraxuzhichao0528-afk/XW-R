@@ -25,6 +25,7 @@
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
 #include "Core/XWDiag.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetPacifyResultName(EPacifyResult Result)
 {
@@ -150,7 +151,7 @@ namespace
 
 		const FCivilization* ToCiv = World.GetEntities().FindCivilization(To);
 		const FCivilization* FromCiv = World.GetEntities().FindCivilization(From);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s defected to %s (formerly %s)"), *Name, ToCiv ? *ToCiv->Name : TEXT("?"), FromCiv ? *FromCiv->Name : TEXT("?"));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Loyalty] %s defected to %s (formerly %s)"), *Name, ToCiv ? *ToCiv->Name : TEXT("?"), FromCiv ? *FromCiv->Name : TEXT("?"));
 
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::CityDefected;
@@ -270,7 +271,7 @@ namespace
 		if (bWasCapital) { XWCityDefense::PickCapital(World, From); }
 
 		const FCivilization* FromCiv = World.GetEntities().FindCivilization(From);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s disbanded: it left %s and became a faithless city"), *Name, FromCiv ? *FromCiv->Name : TEXT("?"));
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Loyalty] %s disbanded: it left %s and became a faithless city"), *Name, FromCiv ? *FromCiv->Name : TEXT("?"));
 
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::CityDisbanded;
@@ -592,7 +593,7 @@ namespace
 			if (King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), FearKind, FNetNode::Of(King), P.SuppressFear, TEXT("Suppressed")); }
 			XWNetwork::Add(World, FNetNode::Of(H), TerrorKind, FNetNode::MakeSelf(), P.SuppressTerror, TEXT("Suppressed"));
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] suppression in city %d: %d executed, %d mourners"), CityHandle.Index, Executed.Num(), Mourners.Num());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Loyalty] suppression in city %d: %d executed, %d mourners"), CityHandle.Index, Executed.Num(), Mourners.Num());
 	}
 
 	/** 怀柔的产出折扣（效果骨架提供方，城的各项产出 %） */

@@ -25,6 +25,7 @@
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWCombat
 {
@@ -153,7 +154,7 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 		const float Allowed = FMath::Max(0.0f, Person.GetHeldDivinity() - Floor);
 		if (Damage > Allowed)
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] Yog-Sothoth watches over founder %s: %.1f damage reduced to %.1f, he does not fall"), *Person.Name, Damage, Allowed);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] Yog-Sothoth watches over founder %s: %.1f damage reduced to %.1f, he does not fall"), *Person.Name, Damage, Allowed);
 			Damage = Allowed;
 		}
 		if (Damage <= 0.0f) { return false; }
@@ -301,7 +302,7 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	}
 	SpendAction(World, ExecutionerHandle);
 	Execute(World, FallenHandle, ExecutionerHandle);   // 走 KillPerson：理性回犹格、装备掉原地、特质归处决者
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s executed %s"), *MeName, *FallenName);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] %s executed %s"), *MeName, *FallenName);
 	XWBattle::AdvanceAll(World);
 	return EFallenActionResult::Ok;
 }
@@ -367,7 +368,7 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	Saved->BoundReason = FMath::Max(Saved->BoundReason, 1.0f);   // 当场站起来，神性至少 1；之后按城里的恢复规则回血
 	World.RefreshKnowledge(Civ);
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s carried the downed %s back to %s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] %s carried the downed %s back to %s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name);
 	if (OutCity) { *OutCity = Nearest; }
 	{
 		FWorldEvent E;
@@ -400,7 +401,7 @@ void TickDowned(FXWWorld& World)
 	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s was down for %d turns and died"), P ? *P->Name : TEXT("?"), Limit);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] %s was down for %d turns and died"), P ? *P->Name : TEXT("?"), Limit);
 		if (P && P->IsMonster()) { MonsterSlain(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
 		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
 	}

@@ -23,6 +23,7 @@
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWCrafting
 {
@@ -370,7 +371,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);   // 个人出钱的：带在他身上（L8c6-6）
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), Patron && Patron->Civilization == City->Civilization ? FItemLocation::HeldBy(Order.Patron) : FItemLocation::InCity(Capital));
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Crafting] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));
 	return true;
 }
 

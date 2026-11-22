@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "Misc/App.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -101,7 +102,7 @@ bool AXWPortraitStudio::EnsureModel()
 	if (!Model || !Model->Character || !Model->Character->IsBuilt())
 	{
 		bBroken = true;
-		UE_LOG(LogTemp, Warning, TEXT("[XWPortrait] Paper doll cannot be built (missing data asset?); portrait falls back to placeholder"));
+		UE_LOG(LogXW, Warning, TEXT("[XW.Portrait] Paper doll cannot be built (missing data asset?); portrait falls back to placeholder"));
 		return false;
 	}
 	Model->Character->bBillboard = false;   // 朝向由这台相机摆，不跟玩家相机

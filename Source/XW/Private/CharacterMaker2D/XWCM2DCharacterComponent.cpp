@@ -9,6 +9,7 @@
 #include "PaperSpriteComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -96,7 +97,7 @@ void UXWCM2DCharacterComponent::BuildRig()
 
 	if (!Rig || !PartsTable)
 	{
-		UE_LOG(LogTemp, Warning,
+		UE_LOG(LogXW, Warning,
 			TEXT("XWCM2D: BuildRig needs Rig and PartsTable, now Rig=%s PartsTable=%s"),
 			Rig ? TEXT("set") : TEXT("empty"), PartsTable ? TEXT("set") : TEXT("empty"));
 		return;
@@ -105,7 +106,7 @@ void UXWCM2DCharacterComponent::BuildRig()
 	AActor* Owner = GetOwner();
 	if (!Owner)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("XWCM2D: component has no Owner during BuildRig"));
+		UE_LOG(LogXW, Warning, TEXT("XWCM2D: component has no Owner during BuildRig"));
 		return;
 	}
 
@@ -135,7 +136,7 @@ void UXWCM2DCharacterComponent::BuildRig()
 		if (!Parent)
 		{
 			// 前序保证了这不该发生；真发生了说明骨架数据坏了，说清楚是哪一个。
-			UE_LOG(LogTemp, Warning,
+			UE_LOG(LogXW, Warning,
 				TEXT("XWCM2D: parent %s of node %s not built yet; is the rig not in pre-order?"),
 				*Node.Path.ToString(), *Node.Parent.ToString());
 			continue;

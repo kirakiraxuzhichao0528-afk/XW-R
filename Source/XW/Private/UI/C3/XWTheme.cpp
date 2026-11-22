@@ -7,6 +7,7 @@
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
 #include "Styling/CoreStyle.h"
+#include "Game/XWGameLog.h"
 
 namespace XWTheme
 {
@@ -116,11 +117,11 @@ namespace XWTheme
 						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Regular)).Font = FFontData(JR);
 						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Bold)).Font = FFontData(JB);
 					}
-					else { UE_LOG(LogTemp, Warning, TEXT("[XWTheme] Japanese font asset missing (%s); Japanese text uses the Chinese glyphs"), F.JaRegularPath ? F.JaRegularPath : TEXT("-")); }
+					else { UE_LOG(LogXW, Warning, TEXT("[XW.Theme] Japanese font asset missing (%s); Japanese text uses the Chinese glyphs"), F.JaRegularPath ? F.JaRegularPath : TEXT("-")); }
 				}
 				else
 				{
-					UE_LOG(LogTemp, Warning, TEXT("[XWTheme] font asset missing (%s / %s); falling back to the engine default font"), F.RegularPath, F.BoldPath);
+					UE_LOG(LogXW, Warning, TEXT("[XW.Theme] font asset missing (%s / %s); falling back to the engine default font"), F.RegularPath, F.BoldPath);
 				}
 			}
 			return F.Font;
@@ -165,7 +166,7 @@ namespace XWTheme
 		const FString File = PngPath(Name);
 		if (!FPaths::FileExists(File))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XWTheme] image missing: %s"), *File);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Theme] image missing: %s"), *File);
 			Brushes().Add(Name, nullptr);
 			return nullptr;
 		}
@@ -182,7 +183,7 @@ namespace XWTheme
 		const FString File = PngPath(Name);
 		if (!FPaths::FileExists(File))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XWTheme] ribbon missing: %s"), *File);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Theme] ribbon missing: %s"), *File);
 			Brushes().Add(Key, nullptr);
 			return nullptr;
 		}

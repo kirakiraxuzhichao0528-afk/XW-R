@@ -10,6 +10,7 @@
 #include "MapGen/WorldMapBuilder.h"
 #include "Render/XWMapRenderer.h"
 #include "Render/XWRenderParamTable.h"
+#include "Game/XWGameLog.h"
 
 AXWMakerStageGameMode::AXWMakerStageGameMode()
 {
@@ -41,8 +42,8 @@ void AXWMakerStageGameMode::ApplySky()
 	{
 		// ⚠️ 拿不到子系统 —— ⭐ 那就没有天空，画面会是纯色背景。
 		//    要出声：⚠️ 静默的话看着像"美术还没做"。
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XWStage] XWLookSubsystem not available; the maker stage has no sky."));
+		UE_LOG(LogXW, Warning,
+			TEXT("[XW.Stage] XWLookSubsystem not available; the maker stage has no sky."));
 	}
 }
 
@@ -80,7 +81,7 @@ void AXWMakerStageGameMode::BuildWater()
 
 	if (!WaterRenderer)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWStage] Water renderer failed to spawn; the stage surroundings will be empty."));
+		UE_LOG(LogXW, Error, TEXT("[XW.Stage] Water renderer failed to spawn; the stage surroundings will be empty."));
 		return;
 	}
 
@@ -118,8 +119,8 @@ void AXWMakerStageGameMode::BuildWater()
 
 		WaterRenderer->SetActorLocation(FVector(-CenterX, -CenterY, RendererZ));
 
-		UE_LOG(LogTemp, Display,
-			TEXT("[XWStage] Water: %d x %d tiles, spread %.0f x %.0f, moved to (%.0f, %.0f, %.0f) | platform top %.1f, water %.1f (lower by %.1f)"),
+		UE_LOG(LogXW, Display,
+			TEXT("[XW.Stage] Water: %d x %d tiles, spread %.0f x %.0f, moved to (%.0f, %.0f, %.0f) | platform top %.1f, water %.1f (lower by %.1f)"),
 			WaterTilesX, WaterTilesY,
 			CenterX * 2.0f, CenterY * 2.0f, -CenterX, -CenterY, RendererZ,
 			PlatformTopZ, TargetSurfaceZ, WaterBelowPlatform);
@@ -132,7 +133,7 @@ void AXWMakerStageGameMode::SetupCamera()
 	//    而这里要的是能绕着转、能推拉的环绕相机。
 	if (!Character || !Character->Character)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWStage] No character; the orbit camera has nothing to lock on."));
+		UE_LOG(LogXW, Warning, TEXT("[XW.Stage] No character; the orbit camera has nothing to lock on."));
 		return;
 	}
 
@@ -159,7 +160,7 @@ void AXWMakerStageGameMode::SetupCamera()
 
 	if (!OrbitPawn)
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWStage] Orbit camera failed to spawn."));
+		UE_LOG(LogXW, Error, TEXT("[XW.Stage] Orbit camera failed to spawn."));
 		return;
 	}
 
@@ -196,8 +197,8 @@ void AXWMakerStageGameMode::SetupCamera()
 			FMath::Sqrt(PlanarRadius * PlanarRadius + Drop * Drop));
 	}
 
-	UE_LOG(LogTemp, Display,
-		TEXT("[XWStage] Orbit camera: character height %.1f (Z %.1f~%.1f), focus (%.0f, %.0f, %.0f), distance %.0f (limits %.0f~%.0f)"),
+	UE_LOG(LogXW, Display,
+		TEXT("[XW.Stage] Orbit camera: character height %.1f (Z %.1f~%.1f), focus (%.0f, %.0f, %.0f), distance %.0f (limits %.0f~%.0f)"),
 		CharHeight, MinZ, MaxZ, Focus.X, Focus.Y, Focus.Z,
 		OrbitPawn->GetCurrentDistance(), OrbitPawn->MinDistance, OrbitPawn->MaxDistance);
 

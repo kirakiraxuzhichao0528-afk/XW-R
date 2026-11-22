@@ -5,6 +5,7 @@
 #include "CharacterMaker2D/XWCM2DCharacterComponent.h"
 #include "Engine/DataTable.h"
 #include "PaperSprite.h"
+#include "Game/XWGameLog.h"
 
 namespace XWCM2DAppearance
 {
@@ -179,8 +180,8 @@ int32 ApplyToCharacter(UXWCM2DCharacterComponent* Character, const FAppearance& 
 		{
 			// ⚠️⚠️ **要出声**：静默跳过的话，「目录和资产错开了」
 			//    会表现为"这批人怎么都不戴头盔"，⭐ 查不到这儿来。
-			UE_LOG(LogTemp, Warning,
-				TEXT("[XW] Appearance bridge cannot resolve part %s in slot %s; treated as empty. Are the XWCore catalog and the asset table out of sync?"),
+			UE_LOG(LogXW, Warning,
+				TEXT("[XW.CM2DAppearanceBridge] Appearance bridge cannot resolve part %s in slot %s; treated as empty. Are the XWCore catalog and the asset table out of sync?"),
 				GetAppearanceSlotId(Slot), *PartName.ToString());
 
 			Character->UnequipPart(Type);

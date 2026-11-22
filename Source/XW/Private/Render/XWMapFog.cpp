@@ -8,6 +8,7 @@
 #include "Materials/MaterialInterface.h"
 #include "RenderingThread.h"
 #include "Vision/CivilizationKnowledge.h"
+#include "Game/XWGameLog.h"
 
 // ---------------------------------------------------------------------------
 // Fog.csv
@@ -343,7 +344,7 @@ void UXWMapFogComponent::BuildMask()
 	}
 	RecomputeMask(0, 0, MaskW, MaskH);
 
-	UE_LOG(LogTemp, Display, TEXT("[XWFog] Cloud mask built: %d x %d (blur stride %d), %.1f ms"),
+	UE_LOG(LogXW, Display, TEXT("[XW.Fog] Cloud mask built: %d x %d (blur stride %d), %.1f ms"),
 		MaskW, MaskH, MaskBlurStride, (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 
@@ -359,7 +360,7 @@ void UXWMapFogComponent::EnsurePost()
 	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, PostMaterialPath);
 	if (!Base)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWFog] M_XWFogPost missing (run Scripts/create_xw_fog_post.py)"));
+		UE_LOG(LogXW, Warning, TEXT("[XW.Fog] M_XWFogPost missing (run Scripts/create_xw_fog_post.py)"));
 		return;
 	}
 	PostMaterial = UMaterialInstanceDynamic::Create(Base, this);

@@ -26,6 +26,7 @@
 #include "World/SkillResearch.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace
 {
@@ -258,7 +259,7 @@ namespace
 				E.Amount = Price;
 				XWEvents::Note(World, MoveTemp(E));
 			}
-			UE_LOG(LogTemp, Log, TEXT("[XW.Trade] auction %d lot %d %s sold %.0f (value %.0f, %d bids)"), C.Held, Lot.Id, *What, Price, Value, Valid.Num());
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Trade] auction %d lot %d %s sold %.0f (value %.0f, %d bids)"), C.Held, Lot.Id, *What, Price, Value, Valid.Num());
 		}
 		{
 			FChronicleEntry E;
@@ -270,7 +271,7 @@ namespace
 			E.Amount = Total;
 			XWChronicle::Note(World, MoveTemp(E));
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Trade] auction %d at %s: %d lots, %d sold, %.0f gold"), C.Held, *C.Venue, C.Lots.Num(), Sold, Total);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Trade] auction %d at %s: %d lots, %d sold, %.0f gold"), C.Held, *C.Venue, C.Lots.Num(), Sold, Total);
 		C.Lots.Reset();
 		C.Bids.Reset();
 	}

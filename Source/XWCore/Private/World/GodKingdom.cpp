@@ -6,6 +6,7 @@
 #include "World/Holdings.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWGodKingdom
 {
@@ -69,7 +70,7 @@ namespace
 		for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H)) { Gods.Add(H); } }   // 主角也一样：犹格之国丢光城，主角陨落、这一局输（用户 11-12 定乙；灭国重建只对别国）
 		for (FPersonHandle H : Gods)
 		{
-			if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s falls with the kingdom"), World.GetCurrentTurn(), *P->Name); }
+			if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogXWCore, Log, TEXT("[XW.GodKingdom] Turn %d: %s falls with the kingdom"), World.GetCurrentTurn(), *P->Name); }
 			World.YogAbilities.GodSynced.Remove(H);
 			World.KillPerson(H, World.GetRulerOf(Event.Civ), TEXT("KingdomFell"));   // 主角死了走灭亡结局（YogStart 的死亡监听）
 		}

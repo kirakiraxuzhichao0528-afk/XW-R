@@ -16,6 +16,7 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWDiag.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetPolicyResultId(EPolicyResult Result)
 {
@@ -166,7 +167,7 @@ namespace
 		H.Id = Id;
 		H.Turn = World.GetCurrentTurn();
 		Note(World, EWorldEventKind::PolicyEnacted, Civ, Id);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s enacts policy %s"), *C->Name, *Id.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Policies] %s enacts policy %s"), *C->Name, *Id.ToString());
 		if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, true); } }   // 得利的感激、受损的记恨（B7）
 	}
 

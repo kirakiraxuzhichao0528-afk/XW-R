@@ -41,6 +41,7 @@
 #include "World/Offices.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3EdictImpl
 {
@@ -303,7 +304,7 @@ namespace XWC3EdictImpl
 			A.Target = Draft().Actor;
 			A.bFlag = Accept();
 			const FCommandResult R = XWC3Court::Issue(A);
-			UE_LOG(LogTemp, Log, TEXT("[XW.UI] bargain answer (pending) %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
+			UE_LOG(LogXW, Log, TEXT("[XW.UI] bargain answer (pending) %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
 			if (!R.bOk) { Err() = R.Text; Refresh(); return; }
 			Close();
 			return;
@@ -312,7 +313,7 @@ namespace XWC3EdictImpl
 		FXWCommand C = Build();
 		if (WillBeSealed()) { C.Review = (uint8)EEdictReviewMode::Force; }   // 强行下达
 		FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] edict %s: %s %s"), *D->Id.ToString(), *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] edict %s: %s %s"), *D->Id.ToString(), *R.Code, *R.Text);
 		if (R.Code == TEXT("Bargain") && C.Actor.IsSet())
 		{
 			FXWCommand A;
@@ -320,7 +321,7 @@ namespace XWC3EdictImpl
 			A.Target = C.Actor;
 			A.bFlag = Accept();
 			R = XWC3Court::Issue(A);
-			UE_LOG(LogTemp, Log, TEXT("[XW.UI] bargain answer %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
+			UE_LOG(LogXW, Log, TEXT("[XW.UI] bargain answer %d: %s %s"), Accept() ? 1 : 0, *R.Code, *R.Text);
 		}
 		if (!R.bOk) { Err() = R.Text; Refresh(); return; }
 		Close();

@@ -19,6 +19,7 @@
 #include "World/Items.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3RevealImpl
 {
@@ -243,7 +244,7 @@ namespace XWC3OracleReveal
 	{
 		const FXWWorld* W = XWC3Court::World();
 		const FOracleCard* C = W ? DoneCard(*W) : nullptr;
-		if (!C) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] no completed oracle card (XW.Court card <arcana> <suit>, then XW.Court power <power> or a matching edict)")); return; }
+		if (!C) { UE_LOG(LogXW, Display, TEXT("[XW.UI] no completed oracle card (XW.Court card <arcana> <suit>, then XW.Court power <power> or a matching edict)")); return; }
 		MarkRevealed(*W, *C);
 		Show();
 	}

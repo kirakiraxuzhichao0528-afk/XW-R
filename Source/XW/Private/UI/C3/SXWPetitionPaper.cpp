@@ -21,6 +21,7 @@
 #include "World/Offices.h"
 #include "World/YogAbilities.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3Petition
 {
@@ -31,7 +32,7 @@ namespace XWC3Petition
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		const FXWWorld* W = XWC3Court::World();
 		const FDocCase* Case = W ? XWDocs::FindCase(*W, Thread) : nullptr;
-		if (!Host.IsValid() || !Case) { UE_LOG(LogTemp, Warning, TEXT("[XW.UI] petition %d not found"), Thread); return; }
+		if (!Host.IsValid() || !Case) { UE_LOG(LogXW, Warning, TEXT("[XW.UI] petition %d not found"), Thread); return; }
 
 		auto Sep = []() { return SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]; };
 		auto Who = [W](FPersonHandle P)

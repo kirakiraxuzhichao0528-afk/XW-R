@@ -12,6 +12,7 @@
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 namespace XWMoveOrders
 {
@@ -165,14 +166,14 @@ int32 TickGoals(FXWWorld& World)
 		// 待命（A-7c）：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
 		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s no longer on standby"), *P->Name);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.MoveOrders] %s no longer on standby"), *P->Name);
 			P->bStandby = false;
 		}
 		if (P->MoveGoal == INDEX_NONE) { continue; }
 		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
 		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
 		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s stopped, no longer heading to tile %d"), *P->Name, P->MoveGoal);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.MoveOrders] %s stopped, no longer heading to tile %d"), *P->Name, P->MoveGoal);
 			P->MoveGoal = INDEX_NONE;
 			continue;
 		}

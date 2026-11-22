@@ -19,6 +19,7 @@
 #include "Game/XWNewGameConfigIO.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
+#include "Game/XWGameLog.h"
 
 namespace
 {
@@ -135,13 +136,13 @@ namespace
 
 		if (Reader.IsError() || FileMagic != XWSaveFile::Magic)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XWSave] Not a save of this game: %s"), *Path);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Save] Not a save of this game: %s"), *Path);
 			return false;
 		}
 		if (Version != XWSaveFile::FileVersion)
 		{
 			// ⚠️ 版本不同，后面的布局就不可信，摘要也不读
-			UE_LOG(LogTemp, Warning, TEXT("[XWSave] Save file version %d != %d: %s"), Version, XWSaveFile::FileVersion, *Path);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Save] Save file version %d != %d: %s"), Version, XWSaveFile::FileVersion, *Path);
 			OutSummary.Compat = EXWSaveCompat::FileVersion;
 			return false;
 		}
@@ -150,7 +151,7 @@ namespace
 		Reader << SummaryText;
 		if (Reader.IsError() || !ParseSummaryJson(SummaryText, OutSummary))
 		{
-			UE_LOG(LogTemp, Warning, TEXT("[XWSave] Save summary corrupted: %s"), *Path);
+			UE_LOG(LogXW, Warning, TEXT("[XW.Save] Save summary corrupted: %s"), *Path);
 			return false;
 		}
 
@@ -229,12 +230,12 @@ bool XWSaveFile::Save(const FString& Path, FXWWorld& World, const FXWNewGameConf
 
 	if (!World.SerializeState(Writer))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWSave] Failed to write world state"));
+		UE_LOG(LogXW, Error, TEXT("[XW.Save] Failed to write world state"));
 		return false;
 	}
 
 	const bool bOk = FFileHelper::SaveArrayToFile(Bytes, *Path);
-	UE_LOG(LogTemp, Log, TEXT("[XWSave] Save %s: turn %d, %d bytes, %.0f ms (%s)"),
+	UE_LOG(LogXW, Log, TEXT("[XW.Save] Save %s: turn %d, %d bytes, %.0f ms (%s)"),
 		*Path, World.GetCurrentTurn(), Bytes.Num(), (FPlatformTime::Seconds() - T0) * 1000.0, bOk ? TEXT("ok") : TEXT("failed"));
 	return bOk;
 }
@@ -244,7 +245,7 @@ bool XWSaveFile::Load(const FString& Path, FXWWorld& OutWorld, FXWSaveSummary& O
 	TArray<uint8> Bytes;
 	if (!FFileHelper::LoadFileToArray(Bytes, *Path))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("[XWSave] Save not found: %s"), *Path);
+		UE_LOG(LogXW, Warning, TEXT("[XW.Save] Save not found: %s"), *Path);
 		return false;
 	}
 	return LoadFromBytes(Bytes, Path, OutWorld, OutSummary);
@@ -257,17 +258,17 @@ bool XWSaveFile::LoadFromBytes(const TArray<uint8>& Bytes, const FString& What, 
 	FMemoryReader Reader(Bytes);
 	if (!ReadHeader(Reader, What, OutSummary) || !OutSummary.IsLoadable())
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWSave] Load refused (%s): %s"), *GetCompatText(OutSummary.Compat).ToString(), *What);
+		UE_LOG(LogXW, Error, TEXT("[XW.Save] Load refused (%s): %s"), *GetCompatText(OutSummary.Compat).ToString(), *What);
 		return false;
 	}
 
 	if (!OutWorld.SerializeState(Reader))
 	{
-		UE_LOG(LogTemp, Error, TEXT("[XWSave] Failed to read world state: %s"), *What);
+		UE_LOG(LogXW, Error, TEXT("[XW.Save] Failed to read world state: %s"), *What);
 		return false;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("[XWSave] Loaded %s: turn %d, %.0f ms"),
+	UE_LOG(LogXW, Log, TEXT("[XW.Save] Loaded %s: turn %d, %.0f ms"),
 		*What, OutWorld.GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);
 	return true;
 }
@@ -325,7 +326,7 @@ bool XWSaveFile::FindLatestLoadable(FXWSaveSummary& OutSummary)
 bool XWSaveFile::DeleteSave(const FString& Path)
 {
 	const bool bOk = IFileManager::Get().Delete(*Path, false, true, true);
-	UE_LOG(LogTemp, Log, TEXT("[XWSave] Delete save %s (%s)"), *Path, bOk ? TEXT("ok") : TEXT("failed"));
+	UE_LOG(LogXW, Log, TEXT("[XW.Save] Delete save %s (%s)"), *Path, bOk ? TEXT("ok") : TEXT("failed"));
 	return bOk;
 }
 

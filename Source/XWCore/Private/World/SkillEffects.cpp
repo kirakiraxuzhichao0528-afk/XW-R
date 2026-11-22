@@ -48,7 +48,7 @@ namespace
 				// 写了回合的、施加状态、触发器（含带监听的）：进入战斗时装上
 				const bool bTimed = Op.Count > 1 || Op.Verb == EEffectVerb::ApplyStatus
 					|| Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF
-					|| (Op.Flags & EOpFlags::PersistToEnd) != 0;   // 维持到脱离交战的（千疮铁骨的减伤；c3c）
+					|| EnumHasAnyFlags(Op.Flags, EOpFlags::PersistToEnd);   // 维持到脱离交战的（千疮铁骨的减伤；c3c）
 				if (bTimed) { C.EntryOps.Add(Op); continue; }
 				if (Op.Verb == EEffectVerb::ModifyAttribute && Op.Target == EOpTarget::Self)
 				{

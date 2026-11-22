@@ -29,6 +29,7 @@
 #include "World/GodWar.h"
 #include "World/Pacts.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3BattleImpl
 {
@@ -720,7 +721,7 @@ namespace XWC3Battle
 		if (!Wd) { return false; }
 		TArray<const FBattleRecord*> All;
 		XWBattleLog::GetVisible(*Wd, Me(), INDEX_NONE, All);
-		if (!All.IsValidIndex(Index)) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] no visible battle #%d this year (%d recorded)"), Index, All.Num()); return false; }
+		if (!All.IsValidIndex(Index)) { UE_LOG(LogXW, Display, TEXT("[XW.UI] no visible battle #%d this year (%d recorded)"), Index, All.Num()); return false; }
 		return Start(All[Index], false);
 	}
 
@@ -733,7 +734,7 @@ namespace XWC3Battle
 		if (!Wd) { return false; }
 		TArray<const FBattleRecord*> All;
 		XWBattleLog::GetVisible(*Wd, Me(), INDEX_NONE, All);
-		if (!All.IsValidIndex(Index)) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] no visible battle #%d this year (%d recorded)"), Index, All.Num()); return false; }
+		if (!All.IsValidIndex(Index)) { UE_LOG(LogXW, Display, TEXT("[XW.UI] no visible battle #%d this year (%d recorded)"), Index, All.Num()); return false; }
 		return Start(All[Index], true);
 	}
 }

@@ -37,6 +37,7 @@
 #include "World/Offices.h"
 #include "World/YogAbilities.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3TalkImpl
 {
@@ -86,7 +87,7 @@ namespace XWC3TalkImpl
 	void Issue(FXWCommand C, const TCHAR* Tag)
 	{
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] %s: %s %s"), Tag, *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] %s: %s %s"), Tag, *R.Code, *R.Text);
 	}
 
 	void SelectPerson(FPersonHandle P)
@@ -642,7 +643,7 @@ namespace XWC3Talk
 		C.Slot = OpenDialogue();
 		Fill(C);
 		const FCommandResult R = XWC3Court::Issue(C);
-		UE_LOG(LogTemp, Log, TEXT("[XW.UI] Talk %s: %s %s"), *Action.ToString(), *R.Code, *R.Text);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] Talk %s: %s %s"), *Action.ToString(), *R.Code, *R.Text);
 		return R.bOk;
 	}
 

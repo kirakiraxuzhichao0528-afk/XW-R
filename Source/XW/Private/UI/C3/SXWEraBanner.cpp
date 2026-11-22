@@ -27,6 +27,7 @@
 #include "World/CourtDay.h"
 #include "World/Era.h"
 #include "World/XWWorld.h"
+#include "Game/XWGameLog.h"
 
 namespace XWC3EraImpl
 {
@@ -246,7 +247,7 @@ namespace XWC3EraBanner
 		if (!Wd) { return; }
 		EEra Era = XWEra::GetEra(*Wd);
 		for (int32 I = 0; I < (int32)EEra::Num; ++I) { if (Name.Equals(GetEraId((EEra)I), ESearchCase::IgnoreCase)) { Era = (EEra)I; } }
-		if (Wd->Era.EnteredTurn[(int32)Era] == INDEX_NONE) { UE_LOG(LogTemp, Display, TEXT("[XW.UI] era %s not entered yet"), GetEraId(Era)); return; }
+		if (Wd->Era.EnteredTurn[(int32)Era] == INDEX_NONE) { UE_LOG(LogXW, Display, TEXT("[XW.UI] era %s not entered yet"), GetEraId(Era)); return; }
 		Push(Era, FSimpleDelegate());
 	}
 

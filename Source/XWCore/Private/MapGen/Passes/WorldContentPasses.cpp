@@ -7,6 +7,7 @@
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/ResourceTypes.h"
+#include "Core/XWLog.h"
 
 // ===========================================================================
 // Pass 9 —— 大陆标记
@@ -553,7 +554,7 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 		{
 			if (Placed >= Quota) { break; }
 			if (TryPlace(DefIndex) || TryCarve(DefIndex)) { ++Placed; }
-			else { UE_LOG(LogTemp, Log, TEXT("[MapGen] Landmark not placed: %s"), *Defs[DefIndex].Id.ToString()); }
+			else { UE_LOG(LogXWCore, Log, TEXT("[XW.MapGen] Landmark not placed: %s"), *Defs[DefIndex].Id.ToString()); }
 		}
 	}
 
@@ -674,7 +675,7 @@ void FContentGuaranteePass::Execute(FMapGenContext& Context)
 			++Context.ResourceCarvedTiles;
 		}
 	}
-	UE_LOG(LogTemp, Log, TEXT("[MapGen] Content guarantee: landmarks %d placed (%d carved, %d tiles changed) | resources topped up %d (%d tiles changed)"),
+	UE_LOG(LogXWCore, Log, TEXT("[XW.MapGen] Content guarantee: landmarks %d placed (%d carved, %d tiles changed) | resources topped up %d (%d tiles changed)"),
 		Context.LandmarkTiles.Num(), Context.LandmarkCarved, Context.LandmarkCarvedTiles, Context.ResourceTopUps, Context.ResourceCarvedTiles);
 }
 

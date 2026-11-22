@@ -19,6 +19,7 @@
 #include "World/Nyarlathotep.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 namespace XWAdam
 {
@@ -81,7 +82,7 @@ void SeedGuardians(FXWWorld& World)
 		if (FPerson* Spawned = World.GetEntities().FindPerson(H)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }   // 理性从池里划（`C0-01`）
 		World.AdamState.Guardians.Add(H);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[XW] Adam's prison at tile %d, %d guardians"), Cage, World.AdamState.Guardians.Num());
+	UE_LOG(LogXWCore, Display, TEXT("[XW.Adam] Adam's prison at tile %d, %d guardians"), Cage, World.AdamState.Guardians.Num());
 }
 
 bool IsFreed(const FXWWorld& World) { return World.AdamState.bFreed; }
@@ -112,7 +113,7 @@ bool TryRescueHero(FXWWorld& World, FPersonHandle Victim)
 	World.AdamState.RescueReadyTurn = World.GetCurrentTurn() + FMath::Max(1, Params().RescueCooldown);
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Victim);
 	XWGodKingdom::SyncOne(World, Victim);
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam poured %.0f divinity into the protagonist (hidden by Nyarlathotep)"), World.GetCurrentTurn(), Give);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Adam] Turn %d: Adam poured %.0f divinity into the protagonist (hidden by Nyarlathotep)"), World.GetCurrentTurn(), Give);
 	return true;
 }
 
@@ -131,7 +132,7 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授（世界构造第 1 层第二轮）
 	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = World.ComputeMaxMovement(*Adam); Adam->MovementLeft = Adam->MaxMovement; }
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Adam] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
 	return true;
 }
 
@@ -172,7 +173,7 @@ void NoteCivPeople(FXWWorld& World, FCityHandle City)
 	FCivilization* Civ = C ? World.GetEntities().FindCivilization(C->Civilization) : nullptr;
 	if (!Civ || Civ->bAdamDone || Civ->People.Num() < FMath::Max(1, Params().StopAtPeople)) { return; }
 	Civ->bAdamDone = true;
-	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s has %d people; Adam stops bearing for it"), World.GetCurrentTurn(), *Civ->Name, Civ->People.Num());
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Adam] Turn %d: %s has %d people; Adam stops bearing for it"), World.GetCurrentTurn(), *Civ->Name, Civ->People.Num());
 }
 
 void TickYear(FXWWorld& World)

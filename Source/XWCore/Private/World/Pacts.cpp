@@ -32,6 +32,7 @@
 #include "World/TradeRoutes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 
 const TCHAR* GetWarGoalKindId(EWarGoalKind Kind)
 {
@@ -202,7 +203,7 @@ namespace
 		XWDiplomacy::SetState(World, Joiner, Enemy, EDiplomaticState::War, World.GetCurrentTurn());
 		OpenWar(World, Joiner, Enemy);
 		Note(World, Joiner, Enemy, Why);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s joins the war against %s (%s)"), *World.GetEntities().FindCivilization(Joiner)->Name, *World.GetEntities().FindCivilization(Enemy)->Name, *Why.ToString());
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Pacts] %s joins the war against %s (%s)"), *World.GetEntities().FindCivilization(Joiner)->Name, *World.GetEntities().FindCivilization(Enemy)->Name, *Why.ToString());
 	}
 
 	/** 背盟：同盟解除、盟友记一笔 */

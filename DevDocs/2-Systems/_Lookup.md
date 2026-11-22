@@ -25,6 +25,7 @@
 | `XW:Game/XWDemoPlayerController` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md)、[UI.GameUI](../3-Art/UI/局内界面.md)、[UI.NoticeCard](../3-Art/UI/布告.md)、[UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `XW:Game/XWDemoPlayerControllerShell` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWDevCommands` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWGameLog` | [BASE.Data](WORLD/数据与工具.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](META/游戏流程.md) |
 | `XW:Game/XWNewGameConfigIO` | [BASE.Save](META/存档.md) |
 | `XW:Game/XWNoticeLog` | [UI.NoticeCard](../3-Art/UI/布告.md) |
@@ -109,6 +110,7 @@
 | `XWCore:Core/XWData` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:Core/XWDiag` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:Core/XWId` | [BASE.Data](WORLD/数据与工具.md) |
+| `XWCore:Core/XWLog` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:Core/XWParams` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:Core/XWRandom` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:Core/XWText` | [BASE.Data](WORLD/数据与工具.md) |

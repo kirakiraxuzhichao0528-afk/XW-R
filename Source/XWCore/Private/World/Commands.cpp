@@ -75,6 +75,7 @@
 #include "World/Memorials.h"
 #include "World/YogAbilities.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 
 /** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
 const TCHAR* GetCommandRoleId(ECommandRole Role)
@@ -1111,7 +1112,7 @@ namespace
 		{
 			FCity* City = World.GetCities().Find(C.City);
 			const FPerson* Dying = World.GetEntities().FindPerson(C.Target);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s ran out of food; chose %s to starve"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Commands] %s ran out of food; chose %s to starve"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
 			if (City) { City->bStarving = false; }
 			World.KillPerson(C.Target);   // 理性回犹格
 			return Ok();

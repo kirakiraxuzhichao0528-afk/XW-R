@@ -67,7 +67,7 @@ public:
 	/** 轴向坐标 → 一维索引。列自动环绕；行越界返回 INDEX_NONE。 */
 	int32 ToIndex(const FHexAxial& Axial) const
 	{
-		return ToIndex(HexCoords::AxialToOffset(Axial));
+		return ToIndex(XWHexCoords::AxialToOffset(Axial));
 	}
 
 	/**
@@ -81,7 +81,7 @@ public:
 	/** 一维索引 → 轴向坐标 */
 	FHexAxial ToAxial(int32 Index) const
 	{
-		return HexCoords::OffsetToAxial(ToOffset(Index));
+		return XWHexCoords::OffsetToAxial(ToOffset(Index));
 	}
 
 	/** 把任意列号折回 [0, Width) —— 这就是"环绕"的全部实现 */
