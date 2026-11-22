@@ -25,11 +25,6 @@ namespace
 	const FAuthorityParams& Params() { return XWParams::Get<FAuthorityParams>(); }
 
 
-	// --- 名分（2.0 落地 B7-9：正统性不另存，是本国人对王尊敬的平均，每国每回合算一次、只放内存） ----
-
-	struct FLegitCache { const FXWWorld* World = nullptr; int32 Turn = INDEX_NONE; TMap<FCivilizationHandle, float> Values; };
-	FLegitCache& LegitCache() { static FLegitCache C; return C; }
-
 	/** 本国活着的人（王除外，注册表序） */
 	void CivPeople(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Except, TArray<FPersonHandle>& Out)
 	{
@@ -116,10 +111,10 @@ FKingRegard GetAverageRegard(const FXWWorld& World, FCivilizationHandle Civ)
 
 float GetLegitimacy(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	// 本国人对王尊敬的平均（0 ~ 100；2.0 落地 B7-9，世界构造第十一节第 6 条）。每国每回合算一次，缓存只放内存
-	FLegitCache& Cache = LegitCache();
-	if (Cache.World != &World || Cache.Turn != World.GetCurrentTurn()) { Cache.World = &World; Cache.Turn = World.GetCurrentTurn(); Cache.Values.Reset(); }
-	if (const float* Hit = Cache.Values.Find(Civ)) { return *Hit; }
+	// 本国人对王尊敬的平均（0 ~ 100；2.0 落地 B7-9，世界构造第十一节第 6 条）。每国每回合算一次，缓存在世界临时块里（不进存档）
+	FAuthorityScratch& Cache = World.Scratch.Authority;
+	if (Cache.LegitTurn != World.GetCurrentTurn()) { Cache.LegitTurn = World.GetCurrentTurn(); Cache.LegitCache.Reset(); }
+	if (const float* Hit = Cache.LegitCache.Find(Civ)) { return *Hit; }
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	float Value = 0.0f;
 	if (King.IsSet())
@@ -130,7 +125,7 @@ float GetLegitimacy(const FXWWorld& World, FCivilizationHandle Civ)
 		for (FPersonHandle H : People) { Sum += XWBonds::GetEffective(World, H, TEXT("Respect"), King); }
 		Value = People.Num() > 0 ? Sum / People.Num() : 50.0f;   // 一国只有王一个人：算中间
 	}
-	Cache.Values.Add(Civ, Value);
+	Cache.LegitCache.Add(Civ, Value);
 	return Value;
 }
 
@@ -142,7 +137,7 @@ void AddLegitimacy(FXWWorld& World, FCivilizationHandle Civ, float Amount, FName
 	TArray<FPersonHandle> People;
 	CivPeople(World, Civ, King, People);
 	for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), Amount, Reason); }
-	LegitCache().Turn = INDEX_NONE;
+	World.Scratch.Authority.LegitTurn = INDEX_NONE;
 }
 
 void TickYear(FXWWorld& World)
@@ -162,7 +157,7 @@ void TickYear(FXWWorld& World)
 			if (P && !P->IsMonster() && H != King && P->Civilization == City->Civilization) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), Amount, TEXT("BardStage")); }
 		}
 	}
-	LegitCache().Turn = INDEX_NONE;
+	World.Scratch.Authority.LegitTurn = INDEX_NONE;
 }
 
 

@@ -222,16 +222,18 @@ namespace XWC3EdictImpl
 		return Id == FName(TEXT("SendExplore")) || Id == FName(TEXT("Explore")) || Id == FName(TEXT("SendFoundCity")) || Id == FName(TEXT("SendExpedition")) || Id == FName(TEXT("SendTrial"));
 	}
 
-	/** 这一道的候选（探查、探索都在 SendExplore 那张清单里，按 Edict 分开）；同一回合、同一道只列一次 */
+	/** 这一道的候选（探查、探索都在 SendExplore 那张清单里，按 Edict 分开）；同一个世界、同一回合、同一道只列一次 */
 	const TArray<XWRules::FExpandCandidate>& Candidates()
 	{
 		static TArray<XWRules::FExpandCandidate> List;
+		static const FXWWorld* ForWorld = nullptr;
 		static FName ForEdict;
 		static int32 ForTurn = INDEX_NONE;
 		FXWWorld* W = XWC3Court::WorldMutable();
-		if (!W) { List.Reset(); return List; }
-		if (ForEdict != EdictId() || ForTurn != W->GetCurrentTurn())
+		if (!W) { List.Reset(); ForWorld = nullptr; return List; }
+		if (ForWorld != W || ForEdict != EdictId() || ForTurn != W->GetCurrentTurn())
 		{
+			ForWorld = W;
 			ForEdict = EdictId();
 			ForTurn = W->GetCurrentTurn();
 			List.Reset();
