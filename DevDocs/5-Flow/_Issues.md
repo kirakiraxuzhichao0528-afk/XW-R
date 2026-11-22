@@ -152,7 +152,7 @@
 | Q-172 | `FMapGenerator` 的 `DebugImageDirectory`（`SetDebugImageDirectory` / `GetDebugImageDirectory`）没人调，`MapGenerator.cpp` 那个出调试图的分支走不到（调试图现在由控制台命令直接调 `DumpAll`）：删掉（冗余审计 S5-24；11-22 卡头改回保留，第 207 问） | 待办 | [LAND.MapGen](../2-Systems/WORLD/地图生成.md) |  |
 | Q-173 | 「来源倒下就清掉效果」没接上：`FBattleEffects::OnSourceWounded` 没人调，`FEffectInstance::bPersistsAfterSourceWounded` 从没设成假（进存档）：要定规则，接上或连字段一起删（冗余审计 S5-31，用户 11-20 定挂起；11-22 卡头改回保留，第 207 问） | 待设计 | [BASE.Effects](../2-Systems/WORLD/效果.md) |  |
 | Q-177 | 第 600 年犹格失智（aqw，2026-11-21）：种子 20261112 600 年，第 600 年池子跌破理智线（10 万）→ 两层屏障撤、世界终结（aqt 同一年池子 45.9 万）；第 600 年人口 1076、城 38（aqt 811 / 34），人多城多来自第 189、190 问「主事当场答条件」以后建城 53（aqt 31）。设计目标「整局约 600 年」（上面「理性总量 200 万」一行），这一局正好到点，合不合适留到 L9c 全局调数；同一局没进蒸汽见 Q-174 | 待设计 | [YOG.Reason](../2-Systems/WORLD/账.md) | (第 192 问，2026-11-21) |
-| Q-226 | 神谕预先写好的措辞不走文书：`Oracles.cpp` 不写文书，措辞也没按犹格离理智线多远分档；要定神谕写不写文书（种类、事实、两层话）、措辞分几档 | 待设计（C1 总结把「牌的话」排在循环做完以后） | [BASE.Documents](../2-Systems/WORLD/文书与案.md) | (卡头核对第 207 问甲，2026-11-22) |
+| Q-226 | 神谕预先写好的措辞不走文书：`Oracles.cpp` 不写文书；要定神谕写不写文书（种类、事实、两层话）。措辞随犹格疯度分档那一层随第 213 问删了，不在这条里 | 待设计（C1 总结把「牌的话」排在循环做完以后） | [BASE.Documents](../2-Systems/WORLD/文书与案.md) | (卡头核对第 207 问甲，2026-11-22) |
 | Q-227 | 剧情借呈报递出没做：`Memorials.cpp` / `Cases.cpp` 不调剧情；剧情现在关着，改不改长跑要看剧情怎么写 | 待设计（等 C4 剧情） | [BASE.Documents](../2-Systems/WORLD/文书与案.md) | (卡头核对第 207 问甲，2026-11-22) |
 | Q-228 | 汽船与铁路（科 11）没做：平时一年多走几格、海路与商路更快。现在路随时代升级（`XWMovement::ApplyRoadEra`），`Star.Railway` 只解锁 `Unlock.SteamDock`，商路寻路仍只走陆地；做了会改长跑 | 待设计 | [BASE.Movement](../2-Systems/WORLD/移动.md) | (卡头核对第 207 问甲，2026-11-22) |
 | Q-230 | 灾害的地图特效：只有活跃的火山有单独的模型（`XWMapRenderer.cpp`），冒烟、喷发、焦土、地震裂地、火都没有 | 待做（美术升级） | [LAND.Disasters](../2-Systems/WORLD/灾害.md) | (卡头核对第 207 问甲，2026-11-22) |
