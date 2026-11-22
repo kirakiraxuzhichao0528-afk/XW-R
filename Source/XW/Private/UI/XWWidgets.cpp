@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/XWWidgets.h"
+#include "UI/C3/XWC3Widgets.h"
 
 #include "GeneralProjectSettings.h"
 #include "Framework/Application/SlateApplication.h"
@@ -38,27 +39,7 @@ TSharedRef<SWidget> XWMakeDivider()
 void XWPaintPolygon(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
 	TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color)
 {
-	const int32 N = LocalPoints.Num();
-	if (N < 3 || Color.A <= 0.0f) { return; }
-	const FSlateResourceHandle White = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*FCoreStyle::Get().GetBrush(TEXT("WhiteBrush")));
-	const FSlateRenderTransform& Xf = Geometry.GetAccumulatedRenderTransform();
-	const FColor C = Color.ToFColor(true);
-	FVector2f Centre(0.0f, 0.0f);
-	for (const FVector2f& P : LocalPoints) { Centre += P; }
-	Centre /= (float)N;
-	TArray<FSlateVertex> Verts;
-	TArray<SlateIndex> Indices;
-	Verts.Reserve(N + 1);
-	Indices.Reserve(N * 3);
-	Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, Centre, FVector2f(0.5f, 0.5f), C));
-	for (const FVector2f& P : LocalPoints) { Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, P, FVector2f(0.5f, 0.5f), C)); }
-	for (int32 I = 0; I < N; ++I)
-	{
-		Indices.Add(0);
-		Indices.Add((SlateIndex)(1 + I));
-		Indices.Add((SlateIndex)(1 + (I + 1) % N));
-	}
-	FSlateDrawElement::MakeCustomVerts(OutDrawElements, Layer, White, Verts, Indices, nullptr, 0, 0);
+	XWC3::PaintPolygon(OutDrawElements, Layer, Geometry, LocalPoints, Color);   // 只留一份（代码规范 A4）
 }
 
 void XWPaintStripes(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
