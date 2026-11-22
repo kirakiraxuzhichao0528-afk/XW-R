@@ -148,52 +148,59 @@ namespace
 
 	// --- 参数解析 ---------------------------------------------------------------
 
+	// 序号写法（国、城是 GetAll 列表的序号，人是「#序号」）照旧；名字与「下标.代数」交给指令层 XWCommand::Parse*（代码规范 A4，CS-2-04）
+
 	FCivilizationHandle ParseCiv(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-		const int32 Index = Args.IsValidIndex(At) ? FCString::Atoi(*Args[At]) : 0;
-		if (!Civs.IsValidIndex(Index))
+		if (!Args.IsValidIndex(At) || Args[At].IsNumeric())
 		{
+			TArray<FCivilizationHandle> Civs;
+			World.GetEntities().GetAllCivilizations(Civs);
+			const int32 Index = Args.IsValidIndex(At) ? FCString::Atoi(*Args[At]) : 0;
+			if (Civs.IsValidIndex(Index)) { return Civs[Index]; }
 			XW_DEV_LOG(TEXT("No civilization #%d (%d in total)"), Index, Civs.Num());
 			return FCivilizationHandle();
 		}
-		return Civs[Index];
+		FCivilizationHandle Out;
+		if (XWCommand::ParseCiv(World, Args[At], Out)) { return Out; }
+		XW_DEV_LOG(TEXT("Civilization not found: %s (index, name or index.generation)"), *Args[At]);
+		return FCivilizationHandle();
 	}
 
 	FCityHandle ParseCity(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetAllCities(Cities);
-		if (!Args.IsValidIndex(At) || !Args[At].IsNumeric() || !Cities.IsValidIndex(FCString::Atoi(*Args[At])))
+		if (Args.IsValidIndex(At) && Args[At].IsNumeric())
 		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetAllCities(Cities);
+			const int32 Index = FCString::Atoi(*Args[At]);
+			if (Cities.IsValidIndex(Index)) { return Cities[Index]; }
 			XW_DEV_LOG(TEXT("Bad city index (%d cities; see XW.Civ.Show <civ>)"), Cities.Num());
 			return FCityHandle();
 		}
-		return Cities[FCString::Atoi(*Args[At])];
+		FCityHandle Out;
+		if (Args.IsValidIndex(At) && XWCommand::ParseCity(World, Args[At], Out)) { return Out; }
+		XW_DEV_LOG(TEXT("City not found: %s (index, name or index.generation; see XW.Civ.Show <civ>)"), Args.IsValidIndex(At) ? *Args[At] : TEXT("-"));
+		return FCityHandle();
 	}
 
 	FPersonHandle ParsePerson(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
 		if (!Args.IsValidIndex(At))
 		{
-			XW_DEV_LOG(TEXT("Missing person (name or #index)"));
+			XW_DEV_LOG(TEXT("Missing person (name, #index or index.generation)"));
 			return FPersonHandle();
 		}
-		TArray<FPersonHandle> People;
-		World.GetEntities().GetAllPeople(People);
-
 		const FString& Arg = Args[At];
 		if (Arg.StartsWith(TEXT("#")))
 		{
+			TArray<FPersonHandle> People;
+			World.GetEntities().GetAllPeople(People);
 			const int32 Index = FCString::Atoi(*Arg.Mid(1));
 			if (People.IsValidIndex(Index)) { return People[Index]; }
 		}
-		for (FPersonHandle Handle : People)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(Handle);
-			if (Person && Person->Name == Arg) { return Handle; }
-		}
+		FPersonHandle Out;
+		if (XWCommand::ParsePerson(World, Arg, Out)) { return Out; }
 		XW_DEV_LOG(TEXT("Person not found: %s"), *Arg);
 		return FPersonHandle();
 	}
