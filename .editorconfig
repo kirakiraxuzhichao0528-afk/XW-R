@@ -1,0 +1,5 @@
+# Code standard CS-13-01 (DevDocs/4-Engineering/code standard): tabs only. Line endings and BOM are left as each file has them (CS-13-02).
+root = true
+
+[*.{h,cpp,cs}]
+indent_style = tab
