@@ -502,10 +502,19 @@
 
 | 文件 | 卡片 |
 | --- | --- |
+| `/Game/ANIME_SKYBOX_V3` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/Collections` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/Developers` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/ArtAssets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `/Game/XW/ArtStyle` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/CharacterMaker2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/KayKit` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
+| `/Game/XW/Licenses` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `/Game/XW/Looks` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/Maps/L_XWArtTest` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/Maps/L_XWFront` | [UI.MainMenu](../3-Art/UI/主菜单.md) |
+| `/Game/XW/Maps/L_XWGame` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `/Game/XW/Maps/L_XWMakerStage` | [UI.CharacterMaker](../3-Art/UI/角色工坊.md) |
 | `/Game/XW/Materials` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `/Game/XW/Monsters2D` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `/Game/XW/Prim` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
@@ -529,11 +538,6 @@
 
 （无）
 
-### 资产目录（6）
+### 资产目录（0）
 
-- `/Game/XW/ArtAssets`
-- `/Game/XW/Licenses`
-- `/Game/XW/Maps`
-- `/Game/ANIME_SKYBOX_V3`
-- `/Game/Collections`
-- `/Game/Developers`
+（无）
