@@ -265,7 +265,7 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 
 	const FPathwayDef* Def = FindPathway(Pathway);
 
-	// 途径查不到就只给底盘：一个四维平均的神，不是四维全 0 的靶子（旧 H-54）
+	// 途径查不到就只给底盘：一个四维平均的神，不是四维全 0 的靶子
 	if (!Def)
 	{
 		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)

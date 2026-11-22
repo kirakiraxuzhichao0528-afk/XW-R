@@ -72,7 +72,7 @@ namespace
 			if (Section.Contains(FName(*Key))) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" duplicate: ") + Key); continue; }
 			Section.Add(FName(*Key), Value);
 		}
-		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它，旧 H-20）
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它）
 		{
 			const TMap<FName, float>* Section = Out.Find(TEXT("YieldWeight"));
 			if (!Section || !Section->Contains(FName(GetYieldId((EYieldType)Y)))) { OutErrors.Add(FString::Printf(TEXT("%s missing YieldWeight %s"), File, GetYieldId((EYieldType)Y))); }

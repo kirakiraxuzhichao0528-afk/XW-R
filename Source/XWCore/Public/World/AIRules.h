@@ -10,7 +10,7 @@ struct FCivilization;
 /**
  * 规则兜底的权重与阈值表 `AIRules.csv`（AI 第 c 步起）：一行一条「类别、键、值」。
  * 类别：研究解锁 · 研究加分 · 产出权重 · 排产区域 · 信条方向 · 阈值（各类的键见表头注释）。阈值、产出权重一行都不能少。
- * 产出权重不只给 AI 用：市民分配、文化扩边挑格也读它（旧 H-20）。
+ * 产出权重不只给 AI 用：市民分配、文化扩边挑格也读它。
  *
  * 国策的倾向（第一版落地 L3d-2；原王的方针 `AI/Directions.csv` 与方略的倾向 `AI/MethodLeans.csv` 并进国策表 `Policies.csv` 的 `Leans` 列）：
  * 每条写几项「类别 键 ×系数」或「阈值 键 +数」。读权重、阈值时传文明进来，就按它立着的国策调（系数先乘、加数后加；几条一起算）；
@@ -28,7 +28,7 @@ namespace XWAIRules
 	/** 阈值（表里必须有，加载时查过）。`Civ` 非空时按它的方针调 */
 	XWCORE_API float GetThreshold(const TCHAR* Key, const FCivilization* Civ = nullptr);
 
-	/** 一份产出按「产出权重」折算成一个数（市民分配、文化扩边、城主排产与买地共用，旧 H-20）。`Civ` 非空时按它的方针调 */
+	/** 一份产出按「产出权重」折算成一个数（市民分配、文化扩边、城主排产与买地共用）。`Civ` 非空时按它的方针调 */
 	XWCORE_API float WeightedYield(const FYields& Yields, const FCivilization* Civ = nullptr);
 
 	/** 方针的一项调整 */

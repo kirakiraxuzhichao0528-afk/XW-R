@@ -316,7 +316,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cand.Inputs.Add(TEXT("Power"), RatioTo(World, *C, X->Other));
 		Cand.Inputs.Add(TEXT("KingGrudge"), TheirKing.IsSet() ? XWBonds::GetGrudge(World, C->King, TheirKing) : 0.0f);
 		{
-			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 − 关系值（神谕要打击它一项 Q-155 作废后删了）（L9c 相遇与打仗：只算 EnmityOpinionShare 成）；考量 A.Dislike 读它
+			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 − 关系值（L9c 相遇与打仗：只算 EnmityOpinionShare 成）；考量 A.Dislike 读它
 			const FOpinionBreakdown Opinion = XWDiplomacy::ComputeOpinion(World, C->Civ, X->Other);
 			const float Border = -Opinion.Contributions[(int32)EOpinionSource::BorderTension];
 			const float Enmity = Border + Threshold(TEXT("EnmityKingGrudge")) * Cand.Inputs.FindRef(TEXT("KingGrudge")) - Threshold(TEXT("EnmityOpinionShare")) * Opinion.Total;

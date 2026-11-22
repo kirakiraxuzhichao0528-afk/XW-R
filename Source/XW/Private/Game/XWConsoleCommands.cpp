@@ -99,11 +99,10 @@
  *   进程跑完继续挂着，一直占着 `Binaries/Win64/*.dll` —— 下一次编译直接 **LNK1104**。
  *
  *   ⭐⭐ 开发日志里反复出现的「另一会话的 UnrealEditor-Cmd 占着 DLL」
- *      和 旧 H-83 猜的「两个实例并发」，⚠️ 多半就是这么来的：
+ *      和「两个实例并发」的猜测，⚠️ 多半就是这么来的：
  *      ⭐⭐⭐ **不是别人没关，是这条命令行关不掉。**
  *
  *   ⏳ 暂时的办法：跑完**手动杀进程**（`Stop-Process -Name UnrealEditor-Cmd`）。
- *      🔗 旧 H-87
  *
  * 【⚠️ 它们不进正式流程】只在控制台里手动敲。
  * ============================================================================
@@ -1090,7 +1089,7 @@ static void StepTurns(const TArray<FString>& Args)
 } // namespace
 
 
-/** ⭐ XW.Data.Reload —— 重读全部数据表（旧 H-13，2026-09-26）。改完 `Content/XW/Data/` 里的表不用重新编译 */
+/** ⭐ XW.Data.Reload —— 重读全部数据表（2026-09-26）。改完 `Content/XW/Data/` 里的表不用重新编译 */
 static void ReloadDataTables()
 {
 	TArray<FString> Names;
