@@ -24,7 +24,7 @@
 const TCHAR* GetTarotRankId(ETarotRank Rank)
 {
 	static const TCHAR* const Ids[] = { TEXT("Ace"), TEXT("Two"), TEXT("Three"), TEXT("Four"), TEXT("Five"), TEXT("Six"), TEXT("Seven"), TEXT("Eight"), TEXT("Nine"), TEXT("Ten"), TEXT("Page"), TEXT("Knight"), TEXT("Queen"), TEXT("King") };
-	return Rank < ETarotRank::Num ? Ids[(int32)Rank] : TEXT("?");
+	return Rank < ETarotRank::Num ? Ids[static_cast<int32>(Rank)] : TEXT("?");
 }
 
 const TCHAR* GetEdictClassId(EEdictClass Class)
@@ -99,7 +99,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Form"), TEXT("Settle"), TEXT("Verb"), TEXT("Target"), TEXT("Review"),
-			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Status"), TEXT("Harms"), TEXT("Rank"), TEXT("Kind"), TEXT("Route") };
+			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Harms"), TEXT("Rank"), TEXT("Kind"), TEXT("Route") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Edicts.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -131,25 +131,24 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("CooldownYears")), D.CooldownYears, OutErrors);
 			D.ErrandKind = XWData::ParseIdCell(T, Row, TEXT("ErrandKind"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("GateAll")), D.bGateAll, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("Secret")), D.bSecret, OutErrors);   // 暗中（L9c 派遣树）
-			D.Status = XWData::ParseIdCell(T, Row, TEXT("Status"));
+			XWData::ParseBoolCell(T, Row, C(TEXT("Secret")), D.bSecret, OutErrors);   // 暗中
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Harms")), D.bHarms, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetTarotRankId, D.Rank, OutErrors);   // 小阿卡纳（L8c5t）
-			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));   // 派遣树小类（L9c 第 11 行界面）
+			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetTarotRankId, D.Rank, OutErrors);   // 小阿卡纳
+			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));   // 派遣树小类
 			D.PlanKind = XWData::ParseIdCell(T, Row, TEXT("PlanKind"));
 			if (D.PlanKind.IsNone()) { D.PlanKind = D.ErrandKind; }
-			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Solo")), D.bSolo, OutErrors);   // 一个人去做的事（L9c 神授）
-			D.Kind = XWData::ParseIdCell(T, Row, TEXT("Kind"));   // 敕令的种与路（2.0 落地 C1-6）
+			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Solo")), D.bSolo, OutErrors);   // 一个人去做的事
+			D.Kind = XWData::ParseIdCell(T, Row, TEXT("Kind"));   // 敕令的种与路
 			D.Route = XWData::ParseIdCell(T, Row, TEXT("Route"));
 			static const TSet<FName> Routes = { TEXT("Edict"), TEXT("Free"), TEXT("Rescript"), TEXT("Delegated"), TEXT("Entry"), TEXT("Delete") };
 			if (!Routes.Contains(D.Route)) { OutErrors.Add(T.Where(Row, TEXT("Route")) + TEXT(" must be Edict, Free, Rescript, Delegated, Entry or Delete")); }
-			if (const int32 UnlockCol = T.FindColumn(TEXT("Unlock")); UnlockCol != INDEX_NONE)   // 按手法的例外（内容审核第 8 批）
+			if (const int32 UnlockCol = T.FindColumn(TEXT("Unlock")); UnlockCol != INDEX_NONE)   // 按手法的例外
 			{
 				D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
 				if (!D.Unlock.IsNone() && !XWInstitutions::Find(D.Unlock)) { OutErrors.Add(T.Where(Row, TEXT("Unlock")) + TEXT(" unknown institution")); }
 			}
 			if (D.Route == FName(TEXT("Edict")) && !FindKind(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" not in EdictKinds.csv: ") + D.Kind.ToString()); }
-			if (D.Settle == EEdictSettle::Errand && D.Status.IsNone() && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
+			if (D.Settle == EEdictSettle::Errand && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }
 			if (D.bGateAll && D.Verb == ECommandVerb::Num) { OutErrors.Add(T.Where(Row, TEXT("GateAll")) + TEXT(" only for edicts that wrap a verb")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -229,7 +228,7 @@ const FEdictKindDef* FindKind(FName Id)
 
 bool UsesCourt(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command)
 {
-	if (Def.Route != FName(TEXT("Edict")) || Command.bRescripted || Command.Delegate.IsSet()) { return false; }   // 机构代下的不占（两个入口梳理 T3）
+	if (Def.Route != FName(TEXT("Edict")) || Command.bRescripted || Command.Delegate.IsSet()) { return false; }   // 机构代下的不占
 	const FPerson* P = World.GetEntities().FindPerson(Command.Issuer);
 	return P && P->Civilization.IsSet() && P->Civilization == XWYogStart::FindYogCivilization(World);
 }
@@ -249,7 +248,7 @@ ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def)
 {
 	(void)World;
 	if (Def.bSecret) { return ETarotSuit::Swords; }   // 暗中的（原密谕）
-	switch (Def.Class)   // 按类（精力 2026-11-07 删，D1-4：原来先看花哪类精力）
+	switch (Def.Class)   // 按类
 	{
 	case EEdictClass::Foreign: return ETarotSuit::Swords;
 	case EEdictClass::Rite:   return ETarotSuit::Cups;
@@ -267,7 +266,7 @@ float GetPips(const FEdictDef& Def)
 	case ETarotRank::Queen:  return P.QueenPips;
 	case ETarotRank::King:   return P.KingPips;
 	case ETarotRank::Num:    return 0.0f;
-	default:                return (float)((int32)Def.Rank + 1);
+	default:                return static_cast<float>(static_cast<int32>(Def.Rank) + 1);
 	}
 }
 
@@ -279,8 +278,8 @@ float GetDanger(FName Id)
 
 bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def)
 {
-	// 敕令跟机构走（内容审核第 8 批，用户 11-12 定甲）：先看这一道自己写的机构（按手法的例外），再看它的种（`EdictKinds.csv` 的 Unlock）；
-	// 都空 = 开局就能下（没有种的：案里准、下放、入口）；立过这个机构就能下，被新机构接替了也算。星上不再挂敕令
+	// 敕令跟机构走：先看这一道自己写的机构（按手法的例外），再看它的种（`EdictKinds.csv` 的 Unlock）；
+	// 都空 = 开局就能下（没有种的：案里准、下放、入口）；立过这个机构就能下，被新机构接替了也算。星上不挂敕令
 	if (!World.GetEntities().FindCivilization(Civ)) { return false; }
 	FName Institution = Def.Unlock;
 	if (Institution.IsNone()) { if (const FEdictKindDef* Kind = FindKind(Def.Kind)) { Institution = Kind->Unlock; } }
@@ -310,17 +309,17 @@ bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& 
 
 FEdictReviewResult Review(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, const FXWCommand& Command)
 {
-	// 掌玺大臣府封还（2.0 落地 C1-6，汇总第 44 条：过审投票删，只留封还与王强行）：立了掌玺大臣府、这一道要过审的，
+	// 掌玺大臣府封还（没有过审投票，只有封还与王强行）：立了掌玺大臣府、这一道要过审的，
 	// 掌玺大臣看分量（Stake + 对他自己吃亏的）加他对王的不满（意愿是负的部分）；过了线就封还，王可以强行签发（本国人对王尊敬 −）
 	FEdictReviewResult R;
-	if (!NeedsReview(World, Def, Command) || Def.bSecret) { return R; }   // 密令不经掌玺大臣府（C1-9）
+	if (!NeedsReview(World, Def, Command) || Def.bSecret) { return R; }   // 密令不经掌玺大臣府
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	const FPersonHandle Sealer = XWOffices::GetHead(World, Civ, TEXT("Inst.PrivySeal"));
 	if (!Sealer.IsSet() || Sealer == King) { return R; }   // 没立掌玺大臣府、没人：没人拦旨
 	const FEdictParams& P = Params();
 	float Score = Def.Stake + SelfStake(Def, Command, Sealer) + FMath::Max(0.0f, -XWAuthority::GetWill(World, Sealer, Civ));
 	if (Command.Promises.Contains(Sealer)) { Score -= P.WillPromise; }
-	if (Command.Review == (uint8)EEdictReviewMode::Pressure) { Score -= P.WillPressure; }
+	if (Command.Review == static_cast<uint8>(EEdictReviewMode::Pressure)) { Score -= P.WillPressure; }
 	R.Kind = ERegimeReview::Council;
 	FEdictVote& V = R.Votes.AddDefaulted_GetRef();
 	V.Person = Sealer;

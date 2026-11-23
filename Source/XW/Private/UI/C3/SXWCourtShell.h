@@ -10,10 +10,10 @@ class SBox;
 namespace XWC3 { class SRack; }
 
 /**
- * C3 第 1 步：临世外壳（规格-01 第三节 S1 ~ S11，S3b）。读真实的临世状态（`FXWWorld::Court`），按钮发指令层的动词。
+ * 临世外壳（规格-01 第三节 S1 ~ S11，S3b）。读真实的临世状态（`FXWWorld::Court`），按钮发指令层的动词。
  * 顶条：第 N 次临世 · 固定几段的进度 · 下一颗星 · 神谕 · 敕令与召见的次数；右边祈愿栏；左下「看地图」「敕令 剩 N」；右下主钮「继续」。
  * 中间是这一段的页：这一步是占位页，「无事」页是真的；固定的几段走完停在入口页（`SXWCourtHub`）。
- * 不改游戏流程（第 91 问甲）：开发命令 XW.UI.Show Court 打开，挂在 SXWLayerHost 的整页层。
+ * 不改游戏流程：开发命令 XW.UI.Show Court 打开，挂在 SXWLayerHost 的整页层。
  */
 class SXWCourtShell : public SCompoundWidget
 {
@@ -54,6 +54,7 @@ private:
 	TSharedPtr<XWC3::SRack> Rack;
 
 	TSharedRef<SWidget> MakeTopBar();
+	TSharedRef<SWidget> MakeSegProgress();
 	TSharedRef<SWidget> MakeBottomLeft();
 	TSharedRef<SWidget> MakeMainButton();
 	void Refresh(bool bForce);

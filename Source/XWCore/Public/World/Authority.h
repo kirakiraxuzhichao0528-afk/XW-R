@@ -13,10 +13,10 @@ struct FXWCommand;
 enum class ECommandVerb : uint8;
 
 /**
- * 王的威望（第一版落地 L3a，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）。
+ * 王的威望（卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）。
  *
  * - 威望：不另存，按关系网络里每个人对王的情感读（恩、威、恨）
- * - 名分（正统性）：不另存，本国人对王尊敬的平均，每国每回合算一次（2.0 落地 B7-9）；加减名分 = 加减本国每个人对王的尊敬
+ * - 名分（正统性）：不另存，本国人对王尊敬的平均，每国每回合算一次；加减名分 = 加减本国每个人对王的尊敬
  * - 意愿（`GetWill`）：他心里的王，只在这里定一份公式；听令、过审（掌玺大臣封还）、呈报（层层上递压不压、异象信不信）、派系都读它
  */
 
@@ -24,19 +24,18 @@ enum class ECommandVerb : uint8;
 struct FAuthorityParams
 {
 
-	// --- 威望与名分（L3a-2）---
+	// --- 威望与名分 ---
 	/** 恩 = 尊敬、好感、感恩按这几个权重加起来，和爱慕取大 */
 	float GraceRespect = 0.4f;
 	float GraceAffection = 0.3f;
 	float GraceGratitude = 0.3f;
 	/** 威 = 畏惧 − 轻蔑 × 它 */
 	float DreadContempt = 0.5f;
-	/** 主线神谕办成、到期没办：每一档加减多少（第一版落地 L5b：按档位，一 ~ 四档 ±4 ~ ±16）；献上给本国的神（祭祀） */
-	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少（L5b） */
+	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少 */
 	float LegitimacyOmen = 3.0f;
 	float LegitimacyDeceitExposed = 5.0f;
 
-	// --- 意愿（第一版落地 L3d-4；听令、过审、派系同一套）---
+	// --- 意愿（听令、过审、派系同一套）---
 	float WillDread = 0.5f;
 	float WillLegitimacy = 0.3f;
 	float WillLoyalty = 0.2f;
@@ -46,10 +45,10 @@ struct FAuthorityParams
 	/** 王握他的把柄 + ；王每欠他一次人情 − */
 	float WillLeverage = 20.0f;
 	float WillFavorOwed = 5.0f;
-	/** 欠饷：每欠一回合意愿 −、最多 −（第一版落地 L4-5） */
+	/** 欠饷：每欠一回合意愿 −、最多 − */
 	float WillArrears = 2.0f;
 	float WillArrearsMax = 10.0f;
-	/** 以情为质（第一版落地 L6）：王扣着他最在乎的人，意愿 + */
+	/** 以情为质：王扣着他最在乎的人，意愿 + */
 	float WillHostage = 30.0f;
 };
 
@@ -61,7 +60,7 @@ struct FKingRegard
 	float Hate = 0.0f;
 };
 
-/** 意愿拆成几项（L3d-4；听令的理由取最拖后腿的那一项） */
+/** 意愿拆成几项（听令的理由取最拖后腿的那一项） */
 struct FWillParts
 {
 	float Grace = 0.0f, Dread = 0.0f, Hate = 0.0f, Legitimacy = 0.0f, Loyalty = 0.0f, Faith = 0.0f, Leverage = 0.0f, Favor = 0.0f, Arrears = 0.0f, Hostage = 0.0f;
@@ -70,7 +69,7 @@ struct FWillParts
 
 namespace XWAuthority
 {
-	// --- 威望与名分（L3a-2）---
+	// --- 威望与名分 ---
 	/** Who 心里的王 King：恩、威、恨 */
 	XWCORE_API FKingRegard GetRegard(const FXWWorld& World, FPersonHandle Who, FPersonHandle King);
 	/** 本国所有人（王自己除外）心里的王的平均（界面的总读数） */
@@ -80,7 +79,7 @@ namespace XWAuthority
 	/** 给这国的王的名分加减（凶兆、强行颁布、谋划成事等以后从这里写）；没有王不写 */
 	XWCORE_API void AddLegitimacy(FXWWorld& World, FCivilizationHandle Civ, float Amount, FName Reason);
 	/**
-	 * 意愿（第一版落地 L3d-4，用户定问题 4 乙）：Who 肯不肯替 Civ 的王办事 =
+	 * 意愿：Who 肯不肯替 Civ 的王办事 =
 	 * 恩 + 0.5 威 − 恨 + 0.3 ×（名分 − 50）+ 0.2 ×（对王忠诚 − 30）+ 0.2 ×（对本国主神信仰 − 50）+ 王握他把柄 20 − 王欠他人情 5 / 次。
 	 * 听令（再乘顺从、减危险度）、过审（再减利害）、呈报（< 0 压下、信异象）、派系（意愿太低算不满）都读它；他就是王返回 0
 	 */

@@ -59,7 +59,7 @@ void FXWNoticeText::FindByWhen(const FString& When, TArray<const FXWNoticeDef*>&
 
 FText FXWNoticeText::Format(const FText& Template, const FXWNoticeArgs& Args)
 {
-	// ⚠️ 数字不要千分位 —— ⭐ 「第 1,234 回合」不是人话
+	// 数字不要千分位 —— 「第 1,234 回合」不是人话
 	FNumberFormattingOptions Plain;
 	Plain.SetUseGrouping(false);
 

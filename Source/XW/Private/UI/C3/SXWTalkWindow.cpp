@@ -311,7 +311,7 @@ namespace XWC3TalkImpl
 			const bool bEdict = Def.Via == FName(TEXT("Edict"));
 			const FName Act = Def.Id;
 			const int32 Thread = D->Case;
-			if (bEdict)   // 修改后批准、调查核实：开谕令单简版（C3 第 6 步）
+			if (bEdict)   // 修改后批准、调查核实：开谕令单简版
 			{
 				FText EWhy;
 				const bool bAmend = Act == FName(TEXT("Act.Amend"));
@@ -394,25 +394,17 @@ namespace XWC3TalkImpl
 			FString K = FString::Printf(TEXT("%d|%d|%d|%d|%d|%d|%s|%d|%d|%s|%d|%d"), D->Id, D->Lines.Num(), Revealed(), D->Seats.Num(), D->Files.Num(), D->bPokerFace ? 1 : 0, *D->Notice,
 				QuoteLine(), Target().IsSet() ? Target().Index : -1, *Intent().ToString(), Paused() ? 1 : 0, D->Case);
 			K += FString::Printf(TEXT("|w%d"), D->Waiting.IsSet() ? D->Waiting.Index : -1);   // 等大模型的那个人变了：重画「正在输入」
-			for (const FTalkSeat& S : D->Seats) { K += FString::Printf(TEXT("|%d%d"), (int32)S.Stance, S.bMuted ? 1 : 0); }
+			for (const FTalkSeat& S : D->Seats) { K += FString::Printf(TEXT("|%d%d"), static_cast<int32>(S.Stance), S.bMuted ? 1 : 0); }
 			for (const FDialogueLine& L : D->Lines) { K += L.Face.ToString(); }
-			for (const FTalkFile& F : D->Files) { K += FString::FromInt((int32)F.Trust); }
+			for (const FTalkFile& F : D->Files) { K += FString::FromInt(static_cast<int32>(F.Trust)); }
 			return K;
 		}
 
-		void Rebuild()
+		// 群头（T2）：场名、第几议题、案名、暂停与不露喜怒
+		static TSharedRef<SHorizontalBox> TalkHead(const FXWWorld* W, const FDialogue* D, bool bCouncil, bool bSummons, const FDocCase* Case)
 		{
 			using namespace XWTheme;
 			using namespace XWC3;
-			Shown = Key();
-			const FXWWorld* W = XWC3Court::World();
-			const FDialogue* D = Open();
-			if (!W || !D) { Body->SetContent(SNullWidget::NullWidget); return; }
-			const bool bCouncil = D->Kind == FName(TEXT("Council"));
-			const bool bSummons = D->Kind == FName(TEXT("Summons")) || D->Kind == FName(TEXT("Space"));
-			const FDocCase* Case = D->Case != INDEX_NONE ? XWDocs::FindCase(*W, D->Case) : nullptr;
-
-			// 群头（T2）
 			int32 Topic = 0;
 			for (const FDialogue& X : W->Dialogues.List) { if (X.Kind == D->Kind && X.Turn == D->Turn && X.Id <= D->Id) { ++Topic; } }
 			FSlateFontInfo HF = Kai(ESize::Heading3, true);
@@ -442,22 +434,14 @@ namespace XWC3TalkImpl
 				Head->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[SNew(SButtonC3).Kind(bPoker ? EButton::PaperLine : EButton::Paper).Width(120.f).Text(XWText::Get(TEXT("UI.Talk.Poker"))).OnClicked(FSimpleDelegate::CreateLambda([bPoker]() { XWC3Talk::Act(TEXT("PokerFace"), [bPoker](FXWCommand& C) { C.bFlag = !bPoker; }); }))];
 			}
+			return Head;
+		}
 
-			// 发言（T3 ~ T6）
-			TSharedRef<SScrollBox> Lines = SNew(SScrollBox);
-			const int32 N = FMath::Min(Revealed(), D->Lines.Num());
-			for (int32 I = 0; I < N; ++I) { Lines->AddSlot()[MakeLine(*D, I)]; }
-			if (N < D->Lines.Num())
-			{
-				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Coming"), TEXT("Who"), PersonName(D->Lines[N].Speaker)), Sans(ESize::S), Dim)];
-			}
-			else if (D->Waiting.IsSet())   // 大模型在答：那个人后面「正在输入……」（全局逻辑「等大模型」）
-			{
-				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Typing"), TEXT("Who"), PersonName(D->Waiting)), Sans(ESize::S), Dim)];
-			}
-			Lines->ScrollToEnd();
-
-			// 输入区（T7）
+		// 输入区（T7）：引用与对象、五种说法、附言、发言
+		static TSharedRef<SWidget> TalkInput(const FDialogue* D)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
 			TSharedRef<SHorizontalBox> Chips = SNew(SHorizontalBox);
 			if (D->Lines.IsValidIndex(QuoteLine()))
 			{
@@ -511,14 +495,20 @@ namespace XWC3TalkImpl
 							C.Id = Intent();
 							C.Reason = Note();
 							C.Quote = QuoteLine();
-							C.bFlag = XWLLM::IsEnabled() && XWLLM::IsAvailable();   // 第 113 问甲：开着大模型且有密钥时等它演（规则给档、模型在上下一档内写 said / inner）；关着、没密钥、超时都照规则那一档的模板句
+							C.bFlag = XWLLM::IsEnabled() && XWLLM::IsAvailable();   // 开着大模型且有密钥时等它演（规则给档、模型在上下一档内写 said / inner）；关着、没密钥、超时都照规则那一档的模板句
 							Issue(C, TEXT("Speak"));
 							Note().Reset(); QuoteLine() = INDEX_NONE;
 						}))
 					]
 				];
+			return Input;
+		}
 
-			// 侧栏（T8 ~ T11）
+		// 侧栏（T8 ~ T11）：在场、传人上殿、公告、文件、征询与裁决、结束
+		TSharedRef<SVerticalBox> TalkSide(const FXWWorld* W, const FDialogue* D, bool bCouncil, bool bSummons) const
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
 			TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
 			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(XWText::Get(TEXT("UI.Talk.Seats")), Kai(ESize::L, true), Gold)];
 			for (const FTalkSeat& S : D->Seats)
@@ -579,7 +569,7 @@ namespace XWC3TalkImpl
 			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
 			[SNew(SButtonC3).Kind(EButton::Main).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.Decide"))).bEnabled(bCanDecide).Why(DecideNote).OnClicked(FSimpleDelegate::CreateLambda([]() { ShowDecideMenu(FSlateApplication::Get().GetCursorPos()); }))];
 			const FSimpleDelegate Ended = OnEnded;
-			auto EndTalk = [Ended]() { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); Ended.ExecuteIfBound(); };   // 规格 5-2 甲：没裁决的那份算搁置
+			auto EndTalk = [Ended]() { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); Ended.ExecuteIfBound(); };   // 没裁决的那份算搁置
 			if (bCouncil)
 			{
 				Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[SNew(SButtonC3).Kind(EButton::Second).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.NextTopic"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); }))];
@@ -589,6 +579,43 @@ namespace XWC3TalkImpl
 				WithTip(SNew(SButtonC3).Kind(EButton::Second).Width(250.f).Text(XWText::Get(bCouncil ? TEXT("UI.Talk.EndCouncil") : bSummons ? TEXT("UI.Talk.EndSummons") : TEXT("UI.Talk.EndSmall"))).OnClicked(FSimpleDelegate::CreateLambda(EndTalk)),
 					[](int32) { FTipContent T; T.Title = XWText::Get(TEXT("UI.Talk.ShelvedHint")); return T; })
 			];
+			return Side;
+		}
+
+		void Rebuild()
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			Shown = Key();
+			const FXWWorld* W = XWC3Court::World();
+			const FDialogue* D = Open();
+			if (!W || !D) { Body->SetContent(SNullWidget::NullWidget); return; }
+			const bool bCouncil = D->Kind == FName(TEXT("Council"));
+			const bool bSummons = D->Kind == FName(TEXT("Summons")) || D->Kind == FName(TEXT("Space"));
+			const FDocCase* Case = D->Case != INDEX_NONE ? XWDocs::FindCase(*W, D->Case) : nullptr;
+
+			// 群头（T2）
+			TSharedRef<SHorizontalBox> Head = TalkHead(W, D, bCouncil, bSummons, Case);
+
+			// 发言（T3 ~ T6）
+			TSharedRef<SScrollBox> Lines = SNew(SScrollBox);
+			const int32 N = FMath::Min(Revealed(), D->Lines.Num());
+			for (int32 I = 0; I < N; ++I) { Lines->AddSlot()[MakeLine(*D, I)]; }
+			if (N < D->Lines.Num())
+			{
+				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Coming"), TEXT("Who"), PersonName(D->Lines[N].Speaker)), Sans(ESize::S), Dim)];
+			}
+			else if (D->Waiting.IsSet())   // 大模型在答：那个人后面「正在输入……」（全局逻辑「等大模型」）
+			{
+				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Typing"), TEXT("Who"), PersonName(D->Waiting)), Sans(ESize::S), Dim)];
+			}
+			Lines->ScrollToEnd();
+
+			// 输入区（T7）
+			TSharedRef<SWidget> Input = TalkInput(D);
+
+			// 侧栏（T8 ~ T11）
+			TSharedRef<SVerticalBox> Side = TalkSide(W, D, bCouncil, bSummons);
 
 			Body->SetContent(
 				SNew(SPanelC3).Kind(EPanel::Big).bDash(true).Padding(FMargin(26.f, 24.f, 22.f, 18.f))

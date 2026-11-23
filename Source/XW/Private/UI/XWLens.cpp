@@ -40,10 +40,10 @@ namespace
 	FString DescribeDelta(const FYields& Before, const FYields& After)
 	{
 		TArray<FString> Parts;
-		for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
+		for (int32 I = 0; I < static_cast<int32>(EYieldType::Num); ++I)
 		{
-			const float D = After.Get((EYieldType)I) - Before.Get((EYieldType)I);
-			if (FMath::Abs(D) >= 0.05f) { Parts.Add(FString::Printf(TEXT("%+.0f %s"), D, GetYieldName((EYieldType)I))); }
+			const float D = After.Get(static_cast<EYieldType>(I)) - Before.Get(static_cast<EYieldType>(I));
+			if (FMath::Abs(D) >= 0.05f) { Parts.Add(FString::Printf(TEXT("%+.0f %s"), D, GetYieldName(static_cast<EYieldType>(I)))); }
 		}
 		return Parts.Num() > 0 ? FString::Join(Parts, TEXT(" ")) : XWText::Str(TEXT("Lens.NoChange"));
 	}
@@ -150,7 +150,7 @@ namespace
 		}
 	}
 
-	/** 岗位透镜（L9c 神授，2026-11-01 用户定）：本国城里每块在耕的地写是谁（锁了的标锁），区域写专家；点一格开小卡挑人、锁岗 */
+	/** 岗位透镜：本国城里每块在耕的地写是谁（锁了的标锁），区域写专家；点一格开小卡挑人、锁岗 */
 	void BuildPosts(const FXWWorld& World, FCivilizationHandle CivHandle, FXWLensData& Out)
 	{
 		TArray<FCityHandle> Cities;
@@ -206,7 +206,7 @@ namespace
 			M.Color = God ? XWLens::GodColor(Major) : XWColors::PaperDim;
 			TArray<FString>& Lines = Out.Hover.FindOrAdd(City->CenterTile);
 			Lines.Add(XWText::Fmt(TEXT("Lens.CityFaith"), TEXT("City"), FText::FromString(City->Name), TEXT("Faith"), FText::FromString(God ? XWText::Fmt(TEXT("Lens.MajorityFaith"), TEXT("God"), FText::FromString(God->Name)) : XWText::Str(TEXT("Lens.NoMajorityFaith")))));
-			if (bOwn) { Lines.Add(XWLens::DescribeCityFaith(World, H)); }   // 本国的城才给人数（别国等外交情报，用户 10-11 定）
+			if (bOwn) { Lines.Add(XWLens::DescribeCityFaith(World, H)); }   // 本国的城才给人数（别国等外交情报）
 		}
 	}
 }

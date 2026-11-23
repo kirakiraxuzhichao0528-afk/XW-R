@@ -88,7 +88,7 @@ namespace XWC3ShellPagesImpl
 		};
 		FVector2f Centre(0.f, 0.f);
 		for (const FVector2f& P : Pts) { Centre += P; }
-		Centre /= (float)N;
+		Centre /= static_cast<float>(N);
 		TArray<FSlateVertex> Verts;
 		TArray<SlateIndex> Indices;
 		Verts.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Xf, Centre, FVector2f(0.5f, 0.5f), ColorAt(Centre)));
@@ -116,12 +116,12 @@ namespace XWC3ShellPagesImpl
 			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			if (bRibbon)
 			{
-				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22.f, 0.f, 10.f, 0.f)   // 「>」只跟着能选的那一项（巡检 F5：灰着的项上不出箭头，免得看着像两个高亮）
+				Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(22.f, 0.f, 10.f, 0.f)   // 「>」只跟着能选的那一项（灰着的项上不出箭头，免得看着像两个高亮）
 					[SNew(SBox).WidthOverride(14.f)[SNew(STextBlock).Text(FText::FromString(TEXT(">"))).Font(Sans(ESize::L, true)).ColorAndOpacity_Lambda([this]() { return FSlateColor(bSelected.Get() && bEnabled ? Cream : FLinearColor::Transparent); })]];
 			}
 			FSlateFontInfo ItemFont = Sans(ESize::Heading3, false);
 			ItemFont.LetterSpacing = 250;   // 样张 13 .mi / .pi：字距 6px
-			// 说明（灰着的原因）放在名字下方，名字不再被挤断；灰项与能选的项同一种对齐（巡检第二轮 R2-G5）
+			// 说明（灰着的原因）放在名字下方，名字不被挤断；灰项与能选的项同一种对齐
 			const EHorizontalAlignment Align = bRibbon ? HAlign_Left : HAlign_Center;
 			TSharedRef<SVerticalBox> NameCol = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(Align)
@@ -135,7 +135,7 @@ namespace XWC3ShellPagesImpl
 		}
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
-			// 样张 13：主菜单缎带只切右端（96%），选中左红右暗红横渐变；暂停菜单条两头燕尾（4% / 96%），底 Ink2，选中上亮下深竖渐变（巡检 F4）
+			// 样张 13：主菜单缎带只切右端（96%），选中左红右暗红横渐变；暂停菜单条两头燕尾（4% / 96%），底 Ink2，选中上亮下深竖渐变
 			const FVector2f Size = Geo.GetLocalSize();
 			const bool bOn = bSelected.Get() && bEnabled;
 			const float L = bRibbon ? 0.f : Size.X * 0.04f, R = Size.X * 0.04f;
@@ -210,10 +210,10 @@ namespace XWC3ShellPagesImpl
 			{
 				const FString Blocked = H.SaveBlocked ? H.SaveBlocked() : FString();
 				Entries.Add({ T(TEXT("UI.Shell.Resume")), FText::GetEmpty(), true, false, []() { if (XWC3Shell::GetHost().Resume) { XWC3Shell::GetHost().Resume(); } } });
-				Entries.Add({ T(TEXT("UI.Shell.Save")), Blocked.IsEmpty() ? FText::GetEmpty() : FText::FromString(Blocked), (bool)H.Save && Blocked.IsEmpty(), false, []() { XWC3ShellPages::OpenSaves(true); } });
-				Entries.Add({ T(TEXT("UI.Shell.Load")), FText::GetEmpty(), (bool)H.Load, false, []() { XWC3ShellPages::OpenSaves(false); } });
+				Entries.Add({ T(TEXT("UI.Shell.Save")), Blocked.IsEmpty() ? FText::GetEmpty() : FText::FromString(Blocked), static_cast<bool>(H.Save) && Blocked.IsEmpty(), false, []() { XWC3ShellPages::OpenSaves(true); } });
+				Entries.Add({ T(TEXT("UI.Shell.Load")), FText::GetEmpty(), static_cast<bool>(H.Load), false, []() { XWC3ShellPages::OpenSaves(false); } });
 				Entries.Add({ T(TEXT("UI.Shell.Settings")), FText::GetEmpty(), true, false, []() { XWC3ShellPages::OpenSettings(0); } });
-				Entries.Add({ T(TEXT("UI.Shell.ToFront")), FText::GetEmpty(), (bool)H.ToFront, true, []()
+				Entries.Add({ T(TEXT("UI.Shell.ToFront")), FText::GetEmpty(), static_cast<bool>(H.ToFront), true, []()
 				{
 					Confirm(T(TEXT("UI.Shell.ToFront")), T(TEXT("UI.Shell.ToFrontBody")), []() { if (XWC3Shell::GetHost().ToFront) { XWC3Shell::GetHost().ToFront(); } });
 				} });
@@ -226,17 +226,17 @@ namespace XWC3ShellPagesImpl
 					const FString Path = Latest.Path;
 					Entries.Add({ T(TEXT("UI.Shell.Continue")), XWC3Shell::WhenText(Latest), true, false, [Path]() { if (XWC3Shell::GetHost().Load) { XWC3Shell::GetHost().Load(Path); } } });
 				}
-				Entries.Add({ T(TEXT("UI.Shell.NewGame")), FText::GetEmpty(), (bool)H.NewGame, false, []() { if (XWC3Shell::GetHost().NewGame) { XWC3Shell::GetHost().NewGame(); } } });
-				Entries.Add({ T(TEXT("UI.Shell.Load")), FText::GetEmpty(), (bool)H.Load, false, []() { XWC3ShellPages::OpenSaves(false); } });
+				Entries.Add({ T(TEXT("UI.Shell.NewGame")), FText::GetEmpty(), static_cast<bool>(H.NewGame), false, []() { if (XWC3Shell::GetHost().NewGame) { XWC3Shell::GetHost().NewGame(); } } });
+				Entries.Add({ T(TEXT("UI.Shell.Load")), FText::GetEmpty(), static_cast<bool>(H.Load), false, []() { XWC3ShellPages::OpenSaves(false); } });
 				Entries.Add({ T(TEXT("UI.Shell.Settings")), FText::GetEmpty(), true, false, []() { XWC3ShellPages::OpenSettings(0); } });
-				Entries.Add({ T(TEXT("UI.Shell.Workshop")), FText::GetEmpty(), (bool)H.Workshop, false, []() { if (XWC3Shell::GetHost().Workshop) { XWC3Shell::GetHost().Workshop(); } } });
+				Entries.Add({ T(TEXT("UI.Shell.Workshop")), FText::GetEmpty(), static_cast<bool>(H.Workshop), false, []() { if (XWC3Shell::GetHost().Workshop) { XWC3Shell::GetHost().Workshop(); } } });
 			}
-			Entries.Add({ T(TEXT("UI.Shell.Quit")), FText::GetEmpty(), (bool)H.Quit, false, []()
+			Entries.Add({ T(TEXT("UI.Shell.Quit")), FText::GetEmpty(), static_cast<bool>(H.Quit), false, []()
 			{
 				Confirm(T(TEXT("UI.Shell.Quit")), T(TEXT("UI.Shell.QuitBody")), []() { if (XWC3Shell::GetHost().Quit) { XWC3Shell::GetHost().Quit(); } });
 			} });
-			for (FEntry& E : Entries) { if (!E.bEnabled && E.Note.IsEmpty()) { E.Note = T(TEXT("UI.Shell.NoHost")); } }   // 灰着的项右边写原因（规格 S9；巡检 F4）
-			Sel = Entries.IndexOfByPredicate([](const FEntry& E) { return E.bEnabled; });   // 起手停在第一个能选的项上（巡检 F5）
+			for (FEntry& E : Entries) { if (!E.bEnabled && E.Note.IsEmpty()) { E.Note = T(TEXT("UI.Shell.NoHost")); } }   // 灰着的项右边写原因（规格 S9）
+			Sel = Entries.IndexOfByPredicate([](const FEntry& E) { return E.bEnabled; });   // 起手停在第一个能选的项上
 			if (Sel == INDEX_NONE) { Sel = 0; }
 
 			TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
@@ -272,7 +272,7 @@ namespace XWC3ShellPagesImpl
 #if !UE_BUILD_SHIPPING
 			Version = FText::Format(FText::FromString(TEXT("{0} · {1}")), Version, T(TEXT("UI.Shell.DevBuild")));
 #endif
-			// 标题照样张 13 .logo：楷体 96、字距 22、下投墨影；英文 18、字距 10（巡检 F4）
+			// 标题照样张 13 .logo：楷体 96、字距 22、下投墨影；英文 18、字距 10
 			FSlateFontInfo TitleFont = Kai(ESize::Heading1, true);
 			TitleFont.Size = 96;
 			TitleFont.LetterSpacing = 230;
@@ -443,6 +443,23 @@ namespace XWC3ShellPagesImpl
 				]);
 		}
 
+		// 底行三钮同高、按竖直中线对齐，钮间 12（样张 13 .wbtns gap 12）
+		TSharedRef<SWidget> MakeBottomButtons()
+		{
+			return SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)
+				[
+					SNew(SOverlay)   // 「应用」有改动才亮：两个钮按改没改换着露（改选项不重拼，免得输入框丢焦点）
+					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Collapsed : EVisibility::Visible; })
+						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply")))
+						.OnClicked(FSimpleDelegate::CreateLambda([this]() { const bool bConfirm = XWC3Shell::Apply(Edit); Saved = XWC3Shell::Current(); Edit = Saved; Build(); if (bConfirm) { ShowVideoConfirm(); } }))]]
+					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Visible : EVisibility::Collapsed; })
+						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply"))).bEnabled(false).Why(T(TEXT("UI.Settings.NoChange")))]]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSettings::Back))];
+		}
+
 		void Build()
 		{
 			const TCHAR* TabKeys[] = { TEXT("UI.Settings.TabDisplay"), TEXT("UI.Settings.TabInterface"), TEXT("UI.Settings.TabGame"), TEXT("UI.Settings.TabModel"), TEXT("UI.Settings.TabKeys") };
@@ -511,22 +528,11 @@ namespace XWC3ShellPagesImpl
 				XWC3Shell::KeyRows(Rows);
 				for (const TPair<FText, FText>& R : Rows) { Body->AddSlot().AutoHeight()[SettingRow(R.Key, Label(R.Value, Sans(ESize::M), XWTheme::Text))]; }
 			}
-			// 制作人员（23-5 甲：设置页最底下一行链接）：固定在底行上方，不跟着最后一项浮（巡检 F5）
+			// 制作人员（设置页最底下一行链接）：固定在底行上方，不跟着最后一项浮
 			TSharedRef<SWidget> CreditsLink = SNew(SLink).Text(T(TEXT("UI.Settings.Credits"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenCredits(); }));
 
-			// 底行三钮同高、按竖直中线对齐，钮间 12（样张 13 .wbtns gap 12；巡检 F5）
-			TSharedRef<SWidget> Buttons = SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)
-				[
-					SNew(SOverlay)   // 「应用」有改动才亮：两个钮按改没改换着露（改选项不重拼，免得输入框丢焦点）
-					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Collapsed : EVisibility::Visible; })
-						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply")))
-						.OnClicked(FSimpleDelegate::CreateLambda([this]() { const bool bConfirm = XWC3Shell::Apply(Edit); Saved = XWC3Shell::Current(); Edit = Saved; Build(); if (bConfirm) { ShowVideoConfirm(); } }))]]
-					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Visible : EVisibility::Collapsed; })
-						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply"))).bEnabled(false).Why(T(TEXT("UI.Settings.NoChange")))]]
-				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSettings::Back))];
+			// 底行三钮：应用 · 恢复默认 · 返回
+			TSharedRef<SWidget> Buttons = MakeBottomButtons();
 
 			Root->SetContent(SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Dark))]
@@ -581,7 +587,7 @@ namespace XWC3ShellPagesImpl
 
 		void Refresh()
 		{
-			XWSaveFile::ListSaves(Saves, bSave ? FString(XWSaveFile::ManualPrefix) : FString());   // 存档页只列手动存档（同旧页）；读档列全部，新的在上
+			XWSaveFile::ListSaves(Saves, bSave ? FString(XWSaveFile::ManualPrefix) : FString());   // 存档页只列手动存档；读档列全部，新的在上
 			if (!Picked.IsEmpty() && !Find(Picked)) { Picked.Reset(); }
 			Build();
 		}
@@ -591,7 +597,7 @@ namespace XWC3ShellPagesImpl
 			const FXWSaveSummary* S = Find(Path);
 			if (!S || !S->IsLoadable() || !XWC3Shell::GetHost().Load) { return; }
 			const FString P = Path;
-			if (XWC3Shell::GetHost().bInGame)   // 局内读档先确认（23-8 甲）
+			if (XWC3Shell::GetHost().bInGame)   // 局内读档先确认
 			{
 				Confirm(T(TEXT("UI.Shell.Load")), T(TEXT("UI.Saves.LoadBody")), [P]() { XWC3Shell::GetHost().Load(P); });
 				return;
@@ -647,7 +653,7 @@ namespace XWC3ShellPagesImpl
 					return FReply::Handled();
 				})
 				[
-					SNew(SBorder).BorderImage(White()).Padding(1.5f)   // 选中的一行金框（规格 S17「选中金框」；巡检 F5）
+					SNew(SBorder).BorderImage(White()).Padding(1.5f)   // 选中的一行金框（规格 S17「选中金框」）
 					.BorderBackgroundColor(Picked == Path && (!bNew || bSave) ? Gold : FLinearColor::Transparent)
 					[
 					SNew(SBorder).BorderImage(White()).Padding(FMargin(12.f, 8.f))
@@ -675,7 +681,7 @@ namespace XWC3ShellPagesImpl
 			if (!bSave && Saves.Num() == 0) { List->AddSlot().AutoHeight().Padding(0.f, 30.f)[Label(T(TEXT("UI.Saves.Empty")), Sans(ESize::M), Dim)]; }
 			const FXWSaveSummary* Sel = Find(Picked);
 			TSharedRef<SHorizontalBox> Bottom = SNew(SHorizontalBox);
-			// 底行（巡检 F4 / F5）：名字 + 输入框 + 三钮不超过面板内宽（960 − 两边 22 = 916），钮间 12，全部按竖直中线对齐
+			// 底行：名字 + 输入框 + 三钮不超过面板内宽（960 − 两边 22 = 916），钮间 12，全部按竖直中线对齐
 			if (bSave)
 			{
 				const FString Blocked = XWC3Shell::GetHost().SaveBlocked ? XWC3Shell::GetHost().SaveBlocked() : FString();
@@ -704,7 +710,7 @@ namespace XWC3ShellPagesImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)[SNew(SBox).Visibility(Error.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Error, Sans(ESize::M), Bad)]]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 24.f)[Bottom]   // 下面留出灰钮的原因行，不贴角花（巡检 F5）
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 24.f)[Bottom]   // 下面留出灰钮的原因行，不贴角花
 						]
 					]
 				]);
@@ -729,7 +735,7 @@ namespace XWC3ShellPagesImpl
 			{ TEXT("UI.Credits.GroupArt"), TEXT("UI.Credits.ArtCards") },
 			{ TEXT("UI.Credits.GroupEngine"), TEXT("UI.Credits.Unreal") },
 		};
-		// 规格 S21：一组一个 P8 折叠块（全部展开）；一条一行，前面一个点，折行悬挂缩进（第二行对齐正文，不像新的一条；巡检 F5）
+		// 规格 S21：一组一个 P8 折叠块（全部展开）；一条一行，前面一个点，折行悬挂缩进（第二行对齐正文，不像新的一条）
 		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
 		const TCHAR* Last = nullptr;
 		TSharedPtr<SVerticalBox> Group;

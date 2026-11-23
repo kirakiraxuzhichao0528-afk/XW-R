@@ -226,14 +226,14 @@ namespace
 		return Org != INDEX_NONE ? FNetNode::OfOrganization(Org) : FNetNode();
 	}
 
-	// --- 封地（B7-5 换成爵；现在照原来的诸侯国：组织 + 封君） ---
+	// --- 封地（组织 + 封君，带爵） ---
 
 	const FName FiefKind(TEXT("Fief"));
 	const FName FiefLordKind(TEXT("FiefLord"));
-	const FName PeerRankCounter(TEXT("PeerRank"));   // 爵（2.0 落地 B7-5）：封君 → 封地的计数，1 男 ~ 5 公
-	const FName HereditaryCounter(TEXT("Hereditary"));   // 世袭（袭爵与封地上限，用户 11-11）：封君 → 封地的计数，1 = 世袭
-	const FName TitleRankCounter(TEXT("TitleRank"));   // 没有封地的爵（内容审核第 1 批）：人 → 本国的计数，1 男 ~ 5 公
-	const FName PeerLostCounter(TEXT("PeerLost"));     // 削过几等（内容审核第 1 批）：人 → 本国
+	const FName PeerRankCounter(TEXT("PeerRank"));   // 爵：封君 → 封地的计数，1 男 ~ 5 公
+	const FName HereditaryCounter(TEXT("Hereditary"));   // 世袭：封君 → 封地的计数，1 = 世袭
+	const FName TitleRankCounter(TEXT("TitleRank"));   // 没有封地的爵：人 → 本国的计数，1 男 ~ 5 公
+	const FName PeerLostCounter(TEXT("PeerLost"));     // 削过几等：人 → 本国
 
 	int32 FiefOf(const FXWWorld& World, FPersonHandle Lord)
 	{
@@ -285,7 +285,7 @@ namespace
 		DismissFrom(World, Lord, GovernorOffice, TEXT("Enfeoffed"));
 		const FNetNode Org = XWNetwork::CreateOrganization(World, FiefKind, XWText::Fmt(TEXT("Regime.FiefName"), TEXT("City"), FText::FromString(City->Name)), Lord);
 		XWNetwork::SetLabel(World, FNetNode::Of(Lord), FiefLordKind, Org, true, TEXT("Enfeoffed"));
-		if (XWNetwork::GetCount(World, FNetNode::Of(Lord), Org, PeerRankCounter) <= 0)   // 新封的给男爵（B7-5）；有没有封地的爵的照那一等起（内容审核第 1 批）
+		if (XWNetwork::GetCount(World, FNetNode::Of(Lord), Org, PeerRankCounter) <= 0)   // 新封的给男爵；有没有封地的爵的照那一等起
 		{
 			const int32 Title = City->Civilization.IsSet() ? XWNetwork::GetCount(World, FNetNode::Of(Lord), FNetNode::Of(City->Civilization), TitleRankCounter) : 0;
 			XWNetwork::AddCount(World, FNetNode::Of(Lord), Org, PeerRankCounter, FMath::Clamp(Title, 1, 5));
@@ -329,7 +329,7 @@ namespace
 		if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, FNetNode::OfOrganization(Fief))) { O->bEnded = true; }
 	}
 
-	// --- 继承（2.0 落地 B7-7：世袭、禅让、选举、神授，按主神定；世界构造第十一节第 2 条） ---
+	// --- 继承（世袭、禅让、选举、神授，按主神定；世界构造第十一节第 2 条） ---
 
 	const FName HeirKind(TEXT("Heir"));
 	const FName HeirYearsCounter(TEXT("HeirYears"));
@@ -351,7 +351,7 @@ namespace
 			const FPersonHandle Pick = PickBest(World, Others, [&World, E](FPersonHandle X, const FPerson&) { return Opinion(World, E, X); }, [](const FPerson& P) { return IntStr(P); });
 			if (Pick.IsSet()) { ++Votes.FindOrAdd(Pick); }
 		}
-		return PickBest(World, Pool, [&Votes](FPersonHandle X, const FPerson&) { const int32* V = Votes.Find(X); return V ? (float)*V : 0.0f; }, [](const FPerson& P) { return IntStr(P); });
+		return PickBest(World, Pool, [&Votes](FPersonHandle X, const FPerson&) { const int32* V = Votes.Find(X); return V ? static_cast<float>(*V) : 0.0f; }, [](const FPerson& P) { return IntStr(P); });
 	}
 
 	/** 本国能接王位的成年凡人（不是旧王）：首都里的人、三品以上的官、旧王的子女；在外头办事、打仗的别的人不算（不把人从半路叫回来） */
@@ -391,9 +391,9 @@ namespace
 			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 			const FGodHandle God = C ? C->PrimaryGod : FGodHandle();
 			TArray<FPersonHandle> Faithful = Cands.FilterByPredicate([&World, God](FPersonHandle X) { const FPerson* P = World.GetEntities().FindPerson(X); return God.IsSet() && P && P->MainGod == God; });
-			New = PickBest(World, Faithful, [&World, God](FPersonHandle X, const FPerson& P) { return (float)P.Rank * 1000.0f + XWNetwork::Get(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(X)); }, [](const FPerson& P) { return IntStr(P); });
+			New = PickBest(World, Faithful, [&World, God](FPersonHandle X, const FPerson& P) { return static_cast<float>(P.Rank) * 1000.0f + XWNetwork::Get(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(X)); }, [](const FPerson& P) { return IntStr(P); });
 		}
-		if (!New.IsSet() && Rule != TEXT("Protagonist")) { New = Elect(World, Civ, Cands); }   // 没人可接：照选举兜底（汇总第 33 条）
+		if (!New.IsSet() && Rule != TEXT("Protagonist")) { New = Elect(World, Civ, Cands); }   // 没人可接：照选举兜底
 		if (const FPersonHandle Named = XWNetwork::FindHolder(World, HeirKind, FNetNode::Of(Civ)).AsPerson(); Named.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Named), HeirKind, FNetNode::Of(Civ), false, TEXT("Succession")); }
 		return New;
 	}
@@ -424,21 +424,21 @@ namespace
 		const FNetNode Org = FNetNode::OfOrganization(Fief);
 		Dismiss(World, Heir, TEXT("Inherited"));
 		XWNetwork::SetLabel(World, FNetNode::Of(Heir), FiefLordKind, Org, true, TEXT("Inherited"));
-		const int32 Drop = FMath::Max(0, FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InheritRankDrop"), 0.0f)));   // 降等袭爵制（内容审核第 5 批）：一代降一等，每次袭爵继承的人记王一笔
+		const int32 Drop = FMath::Max(0, FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InheritRankDrop"), 0.0f)));   // 降等袭爵制：一代降一等，每次袭爵继承的人记王一笔
 		if (Drop > 0) { XWNetwork::Add(World, FNetNode::Of(Heir), TEXT("Hatred"), FNetNode::Of(World.GetRulerOf(Civ)), XWParams::Get<FRegimeParams>().InheritDropHatred, TEXT("InheritDrop")); }
-		if (const int32 Rank = XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, PeerRankCounter) - Drop; Rank > XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter))   // 爵随封地承袭（2.0 落地 B7-5）
+		if (const int32 Rank = XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, PeerRankCounter) - Drop; Rank > XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter))   // 爵随封地承袭
 		{
 			XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, PeerRankCounter, Rank - XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, PeerRankCounter));
 		}
 		const FCity* SeatCity = World.GetCities().Find(Seat);
 		const bool bNewCity = SeatCity && SeatCity->CapturedTurn != INDEX_NONE && World.GetCurrentTurn() - SeatCity->CapturedTurn <= XWParams::Get<FRegimeParams>().NewCityYears * FMath::Max(1, World.AgingParams.TurnsPerYear);
-		const bool bNoHeir = bNewCity && XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("NoHeirOnCaptured"), 0.0f) > 0.0f;   // 异族归化令：新占的城不许世袭（内容审核第 5 批）
-		if (!bNoHeir && XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, HereditaryCounter) > 0 && XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, HereditaryCounter) <= 0) { XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, HereditaryCounter, 1); }   // 世袭照旧（袭爵与封地上限，用户 11-11）
+		const bool bNoHeir = bNewCity && XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("NoHeirOnCaptured"), 0.0f) > 0.0f;   // 异族归化令：新占的城不许世袭
+		if (!bNoHeir && XWNetwork::GetCount(World, FNetNode::Of(Dead), Org, HereditaryCounter) > 0 && XWNetwork::GetCount(World, FNetNode::Of(Heir), Org, HereditaryCounter) <= 0) { XWNetwork::AddCount(World, FNetNode::Of(Heir), Org, HereditaryCounter, 1); }   // 世袭随之承袭
 		if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("FiefPartition"), 0.0f) > 0.0f) { PartitionFief(World, Fief, Dead, Heir, Seat); }   // 诸子分封（国策）
 		MoveInto(World, Heir, Seat, Civ, TEXT("Inherited"));
 	}
 
-	/** 封地里主城以外的城挑家臣当城主（袭爵与封地上限，用户 11-11）：这座城里本国的成年凡人、不当官、不是王，封君看得最上的那位 */
+	/** 封地里主城以外的城挑家臣当城主：这座城里本国的成年凡人、不当官、不是王，封君看得最上的那位 */
 	FPersonHandle PickRetainer(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle Lord)
 	{
 		const FCity* City = World.GetCities().Find(CityHandle);
@@ -467,7 +467,7 @@ namespace
 			if (Lord.IsSet() && World.GetEntities().FindPerson(Lord)->Civilization == Civ)
 			{
 				if (!GovernedCity(World, Lord, Civ).IsSet() || GovernedCity(World, Lord, Civ) == CityHandle) { MoveInto(World, Lord, CityHandle, Civ, TEXT("FiefSeat")); return Lord; }
-				const FPersonHandle Retainer = PickRetainer(World, CityHandle, Lord);   // 封君已经坐着主城：这座挑家臣（袭爵与封地上限，用户 11-11）
+				const FPersonHandle Retainer = PickRetainer(World, CityHandle, Lord);   // 封君已经坐着主城：这座挑家臣
 				if (Retainer.IsSet()) { MoveInto(World, Retainer, CityHandle, Civ, TEXT("Retainer")); return Retainer; }
 				return FPersonHandle();
 			}
@@ -476,7 +476,7 @@ namespace
 			const FPersonHandle Heir = bHereditary ? EldestChild(World, Dead, Civ) : FPersonHandle();
 			if (Heir.IsSet())
 			{
-				if (!KingDecidesNow(World, Civ))   // 犹格之国：递袭爵的案，等王在临世里准或改立（袭爵与封地上限，用户 11-11）
+				if (!KingDecidesNow(World, Civ))   // 犹格之国：递袭爵的案，等王在临世里准或改立
 				{
 					FWorldEvent E;
 					E.Kind = EWorldEventKind::FiefVacant;
@@ -492,7 +492,7 @@ namespace
 			}
 			DissolveFief(World, Fief);
 		}
-		if (!KingDecidesNow(World, Civ)) { return FPersonHandle(); }   // 犹格之国：总督是王一级的事，等临世（汇总第 31 条）
+		if (!KingDecidesNow(World, Civ)) { return FPersonHandle(); }   // 犹格之国：总督是王一级的事，等临世
 		const FPersonHandle King = XWGovernor::GetMonarch(World, Civ);
 		auto Exclude = [&World, Civ, King](FPersonHandle H) { return H == King || GetOffice(World, H) != nullptr || GovernedCity(World, H, Civ).IsSet() || XWCaptives::IsCaptive(World, H); };
 		TArray<FPersonHandle> Cands;   // 从本城挑；本城没有合适的人就空着，不从别处调人
@@ -508,9 +508,9 @@ namespace
 	}
 
 	struct FPickerRegistrar { FPickerRegistrar() { XWGovernor::SetGovernorPicker(&PickGovernor); } } GPicker;
-	struct FDoerRegistrar { FDoerRegistrar() { XWInstitutions::SetDoerResolver(&GetHead); } } GDoer;   // 机构每年办事由主事办（B7-4）
+	struct FDoerRegistrar { FDoerRegistrar() { XWInstitutions::SetDoerResolver(&GetHead); } } GDoer;   // 机构每年办事由主事办
 
-	/** 国策的得利、记恨记号对上的人（2.0 落地 B7 国策重做）；王与主角不算。记号没接上的（商人、农人、铁匠、学者、海边城主、诸子、长子）现在找不到人 */
+	/** 国策的得利、记恨记号对上的人；王与主角不算。记号没接上的（商人、农人、铁匠、学者、海边城主、诸子、长子）现在找不到人 */
 	bool MatchesStake(const FXWWorld& World, FPersonHandle H, const FPerson& P, FCivilizationHandle Civ, FName Tag)
 	{
 		const FString S = Tag.ToString();
@@ -650,7 +650,7 @@ FPersonHandle GetHead(const FXWWorld& World, FCivilizationHandle Civ, FName Inst
 		const int32 Rank = O.Grade * 2 + (O.bJunior ? 1 : 0);
 		if (Rank < ActingGrade) { Acting = Holders[0]; ActingGrade = Rank; }
 	}
-	return Acting;   // 主事空缺：品最高的官照办（用户 11-08）
+	return Acting;   // 主事空缺：品最高的官照办
 }
 
 int32 GetSeatLimit(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office)
@@ -664,7 +664,7 @@ int32 GetSeatLimit(const FXWWorld& World, FCivilizationHandle Civ, const FOffice
 		for (FCityHandle C : Cs) { const FCity* City = World.GetCities().Find(C); N += City && !City->bIsCapital && FiefOfCity(World, C) == INDEX_NONE; }
 		return N;
 	}
-	// 使节：每个认识了、没在打仗的国一位（2.0 落地 B8-5，外交那边登记的数）
+	// 使节：每个认识了、没在打仗的国一位（外交那边登记的数）
 	return EnvoySeatCounter() ? EnvoySeatCounter()(World, Civ) : 0;
 }
 
@@ -712,7 +712,7 @@ void GetOfficialCount(const FXWWorld& World, FCivilizationHandle Civ, int32& Out
 
 namespace
 {
-	/** 效果条件「有爵」（内容审核第 5 批：世袭荫庇制的听令；听令不往官职调） */
+	/** 效果条件「有爵」（世袭荫庇制的听令；听令不往官职调） */
 	bool CondPeer(const FXWWorld& World, const FModifierTarget& S, FName) { return GetPeerRank(World, S.Person) > 0; }
 	FXWModifierConditionRegistrar GPeerCondition(TEXT("Peer"), &CondPeer, ModifierRangeBit(EModifierScope::Person), false);
 }
@@ -729,7 +729,7 @@ FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, cons
 			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P)) { continue; }
 		Cands.Add(H);
 	}
-	// 国策（内容审核第 5 批）：登用试炼制寒门加分；世袭荫庇制有爵人家的子弟加分、能力看得轻
+	// 国策：登用试炼制寒门加分；世袭荫庇制有爵人家的子弟加分、能力看得轻
 	const FModifierTarget CivT = FModifierTarget::OfCiv(Civ);
 	const float HeirBonus = XWModifiers::Apply(World, CivT, TEXT("CandidateHeirBonus"), 0.0f);
 	const float CommonerBonus = XWModifiers::Apply(World, CivT, TEXT("CandidateCommonerBonus"), 0.0f);
@@ -754,7 +754,7 @@ bool IsKingLevel(const FOfficeDef& Office)
 
 bool KingDecidesNow(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	return !World.IsPlayerControlled(Civ) || World.bPlayerStandIn;   // 正式游戏里王一级的事递案等临世（C3 10b-1 甲）
+	return !World.IsPlayerControlled(Civ) || World.bPlayerStandIn;   // 正式游戏里王一级的事递案等临世
 }
 
 bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason)
@@ -769,7 +769,7 @@ bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason)
 	TArray<FPersonHandle> Holders;
 	GetHolders(World, Civ, Office, Holders);
 	if (Holders.Num() >= GetSeatLimit(World, Civ, *D)) { return false; }
-	if (XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice")) == 0) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice"), World.GetCurrentTurn() + 1); }   // 第一次当官的回合 + 1（同期读它，B7-8）
+	if (XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice")) == 0) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), TEXT("FirstOffice"), World.GetCurrentTurn() + 1); }   // 第一次当官的回合 + 1（同期读它）
 	return XWNetwork::SetLabel(World, FNetNode::Of(Person), Office, Org, true, Reason);
 }
 
@@ -857,7 +857,7 @@ bool CanEnfeoffTo(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle L
 	if (FiefOfCity(World, CityHandle) != INDEX_NONE) { return false; }
 	const int32 Fief = FiefOf(World, Lord);
 	if (Fief == INDEX_NONE) { return true; }
-	TArray<FCityHandle> Cities;   // 已经有封地：城数没到爵位的上限才能再封（袭爵与封地上限，用户 11-11）
+	TArray<FCityHandle> Cities;   // 已经有封地：城数没到爵位的上限才能再封
 	XWTerritory::GetCities(World, Fief, Cities);
 	const FPeerageDef* Peer = FindPeerage(GetPeerRank(World, Lord));
 	return Cities.Num() < (Peer ? Peer->MaxFiefs : 1);
@@ -866,7 +866,7 @@ bool CanEnfeoffTo(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle L
 bool EnfeoffTo(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Lord)
 {
 	if (!CanEnfeoffTo(World, CityHandle, Lord)) { return false; }
-	if (const int32 Fief = FiefOf(World, Lord); Fief != INDEX_NONE)   // 并进他的封地，这座城挑家臣当城主（袭爵与封地上限，用户 11-11）
+	if (const int32 Fief = FiefOf(World, Lord); Fief != INDEX_NONE)   // 并进他的封地，这座城挑家臣当城主
 	{
 		XWTerritory::SetControl(World, Fief, CityHandle, true, TEXT("Enfeoffed"));
 		const FPersonHandle Retainer = PickRetainer(World, CityHandle, Lord);
@@ -914,7 +914,7 @@ bool CanChangePeerage(const FXWWorld& World, FCivilizationHandle Civ, FPersonHan
 bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta)
 {
 	if (!CanChangePeerage(World, Civ, Person, Delta)) { return false; }
-	if (Delta < 0) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), PeerLostCounter, -Delta); }   // 复爵读（内容审核第 1 批）
+	if (Delta < 0) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), PeerLostCounter, -Delta); }   // 复爵读
 	const int32 Fief = FiefOf(World, Person);
 	const int32 Rank = GetPeerRank(World, Person);
 	if (Rank + Delta <= 0)   // 男爵再削就除爵：封地撤掉
@@ -925,9 +925,10 @@ bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Perso
 	}
 	const int32 Now = XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter);
 	XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter, FMath::Clamp(Rank + Delta, 1, 5) - Now);
-	if (Delta < 0)   // 削爵：超过新爵上限的城收回（主城留着；后封的先收；D7-2b、袭爵与封地上限）
+	if (Delta < 0)   // 削爵：超过新爵上限的城收回（主城留着；后封的先收）
 	{
 		const FPeerageDef* Peer = FindPeerage(FMath::Clamp(Rank + Delta, 1, 5));
+		ensureMsgf(Peer, TEXT("[XW.Offices] Peerages.csv has no rank %d"), FMath::Clamp(Rank + Delta, 1, 5));   // 读表时已查过 1 ~ 5 都在
 		const FCityHandle Seat = GovernedCity(World, Person, Civ);
 		TArray<FCityHandle> Cities;
 		XWTerritory::GetCities(World, Fief, Cities);
@@ -953,7 +954,7 @@ bool MoveFief(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Lord, FCit
 	if (!CanMoveFief(World, Civ, Lord, To)) { return false; }
 	const int32 Fief = FiefOf(World, Lord);
 	const FCityHandle Seat = GovernedCity(World, Lord, Civ);
-	auto Total = [&World](FCityHandle C) { const FYields Y = XWCityYields::ComputeCityYields(World, C); float Sum = 0.0f; for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { Sum += Y.Get((EYieldType)T); } return Sum; };
+	auto Total = [&World](FCityHandle C) { const FYields Y = XWCityYields::ComputeCityYields(World, C); float Sum = 0.0f; for (int32 T = 0; T < static_cast<int32>(EYieldType::Num); ++T) { Sum += Y.Get(static_cast<EYieldType>(T)); } return Sum; };
 	OutYieldDiff = Total(To) - Total(Seat);
 	XWTerritory::SetControl(World, Fief, Seat, false, TEXT("MovedFief"));
 	XWTerritory::SetControl(World, Fief, To, true, TEXT("MovedFief"));
@@ -991,7 +992,7 @@ bool RestorePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Pers
 		const int32 Fief = FiefOf(World, Person);
 		XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::OfOrganization(Fief), PeerRankCounter, 1);   // 不走 ChangePeerage：那条只在削的时候记削过几等
 	}
-	else { GrantTitle(World, Civ, Person, GetTitleRank(World, Person) + 1); }   // 除爵了的：先还成没有封地的爵，封地另走封赏（用户 11-12 定甲）
+	else { GrantTitle(World, Civ, Person, GetTitleRank(World, Person) + 1); }   // 除爵了的：先还成没有封地的爵，封地另走封赏
 	XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(Civ), PeerLostCounter, -1);
 	return true;
 }
@@ -1113,7 +1114,7 @@ void TickTurn(FXWWorld& World)
 {
 	TArray<FCivilizationHandle> AllCivs;
 	World.GetEntities().ForEachCivilization([&AllCivs](FCivilizationHandle H, const FCivilization&) { AllCivs.Add(H); });
-	for (FCivilizationHandle Civ : AllCivs) { TransferReplaced(World, Civ); }   // 新旧交替（B7-2）
+	for (FCivilizationHandle Civ : AllCivs) { TransferReplaced(World, Civ); }   // 新旧交替
 
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);   // 注册表序：确定
@@ -1214,7 +1215,7 @@ void OnCityLost(FXWWorld& World, FCityHandle CityHandle)
 	const FCivilizationHandle Civ = City->Civilization;
 	if (const int32 Fief = FiefOfCity(World, CityHandle); Fief != INDEX_NONE) { XWTerritory::SetControl(World, Fief, CityHandle, false, TEXT("CityLost")); }   // 封地少一座城
 	const FPersonHandle Gov = XWGovernor::GetGovernor(World, *City);
-	if (Gov.IsSet())   // 打了败仗（L3d-7）：本国三品以上的官看轻守城的城主；王亲自守的看轻王（少一些）
+	if (Gov.IsSet())   // 打了败仗：本国三品以上的官看轻守城的城主；王亲自守的看轻王（少一些）
 	{
 		const bool bKing = Gov == XWGovernor::GetMonarch(World, Civ);
 		const float Contempt = bKing ? World.RegimeParams.LostCityKingContempt : World.RegimeParams.LostCityContempt;
@@ -1247,7 +1248,7 @@ void GetSeated(const FXWWorld& World, TSet<FPersonHandle>& Out)
 
 } // namespace XWOffices
 
-// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+// ---- 人物面板的只读口（只读，不改规则） ----
 
 namespace XWOffices
 {

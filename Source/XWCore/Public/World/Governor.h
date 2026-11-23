@@ -11,7 +11,7 @@ struct FCity;
 
 /**
  * ============================================================================
- * 王与城主（Q-064；2026-09-26 随政体新逻辑重写，ER-6-4；第 5 步 5a 进关系网络、5b 换成体制）
+ * 王与城主（Q-064）
  * ============================================================================
  *
  * 【城主是真人】每座城一个，会死、会被俘，占人口。
@@ -22,13 +22,13 @@ struct FCity;
  * 【君主】坐镇首都：首都城主就是君主，记在关系网络的职守「君主」（人 → 文明）；
  *    首都城主换人、首都换城时由这里同步（`SyncMonarch`），读君主走 `GetMonarch`。
  *
- * 【体制】各国固定用体制表那一行（2.0 落地 D2-7），只给继承规则，没有加成。
+ * 【体制】各国固定用体制表那一行，只给继承规则，没有加成。
  * ============================================================================
  */
 
 namespace XWGovernor
 {
-	/** 这座城的城主（第 5 步 5a 起存在关系网络的职守「城主」里，一城一位）；空缺返回空 */
+	/** 这座城的城主（存在关系网络的职守「城主」里，一城一位）；空缺返回空 */
 	XWCORE_API FPersonHandle GetGovernor(const FXWWorld& World, FCityHandle City);
 	/** 同上，手里只有城本身时用（按城找句柄，城很少） */
 	XWCORE_API FPersonHandle GetGovernor(const FXWWorld& World, const FCity& City);
@@ -42,13 +42,13 @@ namespace XWGovernor
 
 
 	/**
-	 * 城主在任：有城主、人还在，而且人在城里（出城期间不算在任：没有城主加值、忠诚度没有「城主」那一项、城的指令由王代下；玩家介入 C-1b）。
+	 * 城主在任：有城主、人还在，而且人在城里（出城期间不算在任：没有城主加值、忠诚度没有「城主」那一项、城的指令由王代下）。
 	 * 主角例外（门·全在之身·无所不至）：出城照样在任。城主出城不算空缺，不触发继承
 	 */
 	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
 
 
-	/** 挑城主的办法（5g）：职位模块登记（可以顺手任命职位、把人迁进这座城）；没登记就用 `PickSuccessor` */
+	/** 挑城主的办法：职位模块登记（可以顺手任命职位、把人迁进这座城）；没登记就用 `PickSuccessor` */
 	using FGovernorPicker = FPersonHandle (*)(FXWWorld& World, FCityHandle City);
 	XWCORE_API void SetGovernorPicker(FGovernorPicker Picker);
 

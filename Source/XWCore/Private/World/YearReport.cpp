@@ -52,75 +52,84 @@ namespace
 		for (FName A : Cause.Asks) { const FCaseAskDef* D = XWCases::FindAsk(A); if (!D || !D->bToReport) { return false; } }
 		return true;
 	}
-}
-
-void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
-{
-	Out.Reset();
-	if (!Civ.IsSet() || Civ != XWYogStart::FindYogCivilization(World)) { return; }
 
 	// 急报：开着的突发案
-	for (const FDocCase& C : World.Documents.Cases)
+	void AddSuddenCases(const FXWWorld& World, FCivilizationHandle Civ, TArray<FYearReportLine>& Out)
 	{
-		if (!C.IsOpen() || !C.bSudden || C.bWithheld || C.Civ != Civ) { continue; }
-		const FCaseKindDef* Kind = XWCases::FindKind(C.Kind);
-		const FString KindName = Kind ? Kind->DisplayName : C.Kind.ToString();
-		const FString Subject = C.Subject.IsSet() ? XWNetwork::GetNodeName(World, C.Subject) : FString();
-		FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Sudden"), TEXT("Kind"), FText::FromString(KindName), TEXT("Subject"), FText::FromString(Subject)), C.Thread);
-		L.Title = Subject.IsEmpty() ? KindName : KindName + TEXT(" \u00b7 ") + Subject;
-		L.Icon = TEXT("Sudden");
-		L.bUrgent = true;
-	}
-	// 急报：火山瞭望塔的「先知道」（B8b 的 VolcanoWarningTurns；附近有活跃的火山）
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(Civ, Cities);
-	TArray<int32> Volcanoes;
-	World.Disasters.ActiveVolcanoes.GetKeys(Volcanoes);
-	Volcanoes.Sort();   // 按格号挑第一座（CS-10-01）
-	for (FCityHandle CH : Cities)
-	{
-		const FCity* City = World.GetCities().Find(CH);
-		if (!City || XWModifiers::Get(World, FModifierTarget::OfCity(CH), TEXT("VolcanoWarningTurns")).Best <= 0.0f) { continue; }
-		for (const int32 Volcano : Volcanoes)
+		for (const FDocCase& C : World.Documents.Cases)
 		{
-			if (World.GetGrid().GetDistance(City->CenterTile, Volcano) <= 3)
+			if (!C.IsOpen() || !C.bSudden || C.bWithheld || C.Civ != Civ) { continue; }
+			const FCaseKindDef* Kind = XWCases::FindKind(C.Kind);
+			const FString KindName = Kind ? Kind->DisplayName : C.Kind.ToString();
+			const FString Subject = C.Subject.IsSet() ? XWNetwork::GetNodeName(World, C.Subject) : FString();
+			FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Sudden"), TEXT("Kind"), FText::FromString(KindName), TEXT("Subject"), FText::FromString(Subject)), C.Thread);
+			L.Title = Subject.IsEmpty() ? KindName : KindName + TEXT(" \u00b7 ") + Subject;
+			L.Icon = TEXT("Sudden");
+			L.bUrgent = true;
+		}
+	}
+
+	// 急报：火山瞭望塔的「先知道」（VolcanoWarningTurns；附近有活跃的火山）
+	void AddVolcanoWarnings(const FXWWorld& World, FCivilizationHandle Civ, TArray<FYearReportLine>& Out)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		TArray<int32> Volcanoes;
+		World.Disasters.ActiveVolcanoes.GetKeys(Volcanoes);
+		Volcanoes.Sort();   // 按格号挑第一座（CS-10-01）
+		for (FCityHandle CH : Cities)
+		{
+			const FCity* City = World.GetCities().Find(CH);
+			if (!City || XWModifiers::Get(World, FModifierTarget::OfCity(CH), TEXT("VolcanoWarningTurns")).Best <= 0.0f) { continue; }
+			for (const int32 Volcano : Volcanoes)
 			{
-				FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
-				L.Icon = TEXT("Volcano");
-				L.Tile = Volcano;
-				L.bUrgent = true;
-				break;
+				if (World.GetGrid().GetDistance(City->CenterTile, Volcano) <= 3)
+				{
+					FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Fmt(TEXT("Report.Volcano"), TEXT("City"), FText::FromString(City->Name)), INDEX_NONE, CH);
+					L.Icon = TEXT("Volcano");
+					L.Tile = Volcano;
+					L.bUrgent = true;
+					break;
+				}
 			}
 		}
 	}
 
 	// 天下见闻：编年史里本国看得到、要布告的
-	for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+	void AddNews(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
 	{
-		if (E.Turn != Turn || !XWChronicle::IsVisibleTo(E, Civ) || !XWChronicle::ShouldNotice(E)) { continue; }
-		FYearReportLine& L = Add(Out, EYearReportColumn::News, XWChronicle::Describe(E), INDEX_NONE, E.City);
-		L.Icon = TEXT("News");
-		L.Tile = E.Tile;
+		for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+		{
+			if (E.Turn != Turn || !XWChronicle::IsVisibleTo(E, Civ) || !XWChronicle::ShouldNotice(E)) { continue; }
+			FYearReportLine& L = Add(Out, EYearReportColumn::News, XWChronicle::Describe(E), INDEX_NONE, E.City);
+			L.Icon = TEXT("News");
+			L.Tile = E.Tile;
+		}
 	}
 
 	// 谕令进展：差事禀报；知悉：只有知悉一种诉求的奏章
-	for (const FMemorial& M : World.Memorials.List)
+	void AddMemorials(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
 	{
-		if (M.Civ != Civ || M.Turn != Turn || M.Status == EMemorialStatus::Suppressed) { continue; }
-		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
-		if (!Cause) { continue; }
-		const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
-		const bool bInform = !bErrand && OnlyInform(*Cause);
-		if (!bErrand && !bInform) { continue; }
-		const FString Said = XWMemorials::RenderSaid(World, M);
-		FYearReportLine& L = Add(Out, bErrand ? EYearReportColumn::Orders : EYearReportColumn::Inform, Said, bErrand ? M.Case : INDEX_NONE);
-		L.Title = XWText::Has(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) ? XWText::Str(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) : Said;   // 标题用事由短名，下一行是奏章的话（没有短名时标题就是那句话）
-		L.Sub = L.Title == Said ? FString() : Said;
-		L.Memorial = M.Id;
-		L.Icon = bErrand ? FName(TEXT("Errand")) : M.Cause == FName(TEXT("YearReport")) ? FName(TEXT("Account")) : FName(TEXT("Inform"));   // 城的年账（界面并成一行，8-3 甲）
+		for (const FMemorial& M : World.Memorials.List)
+		{
+			if (M.Civ != Civ || M.Turn != Turn || M.Status == EMemorialStatus::Suppressed) { continue; }
+			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
+			if (!Cause) { continue; }
+			const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
+			const bool bInform = !bErrand && OnlyInform(*Cause);
+			if (!bErrand && !bInform) { continue; }
+			const FString Said = XWMemorials::RenderSaid(World, M);
+			FYearReportLine& L = Add(Out, bErrand ? EYearReportColumn::Orders : EYearReportColumn::Inform, Said, bErrand ? M.Case : INDEX_NONE);
+			L.Title = XWText::Has(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) ? XWText::Str(*(TEXT("MemorialCauses.") + M.Cause.ToString() + TEXT(".Short"))) : Said;   // 标题用事由短名，下一行是奏章的话（没有短名时标题就是那句话）
+			L.Sub = L.Title == Said ? FString() : Said;
+			L.Memorial = M.Id;
+			L.Icon = bErrand ? FName(TEXT("Errand")) : M.Cause == FName(TEXT("YearReport")) ? FName(TEXT("Account")) : FName(TEXT("Inform"));   // 城的年账（界面并成一行）
+		}
 	}
-	// 机构办了什么（第 188 问甲）：这一年结束、有经手人的差事，按经手人一人一行：办成几件、没办成几件，下一行按种类数。
+
+	// 机构办了什么：这一年结束、有经手人的差事，按经手人一人一行：办成几件、没办成几件，下一行按种类数。
 	// 「在路上」那一段与一直做的（耕地、驻守……）不算，作罢的不算
+	void AddDelegated(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
 	{
 		struct FByAgent { FPersonHandle Who; int32 Done = 0; int32 Failed = 0; TArray<TPair<FName, int32>> Kinds; };
 		TArray<FByAgent> Agents;
@@ -153,16 +162,34 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 			L.Icon = TEXT("Errand");
 		}
 	}
-	// 页头：开着的神谕牌
-	TArray<const FOracleCard*> Cards;
-	XWOracles::GetActiveCards(World, Cards);
-	for (const FOracleCard* Card : Cards)
-	{
-		Add(Out, EYearReportColumn::Header, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
-			TEXT("Court"), XWText::Int(Card->Court + 1)));   // 下一次临世结算
-	}
 
-	Out.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return (uint8)A.Column < (uint8)B.Column; });
+	// 页头：开着的神谕牌
+	void AddOracleHeader(const FXWWorld& World, TArray<FYearReportLine>& Out)
+	{
+		TArray<const FOracleCard*> Cards;
+		XWOracles::GetActiveCards(World, Cards);
+		for (const FOracleCard* Card : Cards)
+		{
+			Add(Out, EYearReportColumn::Header, XWText::Fmt(TEXT("Report.Card"), TEXT("Card"), FText::FromString(XWData::Text(TEXT("OracleArcana"), Card->Arcana.ToString(), TEXT("Name"))),
+				TEXT("Court"), XWText::Int(Card->Court + 1)));   // 下一次临世结算
+		}
+	}
+}
+
+void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
+{
+	Out.Reset();
+	if (!Civ.IsSet() || Civ != XWYogStart::FindYogCivilization(World)) { return; }
+
+	// 依次拼：急报（突发案、火山）、天下见闻、谕令进展与知悉、机构办的事、页头
+	AddSuddenCases(World, Civ, Out);
+	AddVolcanoWarnings(World, Civ, Out);
+	AddNews(World, Civ, Turn, Out);
+	AddMemorials(World, Civ, Turn, Out);
+	AddDelegated(World, Civ, Turn, Out);
+	AddOracleHeader(World, Out);
+
+	Out.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return static_cast<uint8>(A.Column) < static_cast<uint8>(B.Column); });
 }
 
 } // namespace XWYearReport

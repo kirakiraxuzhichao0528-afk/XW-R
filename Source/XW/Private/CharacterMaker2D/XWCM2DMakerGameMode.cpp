@@ -42,7 +42,7 @@ AXWCM2DMakerGameMode::AXWCM2DMakerGameMode()
 
 FString AXWCM2DMakerGameMode::GetAuthoredJsonPath()
 {
-	// ⚠️ 落在 RawAssets 而不是 Saved：它是**源数据**，要跟着工程走、要能被
+	// 落在 RawAssets 而不是 Saved：它是**源数据**，要跟着工程走、要能被
 	// import 脚本读，和 rig/parts/presets 三个 JSON 放一起。
 	return TEXT("E:/epic/XW/RawAssets/2DMinimal-CharacterMaker/_parsed/authored_characters.json");
 }
@@ -91,7 +91,7 @@ void AXWCM2DMakerGameMode::BuildPlatform()
 
 	// 中心 + 六个邻居。格距沿用地图渲染器的算法：
 	// 列距 √3·R，行距 1.5·R —— 六边形是 pointy-top，尖在 Y 方向。
-	// ⚠️ 不要猜瓦片多高：量它。角色要正好站在顶面上，差一点就会浮空或陷进去。
+	// 不要猜瓦片多高：量它。角色要正好站在顶面上，差一点就会浮空或陷进去。
 	const FBoxSphereBounds TileBounds = Tile->GetBounds();
 	PlatformTopZ = static_cast<float>(TileBounds.Origin.Z + TileBounds.BoxExtent.Z);
 
@@ -144,7 +144,7 @@ void AXWCM2DMakerGameMode::SpawnCharacter()
 {
 	FActorSpawnParameters Params;
 	Params.ObjectFlags |= RF_Transient;
-	// 站在中心格的顶面上。⚠️ 角色的原点在影子那一层（影子精灵中心几乎就是原点），
+	// 站在中心格的顶面上。角色的原点在影子那一层（影子精灵中心几乎就是原点），
 	// 所以原点对齐顶面，影子才落在地上而不是浮在半空。
 	Character = GetWorld()->SpawnActor<AXWCM2DCharacterActor>(
 		AXWCM2DCharacterActor::StaticClass(),
@@ -152,18 +152,16 @@ void AXWCM2DMakerGameMode::SpawnCharacter()
 
 	if (Character && Character->Character)
 	{
-		// --- ⭐⭐ billboard **开着**（用户 2026-09-19 选的 (a)）---
+		// --- billboard **开着** ---
 		//
-		//   ⚠️⚠️ 这套美术**每个部件只有一套图** —— 没有背面、没有侧面。
-		//      ⭐ 所以“转到背后看看背面”这件事 **做不到**，不是没实现，是没素材。
+		//   这套美术**每个部件只有一套图** —— 没有背面、没有侧面。
+		//      所以“转到背后看看背面”这件事 **做不到**，不是没实现，是没素材。
 		//
-		//   ⚠️ 早先这里写的是 `false`（理由：“相机是固定的”）——
-		//      ⭐ 而现在相机能环绕了，那个前提已经不成立；
-		//      ⚠️⚠️ 更麻烦的是它“看起来像在工作”：精灵是双面材质的平面，
-		//         ⭐ 从背后看到的是**镜像的正面**，用户实机反馈“前后左右都是正面”就是这个。
+		//   相机能环绕，所以不能关：精灵是双面材质的平面，关掉时“看起来像在工作”，
+		//      从背后看到的却是**镜像的正面**（表现为“前后左右都是正面”）。
 		//
-		//   ⭐⭐ `FaceCamera` **只设 Yaw**（Pitch/Roll 留 0）——
-		//      ⚠️ 否则俯视时角色会躺倒对着相机。
+		//   `FaceCamera` **只设 Yaw**（Pitch/Roll 留 0）——
+		//      否则俯视时角色会躺倒对着相机。
 		Character->Character->bBillboard = true;
 		if (!Character->Character->IsBuilt())
 		{
@@ -172,8 +170,8 @@ void AXWCM2DMakerGameMode::SpawnCharacter()
 		Character->Character->PlayAnimation(TEXT("Idle"));
 
 		// 让**可见**精灵的底边正好压在瓦片顶面上。
-		// ⚠️ 原点不等于脚底：原点在影子那一层，脚还在它下面一截，
-		//    所以对齐原点会浮空 —— 之前就是这么浮起来的。量出来再顶上去。
+		// 原点不等于脚底：原点在影子那一层，脚还在它下面一截，
+		//    所以对齐原点会浮空。量出来再顶上去。
 		float MinZ = 0.0f;
 		float MaxZ = 0.0f;
 		if (Character->Character->GetVisibleBoundsWorldZ(MinZ, MaxZ))
@@ -191,7 +189,7 @@ void AXWCM2DMakerGameMode::SetupCamera()
 	}
 
 	// 对准角色的中心，而不是某个估出来的高度 —— 戴不戴头盔中心差不少。
-	// ⚠️ 用可见精灵的范围，不是 GetActorBounds：后者把藏起来的武器也算进去，
+	// 用可见精灵的范围，不是 GetActorBounds：后者把藏起来的武器也算进去，
 	//    实测 145 uu vs 100 uu，照它取景会一直偏小、偏高。
 	float MinZ = 0.0f;
 	float MaxZ = 0.0f;
@@ -265,7 +263,7 @@ void AXWCM2DMakerGameMode::AttachUI()
 		})
 		.OnBack_Lambda([WeakThis]()
 		{
-			// ⭐ 回主菜单 —— ⚠️ 捏人台与一局游戏无关，直接切前端关卡。
+			// 回主菜单 —— 捏人台与一局游戏无关，直接切前端关卡。
 			if (WeakThis.IsValid())
 			{
 				UGameplayStatics::OpenLevel(WeakThis.Get(), FName(XWMaps::Front));
@@ -295,7 +293,7 @@ bool AXWCM2DMakerGameMode::SaveAuthoredCharacter(const FString& CharacterName, F
 
 	const FXWCM2DPresetRow Row = Character->Character->ExportCurrentAsPreset();
 
-	// 读旧的，追加，写回。⚠️ 存的是「一条预设」而不是资产引用：
+	// 读已有的，追加，写回。存的是「一条预设」而不是资产引用：
 	// 一个角色本质上就是 18 条 type+index 加 4 个染色目标，与原包的
 	// CharacterPrefabSaver.ToPresetItem() 同一个思路。
 	TArray<TSharedPtr<FJsonValue>> Entries;

@@ -10,26 +10,26 @@ class FSlateStyleSet;
 
 /**
  * ============================================================================
- * FXWStyle —— 游戏内界面的**唯一一张样式表**（MF.1）
+ * FXWStyle —— 游戏内界面的**唯一一张样式表**
  * ============================================================================
  *
- * 【视觉】2026-10-25 起照界面原型 RawAssets/UIProto/index.html：墨紫毛玻璃 · 猩红 · 金 · 骨白，
+ * 【视觉】照界面原型 RawAssets/UIProto/index.html：墨紫毛玻璃 · 猩红 · 金 · 骨白，
  *        切角面板 + 金色角括号，霞鹜文楷（原型的思源宋体 / 黑体 / Chakra Petch 待定，DevDocs/5-Flow/Plans/界面待定问题.md）。
  *
- * 【⭐ 规矩】控件只从这里取颜色、字体、笔刷，**不写死数值**。
+ * 【规矩】控件只从这里取颜色、字体、笔刷，**不写死数值**。
  *    以后换真美术只动这一个文件。
  *
  * 【字号只有五档】多一档就开始失控 —— 见 EXWFontSize。
  *
- * 【⚠️ 懒加载】字体是 /Game/XW/UI/Fonts/ 下的 FontFace 资产，
+ * 【懒加载】字体是 /Game/XW/UI/Fonts/ 下的 FontFace 资产，
  *    游戏模块启动时资产加载还没就绪，所以第一次 Get() 时才建。
  *    字体资产由 Scripts/import_xw_ui_fonts.py 从 RawAssets/Fonts/ 导入。
  * ============================================================================
  */
 
 /**
- * 颜色令牌。2026-10-25 地图美术重做 R-9 换成界面原型（RawAssets/UIProto/index.html，明日方舟的骨架 · 咩咩启示录的颜色）的那一套：
- * 墨紫底、骨白字、猩红、金、紫 / 青 / 粉点缀。旧名字（朱砂、赤金、纸）照留，值换成原型的，所有面板一次换皮。
+ * 颜色令牌。界面原型（RawAssets/UIProto/index.html，明日方舟的骨架 · 咩咩启示录的颜色）的那一套：
+ * 墨紫底、骨白字、猩红、金、紫 / 青 / 粉点缀。名字（朱砂、赤金、纸）是沿用下来的，值是原型的。
  */
 namespace XWColors
 {
@@ -91,18 +91,18 @@ public:
 
 	// --- 地块产出图标（七元产出）------------------------------------------
 	//
-	//   ⭐ 素材是 `Content/XW/ArtAssets/YieldIcons/Runtime/` 下的 **PNG**（缩小版；1254² 原图 2026-11-21 挪到 RawAssets/YieldIcons，不进库），
+	//   素材是 `Content/XW/ArtAssets/YieldIcons/Runtime/` 下的 **PNG**（缩小版；1254² 原图在 RawAssets/YieldIcons，不进库），
 	//      不走 .uasset —— Slate 的笔刷可以直接吃磁盘上的图片文件。
-	//   ⚠️⚠️ 代价是**打包后这批 PNG 不会自动进 pak**：要在项目设置的
+	//   代价是**打包后这批 PNG 不会自动进 pak**：要在项目设置的
 	//      「Additional Non-Asset Directories to Package」里加上那个目录，
 	//      否则打包版本上图标全是空的（PIE 与编辑器不受影响）。
 
-	/** 产出图标一共几张。⚠️ 与 XWCore 的 `EYieldType::Num` 在 .cpp 里有 static_assert 对齐 */
+	/** 产出图标一共几张。与 XWCore 的 `EYieldType::Num` 在 .cpp 里有 static_assert 对齐 */
 	static constexpr int32 YieldIconCount = 6;
 
 	/**
-	 * 取第 Index 个产出的图标笔刷，⭐ 下标就是 `EYieldType`。
-	 * ⚠️ PNG 找不到时返回 nullptr —— 调用方跳过不画，别当成空笔刷去画。
+	 * 取第 Index 个产出的图标笔刷，下标就是 `EYieldType`。
+	 * PNG 找不到时返回 nullptr —— 调用方跳过不画，别当成空笔刷去画。
 	 */
 	static const FSlateBrush* YieldIcon(int32 YieldIndex);
 
@@ -110,9 +110,9 @@ public:
 	static const FName ButtonPrimary;     // 朱砂底 + 赤金描边（关键操作）
 	static const FName ButtonSecondary;   // 墨底 + 赤金描边
 	static const FName ButtonListItem;    // 列表项（选中态用外部高亮）
-	static const FName ButtonBare;        // 什么都不画的按钮（SXWShapeButton 自己画底，R-9）
+	static const FName ButtonBare;        // 什么都不画的按钮（SXWShapeButton 自己画底）
 	static const FName SpinBox;           // 数值框：墨底 + 淡金描边，拖动时金色填充表示在范围里的位置
-	static const FName EditableTextBox;   // 文字输入框：墨底 + 淡金描边，聚焦时亮金描边（MF.9 存档名）
+	static const FName EditableTextBox;   // 文字输入框：墨底 + 淡金描边，聚焦时亮金描边（存档名）
 	static const FName BrushPanel;        // 面板底色
 	static const FName BrushDim;          // 全屏压暗
 	static const FName BrushWhite;        // 纯白（着色用）

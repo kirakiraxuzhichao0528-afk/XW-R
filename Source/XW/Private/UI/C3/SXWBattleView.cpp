@@ -431,92 +431,16 @@ namespace XWC3BattleImpl
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[CloseButton(FSimpleDelegate::CreateStatic(&SBattleView::Close))]
 				];
 			// B3 大血条
-			if (R.bGodWar || R.bShub)
-			{
-				for (const FBattleUnit& U : Units)
-				{
-					if (!U.bMonster) { continue; }
-					const FText Who = R.bShub ? XWText::Get(TEXT("UI.GodWar.Shub")) : GodName(R.God);
-					const int32 Left = Gw ? FMath::Max(0, MaxYears - (Wd->GetCurrentTurn() - Gw->Since)) : 0;
-					Head->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
-					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[Label(Fmt(TEXT("UI.Battle.GodBar"), TEXT("Who"), Who, TEXT("A"), Num(U.Health), TEXT("B"), Num(U.MaxHealth)), Sans(ESize::M, true), GodLight)]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Bar(U.MaxHealth > 0.f ? U.Health / U.MaxHealth : 0.f, God, 700.f)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(Fmt(TEXT("UI.Battle.GodBarLeft"), TEXT("M"), XWText::Int(MaxYears), TEXT("N"), XWText::Int(Left)), Sans(ESize::S), Dim)]
-					];
-					break;
-				}
-			}
+			AddGodBar(Head, Wd, R, Units, Gw, MaxYears);
 
-			// B4 战场：本方左、敌方右（19-8 甲）；中间这一下
-			TSharedRef<SWrapBox> OursW = SNew(SWrapBox).PreferredSize(320.f).UseAllottedSize(true);
-			TSharedRef<SWrapBox> TheirsW = SNew(SWrapBox).PreferredSize(320.f).UseAllottedSize(true);
-			for (const FBattleUnit& U : Units)
-			{
-				const bool bActor = Last && Last->Actor == U.Person;
-				const FText Float = Last && Last->Target == U.Person && Last->Kind == EBattleActKind::Hit ? FText::Format(FText::FromString(TEXT("−{0}")), Num(Last->Amount)) : FText::GetEmpty();
-				(IsOurs(U) ? OursW : TheirsW)->AddSlot().Padding(0.f, 0.f, 8.f, 8.f)[Chip(U, bActor, Float)];
-			}
-			TSharedRef<SWidget> Field = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor((R.bGodWar || R.bShub) ? FLinearColor(0.03f, 0.02f, 0.08f, 1.f) : Ink2)).Padding(FMargin(14.f))
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.f)[OursW]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f)
-				[SNew(SBox).WidthOverride(220.f)[Label(Last ? ActLine(*Last) : XWText::Get(TEXT("UI.Battle.RoundStart")), Kai(ESize::B, true), GoldLight, true, 220.f)]]
-				+ SHorizontalBox::Slot().FillWidth(1.f)[TheirsW]
-			];
+			// B4 战场：本方左、敌方右；中间这一下
+			TSharedRef<SWidget> Field = BattleField(R, Units, Last);
 
 			// B7 战况：放到这里为止，新的在上
-			TArray<const FBattleAct*> Done;
-			for (int32 Ri = 0; Ri <= S().RoundIdx && Ri < R.Rounds.Num(); ++Ri)
-			{
-				TArray<const FBattleAct*> Acts;
-				ActsOfRound(Ri, Acts);
-				const int32 N = Ri < S().RoundIdx ? Acts.Num() : FMath::Min(S().ActIdx, Acts.Num());
-				for (int32 I = 0; I < N; ++I) { Done.Add(Acts[I]); }
-			}
-			TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
-			Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(Fmt(TEXT("UI.Battle.LogHead"), TEXT("N"), XWText::Int(R.Acts.Num())), Kai(ESize::B, true), Cream)];
-			const int32 ShowN = S().bAllLines ? Done.Num() : FMath::Min(4, Done.Num());
-			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 330.f)]; }
-			if (Done.Num() > 4)
-			{
-				Lines->AddSlot().AutoHeight().Padding(0.f, 4.f)[SNew(SLink).Text(XWText::Get(S().bAllLines ? TEXT("UI.Battle.Fold") : TEXT("UI.Battle.AllLines"))).Font(Sans(ESize::ExtraSmall))
-					.OnClicked(FSimpleDelegate::CreateLambda([]() { S().bAllLines = !S().bAllLines; Refresh(); }))];
-			}
+			TSharedRef<SVerticalBox> Lines = BattleLogLines(R);
 
 			// B8 出手顺序：这一轮还没出手的，接着下一轮
-			TSet<FPersonHandle> Acted;
-			{
-				TArray<const FBattleAct*> Acts;
-				ActsOfRound(S().RoundIdx, Acts);
-				for (int32 I = 0; I < FMath::Min(S().ActIdx, Acts.Num()); ++I) { if (Acts[I]->Kind == EBattleActKind::Hit) { Acted.Add(Acts[I]->Actor); } }
-			}
-			TSharedRef<SHorizontalBox> Order = SNew(SHorizontalBox);
-			Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(XWText::Get(TEXT("UI.Battle.Order")), Sans(ESize::S, true), Dim)];
-			int32 Shown = 0;
-			auto AddOrder = [&](const FBattleRound& Rd, bool bSkipActed)
-			{
-				for (const FBattleUnit& U : Rd.Units)
-				{
-					if (Shown >= 12) { return; }
-					if (bSkipActed && Acted.Contains(U.Person)) { continue; }
-					Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
-					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(U.Name), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
-					];
-					++Shown;
-				}
-			};
-			if (R.Rounds.IsValidIndex(S().RoundIdx)) { AddOrder(R.Rounds[S().RoundIdx], true); }
-			if (R.Rounds.IsValidIndex(S().RoundIdx + 1))
-			{
-				Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 14.f, 0.f)[Label(Fmt(TEXT("UI.Battle.NextRound"), TEXT("R"), XWText::Int(R.Rounds[S().RoundIdx + 1].Round)), Sans(ESize::S, true), Gold)];
-				AddOrder(R.Rounds[S().RoundIdx + 1], false);
-			}
+			TSharedRef<SHorizontalBox> Order = BattleOrderBar(R);
 
 			// B2 播放控制
 			TSharedRef<SHorizontalBox> Ctl = SNew(SHorizontalBox)
@@ -557,6 +481,109 @@ namespace XWC3BattleImpl
 				]);
 		}
 	private:
+		// B3 神战、远征的大血条：加在页头下面
+		static void AddGodBar(const TSharedRef<SVerticalBox>& Head, const FXWWorld* Wd, const FBattleRecord& R, const TArray<FBattleUnit>& Units, const FGodWar* Gw, int32 MaxYears)
+		{
+			if (R.bGodWar || R.bShub)
+			{
+				for (const FBattleUnit& U : Units)
+				{
+					if (!U.bMonster) { continue; }
+					const FText Who = R.bShub ? XWText::Get(TEXT("UI.GodWar.Shub")) : GodName(R.God);
+					const int32 Left = Gw ? FMath::Max(0, MaxYears - (Wd->GetCurrentTurn() - Gw->Since)) : 0;
+					Head->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[Label(Fmt(TEXT("UI.Battle.GodBar"), TEXT("Who"), Who, TEXT("A"), Num(U.Health), TEXT("B"), Num(U.MaxHealth)), Sans(ESize::M, true), GodLight)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Bar(U.MaxHealth > 0.f ? U.Health / U.MaxHealth : 0.f, God, 700.f)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(Fmt(TEXT("UI.Battle.GodBarLeft"), TEXT("M"), XWText::Int(MaxYears), TEXT("N"), XWText::Int(Left)), Sans(ESize::S), Dim)]
+					];
+					break;
+				}
+			}
+		}
+
+		// B4 战场：本方左、敌方右，中间这一下
+		static TSharedRef<SWidget> BattleField(const FBattleRecord& R, const TArray<FBattleUnit>& Units, const FBattleAct* Last)
+		{
+			TSharedRef<SWrapBox> OursW = SNew(SWrapBox).PreferredSize(320.f).UseAllottedSize(true);
+			TSharedRef<SWrapBox> TheirsW = SNew(SWrapBox).PreferredSize(320.f).UseAllottedSize(true);
+			for (const FBattleUnit& U : Units)
+			{
+				const bool bActor = Last && Last->Actor == U.Person;
+				const FText Float = Last && Last->Target == U.Person && Last->Kind == EBattleActKind::Hit ? FText::Format(FText::FromString(TEXT("−{0}")), Num(Last->Amount)) : FText::GetEmpty();
+				(IsOurs(U) ? OursW : TheirsW)->AddSlot().Padding(0.f, 0.f, 8.f, 8.f)[Chip(U, bActor, Float)];
+			}
+			TSharedRef<SWidget> Field = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor((R.bGodWar || R.bShub) ? FLinearColor(0.03f, 0.02f, 0.08f, 1.f) : Ink2)).Padding(FMargin(14.f))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f)[OursW]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f)
+				[SNew(SBox).WidthOverride(220.f)[Label(Last ? ActLine(*Last) : XWText::Get(TEXT("UI.Battle.RoundStart")), Kai(ESize::B, true), GoldLight, true, 220.f)]]
+				+ SHorizontalBox::Slot().FillWidth(1.f)[TheirsW]
+			];
+			return Field;
+		}
+
+		// B7 战况：放到这里为止的几句，新的在上
+		static TSharedRef<SVerticalBox> BattleLogLines(const FBattleRecord& R)
+		{
+			TArray<const FBattleAct*> Done;
+			for (int32 Ri = 0; Ri <= S().RoundIdx && Ri < R.Rounds.Num(); ++Ri)
+			{
+				TArray<const FBattleAct*> Acts;
+				ActsOfRound(Ri, Acts);
+				const int32 N = Ri < S().RoundIdx ? Acts.Num() : FMath::Min(S().ActIdx, Acts.Num());
+				for (int32 I = 0; I < N; ++I) { Done.Add(Acts[I]); }
+			}
+			TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
+			Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(Fmt(TEXT("UI.Battle.LogHead"), TEXT("N"), XWText::Int(R.Acts.Num())), Kai(ESize::B, true), Cream)];
+			const int32 ShowN = S().bAllLines ? Done.Num() : FMath::Min(4, Done.Num());
+			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 330.f)]; }
+			if (Done.Num() > 4)
+			{
+				Lines->AddSlot().AutoHeight().Padding(0.f, 4.f)[SNew(SLink).Text(XWText::Get(S().bAllLines ? TEXT("UI.Battle.Fold") : TEXT("UI.Battle.AllLines"))).Font(Sans(ESize::ExtraSmall))
+					.OnClicked(FSimpleDelegate::CreateLambda([]() { S().bAllLines = !S().bAllLines; Refresh(); }))];
+			}
+			return Lines;
+		}
+
+		// B8 出手顺序条：这一轮还没出手的，接着下一轮
+		static TSharedRef<SHorizontalBox> BattleOrderBar(const FBattleRecord& R)
+		{
+			TSet<FPersonHandle> Acted;
+			{
+				TArray<const FBattleAct*> Acts;
+				ActsOfRound(S().RoundIdx, Acts);
+				for (int32 I = 0; I < FMath::Min(S().ActIdx, Acts.Num()); ++I) { if (Acts[I]->Kind == EBattleActKind::Hit) { Acted.Add(Acts[I]->Actor); } }
+			}
+			TSharedRef<SHorizontalBox> Order = SNew(SHorizontalBox);
+			Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Label(XWText::Get(TEXT("UI.Battle.Order")), Sans(ESize::S, true), Dim)];
+			int32 Shown = 0;
+			auto AddOrder = [&](const FBattleRound& Rd, bool bSkipActed)
+			{
+				for (const FBattleUnit& U : Rd.Units)
+				{
+					if (Shown >= 12) { return; }
+					if (bSkipActed && Acted.Contains(U.Person)) { continue; }
+					Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(U.Name), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
+					];
+					++Shown;
+				}
+			};
+			if (R.Rounds.IsValidIndex(S().RoundIdx)) { AddOrder(R.Rounds[S().RoundIdx], true); }
+			if (R.Rounds.IsValidIndex(S().RoundIdx + 1))
+			{
+				Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 14.f, 0.f)[Label(Fmt(TEXT("UI.Battle.NextRound"), TEXT("R"), XWText::Int(R.Rounds[S().RoundIdx + 1].Round)), Sans(ESize::S, true), Gold)];
+				AddOrder(R.Rounds[S().RoundIdx + 1], false);
+			}
+			return Order;
+		}
+
 		TSharedPtr<SBox> Body;
 		TSharedPtr<FActiveTimerHandle> Timer;
 		double LastStep = 0.0;

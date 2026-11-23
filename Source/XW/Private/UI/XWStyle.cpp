@@ -14,7 +14,7 @@
 #include "World/YieldTypes.h"
 #include "Game/XWGameLog.h"
 
-static_assert((int32)EYieldType::Num == FXWStyle::YieldIconCount,
+static_assert(static_cast<int32>(EYieldType::Num) == FXWStyle::YieldIconCount,
 	"yield icon count must match EYieldType; a new yield needs a new icon.");
 
 TSharedPtr<FSlateStyleSet> FXWStyle::Instance;
@@ -41,7 +41,7 @@ namespace
 	const FName TypefaceBold(TEXT("Bold"));
 
 	/**
-	 * 产出图标的文件名后缀，⭐ **顺序必须与 `EYieldType` 一致**。
+	 * 产出图标的文件名后缀，**顺序必须与 `EYieldType` 一致**。
 	 * 文件是 `T_Yield_<Key>.png`，与 Codex 交付的素材命名一致。
 	 */
 	const TCHAR* const YieldKeys[] =
@@ -69,7 +69,7 @@ namespace
 		}
 	}
 
-	/** 直角描边块：底色 + 1 px 描边。⚠️ 圆角半径 0 —— 装饰版是直角 */
+	/** 直角描边块：底色 + 1 px 描边。圆角半径 0 —— 装饰版是直角 */
 	FSlateBrush MakeOutlinedBox(const FLinearColor& Fill, const FLinearColor& Outline)
 	{
 		FSlateBrush Brush;
@@ -128,7 +128,7 @@ const FSlateBrush* FXWStyle::YieldIcon(int32 YieldIndex)
 		return nullptr;
 	}
 
-	// ⚠️ 默认笔刷传 nullptr：素材缺失时要能被调用方看出来，而不是画一个空框
+	// 默认笔刷传 nullptr：素材缺失时要能被调用方看出来，而不是画一个空框
 	return Get().GetOptionalBrush(YieldBrushName(YieldIndex), nullptr, nullptr);
 }
 
@@ -141,29 +141,28 @@ FSlateFontInfo FXWStyle::Font(EXWFontSize Size, bool bBold)
 		return FSlateFontInfo(CompositeFont, PointSize(Size), bBold ? TypefaceBold : TypefaceRegular);
 	}
 
-	// ⚠️ 退路：字体资产没导入时用引擎默认字体，界面至少能用（中文可能缺字）
+	// 退路：字体资产没导入时用引擎默认字体，界面至少能用（中文可能缺字）
 	return FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", PointSize(Size));
 }
 
-TSharedRef<FSlateStyleSet> FXWStyle::Create()
+namespace XWStyleImpl
 {
-	TSharedRef<FSlateStyleSet> Style = MakeShared<FSlateStyleSet>(TEXT("XWStyle"));
-
-	// --- 字体 --------------------------------------------------------------
+	// 加载霞鹜文楷两张 FontFace，拼成复合字体；缺资产时只记警告
+	static void LoadFonts(bool& bOutFontsLoaded, TSharedPtr<FStandaloneCompositeFont>& OutCompositeFont)
 	{
 		const UObject* Regular = LoadObject<UObject>(nullptr, RegularFacePath);
 		const UObject* Medium = LoadObject<UObject>(nullptr, MediumFacePath);
 
-		bFontsLoaded = (Regular != nullptr && Medium != nullptr);
-		if (bFontsLoaded)
+		bOutFontsLoaded = (Regular != nullptr && Medium != nullptr);
+		if (bOutFontsLoaded)
 		{
-			// ⭐ FStandaloneCompositeFont 是 FGCObject，会替我们持有两张 FontFace，不被 GC 回收
-			CompositeFont = MakeShared<FStandaloneCompositeFont>();
+			// FStandaloneCompositeFont 是 FGCObject，会替我们持有两张 FontFace，不被 GC 回收
+			OutCompositeFont = MakeShared<FStandaloneCompositeFont>();
 
-			FTypefaceEntry& RegularEntry = CompositeFont->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(TypefaceRegular));
+			FTypefaceEntry& RegularEntry = OutCompositeFont->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(TypefaceRegular));
 			RegularEntry.Font = FFontData(Regular);
 
-			FTypefaceEntry& BoldEntry = CompositeFont->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(TypefaceBold));
+			FTypefaceEntry& BoldEntry = OutCompositeFont->DefaultTypeface.Fonts.Add_GetRef(FTypefaceEntry(TypefaceBold));
 			BoldEntry.Font = FFontData(Medium);
 		}
 		else
@@ -174,20 +173,10 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		}
 	}
 
-	// --- 笔刷 --------------------------------------------------------------
-	Style->Set(BrushPanel, new FSlateColorBrush(XWColors::InkPanel));
-	Style->Set(BrushDim, new FSlateColorBrush(XWColors::InkDim));
-	Style->Set(BrushWhite, new FSlateColorBrush(FLinearColor::White));
-	{
-		FSlateBrush* Seal = new FSlateBrush(MakeOutlinedBox(XWColors::Cinnabar,
-			FLinearColor::FromSRGBColor(FColor(0xF4, 0xE9, 0xD8, 0x8C))));
-		Style->Set(BrushSeal, Seal);
-	}
-
-	// --- 产出图标（七元产出）------------------------------------------------
-	//
-	// ⭐ 优先用 `Runtime/` 下缩小过的那份：原图 1254²，七张全尺寸 RGBA 约 44 MB 显存，
-	//    而图标在屏幕上最大也就几十像素。⚠️ 原图 2026-11-21 已挪到 RawAssets/YieldIcons（不进库）：`Runtime/` 缺了图标就是空的。
+	// 产出图标：按 YieldKeys 找 PNG 建笔刷，缺的计数后记一条警告
+	// 优先用 `Runtime/` 下缩小过的那份：原图 1254²，七张全尺寸 RGBA 约 44 MB 显存，
+	//    而图标在屏幕上最大也就几十像素。原图在 RawAssets/YieldIcons（不进库）：`Runtime/` 缺了图标就是空的。
+	static void SetYieldIcons(FSlateStyleSet& Style)
 	{
 		const FString Base = FPaths::ConvertRelativePathToFull(
 			FPaths::ProjectContentDir() / TEXT("XW/ArtAssets/YieldIcons"));
@@ -208,8 +197,8 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 				continue;
 			}
 
-			// ⚠️ 这里的尺寸只是笔刷的"自然尺寸"，控件自绘时按自己算的矩形画，不受它限制。
-			Style->Set(YieldBrushName(Index), new FSlateImageBrush(Path, FVector2D(32.0f, 32.0f)));
+			// 这里的尺寸只是笔刷的"自然尺寸"，控件自绘时按自己算的矩形画，不受它限制。
+			Style.Set(YieldBrushName(Index), new FSlateImageBrush(Path, FVector2D(32.0f, 32.0f)));
 		}
 
 		if (MissingCount > 0)
@@ -219,8 +208,29 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 				MissingCount, *Base);
 		}
 	}
+}
 
-	// --- 按钮（R-9 照原型：主 = 猩红实底无描边；次 = 透明底 + 骨白 40% 细线，悬停铺一层骨白 10%；列表项 = 悬停 8%）---
+TSharedRef<FSlateStyleSet> FXWStyle::Create()
+{
+	TSharedRef<FSlateStyleSet> Style = MakeShared<FSlateStyleSet>(TEXT("XWStyle"));
+
+	// --- 字体 --------------------------------------------------------------
+	XWStyleImpl::LoadFonts(bFontsLoaded, CompositeFont);
+
+	// --- 笔刷 --------------------------------------------------------------
+	Style->Set(BrushPanel, new FSlateColorBrush(XWColors::InkPanel));
+	Style->Set(BrushDim, new FSlateColorBrush(XWColors::InkDim));
+	Style->Set(BrushWhite, new FSlateColorBrush(FLinearColor::White));
+	{
+		FSlateBrush* Seal = new FSlateBrush(MakeOutlinedBox(XWColors::Cinnabar,
+			FLinearColor::FromSRGBColor(FColor(0xF4, 0xE9, 0xD8, 0x8C))));
+		Style->Set(BrushSeal, Seal);
+	}
+
+	// --- 产出图标（七元产出）------------------------------------------------
+	XWStyleImpl::SetYieldIcons(*Style);
+
+	// --- 按钮（照原型：主 = 猩红实底无描边；次 = 透明底 + 骨白 40% 细线，悬停铺一层骨白 10%；列表项 = 悬停 8%）---
 	const FLinearColor Bone10 = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x1A));
 	const FLinearColor Bone14 = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x24));
 	Style->Set(ButtonPrimary, MakeButtonStyle(
@@ -239,7 +249,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		.SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource()).SetDisabled(FSlateNoResource())
 		.SetNormalPadding(FMargin(0.0f)).SetPressedPadding(FMargin(0.0f)));
 
-	// --- 数值框（MF.4 开局第一页的 73 个参数）---------------------------------
+	// --- 数值框（开局第一页的参数）-----------------------------------------
 	{
 		FSlateBrush Fill;
 		Fill.DrawAs = ESlateBrushDrawType::Box;
@@ -259,7 +269,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 			.SetTextPadding(FMargin(8.0f, 3.0f)));
 	}
 
-	// --- 文字输入框（MF.9 存档名）⚠️ 字体由控件自己设：样式表建立时字体资产可能还没加载 -------------
+	// --- 文字输入框（存档名）字体由控件自己设：样式表建立时字体资产可能还没加载 -------------
 	Style->Set(EditableTextBox, FEditableTextBoxStyle()
 		.SetBackgroundImageNormal(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::PaperFaint))
 		.SetBackgroundImageHovered(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.45f), XWColors::Gold))

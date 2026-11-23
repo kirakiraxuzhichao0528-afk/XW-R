@@ -27,15 +27,17 @@ namespace XWC3StoryImpl
 	TFunction<void(int32)>& Choose() { static TFunction<void(int32)> V; return V; }
 	FSimpleDelegate& Skip() { static FSimpleDelegate V; return V; }
 
-	/** 剧情表写的图（21-7 甲）：有就读 `Content/XW/Text/Story/<路径>`，没有返回空，画剪影 */
+	/** 剧情表写的图：有就读 `Content/XW/Text/Story/<路径>`，没有返回空，画剪影 */
 	const FSlateBrush* StoryImage(const FString& Rel, const FVector2D& Size)
 	{
 		static TMap<FString, TUniquePtr<FSlateBrush>> Cache;
 		if (Rel.IsEmpty()) { return nullptr; }
 		if (const TUniquePtr<FSlateBrush>* Found = Cache.Find(Rel)) { return Found->Get(); }
 		const FString File = FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW/Text/Story") / Rel);
-		FSlateBrush* B = FPaths::FileExists(File) ? new FSlateDynamicImageBrush(FName(*File), Size) : nullptr;
-		Cache.Add(Rel, TUniquePtr<FSlateBrush>(B));
+		TUniquePtr<FSlateBrush> Owned;
+		if (FPaths::FileExists(File)) { Owned = MakeUnique<FSlateDynamicImageBrush>(FName(*File), Size); }
+		FSlateBrush* B = Owned.Get();
+		Cache.Add(Rel, MoveTemp(Owned));
 		return B;
 	}
 

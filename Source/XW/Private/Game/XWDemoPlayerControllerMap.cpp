@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 局内控制器：地图上的事——选格、选首都、事件队列、选人与移动、失败画面、交战、横幅与飘字、透镜、地图文字（代码规范 B1 从 XWDemoPlayerController.cpp 拆出）
+// 局内控制器：地图上的事——选格、选首都、事件队列、选人与移动、失败画面、交战、横幅与飘字、透镜、地图文字
 
 #include "Game/XWDemoPlayerController.h"
 #include "UI/C3/SXWHud.h"
@@ -91,7 +91,7 @@
 #include "Game/XWGameLog.h"
 
 // ---------------------------------------------------------------------------
-// 鼠标选格（玩家介入 A-4b）
+// 鼠标选格
 // ---------------------------------------------------------------------------
 
 int32 AXWDemoPlayerController::PickTileAtScreen(const FVector2D& ScreenPx) const
@@ -99,7 +99,7 @@ int32 AXWDemoPlayerController::PickTileAtScreen(const FVector2D& ScreenPx) const
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
 	FVector Origin, Direction;
-	// 鱼眼（画风重做）：屏幕上看到的点是渲染图里另一点，先换回去再反投影
+	// 鱼眼：屏幕上看到的点是渲染图里另一点，先换回去再反投影
 	int32 SizeX = 0, SizeY = 0;
 	GetViewportSize(SizeX, SizeY);
 	const FVector2D Px = XWFisheye::DisplayToRender(ScreenPx, FVector2D(SizeX, SizeY));
@@ -143,7 +143,7 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) const
 {
 	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / right button held %d / mouse shown %d | choosing capital %d"),
-		bNoticeOpen, bStoryOpen, bPauseMenuOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
+		bNoticeOpen, bStoryOpen, bPauseMenuOpen, IsInputKeyDown(EKeys::RightMouseButton), static_cast<bool>(bShowMouseCursor), bCapitalPicking);
 	if (!FSlateApplication::IsInitialized()) { return Out; }
 	FSlateApplication& App = FSlateApplication::Get();
 	FVector2D Abs = App.GetCursorPos();
@@ -201,12 +201,12 @@ void AXWDemoPlayerController::UpdateMapPointer()
 }
 
 // ---------------------------------------------------------------------------
-// 选首都（玩家介入 A-4c）
+// 选首都
 // ---------------------------------------------------------------------------
 
 namespace
 {
-	/** 开拓者透镜分 5 档：暗红 → 橙 → 黄 → 浅绿 → 绿（用户 2026-10-09 定甲），半透明 */
+	/** 开拓者透镜分 5 档：暗红 → 橙 → 黄 → 浅绿 → 绿，半透明 */
 	const FLinearColor CapitalBands[5] =
 	{
 		FLinearColor::FromSRGBColor(FColor(0x8B, 0x2A, 0x1E, 0x70)),
@@ -269,7 +269,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	if (!World || !MapHighlights.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
 	bCapitalPicking = true;
 
-	// 透镜：只亮 5 处候选城址各半径 `CandidateSight` 的那几片（2.0 落地 B1-3，世界构造第六、七节），里面能建首都的格按城址分分 5 档，不能建的不上色
+	// 透镜：只亮 5 处候选城址各半径 `CandidateSight` 的那几片（世界构造第六、七节），里面能建首都的格按城址分分 5 档，不能建的不上色
 	XWYogStart::RecommendSites(*World, World->YogStartParams.RecommendedSites, CapitalSites);
 	TSet<int32> Lit;
 	XWYogStart::GetCandidateAreas(*World, CapitalSites, Lit);
@@ -300,7 +300,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
 	PlayStory(TEXT("Advisor.PickCapital"));   // 犹格说一句（新手指引关着就不说）
 	{
-		// C3 第 24 步（24-12 甲）：说明、候选卡、键位是 C3 的一层；地图上的亮片与标号在这里
+		// 说明、候选卡、键位是 C3 的一层；地图上的亮片与标号在这里
 		FXWC3CapitalHost C3;
 		C3.GetSites = [WeakThis](TArray<FXWC3CapitalSite>& Out)
 		{
@@ -331,7 +331,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 			if (R != EYogStartResult::Ok && WeakThis.IsValid()) { WeakThis->ShowToast(FText::FromString(GetYogStartResultName(R)), true); }
 		};
 		C3.Focus = [WeakThis](int32 Tile) { if (WeakThis.IsValid()) { WeakThis->FocusCameraOnTile(Tile); if (WeakThis->MapHighlights.IsValid()) { WeakThis->MapHighlights->Selected = Tile; } } };
-		C3.BackToSetup = [WeakThis]()   // 24-6 甲：照「新游戏」的路子重开开局设置，参数留着
+		C3.BackToSetup = [WeakThis]()   // 照「新游戏」的路子重开开局设置，参数留着
 		{
 			if (!WeakThis.IsValid()) { return; }
 			WeakThis->GetWorldTimerManager().SetTimerForNextTick([WeakThis]()
@@ -350,7 +350,7 @@ void AXWDemoPlayerController::EndCapitalPick()
 {
 	if (!bCapitalPicking) { return; }
 	bCapitalPicking = false;
-	XWC3Capital::End();   // C3 第 24 步
+	XWC3Capital::End();   // 选首都的 C3 一层
 	CapitalPickedTile = INDEX_NONE;
 	OnTileClicked.Remove(CapitalClickHandle);
 	if (MapHighlights.IsValid())
@@ -360,13 +360,13 @@ void AXWDemoPlayerController::EndCapitalPick()
 		MapHighlights->Selected = INDEX_NONE;
 	}
 	CapitalSites.Reset();
-	ApplyLens();   // 透镜（E-1）
+	ApplyLens();   // 透镜
 }
 
 void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 {
 	if (!bCapitalPicking || !GEngine || !GEngine->GameViewport) { return; }
-	// C3 第 24 步：只有候选出卡；别的格提示不能建的原因
+	// 只有候选出卡；别的格提示不能建的原因
 	if (XWC3Capital::OnTileClicked(Tile)) { CapitalPickedTile = Tile; return; }
 	const FCapitalTileInfo Info = DescribeTileForCapital(Tile);
 	ShowToast(FText::FromString(Info.WhyNot.IsEmpty() ? XWText::Str(TEXT("Capital.OnlyCandidates")) : Info.WhyNot), true);
@@ -393,7 +393,7 @@ void AXWDemoPlayerController::TickCapitalPick()
 		return;
 	}
 	if (!bNeed) { EndCapitalPick(); return; }   // 建好了（或开发命令建的）
-	if (XWC3Capital::IsActive())   // C3 第 24 步：数字键 1 ~ 5 切换候选
+	if (XWC3Capital::IsActive())   // 数字键 1 ~ 5 切换候选
 	{
 		const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five };
 		for (int32 I = 0; I < 5; ++I) { if (WasInputKeyJustPressed(Digits[I])) { XWC3Capital::ShowSite(I); } }
@@ -401,7 +401,7 @@ void AXWDemoPlayerController::TickCapitalPick()
 }
 
 // ---------------------------------------------------------------------------
-// 事件队列（玩家介入 A-5）
+// 事件队列
 // ---------------------------------------------------------------------------
 
 void AXWDemoPlayerController::CollectPlayerEvents(TArray<FPlayerEvent>& Out) const
@@ -426,9 +426,9 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 {
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
-	else if ((Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
-	else if ((Event.Kind == TEXT("Starving") || Event.Kind == TEXT("Production")) && Event.City.IsSet()) { SelectCity(Event.City); }   // 饿肚子（B-d）、生产队列空了（A-8a）：选中那座城
-	else if (Event.Kind == TEXT("Research")) { XWC3Stars::Open(); }   // 研究空了：打开星位图（C3 第 18 步）
+	else if ((Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手、有人没命令、自己人倒下：选中他
+	else if ((Event.Kind == TEXT("Starving") || Event.Kind == TEXT("Production")) && Event.City.IsSet()) { SelectCity(Event.City); }   // 饿肚子、生产队列空了：选中那座城
+	else if (Event.Kind == TEXT("Research")) { XWC3Stars::Open(); }   // 研究空了：打开星位图
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));
 }
@@ -445,17 +445,17 @@ void AXWDemoPlayerController::PressTurnButton()
 	TArray<FPlayerEvent> Events;
 	CollectPlayerEvents(Events);
 	CachedEventsAt = -1.0;
-	if (Mode->IsYogStartPending() && Events.Num() > 0 && Events[0].bBlocking)   // 2.0 Z2：只有开局挡人，之后托管替玩家办
+	if (Mode->IsYogStartPending() && Events.Num() > 0 && Events[0].bBlocking)   // 只有开局挡人，之后托管替玩家办
 	{
 		GoToEvent(Events[0]);
 		return;
 	}
-	if (XWC3Hud::IsOpen()) { XWC3Hud::PressEndYear(); return; }   // C3 10b：结束这一年（有突发不走、该开临世出进入提醒）
+	if (XWC3Hud::IsOpen()) { XWC3Hud::PressEndYear(); return; }   // 结束这一年（有突发不走、该开临世出进入提醒）
 	Mode->StepTurn();
 }
 
 // ---------------------------------------------------------------------------
-// 选人与移动（玩家介入 A-6a）
+// 选人与移动
 // ---------------------------------------------------------------------------
 
 namespace
@@ -494,17 +494,17 @@ uint32 AXWDemoPlayerController::GetPanelStamp() const
 	// 界面这一头：选中的人与城、开着的透镜
 	H = HashCombine(H, GetTypeHash(SelectedPerson));
 	H = HashCombine(H, GetTypeHash(MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle()));
-	H = HashCombine(H, GetTypeHash((uint8)Lens));
+	H = HashCombine(H, GetTypeHash(static_cast<uint8>(Lens)));
 	return H;
 }
 
 // ---------------------------------------------------------------------------
-// 失败画面（玩家介入 E-9）
+// 失败画面
 // ---------------------------------------------------------------------------
 
 void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 {
-	// C3 第 25 步（25-9 甲）：新结局页；bAwakening 不再分画面
+	// 结局页；bAwakening 不分画面
 	(void)bAwakening;
 	if (bGameOverOpen) { return; }
 	bGameOverOpen = true;
@@ -519,7 +519,7 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	const FCity* InCity = P && !P->IsOnMap() ? World->GetCities().Find(World->GetCities().GetCityOf(SelectedPerson)) : nullptr;
-	if ((InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World)) || (P && !P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson) && P->IsOnMap()))   // 本国城里的人（E-6a）、主角以外的人（L9c 只控主角：只看、能派遣）：保持选中，地图上的范围、路线都收掉
+	if ((InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World)) || (P && !P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson) && P->IsOnMap()))   // 本国城里的人、主角以外的人（只控主角：只看、能派遣）：保持选中，地图上的范围、路线都收掉
 	{
 		MapHighlights->Selected = INDEX_NONE;
 		MapHighlights->ClearRange(MoveRangeId);
@@ -557,7 +557,7 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	}
 	if (Reach.Num() > 0) { MapHighlights->SetRange(MoveRangeId, Reach, XWHighlightColors::Move); }
 	else { MapHighlights->ClearRange(MoveRangeId); }
-	RefreshBattleHighlights(*World, *P);   // 攻击范围、交战区域（A-6b）
+	RefreshBattleHighlights(*World, *P);   // 攻击范围、交战区域
 	SelectionRefreshedAt = FPlatformTime::Seconds();
 }
 
@@ -577,7 +577,7 @@ void AXWDemoPlayerController::UpdatePathPreview()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	FXWHighlightPath Path;
-	if (!P || Hover == P->TileIndex || IsEnemyTargetTile(Hover)) { MapHighlights->Path = Path; return; }   // 停在敌人上只出战斗预览（A-6 验收用户定甲）
+	if (!P || Hover == P->TileIndex || IsEnemyTargetTile(Hover)) { MapHighlights->Path = Path; return; }   // 停在敌人上只出战斗预览
 	const FMovePlan Plan = XWMoveOrders::Plan(*World, SelectedPerson, Hover);
 	if (!Plan.bOk)   // 走不到：目标格画红、写原因
 	{
@@ -627,16 +627,16 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = XWText::Str(TEXT("Demo.NoSelection")); return Result; }
-	if (!P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson))   // 只控主角与神授的人（L9c 神授）：别人右键不给走路、攻击
+	if (!P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson))   // 只控主角与神授的人：别人右键不给走路、攻击
 	{
 		Result.Code = TEXT("UseDispatch");
 		Result.Text = XWText::Str(TEXT("Command.UseDispatch"));
 		ShowToast(FText::FromString(Result.Text), true);
 		return Result;
 	}
-	// 格上是敌人或敌城的市中心：「攻击」（A-6b）；射程外不自动凑过去，提示原因（用户 2026-10-09 定甲）
+	// 格上是敌人或敌城的市中心：「攻击」；射程外不自动凑过去，提示原因
 	const bool bEnemy = IsEnemyTargetTile(Tile);
-	// 这回合走得到：「移动」；到不了：「前往」（跨回合，A-6a 用户定甲）
+	// 这回合走得到：「移动」；到不了：「前往」（跨回合）
 	FXWCommand C;
 	C.Issuer = SelectedPerson;
 	C.Tile = Tile;
@@ -652,8 +652,8 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 
 void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
-	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
-	// 点到的格子动一下（地图美术重做 R-8：枝叶沙沙、窗亮起来、水起涟漪、神迹醒过来），神迹浮出低语
+	if (bCapitalPicking) { return; }   // 选首都时左键归选首都
+	// 点到的格子动一下（枝叶沙沙、窗亮起来、水起涟漪、神迹醒过来），神迹浮出低语
 	if (AXWDemoGameMode* FxMode = GetDemoMode())
 	{
 		if (AXWMapRenderer* FxRenderer = FxMode->GetMapRenderer())
@@ -668,7 +668,7 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 			}
 		}
 	}
-	// 点横幅或市中心格：选城（A-6c）
+	// 点横幅或市中心格：选城
 	FCityHandle City = FindBannerAtMouse();
 	if (!City.IsSet())
 	{
@@ -680,7 +680,7 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 	if (City.IsSet())
 	{
 		SelectCity(City);
-		// 左键城名牌：本国的城开城市面板，别国的城开外交（第 97 问乙 b）；瞄权能、选片时左键归权能
+		// 左键城名牌：本国的城开城市面板，别国的城开外交；瞄权能、选片时左键归权能
 		if (XWC3Hud::IsOpen() && !XWC3Hud::IsAiming() && FindBannerAtMouse() == City)
 		{
 			const AXWDemoGameMode* Mode = GetDemoMode();
@@ -700,7 +700,7 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 
 void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 {
-	// 右键：按下到松开鼠标挪得很少 = 单击（下令）；挪多了是转镜头（A-6a 用户定甲）
+	// 右键：按下到松开鼠标挪得很少 = 单击（下令）；挪多了是转镜头
 	if (WasInputKeyJustPressed(EKeys::RightMouseButton))
 	{
 		RightPressTile = PrevHoverTile;   // 按下前一帧鼠标下那格（按住右键时悬停会被清掉）
@@ -714,7 +714,7 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 	}
 	if (WasInputKeyJustReleased(EKeys::RightMouseButton))
 	{
-		if (RightDrag < 3.0f && XWC3Hud::IsOpen() && !bCapitalPicking) { XWC3Hud::OnMapRightClick(RightPressTile); }   // C3 第 11 步：常驻层开着时右键出地图菜单（XWC3Menus）、或取消选目标（11-8 甲）
+		if (RightDrag < 3.0f && XWC3Hud::IsOpen() && !bCapitalPicking) { XWC3Hud::OnMapRightClick(RightPressTile); }   // 常驻层开着时右键出地图菜单（XWC3Menus）、或取消选目标
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
 		RightPressTile = INDEX_NONE;
 	}
@@ -724,12 +724,12 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 		PathPreviewTile = INDEX_NONE;
 	}
 	UpdatePathPreview();
-	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格：交战里空过，平时待命（A-7c）
+	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格：交战里空过，平时待命
 	if (!IsInputKeyDown(EKeys::RightMouseButton)) { PrevHoverTile = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE; }
 }
 
 // ---------------------------------------------------------------------------
-// 交战（玩家介入 A-6b）
+// 交战
 // ---------------------------------------------------------------------------
 
 namespace
@@ -740,7 +740,7 @@ namespace
 
 void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, const FPerson& Me)
 {
-	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程按断崖距离（格距 + 层差 N ≥ 2 多算 N − 1，第 4 步 4b）
+	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程按断崖距离（格距 + 层差 N ≥ 2 多算 N − 1）
 	const bool bInZone = XWBattleState::FindZoneOf(World, SelectedPerson) != INDEX_NONE;
 	const bool bCanAct = Me.AttacksLeft > 0 && (!bInZone || XWBattle::IsTurnOf(World, SelectedPerson));
 	TArray<int32> Range;
@@ -755,7 +755,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 			if (XWSpatial::GetDistance(World, Me.TileIndex, Tile, ESpatialDistance::Cliff) > R) { continue; }
 			Range.Add(Tile);
 		}
-		// 烙罪祭火坛（第 4 步 4e-2b2）：被点着、在领域范围内的敌人超出射程也打得到
+		// 烙罪祭火坛：被点着、在领域范围内的敌人超出射程也打得到
 		World.GetEntities().ForEachPerson([&World, &Range, this](FPersonHandle H, const FPerson& P)
 		{
 			if (P.IsOnMap() && XWCombat::IgniteReachable(World, SelectedPerson, H)) { Range.AddUnique(P.TileIndex); }
@@ -764,7 +764,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 	if (Range.Num() > 0) { MapHighlights->SetRange(AttackRangeId, Range, XWHighlightColors::Attack, /*bFill*/ false, 1.6f); }
 	else { MapHighlights->ClearRange(AttackRangeId); }
 
-	// 交战区域（米白细轮廓）：交战里的城与人站的格（出手顺序看 C3 第 19 步观战）
+	// 交战区域（米白细轮廓）：交战里的城与人站的格（出手顺序看 C3 观战）
 	const int32 Z = XWBattleState::FindZoneOf(World, SelectedPerson);
 	if (Z != INDEX_NONE)
 	{
@@ -793,7 +793,7 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = XWText::Str(TEXT("Demo.NoSelection")); return Result; }
 	FXWCommand C;
-	C.Verb = XWBattleState::FindZoneOf(*World, SelectedPerson) != INDEX_NONE ? ECommandVerb::Pass : ECommandVerb::Standby;   // 不在交战就是待命（A-7c）
+	C.Verb = XWBattleState::FindZoneOf(*World, SelectedPerson) != INDEX_NONE ? ECommandVerb::Pass : ECommandVerb::Standby;   // 不在交战就是待命
 	C.Issuer = SelectedPerson;
 	Result = Mode->IssuePlayerCommand(C, P->Civilization);
 	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
@@ -803,7 +803,7 @@ FCommandResult AXWDemoPlayerController::PassSelected()
 }
 
 // ---------------------------------------------------------------------------
-// 横幅与飘字（玩家介入 A-6c）
+// 横幅与飘字
 // ---------------------------------------------------------------------------
 
 namespace
@@ -825,7 +825,7 @@ void AXWDemoPlayerController::SelectCity(FCityHandle City)
 }
 
 // ---------------------------------------------------------------------------
-// 透镜（玩家介入 E-1）
+// 透镜
 // ---------------------------------------------------------------------------
 
 bool AXWDemoPlayerController::ToggleTileIcons()
@@ -911,8 +911,8 @@ void AXWDemoPlayerController::TickResearchNotices()
 		const FProgressNode* Node = World->GetTrees().FindNode(E.Id);
 		FXWNoticeArgs Args;
 		Args.Subject = Node ? Node->DisplayName : E.Id.ToString();
-		Args.Other = XWProgress::DescribeUnlocksLine(*World, E.Id);   // C3 第 18 步（18-1 甲）搬进 XWCore 的说明
-		if (!XWC3Hud::IsOpen()) { ShowNotice(TEXT("Notice.ResearchDone"), Args); }   // 研究完成弹卡（用户定甲）；C3 第 21 步：新常驻层开着时不弹（21-2 甲）
+		Args.Other = XWProgress::DescribeUnlocksLine(*World, E.Id);   // XWCore 里的解锁说明
+		if (!XWC3Hud::IsOpen()) { ShowNotice(TEXT("Notice.ResearchDone"), Args); }   // 研究完成弹卡；C3 常驻层开着时不弹
 	}
 }
 
@@ -955,10 +955,10 @@ void AXWDemoPlayerController::TickMapLabels()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return; }
 	MapLabels->Viewer = XWYogStart::FindYogCivilization(*World);
-	MapLabels->Lens = Lens;   // 地上的标照透镜收起（C3 第 26 步 O18）
+	MapLabels->Lens = Lens;   // 地上的标照透镜收起（O18）
 	const double Now = FPlatformTime::Seconds();
 	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
-	// 亲临那一片跟着世界亮、灭（L9a-14）
+	// 亲临那一片跟着世界亮、灭
 	if (World != LastLabelWorld) { PresenceLitTile = INDEX_NONE - 1; }   // 读档后重设一次
 	TickPresenceHighlight();
 
@@ -969,9 +969,9 @@ void AXWDemoPlayerController::TickMapLabels()
 	for (const FWorldEvent& E : World->RecentEvents)
 	{
 		const bool bHit = E.Kind == EWorldEventKind::Attacked || E.Kind == EWorldEventKind::CityAttacked;
-		const bool bDomain = E.Kind == EWorldEventKind::DomainDeployed || E.Kind == EWorldEventKind::DomainRetracted;   // 第 4 步 4e-2a
+		const bool bDomain = E.Kind == EWorldEventKind::DomainDeployed || E.Kind == EWorldEventKind::DomainRetracted;
 		if (!bHit && !bDomain && E.Kind != EWorldEventKind::Downed && E.Kind != EWorldEventKind::Executed && E.Kind != EWorldEventKind::Rescued && E.Kind != EWorldEventKind::Evaded) { continue; }
-		const FString Key = FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), E.Turn, (int32)E.Kind, *E.Person.ToString(), *E.Other.ToString(), *E.City.ToString(), *E.Id.ToString());
+		const FString Key = FString::Printf(TEXT("%d|%d|%s|%s|%s|%s"), E.Turn, static_cast<int32>(E.Kind), *E.Person.ToString(), *E.Other.ToString(), *E.City.ToString(), *E.Id.ToString());
 		const float* Seen = SeenEventAmounts.Find(Key);
 		const float Amount = bHit ? E.Amount : 1.0f;
 		if (Seen && *Seen >= Amount) { continue; }   // 看过了（挨打合并过的只飘多出来的那部分）
@@ -985,7 +985,7 @@ void AXWDemoPlayerController::TickMapLabels()
 			if (const FCity* City = World->GetCities().Find(E.City)) { Tile = City->CenterTile; }
 		}
 		else if (const FPerson* P = World->GetEntities().FindPerson(E.Person); P && P->IsOnMap()) { Tile = P->TileIndex; }
-		if (Tile == INDEX_NONE || !Knowledge->IsVisible(Tile)) { continue; }   // 只飘犹格文明正看得见的（用户 2026-10-09 定甲）
+		if (Tile == INDEX_NONE || !Knowledge->IsVisible(Tile)) { continue; }   // 只飘犹格文明正看得见的
 		FXWFloatText& F = MapLabels->Floats.AddDefaulted_GetRef();
 		F.Tile = Tile;
 		F.Start = Now;

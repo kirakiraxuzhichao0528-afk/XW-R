@@ -102,7 +102,6 @@ Command.UnknownNode,没有这个节点
 Command.NotProtagonist,只有主角能下达此令
 Command.NoScheme,没有该谋划，或已结束
 Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
-Command.EdictPending,这道敕令尚未完成（当前在 {Step}）
 Command.EdictLocked,还没立起下这道敕令的机构
 Command.EdictCooldown,这道敕令冷却中（剩余 {Turns} 年）
 Command.EdictNoGold,国库金币不足

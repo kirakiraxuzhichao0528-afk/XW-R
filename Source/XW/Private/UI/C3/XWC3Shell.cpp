@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 第 23 步：外壳的表现层逻辑（说明见头文件）。设置的「应用」、倒数、可选档
+// 外壳的表现层逻辑（说明见头文件）。设置的「应用」、倒数、可选档
 
 #include "UI/C3/XWC3Shell.h"
 
@@ -49,7 +49,7 @@ namespace XWC3Shell
 		const UXWGameUserSettings* S = UXWGameUserSettings::Get();
 		if (!S) { return O; }
 		O.Resolution = S->GetScreenResolution();
-		O.WindowMode = (int32)S->GetFullscreenMode();
+		O.WindowMode = static_cast<int32>(S->GetFullscreenMode());
 		O.Quality = S->GetOverallScalabilityLevel();
 		O.bVSync = S->IsVSyncEnabled();
 		O.UIScale = S->GetUIScale();
@@ -66,10 +66,10 @@ namespace XWC3Shell
 
 	FXWC3Settings Defaults()
 	{
-		// 同旧设置页：语言不跟着恢复（用户定）；光照与天空不跟着恢复
+		// 语言、光照与天空不跟着恢复
 		FXWC3Settings O = Current();
 		O.Resolution = UGameUserSettings::GetDefaultResolution();
-		O.WindowMode = (int32)UGameUserSettings::GetDefaultWindowMode();
+		O.WindowMode = static_cast<int32>(UGameUserSettings::GetDefaultWindowMode());
 		O.Quality = 3;
 		O.bVSync = false;
 		O.UIScale = 1.0f;
@@ -114,7 +114,7 @@ namespace XWC3Shell
 		Settings->SetLLMOptions(LLM);
 		Settings->ApplyLLM();   // 当场生效：排着的照旧发到新地址
 		SyncGuideVariable();
-		if (HostRef().SetTutorial) { HostRef().SetTutorial(P.bTutorial); }   // 这一局也跟着（23-10 甲）
+		if (HostRef().SetTutorial) { HostRef().SetTutorial(P.bTutorial); }   // 这一局也跟着
 
 		if (GIsEditor)
 		{
@@ -164,7 +164,7 @@ namespace XWC3Shell
 		if (EWindowMode::ConvertIntToWindowMode(WindowMode) == EWindowMode::Fullscreen) { UKismetSystemLibrary::GetSupportedFullscreenResolutions(List); }
 		else { UKismetSystemLibrary::GetConvenientWindowedResolutions(List); }
 		if (Cur.X > 0 && !List.Contains(Cur)) { List.Add(Cur); }
-		List.RemoveAll([](const FIntPoint& P) { return P.X < 1280 || P.Y < 720; });   // 不给比 1280 x 720 小的（用户 11-21）
+		List.RemoveAll([](const FIntPoint& P) { return P.X < 1280 || P.Y < 720; });   // 不给比 1280 x 720 小的
 		List.Sort([](const FIntPoint& A, const FIntPoint& B) { return A.X * A.Y < B.X * B.Y || (A.X * A.Y == B.X * B.Y && A.X < B.X); });
 		Out.Reset();
 		for (const FIntPoint& P : List) { Out.Add({ FString::Printf(TEXT("%dx%d"), P.X, P.Y), ResolutionLabel(P) }); }
@@ -175,7 +175,7 @@ namespace XWC3Shell
 		Out.Reset();
 		for (EWindowMode::Type M : Modes)
 		{
-			Out.Add({ FString::FromInt((int32)M), XWText::Get(M == EWindowMode::Fullscreen ? TEXT("Settings.ModeFullscreen") : M == EWindowMode::WindowedFullscreen ? TEXT("UI.Settings.ModeBorderless") : TEXT("Settings.ModeWindowed")) });
+			Out.Add({ FString::FromInt(static_cast<int32>(M)), XWText::Get(M == EWindowMode::Fullscreen ? TEXT("Settings.ModeFullscreen") : M == EWindowMode::WindowedFullscreen ? TEXT("UI.Settings.ModeBorderless") : TEXT("Settings.ModeWindowed")) });
 		}
 	}
 
@@ -220,7 +220,7 @@ namespace XWC3Shell
 
 	void KeyRows(TArray<TPair<FText, FText>>& Out)
 	{
-		// 同旧设置页的快捷键一览（只列，不能改）
+		// 快捷键一览（只列，不能改）
 		const TPair<FText, const TCHAR*> Rows[] =
 		{
 			{ XWText::Get(TEXT("Settings.KeyNameMove")), TEXT("Settings.KeyCamera") }, { FText::FromString(TEXT("Enter")), TEXT("Settings.KeyNext") },
@@ -274,7 +274,7 @@ namespace XWC3Shell
 
 	FText DefaultSaveName()
 	{
-		// 年份与顶栏同一套算法（日历的年，不是回合号；巡检 F5：新建默认名写「第 0 年」、顶栏写「第 1 年」）
+		// 年份与顶栏同一套算法（日历的年，不是回合号：回合号会让新建默认名写「第 0 年」而顶栏写「第 1 年」）
 		const FXWWorld* W = XWC3Court::World();
 		const int32 Turn = HostRef().GetTurn ? HostRef().GetTurn() : W ? W->GetCurrentTurn() : 0;
 		const int32 Year = W ? XWCourtDay::GetCalendarOfTurn(*W, Turn).Year : Turn + 1;

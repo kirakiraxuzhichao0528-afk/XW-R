@@ -29,7 +29,7 @@
 
 namespace XWC3EventImpl
 {
-	struct FCard { FName Card; FChronicleEntry Entry; FWorldEvent Event; bool bEvent = false; };   // bEvent：神迹揭晓两种（C3 第 21 步）读世界事件
+	struct FCard { FName Card; FChronicleEntry Entry; FWorldEvent Event; bool bEvent = false; };   // bEvent：神迹揭晓两种读世界事件
 	TArray<FCard>& Queue() { static TArray<FCard> V; return V; }
 	int32& Index() { static int32 V = 0; return V; }
 	int32& ReportYear() { static int32 V = 0; return V; }
@@ -50,18 +50,18 @@ namespace XWC3EventImpl
 		if (K == TEXT("QuasiGod"))
 		{
 			if (C.Entry.Kind == EChronicleKind::Promoted) { return XWText::Get(TEXT("UI.Events.Title.QuasiGodUp")); }
-			return XWText::Get(C.Entry.Count >= (int32)ESequenceRank::QuasiGod ? TEXT("UI.Events.Title.QuasiGodDied") : TEXT("UI.Events.Title.AngelDied"));
+			return XWText::Get(C.Entry.Count >= static_cast<int32>(ESequenceRank::QuasiGod) ? TEXT("UI.Events.Title.QuasiGodDied") : TEXT("UI.Events.Title.AngelDied"));
 		}
 		return XWText::Get(*(TEXT("UI.Events.Title.") + K));
 	}
 
-	/** 栏：规则拼得出的才画（10-5 甲） */
+	/** 栏：规则拼得出的才画 */
 	void Rows(const FXWWorld& W, const FCard& C, TArray<TPair<FText, FText>>& Out)
 	{
 		const FChronicleEntry& E = C.Entry;
 		const FString K = C.Card.ToString();
 		auto Row = [&Out](const TCHAR* Key, const FText& V) { if (!V.IsEmpty()) { Out.Add(TPair<FText, FText>(XWText::Get(Key), V)); } };
-		if (C.bEvent)   // 神迹揭晓（第 20 步 X14 / X15，C3 第 21 步接进队列）
+		if (C.bEvent)   // 神迹揭晓（规格 X14 / X15）
 		{
 			const FWorldEvent& Ev = C.Event;
 			const FCity* Cap = W.GetCities().Find(W.GetCities().GetCapitalOf(XWC3Court::YogCiv()));
@@ -72,7 +72,7 @@ namespace XWC3EventImpl
 				Row(TEXT("UI.Events.Row.Wonder"), Wonder.IsEmpty() ? FText::GetEmpty() : XWTheme::Fmt(TEXT("UI.Events.WonderClosed"), TEXT("Name"), FText::FromString(Wonder)));
 				Row(TEXT("UI.Events.Row.Clearer"), Ev.SubjectName.IsEmpty() ? FText::GetEmpty() : XWTheme::Fmt(TEXT("UI.Events.TeamOf"), TEXT("Who"), FText::FromString(Ev.SubjectName)));
 				Row(TEXT("UI.Events.Row.Got"), FText::FromString(Ev.OtherName));
-				Row(TEXT("UI.Events.Row.Where"), XWText::Get(TEXT("UI.Events.ToBlueprints")));   // 20-13 甲
+				Row(TEXT("UI.Events.Row.Where"), XWText::Get(TEXT("UI.Events.ToBlueprints")));
 			}
 			else
 			{
@@ -272,7 +272,7 @@ namespace XWC3EventCards
 		const FXWWorld* W = XWC3Court::World();
 		if (!W) { OnDone.ExecuteIfBound(); return 0; }
 		const int32 T = Turn == INDEX_NONE ? FMath::Max(0, W->GetCurrentTurn() - 1) : Turn;
-		if (XWC3EraBanner::IsDue(T))   // 21-1 甲：时代横幅最先，关了再出大事卡、年报
+		if (XWC3EraBanner::IsDue(T))   // 时代横幅最先，关了再出大事卡、年报
 		{
 			XWC3EraBanner::Show(FSimpleDelegate::CreateLambda([T, OnDone]() { ShowCards(T, OnDone); }));
 			return 1;

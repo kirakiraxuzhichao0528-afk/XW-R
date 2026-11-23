@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 开局向导的网页话题 `wizard`（第一版落地 L9a-15 O1），说明见头文件。生成与 3D 预览的时机照 Slate 向导（SXWMapGenPage、SXWNewGameWizard）
+// 开局向导的网页话题 `wizard`，说明见头文件。生成与 3D 预览的时机照 Slate 向导（SXWMapGenPage、SXWNewGameWizard）
 
 #include "UI/C3/XWC3Wizard.h"
 
@@ -26,11 +26,11 @@ namespace XWC3WizardImpl
 	TAutoConsoleVariable<int32> CVarWizardAllParams(TEXT("xw.WizardAllParams"), 0,
 		TEXT("New game wizard (C3 step 24): 1 = also list the hidden parameters (developer tuning, obsolete ones)"));
 
-	/** 放在最上面的常用几项（用户定 2 甲）；其余在「细调」 */
+	/** 放在最上面的常用几项；其余在「细调」 */
 	const TCHAR* const CommonKeys[] = { TEXT("Seed"), TEXT("HexWidth"), TEXT("HexHeight"), TEXT("LandRatio"), TEXT("MountainRatio"), TEXT("HillRatio"),
 		TEXT("RiverPercentile"), TEXT("BonusDensity"), TEXT("LuxuryDensity"), TEXT("VesselDensity") };
 
-	/** 过期：放出来的起始点真开局不用（StartDist 与细调组 StartFine；删要连生成器放起始点那一步一起删，地图会变）。生成器不读的四项与美术 FoliageMin 已删（2026-10-30 用户定） */
+	/** 过期：放出来的起始点真开局不用（StartDist 与细调组 StartFine；删要连生成器放起始点那一步一起删，地图会变）。生成器不读的项与美术 FoliageMin 不列 */
 	const TCHAR* const ObsoleteMapKeys[] = { TEXT("StartDist") };
 	/** 开发调的：生成精度（只影响速度与细节）——其余开发参数是默认折叠的那几组（板块、噪声、风、雨、群系、海岸、神迹、起始点的细调） */
 	const TCHAR* const DevMapKeys[] = { TEXT("Resolution") };
@@ -106,7 +106,7 @@ TSharedPtr<FJsonObject> FXWC3Wizard::BuildTopic() const
 	O->SetStringField(TEXT("stats"), bHasResult ? Latest.Stats : FString());
 	O->SetBoolField(TEXT("canStart"), IsValidForStart());
 	O->SetStringField(TEXT("why"), BlockReason());
-	// 美术页（光照与天空 2026-11-20 删了：游戏地图里光照预设不生效，光和天空由 LambLook 管）
+	// 美术页（不放光照与天空：游戏地图里光照预设不生效，光和天空由 LambLook 管）
 	TArray<TSharedPtr<FJsonValue>> Render;
 	for (const FXWRenderParamGroup& G : XWRenderParams::GetGroups())
 	{
@@ -153,7 +153,7 @@ bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 			{
 				if (E.Key != FName(*A)) { continue; }
 				float V = FMath::Clamp(FCString::Atof(*B), E.Min, E.Max);
-				if (E.bIsInteger) { V = (float)FMath::RoundToInt(V); }
+				if (E.bIsInteger) { V = static_cast<float>(FMath::RoundToInt(V)); }
 				if (!FMath::IsNearlyEqual(E.Get(Config->MapGen), V)) { E.Set(Config->MapGen, V); MarkDirty(); }
 			}
 		}
@@ -166,7 +166,7 @@ bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 			{
 				if (E.Key != FName(*A)) { continue; }
 				float V = FMath::Clamp(FCString::Atof(*B), E.Min, E.Max);
-				if (E.Kind != EXWRenderParamKind::Float) { V = (float)FMath::RoundToInt(V); }
+				if (E.Kind != EXWRenderParamKind::Float) { V = static_cast<float>(FMath::RoundToInt(V)); }
 				if (!FMath::IsNearlyEqual(E.Get(Config->Render), V)) { E.Set(Config->Render, V); ++RenderRevision; LastRenderChange = FPlatformTime::Seconds(); }
 			}
 		}
@@ -175,8 +175,8 @@ bool FXWC3Wizard::HandleAction(const FString& Name, const FString& Arg)
 	else if (Op == TEXT("regen")) { MarkDirty(); }
 	else if (Op == TEXT("view"))
 	{
-		const int32 Count = (int32)XWMapGenDebug::EMapGenDebugView::Num;
-		View = (XWMapGenDebug::EMapGenDebugView)(((int32)View + FCString::Atoi(*Arg) + Count) % Count);
+		const int32 Count = static_cast<int32>(XWMapGenDebug::EMapGenDebugView::Num);
+		View = static_cast<XWMapGenDebug::EMapGenDebugView>((static_cast<int32>(View) + FCString::Atoi(*Arg) + Count) % Count);
 		RefreshPreview();
 	}
 	else if (Op == TEXT("page"))
@@ -270,7 +270,7 @@ void FXWC3Wizard::RefreshPreview()
 	for (int32 I = 0; I < Width * Height; ++I) { Colors[I] = FColor(Pixels[I].R, Pixels[I].G, Pixels[I].B, 255); }
 	TArray64<uint8> Png;
 	FImageUtils::PNGCompressImageArray(Width, Height, TArrayView64<const FColor>(Colors.GetData(), Colors.Num()), Png);
-	PreviewPng = TEXT("data:image/png;base64,") + FBase64::Encode(Png.GetData(), (uint32)Png.Num());
+	PreviewPng = TEXT("data:image/png;base64,") + FBase64::Encode(Png.GetData(), static_cast<uint32>(Png.Num()));
 }
 
 bool FXWC3Wizard::IsValidForStart() const

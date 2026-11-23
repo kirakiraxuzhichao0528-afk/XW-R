@@ -55,7 +55,7 @@ namespace XWC3Read
 
 	void SelectCity(FCityHandle City)
 	{
-		XWC3City::Open(City);   // 第 13 步的新城市面板（压一层，Esc 回原处）
+		XWC3City::Open(City);   // 城市面板（压一层，Esc 回原处）
 	}
 
 	namespace
@@ -70,7 +70,7 @@ namespace XWC3Read
 
 	TSharedRef<SWidget> PersonMenu(FPersonHandle Person)
 	{
-		return XWC3Person::MakeMenu(Person);   // C3 第 12 步：人的菜单只有一张（规格-12 第四节）
+		return XWC3Person::MakeMenu(Person);   // 人的菜单只有一张（规格-12 第四节）
 	}
 
 	TSharedRef<SWidget> CityMenu(FCityHandle City)
@@ -97,7 +97,7 @@ namespace XWC3Read
 		if (!W || !W->GetEntities().FindPerson(Person)) { return Label(XWText::Get(TEXT("UI.Read.None")), Font, Dim); }
 		const FPersonHandle P = Person;
 		return SNew(SLink).Text(PersonName(*W, Person)).Font(Font)
-			.OnClicked(FSimpleDelegate::CreateLambda([P]() { XWC3Person::Open(P); }))   // C3 第 12 步：开新人物面板
+			.OnClicked(FSimpleDelegate::CreateLambda([P]() { XWC3Person::Open(P); }))   // 开人物面板
 			.Menu([P]() { return PersonMenu(P); });
 	}
 

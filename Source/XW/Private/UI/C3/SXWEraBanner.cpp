@@ -51,7 +51,7 @@ namespace XWC3EraImpl
 		D.ExecuteIfBound();
 	}
 
-	/** 中间一圈淡紫（规格 A：全屏压暗，中间一圈淡紫）：放射渐变，中心神紫、边缘透明，没有矩形边（巡检 F4） */
+	/** 中间一圈淡紫（规格 A：全屏压暗，中间一圈淡紫）：放射渐变，中心神紫、边缘透明，没有矩形边 */
 	class SGlow : public SLeafWidget
 	{
 	public:
@@ -128,7 +128,7 @@ namespace XWC3EraImpl
 			const EEra Era = A._Era;
 			XWEra::FEraArrival Arr;
 			const bool bArr = Wd && XWEra::GetArrival(*Wd, Era, Arr);
-			const int32 Entered = Wd ? Wd->Era.EnteredTurn[(int32)Era] : INDEX_NONE;
+			const int32 Entered = Wd ? Wd->Era.EnteredTurn[static_cast<int32>(Era)] : INDEX_NONE;
 			const int32 Year = Wd && Entered != INDEX_NONE ? XWCourtDay::GetCalendarOfTurn(*Wd, Entered).Year : 1;
 
 			// A6 让世界走进这个时代的人
@@ -136,7 +136,7 @@ namespace XWC3EraImpl
 			const FText RankName = bArr && Arr.Rank != ESequenceRank::Num ? FText::FromString(GetSequenceRankName(Arr.Rank)) : FText::GetEmpty();
 			if (Wd && Era != EEra::Ancient)
 			{
-				const TArray<FPersonHandle>& Reached = Wd->Era.Reached[(int32)Era];
+				const TArray<FPersonHandle>& Reached = Wd->Era.Reached[static_cast<int32>(Era)];
 				const int32 N = Era == EEra::Gods ? Reached.Num() : FMath::Min(Reached.Num(), XWParams::Get<FEraParams>().EntryCount);
 				for (int32 I = 0; I < FMath::Min(N, 4); ++I)
 				{
@@ -160,7 +160,7 @@ namespace XWC3EraImpl
 					: Fmt(TEXT("UI.Era.Next"), TEXT("Era"), EraName(Next), TEXT("N"), XWText::Int(FMath::Max(0, Need - Have)), TEXT("Rank"), FText::FromString(GetSequenceRankName(XWEra::GetEntryRank(Next))));
 			}
 
-			// A8 这个时代的星（21-3 甲）
+			// A8 这个时代的星
 			int32 Stars = 0;
 			if (Wd) { for (const FProgressNode& Node : Wd->GetTrees().GetAllNodes()) { if (Node.Era == FName(GetEraId(Era))) { ++Stars; } } }
 
@@ -227,9 +227,9 @@ namespace XWC3EraBanner
 		const FXWWorld* Wd = W();
 		if (!Wd) { return false; }
 		const EEra Era = XWEra::GetEra(*Wd);
-		const int32 Entered = Wd->Era.EnteredTurn[(int32)Era];
+		const int32 Entered = Wd->Era.EnteredTurn[static_cast<int32>(Era)];
 		// 进新时代的那一年：结算里进的记的是这一年或刚翻到的下一年（进的回合就是现在）
-		return Era != EEra::Ancient && !Shown().Contains((int32)Era) && Entered != INDEX_NONE && (Entered == Turn || Entered == Turn + 1);
+		return Era != EEra::Ancient && !Shown().Contains(static_cast<int32>(Era)) && Entered != INDEX_NONE && (Entered == Turn || Entered == Turn + 1);
 	}
 
 	void Show(FSimpleDelegate OnClosed)
@@ -237,7 +237,7 @@ namespace XWC3EraBanner
 		const FXWWorld* Wd = W();
 		if (!Wd) { OnClosed.ExecuteIfBound(); return; }
 		const EEra Era = XWEra::GetEra(*Wd);
-		Shown().Add((int32)Era);
+		Shown().Add(static_cast<int32>(Era));
 		Push(Era, OnClosed);
 	}
 
@@ -246,8 +246,8 @@ namespace XWC3EraBanner
 		const FXWWorld* Wd = W();
 		if (!Wd) { return; }
 		EEra Era = XWEra::GetEra(*Wd);
-		for (int32 I = 0; I < (int32)EEra::Num; ++I) { if (Name.Equals(GetEraId((EEra)I), ESearchCase::IgnoreCase)) { Era = (EEra)I; } }
-		if (Wd->Era.EnteredTurn[(int32)Era] == INDEX_NONE) { UE_LOG(LogXW, Display, TEXT("[XW.UI] era %s not entered yet"), GetEraId(Era)); return; }
+		for (int32 I = 0; I < static_cast<int32>(EEra::Num); ++I) { if (Name.Equals(GetEraId(static_cast<EEra>(I)), ESearchCase::IgnoreCase)) { Era = static_cast<EEra>(I); } }
+		if (Wd->Era.EnteredTurn[static_cast<int32>(Era)] == INDEX_NONE) { UE_LOG(LogXW, Display, TEXT("[XW.UI] era %s not entered yet"), GetEraId(Era)); return; }
 		Push(Era, FSimpleDelegate());
 	}
 

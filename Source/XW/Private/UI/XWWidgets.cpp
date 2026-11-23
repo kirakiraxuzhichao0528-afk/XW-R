@@ -33,7 +33,7 @@ TSharedRef<SWidget> XWMakeDivider()
 
 
 // ============================================================================
-// 多边形、斜纹（R-9）
+// 多边形、斜纹
 // ============================================================================
 
 void XWPaintPolygon(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
@@ -109,7 +109,7 @@ int32 SXWPanel::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometr
 		FSlateDrawElement::MakeLines(OutDrawElements, Layer, Paint, MoveTemp(Points), ESlateDrawEffect::None, Colour, false, 1.0f);
 	};
 
-	// ⭐ 毛玻璃的边：上沿一道暖白高光（原型 inset 0 1px rgba(255,240,220,.12)），四周一圈极淡的骨白，压在地图上分得出边
+	// 毛玻璃的边：上沿一道暖白高光（原型 inset 0 1px rgba(255,240,220,.12)），四周一圈极淡的骨白，压在地图上分得出边
 	Line({ FVector2f(0.0f, 0.5f), FVector2f(W, 0.5f) }, FLinearColor::FromSRGBColor(FColor(0xFF, 0xF0, 0xDC, 0x2E)));
 	Line({ FVector2f(0.5f, 0.5f), FVector2f(W - 0.5f, 0.5f), FVector2f(W - 0.5f, H - 0.5f), FVector2f(0.5f, H - 0.5f), FVector2f(0.5f, 0.5f) },
 		FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x14)));
@@ -122,7 +122,7 @@ int32 SXWPanel::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometr
 
 	if (bCorners)
 	{
-		// ⭐ 金色角括号：左上、右下各一个 12 px 的 L，离边 6 px，75% 不透明（原型 .brk）
+		// 金色角括号：左上、右下各一个 12 px 的 L，离边 6 px，75% 不透明（原型 .brk）
 		FLinearColor G = XWColors::Gold;
 		G.A = 0.75f;
 		Line({ FVector2f(6.0f, 18.0f), FVector2f(6.0f, 6.0f), FVector2f(18.0f, 6.0f) }, G);
@@ -133,7 +133,7 @@ int32 SXWPanel::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometr
 }
 
 // ============================================================================
-// SXWShape / SXWShapeButton（R-9）
+// SXWShape / SXWShapeButton
 // ============================================================================
 
 TArray<FVector2f> SXWShape::MakePoints(EXWShape InShape, const FVector2f& Size)

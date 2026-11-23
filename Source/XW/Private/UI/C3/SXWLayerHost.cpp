@@ -31,7 +31,7 @@ namespace XWC3Host
 void SXWLayerHost::Construct(const FArguments& InArgs)
 {
 	SetVisibility(EVisibility::SelfHitTestInvisible);
-	// 各层都放进居中的 1600 x 900 设计框（窗口不是 16:9 时上下或左右留边，各层不再各自贴窗口边；巡检 F1，主会话 11-20 定）；压暗铺整个窗口
+	// 各层都放进居中的 1600 x 900 设计框（窗口不是 16:9 时上下或左右留边，各层不各自贴窗口边）；压暗铺整个窗口
 	auto Framed = [](const TSharedRef<SWidget>& Content)
 	{
 		return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center).Visibility(EVisibility::SelfHitTestInvisible)
@@ -40,16 +40,16 @@ void SXWLayerHost::Construct(const FArguments& InArgs)
 	auto DimBorder = []() { return SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed); };
 	TSharedRef<SOverlay> Root = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
 	Root->AddSlot()[SAssignNew(MapDim, SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed)];   // 面板层：只压地图，在常驻层下面
-	for (int32 I = 0; I < (int32)ELayer::Modal; ++I)
+	for (int32 I = 0; I < static_cast<int32>(ELayer::Modal); ++I)
 	{
-		if (I > 0 && I != (int32)ELayer::Panel) { Root->AddSlot()[SAssignNew(Dims[I], SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed)]; }
+		if (I > 0 && I != static_cast<int32>(ELayer::Panel)) { Root->AddSlot()[SAssignNew(Dims[I], SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark).Visibility(EVisibility::Collapsed)]; }
 		Root->AddSlot()[Framed(SAssignNew(Layers[I], SOverlay).Visibility(EVisibility::SelfHitTestInvisible))];
 	}
 	Root->AddSlot()
 	[
 		SAssignNew(ModalRoot, SOverlay).Visibility(EVisibility::Collapsed)
 		+ SOverlay::Slot()[SNew(SBorder).BorderImage(XWC3Host::White()).BorderBackgroundColor(XWTheme::Dark)]   // 压暗，吃掉点击
-		+ SOverlay::Slot()[Framed(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Layers[(int32)ELayer::Modal], SOverlay)])]
+		+ SOverlay::Slot()[Framed(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)[SAssignNew(Layers[static_cast<int32>(ELayer::Modal)], SOverlay)])]
 	];
 	Root->AddSlot()[SAssignNew(TipCanvas, SCanvas).Visibility(EVisibility::SelfHitTestInvisible)];
 	Root->AddSlot()[SAssignNew(MenuRoot, SOverlay).Visibility(EVisibility::Collapsed)];
@@ -77,9 +77,9 @@ bool SXWLayerHost::IsCovered() const
 
 float SXWLayerHost::DesignScale(const FVector2D& Size)
 {
-	// 设计稿 1600 x 900 整块放得下：横屏按高、窄高窗口按宽（2026-11-20 试玩：窄高窗口两边被裁、面板偏到左下）
+	// 设计稿 1600 x 900 整块放得下：横屏按高、窄高窗口按宽（只按高的话窄高窗口两边被裁、面板偏到左下）
 	if (Size.X <= 1.0 || Size.Y <= 1.0) { return 1.f; }
-	return (float)FMath::Min(Size.Y / XWC3Host::DesignHeight, Size.X / XWC3Host::DesignWidth);
+	return static_cast<float>(FMath::Min(Size.Y / XWC3Host::DesignHeight, Size.X / XWC3Host::DesignWidth));
 }
 
 TSharedPtr<SXWLayerHost> SXWLayerHost::Get(bool bCreate)
@@ -90,7 +90,7 @@ TSharedPtr<SXWLayerHost> SXWLayerHost::Get(bool bCreate)
 	{
 		H = SNew(SXWLayerHost);
 		GEngine->GameViewport->AddViewportWidgetContent(H.ToSharedRef(), XWC3Host::ZOrder);
-		if (TSharedPtr<SWindow> Win = GEngine->GameViewport->GetWindow())   // 窗口最小 1280 x 720（用户 11-21 定：不做竖屏，字不会小到看不清）
+		if (TSharedPtr<SWindow> Win = GEngine->GameViewport->GetWindow())   // 窗口最小 1280 x 720（不做竖屏，字不会小到看不清）
 		{
 			Win->SetSizeLimits(FWindowSizeLimits().SetMinWidth(1280.f).SetMinHeight(720.f));
 		}
@@ -111,15 +111,15 @@ void SXWLayerHost::Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bD
 	Opaque.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
 	if (!bDim) { NoDim.Add(Widget); }
 	if (bOpaque) { Opaque.Add(Widget); }
-	if (Layer == ELayer::Modal) { Stacks[(int32)Layer].Reset(); }
-	Stacks[(int32)Layer].Add(Widget);
+	if (Layer == ELayer::Modal) { Stacks[static_cast<int32>(Layer)].Reset(); }
+	Stacks[static_cast<int32>(Layer)].Add(Widget);
 	Rebuild(Layer);
 	TakeFocus();
 }
 
 bool SXWLayerHost::Pop(ELayer Layer)
 {
-	TArray<TSharedRef<SWidget>>& S = Stacks[(int32)Layer];
+	TArray<TSharedRef<SWidget>>& S = Stacks[static_cast<int32>(Layer)];
 	if (S.Num() == 0) { return false; }
 	S.Pop();
 	Rebuild(Layer);
@@ -141,12 +141,12 @@ void SXWLayerHost::ClearAll()
 {
 	CloseMenu();
 	CloseTips(1);
-	for (int32 I = 1; I < 5; ++I) { Stacks[I].Reset(); Rebuild((ELayer)I); }   // 常驻层（0）留着：新常驻层不随外壳打开清掉（C3 10b）
+	for (int32 I = 1; I < 5; ++I) { Stacks[I].Reset(); Rebuild(static_cast<ELayer>(I)); }   // 常驻层（0）留着：新常驻层不随外壳打开清掉
 }
 
 void SXWLayerHost::Rebuild(ELayer Layer)
 {
-	const int32 I = (int32)Layer;
+	const int32 I = static_cast<int32>(Layer);
 	Layers[I]->ClearChildren();
 	const TArray<TSharedRef<SWidget>>& S = Stacks[I];
 	if (Layer == ELayer::Resident)
@@ -185,8 +185,8 @@ FReply SXWLayerHost::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 	if (E.GetKey() == EKeys::Escape && (MenuRoot->GetVisibility() != EVisibility::Collapsed || Tips[0].Widget.IsValid())) { CloseTop(); return FReply::Handled(); }
 	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page })
 	{
-		if (Stacks[(int32)L].Num() == 0) { continue; }
-		const TSharedRef<SWidget> Top = Stacks[(int32)L].Last();
+		if (Stacks[static_cast<int32>(L)].Num() == 0) { continue; }
+		const TSharedRef<SWidget> Top = Stacks[static_cast<int32>(L)].Last();
 		const FReply R = Top->OnKeyDown(Top->GetTickSpaceGeometry(), E);
 		if (R.IsEventHandled()) { return R; }
 		break;

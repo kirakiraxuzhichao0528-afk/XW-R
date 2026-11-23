@@ -35,7 +35,7 @@ namespace XWC3NewGameImpl
 	FText T(const TCHAR* Key) { return XWText::Get(Key); }
 	const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("WhiteBrush"); }
 
-	/** 分段选择（同第 23 步的样子） */
+	/** 分段选择（同设置页的样子） */
 	TSharedRef<SWidget> Segs(const TArray<TPair<FString, FText>>& Options, TFunction<FString()> Get, TFunction<void(const FString&)> Set)
 	{
 		TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(4.f, 4.f));
@@ -155,7 +155,7 @@ namespace XWC3NewGameImpl
 		TSharedRef<SWidget> Slider(const TSharedPtr<FJsonObject>& E, bool bRender)
 		{
 			const FString Key = E->GetStringField(TEXT("key"));
-			const float Min = (float)E->GetNumberField(TEXT("min")), Max = (float)E->GetNumberField(TEXT("max"));
+			const float Min = static_cast<float>(E->GetNumberField(TEXT("min"))), Max = static_cast<float>(E->GetNumberField(TEXT("max")));
 			bool bInt = false;
 			E->TryGetBoolField(TEXT("int"), bInt);
 			FString Kind;
@@ -164,7 +164,7 @@ namespace XWC3NewGameImpl
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 				[
 					SNew(SSlider).MinValue(Min).MaxValue(Max).StepSize(bInt ? 1.f : (Max - Min) / 100.f)
-					.Value_Lambda([this, Key]() { return (float)Value(Key); })
+					.Value_Lambda([this, Key]() { return static_cast<float>(Value(Key)); })
 					.OnValueChanged_Lambda([this, Key, bRender](float V) { if (bRender) { RSet(Key, V); } else { Set(Key, V); } })
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f, 0.f, 0.f)
@@ -213,7 +213,7 @@ namespace XWC3NewGameImpl
 			}
 		}
 
-		/** 三档：默认的 0.8 倍 · 默认 · 1.25 倍（24-3 甲，占位） */
+		/** 三档：默认的 0.8 倍 · 默认 · 1.25 倍（占位） */
 		TSharedRef<SWidget> ThreeStep(const TCHAR* LowKey, const TCHAR* MidKey, const TCHAR* HighKey, TArray<FString> ParamKeys)
 		{
 			const FMapGenParams Def;
@@ -234,6 +234,40 @@ namespace XWC3NewGameImpl
 					const double F = FCString::Atod(*V);
 					for (const FString& K : ParamKeys) { if (const double* B = Base.Find(K)) { Set(K, *B * F); } }
 				});
+		}
+
+		/** 地图页：N4 常用、N5 种子、N6 高级（展开时列常用以外的参数与各组） */
+		void AddMapPage(TSharedRef<SVerticalBox> Body)
+		{
+			// N4 常用：陆地比例、山地（国家数、地图大小、气候不出）
+			Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Land")), ThreeStep(TEXT("UI.NewGame.LandLow"), TEXT("UI.NewGame.Mid"), TEXT("UI.NewGame.LandHigh"), { TEXT("LandRatio") }))];
+			Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Mountain")), ThreeStep(TEXT("UI.NewGame.Few"), TEXT("UI.NewGame.Mid"), TEXT("UI.NewGame.Many"), { TEXT("MountainRatio"), TEXT("HillRatio") }))];
+			// N5 种子
+			SeedText = FString::Printf(TEXT("%d"), FMath::RoundToInt(Value(TEXT("Seed"))));
+			Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Seed")),
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(116.f)[SNew(SEditableTextBox).Text(FText::FromString(SeedText)).Font(Sans(ESize::M))
+					.OnTextCommitted_Lambda([this](const FText& V, ETextCommit::Type) { if (V.ToString().IsNumeric()) { Set(TEXT("Seed"), FCString::Atoi(*V.ToString())); Build(); } })]]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.RandomSeed"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.seed")); Build(); }))]
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.Regen"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.regen")); }))])];
+			// N6 高级
+			Body->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[SNew(SLink).Text(T(bAdvanced ? TEXT("UI.NewGame.AdvancedClose") : TEXT("UI.NewGame.AdvancedOpen"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { bAdvanced = !bAdvanced; Build(); }))]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(16.f, 0.f)[SNew(SLink).Text(T(TEXT("UI.NewGame.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]()
+				{
+					const FMapGenParams Def;   // 种子留着不变
+					for (const FMapGenParamGroup& G : XWMapGenParams::GetGroups()) { for (const FMapGenParamEntry& E : G.Entries) { if (E.Key != FName(TEXT("Seed"))) { Set(E.Key.ToString(), E.Get(Def)); } } }
+					Build();
+				}))]
+			];
+			if (bAdvanced)
+			{
+				const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+				if (Topic->TryGetArrayField(TEXT("common"), Arr)) { for (const TSharedPtr<FJsonValue>& E : *Arr) { if (E->AsObject().IsValid()) { Body->AddSlot().AutoHeight()[EntryRow(E->AsObject(), false)]; } } }
+				AddGroups(Body, TEXT("groups"), false);
+			}
 		}
 
 		void Build()
@@ -263,39 +297,11 @@ namespace XWC3NewGameImpl
 			TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 			if (Page == 0)
 			{
-				// N4 常用：陆地比例、山地（24-1、24-2、24-4 甲：国家数、地图大小、气候不出）
-				Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Land")), ThreeStep(TEXT("UI.NewGame.LandLow"), TEXT("UI.NewGame.Mid"), TEXT("UI.NewGame.LandHigh"), { TEXT("LandRatio") }))];
-				Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Mountain")), ThreeStep(TEXT("UI.NewGame.Few"), TEXT("UI.NewGame.Mid"), TEXT("UI.NewGame.Many"), { TEXT("MountainRatio"), TEXT("HillRatio") }))];
-				// N5 种子
-				SeedText = FString::Printf(TEXT("%d"), FMath::RoundToInt(Value(TEXT("Seed"))));
-				Body->AddSlot().AutoHeight()[Row(T(TEXT("UI.NewGame.Seed")),
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(116.f)[SNew(SEditableTextBox).Text(FText::FromString(SeedText)).Font(Sans(ESize::M))
-						.OnTextCommitted_Lambda([this](const FText& V, ETextCommit::Type) { if (V.ToString().IsNumeric()) { Set(TEXT("Seed"), FCString::Atoi(*V.ToString())); Build(); } })]]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.RandomSeed"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.seed")); Build(); }))]
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(T(TEXT("UI.NewGame.Regen"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.regen")); }))])];
-				// N6 高级
-				Body->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SLink).Text(T(bAdvanced ? TEXT("UI.NewGame.AdvancedClose") : TEXT("UI.NewGame.AdvancedOpen"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { bAdvanced = !bAdvanced; Build(); }))]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(16.f, 0.f)[SNew(SLink).Text(T(TEXT("UI.NewGame.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]()
-					{
-						const FMapGenParams Def;   // 种子留着不变
-						for (const FMapGenParamGroup& G : XWMapGenParams::GetGroups()) { for (const FMapGenParamEntry& E : G.Entries) { if (E.Key != FName(TEXT("Seed"))) { Set(E.Key.ToString(), E.Get(Def)); } } }
-						Build();
-					}))]
-				];
-				if (bAdvanced)
-				{
-					const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
-					if (Topic->TryGetArrayField(TEXT("common"), Arr)) { for (const TSharedPtr<FJsonValue>& E : *Arr) { if (E->AsObject().IsValid()) { Body->AddSlot().AutoHeight()[EntryRow(E->AsObject(), false)]; } } }
-					AddGroups(Body, TEXT("groups"), false);
-				}
+				AddMapPage(Body);
 			}
 			else
 			{
-				// N9 美术参数（光照与天空 2026-11-20 删了：游戏地图里不生效）
+				// N9 美术参数（不放光照与天空：游戏地图里不生效）
 				AddGroups(Body, TEXT("render"), true);
 				Body->AddSlot().AutoHeight().Padding(0.f, 6.f)[SNew(SLink).Text(T(TEXT("UI.NewGame.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.rdefaults")); Build(); }))];
 			}
@@ -330,7 +336,7 @@ namespace XWC3NewGameImpl
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Tabs]
 						+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Body]]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f)[Status]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)   // 钮行离下框、角花远一点（巡检第二轮：「下一步」压角花）
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 14.f)   // 钮行离下框、角花远一点（不让「下一步」压角花）
 						[
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.back")); }))]

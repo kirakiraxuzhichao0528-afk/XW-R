@@ -46,7 +46,7 @@ namespace
 		{
 			FVector2D Px;
 			if (!FSceneView::ProjectWorldToScreen(World, ViewRect, ViewProjection, Px)) { return false; }
-			Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
+			Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼
 			Out = FVector2f(Px.X * PixelToLocal.X, Px.Y * PixelToLocal.Y);
 			return true;
 		}
@@ -98,6 +98,67 @@ void SXWTileHighlightLayer::Construct(const FArguments& InArgs)
 	WorldGetter = InArgs._WorldGetter;
 	Highlights = InArgs._Highlights;
 	SetVisibility(EVisibility::HitTestInvisible);   // 铺满视口：必须让鼠标穿过去
+}
+
+// 标记：描一圈，格心一块墨底小牌子写字
+static void PaintMarkers(const FXWMapHighlights& H, const AXWMapRenderer* Renderer, const FHLProjector& P, const FGeometry& AllottedGeometry,
+	FSlateWindowElementList& OutDrawElements, int32 LineLayer, FVector2f& Centre, FVector2f (&Corners)[6])
+{
+	if (H.Markers.Num() > 0)
+	{
+		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Body, /*bBold*/ true);
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		for (const FXWHighlightMarker& M : H.Markers)
+		{
+			if (!ProjectTile(*Renderer, P, M.Tile, Centre, Corners)) { continue; }
+			Outline(OutDrawElements, LineLayer, AllottedGeometry, Corners, 1.0f, Centre, M.Color, SelectedThickness);
+			if (M.Label.IsEmpty()) { continue; }
+			const FVector2D TextSize = Measure->Measure(M.Label, Font);
+			const FVector2f BoxSize(FMath::Max(26.0f, static_cast<float>(TextSize.X) + 12.0f), static_cast<float>(TextSize.Y) + 4.0f);
+			const FVector2f BoxPos = Centre - BoxSize * 0.5f;
+			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(BoxPos)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
+			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2,
+				AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(Centre - FVector2f(TextSize) * 0.5f)),
+				M.Label, Font, ESlateDrawEffect::None, M.Color);
+		}
+	}
+}
+
+// 路径预览：格心连线、每回合终点的小牌子、终点描边；走不到写原因
+static void PaintPathPreview(const FXWMapHighlights& H, const AXWMapRenderer* Renderer, const FHLProjector& P, const FGeometry& AllottedGeometry,
+	FSlateWindowElementList& OutDrawElements, int32 LineLayer, FVector2f& Centre, FVector2f (&Corners)[6])
+{
+	if (H.Path.Tiles.Num() > 0)
+	{
+		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Caption, /*bBold*/ true);
+		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		auto Label = [&](const FVector2f& At, const FString& Text, const FLinearColor& Color)
+		{
+			const FVector2D TextSize = Measure->Measure(Text, Font);
+			const FVector2f BoxSize(FMath::Max(20.0f, static_cast<float>(TextSize.X) + 10.0f), static_cast<float>(TextSize.Y) + 4.0f);
+			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(At - BoxSize * 0.5f)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
+			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2, AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(At - FVector2f(TextSize) * 0.5f)),
+				Text, Font, ESlateDrawEffect::None, Color);
+		};
+		TArray<FVector2f> Line;
+		TArray<TPair<FVector2f, FString>> Labels;
+		FVector2f EndCentre;
+		FVector2f EndCorners[6];
+		bool bEnd = false;
+		for (int32 I = 0; I < H.Path.Tiles.Num(); ++I)
+		{
+			if (!ProjectTile(*Renderer, P, H.Path.Tiles[I], Centre, Corners)) { continue; }
+			Line.Add(Centre);
+			if (H.Path.Labels.IsValidIndex(I) && !H.Path.Labels[I].IsEmpty()) { Labels.Emplace(Centre, H.Path.Labels[I]); }
+			if (I == H.Path.Tiles.Num() - 1) { EndCentre = Centre; FMemory::Memcpy(EndCorners, Corners, sizeof(Corners)); bEnd = true; }
+		}
+		if (Line.Num() >= 2) { FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(), Line, ESlateDrawEffect::None, H.Path.Color, true, 3.0f); }
+		if (bEnd) { Outline(OutDrawElements, LineLayer, AllottedGeometry, EndCorners, 1.0f, EndCentre, H.Path.Color, SelectedThickness); }
+		for (const TPair<FVector2f, FString>& L : Labels) { Label(L.Key, L.Value, XWHighlightColors::Selected); }
+		if (bEnd && !H.Path.Note.IsEmpty()) { Label(EndCentre + FVector2f(0.0f, -28.0f), H.Path.Note, XWHighlightColors::Attack); }
+	}
 }
 
 int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
@@ -169,58 +230,11 @@ int32 SXWTileHighlightLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Al
 		}
 	}
 
-	// --- 标记：描一圈，格心一块墨底小牌子写字（推荐城址的名次，A-4c） ---
-	if (H.Markers.Num() > 0)
-	{
-		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Body, /*bBold*/ true);
-		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-		for (const FXWHighlightMarker& M : H.Markers)
-		{
-			if (!ProjectTile(*Renderer, P, M.Tile, Centre, Corners)) { continue; }
-			Outline(OutDrawElements, LineLayer, AllottedGeometry, Corners, 1.0f, Centre, M.Color, SelectedThickness);
-			if (M.Label.IsEmpty()) { continue; }
-			const FVector2D TextSize = Measure->Measure(M.Label, Font);
-			const FVector2f BoxSize(FMath::Max(26.0f, (float)TextSize.X + 12.0f), (float)TextSize.Y + 4.0f);
-			const FVector2f BoxPos = Centre - BoxSize * 0.5f;
-			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(BoxPos)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
-			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2,
-				AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(Centre - FVector2f(TextSize) * 0.5f)),
-				M.Label, Font, ESlateDrawEffect::None, M.Color);
-		}
-	}
+	// --- 标记：描一圈，格心一块墨底小牌子写字（推荐城址的名次） ---
+	PaintMarkers(H, Renderer, P, AllottedGeometry, OutDrawElements, LineLayer, Centre, Corners);
 
-	// --- 路径预览（A-6a）：格心连线、每回合终点的小牌子、终点描边；走不到写原因 ---
-	if (H.Path.Tiles.Num() > 0)
-	{
-		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Caption, /*bBold*/ true);
-		const TSharedRef<FSlateFontMeasure> Measure = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
-		const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
-		auto Label = [&](const FVector2f& At, const FString& Text, const FLinearColor& Color)
-		{
-			const FVector2D TextSize = Measure->Measure(Text, Font);
-			const FVector2f BoxSize(FMath::Max(20.0f, (float)TextSize.X + 10.0f), (float)TextSize.Y + 4.0f);
-			FSlateDrawElement::MakeBox(OutDrawElements, LineLayer + 1, AllottedGeometry.ToPaintGeometry(BoxSize, FSlateLayoutTransform(At - BoxSize * 0.5f)), Box, ESlateDrawEffect::None, XWColors::InkPanel);
-			FSlateDrawElement::MakeText(OutDrawElements, LineLayer + 2, AllottedGeometry.ToPaintGeometry(FVector2f(TextSize), FSlateLayoutTransform(At - FVector2f(TextSize) * 0.5f)),
-				Text, Font, ESlateDrawEffect::None, Color);
-		};
-		TArray<FVector2f> Line;
-		TArray<TPair<FVector2f, FString>> Labels;
-		FVector2f EndCentre;
-		FVector2f EndCorners[6];
-		bool bEnd = false;
-		for (int32 I = 0; I < H.Path.Tiles.Num(); ++I)
-		{
-			if (!ProjectTile(*Renderer, P, H.Path.Tiles[I], Centre, Corners)) { continue; }
-			Line.Add(Centre);
-			if (H.Path.Labels.IsValidIndex(I) && !H.Path.Labels[I].IsEmpty()) { Labels.Emplace(Centre, H.Path.Labels[I]); }
-			if (I == H.Path.Tiles.Num() - 1) { EndCentre = Centre; FMemory::Memcpy(EndCorners, Corners, sizeof(Corners)); bEnd = true; }
-		}
-		if (Line.Num() >= 2) { FSlateDrawElement::MakeLines(OutDrawElements, LineLayer, AllottedGeometry.ToPaintGeometry(), Line, ESlateDrawEffect::None, H.Path.Color, true, 3.0f); }
-		if (bEnd) { Outline(OutDrawElements, LineLayer, AllottedGeometry, EndCorners, 1.0f, EndCentre, H.Path.Color, SelectedThickness); }
-		for (const TPair<FVector2f, FString>& L : Labels) { Label(L.Key, L.Value, XWHighlightColors::Selected); }
-		if (bEnd && !H.Path.Note.IsEmpty()) { Label(EndCentre + FVector2f(0.0f, -28.0f), H.Path.Note, XWHighlightColors::Attack); }
-	}
+	// --- 路径预览：格心连线、每回合终点的小牌子、终点描边；走不到写原因 ---
+	PaintPathPreview(H, Renderer, P, AllottedGeometry, OutDrawElements, LineLayer, Centre, Corners);
 
 	// --- 悬停：淡金细描边（选中的那格不再描） ---
 	if (H.Hover != INDEX_NONE && H.Hover != H.Selected && ProjectTile(*Renderer, P, H.Hover, Centre, Corners))

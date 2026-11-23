@@ -117,7 +117,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetWorldEventKindName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetWorldEventKindName */
 const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 {
 	switch (Value)
@@ -272,7 +272,7 @@ void Signal(FXWWorld& World, const TCHAR* Name, FPersonHandle Subject)
 void Note(FXWWorld& World, FWorldEvent&& Event)
 {
 	Event.Turn = World.GetCurrentTurn();
-	for (FEventListener Listener : RawListeners()) { Listener(World, Event); }   // 观战记录（C3 第 19 步）：逐条、合并之前
+	for (FEventListener Listener : RawListeners()) { Listener(World, Event); }   // 观战记录：逐条、合并之前
 	const FEntityRegistry& Entities = World.GetEntities();
 
 	// 挨打 / 城防挨打：同一回合同一对人合并（一次出手可能打好几下）
@@ -315,7 +315,7 @@ void Note(FXWWorld& World, FWorldEvent&& Event)
 		if (Person && Person->IsOnMap()) { Event.Tile = Person->TileIndex; }
 		else if (City) { Event.Tile = City->CenterTile; }
 	}
-	for (FEventListener Listener : EventListeners()) { Listener(World, Event); }   // 人际（关系与经历，N18：经历 L8a 起并进人际事件表）、剧情引擎等订阅在这里（解耦 J2）
+	for (FEventListener Listener : EventListeners()) { Listener(World, Event); }   // 人际（关系与经历，经历在人际事件表里）、剧情引擎等订阅在这里
 	World.RecentEvents.Add(MoveTemp(Event));
 }
 

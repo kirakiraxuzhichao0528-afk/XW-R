@@ -93,7 +93,7 @@ namespace XWC3ChronImpl
 		}
 	}
 
-	/** 本国看得到的全部行（剧情 16-1 甲：只列本国的或玩家选的） */
+	/** 本国看得到的全部行（剧情只列本国的或玩家选的） */
 	void Collect(EFilter F, TArray<FRow>& Out)
 	{
 		Out.Reset();
@@ -140,7 +140,7 @@ namespace XWC3ChronImpl
 	TSharedRef<SWidget> DiamondW(int32 N)
 	{
 		const FText Name = ImportanceName(N);
-		// 样张 27 .imp：亮的金色实心、没到的暗色实心（巡检 F4：原来白 / 灰空心）
+		// 样张 27 .imp：亮的金色实心、没到的暗色实心
 		FString Lit, Unlit;
 		for (int32 i = 0; i < 3; ++i) { (i < N ? Lit : Unlit) += TEXT("\u25C6"); }
 		TSharedRef<SWidget> D = SNew(SBox).MinDesiredWidth(46.f).HAlign(HAlign_Right)
@@ -161,7 +161,7 @@ namespace XWC3ChronImpl
 	}
 	bool IsGodRow(const FRow& R) { return R.Entry && GroupOf(*R.Entry) == TEXT("God"); }
 
-	/** 一条的整句（组、年标题的「最重要的一条」用；16-6 甲：整句，长了截断） */
+	/** 一条的整句（组、年标题的「最重要的一条」用；整句，长了截断） */
 	FText Sentence(const FRow& R)
 	{
 		if (R.Story) { return FText::FromString(R.Story->Summary); }
@@ -213,7 +213,7 @@ namespace XWC3ChronImpl
 		return C;
 	}
 
-	/** 战事一条：这一年两国交过手、观战记录还在，就挂「观战 ›」（第 19 步） */
+	/** 战事一条：这一年两国交过手、观战记录还在，就挂「观战 ›」 */
 	TSharedRef<SWidget> WatchW(const FChronicleEntry& E)
 	{
 		if (!XWChronicle::IsWar(E.Kind) || !E.Civ.IsSet() || !E.OtherCiv.IsSet() || !XWC3Battle::HasPair(E.Civ, E.OtherCiv, E.Turn)) { return SNullWidget::NullWidget; }
@@ -224,7 +224,7 @@ namespace XWC3ChronImpl
 
 	TSharedRef<SWidget> RowW(const FRow& R)
 	{
-		// 样张 27 .ce .ic：32 圆章（神的用紫托），图标占一半（巡检 F4：原来 22 的暗色细线）
+		// 样张 27 .ce .ic：32 圆章（神的用紫托），图标占一半
 		TSharedRef<SWidget> Icon = IconDisc(IconOf(R), 32.f, Cream, IsGodRow(R) ? TEXT("seal/medgod") : TEXT("seal/medring"));
 		if (R.Story)
 		{
@@ -233,7 +233,7 @@ namespace XWC3ChronImpl
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Icon]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(FText::FromString(St->Summary), Kai(ESize::B), XWTheme::Text, true, 760.f)]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).Visibility(St->bAwaitingPlayer ? EVisibility::Visible : EVisibility::Collapsed)[Label(XWText::Get(TEXT("UI.Chronicle.Awaiting")), Sans(ESize::S, true), Gold)]];
-			// 16-1 甲：展开写角色与所选（这里放进悬停，免得列表里再套一层折叠）
+			// 展开写角色与所选（这里放进悬停，免得列表里再套一层折叠）
 			return WithTip(SNew(SBox).Padding(FMargin(10.f, 6.f))[Body], [St](int32)
 			{
 				FTipContent C;
@@ -321,7 +321,7 @@ namespace XWC3ChronImpl
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Label(Short(Sentence(*InYear[0]), 30), Sans(ESize::S), Dim)];
 				TSharedRef<SWidget> YR = SNew(SLink).Text(XWText::Get(TEXT("UI.Chronicle.YearReport"))).Font(Sans(ESize::S)).OnClicked(FSimpleDelegate::CreateLambda([TurnOfYear]() { XWC3YearReport::Open(TurnOfYear); }));
 				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[HeadW(YL, YR, bYOpen, true, FSimpleDelegate::CreateLambda([Y]() { if (!S().OpenYears.Remove(Y)) { S().OpenYears.Add(Y); } Refresh(); }))];
-				if (!bYOpen) { continue; }   // 16-8 甲：只拼展开了的年
+				if (!bYOpen) { continue; }   // 只拼展开了的年
 				for (const FRow* R : InYear) { List->AddSlot().AutoHeight().Padding(24.f, 0.f, 0.f, 0.f)[RowW(*R)]; }
 			}
 		}
@@ -366,7 +366,7 @@ namespace XWC3ChronImpl
 		TSharedRef<SVerticalBox> Col = SNew(SVerticalBox);
 		FText Current;
 		for (const FItem& I : Items) { if (I.F == S().Filter) { Current = XWText::Get(I.Key); } }
-		// 样张 27 左栏：一块折叠块（块头红左条 + 金三角 + 「筛选」+ 现在的筛选），块里一行一类、前面圆章图标；整块带框（巡检 F4）
+		// 样张 27 左栏：一块折叠块（块头红左条 + 金三角 + 「筛选」+ 现在的筛选），块里一行一类、前面圆章图标；整块带框
 		FSlateFontInfo HF = Kai(ESize::B, true);
 		HF.LetterSpacing = 125;
 		TSharedRef<SWidget> Head = SNew(SBox).HeightOverride(40.f)
@@ -457,7 +457,7 @@ namespace XWC3ChronImpl
 		void Rebuild()
 		{
 			if (!W()) { Body->SetContent(SNullWidget::NullWidget); return; }
-			// 只读面板框统一（巡检 F4）：缎带在框内左上、氛围句同一行、关闭收在页头行；键位行在框外左下
+			// 只读面板框统一：缎带在框内左上、氛围句同一行、关闭收在页头行；键位行在框外左下
 			FReadPaneArgs A;
 			A.Title = XWText::Get(TEXT("UI.Chronicle.Title"));
 			A.Sub = XWText::Get(TEXT("UI.Chronicle.Flavor"));

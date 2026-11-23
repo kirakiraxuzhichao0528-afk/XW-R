@@ -8,10 +8,10 @@
 #include "Core/XWText.h"
 
 /**
- * C3 新界面的主题（规格-00-样式板 第三 ~ 五节，M1、M2）。
+ * C3 界面的主题（规格-00-样式板 第三 ~ 五节，M1、M2）。
  *
  * 只用名字，不在控件里写颜色和字号；值取 RawAssets/UIProto/c3-flow 样张的 CSS。
- * 旧界面的 FXWStyle 一样不动，给旧面板用，第 26 步一起删。
+ * 旧界面的 FXWStyle 一样不动，给旧面板用。
  * 设计分辨率 1600 x 900：SXWLayerHost 把短边缩放到 900，控件里的像素都按这个写。
  */
 namespace XWTheme
@@ -57,9 +57,9 @@ namespace XWTheme
 
 	/** 文楷：标题、名字、按钮、年份、氛围句 */
 	FSlateFontInfo Kai(ESize Size, bool bBold = false);
-	/** Noto Sans SC：正文、数字、表格、菜单、悬停正文、键位（第 84 问甲） */
+	/** Noto Sans SC：正文、数字、表格、菜单、悬停正文、键位 */
 	FSlateFontInfo Sans(ESize Size, bool bBold = false);
-	/** 心声手写体（C3 第 22 步，合成字体 XW_Voice：中文马善政、日文佑字 舞；没导入时退回文楷）。颜色另有常量 Voice */
+	/** 心声手写体（合成字体 XW_Voice：中文马善政、日文佑字 舞；没导入时退回文楷）。颜色另有常量 Voice */
 	FSlateFontInfo VoiceFont(ESize Size);
 	/** 两套字都导进来了没有（没导时退回引擎默认字体，样式板顶上写一行提醒） */
 	bool AreFontsLoaded();

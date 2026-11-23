@@ -25,7 +25,7 @@ namespace
 	{
 		TArray<FCourtSegmentDef> Out;
 		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("CourtSegments.csv"), { TEXT("Id"), TEXT("Order"), TEXT("Requires"), TEXT("Limit"), TEXT("Tutorial"), TEXT("Fixed") }, T, OutErrors))
+		if (XWData::LoadCsv(TEXT("CourtSegments.csv"), { TEXT("Id"), TEXT("Order"), TEXT("Requires"), TEXT("Tutorial"), TEXT("Fixed") }, T, OutErrors))
 		{
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
@@ -33,7 +33,6 @@ namespace
 				D.Id = FName(T.Get(Row, T.FindColumn(TEXT("Id"))));
 				D.Order = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("Order"))));
 				D.Requires = XWData::ParseIdCell(T, Row, TEXT("Requires"));
-				D.Limit = XWData::ParseIdCell(T, Row, TEXT("Limit"));
 				D.Tutorial = XWData::ParseIdCell(T, Row, TEXT("Tutorial"));
 				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Fixed")), D.bFixed, OutErrors);
 				D.DisplayName = XWData::Text(TEXT("CourtSegments"), D.Id.ToString(), TEXT("Name"), &OutErrors);
@@ -116,8 +115,8 @@ void Open(FXWWorld& World)
 	World.Court.Segment = 0;
 	World.Court.EdictsUsed = 0;
 	World.Court.SummonsUsed = 0;
-	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册（C1-4）
-	XWOracles::OnCourtOpened(World);   // 神谕抽牌（C1-8）
+	XWCases::PrepareBook(World, PlayerCiv(World));   // 宫务大臣呈册
+	XWOracles::OnCourtOpened(World);   // 神谕抽牌
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Court] court %d opens (turn %d)"), World.Court.CourtNo, World.GetCurrentTurn());
 }
 
@@ -193,7 +192,7 @@ void Finish(FXWWorld& World)
 {
 	if (!IsInCourt(World)) { return; }
 	World.Court.Segment = INDEX_NONE;
-	XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向（C1-5）
+	XWCases::OnCourtClosed(World, PlayerCiv(World));   // 还开着的案按诉求走默认走向
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Court] court %d closes"), World.Court.CourtNo);
 }
 
@@ -201,7 +200,7 @@ void Finish(FXWWorld& World)
 
 namespace
 {
-	/** 神谕的「段」办不办得到：这一国有没有这一段（内容审核第 3 批；神谕 L3 不往上调临世 L5，由这里登记） */
+	/** 神谕的「段」办不办得到：这一国有没有这一段（神谕 L3 不往上调临世 L5，由这里登记） */
 	bool HasSegment(const FXWWorld& World, FCivilizationHandle Civ, FName Segment)
 	{
 		TArray<const FCourtSegmentDef*> Segs;

@@ -3,7 +3,7 @@
 #pragma once
 
 // 敕令检查与执行的几份 .cpp（EdictActions.cpp 入口与共用小工具、EdictDuties.cpp 许诺与职守、EdictChecks.cpp 对象检查、
-// EdictInstant.cpp 立刻结算与差事、EdictSchemes.cpp 年号与谋划）共用的声明（代码规范 B1）。Edicts.cpp 不 include 它。
+// EdictInstant.cpp 立刻结算与差事、EdictSchemes.cpp 年号与谋划）共用的声明。Edicts.cpp 不 include 它。
 
 #include "CoreMinimal.h"
 #include "World/Edicts.h"

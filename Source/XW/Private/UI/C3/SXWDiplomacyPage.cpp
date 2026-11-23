@@ -96,15 +96,15 @@ namespace XWC3DiploImpl
 	}
 
 	EIntelLayer Intel(FCivilizationHandle H) { return W() ? XWDiplomacy::GetIntelLevel(*W(), Me(), H) : EIntelLayer::Geography; }
-	bool Knows2(FCivilizationHandle H) { return (int32)Intel(H) >= (int32)EIntelLayer::Surface; }   // L2 起才知道王、实力、关系（17-7 甲）
+	bool Knows2(FCivilizationHandle H) { return static_cast<int32>(Intel(H)) >= static_cast<int32>(EIntelLayer::Surface); }   // L2 起才知道王、实力、关系
 
-	/** 情报五层的词（17-7 甲） */
+	/** 情报五层的词 */
 	FText IntelWord(EIntelLayer L)
 	{
 		static const TCHAR* Keys[] = { TEXT("UI.Diplo.Intel1"), TEXT("UI.Diplo.Intel2"), TEXT("UI.Diplo.Intel3"), TEXT("UI.Diplo.Intel4"), TEXT("UI.Diplo.Intel5") };
-		return XWText::Get(Keys[FMath::Clamp((int32)L, 0, 4)]);
+		return XWText::Get(Keys[FMath::Clamp(static_cast<int32>(L), 0, 4)]);
 	}
-	/** 实力五档（17-2 甲：它 ÷ 本国，1.5 · 1.1 · 0.9 · 0.67） */
+	/** 实力五档（它 ÷ 本国，1.5 · 1.1 · 0.9 · 0.67） */
 	float PowerRatio(FCivilizationHandle H)
 	{
 		const float Mine = W() ? XWPacts::GetPower(*W(), Me()) : 0.f;
@@ -115,7 +115,7 @@ namespace XWC3DiploImpl
 	{
 		return XWText::Get(R >= 1.5f ? TEXT("UI.Diplo.Power5") : R >= 1.1f ? TEXT("UI.Diplo.Power4") : R >= 0.9f ? TEXT("UI.Diplo.Power3") : R >= 0.67f ? TEXT("UI.Diplo.Power2") : TEXT("UI.Diplo.Power1"));
 	}
-	/** 它对本国的态度（17-1 甲：「戒备」写成「警惕」，和三档关系的戒备分开） */
+	/** 它对本国的态度（「戒备」写成「警惕」，和三档关系的戒备分开） */
 	FText ApproachWord(EAIApproach A)
 	{
 		switch (A)
@@ -215,14 +215,14 @@ namespace XWC3DiploImpl
 			const int32 N = Known.Num() + (bFog ? 1 : 0);
 			for (int32 i = 0; i < Known.Num(); ++i)
 			{
-				const float A = -PI / 2.f + 2.f * PI * (float)i / FMath::Max(1, N);
+				const float A = -PI / 2.f + 2.f * PI * static_cast<float>(i) / FMath::Max(1, N);
 				Nodes.Add({ Known[i], FVector2f(FMath::Cos(A) * 150.f, FMath::Sin(A) * 86.f), CivName(Known[i]) });
 			}
 		}
 		FVector2f FogPos() const
 		{
 			const int32 N = Nodes.Num() + 1;
-			const float A = -PI / 2.f + 2.f * PI * (float)(N - 1) / FMath::Max(1, N);
+			const float A = -PI / 2.f + 2.f * PI * static_cast<float>(N - 1) / FMath::Max(1, N);
 			return FVector2f(FMath::Cos(A) * 150.f, FMath::Sin(A) * 86.f);
 		}
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
@@ -231,12 +231,12 @@ namespace XWC3DiploImpl
 			const FVector2f Sz = FVector2f(Geo.GetLocalSize());
 			PaintRect(Out, Layer, Geo, FVector2f(0.f, 0.f), Sz, Ink2);
 			PaintFrame(Out, Layer, Geo, FVector2f(0.f, 0.f), Sz, Line2, 1.5f, FLinearColor::Transparent, 0.f);
-			// 样张 23 .mini：一圈大椭圆虚线环（各国排在环上），本国在正中（巡检 F4：原来只有黑底和一个小方块）
+			// 样张 23 .mini：一圈大椭圆虚线环（各国排在环上），本国在正中
 			{
 				const int32 Seg = 72;
 				for (int32 i = 0; i < Seg; i += 2)
 				{
-					const float A0 = 2.f * PI * (float)i / Seg, A1 = 2.f * PI * (float)(i + 1) / Seg;
+					const float A0 = 2.f * PI * static_cast<float>(i) / Seg, A1 = 2.f * PI * static_cast<float>(i + 1) / Seg;
 					TArray<FVector2f> Arc = { C + FVector2f(FMath::Cos(A0) * 150.f, FMath::Sin(A0) * 86.f), C + FVector2f(FMath::Cos(A1) * 150.f, FMath::Sin(A1) * 86.f) };
 					FSlateDrawElement::MakeLines(Out, Layer, Geo.ToPaintGeometry(), Arc, ESlateDrawEffect::None, FLinearColor(Gold.R, Gold.G, Gold.B, 0.28f), true, 1.f);
 				}
@@ -352,7 +352,7 @@ namespace XWC3DiploImpl
 		return false;
 	}
 
-	/** 关系签（17-1 甲：交战中 · 停战中 · 盟友 · 附庸 / 宗主，有才出；三档关系的戒备不单独签） */
+	/** 关系签（交战中 · 停战中 · 盟友 · 附庸 / 宗主，有才出；三档关系的戒备不单独签） */
 	TSharedPtr<SWidget> RelationTag(FCivilizationHandle H)
 	{
 		const FXWWorld* Wd = W();
@@ -422,7 +422,7 @@ namespace XWC3DiploImpl
 		return Clickable(Content, S().Civ == H, FSimpleDelegate::CreateLambda([Civ]() { S().Civ = Civ; Refresh(); }));
 	}
 
-	/** D8 关系（17-4 甲：恩、怨、来源一律「对方对本国」；信仰摩擦三格写本国这一边） */
+	/** D8 关系（恩、怨、来源一律「对方对本国」；信仰摩擦三格写本国这一边） */
 	TSharedRef<SWidget> RelationBlock(FCivilizationHandle H)
 	{
 		const FXWWorld* Wd = W();
@@ -471,11 +471,11 @@ namespace XWC3DiploImpl
 			}
 		}
 		// 现状（现算、不记账）
-		for (int32 i = (int32)EOpinionSource::AtWar; i < (int32)EOpinionSource::Num; ++i)
+		for (int32 i = static_cast<int32>(EOpinionSource::AtWar); i < static_cast<int32>(EOpinionSource::Num); ++i)
 		{
 			const float V = B.Contributions[i];
 			if (FMath::Abs(V) < 0.5f) { continue; }
-			const FString Key = TEXT("Enum.EOpinionSource.") + FString(GetOpinionSourceId((EOpinionSource)i));
+			const FString Key = TEXT("Enum.EOpinionSource.") + FString(GetOpinionSourceId(static_cast<EOpinionSource>(i)));
 			const int32 N = FMath::RoundToInt(V);
 			Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.Current")), SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f)[Label(XWText::Get(*Key), Sans(ESize::M), XWTheme::Text)]
@@ -493,7 +493,7 @@ namespace XWC3DiploImpl
 			[Body];
 	}
 
-	/** D9 往来（17-5 甲：往年一行从两国关系值的来源笔里挑往来类的事由） */
+	/** D9 往来（往年一行从两国关系值的来源笔里挑往来类的事由） */
 	TSharedRef<SWidget> DealingsBlock(FCivilizationHandle H)
 	{
 		const FXWWorld* Wd = W();
@@ -570,7 +570,7 @@ namespace XWC3DiploImpl
 			for (const FDealAgreement& Ag : Ags)
 			{
 				if (Ag.Receiver != Receiver) { continue; }
-				const FString Id = GetDealItemKindId((EDealItemKind)Ag.Kind);
+				const FString Id = GetDealItemKindId(static_cast<EDealItemKind>(Ag.Kind));
 				const FString K = TEXT("UI.Diplo.Agreement.") + Id;
 				Body->AddSlot().AutoHeight()[Line(XWText::Get(WhoKey), TextV(Fmt(TEXT("UI.Diplo.AgreementUntil"), TEXT("What"), XWText::Has(*K) ? XWText::Get(*K) : FText::FromString(Id), TEXT("Year"), Year(Ag.UntilTurn))))];
 			}
@@ -600,7 +600,7 @@ namespace XWC3DiploImpl
 		}
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.MainGod")), TextV(Fmt(TEXT("UI.Diplo.GodWithState"), TEXT("God"), G ? FText::FromString(G->Name) : XWText::Get(TEXT("UI.Diplo.Unknown")), TEXT("State"), State)))];
 		Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.Term.QuasiGod")), TextV(Q.IsSet() ? PersonName(Q) : XWText::Get(TEXT("UI.Diplo.None"))))];
-		if (const FUltimateDef* U = Wd && Q.IsSet() ? XWUltimates::FindForPath(XWSequence::GetPathwayOf(*Wd, Q)) : nullptr)   // 准神的终极权能叫什么（冗余审计第 148 问）
+		if (const FUltimateDef* U = Wd && Q.IsSet() ? XWUltimates::FindForPath(XWSequence::GetPathwayOf(*Wd, Q)) : nullptr)   // 准神的终极权能叫什么
 		{
 			Body->AddSlot().AutoHeight()[Line(XWText::Get(TEXT("UI.Diplo.UltimateName")), TextV(XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString()))))];
 		}
@@ -610,7 +610,7 @@ namespace XWC3DiploImpl
 			for (const FChronicleEntry& E : Wd->GetChronicle().GetEntries())
 			{
 				if (E.Kind != EChronicleKind::UltimateCast || E.Civ != H) { continue; }
-				Body->AddSlot().AutoHeight()[Line(Year(E.Turn), TextV(Fmt(TEXT("UI.Diplo.UltimateCast"), TEXT("Who"), PersonName(E.Person), TEXT("Name"), FText::FromString(E.OtherName))))];   // 大招名（第 148 问）
+				Body->AddSlot().AutoHeight()[Line(Year(E.Turn), TextV(Fmt(TEXT("UI.Diplo.UltimateCast"), TEXT("Who"), PersonName(E.Person), TEXT("Name"), FText::FromString(E.OtherName))))];   // 大招名
 			}
 		}
 		const FText Head = Q.IsSet() ? Fmt(TEXT("UI.Diplo.HasQuasi"), TEXT("Who"), PersonName(Q)) : XWText::Get(TEXT("UI.Diplo.NoQuasi"));
@@ -630,7 +630,7 @@ namespace XWC3DiploImpl
 		if (Src.bCapital) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcCapital")).ToString()); }
 		if (Src.bEnvoy) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcEnvoy")).ToString()); }
 		if (Src.bTradeRoute) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcTrade")).ToString()); }
-		if ((int32)Src.Granted > (int32)EIntelLayer::Geography) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcGranted")).ToString()); }
+		if (static_cast<int32>(Src.Granted) > static_cast<int32>(EIntelLayer::Geography)) { Parts.Add(XWText::Get(TEXT("UI.Diplo.SrcGranted")).ToString()); }
 		const FText Sources = Parts.Num() > 0 ? FText::FromString(FString::Join(Parts, TEXT(" · "))) : XWText::Get(TEXT("UI.Diplo.SrcNone"));
 		TSharedRef<SHorizontalBox> Top = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(CivName(H), Kai(ESize::Heading3, true), Cream)];
@@ -658,7 +658,7 @@ namespace XWC3DiploImpl
 		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 		for (FCivilizationHandle H : Known) { List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[CivRow(H)]; }
 		if (Graph->bFog) { List->AddSlot().AutoHeight().Padding(12.f, 8.f)[Label(XWText::Get(TEXT("UI.Diplo.Fog")), Sans(ESize::S), Line3)]; }
-		if (Known.Num() == 0) { List->AddSlot().AutoHeight().Padding(12.f, 4.f)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnown")), Sans(ESize::S), Dim)]; }   // 空状态：小字、贴着小图（巡检 F4）
+		if (Known.Num() == 0) { List->AddSlot().AutoHeight().Padding(12.f, 4.f)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnown")), Sans(ESize::S), Dim)]; }   // 空状态：小字、贴着小图
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
 		if (!S().Civ.IsSet())   // 没有认识的国：右边不留整块空白，写一句说明
 		{
@@ -716,13 +716,13 @@ namespace XWC3DiploImpl
 		}
 	}
 
-	/** 战果一词（17-3 甲：对比条一边是宣战方离目标还差多少） */
+	/** 战果一词（对比条一边是宣战方离目标还差多少） */
 	void ScoreWord(const FWarRecord* R, float& OutShare, FText& OutWord, FText& OutApprox)
 	{
 		OutShare = 0.5f; OutWord = XWText::Get(TEXT("UI.Diplo.ScoreEven")); OutApprox = FText::GetEmpty();
 		const FXWWorld* Wd = W();
 		if (!R || !Wd) { return; }
-		const FWarGoalDef* Def = XWPacts::FindGoalDef((EWarGoalKind)R->Kind);
+		const FWarGoalDef* Def = XWPacts::FindGoalDef(static_cast<EWarGoalKind>(R->Kind));
 		const float Need = Def ? FMath::Max(1.f, Def->Score) : 50.f;
 		const float Score = XWPacts::GetWarScore(*Wd, R->By, R->Target);
 		const float ByShare = FMath::Clamp(Score / Need, 0.f, 1.f);
@@ -735,24 +735,24 @@ namespace XWC3DiploImpl
 
 	FText GoalText(const FWarRecord* R)
 	{
-		if (!R || R->Kind >= (uint8)EWarGoalKind::Num) { return XWText::Get(TEXT("UI.Diplo.NoGoal")); }
-		const FString K = FString(TEXT("WarGoals.")) + GetWarGoalKindId((EWarGoalKind)R->Kind) + TEXT(".Name");
+		if (!R || R->Kind >= static_cast<uint8>(EWarGoalKind::Num)) { return XWText::Get(TEXT("UI.Diplo.NoGoal")); }
+		const FString K = FString(TEXT("WarGoals.")) + GetWarGoalKindId(static_cast<EWarGoalKind>(R->Kind)) + TEXT(".Name");
 		FText What = XWText::Get(*K);
-		if ((EWarGoalKind)R->Kind == EWarGoalKind::City && R->City.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, CityName(R->City)); }
-		if ((EWarGoalKind)R->Kind == EWarGoalKind::Person && R->Person.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, PersonName(R->Person)); }
-		if ((EWarGoalKind)R->Kind == EWarGoalKind::Gold) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, XWText::Int(FMath::RoundToInt(R->Amount))); }
+		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::City && R->City.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, CityName(R->City)); }
+		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::Person && R->Person.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, PersonName(R->Person)); }
+		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::Gold) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, XWText::Int(FMath::RoundToInt(R->Amount))); }
 		const bool bTaken = W() && XWPacts::IsGoalTaken(*W(), *R);
 		return Fmt(TEXT("UI.Diplo.GoalLine"), TEXT("Goal"), What, TEXT("State"), XWText::Get(bTaken ? TEXT("UI.Diplo.GoalTaken") : TEXT("UI.Diplo.GoalNotTaken")));
 	}
 
-	/** 厌战一词（17-6 甲：线 = 规则兜底的议和线） */
+	/** 厌战一词（线 = 规则兜底的议和线） */
 	FText WearinessWord(float V, float& OutLine)
 	{
 		OutLine = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
 		return XWText::Get(V >= OutLine ? TEXT("UI.Diplo.Weary3") : V >= OutLine * 0.5f ? TEXT("UI.Diplo.Weary2") : TEXT("UI.Diplo.Weary1"));
 	}
 
-	/** 阶段点（17-10 甲：戒备不写年份） */
+	/** 阶段点（戒备不写年份） */
 	TSharedRef<SWidget> Stages(int32 Current, const TArray<FText>& Years)
 	{
 		static const TCHAR* Keys[] = { TEXT("UI.Diplo.StageGuard"), TEXT("UI.Diplo.StageDeclare"), TEXT("UI.Diplo.StageWar"), TEXT("UI.Diplo.StagePeace"), TEXT("UI.Diplo.StageTruce") };
@@ -793,12 +793,27 @@ namespace XWC3DiploImpl
 		return Clickable(Content, bSel, FSimpleDelegate::CreateLambda([Copy]() { S().War = Copy; Refresh(); }));
 	}
 
+	// D16 这场仗的编年史有几条（本国可知的、两国之间的战事条目）
+	int32 WarChronicleCount(const FXWWorld* Wd, const FWarKey& K)
+	{
+		int32 Count = 0;
+		if (Wd)
+		{
+			for (const FChronicleEntry& E : Wd->GetChronicle().GetEntries())
+			{
+				const bool bPair = (E.Civ == K.A && E.OtherCiv == K.B) || (E.Civ == K.B && E.OtherCiv == K.A);
+				if (bPair && XWChronicle::IsWar(E.Kind) && XWChronicle::IsVisibleTo(E, Me())) { ++Count; }
+			}
+		}
+		return Count;
+	}
+
 	TSharedRef<SWidget> WarDetail(const FWarKey& K)
 	{
 		const FXWWorld* Wd = W();
 		const FWarRecord* R = FindRecord(K.A, K.B);
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
-		// D17：别国之间那一场按两方里低的那一层裁剪（17-11 甲）
+		// D17：别国之间那一场按两方里低的那一层裁剪
 		const bool bLimited = !K.bOurs && (!Knows2(K.A) || !Knows2(K.B));
 		const FDiplomaticTie* T = Tie(K.A, K.B);
 		FText Line1;
@@ -873,15 +888,7 @@ namespace XWC3DiploImpl
 		Right->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(SFold).bSummaryLeft(true).Title(XWText::Get(TEXT("UI.Diplo.Allies"))).bOpen(false)
 			.Summary(Summary({ XWText::Get(bAnyAlly ? TEXT("UI.Diplo.AlliesIn") : TEXT("UI.Diplo.AlliesNone")) }))[Al]];
 		// D16 这场仗的编年史：条数与编年史「战事 · 只看这两国」一致（本国可知的、两国之间的战事条目）
-		int32 Count = 0;
-		if (Wd)
-		{
-			for (const FChronicleEntry& E : Wd->GetChronicle().GetEntries())
-			{
-				const bool bPair = (E.Civ == K.A && E.OtherCiv == K.B) || (E.Civ == K.B && E.OtherCiv == K.A);
-				if (bPair && XWChronicle::IsWar(E.Kind) && XWChronicle::IsVisibleTo(E, Me())) { ++Count; }
-			}
-		}
+		int32 Count = WarChronicleCount(Wd, K);
 		XWC3Chronicle::FFocus Pair; Pair.CivA = K.A; Pair.CivB = K.B;
 		Right->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
 		[
@@ -890,7 +897,7 @@ namespace XWC3DiploImpl
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)
 			[SNew(SLink).Text(Fmt(TEXT("UI.Diplo.OpenChronicle"), TEXT("N"), XWText::Int(Count))).Font(Sans(ESize::M))
 				.OnClicked(FSimpleDelegate::CreateLambda([Pair]() { XWC3Chronicle::Open(XWC3Chronicle::EFilter::War, Pair); }))]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)   // 第 19 步：这一年两国交过手才有
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(18.f, 0.f, 0.f, 0.f)   // 观战：这一年两国交过手才有
 			[SNew(SBox).Visibility(XWC3Battle::HasPair(K.A, K.B) ? EVisibility::Visible : EVisibility::Collapsed)
 				[SNew(SLink).Text(XWText::Get(TEXT("UI.Diplo.WatchBattle"))).Font(Sans(ESize::M)).OnClicked(FSimpleDelegate::CreateLambda([A = K.A, B = K.B]() { XWC3Battle::OpenPair(A, B); }))]]
 		];
@@ -905,7 +912,7 @@ namespace XWC3DiploImpl
 		const bool bValid = Ours.ContainsByPredicate([&](const FWarKey& K) { return Same(K, S().War); }) || Others.ContainsByPredicate([&](const FWarKey& K) { return Same(K, S().War); });
 		if (!bValid) { S().War = Ours.Num() > 0 ? Ours[0] : Others.Num() > 0 ? Others[0] : FWarKey(); }
 		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
-		// 三组的块头与别的折叠块同一种（名 + 后面紧跟「N 场」/「无」，巡检 F4：原来数拼在名里、停战中没写数）
+		// 三组的块头与别的折叠块同一种（名 + 后面紧跟「N 场」/「无」）
 		auto Group = [&](const TCHAR* NameKey, const TArray<FWarKey>& Ks)
 		{
 			TSharedRef<SVerticalBox> G = SNew(SVerticalBox);
@@ -972,7 +979,7 @@ namespace XWC3DiploImpl
 			KnownSorted(Known);
 			int32 Wars = 0, Allied = 0;
 			for (FCivilizationHandle H : Known) { Wars += AtWar(Me(), H) ? 1 : 0; Allied += Allies(Me(), H) ? 1 : 0; }
-			// 只读面板框统一（巡检 F4）：缎带框内左上、氛围句同一行；页头读数格（交战数红）与关闭；两个半宽页签带图标与数目；键位行在框外左下
+			// 只读面板框统一：缎带框内左上、氛围句同一行；页头读数格（交战数红）与关闭；两个半宽页签带图标与数目；键位行在框外左下
 			FReadPaneArgs A;
 			A.Title = XWText::Get(TEXT("UI.Diplo.Title"));
 			A.Sub = XWText::Get(TEXT("UI.Diplo.Flavor"));
@@ -1040,7 +1047,7 @@ namespace XWC3Diplomacy
 
 	void DevHoverWar()
 	{
-		// 停在第一个「交战中」签的悬停上：选中第一国（交战的排最前），悬停框直接出在签下面不好定位，改成在页面右上出同一张悬停卡
+		// 停在第一个「交战中」签的悬停上：选中第一国（交战的排最前），悬停框直接出在签下面不好定位，所以在页面右上出同一张悬停卡
 		Open(ETab::Nations);
 		TArray<FCivilizationHandle> Known;
 		KnownSorted(Known);

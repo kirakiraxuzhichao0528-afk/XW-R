@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 局内控制器：事件布告与剧情（代码规范 B1 从 XWDemoPlayerController.cpp 拆出）
+// 局内控制器：事件布告与剧情
 
 #include "Game/XWDemoPlayerController.h"
 #include "UI/C3/SXWHud.h"
@@ -91,7 +91,7 @@
 #include "Game/XWGameLog.h"
 
 // ============================================================================
-// ⭐⭐ 事件布告（NB.1）
+// 事件布告
 // ============================================================================
 
 void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNoticeArgs& Args)
@@ -99,14 +99,14 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 	const FXWNoticeDef* Def = FXWNoticeText::Get().Find(NoticeId);
 	if (Def == nullptr)
 	{
-		// ⚠️⚠️ 写错 Id **必须看得见** —— ⭐ 默默不弹的话，
+		// 写错 Id **必须看得见** —— 默默不弹的话，
 		//    「那段话没出来」的原因有十几种，查起来最费时间。
 		UE_LOG(LogXW, Warning, TEXT("[XW.Notice] Notice not in the table: %s"), *NoticeId);
 		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.NoticeMissing")), TEXT("Id"), FText::FromString(NoticeId)), true);
 		return;
 	}
 
-	// NB.2：`Once` 问的是本局弹过没有，弹过的布告跟着存档走，所以读档后屏障那条不会再弹
+	// `Once` 问的是本局弹过没有，弹过的布告跟着存档走，所以读档后屏障那条不会再弹
 	AXWDemoGameMode* Mode = GetDemoMode();
 	if (Def->bOnce && Mode != nullptr && Mode->HasShownNotice(NoticeId))
 	{
@@ -124,12 +124,12 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 	switch (Def->Level)
 	{
 	case EXWNoticeLevel::Toast:
-		// ⭐ 复用现成的提示条 —— ⚠️ 它没有标题
+		// 复用现成的提示条 —— 它没有标题
 		ShowToast(Body);
 		return;
 
 	case EXWNoticeLevel::Silent:
-		// ⏳ NB.2 之前没有日志，这一档现在**等于什么都不做**
+		// 这一档只写日志
 		UE_LOG(LogXW, Log, TEXT("[XW.Notice] (silent) %s"), *Body.ToString());
 		return;
 
@@ -196,8 +196,8 @@ void AXWDemoPlayerController::ShowNextNotice()
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 
-	// ⭐ 文字直接传进去，不走属性 lambda —— 队列头会变，绑 lambda 反而要多操心生命周期。
-	// C3 第 21 步：布告卡（21-6 甲），「关闭」回到 DismissCurrentNotice
+	// 文字直接传进去，不走属性 lambda —— 队列头会变，绑 lambda 反而要多操心生命周期。
+	// C3 布告卡，「关闭」回到 DismissCurrentNotice
 	const FPendingNotice& Current = NoticeQueue[0];
 	const int32 Ordinal = NoticeBatchTotal - NoticeQueue.Num() + 1;
 	bNoticeOpen = true;
@@ -212,7 +212,7 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 		return;
 	}
 
-	XWC3Notice::Close();   // C3 第 21 步
+	XWC3Notice::Close();   // C3 布告卡
 	bNoticeOpen = false;
 
 	if (NoticeQueue.Num() > 0)
@@ -220,7 +220,7 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 		NoticeQueue.RemoveAt(0);
 	}
 
-	// ⭐ 后面还排着就接着弹 —— ⚠️ 中间不放开镜头和输入，免得闪一下
+	// 后面还排着就接着弹 —— 中间不放开镜头和输入，免得闪一下
 	if (NoticeQueue.Num() > 0)
 	{
 		ShowNextNotice();
@@ -229,13 +229,13 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 
 	NoticeBatchTotal = 0;
 
-	// ⭐ 底下可能还压着暂停菜单 —— ⚠️ 交给它统一处理
+	// 底下可能还压着暂停菜单 —— 交给它统一处理
 	RestoreInputAfterNotice();
 }
 
 void AXWDemoPlayerController::ToggleNoticeLog()
 {
-	// 原布告日志页（L9a-13）随网页层删了（C3 第 26 步）：L 键开编年史（第 16 步）；游戏模式只记弹过哪些布告（第 152 问）
+	// L 键开编年史；游戏模式只记弹过哪些布告
 	XWC3Chronicle::Open();
 }
 
@@ -247,7 +247,7 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 }
 
 // ============================================================================
-// 剧情（玩家介入 A-3c）
+// 剧情
 // ============================================================================
 
 void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBinding& Binding, bool bPreview, bool bWorldChoice)
@@ -266,7 +266,7 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 	}
 	if (const AXWDemoGameMode* Mode = GetDemoMode(); Mode && !bPreview && !bWorldChoice && Mode->HasSeenStory(StoryId))
 	{
-		return;   // 剧情都是唯一的，这局播过了（A-3d / A-3f1）
+		return;   // 剧情都是唯一的，这局播过了
 	}
 	FStorySession Session;
 	Session.Id = StoryId;
@@ -285,14 +285,14 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
 	if (Queue.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
 
-	if (bAdvisor && (bStoryOpen || StoryQueue.Num() > 0)) { return; }   // 顾问等开场页、对话播完再出（A-3d：新手指引开关还没定）
+	if (bAdvisor && (bStoryOpen || StoryQueue.Num() > 0)) { return; }   // 顾问等开场页、对话播完再出
 	if (!bGameHudBuilt) { return; }   // 局内界面还没搭（主菜单读档时等玩家选的剧情先于 EnterGame 弹）：排着，BuildGameHud 搭完再出
 
 	FStorySession& Session = Queue[0];
 	const FStoryDef* Story = XWStory::FindStory(Session.Id);
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const bool bTutorialOff = Story && Story->bTutorial && Mode && !Mode->IsTutorialOn();   // 新手指引关着：属于指引的不播（A-3d）
+	const bool bTutorialOff = Story && Story->bTutorial && Mode && !Mode->IsTutorialOn();   // 新手指引关着：属于指引的不播
 	if (!Story || !World || !Story->Pages.IsValidIndex(Session.Page) || bTutorialOff)   // 剧情表重读后没了这段 / 这一页，或者没有世界
 	{
 		Queue.RemoveAt(0);
@@ -301,7 +301,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 		return;
 	}
 
-	if (Session.Page == 0 && !Session.bPreview && !Session.bWorldChoice && Mode) { Mode->MarkStorySeen(Story->Id); }   // 剧情都是唯一的：开始播就算播过（A-3d）
+	if (Session.Page == 0 && !Session.bPreview && !Session.bWorldChoice && Mode) { Mode->MarkStorySeen(Story->Id); }   // 剧情都是唯一的：开始播就算播过
 
 	const FStoryPage& Page = Story->Pages[Session.Page];
 	XWStory::GetVisibleOptions(*World, Page, Session.Binding, Session.Visible);
@@ -316,7 +316,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
-	// C3 第 21 步：剧情页（21-6 甲）；顾问也走对话版式（21-4 甲）
+	// C3 剧情页；顾问也走对话版式
 	XWC3Story::FPageView V;
 	V.bOpening = Story->Kind == EStoryKind::Opening;
 	V.bMain = Story->Layer == EStoryLayer::Main;
@@ -334,7 +334,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	SetCameraLocked(true);
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	XWC3Story::Show(V, [WeakThis, bAdvisor](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, I); } },
-		FSimpleDelegate::CreateLambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } }));   // 跳过 = 照旧 EndStory（21-8 甲）
+		FSimpleDelegate::CreateLambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } }));   // 跳过 = EndStory
 }
 
 void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
@@ -351,7 +351,7 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 		if (Session.bWorldChoice) { Session.Path.Add(Session.Visible[VisibleIndex] + 1); }   // 世界剧情：记下路径，走完再提交
 		for (const FStoryEffect& Effect : Option.Effects)
 		{
-			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行（A-3g）
+			if (Session.bWorldChoice) { break; }   // 世界剧情的后果由世界在「剧情选择」生效时执行
 			UE_LOG(LogXW, Display, TEXT("[XW.Story] %s chose \"%s\": effect \"%s\" not applied until A-3g"), *Session.Id, *Option.Text, *Effect.Text);
 		}
 		if (Option.Action == TEXT("Close") || Option.Action == TEXT("SkipOpening"))
@@ -359,11 +359,11 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 			EndStory(bAdvisor);
 			return;
 		}
-		if (Option.Action == TEXT("TutorialOn") || Option.Action == TEXT("TutorialOff"))   // A-3d
+		if (Option.Action == TEXT("TutorialOn") || Option.Action == TEXT("TutorialOff"))   // 新手指引开关
 		{
 			if (AXWDemoGameMode* Mode = GetDemoMode()) { Mode->SetTutorialOn(Option.Action == TEXT("TutorialOn")); }
 		}
-		else if (!Option.Action.IsEmpty())   // 打开捏人界面（A-4）
+		else if (!Option.Action.IsEmpty())   // 打开捏人界面
 		{
 			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryActionPending")), TEXT("Action"), FText::FromString(Option.Action)));
 		}
@@ -390,7 +390,7 @@ void AXWDemoPlayerController::OnStoryChoose(bool bAdvisor, int32 VisibleIndex)
 void AXWDemoPlayerController::EndStory(bool bAdvisor)
 {
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
-	if (Queue.Num() > 0 && Queue[0].bWorldChoice)   // 世界剧情走完：选择路径提交给世界（A-3f2）
+	if (Queue.Num() > 0 && Queue[0].bWorldChoice)   // 世界剧情走完：选择路径提交给世界
 	{
 		const FStorySession Done = Queue[0];
 		QueuedWorldStories.Remove(Done.Id);
@@ -414,12 +414,12 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 		ShowStoryPage(bAdvisor);
 		return;
 	}
-	XWC3Story::Close();   // C3 第 21 步
+	XWC3Story::Close();   // C3 剧情页
 	if (!bAdvisor)
 	{
 		bStoryOpen = false;
 		RestoreInputAfterNotice();
-		if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }   // 等着的顾问可以出了（A-3d）
+		if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }   // 等着的顾问可以出了
 	}
 }
 
@@ -428,7 +428,7 @@ void AXWDemoPlayerController::ShowAwaitingStories()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return; }
-	// 顾问的提示不挡回合，回合推进时世界已替玩家收起：排着的顾问卡也撤掉（2026-11-02 用户定）
+	// 顾问的提示不挡回合，回合推进时世界已替玩家收起：排着的顾问卡也撤掉
 	const FString FrontBefore = AdvisorQueue.Num() > 0 ? AdvisorQueue[0].Id : FString();
 	AdvisorQueue.RemoveAll([this, World](const FStorySession& S)
 	{

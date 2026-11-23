@@ -64,7 +64,7 @@ namespace XWC3ShellImpl
 		{
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(0x14, 0x0d, 0x17)));
-			const int32 Bands = 112;   // 分得细，1280 宽下也看不出竖条色阶（巡检 F5）
+			const int32 Bands = 112;   // 分得细，1280 宽下也看不出竖条色阶
 			const float W = S.X * 0.22f / Bands;
 			for (int32 I = 0; I < Bands; ++I)   // 四周压暗（左右两边）
 			{
@@ -97,7 +97,7 @@ namespace XWC3ShellImpl
 		}
 	};
 
-	/** S2 段进度条：每段一道斜切短杠（样张 .steps：38 × 6、skew -20°、间 6）；走过的暗红、现在的亮红、没到的灰（灰提亮一档，深底上看得出，巡检 F4） */
+	/** S2 段进度条：每段一道斜切短杠（样张 .steps：38 × 6、skew -20°、间 6）；走过的暗红、现在的亮红、没到的灰（灰提亮一档，深底上看得出） */
 	class SCourtSegBars : public SLeafWidget
 	{
 	public:
@@ -123,7 +123,7 @@ namespace XWC3ShellImpl
 		TAttribute<int32> Count, Current;
 	};
 
-	/** 神谕入口：金框小格、金线眼形里一颗红瞳（照样张 .oracle 画，比原来的小图标大、亮）；牌应验了右下压一枚小印 */
+	/** 神谕入口：金框小格、金线眼形里一颗红瞳（照样张 .oracle 画，图标要大、亮）；牌应验了右下压一枚小印 */
 	class SOracleBox : public SCompoundWidget
 	{
 	public:
@@ -152,7 +152,7 @@ namespace XWC3ShellImpl
 		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override
 		{
 			if (E.GetEffectingButton() != EKeys::LeftMouseButton || XWC3Guide::IsBlocking()) { return FReply::Unhandled(); }
-			XWC3Oracle::ShowOverlay();   // 神谕浮层（C3 第 2 步）
+			XWC3Oracle::ShowOverlay();   // 神谕浮层
 			return FReply::Handled();
 		}
 		virtual FCursorReply OnCursorQuery(const FGeometry& Geo, const FPointerEvent& E) const override { return FCursorReply::Cursor(EMouseCursor::Hand); }
@@ -162,7 +162,7 @@ namespace XWC3ShellImpl
 			const FLinearColor Edge = IsHovered() ? XWTheme::GoldLight : XWTheme::Gold;
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Slot);
 			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, Edge, 2.f, FLinearColor::Transparent, 0.f);
-			// 眼：样张 viewBox 26 里 M3 13c4-7 16-7 20 0-4 7-16 7-20 0z，瞳 r 3.5；放大 1.1 倍（原图标约 10 px，太小）
+			// 眼：样张 viewBox 26 里 M3 13c4-7 16-7 20 0-4 7-16 7-20 0z，瞳 r 3.5；放大 1.1 倍（10 px 太小）
 			const float K = 1.1f;
 			const FVector2f O = S * 0.5f - FVector2f(13.f, 13.f) * K;
 			auto P = [&O, K](float X, float Y) { return O + FVector2f(X, Y) * K; };
@@ -231,7 +231,7 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 0.f, 14.f, 0.f))
 		[SNew(SBox).Padding_Lambda([this]()
 		{
-			// 殿堂背景（入口页、召见 / 密室小议选人）右上挂着红旗：栏头放到旗下，不压旗（巡检 F5）
+			// 殿堂背景（入口页、召见 / 密室小议选人）右上挂着红旗：栏头放到旗下，不压旗
 			const FXWWorld* W = XWC3Court::World();
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
 			const bool bHall = IsHub() || (S && !bInHub && (S->Id == FName(TEXT("Seg.Summons")) || S->Id == FName(TEXT("Seg.SmallCouncil"))) && XWC3Talk::OpenDialogue() == INDEX_NONE);
@@ -241,7 +241,7 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 		{
 			const FXWWorld* W = XWC3Court::World();
 			const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr;
-			return bMapMode || (S && S->Id == FName(TEXT("Seg.Oracle"))) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;   // 神谕段不画栏（样张 02，C3 第 3 步）
+			return bMapMode || (S && S->Id == FName(TEXT("Seg.Oracle"))) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;   // 神谕段不画栏（样张 02）
 		})[Rack.ToSharedRef()]]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(26.f, 0.f, 0.f, 12.f))
 		[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[MakeBottomLeft()]]
@@ -252,36 +252,47 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 	Refresh(true);
 }
 
-TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
+/** S3b 下一颗星的按钮（悬停两条树干各在研哪颗；左键开星位图） */
+static TSharedRef<SWidget> MakeNextStarButton()
 {
 	using namespace XWTheme;
 	using namespace XWC3;
 	using namespace XWC3ShellImpl;
-	// S1 第 N 次临世（悬停：两年之间 + 味道句）
-	TSharedRef<SWidget> S1 = WithTip(
-		SNew(STextBlock).Font(Sans(ESize::L)).ColorAndOpacity(FSlateColor(Cream)).Text_Lambda([]()
-		{
-			const FXWWorld* W = XWC3Court::World();
-			const int32 N = W ? W->Court.CourtNo : 0;
-			const FText No = XWTheme::Fmt(TEXT("UI.Court.CourtNo"), TEXT("N"), XWText::Int(N));
-			return W && XWCourtDay::IsTutorial(*W) ? XWTheme::Fmt(TEXT("UI.Court.CourtNoFirst"), TEXT("No"), No, TEXT("When"), XWC3Court::BetweenYears()) : No;
-		}),
+	return WithTip(
+		SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+		.OnClicked_Lambda([]() { XWC3Court::OpenStarChart(); return FReply::Handled(); })
+		[
+			SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("deco/w-site")))]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
+				[
+					SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility_Lambda([]() { bool bEmpty = false; XWC3Court::NextStars(bEmpty); return bEmpty ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+					[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Red))]
+				]
+			]
+		],
 		[](int32)
 		{
 			FTipContent C;
-			const FXWWorld* W = XWC3Court::World();
-			const int32 N = W ? W->Court.CourtNo : 0;
-			const int32 Before = W ? XWCourtDay::GetYearBeforeCourt(*W) : 0;
-			C.Title = XWC3Court::BetweenYears();
-			C.Flavor = Before <= 0 ? XWText::Get(TEXT("UI.Court.S1FlavorFirst")) : XWTheme::Fmt(TEXT("UI.Court.S1Flavor"), TEXT("A"), XWText::Int(Before), TEXT("B"), XWText::Int(Before + 1));
+			bool bEmpty = false;
+			C.Title = XWText::Get(TEXT("UI.Court.StarTitle"));
+			C.Rows.Add(Label(XWC3Court::NextStars(bEmpty), Sans(ESize::M), XWTheme::Text, true));
+			C.Rows.Add(Label(XWText::Get(TEXT("UI.Court.StarClick")), Sans(ESize::S), Dim, true));
 			return C;
 		});
-	XWC3Guide::Mark(TEXT("Court.S1"), S1);
+}
 
-	// S2 固定几段的进度（照规格-01 S2 与样张：每段一道斜杠，后面写段名；共用的 SegmentBars 杠太细、灰杠在深底上看不出，这里自画）
+/** S2 固定几段的进度条与段名（悬停列各段的状态） */
+TSharedRef<SWidget> SXWCourtShell::MakeSegProgress()
+{
+	using namespace XWTheme;
+	using namespace XWC3;
+	using namespace XWC3ShellImpl;
 	FSlateFontInfo SegF = Kai(ESize::L, true);
 	SegF.LetterSpacing = 125;
-	TSharedRef<SWidget> S2 = WithTip(
+	return WithTip(
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
 		[
@@ -316,33 +327,40 @@ TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
 			}
 			return C;
 		});
-	XWC3Guide::Mark(TEXT("Court.Bars"), S2);
+}
 
-	// S3b 下一颗星：悬停两条树干各在研哪颗、还要几年；空着亮红点；左键开星位图
-	TSharedRef<SWidget> Star = WithTip(
-		SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
-		.OnClicked_Lambda([]() { XWC3Court::OpenStarChart(); return FReply::Handled(); })
-		[
-			SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)
-			[
-				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("deco/w-site")))]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
-				[
-					SNew(SBox).WidthOverride(10.f).HeightOverride(10.f).Visibility_Lambda([]() { bool bEmpty = false; XWC3Court::NextStars(bEmpty); return bEmpty ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-					[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Red))]
-				]
-			]
-		],
+TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
+{
+	using namespace XWTheme;
+	using namespace XWC3;
+	using namespace XWC3ShellImpl;
+	// S1 第 N 次临世（悬停：两年之间 + 味道句）
+	TSharedRef<SWidget> S1 = WithTip(
+		SNew(STextBlock).Font(Sans(ESize::L)).ColorAndOpacity(FSlateColor(Cream)).Text_Lambda([]()
+		{
+			const FXWWorld* W = XWC3Court::World();
+			const int32 N = W ? W->Court.CourtNo : 0;
+			const FText No = XWTheme::Fmt(TEXT("UI.Court.CourtNo"), TEXT("N"), XWText::Int(N));
+			return W && XWCourtDay::IsTutorial(*W) ? XWTheme::Fmt(TEXT("UI.Court.CourtNoFirst"), TEXT("No"), No, TEXT("When"), XWC3Court::BetweenYears()) : No;
+		}),
 		[](int32)
 		{
 			FTipContent C;
-			bool bEmpty = false;
-			C.Title = XWText::Get(TEXT("UI.Court.StarTitle"));
-			C.Rows.Add(Label(XWC3Court::NextStars(bEmpty), Sans(ESize::M), XWTheme::Text, true));
-			C.Rows.Add(Label(XWText::Get(TEXT("UI.Court.StarClick")), Sans(ESize::S), Dim, true));
+			const FXWWorld* W = XWC3Court::World();
+			const int32 N = W ? W->Court.CourtNo : 0;
+			const int32 Before = W ? XWCourtDay::GetYearBeforeCourt(*W) : 0;
+			C.Title = XWC3Court::BetweenYears();
+			C.Flavor = Before <= 0 ? XWText::Get(TEXT("UI.Court.S1FlavorFirst")) : XWTheme::Fmt(TEXT("UI.Court.S1Flavor"), TEXT("A"), XWText::Int(Before), TEXT("B"), XWText::Int(Before + 1));
 			return C;
 		});
+	XWC3Guide::Mark(TEXT("Court.S1"), S1);
+
+	// S2 固定几段的进度（照规格-01 S2 与样张：每段一道斜杠，后面写段名；共用的 SegmentBars 杠太细、灰杠在深底上看不出，这里自画）
+	TSharedRef<SWidget> S2 = MakeSegProgress();
+	XWC3Guide::Mark(TEXT("Court.Bars"), S2);
+
+	// S3b 下一颗星：悬停两条树干各在研哪颗、还要几年；空着亮红点；左键开星位图
+	TSharedRef<SWidget> Star = MakeNextStarButton();
 
 	// S3 神谕入口
 	TSharedRef<SWidget> Oracle = WithTip(SNew(SOracleBox), [](int32) { return OracleTip(); });
@@ -382,7 +400,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeTopBar()
 			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Center)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 26.f, 0.f)[Star]   // 和神谕入口拉开（巡检 F4：挤在一起看不出是两个钮）
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 26.f, 0.f)[Star]   // 和神谕入口拉开（挤在一起看不出是两个钮）
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 26.f, 0.f)[Oracle]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Uses]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(26.f, 0.f, 0.f, 0.f)   // 看地图时：回到临世
@@ -409,7 +427,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 			const FXWWorld* W = XWC3Court::World();
 			return XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(W ? FMath::Max(0, XWParams::Get<FEdictParams>().CourtUses - W->Court.EdictsUsed) : 0));
 		}),
-		true, FSimpleDelegate::CreateLambda([this]() { if (!XWC3Guide::IsBlocking() && !bMapMode) { XWC3Edict::OpenFull(); } }));   // 谕令单完整版（C3 第 6 步）
+		true, FSimpleDelegate::CreateLambda([this]() { if (!XWC3Guide::IsBlocking() && !bMapMode) { XWC3Edict::OpenFull(); } }));   // 谕令单完整版
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[
@@ -419,7 +437,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-		// 谕令单弹层开着时外壳的键位行收起：谕令单自己在压暗层之上画键位（巡检 F4：键位画在压暗层下面）
+		// 谕令单弹层开着时外壳的键位行收起：谕令单自己在压暗层之上画键位（外壳的画在压暗层下面）
 		SNew(SBox).Visibility_Lambda([]() { return XWC3Edict::IsOverlayOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
 		[
 		SNew(SVerticalBox)
@@ -428,22 +446,22 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 			SNew(SBox).Visibility_Lambda([this]() { return IsHub() || XWC3Oracle::OwnsMain() || XWC3Memorials::OwnsMain() || (XWC3Docs::IsActive() && !bInHub) || XWC3Talk::OpenDialogue() != INDEX_NONE || XWC3Talk::CouncilOwnsMain() ? EVisibility::Collapsed : EVisibility::Visible; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyNext")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Court.KeyClose")) } })]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 群聊（C3 第 5 步）
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 群聊
 		[
 			SNew(SBox).Visibility_Lambda([]() { return XWC3Talk::OpenDialogue() != INDEX_NONE || XWC3Talk::CouncilOwnsMain() ? EVisibility::Visible : EVisibility::Collapsed; })
 			[Keys({ { XWText::Get(TEXT("UI.Talk.KeyRight")), XWText::Get(TEXT("UI.Talk.KeyRightDo")) }, { XWText::Get(TEXT("UI.Talk.KeySpace")), XWText::Get(TEXT("UI.Talk.KeySpaceDo")) }, { XWText::Get(TEXT("UI.Talk.KeyDrag")), XWText::Get(TEXT("UI.Talk.KeyDragDo")) } })]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 批阅文书（C3 第 4 步）
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 批阅文书
 		[
 			SNew(SBox).Visibility_Lambda([this]() { return XWC3Docs::IsActive() && !bInHub ? EVisibility::Visible : EVisibility::Collapsed; })
 			[Keys({ { XWText::Get(TEXT("UI.Docs.KeySeal")), XWText::Get(TEXT("UI.Docs.KeySealDo")) }, { XWText::Get(TEXT("UI.Docs.KeyHover")), XWText::Get(TEXT("UI.Docs.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Docs.KeyPile")), XWText::Get(TEXT("UI.Docs.KeyPileDo")) }, { FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Docs.KeyEsc")) } })]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 呈册（C3 第 3 步）
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 呈册
 		[
 			SNew(SBox).Visibility_Lambda([]() { return XWC3Memorials::OwnsMain() ? EVisibility::Visible : EVisibility::Collapsed; })
 			[Keys({ { XWText::Get(TEXT("UI.Memorials.KeyHover")), XWText::Get(TEXT("UI.Memorials.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Memorials.KeyClick")), XWText::Get(TEXT("UI.Memorials.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Memorials.Receive")) } })]
 		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 神谕页第一屏（C3 第 2 步）
+		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)   // 神谕页第一屏
 		[
 			SNew(SBox).Visibility_Lambda([]() { return XWC3Oracle::Screen() == 1 ? EVisibility::Visible : EVisibility::Collapsed; })
 			[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Oracle.Continue")) } })]
@@ -488,7 +506,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeMainButton()
 	return SNew(SOverlay)
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && S->bFixed && !XWC3Oracle::OwnsMain() && !XWC3Memorials::OwnsMain() && !XWC3Talk::CouncilOwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[Next]]
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Memorials::OwnsMain() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
-			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Memorials.Receive"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::Continue))]]   // 呈册：收下祈愿（C3 第 3 步）
+			[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Memorials.Receive"))).OnClicked(FSimpleDelegate::CreateSP(this, &SXWCourtShell::Continue))]]   // 呈册：收下祈愿
 		+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { const FXWWorld* W = XWC3Court::World(); const FCourtSegmentDef* S = W ? XWCourtDay::GetCurrentSegment(*W) : nullptr; return S && !S->bFixed && !bInHub ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[End]];
 }
 
@@ -565,7 +583,7 @@ void SXWCourtShell::Refresh(bool bForce)
 		{
 			XWC3::FRackToken T;
 			T.bEmpty = bEmpty;
-			T.bCurrent = C->Thread == Current;   // 批阅文书正在批的那份（C3 第 4 步）
+			T.bCurrent = C->Thread == Current;   // 批阅文书正在批的那份
 			T.Thread = bEmpty ? INDEX_NONE : C->Thread;   // 收下以后才能拖
 			T.Icon = XWC3Court::KindIcon(*C);
 			T.bUrgent = C->bSudden;
@@ -618,11 +636,11 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 		if (E.GetKey() == EKeys::Escape) { bMapMode = false; return FReply::Handled(); }
 		return FReply::Unhandled();
 	}
-	if (XWC3Edict::IsOpen()) { const FReply R = XWC3Edict::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 密令段（C3 第 6 步）
+	if (XWC3Edict::IsOpen()) { const FReply R = XWC3Edict::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 密令段
 	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }
 	{ const FReply R = XWC3Talk::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 群聊：空格暂停   // 批阅文书：拿着印时 Esc 先放回
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口
-	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页（C3 第 2 步）：Enter 继续 / 确认、R 换一张
+	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页：Enter 继续 / 确认、R 换一张
 	if (Seg && Seg->bFixed && E.GetKey() == EKeys::Enter) { Continue(); return FReply::Handled(); }
 	if (Seg && !Seg->bFixed && bInHub) { return XWC3CourtHub::OnHubKey(E); }
 	return FReply::Unhandled();

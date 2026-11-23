@@ -101,7 +101,7 @@ namespace
 		return Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnqueueBuilding; });
 	}
 
-	/** 这回合给他下过、而且成了的移动 / 前往 / 攻击（A-7c）：玩家下的才算（场景测试、开发命令同玩家），规则替托管的人下的不算 */
+	/** 这回合给他下过、而且成了的移动 / 前往 / 攻击：玩家下的才算（场景测试、开发命令同玩家），规则替托管的人下的不算 */
 	bool OrderedThisTurn(const FXWWorld& World, FPersonHandle H)
 	{
 		const int32 Turn = World.GetCurrentTurn();
@@ -153,28 +153,27 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	for (const FStoryRecord* R : Stories)
 	{
 		FPlayerEvent E = Make(TEXT("Story"), R->Summary);
-		E.StoryId = R->Id;
-		if (const FStoryDef* Def = XWStory::FindStory(R->Id); Def && Def->Kind == EStoryKind::Advisor) { E.bBlocking = false; }   // 顾问的提示只提醒、不挡回合，回合推进时自动收起（2026-11-02 用户定）
+		if (const FStoryDef* Def = XWStory::FindStory(R->Id); Def && Def->Kind == EStoryKind::Advisor) { E.bBlocking = false; }   // 顾问的提示只提醒、不挡回合，回合推进时自动收起
 		if (R->Roles.Num() > 0) { E.Person = R->Roles[0].Person; E.Tile = TileOfPerson(World, E.Person); }
 		Out.Add(MoveTemp(E));
 	}
 
-	// 交战里轮到本国的人或城：2.0 落地 B8-11 起战斗全由各人自己打（规则兜底），不再等玩家
-	// 有人没命令（A-7c）：主角与神授的人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
-	// 没神授的人玩家下不了个人指令、照他自己的 AI 做事，不算（L9c 神授）
+	// 交战里轮到本国的人或城不算：战斗全由各人自己打（规则兜底），不等玩家
+	// 有人没命令：主角与神授的人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
+	// 没神授的人玩家下不了个人指令、照他自己的 AI 做事，不算
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
-		if (World.bRulesRunPlayerCiv || !(P->bProtagonist || P->bGranted)) { continue; }   // 主角与神授的人（L9c 神授）；托管长跑不算
-		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.Errands.Walks.Contains(H)) { continue; }   // 托管中（A-7d）也不算
+		if (World.bRulesRunPlayerCiv || !(P->bProtagonist || P->bGranted)) { continue; }   // 主角与神授的人；托管长跑不算
+		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.Errands.Walks.Contains(H)) { continue; }   // 托管中也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
 		if (OrderedThisTurn(World, H)) { continue; }
 		Out.Add(ForPerson(World, TEXT("Idle"), H));
 	}
 
-	// 生产队列空了、信仰动荡、断粮：只有主角的城（首都）；别的城城主管，动荡走奏章（第一版落地 L4-7）
+	// 生产队列空了、信仰动荡、断粮：只有主角的城（首都）；别的城城主管，动荡走奏章
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	for (FCityHandle H : Cities)
@@ -187,10 +186,10 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 			if (!HasSomethingToEnqueue(World, H)) { E.bBlocking = false; }   // 一样都排不了：只提醒，不挡回合
 			Out.Add(MoveTemp(E));
 		}
-		if (City->bStarving) { Out.Add(ForCity(World, TEXT("Starving"), H)); }   // 饿肚子选谁死（B-d），不能先不管
+		if (City->bStarving) { Out.Add(ForCity(World, TEXT("Starving"), H)); }   // 饿肚子选谁死，不能先不管
 	}
 
-	// 自己人倒下（B-d）：地图上倒下的本国人（精英也算），满「倒下几回合死」没人救就死；有人托管去救的降成提醒
+	// 自己人倒下：地图上倒下的本国人（精英也算），满「倒下几回合死」没人救就死；有人托管去救的降成提醒
 	const int32 Turn = World.GetCurrentTurn();
 	for (FPersonHandle H : CivData->People)
 	{
@@ -208,7 +207,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(MoveTemp(E));
 	}
 
-	// 别国来传教（B-d）：别国的人正对本国的城传教（暂停的不算）
+	// 别国来传教：别国的人正对本国的城传教（暂停的不算）
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
 	{
 		if (!P.PreachCity.IsSet() || P.Civilization == Civ) { return; }
@@ -223,7 +222,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(MoveTemp(E));
 	});
 
-	// 急奏（第一版落地 L3c）：别国的交易、议和改成外交来书，和边警、民变一起在政令面板「奏章」页批或留中
+	// 急奏：别国的交易、议和是外交来书，和边警、民变一起在政令面板「奏章」页批或留中
 	if (const int32 Urgent = XWMemorials::CountBlocking(World, Civ)) { Out.Add(Make(TEXT("Memorials"), XWText::Int(Urgent).ToString(), Urgent)); }
 
 	// 提醒：能晋升
@@ -233,7 +232,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		if (Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Promote; })) { Out.Add(ForPerson(World, TEXT("Promote"), H)); }
 	}
 
-	// 先不管的、已派人去救的：降成提醒（B-d）
+	// 先不管的、已派人去救的：降成提醒
 	for (FPlayerEvent& E : Out)
 	{
 		if (!E.PutOffKey.IsEmpty() && CivData->PutOffEvents.Contains(E.PutOffKey)) { E.bPutOff = true; }

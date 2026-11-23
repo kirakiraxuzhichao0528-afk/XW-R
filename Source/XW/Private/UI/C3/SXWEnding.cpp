@@ -44,7 +44,7 @@ namespace XWC3EndingImpl
 
 	bool IsWorldEnd(FName C) { return C == FName(TEXT("YogMadness")) || C == FName(TEXT("AzathothWakes")) || C == FName(TEXT("ShubSlain")); }
 
-	/** 结局名与氛围句用的 Id：世界尽头三种照粗分，主角死照细分死因（25-1 甲） */
+	/** 结局名与氛围句用的 Id：世界尽头三种照粗分，主角死照细分死因 */
 	FString EndingId(const FXWWorld& W)
 	{
 		const FName Coarse = CauseRef();
@@ -85,7 +85,7 @@ namespace XWC3EndingImpl
 		return SNew(SBorder).BorderImage(&PillBrush).Padding(FMargin(16.f, 6.f))[Label(Txt, Sans(ESize::L, true), Cream)];
 	}
 
-	/** 底部一排钮（样张 15 .bar）：同尺寸、按竖直中线对齐、钮间 16；本朝史页的三钮收窄成一排（巡检 F4） */
+	/** 底部一排钮（样张 15 .bar）：同尺寸、按竖直中线对齐、钮间 16；本朝史页的三钮收窄成一排 */
 	TSharedRef<SWidget> Buttons(bool bBanner)
 	{
 		const float BW = bBanner ? 200.f : 148.f;   // 本朝史页右栏放得下三钮、离角花留出 30
@@ -94,9 +94,9 @@ namespace XWC3EndingImpl
 		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Main).Width(BW).Text(T(TEXT("UI.Ending.History"))).OnClicked(FSimpleDelegate::CreateLambda([]() { History() = true; Refresh(); }))); }
 		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.StayOnMap"))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Ending::Close)));
 		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.Replay"))).bEnabled(false).Why(T(TEXT("UI.Ending.ReplayWhy")))); }   // 样张 15 第三钮；结局剧情没开，先灰着
-		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Shell.Load"))).bEnabled((bool)XWC3Shell::GetHost().Load).Why(T(TEXT("UI.Ending.NoHost")))
+		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Shell.Load"))).bEnabled(static_cast<bool>(XWC3Shell::GetHost().Load)).Why(T(TEXT("UI.Ending.NoHost")))
 			.OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenSaves(false); })));
-		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.ToFront"))).bEnabled((bool)XWC3Shell::GetHost().ToFront).Why(T(TEXT("UI.Ending.NoHost")))
+		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.ToFront"))).bEnabled(static_cast<bool>(XWC3Shell::GetHost().ToFront)).Why(T(TEXT("UI.Ending.NoHost")))
 			.OnClicked(FSimpleDelegate::CreateStatic(&ConfirmToFront)));
 		return Row;
 	}
@@ -105,7 +105,7 @@ namespace XWC3EndingImpl
 	{
 		const FString Id = EndingId(W);
 		const XWCourtDay::FCalendar Cal = XWCourtDay::GetCalendarOfTurn(W, W.GetCurrentTurn());
-		// 样张 15 第一屏：中央门与眼的徽记（借 deco/emblem_open），大字楷体 84、字距 26、墨影（样张的神紫光晕 Slate 文字画不出，没做；巡检 F4）
+		// 样张 15 第一屏：中央门与眼的徽记（借 deco/emblem_open），大字楷体 84、字距 26、墨影（样张的神紫光晕 Slate 文字画不出，没做）
 		FSlateFontInfo KindFont = Sans(ESize::ExtraLarge);
 		KindFont.LetterSpacing = 555;
 		FSlateFontInfo BigFont = Kai(ESize::Heading1, true);
@@ -140,14 +140,14 @@ namespace XWC3EndingImpl
 		TArray<XWStoryEngine::FReignRow> Rows;
 		XWStoryEngine::GetReignRows(W, Civ, Rows);
 		const TArray<FChronicleEntry>& Entries = W.GetChronicle().GetEntries();
-		const int32 NowEra = (int32)XWEra::GetEra(W);
+		const int32 NowEra = static_cast<int32>(XWEra::GetEra(W));
 		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-		for (int32 Era = 0; Era < (int32)EEra::Num; ++Era)
+		for (int32 Era = 0; Era < static_cast<int32>(EEra::Num); ++Era)
 		{
 			const int32 Start = W.Era.EnteredTurn[Era];
 			if (Start == INDEX_NONE && Era > 0) { continue; }
 			int32 End = W.GetCurrentTurn();
-			for (int32 Next = Era + 1; Next < (int32)EEra::Num; ++Next) { if (W.Era.EnteredTurn[Next] != INDEX_NONE) { End = W.Era.EnteredTurn[Next]; break; } }
+			for (int32 Next = Era + 1; Next < static_cast<int32>(EEra::Num); ++Next) { if (W.Era.EnteredTurn[Next] != INDEX_NONE) { End = W.Era.EnteredTurn[Next]; break; } }
 			TSharedRef<SVerticalBox> Table = SNew(SVerticalBox);
 			int32 N = 0;
 			for (const XWStoryEngine::FReignRow& R : Rows)
@@ -169,10 +169,10 @@ namespace XWC3EndingImpl
 				];
 			}
 			const FText Range = XWTheme::Fmt(TEXT("UI.Ending.Range"), TEXT("A"), XWText::Int(YearOf(W, FMath::Max(0, Start))), TEXT("B"), XWText::Int(YearOf(W, End)));
-			const FText Name = Era == 0 ? T(TEXT("UI.Ending.Founding")) : FText::FromString(GetEraName((EEra)Era));
+			const FText Name = Era == 0 ? T(TEXT("UI.Ending.Founding")) : FText::FromString(GetEraName(static_cast<EEra>(Era)));
 			Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 			[
-				// 组标题只写时代名；年份范围小号金字、件数暗字放右边（样张 15 .yr；SFold 标题整串一种字距，巡检 F5）
+				// 组标题只写时代名；年份范围小号金字、件数暗字放右边（样张 15 .yr；SFold 标题整串一种字距）
 				SNew(SFold).Title(Name)
 				.Summary(SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 14.f, 0.f)[Label(Range, Sans(ESize::S), Gold)]
@@ -188,7 +188,7 @@ namespace XWC3EndingImpl
 		EndText.ReplaceInline(TEXT("{Hero}"), Hero ? *Hero->Name : TEXT(""));
 		EndText.ReplaceInline(TEXT("{Year}"), *FString::FromInt(YearOf(W, W.GetCurrentTurn())));
 		EndText.ReplaceInline(TEXT("{Count}"), *FString::FromInt(XWOuterGods::CountAwakeOnEarth(W)));
-		// 终局自成一组（与各时代组同一种块头与缩进；巡检 F4：原来是组外的孤儿行）
+		// 终局自成一组（与各时代组同一种块头与缩进，不做组外的孤儿行）
 		Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 		[
 			SNew(SFold).Title(T(TEXT("UI.Ending.Final")))
@@ -239,7 +239,7 @@ namespace XWC3EndingImpl
 				{ { T(TEXT("UI.Ending.GodWars")), XWTheme::Fmt(TEXT("UI.Ending.NChang"), TEXT("N"), Int(S.GodWars)) }, { T(TEXT("UI.Ending.CivsFell")), XWTheme::Fmt(TEXT("UI.Ending.NCi"), TEXT("N"), Int(S.CivsFell)) } })]
 			+ SVerticalBox::Slot().AutoHeight()[Group(T(TEXT("UI.Ending.GroupOurs")), XWTheme::Fmt(TEXT("UI.Ending.OursSum"), TEXT("Cities"), Int(S.OurCities), TEXT("People"), Int(S.OurPeople)), false,
 				{ { T(TEXT("UI.Ending.Cities")), XWTheme::Fmt(TEXT("UI.Ending.NZuo"), TEXT("N"), Int(S.OurCities)) }, { T(TEXT("UI.Ending.PeopleNow")), Int(S.OurPeople) } })];
-		// 三钮一排固定在右栏底部（样张 15 第二屏）；键位行挪到屏幕左下（见 SEnding::Rebuild；巡检 F4）
+		// 三钮一排固定在右栏底部（样张 15 第二屏）；键位行在屏幕左下（见 SEnding::Rebuild）
 		return SNew(SBox).WidthOverride(560.f).HeightOverride(760.f)
 			[
 				SNew(SPanelC3).Title(T(TEXT("UI.Ending.World"))).Padding(FMargin(24.f, 40.f, 24.f, 30.f))
@@ -308,7 +308,7 @@ namespace XWC3Ending
 		if (SEnding::Live().IsValid()) { Close(); }
 		TSharedRef<SEnding> S = SNew(SEnding);
 		SEnding::Live() = S;
-		H->Push(SXWLayerHost::ELayer::Page, S, true, /*bOpaque*/ true);   // 结局：铺不透明底（巡检 F1）
+		H->Push(SXWLayerHost::ELayer::Page, S, true, /*bOpaque*/ true);   // 结局：铺不透明底
 		if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetKeyboardFocus(S, EFocusCause::SetDirectly); }
 	}
 

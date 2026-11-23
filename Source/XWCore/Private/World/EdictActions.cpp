@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 敕令的检查、执行与结算（第一版落地 L3b；表、过审在 Edicts.cpp）
+// 敕令的检查、执行与结算（表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
 #include "World/YogStart.h"
@@ -113,7 +113,7 @@ namespace Shared
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
-	/** 敕令的细目（内容审核第 3 批，用户 11-12 定甲）：任官是被换下的人那个官职（总督先认）；宣战是战争目标（`Ids[0]`，`WarGoals.csv`）；别的空着 */
+	/** 敕令的细目：任官是被换下的人那个官职（总督先认）；宣战是战争目标（`Ids[0]`，`WarGoals.csv`）；别的空着 */
 	static FName DetailOf(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
 		if (Def.Verb == ECommandVerb::ReplaceOfficer && C.People.Num() > 0)
@@ -127,10 +127,10 @@ namespace Shared
 		return NAME_None;
 	}
 
-	/** 对两个人下的敕令（成全与拆散，第一版落地 L6）：Target 是一个，People[0] 是另一个 */
-	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate") || Id == TEXT("Mediate"); }   // 调解（L8c5t）也是两个人
+	/** 对两个人下的敕令（成全与拆散）：Target 是一个，People[0] 是另一个 */
+	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate") || Id == TEXT("Mediate"); }   // 调解也是两个人
 
-	/** 拆散的流放地（2026-10-26 用户定：拆散改成流放或贬斥其中一方）：本国离另一方最远的城（不是他现在住的、也不是另一方住的） */
+	/** 拆散的流放地（拆散是流放或贬斥其中一方）：本国离另一方最远的城（不是他现在住的、也不是另一方住的） */
 	FCityHandle ExileCity(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Who, FPersonHandle Partner)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Partner);
@@ -163,12 +163,12 @@ namespace Shared
 			OutPerson = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
 			OutOther = C.Target;
 		}
-		if (IsPairEdict(Def.Id)) { OutOther = C.People.Num() > 0 ? C.People[0] : FPersonHandle(); }   // 成全与拆散（L6）：两个人
+		if (IsPairEdict(Def.Id)) { OutOther = C.People.Num() > 0 ? C.People[0] : FPersonHandle(); }   // 成全与拆散：两个人
 		if (const FPerson* T = World.GetEntities().FindPerson(OutPerson); T && !OutCiv.IsSet() && T->Civilization != CivOfIssuer(World, C)) { OutCiv = T->Civilization; }
 		if (const FCity* City = World.GetCities().Find(OutCity); City && !OutCiv.IsSet()) { OutCiv = City->Civilization; }
 	}
 
-	/** 下令的是犹格之国的王（主角）（召见的次数只管这一国，C1-7） */
+	/** 下令的是犹格之国的王（主角）（召见的次数只管这一国） */
 	static bool IsYogKing(const FXWWorld& World, const FXWCommand& C)
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
@@ -201,15 +201,15 @@ namespace Shared
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		World.Edicts.Civs.FindOrAdd(Civ).LastIssued.Add(Def.Id, World.GetCurrentTurn());
-		if (UsesCourt(World, Def, C)) { ++World.Court.EdictsUsed; }   // 占这次临世一次（C1-6）
-		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见的次数（C1-7）
+		if (UsesCourt(World, Def, C)) { ++World.Court.EdictsUsed; }   // 占这次临世一次
+		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见的次数
 		{
 			if (World.Court.Segment != INDEX_NONE) { ++World.Court.SummonsUsed; }
 			else
 			{
 				const int32 Year = YearOf(World);
 				if (World.Court.SummonYear != Year) { World.Court.SummonYear = Year; World.Court.SummonsThisYear = 0; }
-				World.Court.SummonsThisYear += 1 + C.People.Num();   // 按人数算，一起召见的同在一个小空间（用户 11-12）
+				World.Court.SummonsThisYear += 1 + C.People.Num();   // 按人数算，一起召见的同在一个小空间
 			}
 		}
 		if (Def.Gold > 0.0f) { XWHoldings::Spend(World, FHolder::Treasury(Civ), EYieldType::Gold, Def.Gold, Def.Id); }
@@ -220,7 +220,7 @@ namespace Shared
 			for (const FEdictVote& V : R.Votes)
 			{
 				const FNetNode Who = FNetNode::Of(V.Person);
-				if (C.Review == (uint8)EEdictReviewMode::Pressure)   // 施压：所有审的人对王的恩都降
+				if (C.Review == static_cast<uint8>(EEdictReviewMode::Pressure))   // 施压：所有审的人对王的恩都降
 				{
 					XWNetwork::Add(World, Who, TEXT("Respect"), FNetNode::Of(King), -P.PressureRespect, TEXT("EdictPressure"));
 					XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.PressureResentment, TEXT("EdictPressure"));
@@ -256,12 +256,12 @@ namespace Shared
 				Note(World, EWorldEventKind::EdictForced, Civ, Def.Id, King, FPersonHandle(), FCivilizationHandle(), FCityHandle(), 0, R.ForcePenalty);
 			}
 		}
-		if (Def.bHarms && C.Target.IsSet()) { BreakSpares(World, Civ, C.Target); }   // 答应过保他的（L3d-4）
+		if (Def.bHarms && C.Target.IsSet()) { BreakSpares(World, Civ, C.Target); }   // 答应过保他的
 		FPersonHandle Person, Other;
 		FCivilizationHandle OtherCiv;
 		FCityHandle City;
 		Subjects(World, Def, C, Person, Other, OtherCiv, City);
-		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, (int32)GetSuit(World, Def), GetPips(Def), DetailOf(World, Def, C));   // 是哪张小阿卡纳（神谕记点读它，L8c5t）；细目（内容审核第 3 批）
+		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, static_cast<int32>(GetSuit(World, Def)), GetPips(Def), DetailOf(World, Def, C));   // 是哪张小阿卡纳（神谕记点读它）；细目
 	}
 
 	/** 办成：发「敕令办成」（人际按 `EdictDone.<敕令>` 写情感） */
@@ -278,8 +278,7 @@ namespace Shared
 	static FCommandResult CheckCommon(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
-		if (!Def.Status.IsNone()) { return FailText(TEXT("EdictPending"), XWText::Fmt(TEXT("Command.EdictPending"), TEXT("Step"), FText::FromName(Def.Status))); }
-		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见（2.0 落地 C1-7）：临世里 SummonsPerCourt 次；临世之间每年 SummonsPerYear 位，只召见突发案有关的人
+		if (Def.Id == TEXT("Summon") && IsYogKing(World, C))   // 召见：临世里 SummonsPerCourt 次；临世之间每年 SummonsPerYear 位，只召见突发案有关的人
 		{
 			if (World.Court.Segment != INDEX_NONE)
 			{
@@ -291,10 +290,10 @@ namespace Shared
 				for (FPersonHandle P : C.People) { if (!InSuddenCase(World, CivOfIssuer(World, C), P)) { return Fail(TEXT("SummonNotNow"), TEXT("Command.SummonNotNow")); } }   // 一起召见的每一位都要和突发案有关
 				const int32 Year = YearOf(World);
 				const int32 Used = World.Court.SummonYear == Year ? World.Court.SummonsThisYear : 0;
-				if (Used + 1 + C.People.Num() > Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }   // 每年至多三位（用户 11-12，原来两位）
+				if (Used + 1 + C.People.Num() > Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }   // 每年至多 SummonsPerYear 位
 			}
 		}
-		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（2.0 落地 C1-6；用户 11-08：临世之间不能下敕令）
+		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（临世之间不能下敕令）
 		{
 			if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }   // 直接读世界的临世一段（敕令 L3 不往上调临世 L5）
 			if (World.Court.EdictsUsed >= Params().CourtUses) { return Fail(TEXT("EdictUsesOut"), TEXT("Command.EdictUsesOut")); }
@@ -305,7 +304,7 @@ namespace Shared
 		if (NeedsReview(World, Def, C))
 		{
 			const FEdictReviewResult R = Review(World, Civ, Def, C);
-			if (!R.bPassed && C.Review != (uint8)EEdictReviewMode::Force)
+			if (!R.bPassed && C.Review != static_cast<uint8>(EEdictReviewMode::Force))
 			{
 				FString Against;
 				for (const FEdictVote& V : R.Votes)
@@ -320,7 +319,7 @@ namespace Shared
 		return Ok();
 	}
 
-	// --- 指令层的关卡：下原指令的敕令 + 基础敕令对所有文明卡动词（用户定 N1 乙） ---------------
+	// --- 指令层的关卡：下原指令的敕令 + 基础敕令对所有文明卡动词 ---------------
 
 	static bool GateCheck(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
@@ -350,7 +349,7 @@ namespace
 	FXWEventListenerRegistrar GPolicyEvents(&OnPolicyEvent, nullptr);
 	FXWEventListenerRegistrar GErrandListen(&OnErrandEnded, nullptr);
 
-	/** 优先晋升（内容审核第 1 批）：他晋升了就撤掉点名 */
+	/** 优先晋升：他晋升了就撤掉点名 */
 	void OnPromotedClearFirst(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::Promoted) { return; }
@@ -363,7 +362,7 @@ namespace
 	/** 承办人卖不卖力（走样）、宠臣、使馆：差事进度的加成（效果 `ErrandProgress`，`C0-14`） */
 	void ProvideProgress(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Policies(Edicts)");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Policies(Edicts)");   // 性能取样
 		if (Target.Scope != EModifierScope::Person || !Target.Person.IsSet() || !Query.Wants(TEXT("ErrandProgress"))) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Target.Person);
 		if (!P || !P->Civilization.IsSet()) { return; }
@@ -384,10 +383,10 @@ namespace
 		const float Eager = FMath::Clamp(1.0f + (R.Grace - R.Hate) / FMath::Max(1.0f, Pa.EagerDivisor), Pa.EagerMin, Pa.EagerMax);
 		if (!FMath::IsNearlyEqual(Eager, 1.0f)) { Add(TEXT("Eagerness"), TEXT("Eagerness"), (Eager - 1.0f) * 100.0f); }   // 走样：恩少恨多就不卖力
 		if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(Target.Person))) { Add(TEXT("Favorite"), TEXT("Favorite"), Pa.FavoriteProgressPct); }   // 宠臣
-		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::ServesIn(World, Target.Person, TEXT("Inst.Audit"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 审计院的官办巡察、监视（原监察，2.0 落地 B7）
+		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::ServesIn(World, Target.Person, TEXT("Inst.Audit"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 审计院的官办巡察、监视
 		if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT("Grant"), TEXT("Divinity"), 10.0f * E->GrantDivinity / Pa.TrainingDivinityStep); }   // 历练：授权的神性加快
 		const FEdictDef* Def = Find(EdictOfGoal(E->Goal));
-		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：只在首都，本国所有人对外、密谕推得更远（2.0 落地 B5：原从有使馆的城出发的人）
+		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：只在首都，本国所有人对外、密谕推得更远
 		{
 			const FCityHandle Home = World.GetCities().GetCapitalOf(P->Civilization);
 			const float Embassy = XWModifiers::Apply(World, FModifierTarget::OfCity(Home), TEXT("EnvoyErrandPct"), 0.0f);
@@ -397,7 +396,7 @@ namespace
 
 	FXWModifierProviderRegistrar GProgress(&ProvideProgress);
 
-	/** 赈灾（内容审核第 1 批）：钱到了的城，几年里安宁加一些；大赦（用户 11-12 加）：赦免过的城几年里民心回暖 */
+	/** 赈灾：钱到了的城，几年里安宁加一些；大赦：赦免过的城几年里民心回暖 */
 	void ProvideRelief(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		if (Target.Scope != EModifierScope::City || !Target.City.IsSet() || !Query.Wants(TEXT("Serenity"))) { return; }
@@ -434,7 +433,7 @@ namespace
 	FXWEventListenerRegistrar GStartListen(&OnErrandStarted, nullptr);
 
 	/**
-	 * 讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完，许诺过的人开始休养 `BargainRestTurns` 回合；
+	 * 讨价还价许诺「事后回城休养」：差事办完，许诺过的人开始休养 `BargainRestTurns` 回合；
 	 * 休养期间王又派他办差事算违约（信任 −、怨恨 +，不扣名分），休满在回合结算里算兑现
 	 */
 	void OnRestPromise(FXWWorld& World, const FWorldEvent& Event)
@@ -467,7 +466,7 @@ namespace
 
 	FXWEventListenerRegistrar GRestListen(&OnRestPromise, nullptr);
 
-	/** 听令（L3d-4）：抗旨记下（几回合内王没罚他就威掉）；保他记一份承诺；贬斥、处死、撤恩宠了他就算罚了 */
+	/** 听令：抗旨记下（几回合内王没罚他就威掉）；保他记一份承诺；贬斥、处死、撤恩宠了他就算罚了 */
 	void OnObedienceEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind == EWorldEventKind::Defied && Event.Civ.IsSet())
@@ -493,7 +492,7 @@ namespace
 
 	FXWEventListenerRegistrar GObedienceListen(&OnObedienceEvent, nullptr);
 
-	/** 国策分阶段推的那一票（L3d-2）：照「立国策」那一行（利害）过审，审议按政体 */
+	/** 国策分阶段推的那一票：照「立国策」那一行（利害）过审，审议按政体 */
 	bool ReviewPolicyPush(const FXWWorld& World, FCivilizationHandle Civ, bool& bOutAnyReviewer)
 	{
 		const FEdictDef* Edict = Find(TEXT("EnactPolicy"));
@@ -510,7 +509,7 @@ namespace
 	FXWPolicyReviewRegistrar GPolicyReview(&ReviewPolicyPush);
 }
 
-// --- 差遣外派（L8c6-1）--------------------------------------------------------------
+// --- 差遣外派 --------------------------------------------------------------
 
 namespace
 {
@@ -568,10 +567,10 @@ void SetAmendHooks(FAmendLookup Lookup, FAmendDone Done)
 	AmendDone() = Done;
 }
 
-/** 量刑的三样（罚俸、降职、下狱）：贪腐线索、瞒灾追责的量刑改刑时能互换（不同种；用户 11-12 定甲） */
+/** 量刑的三样（罚俸、降职、下狱）：贪腐线索、瞒灾追责的量刑改刑时能互换（不同种） */
 static bool IsSentenceEdict(FName Id) { return Id == FName(TEXT("DockPay")) || Id == FName(TEXT("Demote")) || Id == FName(TEXT("Imprison")); }
 
-/** 改（内容审核第 2 批，用户定甲）：临世里、案里一本带敕令提议的奏章（不是拟回来的一组），只在同一种里改 */
+/** 改：临世里、案里一本带敕令提议的奏章（不是拟回来的一组），只在同一种里改 */
 static FCommandResult CheckAmend(const FXWWorld& World, const FXWCommand& C)
 {
 	const FAmendTarget T = AmendLookup() ? AmendLookup()(World, C.Amends, CivOfIssuer(World, C)) : FAmendTarget();
@@ -618,12 +617,12 @@ FCommandResult CheckOne(const FXWWorld& World, const FXWCommand& C)
 {
 	const FEdictDef* Def = Find(C.Id);
 	if (!Def || Def->Verb != ECommandVerb::Num) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }   // 包旧指令的那几道直接下原指令
-	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(CivOfIssuer(World, C))) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王（L8c5）
+	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(CivOfIssuer(World, C))) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王
 	FCommandResult R = CheckCommon(World, *Def, C);
 	if (!R.bOk) { return R; }
 	R = CheckTarget(World, *Def, C);
 	if (!R.bOk) { return R; }
-	if (const FEdictDispatch* D = Dispatches().Find(Def->Id))   // 差遣外派（L8c6-1）
+	if (const FEdictDispatch* D = Dispatches().Find(Def->Id))   // 差遣外派
 	{
 		R = CheckSend(World, *D, C);
 		if (!R.bOk) { return R; }
@@ -645,7 +644,7 @@ FCommandResult ExecuteOne(FXWWorld& World, const FXWCommand& C, bool bPay);
 
 FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 {
-	if (C.Amends != INDEX_NONE)   // 改（内容审核第 2 批）：照常下（带上案号），下成了那一本记「改了」
+	if (C.Amends != INDEX_NONE)   // 改：照常下（带上案号），下成了那一本记「改了」
 	{
 		FXWCommand Plain = C;
 		Plain.Amends = INDEX_NONE;
@@ -671,13 +670,13 @@ FCommandResult ExecuteOne(FXWWorld& World, const FXWCommand& C, bool bPay)
 {
 	const FEdictDef* Def = Find(C.Id);
 	if (!Def) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }
-	if (const FEdictDispatch* D = Dispatches().Find(Def->Id); D && (!D->Run || !D->Run(World, C))) { return Fail(TEXT("DispatchFailed"), TEXT("Command.EdictDispatchFailed")); }   // 差遣外派（L8c6-1）：人先派出去，派不出去不记账
+	if (const FEdictDispatch* D = Dispatches().Find(Def->Id); D && (!D->Run || !D->Run(World, C))) { return Fail(TEXT("DispatchFailed"), TEXT("Command.EdictDispatchFailed")); }   // 差遣外派：人先派出去，派不出去不记账
 	if (bPay) { PayIssued(World, *Def, C); }
 	if (C.Scheme != INDEX_NONE)
 	{
 		if (FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Scheme; })) { ++S->EdictCount; }
 	}
-	else if (C.Source == ECommandSource::Rule)   // 规则兜底的王下的令对象正好是在谋的对象：记到那一桩下（只归类，L9c 朝政节奏）
+	else if (C.Source == ECommandSource::Rule)   // 规则兜底的王下的令对象正好是在谋的对象：记到那一桩下（只归类）
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		const FNetNode Person = FNetNode::Of(C.Target), Other = FNetNode::Of(C.TargetCiv);
@@ -689,11 +688,11 @@ FCommandResult ExecuteOne(FXWWorld& World, const FXWCommand& C, bool bPay)
 		return Ok();
 	}
 	ExecuteInstant(World, *Def, C);
-	if (auto* const* After = AfterExecute().Find(Def->Id)) { (*After)(World, C); }   // 召见开对话（L8b-5）
+	if (auto* const* After = AfterExecute().Find(Def->Id)) { (*After)(World, C); }   // 召见开对话
 	return Ok();
 }
 
-// --- 年号（L3b-4）-----------------------------------------------------------------
+// --- 年号 -----------------------------------------------------------------
 
 FString GetReignText(const FXWWorld& World, FCivilizationHandle Civ)
 {
@@ -703,12 +702,12 @@ FString GetReignText(const FXWWorld& World, FCivilizationHandle Civ)
 	return XWText::Fmt(TEXT("Edicts.ReignYear"), TEXT("Reign"), FText::FromString(XWData::Text(TEXT("ReignNames"), S->Reign.ToString(), TEXT("Name"))), TEXT("Year"), XWText::Int(Year));
 }
 
-// --- 谋划（L3b-7）-----------------------------------------------------------------
+// --- 谋划 -----------------------------------------------------------------
 
 int32 GetSchemeLimit(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FEdictParams& P = Params();
-	int32 N = XWRegime::GetSchemeSlots(World, Civ);   // 政体表的谋划数 + 王庭楼（L3d-1）
+	int32 N = XWRegime::GetSchemeSlots(World, Civ);   // 政体表的谋划数 + 王庭楼
 	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist()); Hero && Hero->Civilization == Civ && Hero->Rank >= ESequenceRank::Bishop) { N += P.SchemesBishopBonus; }
 	return N;
 }
@@ -725,7 +724,7 @@ FCommandResult CheckOpenScheme(const FXWWorld& World, const FXWCommand& C)
 	const FSchemeGoalDef* Goal = FindGoal(C.Id);
 	if (!Goal) { return Fail(TEXT("NoScheme"), TEXT("Command.NoScheme")); }
 	const FCivilizationHandle Civ = CivOfIssuer(World, C);
-	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(Civ)) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王（L9c 朝政节奏）
+	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(Civ)) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王
 	if (CountActiveSchemes(World, Civ) >= GetSchemeLimit(World, Civ)) { return Fail(TEXT("SchemesFull"), TEXT("Command.SchemesFull")); }
 	if (Goal->Target == TEXT("Civ") && !World.GetEntities().FindCivilization(C.TargetCiv)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 	if (Goal->Target == TEXT("Person") && !World.GetEntities().FindPerson(C.Target)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
@@ -744,7 +743,7 @@ int32 OpenScheme(FXWWorld& World, const FXWCommand& C)
 	S.StartTurn = World.GetCurrentTurn();
 	S.Deadline = S.StartTurn + FMath::CeilToInt(Goal->Years * TurnsPerYear(World));
 	if (Goal->Target == TEXT("Civ")) { S.StartValue = CountCities(World, C.TargetCiv); S.StartKing = World.GetRulerOf(C.TargetCiv); }
-	else if (const FPerson* P = World.GetEntities().FindPerson(C.Target)) { S.StartValue = (int32)P->Rank; }
+	else if (const FPerson* P = World.GetEntities().FindPerson(C.Target)) { S.StartValue = static_cast<int32>(P->Rank); }
 	return S.Id;
 }
 
@@ -777,7 +776,7 @@ void TickTurn(FXWWorld& World)
 		World.Edicts.Promises.RemoveAt(I);
 	}
 
-	// 讨价还价许诺的「事后回城休养」（2026-10-26）：休养一回合少一回合，休满算兑现
+	// 讨价还价许诺的「事后回城休养」：休养一回合少一回合，休满算兑现
 	World.GetEntities().ForEachPerson([&World, &P](FPersonHandle H, const FPerson& Person)
 	{
 		const FPersonHandle King = Person.Civilization.IsSet() ? World.GetRulerOf(Person.Civilization) : FPersonHandle();
@@ -786,7 +785,7 @@ void TickTurn(FXWWorld& World)
 		if (XWNetwork::GetCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("RestLeft")) <= 0) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Gratitude"), FNetNode::Of(King), P.KeptGratitude, TEXT("RestKept")); }
 	});
 
-	// 抗旨的人几回合内没受罚：本国二级职位的人对王畏惧降（威掉，L3d-4）
+	// 抗旨的人几回合内没受罚：本国二级职位的人对王畏惧降（威掉）
 	const FObedienceParams& OP = XWParams::Get<FObedienceParams>();
 	for (int32 I = World.Edicts.Defiances.Num() - 1; I >= 0; --I)
 	{
@@ -831,7 +830,7 @@ void TickTurn(FXWWorld& World)
 	{
 		FCivEdictState& S = Pair.Value;
 		if (S.ReignCount <= 0) { continue; }
-		S.Reign = Names[(S.ReignCount - 1 + (int32)Pair.Key.Index * 7) % Names.Num()];
+		S.Reign = Names[(S.ReignCount - 1 + static_cast<int32>(Pair.Key.Index) * 7) % Names.Num()];
 	}
 }
 

@@ -224,7 +224,7 @@ namespace XWC3AllGatesImpl
 		{
 			using namespace XWTheme;
 			using namespace XWC3;
-			// 模式条照样张 30 .ustrip：紫色斜角标签 + 三步（圆序号、短线连着）+ 取消提示，外框墨边（巡检 F4）
+			// 模式条照样张 30 .ustrip：紫色斜角标签 + 三步（圆序号、短线连着）+ 取消提示，外框墨边
 			FSlateFontInfo TagFont = Kai(ESize::ExtraLarge, true);
 			TagFont.Size = 20;
 			TagFont.LetterSpacing = 200;
@@ -249,7 +249,7 @@ namespace XWC3AllGatesImpl
 		int32 LastHover = -2;
 		FText HoverWhy;
 
-		/** 选片时右边的说明卡（样张 11 万门归一；巡检 F3：放大招前要看得到花费与代价） */
+		/** 选片时右边的说明卡（样张 11 万门归一；放大招前要看得到花费与代价） */
 		TSharedRef<SWidget> MakeIntro()
 		{
 			using namespace XWTheme;

@@ -61,7 +61,7 @@ namespace XWC3DialogsImpl
 
 	/**
 	 * 进入临世提醒的背景件（样张 01 的 .rays 与 .ring）：卡后一圈紫色放射光（每 15° 一道 4° 宽、alpha .10，由中心向外渐隐）
-	 * 和一圈符文环（r 430 实线、r 405 虚线、八个方位各一个小符号，整体透明度 .35）。巡检 F4：游戏里卡后只有压暗的地图
+	 * 和一圈符文环（r 430 实线、r 405 虚线、八个方位各一个小符号，整体透明度 .35）。没有它卡后只有压暗的地图
 	 */
 	class SEntryHalo : public SLeafWidget
 	{
@@ -212,7 +212,7 @@ namespace XWC3DialogsImpl
 		{
 			SCompoundWidget::Tick(Geo, Now, Dt);
 			const double Age = Now - Born;
-			SetRenderOpacity(Age < 3.0 ? 1.f : FMath::Clamp(1.f - (float)(Age - 3.0) / 0.6f, 0.f, 1.f));
+			SetRenderOpacity(Age < 3.0 ? 1.f : FMath::Clamp(1.f - static_cast<float>(Age - 3.0) / 0.6f, 0.f, 1.f));
 			if (Age > 3.6) { Close(); }
 		}
 		virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent& E) override
@@ -273,7 +273,7 @@ namespace XWC3CourtDialogs
 			SNew(SPanelC3).bDash(true).Padding(FMargin(40.f, 86.f, 40.f, 30.f))
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)   // 标题两侧卷草带红点（样张 01，巡检 F4）
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)   // 标题两侧卷草带红点（样张 01）
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)[SNew(SFlourish)]
@@ -292,7 +292,7 @@ namespace XWC3CourtDialogs
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f, 0.f, 0.f)
 				[SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Enter"))).OnClicked(FSimpleDelegate::CreateLambda(Enter))]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 22.f, 0.f, 0.f)   // 拉开：红缎带的折尾往下伸约 10，原来 6 的间隔让两钮挤成一团（巡检 F4）
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 22.f, 0.f, 0.f)   // 拉开：红缎带的折尾往下伸约 10，间隔太小两钮会挤成一团
 				[SNew(SButtonC3).Kind(EButton::FoldDark).Text(XWText::Get(TEXT("UI.Court.MapFirst"))).OnClicked(FSimpleDelegate::CreateLambda(Later))]
 			]
 		];
@@ -424,7 +424,7 @@ namespace XWC3CourtDialogs
 		const FOracleCard* Card = XWOracles::GetCurrentCard(*W);
 		const bool bDone = Card && Card->Status == EOracleCardStatus::Done;
 
-		// 读数格（样张 09 .chip）：名字是正文色，数字金色粗体（巡检 F5：原来整句白色正体）
+		// 读数格（样张 09 .chip）：名字是正文色，数字金色粗体
 		auto Read = [](const FString& Icon, const FText& Name, const FText& Value, const FText& Tail, const FLinearColor& ValueC)
 		{
 			FSlateFontInfo VF = Sans(ESize::Heading3, true);
@@ -449,7 +449,7 @@ namespace XWC3CourtDialogs
 			SNew(SBannerHost)
 			[
 				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.35f))]   // 左键哪里都关；压一层薄暗（样张 09 rgba(8,5,10,.35)），横幅下的亮地块、城名牌不再抢字
+				+ SOverlay::Slot()[SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.35f))]   // 左键哪里都关；压一层薄暗（样张 09 rgba(8,5,10,.35)），横幅下的亮地块、城名牌不抢字
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 0.f, 0.f, 120.f))
 				[
 					SNew(SVerticalBox)
@@ -457,11 +457,11 @@ namespace XWC3CourtDialogs
 					[
 						SNew(SBox).WidthOverride(736.f).HeightOverride(124.f)
 						[
-							SNew(SBorder).BorderImage(Image(TEXT("ribbon/banner"))).Padding(FMargin(0.f, 0.f, 0.f, 18.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)   // 字落在正面中线（巡检第二轮：字顶越过上细线）
+							SNew(SBorder).BorderImage(Image(TEXT("ribbon/banner"))).Padding(FMargin(0.f, 0.f, 0.f, 18.f)).HAlign(HAlign_Center).VAlign(VAlign_Center)   // 字落在正面中线（不垫底边字顶会越过上细线）
 							[Label(XWTheme::Fmt(TEXT("UI.Court.YearN"), TEXT("N"), XWText::Int(Year)), BigF, Cream)]
 						]
 					]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)   // 副标题：正文色、垫半透明暗底（巡检 F5：灰字压在亮地块上看不清）
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)   // 副标题：正文色、垫半透明暗底（压在亮地块上的灰字看不清）
 					[
 						SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.7f)).Padding(FMargin(22.f, 4.f))
 						[Label(XWText::Get(TEXT("UI.Court.CourtOver")), SubF, XWTheme::Text)]

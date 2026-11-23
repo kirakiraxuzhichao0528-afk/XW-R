@@ -79,7 +79,7 @@ namespace XWC3DocsImpl
 		const FXWWorld* W = XWC3Court::World();
 		const FDocCase* C = CurrentCase();
 		if (!W || !C) { return false; }
-		if (A == FName(TEXT("Act.Amend"))) { return !Year() && XWC3Edict::CanAmend(C->Thread, &Why); }   // 修改后批准 = 谕令单简版（C3 第 6 步）
+		if (A == FName(TEXT("Act.Amend"))) { return !Year() && XWC3Edict::CanAmend(C->Thread, &Why); }   // 修改后批准 = 谕令单简版
 		if (A == FName(TEXT("Act.Inspect")) && W->Court.EdictsUsed >= XWParams::Get<FEdictParams>().CourtUses) { Why = XWText::Get(TEXT("UI.Docs.EdictsOut")); return false; }
 		TArray<FPersonHandle> Cands;
 		XWCases::GetDelegates(*W, *C, Cands);
@@ -121,7 +121,7 @@ namespace XWC3DocsImpl
 		}
 		const FCommandResult R = XWC3Court::Issue(Cmd);
 		UE_LOG(LogXW, Log, TEXT("[XW.UI] stamp %s on %d: %s"), *Picked().ToString(), C->Thread, *R.Code);
-		if (R.Code == TEXT("Bargain") && Cmd.Actor.IsSet())   // 承办人开了条件（第 110 问甲）：当场弹谕令单简版第四步答（只答记着的条件，不重判）
+		if (R.Code == TEXT("Bargain") && Cmd.Actor.IsSet())   // 承办人开了条件：当场弹谕令单简版第四步答（只答记着的条件，不重判）
 		{
 			XWC3Edict::OpenBargainAnswer(Cmd.Id, Cmd, C->Thread);
 			Picked() = NAME_None; Chosen() = FPersonHandle(); LastWhy().Reset();
@@ -186,7 +186,7 @@ namespace XWC3DocsImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(ActName(Act), NF, bEnabled ? Cream : Off)]
-						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::ExtraSmall), Bad, true, 270.f)]   // 用不了时原因顶替副标题（R2-G8：原来挤在右边把副标题切断）
+						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::ExtraSmall), Bad, true, 270.f)]   // 用不了时原因顶替副标题（挤在右边会把副标题切断）
 					]
 				]
 			];
@@ -230,7 +230,38 @@ namespace XWC3DocsImpl
 		return SNew(SBox).Padding(FMargin(X, Y, 0.f, 0.f)).HAlign(HAlign_Left).VAlign(VAlign_Top)[W];
 	}
 
-	/** 正中那份奏章（第 3 步奏章纸加盖印处） */
+	/** 奏章纸上的盖印处：拿着印时圈里画那枚印（悬着），左键盖下 */
+	TSharedRef<SWidget> StampSpot()
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		return SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
+			.OnClicked_Lambda([]() { if (!NeedsPerson(Picked())) { Stamp(); } return FReply::Handled(); })
+			[
+				SNew(SBox).WidthOverride(150.f).HeightOverride(150.f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot()[SNew(SDashCircle)]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+					[SNew(STextBlock).Text(XWText::Get(TEXT("UI.Docs.Spot"))).Font(Kai(ESize::B)).ColorAndOpacity(FSlateColor(Dim)).Visibility_Lambda([]() { return Picked().IsNone() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })]
+					+ SOverlay::Slot().Padding(FMargin(-10.f))
+					[
+						SNew(SBox).RenderTransform(FSlateRenderTransform(FQuat2D(FMath::DegreesToRadians(-14.f)))).RenderTransformPivot(FVector2D(0.5, 0.5)).RenderOpacity(0.85f)
+						.Visibility_Lambda([]() { return Picked().IsNone() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
+						[
+							SNew(SImage).Image_Lambda([]()
+							{
+								for (const FSeal& S : Main) { if (Picked() == FName(S.Act)) { return Image(FString(TEXT("docs/")) + S.Icon); } }
+								for (const FSeal& S : Other) { if (Picked() == FName(S.Act)) { return Image(FString(TEXT("docs/")) + S.Icon); } }
+								return Image(TEXT("docs/s-ok"));
+							})
+						]
+					]
+				]
+			];
+	}
+
+	/** 正中那份奏章（奏章纸加盖印处） */
 	TSharedRef<SWidget> Paper(const FDocCase& C)
 	{
 		using namespace XWTheme;
@@ -297,31 +328,7 @@ namespace XWC3DocsImpl
 				]
 			];
 		}
-		// 盖印处：拿着印时圈里画那枚印（悬着），左键盖下
-		TSharedRef<SWidget> Spot = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
-			.OnClicked_Lambda([]() { if (!NeedsPerson(Picked())) { Stamp(); } return FReply::Handled(); })
-			[
-				SNew(SBox).WidthOverride(150.f).HeightOverride(150.f)
-				[
-					SNew(SOverlay)
-					+ SOverlay::Slot()[SNew(SDashCircle)]
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-					[SNew(STextBlock).Text(XWText::Get(TEXT("UI.Docs.Spot"))).Font(Kai(ESize::B)).ColorAndOpacity(FSlateColor(Dim)).Visibility_Lambda([]() { return Picked().IsNone() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })]
-					+ SOverlay::Slot().Padding(FMargin(-10.f))
-					[
-						SNew(SBox).RenderTransform(FSlateRenderTransform(FQuat2D(FMath::DegreesToRadians(-14.f)))).RenderTransformPivot(FVector2D(0.5, 0.5)).RenderOpacity(0.85f)
-						.Visibility_Lambda([]() { return Picked().IsNone() ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
-						[
-							SNew(SImage).Image_Lambda([]()
-							{
-								for (const FSeal& S : Main) { if (Picked() == FName(S.Act)) { return Image(FString(TEXT("docs/")) + S.Icon); } }
-								for (const FSeal& S : Other) { if (Picked() == FName(S.Act)) { return Image(FString(TEXT("docs/")) + S.Icon); } }
-								return Image(TEXT("docs/s-ok"));
-							})
-						]
-					]
-				]
-			];
+		TSharedRef<SWidget> Spot = StampSpot();
 		return SNew(SBox).WidthOverride(644.f).HeightOverride(784.f)
 			[
 				SNew(SOverlay)
@@ -371,7 +378,7 @@ namespace XWC3DocsImpl
 		Row(TEXT("UI.Docs.HowExec"), P.Exec, XWTheme::Text);
 		Row(TEXT("UI.Docs.HowPeople"), P.People, XWTheme::Text);
 		Row(TEXT("UI.Docs.HowLocal"), P.Local, XWTheme::Text);
-		if (P.bOracle) { Row(TEXT("UI.Docs.HowOracle"), XWText::Get(TEXT("UI.Docs.HowOracleDone")).ToString(), GodLight); }   // 4-4 甲
+		if (P.bOracle) { Row(TEXT("UI.Docs.HowOracle"), XWText::Get(TEXT("UI.Docs.HowOracleDone")).ToString(), GodLight); }
 		return TipFrame(V, 420.f);
 	}
 
@@ -425,7 +432,7 @@ namespace XWC3DocsImpl
 				]
 			];
 		}
-		// 选中的人一句会怎样（委派：逐本预演，4-2 甲）
+		// 选中的人一句会怎样（委派：逐本预演）
 		V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)
 		[
 			SNew(STextBlock).AutoWrapText(true).Font(Sans(ESize::M)).ColorAndOpacity(FSlateColor(Cream)).Text_Lambda([]()
@@ -546,8 +553,8 @@ namespace XWC3DocsImpl
 				Page->AddSlot()[Abs(24.f, 24.f, SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.Docs.Back")))
 					.OnClicked(FSimpleDelegate::CreateLambda([]() { Year() = false; if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); } })))];
 				Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 30.f, 0.f, 0.f))[Label(XWText::Get(TEXT("UI.Docs.YearHead")), HF, Gold)];
-				if (!C) { Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[XWC3CourtHub::MakeEmptyState(XWText::Get(TEXT("UI.Docs.YearNone")), XWText::Get(TEXT("UI.Court.NothingFlavor")))]; }   // 空状态与临世里的「无事」同一套（巡检 F5）
-				// 键位条（样张 07：左键印 / 悬停印 / 左键那一叠 / Esc；巡检 F5：年里这一页原来没有）
+				if (!C) { Page->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[XWC3CourtHub::MakeEmptyState(XWText::Get(TEXT("UI.Docs.YearNone")), XWText::Get(TEXT("UI.Court.NothingFlavor")))]; }   // 空状态与临世里的「无事」同一套
+				// 键位条（样张 07：左键印 / 悬停印 / 左键那一叠 / Esc）
 				TArray<FKeyHint> K;
 				if (C) { K = { { XWText::Get(TEXT("UI.Docs.KeySeal")), XWText::Get(TEXT("UI.Docs.KeySealDo")) }, { XWText::Get(TEXT("UI.Docs.KeyHover")), XWText::Get(TEXT("UI.Docs.KeyHoverDo")) }, { XWText::Get(TEXT("UI.Docs.KeyPile")), XWText::Get(TEXT("UI.Docs.KeyPileDo")) } }; }
 				K.Add({ FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Docs.Back")) });

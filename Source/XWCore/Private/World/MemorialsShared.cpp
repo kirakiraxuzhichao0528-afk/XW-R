@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 呈报：递一本奏章（人、瞒意、层层上递），各批事由共用（代码规范 B1 从 Memorials.cpp 拆出）
+// 呈报：递一本奏章（人、瞒意、层层上递），各批事由共用
 
 #include "World/MemorialsShared.h"
 #include "World/Memorials.h"
@@ -69,7 +69,7 @@ namespace Shared
 	FPersonHandle Minister(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (const FPersonHandle Chamberlain = XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")); Chamberlain.IsSet() && Chamberlain != King) { return Chamberlain; }   // 2.0 落地 B7：宫务大臣府办事的人
+		if (const FPersonHandle Chamberlain = XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")); Chamberlain.IsSet() && Chamberlain != King) { return Chamberlain; }   // 宫务大臣府办事的人
 		if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
 		{
 			for (FPersonHandle H : C->People)
@@ -92,7 +92,7 @@ namespace Shared
 	static FPersonHandle NextUp(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H)
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (XWOffices::GetOffice(World, H)) { return King; }   // 官直接递给王（2.0 落地 B7：没有主从三级了）
+		if (XWOffices::GetOffice(World, H)) { return King; }   // 官直接递给王（没有主从三级）
 		const FCityHandle City = World.GetCities().GetCityOf(H);
 		const FPersonHandle Gov = GovernorOf(World, City);
 		if (Gov.IsSet() && Gov != H && Alive(World, Gov)) { return Gov; }
@@ -122,7 +122,7 @@ namespace Shared
 		return World.Memorials.List.FindByPredicate([Id](const FMemorial& M) { return M.Id == Id; });
 	}
 
-	/** 外交来书谁递：首辅；没有首辅（律令前）就直接到主角这里（2026-10-26 用户定），主角是王也照收 */
+	/** 外交来书谁递：首辅；没有首辅（律令前）就直接到主角这里，主角是王也照收 */
 	void ForeignCourier(const FXWWorld& World, FCivilizationHandle Civ, FDraft& D)
 	{
 		D.Author = Minister(World, Civ);
@@ -131,18 +131,9 @@ namespace Shared
 		D.bDirect = true;
 	}
 
-	/** 递一本：写文书、上奏的人自己瞒不瞒、层层上递（压下 / 改写 / 照递）、密折直达 */
-	int32 Submit(FXWWorld& World, const FDraft& D)
+	/** 奏章的文书：说出口的话与心声；瞒就把说出口的值往好里改，贪的那份藏着 */
+	static FDocument BuildMemorialDocument(const FXWWorld& World, const FDraft& D, const FMemorialCauseDef* Cause, FCivilizationHandle Civ, FPersonHandle King, const FMemorialParams& P)
 	{
-		const FMemorialCauseDef* Cause = FindCause(D.Cause);
-		const FPerson* Author = Alive(World, D.Author);
-		const FCivilizationHandle Civ = Author ? Author->Civilization : FCivilizationHandle();   // 递给上奏的人自己那一国的王（L8c5）
-		if (Cause && Civ.IsSet() && !Cause->bAI && !World.IsPlayerControlled(Civ)) { return INDEX_NONE; }   // 别国只递要王拍板的（用户定 4 乙）
-		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (!Cause || !Civ.IsSet() || !King.IsSet() || !Author || Author->Civilization != Civ || (D.Author == King && !D.bDirect)) { return INDEX_NONE; }
-		const FMemorialParams& P = Params();
-
-		// 文书：说出口的话与心声；瞒就把说出口的值往好里改
 		FDocument Doc;
 		Doc.Kind = TEXT("Memorial");
 		Doc.Speaker = FNetNode::Of(D.Author);
@@ -182,27 +173,13 @@ namespace Shared
 		Doc.Inner.Key = XWDocs::PickTemplateKey(Doc, *(Base + TEXT(".Inner")));
 		Doc.Inner.Args = D.Args;
 		Doc.bPinned = true;
+		return Doc;
+	}
 
-		FMemorial M;
-		M.Id = World.Memorials.NextId++;
-		M.Cause = D.Cause;
-		M.Form = Cause->Form;
-		M.Civ = Civ;
-		M.Author = D.Author;
-		M.Subject = D.Subject;
-		M.bUrgent = Cause->bUrgent;
-		M.Turn = World.GetCurrentTurn();
-		M.Deadline = Cause->Turns > 0 ? M.Turn + Cause->Turns : 0;
-		M.Proposal = D.Proposal;
-		M.OnReject = D.OnReject;
-		M.Scheme = D.Scheme;
-		M.Bundle = D.Bundle;
-		M.Original = XWDocs::Write(World, MoveTemp(Doc));
-		M.Document = M.Original;
-		M.Holder = King;
-
-		// 密折：耳目直达；耳目越多越不密（每多一位，他上级知道的几率 +10%，知道了怨恨他）
-		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author)) || XWOffices::ServesIn(World, D.Author, TEXT("Inst.Audit"));   // 审计院的官不用另外特许（原监察，2.0 落地 B7）
+	/** 密折直达（耳目多了会漏给他上级），或层层上递（牵连自己的压下或改写） */
+	static void RouteMemorial(FXWWorld& World, const FDraft& D, FMemorial& M, FCivilizationHandle Civ, FPersonHandle King, const FMemorialParams& P)
+	{
+		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author)) || XWOffices::ServesIn(World, D.Author, TEXT("Inst.Audit"));   // 审计院的官不用另外特许
 		if (M.bSecret)
 		{
 			int32 Eyes = 0;
@@ -220,7 +197,7 @@ namespace Shared
 			{
 				if (Involves(World, M, H))
 				{
-					if (XWAuthority::GetWill(World, H, Civ) < 0.0f)   // 他心里的王（王的威望卡那一份公式，第 147 问）
+					if (XWAuthority::GetWill(World, H, Civ) < 0.0f)   // 他心里的王（王的威望卡那一份公式）
 					{
 						M.Status = EMemorialStatus::Suppressed;
 						M.Holder = H;
@@ -243,9 +220,46 @@ namespace Shared
 				H = NextUp(World, Civ, H);
 			}
 		}
+	}
+
+	/** 递一本：写文书、上奏的人自己瞒不瞒、层层上递（压下 / 改写 / 照递）、密折直达 */
+	int32 Submit(FXWWorld& World, const FDraft& D)
+	{
+		const FMemorialCauseDef* Cause = FindCause(D.Cause);
+		if (!ensureMsgf(Cause, TEXT("[XW.Memorials] unknown memorial cause %s"), *D.Cause.ToString())) { return INDEX_NONE; }
+		const FPerson* Author = Alive(World, D.Author);
+		const FCivilizationHandle Civ = Author ? Author->Civilization : FCivilizationHandle();   // 递给上奏的人自己那一国的王
+		if (Cause && Civ.IsSet() && !Cause->bAI && !World.IsPlayerControlled(Civ)) { return INDEX_NONE; }   // 别国只递要王拍板的
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		if (!Cause || !Civ.IsSet() || !King.IsSet() || !Author || Author->Civilization != Civ || (D.Author == King && !D.bDirect)) { return INDEX_NONE; }
+		const FMemorialParams& P = Params();
+
+		// 文书：说出口的话与心声；瞒就把说出口的值往好里改
+		FDocument Doc = BuildMemorialDocument(World, D, Cause, Civ, King, P);
+
+		FMemorial M;
+		M.Id = World.Memorials.NextId++;
+		M.Cause = D.Cause;
+		M.Form = Cause->Form;
+		M.Civ = Civ;
+		M.Author = D.Author;
+		M.Subject = D.Subject;
+		M.bUrgent = Cause->bUrgent;
+		M.Turn = World.GetCurrentTurn();
+		M.Deadline = Cause->Turns > 0 ? M.Turn + Cause->Turns : 0;
+		M.Proposal = D.Proposal;
+		M.OnReject = D.OnReject;
+		M.Scheme = D.Scheme;
+		M.Bundle = D.Bundle;
+		M.Original = XWDocs::Write(World, MoveTemp(Doc));
+		M.Document = M.Original;
+		M.Holder = King;
+
+		// 密折：耳目直达；耳目越多越不密（每多一位，他上级知道的几率 +10%，知道了怨恨他）
+		RouteMemorial(World, D, M, Civ, King, P);
 		const int32 Id = M.Id;
 		const bool bArrived = M.Status == EMemorialStatus::Pending;
-		if (bArrived) { if (D.Case != INDEX_NONE) { XWCases::Append(World, M, D.Case); } else { XWCases::File(World, M, D.Ref); } }   // 递到王手里的归卷（2.0 落地 C1-2；压下的不进；令拟案的直接进那一卷）
+		if (bArrived) { if (D.Case != INDEX_NONE) { XWCases::Append(World, M, D.Case); } else { XWCases::File(World, M, D.Ref); } }   // 递到王手里的归卷（压下的不进；令拟案的直接进那一卷）
 		World.Memorials.List.Add(MoveTemp(M));
 		if (bArrived)
 		{
@@ -266,11 +280,11 @@ namespace Shared
 	{
 		const int32 Turn = World.GetCurrentTurn();
 		const FPerson* A = World.GetEntities().FindPerson(Author);
-		const FCivilizationHandle Civ = A ? A->Civilization : FCivilizationHandle();   // 换了国的不算（L8c5）
+		const FCivilizationHandle Civ = A ? A->Civilization : FCivilizationHandle();   // 换了国的不算
 		return World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Turn == Turn && M.Cause == Cause && M.Author == Author && M.Subject == Subject && M.Civ == Civ; });
 	}
 
-	/** 这个事由同一个人在他现在那一国还有一本没批完（换了国的不算，L8c5：别国也收奏章） */
+	/** 这个事由同一个人在他现在那一国还有一本没批完（换了国的不算：别国也收奏章） */
 	bool HasOpen(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject)
 	{
 		const FPerson* A = World.GetEntities().FindPerson(Author);
@@ -285,7 +299,7 @@ namespace Shared
 		Submit(World, D);
 	}
 
-	/** 同上，返回奏章 Id（没递返回 INDEX_NONE；内容审核第 2 批：递了才记的计数用它） */
+	/** 同上，返回奏章 Id（没递返回 INDEX_NONE；递了才记的计数用它） */
 	int32 TrySubmitId(FXWWorld& World, FDraft&& D)
 	{
 		if (!D.Author.IsSet() || SubmittedThisTurn(World, D.Cause, D.Author, D.Subject)) { return INDEX_NONE; }

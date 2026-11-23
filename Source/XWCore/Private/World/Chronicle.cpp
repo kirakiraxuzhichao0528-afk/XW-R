@@ -73,7 +73,7 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetChronicleKindName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetChronicleKindName */
 const TCHAR* GetChronicleKindId(EChronicleKind Value)
 {
 	switch (Value)
@@ -183,9 +183,9 @@ namespace
 		static const TArray<FString> Required = { TEXT("Kind"), TEXT("Group"), TEXT("Importance"), TEXT("Audience"), TEXT("Notice"), TEXT("Digest"), TEXT("Threshold") };
 		static const TArray<FString> Groups = { TEXT("Civ"), TEXT("Person"), TEXT("World"), TEXT("God") };
 		TArray<FKindInfo> Out;
-		Out.SetNum((int32)EChronicleKind::Num);
+		Out.SetNum(static_cast<int32>(EChronicleKind::Num));
 		TArray<bool> Seen;
-		Seen.Init(false, (int32)EChronicleKind::Num);
+		Seen.Init(false, static_cast<int32>(EChronicleKind::Num));
 		FXWCsvTable T;
 		XWData::LoadCsv(KindFile, Required, T, OutErrors);
 		const int32 KindCol = T.FindColumn(TEXT("Kind"));
@@ -203,7 +203,7 @@ namespace
 				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown kind: ") + T.Get(Row, KindCol));
 				continue;
 			}
-			if (Seen[(int32)Kind]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" duplicate: ") + GetChronicleKindName(Kind)); continue; }
+			if (Seen[static_cast<int32>(Kind)]) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" duplicate: ") + GetChronicleKindName(Kind)); continue; }
 			FKindInfo Info;
 			Info.Group = T.Get(Row, GroupCol).TrimStartAndEnd();
 			if (!Groups.Contains(Info.Group)) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" must be Civ / Person / World / God: ") + Info.Group); continue; }
@@ -219,14 +219,14 @@ namespace
 				ESequenceRank Rank;
 				if (Kind != EChronicleKind::Promoted) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" this kind takes no threshold (only Promoted does: a rank Id)")); continue; }
 				if (!XWData::FindEnumByName(Threshold, &GetSequenceRankId, Rank)) { OutErrors.Add(T.Where(Row, TEXT("Threshold")) + TEXT(" is not a rank Id: ") + Threshold); continue; }
-				Info.Threshold = (int32)Rank;
+				Info.Threshold = static_cast<int32>(Rank);
 			}
-			Out[(int32)Kind] = Info;
-			Seen[(int32)Kind] = true;
+			Out[static_cast<int32>(Kind)] = Info;
+			Seen[static_cast<int32>(Kind)] = true;
 		}
-		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(EChronicleKind::Num); ++K)
 		{
-			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("%s missing kind \"%s\""), KindFile, GetChronicleKindName((EChronicleKind)K))); }
+			if (!Seen[K]) { OutErrors.Add(FString::Printf(TEXT("%s missing kind \"%s\""), KindFile, GetChronicleKindName(static_cast<EChronicleKind>(K)))); }
 		}
 		KindTable() = MoveTemp(Out);
 		KindsLoaded() = true;
@@ -237,7 +237,7 @@ namespace
 
 namespace
 {
-	// ---- 句子（日语版 T-6b 起在文字表 Chronicle.csv：ChronicleText.<种类 Id>，按 Count 分句的 ChronicleText.<种类 Id>.<Count>，负数写 Neg1） ----
+	// ---- 句子（在文字表 Chronicle.csv：ChronicleText.<种类 Id>，按 Count 分句的 ChronicleText.<种类 Id>.<Count>，负数写 Neg1） ----
 
 	FString TextKey(EChronicleKind Kind) { return FString(TEXT("ChronicleText.")) + GetChronicleKindId(Kind); }
 
@@ -249,9 +249,9 @@ namespace
 	/** 读表检查：每一类都要有一句（不带次数的那句） */
 	void CheckText(TArray<FString>& OutErrors)
 	{
-		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(EChronicleKind::Num); ++K)
 		{
-			if (!XWText::Has(*TextKey((EChronicleKind)K))) { OutErrors.Add(FString::Printf(TEXT("Chronicle.csv missing %s"), *TextKey((EChronicleKind)K))); }
+			if (!XWText::Has(*TextKey(static_cast<EChronicleKind>(K)))) { OutErrors.Add(FString::Printf(TEXT("Chronicle.csv missing %s"), *TextKey(static_cast<EChronicleKind>(K)))); }
 		}
 	}
 
@@ -274,14 +274,14 @@ FString Describe(const FChronicleEntry& Entry)
 	// 按 Count 分句的先找带次数的那句，没有用不带次数的；当前语言缺的回退中文
 	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
 	const FString Base = TextKey(Entry.Kind);
-	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的（第 188 问甲）：「某某奉命」那一句
+	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的：「某某奉命」那一句
 	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
-	// 记录里的 Id 是英文（日语版 T-1d），显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
+	// 记录里的 Id 是英文，显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
 	auto DescribeId = [](FName Id) { return XWChronicle::DescribeId(Id); };
-	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
-	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
+	auto RankName = [](int32 V) { return (V >= 0 && V < static_cast<int32>(ESequenceRank::Num)) ? FString(GetSequenceRankName(static_cast<ESequenceRank>(V))) : FString(); };
+	auto EraName = [](int32 V) { return (V >= 0 && V < static_cast<int32>(EEra::Num)) ? FString(GetEraName(static_cast<EEra>(V))) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
 	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
 	Text.ReplaceInline(TEXT("{Civ}"), *Entry.CivName);
 	Text.ReplaceInline(TEXT("{Subject}"), *Entry.SubjectName);
@@ -301,14 +301,14 @@ void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out
 	const FString Plain = TextKey(Entry.Kind) + TEXT(".Plain");
 	const FString ByCount = CountKey(Entry.Kind, Entry.Count);
 	const FString Base = TextKey(Entry.Kind);
-	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的（第 188 问甲）
+	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的
 	// 经手的那一句先；按个数的专句（.0 一件也没有之类）本来就不带数，再用它；再找去数的句子；再用原句
 	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : bPlain && XWText::Has(*Plain) ? XWText::Str(*Plain) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
 	// 除了三个能做链接的占位符，其余照 Describe 先填好
-	auto RankName = [](int32 V) { return (V >= 0 && V < (int32)ESequenceRank::Num) ? FString(GetSequenceRankName((ESequenceRank)V)) : FString(); };
-	auto EraName = [](int32 V) { return (V >= 0 && V < (int32)EEra::Num) ? FString(GetEraName((EEra)V)) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
+	auto RankName = [](int32 V) { return (V >= 0 && V < static_cast<int32>(ESequenceRank::Num)) ? FString(GetSequenceRankName(static_cast<ESequenceRank>(V))) : FString(); };
+	auto EraName = [](int32 V) { return (V >= 0 && V < static_cast<int32>(EEra::Num)) ? FString(GetEraName(static_cast<EEra>(V))) : XWText::Fmt(TEXT("Chronicle.EraN"), TEXT("Index"), XWText::Int(V + 1)); };
 	Text.ReplaceInline(TEXT("{Turn}"), *FString::FromInt(Entry.Turn));
 	Text.ReplaceInline(TEXT("{Count}"), *FString::FromInt(Entry.Count));
 	Text.ReplaceInline(TEXT("{Id}"), *DescribeId(Entry.Id));
@@ -329,7 +329,7 @@ void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out
 		if (Best == INDEX_NONE) { Out.Add({ Text.Mid(From), EPartSlot::None }); break; }
 		if (Best > From) { Out.Add({ Text.Mid(From, Best - From), EPartSlot::None }); }
 		const FString& Name = Which == 0 ? Entry.CivName : Which == 1 ? Entry.SubjectName : Entry.OtherName;
-		if (!Name.IsEmpty()) { Out.Add({ Name, (EPartSlot)(Which + 1) }); }
+		if (!Name.IsEmpty()) { Out.Add({ Name, static_cast<EPartSlot>(Which + 1) }); }
 		From = Best + FCString::Strlen(Names[Which]);
 	}
 }
@@ -350,7 +350,7 @@ const FKindInfo& GetKindInfo(EChronicleKind Kind)
 		XWData::LogErrors(TEXT("ChronicleKinds"), Errors);
 	}
 	static const FKindInfo Default;
-	return KindTable().IsValidIndex((int32)Kind) ? KindTable()[(int32)Kind] : Default;
+	return KindTable().IsValidIndex(static_cast<int32>(Kind)) ? KindTable()[static_cast<int32>(Kind)] : Default;
 }
 
 int32 GetImportance(const FChronicleEntry& Entry)
@@ -396,8 +396,8 @@ void GetUrgentFor(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TA
 		case EChronicleKind::UltimateCast: return E.Civ != Civ ? FName(TEXT("UltimateOnUs")) : NAME_None;
 		case EChronicleKind::OracleBacklash: return E.Count > 0 ? FName(TEXT("Backlash")) : NAME_None;
 		case EChronicleKind::Unsealed: return FName(TEXT("Unsealed"));
-		case EChronicleKind::Promoted: return E.Count == (int32)ESequenceRank::QuasiGod ? FName(TEXT("QuasiGod")) : NAME_None;
-		case EChronicleKind::NotableDied: return E.Count >= (int32)ESequenceRank::Angel ? FName(TEXT("QuasiGod")) : NAME_None;
+		case EChronicleKind::Promoted: return E.Count == static_cast<int32>(ESequenceRank::QuasiGod) ? FName(TEXT("QuasiGod")) : NAME_None;
+		case EChronicleKind::NotableDied: return E.Count >= static_cast<int32>(ESequenceRank::Angel) ? FName(TEXT("QuasiGod")) : NAME_None;
 		default: return NAME_None;
 		}
 	};
@@ -427,15 +427,15 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	for (FCityHandle C : Cities)
 	{
 		const FCity* City = World.GetCities().Find(C);
-		if (City && XWNetwork::HasLabel(World, FNetNode::Of(Handle), TEXT("Governs"), FNetNode::Of(C))) { bGovernor = true; }   // 职守「城主」（5a）：直接读关系网络，编年史不调王与城主
+		if (City && XWNetwork::HasLabel(World, FNetNode::Of(Handle), TEXT("Governs"), FNetNode::Of(C))) { bGovernor = true; }   // 职守「城主」：直接读关系网络，编年史不调王与城主
 	}
-	if (!bKing && !bGovernor && P->Rank < ESequenceRank::Believer) { return; }   // 重要人物：王、城主、初阶及以上（用户 2026-10-06 定甲）
+	if (!bKing && !bGovernor && P->Rank < ESequenceRank::Believer) { return; }   // 重要人物：王、城主、初阶及以上
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::NotableDied;
 	Entry.Person = Handle;
 	Entry.Civ = P->Civilization;
 	Entry.SubjectName = PersonName(World, Handle);   // 重名加括号
-	Entry.Count = (int32)P->Rank;
+	Entry.Count = static_cast<int32>(P->Rank);
 	Entry.Id = bKing ? FName(TEXT("King")) : (bGovernor ? FName(TEXT("Governor")) : NAME_None);   // 显示名在文字表 Chronicle.Id.<Id>
 	Entry.Tile = P->IsOnMap() ? P->TileIndex : INDEX_NONE;
 	if (const FPerson* S = Slayer.IsSet() ? World.GetEntities().FindPerson(Slayer) : nullptr) { Entry.OtherName = PersonName(World, Slayer); }
@@ -450,10 +450,10 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 		if (const FCivilization* Civ = World.GetEntities().FindCivilization(Entry.Civ)) { Entry.CivName = Civ->Name; }
 	}
 
-	// --- ⚠️⚠️ **名字当场快照** ---
+	// --- **名字当场快照** ---
 	//
-	//   ⭐ 调用方可以只给句柄，⚠️ 由这里补名字 ——
-	//      ⭐⭐ 因为过了这一刻，那个实体就可能不存在了。
+	//   调用方可以只给句柄，由这里补名字 ——
+	//      因为过了这一刻，那个实体就可能不存在了。
 	if (Entry.SubjectName.IsEmpty())
 	{
 		if (Entry.God.IsSet())
@@ -505,7 +505,7 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）：大事转一份
 		E.Kind = EWorldEventKind::Chronicle;
-		E.ChronicleKind = (uint8)Entry.Kind;
+		E.ChronicleKind = static_cast<uint8>(Entry.Kind);
 		E.Civ = Entry.Civ;
 		E.OtherCiv = Entry.OtherCiv;
 		E.Person = Entry.Person;
@@ -515,7 +515,7 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 		E.OtherName = Entry.OtherName;
 		E.Amount = Entry.Amount;
 		E.Count = Entry.Count;
-		E.Id = Entry.Id;   // 神谕的模板、神迹……（剧情条件 `World.TriggerId`，L8a）
+		E.Id = Entry.Id;   // 神谕的模板、神迹……（剧情条件 `World.TriggerId`）
 		XWEvents::Note(World, MoveTemp(E));
 	}
 	World.GetChronicle().Record(MoveTemp(Entry));
@@ -532,7 +532,7 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Handle)
 
 namespace
 {
-	/** 人的大事（L8a）：两个人里有一个重要就记，主角取重要的那一个 */
+	/** 人的大事：两个人里有一个重要就记，主角取重要的那一个 */
 	void NotePair(FXWWorld& World, EChronicleKind Kind, FPersonHandle A, FPersonHandle B, int32 Count = 0)
 	{
 		const bool bA = IsNotable(World, A);
@@ -561,7 +561,7 @@ namespace
 		Note(World, MoveTemp(Entry));
 	}
 
-	/** 编年史自己听的几件人的大事（L8a）：写它们的系统不回头调编年史 */
+	/** 编年史自己听的几件人的大事：写它们的系统不回头调编年史 */
 	void OnChronicleEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		switch (Event.Kind)
@@ -618,7 +618,7 @@ namespace
 
 } // namespace XWChronicle
 
-// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+// ---- 人物面板的只读口（只读，不改规则） ----
 
 namespace XWChronicle
 {

@@ -116,7 +116,7 @@ namespace XWC3ExploreImpl
 				return XWTheme::Fmt(TEXT("UI.Explore.OursFighting"), TEXT("N"), I(Year), TEXT("Odds"), T(OddsKey(XWExploration::EstimateChance(W, S.Id, S.Team))));
 			}
 			const FCivilizationKnowledge* K = W.GetKnowledge(Civ);
-			return T(K && K->IsVisible(S.Tile) ? TEXT("UI.Explore.OthersFightingSeen") : TEXT("UI.Explore.SomeoneFighting"));   // 31-1 甲：不在视野只写「有人讨伐」
+			return T(K && K->IsVisible(S.Tile) ? TEXT("UI.Explore.OthersFightingSeen") : TEXT("UI.Explore.SomeoneFighting"));   // 不在视野只写「有人讨伐」
 		}
 		return T(Hp < 0.999f ? TEXT("UI.Explore.GuardHurtNobody") : TEXT("UI.Explore.GuardFresh"));
 	}
@@ -145,7 +145,7 @@ namespace XWC3ExploreImpl
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).MinDesiredWidth(110.f)[Label(Title, Kai(ESize::B, true), Gold)]]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(10.f, 0.f)[Label(Summary, Sans(ESize::M), bAlarm ? Bad : Dim, true)]   // 折行按块的实际宽（巡检 F5）
+					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(10.f, 0.f)[Label(Summary, Sans(ESize::M), bAlarm ? Bad : Dim, true)]   // 折行按块的实际宽
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Body]
 			];
@@ -184,7 +184,7 @@ namespace XWC3ExploreImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([]() { Close(); return FReply::Handled(); })[Fill(Dark)]]
-				+ SOverlay::Slot()[SAssignNew(Body, SBox)]   // 只读面板框统一用 ReadPane：缎带在框内左上、氛围句同一行、关闭收进页头行、键位在框外左下（巡检 F5）
+				+ SOverlay::Slot()[SAssignNew(Body, SBox)]   // 只读面板框统一用 ReadPane：缎带在框内左上、氛围句同一行、关闭收进页头行、键位在框外左下
 			];
 		}
 		static void Close()
@@ -196,10 +196,12 @@ namespace XWC3ExploreImpl
 		void Rebuild();
 	private:
 		TSharedPtr<SBox> Body;
-		bool bGroupOpen[3] = { false, false, false };   // 左栏三组（神迹 · 落叶之地 · 树根与残骸）展开与否；选中项所在的组总展开（巡检 F5：默认只展开当前组）
+		bool bGroupOpen[3] = { false, false, false };   // 左栏三组（神迹 · 落叶之地 · 树根与残骸）展开与否；选中项所在的组总展开（默认只展开当前组）
 		bool bGuardOpen = false;                        // 守卫一行展开与否（样张：收着，展开看剪影、名字、菱形）
 		TSharedRef<SWidget> Row(const FText& Name, const FText& InTag, const FText& Summary, const FText& State, bool bDim, bool bOn, ESel S, int32 Id, bool bMenu, const FString& Icon);
 		TSharedRef<SWidget> SiteDetail(const FXWWorld& W, const FExploreSite& S);
+		TSharedRef<SVerticalBox> WondersGroupBody(const FXWWorld& W, const TArray<const FExploreSite*>& Wonders, FCivilizationHandle Civ);
+		TSharedRef<SVerticalBox> LeavesGroupBody(const FXWWorld& W, const TArray<const FLeafSite*>& Leaves);
 		TSharedRef<SWidget> LeafDetail(const FXWWorld& W, const FLeafSite& L);
 		TSharedRef<SWidget> RootDetail(const FXWWorld& W, const FExploreSite* S);
 	};
@@ -219,7 +221,7 @@ namespace XWC3ExploreImpl
 				SNew(SBox).MinDesiredHeight(46.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[IconDisc(Icon, 36.f)]   // 条目圆图标（巡检 F5，样张 31）
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[IconDisc(Icon, 36.f)]   // 条目圆图标（样张 31）
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 					[
 						SNew(SVerticalBox)
@@ -233,28 +235,16 @@ namespace XWC3ExploreImpl
 			];
 	}
 
-	TSharedRef<SWidget> SExplore::SiteDetail(const FXWWorld& W, const FExploreSite& S)
+	/** X4 战况：本国在打，或在本国视野里有人在打时出一块（队伍、胜算、守卫伤势、第几年） */
+	static void AddFightBlock(const FXWWorld& W, const FExploreSite& S, FCivilizationHandle Civ, TSharedRef<SVerticalBox> V)
 	{
-		const FCivilizationHandle Civ = XWC3Court::YogCiv();
-		const FLandmarkDef* D = LandmarkOf(S);
-		const FString ClassId = D ? GetLandmarkClassId(D->Class) : FString();
-		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		const FText ClassName = D ? FText::FromString(GetLandmarkClassName(D->Class)) : FText::GetEmpty();
-		V->AddSlot().AutoHeight()
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(D ? D->DisplayName : XWExploration::Describe(W, S)), Kai(ESize::Heading3, true), Cream)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[SNew(STerm).Text(ClassName).Tip([ClassName, ClassId](int32) { FTipContent C; C.Title = ClassName; C.Rows.Add(Label(XWText::Get(*(TEXT("UI.Explore.ClassTip.") + ClassId)), Sans(ESize::M), XWTheme::Text, true, 280.f)); return C; })]
-		];
-		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(WhereLine(W, S.Tile), Sans(ESize::M), Dim)];
-		// X4 战况（本国在打，或在本国视野里有人在打）
 		const FCivilizationKnowledge* K = W.GetKnowledge(Civ);
 		const bool bSeen = IsOursFighting(W, S, Civ) || (K && K->IsVisible(S.Tile));
 		if (S.Errand != INDEX_NONE && bSeen)
 		{
 			const FErrand* E = XWErrands::Find(W, S.Errand);
 			const float Odds = XWExploration::EstimateChance(W, S.Id, S.Team);
-			const int32 Years = FMath::Max(1, FMath::CeilToInt((float)XWExploration::GetParams().FightTurnsMax / TurnsPerYear()));
+			const int32 Years = FMath::Max(1, FMath::CeilToInt(static_cast<float>(XWExploration::GetParams().FightTurnsMax) / TurnsPerYear()));
 			const int32 Year = S.FightSince != INDEX_NONE ? (W.GetCurrentTurn() - S.FightSince) / TurnsPerYear() + 1 : 1;
 			TSharedRef<SHorizontalBox> Team = SNew(SHorizontalBox);
 			for (FPersonHandle P : S.Team)
@@ -291,6 +281,24 @@ namespace XWC3ExploreImpl
 			}
 			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Block(T(TEXT("UI.Explore.BlockFight")), Sum, Fb, Year >= Years)];
 		}
+	}
+
+	TSharedRef<SWidget> SExplore::SiteDetail(const FXWWorld& W, const FExploreSite& S)
+	{
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		const FLandmarkDef* D = LandmarkOf(S);
+		const FString ClassId = D ? GetLandmarkClassId(D->Class) : FString();
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+		const FText ClassName = D ? FText::FromString(GetLandmarkClassName(D->Class)) : FText::GetEmpty();
+		V->AddSlot().AutoHeight()
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(D ? D->DisplayName : XWExploration::Describe(W, S)), Kai(ESize::Heading3, true), Cream)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[SNew(STerm).Text(ClassName).Tip([ClassName, ClassId](int32) { FTipContent C; C.Title = ClassName; C.Rows.Add(Label(XWText::Get(*(TEXT("UI.Explore.ClassTip.") + ClassId)), Sans(ESize::M), XWTheme::Text, true, 280.f)); return C; })]
+		];
+		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(WhereLine(W, S.Tile), Sans(ESize::M), Dim)];
+		// X4 战况（本国在打，或在本国视野里有人在打）
+		AddFightBlock(W, S, Civ, V);
 		// X5 守卫
 		{
 			FText GName;
@@ -313,7 +321,7 @@ namespace XWC3ExploreImpl
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Diamonds(Tier, 5, Red)] + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(Word, Sans(ESize::M, true), Bad)]]
 					+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("UI.Explore.Danger")), Kai(ESize::M), Dim, true)]
 				];
-			// 守卫一行可折叠，强弱一词作结论（凶猛、致命用红）；展开看剪影、名字、五档菱形（巡检 F5，样张 31）
+			// 守卫一行可折叠，强弱一词作结论（凶猛、致命用红）；展开看剪影、名字、五档菱形（样张 31）
 			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SConclusionFold).Title(T(TEXT("UI.Explore.BlockGuard"))).Icon(TEXT("deco/w-fight")).Conclusion(Word).bDanger(Tier >= 4)
@@ -330,7 +338,7 @@ namespace XWC3ExploreImpl
 			else { Sum = T(TEXT("UI.Explore.Unknown")); Rumor = XWText::Get(*(TEXT("UI.Explore.Rumor.") + ClassId)); }
 			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Block(T(TEXT("UI.Explore.BlockTreasure")), Sum, Rumor.IsEmpty() ? SNullWidget::NullWidget : Label(Rumor, Kai(ESize::M), Dim, true, 640.f))];
 		}
-		// X7 对周边（20-12 甲：每座一句的键还没写，先用按类的一句占位）
+		// X7 对周边（每座一句的键还没写，先用按类的一句占位）
 		{
 			const FString Key = D ? TEXT("NaturalWonders.") + D->Id.ToString() + TEXT(".Nearby") : FString();
 			const FText Near = !Key.IsEmpty() && XWText::Has(*Key) ? XWText::Get(*Key) : XWText::Get(*(TEXT("UI.Explore.Nearby.") + ClassId));
@@ -382,7 +390,7 @@ namespace XWC3ExploreImpl
 		FText Sum;
 		if (L.Explorer.IsSet())
 		{
-			const bool bLost = W.Exploration.Lost.Contains(L.Explorer);   // 20-10 甲：迷路写出来
+			const bool bLost = W.Exploration.Lost.Contains(L.Explorer);   // 迷路写出来
 			Sum = XWTheme::Fmt(bLost ? TEXT("UI.Explore.ExplorerLost") : TEXT("UI.Explore.ExplorerHere"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(W, L.Explorer)), TEXT("Word"), DiffWord);
 		}
 		else { Sum = XWTheme::Fmt(TEXT("UI.Explore.NotSentSummary"), TEXT("Word"), DiffWord); }
@@ -399,13 +407,13 @@ namespace XWC3ExploreImpl
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 		V->AddSlot().AutoHeight()[Label(T(TEXT("UI.Explore.Root.Name")), Kai(ESize::Heading3, true), Cream)];
 		V->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 8.f)[Label(T(TEXT("UI.Explore.Root.Where")), Sans(ESize::M), Dim, true)];
-		if (!bCaged)   // 20-9 甲：救出以后只留一句结果与守卫
+		if (!bCaged)   // 救出以后只留一句结果与守卫
 		{
 			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Block(T(TEXT("UI.Explore.Root.Choice")), T(TEXT("UI.Explore.Root.Freed")), SNullWidget::NullWidget)];
 		}
 		else
 		{
-			// 两张卡照样张：名 → 「得到 / 失去 / 保留」小标题 + 短条目 → 卡底「做法」；折行按卡的实际内宽（巡检 F5：原来按 300 折、右边空一截、折出单字）
+			// 两张卡照样张：名 → 「得到 / 失去 / 保留」小标题 + 短条目 → 卡底「做法」；折行按卡的实际内宽（按 300 折会右边空一截、折出单字）
 			// 文字表里一段写成「小标题：条目；条目」，分隔符也放在文字表里（UI.Explore.Root.HeadSep / ItemSep），代码不写中文
 			auto Col = [](const TCHAR* Prefix) -> TSharedRef<SWidget>
 			{
@@ -470,6 +478,39 @@ namespace XWC3ExploreImpl
 		return ContextMenu(Label(Head, Kai(ESize::B, true), Cream), Items);
 	}
 
+	/** 左栏「神迹」组的条目（选中那一条亮） */
+	TSharedRef<SVerticalBox> SExplore::WondersGroupBody(const FXWWorld& W, const TArray<const FExploreSite*>& Wonders, FCivilizationHandle Civ)
+	{
+		TSharedRef<SVerticalBox> G0 = SNew(SVerticalBox);
+		for (const FExploreSite* S : Wonders)
+		{
+			bool bDim = false;
+			const FText Sum = SiteSummary(W, *S, Civ, bDim);
+			const FLandmarkDef* D = LandmarkOf(*S);
+			const bool bFight = !S->bDone && S->Errand != INDEX_NONE;
+			const FText State = S->bDone ? T(TEXT("UI.Explore.Closed")) : bFight ? T(TEXT("UI.Explore.Fighting")) : FText::GetEmpty();
+			G0->AddSlot().AutoHeight()[Row(FText::FromString(D ? D->DisplayName : XWExploration::Describe(W, *S)), D ? FText::FromString(GetLandmarkClassName(D->Class)) : FText::GetEmpty(), Sum, State, bDim, Sel == ESel::Site && SelId == S->Id, ESel::Site, S->Id, true,
+				bFight ? TEXT("deco/w-fight") : TEXT("deco/w-site"))];
+		}
+		if (Wonders.Num() == 0) { G0->AddSlot().AutoHeight().Padding(8.f, 4.f)[Label(T(TEXT("UI.Explore.NoneFound")), Sans(ESize::M), Dim)]; }
+		return G0;
+	}
+
+	/** 左栏「落叶之地」组的条目与页脚 */
+	TSharedRef<SVerticalBox> SExplore::LeavesGroupBody(const FXWWorld& W, const TArray<const FLeafSite*>& Leaves)
+	{
+		TSharedRef<SVerticalBox> G1 = SNew(SVerticalBox);
+		for (const FLeafSite* L : Leaves)
+		{
+			const FFallenLeafKindDef* Kd = XWExploration::FindLeafKind(L->Kind);
+			const FText Diff = XWText::Get(*FString::Printf(TEXT("UI.Explore.Difficulty.%d"), FMath::Clamp(L->Difficulty, 1, 4)));
+			const FText Who = L->Explorer.IsSet() ? FText::FromString(XWFamily::GetDisplayName(W, L->Explorer)) : T(TEXT("UI.Explore.NotSent"));
+			G1->AddSlot().AutoHeight()[Row(FText::FromString(Kd ? Kd->DisplayName : L->Kind.ToString()), Diff, Who, L->Explorer.IsSet() ? T(TEXT("UI.Explore.Probing")) : FText::GetEmpty(), false, Sel == ESel::Leaf && SelId == L->Tile, ESel::Leaf, L->Tile, false, TEXT("city/line-Leaf"))];
+		}
+		G1->AddSlot().AutoHeight().Padding(8.f, 2.f)[Label(T(TEXT("UI.Explore.LeavesFooter")), Sans(ESize::S), Dim, true)];
+		return G1;
+	}
+
 	void SExplore::Rebuild()
 	{
 		const FXWWorld* W = XWC3Court::World();
@@ -480,7 +521,7 @@ namespace XWC3ExploreImpl
 		const FExploreSite* Root = nullptr;
 		for (const FExploreSite& S : W->Exploration.Sites)
 		{
-			if (XWExploration::IsAdamPrison(S)) { Root = &S; continue; }   // 20-8 甲：树根一直列
+			if (XWExploration::IsAdamPrison(S)) { Root = &S; continue; }   // 树根一直列
 			if (!XWExploration::IsKnownBy(S, Civ)) { continue; }
 			(IsFallen(S) ? Fallen : Wonders).Add(&S);
 		}
@@ -494,7 +535,7 @@ namespace XWC3ExploreImpl
 		int32 Probing = 0;
 		for (const FLeafSite* L : Leaves) { if (L->Explorer.IsSet()) { ++Probing; } }
 
-		// 左栏三组照差事页与样张 31：成块的组头（金三角、图标、名、结论），选中项所在的组展开，其余收着（巡检 F5）
+		// 左栏三组照差事页与样张 31：成块的组头（金三角、图标、名、结论），选中项所在的组展开，其余收着
 		int32 SelGroup = 2;
 		if (Sel == ESel::Leaf) { SelGroup = 1; }
 		else if (Sel == ESel::Site) { SelGroup = Wonders.ContainsByPredicate([this](const FExploreSite* S) { return S->Id == SelId; }) ? 0 : 2; }
@@ -508,30 +549,11 @@ namespace XWC3ExploreImpl
 			];
 		};
 		{
-			TSharedRef<SVerticalBox> G0 = SNew(SVerticalBox);
-			for (const FExploreSite* S : Wonders)
-			{
-				bool bDim = false;
-				const FText Sum = SiteSummary(*W, *S, Civ, bDim);
-				const FLandmarkDef* D = LandmarkOf(*S);
-				const bool bFight = !S->bDone && S->Errand != INDEX_NONE;
-				const FText State = S->bDone ? T(TEXT("UI.Explore.Closed")) : bFight ? T(TEXT("UI.Explore.Fighting")) : FText::GetEmpty();
-				G0->AddSlot().AutoHeight()[Row(FText::FromString(D ? D->DisplayName : XWExploration::Describe(*W, *S)), D ? FText::FromString(GetLandmarkClassName(D->Class)) : FText::GetEmpty(), Sum, State, bDim, Sel == ESel::Site && SelId == S->Id, ESel::Site, S->Id, true,
-					bFight ? TEXT("deco/w-fight") : TEXT("deco/w-site"))];
-			}
-			if (Wonders.Num() == 0) { G0->AddSlot().AutoHeight().Padding(8.f, 4.f)[Label(T(TEXT("UI.Explore.NoneFound")), Sans(ESize::M), Dim)]; }
+			TSharedRef<SVerticalBox> G0 = WondersGroupBody(*W, Wonders, Civ);
 			Group(0, T(TEXT("UI.Explore.GroupWonders")), XWTheme::Fmt(TEXT("UI.Explore.WondersSummary"), TEXT("N"), I(Wonders.Num()), TEXT("F"), I(Fighting), TEXT("C"), I(Closed)), TEXT("deco/w-site"), G0);
 		}
 		{
-			TSharedRef<SVerticalBox> G1 = SNew(SVerticalBox);
-			for (const FLeafSite* L : Leaves)
-			{
-				const FFallenLeafKindDef* Kd = XWExploration::FindLeafKind(L->Kind);
-				const FText Diff = XWText::Get(*FString::Printf(TEXT("UI.Explore.Difficulty.%d"), FMath::Clamp(L->Difficulty, 1, 4)));
-				const FText Who = L->Explorer.IsSet() ? FText::FromString(XWFamily::GetDisplayName(*W, L->Explorer)) : T(TEXT("UI.Explore.NotSent"));
-				G1->AddSlot().AutoHeight()[Row(FText::FromString(Kd ? Kd->DisplayName : L->Kind.ToString()), Diff, Who, L->Explorer.IsSet() ? T(TEXT("UI.Explore.Probing")) : FText::GetEmpty(), false, Sel == ESel::Leaf && SelId == L->Tile, ESel::Leaf, L->Tile, false, TEXT("city/line-Leaf"))];
-			}
-			G1->AddSlot().AutoHeight().Padding(8.f, 2.f)[Label(T(TEXT("UI.Explore.LeavesFooter")), Sans(ESize::S), Dim, true)];
+			TSharedRef<SVerticalBox> G1 = LeavesGroupBody(*W, Leaves);
 			Group(1, T(TEXT("UI.Explore.GroupLeaves")), XWTheme::Fmt(TEXT("UI.Explore.LeavesSummary"), TEXT("N"), I(Leaves.Num()), TEXT("P"), I(Probing)), TEXT("city/line-Leaf"), G1);
 		}
 		{
@@ -552,7 +574,7 @@ namespace XWC3ExploreImpl
 		else if (Sel == ESel::Leaf) { for (const FLeafSite* L : Leaves) { if (L->Tile == SelId) { Right = LeafDetail(*W, *L); break; } } }
 		else { Right = RootDetail(*W, Root); }
 
-		// 只读面板框（巡检 F5）：缎带在框内左上、氛围句同一行；三格读数带圆章图标；键位在框外左下
+		// 只读面板框：缎带在框内左上、氛围句同一行；三格读数带圆章图标；键位在框外左下
 		FReadPaneArgs Pane;
 		Pane.Title = T(TEXT("UI.Explore.Title"));
 		Pane.Sub = T(TEXT("UI.Explore.Flavor"));

@@ -14,7 +14,7 @@ struct FPlayerEventDef
 	FString Name;
 	/** 表里写「挡」 */
 	bool bBlocks = false;
-	/** 表里写「有」：处理它的界面做好了。没做好的事件只提醒、不挡（用户 2026-10-09 定甲） */
+	/** 表里写「有」：处理它的界面做好了。没做好的事件只提醒、不挡 */
 	bool bReady = false;
 	/** 一句话模板：{Subject} {Count} */
 	FString Text;
@@ -33,18 +33,16 @@ struct FPlayerEvent
 	int32 Tile = INDEX_NONE;
 	FPersonHandle Person;
 	FCityHandle City;
-	/** 对象文明（交易提议、议和提议：提议的一方；玩家介入 E-4c） */
+	/** 对象文明（交易提议、议和提议：提议的一方） */
 	FCivilizationHandle Civ;
-	/** 剧情待选时是哪一段 */
-	FString StoryId;
-	/** 能「先不管」的事件认它（倒下、别国来传教、信仰动荡；玩家介入 B-d）；空 = 不能先不管 */
+	/** 能「先不管」的事件认它（倒下、别国来传教、信仰动荡）；空 = 不能先不管 */
 	FString PutOffKey;
 	/** 已经点过「先不管」或已派人去救：降成提醒 */
 	bool bPutOff = false;
 };
 
 /**
- * 玩家事件（玩家介入 A-5）：犹格文明现在有哪些事要处理。从世界的现状现算，不存状态、不进存档。
+ * 玩家事件：犹格文明现在有哪些事要处理。从世界的现状现算，不存状态、不进存档。
  * 检测写在代码里；名字、挡不挡、界面做好没有、句子写在 `PlayerEvents.csv`。
  * 挡回合的事件处理完才能结束回合；界面还没做的那几种只提醒不挡，界面做好时把表里那一行改成「有」。
  * 开局选首都在表现层，由 `AXWDemoPlayerController` 用 `Make` 拼进来
@@ -62,7 +60,7 @@ namespace XWPlayerEvents
 	 */
 	XWCORE_API void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent>& Out);
 
-	/** 现在有没有这件还挡着、能先不管的事（玩家介入 B-d） */
+	/** 现在有没有这件还挡着、能先不管的事 */
 	XWCORE_API bool CanPutOff(const FXWWorld& World, FCivilizationHandle Civ, const FString& Key);
 
 	/** 记下「先不管」；顺手清掉情况已经变了的旧记录 */

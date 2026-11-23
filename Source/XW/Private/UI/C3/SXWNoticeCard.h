@@ -5,8 +5,8 @@
 #include "CoreMinimal.h"
 
 /**
- * C3 第 21 步：布告卡（规格-21 三之二 B1 ~ B5）。模态层正中一张面板：红缎带标题、正文、底行「第 n / m 条」+「关闭」，Enter 关。
- * 队列仍在控制器（`NoticeQueue`、`NoticeBatchTotal`）：新常驻层开着时 `ShowNextNotice` 出这张，「关闭」回到 `DismissCurrentNotice`（21-6 甲）。
+ * 布告卡（规格-21 三之二 B1 ~ B5）。模态层正中一张面板：红缎带标题、正文、底行「第 n / m 条」+「关闭」，Enter 关。
+ * 队列仍在控制器（`NoticeQueue`、`NoticeBatchTotal`）：新常驻层开着时 `ShowNextNotice` 出这张，「关闭」回到 `DismissCurrentNotice`。
  */
 namespace XWC3Notice
 {

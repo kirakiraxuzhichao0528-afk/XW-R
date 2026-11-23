@@ -72,7 +72,7 @@ namespace XWC3GodWarImpl
 	}
 	FText CivName(FCivilizationHandle C) { const FCivilization* X = W() ? W()->GetEntities().FindCivilization(C) : nullptr; return X ? FText::FromString(X->Name) : FText::GetEmpty(); }
 
-	/** 落在哪：最近的城「某城外」（同第 12 步拼法），没有城写格号 */
+	/** 落在哪：最近的城「某城外」（同人物面板的拼法），没有城写格号 */
 	FText WhereOf(int32 Tile)
 	{
 		const FXWWorld* Wd = W();
@@ -105,7 +105,7 @@ namespace XWC3GodWarImpl
 	/** 化身、亚当（远征锁着的两格） */
 	bool Locked(FName Id, FPersonHandle P) { return IsShub(Id) && W() && (P == W()->GetProtagonist() || P == W()->Adam); }
 
-	/** 编队按神性从高到低（19-5 甲），远征的两格锁在最前 */
+	/** 编队按神性从高到低，远征的两格锁在最前 */
 	void SortTeam(FXWCommand& D, FName Id)
 	{
 		const FXWWorld* Wd = W();
@@ -182,7 +182,7 @@ namespace XWC3GodWarImpl
 		else if (D->People.Num() >= MaxTeam(Id)) { State = ResultText(EGodWarResult::TooMany); StateCol = Bad; }
 		else { State = XWText::Get(TEXT("UI.GodWar.ClickAdd")); }
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(State, Sans(ESize::S, true), StateCol)];
-		if (bOk && Wd && XWErrands::IsBusy(*Wd, H)) { Right->AddSlot().AutoHeight().HAlign(HAlign_Right)[Label(XWText::Get(TEXT("UI.GodWar.OnErrand")), Sans(ESize::ExtraSmall), Dim)]; }   // 19-4 甲：照样能编入
+		if (bOk && Wd && XWErrands::IsBusy(*Wd, H)) { Right->AddSlot().AutoHeight().HAlign(HAlign_Right)[Label(XWText::Get(TEXT("UI.GodWar.OnErrand")), Sans(ESize::ExtraSmall), Dim)]; }   // 在办差事的照样能编入
 		TSharedRef<SWidget> Body = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Portrait(TEXT("pframe"), Dim, 40.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)

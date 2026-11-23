@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 第 18 步：星位图（规格-18）。星图自绘（OnPaint 画线、点、进度环），右栏用只读面板的折叠块；数据现拼，样子从 XWTheme / XWC3Widgets 取。
+// 星位图（规格-18）。星图自绘（OnPaint 画线、点、进度环），右栏用只读面板的折叠块；数据现拼，样子从 XWTheme / XWC3Widgets 取。
 
 #include "UI/C3/XWC3Stars.h"
 
@@ -133,7 +133,7 @@ namespace XWC3StarsImpl
 	void SelectStar(FName Id) { Sel().Star = Id; Sel().Fruit = NAME_None; Refresh(); }
 	void SelectFruit(FName Rank) { Sel().Fruit = Rank; Sel().Star = NAME_None; Refresh(); }
 
-	// ------------------------------------------------------------------ 星图的布局（18-4 甲：代码现算）
+	// ------------------------------------------------------------------ 星图的布局（代码现算）
 
 	struct FLayout
 	{
@@ -228,7 +228,7 @@ namespace XWC3StarsImpl
 				const float Side = N.Kind == EProgressNodeKind::Fruit ? -Out : Out;
 				const FName Key(*FString::Printf(TEXT("%s.%d"), *N.Prerequisites[0].ToString(), Side > 0.f ? 1 : 0));
 				const int32 K = Used.FindOrAdd(Key)++;
-				// 朝果实一列伸的树枝：截到果实列外缘再留 10（果实列半宽 45），放不下就换一层；同一挂点上下交替错开 9、19……（巡检 F5，18-4 甲）
+				// 朝果实一列伸的树枝：截到果实列外缘再留 10（果实列半宽 45），放不下就换一层；同一挂点上下交替错开 9、19……
 				const bool bInward = (Side > 0.f) == (A->X < Mid);
 				const float Room = bInward ? FMath::Abs(Mid - A->X) - 55.f - 30.f : 1000.f;
 				const int32 PerRow = FMath::Max(1, FMath::FloorToInt(Room / 22.f) + 1);
@@ -250,7 +250,7 @@ namespace XWC3StarsImpl
 		return L;
 	}
 
-	// ------------------------------------------------------------------ 小图（星图、图例、抬头共用；巡检 F5：照 25 页的符号画，不另出贴图）
+	// ------------------------------------------------------------------ 小图（星图、图例、抬头共用；照 25 页的符号画，不另出贴图）
 
 	void PaintDiscAt(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col)
 	{
@@ -310,7 +310,7 @@ namespace XWC3StarsImpl
 		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(Sz, Sz); }
 		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
 		{
-			const float K = (float)Geo.GetLocalSize().X / 20.f;   // 样张图例 viewBox 20
+			const float K = static_cast<float>(Geo.GetLocalSize().X) / 20.f;   // 样张图例 viewBox 20
 			const FVector2f C(10.f * K, 10.f * K);
 			if (bMedal)
 			{
@@ -322,7 +322,7 @@ namespace XWC3StarsImpl
 				{
 					TArray<FVector2f> Star;
 					for (int32 I = 0; I < 8; ++I) { const float A = -PI * 0.5f + PI * I / 4.f; const float R = (I % 2 == 0 ? 18.f : 6.f) * M; Star.Add(C + FVector2f(FMath::Cos(A), FMath::Sin(A)) * R); }
-					{ const auto First_ = Star[0]; Star.Add(First_); }
+					{ const FVector2f First_ = Star[0]; Star.Add(First_); }
 					FSlateDrawElement::MakeLines(Out, Layer + 1, Geo.ToPaintGeometry(), Star, ESlateDrawEffect::None, Tint, true, 2.4f * M);
 					break;
 				}
@@ -402,6 +402,31 @@ namespace XWC3StarsImpl
 		void Construct(const FArguments&) {}
 		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(780.0, 560.0); }
 
+		/** OnPaint 的一步：画线（树干一颗接一颗；树枝连挂点） */
+		void PaintLinks(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FCivilizationProgress& P, const FProgressTreeSet& Trees) const
+		{
+			auto V = [this](const FVector2f& Pt) { return Pt * Zoom + Pan; };
+			// 线：树干一颗接一颗；树枝连挂点
+			for (int32 Tr = 0; Tr < 2; ++Tr)
+			{
+				for (int32 I = 1; I < Lay.Trunk[Tr].Num(); ++I)
+				{
+					const bool bLit = P.HasResearched(Lay.Trunk[Tr][I]);
+					TArray<FVector2f> Ln = { V(Lay.Pos[Lay.Trunk[Tr][I - 1]]), V(Lay.Pos[Lay.Trunk[Tr][I]]) };
+					FSlateDrawElement::MakeLines(Out, Layer + 2, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, bLit ? Gold : XWTheme::Line, true, bLit ? 3.f : 2.f);
+				}
+			}
+			for (const FProgressNode& N : Trees.GetAllNodes())
+			{
+				if (N.Kind == EProgressNodeKind::Trunk || N.Prerequisites.Num() == 0) { continue; }
+				const FVector2f* A = Lay.Pos.Find(N.Prerequisites[0]);
+				const FVector2f* B = Lay.Pos.Find(N.Id);
+				if (!A || !B) { continue; }
+				TArray<FVector2f> Ln = { V(*A), V(*B) };
+				FSlateDrawElement::MakeLines(Out, Layer + 2, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, P.HasResearched(N.Id) ? Gold * FLinearColor(1.f, 1.f, 1.f, 0.7f) : Line2, true, 1.5f);
+			}
+		}
+
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
 			const FXWWorld* Wd = W();
@@ -427,25 +452,7 @@ namespace XWC3StarsImpl
 				for (float X0 = 6.f; X0 < Size.X - 6.f; X0 += 12.f) { Ln = { FVector2f(X0, Y), FVector2f(FMath::Min(X0 + 6.f, Size.X - 6.f), Y) }; FSlateDrawElement::MakeLines(Out, Layer + 1, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, Line2, true, 1.f); }
 				DrawText(Layer + 1, FVector2f(10.f, Y + 4.f), B.Key, Small, Dim);
 			}
-			// 线：树干一颗接一颗；树枝连挂点
-			for (int32 Tr = 0; Tr < 2; ++Tr)
-			{
-				for (int32 I = 1; I < Lay.Trunk[Tr].Num(); ++I)
-				{
-					const bool bLit = P.HasResearched(Lay.Trunk[Tr][I]);
-					TArray<FVector2f> Ln = { V(Lay.Pos[Lay.Trunk[Tr][I - 1]]), V(Lay.Pos[Lay.Trunk[Tr][I]]) };
-					FSlateDrawElement::MakeLines(Out, Layer + 2, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, bLit ? Gold : XWTheme::Line, true, bLit ? 3.f : 2.f);
-				}
-			}
-			for (const FProgressNode& N : Trees.GetAllNodes())
-			{
-				if (N.Kind == EProgressNodeKind::Trunk || N.Prerequisites.Num() == 0) { continue; }
-				const FVector2f* A = Lay.Pos.Find(N.Prerequisites[0]);
-				const FVector2f* B = Lay.Pos.Find(N.Id);
-				if (!A || !B) { continue; }
-				TArray<FVector2f> Ln = { V(*A), V(*B) };
-				FSlateDrawElement::MakeLines(Out, Layer + 2, Geo.ToPaintGeometry(), Ln, ESlateDrawEffect::None, P.HasResearched(N.Id) ? Gold * FLinearColor(1.f, 1.f, 1.f, 0.7f) : Line2, true, 1.5f);
-			}
+			PaintLinks(Out, Layer, Geo, P, Trees);
 			// 星
 			for (const FProgressNode& N : Trees.GetAllNodes())
 			{
@@ -461,7 +468,7 @@ namespace XWC3StarsImpl
 				}
 				else { Disc(Out, Layer + 3, Geo, Q, R, Fill); }
 				if (St == EStar::Open) { Ring(Out, Layer + 4, Geo, Q, R + 2.5f, Gold, 1.f, 1.f, true); }
-				if (St == EStar::Locked) { Ring(Out, Layer + 4, Geo, Q, R + 1.f, XWTheme::Line, 1.5f, 1.f, false); }   // 未解锁：暗点加一圈轮廓（巡检 F5）
+				if (St == EStar::Locked) { Ring(Out, Layer + 4, Geo, Q, R + 1.f, XWTheme::Line, 1.5f, 1.f, false); }   // 未解锁：暗点加一圈轮廓
 				if (St == EStar::Current)
 				{
 					Ring(Out, Layer + 4, Geo, Q, R + 4.f, XWTheme::Line, 2.f, 1.f, false);
@@ -594,7 +601,7 @@ namespace XWC3StarsImpl
 
 	TSharedRef<SWidget> Legend()
 	{
-		// 每项前一个 14 的小图，画法与星图上一致（巡检 F5，样张 25 .lgd）
+		// 每项前一个 14 的小图，画法与星图上一致（样张 25 .lgd）
 		auto G = [](EGlyph Gl) -> TSharedRef<SWidget> { return SNew(SGlyph).Glyph(Gl).Size(14.f).Tint(XWTheme::Text); };
 		auto Dot = [&G](EGlyph Gl, const TCHAR* Key) { return Row({ G(Gl), Txt(XWText::Get(Key), ESize::ExtraSmall, Dim) }, 5.f); };
 		return Row({ Row({ G(EGlyph::Trunk), TermKey(TEXT("Trunk")) }, 5.f), Row({ G(EGlyph::Leaf), TermKey(TEXT("LeafBranch")) }, 5.f), Row({ G(EGlyph::FruitBranch), TermKey(TEXT("FruitBranch")) }, 5.f),
@@ -607,7 +614,7 @@ namespace XWC3StarsImpl
 	{
 		const EStar St = StateOf(Wd, P, N);
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		// X8 抬头：凹底框 + 按种类与树干的 70 图标（18-8 甲六种：科技金、文化紫）+ 名 + 一行小字 + 暗色说明（巡检 F5）
+		// X8 抬头：凹底框 + 按种类与树干的 70 图标（六种：科技金、文化紫）+ 名 + 一行小字 + 暗色说明
 		{
 			const EGlyph Gl = N.Kind == EProgressNodeKind::Trunk ? EGlyph::Trunk : N.Kind == EProgressNodeKind::Fruit ? EGlyph::FruitBranch : EGlyph::Leaf;
 			const FLinearColor Tn = N.Tree == EProgressTree::Technology ? Gold : GodLight;
@@ -689,6 +696,43 @@ namespace XWC3StarsImpl
 
 	// ------------------------------------------------------------------ 右栏：选中一颗果实
 
+	/** X16 本国各阶人数：每阶一格，悬停列名字；结论写果实那一阶有几人 */
+	void AddRankCounts(const FXWWorld& Wd, const FProgressFruit& F, const TSharedRef<SVerticalBox>& V)
+	{
+		const ESequenceRank Show[] = { ESequenceRank::Believer, ESequenceRank::Priest, ESequenceRank::Bishop, ESequenceRank::Angel };
+		TArray<FPersonHandle> By[4];
+		const FCivilizationHandle Yog = XWC3Court::YogCiv();
+		Wd.GetEntities().ForEachPerson([&By, &Show, Yog](FPersonHandle H, const FPerson& X)
+		{
+			if (X.IsMonster() || X.Civilization != Yog) { return; }
+			for (int32 I = 0; I < 4; ++I) { if (X.Rank == Show[I]) { By[I].Add(H); } }
+		});
+		TSharedRef<SHorizontalBox> Cells = SNew(SHorizontalBox);
+		FText Concl;
+		ESequenceRank FruitRank = ESequenceRank::Num;
+		for (int32 R = 0; R < static_cast<int32>(ESequenceRank::Num); ++R) { if (F.Rank == FName(GetSequenceRankId(static_cast<ESequenceRank>(R)))) { FruitRank = static_cast<ESequenceRank>(R); } }
+		for (int32 I = 0; I < 4; ++I)
+		{
+			const FText Rk = S(GetSequenceRankName(Show[I]));
+			TArray<FPersonHandle> Names = By[I];
+			TSharedRef<SWidget> Cell = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(XWTheme::Panel2).Padding(FMargin(12.f, 6.f))
+				[Row({ Txt(Rk, ESize::S, Dim), Label(XWText::Int(Names.Num()), Sans(ESize::L, true), Cream) }, 6.f)];
+			Cells->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)
+			[
+				WithTip(Cell, [Rk, Names](int32)
+				{
+					FTipContent C;
+					C.Title = Rk;
+					for (int32 K = 0; K < FMath::Min(8, Names.Num()); ++K) { C.Rows.Add(XWC3Person::NameLink(Names[K], Sans(ESize::M))); }
+					if (Names.Num() == 0) { C.Rows.Add(Label(XWText::Get(TEXT("UI.Stars.Nobody")), Sans(ESize::M), Dim)); }
+					return C;
+				})
+			];
+			if (Show[I] == FruitRank) { Concl = Names.Num() == 0 ? XWTheme::Fmt(TEXT("UI.Stars.NoneOfRank"), TEXT("Rank"), Rk) : XWTheme::Fmt(TEXT("UI.Stars.RankN"), TEXT("Rank"), Rk, TEXT("N"), XWText::Int(Names.Num())); }
+		}
+		V->AddSlot().AutoHeight()[SNew(SConclusionFold).Title(T(TEXT("UI.Stars.People"))).Conclusion(Concl).OpenFlag(Flag(TEXT("People"), false))[Cells]];
+	}
+
 	TSharedRef<SWidget> FruitDetail(const FXWWorld& Wd, const FCivilizationProgress& P, const FProgressFruit& F)
 	{
 		const bool bRipe = XWProgress::IsFruitRipe(F.Rank, P, Wd.GetTrees());
@@ -729,7 +773,7 @@ namespace XWC3StarsImpl
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(120.f)[Label(NodeName(N), Kai(ESize::M, true), Cream)]]
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Join({ Anchor ? XWTheme::Fmt(TEXT("UI.Stars.At"), TEXT("X"), NodeName(Anchor)) : FText::GetEmpty(), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N->Cost)), TEXT("Fuel"), FuelName(N->Tree)) }), Sans(ESize::S), Dim, /*bWrap*/ true)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Txt(Tag, ESize::S, St == EStar::Lit ? Gold : St == EStar::Locked ? Bad : Cream)]   // 留空（11-20 试玩：「花费 2需要：…」挤成一串）
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[Txt(Tag, ESize::S, St == EStar::Lit ? Gold : St == EStar::Locked ? Bad : Cream)]   // 留空（不留的话「花费 2需要：…」挤成一串）
 					]
 				];
 			}
@@ -745,10 +789,10 @@ namespace XWC3StarsImpl
 				.OpenFlag(Flag(TEXT("Branches"), true))[B]
 			];
 		}
-		// X15 晋升还需（18-5 甲：这一阶考的 + 神性门槛，不写门槛数）
+		// X15 晋升还需（这一阶考的 + 神性门槛，不写门槛数）
 		{
 			ESequenceRank Rank = ESequenceRank::Num;
-			for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R) { if (F.Rank == FName(GetSequenceRankId((ESequenceRank)R))) { Rank = (ESequenceRank)R; } }
+			for (int32 R = 0; R < static_cast<int32>(ESequenceRank::Num); ++R) { if (F.Rank == FName(GetSequenceRankId(static_cast<ESequenceRank>(R)))) { Rank = static_cast<ESequenceRank>(R); } }
 			TSharedRef<SVerticalBox> B = SNew(SVerticalBox);
 			FText Concl;
 			if (Rank == ESequenceRank::QuasiGod)
@@ -767,41 +811,8 @@ namespace XWC3StarsImpl
 			}
 			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[SNew(SConclusionFold).Title(T(TEXT("UI.Stars.PromoteNeed"))).Conclusion(Concl).OpenFlag(Flag(TEXT("PromoteNeed"), false))[B]];
 		}
-		// X16 本国各阶人数（18-6 甲：每格悬停列名字，最多 8 个，名字开人物面板；「人物 ›」先不做）
-		{
-			const ESequenceRank Show[] = { ESequenceRank::Believer, ESequenceRank::Priest, ESequenceRank::Bishop, ESequenceRank::Angel };
-			TArray<FPersonHandle> By[4];
-			const FCivilizationHandle Yog = XWC3Court::YogCiv();
-			Wd.GetEntities().ForEachPerson([&By, &Show, Yog](FPersonHandle H, const FPerson& X)
-			{
-				if (X.IsMonster() || X.Civilization != Yog) { return; }
-				for (int32 I = 0; I < 4; ++I) { if (X.Rank == Show[I]) { By[I].Add(H); } }
-			});
-			TSharedRef<SHorizontalBox> Cells = SNew(SHorizontalBox);
-			FText Concl;
-			ESequenceRank FruitRank = ESequenceRank::Num;
-			for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R) { if (F.Rank == FName(GetSequenceRankId((ESequenceRank)R))) { FruitRank = (ESequenceRank)R; } }
-			for (int32 I = 0; I < 4; ++I)
-			{
-				const FText Rk = S(GetSequenceRankName(Show[I]));
-				TArray<FPersonHandle> Names = By[I];
-				TSharedRef<SWidget> Cell = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(XWTheme::Panel2).Padding(FMargin(12.f, 6.f))
-					[Row({ Txt(Rk, ESize::S, Dim), Label(XWText::Int(Names.Num()), Sans(ESize::L, true), Cream) }, 6.f)];
-				Cells->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)
-				[
-					WithTip(Cell, [Rk, Names](int32)
-					{
-						FTipContent C;
-						C.Title = Rk;
-						for (int32 K = 0; K < FMath::Min(8, Names.Num()); ++K) { C.Rows.Add(XWC3Person::NameLink(Names[K], Sans(ESize::M))); }
-						if (Names.Num() == 0) { C.Rows.Add(Label(XWText::Get(TEXT("UI.Stars.Nobody")), Sans(ESize::M), Dim)); }
-						return C;
-					})
-				];
-				if (Show[I] == FruitRank) { Concl = Names.Num() == 0 ? XWTheme::Fmt(TEXT("UI.Stars.NoneOfRank"), TEXT("Rank"), Rk) : XWTheme::Fmt(TEXT("UI.Stars.RankN"), TEXT("Rank"), Rk, TEXT("N"), XWText::Int(Names.Num())); }
-			}
-			V->AddSlot().AutoHeight()[SNew(SConclusionFold).Title(T(TEXT("UI.Stars.People"))).Conclusion(Concl).OpenFlag(Flag(TEXT("People"), false))[Cells]];
-		}
+		// X16 本国各阶人数（每格悬停列名字，最多 8 个，名字开人物面板；「人物 ›」先不做）
+		AddRankCounts(Wd, F, V);
 		return V;
 	}
 
@@ -836,7 +847,7 @@ namespace XWC3StarsImpl
 		}
 		CurTip.Add(T(TEXT("UI.Stars.AutoPick")));
 		{
-			FIconCell Rc;   // 读数格：图标 + 名词虚线（巡检 F4 / G-7）
+			FIconCell Rc;   // 读数格：图标 + 名词虚线
 			Rc.Icon = TEXT("nav/stars");
 			Rc.Label = T(TEXT("UI.Stars.Researching"));
 			Rc.Value = Join(Cur);
@@ -872,7 +883,7 @@ namespace XWC3StarsImpl
 			{ T(TEXT("UI.Stars.KeyWheel")), T(TEXT("UI.Stars.KeyZoom")) },
 			{ T(TEXT("UI.Stars.KeyHover")), T(TEXT("UI.Stars.KeyTerm")) },
 			{ T(TEXT("UI.Stars.KeyEsc")), T(TEXT("UI.Stars.KeyClose")) } };
-		A.KeyRow = K;   // 键位行在框外左下（巡检 F4）
+		A.KeyRow = K;   // 键位行在框外左下
 		A.Body = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.f)
 			[

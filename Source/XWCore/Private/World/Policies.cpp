@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 国策（第一版落地 L3d-2；规则见 Policies.h）
+// 国策（规则见 Policies.h）
 
 #include "World/Policies.h"
 
@@ -168,7 +168,7 @@ namespace
 		H.Turn = World.GetCurrentTurn();
 		Note(World, EWorldEventKind::PolicyEnacted, Civ, Id);
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Policies] %s enacts policy %s"), *C->Name, *Id.ToString());
-		if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, true); } }   // 得利的感激、受损的记恨（B7）
+		if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, true); } }   // 得利的感激、受损的记恨
 	}
 
 	FPushReview& PushReview() { static FPushReview R = nullptr; return R; }
@@ -204,7 +204,7 @@ namespace
 	/** 效果骨架的提供方：本国立着的国策；世袭贵族的领地再加家主立的 */
 	void Provide(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Policies");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Policies");   // 性能取样
 		FCivilizationHandle Civ;
 		FCityHandle Here;
 		switch (Target.Scope)
@@ -222,7 +222,7 @@ namespace
 		if (!C) { return; }
 		TArray<FName> Ids;
 		for (const FPolicyHold& H : C->Regimes.Policies) { Ids.Add(H.Id); }
-		Emit(*C, Ids, Target.Scope, Query, Out);   // 领地国策 2.0 落地 B7 删了（D7-2c）
+		Emit(*C, Ids, Target.Scope, Query, Out);
 	}
 
 	FXWModifierProviderRegistrar GProvider(&Provide);
@@ -245,7 +245,7 @@ bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FPolicyDef
 {
 	const FCivilization* C = CivOf(World, Civ);
 	if (!C) { return false; }
-	if (World.GetTrees().FindUnlockingNode(EUnlockType::Policy, Def.Id).IsNone()) { return true; }   // 没有星解锁它的一直能立（原政体专属的 7 条，政体 2026-11-08 删后不分组、都能立，D2-7）
+	if (World.GetTrees().FindUnlockingNode(EUnlockType::Policy, Def.Id).IsNone()) { return true; }   // 没有星解锁它的一直能立（不分组）
 	return XWProgress::IsUnlocked(EUnlockType::Policy, Def.Id, C->Progress, World.GetTrees());
 }
 
@@ -332,7 +332,7 @@ EPolicyResult Revoke(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	if (C->Regimes.PushPolicy == Id) { C->Regimes.PushPolicy = NAME_None; C->Regimes.PushStage = 0; C->Regimes.PushBlocked = 0; return R; }
 	C->Regimes.Policies.RemoveAll([Id](const FPolicyHold& X) { return X.Id == Id; });
 	Note(World, EWorldEventKind::PolicyRevoked, Civ, Id);
-	if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, false); } }   // 撤了反过来（B7）
+	if (Stakeholders()) { if (const FPolicyDef* Def = Find(Id)) { Stakeholders()(World, Civ, *Def, false); } }   // 撤了反过来
 	return R;
 }
 
@@ -345,7 +345,7 @@ void TickTurn(FXWWorld& World)
 	{
 		FCivilization* C = CivOf(World, Civ);
 		if (!C) { continue; }
-		// 表里没了的作废（政体专属那一条 2026-11-08 随政体删了，D2-7）；槽变少了从最后立的撤
+		// 表里没了的作废；槽变少了从最后立的撤
 		C->Regimes.Policies.RemoveAll([](const FPolicyHold& H) { return !Find(H.Id); });
 		if (!Find(C->Regimes.PushPolicy)) { C->Regimes.PushPolicy = NAME_None; }
 		const int32 Slots = XWRegime::GetPolicySlots(World, Civ);

@@ -8,14 +8,14 @@
 #include "UI/C3/XWTheme.h"
 #include "Input/DragAndDrop.h"
 
-/** 一份祈愿拖到某处（线号；C3 第 4 步） */
+/** 一份祈愿拖到某处（线号） */
 DECLARE_DELEGATE_OneParam(FOnThreadDropped, int32);
 
 /**
  * C3 共用部件 P1 ~ P21（规格-00-样式板 第六节）。
  *
  * 参数只收内容与状态，样子全从 XWTheme 取。面板、页签、折叠块、条、悬停、右键菜单用画刷直接画（硬边双框，
- * 第 87 问甲：不做抖边）；角花、带状标题、燕尾钮、印、奖章、人物框、图标用 Content/XW/UI/C3 的贴图。
+ * 不做抖边）；角花、带状标题、燕尾钮、印、奖章、人物框、图标用 Content/XW/UI/C3 的贴图。
  * 悬停、名词、右键菜单、确认框都挂在 SXWLayerHost 的层上。
  */
 namespace XWC3
@@ -29,7 +29,7 @@ namespace XWC3
 	void PaintFrame(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size,
 		const FLinearColor& Outer, float OuterW, const FLinearColor& Inner, float InnerW, bool bSkipBottom = false);
 	/** 虚线框（面板内圈 GoldLine） */
-	/** 在控件里填一个多边形（切角、缎带、菱形；Slate 没有 clip-path）。C3 第 26 步从旧 `UI/XWWidgets` 的 XWPaintPolygon 搬来，新界面不再 include 旧部件 */
+	/** 在控件里填一个多边形（切角、缎带、菱形；Slate 没有 clip-path）。与旧 `UI/XWWidgets` 的 XWPaintPolygon 同一画法，新界面不 include 旧部件 */
 	void PaintPolygon(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color);
 	void PaintDashedRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color, float Dash);
 
@@ -59,7 +59,7 @@ namespace XWC3
 	TSharedRef<SWidget> RibbonTitle(const FText& Text, bool bGod);
 
 	/** P4 ~ P6 按钮的种类 */
-	enum class EButton : uint8 { Main, God, Second, Paper, PaperLine, FoldMain, FoldDark };   // Fold*：带折尾的红钮 / 黑钮（临世外壳，C3 第 1 步）
+	enum class EButton : uint8 { Main, God, Second, Paper, PaperLine, FoldMain, FoldDark };   // Fold*：带折尾的红钮 / 黑钮（临世外壳）
 
 	/** P4 ~ P6 燕尾钮：常、悬停（亮一档）、按下（下沉 2px）、做不了（灰着，下面写原因） */
 	class SButtonC3 : public SCompoundWidget
@@ -88,7 +88,7 @@ namespace XWC3
 			SLATE_ARGUMENT(FText, Text)
 			SLATE_ATTRIBUTE(bool, bOn)
 			SLATE_ARGUMENT(bool, bDot)
-			SLATE_ARGUMENT(FString, Icon)       // 字前 28 的图标（Content/XW/UI/C3 下的名字，如 nav/person）；空 = 不画（巡检 F4）
+			SLATE_ARGUMENT(FString, Icon)       // 字前 28 的图标（Content/XW/UI/C3 下的名字，如 nav/person）；空 = 不画
 			SLATE_ARGUMENT(FText, Count)        // 字后的数目小牌（圆角、不加字距，样张 .tab .n）；空 = 不画
 			SLATE_ARGUMENT(bool, bCountRed)     // 数目小牌用红底（紧急、交战）
 			SLATE_EVENT(FSimpleDelegate, OnClicked)
@@ -112,7 +112,7 @@ namespace XWC3
 			SLATE_ARGUMENT(FText, Title)
 			SLATE_ARGUMENT(TSharedPtr<SWidget>, Summary)
 			SLATE_ARGUMENT(bool, bOpen)
-			SLATE_ARGUMENT(FString, Icon)          // 块标题前 26 的图标；空 = 不画（巡检 F4）
+			SLATE_ARGUMENT(FString, Icon)          // 块标题前 26 的图标；空 = 不画
 			SLATE_ARGUMENT(bool, bSummaryLeft)     // 摘要紧跟标题、左对齐（样张 .bh .sm，与 SConclusionFold 一致）；默认靠右
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
@@ -150,7 +150,7 @@ namespace XWC3
 			SLATE_ARGUMENT(FText, Text)
 			SLATE_ARGUMENT(int32, Level)
 			SLATE_ARGUMENT(FTipFactory, Tip)
-			SLATE_ARGUMENT(FSlateFontInfo, Font)   // 默认正文 B、神紫字；读数格的名字用小号暗字（巡检 F4）
+			SLATE_ARGUMENT(FSlateFontInfo, Font)   // 默认正文 B、神紫字；读数格的名字用小号暗字
 			SLATE_ARGUMENT(FLinearColor, Color)
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
@@ -205,7 +205,6 @@ namespace XWC3
 		bool bRed = false; // 红（最急）在前，金（要紧）在后
 		int32 Count = 0;   // 0 = 不写件数
 		FText Line;        // 悬停一句
-		// C3 第 9 步补的
 		TArray<FText> More;          // 悬停里一件一行（最多 5 行，多了「还有 N 件」）
 		FSimpleDelegate OnClicked;   // 左键：去对应的地方
 		FSimpleDelegate OnIgnore;    // 右键菜单「忽略这一条」（空 = 没有右键）
@@ -215,7 +214,7 @@ namespace XWC3
 	/** P16 页头格（年份格朱底、右端斜切）；悬停内框变金 */
 	TSharedRef<SWidget> Cell(const FText& Label, const FText& Value, const FText& Sub, bool bYear = false, bool bGodValue = false);
 
-	/** P16 页头格的完整版（巡检 F4，样张 24 .cell .m）：左边 30 的圆章图标、名字画名词虚线（给了 Tip 才画，悬停出 P11）、值可上色 */
+	/** P16 页头格的完整版（样张 24 .cell .m）：左边 30 的圆章图标、名字画名词虚线（给了 Tip 才画，悬停出 P11）、值可上色 */
 	struct FIconCell
 	{
 		FString Icon;                                          // Content/XW/UI/C3 下的名字（如 city/y-gold）；空 = 不画
@@ -230,7 +229,7 @@ namespace XWC3
 	/** 数目小牌（样张 .tab .n）：圆角 20 高、不加字距；bRed 红底 */
 	TSharedRef<SWidget> CountPill(const FText& N, bool bRed = false);
 
-	/** 圆章图标：金边圆托（seal/medring，或 Ring 指定的 seal/medal 等）+ 正中一枚图标，图标占直径约一半（巡检 F4：图标别缩成小点） */
+	/** 圆章图标：金边圆托（seal/medring，或 Ring 指定的 seal/medal 等）+ 正中一枚图标，图标占直径约一半（别缩成小点） */
 	TSharedRef<SWidget> IconDisc(const FString& Icon, float Size, const FLinearColor& Tint = XWTheme::Cream, const FString& Ring = TEXT("seal/medring"));
 
 	/** 小标题：金字文楷 + 右边一道渐隐金线（样张 22 .sg） */
@@ -248,7 +247,7 @@ namespace XWC3
 	/** P19 关闭钮（medring + 金叉） */
 	TSharedRef<SWidget> CloseButton(FSimpleDelegate OnClicked);
 
-	/** 卷轴（C3 第 6 步 E1、第 8 步 Y1）：上下两根木轴夹一张纸；bDark = 密令的黑底（字色调用方定）。木轴贴图随观感：现在是木色条 + 两头金托 */
+	/** 卷轴（规格 E1、Y1）：上下两根木轴夹一张纸；bDark = 密令的黑底（字色调用方定）。木轴贴图随观感：现在是木色条 + 两头金托 */
 	TSharedRef<SWidget> Scroll(const TSharedRef<SWidget>& Content, float Width, bool bDark = false, const FMargin& Padding = FMargin(40.f, 26.f, 40.f, 22.f));
 
 	/** P20 引文：左到右神紫（或心声青）渐变、1.5px 框；文楷 */
@@ -258,7 +257,7 @@ namespace XWC3
 	struct FKeyHint { FText Key; FText Text; };
 	TSharedRef<SWidget> Keys(const TArray<FKeyHint>& Pairs);
 
-	// --- C3 第 1 步（临世外壳）补的部件（规格-01 第七节）---
+	// --- 临世外壳的部件（规格-01 第七节）---
 
 	/** 给任意一块加悬停（停 0.4 秒出 P11） */
 	TSharedRef<SWidget> WithTip(const TSharedRef<SWidget>& Content, FTipFactory Tip);
@@ -276,12 +275,12 @@ namespace XWC3
 		bool bUrgent = false;
 		FText Title;         // 类
 		FText Line;          // 谁递的 · 要什么
-		// C3 第 3 步（呈册）补的
+		// 呈册用
 		bool bEmpty = false;          // 空位（呈册段还没收下）：虚线圆，不画图标
 		bool bCurrent = false;        // 正在处理的那份：外圈金光
 		TFunction<FTipContent()> Tip; // 悬停卡（空 = 照 Title / Line 出一句）
 		FSimpleDelegate OnClicked;    // 左键（呈册起：出全文）
-		int32 Thread = INDEX_NONE;    // 这份的线号：设了就能拖（C3 第 4 步：拖到入口页一项上 = 带着这份进去）
+		int32 Thread = INDEX_NONE;    // 这份的线号：设了就能拖（拖到入口页一项上 = 带着这份进去）
 	};
 
 	/** 拖一份祈愿（栏里的小牌）：放到能接的地方交给它，别处弹回（交互卡：拖 = 交给另一样） */
@@ -303,7 +302,7 @@ namespace XWC3
 		void Construct(const FArguments& InArgs);
 		void SetTokens(const TArray<FRackToken>& Tokens);
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
-		/** 栏头下的下拉钮：收起 = 只剩栏头与件数，展开 = 一列小牌（规格-03 第 3-5 问甲，默认展开） */
+		/** 栏头下的下拉钮：收起 = 只剩栏头与件数，展开 = 一列小牌（规格-03，默认展开） */
 		virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
 		bool IsCollapsed() const { return bCollapsed; }
 	private:
@@ -328,7 +327,7 @@ namespace XWC3
 			SLATE_ATTRIBUTE(bool, bSelected)
 			SLATE_EVENT(FSimpleDelegate, OnClicked)
 			SLATE_EVENT(FSimpleDelegate, OnHovered)
-			SLATE_EVENT(FOnThreadDropped, OnThreadDropped)   // 一份祈愿拖到这一行上（C3 第 4 步）
+			SLATE_EVENT(FOnThreadDropped, OnThreadDropped)   // 一份祈愿拖到这一行上
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override;
@@ -349,7 +348,7 @@ namespace XWC3
 	/** S6 角上的小钮（看地图、敕令 剩 N）：面板底、图标（Content/XW/UI/C3 下的名字，如 menu/locate）+ 文楷，后面一个小字 */
 	TSharedRef<SWidget> SmallButton(const FString& Icon, const FText& Text, TAttribute<FText> Note, bool bEnabled, FSimpleDelegate OnClicked, const FText& Why = FText::GetEmpty());
 
-	// --- C3 第 2 步（神谕）补的部件（规格-02 第三节）---
+	// --- 神谕的部件（规格-02 第三节）---
 
 	/** P11 悬停框的外壳（墨边、面板底、上沿小舌），里面放什么自己拼（神谕花色的提示） */
 	TSharedRef<SWidget> TipFrame(const TSharedRef<SWidget>& Content, float Width, const FMargin& Padding = FMargin(18.f, 22.f, 18.f, 12.f));
@@ -378,7 +377,7 @@ namespace XWC3
 	/** 犹格的不满条：两端金菱形、四格刻度；Before 以下画神紫，Before ~ Now 画红（这次涨的那截）；Full 是满值 */
 	TSharedRef<SWidget> DispleasureBar(float Before, float Now, float Full, float Width = 220.f, float Height = 14.f);
 
-	// --- C3 第 3 步（呈册）补的部件（规格-03 第三节 M3）---
+	// --- 呈册的部件（规格-03 第三节 M3）---
 
 	/**
 	 * 祈愿牌：带颗粒的羊皮纸、双线框、四角卷草、底部钥孔（memo/pet）；虚线圆托（memo/medal）里一枚诉求图标；名字写在缎带上（悬停时缎带变红）；
@@ -396,7 +395,7 @@ namespace XWC3
 		SLATE_END_ARGS()
 		void Construct(const FArguments& InArgs);
 	};
-	// --- C3 第 12 步（人物面板）补的部件：第 12 ~ 20 步的只读面板共用 ---
+	// --- 只读面板（人物、城市、集市等）共用的部件 ---
 
 	/** 只读面板框的缎带颜色 */
 	enum class EPaneRibbon : uint8 { Red, God, Dead };
@@ -410,7 +409,7 @@ namespace XWC3
 		TArray<FText> Tabs;                      // 空 = 不画页签条
 		TArray<bool> TabDots;                    // 页签红点（与 Tabs 同长或空）
 		TArray<FText> TabLocked;                 // 锁着的页签写原因（空字 = 没锁）
-		TArray<FString> TabIcons;                // 页签字前的图标（与 Tabs 同长或空；巡检 F4）
+		TArray<FString> TabIcons;                // 页签字前的图标（与 Tabs 同长或空）
 		TArray<FText> TabCounts;                 // 页签字后的数目小牌（与 Tabs 同长或空；空字 = 不画）。数目别再拼进页签名里
 		TArray<bool> TabCountRed;                // 数目小牌红底（与 Tabs 同长或空）
 		TAttribute<int32> Tab;
@@ -420,7 +419,7 @@ namespace XWC3
 		TArray<FKeyHint> KeyRow;                 // 键位行：画在框外左下（样张 .keys left 120 bottom 8），各面板统一；空 = 不画
 	};
 	/**
-	 * 只读面板框（第 12 ~ 20 步，主会话 11-17 定）：1600 × 900 下摆在 left 112、top 134、1366 × 740（警报行下让出一排）；
+	 * 只读面板框（各只读面板共用）：1600 × 900 下摆在 left 112、top 134、1366 × 740（警报行下让出一排）；
 	 * 面板底、硬边双框、内圈金虚线、四角角花；页头左边缎带名（框内左上）+ 同一行氛围句，右边读数格与关闭（收在页头行里，不压角花）；
 	 * 页签条高 52（图标 + 名 + 数目小牌）；下面正文；键位行在框外左下
 	 */

@@ -58,7 +58,7 @@ namespace XWC3Court
 		if (!M || !W) { FCommandResult R; R.Code = TEXT("NoWorld"); return R; }
 		Command.Issuer = W->GetProtagonist();
 		const FCommandResult R = M->IssuePlayerCommand(Command, YogCiv());
-		XWC3OracleReveal::MaybeShow();   // 这一下完成了手上的神谕牌：下一帧弹恩赐揭晓（C3 第 7 步）
+		XWC3OracleReveal::MaybeShow();   // 这一下完成了手上的神谕牌：下一帧弹恩赐揭晓
 		return R;
 	}
 
@@ -66,7 +66,7 @@ namespace XWC3Court
 	{
 		FXWWorld* W = WorldMutable();
 		if (!W) { return false; }
-		if (!XWCourtDay::IsInCourt(*W) && XWCourtDay::IsCourtDue(*W)) { FXWCommand C; C.Verb = ECommandVerb::CourtBegin; Issue(C); }   // 到了该开的回合：发 CourtBegin 进指令日志（10b-4 甲）
+		if (!XWCourtDay::IsInCourt(*W) && XWCourtDay::IsCourtDue(*W)) { FXWCommand C; C.Verb = ECommandVerb::CourtBegin; Issue(C); }   // 到了该开的回合：发 CourtBegin 进指令日志
 		if (!XWCourtDay::IsInCourt(*W)) { XWCourtDay::Open(*W); }   // 不是该开的时候（开发命令）：同 XW.Court open
 		return XWCourtDay::IsInCourt(*W);
 	}
@@ -161,9 +161,9 @@ namespace XWC3Court
 		if (!C) { return FText::GetEmpty(); }
 		const FYields PerTurn = XWCityYields::ComputeCivilizationYields(*W, YogCiv());
 		FString Lines;
-		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
+		for (int32 T = 0; T < static_cast<int32>(EProgressTree::Num); ++T)
 		{
-			const EProgressTree Tree = (EProgressTree)T;
+			const EProgressTree Tree = static_cast<EProgressTree>(T);
 			const FName Cur = C->Progress.GetCurrentResearch(Tree);
 			const FProgressNode* N = Cur.IsNone() ? nullptr : W->GetTrees().FindNode(Cur);
 			const FText TreeName = XWText::Get(Tree == EProgressTree::Technology ? TEXT("UI.Court.TreeTech") : TEXT("UI.Court.TreeCivic"));
@@ -188,7 +188,7 @@ namespace XWC3Court
 
 	void OpenStarChart()
 	{
-		XWC3Stars::Open();   // C3 第 18 步：开新的星位图（旧面板第 26 步删）
+		XWC3Stars::Open();
 	}
 
 	int32& EndingFrom() { static int32 V = INDEX_NONE; return V; }

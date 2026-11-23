@@ -99,7 +99,7 @@ namespace XWC3MenusImpl
 		return Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost)));
 	}
 
-	/** 无所不知、无处不在两项（11-7 甲：临世里只亮无所不知） */
+	/** 无所不知、无处不在两项（临世里只亮无所不知） */
 	void AddPlacePowers(TArray<XWC3::FMenuItem>& Items, int32 Tile, bool bSeparator)
 	{
 		const FXWWorld* W = XWC3Court::World();
@@ -170,15 +170,15 @@ namespace XWC3Menus
 		const bool bInCourt = XWCourtDay::IsInCourt(*W);
 		TArray<XWC3::FMenuItem> Items;
 		const TFunction<void(FPersonHandle)> Opener = PersonOpener();
-		Items.Add(OpenItem(TEXT("UI.Menu.ViewPerson"), TEXT("person"), (bool)Opener, 12, FSimpleDelegate::CreateLambda([Opener, H]() { if (Opener) { Opener(H); } })));
-		// 听心声：亚当在囚走万子同感（不花），否则看这个人（加价）（11-3 甲）
+		Items.Add(OpenItem(TEXT("UI.Menu.ViewPerson"), TEXT("person"), static_cast<bool>(Opener), 12, FSimpleDelegate::CreateLambda([Opener, H]() { if (Opener) { Opener(H); } })));
+		// 听心声：亚当在囚走万子同感（不花），否则看这个人（加价）
 		const bool bKin = XWAdam::IsCaged(*W);
 		FXWCommand L; L.Verb = bKin ? ECommandVerb::YogPanel : ECommandVerb::YogLook; L.Target = H;
 		XWC3::FMenuItem Listen = PowerItem(TEXT("UI.Menu.Listen"), L, bKin ? XWText::Get(TEXT("UI.Menu.AdamLent")) : CostNote(EYogAbility::LookPerson), false);
 		Listen.Icon = TEXT("listen");
 		Listen.bSeparatorBefore = true;
 		Items.Add(Listen);
-		// 召见：临世里去召见段（年里为突发召见随第 5 步，先灰着）
+		// 召见：临世里去召见段（年里为突发召见先灰着）
 		XWC3::FMenuItem Summon;
 		Summon.Icon = TEXT("summon");
 		Summon.Text = XWText::Get(TEXT("UI.Menu.Summon"));
@@ -205,7 +205,7 @@ namespace XWC3Menus
 		if (Lord.IsSet()) { Head = FText::Format(FText::FromString(TEXT("{0} · {1}")), Head, XWTheme::Fmt(TEXT("UI.Menu.Lord"), TEXT("Who"), NodeName(*W, FNetNode::Of(Lord)))); }
 		TArray<XWC3::FMenuItem> Items;
 		const TFunction<void(FCityHandle)> Opener = CityOpener();
-		Items.Add(OpenItem(TEXT("UI.Menu.ViewCity"), TEXT("locate"), (bool)Opener, 13, FSimpleDelegate::CreateLambda([Opener, CH]() { if (Opener) { Opener(CH); } })));
+		Items.Add(OpenItem(TEXT("UI.Menu.ViewCity"), TEXT("locate"), static_cast<bool>(Opener), 13, FSimpleDelegate::CreateLambda([Opener, CH]() { if (Opener) { Opener(CH); } })));
 		AddPlacePowers(Items, C->CenterTile, true);
 		const TFunction<void(int32)>* TileOpen = TileOpeners().Find(TEXT("Tile"));
 		const int32 Tile = C->CenterTile;
@@ -224,7 +224,7 @@ namespace XWC3Menus
 		if (!W || !W->GetGrid().IsValidIndex(Tile)) { return; }
 		FPersonHandle Here;
 		W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!Here.IsSet() && P.IsOnMap() && P.TileIndex == Tile && !P.IsMonster()) { Here = H; } });
-		if (Here.IsSet()) { ShowPerson(Here, At); return; }   // 人 > 城 > 地块（11-1 甲）
+		if (Here.IsSet()) { ShowPerson(Here, At); return; }   // 人 > 城 > 地块
 		const FCityHandle City = XWCityDefense::GetCityAtCenter(*W, Tile);
 		if (City.IsSet()) { ShowCity(City, At); return; }
 		TArray<XWC3::FMenuItem> Items;
@@ -235,7 +235,7 @@ namespace XWC3Menus
 		const TFunction<void(FCityHandle)> Opener = CityOpener();
 		if (Owner.IsSet())
 		{
-			XWC3::FMenuItem M = OpenItem(TEXT("UI.Menu.ViewCity"), TEXT("locate"), (bool)Opener, 13, FSimpleDelegate::CreateLambda([Opener, Owner]() { if (Opener) { Opener(Owner); } }));
+			XWC3::FMenuItem M = OpenItem(TEXT("UI.Menu.ViewCity"), TEXT("locate"), static_cast<bool>(Opener), 13, FSimpleDelegate::CreateLambda([Opener, Owner]() { if (Opener) { Opener(Owner); } }));
 			M.bSeparatorBefore = true;
 			Items.Add(M);
 		}

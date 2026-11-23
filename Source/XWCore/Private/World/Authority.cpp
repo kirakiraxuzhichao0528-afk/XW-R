@@ -64,17 +64,17 @@ FWillParts GetWillParts(const FXWWorld& World, FPersonHandle Who, FCivilizationH
 	const FKingRegard R = GetRegard(World, Who, King);
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 	W.Grace = R.Grace;
-	W.Grace += XWModifiers::Apply(World, FModifierTarget::OfPerson(Who), TEXT("PeerObedience"), 0.0f);   // 世袭荫庇制：有爵的人更听令（条件 Peer，内容审核第 5 批）
+	W.Grace += XWModifiers::Apply(World, FModifierTarget::OfPerson(Who), TEXT("PeerObedience"), 0.0f);   // 世袭荫庇制：有爵的人更听令（条件 Peer）
 	W.Dread = Pa.WillDread * R.Dread;
 	W.Hate = R.Hate;
 	W.Legitimacy = Pa.WillLegitimacy * (GetLegitimacy(World, Civ) - 50.0f);
 	W.Loyalty = Pa.WillLoyalty * (XWNetwork::Get(World, Me, TEXT("Loyalty"), FNetNode::Of(King)) - Pa.WillLoyaltyBase);
 	W.Faith = Pa.WillFaith * ((C && C->PrimaryGod.IsSet() ? XWNetwork::Get(World, Me, TEXT("Faith"), FNetNode::Of(C->PrimaryGod)) : 0.0f) - Pa.WillFaithBase);
 	if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), Me)) { W.Leverage = Pa.WillLeverage; }   // 王握着他的把柄
-	if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), Me)) { W.Hostage = Pa.WillHostage; }   // 王扣着他最在乎的人（以情为质，L6）
+	if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), Me)) { W.Hostage = Pa.WillHostage; }   // 王扣着他最在乎的人（以情为质）
 	W.Favor = Pa.WillFavorOwed * XWNetwork::GetCount(World, Me, FNetNode::Of(King), TEXT("FavorOwed"));   // 王欠他的人情（讨价还价写的）
 	{
-		TArray<FCityHandle> Mine;   // 欠饷（L4-5）：本国各城欠他几回合
+		TArray<FCityHandle> Mine;   // 欠饷：本国各城欠他几回合
 		World.GetCities().GetCitiesOf(Civ, Mine);
 		int32 Owed = 0;
 		for (FCityHandle H : Mine) { Owed += XWNetwork::GetCount(World, Me, FNetNode::Of(H), TEXT("Arrears")); }
@@ -111,7 +111,7 @@ FKingRegard GetAverageRegard(const FXWWorld& World, FCivilizationHandle Civ)
 
 float GetLegitimacy(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	// 本国人对王尊敬的平均（0 ~ 100；2.0 落地 B7-9，世界构造第十一节第 6 条）。每国每回合算一次，缓存在世界临时块里（不进存档）
+	// 本国人对王尊敬的平均（0 ~ 100；世界构造第十一节第 6 条）。每国每回合算一次，缓存在世界临时块里（不进存档）
 	FAuthorityScratch& Cache = World.Scratch.Authority;
 	if (Cache.LegitTurn != World.GetCurrentTurn()) { Cache.LegitTurn = World.GetCurrentTurn(); Cache.LegitCache.Reset(); }
 	if (const float* Hit = Cache.LegitCache.Find(Civ)) { return *Hit; }
@@ -131,7 +131,7 @@ float GetLegitimacy(const FXWWorld& World, FCivilizationHandle Civ)
 
 void AddLegitimacy(FXWWorld& World, FCivilizationHandle Civ, float Amount, FName Reason)
 {
-	// 加减名分 = 加减本国每个人对王的尊敬（2.0 落地 B7-9：没有能直接加减的名分了）
+	// 加减名分 = 加减本国每个人对王的尊敬（名分不另存）
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	if (!King.IsSet() || Amount == 0.0f) { return; }
 	TArray<FPersonHandle> People;
@@ -142,7 +142,7 @@ void AddLegitimacy(FXWWorld& World, FCivilizationHandle Civ, float Amount, FName
 
 void TickYear(FXWWorld& World)
 {
-	// 歌者舞台、大剧院（效果 KingRespectPerYear，B5 楼表）：每年让本城的人对王尊敬 + 这么多（2.0 落地 B7-9，取代传颂点数）
+	// 歌者舞台、大剧院（效果 KingRespectPerYear，楼表）：每年让本城的人对王尊敬 + 这么多
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);   // 注册表序：确定
 	for (FCityHandle C : Cities)

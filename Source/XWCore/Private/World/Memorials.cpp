@@ -132,7 +132,7 @@ namespace
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("ReadOnly")), D.bReadOnly, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("AI")), D.bAI, OutErrors);
-			D.CaseKind = XWData::ParseIdCell(T, Row, TEXT("CaseKind"));   // 案（2.0 落地 C1-2）
+			D.CaseKind = XWData::ParseIdCell(T, Row, TEXT("CaseKind"));   // 案
 			XWData::ParseIdList(T, Row, TEXT("Asks"), D.Asks);
 			XWData::ParseEnumCell(T, Row, TEXT("Subject"), &GetCaseSubjectId, D.Subject, OutErrors, true, ECaseSubject::None);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Sudden")), D.bSudden, OutErrors);
@@ -184,7 +184,7 @@ const FMemorial* Find(const FXWWorld& World, int32 Id)
 
 int32 CountBlocking(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	if (Civ.IsSet() && Civ == XWYogStart::FindYogCivilization(World)) { return XWCases::CountOpenSudden(World, Civ); }   // 犹格之国：突发的案处理完才能结束这一年（用户 11-08，C1-5）
+	if (Civ.IsSet() && Civ == XWYogStart::FindYogCivilization(World)) { return XWCases::CountOpenSudden(World, Civ); }   // 犹格之国：突发的案处理完才能结束这一年
 	int32 N = 0;
 	for (const FMemorial& M : World.Memorials.List)
 	{
@@ -234,7 +234,7 @@ bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemo
 	if (bReadOnly && Verdict != EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialReadOnly")); }
 	if (!bReadOnly && Verdict == EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialNeedsVerdict")); }
 	if (Verdict == EMemorialVerdict::Amend && M->Bundle.Num() > 0) { return Why(TEXT("Command.MemorialNoProposal")); }   // 谋划的献策：只准、驳、留中，不改
-	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet() && M->Bundle.Num() == 0 && M->Cause != TEXT("SacrificePlea")) { return Why(TEXT("Command.MemorialNoProposal")); }   // 求情（L5b）：准了就是不献，没有要下的令
+	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet() && M->Bundle.Num() == 0 && M->Cause != TEXT("SacrificePlea")) { return Why(TEXT("Command.MemorialNoProposal")); }   // 求情：准了就是不献，没有要下的令
 	return true;
 }
 
@@ -257,8 +257,8 @@ bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWC
 	Out.Amount = P.Amount;
 	Out.Slot = P.Slot;
 	Out.Ids = P.Ids;
-	Out.Case = M->Case;   // 差事禀报归回这一卷（内容审核第 2 批）
-	const bool bPlayer = World.IsPlayerControlled(M->Civ);   // 别国的王批的：以那一国的王的名义、来源规则兜底（L8c5）
+	Out.Case = M->Case;   // 差事禀报归回这一卷
+	const bool bPlayer = World.IsPlayerControlled(M->Civ);   // 别国的王批的：以那一国的王的名义、来源规则兜底
 	Out.Issuer = bPlayer ? World.GetProtagonist() : World.GetRulerOf(M->Civ);
 	Out.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
 	Out.bRescripted = true;
@@ -310,7 +310,7 @@ int32 SubmitCaseDraft(FXWWorld& World, int32 Thread, FPersonHandle Author, const
 
 namespace
 {
-	/** 给敕令的「改」查这一本（内容审核第 2 批）：敕令那一层不往上调奏章 */
+	/** 给敕令的「改」查这一本：敕令那一层不往上调奏章 */
 	XWEdicts::FAmendTarget LookupForAmend(const FXWWorld& World, int32 Id, FCivilizationHandle Civ)
 	{
 		XWEdicts::FAmendTarget T;
@@ -354,7 +354,7 @@ bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out)
 		C.Issuer = bPlayer && World.GetProtagonist().IsSet() ? World.GetProtagonist() : World.GetRulerOf(M->Civ);
 		C.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
 		C.Scheme = M->Scheme;   // 挂在这桩谋划下
-		C.bRescripted = false;   // 每道照常下：路是 Edict 的占这次临世的次数（用户定）
+		C.bRescripted = false;   // 每道照常下：路是 Edict 的占这次临世的次数
 		Out.Add(MoveTemp(C));
 	}
 	return Out.Num() > 0;
@@ -391,8 +391,8 @@ void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle
 	}
 	M->Status = EMemorialStatus::Done;
 	M->Verdict = Verdict;
-	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend); }   // 联名上书（L3d-5）
-	if (M->Cause == TEXT("MarriagePlea") && Verdict == EMemorialVerdict::Reject && M->Proposal.TargetCiv.IsSet())   // 驳了和亲（内容审核第 2 批）：那国对本国态度 −，来书了结
+	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend); }   // 联名上书
+	if (M->Cause == TEXT("MarriagePlea") && Verdict == EMemorialVerdict::Reject && M->Proposal.TargetCiv.IsSet())   // 驳了和亲：那国对本国态度 −，来书了结
 	{
 		XWRelations::AddOpinion(World, M->Proposal.TargetCiv, M->Civ, EOpinionSource::RejectedDemand, -P.MarriageSnub);
 		XWPacts::ClearMarriageOffer(World, M->Proposal.TargetCiv, M->Civ);
@@ -409,7 +409,7 @@ void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle
 	E.Other = By;
 	E.Id = M->Cause;
 	E.Count = M->Id;
-	E.Amount = (float)Verdict;
+	E.Amount = static_cast<float>(Verdict);
 	XWEvents::Note(World, MoveTemp(E));
 }
 
@@ -440,7 +440,7 @@ bool CanDelegate(const FXWWorld& World, FCivilizationHandle Civ, FName Group, FP
 	if (!bKnownGroup) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.NoMemorialGroup")); } return false; }
 	if (!Person.IsSet()) { return true; }   // 收回
 	const FPerson* P = Alive(World, Person);
-	if (!P || P->Civilization != Civ || P->bProtagonist || Person != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")))   // 只能交给宫务大臣府办事的人（原近臣，2.0 落地 B7）
+	if (!P || P->Civilization != Civ || P->bProtagonist || Person != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain")))   // 只能交给宫务大臣府办事的人
 	{
 		if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.BadDelegate")); }
 		return false;
@@ -459,7 +459,7 @@ FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M)
 	const FMemorialCauseDef* Cause = FindCause(M.Cause);
 	const FPersonHandle* D = Cause ? World.Memorials.Delegates.Find(Cause->Group) : nullptr;
 	const FPerson* P = D ? Alive(World, *D) : nullptr;
-	return P && P->Civilization == M.Civ ? *D : FPersonHandle();   // 代批只有玩家设（别国的王自己批，L8c5）
+	return P && P->Civilization == M.Civ ? *D : FPersonHandle();   // 代批只有玩家设（别国的王自己批）
 }
 
 EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPersonHandle Delegate, bool bProposalWorks)
@@ -499,7 +499,7 @@ void TickTurn(FXWWorld& World)
 	for (FMemorial& M : World.Memorials.List)   // 每一国的都到期、留中（L8c5）
 	{
 		if ((M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
-		if (M.Case != INDEX_NONE) { continue; }   // 进了案的等临世或当场处理，不按奏章的期限过期、不留中失望（2.0 落地 C1-5）
+		if (M.Case != INDEX_NONE) { continue; }   // 进了案的等临世或当场处理，不按奏章的期限过期、不留中失望
 		if (M.Deadline > 0 && Turn >= M.Deadline)   // 过期：按「驳得没理」算一次
 		{
 			M.Status = EMemorialStatus::Expired;
@@ -528,99 +528,9 @@ void TickYear(FXWWorld& World)
 
 namespace
 {
-void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
+/** 年终：本国两个人互为恋人、都还没成婚，求王赐婚 */
+void LoversYear(FXWWorld& World, FCivilizationHandle Civ, const FCivilization* CivData, FPersonHandle King)
 {
-	SecondBatchYear(World, Civ);   // 内容审核第 2 批：先判（动乱要比去年的民心档，年终奏报下面会把去年的换成今年的）
-	const FMemorialParams& P = Params();
-	const FPersonHandle King = World.GetRulerOf(Civ);
-	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-	if (!CivData) { return; }
-
-	// 年终奏报：每座城的城主一本，只报过线的变化（人口、民心档、城主换人）
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(Civ, Cities);
-	for (FCityHandle CH : Cities)
-	{
-		const FCity* City = World.GetCities().Find(CH);
-		if (!City) { continue; }
-		FCityYearSnapshot Now;
-		Now.Population = City->GetPopulation();
-		Now.Morale = (uint8)XWSerenity::ComputeCityMorale(CH, World).Level;
-		Now.Governor = XWGovernor::GetGovernor(World, *City);
-		if (const FCityYearSnapshot* Last = World.Memorials.LastYear.Find(CH); Last && Now.Governor.IsSet() && Now.Governor != King)
-		{
-			const int32 Delta = Now.Population - Last->Population;
-			const bool bPop = Last->Population > 0 && FMath::Abs((float)Delta) >= P.YearChangeShare * Last->Population;
-			if (bPop || Now.Morale != Last->Morale || Now.Governor != Last->Governor)
-			{
-				FDraft D;
-				D.Cause = TEXT("YearReport");
-				D.Author = Now.Governor;
-				D.Subject = Now.Governor;
-				D.Amount = (float)Delta;
-				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
-				D.Args.Add(NumArg(TEXT("Population"), (float)Now.Population));
-				D.Args.Add(RawArg(TEXT("Morale"), GetSerenityLevelName((ESerenityLevel)Now.Morale)));
-				TrySubmit(World, MoveTemp(D));
-			}
-		}
-		if (const FCityYearSnapshot* Old = World.Memorials.LastYear.Find(CH)) { Now.CultPct = Old->CultPct; }   // 外神信众占比由第二批事由记
-		World.Memorials.LastYear.Add(CH, Now);
-
-		// 请愿：民心跌到不安以下，城里推一个人出来（2.0 落地 B5：惶惑并进不安）
-		if (Now.Morale >= (uint8)ESerenityLevel::Uneasy)
-		{
-			for (FPersonHandle H : City->Citizens)
-			{
-				if (H == Now.Governor || H == King || !Alive(World, H)) { continue; }
-				FDraft D;
-				D.Cause = TEXT("Petition");
-				D.Author = H;
-				D.Subject = Now.Governor;
-				D.Amount = (float)Now.Morale;
-				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
-				D.Proposal = EdictProposal(TEXT("Amnesty"), FPersonHandle());
-				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
-				break;
-			}
-		}
-	}
-
-	// 官员：请安、弹劾（告老 L9c 删了：本作求突破延寿，2026-10-30 用户定）
-	TArray<FPersonHandle> Officials;
-	for (FPersonHandle H : CivData->People)
-	{
-		if (H != King && Alive(World, H) && XWOffices::GetOffice(World, H)) { Officials.Add(H); }
-	}
-	for (FPersonHandle A : Officials)
-	{
-		const FKingRegard R = XWAuthority::GetRegard(World, A, King);
-		if (R.Grace < P.GreetingGraceBelow)   // 恩低的更爱写表讨好
-		{
-			FDraft D;
-			D.Cause = TEXT("Greeting");
-			D.Author = A;
-			TrySubmit(World, MoveTemp(D));
-		}
-		for (FPersonHandle B : Officials)   // 弹劾：恨同僚，或握着他的把柄，或嫉妒情敌（第一版落地 L6）
-		{
-			if (A == B) { continue; }
-			const float Grudge = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B));   // 怨恨并进恨（2.0 落地 B4-4）
-			const float Line = P.ImpeachGrudge * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("ImpeachLinePct")).Percent / 100.0f) - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截（L8c6-7）
-			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
-			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
-			FDraft D;
-			D.Cause = TEXT("Impeach");
-			D.Author = A;
-			D.Subject = B;
-			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(B)));
-			D.Proposal = EdictProposal(TEXT("Demote"), B);
-			TrySubmit(World, MoveTemp(D));
-			break;   // 一年弹劾一个
-		}
-	}
-
-	// 情爱：本国两个人互为恋人、都还没成婚，求王赐婚
 	for (FPersonHandle A : CivData->People)
 	{
 		const FRelationBook* Book = Alive(World, A) ? XWNetwork::FindBook(World, FNetNode::Of(A)) : nullptr;
@@ -645,8 +555,110 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 			TrySubmit(World, MoveTemp(D));
 		}
 	}
+}
 
-	FirstBatchYear(World, Civ);   // 2.0 落地 C1-3
+/** 年终：官员请安、弹劾 */
+void OfficialsYear(FXWWorld& World, FCivilizationHandle Civ, const FCivilization* CivData, FPersonHandle King, const FMemorialParams& P)
+{
+	TArray<FPersonHandle> Officials;
+	for (FPersonHandle H : CivData->People)
+	{
+		if (H != King && Alive(World, H) && XWOffices::GetOffice(World, H)) { Officials.Add(H); }
+	}
+	for (FPersonHandle A : Officials)
+	{
+		const FKingRegard R = XWAuthority::GetRegard(World, A, King);
+		if (R.Grace < P.GreetingGraceBelow)   // 恩低的更爱写表讨好
+		{
+			FDraft D;
+			D.Cause = TEXT("Greeting");
+			D.Author = A;
+			TrySubmit(World, MoveTemp(D));
+		}
+		for (FPersonHandle B : Officials)   // 弹劾：恨同僚，或握着他的把柄，或嫉妒情敌
+		{
+			if (A == B) { continue; }
+			const float Grudge = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B));
+			const float Line = P.ImpeachGrudge * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("ImpeachLinePct")).Percent / 100.0f) - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截
+			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
+			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
+			FDraft D;
+			D.Cause = TEXT("Impeach");
+			D.Author = A;
+			D.Subject = B;
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(B)));
+			D.Proposal = EdictProposal(TEXT("Demote"), B);
+			TrySubmit(World, MoveTemp(D));
+			break;   // 一年弹劾一个
+		}
+	}
+}
+
+void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
+{
+	SecondBatchYear(World, Civ);   // 先判（动乱要比去年的民心档，年终奏报下面会把去年的换成今年的）
+	const FMemorialParams& P = Params();
+	const FPersonHandle King = World.GetRulerOf(Civ);
+	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+	if (!CivData) { return; }
+
+	// 年终奏报：每座城的城主一本，只报过线的变化（人口、民心档、城主换人）
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle CH : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CH);
+		if (!City) { continue; }
+		FCityYearSnapshot Now;
+		Now.Population = City->GetPopulation();
+		Now.Morale = static_cast<uint8>(XWSerenity::ComputeCityMorale(CH, World).Level);
+		Now.Governor = XWGovernor::GetGovernor(World, *City);
+		if (const FCityYearSnapshot* Last = World.Memorials.LastYear.Find(CH); Last && Now.Governor.IsSet() && Now.Governor != King)
+		{
+			const int32 Delta = Now.Population - Last->Population;
+			const bool bPop = Last->Population > 0 && FMath::Abs(static_cast<float>(Delta)) >= P.YearChangeShare * Last->Population;
+			if (bPop || Now.Morale != Last->Morale || Now.Governor != Last->Governor)
+			{
+				FDraft D;
+				D.Cause = TEXT("YearReport");
+				D.Author = Now.Governor;
+				D.Subject = Now.Governor;
+				D.Amount = static_cast<float>(Delta);
+				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
+				D.Args.Add(NumArg(TEXT("Population"), static_cast<float>(Now.Population)));
+				D.Args.Add(RawArg(TEXT("Morale"), GetSerenityLevelName(static_cast<ESerenityLevel>(Now.Morale))));
+				TrySubmit(World, MoveTemp(D));
+			}
+		}
+		if (const FCityYearSnapshot* Old = World.Memorials.LastYear.Find(CH)) { Now.CultPct = Old->CultPct; }   // 外神信众占比由第二批事由记
+		World.Memorials.LastYear.Add(CH, Now);
+
+		// 请愿：民心跌到不安以下，城里推一个人出来
+		if (Now.Morale >= static_cast<uint8>(ESerenityLevel::Uneasy))
+		{
+			for (FPersonHandle H : City->Citizens)
+			{
+				if (H == Now.Governor || H == King || !Alive(World, H)) { continue; }
+				FDraft D;
+				D.Cause = TEXT("Petition");
+				D.Author = H;
+				D.Subject = Now.Governor;
+				D.Amount = static_cast<float>(Now.Morale);
+				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
+				D.Proposal = EdictProposal(TEXT("Amnesty"), FPersonHandle());
+				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+				break;
+			}
+		}
+	}
+
+	// 官员：请安、弹劾（没有告老：本作求突破延寿）
+	OfficialsYear(World, Civ, CivData, King, P);
+
+	// 情爱：本国两个人互为恋人、都还没成婚，求王赐婚
+	LoversYear(World, Civ, CivData, King);
+
+	FirstBatchYear(World, Civ);
 }
 }
 

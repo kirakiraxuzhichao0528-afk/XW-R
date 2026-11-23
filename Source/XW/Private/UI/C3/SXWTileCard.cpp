@@ -66,7 +66,7 @@ namespace XWC3TileImpl
 		const TCHAR* Key = TEXT("UI.Tile.Dir.Here");
 		if (Dx != 0 || Dy != 0)
 		{
-			const float Ang = FMath::RadiansToDegrees(FMath::Atan2(-(float)Dy, (float)Dx));   // 行往下增：北是 −Row
+			const float Ang = FMath::RadiansToDegrees(FMath::Atan2(-static_cast<float>(Dy), static_cast<float>(Dx)));   // 行往下增：北是 −Row
 			const int32 Oct = ((FMath::RoundToInt(Ang / 45.f) % 8) + 8) % 8;
 			static const TCHAR* Keys[] = { TEXT("UI.Tile.Dir.E"), TEXT("UI.Tile.Dir.NE"), TEXT("UI.Tile.Dir.N"), TEXT("UI.Tile.Dir.NW"), TEXT("UI.Tile.Dir.W"), TEXT("UI.Tile.Dir.SW"), TEXT("UI.Tile.Dir.S"), TEXT("UI.Tile.Dir.SE") };
 			Key = Keys[Oct];
@@ -119,7 +119,7 @@ namespace XWC3TileImpl
 			ChildSlot
 			[
 				SNew(SCanvas)
-				+ SCanvas::Slot().Position_Lambda([this]() { return Pos; }).Size_Lambda([this]() { return FVector2D(340.f, Body.IsValid() ? FMath::Max(10.f, (float)Body->GetDesiredSize().Y) : 10.f); }).HAlign(HAlign_Left).VAlign(VAlign_Top)   // 槽高跟着卡（原来写死 10，底板塌成一条线）
+				+ SCanvas::Slot().Position_Lambda([this]() { return Pos; }).Size_Lambda([this]() { return FVector2D(340.f, Body.IsValid() ? FMath::Max(10.f, static_cast<float>(Body->GetDesiredSize().Y)) : 10.f); }).HAlign(HAlign_Left).VAlign(VAlign_Top)   // 槽高跟着卡（写死高度的话底板会塌成一条线）
 				[
 					SNew(SBox).WidthOverride(340.f).Visibility_Lambda([this]() { return bOnScreen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })[SAssignNew(Body, SBox)]
 				]
@@ -139,7 +139,7 @@ namespace XWC3TileImpl
 			if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->GetViewportSize(Vp); }
 			FVector2D Px;
 			if (!R || !PC || Tile == INDEX_NONE || !PC->ProjectWorldLocationToScreen(R->GetTileIconAnchor(Tile), Px)) { return; }
-			const double Scale = 1.0 / FMath::Max(0.01, (double)SXWLayerHost::DesignScale(Vp));   // 与层宿主同一个缩放
+			const double Scale = 1.0 / FMath::Max(0.01, static_cast<double>(SXWLayerHost::DesignScale(Vp)));   // 与层宿主同一个缩放
 			const FVector2D Design(1600.0, 900.0);   // 弹卡层在居中的 1600 x 900 设计框里：减去信封边
 			const FVector2D D = Px * Scale - (FVector2D(Vp.X, Vp.Y) * Scale - Design) * 0.5;
 			if (D.X < 0.0 || D.Y < 0.0 || D.X > Design.X || D.Y > Design.Y) { return; }
@@ -178,46 +178,10 @@ namespace XWC3TileImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Rows];
 	}
 
-	void STileCard::Rebuild()
+	/** 「地面」一组：危险、地形、产出、资源与水、改良与路、地形特色、归属（T2 ~ T8） */
+	static TSharedRef<SVerticalBox> GroundRows(const FXWWorld* W, int32 Tile, FCivilizationHandle Civ, const FCivilizationKnowledge* K, const FTile& Tl, const FLandmarkDef* Lm,
+		const FCivilizationProgress* Progress, bool bVisible)
 	{
-		const FXWWorld* W = XWC3Court::World();
-		if (!W || !W->GetGrid().IsValidIndex(Tile)) { Body->SetContent(SNullWidget::NullWidget); return; }
-		const FCivilizationHandle Civ = XWC3Court::YogCiv();
-		const FCivilizationKnowledge* K = Civ.IsSet() ? W->GetKnowledge(Civ) : nullptr;
-		const bool bExplored = !K || K->IsExplored(Tile);
-		const bool bVisible = !K || K->IsVisible(Tile);
-		const bool bFull = bOmni || XWYogAbilities::IsPresentAt(*W, Tile);
-		auto Close = []() { XWC3Tile::Close(); };
-
-		TSharedRef<SVerticalBox> Card = SNew(SVerticalBox);
-		auto Frame = [this, bFull, Close](const TSharedRef<SWidget>& Inner)
-		{
-			Body->SetContent(
-				SNew(SOverlay)
-				+ SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(bFull ? GodLight : Ink)).Padding(bFull ? 2.f : 1.5f)
-					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(XWTheme::Panel)).Padding(FMargin(16.f, 12.f, 16.f, 12.f))[Inner]]]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -12.f, -12.f, 0.f))[SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)[CloseButton(FSimpleDelegate::CreateLambda(Close))]]);
-		};
-		if (!bExplored)
-		{
-			Frame(Label(T(TEXT("UI.Tile.Unexplored")), Kai(ESize::L, true), Dim));
-			return;
-		}
-		// 不在视野：地面读本国的认知地图（32-3 甲）
-		const FTile& Tl = bVisible || !K ? W->GetMap().GetTile(Tile) : K->GetBelievedMap().GetTile(Tile);
-		const FLandmarkDef* Lm = XWLandmarks::FindAt(bVisible || !K ? W->GetMap() : K->GetBelievedMap(), Tile);
-		const FCivilization* MyCiv = W->GetEntities().FindCivilization(Civ);
-		const FCivilizationProgress* Progress = MyCiv ? &MyCiv->Progress : nullptr;
-
-		// T1 卡头
-		FText Name = Lm ? FText::FromString(Lm->DisplayName)
-			: Tl.Feature != EFeatureType::None ? FText::Format(FText::FromString(TEXT("{0} · {1}")), FText::FromString(GetTerrainName(Tl.Terrain)), FText::FromString(GetFeatureName(Tl.Feature)))
-			: FText::FromString(GetTerrainName(Tl.Terrain));
-		FText Sub = Lm ? XWTheme::Fmt(TEXT("UI.Tile.LandmarkSub"), TEXT("Class"), FText::FromString(GetLandmarkClassName(Lm->Class)), TEXT("N"), I(Lm->TileCount), TEXT("Where"), Where(*W, Tile, Civ)) : Where(*W, Tile, Civ);
-		Card->AddSlot().AutoHeight()[Label(Name, Kai(ESize::ExtraLarge, true), Cream)];
-		Card->AddSlot().AutoHeight()[Label(Sub, Sans(ESize::S), Dim, true, 300.f)];
-
-		// 地面
 		TSharedRef<SVerticalBox> Ground = SNew(SVerticalBox);
 		auto AddG = [&Ground](const FText& N, const TSharedRef<SWidget>& V) { Ground->AddSlot().AutoHeight().Padding(0.f, 2.f)[Row(N, V)]; };
 		// T2 危险（有才出，整行红字）
@@ -243,7 +207,7 @@ namespace XWC3TileImpl
 			const FYields Y = FYieldTable::GetPlaceholder().ComputeTileYields(bVisible || !K ? W->GetMap() : K->GetBelievedMap(), Tile, Progress);
 			TSharedRef<SHorizontalBox> Hb = SNew(SHorizontalBox);
 			static const TCHAR* Icons[] = { TEXT("city/y-food"), TEXT("city/y-prod"), TEXT("city/y-gold"), TEXT("city/y-sci"), TEXT("city/y-cul"), TEXT("city/y-div") };
-			for (int32 K2 = 0; K2 < (int32)EYieldType::Num; ++K2)
+			for (int32 K2 = 0; K2 < static_cast<int32>(EYieldType::Num); ++K2)
 			{
 				if (Y.Values[K2] == 0.f) { continue; }
 				const FSlateBrush* B = Image(Icons[K2]);
@@ -283,11 +247,15 @@ namespace XWC3TileImpl
 				const FCivilization* OC = W->GetEntities().FindCivilization(O->Civilization);
 				AddG(T(TEXT("UI.Tile.Owner")), SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth()[SNew(SLink).Text(FText::FromString(O->Name)).OnClicked(FSimpleDelegate::CreateLambda([OwnerH]() { XWC3City::Open(OwnerH); }))]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Label(OC && OC->Name != O->Name ? FText::FromString(OC->Name) : FText::GetEmpty(), Sans(ESize::M), O->Civilization == Civ ? Gold : XWTheme::Text)]);   // 国名与城名相同（首都）时只写一次（巡检第二轮 R2-G8）
+					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[Label(OC && OC->Name != O->Name ? FText::FromString(OC->Name) : FText::GetEmpty(), Sans(ESize::M), O->Civilization == Civ ? Gold : XWTheme::Text)]);   // 国名与城名相同（首都）时只写一次
 			}
 		}
+		return Ground;
+	}
 
-		// 人与事
+	/** 「人与事」一组：所在人物、探索点、工地（T9 ~ T11） */
+	static TSharedRef<SVerticalBox> PeopleRows(const FXWWorld* W, int32 Tile, FCivilizationHandle Civ, bool bVisible, bool bFull)
+	{
 		TSharedRef<SVerticalBox> People = SNew(SVerticalBox);
 		auto AddP = [&People](const FText& N, const TSharedRef<SWidget>& V) { People->AddSlot().AutoHeight().Padding(0.f, 2.f)[Row(N, V)]; };
 		// T9 所在人物
@@ -344,13 +312,60 @@ namespace XWC3TileImpl
 			{
 				if (E.Status != EErrandStatus::Active || !XWImprove::IsTileWorkKind(E.Kind) || E.TargetTile != Tile) { continue; }
 				const FImprovementDef* Def = XWImprovements::Find(E.Goal);
-				const int32 Left = FMath::Max(1, FMath::CeilToInt((float)FMath::Max(0, E.Deadline - W->GetCurrentTurn()) / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear)));
+				const int32 Left = FMath::Max(1, FMath::CeilToInt(static_cast<float>(FMath::Max(0, E.Deadline - W->GetCurrentTurn())) / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear)));
 				Work = XWTheme::Fmt(TEXT("UI.Tile.WorkLine"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : E.Goal.ToString()), TEXT("N"), I(Left));
 				bWork = true;
 				break;
 			}
 			if (bWork) { AddP(T(TEXT("UI.Tile.Work")), Val(Work)); }
 		}
+		return People;
+	}
+
+	void STileCard::Rebuild()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W || !W->GetGrid().IsValidIndex(Tile)) { Body->SetContent(SNullWidget::NullWidget); return; }
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		const FCivilizationKnowledge* K = Civ.IsSet() ? W->GetKnowledge(Civ) : nullptr;
+		const bool bExplored = !K || K->IsExplored(Tile);
+		const bool bVisible = !K || K->IsVisible(Tile);
+		const bool bFull = bOmni || XWYogAbilities::IsPresentAt(*W, Tile);
+		auto Close = []() { XWC3Tile::Close(); };
+
+		TSharedRef<SVerticalBox> Card = SNew(SVerticalBox);
+		auto Frame = [this, bFull, Close](const TSharedRef<SWidget>& Inner)
+		{
+			Body->SetContent(
+				SNew(SOverlay)
+				+ SOverlay::Slot()[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(bFull ? GodLight : Ink)).Padding(bFull ? 2.f : 1.5f)
+					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(XWTheme::Panel)).Padding(FMargin(16.f, 12.f, 16.f, 12.f))[Inner]]]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -12.f, -12.f, 0.f))[SNew(SBox).WidthOverride(30.f).HeightOverride(30.f)[CloseButton(FSimpleDelegate::CreateLambda(Close))]]);
+		};
+		if (!bExplored)
+		{
+			Frame(Label(T(TEXT("UI.Tile.Unexplored")), Kai(ESize::L, true), Dim));
+			return;
+		}
+		// 不在视野：地面读本国的认知地图
+		const FTile& Tl = bVisible || !K ? W->GetMap().GetTile(Tile) : K->GetBelievedMap().GetTile(Tile);
+		const FLandmarkDef* Lm = XWLandmarks::FindAt(bVisible || !K ? W->GetMap() : K->GetBelievedMap(), Tile);
+		const FCivilization* MyCiv = W->GetEntities().FindCivilization(Civ);
+		const FCivilizationProgress* Progress = MyCiv ? &MyCiv->Progress : nullptr;
+
+		// T1 卡头
+		FText Name = Lm ? FText::FromString(Lm->DisplayName)
+			: Tl.Feature != EFeatureType::None ? FText::Format(FText::FromString(TEXT("{0} · {1}")), FText::FromString(GetTerrainName(Tl.Terrain)), FText::FromString(GetFeatureName(Tl.Feature)))
+			: FText::FromString(GetTerrainName(Tl.Terrain));
+		FText Sub = Lm ? XWTheme::Fmt(TEXT("UI.Tile.LandmarkSub"), TEXT("Class"), FText::FromString(GetLandmarkClassName(Lm->Class)), TEXT("N"), I(Lm->TileCount), TEXT("Where"), Where(*W, Tile, Civ)) : Where(*W, Tile, Civ);
+		Card->AddSlot().AutoHeight()[Label(Name, Kai(ESize::ExtraLarge, true), Cream)];
+		Card->AddSlot().AutoHeight()[Label(Sub, Sans(ESize::S), Dim, true, 300.f)];
+
+		// 地面
+		TSharedRef<SVerticalBox> Ground = GroundRows(W, Tile, Civ, K, Tl, Lm, Progress, bVisible);
+
+		// 人与事
+		TSharedRef<SVerticalBox> People = PeopleRows(W, Tile, Civ, bVisible, bFull);
 
 		Card->AddSlot().AutoHeight()[Group(T(TEXT("UI.Tile.GroupGround")), Ground)];
 		if (People->NumSlots() > 0) { Card->AddSlot().AutoHeight()[Group(T(TEXT("UI.Tile.GroupPeople")), People)]; }

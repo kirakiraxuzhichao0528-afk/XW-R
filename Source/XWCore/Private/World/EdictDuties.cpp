@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 敕令：许诺、指派专人与考评、国策的两条（代码规范 B1 从 EdictActions.cpp 拆出）
+// 敕令：许诺、指派专人与考评、国策的两条（其余敕令在 EdictActions.cpp）
 
 #include "World/Edicts.h"
 #include "World/EdictsShared.h"
@@ -53,7 +53,7 @@ namespace XWEdicts
 {
 namespace Shared
 {
-	// --- 许诺（L3b-5）-----------------------------------------------------------
+	// --- 许诺 ------------------------------------------------------------------
 
 	/** 违约：信任降、怨恨升、名分降（过审许诺过期没赏、保他的人被下了坏事敕令） */
 	void BreakPromise(FXWWorld& World, const FEdictPromise& Promise, FName Reason)
@@ -71,7 +71,7 @@ namespace Shared
 		if (Promise.Document != INDEX_NONE) { XWDocs::SetPinned(World, Promise.Document, false); }
 	}
 
-	/** 对 Subject 下了坏事敕令：保他的承诺全违约（L3d-4） */
+	/** 对 Subject 下了坏事敕令：保他的承诺全违约 */
 	void BreakSpares(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Subject)
 	{
 		for (int32 I = World.Edicts.Promises.Num() - 1; I >= 0; --I)
@@ -100,29 +100,29 @@ namespace Shared
 	FCityPlanItem PlanItemOf(const FXWCommand& C)
 	{
 		FCityPlanItem I;
-		I.Kind = C.Slot >= 0 && C.Slot < (int32)ECityPlanKind::Num ? (ECityPlanKind)C.Slot : ECityPlanKind::Num;
+		I.Kind = C.Slot >= 0 && C.Slot < static_cast<int32>(ECityPlanKind::Num) ? static_cast<ECityPlanKind>(C.Slot) : ECityPlanKind::Num;
 		I.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
 		I.Tile = I.Kind == ECityPlanKind::Building ? INDEX_NONE : C.Tile;
 		return I;
 	}
 
-	/** 赏赐、收买的钱从哪出：bFlag = 王的内帑（他的个人持有，第一版落地 L4-3），否则国库 */
+	/** 赏赐、收买的钱从哪出：bFlag = 王的内帑（他的个人持有），否则国库 */
 	FHolder PayerOf(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)
 	{
 		return C.bFlag ? FHolder::OfPerson(World.GetRulerOf(Civ)) : FHolder::Treasury(Civ);
 	}
 
-	// --- 内容审核第 1 批（2026-11-12；方案 DevDocs/5-Flow/Plans/方案草稿/内容审核/批1-敕令.md）-----------------
+	// --- 指派专人、考评（方案 DevDocs/5-Flow/Plans/方案草稿/内容审核/批1-敕令.md）-----------------
 
 	/** 指派专人的四件事：关系网络「职守」（人 → 本国，一种一位） */
 	const FName DutyKinds[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")),
-		FName(TEXT("Duty.FoundCity")), FName(TEXT("Duty.Trial")), FName(TEXT("Duty.Rescue")) };   // 建城、闯神迹、救人（两个入口梳理 T2，第 172、184 ~ 186 问）
+		FName(TEXT("Duty.FoundCity")), FName(TEXT("Duty.Trial")), FName(TEXT("Duty.Rescue")) };   // 建城、闯神迹、救人
 
 	static bool IsDutyKind(FName Id) { for (FName D : DutyKinds) { if (D == Id) { return true; } } return false; }
 	/** 首都派工、首都营建要人在首都 */
 	static bool IsCapitalDuty(FName Id) { return Id == DutyKinds[0] || Id == DutyKinds[1]; }
 
-	/** 能兼的（方案第四节，用户 11-12）：首都派工 + 首都营建；在外的几件（传教、探索、建城、闯神迹、救人）之间 */
+	/** 能兼的：首都派工 + 首都营建；在外的几件（传教、探索、建城、闯神迹、救人）之间 */
 	static bool DutiesCompatible(FName A, FName B) { return A != B && IsCapitalDuty(A) == IsCapitalDuty(B); }
 
 	FCommandResult CheckAssignDuty(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)
@@ -173,7 +173,7 @@ namespace Shared
 		return P && XWCaptives::IsCaptive(World, H) && XWCaptives::GetCaptor(World, H) == Civ;
 	}
 
-	/** 考绩出档（用户 11-12 定甲：教区署按记录出档，王照准或逐个改）：查出过贪污的罢官；最近几年办的差事办成按评价 1 ~ 4 分、办砸扣分，分够升一品、小于 0 罢官，其余留任 */
+	/** 考绩出档（教区署按记录出档，王照准或逐个改）：查出过贪污的罢官；最近几年办的差事办成按评价 1 ~ 4 分、办砸扣分，分够升一品、小于 0 罢官，其余留任 */
 	FName ProposeEvaluation(const FXWWorld& World, FPersonHandle Person)
 	{
 		const FEdictParams& P = Params();
@@ -183,7 +183,7 @@ namespace Shared
 		for (const FErrand& E : World.Errands.List)
 		{
 			if (E.Leader != Person || E.EndTurn < Since || E.Status == EErrandStatus::Active) { continue; }
-			Score += E.Status == EErrandStatus::Succeeded ? (float)((int32)E.Grade + 1) : -P.EvaluateFailPenalty;
+			Score += E.Status == EErrandStatus::Succeeded ? static_cast<float>(static_cast<int32>(E.Grade) + 1) : -P.EvaluateFailPenalty;
 		}
 		return Score >= P.EvaluateUpScore ? FName(TEXT("Up")) : Score < 0.0f ? FName(TEXT("Dismiss")) : FName(TEXT("Keep"));
 	}
@@ -204,7 +204,7 @@ namespace Shared
 		return false;
 	}
 
-	/** 降一品：同一个机构、同一线里品低一级、还有空位的官（没有就留在原位；内容审核第 4 批） */
+	/** 降一品：同一个机构、同一线里品低一级、还有空位的官（没有就留在原位） */
 	static bool DemoteOneGrade(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person)
 	{
 		const FOfficeDef* Now = XWOffices::GetOffice(World, Person);
@@ -220,7 +220,7 @@ namespace Shared
 		return false;
 	}
 
-	/** 教区署每年考绩（内容审核第 4 批）：三品以下的官照第 1 批的评分出档，升一品、留、降一品，当场生效；主事对本党宽一档；被降的人记恨主事 */
+	/** 教区署每年考绩：三品以下的官照考绩出档的评分出档，升一品、留、降一品，当场生效；主事对本党宽一档；被降的人记恨主事 */
 	static void EvaluateDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		(void)Count;
@@ -245,7 +245,7 @@ namespace Shared
 		}
 	}
 
-	/** 戒律署审案（内容审核第 4 批）：黯影地牢里三品以下的本国人自己判——主事恨他的续关一年，其余放出，查出过贪的罚俸；三品以上留给王 */
+	/** 戒律署审案：黯影地牢里三品以下的本国人自己判——主事恨他的续关一年，其余放出，查出过贪的罚俸；三品以上留给王 */
 	static void TrialsDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		(void)Count;
@@ -256,15 +256,15 @@ namespace Shared
 		for (FPersonHandle H : Held)
 		{
 			const FOfficeDef* O = XWOffices::GetOffice(World, H);
-			if (O && O->Grade <= 3) { continue; }   // 死刑和三品以上拟罪进案卷等临世（用户 11-08）：案的事由随第 2 批
+			if (O && O->Grade <= 3) { continue; }   // 死刑和三品以上拟罪进案卷等临世
 			if (XWNetwork::Get(World, FNetNode::Of(Doer), TEXT("Hatred"), FNetNode::Of(H)) >= Params().TrialGrudgeLine) { continue; }   // 主事恨他：判重一档，续关
 			XWCaptives::Free(World, H, TEXT("Tried"), XWCaptives::GetPrison(World, H));
 			if (XWRevenue::GetExposed(World, H) > 0.0f && !XWRevenue::IsDocked(World, H)) { XWRevenue::DockPay(World, H); }
 		}
 	}
 
-	/** 黯影圣典每年监视（内容审核第 4 批）：对王恨最高的几个本国人（朋党头领先），照敕令「监视」派人。
-	 *  走职守的同一条路（两个入口梳理 T8）：王授权、主事经手（Delegate），不占临世次数；照常过检查与听令，不施压、不强行，被拒了今年就少办一件 */
+	/** 黯影圣典每年监视：对王恨最高的几个本国人（朋党头领先），照敕令「监视」派人。
+	 *  走职守的同一条路：王授权、主事经手（Delegate），不占临世次数；照常过检查与听令，不施压、不强行，被拒了今年就少办一件 */
 	static void WatchDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
@@ -311,7 +311,7 @@ namespace Shared
 	}
 
 	/**
-	 * 国策的两条（内容审核第 5 批）：一族连罪制——下狱、处死、罢官的人，家里的成年人对王怕 +、恨 +，一起罚俸一年；
+	 * 国策的两条：一族连罪制——下狱、处死、罢官的人，家里的成年人对王怕 +、恨 +，一起罚俸一年；
 	 * 勤务考核制——差事过了期限没办成，承办的人罚俸一年
 	 */
 	void OnPolicyEvent(FXWWorld& World, const FWorldEvent& Event)

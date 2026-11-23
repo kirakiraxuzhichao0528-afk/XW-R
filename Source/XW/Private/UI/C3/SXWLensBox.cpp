@@ -90,7 +90,7 @@ namespace XWC3LensImpl
 			const AXWDemoPlayerController* PC = Controller();
 			Shown = PC ? PC->GetLens() : EXWLens::None;
 			bShownLegend = Legend();
-			// 样张 33（巡检 F4 / F5）：透镜钮一排（当前的下沿朱线），「图例」金字、与透镜钮隔开；图例是透镜盒上方单独一块不透明的板
+			// 样张 33：透镜钮一排（当前的下沿朱线），「图例」金字、与透镜钮隔开；图例是透镜盒上方单独一块不透明的板
 			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			for (const FLensDef& D : Lenses)
 			{

@@ -31,7 +31,7 @@
 
 namespace XWC3HubImpl
 {
-	/** 拖进来带着的那一份（第 5 步召见、群聊接收时读） */
+	/** 拖进来带着的那一份（召见、群聊接收时读） */
 	int32& CarriedThread() { static int32 V = INDEX_NONE; return V; }
 	/** 可选的四样，照样张 05 的次序 */
 	struct FItem { const TCHAR* Seg; const TCHAR* Icon; };
@@ -67,7 +67,7 @@ namespace XWC3HubImpl
 	}
 
 	/**
-	 * 入口页背景 bg/hall 正中那道门拱：上半截在面板后面，面板下面只剩两道金竖线伸到底，像多出一个空框（巡检 F4）。
+	 * 入口页背景 bg/hall 正中那道门拱：上半截在面板后面，面板下面只剩两道金竖线伸到底，像多出一个空框。
 	 * 用地面的颜色把面板以下的两道竖线和底边盖掉（金线在 1600 × 900 里 x 638 ~ 641、958 ~ 961，底边 y 896 ~ 899）
 	 */
 	class SArchMask : public SLeafWidget
@@ -173,7 +173,7 @@ namespace XWC3CourtHub
 				.bSelected_Lambda([I]() { return Sel() == I; })
 				.OnHovered(FSimpleDelegate::CreateLambda([I]() { Sel() = I; }))
 				.OnClicked(FSimpleDelegate::CreateLambda([I]() { Sel() = I; Enter(I); }))
-				.OnThreadDropped(FOnThreadDropped::CreateLambda([I](int32 Thread) { Sel() = I; CarriedThread() = Thread; if (FString(Items[I].Seg) == TEXT("Seg.Docs")) { XWC3Docs::Carry(Thread); } else { XWC3Talk::CarryInto(Thread); } Enter(I); }))   // 拖一份祈愿到这一项上 = 带着这份进去（批阅文书停在这份；召见第 5 步先选上递的人）
+				.OnThreadDropped(FOnThreadDropped::CreateLambda([I](int32 Thread) { Sel() = I; CarriedThread() = Thread; if (FString(Items[I].Seg) == TEXT("Seg.Docs")) { XWC3Docs::Carry(Thread); } else { XWC3Talk::CarryInto(Thread); } Enter(I); }))   // 拖一份祈愿到这一项上 = 带着这份进去（批阅文书停在这份；召见先选上递的人）
 			];
 		}
 
@@ -188,7 +188,7 @@ namespace XWC3CourtHub
 			];
 		XWC3Guide::Mark(TEXT("Court.End"), End);
 
-		// 右边一张说明：现在选中的那一样做什么。照样张 05 的 .tip：不留空标题行（原来顶上空约 60），宽 320（原 300 折出单字「实。」）
+		// 右边一张说明：现在选中的那一样做什么。照样张 05 的 .tip：不留空标题行，宽 320（300 会折出单字「实。」）
 		const float HelpW = 320.f;
 		TSharedRef<SWidget> Help = SNew(STextBlock).WrapTextAt(HelpW - 36.f).Font(Sans(ESize::M)).ColorAndOpacity(FSlateColor(XWTheme::Text)).LineHeightPercentage(1.15f)
 			.Text_Lambda([]() { return Key(Items[FMath::Clamp(Sel(), 0, NumItems - 1)].Seg, TEXT("Help")); });
@@ -227,13 +227,13 @@ namespace XWC3CourtHub
 		ShellRef() = Shell;
 		const FXWWorld* W = XWC3Court::World();
 		const FString Seg = Segment.ToString();
-		if (Seg == TEXT("Seg.Oracle")) { return XWC3Oracle::MakePage(Shell); }   // C3 第 2 步：神谕页
-		if (Seg == TEXT("Seg.Memorials") && XWC3Memorials::OwnsMain()) { return XWC3Memorials::MakePage(Shell); }
-		if (Seg == TEXT("Seg.Docs") && XWC3Docs::IsActive()) { return XWC3Docs::MakePage(Shell); }
-		if (Seg == TEXT("Seg.SecretOrder")) { return XWC3Edict::MakeSecretPage(Shell); }   // C3 第 6 步：密令
-		if (Seg == TEXT("Seg.Council")) { return XWC3Talk::MakeCouncilPage(Shell); }   // C3 第 5 步：议事会、召见、密室小议
+		if (Seg == TEXT("Seg.Oracle")) { return XWC3Oracle::MakePage(Shell); }   // 神谕页
+		if (Seg == TEXT("Seg.Memorials") && XWC3Memorials::OwnsMain()) { return XWC3Memorials::MakePage(Shell); }   // 呈册（没有祈愿时走下面的「无事」页）
+		if (Seg == TEXT("Seg.Docs") && XWC3Docs::IsActive()) { return XWC3Docs::MakePage(Shell); }   // 批阅文书（没有祈愿时走下面的「无事」页）
+		if (Seg == TEXT("Seg.SecretOrder")) { return XWC3Edict::MakeSecretPage(Shell); }   // 密令
+		if (Seg == TEXT("Seg.Council")) { return XWC3Talk::MakeCouncilPage(Shell); }   // 议事会、召见、密室小议
 		if (Seg == TEXT("Seg.Summons")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("Summons")); }
-		if (Seg == TEXT("Seg.SmallCouncil")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("SmallCouncil")); }   // C3 第 4 步：批阅文书（没有祈愿时照旧「无事」页）   // C3 第 3 步：呈册（没有祈愿时照旧「无事」页）
+		if (Seg == TEXT("Seg.SmallCouncil")) { return XWC3Talk::MakeSummonsPage(Shell, TEXT("SmallCouncil")); }
 		// 这一段的页在第几步做（C3.md 第五节）
 		int32 Step = 5;
 		if (Seg == TEXT("Seg.Oracle")) { Step = 2; } else if (Seg == TEXT("Seg.Memorials")) { Step = 3; } else if (Seg == TEXT("Seg.Docs")) { Step = 4; } else if (Seg == TEXT("Seg.SecretOrder")) { Step = 6; }
@@ -243,7 +243,7 @@ namespace XWC3CourtHub
 		TSharedRef<SWidget> Mid = bNothing
 			? MakeEmptyState(XWText::Get(TEXT("UI.Court.Nothing")), XWText::Get(TEXT("UI.Court.NothingFlavor")))
 			: MakeEmptyState(XWText::Get(*(FString(TEXT("UI.Court.Seg.")) + Seg)), XWTheme::Fmt(TEXT("UI.Court.PageLater"), TEXT("Step"), XWText::Int(Step)));
-		// 这一段自己的背景（巡检 F4：「无事」页原来是平的暗紫底，和前后几页不连）：批阅文书是书桌、呈册是呈册的底、议事会是议事厅
+		// 这一段自己的背景（「无事」页不用平的暗紫底，和前后几页连上）：批阅文书是书桌、呈册是呈册的底、议事会是议事厅
 		const TCHAR* Bg = Seg == TEXT("Seg.Docs") ? TEXT("docs/desk") : Seg == TEXT("Seg.Memorials") ? TEXT("memo/bg") : Seg == TEXT("Seg.Council") ? TEXT("talk/council") : nullptr;
 		TSharedRef<SOverlay> O = SNew(SOverlay);
 		if (Bg) { O->AddSlot()[SNew(SImage).Image(Image(Bg))]; }
@@ -324,7 +324,7 @@ namespace XWC3CourtHub
 					]
 				];
 			}
-			return SNew(SSwitchFrame)[Strip];   // 深底 + 墨框 + 细金线（巡检 F4：原来是平的灰紫块、像调试面板）
+			return SNew(SSwitchFrame)[Strip];   // 深底 + 墨框 + 细金线（不用平的灰紫块，那样像调试面板）
 	}
 
 	FReply OnHubKey(const FKeyEvent& E)

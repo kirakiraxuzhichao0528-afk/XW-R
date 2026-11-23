@@ -14,7 +14,7 @@
 
 namespace
 {
-	/** ⭐ 左侧竖排的宽度。⚠️ 与开局向导美术页那条（520）不是一回事，那是内容条 */
+	/** 左侧竖排的宽度。与开局向导美术页那条（520）不是一回事，那是内容条 */
 	constexpr float SidebarWidth = 220.0f;
 }
 
@@ -47,7 +47,7 @@ void SXWWorkshopPage::Construct(const FArguments& InArgs)
 				XWMakeDivider()
 			]
 
-			// --- ⭐ 左侧竖排 + 右侧内容 ---
+			// --- 左侧竖排 + 右侧内容 ---
 			+ SVerticalBox::Slot()
 			.FillHeight(1.0f)
 			[
@@ -117,11 +117,11 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildSidebar()
 			.OnClicked_Lambda([this]() { SelectEntry(EEntry::CharacterMaker); })
 		]
 
-		// --- ⭐⭐ 后续内容用**一行注脚**交代 ---
+		// --- 后续内容用**一行注脚**交代 ---
 		//
-		//   ⚠️⚠️ **不摆一列点不动的置灰按钮。** 这个工程里反复出现同一条判断：
-		//      ⭐ 「一个永远不成立的东西比没有更误导人」。
-		//      ⚠️ 一排灰按钮会让人反复去点、去猜哪个能用。
+		//   **不摆一列点不动的置灰按钮。** 这个工程里反复出现同一条判断：
+		//      「一个永远不成立的东西比没有更误导人」。
+		//      一排灰按钮会让人反复去点、去猜哪个能用。
 		+ SVerticalBox::Slot()
 		.FillHeight(1.0f)
 		.VAlign(VAlign_Bottom)
@@ -138,7 +138,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildSidebar()
 
 TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 {
-	// ⏳ 现在只有一条内容。⚠️ 加条目时这里改成 switch。
+	// 现在只有一条内容。加条目时这里改成 switch。
 	return SNew(SVerticalBox)
 
 		+ SVerticalBox::Slot()
@@ -161,7 +161,7 @@ TSharedRef<SWidget> SXWWorkshopPage::BuildContent() const
 			.AutoWrapText(true)
 		]
 
-		// ⚠️ 说清楚它会换场景 —— ⭐ 点下去画面会整个变，不打招呼会像卡了
+		// 说清楚它会换场景 —— 点下去画面会整个变，不打招呼会像卡了
 		+ SVerticalBox::Slot()
 		.AutoHeight()
 		.Padding(0.0f, 10.0f, 0.0f, 0.0f)
@@ -200,7 +200,7 @@ void SXWWorkshopPage::SelectEntry(EEntry Entry)
 
 FReply SXWWorkshopPage::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
-	// ⭐ Esc 退回主菜单 —— ⚠️ 与设置页、读档页一致
+	// Esc 退回主菜单 —— 与设置页、读档页一致
 	if (InKeyEvent.GetKey() == EKeys::Escape)
 	{
 		OnClose.ExecuteIfBound();

@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 
 /**
- * C3 第 3 步：只读的奏章纸（规格-03 M5；第 4 步批阅文书加印架与盖印处）。
+ * 只读的奏章纸（规格-03 M5；批阅文书另加印架与盖印处）。
  */
 namespace XWC3Petition
 {

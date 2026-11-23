@@ -9,36 +9,35 @@
 
 /**
  * ============================================================================
- * 游戏内界面的基础控件（MF.1）
+ * 游戏内界面的基础控件
  * ============================================================================
  *
- * ⭐ 所有面板、按钮、弹窗都从这里拼，颜色字号一律取 FXWStyle。
+ * 所有面板、按钮、弹窗都从这里拼，颜色字号一律取 FXWStyle。
  *
- *   SXWPanel          面板：背景模糊 + 墨紫毛玻璃 + 上沿高光 + 金色角括号（R-9 照界面原型，原来的双线描边与四角回纹不用了）
+ *   SXWPanel          面板：背景模糊 + 墨紫毛玻璃 + 上沿高光 + 金色角括号（照界面原型）
  *   XWPaintPolygon    在控件里填一个多边形（切角、缎带、菱形格；Slate 没有 clip-path）
- *   SXWShape          形状块：切角 / 缎带 / 菱形底 + 斜纹 + 角括号；SXWShapeButton 是能点的那种（R-9）
+ *   SXWShape          形状块：切角 / 缎带 / 菱形底 + 斜纹 + 角括号；SXWShapeButton 是能点的那种
  *   SXWButton         按钮：主（猩红）/ 次（骨白细线）/ 列表项
  *   SXWVersionLabel   版本号（读 ProjectVersion）
  *   SXWConfirmDialog  二次确认弹窗（全屏压暗 + 居中面板）
  *
- * ⚠️ 角花不用 SVG：原始文件放进 Content/ 会被编辑器自动导入成资产，
+ * 角花不用 SVG：原始文件放进 Content/ 会被编辑器自动导入成资产，
  *    所以直接在 OnPaint 里画线，效果与样稿的 SVG 相同。
  * ============================================================================
  */
 
 /**
- * ⭐ 一条淡金分隔线（高 1 px）。
+ * 一条淡金分隔线（高 1 px）。
  *
- * ⚠️⚠️ NB.0（2026-09-20）从 7 个 UI 文件里合过来 —— 它们各自在匿名命名空间里
- *    写了一份**完全相同**的 `MakeDivider()`。平时各自成块相安无事，
- *    ⭐⭐ 但 unity build 把其中两个并进同一个编译单元就是**重定义**，
- *    ⚠️ 而分组只要模块里**多一个 .cpp** 就会变 —— 下一个加文件的人莫名其妙地红。
+ * ⚠️ 只放这一份，别在各 UI 文件的匿名命名空间里各写一个 `MakeDivider()`：
+ *    unity build 把其中两个并进同一个编译单元就是**重定义**，
+ *    而分组只要模块里**多一个 .cpp** 就会变 —— 下一个加文件的人莫名其妙地红。
  */
 XW_API TSharedRef<SWidget> XWMakeDivider();
 
 /**
  * 在控件的几何里填一个多边形（点是控件本地坐标，按顺序围一圈；从重心扇形三角化，凸的、星形的都行）。
- * R-9：原型的切角、缎带、菱形格、回合块都用它画。
+ * 原型的切角、缎带、菱形格、回合块都用它画。
  */
 XW_API void XWPaintPolygon(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
 	TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color);
@@ -78,7 +77,7 @@ private:
 	FLinearColor Accent = FLinearColor::Transparent;
 };
 
-/** 形状块的外形（R-9 照界面原型的 clip-path） */
+/** 形状块的外形（照界面原型的 clip-path） */
 enum class EXWShape : uint8
 {
 	Rect,
@@ -90,7 +89,7 @@ enum class EXWShape : uint8
 };
 
 /**
- * 形状块（R-9）：先填一个多边形底（可带斜纹、金色角括号），再画子控件。
+ * 形状块：先填一个多边形底（可带斜纹、金色角括号），再画子控件。
  * 原型里的猩红回合块、结束回合缎带、朝政入口格、精力菱形都用它；要能点就套在 SXWShapeButton 里。
  */
 class XW_API SXWShape : public SCompoundWidget
@@ -133,7 +132,7 @@ private:
 };
 
 /**
- * 能点的形状块（R-9）：底色按普通 / 悬停 / 按下换，悬停时往 HoverShift 那边挪一点（原型的格子悬停左移 8 px、缎带上浮 2 px）。
+ * 能点的形状块：底色按普通 / 悬停 / 按下换，悬停时往 HoverShift 那边挪一点（原型的格子悬停左移 8 px、缎带上浮 2 px）。
  * 子控件是按钮上的内容（字、图标、角标）。
  */
 class XW_API SXWShapeButton : public SCompoundWidget

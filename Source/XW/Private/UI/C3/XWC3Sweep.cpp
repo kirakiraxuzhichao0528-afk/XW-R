@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 巡检（2026-11-20，主会话转用户：界面偏移、重叠一次查全）：开发命令 XW.UI.Sweep <标签> [quit] [只截名字以它开头的]
+// 界面巡检（界面偏移、重叠一次查全）：开发命令 XW.UI.Sweep <标签> [quit] [只截名字以它开头的]
 // 依次打开全部 C3 界面（走 XW.UI.Show 同一套），每个界面停一会儿截一张带界面的图，
 // 存到 Saved/XW/Sweep/<标签>/<序号>_<界面名>.png（标签一般写分辨率，如 1280x720）。截完可选退出。
 // 只截游戏视口（FScreenshotRequest），不截桌面、不抢焦点。
@@ -52,7 +52,7 @@ namespace XWC3SweepImpl
 		{ TEXT("OracleReveal"), TEXT("XW.UI.Show AllGatesCancel|XW.UI.Show OracleReveal") },
 		{ TEXT("YearReport"), TEXT("XW.UI.Show YearReport") },
 		{ TEXT("YearReport2"), TEXT("XW.UI.Show YearReport|XW.UI.Show YearPage.2") },
-		{ TEXT("Events"), TEXT("XW.UI.Show EventCard WarOnUs") },   // 大事卡队列空时整屏没东西（巡检第二轮 R2-G7）：截一张样例卡
+		{ TEXT("Events"), TEXT("XW.UI.Show EventCard WarOnUs") },   // 大事卡队列空时整屏没东西：截一张样例卡
 		{ TEXT("Person"), TEXT("XW.UI.Show Person") },
 		{ TEXT("PersonHeart"), TEXT("XW.UI.Show Person 0 Heart") },
 		{ TEXT("City"), TEXT("XW.UI.Show City") },

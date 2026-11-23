@@ -79,7 +79,7 @@ void SXWTileResourceLayer::RebuildCache(const FXWWorld& World, FCivilizationHand
 	CachedMarkers.Reset();
 
 	const FWorldMap& Map = World.GetMap();
-	const int32 TileCount = Map.GetMainGrid().GetTileCount();   // 隐藏带子不画（B8c / B2-7）
+	const int32 TileCount = Map.GetMainGrid().GetTileCount();   // 隐藏带子不画
 
 	// 句柄未设 = 自由视角：不过滤
 	const FCivilizationProgress* Viewer = nullptr;
@@ -99,7 +99,7 @@ void SXWTileResourceLayer::RebuildCache(const FXWWorld& World, FCivilizationHand
 
 		if (Knowledge && Viewer)
 		{
-			// ⭐ 文明视角：与 AI 同一个查询——见过 + 学会认（2026-09-26，1-e）
+			// 文明视角：与 AI 同一个查询——见过 + 学会认
 			Resource = Knowledge->GetPerceivedResource(Index, *Viewer);
 		}
 		else
@@ -119,6 +119,47 @@ void SXWTileResourceLayer::RebuildCache(const FXWWorld& World, FCivilizationHand
 		}
 
 		CachedMarkers.Add({ Index, Resource });
+	}
+}
+
+// 逐格画缓存里的资源标记：色块 + 中文名的第一个字
+void SXWTileResourceLayer::PaintMarkers(AXWMapRenderer* Renderer, const FIntRect& ViewRect, const FMatrix& ViewProjection, const FVector2D& PixelToLocal, const FVector2D& LocalSize,
+	const FGeometry& AllottedGeometry, FSlateWindowElementList& OutDrawElements, int32 BoxLayer, int32 TextLayer, const FSlateBrush* Box, const FSlateFontInfo& LabelFont) const
+{
+	for (const FMarker& Marker : CachedMarkers)
+	{
+		FVector Anchor = Renderer->GetTileIconAnchor(Marker.TileIndex);
+		Anchor.Z += ResourceIconWorldZOffset;
+
+		FVector2D ScreenPx = FVector2D::ZeroVector;
+		if (!FSceneView::ProjectWorldToScreen(Anchor, ViewRect, ViewProjection, ScreenPx))
+		{
+			continue;
+		}
+		ScreenPx = XWFisheye::RenderToDisplay(ScreenPx - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼
+
+		const FVector2D Centre(ScreenPx.X * PixelToLocal.X, ScreenPx.Y * PixelToLocal.Y + MarkerOffsetY);
+		if (Centre.X < -ResourceScreenMargin || Centre.Y < -ResourceScreenMargin
+			|| Centre.X > LocalSize.X + ResourceScreenMargin || Centre.Y > LocalSize.Y + ResourceScreenMargin)
+		{
+			continue;
+		}
+
+		const FVector2f TopLeft(static_cast<float>(Centre.X) - MarkerSize * 0.5f, static_cast<float>(Centre.Y) - MarkerSize * 0.5f);
+		const EResourceClass Class = Marker.Resource->Class;
+
+		FSlateDrawElement::MakeBox(
+			OutDrawElements, BoxLayer,
+			AllottedGeometry.ToPaintGeometry(FVector2f(MarkerSize, MarkerSize), FSlateLayoutTransform(TopLeft)),
+			Box, ESlateDrawEffect::None, BackgroundOf(Class));
+
+		// 中文名的第一个字
+		const FString Label = Marker.Resource->DisplayName.Left(1);
+		const FVector2f TextTopLeft(TopLeft.X + MarkerSize * 0.14f, TopLeft.Y - MarkerSize * 0.04f);
+		FSlateDrawElement::MakeText(
+			OutDrawElements, TextLayer,
+			AllottedGeometry.ToPaintGeometry(FVector2f(MarkerSize, MarkerSize), FSlateLayoutTransform(TextTopLeft)),
+			Label, LabelFont, ESlateDrawEffect::None, ForegroundOf(Class));
 	}
 }
 
@@ -202,41 +243,7 @@ int32 SXWTileResourceLayer::OnPaint(const FPaintArgs& Args, const FGeometry& All
 	const FSlateBrush* Box = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
 	const FSlateFontInfo LabelFont = FXWStyle::Font(EXWFontSize::Caption, /*bBold*/ true);
 
-	for (const FMarker& Marker : CachedMarkers)
-	{
-		FVector Anchor = Renderer->GetTileIconAnchor(Marker.TileIndex);
-		Anchor.Z += ResourceIconWorldZOffset;
-
-		FVector2D ScreenPx = FVector2D::ZeroVector;
-		if (!FSceneView::ProjectWorldToScreen(Anchor, ViewRect, ViewProjection, ScreenPx))
-		{
-			continue;
-		}
-		ScreenPx = XWFisheye::RenderToDisplay(ScreenPx - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
-
-		const FVector2D Centre(ScreenPx.X * PixelToLocal.X, ScreenPx.Y * PixelToLocal.Y + MarkerOffsetY);
-		if (Centre.X < -ResourceScreenMargin || Centre.Y < -ResourceScreenMargin
-			|| Centre.X > LocalSize.X + ResourceScreenMargin || Centre.Y > LocalSize.Y + ResourceScreenMargin)
-		{
-			continue;
-		}
-
-		const FVector2f TopLeft((float)Centre.X - MarkerSize * 0.5f, (float)Centre.Y - MarkerSize * 0.5f);
-		const EResourceClass Class = Marker.Resource->Class;
-
-		FSlateDrawElement::MakeBox(
-			OutDrawElements, BoxLayer,
-			AllottedGeometry.ToPaintGeometry(FVector2f(MarkerSize, MarkerSize), FSlateLayoutTransform(TopLeft)),
-			Box, ESlateDrawEffect::None, BackgroundOf(Class));
-
-		// 中文名的第一个字
-		const FString Label = Marker.Resource->DisplayName.Left(1);
-		const FVector2f TextTopLeft(TopLeft.X + MarkerSize * 0.14f, TopLeft.Y - MarkerSize * 0.04f);
-		FSlateDrawElement::MakeText(
-			OutDrawElements, TextLayer,
-			AllottedGeometry.ToPaintGeometry(FVector2f(MarkerSize, MarkerSize), FSlateLayoutTransform(TextTopLeft)),
-			Label, LabelFont, ESlateDrawEffect::None, ForegroundOf(Class));
-	}
+	PaintMarkers(Renderer, ViewRect, ViewProjection, PixelToLocal, LocalSize, AllottedGeometry, OutDrawElements, BoxLayer, TextLayer, Box, LabelFont);
 
 	return TextLayer + 1;
 }

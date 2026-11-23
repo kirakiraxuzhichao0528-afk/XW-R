@@ -9,9 +9,9 @@
 class FXWWorld;
 
 /**
- * C3 只读面板共用的几样（第 14、15 步起，系统梳理 4）：
+ * C3 只读面板共用的几样：
  *   人名 / 城名链接与它们的右键菜单、红点、表格的一行。
- * 局内只读：菜单里只有看、听心声（权能，照第 3 步呈册的同一张）、在地图上显示；没有改世界的项。
+ * 局内只读：菜单里只有看、听心声（权能，照呈册的同一张）、在地图上显示；没有改世界的项。
  */
 namespace XWC3Read
 {
@@ -22,9 +22,9 @@ namespace XWC3Read
 	/** 回合 → 第几年 */
 	int32 YearOf(const FXWWorld& World, int32 Turn);
 
-	/** 人名链接：左键选中他（旧人物面板，第 12 步换新的）；右键人的菜单 */
+	/** 人名链接：左键开人物面板；右键人的菜单 */
 	TSharedRef<SWidget> PersonLink(FPersonHandle Person, const FSlateFontInfo& Font);
-	/** 城名链接：左键开城市面板（第 13 步的新面板）；右键城的菜单 */
+	/** 城名链接：左键开城市面板；右键城的菜单 */
 	TSharedRef<SWidget> CityLink(FCityHandle City, const FSlateFontInfo& Font);
 	TSharedRef<SWidget> PersonMenu(FPersonHandle Person);
 	TSharedRef<SWidget> CityMenu(FCityHandle City);

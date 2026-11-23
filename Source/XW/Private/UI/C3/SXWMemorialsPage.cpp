@@ -209,7 +209,7 @@ namespace XWC3MemorialsImpl
 			TSharedRef<SOverlay> O = SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("memo/bg")))];
 			if (!W) { Body->SetContent(O); return; }
 
-			// 执事长（规格 M2；主事空着时犹格代读，3-6 甲）
+			// 执事长（规格 M2；主事空着时犹格代读）
 			const FPersonHandle Head = XWOffices::GetHead(*W, XWC3Court::YogCiv(), FName(TEXT("Inst.Chamberlain")));
 			int32 Urgent = 0;
 			for (const FDocCase* C : Book) { if (C->bSudden) { ++Urgent; } }
@@ -353,7 +353,7 @@ namespace XWC3Memorials
 		const FText B = Brief(Case);
 		T.Rows.Add(Row(TEXT("icon/g-docs"), TEXT("UI.Memorials.Content"), Subject.IsEmpty() ? B : FText::FromString(Subject.ToString() + TEXT("  ") + B.ToString()), Dim));
 		const FText Prop = ProposalName(Case);
-		if (!Prop.IsEmpty())   // 附带敕令：准奏章的提议同时下达、不占敕令（3-4 甲）
+		if (!Prop.IsEmpty())   // 附带敕令：准奏章的提议同时下达、不占敕令
 		{
 			T.Rows.Add(Row(TEXT("seal/wax"), TEXT("UI.Memorials.Proposal"), FText::FromString(Prop.ToString() + TEXT("  ") + XWText::Get(TEXT("UI.Memorials.ProposalNote")).ToString()), FLinearColor::White));
 		}

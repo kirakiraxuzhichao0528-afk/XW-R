@@ -34,8 +34,9 @@ namespace XWC3
 			static TMap<int32, TUniquePtr<FSlateRoundedBoxBrush>> Cache;
 			const int32 Key = FMath::RoundToInt(Radius * 10.f);
 			if (const TUniquePtr<FSlateRoundedBoxBrush>* F = Cache.Find(Key)) { return F->Get(); }
-			FSlateRoundedBoxBrush* B = new FSlateRoundedBoxBrush(FLinearColor::White, Radius);
-			Cache.Add(Key, TUniquePtr<FSlateRoundedBoxBrush>(B));
+			TUniquePtr<FSlateRoundedBoxBrush> Owned = MakeUnique<FSlateRoundedBoxBrush>(FLinearColor::White, Radius);
+			FSlateRoundedBoxBrush* B = Owned.Get();
+			Cache.Add(Key, MoveTemp(Owned));
 			return B;
 		}
 		FLinearColor WithAlpha(FLinearColor C, float A) { C.A = A; return C; }
@@ -150,7 +151,7 @@ namespace XWC3
 		const FColor C = Color.ToFColor(true);
 		FVector2f Centre(0.0f, 0.0f);
 		for (const FVector2f& P : LocalPoints) { Centre += P; }
-		Centre /= (float)N;
+		Centre /= static_cast<float>(N);
 		TArray<FSlateVertex> Verts;
 		TArray<SlateIndex> Indices;
 		Verts.Reserve(N + 1);
@@ -287,7 +288,7 @@ namespace XWC3
 					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
 					.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
 					[
-						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 10.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线（巡检 F2）
+						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 10.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线
 						[
 							SNew(STextBlock).Text(InArgs._Text).Font(F)
 							.ColorAndOpacity_Lambda([this, Ink0, bEnabled]()
@@ -299,7 +300,7 @@ namespace XWC3
 					]
 				]
 			];
-		if (!bEnabled && !InArgs._Why.IsEmpty())   // 做不了的不藏，下面写原因；叠在钮下方、不占行高：一排钮同高同基线（巡检 F2）
+		if (!bEnabled && !InArgs._Why.IsEmpty())   // 做不了的不藏，下面写原因；叠在钮下方、不占行高：一排钮同高同基线
 		{
 			ChildSlot[SNew(SOverlay)
 				+ SOverlay::Slot()[V]
@@ -318,7 +319,7 @@ namespace XWC3
 		OnClicked = InArgs._OnClicked;
 		FSlateFontInfo F = Kai(ESize::L);
 		F.LetterSpacing = 125;   // 2px
-		// 图标 + 名 + 数目小牌一行居中（样张 .tab：gap 8；数目不套页签名的字距，巡检 F4）
+		// 图标 + 名 + 数目小牌一行居中（样张 .tab：gap 8；数目不套页签名的字距）
 		TSharedRef<SHorizontalBox> H = SNew(SHorizontalBox);
 		if (!InArgs._Icon.IsEmpty())
 		{
@@ -518,7 +519,7 @@ namespace XWC3
 	TSharedRef<SWidget> CompareBar(const FText& Ours, const FText& Theirs, float OursShare, const FText& Word, const FText& Approx, float Width)
 	{
 		FTipFactory Tip = [Word, Approx](int32) { FTipContent C; C.Title = Word; C.Rows.Add(Label(Approx, Sans(ESize::M), XWTheme::Text)); return C; };
-		// 样张：两边名字和条在同一行，词压在分界处（巡检 F4：原来名字一行、条一行、词再一行）
+		// 样张：两边名字和条在同一行，词压在分界处
 		return SNew(SHoverTip).Tip(Tip)
 		[
 			SNew(SHorizontalBox)
@@ -568,7 +569,7 @@ namespace XWC3
 		FSlateFontInfo TF = Kai(ESize::ExtraLarge, true);
 		TF.LetterSpacing = 110;
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		if (!C.PinnedLabel.IsEmpty())   // 「已钉住」单独一行、在标题上面（巡检 F4：原来和标题同一行，贴着标题右括号）
+		if (!C.PinnedLabel.IsEmpty())   // 「已钉住」单独一行、在标题上面（和标题同一行会贴着标题右括号）
 		{
 			V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 0.f, 2.f)
 			[
@@ -926,7 +927,7 @@ namespace XWC3
 			virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(Sz, Sz); }
 			virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
 			{
-				const float K = (float)Geo.GetLocalSize().X / 18.f;
+				const float K = static_cast<float>(Geo.GetLocalSize().X) / 18.f;
 				switch (Kind)
 				{
 				case ECheck::Ok:
@@ -999,7 +1000,7 @@ namespace XWC3
 			virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D(40.0, 40.0); }
 			virtual int32 OnPaint(const FPaintArgs&, const FGeometry& Geo, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
 			{
-				const float K = (float)Geo.GetLocalSize().X / 76.f;   // 样张的 viewBox 76
+				const float K = static_cast<float>(Geo.GetLocalSize().X) / 76.f;   // 样张的 viewBox 76
 				PaintLine(Out, Layer, Geo, FVector2f(28.f, 28.f) * K, FVector2f(48.f, 48.f) * K, Gold, 3.f * K);
 				PaintLine(Out, Layer, Geo, FVector2f(48.f, 28.f) * K, FVector2f(28.f, 48.f) * K, Gold, 3.f * K);
 				return Layer;
@@ -1025,7 +1026,7 @@ namespace XWC3
 					+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
 				];
 		};
-		// 样张 11 .rep：端正的纸页（3 黑边 + 2 内线 + 深底）；原来借了批阅文书桌上那张歪放的纸 docs/paper（11-20 试玩：年报整页是斜的）
+		// 样张 11 .rep：端正的纸页（3 黑边 + 2 内线 + 深底）；不借批阅文书桌上那张歪放的纸 docs/paper（整页会是斜的）
 		TSharedRef<SWidget> Paper = bDark
 			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2, 0.f, 0.f)] + SOverlay::Slot().Padding(3.f)[Fill(Panel, 0.f, 0.f)])
 			: StaticCastSharedRef<SWidget>(SNew(SOverlay)
@@ -1074,7 +1075,7 @@ namespace XWC3
 			{
 				const FVector2f S = FVector2f(Geo.GetLocalSize());
 				const FLinearColor C = bVoice ? Voice : God;
-				PaintHGradient(Out, Layer, Geo, FVector2f::ZeroVector, S, WithAlpha(C, 0.16f), WithAlpha(Ink2, 0.9f), FMath::Clamp(FMath::CeilToInt(S.X / 2.f), 32, 400));   // 一段 2px 以内，看不出色带（巡检 F4）
+				PaintHGradient(Out, Layer, Geo, FVector2f::ZeroVector, S, WithAlpha(C, 0.16f), WithAlpha(Ink2, 0.9f), FMath::Clamp(FMath::CeilToInt(S.X / 2.f), 32, 400));   // 一段 2px 以内，看不出色带
 				PaintFrame(Out, Layer + 1, Geo, FVector2f::ZeroVector, S,
 					bVoice ? FLinearColor::FromSRGBColor(FColor(0x2a, 0x5a, 0x50)) : FLinearColor::FromSRGBColor(FColor(0x3c, 0x2f, 0x5a)), 1.5f, FLinearColor::Transparent, 0.f);
 				return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 2, Style, bParentEnabled);
@@ -1097,7 +1098,7 @@ namespace XWC3
 			SNew(SQuoteFrame).bVoice(bVoice)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(14.f, 2.f, 10.f, 0.f)   // 样张：左上一个大引号（原来是眼睛图标）
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(14.f, 2.f, 10.f, 0.f)   // 样张：左上一个大引号
 				[SNew(SBox).WidthOverride(28.f).HeightOverride(44.f)[Label(FText::FromString(TEXT("\u201C")), QuoteGlyphFont(), bVoice ? Voice : GodLight)]]
 				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 12.f, 18.f, 12.f)[Label(InText, bVoice ? VoiceFont(ESize::ExtraLarge) : Kai(ESize::ExtraLarge), C, true)]
 			]
@@ -1116,7 +1117,7 @@ namespace XWC3
 		}
 		return H;
 	}
-	// --- C3 第 1 步（临世外壳）补的部件 ---------------------------------------
+	// --- 临世外壳的部件 ---------------------------------------
 
 	namespace
 	{
@@ -1460,7 +1461,7 @@ namespace XWC3
 			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 			{
 				const FVector2f S = FVector2f(Geo.GetLocalSize());
-				// 细边至少一个物理像素、宽度取整到物理像素：缩放小于 1 时右边那道不再丢（巡检 F4）
+				// 细边至少一个物理像素、宽度取整到物理像素：缩放小于 1 时右边那道才不会丢
 				const float Phys = FMath::Max(0.01f, Geo.Scale);
 				const float OuterW = FMath::Max(1.5f, 1.f / Phys);
 				const float InnerW = FMath::Max(1.f, 1.f / Phys);
@@ -1495,7 +1496,7 @@ namespace XWC3
 		return SNew(SHoverTip).Tip(Tip)[Btn];
 	}
 
-	// --- C3 第 2 步（神谕）补的部件 ---------------------------------------------
+	// --- 神谕的部件 ---------------------------------------------
 
 	TSharedRef<SWidget> TipFrame(const TSharedRef<SWidget>& Content, float Width, const FMargin& Padding)
 	{
@@ -1571,8 +1572,8 @@ namespace XWC3
 
 	TSharedRef<SWidget> SuitToken(FName Suit, bool bLit, TAttribute<bool> bHot, float Size)
 	{
-		const float Icon = Size * 0.5f;   // 图标占圆托一半（巡检 F4：原来 28 / 60）
-		return SNew(SBox).WidthOverride(Size).HeightOverride(Size).RenderOpacity(bLit ? 1.f : 0.58f)   // 没亮的提一档，看得出花色（原来 0.3）
+		const float Icon = Size * 0.5f;   // 图标占圆托一半
+		return SNew(SBox).WidthOverride(Size).HeightOverride(Size).RenderOpacity(bLit ? 1.f : 0.58f)   // 没亮的也看得出花色
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(-6.f))
@@ -1634,7 +1635,7 @@ namespace XWC3
 		return SNew(SDispleasureBar).Before(Before).Now(Now).Full(Full).Size(FVector2D(Width, Height));
 	}
 
-	// --- C3 第 3 步（呈册）补的部件 ---------------------------------------------
+	// --- 呈册的部件 ---------------------------------------------
 
 	void SPetitionCard::Construct(const FArguments& InArgs)
 	{
@@ -1669,7 +1670,7 @@ namespace XWC3
 			]
 		];
 	}
-	// --- C3 第 12 步：只读面板框 ---
+	// --- 只读面板框 ---
 
 	TSharedRef<SWidget> ReadPane(const FReadPaneArgs& Args)
 	{
@@ -1717,8 +1718,8 @@ namespace XWC3
 		}
 		Col->AddSlot().FillHeight(1.f)[Args.Body.IsValid() ? Args.Body.ToSharedRef() : SNullWidget::NullWidget];
 
-		// 摆在居中的 1600 x 900 设计框里（左 112、上 134）：窗口宽高比不是 16:9 时也居中（11-20 试玩：面板偏左下）
-		// 键位行一律在框外左下（样张 .keys left 120、bottom 8；巡检 F4「只读面板框统一」）
+		// 摆在居中的 1600 x 900 设计框里（左 112、上 134）：窗口宽高比不是 16:9 时也居中（不居中会偏左下）
+		// 键位行一律在框外左下（样张 .keys left 120、bottom 8，各只读面板统一）
 		TSharedRef<SOverlay> Frame = SNew(SOverlay)
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
 			[
@@ -1729,7 +1730,7 @@ namespace XWC3
 			];
 		if (Args.KeyRow.Num() > 0)
 		{
-			Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(142.f, 0.f, 0.f, 4.f))[Keys(Args.KeyRow)];   // 让开左下角花（巡检第二轮 R2-G6）
+			Frame->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(142.f, 0.f, 0.f, 4.f))[Keys(Args.KeyRow)];   // 让开左下角花
 		}
 		return SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[

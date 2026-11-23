@@ -62,7 +62,7 @@ void SXWVoiceBubbles::Construct(const FArguments& InArgs)
 	CivGetter = InArgs._CivGetter;
 	OnPick = InArgs._OnPick;
 	// 爱慕粉、怨恨玫瑰、嫉妒紫、对王金、神青（界面风格的点缀色）
-	const FLinearColor Tones[(int32)ETone::Num] = { XWColors::Pink, XWColors::Rose, XWColors::Violet, XWColors::Gold, XWColors::Teal };
+	const FLinearColor Tones[static_cast<int32>(ETone::Num)] = { XWColors::Pink, XWColors::Rose, XWColors::Violet, XWColors::Gold, XWColors::Teal };
 	// 圆角框：底色取画框时传的颜色（笔刷自己的底色不管用），细边取笔刷的边色
 	for (const FLinearColor& C : Tones) { ToneBrushes.Add(FSlateRoundedBoxBrush(FLinearColor::White, 14.0f, C, 1.0f)); }
 	SetVisibility(EVisibility::HitTestInvisible);
@@ -92,7 +92,7 @@ void SXWVoiceBubbles::Pick(const FXWWorld& World, const TFunctionRef<bool(int32 
 		if (!Project(P.TileIndex, At)) { return; }
 		FInnerView IV;
 		if (!XWYogAbilities::GetInnerView(World, H, IV)) { return; }
-		// 他心里最强的一项定语气与那句话（G1 落地前的暂代：规则模板句）
+		// 他心里最强的一项定语气与那句话（暂代：规则模板句；按 V 时现问大模型还没接）
 		FCand C;
 		C.Heat = -1.0f;
 		FString Key = TEXT("Voice.Plain");
@@ -153,7 +153,7 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	{
 		FVector2D Px;
 		if (!FSceneView::ProjectWorldToScreen(Renderer->GetTileIconAnchor(Tile) + FVector(0.0, 0.0, VoiceHeadZ), ViewRect, ViewProjection, Px)) { return false; }
-		Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
+		Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼
 		Out = Px * PixelToLocal;
 		return Out.X > 40.0 && Out.X < LocalSize.X - 40.0 && Out.Y > VoiceTopReserve + 30.0 && Out.Y < LocalSize.Y - 40.0;
 	};
@@ -170,7 +170,7 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	const float WhoH = VoiceMeasure(TEXT("Ag"), WhoFont).Y;
 	const double Now = FPlatformTime::Seconds();
 	const FVector2D Cursor = AllottedGeometry.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos());
-	const FLinearColor ToneColors[(int32)ETone::Num] = { XWColors::Pink, XWColors::Rose, XWColors::Violet, XWColors::Gold, XWColors::Teal };
+	const FLinearColor ToneColors[static_cast<int32>(ETone::Num)] = { XWColors::Pink, XWColors::Rose, XWColors::Violet, XWColors::Gold, XWColors::Teal };
 
 	// 从下往上摆：撞到已摆好的就往上挪；顶上不压顶栏
 	TArray<int32> Order;
@@ -189,14 +189,14 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	for (int32 I : Order)
 	{
 		FBubble& B = Bubbles[I];
-		// 一直挂着（设置「心声气泡：一直」，L9a-15）：飘到三成处停住、不淡去，下一阵来了才换
-		const float T = bPersistent ? FMath::Min((float)(Now - B.Start), LifeSeconds * 0.3f) : (float)(Now - B.Start);
+		// 一直挂着（设置「心声气泡：一直」）：飘到三成处停住、不淡去，下一阵来了才换
+		const float T = bPersistent ? FMath::Min(static_cast<float>(Now - B.Start), LifeSeconds * 0.3f) : static_cast<float>(Now - B.Start);
 		if (T < 0.0f || T > LifeSeconds) { B.Rect = FSlateRect(); continue; }
 		float W = VoiceMeasure(B.Who, WhoFont).X;
-		for (const FString& L : B.Lines) { W = FMath::Max(W, (float)VoiceMeasure(L, TextFont).X); }
+		for (const FString& L : B.Lines) { W = FMath::Max(W, static_cast<float>(VoiceMeasure(L, TextFont).X)); }
 		const FVector2D Size(W + VoicePadX * 2.0f, WhoH + LineH * B.Lines.Num() + VoicePadY * 2.0f + 2.0f);
 		const float Rise = VoiceRise * T / LifeSeconds;
-		FVector2D Pos(Anchor[I].X - Size.X * 0.5, FMath::Max(Anchor[I].Y - Size.Y - Rise, (double)VoiceTopReserve));
+		FVector2D Pos(Anchor[I].X - Size.X * 0.5, FMath::Max(Anchor[I].Y - Size.Y - Rise, static_cast<double>(VoiceTopReserve)));
 		for (int32 Pass = 0; Pass < 6; ++Pass)
 		{
 			const FSlateRect Me(Pos, Pos + Size);
@@ -210,10 +210,10 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 
 		float Alpha = FMath::Min(1.0f, T / 0.4f) * (bPersistent ? 1.0f : FMath::Clamp((LifeSeconds - T) / 1.0f, 0.0f, 1.0f));
 		if (B.Rect.ContainsPoint(Cursor)) { Alpha *= 0.25f; }   // 移上去变淡，看得到下面
-		const FLinearColor Tone = ToneColors[(int32)B.Tone];
+		const FLinearColor Tone = ToneColors[static_cast<int32>(B.Tone)];
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(FVector2f(Size), FSlateLayoutTransform(FVector2f(Pos))),
-			&ToneBrushes[(int32)B.Tone], ESlateDrawEffect::None, VoiceFill.CopyWithNewOpacity(VoiceFill.A * Alpha));
-		FVector2f Cur((float)Pos.X + VoicePadX, (float)Pos.Y + VoicePadY);
+			&ToneBrushes[static_cast<int32>(B.Tone)], ESlateDrawEffect::None, VoiceFill.CopyWithNewOpacity(VoiceFill.A * Alpha));
+		FVector2f Cur(static_cast<float>(Pos.X) + VoicePadX, static_cast<float>(Pos.Y) + VoicePadY);
 		FSlateDrawElement::MakeText(OutDrawElements, LayerId + 1, AllottedGeometry.ToPaintGeometry(FVector2f(W, WhoH), FSlateLayoutTransform(Cur)),
 			B.Who, WhoFont, ESlateDrawEffect::None, Tone.CopyWithNewOpacity(Alpha));
 		Cur.Y += WhoH + 2.0f;

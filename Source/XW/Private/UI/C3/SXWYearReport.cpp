@@ -38,8 +38,8 @@ namespace XWC3YearImpl
 	int32& LastOpened() { static int32 V = INDEX_NONE; return V; }
 	FSimpleDelegate& Closed() { static FSimpleDelegate V; return V; }
 	int32& Page() { static int32 V = 0; return V; }
-	bool& Expanded() { static bool bValue = false; return bValue; }   // 「还有 N 条」展开（8-2 甲）
-	bool& Accounts() { static bool bValue = false; return bValue; }   // 年账一行展开（8-3 甲）
+	bool& Expanded() { static bool bValue = false; return bValue; }   // 「还有 N 条」展开
+	bool& Accounts() { static bool bValue = false; return bValue; }   // 年账一行展开
 	const EYearReportColumn Pages[] = { EYearReportColumn::Urgent, EYearReportColumn::Orders, EYearReportColumn::News, EYearReportColumn::Inform };
 	const TCHAR* PageKeys[] = { TEXT("UI.YearReport.TabUrgent"), TEXT("UI.YearReport.TabOrders"), TEXT("UI.YearReport.TabNews"), TEXT("UI.YearReport.TabInform") };
 	const int32 PageRows = 5;
@@ -57,12 +57,12 @@ namespace XWC3YearImpl
 	FText Signed(float V)
 	{
 		const int32 N = FMath::RoundToInt(V);
-		return FText::FromString(N > 0 ? FString::Printf(TEXT("+%d"), N) : N < 0 ? FString::Printf(TEXT("−%d"), -N) : FString(TEXT("±0")));   // 与顶栏同写法（巡检 F5）
+		return FText::FromString(N > 0 ? FString::Printf(TEXT("+%d"), N) : N < 0 ? FString::Printf(TEXT("−%d"), -N) : FString(TEXT("±0")));   // 与顶栏同写法
 	}
 
 	/**
-	 * 下一次临世（8-1 甲）：这一回合该开、还没开的临世写「即将开始」；否则和顶栏同一算法往后找第一个临世回合，
-	 * 写「N 年后」（下一年就开写「本年结束后」）——年报与顶栏两处对得上（巡检 F5：原来从本回合算起，开过的那次也算成「即将开始」）
+	 * 下一次临世：这一回合该开、还没开的临世写「即将开始」；否则和顶栏同一算法往后找第一个临世回合，
+	 * 写「N 年后」（下一年就开写「本年结束后」）——年报与顶栏两处对得上（从下一回合算起：本回合开过的那次不算「即将开始」）
 	 */
 	FText NextCourt(const FXWWorld& W)
 	{
@@ -86,8 +86,8 @@ namespace XWC3YearImpl
 	}
 
 	/**
-	 * 一个读数（样张 11 .rd）：一行「图标 · 名 …… 值」，值靠右、按涨跌上色；Tip 非空时名字画名词虚线、悬停出拆分（巡检 F5）。
-	 * 图标一律同一亮度的线条图（原来神谕用的 oracle/g-eye 是暗红小眼，深底上看不见）
+	 * 一个读数（样张 11 .rd）：一行「图标 · 名 …… 值」，值靠右、按涨跌上色；Tip 非空时名字画名词虚线、悬停出拆分。
+	 * 图标一律同一亮度的线条图（暗红小图标在深底上看不见）
 	 */
 	TSharedRef<SWidget> Readout(const FString& Icon, const FText& Name, const FText& Value, const FLinearColor& Col, XWC3::FTipFactory Tip)
 	{
@@ -107,7 +107,7 @@ namespace XWC3YearImpl
 			];
 	}
 
-	/** 神性、金币一年的净变化与悬停（按来源列正负，8-4 甲：看的那一年） */
+	/** 神性、金币一年的净变化与悬停（按来源列正负，看的那一年） */
 	TSharedRef<SWidget> FlowReadout(const FXWWorld& W, EYieldType Yield, const FString& Icon, const TCHAR* NameKey)
 	{
 		using namespace XWTheme;
@@ -150,7 +150,7 @@ namespace XWC3YearImpl
 			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 			[
 				Scroll(SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who), Sans(ESize::S), Dim)]   // 纸已是深底：字用亮色（原木色墨字看不见）
+					+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who), Sans(ESize::S), Dim)]   // 纸是深底：字用亮色（墨色字看不见）
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(XWMemorials::RenderSaid(*W, *M)), Sans(ESize::L), XWTheme::Text, true, 520.f)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 14.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.YearReport.Close"))).OnClicked(FSimpleDelegate::CreateLambda(Close))], 600.f)
 			]);
@@ -179,7 +179,7 @@ namespace XWC3YearImpl
 		{
 			if (bAccount) { Accounts() = !Accounts(); Refresh(); return; }
 			const FString Ic = Copy.Icon.ToString();
-			if (Ic == TEXT("Sudden") && XWC3Court::IsCourtDue()) { return; }   // 10b-8 甲：进临世处理
+			if (Ic == TEXT("Sudden") && XWC3Court::IsCourtDue()) { return; }   // 进临世处理
 			if (Ic == TEXT("Sudden") && Copy.Case != INDEX_NONE) { XWC3Docs::Carry(Copy.Case); XWC3Docs::OpenYear(); return; }   // 栏里那份亮金圈，开年里的突发页
 			if (Ic == TEXT("Errand")) { return; }
 			if (Copy.Memorial != INDEX_NONE && (Ic == TEXT("Inform") || Ic == TEXT("Account"))) { ShowMemorial(Copy.Memorial); return; }
@@ -187,7 +187,7 @@ namespace XWC3YearImpl
 			const FCity* C = W && Copy.City.IsSet() ? W->GetCities().Find(Copy.City) : nullptr;
 			XWC3Court::FocusTile(Copy.Tile != INDEX_NONE ? Copy.Tile : C ? C->CenterTile : INDEX_NONE);   // 镜头移过去，年报留着
 		};
-		const FLinearColor TitleCol = L.bUrgent ? Bad : Cream;   // 深底：亮字（原纸面墨色看不见）
+		const FLinearColor TitleCol = L.bUrgent ? Bad : Cream;   // 深底：亮字（墨色看不见）
 		TSharedRef<SWidget> Body = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 			.OnClicked_Lambda([Click]() { Click(); return FReply::Handled(); })
 			[
@@ -212,7 +212,7 @@ namespace XWC3YearImpl
 		return Body;
 	}
 
-	// ---------- 年报卷（样张 11 .rep / .rod / .tab；巡检 F5）----------
+	// ---------- 年报卷（样张 11 .rep / .rod / .tab）----------
 
 	/** 一团实心圆（圆轴头、红点） */
 	void PaintDot(FSlateWindowElementList& Out, int32 Layer, const FGeometry& Geo, const FVector2f& C, float R, const FLinearColor& Col)
@@ -235,7 +235,7 @@ namespace XWC3YearImpl
 		{
 			using namespace XWTheme;
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
-			// 轴身：3 墨边 + 深底（样张 .rod：#2a2230 → #120d14）；原来用静态圆角画刷画出来是一条白杠（巡检 F4 落地时截图看到）
+			// 轴身：3 墨边 + 深底（样张 .rod：#2a2230 → #120d14）；不用静态圆角画刷：画出来是一条白杠
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f(12.f, 6.f), FVector2f(S.X - 24.f, 24.f), FLinearColor::FromSRGBColor(FColor(0x0a, 0x07, 0x0b)));
 			XWC3::PaintRect(Out, Layer, Geo, FVector2f(15.f, 9.f), FVector2f(S.X - 30.f, 18.f), FLinearColor::FromSRGBColor(FColor(0x1e, 0x18, 0x22)));
 			XWC3::PaintRect(Out, Layer + 1, Geo, FVector2f(26.f, 10.f), FVector2f(S.X - 52.f, 2.f), FLinearColor::FromSRGBColor(FColor(0x2a, 0x22, 0x30)));   // 上沿一道亮边（渐变的意思）
@@ -324,6 +324,69 @@ namespace XWC3YearImpl
 
 	const TCHAR* PageIcons[] = { TEXT("alert/exposed"), TEXT("icon/g-summon"), TEXT("menu/locate"), TEXT("icon/g-docs") };   // 与各页行的图标同一套
 
+	/** 年报卷上的四个读数：下一次临世 · 神谕 · 神性 · 金币 */
+	TSharedRef<SWidget> YearReadouts(const FXWWorld* W)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		const FText OracleTitle = XWText::Get(TEXT("UI.YearReport.Oracle"));
+		const FText OracleNow = OracleLine(*W);
+		FTipFactory OracleTip = [OracleTitle, OracleNow](int32) { FTipContent C; C.Title = OracleTitle; C.Rows.Add(Label(OracleNow, Sans(ESize::M), XWTheme::Text, true, 260.f)); return C; };
+		TSharedRef<SWidget> Reads = SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), Cream, FTipFactory())]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[Readout(TEXT("menu/listen"), OracleTitle, OracleNow, Cream, OracleTip)]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[FlowReadout(*W, EYieldType::Divinity, TEXT("oracle/g-div"), TEXT("UI.YearReport.Divinity"))]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[FlowReadout(*W, EYieldType::Gold, TEXT("alert/unpaid"), TEXT("UI.YearReport.Gold"))]
+			];
+		return Reads;
+	}
+
+	/** 当前这一页的行（年账并成一行、超过 PageRows 收起） */
+	TSharedRef<SVerticalBox> PageList(const TArray<FYearReportLine>& Lines)
+	{
+		using namespace XWTheme;
+		using namespace XWC3;
+		TArray<FYearReportLine> Mine;
+		TArray<FYearReportLine> Acc;
+		for (const FYearReportLine& L : Lines)
+		{
+			if (L.Column != Pages[Page()]) { continue; }
+			if (L.Icon == FName(TEXT("Account"))) { Acc.Add(L); continue; }
+			Mine.Add(L);
+		}
+		Mine.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return A.bUrgent && !B.bUrgent; });
+		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+		int32 Shown = 0;
+		const int32 Limit = Expanded() ? MAX_int32 : PageRows;
+		if (Acc.Num() > 0)
+		{
+			List->AddSlot().AutoHeight()[Row(Acc[0], Acc.Num())];
+			++Shown;
+			if (Accounts()) { for (const FYearReportLine& L : Acc) { List->AddSlot().AutoHeight().Padding(24.f, 0.f, 0.f, 0.f)[Row(L)]; } }
+		}
+		for (const FYearReportLine& L : Mine)
+		{
+			if (Shown >= Limit) { break; }
+			List->AddSlot().AutoHeight()[Row(L)];
+			++Shown;
+		}
+		const int32 Left = (Mine.Num() + (Acc.Num() > 0 ? 1 : 0)) - Shown;
+		if (Left > 0)
+		{
+			List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)
+			[SNew(SButtonC3).Kind(EButton::Second).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.YearReport.More"), TEXT("N"), XWText::Int(Left))).OnClicked(FSimpleDelegate::CreateLambda([]() { Expanded() = true; Refresh(); }))];
+		}
+		if (Mine.Num() == 0 && Acc.Num() == 0) { List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f)[Label(XWText::Get(TEXT("UI.YearReport.Empty")), Sans(ESize::M), Dim)]; }
+		return List;
+	}
+
 	class SYearReport : public SCompoundWidget
 	{
 	public:
@@ -363,7 +426,7 @@ namespace XWC3YearImpl
 		{
 			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Page); }
 			Live().Reset();
-			const FSimpleDelegate D = Closed();   // 10b：该开临世出进入提醒
+			const FSimpleDelegate D = Closed();   // 该开临世时出进入提醒
 			Closed().Unbind();
 			D.ExecuteIfBound();
 		}
@@ -379,24 +442,9 @@ namespace XWC3YearImpl
 			for (const FYearReportLine& L : Lines) { for (int32 P = 0; P < 4; ++P) { if (L.Column == Pages[P]) { ++Counts[P]; } } }
 
 			// 读数两行两列（样张 11 .reads：grid 两列、gap 8）
-			const FText OracleTitle = XWText::Get(TEXT("UI.YearReport.Oracle"));
-			const FText OracleNow = OracleLine(*W);
-			FTipFactory OracleTip = [OracleTitle, OracleNow](int32) { FTipContent C; C.Title = OracleTitle; C.Rows.Add(Label(OracleNow, Sans(ESize::M), XWTheme::Text, true, 260.f)); return C; };
-			TSharedRef<SWidget> Reads = SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[Readout(TEXT("menu/presence"), XWText::Get(TEXT("UI.YearReport.NextCourt")), NextCourt(*W), Cream, FTipFactory())]
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[Readout(TEXT("menu/listen"), OracleTitle, OracleNow, Cream, OracleTip)]
-				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(0.f, 0.f, 4.f, 0.f)[FlowReadout(*W, EYieldType::Divinity, TEXT("oracle/g-div"), TEXT("UI.YearReport.Divinity"))]
-					+ SHorizontalBox::Slot().FillWidth(1.f).Padding(4.f, 0.f, 0.f, 0.f)[FlowReadout(*W, EYieldType::Gold, TEXT("alert/unpaid"), TEXT("UI.YearReport.Gold"))]
-				];
+			TSharedRef<SWidget> Reads = YearReadouts(W);
 
-			// 页签：四格等分，图标在上、名在下，件数是右上角小牌（紧急事项红；巡检 F5，样张 11 .tab）
+			// 页签：四格等分，图标在上、名在下，件数是右上角小牌（紧急事项红；样张 11 .tab）
 			TSharedRef<SHorizontalBox> Tabs = SNew(SHorizontalBox);
 			for (int32 P = 0; P < 4; ++P)
 			{
@@ -407,38 +455,8 @@ namespace XWC3YearImpl
 				];
 			}
 
-			// 这一页的行：有警报 > 有期限 > 其余（U7；规则层同一栏里已按先后）；年账并成一行（8-3 甲）
-			TArray<FYearReportLine> Mine;
-			TArray<FYearReportLine> Acc;
-			for (const FYearReportLine& L : Lines)
-			{
-				if (L.Column != Pages[Page()]) { continue; }
-				if (L.Icon == FName(TEXT("Account"))) { Acc.Add(L); continue; }
-				Mine.Add(L);
-			}
-			Mine.StableSort([](const FYearReportLine& A, const FYearReportLine& B) { return A.bUrgent && !B.bUrgent; });
-			TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
-			int32 Shown = 0;
-			const int32 Limit = Expanded() ? MAX_int32 : PageRows;
-			if (Acc.Num() > 0)
-			{
-				List->AddSlot().AutoHeight()[Row(Acc[0], Acc.Num())];
-				++Shown;
-				if (Accounts()) { for (const FYearReportLine& L : Acc) { List->AddSlot().AutoHeight().Padding(24.f, 0.f, 0.f, 0.f)[Row(L)]; } }
-			}
-			for (const FYearReportLine& L : Mine)
-			{
-				if (Shown >= Limit) { break; }
-				List->AddSlot().AutoHeight()[Row(L)];
-				++Shown;
-			}
-			const int32 Left = (Mine.Num() + (Acc.Num() > 0 ? 1 : 0)) - Shown;
-			if (Left > 0)
-			{
-				List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f)
-				[SNew(SButtonC3).Kind(EButton::Second).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.YearReport.More"), TEXT("N"), XWText::Int(Left))).OnClicked(FSimpleDelegate::CreateLambda([]() { Expanded() = true; Refresh(); }))];
-			}
-			if (Mine.Num() == 0 && Acc.Num() == 0) { List->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f)[Label(XWText::Get(TEXT("UI.YearReport.Empty")), Sans(ESize::M), Dim)]; }
+			// 这一页的行：有警报 > 有期限 > 其余（U7；规则层同一栏里已按先后）；年账并成一行
+			TSharedRef<SVerticalBox> List = PageList(Lines);
 
 			// 底行：这一年新开的突发 · 页码圆点 · 关闭
 			int32 NewSudden = 0;
@@ -459,7 +477,7 @@ namespace XWC3YearImpl
 				T.OnClicked = FSimpleDelegate::CreateLambda([Th]() { if (XWC3Court::IsCourtDue()) { return; } XWC3Docs::Carry(Th); XWC3Docs::OpenYear(); });
 				Tokens.Add(T);
 			}
-			Rack->SetTokens(Tokens);   // 年里的祈愿栏：只放开着的突发（8-5 甲）
+			Rack->SetTokens(Tokens);   // 年里的祈愿栏：只放开着的突发
 			Rack->SetVisibility(Tokens.Num() > 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed);
 			TSharedRef<SHorizontalBox> Dots = SNew(SHorizontalBox);
 			for (int32 P = 0; P < 4; ++P) { Dots->AddSlot().AutoWidth().Padding(4.f, 0.f)[SNew(SBox).WidthOverride(8.f).HeightOverride(8.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(P == Page() ? Red : Line3))]]; }
@@ -521,7 +539,7 @@ namespace XWC3YearReport
 		TSharedRef<SYearReport> S = SNew(SYearReport);
 		SYearReport::Live() = S;
 		Host->Push(SXWLayerHost::ELayer::Page, S);
-		XWC3OracleReveal::MaybeShow();   // 年里完成、还没揭过的神谕牌先弹（卡片层压在年报上，7-2 甲）
+		XWC3OracleReveal::MaybeShow();   // 年里完成、还没揭过的神谕牌先弹（卡片层压在年报上）
 	}
 
 	int32 LastOpenedTurn() { return LastOpened(); }

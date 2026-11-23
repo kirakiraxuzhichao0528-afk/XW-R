@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 派系（第一版落地 L3d-5；规则见 Factions.h）
+// 派系（规则见 Factions.h）
 
 #include "World/Factions.h"
 
@@ -106,7 +106,7 @@ namespace
 		return NAME_None;
 	}
 
-	/** 罢官要罢谁（2.0 落地 B7-8，汇总第 32 条）：头领最恨的、本国有官或管城、不在本党的人；没有返回空 */
+	/** 罢官要罢谁：头领最恨的、本国有官或管城、不在本党的人；没有返回空 */
 	FPersonHandle PickDismiss(const FXWWorld& World, const FFactionState& S, FPersonHandle Head)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(S.Civ);
@@ -138,7 +138,7 @@ namespace
 	/** 递联名上书：主角的国走奏章（奏章听 `FactionPetition`），别国的王按实力准 */
 	void Petition(FXWWorld& World, FFactionState& S)
 	{
-		// 要求（2.0 落地 B7-8，汇总第 32 条）：本国的朋党撤一条国策，没有可撤的就罢头领最恨的那位官（总督连城一起）；扶植的傀儡照旧要立他为储君
+		// 要求：本国的朋党撤一条国策，没有可撤的就罢头领最恨的那位官（总督连城一起）；扶植的傀儡照旧要立他为储君
 		const FPersonHandle Head = GetHead(World, S.Org);
 		const FName Revoke = S.Claimant.IsSet() ? NAME_None : PickRevoke(World, S.Civ);
 		const FPersonHandle Dismiss = S.Claimant.IsSet() || !Revoke.IsNone() ? FPersonHandle() : PickDismiss(World, S, Head);
@@ -278,7 +278,7 @@ void OnPetitionAnswered(FXWWorld& World, int32 Org, bool bGranted)
 	{
 		S->BacklashUntil = World.GetCurrentTurn() + FMath::CeilToInt(P.BacklashYears * TurnsPerYear(World));
 		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), -GetDiscontent(World, Org), TEXT("FactionRebuffed"));
-		Note(World, EWorldEventKind::FactionBacklash, *S, GetHead(World, Org), S->Claimant.IsSet() ? FName(TEXT("Throne")) : NAME_None, S->Claimant, GetPower(World, Org));   // 拥立派系反扑：头领可能去刺杀主角（L7b）
+		Note(World, EWorldEventKind::FactionBacklash, *S, GetHead(World, Org), S->Claimant.IsSet() ? FName(TEXT("Throne")) : NAME_None, S->Claimant, GetPower(World, Org));   // 拥立派系反扑：头领可能去刺杀主角
 		return;
 	}
 	TArray<FPersonHandle> Members;
@@ -307,7 +307,7 @@ void TickTurn(FXWWorld& World)
 		if (S->Petition != INDEX_NONE || S->BacklashUntil != INDEX_NONE) { continue; }   // 上书没批、反扑里都不攒
 		const float Power = GetPower(World, Org);
 		const FPersonHandle King = World.GetRulerOf(S->Civ);
-		const bool bAngry = S->Claimant.IsSet() || IsDiscontented(World, GetHead(World, Org), S->Civ, King, P.HateLine);   // 朋党常在，头领对王不满才攒（2.0 落地 B7-8）
+		const bool bAngry = S->Claimant.IsSet() || IsDiscontented(World, GetHead(World, Org), S->Civ, King, P.HateLine);   // 朋党常在，头领对王不满才攒
 		const float Step = bAngry && Power > P.PowerLine ? P.DiscontentStep * (P.CentralizationBase - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
 		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), Step, TEXT("FactionPower"));
 		if (GetDiscontent(World, Org) >= 100.0f) { Petition(World, *S); }
@@ -344,7 +344,7 @@ void TickYear(FXWWorld& World)
 		GetMembers(World, Org, Members);
 		if (Members.Num() < P.MinMembers) { End(World, Org, false); }
 	}
-	// 谁入（2.0 落地 B7-8 朋党，世界构造第十一节第 5 条）：本国三品以上的官是核心；和核心有师门、同乡、姻亲、同期之一、对他好感 ≥ JoinAffection 的人入他的党，一人一党；凑够 MinMembers 才结党
+	// 谁入（朋党，世界构造第十一节第 5 条）：本国三品以上的官是核心；和核心有师门、同乡、姻亲、同期之一、对他好感 ≥ JoinAffection 的人入他的党，一人一党；凑够 MinMembers 才结党
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);
 	for (FCivilizationHandle Civ : Civs)

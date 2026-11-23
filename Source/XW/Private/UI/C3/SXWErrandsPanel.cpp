@@ -48,7 +48,7 @@ namespace XWC3ErrandsImpl
 
 	enum class EGroup : uint8 { Decree, Duty, Done, None };
 
-	/** 差事种类 → 机构年度职责里的那件事（15-1 甲：按种类与下令的人推断） */
+	/** 差事种类 → 机构年度职责里的那件事（按种类与下令的人推断） */
 	FName DutyOfKind(FName Kind)
 	{
 		static const TMap<FName, FName> M = {
@@ -90,7 +90,7 @@ namespace XWC3ErrandsImpl
 		}
 		if (E.Issuer == FNetNode::Of(W.GetRulerOf(Civ))) { return EGroup::Decree; }
 		if (!DutyOfKind(E.Kind).IsNone()) { return EGroup::Duty; }
-		return EGroup::None;   // 推断不了的不列（15-1 甲）
+		return EGroup::None;   // 推断不了的不列
 	}
 
 	FText KindName(FName Kind)
@@ -135,7 +135,7 @@ namespace XWC3ErrandsImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SOverlay)
-				// 摘要紧跟块名、放不下用省略号，悬停出整句（巡检 F5：「近 5 年已完成」的数字串被切掉半个字）
+				// 摘要紧跟块名、放不下用省略号，悬停出整句（「近 5 年已完成」的数字串会被切掉半个字）
 				+ SOverlay::Slot()[SNew(SFold).Title(Title).bSummaryLeft(true).bOpen(bOpen)
 					.Summary(WithTip(SNew(STextBlock).Text(Sum).Font(Sans(ESize::S, bRed)).ColorAndOpacity(FSlateColor(bRed ? Bad : Dim)).OverflowPolicy(ETextOverflowPolicy::Ellipsis),
 						[Title, Sum](int32) { FTipContent C; C.Title = Title; C.Rows.Add(Label(Sum, Sans(ESize::M), XWTheme::Text, true, 260.f)); return C; }))
@@ -345,7 +345,7 @@ namespace XWC3ErrandsImpl
 				];
 			}
 			if (Duty.Num() == 0) { B->AddSlot().AutoHeight()[Small(T(TEXT("UI.Errands.NoneDuty")))]; }
-			// 后面没有机构名时不写分隔点（巡检 F5：「0 桩 ·」）
+			// 后面没有机构名时不写分隔点（「0 桩 ·」）
 			const FText Sum = Duty.Num() == 0 || Insts.Num() == 0 ? XWTheme::Fmt(TEXT("UI.Errands.SumTotal"), TEXT("N"), Int(Duty.Num()))
 				: Duty.Num() == 1 ? XWTheme::Fmt(TEXT("UI.Errands.DutyOne"), TEXT("Title"), Title(W, *Duty[0]), TEXT("Inst"), FText::FromString(Insts[0]))
 				: XWTheme::Fmt(TEXT("UI.Errands.DutySum"), TEXT("N"), Int(Duty.Num()), TEXT("Insts"), FText::FromString(FString::Join(Insts, TEXT(" · "))));
@@ -470,6 +470,24 @@ namespace XWC3ErrandsImpl
 		return Fold(T(TEXT("UI.Errands.BlockOrigin")), Sum, false, bOpen, B);
 	}
 
+	/** E12 已结的差事的结果块（成败、评等、结束年、败露、拨款、赏赐） */
+	void AddResultBlock(const FXWWorld& W, const FErrand* E, const TSharedRef<SVerticalBox>& Box)
+	{
+		TSharedRef<SVerticalBox> R = SNew(SVerticalBox);
+		TArray<FString> Parts = { StatusName(E->Status).ToString() };
+		R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.ResultWord")), Dim), Plain(StatusName(E->Status), E->Status == EErrandStatus::Succeeded ? Good : Bad, true) }, { 100.f, 0.f })];
+		if (E->Status == EErrandStatus::Succeeded)
+		{
+			Parts.Add(GradeName(E->Grade).ToString());
+			R->AddSlot().AutoHeight()[TableRow({ TermTip(T(TEXT("UI.Errands.GradeWord")), TEXT("UI.Errands.GradeWhat")), Plain(GradeName(E->Grade), Gold, true) }, { 100.f, 0.f })];
+		}
+		R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.EndWord")), Dim), Plain(XWTheme::Fmt(TEXT("UI.Errands.EndedYear"), TEXT("N"), Int(YearOf(W, E->EndTurn))), XWTheme::Text) }, { 100.f, 0.f })];
+		R->AddSlot().AutoHeight()[TableRow({ TermTip(T(TEXT("UI.Errands.ExposedWord")), TEXT("UI.Errands.ExposedWhat")), Plain(E->Exposures > 0 ? XWTheme::Fmt(TEXT("UI.Errands.Exposed"), TEXT("N"), Int(E->Exposures)) : T(TEXT("UI.Errands.NotExposed")), E->Exposures > 0 ? Bad : XWTheme::Text) }, { 100.f, 0.f })];
+		if (E->GrantGold > 0.f) { R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.GrantWord")), Dim), Plain(XWTheme::Fmt(TEXT("UI.Errands.Grant"), TEXT("Gold"), Int(FMath::RoundToInt(E->GrantGold)), TEXT("Div"), Int(FMath::RoundToInt(E->GrantDivinity))), XWTheme::Text) }, { 100.f, 0.f })]; }
+		R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.RewardWord")), Dim), Plain(E->Rewards.Num() > 0 ? XWTheme::Fmt(TEXT("UI.Errands.RewardCount"), TEXT("N"), Int(E->Rewards.Num())) : T(TEXT("UI.Read.None")), XWTheme::Text) }, { 100.f, 0.f })];
+		Box->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Errands.BlockResult")), FText::FromString(FString::Join(Parts, TEXT(" · "))), false, true, R)];
+	}
+
 	TSharedRef<SWidget> RightColumn(const FXWWorld& W)
 	{
 		const FErrand* E = XWErrands::Find(W, Sel());
@@ -552,19 +570,7 @@ namespace XWC3ErrandsImpl
 		else
 		{
 			// E12 结果
-			TSharedRef<SVerticalBox> R = SNew(SVerticalBox);
-			TArray<FString> Parts = { StatusName(E->Status).ToString() };
-			R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.ResultWord")), Dim), Plain(StatusName(E->Status), E->Status == EErrandStatus::Succeeded ? Good : Bad, true) }, { 100.f, 0.f })];
-			if (E->Status == EErrandStatus::Succeeded)
-			{
-				Parts.Add(GradeName(E->Grade).ToString());
-				R->AddSlot().AutoHeight()[TableRow({ TermTip(T(TEXT("UI.Errands.GradeWord")), TEXT("UI.Errands.GradeWhat")), Plain(GradeName(E->Grade), Gold, true) }, { 100.f, 0.f })];
-			}
-			R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.EndWord")), Dim), Plain(XWTheme::Fmt(TEXT("UI.Errands.EndedYear"), TEXT("N"), Int(YearOf(W, E->EndTurn))), XWTheme::Text) }, { 100.f, 0.f })];
-			R->AddSlot().AutoHeight()[TableRow({ TermTip(T(TEXT("UI.Errands.ExposedWord")), TEXT("UI.Errands.ExposedWhat")), Plain(E->Exposures > 0 ? XWTheme::Fmt(TEXT("UI.Errands.Exposed"), TEXT("N"), Int(E->Exposures)) : T(TEXT("UI.Errands.NotExposed")), E->Exposures > 0 ? Bad : XWTheme::Text) }, { 100.f, 0.f })];
-			if (E->GrantGold > 0.f) { R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.GrantWord")), Dim), Plain(XWTheme::Fmt(TEXT("UI.Errands.Grant"), TEXT("Gold"), Int(FMath::RoundToInt(E->GrantGold)), TEXT("Div"), Int(FMath::RoundToInt(E->GrantDivinity))), XWTheme::Text) }, { 100.f, 0.f })]; }
-			R->AddSlot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Errands.RewardWord")), Dim), Plain(E->Rewards.Num() > 0 ? XWTheme::Fmt(TEXT("UI.Errands.RewardCount"), TEXT("N"), Int(E->Rewards.Num())) : T(TEXT("UI.Read.None")), XWTheme::Text) }, { 100.f, 0.f })];
-			Box->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Errands.BlockResult")), FText::FromString(FString::Join(Parts, TEXT(" · "))), false, true, R)];
+			AddResultBlock(W, E, Box);
 			// E13
 			Box->AddSlot().AutoHeight()[StaffBlock(W, *E, false)];
 			Box->AddSlot().AutoHeight()[OriginBlock(W, *E, false)];
@@ -599,7 +605,7 @@ namespace XWC3ErrandsImpl
 				{ T(TEXT("UI.Errands.KeyRight")), T(TEXT("UI.Errands.KeyRightDo")) },
 				{ T(TEXT("UI.Errands.KeyHover")), T(TEXT("UI.Errands.KeyHoverDo")) },
 				{ FText::FromString(TEXT("Esc")), T(TEXT("UI.Errands.KeyClose")) } };
-			FReadPaneArgs Pane;   // 只读面板框统一用 ReadPane（第 100 问甲）
+			FReadPaneArgs Pane;   // 只读面板框统一用 ReadPane
 			Pane.Title = T(TEXT("UI.Errands.Title"));
 			Pane.Sub = T(TEXT("UI.Errands.Flavor"));
 			Pane.Reads.Add(Cell(T(TEXT("UI.Errands.ExposedCell")), Int(Exposed), FText::GetEmpty()));
@@ -608,7 +614,7 @@ namespace XWC3ErrandsImpl
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(500.f)[LeftColumn(*W, Civ)]]
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(16.f)]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[RightColumn(*W)];
-			Pane.KeyRow = KeyRow;   // 键位行在框外左下（巡检 F5，与集市、探索同一处）
+			Pane.KeyRow = KeyRow;   // 键位行在框外左下（与集市、探索同一处）
 			Root->SetContent(ReadPane(Pane));
 		}
 	private:

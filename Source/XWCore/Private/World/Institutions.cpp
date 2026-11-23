@@ -201,7 +201,7 @@ namespace
 
 bool IsDutyTakenOver(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 {
-	for (const FDutyRow& D : DutyRows())   // 第 191 问乙：机构立了还要有人（主事，空缺时品最高的官）才算接手；立了没人时原来指派的人照办
+	for (const FDutyRow& D : DutyRows())   // 机构立了还要有人（主事，空缺时品最高的官）才算接手；立了没人时原来指派的人照办
 	{
 		if (D.Duty == Duty && D.Institution != TEXT("Assignee") && IsFounded(World, Civ, D.Institution) && Resolver() && Resolver()(World, Civ, D.Institution).IsSet()) { return true; }
 	}
@@ -226,7 +226,7 @@ FPersonHandle GetAssignee(const FXWWorld& World, FCivilizationHandle Civ, FName 
 
 bool HasDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 {
-	return IsDutyTakenOver(World, Civ, Duty) || GetAssignee(World, Civ, Duty).IsSet();   // 接手的机构有人，或指派了专人（第 191 问乙：机构立了没人时专人照办）
+	return IsDutyTakenOver(World, Civ, Duty) || GetAssignee(World, Civ, Duty).IsSet();   // 接手的机构有人，或指派了专人（机构立了没人时专人照办）
 }
 
 FPersonHandle GetDutyDoer(const FXWWorld& World, FCivilizationHandle Civ, FName Duty, int32* OutCount)
@@ -257,7 +257,7 @@ void GetDuties(FName Institution, TArray<FName>& Out)
 
 namespace
 {
-	/** 首都派工、首都营建要人在首都（第 1 批第四节）；出了首都这一年这两件停 */
+	/** 首都派工、首都营建要人在首都；出了首都这一年这两件停 */
 	bool AssigneeCanWork(const FXWWorld& World, FCivilizationHandle Civ, FName Duty, FPersonHandle Who)
 	{
 		if (Duty != TEXT("Duty.CapitalLabor") && Duty != TEXT("Duty.CapitalBuild")) { return true; }
@@ -265,7 +265,7 @@ namespace
 		return P && !P->IsOnMap() && World.GetCities().GetCityOf(Who) == World.GetCities().GetCapitalOf(Civ);
 	}
 
-	/** 接手的机构有了人（第 191 问乙：立了还没人时不撤）：撤掉原来指派的人的职守，发「机构接手」（神谕「托管给机构」听它，内容审核第 3 批） */
+	/** 接手的机构有了人（立了还没人时不撤）：撤掉原来指派的人的职守，发「机构接手」（神谕「托管给机构」听它） */
 	void HandOver(FXWWorld& World, FCivilizationHandle Civ, FName Duty)
 	{
 		for (;;)
@@ -302,7 +302,7 @@ void TickYear(FXWWorld& World)
 			const FDutyHandler* H = Handlers().Find(D.Duty);
 			if (!H || Done.Contains(D.Duty)) { continue; }
 			FPersonHandle Doer;
-			if (D.Institution == TEXT("Assignee"))   // 指派专人（内容审核第 4 批）：没立接手的机构时由他办
+			if (D.Institution == TEXT("Assignee"))   // 指派专人：没立接手的机构时由他办
 			{
 				if (IsDutyTakenOver(World, Civ, D.Duty)) { continue; }
 				Doer = GetAssignee(World, Civ, D.Duty);

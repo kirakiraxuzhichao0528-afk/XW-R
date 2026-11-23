@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 敕令：年号表、谋划的目标表与判定（代码规范 B1 从 EdictActions.cpp 拆出）
+// 敕令：年号表、谋划的目标表与判定
 
 #include "World/Edicts.h"
 #include "World/EdictsShared.h"
@@ -53,7 +53,7 @@ namespace XWEdicts
 {
 namespace Shared
 {
-	// --- 年号表（L3b-4）---------------------------------------------------------
+	// --- 年号表 ---------------------------------------------------------
 
 	static TArray<FName>& ReignStorage() { static TArray<FName> List; return List; }
 	static bool& ReignsLoaded() { static bool bValue = false; return bValue; }
@@ -84,7 +84,7 @@ namespace Shared
 		return ReignStorage();
 	}
 
-	// --- 谋划（L3b-7）-----------------------------------------------------------
+	// --- 谋划 -----------------------------------------------------------
 
 	static TArray<FSchemeGoalDef>& GoalStorage() { static TArray<FSchemeGoalDef> List; return List; }
 	static bool& GoalsLoaded() { static bool bValue = false; return bValue; }
@@ -178,7 +178,7 @@ namespace Shared
 		{
 			const FPerson* P = World.GetEntities().FindPerson(TargetP);
 			if (!P) { return -1; }
-			return (int32)P->Rank > S.StartValue ? 1 : 0;
+			return static_cast<int32>(P->Rank) > S.StartValue ? 1 : 0;
 		}
 		return -1;
 	}

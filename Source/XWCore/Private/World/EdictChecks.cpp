@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 敕令：新敕令的对象检查与出差的人手检查（代码规范 B1 从 EdictActions.cpp 拆出）
+// 敕令：新敕令的对象检查与出差的人手检查
 
 #include "World/Edicts.h"
 #include "World/EdictsShared.h"
@@ -55,6 +55,85 @@ namespace Shared
 {
 	// --- 新敕令：对象检查 --------------------------------------------------------
 
+	// 赏罚的对象：本国的人、不是主角，再按每一道各自的条件
+	static FCommandResult CheckRewardTarget(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle Civ, FPersonHandle King, const FEdictParams& P, const FPerson* Own, FName Id)
+	{
+		if (!Own || Own->bProtagonist) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+		if (Id == TEXT("Reward"))
+		{
+			const float Gold = C.Slot == 1 ? P.RewardLarge : P.RewardSmall;
+			if (XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < Gold) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
+		}
+		if (Id == TEXT("GrantAppeasement"))   // 赐物：首都库里的安抚物或装备
+		{
+			const FItemInstance* It = World.Items.Find(C.Item);
+			const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
+			const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+			const bool bGiftable = ItemDef && (ItemDef->Category == XWItems::GetAppeasementCategory() || ItemDef->Category == XWItems::GetEquipmentCategory() || ItemDef->Tags.Contains(FName(TEXT("Giftable"))));   // 神谕的新道具带 Giftable
+			if (!bGiftable || !(It->Where == FItemLocation::InCity(Capital))) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
+		}
+		if (Id == TEXT("DockPay") && XWRevenue::GetSalary(World, C.Target) <= 0.0f) { return Fail(TEXT("NoSalary"), TEXT("Command.EdictNoSalary")); }   // 罚俸：他领着俸
+		if (Id == TEXT("Recover") && XWRevenue::GetExposed(World, C.Target) <= 0.0f) { return Fail(TEXT("NothingExposed"), TEXT("Command.EdictNothingExposed")); }   // 追缴：巡查查出过他贪
+		if (Id == TEXT("Favor"))
+		{
+			if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyFavorite"), TEXT("Command.EdictAlreadyFavorite")); }
+			if (C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+			if (CountFavorites(World, King) >= P.FavoriteMax) { return Fail(TEXT("FavoriteFull"), TEXT("Command.EdictFavoriteFull")); }
+		}
+		if (Id == TEXT("Unfavor") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotFavorite"), TEXT("Command.EdictNotFavorite")); }
+		if (Id == TEXT("Demote") || Id == TEXT("Dismiss"))   // 罢官同降职：他得有官
+		{
+			const FOfficeDef* Office = XWOffices::GetOffice(World, C.Target);
+			if (!Office) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
+		}
+		if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+		if ((Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) && !XWOffices::CanChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1)) { return Fail(TEXT("NoPeerage"), TEXT("Command.EdictNoPeerage")); }   // 晋爵、削爵
+		if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封
+		if (Id == TEXT("GrantHereditary"))   // 准世袭：他有爵、还不世袭
+		{
+			if (XWOffices::GetTitleRank(World, C.Target) <= 0) { return Fail(TEXT("NotPeer"), TEXT("Command.EdictNotPeer")); }
+			if (XWOffices::IsHereditary(World, C.Target)) { return Fail(TEXT("AlreadyHereditary"), TEXT("Command.EdictAlreadyHereditary")); }
+		}
+		if ((Id == TEXT("ConfirmFiefHeir") || Id == TEXT("ReassignFief")) && !XWOffices::CanInheritFief(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotInherit"), TEXT("Command.EdictCannotInherit")); }   // 袭爵（袭爵与封地上限）
+		if (Id == TEXT("GrantSecretMemorial"))   // 特许密折：同时最多几个耳目
+		{
+			if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyEyes"), TEXT("Command.EdictAlreadyEyes")); }
+			int32 Eyes = 0;
+			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(King))) { for (const FRelationTie& T : Book->Ties) { if (T.HasLabel(TEXT("Eyes")) && World.GetEntities().FindPerson(T.Target.AsPerson())) { ++Eyes; } } }
+			if (Eyes >= XWParams::Get<FMemorialParams>().EyesMax) { return Fail(TEXT("EyesFull"), TEXT("Command.EdictEyesFull")); }
+		}
+		return Ok();
+	}
+
+	// 成全与拆散：另一个也是本国的人，再按每一道各自的条件
+	static FCommandResult CheckPairTarget(const FXWWorld& World, const FXWCommand& C, FCivilizationHandle Civ, const FEdictParams& P, FName Id)
+	{
+		const FPersonHandle B = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
+		const FPerson* Other = OwnPerson(World, Civ, B);
+		if (!Other || Other->bProtagonist || B == C.Target) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+		const bool bLovers = XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("Lover"), FNetNode::Of(B));
+		if (Id == TEXT("PermitMarriage"))   // 准婚：婚俗挡着的恋人，别的都能结
+		{
+			FName Why;
+			if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+			if (XWRomance::CustomAllows(World, C.Target, B)) { return Fail(TEXT("NotForbidden"), TEXT("Command.EdictNotForbidden")); }
+			if (!XWFamily::CanMarry(World, C.Target, B, &Why, /*bIgnoreCustom*/ true)) { return FailText(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
+		}
+		if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
+		if (Id == TEXT("Mediate"))   // 调解：两人之间有一边的仇恨或怨恨到线
+		{
+			auto Feud = [&World](FPersonHandle X, FPersonHandle Y) { return XWBonds::GetHate(World, X, Y); };   // 恨他多少
+			if (FMath::Max(Feud(C.Target, B), Feud(B, C.Target)) < P.MediateFeud) { return Fail(TEXT("NoFeud"), TEXT("Command.EdictNoFeud")); }
+		}
+		if (Id == TEXT("Separate"))   // 拆散：Slot 0 流放、1 贬斥对象（另一方不动）
+		{
+			if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+			if (C.Slot == 1 && !XWOffices::GetOffice(World, C.Target)) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
+			if (C.Slot != 1 && !ExileCity(World, Civ, C.Target, B).IsSet()) { return Fail(TEXT("NoExile"), TEXT("Command.EdictNoExileCity")); }
+		}
+		return Ok();
+	}
+
 	FCommandResult CheckTarget(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
@@ -70,98 +149,32 @@ namespace Shared
 		// 赏罚：对象是本国的人，不是主角
 		if (Def.Class == EEdictClass::Reward)
 		{
-			if (!Own || Own->bProtagonist) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
-			if (Id == TEXT("Reward"))
-			{
-				const float Gold = C.Slot == 1 ? P.RewardLarge : P.RewardSmall;
-				if (XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < Gold) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
-			}
-			if (Id == TEXT("GrantAppeasement"))   // 赐物：首都库里的安抚物或装备（L4-3）
-			{
-				const FItemInstance* It = World.Items.Find(C.Item);
-				const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
-				const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
-				const bool bGiftable = ItemDef && (ItemDef->Category == XWItems::GetAppeasementCategory() || ItemDef->Category == XWItems::GetEquipmentCategory() || ItemDef->Tags.Contains(FName(TEXT("Giftable"))));   // 神谕的新道具（内容审核第 3 批）带 Giftable
-				if (!bGiftable || !(It->Where == FItemLocation::InCity(Capital))) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
-			}
-			if (Id == TEXT("DockPay") && XWRevenue::GetSalary(World, C.Target) <= 0.0f) { return Fail(TEXT("NoSalary"), TEXT("Command.EdictNoSalary")); }   // 罚俸（L4-5）：他领着俸
-			if (Id == TEXT("Recover") && XWRevenue::GetExposed(World, C.Target) <= 0.0f) { return Fail(TEXT("NothingExposed"), TEXT("Command.EdictNothingExposed")); }   // 追缴（L4-4）：巡查查出过他贪
-			if (Id == TEXT("Favor"))
-			{
-				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyFavorite"), TEXT("Command.EdictAlreadyFavorite")); }
-				if (C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
-				if (CountFavorites(World, King) >= P.FavoriteMax) { return Fail(TEXT("FavoriteFull"), TEXT("Command.EdictFavoriteFull")); }
-			}
-			if (Id == TEXT("Unfavor") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotFavorite"), TEXT("Command.EdictNotFavorite")); }
-			if (Id == TEXT("Demote") || Id == TEXT("Dismiss"))   // 罢官（2.0 落地 C1-6）同降职：他得有官
-			{
-				const FOfficeDef* Office = XWOffices::GetOffice(World, C.Target);
-				if (!Office) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
-			}
-			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
-			if ((Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) && !XWOffices::CanChangePeerage(World, Civ, C.Target, Id == TEXT("PromotePeer") ? 1 : -1)) { return Fail(TEXT("NoPeerage"), TEXT("Command.EdictNoPeerage")); }   // 晋爵、削爵（2.0 落地 B7-5）
-			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
-			if (Id == TEXT("GrantHereditary"))   // 准世袭（内容审核第 2 批，用户 11-12 定甲）：他有爵、还不世袭
-			{
-				if (XWOffices::GetTitleRank(World, C.Target) <= 0) { return Fail(TEXT("NotPeer"), TEXT("Command.EdictNotPeer")); }
-				if (XWOffices::IsHereditary(World, C.Target)) { return Fail(TEXT("AlreadyHereditary"), TEXT("Command.EdictAlreadyHereditary")); }
-			}
-			if ((Id == TEXT("ConfirmFiefHeir") || Id == TEXT("ReassignFief")) && !XWOffices::CanInheritFief(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotInherit"), TEXT("Command.EdictCannotInherit")); }   // 袭爵（袭爵与封地上限，用户 11-11）
-			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
-			{
-				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyEyes"), TEXT("Command.EdictAlreadyEyes")); }
-				int32 Eyes = 0;
-				if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(King))) { for (const FRelationTie& T : Book->Ties) { if (T.HasLabel(TEXT("Eyes")) && World.GetEntities().FindPerson(T.Target.AsPerson())) { ++Eyes; } } }
-				if (Eyes >= XWParams::Get<FMemorialParams>().EyesMax) { return Fail(TEXT("EyesFull"), TEXT("Command.EdictEyesFull")); }
-			}
+			if (const FCommandResult R = CheckRewardTarget(World, C, Civ, King, P, Own, Id); !R.bOk) { return R; }
 		}
-		if (IsPairEdict(Id))   // 成全与拆散（L6）：另一个也是本国的人
+		if (IsPairEdict(Id))   // 成全与拆散：另一个也是本国的人
 		{
-			const FPersonHandle B = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
-			const FPerson* Other = OwnPerson(World, Civ, B);
-			if (!Other || Other->bProtagonist || B == C.Target) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
-			const bool bLovers = XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("Lover"), FNetNode::Of(B));
-			if (Id == TEXT("PermitMarriage"))   // 准婚：婚俗挡着的恋人，别的都能结
-			{
-				FName Why;
-				if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
-				if (XWRomance::CustomAllows(World, C.Target, B)) { return Fail(TEXT("NotForbidden"), TEXT("Command.EdictNotForbidden")); }
-				if (!XWFamily::CanMarry(World, C.Target, B, &Why, /*bIgnoreCustom*/ true)) { return FailText(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
-			}
-			if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
-			if (Id == TEXT("Mediate"))   // 调解（L8c5t）：两人之间有一边的仇恨或怨恨到线
-			{
-				auto Feud = [&World](FPersonHandle X, FPersonHandle Y) { return XWBonds::GetHate(World, X, Y); };   // 恨他多少（L9c 关系网络 D 组）
-				if (FMath::Max(Feud(C.Target, B), Feud(B, C.Target)) < P.MediateFeud) { return Fail(TEXT("NoFeud"), TEXT("Command.EdictNoFeud")); }
-			}
-			if (Id == TEXT("Separate"))   // 拆散：Slot 0 流放、1 贬斥对象（另一方不动）
-			{
-				if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
-				if (C.Slot == 1 && !XWOffices::GetOffice(World, C.Target)) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
-				if (C.Slot != 1 && !ExileCity(World, Civ, C.Target, B).IsSet()) { return Fail(TEXT("NoExile"), TEXT("Command.EdictNoExileCity")); }
-			}
+			if (const FCommandResult R = CheckPairTarget(World, C, Civ, P, Id); !R.bOk) { return R; }
 		}
-		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质（L6）
-		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约（第一版落地 L7a）：对方的王当场按估价答
-		if (XWCaptives::Handles(Id)) { return XWCaptives::Check(World, Id, C, Civ); }   // 囚的处置、下狱、劫掠、屠城（第一版落地 L7b）
-		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策（L4-8）
+		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质
+		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约：对方的王当场按估价答
+		if (XWCaptives::Handles(Id)) { return XWCaptives::Check(World, Id, C, Civ); }   // 囚的处置、下狱、劫掠、屠城
+		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策
 		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (!City || City->Civilization != Civ || City->bIsCapital) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
 		}
-		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
-		// --- 内容审核第 1 批 ---
-		if (Id == TEXT("AssignDuty")) { return CheckAssignDuty(World, Civ, C); }   // 指派专人：不占次数（汇总第 42 条）
+		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免
+		if (Id == TEXT("AssignDuty")) { return CheckAssignDuty(World, Civ, C); }   // 指派专人：不占次数
 		if (Id == TEXT("MoveFief") && !XWOffices::CanMoveFief(World, Civ, C.Target, C.TargetCity)) { return Fail(TEXT("CannotMoveFief"), TEXT("Command.EdictCannotMoveFief")); }   // 改封
 		if (Id == TEXT("PosthumousPeer"))   // 追授爵位：本国的故人，Slot = 几等，比追授过的高
 		{
 			const FDeceasedRecord* R = OwnDeceased(World, Civ, C.Target);
 			if (!R) { return Fail(TEXT("NotDeceased"), TEXT("Command.EdictNotDeceased")); }
-			if (C.Slot < 1 || C.Slot > 5 || C.Slot <= (int32)R->PosthumousRank) { return Fail(TEXT("BadRank"), TEXT("Command.EdictBadRank")); }
+			if (C.Slot < 1 || C.Slot > 5 || C.Slot <= static_cast<int32>(R->PosthumousRank)) { return Fail(TEXT("BadRank"), TEXT("Command.EdictBadRank")); }
 		}
-		if (Id == TEXT("Funeral"))   // 赐葬礼：这一次临世期间（上次临世以后）死的本国人，没赐过（用户 11-12 定甲）
+		if (Id == TEXT("Funeral"))   // 赐葬礼：这一次临世期间（上次临世以后）死的本国人，没赐过
 		{
 			const FDeceasedRecord* R = OwnDeceased(World, Civ, C.Target);
 			if (!R) { return Fail(TEXT("NotDeceased"), TEXT("Command.EdictNotDeceased")); }
@@ -171,7 +184,7 @@ namespace Shared
 		if (Id == TEXT("PromoteFirst"))   // 优先晋升：本国人、还没到天使；同时点名的没满
 		{
 			const FPerson* T = OwnPerson(World, Civ, C.Target);
-			if (!T || (int32)T->Rank >= (int32)ESequenceRank::Angel) { return Fail(TEXT("CannotRise"), TEXT("Command.EdictCannotRise")); }
+			if (!T || static_cast<int32>(T->Rank) >= static_cast<int32>(ESequenceRank::Angel)) { return Fail(TEXT("CannotRise"), TEXT("Command.EdictCannotRise")); }
 			if (XWNetwork::HasLabel(World, FNetNode::Of(King), PromoteFirstKind, FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyFirst"), TEXT("Command.EdictAlreadyFirst")); }
 			int32 Named = 0;
 			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(King))) { for (const FRelationTie& T2 : Book->Ties) { if (T2.HasLabel(PromoteFirstKind) && World.GetEntities().FindPerson(T2.Target.AsPerson())) { ++Named; } } }
@@ -190,8 +203,8 @@ namespace Shared
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (!City || City->Civilization != Civ) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 		}
-		// 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
-		if (Id == TEXT("Subsidize") || Id == TEXT("PrivyGrant"))   // 拨款（国库 → 本国一座分城）、拨内帑（国库 → 王的个人持有）（L4）
+		// 欺瞒神谕：bFlag true = 谎报完成，false = 拖着
+		if (Id == TEXT("Subsidize") || Id == TEXT("PrivyGrant"))   // 拨款（国库 → 本国一座分城）、拨内帑（国库 → 王的个人持有）
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (Id == TEXT("Subsidize") && (!City || City->Civilization != Civ || City->bIsCapital)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
@@ -222,13 +235,13 @@ namespace Shared
 		if (Def.Id == TEXT("Bribe") && C.Amount < Params().BribeMinGold) { return FailText(TEXT("NeedGold"), XWText::Fmt(TEXT("Command.EdictBribeGold"), TEXT("Gold"), XWText::Int(FMath::CeilToInt(Params().BribeMinGold)))); }
 		if (C.Amount > 0.0f && Def.Id == TEXT("Bribe") && XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
 		if (Def.Id == TEXT("Training") && C.Amount > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Divinity) < C.Amount) { return Fail(TEXT("NotEnoughDivinity"), TEXT("Command.EdictNoDivinity")); }
-		if (Def.Id == TEXT("Preach") && !World.GetCities().Find(C.TargetCity)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }   // 本国、别国的城都能去（L9c 派遣树：和原来的差遣·传教合成一道）
+		if (Def.Id == TEXT("Preach") && !World.GetCities().Find(C.TargetCity)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }   // 本国、别国的城都能去
 		if (Def.Id == TEXT("SowDiscord"))
 		{
 			const FPerson* Minister = World.GetEntities().FindPerson(C.Target);
 			if (!Minister || Minister->Civilization == Civ || World.GetRulerOf(Minister->Civilization) == C.Target || !World.GetRulerOf(Minister->Civilization).IsSet()) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 		}
-		if (Def.Id == TEXT("Inspect"))   // 巡查本国一座城（L3d-6）
+		if (Def.Id == TEXT("Inspect"))   // 巡查本国一座城
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (!City || City->Civilization != Civ) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
@@ -243,20 +256,20 @@ namespace Shared
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || World.GetRulerOf(T->Civilization) == C.Target || XWFactions::FindFactionOf(World, C.Target) != INDEX_NONE) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 		}
-		if (Def.Id == TEXT("Assassinate"))   // 刺杀（L7b）：别国的一个人；承办人 + 至多 1 个队员
+		if (Def.Id == TEXT("Assassinate"))   // 刺杀：别国的一个人；承办人 + 至多 1 个队员
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			if (!T || T->IsMonster() || T->Civilization == Civ || XWCaptives::IsCaptive(World, C.Target)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 			if (C.People.Num() > 1) { return Fail(TEXT("TooMany"), TEXT("Command.AssassinTooMany")); }
 		}
-		if (Def.Id == TEXT("Honeytrap"))   // 美人计（L6）：别国的王或二级职位的人，要被承办人吸引
+		if (Def.Id == TEXT("Honeytrap"))   // 美人计：别国的王或二级职位的人，要被承办人吸引
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			const FOfficeDef* Office = T ? XWOffices::GetOffice(World, C.Target) : nullptr;
 			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || !(World.GetRulerOf(T->Civilization) == C.Target || (Office && XWOffices::IsKingLevel(*Office)))) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 			if (!XWBonds::IsAttracted(World, C.Target, C.Actor)) { return Fail(TEXT("NotAttracted"), TEXT("Command.EdictNotAttracted")); }
 		}
-		if (Def.Id == TEXT("Hostage"))   // 以情为质（L6）：他最在乎的人在本国城里
+		if (Def.Id == TEXT("Hostage"))   // 以情为质：他最在乎的人在本国城里
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			const FPersonHandle Held = T ? XWRomance::GetMostCherished(World, C.Target) : FPersonHandle();
@@ -265,7 +278,7 @@ namespace Shared
 			if (!Held.IsSet() || !Where || Where->Civilization != Civ) { return Fail(TEXT("NoHostage"), TEXT("Command.EdictNoHostage")); }
 			if (XWNetwork::HasLabel(World, FNetNode::Of(World.GetRulerOf(Civ)), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyHostage"), TEXT("Command.EdictAlreadyHostage")); }
 		}
-		if (Def.Id == TEXT("Relief") || Def.Id == TEXT("Purchase"))   // 赈灾、采买（内容审核第 1 批）：本国（采买可以别国）的一座城，带国库的钱
+		if (Def.Id == TEXT("Relief") || Def.Id == TEXT("Purchase"))   // 赈灾、采买：本国（采买可以别国）的一座城，带国库的钱
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (!City || (Def.Id == TEXT("Relief") && City->Civilization != Civ)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }

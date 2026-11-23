@@ -37,7 +37,7 @@ namespace XWC3Board
 		return H;
 	}
 
-	/** 名词「神性」的两层悬停（第 2 层里的名词不再出提示） */
+	/** 名词「神性」的两层悬停（第 2 层里的名词不出提示） */
 	XWC3::FTipContent DivinityTip(int32 Level)
 	{
 		using namespace XWTheme; using namespace XWC3;
@@ -179,7 +179,7 @@ void SXWStyleBoard::Construct(const FArguments& InArgs)
 	[
 		SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(0x0d, 0x0a, 0x0f))).Padding(0.f)
 		[
-			// 内容比设计框宽、高时整页等比缩小（只缩不放），右栏与底行不再出框（巡检第二轮）
+			// 内容比设计框宽、高时整页等比缩小（只缩不放），右栏与底行不出框
 			SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly).HAlign(HAlign_Center).VAlign(VAlign_Top)
 			[SNew(SBox).WidthOverride(1600.f)[Page]]
 		]
@@ -232,7 +232,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 	}
 
 	const FSlateFontInfo Body = Sans(ESize::B);
-	TSharedRef<SWidget> Person = SNew(SPanelC3).Title(T(TEXT("PanelPerson"))).Padding(FMargin(30.f, 40.f, 30.f, 36.f))   // 下边多留：味道句不压左下角花（巡检 F4）
+	TSharedRef<SWidget> Person = SNew(SPanelC3).Title(T(TEXT("PanelPerson"))).Padding(FMargin(30.f, 40.f, 30.f, 36.f))   // 下边多留：味道句不压左下角花
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Label(T(TEXT("PersonBody")), Body, XWTheme::Text, true)]
@@ -263,7 +263,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
 		[
 			Row({
-				Portrait(TEXT("pframe"), Cream, 64.f),   // 半身像骨白（样张 #fbecc9，巡检 F4）；暗框的人用次要字色
+				Portrait(TEXT("pframe"), Cream, 64.f),   // 半身像骨白（样张 #fbecc9）；暗框的人用次要字色
 				Portrait(TEXT("pframered"), Cream, 64.f),
 				Portrait(TEXT("pframedim"), Dim, 64.f),
 				Picture(TEXT("frame/faceframe"), 52.f),
@@ -394,7 +394,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnC()
 			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(18.f, 0.f, 0.f, 0.f)
 			[CompareBar(T(TEXT("Cmp.Ours")), T(TEXT("Cmp.Theirs")), 0.66f, T(TEXT("Cmp.Word")), T(TEXT("Cmp.Tip")), 200.f)]
 		]
-		// 强弱（U4）与读数格 · 关闭（样张 00 第三屏；巡检 F5 补）
+		// 强弱（U4）与读数格 · 关闭（样张 00 第三屏）
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
 		[
 			SNew(SHorizontalBox)
@@ -435,6 +435,40 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnC()
 			Row({ Picture(TEXT("seal/wax"), 40.f), Picture(TEXT("seal/waxdoor"), 40.f), Picture(TEXT("seal/medal"), 48.f), Picture(TEXT("seal/medring"), 44.f),
 				Picture(TEXT("seal/medred"), 44.f), Picture(TEXT("seal/medgod"), 44.f), Picture(TEXT("seal/medlock"), 44.f), Picture(TEXT("seal/mednext"), 44.f),
 				Picture(TEXT("deco/orn"), 40.f), Picture(TEXT("deco/scroll"), 40.f) }, 8.f)
+		];
+}
+
+// 样式板第二页的中栏：祈愿栏、角上的小钮与折尾缎带钮、结束临世钮
+static TSharedRef<SWidget> MakeCourtPageRight(const TSharedRef<XWC3::SRack>& Rack)
+{
+	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
+
+	return SNew(SVerticalBox)
+		// 祈愿栏
+		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.CourtRack"))]
+		+ SVerticalBox::Slot().AutoHeight()[Row({ SNew(SBox).WidthOverride(78.f)[Rack] }, 0.f)]
+		// 角上的小钮与折尾缎带钮
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.CourtButtons"))]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row({ SmallButton(TEXT("menu/locate"), XWText::Get(TEXT("UI.Court.Map")), FText::GetEmpty(), true, FSimpleDelegate()),
+				SmallButton(TEXT("icon/g-docs"), XWText::Get(TEXT("UI.Court.Edict")), XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(3)), false, FSimpleDelegate()) }, 12.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
+		[
+			Row({ SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Continue"))),
+				SNew(SButtonC3).Kind(EButton::FoldDark).Text(XWText::Get(TEXT("UI.Court.MapFirst"))) }, 16.f)
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
+		[
+			// 「还有 N 份祈愿未处理」放到钮下方居中：不贴燕尾缺口，竖屏也不被裁
+			SNew(SBox).WidthOverride(466.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SNew(SButtonC3).Kind(EButton::Main).Width(466.f).Text(XWText::Get(TEXT("UI.Court.End")))]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
+				[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(3)), Sans(ESize::S), Cream)]]
+			]
 		];
 }
 
@@ -501,7 +535,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 				]
 			]
 		]
-		// 祈愿牌（C3 第 3 步）：平常、悬停（缎带红、急的压火漆）
+		// 祈愿牌：平常、悬停（缎带红、急的压火漆）
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.Petition"))]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
@@ -509,33 +543,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeCourtPage()
 				Item(TEXT("Petition.Hot"), SNew(SPetitionCard).Icon(TEXT("ic-crown")).Title(XWText::Get(TEXT("MemorialCauses.WarPlea.Short"))).Scale(0.7f).bUrgent(true).bHot(true)) }, 30.f)
 		];
 
-	TSharedRef<SWidget> Right = SNew(SVerticalBox)
-		// 祈愿栏
-		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.CourtRack"))]
-		+ SVerticalBox::Slot().AutoHeight()[Row({ SNew(SBox).WidthOverride(78.f)[Rack] }, 0.f)]
-		// 角上的小钮与折尾缎带钮
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.CourtButtons"))]
-		+ SVerticalBox::Slot().AutoHeight()
-		[
-			Row({ SmallButton(TEXT("menu/locate"), XWText::Get(TEXT("UI.Court.Map")), FText::GetEmpty(), true, FSimpleDelegate()),
-				SmallButton(TEXT("icon/g-docs"), XWText::Get(TEXT("UI.Court.Edict")), XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(3)), false, FSimpleDelegate()) }, 12.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
-		[
-			Row({ SNew(SButtonC3).Kind(EButton::FoldMain).Text(XWText::Get(TEXT("UI.Court.Continue"))),
-				SNew(SButtonC3).Kind(EButton::FoldDark).Text(XWText::Get(TEXT("UI.Court.MapFirst"))) }, 16.f)
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f)
-		[
-			// 「还有 N 份祈愿未处理」放到钮下方居中：不贴燕尾缺口，竖屏也不被裁（巡检 F4）
-			SNew(SBox).WidthOverride(466.f)
-			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[SNew(SButtonC3).Kind(EButton::Main).Width(466.f).Text(XWText::Get(TEXT("UI.Court.End")))]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)
-				[SNew(SBox).Visibility(EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Court.UnhandledLeft"), TEXT("N"), XWText::Int(3)), Sans(ESize::S), Cream)]]
-			]
-		];
+	TSharedRef<SWidget> Right = MakeCourtPageRight(Rack);
 
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().Padding(22.f, 14.f, 22.f, 0.f)
@@ -562,7 +570,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeOracleColumn()
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[W]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f, 0.f, 0.f)[Caption(Key)];
 	};
-	// C3 第 2 步（神谕）：塔罗牌（盖完成 / 未完成火漆）、花色圆托（亮、悬停、暗）、犹格的不满条（红的是这次涨的）
+	// 神谕：塔罗牌（盖完成 / 未完成火漆）、花色圆托（亮、悬停、暗）、犹格的不满条（红的是这次涨的）
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()[Section(TEXT("Sec.OracleCard"))]
 		+ SVerticalBox::Slot().AutoHeight()
@@ -582,7 +590,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeOracleColumn()
 		[
 			Item(TEXT("Oracle.Bar"), Row({ Label(XWText::Get(TEXT("UI.Oracle.Displeasure")), Sans(ESize::B), Dim), DispleasureBar(25.f, 100.f, 100.f, 160.f) }, 10.f))
 		]
-		// 批阅文书的五枚印（C3 第 4 步）
+		// 批阅文书的五枚印
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 22.f, 0.f, 0.f)[Section(TEXT("Sec.DocSeal"))]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
@@ -598,7 +606,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeMenu()
 {
 	using namespace XWTheme; using namespace XWC3; using namespace XWC3Board;
 
-	// 表头名字是金色点线链接（样张 00 右键菜单，巡检 F4）
+	// 表头名字是金色点线链接（样张 00 右键菜单）
 	TSharedRef<SWidget> Header = Row({ SNew(SLink).Text(T(TEXT("Karis"))).Font(Kai(ESize::B, true)), Label(T(TEXT("Menu.Who")), Sans(ESize::S), Dim) }, 4.f);
 	TArray<FMenuItem> Items;
 	auto Add = [&Items](const TCHAR* Icon, const TCHAR* Key, const TCHAR* Note, bool bPower, bool bEnabled, bool bSep)

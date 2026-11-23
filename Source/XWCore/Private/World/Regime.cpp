@@ -85,7 +85,7 @@ namespace
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 				if (OutErrors.Num() == Before) { Defs.Add(MoveTemp(D)); }
 			}
-			// 2.0 落地 D2-7：政体不能选、不能换，表里只留各国共用的那一套（B7 换成机构）
+			// 政体不能选、不能换，表里只留各国共用的那一套（制度的变化走机构）
 			if (Defs.Num() != 1) { OutErrors.Add(FString::Printf(TEXT("%s: exactly one polity row (the fixed set), got %d"), RegimeFile, Defs.Num())); }
 		}
 		RegimeRows() = MoveTemp(Defs);
@@ -124,7 +124,7 @@ const FRegimeDef* Find(FName Id)
 
 const FRegimeDef* GetCurrent(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind)
 {
-	// 2.0 落地 D2-7：各国都是表里那唯一一套，看不到、换不了（B7 换成机构 12 阶）
+	// 各国都是表里那唯一一套，看不到、换不了（制度的变化走机构 12 阶）
 	return RegimeCivOf(World, Civ) && GetAll().Num() > 0 ? &GetAll()[0] : nullptr;
 }
 
@@ -152,7 +152,7 @@ void EnsureOrganization(FXWWorld& World, FCivilizationHandle Civ)
 
 int32 GetPolicySlots(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	// 2.0 落地 B7：开局几条（Params）+ 立过的机构各加的（Institutions.csv，D7-2c）
+	// 开局几条（Params）+ 立过的机构各加的（Institutions.csv）
 	const int32 Base = World.RegimeParams.PolicyBaseSlots + XWInstitutions::GetExtraPolicySlots(World, Civ);
 	return FMath::Max(0, Base + FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("PolicySlots"), 0.0f)));
 }
@@ -166,7 +166,7 @@ int32 GetSchemeSlots(const FXWWorld& World, FCivilizationHandle Civ)
 
 float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	return XWInstitutions::GetCentralization(World, Civ);   // 2.0 落地 B7：按立过的机构涨（D7-1 提议，占位）
+	return XWInstitutions::GetCentralization(World, Civ);   // 按立过的机构涨（占位）
 }
 
 } // namespace XWRegime

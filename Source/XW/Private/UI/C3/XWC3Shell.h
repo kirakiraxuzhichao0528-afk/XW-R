@@ -7,7 +7,7 @@
 #include "GenericPlatform/GenericWindow.h"
 
 /**
- * C3 第 23 步：主菜单、暂停菜单、设置、存读档、制作人员名单的表现层逻辑（规格-23 第五节）。
+ * 主菜单、暂停菜单、设置、存读档、制作人员名单的表现层逻辑（规格-23 第五节）。
  *
  * 设置的可选档与「应用」、显示模式 15 秒确认倒数、存档列表；
  * 开局、读档、存档、回主菜单这些交给宿主（前台控制器、局内控制器各给一份 `FXWC3ShellHost`）。设置与存档不是世界状态，`XWCore` 不动。
@@ -100,7 +100,7 @@ namespace XWC3Shell
 
 	// --- 前台的几样（数据表报错、正在进入） ---
 	void ShowDataErrors(const TArray<FString>& Errors);
-	/** 一句提示、一个「确认」（前台读档失败的原因，第 97 问乙 d） */
+	/** 一句提示、一个「确认」（前台读档失败的原因） */
 	void ShowNotice(const FText& Title, const FText& Body);
 	void ShowLoading(const FText& Txt);
 }

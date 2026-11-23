@@ -93,10 +93,10 @@ namespace
 	// 视口里的层级：地图文字层贴着地图最底下，心声气泡、低语在其上；提示条最上（暂停菜单里保存后也要看得见）。
 	// 面板、布告、剧情、暂停菜单都是 C3 的页（`UI/C3/`），层级归它们自己的宿主
 	constexpr int32 ZOrderYieldLayer = 5;
-	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下（A-4b）
-	constexpr int32 ZOrderMapBanner = 3;        // 城市横幅压在地图高亮之下：邻格的路径回合数、倒计时、飘字不被它盖住（A-6 验收）
+	constexpr int32 ZOrderHighlightLayer = 4;   // 地图高亮压在产出图标之下
+	constexpr int32 ZOrderMapBanner = 3;        // 城市横幅压在地图高亮之下：邻格的路径回合数、倒计时、飘字不被它盖住
 	constexpr int32 ZOrderHud = 10;
-	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上
+	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡：城市横幅、产出图标之上
 	constexpr int32 ZOrderToast = 200;
 
 	constexpr double ToastSeconds = 3.0;
@@ -116,15 +116,15 @@ void AXWDemoPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// MF.3：进关卡时应用界面缩放（设置里存的值）；JP-1：语言同理
+	// 进关卡时应用界面缩放（设置里存的值）；语言同理
 	if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get())
 	{
 		Settings->ApplyUIScale();
 		Settings->ApplyLanguage();
-		Settings->ApplyLLM();   // E-8a：大模型照设置开关（控制台 XW.LLM.On 照旧能临时切）；L8b-8 起连同用哪边、地址
+		Settings->ApplyLLM();   // 大模型照设置开关，连同用哪边、地址（控制台 XW.LLM.On 能临时切）
 	}
 
-	// ⚠️ 挂哪套界面等 GameMode 通知（EnterSetup / EnterGame）。
+	// 挂哪套界面等 GameMode 通知（EnterSetup / EnterGame）。
 	//    若 GameMode 的 BeginPlay 先跑完了，这里补一次。
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
@@ -188,18 +188,17 @@ void AXWDemoPlayerController::EnterSetup()
 
 	SetCameraLocked(true);
 	SetGameInputMode();
-	StartSetupWizard();   // 开局向导（C3 第 24 步）
+	StartSetupWizard();   // 开局向导
 }
 
 // ---------------------------------------------------------------------------
 // 一局进行中
 // ---------------------------------------------------------------------------
 
-void AXWDemoPlayerController::BuildGameHud()
+// 搭地块产出图标层与地块资源标记层
+void AXWDemoPlayerController::BuildTileIconLayers(TWeakObjectPtr<AXWDemoPlayerController> WeakThis)
 {
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-
-	// --- 地块产出图标：铺满视口，压在 HUD 之下（Y 键切显隐）--------------------
+	// --- 地块产出图标：铺满视口，压在 HUD 之下（开发命令 XW.TileIcons 切显隐）--------------------
 	//
 	// ⚠️ 三个取值全部走 lambda 现取：读档会换掉世界对象，重开可能换掉渲染器 Actor，
 	//    在这里抓一次指针存下来的话，读完档整层就哑了。
@@ -222,14 +221,14 @@ void AXWDemoPlayerController::BuildGameHud()
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
 			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
-			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走（E-5）：只显示犹格文明探索过的格（文明视角第 152 问删）
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走：只显示犹格文明探索过的格
 			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(YieldLayerRoot.ToSharedRef(), ZOrderYieldLayer);
 
-	// --- 地块资源标记：与产出层同一层级、同一个视角（2026-09-26，资源显示）----------
+	// --- 地块资源标记：与产出层同一层级、同一个视角 ----------
 	//
-	// ⚠️ 只画视角文明看得见的资源；自由视角画全部。取值同样全走 lambda 现取。
+	// 只画视角文明看得见的资源；自由视角画全部。取值同样全走 lambda 现取。
 	ResourceLayerRoot = SAssignNew(ResourceLayer, SXWTileResourceLayer)
 		.RendererGetter([WeakThis]() -> AXWMapRenderer*
 		{
@@ -249,12 +248,16 @@ void AXWDemoPlayerController::BuildGameHud()
 		.ViewpointGetter([WeakThis]() -> FCivilizationHandle
 		{
 			if (!WeakThis.IsValid()) { return FCivilizationHandle(); }
-			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走（E-5）：只显示犹格文明探索过的格（文明视角第 152 问删）
+			const AXWDemoGameMode* Mode = WeakThis->GetDemoMode();   // 跟着战争迷雾走：只显示犹格文明探索过的格
 			return Mode ? Mode->GetFogViewer() : FCivilizationHandle();
 		});
 	GEngine->GameViewport->AddViewportWidgetContent(ResourceLayerRoot.ToSharedRef(), ZOrderYieldLayer);
+}
 
-	// --- 地图高亮层（A-4b）：悬停、选中、范围、逐格上色 ---------------------------
+// 搭地图高亮层与地图文字层（城市横幅、倒计时与飘字）
+void AXWDemoPlayerController::BuildHighlightAndLabelLayers(TWeakObjectPtr<AXWDemoPlayerController> WeakThis)
+{
+	// --- 地图高亮层：悬停、选中、范围、逐格上色 ---------------------------
 	if (!MapHighlights.IsValid()) { MapHighlights = MakeShared<FXWMapHighlights>(); }
 	HighlightLayerRoot = SNew(SXWTileHighlightLayer)
 		.RendererGetter([WeakThis]() -> AXWMapRenderer*
@@ -269,9 +272,9 @@ void AXWDemoPlayerController::BuildGameHud()
 		})
 		.Highlights(MapHighlights);
 	GEngine->GameViewport->AddViewportWidgetContent(HighlightLayerRoot.ToSharedRef(), ZOrderHighlightLayer);
-	OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnMapTileClicked);   // 左键选人（A-6a）
+	OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnMapTileClicked);   // 左键选人
 
-	// 地图文字层（A-6c）：城市横幅一层压在高亮之下，倒下倒计时与飘字一层在上面
+	// 地图文字层：城市横幅一层压在高亮之下，倒下倒计时与飘字一层在上面
 	if (!MapLabels.IsValid()) { MapLabels = MakeShared<FXWMapLabels>(); }
 	auto MakeLabelLayer = [WeakThis, this](EXWMapLabelPart Part) -> TSharedRef<SWidget>
 	{
@@ -293,16 +296,17 @@ void AXWDemoPlayerController::BuildGameHud()
 	GEngine->GameViewport->AddViewportWidgetContent(MapBannerRoot.ToSharedRef(), ZOrderMapBanner);
 	MapLabelRoot = MakeLabelLayer(EXWMapLabelPart::Overlay);
 	GEngine->GameViewport->AddViewportWidgetContent(MapLabelRoot.ToSharedRef(), ZOrderYieldLayer);
+}
 
-	// 面板、常驻层、布告、剧情、暂停菜单都是 C3 的页（`UI/C3/`，第 1 ~ 25 步）；这里只搭地图上的几层与提示条
-	bGameHudBuilt = true;
-
-	// --- 神迹的低语（R-8）：发光的字浮在模型头顶上 30 厘米，跟着镜头走；淡入 1 秒、停 2.6 秒、淡出 1 秒 --------------------
+// 搭神迹低语那一层
+void AXWDemoPlayerController::BuildWhisperLayer(TWeakObjectPtr<AXWDemoPlayerController> WeakThis)
+{
+	// --- 神迹的低语：发光的字浮在模型头顶上 30 厘米，跟着镜头走；淡入 1 秒、停 2.6 秒、淡出 1 秒 --------------------
 	{
 		auto WhisperAlpha = [WeakThis]() -> float
 		{
 			if (!WeakThis.IsValid()) { return 0.0f; }
-			const float T = (float)(FPlatformTime::Seconds() - WeakThis->WhisperStart);
+			const float T = static_cast<float>(FPlatformTime::Seconds() - WeakThis->WhisperStart);
 			return T < 0.0f || T > 4.6f ? 0.0f : FMath::Clamp(FMath::Min(T, 4.6f - T), 0.0f, 1.0f);
 		};
 		TSharedRef<SOverlay> Glow = SNew(SOverlay);
@@ -336,9 +340,9 @@ void AXWDemoPlayerController::BuildGameHud()
 					if (!WeakThis.IsValid()) { return TOptional<FSlateRenderTransform>(); }
 					WeakThis->GetViewportSize(SizeX, SizeY);
 					if (SizeX <= 0 || !WeakThis->ProjectWorldLocationToScreen(WeakThis->WhisperAt + FVector(0.0, 0.0, 30.0), Px)) { return FSlateRenderTransform(FVector2f(-9999.0f, -9999.0f)); }
-					Px = XWFisheye::RenderToDisplay(Px, FVector2D(SizeX, SizeY));   // 鱼眼（画风重做）
+					Px = XWFisheye::RenderToDisplay(Px, FVector2D(SizeX, SizeY));   // 鱼眼
 					const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
-					return FSlateRenderTransform(FVector2f((float)Px.X / Dpi - 320.0f, (float)Px.Y / Dpi - 56.0f));
+					return FSlateRenderTransform(FVector2f(static_cast<float>(Px.X) / Dpi - 320.0f, static_cast<float>(Px.Y) / Dpi - 56.0f));
 				})
 				[
 					Glow
@@ -346,13 +350,17 @@ void AXWDemoPlayerController::BuildGameHud()
 			];
 		GEngine->GameViewport->AddViewportWidgetContent(WhisperRoot.ToSharedRef(), ZOrderHud + 1);
 	}
+}
 
+// 搭提示条
+void AXWDemoPlayerController::BuildToastLayer(TWeakObjectPtr<AXWDemoPlayerController> WeakThis)
+{
 	// --- 提示条：上方居中，平时隐藏 --------------------------------------------
 	ToastRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 80.0f, 0.0f, 0.0f))   // 顶栏 R-9 起高 66
+		.Padding(FMargin(0.0f, 80.0f, 0.0f, 0.0f))   // 顶栏高 66
 		.Visibility_Lambda([WeakThis]()
 		{
 			return (WeakThis.IsValid() && FPlatformTime::Seconds() < WeakThis->ToastUntil)
@@ -386,8 +394,12 @@ void AXWDemoPlayerController::BuildGameHud()
 			]
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ToastRoot.ToSharedRef(), ZOrderToast);
+}
 
-	// --- 地图心声气泡（L9a-2）：地图标记之上、Slate 界面之下；跟着镜头每帧挪 ---
+// 搭地图心声气泡层
+void AXWDemoPlayerController::BuildVoiceBubbleLayer(TWeakObjectPtr<AXWDemoPlayerController> WeakThis)
+{
+	// --- 地图心声气泡：地图标记之上、Slate 界面之下；跟着镜头每帧挪 ---
 	VoiceRoot = SAssignNew(VoiceBubbles, SXWVoiceBubbles)
 		.RendererGetter([WeakThis]() -> const AXWMapRenderer*
 		{
@@ -409,6 +421,24 @@ void AXWDemoPlayerController::BuildGameHud()
 	GEngine->GameViewport->AddViewportWidgetContent(VoiceRoot.ToSharedRef(), ZOrderVoiceBubbles);
 	bVoiceWasOn = false;
 	VoiceBurstTurn = -1;
+}
+
+void AXWDemoPlayerController::BuildGameHud()
+{
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
+
+	BuildTileIconLayers(WeakThis);
+
+	BuildHighlightAndLabelLayers(WeakThis);
+
+	// 面板、常驻层、布告、剧情、暂停菜单都是 C3 的页（`UI/C3/`）；这里只搭地图上的几层与提示条
+	bGameHudBuilt = true;
+
+	BuildWhisperLayer(WeakThis);
+
+	BuildToastLayer(WeakThis);
+
+	BuildVoiceBubbleLayer(WeakThis);
 
 	// 搭界面之前排着的剧情（主菜单读档）现在出；换语言重搭时也重出一遍
 	if (StoryQueue.Num() > 0) { ShowStoryPage(false); }
@@ -452,7 +482,7 @@ void AXWDemoPlayerController::EnterGame()
 	}
 
 	bInSetup = false;
-	XWC3NewGame::Close();   // C3 第 24 步
+	XWC3NewGame::Close();   // 开局向导
 	Wizard.Reset();
 
 	BuildGameHud();
@@ -460,16 +490,16 @@ void AXWDemoPlayerController::EnterGame()
 	SetCameraLocked(false);
 	SetGameInputMode();
 
-	// --- ⭐⭐ 开局剧本（NB.1）---------------------------------------------
+	// --- 开局剧本 ---------------------------------------------
 	//
-	// ⚠️⚠️ 必须判**是不是真开局** —— ⭐ `EnterGame()` 读档进来也会调
+	// ⚠️ 必须判**是不是真开局** —— `EnterGame()` 读档进来也会调
 	//    （`XWDemoGameMode.cpp` 的 `BeginPlay` 读档分支），
-	//    ⚠️ 不分辨的话**每次读档都会把屏障那条重弹一遍**。
+	//    不分辨的话**每次读档都会把屏障那条重弹一遍**。
 	//
-	// 播什么在剧情表里：触发点「开局」上的剧情（开场、布告……），按表里的先后（A-3d）
+	// 播什么在剧情表里：触发点「开局」上的剧情（开场、布告……），按表里的先后
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
-		if (Mode->IsFreshStart() && Mode->GetSimWorld() && Mode->GetSimWorld()->bStoryEngine)   // 剧情关着时开场也不播（2026-11-04）
+		if (Mode->IsFreshStart() && Mode->GetSimWorld() && Mode->GetSimWorld()->bStoryEngine)   // 剧情关着时开场也不播
 		{
 			PlayTriggerStories(TEXT("GameStart"));
 		}
@@ -480,25 +510,52 @@ void AXWDemoPlayerController::EnterGame()
 // 每帧、热键、暂停菜单、输入与提示条（地图上的事在 XWDemoPlayerControllerMap.cpp，布告与剧情在 XWDemoPlayerControllerNotices.cpp）
 // ---------------------------------------------------------------------------
 
-void AXWDemoPlayerController::PlayerTick(float DeltaTime)
+// 地图心声气泡每帧的收放
+void AXWDemoPlayerController::TickVoiceBubbles()
 {
-	Super::PlayerTick(DeltaTime);
-	XWC3Shell::Tick();   // C3 第 23 步：显示模式确认倒数
-	if (Wizard.IsValid()) { Wizard->Tick(); }   // 开局向导（C3 第 24 步）：发起生成、重建 3D 预览
-	// 地图心声气泡（L9a-2）：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
 	if (VoiceBubbles.IsValid())
 	{
 		const AXWDemoGameMode* Mode = GetDemoMode();
 		const FXWWorld* W = Mode ? Mode->GetSimWorld() : nullptr;
 		const bool bOn = W && XWYogAbilities::IsInnerVoiceOn(*W);
 		const int32 Turn = W ? W->GetCurrentTurn() : -1;
-		if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get()) { VoiceBubbles->SetPersistent(Settings->GetVoiceBubbleMode() == 1); }   // 设置「心声气泡：一直」（L9a-15）
+		if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get()) { VoiceBubbles->SetPersistent(Settings->GetVoiceBubbleMode() == 1); }   // 设置「心声气泡：一直」
 		if (bOn && (!bVoiceWasOn || Turn != VoiceBurstTurn) && !IsHotkeyBlocked()) { VoiceBubbles->Burst(); VoiceBurstTurn = Turn; }
 		else if ((!bOn && bVoiceWasOn) || (IsHotkeyBlocked() && VoiceBubbles->IsActive())) { VoiceBubbles->Clear(); }
 		bVoiceWasOn = bOn;
 	}
+}
 
-	// 切语言或重读文字表后重建界面（日语版 T-3）：放在 Tick 里，避开设置面板自己的按钮回调
+// F5 快速存档：大模型没答完、开局没做完时不让存
+void AXWDemoPlayerController::QuickSave()
+{
+	if (AXWDemoGameMode* Mode = GetDemoMode())
+	{
+		if (Mode->IsModelThinking())   // 大模型这回合还没下完，不让存
+		{
+			ShowToast(XWText::Get(TEXT("Demo.SaveWhileThinking")), true);
+			return;
+		}
+		if (Mode->IsYogStartPending())   // 开局没做完，不让存
+		{
+			ShowToast(XWText::Get(TEXT("Demo.SaveBeforeStart")), true);
+			return;
+		}
+		const bool bOk = Mode->SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
+		ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickSaved"))
+			: XWText::Get(TEXT("Demo.QuickSaveFailed")), !bOk);
+	}
+}
+
+void AXWDemoPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+	XWC3Shell::Tick();   // 显示模式确认倒数
+	if (Wizard.IsValid()) { Wizard->Tick(); }   // 开局向导：发起生成、重建 3D 预览
+	// 地图心声气泡：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
+	TickVoiceBubbles();
+
+	// 切语言或重读文字表后重建界面：放在 Tick 里，避开设置面板自己的按钮回调
 	if (!bInSetup && bGameHudBuilt && BuiltTextRevision != XWText::GetRevision()) { RebuildForLanguage(); }
 
 	if (bInSetup)
@@ -514,55 +571,40 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
-	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
-	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
-	TickMapLabels();              // 飘字（A-6c）
-	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜（E-1）
-	TickResearchNotices();        // 研究完成弹卡（A-9b）
+	UpdateMapPointer();   // 鼠标选格：弹窗、菜单开着时它自己清掉悬停
+	TickCapitalPick();    // 选首都：开场播完自动进入，建好首都退出
+	TickUnitControl(DeltaTime);   // 选人与移动：右键单击下令、路径预览
+	TickMapLabels();              // 飘字
+	if (Lens != EXWLens::None) { RefreshLens(false); }  // 透镜
+	TickResearchNotices();        // 研究完成弹卡
 
-	// ⚠️⚠️ 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
-	//    ⭐ 这一句还顺带**停了回合输入**（→ / F5 / F9 / Y 全在后面）
+	// 布告开着时同样走 Slate（UIOnly），Esc 被卡片自己吃掉 ——
+	//    这一句还顺带**停了回合输入**（→ / F5 / F9 全在后面）
 	if (bNoticeOpen || bStoryOpen)   // 剧情（开场页、对话）同样挡回合输入
 	{
 		return;
 	}
 
-	// ⚠️ 菜单打开时键盘走 Slate（UIOnly），Esc 由菜单自己处理，这里收不到
+	// 菜单打开时键盘走 Slate（UIOnly），Esc 由菜单自己处理，这里收不到
 	if (bPauseMenuOpen)
 	{
-		if (!XWC3ShellPages::IsPauseOpen()) { ClosePauseMenu(); }   // 暂停菜单被 Esc 关掉了：这里收尾（C3 第 23 步）
+		if (!XWC3ShellPages::IsPauseOpen()) { ClosePauseMenu(); }   // 暂停菜单被 Esc 关掉了：这里收尾
 		return;
 	}
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
-		if (XWC3Capital::HandleEscape()) { return; }   // C3 第 24 步：选首都时关候选卡 / 问回不回地图设置
-		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
-		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
+		if (XWC3Capital::HandleEscape()) { return; }   // 选首都时关候选卡 / 问回不回地图设置
+		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中
+		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消
 		OpenPauseMenu();
 		return;
 	}
 
-	// ⭐ F5 快速存档 / F9 快速读档（MF.7 加的临时入口，MF.8 用户定保留）
+	// F5 快速存档 / F9 快速读档
 	if (WasInputKeyJustPressed(EKeys::F5))
 	{
-		if (AXWDemoGameMode* Mode = GetDemoMode())
-		{
-			if (Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
-			{
-				ShowToast(XWText::Get(TEXT("Demo.SaveWhileThinking")), true);
-				return;
-			}
-			if (Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
-			{
-				ShowToast(XWText::Get(TEXT("Demo.SaveBeforeStart")), true);
-				return;
-			}
-			const bool bOk = Mode->SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
-			ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickSaved"))
-				: XWText::Get(TEXT("Demo.QuickSaveFailed")), !bOk);
-		}
+		QuickSave();
 		return;
 	}
 	if (WasInputKeyJustPressed(EKeys::F9))
@@ -576,16 +618,16 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	// L：编年史（原布告日志 NB.2 的入口；C3 第 16 步）。有面板或选格模式开着时不触发
+	// L：编年史。有面板或选格模式开着时不触发
 	if (WasInputKeyJustPressed(EKeys::L))
 	{
 		if (!IsHotkeyBlocked()) { ToggleNoticeLog(); }
 		return;
 	}
 
-	// 格子上的产出、资源图标：2026-11-07 用户定玩家不再能开（原 Y 键删了），只留开发命令 XW.TileIcons（ToggleTileIcons）
+	// 格子上的产出、资源图标：玩家没有入口，只有开发命令 XW.TileIcons（ToggleTileIcons）
 
-	// 快捷键（E-8b）：T 星位图 · P / R 教廷 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
+	// 快捷键：T 星位图 · P / R 教廷 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
 	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C, EKeys::N })
 	{
 		if (!WasInputKeyJustPressed(Key)) { continue; }
@@ -596,7 +638,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	if (WasInputKeyJustPressed(EKeys::Enter))   // 同回合条按钮（A-5）；→ 只管镜头（E-8b 用户定）
+	if (WasInputKeyJustPressed(EKeys::Enter))   // 同回合条按钮；→ 只管镜头
 	{
 		PressTurnButton();
 	}
@@ -615,19 +657,19 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return XWText::Str(TEXT("Demo.RewindNoGame")); }
 	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
-	if (Key == FName(TEXT("T")))   // C3 第 18 步星位图
+	if (Key == FName(TEXT("T")))   // 星位图
 	{
 		XWC3Stars::Open();
 		bOutOk = true;
 		return XWText::Str(TEXT("Demo.HotkeyStar"));
 	}
-	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))   // C3 第 14 步教廷（圣训页 2026-11-08 删，R 键也开这一页）
+	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))   // 教廷（R 键也开这一页）
 	{
 		XWC3Regime::Open(0);
 		bOutOk = true;
 		return XWText::Str(TEXT("Demo.HotkeyPolicy"));
 	}
-	if (Key == FName(TEXT("K")))   // C3 第 17 步外交：选接触过的第一国，页里照旧能换
+	if (Key == FName(TEXT("K")))   // 外交：选接触过的第一国，页里能换
 	{
 		const FCivObservation Obs = XWObserve::ObserveCivilization(*World, Yog);
 		if (Obs.Others.Num() == 0) { return XWText::Str(TEXT("Demo.HotkeyNoCiv")); }
@@ -666,7 +708,7 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 
 void AXWDemoPlayerController::OpenPauseMenu()
 {
-	// C3 第 23 步（23-1 甲）：暂停菜单
+	// 暂停菜单
 	RegisterShellHost();
 	XWC3ShellPages::OpenPause();
 	if (!bPauseMenuOpen) { bPauseMenuOpen = true; SetCameraLocked(true); }   // 开着时回合输入、快捷键都停（PlayerTick）
@@ -682,8 +724,8 @@ void AXWDemoPlayerController::RegisterShellHost()
 	Host.SaveBlocked = [WeakThis]() -> FString
 	{
 		const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-		if (Mode && Mode->IsModelThinking()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedThinking")); }   // 大模型这回合还没下完（AI g2）
-		if (Mode && Mode->IsYogStartPending()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedStart")); }   // 开局没做完（A-4a）
+		if (Mode && Mode->IsModelThinking()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedThinking")); }   // 大模型这回合还没下完
+		if (Mode && Mode->IsYogStartPending()) { return XWText::Str(TEXT("UI.Shell.SaveBlockedStart")); }   // 开局没做完
 		return FString();
 	};
 	Host.Save = [WeakThis](const FString& ExistingPath, const FString& Name) -> FString

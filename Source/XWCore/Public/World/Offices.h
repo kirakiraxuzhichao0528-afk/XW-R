@@ -10,18 +10,18 @@ struct FBuildingDef;
 
 /**
  * ============================================================================
- * 官职（2.0 落地 B7，2026-11-09；取代政体的主从三级职位；系统卡 COURT/官爵与朋党）
+ * 官职（系统卡 COURT/官爵与朋党）
  * ============================================================================
  *
  * | 项 | 规则 |
  * | --- | --- |
  * | 官职表 | `Offices.csv`：属哪个机构、品（一品最高）、从品、名额、主事、文武；俸按品（`OfficeGrades.csv`） |
  * | 怎么存 | 关系网络组织关系「官的 Id → 机构的组织」（`XWInstitutions`）；不挂机构的官（武官、总督、使节）→ 本国朝廷的组织。兼官就是几种都有 |
- * | 谁任免 | 品 ≤ `Regime.KingGradeLine`（三品以上）与城主归王；其余归内政部的主事（没立就是王）。犹格之国王一级的事等临世（汇总第 31 条），托管时由规则替主角办 |
- * | 主事空缺 | 同机构品最高的官照办例行事务（不算任命，用户 11-08） |
+ * | 谁任免 | 品 ≤ `Regime.KingGradeLine`（三品以上）与城主归王；其余归内政部的主事（没立就是王）。犹格之国王一级的事等临世，托管时由规则替主角办 |
+ * | 主事空缺 | 同机构品最高的官照办例行事务（不算任命） |
  * | 告老 | 到 `Regime.RetireAge` 岁、或四维和降到一生最高的 `Regime.RetireAttrShare` 就告老（世界构造第七节的衰老） |
  */
-/** 换人当一个官（玩家手动任命，第 5 步 5l） */
+/** 换人当一个官（玩家手动任命） */
 enum class EReplaceOfficerResult : uint8
 {
 	Ok = 0,
@@ -79,7 +79,7 @@ struct FOfficeDef
 	static constexpr int32 SeatsPerCiv = -2;
 };
 
-/** 五等爵（`Peerages.csv`，2.0 落地 B7-5） */
+/** 五等爵（`Peerages.csv`） */
 struct FPeerageDef
 {
 	FName Id;
@@ -104,7 +104,7 @@ namespace XWOffices
 
 	XWCORE_API const TArray<FOfficeDef>& GetAll();
 	XWCORE_API const FOfficeDef* Find(FName Office);
-	XWCORE_API const FOfficeGradeDef* FindGrade(int32 Grade);   // 官俸按品（2.0 落地 B7-6，`XWRevenue::GetSalary` 读）
+	XWCORE_API const FOfficeGradeDef* FindGrade(int32 Grade);   // 官俸按品（`XWRevenue::GetSalary` 读）
 
 	// --- 谁当什么 ---
 
@@ -119,7 +119,7 @@ namespace XWOffices
 	XWCORE_API bool IsHighOfficial(const FXWWorld& World, FPersonHandle Person);
 	/** 这个文明里现在当某个官的人（活着），名单序 */
 	XWCORE_API void GetHolders(const FXWWorld& World, FCivilizationHandle Civ, FName Office, TArray<FPersonHandle>& Out);
-	/** 某机构现在办事的人：主事；主事空缺时同机构品最高的官（用户 11-08）；机构没立或没人返回空 */
+	/** 某机构现在办事的人：主事；主事空缺时同机构品最高的官；机构没立或没人返回空 */
 	XWCORE_API FPersonHandle GetHead(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
 	/** 这个官在本国最多几人（City、Civ 名额按现在的城、国算） */
 	XWCORE_API int32 GetSeatLimit(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office);
@@ -127,16 +127,16 @@ namespace XWOffices
 	XWCORE_API bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office);
 	/** 这个官归不归王任免（品 ≤ 线、总督） */
 	XWCORE_API bool IsKingLevel(const FOfficeDef& Office);
-	/** 使节名额：认识了、没在打仗的国有几个（外交那边登记；官职不回头调外交，2.0 落地 B8-5） */
+	/** 使节名额：认识了、没在打仗的国有几个（外交那边登记；官职不回头调外交） */
 	using FEnvoySeatCounter = int32 (*)(const FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API void SetEnvoySeatCounter(FEnvoySeatCounter Counter);
 	/** 在任的官（总督不算）还没到成年人的 `Regime.OfficialShare`：补缺、派使节都看这一条 */
 	XWCORE_API bool HasOfficialRoom(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 圣职：在任的官（总督不算）与上限（成年人 × `Regime.OfficialShare`），同 HasOfficialRoom 的算法（只读，C3 第 14 步教廷页头） */
+	/** 圣职：在任的官（总督不算）与上限（成年人 × `Regime.OfficialShare`），同 HasOfficialRoom 的算法（只读，教廷页头） */
 	XWCORE_API void GetOfficialCount(const FXWWorld& World, FCivilizationHandle Civ, int32& OutUsed, int32& OutCap);
 	/** 从本国首都给这个官挑一个人（补缺同一挑法：Picker 对他的看法 + 合不合适；成年凡人、没官、不是王与主角、不管城、没被关、不该告老）；挑不到返回空 */
 	XWCORE_API FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker);
-	/** 王一级的决定现在能不能当场做：别国的王每年当场定；犹格之国要等临世（汇总第 31 条），托管时由规则替主角办 */
+	/** 王一级的决定现在能不能当场做：别国的王每年当场定；犹格之国要等临世，托管时由规则替主角办 */
 	XWCORE_API bool KingDecidesNow(const FXWWorld& World, FCivilizationHandle Civ);
 
 	// --- 任免 ---
@@ -158,13 +158,13 @@ namespace XWOffices
 	XWCORE_API EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
 	XWCORE_API EAppointOfficeResult AppointOffice(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
 
-	// --- 封地（B7-5 换成爵） ---
+	// --- 封地 ---
 
 	/** 敕令「封爵与封地」：王把本国一座城（不是首都、不在封地里）封给本国一个成年人（不是王、还没有封地），他迁进去当城主 */
-	/** 分封：这座城封给他。他还没有封地就建一块、他当主城城主；已经有封地、城数没到爵位的上限（`Peerages.csv` 的 MaxFiefs）就并进去，这座城挑他的家臣当城主（袭爵与封地上限，用户 11-11） */
+	/** 分封：这座城封给他。他还没有封地就建一块、他当主城城主；已经有封地、城数没到爵位的上限（`Peerages.csv` 的 MaxFiefs）就并进去，这座城挑他的家臣当城主 */
 	XWCORE_API bool CanEnfeoffTo(const FXWWorld& World, FCityHandle City, FPersonHandle Lord);
 	XWCORE_API bool EnfeoffTo(FXWWorld& World, FCityHandle City, FPersonHandle Lord);
-	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat，2.0 落地 B5） */
+	/** 这座城是不是封地主城：领主城堡只建在这里（楼表 Only = FiefSeat） */
 	XWCORE_API bool IsFiefSeat(const FXWWorld& World, FCityHandle City);
 	/** 爵表的一等（1 男 ~ 5 公）；没有返回空 */
 	XWCORE_API const FPeerageDef* FindPeerage(int32 Rank);
@@ -172,19 +172,19 @@ namespace XWOffices
 	XWCORE_API int32 GetPeerRank(const FXWWorld& World, FPersonHandle Person);
 	/** 这座城所在封地的封君；不在封地里返回空 */
 	XWCORE_API FPersonHandle GetFiefLord(const FXWWorld& World, FCityHandle City);
-	/** 他是哪几座城的封地领主（遍历城，不存；C3 第 12 步人物面板「官与爵」） */
+	/** 他是哪几座城的封地领主（遍历城，不存；人物面板「官与爵」） */
 	XWCORE_API void GetFiefsOf(const FXWWorld& World, FPersonHandle Lord, TArray<FCityHandle>& Out);
-	/** 晋爵 / 削爵（敕令，王下；2.0 落地 B7-5，用户 11-11 定甲）：Delta +1 晋一等（到公为止）、−1 削一等，男爵再削就除爵（封地撤掉）；他得是本国有封地的人 */
+	/** 晋爵 / 削爵（敕令，王下）：Delta +1 晋一等（到公为止）、−1 削一等，男爵再削就除爵（封地撤掉）；他得是本国有封地的人 */
 	XWCORE_API bool CanChangePeerage(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
-	/** 世袭（袭爵与封地上限，用户 11-11）：封爵、晋爵时勾上的才世袭；不世袭的封君死了封地就撤 */
+	/** 世袭：封爵、晋爵时勾上的才世袭；不世袭的封君死了封地就撤 */
 	XWCORE_API void SetHereditary(FXWWorld& World, FPersonHandle Lord, bool bHereditary);
 	XWCORE_API bool IsHereditary(const FXWWorld& World, FPersonHandle Lord);
-	/** 袭爵（袭爵与封地上限，用户 11-11）：Seat 是封君死了、还没人接的封地主城；Heir 是本国成年凡人、自己没封地。爵与世袭随之承袭 */
+	/** 袭爵：Seat 是封君死了、还没人接的封地主城；Heir 是本国成年凡人、自己没封地。爵与世袭随之承袭 */
 	XWCORE_API bool CanInheritFief(const FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
 	XWCORE_API bool InheritFief(FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
 	XWCORE_API bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
 
-	// --- 内容审核第 1 批（2026-11-12）：改封、没有封地的爵、削过几等 ---
+	// --- 改封、没有封地的爵、削过几等 ---
 
 	/** 改封：封君的封地主城换成本国一座王领的城（不是首都、不在封地里），他迁过去当城主，原来的主城回到王领；返回两城一年产出合计之差（新 − 旧）。不能改返回 false */
 	XWCORE_API bool CanMoveFief(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Lord, FCityHandle To);
@@ -216,7 +216,7 @@ namespace XWOffices
 	/** 城要被攻下之前调：管这座城的总督回本国首都、撤职；这座城从封地里拿掉 */
 	XWCORE_API void OnCityLost(FXWWorld& World, FCityHandle City);
 
-	/** 当官的人（一人一事：当官就是他今年的工作，不耕地，世界构造第十一节第 4 条）；总督不算（住在他管的城里照旧干活，B7 实现时定） */
+	/** 当官的人（一人一事：当官就是他今年的工作，不耕地，世界构造第十一节第 4 条）；总督不算（住在他管的城里照旧干活） */
 	XWCORE_API void GetSeated(const FXWWorld& World, TSet<FPersonHandle>& Out);
 
 	/** 城刚被攻下之后调：封君攻下的城归他的封地 */

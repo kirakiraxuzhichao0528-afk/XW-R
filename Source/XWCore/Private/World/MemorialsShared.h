@@ -3,7 +3,7 @@
 #pragma once
 
 // 呈报的几份 .cpp（Memorials.cpp 查询与朱批、MemorialsShared.cpp 递一本、MemorialsInspect.cpp 巡察与天灾、
-// MemorialsBatches.cpp 两批新事由、MemorialsEvents.cpp 听事件与外交来书）共用的东西（代码规范 B1）。
+// MemorialsBatches.cpp 两批新事由、MemorialsEvents.cpp 听事件与外交来书）共用的东西。
 
 #include "CoreMinimal.h"
 #include "Core/XWParams.h"
@@ -32,20 +32,20 @@ namespace Shared
 		TArray<FDocArg> Args;
 		FMemorialProposal Proposal;
 		FMemorialProposal OnReject;
-		/** 瞒不瞒：bForceLie = 一定瞒，说出口的值是 Stated（贪了的城主报年账，L4-4）；bNoLie = 没什么可瞒 */
+		/** 瞒不瞒：bForceLie = 一定瞒，说出口的值是 Stated（贪了的城主报年账）；bNoLie = 没什么可瞒 */
 		bool bForceLie = false;
 		bool bNoLie = false;
 		float Stated = 0.0f;
 		/** 第二条事实「贪」：真值是他贪了多少、说出口的是 0（巡查查出来能追缴） */
 		float Hidden = 0.0f;
-		/** 王自己递也收（外交来书：没有首辅时直接到主角手上，2026-10-26 用户定） */
+		/** 王自己递也收（外交来书：没有首辅时直接到主角手上） */
 		bool bDirect = false;
 		/** 谋划的献策：哪一桩谋划、献的那一组敕令 */
 		int32 Scheme = INDEX_NONE;
 		TArray<FString> Bundle;
-		/** 案的主题是差事时差事的 Id（2.0 落地 C1-2） */
+		/** 案的主题是差事时差事的 Id */
 		int32 Ref = INDEX_NONE;
-		/** 直接递进这一卷（令拟案拟回来的，内容审核第 2 批） */
+		/** 直接递进这一卷（令拟案拟回来的） */
 		int32 Case = INDEX_NONE;
 	};
 

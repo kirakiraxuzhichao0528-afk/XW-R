@@ -81,14 +81,14 @@ namespace XWTheme
 		{
 			const TCHAR* RegularPath;
 			const TCHAR* BoldPath;
-			/** 日文子家族（C3 第 22 步，Cultures = ja）；没导入就只用中文那一套 */
+			/** 日文子家族（Cultures = ja）；没导入就只用中文那一套 */
 			const TCHAR* JaRegularPath;
 			const TCHAR* JaBoldPath;
 			TSharedPtr<FStandaloneCompositeFont> Font;
 			bool bTried = false;
 		};
 
-		// 合成字体 XW_Kai、XW_Sans（第五节）与 XW_Voice（心声手写体，第 22 步）：FontFace 资产由 Scripts/import_xw_ui_fonts.py、import_xw_c3_fonts.py、import_xw_c3_ja_fonts.py 导入
+		// 合成字体 XW_Kai、XW_Sans（第五节）与 XW_Voice（心声手写体）：FontFace 资产由 Scripts/import_xw_ui_fonts.py、import_xw_c3_fonts.py、import_xw_c3_ja_fonts.py 导入
 		FFamily KaiFamily{ TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Regular.FF_LXGWWenKai_Regular"), TEXT("/Game/XW/UI/Fonts/FF_LXGWWenKai_Medium.FF_LXGWWenKai_Medium"),
 			TEXT("/Game/XW/UI/Fonts/FF_KleeOne_Regular.FF_KleeOne_Regular"), TEXT("/Game/XW/UI/Fonts/FF_KleeOne_SemiBold.FF_KleeOne_SemiBold") };
 		FFamily SansFamily{ TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Regular.FF_NotoSansSC_Regular"), TEXT("/Game/XW/UI/Fonts/FF_NotoSansSC_Bold.FF_NotoSansSC_Bold"),
@@ -171,8 +171,9 @@ namespace XWTheme
 			return nullptr;
 		}
 		// 动态画刷：不在已登记的样式集里，资源管理器按需从磁盘读（FSlateImageBrush 读不到，画成白块）
-		FSlateBrush* B = new FSlateDynamicImageBrush(FName(*File), DesignSizeOf(File));
-		Brushes().Add(Name, TUniquePtr<FSlateBrush>(B));
+		TUniquePtr<FSlateBrush> Owned = MakeUnique<FSlateDynamicImageBrush>(FName(*File), DesignSizeOf(File));
+		FSlateBrush* B = Owned.Get();
+		Brushes().Add(Name, MoveTemp(Owned));
 		return B;
 	}
 
@@ -188,11 +189,12 @@ namespace XWTheme
 			return nullptr;
 		}
 		// 燕尾切口占宽的 6% ~ 8%：两头各留 9% 不拉伸
-		FSlateBrush* B = new FSlateDynamicImageBrush(FName(*File), DesignSizeOf(File));
+		TUniquePtr<FSlateBrush> Owned = MakeUnique<FSlateDynamicImageBrush>(FName(*File), DesignSizeOf(File));
+		FSlateBrush* B = Owned.Get();
 		B->DrawAs = ESlateBrushDrawType::Box;
 		const float M = Name.Contains(TEXT("fold")) ? 0.2f : 0.09f;   // 带折尾的两头更宽
 		B->Margin = FMargin(M, 0.0f, M, 0.0f);
-		Brushes().Add(Key, TUniquePtr<FSlateBrush>(B));
+		Brushes().Add(Key, MoveTemp(Owned));
 		return B;
 	}
 

@@ -12,7 +12,7 @@
 
 /**
  * ============================================================================
- * 体制（重做落地第 5 步 5b；2.0 落地 D2-7 起各国固定一套；系统卡 LAND.Government 制度）
+ * 体制（各国固定一套；系统卡 LAND.Government 制度）
  * ============================================================================
  *
  * | 项 | 规则 |
@@ -21,7 +21,7 @@
  * | 规则在哪 | `World/Regime.h`（取这一行、建王庭、国策槽、谋划名额、集权）；国策槽与集权按立过的机构算（`World/Institutions`） |
  */
 
-/** 体制的种类：现在只有政体（5e 拆掉宗教体制；留成枚举，表、存档、界面都按种类写） */
+/** 体制的种类：现在只有政体（留成枚举，表、存档、界面都按种类写） */
 enum class ERegimeKind : uint8
 {
 	Polity = 0,   // 政体
@@ -53,11 +53,11 @@ struct FRegimeDef
 
 	ESuccessionRule Succession = ESuccessionRule::HighestIntellectPlusStrength;
 
-	/** 倒戈投票（5k 用户定）：城主占的比例（< 0 = 用 Params 的默认）、主信本国主神的市民一票算几票、同一片领地合起来投 */
+	/** 倒戈投票：城主占的比例（< 0 = 用 Params 的默认）、主信本国主神的市民一票算几票、同一片领地合起来投 */
 	float DefectGovernorShare = -1.0f;
 	float DefectFaithWeight = 1.0f;
 	bool bDefectTerritory = false;
-	/** 谋划同时能开几个（第一版落地 L3d-1；再加效果 `SchemeSlots`） */
+	/** 谋划同时能开几个（再加效果 `SchemeSlots`） */
 	int32 Schemes = 1;
 
 	/** 显示名（文字表 `Regimes.<Id>.Name`） */
@@ -66,7 +66,7 @@ struct FRegimeDef
 
 
 
-/** 立着的一条国策（第一版落地 L3d-2）：Id 与立的回合（撤要满最短年限） */
+/** 立着的一条国策：Id 与立的回合（撤要满最短年限） */
 struct FPolicyHold
 {
 	FName Id;
@@ -79,10 +79,10 @@ struct FPolicyHold
 	}
 };
 
-/** 一个文明的国策（政体 2026-11-08 起固定一套、不存，D2-7） */
+/** 一个文明的国策（政体固定一套、不存） */
 struct FCivilizationRegimes
 {
-	/** 立着的国策（第一版落地 L3d-2，`World/Policies`），立的先后序 */
+	/** 立着的国策（`World/Policies`），立的先后序 */
 	TArray<FPolicyHold> Policies;
 	/** 玩家分阶段推的那一条、推到第几格、被挡了几次；NAME_None = 没在推 */
 	FName PushPolicy;

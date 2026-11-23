@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 呈报：审计院巡察、圣职监察院弹劾、巡查办成、天灾报灾（代码规范 B1 从 Memorials.cpp 拆出）
+// 呈报：审计院巡察、圣职监察院弹劾、巡查办成、天灾报灾
 
 #include "World/Memorials.h"
 #include "World/MemorialsShared.h"
@@ -50,7 +50,7 @@ namespace XWMemorials
 {
 namespace Shared
 {
-	/** 审计院每年巡察（2.0 落地 B7-4）：首都以外的城，按去年贪得多的先查，同样多的按登记序；一年查 Count 座 */
+	/** 审计院每年巡察：首都以外的城，按去年贪得多的先查，同样多的按登记序；一年查 Count 座 */
 	static void InspectDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		TArray<FCityHandle> Cities;
@@ -58,7 +58,7 @@ namespace Shared
 		Cities.RemoveAll([&World](FCityHandle C) { const FCity* X = World.GetCities().Find(C); return !X || X->bIsCapital; });
 		auto GraftOf = [&World](FCityHandle C) { const FCityRevenue* L = XWRevenue::Find(World, C); return L ? L->LastGraft.Get(EYieldType::Gold) : 0.0f; };
 		Algo::StableSortBy(Cities, [&GraftOf](FCityHandle C) { return -GraftOf(C); });
-		if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InspectFiefFirst"), 0.0f) > 0.0f)   // 按田奉纳令：封地先查（内容审核第 5 批）
+		if (XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("InspectFiefFirst"), 0.0f) > 0.0f)   // 按田奉纳令：封地先查
 		{
 			Algo::StableSortBy(Cities, [&World](FCityHandle C) { return XWOffices::GetFiefLord(World, C).IsSet() ? 0 : 1; });
 		}
@@ -67,7 +67,7 @@ namespace Shared
 
 	namespace { struct FDutyRegistrar { FDutyRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.Inspect"), &InspectDuty); } } GInspectDuty; }
 
-	/** 圣职监察院的弹劾（内容审核第 4 批）：巡察查出过贪的本国人，由主事写弹劾进案卷；对头党的先写；同一对人开着的不再递 */
+	/** 圣职监察院的弹劾：巡察查出过贪的本国人，由主事写弹劾进案卷；对头党的先写；同一对人开着的不再递 */
 	static void ImpeachDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
@@ -102,7 +102,7 @@ namespace Shared
 	}
 
 	/**
-	 * 巡察一事办成（内容审核第 1 批，用户 11-12 定甲）：这卷案里递上来的奏章逐份对事实，不实的王看到真数（心声算读过）；
+	 * 巡察一事办成：这卷案里递上来的奏章逐份对事实，不实的王看到真数（心声算读过）；
 	 * 有不实的就在案卷上记一笔（下一朝交定罪，不当场处置），写一份钉住的查明报告
 	 */
 	void InspectCase(FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FPersonHandle Inspector)
@@ -138,13 +138,13 @@ namespace Shared
 			E.Amount = Original && !XWDocs::IsTruthful(*Original) ? 1.0f : 0.0f;
 			XWEvents::Note(World, MoveTemp(E));
 		}
-		Report.Said.Args.Add(NumArg(TEXT("Count"), (float)Report.Facts.Num()));
+		Report.Said.Args.Add(NumArg(TEXT("Count"), static_cast<float>(Report.Facts.Num())));
 		XWDocs::Write(World, MoveTemp(Report));
 	}
 
 	/**
-	 * 巡查办成（第一版落地 L3d-6）：这座城一年内递上来的奏章逐份对事实，不实的王看到真数（心声算读过）、写一份钉住的查明报告；
-	 * 上奏的人自己瞒的（原件就不实）发「巡查查明」并让本国人对他轻蔑（贪污被揭发那一类；L4 起截留贪污也在这里查）
+	 * 巡查办成：这座城一年内递上来的奏章逐份对事实，不实的王看到真数（心声算读过）、写一份钉住的查明报告；
+	 * 上奏的人自己瞒的（原件就不实）发「巡查查明」并让本国人对他轻蔑（贪污被揭发那一类；截留贪污也在这里查）
 	 */
 	void Inspect(FXWWorld& World, FCivilizationHandle Civ, FCityHandle City, FPersonHandle Inspector)
 	{
@@ -165,7 +165,7 @@ namespace Shared
 			M.bInnerRead = true;   // 王看到真数
 			const FDocument* Original = XWDocs::Find(World, M.Original);
 			const bool bLied = Original && !XWDocs::IsTruthful(*Original);
-			if (bLied && M.Cause == TEXT("TaxReport"))   // 年账里瞒的贪污（L4-4）：记下能追缴的数
+			if (bLied && M.Cause == TEXT("TaxReport"))   // 年账里瞒的贪污：记下能追缴的数
 			{
 				for (const FDocFact& F : Original->Facts) { if (F.Key == TEXT("Graft") && F.TrueValue > 0.0f) { XWRevenue::NoteExposed(World, M.Author, F.TrueValue); Grafters.AddUnique(M.Author); } }
 			}
@@ -186,7 +186,7 @@ namespace Shared
 			XWEvents::Note(World, MoveTemp(E));
 			if (bLied) { Liars.AddUnique(M.Author); }
 		}
-		if (!World.IsPlayerControlled(Civ))   // 别国不收年账奏章（只阅的不递，L8c5）：巡查直接对这座城去年的年账，查出的贪污记进能追缴的数（L8c8-4）
+		if (!World.IsPlayerControlled(Civ))   // 别国不收年账奏章（只阅的不递）：巡查直接对这座城去年的年账，查出的贪污记进能追缴的数
 		{
 			const FCityRevenue* Ledger = XWRevenue::Find(World, City);
 			const float Graft = Ledger ? Ledger->LastGraft.Get(EYieldType::Gold) : 0.0f;
@@ -206,7 +206,7 @@ namespace Shared
 				XWEvents::Note(World, MoveTemp(E));
 			}
 		}
-		if (World.IsPlayerControlled(Civ))   // 多抽（内容审核第 2 批）：去年年账里封君多拿的那一份，记进能追缴的数，圣职监察院（没有就首辅）告他
+		if (World.IsPlayerControlled(Civ))   // 多抽：去年年账里封君多拿的那一份，记进能追缴的数，圣职监察院（没有就首辅）告他
 		{
 			const FCityRevenue* L = XWRevenue::Find(World, City);
 			const FPersonHandle Lord = L ? L->LastFiefSkimmer : FPersonHandle();
@@ -226,21 +226,21 @@ namespace Shared
 				if (D.Author.IsSet() && D.Author != Lord) { TrySubmit(World, MoveTemp(D)); }
 			}
 		}
-		Report.Said.Args.Add(NumArg(TEXT("Count"), (float)Report.Facts.Num()));
+		Report.Said.Args.Add(NumArg(TEXT("Count"), static_cast<float>(Report.Facts.Num())));
 		XWDocs::Write(World, MoveTemp(Report));
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		const float Contempt = XWParams::Get<FEdictParams>().ExposedLieContempt;
-		for (FPersonHandle Liar : Liars)   // 故意瞒报：本国人看轻他；贪污被揭发看得更轻，王握他把柄（L4-4）
+		for (FPersonHandle Liar : Liars)   // 故意瞒报：本国人看轻他；贪污被揭发看得更轻，王握他把柄
 		{
 			const bool bGraft = Grafters.Contains(Liar);
 			const float Amount = bGraft ? XWParams::Get<FRevenueParams>().GraftContempt : Contempt;
 			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != Liar && Alive(World, H)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(Liar), Amount, bGraft ? FName(TEXT("GraftExposed")) : FName(TEXT("LieExposed"))); } }
 			if (bGraft && King.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Liar), true, TEXT("GraftExposed")); }
 		}
-		for (FPersonHandle Grafter : Grafters) { XWRevenue::Recover(World, Grafter); }   // 查出多少拿多少（内容审核第 8 批，D7-4 第三节）：巡察查出的贪当场追回国库，不再从奖池凭空给钱
+		for (FPersonHandle Grafter : Grafters) { XWRevenue::Recover(World, Grafter); }   // 查出多少拿多少：巡察查出的贪当场追回国库，不从奖池凭空给钱
 	}
 
-	/** 天灾（第一版落地 L7c）：受灾的城主报灾、分城再请赈济或减免；本国最高的祭司（司祭以上）递异象，心里信不信是天意看他向不向着王 */
+	/** 天灾：受灾的城主报灾、分城再请赈济或减免；本国最高的祭司（司祭以上）递异象，心里信不信是天意看他向不向着王 */
 	void OnDisaster(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
 	{
 		const FCity* City = World.GetCities().Find(Event.City);

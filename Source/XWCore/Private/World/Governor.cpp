@@ -17,9 +17,9 @@ namespace XWGovernor
 
 namespace
 {
-	/** 关系种类：人 → 城「城主」（职守模块，5a） */
+	/** 关系种类：人 → 城「城主」（职守模块） */
 	const TCHAR* GovernsKind = TEXT("Governs");
-	/** 关系种类：人 → 文明「君主」（职守模块，5b 起写） */
+	/** 关系种类：人 → 文明「君主」（职守模块） */
 	const TCHAR* RulesKind = TEXT("Rules");
 
 	FGovernorPicker& Picker() { static FGovernorPicker P = nullptr; return P; }
@@ -49,7 +49,7 @@ void SetGovernor(FXWWorld& World, FCityHandle City, FPersonHandle Person, FName 
 	if (Current == Person) { return; }
 	if (!Person.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Current), GovernsKind, FNetNode::Of(City), false, Reason); }
 	else { XWNetwork::SetLabel(World, FNetNode::Of(Person), GovernsKind, FNetNode::Of(City), true, Reason); }   // 前任由职守的「一个对象一位」撤掉
-	if (const FCity* Data = World.GetCities().Find(City); Data && Data->bIsCapital) { SyncMonarch(World, Data->Civilization); }   // 首都城主就是君主（5b）
+	if (const FCity* Data = World.GetCities().Find(City); Data && Data->bIsCapital) { SyncMonarch(World, Data->Civilization); }   // 首都城主就是君主
 }
 
 FPersonHandle GetMonarch(const FXWWorld& World, FCivilizationHandle Civ)
@@ -91,7 +91,7 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 	case ESuccessionRule::HighestIntellectPlusStrength:
 	default:
 	{
-		// ⭐ 部族：城里成年、没失控的人里智力 + 力量（实际值）最高的，同分取先入城的，不看序列（原来没排除未成年）。
+		// 部族：城里成年、没失控的人里智力 + 力量（实际值）最高的，同分取先入城的，不看序列。
 		//    ⚠️ 按 `Citizens` 数组序遍历 —— 既是确定性，也正好是「同分取先入城的」。
 		FPersonHandle Best;
 		float BestScore = -1.0f;
@@ -132,7 +132,7 @@ int32 TickSuccession(FXWWorld& World)
 			continue;
 		}
 
-		// ⭐ 开国者还活着就先由他当（律令那一刻），用过就清掉这个标记
+		// 开国者还活着就先由他当（律令那一刻），用过就清掉这个标记
 		FPersonHandle Successor;
 		if (Reader->Founder.IsSet() && World.GetEntities().FindPerson(Reader->Founder))
 		{
@@ -140,7 +140,7 @@ int32 TickSuccession(FXWWorld& World)
 		}
 		else
 		{
-			Successor = Picker() ? Picker()(World, CityHandle) : PickSuccessor(CityHandle, World);   // 按政体的产生方式（5g）
+			Successor = Picker() ? Picker()(World, CityHandle) : PickSuccessor(CityHandle, World);   // 按政体的产生方式
 		}
 
 		if (FCity* City = World.GetCities().Find(CityHandle))
@@ -150,7 +150,7 @@ int32 TickSuccession(FXWWorld& World)
 			{
 				SetGovernor(World, CityHandle, Successor, TEXT("Succession"));
 				++Filled;
-				if (World.GetCities().GetCapitalOf(City->Civilization) != CityHandle)   // 首都以外：算王任命的（人际写感恩，2026-10-19）
+				if (World.GetCities().GetCapitalOf(City->Civilization) != CityHandle)   // 首都以外：算王任命的（人际写感恩）
 				{
 					FWorldEvent E;
 					E.Kind = EWorldEventKind::GovernorAppointed;
@@ -160,7 +160,7 @@ int32 TickSuccession(FXWWorld& World)
 					XWEvents::Note(World, MoveTemp(E));
 					City = World.GetCities().Find(CityHandle);
 				}
-				if (World.GetCities().GetCapitalOf(City->Civilization) == CityHandle)   // 首都城主就是王：编年史「王更替」（C1）
+				if (World.GetCities().GetCapitalOf(City->Civilization) == CityHandle)   // 首都城主就是王：编年史「王更替」
 				{
 					FChronicleEntry Entry;
 					Entry.Kind = EChronicleKind::KingChanged;

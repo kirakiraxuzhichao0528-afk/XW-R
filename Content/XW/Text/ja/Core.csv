@@ -99,7 +99,6 @@ Command.UnknownNode,その節点はない
 Command.NotProtagonist,これは主人公だけが下せる
 Command.NoScheme,その謀はない、またはもう終わった
 Command.NoEdict,その勅令はない（元の命令を包む勅令は元の命令で下す）
-Command.EdictPending,この勅令はまだない（{Step} で作る）
 Command.EdictLocked,この勅令を出す機関がまだ設けられていない
 Command.EdictCooldown,この勅令はまだ下せない（あと {Turns} 年）
 Command.EdictNoGold,国庫の金貨が足りない

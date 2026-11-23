@@ -11,8 +11,8 @@ struct FCommandResult;
 struct FDocCase;
 
 /**
- * C3 临世外壳（第 1 步）读世界、发指令的几个小函数：外壳读的是真实的临世状态（`FXWWorld::Court`），按钮发指令层的动词
- * （玩家下令，进指令日志、能存档重放；规格-01 第一节）。不改游戏流程（第 91 问甲）：游戏照旧托管，这一套只在开发命令打开时出现。
+ * 临世外壳读世界、发指令的几个小函数：外壳读的是真实的临世状态（`FXWWorld::Court`），按钮发指令层的动词
+ * （玩家下令，进指令日志、能存档重放；规格-01 第一节）。不改游戏流程：游戏照旧托管，这一套只在开发命令打开时出现。
  */
 namespace XWC3Court
 {
@@ -32,7 +32,7 @@ namespace XWC3Court
 	FText WhoAsks(const FDocCase& Case);
 	/** 一卷祈愿的类（军务、人事……）的显示名 */
 	FText KindName(const FDocCase& Case);
-	/** 一份祈愿的短名（第一本奏章事由的 `MemorialCauses.<事由>.Short`，规格-03 第 3-2 问甲）：祈愿牌、栏、奏章纸标题、结束确认都用它；没有就退回案类名 */
+	/** 一份祈愿的短名（第一本奏章事由的 `MemorialCauses.<事由>.Short`）：祈愿牌、栏、奏章纸标题、结束确认都用它；没有就退回案类名 */
 	FText ShortName(const FDocCase& Case);
 	/** 主题叫什么（人、城、国名；机构主题照机构名）；没有主题返回空 */
 	FText SubjectName(const FDocCase& Case);
@@ -45,13 +45,13 @@ namespace XWC3Court
 
 	/** 星位图：两条树干各在研哪颗、还要几年（空着写「未选」）；bAnyEmpty = 有树干空着 */
 	FText NextStars(bool& bAnyEmpty);
-	/** 打开（旧的）星位图面板（第 18 步之前） */
+	/** 打开星位图（XWC3Stars） */
 	void OpenStarChart();
-	/** 镜头移到一格（年报一行左键，C3 第 8 步） */
+	/** 镜头移到一格（年报一行左键） */
 	void FocusTile(int32 Tile);
-	/** 结束这一年（C3 第 10 步，10-6 甲：调旧的结束回合入口 StepTurns(1)，流程照旧）；按下后到下一回合前算「结算中」 */
+	/** 结束这一年（调结束回合入口 StepTurns(1)）；按下后到下一回合前算「结算中」 */
 	void EndYear();
 	bool IsEndingYear();
-	/** 这一回合该开临世、还没开（10-7 甲）；OutCourtNo = 第几次 */
+	/** 这一回合该开临世、还没开；OutCourtNo = 第几次 */
 	bool IsCourtDue(int32* OutCourtNo = nullptr);
 }

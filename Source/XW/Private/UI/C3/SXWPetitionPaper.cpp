@@ -43,7 +43,7 @@ namespace XWC3Petition
 			return FText::FromString(S);
 		};
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
-		// 一卷里的奏章：按先后一本一段；看过心声的人下一行紫色心声（3-6 甲）
+		// 一卷里的奏章：按先后一本一段；看过心声的人下一行紫色心声
 		for (int32 Id : Case->Memorials)
 		{
 			const FMemorial* M = XWMemorials::Find(*W, Id);

@@ -12,7 +12,7 @@
 class FXWWorld;
 
 /**
- * 奏章（第一版落地 L3c，卡 `DevDocs/2-Systems/COURT/呈报.md`）：本国的人递给王的文书。
+ * 奏章（卡 `DevDocs/2-Systems/COURT/呈报.md`）：本国的人递给王的文书。
  *
  * - 一本奏章 = 一份文书（`XWDocs`，种类 `Memorial`）+ 一条奏章记录（形态、事由、上奏的人、在谁手里、急不急、期限、附带的提议、状态）
  * - 事由表 `MemorialCauses.csv`：哪种事由什么形态、急不急、期限、坏消息有多坏、代批归哪一组、进哪类案；听世界事件与年头当场生成
@@ -20,7 +20,7 @@ class FXWWorld;
  * - 上奏的人自己瞒：瞒意 = 坏处 + 恨 − 恩 + 5 × 见王赏好话（最多 4）− 20 × 王握他把柄；≥ 30 就瞒（说出口的值往好里改一半）
  * - 朱批：准（附带的提议照办）/ 驳 / 改 / 留中 / 阅；急奏挡回合
  * - 代批：一组奏章交给一个人按他的心思批（规则兜底那边执行），他借机揽权
- * - 每一国的王都收（第一版落地 L8c5，AI 复用玩家这边的系统）：犹格文明全收；别国只收事由表 `AI` 栏为 Yes 的（要王拍板的，用户定 4 乙），
+ * - 每一国的王都收（AI 复用玩家这边的系统）：犹格文明全收；别国只收事由表 `AI` 栏为 Yes 的（要王拍板的），
  *   由规则兜底的王批（`King.Rescript`）；外交来书、学者献策别国的王当场自己定，不走奏章
  */
 
@@ -34,7 +34,7 @@ XWCORE_API const TCHAR* GetMemorialStatusId(EMemorialStatus Status);
 enum class EMemorialVerdict : uint8 { Approve = 0, Reject, Amend, Hold, Read, Num };
 XWCORE_API const TCHAR* GetMemorialVerdictId(EMemorialVerdict Verdict);
 
-/** 案的主题是什么（事由表 `Subject`，并卷用；2.0 落地 C1-2） */
+/** 案的主题是什么（事由表 `Subject`，并卷用） */
 enum class ECaseSubject : uint8 { None = 0, Person, City, Civ, Errand, Scheme, Institution, Clique, Num };
 XWCORE_API const TCHAR* GetCaseSubjectId(ECaseSubject Subject);
 
@@ -52,13 +52,13 @@ struct FMemorialCauseDef
 	FName Group;
 	/** 只阅不批（表、例行禀报、谢恩） */
 	bool bReadOnly = false;
-	/** 别国的王也收（L8c5，用户定 4 乙：只递要王拍板的） */
+	/** 别国的王也收（只递要王拍板的） */
 	bool bAI = false;
-	/** 进哪类案（`CaseKinds.csv`；`FromErrand` = 随差事归回原案）、诉求（`CaseAsks.csv`）、主题（2.0 落地 C1-2） */
+	/** 进哪类案（`CaseKinds.csv`；`FromErrand` = 随差事归回原案）、诉求（`CaseAsks.csv`）、主题 */
 	FName CaseKind;
 	TArray<FName> Asks;
 	ECaseSubject Subject = ECaseSubject::None;
-	/** 突发：两次临世之间就能处理（用户 11-08 定 12 种） */
+	/** 突发：两次临世之间就能处理（12 种） */
 	bool bSudden = false;
 };
 
@@ -71,22 +71,22 @@ struct FMemorialProposal
 	FPersonHandle Actor;
 	TArray<FPersonHandle> People;
 	FCivilizationHandle TargetCiv;
-	/** 对象城（请示少交的减免，第一版落地 L4-2） */
+	/** 对象城（请示少交的减免） */
 	FCityHandle TargetCity;
 	bool bFlag = false;
 	float Amount = 0.0f;
 	int32 Slot = INDEX_NONE;
-	/** 几个 Id（请战的战争目标，内容审核第 2 批） */
+	/** 几个 Id（请战的战争目标） */
 	TArray<FName> Ids;
 
 	bool IsSet() const { return Verb != ECommandVerb::Num; }
 
 	friend FArchive& operator<<(FArchive& Ar, FMemorialProposal& P)
 	{
-		uint8 Verb = (uint8)P.Verb;
+		uint8 Verb = static_cast<uint8>(P.Verb);
 		Ar << Verb << P.Id << P.Target << P.Actor << P.People << P.TargetCiv << P.TargetCity << P.bFlag << P.Amount << P.Slot;
 		Ar << P.Ids;   // 存档 201
-		P.Verb = (ECommandVerb)Verb;
+		P.Verb = static_cast<ECommandVerb>(Verb);
 		return Ar;
 	}
 };
@@ -122,23 +122,23 @@ struct FMemorial
 	bool bInnerRead = false;
 	/** 批了什么 */
 	EMemorialVerdict Verdict = EMemorialVerdict::Num;
-	/** 谋划的献策（2026-11-01 用户定）：为哪一桩谋划献的（谋划 Id）；献的那一组敕令，每道一条完整的指令（`XWCommand::ToJson`），准了逐道照常下 */
+	/** 谋划的献策：为哪一桩谋划献的（谋划 Id）；献的那一组敕令，每道一条完整的指令（`XWCommand::ToJson`），准了逐道照常下 */
 	int32 Scheme = INDEX_NONE;
 	TArray<FString> Bundle;
-	/** 归进了哪卷案（线号；没进案为 INDEX_NONE，2.0 落地 C1-2） */
+	/** 归进了哪卷案（线号；没进案为 INDEX_NONE） */
 	int32 Case = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FMemorial& M)
 	{
-		uint8 Form = (uint8)M.Form, Status = (uint8)M.Status, Verdict = (uint8)M.Verdict;
+		uint8 Form = static_cast<uint8>(M.Form), Status = static_cast<uint8>(M.Status), Verdict = static_cast<uint8>(M.Verdict);
 		Ar << M.Id << M.Cause << Form << M.Civ << M.Author << M.Subject << M.Holder << M.Document << M.Original;
-		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject;   // 学者献策的星 2.0 落地 B6-14 删
-		Ar << Status << M.HeldSince << M.bInnerRead << Verdict;   // 批的人与回合没人读，第 151 问删
+		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject;
+		Ar << Status << M.HeldSince << M.bInnerRead << Verdict;
 		Ar << M.Scheme << M.Bundle;   // 存档 175（谋划的献策）
-		Ar << M.Case;   // 存档 195（2.0 落地 C1-2）
-		M.Form = (EMemorialForm)Form;
-		M.Status = (EMemorialStatus)Status;
-		M.Verdict = (EMemorialVerdict)Verdict;
+		Ar << M.Case;   // 存档 195
+		M.Form = static_cast<EMemorialForm>(Form);
+		M.Status = static_cast<EMemorialStatus>(Status);
+		M.Verdict = static_cast<EMemorialVerdict>(Verdict);
 		return Ar;
 	}
 };
@@ -149,7 +149,7 @@ struct FCityYearSnapshot
 	int32 Population = 0;
 	uint8 Morale = 0;
 	FPersonHandle Governor;
-	/** 主信不是本国的神的人占几成（百分数，外神教门滋事比它；内容审核第 2 批） */
+	/** 主信不是本国的神的人占几成（百分数，外神教门滋事比它） */
 	uint8 CultPct = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityYearSnapshot& S)
@@ -173,7 +173,7 @@ struct FWorldMemorials
 	TSet<FString> Letters;
 	/** 代批揽权：今年上奏的人对代批的人尊敬已经涨了几次（同一人一年最多 3 次，年头清） */
 	TMap<FPersonHandle, int32> SwayThisYear;
-	/** 来使求见：各国去年对本国的态度（内容审核第 2 批，比它变了多少） */
+	/** 来使求见：各国去年对本国的态度（比它变了多少） */
 	TMap<FCivilizationHandle, float> EnvoyOpinion;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldMemorials& W)
@@ -220,18 +220,18 @@ struct FMemorialParams
 	float YearChangeShare = 0.1f;
 	/** 弹劾：对同僚怨恨或仇恨到这么多 */
 	float ImpeachGrudge = 40.0f;
-	/** 个人目标「复仇」对着他（L8c6-7）：弹劾线降这么多 */
+	/** 个人目标「复仇」对着他：弹劾线降这么多 */
 	float GoalRevengeImpeach = 20.0f;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */
 	float GreetingGraceBelow = 30.0f;
-	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（第一版落地 L9c-E1 从代码挪来） */
+	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近 */
 	float DelegateCloseAffection = 40.0f;
-	/** 案：同国、同案类、同主题在几次临世之内并一卷（2.0 落地 C1-2） */
+	/** 案：同国、同案类、同主题在几次临世之内并一卷 */
 	int32 CaseMergeCourts = 1;
-	/** 案：临世结束没理的求情，递的人感恩 −；没理的请拨钱粮、邀功，递的人恨 +（2.0 落地 C1-5） */
+	/** 案：临世结束没理的求情，递的人感恩 −；没理的请拨钱粮、邀功，递的人恨 + */
 	float CaseIgnoreGraceDown = 5.0f;
 	float CaseIgnoreResent = 5.0f;
-	/** 令拟案与量刑（内容审核第 2 批）：一组至多几道；拟的人在乎对象的线、恨对象的线；在乎的人赏的权 ×、罚的权 ÷（恨的反过来） */
+	/** 令拟案与量刑：一组至多几道；拟的人在乎对象的线、恨对象的线；在乎的人赏的权 ×、罚的权 ÷（恨的反过来） */
 	int32 DraftMax = 2;
 	float DraftCareLine = 50.0f;
 	float DraftHateLine = 50.0f;
@@ -240,7 +240,7 @@ struct FMemorialParams
 	/** 量刑：瞒的比例（|真 − 说| ÷ 真）低于前一条罚俸、低于后一条降职、再高下狱 */
 	float SentenceDockRatio = 0.2f;
 	float SentenceDemoteRatio = 0.5f;
-	/** 第二批新事由的线（内容审核第 2 批；都是占位） */
+	/** 第二批事由的线（都是占位） */
 	float PromoteRivalLine = 40.0f;
 	float InnocenceLine = 50.0f;
 	float WarPleaGrievance = 60.0f;
@@ -255,7 +255,7 @@ struct FMemorialParams
 	float AdmirerLine = 60.0f;
 	int32 AdmirerYears = 5;
 	float MarriageSnub = 5.0f;
-	/** 戏码（内容审核第 2 批）：袭爵之争的四维差、欠俸成怨的恨、尾大不掉的城主（人口排前几、恩低于线）、在场的人立场加减 */
+	/** 戏码：袭爵之争的四维差、欠俸成怨的恨、尾大不掉的城主（人口排前几、恩低于线）、在场的人立场加减 */
 	float HeirGapLine = 20.0f;
 	float ArrearsGrudgeLine = 30.0f;
 	int32 SitBigTop = 3;
@@ -296,18 +296,18 @@ namespace XWMemorials
 	/** 这一本归哪个代批的人管（没有返回空） */
 	XWCORE_API FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M);
 
-	/** 谋划的献策（2026-11-01 用户定）：一位臣子为这桩谋划递一本献策，带一组敕令（Edicts 每道照常下：过审、听令）；递成了返回奏章 Id */
+	/** 谋划的献策：一位臣子为这桩谋划递一本献策，带一组敕令（Edicts 每道照常下：过审、听令）；递成了返回奏章 Id */
 	XWCORE_API int32 SubmitSchemeAdvice(FXWWorld& World, int32 Scheme, FPersonHandle Author, const TArray<FXWCommand>& Edicts);
 	/** 这桩谋划还有一本献策没批完 */
 	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);
 	/** 献策准了要下的那一组敕令（以王的名义；不是献策的返回 false） */
 	XWCORE_API bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out);
-	/** 令拟案拟回来的一组（内容审核第 2 批）：拟的人递一本，事由 `DraftOrder`，直接进这一卷；准了逐道下、只占一道，不能改 */
+	/** 令拟案拟回来的一组：拟的人递一本，事由 `DraftOrder`，直接进这一卷；准了逐道下、只占一道，不能改 */
 	XWCORE_API int32 SubmitCaseDraft(FXWWorld& World, int32 Thread, FPersonHandle Author, const TArray<FXWCommand>& Edicts);
-	/** 改（内容审核第 2 批）：王照这本的提议改了下成了，这本记「改了」（上奏的人好感照旧朱批的改减），这卷批完就结案 */
+	/** 改：王照这本的提议改了下成了，这本记「改了」（上奏的人好感照旧朱批的改减），这卷批完就结案 */
 	XWCORE_API void NoteAmended(FXWWorld& World, int32 Id, FPersonHandle By);
 
-	/** 案按默认走向结了：还没批的奏章就此作罢（不另算失望，失望在案的默认走向里算；2.0 落地 C1-5） */
+	/** 案按默认走向结了：还没批的奏章就此作罢（不另算失望，失望在案的默认走向里算） */
 	XWCORE_API void Lapse(FXWWorld& World, int32 Id);
 
 	/** 回合结束：外交来书、留中失望、过期、学者献策 */

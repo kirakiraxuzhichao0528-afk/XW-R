@@ -25,7 +25,7 @@ namespace XWAlerts
 
 namespace
 {
-	/** 朋党不满满了就递联名上书（`Factions.cpp`：满 100）；「将满」= 四等分的最后一档（9-10 甲） */
+	/** 朋党不满满了就递联名上书（`Factions.cpp`：满 100）；「将满」= 四等分的最后一档 */
 	constexpr float DiscontentFull = 100.0f;
 	constexpr float DiscontentNearShare = 0.75f;
 
@@ -62,14 +62,9 @@ namespace
 	}
 }
 
-void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>& Out)
+/** 红的几行：交战、被围、饥荒、差事败露、火山、外神征兆、神谕反噬 */
+static void CollectRed(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FCityHandle>& Cities, TArray<FAlertLine>& Out)
 {
-	Out.Reset();
-	if (!Civ.IsSet()) { return; }
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(Civ, Cities);
-
-	// --- 红 ---
 	{
 		FAlertLine& L = Line(Out, TEXT("War"), true);
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle Other, const FCivilization&)
@@ -131,8 +126,11 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 		FAlertLine& L = Line(Out, TEXT("OracleBacklash"), true);
 		L.Items.AddDefaulted();
 	}
+}
 
-	// --- 金 ---
+/** 金的几行：欠俸、朋党不满、贪墨败露、囚、机构缺主事、拍卖被压价、可晋升 */
+static void CollectGold(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FCityHandle>& Cities, TArray<FAlertLine>& Out)
+{
 	TArray<FPersonHandle> People;
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (P.Civilization == Civ && !P.IsMonster()) { People.Add(H); } });
 	{
@@ -200,6 +198,20 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>&
 		for (FPersonHandle H : Promotable(World, Civ, People)) { FAlertItem I; I.Person = H; L.Items.Add(I); }
 		Drop(Out);
 	}
+}
+
+void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FAlertLine>& Out)
+{
+	Out.Reset();
+	if (!Civ.IsSet()) { return; }
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+
+	// --- 红 ---
+	CollectRed(World, Civ, Cities, Out);
+
+	// --- 金 ---
+	CollectGold(World, Civ, Cities, Out);
 }
 
 } // namespace XWAlerts
