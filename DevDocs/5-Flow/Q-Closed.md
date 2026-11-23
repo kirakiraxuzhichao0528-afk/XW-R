@@ -124,3 +124,4 @@
 - Q-112 · 庄园（古典改良，一部分金币进族长私囊）· 作废 · 2026-11-22 · 用户定第 210 问：整条删（和世界构造第九节「营生不做私产」冲突，改良定下的 10 种里没有它）；改良卡、产出卡的庄园一并删（系统梳理 2）
 - Q-171 · `World/TilePalette`（`XWTilePalette`）没人 include、渲染器另有一份 `GetTileColor` · 已解决 · 2026-11-22 · 代码规范落地 A4：两份配色逐值一致，渲染器改调 `XWTilePalette::GetTileColor`、删掉自己那份，`TilePalette` 保留（系统梳理 5）
 - Q-167 · 差事的奖池整条空转（`RewardPools.csv` 只剩表头、`ErrandKinds.csv` 的 `RewardTags` 全空） · 已解决 · 2026-11-23 · 代码规范落地 D7：删 `Errands.cpp` 里一次都不进的抽奖分支与读表（`ErrandPools`、`ErrandLoadPools`）、`FRewardPoolRow`、`FErrandKindDef::RewardTags`、`RewardPools.csv` 与 `ErrandKinds.csv` 的 `RewardTags` 列；差事办成只定评价，不耗随机数、不动长跑（系统梳理 5）
+- Q-231 · 王点名修减灾的改良（堤坝、水渠、林场） · 已解决 · 2026-11-23 · 代码规范落地 D7：建城规划加「改良」项（2 89e5be2d），敕令「营建」种类 3 改良、要本城领土且现在能修（1 23851d53），城主派人先修规划点名的改良（4 a1e950c7）；玩家界面上下「营建」的入口整个还没有，另立挂起归界面重做

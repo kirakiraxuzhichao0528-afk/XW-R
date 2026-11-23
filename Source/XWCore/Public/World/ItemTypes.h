@@ -187,8 +187,6 @@ struct FItemDef
 	/** 能被**容纳**（只有特质是 true） */
 	bool bContainable = false;
 
-	/** 全世界只能有一件 */
-	bool bUnique = false;
 
 	/** 占几个格子（宫殿的安抚物格子用它；特质为 0，不占） */
 	int32 SlotCost = 1;

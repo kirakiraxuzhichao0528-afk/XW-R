@@ -178,8 +178,7 @@ struct FDocCase
 	/** 巡察一事：查过的回合（一卷案只查一次）、查出有不实的文书（下一朝交定罪） */
 	int32 InspectedTurn = INDEX_NONE;
 	bool bFoundFalse = false;
-	/** 令拟案：谁拟的、哪回合拟的（一卷只拟一次） */
-	FPersonHandle Drafter;
+	/** 令拟案：哪回合拟的（一卷只拟一次，没拟过是 INDEX_NONE） */
 	int32 DraftTurn = INDEX_NONE;
 	/** 戏码（`CaseDramas.csv`）：呈册时判，标上的改变在场的人的立场 */
 	TArray<FName> Dramas;
@@ -193,7 +192,7 @@ struct FDocCase
 		Ar << C.bSudden << C.Court << C.OpenedTurn << Status << C.Outcome << C.ClosedTurn;
 		Ar << C.Suggest << C.Brief << C.bWithheld;
 		Ar << C.InspectedTurn << C.bFoundFalse;
-		Ar << C.Drafter << C.DraftTurn;
+		Ar << C.DraftTurn;
 		Ar << C.Dramas;
 		C.Status = static_cast<ECaseStatus>(Status);
 		return Ar;
