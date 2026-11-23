@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 群聊工作台（2.0 落地 C1-7；原对话与说服 L8b-5；规则见 Dialogue.h）
+// 群聊工作台（规则见 Dialogue.h）
 
 #include "World/Dialogue.h"
 
@@ -270,7 +270,7 @@ namespace
 	}
 
 	/**
-	 * 写回（`TalkWritebacks.csv`，用户 11-12 定甲，量是占位）：主体 → 另一方（空 = 王）写 Self（心境写给自己）、在场别人 → 主体写 Peers、
+	 * 写回（`TalkWritebacks.csv`，量是占位）：主体 → 另一方（空 = 王）写 Self（心境写给自己）、在场别人 → 主体写 Peers、
 	 * 主体 → 另一方记一笔计数（人格偏移的事件，偏移本身在数值统一调）。bOnce：这一场同一件事、同一对人只写一次
 	 */
 	void Writeback(FXWWorld& World, FDialogue& D, FName Event, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), bool bOnce = false)
@@ -551,7 +551,7 @@ namespace
 		return INDEX_NONE;
 	}
 
-	/** 召见（主角下的敕令）：临世里开一场召见；临世之间开小空间（宫里，用户 11-12：一起召见的同在一场）。Slot 是开着的案就以它为议题，临世之间没写就取他牵扯的突发案 */
+	/** 召见（主角下的敕令）：临世里开一场召见；临世之间开小空间（宫里，一起召见的同在一场）。Slot 是开着的案就以它为议题，临世之间没写就取他牵扯的突发案 */
 	void OnSummon(FXWWorld& World, const FXWCommand& C)
 	{
 		if (C.Issuer != World.GetProtagonist()) { return; }   // 别国的王召见不开对话（只有玩家这边有对话）
@@ -689,7 +689,7 @@ ETalkStance GetStance(const FXWWorld& World, const FDialogue& D, FPersonHandle P
 			- XWNetwork::Get(World, A, TEXT("Hatred"), O) - XWNetwork::Get(World, A, TEXT("Dislike"), O) - XWNetwork::Get(World, A, TEXT("Rivalry"), O);
 		const int32 Fa = XWFactions::FindFactionOf(World, Person), Fo = XWFactions::FindFactionOf(World, Case->Owner);
 		if (Fa != INDEX_NONE && Fo != INDEX_NONE) { Score += Fa == Fo ? DP().FactionLean : -DP().FactionLean; }
-		Score += XWCases::DramaLean(World, *Case, Person);   // 戏码（内容审核第 2 批）
+		Score += XWCases::DramaLean(World, *Case, Person);   // 戏码
 	}
 	else
 	{
@@ -817,45 +817,191 @@ FCommandResult Reply(FXWWorld& World, const FXWCommand& C)
 	return R;
 }
 
+// 检查「开场」：种类、时段、议题与在场的人
+static FCommandResult CheckTalkOpen(const FXWWorld& World, const FXWCommand& C)
+{
+	const FName Kind = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
+	const FTalkKindDef* K = FindKind(Kind);
+	if (!K || Kind == TEXT("Summons")) { return Result(false, TEXT("BadKind"), TEXT("Command.TalkBadKind")); }   // 召见走敕令「召见」
+	if (Kind == TEXT("Space"))   // 现身处当面召见：不占名额、只限那一片里的人；宫里的小空间走敕令「召见」
+	{
+		if (XWCourtDay::IsInCourt(World)) { return Result(false, TEXT("NotNow"), TEXT("Command.TalkNotNow")); }
+		if (C.People.Num() == 0) { return Result(false, TEXT("NoOne"), TEXT("Command.TalkNoOne")); }
+		if (C.People.Num() > K->Seats) { return Result(false, TEXT("Full"), TEXT("Command.TalkFull")); }
+		for (FPersonHandle P : C.People) { if (!XWYogAbilities::IsInAppearance(World, P)) { return Result(false, TEXT("NotAppeared"), TEXT("Command.TalkNotAppeared")); } }
+	}
+	if (!K->Segment.IsNone())
+	{
+		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
+		if (!Seg || Seg->Id != K->Segment) { return Result(false, TEXT("NotNow"), TEXT("Command.TalkNotNow")); }
+	}
+	const FPerson* Host = World.GetEntities().FindPerson(C.Issuer);
+	if (C.Slot != INDEX_NONE)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, C.Slot);
+		if (!Case || !Case->IsOpen() || !Host || Case->Civ != Host->Civilization) { return Result(false, TEXT("NoCase"), TEXT("Command.TalkNoCase")); }
+	}
+	else if (Kind == TEXT("Council")) { return Result(false, TEXT("NoCase"), TEXT("Command.TalkNoCase")); }   // 议事会一个议题一场
+	if (Kind != TEXT("Council"))
+	{
+		if (C.People.Num() == 0) { return Result(false, TEXT("NoOne"), TEXT("Command.TalkNoOne")); }
+		for (FPersonHandle P : C.People)
+		{
+			const FPerson* X = World.GetEntities().FindPerson(P);
+			if (!X || !Host || X->Civilization != Host->Civilization || P == C.Issuer) { return Result(false, TEXT("NotHere"), TEXT("Command.DialogueNotHere")); }
+		}
+	}
+	return Ok();
+}
+
+// 王摆脸色：写回、风向带人改立场、这句的人照表里的反应接话
+static void TalkFace(FXWWorld& World, const FXWCommand& C, FDialogue& D)
+{
+	const FTalkFaceDef* F = FindFace(C.Ids[0]);
+	FDialogueLine& L = D.Lines[C.Quote];
+	L.Face = F->Id;
+	const FPersonHandle Who = L.Speaker;
+	const ETalkStance Was = L.Stance;
+	// 写回：一人一议题只算一次；全场听得到的场里还算当众斥责或当众夸
+	const FTalkKindDef* K = FindKind(D.Kind);
+	Writeback(World, D, FName(*(TEXT("Face.") + F->Id.ToString())), Who, FPersonHandle(), true);
+	if (K && K->bPublic && !F->Public.IsNone()) { Writeback(World, D, F->Public, Who, FPersonHandle(), true); }
+	if (F->Wind != 0 && Was != ETalkStance::Watch)   // 风向：爱看风向的人跟着改立场，硬骨头不动
+	{
+		const ETalkStance Dir = F->Wind > 0 ? Was : Opposite(Was);
+		for (FTalkSeat& S : D.Seats) { if (S.Person != Who && IsFollower(World, S.Person)) { S.Stance = Dir; } }
+	}
+	if (F->Self == TEXT("Keep")) { SayOne(World, D, Who); }
+	else
+	{
+		if (FTalkSeat* S = FindSeatMutable(D, Who)) { S->Stance = ETalkStance::Watch; }
+		FLineDraft Line;
+		Line.Speaker = Who;
+		Line.Act = FName(*(TEXT("Face.") + F->Self.ToString()));
+		Line.Quote = C.Quote;
+		Line.SaidKey = FName(*FString::Printf(TEXT("Talk.Face.%s.Said"), *F->Self.ToString()));
+		Line.InnerKey = FName(*FString::Printf(TEXT("Talk.Face.%s.Inner"), *F->Self.ToString()));
+		AddLine(World, D, MoveTemp(Line));
+	}
+	FollowUp(World, D, FPersonHandle(), FPersonHandle());
+}
+
+// 引用一句 + 出示一份群文件：判定、写回、这句的人或拆穿的人接话
+static ETalkVerdict TalkShow(FXWWorld& World, const FXWCommand& C, FDialogue& D)
+{
+	const FPersonHandle Who = D.Lines[C.Quote].Speaker;
+	FPersonHandle Exposer;
+	const ETalkVerdict V = Judge(World, D, C.Quote, C.Doc, &Exposer);
+	KingLine(World, D, TEXT("Show"), Who, C.Quote);
+	FTalkFile* File = D.Files.FindByPredicate([&C](const FTalkFile& F) { return F.Document == C.Doc; });
+	FLineDraft L;
+	L.Quote = C.Quote;
+	L.Act = FName(*(FString(TEXT("Show.")) + GetTalkVerdictId(V)));
+	L.Args.Add(NodeArg(TEXT("Who"), FNetNode::Of(Who)));
+	if (V == ETalkVerdict::Irrelevant)   // 全场沉默
+	{
+		L.SaidKey = TEXT("Talk.Show.Irrelevant.Said");
+		AddLine(World, D, MoveTemp(L));
+	}
+	else if (V == ETalkVerdict::Backfire)   // 文件是假的，被当场拆穿：王被反打脸
+	{
+		if (File) { File->Trust = ETalkTrust::False; }
+		if (const FTalkWritebackDef* Def = FindWriteback(TEXT("Backfire")))   // 王的威小降：在场的人 → 王
+		{
+			for (const FTalkSeat& S : D.Seats) { for (const TPair<FName, float>& E : Def->Peers) { XWNetwork::Add(World, FNetNode::Of(S.Person), E.Key, FNetNode::Of(D.Host), E.Value, TEXT("Talk")); } }
+		}
+		L.Speaker = Exposer;
+		if (const FTalkSeat* S = D.FindSeat(Exposer)) { L.Stance = S->Stance; }
+		L.SaidKey = TEXT("Talk.Show.Backfire.Said");
+		L.InnerKey = TEXT("Talk.Show.Backfire.Inner");
+		AddLine(World, D, MoveTemp(L));
+	}
+	else
+	{
+		if (File) { File->Trust = ETalkTrust::Verified; }
+		const FDocument* Shown = XWDocs::Find(World, C.Doc);
+		const FPersonHandle Source = Shown ? Shown->Speaker.AsPerson() : FPersonHandle();
+		if (V == ETalkVerdict::Leak)   // 密报：来源曝光，全场知道有人在盯
+		{
+			FLineDraft Leak;
+			Leak.Act = TEXT("Show.Leak");
+			Leak.SaidKey = TEXT("Talk.Show.Leak.Said");
+			AddLine(World, D, MoveTemp(Leak));
+			Writeback(World, D, TEXT("LeakSource"), Source);   // 线人危险：在场的人 → 线人
+			TArray<FPersonHandle> Here;
+			for (const FTalkSeat& S : D.Seats) { Here.Add(S.Person); }
+			for (FPersonHandle P : Here) { Writeback(World, D, TEXT("LeakFear"), P); }   // 人人自危
+		}
+		if (V == ETalkVerdict::OwnWords) { Writeback(World, D, TEXT("OwnWords"), Who); }
+		else
+		{
+			Writeback(World, D, TEXT("Slapped"), Who);
+			if (Source.IsSet() && Source != Who) { Writeback(World, D, TEXT("SlappedSource"), Who, Source); }   // 他 → 打脸的证据来源
+		}
+		const FName How = Respond(World, Who, D.Host, V == ETalkVerdict::OwnWords);
+		L.Speaker = Who;
+		L.Act = FName(*(TEXT("Show.") + How.ToString()));
+		L.SaidKey = FName(*FString::Printf(TEXT("Talk.Show.%s.Said"), *How.ToString()));
+		L.InnerKey = FName(*FString::Printf(TEXT("Talk.Show.%s.Inner"), *How.ToString()));
+		if (FTalkSeat* S = FindSeatMutable(D, Who))
+		{
+			if (How == TEXT("Plead") || How == TEXT("Recant")) { S->Stance = ETalkStance::Watch; }   // 认了：不再坚持
+			L.Stance = S->Stance;
+		}
+		AddLine(World, D, MoveTemp(L));
+	}
+	FollowUp(World, D, FPersonHandle(), FPersonHandle());
+	return V;
+}
+
+// 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种
+static void TalkAskAll(FXWWorld& World, FDialogue& D)
+{
+	KingLine(World, D, TEXT("AskAll"), FPersonHandle(), INDEX_NONE);
+	if (const FTalkKindDef* SegKind = FindKind(D.Kind); SegKind && !SegKind->Segment.IsNone() && !CanDecide(World, D)) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 还不能定的场问过大家就算（神谕「密室小议」）
+	const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;
+	if (!Case) { FollowUp(World, D, FPersonHandle(), FPersonHandle()); return; }
+	auto Propose = [&](FPersonHandle Who, FName Action)
+	{
+		FLineDraft L;
+		L.Speaker = Who;
+		L.Act = TEXT("Propose");
+		L.Proposal = Action;
+		if (const FTalkSeat* S = D.FindSeat(Who)) { L.Stance = S->Stance; }
+		L.SaidKey = TEXT("Talk.Propose.Said");
+		L.InnerKey = TEXT("Talk.Propose.Inner");
+		L.Args.Add(KeyArg(TEXT("Action"), FName(*FString::Printf(TEXT("Case.Suggest.%s"), *Action.ToString()))));
+		AddLine(World, D, MoveTemp(L));
+	};
+	const FName Suggest = Case->Suggest.IsNone() ? XWCases::SuggestFor(World, *Case) : Case->Suggest;
+	const FTalkSeat* OwnerSeat = Case->Owner.IsSet() ? D.FindSeat(Case->Owner) : nullptr;
+	if (OwnerSeat && !OwnerSeat->bMuted && !Suggest.IsNone()) { Propose(Case->Owner, Suggest); }
+	FPersonHandle Opp;
+	int32 OppGrade = MAX_int32;
+	for (const FTalkSeat& S : D.Seats)
+	{
+		if (S.bMuted || S.Stance != ETalkStance::Oppose || !World.GetEntities().FindPerson(S.Person)) { continue; }
+		const int32 G = BestGrade(World, S.Person);
+		if (G < OppGrade) { OppGrade = G; Opp = S.Person; }
+	}
+	if (Opp.IsSet())
+	{
+		TArray<FName> Candidates;   // 和大模型改挑（Repropose）用同一份候选
+		GetProposalCandidates(World, D.Id, Opp, Candidates);
+		for (FName Option : Candidates)
+		{
+			if (Option == Suggest) { continue; }
+			Propose(Opp, Option);
+			break;
+		}
+	}
+}
+
 FCommandResult CheckTalk(const FXWWorld& World, const FXWCommand& C)
 {
 	if (C.Issuer != World.GetProtagonist()) { return Result(false, TEXT("NotYog"), TEXT("Command.TalkNotYog")); }
 	const FName Act = C.Id;
-	if (Act == TEXT("Open"))
-	{
-		const FName Kind = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
-		const FTalkKindDef* K = FindKind(Kind);
-		if (!K || Kind == TEXT("Summons")) { return Result(false, TEXT("BadKind"), TEXT("Command.TalkBadKind")); }   // 召见走敕令「召见」
-		if (Kind == TEXT("Space"))   // 现身处当面召见（用户 11-12 定甲）：不占名额、只限那一片里的人；宫里的小空间走敕令「召见」
-		{
-			if (XWCourtDay::IsInCourt(World)) { return Result(false, TEXT("NotNow"), TEXT("Command.TalkNotNow")); }
-			if (C.People.Num() == 0) { return Result(false, TEXT("NoOne"), TEXT("Command.TalkNoOne")); }
-			if (C.People.Num() > K->Seats) { return Result(false, TEXT("Full"), TEXT("Command.TalkFull")); }
-			for (FPersonHandle P : C.People) { if (!XWYogAbilities::IsInAppearance(World, P)) { return Result(false, TEXT("NotAppeared"), TEXT("Command.TalkNotAppeared")); } }
-		}
-		if (!K->Segment.IsNone())
-		{
-			const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
-			if (!Seg || Seg->Id != K->Segment) { return Result(false, TEXT("NotNow"), TEXT("Command.TalkNotNow")); }
-		}
-		const FPerson* Host = World.GetEntities().FindPerson(C.Issuer);
-		if (C.Slot != INDEX_NONE)
-		{
-			const FDocCase* Case = XWDocs::FindCase(World, C.Slot);
-			if (!Case || !Case->IsOpen() || !Host || Case->Civ != Host->Civilization) { return Result(false, TEXT("NoCase"), TEXT("Command.TalkNoCase")); }
-		}
-		else if (Kind == TEXT("Council")) { return Result(false, TEXT("NoCase"), TEXT("Command.TalkNoCase")); }   // 议事会一个议题一场
-		if (Kind != TEXT("Council"))
-		{
-			if (C.People.Num() == 0) { return Result(false, TEXT("NoOne"), TEXT("Command.TalkNoOne")); }
-			for (FPersonHandle P : C.People)
-			{
-				const FPerson* X = World.GetEntities().FindPerson(P);
-				if (!X || !Host || X->Civilization != Host->Civilization || P == C.Issuer) { return Result(false, TEXT("NotHere"), TEXT("Command.DialogueNotHere")); }
-			}
-		}
-		return Ok();
-	}
+	if (Act == TEXT("Open")) { return CheckTalkOpen(World, C); }
 	const FDialogue* D = Find(World, C.Slot);
 	if (!D || !D->bOpen || D->Host != C.Issuer) { return Result(false, TEXT("NoDialogue"), TEXT("Command.DialogueNone")); }
 	auto NeedLine = [&]() { return D->Lines.IsValidIndex(C.Quote); };
@@ -906,7 +1052,7 @@ FCommandResult CheckTalk(const FXWWorld& World, const FXWCommand& C)
 		if (!XWCases::CanHandle(World, CivOfHost(World, *D), D->Case, C.Ids.Num() > 0 ? C.Ids[0] : NAME_None, &CaseWhy)) { FCommandResult R; R.bOk = false; R.Code = TEXT("CannotHandleCase"); R.Text = CaseWhy; return R; }
 		return Ok();
 	}
-	if (Act == TEXT("Repropose"))   // 给方案（第 117 问甲）：大模型以提办法的人的身份改挑一种、写理由与心声
+	if (Act == TEXT("Repropose"))   // 给方案：大模型以提办法的人的身份改挑一种、写理由与心声
 	{
 		if (C.Source != ECommandSource::Model) { return Result(false, TEXT("ModelOnly"), TEXT("Command.TalkModelOnly")); }
 		if (!NeedLine()) { return Result(false, TEXT("BadLine"), TEXT("Command.TalkBadLine")); }
@@ -951,33 +1097,7 @@ FCommandResult Talk(FXWWorld& World, const FXWCommand& C)
 	FDialogue& D = *FindMutable(World, C.Slot);
 	if (Act == TEXT("Face"))
 	{
-		const FTalkFaceDef* F = FindFace(C.Ids[0]);
-		FDialogueLine& L = D.Lines[C.Quote];
-		L.Face = F->Id;
-		const FPersonHandle Who = L.Speaker;
-		const ETalkStance Was = L.Stance;
-		// 写回：一人一议题只算一次；全场听得到的场里还算当众斥责或当众夸
-		const FTalkKindDef* K = FindKind(D.Kind);
-		Writeback(World, D, FName(*(TEXT("Face.") + F->Id.ToString())), Who, FPersonHandle(), true);
-		if (K && K->bPublic && !F->Public.IsNone()) { Writeback(World, D, F->Public, Who, FPersonHandle(), true); }
-		if (F->Wind != 0 && Was != ETalkStance::Watch)   // 风向：爱看风向的人跟着改立场，硬骨头不动
-		{
-			const ETalkStance Dir = F->Wind > 0 ? Was : Opposite(Was);
-			for (FTalkSeat& S : D.Seats) { if (S.Person != Who && IsFollower(World, S.Person)) { S.Stance = Dir; } }
-		}
-		if (F->Self == TEXT("Keep")) { SayOne(World, D, Who); }
-		else
-		{
-			if (FTalkSeat* S = FindSeatMutable(D, Who)) { S->Stance = ETalkStance::Watch; }
-			FLineDraft Line;
-			Line.Speaker = Who;
-			Line.Act = FName(*(TEXT("Face.") + F->Self.ToString()));
-			Line.Quote = C.Quote;
-			Line.SaidKey = FName(*FString::Printf(TEXT("Talk.Face.%s.Said"), *F->Self.ToString()));
-			Line.InnerKey = FName(*FString::Printf(TEXT("Talk.Face.%s.Inner"), *F->Self.ToString()));
-			AddLine(World, D, MoveTemp(Line));
-		}
-		FollowUp(World, D, FPersonHandle(), FPersonHandle());
+		TalkFace(World, C, D);
 		return R;
 	}
 	if (Act == TEXT("Mute"))
@@ -1012,114 +1132,16 @@ FCommandResult Talk(FXWWorld& World, const FXWCommand& C)
 	if (Act == TEXT("Save")) { AddFile(D, D.Lines[C.Quote].Document, ETalkTrust::Verified); return R; }   // 「某人亲口说过」
 	if (Act == TEXT("Show"))
 	{
-		const FPersonHandle Who = D.Lines[C.Quote].Speaker;
-		FPersonHandle Exposer;
-		const ETalkVerdict V = Judge(World, D, C.Quote, C.Doc, &Exposer);
-		KingLine(World, D, TEXT("Show"), Who, C.Quote);
-		FTalkFile* File = D.Files.FindByPredicate([&C](const FTalkFile& F) { return F.Document == C.Doc; });
-		FLineDraft L;
-		L.Quote = C.Quote;
-		L.Act = FName(*(FString(TEXT("Show.")) + GetTalkVerdictId(V)));
-		L.Args.Add(NodeArg(TEXT("Who"), FNetNode::Of(Who)));
-		if (V == ETalkVerdict::Irrelevant)   // 全场沉默
-		{
-			L.SaidKey = TEXT("Talk.Show.Irrelevant.Said");
-			AddLine(World, D, MoveTemp(L));
-		}
-		else if (V == ETalkVerdict::Backfire)   // 文件是假的，被当场拆穿：王被反打脸
-		{
-			if (File) { File->Trust = ETalkTrust::False; }
-			if (const FTalkWritebackDef* Def = FindWriteback(TEXT("Backfire")))   // 王的威小降：在场的人 → 王
-			{
-				for (const FTalkSeat& S : D.Seats) { for (const TPair<FName, float>& E : Def->Peers) { XWNetwork::Add(World, FNetNode::Of(S.Person), E.Key, FNetNode::Of(D.Host), E.Value, TEXT("Talk")); } }
-			}
-			L.Speaker = Exposer;
-			if (const FTalkSeat* S = D.FindSeat(Exposer)) { L.Stance = S->Stance; }
-			L.SaidKey = TEXT("Talk.Show.Backfire.Said");
-			L.InnerKey = TEXT("Talk.Show.Backfire.Inner");
-			AddLine(World, D, MoveTemp(L));
-		}
-		else
-		{
-			if (File) { File->Trust = ETalkTrust::Verified; }
-			const FDocument* Shown = XWDocs::Find(World, C.Doc);
-			const FPersonHandle Source = Shown ? Shown->Speaker.AsPerson() : FPersonHandle();
-			if (V == ETalkVerdict::Leak)   // 密报：来源曝光，全场知道有人在盯
-			{
-				FLineDraft Leak;
-				Leak.Act = TEXT("Show.Leak");
-				Leak.SaidKey = TEXT("Talk.Show.Leak.Said");
-				AddLine(World, D, MoveTemp(Leak));
-				Writeback(World, D, TEXT("LeakSource"), Source);   // 线人危险：在场的人 → 线人
-				TArray<FPersonHandle> Here;
-				for (const FTalkSeat& S : D.Seats) { Here.Add(S.Person); }
-				for (FPersonHandle P : Here) { Writeback(World, D, TEXT("LeakFear"), P); }   // 人人自危
-			}
-			if (V == ETalkVerdict::OwnWords) { Writeback(World, D, TEXT("OwnWords"), Who); }
-			else
-			{
-				Writeback(World, D, TEXT("Slapped"), Who);
-				if (Source.IsSet() && Source != Who) { Writeback(World, D, TEXT("SlappedSource"), Who, Source); }   // 他 → 打脸的证据来源
-			}
-			const FName How = Respond(World, Who, D.Host, V == ETalkVerdict::OwnWords);
-			L.Speaker = Who;
-			L.Act = FName(*(TEXT("Show.") + How.ToString()));
-			L.SaidKey = FName(*FString::Printf(TEXT("Talk.Show.%s.Said"), *How.ToString()));
-			L.InnerKey = FName(*FString::Printf(TEXT("Talk.Show.%s.Inner"), *How.ToString()));
-			if (FTalkSeat* S = FindSeatMutable(D, Who))
-			{
-				if (How == TEXT("Plead") || How == TEXT("Recant")) { S->Stance = ETalkStance::Watch; }   // 认了：不再坚持
-				L.Stance = S->Stance;
-			}
-			AddLine(World, D, MoveTemp(L));
-		}
-		FollowUp(World, D, FPersonHandle(), FPersonHandle());
+		const ETalkVerdict V = TalkShow(World, C, D);
 		R.Text = GetTalkVerdictId(V);
 		return R;
 	}
 	if (Act == TEXT("AskAll"))   // 问大家怎么办：负责人提呈册的建议，反对的人里品最高的提另一种
 	{
-		KingLine(World, D, TEXT("AskAll"), FPersonHandle(), INDEX_NONE);
-		if (const FTalkKindDef* SegKind = FindKind(D.Kind); SegKind && !SegKind->Segment.IsNone() && !CanDecide(World, D)) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 还不能定的场问过大家就算（神谕「密室小议」，内容审核第 3 批）
-		const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;
-		if (!Case) { FollowUp(World, D, FPersonHandle(), FPersonHandle()); return R; }
-		auto Propose = [&](FPersonHandle Who, FName Action)
-		{
-			FLineDraft L;
-			L.Speaker = Who;
-			L.Act = TEXT("Propose");
-			L.Proposal = Action;
-			if (const FTalkSeat* S = D.FindSeat(Who)) { L.Stance = S->Stance; }
-			L.SaidKey = TEXT("Talk.Propose.Said");
-			L.InnerKey = TEXT("Talk.Propose.Inner");
-			L.Args.Add(KeyArg(TEXT("Action"), FName(*FString::Printf(TEXT("Case.Suggest.%s"), *Action.ToString()))));
-			AddLine(World, D, MoveTemp(L));
-		};
-		const FName Suggest = Case->Suggest.IsNone() ? XWCases::SuggestFor(World, *Case) : Case->Suggest;
-		const FTalkSeat* OwnerSeat = Case->Owner.IsSet() ? D.FindSeat(Case->Owner) : nullptr;
-		if (OwnerSeat && !OwnerSeat->bMuted && !Suggest.IsNone()) { Propose(Case->Owner, Suggest); }
-		FPersonHandle Opp;
-		int32 OppGrade = MAX_int32;
-		for (const FTalkSeat& S : D.Seats)
-		{
-			if (S.bMuted || S.Stance != ETalkStance::Oppose || !World.GetEntities().FindPerson(S.Person)) { continue; }
-			const int32 G = BestGrade(World, S.Person);
-			if (G < OppGrade) { OppGrade = G; Opp = S.Person; }
-		}
-		if (Opp.IsSet())
-		{
-			TArray<FName> Candidates;   // 和大模型改挑（Repropose）用同一份候选
-			GetProposalCandidates(World, D.Id, Opp, Candidates);
-			for (FName Option : Candidates)
-			{
-				if (Option == Suggest) { continue; }
-				Propose(Opp, Option);
-				break;
-			}
-		}
+		TalkAskAll(World, D);
 		return R;
 	}
-	if (Act == TEXT("Repropose"))   // 给方案（第 117 问甲）：改那一句提的办法，写进模型的两层话；不另起一句、不排人接着说
+	if (Act == TEXT("Repropose"))   // 给方案：改那一句提的办法，写进模型的两层话；不另起一句、不排人接着说
 	{
 		FDialogueLine& L = D.Lines[C.Quote];
 		L.Proposal = C.Ids[0];
@@ -1160,9 +1182,8 @@ void MarkDecided(FXWWorld& World, int32 Dialogue, FName Action)
 		Writeback(World, *D, TEXT("Adopted"), P, FPersonHandle(), true);
 		for (FPersonHandle O : Others) { if (O != P) { Writeback(World, *D, TEXT("AdoptedRival"), O, P, true); } }
 	}
-	D->Outcome = Action;
 	D->bOpen = false;
-	if (const FTalkKindDef* SegKind = FindKind(D->Kind); SegKind && !SegKind->Segment.IsNone()) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 在这一段定下来了（神谕「议事会上裁决」，内容审核第 3 批）
+	if (const FTalkKindDef* SegKind = FindKind(D->Kind); SegKind && !SegKind->Segment.IsNone()) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 在这一段定下来了（神谕「议事会上裁决」）
 }
 
 void TickTurn(FXWWorld& World)

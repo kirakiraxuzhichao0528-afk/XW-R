@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// C3 第 12 步：人物面板（规格-12）。数据现拼（12-5 甲：不 include 旧面板文件，用得着的旧拼法搬过来），样子全从 XWTheme / XWC3Widgets 取。
+// 人物面板（规格-12）。数据现拼（不 include 旧面板文件，用得着的拼法搬过来），样子全从 XWTheme / XWC3Widgets 取。
 
 #include "UI/C3/XWC3Person.h"
 
@@ -231,7 +231,7 @@ namespace XWC3PersonImpl
 		if (!Out.P && !Out.Dead) { return false; }
 		Out.Yog = XWC3Court::YogCiv();
 		Out.King = Wd.GetRulerOf(Out.Yog);
-		Out.Rank = Out.P ? Out.P->Rank : (ESequenceRank)Out.Dead->Rank;
+		Out.Rank = Out.P ? Out.P->Rank : static_cast<ESequenceRank>(Out.Dead->Rank);
 		Out.Civ = Out.P ? Out.P->Civilization : Out.Dead->Civ;
 		Out.bProtag = Out.P && H == Wd.GetProtagonist();
 		Out.bForeign = Out.Civ != Out.Yog;
@@ -306,10 +306,10 @@ namespace XWC3PersonImpl
 		{
 			EGearClass Best = EGearClass::Melee;
 			EAptitudeGrade BestG = EAptitudeGrade::Num;
-			for (int32 C = 0; C < (int32)EGearClass::Num; ++C)
+			for (int32 C = 0; C < static_cast<int32>(EGearClass::Num); ++C)
 			{
-				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, (EGearClass)C);
-				if (G < BestG) { BestG = G; Best = (EGearClass)C; }
+				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, static_cast<EGearClass>(C));
+				if (G < BestG) { BestG = G; Best = static_cast<EGearClass>(C); }
 			}
 			if (Best == EGearClass::Focus) { Art = TEXT("Wizard"); }
 			else if (Who.Rank == ESequenceRank::Priest || Who.Rank == ESequenceRank::Bishop) { Art = TEXT("Cleric"); }
@@ -574,15 +574,15 @@ namespace XWC3PersonImpl
 	{
 		const FPerson& P = *Who.P;
 		int32 Hi = 0, Lo = 0;
-		for (int32 A = 1; A < (int32)EAttribute::Num; ++A)
+		for (int32 A = 1; A < static_cast<int32>(EAttribute::Num); ++A)
 		{
-			if (P.GetEffectiveAttribute((EAttribute)A) > P.GetEffectiveAttribute((EAttribute)Hi)) { Hi = A; }
-			if (P.GetEffectiveAttribute((EAttribute)A) < P.GetEffectiveAttribute((EAttribute)Lo)) { Lo = A; }
+			if (P.GetEffectiveAttribute(static_cast<EAttribute>(A)) > P.GetEffectiveAttribute(static_cast<EAttribute>(Hi))) { Hi = A; }
+			if (P.GetEffectiveAttribute(static_cast<EAttribute>(A)) < P.GetEffectiveAttribute(static_cast<EAttribute>(Lo))) { Lo = A; }
 		}
 		TSharedRef<SHorizontalBox> Cells = SNew(SHorizontalBox);
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 		{
-			Cells->AddSlot().FillWidth(1.f).Padding(A > 0 ? 8.f : 0.f, 0.f, 0.f, 0.f)[AttrCell(P, (EAttribute)A, A == Hi, A == Lo && Lo != Hi, Who.bChild)];
+			Cells->AddSlot().FillWidth(1.f).Padding(A > 0 ? 8.f : 0.f, 0.f, 0.f, 0.f)[AttrCell(P, static_cast<EAttribute>(A), A == Hi, A == Lo && Lo != Hi, Who.bChild)];
 		}
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight()[Cells];
 		// 擅长：四类与档（倍数在悬停）
@@ -591,23 +591,25 @@ namespace XWC3PersonImpl
 		{
 			TSharedRef<SHorizontalBox> Apt = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(T(TEXT("UI.Person.Aptitude")), ESize::S, Dim)];
 			EAptitudeGrade BestG = EAptitudeGrade::Num;
-			for (int32 C = 0; C < (int32)EGearClass::Num; ++C)
+			for (int32 C = 0; C < static_cast<int32>(EGearClass::Num); ++C)
 			{
-				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, (EGearClass)C);
-				const FText Item = Fmt(TEXT("UI.Person.AptItem"), TEXT("Class"), S(GetGearClassName((EGearClass)C)), TEXT("G"), S(GetAptitudeGradeId(G)));
+				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, static_cast<EGearClass>(C));
+				const FText Item = Fmt(TEXT("UI.Person.AptItem"), TEXT("Class"), S(GetGearClassName(static_cast<EGearClass>(C))), TEXT("G"), S(GetAptitudeGradeId(G)));
 				if (G < BestG) { BestG = G; BestApt = Item; }
 				Apt->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)
-				[TipLines(Txt(Item, ESize::M, G <= EAptitudeGrade::A ? GoldLight : XWTheme::Text), Item, { Fmt(TEXT("UI.Person.AptTip"), TEXT("N"), XWText::Num(XWAptitude::GetScore(Wd, Who.H, (EGearClass)C), 0)) })];
+				[TipLines(Txt(Item, ESize::M, G <= EAptitudeGrade::A ? GoldLight : XWTheme::Text), Item, { Fmt(TEXT("UI.Person.AptTip"), TEXT("N"), XWText::Num(XWAptitude::GetScore(Wd, Who.H, static_cast<EGearClass>(C)), 0)) })];
 			}
 			V->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Apt];
 		}
-		// 性格：型与主导，悬停出功能栈与平时 / 压力下
-		const FPersonalityTypeDef* Type = XWPersonality::FindType(P.Personality.Type);
-		const FText TypeLine = Fmt(TEXT("UI.Person.Personality"), TEXT("Type"), S(P.Personality.Type.ToString()));
-		V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
-		[TipLines(Row({ Txt(TypeLine, ESize::M), Txt(S(XWPersonality::DescribeDominant(P.Personality, false)), ESize::S, Dim) }), TypeLine,
-			{ S(XWPersonality::DescribeStack(P.Personality)), Fmt(TEXT("UI.Person.Stress"), TEXT("X"), S(XWPersonality::DescribeDominant(P.Personality, true))) })];
-		(void)Type;
+		// 性格：型与主导，悬停出功能栈与平时 / 压力下；12 岁定型以前不显示
+		FText TypeLine;
+		if (!Who.bChild)
+		{
+			TypeLine = Fmt(TEXT("UI.Person.Personality"), TEXT("Type"), S(P.Personality.Type.ToString()));
+			V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
+			[TipLines(Row({ Txt(TypeLine, ESize::M), Txt(S(XWPersonality::DescribeDominant(P.Personality, false)), ESize::S, Dim) }), TypeLine,
+				{ S(XWPersonality::DescribeStack(P.Personality)), Fmt(TEXT("UI.Person.Stress"), TEXT("X"), S(XWPersonality::DescribeDominant(P.Personality, true))) })];
+		}
 		// 熟手
 		TArray<FText> Adept;
 		for (const FInterestDef& D : XWInterests::GetAll())
@@ -624,9 +626,9 @@ namespace XWC3PersonImpl
 		const FText Concl = Who.bChild
 			? Fmt(TEXT("UI.Person.AttrsChild"), TEXT("N"), XWText::Int(FMath::Max(0, XWLifeStage::GetAdultAge() - P.Age)))
 			: Hi == Lo ? T(TEXT("UI.Person.AttrsEven"))   // 四维一样高时不写「长于某，短于某」
-			: Fmt(TEXT("UI.Person.AttrsConcl"), TEXT("Hi"), S(GetAttributeName((EAttribute)Hi)), TEXT("Lo"), S(GetAttributeName((EAttribute)Lo)));
+			: Fmt(TEXT("UI.Person.AttrsConcl"), TEXT("Hi"), S(GetAttributeName(static_cast<EAttribute>(Hi))), TEXT("Lo"), S(GetAttributeName(static_cast<EAttribute>(Lo))));
 		return SNew(SConclusionFold).Icon(TEXT("icon/ic-person")).Title(T(bProtagForm ? TEXT("UI.Person.AttrsProtag") : TEXT("UI.Person.Attrs"))).Conclusion(Concl)
-			.Summary(Join({ TypeLine, BestApt })).OpenFlag(Flag(St, TEXT("Attrs"), !bProtagForm))[V];   // 主角第一次只展开「神性与权能」
+			.Summary(Who.bChild ? FText::GetEmpty() : Join({ TypeLine, BestApt })).OpenFlag(Flag(St, TEXT("Attrs"), !bProtagForm))[V];   // 主角第一次只展开「神性与权能」
 	}
 
 	/** R9 晋升：下一阶要查的一项一行（满足打勾、不满足写「需要：……」），不写门槛与算式 */
@@ -746,7 +748,7 @@ namespace XWC3PersonImpl
 		TArray<TPair<FName, float>> By;
 		const float Div = XWHoldings::Get(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity);
 		const float Year = XWHoldings::GetYearFlow(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity, Wd.GetCurrentTurn(), By);
-		// 名词只出一次：虚线套在「神性（国库）」上（巡检：原来写成「神性 神性（国库）300」）
+		// 名词只出一次：虚线套在「神性（国库）」上，不写成「神性 神性（国库）300」
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 			[
@@ -797,7 +799,7 @@ namespace XWC3PersonImpl
 				: R == EUltimateResult::Sealed ? Join({ XWText::Get(TEXT("UI.Powers.NeedUnsealed")), CostLine })
 				: R == EUltimateResult::NoDivinity ? Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: KeyOr(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R)), TEXT("UI.Person.PowerLocked"));
-			const FText UName = U ? XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString())) : S(GetYogAbilityName(EYogAbility::AllGates));   // 大招表里的名字（第 148 问）
+			const FText UName = U ? XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString())) : S(GetYogAbilityName(EYogAbility::AllGates));   // 大招表里的名字
 			Chk(bGatesOk ? ECheck::Ok : ECheck::No, UName, GatesNote, !bGatesOk);
 		}
 		// 术式：被封写原因
@@ -909,7 +911,7 @@ namespace XWC3PersonImpl
 			.OpenFlag(Flag(St, TEXT("Voice"), true))[V];
 	}
 
-	/** R16 对吾神与本国：尊敬 · 畏惧 · 恨 · 恩 留数字（第 43 问甲）；听令一词、来由放悬停 */
+	/** R16 对吾神与本国：尊敬 · 畏惧 · 恨 · 恩 留数字；听令一词、来由放悬停 */
 	TSharedRef<SWidget> RegardBlock(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
 	{
 		const FNetNode Me = FNetNode::Of(Who.H), King = FNetNode::Of(Who.King);
@@ -945,7 +947,7 @@ namespace XWC3PersonImpl
 			.OpenFlag(Flag(St, TEXT("Regard"), false))[V];
 	}
 
-	/** 一笔来源写成一行（照旧面板 XWPersonRelations 的拼法）：「第 N 年 · 事由 · 情感 ±N」 */
+	/** 一笔来源写成一行：「第 N 年 · 事由 · 情感 ±N」 */
 	FText SourceLine(const FXWWorld& Wd, const FRelationSource& Src)
 	{
 		const FRelationKindDef* D = XWNetwork::FindKind(Src.Kind);
@@ -955,74 +957,55 @@ namespace XWC3PersonImpl
 		return Fmt(TEXT("UI.Person.TieWhy"), TEXT("N"), XWText::Int(XWCourtDay::GetCalendarOfTurn(Wd, Src.Turn).Year), TEXT("Reason"), Reason, TEXT("What"), What);
 	}
 
-	/** R17 亲近与仇怨：仇在上（U7），一人一行，左键展开来由；其余按同僚 · 同乡 · 其他分组 */
-	TSharedRef<SWidget> TiesBlock(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
+	struct FScoredTie { const FRelationTie* Tie; float Care; float Grudge; };
+
+	/** R17 的一人一行：最强两种情感写词，左键展开最近几笔来由 */
+	void AddTieRow(SVerticalBox& V, const FXWWorld& Wd, const FScoredTie& X, bool bFoe, FPanelState& St)
 	{
-		const FRelationBook* Book = XWNetwork::FindBook(Wd, FNetNode::Of(Who.H));
-		struct FScored { const FRelationTie* Tie; float Care; float Grudge; };
-		TArray<FScored> Foes, Friends, Rest;
-		if (Book)
+		const FRelationTie& Tie = *X.Tie;
+		const FPersonHandle O = Tie.Target.AsPerson();
+		TArray<FText> Labels;
+		for (const FName& L : Tie.Labels) { Labels.Add(KindName(L)); }
+		// 最强两种情感写词
+		TArray<const FRelationValue*> Vals;
+		for (const FRelationValue& RV : Tie.Values)
 		{
-			for (const FRelationTie& Tie : Book->Ties)
-			{
-				if (Tie.Target.Kind != ENetNodeKind::Person) { continue; }
-				const FPersonHandle O = Tie.Target.AsPerson();
-				const float G = XWBonds::GetGrudge(Wd, Who.H, O), C = XWBonds::GetCare(Wd, Who.H, O);
-				if (G >= 20.f && G >= C) { Foes.Add({ &Tie, C, G }); }
-				else if (C >= 20.f) { Friends.Add({ &Tie, C, G }); }
-				else { Rest.Add({ &Tie, C, G }); }
-			}
+			const FRelationKindDef* D = XWNetwork::FindKind(RV.Kind);
+			if (D && D->Module == ERelationModule::Emotion && RV.Value >= 5.f) { Vals.Add(&RV); }
 		}
-		Foes.StableSort([](const FScored& A, const FScored& B) { return A.Grudge > B.Grudge; });
-		Friends.StableSort([](const FScored& A, const FScored& B) { return A.Care > B.Care; });
-		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-		int32 Shown = 0;
-		auto Ln = [&](const FScored& X, bool bFoe)
-		{
-			const FRelationTie& Tie = *X.Tie;
-			const FPersonHandle O = Tie.Target.AsPerson();
-			TArray<FText> Labels;
-			for (const FName& L : Tie.Labels) { Labels.Add(KindName(L)); }
-			// 最强两种情感写词
-			TArray<const FRelationValue*> Vals;
-			for (const FRelationValue& RV : Tie.Values)
+		Vals.Sort([](const FRelationValue& A, const FRelationValue& B) { return A.Value > B.Value; });
+		TArray<FText> Emo;
+		for (int32 I = 0; I < FMath::Min(2, Vals.Num()); ++I) { Emo.Add(Join({ KindName(Vals[I]->Kind), Degree(Vals[I]->Value) }, TEXT(""))); }
+		const int32 Key = GetTypeHash(O);
+		TSharedRef<SVerticalBox> Why = SNew(SVerticalBox);
+		for (int32 I = Tie.Recent.Num() - 1, N = 0; I >= 0 && N < 4; --I, ++N) { Why->AddSlot().AutoHeight().Padding(30.f, 1.f, 0.f, 1.f)[Txt(SourceLine(Wd, Tie.Recent[I]), ESize::S, Dim)]; }
+		if (Tie.Recent.Num() == 0) { Why->AddSlot().AutoHeight().Padding(30.f, 1.f)[Txt(T(TEXT("UI.Person.Empty")), ESize::S, Dim)]; }
+		TSet<int32>* Opened = &St.OpenTies;
+		TSharedRef<SWidget> Head = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bFoe ? RedDark : XWTheme::Panel2).Padding(FMargin(10.f, 5.f))
+			.OnMouseButtonDown_Lambda([Opened, Key](const FGeometry&, const FPointerEvent& E)
 			{
-				const FRelationKindDef* D = XWNetwork::FindKind(RV.Kind);
-				if (D && D->Module == ERelationModule::Emotion && RV.Value >= 5.f) { Vals.Add(&RV); }
-			}
-			Vals.Sort([](const FRelationValue& A, const FRelationValue& B) { return A.Value > B.Value; });
-			TArray<FText> Emo;
-			for (int32 I = 0; I < FMath::Min(2, Vals.Num()); ++I) { Emo.Add(Join({ KindName(Vals[I]->Kind), Degree(Vals[I]->Value) }, TEXT(""))); }
-			const int32 Key = GetTypeHash(O);
-			TSharedRef<SVerticalBox> Why = SNew(SVerticalBox);
-			for (int32 I = Tie.Recent.Num() - 1, N = 0; I >= 0 && N < 4; --I, ++N) { Why->AddSlot().AutoHeight().Padding(30.f, 1.f, 0.f, 1.f)[Txt(SourceLine(Wd, Tie.Recent[I]), ESize::S, Dim)]; }
-			if (Tie.Recent.Num() == 0) { Why->AddSlot().AutoHeight().Padding(30.f, 1.f)[Txt(T(TEXT("UI.Person.Empty")), ESize::S, Dim)]; }
-			TSet<int32>* Opened = &St.OpenTies;
-			TSharedRef<SWidget> Head = SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(bFoe ? RedDark : XWTheme::Panel2).Padding(FMargin(10.f, 5.f))
-				.OnMouseButtonDown_Lambda([Opened, Key](const FGeometry&, const FPointerEvent& E)
-				{
-					if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
-					if (Opened->Contains(Key)) { Opened->Remove(Key); } else { Opened->Add(Key); }
-					return FReply::Handled();
-				})
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Portrait(TEXT("pframe"), bFoe ? Bad : Dim, 30.f)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[XWC3Person::NameLink(O, Sans(ESize::M, true))]
-					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(Join(Labels), ESize::S, Dim)]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Join(Emo), ESize::M, bFoe ? Bad : XWTheme::Text)]
-				];
-			V->AddSlot().AutoHeight().Padding(0.f, 2.f)
+				if (E.GetEffectingButton() != EKeys::LeftMouseButton) { return FReply::Unhandled(); }
+				if (Opened->Contains(Key)) { Opened->Remove(Key); } else { Opened->Add(Key); }
+				return FReply::Handled();
+			})
 			[
-				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight()[Head]
-				+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility_Lambda([Opened, Key]() { return Opened->Contains(Key) ? EVisibility::Visible : EVisibility::Collapsed; })[Why]]
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Portrait(TEXT("pframe"), bFoe ? Bad : Dim, 30.f)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[XWC3Person::NameLink(O, Sans(ESize::M, true))]
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(Join(Labels), ESize::S, Dim)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Join(Emo), ESize::M, bFoe ? Bad : XWTheme::Text)]
 			];
-			++Shown;
-		};
-		for (int32 I = 0; I < FMath::Min(5, Foes.Num()); ++I) { Ln(Foes[I], true); }
-		for (int32 I = 0; I < FMath::Min(8, Friends.Num()); ++I) { Ln(Friends[I], false); }
-		// 其余：同僚（同一机构）· 同乡（同一出生城）· 其他，只列名
+		V.AddSlot().AutoHeight().Padding(0.f, 2.f)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()[Head]
+			+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).Visibility_Lambda([Opened, Key]() { return Opened->Contains(Key) ? EVisibility::Visible : EVisibility::Collapsed; })[Why]]
+		];
+	}
+
+	/** R17 的其余：同僚（同一机构）· 同乡（同一出生城）· 其他，只列名；返回列了几个人 */
+	int32 AddRestGroups(const TSharedRef<SVerticalBox>& V, const FXWWorld& Wd, const FWho& Who, const TArray<FScoredTie>& Foes, const TArray<FScoredTie>& Friends, const TArray<FScoredTie>& Rest)
+	{
 		TArray<FText> Peers, Towns, Others;
 		TArray<FName> MyInst;
 		{
@@ -1040,11 +1023,11 @@ namespace XWC3PersonImpl
 		};
 		for (int32 I = 5; I < Foes.Num(); ++I) { Bucket(Foes[I].Tie); }
 		for (int32 I = 8; I < Friends.Num(); ++I) { Bucket(Friends[I].Tie); }
-		for (const FScored& X : Rest) { Bucket(X.Tie); }
+		for (const FScoredTie& X : Rest) { Bucket(X.Tie); }
 		const int32 RestN = Peers.Num() + Towns.Num() + Others.Num();
 		if (RestN > 0)
 		{
-			auto Group = [&V](const TCHAR* Key, const TArray<FText>& Names)
+			auto Group = [V](const TCHAR* Key, const TArray<FText>& Names)
 			{
 				if (Names.Num() == 0) { return; }
 				TArray<FText> Cut = Names;
@@ -1056,6 +1039,33 @@ namespace XWC3PersonImpl
 			Group(TEXT("UI.Person.Towns"), Towns);
 			Group(TEXT("UI.Person.Others"), Others);
 		}
+		return RestN;
+	}
+
+	/** R17 亲近与仇怨：仇在上（U7），一人一行，左键展开来由；其余按同僚 · 同乡 · 其他分组 */
+	TSharedRef<SWidget> TiesBlock(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
+	{
+		const FRelationBook* Book = XWNetwork::FindBook(Wd, FNetNode::Of(Who.H));
+		TArray<FScoredTie> Foes, Friends, Rest;
+		if (Book)
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				if (Tie.Target.Kind != ENetNodeKind::Person) { continue; }
+				const FPersonHandle O = Tie.Target.AsPerson();
+				const float G = XWBonds::GetGrudge(Wd, Who.H, O), C = XWBonds::GetCare(Wd, Who.H, O);
+				if (G >= 20.f && G >= C) { Foes.Add({ &Tie, C, G }); }
+				else if (C >= 20.f) { Friends.Add({ &Tie, C, G }); }
+				else { Rest.Add({ &Tie, C, G }); }
+			}
+		}
+		Foes.StableSort([](const FScoredTie& A, const FScoredTie& B) { return A.Grudge > B.Grudge; });
+		Friends.StableSort([](const FScoredTie& A, const FScoredTie& B) { return A.Care > B.Care; });
+		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+		int32 Shown = 0;
+		for (int32 I = 0; I < FMath::Min(5, Foes.Num()); ++I) { AddTieRow(*V, Wd, Foes[I], true, St); ++Shown; }
+		for (int32 I = 0; I < FMath::Min(8, Friends.Num()); ++I) { AddTieRow(*V, Wd, Friends[I], false, St); ++Shown; }
+		const int32 RestN = AddRestGroups(V, Wd, Who, Foes, Friends, Rest);
 		if (Shown == 0 && RestN == 0) { V->AddSlot().AutoHeight()[Txt(T(TEXT("UI.Person.Empty")), ESize::M, Dim)]; }
 		FText Concl;
 		if (Foes.Num() > 0) { Concl = Fmt(TEXT("UI.Person.WorstFoe"), TEXT("Name"), DisplayName(Wd, Foes[0].Tie->Target.AsPerson())); }
@@ -1146,7 +1156,7 @@ namespace XWC3PersonImpl
 		for (const TPair<int32, float>& X : Tastes)
 		{
 			const FInterestDef* D = XWInterests::Get(X.Key);
-			if (!D) { continue; }
+			if (!ensureMsgf(D, TEXT("[XW.UI.Person] unknown interest index %d"), X.Key)) { continue; }
 			const ETasteTier Tier = XWInterests::GetTasteTier(X.Value);
 			if (Tier >= ETasteTier::Like) { Likes.Add(S(D->Name)); }
 			else if (Tier <= ETasteTier::Dislike) { Hates.Add(S(D->Name)); }
@@ -1455,7 +1465,7 @@ namespace XWC3Person
 				: Fmt(bInCourt ? TEXT("UI.Person.Menu.SummonLeft") : TEXT("UI.Person.Menu.SummonYear"), TEXT("N"), XWText::Int(Left));
 			Add(TEXT("summon"), T(TEXT("UI.Person.Menu.Summon")), SumNote, false, bOwn && Left > 0, false, FSimpleDelegate::CreateLambda([]()
 			{
-				// 第 5 步的召见页（走完固定段去召见段）；10b 之前年里的召见入口也是这一页
+				// 召见页（临世走完固定段去召见段）
 				IConsoleManager::Get().ProcessUserConsoleInput(TEXT("XW.UI.Show Summons"), *GLog, nullptr);
 			}));
 			// 无处不在：与听心声共用计数

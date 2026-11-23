@@ -92,7 +92,7 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Terror")), D.Terror, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Divinity")), D.Divinity, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Later")), D.bLater, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("Escalate")), D.bEscalate, OutErrors);   // 同一回合连用加价（C2）
+			XWData::ParseBoolCell(T, Row, C(TEXT("Escalate")), D.bEscalate, OutErrors);   // 同一回合连用加价
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen.Contains(D.Ability)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
 			if (D.Cooldown < 0) { OutErrors.Add(T.Where(Row, TEXT("Cooldown")) + TEXT(" Cooldown must not be negative")); continue; }
@@ -100,10 +100,10 @@ namespace
 			Seen.Add(D.Ability);
 			Out.Add(MoveTemp(D));
 		}
-		for (int32 A = 0; A < (int32)EYogAbility::Num; ++A)
+		for (int32 A = 0; A < static_cast<int32>(EYogAbility::Num); ++A)
 		{
-			if ((EYogAbility)A == EYogAbility::Unused5) { continue; }   // 空位，表里没有这一行
-			if (!Seen.Contains((EYogAbility)A)) { OutErrors.Add(FString::Printf(TEXT("YogAbilities.csv: missing ability %s"), GetYogAbilityId((EYogAbility)A))); }
+			if (static_cast<EYogAbility>(A) == EYogAbility::Unused5) { continue; }   // 空位，表里没有这一行
+			if (!Seen.Contains(static_cast<EYogAbility>(A))) { OutErrors.Add(FString::Printf(TEXT("YogAbilities.csv: missing ability %s"), GetYogAbilityId(static_cast<EYogAbility>(A)))); }
 		}
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
@@ -134,7 +134,7 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return Make(false, Code, XWText::Str(Key)); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
-	/** 指令 → 权能（心声并进无所不知、万子同感，2.0 落地 B1-6） */
+	/** 指令 → 权能（心声并进无所不知、万子同感） */
 	EYogAbility AbilityOf(ECommandVerb Verb)
 	{
 		switch (Verb)
@@ -193,8 +193,8 @@ namespace
 	{
 		if (D.Cooldown <= 0) { return; }
 		TArray<int32>& Ready = World.YogAbilities.ReadyTurn;
-		if (Ready.Num() < (int32)EYogAbility::Num) { Ready.SetNumZeroed((int32)EYogAbility::Num); }
-		Ready[(int32)D.Ability] = World.GetCurrentTurn() + D.Cooldown;
+		if (Ready.Num() < static_cast<int32>(EYogAbility::Num)) { Ready.SetNumZeroed(static_cast<int32>(EYogAbility::Num)); }
+		Ready[static_cast<int32>(D.Ability)] = World.GetCurrentTurn() + D.Cooldown;
 	}
 
 	/** 那一片主流信仰的神（城按城里多数信的、地图上的人按各自主信的，一人一票；本国的神不算） */
@@ -267,13 +267,13 @@ bool IsUnlocked(const FXWWorld& World, EYogAbility Ability)
 {
 	const FYogAbilityDef* D = Find(Ability);
 	if (!D || D->bLater || !Hero(World)) { return false; }
-	return D->Owner == EYogAbilityOwner::Hero || XWAdam::IsCaged(World);   // 亚当的：在囚时借给主角（B1-7）
+	return D->Owner == EYogAbilityOwner::Hero || XWAdam::IsCaged(World);   // 亚当的：在囚时借给主角
 }
 
 int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability)
 {
 	const TArray<int32>& Ready = World.YogAbilities.ReadyTurn;
-	return Ready.IsValidIndex((int32)Ability) ? FMath::Max(0, Ready[(int32)Ability] - World.GetCurrentTurn()) : 0;
+	return Ready.IsValidIndex(static_cast<int32>(Ability)) ? FMath::Max(0, Ready[static_cast<int32>(Ability)] - World.GetCurrentTurn()) : 0;
 }
 
 bool HasSubjectAt(const FXWWorld& World, int32 Tile)
@@ -301,7 +301,7 @@ void SetPowerListener(FPowerListener Listener) { PowerListener() = Listener; }
 FHolder PurseOf(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P && P->Civilization.IsSet() ? FHolder::Treasury(P->Civilization) : FHolder();   // 权能花本国国库（首都的库）的神性（用户 11-11）
+	return P && P->Civilization.IsSet() ? FHolder::Treasury(P->Civilization) : FHolder();   // 权能花本国国库（首都的库）的神性
 }
 
 float GetCost(const FXWWorld& World, EYogAbility Ability)
@@ -310,11 +310,11 @@ float GetCost(const FXWWorld& World, EYogAbility Ability)
 	if (!D) { return 0.0f; }
 	if (!D->bEscalate) { return D->Divinity; }
 	const FWorldYogAbilities& S = World.YogAbilities;
-	const int32 Used = S.EscalateTurn == World.GetCurrentTurn() ? S.EscalateUses : 0;   // 同一回合第一次不花，之后加价、封顶（汇总第 45 条）
+	const int32 Used = S.EscalateTurn == World.GetCurrentTurn() ? S.EscalateUses : 0;   // 同一回合第一次不花，之后加价、封顶
 	return Used == 0 ? 0.0f : D->Divinity * FMath::Min(Used, FMath::Max(1, Params().EscalateCap));
 }
 
-/** 现身被看见（C2-5，汇总第 46 条甲：知道是主角，写进他对主角的情感）：那一片（无所不知的半径）里站在地图上或住在城里的人，心里向着王的敬 +，不向着的怕 + */
+/** 现身被看见（知道是主角，写进他对主角的情感）：那一片（无所不知的半径）里站在地图上或住在城里的人，心里向着王的敬 +，不向着的怕 + */
 void Witness(FXWWorld& World, FPersonHandle Hero, int32 Land)
 {
 	const int32 Radius = FMath::Max(0, Params().PresenceRadius);
@@ -343,7 +343,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return D && D->Owner == EYogAbilityOwner::Adam && !D->bLater ? Fail(TEXT("YogNotLent"), TEXT("Yog.NotLent")) : Fail(TEXT("YogLocked"), TEXT("Yog.Later"));
 	}
 	if (const int32 Left = GetCooldownLeft(World, A); Left > 0) { return Make(false, TEXT("YogCooldown"), XWText::Fmt(TEXT("Yog.Cooldown"), TEXT("Turns"), XWText::Int(Left))); }
-	if (const float Cost = GetCost(World, A); Cost > 0.0f && XWHoldings::Get(World, PurseOf(World, C.Issuer), EYieldType::Divinity) < Cost)   // 花主角个人账的神性（B0-8；加价 C2）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f && XWHoldings::Get(World, PurseOf(World, C.Issuer), EYieldType::Divinity) < Cost)   // 花本国国库的神性（含加价）
 	{
 		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(Cost)));
 	}
@@ -366,7 +366,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return LandingTile(World, C.Issuer, C.Tile) != INDEX_NONE ? Ok() : Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding"));
 	}
 	case EYogAbility::KinSense:
-	case EYogAbility::LookPerson:   // 看这个人（C2-4）：同万子同感，是主角自己的、加价
+	case EYogAbility::LookPerson:   // 看这个人：同万子同感，是主角自己的、加价
 	{
 		const FPerson* P = World.GetEntities().FindPerson(C.Target);
 		if (!P) { return Fail(TEXT("NoPerson"), TEXT("Yog.NoPerson")); }
@@ -388,7 +388,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	if (!D) { return Fail(TEXT("BadVerb"), TEXT("Command.BadVerb")); }
 	FWorldYogAbilities& S = World.YogAbilities;
 	FCommandResult R = Ok();
-	if (const float Cost = GetCost(World, A); Cost > 0.0f) { XWHoldings::Spend(World, PurseOf(World, C.Issuer), EYieldType::Divinity, Cost, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8；加价 C2）
+	if (const float Cost = GetCost(World, A); Cost > 0.0f) { XWHoldings::Spend(World, PurseOf(World, C.Issuer), EYieldType::Divinity, Cost, TEXT("YogAbility")); }   // 花本国国库的神性（含加价）
 	if (D->bEscalate)   // 加价的计数（看这个人、现身共用）
 	{
 		if (S.EscalateTurn != World.GetCurrentTurn()) { S.EscalateTurn = World.GetCurrentTurn(); S.EscalateUses = 0; }
@@ -413,7 +413,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		{
 			XWNetwork::Add(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(World.GetProtagonist()), Params().PresenceGaze, TEXT("YogOmnipresence"));
 		}
-		Witness(World, C.Issuer, Land);   // 那一片的人看见了，知道是主角（C2-5）
+		Witness(World, C.Issuer, Land);   // 那一片的人看见了，知道是主角
 		if (PowerListener()) { PowerListener()(World, TEXT("Appear")); }
 		break;
 	}
@@ -421,7 +421,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		S.Panels.AddUnique(C.Target);
 		XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, C.Issuer);   // 借的是亚当的权能：奈亚替他藏着
 		break;
-	case EYogAbility::LookPerson:   // 看这个人（C2-4）：这一年他的面板全开、看得到心声
+	case EYogAbility::LookPerson:   // 看这个人：这一年他的面板全开、看得到心声
 		S.Panels.AddUnique(C.Target);
 		if (PowerListener()) { PowerListener()(World, TEXT("LookPerson")); }
 		break;
@@ -434,7 +434,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	}
 	StartCooldown(World, *D);
 	Harm(World, *D);
-	XWGodKingdom::SyncOne(World, C.Issuer);   // 神国：花了国库，神性跟着少（用户 11-11）
+	XWGodKingdom::SyncOne(World, C.Issuer);   // 神国：花了国库，神性跟着少
 	UE_LOG(LogXWCore, Log, TEXT("[XW.YogAbilities] Yog ability %s used (turn %d)"), GetYogAbilityId(A), World.GetCurrentTurn());
 	return R;
 }
@@ -524,8 +524,8 @@ bool TickUnseal(FXWWorld& World)
 	});
 	if (!bOtherQuasi) { return false; }
 	P->bSkillsSealed = false;
-	// 解封只解开术式与大招，神性照样等于国库（神国，用户 11-11；之前一版「一次给满到 2520」作废）
-	// 解开就马上有（汇总第 14 条甲）：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
+	// 解封只解开术式与大招，神性照样等于国库（神国）
+	// 解开就马上有：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
 	const FName Pathway = XWSequence::GetPathwayOf(World, HeroHandle);
 	const FName GodSkill = XWSequence::PickGodSkillFor(World, HeroHandle, Pathway);
 	P = World.GetEntities().FindPerson(HeroHandle);
@@ -536,7 +536,7 @@ bool TickUnseal(FXWWorld& World)
 	}
 	{
 		FWorldEvent E;
-		E.Kind = EWorldEventKind::Unsealed;   // 众神时代（B9）读它
+		E.Kind = EWorldEventKind::Unsealed;   // 众神时代读它
 		E.Person = HeroHandle;
 		E.Id = GodSkill;
 		XWEvents::Note(World, MoveTemp(E));
@@ -562,7 +562,7 @@ void TickTurn(FXWWorld& World)
 }
 }
 
-// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+// ---- 人物面板的只读口（只读，不改规则） ----
 
 namespace XWYogAbilities
 {

@@ -15,19 +15,19 @@ struct FCommandResult;
 
 /**
  * ============================================================================
- * 主角的权能（2.0 落地 B1-6、B1-7；总纲「门之钥途径的权能」，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）
+ * 主角的权能（总纲「门之钥途径的权能」，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）
  * ============================================================================
  *
- * 主角开局就是门之钥准神，权能开局全有，用一次花本国国库（首都的库）的神性（`YogAbilities.csv` 的 `Divinity`；用户 11-11 由个人账改国库）：
+ * 主角开局就是门之钥准神，权能开局全有，用一次花本国国库（首都的库）的神性（`YogAbilities.csv` 的 `Divinity`）：
  *   无所不知  看有本国臣子的那一格：这一年那一片全开视野，那里的人面板全开、看得到心声（只是视角，不动世界）
- *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他；那里的人知道是主角，敬或怕，C2-5），能被刺杀；小空间没做
- *   看这个人  （无所不知的一种，C2-4）点一个人：这一年他的面板全开、看得到心声；和现身共用加价：同一回合第一次不花，之后每次加价、封顶
- *   万门归一  终极权能：要开神话形态，改地图 B9 做（表里一行，`Later`）
- * 亚当在囚时借给主角两项（`Owner` = Adam，`XWAdam::IsCaged`；救出后不借，汇总第 15 条甲）：
+ *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他；那里的人知道是主角，敬或怕），能被刺杀；小空间没做
+ *   看这个人  （无所不知的一种）点一个人：这一年他的面板全开、看得到心声；和现身共用加价：同一回合第一次不花，之后每次加价、封顶
+ *   万门归一  终极权能：要开神话形态、改地图，没做（表里一行，`Later`）
+ * 亚当在囚时借给主角两项（`Owner` = Adam，`XWAdam::IsCaged`；救出后不借）：
  *   万子同感  看一个人：这一年他的面板全开、看得到心声
  *   血脉牵引  一桩本国正在办的差事、神谕、探索，下一次判定往好的一边推一档
- * 千子归巢是亚当的大招，在大招表（`Ultimates.csv` 的 `Ultimate.ThousandYoung`），不在这张表里（冗余审计第 148 问删了占位行）。
- * 解封（B1-5）：别国有一位活着的准神、亚当已救出，那一年主角的术式解封，从犹格的神赐里挑一条放进神赐槽。
+ * 千子归巢是亚当的大招，在大招表（`Ultimates.csv` 的 `Ultimate.ThousandYoung`），不在这张表里。
+ * 解封：别国有一位活着的准神、亚当已救出，那一年主角的术式解封，从犹格的神赐里挑一条放进神赐槽。
  * ============================================================================
  */
 
@@ -36,11 +36,11 @@ enum class EYogAbility : uint8
 {
 	Omniscience = 0,   // 无所不知
 	Omnipresence,      // 无处不在
-	AllGates,          // 万门归一（B9）
+	AllGates,          // 万门归一
 	KinSense,          // 万子同感（亚当的，在囚时借给主角）
 	BloodPull,         // 血脉牵引（亚当的，在囚时借给主角）
-	Unused5,           // 空位（原千子归巢占位，冗余审计第 148 问删；冷却按下标存，这一格不能挪给别的）
-	LookPerson,        // 无所不知·看这个人（2.0 落地 C2-4）
+	Unused5,           // 空位（冷却按下标存，这一格不能挪给别的）
+	LookPerson,        // 无所不知·看这个人
 	Num
 };
 
@@ -66,11 +66,11 @@ struct FYogAbilityDef
 	int32 Cooldown = 0;
 	/** 主角受损：心境「恐惧」+ */
 	float Terror = 0.0f;
-	/** 用一次花多少神性，从主角的个人账扣（2.0 落地 B0-8，世界构造第四节第三轮；占位） */
+	/** 用一次花多少神性，从本国国库扣（世界构造第四节第三轮；占位） */
 	float Divinity = 0.0f;
 	/** 以后做（万门归一：大招走 `Ultimates.csv`，这一行只占位） */
 	bool bLater = false;
-	/** 同一回合连用加价（看这个人、现身共用一个计数；C2，汇总第 45 条） */
+	/** 同一回合连用加价（看这个人、现身共用一个计数） */
 	bool bEscalate = false;
 	FString DisplayName;
 };
@@ -78,15 +78,15 @@ struct FYogAbilityDef
 /** 参数（`Params.csv` 的 YogAbilities 段；占位） */
 struct FYogAbilityParams
 {
-	/** 开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；占位） */
+	/** 开局给本国国库多少神性（开局给一笔，之后靠亚当透神性；占位） */
 	float StartDivinity = 300.0f;
 	/** 无所不知：那一片的半径（格） */
 	int32 PresenceRadius = 3;
 	/** 无处不在：真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 + */
 	float PresenceGaze = 10.0f;
-	/** 加价（C2，汇总第 45 条）：同一回合第一次不花，之后第 n 次花 表里的神性 × min(n, 这个) */
+	/** 加价：同一回合第一次不花，之后第 n 次花 表里的神性 × min(n, 这个) */
 	int32 EscalateCap = 4;
-	/** 现身被看见（C2-5，汇总第 46 条）：那一片的人知道是主角——心里向着王的敬 +，不向着的怕 + */
+	/** 现身被看见：那一片的人知道是主角——心里向着王的敬 +，不向着的怕 + */
 	float AppearAwe = 5.0f;
 	float AppearFear = 5.0f;
 };
@@ -100,16 +100,16 @@ struct FWorldYogAbilities
 	TArray<FPersonHandle> Panels;
 	/** 这一年无所不知看的那一格（INDEX_NONE = 没有；年末清） */
 	int32 PresenceTile = INDEX_NONE;
-	/** 加价的计数：哪一回合、这一回合用了几次（看这个人、现身共用；C2） */
+	/** 加价的计数：哪一回合、这一回合用了几次（看这个人、现身共用） */
 	int32 EscalateTurn = INDEX_NONE;
 	int32 EscalateUses = 0;
-	/** 神国（用户 11-11）：每位准神上次同步时的神性（掉了多少从国库扣，靠它对账；没记过的第一次不扣） */
+	/** 神国：每位准神上次同步时的神性（掉了多少从国库扣，靠它对账；没记过的第一次不扣） */
 	TMap<FPersonHandle, float> GodSynced;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldYogAbilities& S)
 	{
 		Ar << S.ReadyTurn << S.Panels << S.PresenceTile;
-		Ar << S.EscalateTurn << S.EscalateUses;   // 存档 196（2.0 落地 C2）
+		Ar << S.EscalateTurn << S.EscalateUses;   // 存档 196
 		XWArchive::SerializeSorted(Ar, S.GodSynced);   // 存档 196（神国）
 		return Ar;
 	}
@@ -134,7 +134,7 @@ struct FInnerView
 	float Faith = 0.0f;
 };
 
-/** 心声里的一条隐情（C3 第 12 步人物面板；只在看过心声时给） */
+/** 心声里的一条隐情（人物面板；只在看过心声时给） */
 struct FInnerSecret
 {
 	FName Kind;              // Skim 私吞 · Grudge 恩怨 · Love 爱慕 · Envy 较劲 · Fear 畏惧
@@ -154,12 +154,12 @@ namespace XWYogAbilities
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, EYogAbility Ability);
 	/** 还要等几回合（0 = 能用） */
 	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability);
-	/** 主角用了一种权能时通知（神谕牌登记：Power: 那几项，C2）：权能 Id 照神谕项表写的（LookPerson、Appear） */
+	/** 主角用了一种权能时通知（神谕牌登记：Power: 那几项）：权能 Id 照神谕项表写的（LookPerson、Appear） */
 	using FPowerListener = void (*)(FXWWorld& World, FName Power);
 	XWCORE_API void SetPowerListener(FPowerListener Listener);
-	/** 权能从哪付：本国国库（用户 11-11） */
+	/** 权能从哪付：本国国库 */
 	XWCORE_API FHolder PurseOf(const FXWWorld& World, FPersonHandle Person);
-	/** 现在用一次要花多少神性（加价的算上这一回合用过几次；C2） */
+	/** 现在用一次要花多少神性（加价的算上这一回合用过几次） */
 	XWCORE_API float GetCost(const FXWWorld& World, EYogAbility Ability);
 
 	// --- 指令（`YogPresence` 无所不知、`YogOmnipresence` 无处不在、`YogPanel` 万子同感、`YogFate` 血脉牵引，只有主角下）---
@@ -180,7 +180,7 @@ namespace XWYogAbilities
 	XWCORE_API bool IsRevealed(const FXWWorld& World, FPersonHandle Person);
 	/** 主角真身在这一格旁边（无处不在落地后就在那里；探索时由玩家亲自选读它） */
 	XWCORE_API bool IsPresentAt(const FXWWorld& World, int32 Tile);
-	/** 主角现身在外（不在本国首都里），这个人在他那一片（`PresenceRadius`）里：能当面召见（C1-7、C2-6，用户 11-12） */
+	/** 主角现身在外（不在本国首都里），这个人在他那一片（`PresenceRadius`）里：能当面召见（C2-6） */
 	XWCORE_API bool IsInAppearance(const FXWWorld& World, FPersonHandle Person);
 	/** 无所不知给这个文明加的视野（视野刷新时并进去；不是主角的文明不加） */
 	XWCORE_API void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles);
@@ -188,7 +188,7 @@ namespace XWYogAbilities
 	/** 这一格有没有本国臣子（本国的城、或站着本国的人）：无所不知、无处不在只能对这样的格用 */
 	XWCORE_API bool HasSubjectAt(const FXWWorld& World, int32 Tile);
 
-	/** 解封（B1-5）：主角的术式还封着、亚当已救出、别国有一位活着的准神 → 解封并给一条犹格的神赐。@return 这一次解封了 */
+	/** 解封：主角的术式还封着、亚当已救出、别国有一位活着的准神 → 解封并给一条犹格的神赐。@return 这一次解封了 */
 	XWCORE_API bool TickUnseal(FXWWorld& World);
 
 	/** 年末：清这一年的看过的人、无所不知的那一格 */
