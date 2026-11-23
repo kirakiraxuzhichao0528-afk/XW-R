@@ -39,7 +39,7 @@ namespace
 		return false;
 	}
 
-	/** 读 `Wonders.csv` 与 `WonderDoctrineEffects.csv`（第 6 步 6a 重做） */
+	/** 读 `Wonders.csv` */
 	void LoadWonders(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("ProductionCost"),
@@ -80,7 +80,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GWonderTable(TEXT("Wonders"), [](TArray<FString>& OutErrors) { LoadWonders(OutErrors); });
-	FXWTextRefreshRegistrar GWonderText([]() { for (FWonderDef& D : WonderStorage()) { D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name")); D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GWonderText([]() { for (FWonderDef& D : WonderStorage()) { D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name")); D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement")); } });   // 切语言时重填显示文字
 }
 
 const TArray<FWonderDef>& GetAll()
@@ -164,7 +164,7 @@ namespace
 		const FWonderDef* Def = Find(Id);
 		if (const FCity* Builder = World.GetCities().Find(CityHandle))
 		{
-			FChronicleEntry Entry;   // 编年史：构筑神迹建成（C1）
+			FChronicleEntry Entry;   // 编年史：构筑神迹建成
 			Entry.Kind = EChronicleKind::WonderBuilt;
 			Entry.Civ = Builder->Civilization;
 			Entry.City = CityHandle;
@@ -194,7 +194,7 @@ namespace
 			}
 		}
 
-		// 扩边（用户定 10-22）：领土往外整整扩一圈——挨着现有领土、没有主的格都归这座城（按格号，确定）
+		// 扩边：领土往外整整扩一圈——挨着现有领土、没有主的格都归这座城（按格号，确定）
 		TSet<int32> Ring;
 		if (const FCity* Builder = World.GetCities().Find(CityHandle))
 		{
@@ -226,7 +226,7 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 	const FWonderDef* Def = Find(Id);
 	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 	if (!Civ || Civ->Pathway != Def->Pathway) { return EWonderResult::WrongPathway; }   // 只有主神是这条途径的文明能建
-	if (!XWProgress::IsUnlocked(EUnlockType::Wonder, Id, Civ->Progress, World.GetTrees())) { return EWonderResult::NotUnlocked; }   // 解锁它的星点亮了才能建（L2a）
+	if (!XWProgress::IsUnlocked(EUnlockType::Wonder, Id, Civ->Progress, World.GetTrees())) { return EWonderResult::NotUnlocked; }   // 解锁它的星点亮了才能建
 
 	const FWorldMap& Map = World.GetMap();
 	if (Map.FindConstructedWonder(Id) != INDEX_NONE) { return EWonderResult::AlreadyBuilt; }
@@ -271,7 +271,7 @@ EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle CityHandle, FName Id
 	{
 		if (Queued.Type == EProductionItemType::Wonder && Queued.BuildingId == Id) { return EWonderResult::AlreadyQueued; }
 	}
-	// 在建占格（2026-10-07）：这一格已经排给别的区域、神迹了——哪座城排的都算
+	// 在建占格：这一格已经排给别的区域、神迹了——哪座城排的都算
 	if (World.GetCities().IsTileReserved(Tile)) { return EWonderResult::TileOccupied; }
 	return EWonderResult::Ok;
 }
@@ -327,7 +327,7 @@ FCityHandle GetOwnerCity(const FXWWorld& World, FName Id)
 
 
 // ---------------------------------------------------------------------------
-// 作用（第 6 步 6a）：基本作用 + 按国教现在教义的那一份，交给效果骨架
+// 作用：表里的效果条目交给效果骨架
 // ---------------------------------------------------------------------------
 
 namespace
@@ -335,7 +335,7 @@ namespace
 	/** 一座神迹给一个对象的条目：城的给所在城（带 `>Civ` 的给本国每座城），文明的给全国，人的给本国人，格的给所在城的格 */
 	void ProvideWonders(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Wonders");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Wonders");   // 性能取样
 		FCivilizationHandle Civ;
 		FCityHandle City;
 		switch (Target.Scope)
@@ -380,7 +380,7 @@ namespace
 
 } // namespace XWWonder
 
-// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调构筑神迹
+// 登记给星位图的跨表校验：星位图不回头调构筑神迹
 namespace
 {
 	bool WonderExistsForProgress(FName Id) { return XWWonder::Find(Id) != nullptr; }
@@ -388,7 +388,7 @@ namespace
 	FXWUnlockTargetRegistrar GWonderUnlockTarget(EUnlockType::Wonder, &WonderExistsForProgress);
 }
 
-// 登记给生产项的显示名（解耦 J6）：生产不回头调构筑神迹
+// 登记给生产项的显示名：生产不回头调构筑神迹
 namespace
 {
 	bool FindWonderNameForProduction(FName Id, FString& OutName)

@@ -41,11 +41,11 @@ namespace
 	// 朝见、信仰场所看的两栋楼（建筑表的 Id）
 	const FName AudienceBuilding(TEXT("Palace"));
 	const FName WorshipBuilding(TEXT("Monument"));
-	// 古典（3d-6）
-	const FName ArenaBuilding(TEXT("SandArena"));   // 竞技场（2.0 落地 B5：比武场并进来）
+	// 古典
+	const FName ArenaBuilding(TEXT("SandArena"));   // 竞技场：比武在这里办
 	const FName SageBuilding(TEXT("SageAcademy"));
 	const FName GuildBuilding(TEXT("GuildHall"));
-	// 第 4 步 4d-2：骑士团驻所的教官
+	// 骑士团驻所的教官
 	const FName KnightsBuilding(TEXT("KnightsHall"));
 	const FName CraftDrill(TEXT("Craft.Drill"));
 	const FName CraftTrade(TEXT("Craft.Trade"));
@@ -77,7 +77,7 @@ namespace
 		}
 	} GPostCraftCheck;
 
-	/** 读表检查：规则兜底权重表 `LinePriority` 的键要是楼表里的一条线（2.0 落地 B5；放在楼这一侧，权重表不往上调楼表） */
+	/** 读表检查：规则兜底权重表 `LinePriority` 的键要是楼表里的一条线（放在楼这一侧，权重表不往上调楼表） */
 	struct FLinePriorityCheck
 	{
 		FLinePriorityCheck()
@@ -97,7 +97,7 @@ namespace
 		}
 	} GLinePriorityCheck;
 
-	// 楼按解锁标签挂星（第一版落地 L2a）：星位图问楼表「这个 id 带哪些标签」「全部 id」
+	// 楼按解锁标签挂星：星位图问楼表「这个 id 带哪些标签」「全部 id」
 	const TArray<FName>* PostBuildingUnlockTags(FName Id) { const FBuildingDef* Def = XWBuilding::Find(Id); return Def ? &Def->Tags : nullptr; }
 	void PostListBuildings(TArray<FName>& Out) { for (const FBuildingDef& Def : XWBuilding::GetAll()) { Out.Add(Def.Id); } }
 	FXWUnlockTagRegistrar GBuildingUnlockTags(EUnlockType::Building, &PostBuildingUnlockTags, &PostListBuildings);
@@ -117,7 +117,7 @@ namespace
 
 	bool CityHasBuilding(const FXWWorld& World, FCityHandle City, FName BuildingId)
 	{
-		return XWBuildingTiles::CityHasBuilding(World, City, BuildingId);   // 王座 = 首都；别的看这条线到没到（2.0 落地 B5）
+		return XWBuildingTiles::CityHasBuilding(World, City, BuildingId);   // 王座 = 首都；别的看这条线到没到
 	}
 
 	/** 读人时算哪座城（同建筑那一路）：在城里 = 所在的城；在地图上 = 出发城；那座城要还是本国的 */
@@ -130,7 +130,7 @@ namespace
 		return Found && Found->Civilization == Person->Civilization ? City : FCityHandle();
 	}
 
-	/** 读人：熟手教官（第 4 步 4d-2）——那座城有骑士团驻所、英灵殿岗位上有熟手教官，第一场战斗造成伤害再 + */
+	/** 读人：熟手教官——那座城有骑士团驻所、英灵殿岗位上有熟手教官，第一场战斗造成伤害再 + */
 	void ProvidePostsForPerson(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		if (!Query.Wants(TEXT("FirstBattleDamagePct"))) { return; }
@@ -151,10 +151,10 @@ namespace
 		}
 	}
 
-	/** 效果骨架的来源「岗位」：学者给术式研究点、熟手守卫给城墙减伤加成（3d-4）；读人时见上 */
+	/** 效果骨架的来源「岗位」：学者给术式研究点、熟手守卫给城墙减伤加成；读人时见上 */
 	void ProvidePosts(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Posts");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Posts");   // 性能取样
 		if (Target.Scope == EModifierScope::Person && Target.Person.IsSet()) { ProvidePostsForPerson(World, Target, Query, Out); return; }
 		if (Target.Scope != EModifierScope::City || !Target.City.IsSet()) { return; }
 		const FPostsParams& P = PostsParams();
@@ -176,7 +176,7 @@ namespace
 			Hit.Entry.Value = Points;
 		}
 
-		if (bResearch && CityHasBuilding(World, Target.City, SageBuilding))   // 贤者学院：熟手学者著书（3d-6）
+		if (bResearch && CityHasBuilding(World, Target.City, SageBuilding))   // 贤者学院：熟手学者著书
 		{
 			for (FPersonHandle H : Scholars)
 			{
@@ -190,7 +190,7 @@ namespace
 			}
 		}
 
-		TArray<FPersonHandle> Traders;   // 行会会馆：熟手商人让本城发出的商路金币 +（3d-6）
+		TArray<FPersonHandle> Traders;   // 行会会馆：熟手商人让本城发出的商路金币 +
 		if (Query.Wants(TEXT("TradeRouteGold"))) { GetPostHolders(World, Target.City, CraftTrade, Traders); }
 		for (FPersonHandle H : Traders)
 		{
@@ -204,7 +204,7 @@ namespace
 			break;
 		}
 
-		TArray<FPersonHandle> Guards;   // 熟手守城：兵营线练兵岗位上的熟手（城墙删了以后守卫挪到兵营线，用户 11-11）
+		TArray<FPersonHandle> Guards;   // 熟手守城：兵营线练兵岗位上的熟手
 		if (Query.Wants(TEXT("WallReductionBonus"))) { GetPostHolders(World, Target.City, CraftDrill, Guards); }
 		for (FPersonHandle H : Guards)
 		{
@@ -227,7 +227,8 @@ FName GetPostCraft(const FXWWorld& World, FDistrictHandle District)
 	const FDistrict* D = World.GetDistricts().Find(District);
 	if (!D) { return NAME_None; }
 	const FBuildingDef* Def = XWBuilding::Find(D->Building);
-	return Def ? Def->Craft : NAME_None;
+	if (!ensureMsgf(Def, TEXT("[XW.Data] unknown building %s in district"), *D->Building.ToString())) { return NAME_None; }
+	return Def->Craft;
 }
 
 void GetPostHolders(const FXWWorld& World, FCityHandle City, FName Craft, TArray<FPersonHandle>& Out)
@@ -253,7 +254,7 @@ void TickTurn(FXWWorld& World)
 		if (Craft.IsNone() || !District || District->Workers.Num() == 0) { continue; }
 		const TArray<FPersonHandle> Staff = District->Workers;
 
-		// 熟练：在岗 +1；学徒的师父也在这个岗位上时 +ApprenticeRate（拜师在入门，`XWEntry`，2.0 落地 B3-5）
+		// 熟练：在岗 +1；学徒的师父也在这个岗位上时 +ApprenticeRate（拜师在入门，`XWEntry`）
 		for (FPersonHandle H : Staff)
 		{
 			int32 Rate = 1;
@@ -296,7 +297,7 @@ void TickYear(FXWWorld& World)
 			XWNetwork::Add(World, FNetNode::Of(XWGovernor::GetGovernor(World, *City)), AffectionKind, FNetNode::Of(King), P.AudienceAffection, TEXT("Audience"));
 		}
 
-		// 比武场（3d-6）：城里的非凡者按力量 + 敏捷比，第一名赢第二名；每 `ArenaEveryYears` 年一届（2026-10-24）
+		// 比武场：城里的非凡者按力量 + 敏捷比，第一名赢第二名；每 `ArenaEveryYears` 年一届
 		const int32 PostYear = World.GetCurrentTurn() / FMath::Max(1, World.AgingParams.TurnsPerYear);
 		if (PostYear % FMath::Max(1, P.ArenaEveryYears) == 0 && CityHasBuilding(World, CityHandle, ArenaBuilding))
 		{
@@ -317,7 +318,7 @@ void TickYear(FXWWorld& World)
 			}
 		}
 
-		// 行会会馆（3d-6）：开到这座城的外国商路，两国互相认识，对方对本国好感 +
+		// 行会会馆：开到这座城的外国商路，两国互相认识，对方对本国好感 +
 		if (CityHasBuilding(World, CityHandle, GuildBuilding))
 		{
 			const TArray<FTradeRoute> Routes = World.TradeRoutes;
@@ -327,7 +328,7 @@ void TickYear(FXWWorld& World)
 				if (R.TargetCity != CityHandle || !Home || Home->Civilization == City->Civilization || !Home->Civilization.IsSet() || !City->Civilization.IsSet()) { continue; }
 				XWNetwork::SetLabel(World, FNetNode::Of(Home->Civilization), TEXT("Met"), FNetNode::Of(City->Civilization), true, TEXT("GuildHall"));
 				XWNetwork::SetLabel(World, FNetNode::Of(City->Civilization), TEXT("Met"), FNetNode::Of(Home->Civilization), true, TEXT("GuildHall"));
-				const float Room = P.TradeGoodwillCap - XWRelations::GetGoodwill(World, Home->Civilization, City->Civilization);   // 封顶（2.0 落地 B8-3）
+				const float Room = P.TradeGoodwillCap - XWRelations::GetGoodwill(World, Home->Civilization, City->Civilization);   // 封顶
 				if (Room > 0.0f) { XWRelations::AddOpinion(World, Home->Civilization, City->Civilization, EOpinionSource::TradedWithUs, FMath::Min(P.GuildHallGoodwill, Room)); }
 			}
 		}

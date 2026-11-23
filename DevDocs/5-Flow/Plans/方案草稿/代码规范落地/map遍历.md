@@ -45,7 +45,7 @@
 | `World/Wonders.cpp:208` | 局部 `TSet Ring`（扩边的格）`.Array()` | 有序·已排（转数组后排序） | 不改 |
 | `World/Wonders.cpp:351` | `GetConstructedWonders()`，按神迹给效果骨架出条目 | 有序（条目先后进效果骨架的求和与来源列表） | 转 C5：排键会动加成求和的浮点末位与来源先后 |
 
-转 C5 的 5 处：`CityYields.cpp:91`、`:265`，`Diplomacy.cpp:914`、`:1042`，`Wonders.cpp:351`。
+转 C5 的 5 处：`CityYields.cpp:91`、`:265`，`Diplomacy.cpp:914`、`:1042`，`Wonders.cpp:351`。D 档拆函数后（2026-11-23）现在的行号：`CityYields.cpp:86`（`ComputeCityYields`）、`:220`（`ComputeFoodBalance`），`Diplomacy.cpp:906`（`TickPeaceOffersAndTruces`）、`:1057`（`TickWarWeariness`），`Wonders.cpp:351` 不变；表里的行号是 B 档时的。
 
 ## 系统梳理 4（GODS、DRIVE；2026-11-23，B1 拆分后的行号）
 

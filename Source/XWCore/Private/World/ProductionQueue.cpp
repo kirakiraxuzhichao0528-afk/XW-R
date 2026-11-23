@@ -76,7 +76,7 @@ FString FProductionItem::Describe() const
 		return XWText::Fmt(TEXT("Production.AtTile"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
 	}
 
-	// 神迹名由构筑神迹登记、修复的改良名由改良登记（解耦 J6）
+	// 神迹名由构筑神迹登记、修复的改良名由改良登记
 	case EProductionItemType::Wonder:
 		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
 
@@ -155,15 +155,10 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		return EProductionResult::InvalidCity;
 	}
 
-	// --- ⭐⭐ 三棵树解锁了没有（M4.6）---
+	// --- 三棵树解锁了没有 ---
 	//
-	// ⚠️⚠️ 这一段是**补漏**：在此之前 EUnlockType::District / Building /
-	//      BuildTrack 在整个代码库里**除了取名字之外一次都没被查过**。
-	//      三棵树全研出来了，却没有任何东西是"研出来才能建"的 ——
-	//      整棵树对建造毫无约束力，神迹轨也从来没被锁上过。
-	//
-	// ⭐ 同一种病的第三例（前两次：没有金币来源、没有人往队列下单）：
-	//    **系统不报错地关着**。所以这三条各自都要有测试盯着。
+	// ⚠️ 漏查不会报错，只会让整棵树对建造失去约束力（系统不报错地关着）——
+	//    所以要有测试盯着。
 	{
 		const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
 		if (!Civ)
@@ -171,8 +166,6 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 			return EProductionResult::InvalidCity;
 		}
 		const FCivilizationProgress& Progress = Civ->Progress;
-
-		// ⚠️ 2026-09-22：原本这里查「神迹轨解锁了没有」—— 轨道已整个删除。
 
 		if (Item.Type == EProductionItemType::Building
 			&& !XWProgress::IsUnlocked(EUnlockType::Building, Item.BuildingId,
@@ -182,7 +175,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		}
 	}
 
-	// ⚠️ 真的去问放置规则 —— 排一个根本建不了的东西没有意义，
+	// 真的去问放置规则 —— 排一个根本建不了的东西没有意义，
 	//    而且会在几十回合后才以"完成时作废"的形式暴露出来。
 	switch (Item.Type)
 	{
@@ -219,7 +212,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		}
 	}
 
-	// 在建占格（2026-10-07）：别的楼、构筑神迹已经排了这一格（哪座城排的都算）
+	// 在建占格：别的楼、构筑神迹已经排了这一格（哪座城排的都算）
 	if (Item.Type == EProductionItemType::Building && Cities.IsTileReserved(Item.TargetTile))
 	{
 		return EProductionResult::TileReserved;
@@ -240,7 +233,7 @@ EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 		return Result;
 	}
 
-	// ⚠️ 单队列 —— 加在末尾，不插队
+	// 单队列 —— 加在末尾，不插队
 	FCity* City = Cities.Find(CityHandle);
 	City->ProductionQueue.Add(Item);
 	return EProductionResult::Ok;
@@ -267,10 +260,10 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 	{
 		++Guard;
 
-		// ⭐ 生产力只投给**队首** —— 单队列的含义就在这里
+		// 生产力只投给**队首** —— 单队列的含义就在这里
 		FProductionItem& Head = City->ProductionQueue[0];
 
-		// 神迹 · 相邻建楼加速（ER-4-5c）：新楼建在神迹相邻格上，投入的生产力按比例放大
+		// 神迹 · 相邻建楼加速：新楼建在神迹相邻格上，投入的生产力按比例放大
 		const float Multiplier = (Head.Type == EProductionItemType::Building
 			&& XWLandmarks::IsNextTo(Map, Grid, Head.TargetTile, ELandmarkEffect::AdjacentDistrictProduction, /*bIncludeSelf*/ false))
 			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f
@@ -281,15 +274,15 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		Head.AccumulatedProduction += Invested;
 		Remaining -= Invested / Multiplier;
 
-		// ⭐⭐ M8.3-8：⚠️ 这一回合的锤子投给了谁 —— ⭐ 只记，不解释
+		// 这一回合的锤子投给了谁 —— 只记，不解释
 		FProductionTickResult::FInvestment Note;
 		Note.Id = Head.GetLedgerId();
 		Note.EnqueuedTurn = Head.EnqueuedTurn;
 
 		if (!Head.IsComplete())
 		{
-			// ⚠️ 没完成也要记 —— ⭐⭐ 「投了几百锤还没完成」正是**产能竞争**的样子，
-			//    ⚠️⚠️ 只在完成时记账的话，永远建不完的那些项**一栏数字都不会有**。
+			// ⚠️ 没完成也要记 —— 「投了几百锤还没完成」正是**产能竞争**的样子，
+			//    只在完成时记账的话，永远建不完的那些项**一栏数字都不会有**。
 			Result.Investments.Add(MoveTemp(Note));
 			break;
 		}
@@ -297,7 +290,7 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		// --- 完成 ---
 		const FProductionItem Finished = Head;
 
-		// ⭐ M8.3-8：⚠️ 记在 `RemoveAt` **之前** —— `Head` 是队列里那一项的引用
+		// ⚠️ 记在 `RemoveAt` **之前** —— `Head` 是队列里那一项的引用
 		Note.bCompleted = true;
 		Result.Investments.Add(MoveTemp(Note));
 
@@ -305,7 +298,7 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 
 		if (Finished.Type == EProductionItemType::Building)
 		{
-			Result.FinishedBuildings.Add(Finished);   // 世界层落地（XWBuildingTiles::Build，2.0 落地 B5）
+			Result.FinishedBuildings.Add(Finished);   // 世界层落地（XWBuildingTiles::Build）
 		}
 		else if (Finished.Type == EProductionItemType::Wonder)
 		{
@@ -318,16 +311,13 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 
 bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 {
-	// ⭐ L2-6 的购买域。这三条是**内容的边界**，不是数值 ——
-	//    放开任何一条都会让另外两种货币失去意义。
+	// 购买域：这是**内容的边界**，不是数值
 	switch (Currency)
 	{
 	case EPurchaseCurrency::Gold:
-		// 构筑神迹金币、信仰都能买（玩家介入 A-8c，2026-10-07 用户定，全部文明）；只能买排进队列、选好格子的那座（指令层查）
+		// 构筑神迹能用金币买（全部文明）；只能买排进队列、选好格子的那座（指令层查）
 		if (Item.Type == EProductionItemType::Wonder) { return true; }
-		// 金币 → 建筑
-		// ⚠️ 2026-09-22：原先还排除「神迹轨的东西」—— 轨道已删。
-		// ⭐ 2026-09-26：城墙不能用金币买（`bNoGoldPurchase`，文明6 原规则）
+		// 金币 → 建筑；城墙不能用金币买（`bNoGoldPurchase`，文明6 原规则）
 		if (Item.Type == EProductionItemType::Building)
 		{
 			const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
@@ -340,34 +330,9 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 	}
 }
 
-bool IsSameShelfItem(const FProductionItem& A, const FProductionItem& B)
-{
-	return A.Type == B.Type && A.BuildingId == B.BuildingId && A.TargetTile == B.TargetTile;
-}
-
-bool Shelve(FCity& City, int32 Index)
-{
-	if (!City.ProductionQueue.IsValidIndex(Index)) { return false; }
-	const FProductionItem Item = City.ProductionQueue[Index];
-	City.ProductionQueue.RemoveAt(Index);
-	City.ShelvedProduction.RemoveAll([&Item](const FProductionItem& S) { return IsSameShelfItem(S, Item); });
-	if (Item.AccumulatedProduction > 0.0f) { City.ShelvedProduction.Add(Item); }   // 一点没投的不用存
-	return true;
-}
-
-void RestoreShelved(FCity& City)
-{
-	if (City.ProductionQueue.Num() == 0 || City.ShelvedProduction.Num() == 0) { return; }
-	FProductionItem& Last = City.ProductionQueue.Last();
-	const int32 At = City.ShelvedProduction.IndexOfByPredicate([&Last](const FProductionItem& S) { return IsSameShelfItem(S, Last); });
-	if (At == INDEX_NONE) { return; }
-	Last.AccumulatedProduction = FMath::Min(City.ShelvedProduction[At].AccumulatedProduction, Last.ProductionCost);
-	City.ShelvedProduction.RemoveAt(At);
-}
-
 float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency, const FDistrictParams& Params)
 {
-	// 文明6 的购买价 = 生产力 × 固定倍率（civilopedia：建造者 50 → 200 金币，大教堂 190 → 380 信仰）；倍率在参数表（A-8c）
+	// 文明6 的购买价 = 生产力 × 固定倍率（civilopedia：建造者 50 → 200 金币）；倍率在参数表
 	const float Remaining = Item.GetRemaining();
 
 	switch (Currency)
@@ -395,7 +360,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 		return EProductionResult::InvalidCity;
 	}
 
-	// ⭐ 先查购买域 —— 这是内容边界，比"钱够不够"更要紧
+	// 先查购买域 —— 这是内容边界，比"钱够不够"更要紧
 	if (!IsPurchasableWith(Item, Currency))
 	{
 		return EProductionResult::WrongCurrency;
@@ -411,7 +376,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 	}
 
 	// 查钱
-	const EYieldType Yield = EYieldType::Gold;   // 只有金币（D3-7）
+	const EYieldType Yield = EYieldType::Gold;   // 只有金币
 
 	const float Price = GetPurchasePrice(Item, Currency, Params);
 	if (Funds < Price)
@@ -432,9 +397,9 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	{
 		return Check;
 	}
-	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）：楼由调用方落地
+	// 购买是**直接完成**，不是加速（文明6 的规则）：楼由调用方落地
 
-	// 扣钱在调用方（指令层，成功之后才扣）：钱走持有的账（`XWHoldings`，第一版落地 L1a）
+	// 扣钱在调用方（指令层，成功之后才扣）：钱走持有的账（`XWHoldings`）
 	FCity* City = Cities.Find(CityHandle);
 
 	// 队列里如果排着同一件事，把它撤掉

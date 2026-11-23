@@ -498,8 +498,8 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 	runeRing(B, 0, y1 + 0.003, bz + bd / 2 - 0.14, 0.15);
 	for (const s of [-1, 1]) cultBanner(B, s * 0.45, y, gz + 0.06, 0.55);
 	if (pop >= 4) tentacleCurl(B, -0.42, y1 + 1.05 + 0.04 + 0.32, hz - 0.3, 0.8, C.stone_dk);
-	// 领地格（第 2 批）：封建的领主城堡 / 贵族政体的贵族宅邸，长在主体后右角
-	if (domain) { const DB = new Batch(), gdm = piece(g, 'domain'); (domain === 'castle' ? lordsCastle : nobleManor)(DB, gdm, 0.44, y1, -0.5, civ, seed); DB.into(gdm); }
+	// 领地格：领主城堡，长在主体后右角
+	if (domain) { const DB = new Batch(), gdm = piece(g, 'domain'); lordsCastle(DB, gdm, 0.44, y1, -0.5, civ, seed); DB.into(gdm); }
 	BB.into(g); WB.into(gw); PB.into(piece(g, 'palace')); GB.into(piece(g, 'granary')); MB.into(gm);
 	return g;
 }
@@ -545,25 +545,6 @@ function lordsCastle(B, g, x, y, z, civ, seed) {
 	B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.12, 0.07), T(x + 0.06, y + h + 0.32, z));
 	cultBanner(B, x - w / 2 - 0.03, y, z + w / 2 + 0.03, 0.5);
 }
-// 贵族宅邸（贵族政体）：两层宅邸、红瓦四坡、门廊两柱；旁边一圈矮墙围的花园、触须雕像喷泉
-function nobleManor(B, g, x, y, z, civ, seed) {
-	const w = 0.3, d = 0.2, h = 0.3;
-	masonryBox(B, x, y, z, w, h, d, ASHLAR, seed + 90, 0.05);
-	B.add(C.cream_sh, new THREE.BoxGeometry(w + 0.01, 0.015, d + 0.01), T(x, y + h * 0.5, z));
-	for (const yy of [0.06, 0.18]) for (const dx of [-0.09, 0, 0.09]) archWindow(B, x + dx, y + yy, z + d / 2 + 0.004, 0, 0.035, 0.07, C.wood_dk);
-	tiledGable(B, x, z, 0, w + 0.03, d + 0.03, y + h, 0.14, C.terracotta, { rows: 3, t: 0.022, over: 0.03, ridge: C.wood_dk });
-	gableEnd(B, x, z, 0, w + 0.01, y + h, 0.14, C.marble, (d + 0.03) / 2 - 0.005);
-	for (const s of [-1, 1]) column(B, x + s * 0.05, y, z + d / 2 + 0.05, 0.16, 0.012);
-	B.add(C.marble, new THREE.BoxGeometry(0.14, 0.02, 0.07), T(x, y + 0.17, z + d / 2 + 0.035));
-	for (const s of [-1, 1]) banner(B, x + s * 0.12, y + h - 0.03, z + d / 2 + 0.008, civ, 1.4);
-	const fx = x - 0.24, fz = z + 0.06;
-	B.add(C.marble, new THREE.CylinderGeometry(0.08, 0.085, 0.04, 14), T(fx, y + 0.02, fz));
-	B.add({ col: 0x2f8f9c, snow: false }, new THREE.CylinderGeometry(0.07, 0.07, 0.005, 14), T(fx, y + 0.041, fz));
-	tentacleSpiral(B, fx, y + 0.04, fz, 0.02, 0.18, 1.6, C.stone_dk, 0.01);
-	for (let k = 0; k < 10; k++) { const a = k / 10 * 6.28; B.add(k % 3 ? { fol: 'shrub' } : C.petal_red, new THREE.IcosahedronGeometry(0.02, 0), T(fx + Math.cos(a) * 0.13, y + 0.02, fz + Math.sin(a) * 0.13)); }
-	void g;
-}
-
 // 木构架：竖柱、腰梁、X 斜撑（墨线勾出来就是木骨泥墙的纹路）
 function halfTimber(B, x, y, z, w, h, ry) {
 	const L = local(B, T(x, y, z, 0, ry, 0)), n = Math.max(2, Math.round(w / 0.16));

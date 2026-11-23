@@ -51,11 +51,11 @@ void FGeologyPass::Execute(FMapGenContext& Context)
 	const FHexGrid Grid(Params.HexWidth, Params.HexHeight);
 	FRandomStream Stream = Context.MakeStream(GetPassIndex());
 
-	// 离板块边界多近留给地图（地震读，2.0 落地 B8b-1）
+	// 离板块边界多近留给地图（地震读）
 	Context.HexPlateProximity.SetNumZeroed(HexCount);
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
-		Context.HexPlateProximity[Index] = (uint8)FMath::Clamp(FMath::RoundToInt(SampleBoundary(Context, Grid, Index) * 255.0f), 0, 255);
+		Context.HexPlateProximity[Index] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt(SampleBoundary(Context, Grid, Index) * 255.0f), 0, 255));
 	}
 
 	int32 LandCount = 0;
@@ -104,7 +104,7 @@ void FGeologyPass::Execute(FMapGenContext& Context)
 			{
 				continue;
 			}
-			// ⚠️ 只盖空地与林子；泛滥平原、绿洲、别的火山土不动
+			// 只盖空地与林子；泛滥平原、绿洲、别的火山土不动
 			const EFeatureType Feature = Context.HexFeature[Near];
 			const bool bReplaceable = Feature == EFeatureType::None
 				|| Feature == EFeatureType::Forest

@@ -14,36 +14,36 @@ class FXWWorld;
  * 安宁度（现在是民心的设施来源账）—— 城市里的人还撑不撑得住
  * ============================================================================
  *
- * 【⭐⭐ 它不叫「宜居度」的原因】
+ * 【它不叫「宜居度」的原因】
  *
- *   ⭐ 本作是克苏鲁世界：城里的人不是"不高兴"，是**被侵蚀**。
- *   ⚠️⚠️ 但有一个**必须避开的撞车** —— 本作已经有「**理性**」（`ReasonCapacity`），
- *      那是**个人**承载神性的容量。⭐ 所以名字不能用神智 / 理智 / 清醒那一类。
+ *   本作是克苏鲁世界：城里的人不是"不高兴"，是**被侵蚀**。
+ *   但有一个**必须避开的撞车** —— 本作已经有「**理性**」（`ReasonCapacity`），
+ *      那是**个人**承载神性的容量。所以名字不能用神智 / 理智 / 清醒那一类。
  *
  *       理性     个人的   能接住多少神性
  *       安宁度   城市的   人群的精神状态
  *
- * 【⭐ 数值口径：全部取《风云变幻》】
+ * 【数值口径：全部取《风云变幻》】
  *
- *   ⚠️⚠️ 两处与原版不同，别拿错：
+ *   几处与原版不同，别拿错：
  *     ① 太平 / 安宁在风云变幻是「**所有**产出」—— 原版是「非食物产出 + 增长」两件事
  *     ② 疯乱在风云变幻是 −40% —— 原版是 −60%
- *     ③ ⭐ 风云变幻**不送**首城那 1 点（首都除外）
+ *     ③ 风云变幻**不送**首城那 1 点（首都除外）
  *
  * 【奇珍】本国已改良的每种奇珍，每年给城里每人一次喜悦（按人算，见资源卡、城市卡民心），不进这份设施账。
  *
- * 【⭐ 覆盖规则也与文明6 不同】
+ * 【覆盖规则也与文明6 不同】
  *
- *   ⚠️ 文明6：一种独特奢侈资源只覆盖 **4 座城**（那是为了鼓励资源交易）。
- *   ⭐⭐ 本作（用户 2026-09-21 定）：**直接覆盖全文明所有城**。
+ *   文明6：一种独特奢侈资源只覆盖 **4 座城**（那是为了鼓励资源交易）。
+ *   本作：**直接覆盖全文明所有城**。
  *   ⚠️ 同一种资源**有多份也只算一次** —— 这一条与文明6 相同。
  * ============================================================================
  */
 
 
 /**
- * ⭐ 民心的五档（原安宁度）。⚠️ 命名由用户 2026-09-21 定，别改。
- * 按城的民心（0~100）分档，分界线与每档的效果在 `MoraleTiers.csv`（2.0 落地 B5：七档并五档，安宁并进太平、惶惑并进不安）
+ * 民心的五档。档名是定好的，别改。
+ * 按城的民心（0~100）分档，分界线与每档的效果在 `MoraleTiers.csv`
  */
 enum class ESerenityLevel : uint8
 {
@@ -57,20 +57,20 @@ enum class ESerenityLevel : uint8
 };
 
 XWCORE_API const TCHAR* GetSerenityLevelName(ESerenityLevel Level);
-XWCORE_API const TCHAR* GetSerenityLevelId(ESerenityLevel Level);   // 英文 Id（日志、长跑读数用，日语版 T-5d）
+XWCORE_API const TCHAR* GetSerenityLevelId(ESerenityLevel Level);   // 英文 Id（日志、长跑读数用）
 
 
 /**
- * ⭐ 一档的后果。
+ * 一档的后果。
  *
- * ⚠️⚠️ **两种修正的形态不同，所以分成两个字段**：
- *   ⭐ 太平 / 安宁加的是**所有产出**（含食物）；
- *   ⚠️ 不安以下扣的是**非食物产出**，食物另有增长那一项管。
- *   ⭐⭐ 合成一个字段就一定会把其中一边算错。
+ * ⚠️ **两种修正的形态不同，所以分成两个字段**：
+ *   太平加的是**所有产出**（含食物）；
+ *   不安以下扣的是**非食物产出**，食物另有增长那一项管。
+ *   合成一个字段就一定会把其中一边算错。
  */
 struct FSerenityEffect
 {
-	/** 太平 / 安宁用：所有产出 ×这个数 */
+	/** 太平用：所有产出 ×这个数 */
 	float AllYieldMultiplier = 1.0f;
 
 	/** 不安以下用：非食物产出 ×这个数 */
@@ -80,7 +80,7 @@ struct FSerenityEffect
 	float GrowthMultiplier = 1.0f;
 
 
-	/** 城里的人对本国认同每年额外加减多少（1e-1：人心涣散时认同慢慢下降，接 1e-2 的倒戈） */
+	/** 城里的人对本国认同每年额外加减多少（人心涣散时认同慢慢下降，接倒戈） */
 	float IdentityPerYear = 0.0f;
 
 	/** 心防系数（按个人心气分档）：外神低语转信需要的回合、被传教时的守信都乘它；低于 1 更容易被侵蚀、被改信 */
@@ -90,7 +90,7 @@ struct FSerenityEffect
 XWCORE_API FSerenityEffect GetSerenityEffect(ESerenityLevel Level);
 
 
-/** 城的民心（重做落地 1e-1）：市民心气的平均与分档 */
+/** 城的民心：市民心气的平均与分档 */
 struct FCityMorale
 {
 	float Value = 50.0f;
@@ -101,18 +101,18 @@ struct FCityMorale
 	ESerenityLevel Level = ESerenityLevel::Calm;
 };
 
-/** ⭐ 一座城的设施来源账（原安宁度；1e-1 起不再直接定档，每年按份额给市民喜悦）—— 逐项可见，给面板与调试 */
+/** 一座城的设施来源账（不直接定档，每年按份额给市民喜悦）—— 逐项可见，给面板与调试 */
 struct FCitySerenity
 {
 	/** 本城建筑给的 */
 	float FromBuildings = 0.0f;
 
-	/** ⚠️ 这座城要多少才够：`⌈人口 ÷ 2⌉` */
+	/** 这座城要多少才够：`⌈人口 ÷ 2⌉` */
 	float Required = 0.0f;
 
 	float GetTotal() const { return FromBuildings; }
 
-	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；1e-1 起只用来算每年给市民的喜悦） */
+	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；只用来算每年给市民的喜悦） */
 	float GetShare() const { return Required > 0.0f ? GetTotal() / Required : 0.0f; }
 
 };
@@ -123,10 +123,10 @@ namespace XWSerenity
 	/** 这个文明有的奇珍种类：领土内已改良、看得见的，加国库里至少一份的（按种类去重；民心的喜悦、爱好的需求读它） */
 	XWCORE_API void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSet<FName>& Out);
 
-	/** ⭐ 算一座城这一回合的安宁度账 */
+	/** 算一座城这一回合的安宁度账 */
 	XWCORE_API FCitySerenity ComputeCitySerenity(FCityHandle City, const FXWWorld& World);
 
-	/** ⚠️ 这座城要多少安宁度才够：`⌈人口 ÷ 2⌉`（⭐ 风云变幻口径，不送首城那 1 点）*/
+	/** 这座城要多少安宁度才够：`⌈人口 ÷ 2⌉`（风云变幻口径，不送首城那 1 点）*/
 	XWCORE_API float GetRequiredSerenity(int32 Population);
 
 
@@ -145,7 +145,7 @@ namespace XWSerenity
 	XWCORE_API FCityMorale ComputeCityMorale(FCityHandle City, const FXWWorld& World);
 
 	/**
-	 * 每年（年头由 `FXWWorld` 判断，见关系网络卡「模块分工」）：设施来源改成给市民的喜悦（用户定乙）；
+	 * 每年（年头由 `FXWWorld` 判断，见关系网络卡「模块分工」）：设施来源改成给市民的喜悦；
 	 * 城里的人对本国认同按民心档额外加减（`MoraleTiers.csv` 的 IdentityPerYear）
 	 */
 	XWCORE_API void TickYear(FXWWorld& World);

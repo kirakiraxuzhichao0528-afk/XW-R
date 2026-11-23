@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 供需涨落与拍卖会（第一版落地 L9c T2、T5；规则见 Commerce.h）
+// 供需涨落与拍卖会（规则见 Commerce.h）
 
 #include "World/Commerce.h"
 
@@ -206,7 +206,7 @@ namespace
 			const FCity* V = World.GetCities().Find(C.VenueCity);
 			C.Venue = V ? V->Name : FString();
 		}
-		const FPersonHandle FeeTo = World.GetCities().Find(C.VenueCity) ? XWGovernor::GetGovernor(World, C.VenueCity) : FPersonHandle();   // 抽成给拍卖会所在城的城主（L9c 交易第二轮）
+		const FPersonHandle FeeTo = World.GetCities().Find(C.VenueCity) ? XWGovernor::GetGovernor(World, C.VenueCity) : FPersonHandle();   // 抽成给拍卖会所在城的城主
 		++C.Held;
 		int32 Sold = 0;
 		float Total = 0.0f, Top = 0.0f;
@@ -294,11 +294,11 @@ FName GetGoodsKey(const FXWWorld& World, FItemHandle Item)
 	if (Def->Category == XWItems::GetAppeasementCategory())   // 品级 × 主属性
 	{
 		const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(It->DefId);
-		const int32 Attr = Kind && Kind->Attributes.Num() > 0 ? (int32)Kind->Attributes[0] : 0;
-		return FName(*FString::Printf(TEXT("A.%d.%d"), (int32)It->Tier, Attr));
+		const int32 Attr = Kind && Kind->Attributes.Num() > 0 ? static_cast<int32>(Kind->Attributes[0]) : 0;
+		return FName(*FString::Printf(TEXT("A.%d.%d"), static_cast<int32>(It->Tier), Attr));
 	}
-	if (Def->Category == XWItems::GetEquipmentCategory()) { return FName(*FString::Printf(TEXT("G.%d"), (int32)It->Tier)); }
-	if (Def->Category == XWSkillResearch::CopyResultId) { return FName(*FString::Printf(TEXT("B.%d"), (int32)It->Tier)); }
+	if (Def->Category == XWItems::GetEquipmentCategory()) { return FName(*FString::Printf(TEXT("G.%d"), static_cast<int32>(It->Tier))); }
+	if (Def->Category == XWSkillResearch::CopyResultId) { return FName(*FString::Printf(TEXT("B.%d"), static_cast<int32>(It->Tier))); }
 	if (Def->Category == FName(TEXT("TreasureMap"))) { return FName(TEXT("M")); }
 	return NAME_None;
 }
@@ -355,8 +355,8 @@ float GetLotValue(const FXWWorld& World, const FAuctionLot& Lot)
 	FDealItem D;
 	switch (Lot.Kind)
 	{
-	case EAuctionLotKind::Item:     D.Kind = (uint8)EDealItemKind::Item; D.Item = Lot.Item; break;
-	case EAuctionLotKind::Luxury:   D.Kind = (uint8)EDealItemKind::Resource; D.Id = Lot.Thing; D.Amount = (float)Lot.Units; break;
+	case EAuctionLotKind::Item:     D.Kind = static_cast<uint8>(EDealItemKind::Item); D.Item = Lot.Item; break;
+	case EAuctionLotKind::Luxury:   D.Kind = static_cast<uint8>(EDealItemKind::Resource); D.Id = Lot.Thing; D.Amount = static_cast<float>(Lot.Units); break;
 	default: return 0.0f;
 	}
 	return XWDiplomacy::ValueDealItem(World, Lot.Civ, FCivilizationHandle(), D, /*bReceives*/ false);
@@ -428,7 +428,7 @@ FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuction
 		}
 		else if (XWNeutralSkills::Find(Thing) && !XWSkillResearch::IsUniqueGrade(World, Thing))
 		{
-			return CommerceResult(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead"));   // 不唯一的抄了卖抄本；A 级起不能交出去（B6-19 删了原件）
+			return CommerceResult(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead"));   // 不唯一的抄了卖抄本；A 级起不能交出去
 		}
 		else { return CommerceResult(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }
 	}
@@ -459,7 +459,7 @@ FCommandResult Submit(FXWWorld& World, FPersonHandle Seller, EAuctionPurse Purse
 	else
 	{
 		const FResourceDefinition* Res = XWResources::Find(Thing);
-		Lot.Kind = EAuctionLotKind::Luxury;   // 原件 B6-19 删：只剩奇珍
+		Lot.Kind = EAuctionLotKind::Luxury;   // 不是道具就是奇珍
 		Lot.Thing = Thing;
 		Lot.Units = Units;
 	}
@@ -477,7 +477,7 @@ FCommandResult CheckBid(const FXWWorld& World, FPersonHandle Bidder, int32 LotId
 	if (Lot->Civ == P->Civilization) { return CommerceResult(false, TEXT("OwnCountry"), TEXT("Command.AuctionOwnCountry")); }
 	if (Amount < GetReserve(World, *Lot)) { return CommerceResult(false, TEXT("BelowReserve"), TEXT("Command.AuctionBelowReserve")); }
 	if (XWHoldings::Get(World, PurseHolder(Bidder, Purse, City), EYieldType::Gold) < Amount) { return CommerceResult(false, TEXT("NotEnoughGold"), TEXT("Command.MarketNoGold")); }
-	if (Lot->Kind != EAuctionLotKind::Item && Purse == EAuctionPurse::Own) { return CommerceResult(false, TEXT("NeedCityPurse"), TEXT("Command.AuctionNeedCityPurse")); }   // 奇珍、原件归国，不能自己掏钱买
+	if (Lot->Kind != EAuctionLotKind::Item && Purse == EAuctionPurse::Own) { return CommerceResult(false, TEXT("NeedCityPurse"), TEXT("Command.AuctionNeedCityPurse")); }   // 奇珍归国，不能自己掏钱买
 	if (Recipient.IsSet() && (Purse != EAuctionPurse::Own || !World.GetEntities().FindPerson(Recipient))) { return CommerceResult(false, TEXT("BadRecipient"), TEXT("Command.AuctionBadRecipient")); }
 	return CommerceOk();
 }
@@ -501,11 +501,11 @@ FCommandResult Bid(FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionP
 void TickTurn(FXWWorld& World)
 {
 	{
-		TArray<FItemHandle> Gone;   // 东西离开卖方身上的寄卖作废（L9c 交易第二轮）；先找出来再删，别边找边删
+		TArray<FItemHandle> Gone;   // 东西离开卖方身上的寄卖作废；先找出来再删，别边找边删
 		for (const FConsignment& C : World.Commerce.Consignments) { if (!XWMarket::IsConsigned(World, C.Item)) { Gone.Add(C.Item); } }
 		World.Commerce.Consignments.RemoveAll([&Gone](const FConsignment& C) { return Gone.Contains(C.Item); });
 	}
-	if (XWAging::IsNewYear(World)) { ReturnFactors(World); }   // 身上奇珍的喜悦 2.0 落地 B5-9 并进民心（XWSerenity::TickYear）
+	if (XWAging::IsNewYear(World)) { ReturnFactors(World); }   // 身上奇珍的喜悦算在民心里（XWSerenity::TickYear）
 	FWorldCommerce& C = World.Commerce;
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Every = FMath::Max(1, CommerceP().AuctionYears) * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);

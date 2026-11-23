@@ -40,7 +40,7 @@ export const CITY_SCENES = [
 	gallery('Bld.Ancient', '远古建筑', '早期中世纪：木构长屋、立石、塔楼', ['Palace', 'Monument', 'Granary', 'Shrine', 'Library', 'Barracks', 'Smithy', 'Grove', 'ElderHall', 'KingsTent']),
 	gallery('Bld.God', '神的特色建筑', '九位神各换一栋', ['TideBaths', 'SerpentGranary', 'StoneEye', 'EmberForge', 'DreamHall', 'SlumberGrove', 'WindLodge', 'YellowLibrary']),
 	gallery('Bld.Classical', '古典建筑', '罗曼到哥特石作', ['GrandTemple', 'SageAcademy', 'KnightsHall', 'TourneyGround', 'Forgeworks', 'GuildHall', 'Dockyard']),
-	gallery('Bld.Regime', '政体格与领地格', '王城后排中间 · 内城', ['FealtyHall', 'DivineThrone', 'Senate', 'HouseOfNobles', 'LordsCastle', 'NobleManor']),
+	gallery('Bld.Regime', '政体格与领地格', '王城后排中间 · 内城', ['FealtyHall', 'DivineThrone', 'Senate', 'HouseOfNobles', 'LordsCastle']),
 	gallery('Bld.Faith', '宗教格与其他', '按国教教义 · 补缺', ['QuietChapel', 'StarTower', 'WelcomingAltar', 'MoltingPool', 'BardStage', 'Embassy', 'Market', 'SandArena']),
 	gallery('Bld.Houses', '民居', '按气候带与时代', ['Longhouse_A', 'Longhouse_B', 'Adobe', 'Stilt', 'LogSod', 'Domus', 'Insula', 'Villa', 'Courtyard', 'DongSon', 'Roundhouse', 'Broch'], 'grass', 'Prim_House_'),
 	{ id: 'Bld.Walls', label: '城墙', sub: '远古 · 万门 · 古典（沿内城格边）', text: '', height: 70, ringN: 1, tiles: [0, 1, 2].map((i) => ({ q: i * 2 - 2, r: 0, ground: 'grass', models: [0, 1, 2, 3, 4, 5].map((e) => { const a = (e * 60 + 30) * Math.PI / 180; const kind = ['Ancient', 'Gate', 'Classical'][i]; return { name: `Prim_Wall_${kind}_${e === 1 ? 'Gate' : 'Straight'}`, x: Math.sin(a) * 100, z: Math.cos(a) * 100, rot: a - Math.PI / 2 }; }) })) },

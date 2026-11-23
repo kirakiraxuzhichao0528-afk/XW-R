@@ -11,7 +11,7 @@ class FMapGenContext;
 
 /**
  * ============================================================================
- * 地图生成参数表（MF.4 从编辑器调试面板抽出）
+ * 地图生成参数表
  * ============================================================================
  *
  * 【是什么】FMapGenParams 里「给人调」的那些参数：分组、中文名、范围、读写方式。
@@ -20,12 +20,12 @@ class FMapGenContext;
  * 【为什么手写不反射】要分组、要挑着暴露、要中文名和合理范围 ——
  *    而且 UPROPERTY 元数据打包后不存在，FMapGenParams 也不是 USTRUCT。
  *
- * 【⚠️ 不在表里的】
- *   - `CivilizationCount`（文明数量）：用户 2026-09-16 定「是测试用的」，不给玩家调。
- *     它只影响起始点投放；真开局已不校验起始点（FWorldGenResult::ValidateForNewGame，用户 2026-09-16 定），
+ * 【不在表里的】
+ *   - `CivilizationCount`（文明数量）：是测试用的，不给玩家调。
+ *     它只影响起始点投放；真开局不校验起始点（FWorldGenResult::ValidateForNewGame），
  *     直开局与测试仍用 Validate() 的起始点检查，取默认值 8。
  *
- * ⭐ 只依赖 Core（FText / TFunction），不破坏 XWCore 不依赖 Engine 的约束。
+ * 只依赖 Core（FText / TFunction），不破坏 XWCore 不依赖 Engine 的约束。
  * ============================================================================
  */
 struct XWCORE_API FMapGenParamEntry
@@ -37,7 +37,7 @@ struct XWCORE_API FMapGenParamEntry
 	float Max = 1.0f;
 	bool bIsInteger = false;
 
-	/** MF.6：稳定键名（存「上次的开局设置」用）—— ⚠️ 改名会让旧存档里这一项读不回来 */
+	/** 稳定键名（存「上次的开局设置」用）—— ⚠️ 改名会让旧存档里这一项读不回来 */
 	FName Key;
 };
 
@@ -59,7 +59,7 @@ namespace XWMapGenParams
 	XWCORE_API int32 CountEntries();
 
 	/**
-	 * 单张图的统计摘要（原编辑器面板那几行）：
+	 * 单张图的统计摘要：
 	 * 耗时、格数、陆地 / 丘陵 / 山脉 / 临河比例、湖泊、资源、大陆、神迹、起始点、语义标签。
 	 */
 	XWCORE_API FString BuildStatsSummary(const FMapGenContext& Context, double GenerationMs);

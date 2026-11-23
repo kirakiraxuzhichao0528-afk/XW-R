@@ -185,3 +185,4 @@ ExpErrandPerfect,ErrandEnded,Subject,Other,Experience.ErrandPerfect,1,AmountIs3,
 ExpErrandFailed,ErrandEnded,Subject,Other,Experience.ErrandFailed,1,AmountBelow0,0
 ExpErrandExposed,ErrandExposed,Subject,Other,Experience.ErrandExposed,1,,0
 ExpCheated,Cheated,Subject,Other,Experience.Cheated,1,,0
+ExpNyarAnomaly,Signal.NyarLeft,Subject,Other,Experience.NyarAnomaly,1,,0

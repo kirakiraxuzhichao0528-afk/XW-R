@@ -6,6 +6,7 @@
 #include "Core/XWRandom.h"
 #include "World/Aging.h"
 #include "World/Relations.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "Core/XWLog.h"
 
@@ -57,6 +58,10 @@ void TickYear(FXWWorld& World)
 	const int32 PerYear = FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
 	const int32 Year = World.GetCurrentTurn() / PerYear;
 	FNyarlathotepState& S = World.Nyarlathotep;
+	for (const FNyarPossession& Pos : S.Possessions)   // 附身今天到期：宿主一生的记录里留一条反常（人际事件表 Signal.NyarLeft 记经历）
+	{
+		if (Pos.EndTurn == World.GetCurrentTurn()) { XWEvents::Signal(World, TEXT("NyarLeft"), Pos.Host); }
+	}
 	if (S.NextYear == INDEX_NONE) { S.NextYear = P.FirstYear; }
 	if (Year < S.NextYear) { return; }
 	if (S.Possessions.ContainsByPredicate([&World](const FNyarPossession& X) { return World.GetCurrentTurn() < X.EndTurn; })) { return; }   // 一次只附一个人

@@ -12,7 +12,7 @@ class FMapGenContext;
 /**
  * 生成结果的校验。
  *
- * ⭐ 存在的理由：`IsValid()` 只回答「地图本体成形了吗」，
+ * 存在的理由：`IsValid()` 只回答「地图本体成形了吗」，
  *    回答不了「这局开得起来吗」。起始点少一个，就有一个文明无处落脚，
  *    而那在运行时**不会报错**，只会表现为「少了一个文明」。
  */
@@ -53,14 +53,14 @@ struct FWorldGenResult
 	TArray<int32> LandmarkTiles;
 
 	/**
-	 * ⭐ 这张图上的神迹实例（2026-09-25，ER-4-4）：种类、占哪几格、分到的术式。
+	 * 这张图上的神迹实例：种类、占哪几格、分到的术式。
 	 * ⚠️ FTile::Landmark 存的是种类下标，不是这个数组的下标。
 	 */
 	TArray<FLandmarkInstance> Landmarks;
 
-	// 没分给神迹的术式（原归挖宝的 TreasureSkills）第一版落地 L5d 删了：没分给神迹的 A 级构筑术式就在学院的研究池里
+	// 没分给神迹的 A 级构筑术式在学院的研究池里，不在这里
 
-	/** 树根（2.0 落地 B2-3、B2-4）：那几格、中心格（理性之树投影正中：亚当的囚笼、落叶按离它多远） */
+	/** 树根：那几格、中心格（理性之树投影正中：亚当的囚笼、落叶按离它多远） */
 	TArray<int32> TreeRootTiles;
 	int32 TreeCenterTile = INDEX_NONE;
 
@@ -77,34 +77,33 @@ struct FWorldGenResult
 	/** Build 时从生成参数抄下来，供 Validate 判断起始点够不够 */
 	int32 ExpectedCivilizationCount = 0;
 
-	/** 地图本体是否成形。⚠️ 不检查开局约束，那是 Validate 的事。 */
+	/** 地图本体是否成形。不检查开局约束，那是 Validate 的事。 */
 	bool IsValid() const { return Map.IsValid(); }
 
 	/**
-	 * ★ 开局约束校验。
+	 * 开局约束校验。
 	 *
 	 * 目前只查一条**硬约束**：每个文明都拿到了起始点。
 	 * 生成器已分三级放宽保证这一条，走到失败就是参数本身不合理
 	 * （文明数超过地图容量），必须让调用方看见，不能静默。
 	 *
-	 * ⏳ 神迹的数量与分布**暂不纳入**：内容设计未做，少放几个
+	 * 神迹的数量与分布**暂不纳入**：内容设计未做，少放几个
 	 *    不影响任何已实现的系统。等神迹设计落地时一并补进来。
 	 */
-	// MF.4：直开局与测试用；开局向导第一页已改用 ValidateForNewGame
+	// 直开局与测试用；开局向导第一页用 ValidateForNewGame
 	XWCORE_API FWorldGenValidation Validate() const;
 
 	/**
-	 * ⭐ 真开局（`FXWWorld::InitializeNewGame`）的开局约束（MF.4，2026-09-16 用户定）。
+	 * 真开局（`FXWWorld::InitializeNewGame`）的开局约束。
 	 *
-	 * ⚠️ **不查起始点**：真开局回合 0 没有文明，起始点用不上 ——
-	 *    用户：「真开局用不上起始点，那就去掉校验」。
+	 * **不查起始点**：真开局回合 0 没有文明，起始点用不上。
 	 *
 	 * 只查两条：
 	 *   1. 地图本体成形
-	 *   2. ⭐ 至少有一块能站人的地 —— 亚当要降生在上面，否则这一局永远不会有人类
-	 *      （用户同意加这一道闸；正常参数下几乎不会触发，除非陆地占比调到 0）
+	 *   2. 有深海（亚当的囚笼）、也有能站人的陆地（他的孩子要落地）—— 缺一样这一局永远不会有人类
+	 *      （正常参数下几乎不会触发，除非陆地或海洋占比调到极端）
 	 *
-	 * 原来的 Validate() 保持不动：直开局要用起始点，那道闸对它仍然有意义。
+	 * Validate() 另作他用：直开局要用起始点，那道闸对它仍然有意义。
 	 */
 	XWCORE_API FWorldGenValidation ValidateForNewGame(const FMovementCostParams& MovementParams) const;
 
@@ -121,7 +120,7 @@ namespace XWWorldMapBuilder
 	 * 【全程包在 FWorldMapBulkScope 里】
 	 *   一次要写 4500 格 × 若干字段。逐格广播是纯浪费，
 	 *   批量作用域会把变更累积起来，退出时每格只广播一次合并后的标志。
-	 *   这正是 M0.2 建那套批量机制的目标场景。
+	 *   这正是那套批量机制的目标场景。
 	 *
 	 * 【河流走官方接口】
 	 *   逐条边调 FWorldMap::SetRiverOnEdge，而不是直接写 RiverEdges 字段。

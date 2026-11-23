@@ -63,16 +63,6 @@ function lordsCastle() {
 	for (let k = 0; k < 20; k++) { const a = (k / 20) * Math.PI * 2; parts.push(bx(10, 8, 3, 'granite', { x: Math.cos(a) * 30, y: 5, z: Math.sin(a) * 30, ry: -a + Math.PI / 2 }), bx(3, 2.6, 3.2, 'granite', { x: Math.cos(a) * 30, y: 13, z: Math.sin(a) * 30, ry: -a + Math.PI / 2 })); }
 	return merge(parts);
 }
-// 贵族宅邸（世袭贵族）：围墙里的城中豪宅——三层石砌主楼（凸窗、陡紫顶、塔楼）、门楼挂家族纹章、院里一株红叶树与井
-function nobleManor() {
-	const parts = [masonry(50, 2, 44, { cols: ['bone_warm', 'marble_shade'], course: 2, block: 8, seed: 2401, top: 'marble_shade' })];
-	parts.push(rowHouse(30, 16, 2, { seed: 2402, style: 'stone', roofCols: ['violet_dark', 'ink_light'], fh: 9 }).translate(0, 2, -12), liteTower(44, 6, { seed: 2403, roof: ['violet_dark', 'ink_light'] }).translate(18, 2, -12));
-	for (const [x, z, len, ry] of [[-23, 4, 30, Math.PI / 2], [23, 6, 26, Math.PI / 2], [-12, 20, 20, 0], [12, 20, 20, 0]]) { parts.push(ROT(merge([bx(len, 9, 2.4, 'bone_warm'), crenellation(len, 2.4, 9, { col: 'bone_warm', h: 1.6 })]), ry, x, z, 2)); }
-	parts.push(cbox(6, 6, 1, 'civ', { y: 12, z: 21, b: 0.3 }), part(place(new THREE.ConeGeometry(3, 3, 4), { y: 11.4, z: 21, rx: Math.PI }), 'civ'), part(place(ico(1, 0), { y: 15, z: 21.6 }), 'gold'));
-	parts.push(part(taperGeo([[-12, 2, 8], [-11, 14, 8], [-12, 20, 8]], 1.6, 0.8, 6, 5), 'wood_dark'));
-	for (let k = 0; k < 5; k++) { parts.push(anim(part(wobble(place(ico(5, 1), { x: -12 + Math.cos(k) * 3, y: 22 + (k % 2) * 3, z: 8 + Math.sin(k) * 3, sy: 0.8 }), 0.6, 0.2, k, 0.3), k % 2 ? 'cult_red' : 'cult_red_dark'), 'foliage', 0.6)); }
-	return merge(parts);
-}
 
 // ---------------------------------------------------------------- 宗教格（圣所，按国教教义）
 // 静默礼拜堂（守眠）：低矮无窗的厚石堂、门口压着一块封石（刻文微光）、檐下一排熄灭的铁灯、屋顶一个被铁链锁着的钟
@@ -161,7 +151,6 @@ export const BUILDINGS_CIVIC = [
 	{ name: 'Prim_Bld_Senate', build: senate },
 	{ name: 'Prim_Bld_HouseOfNobles', build: houseOfNobles },
 	{ name: 'Prim_Bld_LordsCastle', build: lordsCastle },
-	{ name: 'Prim_Bld_NobleManor', build: nobleManor },
 	{ name: 'Prim_Bld_QuietChapel', build: quietChapel },
 	{ name: 'Prim_Bld_StarTower', build: starTower },
 	{ name: 'Prim_Bld_WelcomingAltar', build: welcomingAltar },

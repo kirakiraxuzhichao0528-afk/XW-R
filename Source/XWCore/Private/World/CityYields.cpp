@@ -20,13 +20,13 @@ namespace XWCityYields
 
 bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater)
 {
-	// 山脉不可工作（但它给相邻加成，M3 会用到）
+	// 山脉不可工作（但它给相邻加成）
 	if (Tile.Elevation == EElevationType::Mountains)
 	{
 		return false;
 	}
 
-	// ⭐ 不可通行的神迹（余辉 / 启示 / 灾厄等）不可工作（2026-09-25，ER-4-5a）
+	// 不可通行的神迹（余辉 / 启示 / 灾厄等）不可工作
 	if (Tile.Landmark.IsValid())
 	{
 		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
@@ -36,13 +36,13 @@ bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater)
 		}
 	}
 
-	// 水域：城里有船坞（带 WaterWork 标签的楼）才能工作（3d-6）
+	// 水域：城里有船坞（带 WaterWork 标签的楼）才能工作
 	if (Tile.IsWater() && !bCityWorksWater)
 	{
 		return false;
 	}
 
-	// 堤坝、水渠（2.0 落地 B5）：不要人、不出产，占着这一格
+	// 堤坝、水渠：不要人、不出产，占着这一格
 	if (const FImprovementDef* Imp = XWImprovements::Find(Tile.Improvement); Imp && Imp->bNoWorker)
 	{
 		return false;
@@ -70,21 +70,16 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 	// 城市中心的保底产出：无论脚下是什么地形，都得能活下去。
 	// 沿用文明6 的思路 —— 建在雪原上的城也不该饿死。
 	//
-	// ⚠️ 曾经把 2 / 1 写死在这里，与 AutoAssignCitizens 里算温饱线用的常数
-	//    是两份互不知情的副本。改建城人口时只改了一处，就会出现
-	//    "分配时以为吃得饱、结算时却是负的"。现在统一走参数。
-	Total.Values[(int32)EYieldType::Food] =
+	// ⚠️ 保底值走参数，别写死在这里：AutoAssignCitizens 算温饱线也用它，
+	//    写成两份互不知情的副本、改的时候只改一处，就会出现
+	//    "分配时以为吃得饱、结算时却是负的"。
+	Total.Values[static_cast<int32>(EYieldType::Food)] =
 		FMath::Max(Total.Get(EYieldType::Food), GrowthParams.CityCenterFoodFloor);
-	Total.Values[(int32)EYieldType::Production] =
+	Total.Values[static_cast<int32>(EYieldType::Production)] =
 		FMath::Max(Total.Get(EYieldType::Production), GrowthParams.CityCenterProductionFloor);
-	// ⚠️⚠️ 宫殿的产出**不在这里**。
-	//
-	//    2026-08-31：宫殿从"首都的隐式加成"改成了一栋**真实的建筑**
-	//    （挂在城市中心区域上，还带安抚物格子）。
-	//    它的产出走 FDistrictRegistry::GetCityBuildingYields。
-	//
-	//    ⚠️ 曾经两边都算，产出被**算了两遍** —— 而且没有任何测试报警，
-	//       因为没人断言过宫殿的精确产出。单一来源，别在这里补回来。
+	// ⚠️ 宫殿（王座）的产出**不在这里**：它走楼的加成（`World/BuildingModifiers` 认首都）。
+	//    两边都算的话产出会被**算两遍** —— 而且没有任何测试报警，
+	//    因为没人断言过宫殿的精确产出。单一来源，别在这里补回来。
 
 
 	// --- 各市民工作的地块 ---
@@ -129,98 +124,68 @@ FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegist
 	return FString();
 }
 
-void AutoAssignCitizens(FCityHandle CityHandle,
-	FCityRegistry& Cities, const FEntityRegistry& Entities,
-	const FWorldMap& Map, const FHexGrid& Grid,
-	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams, FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away, const TSet<int32>* HomeWorkable)
+namespace
 {
-	FCity* City = Cities.Find(CityHandle);
-	if (!City)
-	{
-		return;
-	}
-
-	// 当专家的人不耕地（2026-10-04 AI d4 补：原先专家既拿专家产出又占着一格地）：手上有地的收回来，下面派工也跳过
-	// 不耕地的人：专家；未成年（重做落地 2c）；在办历练的（2026-10-26）
-	auto IsSpecialist = [Districts, Away, &Entities](FPersonHandle Citizen)
-	{
-		const FPerson* P = Entities.FindPerson(Citizen);
-		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet()) || (Away && Away->Contains(Citizen));
-	};
-	for (FPersonHandle Citizen : City->Citizens)
-	{
-		if (IsSpecialist(Citizen)) { City->WorkAssignments.Remove(Citizen); }
-	}
-
-	// 区域格（建成的）和在建占着的格不能耕（2026-10-07 用户定）：正在耕的收回来，下面重新派
-	TSet<int32> Reserved;
-	XWProduction::GetReservedTiles(Cities, Reserved);
-	auto IsBlocked = [Districts, &Reserved](int32 TileIndex) { return Reserved.Contains(TileIndex) || (Districts && Districts->HasDistrictAt(TileIndex)); };
-	for (auto It = City->WorkAssignments.CreateIterator(); It; ++It)
-	{
-		if (IsBlocked(It->Value)) { It.RemoveCurrent(); }
-	}
-
-	// 资源显示（2026-09-26）：按这座城所属文明看得见的资源评分
-	const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
-	const FCivilizationProgress* Viewer = Civ ? &Civ->Progress : nullptr;
-
-	// 先收集可用的空闲地块与它们的评分
-	const bool bWorksWater = Districts && Districts->CityHasBuildingTag(CityHandle, TEXT("WaterWork"));   // 船坞（3d-6）
-	TArray<int32> Workable;
-	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
-
-	TSet<int32> Taken;
-	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
-	{
-		Taken.Add(Assignment.Value);
-	}
-
+	/** 派工的一个候选：一格地，或楼里的一个空工作位 */
 	struct FCandidate
 	{
 		int32 TileIndex;
 		float Score;
 		float Food;
 		bool bTaken = false;
-		/** 楼的一个空工作位（2.0 落地 B5）：派到这里 = 进楼工作，不占地 */
+		/** 楼的一个空工作位：派到这里 = 进楼工作，不占地 */
 		FDistrictHandle Post;
 	};
 
-	TArray<FCandidate> Candidates;
-	Candidates.Reserve(Workable.Num());
-
-	for (int32 TileIndex : Workable)
+	/** 派工候选之一：工作范围里本城领土上、没人在耕、能耕的空闲地块，按产出权重评分 */
+	void AddTileCandidates(FCityHandle CityHandle, const FCity* City, const FCityRegistry& Cities,
+		const FWorldMap& Map, const FHexGrid& Grid, const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
+		const FDistrictRegistry* Districts, const TSet<int32>* HomeWorkable, TFunctionRef<bool(int32)> IsBlocked,
+		const FCivilization* Civ, const FCivilizationProgress* Viewer, TArray<FCandidate>& Candidates)
 	{
-		if (TileIndex == City->CenterTile || Taken.Contains(TileIndex))
+		const bool bWorksWater = Districts && Districts->CityHasBuildingTag(CityHandle, TEXT("WaterWork"));   // 船坞
+		TArray<int32> Workable;
+		Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
+
+		TSet<int32> Taken;
+		for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
 		{
-			continue;
+			Taken.Add(Assignment.Value);
 		}
 
-		// 只能工作自己领土内的格
-		if (Cities.GetTileOwner(TileIndex) != CityHandle)
+		Candidates.Reserve(Workable.Num());
+
+		for (int32 TileIndex : Workable)
 		{
-			continue;
+			if (TileIndex == City->CenterTile || Taken.Contains(TileIndex))
+			{
+				continue;
+			}
+
+			// 只能工作自己领土内的格
+			if (Cities.GetTileOwner(TileIndex) != CityHandle)
+			{
+				continue;
+			}
+
+			const FTile& Tile = Map.GetTile(TileIndex);
+			if ((!IsTileWorkable(Tile, bWorksWater) && !(HomeWorkable && HomeWorkable->Contains(TileIndex))) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作；本国放开的格能（哈斯塔的山）
+			{
+				continue;
+			}
+
+			const FYields Yields = Table.ComputeTileYields(Map, TileIndex, Viewer);
+
+			// ⚠️ 贪心评分，不做全局最优 —— 每回合会为每座城调用这个函数。
+			//    权重读 `AIRules.csv` 的「产出权重」；食物权重最高：早期不长人口什么都免谈。
+			const float Score = XWAIRules::WeightedYield(Yields, Civ);   // 定了方针按方针调
+
+			Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });
 		}
-
-		const FTile& Tile = Map.GetTile(TileIndex);
-		if ((!IsTileWorkable(Tile, bWorksWater) && !(HomeWorkable && HomeWorkable->Contains(TileIndex))) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作；本国放开的格能（哈斯塔的山）
-		{
-			continue;
-		}
-
-		const FYields Yields = Table.ComputeTileYields(Map, TileIndex, Viewer);
-
-		// ⚠️ 贪心评分，不做全局最优 —— 每回合会为每座城调用这个函数。
-		//    权重读 `AIRules.csv` 的「产出权重」（2026-10-04：原先写死在这里，数值没变）；食物权重最高：早期不长人口什么都免谈。
-		const float Score = XWAIRules::WeightedYield(Yields, Civ);   // 定了方针按方针调（AI g5d）
-
-		Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });
 	}
 
-	// 楼的空工作位（2.0 落地 B5：派工一个入口）：每个空位一个候选，分 = 这一级楼的「每个工作的人加」按产出权重折算；
-	// 没有每人产出的楼（城墙守卫、隐修）不在这里派，留给规则兜底按岗位看
-	if (Districts)
+	/** 派工候选之二：楼的空工作位，每个空位一个候选，分 = 这一级楼的「每个工作的人加」按产出权重折算 */
+	void AddPostCandidates(FCityHandle CityHandle, const FDistrictRegistry* Districts, const FCivilization* Civ, TArray<FCandidate>& Candidates)
 	{
 		TArray<FDistrictHandle> Posts;
 		Districts->GetDistrictsOf(CityHandle, Posts);
@@ -239,65 +204,47 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		}
 	}
 
-	if (Candidates.Num() == 0)
+	/**
+	 * 派工前的温饱线：城市中心的食物是白得的，已在工作的市民（耕地的、楼里的）也已经在贡献，
+	 * 减去全城人口的口粮
+	 */
+	float ComputeFoodBalance(FCityHandle CityHandle, const FCity* City, const FWorldMap& Map, const FYieldTable& Table,
+		const FCityGrowthParams& GrowthParams, const FDistrictRegistry* Districts, const FCivilizationProgress* Viewer)
 	{
-		return;
+		float FoodBalance = 0.0f;
+		{
+			const FYields CenterYields = Table.ComputeTileYields(Map, City->CenterTile, Viewer);
+			FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
+				GrowthParams.CityCenterFoodFloor);
+
+			for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+			{
+				if (Map.GetGrid().IsValidIndex(Assignment.Value))
+				{
+					FoodBalance += Table.ComputeTileYields(
+						Map, Assignment.Value, Viewer).Get(EYieldType::Food);
+				}
+			}
+			if (Districts)   // 已在楼里工作的人的每人产出（船坞的粮）
+			{
+				TArray<FDistrictHandle> Posts;
+				Districts->GetDistrictsOf(CityHandle, Posts);
+				for (FDistrictHandle DH : Posts)
+				{
+					const FDistrict* D = Districts->Find(DH);
+					const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+					if (Def) { FoodBalance += FMath::Min(D->Workers.Num(), Districts->GetSpecialistSlots(DH)) * Def->WorkerYields.Get(EYieldType::Food); }
+				}
+			}
+
+			FoodBalance -= City->GetPopulation() * GrowthParams.FoodPerCitizen;
+		}
+		return FoodBalance;
 	}
 
-	// 排序只为**确定性**：同分按格号，保证同样的局面每次结果相同。
-	// 真正挑哪一块由下面的两段式决定。
-	Candidates.Sort([](const FCandidate& A, const FCandidate& B)
+	/** 给一个市民挑候选：饿着只认食物，吃饱了取综合评分最高的（Candidates 已按分降序排过）；没有空闲的返回 INDEX_NONE */
+	int32 PickCandidate(const TArray<FCandidate>& Candidates, bool bStarving)
 	{
-		if (A.Score != B.Score) { return A.Score > B.Score; }
-		return A.TileIndex < B.TileIndex;
-	});
-
-	// ---------------------------------------------------------------
-	// 先算温饱线
-	// ---------------------------------------------------------------
-	// 城市中心的食物是白得的，已在工作的市民也已经在贡献。
-	float FoodBalance = 0.0f;
-	{
-		const FYields CenterYields = Table.ComputeTileYields(Map, City->CenterTile, Viewer);
-		FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
-			GrowthParams.CityCenterFoodFloor);
-
-		for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
-		{
-			if (Map.GetGrid().IsValidIndex(Assignment.Value))
-			{
-				FoodBalance += Table.ComputeTileYields(
-					Map, Assignment.Value, Viewer).Get(EYieldType::Food);
-			}
-		}
-		if (Districts)   // 已在楼里工作的人的每人产出（船坞的粮）
-		{
-			TArray<FDistrictHandle> Posts;
-			Districts->GetDistrictsOf(CityHandle, Posts);
-			for (FDistrictHandle DH : Posts)
-			{
-				const FDistrict* D = Districts->Find(DH);
-				const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
-				if (Def) { FoodBalance += FMath::Min(D->Workers.Num(), Districts->GetSpecialistSlots(DH)) * Def->WorkerYields.Get(EYieldType::Food); }
-			}
-		}
-
-		FoodBalance -= City->GetPopulation() * GrowthParams.FoodPerCitizen;
-	}
-
-	// ---------------------------------------------------------------
-	// 逐个派人：⭐ 净食物不到 AssignFoodSurplus 时只看食物，够了才按综合评分挑（L8c4：原来是「为负时」，立了非粮食的方针就只剩 0 余粮、人长不起来）
-	// ---------------------------------------------------------------
-	// 遍历市民按 Citizens 数组顺序，同样是为了确定性。
-	for (FPersonHandle Citizen : City->Citizens)
-	{
-		if (City->WorkAssignments.Contains(Citizen) || IsSpecialist(Citizen))
-		{
-			continue;
-		}
-
-		const bool bStarving = FoodBalance < GrowthParams.AssignFoodSurplus;
-
 		int32 BestIndex = INDEX_NONE;
 		for (int32 Index = 0; Index < Candidates.Num(); ++Index)
 		{
@@ -330,6 +277,90 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 				break;
 			}
 		}
+		return BestIndex;
+	}
+}
+
+void AutoAssignCitizens(FCityHandle CityHandle,
+	FCityRegistry& Cities, const FEntityRegistry& Entities,
+	const FWorldMap& Map, const FHexGrid& Grid,
+	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
+	const FCityGrowthParams& GrowthParams, FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away, const TSet<int32>* HomeWorkable)
+{
+	FCity* City = Cities.Find(CityHandle);
+	if (!City)
+	{
+		return;
+	}
+
+	// 不耕地的人：在楼里工作的；未成年；在办历练的。手上有地的收回来，下面派工也跳过
+	// （免得在楼里工作的人既拿楼里的产出又占着一格地）
+	auto IsSpecialist = [Districts, Away, &Entities](FPersonHandle Citizen)
+	{
+		const FPerson* P = Entities.FindPerson(Citizen);
+		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet()) || (Away && Away->Contains(Citizen));
+	};
+	for (FPersonHandle Citizen : City->Citizens)
+	{
+		if (IsSpecialist(Citizen)) { City->WorkAssignments.Remove(Citizen); }
+	}
+
+	// 区域格（建成的）和在建占着的格不能耕：正在耕的收回来，下面重新派
+	TSet<int32> Reserved;
+	XWProduction::GetReservedTiles(Cities, Reserved);
+	auto IsBlocked = [Districts, &Reserved](int32 TileIndex) { return Reserved.Contains(TileIndex) || (Districts && Districts->HasDistrictAt(TileIndex)); };
+	for (auto It = City->WorkAssignments.CreateIterator(); It; ++It)
+	{
+		if (IsBlocked(It->Value)) { It.RemoveCurrent(); }
+	}
+
+	// 资源显示：按这座城所属文明看得见的资源评分
+	const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
+	const FCivilizationProgress* Viewer = Civ ? &Civ->Progress : nullptr;
+
+	// 先收集可用的空闲地块与它们的评分
+	TArray<FCandidate> Candidates;
+	AddTileCandidates(CityHandle, City, Cities, Map, Grid, FoundingParams, Table, Districts, HomeWorkable, IsBlocked, Civ, Viewer, Candidates);
+
+	// 楼的空工作位（派工一个入口）：每个空位一个候选，分 = 这一级楼的「每个工作的人加」按产出权重折算；
+	// 没有每人产出的楼（城墙守卫、隐修）不在这里派，留给规则兜底按岗位看
+	if (Districts)
+	{
+		AddPostCandidates(CityHandle, Districts, Civ, Candidates);
+	}
+
+	if (Candidates.Num() == 0)
+	{
+		return;
+	}
+
+	// 排序只为**确定性**：同分按格号，保证同样的局面每次结果相同。
+	// 真正挑哪一块由下面的两段式决定。
+	Candidates.Sort([](const FCandidate& A, const FCandidate& B)
+	{
+		if (A.Score != B.Score) { return A.Score > B.Score; }
+		return A.TileIndex < B.TileIndex;
+	});
+
+	// ---------------------------------------------------------------
+	// 先算温饱线
+	// ---------------------------------------------------------------
+	float FoodBalance = ComputeFoodBalance(CityHandle, City, Map, Table, GrowthParams, Districts, Viewer);
+
+	// ---------------------------------------------------------------
+	// 逐个派人：净食物不到 AssignFoodSurplus 时只看食物，够了才按综合评分挑（只在「为负时」看食物的话，立了非粮食的方针就只剩 0 余粮、人长不起来）
+	// ---------------------------------------------------------------
+	// 遍历市民按 Citizens 数组顺序，同样是为了确定性。
+	for (FPersonHandle Citizen : City->Citizens)
+	{
+		if (City->WorkAssignments.Contains(Citizen) || IsSpecialist(Citizen))
+		{
+			continue;
+		}
+
+		const bool bStarving = FoodBalance < GrowthParams.AssignFoodSurplus;
+
+		const int32 BestIndex = PickCandidate(Candidates, bStarving);
 
 		if (BestIndex == INDEX_NONE)
 		{

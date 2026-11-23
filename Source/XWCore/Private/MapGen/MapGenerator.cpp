@@ -29,15 +29,15 @@ FMapGenerator::FMapGenerator()
 	Passes.Add(MakeUnique<FDownsampleToHexPass>());
 	Passes.Add(MakeUnique<FBiomePass>());
 	Passes.Add(MakeUnique<FHydrologyPass>());
-	Passes.Add(MakeUnique<FGeologyPass>());
-	Passes.Add(MakeUnique<FTerracePass>());   // ⭐ 2026-09-26（ER-6-8 6-a）高度层与坡；不用随机流，编号 15 不挤别人   // ⭐ 2026-09-24（ER-1-6）火山 · 火山土 · 地热裂缝
-	Passes.Add(MakeUnique<FTreeRootPass>());   // 2.0 落地 B2-3：树根，排在高度层之后（修坡、孤台不会再碰它）、资源与神迹之前
+	Passes.Add(MakeUnique<FGeologyPass>());   // 火山 · 火山土 · 地热裂缝
+	Passes.Add(MakeUnique<FTerracePass>());   // 高度层与坡；不用随机流，编号 15 不挤别人
+	Passes.Add(MakeUnique<FTreeRootPass>());   // 树根，排在高度层之后（修坡、孤台不会再碰它）、资源与神迹之前
 
 	// --- 内容投放与分析 ---
 	Passes.Add(MakeUnique<FContinentLabelPass>());
 	Passes.Add(MakeUnique<FResourcePass>());
 	Passes.Add(MakeUnique<FLandmarkPass>());
-	Passes.Add(MakeUnique<FContentGuaranteePass>());   // L9c 地图 M2：资源每种至少几处；随机流编号 16 不挤别人
+	Passes.Add(MakeUnique<FContentGuaranteePass>());   // 内容兜底：资源每种至少几处；随机流编号 16 不挤别人
 	Passes.Add(MakeUnique<FStartPositionPass>());
 	Passes.Add(MakeUnique<FSemanticTagPass>());
 }

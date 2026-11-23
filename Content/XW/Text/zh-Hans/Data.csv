@@ -1250,6 +1250,7 @@ Experiences.Stripped.Name,被削过爵
 Experiences.Restored.Name,复过爵
 Experiences.ReviewGood.Name,考评得过上
 Experiences.ReviewBad.Name,考评得过下
+Experiences.NyarAnomaly.Name,行事反常
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
@@ -2176,7 +2177,7 @@ EdictGates.Gate.Works.Desc,营建与建城。
 EdictGates.Gate.Watch.Name,巡察与密谋
 EdictGates.Gate.Watch.Desc,巡察查人，或暗中行事。
 # C3 第 7 步：神谕奖池六种的名字（揭晓卡第三张小牌）
-OracleRewards.Leaf.Name,理性之叶
+OracleRewards.Leaf.Name,犹格亲手落一片叶子
 OracleRewards.Gear.Name,装备
 OracleRewards.SkillCopy.Name,术式图纸抄本
 OracleRewards.Reroll.Name,洗词条

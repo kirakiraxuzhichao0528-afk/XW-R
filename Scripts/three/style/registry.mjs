@@ -55,7 +55,6 @@ for (const [biome, name, zh] of [['desert', 'Desert', '荒漠'], ['nomad', 'Noma
 	for (const p of [1, 2, 3, 4]) add(`Lamb_City_${name}_P${p}`, civ => cityCenter({ pop: p, walls: 0, palace: false, granary: false, monument: false, biome, civ }), 'body', { note: `内城 ${zh} 人口 ${p} 档` });
 }
 add('Lamb_City_LordsCastle', civ => cityCenter({ pop: 4, walls: 0, domain: 'castle', civ }), 'domain', { note: '领地格 领主城堡' });
-add('Lamb_City_NobleManor', civ => cityCenter({ pop: 4, walls: 0, domain: 'manor', civ }), 'domain', { note: '领地格 贵族宅邸' });
 
 // ---------- 第 3 批：神的专属区域与特色楼 ----------
 BATCH = 3;

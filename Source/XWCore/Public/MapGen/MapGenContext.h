@@ -80,7 +80,7 @@ public:
 
 	/**
 	 * Pass 2 产出：**高分辨率栅格上**的海平面（归一化高度）。
-	 * ⚠️ 不是参数，是按 TargetLandRatio 从高度分布反推出来的。
+	 * 不是参数，是按 TargetLandRatio 从高度分布反推出来的。
 	 *
 	 * 只服务于气候模拟（哪里蒸发、哪里降雨）。**不要用它判断游戏地图上的水陆** ——
 	 * 那要用 HexSeaLevel。
@@ -111,18 +111,18 @@ public:
 	TArray<float> HexTemperature;
 	TArray<float> HexRainfall;
 
-	/** 起伏（平地 / 丘陵 / 山脉）：丘陵按丘陵度、山按脊线 / 高地山群 / 平原孤山三种来源挑（L9c 地图 M1） */
+	/** 起伏（平地 / 丘陵 / 山脉）：丘陵按丘陵度、山按脊线 / 高地山群 / 平原孤山三种来源挑 */
 	TArray<EElevationType> HexElevation;
 
-	/** 内容兜底（L9c 地图 M2）：就地改出来的神迹几座、改了几格；补放的资源几处、为它改了几格 */
+	/** 内容兜底：就地改出来的神迹几座、改了几格；补放的资源几处、为它改了几格 */
 	int32 LandmarkCarved = 0;
-	/** 台地工序的河谷削低了几格（2026-11-01） */
+	/** 台地工序的河谷削低了几格 */
 	int32 RiverValleyLowered = 0;
 	int32 LandmarkCarvedTiles = 0;
 	int32 ResourceTopUps = 0;
 	int32 ResourceCarvedTiles = 0;
 
-	/** 大平原（盆地）：1 = 这格在低频噪声圈出的大平原里，不撒孤山与台地、丘陵少放（L9c 地图 M1） */
+	/** 大平原（盆地）：1 = 这格在低频噪声圈出的大平原里，不撒孤山与台地、丘陵少放 */
 	TArray<uint8> HexBasin;
 
 	/** Pass 7 产出：基础地形 */
@@ -131,12 +131,12 @@ public:
 	/** Pass 7 产出：地貌 */
 	TArray<EFeatureType> HexFeature;
 
-	/** 地质 Pass 产出：每格离板块边界多近（0 ~ 255，留到地图上给地震读，2.0 落地 B8b-1） */
+	/** 地质 Pass 产出：每格离板块边界多近（0 ~ 255，留到地图上给地震读） */
 	TArray<uint8> HexPlateProximity;
 
 	/**
 	 * Pass 8 产出：河流。低 6 位对应 EHexDirection 的 6 条边。
-	 * 布局与 FTile::RiverEdges 一致，M0.3e 转写进 FWorldMap 时可直接搬。
+	 * 布局与 FTile::RiverEdges 一致，转写进 FWorldMap 时可直接搬。
 	 * ⚠️ 一条边被两格共享，两侧都要写（与 FWorldMap::SetRiverOnEdge 同一约定）。
 	 */
 	TArray<uint8> HexRiverEdges;
@@ -149,13 +149,13 @@ public:
 	 */
 	TArray<int32> HexContinentId;
 
-	/** Pass 15 高度层与坡（2026-09-26）。见 `FTileTerrace` */
+	/** Pass 15 高度层与坡。见 `FTileTerrace` */
 	TArray<FTileTerrace> HexTerrace;
 
-	/** Pass 15 顺手记的：这一格是不是本块陆地「走得通的主体」那一片（1 = 是）；出生点评分用（2026-10-03） */
+	/** Pass 15 顺手记的：这一格是不是本块陆地「走得通的主体」那一片（1 = 是）；出生点评分用 */
 	TArray<uint8> HexWalkMainPiece;
 
-	/** Pass 17 树根（2.0 落地 B2-3）：这一格是不是树根（1 = 是）；树根中心格（理性之树投影正中） */
+	/** Pass 17 树根：这一格是不是树根（1 = 是）；树根中心格（理性之树投影正中） */
 	TArray<uint8> HexTreeRoot;
 	int32 TreeCenterTile = INDEX_NONE;
 	FORCEINLINE bool IsTreeRoot(int32 HexIndex) const { return HexTreeRoot.IsValidIndex(HexIndex) && HexTreeRoot[HexIndex] != 0; }
@@ -177,7 +177,7 @@ public:
 	/** Pass 11 产出：每个神迹占的全部格子（第一格是锚点） */
 	TArray<TArray<int32>> LandmarkShapes;
 
-	/** Pass 11 产出：每个神迹分到的中立术式（ER-4-3b） */
+	/** Pass 11 产出：每个神迹分到的中立术式 */
 	TArray<TArray<FName>> LandmarkRewards;
 
 	/** Pass 12 产出：各文明的起始格 */
@@ -193,7 +193,7 @@ public:
 	int32 LandmarkPlacementRetries = 0;
 
 	/**
-	 * ★ **Hex 分辨率上**的海平面 —— 游戏地图水陆判定的唯一依据。
+	 * **Hex 分辨率上**的海平面 —— 游戏地图水陆判定的唯一依据。
 	 *
 	 * 为什么不能沿用 SeaLevel：降采样时高度**偏向了最大值**（为了保住山脉不被平均掉），
 	 * 整体被抬高，直接沿用会让实际陆地占比高于目标。

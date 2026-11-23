@@ -10,29 +10,23 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 单位地块动作（M3.1，2026-09-11）
+ * 单位地块动作
  * ============================================================================
  *
- * 【⭐⭐ 一个人站在一格上，对这一格做一件事】
+ * 【一个人站在一格上，对这一格做一件事】
  *
- *   ⚠️⚠️ 在此之前这类动作是**各写各的**：采集在 `Gathering`，
- *      改良在 `Improving`，建城在 `XWCivBirth::FoundCityAt` ——
- *      ⭐ 三处各有一套"能不能做"的判断，⚠️ 而"这个人现在能做什么"
- *      这个问题**没有任何地方能回答**：面板要列动作、AI 要挑动作，
- *      都只能挨个去问那三个函数，⚠️ 漏问一个就等于那个动作不存在。
+ *   这类动作「能不能做」的判断都在这一层：「这个人现在能做什么」只问这里，
+ *   面板列动作、AI 挑动作不用挨个去问各个系统 —— 漏问一个就等于那个动作不存在。
  *
- *   ⭐ 用户 2026-09-11 定：「砍伐和采集应该都在一个系统里」。
- *
- * 【⭐ 解锁走树，解锁即全民会】（用户 2026-09-11 定）
+ * 【解锁走树，解锁即全民会】
  *
  *   > 「可以走按照科技树文化树解锁那一条链条，解锁后，给每个单位都上能力」
  *
- *   ⚠️ 所以这里**不查"这个人会不会"**，只查"这个文明研出来没有" ——
- *      ⭐ 与采集 2026-09-01 那次修订完全同构（那次把按人存的技能改成了树上的解锁）。
- *      ⭐⭐ 好处是概率型的初始化不会再造出"个别种子开局就废"的局面，
- *         而决策回到了树上：先研哪一支是一个真取舍。
+ *   所以这里**不查"这个人会不会"**，只查"这个文明研出来没有" ——
+ *   好处是概率型的初始化不会造出"个别种子开局就废"的局面，
+ *   而决策回到了树上：先研哪一支是一个真取舍。
  *
- * 【⚠️ 文明6 真数据，2026-09-11 上网查证】
+ * 【文明6 真数据（上网查证）】
  *
  * ```
  * 砍伐森林   采矿        →  一次性生产力，地块变回基础地形
@@ -40,38 +34,37 @@ class FXWWorld;
  * 排干沼泽   灌溉        →  一次性食物
  * ```
  *
- * 【2026-09-26 用户定（ER-6-8 6-c）】
+ * 【规则】
  *
- *   在哪做：只能在本文明领土内，产出交给这一格所属的城（照文明6；原来是「领土外也能做、交给最近的城」）
- *   代价：  做一次耗尽这个人本回合的移动力；第一版落地 L2a-5b 起开一桩差事（`TileWorkQuick`，一个普通人一回合），
+ *   在哪做：只能在本文明领土内，产出交给这一格所属的城（照文明6）
+ *   代价：  做一次耗尽这个人本回合的移动力，开一桩差事（`TileWorkQuick`，一个普通人一回合），
  *           他要待在那一格，办成时才给产出、拿掉地貌或资源（同修改良，见 `Improving`）
  *   收获：  civilopedia「资源」页 —— 收获加成资源 → 移除资源、给格子所属城一次性产出。
- *           本作按资源自己的产出类型给：食物进城、生产力进在建项目、金币进国库；
+ *           本作按资源自己的产出类型给：食物进城、生产力进在建项目、其余（金币）进这一格所属的城；
  *           量与砍伐同一条（文明6 的数值页上没有，未核实）
  *
- *   ⭐ 三者的产出在文明6 里都**随进度递增**（越晚砍给得越多），
- *      ⚠️ 这一条不能省：省了的话"留着以后砍"就永远是错的选择。
+ *   三者的产出在文明6 里都**随进度递增**（越晚砍给得越多），
+ *   这一条不能省：省了的话"留着以后砍"就永远是错的选择。
  *
- * ⏳ 种树（二代林）在文明6 里由保护主义市政解锁 —— ⭐ **用户定：不做**。
+ * 种树（二代林）在文明6 里由保护主义市政解锁 —— 本作不做。
  * ============================================================================
  */
 
 /** 一个人能对脚下这格做的事 */
 enum class EUnitAction : uint8
 {
-	// ⚠️⚠️ 2026-09-22：`Gather`（采集）**整套删除**（用户定「挖宝完全替换采集」）。
-	//   ⭐ 它原本是 0 号，⚠️ 删了之后后面每一项的数值都 −1 —— `SaveStateVersion` 已 +1。
+	// ⚠️ 枚举值进存档：增删、重排都要改 `SaveStateVersion`
 
-	/** ⭐ 砍伐森林 —— 科技树·采矿 */
+	/** 砍伐森林 —— 科技树·采矿 */
 	ClearWoods = 0,
 
-	/** ⭐ 砍伐雨林 —— 科技树·青铜铸造 */
+	/** 砍伐雨林 —— 科技树·青铜铸造 */
 	ClearRainforest,
 
-	/** ⭐ 排干沼泽 —— 科技树·灌溉 */
+	/** 排干沼泽 —— 科技树·灌溉 */
 	DrainMarsh,
 
-	// --- 收获（2026-09-26，ER-6-8 6-c）：移除加成资源，换一次性产出 ---
+	// --- 收获：移除加成资源，换一次性产出 ---
 
 	/** 收获铜 —— 星位图·矿业 */
 	HarvestCopper,
@@ -85,36 +78,35 @@ enum class EUnitAction : uint8
 	Num
 };
 
-/** 动作失败的原因 —— ⭐ 每一条都要能说出人话 */
+/** 动作失败的原因 —— 每一条都要能说出人话 */
 enum class EUnitActionResult : uint8
 {
 	Ok = 0,
 	InvalidPerson,
 	NotOnMap,          // 人还在城里当市民，没站在地图上
-	NotUnlocked,       // ⚠️ 这个**文明**还没研出这个动作
+	NotUnlocked,       // 这个**文明**还没研出这个动作
 	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源 / 资源还看不见）
-	NotInTerritory,    // 不在本文明领土内（2026-09-26 统一照文明6）
+	NotInTerritory,    // 不在本文明领土内（照文明6）
 	NoMovementLeft,    // 本回合移动力已经用光（做一次耗尽移动力）
-	Busy,              // 这个人正在办别的差事（L2a-5b）
-	TileBeingWorked,   // 这一格已经有人在做（L2a-5b）
+	Busy,              // 这个人正在办别的差事
+	TileBeingWorked,   // 这一格已经有人在做
 
 	Num
 };
 
 XWCORE_API const TCHAR* GetUnitActionName(EUnitAction Action);
-XWCORE_API const TCHAR* GetUnitActionId(EUnitAction Action);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetUnitActionId(EUnitAction Action);   // 英文 Id
 XWCORE_API const TCHAR* GetUnitActionResultName(EUnitActionResult Result);
 
 
-/** 一次动作实际产生了什么 —— ⭐ 面板与测试要能看见，不能只有"成功了" */
+/** 一次动作实际产生了什么 —— 面板与测试要能看见，不能只有"成功了" */
 struct FUnitActionOutcome
 {
 	EUnitActionResult Result = EUnitActionResult::Ok;
 
-	/** ⭐ 收下这笔一次性产出的城 = 这一格所属的城 */
+	/** 收下这笔一次性产出的城 = 这一格所属的城 */
 	FCityHandle ReceivingCity;
 
-	float ProductionGranted = 0.0f;
 	float FoodGranted = 0.0f;
 
 	bool IsOk() const { return Result == EUnitActionResult::Ok; }
@@ -124,10 +116,10 @@ struct FUnitActionOutcome
 
 namespace XWUnitAction
 {
-	/** ⭐ 这个动作挂在树上的解锁 id（`EUnlockType::Other`） */
+	/** 这个动作挂在树上的解锁 id（`EUnlockType::Other`） */
 	XWCORE_API FName GetUnlockId(EUnitAction Action);
 
-	/** ⭐ 这个**文明**研出这个动作没有。⚠️ 不问"这个人会不会" */
+	/** 这个**文明**研出这个动作没有。不问"这个人会不会" */
 	XWCORE_API bool IsUnlocked(EUnitAction Action, FCivilizationHandle Civ,
 		const FXWWorld& World);
 
@@ -140,9 +132,9 @@ namespace XWUnitAction
 		const FXWWorld& World);
 
 	/**
-	 * ⭐⭐ **这个人站在这一格，现在能做哪些事** —— 这一层存在的理由。
+	 * **这个人站在这一格，现在能做哪些事** —— 这一层存在的理由。
 	 *
-	 * ⚠️ 面板列动作、AI 挑动作都走它，⭐ 于是新增一个动作只要改这个文件。
+	 * 面板列动作、AI 挑动作都走它，于是新增一个动作只要改这个文件。
 	 */
 	XWCORE_API void GetAvailable(FPersonHandle Person, const FXWWorld& World,
 		TArray<EUnitAction>& OutActions);

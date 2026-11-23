@@ -2839,21 +2839,6 @@
     }
    ]
   },
-  "Prim_Bld_NobleManor": {
-   "react": "building",
-   "whisper": null,
-   "fx": [],
-   "emitters": [
-    {
-     "kind": "smoke",
-     "pos": [
-      -7.8,
-      58.8,
-      -14.4
-     ]
-    }
-   ]
-  },
   "Prim_Bld_WelcomingAltar": {
    "react": "building",
    "whisper": null,

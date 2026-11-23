@@ -12,45 +12,41 @@ struct FImprovementDef;
 
 /**
  * ============================================================================
- * 派人去建改良设施（M5.2）
+ * 派人去建改良设施
  * ============================================================================
  *
- * 【⭐ 流程】（第一版落地 L2a-5b，地块经营）
+ * 【流程】（地块经营）
  *
- *     有人站在领土内的一块地上下令 → 付这一档的金币、开一桩差事（`TileWork<档>`）→
- *     ⚠️ **他得一直待在那儿** → 差事办成（按他的力量、耐力推进度）→ 改良设施出现
+ *     有人站在领土内的一块地上下令 → 付金币、开一桩差事（`TileWork`）→
+ *     **他得一直待在那儿** → 差事办成（按他的力量、耐力推进度）→ 改良设施出现
  *
  *   人离开那一格（或这一格已经建不了）就放弃，钱不退。砍伐、清沼泽、收获走同一套（`TileWorkQuick`，见 `UnitActions`）。
  *
- * 【⭐ 谁能建：文明级解锁】（2026-09-01 用户修订）
+ * 【谁能建：文明级解锁】
  *   通用技能挂在树上，解锁之后**所有人**都会。
- *   ⚠️ 所以这里查的是「这个文明研出这种改良了没有」（EUnlockType::Improvement），
+ *   所以这里查的是「这个文明研出这种改良了没有」（EUnlockType::Improvement），
  *      不是「这个人会不会」。
- *
- *   ⚠️⚠️ Improvement 是**最后一条接上的解锁**：
- *      在此之前它和 District/Building/BuildTrack 一样，
- *      在整个代码库里除了取名字之外一次都没被查过。
  * ============================================================================
  */
 
-/** 开工失败的原因 —— ⭐ 每一条都要说得出人话 */
+/** 开工失败的原因 —— 每一条都要说得出人话 */
 enum class EImproveResult : uint8
 {
 	Ok = 0,
 	InvalidPerson,
 	NotOnMap,           // 人不在地图上
-	OutsideTerritory,   // ⚠️ 不在自己文明的领土内
+	OutsideTerritory,   // 不在自己文明的领土内
 	UnknownImprovement, // 没有这种改良设施
-	NotUnlocked,        // ⚠️ 这个**文明**还没研出它
+	NotUnlocked,        // 这个**文明**还没研出它
 	WrongTerrain,       // 地形不对
 	AlreadyImproved,    // 这块地已经有改良了
-	OccupiedByDistrict, // ⚠️ 这块地上有区域
-	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
+	OccupiedByDistrict, // 这块地上有区域
+	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格）
 
 	NotEnoughGold,      // 国库金币不够（一个价，`District.ImprovementGold`）
-	BadPlacement,       // 位置条件不合（`Placement` 列，5j）
-	Busy,               // 这个人正在办别的差事（L2a-5b）
-	TileBeingWorked,    // 这一格已经有人在修（L2a-5b）
+	BadPlacement,       // 位置条件不合（`Placement` 列）
+	Busy,               // 这个人正在办别的差事
+	TileBeingWorked,    // 这一格已经有人在修
 
 	Num
 };
@@ -63,23 +59,23 @@ struct FProductionItem;
 
 namespace XWImprove
 {
-	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复；怪物、焚炉都调它，2026-10-26 拆环，从怪物挪来）。没有改良或已破坏返回 false */
+	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复；怪物、焚炉都调它）。没有改良或已破坏返回 false */
 	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
 
-	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它；AI 第 d2 步抽出来） */
+	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它） */
 	XWCORE_API EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex, FName ImprovementId);
 
 	/** 这一格合不合这种改良的位置条件（`Placement` 列；不看地形、领土、解锁） */
 	XWCORE_API bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex);
 
 
-	/** 派人修这种改良开工时付多少金币（新修、修复被毁的都是一个价 `District.ImprovementGold`，2.0 落地 B5） */
+	/** 派人修这种改良开工时付多少金币（新修、修复被毁的都是一个价 `District.ImprovementGold`） */
 	XWCORE_API float GetGoldCost(const FXWWorld& World, FName ImprovementId);
 
 	/** 这一格有没有人正在修（地块经营的差事还没结束） */
 	XWCORE_API bool IsTileBeingWorked(const FXWWorld& World, int32 TileIndex);
 
-	/** 地块经营的差事种类：修改良（新修或修复）`TileWork`，砍伐、清沼泽、收获 `TileWorkQuick`（2.0 落地 B5：三档并一种） */
+	/** 地块经营的差事种类：修改良（新修或修复）`TileWork`，砍伐、清沼泽、收获 `TileWorkQuick` */
 	XWCORE_API FName GetTileWorkKind();
 	XWCORE_API FName GetQuickWorkKind();
 	XWCORE_API bool IsTileWorkKind(FName Kind);
@@ -90,15 +86,15 @@ namespace XWImprove
 	/** 每回合（差事推进之前）：修的人离开那一格、或这一格已经建不了的，放弃（钱不退） */
 	XWCORE_API void TickTileWorks(FXWWorld& World);
 
-	/** 能不能在这个人脚下开工 —— ⭐ 失败时说得出**具体**哪一条不满足；最后查国库金币够不够（`CanBuildAt` 不查钱，AI 找目标格用它） */
+	/** 能不能在这个人脚下开工 —— 失败时说得出**具体**哪一条不满足；最后查国库金币够不够（`CanBuildAt` 不查钱，AI 找目标格用它） */
 	XWCORE_API EImproveResult CanStart(FPersonHandle Person, FName ImprovementId,
 		const FXWWorld& World);
 
-	/** 开工：国库扣 `GetGoldCost`、开一桩 `TileWork<档>` 差事，这个人这回合的移动力用完；差事办成时建好（L2a-5b） */
+	/** 开工：国库扣 `GetGoldCost`、开一桩 `TileWork` 差事，这个人这回合的移动力用完；差事办成时建好 */
 	XWCORE_API EImproveResult Start(FPersonHandle Person, FName ImprovementId,
 		FXWWorld& World);
 
-	/** 这座城修复一块被毁的改良要多少金币：`District.ImprovementGold`（灾害估赈济也读；2.0 落地 B5：修复改成派人修，不再走排产） */
+	/** 这座城修复一块被毁的改良要多少金币：`District.ImprovementGold`（灾害估赈济也读） */
 	XWCORE_API float GetRepairCost(const FXWWorld& World, FCityHandle City);
 
 }

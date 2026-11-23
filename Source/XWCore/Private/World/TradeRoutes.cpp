@@ -46,7 +46,7 @@ static FRoutePairBlock GRoutePairBlock = nullptr;
 
 void SetRoutePairHooks(FRoutePairGold Gold, FRoutePairBlock Block) { GRoutePairGold = Gold; GRoutePairBlock = Block; }
 
-/** 禁运（L7a）：两国之间开不了、在跑的断 */
+/** 禁运：两国之间开不了、在跑的断 */
 static bool IsPairBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
 {
 	const FCity* CA = World.GetCities().Find(A);
@@ -54,8 +54,7 @@ static bool IsPairBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
 	return GRoutePairBlock && CA && CB && GRoutePairBlock(World, CA->Civilization, CB->Civilization);
 }
 
-/** 这座城此刻发出去了几条路线 */
-/** 最后入籍的成年人（重做落地 2c：未成年不出城）；没有返回空 */
+/** 最后入籍的成年人（未成年不出城）；没有返回空 */
 static FPersonHandle LastAdultCitizen(const FXWWorld& World, const FCity& City)
 {
 	for (int32 I = City.Citizens.Num() - 1; I >= 0; --I)
@@ -66,6 +65,7 @@ static FPersonHandle LastAdultCitizen(const FXWWorld& World, const FCity& City)
 	return FPersonHandle();
 }
 
+/** 这座城此刻发出去了几条路线 */
 static int32 CountRoutesFrom(FCityHandle City, const FXWWorld& World)
 {
 	int32 Count = 0;
@@ -74,6 +74,39 @@ static int32 CountRoutesFrom(FCityHandle City, const FXWWorld& World)
 		if (Route.HomeCity == City) { ++Count; }
 	}
 	return Count;
+}
+
+/** 派出去的商人走不走得到目标城：口径同 `Establish` 真开时那一次寻路 */
+static ETradeResult CheckMerchantPath(FCityHandle From, const FCity* FromCity, const FCity* ToCity, const FXWWorld& World)
+{
+	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人
+	int32 Start = INDEX_NONE;
+	switch (XWMovement::CanLeaveCity(World, Merchant, INDEX_NONE, &Start))
+	{
+	case ECityPassResult::Ok:         break;
+	case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;   // 同 Establish
+	default:                          return ETradeResult::NoCitizenToSend;
+	}
+
+	const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
+
+	FPathRequest Request;
+	Request.StartTile = Start;
+	Request.GoalTile = ToCity->CenterTile;
+	Request.CostParams = XWMovement::GetMovementParamsFor(World, Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海
+	if (World.GetDistricts().CityHasBuildingTag(From, TEXT("WaterWork"))) { Request.CostParams.bCoastalWading = true; }   // 从有船坞的城出发的商路走水路
+	// 途中不能穿过别的城（终点是目标城，不算路过）
+	const int32 Goal = ToCity->CenterTile;
+	// 商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
+	const FCivilizationHandle TraderCiv = FromCity->Civilization;
+	Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && XWCityDefense::IsCityCenter(World, Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
+	Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
+
+	if (!Pathfinder.FindPath(Request).bSuccess)
+	{
+		return ETradeResult::Unreachable;
+	}
+	return ETradeResult::Ok;
 }
 
 ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& World)
@@ -95,7 +128,7 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 		return ETradeResult::Embargoed;
 	}
 
-	// ⚠️ 与采集同一套：能不能经商是**文明级的解锁**，不是"这个人会不会"
+	// 与采集同一套：能不能经商是**文明级的解锁**，不是"这个人会不会"
 	{
 		const FCivilization* Civ =
 			World.GetEntities().FindCivilization(FromCity->Civilization);
@@ -115,69 +148,31 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	}
 
 	if (CountRoutesFrom(From, World) >= World.TradeParams.MaxRoutesPerCity
-		+ FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("TradeRouteCapacity"), 0.0f)))   // 行会会馆 +1（3d-6）
+		+ FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("TradeRouteCapacity"), 0.0f)))   // 行会会馆 +1
 	{
 		return ETradeResult::TooManyRoutes;
 	}
 
-	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派（2c）
+	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派
 	{
 		return ETradeResult::NoCitizenToSend;
 	}
 
-	// 目标国对本国戒备：商人进不去它的领土，开了也走不到（2026-10-05）
+	// 目标国对本国戒备：商人进不去它的领土，开了也走不到
 	if (ToCity->Civilization.IsSet() && FromCity->Civilization.IsSet() && ToCity->Civilization != FromCity->Civilization
 		&& XWRelations::GetState(World, FromCity->Civilization, ToCity->Civilization) == EDiplomaticState::Guarded)
 	{
 		return ETradeResult::Guarded;
 	}
 
-	// ⚠️⚠️ **走得到吗** —— 这一条必须在 CanEstablish 里，不能只在 Establish 里。
-	//
-	//   踩过一次：`CanEstablish` 对每一对城都说「可以开」，
-	//   而 `Establish` 每次都因为走不到而失败 —— 长跑里商路恒为 0，
-	//   诊断却一片"可以开"。
-	//
-	//   ⭐ **一个 Can 函数说是、Do 函数说不是，本身就是个 bug** ——
-	//      它会把所有依赖 Can 的判断（AI、面板、测试）一起带偏。
-	//
-	// ⚠️ 这里直接用寻路器而不是 World.PlanPath —— 后者要一个站在地图上的"人"，
-	//    而此刻商人还没被派出来。
-	// 2026-10-04（AI c3 后）：口径对齐 `Establish` 真开时那一次寻路——派的是市民名单最后一个，
+	// ⚠️ **走得到吗** —— 这一条必须在 CanEstablish 里，不能只在 Establish 里：
+	//   Can 说能开、Establish 却每次因为走不到而失败，长跑里商路恒为 0、诊断却一片「可以开」；
+	//   一个 Can 函数说是、Do 函数说不是，会把所有依赖 Can 的判断（AI、面板、测试）一起带偏。
+	// 口径对齐 `Establish` 真开时那一次寻路：派的是市民名单最后一个成年人，
 	//   他先出城站到城周围一格，再按**他本人**的移动参数走（高低差、坡、近海涉水都按人算）；
 	//   商路先登记再寻路，所以商人不受边界、控制区约束；途中不能穿过别的城。
-	//   原先从城中心按世界通用参数寻路，候选说能开、真开失败，规则兜底每回合重试。
-	{
-		const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
-		int32 Start = INDEX_NONE;
-		switch (XWMovement::CanLeaveCity(World, Merchant, INDEX_NONE, &Start))
-		{
-		case ECityPassResult::Ok:         break;
-		case ECityPassResult::CenterFull: return ETradeResult::InvalidCity;   // 同 Establish
-		default:                          return ETradeResult::NoCitizenToSend;
-		}
-
-		const FHexPathfinder Pathfinder(World.GetGrid(), World.GetMap());
-
-		FPathRequest Request;
-		Request.StartTile = Start;
-		Request.GoalTile = ToCity->CenterTile;
-		Request.CostParams = XWMovement::GetMovementParamsFor(World, Merchant);   // 含近海涉水：商人也是人，能涉水的人当商人就能走近海（用户 2026-10-04 定）
-		if (World.GetDistricts().CityHasBuildingTag(From, TEXT("WaterWork"))) { Request.CostParams.bCoastalWading = true; }   // 从有船坞的城出发的商路走水路（3d-6）
-		// ER-6-11d d3-0：途中不能穿过别的城（终点是目标城，不算路过）
-		const int32 Goal = ToCity->CenterTile;
-		// 商人不能进的格（戒备国的领土）也挡路，和真开时 `PlanPath` → `MayEnterTerritory` 同口径
-		const FCivilizationHandle TraderCiv = FromCity->Civilization;
-		Request.IsBlocked.BindLambda([&World, Goal, TraderCiv](int32 Tile) { return (Tile != Goal && XWCityDefense::IsCityCenter(World, Tile)) || !XWDiplomacy::MayTraderEnter(World, TraderCiv, Tile); });
-		Request.IsInEnemyZoC.BindLambda([](int32) { return false; });   // 商人不受控制区约束（同 PlanPath 的非战斗人员分支）
-
-		if (!Pathfinder.FindPath(Request).bSuccess)
-		{
-			return ETradeResult::Unreachable;
-		}
-	}
-
-	return ETradeResult::Ok;
+	// 这里直接用寻路器而不是 World.PlanPath —— 后者要一个站在地图上的"人"，而此刻商人还没被派出来。
+	return CheckMerchantPath(From, FromCity, ToCity, World);
 }
 
 ETradeResult Establish(FCityHandle From, FCityHandle To,
@@ -192,23 +187,17 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 	const FCity* FromCity = World.GetCities().Find(From);
 	const FCity* ToCity = World.GetCities().Find(To);
 
-	// --- ⭐⭐⭐ M8.3-4：收编 ③ 贸易 —— ⚠️ 不再直接抓人，改成**申领** ---
-	//
-	//   ⚠️⚠️ 以前是 `FromCity->Citizens.Last()` 直接拿走 —— ⭐ 贸易排在回合的**最后**，
-	//      于是它捡的是驻防和改良都挑剩下的，⭐⭐ 而"抽走一个正在干活的市民"零成本。
-	//
-	//   ⭐ 商人这一条尤其该有代价：⚠️ 他从此在城外，**随时可能死**
-	//      （L3-1 的"人质"），⭐⭐ 而他一死整条商路当场断。
-	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派（2c）
+	// 商人从此在城外，**随时可能死**，他一死整条商路当场断
+	if (!LastAdultCitizen(World, *FromCity).IsSet())   // 没有成年人可派
 	{
 		return ETradeResult::NoCitizenToSend;
 	}
 
-	// ⚠️⚠️ 派谁去当商人**没有任何取舍** —— 直接拿市民名单最后一个。
-	//    ⭐ 于是「抽走一个正在干活的市民」是**零成本**的（要不要开这条商路由规则兜底的城主决定）。
+	// 派谁去当商人没有取舍 —— 直接拿市民名单最后一个成年人；
+	//    抽走一个正在干活的市民不计代价（要不要开这条商路由规则兜底的城主决定）。
 
-	// ⭐ 2026-09-26：出城走 `LeaveCity`（连专家岗一起撤；原先只摘市民名单，专家名单里会留着他）
-	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人（2c）
+	// 出城走 `LeaveCity`
+	const FPersonHandle Merchant = LastAdultCitizen(World, *FromCity);   // 未成年不当商人
 	switch (XWMovement::LeaveCity(World, Merchant))
 	{
 	case ECityPassResult::Ok:         break;
@@ -222,32 +211,31 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 	Route.TargetCity = To;
 	Route.State = ETradeLegState::Outbound;
 
-	// 先登记再寻路（外交 w5）：边界规则认「是不是某条商路的商人」来放行，寻路那一刻就得认得出
+	// 先登记再寻路：边界规则认「是不是某条商路的商人」来放行，寻路那一刻就得认得出
 	World.TradeRoutes.Add(Route);
 
-	// ⚠️ 走得到吗 —— 派之前先问一次。
-	//    ⭐ 这个检查是从 M5.2 派工人那里学来的：不问的话，
-	//       商人会一直"在路上"直到超时，白占一个商路名额。
+	// 走得到吗 —— 派之前先问一次：不问的话，
+	//    商人会一直"在路上"直到超时，白占一个商路名额。
 	{
 		const FPathResult Path = XWMovement::PlanPath(World, Merchant, ToCity->CenterTile,
 			/*bRespectMovementBudget*/ false);
 		if (!Path.bSuccess)
 		{
 			World.TradeRoutes.Pop();   // 刚登记的那条撤回
-			// 他还站在市中心格上 —— 走进城，占格一起清（原先直接入籍，占格表里会留着他）
+			// 他还站在市中心格上 —— 走进城，占格一起清（直接入籍的话占格表里会留着他）
 			XWMovement::EnterCity(World, Merchant);
 			return ETradeResult::Unreachable;
 		}
 	}
 	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
+		FWorldEvent E;   // 最近发生的事
 		E.Kind = EWorldEventKind::TradeRouteOpened;
 		E.City = From;
 		E.OtherCity = To;
 		E.Other = Merchant;
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	// 跑商记一桩差事（一人一事，2.0 落地 B5-5）：商路在就一直做，商路无论怎么结束都收尾；他手上原来的差事作罢（人去跑商了）
+	// 跑商记一桩差事（一人一事）：商路在就一直做，商路无论怎么结束都收尾；他手上原来的差事作罢（人去跑商了）
 	{
 		if (const FErrand* Old = XWErrands::FindActiveOf(World, Merchant)) { XWErrands::Abandon(World, Old->Id); }
 		if (const FErrand* Old = XWErrands::FindOngoingOf(World, Merchant)) { XWErrands::Finish(World, Old->Id, true); }
@@ -264,12 +252,11 @@ ETradeResult Establish(FCityHandle From, FCityHandle To,
 }
 
 /**
- * ⭐ 沿路径尽量往前走一回合，并**踩出道路**。
+ * 沿路径尽量往前走一回合，并**踩出道路**。
  *
- * ⚠️ `MovePersonTo` 是"要么走到底、要么不走"的 —— M5.2 踩过一次，
- *    这里沿用同样的写法：从最远的一格往回试。
+ * `MovePersonTo` 是"要么走到底、要么不走"的，所以从最远的一格往回试。
  *
- * ⭐ 道路是**贸易的副产品**（L3-1）：商人走过哪儿，哪儿就有路。
+ * 道路是**贸易的副产品**：商人走过哪儿，哪儿就有路。
  */
 static bool WalkAndPave(FPersonHandle Merchant, int32 GoalTile, FXWWorld& World)
 {
@@ -291,8 +278,8 @@ static bool WalkAndPave(FPersonHandle Merchant, int32 GoalTile, FXWWorld& World)
 			continue;
 		}
 
-		// ⭐ 把这一回合真正走过的那几格铺上路。
-		// ⚠️ 只铺走过的，不铺整条规划路径 —— 没走到的地方不该有路。
+		// 把这一回合真正走过的那几格铺上路。
+		// 只铺走过的，不铺整条规划路径 —— 没走到的地方不该有路。
 		World.GetMapMutable().SetRoad(FromTile, true);
 		for (int32 Step = 1; Step <= Index; ++Step)
 		{
@@ -311,12 +298,104 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	if (!Home || !Target) { return 0.0f; }
 	const float Multiplier = Home->Civilization != Target->Civilization ? World.TradeParams.InternationalMultiplier : 1.0f;
 	// 额外的定额加在**国际倍率之后**（文明6 的原文是"额外 +2"）
-	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRoutePct")).Percent;   // 效果骨架：教义 · 深潜者的金饰的代价（5c）
+	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRoutePct")).Percent;   // 效果骨架：教义 · 深潜者的金饰的代价
 	return FMath::Max(0.0f, 1.0f + Percent / 100.0f) * (World.TradeParams.GoldPerTurn * Multiplier
-		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）、教义 · 顺风（5c）
+		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人、教义 · 顺风
 		+ (Home->Civilization != Target->Civilization
-			? XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("ForeignTradeRouteGold"), 0.0f) : 0.0f)   // 通往别国的商路（神迹 · 泪湖 / 金骸城，第一版落地 L5d 起走效果骨架）
-		+ (GRoutePairGold ? GRoutePairGold(World, HomeHandle, TargetHandle) : 0.0f));   // 互市（L7a）
+			? XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("ForeignTradeRouteGold"), 0.0f) : 0.0f)   // 通往别国的商路（神迹 · 泪湖 / 金骸城）
+		+ (GRoutePairGold ? GRoutePairGold(World, HomeHandle, TargetHandle) : 0.0f));   // 互市
+}
+
+/** 去程：沿路往目标城走一回合，走到就住下；超时放弃 */
+static void AdvanceOutbound(FXWWorld& World, FTradeRoute& Route, const FCity* TargetCity, int32 Index, TArray<int32>& Dead)
+{
+	WalkAndPave(Route.Merchant, TargetCity->CenterTile, World);
+
+	const FPerson* Moved = World.GetEntities().FindPerson(Route.Merchant);
+	if (Moved && Moved->TileIndex == TargetCity->CenterTile)
+	{
+		Route.State = ETradeLegState::Staying;
+		Route.TurnsTraveling = 0;
+	}
+	else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)
+	{
+		// 走不到就放弃，别一直占着商路名额
+		Dead.Add(Index);
+	}
+}
+
+/** 住下的这一回合：产出进起点城、商人分一份，记进这条路线的累计 */
+static void PayStayingRoute(FXWWorld& World, FTradeRoute& Route, const FCity* HomeCity, const FCity* TargetCity)
+{
+	// 产出给起点城（起点城的文明还在才发）
+	const bool bInternational =
+		HomeCity->Civilization != TargetCity->Civilization;
+	const float Multiplier = bInternational
+		? World.TradeParams.InternationalMultiplier : 1.0f;
+
+	if (FCivilization* Civ =
+		World.GetEntities().FindCivilization(HomeCity->Civilization))
+	{
+		// 额外的定额（商队驿站等）在 GetRouteGold 里加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，
+		//    是一笔定额，不跟着倍率放大。
+		const float Gold = GetRouteGold(World, Route.HomeCity, Route.TargetCity);   // 含政令、信条
+		const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
+
+		const float ToMerchant = World.GetEntities().FindPerson(Route.Merchant) ? Gold * FMath::Clamp(World.TradeParams.MerchantShare, 0.0f, 1.0f) : 0.0f;   // 跑商路的人分一份
+		XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Gold, Gold - ToMerchant, TEXT("TradeRoute"));   // 进出发的那座城
+		if (ToMerchant > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(Route.Merchant), EYieldType::Gold, ToMerchant, TEXT("MerchantShare")); }
+		XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Divinity, Faith, TEXT("TradeRoute"));
+
+		Route.TotalYielded.Values[static_cast<int32>(EYieldType::Gold)] += Gold;
+		Route.TotalYielded.Values[static_cast<int32>(EYieldType::Divinity)] += Faith;
+	}
+}
+
+/** 回程：沿路往家走一回合，到家归队；超时放弃 */
+static void AdvanceReturning(FXWWorld& World, FTradeRoute& Route, const FCity* HomeCity, int32 Index, TArray<int32>& Dead)
+{
+	WalkAndPave(Route.Merchant, HomeCity->CenterTile, World);
+
+	const FPerson* Moved = World.GetEntities().FindPerson(Route.Merchant);
+	if (Moved && Moved->TileIndex == HomeCity->CenterTile)
+	{
+		// 到家归队 = 解除劳力占用
+		XWMovement::EnterCity(World, Route.Merchant);
+		Dead.Add(Index);
+	}
+	else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)
+	{
+		Dead.Add(Index);
+	}
+}
+
+/**
+ * ⚠️ 路线**无论怎么结束**都要销占用 —— 到家、超时、商人死了、城没了 …… 出口有五个；
+ *    只在「到家」那一处销的话，其余四条会留下**幽灵占用**：
+ *    一个已经不存在的商路仍然「占着」那个人，谁也抢不走。
+ */
+static void EndRoutes(FXWWorld& World, const TArray<int32>& Dead)
+{
+	for (int32 Index : Dead)
+	{
+		const FTradeRoute Route = World.TradeRoutes[Index];
+		if (const FErrand* Trade = XWErrands::FindOngoingOf(World, Route.Merchant); Trade && Trade->Kind == TEXT("Trade"))
+		{
+			XWErrands::Finish(World, Trade->Id, World.GetEntities().FindPerson(Route.Merchant) != nullptr);   // 跑商收尾：人还在算办完
+		}
+		FWorldEvent E;   // 最近发生的事
+		E.Kind = EWorldEventKind::TradeRouteEnded;
+		E.City = Route.HomeCity;
+		E.OtherCity = Route.TargetCity;
+		E.Other = Route.Merchant;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+
+	// ⚠️ 倒着删 —— 正着删会把后面的下标全打乱
+	for (int32 Index = Dead.Num() - 1; Index >= 0; --Index)
+	{
+		World.TradeRoutes.RemoveAt(Dead[Index]);
+	}
 }
 
 int32 TickTradeRoutes(FXWWorld& World)
@@ -330,9 +409,8 @@ int32 TickTradeRoutes(FXWWorld& World)
 
 		const FPerson* Merchant = World.GetEntities().FindPerson(Route.Merchant);
 
-		// ⚠️⚠️ 商人死了 → **路线当场断掉**。
-		//    ⭐ 这正是 L3-1 说的"他同时是人质" ——
-		//       贸易的风险不是一个抽象的百分比，是"那个人回不来了"。
+		// 商人死了 → **路线当场断掉**：他同时是人质，
+		//    贸易的风险不是一个抽象的百分比，是"那个人回不来了"。
 		if (!Merchant || !Merchant->IsOnMap())
 		{
 			Dead.Add(Index);
@@ -349,7 +427,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 
 		if (IsPairBlocked(World, Route.HomeCity, Route.TargetCity))
 		{
-			Dead.Add(Index);   // 禁运（L7a）：商路断
+			Dead.Add(Index);   // 禁运：商路断
 			continue;
 		}
 
@@ -364,19 +442,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 				break;
 			}
 
-			WalkAndPave(Route.Merchant, TargetCity->CenterTile, World);
-
-			const FPerson* Moved = World.GetEntities().FindPerson(Route.Merchant);
-			if (Moved && Moved->TileIndex == TargetCity->CenterTile)
-			{
-				Route.State = ETradeLegState::Staying;
-				Route.TurnsTraveling = 0;
-			}
-			else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)
-			{
-				// ⚠️ 走不到就放弃 —— 与 M5.2 的派工同一个坑，同一个解法
-				Dead.Add(Index);
-			}
+			AdvanceOutbound(World, Route, TargetCity, Index, Dead);
 			break;
 		}
 
@@ -385,29 +451,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 			++Route.TurnsStayed;
 			++Producing;
 
-			// ⭐ 产出给**起点城所属的文明**（国库是文明级的）
-			const bool bInternational =
-				HomeCity->Civilization != TargetCity->Civilization;
-			const float Multiplier = bInternational
-				? World.TradeParams.InternationalMultiplier : 1.0f;
-
-			if (FCivilization* Civ =
-				World.GetEntities().FindCivilization(HomeCity->Civilization))
-			{
-				// ⭐ 商队驿站（政策卡）：每条路线额外 +2 金币（2026-09-11 接上）。
-				// ⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，
-				//    ⭐ 是一笔定额，不跟着倍率放大。
-				const float Gold = GetRouteGold(World, Route.HomeCity, Route.TargetCity);   // 含政令、信条（ER-6-11f b1）
-				const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
-
-				const float ToMerchant = World.GetEntities().FindPerson(Route.Merchant) ? Gold * FMath::Clamp(World.TradeParams.MerchantShare, 0.0f, 1.0f) : 0.0f;   // 跑商路的人分一份（L9c 交易第二轮）
-				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Gold, Gold - ToMerchant, TEXT("TradeRoute"));   // 进出发的那座城（L4-1）
-				if (ToMerchant > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(Route.Merchant), EYieldType::Gold, ToMerchant, TEXT("MerchantShare")); }
-				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Divinity, Faith, TEXT("TradeRoute"));   // 原来出信仰，2026-11-08 并进神性（D4-9）
-
-				Route.TotalYielded.Values[(int32)EYieldType::Gold] += Gold;
-				Route.TotalYielded.Values[(int32)EYieldType::Divinity] += Faith;
-			}
+			PayStayingRoute(World, Route, HomeCity, TargetCity);
 
 			if (Route.TurnsStayed >= World.TradeParams.StayTurns)
 			{
@@ -420,26 +464,13 @@ int32 TickTradeRoutes(FXWWorld& World)
 		{
 			if (Merchant->TileIndex == HomeCity->CenterTile)
 			{
-				// ⭐ 到家了 —— 人归队，路线结束
-				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
+				// 到家了 —— 人归队（解除劳力占用），路线结束
 				XWMovement::EnterCity(World, Route.Merchant);
 				Dead.Add(Index);
 				break;
 			}
 
-			WalkAndPave(Route.Merchant, HomeCity->CenterTile, World);
-
-			const FPerson* Moved = World.GetEntities().FindPerson(Route.Merchant);
-			if (Moved && Moved->TileIndex == HomeCity->CenterTile)
-			{
-				// ⭐⭐ M8.3-4：到家归队 = ⚠️ 解除劳力占用
-				XWMovement::EnterCity(World, Route.Merchant);
-				Dead.Add(Index);
-			}
-			else if (++Route.TurnsTraveling >= World.TradeParams.MaxTravelTurns)
-			{
-				Dead.Add(Index);
-			}
+			AdvanceReturning(World, Route, HomeCity, Index, Dead);
 			break;
 		}
 
@@ -448,30 +479,7 @@ int32 TickTradeRoutes(FXWWorld& World)
 		}
 	}
 
-	// ⭐⭐ M8.3-4：路线**无论怎么结束**都要销占用 ——
-	//    ⚠️⚠️ 到家、超时、商人死了、城没了 …… ⭐ 出口有五个；
-	//       只在「到家」那一处销的话，⭐⭐ 其余四条会留下**幽灵占用**：
-	//       一个已经不存在的商路仍然「占着」那个人，⚠️ 谁也抢不走。
-	for (int32 Index : Dead)
-	{
-		const FTradeRoute Route = World.TradeRoutes[Index];
-		if (const FErrand* Trade = XWErrands::FindOngoingOf(World, Route.Merchant); Trade && Trade->Kind == TEXT("Trade"))
-		{
-			XWErrands::Finish(World, Trade->Id, World.GetEntities().FindPerson(Route.Merchant) != nullptr);   // 跑商收尾（B5-5）：人还在算办完
-		}
-		FWorldEvent E;   // 最近发生的事（AI b5）
-		E.Kind = EWorldEventKind::TradeRouteEnded;
-		E.City = Route.HomeCity;
-		E.OtherCity = Route.TargetCity;
-		E.Other = Route.Merchant;
-		XWEvents::Note(World, MoveTemp(E));
-	}
-
-	// ⚠️ 倒着删 —— 正着删会把后面的下标全打乱
-	for (int32 Index = Dead.Num() - 1; Index >= 0; --Index)
-	{
-		World.TradeRoutes.RemoveAt(Dead[Index]);
-	}
+	EndRoutes(World, Dead);
 
 	return Producing;
 }
@@ -494,7 +502,7 @@ int32 TickTradePlanning(FXWWorld& World)
 			continue;
 		}
 
-		// ⭐ 挑目标：**国际路线优先**（照文明6，国际更赚）
+		// 挑目标：**国际路线优先**（照文明6，国际更赚）
 		FCityHandle Best;
 		bool bBestInternational = false;
 

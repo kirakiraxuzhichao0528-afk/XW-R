@@ -21,8 +21,8 @@ float GetFoodRequiredForNextPop(int32 CurrentPopulation, const FCityGrowthParams
 {
 	// 文明6 式的「基础 + 增量」曲线：越往后越慢，但起步不至于高不可攀。
 	//
-	// ⚠️ 早先是 `Base × 人口^指数`，人口 3 就要 78 食物 ——
-	//    三人建城起步就是人口 3，于是新城**第一个门槛**就是文明6 的五倍高。
+	// ⚠️ 别用 `Base × 人口^指数`：起步人口一多（比如人口 3），那样人口 3 就要 78 食物，
+	//    新城**第一个门槛**就是文明6 的五倍高。
 	//    乘法曲线在"从 1 开始长"时没问题，在"从 3 开始长"时就崩了。
 	const float Steps = static_cast<float>(FMath::Max(0, CurrentPopulation - 1));
 	return (Params.BaseFoodToGrow
@@ -34,14 +34,14 @@ float GetHousingGrowthMultiplier(int32 Population, float Housing,
 {
 	const float Headroom = Housing - static_cast<float>(Population);
 
-	// ⭐ 文明6 的真实规则是**阶梯**，不是线性衰减：
+	// 文明6 的真实规则是**阶梯**，不是线性衰减：
 	//
 	//      住房 − 人口 >= 2   →  100%
 	//      住房 − 人口 == 1   →   50%
 	//      住房 − 人口 == 0   →   25%   ⚠️ 不是 0
 	//      住房 <  人口       →    0%
 	//
-	// ⚠️ 曾把余量 0 写成完全停滞，那让城市一顶到住房上限就**彻底不长**，
+	// ⚠️ 别把余量 0 写成完全停滞：那会让城市一顶到住房上限就**彻底不长**，
 	//    而文明6 还能以四分之一的速度继续爬。差别不报错，只是节奏偏慢。
 	if (Headroom < 0.0f)
 	{
@@ -56,6 +56,39 @@ float GetHousingGrowthMultiplier(int32 Population, float Housing,
 		return Params.GrowthAtOneHeadroom;
 	}
 	return 1.0f;
+}
+
+namespace
+{
+	/** 食物收支：每个市民吃一份，余粮按住房与外部倍率压过以后进存粮（亏空照记） */
+	void ApplyFoodBalance(FCity& City, int32 Population, const FYields& CityYields, const FEntityRegistry& Entities,
+		const FCityGrowthParams& GrowthParams, float ExternalGrowthMultiplier)
+	{
+		int32 ActivePopulation = 0;
+		for (FPersonHandle Citizen : City.Citizens)
+		{
+			if (Entities.FindPerson(Citizen)) { ++ActivePopulation; }
+		}
+
+		const float FoodProduced = CityYields.Get(EYieldType::Food);
+		const float FoodConsumed = ActivePopulation * GrowthParams.FoodPerCitizen;
+		float FoodSurplus = FoodProduced - FoodConsumed;
+
+		// 住房只压制**增长**，不管饿死。
+		if (FoodSurplus > 0.0f)
+		{
+			FoodSurplus *= GetHousingGrowthMultiplier(Population, City.Housing, GrowthParams);
+
+			// 外部的增长修正 —— **安宁度 × 忠诚度**。
+			//
+			//   ⚠️ 与产出修正**是两件事**：安宁度那边扣的是**非食物**产出，
+			//      食物这一侧由这里管 —— 合成一个数一定会把其中一边算错。
+			//   同样只压制**增长**，不管饿死（饿死看的是存粮见底）。
+			FoodSurplus *= ExternalGrowthMultiplier;
+		}
+
+		City.FoodStockpile += FoodSurplus;
+	}
 }
 
 int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
@@ -74,33 +107,9 @@ int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 
 	const int32 Population = City->GetPopulation();
 
-	// --- 食物收支：每个市民吃一份（罢工 2026-10-10 起不再出现，重做落地 2e 删了残余）---
-	int32 ActivePopulation = 0;
-	for (FPersonHandle Citizen : City->Citizens)
-	{
-		if (Entities.FindPerson(Citizen)) { ++ActivePopulation; }
-	}
+	ApplyFoodBalance(*City, Population, CityYields, Entities, GrowthParams, ExternalGrowthMultiplier);
 
-	const float FoodProduced = CityYields.Get(EYieldType::Food);
-	const float FoodConsumed = ActivePopulation * GrowthParams.FoodPerCitizen;
-	float FoodSurplus = FoodProduced - FoodConsumed;
-
-	// 住房只压制**增长**，不管饿死。
-	if (FoodSurplus > 0.0f)
-	{
-		FoodSurplus *= GetHousingGrowthMultiplier(Population, City->Housing, GrowthParams);
-
-		// ⭐⭐ 外部的增长修正 —— ⚠️ **安宁度 × 忠诚度**。
-		//
-		//   ⚠️ 与产出修正**是两件事**：⭐ 安宁度那边扣的是**非食物**产出，
-		//      ⭐⭐ 食物这一侧由这里管 —— 合成一个数一定会把其中一边算错。
-		//   ⚠️ 同样只压制**增长**，不管饿死（饿死看的是存粮见底）。
-		FoodSurplus *= ExternalGrowthMultiplier;
-	}
-
-	City->FoodStockpile += FoodSurplus;
-
-	// --- 缺粮：饿死一个人（玩家介入 B-d，用户 2026-10-10 定，全部文明）---
+	// --- 缺粮：饿死一个人（全部文明）---
 	//
 	// 文明6 存粮见底就掉一级人口。本作的人是具体的人：这里只记「要饿死一个」，
 	// 挑谁、杀人在 `FXWWorld` 里做（AI 的城当场按 `PickStarveVictim`，犹格的城等玩家选）；
@@ -111,11 +120,10 @@ int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 		City->FoodStockpile = 0.0f;
 	}
 
-	// --- 人口增长（2.0 落地 B5-8：一年多生）---
+	// --- 人口增长：一年多生 ---
 	// 存粮够几个就生几个：每生一个照长人用粮扣一次、按长了以后的人口重算下一个要多少；
-	// 先看城里能生的夫妻（重做落地 2c，每位母亲一年最多一个，BearChild 那头记今年生过的），
-	// 没有就看亚当（2.0 落地 B1-12：这一国活人还没到过 `Adam.StopAtPeople`，亚当生一个成年人进城；按国算 2.0 落地 B10）；都没有粮食留着，等能生的人
-	// 入城队列、随机外来者兜底 B1-12 删了（营地没有了）
+	// 先看城里能生的夫妻（每位母亲一年最多一个，BearChild 那头记今年生过的），
+	// 没有就看亚当（这一国活人还没到过 `Adam.StopAtPeople`，亚当生一个成年人进城；按国算）；都没有粮食留着，等能生的人
 	int32 Born = 0;
 	for (int32 Guard = 0; Guard < 64; ++Guard)   // 64：防长人用粮被效果减到 0 时空转（一座城一年远生不到这么多）
 	{
@@ -134,7 +142,7 @@ int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 			bAdam = AdamBear(Newborn);
 			if (!bAdam) { break; }
 		}
-		City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
+		City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分
 		Newborn.State = EPersonState::InCity;
 		Newborn.TileIndex = INDEX_NONE;
 
@@ -146,12 +154,11 @@ int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 
 		Cities.AddCitizen(CityHandle, Handle, Entities);
 
-		// ⭐⭐ 从犹格的全局池里**划走他的理性容量**（2026-09-19 新模型）。
+		// 从犹格的全局池里**划走他的理性容量**。
 		//
-		//   ⭐ 这就是「文明越繁盛，犹格越疯」的全部机制 ——
+		//   这就是「文明越繁盛，犹格越疯」的全部机制 ——
 		//     不需要额外的惩罚规则，活人越多、犹格残余的理性就越少。
-		//   ⚠️⚠️ 而新模型里还多一层：池子快干了的时候，
-		//     ⭐⭐ 后来出生的人**盒子就真的小** —— ⚠️ 接不住神性。
+		//   池子快干了的时候，后来出生的人**盒子就真的小** —— 接不住神性。
 		if (FPerson* NewbornPerson = Entities.FindPerson(Handle))
 		{
 			XWReason::DrawCapacityFromPool(*NewbornPerson, ReasonPool);
@@ -200,7 +207,7 @@ FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle CityHandle)
 			Score.Care = XWBonds::GetCare(World, Chooser, Citizen);
 			Score.Grudge = XWBonds::GetGrudge(World, Chooser, Citizen);
 		}
-		Score.Rank = (int32)Person->Rank;
+		Score.Rank = static_cast<int32>(Person->Rank);
 		if (!Victim.IsSet() || Before(Score, Best)) { Victim = Citizen; Best = Score; }
 	}
 	return Victim;

@@ -61,7 +61,7 @@ namespace XWMapGenDebug
 		HexRainfall,
 		HexContinents,         // 大陆划分
 		HexBiome,              // 生物群系
-		HexFinal,              // ★ 全部叠加：群系+河流+资源+神迹+起始点
+		HexFinal,              // 全部叠加：群系+河流+资源+神迹+起始点
 
 		Num
 	};

@@ -1079,6 +1079,7 @@ Experiences.Stripped.Name,爵を削られた
 Experiences.Restored.Name,爵を回復した
 Experiences.ReviewGood.Name,考課で上を得た
 Experiences.ReviewBad.Name,考課で下を得た
+Experiences.NyarAnomaly.Name,常ならぬ振る舞い
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前
@@ -2124,7 +2125,7 @@ EdictGates.Gate.Works.Desc,造営と築城。
 EdictGates.Gate.Watch.Name,巡察と密謀
 EdictGates.Gate.Watch.Desc,巡察で人を調べるか、密かに事を運ぶ。
 # C3 第 7 步：神谕奖池六种的名字（揭晓卡第三张小牌）
-OracleRewards.Leaf.Name,理性の葉
+OracleRewards.Leaf.Name,ヨグ＝ソトースが手ずから落とした一枚の葉
 OracleRewards.Gear.Name,装備
 OracleRewards.SkillCopy.Name,術式設計図の写し
 OracleRewards.Reroll.Name,詞条の引き直し

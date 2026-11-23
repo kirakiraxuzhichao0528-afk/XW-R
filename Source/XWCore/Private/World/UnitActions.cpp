@@ -29,7 +29,7 @@ const TCHAR* GetUnitActionName(EUnitAction Action)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetUnitActionName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetUnitActionName */
 const TCHAR* GetUnitActionId(EUnitAction Value)
 {
 	switch (Value)
@@ -78,7 +78,7 @@ FName GetUnlockId(EUnitAction Action)
 	}
 }
 
-/** ⭐ 这个动作要脚下有什么地貌。⚠️ 收获看的是资源，不在这张表里 */
+/** 这个动作要脚下有什么地貌。收获看的是资源，不在这张表里 */
 static EFeatureType GetRequiredFeature(EUnitAction Action)
 {
 	switch (Action)
@@ -113,8 +113,7 @@ static bool GetHarvestTargets(EUnitAction Action, TArray<FName, TInlineAllocator
 /**
  * 这一格归本文明哪座城；不在本文明领土内返回空。
  *
- * ⭐ 2026-09-26 用户定：砍伐、清沼泽、收获统一照文明6 —— 只能在领土内做，产出交给这一格所属的城。
- *    （原来 2026-09-11 定的是「领土外也能砍、交给最近的自家城」，已改掉。）
+ * 砍伐、清沼泽、收获统一照文明6 —— 只能在领土内做，产出交给这一格所属的城。
  */
 static FCityHandle GetOwnOwnerCity(int32 TileIndex, FCivilizationHandle Civ, const FXWWorld& World)
 {
@@ -131,7 +130,7 @@ bool IsUnlocked(EUnitAction Action, FCivilizationHandle Civ, const FXWWorld& Wor
 		return false;
 	}
 
-	// ⭐ 星位图（2026-09-26）起：没有任何节点提到它 = 锁着。新增动作要在星位图上挂节点
+	// 星位图上没有任何节点提到它 = 锁着。新增动作要在星位图上挂节点
 	return XWProgress::IsUnlocked(EUnlockType::Other, GetUnlockId(Action),
 		CivData->Progress, World.GetTrees());
 }
@@ -145,7 +144,7 @@ EUnitActionResult CanDo(FPersonHandle PersonHandle, EUnitAction Action,
 		return EUnitActionResult::InvalidPerson;
 	}
 
-	// ⚠️ 人得真的站在那一格上（城外）—— 这一层做的都是"走过去动手"，不是遥控
+	// 人得真的站在那一格上（城外）—— 这一层做的都是"走过去动手"，不是遥控
 	if (!Person->IsOnMap())
 	{
 		return EUnitActionResult::NotOnMap;
@@ -164,7 +163,7 @@ EUnitActionResult CanDo(FPersonHandle PersonHandle, EUnitAction Action,
 	{
 		return EUnitActionResult::TileBeingWorked;
 	}
-	// 开工耗尽本回合移动力（2026-09-26）
+	// 开工耗尽本回合移动力
 	if (Person->MovementLeft <= 0.0f)
 	{
 		return EUnitActionResult::NoMovementLeft;
@@ -184,7 +183,7 @@ EUnitActionResult CanDoAt(FCivilizationHandle CivHandle, int32 TileIndex, EUnitA
 		return EUnitActionResult::NotUnlocked;
 	}
 
-	// ⭐ 2026-09-26：只能在本文明领土内做
+	// 只能在本文明领土内做
 	if (!GetOwnOwnerCity(TileIndex, CivHandle, World).IsSet())
 	{
 		return EUnitActionResult::NotInTerritory;
@@ -220,9 +219,9 @@ void GetAvailable(FPersonHandle Person, const FXWWorld& World,
 	OutActions.Reset();
 
 	// ⚠️ 按枚举序 —— 确定性，不按哈希。面板与重放都要求同一个顺序。
-	for (int32 Index = 0; Index < (int32)EUnitAction::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EUnitAction::Num); ++Index)
 	{
-		const EUnitAction Action = (EUnitAction)Index;
+		const EUnitAction Action = static_cast<EUnitAction>(Index);
 		if (CanDo(Person, Action, World) == EUnitActionResult::Ok)
 		{
 			OutActions.Add(Action);
@@ -231,22 +230,19 @@ void GetAvailable(FPersonHandle Person, const FXWWorld& World,
 }
 
 /**
- * ⭐⭐ 一次性生产力**投进这座城正在建的那一项**。
+ * 一次性生产力投进这座城正在建的那一项。
  *
- * ⚠️ 队列空的话这笔就没了 —— ⭐ 文明6 也是这样：
- *    砍下来的锤子进的是"当前生产项"，没在建东西就白砍。
- *    ⚠️ 所以返回值要如实报 0，别假装收下了。
+ * 队列空的话这笔就没了（同文明6）：砍下来的锤子进的是当前生产项，没在建东西就白砍。
  */
-static float GrantProduction(FCityHandle CityHandle, float Amount, FXWWorld& World)
+static void GrantProduction(FCityHandle CityHandle, float Amount, FXWWorld& World)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || City->ProductionQueue.Num() == 0 || Amount <= 0.0f)
 	{
-		return 0.0f;
+		return;
 	}
 
 	City->ProductionQueue[0].AccumulatedProduction += Amount;
-	return Amount;
 }
 
 FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
@@ -260,7 +256,7 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 		return Outcome;
 	}
 
-	// 第一版落地 L2a-5b：开一桩差事，这个人待在这一格，办成时才给产出（`UnitActionOnErrandEnded`）
+	// 开一桩差事，这个人待在这一格，办成时才给产出（`UnitActionOnErrandEnded`）
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	Outcome.ReceivingCity = GetOwnOwnerCity(Person->TileIndex, Person->Civilization, World);
 	if (!XWImprove::StartTileWork(World, PersonHandle, XWImprove::GetQuickWorkKind(), FName(GetUnitActionId(Action))))
@@ -285,8 +281,8 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 	const FCityHandle Receiver = GetOwnOwnerCity(TileIndex, CivHandle, World);
 	Outcome.ReceivingCity = Receiver;
 
-	// ⭐⭐ 一次性产出**随本国的星递增**（第一版落地 L2a-3，原按时代表；林地之主 +10）——
-	//    ⚠️ 没有这一条的话「留着以后砍」永远是亏的，
+	// 一次性产出**随本国的星递增**（林地之主 +10）——
+	//    没有这一条的话「留着以后砍」永远是亏的，
 	//       而"什么时候砍"本来是这套动作里唯一的决策。
 	const FUnitActionParams& Params = World.UnitActionParams;
 	const float Total = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCiv(CivHandle), TEXT("ClearYield"), Params.ClearBaseYield));
@@ -295,14 +291,14 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 	{
 	case EUnitAction::ClearWoods:
 		// 文明6：森林只给**生产力**
-		Outcome.ProductionGranted = GrantProduction(Receiver, Total, World);
+		GrantProduction(Receiver, Total, World);
 		break;
 
 	case EUnitAction::ClearRainforest:
 	{
-		// ⭐ 文明6：雨林给的是**食物 + 生产力**，不是只有锤子
+		// 文明6：雨林给的是**食物 + 生产力**，不是只有锤子
 		const float Food = Total * Params.RainforestFoodShare;
-		Outcome.ProductionGranted = GrantProduction(Receiver, Total - Food, World);
+		GrantProduction(Receiver, Total - Food, World);
 		Outcome.FoodGranted = Food;
 		break;
 	}
@@ -314,31 +310,31 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 
 	default:
 	{
-		// 收获（2026-09-26）：按资源自己的产出类型分这笔量 ——
+		// 收获：按资源自己的产出类型分这笔量 ——
 		//   食物进城、生产力进在建项目、其余（金币）进文明国库。量与砍伐同一条（占位，文明6 原值未核实）
 		const FResourceDefinition* Def = XWResources::Find(World.GetMap().GetTile(TileIndex).Resource);
 		float Sum = 0.0f;
-		for (int32 Y = 0; Def && Y < (int32)EYieldType::Num; ++Y)
+		for (int32 Y = 0; Def && Y < static_cast<int32>(EYieldType::Num); ++Y)
 		{
 			Sum += FMath::Max(0.0f, Def->Yields.Values[Y]);
 		}
-		for (int32 Y = 0; Def && Sum > 0.0f && Y < (int32)EYieldType::Num; ++Y)
+		for (int32 Y = 0; Def && Sum > 0.0f && Y < static_cast<int32>(EYieldType::Num); ++Y)
 		{
 			const float Share = Total * FMath::Max(0.0f, Def->Yields.Values[Y]) / Sum;
 			if (Share <= 0.0f) { continue; }
 
-			switch ((EYieldType)Y)
+			switch (static_cast<EYieldType>(Y))
 			{
 			case EYieldType::Food:
 				Outcome.FoodGranted += Share;
 				break;
 			case EYieldType::Production:
-				Outcome.ProductionGranted += GrantProduction(Receiver, Share, World);
+				GrantProduction(Receiver, Share, World);
 				break;
 			default:
 				if (World.GetEntities().FindCivilization(CivHandle))
 				{
-					XWHoldings::Earn(World, FHolder::OfCity(Receiver), (EYieldType)Y, Share, TEXT("Harvest"));   // 进这一格所属的城（L4-1）
+					XWHoldings::Earn(World, FHolder::OfCity(Receiver), static_cast<EYieldType>(Y), Share, TEXT("Harvest"));   // 进这一格所属的城
 				}
 				break;
 			}
@@ -355,8 +351,8 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 		}
 	}
 
-	// ⚠️ 地貌 / 资源最后才拿掉 —— ⭐ 上面任何一步提前返回时世界都还没被改。
-	//    ⚠️⚠️ 走 `SetFeature` / `SetResource` 那条正路，让相邻加成之类的派生数据跟着失效。
+	// 地貌 / 资源最后才拿掉 —— 上面任何一步提前返回时世界都还没被改。
+	//    ⚠️ 走 `SetFeature` / `SetResource` 那条正路，让相邻加成之类的派生数据跟着失效。
 	if (IsClearAction(Action))
 	{
 		World.GetMapMutable().SetFeature(TileIndex, EFeatureType::None);
@@ -373,7 +369,7 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 
 namespace
 {
-	/** 听世界事件：砍伐、清沼泽、收获的差事办成，这一格还做得了就给产出（第一版落地 L2a-5b） */
+	/** 听世界事件：砍伐、清沼泽、收获的差事办成，这一格还做得了就给产出 */
 	void UnitActionOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount < 0.0f || Event.Id != XWImprove::GetQuickWorkKind()) { return; }

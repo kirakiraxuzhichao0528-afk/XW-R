@@ -20,7 +20,7 @@ namespace
 	TArray<FHomeBuildSite>& HomeSites() { static TArray<FHomeBuildSite> T; return T; }
 	bool& HomeSitesLoaded() { static bool b = false; return b; }
 
-	/** 读 `HomeBuildSites.csv`（B2-14 的数据，2.0 落地 B5 接规则） */
+	/** 读 `HomeBuildSites.csv` */
 	void LoadHomeSites(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Path"), TEXT("Kind"), TEXT("Site"), TEXT("Buildings"), TEXT("Improvements"), TEXT("KeepFeature"), TEXT("Workable"), TEXT("Look") };

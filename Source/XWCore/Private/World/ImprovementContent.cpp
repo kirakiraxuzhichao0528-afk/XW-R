@@ -13,7 +13,7 @@
 namespace XWImprovements
 {
 
-// ⚠️⚠️ 数值是**文明6 真数据**（2026-09-01、2026-09-11 两次上网查证），改 `Improvements.csv` 前先看这几条：
+// 数值是**文明6 真数据**（上网查证过），改 `Improvements.csv` 前先看这几条：
 //    · 农场在文明6 里不需要任何科技 —— 所以星位图里不挂任何节点
 //    · 种植园、营地给**金币 +2**
 //    · 硝石归矿山；伐木场只在森林上（取原版 +1 生产力，风云变幻才是 +2）
@@ -26,7 +26,7 @@ namespace
 	TArray<FImprovementDef>& ImprovementStorage() { static TArray<FImprovementDef> T; return T; }
 	bool& ImprovementLoaded() { static bool b = false; return b; }
 
-	/** 读 `Improvements.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
+	/** 读 `Improvements.csv` */
 	void LoadImprovements(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
@@ -57,23 +57,23 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresResource")), D.bRequiresResource, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("DamageTakenPct")), D.DamageTakenPct, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);   // 哨塔挡人（L2a-5b）
-			XWData::ParseBoolCell(T, Row, C(TEXT("NoWorker")), D.bNoWorker, OutErrors);   // 堤坝、水渠不要人（2.0 落地 B5）
+			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);   // 哨塔挡人
+			XWData::ParseBoolCell(T, Row, C(TEXT("NoWorker")), D.bNoWorker, OutErrors);   // 堤坝、水渠不要人
 			{
-				FString MitigationError;   // 减灾（2.0 落地 B5）：效果骨架写法，灾害那边按词读
+				FString MitigationError;   // 减灾：效果骨架写法，灾害那边按词读
 				const FString Text = T.Get(Row, C(TEXT("Mitigation"))).TrimStartAndEnd();
 				if (!Text.IsEmpty() && !XWModifiers::ParseEntries(Text, D.Mitigation, MitigationError)) { OutErrors.Add(T.Where(Row, TEXT("Mitigation")) + TEXT(" ") + MitigationError); }
 			}
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
 
-			// 教义场所（5j）：教义、位置条件、引导
+			// 教义场所：教义、位置条件、引导
 			{
 				FString PlaceError;
 				if (!XWPlacement::Parse(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError)) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }
 			}
 
-			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）
+			// 给自己这一格的加成：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）
 			FString EffectError;
 			const FString EffectText = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
 			if (!EffectText.IsEmpty() && (!XWModifiers::ParseEntries(EffectText, D.Effects, EffectError) || !XWModifiers::CheckTileLocal(D.Effects, EffectError)))
@@ -88,13 +88,13 @@ namespace
 		ImprovementLoaded() = true;
 	}
 
-	// 改良按解锁标签挂星（第一版落地 L2a）
+	// 改良按解锁标签挂星
 	const TArray<FName>* ImprovementUnlockTags(FName Id) { const FImprovementDef* D = XWImprovements::Find(Id); return D ? &D->Tags : nullptr; }
 	void ImprovementListIds(TArray<FName>& Out) { for (const FImprovementDef& D : XWImprovements::GetAll()) { Out.Add(D.Id); } }
 	FXWUnlockTagRegistrar GImprovementUnlockTags(EUnlockType::Improvement, &ImprovementUnlockTags, &ImprovementListIds);
 
 	FXWDataTableRegistrar GImprovementTable(TEXT("Improvements"), [](TArray<FString>& OutErrors) { LoadImprovements(OutErrors); });
-	FXWTextRefreshRegistrar GImprovementText([]() { for (FImprovementDef& D : ImprovementStorage()) { D.DisplayName = XWData::Text(TEXT("Improvements"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GImprovementText([]() { for (FImprovementDef& D : ImprovementStorage()) { D.DisplayName = XWData::Text(TEXT("Improvements"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 
 	/** 跨表：配的资源要在资源表里 */
 	struct FImprovementCheckRegistrar
@@ -160,7 +160,7 @@ FImprovementId FindId(FName Name)
 
 bool IsKind(const FImprovementDef* Def, FName Kind)
 {
-	return Def && Def->Id == Kind;   // 神的特色替换 2026-11-08 删（D3-1）
+	return Def && Def->Id == Kind;
 }
 
 bool IsKind(FImprovementId Id, FName Kind)
@@ -171,7 +171,7 @@ bool IsKind(FImprovementId Id, FName Kind)
 } // namespace XWImprovements
 
 
-// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调改良
+// 登记给星位图的跨表校验：星位图不回头调改良
 namespace
 {
 	bool ImprovementExistsForProgress(FName Id) { return XWImprovements::Find(Id) != nullptr; }
@@ -181,11 +181,11 @@ namespace
 
 namespace
 {
-	/** 加成条件「改良」（骨架-效果，2026-10-19）：这一格有起作用的这种改良（被破坏的不算）；由改良登记，骨架不回头调这里 */
+	/** 加成条件「改良」（骨架-效果）：这一格有起作用的这种改良（被破坏的不算）；由改良登记，骨架不回头调这里 */
 	bool ImprovementCondHas(const FXWWorld& World, const FModifierTarget& Subject, FName Name)
 	{
 		if (Subject.Tile == INDEX_NONE) { return false; }
-		return XWImprovements::IsKind(World.GetMap().GetTile(Subject.Tile).GetWorkingImprovement(), Name);   // 神的特色改良也算它替换的那种（5c：教义「矿坑、采石场」）；被破坏的不算
+		return XWImprovements::IsKind(World.GetMap().GetTile(Subject.Tile).GetWorkingImprovement(), Name);   // 被破坏的不算
 	}
 
 	FXWModifierConditionRegistrar GImprovementCond(TEXT("Improvement"), &ImprovementCondHas, ModifierRangeBit(EModifierScope::Tile), true);

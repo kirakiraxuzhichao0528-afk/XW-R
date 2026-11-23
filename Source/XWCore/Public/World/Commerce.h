@@ -10,7 +10,7 @@ struct FCommandResult;
 
 /**
  * ============================================================================
- * 供需涨落与拍卖会（第一版落地 L9c T2、T5，2026-10-30 用户定；步骤总表 DevDocs/5-Flow/Plans/L9c-交易与拍卖.md）
+ * 供需涨落与拍卖会
  * ============================================================================
  *
  * 【供需涨落】每座城每类货一个系数，基准 1（骑砍 2 的城镇集市）：
@@ -29,7 +29,7 @@ struct FCommandResult;
  *     挂着的不上集市。出价也随时能交、能改（0 = 撤回），开拍时一次算完：
  *         第二高价：出价最高的得，付「第二高的价 + 一档」（一档 = 估价 × `AuctionStep`，至少 1），不超过他自己的出价；
  *         只有一个人出价付起拍价（估价 × `AuctionReserve`）；出价低于起拍价、开拍时钱不够的不算；本国的人不能买本国的
- *         卖方拿 `AuctionSellerShare`（90%），其余 10% 给拍卖会所在城的城主（L9c 交易第二轮；城没了、没城主就消失）
+ *         卖方拿 `AuctionSellerShare`（90%），其余 10% 给拍卖会所在城的城主（城没了、没城主就消失）
  *     一场记一条编年史（`EChronicleKind::Auction`）；每件成交记一条世界事件 `ItemAuctioned`
  * 只换道具的位置与主人、金币与奇珍的持有方，理性不进不出（抄本、装备不凝固理性；安抚物照搬）。
  * ============================================================================
@@ -86,9 +86,9 @@ struct FAuctionLot
 
 	friend FArchive& operator<<(FArchive& Ar, FAuctionLot& L)
 	{
-		uint8 Kind = (uint8)L.Kind, Purse = (uint8)L.Purse;
+		uint8 Kind = static_cast<uint8>(L.Kind), Purse = static_cast<uint8>(L.Purse);
 		Ar << L.Id << Kind << L.Item << L.Thing << L.Units << L.Seller << Purse << L.City << L.Civ << L.Turn;
-		if (Ar.IsLoading()) { L.Kind = (EAuctionLotKind)Kind; L.Purse = (EAuctionPurse)Purse; }
+		if (Ar.IsLoading()) { L.Kind = static_cast<EAuctionLotKind>(Kind); L.Purse = static_cast<EAuctionPurse>(Purse); }
 		return Ar;
 	}
 };
@@ -106,9 +106,9 @@ struct FAuctionBid
 
 	friend FArchive& operator<<(FArchive& Ar, FAuctionBid& B)
 	{
-		uint8 Purse = (uint8)B.Purse;
+		uint8 Purse = static_cast<uint8>(B.Purse);
 		Ar << B.Lot << B.Bidder << Purse << B.City << B.Amount << B.Recipient;
-		if (Ar.IsLoading()) { B.Purse = (EAuctionPurse)Purse; }
+		if (Ar.IsLoading()) { B.Purse = static_cast<EAuctionPurse>(Purse); }
 		return Ar;
 	}
 };
@@ -123,7 +123,7 @@ struct FCommerceFactor
 	friend FArchive& operator<<(FArchive& Ar, FCommerceFactor& F) { Ar << F.City << F.Key << F.Value; return Ar; }
 };
 
-/** 寄卖（L9c 交易第二轮，用户定 A）：人把身上带的挂到本国一座城的集市；东西还在他身上，卖出时才交给买方 */
+/** 寄卖：人把身上带的挂到本国一座城的集市；东西还在他身上，卖出时才交给买方 */
 struct FConsignment
 {
 	FItemHandle Item;
@@ -147,15 +147,15 @@ struct FWorldCommerce
 	/** 拍卖会的名字（第一场开拍时定下的那座城的名字）与第几场 */
 	FString Venue;
 	int32 Held = 0;
-	/** 拍卖会所在的那座城（抽成给它的城主，L9c 交易第二轮；城没了抽成照旧消失） */
+	/** 拍卖会所在的那座城（抽成给它的城主；城没了抽成照旧消失） */
 	FCityHandle VenueCity;
-	/** 寄卖（挂的先后，L9c 交易第二轮；个人身上的奇珍在持有的账里，`XWHoldings::GetOwnLuxury`） */
+	/** 寄卖（挂的先后；个人身上的奇珍在持有的账里，`XWHoldings::GetOwnLuxury`） */
 	TArray<FConsignment> Consignments;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldCommerce& T)
 	{
 		Ar << T.Factors << T.Lots << T.Bids << T.NextLot << T.AuctionTurn << T.Venue << T.Held;
-		Ar << T.VenueCity << T.Consignments;   // 170（L9c 交易第二轮）
+		Ar << T.VenueCity << T.Consignments;   // 170
 		return Ar;
 	}
 };
@@ -164,7 +164,7 @@ namespace XWCommerce
 {
 	XWCORE_API const FCommerceParams& GetParams();
 
-	// --- 供需涨落（T2）---
+	// --- 供需涨落 ---
 
 	/** 这件道具是哪一类货（空 = 不涨落） */
 	XWCORE_API FName GetGoodsKey(const FXWWorld& World, FItemHandle Item);
@@ -176,7 +176,7 @@ namespace XWCommerce
 	XWCORE_API void NoteBought(FXWWorld& World, FCityHandle City, FName Key);
 	XWCORE_API void NoteSold(FXWWorld& World, FCityHandle City, FName Key);
 
-	// --- 拍卖会（T5）---
+	// --- 拍卖会 ---
 
 	/** 他能用哪种钱参加：王与城主才能；Own 谁都行（只要是王或城主），City 要他管着一座城；OutCity = 那座城 */
 	XWCORE_API bool CanJoin(const FXWWorld& World, FPersonHandle Person, EAuctionPurse Purse, FCityHandle* OutCity = nullptr);
@@ -187,7 +187,7 @@ namespace XWCommerce
 	/** 起拍价 */
 	XWCORE_API float GetReserve(const FXWWorld& World, const FAuctionLot& Lot);
 	XWCORE_API const FAuctionLot* FindLot(const FXWWorld& World, int32 LotId);
-	/** 一件拍品当前的最高出价（只给价，不给出价者；没人出价 0；C3 第 20 步） */
+	/** 一件拍品当前的最高出价（只给价，不给出价者；没人出价 0） */
 	XWCORE_API float GetTopBid(const FXWWorld& World, int32 LotId);
 	/** 某国在这件拍品上的出价：这一国的出价人里最高的那一笔（没有 nullptr） */
 	XWCORE_API const FAuctionBid* GetBidOf(const FXWWorld& World, int32 LotId, FCivilizationHandle Civ);
@@ -212,7 +212,7 @@ namespace XWCommerce
 	/** 每回合结算：年头系数回落、个人奇珍的喜悦；清掉失效的寄卖；到了回合开拍，定下一场 */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
-	/** 拍卖会：自己的钱买来送人，拍到了照送礼算（爱好与需求登记，交易不回头调它；L9c 交易第二轮拆环） */
+	/** 拍卖会：自己的钱买来送人，拍到了照送礼算（爱好与需求登记，交易不回头调它） */
 	using FGiftFn = void (*)(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FItemHandle Item);
 	XWCORE_API void SetGiftHook(FGiftFn Fn);
 }

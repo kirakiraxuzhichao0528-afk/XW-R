@@ -72,7 +72,7 @@ bool FCityRegistry::HasFreshWaterAt(int32 TileIndex, const FWorldMap& Map,
 	for (int32 NeighborIndex : Neighbors)
 	{
 		if (!Grid.IsValidIndex(NeighborIndex)) { continue; }
-		// 神迹（ER-4-5c）：带「淡水」的给淡水；湖泊上带「不给淡水」的不给
+		// 神迹：带「淡水」的给淡水；湖泊上带「不给淡水」的不给
 		const FLandmarkDef* Landmark = XWLandmarks::FindAt(Map, NeighborIndex);
 		if (Landmark && Landmark->HasEffect(ELandmarkEffect::FreshWater)) { return true; }
 		if (Map.GetTile(NeighborIndex).Terrain == ETerrainType::Lake
@@ -118,7 +118,7 @@ bool FCityRegistry::IsValidCitySite(int32 TileIndex, const FWorldMap& Map,
 		return false;
 	}
 
-	// ⭐ 神迹格上不能建城 —— 可工作的丰饶 / 庇护神迹也不行（civilopedia：自然奇观不可改动；2026-09-25）
+	// 神迹格上不能建城 —— 可工作的丰饶 / 庇护神迹也不行（civilopedia：自然奇观不可改动）
 	if (Tile.Landmark.IsValid() || Map.HasConstructedWonder(TileIndex))   // 构筑神迹格同样不能建城
 	{
 		return false;
@@ -154,14 +154,14 @@ FCityHandle FCityRegistry::GetCapitalOf(FCivilizationHandle Civilization) const
 	GetCitiesOf(Civilization, Mine);
 	if (Mine.Num() == 0) { return FCityHandle(); }
 
-	// ⚠️ 按槽位序找 —— ⭐ 确定性，不按哈希
+	// ⚠️ 按槽位序找 —— 确定性，不按哈希
 	for (FCityHandle Handle : Mine)
 	{
 		const FCity* City = Find(Handle);
 		if (City && City->bIsCapital) { return Handle; }
 	}
 
-	// ⭐ 首都没了就退回第一座 —— ⚠️ 见头文件：不能返回无效句柄
+	// 首都没了就退回第一座 —— ⚠️ 见头文件：不能返回无效句柄
 	return Mine[0];
 }
 
@@ -208,6 +208,41 @@ int32 FCityRegistry::GatherFoundersAt(int32 TileIndex, FCivilizationHandle Civil
 	return OutFounders.Num();
 }
 
+namespace
+{
+	/** 建城时的住房：城市中心自带的基底，临淡水或临海再加一档，并把城市中心那一份记进 BaseHousing */
+	void SetFoundingHousing(FCity& City, int32 TileIndex, const FWorldMap& Map, const FHexGrid& Grid,
+		const FCityFoundingParams& Params)
+	{
+		City.Housing = Params.BaseHousing;
+
+		// 开国者选址与这里用**同一套**判定（共用 HasFreshWaterAt / IsCoastalAt），
+		// ⚠️ 两处各写一份的话，迟早会出现「选址时算临淡水、建成了却没加住房」。
+		const bool bFreshWater = FCityRegistry::HasFreshWaterAt(TileIndex, Map, Grid);
+		const bool bCoastal = FCityRegistry::IsCoastalAt(TileIndex, Map, Grid);
+
+		// 文明6 里这两条**不叠加**，是一张查找表：
+		//      无淡水不临海 → 2
+		//      临海         → 3
+		//      临淡水       → 5   （临淡水优先，不再加临海的那 1）
+		//
+		// ⚠️ 别写成相加：又临河又临海的城住房会虚高一档。
+		//    这类"把查找表照搬成加法"的错不会报错，只会让某些选址凭空变强。
+		if (bFreshWater)
+		{
+			City.Housing += Params.FreshWaterHousingBonus;
+		}
+		else if (bCoastal)
+		{
+			City.Housing += Params.CoastalHousingBonus;
+		}
+
+		// ⚠️ 城市中心那一份单独记下来 —— Housing 每回合会被
+		//    「基底 + 建筑」重算，不留一份基底就找不回来了。
+		City.BaseHousing = City.Housing;
+	}
+}
+
 FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civilization,
 	FEntityRegistry& Entities, FMapOccupancy& Occupancy,
 	const FWorldMap& Map, const FHexGrid& Grid,
@@ -236,50 +271,23 @@ FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civili
 	City.FoundingCivilization = Civilization;
 	City.CenterTile = TileIndex;
 
-	// 住房：城市中心自带，临淡水与临海各有加成。
-	// 「临淡水才好长」这条规则正好用上 M0 的河流数据 ——
-	// 也是早期建城选址的头号考量。
-	// ⭐ 这个文明的第一座城是首都 —— 首都自带宫殿（文明6 的金币主来源）
+	// 住房：城市中心自带，临淡水与临海各有加成（见下面 SetFoundingHousing）。
+	// 「临淡水才好长」是早期建城选址的头号考量。
+	// 这个文明的第一座城是首都 —— 首都自带宫殿（文明6 的金币主来源）
 	{
 		TArray<FCityHandle> Existing;
 		GetCitiesOf(Civilization, Existing);
 		City.bIsCapital = (Existing.Num() == 0);
 	}
 
-	// ⭐⭐ M8.6-5：盖上「这个文明**有过城**」的戳 ——
-	//    ⚠️ 「丢光城就解散」的判据靠它区分**战败**与**还没建**。
+	// 盖上「这个文明**有过城**」的戳 ——
+	// ⚠️ 「丢光城就解散」的判据靠它区分**战败**与**还没建**。
 	if (FCivilization* Owner = Entities.FindCivilization(Civilization))
 	{
 		Owner->bEverHadCity = true;
 	}
 
-	City.Housing = Params.BaseHousing;
-	{
-		// ⭐ XY-7：抽成共用函数 —— 开国者选址要用**同一套**判定，
-		//    ⚠️ 两处各写一份的话，迟早会出现「选址时算临淡水、建成了却没加住房」。
-		const bool bFreshWater = HasFreshWaterAt(TileIndex, Map, Grid);
-		const bool bCoastal = IsCoastalAt(TileIndex, Map, Grid);
-
-		// ⭐ 文明6 里这两条**不叠加**，是一张查找表：
-		//      无淡水不临海 → 2
-		//      临海         → 3
-		//      临淡水       → 5   （临淡水优先，不再加临海的那 1）
-		//
-		// ⚠️ 曾写成相加，于是又临河又临海的城住房虚高一档。
-		//    这类"把查找表照搬成加法"的错不会报错，只会让某些选址凭空变强。
-		if (bFreshWater)
-		{
-			City.Housing += Params.FreshWaterHousingBonus;
-		}
-		else if (bCoastal)
-		{
-			City.Housing += Params.CoastalHousingBonus;
-		}
-
-		// ⚠️ 城市中心那一份单独记下来 —— Housing 每回合会被
-		//    「基底 + 建筑」重算，不留一份基底就找不回来了。
-		City.BaseHousing = City.Housing;
-	}
+	SetFoundingHousing(City, TileIndex, Map, Grid, Params);
 
 	const FCityHandle Handle = Cities.Add(MoveTemp(City));
 
@@ -299,7 +307,7 @@ FCityHandle FCityRegistry::FoundCity(int32 TileIndex, FCivilizationHandle Civili
 	}
 
 	// --- 建城者转为市民 ---
-	// ⚠️ 没有人消失。他们只是从【在地图上】变成【在城里】。
+	// 没有人消失。他们只是从【在地图上】变成【在城里】。
 	for (FPersonHandle Founder : Founders)
 	{
 		FPerson* Person = Entities.FindPerson(Founder);
@@ -398,7 +406,7 @@ void FCityRegistry::GetWorkableTiles(FCityHandle CityHandle, const FHexGrid& Gri
 		return;
 	}
 
-	// 3 环螺旋 = 37 格（含中心）。M0.1 早就验过这个数。
+	// 3 环螺旋 = 37 格（含中心）
 	Grid.GetSpiral(City->CenterTile, Params.WorkRadius, OutTiles);
 }
 
@@ -445,7 +453,7 @@ bool FCityRegistry::RemoveCitizen(FCityHandle CityHandle, FPersonHandle Person)
 	City->WorkAssignments.Remove(Person);
 	PersonToCity.Remove(Person);
 
-	// ⭐ 城主离开市民名单**不空缺**（2026-09-26 用户定）：出城、搬去别的城，加成照旧，死了才空缺。
+	// 城主离开市民名单**不空缺**：出城、搬去别的城，加成照旧，死了才空缺。
 	//    死亡不在这里判 —— 城主句柄指向的人找不到了就是空缺：读城主的地方一律 `FindPerson`，
 	//    补人在 `XWGovernor::TickSuccession`。绕过世界层直接 `RemovePerson` 的路径（献祭等）也就一并兜住了。
 

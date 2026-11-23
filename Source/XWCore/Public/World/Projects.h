@@ -9,7 +9,7 @@ class FXWWorld;
 struct FCraftOrder;
 
 /**
- * 区域项目的规则（2026-09-26，ER-6-6）。说明见 `World/ProjectTypes.h`。
+ * 区域项目的规则。说明见 `World/ProjectTypes.h`。
  */
 namespace XWProject
 {
@@ -32,13 +32,13 @@ namespace XWProject
 	/** 每回合：持续型换一次、有结果型走一回合；区域或前置建筑没了的项目自动撤下 */
 	XWCORE_API void TickProjects(FXWWorld& World);
 
-	/** 有结果型在这座城要挂几回合：表里的回合（凝固理性再加本国的 `CondenseTurns`，L9c 增强挂星），这座城每位 PostCraft 熟手在岗少 `Posts.ProjectTurnsPerAdept`，最少 `Posts.ProjectMinTurns`（L2a-5c） */
+	/** 有结果型在这座城要挂几回合：表里的回合（招叶再加这座城的 `CondenseTurns`），这座城每位 PostCraft 熟手在岗少 `Posts.ProjectTurnsPerAdept`，最少 `Posts.ProjectMinTurns` */
 	XWCORE_API int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def);
 
-	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
+	/** 这个文明挂这个项目实际要付多少 */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 
 
-	/** 抄录图纸（L9c T1）：这座城能不能抄这一张（本国解开了、不是全局唯一那几级）；挂上与结算都查 */
+	/** 抄录图纸：这座城能不能抄这一张（本国解开了、不是全局唯一那几级）；挂上与结算都查 */
 	XWCORE_API EProjectResult CheckCopy(const FXWWorld& World, FCityHandle City, FName Skill);
 }

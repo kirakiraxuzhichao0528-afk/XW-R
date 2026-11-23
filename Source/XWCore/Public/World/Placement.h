@@ -7,7 +7,7 @@
 class FXWWorld;
 
 /**
- * 位置条件（教义改良 5j、构筑神迹 6b 共用；系统卡 LAND.Improvements「位置条件」）。
+ * 位置条件（教义改良、构筑神迹共用；系统卡 LAND.Improvements「位置条件」）。
  *
  * 写法：`A ; B | C` = A 而且（B 或者 C）。条件：
  *
@@ -15,7 +15,7 @@ class FXWWorld;
  * | --- | --- |
  * | `MinCenter:N` / `MaxCenter:N` | 离所在城的市中心至少 / 至多 N 格 |
  * | `NearCenter` | 挨着所在城的市中心 |
- * | `NearBuilding:<楼线>+<楼线>` | 挨着这几条楼线之一（2.0 落地 B5：原 NearDistrict） |
+ * | `NearBuilding:<楼线>+<楼线>` | 挨着这几条楼线之一 |
  * | `WithinFeature:<地貌>` | `District.WithinFeatureRadius` 格内有这种地貌（火山瞭望塔） |
  * | `NearResource:<资源>+<资源>` | 挨着这几种资源之一 |
  * | `NearImprovement:<改良>+<改良>` | 挨着这几种改良之一（被破坏的不算） |

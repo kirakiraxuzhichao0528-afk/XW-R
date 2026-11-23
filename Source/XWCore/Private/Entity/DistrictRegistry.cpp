@@ -259,10 +259,9 @@ static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle Cit
 	{
 		const FDistrict* District = Registry.Find(Handle);
 		if (!District) { continue; }
-		if (const FBuildingDef* Def = XWBuilding::Find(District->Building))
-		{
-			Fn(*District, *Def);
-		}
+		const FBuildingDef* Def = XWBuilding::Find(District->Building);
+		if (!ensureMsgf(Def, TEXT("[XW.Data] unknown building %s in district"), *District->Building.ToString())) { continue; }
+		Fn(*District, *Def);
 	}
 }
 

@@ -24,7 +24,7 @@ enum class EAssignSpecialistResult : uint8
 
 /**
  * ============================================================================
- * FDistrictRegistry —— 楼格的所有权（2.0 落地 B5：一格一栋、原地升级）
+ * FDistrictRegistry —— 楼格的所有权（一格一栋、原地升级）
  * ============================================================================
  *
  * 它守两条双向关系：地块 ↔ 楼格（一格最多一栋）、城市 ↔ 楼格（一栋属于且只属于一座城）。
@@ -81,13 +81,13 @@ public:
 	/** 拆掉一格楼（连同在里面工作的人） */
 	bool RemoveDistrict(FDistrictHandle Handle);
 
-	/** 万门归一（2.0 落地 B9-6b）：Moves 里的格两两对调；城在 Moved 里的楼照映射换格，城没跟着走的、或城走了楼留在原地的拆掉；格索引重建 */
+	/** 万门归一：Moves 里的格两两对调；城在 Moved 里的楼照映射换格，城没跟着走的、或城走了楼留在原地的拆掉；格索引重建 */
 	void SwapTiles(const TMap<int32, int32>& Moves, const TSet<FCityHandle>& Moved);
 
 	/** 原地升到下一级；到顶了返回 false。工作位变少时撤下超编的人 */
 	bool Upgrade(FDistrictHandle Handle);
 
-	/** 降一级（灾害毁楼，2.0 落地 B8b：一级的拆掉）；超出工作位的人出来。返回降了没有 */
+	/** 降一级（灾害毁楼；一级的拆掉）；超出工作位的人出来。返回降了没有 */
 	bool Downgrade(FDistrictHandle Handle);
 
 	/** 城里有没有带这个标签的楼（每格按现在这一级） */
@@ -110,7 +110,7 @@ public:
 	FDistrictHandle GetSpecialistDistrict(FPersonHandle Person) const;
 
 	/**
-	 * 效果给的额外工作位（冗余审计第 139 问甲：国策、星按楼线加岗，效果 `PostSlots.<线>`）。
+	 * 效果给的额外工作位（国策、星按楼线加岗，效果 `PostSlots.<线>`）。
 	 * 世界每年派工前与读档后按效果骨架整张换掉（`XWBuildingPosts::RefreshPostSlots`）；换完撤下超编的人。不进存档
 	 */
 	void SetExtraSlots(TMap<FDistrictHandle, int32>&& Extra);

@@ -131,6 +131,72 @@ namespace
 	// -----------------------------------------------------------------
 	// 六边形网格光栅化
 	// -----------------------------------------------------------------
+	/** 沿边画河：每格按河流位掩码，在对应的六边形边上画一条两像素粗的线 */
+	void DrawHexRiverEdges(int32 HexWidth, int32 HexHeight, const TArray<uint8>& RiverEdges,
+		float HalfW, float HalfH, float QuarterH,
+		TFunctionRef<void(int32, int32, float&, float&)> GetCenter,
+		TArray<FDebugColor>& OutPixels, int32 OutWidth, int32 OutHeight)
+	{
+		// 六个角（相对格心），自上顺时针：0上 1右上 2右下 3下 4左下 5左上
+		const FVector2f CornerOffsets[6] =
+		{
+			FVector2f(0.0f, -HalfH),    FVector2f(HalfW, -QuarterH),
+			FVector2f(HalfW, QuarterH), FVector2f(0.0f, HalfH),
+			FVector2f(-HalfW, QuarterH),FVector2f(-HalfW, -QuarterH),
+		};
+		// 每个方向的边由哪两个角围成（顺序与 EHexDirection 一致）
+		const int32 EdgeCornerPairs[HexDirectionCount][2] =
+		{
+			{ 1, 2 }, { 0, 1 }, { 5, 0 }, { 4, 5 }, { 3, 4 }, { 2, 3 },
+		};
+
+		const FDebugColor RiverColor(70, 170, 235);
+
+		auto DrawThickLine = [&](float X0, float Y0, float X1, float Y1)
+		{
+			const float Length = FMath::Sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0));
+			const int32 Steps = FMath::Max(2, FMath::CeilToInt(Length * 2.0f));
+			for (int32 Step = 0; Step <= Steps; ++Step)
+			{
+				const float T = static_cast<float>(Step) / Steps;
+				const int32 Px = FMath::RoundToInt(FMath::Lerp(X0, X1, T));
+				const int32 Py = FMath::RoundToInt(FMath::Lerp(Y0, Y1, T));
+				for (int32 Oy = 0; Oy <= 1; ++Oy)
+				{
+					for (int32 Ox = 0; Ox <= 1; ++Ox)
+					{
+						const int32 Nx = Px + Ox;
+						const int32 Ny = Py + Oy;
+						if (Nx >= 0 && Nx < OutWidth && Ny >= 0 && Ny < OutHeight)
+						{
+							OutPixels[Ny * OutWidth + Nx] = RiverColor;
+						}
+					}
+				}
+			}
+		};
+
+		for (int32 Row = 0; Row < HexHeight; ++Row)
+		{
+			for (int32 Col = 0; Col < HexWidth; ++Col)
+			{
+				const uint8 Edges = RiverEdges[Row * HexWidth + Col];
+				if (Edges == 0) { continue; }
+
+				float CenterX, CenterY;
+				GetCenter(Col, Row, CenterX, CenterY);
+
+				for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
+				{
+					if ((Edges & (1u << DirIndex)) == 0) { continue; }
+					const FVector2f& A = CornerOffsets[EdgeCornerPairs[DirIndex][0]];
+					const FVector2f& B = CornerOffsets[EdgeCornerPairs[DirIndex][1]];
+					DrawThickLine(CenterX + A.X, CenterY + A.Y, CenterX + B.X, CenterY + B.Y);
+				}
+			}
+		}
+	}
+
 	/**
 	 * 把每格一色的数组画成真正的尖顶六边形，可选叠加沿边的河流。
 	 *
@@ -200,64 +266,8 @@ namespace
 			return;
 		}
 
-		// 六个角（相对格心），自上顺时针：0上 1右上 2右下 3下 4左下 5左上
-		const FVector2f CornerOffsets[6] =
-		{
-			FVector2f(0.0f, -HalfH),    FVector2f(HalfW, -QuarterH),
-			FVector2f(HalfW, QuarterH), FVector2f(0.0f, HalfH),
-			FVector2f(-HalfW, QuarterH),FVector2f(-HalfW, -QuarterH),
-		};
-		// 每个方向的边由哪两个角围成（顺序与 EHexDirection 一致）
-		const int32 EdgeCornerPairs[HexDirectionCount][2] =
-		{
-			{ 1, 2 }, { 0, 1 }, { 5, 0 }, { 4, 5 }, { 3, 4 }, { 2, 3 },
-		};
-
-		const FDebugColor RiverColor(70, 170, 235);
-
-		auto DrawThickLine = [&](float X0, float Y0, float X1, float Y1)
-		{
-			const float Length = FMath::Sqrt((X1 - X0) * (X1 - X0) + (Y1 - Y0) * (Y1 - Y0));
-			const int32 Steps = FMath::Max(2, FMath::CeilToInt(Length * 2.0f));
-			for (int32 Step = 0; Step <= Steps; ++Step)
-			{
-				const float T = static_cast<float>(Step) / Steps;
-				const int32 Px = FMath::RoundToInt(FMath::Lerp(X0, X1, T));
-				const int32 Py = FMath::RoundToInt(FMath::Lerp(Y0, Y1, T));
-				for (int32 Oy = 0; Oy <= 1; ++Oy)
-				{
-					for (int32 Ox = 0; Ox <= 1; ++Ox)
-					{
-						const int32 Nx = Px + Ox;
-						const int32 Ny = Py + Oy;
-						if (Nx >= 0 && Nx < OutWidth && Ny >= 0 && Ny < OutHeight)
-						{
-							OutPixels[Ny * OutWidth + Nx] = RiverColor;
-						}
-					}
-				}
-			}
-		};
-
-		for (int32 Row = 0; Row < HexHeight; ++Row)
-		{
-			for (int32 Col = 0; Col < HexWidth; ++Col)
-			{
-				const uint8 Edges = (*RiverEdges)[Row * HexWidth + Col];
-				if (Edges == 0) { continue; }
-
-				float CenterX, CenterY;
-				GetCenter(Col, Row, CenterX, CenterY);
-
-				for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
-				{
-					if ((Edges & (1u << DirIndex)) == 0) { continue; }
-					const FVector2f& A = CornerOffsets[EdgeCornerPairs[DirIndex][0]];
-					const FVector2f& B = CornerOffsets[EdgeCornerPairs[DirIndex][1]];
-					DrawThickLine(CenterX + A.X, CenterY + A.Y, CenterX + B.X, CenterY + B.Y);
-				}
-			}
-		}
+		DrawHexRiverEdges(HexWidth, HexHeight, *RiverEdges, HalfW, HalfH, QuarterH, GetCenter,
+			OutPixels, OutWidth, OutHeight);
 	}
 
 	// -----------------------------------------------------------------
@@ -336,6 +346,111 @@ namespace
 
 			Out[Index] = Color;
 		}
+	}
+
+	/** 最终视图的叠加标记：资源淡黄染色，神迹洋红，起始点正红 */
+	void ApplyHexFinalMarkers(const FMapGenContext& Context, int32 HexCount,
+		TArray<FDebugColor>& HexColors)
+	{
+		// 资源：淡黄染色，不盖掉底下的地形
+		if (Context.HexResource.Num() == HexCount)
+		{
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				if (Context.HexResource[Index] != INDEX_NONE)
+				{
+					HexColors[Index] =
+						LerpColor(HexColors[Index], FDebugColor(255, 240, 120), 0.45f);
+				}
+			}
+		}
+		// 神迹：洋红。起始点：正红
+		for (int32 TileIndex : Context.LandmarkTiles)
+		{
+			if (HexColors.IsValidIndex(TileIndex))
+			{
+				HexColors[TileIndex] = FDebugColor(230, 60, 220);
+			}
+		}
+		for (int32 TileIndex : Context.StartPositions)
+		{
+			if (HexColors.IsValidIndex(TileIndex))
+			{
+				HexColors[TileIndex] = FDebugColor(255, 40, 40);
+			}
+		}
+	}
+
+	/**
+	 * 六边形网格视图：每格的颜色、要叠的河流、每格画几像素。
+	 * 对应的数据还没生成（或不是六边形视图）时返回 false。
+	 */
+	bool BuildHexViewColors(const FMapGenContext& Context, EMapGenDebugView View, int32 HexCount,
+		TArray<FDebugColor>& HexColors, const TArray<uint8>*& Rivers, int32& CellPixels)
+	{
+		switch (View)
+		{
+		case EMapGenDebugView::HexTerrain:
+			BuildHexTerrainColors(Context, HexColors);
+			break;
+
+		case EMapGenDebugView::HexTemperature:
+			HexColors.SetNum(HexCount);
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				HexColors[Index] = SampleRamp(TemperatureRamp,
+					UE_ARRAY_COUNT(TemperatureRamp), Context.HexTemperature[Index]);
+			}
+			break;
+
+		case EMapGenDebugView::HexRainfall:
+			HexColors.SetNum(HexCount);
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				FDebugColor Color = SampleRamp(RainfallRamp,
+					UE_ARRAY_COUNT(RainfallRamp), Context.HexRainfall[Index]);
+				// 海洋压暗，突出陆地上的降水分布
+				if (!Context.IsHexLand(Index))
+				{
+					Color = LerpColor(Color, FDebugColor(20, 25, 45), 0.75f);
+				}
+				HexColors[Index] = Color;
+			}
+			break;
+
+		case EMapGenDebugView::HexContinents:
+			if (Context.HexContinentId.Num() != HexCount) { return false; }
+			HexColors.SetNum(HexCount);
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				HexColors[Index] = HashColor(Context.HexContinentId[Index]);
+			}
+			break;
+
+		case EMapGenDebugView::HexBiome:
+			if (Context.HexTerrain.Num() != HexCount) { return false; }
+			BuildHexBiomeColors(Context, HexColors);
+			CellPixels = 12;
+			break;
+
+		case EMapGenDebugView::HexFinal:
+		{
+			if (Context.HexTerrain.Num() != HexCount) { return false; }
+			BuildHexBiomeColors(Context, HexColors);
+			ApplyHexFinalMarkers(Context, HexCount, HexColors);
+
+			if (Context.HexRiverEdges.Num() == HexCount)
+			{
+				Rivers = &Context.HexRiverEdges;
+			}
+			CellPixels = 14;
+			break;
+		}
+
+		default:
+			return false;
+		}
+		return true;
 	}
 }
 
@@ -446,93 +561,8 @@ bool BuildViewPixels(const FMapGenContext& Context, EMapGenDebugView View,
 	const TArray<uint8>* Rivers = nullptr;
 	int32 CellPixels = 10;
 
-	switch (View)
+	if (!BuildHexViewColors(Context, View, HexCount, HexColors, Rivers, CellPixels))
 	{
-	case EMapGenDebugView::HexTerrain:
-		BuildHexTerrainColors(Context, HexColors);
-		break;
-
-	case EMapGenDebugView::HexTemperature:
-		HexColors.SetNum(HexCount);
-		for (int32 Index = 0; Index < HexCount; ++Index)
-		{
-			HexColors[Index] = SampleRamp(TemperatureRamp,
-				UE_ARRAY_COUNT(TemperatureRamp), Context.HexTemperature[Index]);
-		}
-		break;
-
-	case EMapGenDebugView::HexRainfall:
-		HexColors.SetNum(HexCount);
-		for (int32 Index = 0; Index < HexCount; ++Index)
-		{
-			FDebugColor Color = SampleRamp(RainfallRamp,
-				UE_ARRAY_COUNT(RainfallRamp), Context.HexRainfall[Index]);
-			// 海洋压暗，突出陆地上的降水分布
-			if (!Context.IsHexLand(Index))
-			{
-				Color = LerpColor(Color, FDebugColor(20, 25, 45), 0.75f);
-			}
-			HexColors[Index] = Color;
-		}
-		break;
-
-	case EMapGenDebugView::HexContinents:
-		if (Context.HexContinentId.Num() != HexCount) { return false; }
-		HexColors.SetNum(HexCount);
-		for (int32 Index = 0; Index < HexCount; ++Index)
-		{
-			HexColors[Index] = HashColor(Context.HexContinentId[Index]);
-		}
-		break;
-
-	case EMapGenDebugView::HexBiome:
-		if (Context.HexTerrain.Num() != HexCount) { return false; }
-		BuildHexBiomeColors(Context, HexColors);
-		CellPixels = 12;
-		break;
-
-	case EMapGenDebugView::HexFinal:
-	{
-		if (Context.HexTerrain.Num() != HexCount) { return false; }
-		BuildHexBiomeColors(Context, HexColors);
-
-		// 资源：淡黄染色，不盖掉底下的地形
-		if (Context.HexResource.Num() == HexCount)
-		{
-			for (int32 Index = 0; Index < HexCount; ++Index)
-			{
-				if (Context.HexResource[Index] != INDEX_NONE)
-				{
-					HexColors[Index] =
-						LerpColor(HexColors[Index], FDebugColor(255, 240, 120), 0.45f);
-				}
-			}
-		}
-		// 神迹：洋红。起始点：正红
-		for (int32 TileIndex : Context.LandmarkTiles)
-		{
-			if (HexColors.IsValidIndex(TileIndex))
-			{
-				HexColors[TileIndex] = FDebugColor(230, 60, 220);
-			}
-		}
-		for (int32 TileIndex : Context.StartPositions)
-		{
-			if (HexColors.IsValidIndex(TileIndex))
-			{
-				HexColors[TileIndex] = FDebugColor(255, 40, 40);
-			}
-		}
-
-		if (Context.HexRiverEdges.Num() == HexCount)
-		{
-			Rivers = &Context.HexRiverEdges;
-		}
-		CellPixels = 14;
-		break;
-	}
-
-	default:
 		return false;
 	}
 
@@ -615,7 +645,7 @@ void DumpAll(const FMapGenContext& Context, const FString& Directory)
 	int32 Width = 0;
 	int32 Height = 0;
 
-	for (int32 ViewIndex = 0; ViewIndex < (int32)EMapGenDebugView::Num; ++ViewIndex)
+	for (int32 ViewIndex = 0; ViewIndex < static_cast<int32>(EMapGenDebugView::Num); ++ViewIndex)
 	{
 		const EMapGenDebugView View = static_cast<EMapGenDebugView>(ViewIndex);
 		if (!BuildViewPixels(Context, View, Pixels, Width, Height))

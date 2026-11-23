@@ -19,21 +19,14 @@ namespace XWBorders
 namespace
 {
 	/**
-	 * 一格值不值得要。
-	 *
-	 * ⏳ 占位评分：⭐ 七元产出**不加权**求和。
-	 * ⚠️ 真正的权衡（缺食物时优先粮、要建区域时优先平地）留给 M8 的效用层，
-	 *    别在这里悄悄做厚 —— 那会变成第二套说法不一的选址规则。
-	 */
-	/**
-	 * 这座城所属文明的「眼睛」（2026-09-26，ER-6-3 1-e）：
+	 * 这座城所属文明的「眼睛」：
 	 * 科技层（学会没有）+ 视野层（见过没有）。AI 只读自己的认知，不读真相。
 	 */
 	struct FEyes
 	{
 		const FCivilizationProgress* Progress = nullptr;
 		const FCivilizationKnowledge* Knowledge = nullptr;
-		/** 产出权重按它的方针调（AI g5d） */
+		/** 产出权重按它的方针调 */
 		const FCivilization* Civ = nullptr;
 	};
 
@@ -49,6 +42,10 @@ namespace
 		return Eyes;
 	}
 
+	/**
+	 * 一格值不值得要：按这个文明的产出权重折算（`XWAIRules::WeightedYield`）。
+	 * 别在这里另做权衡（缺食物时优先粮之类）—— 那会变成第二套说法不一的选址规则。
+	 */
 	float ScoreTile(const FXWWorld& World, int32 TileIndex, const FEyes& Eyes)
 	{
 		if (!World.GetGrid().IsValidIndex(TileIndex))
@@ -56,7 +53,7 @@ namespace
 			return -1.0f;
 		}
 
-		// ⭐ 没见过的格不知道有什么，不算值（2026-09-26）。
+		// 没见过的格不知道有什么，不算值。
 		//    ⚠️ 查不到认知记录时退回真相 —— 宁可多看，也别让扩张整个停掉。
 		const bool bHasKnowledge = Eyes.Knowledge && Eyes.Knowledge->IsValid();
 		if (bHasKnowledge && !Eyes.Knowledge->IsExplored(TileIndex))
@@ -76,7 +73,7 @@ namespace
 		const FYields Yields = FYieldTable::GetPlaceholder().ComputeTileYields(
 			SeenMap, TileIndex, Eyes.Progress);
 
-		// 按「产出权重」折算（2026-10-04：原先七项直接相加，1 点神性 = 1 点食物）
+		// 按「产出权重」折算（直接相加的话 1 点神性 = 1 点食物）
 		return XWAIRules::WeightedYield(Yields, Eyes.Civ);
 	}
 
@@ -86,7 +83,7 @@ namespace
 		return World.GetCities().GetTileOwner(TileIndex).IsSet();
 	}
 
-	/** 在一环里挑最好的无主格。⭐ 同分取索引小的 —— 确定性 */
+	/** 在一环里挑最好的无主格。同分取索引小的 —— 确定性 */
 	int32 BestUnownedInRing(const FXWWorld& World, int32 Center, int32 Radius,
 		const FEyes& Eyes)
 	{
@@ -133,7 +130,7 @@ float GetCultureCost(const FXWWorld& World, FCityHandle CityHandle)
 	// 文明6：10 + 6 × n^1.3，n = 已由文化取得的格数
 	// ⚠️ 用「由文化取得的」而不是「拥有的」—— 建城送的初始领土与买来的都不算，
 	//    否则一座买过地的城再靠文化扩张会莫名其妙地贵。
-	const float N = (float)FMath::Max(0, City->CultureTilesGained);
+	const float N = static_cast<float>(FMath::Max(0, City->CultureTilesGained));
 	return P.CultureBase + P.CultureCoefficient * FMath::Pow(N, P.CultureExponent);
 }
 
@@ -148,7 +145,7 @@ int32 FindNextCultureTile(const FXWWorld& World, FCityHandle CityHandle)
 
 	const int32 MaxRadius = FMath::Max(1, World.BorderParams.CultureMaxRadius);
 
-	// ⭐ 环完成规则：从内往外找**第一个还有空格的环**。
+	// 环完成规则：从内往外找**第一个还有空格的环**。
 	//    一整环填满才会去下一环 —— 环序本身保证了不会出现飞地，
 	//    所以文化扩张不需要相邻判定（金币购买才需要）。
 	for (int32 Radius = 1; Radius <= MaxRadius; ++Radius)
@@ -194,7 +191,7 @@ bool TickBorderGrowth(FXWWorld& World, FCityHandle CityHandle, float CultureThis
 		return false;
 	}
 
-	// ⚠️ 每回合最多扩一格：攒了很多文化也不会一次吃掉一整圈。
+	// 每回合最多扩一格：攒了很多文化也不会一次吃掉一整圈。
 	City->CultureStockpile -= Cost;
 	City->CultureTilesGained += 1;
 

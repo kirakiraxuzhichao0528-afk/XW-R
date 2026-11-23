@@ -14,17 +14,17 @@ class FXWWorld;
 struct FProductionItem;
 
 /**
- * 构筑神迹（第 6 步 6a 重做，2026-10-22 用户定；系统卡 LAND.Wonders）。
+ * 构筑神迹（系统卡 LAND.Wonders）。
  *
  * | 规则 | 值 |
  * | --- | --- |
  * | 归属 | 每条途径 3 座（远古、古典、蒸汽各一）；只有主神是这条途径的文明能建；每座全世界一座 |
- * | 解锁 | 解锁它的那颗星点亮了才能建（第一版落地 L2a；原按世界时代） |
+ * | 解锁 | 解锁它的那颗星点亮了才能建 |
  * | 占格 | 占满一整格：不能工作、改良、放区域、建城 |
  * | 位置 | 离市中心 `SiteRange`（范围表，默认三环）内、本城领土内，外加各自的地形、地貌、起伏要求与位置条件（`XWPlacement`） |
  * | 抢建 | 别城在建的同一座撤下：已投生产力一半留给那城队列的下一项、一半折金币 |
  * | 扩边 | 建成后所在城的领土往外整整扩一圈（挨着领土边缘、没有主的格） |
- * | 作用 | 基本作用 + 按国教现在教义的那一份，都是效果骨架条目，由本模块登记成提供方；城的条目带 `>Civ` 的给本国每座城 |
+ * | 作用 | 表里的基本作用，都是效果骨架条目，由本模块登记成提供方；城的条目带 `>Civ` 的给本国每座城 |
  *
  * 神迹占哪一格记在 `FWorldMap` 上（`SetConstructedWonder`）；神迹归谁 = 那一格归哪座城。
  */
@@ -85,7 +85,7 @@ namespace XWWonder
 	/** 排进本城生产队列（指定格） */
 	XWCORE_API EWonderResult Enqueue(FXWWorld& World, FCityHandle City, FName Id, int32 Tile);
 
-	/** 排队的检查（不改世界；`Enqueue` 先调它，AI 第 b3 步抽出来）：`CanPlace` + 队列里已经有这座 / 这一格已经排给别的东西 */
+	/** 排队的检查（不改世界；`Enqueue` 先调它）：`CanPlace` + 队列里已经有这座 / 这一格已经排给别的东西 */
 	XWCORE_API EWonderResult CanEnqueue(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile);
 
 	/**

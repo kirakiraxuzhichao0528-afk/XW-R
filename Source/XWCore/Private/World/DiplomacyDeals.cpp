@@ -33,7 +33,7 @@
 namespace XWDiplomacy
 {
 
-// --- 交易（w4）-----------------------------------------------------------------
+// --- 交易 ---------------------------------------------------------------------
 
 bool HasTradeRouteBetween(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B)
 {
@@ -70,7 +70,7 @@ namespace
 		return Civ.SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
 	}
 
-	/** 交图纸（L9c T1 起不再白抄一份）：交一份本国城库里的抄本（第一份，城登记序）；全局唯一那几级不能交（B6-19） */
+	/** 交图纸：交一份本国城库里的抄本（第一份，城登记序）；全局唯一那几级不能交 */
 	FItemHandle FindCopyFor(const FXWWorld& World, FCivilizationHandle Giver, FName Skill)
 	{
 		TArray<FItemHandle> Copies;
@@ -94,7 +94,7 @@ namespace
 		bool bOpenBorders = false;
 		for (const FDealItem& D : Items)
 		{
-			switch ((EDealItemKind)D.Kind)
+			switch (static_cast<EDealItemKind>(D.Kind))
 			{
 			case EDealItemKind::Gold:
 				if (D.Amount <= 0.0f) { return EDealResult::BadItem; }
@@ -115,7 +115,7 @@ namespace
 				SeenItems.Add(D.Item);
 				++OutItems;
 				break;
-			case EDealItemKind::Blueprint:   // L9c T1：要有抄本；全局唯一那几级不能交（B6-19 删了原件）
+			case EDealItemKind::Blueprint:   // 要有抄本；全局唯一那几级不能交
 				if (HasBlueprint(*R, D.Id)) { return EDealResult::HasBlueprint; }   // 对方已有先报
 				if (SeenBlueprints.Contains(D.Id) || XWSkillResearch::IsUniqueGrade(World, D.Id) || !FindCopyFor(World, Giver, D.Id).IsSet()) { return EDealResult::BadItem; }
 				SeenBlueprints.Add(D.Id);
@@ -132,7 +132,7 @@ namespace
 				if (bPromise) { return EDealResult::BadItem; }
 				bPromise = true;
 				break;
-			case EDealItemKind::OpenBorders:   // 双方都要有「边境控制」（照文明6 的早期帝国；L2a 起由星「边界石」给）
+			case EDealItemKind::OpenBorders:   // 双方都要有「边境控制」（照文明6 的早期帝国；由星「边界石」给）
 				if (bOpenBorders || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), G->Progress, World.GetTrees())
 					|| !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), R->Progress, World.GetTrees())) { return EDealResult::BadItem; }
 				bOpenBorders = true;
@@ -146,14 +146,14 @@ namespace
 		return EDealResult::Ok;
 	}
 
-	/** 两边都查，再查收方首都库放不放得下 */
-	/** 外交只谈金币、每回合金币、城、不传教、开放边界；货（奇珍与战略资源、物品、图纸）一律走集市与拍卖会（L9c 货物流通收拢 G1，用户定） */
+	/** 外交只谈金币、每回合金币、城、不传教、开放边界；货（奇珍与战略资源、物品、图纸）一律走集市与拍卖会 */
 	bool IsGoods(const FDealItem& D)
 	{
-		const EDealItemKind K = (EDealItemKind)D.Kind;
+		const EDealItemKind K = static_cast<EDealItemKind>(D.Kind);
 		return K == EDealItemKind::Resource || K == EDealItemKind::Item || K == EDealItemKind::Blueprint;
 	}
 
+	/** 两边都查，再查收方首都库放不放得下 */
 	EDealResult CheckDeal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants)
 	{
 		if (Gives.ContainsByPredicate(IsGoods) || Wants.ContainsByPredicate(IsGoods)) { return EDealResult::BadItem; }
@@ -215,7 +215,7 @@ namespace
 		{
 			FCivilization* G = World.GetEntities().FindCivilization(Giver);
 			FCivilization* R = World.GetEntities().FindCivilization(Receiver);
-			switch ((EDealItemKind)D.Kind)
+			switch (static_cast<EDealItemKind>(D.Kind))
 			{
 			case EDealItemKind::Gold:
 				XWHoldings::Transfer(World, FHolder::Treasury(Giver), FHolder::Treasury(Receiver), EYieldType::Gold, D.Amount, TEXT("Deal"));
@@ -224,11 +224,11 @@ namespace
 			case EDealItemKind::NoPreachPromise:
 			case EDealItemKind::OpenBorders:
 			{
-				FDealAgreement Ag;   // 同种的旧协议换掉（续签；每回合金币同一方向只留一条，L7a-1 并进关系网络起）
+				FDealAgreement Ag;   // 同种的旧协议换掉（续签；每回合金币同一方向只留一条，旧的数额并进来）
 				Ag.Receiver = Receiver;
 				Ag.Kind = D.Kind;
 				Ag.Amount = D.Amount;
-				if (D.Kind == (uint8)EDealItemKind::GoldPerTurn && HasAgreement(World, Giver, Receiver, EDealItemKind::GoldPerTurn))
+				if (D.Kind == static_cast<uint8>(EDealItemKind::GoldPerTurn) && HasAgreement(World, Giver, Receiver, EDealItemKind::GoldPerTurn))
 				{
 					TArray<FDealAgreement> Old;
 					GetAgreements(World, Giver, Old);
@@ -245,7 +245,7 @@ namespace
 			case EDealItemKind::Item:
 				XWItems::MoveTo(World, D.Item, FItemLocation::InCity(Vault));
 				break;
-			case EDealItemKind::Blueprint:   // L9c T1：交一份抄本，进对方首都库、当场用掉（原件 B6-19 删）
+			case EDealItemKind::Blueprint:   // 交一份抄本，进对方首都库、当场用掉
 			{
 				if (const FItemHandle Copy = FindCopyFor(World, Giver, D.Id); Copy.IsSet()) { XWItems::MoveTo(World, Copy, FItemLocation::InCity(Vault)); XWSkillResearch::UseCopy(World, Receiver, Copy); }
 				break;
@@ -256,7 +256,7 @@ namespace
 		}
 		for (const FDealItem& D : Items)
 		{
-			if ((EDealItemKind)D.Kind == EDealItemKind::City) { TransferCity(World, D.City, Giver, Receiver, D.Stay); }
+			if (static_cast<EDealItemKind>(D.Kind) == EDealItemKind::City) { TransferCity(World, D.City, Giver, Receiver, D.Stay); }
 		}
 	}
 }
@@ -291,7 +291,7 @@ EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	Shared::DropOffer(World, By, Target);   // 新提议替换旧提议
 	Shared::WriteOfferDoc(World, By, Target, Gives, Wants, bDemand);
 	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
+		FWorldEvent E;   // 最近发生的事
 		E.Kind = EWorldEventKind::DealOffered;
 		E.Civ = By;
 		E.OtherCiv = Target;
@@ -341,7 +341,7 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 		XWRelations::AddOpinion(World, By, Proposer, EOpinionSource::TradedWithUs, World.DiplomacyParams.OpinionTraded);
 	}
 	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
+		FWorldEvent E;   // 最近发生的事
 		E.Kind = EWorldEventKind::DealAccepted;
 		E.Civ = Proposer;
 		E.OtherCiv = By;
@@ -354,7 +354,7 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 
 
 // ---------------------------------------------------------------------------
-// 交易估价与还价（玩家介入 E-4a）
+// 交易估价与还价
 // ---------------------------------------------------------------------------
 
 namespace
@@ -377,7 +377,7 @@ namespace
 	/** 往清单里加一项：资源同种的合并份数 */
 	void AddItem(TArray<FDealItem>& Items, const FDealItem& Add)
 	{
-		if ((EDealItemKind)Add.Kind == EDealItemKind::Resource || (EDealItemKind)Add.Kind == EDealItemKind::Gold)
+		if (static_cast<EDealItemKind>(Add.Kind) == EDealItemKind::Resource || static_cast<EDealItemKind>(Add.Kind) == EDealItemKind::Gold)
 		{
 			for (FDealItem& D : Items)
 			{
@@ -393,7 +393,7 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 	const FDiplomacyParams& P = World.DiplomacyParams;
 	const FCivilization* E = World.GetEntities().FindCivilization(Evaluator);
 	if (!E) { return 0.0f; }
-	switch ((EDealItemKind)D.Kind)
+	switch (static_cast<EDealItemKind>(D.Kind))
 	{
 	case EDealItemKind::Gold:        return D.Amount;
 	case EDealItemKind::GoldPerTurn: return D.Amount * P.DealTurns * P.DealPerTurnDiscount;
@@ -404,7 +404,7 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 		if (Def->Class == EResourceClass::Strategic) { return D.Amount * P.DealStrategicValue; }
 		const float Have = E->ResourceStockpile.FindRef(D.Id);
 		const int32 Pieces = FMath::Max(0, FMath::RoundToInt(D.Amount));
-		// 王的好恶（补完 C3b-2）：王喜爱的换进来肯多给、让出去要得多；讨厌的反过来
+		// 王的好恶：王喜爱的换进来肯多给、让出去要得多；讨厌的反过来
 		const FPersonHandle Ruler = World.GetRulerOf(Evaluator);
 		const float Taste = Ruler.IsSet() ? XWInterests::GetTaste(World, Ruler, XWInterests::Find(D.Id)) : 0.0f;
 		const float Scale = 1.0f + FMath::Clamp(Taste, -100.0f, 100.0f) / 100.0f * XWParams::Get<FTasteParams>().DealTasteSpan;
@@ -418,28 +418,28 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 	{
 		const FItemInstance* It = World.Items.Find(D.Item);
 		if (!It) { return 0.0f; }
-		if (FName Skill; XWSkillResearch::IsCopy(World, D.Item, &Skill))   // 图纸抄本按图纸的价（L9c T1）；收的那国已有这张就不值钱
+		if (FName Skill; XWSkillResearch::IsCopy(World, D.Item, &Skill))   // 图纸抄本按图纸的价；收的那国已有这张就不值钱
 		{
 			if (bReceives && E->SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; })) { return 0.0f; }
-			return P.DealBlueprintValues[FMath::Clamp((int32)It->Tier, 0, 4)];
+			return P.DealBlueprintValues[FMath::Clamp(static_cast<int32>(It->Tier), 0, 4)];
 		}
 		float Value = P.DealItemBaseValue + It->StoredReason * P.DealItemReasonValue;
-		if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))   // 装备不凝固理性，按打一件要的料算（补完 C3e）
+		if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))   // 装备不凝固理性，按打一件要的料算
 		{
-			const EGearTier Tier = (EGearTier)FMath::Min<int32>(It->Tier, (int32)EGearTier::Mythic);
+			const EGearTier Tier = static_cast<EGearTier>(FMath::Min<int32>(It->Tier, static_cast<int32>(EGearTier::Mythic)));
 			const EAppeasementTier Piece = Tier == EGearTier::Mythic ? EAppeasementTier::Mythic : Tier == EGearTier::Perfect ? EAppeasementTier::Perfect : EAppeasementTier::Fine;
-			const FCraftRecipe R = XWCrafting::GetRecipe(World, *Gear, Tier);   // 凡品照减了的料单（L9c 货物流通收拢 G8）
+			const FCraftRecipe R = XWCrafting::GetRecipe(World, *Gear, Tier);   // 凡品照减了的料单
 			Value = Gear->GoldCost + R.StrategicUnits * P.DealStrategicValue + R.LuxuryUnits * P.DealLuxuryOwnedValue
 				+ R.Appeasements * (P.DealItemBaseValue + XWAppeasement::GetTierStoredReason(Piece) * P.DealItemReasonValue);
 		}
-		if (Evaluator != Other && XWTastes::IsNeededInCiv(World, Evaluator, D.Item)) { Value *= P.DealNeedScale; }   // 本国有人用得上：收进来肯多给、交出去要得多；卖给本国的人不加（L9c 货物流通收拢：b50l 起本国集市的装备正是本国人缺的时候最贵，国库堆着卖不动）
+		if (Evaluator != Other && XWTastes::IsNeededInCiv(World, Evaluator, D.Item)) { Value *= P.DealNeedScale; }   // 本国有人用得上：收进来肯多给、交出去要得多；卖给本国的人不加：本国集市的装备正是本国人缺的时候最贵，再加价国库就堆着卖不动
 		return Value;
 	}
 	case EDealItemKind::Blueprint:
 	{
 		if (bReceives && E->SkillBlueprints.ContainsByPredicate([&D](const FSkillBlueprint& B) { return B.Skill == D.Id; })) { return 0.0f; }
 		const FNeutralSkillDef* Def = XWNeutralSkills::FindAny(D.Id);
-		return P.DealBlueprintValues[FMath::Clamp(Def ? (int32)Def->Grade : 0, 0, 4)];
+		return P.DealBlueprintValues[FMath::Clamp(Def ? static_cast<int32>(Def->Grade) : 0, 0, 4)];
 	}
 	case EDealItemKind::City:
 	{
@@ -459,7 +459,7 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 
 FString DescribeDealItem(const FXWWorld& World, const FDealItem& D)
 {
-	switch ((EDealItemKind)D.Kind)
+	switch (static_cast<EDealItemKind>(D.Kind))
 	{
 	case EDealItemKind::Gold:        return XWText::Fmt(TEXT("Deal.Gold"), TEXT("Amount"), XWText::Num(D.Amount));
 	case EDealItemKind::GoldPerTurn: return XWText::Fmt(TEXT("Deal.GoldPerTurn"), TEXT("Amount"), XWText::Num(D.Amount), TEXT("Turns"), XWText::Int(World.DiplomacyParams.DealTurns));
@@ -540,26 +540,24 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 	float Gap = Short(OutGives, OutWants);
 	if (Gap <= 0.0f) { OutWhy = XWText::Str(TEXT("Deal.AlreadyOk")); return true; }
 
-	// ① 向提议方多要金币
+	// ① 向提议方多要金币（外交不谈货，不从提议方的货里加）
 	if (const FCivilization* Prop = World.GetEntities().FindCivilization(Proposer))
 	{
 		float Already = 0.0f;
-		for (const FDealItem& D : Gives) { if ((EDealItemKind)D.Kind == EDealItemKind::Gold) { Already += D.Amount; } }
+		for (const FDealItem& D : Gives) { if (static_cast<EDealItemKind>(D.Kind) == EDealItemKind::Gold) { Already += D.Amount; } }
 		const float Need = FMath::CeilToFloat(Gap);
 		if (XWHoldings::Get(World, FHolder::Treasury(Proposer), EYieldType::Gold) - Already >= Need)
 		{
 			TArray<FDealItem> G = Gives;
 			FDealItem Gold;
-			Gold.Kind = (uint8)EDealItemKind::Gold;
+			Gold.Kind = static_cast<uint8>(EDealItemKind::Gold);
 			Gold.Amount = Need;
 			AddItem(G, Gold);
 			if (Valid(G, Wants) && Short(G, Wants) <= 0.0f) { OutGives = G; OutWants = Wants; OutWhy = XWText::Fmt(TEXT("Deal.AddGold"), TEXT("Gold"), XWText::Num(Need)); return true; }
 		}
 	}
 
-	// ② 原来从提议方能交的货里一件件加；L9c 货物流通收拢 G1 起外交不谈货，这一步去掉
-
-	// ③ 从答复方给的那边按估价从大到小拿掉（至少留一项）
+	// ② 从答复方给的那边按估价从大到小拿掉（至少留一项）
 	{
 		TArray<FDealItem> W = Wants;
 		TArray<FString> Removed;

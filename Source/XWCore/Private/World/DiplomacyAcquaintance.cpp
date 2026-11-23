@@ -44,7 +44,7 @@ namespace
 		}
 	}
 
-	/** 这一刻 Me 凭什么认识 Other（没有 → NAME_None）：Sighted / War / Delegation / TradeRoute / Deal（1g-3 事由） */
+	/** 这一刻 Me 凭什么认识 Other（没有 → NAME_None）：事由 Sighted / Territory / War / Delegation / TradeRoute / Deal */
 	FName MeetReason(const FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other, const TSet<FCivilizationHandle>& Remembered)
 	{
 		const FEntityRegistry& Entities = World.GetEntities();
@@ -67,14 +67,14 @@ namespace
 				if (City && Knowledge->IsExplored(City->CenterTile)) { return TEXT("Sighted"); }
 			}
 		}
-		for (FPersonHandle H : Mine->People)   // 本国的人走进了对方的领土（2.0 落地 B8-4）
+		for (FPersonHandle H : Mine->People)   // 本国的人走进了对方的领土
 		{
 			const FPerson* P = Entities.FindPerson(H);
 			const FCity* Owner = P && P->IsOnMap() ? World.GetCities().Find(World.GetCities().GetTileOwner(P->TileIndex)) : nullptr;
 			if (Owner && Owner->Civilization == Other) { return TEXT("Territory"); }
 		}
 		const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Me, Other);
-		if (Tie && Tie->State == (uint8)EDiplomaticState::War) { return TEXT("War"); }
+		if (Tie && Tie->State == static_cast<uint8>(EDiplomaticState::War)) { return TEXT("War"); }
 		if (XWDiplomacy::HasDelegation(World, Me, Other) || XWDiplomacy::HasDelegation(World, Other, Me)) { return TEXT("Delegation"); }
 		if (XWDiplomacy::HasTradeRouteBetween(World, Me, Other)) { return TEXT("TradeRoute"); }
 		TArray<FDealAgreement> Mine2, Theirs;
@@ -92,7 +92,7 @@ namespace
 
 	const FName HeardFromKind(TEXT("HeardFrom"));
 
-	/** 记身份「认识」、发世界事件（1g-3） */
+	/** 记身份「认识」、发世界事件 */
 	void Meet(FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other, FName Reason)
 	{
 		XWNetwork::SetLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other), true, Reason);
@@ -102,7 +102,7 @@ namespace
 		E.OtherCiv = Other;
 		XWEvents::Note(World, MoveTemp(E));
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d met %s > %s (%s)"), World.GetCurrentTurn(), *World.GetEntities().FindCivilization(Me)->Name,
-			*World.GetEntities().FindCivilization(Other)->Name, *Reason.ToString());   // 长跑诊断（L9c 相遇与打仗）
+			*World.GetEntities().FindCivilization(Other)->Name, *Reason.ToString());   // 长跑诊断
 	}
 }
 
@@ -125,7 +125,7 @@ void TickAcquaintance(FXWWorld& World, const TArray<FCivilizationHandle>& Civs)
 		}
 	}
 
-	// 听闻（L9c 相遇与打仗）：我认识 B、B 认识 C，两段都在之后满 HearsayYears 年，我也认识 C（事由 Heard）。
+	// 听闻：我认识 B、B 认识 C，两段都在之后满 HearsayYears 年，我也认识 C（事由 Heard）。
 	// 「从哪一回合起两段都在」记进关系网络计数 HeardFrom（我 → C，值 = 回合 + 1，0 = 还没有）；年头查一次
 	if (!XWAging::IsNewYear(World)) { return; }
 	const int32 Turn = World.GetCurrentTurn();

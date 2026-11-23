@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 上交、俸禄与截留（第一版落地 L4；规则见 Revenue.h）
+// 上交、俸禄与截留（规则见 Revenue.h）
 
 #include "World/Revenue.h"
 
@@ -131,8 +131,8 @@ namespace
 	}
 
 	/**
-	 * 攻下城：城库 70% 进攻方国库、30% 先归第一个进城的人；首都被攻下，国库的一半照这样分（L4-6）。
-	 * 他那一份（L7b，用户定 6 甲）：意愿 ≥ 0 献一半给王（王的个人持有），意愿 < 0 全留、记成他的贪（暗中的一笔，年账、巡查查得到）
+	 * 攻下城：城库 70% 进攻方国库、30% 先归第一个进城的人；首都被攻下，国库的一半照这样分。
+	 * 他那一份：意愿 ≥ 0 献一半给王（王的个人持有），意愿 < 0 全留、记成他的贪（暗中的一笔，年账、巡查查得到）
 	 */
 	void OnRevenueEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -169,7 +169,7 @@ namespace
 		}
 	}
 
-	/** 人死了：个人持有的金币由家人继承——配偶一半、其余成年子女平分；都没有归他住的城（L4-3） */
+	/** 人死了：个人持有的金币由家人继承——配偶一半、其余成年子女平分；都没有归他住的城 */
 	void OnRevenueDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle, FName)
 	{
 		const FPerson* D = World.GetEntities().FindPerson(Dead);
@@ -200,7 +200,7 @@ namespace
 	}
 
 	FXWEventListenerRegistrar GRevenueListener(&OnRevenueEvent, nullptr, &OnRevenueDeath);
-	struct FSkimHook { FSkimHook() { XWErrands::SetSkimRate(&GetGraftRate); } } GSkimHook;   // 差事队长退回授权时按贪率私吞（L4-4）
+	struct FSkimHook { FSkimHook() { XWErrands::SetSkimRate(&GetGraftRate); } } GSkimHook;   // 差事队长退回授权时按贪率私吞
 }
 
 const FCityRevenue* Find(const FXWWorld& World, FCityHandle City)
@@ -231,7 +231,7 @@ float GetWithholdRate(const FXWWorld& World, FPersonHandle Governor)
 	const FRevenueParams& P = Params();
 	const float Will = XWAuthority::GetWill(World, Governor, G->Civilization)
 		+ XWParams::Get<FObedienceParams>().CentralizationWill * (XWRegime::GetCentralization(World, G->Civilization) - 0.5f)   // 城主的意愿含集权项（同听令）
-		- (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? P.GoalWealthWill : 0.0f);   // 敛财（L8c6-7）
+		- (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? P.GoalWealthWill : 0.0f);   // 敛财
 	return Will >= 0.0f ? 0.0f : FMath::Min(P.WithholdMax, -Will / FMath::Max(1.0f, P.WithholdDivisor));
 }
 
@@ -246,13 +246,13 @@ float GetGraftRate(const FXWWorld& World, FPersonHandle Governor)
 	bool bCensor = false;
 	if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
 	{
-		const FPersonHandle Auditor = XWOffices::GetHead(World, Civ, TEXT("Inst.Audit"));   // 本国审计院有人办事（原监察，2.0 落地 B7）
+		const FPersonHandle Auditor = XWOffices::GetHead(World, Civ, TEXT("Inst.Audit"));   // 本国审计院有人办事
 		bCensor = C != nullptr && Auditor.IsSet() && Auditor != Governor;
 	}
 	const bool bLeverage = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Governor));
 	const float Grace = King.IsSet() ? XWAuthority::GetRegard(World, Governor, King).Grace : 0.0f;
 	const float Greed = XWPersonality::GetTrait(G->Personality, ETendency::Greed) * FMath::Max(0.0f, 1.0f - Grace / 100.0f)
-		* (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? 1.0f + P.GoalWealthGreed : 1.0f)   // 敛财（L8c6-7）
+		* (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? 1.0f + P.GoalWealthGreed : 1.0f)   // 敛财
 		* (1.0f - (bCensor ? P.GraftCensor : 0.0f)) * (1.0f - (bLeverage ? P.GraftLeverage : 0.0f)) * (1.0f + P.GraftDependents * Dependents(World, Governor));
 	const float Pct = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("GraftPct")).Percent;   // 养廉 −50%
 	const float Rate = P.GraftBase * Greed * (P.GraftCentralizationBase - XWRegime::GetCentralization(World, Civ)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f);
@@ -265,7 +265,7 @@ float GetSalary(const FXWWorld& World, FPersonHandle Person)
 	if (!P || P->IsMonster() || !P->Civilization.IsSet() || Person == World.GetRulerOf(P->Civilization)) { return 0.0f; }
 	if (const int32* Until = World.Revenue.DockedUntil.Find(Person); Until && World.GetCurrentTurn() < *Until) { return 0.0f; }   // 罚俸中
 	const FRevenueParams& Pa = Params();
-	float Base = 0.0f;   // 官俸按品（2.0 落地 B7-6，`OfficeGrades.csv`）：兼几个官领几份
+	float Base = 0.0f;   // 官俸按品（`OfficeGrades.csv`）：兼几个官领几份
 	TArray<const FOfficeDef*> Offices;
 	XWOffices::GetOffices(World, Person, Offices);
 	for (const FOfficeDef* O : Offices) { if (const FOfficeGradeDef* G = O ? XWOffices::FindGrade(O->Grade) : nullptr) { Base += G->Gold; } }
@@ -285,6 +285,89 @@ float GetSalaryDivinity(const FXWWorld& World, FPersonHandle Person)
 	return Div * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("SalaryPct")).Percent / 100.0f);
 }
 
+namespace
+{
+	/** ① 俸禄：住在这座城的官，从国库领（按品；神性进本人的个人账）；发不出就欠饷，超凡者的维护费在城库负了时也算欠着 */
+	void PaySalaries(FXWWorld& World, FCityHandle CityHandle, const FCity* City, const FRevenueParams& P, FCivilizationHandle Civ, const FHolder& Purse, FPersonHandle King, FPersonHandle Governor)
+	{
+		const FHolder SalaryPurse = FHolder::Treasury(Civ);
+		if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
+		{
+			const TArray<FPersonHandle> People = C->People;
+			for (FPersonHandle H : People)   // 名单序：确定
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(H);
+				if (!Person || HomeOf(World, H) != CityHandle) { continue; }
+				const FNetNode Me = FNetNode::Of(H);
+				const float Salary = GetSalary(World, H);
+				bool bOwed = false;
+				if (Salary > 0.0f)
+				{
+					if (XWHoldings::Get(World, SalaryPurse, EYieldType::Gold) >= Salary) { XWHoldings::Transfer(World, SalaryPurse, FHolder::OfPerson(H), EYieldType::Gold, Salary, TEXT("Salary")); }
+					else { bOwed = true; }
+					const float Div = GetSalaryDivinity(World, H);   // 神性俸 = 金币 × 0.4，国库有就发，没有不算欠
+					if (Div > 0.0f && XWHoldings::Get(World, SalaryPurse, EYieldType::Divinity) >= Div) { XWHoldings::Transfer(World, SalaryPurse, FHolder::AccountOf(H), EYieldType::Divinity, Div, TEXT("Salary")); }
+				}
+				if (XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f && XWCombatStats::GetUpkeepFor(*Person, World.CombatParams) >= P.ArrearsUpkeepMin) { bOwed = true; }
+				if (!bOwed)
+				{
+					if (const int32 Owed = XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter))   // 补发了清零；欠着时加的愤怒退回去
+					{
+						XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter, -Owed);
+						XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), -P.ArrearsAnger * Owed, TEXT("ArrearsPaid"));
+					}
+					continue;
+				}
+				XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter);
+				XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), P.ArrearsAnger, TEXT("Arrears"));   // 欠饷让心气下降
+				const FPersonHandle Blame = City->bIsCapital || H == Governor || !Governor.IsSet() ? King : Governor;
+				if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsResentmentTurns)
+				{
+					XWNetwork::Add(World, Me, TEXT("Hatred"), FNetNode::Of(Blame), P.ArrearsResentment, TEXT("Arrears"));
+				}
+			}
+		}
+	}
+
+	/** ①b 工钱：城里每个成年市民拿 `CitizenWage`，凭空进个人持有（新钱） */
+	void PayCitizenWages(FXWWorld& World, const FCity* City, const FRevenueParams& P)
+	{
+		for (FPersonHandle H : City->Citizens)   // 市民名单序：确定
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(H);
+			if (!Person || Person->IsMonster() || !XWLifeStage::IsAdult(*Person)) { continue; }
+			if (P.CitizenWage > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(H), EYieldType::Gold, P.CitizenWage, TEXT("Wage")); }
+		}
+	}
+
+	/** ①c 封地分成：封君从这座城的产出拿爵表那几成（金币进本人持有、神性进他的个人账），走城库、不碰国库；王自己的不算 */
+	void PayFiefShare(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned, const FHolder& Purse, FPersonHandle King)
+	{
+		if (const FPersonHandle Lord = XWOffices::GetFiefLord(World, CityHandle); Lord.IsSet() && Lord != King)
+		{
+			if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, Lord)))
+			{
+				// 多抽：照现有贪的公式多拿一份金币，记进这座城今年年账的「贪」（贪的人另记成他）；神性不贪
+				const float Skim = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(EYieldType::Gold)) * FMath::Clamp(GetGraftRate(World, Lord), 0.0f, 1.0f) * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSkimPct")).Percent / 100.0f);   // 土地均分令减半、土地自由令加倍
+				if (Skim > 0.0f && XWHoldings::Get(World, Purse, EYieldType::Gold) >= Skim)
+				{
+					XWHoldings::Transfer(World, Purse, FHolder::OfPerson(Lord), EYieldType::Gold, Skim, TEXT("FiefSkim"));
+					FCityRevenue& Skimmed = Ledger(World, CityHandle);
+					Skimmed.Graft.Add(EYieldType::Gold, Skim);
+					Skimmed.FiefSkim += Skim;
+					Skimmed.FiefSkimmer = Lord;
+				}
+				for (const EYieldType Y : { EYieldType::Gold, EYieldType::Divinity })
+				{
+					const float SharePct = Peer->SharePct + XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSharePct"), 0.0f);   // 土地自由令
+					const float Share = SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
+					if (Share > 0.0f && XWHoldings::Get(World, Purse, Y) >= Share) { XWHoldings::Transfer(World, Purse, Y == EYieldType::Gold ? FHolder::OfPerson(Lord) : FHolder::AccountOf(Lord), Y, Share, TEXT("FiefShare")); }
+				}
+			}
+		}
+	}
+}
+
 void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -295,78 +378,11 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	const FPersonHandle Governor = XWGovernor::GetGovernor(World, *City);
 
-	// ① 俸禄：住在这座城的官，从国库领（2.0 落地 B7-6，按品；神性进本人的个人账）；发不出就欠饷，超凡者的维护费在城库负了时也算欠着（L4-5）
-	const FHolder SalaryPurse = FHolder::Treasury(Civ);
-	if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
-	{
-		const TArray<FPersonHandle> People = C->People;
-		for (FPersonHandle H : People)   // 名单序：确定
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(H);
-			if (!Person || HomeOf(World, H) != CityHandle) { continue; }
-			const FNetNode Me = FNetNode::Of(H);
-			const float Salary = GetSalary(World, H);
-			bool bOwed = false;
-			if (Salary > 0.0f)
-			{
-				if (XWHoldings::Get(World, SalaryPurse, EYieldType::Gold) >= Salary) { XWHoldings::Transfer(World, SalaryPurse, FHolder::OfPerson(H), EYieldType::Gold, Salary, TEXT("Salary")); }
-				else { bOwed = true; }
-				const float Div = GetSalaryDivinity(World, H);   // 神性俸 = 金币 × 0.4（D7-2b），国库有就发，没有不算欠
-				if (Div > 0.0f && XWHoldings::Get(World, SalaryPurse, EYieldType::Divinity) >= Div) { XWHoldings::Transfer(World, SalaryPurse, FHolder::AccountOf(H), EYieldType::Divinity, Div, TEXT("Salary")); }
-			}
-			if (XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f && XWCombatStats::GetUpkeepFor(*Person, World.CombatParams) >= P.ArrearsUpkeepMin) { bOwed = true; }
-			if (!bOwed)
-			{
-				if (const int32 Owed = XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter))   // 补发了清零；欠着时加的愤怒退回去（L7b）
-				{
-					XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter, -Owed);
-					XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), -P.ArrearsAnger * Owed, TEXT("ArrearsPaid"));
-				}
-				continue;
-			}
-			XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter);
-			XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), P.ArrearsAnger, TEXT("Arrears"));   // 欠饷让心气下降（第一版落地 L7b）
-			const FPersonHandle Blame = City->bIsCapital || H == Governor || !Governor.IsSet() ? King : Governor;
-			if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsResentmentTurns)
-			{
-				XWNetwork::Add(World, Me, TEXT("Hatred"), FNetNode::Of(Blame), P.ArrearsResentment, TEXT("Arrears"));
-			}
-		}
-	}
+	PaySalaries(World, CityHandle, City, P, Civ, Purse, King, Governor);
+	PayCitizenWages(World, City, P);
+	PayFiefShare(World, CityHandle, Earned, Purse, King);
 
-	// ①b 工钱（L9c 交易第二轮，用户定 5）：城里每个成年市民拿 `CitizenWage`，凭空进个人持有（新钱）
-	for (FPersonHandle H : City->Citizens)   // 市民名单序：确定
-	{
-		const FPerson* Person = World.GetEntities().FindPerson(H);
-		if (!Person || Person->IsMonster() || !XWLifeStage::IsAdult(*Person)) { continue; }
-		if (P.CitizenWage > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(H), EYieldType::Gold, P.CitizenWage, TEXT("Wage")); }
-	}
-
-	// ①c 封地分成（2.0 落地 B7-5）：封君从这座城的产出拿爵表那几成（金币进本人持有、神性进他的个人账），走城库、不碰国库；王自己的不算
-	if (const FPersonHandle Lord = XWOffices::GetFiefLord(World, CityHandle); Lord.IsSet() && Lord != King)
-	{
-		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, Lord)))
-		{
-			// 多抽（内容审核第 2 批，用户 11-12 定甲）：照现有贪的公式多拿一份金币，记进这座城今年年账的「贪」（贪的人另记成他）；神性不贪
-			const float Skim = Peer->SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(EYieldType::Gold)) * FMath::Clamp(GetGraftRate(World, Lord), 0.0f, 1.0f) * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSkimPct")).Percent / 100.0f);   // 土地均分令减半、土地自由令加倍（内容审核第 5 批）
-			if (Skim > 0.0f && XWHoldings::Get(World, Purse, EYieldType::Gold) >= Skim)
-			{
-				XWHoldings::Transfer(World, Purse, FHolder::OfPerson(Lord), EYieldType::Gold, Skim, TEXT("FiefSkim"));
-				FCityRevenue& Skimmed = Ledger(World, CityHandle);
-				Skimmed.Graft.Add(EYieldType::Gold, Skim);
-				Skimmed.FiefSkim += Skim;
-				Skimmed.FiefSkimmer = Lord;
-			}
-			for (const EYieldType Y : { EYieldType::Gold, EYieldType::Divinity })
-			{
-				const float SharePct = Peer->SharePct + XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("FiefSharePct"), 0.0f);   // 土地自由令（内容审核第 5 批）
-				const float Share = SharePct / 100.0f * FMath::Max(0.0f, Earned.Get(Y));
-				if (Share > 0.0f && XWHoldings::Get(World, Purse, Y) >= Share) { XWHoldings::Transfer(World, Purse, Y == EYieldType::Gold ? FHolder::OfPerson(Lord) : FHolder::AccountOf(Lord), Y, Share, TEXT("FiefShare")); }
-			}
-		}
-	}
-
-	// ② 上交（首都以外，交得上的时候）：比例 × 本回合产出；城主截留一份、贪一份（L4-2、L4-4）
+	// ② 上交（首都以外，交得上的时候）：比例 × 本回合产出；城主截留一份、贪一份
 	FCityRevenue& R = Ledger(World, CityHandle);
 	if (!City->bIsCapital && !IsCutOff(World, CityHandle))
 	{
@@ -389,7 +405,7 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 		}
 	}
 
-	// ③ 城库连着负几个回合：满了请示少交（每一国的城主都递奏章，L8c5 起别国的王也朱批）
+	// ③ 城库连着负几个回合：满了请示少交（每一国的城主都递奏章，别国的王也朱批）
 	if (City->bIsCapital) { return; }
 	R.NegativeTurns = XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f ? R.NegativeTurns + 1 : 0;
 	if (R.NegativeTurns == P.RemissionNegativeTurns && CanGrantRemission(World, Civ, CityHandle))
@@ -409,7 +425,7 @@ void TickTurn(FXWWorld& World)
 		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FNetNode CityNode = FNetNode::Of(H), CivNode = FNetNode::Of(City->Civilization);
 		if (XWNetwork::GetCount(World, CityNode, CivNode, RemissionCounter) > 0) { XWNetwork::AddCount(World, CityNode, CivNode, RemissionCounter, -1); }   // 减免倒数
-		// 城库负了：L8c5 起别国的王下敕令「拨款」（规则兜底 King.Edict），不再由这里替他补平
+		// 城库负了：别国的王下敕令「拨款」（规则兜底 King.Edict），这里不替他补平
 	}
 }
 

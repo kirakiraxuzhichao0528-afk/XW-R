@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 三级交易的城与人两级：集市与私下买卖（第一版落地 L8c6b；规则见 Market.h）
+// 三级交易的城与人两级：集市与私下买卖（规则见 Market.h）
 
 #include "World/Market.h"
 #include "World/Modifiers.h"
@@ -28,7 +28,7 @@
 
 namespace
 {
-	const FMarketParams& MarketP() { return XWParams::Get<FMarketParams>(); }   // 不叫 MP：同一个合并编译单元里有民心的 MP（2026-11-01 加文件后撞名）
+	const FMarketParams& MarketP() { return XWParams::Get<FMarketParams>(); }   // 不叫 MP：同一个合并编译单元里有民心的 MP，会撞名
 
 	XWMarket::FHoldBack& HoldBack() { static XWMarket::FHoldBack Fn = nullptr; return Fn; }
 
@@ -54,7 +54,7 @@ namespace
 	float ValueOf(const FXWWorld& World, FCivilizationHandle SellerCiv, FCivilizationHandle BuyerCiv, FItemHandle Item)
 	{
 		FDealItem D;
-		D.Kind = (uint8)EDealItemKind::Item;
+		D.Kind = static_cast<uint8>(EDealItemKind::Item);
 		D.Item = Item;
 		return XWDiplomacy::ValueDealItem(World, SellerCiv, BuyerCiv, D, /*bReceives*/ false);
 	}
@@ -165,10 +165,10 @@ namespace
 		TArray<FItemHandle> Stock;
 		XWItems::GetStoredIn(World, City, Stock);
 		Stock.Sort();
-		Stock.RemoveAll([&World](FItemHandle H) { return XWCommerce::IsOnAuction(World, H); });   // 挂在拍卖会上的不上集市（L9c T5）
+		Stock.RemoveAll([&World](FItemHandle H) { return XWCommerce::IsOnAuction(World, H); });   // 挂在拍卖会上的不上集市
 		if (bHoldBack && HoldBack()) { HoldBack()(World, City, Stock); }
 		Out = MoveTemp(Stock);
-		for (const FConsignment& C : World.Commerce.Consignments)   // 寄卖的（挂的先后，L9c 交易第二轮）
+		for (const FConsignment& C : World.Commerce.Consignments)   // 寄卖的（挂的先后）
 		{
 			if (C.City == City && IsConsigned(World, C.Item)) { Out.Add(C.Item); }
 		}
@@ -196,7 +196,7 @@ bool IsOpenGoods(const FXWWorld& World, FItemHandle Item)
 {
 	const FItemInstance* It = World.Items.Find(Item);
 	const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-	return Def && Def->Category == XWItems::GetAppeasementCategory() && (It->Tier == (uint8)EAppeasementTier::Perfect || It->Tier == (uint8)EAppeasementTier::Mythic);
+	return Def && Def->Category == XWItems::GetAppeasementCategory() && (It->Tier == static_cast<uint8>(EAppeasementTier::Perfect) || It->Tier == static_cast<uint8>(EAppeasementTier::Mythic));
 }
 
 bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City)
@@ -208,7 +208,7 @@ bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City)
 	{
 		if (B->Civilization == C->Civilization) { return true; }   // 全国集市
 		return XWPacts::AreAllies(World, B->Civilization, C->Civilization)
-			|| XWDiplomacy::HasAgreement(World, C->Civilization, B->Civilization, EDealItemKind::OpenBorders);   // 同盟、对方给我们开放了边界；别的外国人买不了（L9c 货物流通收拢 G3）
+			|| XWDiplomacy::HasAgreement(World, C->Civilization, B->Civilization, EDealItemKind::OpenBorders);   // 同盟、对方给我们开放了边界；别的外国人买不了
 	}
 	return GetMarketOf(World, Buyer) == City;   // 没有国籍的人站过去才能买
 }
@@ -275,7 +275,7 @@ int32 GetLuxuryOnSale(const FXWWorld& World, FCityHandle City, FName Resource)
 	const FCity* C = World.GetCities().Find(City);
 	const FCivilization* Civ = C && C->bIsCapital ? World.GetEntities().FindCivilization(C->Civilization) : nullptr;
 	const FResourceDefinition* Res = XWResources::Find(Resource);
-	if (!Civ || !Res || (Res->Class != EResourceClass::Luxury && Res->Class != EResourceClass::Strategic)) { return 0; }   // 战略资源也上（L9c 货物流通收拢 G3）
+	if (!Civ || !Res || (Res->Class != EResourceClass::Luxury && Res->Class != EResourceClass::Strategic)) { return 0; }   // 战略资源也上
 	int32 OnAuction = 0;
 	for (const FAuctionLot& L : World.Commerce.Lots) { if (L.Kind == EAuctionLotKind::Luxury && L.Civ == C->Civilization && L.Thing == Resource) { OnAuction += L.Units; } }
 	const int32 Keep = Res->Class == EResourceClass::Strategic ? MarketP().StrategicKeep : MarketP().LuxuryKeep;
@@ -291,7 +291,7 @@ namespace
 		const FPerson* B = World.GetEntities().FindPerson(Buyer);
 		if (!C || !B) { return -1.0f; }
 		FDealItem D;
-		D.Kind = (uint8)EDealItemKind::Resource;
+		D.Kind = static_cast<uint8>(EDealItemKind::Resource);
 		D.Id = Resource;
 		D.Amount = 1.0f;
 		const float Value = XWDiplomacy::ValueDealItem(World, C->Civilization, B->Civilization, D, /*bReceives*/ false);
@@ -373,7 +373,7 @@ FCommandResult BuyLuxury(FXWWorld& World, FPersonHandle Buyer, FCityHandle City,
 	const FPerson* BP = World.GetEntities().FindPerson(Buyer);
 	FCivilization* Home = Res && Res->Class == EResourceClass::Strategic && BP ? World.GetEntities().FindCivilization(BP->Civilization) : nullptr;
 	if (!Home && bCityFunds && BP) { Home = World.GetEntities().FindCivilization(BP->Civilization); }   // 拿城库的钱买的奇珍也进国库
-	if (Home) { Home->ResourceStockpile.FindOrAdd(Resource) += Units; }   // 战略资源进买家本国的库存（L9c 货物流通收拢 G3）
+	if (Home) { Home->ResourceStockpile.FindOrAdd(Resource) += Units; }   // 战略资源进买家本国的库存
 	else { XWHoldings::AddOwnLuxury(World, Buyer, Resource, Units); }
 	FWorldEvent E;
 	E.Kind = EWorldEventKind::ItemBought;
@@ -400,7 +400,7 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 	const float Value = ValueOf(World, C->Civilization, B->Civilization, Item);
 	if (Value <= 0.0f) { return -1.0f; }
 	float Markup = MarketP().Markup;
-	if (const FItemInstance* It = World.Items.Find(Item); It && Buyer != World.GetRulerOf(C->Civilization))   // 圣座专卖令：个人买装备更贵（王用国库买不算；内容审核第 5 批）
+	if (const FItemInstance* It = World.Items.Find(Item); It && Buyer != World.GetRulerOf(C->Civilization))   // 圣座专卖令：个人买装备更贵（王用国库买不算）
 	{
 		const FItemDef* Def = XWItems::FindDef(It->DefId);
 		if (Def && Def->Category == XWItems::GetEquipmentCategory()) { Markup += XWModifiers::Get(World, FModifierTarget::OfCity(City), TEXT("GearPricePct")).Percent / 100.0f; }
@@ -410,7 +410,7 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 		const float Opinion = B->Civilization.IsSet() ? XWDiplomacy::GetOpinion(World, C->Civilization, B->Civilization) : 0.0f;
 		Markup += FMath::Max(MarketP().ForeignMarkup, MarketP().ForeignMarkup + MarketP().ForeignMarkupPer50 * (-Opinion / 50.0f));
 	}
-	return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * (1.0f + Markup));   // 供需涨落（L9c T2）
+	return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * (1.0f + Markup));   // 供需涨落
 }
 
 float GetValue(const FXWWorld& World, FCityHandle City, FItemHandle Item)
@@ -430,9 +430,9 @@ FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle 
 {
 	const FPerson* B = Trader(World, Buyer);
 	if (!B) { return Result(false, TEXT("BadPerson"), TEXT("Command.MarketBadPerson")); }
-	const FCityHandle City = GetListingCity(World, Item);   // 全国集市（L9c 交易第二轮）：东西挂在哪就是哪座城的集市
+	const FCityHandle City = GetListingCity(World, Item);   // 全国集市：东西挂在哪就是哪座城的集市
 	const FCity* C = World.GetCities().Find(City);
-	const bool bOpen = C && B->Civilization.IsSet() && C->Civilization.IsSet() && IsOpenGoods(World, Item);   // 完美、神话叶子任何一国都能买（用户 11-15 第 58 问乙）；交战、禁运下面照旧挡
+	const bool bOpen = C && B->Civilization.IsSet() && C->Civilization.IsSet() && IsOpenGoods(World, Item);   // 完美、神话叶子任何一国都能买；交战、禁运下面照旧挡
 	if (!C || !(bOpen || CanReach(World, Buyer, City))) { return Result(false, TEXT("NoMarket"), TEXT("Command.MarketNoMarket")); }
 	if (Carries(World, Buyer, Item)) { return Result(false, TEXT("BadPerson"), TEXT("Command.MarketBadPerson")); }   // 不买自己寄卖的
 	TArray<FItemHandle> Listed;
@@ -467,7 +467,7 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool 
 		const FCity* C = World.GetCities().Find(City);
 		if (Def && Def->Category == XWItems::GetAppeasementCategory() && B && C)
 		{
-			XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("Bought.T%d.%s.%s"), (int32)It->Tier, B->Civilization == C->Civilization ? TEXT("own") : TEXT("foreign"), bCityFunds ? TEXT("treasury") : TEXT("person"))), B->Civilization.Index);
+			XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("Bought.T%d.%s.%s"), static_cast<int32>(It->Tier), B->Civilization == C->Civilization ? TEXT("own") : TEXT("foreign"), bCityFunds ? TEXT("treasury") : TEXT("person"))), B->Civilization.Index);
 		}
 	}
 	const FConsignment* Cons = World.Commerce.Consignments.FindByPredicate([Item](const FConsignment& X) { return X.Item == Item; });
@@ -476,14 +476,14 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool 
 	if (!XWItems::MoveTo(World, Item, BoughtInto(World, Buyer, bCityFunds))) { return Result(false, TEXT("CannotCarry"), TEXT("Command.MarketCannotCarry")); }
 	FHolder Payer;
 	PayerOf(World, Buyer, bCityFunds, Payer);
-	if (Seller.IsSet())   // 寄卖：卖方拿九成，其余进城库（L9c 交易第二轮）
+	if (Seller.IsSet())   // 寄卖：卖方拿九成，其余进城库
 	{
 		const float ToSeller = FMath::FloorToFloat(Price * MarketP().ConsignSellerShare);
 		XWHoldings::Transfer(World, Payer, FHolder::OfPerson(Seller), EYieldType::Gold, ToSeller, TEXT("Consign"), Buyer);
 		XWHoldings::Transfer(World, Payer, FHolder::OfCity(City), EYieldType::Gold, Price - ToSeller, TEXT("ConsignFee"), Buyer);
 	}
 	else { XWHoldings::Transfer(World, Payer, FHolder::OfCity(City), EYieldType::Gold, Price, TEXT("MarketBuy"), Buyer); }
-	XWCommerce::NoteBought(World, City, XWCommerce::GetGoodsKey(World, Item));   // 买走 × 1.1（L9c T2）
+	XWCommerce::NoteBought(World, City, XWCommerce::GetGoodsKey(World, Item));   // 买走 × 1.1
 	NoteTrade(World, EWorldEventKind::ItemBought, Buyer, Seller, City, Item, Price);
 	return R;
 }
@@ -573,14 +573,14 @@ FCommandResult Sell(FXWWorld& World, FPersonHandle Seller, FItemHandle Item)
 	const float Gold = GetBuyback(World, City, Item);
 	if (!XWItems::MoveTo(World, Item, FItemLocation::InCity(City))) { return Result(false, TEXT("CannotStore"), TEXT("Command.MarketCannotStore")); }
 	XWHoldings::Transfer(World, FHolder::OfCity(City), FHolder::OfPerson(Seller), EYieldType::Gold, Gold, TEXT("MarketSell"), Seller);
-	XWCommerce::NoteSold(World, City, XWCommerce::GetGoodsKey(World, Item));   // 卖进 × 0.9（L9c T2）
+	XWCommerce::NoteSold(World, City, XWCommerce::GetGoodsKey(World, Item));   // 卖进 × 0.9
 	NoteTrade(World, EWorldEventKind::ItemSold, Seller, FPersonHandle(), City, Item, Gold);
 	return R;
 }
 
 } // namespace XWMarket
 
-// 个人出钱打造照集市当场买料（L9c 交易第二轮）：价钱与付钱登记给打造，打造不回头调集市
+// 个人出钱打造照集市当场买料：价钱与付钱登记给打造，打造不回头调集市
 namespace
 {
 	float PatronMarketPrice(const FXWWorld& World, FCityHandle Market, FPersonHandle Buyer, FItemHandle Item, FName Resource)

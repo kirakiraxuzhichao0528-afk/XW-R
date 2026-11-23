@@ -10,7 +10,7 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 建城规划（第一版落地 L4-8，2026-10-25 用户定问题 8 甲 + N5a 甲 + N5b；系统卡 LAND.Production「建城规划」）
+ * 建城规划（系统卡 LAND.Production「建城规划」）
  * ============================================================================
  *
  * | 项 | 规则 |
@@ -25,9 +25,10 @@ class FXWWorld;
 /** 规划里一项是什么 */
 enum class ECityPlanKind : uint8
 {
-	District = 0,   // 新楼：一条线的第一级，写格（2.0 落地 B5：原「区域」；Id 是楼）
+	District = 0,   // 新楼：一条线的第一级，写格（枚举名沿用 District；Id 是楼）
 	Building,       // 升到这一栋（原地升级，不写格）
 	Wonder,
+	Improvement,    // 改良：写格；Id 是改良表 Id（加在末尾，存档按 uint8 存，旧档不错位）
 	Num
 };
 
@@ -44,9 +45,9 @@ struct FCityPlanItem
 
 	friend FArchive& operator<<(FArchive& Ar, FCityPlanItem& I)
 	{
-		uint8 K = (uint8)I.Kind;
+		uint8 K = static_cast<uint8>(I.Kind);
 		Ar << K << I.Id << I.Tile;
-		I.Kind = (ECityPlanKind)K;
+		I.Kind = static_cast<ECityPlanKind>(K);
 		return Ar;
 	}
 };

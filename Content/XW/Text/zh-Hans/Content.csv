@@ -3,18 +3,18 @@
 God.Deep.AncientCiv,伊哈·恩斯雷
 God.Deep.God,达贡
 God.Deep.Name,达贡
-God.Deep.Trait,潮起不落·万血归海
+God.Deep.Trait,深渊之父
 
 God.Ember.AncientCiv,福马尔哈特
 God.Ember.God,克图格亚
 God.Ember.Name,克图格亚
-God.Ember.Trait,熄而不灭·烬中重燃
+God.Ember.Trait,活焰
 
 
 God.Scale.AncientCiv,瓦卢西亚
 God.Scale.God,伊格
 God.Scale.Name,伊格
-God.Scale.Trait,舍身不死·蜕尽还生
+God.Scale.Trait,众蛇之父
 
 God.Shub.AncientCiv,千子之林
 God.Shub.God,莎布·尼古拉斯
@@ -23,7 +23,7 @@ God.Shub.Trait,黑山羊·千子之母
 God.Slumber.AncientCiv,拉莱耶
 God.Slumber.God,克苏鲁
 God.Slumber.Name,克苏鲁
-God.Slumber.Trait,长眠不醒·万梦归真
+God.Slumber.Trait,拉莱耶之主
 
 
 
@@ -32,17 +32,17 @@ God.TraitNumbered,{Name}·其{Index}
 God.Wind.AncientCiv,波瑞亚
 God.Wind.God,伊塔库亚
 God.Wind.Name,伊塔库亚
-God.Wind.Trait,行无踪迹·至处即终
+God.Wind.Trait,踏风者
 
 God.Yellow.AncientCiv,卡尔克萨
 God.Yellow.God,哈斯塔
 God.Yellow.Name,哈斯塔
-God.Yellow.Trait,读之不忘·印随言生
+God.Yellow.Trait,黄衣之王
 
 God.Yog.AncientCiv,亚狄斯
 God.Yog.God,犹格·索托斯
 God.Yog.Name,犹格·索托斯
-God.Yog.Trait,无始无终·万门同枢
+God.Yog.Trait,门之钥
 
 Item.Appeasement.Generic,理性之叶
 

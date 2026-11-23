@@ -34,7 +34,7 @@ class FMapGenContext;
  *   规则系统下**只加一条规则**，别处都不动。
  *   本作会写几百个事件、写好几年，每个都可能想要一种新的"地方"。
  *
- * 【当前状态】M0.3e 只做框架 + 五条示例规则，完整标签清单等事件系统设计时再扩。
+ * 【当前状态】只有框架 + 五条示例规则，完整标签清单等事件系统设计时再扩。
  * ============================================================================
  */
 
@@ -64,14 +64,14 @@ struct FSemanticTag
 	 */
 	int32 Subject = INDEX_NONE;
 
-	/** MF.7 存档 */
+	/** 存档 */
 	friend FArchive& operator<<(FArchive& Ar, FSemanticTag& T)
 	{
-		uint8 TypeByte = (uint8)T.TargetType;
+		uint8 TypeByte = static_cast<uint8>(T.TargetType);
 		Ar << T.Name << TypeByte << T.TargetIndex << T.Subject;
 		if (Ar.IsLoading())
 		{
-			T.TargetType = (ESemanticTargetType)TypeByte;
+			T.TargetType = static_cast<ESemanticTargetType>(TypeByte);
 		}
 		return Ar;
 	}
@@ -126,7 +126,7 @@ public:
 		}
 	}
 
-	/** MF.7 存档 */
+	/** 存档 */
 	friend FArchive& operator<<(FArchive& Ar, FSemanticTagTable& Table)
 	{
 		Ar << Table.Tags;
@@ -151,7 +151,7 @@ struct FSemanticRule
 	TFunction<void(const FMapGenContext&, FSemanticTagTable&)> Evaluate;
 };
 
-/** M0.3e 的五条示例规则。完整清单待事件系统设计时扩充。 */
+/** 五条示例规则。完整清单待事件系统设计时扩充。 */
 namespace XWSemanticRules
 {
 	XWCORE_API const TArray<FSemanticRule>& GetDefaultRules();

@@ -24,7 +24,7 @@ namespace
 		return bLoaded;
 	}
 
-	/** 读 `Buildings.csv`（2026-09-26 起数据驱动，ER-6-10D D-2；原来写死在这个文件里，靠 Git 兜底） */
+	/** 读 `Buildings.csv` */
 	void LoadBuildings(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Line"), TEXT("Level"), TEXT("MinPop"), TEXT("Effects"),
@@ -93,7 +93,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GBuildingTable(TEXT("Buildings"), [](TArray<FString>& OutErrors) { LoadBuildings(OutErrors); });
-	FXWTextRefreshRegistrar GBuildingText([]() { for (FBuildingDef& D : BuildingStorage()) { D.DisplayName = XWData::Text(TEXT("Buildings"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GBuildingText([]() { for (FBuildingDef& D : BuildingStorage()) { D.DisplayName = XWData::Text(TEXT("Buildings"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 
 }
 
@@ -110,7 +110,7 @@ const TArray<FBuildingDef>& GetAll()
 
 bool IsKind(FName Id, FName Kind)
 {
-	return Id == Kind;   // 神的特色替换 2026-11-08 删（D3-1），只认自己
+	return Id == Kind;   // 只认自己
 }
 
 const FBuildingDef* Find(FName Id)

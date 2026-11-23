@@ -74,7 +74,7 @@ bool Check(const FXWWorld& World, const FPlacementGroups& Groups, int32 Tile, TF
 			return K == TEXT("MinCenter") ? D >= P.Number : D <= P.Number;
 		}
 		if (K == TEXT("NearCenter")) { return City && Around.Contains(City->CenterTile); }
-		if (K == TEXT("NearBuilding"))   // 挨着这几条楼线之一（2.0 落地 B5：原 NearDistrict）
+		if (K == TEXT("NearBuilding"))   // 挨着这几条楼线之一
 		{
 			return AnyAround([&](int32 T)
 			{

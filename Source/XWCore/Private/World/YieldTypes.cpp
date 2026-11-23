@@ -26,7 +26,7 @@ const TCHAR* GetYieldName(EYieldType Yield)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetYieldName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetYieldName */
 const TCHAR* GetYieldId(EYieldType Value)
 {
 	switch (Value)
@@ -44,12 +44,12 @@ const TCHAR* GetYieldId(EYieldType Value)
 FString FYields::ToString() const
 {
 	TArray<FString> Parts;
-	for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EYieldType::Num); ++Index)
 	{
 		if (!FMath::IsNearlyZero(Values[Index]))
 		{
 			Parts.Add(FString::Printf(TEXT("%s %.1f"),
-				GetYieldName((EYieldType)Index), Values[Index]));
+				GetYieldName(static_cast<EYieldType>(Index)), Values[Index]));
 		}
 	}
 	return Parts.Num() > 0 ? FString::Join(Parts, TEXT("  ")) : XWText::Str(TEXT("Yield.None"));
@@ -60,7 +60,7 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 {
 	FYields Result;
 
-	// ⭐ 神迹格（2026-09-25，ER-4-5a）：可工作的给神迹表的产出，**取代**地形 / 地貌 / 资源；
+	// 神迹格：可工作的给神迹表的产出，**取代**地形 / 地貌 / 资源；
 	//    不可工作的（不可通行）没有产出。神迹格上也不会有改良。
 	if (Tile.Landmark.IsValid())
 	{
@@ -73,23 +73,23 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 	// 三层逐项相加，与移动消耗的处理方式一致：
 	// 起伏定基础、地貌叠加。这样"丘陵森林"自然等于两者之和，
 	// 不用为每种组合单独列表。
-	Result += TerrainYields[(int32)Tile.Terrain];
-	Result += FeatureYields[(int32)Tile.Feature];
-	Result += ElevationYields[(int32)Tile.Elevation];
+	Result += TerrainYields[static_cast<int32>(Tile.Terrain)];
+	Result += FeatureYields[static_cast<int32>(Tile.Feature)];
+	Result += ElevationYields[static_cast<int32>(Tile.Elevation)];
 
-	// ⭐ 泛滥平原按底下的地形给（2026-09-24，ER-1-4，civilopedia 三个泛滥平原页）：
+	// 泛滥平原按底下的地形给（civilopedia 三个泛滥平原页）：
 	//    沙漠泛滥平原 +2 食物；草原 / 平原泛滥平原与底地形相同，不加。
 	//    ⚠️ 本作只有一种泛滥平原地貌，所以不能走 FeatureYields 这张定长表。
-	if (Tile.Feature == EFeatureType::Floodplains && (int32)Tile.Terrain < (int32)ETerrainType::Num)
+	if (Tile.Feature == EFeatureType::Floodplains && static_cast<int32>(Tile.Terrain) < static_cast<int32>(ETerrainType::Num))
 	{
-		Result += FloodplainYields[(int32)Tile.Terrain];   // L9c-E1：沙漠 + 2 食物原来写死在这里，挪进 TerrainYields.csv 的 Floodplain 行
+		Result += FloodplainYields[static_cast<int32>(Tile.Terrain)];   // 数在 TerrainYields.csv 的 Floodplain 行
 	}
 
-	// ⭐ 资源的产出（M5.1）。
+	// 资源的产出。
 	//
-	// ⚠️ 安抚物那一类的 Yields 恒为空 —— 它产出的是"走过去能采到一件实物"，
+	// 安抚物那一类的 Yields 恒为空 —— 它产出的是"走过去能采到一件实物"，
 	//    不是地块产出。所以这里不需要按类分支，加上去就是了。
-	const FImprovementDef* Improvement =   // 被破坏的不算（d4-c）
+	const FImprovementDef* Improvement =   // 被破坏的不算
 		Tile.GetWorkingImprovement().IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
 
 	if (Tile.Resource.IsValid())
@@ -99,7 +99,7 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 		{
 			Result += Resource->Yields;
 
-			// ⭐ 文明6：资源**改良之后才给全额**。
+			// 文明6：资源**改良之后才给全额**。
 			// ⚠️ 只有"配得上"的改良才算 —— 在铁矿上盖农场不给加成。
 			if (Improvement && Improvement->Improves(Resource->Name))
 			{
@@ -108,11 +108,11 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 		}
 	}
 
-	// ⭐ 改良设施本身的产出（与资源加成是两回事）
+	// 改良设施本身的产出（与资源加成是两回事）
 	if (Improvement)
 	{
 		Result += Improvement->Yields;
-		Result += XWModifiers::SumTileYields(Improvement->Effects, Tile);   // 改良给自己这一格的加成（Effects 列，如麦田临河 +1 生产；3d-3b）
+		Result += XWModifiers::SumTileYields(Improvement->Effects, Tile);   // 改良给自己这一格的加成（Effects 列，如麦田临河 +1 生产）
 	}
 
 	// 产出不应为负。地貌可以扣（比如雨林扣生产力），但不能扣成负数。
@@ -134,7 +134,7 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 		return Result;   // 神迹格自己不吃相邻神迹
 	}
 
-	// ⭐ 相邻神迹：同一个神迹对这一格只算一次（它可能有好几格挨着这格）
+	// 相邻神迹：同一个神迹对这一格只算一次（它可能有好几格挨着这格）
 	TArray<int32> Neighbors;
 	Map.GetGrid().GetNeighbors(TileIndex, Neighbors);
 	TArray<FLandmarkId, TInlineAllocator<6>> Seen;
@@ -152,7 +152,7 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 		// 骨田（百内国家公园）：相邻格的**地形**产出翻倍 —— 再加一份地形产出
 		if (Landmark->HasEffect(ELandmarkEffect::DoubleAdjacentTerrain))
 		{
-			Result += TerrainYields[(int32)Tile.Terrain];
+			Result += TerrainYields[static_cast<int32>(Tile.Terrain)];
 		}
 	}
 
@@ -161,7 +161,7 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 
 namespace
 {
-	// 地块的基础产出（第一版落地 L9c-E1 从这里挪进 TerrainYields.csv，数不变）：地形、地貌、起伏各一行，泛滥平原按底下的地形另加
+	// 地块的基础产出（TerrainYields.csv）：地形、地貌、起伏各一行，泛滥平原按底下的地形另加
 	FYieldTable& TerrainTable() { static FYieldTable T; return T; }
 	bool& TerrainTableLoaded() { static bool b = false; return b; }
 
@@ -179,17 +179,17 @@ namespace
 				ETerrainType Terrain = ETerrainType::Num;
 				EFeatureType Feature = EFeatureType::Num;
 				EElevationType Elevation = EElevationType::Num;
-				if ((Kind == TEXT("Terrain") || Kind == TEXT("Floodplain")) && XWData::FindEnumByName(Id, &GetTerrainId, Terrain)) { Y = Kind == TEXT("Terrain") ? &Out.TerrainYields[(int32)Terrain] : &Out.FloodplainYields[(int32)Terrain]; }
-				else if (Kind == TEXT("Feature") && XWData::FindEnumByName(Id, &GetFeatureId, Feature)) { Y = &Out.FeatureYields[(int32)Feature]; }
-				else if (Kind == TEXT("Elevation") && XWData::FindEnumByName(Id, &GetElevationId, Elevation)) { Y = &Out.ElevationYields[(int32)Elevation]; }
+				if ((Kind == TEXT("Terrain") || Kind == TEXT("Floodplain")) && XWData::FindEnumByName(Id, &GetTerrainId, Terrain)) { Y = Kind == TEXT("Terrain") ? &Out.TerrainYields[static_cast<int32>(Terrain)] : &Out.FloodplainYields[static_cast<int32>(Terrain)]; }
+				else if (Kind == TEXT("Feature") && XWData::FindEnumByName(Id, &GetFeatureId, Feature)) { Y = &Out.FeatureYields[static_cast<int32>(Feature)]; }
+				else if (Kind == TEXT("Elevation") && XWData::FindEnumByName(Id, &GetElevationId, Elevation)) { Y = &Out.ElevationYields[static_cast<int32>(Elevation)]; }
 				if (!Y) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown ") + Kind + TEXT(": ") + Id); continue; }
-				for (int32 K = 0; K < (int32)EYieldType::Num; ++K)
+				for (int32 K = 0; K < static_cast<int32>(EYieldType::Num); ++K)
 				{
-					const int32 Col = T.FindColumn(GetYieldId((EYieldType)K));
+					const int32 Col = T.FindColumn(GetYieldId(static_cast<EYieldType>(K)));
 					if (Col == INDEX_NONE || T.Get(Row, Col).TrimStartAndEnd().IsEmpty()) { continue; }
 					float V = 0.0f;
 					XWData::ParseFloat(T, Row, Col, V, OutErrors);
-					Y->Set((EYieldType)K, V);
+					Y->Set(static_cast<EYieldType>(K), V);
 				}
 			}
 		}

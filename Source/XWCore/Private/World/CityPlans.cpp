@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 建城规划（第一版落地 L4-8；规则见 CityPlans.h）
+// 建城规划（规则见 CityPlans.h）
 
 #include "World/CityPlans.h"
 
@@ -10,6 +10,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
 #include "World/Governor.h"
+#include "World/ImprovementTypes.h"
 #include "World/Wonders.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -21,6 +22,7 @@ const TCHAR* GetCityPlanKindId(ECityPlanKind Kind)
 	case ECityPlanKind::District: return TEXT("District");
 	case ECityPlanKind::Building: return TEXT("Building");
 	case ECityPlanKind::Wonder: return TEXT("Wonder");
+	case ECityPlanKind::Improvement: return TEXT("Improvement");
 	default: return TEXT("None");
 	}
 }
@@ -95,6 +97,12 @@ bool IsDone(const FXWWorld& World, FCityHandle City, const FCityPlanItem& Item)
 		for (const TPair<int32, FName>& W : World.GetMap().GetConstructedWonders()) { if (W.Value == Item.Id) { return true; } }   // 谁建的都算：神迹只有一座
 		return false;
 	}
+	case ECityPlanKind::Improvement:
+	{
+		const FImprovementId Want = XWImprovements::FindId(Item.Id);
+		if (!Want.IsValid() || !World.GetGrid().IsValidIndex(Item.Tile)) { return true; }   // 表里没了：当作做完
+		return World.GetMap().GetTile(Item.Tile).GetWorkingImprovement() == Want;   // 那一格已经是它、没被劫掠
+	}
 	default: return true;
 	}
 }
@@ -106,6 +114,7 @@ bool IsKnown(const FCityPlanItem& Item)
 	case ECityPlanKind::District: { const FBuildingDef* Def = XWBuilding::Find(Item.Id); return Def && Def->Level == 1 && Item.Tile != INDEX_NONE; }
 	case ECityPlanKind::Building: return XWBuilding::Find(Item.Id) != nullptr;
 	case ECityPlanKind::Wonder: return XWWonder::Find(Item.Id) != nullptr && Item.Tile != INDEX_NONE;
+	case ECityPlanKind::Improvement: return XWImprovements::Find(Item.Id) != nullptr && Item.Tile != INDEX_NONE;
 	default: return false;
 	}
 }
@@ -115,6 +124,7 @@ FString Describe(const FCityPlanItem& Item)
 	FString Name = Item.Id.ToString();
 	if (Item.Kind == ECityPlanKind::District || Item.Kind == ECityPlanKind::Building) { if (const FBuildingDef* D = XWBuilding::Find(Item.Id)) { Name = D->DisplayName; } }
 	if (Item.Kind == ECityPlanKind::Wonder) { if (const FWonderDef* D = XWWonder::Find(Item.Id)) { Name = D->DisplayName; } }
+	if (Item.Kind == ECityPlanKind::Improvement) { if (const FImprovementDef* D = XWImprovements::Find(Item.Id)) { Name = D->DisplayName; } }
 	return Item.Tile != INDEX_NONE ? FString::Printf(TEXT("%s (%d)"), *Name, Item.Tile) : Name;
 }
 
@@ -131,7 +141,7 @@ void Suggest(const FXWWorld& World, FCityHandle City, TArray<FCityPlanItem>& Out
 
 void TickTurn(FXWWorld& World)
 {
-	// 主角的国新有的分城（建的、打下的）：有城主了就当作规划排空，城主递第一本营建献策（N5b）
+	// 主角的国新有的分城（建的、打下的）：有城主了就当作规划排空，城主递第一本营建献策
 	TArray<FCityHandle> All;
 	World.GetCities().GetAllCities(All);
 	for (FCityHandle H : All)

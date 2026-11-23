@@ -46,7 +46,6 @@ Command,Standby,,No,0,0,Player,待命（界面输入）
 Command,GoTo,,No,0,0,Player,前往（界面输入）
 Command,WorkTile,,No,0,0,Player,耕这一格（界面输入）
 Command,Starve,,No,0,0,Player,饿肚子选谁（AI 自动选）
-Command,Dequeue,,No,0,0,Player,撤下队列（界面输入）
 OracleAccepted,Extra.Yog.Spread,,No,0,0,Player,犹格与亚当的神谕只给主角
 OracleFulfilled,Extra.Yog.Spread,,No,0,0,Player,犹格与亚当的神谕只给主角
 OracleAccepted,Extra.Yog.Support,,No,0,0,Player,犹格与亚当的神谕只给主角

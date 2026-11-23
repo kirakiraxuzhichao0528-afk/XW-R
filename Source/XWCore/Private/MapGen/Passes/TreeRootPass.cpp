@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 树根：地图正中的浮空地块（2.0 落地 B2-3、B2-4；规则见 TreeRootPass.h）
+// 树根：地图正中的浮空地块（规则见 TreeRootPass.h）
 
 #include "MapGen/Passes/TreeRootPass.h"
 
@@ -21,7 +21,7 @@ void FTreeRootPass::Execute(FMapGenContext& Context)
 
 	// 1. 中心：正中那一格；是水就找附近最近的陆地（螺旋序：确定）
 	int32 Center = Grid.ToIndex(FHexOffset(Params.HexWidth / 2, Params.HexHeight / 2));
-	if (Center == INDEX_NONE) { return; }
+	if (!ensureMsgf(Center != INDEX_NONE, TEXT("[XW.MapGen] tree root: map center off grid (%d x %d)"), Params.HexWidth, Params.HexHeight)) { return; }
 	if (!Context.IsHexLand(Center) && Params.TreeRootSearchRadius > 0)
 	{
 		TArray<int32> Disk;

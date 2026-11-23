@@ -217,10 +217,11 @@ namespace
 				Order.Issuer = FNetNode::Of(H);   // 自己搬
 				Order.Leader = H;
 				Order.Target = FNetNode::Of(Picked);
-				Order.FromCity = FromHandle;   // 从哪座城搬走（城市面板「今年迁出」，第 94 问甲）
+				Order.FromCity = FromHandle;   // 从哪座城搬走（城市面板「今年迁出」）
 				Order.TargetTile = Target->CenterTile;
 				Order.Turns = FMath::Max(1, Plan.Turns) + 2;   // 一年走不到分几年；再多两年被挡的余量，过了作罢
-				if (XWErrands::Start(World, Order) == INDEX_NONE)
+				const int32 ErrandId = XWErrands::Start(World, Order);
+				if (!ensureMsgf(ErrandId != INDEX_NONE, TEXT("[XW.Relocation] could not start a relocate errand for a movable person")))
 				{
 					if (FPerson* Back = World.GetEntities().FindPerson(H)) { Back->MoveGoal = INDEX_NONE; }
 					XWMovement::EnterCity(World, H);   // 开不了差事（不该发生）：回城

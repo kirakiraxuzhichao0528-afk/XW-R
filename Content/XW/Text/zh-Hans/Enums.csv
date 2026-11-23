@@ -159,7 +159,6 @@ Enum.ECommandVerb.ChooseStory,剧情选择
 Enum.ECommandVerb.CityAttack,城出手
 Enum.ECommandVerb.CityPass,城空过
 Enum.ECommandVerb.Delegate,托管
-Enum.ECommandVerb.Dequeue,撤下
 Enum.ECommandVerb.EnqueueBuilding,排建筑
 Enum.ECommandVerb.EnqueueWonder,排构筑神迹
 Enum.ECommandVerb.EnterCity,进城

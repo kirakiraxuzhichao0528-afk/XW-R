@@ -47,7 +47,7 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 
 namespace
 {
-	/** 听世界事件：修改良的差事办成，这一格还建得了就建好（第一版落地 L2a-5b） */
+	/** 听世界事件：修改良的差事办成，这一格还建得了就建好 */
 	void ImproveOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount < 0.0f) { return; }
@@ -58,13 +58,13 @@ namespace
 		const FName ImprovementId = E->Goal;
 		if (XWImprove::CanBuildAt(World, Event.Civ, Tile, ImprovementId) != EImproveResult::Ok) { return; }
 		World.GetMapMutable().SetImprovement(Tile, XWImprovements::FindId(ImprovementId));
-		World.GetMapMutable().SetImprovementPillaged(Tile, false);   // 修复被毁的（2.0 落地 B5）：同一种改良，去掉被毁的标记
+		World.GetMapMutable().SetImprovementPillaged(Tile, false);   // 修复被毁的：同一种改良，去掉被毁的标记
 	}
 
 	FXWEventListenerRegistrar GImproveListener(&ImproveOnErrandEnded, nullptr);
 
 	/**
-	 * 哨堡挡人（L2a-5b）：这一格或相邻的格有没破坏的 `HaltsEnemies` 改良、它所在城的文明与 Viewer 敌对，就算敌方控制区。
+	 * 哨堡挡人：这一格或相邻的格有没破坏的 `HaltsEnemies` 改良、它所在城的文明与 Viewer 敌对，就算敌方控制区。
 	 * 登记给移动（`XWMoveOrders::IsInHostileZoneOfControl`），移动不回头调改良
 	 */
 	bool ImproveOutpostHalts(const FXWWorld& World, int32 TileIndex, const FPerson& Viewer)
@@ -97,7 +97,7 @@ namespace XWImprove
 {
 namespace
 {
-	/** 修改良的钱：这一格所属的那座城的库（首都 = 国库，第一版落地 L4-1）；不在本国领土里从国库出 */
+	/** 修改良的钱：这一格所属的那座城的库（首都 = 国库）；不在本国领土里从国库出 */
 	FHolder PayerOf(const FXWWorld& World, const FPerson& P)
 	{
 		const FCityHandle Owner = World.GetCities().GetTileOwner(P.TileIndex);
@@ -139,9 +139,7 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		return EImproveResult::OutsideTerritory;
 	}
 
-	// ⚠️⚠️ 解锁检查 —— Improvement 是**最后一条接上的**。
-	//    在此之前它和 District/Building/BuildTrack 一样，
-	//    除了取名字之外从来没被查过。
+	// 解锁检查
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Improvement, ImprovementId,
 		Civ->Progress, World.GetTrees()))
@@ -151,29 +149,29 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
-	// 修复（2.0 落地 B5：不再走排产，和新修一样派人去修）：这一格就是这种改良、被毁了
+	// 修复（和新修一样派人去修）：这一格就是这种改良、被毁了
 	if (Tile.Improvement.IsValid())
 	{
 		if (Tile.bImprovementPillaged && Tile.Improvement == XWImprovements::FindId(ImprovementId)) { return EImproveResult::Ok; }
 		return EImproveResult::AlreadyImproved;
 	}
 
-	// ⚠️ 区域占着的地不能再建改良 —— 一块地只能有一个用途
+	// 区域占着的地不能再建改良 —— 一块地只能有一个用途
 	if (World.GetDistricts().HasDistrictAt(TileIndex))
 	{
 		return EImproveResult::OccupiedByDistrict;
 	}
 
-	// 在建占格（2026-10-07）：排给了区域、构筑神迹的地也不能建改良
+	// 在建占格：排给了区域、构筑神迹的地也不能建改良
 	if (World.GetCities().IsTileReserved(TileIndex))
 	{
 		return EImproveResult::TileReserved;
 	}
 
-	// ⭐ 地形要对得上。
-	// ⚠️ 但**有对应资源时放行地形限制** —— 文明6 就是这样：
+	// 地形要对得上。
+	// 但**有对应资源时放行地形限制** —— 文明6 就是这样：
 	//    山羊长在丘陵上，牧场就能建在丘陵上，哪怕牧场本身没写允许丘陵。
-	// 资源显示（2026-09-26）：这个文明还看不见的资源当作不存在
+	// 资源显示：这个文明还看不见的资源当作不存在
 	const FResourceDefinition* TileResource =
 		Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
 	const bool bResourceMatches =
@@ -181,10 +179,10 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		&& XWResources::IsVisibleTo(*TileResource, &Civ->Progress)
 		&& Def->Improves(TileResource->Name);
 
-	// ⚠️⚠️ 只配资源的那几种（采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井）——
-	//    没有配得上的资源就免谈。⭐ 缺这一条之前它们的地形列表全是空的，
-	//    空的等于"不限"，于是一块空沙漠也能盖采石场。
-	// ⭐ 神迹格上不能放改良（civilopedia：自然奇观不可改动；2026-09-25 ER-4-5a）
+	// ⚠️ 只配资源的那几种（采石场 / 牧场 / 营地 / 种植园 / 渔船 / 油井）——
+	//    没有配得上的资源就免谈：它们的地形列表是空的，空的等于"不限"，
+	//    少了下面 bRequiresResource 这一条，一块空沙漠也能盖采石场。
+	// 神迹格上不能放改良（civilopedia：自然奇观不可改动）
 	if (Tile.Landmark.IsValid() || World.GetMap().HasConstructedWonder(TileIndex))   // 构筑神迹格同样不能改良
 	{
 		return EImproveResult::WrongTerrain;
@@ -198,12 +196,12 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	if (!bResourceMatches
 		&& !Def->MatchesTerrain(Tile.Terrain, Tile.Feature, Tile.Elevation))
 	{
-		// 各神的人能在别人修不了的地形上修（`HomeBuildSites.csv` 的 Improvements 列，B2-14 数据，2.0 落地 B5 接规则）
+		// 各神的人能在别人修不了的地形上修（`HomeBuildSites.csv` 的 Improvements 列）
 		const FHomeBuildSite* Home = XWBuildingTiles::FindHomeSite(World, CivHandle, TileIndex);
 		if (!Home || !Home->Improvements.Contains(ImprovementId)) { return EImproveResult::WrongTerrain; }
 	}
 
-	if (!CheckPlacement(World, *Def, TileIndex))   // 位置条件（5j）
+	if (!CheckPlacement(World, *Def, TileIndex))   // 位置条件
 	{
 		return EImproveResult::BadPlacement;
 	}
@@ -225,7 +223,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 		return EImproveResult::InvalidPerson;
 	}
 
-	// ⚠️ 人得真的站在那块地上 —— 这是"派人走过去"，不是遥控
+	// 人得真的站在那块地上 —— 这是"派人走过去"，不是遥控
 	if (!Person->IsOnMap())
 	{
 		return EImproveResult::NotOnMap;
@@ -248,7 +246,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	{
 		return EImproveResult::TileBeingWorked;
 	}
-	// 开工时付这一档的金币（L2a-5b），全部文明一样
+	// 开工时付金币，全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (!Civ || XWHoldings::Get(World, PayerOf(World, *Person), EYieldType::Gold) < GetGoldCost(World, ImprovementId))
 	{
@@ -261,7 +259,7 @@ float GetGoldCost(const FXWWorld& World, FName ImprovementId)
 {
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
 	const FDistrictParams& P = World.DistrictParams;
-	return FMath::Max(0.0f, Def ? P.ImprovementGold : 0.0f);   // 一个价（2.0 落地 B5：三档并一个）
+	return FMath::Max(0.0f, Def ? P.ImprovementGold : 0.0f);   // 一个价
 }
 
 FName GetTileWorkKind()
@@ -309,7 +307,7 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 		return Check;
 	}
 
-	// 第一版落地 L2a-5b：不再当场建好 —— 付钱、开一桩差事，这个人一直待在这一格，差事办成时建好（`ImproveOnErrandEnded`）
+	// 不当场建好 —— 付钱、开一桩差事，这个人一直待在这一格，差事办成时建好（`ImproveOnErrandEnded`）
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	const FCivilizationHandle CivHandle = Person->Civilization;
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
@@ -363,7 +361,7 @@ bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
 	const FPerson* P = World.GetEntities().FindPerson(By);
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Improving] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
 	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
+		FWorldEvent E;   // 最近发生的事
 		E.Kind = EWorldEventKind::ImprovementPillaged;
 		E.Other = By;
 		E.Tile = Tile;

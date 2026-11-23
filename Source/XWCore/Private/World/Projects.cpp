@@ -25,7 +25,7 @@
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
+/** 英文 Id：数据表、JSON 里认这个 */
 const TCHAR* GetProjectKindId(EProjectKind Value)
 {
 	switch (Value)
@@ -46,7 +46,7 @@ namespace
 	TArray<FProjectDef>& ProjectStorage() { static TArray<FProjectDef> T; return T; }
 	bool& ProjectLoaded() { static bool b = false; return b; }
 
-	/** 读 `Projects.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
+	/** 读 `Projects.csv` */
 	void LoadProjects(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("RequiredBuilding"),
@@ -84,7 +84,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GProjectTable(TEXT("Projects"), [](TArray<FString>& OutErrors) { LoadProjects(OutErrors); });
-	FXWTextRefreshRegistrar GProjectText([]() { for (FProjectDef& D : ProjectStorage()) { D.DisplayName = XWData::Text(TEXT("Projects"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GProjectText([]() { for (FProjectDef& D : ProjectStorage()) { D.DisplayName = XWData::Text(TEXT("Projects"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 
 	/** 跨表：前置建筑要在建筑表里 */
 	struct FProjectCheckRegistrar
@@ -164,7 +164,7 @@ namespace
 		return District && District->HasBuilding(Def.RequiredBuilding);
 	}
 
-	/** 招叶的主持（2.0 落地 B6-12）：这格楼里在工作的司祭及以上（名单序第一个；B10-5 用户 11-11 定从主教放宽到司祭，解开「升主教要叶子、招叶要主教」的死结） */
+	/** 招叶的主持：这格楼里在工作的司祭及以上（名单序第一个；不要求主教，免得「升主教要叶子、招叶要主教」成死结） */
 	FPersonHandle FindLeafHost(const FXWWorld& World, FDistrictHandle District)
 	{
 		const FDistrict* D = World.GetDistricts().Find(District);
@@ -187,7 +187,7 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
-		if (Def.ResultId == XWExploration::GetLeafCallResultId())   // 招叶（2.0 落地 B6-12）：司祭以上主持（B10-5），树在本国领土落几处、各给一张宝图；没有主持的人等着
+		if (Def.ResultId == XWExploration::GetLeafCallResultId())   // 招叶：司祭以上主持，树在本国领土落几处、各给一张宝图；没有主持的人等着
 		{
 			const FPersonHandle Host = FindLeafHost(World, District);
 			return Host.IsSet() && XWExploration::CallLeaves(World, City, Host) > 0;
@@ -197,7 +197,7 @@ namespace
 			FItemHandle Made;
 			return XWCrafting::Settle(World, City, *Active, Made);
 		}
-		if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸（L9c T1）：抄本进这座城的库
+		if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：抄本进这座城的库
 		{
 			return Active && XWSkillResearch::MakeCopy(World, City, Active->Target).IsSet();
 		}
@@ -228,7 +228,7 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
 
-	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要司祭以上（B10-5）主持（B6-12）
+	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要司祭以上主持
 
 	for (const FActiveProject& Active : City->Projects)
 	{
@@ -252,7 +252,7 @@ EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId, c
 	{
 		return EProjectResult::BadCraftOrder;
 	}
-	const bool bCopy = Def->ResultId == XWSkillResearch::CopyResultId;   // 抄录图纸：单子的 Equipment 栏写抄哪一张（L9c T1）
+	const bool bCopy = Def->ResultId == XWSkillResearch::CopyResultId;   // 抄录图纸：单子的 Equipment 栏写抄哪一张
 	if (bCopy && (!Order || CheckCopy(World, CityHandle, Order->Equipment) != EProjectResult::Ok))
 	{
 		return EProjectResult::BadCopyOrder;
@@ -309,14 +309,13 @@ void TickProjects(FXWWorld& World)
 			}
 
 			const FPerson* Patron = World.GetEntities().FindPerson(Active.Patron);
-			const FHolder Treasury = Patron && Patron->Civilization == City->Civilization ? FHolder::OfPerson(Active.Patron) : FHolder::OfCity(CityHandle);   // 本城的库（首都 = 国库，L4-1）；个人出钱的打造扣他自己的（L8c6-6）
+			const FHolder Treasury = Patron && Patron->Civilization == City->Civilization ? FHolder::OfPerson(Active.Patron) : FHolder::OfCity(CityHandle);   // 本城的库（首都 = 国库）；个人出钱的打造扣他自己的
 			const float Stock = XWHoldings::Get(World, Treasury, Def->CostYield);
 
 			if (Def->Kind == EProjectKind::Continuous)
 			{
-				// 换得回多少：神性从本文明的神身上扣（与神性收入同一条规则），神散空了就换不到
+				// 换得回多少：换来的神性直接来自阿撒托斯，不扣神（同城的神性产出）
 				float Gain = Def->GainAmount;
-				// 换来的神性直接来自阿撒托斯，不扣神（第一版落地 L5a-2，同城的神性产出）
 				if (Gain <= 0.0f || Def->GainAmount <= 0.0f) { continue; }
 
 				// 按实际换到的比例付；国库不够这一回合就不换
@@ -328,18 +327,18 @@ void TickProjects(FXWWorld& World)
 			}
 			else
 			{
-				const int32 Turns = GetTurns(World, CityHandle, *Def);   // 熟手在岗少挂几回合（L2a-5c）
+				const int32 Turns = GetTurns(World, CityHandle, *Def);   // 熟手在岗少挂几回合
 				if (Active.TurnsDone < Turns) { ++Active.TurnsDone; }
 				if (Active.TurnsDone < Turns) { continue; }
 
-				// 打造：挂着的时候料被用掉了（安抚物赐给要晋升的人、卖掉了）—— 撤下，不扣钱，城主下回合照现有的料重挑（L9c 货物流通收拢 G7：原来一直挂着等，整座城再也打不了别的）
+				// 打造：挂着的时候料被用掉了（安抚物赐给要晋升的人、卖掉了）—— 撤下，不扣钱，城主下回合照现有的料重挑（不撤会一直挂着等，整座城再也打不了别的）
 				if (Def->ResultId == XWCrafting::EquipmentResultId && !XWCrafting::CanSettle(World, CityHandle, Active))
 				{
 					City->Projects.RemoveAt(Index);
 					continue;
 				}
 
-				// 抄录图纸：挂着的时候这张不能抄了（原件交出去了）—— 撤下，不扣钱（L9c T1）
+				// 抄录图纸：挂着的时候这张不能抄了（原件交出去了）—— 撤下，不扣钱
 				if (Def->ResultId == XWSkillResearch::CopyResultId && CheckCopy(World, CityHandle, Active.Target) != EProjectResult::Ok)
 				{
 					City->Projects.RemoveAt(Index);
@@ -352,7 +351,7 @@ void TickProjects(FXWWorld& World)
 				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
 				if (!ApplyResult(World, CityHandle, *Def, Active.District, &Active)) { continue; }
 				{
-					FWorldEvent E;   // 最近发生的事（AI b5）
+					FWorldEvent E;   // 最近发生的事
 					E.Kind = EWorldEventKind::ProjectDelivered;
 					E.City = CityHandle;
 					E.Id = Def->Id;
@@ -367,7 +366,7 @@ void TickProjects(FXWWorld& World)
 
 int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 {
-	// 招叶：这座城的楼少挂几年（`CondenseTurns`：招叶坛、隐修院，2.0 落地 B6-12；原来是星），最少 1 年
+	// 招叶：这座城的楼少挂几年（`CondenseTurns`：招叶坛、隐修院），最少 1 年
 	int32 Base = Def.Turns;
 	if (Def.ResultId == XWExploration::GetLeafCallResultId())
 	{
@@ -385,7 +384,7 @@ int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
-	return Def.CostAmount;   // 招叶一次一个价（原凝固理性按件数付，2.0 落地 B6-12 删）
+	return Def.CostAmount;   // 招叶一次一个价
 }
 
 EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Skill)
@@ -397,7 +396,7 @@ EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Sk
 
 } // namespace XWProject
 
-// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调区域项目
+// 登记给星位图的跨表校验：星位图不回头调区域项目
 namespace
 {
 	bool ProjectExistsForProgress(FName Id) { return XWProject::Find(Id) != nullptr; }

@@ -139,7 +139,6 @@ Enum.ECommandVerb.ChooseStory,物語の選択
 Enum.ECommandVerb.CityAttack,都市攻撃
 Enum.ECommandVerb.CityPass,都市のパス
 Enum.ECommandVerb.Delegate,委任
-Enum.ECommandVerb.Dequeue,取り下げ
 Enum.ECommandVerb.EnqueueBuilding,建物を予約
 Enum.ECommandVerb.EnqueueWonder,構築神跡を予約
 Enum.ECommandVerb.EnterCity,都市に入る

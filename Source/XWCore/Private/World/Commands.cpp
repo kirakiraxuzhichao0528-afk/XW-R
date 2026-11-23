@@ -185,7 +185,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::GoTo:                return XWText::Ptr(TEXT("Enum.ECommandVerb.GoTo"));
 	case ECommandVerb::Standby:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Standby"));
 	case ECommandVerb::Delegate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Delegate"));
-	case ECommandVerb::Dequeue:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Dequeue"));
 	case ECommandVerb::Starve:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Starve"));
 	case ECommandVerb::PutOff:              return XWText::Ptr(TEXT("Enum.ECommandVerb.PutOff"));
 	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
@@ -286,7 +285,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Standby: return TEXT("Standby");
 	case ECommandVerb::Delegate: return TEXT("Delegate");
 	case ECommandVerb::CityPass: return TEXT("CityPass");
-	case ECommandVerb::Dequeue: return TEXT("Dequeue");
 	case ECommandVerb::Starve: return TEXT("Starve");
 	case ECommandVerb::PutOff: return TEXT("PutOff");
 	case ECommandVerb::Sacrifice: return TEXT("Sacrifice");
@@ -333,7 +331,7 @@ ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 	if (Verb <= ECommandVerb::FoundCity || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
 		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign || Verb == ECommandVerb::Ultimate) { return ECommandRole::Person; }   // 买卖、拍卖会   // 前往、待命、托管、耕这一格排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下、城空过、饿死排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下、城空过、饿死排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -799,6 +797,11 @@ namespace
 		const FCityHandle Home = World.GetCities().GetCityOf(A);
 		if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
 		if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练
+		const FCity* HomeCity = World.GetCities().Find(Home);
+		if (C.Issuer != A && World.GetCities().GetCityOf(C.Issuer) != Home && (!HomeCity || XWGovernor::GetMonarch(World, HomeCity->Civilization) != C.Issuer))
+		{
+			return Fail(TEXT("NotYourCity"), XWText::Str(TEXT("Command.NotYourCity")));   // 只收这座城的人、王下的
+		}
 		if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
 		{
 			if (World.GetCities().GetTileOwner(C.Tile) != Home) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
@@ -1031,11 +1034,6 @@ namespace
 		case ECommandVerb::CityPass:   // 城空过：正轮到这座城出手
 			return World.BattleZones.ContainsByPredicate([&C](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == C.City; })
 				? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
-		case ECommandVerb::Dequeue:   // 撤下
-		{
-			const FCity* City = World.GetCities().Find(C.City);
-			return City && City->ProductionQueue.IsValidIndex(C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));   // 不写 Slot = 队首
-		}
 		case ECommandVerb::Starve:   // 饿肚子选谁死
 		{
 			const FCity* City = World.GetCities().Find(C.City);
@@ -1405,11 +1403,6 @@ namespace
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
 		case ECommandVerb::WorkTile:   // 耕这一格：那一格有人就两人对调；他原来闲着，那人当场重新自动派地
 			return ExecuteWorkTile(World, C, A);
-		case ECommandVerb::Dequeue:
-		{
-			FCity* City = World.GetCities().Find(C.City);
-			return City && XWProduction::Shelve(*City, C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));
-		}
 		case ECommandVerb::Starve:
 			return ExecuteStarve(World, C, A);
 		case ECommandVerb::PutOff:
@@ -1782,12 +1775,6 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	JudgeObedience(World, Command, Result);
 	if (Result.bOk) { Result = Execute(World, Command); }
 	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账
-	// 排进去的那一项以前撤下过：接着它的进度造（AI 不撤下，存档表是空的）
-	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder))
-	{
-		if (FCity* City = World.GetCities().Find(Command.City)) { XWProduction::RestoreShelved(*City); }
-	}
-
 	LogCommand(World, Command, Result);
 
 	AfterPlayerCommand(World, Command, Result);
