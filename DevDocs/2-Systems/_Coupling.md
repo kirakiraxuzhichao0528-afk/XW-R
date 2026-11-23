@@ -77,7 +77,7 @@
 | [BASE.Save](META/存档.md) | AGENT.Sequence、BASE.Data、BASE.Documents、BASE.Effects、BASE.Errands、BASE.Network、LAND.Districts、LAND.MapGen、YOG.Gaze、YOG.Oracles、YOG.Reason | — | 11 |
 | [BASE.Shell](META/游戏流程.md) | — | — | — |
 | [BASE.Spatial](WORLD/空间查询.md) | BASE.Data、BASE.Movement | AGENT.Exploration、BASE.Combat、BASE.Effects、COURT.Authority、LAND.Wonders | 2 |
-| [BASE.Story](STORY/剧情引擎.md) | AGENT.Exploration、AGENT.Sequence、BASE.Bonds、BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Errands、BASE.Experience、BASE.Network、BASE.Person、BASE.PersonaTags、LAND.Diplomacy、LAND.Family、LAND.Resources、YOG.CivBirth、YOG.Gods、YOG.OuterGods、YOG.Reason | — | 12 |
+| [BASE.Story](STORY/剧情引擎.md) | AGENT.Exploration、AGENT.Sequence、BASE.Bonds、BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Errands、BASE.Experience、BASE.Network、BASE.Person、BASE.PersonaTags、LAND.Diplomacy、LAND.Family、LAND.Resources、YOG.CivBirth、YOG.Gods、YOG.OuterGods、YOG.Reason | — | 11 |
 | [BASE.Tastes](SOCIETY/爱好与需求.md) | AGENT.Appeasement、AGENT.Sequence、BASE.CombatState、BASE.Data、BASE.Network、LAND.City、LAND.Family、LAND.Resources、YOG.Reason | AGENT.Obedience、LAND.Diplomacy | 9 |
 | [BASE.Vision](NATIONS/视野与认知.md) | BASE.Data、LAND.Resources | BASE.CityDefense、BASE.Combat、COURT.Authority、LAND.Loyalty、YOG.CivBirth、YOG.OuterGods | 2 |
 | [BASE.Weights](DRIVE/规则AI权重表.md) | BASE.Data | BASE.Combat、LAND.City、LAND.Districts、LAND.Government、LAND.Progress、LAND.Yields | 1 |

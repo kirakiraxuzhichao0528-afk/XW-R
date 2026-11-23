@@ -16,7 +16,7 @@ flowchart LR
   X_GODS -.-> DRIVE_RuleAI
   X_ECON -.-> DRIVE_RuleAI
   X_SOCIETY -.-> DRIVE_RuleAI
-  DRIVE_RuleAI -.-> X_STORY
+  X_STORY -.-> DRIVE_RuleAI
   X_ECON(("ECON"))
   X_GODS(("GODS"))
   X_SOCIETY(("SOCIETY"))
