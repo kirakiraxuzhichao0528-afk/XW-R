@@ -43,6 +43,7 @@
 #include "World/Kin.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/CityPlans.h"
+#include "World/Improving.h"
 #include "World/Disasters.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -159,11 +160,17 @@ namespace Shared
 		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约：对方的王当场按估价答
 		if (XWCaptives::Handles(Id)) { return XWCaptives::Check(World, Id, C, Civ); }   // 囚的处置、下狱、劫掠、屠城
 		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策
-		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
+		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹 · 3 改良，Ids[0] 是什么，Tile 哪一格）
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
 			if (!City || City->Civilization != Civ || City->bIsCapital) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
-			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
+			const FCityPlanItem Item = PlanItemOf(C);
+			if (!XWCityPlans::IsKnown(Item)) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
+			// 改良（王点名修堤坝、水渠、林场等）：那一格要在这座城的领土上、现在就能修这种改良
+			if (Item.Kind == ECityPlanKind::Improvement && (!City->OwnedTiles.Contains(Item.Tile) || XWImprove::CanBuildAt(World, Civ, Item.Tile, Item.Id) != EImproveResult::Ok))
+			{
+				return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem"));
+			}
 		}
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免
 		if (Id == TEXT("AssignDuty")) { return CheckAssignDuty(World, Civ, C); }   // 指派专人：不占次数
