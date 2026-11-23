@@ -93,11 +93,11 @@ namespace
 			TArray<int32> Next;
 			for (int32 From : Frontier)
 			{
-				for (int32 D = 0; D < (int32)EHexDirection::Num; ++D)
+				for (int32 D = 0; D < static_cast<int32>(EHexDirection::Num); ++D)
 				{
-					const int32 To = Grid.GetNeighbor(From, (EHexDirection)D);
+					const int32 To = Grid.GetNeighbor(From, static_cast<EHexDirection>(D));
 					if (To == INDEX_NONE || Out.Contains(To)) { continue; }
-					if (XWMovement::GetMapStepCost(Map, From, To, (EHexDirection)D, World.MovementParams) < 0.0f) { continue; }
+					if (XWMovement::GetMapStepCost(Map, From, To, static_cast<EHexDirection>(D), World.MovementParams) < 0.0f) { continue; }
 					Out.Add(To, Step);
 					Next.Add(To);
 					if (To == StopAt) { return; }
@@ -207,7 +207,7 @@ int32 GetDistance(const FXWWorld& World, int32 From, int32 To, ESpatialDistance 
 
 void GetTilesWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialDistance Kind, TArray<FSpatialTileHit>& Out)
 {
-	XW_DIAG_SCOPE("Spatial::GetTilesWithin");   // 长跑的分阶段计时（L8c1-3）
+	XW_DIAG_SCOPE("Spatial::GetTilesWithin");   // 长跑的分阶段计时
 	Out.Reset();
 	if (Center == INDEX_NONE || Radius < 0) { return; }
 	const FHexGrid& Grid = World.GetGrid();
@@ -251,7 +251,7 @@ void GetTilesWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialD
 
 void GetPeopleWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialDistance Kind, TArray<FSpatialPersonHit>& Out, TFunctionRef<bool(FPersonHandle)> Filter)
 {
-	XW_DIAG_SCOPE("Spatial::GetPeopleWithin");   // 长跑的分阶段计时（L8c1-3）
+	XW_DIAG_SCOPE("Spatial::GetPeopleWithin");   // 长跑的分阶段计时
 	Out.Reset();
 	TArray<FSpatialTileHit> Tiles;
 	GetTilesWithin(World, Center, Radius, Kind, Tiles);
@@ -309,7 +309,7 @@ bool MatchesTileFilter(const FXWWorld& World, int32 Tile, const FString& Filter)
 	if (Filter == TEXT("City")) { return City && City->CenterTile == Tile; }
 	if (Filter == TEXT("Capital")) { return City && City->CenterTile == Tile && World.GetCities().GetCapitalOf(City->Civilization) == Owner; }
 	if (Filter == TEXT("Water")) { return T.IsWater(); }
-	if (Filter == TEXT("Landmark")) { return T.Landmark.IsValid(); }   // 有神迹的格（5h）
+	if (Filter == TEXT("Landmark")) { return T.Landmark.IsValid(); }   // 有神迹的格
 	FString Kind, Name;
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { return Name == GetTerrainId(T.Terrain); }

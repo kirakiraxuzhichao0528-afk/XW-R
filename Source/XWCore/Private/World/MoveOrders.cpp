@@ -25,7 +25,7 @@ namespace
 	{
 		for (int32 D = 0; D < HexDirectionCount; ++D)
 		{
-			if (Grid.GetNeighbor(From, (EHexDirection)D) == To) { return (EHexDirection)D; }
+			if (Grid.GetNeighbor(From, static_cast<EHexDirection>(D)) == To) { return static_cast<EHexDirection>(D); }
 		}
 		return EHexDirection::Num;
 	}
@@ -50,7 +50,7 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT("Move.NoPath")); return Out; }
 
 	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
-	const float Full = XWMovement::GetTurnMovement(World, Handle);   // 同回合开始时的移动力（平时一年的路程、交战里战斗移动力，2.0 落地 B5）
+	const float Full = XWMovement::GetTurnMovement(World, Handle);   // 同回合开始时的移动力（平时一年的路程、交战里战斗移动力）
 	const bool bZocApplies = !XWBattleState::IsNonCombatant(World, Handle);
 	float Left = P->MovementLeft;
 	int32 Turn = 1;
@@ -71,10 +71,10 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 		Out.TurnOf[I] = Turn;
 		Left = Cost > Left ? 0.0f : Left - Cost;   // 一步比剩下的还贵：整回合只走这一步
 		bMovedThisTurn = true;
-		const bool bWater = XWMovement::StopsOnEnter(World.GetMap().GetTile(To), Move);   // 航海不停（2.0 落地 B2）
-		const bool bZoc = bZocApplies && IsInHostileZoneOfControl(World, To, *P);   // 含登记的来源（哨堡，L2a-5b）
+		const bool bWater = XWMovement::StopsOnEnter(World.GetMap().GetTile(To), Move);   // 航海不停
+		const bool bZoc = bZocApplies && IsInHostileZoneOfControl(World, To, *P);   // 含登记的来源（哨堡）
 		if (bZoc && Out.ZocStop == INDEX_NONE) { Out.ZocStop = I; }
-		const bool bClimb = XWMovement::IsClimbStep(World.GetMap(), From, To, Move);   // 攀岩同样用光这回合的移动力（同寻路与 `MovePersonToInternal`，L2a-3）；漏了的话停脚点算到断崖那头，一走就失败、前往令被清掉，人卡在原地（11-15 主教搬家）
+		const bool bClimb = XWMovement::IsClimbStep(World.GetMap(), From, To, Move);   // 攀岩同样用光这回合的移动力（同寻路与 `MovePersonToInternal`）；漏了的话停脚点算到断崖那头，一走就失败、前往令被清掉，人卡在原地（11-15 主教搬家）
 		if (bWater || bZoc || bClimb) { Left = 0.0f; }
 	}
 	Out.Turns = Turn;
@@ -164,14 +164,14 @@ int32 TickGoals(FXWWorld& World)
 	{
 		FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { continue; }
-		// 待命（A-7c）：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
+		// 待命：倒下、不在地图上、进了交战、看见敌人就解除，回到待办
 		if (P->bStandby && (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H)))
 		{
 			UE_LOG(LogXWCore, Log, TEXT("[XW.MoveOrders] %s no longer on standby"), *P->Name);
 			P->bStandby = false;
 		}
 		if (P->MoveGoal == INDEX_NONE) { continue; }
-		// 停下：倒下、不在地图上、进了交战、视野里有敌人（用户 2026-10-09 定甲）
+		// 停下：倒下、不在地图上、进了交战、视野里有敌人
 		if (!P->IsOnMap() || P->IsIncapacitated() || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || SeesEnemy(World, H))
 		{
 			UE_LOG(LogXWCore, Log, TEXT("[XW.MoveOrders] %s stopped, no longer heading to tile %d"), *P->Name, P->MoveGoal);

@@ -58,7 +58,7 @@ FCityHandle GetCityAtCenter(const FXWWorld& World, int32 Tile)
 
 namespace
 {
-	/** 城里站着的成年人（未成年不守城，2c），非凡者、凡人分开；按市民名单序 */
+	/** 城里站着的成年人（未成年不守城），非凡者、凡人分开；按市民名单序 */
 	void DefGatherStanding(const FXWWorld& World, const FCity& City, TArray<FPersonHandle>& OutExtraordinary, TArray<FPersonHandle>& OutMortals)
 	{
 		for (FPersonHandle H : City.Citizens)
@@ -69,7 +69,7 @@ namespace
 		}
 	}
 
-	/** 从这些人里挑 A + B 最高的；兵营线的练兵岗位：在岗的人优先，没有再照旧挑（建筑岗位，3d-4；城墙删了以后守卫挪到兵营线，用户 11-11） */
+	/** 从这些人里挑 A + B 最高的；兵营线的练兵岗位：在岗的人优先，没有再照旧挑（建筑岗位；守卫在兵营线） */
 	FPersonHandle DefBestOf(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle> Candidates, EAttribute A, EAttribute B, bool bGuardsFirst)
 	{
 		if (bGuardsFirst)   // 兵营线练兵岗位上的人优先当守军，没有再照旧挑
@@ -99,7 +99,7 @@ void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPerson
 	TArray<FPersonHandle> Mortals;
 	DefGatherStanding(World, *City, Out, Mortals);
 	if (Out.Num() > 0 || Mortals.Num() == 0) { return; }   // 有站着的非凡者：只由非凡者守
-	// 民兵首领（第一版落地 L2a-3，用户定甲）：一个站着的非凡者都没有，凡人推一个人出来守（耐 + 智最高，在岗守卫优先）；
+	// 民兵首领：一个站着的非凡者都没有，凡人推一个人出来守（耐 + 智最高，在岗守卫优先）；
 	// 他倒下城就算打空（`CaptureIfEmptied`），城里别的凡人不上城 —— 打城不屠城
 	Out.Add(DefBestOf(World, CityHandle, MoveTemp(Mortals), EAttribute::Endurance, EAttribute::Intelligence, true));
 }
@@ -146,12 +146,12 @@ FPersonHandle GetShooter(const FXWWorld& World, FCityHandle City)
 
 float GetWallReduction(const FXWWorld& World, FCityHandle City)
 {
-	// 城防减伤：星给，多颗取最高（效果骨架的 Max 叠法，3d-3）
+	// 城防减伤：星给，多颗取最高（效果骨架的 Max 叠法）
 	float Best = XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReduction"), 0.0f);
 	// 加值只给本来有城防减伤的城 —— 有没有城防减伤决定城能不能出手
 	if (Best > 0.0f)
 	{
-		Best += XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReductionBonus"), 0.0f);   // 熟手守卫（建筑岗位，3d-4）
+		Best += XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("WallReductionBonus"), 0.0f);   // 熟手守卫（建筑岗位）
 	}
 	return FMath::Clamp(Best / 100.0f, 0.0f, 1.0f);
 }
@@ -174,7 +174,7 @@ bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City
 	const FPerson* P = World.GetEntities().FindPerson(Attacker);
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!P || !City) { return false; }
-	// 外交 w1：别国的人要和这座城的文明交战才算敌人；怪物、无文明的人照旧算
+	// 别国的人要和这座城的文明交战才算敌人；怪物、无文明的人照旧算
 	return P->Civilization != City->Civilization
 		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWRelations::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization));
 }
@@ -245,7 +245,7 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 	const FCivilizationHandle OldOwner = City->Civilization;
 	const bool bWasCapital = City->bIsCapital;
 
-	EvacuateLoyalists(World, CityHandle);   // 犹格丢城：主角与犹格的非凡者先出城流亡，不跟着城走（L2d）
+	EvacuateLoyalists(World, CityHandle);   // 犹格丢城：主角与犹格的非凡者先出城流亡，不跟着城走
 	City = World.GetCities().Find(CityHandle);
 
 	// 市民跟着换文明：漏了的话「人属于甲、却在乙的城里」，按文明分组的统计（产出、守恒、认知）两边都算错且不报错
@@ -267,7 +267,7 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 		City->bIsCapital = !bNewHasCapital;
 	}
 	if (bWasCapital) { PickCapital(World, OldOwner); }
-	XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都（5b）
+	XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都
 	XWGovernor::SyncMonarch(World, OldOwner);
 
 	return true;
@@ -285,7 +285,7 @@ void PickCapital(FXWWorld& World, FCivilizationHandle Civ)
 		if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
 	}
 	if (Best) { Best->bIsCapital = true; }
-	XWGovernor::SyncMonarch(World, Civ);   // 君主坐镇首都（5b）
+	XWGovernor::SyncMonarch(World, Civ);   // 君主坐镇首都
 }
 
 bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation, FPersonHandle Conqueror)
@@ -295,25 +295,25 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	const FCivilizationHandle OldOwner = City->Civilization;
 	const bool bWasCapital = City->bIsCapital;
 	const FString CityName = City->Name;
-	XWOffices::OnCityLost(World, CityHandle);   // 管这座城的武将谋臣撤职回首都，不跟着城走（5g）
+	XWOffices::OnCityLost(World, CityHandle);   // 管这座城的武将谋臣撤职回首都，不跟着城走
 	if (!ChangeOwner(World, CityHandle, NewOwner)) { return false; }
 
 	City = World.GetCities().Find(CityHandle);
 	if (bConquest)
 	{
 		City->CapturedTurn = World.GetCurrentTurn();
-		City->PacifyKind = NAME_None;   // 新攻下一次，重新能下令（5k）
+		City->PacifyKind = NAME_None;   // 新攻下一次，重新能下令
 		City->PacifyUntil = 0;
-		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
+		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方
 	}
 	{
-		// 世界事件「城易主」（重做落地 1g，G4）：外交听它记关系值（攻下记「占了我的城」、解放记「解放了我的城」；叛离、迁徙让出不记）
+		// 世界事件「城易主」：外交听它记关系值（攻下记「占了我的城」、解放记「解放了我的城」；叛离、迁徙让出不记）
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::CityChangedHands;
 		E.City = CityHandle;
 		E.Civ = NewOwner;
 		E.OtherCiv = OldOwner;
-		E.Person = Conqueror;   // 第一个进城的人（战利品分他一份，L4-6）
+		E.Person = Conqueror;   // 第一个进城的人（战利品分他一份）
 		E.Id = bWasCapital ? FName(TEXT("Capital")) : NAME_None;
 		E.Count = bLiberation ? 2 : bConquest ? 1 : 0;
 		XWEvents::Note(World, MoveTemp(E));
@@ -326,7 +326,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 		UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s liberated, returned to %s (from %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
 		return true;
 	}
-	UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s %s %s (formerly %s)"), *CityName, bConquest ? TEXT("captured by") : TEXT("ceded to"), To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));   // 交城、照给写 ceded to（第 86 问）
+	UE_LOG(LogXWCore, Log, TEXT("[XW.CityDefense] %s %s %s (formerly %s)"), *CityName, bConquest ? TEXT("captured by") : TEXT("ceded to"), To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));   // 交城、照给写 ceded to
 
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::CityCaptured;
@@ -344,12 +344,12 @@ bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Vic
 	const FPerson* A = World.GetEntities().FindPerson(Attacker);
 	if (!V || !A || V->IsOnMap() || V->IsStanding() || !A->Civilization.IsSet()) { return false; }
 	const FCityHandle City = World.GetCities().GetCityOf(Victim);
-	// 民兵首领倒下（倒下的是凡人、城里没有站着的非凡者）也算打空：城里别的凡人不上城（L2a-3）
+	// 民兵首领倒下（倒下的是凡人、城里没有站着的非凡者）也算打空：城里别的凡人不上城
 	const bool bMilitiaFell = City.IsSet() && V->Rank == ESequenceRank::Mortal && IsMilitia(World, City, Victim);
 	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || (GetDefender(World, City).IsSet() && !bMilitiaFell)) { return false; }
 	const FPersonHandle Conqueror = Attacker;
 	if (!Capture(World, City, A->Civilization, /*bConquest*/ true, /*bLiberation*/ false, Conqueror)) { return false; }
-	XWOffices::OnCityCaptured(World, City, Conqueror);   // 封建：诸侯王攻下的城归他的诸侯国（5i）
+	XWOffices::OnCityCaptured(World, City, Conqueror);   // 封建：诸侯王攻下的城归他的诸侯国
 	return true;
 }
 
@@ -440,10 +440,10 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle, bool bForce)
 	const FString CityName = City->Name;
 	const int32 Center = City->CenterTile;
 	{
-		FChronicleEntry Entry;   // 编年史：摧毁城（C1）
+		FChronicleEntry Entry;   // 编年史：摧毁城
 		Entry.Kind = EChronicleKind::CityRazed;
 		Entry.Civ = City->Civilization;
-		Entry.City = CityHandle;   // 听的人（囚，L7b）要知道是哪座城；城这时还在
+		Entry.City = CityHandle;   // 听的人（囚）要知道是哪座城；城这时还在
 		Entry.SubjectName = CityName;
 		Entry.Tile = Center;
 		XWChronicle::Note(World, MoveTemp(Entry));
@@ -492,7 +492,7 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle, bool bForce)
 
 namespace
 {
-	/** 加成条件「有驻军」（骨架-效果，2026-10-19）：这座城现在有守军；由城市攻防登记，骨架不回头调这里 */
+	/** 加成条件「有驻军」（骨架-效果）：这座城现在有守军；由城市攻防登记，骨架不回头调这里 */
 	bool CityDefenseCondHasGarrison(const FXWWorld& World, const FModifierTarget& Subject, FName)
 	{
 		return XWCityDefense::GetDefender(World, Subject.City).IsSet();

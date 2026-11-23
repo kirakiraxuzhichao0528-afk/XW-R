@@ -27,8 +27,8 @@
 
 const TCHAR* GetMoraleBreakId(EMoraleBreak Kind)
 {
-	static const TCHAR* Ids[(int32)EMoraleBreak::Num] = { TEXT("None"), TEXT("Flee"), TEXT("Berserk"), TEXT("Freeze"), TEXT("Surrender") };
-	return (int32)Kind < (int32)EMoraleBreak::Num ? Ids[(int32)Kind] : TEXT("None");
+	static const TCHAR* Ids[static_cast<int32>(EMoraleBreak::Num)] = { TEXT("None"), TEXT("Flee"), TEXT("Berserk"), TEXT("Freeze"), TEXT("Surrender") };
+	return static_cast<int32>(Kind) < static_cast<int32>(EMoraleBreak::Num) ? Ids[static_cast<int32>(Kind)] : TEXT("None");
 }
 
 namespace
@@ -37,7 +37,7 @@ namespace
 
 	const FName TerrorKind(TEXT("Terror"));
 	const FName AngerKind(TEXT("Anger"));
-	const FName MoraleResentmentKind(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
+	const FName MoraleResentmentKind(TEXT("Hatred"));   // 怨恨并进恨
 
 	/** 散列出 [0, 1) 的数（不动随机流） */
 	float MoraleHash(int32 A, int32 B, int32 C)
@@ -78,7 +78,7 @@ namespace
 		}
 		const FPerson* Me = World.GetEntities().FindPerson(Who);
 		if (!Me || !Me->IsOnMap()) { return; }
-		const int32 Radius = FMath::Max(1, (int32)World.CombatParams.ZoneRadius);
+		const int32 Radius = FMath::Max(1, static_cast<int32>(World.CombatParams.ZoneRadius));
 		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
 		{
 			if (P.IsOnMap() && (H == Who || IsEngaged(World, P)) && World.GetGrid().GetDistance(P.TileIndex, Me->TileIndex) <= Radius) { Out.AddUnique(H); }
@@ -162,7 +162,7 @@ namespace
 			XWNetwork::Add(World, FNetNode::Of(H), TerrorKind, FNetNode::MakeSelf(), P.ContagionTerror, TEXT("MoraleContagion"));
 			World.Morale.BattleTerror.FindOrAdd(H) += P.ContagionTerror;
 			const FErrand* E = XWErrands::FindActiveOf(World, H);
-			if (E && E == XWErrands::FindActiveOf(World, Who)) { XWNetwork::Add(World, FNetNode::Of(H), MoraleResentmentKind, FNetNode::Of(Who), P.ContagionResentment, TEXT("MoraleBroke")); }   // 同队的人怨他（L6 的羁绊读怨恨）
+			if (E && E == XWErrands::FindActiveOf(World, Who)) { XWNetwork::Add(World, FNetNode::Of(H), MoraleResentmentKind, FNetNode::Of(Who), P.ContagionResentment, TEXT("MoraleBroke")); }   // 同队的人怨他
 			Hit.Add(H);
 		}
 		for (FPersonHandle H : Hit) { XWMorale::CheckBottom(World, H, /*bInBattle*/ true); }   // 连锁：每人每场仗最多判一次
@@ -259,7 +259,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(M);
 			if (!P || !P->IsStanding()) { continue; }
-			if ((int32)P->Rank > Best || ((int32)P->Rank == Best && M < Next)) { Best = (int32)P->Rank; Next = M; }
+			if (static_cast<int32>(P->Rank) > Best || (static_cast<int32>(P->Rank) == Best && M < Next)) { Best = static_cast<int32>(P->Rank); Next = M; }
 		}
 		if (Next.IsSet()) { XWErrands::SetLeader(World, E->Id, Next); }
 	}
@@ -329,9 +329,9 @@ EMoraleBreak PickBreak(const FPerson& Person)
 	else
 	{
 		float Low = TNumericLimits<float>::Max();
-		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
+		for (int32 F = 0; F < static_cast<int32>(ECognitiveFunction::Num); ++F)
 		{
-			if (Person.Personality.Functions[F] < Low) { Low = Person.Personality.Functions[F]; Inferior = (ECognitiveFunction)F; }
+			if (Person.Personality.Functions[F] < Low) { Low = Person.Personality.Functions[F]; Inferior = static_cast<ECognitiveFunction>(F); }
 		}
 	}
 	switch (Inferior)
@@ -352,7 +352,7 @@ EMoraleBreak CheckBottom(FXWWorld& World, FPersonHandle Person, bool bInBattle, 
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster() || !P->IsStanding() || GetBreak(World, Person) != EMoraleBreak::None) { return EMoraleBreak::None; }
 	if (bInBattle && World.Morale.Checked.Contains(Person)) { return EMoraleBreak::None; }
-	float LeaderBonus = 0.0f;   // 封君办差事，队里的人听他的：判崩溃时心气按 + 爵表的听令加成算（2.0 落地 B7-5，用户 11-11 定甲）
+	float LeaderBonus = 0.0f;   // 封君办差事，队里的人听他的：判崩溃时心气按 + 爵表的听令加成算
 	if (const FErrand* E = XWErrands::FindActiveOf(World, Person); E && E->Leader.IsSet() && E->Leader != Person)
 	{
 		if (const FPeerageDef* Peer = XWOffices::FindPeerage(XWOffices::GetPeerRank(World, E->Leader))) { LeaderBonus = Peer->ObedienceBonus; }
@@ -395,7 +395,7 @@ void OnHit(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 	const FPerson* B = World.GetEntities().FindPerson(Target);
 	if (!A || !B || Attacker == Target) { return; }
 	if (const FErrand* E = XWErrands::FindActiveOf(World, Attacker); E && E->Leader == Attacker) { World.Morale.Focus.Add(Attacker, Target); }
-	if (!B->IsMonster() && B->Civilization.IsSet() && B->IsStanding() && (int32)A->Rank > (int32)B->Rank)
+	if (!B->IsMonster() && B->Civilization.IsSet() && B->IsStanding() && static_cast<int32>(A->Rank) > static_cast<int32>(B->Rank))
 	{
 		AddBattleTerror(World, Target, MP().HitByHigherTerror, TEXT("HitByHigher"));
 	}
@@ -415,7 +415,7 @@ void FollowLeaders(FXWWorld& World)
 	for (int32 I = 0; I < World.Errands.List.Num(); ++I)   // 按派出的先后 —— 确定性
 	{
 		const FErrand E = World.Errands.List[I];
-		if (E.Status != EErrandStatus::Active || E.Kind == TEXT("Explore")) { continue; }   // 探索的队由探索带着走（L5d）
+		if (E.Status != EErrandStatus::Active || E.Kind == TEXT("Explore")) { continue; }   // 探索的队由探索带着走
 		const FPerson* L = Standing(World, E.Leader);
 		if (!L) { continue; }
 		const int32 LeaderTile = L->TileIndex;

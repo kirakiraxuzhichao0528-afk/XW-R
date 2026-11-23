@@ -8,28 +8,28 @@
 
 /**
  * ============================================================================
- * ⭐⭐⭐ 效果冲突表 ③ + 生命周期表 ④（2026-09-20，阶段 7b-3 第五步）
+ * 效果冲突表 ③ + 生命周期表 ④
  * ============================================================================
  *
- * ⭐ 四张表到这里齐了：
+ * 四张表：
  *
  * ```
- * ① 效果定义表    ✅ `Entity/SkillOps.h`
- * ② 状态定义表    ✅ `Entity/StatusTable.h`
- * ③ 效果冲突表    ⭐⭐ **本文件**
- * ④ 生命周期表    ⭐⭐ **本文件**
+ * ① 效果定义表    `Entity/SkillOps.h`
+ * ② 状态定义表    `Entity/StatusTable.h`
+ * ③ 效果冲突表    **本文件**
+ * ④ 生命周期表    **本文件**
  * ```
  *
- * ⚠️⚠️ 参照拆解 §3-十五 那句警告说的就是这四张：
+ * 参照拆解 §3-十五 那句警告说的就是这四张：
  *
  * > 在这些表明确之前，即使伤害公式算得很准，
  * > **完整战斗仍会因为状态处理错误而迅速偏离原版。**
  *
- * 【⚠️ 本文件**只有表**，没有执行器】
+ * 【本文件**只有表**，没有执行器】
  *
- *   ⭐ 读它的是 `FBattleEffects`，执行在 `XWEffectExec`（`EffectExecutor.h`）。
+ *   读它的是 `FBattleEffects`，执行在 `XWEffectExec`（`EffectExecutor.h`）。
  *
- * 【⭐ 建模依据】
+ * 【建模依据】
  *
  *   参照拆解 第 3 部分 §四（生命周期）§五（叠加冲突覆盖）
  *            §六（持续时间绑节点）§十二（免疫/净化/压制）§十三（计数单位）
@@ -38,20 +38,20 @@
 
 
 // ===========================================================================
-// ⭐⭐ ③ 效果冲突表
+// ③ 效果冲突表
 // ===========================================================================
 /**
- * ⚠️⚠️ 参照 §3-五 开宗明义：**这是两个问题，不能合并。**
+ * 参照 §3-五 开宗明义：**这是两个问题，不能合并。**
  *
  * ```
- * 问题一  两个效果能不能同时存在？   →  ⭐ `EStackPolicy`（BattleEffects.h）
- * 问题二  都存在时数值怎么一起算？   →  ⭐ `EModifierLayer`（SkillOps.h）
+ * 问题一  两个效果能不能同时存在？   →  `EStackPolicy`（BattleEffects.h）
+ * 问题二  都存在时数值怎么一起算？   →  `EModifierLayer`（SkillOps.h）
  * ```
  *
- * ⭐ 本节解的是**问题一的选择规则**：什么情况下算「同类」、算出来用哪条策略。
+ * 本节解的是**问题一的选择规则**：什么情况下算「同类」、算出来用哪条策略。
  */
 
-/** ⭐ 「取强」到底按什么算强 —— ⚠️ 参照 `comparison_basis` */
+/** 「取强」到底按什么算强 —— 参照 `comparison_basis` */
 enum class EComparisonBasis : uint8
 {
 	/** 按数值大小 */
@@ -60,16 +60,16 @@ enum class EComparisonBasis : uint8
 	/** 按剩余持续 */
 	RemainingDuration,
 
-	/** ⭐ 按**施加者**的相关属性（同一个 -20% 由谁施加不一样强） */
+	/** 按**施加者**的相关属性（同一个 -20% 由谁施加不一样强） */
 	SourceAttribute,
 
-	/** ⚠️ 兜底：谁先来谁算强 —— ⭐ 确定性，但**不是设计**，用它说明这条还没想清 */
+	/** 兜底：谁先来谁算强 —— 确定性，但**不是设计**，用它说明这条还没想清 */
 	ApplyOrder,
 
 	Num
 };
 
-/** ⭐ 共存 / 替换之后**持续时间**怎么办 —— ⚠️ 参照 `duration_resolution` */
+/** 共存 / 替换之后**持续时间**怎么办 —— 参照 `duration_resolution` */
 enum class EDurationResolution : uint8
 {
 	/** 取长的 */
@@ -81,13 +81,13 @@ enum class EDurationResolution : uint8
 	/** 保留旧的 */
 	KeepExisting,
 
-	/** ⚠️ 相加 —— ⭐ 很容易做出无限续期，用之前想清楚 */
+	/** 相加 —— 很容易做出无限续期，用之前想清楚 */
 	Sum,
 
 	Num
 };
 
-/** ⭐ 来源关系 */
+/** 来源关系 */
 enum class ESourceRelation : uint8
 {
 	Any = 0,       // 不看来源
@@ -96,14 +96,13 @@ enum class ESourceRelation : uint8
 	Num
 };
 
-// ⭐ `EEffectDirection` **不在这里** —— 它搬去了 `Entity/SkillOps.h`。
-//    ⚠️ `FEffectInstance` 要用它，⭐ 而那边不能反过来依赖 `World/`。
+// `EEffectDirection` 在 `Entity/SkillOps.h`：`FEffectInstance` 要用它，而那边不能反过来依赖 `World/`。
 
 /**
- * ⭐⭐ 选择器：一条冲突规则**认哪些效果**。
+ * 选择器：一条冲突规则**认哪些效果**。
  *
- * ⚠️⚠️ 参照 §3-五 原话：「**同类效果冲突不能实现成一句全局规则**」，
- *    并列出**至少**要检查的六项 —— ⭐ 下面六个字段就是那六项：
+ * 参照 §3-五 原话：「**同类效果冲突不能实现成一句全局规则**」，
+ *    并列出**至少**要检查的六项 —— 下面六个字段就是那六项：
  *
  * ```
  * 效果类别是否相同          →  Category
@@ -116,27 +115,27 @@ enum class ESourceRelation : uint8
  */
 struct FEffectSelector
 {
-	/** ⚠️ `Num` = 不限 */
+	/** `Num` = 不限 */
 	EEffectCategory Category = EEffectCategory::Marker;
 	bool bAnyCategory = true;
 
-	/** ⚠️ 空 = 不限 */
+	/** 空 = 不限 */
 	FName StackGroup;
 
-	/** ⚠️ `Num` = 不限 */
+	/** `Num` = 不限 */
 	ESkillType SourceSkillType = ESkillType::Num;
 
 	ESourceRelation SourceRelation = ESourceRelation::Any;
 	EEffectDirection Direction = EEffectDirection::Any;
 
-	/** ⚠️ `All` = 不限 */
+	/** `All` = 不限 */
 	EDamageFilter Filter = EDamageFilter::All;
 };
 
 /**
- * ⭐⭐ 一条冲突规则。
+ * 一条冲突规则。
  *
- * ⚠️ 按**声明顺序**匹配，第一条命中的说了算 —— ⭐ 所以表尾要有一条兜底。
+ * 按**声明顺序**匹配，第一条命中的说了算 —— 所以表尾要有一条兜底。
  */
 struct FConflictRule
 {
@@ -147,23 +146,23 @@ struct FConflictRule
 	EComparisonBasis ComparisonBasis = EComparisonBasis::Magnitude;
 	EDurationResolution DurationResolution = EDurationResolution::KeepLonger;
 
-	/** ⭐ 为什么是这条 —— ⚠️ 不写理由的规则，半年后没人敢改 */
+	/** 为什么是这条 —— 不写理由的规则，半年后没人敢改 */
 	const TCHAR* Why = TEXT("");
 };
 
 
 // ===========================================================================
-// ⭐⭐ ④ 生命周期表
+// ④ 生命周期表
 // ===========================================================================
 
 /**
- * ⭐⭐⭐ 效果**为什么没了** —— ⚠️⚠️ 参照 §3-四 点名：
+ * 效果**为什么没了** —— 参照 §3-四 点名：
  *
  * > 退出原因应**分别记录**，不能都叫「状态消失」。
- * > ⭐ 例：若存在「效果被移除后触发」的机制，
+ * > 例：若存在「效果被移除后触发」的机制，
  * >    **自然到期是否属于"被移除"必须单独定义。**
  *
- * ⭐ 所以这个枚举不是日志用的装饰 —— **它是规则的一部分**。
+ * 所以这个枚举不是日志用的装饰 —— **它是规则的一部分**。
  */
 enum class EExpireReason : uint8
 {
@@ -173,13 +172,13 @@ enum class EExpireReason : uint8
 	/** 次数用完了 */
 	UsesExhausted,
 
-	/** ⭐ 被镇静 / 看破**主动清掉** */
+	/** 被镇静 / 看破**主动清掉** */
 	Dispelled,
 
-	/** ⭐ 被同组的新效果**顶掉** */
+	/** 被同组的新效果**顶掉** */
 	Overwritten,
 
-	/** ⚠️ 来源重伤 / 离场，且该效果不随来源留存 */
+	/** 来源重伤 / 离场，且该效果不随来源留存 */
 	SourceInvalidated,
 
 	/** 目标重伤 */
@@ -195,36 +194,36 @@ enum class EExpireReason : uint8
 
 
 /**
- * ⭐⭐⭐ 三种计数**必须分开** —— ⚠️⚠️ 参照 §3-六 原话：
+ * 三种计数**必须分开** —— 参照 §3-六 原话：
  *
  * > **持续时间、触发次数、生效次数要分开。**
  * > 一个效果可以同时「持续到来源下次行动前 + 最多触发两次 + 每次另有概率」。
  *
- * ⚠️ 骨架里原来只有一个 `RemainingUses` —— ⭐ 那把三件事压成了一件。
+ * 只用一个次数会把三件事压成一件。
  */
 struct FEffectCounters
 {
-	/** ⭐ 还能活几个「锚点」（配合 `EExpireAnchor`）。⚠️ -1 = 不看时间 */
+	/** 还能活几个「锚点」（配合 `EExpireAnchor`）。-1 = 不看时间 */
 	int32 RemainingRounds = -1;
 
-	/** ⭐ 还能**尝试触发**几次。⚠️ -1 = 不限 */
+	/** 还能**尝试触发**几次。-1 = 不限 */
 	int32 RemainingTriggers = -1;
 
-	/** ⭐ 还能**成功生效**几次。⚠️ -1 = 不限 */
+	/** 还能**成功生效**几次。-1 = 不限 */
 	int32 RemainingEffects = -1;
 
 	/**
-	 * ⭐⭐ 次数在**尝试**时扣还是**成功**后扣。
+	 * 次数在**尝试**时扣还是**成功**后扣。
 	 *
-	 * ⚠️ 参照 §3-十三 专门点名 `consume_on_attempt_or_success` ——
-	 *    ⭐ 两者差别在「概率没过」那一次算不算。
+	 * 参照 §3-十三 专门点名 `consume_on_attempt_or_success` ——
+	 *    两者差别在「概率没过」那一次算不算。
 	 */
 	ETriggerConsume Consume = ETriggerConsume::OnSuccess;
 };
 
 
 /**
- * ⭐⭐ 施加一个效果要走的**十步**（参照 §3-四；2026-10-23 用户定照现在的写死）：
+ * 施加一个效果要走的**十步**（参照 §3-四，顺序写死）：
  *
  * ```
  * 产生施加请求 → 检查目标合法 → 检查触发条件 → 概率判定 →
@@ -238,7 +237,7 @@ enum class EApplyStage : uint8
 {
 	TargetLegal = 0,   // 检查目标合法
 	TriggerCondition,  // 检查触发条件
-	ProbabilityRoll,   // ⚠️ 概率判定 —— ⭐ 它消耗随机数
+	ProbabilityRoll,   // 概率判定 —— 它消耗随机数
 	ImmunityCheck,     // 检查免疫 / 阻止
 	ConflictCheck,     // 检查已有同类
 	Resolve,           // 执行叠加 / 覆盖 / 拒绝
@@ -248,19 +247,19 @@ enum class EApplyStage : uint8
 	Num
 };
 
-/** ⭐ 施加的结果 —— ⚠️ 「没施加上」有五种，不能都叫失败 */
+/** 施加的结果 —— 「没施加上」有五种，不能都叫失败 */
 enum class EApplyResult : uint8
 {
 	Applied = 0,        // 新建了一个
 	Refreshed,          // 刷新了已有的
 	Stacked,            // 加了一层
 	Replaced,           // 顶掉了旧的
-	Suppressed,         // ⭐ 存在但暂时不参与结算
+	Suppressed,         // 存在但暂时不参与结算
 
-	RejectedByImmunity, // ⚠️ 被免疫挡住
-	RejectedByConflict, // ⚠️ 被同组已有效果拒绝
-	FailedProbability,  // ⚠️ 概率没过
-	IllegalTarget,      // ⚠️ 目标不合法
+	RejectedByImmunity, // 被免疫挡住
+	RejectedByConflict, // 被同组已有效果拒绝
+	FailedProbability,  // 概率没过
+	IllegalTarget,      // 目标不合法
 
 	Num
 };
@@ -269,7 +268,4 @@ enum class EApplyResult : uint8
 
 namespace XWEffectRules
 {
-
-
-	// 压制 `IsEffectSuppressed` 2026-11-20 删（冗余审计 S3-101，用户第 145 问：从没接进结算，没有内容用）
 }

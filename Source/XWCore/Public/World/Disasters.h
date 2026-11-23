@@ -10,7 +10,7 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 灾害：洪水、旱灾、火山、地震、火灾（第一版落地 L7c，2026-10-25 用户定；火山、地震、火灾与小大两档 2.0 落地 B8b；系统卡 LAND.Disasters）
+ * 灾害：洪水、旱灾、火山、地震、火灾（火山、地震、火灾与小大两档系统卡 LAND.Disasters）
  * ============================================================================
  *
  * | 项 | 规则 |
@@ -25,10 +25,10 @@ class FXWWorld;
 enum class EDisasterKind : uint8
 {
 	Flood = 0,
-	Drought,   // 瘟疫 2026-11-08 删（2.0 落地 D4-1）
-	Volcano,   // 火山喷发（2.0 落地 B8b；按火山掷：先活跃，再喷）
-	Quake,     // 地震（B8b；城心离板块边界近的城）
-	Fire,      // 火灾（B8b；领土里有树林、雨林、草原的城）
+	Drought,   // 瘟疫 删
+	Volcano,   // 火山喷发（按火山掷：先活跃，再喷）
+	Quake,     // 地震（城心离板块边界近的城）
+	Fire,      // 火灾（领土里有树林、雨林、草原的城）
 
 	Num
 };
@@ -61,18 +61,18 @@ struct FCityDisaster
 	int32 FertileUntil = INDEX_NONE;
 	/** 上一次洪水的回合（场景、面板用） */
 	int32 LastFlood = INDEX_NONE;
-	/** 沃土每格加多少粮（大洪水更肥，B8b；0 = 照参数 FertileFood） */
+	/** 沃土每格加多少粮（大洪水更肥；0 = 照参数 FertileFood） */
 	float FertileFood = 0.0f;
-	/** 焦土：火烧过的格，到哪回合为止有人耕多粮（B8b） */
+	/** 焦土：火烧过的格，到哪回合为止有人耕多粮 */
 	TArray<int32> BurntTiles;
 	int32 BurntUntil = INDEX_NONE;
-	/** 地震后矿藏露出：到哪回合为止矿场多一份生产（B8b） */
+	/** 地震后矿藏露出：到哪回合为止矿场多一份生产 */
 	int32 OreUntil = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FCityDisaster& D)
 	{
 		Ar << D.DroughtUntil << D.FertileTiles << D.FertileUntil << D.LastFlood;
-		Ar << D.FertileFood << D.BurntTiles << D.BurntUntil << D.OreUntil;   // 186（B8b）
+		Ar << D.FertileFood << D.BurntTiles << D.BurntUntil << D.OreUntil;
 		return Ar;
 	}
 };
@@ -80,7 +80,7 @@ struct FCityDisaster
 /** 一国今年各种灾害算过凶兆没有：记的是年份（回合 ÷ 一年几回合），没算过 = INDEX_NONE */
 struct FCivDisasterOmens
 {
-	int32 Year[(int32)EDisasterKind::Num];
+	int32 Year[static_cast<int32>(EDisasterKind::Num)];
 
 	FCivDisasterOmens() { for (int32& Y : Year) { Y = INDEX_NONE; } }
 
@@ -96,14 +96,14 @@ struct FWorldDisasters
 {
 	TMap<FCityHandle, FCityDisaster> Cities;
 	TMap<FCivilizationHandle, FCivDisasterOmens> Omens;
-	/** 活跃的火山：格 → 从哪回合起活跃（B8b；喷了就移掉） */
+	/** 活跃的火山：格 → 从哪回合起活跃（喷了就移掉） */
 	TMap<int32, int32> ActiveVolcanoes;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldDisasters& D)
 	{
 		XWArchive::SerializeSorted(Ar, D.Cities);
 		XWArchive::SerializeSorted(Ar, D.Omens);
-		XWArchive::SerializeSorted(Ar, D.ActiveVolcanoes);   // 186（B8b）
+		XWArchive::SerializeSorted(Ar, D.ActiveVolcanoes);
 		return Ar;
 	}
 };
@@ -123,7 +123,7 @@ struct FDisasterParams
 	float ReliefFoodGold = 1.0f;
 	float ReliefDroughtGold = 2.0f;
 
-	// --- 2.0 落地 B8b：小大两档、火山、地震、火灾（数全是占位） ---
+	// --- ：小大两档、火山、地震、火灾（数全是占位） ---
 	/** 掷中以后几成是大的 */
 	float MajorChance = 0.2f;
 	/** 大洪水：毁改良几率、死几个凡人（按没护着的受淹格占几成折）、沃土每格粮、几年 */
@@ -162,7 +162,7 @@ struct FDisasterParams
 	float ReliefDeathGold = 10.0f;
 };
 
-/** 一座城一种灾害的缘由与可能性（C3 第 13 步城市面板灾害卡，13-3 甲；只读现有的判定，不加规则） */
+/** 一座城一种灾害的缘由与可能性（城市面板灾害卡；只读现有的判定，不加规则） */
 struct FDisasterOutlook
 {
 	bool bEligible = false;
@@ -183,7 +183,7 @@ namespace XWDisasters
 	XWCORE_API bool IsDrought(const FXWWorld& World, FCityHandle City);
 
 	// 保留：C2 年报（活跃的火山、火山瞭望塔的「先知道」）与界面读
-	/** 这座火山现在活跃没有（B8b：活跃一年起才会喷） */
+	/** 这座火山现在活跃没有（活跃一年起才会喷） */
 	XWCORE_API bool IsVolcanoActive(const FXWWorld& World, int32 Tile);
 	/** 这座城会不会遇到（地形、人口条件） */
 	XWCORE_API bool IsEligible(const FXWWorld& World, FCityHandle City, EDisasterKind Kind);
@@ -191,7 +191,7 @@ namespace XWDisasters
 	XWCORE_API FDisasterOutlook Describe(const FXWWorld& World, FCityHandle City, EDisasterKind Kind);
 
 	/**
-	 * 这一格有没有被减灾的改良护着（2.0 落地 B5-10）：几格内有没被毁的改良、`Mitigation` 列写了 Effect，
+	 * 这一格有没有被减灾的改良护着：几格内有没被毁的改良、`Mitigation` 列写了 Effect，
 	 * 它写的数就是护几格（堤坝 `FloodGuard 1`：自己和挨着的河边格；水渠 `DroughtGuard 2`：两格内）
 	 */
 	XWCORE_API bool IsGuarded(const FXWWorld& World, int32 Tile, FName Effect);

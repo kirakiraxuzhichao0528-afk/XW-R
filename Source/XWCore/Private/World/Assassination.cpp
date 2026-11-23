@@ -87,7 +87,7 @@ namespace
 
 	const FName PrivatePlotGoal(TEXT("PrivatePlot"));
 
-	/** 私下暗害败露（L8c6-8）：差事结束时露过（动手失手也算露了），被暗害的一方恨他，他的王不再信他；只结一次 */
+	/** 私下暗害败露：差事结束时露过（动手失手也算露了），被暗害的一方恨他，他的王不再信他；只结一次 */
 	void OnPlotExposed(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Id != AssassinateKind) { return; }
@@ -230,7 +230,7 @@ namespace
 	}
 
 	/**
-	 * 求注视的人挑谁暗害（L9c 神性与理性，用户定：从关系网络出发）：分 = 预计这位神给的注视 − 关系代价。
+	 * 求注视的人挑谁暗害（从关系网络出发）：分 = 预计这位神给的注视 − 关系代价。
 	 * 注视：亲友的悲痛（在乎他的人 × 40 × 权重）、外邦的悲痛（死者是外国人）、宿敌信徒的仇恨（死者主信和这位神刻意拉远的神）、自身的绝望（死者是他在乎的人：愧疚绝望 60）；
 	 * 代价 = 他对那人的好感（在乎的至少 50）× 念旧情 × `GazeCareCost`。候选：本国的人、身在本国领土上的外国人；王、主角、未成年、怪物不挑
 	 */
@@ -239,7 +239,7 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		const FGod* G = World.GetGods().Find(God);
 		if (!P || !G) { return FPersonHandle(); }
-		auto Love = [&World, God](const TCHAR* Id) { const int32 I = XWInterests::Find(Id); return I == INDEX_NONE ? 0.0f : XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)); };
+		auto Love = [&World, God](const TCHAR* Id) { const int32 I = XWInterests::Find(Id); return !ensureMsgf(I != INDEX_NONE, TEXT("[XW.Assassination] unknown interest %s"), Id) ? 0.0f : XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)); };
 		const float WGrief = Love(TEXT("Change.Grief")), WForeign = Love(TEXT("Change.GriefForeign")), WRival = Love(TEXT("Change.RivalHatred")), WDespair = Love(TEXT("Change.OwnDespair"));
 		if (WGrief <= 0.0f && WForeign <= 0.0f && WRival <= 0.0f && WDespair <= 0.0f) { return FPersonHandle(); }
 		const float CareCost = XWAIRules::GetThreshold(TEXT("GazeCareCost")) * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
@@ -269,7 +269,7 @@ namespace
 			if (V == H || Q.IsMonster() || Q.bProtagonist || !Q.IsStanding() || !XWLifeStage::IsAdult(Q) || (Q.Civilization.IsSet() && World.GetRulerOf(Q.Civilization) == V)) { continue; }
 			const bool bForeign = Q.Civilization != P->Civilization;
 			const bool bCares = XWNetwork::Cares(World, H, V, 50.0f);
-			const float Carers = (float)CountCarers(World, V, H);
+			const float Carers = static_cast<float>(CountCarers(World, V, H));
 			const FGod* Theirs = Q.MainGod.IsSet() ? World.GetGods().Find(Q.MainGod) : nullptr;
 			float Gain = WGrief * 40.0f * Carers;
 			if (bForeign) { Gain += WForeign * 40.0f * Carers; }
@@ -315,7 +315,7 @@ void RunPrivatePlots(FXWWorld& World, FCivilizationHandle Civ)
 		if (XWNetwork::Get(World, FNetNode::Of(H), TEXT("Hatred"), Target) < AP().PrivatePlotHatred) { continue; }
 		TryPrivatePlot(World, H, Target.AsPerson());
 	}
-	for (FPersonHandle H : People)   // 求注视（L9c 神性与理性）：主神爱亲友悲痛、外邦悲痛、宿敌信徒仇恨、自身绝望的人，年头挑一个划算的人暗害
+	for (FPersonHandle H : People)   // 求注视：主神爱亲友悲痛、外邦悲痛、宿敌信徒仇恨、自身绝望的人，年头挑一个划算的人暗害
 	{
 		FNetNode GodNode;
 		if (!XWNetwork::HasLabelAny(World, FNetNode::Of(H), TEXT("AimGaze"), &GodNode) || GodNode.Kind != ENetNodeKind::God) { continue; }

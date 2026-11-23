@@ -13,7 +13,7 @@
 #include "World/EffectExecutor.h"
 #include "Core/XWText.h"
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
+/** 战斗里真的有派发处的事件节点（见头文件） */
 bool IsBattleEventDispatched(EBattleEvent Event)
 {
 	switch (Event)
@@ -32,6 +32,7 @@ bool IsBattleEventDispatched(EBattleEvent Event)
 	}
 }
 
+/** 英文 Id：数据表、JSON 里认这个 */
 const TCHAR* GetBattleEventId(EBattleEvent Value)
 {
 	switch (Value)
@@ -65,17 +66,17 @@ const TCHAR* GetBattleEventId(EBattleEvent Value)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 施加：免疫 → 冲突 → 创建或更新
+// 施加：免疫 → 冲突 → 创建或更新
 // ---------------------------------------------------------------------------
 
 int32 FBattleEffects::Apply(FEffectInstance Effect)
 {
 	if (!Effect.Owner.IsSet()) { return INDEX_NONE; }
 
-	// --- ⭐ ① 免疫 —— ⚠️ 它**阻止新状态**，不清除已有的 ---
+	// --- ① 免疫 —— 它**阻止新状态**，不清除已有的 ---
 	if (IsImmuneTo(Effect.Owner, Effect.ImmunityTags)) { return INDEX_NONE; }
 
-	// --- ②a 刷新与冲突（L9c 术式搭配，用户定 5 甲；率土「刷新、冲突、消失」）---
+	// --- ②a 刷新与冲突（照率土「刷新、冲突、消失」）---
 	//   同一个人身上、同一条术式打出的同一种修正（属性、伤害、治疗；类别、伤害类型、增减益、层、标签都一样），不管是谁施加的：
 	//   同一回合别人又施加一次 = 冲突，后到的作废；不同回合 = 刷新，强的留下（一样强只重置回合数），不再叠成两份。
 	//   不管：领域的常驻效果（领域自己按站位增删）、写了叠层的、写了分组的（走下面的分组规则）
@@ -102,11 +103,11 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 		}
 	}
 
-	// --- ⭐⭐ ② 冲突（②号表）---
+	// --- ② 冲突（②号表）---
 	//
-	//   ⚠️⚠️ 「同类效果冲突」**不能是一句全局规则** —— ⭐ 至少要看
+	//   「同类效果冲突」**不能是一句全局规则** —— 至少要看
 	//      同不同组、是不是同一来源、作用在造成还是受到的伤害上。
-	//   ⏳ 现在只按 `StackGroup` 分组；🔗 7b 有真内容时补 `FStackRule` 表。
+	//   ⏳ 现在只按 `StackGroup` 分组；冲突规则表 `FConflictRule`（`EffectRules.h`）还没接进来。
 	if (!Effect.StackGroup.IsNone())
 	{
 		for (FEffectInstance& Existing : Effects)
@@ -117,11 +118,11 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 			switch (Effect.StackPolicy)
 			{
 			case EStackPolicy::Reject:
-				// ⚠️ 原效果在，新的**不生效** —— ⭐ 不是失败，是被拒绝
+				// 原效果在，新的**不生效** —— 不是失败，是被拒绝
 				return INDEX_NONE;
 
 			case EStackPolicy::RefreshDuration:
-				// ⭐ 只重置到期，⚠️ 不增强度
+				// 只重置到期，不增强度
 				Existing.RemainingRounds = Effect.RemainingRounds;
 				Existing.RemainingTriggers = Effect.RemainingTriggers;
 				Existing.RemainingEffects = Effect.RemainingEffects;
@@ -134,7 +135,7 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 
 			case EStackPolicy::KeepStronger:
 				if (Effect.Magnitude <= Existing.Magnitude) { return Existing.Id; }
-				// ⚠️ 新的更强 —— 落到 Replace
+				// 新的更强 —— 落到 Replace
 				// fallthrough
 			case EStackPolicy::Replace:
 			{
@@ -146,16 +147,16 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 
 			case EStackPolicy::Independent:
 			default:
-				break;   // ⭐ 并存，继续往下走
+				break;   // 并存，继续往下走
 			}
 		}
 	}
 
-	// --- ⭐ ③ 创建 ---
+	// --- ③ 创建 ---
 	Effect.Id = NextId++;
 
-	// ⚠️ 在**施加它的那个事件内部**是否立刻算掉一次计数（生命周期那条坑）
-	// ⚠️ 只扣**触发次数** —— ⭐ 「在施加它的那个事件内部算不算一次触发」
+	// 在**施加它的那个事件内部**是否立刻算掉一次计数（生命周期那条坑）
+	// 只扣**触发次数** —— 「在施加它的那个事件内部算不算一次触发」
 	//    与「持续几回合」是两件事（参照 §3-六）。
 	if (Effect.bIncludeCurrentEvent && Effect.RemainingTriggers > 0)
 	{
@@ -169,7 +170,7 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 
 int32 FBattleEffects::Remove(TFunctionRef<bool(const FEffectInstance&)> Filter)
 {
-	// ⚠️ 与**免疫**是两回事：⭐ 移除只清已有的，不阻止之后再被施加。
+	// 与**免疫**是两回事：移除只清已有的，不阻止之后再被施加。
 	return Effects.RemoveAll([&Filter](const FEffectInstance& E)
 	{
 		return Filter(E);
@@ -185,7 +186,7 @@ bool FBattleEffects::IsImmuneTo(FPersonHandle Person, const TArray<FName>& Tags)
 		if (Effect.Owner != Person) { continue; }
 		if (Effect.Category != EEffectCategory::Immunity) { continue; }
 
-		// ⚠️ 免疫只挡**文本列出的**那几种 —— ⭐ 不能推导成「免疫一切减益」
+		// 免疫只挡**文本列出的**那几种 —— 不能推导成「免疫一切减益」
 		for (const FName& Tag : Tags)
 		{
 			if (Effect.Tags.Contains(Tag)) { return true; }
@@ -197,20 +198,119 @@ bool FBattleEffects::IsImmuneTo(FPersonHandle Person, const TArray<FName>& Tags)
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 派发
+// 派发
 // ---------------------------------------------------------------------------
+
+namespace
+{
+	/** 只认某类伤害触发的（劫火燎原野：只认持续伤害）：攻击 / 策略看类型，其余看来源；对不上返回 false */
+	bool TriggerHitMatches(const FEffectInstance& Effect, const FEffectContext* Ctx)
+	{
+		if (Effect.Category == EEffectCategory::Trigger && Effect.Filter != EDamageFilter::All)
+		{
+			if (!Ctx || Ctx->TriggerHitSource == EDamageFilter::Num) { return false; }
+			const bool bMatch = Effect.Filter == EDamageFilter::Physical ? !Ctx->bTriggerStrategy
+				: Effect.Filter == EDamageFilter::Strategy ? Ctx->bTriggerStrategy : Ctx->TriggerHitSource == Effect.Filter;
+			if (!bMatch) { return false; }
+		}
+		return true;
+	}
+
+	/** 每回合限一次（劫火燎原野、回响万门廊）：这一回合的第一次就算用掉，掷没掷中都算；这回合用过了返回 false */
+	bool TakeOncePerRound(const FXWWorld& World, FEffectInstance& Effect)
+	{
+		if (Effect.Snapshot.Contains(TEXT("OncePerRound")))
+		{
+			const float Turn = static_cast<float>(World.GetCurrentTurn());
+			if (Effect.Snapshot.FindRef(TEXT("LastRound"), -1.0f) == Turn) { return false; }
+			Effect.Snapshot.Add(TEXT("LastRound"), Turn);
+		}
+		return true;
+	}
+
+	/** 概率判定 —— ⚠️ **必须走世界随机流**；没掷中返回 false */
+	bool RollTrigger(FXWWorld& World, FEffectInstance& Effect)
+	{
+		if (Effect.Probability < 1.0f)
+		{
+			// 没触发的回合几率涨、触发后清零（御风逐猎场）
+			const float* Grow = Effect.Snapshot.Find(TEXT("MissGrow"));
+			const float Misses = Effect.Snapshot.FindRef(TEXT("Misses"));
+			const float Chance = Effect.Probability + (Grow ? *Grow * Misses : 0.0f);
+			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
+			if (Roll >= Chance)
+			{
+				if (Grow) { Effect.Snapshot.Add(TEXT("Misses"), Misses + 1.0f); }
+				return false;
+			}
+			if (Grow) { Effect.Snapshot.Add(TEXT("Misses"), 0.0f); }
+		}
+		return true;
+	}
+
+	/**
+	 * 这次跑几遍子指令。平常 1 遍；血线：这一下把神性从某条线以上打到线以下、这条线这场还没触发过
+	 * → 每条跌破的线各跑一次（0 = 这次不触发）
+	 */
+	int32 CountTriggerTimes(FEffectInstance& Effect, const FEffectContext* Ctx)
+	{
+		int32 Times = 1;
+		if (Effect.Snapshot.Contains(TEXT("Line0")))
+		{
+			Times = 0;
+			if (Ctx != nullptr && Ctx->TriggerHpRatioBefore >= 0.0f)
+			{
+				for (int32 L = 0; ; ++L)
+				{
+					const float* Line = Effect.Snapshot.Find(FName(*FString::Printf(TEXT("Line%d"), L)));
+					if (!Line) { break; }
+					const FName Crossed(*FString::Printf(TEXT("Crossed%d"), L));
+					if (Effect.Snapshot.Contains(Crossed)) { continue; }
+					if (Ctx->TriggerHpRatioBefore >= *Line && Ctx->TriggerHpRatioAfter < *Line)
+					{
+						Effect.Snapshot.Add(Crossed, 1.0f);
+						++Times;
+					}
+				}
+			}
+		}
+		return Times;
+	}
+
+	/** 触发器自己的上下文：**施法者是效果的来源**，不是当前行动者 */
+	FEffectContext MakeTriggerContext(FXWWorld& World, const FEffectInstance& Effect, const FEffectContext& Ctx)
+	{
+		FEffectContext SubCtx = Ctx;
+		SubCtx.Caster = Effect.Source;
+		SubCtx.SkillId = Effect.SourceSkill;
+		SubCtx.Round = XWBattleState::GetEngagedRound(World, Effect.Source);   // 交战回合按施法者
+		if (const float* Branches = Effect.Snapshot.Find(TEXT("TwoBranches")))   // 二选一（千军夺帅）；N 选 1 存的是 N（诡术大师）
+		{
+			const int32 N = *Branches >= 3.0f ? static_cast<int32>(*Branches) : 2;
+			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
+			SubCtx.Branch = FMath::Clamp(static_cast<int32>(Roll * N), 0, N - 1) + 1;
+		}
+		// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动）
+		const FNeutralSkillDef* From = XWEffectHost::FindSkill(Effect.SourceSkill);
+		SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
+
+		// 把「这个触发器已经触发过几次」递给条件判定（`CumulativeCount`）
+		SubCtx.TriggerFireCount = Effect.FireCount;
+		return SubCtx;
+	}
+}
 
 int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 	FPersonHandle Actor, const FEffectContext* Ctx)
 {
-	// ⚠️⚠️ 程序兜底 —— ⭐ 它**不能代替战斗规则**：
+	// 程序兜底 —— 它**不能代替战斗规则**：
 	//    「子事件能不能再触发同一个效果」该由效果自己说了算。
 	if (DispatchDepth >= MaxDispatchDepth) { return 0; }
 
 	++DispatchDepth;
 	int32 Fired = 0;
 
-	// ⚠️ 先拷一份 Id 列表 —— ⭐ 触发过程中可能施加新效果，
+	// ⚠️ 先拷一份 Id 列表 —— 触发过程中可能施加新效果，
 	//    直接遍历原数组会在扩容时失效。
 	TArray<int32> Candidates;
 	for (const FEffectInstance& Effect : Effects)
@@ -223,122 +323,58 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 		FEffectInstance* Effect = Effects.FindByPredicate(
 			[Id](const FEffectInstance& E) { return E.Id == Id; });
 
-		if (!Effect) { continue; }   // ⚠️ 这一轮里被移除了
+		if (!Effect) { continue; }   // 这一轮里被移除了
 		if (Effect->RemainingTriggers == 0) { continue; }
 
-		// ⚠️ `Actor` 为空 = 回合级节点，⭐ 不按行动者过滤
+		// `Actor` 为空 = 回合级节点，不按行动者过滤
 		if (Actor.IsSet() && Effect->Owner != Actor) { continue; }
 
-		// 只认某类伤害触发的（劫火燎原野：只认持续伤害；第 4 步 4e-2b2）：攻击 / 策略看类型，其余看来源
-		if (Effect->Category == EEffectCategory::Trigger && Effect->Filter != EDamageFilter::All)
-		{
-			if (!Ctx || Ctx->TriggerHitSource == EDamageFilter::Num) { continue; }
-			const bool bMatch = Effect->Filter == EDamageFilter::Physical ? !Ctx->bTriggerStrategy
-				: Effect->Filter == EDamageFilter::Strategy ? Ctx->bTriggerStrategy : Ctx->TriggerHitSource == Effect->Filter;
-			if (!bMatch) { continue; }
-		}
-		// 每回合限一次（劫火燎原野、回响万门廊；4e-2b2）：这一回合的第一次就算用掉，掷没掷中都算
-		if (Effect->Snapshot.Contains(TEXT("OncePerRound")))
-		{
-			const float Turn = (float)World.GetCurrentTurn();
-			if (Effect->Snapshot.FindRef(TEXT("LastRound"), -1.0f) == Turn) { continue; }
-			Effect->Snapshot.Add(TEXT("LastRound"), Turn);
-		}
+		if (!TriggerHitMatches(*Effect, Ctx)) { continue; }
+		if (!TakeOncePerRound(World, *Effect)) { continue; }
+		if (!RollTrigger(World, *Effect)) { continue; }
 
-		// --- ⭐ 概率判定 —— ⚠️⚠️ **必须走世界随机流** ---
-		if (Effect->Probability < 1.0f)
-		{
-			// 没触发的回合几率涨、触发后清零（御风逐猎场；第 4 步 4e-2b1）
-			const float* Grow = Effect->Snapshot.Find(TEXT("MissGrow"));
-			const float Misses = Effect->Snapshot.FindRef(TEXT("Misses"));
-			const float Chance = Effect->Probability + (Grow ? *Grow * Misses : 0.0f);
-			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
-			if (Roll >= Chance)
-			{
-				if (Grow) { Effect->Snapshot.Add(TEXT("Misses"), Misses + 1.0f); }
-				continue;
-			}
-			if (Grow) { Effect->Snapshot.Add(TEXT("Misses"), 0.0f); }
-		}
-
-		// --- ⭐⭐⭐ 执行：命中的触发器跑自己的 `SubOps` ---
+		// --- 执行：命中的触发器跑自己的 `SubOps` ---
 		//
-		//   ⚠️⚠️ `Ctx == nullptr` 时**仍然只数不跑** —— ⭐ 那是留给
-		//      「只想知道有几条会触发」的调用方，⚠️ 不是退化路径。
-		if (FiringIds.Contains(Id)) { continue; }   // 自己子指令打出的伤害不再触发自己（ER-6-11g c3a）
+		//   `Ctx == nullptr` 时**仍然只数不跑** —— 那是留给
+		//      「只想知道有几条会触发」的调用方，不是退化路径。
+		if (FiringIds.Contains(Id)) { continue; }   // 自己子指令打出的伤害不再触发自己
 
-		// 血线（ER-6-11g c3c）：这一下把神性从某条线以上打到线以下、这条线这场还没触发过 → 每条跌破的线各跑一次
-		int32 Times = 1;
-		if (Effect->Snapshot.Contains(TEXT("Line0")))
-		{
-			Times = 0;
-			if (Ctx != nullptr && Ctx->TriggerHpRatioBefore >= 0.0f)
-			{
-				for (int32 L = 0; ; ++L)
-				{
-					const float* Line = Effect->Snapshot.Find(FName(*FString::Printf(TEXT("Line%d"), L)));
-					if (!Line) { break; }
-					const FName Crossed(*FString::Printf(TEXT("Crossed%d"), L));
-					if (Effect->Snapshot.Contains(Crossed)) { continue; }
-					if (Ctx->TriggerHpRatioBefore >= *Line && Ctx->TriggerHpRatioAfter < *Line)
-					{
-						Effect->Snapshot.Add(Crossed, 1.0f);
-						++Times;
-					}
-				}
-			}
-			if (Times == 0) { continue; }
-		}
+		const int32 Times = CountTriggerTimes(*Effect, Ctx);
+		if (Times == 0) { continue; }
 
 		bool bTookEffect = true;   // 只数不跑、没有子指令的：触发了就算生效
 		if (Ctx != nullptr && Effect->SubOps.Num() > 0)
 		{
-			// ⭐ 触发器自己的上下文：⚠️ **施法者是效果的来源**，不是当前行动者
-			FEffectContext SubCtx = *Ctx;
-			SubCtx.Caster = Effect->Source;
-			SubCtx.SkillId = Effect->SourceSkill;
-			SubCtx.Round = XWBattleState::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
-			if (const float* Branches = Effect->Snapshot.Find(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）；N 选 1 存的是 N（诡术大师；L5e）
-			{
-				const int32 N = *Branches >= 3.0f ? (int32)*Branches : 2;
-				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
-				SubCtx.Branch = FMath::Clamp((int32)(Roll * N), 0, N - 1) + 1;
-			}
-			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
-			const FNeutralSkillDef* From = XWEffectHost::FindSkill(Effect->SourceSkill);
-			SubCtx.HitSource = From && From->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
+			const FEffectContext SubCtx = MakeTriggerContext(World, *Effect, *Ctx);
 
-			// ⭐ 把「这个触发器已经触发过几次」递给条件判定（`CumulativeCount`）
-			SubCtx.TriggerFireCount = Effect->FireCount;
-
-			// ⚠️ 拷一份再跑 —— ⭐ 执行过程中可能施加新效果，`Effect` 指针会失效
+			// ⚠️ 拷一份再跑 —— 执行过程中可能施加新效果，`Effect` 指针会失效
 			const TArray<FEffectOp> Ops = Effect->SubOps;
 			FiringIds.Add(Id);
 			FRunReport R;
 			for (int32 T = 0; T < Times; ++T) { R.Add(XWEffectExec::Run(Ops, SubCtx)); }
 			FiringIds.Remove(Id);
 
-			// ⚠️ 上面可能重排了数组，⭐ 重新找一次
+			// ⚠️ 上面可能重排了数组，重新找一次
 			Effect = Effects.FindByPredicate(
 				[Id](const FEffectInstance& E) { return E.Id == Id; });
 			if (!Effect) { ++Fired; continue; }
-			// 条件没过 / 没目标：不算触发一次，不扣次数（ER-6-11g c3a）；写了「没掷中也算次数」的照扣（c4）
+			// 条件没过 / 没目标：不算触发一次，不扣次数；写了「没掷中也算次数」的照扣
 			if (R.Executed == 0 && !Effect->Snapshot.Contains(TEXT("CountMisses"))) { continue; }
 			bTookEffect = R.Executed > 0;   // 执行器回报：真有指令做了事才算生效一次
 		}
 
 		++Fired;
-		++Effect->FireCount;   // ⭐ 「已经几次」—— ⚠️ 与「还剩几次」是两个数
+		++Effect->FireCount;   // 「已经几次」—— 与「还剩几次」是两个数
 
-		// ⭐ 三种计数分开扣（参照 §3-六）：触发一次扣触发次数；执行器回报真的生效了才扣生效次数
+		// 三种计数分开扣（参照 §3-六）：触发一次扣触发次数；执行器回报真的生效了才扣生效次数
 		if (Effect->RemainingTriggers > 0) { --Effect->RemainingTriggers; }
 		if (bTookEffect && Effect->RemainingEffects > 0) { --Effect->RemainingEffects; }
 	}
 
-	// ⭐ 次数用尽的当场清掉 —— ⚠️ 与「自然到期」分开记（退出原因不同）
+	// 次数用尽的当场清掉 —— 与「自然到期」分开记（退出原因不同）
 	Effects.RemoveAll([](const FEffectInstance& E)
 	{
-		// ⭐ 触发次数用尽的触发器，⚠️ 不管它的到期锚点是什么都该走
+		// 触发次数用尽的触发器，不管它的到期锚点是什么都该走
 		if (E.RemainingTriggers == 0) { return true; }
 		return E.RemainingEffects == 0 && E.ExpireAnchor == EExpireAnchor::AfterUses;
 	});
@@ -353,7 +389,7 @@ int32 FBattleEffects::ExpireAt(EExpireAnchor Anchor, FPersonHandle AnchorUnit)
 	{
 		if (E.ExpireAnchor != Anchor) { return false; }
 
-		// ⭐ 回合级锚点不看是谁；⚠️ 行动级锚点必须对上那个人
+		// 回合级锚点不看是谁；行动级锚点必须对上那个人
 		const bool bUnitScoped =
 			   Anchor == EExpireAnchor::OwnerTurnBegin
 			|| Anchor == EExpireAnchor::OwnerTurnEnd
@@ -386,7 +422,7 @@ int32 FBattleEffects::RemoveAllOn(FPersonHandle Person)
 
 int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
 {
-	// ⚠️ 来源倒下之后效果留不留，**不同术式规则不同** —— ⭐ 所以读字段，不写死。
+	// 来源倒下之后效果留不留，**不同术式规则不同** —— 所以读字段，不写死。
 	return Effects.RemoveAll([Source](const FEffectInstance& E)
 	{
 		return E.Source == Source && !E.bPersistsAfterSourceWounded;
@@ -394,14 +430,14 @@ int32 FBattleEffects::OnSourceWounded(FPersonHandle Source)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 执行器要用的三个查询（2026-09-20）
+// 执行器要用的查询
 // ---------------------------------------------------------------------------
 
 bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
 {
 	if (!Person.IsSet() || Tag.IsNone()) { return false; }
 
-	// 状态组（第 4 步 4e-2b1：「眩晕或混乱」）：组里任一种都算
+	// 状态组（「眩晕或混乱」）：组里任一种都算
 	if (const FStatusDef* Group = XWStatusTable::Find(Tag); Group && Group->Kind == EStatusKind::Group)
 	{
 		for (FName Member : Group->Members) { if (HasStatus(Person, Member)) { return true; } }
@@ -419,9 +455,9 @@ bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
 		{
 			if (Have == Tag) { return true; }
 
-			// ⭐ 查基名时，`燃烧` 应该认得 `燃烧.克图格亚`
-			//    ⚠️ 反过来不行 —— 查 `燃烧.克图格亚` 只认那一个。
-			//    ⭐⭐ 克图格亚主技能那句「若目标已处于**本术式的**燃烧」就靠这条。
+			// 查基名时，`燃烧` 应该认得 `燃烧.克图格亚`
+			//    反过来不行 —— 查 `燃烧.克图格亚` 只认那一个。
+			//    克图格亚主技能那句「若目标已处于**本术式的**燃烧」就靠这条。
 			if (bWantsBaseOnly)
 			{
 				const FString HaveStr = Have.ToString();
@@ -452,7 +488,7 @@ int32 FBattleEffects::ConsumeStacks(FPersonHandle Person, FName Tag, int32 Stack
 		E.StackCount -= Take;
 		Consumed += Take;
 
-		// ⭐ 花光了才真的移除 —— ⚠️ 与「被净化」是两种退出原因
+		// 花光了才真的移除 —— 与「被净化」是两种退出原因
 		if (E.StackCount <= 0) { Effects.RemoveAt(Index); }
 	}
 
@@ -499,11 +535,11 @@ const FEffectInstance* FBattleEffects::FindById(int32 Id) const
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐⭐ 常驻修正的读取口
+// 常驻修正的读取口
 // ---------------------------------------------------------------------------
 namespace
 {
-	/** ⭐ 这条修正认不认这种伤害 —— ⚠️ `All` 的修正对每一种都算 */
+	/** 这条修正认不认这种伤害 —— `All` 的修正对每一种都算 */
 	bool FilterMatches(EDamageFilter Have, EDamageFilter Want)
 	{
 		return Have == EDamageFilter::All || Have == Want;
@@ -530,7 +566,7 @@ float FBattleEffects::GetSkillChanceBonus(FPersonHandle Person, FName SkillId, E
 		if (E.Filter == EDamageFilter::PursuitSkill && Kind != ESkillKind::Pursuit) { continue; }
 		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != SkillId) { continue; }
 		if (E.Snapshot.Contains(TEXT("DamageOnly")) && !bHasDamage) { continue; }
-		if (E.Snapshot.Contains(TEXT("ForSkill")) && (!E.Tags.Contains(SkillId) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处；4e-2b2）
+		if (E.Snapshot.Contains(TEXT("ForSkill")) && (!E.Tags.Contains(SkillId) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处）
 		Sum += E.Magnitude * FMath::Max(1, E.StackCount);
 		if (bConsume && E.RemainingEffects > 0 && --E.RemainingEffects == 0) { Effects.RemoveAt(I); }
 	}
@@ -558,15 +594,15 @@ bool FBattleEffects::ConsumeEvade(FXWWorld& World, FPersonHandle Person)
 	{
 		FEffectInstance& E = Effects[I];
 		if (E.Owner != Person || !E.Tags.Contains(Evade)) { continue; }
-		// 只在攻击距离大于某值时有效（雪刃近身；c6）
-		if (const float* Above = E.Snapshot.Find(TEXT("RangeAbove")); Above && XWEffectHost::GetAttackRange(World, Person) <= (int32)*Above) { continue; }
-		// 每下几率（c6）
+		// 只在攻击距离大于某值时有效（雪刃近身）
+		if (const float* Above = E.Snapshot.Find(TEXT("RangeAbove")); Above && XWEffectHost::GetAttackRange(World, Person) <= static_cast<int32>(*Above)) { continue; }
+		// 每下几率
 		if (E.Probability < 1.0f)
 		{
 			const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
 			if (Roll >= E.Probability) { return false; }
 		}
-		if (E.Snapshot.Contains(TEXT("Unlimited"))) { return true; }   // 不限次数（c6）
+		if (E.Snapshot.Contains(TEXT("Unlimited"))) { return true; }   // 不限次数
 		E.RemainingEffects = (E.RemainingEffects > 0 ? E.RemainingEffects : 1) - 1;
 		if (E.RemainingEffects <= 0) { Effects.RemoveAt(I); }
 		return true;
@@ -606,8 +642,8 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	EEffectCategory Category, EEffectDirection Direction,
 	EDamageFilter Filter, EDamageFilter AlsoFilter, FName FromSkill) const
 {
-	// ⭐⭐ 三层分开算 —— ⚠️⚠️ 参照 §2-7：`1+20%+30% = 1.50` 而
-	//    `(1.2)(1.3) = 1.56`，⭐ 差 6%，**没有默认答案**，所以不能混。
+	// 三层分开算 —— 参照 §2-7：`1+20%+30% = 1.50` 而
+	//    `(1.2)(1.3) = 1.56`，差 6%，**没有默认答案**，所以不能混。
 	float Additive = 0.0f;        // 同层相加
 	float Multiplicative = 1.0f;  // 逐条连乘
 	float Strongest = 0.0f;       // 同组只留最强
@@ -616,11 +652,11 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	for (const FEffectInstance& E : Effects)
 	{
 		if (E.Owner != Person || E.Category != Category) { continue; }
-		// 一下伤害有两种类型（攻击 / 策略 + 普攻 / 反击 / 主动 / 追击 / 持续，ER-6-11g c3a）：写了其中任一种的修正都算，「全部」只算一次
+		// 一下伤害有两种类型（攻击 / 策略 + 普攻 / 反击 / 主动 / 追击 / 持续）：写了其中任一种的修正都算，「全部」只算一次
 		if (!DamageFilterMatches(E.Filter, Filter, AlsoFilter)) { continue; }
 		if (!DirectionMatches(E, Direction)) { continue; }
-		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != FromSkill) { continue; }   // 只认同一条术式打出的（第 4 步 4e-2b1）
-		if (E.Snapshot.Contains(TEXT("ForSkill")) && (FromSkill.IsNone() || !E.Tags.Contains(FromSkill) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处；4e-2b2）
+		if (E.Snapshot.Contains(TEXT("SameSkill")) && E.SourceSkill != FromSkill) { continue; }   // 只认同一条术式打出的
+		if (E.Snapshot.Contains(TEXT("ForSkill")) && (FromSkill.IsNone() || !E.Tags.Contains(FromSkill) || E.Snapshot.Contains(TEXT("Spent")))) { continue; }   // 指定术式（千门洞开处）
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
 
@@ -645,9 +681,9 @@ float FBattleEffects::GetModifierMultiplier(FPersonHandle Person,
 	float Result = (1.0f + Additive) * Multiplicative;
 	if (bHasStrongest) { Result *= (1.0f + Strongest); }
 
-	// ⚠️⚠️ **不在这里截断到 0** —— ⭐ 参照 §2-7 点名：
+	// **不在这里截断到 0** —— 参照 §2-7 点名：
 	//    「也不要把效果数值统一截断到 100%」，官方有超过 100% 的减伤值。
-	//    ⭐⭐ 「效果值」与「最终伤害保护规则」是两件事，后者在伤害公式里。
+	//    「效果值」与「最终伤害保护规则」是两件事，后者在伤害公式里。
 	return Result;
 }
 
@@ -664,16 +700,14 @@ void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribut
 		if (E.Owner != Person) { continue; }
 		if (E.Category != EEffectCategory::AttributeModifier) { continue; }
 
-		// ⭐ 「四维」= 四项一起；⚠️ 否则要对上具体那一项
+		// 「四维」= 四项一起；否则要对上具体那一项
 		const bool bAll = E.Tags.Contains(FName(TEXT("AllAttributes")));
 		if (!bAll && !E.Tags.Contains(Wanted)) { continue; }
 
 		const float V = E.Magnitude * FMath::Max(1, E.StackCount);
 
-		// ⚠️ 百分比与点数**分开返回** —— ⭐ 它们不在同一个乘区
-		//    （参照 §2-7 把「增加攻击属性」与「提高造成的伤害」列为两件事）
-		// ER-6-11d d2-d：一律按点数（D 级的 −1.5 / +2.4 / −3.9 都是点数；百分比类在 `ResolveMagnitude` 里已换成点数）。
-		//   原来「绝对值 < 3 当百分比」的猜法会把这些全读成百分比。
+		// 百分比与点数分开返回（不在同一个乘区）；现在一律按点数：D 级的 −1.5 / +2.4 / −3.9 都是点数，
+		//    百分比类在 `ResolveMagnitude` 里已换成点数。别按绝对值大小猜是不是百分比，那会把这些全读成百分比。
 		OutFlat += V;
 	}
 }
@@ -681,7 +715,7 @@ void FBattleEffects::GetAttributeBonus(FPersonHandle Person, EAttribute Attribut
 float FBattleEffects::GetIgnoreAttributeRatio(FPersonHandle Person,
 	EAttribute Attribute, EDamageFilter Filter) const
 {
-	// ⚠️ 多条**取最大**不叠加 —— ⭐ 两个「无视 10%」不该变成无视 20%，
+	// 多条**取最大**不叠加 —— 两个「无视 10%」不该变成无视 20%，
 	//    那会让「无视防御」很快堆到 100%。
 	float Best = 0.0f;
 	const FName Wanted = FName(GetAttributeId(Attribute));
@@ -712,19 +746,19 @@ int32 FBattleEffects::GetRangeBonus(FPersonHandle Person, FName Which) const
 		if (E.Category != EEffectCategory::RuleOverride) { continue; }
 		if (!E.Tags.Contains(Which)) { continue; }
 
-		// ⭐ 「视为」是赋值不是增减 —— ⚠️ 赋值优先，取最大的那一个
+		// 「视为」是赋值不是增减 —— 赋值优先，取最大的那一个
 		if (E.Tags.Contains(FName(TEXT("SetInsteadOfAdd"))))
 		{
-			SetTo = bSet ? FMath::Max(SetTo, (int32)E.Magnitude) : (int32)E.Magnitude;
+			SetTo = bSet ? FMath::Max(SetTo, static_cast<int32>(E.Magnitude)) : static_cast<int32>(E.Magnitude);
 			bSet = true;
 		}
 		else
 		{
-			Delta += (int32)E.Magnitude * FMath::Max(1, E.StackCount);   // 叠层（雪刃近身每回合 −1；c6）
+			Delta += static_cast<int32>(E.Magnitude) * FMath::Max(1, E.StackCount);   // 叠层（雪刃近身每回合 −1）
 		}
 	}
 
-	// ⚠️ 有赋值时**忽略增减** —— ⭐ 「距离视为全场」就该是绝对的
+	// 有赋值时**忽略增减** —— 「距离视为全场」就该是绝对的
 	return bSet ? SetTo : Delta;
 }
 
@@ -737,7 +771,7 @@ int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person, bool bPursuit
 		if (E.Category != EEffectCategory::RuleOverride) { continue; }
 		if (!E.Tags.Contains(FName(TEXT("StatusDuration")))) { continue; }
 		if (E.Filter == EDamageFilter::PursuitSkill && !bPursuit) { continue; }
-		Bonus += (int32)E.Magnitude;
+		Bonus += static_cast<int32>(E.Magnitude);
 	}
 	return Bonus;
 }
@@ -751,10 +785,10 @@ float FBattleEffects::DetonateRemaining(FPersonHandle Person, FName Tag, FPerson
 		const FEffectInstance& E = Effects[Index];
 		if (E.Owner != Person || E.Category != EEffectCategory::Periodic) { continue; }
 		if (!E.Tags.Contains(Tag)) { continue; }
-		if (OnlySource.IsSet() && E.Source != OnlySource) { continue; }   // 只引爆本术式的那份（ER-6-11g c2）
+		if (OnlySource.IsSet() && E.Source != OnlySource) { continue; }   // 只引爆本术式的那份
 		if (!OnlySkill.IsNone() && E.SourceSkill != OnlySkill) { continue; }
 
-		// ⭐ 剩几回合就还剩几份 —— ⚠️ `-1`（持续至战斗结束）当 1 份算，
+		// 剩几回合就还剩几份 —— `-1`（持续至战斗结束）当 1 份算，
 		//    否则「引爆一条无限燃烧」会是无穷大。
 		const int32 Left = (E.RemainingRounds > 0) ? E.RemainingRounds : 1;
 		Total += E.Magnitude * Left * FMath::Max(1, E.StackCount);

@@ -155,7 +155,7 @@ void FWorldMap::SetImprovement(int32 TileIndex, FImprovementId NewImprovement)
 		return;
 	}
 	Tile.Improvement = NewImprovement;
-	Tile.bImprovementPillaged = 0;   // 换了改良就不再是破坏状态（d4-c）
+	Tile.bImprovementPillaged = 0;   // 换了改良就不再是破坏状态
 	MarkChanged(TileIndex, ETileChangeFlags::Improvement);
 }
 
@@ -170,7 +170,7 @@ void FWorldMap::SetImprovementPillaged(int32 TileIndex, bool bPillaged)
 }
 
 /**
- * ⭐ 铺路（M5.3）。
+ * 铺路。
  *
  * ⚠️ 越界直接返回而不是 check —— 商人可能在地图边缘走，
  *    起点格偶尔是 INDEX_NONE，那不该让整个游戏崩掉。
@@ -310,13 +310,13 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 		Ar << Tile;
 	}
 
-	// ⭐ 2026-09-26（ER-6-8 6-a）：高度层与坡
+	// 高度层与坡
 	for (FTileTerrace& Terrace : Map.Terraces)
 	{
 		Ar << Terrace;
 	}
 
-	// ⭐ 2026-09-26（ER-6-9）：构筑神迹（按格序写，确定性）
+	// 构筑神迹（按格序写，确定性）
 	{
 		TArray<int32> Keys;
 		Map.ConstructedWonders.GetKeys(Keys);
@@ -334,10 +334,10 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 		}
 	}
 
-	// 2.0 落地 B8b-1：离板块边界多近（地震读）
+	// 离板块边界多近（地震读）
 	for (uint8& Near : Map.PlateProximity) { Ar << Near; }
 
-	if (Ar.IsLoading())   // 隐藏带子（B8c / B2-7）：从最底下一行往上，整行都是带子的算进去
+	if (Ar.IsLoading())   // 隐藏带子：从最底下一行往上，整行都是带子的算进去
 	{
 		Map.ArenaRows = 0;
 		const int32 W = Map.Grid.GetWidth();

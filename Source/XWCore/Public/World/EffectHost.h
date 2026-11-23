@@ -10,10 +10,10 @@ class FXWWorld;
 struct FNeutralSkillDef;
 
 /**
- * 效果的宿主（解耦 J7，`C1-08`「效果是独立系统」）：效果指令要打人、要知道攻击距离、要借别人的术式时，
+ * 效果的宿主（`C1-08`「效果是独立系统」）：效果指令要打人、要知道攻击距离、要借别人的术式时，
  * 不回头调战斗和术式，而是走这里。战斗用 `FXWEffectCombatHostRegistrar`、术式用 `FXWEffectSkillLookupRegistrar`
  * 在各自的 cpp 里登记，模块加载时就登记好；只登记一份，后登记的覆盖先登记的。
- * 下面的函数签名与默认参数和战斗那边原样一致，调用方只换了前缀。
+ * 下面的函数签名与默认参数和战斗那边一致。
  */
 namespace XWEffectHost
 {
@@ -53,9 +53,9 @@ namespace XWEffectHost
 	XWCORE_API float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
 	/** 以施法者身份发动一条术式（借术、指定发动） */
 	XWCORE_API int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced);
-	/** 以施法者身份把一条术式再发动一次，数值 × Scale（回响万门廊；第 4 步 4e-2b2） */
+	/** 以施法者身份把一条术式再发动一次，数值 × Scale（回响万门廊） */
 	XWCORE_API int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale);
-	/** 某条持续伤害当场多跳一次（劫火燎原野；4e-2b2）；不是持续伤害返回 false */
+	/** 某条持续伤害当场多跳一次（劫火燎原野）；不是持续伤害返回 false */
 	XWCORE_API bool TickNow(FXWWorld& World, int32 EffectId);
 
 	/** 查术式（类型、名字）；找不到返回 nullptr */

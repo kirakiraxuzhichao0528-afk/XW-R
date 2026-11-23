@@ -7,7 +7,7 @@
 #include "World/YieldTypes.h"
 
 /**
- * 建筑这一类加成的提供方（重做落地 3d-3，2026-10-20；卡片 BASE.Effects）。
+ * 建筑这一类加成的提供方（卡片 BASE.Effects）。
  *
  * `Buildings.csv` 的 `Effects` 列在这里解析、校验，按城交给效果骨架：读一座城的加成时，
  * 这座城每栋楼的条目都算进去（来源种类 `Building`）。放在效果这一层而不是建筑表里，

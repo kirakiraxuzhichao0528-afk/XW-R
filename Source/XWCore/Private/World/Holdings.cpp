@@ -30,7 +30,7 @@ namespace
 	{
 		uint32 H = HashCombine(::GetTypeHash(E.Year), GetTypeHash(E.From));
 		H = HashCombine(H, GetTypeHash(E.To));
-		H = HashCombine(H, ::GetTypeHash((uint8)E.Yield));
+		H = HashCombine(H, ::GetTypeHash(static_cast<uint8>(E.Yield)));
 		H = HashCombine(H, GetTypeHash(E.Reason));
 		H = HashCombine(H, GetTypeHash(E.Agent));
 		return HashCombine(H, ::GetTypeHash(E.bSecret));
@@ -84,7 +84,7 @@ namespace
 		H.bMergeIndexValid = false;
 	}
 
-	/** 首都的城持有就是国库（L4-1） */
+	/** 首都的城持有就是国库 */
 	FHolder HoldResolve(const FXWWorld& World, FHolder Holder)
 	{
 		if (Holder.Kind != EHolderKind::City) { return Holder; }
@@ -100,7 +100,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(Holder.AsPerson())) { P->BoundReason += Delta; }
 			return;
 		}
-		World.Holdings.Balances.FindOrAdd(Holder).Values[(int32)Yield] += Delta;
+		World.Holdings.Balances.FindOrAdd(Holder).Values[static_cast<int32>(Yield)] += Delta;
 	}
 }
 
@@ -128,9 +128,9 @@ void MergeCapitals(FXWWorld& World)
 	for (const TPair<FHolder, FHolder>& M : Moves)
 	{
 		const FYields Left = World.Holdings.Balances.FindRef(M.Key);
-		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+		for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)
 		{
-			if (Left.Get((EYieldType)Y) != 0.0f) { HoldTransferRaw(World, M.Key, M.Value, (EYieldType)Y, Left.Get((EYieldType)Y), TEXT("CapitalMerge"), FPersonHandle(), false); }
+			if (Left.Get(static_cast<EYieldType>(Y)) != 0.0f) { HoldTransferRaw(World, M.Key, M.Value, static_cast<EYieldType>(Y), Left.Get(static_cast<EYieldType>(Y)), TEXT("CapitalMerge"), FPersonHandle(), false); }
 		}
 		World.Holdings.Balances.Remove(M.Key);
 	}
@@ -301,13 +301,13 @@ float Audit(const FXWWorld& World, FString* OutDetail)
 	for (const FHolder& K : Keys) { Sum += World.Holdings.Balances[K]; }
 
 	float Worst = 0.0f;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)
 	{
 		const float Expected = World.Holdings.WalletIn.Values[Y] - World.Holdings.WalletOut.Values[Y];
 		Worst = FMath::Max(Worst, FMath::Abs(Sum.Values[Y] - Expected));
 		if (OutDetail && (Sum.Values[Y] != 0.0f || Expected != 0.0f))
 		{
-			*OutDetail += FString::Printf(TEXT("%s balances %.2f, in - out %.2f; "), GetYieldId((EYieldType)Y), Sum.Values[Y], Expected);
+			*OutDetail += FString::Printf(TEXT("%s balances %.2f, in - out %.2f; "), GetYieldId(static_cast<EYieldType>(Y)), Sum.Values[Y], Expected);
 		}
 	}
 	return Worst;
@@ -324,7 +324,7 @@ void Serialize(FArchive& Ar, FXWHoldings& Holdings)
 		Holdings.MergeIndex.Reset();
 		Holdings.bMergeIndexValid = false;
 	}
-	Ar << Holdings.Luxuries;   // 个人身上的奇珍（L9c 交易第二轮）—— 170
+	Ar << Holdings.Luxuries;   // 个人身上的奇珍
 }
 
 

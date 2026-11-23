@@ -1,46 +1,46 @@
 ﻿# 差事的种类（第一版落地 L1b，骨架「差事」，2026-10-24 用户定）。一种一行；名字在文字表 Data.csv，键 ErrandKinds.<Id>.Name
-# Secret：Yes = 暗中（每回合判一次败露）；DefaultTurns：默认期限（回合）；Attributes：进度看哪几项四维（英文 Id，用 | 分开，取平均）；Secrecy：保密度 0~100；RewardTags：办成后从奖池抽带这些标签之一的条目（RewardPools.csv，按标签要，C0-12）
+# Secret：Yes = 暗中（每回合判一次败露）；DefaultTurns：默认期限（回合）；Attributes：进度看哪几项四维（英文 Id，用 | 分开，取平均）；Secrecy：保密度 0~100
 # 巡查（差遣，公开）、监视大臣与扶植代理人（密谕，暗中）的数第一版落地 L3d-6 定：巡查期限 6、监视与扶植期限 8、保密度 50
 # Walks（第一版落地 L3b-6）：Yes = 要走路的（传教、出征），规则兜底按外派工作带着走，进度不自己涨，办没办成看工作的结果
 # Occupies（2026-10-26 用户定：人不能分身）：Yes = 占人手，在办的人不耕地、不当专家（开始时从地块与专家位上撤下来）；现在只有历练
 # Ongoing（L9c 派遣树，用户定每种派遣都记差事账）：Yes = 一直做的（耕地、专家岗、驻守、自动探索），没有期限、不涨进度、不算在忙，换岗、撤回或派了别的事就结束
-Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
-Inspect,No,2,Intelligence | Agility,0,,,
-Watch,Yes,2,Intelligence | Agility,50,,,
-Proxy,Yes,2,Intelligence | Agility,50,,,
+Id,Secret,DefaultTurns,Attributes,Secrecy,Walks,Occupies,Ongoing
+Inspect,No,2,Intelligence | Agility,0,,
+Watch,Yes,2,Intelligence | Agility,50,,
+Proxy,Yes,2,Intelligence | Agility,50,,
 # 地块经营（第一版落地 L2a-5b）：派人修改良（新修与修复被毁的，2.0 落地 B5 起一种 TileWork、一年完工），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
-TileWork,No,1,Strength | Endurance,0,,,
-TileWorkQuick,No,1,Strength | Endurance,0,,,
+TileWork,No,1,Strength | Endurance,0,,
+TileWorkQuick,No,1,Strength | Endurance,0,,
 # 敕令的差事（第一版落地 L3b-6，数是占位）：传教、出征要走路；历练、收买、离间、散布谣言、煽动民变、丑闻是抽象的（这几回合人被占着）
-Preach,No,4,Intelligence | Agility,0,,Yes,
-Expedition,No,5,Strength | Endurance,0,,Yes,
-Training,No,2,Strength | Endurance | Intelligence | Agility,0,,,Yes
-Bribe,Yes,2,Intelligence | Agility,40,,,
-SowDiscord,Yes,2,Intelligence | Agility,40,,,
-Rumor,Yes,1,Intelligence | Agility,50,,,
-Incite,Yes,2,Intelligence | Agility,30,,,
-Scandal,Yes,2,Intelligence | Agility,50,,,
+Preach,No,4,Intelligence | Agility,0,Yes,
+Expedition,No,5,Strength | Endurance,0,Yes,
+Training,No,2,Strength | Endurance | Intelligence | Agility,0,,Yes
+Bribe,Yes,2,Intelligence | Agility,40,,
+SowDiscord,Yes,2,Intelligence | Agility,40,,
+Rumor,Yes,1,Intelligence | Agility,50,,
+Incite,Yes,2,Intelligence | Agility,30,,
+Scandal,Yes,2,Intelligence | Agility,50,,
 # 情爱的密谕（第一版落地 L6，数是占位；美人计期限 8、保密度 40 照方案草稿）
-Honeytrap,Yes,2,Agility | Intelligence,40,,,
-Hostage,Yes,2,Strength | Agility,50,,,
+Honeytrap,Yes,2,Agility | Intelligence,40,,
+Hostage,Yes,2,Strength | Agility,50,,
 # 探索（第一版落地 L5d）：差遣·探索、个人指令「探索」开这一种；Tile 指探索点。要走路（探索自己带着队走，规则兜底不接手）；期限由探索按剩下的章数定（章数 × Exploration.DeadlinePerChapter），这里的 12 只是没接上探索点时的默认；进度不自己涨，最后一章突破才办成；奖池由探索按模板的标签抽
-Explore,No,3,Strength | Endurance | Intelligence | Agility,0,,Yes,
+Explore,No,3,Strength | Endurance | Intelligence | Agility,0,Yes,
 # 神谕（第一版落地 L5b）：敕令「办神谕」派的小队；暗中、保密度 60；办没办成看神谕的完成条件（Walks = Yes：进度不自己涨，神谕判完成后 Finish），期限跟着神谕
 # 刺杀（第一版落地 L7b）：暗中、要走路（刺客自己走到目标身边，到了打一场小仗由刺杀那边判，进度不自己涨）
-Assassinate,Yes,2,Agility | Strength,30,,Yes,
-FoundCity,No,5,Strength | Endurance,0,,Yes,,
-Rescue,No,3,Strength | Endurance,0,,Yes,,
-Garrison,No,1,Strength | Endurance,0,,Yes,,Yes
-Scout,No,1,Endurance | Agility,0,,Yes,,Yes
-Farm,No,1,Strength | Endurance,0,,,,Yes
+Assassinate,Yes,2,Agility | Strength,30,Yes,
+FoundCity,No,5,Strength | Endurance,0,Yes,,
+Rescue,No,3,Strength | Endurance,0,Yes,,
+Garrison,No,1,Strength | Endurance,0,Yes,,Yes
+Scout,No,1,Endurance | Agility,0,Yes,,Yes
+Farm,No,1,Strength | Endurance,0,,,Yes
 # 搬家（2.0 落地 B5-7）：住不下、没活干的人自己搬去本国有空的城；真走过去，一年走不到分几年，期限按路程另给；搬家自己带着走（规则兜底不调他）
-Relocate,No,1,Endurance | Agility,0,,Yes,,
+Relocate,No,1,Endurance | Agility,0,Yes,,
 # 跑商（2.0 落地 B5-5 一人一事）：商人走商路，商路在就一直做，商路结束（到家、超时、人死、城没了）收尾；商路自己带着走
-Trade,No,1,Intelligence | Agility,0,,Yes,,Yes
+Trade,No,1,Intelligence | Agility,0,Yes,,Yes
 # 在路上（2.0 落地 B5-5）：建改良、探查藏宝点、闯神迹在路上那一段与召回；Goal 写去做什么、目标写去哪；到了地方开正式那一桩时自动收尾，召回进了城收尾；走路由规则兜底的外派工作带着
-Travel,No,1,Endurance | Agility,0,,Yes,,Yes
+Travel,No,1,Endurance | Agility,0,Yes,,Yes
 # 漂流（内容审核第 9 批）：被吞舟渊卷到站不住的海上；每年往陆地漂，上岸办成；本国点了航海当场办成；规则兜底不调他
-Adrift,No,2,Endurance,0,,Yes,,
-Relief,No,1,Endurance | Agility,0,,,,
-Purchase,No,1,Intelligence | Agility,0,,,,
-InspectCase,No,1,Intelligence | Agility,0,,,,
+Adrift,No,2,Endurance,0,Yes,,
+Relief,No,1,Endurance | Agility,0,,,
+Purchase,No,1,Intelligence | Agility,0,,,
+InspectCase,No,1,Intelligence | Agility,0,,,

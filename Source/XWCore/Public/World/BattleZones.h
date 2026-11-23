@@ -8,10 +8,10 @@
 class FXWWorld;
 
 /**
- * 战斗区域与出手队列（ER-6-11d d2-a，规格 07「战斗区域与出手顺序」）。
+ * 战斗区域与出手队列（规格 07「战斗区域与出手顺序」）。
  *
  * 交战中的单位（发起攻击或受到伤害后 `DisengageTurns` 回合内）按相距 ≤ `Combat.ZoneRadius` 连成区域；
- * 交战中、能出手的城（城防减伤大于 0、有出手守军）也进队列，位置按市中心、排序按出手守军（d3-b）。
+ * 交战中、能出手的城（城防减伤大于 0、有出手守军）也进队列，位置按市中心、排序按出手守军。
  * 每个区域排一条出手队列：一个单位动完下一个才动。不在任何区域里的单位随时行动。
  *
  * 时序：`RunTurns` 停在下一回合的「回合开始」之后，玩家（命令行）在那里行动，所以
@@ -29,7 +29,7 @@ struct FBattleZone
 	int32 Cursor = 0;
 
 	/**
-	 * 和 `Order` 一一对应：这一格是城就填城（d3-b），人填空句柄。
+	 * 和 `Order` 一一对应：这一格是城就填城，人填空句柄。
 	 * 城那一格的 `Order` 是它的出手守军，轮到时按当时的出手守军刷新。
 	 */
 	TArray<FCityHandle> Cities;
@@ -45,7 +45,7 @@ struct FBattleZone
 
 namespace XWBattle
 {
-	// 「这回合行动过没有」「在哪个区域」两个查询在「交战状态与数值」：`XWBattleState::HasActed` / `FindZoneOf`（解耦 J7）
+	// 「这回合行动过没有」「在哪个区域」两个查询在「交战状态与数值」：`XWBattleState::HasActed` / `FindZoneOf`
 
 	/** 这个区域现在轮到谁；走完了返回空句柄 */
 	XWCORE_API FPersonHandle GetCurrentActor(const FXWWorld& World, int32 Zone);
@@ -63,7 +63,7 @@ namespace XWBattle
 	/** 正轮到的人空过：攻击次数与移动力清零，队列往下走 */
 	XWCORE_API bool Pass(FXWWorld& World, FPersonHandle Person);
 
-	/** 正轮到的城空过（d3-b） */
+	/** 正轮到的城空过 */
 	XWCORE_API bool PassCity(FXWWorld& World, FCityHandle City);
 
 	/** 推进所有区域：跳过已行动 / 倒下 / 不在地图上的人，轮到怪物就让它自动行动，停在第一个要等命令的人 */
@@ -75,11 +75,11 @@ namespace XWBattle
 	/** 回合开始（重置之后）：分区域、排队列、推进；不在区域里、还没行动的怪物自由行动 */
 	XWCORE_API void BeginRound(FXWWorld& World);
 
-	/** 轮到一个人时替他行动的登记方（心气崩溃的人，第一版落地 L7b）：做了返回 true，算他行动过；战斗不回头调登记方 */
+	/** 轮到一个人时替他行动的登记方（心气崩溃的人）：做了返回 true，算他行动过；战斗不回头调登记方 */
 	using FAutoAct = bool (*)(FXWWorld& World, FPersonHandle Person);
 	XWCORE_API void AddAutoAct(FAutoAct Act);
 
-	/** 每轮排好出手队列之后、推进之前叫（C3 第 19 步观战记录）：只许读 */
+	/** 每轮排好出手队列之后、推进之前叫（观战记录用）：只许读 */
 	using FRoundListener = void (*)(const FXWWorld& World);
 	XWCORE_API void AddRoundListener(FRoundListener Listener);
 }

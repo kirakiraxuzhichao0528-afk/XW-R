@@ -56,7 +56,7 @@ namespace
 
 	TArray<FModifierEffectDef>& EffectRows() { static TArray<FModifierEffectDef> Rows; return Rows; }
 	bool& EffectsLoaded() { static bool b = false; return b; }
-	/** 效果 Id → 在表里的下标（读表时建；同一个 Id 写了两行时取第一行，和原来的线性查一致；第一版落地 L8c1-2） */
+	/** 效果 Id → 在表里的下标（读表时建；同一个 Id 写了两行时取第一行） */
 	TMap<FName, int32>& EffectIndex() { static TMap<FName, int32> M; return M; }
 
 	void LoadEffects(TArray<FString>& OutErrors)
@@ -95,7 +95,7 @@ namespace
 
 	TArray<FProvider>& Providers() { static TArray<FProvider> P; return P; }
 	FTerritoryLookup& TerritoryLookup() { static FTerritoryLookup L = nullptr; return L; }
-	/** 读表时写过 `>Territory` 的效果（只有 `ParseEntries` 会设这个标记）：查的效果不在里面，领地那一段一条也收不到，直接跳过（L9c 加成提速） */
+	/** 读表时写过 `>Territory` 的效果（只有 `ParseEntries` 会设这个标记）：查的效果不在里面，领地那一段一条也收不到，直接跳过 */
 	TSet<FName>& TerritoryEffects() { static TSet<FName> S; return S; }
 
 	struct FConditionKind
@@ -104,7 +104,7 @@ namespace
 		uint8 RangeMask = 0;
 		bool bNeedsName = false;
 		FConditionNameCheck ValidateName = nullptr;
-		FTileConditionFn TileFn = nullptr;   // 只看这一格的判断（3d-3b）；没有 = 这个条件不能在格产出里用
+		FTileConditionFn TileFn = nullptr;   // 只看这一格的判断；没有 = 这个条件不能在格产出里用
 	};
 	TMap<FName, FConditionKind>& Conditions() { static TMap<FName, FConditionKind> M; return M; }
 
@@ -181,7 +181,7 @@ namespace
 
 	bool CondHasBuilding(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
-		// 城里有没有到这一栋：同一条线到了这一级或更高（2.0 落地 B5：楼一格一栋、原地升级）；王座 = 首都
+		// 城里有没有到这一栋：同一条线到了这一级或更高（楼一格一栋、原地升级）；王座 = 首都
 		TArray<FCityHandle> Cs;
 		CitiesOf(World, S, Cs);
 		for (FCityHandle C : Cs)
@@ -191,7 +191,7 @@ namespace
 		return false;
 	}
 
-	/** 城临水吗：市中心挨着海岸、湖泊或河流（信条 · 近水而居 / 随波，ER-6-11f） */
+	/** 城临水吗：市中心挨着海岸、湖泊或河流（信条 · 近水而居 / 随波） */
 	bool IsCityByWater(const FXWWorld& World, FCityHandle CityHandle)
 	{
 		const FCity* CityData = World.GetCities().Find(CityHandle);
@@ -236,7 +236,7 @@ namespace
 		return P && XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, Rank) && P->Rank >= Rank;
 	}
 
-	/** 人站的格不归本国（没有主的格也算国境外；5c 教义 · 随风越界的猎手） */
+	/** 人站的格不归本国（没有主的格也算国境外；教义 · 随风越界的猎手） */
 	bool CondOutsideBorders(const FXWWorld& World, const FModifierTarget& S, FName)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(S.Person);
@@ -260,7 +260,7 @@ namespace
 		return S.Tile != INDEX_NONE && World.GetMap().GetTile(S.Tile).IsAdjacentToRiver();
 	}
 
-	// 只看这一格的版本（3d-3b）
+	// 只看这一格的版本
 	bool TileTerrain(const FTile& Tile, FName Name) { return FName(GetTerrainId(Tile.Terrain)) == Name; }
 	bool TileFeature(const FTile& Tile, FName Name) { return FName(GetFeatureId(Tile.Feature)) == Name; }
 	bool TileRiver(const FTile& Tile, FName) { return Tile.IsAdjacentToRiver(); }
@@ -277,7 +277,7 @@ namespace
 	bool CheckTerrainName(FName Name) { ETerrainType T; return XWData::FindEnumByName(Name.ToString(), &GetTerrainId, T); }
 	bool CheckFeatureName(FName Name) { EFeatureType F; return XWData::FindEnumByName(Name.ToString(), &GetFeatureId, F); }
 
-	/** 低于这一阶（内容审核第 5 批：独登绝顶「司祭以下晋升变慢」） */
+	/** 低于这一阶（独登绝顶「司祭以下晋升变慢」） */
 	bool CondRankBelow(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(S.Person);
@@ -285,7 +285,7 @@ namespace
 		return P && XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, Rank) && P->Rank < Rank;
 	}
 
-	/** 边城（内容审核第 5 批：开拓骑士团）：城中心这么多格内有别国的地（参数是格数） */
+	/** 边城（开拓骑士团）：城中心这么多格内有别国的地（参数是格数） */
 	bool CondBorderCity(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
 		const FCity* City = World.GetCities().Find(S.City);
@@ -301,7 +301,7 @@ namespace
 		return false;
 	}
 
-	/** 新占的城（内容审核第 5 批：异族归化令）：攻下没满这么多年（参数是年数） */
+	/** 新占的城（异族归化令）：攻下没满这么多年（参数是年数） */
 	bool CondCapturedWithin(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
 		const FCity* City = World.GetCities().Find(S.City);
@@ -312,7 +312,7 @@ namespace
 	bool CheckCount(FName Name) { return FCString::Atoi(*Name.ToString()) > 0; }
 
 	// 保留：Capital、Faith、OutsideBorders、Elevation（和各系统登记的 AtWar、HasGarrison、NeighborCount、Within）现在数据表里没有条目写，
-	// 留作词表给以后的内容用（Elevation 由各神的地形特色在代码里交出）；用户 11-20 定不删
+	// 留作词表给以后的内容用（Elevation 由各神的地形特色在代码里交出），不删
 	FXWModifierConditionRegistrar GCapital(TEXT("Capital"), &CondCapital, RCity, false);
 	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true, &CheckBuildingName);
 	FXWModifierConditionRegistrar GWater(TEXT("Water"), &CondWater, RCity, false);
@@ -325,8 +325,8 @@ namespace
 	FXWModifierConditionRegistrar GCapturedWithin(TEXT("CapturedWithin"), &CondCapturedWithin, RCity, true, &CheckCount);
 	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName, &TileTerrain);
 	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName, &TileFeature);
-	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河（3d-3b）
-	FXWModifierConditionRegistrar GElevation(TEXT("Elevation"), &CondElevation, RTile, true, &CheckElevationName, &TileElevation);   // 这一格的起伏（平地 / 丘陵 / 山；2.0 落地 B2-11，哈斯塔的山）
+	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河
+	FXWModifierConditionRegistrar GElevation(TEXT("Elevation"), &CondElevation, RTile, true, &CheckElevationName, &TileElevation);   // 这一格的起伏（平地 / 丘陵 / 山；哈斯塔的山）
 
 	/** 条件的显示：种类名（文字表 `ModifierConditions.<种类>.Name`）+ 名字 + 范围 */
 	FString DescribeCondition(const FModifierCondition& C)
@@ -338,7 +338,7 @@ namespace
 		return C.bNegate ? TEXT("!") + Text : Text;
 	}
 
-	/** 结算时问提供方要什么：只要这个效果（空 = 全部）、不要显示名（L9c 加成提速：原来每次整份拷出全部条目再挑；m4a / m4b 两局 400 回合逐行一致） */
+	/** 结算时问提供方要什么：只要这个效果（空 = 全部）、不要显示名（免得每次整份拷出全部条目再挑） */
 	FModifierQuery QueryFor(FName Effect)
 	{
 		FModifierQuery Q;
@@ -353,7 +353,7 @@ namespace
 		// 作用到领地（5-0）：同属一片领地的其他城身上标了 `>Territory` 的条目也给这座城
 		if (Target.Scope != EModifierScope::City || !TerritoryLookup()) { return; }
 		if (Query.Effect.IsNone() ? TerritoryEffects().Num() == 0 : !TerritoryEffects().Contains(Query.Effect)) { return; }
-		XW_DIAG_SCOPE("Mod: Territory");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Territory");   // 性能取样
 		TArray<FCityHandle> Shared;
 		TerritoryLookup()(World, Target.City, Shared);
 		for (FCityHandle C : Shared)
@@ -447,7 +447,7 @@ FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile)
 			const bool bHolds = K && K->TileFn && K->TileFn(Tile, C.Name);
 			bAll &= C.bNegate ? !bHolds : bHolds;
 		}
-		if (bAll) { Out.Values[(int32)Type] += E.Value; }   // TileYield.* 都是点数（Flat）
+		if (bAll) { Out.Values[static_cast<int32>(Type)] += E.Value; }   // TileYield.* 都是点数（Flat）
 	}
 	return Out;
 }
@@ -477,7 +477,7 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 		{
 			FString C = Parts[I].TrimStartAndEnd();
 			if (C.IsEmpty()) { continue; }
-			if (C.StartsWith(TEXT(">")))   // 作用到领地（5-0）/ 全国每城（6b）
+			if (C.StartsWith(TEXT(">")))   // 作用到领地 / 全国每城
 			{
 				if (C != TEXT(">Territory") && C != TEXT(">Civ")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (>Territory or >Civ)"), *Item, *C); return false; }
 				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": %s only for city effects"), *Item, *C); return false; }
@@ -485,7 +485,7 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 				if (E.bToTerritory) { TerritoryEffects().Add(E.Effect); }
 				continue;
 			}
-			if (C.StartsWith(TEXT("~")))   // 按任职者的四维浮动（5d-1）
+			if (C.StartsWith(TEXT("~")))   // 按任职者的四维浮动
 			{
 				if (!bAllowScale) { OutError = FString::Printf(TEXT("\"%s\": ~<attribute> only in a regime's monarch / governor column"), *Item); return false; }
 				if (!XWData::FindEnumByName(C.RightChop(1), &GetScalingAttributeId, E.ScaleBy) || E.ScaleBy == EScalingAttribute::None) { OutError = FString::Printf(TEXT("\"%s\": unknown attribute %s"), *Item, *C); return false; }
@@ -509,7 +509,7 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 				Cond.Range = Def->Scope;
 				if (!(K->RangeMask & ModifierRangeBit(Cond.Range)))
 				{
-					for (int32 R = 0; R < (int32)EModifierScope::Num; ++R) { if (K->RangeMask & ModifierRangeBit((EModifierScope)R)) { Cond.Range = (EModifierScope)R; break; } }
+					for (int32 R = 0; R < static_cast<int32>(EModifierScope::Num); ++R) { if (K->RangeMask & ModifierRangeBit(static_cast<EModifierScope>(R))) { Cond.Range = static_cast<EModifierScope>(R); break; } }
 				}
 			}
 			if (!(K->RangeMask & ModifierRangeBit(Cond.Range))) { OutError = FString::Printf(TEXT("\"%s\": condition %s cannot be checked at %s"), *Item, *Cond.Kind.ToString(), GetModifierScopeId(Cond.Range)); return false; }
@@ -532,7 +532,7 @@ bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const 
 
 namespace
 {
-	/** 收好的条目里属于这个效果、条件都成立的加起来（`Get` 与 `GetYields` 共用；第一版落地 L8c1-2 拆出来） */
+	/** 收好的条目里属于这个效果、条件都成立的加起来（`Get` 与 `GetYields` 共用） */
 	FModifierSum SumHits(const FXWWorld& World, const FModifierTarget& Target, FName Effect, const FModifierEffectDef* Def, const TArray<FModifierHit>& Hits)
 	{
 		FModifierSum Sum;
@@ -571,7 +571,7 @@ namespace
 	FGetKey MakeKey(const FModifierTarget& T, FName Effect)
 	{
 		FGetKey K;
-		K.Scope = (uint8)T.Scope;
+		K.Scope = static_cast<uint8>(T.Scope);
 		K.Effect = Effect;
 		switch (T.Scope)
 		{
@@ -623,8 +623,8 @@ FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Eff
 		return Sum;
 	}
 
-	XWDiag::CountCaller(TEXT("Modifiers::Get"));   // 谁在调（性能取样，L9c）
-	XW_DIAG_SCOPE("Modifiers::Get");   // 长跑的分阶段计时（L8c1-3）
+	XWDiag::CountCaller(TEXT("Modifiers::Get"));   // 谁在调（性能取样）
+	XW_DIAG_SCOPE("Modifiers::Get");   // 长跑的分阶段计时
 	const FModifierEffectDef* Def = FindEffect(Effect);
 	if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }
 	TArray<FModifierHit> Hits;
@@ -639,14 +639,14 @@ float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, 
 
 FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
 {
-	XW_DIAG_SCOPE("Modifiers::GetYields");   // 长跑的分阶段计时（L8c1-3）
-	// 同一个目标只收一遍来源，再按每种产出分（第一版落地 L8c1-2：原来每种产出各收一遍，一次 8 遍）
+	XW_DIAG_SCOPE("Modifiers::GetYields");   // 长跑的分阶段计时
+	// 同一个目标只收一遍来源，再按每种产出分（不必每种产出各收一遍）
 	FYields Out;
 	TArray<FModifierHit> Hits;
 	bool bCollected = false;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)
 	{
-		const FName Effect(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)));
+		const FName Effect(*(FString(TEXT("Yield.")) + GetYieldId(static_cast<EYieldType>(Y))));
 		const FModifierEffectDef* Def = FindEffect(Effect);
 		if (!Def || Def->Scope != Target.Scope) { Out.Values[Y] = FModifierSum().Apply(0.0f); continue; }
 		if (!bCollected) { Collect(World, Target, QueryFor(NAME_None), Hits); bCollected = true; }   // 8 种产出一起：要全部、不要显示名
@@ -661,9 +661,9 @@ FYields GetYieldPercents(const FXWWorld& World, const FModifierTarget& Target)
 	FYields Out;
 	TArray<FModifierHit> Hits;
 	bool bCollected = false;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)
 	{
-		const FName Effect(*(FString(TEXT("YieldPct.")) + GetYieldId((EYieldType)Y)));
+		const FName Effect(*(FString(TEXT("YieldPct.")) + GetYieldId(static_cast<EYieldType>(Y))));
 		const FModifierEffectDef* Def = FindEffect(Effect);
 		if (!Def || Def->Scope != Target.Scope) { continue; }
 		if (!bCollected) { Collect(World, Target, QueryFor(NAME_None), Hits); bCollected = true; }   // 同 GetYields：只收一遍

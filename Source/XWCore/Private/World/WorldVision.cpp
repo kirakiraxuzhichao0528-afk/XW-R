@@ -9,11 +9,11 @@ void XWVision::GetVisibleTiles(const FXWWorld& World, FCivilizationHandle Civ, T
 {
 	FKnowledgeSystem::ComputeVisibleTiles(
 		Civ, World.GetEntities(), World.GetMap(), World.GetGrid(), World.VisionParams, OutTiles, &World.GetCities());
-	XWDiplomacy::AddEnvoySight(World, Civ, OutTiles);   // 使节常驻的首都（2.0 落地 B8-5）
-	XWYogAbilities::AddPresenceSight(World, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
+	XWDiplomacy::AddEnvoySight(World, Civ, OutTiles);   // 使节常驻的首都
+	XWYogAbilities::AddPresenceSight(World, Civ, OutTiles);   // 亲临：这一回合那一片全开
 }
 
-/** 各国使节常驻的首都那一片（2.0 落地 B8-5）；只记有的 */
+/** 各国使节常驻的首都那一片；只记有的 */
 static TMap<FCivilizationHandle, TSet<int32>> GatherEnvoySight(const FXWWorld& World)
 {
 	TMap<FCivilizationHandle, TSet<int32>> Out;
@@ -28,7 +28,7 @@ static TMap<FCivilizationHandle, TSet<int32>> GatherEnvoySight(const FXWWorld& W
 	return Out;
 }
 
-/** 亲临（L5f）：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
+/** 亲临：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
 static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowledge, const FMapOccupancy& Occupancy, FCivilizationHandle Civ, int32 Turn)
 {
 	TSet<int32> Extra;

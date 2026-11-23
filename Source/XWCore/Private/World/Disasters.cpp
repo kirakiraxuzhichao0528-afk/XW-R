@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 灾害：洪水、旱灾、火山、地震、火灾（第一版落地 L7c；火山、地震、火灾与小大两档 2.0 落地 B8b；规则见 Disasters.h；瘟疫、闭城 2026-11-08 删，2.0 落地 D4-1、D4-2）
+// 灾害：洪水、旱灾、火山、地震、火灾（火山、地震、火灾与小大两档规则见 Disasters.h；瘟疫、闭城 删）
 
 #include "World/Disasters.h"
 #include "World/ImprovementTypes.h"
@@ -74,9 +74,9 @@ namespace
 			if (D.MaxTurns < D.MinTurns) { OutErrors.Add(T.Where(Row, TEXT("MaxTurns")) + TEXT(" below MinTurns")); }
 			if (OutErrors.Num() == Before) { Out.Add(D); }
 		}
-		for (int32 K = 0; K < (int32)EDisasterKind::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(EDisasterKind::Num); ++K)
 		{
-			if (!Out.ContainsByPredicate([K](const FDisasterDef& X) { return (int32)X.Kind == K; })) { OutErrors.Add(FString(TEXT("Disasters.csv: missing row ")) + GetDisasterKindId((EDisasterKind)K)); }
+			if (!Out.ContainsByPredicate([K](const FDisasterDef& X) { return static_cast<int32>(X.Kind) == K; })) { OutErrors.Add(FString(TEXT("Disasters.csv: missing row ")) + GetDisasterKindId(static_cast<EDisasterKind>(K))); }
 		}
 		Defs() = MoveTemp(Out);
 		DefsLoaded() = true;
@@ -92,7 +92,7 @@ namespace
 
 	bool IsFloodTile(const FTile& T) { return !T.IsWater() && (T.IsAdjacentToRiver() || T.Feature == EFeatureType::Floodplains); }
 
-	/** 会起火的格（2.0 落地 B8b）：陆地上的树林、雨林、草原 */
+	/** 会起火的格：陆地上的树林、雨林、草原 */
 	bool IsFlammable(const FTile& T)
 	{
 		return !T.IsWater() && T.Elevation != EElevationType::Mountains
@@ -102,7 +102,7 @@ namespace
 	/** 减灾的改良最多护几格（水渠 2）：找护着的改良时只看这么远 */
 	constexpr int32 MaxGuardRadius = 3;
 
-	/** 有人耕、食物 ≥ 1 的陆地格（旱灾减它）；Only 不空时只数在里面的（沃土、焦土）；Guard 不空时跳过被这种减灾护着的格（水渠，2.0 落地 B5-10） */
+	/** 有人耕、食物 ≥ 1 的陆地格（旱灾减它）；Only 不空时只数在里面的（沃土、焦土）；Guard 不空时跳过被这种减灾护着的格（水渠） */
 	int32 CountWorked(const FXWWorld& World, const FCity& City, const TArray<int32>* Only, bool bNeedFood, FName Guard = NAME_None)
 	{
 		const FYieldTable& Table = FYieldTable::GetPlaceholder();
@@ -119,7 +119,7 @@ namespace
 		return N;
 	}
 
-	/** 有人耕、有起作用的矿场的格（地震后矿藏露出，B8b） */
+	/** 有人耕、有起作用的矿场的格（地震后矿藏露出） */
 	int32 CountWorkedMines(const FXWWorld& World, const FCity& City)
 	{
 		int32 N = 0;
@@ -136,7 +136,7 @@ namespace
 	float Draw(FXWWorld& World) { return World.DebugDisasterRoll >= 0.0f ? World.DebugDisasterRoll : World.GetRandom(EXWRandom::Disaster).FRand(); }
 	bool Roll(FXWWorld& World, float Chance) { return Chance > 0.0f && Draw(World) < Chance; }
 
-	/** 小大两档（2.0 落地 B8b，用户 11-06 定约五分之一是大的）：场景固定了掷值时按 `DebugDisasterMajor` 定，不然另掷一次 */
+	/** 小大两档（约五分之一是大的）：场景固定了掷值时按 `DebugDisasterMajor` 定，不然另掷一次 */
 	bool RollMajor(FXWWorld& World)
 	{
 		if (World.DebugDisasterRoll >= 0.0f) { return World.DebugDisasterMajor == 1; }
@@ -164,7 +164,7 @@ namespace
 		const FDisasterDef* Def = FindDef(Kind);
 		if (!Civ.IsSet() || !Def) { return; }
 		const int32 Year = World.GetCurrentTurn() / TurnsPerYear(World);
-		int32& Last = World.Disasters.Omens.FindOrAdd(Civ).Year[(int32)Kind];
+		int32& Last = World.Disasters.Omens.FindOrAdd(Civ).Year[static_cast<int32>(Kind)];
 		if (Last == Year) { return; }
 		Last = Year;
 		XWAuthority::AddLegitimacy(World, Civ, -(bMajor ? Def->MajorOmen : Def->Omen), TEXT("Disaster"));
@@ -179,17 +179,17 @@ namespace
 		Entry.Kind = EChronicleKind::Disaster;
 		Entry.City = City;
 		Entry.Civ = C->Civilization;
-		Entry.Count = (int32)Kind;   // 0 洪水 · 1 旱灾 · 2 火山 · 3 地震 · 4 火灾（文字表按它分句；奏章听它）
-		Entry.Id = bMajor ? FName(TEXT("Major")) : NAME_None;   // 大的（B8b）
+		Entry.Count = static_cast<int32>(Kind);   // 0 洪水 · 1 旱灾 · 2 火山 · 3 地震 · 4 火灾（文字表按它分句；奏章听它）
+		Entry.Id = bMajor ? FName(TEXT("Major")) : NAME_None;   // 大的
 		Entry.Amount = Relief;
 		Entry.Tile = C->CenterTile;
 		XWChronicle::Note(World, MoveTemp(Entry));
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Disasters] Disaster %s%s struck %s, relief %.1f"), bMajor ? TEXT("(major) ") : TEXT(""), GetDisasterKindId(Kind), *C->Name, Relief);
-		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C->Civilization.Index);   // 长跑的覆盖表（L8c1-4）
+		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C->Civilization.Index);   // 长跑的覆盖表
 	}
 
 	/**
-	 * 死凡人（2.0 落地 B8b，用户 11-06 定只死凡人）：城里的凡人（不是王）按市民序从后往前死 N 个，死因 Disaster；
+	 * 死凡人（只死凡人）：城里的凡人（不是王）按市民序从后往前死 N 个，死因 Disaster；
 	 * 同城活着的人恐惧 + `TerrorPerDeath` × 死的人数。返回死了几个
 	 */
 	int32 KillMortals(FXWWorld& World, FCityHandle CityHandle, int32 N)
@@ -223,13 +223,13 @@ namespace
 		return FMath::Max(0, FMath::RoundToInt(Base * Factor * Harm));
 	}
 
-	/** 楼被毁 = 降一级（一级的拆掉，用户 11-08 定甲）；返回降了没有 */
+	/** 楼被毁 = 降一级（一级的拆掉）；返回降了没有 */
 	bool Downgrade(FXWWorld& World, FDistrictHandle Handle)
 	{
 		return World.GetDistricts().Downgrade(Handle);
 	}
 
-	/** 地热裂隙（B8b）：在这些格里按几率挑一格没地貌、没改良、没楼的陆地变成地热裂隙 */
+	/** 地热裂隙：在这些格里按几率挑一格没地貌、没改良、没楼的陆地变成地热裂隙 */
 	void MaybeFissure(FXWWorld& World, const TArray<int32>& Tiles)
 	{
 		if (!Roll(World, Params().GeothermalFissureChance)) { return; }
@@ -259,7 +259,7 @@ namespace
 		return Best;
 	}
 
-	// --- 减灾（2.0 落地 B5-10） -----------------------------------------------------
+	// --- 减灾 -----------------------------------------------------
 
 	/** 存粮、减粮按城的减灾百分数少丢多少（粮仓线：洪水 FloodFoodLossPct −75、旱灾 DroughtFoodLossPct −25） */
 	float LossFactor(const FXWWorld& World, FCityHandle City, const TCHAR* Effect) { return PctFactor(World, City, Effect); }
@@ -277,10 +277,10 @@ namespace
 		Hit.Entry.Value = Value;
 	}
 
-	/** 提供方：读城时旱灾减、沃土与焦土加的食物，地震后矿藏露出加的生产（瘟疫压神性上限 2026-11-08 删，D4-3） */
+	/** 提供方：读城时旱灾减、沃土与焦土加的食物，地震后矿藏露出加的生产（瘟疫压神性上限 删） */
 	void ProvideDisasters(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Disasters");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Disasters");   // 性能取样（加成提速）
 		const FDisasterParams& P = Params();
 		const int32 Turn = World.GetCurrentTurn();
 		if (Target.Scope != EModifierScope::City) { return; }
@@ -291,7 +291,7 @@ namespace
 		if (!City) { return; }
 		if (bFood && D->DroughtUntil > Turn)
 		{
-			if (const int32 N = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")))   // 水渠两格内有人耕的不减（2.0 落地 B5-10）
+			if (const int32 N = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")))   // 水渠两格内有人耕的不减
 			{
 				AddHit(Query, Out, EDisasterKind::Drought, TEXT("Yield.Food"), -P.DroughtFood * N * DroughtLossFactor(World, Target.City));
 			}
@@ -300,11 +300,11 @@ namespace
 		{
 			if (const int32 N = CountWorked(World, *City, &D->FertileTiles, false)) { AddHit(Query, Out, EDisasterKind::Flood, TEXT("Yield.Food"), (D->FertileFood > 0.0f ? D->FertileFood : P.FertileFood) * N); }
 		}
-		if (bFood && D->BurntUntil > Turn && D->BurntTiles.Num() > 0)   // 烧过的地肥（B8b）
+		if (bFood && D->BurntUntil > Turn && D->BurntTiles.Num() > 0)   // 烧过的地肥
 		{
 			if (const int32 N = CountWorked(World, *City, &D->BurntTiles, false)) { AddHit(Query, Out, EDisasterKind::Fire, TEXT("Yield.Food"), P.BurntFood * N); }
 		}
-		if (bProduction && D->OreUntil > Turn)   // 地震后矿藏露出（B8b）
+		if (bProduction && D->OreUntil > Turn)   // 地震后矿藏露出
 		{
 			if (const int32 N = CountWorkedMines(World, *City)) { AddHit(Query, Out, EDisasterKind::Quake, TEXT("Yield.Production"), P.QuakeOreProduction * N); }
 		}
@@ -312,7 +312,7 @@ namespace
 
 	FXWModifierProviderRegistrar GDisasterProvider(&ProvideDisasters);
 
-	// --- 三种新灾害（2.0 落地 B8b） -----------------------------------------------
+	// --- 三种新灾害 -----------------------------------------------
 
 	/** 一座火山喷发：小的波及一格、大的两格；改良被毁、挨着的城死凡人、大的毁楼；之后受波及的格按几率变火山土、露出地热裂隙 */
 	bool Erupt(FXWWorld& World, int32 Volcano, bool bMajor)
@@ -442,11 +442,11 @@ bool IsEligible(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kin
 		for (int32 N : Near) { const FTile& T = Map.GetTile(N); if (T.Terrain == ETerrainType::Lake || T.Feature == EFeatureType::Oasis) { return false; } }
 		return true;
 	}
-	case EDisasterKind::Volcano:   // 领土两格内有火山（B8b）
+	case EDisasterKind::Volcano:   // 领土两格内有火山
 		return NearestVolcano(World, *City) != INDEX_NONE;
-	case EDisasterKind::Quake:   // 城心离板块边界够近（B8b）
+	case EDisasterKind::Quake:   // 城心离板块边界够近
 		return World.GetGrid().IsValidIndex(City->CenterTile) && Map.GetPlateProximity(City->CenterTile) >= Params().QuakeMinProximity;
-	case EDisasterKind::Fire:   // 领土里有树林、雨林、草原（B8b）
+	case EDisasterKind::Fire:   // 领土里有树林、雨林、草原
 		for (int32 T : City->OwnedTiles) { if (IsFlammable(Map.GetTile(T))) { return true; } }
 		return false;
 	default:
@@ -512,7 +512,145 @@ bool IsGuarded(const FXWWorld& World, int32 TileIndex, FName Effect)
 
 EDisasterKind KindOfChronicle(int32 Count)
 {
-	return Count >= 0 && Count < (int32)EDisasterKind::Num ? (EDisasterKind)Count : EDisasterKind::Flood;
+	return Count >= 0 && Count < static_cast<int32>(EDisasterKind::Num) ? static_cast<EDisasterKind>(Count) : EDisasterKind::Flood;
+}
+
+/** 洪水落到这座城：毁改良、死人、留下的状态；OutRelief = 估的赈济金。返回 false = 没成灾 */
+static bool StrikeFlood(FXWWorld& World, FCityHandle CityHandle, const FCity* City, const FDisasterDef* Def, bool bMajor, float Harm, float& OutRelief)
+{
+	const FDisasterParams& P = Params();
+	const int32 Turn = World.GetCurrentTurn();
+	// 河边、泛滥平原上的改良各几成被毁、存粮减半；这些格之后几年是沃土；大水毁得更多、死几个凡人、沃土更肥更久
+	// 损失按城的 `DisasterDamagePct.Flood` 改（达贡、克苏鲁的国减半，各神的地形特色）：毁改良的几率、丢的存粮、死的人一起乘
+	// 减灾：堤坝护着的受淹格不被毁、不算进大水（丢的存粮按没护着的受淹格占几成）；粮仓线再按 FloodFoodLossPct 少丢
+	TArray<int32> Wet;
+	int32 Ruined = 0, Guarded = 0;
+	const float Pillage = bMajor ? P.FloodPillageChanceMajor : P.FloodPillageChance;
+	for (int32 T : City->OwnedTiles)   // 领土的顺序：确定
+	{
+		const FTile& Tile = World.GetMap().GetTile(T);
+		if (!IsFloodTile(Tile)) { continue; }
+		Wet.Add(T);
+		if (IsGuarded(World, T, TEXT("FloodGuard"))) { ++Guarded; continue; }
+		if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < Pillage * Harm)
+		{
+			World.GetMapMutable().SetImprovementPillaged(T, true);
+			++Ruined;
+		}
+	}
+	const float Open = Wet.Num() > 0 ? static_cast<float>(Wet.Num() - Guarded) / Wet.Num() : 0.0f;   // 大水降小：没护着的受淹格占几成
+	FCity* Mut = World.GetCities().Find(CityHandle);
+	const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) * Harm * Open * LossFactor(World, CityHandle, TEXT("FloodFoodLossPct")) : 0.0f;
+	if (Mut) { Mut->FoodStockpile -= Lost; }
+	const int32 Dead = bMajor ? KillMortals(World, CityHandle, DeathsOf(World, CityHandle, P.FloodDeathsMajor * Open, nullptr, Harm)) : 0;
+	FCityDisaster& D = StateOf(World, CityHandle);
+	D.FertileTiles = MoveTemp(Wet);
+	D.FertileFood = bMajor ? P.FertileFoodMajor : P.FertileFood;
+	D.FertileUntil = Turn + FMath::CeilToInt((bMajor ? P.FertileYearsMajor : P.FertileYears) * TurnsPerYear(World));
+	D.LastFlood = Turn;
+	OutRelief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Lost * P.ReliefFoodGold + Dead * P.ReliefDeathGold;
+	return true;
+}
+
+/** 旱灾落到这座城：毁改良、死人、留下的状态；OutRelief = 估的赈济金。返回 false = 没成灾 */
+static bool StrikeDrought(FXWWorld& World, FCityHandle CityHandle, const FCity* City, const FDisasterDef* Def, bool bMajor, float Harm, float& OutRelief)
+{
+	const FDisasterParams& P = Params();
+	const int32 Turn = World.GetCurrentTurn();
+	FRandomStream& Rng = World.GetRandom(EXWRandom::Disaster);
+	// 大旱两倍长、农田和牧场被毁（水渠护着的不毁）
+	const int32 Turns = FMath::Max(1, Rng.RandRange(Def->MinTurns, Def->MaxTurns)) * (bMajor ? 2 : 1);
+	StateOf(World, CityHandle).DroughtUntil = Turn + Turns;
+	int32 Ruined = 0;
+	if (bMajor)
+	{
+		for (int32 T : City->OwnedTiles)
+		{
+			const FImprovementId Id = World.GetMap().GetTile(T).GetWorkingImprovement();
+			if (!Id.IsValid() || !(XWImprovements::IsKind(Id, TEXT("Farm")) || XWImprovements::IsKind(Id, TEXT("Pasture"))) || IsGuarded(World, T, TEXT("DroughtGuard"))) { continue; }
+			if (Draw(World) < Harm) { World.GetMapMutable().SetImprovementPillaged(T, true); ++Ruined; }
+		}
+	}
+	OutRelief = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")) * P.DroughtFood * DroughtLossFactor(World, CityHandle) * Turns * P.ReliefDroughtGold
+		+ Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold;
+	return true;
+}
+
+/** 地震落到这座城：毁改良、死人、留下的状态；OutRelief = 估的赈济金。返回 false = 没成灾 */
+static bool StrikeQuake(FXWWorld& World, FCityHandle CityHandle, const FCity* City, const FDisasterDef* Def, bool bMajor, float Harm, float& OutRelief)
+{
+	const FDisasterParams& P = Params();
+	const int32 Turn = World.GetCurrentTurn();
+	// 城里的改良和楼按几率被毁（楼降一级），死凡人、人心恐惧；大的城里级别最高的一栋必降一级、死得多；之后几年矿场多一份生产，偶尔露出地热裂隙
+	int32 Ruined = 0, Fell = 0;
+	for (int32 T : City->OwnedTiles)
+	{
+		if (World.GetMap().GetTile(T).GetWorkingImprovement().IsValid() && Draw(World) < P.QuakePillageChance * Harm)
+		{
+			World.GetMapMutable().SetImprovementPillaged(T, true);
+			++Ruined;
+		}
+	}
+	TArray<FDistrictHandle> Buildings;
+	World.GetDistricts().GetDistrictsOf(CityHandle, Buildings);
+	FDistrictHandle Top;   // 大地震必降一级：城里级别最高的一栋（同级取格号小的）
+	int32 TopLevel = 0, TopTile = MAX_int32;
+	for (FDistrictHandle B : bMajor ? Buildings : TArray<FDistrictHandle>())
+	{
+		const FDistrict* D = World.GetDistricts().Find(B);
+		if (!D) { continue; }
+		const int32 Level = D->GetLevel();
+		if (Level > TopLevel || (Level == TopLevel && D->TileIndex < TopTile)) { Top = B; TopLevel = Level; TopTile = D->TileIndex; }
+	}
+	for (FDistrictHandle B : Buildings)
+	{
+		const bool bTop = bMajor && B == Top;
+		if ((bTop || Draw(World) < (bMajor ? P.QuakeBuildingChanceMajor : P.QuakeBuildingChance) * Harm) && Downgrade(World, B)) { ++Fell; }
+	}
+	const int32 Dead = KillMortals(World, CityHandle, DeathsOf(World, CityHandle, bMajor ? P.QuakeDeathsMajor : P.QuakeDeaths, TEXT("QuakeDeathPct"), Harm));
+	FCityDisaster& D = StateOf(World, CityHandle);
+	D.OreUntil = Turn + FMath::CeilToInt(P.QuakeOreYears * TurnsPerYear(World));
+	if (const FCity* After = World.GetCities().Find(CityHandle)) { MaybeFissure(World, After->OwnedTiles); }
+	OutRelief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Fell * P.ReliefBuildingGold + Dead * P.ReliefDeathGold;
+	return true;
+}
+
+/** 火灾落到这座城：毁改良、死人、留下的状态；OutRelief = 估的赈济金。返回 false = 没成灾 */
+static bool StrikeFire(FXWWorld& World, FCityHandle CityHandle, const FCity* City, const FDisasterDef* Def, bool bMajor, float Harm, float& OutRelief)
+{
+	const FDisasterParams& P = Params();
+	const int32 Turn = World.GetCurrentTurn();
+	// 烧一格树林 / 雨林 / 草原（树林烧成空地、不长回来），上面的改良被毁、死几个凡人；大火当年蔓延到相邻的林地草原一圈（林场两格内不蔓延）。
+	// 林场两格内起火几率按 FireChancePct 减（−50 = 一半起不来）
+	TArray<int32> Candidates;
+	for (int32 T : City->OwnedTiles) { if (IsFlammable(World.GetMap().GetTile(T))) { Candidates.Add(T); } }
+	if (Candidates.Num() == 0) { return false; }
+	const int32 Start = Candidates[FMath::Min(Candidates.Num() - 1, static_cast<int32>(Draw(World) * Candidates.Num()))];
+	const float Damp = GuardValue(World, Start, TEXT("FireChancePct"), P.FireGuardRadius);
+	if (Damp < 0.0f && Draw(World) >= FMath::Max(0.0f, 1.0f + Damp / 100.0f)) { return false; }   // 林场护着：没烧起来
+	TArray<int32> Burnt = { Start };
+	if (bMajor)
+	{
+		TArray<int32> Ring;
+		World.GetGrid().GetNeighbors(Start, Ring);
+		for (int32 N : Ring)
+		{
+			if (World.GetGrid().IsValidIndex(N) && IsFlammable(World.GetMap().GetTile(N)) && !IsGuarded(World, N, TEXT("FireSpreadBlock"))) { Burnt.Add(N); }
+		}
+	}
+	int32 Ruined = 0;
+	FCityDisaster& D = StateOf(World, CityHandle);
+	for (int32 T : Burnt)
+	{
+		const FTile& Tile = World.GetMap().GetTile(T);
+		if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < Harm) { World.GetMapMutable().SetImprovementPillaged(T, true); ++Ruined; }
+		if (Tile.Feature == EFeatureType::Forest || Tile.Feature == EFeatureType::Rainforest) { World.GetMapMutable().SetFeature(T, EFeatureType::None); }
+		D.BurntTiles.AddUnique(T);
+	}
+	D.BurntUntil = Turn + FMath::CeilToInt(P.BurntYears * TurnsPerYear(World));
+	const int32 Dead = KillMortals(World, CityHandle, DeathsOf(World, CityHandle, bMajor ? P.FireDeathsMajor : P.FireDeaths, nullptr, Harm));
+	OutRelief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Dead * P.ReliefDeathGold;
+	return true;
 }
 
 bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
@@ -521,137 +659,25 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 	const FDisasterDef* Def = FindDef(Kind);
 	if (!City || !Def || !IsEligible(World, CityHandle, Kind)) { return false; }
 	if (Kind == EDisasterKind::Drought && IsDrought(World, CityHandle)) { return false; }
-	const FDisasterParams& P = Params();
-	const int32 Turn = World.GetCurrentTurn();
-	FRandomStream& Rng = World.GetRandom(EXWRandom::Disaster);
 	const bool bMajor = RollMajor(World);
 	const float Harm = HarmOf(World, CityHandle, Kind);
 	float Relief = 0.0f;
 	switch (Kind)
 	{
 	case EDisasterKind::Flood:
-	{
-		// 河边、泛滥平原上的改良各几成被毁、存粮减半；这些格之后几年是沃土；大水毁得更多、死几个凡人、沃土更肥更久（B8b）
-		// 损失按城的 `DisasterDamagePct.Flood` 改（达贡、克苏鲁的国减半，各神的地形特色，2.0 落地 B2-13）：毁改良的几率、丢的存粮、死的人一起乘
-		// 减灾（2.0 落地 B5-10）：堤坝护着的受淹格不被毁、不算进大水（丢的存粮按没护着的受淹格占几成）；粮仓线再按 FloodFoodLossPct 少丢
-		TArray<int32> Wet;
-		int32 Ruined = 0, Guarded = 0;
-		const float Pillage = bMajor ? P.FloodPillageChanceMajor : P.FloodPillageChance;
-		for (int32 T : City->OwnedTiles)   // 领土的顺序：确定
-		{
-			const FTile& Tile = World.GetMap().GetTile(T);
-			if (!IsFloodTile(Tile)) { continue; }
-			Wet.Add(T);
-			if (IsGuarded(World, T, TEXT("FloodGuard"))) { ++Guarded; continue; }
-			if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < Pillage * Harm)
-			{
-				World.GetMapMutable().SetImprovementPillaged(T, true);
-				++Ruined;
-			}
-		}
-		const float Open = Wet.Num() > 0 ? (float)(Wet.Num() - Guarded) / Wet.Num() : 0.0f;   // 大水降小：没护着的受淹格占几成
-		FCity* Mut = World.GetCities().Find(CityHandle);
-		const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) * Harm * Open * LossFactor(World, CityHandle, TEXT("FloodFoodLossPct")) : 0.0f;
-		if (Mut) { Mut->FoodStockpile -= Lost; }
-		const int32 Dead = bMajor ? KillMortals(World, CityHandle, DeathsOf(World, CityHandle, P.FloodDeathsMajor * Open, nullptr, Harm)) : 0;
-		FCityDisaster& D = StateOf(World, CityHandle);
-		D.FertileTiles = MoveTemp(Wet);
-		D.FertileFood = bMajor ? P.FertileFoodMajor : P.FertileFood;
-		D.FertileUntil = Turn + FMath::CeilToInt((bMajor ? P.FertileYearsMajor : P.FertileYears) * TurnsPerYear(World));
-		D.LastFlood = Turn;
-		Relief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Lost * P.ReliefFoodGold + Dead * P.ReliefDeathGold;
+		if (!StrikeFlood(World, CityHandle, City, Def, bMajor, Harm, Relief)) { return false; }
 		break;
-	}
 	case EDisasterKind::Drought:
-	{
-		// 大旱两倍长、农田和牧场被毁（水渠护着的不毁；B8b）
-		const int32 Turns = FMath::Max(1, Rng.RandRange(Def->MinTurns, Def->MaxTurns)) * (bMajor ? 2 : 1);
-		StateOf(World, CityHandle).DroughtUntil = Turn + Turns;
-		int32 Ruined = 0;
-		if (bMajor)
-		{
-			for (int32 T : City->OwnedTiles)
-			{
-				const FImprovementId Id = World.GetMap().GetTile(T).GetWorkingImprovement();
-				if (!Id.IsValid() || !(XWImprovements::IsKind(Id, TEXT("Farm")) || XWImprovements::IsKind(Id, TEXT("Pasture"))) || IsGuarded(World, T, TEXT("DroughtGuard"))) { continue; }
-				if (Draw(World) < Harm) { World.GetMapMutable().SetImprovementPillaged(T, true); ++Ruined; }
-			}
-		}
-		Relief = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")) * P.DroughtFood * DroughtLossFactor(World, CityHandle) * Turns * P.ReliefDroughtGold
-			+ Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold;
+		if (!StrikeDrought(World, CityHandle, City, Def, bMajor, Harm, Relief)) { return false; }
 		break;
-	}
 	case EDisasterKind::Volcano:   // 场景、开发命令点名：这座城两格内最近的火山喷发
 		return Erupt(World, NearestVolcano(World, *City), bMajor);
 	case EDisasterKind::Quake:
-	{
-		// 城里的改良和楼按几率被毁（楼降一级），死凡人、人心恐惧；大的城里级别最高的一栋必降一级、死得多；之后几年矿场多一份生产，偶尔露出地热裂隙
-		int32 Ruined = 0, Fell = 0;
-		for (int32 T : City->OwnedTiles)
-		{
-			if (World.GetMap().GetTile(T).GetWorkingImprovement().IsValid() && Draw(World) < P.QuakePillageChance * Harm)
-			{
-				World.GetMapMutable().SetImprovementPillaged(T, true);
-				++Ruined;
-			}
-		}
-		TArray<FDistrictHandle> Buildings;
-		World.GetDistricts().GetDistrictsOf(CityHandle, Buildings);
-		FDistrictHandle Top;   // 大地震必降一级：城里级别最高的一栋（同级取格号小的；2.0 落地删城墙，用户 11-11 定，原来是城墙线）
-		int32 TopLevel = 0, TopTile = MAX_int32;
-		for (FDistrictHandle B : bMajor ? Buildings : TArray<FDistrictHandle>())
-		{
-			const FDistrict* D = World.GetDistricts().Find(B);
-			if (!D) { continue; }
-			const int32 Level = D->GetLevel();
-			if (Level > TopLevel || (Level == TopLevel && D->TileIndex < TopTile)) { Top = B; TopLevel = Level; TopTile = D->TileIndex; }
-		}
-		for (FDistrictHandle B : Buildings)
-		{
-			const bool bTop = bMajor && B == Top;
-			if ((bTop || Draw(World) < (bMajor ? P.QuakeBuildingChanceMajor : P.QuakeBuildingChance) * Harm) && Downgrade(World, B)) { ++Fell; }
-		}
-		const int32 Dead = KillMortals(World, CityHandle, DeathsOf(World, CityHandle, bMajor ? P.QuakeDeathsMajor : P.QuakeDeaths, TEXT("QuakeDeathPct"), Harm));
-		FCityDisaster& D = StateOf(World, CityHandle);
-		D.OreUntil = Turn + FMath::CeilToInt(P.QuakeOreYears * TurnsPerYear(World));
-		if (const FCity* After = World.GetCities().Find(CityHandle)) { MaybeFissure(World, After->OwnedTiles); }
-		Relief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Fell * P.ReliefBuildingGold + Dead * P.ReliefDeathGold;
+		if (!StrikeQuake(World, CityHandle, City, Def, bMajor, Harm, Relief)) { return false; }
 		break;
-	}
 	case EDisasterKind::Fire:
-	{
-		// 烧一格树林 / 雨林 / 草原（树林烧成空地、不长回来），上面的改良被毁、死几个凡人；大火当年蔓延到相邻的林地草原一圈（林场两格内不蔓延）。
-		// 林场两格内起火几率按 FireChancePct 减（−50 = 一半起不来）
-		TArray<int32> Candidates;
-		for (int32 T : City->OwnedTiles) { if (IsFlammable(World.GetMap().GetTile(T))) { Candidates.Add(T); } }
-		if (Candidates.Num() == 0) { return false; }
-		const int32 Start = Candidates[FMath::Min(Candidates.Num() - 1, (int32)(Draw(World) * Candidates.Num()))];
-		const float Damp = GuardValue(World, Start, TEXT("FireChancePct"), P.FireGuardRadius);
-		if (Damp < 0.0f && Draw(World) >= FMath::Max(0.0f, 1.0f + Damp / 100.0f)) { return false; }   // 林场护着：没烧起来
-		TArray<int32> Burnt = { Start };
-		if (bMajor)
-		{
-			TArray<int32> Ring;
-			World.GetGrid().GetNeighbors(Start, Ring);
-			for (int32 N : Ring)
-			{
-				if (World.GetGrid().IsValidIndex(N) && IsFlammable(World.GetMap().GetTile(N)) && !IsGuarded(World, N, TEXT("FireSpreadBlock"))) { Burnt.Add(N); }
-			}
-		}
-		int32 Ruined = 0;
-		FCityDisaster& D = StateOf(World, CityHandle);
-		for (int32 T : Burnt)
-		{
-			const FTile& Tile = World.GetMap().GetTile(T);
-			if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < Harm) { World.GetMapMutable().SetImprovementPillaged(T, true); ++Ruined; }
-			if (Tile.Feature == EFeatureType::Forest || Tile.Feature == EFeatureType::Rainforest) { World.GetMapMutable().SetFeature(T, EFeatureType::None); }
-			D.BurntTiles.AddUnique(T);
-		}
-		D.BurntUntil = Turn + FMath::CeilToInt(P.BurntYears * TurnsPerYear(World));
-		const int32 Dead = KillMortals(World, CityHandle, DeathsOf(World, CityHandle, bMajor ? P.FireDeathsMajor : P.FireDeaths, nullptr, Harm));
-		Relief = Ruined * XWImprove::GetRepairCost(World, CityHandle) * P.ReliefRepairGold + Dead * P.ReliefDeathGold;
+		if (!StrikeFire(World, CityHandle, City, Def, bMajor, Harm, Relief)) { return false; }
 		break;
-	}
 	default:
 		return false;
 	}
@@ -674,7 +700,7 @@ void TickTurn(FXWWorld& World)
 		if (D.OreUntil != INDEX_NONE && D.OreUntil <= Turn) { D.OreUntil = INDEX_NONE; }
 	}
 
-	// ② 火山（B8b）：按火山掷，不按城掷——活跃的按几率喷，喷完就静下来；静的按灾害表的几率变活跃（活跃一年起，有火山瞭望塔的城先知道）
+	// ② 火山：按火山掷，不按城掷——活跃的按几率喷，喷完就静下来；静的按灾害表的几率变活跃（活跃一年起，有火山瞭望塔的城先知道）
 	if (const FDisasterDef* Volcano = FindDef(EDisasterKind::Volcano))
 	{
 		const FDisasterParams& P = Params();
@@ -702,12 +728,13 @@ void TickTurn(FXWWorld& World)
 	// ③ 新的：每座城每种掷一次（条件不符、已经在闹的不掷；火山上面按火山掷过了）
 	for (FCityHandle C : All)
 	{
-		for (int32 K = 0; K < (int32)EDisasterKind::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(EDisasterKind::Num); ++K)
 		{
-			const EDisasterKind Kind = (EDisasterKind)K;
+			const EDisasterKind Kind = static_cast<EDisasterKind>(K);
 			if (Kind == EDisasterKind::Volcano) { continue; }
 			const FDisasterDef* Def = FindDef(Kind);
-			if (!Def || !World.GetCities().Find(C) || !IsEligible(World, C, Kind)) { continue; }
+			if (!ensureMsgf(Def, TEXT("[XW.Disasters] no Disasters.csv row for %s"), GetDisasterKindId(Kind))) { continue; }
+			if (!World.GetCities().Find(C) || !IsEligible(World, C, Kind)) { continue; }
 			if (Kind == EDisasterKind::Drought && IsDrought(World, C)) { continue; }
 			if (Roll(World, Def->Chance)) { Strike(World, C, Kind); }
 		}

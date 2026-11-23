@@ -12,7 +12,7 @@ struct FTile;
 class FXWWorld;
 
 /**
- * 效果与加成骨架里「城、文明、格、人」这一层（骨架-效果，2026-10-19 用户定；`C0-14`）。
+ * 效果与加成骨架里「城、文明、格、人」这一层（骨架-效果；`C0-14`）。
  *
  * 一条加成 = 来源 → 效果 → 数值 → 条件表（借 Freeciv `effects.ruleset` 的「种类 + 数值 + 条件」）。
  * 效果是一张共用的目录 `ModifierEffects.csv`（借 Unciv：建筑、政体、教体……挂的都是同一种加成）；
@@ -42,7 +42,7 @@ enum class EModifierStack : uint8
 	Percent,      // 百分比：相加后一次乘上
 	Multiplier,   // 独立乘区：每条各乘一次（借 Freeciv Output_Bonus_2）
 	Flag,         // 开关：有一条数值 > 0 就成立
-	Max,          // 取最高：只取数值最大的一条、不累加（多级之间替换的效果；借 Wesnoth 回复取最好，3d-2）
+	Max,          // 取最高：只取数值最大的一条、不累加（多级之间替换的效果；借 Wesnoth 回复取最好）
 
 	Num
 };
@@ -92,11 +92,11 @@ struct FModifierEntry
 	FName Effect;
 	float Value = 0.0f;
 	TArray<FModifierCondition> Conditions;
-	/** 作用到领地（`>Territory`；骨架-领地 5-0，用户定甲）：城的加成，来源所在城属于哪个组织的领地，那片领地的每座城都吃到；条件在吃到的那座城上判断 */
+	/** 作用到领地（`>Territory`）：城的加成，来源所在城属于哪个组织的领地，那片领地的每座城都吃到；条件在吃到的那座城上判断 */
 	bool bToTerritory = false;
-	/** 作用到全国每城（`>Civ`；第 6 步 6b）：城的加成，交出条目的提供方自己给本国的每座城（骨架只认这个标记） */
+	/** 作用到全国每城（`>Civ`）：城的加成，交出条目的提供方自己给本国的每座城（骨架只认这个标记） */
 	bool bToCivCities = false;
-	/** 按任职者的哪一项四维浮动（`~Strength`；5d-1，只有体制表的君主、城主两列能写）：骨架本身不管，交出条目的提供方按任职者乘好 */
+	/** 按任职者的哪一项四维浮动（`~Strength`，只有体制表的君主、城主两列能写）：骨架本身不管，交出条目的提供方按任职者乘好 */
 	EScalingAttribute ScaleBy = EScalingAttribute::None;
 };
 
@@ -109,7 +109,7 @@ struct FModifierHit
 	FModifierEntry Entry;
 };
 
-/** 提供方被问的是什么（L9c 加成提速）：只要哪个效果（空 = 全部，读 8 种产出时）、要不要显示名（只有 `Explain` 要） */
+/** 提供方被问的是什么：只要哪个效果（空 = 全部，读 8 种产出时）、要不要显示名（只有 `Explain` 要） */
 struct FModifierQuery
 {
 	FName Effect;
@@ -140,7 +140,7 @@ namespace XWModifiers
 	 * 解析各系统表里 `Effects` 列的写法（读表时调，写错就报；借 Unciv 的校验）：
 	 *   多条用 `;` 隔开；一条 = `效果 数值 [| 条件 …]`；条件 = `[!]种类[:名字][@范围]`，范围省略 = 效果的作用对象；
  *   `| >Territory` = 作用到领地（只给城的效果；5-0）
-	 *   `| ~Strength` = 按任职者的这一项四维浮动（只有 bAllowScale 的表能写：体制表的君主、城主两列，5d-1）
+	 *   `| ~Strength` = 按任职者的这一项四维浮动（只有 bAllowScale 的表能写：体制表的君主、城主两列）
 	 *   例：`Yield.Food +2 | HasDistrict:HolySite`、`Serenity 1 | Capital ; YieldPct.Gold 10 | !AtWar@Civ`
 	 */
 	XWCORE_API bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError, bool bAllowScale = false);
@@ -149,16 +149,16 @@ namespace XWModifiers
 	XWCORE_API FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect);
 	/** 基础值套上加成 */
 	XWCORE_API float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base);
-	/** `Yield.*` 各项（点数）合起来（3d-3：城市产出里建筑那一份从这里读） */
+	/** `Yield.*` 各项（点数）合起来（城市产出里建筑那一份从这里读） */
 	XWCORE_API FYields GetYields(const FXWWorld& World, const FModifierTarget& Target);
 	/** 每种产出的百分比之和（效果 `YieldPct.<产出>`）：同一目标只收一遍来源；城的产出在加法各项算完以后整体乘 (1 + 这个 / 100) */
 	XWCORE_API FYields GetYieldPercents(const FXWWorld& World, const FModifierTarget& Target);
 	/** 每一笔从哪来：来源、数值、条件、满没满足（界面提示、开发命令用） */
 	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);
-	/** 条件都满足、合进这个效果的那几笔（来源与条目，不合并；C3 第 13 步城市面板拆产出来源） */
+	/** 条件都满足、合进这个效果的那几笔（来源与条目，不合并；城市面板拆产出来源用） */
 	XWCORE_API void GetActiveHits(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FModifierHit>& Out);
 
-	/** 给人看的一串条目：「效果名 +数值（条件）」，用 Sep 连起来（面板用，第 6 步 6e） */
+	/** 给人看的一串条目：「效果名 +数值（条件）」，用 Sep 连起来（面板用） */
 	XWCORE_API FString DescribeEntries(const TArray<FModifierEntry>& Entries, const FString& Sep);
 	/** 一条条件此刻成不成立 */
 	XWCORE_API bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const FModifierCondition& Condition);
@@ -172,7 +172,7 @@ namespace XWModifiers
 	XWCORE_API void AddProvider(FProvider Provider);
 
 	/**
-	 * 在这个作用域里 `Get` 同一个对象、同一项加成只算一次（性能，L9c：后期每回合十万次级）。只在不改世界的地方开（看局面、挑东西）；
+	 * 在这个作用域里 `Get` 同一个对象、同一项加成只算一次（性能：后期每回合十万次级）。只在不改世界的地方开（看局面、挑东西）；
 	 * 任何一条令执行完（XWCommand::Issue）就作废，结果和不缓存一样
 	 */
 	struct XWCORE_API FGetCacheScope
@@ -189,11 +189,11 @@ namespace XWModifiers
 	/** 条件种类：在 Subject（已按范围换好的对象）身上判断；ValidateName 读表时查名字（可空） */
 	using FConditionFn = bool (*)(const FXWWorld& World, const FModifierTarget& Subject, FName Name);
 	using FConditionNameCheck = bool (*)(FName Name);
-	/** 只看这一格就能判断的条件（地形、地貌、临河……；3d-3b）：格产出在假想地图上算时用，不要世界 */
+	/** 只看这一格就能判断的条件（地形、地貌、临河……）：格产出在假想地图上算时用，不要世界 */
 	using FTileConditionFn = bool (*)(const FTile& Tile, FName Name);
 	XWCORE_API void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName = nullptr, FTileConditionFn TileFn = nullptr);
 
-	// ---- 只看这一格（3d-3b）：改良给自己那一格的产出，在 `FYieldTable::ComputeTileYields` 里读 ----
+	// ---- 只看这一格：改良给自己那一格的产出，在 `FYieldTable::ComputeTileYields` 里读 ----
 	// 规则兜底在「它以为的地图」、透镜在「建了改良之后」的假想地图上都要算格产出，那里没有世界，
 	// 所以这一路只认 `TileYield.*` 效果、只认登记了「只看这一格」判断的条件（范围是格）。
 
@@ -202,7 +202,7 @@ namespace XWModifiers
 	/** 条目里 `TileYield.*` 各项在这一格上合起来是多少（条件按这一格判断） */
 	XWCORE_API FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile);
 
-	/** 重算每个人身上效果骨架给的四维加值缓存（`FPerson::ModifierAttrBonus`，效果 `Attr.*`；5d-1）：每回合开头、换体制、读档后调 */
+	/** 重算每个人身上效果骨架给的四维加值缓存（`FPerson::ModifierAttrBonus`，效果 `Attr.*`）：每回合开头、换体制、读档后调 */
 	XWCORE_API void RefreshAttributeBonuses(FXWWorld& World);
 }
 
@@ -228,4 +228,4 @@ struct XWCORE_API FXWModifierConditionRegistrar
 };
 
 /** 条件能用在哪些范围（位掩码） */
-constexpr uint8 ModifierRangeBit(EModifierScope Scope) { return (uint8)(1u << (uint8)Scope); }
+constexpr uint8 ModifierRangeBit(EModifierScope Scope) { return static_cast<uint8>(1u << static_cast<uint8>(Scope)); }

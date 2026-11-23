@@ -33,7 +33,7 @@ EDiplomaticState GetState(const FEntityRegistry& Entities, FCivilizationHandle A
 {
 	if (!A.IsSet() || !B.IsSet() || A == B) { return EDiplomaticState::Peace; }
 	const FDiplomaticTie* Tie = FindTie(Entities, A, B);
-	return Tie && Tie->State < (uint8)EDiplomaticState::Num ? (EDiplomaticState)Tie->State : EDiplomaticState::Peace;
+	return Tie && Tie->State < static_cast<uint8>(EDiplomaticState::Num) ? static_cast<EDiplomaticState>(Tie->State) : EDiplomaticState::Peace;
 }
 
 const FDiplomaticTie* FindTie(const FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B)
@@ -74,7 +74,7 @@ bool BlocksZoneOfControl(const FEntityRegistry& Entities, const FPerson& Viewer,
 
 namespace
 {
-	/** 记账的来源在关系网络里记作哪个事由（2.0 落地 B8-1 起只记恩、怨两种，来源当事由）：剧情分好坏，现算的来源（`AtWar` 起）不记账 */
+	/** 记账的来源在关系网络里记作哪个事由（只记恩、怨两种，来源当事由）：剧情分好坏，现算的来源（`AtWar` 起）不记账 */
 	FName SourceIdOf(EOpinionSource Kind, bool bNegative)
 	{
 		if (Kind == EOpinionSource::Story) { return bNegative ? TEXT("StoryBad") : TEXT("StoryGood"); }
@@ -129,7 +129,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 void AddOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle Toward, EOpinionSource Kind, float Value)
 {
 	if (!World.GetEntities().FindCivilization(From) || !Toward.IsSet() || From == Toward || Kind >= EOpinionSource::AtWar || Value == 0.0f) { return; }
-	const FName NetKind = Value > 0.0f ? GoodwillKind : GrievanceKind;   // 好的记恩、坏的记怨（2.0 落地 B8-1）
+	const FName NetKind = Value > 0.0f ? GoodwillKind : GrievanceKind;   // 好的记恩、坏的记怨
 	const FNetNode Me = FNetNode::Of(From), Other = FNetNode::Of(Toward);
 	const float Now = XWNetwork::Get(World, Me, NetKind, Other);
 	const float Next = FMath::Clamp(Now + FMath::Abs(Value), 0.0f, World.DiplomacyParams.OpinionLimit);
@@ -150,7 +150,7 @@ float GetGrievance(const FXWWorld& World, FCivilizationHandle From, FCivilizatio
 
 namespace
 {
-	/** 加成条件「在交战」（骨架-效果，2026-10-19）：这个文明正和任何一国交战；由文明关系登记 */
+	/** 加成条件「在交战」（骨架-效果）：这个文明正和任何一国交战；由文明关系登记 */
 	bool RelationsCondAtWar(const FXWWorld& World, const FModifierTarget& Subject, FName)
 	{
 		TArray<FCivilizationHandle> Civs;

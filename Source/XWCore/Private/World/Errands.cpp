@@ -46,13 +46,11 @@ namespace
 	const FName LeaderKind(TEXT("ErrandLeader"));
 
 	TArray<FErrandKindDef>& ErrandKindStorage() { static TArray<FErrandKindDef> T; return T; }
-	TArray<FRewardPoolRow>& ErrandPoolStorage() { static TArray<FRewardPoolRow> T; return T; }
 	bool& ErrandKindsLoaded() { static bool b = false; return b; }
-	bool& ErrandPoolsLoaded() { static bool b = false; return b; }
 
 	void ErrandLoadKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags"), TEXT("Walks"), TEXT("Occupies") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("Walks"), TEXT("Occupies") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("ErrandKinds.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -69,10 +67,9 @@ namespace
 			XWData::ParseIntOrZero(T, Row, C(TEXT("DefaultTurns")), D.DefaultTurns, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Attributes"), &GetAttributeId, D.Attributes, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Secrecy")), D.Secrecy, OutErrors);
-			XWData::ParseIdList(T, Row, TEXT("RewardTags"), D.RewardTags);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Walks")), D.bWalks, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Occupies")), D.bOccupies, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("Ongoing")), D.bOngoing, OutErrors);   // 一直做的（L9c 派遣树）
+			XWData::ParseBoolCell(T, Row, C(TEXT("Ongoing")), D.bOngoing, OutErrors);   // 一直做的（派遣树）
 			if (D.DefaultTurns <= 0) { OutErrors.Add(T.Where(Row, TEXT("DefaultTurns")) + TEXT(" must be positive")); }
 			if (D.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -81,47 +78,7 @@ namespace
 		ErrandKindsLoaded() = true;
 	}
 
-	void ErrandLoadPools(TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("Yield"), TEXT("Amount"), TEXT("Item"),
-			TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect"), TEXT("Grade") };
-		FXWCsvTable T;
-		XWData::LoadCsv(TEXT("RewardPools.csv"), Required, T, OutErrors);
-		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
-		TArray<FRewardPoolRow> Out;
-		TSet<FName> Ids;
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			const int32 Before = OutErrors.Num();
-			FRewardPoolRow D;
-			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
-			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
-			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
-			D.Item = XWData::ParseIdCell(T, Row, TEXT("Item"));   // 道具类（L5b）：Appeasement / Equipment / Research，Yield 不用填
-			if (D.Item.IsNone()) { XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldId, D.Yield, OutErrors); }
-			else if (D.Item != TEXT("Appeasement") && D.Item != TEXT("Equipment") && D.Item != TEXT("Research")
-				&& D.Item != TEXT("Blueprint") && D.Item != TEXT("LeafMap") && D.Item != TEXT("Clue"))   // 构筑图纸、宝图、线索：探索发（L5d）
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Item")) + TEXT(" must be Appeasement, Equipment, Research, Blueprint, LeafMap or Clue"));
-			}
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("Amount")), D.Amount, OutErrors);
-			const TCHAR* WeightColumns[(int32)EErrandGrade::Num] = { TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
-			for (int32 G = 0; G < (int32)EErrandGrade::Num; ++G) { XWData::ParseFloatOrZero(T, Row, C(WeightColumns[G]), D.Weights[G], OutErrors); }
-			if (D.Tags.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Tags")) + TEXT(" needs at least one tag")); }
-			D.Grade = XWData::ParseIdCell(T, Row, TEXT("Grade"));
-			static const TSet<FName> Grades = { TEXT("D"), TEXT("C"), TEXT("B"), TEXT("A"), TEXT("S") };
-			if ((D.Item == TEXT("Blueprint")) != !D.Grade.IsNone() || (!D.Grade.IsNone() && !Grades.Contains(D.Grade)))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Grade")) + TEXT(" must be D, C, B, A or S on Blueprint rows and empty on the others"));
-			}
-			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
-		}
-		ErrandPoolStorage() = MoveTemp(Out);
-		ErrandPoolsLoaded() = true;
-	}
-
 	FXWDataTableRegistrar GErrandKindTable(TEXT("ErrandKinds"), [](TArray<FString>& OutErrors) { ErrandLoadKinds(OutErrors); });
-	FXWDataTableRegistrar GRewardPoolTable(TEXT("RewardPools"), [](TArray<FString>& OutErrors) { ErrandLoadPools(OutErrors); });
 	FXWTextRefreshRegistrar GErrandKindText([]() { for (FErrandKindDef& D : ErrandKindStorage()) { D.DisplayName = XWData::Text(TEXT("ErrandKinds"), D.Id.ToString(), TEXT("Name")); } });
 
 	const FErrandParams& ErrandParams() { return XWParams::Get<FErrandParams>(); }
@@ -134,25 +91,19 @@ namespace
 		return ErrandKindStorage();
 	}
 
-	const TArray<FRewardPoolRow>& ErrandPools()
-	{
-		if (!ErrandPoolsLoaded()) { TArray<FString> Errors; ErrandLoadPools(Errors); XWData::LogErrors(TEXT("RewardPools"), Errors); }
-		return ErrandPoolStorage();
-	}
-
 	FErrand* ErrandFindMutable(FXWWorld& World, int32 Id)
 	{
 		return World.Errands.List.FindByPredicate([Id](const FErrand& E) { return E.Id == Id; });
 	}
 
 	/**
-	 * 城里的岗位（一直做、不走路的：耕地、楼里工作）：不算在忙，派别的事时自动放下（L9c 派遣树）。
-	 * 一人一事（2.0 落地 B5-5，主会话定乙）：别的差事都算忙——在外面一直做的（驻守、侦察、跑商）也算，开新的就拒
+	 * 城里的岗位（一直做、不走路的：耕地、楼里工作）：不算在忙，派别的事时自动放下（派遣树）。
+	 * 一人一事：别的差事都算忙——在外面一直做的（驻守、侦察、跑商）也算，开新的就拒
 	 */
 	bool ErrandIsPost(const FErrand& E)
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		return Kind && Kind->bOngoing && (!Kind->bWalks || E.Kind == FName(TEXT("Travel")));   // 「在路上」（Travel，B5-5）也换得掉：到了地方开正式那一桩时收尾
+		return Kind && Kind->bOngoing && (!Kind->bWalks || E.Kind == FName(TEXT("Travel")));   // 「在路上」（Travel）也换得掉：到了地方开正式那一桩时收尾
 	}
 
 	/** 一直做的差事（耕地、楼里工作、驻守、侦察、跑商）：没有期限、没有进度；FindOngoingOf 找它，FindActiveOf 不找 */
@@ -177,7 +128,7 @@ namespace
 
 	float ErrandPersonPower(const FPerson& P, const FErrandKindDef& Kind) { return ErrandPersonPower(P, Kind.Attributes); }
 
-	/** 这桩差事这个子目标挑的做法（L8b-3；没挑返回空） */
+	/** 这桩差事这个子目标挑的做法（没挑返回空） */
 	const FErrandMethodDef* ErrandMethod(const FErrand& E) { return E.PlanMethod.IsNone() ? nullptr : XWErrandPlans::FindMethod(E.Kind, E.PlanNode, E.PlanMethod); }
 
 	/** 小队里还活着的人（队长在前） */
@@ -206,14 +157,14 @@ namespace
 	{
 		E.Status = Status;
 		E.EndTurn = World.GetCurrentTurn();
-		World.Errands.Nudged.Remove(E.Id);   // 拨过还没判就结束了：作废（L5f）
+		World.Errands.Nudged.Remove(E.Id);   // 拨过还没判就结束了：作废
 		const FName Reason(TEXT("ErrandEnded"));
 		if (E.Leader.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), LeaderKind, E.Organization, false, Reason); }
 		for (FPersonHandle P : E.Members) { XWNetwork::SetLabel(World, FNetNode::Of(P), MemberKind, E.Organization, false, Reason); }
 		XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), MemberKind, E.Organization, false, Reason);
 		if (FNetOrganization* Org = XWNetwork::FindOrganizationMutable(World, E.Organization)) { Org->bEnded = true; }
 
-		// 授权的金币：队长还拿得出就退回原处，按他的贪率扣下一份（私吞，L4-4）
+		// 授权的金币：队长还拿得出就退回原处，按他的贪率扣下一份（私吞）
 		if (E.GrantGold > 0.0f && World.GetEntities().FindPerson(E.Leader))
 		{
 			const FHolder Leader = FHolder::OfPerson(E.Leader);
@@ -222,13 +173,12 @@ namespace
 			const FHolder From = E.Beneficiary.IsSet() ? E.Beneficiary : FHolder::Treasury(World.GetEntities().FindPerson(E.Leader)->Civilization);
 			if (Back > 0.0f) { XWHoldings::Transfer(World, Leader, From, EYieldType::Gold, Back, TEXT("ErrandRefund"), E.Leader); }
 		}
-		ErrandNote(World, EWorldEventKind::ErrandEnded, E, Status == EErrandStatus::Succeeded ? (float)E.Grade : -1.0f);
+		ErrandNote(World, EWorldEventKind::ErrandEnded, E, Status == EErrandStatus::Succeeded ? static_cast<float>(E.Grade) : -1.0f);
 	}
 
-	/** 办成：定评价、按标签抽奖、奖励进受益人的持有 */
+	/** 办成：定评价，收尾 */
 	void ErrandSucceed(FXWWorld& World, FErrand& E)
 	{
-		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
 		const FErrandParams& P = ErrandParams();
 		bool bHurt = false;
 		auto Check = [&World, &bHurt](FPersonHandle H)
@@ -239,35 +189,10 @@ namespace
 		Check(E.Leader);
 		for (FPersonHandle M : E.Members) { Check(M); }
 		const int32 Total = FMath::Max(1, E.Deadline - E.StartTurn);
-		const float LeftShare = (float)(E.Deadline - World.GetCurrentTurn()) / Total;
+		const float LeftShare = static_cast<float>(E.Deadline - World.GetCurrentTurn()) / Total;
 		const int32 Score = (E.Exposures == 0 ? 1 : 0) + (bHurt ? 0 : 1) + (LeftShare >= P.EvalTurnsLeftShare ? 1 : 0);
-		E.Grade = (EErrandGrade)FMath::Clamp(Score, 0, (int32)EErrandGrade::Num - 1);
+		E.Grade = static_cast<EErrandGrade>(FMath::Clamp(Score, 0, static_cast<int32>(EErrandGrade::Num) - 1));
 
-		// 奖池：带种类任一标签的行，按这一档的权重抽一行（`C0-12`，按标签要）
-		if (Kind && Kind->RewardTags.Num() > 0)
-		{
-			TArray<const FRewardPoolRow*> Rows;
-			float Sum = 0.0f;
-			for (const FRewardPoolRow& R : ErrandPools())
-			{
-				const float W = R.Weights[(int32)E.Grade];
-				if (W <= 0.0f || !R.Item.IsNone() || !R.Tags.ContainsByPredicate([Kind](FName T) { return Kind->RewardTags.Contains(T); })) { continue; }   // 道具类由使用方发
-				Rows.Add(&R);
-				Sum += W;
-			}
-			if (Sum > 0.0f)
-			{
-				float Pick = World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, Sum);
-				for (const FRewardPoolRow* R : Rows)
-				{
-					Pick -= R->Weights[(int32)E.Grade];
-					if (Pick > 0.0f && R != Rows.Last()) { continue; }
-					E.Rewards.Add(R->Id);
-					if (E.Beneficiary.IsSet()) { XWHoldings::Earn(World, E.Beneficiary, R->Yield, R->Amount, TEXT("ErrandReward")); }
-					break;
-				}
-			}
-		}
 		ErrandFinish(World, E, EErrandStatus::Succeeded);
 	}
 
@@ -278,7 +203,7 @@ namespace
 		if (NewStage > E.Stage && E.Progress < 100.0f)
 		{
 			E.Stage = NewStage;
-			if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && !E.PlanNode.IsNone())   // 规划网（L8b-3）：进下一个子目标，等承办人挑做法
+			if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && !E.PlanNode.IsNone())   // 规划网：进下一个子目标，等承办人挑做法
 			{
 				const FName Next = XWErrandPlans::GetNext(*Plan, E.PlanNode, E.PlanMethod);
 				if (!Next.IsNone()) { E.PlanNode = Next; E.PlanMethod = NAME_None; E.PlanTried.Reset(); }
@@ -329,7 +254,7 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	if (Order.GrantGold > 0.0f && XWHoldings::Get(World, GrantFrom, EYieldType::Gold) < Order.GrantGold) { return Fail(TEXT("NotEnoughGold")); }
 	if (Order.GrantDivinity > 0.0f && XWHoldings::Get(World, GrantFrom, EYieldType::Divinity) < Order.GrantDivinity) { return Fail(TEXT("NotEnoughDivinity")); }
 
-	// 一人一事（B5-5）：手上城里的岗位（耕地、楼里工作）放下，换成这一桩
+	// 一人一事：手上城里的岗位（耕地、楼里工作）放下，换成这一桩
 	{
 		TArray<FPersonHandle> Team = Members;
 		Team.Add(Order.Leader);
@@ -352,12 +277,12 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	E.Case = Order.Case;
 	E.FromCity = Order.FromCity;
 	E.Delegate = Order.Delegate;
-	if (!E.Delegate.IsSet()) { if (const FPersonJob* Walk = World.Errands.Walks.Find(Order.Leader)) { E.Delegate = Walk->Delegate; } }   // 一趟外派先后挂的差事都记这一趟的经手人（第 188 问甲）
+	if (!E.Delegate.IsSet()) { if (const FPersonJob* Walk = World.Errands.Walks.Find(Order.Leader)) { E.Delegate = Walk->Delegate; } }   // 一趟外派先后挂的差事都记这一趟的经手人
 	E.GrantGold = FMath::Max(0.0f, Order.GrantGold);
 	E.GrantDivinity = FMath::Max(0.0f, Order.GrantDivinity);
 	E.StartTurn = World.GetCurrentTurn();
 	E.Deadline = Kind->bOngoing ? MAX_int32 : E.StartTurn + (Order.Turns > 0 ? Order.Turns : Kind->DefaultTurns);   // 一直做的没有期限
-	if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && Plan->Nodes.Num() > 0) { E.PlanNode = Plan->Nodes[0].Id; }   // 规划网的第一个子目标（L8b-3）
+	if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && Plan->Nodes.Num() > 0) { E.PlanNode = Plan->Nodes[0].Id; }   // 规划网的第一个子目标
 
 	// 关系网络：差事是一个组织，小队对它有「差事队长」「差事成员」（`C0-13`）
 	const FString OrgName = XWText::Fmt(TEXT("Errand.OrgName"), TEXT("Kind"), FText::FromString(Kind->DisplayName), TEXT("Leader"), FText::FromString(Leader->Name));
@@ -367,7 +292,7 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), MemberKind, E.Organization, true, Reason);
 	for (FPersonHandle M : E.Members) { XWNetwork::SetLabel(World, FNetNode::Of(M), MemberKind, E.Organization, true, Reason); }
 
-	// 授权：金币进队长的个人持有，神性补进他身上（L1a 持有的账，经手人是队长）
+	// 授权：金币进队长的个人持有，神性补进他身上（持有的账，经手人是队长）
 	if (E.GrantGold > 0.0f) { XWHoldings::Transfer(World, GrantFrom, FHolder::OfPerson(E.Leader), EYieldType::Gold, E.GrantGold, TEXT("ErrandGrant"), E.Leader); }
 	if (E.GrantDivinity > 0.0f) { XWHoldings::Transfer(World, GrantFrom, FHolder::OfPerson(E.Leader), EYieldType::Divinity, E.GrantDivinity, TEXT("ErrandGrant"), E.Leader); }
 
@@ -520,12 +445,12 @@ int32 CountActiveOf(const FXWWorld& World, FPersonHandle Person)
 float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);
-	if (!Kind || Kind->bWalks || Kind->bOngoing) { return 0.0f; }   // 要走路的：进度不自己涨，使用方 Finish（L3b-6）；一直做的没有进度
+	if (!Kind || Kind->bWalks || Kind->bOngoing) { return 0.0f; }   // 要走路的：进度不自己涨，使用方 Finish；一直做的没有进度
 	const FErrandParams& P = ErrandParams();
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);
 	float Power = 0.0f;
-	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法（L8b-3）：改看哪几项四维、快慢
+	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法：改看哪几项四维、快慢
 	const TArray<EAttribute>& Attributes = Method && Method->Attributes.Num() > 0 ? Method->Attributes : Kind->Attributes;
 	for (int32 I = 0; I < Alive.Num(); ++I)
 	{
@@ -545,7 +470,7 @@ float GetExposureChance(const FXWWorld& World, const FErrand& Errand)
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);
 	const float Knowing = 1.0f + P.ExposurePerMember * FMath::Max(0, Alive.Num() - 1);
-	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法改保密度（L8b-3）
+	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法改保密度
 	return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy + (Method ? Method->Secrecy : 0.0f), 0.0f, 100.0f) / 100.0f));
 }
 
@@ -568,8 +493,9 @@ void TickTurn(FXWWorld& World)
 			XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), LeaderKind, E.Organization, true, TEXT("ErrandLeaderChanged"));
 		}
 
-		// 拨动命运（L5f）：自己涨进度的这一回合进度 × NudgeProgress，暗中的这一回合不判败露；有判定就用掉
+		// 拨动命运：自己涨进度的这一回合进度 × NudgeProgress，暗中的这一回合不判败露；有判定就用掉
 		const FErrandKindDef* Def = FindKind(E.Kind);
+		ensureMsgf(Def, TEXT("[XW.Errands] active errand %d has unknown kind %s"), E.Id, *E.Kind.ToString());
 		const bool bNudged = World.Errands.Nudged.Contains(E.Id) && Def && (!Def->bWalks || Def->bSecret);
 		if (bNudged) { World.Errands.Nudged.Remove(E.Id); }
 		E.Progress += GetProgressPerTurn(World, E) * (bNudged ? ErrandParams().NudgeProgress : 1.0f);
@@ -578,8 +504,8 @@ void TickTurn(FXWWorld& World)
 		if (Chance > 0.0f && World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, 100.0f) < Chance)
 		{
 			++E.Exposures;
-			if (!E.PlanMethod.IsNone()) { E.PlanTried.AddUnique(E.PlanMethod); E.PlanMethod = NAME_None; }   // 规划网（L8b-3）：这条路露了，换一条
-			ErrandNote(World, EWorldEventKind::ErrandExposed, E, (float)E.Exposures);
+			if (!E.PlanMethod.IsNone()) { E.PlanTried.AddUnique(E.PlanMethod); E.PlanMethod = NAME_None; }   // 规划网：这条路露了，换一条
+			ErrandNote(World, EWorldEventKind::ErrandExposed, E, static_cast<float>(E.Exposures));
 			if (E.Exposures >= FMath::Max(1, ErrandParams().ExposureLimit)) { ErrandFinish(World, E, EErrandStatus::Failed); continue; }
 		}
 
@@ -591,7 +517,7 @@ void TickTurn(FXWWorld& World)
 void Serialize(FArchive& Ar, FXWErrands& Errands)
 {
 	Ar << Errands.List << Errands.NextId << Errands.Nudged;
-	XWArchive::SerializeSorted(Ar, Errands.Walks);   // 走路的记账（2.0 落地 B8c，原 FXWWorld::PersonJobs）
+	XWArchive::SerializeSorted(Ar, Errands.Walks);   // 走路的记账（原 FXWWorld::PersonJobs）
 }
 
 bool CanNudge(const FXWWorld& World, int32 Id)
@@ -632,7 +558,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetPersonJobKindName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetPersonJobKindName */
 const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 {
 	switch (Value)
@@ -651,7 +577,7 @@ const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 	}
 }
 
-// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+// ---- 人物面板的只读口（只读，不改规则） ----
 
 namespace XWErrands
 {

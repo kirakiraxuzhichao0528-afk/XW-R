@@ -23,7 +23,7 @@ namespace
 	/** 楼 Id → 解析好的条目（读表检查时重建；没经过统一读表时第一次用自己建） */
 	TMap<FName, TArray<FModifierEntry>>& EntryCache() { static TMap<FName, TArray<FModifierEntry>> M; return M; }
 	int32& CachedCount() { static int32 N = INDEX_NONE; return N; }
-	/** 写了作用在国（Civ）的效果的楼：读一国时只看这几栋（开局数据检查 2026-11-12） */
+	/** 写了作用在国（Civ）的效果的楼：读一国时只看这几栋 */
 	TSet<FName>& CivEntryBuildings() { static TSet<FName> S; return S; }
 	/** 这几栋写的国级效果名（读一国时先看问的是不是它们，不是就不翻城，省得每次读国都扫一遍楼） */
 	TSet<FName>& CivEntryEffects() { static TSet<FName> S; return S; }
@@ -44,7 +44,7 @@ namespace
 				if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("Buildings.csv building \"%s\" Effects: %s"), *Def.Id.ToString(), *Error)); }
 				Entries.Reset();
 			}
-			for (const FModifierEntry& E : Entries)   // 建筑给所在城，或从这座城出发的人（3d-7），或这座城所属的国（这国任一座城有就算）：效果的作用对象要是城、人或国
+			for (const FModifierEntry& E : Entries)   // 建筑给所在城，或从这座城出发的人，或这座城所属的国（这国任一座城有就算）：效果的作用对象要是城、人或国
 			{
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 				if (Effect && Effect->Scope == EModifierScope::Civ) { CivEntryBuildings().Add(Def.Id); CivEntryEffects().Add(E.Effect); continue; }
@@ -69,7 +69,7 @@ namespace
 		FBuildingModifierCheck() { XWData::RegisterCheck(TEXT("Buildings effects"), [](TArray<FString>& OutErrors) { Rebuild(&OutErrors); }); }
 	} GBuildingModifierCheck;
 
-	/** 读人时算哪座城（3d-7）：在城里 = 所在的城；在地图上 = 出发城（`FromCity`）；那座城要还是本国的 */
+	/** 读人时算哪座城：在城里 = 所在的城；在地图上 = 出发城（`FromCity`）；那座城要还是本国的 */
 	FCityHandle CityForPerson(const FXWWorld& World, FPersonHandle Handle)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);
@@ -82,8 +82,8 @@ namespace
 	/** 提供方：读一座城时，这座城每栋楼的条目；读一个人时，他那座城的楼给人的条目（按区域、楼的顺序，确定性） */
 	void ProvideBuildings(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Buildings");   // 性能取样（L9c 加成提速）
-		if (Target.Scope == EModifierScope::Civ)   // 读一国：只看写了国级效果的那几栋，这国哪座城有就给（取 Max 的不叠加；开局数据检查 2026-11-12）
+		XW_DIAG_SCOPE("Mod: Buildings");   // 性能取样
+		if (Target.Scope == EModifierScope::Civ)   // 读一国：只看写了国级效果的那几栋，这国哪座城有就给（取 Max 的不叠加）
 		{
 			Entries();   // 确保缓存与名单建过
 			if (CivEntryBuildings().Num() == 0 || !Target.Civ.IsSet()) { return; }
@@ -126,7 +126,7 @@ namespace
 		const FCityHandle City = bPerson ? CityForPerson(World, Target.Person) : (Target.Scope == EModifierScope::City ? Target.City : FCityHandle());
 		if (!City.IsSet()) { return; }
 		const EModifierScope Want = bPerson ? EModifierScope::Person : EModifierScope::City;
-		// 每格只算现在这一级（升级整行换，不和低级相加）；王座给首都（2.0 落地 B5：王座不占格）
+		// 每格只算现在这一级（升级整行换，不和低级相加）；王座给首都（王座不占格）
 		TArray<FName, TInlineAllocator<24>> Ids;
 		const FCity* CityData = World.GetCities().Find(City);
 		if (CityData && CityData->bIsCapital) { Ids.Add(XWBuildingTiles::GetPalaceId()); }
@@ -179,9 +179,9 @@ float GetOwnValue(FName BuildingId, FName Effect)
 FYields GetOwnYields(FName BuildingId)
 {
 	FYields Out;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)
 	{
-		Out.Values[Y] = GetOwnValue(BuildingId, FName(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y))));
+		Out.Values[Y] = GetOwnValue(BuildingId, FName(*(FString(TEXT("Yield.")) + GetYieldId(static_cast<EYieldType>(Y)))));
 	}
 	return Out;
 }

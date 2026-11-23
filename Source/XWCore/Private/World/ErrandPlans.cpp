@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 办敕令的规划网：读表（第一版落地 L8b-3；规则见 ErrandPlans.h）
+// 办敕令的规划网：读表（规则见 ErrandPlans.h）
 
 #include "World/ErrandPlans.h"
 
@@ -53,10 +53,10 @@ namespace
 							}
 						}
 						double V = 0.0;
-						if (M->TryGetNumberField(TEXT("ProgressPct"), V)) { D.ProgressPct = (float)V; }
-						if (M->TryGetNumberField(TEXT("Secrecy"), V)) { D.Secrecy = (float)V; }
-						if (M->TryGetNumberField(TEXT("Gold"), V)) { D.Gold = (float)V; }
-						if (M->TryGetNumberField(TEXT("Bold"), V)) { D.Bold = FMath::Clamp((float)V, -1.0f, 1.0f); }
+						if (M->TryGetNumberField(TEXT("ProgressPct"), V)) { D.ProgressPct = static_cast<float>(V); }
+						if (M->TryGetNumberField(TEXT("Secrecy"), V)) { D.Secrecy = static_cast<float>(V); }
+						if (M->TryGetNumberField(TEXT("Gold"), V)) { D.Gold = static_cast<float>(V); }
+						if (M->TryGetNumberField(TEXT("Bold"), V)) { D.Bold = FMath::Clamp(static_cast<float>(V), -1.0f, 1.0f); }
 						if (M->TryGetStringField(TEXT("Next"), Next)) { D.Next = FName(Next); }
 						D.DisplayName = XWData::Text(TEXT("ErrandPlans"), Plan.Errand.ToString() + TEXT(".") + D.Id.ToString(), TEXT("Name"), &OutErrors);
 					}
@@ -80,7 +80,7 @@ namespace
 
 	FXWDataTableRegistrar GErrandPlansTable(TEXT("ErrandPlans"), [](TArray<FString>& OutErrors) { LoadPlans(OutErrors); });
 
-	const TArray<FErrandPlanDef>& GetPlans()   // 名字避开别的 cpp 匿名命名空间里的 Get（合并编译撞名，2026-10-30）
+	const TArray<FErrandPlanDef>& GetPlans()   // 名字避开别的 cpp 匿名命名空间里的 Get（合并编译撞名）
 	{
 		if (!PlansLoaded()) { TArray<FString> Errors; LoadPlans(Errors); XWData::LogErrors(TEXT("ErrandPlans"), Errors); }
 		return PlanStorage();

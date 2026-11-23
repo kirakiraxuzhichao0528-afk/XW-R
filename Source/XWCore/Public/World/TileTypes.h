@@ -18,7 +18,7 @@
  *   所以「什么是沙漠」是 enum，「沙漠产出多少食物」是数据。
  *   对应设计文档架构原则 5「框架优先，内容后填」。
  *
- * 【地块的三层结构】（设计文档 L0-2）
+ * 【地块的三层结构】
  *   基础地形 × 起伏 × 地貌，三层叠加共同决定一格的产出与通行。
  * ============================================================================
  */
@@ -41,7 +41,7 @@ namespace XWSerial
 
 
 // ---------------------------------------------------------------------------
-// 基础地形 —— 按纬度分布（设计文档 L0-2：纬度气候带保留）
+// 基础地形 —— 按纬度分布（纬度气候带）
 // ---------------------------------------------------------------------------
 enum class ETerrainType : uint8
 {
@@ -95,10 +95,10 @@ enum class EFeatureType : uint8
 	Reef,            // 礁石
 
 	// ------------------------------------------------------------------
-	// ⬇ 2026-09-24（ER-1-6）追加，对照 civilopedia「环境效应」页
+	// ⬇ 对照 civilopedia「环境效应」页
 	// ------------------------------------------------------------------
 
-	/** 火山：长在山脉格上。休眠火山与山脉相同；⚠️ 本作没有灾害系统，不喷发 */
+	/** 火山：长在山脉格上。活跃与喷发见灾害（`XWDisasters`） */
 	Volcano,
 
 	/** 火山土：火山旁的土地。civilopedia 原值无固定产出（额外产出来自喷发） */
@@ -108,7 +108,7 @@ enum class EFeatureType : uint8
 	GeothermalFissure,
 
 	// ------------------------------------------------------------------
-	// ⬇ 世界观地貌的扩展点（设计文档 L0-2）
+	// ⬇ 世界观地貌的扩展点
 	//   污染地带 / 神性溢出区 / 旧日遗骸 等，等具体内容设计完后追加到这里。
 	//   ⚠️ 新增只能往下加，不能插在中间 —— 存档里存的是数值。
 	// ------------------------------------------------------------------
@@ -139,24 +139,22 @@ enum class ETileChangeFlags : uint32
 	River        = 1 << 4,
 	Improvement  = 1 << 5,
 	Landmark     = 1 << 6,
-	// 1 << 7 曾是 Appeal（魅力），第一版落地 L2a-5a 删了
+	// 1 << 7 空着不复用
 	/**
-	 * ⚠️ 1 << 8 曾是 Ownership，2026-09-10 废除。
-	 *    地块归属的真相在 FCity::OwnedTiles / FCityRegistry::GetTileOwner，
-	 *    FTile 上不再存归属，这个通知位已经没有来源。
-	 *    ⭐ 保留不复用 —— Road 占 1 << 9，下一个新标志从 1 << 10 起。
+	 * 1 << 8 空着不复用：地块归属的真相在 FCity::OwnedTiles / FCityRegistry::GetTileOwner，
+	 *    FTile 上不存归属，没有归属的通知位。
+	 *    Road 占 1 << 9，下一个新标志从 1 << 10 起。
 	 */
 
-	/** ⭐ 道路（M5.3）—— 商人往返踩出来的，会降低通行消耗 */
+	/** 道路 —— 商人往返踩出来的，会降低通行消耗 */
 	Road         = 1 << 9,
 
 	/**
 	 * 影响相邻加成计算的全部变更（区域相邻加成缓存订阅这一组）。
 	 *
-	 * ⚠️⚠️ `Improvement` 是 2026-09-11 补进来的：⭐ 工业区吃「每 2 座矿山/采石场 +1 生产力」，
-	 *    ⚠️ 而这一组原先**不含改良** —— 于是新建一座矿山不会把相邻缓存标脏，
-	 *    ⭐⭐ 加成要等到别的原因碰巧刷新缓存时才补上，中间那段时间它就是不生效。
-	 *    ⚠️ 这个漏洞此前**看不出来**：矿山相邻源当时根本没实现，计数恒为 0。
+	 * ⚠️ 必须含 `Improvement`：工业区吃「每 2 座矿山/采石场 +1 生产力」，
+	 *    不含改良的话新建一座矿山不会把相邻缓存标脏，
+	 *    加成要等到别的原因碰巧刷新缓存时才补上，中间那段时间它就是不生效。
 	 */
 	AffectsAdjacency = Terrain | Elevation | Feature | Resource | Improvement
 		| Landmark | River,
@@ -172,19 +170,19 @@ ENUM_CLASS_FLAGS(ETileChangeFlags);
 // ---------------------------------------------------------------------------
 // FTile —— 一个地块
 // ---------------------------------------------------------------------------
-/** 地形 / 起伏 / 地貌的中文名（数据表里填这个，2026-09-26 ER-6-10D）。三种名字互不重名 */
+/** 地形 / 起伏 / 地貌的中文名（数据表里填这个）。三种名字互不重名 */
 XWCORE_API const TCHAR* GetTerrainName(ETerrainType Terrain);
-XWCORE_API const TCHAR* GetTerrainId(ETerrainType Terrain);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetTerrainId(ETerrainType Terrain);   // 英文 Id
 XWCORE_API const TCHAR* GetElevationName(EElevationType Elevation);
-XWCORE_API const TCHAR* GetElevationId(EElevationType Elevation);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetElevationId(EElevationType Elevation);   // 英文 Id
 XWCORE_API const TCHAR* GetFeatureName(EFeatureType Feature);
-XWCORE_API const TCHAR* GetFeatureId(EFeatureType Feature);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetFeatureId(EFeatureType Feature);   // 英文 Id
 
 /**
  * 【布局：AoS，不是 SoA】
  *   中图 4500 格 × 12 字节 ≈ 54KB，整张地图能塞进 L2 缓存，
  *   AoS 的代码简单得多而性能完全够。
- *   ⚠️ 早期方案曾定 SoA，已推翻。等 M6 做 AI 时若真测出瓶颈再拆热字段。
+ *   不拆成 SoA；真测出瓶颈再拆热字段。
  *
  * 【河流是边属性】
  *   RiverEdges 的低 6 位对应 EHexDirection 的 6 个方向。
@@ -203,24 +201,24 @@ struct FTile
 
 	// --- 派生属性（2 字节） -------------------------------------------
 	/**
-	 * ⭐ 道路（M5.3）。
+	 * 道路。
 	 *
-	 * ⚠️ 借用原来的 padding 字节，**不加宽 FTile** ——
+	 * 借用原来的 padding 字节，**不加宽 FTile** ——
 	 *    地块结构体会被复制上万份，多一个字节就是几十 KB。
 	 *
-	 * ⭐ 道路是**贸易的副产品**（L3-1）：商人往返踩出来的，
+	 * 道路是**贸易的副产品**：商人往返踩出来的，
 	 *    不是单独去修的。
 	 */
 	uint8          bHasRoad   : 1 = 0;
 
 	/**
-	 * 改良「已破坏」（ER-6-11d d4-c，怪物劫掠）：改良还在，但按没有改良算（产出、住房、奇珍、相邻、魅力、入库、灵感）；
+	 * 改良「已破坏」（怪物劫掠）：改良还在，但按没有改良算（产出、住房、奇珍、相邻、魅力、入库、灵感）；
 	 * 修一次恢复。和道路挤一个字节（`FTile` 不加宽）；存档按位打包，旧存档这一位是 0。
 	 */
 	uint8          bImprovementPillaged : 1 = 0;
 
 	/**
-	 * 隐藏带子（2.0 落地 B8c / B2-7）：地图南边多生成的几行，神迹战（以后神战星空层）在这里打。
+	 * 隐藏带子：地图南边多生成的几行，神迹战（以后神战星空层）在这里打。
 	 * `bArena` = 这一格在带子里（不画、不进大地图的视野与挑格）；`bVoid` = 深渊（谁都走不进，飞的也不行）。也挤在这一个字节里，不加宽
 	 */
 	uint8          bArena : 1 = 0;
@@ -231,13 +229,13 @@ struct FTile
 	FImprovementId Improvement;
 	FLandmarkId    Landmark;
 
-	// ⚠️⚠️ 这里**不存归属**。
+	// 这里**不存归属**。
 	//   地块属于哪座城的唯一真相是 FCity::OwnedTiles（正向）
 	//   与 FCityRegistry::GetTileOwner（反向，TMap，O(1)）；
 	//   文明级归属再由城市取 FCity::Civilization。
 	//
-	//   2026-09-10 删掉了原来那对 OwnerCivilization / OwnerCity ——
-	//   它们从未被任何系统写入过，留着只会诱导出第二份说法不一的真相。
+	//   别在这里加 OwnerCivilization / OwnerCity 一类字段 ——
+	//   会诱导出第二份说法不一的真相。
 
 	bool IsWater() const { return IsWaterTerrain(Terrain); }
 
@@ -261,8 +259,8 @@ struct FTile
 		XWSerial::EnumAsByte(Ar, Tile.Elevation);
 		XWSerial::EnumAsByte(Ar, Tile.Feature);
 		Ar << Tile.RiverEdges;
-		// 道路与「改良已破坏」按位打包成一个字节（d4-c；旧存档只有道路那一位）
-		uint8 Flags = (uint8)((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0) | (Tile.bArena ? 4 : 0) | (Tile.bVoid ? 8 : 0));
+		// 道路与「改良已破坏」按位打包成一个字节（旧存档只有道路那一位）
+		uint8 Flags = static_cast<uint8>((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0) | (Tile.bArena ? 4 : 0) | (Tile.bVoid ? 8 : 0));
 		Ar << Flags;
 		if (Ar.IsLoading())
 		{
@@ -282,7 +280,7 @@ static_assert(sizeof(FTile) <= 12, "FTile grew. It is the hottest data structure
 
 
 // ---------------------------------------------------------------------------
-// 高度层与坡（2026-09-26，ER-6-8 6-a）
+// 高度层与坡
 // ---------------------------------------------------------------------------
 /**
  * 一格的高度层与坡 —— 地图生成时定死，之后不变。
@@ -290,7 +288,7 @@ static_assert(sizeof(FTile) <= 12, "FTile grew. It is the hottest data structure
  * 【为什么不放进 FTile】FTile 会被各文明的认知地图整格复制，而高度层只有寻路（走真实地图）
  *   与渲染要读；放进去白白把全图最热的结构撑大。存在 `FWorldMap` 的平行数组里。
  *
- * 【规则】用户 2026-09-26 定：有高低差的地方不能直接走，得走坡。
+ * 【规则】有高低差的地方不能直接走，得走坡。
  *   同层照常走；差一层只能走坡（坡格的低边朝向那一格）；差两层以上是断崖。
  *   水面算 -1 层。
  */
@@ -307,7 +305,7 @@ struct FTileTerrace
 	/** 孤台：四周全是断崖、补坡也接不上的小块平台，按山处理（不可达，出生与建城选址排除） */
 	uint8 bStranded = 0;
 
-	/** 离最近陆地几格（陆地 0；水格按六边形格距，封顶 255）—— 近海涉水用（2026-09-26，6-d） */
+	/** 离最近陆地几格（陆地 0；水格按六边形格距，封顶 255）—— 近海涉水用 */
 	uint8 LandDistance = 0;
 
 	bool HasSlope() const { return SlopeDir != NoSlope; }

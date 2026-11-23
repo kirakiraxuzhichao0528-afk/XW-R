@@ -39,12 +39,12 @@ const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 	case EMonsterHabitat::Hills:    return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Hills"));
 	case EMonsterHabitat::Anywhere: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Anywhere"));
 	case EMonsterHabitat::Star:     return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Star"));
-	case EMonsterHabitat::Guardian: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Guardian"));   // 只在探索点旁当守卫，巢穴刷不出（第一版落地 L5d，原古冢）
+	case EMonsterHabitat::Guardian: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Guardian"));   // 只在探索点旁当守卫，巢穴刷不出
 	default:                        return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Default"));
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetMonsterHabitatName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetMonsterHabitatName */
 const TCHAR* GetMonsterHabitatId(EMonsterHabitat Value)
 {
 	switch (Value)
@@ -100,7 +100,7 @@ namespace
 
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
-			if (D.Tier < 1 || D.Tier > 5) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~5")); continue; }   // 5 档：神迹的堕天使（2.0 落地 B2-6）
+			if (D.Tier < 1 || D.Tier > 5) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~5")); continue; }   // 5 档：神迹的堕天使
 			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" at least 1")); continue; }
 			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" must be > 0")); continue; }
 			Ids.Add(D.Id);
@@ -113,7 +113,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("Monsters"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
-	FXWTextRefreshRegistrar GText([]() { for (FMonsterDef& D : Storage()) { D.Name = XWData::Text(TEXT("Monsters"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GText([]() { for (FMonsterDef& D : Storage()) { D.Name = XWData::Text(TEXT("Monsters"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 
 	// --- 掉落表 ---
 
@@ -160,7 +160,7 @@ namespace
 
 	FXWDataTableRegistrar GDropTable(TEXT("MonsterDrops"), [](TArray<FString>& OutErrors) { LoadDrops(OutErrors); });
 
-	// --- 巢穴刷哪一档（第一版落地 L5d，用户定：按这局过了多少年，越久越强；原按时代表 MonsterTierWeights） ---
+	// --- 巢穴刷哪一档（按这局过了多少年，越久越强） ---
 
 	struct FNestTierRow { int32 FromYear = 0; TArray<float> Weights; };
 	TArray<FNestTierRow>& NestTierStorage() { static TArray<FNestTierRow> T; return T; }
@@ -226,7 +226,7 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s %s skill \"%s\" is not in NeutralSkills.csv or not converted yet"), File, *D.Name, *D.Skill.ToString()));
 					}
-					if (D.LuxurySet.IsNone()) { continue; }   // 空 = 不掉奇珍（星空那一层的神、降临的旧日、莎布、蛇人等；开局数据检查 2026-11-12）
+					if (D.LuxurySet.IsNone()) { continue; }   // 空 = 不掉奇珍（星空那一层的神、降临的旧日、莎布、蛇人等）
 					if (!XWImprovements::Find(D.LuxurySet))
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s %s luxury set \"%s\" is not in Improvements.csv"), File, *D.Name, *D.LuxurySet.ToString()));
@@ -279,7 +279,7 @@ FPersonHandle Spawn(FXWWorld& World, FName Species, int32 Tile)
 	Monster.Rank = ESequenceRank::Mortal;
 	Monster.ReasonCapacity = 0.0f;   // 没有理性：不从犹格划走，不进守恒账
 	Monster.BoundReason = Def->Blood;
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 	{
 		Monster.Attributes.Values[A] = Def->Attributes[A];
 		Monster.Attributes.Growth[A] = 1.0f;
@@ -346,7 +346,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	FCivilization* Civ = By ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
 	const FMonsterDropDef* Drop = Def ? FindDrop(Def->Tier) : nullptr;
 
-	// 巢母死了 = 清巢（d4-d）：巢穴消失，已放出的怪变成自由的；击杀者文明拿双倍掉落 + 金币
+	// 巢母死了 = 清巢：巢穴消失，已放出的怪变成自由的；击杀者文明拿双倍掉落 + 金币
 	int32 DropMultiplier = 1;
 	for (int32 N = World.MonsterNests.Num() - 1; N >= 0; --N)
 	{
@@ -356,7 +356,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		if (Civ)
 		{
 			DropMultiplier = FMath::Max(1, World.MonsterParams.ClearDropMultiplier);
-			const FCityHandle Home = World.GetCities().GetCityOf(Killer).IsSet() ? World.GetCities().GetCityOf(Killer) : By->FromCity;   // 进清剿的人出发的那座城（L4-1）
+			const FCityHandle Home = World.GetCities().GetCityOf(Killer).IsSet() ? World.GetCities().GetCityOf(Killer) : By->FromCity;   // 进清剿的人出发的那座城
 			const FCity* HomeCity = World.GetCities().Find(Home);
 			XWHoldings::Earn(World, HomeCity && HomeCity->Civilization == By->Civilization ? FHolder::OfCity(Home) : FHolder::Treasury(By->Civilization), EYieldType::Gold, World.MonsterParams.ClearGold, TEXT("NestCleared"));
 			Note += FString::Printf(TEXT(" | %s got %.0f gold"), *Civ->Name, World.MonsterParams.ClearGold);
@@ -386,8 +386,8 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		FString Items;
 		for (const TPair<FName, int32>& G : Got)
 		{
-			if (Civ) { Civ->ResourceStockpile.FindOrAdd(G.Key) += (float)G.Value; }
-			else { XWResources::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者（D-2a）：留在那一格，谁先站上去归谁
+			if (Civ) { Civ->ResourceStockpile.FindOrAdd(G.Key) += static_cast<float>(G.Value); }
+			else { XWResources::AddGroundLoot(World, Monster->TileIndex, G.Key, G.Value); }   // 没有文明的击杀者：留在那一格，谁先站上去归谁
 			const FResourceDefinition* R = XWResources::Find(G.Key);
 			Items += FString::Printf(TEXT("%s%s %d"), Items.IsEmpty() ? TEXT("") : TEXT(", "), R ? *R->DisplayName : *G.Key.ToString(), G.Value);
 		}
@@ -485,7 +485,7 @@ namespace
 
 namespace
 {
-	/** 斥候（d4-d）：不打人。看见城就回巢；回到巢穴旁边就报信（巢穴转入袭击，自己变成袭击者）；否则在巢穴附近随机游荡 */
+	/** 斥候：不打人。看见城就回巢；回到巢穴旁边就报信（巢穴转入袭击，自己变成袭击者）；否则在巢穴附近随机游荡 */
 	bool ScoutAct(FXWWorld& World, FPersonHandle Self, int32 NestIndex)
 	{
 		const FMonsterParams& Params = World.MonsterParams;
@@ -515,7 +515,7 @@ namespace
 			{
 				const FCity* City = World.GetCities().Find(H);
 				if (!City) { continue; }
-				if (World.GetCurrentTurn() < World.YogStartParams.GraceTurns && (World.IsPlayerControlled(City->Civilization) || World.CivBirthParams.bHumanEmergence)) { continue; }   // 宽限：护犹格；真开局护所有文明（2.0 落地 B1-13）   // 开局宽限（L8a，用户定乙）：前几回合不盯犹格的城
+				if (World.GetCurrentTurn() < World.YogStartParams.GraceTurns && (World.IsPlayerControlled(City->Civilization) || World.CivBirthParams.bHumanEmergence)) { continue; }   // 开局宽限：前几回合不盯犹格的城；真开局护所有文明
 				const int32 D = Grid.GetDistance(Here(), City->CenterTile);
 				if (D <= Params.ScoutSight && D < BestDist) { BestDist = D; Nest.SeenCity = H; }
 			}
@@ -550,10 +550,10 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 	const FPerson* Me = World.GetEntities().FindPerson(Self);
 	if (!Me || !Me->IsMonster() || !Me->IsOnMap() || !Me->IsStanding()) { return false; }
 
-	// 登记了不走动的（探索点的守卫，第一版落地 L5d，原古冢守墓者）：只打射程内（同巢母）
+	// 登记了不走动的（探索点的守卫）：只打射程内（同巢母）
 	for (FStationaryCheck Check : StationaryChecks()) { if (Check(World, Self)) { return TryAttack(World, Self); } }
 
-	// 巢穴里的角色（d4-d）：巢母不动、只打射程内；斥候不打人
+	// 巢穴里的角色：巢母不动、只打射程内；斥候不打人
 	const int32 NestIndex = FindNestOf(World, Self);
 	if (NestIndex != INDEX_NONE)
 	{
@@ -597,7 +597,7 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 		return true;
 	}
 
-	// ④ 袭击者（d4-d）：朝目标城走
+	// ④ 袭击者：朝目标城走
 	const int32 RaidNest = FindNestOf(World, Self);
 	if (RaidNest != INDEX_NONE && World.MonsterNests[RaidNest].bRaiding)
 	{
@@ -610,7 +610,7 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 }
 
 // ---------------------------------------------------------------------------
-// 巢穴（d4-d）
+// 巢穴
 // ---------------------------------------------------------------------------
 
 EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile)
@@ -640,7 +640,7 @@ FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 M
 	int32 Tier = 1;
 	if (!bScout)
 	{
-		// 掷档的权重按这局过了多少年（`NestTiers.csv`，第一版落地 L5d；原按时代表 MonsterTierWeights）
+		// 掷档的权重按这局过了多少年（`NestTiers.csv`）
 		static const TArray<float> Fallback = { 1.0f };
 		const TArray<float>* Found = NestWeightsAt(World.GetCurrentTurn() / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear));
 		const TArray<float>& W = Found ? *Found : Fallback;
@@ -725,7 +725,7 @@ int32 SpawnNests(FXWWorld& World, int32 Count)
 		for (int32 T = 0; T < World.GetMap().GetTileCount(); ++T)
 		{
 			const FTile& Tile = World.GetMap().GetTile(T);
-			if (Tile.IsWater() || Tile.bArena || Tile.Landmark.IsValid() || XWCityDefense::IsCityCenter(World, T) || World.GetDistricts().HasDistrictAt(T)) { continue; }   // 隐藏带子不刷巢（B8c / B2-7）
+			if (Tile.IsWater() || Tile.bArena || Tile.Landmark.IsValid() || XWCityDefense::IsCityCenter(World, T) || World.GetDistricts().HasDistrictAt(T)) { continue; }   // 隐藏带子不刷巢
 			if (!XWMovement::IsStandable(World.GetMap(), T, World.MovementParams) || World.GetOccupancy().GetPeopleAt(T).Num() > 0) { continue; }
 			bool bOk = true;
 			for (FCivilizationHandle Civ : Civs)
@@ -804,7 +804,7 @@ void TickNests(FXWWorld& World)
 
 int32 ResolveDeaths(FXWWorld& World)
 {
-	// 玩家介入 D-2a（原 B-12）起怪物也倒下：神性打空不再当场死，满回合死、被处决、被献祭时才走 `Slay`。
+	// （原 B-12）起怪物也倒下：神性打空不再当场死，满回合死、被处决、被献祭时才走 `Slay`。
 	// 这里只清掉旧的待死名单（读老存档时可能还有）
 	World.PendingMonsterDeaths.Reset();
 	return 0;
@@ -812,7 +812,7 @@ int32 ResolveDeaths(FXWWorld& World)
 
 } // namespace XWMonsters
 
-// 登记给装备（2026-10-26 拆环）：怪物的天生武器射程
+// 登记给装备：怪物的天生武器射程
 namespace
 {
 	int32 NaturalRangeOf(const FXWWorld& World, FPersonHandle Person)
@@ -824,7 +824,7 @@ namespace
 	FMonsterRangeRegistrar GMonsterRange;
 }
 
-// 登记给战斗（解耦 J7）：轮到怪物、怪物被杀、休整、结算打空的怪物，战斗不回头调怪物
+// 登记给战斗：轮到怪物、怪物被杀、休整、结算打空的怪物，战斗不回头调怪物
 namespace
 {
 	XWCombat::FCombatMonsterHooks MakeCombatMonsterHooks()

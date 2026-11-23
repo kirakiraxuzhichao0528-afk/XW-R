@@ -48,12 +48,12 @@ public:
 	/** 是否已初始化 */
 	bool IsValid() const { return Grid.IsValid() && Tiles.Num() == Grid.GetTileCount(); }
 
-	// --- 隐藏带子（2.0 落地 B8c / B2-7）：地图最南边几行 ---------------------
+	// --- 隐藏带子：地图最南边几行 ---------------------
 	/** 带子占几行（读档时从底下往上数；没有 = 0） */
 	int32 GetArenaRows() const { return ArenaRows; }
 	/** 大地图几行（不含带子） */
 	int32 GetMainHeight() const { return Grid.GetHeight() - ArenaRows; }
-	/** 只含大地图的网格（渲染、画格子的图层用，和加带子以前一模一样） */
+	/** 只含大地图的网格（渲染、画格子的图层用，不含带子） */
 	FHexGrid GetMainGrid() const { return FHexGrid(Grid.GetWidth(), GetMainHeight()); }
 	/** 这一格在带子里 */
 	bool IsArenaTile(int32 TileIndex) const { return Grid.IsValidIndex(TileIndex) && Tiles[TileIndex].bArena; }
@@ -86,14 +86,14 @@ public:
 	void SetResource(int32 TileIndex, FResourceId NewResource);
 	void SetImprovement(int32 TileIndex, FImprovementId NewImprovement);
 
-	/** 改良「已破坏」（d4-c）。没有改良时设不上；换改良（`SetImprovement`）会清掉 */
+	/** 改良「已破坏」。没有改良时设不上；换改良（`SetImprovement`）会清掉 */
 	void SetImprovementPillaged(int32 TileIndex, bool bPillaged);
 
-	/** ⭐ 铺路 / 拆路（M5.3）。道路是商人往返踩出来的副产品 */
+	/** 铺路 / 拆路。道路是商人往返踩出来的副产品 */
 	void SetRoad(int32 TileIndex, bool bHasRoad);
 	void SetLandmark(int32 TileIndex, FLandmarkId NewLandmark);
 
-	/** 高度层与坡（2026-09-26）。地图生成时写一次，之后不变，所以不广播变更 */
+	/** 高度层与坡。地图生成时写一次，之后不变，所以不广播变更 */
 	const FTileTerrace& GetTerrace(int32 TileIndex) const
 	{
 		check(Grid.IsValidIndex(TileIndex));
@@ -101,12 +101,12 @@ public:
 	}
 	void SetTerrace(int32 TileIndex, const FTileTerrace& NewTerrace);
 
-	/** 离板块边界多近（0 远 ~ 255 正在边界上；地图生成写，地震读，2.0 落地 B8b-1）。与 Tiles 平行，不加宽 `FTile` */
+	/** 离板块边界多近（0 远 ~ 255 正在边界上；地图生成写，地震读）。与 Tiles 平行，不加宽 `FTile` */
 	uint8 GetPlateProximity(int32 TileIndex) const { return PlateProximity.IsValidIndex(TileIndex) ? PlateProximity[TileIndex] : 0; }
 	void SetPlateProximity(int32 TileIndex, uint8 Value) { if (PlateProximity.IsValidIndex(TileIndex)) { PlateProximity[TileIndex] = Value; } }
 
 	/**
-	 * 构筑神迹占的格（2026-09-26，ER-6-9）。稀疏表：只存有神迹的格。
+	 * 构筑神迹占的格。稀疏表：只存有神迹的格。
 	 *
 	 * 放在地图上而不是世界上：区域放置、改良、建城、工作格这几处检查都只拿得到地图。
 	 * 神迹归谁 = 这一格归哪座城（城易主，神迹跟着走）。
@@ -125,7 +125,7 @@ public:
 	/**
 	 * 在某条边上设置 / 清除河流。
 	 *
-	 * ⚠️ 一条边被两个格子共享，本函数会**同时写两侧**，
+	 * 一条边被两个格子共享，本函数会**同时写两侧**，
 	 *    这样读取时不必去问邻居，`FTile::HasRiverOnEdge()` 永远是局部的、正确的。
 	 *
 	 * 若该方向越出上下边界（无邻居），则只写本侧。
@@ -141,10 +141,10 @@ public:
 	/**
 	 * 整格覆写。用于认知快照从真实地图同步。
 	 *
-	 * ⚠️ 走的是各字段的 Setter 路径，所以「值没变就不广播」的性质仍然成立 ——
+	 * 走的是各字段的 Setter 路径，所以「值没变就不广播」的性质仍然成立 ——
 	 *    同步时绝大多数格子其实没有变化，逐格暴力广播会把下游缓存全部推倒重算。
 	 *
-	 * ⚠️ 河流直接按位掩码覆写，**不走 SetRiverOnEdge** ——
+	 * 河流直接按位掩码覆写，**不走 SetRiverOnEdge** ——
 	 *    那个接口会连带修改邻居，而这里是"照抄真相"，邻居自会各自同步。
 	 */
 	void CopyTileFrom(int32 TileIndex, const FTile& Source);
@@ -175,7 +175,7 @@ private:
 	/** 与 Tiles 平行：高度层与坡。见 `FTileTerrace` */
 	TArray<FTileTerrace> Terraces;
 
-	/** 与 Tiles 平行：离板块边界多近（B8b-1） */
+	/** 与 Tiles 平行：离板块边界多近 */
 	TArray<uint8> PlateProximity;
 
 	/** 构筑神迹：格 → 神迹 Id（稀疏） */

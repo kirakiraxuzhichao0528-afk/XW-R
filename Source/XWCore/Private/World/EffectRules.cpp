@@ -8,7 +8,7 @@ namespace XWEffectRules
 
 namespace
 {
-	/** ⭐ 造一个「什么都不限」的选择器 */
+	/** 造一个「什么都不限」的选择器 */
 	FEffectSelector Any()
 	{
 		FEffectSelector S;
@@ -36,8 +36,8 @@ namespace
 		}
 
 		// ⏳ 选择器的 `SourceSkillType` / `Direction` / `Filter` 三项不参与比较 ——
-		//    ⚠️ `FEffectInstance` 上没有前两个字段，`Filter` 有了但这里没接。
-		//    ⭐ 写在这儿而不是悄悄跳过：**选择器有三项是哑的**。
+		//    `FEffectInstance` 上没有前两个字段，`Filter` 有了但这里没接。
+		//    写在这儿而不是悄悄跳过：**选择器有三项是哑的**。
 
 		return true;
 	}

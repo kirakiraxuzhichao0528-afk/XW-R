@@ -16,7 +16,7 @@ namespace XWBattle
 
 namespace
 {
-	/** 排序键：先攻组（先驱，d2-d 再接）→ 有效敏捷 → 序列 → 有效四维总和 → 随机（用户 2026-09-29 定） */
+	/** 排序键：先攻组（先驱）→ 有效敏捷 → 序列 → 有效四维总和 → 随机 */
 	struct FOrderKey
 	{
 		bool bFirst = false;
@@ -31,8 +31,8 @@ namespace
 		FOrderKey K;
 		K.bFirst = false;   // 先攻组在 BeginRound 里按身上的「先手」掷
 		K.Agility = P.GetEffectiveAttribute(EAttribute::Agility);
-		K.Rank = (int32)P.Rank;
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { K.Total += P.GetEffectiveAttribute((EAttribute)A); }
+		K.Rank = static_cast<int32>(P.Rank);
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { K.Total += P.GetEffectiveAttribute(static_cast<EAttribute>(A)); }
 		K.Roll = Roll;
 		return K;
 	}
@@ -71,9 +71,9 @@ namespace
 	}
 
 	TArray<XWBattle::FAutoAct>& AutoActs() { static TArray<XWBattle::FAutoAct> A; return A; }
-	TArray<XWBattle::FRoundListener>& RoundListeners() { static TArray<XWBattle::FRoundListener> V; return V; }   // 观战记录（C3 第 19 步）
+	TArray<XWBattle::FRoundListener>& RoundListeners() { static TArray<XWBattle::FRoundListener> V; return V; }   // 观战记录
 
-	/** 登记方替他行动了没有（心气崩溃，L7b） */
+	/** 登记方替他行动了没有（心气崩溃） */
 	bool TryAutoAct(FXWWorld& World, FPersonHandle H)
 	{
 		for (XWBattle::FAutoAct Act : AutoActs()) { if (Act(World, H)) { return true; } }
@@ -90,7 +90,7 @@ namespace
 			FBattleZone& Z = World.BattleZones[ZoneIndex];
 			if (const FCityHandle City = Z.CityAt(Z.Cursor); City.IsSet())
 			{
-				// 城（d3-b）：能出手就等命令（出手守军按当时的刷新）；不能出手就跳过；收尾时空过
+				// 城：能出手就等命令（出手守军按当时的刷新）；不能出手就跳过；收尾时空过
 				if (!XWCityDefense::CanShoot(World, City)) { ++Z.Cursor; bChanged = true; continue; }
 				Z.Order[Z.Cursor] = XWCityDefense::GetShooter(World, City);
 				if (bForcePass)
@@ -110,13 +110,13 @@ namespace
 				bChanged = true;
 				continue;
 			}
-			if (TryAutoAct(World, H))   // 心气崩溃的人轮到时由登记方替他行动（L7b）：不等命令，也不交给规则兜底
+			if (TryAutoAct(World, H))   // 心气崩溃的人轮到时由登记方替他行动：不等命令，也不交给规则兜底
 			{
 				MarkActed(World, H);
 				if (World.BattleZones.IsValidIndex(ZoneIndex)) { ++World.BattleZones[ZoneIndex].Cursor; }
 				return true;
 			}
-			if (P->IsMonster())   // 怪物轮到时自动行动（d4-c）
+			if (P->IsMonster())   // 怪物轮到时自动行动
 			{
 				XWCombat::MonsterAct(World, H);   // ⚠️ 可能新开区域（数组变长）——下面按下标重新取
 				MarkActed(World, H);
@@ -227,7 +227,7 @@ bool Pass(FXWWorld& World, FPersonHandle Person)
 	if (Z == INDEX_NONE || GetCurrentActor(World, Z) != Person) { return false; }
 	if (const FCityHandle City = World.BattleZones[Z].CityAt(World.BattleZones[Z].Cursor); City.IsSet())
 	{
-		return PassCity(World, City);   // 轮到的是城：按城空过（d3-b）
+		return PassCity(World, City);   // 轮到的是城：按城空过
 	}
 	MarkActed(World, Person);
 	AdvanceAll(World);
@@ -263,7 +263,7 @@ void BeginRound(FXWWorld& World)
 {
 	World.BattleZones.Reset();
 
-	// --- 交战中的人（注册表序），再加交战中、能出手的城（d3-b，位置按市中心）---
+	// --- 交战中的人（注册表序），再加交战中、能出手的城（位置按市中心）---
 	TArray<FPersonHandle> Engaged;
 	TArray<int32> Tiles;
 	TArray<FCityHandle> EngagedCity;
@@ -296,7 +296,7 @@ void BeginRound(FXWWorld& World)
 		for (int32 J = I + 1; J < N; ++J)
 		{
 			const int32 TJ = Tiles[J];
-			if (XWSpatial::GetDistance(World, TI, TJ, ESpatialDistance::Cliff) <= Radius)   // 和射程同一套断崖距离（第 4 步 4b）
+			if (XWSpatial::GetDistance(World, TI, TJ, ESpatialDistance::Cliff) <= Radius)   // 和射程同一套断崖距离
 			{
 				const int32 A = Find(I), B = Find(J);
 				if (A != B) { Parent[FMath::Max(A, B)] = FMath::Min(A, B); }
@@ -315,7 +315,7 @@ void BeginRound(FXWWorld& World)
 		if (!Z) { Z = &RootToZone.Add(Root, Members.Num()); Members.AddDefaulted(); }
 		const FPerson* P = World.GetEntities().FindPerson(Engaged[I]);
 		FOrderKey Key = MakeKey(*P, World.GetRandom(EXWRandom::Combat).FRand());
-		// 先手（先驱）：按数值的几率进先攻组（d2-d）
+		// 先手（先驱）：按数值的几率进先攻组
 		for (const FEffectInstance& E : World.Effects.GetAll())
 		{
 			if (E.Owner == Engaged[I] && E.Tags.Contains(FName(TEXT("Initiative"))))
@@ -337,7 +337,7 @@ void BeginRound(FXWWorld& World)
 	{
 		UE_LOG(LogXWCore, Log, TEXT("[XW.BattleZones] Turn %d: %d battle zones, %d people engaged"), World.GetCurrentTurn(), World.BattleZones.Num(), N);
 	}
-	for (FRoundListener Listener : RoundListeners()) { Listener(World); }   // 观战记录（C3 第 19 步）
+	for (FRoundListener Listener : RoundListeners()) { Listener(World); }   // 观战记录
 	AdvanceAll(World);
 
 	// --- 不在区域里、还没行动的怪物自由行动（注册表序）---

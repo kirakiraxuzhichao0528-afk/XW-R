@@ -25,15 +25,15 @@ uint32 GetPlacementVersion() { return PlacementVersion(); }
 void TouchPlacement() { ++PlacementVersion(); }
 
 // ---------------------------------------------------------------------------
-// ⭐ 造与毁
+// 造与毁
 // ---------------------------------------------------------------------------
 
 FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 {
 	const FItemDef* Def = FindDef(DefId);
 
-	// ⚠️ 内容表里没有这一行 —— ⭐ 那是内容缺失，不是"没有限制"。
-	//    ⚠️ 悄悄造一件出来会让它永远查不到能力位。
+	// 内容表里没有这一行 —— 那是内容缺失，不是"没有限制"。
+	//    悄悄造一件出来会让它永远查不到能力位。
 	if (!Def)
 	{
 		UE_LOG(LogXWCore, Warning,
@@ -53,7 +53,7 @@ FItemHandle Create(FXWWorld& World, FName DefId, const FItemLocation& Where)
 
 namespace
 {
-	/** 条件链通查（用户 11-16 第 59 问）：理性之叶按品级记「造出 / 没了」，记在哪国、在哪一段计时里发生的；只在长跑诊断里打，不进存档 */
+	/** 条件链通查：理性之叶按品级记「造出 / 没了」，记在哪国、在哪一段计时里发生的；只在长跑诊断里打，不进存档 */
 	void NoteLeaf(const FXWWorld& World, const FItemInstance& It, const TCHAR* Flow)
 	{
 		if (!XWDiag::IsOn()) { return; }
@@ -63,7 +63,7 @@ namespace
 		if (It.Where.Place == EItemPlace::City) { if (const FCity* C = World.GetCities().Find(It.Where.City)) { Civ = C->Civilization.Index; } }
 		else if (It.Where.Person.IsSet()) { if (const FPerson* P = World.GetEntities().FindPerson(It.Where.Person)) { Civ = P->Civilization.Index; } }
 		const TCHAR* Scope = XWDiag::CurrentScopeRef();
-		XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("%s.T%d.%s"), Flow, (int32)It.Tier, Scope ? Scope : TEXT("-"))), Civ);
+		XWDiag::Count(TEXT("Leaf"), FName(*FString::Printf(TEXT("%s.T%d.%s"), Flow, static_cast<int32>(It.Tier), Scope ? Scope : TEXT("-"))), Civ);
 	}
 }
 
@@ -82,10 +82,10 @@ bool Destroy(FXWWorld& World, FItemHandle Handle)
 	if (!Item) { return false; }
 	NoteLeaf(World, *Item, TEXT("Gone"));
 
-	// --- ⚠️⚠️ 凝固的理性**要还给犹格** ---
+	// --- 凝固的理性**要还给犹格** ---
 	//
-	//   ⭐ 这是**唯一正确**的销毁路径。⚠️ 直接从注册表抹掉 = 凭空毁理性，
-	//      ⭐ 而守恒审计会当场抓到（M7.6 之前那个 50 点的洞就是这么来的）。
+	//   这是**唯一正确**的销毁路径。直接从注册表抹掉 = 凭空毁理性，
+	//      而守恒审计会当场抓到。
 	if (Item->StoredReason > 0.0f)
 	{
 		World.GetReasonPool().Deposit(Item->StoredReason);
@@ -97,7 +97,7 @@ bool Destroy(FXWWorld& World, FItemHandle Handle)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 搬运
+// 搬运
 // ---------------------------------------------------------------------------
 
 bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& To)
@@ -108,7 +108,7 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 	const FItemDef* Def = FindDef(Item->DefId);
 	if (!Def) { return false; }
 
-	// ⭐ 原地不动永远成立 —— ⚠️ 别把它判成"放不下"
+	// 原地不动永远成立 —— 别把它判成"放不下"
 	if (Item->Where == To) { return true; }
 
 	switch (To.Place)
@@ -117,7 +117,7 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		return true;
 
 	case EItemPlace::Contained:
-		// ⭐⭐ 「容纳」不是谁都能做的 —— ⚠️ 只有 `bContainable` 的东西能到这儿
+		// 「容纳」不是谁都能做的 —— 只有 `bContainable` 的东西能到这儿
 		if (!Def->bContainable) { return false; }
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
@@ -128,8 +128,8 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		const FCity* Dest = World.GetCities().Find(To.City);
 		if (!Dest) { return false; }
 
-		// ⭐⭐ **特质只能存首都**（2026-09-22 用户定）——
-		//    ⚠️ 别的城能储物，⭐ 但特质不行。
+		// **特质只能存首都** ——
+		//    ⚠️ 别的城能储物，但特质不行。
 		if (Def->Category == GetTraitCategory() && !Dest->bIsCapital)
 		{
 			return false;
@@ -148,7 +148,7 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
 
-	case EItemPlace::Held:   // 个人持有（补完 C3b-0）：只有安抚物、装备；图纸抄本也能（L9c T1：拍卖、集市用自己的钱买）
+	case EItemPlace::Held:   // 个人持有：只有安抚物、装备；图纸抄本也能（拍卖、集市用自己的钱买）
 		if (Def->Category != GetEquipmentCategory() && Def->Category != GetAppeasementCategory() && Def->Category != FName(TEXT("BlueprintCopy"))) { return false; }
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
@@ -157,9 +157,9 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		return false;
 	}
 
-	// --- ⭐ 容量 ---
+	// --- 容量 ---
 	//
-	//   ⚠️ 只有"有上限"的位置才查（⭐ 地上与 Nowhere 不限）。
+	//   只有"有上限"的位置才查（地上与 Nowhere 不限）。
 	const int32 Capacity = GetCapacity(World, To);
 	if (Capacity >= 0)
 	{
@@ -178,13 +178,13 @@ bool MoveTo(FXWWorld& World, FItemHandle Handle, const FItemLocation& To)
 
 	Item->Where = To;
 	TouchPlacement();
-	if (To.Place == EItemPlace::Held) { Item->Owner = To.Person; }   // 主人跟着位置走；穿上时不动（补完 C3b-0）
+	if (To.Place == EItemPlace::Held) { Item->Owner = To.Person; }   // 主人跟着位置走；穿上时不动
 	else if (To.Place != EItemPlace::Equipped) { Item->Owner = FPersonHandle(); }
 	return true;
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 查询 —— ⚠️ 一律按注册表槽位序
+// 查询 —— 一律按注册表槽位序
 // ---------------------------------------------------------------------------
 
 void ForEach(const FXWWorld& World,
@@ -210,7 +210,7 @@ void GetContainedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle
 
 void GetStoredIn(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
-	// 按摆放版本缓存（2.0 落地 B10 性能）：放在世界临时块（换世界就是新的一份），版本一变就整份作废，结果和现扫一样
+	// 按摆放版本缓存：放在世界临时块（换世界就是新的一份），版本一变就整份作废，结果和现扫一样
 	FItemsScratch& Cache = World.Scratch.Items;
 	if (Cache.StoredVersion != PlacementVersion()) { Cache.StoredVersion = PlacementVersion(); Cache.StoredByCity.Reset(); }
 	if (const TArray<FItemHandle>* Hit = Cache.StoredByCity.Find(City)) { Out = *Hit; return; }
@@ -226,7 +226,7 @@ void GetHeldBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Ou
 void GetAvailableTo(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
 {
 	Out.Reset();
-	GetHeldBy(World, Who, Out);   // 只有自己身上带的（L9c 交易第二轮，用户定 1 甲）：首都国库的要王赐或在集市买
+	GetHeldBy(World, Who, Out);   // 只有自己身上带的：首都国库的要王赐或在集市买
 }
 
 bool IsAvailableTo(const FXWWorld& World, FItemHandle Item, FPersonHandle Who)
@@ -236,12 +236,12 @@ bool IsAvailableTo(const FXWWorld& World, FItemHandle Item, FPersonHandle Who)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 效果
+// 效果
 // ---------------------------------------------------------------------------
 
 
 // ---------------------------------------------------------------------------
-// ⭐ 特质（⚠️ 类别查询，不是类型查询）
+// 特质（类别查询，不是类型查询）
 // ---------------------------------------------------------------------------
 
 bool IsTrait(const FXWWorld& World, FItemHandle Handle)
@@ -254,7 +254,7 @@ bool IsTrait(const FXWWorld& World, FItemHandle Handle)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 容量 —— ⚠️ 「人的携带上限」和「城的宫殿格子」统一成一个问题
+// 容量 —— 「人的携带上限」和「城的宫殿格子」统一成一个问题
 // ---------------------------------------------------------------------------
 
 int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
@@ -262,20 +262,11 @@ int32 GetCapacity(const FXWWorld& World, const FItemLocation& Where)
 	switch (Where.Place)
 	{
 	case EItemPlace::City:
-		// ⭐⭐ 城市储物 = **基础格** + **建筑给的储物格**（2026-09-22 合回一个数）。
-		//
-		//   ⚠️⚠️ 2026-09-12 曾把「仓库容量」与「宫殿格子」拆成两个数，
-		//      ⭐ 理由是「采集队同时卸货会把仓库挤爆」—— ⭐⭐ 采集已删，
-		//      ⚠️ 拆开的理由没了，于是合回去。
-		//   ⚠️ 而「宫殿格子」原先的用途（前 N 件撑城市神性载量）随 BD-7
-		//      删神性载量时就已经**零消费方**了 —— ⭐ 现在它重新有意义：
-		//      ⭐⭐ 王庭的**秘藏储物室**就是文明库的那 80 格。
-		// ⚠️ 2026-09-27（ER-6-11c d）：用户定「库先不设置上限」—— 城市库（文明库）暂不限格。
-		//    基础格参数已删（冗余审计 S2-E19）；仓库上限以后要做归 Q-068
+		// 城市库（文明库）现在不限格；仓库上限以后要做归 Q-068
 		return -1;
 
 	default:
-		// ⚠️ -1 = **不限** —— ⭐ 地上堆多少都行，容纳也不占格
+		// -1 = **不限** —— 地上堆多少都行，容纳也不占格
 		return -1;
 	}
 }
@@ -293,7 +284,7 @@ int32 GetUsedSlots(const FXWWorld& World, const FItemLocation& Where)
 	return Used;
 }
 // ---------------------------------------------------------------------------
-// ⭐⭐ 死亡：身上的东西怎么办（2026-09-07 用户定：③甲）
+// 死亡：身上的东西怎么办
 // ---------------------------------------------------------------------------
 
 int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
@@ -301,20 +292,20 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 	const FPerson* Person = World.GetEntities().FindPerson(Who);
 	if (!Person) { return 0; }
 
-	// ⭐ 他死在哪儿 —— ⚠️ 不在地图上（在城里工作）就没有"原地"可掉
+	// 他死在哪儿 —— 不在地图上（在城里工作）就没有"原地"可掉
 	const int32 DeathTile = Person->IsOnMap() ? Person->TileIndex : INDEX_NONE;
 
 	const bool bSlayerExists =
 		Slayer.IsSet() && World.GetEntities().FindPerson(Slayer) != nullptr;
 
-	// ⚠️ 先收名单再动手 —— ⭐ 边遍历边改注册表是自找麻烦
-	// ⚠️ 2026-09-22：背包已删 —— ⭐ 身上只剩**容纳**着的那一类（特质）
+	// 先收名单再动手 —— 边遍历边改注册表是自找麻烦
+	// 容纳着的那一类（特质）
 	TArray<FItemHandle> Mine;
 	GetContainedBy(World, Who, Mine);
 
 	int32 Handled = 0;
 
-	// --- 穿着的装备：掉在原地（ER-6-11c d，用户定）；死在城里就掉在市中心格 ---
+	// --- 穿着的装备：掉在原地；死在城里就掉在市中心格 ---
 	//   之后有文明的人站上这一格就捡起来，传回他文明最近的城（`XWEquip::TickPickup`）
 	{
 		int32 DropTile = DeathTile;
@@ -334,7 +325,7 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 		}
 	}
 
-	// --- 带在身上的（个人持有，补完 C3b-0）：死在地图上掉在原地；死在城里的继承已经在死亡通知里做了（家族），剩下的销毁、理性还回去 ---
+	// --- 带在身上的（个人持有）：死在地图上掉在原地；死在城里的继承已经在死亡通知里做了（家族），剩下的销毁、理性还回去 ---
 	{
 		TArray<FItemHandle> Held;
 		GetHeldBy(World, Who, Held);
@@ -352,13 +343,12 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 
 		const FItemDef* Def = FindDef(Item->DefId);
 
-		// --- ⭐⭐ 能被容纳的（特质）→ **进杀死者文明的库**（M7.5 用户定：乙）---
+		// --- 能被容纳的（特质）→ **进杀死者文明的库** ---
 		//
-		//   ⚠️⚠️ **不是**转成容纳 —— ⭐ 「拿到 ≠ 容纳」这条照旧：
-		//      杀死者不必是准神，⭐⭐ 他只要拿得走那件东西。
-		//   ⚠️ 2026-09-22 背包删了，⭐ 于是「拿走」的落点从他的道具栏
-		//      改成**他文明的库**（= 首都国库，⭐⭐ 特质只能存首都）。
-		//   ⚠️ 杀死者没有文明（野人 / 神）→ 走下面那条，掉在他死的那一格。
+		//   **不是**转成容纳 —— 「拿到 ≠ 容纳」：
+		//      杀死者不必是准神，他只要拿得走那件东西。
+		//   「拿走」的落点是**他文明的库**（= 首都国库，特质只能存首都）。
+		//   杀死者没有文明（野人 / 神）→ 走下面那条，掉在他死的那一格。
 		if (Def && Def->bContainable && bSlayerExists)
 		{
 			const FPerson* Taker = World.GetEntities().FindPerson(Slayer);
@@ -374,10 +364,10 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 			}
 		}
 
-		// --- ⭐ 其余：掉在他死的那一格 ---
+		// --- 其余：掉在他死的那一格 ---
 		//
-		//   ⭐ 与「体内神性散在原地」（M6.7）同一条规矩 ——
-		//      ⭐⭐ **战场上从此有战利品**。
+		//   与「体内神性散在原地」同一条规矩 ——
+		//      **战场上从此有战利品**。
 		if (DeathTile != INDEX_NONE
 			&& MoveTo(World, Handle, FItemLocation::OnTile(DeathTile)))
 		{
@@ -385,11 +375,10 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 			continue;
 		}
 
-		// --- ⚠️ 不在地图上 → 销毁，⭐ 但**理性要还回去** ---
+		// --- 不在地图上 → 销毁，但**理性要还回去** ---
 		//
-		//   ⚠️⚠️ 这一支就是那个实测 50 点漏洞的正解：
-		//      ⭐ 在 M7.6 之前，这些东西随人一起消失，
-		//         而它们凝固的理性**永远离开了账本**。
+		//   ⚠️ 必须走 `Destroy`：直接随人一起抹掉的话，
+		//      它们凝固的理性**永远离开了账本**，守恒审计会漏账。
 		if (Destroy(World, Handle)) { ++Handled; }
 	}
 
@@ -397,7 +386,7 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 面板
+// 面板
 // ---------------------------------------------------------------------------
 
 /** 在 ItemContent.cpp：按登记顺序问各类的描述 */
@@ -411,7 +400,7 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 	const FItemDef* Def = FindDef(Item->DefId);
 	const FString Name = Def ? Def->DisplayName : Item->DefId.ToString();
 
-	// 别的系统登记过描述的那一类（装备，解耦 J4）交给它写
+	// 别的系统登记过描述的那一类（装备）交给它写
 	if (Def)
 	{
 		FString Out;
@@ -420,11 +409,11 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 
 	FString Result;
 
-	// ⭐ 品级（⏳ 0 = 普通，不写出来）
+	// 品级（⏳ 0 = 普通，不写出来）
 	if (Item->Tier > 0)
 	{
 		Result += FString::Printf(TEXT("%s·"),
-			GetAppeasementTierName((EAppeasementTier)Item->Tier));
+			GetAppeasementTierName(static_cast<EAppeasementTier>(Item->Tier)));
 	}
 
 	Result += Name;

@@ -7,10 +7,10 @@ FString FItemInstance::Describe() const
 {
 	FString Result;
 
-	// ⭐ 品级（⏳ 0 = 普通，不写出来）
+	// 品级（⏳ 0 = 普通，不写出来）
 	if (Tier > 0)
 	{
-		Result += FString::Printf(TEXT("T%d·"), (int32)Tier);
+		Result += FString::Printf(TEXT("T%d·"), static_cast<int32>(Tier));
 	}
 
 	Result += DefId.ToString();

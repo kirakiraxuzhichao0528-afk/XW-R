@@ -33,14 +33,14 @@ namespace XWCombat
 {
 
 // ---------------------------------------------------------------------------
-// ⭐ 小工具
+// 小工具
 // ---------------------------------------------------------------------------
 
 /**
- * ⭐ 这一格上**还站着**的人（⚠️ 重伤的不算）。
+ * 这一格上**还站着**的人（重伤的不算）。
  *
- * ⚠️ 按句柄槽位排序 —— ⭐ `GetPeopleAt` 的顺序是移动史的产物，
- *    不排的话同一个局面算两遍可能出手顺序不同，⚠️ 而可复现是这个项目的底线。
+ * ⚠️ 按句柄槽位排序 —— `GetPeopleAt` 的顺序是移动史的产物，
+ *    不排的话同一个局面算两遍可能出手顺序不同，而可复现是这个项目的底线。
  */
 static void GatherStanding(const FXWWorld& World, int32 TileIndex,
 	TArray<FPersonHandle>& Out)
@@ -61,7 +61,7 @@ static void GatherStanding(const FXWWorld& World, int32 TileIndex,
 	Out.Sort([](FPersonHandle A, FPersonHandle B) { return A.Index < B.Index; });
 }
 
-/** ⭐ 这一格上**躺着**的人 */
+/** 这一格上**躺着**的人 */
 static void GatherFallen(const FXWWorld& World, int32 TileIndex,
 	TArray<FPersonHandle>& Out)
 {
@@ -83,19 +83,13 @@ static void GatherFallen(const FXWWorld& World, int32 TileIndex,
 
 
 // ---------------------------------------------------------------------------
-// ⭐ 血量
+// 血量
 // ---------------------------------------------------------------------------
 
 void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 {
-	// ⭐⭐⭐ 这个函数**几乎不剩什么了**。
-	//
-	//   ⚠️ 它原本干两件事：① 把 `CurrentHealth` 从 0 补满；② 夹上限。
-	//      ⭐ ① 随 `CurrentHealth` 一起没了 —— **神性天生就有值**（出生带 10），
-	//         ⚠️⚠️ 不存在「还没初始化」那个状态，也就没有那个
-	//         「0 到底是没初始化还是真没血」的老坑。
-	//   ⭐ ② 还得留：`MaxHealth` 是派生的（序列 / 神话形态都会改它），
-	//      ⚠️ 收形态时要把超额的神性夹回去。
+	// 血 = 神性，**神性天生就有值**（出生带 10），不存在「还没初始化」的状态。
+	// `MaxHealth` 是派生的（序列 / 神话形态都会改它），这里只读一次上限。
 	const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 	if (Stats.MaxHealth <= 0.0f) { return; }
 
@@ -130,16 +124,16 @@ float RollBaseDamage(FXWWorld& World)
 	const int32 Steps = FMath::Max(1, Params.BaseDamageRollSteps);
 	if (Steps == 1) { return Params.BaseDamageRollMin; }
 
-	// ⚠️⚠️ 必须走世界随机流（同一局跑两遍结果要一致）
+	// ⚠️ 必须走世界随机流（同一局跑两遍结果要一致）
 	const int32 Pick = World.GetRandom(EXWRandom::Combat).RandRange(0, Steps - 1);
 
 	const float Span = Params.BaseDamageRollMax - Params.BaseDamageRollMin;
-	return Params.BaseDamageRollMin + Span * ((float)Pick / (float)(Steps - 1));
+	return Params.BaseDamageRollMin + Span * (static_cast<float>(Pick) / static_cast<float>(Steps - 1));
 }
 
 float GetHealth(const FPerson& Person, const FCombatParams& Params)
 {
-	// ⭐⭐ 血 = 神性 —— ⚠️ 只剩一个数，不再有「0 = 没初始化」那套约定。
+	// 血 = 神性 —— 只有这一个数。
 	(void)Params;
 	return FMath::Max(0.0f, Person.GetHeldDivinity());
 }
@@ -148,8 +142,8 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 {
 	if (Damage <= 0.0f || Person.IsIncapacitated()) { return false; }
 
-	// 开国者受犹格索托斯注视（用户 2026-10-07 定）：选定城址、还没建国时，神性最多打到 1，不会倒下；
-	// 犹格文明的人出手不受这条限制（玩家介入 B-a）
+	// 开国者受犹格索托斯注视：选定城址、还没建国时，神性最多打到 1，不会倒下；
+	// 犹格文明的人出手不受这条限制
 	if (Person.FounderSite != INDEX_NONE && !Person.Civilization.IsSet() && !bByYog)
 	{
 		const float Floor = 1.0f;
@@ -164,32 +158,29 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 
 	EnsureHealth(Person, Params);
 
-	// ⚠️ 只算**真的掉下去的那部分** —— ⭐ 打过头的溢出不该进伤兵池
+	// ⚠️ 只算**真的掉下去的那部分** —— 打过头的溢出不该进伤兵池
 	const float Lost = FMath::Min(Damage, FMath::Max(0.0f, Person.GetHeldDivinity()));
 
-	// ⭐⭐⭐ 掉的是**神性本身** —— ⚠️ 神性 = 兵力 = 血，只有这一个数。
-	//    ⚠️⚠️ 这不破守恒：⭐ 神性来自阿撒托斯，**整个不守恒**（决策记录 CB-2/CB-3）；
+	// 掉的是**神性本身** —— 神性 = 兵力 = 血，只有这一个数。
+	//    这不破守恒：神性来自阿撒托斯，**整个不守恒**（决策记录 CB-2/CB-3）；
 	//       真正守恒的是理性，而这里一点理性都不动。
 	Person.BoundReason = FMath::Max(0.0f, Person.BoundReason - Damage);
 
-	// --- ⭐⭐ 掉的血分成两份（2026-09-19 阶段 5）---
+	// --- 掉的血分成两份 ---
 	//
 	//   ```
-	//   Lost × WoundedRatio   →  伤兵池   ⭐ 回城能捞回来
-	//   其余                  →  ⚠️ 当场阵亡，捞不回来
+	//   Lost × WoundedRatio   →  伤兵池   回城能捞回来
+	//   其余                  →  当场阵亡，捞不回来
 	//   ```
 	Person.WoundedTroops += Lost * FMath::Clamp(Params.WoundedRatio, 0.0f, 1.0f);
 
 	if (Person.GetHeldDivinity() > 0.0f) { return false; }
 
-	// --- ⭐⭐ 倒下了 —— ⚠️⚠️ **不是死** ---
+	// --- 倒下了 —— **不是死** ---
 	//
-	//   > 用户 2026-09-06：「一般来说是**重伤 可以被处置，
-	//   >   但是不是实际上死亡**」
-	//
-	//   ⚠️⚠️ 这里**绝不能调 KillPerson**。
-	//      ⭐ 他还活着 —— 理性和神性都还在他身上，两条守恒照旧算他。
-	//      ⭐ 真正动账的是 Execute，🔗 那是另一个人做的决定。
+	//   ⚠️ 这里**绝不能调 KillPerson**。
+	//      他还活着 —— 理性和神性都还在他身上，两条守恒照旧算他。
+	//      真正动账的是 Execute，那是另一个人做的决定。
 	Person.BoundReason = 0.0f;
 	Person.bIncapacitated = true;
 
@@ -197,35 +188,29 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 }
 
 
-// ⚠️ 2026-09-27（ER-6-11d d1-d）：旧 3v3 演算器（`World/Battle.cpp`）与两个适配器 `ResolveBattleBetween` / `ResolveBattle` 退役删除；
-//    交战改走 `Attack`（地图上单向一次，见下）。靠 Git 兜底。
-
-
 // ---------------------------------------------------------------------------
-// ⭐ 重伤的两条出路
+// 重伤的两条出路
 // ---------------------------------------------------------------------------
 
 bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 
-	// ⚠️ 只对**重伤**的人生效 —— ⭐ 站着的人不能被处决，那是战斗的事
+	// 只对**重伤**的人生效 —— 站着的人不能被处决，那是战斗的事
 	if (!Person || !Person->IsIncapacitated()) { return false; }
 
-	if (Person->IsMonster())   // 倒下的怪物（D-2a）：走「怪物死了」，掉落给处决者的文明
+	if (Person->IsMonster())   // 倒下的怪物：走「怪物死了」，掉落给处决者的文明
 	{
-		MonsterSlain(World, Handle, Slayer);   // 经历「杀过怪物」听死亡通知（N18，L8a）
+		MonsterSlain(World, Handle, Slayer);   // 经历「杀过怪物」听死亡通知
 		return true;
 	}
 
-	// ⭐⭐ 走现成的 KillPerson：⚠️ 理性回归犹格、体内神性散在原地，
-	//    ⭐ 两条守恒都不破 —— 这一条路 M6.7 已经修对了，别另写一遍。
-	// ⭐⭐ `Slayer` 会顺手拿走他身上的**特质**（M7.5）——
-	//    ⚠️ 那正是「杀掉对方的准神来抢特质」的落点。
+	// 走现成的 KillPerson：理性回归犹格、体内神性散在原地，
+	//    两条守恒都不破 —— 别另写一遍。
+	// `Slayer` 会顺手拿走他身上的**特质** ——
+	//    那正是「杀掉对方的准神来抢特质」的落点。
 	return World.KillPerson(Handle, Slayer);
 }
-
-// ⚠️ 2026-09-27（ER-6-11d d1-e）：原占位 `Rescue(Person, Amount)`（零调用方）换成下面的 `RescueFallen`。
 
 namespace
 {
@@ -305,7 +290,7 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	return EFallenActionResult::Ok;
 }
 
-/** 救助的检查：送回哪个文明的哪座城（AI b2 抽出，`RescueFallen` / `CanRescueFallen` 共用） */
+/** 救助的检查：送回哪个文明的哪座城（`RescueFallen` / `CanRescueFallen` 共用） */
 static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle,
 	FCivilizationHandle& OutCiv, FCityHandle& OutNearest)
 {
@@ -323,7 +308,7 @@ static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle Resc
 	TArray<FCityHandle> Cities;
 	if (Civ.IsSet()) { World.GetCities().GetCitiesOf(Civ, Cities); }
 	FCityHandle Nearest; int32 Best = MAX_int32;
-	for (FCityHandle C : Cities)   // ⚠️ 注册表序 —— 同距离取先登记的
+	for (FCityHandle C : Cities)   // 注册表序 —— 同距离取先登记的
 	{
 		const FCity* City = World.GetCities().Find(C);
 		const int32 D = City ? World.GetGrid().GetDistance(City->CenterTile, Fallen->TileIndex) : MAX_int32;
@@ -361,7 +346,7 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	World.GetCities().AddCitizen(Nearest, FallenHandle, World.GetEntities());
 
 	FPerson* Saved = World.GetEntities().FindPerson(FallenHandle);
-	Saved->bIncapacitated = false;   // 救回城就算得救（用户定甲）
+	Saved->bIncapacitated = false;   // 救回城就算得救
 	Saved->DownedTurn = INDEX_NONE;
 	Saved->BoundReason = FMath::Max(Saved->BoundReason, 1.0f);   // 当场站起来，神性至少 1；之后按城里的恢复规则回血
 	XWVision::RefreshKnowledge(World, Civ);
@@ -395,23 +380,23 @@ void TickDowned(FXWWorld& World)
 		Person.WoundedTroops *= Decay;   // 倒下期间伤兵一直减少（率土式），不看交战状态
 		if (Turn - Person.DownedTurn >= Limit) { Dying.Add(Handle); }
 	});
-	Dying.RemoveAll([&World](FPersonHandle H) { return XWGodKingdom::IsKingdomGod(World, H); });   // 准神倒下不死：国库神性到 0 只是虚弱到极点（神国，用户 11-11）
-	for (FPersonHandle Handle : Dying)   // ⚠️ 注册表序
+	Dying.RemoveAll([&World](FPersonHandle H) { return XWGodKingdom::IsKingdomGod(World, H); });   // 准神倒下不死：国库神性到 0 只是虚弱到极点
+	for (FPersonHandle Handle : Dying)   // 注册表序
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Combat] %s was down for %d turns and died"), P ? *P->Name : TEXT("?"), Limit);
-		if (P && P->IsMonster()) { MonsterSlain(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁（D-2a）
+		if (P && P->IsMonster()) { MonsterSlain(World, Handle, FPersonHandle()); continue; }   // 怪物：掉落留在那一格，谁先站上去归谁
 		World.KillPerson(Handle);   // 没有杀死者；装备照死亡规则掉在原地
 	}
 }
 
 
 // ---------------------------------------------------------------------------
-// ⭐ 每回合
+// 每回合
 // ---------------------------------------------------------------------------
 
 /**
- * 这个人此刻在自己文明的哪座城里（2026-09-26 由 `IsInOwnCity` 改成返回是哪座城）。
+ * 这个人此刻在自己文明的哪座城里。
  * 城里的市民算；站在自家市中心格上的也算。不在就返回无效句柄。
  */
 static FCityHandle GetOwnCityOf(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
@@ -430,114 +415,104 @@ static FCityHandle GetOwnCityOf(const FXWWorld& World, FPersonHandle Handle, con
 }
 
 /**
- * 这座城的征兵速度：效果「神性回补」`DivinityRecovery`（各级密修所取最高，远古密修所 20；3d-3 起走效果骨架）。
- * 0 = 这座城没有密修所 —— 伤兵不回、也不征兵（用户 2026-09-26 定）。
+ * 这座城的征兵速度：每座本国的城至少 `RecoveryBasePct`；效果「神性回补」`DivinityRecovery`（战士长屋 20 · 猎风营 15 · 骑士团驻所 40）取高。
+ * 按神性上限的百分比回。
  */
 static float GetRecruitRate(const FXWWorld& World, FCityHandle CityHandle)
 {
-	// 第一版落地 L5a-5（用户定）：按神性上限的百分比回，每座本国的城至少 `RecoveryBasePct`；建筑的「神性回补」（战士长屋 20 · 猎风营 15 · 骑士团驻所 40）取高
 	return FMath::Max(World.CombatParams.RecoveryBasePct, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DivinityRecovery"), 0.0f));
 }
 
-void TickRecovery(FXWWorld& World)
+// --- 神性恢复 = 征兵链 ---
+//
+//   掉的神性分两份：一份进伤兵池、其余当场阵亡（`WoundedRatio`）。回到自己的城时：
+//
+//   ```
+//   ① 伤兵池   一回合回满（交战期间受额度限制），不花国库
+//   ② 阵亡那份 伤兵池空了才征兵，每回合最多回城的征兵速度，不花国库
+//   ```
+//   神性不守恒，这里不记账。
+//   重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `XWMovement::MovePersonTo`）。
+
+/** 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少 */
+static float RecoverOne(FXWWorld& World, FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap)
 {
 	const FCombatParams& Params = World.CombatParams;
+	if (XWGodKingdom::IsKingdomGod(World, Handle)) { return 0.0f; }   // 准神不靠兵营回补：神性就是国库
+	const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 上限乘效果「神性上限」（来源是角色词条）
+	if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
+	EnsureHealthIn(World, Handle, Person);
+	if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
 
-	// --- 神性恢复 = 征兵链（2026-09-26 用户定，ER-6-5 3-c）---
-	//
-	//   掉的神性照旧分两份：92% 进伤兵池、8% 当场阵亡。回到自己的城、且城里有
-	//   **英灵场 + 密修所**时：
-	//
-	//   ```
-	//   ① 伤兵池   一回合全部回来，不花国库
-	//   ② 阵亡那份 征兵 —— 每回合从**文明国库**的神性里补，最多补密修所给的量
-	//              （远古密修所 20，对应初阶上限 100 → 5 回合补满）；国库不够就只补剩下的
-	//   ```
-	//   ⚠️ 神性不守恒，这里不记账（用户 2026-09-26：「神性账本本来就不用对上」）。
-	//   ⚠️ 重伤者自己走不动 —— 靠**跟随队伍移动**被带回城（见 `XWMovement::MovePersonTo`）。
-	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
-	auto RecoverOne = [&World, &Params](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
+	const float RecruitRate = GetRecruitRate(World, City) * 0.01f * Stats.MaxHealth;   // 百分比换成这一回合能回多少点
+	if (RecruitRate <= 0.0f) { return 0.0f; }
+	float Budget = Cap < 0.0f ? FLT_MAX : Cap;
+	float Used = 0.0f;
+
+	// ① 伤兵池：一回合回满（交战期间受额度限制）
+	const float Healed = FMath::Min3(Person.WoundedTroops, Stats.MaxHealth - Person.GetHeldDivinity(), Budget);
+	if (Healed > 0.0f)
 	{
-		if (XWGodKingdom::IsKingdomGod(World, Handle)) { return 0.0f; }   // 准神不靠兵营回补：神性就是国库（神国，用户 11-11）
-		const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 上限乘效果「神性上限」（L7c；来源是角色词条）
-		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
-		EnsureHealthIn(World, Handle, Person);
-		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
+		Person.BoundReason += Healed;
+		Person.WoundedTroops -= Healed;
+		Budget -= Healed;
+		Used += Healed;
+	}
 
-		const float RecruitRate = GetRecruitRate(World, City) * 0.01f * Stats.MaxHealth;   // 百分比换成这一回合能回多少点
-		if (RecruitRate <= 0.0f) { return 0.0f; }
-		float Budget = Cap < 0.0f ? FLT_MAX : Cap;
-		float Used = 0.0f;
-
-		// ① 伤兵池：一回合回满（交战期间受额度限制）
-		const float Healed = FMath::Min3(Person.WoundedTroops, Stats.MaxHealth - Person.GetHeldDivinity(), Budget);
-		if (Healed > 0.0f)
-		{
-			Person.BoundReason += Healed;
-			Person.WoundedTroops -= Healed;
-			Budget -= Healed;
-			Used += Healed;
-		}
-
-		// ② 阵亡那份：伤兵池空了才征兵。不花国库（第一版落地 L5a-5，用户定：恢复不花，只有凝聚花；神性直接来自阿撒托斯）
-		const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
-		if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f && World.GetEntities().FindCivilization(Person.Civilization))
-		{
-			const float Drawn = FMath::Min3(RecruitRate, Missing, Budget);
-			if (Drawn > 0.0f)
-			{
-				Person.BoundReason += Drawn;
-				Used += Drawn;
-			}
-		}
-
-		// ⭐⭐ 回到线上就**站起来**（用户定：30%）
-		if (Person.IsIncapacitated()
-			&& Person.GetHeldDivinity() >= Stats.MaxHealth * Params.StandUpRatio)
-		{
-			Person.bIncapacitated = false;
-		}
-		return Used;
-	};
-
-	// ER-6-11d d3-c：被包围的城里的人不回；交战期间的城里每人每回合最多回自己上限的 `CityEngagedRecoveryPct`（用户 2026-10-26 定按比例）
-	TSet<FPersonHandle> Done;
+	// ② 阵亡那份：伤兵池空了才征兵。不花国库：恢复不花，只有凝聚花；神性直接来自阿撒托斯
+	const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
+	if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f && World.GetEntities().FindCivilization(Person.Civilization))
 	{
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetAllCities(Cities);
-		for (FCityHandle CityHandle : Cities)
+		const float Drawn = FMath::Min3(RecruitRate, Missing, Budget);
+		if (Drawn > 0.0f)
 		{
-			const FCity* City = World.GetCities().Find(CityHandle);
-			if (!City) { continue; }
-			const bool bSurrounded = XWCityDefense::IsSurrounded(World, CityHandle);
-			const bool bEngaged = XWCityDefense::IsEngaged(World, CityHandle);
-			if (!bSurrounded && !bEngaged) { continue; }
-			TArray<FPersonHandle> Order;
-			if (const FPersonHandle Defender = XWCityDefense::GetDefender(World, CityHandle); Defender.IsSet()) { Order.Add(Defender); }
-			for (FPersonHandle H : City->Citizens) { Order.AddUnique(H); }
-			const float Pct = GetCityEngagedRecoveryPct(World, CityHandle);
-			for (FPersonHandle H : Order)
-			{
-				Done.Add(H);
-				if (bSurrounded || Pct <= 0.0f) { continue; }
-				FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && GetOwnCityOf(World, H, *P) == CityHandle) { RecoverOne(H, *P, CityHandle, GetStatsIn(World, H, *P).MaxHealth * Pct * 0.01f); }
-			}
+			Person.BoundReason += Drawn;
+			Used += Drawn;
 		}
 	}
 
-	TArray<FPersonHandle> Field;   // 不在自己城里的人：野外征兵（第一版落地 L5a-6）
-	World.GetEntities().ForEachPersonMutable(
-		[&World, &Done, &RecoverOne, &Field](FPersonHandle Handle, FPerson& Person)
-		{
-			if (Done.Contains(Handle)) { return; }
-			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
-			if (!City.IsSet()) { Field.Add(Handle); return; }
-			RecoverOne(Handle, Person, City, -1.0f);
-		});
+	// 回到线上就**站起来**（`StandUpRatio`）
+	if (Person.IsIncapacitated()
+		&& Person.GetHeldDivinity() >= Stats.MaxHealth * Params.StandUpRatio)
+	{
+		Person.bIncapacitated = false;
+	}
+	return Used;
+}
 
-	// 野外征兵（第一版落地 L5a-6，用户定乙：不限本国领土；按上限的比例回、金币固定）：在地图上、没倒下、这回合没交手的本国人，
-	// 每回合回上限的 `FieldRecoveryPct`，固定花 `FieldRecoveryGold` 金（从他出发的城的库，首都 = 国库）；不回伤兵池那一份
+/** 被包围的城里的人不回；交战期间的城里每人每回合最多回自己上限的 `CityEngagedRecoveryPct`。处理过的人记进 Done */
+static void RecoverInEngagedCities(FXWWorld& World, TSet<FPersonHandle>& Done)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { continue; }
+		const bool bSurrounded = XWCityDefense::IsSurrounded(World, CityHandle);
+		const bool bEngaged = XWCityDefense::IsEngaged(World, CityHandle);
+		if (!bSurrounded && !bEngaged) { continue; }
+		TArray<FPersonHandle> Order;
+		if (const FPersonHandle Defender = XWCityDefense::GetDefender(World, CityHandle); Defender.IsSet()) { Order.Add(Defender); }
+		for (FPersonHandle H : City->Citizens) { Order.AddUnique(H); }
+		const float Pct = GetCityEngagedRecoveryPct(World, CityHandle);
+		for (FPersonHandle H : Order)
+		{
+			Done.Add(H);
+			if (bSurrounded || Pct <= 0.0f) { continue; }
+			FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && GetOwnCityOf(World, H, *P) == CityHandle) { RecoverOne(World, H, *P, CityHandle, GetStatsIn(World, H, *P).MaxHealth * Pct * 0.01f); }
+		}
+	}
+}
+
+/**
+ * 野外征兵（不限本国领土；按上限的比例回、金币固定）：在地图上、没倒下、这回合没交手的本国人，
+ * 每回合回上限的 `FieldRecoveryPct`，固定花 `FieldRecoveryGold` 金（从他出发的城的库，首都 = 国库）；不回伤兵池那一份
+ */
+static void RecoverInField(FXWWorld& World, const TArray<FPersonHandle>& Field)
+{
+	const FCombatParams& Params = World.CombatParams;
 	const int32 Turn = World.GetCurrentTurn();
 	for (FPersonHandle Handle : Field)
 	{
@@ -555,6 +530,24 @@ void TickRecovery(FXWWorld& World)
 		Person = World.GetEntities().FindPerson(Handle);
 		Person->BoundReason += Gain;
 	}
+}
+
+void TickRecovery(FXWWorld& World)
+{
+	TSet<FPersonHandle> Done;
+	RecoverInEngagedCities(World, Done);
+
+	TArray<FPersonHandle> Field;   // 不在自己城里的人：野外征兵
+	World.GetEntities().ForEachPersonMutable(
+		[&World, &Done, &Field](FPersonHandle Handle, FPerson& Person)
+		{
+			if (Done.Contains(Handle)) { return; }
+			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
+			if (!City.IsSet()) { Field.Add(Handle); return; }
+			RecoverOne(World, Handle, Person, City, -1.0f);
+		});
+
+	RecoverInField(World, Field);
 }
 
 
@@ -601,7 +594,7 @@ void TickEngagement(FXWWorld& World)
 	const int32 Window = FMath::Max(1, World.CombatParams.DisengageTurns);
 	World.GetEntities().ForEachPersonMutable([Turn, Decay, Window](FPersonHandle, FPerson& Person)
 	{
-		// 交手的那回合起算，连续 Window 回合没交手 = 脱战，脱战后不再掉（用户定）
+		// 交手的那回合起算，连续 Window 回合没交手 = 脱战，脱战后不再掉
 		if (Person.WoundedTroops <= 0.0f || Person.LastEngagedTurn == INDEX_NONE || Person.IsIncapacitated()) { return; }   // 倒下的归 TickDowned
 		if (Turn - Person.LastEngagedTurn >= Window) { return; }
 		Person.WoundedTroops *= Decay;
@@ -615,8 +608,8 @@ float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle CityHandle)
 }
 
 /**
- * 神迹回血（ER-4-5c）：相邻休整满血（静海 · 眠眼湖）与到过就能回复（回春泉）。
- * 神性不在理性守恒的账里，直接回，不扣国库（用户 2026-10-02 定）。倒下的人不算。
+ * 神迹回血：相邻休整满血（静海 · 眠眼湖）与到过就能回复（回春泉）。
+ * 神性不在理性守恒的账里，直接回，不扣国库。倒下的人不算。
  */
 static void TickLandmarkHealing(FXWWorld& World)
 {
@@ -663,16 +656,16 @@ void TickCombat(FXWWorld& World)
 {
 	// 顺序：自愈在最前（这一回合刚站起来的人应该能动手）
 	TickRecovery(World);
-	MonsterTickRecovery(World);   // 怪物脱战后原地休整（ER-6-11d d4-a）
-	TickLandmarkHealing(World);        // 神迹回血（ER-4-5c）
+	MonsterTickRecovery(World);   // 怪物脱战后原地休整
+	TickLandmarkHealing(World);        // 神迹回血
 	// 开战不在这里决定（规则 AI 与玩家指令发起）
-	// 怪物不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动（d2-a、d4-c）
-	TickEngagement(World);   // 交战状态下伤兵池衰减（ER-6-11d d1-b）
-	TickDowned(World);       // 倒下满 5 回合直接死（ER-6-11d d1-e）
+	// 怪物不在这里动：交战中的按出手队列轮到时自动行动，自由的在结算末尾 `XWBattle::BeginRound` 里行动
+	TickEngagement(World);   // 交战状态下伤兵池衰减
+	TickDowned(World);       // 倒下满 `DownedDeathTurns` 回合直接死
 }
 
 // ---------------------------------------------------------------------------
-// 怪物钩子（解耦 J7）：怪物在 `Monsters.cpp` 登记
+// 怪物钩子：怪物在 `Monsters.cpp` 登记
 // ---------------------------------------------------------------------------
 
 namespace

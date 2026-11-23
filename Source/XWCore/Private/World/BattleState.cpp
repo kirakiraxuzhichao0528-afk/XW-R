@@ -12,8 +12,7 @@ namespace XWBattleState
 
 bool IsNonCombatant(const FXWWorld& World, FPersonHandle Person)
 {
-	// ⏳ 目前只有**正在跑商路的商人** —— 见头文件里那段说明。
-	//    ⚠️ 这是个占位豁免，🔗 L6 外交上线后应当整个删掉。
+	// ⏳ 目前只有**正在跑商路的商人**（占位豁免，见头文件）
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
 		if (Route.Merchant == Person) { return true; }

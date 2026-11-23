@@ -33,8 +33,8 @@
 
 const TCHAR* GetCaptureResultId(ECaptureResult R)
 {
-	static const TCHAR* Ids[(int32)ECaptureResult::Num] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotStanding"), TEXT("NotCapturable"), TEXT("TooFar"), TEXT("NotHostile"), TEXT("NoCity"), TEXT("NoAttacks") };
-	return (int32)R < (int32)ECaptureResult::Num ? Ids[(int32)R] : TEXT("None");
+	static const TCHAR* Ids[static_cast<int32>(ECaptureResult::Num)] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotStanding"), TEXT("NotCapturable"), TEXT("TooFar"), TEXT("NotHostile"), TEXT("NoCity"), TEXT("NoAttacks") };
+	return static_cast<int32>(R) < static_cast<int32>(ECaptureResult::Num) ? Ids[static_cast<int32>(R)] : TEXT("None");
 }
 
 const TCHAR* GetCaptureResultName(ECaptureResult R)
@@ -119,13 +119,14 @@ namespace
 		}
 	}
 
-	/** 这位神爱杀戮带来的亲友悲痛（L9c 起神所爱是关系变化；原来是爱杀戮、恐惧）：规则兜底的王更会屠城 */
+	/** 这位神爱杀戮带来的亲友悲痛（神所爱是关系变化）：规则兜底的王更会屠城 */
 	bool LovesSlaughter(const FXWWorld& World, FGodHandle God)
 	{
 		for (const TCHAR* Desire : { TEXT("Change.Grief"), TEXT("Change.GriefForeign") })
 		{
 			const int32 I = XWInterests::Find(Desire);
-			if (I != INDEX_NONE && XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)) > 0.0f) { return true; }
+			if (!ensureMsgf(I != INDEX_NONE, TEXT("[XW.Captives] unknown interest %s"), Desire)) { continue; }
+			if (XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)) > 0.0f) { return true; }
 		}
 		return false;
 	}
@@ -134,7 +135,7 @@ namespace
 
 	void OnCaptiveEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
-		if (Event.Kind == EWorldEventKind::Chronicle && (EChronicleKind)Event.ChronicleKind == EChronicleKind::CityRazed && World.GetCities().Find(Event.City))
+		if (Event.Kind == EWorldEventKind::Chronicle && static_cast<EChronicleKind>(Event.ChronicleKind) == EChronicleKind::CityRazed && World.GetCities().Find(Event.City))
 		{
 			// 城被摧毁：关在里面的人同城里的人一样，没了国籍、站到附近
 			TArray<FPersonHandle> Held;
@@ -324,7 +325,7 @@ bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
 float GetRansom(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P ? CP().RansomBase + CP().RansomPerRank * (int32)P->Rank : 0.0f;
+	return P ? CP().RansomBase + CP().RansomPerRank * static_cast<int32>(P->Rank) : 0.0f;
 }
 
 // --- 敕令 -----------------------------------------------------------------
@@ -455,7 +456,7 @@ void Pillage(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	{
 		const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold) * P.PillagePersonalShare;
 		if (Gold > 0.0f) { XWHoldings::Transfer(World, FHolder::OfPerson(H), FHolder::Treasury(Captor), EYieldType::Gold, Gold, TEXT("Pillage"), By); }
-		XWNetwork::Add(World, FNetNode::Of(H), TEXT("Anger"), FNetNode::MakeSelf(), P.PillageAnger, TEXT("Pillaged"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读，L9c）
+		XWNetwork::Add(World, FNetNode::Of(H), TEXT("Anger"), FNetNode::MakeSelf(), P.PillageAnger, TEXT("Pillaged"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读）
 	}
 	const TArray<int32> Tiles = City->OwnedTiles;
 	for (int32 T : Tiles)
@@ -512,7 +513,7 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	{
 		for (FPersonHandle H : City->Citizens)
 		{
-			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.MassacreTerror, TEXT("Massacre"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读，L9c）
+			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.MassacreTerror, TEXT("Massacre"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读）
 			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), FNetNode::Of(Captor), P.MassacreIdentity, TEXT("Massacre"));
 		}
 	}
@@ -532,7 +533,7 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 
 namespace
 {
-	/** 外交、盟约要关人（开战扣使节、战争目标交出来的人，2.0 落地 B8-5、B8-7）：照常关进那座城 */
+	/** 外交、盟约要关人（开战扣使节、战争目标交出来的人）：照常关进那座城 */
 	void HoldFor(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FPersonHandle By, FName Reason) { Imprison(World, Person, Prison, Reason, By); }
 	struct FHoldRegistrar { FHoldRegistrar() { XWDiplomacy::SetHoldHandler(&HoldFor); } } GHold;
 }
@@ -548,7 +549,7 @@ void TickYear(FXWWorld& World)
 		const FCivilizationHandle Captor = GetCaptor(World, H);
 		if (!P || !Captor.IsSet() || P->Civilization == Captor) { continue; }
 		if (P->Civilization.IsSet()) { XWRelations::AddOpinion(World, P->Civilization, Captor, EOpinionSource::HeldCaptives, CP().HeldOpinionPerYear); }
-		if (!World.IsPlayerControlled(Captor) && CanRecruit(World, H, Captor)) { Recruit(World, H, Captor); }   // 规则兜底：招得降就招（释放、赎回等 L8c）
+		if (!World.IsPlayerControlled(Captor) && CanRecruit(World, H, Captor)) { Recruit(World, H, Captor); }   // 规则兜底：招得降就招
 	}
 }
 
@@ -556,7 +557,7 @@ void TickTurn(FXWWorld& World)
 {
 	const int32 Turn = World.GetCurrentTurn();
 	for (auto It = World.Captives.Disposed.CreateIterator(); It; ++It) { if (It.Value() < Turn) { It.RemoveCurrent(); } }
-	// 规则兜底的国：刚攻下的城按王的性格与神挑劫掠、屠城（玩家的国弹三选一，L9a；这一步只有敕令）
+	// 规则兜底的国：刚攻下的城按王的性格与神挑劫掠、屠城（玩家的国弹三选一）
 	TArray<FCityHandle> Fresh;
 	World.Captives.Entrants.GetKeys(Fresh);
 	Fresh.Sort();
@@ -570,7 +571,7 @@ void TickTurn(FXWWorld& World)
 		if (!King) { continue; }
 		const FPersonHandle By = World.Captives.Entrants.FindRef(H);
 		const FGodHandle God = XWPantheon::FindGodOf(World, Civ);
-		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低（L8c8-3）
+		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低
 		if (XWPersonality::GetTrait(King->Personality, ETendency::Vengeance) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
 		else if (XWPersonality::GetTrait(King->Personality, ETendency::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }
 	}

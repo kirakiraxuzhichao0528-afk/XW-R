@@ -43,7 +43,7 @@ namespace
 		const int32 Years = FMath::Max(1, XWParams::Get<FDocumentParams>().KeepYears);
 		const int32 Cutoff = World.GetCurrentTurn() - Years * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
 		World.Documents.List.RemoveAll([Cutoff](const FDocument& D) { return !D.bPinned && D.Turn < Cutoff; });
-		World.Documents.Cases.RemoveAll([Cutoff](const FDocCase& C) { return !C.IsOpen() && C.ClosedTurn != INDEX_NONE && C.ClosedTurn < Cutoff; });   // 结了的案也只留这么久（2.0 落地 C1-12）
+		World.Documents.Cases.RemoveAll([Cutoff](const FDocCase& C) { return !C.IsOpen() && C.ClosedTurn != INDEX_NONE && C.ClosedTurn < Cutoff; });   // 结了的案也只留这么久
 	}
 
 	/** 一条事实在这一层话里显示哪个值：说出口的话用说出口的；心声里瞒的、被改的用真实的，被骗的用他信的 */
@@ -197,6 +197,6 @@ FDocCase* FindCaseMutable(FXWWorld& World, int32 Thread)
 void Serialize(FArchive& Ar, FXWDocuments& Docs)
 {
 	Ar << Docs.List << Docs.NextId << Docs.NextThread;
-	Ar << Docs.Cases;   // 案（2.0 落地 C1-2，存档 195）
+	Ar << Docs.Cases;   // 案
 }
 }
