@@ -72,8 +72,6 @@ struct FEdictDef
 	bool bSecret = false;
 	/** 对对象是坏事（处死、贬斥、离间、谣言、监视……）：承办人在乎那个人就更不肯；违了「保他」的承诺 */
 	bool bHarms = false;
-	// 保留：表里已没有这一列、永远是空；等系统梳理 3 那条（XWDevCommandsUI）进 HEAD 后删
-	FName Status;
 	/** 是哪张小阿卡纳的点数：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按类（`GetSuit`） */
 	ETarotRank Rank = ETarotRank::Num;
 	/** 派遣树的小类（只有 Dispatch 填）：Post 城里的岗位 · Build 城外营建 · Explore 探索与神迹 · People 人事 · Faith 信仰 · Military 军务 · Plot 密谋 */
