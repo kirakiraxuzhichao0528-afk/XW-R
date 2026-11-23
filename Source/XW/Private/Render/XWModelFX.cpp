@@ -27,7 +27,7 @@ namespace
 	float Num(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, float Default)
 	{
 		double V = 0.0;
-		return O->TryGetNumberField(Key, V) ? (float)V : Default;
+		return O->TryGetNumberField(Key, V) ? static_cast<float>(V) : Default;
 	}
 
 	int32 ParticleKind(const FString& K)
@@ -75,6 +75,99 @@ namespace
 		return false;
 	}
 
+	/** fx 里的一项（灯、粒子、雾、着色面）；不认识的类型返回 false */
+	bool ParseFXItem(const TSharedPtr<FJsonObject>& O, const FString& ModelKey, FXWModelFXItem& I)
+	{
+		FString Type;
+		O->TryGetStringField(TEXT("type"), Type);
+		if (Type == TEXT("light"))
+		{
+			I.Type = EXWModelFXType::Light;
+			I.Pos = ParsePos(O, FVector(0.0, 40.0, 0.0));
+			I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("ffcc88"))));
+			I.Intensity = Num(O, TEXT("intensity"), 2.0f);
+			I.Radius = Num(O, TEXT("radius"), 300.0f);
+			I.Pulse = Num(O, TEXT("pulse"), 0.0f);
+		}
+		else if (Type == TEXT("particles"))
+		{
+			FString Kind;
+			O->TryGetStringField(TEXT("kind"), Kind);
+			I.Type = EXWModelFXType::Particles;
+			I.Kind = ParticleKind(Kind);
+			I.Pos = ParsePos(O, FVector::ZeroVector);
+			I.Count = static_cast<int32>(Num(O, TEXT("count"), 60.0f));
+			I.Radius = Num(O, TEXT("radius"), 40.0f);
+			I.Height = Num(O, TEXT("height"), 120.0f);
+			I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7ff5d8"))));
+			I.Color2 = ParseColor(O, TEXT("color2"), I.Color);
+			I.Size = Num(O, TEXT("size"), 4.0f);
+			I.Speed = Num(O, TEXT("speed"), 1.0f);
+			bool bBurst = false;
+			O->TryGetBoolField(TEXT("burstOnly"), bBurst);
+			I.bBurstOnly = bBurst;
+		}
+		else if (Type == TEXT("mist"))
+		{
+			I.Type = EXWModelFXType::Mist;
+			I.Pos = ParsePos(O, FVector(0.0, 4.0, 0.0));
+			I.Inner = Num(O, TEXT("inner"), 20.0f);
+			I.Outer = Num(O, TEXT("outer"), 110.0f);
+			I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("c0f2ea"))));
+			I.Opacity = Num(O, TEXT("opacity"), 0.35f);
+		}
+		else if (Type == TEXT("surface"))
+		{
+			FString Shader;
+			O->TryGetStringField(TEXT("shader"), Shader);
+			I.Type = EXWModelFXType::Surface;
+			I.Shader = SurfaceShader(Shader);
+			I.Pos = ParsePos(O, FVector(0.0, 0.5, 0.0));
+			I.Radius = Num(O, TEXT("radius"), 50.0f);
+			// 颜色 A / B：岩浆 hot / cool，水池 shallow / deep，符文 hot，半透明水面 shallow（同 fx.mjs 的默认值）
+			const bool bHot = I.Shader == 1 || I.Shader == 6;
+			I.Color = bHot ? ParseColor(O, TEXT("hot"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("ff7a1e"))))
+				: ParseColor(O, TEXT("shallow"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("2fb7a4"))));
+			I.Color2 = bHot ? ParseColor(O, TEXT("cool"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("1a0c10"))))
+				: ParseColor(O, TEXT("deep"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0d3b52"))));
+		}
+		else
+		{
+			ensureMsgf(false, TEXT("[XW.Render] ModelFX.json: model %s has unknown fx type '%s'"), *ModelKey, *Type);
+			return false;
+		}
+		return true;
+	}
+
+	/** 发射点 → 粒子，追加进 OutItems */
+	void ParseEmitters(const TArray<TSharedPtr<FJsonValue>>& Emitters, const FString& ModelKey, TArray<FXWModelFXItem>& OutItems)
+	{
+		// 冒烟点一个模型最多留 2 个（区域底座一圈街屋各有烟囱，48 处会把整格盖住）：多于 2 个的留第 0 个和正中那个
+		int32 SmokeTotal = 0;
+		for (const TSharedPtr<FJsonValue>& V : Emitters)
+		{
+			FString Kind;
+			if (V->AsObject().IsValid() && V->AsObject()->TryGetStringField(TEXT("kind"), Kind) && Kind == TEXT("smoke")) { ++SmokeTotal; }
+		}
+		int32 SmokeIndex = 0;
+		for (const TSharedPtr<FJsonValue>& V : Emitters)
+		{
+			const TSharedPtr<FJsonObject> O = V->AsObject();
+			FString Kind;
+			if (!O.IsValid() || !O->TryGetStringField(TEXT("kind"), Kind)) { continue; }
+			if (Kind == TEXT("smoke"))
+			{
+				const int32 Index = SmokeIndex++;
+				if (SmokeTotal > 2 && Index != 0 && Index != SmokeTotal / 2) { continue; }
+			}
+			FXWModelFXItem P;
+			const bool bKnownKind = EmitterParticles(Kind, P);
+			if (!ensureMsgf(bKnownKind, TEXT("[XW.Render] ModelFX.json: model %s has unknown emitter kind '%s'"), *ModelKey, *Kind)) { continue; }
+			P.Pos = ParsePos(O, FVector::ZeroVector);
+			OutItems.Add(P);
+		}
+	}
+
 	void Load()
 	{
 		TSharedPtr<FJsonObject> Root;
@@ -100,90 +193,15 @@ namespace
 				{
 					const TSharedPtr<FJsonObject> O = V->AsObject();
 					if (!O.IsValid()) { continue; }
-					FString Type;
-					O->TryGetStringField(TEXT("type"), Type);
 					FXWModelFXItem I;
-					if (Type == TEXT("light"))
-					{
-						I.Type = EXWModelFXType::Light;
-						I.Pos = ParsePos(O, FVector(0.0, 40.0, 0.0));
-						I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("ffcc88"))));
-						I.Intensity = Num(O, TEXT("intensity"), 2.0f);
-						I.Radius = Num(O, TEXT("radius"), 300.0f);
-						I.Pulse = Num(O, TEXT("pulse"), 0.0f);
-					}
-					else if (Type == TEXT("particles"))
-					{
-						FString Kind;
-						O->TryGetStringField(TEXT("kind"), Kind);
-						I.Type = EXWModelFXType::Particles;
-						I.Kind = ParticleKind(Kind);
-						I.Pos = ParsePos(O, FVector::ZeroVector);
-						I.Count = (int32)Num(O, TEXT("count"), 60.0f);
-						I.Radius = Num(O, TEXT("radius"), 40.0f);
-						I.Height = Num(O, TEXT("height"), 120.0f);
-						I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("7ff5d8"))));
-						I.Color2 = ParseColor(O, TEXT("color2"), I.Color);
-						I.Size = Num(O, TEXT("size"), 4.0f);
-						I.Speed = Num(O, TEXT("speed"), 1.0f);
-						bool bBurst = false;
-						O->TryGetBoolField(TEXT("burstOnly"), bBurst);
-						I.bBurstOnly = bBurst;
-					}
-					else if (Type == TEXT("mist"))
-					{
-						I.Type = EXWModelFXType::Mist;
-						I.Pos = ParsePos(O, FVector(0.0, 4.0, 0.0));
-						I.Inner = Num(O, TEXT("inner"), 20.0f);
-						I.Outer = Num(O, TEXT("outer"), 110.0f);
-						I.Color = ParseColor(O, TEXT("color"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("c0f2ea"))));
-						I.Opacity = Num(O, TEXT("opacity"), 0.35f);
-					}
-					else if (Type == TEXT("surface"))
-					{
-						FString Shader;
-						O->TryGetStringField(TEXT("shader"), Shader);
-						I.Type = EXWModelFXType::Surface;
-						I.Shader = SurfaceShader(Shader);
-						I.Pos = ParsePos(O, FVector(0.0, 0.5, 0.0));
-						I.Radius = Num(O, TEXT("radius"), 50.0f);
-						// 颜色 A / B：岩浆 hot / cool，水池 shallow / deep，符文 hot，半透明水面 shallow（同 fx.mjs 的默认值）
-						const bool bHot = I.Shader == 1 || I.Shader == 6;
-						I.Color = bHot ? ParseColor(O, TEXT("hot"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("ff7a1e"))))
-							: ParseColor(O, TEXT("shallow"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("2fb7a4"))));
-						I.Color2 = bHot ? ParseColor(O, TEXT("cool"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("1a0c10"))))
-							: ParseColor(O, TEXT("deep"), FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("0d3b52"))));
-					}
-					else { continue; }
+					if (!ParseFXItem(O, Pair.Key, I)) { continue; }
 					FX.Items.Add(I);
 				}
 			}
 			const TArray<TSharedPtr<FJsonValue>>* Emitters = nullptr;
 			if (M->TryGetArrayField(TEXT("emitters"), Emitters) && Emitters)
 			{
-				// 冒烟点一个模型最多留 2 个（区域底座一圈街屋各有烟囱，48 处会把整格盖住；2026-10-26 用户定）：多于 2 个的留第 0 个和正中那个
-				int32 SmokeTotal = 0;
-				for (const TSharedPtr<FJsonValue>& V : *Emitters)
-				{
-					FString Kind;
-					if (V->AsObject().IsValid() && V->AsObject()->TryGetStringField(TEXT("kind"), Kind) && Kind == TEXT("smoke")) { ++SmokeTotal; }
-				}
-				int32 SmokeIndex = 0;
-				for (const TSharedPtr<FJsonValue>& V : *Emitters)
-				{
-					const TSharedPtr<FJsonObject> O = V->AsObject();
-					FString Kind;
-					if (!O.IsValid() || !O->TryGetStringField(TEXT("kind"), Kind)) { continue; }
-					if (Kind == TEXT("smoke"))
-					{
-						const int32 Index = SmokeIndex++;
-						if (SmokeTotal > 2 && Index != 0 && Index != SmokeTotal / 2) { continue; }
-					}
-					FXWModelFXItem P;
-					if (!EmitterParticles(Kind, P)) { continue; }
-					P.Pos = ParsePos(O, FVector::ZeroVector);
-					FX.Items.Add(P);
-				}
+				ParseEmitters(*Emitters, Pair.Key, FX.Items);
 			}
 		}
 		UE_LOG(LogXW, Log, TEXT("[XW.Render] ModelFX: %d models"), ModelFXStorage().Num());

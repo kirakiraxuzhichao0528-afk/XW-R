@@ -2,10 +2,10 @@
 //
 // | 层 | 做法 |
 // | --- | --- |
-// | 迷雾图 | 一格一像素：R = 看得见、G = 见过（排法同格子信息图，横向环绕）；每格朝目标值插值，插值期间才 Tick（F-1） |
-// | 后处理 | `M_XWFogPost`（`Scripts/create_xw_fog_post.py`）：按深度取像素的世界坐标 → 格子，见过降饱和压暗，没见过的一切压成蓝灰云底（平涂 + 淡云纹）；理性之树（自定义深度）不压色（F-1、F-4） |
-// | 云遮罩 | CPU 按迷雾图的「见过」算每 CloudMaskStep 厘米一点的「没见过」程度，二项式模糊约 CloudRollWidth，存成可插值的小贴图；平时只重算变了的那一块（F-2b） |
-// | 薄云 | 用户 2026-10-29 定「丁」（样张 `Scripts/three/fog_thin.html`）：两层云片是全图最高地块上方的两个水平面，不画网格，后处理按视线和云片的交点算薄云（云贴图 `T_XWFogCloud` 取两次反向流动、按厚度留 CloudCover、越靠近交界越稀），真半透明叠在云底上；看得见的地面落云影（F-4） |
+// | 迷雾图 | 一格一像素：R = 看得见、G = 见过（排法同格子信息图，横向环绕）；每格朝目标值插值，插值期间才 Tick |
+// | 后处理 | `M_XWFogPost`（`Scripts/create_xw_fog_post.py`）：按深度取像素的世界坐标 → 格子，见过降饱和压暗，没见过的一切压成蓝灰云底（平涂 + 淡云纹）；理性之树（自定义深度）不压色 |
+// | 云遮罩 | CPU 按迷雾图的「见过」算每 CloudMaskStep 厘米一点的「没见过」程度，二项式模糊约 CloudRollWidth，存成可插值的小贴图；平时只重算变了的那一块 |
+// | 薄云 | 样张 `Scripts/three/fog_thin.html`：两层云片是全图最高地块上方的两个水平面，不画网格，后处理按视线和云片的交点算薄云（云贴图 `T_XWFogCloud` 取两次反向流动、按厚度留 CloudCover、越靠近交界越稀），真半透明叠在云底上；看得见的地面落云影 |
 // | 参数 | `Content/XW/Data/Fog.csv` |
 #pragma once
 
@@ -28,7 +28,7 @@ struct FXWFogConfig
 	FLinearColor SeenTint = FLinearColor(0.93f, 0.97f, 1.07f);
 	FLinearColor VoidColor = FLinearColor(0.27f, 0.30f, 0.40f);   // 线性；sRGB 约 #8E98B2
 	float EdgeWarp = 46.0f;
-	// 薄云（F-4，用户 2026-10-29 定「丁」，样张 Scripts/three/fog_thin.html）
+	// 薄云（样张 Scripts/three/fog_thin.html）
 	float CloudLift = 250.0f;          // 下层云片离全图最高的地块顶面多高（厘米）
 	float CloudLayerGap = 150.0f;      // 上层比下层高多少
 	float CloudRollWidth = 360.0f;     // 云遮罩模糊半径
@@ -80,7 +80,7 @@ private:
 	void Upload();
 	bool Step(float DeltaTime);
 
-	// 云遮罩（F-2b、F-4）
+	// 云遮罩
 	void BuildMask();
 	float SeenAtLocal(float X, float Y) const;
 	float LayerZ(int32 Layer) const;   // 第几层云片的高度（局部坐标）

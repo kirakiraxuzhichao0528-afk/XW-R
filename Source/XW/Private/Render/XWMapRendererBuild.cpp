@@ -16,7 +16,7 @@
 
 namespace
 {
-	/** 神迹色块的颜色，按类别（ER-4 占位外观，2026-09-25） */
+	/** 神迹色块的颜色，按类别（占位外观） */
 	FColor GetLandmarkClassColor(ELandmarkClass Class)
 	{
 		switch (Class)
@@ -45,7 +45,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		return;
 	}
 
-	// ⭐ 两条渲染路径互斥：走 KayKit 素材就不再铺程序化网格。
+	// 两条渲染路径互斥：走 KayKit 素材就不铺程序化网格。
 	if (bUseKayKitMeshes)
 	{
 		LastMapWidth = Result.Map.GetGrid().GetWidth();
@@ -58,7 +58,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		RebuildLandmarkOverlay(Result);
 		if (ReasonTreeComponent && TileTopZCache.Num() == LastMapWidth * LastMapHeight)
 		{
-			// 树立在树根中心格上（2.0 落地 B2-4，地图生成记的那一格）；没有树根的旧图照旧放在地图几何中心
+			// 树立在树根中心格上（地图生成记的那一格）；没有树根的旧图放在地图几何中心
 			float CX = GetMapWorldWidth(LastMapWidth) * 0.5f;
 			float CY = LastMapHeight * 1.5f * HexRadius * 0.5f;
 			if (Result.TreeCenterTile != INDEX_NONE) { const FVector C = GetTileWorldLocation(Result.TreeCenterTile, LastMapWidth, LastMapHeight); CX = C.X; CY = C.Y; }
@@ -72,7 +72,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		return;
 	}
 
-	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画）
 	const int32 GridWidth = Grid.GetWidth();
 	const int32 GridHeight = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -98,13 +98,13 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	LastMapHeight = GridHeight;
 	bFogSnapNext = true;
 
-	// ⭐ 顶面高度缓存清零重建 —— 屏幕叠加层（产出图标）靠它把格子投到屏幕上
+	// 顶面高度缓存清零重建 —— 屏幕叠加层（产出图标）靠它把格子投到屏幕上
 	TileTopZCache.Reset();
 	TileTopZCache.SetNumZeroed(TileCount);
 
 	// 尖顶六边形的 6 个角（相对格心），自上顺时针：
 	//   0上 1右上 2右下 3下 4左下 5左上
-	// ⚠️ 与顶点拓扑、调试图光栅化用的是同一套角序，改一处要三处一起改。
+	// 与顶点拓扑、调试图光栅化用的是同一套角序，改一处要三处一起改。
 	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
 	const FVector2f CornerOffsets[6] =
 	{
@@ -119,14 +119,13 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	// 侧裙的下沿。取最低的水面再往下一点，
 	// 保证所有格子都有裙边、不会从侧面看穿。
 
-	// ⭐⭐ 把整张图抬起来，让**裙底正好落在 Actor 原点**（局部 Z = 0）。
+	// 把整张图抬起来，让**裙底正好落在 Actor 原点**（局部 Z = 0）。
 	//
-	// ⚠️⚠️ 2026-09-10 用户实机截图：大陆之间空空如也，看不到任何海。
-	//    根因是水面顶在局部 Z = WaterDepth（负值）、裙底到 −150，
-	//    而关卡自带的地板就在 Z = 0 —— ⭐ **水域整个沉在地板下面**，
-	//    只有陆地（顶面 +20）露在上面。模型一个都没缺，是被盖住了。
+	// 不抬的话水面顶在局部 Z = WaterDepth（负值）、裙底到 −150，
+	//    而关卡自带的地板就在 Z = 0 —— **水域整个沉在地板下面**，
+	//    只有陆地（顶面 +20）露在上面，大陆之间看不到海。
 	//
-	// ⭐ 抬起来之后所有几何都在 Actor 原点之上，
+	// 抬起来之后所有几何都在 Actor 原点之上，
 	//    把 Actor 放在任何地板上都不会再沉下去。相对高低完全不变。
 	const float ZLift = GetGeometryZLift();
 	const float SkirtBottom = 0.0f;
@@ -164,7 +163,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 			const FVector Center = GetTileWorldLocation(TileIndex, GridWidth, GridHeight)
 				+ FVector(CopyOffsetX, 0.0f, 0.0f);
 			const float TopZ = (bSmooth ? SmoothHeights[TileIndex] : GetTileTopHeight(Tile)) + ZLift;
-			// ⚠️ 三份环绕拷贝的 Z 完全一样，只在第一遍记就够
+			// 三份环绕拷贝的 Z 完全一样，只在第一遍记就够
 			if (Copy == 0)
 			{
 				TileTopZCache[TileIndex] = TopZ;
@@ -329,7 +328,7 @@ void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
 	{
 		const FLandmarkDef* Def = XWLandmarks::Find(Instance.DefId);
 		if (!Def) { continue; }
-		// 有外观的画成地标（L-4e），没有的照旧画色块
+		// 有外观的画成地标，没有的画色块
 		XWWonderLook::Find(Instance.DefId, LookRows);
 		if (LookRows.Num() > 0)
 		{
@@ -345,7 +344,7 @@ void AXWMapRenderer::RebuildLandmarkOverlay(const FWorldGenResult& Result)
 		for (int32 TileIndex : Instance.Tiles)
 		{
 			const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
-			// ⚠️ 传 bWaterTile=false：水域格在缓存里存的是**水面**，色块要浮在水面上，不是海床
+			// 传 bWaterTile=false：水域格在缓存里存的是**水面**，色块要浮在水面上，不是海床
 			const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
 
 			const int32 Base = Vertices.Num();

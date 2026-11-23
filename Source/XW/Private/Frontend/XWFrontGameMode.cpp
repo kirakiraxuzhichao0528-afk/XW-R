@@ -65,7 +65,7 @@ void AXWFrontPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	// MF.3：进关卡时应用界面缩放（设置里存的值）；JP-1：语言同理
+	// 进关卡时应用界面缩放（设置里存的值）；语言同理
 	if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get())
 	{
 		Settings->ApplyUIScale();
@@ -96,11 +96,11 @@ void AXWFrontPlayerController::BeginPlay()
 		BuildVersionLabel();
 		OpenMenu();
 
-		// MF.8：从游戏关卡退回来时带的提示（读档失败的原因）；ER-6-10D D-0：带回来的数据表错误（编辑器里直接运行关卡时查出的）
+		// 从游戏关卡退回来时带的提示（读档失败的原因）、带回来的数据表错误（编辑器里直接运行关卡时查出的）
 		if (UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr)
 		{
 			const FText Notice = Session->ConsumeFrontEndNotice();
-			if (!Notice.IsEmpty()) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); XWC3Shell::ShowNotice(XWText::Get(TEXT("UI.Shell.LoadFailed")), Notice); }   // 第 97 问乙 d
+			if (!Notice.IsEmpty()) { UE_LOG(LogXW, Warning, TEXT("[XW.Front] notice: %s"), *Notice.ToString()); XWC3Shell::ShowNotice(XWText::Get(TEXT("UI.Shell.LoadFailed")), Notice); }
 			const TArray<FString> DataErrors = Session->ConsumeFrontEndDataErrors();
 			if (DataErrors.Num() > 0) { XWC3Shell::ShowDataErrors(DataErrors); }
 		}
@@ -124,7 +124,7 @@ void AXWFrontPlayerController::BuildVersionLabel()
 	BuiltTextRevision = XWText::GetRevision();
 }
 
-/** ER-6-10D D-0：开局前统一检查数据表；有错就弹错误列表，返回 false（不开局） */
+/** 开局前统一检查数据表；有错就弹错误列表，返回 false（不开局） */
 static bool PassDataCheck()
 {
 	TArray<FString> Errors;
@@ -134,7 +134,7 @@ static bool PassDataCheck()
 }
 
 // ---------------------------------------------------------------------------
-// 主菜单（C3 第 23 步）
+// 主菜单
 // ---------------------------------------------------------------------------
 
 void AXWFrontPlayerController::OpenMenu()
@@ -190,7 +190,7 @@ void AXWFrontPlayerController::StartNewGame()
 	}
 	bStarting = true;
 
-	// ⭐ MF.5：开局向导搬进了游戏关卡 —— 这里只置「开局设置」标记，切过去后由 L_XWGame 显示向导
+	// 开局向导在游戏关卡里 —— 这里只置「开局设置」标记，切过去后由 L_XWGame 显示向导
 	//    会话里的开局配置不重置：上次在向导里调过的参数保留
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
@@ -230,7 +230,7 @@ void AXWFrontPlayerController::OpenCharacterMaker()
 	}
 	bStarting = true;
 
-	// ⚠️ 刻意**不置任何会话标记** —— ⭐ 捏人台与一局游戏无关，
+	// 刻意**不置任何会话标记** —— 捏人台与一局游戏无关，
 	//    不生成世界、不跑回合。置了标记反而会让捏完回来时多一个脏状态。
 	OpenLevelDeferred(XWMaps::MakerStage,
 		XWText::Get(TEXT("Front.EnteringMaker")));
@@ -238,7 +238,7 @@ void AXWFrontPlayerController::OpenCharacterMaker()
 
 void AXWFrontPlayerController::OpenLevelDeferred(const TCHAR* LevelName, const FText& LoadingText)
 {
-	// ⭐ 先让「正在进入……」画出来一帧，下一帧再切关卡 ——
+	// 先让「正在进入……」画出来一帧，下一帧再切关卡 ——
 	//    OpenLevel 会卡住画面约 1 秒，不先给反馈看起来像点了没反应
 	XWC3Shell::ShowLoading(LoadingText);
 
@@ -280,7 +280,7 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 
 	XWC3Shell::Tick();   // 显示模式确认倒数
 
-	// 切语言或重读文字表后重建版本号（日语版 T-3；主菜单自己会重拼）；正在切关卡时不动
+	// 切语言或重读文字表后重建版本号（主菜单自己会重拼）；正在切关卡时不动
 	if (RootWidget.IsValid() && !bStarting && BuiltTextRevision != XWText::GetRevision() && GEngine && GEngine->GameViewport)
 	{
 		GEngine->GameViewport->RemoveViewportWidgetContent(RootWidget.ToSharedRef());

@@ -14,7 +14,7 @@
 
 /**
  * ============================================================================
- * MF 游戏外壳的测试（MF.1）
+ * MF 游戏外壳的测试
  * ============================================================================
  *
  * 测得了什么：样式表建得起来、字体资产找得到、九张观感关卡与两张外壳关卡都在、
@@ -33,7 +33,7 @@ bool FXWShellStyleTest::RunTest(const FString& Parameters)
 	const ISlateStyle& Style = FXWStyle::Get();
 	TestEqual(TEXT("style set name"), Style.GetStyleSetName(), FName(TEXT("XWStyle")));
 
-	// ⭐ 字体资产没导入时界面会退回引擎默认字体（中文可能缺字）—— 这里要红
+	// 字体资产没导入时界面会退回引擎默认字体（中文可能缺字）—— 这里要红
 	TestTrue(TEXT("LXGW WenKai font assets imported (Scripts/import_xw_ui_fonts.py)"), FXWStyle::AreFontsLoaded());
 
 	const FSlateFontInfo Body = FXWStyle::Font(EXWFontSize::Body);
@@ -90,13 +90,13 @@ bool FXWShellNewGameDefaultsTest::RunTest(const FString& Parameters)
 {
 	const FXWNewGameConfig Config;
 
-	// ⭐ 「照抄默认值」：地图就是生成器的默认尺寸（用户 2026-09-16 定）
+	// 「照抄默认值」：地图就是生成器的默认尺寸
 	TestEqual(TEXT("default map width 80"), Config.MapGen.HexWidth, 80);
 	TestEqual(TEXT("default map height 52"), Config.MapGen.HexHeight, 52);
 	TestTrue(TEXT("demo uses KayKit assets"), Config.bUseKayKitMeshes);
 	TestTrue(TEXT("default look = XWLooks::Default"), Config.Look == XWLooks::Default);
 
-	// ⭐ 用户 2026-09-16 定的两个渲染默认值（MF.0）
+	// 两个渲染默认值（水深 500、装饰云 0）
 	const AXWMapRenderer* Defaults = GetDefault<AXWMapRenderer>();
 	TestEqual(TEXT("renderer default water depth 500"), Defaults->KayKitSeaBedDepth, 500.0f);
 	TestEqual(TEXT("renderer places no decoration clouds by default"), Defaults->KayKitCloudSparsity, 0);
@@ -111,7 +111,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(
 
 bool FXWShellSettingsTest::RunTest(const FString& Parameters)
 {
-	// ⭐ DefaultEngine.ini 里注册的设置类要真的生效，否则界面读写的是引擎基类
+	// DefaultEngine.ini 里注册的设置类要真的生效，否则界面读写的是引擎基类
 	TestNotNull(TEXT("GameUserSettingsClassName points to UXWGameUserSettings"), UXWGameUserSettings::Get());
 
 	UXWGameUserSettings* Settings = NewObject<UXWGameUserSettings>(GetTransientPackage());

@@ -22,7 +22,7 @@ namespace
 
 UXWCM2DCharacterComponent::UXWCM2DCharacterComponent()
 {
-	// S4：动画靠组件自己推进，所以要 Tick。没在播的时候 TickComponent 立刻返回。
+	// 动画靠组件自己推进，所以要 Tick。没在播的时候 TickComponent 立刻返回。
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = true;
 }
@@ -91,6 +91,30 @@ void UXWCM2DCharacterComponent::DestroyRig()
 	NodeOrder.Empty();
 }
 
+/** BuildRig 的一步：给有渲染器的节点建精灵组件（可移动、排序、底色、prefab 自带的图） */
+static UPaperSpriteComponent* CreateNodeSprite(AActor* Owner, FName ObjectName, const FXWCM2DRigNode& Node, const FLinearColor& BowstringColor)
+{
+	UPaperSpriteComponent* Sprite =
+		NewObject<UPaperSpriteComponent>(Owner, UPaperSpriteComponent::StaticClass(), ObjectName);
+	// ⚠️ Static 的精灵组件会拒绝 SetSprite（静默返回 false），换装就全不生效。
+	Sprite->SetMobility(EComponentMobility::Movable);
+	Sprite->SetTranslucentSortPriority(Node.SortingOrder);
+	// 弦单独染色；其余一律白色，由 SetColorTarget 按需要改 RGB。
+	// ⚠️ alpha 仍然走 DefaultAlpha —— 动画会改 alpha，别在这儿写死。
+	const FLinearColor BaseRGB = UXWCM2DCharacterComponent::IsBowstringNode(Node.Name)
+		? BowstringColor : FLinearColor::White;
+	Sprite->SetSpriteColor(
+		FLinearColor(BaseRGB.R, BaseRGB.G, BaseRGB.B, Node.DefaultAlpha));
+	// prefab 自带的图先挂上；可换的部分随后由 InitState 的 ApplySprites 覆盖。
+	// ⚠️ 顺序不能反 —— 13 个节点（身体 / 头 / 影子 / Dead 组 / 表情眼）
+	// 只有这一个图源，部件表根本不管它们。
+	if (UPaperSprite* Default = Node.DefaultSprite.LoadSynchronous())
+	{
+		Sprite->SetSprite(Default);
+	}
+	return Sprite;
+}
+
 void UXWCM2DCharacterComponent::BuildRig()
 {
 	DestroyRig();
@@ -152,24 +176,7 @@ void UXWCM2DCharacterComponent::BuildRig()
 		USceneComponent* Created = nullptr;
 		if (Node.bHasRenderer)
 		{
-			UPaperSpriteComponent* Sprite =
-				NewObject<UPaperSpriteComponent>(Owner, UPaperSpriteComponent::StaticClass(), ObjectName);
-			// ⚠️ Static 的精灵组件会拒绝 SetSprite（静默返回 false），换装就全不生效。
-			Sprite->SetMobility(EComponentMobility::Movable);
-			Sprite->SetTranslucentSortPriority(Node.SortingOrder);
-			// 弦单独染色；其余一律白色，由 SetColorTarget 按需要改 RGB。
-			// ⚠️ alpha 仍然走 DefaultAlpha —— 动画会改 alpha，别在这儿写死。
-			const FLinearColor BaseRGB = IsBowstringNode(Node.Name)
-				? BowstringColor : FLinearColor::White;
-			Sprite->SetSpriteColor(
-				FLinearColor(BaseRGB.R, BaseRGB.G, BaseRGB.B, Node.DefaultAlpha));
-			// prefab 自带的图先挂上；可换的部分随后由 InitState 的 ApplySprites 覆盖。
-			// ⚠️ 顺序不能反 —— 13 个节点（身体 / 头 / 影子 / Dead 组 / 表情眼）
-			// 只有这一个图源，部件表根本不管它们。
-			if (UPaperSprite* Default = Node.DefaultSprite.LoadSynchronous())
-			{
-				Sprite->SetSprite(Default);
-			}
+			UPaperSpriteComponent* Sprite = CreateNodeSprite(Owner, ObjectName, Node, BowstringColor);
 			Created = Sprite;
 			// 部件表按短名找渲染器；精灵节点的短名彼此唯一，可以直接做索引。
 			SpriteByName.Add(Node.Name, Sprite);
@@ -221,12 +228,12 @@ void UXWCM2DCharacterComponent::BuildColorTargets()
 			}
 		});
 
-	// ⭐⭐ **Eye 不参与染色**（用户定：「眼睛本来就有预设，再加调色板太奇怪了」）。
+	// **Eye 不参与染色**：眼睛本来就有预设，再加调色板太奇怪。
 	//
-	//   ⭐ 源数据里 Eye 的 `canChangeColor` 就是 **0**，上面的循环永远轮不到它；
-	//      ⭐⭐ 20 个瞳孔预设自己就带颜色，叠一层染色只会把它们调脏。
+	//   源数据里 Eye 的 `canChangeColor` 就是 **0**，上面的循环永远轮不到它；
+	//      20 个瞳孔预设自己就带颜色，叠一层染色只会把它们调脏。
 	//
-	//   ⏳ 要接上的话四处一起：这儿、`AppearanceRoll.cpp` 的 `RollColors`
+	//   要接上的话四处一起：这儿、`AppearanceRoll.cpp` 的 `RollColors`
 	//      与 `GetColorPalette`、以及面板的 `TintTargetOf`。
 }
 
@@ -312,7 +319,7 @@ void UXWCM2DCharacterComponent::ApplySprites(const FXWCM2DPartCategoryRow& Row, 
 		{
 			continue;
 		}
-		// ⚠️ 短数组回退到 0（原 PartsManager.cs:532）。弓的两根弦各只有一张固定图，
+		// 短数组回退到 0（原 PartsManager.cs:532）。弓的两根弦各只有一张固定图，
 		// 装第 8 款弓时弦仍取第 0 张 —— 不这样做，换到第 2 款弓以后弦就没了。
 		const int32 Use = Slot.Sprites.IsValidIndex(Index) ? Index : 0;
 		if (UPaperSprite* Sprite = Slot.Sprites[Use].LoadSynchronous())
@@ -436,7 +443,7 @@ void UXWCM2DCharacterComponent::EquipPart(EXWCM2DPartsType Type, int32 Index)
 		SyncArrowVisibility();
 	}
 
-	// ⭐ 换发型时头盔版头发要换成同一款，否则戴上头盔头发会跳成另一个样式。
+	// 换发型时头盔版头发要换成同一款，否则戴上头盔头发会跳成另一个样式。
 	if (Type == EXWCM2DPartsType::Hair)
 	{
 		if (const FXWCM2DPartCategoryRow* HelmetHairRow = FindRow(EXWCM2DPartsType::HelmetHair))
@@ -528,7 +535,7 @@ void UXWCM2DCharacterComponent::ApplyColorToTarget(EXWCM2DColorTarget Target, FL
 	{
 		if (UPaperSpriteComponent* Comp = FindSpriteComp(NodeName))
 		{
-			// ⚠️ 保留节点自己的 alpha（Shadow 是 0.333），只换 RGB。
+			// 保留节点自己的 alpha（Shadow 是 0.333），只换 RGB。
 			const FLinearColor Current = Comp->GetSpriteColor();
 			Comp->SetSpriteColor(FLinearColor(Color.R, Color.G, Color.B, Current.A));
 		}
@@ -856,7 +863,7 @@ void UXWCM2DCharacterComponent::EvaluateAnimation(float Time)
 		{
 		case EXWCM2DTrackKind::Position:
 		{
-			// ⚠️ 位置曲线是**替换**节点的相对位置，不是叠加。而骨架的 Location.Y
+			// 位置曲线是**替换**节点的相对位置，不是叠加。而骨架的 Location.Y
 			// 里含着绘制序的深度偏移（sortingOrder × DepthStep）—— 直接套用曲线
 			// 会把它冲掉，40 个参与动画的节点层叠关系就全乱了。所以在这里补回来。
 			const FXWCM2DRigNode* Node = Rig->FindNodeByPath(Track.Node);
@@ -981,7 +988,7 @@ void UXWCM2DCharacterComponent::SetFacingRight(bool bRight)
 {
 	bFacingRight = bRight;
 	// 整体水平翻转。⚠️ 负缩放会翻转法线，单面材质会让精灵整个消失 ——
-	// 所以 448 个 sprite 用的必须是双面材质，见 S5a 的验收项。
+	// 所以 448 个 sprite 用的必须是双面材质。
 	FVector Scale = GetRelativeScale3D();
 	Scale.X = FMath::Abs(Scale.X) * (bRight ? 1.0f : -1.0f);
 	SetRelativeScale3D(Scale);

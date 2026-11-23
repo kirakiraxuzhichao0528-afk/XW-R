@@ -6,12 +6,12 @@
 #include "World/TileTypes.h"
 
 /**
- * 地图上的地貌装饰与起伏（像素化 3D 落地 L-4b / L-4c，2026-10-18；美术总纲第三节）
+ * 地图上的地貌装饰与起伏（美术总纲第三节）
  *
  * | 项 | 说明 |
  * | --- | --- |
  * | 数据 | `Content/XW/Data/MapDecor.csv` |
- * | Kind | Feature（地貌，Id = `EFeatureType` 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（地被，Id = `ETerrainType` 英文 Id；低模地图美术 M-3d，美术总纲 A1-07：不高过 15 厘米、成团撒） |
+ * | Kind | Feature（地貌，Id = `EFeatureType` 英文 Id）/ Relief（起伏，Id = Hills / Mountains）/ Ground（地被，Id = `ETerrainType` 英文 Id；美术总纲 A1-07：不高过 15 厘米、成团撒） |
  * | Terrain | 空 = 任何地形；填了只对那种地形。同一种 Id 有地形专属的行优先 |
  * | GroundCap | 可选列，只对 Feature 行：这种地貌的格子上最多叠几组地表组（空 = 不限；0 = 不叠）。低模地图美术 M-7c |
  * | UnderFeature | 可选列，只对 Ground 行：有地貌的格子上只从这几个组里挑（`;` 隔开；空 = 有地貌的格子不放）。M-7c |

@@ -41,7 +41,7 @@ namespace
 		{
 			Root->SetStringField(TEXT("Name"), Name.Left(XWSaveFile::MaxNameLength));
 		}
-		FXWSaveSummary WorldInfo;   // 年份、在不在临世里：上层登记的填法填（C3 第 23 步：只给存档列表看）
+		FXWSaveSummary WorldInfo;   // 年份、在不在临世里：上层登记的填法填（只给存档列表看）
 		for (const FXWSaveWorldInfoRegistrar::FFill Fill : WorldInfoFills()) { Fill(World, WorldInfo); }
 		Root->SetNumberField(TEXT("Turn"), World.GetCurrentTurn());
 		Root->SetNumberField(TEXT("Year"), WorldInfo.Year);
@@ -55,20 +55,20 @@ namespace
 
 		Root->SetObjectField(TEXT("Config"), XWNewGameConfigIO::ToJson(Config));
 
-		// 表现层登记的（弹过的布告 NB.2 等；不回头调表现层）
+		// 表现层登记的（弹过的布告等；不回头调表现层）
 		{
 			FXWSaveSummary Content;
 			Content.ShownNotices = ShownNotices;
 			for (const FSaveSectionHooks& Section : SaveSections()) { Section.Write(Content, Root.Get()); }
 		}
 
-		if (!CommandLog.IsEmpty())   // 重放（AI g7）：存档时的指令日志与行数；空的话不写
+		if (!CommandLog.IsEmpty())   // 重放：存档时的指令日志与行数；空的话不写
 		{
 			Root->SetStringField(TEXT("CommandLog"), CommandLog);
 			Root->SetNumberField(TEXT("CommandLogLines"), CommandLogLines);
 		}
 
-		// 剧情的表现层进度（玩家介入 A-3d）
+		// 剧情的表现层进度
 		Root->SetBoolField(TEXT("Tutorial"), Story.bTutorial);
 		if (Story.Seen.Num() > 0)
 		{
@@ -143,7 +143,7 @@ namespace
 		}
 		if (Version != XWSaveFile::FileVersion)
 		{
-			// ⚠️ 版本不同，后面的布局就不可信，摘要也不读
+			// 版本不同，后面的布局就不可信，摘要也不读
 			UE_LOG(LogXW, Warning, TEXT("[XW.Save] Save file version %d != %d: %s"), Version, XWSaveFile::FileVersion, *Path);
 			OutSummary.Compat = EXWSaveCompat::FileVersion;
 			return false;
@@ -157,7 +157,7 @@ namespace
 			return false;
 		}
 
-		// ⭐ 偷看世界状态的头（FXWWorld::SerializeState 先写版本号、再写规则指纹），看完退回原位
+		// 偷看世界状态的头（FXWWorld::SerializeState 先写版本号、再写规则指纹），看完退回原位
 		const int64 WorldStart = Reader.Tell();
 		int32 StateVersion = 0;
 		uint32 Fingerprint = 0;
@@ -282,7 +282,7 @@ bool XWSaveFile::LoadFromBytes(const TArray<uint8>& Bytes, const FString& What, 
 
 bool XWSaveFile::ReadSummary(const FString& Path, FXWSaveSummary& OutSummary)
 {
-	// ⚠️ 只读文件头：摘要在世界数据之前，打开归档读到摘要就停
+	// 只读文件头：摘要在世界数据之前，打开归档读到摘要就停
 	TUniquePtr<FArchive> Reader(IFileManager::Get().CreateFileReader(*Path));
 	if (!Reader)
 	{

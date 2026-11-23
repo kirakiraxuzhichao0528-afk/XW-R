@@ -13,7 +13,7 @@
 
 namespace
 {
-	// 截近景用（像素化 3D 落地 L-1f）：把镜头对到某一格
+	// 截近景用：把镜头对到某一格
 	void XWLookGoto(const TArray<FString>& Args, UWorld* World)
 	{
 		if (!World || Args.Num() < 2)
@@ -40,7 +40,7 @@ namespace
 		TEXT("Moves the map camera to a tile: XW.Look.Goto <col> <row> [distance]"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateStatic(&XWLookGoto));
 
-	// 截理性之树用（第一版落地 L9d）：焦点放在树轴外 <米> 处、朝着树，俯仰拖动量 <度>（−85 ~ −8 平时，再往上 20 度落地，再往上抬头）
+	// 截理性之树用：焦点放在树轴外 <米> 处、朝着树，俯仰拖动量 <度>（−85 ~ −8 平时，再往上 20 度落地，再往上抬头）
 	void XWLookTree(const TArray<FString>& Args, UWorld* World)
 	{
 		if (!World || Args.Num() < 2)
@@ -176,8 +176,8 @@ void AXWMapCameraPawn::SetFocusLocation(const FVector& NewLocation)
 
 	if (MapWorldWidth > 0.0f)
 	{
-		// ⚠️ 2026-09-10 起地图只画一张，横向不再回卷 ——
-		//    回卷会把相机瞬移到另一头，而那一头现在是空的。
+		// 地图只画一张，横向不回卷 ——
+		//    回卷会把相机瞬移到另一头，而那一头是空的。
 		//    横纵一律限位，各留一圈余量让边缘也能看全。
 		const float MarginX = MapWorldWidth * 0.15f;
 		const float MarginY = MapWorldHeight * 0.15f;
@@ -204,7 +204,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		UpdateMapBounds();
 	}
 
-	// MF.1：暂停菜单打开时镜头不响应输入（画面照常渲染，不做引擎级暂停）
+	// 暂停菜单打开时镜头不响应输入（画面照常渲染，不做引擎级暂停）
 	if (bInputLocked)
 	{
 		if (bWasRotating)
@@ -212,7 +212,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 			PC->bShowMouseCursor = true;
 			bWasRotating = false;
 		}
-		// 锁的只是输入：开发命令摆的仰望姿势照样生效（L9d）
+		// 锁的只是输入：开发命令摆的仰望姿势照样生效
 		if (bFreeLook) { SpringArm->SetWorldRotation(FRotator(CurrentPitch, CurrentYaw, 0.0f)); }
 		if (LookDrag > 0.0f) { ApplyLook(DeltaSeconds); }
 		return;
@@ -225,13 +225,27 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 	// -----------------------------------------------------------------
 	const bool bRotating = bFreeLook && Down(EKeys::RightMouseButton);
 
-	// ⭐⭐ 按住右键时**锁住并隐藏光标**，照编辑器视口那套来。
+	UpdateCursorCapture(PC, bRotating);
+
+	float MouseDX = 0.0f;
+	float MouseDY = 0.0f;
+	PC->GetInputMouseDelta(MouseDX, MouseDY);
+
+	UpdateRotation(bRotating, MouseDX, MouseDY, DeltaSeconds);
+	UpdateZoom(PC, DeltaSeconds);
+	UpdatePan(PC, bRotating, MouseDX, MouseDY, DeltaSeconds);
+}
+
+/** Tick 的一步：右键按下 / 松开时切换光标捕获 */
+void AXWMapCameraPawn::UpdateCursorCapture(APlayerController* PC, bool bRotating)
+{
+	// 按住右键时**锁住并隐藏光标**，照编辑器视口那套来。
 	//
-	// ⚠️ 用户实机反馈「换视角很慢」。⭐ 主因多半不是灵敏度，而是光标没被捕获：
+	// 「换视角很慢」的主因多半不是灵敏度，而是光标没被捕获：
 	//    光标一撞到屏幕边缘，鼠标增量就归零，手感就是「转不过去」。
 	//    编辑器视口右键拖动时会隐藏并锁住光标，所以能一直转 —— 这里照做。
 	//
-	// ⚠️ 编辑器视口那台相机是 FEditorViewportClient，**只存在于编辑器**，
+	// 编辑器视口那台相机是 FEditorViewportClient，**只存在于编辑器**，
 	//    PIE 里用不了，只能把它的行为学过来。
 	if (bRotating != bWasRotating)
 	{
@@ -252,18 +266,18 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		}
 		bWasRotating = bRotating;
 	}
+}
 
-	float MouseDX = 0.0f;
-	float MouseDY = 0.0f;
-	PC->GetInputMouseDelta(MouseDX, MouseDY);
-
+/** Tick 的一步：右键拖动转朝向与俯仰、滚轮后回到原俯角 */
+void AXWMapCameraPawn::UpdateRotation(bool bRotating, float MouseDX, float MouseDY, float DeltaSeconds)
+{
 	if (bRotating)
 	{
 		bReturning = false;
 		const float NewYaw = CurrentYaw + MouseDX * RotateSpeed;
 		if (LookDrag > LookDescendDegrees && !FMath::IsNearlyEqual(NewYaw, CurrentYaw))
 		{
-			// 抬头段左右拖是原地环顾（用户定甲）：镜头位置不动，焦点绕镜头转过去
+			// 抬头段左右拖是原地环顾：镜头位置不动，焦点绕镜头转过去
 			const float Arm = SpringArm->TargetArmLength * FMath::Cos(FMath::DegreesToRadians(CurrentPitch));
 			const FVector Before = FRotator(0.0f, CurrentYaw, 0.0f).Vector();
 			const FVector After = FRotator(0.0f, NewYaw, 0.0f).Vector();
@@ -272,7 +286,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		CurrentYaw = NewYaw;
 
 		// ⚠️ 俯仰要夹住。贴到 ±90° 会撞上万向锁，画面会突然翻转。
-		// 过了 MaxCameraPitch 接着拖就是仰望（L9d）：下落段 + 抬头段，最高 LookUpMaxPitch
+		// 过了 MaxCameraPitch 接着拖就是仰望：下落段 + 抬头段，最高 LookUpMaxPitch
 		SetLookTotal(FMath::Clamp(CurrentPitch + LookDrag + MouseDY * RotateSpeed, MinCameraPitch,
 			MaxCameraPitch + LookDescendDegrees + (LookUpMaxPitch - MaxCameraPitch)));
 	}
@@ -287,7 +301,11 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 	{
 		SpringArm->SetWorldRotation(FRotator(CurrentPitch, CurrentYaw, 0.0f));
 	}
+}
 
+/** Tick 的一步：滚轮缩放与臂长插值 */
+void AXWMapCameraPawn::UpdateZoom(APlayerController* PC, float DeltaSeconds)
+{
 	// -----------------------------------------------------------------
 	// 缩放
 	// -----------------------------------------------------------------
@@ -295,7 +313,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 	const float WheelDelta = PC->GetInputAnalogKeyState(EKeys::MouseWheelAxis);
 	if (!FMath::IsNearlyZero(WheelDelta) && LookDrag > 0.0f)
 	{
-		bReturning = true;   // 仰望时滚轮：平滑回到开始拖之前的俯角与臂长（用户定甲）
+		bReturning = true;   // 仰望时滚轮：平滑回到开始拖之前的俯角与臂长
 	}
 	else if (!FMath::IsNearlyZero(WheelDelta))
 	{
@@ -317,17 +335,21 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		Camera->SetRelativeRotation(FRotator::ZeroRotator);
 		SpringArm->TargetOffset.Z = FMath::FInterpTo(SpringArm->TargetOffset.Z, 0.0f, DeltaSeconds, 8.0f);
 	}
+}
+
+/** Tick 的一步：WASD 与中键拖动平移 */
+void AXWMapCameraPawn::UpdatePan(APlayerController* PC, bool bRotating, float MouseDX, float MouseDY, float DeltaSeconds)
+{
+	auto Down = [PC](const FKey& Key) { return PC->IsInputKeyDown(Key); };
 
 	// -----------------------------------------------------------------
 	// 平移 —— WASD 与中键拖动
 	// -----------------------------------------------------------------
-	// ⭐ 方向按**当前朝向**算，不是世界轴。转了 90° 之后按 W 还往世界 -Y 走的话，
+	// 方向按**当前朝向**算，不是世界轴。转了 90° 之后按 W 还往世界 -Y 走的话，
 	//    操作会立刻错乱。
 	//
-	// ⚠️⚠️ **屏幕上方对应的是弹簧臂 Forward 的反向**（2026-09-10 实机验证）。
-	//    第一版按 `YawOnly.Vector()` 当作「镜头看向的方向」，结果 WASD 四个方向全反。
-	//    ⭐ 这与本文件原有注释「屏幕上方对应行号小的一侧（北）」是一致的：
-	//       默认 Yaw 90° 下，行号小的一侧是世界 −Y，正是 Forward 的反向。
+	// **屏幕上方对应的是弹簧臂 Forward 的反向**（不是 `YawOnly.Vector()`）：
+	//    屏幕上方对应行号小的一侧（北），默认 Yaw 90° 下那是世界 −Y，正是 Forward 的反向。
 	//    ⚠️ 所以这里必须整体取负，不要看到 `-` 就以为是多余的。
 	const FRotator YawOnly(0.0f, CurrentYaw, 0.0f);
 	const FVector ViewForward = -YawOnly.Vector();                                  // 屏幕上方
@@ -348,10 +370,8 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		const float ZoomScale = SpringArm->TargetArmLength / MinZoomDistance;
 		const float Speed = PanSpeed * ZoomScale * DeltaSeconds;
 
-		// ⚠️⚠️ 2026-09-23 用户实机反馈：WASD 四向全反。上面 ViewForward/ViewRight
-		//    的推导（连同那段 2026-09-10 的"已验证"注释）在这次实机测试里不成立——
-		//    以这次的直接反馈为准，整体取负修正。⚠️ 只改键盘平移这一处，
-		//    下面中键拖动那段还没人工验证过，不跟着动，免得把两个未知数搅在一起。
+		// 键盘平移再整体取负一次：实机上照上面 ViewForward/ViewRight 直接用是 WASD 四向全反，
+		//    以实机为准。只有键盘平移这一处取负；下面中键拖动那段还没人工验证过，不跟着动。
 		const FVector Delta =
 			-(ViewForward * PanInput.Y + ViewRight * PanInput.X) * Speed;
 
@@ -359,7 +379,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 	}
 
 	// 中键拖动平移：和右键旋转互斥，同时按下时以旋转为准。
-	// ⏳ 手感与方向**尚未人工验证**，若拖反了把这里的两个符号取反即可。
+	// 手感与方向**尚未人工验证**，若拖反了把这里的两个符号取反即可。
 	if (bFreeLook && !bRotating && Down(EKeys::MiddleMouseButton))
 	{
 		const float ZoomScale = SpringArm->TargetArmLength / MinZoomDistance;
@@ -372,6 +392,7 @@ void AXWMapCameraPawn::Tick(float DeltaSeconds)
 		SetFocusLocation(GetActorLocation() + FVector(Delta.X, Delta.Y, 0.0f));
 	}
 }
+
 
 void AXWMapCameraPawn::SetLookTotal(float Total)
 {
@@ -436,7 +457,7 @@ float AXWMapCameraPawn::GetEffectiveMaxZoom() const
 	// 视锥在焦点平面上的横向可见宽度 ≈ 2 * 臂长 * tan(水平视场角 / 2)。
 	// 要求它不超过一张图宽，反解出臂长上限。
 	//
-	// ⭐ 84 格 × √3 × 100 ≈ 14549 的中图、默认 90° 视场角下，
+	// 84 格 × √3 × 100 ≈ 14549 的中图、默认 90° 视场角下，
 	//    上限约 7274 —— 刚好能看满一整张图，再远就开始看见副本了。
 	const float HalfFovRadians = FMath::DegreesToRadians(
 		FMath::Clamp(Camera->FieldOfView, 10.0f, 170.0f) * 0.5f);

@@ -16,7 +16,7 @@
 
 namespace
 {
-	/** `Content/XW/Data/Portrait.csv`（玩家介入 E-4c）：头像取景与摆放 */
+	/** `Content/XW/Data/Portrait.csv`：头像取景与摆放 */
 	struct FPortraitConfig
 	{
 		int32 Resolution = 256;
@@ -42,7 +42,7 @@ namespace
 			const FString Key = T.Get(Row, KeyCol);
 			float V = 0.0f;
 			if (!XWData::ParseFloat(T, Row, ValueCol, V, OutErrors)) { continue; }
-			if (Key == TEXT("Resolution")) { C.Resolution = FMath::Clamp((int32)V, 32, 1024); }
+			if (Key == TEXT("Resolution")) { C.Resolution = FMath::Clamp(static_cast<int32>(V), 32, 1024); }
 			else if (Key == TEXT("HeadFraction")) { C.HeadFraction = FMath::Clamp(V, 0.05f, 1.0f); }
 			else if (Key == TEXT("CenterFromTop")) { C.CenterFromTop = FMath::Clamp(V, 0.0f, 1.0f); }
 			else if (Key == TEXT("CameraDistance")) { C.CameraDistance = FMath::Max(V, 10.0f); }

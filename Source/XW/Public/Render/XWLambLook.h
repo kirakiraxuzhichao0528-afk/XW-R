@@ -15,14 +15,14 @@ class UMaterialInstanceDynamic;
 
 /**
  * ============================================================================
- * 地图的灯光与天空（画风重做 G-2 / G-4 / G-7，DevDocs/5-Flow/Plans/画风重做.md）
+ * 地图的灯光与天空（DevDocs/5-Flow/Plans/画风重做.md）
  * ============================================================================
  *
  * | 项 | 说明 |
  * | --- | --- |
  * | 替代什么 | 演示关卡 `XWLook_*`（素材包的灯光、雾、后处理、天空盒）。开了它，地图里 `UXWLookSubsystem::SetLook` 不再加载演示关卡 |
  * | 自带 | 太阳（夜里是月亮，同一盏平行光换方向与颜色）、天光（拍自做天空）、高度雾、自做天空球 `M_XWLambSky`、三阶 + 墨线后处理 `M_XWToonPost`；地图上关 Lumen |
- * | 昼夜 | 跟着游戏里的年走（第 196 问乙，2026-11-22）：几点 = 开局几点 + 每年走几个钟头 × 第几年，同一年里不动（临世、召见期间也不动）；换年时用「换年过渡几秒」走过去，一下子跨好几年（读档）直接跳。关键帧同 three.js 样张（夜 · 黎明 · 白天 · 黄昏） |
+ * | 昼夜 | 跟着游戏里的年走：几点 = 开局几点 + 每年走几个钟头 × 第几年，同一年里不动（临世、召见期间也不动）；换年时用「换年过渡几秒」走过去，一下子跨好几年（读档）直接跳。关键帧同 three.js 样张（夜 · 黎明 · 白天 · 黄昏） |
  * | 材质 | `Scripts/create_xw_lamb_look.py` 生成 |
  * ============================================================================
  */
@@ -51,7 +51,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "昼夜循环"))
 	bool bCycle = true;
 
-	/** 一年走几个钟头：3 = 8 年一个昼夜（第 196 问乙） */
+	/** 一年走几个钟头：3 = 8 年一个昼夜 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "每年走几个钟头", ClampMin = "0", ClampMax = "24"))
 	float HoursPerYear = 3.0f;
 
@@ -77,7 +77,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "墨线宽（像素）"))
 	float InkWidth = 1.4f;
 
-	/** 鱼眼（用户 2026-11-02，咩咩启示录的镜头）：0 = 不弯；越大中间越鼓、四周越往下弯 */
+	/** 鱼眼（咩咩启示录的镜头）：0 = 不弯；越大中间越鼓、四周越往下弯 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "鱼眼强度", ClampMin = "0", ClampMax = "0.5"))
 	float FisheyeStrength = 0.12f;
 

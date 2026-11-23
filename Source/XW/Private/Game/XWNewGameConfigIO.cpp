@@ -59,7 +59,7 @@ void XWNewGameConfigIO::FromJson(const FJsonObject& Root, FXWNewGameConfig& InOu
 				double Value = 0.0;
 				if ((*MapGen)->TryGetNumberField(Entry.Key.ToString(), Value))
 				{
-					Entry.Set(InOutConfig.MapGen, FMath::Clamp((float)Value, Entry.Min, Entry.Max));
+					Entry.Set(InOutConfig.MapGen, FMath::Clamp(static_cast<float>(Value), Entry.Min, Entry.Max));
 				}
 			}
 		}
@@ -108,7 +108,7 @@ bool XWNewGameConfigIO::Load(FXWNewGameConfig& InOutConfig)
 		return false;
 	}
 
-	// ⭐ 从当前配置（默认值）起步：文件里缺的项保持默认
+	// 从当前配置（默认值）起步：文件里缺的项保持默认
 	FXWNewGameConfig Loaded = InOutConfig;
 	FromJson(*Root, Loaded);
 	InOutConfig = Loaded;

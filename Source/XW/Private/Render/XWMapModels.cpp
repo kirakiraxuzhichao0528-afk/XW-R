@@ -36,14 +36,14 @@ namespace
 		const int32 IdCol = T.FindColumn(TEXT("Id"));
 		const int32 ModelCol = T.FindColumn(TEXT("Model"));
 		const int32 ScaleCol = T.FindColumn(TEXT("Scale"));
-		const int32 OffXCol = T.FindColumn(TEXT("OffsetX"));   // 以下可选（M-8）
+		const int32 OffXCol = T.FindColumn(TEXT("OffsetX"));   // 以下可选
 		const int32 OffYCol = T.FindColumn(TEXT("OffsetY"));
 		const int32 YawCol = T.FindColumn(TEXT("Yaw"));
 		const int32 HidesCol = T.FindColumn(TEXT("Hides"));
-		const int32 TierCol = T.FindColumn(TEXT("Tier"));       // 画风重做 G-5
+		const int32 TierCol = T.FindColumn(TEXT("Tier"));       // 档位（见头文件的表）
 		const int32 OnTierCol = T.FindColumn(TEXT("OnTier"));
 		const int32 PathwayCol = T.FindColumn(TEXT("Pathway"));
-		const int32 LiftCol = T.FindColumn(TEXT("Lift"));       // C3-9
+		const int32 LiftCol = T.FindColumn(TEXT("Lift"));       // 台面高（见头文件的表）
 		auto ParseInt = [&](int32 Row, int32 Col, const TCHAR* Name, int32& Out)
 		{
 			const FString V = Col != INDEX_NONE ? T.Get(Row, Col).TrimStartAndEnd() : FString();
@@ -53,12 +53,12 @@ namespace
 			return true;
 		};
 
-		TSet<FString> DistrictIds;   // District 行的 Id 是楼线（2.0 落地 B5），Base 行另认城心 CityCenter
+		TSet<FString> DistrictIds;   // District 行的 Id 是楼线，Base 行另认城心 CityCenter
 		for (const FBuildingDef& Def : XWBuilding::GetAll()) { DistrictIds.Add(Def.Line.ToString()); }
 		DistrictIds.Add(TEXT("CityCenter"));
 		TSet<FString> GroundIds;   // CityBody 的 Id：地形或地貌
-		for (int32 K = 0; K < (int32)ETerrainType::Num; ++K) { GroundIds.Add(GetTerrainId((ETerrainType)K)); }
-		for (int32 F = 1; F < (int32)EFeatureType::Num; ++F) { GroundIds.Add(GetFeatureId((EFeatureType)F)); }
+		for (int32 K = 0; K < static_cast<int32>(ETerrainType::Num); ++K) { GroundIds.Add(GetTerrainId(static_cast<ETerrainType>(K))); }
+		for (int32 F = 1; F < static_cast<int32>(EFeatureType::Num); ++F) { GroundIds.Add(GetFeatureId(static_cast<EFeatureType>(F))); }
 
 		TArray<FXWMapModelRow> Out;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -108,7 +108,7 @@ namespace
 			}
 			else if (R.Kind == TEXT("Improvement"))
 			{
-				FString ImpId = R.Id.ToString(), ResId, Look;   // 「改良+资源」：这种改良建在这种资源上时的样子（2.0 落地 B5）；「改良@Look」：神的地形底座上的变体（C3-9）
+				FString ImpId = R.Id.ToString(), ResId, Look;   // 「改良+资源」：这种改良建在这种资源上时的样子；「改良@Look」：神的地形底座上的变体
 				{
 					FString Head;
 					if (ImpId.Split(TEXT("@"), &Head, &Look)) { ImpId = Head; }

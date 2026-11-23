@@ -14,7 +14,7 @@ struct FXWModelFX;
  * 渲染器构造时建一份（`AXWMapRenderer::Impl`）。
  */
 
-// --- 效果层（地图美术重做 R-8；`XWModelFX.h`、`Scripts/import_prim_fx.py`）---------------------------------
+// --- 效果层（`XWModelFX.h`、`Scripts/import_prim_fx.py`）---------------------------------
 //   两组：0 = 地图层（装饰、天然神迹，重建地图时清），1 = 标记层（区域、楼、改良、构筑神迹，刷新标记时清）
 struct FXWReactRef
 {

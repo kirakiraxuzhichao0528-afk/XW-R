@@ -47,7 +47,7 @@ namespace
 	TAutoConsoleVariable<int32> CVarGameAutopilot(TEXT("xw.game.autopilot"), 0,
 		TEXT("C3 10b: 1 = old autopilot (the stand-in runs the court and sudden cases; no year report, no court entry); 0 = the player plays (default)"));
 
-	/** 存档摘要里的年份、在不在临世里（只给存档列表看）：存档不回头调御前日，由游戏流程这里登记（代码规范落地 B6） */
+	/** 存档摘要里的年份、在不在临世里（只给存档列表看）：存档不回头调御前日，由游戏流程这里登记 */
 	void FillSaveWorldInfo(const FXWWorld& World, FXWSaveSummary& Out)
 	{
 		Out.Year = XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).Year;
@@ -62,7 +62,7 @@ AXWDemoGameMode::AXWDemoGameMode()
 	PlayerControllerClass = AXWDemoPlayerController::StaticClass();
 }
 
-// ⚠️ 析构写在 .cpp：TUniquePtr<FXWWorld> 需要完整类型
+// 析构写在 .cpp：TUniquePtr<FXWWorld> 需要完整类型
 AXWDemoGameMode::~AXWDemoGameMode() = default;
 
 void AXWDemoGameMode::BeginPlay()
@@ -71,11 +71,11 @@ void AXWDemoGameMode::BeginPlay()
 
 	UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
 
-	// ⭐ MF.8：从主菜单读档进来
+	// 从主菜单读档进来
 	FString LoadPath;
 	if (Session && Session->ConsumeLoadRequest(LoadPath))
 	{
-		// 先读摘要，按存档里的观感搭场景 —— 免得先挂一套观感再换一套。⭐ 不改会话里的开局配置（用户定 B）
+		// 先读摘要，按存档里的观感搭场景 —— 免得先挂一套观感再换一套。不改会话里的开局配置
 		FXWSaveSummary Summary;
 		FXWNewGameConfig SceneConfig = Session->GetNewGameConfig();
 		if (XWSaveFile::ReadSummary(LoadPath, Summary) && Summary.IsLoadable())
@@ -108,7 +108,7 @@ void AXWDemoGameMode::BeginPlay()
 
 	if (Session && Session->ConsumeSetupRequest())
 	{
-		// ⭐ 从主菜单来：先进开局设置，等向导点「开始游戏」
+		// 从主菜单来：先进开局设置，等向导点「开始游戏」
 		bInSetup = true;
 		UE_LOG(LogXW, Log, TEXT("[XW.Demo] Entering new-game setup"));
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
@@ -119,7 +119,7 @@ void AXWDemoGameMode::BeginPlay()
 	}
 
 	// 编辑器里直接运行本关卡：按会话配置立即开局
-	// ⭐ ER-6-10D D-0：这条路没经过主菜单，在这里统一检查数据表；有错带着错误列表退回主菜单
+	// 这条路没经过主菜单，在这里统一检查数据表；有错带着错误列表退回主菜单
 	{
 		TArray<FString> DataErrors;
 		if (XWData::CheckAll(DataErrors) > 0)
@@ -168,8 +168,8 @@ void AXWDemoGameMode::PrepareScene(const FXWNewGameConfig& Config)
 		UE_LOG(LogXW, Error, TEXT("[XW.Demo] Renderer failed to spawn; the map cannot be drawn"));
 	}
 
-	// ⭐ 纸娃娃层（2026-09-21）：把地图上的人摆成真正的 2D 角色。
-	// ⚠️ 生不出来不致命 —— 人仍然有白膜锥子，只是没有脸。
+	// 纸娃娃层：把地图上的人摆成真正的 2D 角色。
+	// 生不出来不致命 —— 人仍然有白膜锥子，只是没有脸。
 	{
 		FActorSpawnParameters LayerParams;
 		LayerParams.Name = TEXT("XWMapCharacterLayer");
@@ -189,9 +189,9 @@ void AXWDemoGameMode::RefreshView()
 		return;
 	}
 
-	// ⭐⭐ 顺序要紧：先摆纸娃娃、再刷白膜 ——
-	//    ⚠️ 白膜那一层要读 `bDrawPersonMarkers`，而那个开关由纸娃娃层的结果定。
-	const FCivilizationHandle FogViewer = GetFogViewer();   // 战争迷雾（E-5）
+	// 顺序要紧：先摆纸娃娃、再刷白膜 ——
+	//    白膜那一层要读 `bDrawPersonMarkers`，而那个开关由纸娃娃层的结果定。
+	const FCivilizationHandle FogViewer = GetFogViewer();   // 战争迷雾
 	if (CharacterLayer) { CharacterLayer->FogViewer = FogViewer; }
 	Renderer->FogViewer = FogViewer;
 	const bool bCharactersShown =
@@ -235,32 +235,32 @@ void AXWDemoGameMode::StartFromSetup(TSharedPtr<FMapGenContext> Context)
 	}
 	bInSetup = false;
 
-	// ⭐ MF.6：只在「开始游戏」时存上次的开局设置（用户定：没开局就返回的改动不留）
+	// 只在「开始游戏」时存上次的开局设置：没开局就返回的改动不留
 	if (UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr)
 	{
 		Session->SaveLastConfig();
 	}
 	StartWithContext(Context);
 
-	// ⭐ MF.8：开局那一刻先自动存一次（用户定），刚开局就退出也能继续
+	// 开局那一刻先自动存一次，刚开局就退出也能继续
 	TryAutosave(true);
 }
 
 void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 {
-	// ⭐ 这一局的配置从会话拷一份，之后与会话脱钩
+	// 这一局的配置从会话拷一份，之后与会话脱钩
 	const UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
 	RunningConfig = Session ? Session->GetNewGameConfig() : FXWNewGameConfig();
 
 	GenContext = Context;
 
-	// ⭐ 真开局走这条路 —— ⚠️ 开局剧本只在这里置位（NB.1）
+	// 真开局走这条路 —— 开局剧本只在这里置位
 	bFreshStart = true;
-	YogStartStage = EYogStartStage::Capital;   // 开局先选首都、再让亚当孕育第一人（A-4a）
+	YogStartStage = EYogStartStage::Capital;   // 开局先选首都、再让亚当孕育第一人
 
-	// 新的一局，弹过的布告从头记（NB.2）
+	// 新的一局，弹过的布告从头记
 	ShownNotices.Reset();
-	StoryProgress = FXWStoryProgress();   // 剧情进度也从头（A-3d）
+	StoryProgress = FXWStoryProgress();   // 剧情进度也从头
 
 	const double T0 = FPlatformTime::Seconds();
 
@@ -269,24 +269,24 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	World = MakeUnique<FXWWorld>();
 	ChronicleNotified = 0;
 
-	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
-	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
-	//    表现为「读档后有人顶着别人的脸」。⭐ 而这不报错。
+	// 换世界先把纸娃娃全收回 —— 句柄是「槽位 + 代次」，
+	//    新世界会把槽位从头再用一遍，于是旧表里的句柄可能**对上另一个人**，
+	//    表现为「读档后有人顶着别人的脸」。而这不报错。
 	if (CharacterLayer)
 	{
 		CharacterLayer->ReleaseAll();
 	}
 
-	// --- ⭐⭐ 出生池：把工坊里做好的那批人灌进去（S5）---
+	// --- 出生池：把工坊里做好的那批人灌进去 ---
 	//
-	//   ⚠️⚠️ 必须在 `InitializeNewGame` **之前** ——
-	//      ⭐ `SetBirthPool` 顺手把「亚当」从名单里挑出来，
+	//   ⚠️ 必须在 `InitializeNewGame` **之前** ——
+	//      `SetBirthPool` 顺手把「亚当」从名单里挑出来，
 	//      而开局造亚当就在 `InitializeNewGame` 里。
-	//      ⚠️ 顺序反了的话：亚当会随机滚，而工坊里那条会被当成孩子生出来
-	//      —— ⭐⭐ **两个亚当**，而且不报错。
+	//      顺序反了的话：亚当会随机滚，而工坊里那条会被当成孩子生出来
+	//      —— **两个亚当**，而且不报错。
 	//
-	//   ⏳ 没有 `Characters.json` 时不灌 ——
-	//      ⭐ `TickHumanEmergence` 会退回随机生成，并在日志里出声。
+	//   没有 `Characters.json` 时不灌 ——
+	//      `TickHumanEmergence` 会退回随机生成，并在日志里出声。
 	{
 		TArray<FAuthoredCharacter> Pool = XWAuthoredCharacterIO::LoadAll();
 		if (Pool.Num() > 0)
@@ -295,19 +295,19 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 		}
 	}
 
-	World->InitializeNewGame(*GenContext);   // ⭐ 真开局（用户定）
+	World->InitializeNewGame(*GenContext);   // 真开局
 	World->StartGame();
 
 	const double T1 = FPlatformTime::Seconds();
 
 	if (Renderer)
 	{
-		// ⚠️ 即使开局设置里预览过也重画一次：第三页最后一次改动可能还没来得及重建
+		// 即使开局设置里预览过也重画一次：第三页最后一次改动可能还没来得及重建
 		RunningConfig.Render.ApplyTo(*Renderer);
 		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
 	}
 
-	// ⭐ 白膜 + 纸娃娃一起刷（⚠️ 建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
+	// 白膜 + 纸娃娃一起刷（建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
 	RefreshView();
 
 	const double T2 = FPlatformTime::Seconds();
@@ -383,15 +383,15 @@ void AXWDemoGameMode::StepTurn()
 	{
 		return;
 	}
-	if (World->bGameOver)   // 玩家操控的犹格文明覆灭（A-2）：不再结束回合，再弹一次失败画面（E-9）
+	if (World->bGameOver)   // 玩家操控的犹格文明覆灭：不再结束回合，再弹一次失败画面
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面（E-9）；苏醒随 F-1 接
+			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面
 		}
 		return;
 	}
-	if (IsYogStartPending())   // 开局还没选首都（A-4a）：先做完
+	if (IsYogStartPending())   // 开局还没选首都：先做完
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
@@ -411,20 +411,20 @@ void AXWDemoGameMode::StepTurn()
 	}
 
 	const double T0 = FPlatformTime::Seconds();
-	// 回合一口气跑完（第 116 问甲：大模型不再挑决策，正式游戏不再停在规则之前等它）
-	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：先停再补，那一份从回放日志读
+	// 回合一口气跑完（大模型不挑决策，正式游戏不停在规则之前等它）
+	if (bReplaying) { StepReplayTurn(); return; }   // 重放：先停再补，那一份从回放日志读
 
-	// 托管的两个开关（C3 10b-1 甲；不进存档，每回合这里重新设）：本国的人照规则跑；主角由替身代办只在 xw.game.autopilot 开着时
+	// 托管的两个开关（不进存档，每回合这里重新设）：本国的人照规则跑；主角由替身代办只在 xw.game.autopilot 开着时
 	World->bRulesRunPlayerCiv = true;
 	World->bPlayerStandIn = IsGameAutopilot();
 	if (World->bPlayerStandIn) { XWAutopilot::RunTurn(*World, /*bInGame*/ true); }
-	else { XWAutopilot::RunChores(*World); }   // 10b-2 甲：没界面接的杂事照旧替主角办；临世与突发留给玩家
+	else { XWAutopilot::RunChores(*World); }   // 没界面接的杂事替主角办；临世与突发留给玩家
 
-	World->bHoldRuleAI = false;   // 第 116 问甲：不停（重放时 StepReplayTurn 打开过，这里关回去）
+	World->bHoldRuleAI = false;   // 不停（重放时 StepReplayTurn 打开过，这里关回去）
 	World->AdvanceTurn();
-	WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完（g7 回放日志照样一行）
+	WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完（回放日志照样一行）
 	FinishTurn(T0);
-	ModelDesk.WriteMemorials(*World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4；关着大模型时什么都不做）
+	ModelDesk.WriteMemorials(*World);   // 这回合收的奏章换成上奏的人的口吻（关着大模型时什么都不做）
 }
 
 void AXWDemoGameMode::StepTurns(int32 Count)
@@ -439,9 +439,9 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	if (YogStartStage != EYogStartStage::Capital) { return EYogStartResult::AlreadyFounded; }
 	const EYogStartResult Result = XWYogStart::Found(*World, Tile, CityName);
 	if (Result != EYogStartResult::Ok) { return Result; }
-	YogStartStage = EYogStartStage::None;   // 选好首都亚当当场生下第一人（2026-11-07，D1-5），开局完了
+	YogStartStage = EYogStartStage::None;   // 选好首都亚当当场生下第一人，开局完了
 	RefreshView();
-	ApplyC3Flow();   // C3 10b：开局两步做完，直接进第一次临世
+	ApplyC3Flow();   // 开局两步做完，直接进第一次临世
 	// 镜头对到首都（亚当生下的第一人也站在这一带）
 	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
 	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
@@ -463,7 +463,7 @@ void AXWDemoGameMode::PumpTurns()
 	while (QueuedTurns > 0 && World.IsValid() && !IsModelThinking())
 	{
 		const AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController());
-		if (StoryPC && StoryPC->IsStoryOpen()) { QueuedTurns = 0; break; }   // 弹了要玩家选的剧情：连走几回合停下（A-3f2；正式的挡回合在 A-5）
+		if (StoryPC && StoryPC->IsStoryOpen()) { QueuedTurns = 0; break; }   // 弹了要玩家选的剧情：连走几回合停下
 		--QueuedTurns;
 		StepTurn();
 	}
@@ -479,14 +479,14 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 	NotifyChronicle();
 	if (AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 	{
-		StoryPC->ShowAwaitingStories();   // 这回合发生的、等玩家选的剧情（A-3f2）
+		StoryPC->ShowAwaitingStories();   // 这回合发生的、等玩家选的剧情
 	}
-	if (World->bGameOver)   // 这回合犹格文明覆灭了（A-2）
+	if (World->bGameOver)   // 这回合犹格文明覆灭了
 	{
 		QueuedTurns = 0;
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面（E-9）；苏醒随 F-1 接
+			PC->OpenGameOver(/*bAwakening*/ false);   // 失败画面
 		}
 	}
 
@@ -497,7 +497,7 @@ void AXWDemoGameMode::FinishTurn(double StartSeconds)
 
 	TryAutosave();
 
-	// C3 10b 三之一第 4、5 行：结算完 → 大事卡（有才出）→ 那一年的年报 → 该开临世出进入提醒
+	// 结算完 → 大事卡（有才出）→ 那一年的年报 → 该开临世出进入提醒
 	if (!bReplaying && QueuedTurns == 0 && !World->bGameOver && XWC3Hud::IsOpen())
 	{
 		const int32 Seen = World->GetCurrentTurn() - 1;
@@ -520,7 +520,7 @@ void AXWDemoGameMode::ApplyC3Flow()
 	World->bPlayerStandIn = IsGameAutopilot();
 	if (World->bPlayerStandIn || bReplaying) { XWC3Hud::Close(); return; }
 	XWC3Hud::Open();
-	if (XWCourtDay::IsInCourt(*World) || XWCourtDay::IsCourtDue(*World)) { SXWCourtShell::Open(false); }   // 读档时在临世里 / 开局两步做完直接进第一次临世（10b-3 甲）
+	if (XWCourtDay::IsInCourt(*World) || XWCourtDay::IsCourtDue(*World)) { SXWCourtShell::Open(false); }   // 读档时在临世里 / 开局两步做完直接进第一次临世
 }
 
 void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
@@ -567,7 +567,7 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 		FString Source, Json;
 		if (!XWReplay::ParseLogLine(LogLines[I], Turn, Source, Json)) { continue; }
 		ReplayExpected.Add(XWReplay::NormalizeLogLine(LogLines[I]));
-		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev) || Source == GetCommandSourceId(ECommandSource::Model)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }   // 第 117 问甲：大模型的回答与给方案照日志重放（规则兜底 116 问以后不再出大模型来源的令）
+		if (Source == GetCommandSourceId(ECommandSource::Player) || Source == GetCommandSourceId(ECommandSource::Dev) || Source == GetCommandSourceId(ECommandSource::Model)) { ReplayCommands.FindOrAdd(Turn).Add(Json); }   // 大模型的回答与给方案照日志重放（规则兜底不出大模型来源的令）
 		ReplayEndTurn = FMath::Max(ReplayEndTurn, Turn);
 	}
 	if (ReplayEndTurn <= SaveTurn && !ReplayCommands.Contains(SaveTurn)) { OutError = TEXT("Nothing to replay in the log after this save"); return false; }
@@ -655,10 +655,10 @@ void AXWDemoGameMode::NotifyChronicle()
 	const TArray<FChronicleEntry>& Entries = World->GetChronicle().GetEntries();
 	const int32 From = FMath::Clamp(ChronicleNotified, 0, Entries.Num());
 	ChronicleNotified = Entries.Num();
-	if (bInSetup || bReplaying) { return; }   // 开局准备时记的不弹；重放时原来弹过了，不再弹（g7）
+	if (bInSetup || bReplaying) { return; }   // 开局准备时记的不弹；重放时弹过了，不再弹
 	AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController());
 	if (!PC) { return; }
-	const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*World);   // 玩家是犹格的文明（用户 2026-10-06）
+	const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*World);   // 玩家是犹格的文明
 	for (int32 I = From; I < Entries.Num(); ++I)
 	{
 		const FChronicleEntry& E = Entries[I];
@@ -670,7 +670,7 @@ void AXWDemoGameMode::TryAutosave(bool bOpening)
 {
 	const UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
 	const int32 Interval = Settings ? Settings->GetAutosaveIntervalTurns() : 0;
-	if (Interval <= 0 || !World.IsValid() || bInSetup || bReplaying)   // 重放时不自动存档（g7）
+	if (Interval <= 0 || !World.IsValid() || bInSetup || bReplaying)   // 重放时不自动存档
 	{
 		return;
 	}
@@ -681,7 +681,7 @@ void AXWDemoGameMode::TryAutosave(bool bOpening)
 		return;
 	}
 
-	// ⚠️ 同步存在游戏线程上；耗时见 [XW.Save] 日志，太慢再挪后台
+	// 同步存在游戏线程上；耗时见 [XW.Save] 日志，太慢再挪后台
 	const bool bOk = SaveGameTo(XWSaveFile::GetSlotPath(XWSaveFile::GetAutosaveSlotName(Turn)));
 	if (bOk)
 	{
@@ -707,7 +707,7 @@ void AXWDemoGameMode::ReturnToFrontEnd()
 }
 
 // ---------------------------------------------------------------------------
-// 存读档（MF.7）
+// 存读档
 // ---------------------------------------------------------------------------
 
 bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
@@ -716,17 +716,17 @@ bool AXWDemoGameMode::SaveGameTo(const FString& Path, const FString& Name)
 	{
 		return false;
 	}
-	if (IsModelThinking())   // 这回合的规则还没补跑：存下来读档后就少了这一步（g2 用户定甲）
+	if (IsModelThinking())   // 这回合的规则还没补跑：存下来读档后就少了这一步
 	{
 		UE_LOG(LogXW, Display, TEXT("[XW.Demo] Model is thinking; cannot save"));
 		return false;
 	}
-	if (IsYogStartPending())   // 开局没做完（A-4a）：存档不记这一步，读回来就接不上
+	if (IsYogStartPending())   // 开局没做完：存档不记这一步，读回来就接不上
 	{
 		UE_LOG(LogXW, Display, TEXT("[XW.Demo] Capital not chosen / Adam child not born yet; cannot save"));
 		return false;
 	}
-	FlushCommandLog();   // g7：存档里记下指令日志写到第几行，重放从这一行往后读
+	FlushCommandLog();   // 存档里记下指令日志写到第几行，重放从这一行往后读
 	return XWSaveFile::Save(Path, *World, RunningConfig, Name, ShownNotices, FPaths::GetCleanFilename(CommandLogPath), CommandLogFlushed - CommandLogFileStart, StoryProgress);
 }
 
@@ -735,10 +735,10 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = XWText::Str(TEXT("Demo.NoWorld")); return R; }
 	Command.Source = ECommandSource::Player;
 	if (!Command.Issuer.IsSet()) { Command.Issuer = XWGovernor::GetMonarch(*World, Civ); }
-	if (Command.Verb == ECommandVerb::Speak) { Command.bFlag = XWLLM::IsEnabled(); }   // 对话（L8b-5）：开着大模型就等它演
+	if (Command.Verb == ECommandVerb::Speak) { Command.bFlag = XWLLM::IsEnabled(); }   // 对话：开着大模型就等它演
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
 	if (Result.bOk && Command.Verb == ECommandVerb::Speak && Command.bFlag) { ModelDesk.ReplyDialogues(*World); }
-	if (Result.bOk && Command.Verb == ECommandVerb::Talk && Command.Id == FName(TEXT("AskAll"))) { ModelDesk.ProposeDialogues(*World); }   // 给方案（第 117 问甲）：开着大模型时提办法的人挑办法、写理由与心声；界面 C3 的「征询众人」也走这里
+	if (Result.bOk && Command.Verb == ECommandVerb::Talk && Command.Id == FName(TEXT("AskAll"))) { ModelDesk.ProposeDialogues(*World); }   // 给方案：开着大模型时提办法的人挑办法、写理由与心声；界面 C3 的「征询众人」也走这里
 	UE_LOG(LogXW, Log, TEXT("[XW.Demo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
 }
@@ -760,13 +760,13 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 		return false;
 	}
 	if (!LoadWorldFromBytes(Bytes, Path)) { return false; }
-	ApplyC3Flow();   // C3 10b：读档后新常驻层；在临世里直接开外壳（年报、大事卡不再弹，10b-6 甲）
+	ApplyC3Flow();   // 读档后新常驻层；在临世里直接开外壳（年报、大事卡不弹）
 	return true;
 }
 
 bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FString& What)
 {
-	// ⚠️ 先读进一个全新的世界，成功了再换：读坏了当前这一局不受影响
+	// 先读进一个全新的世界，成功了再换：读坏了当前这一局不受影响
 	TUniquePtr<FXWWorld> Loaded = MakeUnique<FXWWorld>();
 	FXWSaveSummary Summary;
 	if (!XWSaveFile::LoadFromBytes(Bytes, What, *Loaded, Summary))
@@ -776,12 +776,12 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 
 	const double T0 = FPlatformTime::Seconds();
 
-	// ⭐ 这一局的配置换成存档里的（光照 / 美术 / 地图参数）；会话里的开局配置不动（用户定 B）
+	// 这一局的配置换成存档里的（光照 / 美术 / 地图参数）；会话里的开局配置不动
 	const bool bKayKit = Renderer ? Renderer->bUseKayKitMeshes : RunningConfig.bUseKayKitMeshes;
 	RunningConfig = Summary.Config;
 	RunningConfig.bUseKayKitMeshes = bKayKit;
 
-	// ⭐ 生成上下文不在存档里：按存档的地图参数重新生成，只用来画高度（生成器是确定性的）
+	// 生成上下文不在存档里：按存档的地图参数重新生成，只用来画高度（生成器是确定性的）
 	TSharedPtr<FMapGenContext> Context = MakeShared<FMapGenContext>();
 	const FMapGenerator Generator;
 	Generator.Generate(RunningConfig.MapGen, *Context);
@@ -789,12 +789,12 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 	ModelDesk.Cancel();   // 读档：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
 	World = MoveTemp(Loaded);
-	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹（C2）
+	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹
 	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
 
-	// ⚠️⚠️ 换世界先把纸娃娃全收回 —— ⭐ 句柄是「槽位 + 代次」，
-	//    新世界会把槽位从头再用一遍，⚠️ 于是旧表里的句柄可能**对上另一个人**，
-	//    表现为「读档后有人顶着别人的脸」。⭐ 而这不报错。
+	// 换世界先把纸娃娃全收回 —— 句柄是「槽位 + 代次」，
+	//    新世界会把槽位从头再用一遍，于是旧表里的句柄可能**对上另一个人**，
+	//    表现为「读档后有人顶着别人的脸」。而这不报错。
 	if (CharacterLayer)
 	{
 		CharacterLayer->ReleaseAll();
@@ -802,16 +802,16 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 	GenContext = Context;
 	bInSetup = false;
 
-	// ⚠️⚠️ 读档不是真开局 —— ⭐ 不该再把开局剧本弹一遍（NB.1）
+	// 读档不是真开局 —— 不该再把开局剧本弹一遍
 	bFreshStart = false;
 	YogStartStage = EYogStartStage::None;   // 存档都是开局完了以后的（A-4a：差着的时候不让存）
 
-	// 弹过的布告换成存档里那份（NB.2）：`Once` 靠它在读档后仍然拦住屏障那条
+	// 弹过的布告换成存档里那份：`Once` 靠它在读档后仍然拦住屏障那条
 	ShownNotices = Summary.ShownNotices;
-	StoryProgress = Summary.Story;   // 新手指引开关、播过的剧情（A-3d）
+	StoryProgress = Summary.Story;   // 新手指引开关、播过的剧情
 	if (AXWDemoPlayerController* StoryPC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 	{
-		StoryPC->ShowAwaitingStories();   // 存档里还在等玩家选的剧情：重新弹（A-3f2）
+		StoryPC->ShowAwaitingStories();   // 存档里还在等玩家选的剧情：重新弹
 	}
 
 	if (UXWLookSubsystem* Looks = GetWorld()->GetSubsystem<UXWLookSubsystem>())
@@ -825,7 +825,7 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 		Renderer->BuildFromWorld(World->GetGenResult(), GenContext.Get());
 	}
 
-	// ⭐ 白膜 + 纸娃娃一起刷（⚠️ 建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
+	// 白膜 + 纸娃娃一起刷（建图之后才刷：顶面高度要等 `BuildFromWorld` 填缓存）
 	RefreshView();
 
 	FocusCameraOnMap();

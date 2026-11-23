@@ -9,31 +9,27 @@
 class UCameraComponent;
 class USpringArmComponent;
 class AXWMapRenderer;
+class APlayerController;
 
 /**
  * ============================================================================
  * AXWMapCameraPawn —— 地图相机
  * ============================================================================
  *
- * 【⚠️ 2026-09-10 改为自由镜头】
- *   原为固定视角（俯仰与偏航写死），⭐ 用户实机看过之后定：**改自由镜头**。
+ * 【自由镜头】
  *   右键拖动旋转与调俯仰，WASD / 中键拖动平移，滚轮缩放。
  *
- *   ⚠️⚠️ 这与设计文档 L8 的一条旧决定冲突，冲突是**已知且刻意**的：
- *      L8 定「固定视角不可旋转」，理由是 2.5D 精灵放在 3D 地形上，
- *      相机能转的话每个建筑都要多朝向图（或做成公告板，但那样很假）。
- *      ⭐ 现阶段地图是纯几何体、没有任何精灵，这条代价还不存在；
- *         而看地形、查生成结果时自由镜头好用得多。
- *      ⏳ 等 2.5D 美术真正进场时，把 bFreeLook 关掉即可退回固定视角 ——
- *         固定视角的那套参数（CameraPitch / FixedYaw）**原样保留着**。
+ *   固定视角（俯仰与偏航写死）的理由是 2.5D 精灵放在 3D 地形上时，
+ *      相机能转的话每个建筑都要多朝向图（或做成公告板）。
+ *      地图上的建筑是 3D 模型，没有这条代价；看地形、查生成结果时自由镜头好用得多。
+ *      要退回固定视角把 bFreeLook 关掉 —— 那套参数（CameraPitch / FixedYaw）**留着**。
  *
- * 【⚠️ 不再横向回卷】
- *   同日改为**单张地图**（渲染器 bDrawWrapCopies 默认关）。
- *   相机的横坐标因此改为与纵向一样做限位，不再 Fmod 回卷。
- *   ⭐ 拉远看到三张图拼接的问题也随之消失。
+ * 【不横向回卷】
+ *   **单张地图**（渲染器 bDrawWrapCopies 默认关）。
+ *   相机的横坐标与纵向一样做限位，不 Fmod 回卷；拉远也看不到三张图拼接。
  *
  * 【输入用直接轮询，不走绑定】
- *   ⚠️ 这是开发期的临时做法。正式的输入层要用 Enhanced Input + 资产配置，
+ *   这是开发期的临时做法。正式的输入层要用 Enhanced Input + 资产配置，
  *      那时才有重绑定、手柄、上下文切换这些东西。
  *      现阶段直接读按键状态，好处是**零资产依赖**、不会因为输入配置没做好而卡住验证。
  * ============================================================================
@@ -54,24 +50,24 @@ public:
 	float CameraPitch = -55.0f;
 
 	/**
-	 * ⭐ 自由镜头总开关（2026-09-10 起默认开）。
+	 * 自由镜头总开关（默认开）。
 	 *
 	 * 开：右键拖动改朝向与俯仰，WASD / 中键拖动平移，滚轮缩放。
 	 * 关：退回固定视角 —— 用下面的 CameraPitch 与 FixedYaw，只能平移缩放。
-	 *     ⏳ 2.5D 精灵进场后多半要关回去，见类注释里的 L8 说明。
+	 *     见类注释「自由镜头」。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|Camera")
 	bool bFreeLook = true;
 
-	/** 固定视角下的朝向。⚠️ 也是自由镜头的初始朝向 */
+	/** 固定视角下的朝向。也是自由镜头的初始朝向 */
 	UPROPERTY(EditAnywhere, Category = "XW|Camera")
 	float FixedYaw = 90.0f;
 
 	/**
 	 * 右键拖动的旋转灵敏度（度 / 鼠标增量）。
 	 *
-	 * ⚠️ 2026-09-10 从 0.35 提到 1.6，用户实机试后定为 **1.0**。
-	 *    ⭐ 但慢的主因多半不是这个数，而是**光标没被捕获** ——
+	 * 默认 **1.0**（实机试过）。
+	 *    转得慢的主因多半不是这个数，而是**光标没被捕获** ——
 	 *       撞到屏幕边就转不动了。见 Tick 里的捕获处理。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|Camera")
@@ -89,7 +85,7 @@ public:
 	float MaxCameraPitch = -8.0f;
 
 	/**
-	 * 仰望（第一版落地 L9d，地图渲染器卡「理性之树与天空屏障」）：俯仰一根拖动量连着。
+	 * 仰望（地图渲染器卡「理性之树与天空屏障」）：俯仰一根拖动量连着。
 	 * 拖到 MaxCameraPitch 后继续往上拖 LookDescendDegrees 度是「下落段」：俯仰停住，臂长从当时的值收到 GroundViewArm；
 	 * 再往上是「抬头段」：镜头原地不动、镜头组件自己往上转，到 LookUpMaxPitch。往下拖原路回去；滚轮回到开始拖之前的俯角与臂长
 	 */
@@ -118,11 +114,11 @@ public:
 	float MaxZoomDistance = 14000.0f;
 
 	/**
-	 * ⭐ 把最大拉远限制到「横向刚好看满一张图」。
+	 * 把最大拉远限制到「横向刚好看满一张图」。
 	 *
-	 * ⚠️ 渲染器默认在左右各画一份副本（bDrawWrapCopies），为的是
+	 * 渲染器默认在左右各画一份副本（bDrawWrapCopies），为的是
 	 *    横向回卷时画面连续。但拉得太远就会**同时看见三张图**，
-	 *    看起来像三张地图拼在一起 —— 2026-09-10 用户反馈的正是这个。
+	 *    看起来像三张地图拼在一起。
 	 *
 	 * 开着这条，最大拉远按地图宽度与视场角算出来，
 	 * 横向可见范围恰好不超过一张图宽，副本只在边缘补画面、不会成排出现。
@@ -144,13 +140,13 @@ public:
 	/**
 	 * 移动焦点，并把横纵坐标都限位在单张地图加一圈余量之内。
 	 *
-	 * ⚠️ 2026-09-10 起**不再横向回卷** —— 地图只画一张，飞出去外面是空的。
+	 * **不横向回卷** —— 地图只画一张，飞出去外面是空的。
 	 */
 	void SetFocusLocation(const FVector& NewLocation);
 
 	/**
 	 * 当前实际生效的最大拉远。
-	 * ⏳ 只在重新打开渲染器的左右副本（bDrawWrapCopies）时才有意义 ——
+	 * 只在重新打开渲染器的左右副本（bDrawWrapCopies）时才有意义 ——
 	 *    单张地图下拉多远都不会看见副本，所以 bLimitZoomToMapWidth 默认关。
 	 */
 	float GetEffectiveMaxZoom() const;
@@ -188,13 +184,13 @@ private:
 	/** 缓存场景里的地图渲染器，用来取地图尺寸做环绕与限位 */
 	TWeakObjectPtr<AXWMapRenderer> MapRenderer;
 
-	float TargetZoomDistance = 5100.0f;   // 默认镜头近一档（ZoomStep 900；原 6000，Q-010，L9b，实机看了再定）
+	float TargetZoomDistance = 5100.0f;   // 默认镜头近一档（ZoomStep 900；Q-010，实机看了再定）
 
 	/** 地图的世界尺寸。宽度用于横向回卷，高度用于纵向限位 */
 	float MapWorldWidth = 0.0f;
 	float MapWorldHeight = 0.0f;
 
-	/** 自由镜头的当前朝向与俯仰。⚠️ 初值在 BeginPlay 里从 FixedYaw / CameraPitch 取 */
+	/** 自由镜头的当前朝向与俯仰。初值在 BeginPlay 里从 FixedYaw / CameraPitch 取 */
 	float CurrentYaw = 90.0f;
 	float CurrentPitch = -55.0f;
 
@@ -211,6 +207,11 @@ private:
 
 	/** 把「俯仰 + 拖过的度数」拆回 CurrentPitch 与 LookDrag */
 	void SetLookTotal(float Total);
+	/** Tick 的几步（按这个次序调）：光标捕获、旋转与俯仰、缩放、平移 */
+	void UpdateCursorCapture(APlayerController* PC, bool bRotating);
+	void UpdateRotation(bool bRotating, float MouseDX, float MouseDY, float DeltaSeconds);
+	void UpdateZoom(APlayerController* PC, float DeltaSeconds);
+	void UpdatePan(APlayerController* PC, bool bRotating, float MouseDX, float MouseDY, float DeltaSeconds);
 	/** 仰望时：臂长、镜头抬头、离地兜底 */
 	void ApplyLook(float DeltaSeconds);
 };

@@ -6,14 +6,14 @@
 
 /**
  * ============================================================================
- * 模型效果表（2026-10-25 地图美术重做 R-8）：`Content/XW/Data/ModelFX.json`
+ * 模型效果表：`Content/XW/Data/ModelFX.json`
  * ============================================================================
  *
  * 由 `Scripts/three/build_models.mjs` 从 three.js 模型库导出（网页 `Scripts/three/showcase.html` 用同一份描述），
  * 按模型名（= /Game/XW/Prim/Meshes/ 下的网格名）查：灯、粒子、雾、特殊着色面、低语、建模时埋的发射点（烟囱、火盆、钟……）。
  * 发射点在读表时就换成粒子（同 `Scripts/three/fx.mjs` 的 createFX 那张表）。
  *
- * ⚠️ 位置是 three 的模型本地坐标（厘米、Y 朝上、门朝 +Z）；UE 里是 (x, z, y)（glTF 导入时 Y、Z 对调），`ToUE` 换算。
+ * 位置是 three 的模型本地坐标（厘米、Y 朝上、门朝 +Z）；UE 里是 (x, z, y)（glTF 导入时 Y、Z 对调），`ToUE` 换算。
  * 渲染器怎么画见 `AXWMapRenderer` 的效果层（SpawnModelFX）；材质见 `Scripts/import_prim_fx.py`。
  * ============================================================================
  */

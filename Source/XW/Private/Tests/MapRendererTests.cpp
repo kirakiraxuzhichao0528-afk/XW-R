@@ -242,12 +242,8 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 	// -----------------------------------------------------------------
 	// 横向限位
 	// -----------------------------------------------------------------
-	// ⚠️⚠️ 规则翻过一次：2026-09-10 之前这里测的是**横向回卷**
-	//      （越过右边界回到左侧），配的是渲染器左右各画一份副本。
-	//      用户实机反馈拉远时看起来像三张地图拼接，于是改为
-	//      **单张地图 + 自由镜头**，横向与纵向一样做限位。
-	//
-	//      ⭐ 断言跟着翻，不是删掉 —— 现在守的是「不会飞出单张图太远」。
+	// **单张地图 + 自由镜头**，横向与纵向一样做限位（不横向回卷）：
+	//      守的是「不会飞出单张图太远」。
 	{
 		const float Width = CameraPawn->GetMapWorldWidth();
 
@@ -259,7 +255,7 @@ bool FXWMapCameraTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("x does not go below the left edge by much"),
 			CameraPawn->GetActorLocation().X >= -Width * 0.2f);
 
-		// ⭐ 图内的位置必须原样保留，限位不能顺手挪动没越界的坐标
+		// 图内的位置必须原样保留，限位不能顺手挪动没越界的坐标
 		CameraPawn->SetFocusLocation(FVector(Width * 0.5f, 1000.0f, 0.0f));
 		TestTrue(TEXT("in-map coordinates are unchanged"),
 			FMath::IsNearlyEqual(CameraPawn->GetActorLocation().X, Width * 0.5f, 1.0f));

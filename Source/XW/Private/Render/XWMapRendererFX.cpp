@@ -13,12 +13,12 @@
 #include "Game/XWGameLog.h"
 
 // ============================================================================
-// 效果层（地图美术重做 R-8）：照 ModelFX.json 给摆下去的模型配灯、粒子、雾、特殊着色面；点格子时反应
+// 效果层：照 ModelFX.json 给摆下去的模型配灯、粒子、雾、特殊着色面；点格子时反应
 // ============================================================================
 //
-//   ⭐ 不用 Niagara：粒子 = Prim_FX_Quad 的实例（一颗一个），材质里转向镜头、轨迹在世界位置偏移里按时间算、圆形柔边；
+//   不用 Niagara：粒子 = Prim_FX_Quad 的实例（一颗一个），材质里转向镜头、轨迹在世界位置偏移里按时间算、圆形柔边；
 //      雾与着色面 = Prim_FX_Disc 的实例。实例数据的排法见 Scripts/import_prim_fx.py，改一处要两处一起改。
-//   ⚠️ 层名：标记组的层以 District_ 开头，RefreshMarkers 清 District_* 时一起清掉实例。
+//   层名：标记组的层以 District_ 开头，RefreshMarkers 清 District_* 时一起清掉实例。
 
 namespace
 {
@@ -69,11 +69,11 @@ void AXWMapRenderer::AddFXParticles(const FXWModelFXItem& Item, const FTransform
 {
 	UHierarchicalInstancedStaticMeshComponent* Layer = GetFXLayer(Set, Item.IsAdditive() ? 0 : 1);
 	if (!Layer || Item.Count <= 0) { return; }
-	const float S = (float)Xf.GetScale3D().X;
+	const float S = static_cast<float>(Xf.GetScale3D().X);
 	const FVector Origin = Xf.TransformPosition(XWModelFX::ToUE(Item.Pos));
 	// 实例缩放只用来撑大包围盒（粒子会飘离发射点，面片本身 2 厘米），材质里抵掉；面片大小走实例数据 13，烟、蒸汽越飘越大在材质里算
 	const float BoundsScale = FMath::Max3(Item.Radius, Item.Height, 10.0f) * S;
-	FRandomStream Rand((int32)RandSeed);
+	FRandomStream Rand(static_cast<int32>(RandSeed));
 	TArray<float> Data;
 	Data.SetNumZeroed(FXParticleFloats);
 	for (int32 I = 0; I < Item.Count; ++I)
@@ -81,7 +81,7 @@ void AXWMapRenderer::AddFXParticles(const FXWModelFXItem& Item, const FTransform
 		const float Half = Item.Size * FXParticleScale * (0.6f + Rand.FRand() * 0.8f) * S;
 		const int32 Id = Layer->AddInstance(FTransform(FRotator::ZeroRotator, Origin, FVector(BoundsScale)));
 		if (Id == INDEX_NONE) { continue; }
-		Data[0] = (float)Item.Kind;
+		Data[0] = static_cast<float>(Item.Kind);
 		Data[1] = Rand.FRand();
 		Data[2] = Item.Radius * S;
 		Data[3] = Item.Height * S;
@@ -105,7 +105,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 {
 	if (!Mesh || Tiles.Num() == 0) { return; }
 	Set = FMath::Clamp(Set, 0, 1);
-	// 模型本身：点格时写点击时刻（实例数据 3）。⚠️ 只登记 Prim 模型 —— KayKit 的地形 / 装饰材质把实例数据 0~6 当河道边用
+	// 模型本身：点格时写点击时刻（实例数据 3）。只登记 Prim 模型 —— KayKit 的地形 / 装饰材质把实例数据 0~6 当河道边用
 	if (Layer && InstanceId != INDEX_NONE && IsPrimMesh(Mesh))
 	{
 		if (Layer->NumCustomDataFloats < 4) { Layer->SetNumCustomDataFloats(4); }
@@ -121,8 +121,8 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 	Placed.Top = GetActorTransform().TransformPosition(Xf.TransformPosition(FVector(B.Origin.X, B.Origin.Y, B.Origin.Z + B.BoxExtent.Z)));
 	for (int32 T : Tiles) { Impl->PlacedFXByTile[Set].Add(T, Placed); }
 
-	const float S = (float)Xf.GetScale3D().X;
-	const uint32 Base = (uint32)Tiles[0] * 2654435761u ^ (uint32)GetTypeHash(Mesh->GetFName()) ^ (uint32)InstanceId * 40503u;
+	const float S = static_cast<float>(Xf.GetScale3D().X);
+	const uint32 Base = static_cast<uint32>(Tiles[0]) * 2654435761u ^ static_cast<uint32>(GetTypeHash(Mesh->GetFName())) ^ static_cast<uint32>(InstanceId) * 40503u;
 	for (int32 Index = 0; Index < FX->Items.Num(); ++Index)
 	{
 		const FXWModelFXItem& Item = FX->Items[Index];
@@ -143,7 +143,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 			if (Id == INDEX_NONE) { break; }
 			TArray<float> Data;
 			Data.SetNumZeroed(FXSurfaceFloats);
-			Data[0] = bMist ? (float)FXMistMode : (float)Item.Shader;
+			Data[0] = bMist ? static_cast<float>(FXMistMode) : static_cast<float>(Item.Shader);
 			Data[1] = -1000.0f;
 			Data[2] = Item.Color.R; Data[3] = Item.Color.G; Data[4] = Item.Color.B;
 			Data[5] = Item.Color2.R; Data[6] = Item.Color2.G; Data[7] = Item.Color2.B;
@@ -155,7 +155,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 		}
 		case EXWModelFXType::Light:
 		{
-			// ⚠️ 装饰（Set 0 里不是天然神迹的）不点灯：一片林子上百盏灯撑不住
+			// 装饰（Set 0 里不是天然神迹的）不点灯：一片林子上百盏灯撑不住
 			if (Impl->FXLights.Num() >= FXLightLimit || (Set == 0 && FX->React != TEXT("wonder"))) { break; }
 			UPointLightComponent* Light = NewObject<UPointLightComponent>(this);
 			if (!Light) { break; }
@@ -172,7 +172,7 @@ void AXWMapRenderer::SpawnModelFX(UStaticMesh* Mesh, UInstancedStaticMeshCompone
 			L.Light = Light;
 			L.Base = Item.Intensity * FXLightScale;
 			L.Pulse = Item.Pulse;
-			L.Phase = (float)(Base % 1000u) * 0.0063f;
+			L.Phase = static_cast<float>(Base % 1000u) * 0.0063f;
 			L.Tiles = Tiles;
 			L.Set = Set;
 			break;
@@ -240,7 +240,7 @@ FString AXWMapRenderer::ReactTile(int32 TileIndex, FVector& OutWhisperAt)
 				const FXWModelFXItem& Item = P.FX->Items[Index];
 				if (Item.Type == EXWModelFXType::Particles && Item.bBurstOnly)
 				{
-					AddFXParticles(Item, P.Xf, { TileIndex }, 2, Now, (uint32)TileIndex * 31u + (uint32)Index * 7919u + (uint32)(Now * 10.0f));
+					AddFXParticles(Item, P.Xf, { TileIndex }, 2, Now, static_cast<uint32>(TileIndex) * 31u + static_cast<uint32>(Index) * 7919u + static_cast<uint32>(Now * 10.0f));
 				}
 			}
 		}

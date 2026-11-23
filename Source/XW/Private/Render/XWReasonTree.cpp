@@ -1,4 +1,4 @@
-// 理性之树与天空屏障（第一版落地 L9d）。说明见头文件。
+// 理性之树与天空屏障。说明见头文件。
 #include "Render/XWReasonTree.h"
 
 #include "Camera/PlayerCameraManager.h"
@@ -224,7 +224,7 @@ void UXWReasonTreeComponent::BuildRoots(const FVector& Center, TFunctionRef<floa
 				const FVector D = Nrm * FMath::Cos(Ang) + B * FMath::Sin(Ang);
 				Verts.Add(P[K] + D * Rad[K]);
 				Normals.Add(D);
-				UV0.Add(FVector2D(Along, (float)J / RootRadial));
+				UV0.Add(FVector2D(Along, static_cast<float>(J) / RootRadial));
 				UV1.Add(FVector2D(Seed, 0.0f));
 			}
 		}
@@ -248,7 +248,7 @@ void UXWReasonTreeComponent::RefreshState(const FXWWorld& World)
 	if (!bBuilt) { return; }
 	BarrierStrength = XWOuterGods::IsBarrierUp(World) ? 1.0f : 0.0f;
 
-	// 犹格离失智线多远：(理性池余额 − 理智线) ÷ (总量 − 理智线)，满池 1、到线 0（2026-11-07 起，原读清醒度）；屏障外的外神一位一颗星
+	// 犹格离失智线多远：(理性池余额 − 理智线) ÷ (总量 − 理智线)，满池 1、到线 0；屏障外的外神一位一颗星
 	static const FName YogPathway(TEXT("Path.Yog"));
 	TArray<FName> Stars;
 	World.GetGods().ForEachGod([this, &Stars](FGodHandle, const FGod& God)
@@ -272,7 +272,7 @@ void UXWReasonTreeComponent::RefreshState(const FXWWorld& World)
 			const FVector Dir(FMath::Cos(El) * FMath::Cos(Az), FMath::Cos(El) * FMath::Sin(Az), FMath::Sin(El));
 			// 面片法线是 X 轴：转到朝向天穹中心
 			const int32 Id = StarLayer->AddInstance(FTransform(FRotationMatrix::MakeFromX(-Dir).Rotator(), Dir * StarDistance, FVector(StarScale)));
-			StarLayer->SetCustomDataValue(Id, 0, (float)(I % 2));
+			StarLayer->SetCustomDataValue(Id, 0, static_cast<float>(I % 2));
 			StarLayer->SetCustomDataValue(Id, 1, I * 1.7f, true);
 		}
 	}

@@ -22,9 +22,9 @@ struct FXWCM2DRigNode
 
 	/**
 	 * 短名（原包的 GameObject 名）。
-	 * ⚠️ **不唯一**：分组节点 `Bow` 底下还有个精灵节点也叫 `Bow`，`Crossbow` 同理
+	 * **不唯一**：分组节点 `Bow` 底下还有个精灵节点也叫 `Bow`，`Crossbow` 同理
 	 * —— Unity 允许不同父节点下同名。所以层级关系不能用短名表达，见 Path / Parent。
-	 * ⭐ 但 36 个**精灵节点**的短名彼此唯一，部件表因此仍然可以按短名引用它们。
+	 * 但 36 个**精灵节点**的短名彼此唯一，部件表因此仍然可以按短名引用它们。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	FName Name;
@@ -47,14 +47,14 @@ struct FXWCM2DRigNode
 
 	/**
 	 * 原包里默认是否显示。
-	 * ⚠️ 四个节点默认关着：`Bow_Line_Up/Down`、`Crossbow_Line_Up/Down` —— 只在装备弓/弩时才出现。
+	 * 四个节点默认关着：`Bow_Line_Up/Down`、`Crossbow_Line_Up/Down` —— 只在装备弓/弩时才出现。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	bool bActiveByDefault = true;
 
 	/**
 	 * 原包的 2D 绘制序（1–13，从阴影到箭矢）。
-	 * ⚠️ UE 没有 sortingOrder 这个概念，移植时一分为二：
+	 * UE 没有 sortingOrder 这个概念，移植时一分为二：
 	 *   1. 写进精灵组件的 `TranslucencySortPriority`
 	 *   2. 同时按它给 Location.Y 一个微小偏移（见 Location）
 	 * 两道保险 —— 半透明材质在 3D 里终究要靠深度排序，只给优先级在某些视角下会翻。
@@ -68,9 +68,9 @@ struct FXWCM2DRigNode
 
 	/**
 	 * 相对父节点的旋转。
-	 * ⚠️ Unity 的 2D 旋转绕 Z（屏幕法线），Paper2D 把精灵放在 UE 的 XZ 平面、
+	 * Unity 的 2D 旋转绕 Z（屏幕法线），Paper2D 把精灵放在 UE 的 XZ 平面、
 	 * 法线是 −Y，所以同一个转动在这里是绕 Y —— 也就是 **Pitch**。
-	 * ⭐ 八个节点用到它，**全是武器**：剑 / 斧 / 钝器 / 矛 −15°，弩 / 法杖 −30°，
+	 * 八个节点用到它，**全是武器**：剑 / 斧 / 钝器 / 矛 −15°，弩 / 法杖 −30°，
 	 * 箭 −90°，弩箭 −4.3°。丢掉它的后果是所有武器平躺着，而不是斜握在手里。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
@@ -81,15 +81,15 @@ struct FXWCM2DRigNode
 
 	/**
 	 * 原包里精灵颜色的 alpha。
-	 * ⚠️ 不是所有节点都是 1：`Shadow` 是 0.333，`Dead` 组（骨头 / 墓碑 / 幽灵）
-	 * 和四只动画眼睛都是 0 —— 它们靠动画曲线淡入（S4 的事）。
+	 * 不是所有节点都是 1：`Shadow` 是 0.333，`Dead` 组（骨头 / 墓碑 / 幽灵）
+	 * 和四只动画眼睛都是 0 —— 它们靠动画曲线淡入。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	float DefaultAlpha = 1.0f;
 
 	/**
 	 * 原包 prefab 直接挂在这个渲染器上的图。36 个精灵节点里 19 个有。
-	 * ⚠️ 其中 13 个**只能**从这里拿到图 —— `Body` / `Head` / `Shadow`、
+	 * 其中 13 个**只能**从这里拿到图 —— `Body` / `Head` / `Shadow`、
 	 * `Dead` 组（骨头 / 墓碑 / 幽灵）和四只表情眼从来不经过部件表。
 	 * 少了它，建出来的角色没有身体、没有头、也没有影子。
 	 * 另外 6 个（弓弦 / 弩弦 / Chest / Eye）随后会被部件表覆盖，设上无害。
@@ -109,7 +109,7 @@ struct FXWCM2DRigNode
  * 【用 DataAsset 而不是 DataTable】这 43 个节点是一棵有序的树，不是行集合：
  * 顺序有意义（前序，父在子前），整体只有一份。
  *
- * 【S3 怎么用】按 Nodes 顺序建 PaperSpriteComponent 树 —— 因为是前序，
+ * 【组件怎么用】按 Nodes 顺序建 PaperSpriteComponent 树 —— 因为是前序，
  * 建到某个节点时它的父节点必定已经建好，一遍就能连完。
  * ============================================================================
  */
@@ -119,7 +119,7 @@ class XW_API UXWCM2DRigAsset : public UDataAsset
 	GENERATED_BODY()
 
 public:
-	/** 1 Unity 单位换算成多少 uu（100）。记下来是为了 S4 的动画曲线用同一个尺度。 */
+	/** 1 Unity 单位换算成多少 uu（100）。记下来是为了动画曲线用同一个尺度。 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	float UnityToUU = 100.0f;
 

@@ -10,22 +10,22 @@ class ULevelStreamingDynamic;
 
 /**
  * ============================================================================
- * 观感关卡（天空 + 光照）—— 运行时切换（MF.1）
+ * 观感关卡（天空 + 光照）—— 运行时切换
  * ============================================================================
  *
  * 【是什么】九张 `/Game/XW/Looks/XWLook_*`：素材包 demo 关卡整张复制过来，
  *    灯光 / 雾 / 后处理 / `BP_Skybox_Static` 都是 demo 原件（见 美术方案-定稿）。
  *
- * 【⭐ 怎么用】它们不是 World Partition 关卡，所以当**子关卡流式加载**：
+ * 【怎么用】它们不是 World Partition 关卡，所以当**子关卡流式加载**：
  *    前端、开局第二页、暂停菜单三处共用这一个子系统。
  *
- * 【⚠️ 换完之后】渲染器要重跑「隐藏默认天空件」和「水面太阳方向」——
+ * 【 换完之后】渲染器要重跑「隐藏默认天空件」和「水面太阳方向」——
  *    后者读的是关卡里的 DirectionalLight，换了关卡就换了太阳。
  *    子系统在关卡显示出来时自动通知场景里所有 AXWMapRenderer。
  * ============================================================================
  */
 
-/** 只剩 DaySunny（2026-11-20 用户第 134 问甲：游戏地图里光照由 LambLook 管，别的 8 张关卡加载不到，删了；前台菜单、造型台还读它）。⚠️ 不要按枚举值存档，存 LevelName */
+/** 只有 DaySunny（游戏地图里光照由 LambLook 管；前台菜单、造型台读它）。⚠️ 不要按枚举值存档，存 LevelName */
 UENUM()
 enum class EXWLook : uint8
 {
@@ -45,7 +45,7 @@ struct XW_API FXWLookInfo
 
 namespace XWLooks
 {
-	/** ⭐ 默认观感：DaySunny = 素材包 Demo_1（2026-09-16 用户定） */
+	/** 默认观感：DaySunny = 素材包 Demo_1 */
 	inline constexpr EXWLook Default = EXWLook::DaySunny;
 
 	XW_API TConstArrayView<FXWLookInfo> GetAll();

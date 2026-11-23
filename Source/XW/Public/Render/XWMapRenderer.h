@@ -21,18 +21,18 @@ struct FXWMapRendererImpl;
  * ============================================================================
  *
  * 【为什么用 ProceduralMeshComponent 而不是 HISM】
- *   原方案写的是 HISM（每格一个六棱柱实例）。但 HISM 需要一个**六棱柱静态网格资产**，
+ *   HISM（每格一个六棱柱实例）需要一个**六棱柱静态网格资产**，
  *   而这个工作流产不出 .uasset；运行时构建 UStaticMesh 又有 API 风险。
  *
- *   改成整张地图一个程序化网格：零资产依赖、一次绘制调用、顶点色直接带地形颜色。
+ *   所以整张地图一个程序化网格：零资产依赖、一次绘制调用、顶点色直接带地形颜色。
  *   固定视角的 2.5D 下，这个选择其实比 HISM 更合适 ——
  *   反正不需要每格独立的变换，也不需要实例化剔除。
  *
- * 【⚠️ 横向环绕的视觉处理：2026-09-10 起默认只画一张】
- *   地图逻辑上横向环绕成筒状。原先左右各再画一份（共三份）让接缝连续，
- *   但拉远时会**同时看见三张图**，像地图拼接 —— 用户实机反馈的正是这个。
- *   ⭐ 现在默认只画一张，相机改为自由镜头且不再横向回卷。
- *   ⏳ bDrawWrapCopies 打开即可恢复三份，代价是三倍三角形
+ * 【横向环绕的视觉处理：默认只画一张】
+ *   地图逻辑上横向环绕成筒状。左右各再画一份（共三份）能让接缝连续，
+ *   但拉远时会**同时看见三张图**，像地图拼接。
+ *   所以默认只画一张，相机是自由镜头、不横向回卷。
+ *   bDrawWrapCopies 打开即可恢复三份，代价是三倍三角形
  *      （4500 格 × 18 三角 = 8 万，三份 24 万，性能上无压力）。
  *
  * 【几何】
@@ -51,7 +51,7 @@ public:
 	/**
 	 * 六边形的外接圆半径（格心到顶点），单位厘米。
 	 *
-	 * ⭐ 2026-09-14：由 100.0 改为 115.4701，对齐 KayKit 六边形素材。
+	 * 115.4701 对齐 KayKit 六边形素材。
 	 *    素材按「平边间距 = 200 cm」的整数规格建模，故外接圆半径 R = 200/√3 = 115.4701。
 	 *    校验（与 Content/XW/KayKit/Tiles/Base 实测包围盒逐项吻合）：
 	 *      ColumnSpacing = √3 × R = 200.000  ← 正好等于素材平边宽度
@@ -64,7 +64,7 @@ public:
 		meta = (DisplayName = "六边形外接圆半径（厘米）"))
 	float HexRadius = 115.4701f;
 
-	/** 平地/丘陵/山脉的抬升高度。⚠️ 仅程序化网格路径用，KayKit 路径走「起伏」那组 */
+	/** 平地/丘陵/山脉的抬升高度。仅程序化网格路径用，KayKit 路径走「起伏」那组 */
 	UPROPERTY(EditAnywhere, Category = "XW|地图",
 		meta = (DisplayName = "平地高度（仅程序化网格）"))
 	float FlatHeight = 20.0f;
@@ -85,9 +85,8 @@ public:
 	/**
 	 * 是否在左右各复制一份地图，让横向环绕看起来连续。
 	 *
-	 * ⚠️ 2026-09-10 改为**默认关**：拉远时会同时看见三张图，像地图拼接。
-	 *    ⭐ 相机同日改为自由镜头 + 单张地图，不再做横向回卷。
-	 *    ⏳ 将来若要恢复筒状世界的视觉连续，把这条打开，
+	 * **默认关**：拉远时会同时看见三张图，像地图拼接；相机是自由镜头 + 单张地图，不做横向回卷。
+	 *    将来若要恢复筒状世界的视觉连续，把这条打开，
 	 *       并把相机的 bLimitZoomToMapWidth 一起打开。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|地图",
@@ -95,7 +94,7 @@ public:
 	bool bDrawWrapCopies = false;
 
 	// =====================================================================
-	// ⭐ KayKit 素材渲染（2026-09-14 起）
+	// KayKit 素材渲染
 	//
 	//   面板上按用途分了四组，全部带中文名。改完点面板的
 	//   「在关卡中生成 3D 地图」就能看到效果，**不用重新编译**。
@@ -104,7 +103,7 @@ public:
 	/**
 	 * 用 KayKit 六边形素材渲染地块，取代程序化网格。
 	 *
-	 * ⚠️ **默认关**：`XW.Render.MapRenderer` 验的是程序化网格的顶点排布，
+	 * **默认关**：`XW.Render.MapRenderer` 验的是程序化网格的顶点排布，
 	 *    开着会让它拿到一个空网格。面板的「在关卡中生成 3D 地图」会显式打开，
 	 *    所以走面板的流程看到的是 KayKit，跑测试的走原路径，两边互不干扰。
 	 */
@@ -112,18 +111,16 @@ public:
 		meta = (DisplayName = "启用 KayKit 素材"))
 	bool bUseKayKitMeshes = false;
 
-	// --- 地块几何（2026-10-18 像素化尝试 L-1 起；名字里的 Pixel 是那时留下的，指的就是现在的地块几何，用户 2026-10-19 定不改名）---
-	// 在 KayKit 路径里，地块不再叠 KayKit 块，改成自己生成的无缝六棱柱，顶面与崖壁用风格化地表 `M_XWTerrain`（低模地图美术 M-3b）；
-	// 河流画在地表上 + 沿边一条薄水面，不再凿穿地块。水面、地貌装饰、城市模型照旧。
-	// KayKit 叠块的旧画法在低模地图美术 M-7b 删了（靠 Git 兜底），KayKit 路径一律走这套几何。
+	// --- 地块几何（名字里的 Pixel 指的就是现在的地块几何，不改名）---
+	// KayKit 路径里，地块是自己生成的无缝六棱柱，顶面与崖壁用风格化地表 `M_XWTerrain`；
+	// 河流画在地表上 + 沿边一条薄水面，不凿穿地块。水面、地貌装饰、城市模型用 KayKit 等模型。
 
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "沙滩宽（厘米）", ClampMin = "0"))
 	float PixelTerrainBeachCm = 26.0f;
 
-	// --- 河流（DevDocs/5-Flow/Plans/河流.md；2026-11-01 用户在样张 Scripts/three/river.html 里定的数）---
+	// --- 河流（DevDocs/5-Flow/Plans/河流.md；数照样张 Scripts/three/river.html）---
 	// 河边按顶点连成河道，中线切角平滑、左右摆动、宽窄起伏；水面贴河边高度上 1 厘米，高度变了挂水帘；地表按到中线的距离画河床与湿土
 
-	/** 2026-11-02 用户定 20（原 60） */
 	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "水宽（厘米）", ClampMin = "4"))
 	float RiverWidthCm = 20.0f;
 
@@ -142,10 +139,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "跌水白沫", ClampMin = "0", ClampMax = "1"))
 	float RiverFoam = 0.3f;
 
-	// --- 卡通水（画风重做，用户 2026-11-02 定，样张 Scripts/three/style_water.html）---
-	// 海、河都是自做的 M_XWToonWater（Scripts/create_xw_river_fx.py；2026-11-21 起唯一的水面，没有开关与后备）：不透明、不读深度，「离岸多远」读距离图；没见过的格子挖掉
+	// --- 卡通水（样张 Scripts/three/style_water.html）---
+	// 海、河都是自做的 M_XWToonWater（Scripts/create_xw_river_fx.py；唯一的水面，没有开关与后备）：不透明、不读深度，「离岸多远」读距离图；没见过的格子挖掉
 
-	/** 0 青绿、1 墨蓝、2 血潮（用户 2026-11-02 定血潮） */
+	/** 0 青绿、1 墨蓝、2 血潮 */
 	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "色调（0 青绿 1 墨蓝 2 血潮）", ClampMin = "0", ClampMax = "2"))
 	int32 ToonWaterPalette = 2;
 
@@ -171,21 +168,21 @@ public:
 	float TerrainEdgeNoiseCm = 22.0f;
 
 	/**
-	 * 成组单体（低模地图美术 M-3e）：`MapDecor.csv` 的 Ground 行按地形每格摆几组；0 = 不按距离裁（组是大个的单体，远处也要看得到）。
+	 * 成组单体：`MapDecor.csv` 的 Ground 行按地形每格摆几组；0 = 不按距离裁（组是大个的单体，远处也要看得到）。
 	 * 大于 0 时实例离镜头超过这个距离就不画
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "地表组可见距离（厘米，0 = 不裁）", ClampMin = "0"))
 	float GroundDecorCullCm = 0.0f;
 
-	/** 地貌（低模地图美术 M-3f）：丘陵格上 `MapDecor.csv` 地貌行的数量乘这个数（四舍五入，至少 1），树林在坡上稀一些、高低差看得清 */
+	/** 地貌：丘陵格上 `MapDecor.csv` 地貌行的数量乘这个数（四舍五入，至少 1），树林在坡上稀一些、高低差看得清 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌数量倍数", ClampMin = "0", ClampMax = "1"))
 	float HillFeatureCountScale = 0.6f;
 
-	/** 内城主体分档（画风重做 G-5）：人口到这几个数就换高一档的主体（MapModels.csv 的 CityBody 行，Tier 1 起） */
+	/** 内城主体分档：人口到这几个数就换高一档的主体（MapModels.csv 的 CityBody 行，Tier 1 起） */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "内城主体分档门槛（人口）"))
 	TArray<int32> CityTierPopulation = { 1, 3, 6, 10 };
 
-	/** 地貌（M-3f）：丘陵格上地貌模型的大小乘这个数 */
+	/** 地貌：丘陵格上地貌模型的大小乘这个数 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌大小倍数", ClampMin = "0.1", ClampMax = "1"))
 	float HillFeatureSizeScale = 0.85f;
 
@@ -196,15 +193,15 @@ public:
 	/** 丘陵 / 山脉在画面上额外加多高（平地 0） */
 	float PixelReliefLift(EElevationType Elevation) const;
 
-	/** 这一格在画面上额外加多高：同 PixelReliefLift，火山格交给整座火山模型时是 0（C3-9） */
+	/** 这一格在画面上额外加多高：同 PixelReliefLift，火山格交给整座火山模型时是 0 */
 	float TileReliefLift(const FTile& Tile) const;
 
-	/** `MapModels.csv` 有 `Landmark,Volcano`：火山格的山体由模型给，地形不加高、不撒火山口（建图时定，C3-9） */
+	/** `MapModels.csv` 有 `Landmark,Volcano`：火山格的山体由模型给，地形不加高、不撒火山口（建图时定） */
 	bool bVolcanoByModel = false;
 
 	/**
-	 * 画面曝光补偿（低模地图美术 M-3a，2026-10-19）：挂在常开的「画面」后处理组件上（`LookPostComponent`，优先级 90，
-	 * 盖过观感关卡里的曝光补偿）。依据：像素路线时远景平均亮度 230 / 255、六成近纯白，用户看着「糊」。
+	 * 画面曝光补偿：挂在常开的「画面」后处理组件上（`LookPostComponent`，优先级 90，
+	 * 盖过观感关卡里的曝光补偿）。不压曝光时远景平均亮度 230 / 255、六成近纯白，看着「糊」。
 	 * 控制台 `XW.Look.Exposure <值>` 临时覆盖（99 = 听这个属性）
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "曝光补偿", ClampMin = "-4", ClampMax = "2"))
@@ -216,29 +213,26 @@ public:
 	// --- 起伏 ------------------------------------------------------------
 
 	/**
-	 * 每层的高度。⭐ 取素材地块的厚度（100），堆叠裙块才首尾相接。
+	 * 每层的高度。取素材地块的厚度（100），堆叠裙块才首尾相接。
 	 * ⚠️ 改成非 100 的值会让 `hex_grass_bottom` 之间出现缝或重叠。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 起伏",
 		meta = (DisplayName = "每层高度（厘米）"))
 	float KayKitLayerHeight = 100.0f;
 
-	// ⚠️ 2026-09-26（ER-6-8 6-a）：「连续高度分层 / 最高层数 / 高度曲线 / 丘陵层数 / 山地层数 /
-	//    层边缘放坡块 / 放坡比例」七项删掉 —— 高度层与坡搬进模拟层（`FTileTerrace`，地图生成 Pass 15），
-	//    其中三项改成地图生成参数 `FMapGenParams::Terrace*`，开局定死。渲染器照着 `FWorldMap::GetTerrace` 画。
+	// 高度层与坡在模拟层（`FTileTerrace`，地图生成 Pass 15；参数 `FMapGenParams::Terrace*`，开局定死），
+	//    渲染器照着 `FWorldMap::GetTerrace` 画，这里不另设分层参数。
 
 	// --- 水域 ------------------------------------------------------------
 
 	/**
-	 * ⭐ 水深：海底比水面低多少（厘米）。
+	 * 水深：海底比水面低多少（厘米）。
 	 * 越深，`SINGLE_LAYER_WATER` 的吸收越强、水色越浓。
 	 *
-	 * ⚠️⚠️ **不能比水体风格的 `Shallow Damping Depth` 浅**
+	 * ⚠️ **不能比水体风格的 `Shallow Damping Depth` 浅**
 	 *    （实测 Classic 250 / Fantasy 300 / Lightweight 100 / Pirate 100 / Retro 400）。
 	 *    水比它浅，整片水就都落在"浅水阻尼"区间里，吸收色与散射色**基本不生效**。
-	 * ⭐ 默认 500（用户 2026-09-16 定）：比五族都深，换风格不用跟着改。
-	 *    历史：最早固定 70（比最浅的一族还浅，水色出不来）→ 2026-09-15 改由水体预设
-	 *    自动填 → 2026-09-16 预设不再动它，改为独立默认 500。
+	 * 默认 500：比五族都深，换风格不用跟着改；水体预设不动它。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 水域",
 		meta = (DisplayName = "水深（厘米）", ClampMin = "5.0", ClampMax = "1000.0"))
@@ -258,26 +252,25 @@ public:
 
 	/**
 	 * 云的稀疏度：每约 N 格一朵。0 = 不放云
-	 * ⭐ 默认 0（用户 2026-09-16 定：装饰云数量为 0）。原默认 47。
+	 * 默认 0（不放装饰云）。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 装饰",
 		meta = (DisplayName = "云稀疏度（每 N 格一朵，0=不放）", ClampMin = "0"))
 	int32 KayKitCloudSparsity = 0;
 
-	// --- 边界高亮（BV-3，2026-09-23）----------------------------------------
+	// --- 边界高亮 ----------------------------------------
 	//
-	// ⭐ 沿六边形拼接边缘描线（不是铺满色块，用户 2026-09-23 定）：一格的六条边里，
+	// 沿六边形拼接边缘描线（不是铺满色块）：一格的六条边里，
 	//   凡邻格归属不同（含无主 / 地图边缘）的边，摆一段染色细条。颜色取城市所属
-	//   文明的配色，与 BV-1/BV-2 城市模型那份 4 色循环共用同一张表。
-	// ⚠️ 只画"我方 vs 非我方"那一圈，同文明相邻城市之间的内部分界线不画
-	//   （用户 2026-09-23 定，同文明6）。
-	// ⚠️ 不跟着 `RefreshMarkers` 无脑重建——靠 `FCityRegistry::GetBorderVersion()`
-	//   判断地块归属有没有变，没变就跳过（用户 2026-09-23 定）。
+	//   文明的配色，与城市模型那份 4 色循环共用同一张表。
+	// 只画"我方 vs 非我方"那一圈，同文明相邻城市之间的内部分界线不画（同文明6）。
+	// 不跟着 `RefreshMarkers` 无脑重建——靠 `FCityRegistry::GetBorderVersion()`
+	//   判断地块归属有没有变，没变就跳过。
 
 	/**
-	 * 边界画进地表（画风重做，用户 2026-11-02 定「甲 · 染边」，样张 Scripts/three/style_border.html）：
+	 * 边界画进地表（「染边」，样张 Scripts/three/style_border.html）：
 	 * 地表与卡通水的海面读 DistrictInfo 的 G（归哪个文明配色 + 1）、B（六条边里哪几条是边界），领土内沿边淡染 + 实线 + 深描边，
-	 * 贴着地面、崖上崖下各画各的。开着时不再摆下面那种抬高的平色条
+	 * 贴着地面、崖上崖下各画各的。开着时不摆下面那种抬高的平色条
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|边界高亮", meta = (DisplayName = "边界画进地表（染边）"))
 	bool bPaintedBorder = true;
@@ -289,17 +282,16 @@ public:
 
 	/**
 	 * 描边线相对地面的抬升（厘米）。
-	 * ⭐ 参照河面抬升的做法（避免和地形 z-fighting）：默认抬高一点，
-	 *    不贴地（用户 2026-09-23 定）。
+	 * 参照河面抬升的做法（避免和地形 z-fighting）：默认抬高一点，不贴地。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|边界高亮",
 		meta = (DisplayName = "描边线抬升（厘米）", ClampMin = "0.0", ClampMax = "20.0"))
 	float BorderLineLift = 3.0f;
 
-	// --- 神迹色块（ER-4 占位外观，2026-09-25）-------------------------------
+	// --- 神迹色块（占位外观）-------------------------------
 	//
-	// ⭐ 神迹还没有专属模型：先在每个神迹格上方盖一块按类别上色的六边形
-	//   （丰饶金黄 · 余辉橙 · 启示紫 · 庇护青 · 灾厄红）。用户 2026-09-25 定「先用颜色做渲染」。
+	// 没有专属模型的神迹：在每个神迹格上方盖一块按类别上色的六边形
+	//   （丰饶金黄 · 余辉橙 · 启示紫 · 庇护青 · 灾厄红）。
 
 	/** 显示神迹色块 */
 	UPROPERTY(EditAnywhere, Category = "XW|神迹",
@@ -318,42 +310,33 @@ public:
 
 	// --- 天空与灯光 --------------------------------------------------------
 	//
-	// ⭐⭐ 天空与灯光**完全交给关卡**，本类不再自己合成任何一套。
-	//    用 `/Game/XW/Looks/XWLook_*`（当时由复制 demo 关卡的建关卡脚本生成，脚本与 demo 原关卡 2026-11-21 已删；现只剩 XWLook_DaySunny，主菜单与捏人台用）：
+	// 天空与灯光**完全交给关卡**，本类不自己合成。
+	//    用 `/Game/XW/Looks/XWLook_*`（只剩 XWLook_DaySunny，主菜单与捏人台用）：
 	//    那是素材包 demo 关卡**整张复制**过来、只删掉地板/方块/植被的结果，
-	//    灯光 / 雾 / 后处理 / `BP_Skybox_Static` 全是 demo 原件 ——
-	//    实测 456 个可比字段与 `Demo_1` 逐一相同。
+	//    灯光 / 雾 / 后处理 / `BP_Skybox_Static` 全是 demo 原件。
 	//
-	// ⚠️⚠️ 这里曾有一整套"合成路线"：自建天空盒组件 + 日光/天光/雾/后处理组件，
-	//    外加「天空预设」「灯光预设」两个下拉（共 30 条）与十几个材质参数。
-	//    2026-09-15 **整组删除**（用户定）。它是**照着 dump 抄字段**实现的，
-	//    抄漏一项画面就不对：雾漏了 `FogCutoffDistance`（默认 0 = 不截断），
-	//    把 250 km 外的天空盒整个糊掉；后处理 52 项差异只搬了 10 项。
-	//    ⭐ **复制对象永远比复制属性值可靠**，所以只保留 Look 关卡这一条路。
+	// 不在代码里照 dump 抄字段合成天空：抄漏一项画面就不对（例如雾漏了 `FogCutoffDistance`，
+	//    默认 0 = 不截断，会把 250 km 外的天空盒整个糊掉）。**复制对象比复制属性值可靠**。
 	/**
-	 * ⭐ 生成时自动隐藏关卡自带的默认天空件。
+	 * 生成时自动隐藏关卡自带的默认天空件。
 	 *
 	 * 隐藏三类：`SkyAtmosphere` / `VolumetricCloud` / 名字含 `SkySphere` 的 Actor。
-	 * ⚠️⚠️ 关卡模板默认就带着它们，会**盖在 demo 的天空盒上** ——
-	 *    画面上是一条斜的分界线，一半星空一半灰白（用户 2026-09-15 图一）。
-	 * ⚠️ `VolumetricCloud` 也必须隐：体积云依赖 `SkyAtmosphere` 才正常，
+	 * ⚠️ 关卡模板默认就带着它们，会**盖在 demo 的天空盒上** ——
+	 *    画面上是一条斜的分界线，一半星空一半灰白。
+	 * `VolumetricCloud` 也必须隐：体积云依赖 `SkyAtmosphere` 才正常，
 	 *    而大气已被隐掉，留着它会闪烁。
 	 *
-	 * ⭐⭐ **只隐这三类**。关卡里的 `DirectionalLight` / `SkyLight` /
+	 * **只隐这三类**。关卡里的 `DirectionalLight` / `SkyLight` /
 	 *    `ExponentialHeightFog` / `PostProcessVolume` **一个都不碰** ——
 	 *    那几个正是 `XWLook_*` 里要用的 demo 原件。
-	 * ⭐ 只隐藏不删除，关掉这个开关就全放回来（只放回**我们隐过的**那些）。
+	 * 只隐藏不删除，关掉这个开关就全放回来（只放回**我们隐过的**那些）。
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|天空与灯光",
 		meta = (DisplayName = "隐藏关卡自带的默认天空件（大气/体积云/天空球）"))
 	bool bXWHideLevelSky = true;
 
-	// ⚠️⚠️ 这里曾有一组「铺地平面」参数（`bXWGroundPlane` / 颜色 / 高度 / 半径），
-	//    用一张 40 km 的不透明面去挡天空盒下半球的黑。2026-09-15 已**整组删除**：
-	//    ⭐ 真正的原因是**前提就不成立** —— 采样 `T_Skybox_v3_Day_1_D` 发现底面
-	//    本来就有画（`#8EBBD4`），「下半球是黑的」从未被证明过。
-	//    ⚠️ 糊一张巨大的不透明面还会引出新麻烦 —— 它一度摆在海底之上，
-	//    把整片海挡掉了。
+	// 不铺地平面去挡天空盒下半球：`T_Skybox_v3_Day_1_D` 的底面本来就有画（`#8EBBD4`）；
+	//    ⚠️ 一张巨大的不透明面摆在海底之上会把整片海挡掉。
 
 
 	/** 仅用于材质适配验证；留空时继续使用原有顶点色调试材质。 */
@@ -388,18 +371,18 @@ public:
 		meta = (DisplayName = "种子"))
 	int32 Seed = 0;
 
-	// 2026-09-14 与 FMapGenParams 同步，每边 ×2。
+	// 与 FMapGenParams 的默认值同步。
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "地图宽（格）"))
-	int32 MapWidth = 80;    // L9c 地图 M2 由 168 缩
+	int32 MapWidth = 80;
 
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "地图高（格）"))
-	int32 MapHeight = 52;   // L9c 地图 M2 由 108 缩
+	int32 MapHeight = 52;
 
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "陆地占比"))
-	float TargetLandRatio = 0.50f;   // 2.0 B2-1：同 FMapGenParams 默认值（开局抄给 GenParams）
+	float TargetLandRatio = 0.50f;   // 同 FMapGenParams 默认值（开局抄给 GenParams）
 
 	/** 最后一次构建所用的地图尺寸。相机靠它算环绕与限位 */
 	int32 GetLastMapWidth() const { return LastMapWidth; }
@@ -412,45 +395,45 @@ public:
 	float GetMapWorldWidth(int32 InMapWidth) const;
 
 	/**
-	 * ⭐ 一格**顶面中心**在真正的世界空间里的位置 —— 屏幕叠加层（产出图标）拿它投屏。
+	 * 一格**顶面中心**在真正的世界空间里的位置 —— 屏幕叠加层（产出图标）拿它投屏。
 	 *
-	 * ⚠️⚠️ 与名字很像的 `GetTileWorldLocation()` **不是**一回事：那个返回的是
+	 * 与名字很像的 `GetTileWorldLocation()` **不是**一回事：那个返回的是
 	 *    **Actor 局部坐标**（只算行列偏移，从不乘 Actor 变换），因为它的调用者
 	 *    `RefreshMarkers` 等写的都是实例的**相对**变换。
-	 *    ⭐ 这里乘过 `GetActorTransform()`，返回值能直接喂给
+	 *    这里乘过 `GetActorTransform()`，返回值能直接喂给
 	 *       `FSceneView::ProjectWorldToScreen`。
 	 *
-	 * ⚠️ 顶面高度取自建图时缓存的 `TileTopZCache` —— 两条渲染路径算高度的方式
+	 * 顶面高度取自建图时缓存的 `TileTopZCache` —— 两条渲染路径算高度的方式
 	 *    完全不同，只有建图那一刻知道。没建过图时退回局部 Z = 0。
 	 */
 	FVector GetTileIconAnchor(int32 TileIndex) const;
 
 	/**
-	 * ⭐⭐ 一格上「**站着的东西该把脚放在哪**」，世界空间 —— 纸娃娃层拿它落地。
+	 * 一格上「**站着的东西该把脚放在哪**」，世界空间 —— 纸娃娃层拿它落地。
 	 *
-	 * ⚠️ 与 `GetTileIconAnchor()` 只差一处：**水域取海床**（`WaterDepth −
-	 *    KayKitSeaBedDepth`）而不是水面 —— ⭐ 人站在海底，不是浮在海面上。
+	 * 与 `GetTileIconAnchor()` 只差一处：**水域取海床**（`WaterDepth −
+	 *    KayKitSeaBedDepth`）而不是水面 —— 人站在海底，不是浮在海面上。
 	 *
-	 * ⚠️⚠️ 白膜层与纸娃娃层共用同一条高度 —— ⭐ 两层各算一遍迟早会错开，
+	 * ⚠️ 白膜层与纸娃娃层共用同一条高度 —— 两层各算一遍迟早会错开，
 	 *    而错开的症状是「切换显示方式，人就挪了位置」。
 	 */
 	FVector GetTileStandAnchor(int32 TileIndex, bool bWaterTile) const;
 
-	/** ⭐ 同上，但返回 Actor **局部** Z（白膜层写的是实例的相对变换）。 */
+	/** 同上，但返回 Actor **局部** Z（白膜层写的是实例的相对变换）。 */
 	float GetTileStandLocalZ(int32 TileIndex, bool bWaterTile) const;
 
 	/**
-	 * 鼠标拾取（玩家介入 A-4b）：一条世界空间的射线（`DeprojectMousePositionToWorld` 给的）打到哪一格。
+	 * 鼠标拾取：一条世界空间的射线（`DeprojectMousePositionToWorld` 给的）打到哪一格。
 	 * 地块没有碰撞，按建图时缓存的每格顶面高度沿射线步进：第一个顶面高过射线的格就是它——
 	 * 高处挡住低处时选到高处；点到断崖侧面，算那面墙所属的高处那格。打不到地图返回 INDEX_NONE
 	 */
 	int32 PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const;
 
-	/** 世界坐标那一点的地块顶面（世界 Z）；图外按水面。镜头仰望时离地兜底用（第一版落地 L9d） */
+	/** 世界坐标那一点的地块顶面（世界 Z）；图外按水面。镜头仰望时离地兜底用 */
 	float GetGroundWorldZ(const FVector& WorldPoint) const;
 
 	/**
-	 * 点一格（地图美术重做 R-8）：这格上的模型按类别动一下（枝叶沙沙、窗一圈圈亮起来、水起涟漪、岩浆翻涌，房子不弹，见 M_XWPrimVC）、
+	 * 点一格：这格上的模型按类别动一下（枝叶沙沙、窗一圈圈亮起来、水起涟漪、岩浆翻涌，房子不弹，见 M_XWPrimVC）、
 	 * 常驻粒子与特殊着色面跟着翻涌、灯亮一下、只在点击时出现的粒子（落叶、钟声的金光）冒一阵。
 	 * 返回这格的低语（神迹的「……谁在看着源头？」，`ModelFX.json`；没有为空），OutWhisperAt = 低语浮在哪（模型顶上，世界坐标）
 	 */
@@ -458,7 +441,7 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** 效果层的点光亮度：three.js 里的强度 × 这个数 = UE 的坎德拉（R-8；网页与 UE 的曝光不同，按实机调） */
+	/** 效果层的点光亮度：three.js 里的强度 × 这个数 = UE 的坎德拉（网页与 UE 的曝光不同，按实机调） */
 	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "效果灯亮度倍数", ClampMin = "0"))
 	float FXLightScale = 30.0f;
 
@@ -468,7 +451,7 @@ public:
 
 	/**
 	 * 粒子大小：three.js 的 size × 这个数 = 朝镜头面片的半边（厘米）。0.1 对上网页点精灵的世界尺寸（s × 320 / 距离、竖直视角 34°、画面高约 1000 像素），
-	 * 但游戏镜头比展示页远，0.1 的烟在城上几乎看不见；0.3 是细细一缕（2026-10-26 实机对比）
+	 * 但游戏镜头比展示页远，0.1 的烟在城上几乎看不见；0.3 是细细一缕（实机对比）
 	 */
 	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "粒子大小倍数", ClampMin = "0"))
 	float FXParticleScale = 0.3f;
@@ -482,65 +465,63 @@ public:
 	/** 角 N → 角 N+1 那条边正对的邻格方向（N = 0..5） */
 	static EHexDirection GetEdgeDirection(int32 Corner);
 
-	/** 文明的国界线颜色（城市横幅的文明色条也用它，A-6c） */
+	/** 文明的国界线颜色（城市横幅的文明色条也用它） */
 	static FColor GetCivBorderColor(int32 CivIndex);
 
-	// --- ⭐⭐ 观察者模式的**白膜层**（M8.9-4）---------------------------
+	// --- 观察者模式的**白膜层**---------------------------
 	//
-	//   > 用户 2026-09-09：「⭐ 所有都要。⚠️ 但是需要的模型**用白膜就好了**」
-	//
-	//   ⭐⭐ 白膜是刻意的：⚠️ 这一步要验的是
-	//      「**AI 自己跑起来好不好看**」，⭐ 不是「美术行不行」。
-	//   ⏳ 四层各用一个 `InstancedStaticMesh` + 引擎自带的基础形状。
+	//   白膜是刻意的：它验的是「**AI 自己跑起来好不好看**」，不是「美术行不行」；
+	//   有真模型、纸娃娃的地方由那一层画，白膜只兜底。
+	//   四层各用一个 `InstancedStaticMesh` + 引擎自带的基础形状。
 
-	/** ⭐ 按当前世界状态刷新四层标记 —— ⚠️ 每回合调一次就够 */
+	/** 按当前世界状态刷新四层标记 —— 每回合调一次就够 */
 	void RefreshMarkers(const class FXWWorld& InWorld);
 
 	/**
-	 * ⭐ 人那一层画不画白膜锥子。
+	 * 人那一层画不画白膜锥子。
 	 *
 	 * ⚠️ 纸娃娃层（`AXWMapCharacterLayer`）真的把人摆出来之后会把它关掉 ——
-	 *    ⭐⭐ 但只在**摆成功**的那一帧关：素材缺失、超过上限时它保持开着，
-	 *    ⚠️ 否则症状是「地图上一个人都没有」，而那比白膜难查得多。
+	 *    但只在**摆成功**的那一帧关：素材缺失、超过上限时它保持开着，
+	 *    否则症状是「地图上一个人都没有」，而那比白膜难查得多。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "XW|标记")
 	bool bDrawPersonMarkers = true;
 
-	/** 战争迷雾的视角（玩家介入 E-5）：设了就只画这个文明自己的人和它正看得见的格上的人（白膜人标）；空 = 全画 */
+	/** 战争迷雾的视角：设了就只画这个文明自己的人和它正看得见的格上的人（白膜人标）；空 = 全画 */
 	FCivilizationHandle FogViewer;
 
 	/**
-	 * 战争迷雾（玩家介入 E-5；迷雾 F-1 / F-2b 起）：按 Viewer 的认知交给 `FogComponent`——后处理（见过降饱和压暗、没见过的地面压成云底色）
+	 * 战争迷雾：按 Viewer 的认知交给 `FogComponent`——后处理（见过降饱和压暗、没见过的地面压成云底色）
 	 * 和云海（没见过的地方盖云，边缘卷下去）。数值在 `Content/XW/Data/Fog.csv`。Viewer 空 = 不画
 	 */
 	void RefreshFog(const class FXWWorld& InWorld, FCivilizationHandle Viewer);
 
-	/** ⭐ 切某一层的显隐（快捷键用） */
-	// 保留：之后看别国视角时用（用户 2026-10-23 定）
+	/** 切某一层的显隐（快捷键用） */
+	// 保留：之后看别国视角时用
 	void ToggleLayer(int32 LayerIndex);
 
 	/**
-	 * ⭐ 边界高亮总开关（BV-3）。关掉即清空当前描边、不再重建，
+	 * 边界高亮总开关。关掉即清空当前描边、不再重建，
 	 * 直到重新打开才会按当前领土状态补画一次。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "XW|边界高亮",
 		meta = (DisplayName = "显示边界高亮"))
 	bool bShowBorderHighlights = true;
 
-	// --- MF.1 游戏外壳（2026-09-16）-----------------------------------------
+	// --- 游戏外壳 -----------------------------------------
 
 	/**
-	 * ⭐ 观感关卡（天空 + 光照）换过之后调用：重新隐藏默认天空件、重写水面太阳方向。
+	 * 观感关卡（天空 + 光照）换过之后调用：重新隐藏默认天空件、重写水面太阳方向。
 	 * 由 UXWLookSubsystem 在新关卡显示出来时自动调。
 	 */
 	void OnLookLevelChanged();
 
 	/**
-	 * ⚠️ 为 true 时 BeginPlay 不再按自身参数重建一张图。
+	 * 为 true 时 BeginPlay 不再按自身参数重建一张图。
 	 *
 	 * KayKit 路径不往 MeshComponent 里写网格，所以 BeginPlay 里的「没网格就重建」
-	 * 永远会触发 —— 由 GameMode 生成、马上要 BuildFromWorld 的渲染器会先白白生成一张
-	 * 168×108 的**另一张图**。demo GameMode 生成时把它设为 true（SpawnActorDeferred）。
+	 * 永远会触发 —— 由 GameMode 生成、马上要 BuildFromWorld 的渲染器会先白白生成
+	 * **另一张图**。demo GameMode 生成时把它设为 true（SpawnActorDeferred）。
 	 */
 	bool bSkipBeginPlayRegenerate = false;
 
@@ -550,25 +531,25 @@ private:
 	TObjectPtr<UProceduralMeshComponent> MeshComponent;
 
 	/**
-	 * ⭐ 边界描边的专用网格组件（BV-3）——与 `MeshComponent`（地形）分开，
+	 * 边界描边的专用网格组件——与 `MeshComponent`（地形）分开，
 	 * 因为两者的重建节奏不一样：地形整图重建才动，边界靠 `GetBorderVersion()`
 	 * 判断"变没变"、按需重建，不想被地形重建的生命周期拖着走。
 	 */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> BorderMeshComponent;
 
-	/** 迷雾图、后处理、云海（迷雾 F-1 / F-2b，`Render/XWMapFog`） */
+	/** 迷雾图、后处理、云海（`Render/XWMapFog`） */
 	UPROPERTY()
 	TObjectPtr<class UXWMapFogComponent> FogComponent;
 
-	/** 理性之树与天空屏障（第一版落地 L9d，`Render/XWReasonTree`） */
+	/** 理性之树与天空屏障（`Render/XWReasonTree`） */
 	UPROPERTY(VisibleAnywhere, Category = "XW|理性之树")
 	TObjectPtr<class UXWReasonTreeComponent> ReasonTreeComponent;
 	/** 上一次的观察文明；换了、或刚建完图，迷雾直接到位不插值 */
 	FCivilizationHandle LastFogViewer;
 	bool bFogSnapNext = true;
 
-	/** 像素地块（L-1）：按 16 × 16 格分块，一块一个网格段 */
+	/** 像素地块：按 16 × 16 格分块，一块一个网格段 */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PixelTerrainComponent;
 
@@ -576,7 +557,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PixelRiverComponent;
 
-	/** 深渊的崖壁（画风重做）：见过的格子朝没见过一侧（和地图南北边）的格边，往下一直落进深渊；写自定义深度，迷雾后处理不压它 */
+	/** 深渊的崖壁：见过的格子朝没见过一侧（和地图南北边）的格边，往下一直落进深渊；写自定义深度，迷雾后处理不压它 */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> AbyssSkirtComponent;
 	void RebuildAbyssSkirt(const FXWWorld& InWorld, const class FCivilizationKnowledge* Knowledge);
@@ -588,17 +569,17 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> PixelTerrainMaterial;
 
-	/** 区域图（画风重做）：一格一像素，R = 有区域；地表材质按它画区域格踩实的土（边缘晕开、相邻的连成一片） */
+	/** 区域图：一格一像素，R = 有区域；地表材质按它画区域格踩实的土（边缘晕开、相邻的连成一片） */
 	UPROPERTY(Transient)
 	TObjectPtr<class UTexture2D> DistrictInfoTexture;
 	/** 刷新区域图与季节（地表色板四季交叉、冬天的土压雪）；标记刷新时调用 */
 	void UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld);
 
-	/** 「画面」后处理（M-3a）：不限范围、常开，放曝光补偿这类画面参数 */
+	/** 「画面」后处理：不限范围、常开，放曝光补偿这类画面参数 */
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> LookPostComponent;
 
-	/** 自做的灯光与天空（画风重做 G-2 / G-4 / G-7，`Render/XWLambLook`）：替代演示关卡 `XWLook_*` */
+	/** 自做的灯光与天空（`Render/XWLambLook`）：游戏地图不用演示关卡 `XWLook_*` */
 	UPROPERTY(VisibleAnywhere, Category = "XW|画面")
 	TObjectPtr<class UXWLambLookComponent> LambLookComponent;
 
@@ -606,14 +587,16 @@ private:
 	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,
 		const TMap<int32, EHexDirection>& SlopeDirs);
 
-	/** 河流（河流 R-2 ~ R-4）：河道中线、水面、水帘与崖脚白沫、到河道的距离图；读 PixelCornerZ / PixelCenterZ */
+	/** 河流：河道中线、水面、水帘与崖脚白沫、到河道的距离图；读 PixelCornerZ / PixelCenterZ */
 	void BuildRivers(const struct FWorldGenResult& Result, float ZLift);
+	/** 河道距离图编码成贴图，交给地表与卡通水的河（BuildRivers 的最后一步） */
+	void UploadRiverSdfTexture();
 
 	/** 跌水：水帘（段 0）、崖脚与崖顶的白沫和白沫球（段 1） */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> RiverFallComponent;
 
-	/** 水帘、白沫的材质实例：刷新迷雾时填迷雾图，没见过的格子上不画（画风重做的深渊） */
+	/** 水帘、白沫的材质实例：刷新迷雾时填迷雾图，没见过的格子上不画（深渊） */
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> RiverFallMID;
 	UPROPERTY(Transient)
@@ -621,7 +604,7 @@ private:
 	/** 给水帘、白沫、卡通水的材质填迷雾参数（建图、刷新迷雾时） */
 	void ApplyRiverFxFog(const class UTexture* FogTex, bool bFogOn);
 
-	/** 卡通水的海面：水格拼成的一整片平六边形面（2026-11-21 起唯一的海面，hex_water 薄片删了） */
+	/** 卡通水的海面：水格拼成的一整片平六边形面（唯一的海面） */
 	UPROPERTY(VisibleAnywhere, Category = "XW|卡通水")
 	TObjectPtr<UProceduralMeshComponent> ToonSeaComponent;
 
@@ -658,8 +641,8 @@ private:
 	void RebuildBorderHighlights(const class FXWWorld& InWorld);
 
 	/**
-	 * ⭐ 神迹色块的专用网格组件（2026-09-25，ER-4 占位外观）。
-	 *    神迹还没有专属模型，先在每个神迹格上方盖一块按类别上色的六边形。
+	 * 神迹色块的专用网格组件（占位外观）。
+	 *    没有专属模型的神迹，在每个神迹格上方盖一块按类别上色的六边形。
 	 *    只在建图时重建一次（神迹开局就定了）。
 	 */
 	UPROPERTY()
@@ -669,14 +652,14 @@ private:
 	void RebuildLandmarkOverlay(const struct FWorldGenResult& Result);
 
 	/**
-	 * 天然神迹的地标（像素化 3D 落地 L-4e，2026-10-18）：一个神迹横跨它的全部格子画成一组模型，按表里每行的摆法放
+	 * 天然神迹的地标：一个神迹横跨它的全部格子画成一组模型，按表里每行的摆法放
 	 * （整组中心 / 每格 / 朝水的格边 / 地面薄片），实例进 `KayKitLayers` 的 `WL_*` 层。规则见 `XWWonderLook.h`
 	 */
 	void AddWonderLook(const struct FWorldGenResult& Result, const struct FLandmarkInstance& Instance,
 		const TArray<const struct FXWWonderLookRow*>& Rows);
 
 	/**
-	 * 构筑神迹的占位外观（2026-09-26，ER-6-9）：照天然神迹在格上盖一块色块，单用银白。
+	 * 构筑神迹的占位外观：照天然神迹在格上盖一块色块，单用银白。
 	 * 画在 `LandmarkMeshComponent` 的第 1 段（天然神迹占第 0 段）。游戏里会新建成，所以随 `RefreshMarkers` 每回合重画。
 	 */
 	void RebuildConstructedWonderOverlay(const class FXWWorld& InWorld);
@@ -701,16 +684,16 @@ private:
 
 	/**
 	 * 内城格的模型（底座、王座大厅等楼、城墙、民居）放在 `KayKitLayers` 里
-	 * 键以 `City_` 开头的层（低模地图美术 M-8；与地块同一套「按 Mesh 分层」基础设施）。
+	 * 键以 `City_` 开头的层（与地块同一套「按 Mesh 分层」基础设施）。
 	 * 这个 bool 只记"城市层现在该不该可见"，供 `ToggleLayer(0)` 与
 	 * `RefreshMarkers` 新建层时对齐可见性。
 	 */
 	bool bCityMarkersVisible = true;
 
-	/** 区域与改良图层开关（BV-6 ~ BV-8：`KayKitLayers` 里的 `District_*`、`Improvement_*`、`Construction_*` 层，和区域的白膜兜底层一起切） */
+	/** 区域与改良图层开关（`KayKitLayers` 里的 `District_*`、`Improvement_*`、`Construction_*` 层，和区域的白膜兜底层一起切） */
 	bool bDistrictMarkersVisible = true;
 
-	/** ⭐ 人 / 区域 / 神 —— ⚠️ 顺序即 `ToggleLayer` 的下标（城市已从这组白膜挪出，见上） */
+	/** 人 / 区域 / 神 —— 顺序即 `ToggleLayer` 的下标（城市不在这组白膜里，见上） */
 	UPROPERTY()
 	TObjectPtr<class UInstancedStaticMeshComponent> PersonMarkers;
 
@@ -720,14 +703,14 @@ private:
 	UPROPERTY()
 	TObjectPtr<class UInstancedStaticMeshComponent> GodMarkers;
 
-	/** ⚠️ 四层一起建，⭐ 免得漏一个而它安静地什么都不画 */
+	/** ⚠️ 四层一起建，免得漏一个而它安静地什么都不画 */
 	void SetupMarkerLayers();
 
 	/** 顶点色材质。找不到时退回默认材质（地形会是灰的，但几何仍可见） */
 	void ApplyVertexColorMaterial();
 
 	/**
-	 * ⭐ 整张图的抬升量：让最低的裙底正好落在 Actor 原点。
+	 * 整张图的抬升量：让最低的裙底正好落在 Actor 原点。
 	 *
 	 * ⚠️ 网格与白膜标记**必须用同一个值** —— 只抬一边的话，
 	 *    标记会陷进地形里或者浮在半空。
@@ -736,9 +719,9 @@ private:
 
 	float GetTileTopHeight(const struct FTile& Tile) const;
 
-	// --- ⭐ KayKit 渲染路径（2026-09-14）--------------------------------
+	// --- KayKit 渲染路径 --------------------------------
 
-	/** 用 KayKit 素材铺地块 + 装饰层。⚠️ 与程序化网格互斥，同时只走一条 */
+	/** 用 KayKit 素材铺地块 + 装饰层。与程序化网格互斥，同时只走一条 */
 	void BuildKayKitTiles(const struct FWorldGenResult& Result,
 		const FMapGenContext* GenContext);
 
@@ -748,13 +731,13 @@ private:
 	/** 自定义实例数据填完后统一标脏 —— 逐个标会把大地图构建拖垮 */
 	void FlushKayKitCustomData();
 
-	/** ⭐ 把面板上的参数推进动态材质实例。⚠️ 每次重建都要重推，否则改了没反应 */
+	/** 把面板上的参数推进动态材质实例。⚠️ 每次重建都要重推，否则改了没反应 */
 	void ApplyKayKitMaterialParams(class UMaterialInstanceDynamic* MID) const;
 
 	/**
 	 * 取（或按需新建）一个 HISM 层。
 	 *
-	 * ⭐ 按「网格 × 材质」分层：404 个素材共用一张调色板，
+	 * 按「网格 × 材质」分层：404 个素材共用一张调色板，
 	 *    所以层数只由地形种类决定，实际不过十几个 —— draw call 完全够用。
 	 */
 	class UHierarchicalInstancedStaticMeshComponent* GetOrCreateKayKitLayer(
@@ -776,7 +759,7 @@ private:
 
 	UPROPERTY()
 	/**
-	 * ⭐ 每格**顶面**的局部 Z（已含 `GetGeometryZLift()`），建图时逐格填。
+	 * 每格**顶面**的局部 Z（已含 `GetGeometryZLift()`），建图时逐格填。
 	 *
 	 * ⚠️ 不能事后算：程序化网格路径可能走平滑高度场，KayKit 路径走的是层级，
 	 *    `GetTileTopHeight()` 那三档只对程序化路径的非平滑分支成立。

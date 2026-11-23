@@ -81,7 +81,7 @@ namespace
 
 	const TCHAR* PostMaterialPath = TEXT("/Game/XW/Materials/M_XWFogPost.M_XWFogPost");
 
-	constexpr int32 CloudLayers = 2;        // 用户 2026-10-29 定两层
+	constexpr int32 CloudLayers = 2;        // 两层
 
 	/** 每层固定的样子（同样张 Scripts/three/fog_thin.html 的 LAYERS）：流向角（弧度）、贴图错开、透明度系数、亮度系数 */
 	struct FXWCloudLayerLook { float Angle, Seed, Alpha, Lit; };
@@ -213,13 +213,14 @@ void UXWMapFogComponent::Upload()
 	{
 		Pixels[I] = FColor(uint8(FMath::RoundToInt(Visible[I] * 255.0f)), uint8(FMath::RoundToInt(Seen[I] * 255.0f)), 0, 255);
 	}
-	FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, MapW, MapH);
-	FogTexture->UpdateTextureRegions(0, 1, Region, MapW * sizeof(FColor), sizeof(FColor), reinterpret_cast<uint8*>(Pixels),
-		[](uint8* Data, const FUpdateTextureRegion2D* Regions) { FMemory::Free(Data); delete Regions; });
+	// 区域由清理函数持有，渲染线程用完一起释放
+	const TSharedRef<FUpdateTextureRegion2D> Region = MakeShared<FUpdateTextureRegion2D>(0, 0, 0, 0, MapW, MapH);
+	FogTexture->UpdateTextureRegions(0, 1, &Region.Get(), MapW * sizeof(FColor), sizeof(FColor), reinterpret_cast<uint8*>(Pixels),
+		[Region](uint8* Data, const FUpdateTextureRegion2D*) { FMemory::Free(Data); });
 }
 
 // ---------------------------------------------------------------------------
-// 云遮罩（F-2b、F-4）
+// 云遮罩
 // ---------------------------------------------------------------------------
 
 float UXWMapFogComponent::SeenAtLocal(float X, float Y) const
@@ -295,9 +296,9 @@ void UXWMapFogComponent::RecomputeMask(int32 X0, int32 Y0, int32 X1, int32 Y1)
 			Region[(J - Y0) * (X1 - X0) + (I - X0)] = FFloat16Color(FLinearColor(FMath::Clamp(Sum / 64.0f, 0.0f, 1.0f), 0.0f, 0.0f, 1.0f));
 		}
 	}
-	FUpdateTextureRegion2D* Rect = new FUpdateTextureRegion2D(X0, Y0, 0, 0, X1 - X0, Y1 - Y0);
-	MaskTexture->UpdateTextureRegions(0, 1, Rect, (X1 - X0) * sizeof(FFloat16Color), sizeof(FFloat16Color), reinterpret_cast<uint8*>(Region),
-		[](uint8* Data, const FUpdateTextureRegion2D* Regions) { FMemory::Free(Data); delete Regions; });
+	const TSharedRef<FUpdateTextureRegion2D> Rect = MakeShared<FUpdateTextureRegion2D>(X0, Y0, 0, 0, X1 - X0, Y1 - Y0);
+	MaskTexture->UpdateTextureRegions(0, 1, &Rect.Get(), (X1 - X0) * sizeof(FFloat16Color), sizeof(FFloat16Color), reinterpret_cast<uint8*>(Region),
+		[Rect](uint8* Data, const FUpdateTextureRegion2D*) { FMemory::Free(Data); });
 }
 
 void UXWMapFogComponent::RecomputeMaskForTiles(int32 Col0, int32 Row0, int32 Col1, int32 Row1)
@@ -396,7 +397,7 @@ void UXWMapFogComponent::ApplyParams()
 	PostMaterial->SetVectorParameterValue(TEXT("VoidColor"), C.VoidColor);
 	PostMaterial->SetScalarParameterValue(TEXT("EdgeWarp"), C.EdgeWarp);
 	PostMaterial->SetScalarParameterValue(TEXT("BaseTex"), C.CloudBaseTex);
-	// 薄云与云影（F-4）：两层云片的高度与样子，后处理按视线交点算
+	// 薄云与云影：两层云片的高度与样子，后处理按视线交点算
 	if (MaskTexture) { PostMaterial->SetTextureParameterValue(TEXT("CloudMask"), MaskTexture); }
 	PostMaterial->SetScalarParameterValue(TEXT("MaskMinX"), MaskMinX);
 	PostMaterial->SetScalarParameterValue(TEXT("MaskMinY"), MaskMinY);

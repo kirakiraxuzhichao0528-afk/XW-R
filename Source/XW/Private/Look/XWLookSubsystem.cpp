@@ -20,7 +20,7 @@ namespace XWLooks
 {
 	TConstArrayView<FXWLookInfo> GetAll()
 	{
-		// 只剩 DaySunny（第 134 问甲删了另外 8 张；读到旧配置、旧存档里的别的关卡名照默认）
+		// 只有 DaySunny（读到旧配置、旧存档里的别的关卡名照默认）
 		static const TArray<FXWLookInfo> Looks =
 		{
 			{ EXWLook::DaySunny,         TEXT("XWLook_DaySunny"),         XWText::Get(TEXT("Look.DaySunny")) },
@@ -78,7 +78,7 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 		return;
 	}
 
-	// 画风重做：游戏地图用自做的灯光与天空（UXWLambLookComponent），不再加载演示关卡；已经载着的卸掉
+	// 游戏地图用自做的灯光与天空（UXWLambLookComponent），不加载演示关卡；已经载着的卸掉
 	if (UXWLambLookComponent::WantedIn(World))
 	{
 		if (Current)

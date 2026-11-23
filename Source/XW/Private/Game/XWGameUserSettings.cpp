@@ -17,8 +17,8 @@ namespace
 	const TCHAR* const LanguageOptions[] = { TEXT("zh-Hans"), TEXT("ja") };
 
 	constexpr float DefaultUIScale = 1.0f;
-	constexpr int32 DefaultAutosaveInterval = 5;   // ⭐ 玩家介入 E-8a 用户定（原 10，2026-09-16）
-	constexpr int32 DefaultAutosaveKeep = 5;        // ⭐ 用户 2026-09-16 定
+	constexpr int32 DefaultAutosaveInterval = 5;
+	constexpr int32 DefaultAutosaveKeep = 5;
 
 	template <typename T>
 	T Snap(T Value, TConstArrayView<T> Steps)
@@ -115,7 +115,7 @@ void UXWGameUserSettings::RestoreEditorUIScale()
 
 void UXWGameUserSettings::ApplyLanguage() const
 {
-	XWText::SetLanguage(Language);   // 界面文字全在文字表里（日语版 T-3 起不再用 locres）
+	XWText::SetLanguage(Language);   // 界面文字全在文字表里（不用 locres）
 	if (!GIsEditor)
 	{
 		// 数字、日期的格式跟着语言走；编辑器里不切，免得把编辑器本身也切掉
@@ -181,7 +181,7 @@ void UXWGameUserSettings::ApplyLLM() const
 {
 	XWLLM::SetEnabled(bLLMEnabled);
 	XWLLM::SetUserOptions(GetLLMOptions());
-	XWModelDesk::SetAnswerLanguage(LLMAnswerLanguage);   // 大模型说话用哪种语言（L9a-15 设置 3b 乙；空 = 跟界面）
+	XWModelDesk::SetAnswerLanguage(LLMAnswerLanguage);   // 大模型说话用哪种语言（空 = 跟界面）
 }
 
 void UXWGameUserSettings::SanitizeXW()

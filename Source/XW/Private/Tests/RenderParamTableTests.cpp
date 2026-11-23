@@ -9,11 +9,11 @@
 
 /**
  * ============================================================================
- * 3D 地图美术参数表（MF.5 开局向导第三页）
+ * 3D 地图美术参数表（开局向导第三页）
  * ============================================================================
  *
  * 1. FXWRenderSettings 的默认值 == AXWMapRenderer 类默认值（两边各写了一份，漂了就红）
- * 2. 参数表正好 17 项（用户定 A：只放美术向参数；2026-09-26 起伏七项移走，高度层与坡进模拟层）
+ * 2. 参数表正好 4 项（只放美术向参数）
  * 3. 每项读写往返，且只改到自己
  * ============================================================================
  */
@@ -32,8 +32,7 @@ bool FXWRenderParamTableTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("user default: water depth 500"), Defaults.SeaBedDepth, 500.0f);
 	TestEqual(TEXT("user default: clouds 0"), Defaults.CloudSparsity, 0);
 
-	// 17 → 9：KayKit 叠块旧画法删了，铺海底、河流六项、地块缩放随之从面板上删掉（低模地图美术 M-7b，2026-10-19）
-	TestEqual(TEXT("exactly 4 art parameters"), XWRenderParams::CountEntries(), 4);   // 2026-11-20 开局向导美术页清理：水体风格、河流变体、植被上限、环绕副本删了（原 8）
+	TestEqual(TEXT("exactly 4 art parameters"), XWRenderParams::CountEntries(), 4);
 
 	const TArray<FXWRenderParamGroup>& Groups = XWRenderParams::GetGroups();
 	TestEqual(TEXT("2 groups: water / decoration"), Groups.Num(), 2);

@@ -189,7 +189,7 @@ void UXWLambLookComponent::Build()
 	Post->bUnbound = true;
 	Post->Priority = 80.0f;   // 比「画面」后处理（90）低：曝光补偿那边照样能覆盖
 	FPostProcessSettings& S = Post->Settings;
-	S.bOverride_DynamicGlobalIlluminationMethod = true; S.DynamicGlobalIlluminationMethod = EDynamicGlobalIlluminationMethod::None;   // 地图上关 Lumen（用户定）
+	S.bOverride_DynamicGlobalIlluminationMethod = true; S.DynamicGlobalIlluminationMethod = EDynamicGlobalIlluminationMethod::None;   // 地图上关 Lumen
 	S.bOverride_ReflectionMethod = true; S.ReflectionMethod = EReflectionMethod::ScreenSpace;
 	S.bOverride_AutoExposureMethod = true; S.AutoExposureMethod = EAutoExposureMethod::AEM_Manual;
 	S.bOverride_AutoExposureApplyPhysicalCameraExposure = true; S.AutoExposureApplyPhysicalCameraExposure = false;
@@ -276,11 +276,11 @@ void UXWLambLookComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	{
 		if (PC->PlayerCameraManager) { Dome->SetWorldLocation(PC->PlayerCameraManager->GetCameraLocation()); }
 	}
-	// 昼夜跟着游戏里的年走（第 196 问乙）：同一年里不动；换年时用 TransitionSeconds 走过去，一下子跨好几年（读档）直接跳
+	// 昼夜跟着游戏里的年走：同一年里不动；换年时用 TransitionSeconds 走过去，一下子跨好几年（读档）直接跳
 	if (!bCycle) { return; }
 	const int32 Turn = CurrentTurn();
 	if (Turn == INDEX_NONE) { return; }
-	const float Want = StartHour + HoursPerYear * (float)Turn + Offset;
+	const float Want = StartHour + HoursPerYear * static_cast<float>(Turn) + Offset;
 	if (Turn != SeenTurn)
 	{
 		const bool bJump = SeenTurn == INDEX_NONE || Turn < SeenTurn || Turn - SeenTurn > 3 || Want <= Clock;

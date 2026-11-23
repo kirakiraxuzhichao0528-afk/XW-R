@@ -13,17 +13,17 @@
 
 /**
  * ============================================================================
- * ⭐⭐ 捏好的角色：存 → 读 → 必须回到原样（WS.3，2026-09-19）
+ * 捏好的角色：存 → 读 → 必须回到原样
  * ============================================================================
  *
- * ⚠️⚠️ 存档**静默损坏**是典型的"不报错的病"：
- *    ⭐ 保存时一切正常，读回来少了一两个字段，
- *    ⚠️ 而玩家看到的只是"我捏的人怎么不太对"。
+ * ⚠️ 存档**静默损坏**是典型的"不报错的病"：
+ *    保存时一切正常，读回来少了一两个字段，
+ *    而玩家看到的只是"我捏的人怎么不太对"。
  *
- * ⭐ 这条测试**不需要界面** —— ⚠️ 而界面那一层是测不了的（Slate 在 commandlet
+ * 这条测试**不需要界面** —— 而界面那一层是测不了的（Slate 在 commandlet
  *    里起不来），所以能测的部分就要测透。
  *
- * ⭐ 它真的写盘，但写的是测试专用的临时文件（`SetFilePathOverrideForTests`），
+ * 它真的写盘，但写的是测试专用的临时文件（`SetFilePathOverrideForTests`），
  *    不碰 `Saved/XW/Characters.json` —— 那是长跑的出生池，被重写过就会让长跑分叉。
  * ============================================================================
  */
@@ -57,17 +57,17 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 	Original.ReasonCapacity = 2456.75f;
 	Original.SavedAt = FDateTime::Now();
 
-	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 	{
 		Original.AttributeGrowth[Index] = 0.5f + 0.37f * Index;
 	}
 	Original.Personality.Type = FName(TEXT("INTJ"));
-	for (int32 Index = 0; Index < (int32)ECognitiveFunction::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(ECognitiveFunction::Num); ++Index)
 	{
 		Original.Personality.Functions[Index] = 12.5f + 9.75f * Index;
 	}
 
-	// ⭐ 外观滚一套真的 —— ⚠️ 写死几个名字的话，
+	// 外观滚一套真的 —— 写死几个名字的话，
 	//    测不到「空槽存不存得住」这个真正容易错的点。
 	{
 		FRandomStream Stream(20260919);
@@ -103,28 +103,28 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("reason capacity"),
 			FMath::IsNearlyEqual(Found->ReasonCapacity, Original.ReasonCapacity, 0.01f));
 
-		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 		{
 			TestTrue(FString::Printf(TEXT("%s growth"),
-				GetAttributeName((EAttribute)Index)),
+				GetAttributeName(static_cast<EAttribute>(Index))),
 				FMath::IsNearlyEqual(Found->AttributeGrowth[Index],
 					Original.AttributeGrowth[Index], 0.001f));
 		}
 
 		TestEqual(TEXT("personality type"), Found->Personality.Type, Original.Personality.Type);
-		for (int32 Index = 0; Index < (int32)ECognitiveFunction::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(ECognitiveFunction::Num); ++Index)
 		{
 			TestTrue(TEXT("personality functions"),
 				FMath::IsNearlyEqual(Found->Personality.Functions[Index],
 					Original.Personality.Functions[Index], 0.001f));
 		}
 
-		// --- ⭐⭐ 外观：逐槽比，**空槽也要对** ---
+		// --- 外观：逐槽比，**空槽也要对** ---
 		//
-		//   ⚠️ 空槽（没戴头盔）是合法状态，⭐ 而它正是最容易在 JSON 里
+		//   空槽（没戴头盔）是合法状态，而它正是最容易在 JSON 里
 		//      变成「空串」和「NAME_None」两种写法的地方。
 		int32 SlotMismatch = 0;
-		for (int32 Index = 0; Index < (int32)EAppearanceSlot::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EAppearanceSlot::Num); ++Index)
 		{
 			if (Found->Appearance.Parts[Index] != Original.Appearance.Parts[Index])
 			{
@@ -136,7 +136,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 			SlotMismatch, 0);
 
 		int32 ColorMismatch = 0;
-		for (int32 Index = 0; Index < (int32)EAppearanceColor::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EAppearanceColor::Num); ++Index)
 		{
 			if (Found->Appearance.Colors[Index] != Original.Appearance.Colors[Index])
 			{
@@ -146,7 +146,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("four tint targets (%d mismatches)"), ColorMismatch),
 			ColorMismatch, 0);
 
-		// --- ⭐ 同名覆盖，不追加 ---
+		// --- 同名覆盖，不追加 ---
 		int32 SameId = 0;
 		for (const FAuthoredCharacter& C : All)
 		{
@@ -155,13 +155,13 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		TestEqual(TEXT("one entry per name"), SameId, 1);
 	}
 
-	// --- ⭐ ToPerson：出生固定项要与模板一致 ---
+	// --- ToPerson：出生固定项要与模板一致 ---
 	{
 		const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
 		const FPerson P = Original.ToPerson(Template.AttributeBase, Template.MortalMovement);
 
 		TestTrue(TEXT("born a mortal"), P.Rank == ESequenceRank::Mortal);
-		// ⭐ 出生神性 1~99（2026-09-26 用户定，取代固定 10）—— `ToPerson` 没有随机流，放中位数 50，
+		// 出生神性 1~99 —— `ToPerson` 没有随机流，放中位数 50，
 		//    真正的值由取人的一方（`TakeFromBirthPool`）滚；这里只查落在区间里
 		TestTrue(FString::Printf(TEXT("birth divinity in 1~99 (got %.2f)"),
 				P.GetHeldDivinity()),
@@ -169,9 +169,9 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("movement follows the template"),
 			FMath::IsNearlyEqual(P.MaxMovement, Template.MortalMovement));
 
-		// ⭐⭐ 初始四维 = 基准 × 成长 —— ⚠️ 读回来的人也要成立
+		// 初始四维 = 基准 × 成长 —— 读回来的人也要成立
 		int32 Mismatch = 0;
-		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 		{
 			const float Expected = Template.AttributeBase * Original.AttributeGrowth[Index];
 			if (!FMath::IsNearlyEqual(P.Attributes.Values[Index], Expected, 0.001f))
@@ -184,7 +184,7 @@ bool FXWAuthoredCharacterRoundTripTest::RunTest(const FString& Parameters)
 			Mismatch, 0);
 	}
 
-	// --- ⭐ 清场 ---
+	// --- 清场 ---
 	{
 		FString Error;
 		XWAuthoredCharacterIO::DeleteOne(TestId, Error);

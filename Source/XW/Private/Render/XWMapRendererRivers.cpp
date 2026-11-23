@@ -10,7 +10,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "ProceduralMeshComponent.h"
 #include "Render/XWMapFog.h"
-// 像素地块（L-1）
+// 像素地块
 #include "Engine/Texture2D.h"
 #include "Game/XWGameLog.h"
 #include "MapGen/WorldMapBuilder.h"
@@ -562,9 +562,38 @@ static void BakeRiverSdf(const FRiverFrame& F, const TArray<TArray<FRiverSample>
 	}
 }
 
+/** BuildRivers 第 5 步（续）：距离图（Impl->RiverSdfCm）编码成贴图，交给地表与卡通水的河 */
+void AXWMapRenderer::UploadRiverSdfTexture()
+{
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(Impl->RiverSdfCm.Num());
+	// 先夹再取整：没盖到的格是 1e9，乘 2 再取整会溢出成负数、夹成 0（= 贴着河），离河远的地方全画成河床
+	for (int32 K = 0; K < Impl->RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp((Impl->RiverSdfCm[K] + 40.0f) * 2.0f, 0.0f, 255.0f))); }
+	RiverSdfTexture = UTexture2D::CreateTransient(Impl->RiverSdfW, Impl->RiverSdfH, PF_G8);
+	if (RiverSdfTexture)
+	{
+		RiverSdfTexture->Filter = TF_Bilinear;
+		RiverSdfTexture->SRGB = false;
+		RiverSdfTexture->AddressX = TA_Clamp;
+		RiverSdfTexture->AddressY = TA_Clamp;
+		FTexture2DMipMap& Mip = RiverSdfTexture->GetPlatformData()->Mips[0];
+		void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(Data, Bytes.GetData(), Bytes.Num());
+		Mip.BulkData.Unlock();
+		RiverSdfTexture->UpdateResource();
+	}
+	for (UMaterialInstanceDynamic* Mid : { PixelTerrainMaterial.Get(), ToonRiverMID.Get() })   // 地表画河床、卡通水的河按它分深浅、画岸边白沫
+	{
+		if (!Mid || !RiverSdfTexture) { continue; }
+		Mid->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
+		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(Impl->RiverSdfMin.X, Impl->RiverSdfMin.Y, Impl->RiverSdfW * RiverSdfStep, 0.0f));
+		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), Impl->RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
+	}
+}
+
 void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 {
-	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();
@@ -646,30 +675,7 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 
 	// --- 5. 到河道的距离图（10 厘米一格，编码 d ∈ [−40, 87.5] 厘米 → 0 ~ 255）--------------
 	BakeRiverSdf(Frame, LineSamples, HalfW, HexRadius, RiverSdfStep, *Impl);
-	TArray<uint8> Bytes;
-	Bytes.SetNumUninitialized(Impl->RiverSdfCm.Num());
-	// 先夹再取整：没盖到的格是 1e9，乘 2 再取整会溢出成负数、夹成 0（= 贴着河），离河远的地方全画成河床（2026-11-02 查出）
-	for (int32 K = 0; K < Impl->RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp((Impl->RiverSdfCm[K] + 40.0f) * 2.0f, 0.0f, 255.0f))); }
-	RiverSdfTexture = UTexture2D::CreateTransient(Impl->RiverSdfW, Impl->RiverSdfH, PF_G8);
-	if (RiverSdfTexture)
-	{
-		RiverSdfTexture->Filter = TF_Bilinear;
-		RiverSdfTexture->SRGB = false;
-		RiverSdfTexture->AddressX = TA_Clamp;
-		RiverSdfTexture->AddressY = TA_Clamp;
-		FTexture2DMipMap& Mip = RiverSdfTexture->GetPlatformData()->Mips[0];
-		void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
-		FMemory::Memcpy(Data, Bytes.GetData(), Bytes.Num());
-		Mip.BulkData.Unlock();
-		RiverSdfTexture->UpdateResource();
-	}
-	for (UMaterialInstanceDynamic* Mid : { PixelTerrainMaterial.Get(), ToonRiverMID.Get() })   // 地表画河床、卡通水的河按它分深浅、画岸边白沫
-	{
-		if (!Mid || !RiverSdfTexture) { continue; }
-		Mid->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
-		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(Impl->RiverSdfMin.X, Impl->RiverSdfMin.Y, Impl->RiverSdfW * RiverSdfStep, 0.0f));
-		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), Impl->RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
-	}
+	UploadRiverSdfTexture();
 	UE_LOG(LogXW, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), Mesh.SampleCount, Mesh.FallCount, Impl->RiverSdfW, Impl->RiverSdfH, *Mesh.FallWhere);
 }
 
@@ -710,7 +716,7 @@ void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
 		ToonSeaMID = ToonRiverMID = nullptr;
 		return;
 	}
-	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画，2.0 落地 B8c / B2-7）
+	const FHexGrid Grid = Result.Map.GetMainGrid();   // 只画大地图（隐藏带子不画）
 	const int32 MapW = Grid.GetWidth();
 	const int32 MapH = Grid.GetHeight();
 	const int32 TileCount = Grid.GetTileCount();

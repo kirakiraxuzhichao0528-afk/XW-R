@@ -83,7 +83,7 @@ namespace
 
 #define XW_R_INT(G, KEY, FIELD, MIN, MAX) \
 		Add(G, TEXT(KEY), XWText::Get(TEXT("RenderParams." KEY)), EXWRenderParamKind::Int, \
-			[](const FXWRenderSettings& S) { return (float)S.FIELD; }, \
+			[](const FXWRenderSettings& S) { return static_cast<float>(S.FIELD); }, \
 			[](FXWRenderSettings& S, float V) { S.FIELD = FMath::RoundToInt(V); }, MIN, MAX)
 
 #define XW_R_BOOL(G, KEY, FIELD) \
@@ -92,9 +92,9 @@ namespace
 			[](FXWRenderSettings& S, float V) { S.FIELD = V > 0.5f; }, 0.0f, 1.0f)
 
 		// 显示名沿用 AXWMapRenderer 面板上的 DisplayName（美术定稿里的叫法）
-		// ⚠️ 2026-09-26：「起伏」一组七项移走（高度层与坡进模拟层，三项改成地图生成参数）
+		// 没有「起伏」组：高度层与坡在模拟层（地图生成参数）
 		{
-			// 2026-11-20 开局向导美术页清理：水体风格、河流变体删了（卡通水 M_XWToonWater 整个替换这两项选的材质，只剩载不到时的后备，用默认）
+			// 没有水体风格、河流变体：卡通水 M_XWToonWater 整个替换这两项选的材质，用默认
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupWater")));
 			XW_R_FLOAT(G, "SeaBedDepth", SeaBedDepth, 5.0f, 1000.0f);
 			XW_R_FLOAT(G, "WaterSurface", WaterSurfaceHeight, -100.0f, 0.0f);
@@ -102,10 +102,10 @@ namespace
 		{
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupDecor")));
 			XW_R_BOOL(G, "Decorations", bDecorations);
-			// 植被上限删了（2026-11-20）：每格几棵由 MapDecor.csv 定，渲染器只看大于 0，1 ~ 8 一样；用默认
+			// 没有植被上限：每格几棵由 MapDecor.csv 定，渲染器只看大于 0，1 ~ 8 一样；用默认
 			XW_R_INT(G, "Clouds", CloudSparsity, 0.0f, 200.0f);
 		}
-		// 「地块」组（左右复制地图）删了（2026-11-20）：游戏走低模路径不画副本，打开反而让点格子错位
+		// 没有「地块」组（左右复制地图）：游戏走低模路径不画副本，打开反而让点格子错位
 
 #undef XW_R_FLOAT
 #undef XW_R_INT
@@ -117,7 +117,7 @@ const TArray<FXWRenderParamGroup>& XWRenderParams::GetGroups()
 {
 	static TArray<FXWRenderParamGroup> Groups;
 	static uint32 BuiltRevision = 0;
-	// 标签是文字表里的字：重读表或切语言后重建（日语版 T-3）
+	// 标签是文字表里的字：重读表或切语言后重建
 	if (Groups.Num() == 0 || BuiltRevision != XWText::GetRevision())
 	{
 		Groups.Reset();
@@ -159,7 +159,7 @@ namespace
 			for (const FXWRenderParamEntry& Entry : Group.Entries)
 			{
 				double Value = 0.0;
-				if ((*Render)->TryGetNumberField(Entry.Key.ToString(), Value)) { Entry.Set(InOutConfig.Render, FMath::Clamp((float)Value, Entry.Min, Entry.Max)); }
+				if ((*Render)->TryGetNumberField(Entry.Key.ToString(), Value)) { Entry.Set(InOutConfig.Render, FMath::Clamp(static_cast<float>(Value), Entry.Min, Entry.Max)); }
 			}
 		}
 	}

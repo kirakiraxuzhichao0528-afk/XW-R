@@ -24,7 +24,7 @@ struct FXWCM2DAnimKey
 	 * ⚠️ 名字刻意避开 `InSlope`：UE 的 Python 绑定会把 `In` 当成输入参数前缀
 	 * **剥掉**，`InSlope` 在 Python 里会变成 `slope`，而 `OutSlope` 不受影响 ——
 	 * 一对本该对称的字段变成一个叫 `slope`、一个叫 `out_slope`，很容易写错。
-	 * ⭐ 用 UE 自己 `FRichCurveKey` 的叫法（Arrive/Leave），语义也更准。
+	 * 用 UE 自己 `FRichCurveKey` 的叫法（Arrive/Leave），语义也更准。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	float ArriveTangent = 0.0f;
@@ -48,7 +48,7 @@ struct FXWCM2DAnimCurve
 	 *
 	 * ⚠️ **不能退化成线性插值**：1704 个关键帧里约 10% 的切线非零，
 	 * 线性插值出来的动作会明显发僵。
-	 * ⭐ 原包所有关键帧的 weightedMode 都是 0，所以用标准形式即可，不必处理加权切线。
+	 * 原包所有关键帧的 weightedMode 都是 0，所以用标准形式即可，不必处理加权切线。
 	 */
 	float Eval(float Time) const
 	{
@@ -130,7 +130,7 @@ struct FXWCM2DAnimTrack
 
 	/**
 	 * 目标节点的**完整路径**（`Character/HandRight/Sword`）。
-	 * ⭐ Unity 的动画路径本来就是完整路径，正好对上骨架的 Path 索引。
+	 * Unity 的动画路径本来就是完整路径，正好对上骨架的 Path 索引。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	FName Node;
@@ -195,7 +195,7 @@ struct FXWCM2DAnimClip
 
 /**
  * ============================================================================
- * CM2D 动画集 —— 原包 16 个片段（CM2D.S4）
+ * CM2D 动画集 —— 原包 16 个片段
  * ============================================================================
  *
  * 由 `Scripts/import_2d_cm_anims.py` 从 `_parsed/anims.json` 填出来，

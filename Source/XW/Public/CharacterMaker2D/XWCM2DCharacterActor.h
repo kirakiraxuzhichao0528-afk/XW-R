@@ -11,8 +11,8 @@ class UXWCM2DCharacterComponent;
 /**
  * 只包着一个 CM2D 组件的薄 Actor —— 为了能往关卡里摆一个、以及给验证脚本一个落脚点。
  *
- * ⚠️ 这不是「2D 角色在《虚无之前》里的最终形态」。朝向相机、与体素地图的尺寸对齐、
- * 捏人界面的预览，都是 S5 的事。这里只保证「能摆出来、能换装」。
+ * 这不是「2D 角色在《虚无之前》里的最终形态」。朝向相机、与体素地图的尺寸对齐、
+ * 捏人界面的预览，都不在这里。这里只保证「能摆出来、能换装」。
  */
 UCLASS()
 class XW_API AXWCM2DCharacterActor : public AActor
@@ -38,7 +38,7 @@ public:
 
 	/**
 	 * 非空则进游戏后自动播这个片段（`Idle` / `Walk` / `Run` …）。
-	 * ⭐ 纯粹为了「拖进关卡按下 PIE 就能看见动起来」，不然还得写蓝图去调 PlayAnimation。
+	 * 纯粹为了「拖进关卡按下 PIE 就能看见动起来」，不然还得写蓝图去调 PlayAnimation。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CM2D")
 	FName AutoPlayClip;

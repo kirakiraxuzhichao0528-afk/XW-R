@@ -8,7 +8,7 @@ void UXWSessionSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 
-	// ⭐ 没有文件或读不了就保持默认值 —— 下次点「新游戏」就是上次开局时的参数
+	// 没有文件或读不了就保持默认值 —— 下次点「新游戏」就是上次开局时的参数
 	XWNewGameConfigIO::Load(NewGameConfig);
 }
 

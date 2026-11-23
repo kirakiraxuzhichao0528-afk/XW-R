@@ -30,7 +30,7 @@ class UTexture2D;
  * ============================================================================
  */
 
-/** 部件类型。⚠️ 序号与 Unity 的 `PartsType` 逐一对应，不可改动、不可插入。 */
+/** 部件类型。序号与 Unity 的 `PartsType` 逐一对应，不可改动、不可插入。 */
 UENUM(BlueprintType)
 enum class EXWCM2DPartsType : uint8
 {
@@ -57,7 +57,7 @@ enum class EXWCM2DPartsType : uint8
 };
 
 /**
- * 捏人界面的分组。⚠️ 与 Unity 的 `UICategory` 对应，但**多一个 None**：
+ * 捏人界面的分组。与 Unity 的 `UICategory` 对应，但**多一个 None**：
  * 原包里 Arrow 和 HelmetHair 不属于任何分组 —— 玩家不直接选它们，
  * Arrow 跟随弓/弩、HelmetHair 跟随头盔自动切换。
  * None 不参与序列化，加在末尾不影响兼容。
@@ -77,7 +77,7 @@ enum class EXWCM2DUICategory : uint8
 	None      = 8 UMETA(DisplayName = "不进界面")
 };
 
-/** 染色目标。⚠️ 序号与 Unity 的 `ColorTargetType` 一致（预设里按序号存）。 */
+/** 染色目标。序号与 Unity 的 `ColorTargetType` 一致（预设里按序号存）。 */
 UENUM(BlueprintType)
 enum class EXWCM2DColorTarget : uint8
 {
@@ -92,7 +92,7 @@ enum class EXWCM2DColorTarget : uint8
 /**
  * 一个类别里的一个渲染器槽位。
  *
- * ⚠️ **一件装备可能要同时改好几个节点**，这是这个结构存在的原因：
+ * **一件装备可能要同时改好几个节点**，这是这个结构存在的原因：
  *   - 弓：`Bow`(13 张可选) + `Bow_Line_Up`(1 张固定弓弦) + `Bow_Line_Down`(1 张)
  *   - 弩：`Crossbow`(10) + `Crossbow_Down`(10，与前者同下标同款) + 两条固定弦
  *   - 箭：`Arrow`(10) + `Bolt`(10)
@@ -154,9 +154,9 @@ struct FXWCM2DPartCategoryRow : public FTableRowBase
 
 	/**
 	 * 可选件数 = 各渲染器 Sprites 长度的**最大值**。
-	 * ⚠️ 取最大而不是取第一个：弓的 `Bow_Line_Up` 只有 1 张固定图，
+	 * 取最大而不是取第一个：弓的 `Bow_Line_Up` 只有 1 张固定图，
 	 * 若按它算，整类弓就只剩 1 件可选（原包 `PartsCategory.SpriteCount` 同样取 max）。
-	 * ⚠️ Skin 是 0 —— 皮肤不换图，只换色。
+	 * Skin 是 0 —— 皮肤不换图，只换色。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
 	int32 PartCount = 0;
@@ -166,7 +166,7 @@ struct FXWCM2DPartCategoryRow : public FTableRowBase
 
 	/**
 	 * 界面用的小图，下标与部件下标对应。
-	 * ⚠️ Arrow 这一类是**空的**：原包里它的 15 个缩略图引用全部指向不存在的资源
+	 * Arrow 这一类是**空的**：原包里它的 15 个缩略图引用全部指向不存在的资源
 	 * （而且数量 15 与实际 10 件也对不上）。无害 —— Arrow 不进界面。
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "CM2D")
@@ -188,7 +188,7 @@ struct FXWCM2DPresetSlot
 
 	/**
 	 * 实际生效的下标。通常等于 Index；越界时为 0。
-	 * ⚠️ 原包有四套预设的 Arrow 下标是 10 而实际只有 10 件（0–9），
+	 * 原包有四套预设的 Arrow 下标是 10 而实际只有 10 件（0–9），
 	 * `PartsManager.cs:532` 对越界的处理就是回退到 0。这里把回退的结果记下来，
 	 * 免得运行时再判一次、也免得有人以为这是解析错误。
 	 */
