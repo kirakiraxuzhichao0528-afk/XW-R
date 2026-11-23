@@ -198,7 +198,7 @@ namespace
 			for (const FRelationTie* T : Ties)
 			{
 				if (T->HasLabel(TEXT("Lover"))) { Adds.Emplace(T->Target.AsPerson(), TEXT("LoverYears")); }
-				if (T->GetCount(TEXT("Battles")) >= RP().SwornBattles) { Adds.Emplace(T->Target.AsPerson(), TEXT("ComradeYears")); }   // 同伴：一起打过几仗（战友不另存，2.0 落地 B4-5）
+				if (T->GetCount(TEXT("Battles")) >= RP().SwornBattles) { Adds.Emplace(T->Target.AsPerson(), TEXT("ComradeYears")); }   // 同伴：一起打过几仗（战友不另存）
 			}
 			for (const TPair<FPersonHandle, FName>& A : Adds) { XWNetwork::AddCount(World, S, FNetNode::Of(A.Key), A.Value); }
 		}
@@ -215,7 +215,7 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = RomAlive(World, H);
-			if (!P || P->bProtagonist || !XWLifeStage::IsRomanceAge(*P) || !P->Civilization.IsSet()) { continue; }   // 爱慕 18 岁起（B1-12）
+			if (!P || P->bProtagonist || !XWLifeStage::IsRomanceAge(*P) || !P->Civilization.IsSet()) { continue; }   // 爱慕 18 岁起
 			TArray<FPersonHandle, TInlineAllocator<2>> Highs;
 			Highs.Add(World.GetRulerOf(P->Civilization));
 			if (const FCityHandle City = World.GetCities().GetCityOf(H); City.IsSet()) { Highs.AddUnique(XWGovernor::GetGovernor(World, City)); }
@@ -228,7 +228,7 @@ namespace
 		}
 	}
 
-	/** 露水情缘：情欲清零、好感 +、计数；配偶同城就是丑闻（配偶发现）（原「色欲的神注视」L9c 删了：神所爱改成关系变化） */
+	/** 露水情缘：情欲清零、好感 +、计数；配偶同城就是丑闻（配偶发现） */
 	void Fling(FXWWorld& World, FPersonHandle A, FPersonHandle B, FCityHandle City)
 	{
 		FRelationWriteOptions Options;
@@ -273,7 +273,7 @@ namespace
 			for (FPersonHandle A : People)
 			{
 				const FPerson* PA = RomAlive(World, A);
-				if (!PA || PA->bProtagonist || !XWLifeStage::IsRomanceAge(*PA)) { continue; }   // 情欲 18 岁起（B1-12）
+				if (!PA || PA->bProtagonist || !XWLifeStage::IsRomanceAge(*PA)) { continue; }   // 情欲 18 岁起
 				for (FPersonHandle B : People)
 				{
 					const FPerson* PB = RomAlive(World, B);
@@ -306,7 +306,7 @@ namespace
 		}
 	}
 
-	/** 结义：同伴满几年、彼此信任到线、同性别或互不吸引，年头自结（用户定 2 丙：只有自结） */
+	/** 结义：同伴满几年、彼此信任到线、同性别或互不吸引，年头自结（只有自结） */
 	void TickSworn(FXWWorld& World)
 	{
 		const FRomanceParams& Pa = RP();
@@ -324,7 +324,7 @@ namespace
 			{
 				const FPersonHandle B = T->Target.AsPerson();
 				const FPerson* PB = RomAlive(World, B);
-				if (!PB || !(S < T->Target) || T->GetCount(TEXT("Battles")) < Pa.SwornBattles || T->HasLabel(TEXT("SwornSibling"))) { continue; }   // 战友不另存，读一起打过几仗（2.0 落地 B4-5）
+				if (!PB || !(S < T->Target) || T->GetCount(TEXT("Battles")) < Pa.SwornBattles || T->HasLabel(TEXT("SwornSibling"))) { continue; }   // 战友不另存，读一起打过几仗
 				if (T->GetCount(TEXT("ComradeYears")) < Pa.SwornComradeYears || XWNetwork::GetCount(World, T->Target, S, TEXT("ComradeYears")) < Pa.SwornComradeYears) { continue; }
 				if (T->Get(TEXT("Trust")) < Pa.SwornTrust || RomGet(World, B, TEXT("Trust"), A) < Pa.SwornTrust) { continue; }
 				const bool bSameGender = PA->Gender == PB->Gender;
@@ -339,7 +339,7 @@ namespace
 		}
 	}
 
-	/** 仰慕者：嫉妒王的宠臣、近臣；被冷落几年爱慕降、怨恨王 */
+	/** 仰慕者：嫉妒王的宠臣、近臣；被冷落几年爱慕降、恨王 */
 	void TickAdmirers(FXWWorld& World)
 	{
 		const FRomanceParams& Pa = RP();
@@ -543,7 +543,7 @@ namespace
 				XWNetwork::AddCount(World, FNetNode::Of(C), FNetNode::Of(Slayer), TEXT("Vengeance"));
 			}
 		}
-		TArray<FPersonHandle> Heirs;   // 争产：成年子女之间好感低的互相怨恨
+		TArray<FPersonHandle> Heirs;   // 争产：成年子女之间好感低的互相恨
 		XWKin::GetChildren(World, Dead, Heirs);
 		Heirs = Heirs.FilterByPredicate([&World, Dead](FPersonHandle H) { const FPerson* P = RomAlive(World, H); return H != Dead && P && XWLifeStage::IsAdult(*P); });
 		for (FPersonHandle A : Heirs)
@@ -555,10 +555,10 @@ namespace
 		}
 	}
 
-	/** 王更替：规则兜底的新王清算前朝宠臣（战场情爱的「眼看着倒下」2.0 落地 B4-7 删） */
+	/** 王更替：规则兜底的新王清算前朝宠臣 */
 	void OnRomanceEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
-		if (Event.Kind == EWorldEventKind::Chronicle && (EChronicleKind)Event.ChronicleKind == EChronicleKind::KingChanged && Event.Civ.IsSet() && !World.IsPlayerControlled(Event.Civ))
+		if (Event.Kind == EWorldEventKind::Chronicle && static_cast<EChronicleKind>(Event.ChronicleKind) == EChronicleKind::KingChanged && Event.Civ.IsSet() && !World.IsPlayerControlled(Event.Civ))
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(Event.Civ);
 			if (!Civ) { return; }
@@ -606,8 +606,9 @@ namespace XWRomance
 
 bool AllowsSameSex(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	const FMarriageCustom* C = FindCustom(TEXT("Default"), NAME_None);   // 国的婚俗按政体查 2026-11-20 删（政体行 D2-7 删了，冗余审计 S3-55）
-	return !C || C->bAllowSameSex;
+	const FMarriageCustom* C = FindCustom(TEXT("Default"), NAME_None);   // 国的婚俗只看 Default 行
+	if (!ensureMsgf(C, TEXT("[XW.Romance] MarriageCustoms.csv has no Default row"))) { return true; }   // 读表时已要求有这一行
+	return C->bAllowSameSex;
 }
 
 bool GodForbidsSameSex(const FXWWorld& World, FGodHandle God) { return God.IsSet() && GodForbids(World, God); }
@@ -695,7 +696,7 @@ bool ExposeSecretRomance(FXWWorld& World, FPersonHandle Person)
 	}
 	if (bCheated)
 	{
-		FWorldEvent Cheated;   // 配偶发现他有了别人（家族卡的反应照旧）
+		FWorldEvent Cheated;   // 配偶发现他有了别人（反应同家族卡的婚外情败露）
 		Cheated.Kind = EWorldEventKind::Cheated;
 		Cheated.Person = Spouse;
 		Cheated.Other = Person;

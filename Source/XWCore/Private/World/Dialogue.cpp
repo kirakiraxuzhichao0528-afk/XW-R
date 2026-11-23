@@ -21,6 +21,7 @@
 #include "World/Network.h"
 #include "World/Offices.h"
 #include "World/Oracles.h"
+#include "World/Romance.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
 
@@ -178,6 +179,9 @@ namespace
 	{
 		if (!Loaded()) { TArray<FString> E; Load(E); XWData::LogErrors(TEXT("DialogueIntents"), E); }
 	}
+
+	/** 利用痴情这一种意图（只对正在暗恋某人的人能用） */
+	const FName ExploitCrushIntent(TEXT("ExploitCrush"));
 
 	const FIntentDef* FindIntent(FName Id)
 	{
@@ -453,6 +457,11 @@ namespace
 				XWNetwork::Add(World, FNetNode::Of(Guest), E.Key, FNetNode::Of(D.Host), E.Value, TEXT("Dialogue"));
 			}
 		}
+		if (Intent == ExploitCrushIntent)   // 利用痴情：他暗恋的人在场，就知道王拿自己说事
+		{
+			const FPersonHandle Crush = XWDialogue::FindCrushOf(World, Guest);
+			if (Crush.IsSet() && D.FindSeat(Crush)) { XWNetwork::Add(World, FNetNode::Of(Crush), TEXT("Dislike"), FNetNode::Of(D.Host), XWParams::Get<FDialogueParams>().ExploitCrushDislike, TEXT("Dialogue")); }
+		}
 		const FString Base = FString::Printf(TEXT("Dialogue.Reply.%s.%d"), *Intent.ToString(), Tier);
 		FLineDraft L;
 		L.Speaker = Guest;
@@ -630,6 +639,21 @@ const FDialogue* FindOpenOf(const FXWWorld& World, FPersonHandle Host)
 
 bool IsIntent(FName Intent) { return FindIntent(Intent) != nullptr; }
 
+FPersonHandle FindCrushOf(const FXWWorld& World, FPersonHandle Guest)
+{
+	FPersonHandle Best;
+	float BestLove = 0.0f;
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Guest)))
+	{
+		for (const FRelationTie& Tie : Book->Ties)   // 按第一次交集的先后，同值取先来的
+		{
+			const FPersonHandle Other = Tie.Target.AsPerson();
+			if (Other.IsSet() && Tie.Get(TEXT("Love")) > BestLove && XWRomance::HasCrush(World, Guest, Other)) { Best = Other; BestLove = Tie.Get(TEXT("Love")); }
+		}
+	}
+	return Best;
+}
+
 int32 GetRuleTier(const FXWWorld& World, FPersonHandle Guest, FPersonHandle Host, FName Intent)
 {
 	const FIntentDef* Def = FindIntent(Intent);
@@ -770,6 +794,7 @@ FCommandResult CheckSpeak(const FXWWorld& World, const FXWCommand& C)
 	if (Seat->bMuted) { return Result(false, TEXT("Muted"), TEXT("Command.TalkMuted")); }
 	if (C.Quote != INDEX_NONE && !D->Lines.IsValidIndex(C.Quote)) { return Result(false, TEXT("BadLine"), TEXT("Command.TalkBadLine")); }
 	if (!IsIntent(C.Id)) { return Result(false, TEXT("BadIntent"), TEXT("Command.DialogueBadIntent")); }
+	if (C.Id == ExploitCrushIntent && !FindCrushOf(World, C.Target).IsSet()) { return Result(false, TEXT("NoCrush"), TEXT("Command.DialogueNoCrush")); }   // 利用痴情只对正在暗恋某人的人
 	return Ok();
 }
 

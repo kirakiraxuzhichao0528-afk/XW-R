@@ -42,7 +42,7 @@ namespace
 		TFunctionRef<bool(FName Kind)> KindOk)
 	{
 		TArray<FItemHandle> Stored;
-		XWItems::GetAvailableTo(World, Person, Stored);   // 自己身上带的 + 本国首都国库（补完 C3b-0）
+		XWItems::GetAvailableTo(World, Person, Stored);   // 自己身上带的 + 本国首都国库
 		TSet<FItemHandle> Used;
 		TSet<FName> Kinds;
 		int32 Missing = 0;
@@ -54,7 +54,7 @@ namespace
 				const FItemInstance* It = World.Items.Find(H);
 				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 				if (!It || !Def || Def->Category != XWItems::GetAppeasementCategory() || Used.Contains(H)) { continue; }
-				if ((int32)It->Tier < (int32)Min || (int32)It->Tier > (int32)Max) { continue; }
+				if (static_cast<int32>(It->Tier) < static_cast<int32>(Min) || static_cast<int32>(It->Tier) > static_cast<int32>(Max)) { continue; }
 				if (Want != EAttribute::Num && XWEquipment::GetLeadAttribute(It->DefId) != Want) { continue; }
 				if (!KindOk(It->DefId) || (bDistinctKinds && Kinds.Contains(It->DefId))) { continue; }
 				Used.Add(H);
@@ -70,8 +70,8 @@ namespace
 	/** 装备档对应的安抚物品级段：凡品 普通 ~ 优秀，完美 无暇 ~ 完美，神话 传说 ~ 神话 */
 	void GearBand(EGearTier Tier, EAppeasementTier& OutMin, EAppeasementTier& OutMax)
 	{
-		OutMin = (EAppeasementTier)((int32)Tier * 2);
-		OutMax = (EAppeasementTier)((int32)Tier * 2 + 1);
+		OutMin = static_cast<EAppeasementTier>(static_cast<int32>(Tier) * 2);
+		OutMax = static_cast<EAppeasementTier>(static_cast<int32>(Tier) * 2 + 1);
 	}
 }
 
@@ -90,7 +90,7 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	const FTasteParams& Params = XWParams::Get<FTasteParams>();
 	TMap<int32, float> Values;
 
-	// 父母：奇珍好恶的平均 × ParentShare（只有一位就按那一位）；好恶只留奇珍（2.0 落地 B3-8，世界构造第七节「想要」）
+	// 父母：奇珍好恶的平均 × ParentShare（只有一位就按那一位）；好恶只留奇珍（世界构造第七节「想要」）
 	TArray<FPersonHandle> Parents;
 	for (FPersonHandle Parent : { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) })
 	{
@@ -108,7 +108,7 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	}
 
 	// 随机：按世界种子与人现算
-	FRandomStream Stream(XWRandom::Seed(World.GetWorldSeed(), TasteSalt, (uint32)Person.Index, (uint32)Person.Generation));
+	FRandomStream Stream(XWRandom::Seed(World.GetWorldSeed(), TasteSalt, static_cast<uint32>(Person.Index), static_cast<uint32>(Person.Generation)));
 	TArray<int32> Luxuries;
 	for (int32 Index = 0; Index < All.Num(); ++Index)
 	{
@@ -161,10 +161,10 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 		if (Out.Luxuries.Num() >= Params.NeedLuxuryMax) { break; }
 	}
 
-	// 晋升缺的安抚物：照晋升检查（件数、品级不低于要的、配方看属性时首项属性是本途径的主属性、种类各不相同、在首都库里；L9c-1c / 1d）
+	// 晋升缺的安抚物：照晋升检查（件数、品级不低于要的、配方看属性时首项属性是本途径的主属性、种类各不相同、在首都库里）
 	const FName Pathway = XWSequence::GetPathwayOf(World, Person);
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
-	if (!Pathway.IsNone() && Cost && (int32)P->Rank < (int32)ESequenceRank::Angel)
+	if (!Pathway.IsNone() && Cost && static_cast<int32>(P->Rank) < static_cast<int32>(ESequenceRank::Angel))
 	{
 		FAppeasementNeed& N = Out.Promotion;
 		N.MinTier = Cost->Tier;
@@ -180,19 +180,19 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 	}
 
 	// 做装备缺的：武器、防具里档位低的那一件（空着算最低）升到下一档
-	int32 LowestTier = (int32)EGearTier::Num;
-	for (int32 Slot = 0; Slot < (int32)EEquipSlot::Num; ++Slot)
+	int32 LowestTier = static_cast<int32>(EGearTier::Num);
+	for (int32 Slot = 0; Slot < static_cast<int32>(EEquipSlot::Num); ++Slot)
 	{
 		const FItemInstance* It = World.Items.Find(P->EquipSlots[Slot]);
-		const int32 Tier = It ? (int32)It->Tier : -1;
-		if (Tier < LowestTier) { LowestTier = Tier; Out.GearSlot = (EEquipSlot)Slot; }
+		const int32 Tier = It ? static_cast<int32>(It->Tier) : -1;
+		if (Tier < LowestTier) { LowestTier = Tier; Out.GearSlot = static_cast<EEquipSlot>(Slot); }
 	}
-	if (Out.GearSlot != EEquipSlot::Num && LowestTier + 1 < (int32)EGearTier::Num)
+	if (Out.GearSlot != EEquipSlot::Num && LowestTier + 1 < static_cast<int32>(EGearTier::Num))
 	{
-		Out.GearTarget = (EGearTier)(LowestTier + 1);
+		Out.GearTarget = static_cast<EGearTier>(LowestTier + 1);
 		FAppeasementNeed& N = Out.Gear;
 		GearBand(Out.GearTarget, N.MinTier, N.MaxTier);
-		const FItemInstance* Worn = World.Items.Find(P->EquipSlots[(int32)Out.GearSlot]);
+		const FItemInstance* Worn = World.Items.Find(P->EquipSlots[static_cast<int32>(Out.GearSlot)]);
 		const FEquipmentDef* Def = Worn ? XWEquipment::Find(Worn->DefId) : nullptr;
 		const int32 Pieces = Def && Def->Appeasements > 0 ? Def->Appeasements : 2;
 		for (int32 Piece = 0; Piece < Pieces; ++Piece) { N.Attributes.Add(Def ? XWEquipment::GetPieceAttribute(*Def, Piece) : EAttribute::Num); }
@@ -211,7 +211,7 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 } // namespace XWTastes
 
 // ---------------------------------------------------------------------------
-// 赠礼（补完 C3b-1，2026-10-23 用户定）
+// 赠礼
 // ---------------------------------------------------------------------------
 
 const TCHAR* GetGiftResultName(EGiftResult Result)
@@ -245,14 +245,14 @@ namespace
 		{
 			const FEquipmentDef* Gear = XWEquipment::Find(It.DefId);
 			const FPerson* P = World.GetEntities().FindPerson(Recipient);
-			if (!Gear || !P || (int32)Gear->Slot >= (int32)EEquipSlot::Num) { return false; }
-			const FItemInstance* Worn = World.Items.Find(P->EquipSlots[(int32)Gear->Slot]);
+			if (!Gear || !P || static_cast<int32>(Gear->Slot) >= static_cast<int32>(EEquipSlot::Num)) { return false; }
+			const FItemInstance* Worn = World.Items.Find(P->EquipSlots[static_cast<int32>(Gear->Slot)]);
 			return !Worn || Worn->Tier < It.Tier;
 		}
 		if (Def->Category != XWItems::GetAppeasementCategory()) { return false; }
 		auto Fits = [&It](const FAppeasementNeed& N)
 		{
-			if (N.Missing <= 0 || (int32)It.Tier < (int32)N.MinTier || (int32)It.Tier > (int32)N.MaxTier) { return false; }
+			if (N.Missing <= 0 || static_cast<int32>(It.Tier) < static_cast<int32>(N.MinTier) || static_cast<int32>(It.Tier) > static_cast<int32>(N.MaxTier)) { return false; }
 			const EAttribute Lead = XWEquipment::GetLeadAttribute(It.DefId);
 			return N.Attributes.Contains(EAttribute::Num) || N.Attributes.Contains(Lead);
 		};
@@ -300,7 +300,7 @@ namespace
 		case ETasteTier::Hate:    Base = P.GiftHate; break;
 		default: break;
 		}
-		Opt.Affection = Base * FMath::Pow(0.5f, (float)RecentGifts(World, Giver, Recipient));
+		Opt.Affection = Base * FMath::Pow(0.5f, static_cast<float>(RecentGifts(World, Giver, Recipient)));
 		return Opt;
 	}
 }
@@ -323,7 +323,7 @@ EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Re
 	const bool bRuler = World.GetRulerOf(G->Civilization) == Giver;
 	if (!Luxury.IsNone())
 	{
-		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { return EGiftResult::Ok; }   // 送自己身上的（L9c 交易第二轮）
+		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { return EGiftResult::Ok; }   // 送自己身上的
 		if (!bRuler) { return EGiftResult::NotRuler; }
 		const FResourceDefinition* Res = XWResources::Find(Luxury);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(G->Civilization);
@@ -357,7 +357,7 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 	// 东西：奇珍送出即用掉；安抚物、装备进收礼的人身上，装备那一格空着就穿上
 	if (!Luxury.IsNone())
 	{
-		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { XWHoldings::AddOwnLuxury(World, Giver, Luxury, -1); }   // 先送自己身上的（L9c 交易第二轮）
+		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { XWHoldings::AddOwnLuxury(World, Giver, Luxury, -1); }   // 先送自己身上的
 		else { World.GetEntities().FindCivilization(GiverCiv)->ResourceStockpile.FindOrAdd(Luxury) -= 1.0f; }
 		XWInterests::AddTaste(World, Recipient, XWInterests::Find(Luxury), P.GiftTasteGain, GiftReason);   // 收到这种奇珍，更喜欢它
 	}
@@ -366,7 +366,7 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 		XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Recipient));
 		const FEquipmentDef* Gear = XWEquipment::Find(World.Items.Find(Item)->DefId);
 		const FPerson* Holder = World.GetEntities().FindPerson(Recipient);
-		if (Gear && Holder && (int32)Gear->Slot < (int32)EEquipSlot::Num && !Holder->EquipSlots[(int32)Gear->Slot].IsSet()) { XWEquip::Equip(World, Recipient, Item); }
+		if (Gear && Holder && static_cast<int32>(Gear->Slot) < static_cast<int32>(EEquipSlot::Num) && !Holder->EquipSlots[static_cast<int32>(Gear->Slot)].IsSet()) { XWEquip::Equip(World, Recipient, Item); }
 	}
 
 	// 人：好感按好恶，负的记厌恶；补上需求另加感恩
@@ -374,7 +374,7 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 	if (Opt.Affection >= 0.0f) { XWNetwork::Add(World, To, TEXT("Affection"), From, Opt.Affection, GiftReason, From); }
 	else { XWNetwork::Add(World, To, TEXT("Dislike"), From, -Opt.Affection, GiftReason, From); }
 	if (Opt.bFillsNeed) { XWNetwork::Add(World, To, TEXT("Gratitude"), From, P.GiftNeedGratitude, GiftReason, From); }
-	if (const FItemInstance* It = Item.IsSet() ? World.Items.Find(Item) : nullptr; It && XWItems::FindDef(It->DefId) && XWItems::FindDef(It->DefId)->Category == XWItems::GetAppeasementCategory()) { XWNetwork::AddCount(World, From, To, TEXT("GiftedAppeasement")); }   // 送过安抚物（他晋升时犹格「栽培外邦」读，L9c）
+	if (const FItemInstance* It = Item.IsSet() ? World.Items.Find(Item) : nullptr; It && XWItems::FindDef(It->DefId) && XWItems::FindDef(It->DefId)->Category == XWItems::GetAppeasementCategory()) { XWNetwork::AddCount(World, From, To, TEXT("GiftedAppeasement")); }   // 送过安抚物（他晋升时犹格「栽培外邦」读）
 
 	// 送外国的头：那国对送礼的文明关系值加
 	const FPerson* R = World.GetEntities().FindPerson(Recipient);
@@ -397,7 +397,7 @@ bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 namespace
 {
 	TMap<TPair<FCivilizationHandle, FItemHandle>, bool>*& NeedCache() { static TMap<TPair<FCivilizationHandle, FItemHandle>, bool>* Cache = nullptr; return Cache; }
-	/** 这个作用域的缓存是哪个世界的（第一次查时记下）；别的世界来问不走缓存，作用域结束清掉（代码规范 B4，CS-11-01） */
+	/** 这个作用域的缓存是哪个世界的（第一次查时记下）；别的世界来问不走缓存，作用域结束清掉（CS-11-01） */
 	const FXWWorld*& NeedCacheWorld() { static const FXWWorld* World = nullptr; return World; }
 	bool IsNeededInCivUncached(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
 }

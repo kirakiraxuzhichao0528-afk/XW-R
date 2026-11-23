@@ -80,6 +80,10 @@ struct FYogAbilityParams
 {
 	/** 开局给本国国库多少神性（开局给一笔，之后靠亚当透神性；占位） */
 	float StartDivinity = 300.0f;
+	/** 心声：恩怨、爱慕、较劲、欲望到这个才算「心里有事」（人物面板心声一句、隐情里的欲望） */
+	float InnerVoiceLine = 20.0f;
+	/** 心声：几年内的显眼经历才会说出来 */
+	int32 InnerVoiceExpYears = 10;
 	/** 无所不知：那一片的半径（格） */
 	int32 PresenceRadius = 3;
 	/** 无处不在：真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 + */
@@ -129,6 +133,9 @@ struct FInnerView
 	float LoveValue = 0.0f;
 	FPersonHandle Envy;
 	float EnvyValue = 0.0f;
+	/** 情欲最强的一个（配偶、恋人不算）：对谁、多少 */
+	FPersonHandle Lust;
+	float LustValue = 0.0f;
 	/** 主信的神、信仰度 */
 	FGodHandle Belief;
 	float Faith = 0.0f;
@@ -137,7 +144,7 @@ struct FInnerView
 /** 心声里的一条隐情（人物面板；只在看过心声时给） */
 struct FInnerSecret
 {
-	FName Kind;              // Skim 私吞 · Grudge 恩怨 · Love 爱慕 · Envy 较劲 · Fear 畏惧
+	FName Kind;              // Skim 私吞 · Grudge 恩怨 · Love 爱慕 · Envy 较劲 · Lust 欲望 · Fear 畏惧
 	FPersonHandle Person;    // 对谁（私吞没有）
 	FCityHandle City;        // 私吞从哪座城流走
 	float Amount = 0.0f;     // 私吞的金币；其余是关系网络的数

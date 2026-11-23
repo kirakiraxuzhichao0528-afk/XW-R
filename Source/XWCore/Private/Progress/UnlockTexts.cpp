@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 一颗星点亮后解锁什么（C3 第 18 步 18-1 甲）：原样搬自 XW/Private/UI/SXWStarChart.cpp 的 DescribeUnlock / GetUnlocks / UnlockTexts.csv 读表。
+// 一颗星点亮后解锁什么：每一项的名字与说明，加上 UnlockTexts.csv 读表。
 
 #include "Progress/UnlockTexts.h"
 
@@ -22,14 +22,14 @@
 
 namespace
 {
-	// ---- 没有自带说明的解锁项：UnlockTexts.csv（E-2） ----
+	// ---- 没有自带说明的解锁项：UnlockTexts.csv ----
 	struct FUnlockText { FString Name; FString Text; };
 	TMap<FName, FUnlockText>& UnlockTexts() { static TMap<FName, FUnlockText> Table; return Table; }
 	bool& UnlockTextsLoaded() { static bool b = false; return b; }
 
 	void LoadUnlockTexts(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id") };   // 名字与说明在文字表 UnlockTexts.<Id>.Name / Text（日语版 T-7c）
+		static const TArray<FString> Required = { TEXT("Id") };   // 名字与说明在文字表 UnlockTexts.<Id>.Name / Text
 		TMap<FName, FUnlockText> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("UnlockTexts.csv"), Required, T, OutErrors);
@@ -44,7 +44,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GUnlockTexts(TEXT("UnlockTexts"), [](TArray<FString>& OutErrors) { LoadUnlockTexts(OutErrors); });
-	FXWTextRefreshRegistrar GUnlockText([]() { for (TPair<FName, FUnlockText>& E : UnlockTexts()) { E.Value = { XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Name")), XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Text")) }; } });   // 切语言时重填（日语版 T-7）
+	FXWTextRefreshRegistrar GUnlockText([]() { for (TPair<FName, FUnlockText>& E : UnlockTexts()) { E.Value = { XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Name")), XWData::Text(TEXT("UnlockTexts"), E.Key.ToString(), TEXT("Text")) }; } });   // 切语言时重填
 
 	const FUnlockText* FindUnlockText(FName Id)
 	{
@@ -78,7 +78,7 @@ namespace
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
 			break;
-		case EUnlockType::Policy:   // 国策（L3d-2）
+		case EUnlockType::Policy:   // 国策
 			if (const FPolicyDef* D = XWPolicies::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->Description; }
 			break;
 		case EUnlockType::SkillGrade:
@@ -88,7 +88,7 @@ namespace
 		default:
 			break;
 		}
-		if (const FUnlockText* T = FindUnlockText(U.Id))   // 规则或能力、序列等：说明表（E-2）
+		if (const FUnlockText* T = FindUnlockText(U.Id))   // 规则或能力、序列等：说明表
 		{
 			Out.Name = T->Name;
 			Out.Text = T->Text;
@@ -107,7 +107,7 @@ namespace XWProgress
 		if (!Node) { return; }
 		for (const FProgressUnlock& U : Node->Unlocks)
 		{
-			if (U.Type == EUnlockType::Tag)   // 解锁标签：列出带这个标签的区域、建筑、改良（L2a）
+			if (U.Type == EUnlockType::Tag)   // 解锁标签：列出带这个标签的建筑、改良
 			{
 				TArray<FProgressUnlock> Tagged;
 				GetTaggedContent(U.Id, Tagged);
@@ -116,7 +116,7 @@ namespace XWProgress
 			}
 			Out.Add(DescribeUnlock(U));
 		}
-		if (Node->Effects.Num() > 0)   // 星的效果（L2a-3）
+		if (Node->Effects.Num() > 0)   // 星的效果
 		{
 			Out.Add({ XWText::Str(TEXT("StarChart.EffectsName")), XWModifiers::DescribeEntries(Node->Effects, XWText::Str(TEXT("StarChart.EffectsSep"))) });
 		}

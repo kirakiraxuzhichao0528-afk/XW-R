@@ -3,7 +3,7 @@
 #include "Entity/RollDistribution.h"
 #include "Core/XWText.h"
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
+/** 英文 Id：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetRollShapeId(ERollShape Value)
 {
 	switch (Value)
@@ -18,10 +18,10 @@ const TCHAR* GetRollShapeId(ERollShape Value)
 namespace
 {
 	/**
-	 * ⭐ 标准正态的一次采样（Box-Muller）。
+	 * 标准正态的一次采样（Box-Muller）。
 	 *
-	 * ⚠️ `FRandomStream` 没有现成的正态采样，而"集中在某个值附近"只能靠它。
-	 * ⚠️ `FRand()` 可能返回 0，`FMath::Loge(0)` 是 -inf —— ⭐ 夹一下再取对数。
+	 * `FRandomStream` 没有现成的正态采样，而"集中在某个值附近"只能靠它。
+	 * `FRand()` 可能返回 0，`FMath::Loge(0)` 是 -inf —— 夹一下再取对数。
 	 */
 	float RollStandardNormal(FRandomStream& Stream)
 	{
@@ -31,14 +31,14 @@ namespace
 	}
 
 	/**
-	 * ⭐ 截断正态：落在 [Min, Max] 之外就重抽。
+	 * 截断正态：落在 [Min, Max] 之外就重抽。
 	 *
-	 * ⚠️⚠️ **为什么是重抽而不是夹取**：夹取会在两个端点上堆出尖峰 ——
+	 * **为什么是重抽而不是夹取**：夹取会在两个端点上堆出尖峰 ——
 	 *    中心 450 / 标准差 120 / 下限 300 的配置里，
-	 *    ⭐ 有约 10% 的采样落在 300 以下，夹取的话这 10% 会**全部精确等于 300**。
-	 *    ⚠️ 那不是"少数人天赋很差"，那是"十分之一的人天赋一模一样"。
+	 *    有约 10% 的采样落在 300 以下，夹取的话这 10% 会**全部精确等于 300**。
+	 *    那不是"少数人天赋很差"，那是"十分之一的人天赋一模一样"。
 	 *
-	 * ⚠️ 重抽有上限（`MaxTries`）—— ⭐ 配置离谱时（中心离区间很远）
+	 * 重抽有上限（`MaxTries`）—— 配置离谱时（中心离区间很远）
 	 *    不能让它转到天荒地老，转够了就夹取收场。
 	 */
 	float RollTruncatedNormal(FRandomStream& Stream, float Min, float Max,
@@ -57,8 +57,8 @@ namespace
 			}
 		}
 
-		// ⚠️ 转够了还没落进来 —— ⭐ 说明配置有问题，但这里不该崩，
-		//    退回均匀采样：⚠️ 比夹到端点好，至少不会堆尖峰。
+		// 转够了还没落进来 —— 说明配置有问题，但这里不该崩，
+		//    退回均匀采样：比夹到端点好，至少不会堆尖峰。
 		return Stream.FRandRange(Min, Max);
 	}
 }
@@ -71,18 +71,18 @@ float FRollDistribution::Roll(FRandomStream& Stream) const
 		return 0.0f;
 	}
 
-	// --- ⭐ 先按权重挑一档 ---
+	// --- 先按权重挑一档 ---
 	const float Total = TotalWeight();
 	if (Total <= KINDA_SMALL_NUMBER)
 	{
-		// ⚠️ 权重全是 0 —— ⭐ 退回第一档，别返回 0（那会伪装成"抽到了 0"）
+		// 权重全是 0 —— 退回第一档，别返回 0（那会伪装成"抽到了 0"）
 		const FRollBand& First = Bands[0];
 		return Stream.FRandRange(First.Min, First.Max);
 	}
 
 	float Pick = Stream.FRand() * Total;
 
-	const FRollBand* Chosen = &Bands.Last();   // ⚠️ 浮点累加擦边时的兜底
+	const FRollBand* Chosen = &Bands.Last();   // 浮点累加擦边时的兜底
 	for (const FRollBand& Band : Bands)
 	{
 		const float W = FMath::Max(0.0f, Band.Weight);
@@ -94,13 +94,13 @@ float FRollDistribution::Roll(FRandomStream& Stream) const
 		Pick -= W;
 	}
 
-	// --- ⭐ 再在档内按形状抽 ---
+	// --- 再在档内按形状抽 ---
 	const float Min = FMath::Min(Chosen->Min, Chosen->Max);
 	const float Max = FMath::Max(Chosen->Min, Chosen->Max);
 
 	if (FMath::IsNearlyEqual(Min, Max))
 	{
-		return Min;   // ⭐ 单点档，合法（具名人物就是这么固定数值的）
+		return Min;   // 单点档，合法（具名人物就是这么固定数值的）
 	}
 
 	switch (Chosen->Shape)
@@ -192,7 +192,7 @@ float FRollDistribution::MinPossible() const
 	float Result = TNumericLimits<float>::Max();
 	for (const FRollBand& Band : Bands)
 	{
-		// ⚠️ 权重为 0 的档抽不到，不该算进来
+		// 权重为 0 的档抽不到，不该算进来
 		if (Band.Weight <= 0.0f) { continue; }
 		Result = FMath::Min(Result, FMath::Min(Band.Min, Band.Max));
 	}
@@ -217,10 +217,10 @@ float FRollDistribution::MaxPossible() const
 namespace
 {
 	/**
-	 * ⭐ 标准正态的累积分布函数。
+	 * 标准正态的累积分布函数。
 	 *
-	 * ⚠️ `FMath` 没有 erf，所以用 Abramowitz & Stegun 7.1.26 那个多项式近似 ——
-	 *    ⭐ 绝对误差 < 1.5e-7，对"显示百分位"这件事绰绰有余。
+	 * `FMath` 没有 erf，所以用 Abramowitz & Stegun 7.1.26 那个多项式近似 ——
+	 *    绝对误差 < 1.5e-7，对"显示百分位"这件事绰绰有余。
 	 */
 	float StandardNormalCdf(float X)
 	{
@@ -239,7 +239,7 @@ namespace
 		return 0.5f * (1.0f + Sign * Erf);
 	}
 
-	/** ⭐ 一个档内部：取值 ≤ Value 的概率 */
+	/** 一个档内部：取值 ≤ Value 的概率 */
 	float BandCdf(const FRollBand& Band, float Value)
 	{
 		const float Min = FMath::Min(Band.Min, Band.Max);
@@ -255,8 +255,8 @@ namespace
 		{
 		case ERollShape::Normal:
 		{
-			// ⚠️ 截断正态：要按**落在 [Min, Max] 内**重新归一化 ——
-			//    ⭐ 不归一化的话，区间外那部分概率会凭空算进百分位里。
+			// 截断正态：要按**落在 [Min, Max] 内**重新归一化 ——
+			//    不归一化的话，区间外那部分概率会凭空算进百分位里。
 			const float Dev = FMath::Max(Band.Deviation, KINDA_SMALL_NUMBER);
 			const float Lo = StandardNormalCdf((Min - Band.Center) / Dev);
 			const float Hi = StandardNormalCdf((Max - Band.Center) / Dev);
@@ -269,7 +269,7 @@ namespace
 
 		case ERollShape::PowerLow:
 		{
-			// ⭐ 取值 = Lerp(Min, Max, U^k)，所以 U^k = T，于是 U = T^(1/k)。
+			// 取值 = Lerp(Min, Max, U^k)，所以 U^k = T，于是 U = T^(1/k)。
 			const float Skew = FMath::Max(Band.Skew, KINDA_SMALL_NUMBER);
 			return FMath::Clamp(FMath::Pow(T, 1.0f / Skew), 0.0f, 1.0f);
 		}

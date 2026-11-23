@@ -17,7 +17,7 @@ namespace
 
 	void LoadTemplates(FExploreTables& Out, TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Match"), TEXT("Difficulty"), TEXT("Guardians") };   // 奖池标签 RewardTag B6-19 删：神迹的收获看神迹表 Reward
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Match"), TEXT("Difficulty"), TEXT("Guardians") };   // 神迹的收获看神迹表 Reward，模板不带奖池
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("ExploreTemplates.csv"), Required, T, OutErrors);
 		TSet<FName> Ids;
@@ -37,7 +37,7 @@ namespace
 			if (!D.Match.IsNone() && D.Kind == EExploreSiteKind::Wonder && !XWLandmarks::Find(D.Match))
 			{
 				bool bClass = false;
-				for (int32 C = 0; C < (int32)ELandmarkClass::Num; ++C) { if (D.Match.ToString() == GetLandmarkClassId((ELandmarkClass)C)) { bClass = true; } }
+				for (int32 C = 0; C < static_cast<int32>(ELandmarkClass::Num); ++C) { if (D.Match.ToString() == GetLandmarkClassId(static_cast<ELandmarkClass>(C))) { bClass = true; } }
 				if (!bClass) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" is neither a wonder nor a wonder class"), *T.Where(Row, TEXT("Match")), *D.Match.ToString())); }
 			}
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Templates.Add(MoveTemp(D)); }
@@ -84,7 +84,7 @@ const FExploreTemplateDef* PickTemplate(EExploreSiteKind Kind, FName Landmark, F
 	{
 		if (const FExploreTemplateDef* D = All.FindByPredicate([Kind, LandmarkClass](const FExploreTemplateDef& X) { return X.Kind == Kind && X.Match == LandmarkClass; })) { return D; }
 	}
-	TArray<const FExploreTemplateDef*> Generic;   // 通用的（Match 空）按 Salt 轮着挑；2.0 落地 B2-6 起神迹只有一套通用的「堕天使」
+	TArray<const FExploreTemplateDef*> Generic;   // 通用的（Match 空）按 Salt 轮着挑；神迹现在只有一套通用的「堕天使」
 	for (const FExploreTemplateDef& X : All) { if (X.Kind == Kind && X.Match.IsNone()) { Generic.Add(&X); } }
 	return Generic.Num() > 0 ? Generic[FMath::Abs(Salt) % Generic.Num()] : nullptr;
 }

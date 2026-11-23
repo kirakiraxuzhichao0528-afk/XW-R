@@ -16,10 +16,10 @@
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
 	static const TCHAR* Names[] = { TEXT("Enum.EEquipSlot.Weapon"), TEXT("Enum.EEquipSlot.Armor") };
-	return (int32)Slot < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Slot]) : TEXT("?");
+	return static_cast<int32>(Slot) < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[static_cast<int32>(Slot)]) : TEXT("?");
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetEquipSlotName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetEquipSlotName */
 const TCHAR* GetEquipSlotId(EEquipSlot Value)
 {
 	switch (Value)
@@ -50,18 +50,18 @@ const TCHAR* GetGearClassName(EGearClass Class)
 const TCHAR* GetGearTierName(EGearTier Tier)
 {
 	static const TCHAR* Names[] = { TEXT("Enum.EGearTier.Common"), TEXT("Enum.EGearTier.Perfect"), TEXT("Enum.EGearTier.Mythic") };
-	return (int32)Tier < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Tier]) : TEXT("?");
+	return static_cast<int32>(Tier) < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[static_cast<int32>(Tier)]) : TEXT("?");
 }
 
 const TCHAR* GetGearTierId(EGearTier Tier)
 {
 	static const TCHAR* Ids[] = { TEXT("Common"), TEXT("Perfect"), TEXT("Mythic") };
-	return (int32)Tier < UE_ARRAY_COUNT(Ids) ? Ids[(int32)Tier] : TEXT("?");
+	return static_cast<int32>(Tier) < UE_ARRAY_COUNT(Ids) ? Ids[static_cast<int32>(Tier)] : TEXT("?");
 }
 
 EGearTier GetGearTierOf(EAppeasementTier Tier)
 {
-	return (EGearTier)FMath::Clamp((int32)Tier / 2, 0, (int32)EGearTier::Num - 1);   // 两档一组
+	return static_cast<EGearTier>(FMath::Clamp(static_cast<int32>(Tier) / 2, 0, static_cast<int32>(EGearTier::Num) - 1));   // 两档一组
 }
 
 namespace XWEquipment
@@ -75,7 +75,7 @@ namespace
 	bool& Loaded() { static bool b = false; return b; }
 
 	/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
-	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[(int32)EAttribute::Num], TArray<FString>& OutErrors)
+	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[static_cast<int32>(EAttribute::Num)], TArray<FString>& OutErrors)
 	{
 		const FString& Cell = T.Get(Row, T.FindColumn(TEXT("Bonus")));
 		if (Cell.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Bonus")) + TEXT(" is empty")); return; }
@@ -95,7 +95,7 @@ namespace
 				OutErrors.Add(FString::Printf(TEXT("%s bonus must be written like \"Agility 1.9 · Strength 0.9\", this part is \"%s\""), *T.Where(Row, TEXT("Bonus")), *Part));
 				continue;
 			}
-			Out[(int32)Attr] += FCString::Atof(*Number);
+			Out[static_cast<int32>(Attr)] += FCString::Atof(*Number);
 		}
 	}
 
@@ -103,7 +103,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Class"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
 			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost"), TEXT("Affixes2"), TEXT("Affixes3"),
-			TEXT("Era"), TEXT("School"), TEXT("StrategicResource") };   // 2.0 落地 B6-21
+			TEXT("Era"), TEXT("School"), TEXT("StrategicResource") };
 
 		TArray<FEquipmentDef> Out;
 		FXWCsvTable T;
@@ -123,7 +123,7 @@ namespace
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); }
 
 			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
-			if (D.Slot == EEquipSlot::Weapon) { XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetGearClassId, D.GearClass, OutErrors); }   // 武器擅长四类（B6-23）
+			if (D.Slot == EEquipSlot::Weapon) { XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetGearClassId, D.GearClass, OutErrors); }   // 武器擅长四类
 			else if (!Cell(Row, TEXT("Class")).IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Class")) + TEXT(" armor has no class (leave it empty)")); }
 			D.School = FName(*Cell(Row, TEXT("School")));
 			if (!XWNeutralSkills::IsSchoolId(D.School) || D.School == TEXT("General")) { OutErrors.Add(FString::Printf(TEXT("%s must be Assault / Bulwark / Swift / Stratagem, got \"%s\""), *T.Where(Row, TEXT("School")), *D.School.ToString())); }
@@ -132,7 +132,7 @@ namespace
 			D.StrategicResource = FName(*Cell(Row, TEXT("StrategicResource")));   // 是不是战略资源由打造那边查（Crafting.cpp）
 			if (D.StrategicResource.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("StrategicResource")) + TEXT(" required")); }
 
-			// 距离档只给武器，1 ~ 3（第 4 步 4b / 4c）
+			// 距离档只给武器，1 ~ 3
 			const bool bWeapon = D.Slot == EEquipSlot::Weapon;
 			if (bWeapon == Cell(Row, TEXT("Range")).IsEmpty())
 			{
@@ -143,7 +143,7 @@ namespace
 				OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" range must be 1 / 2 / 3"));
 			}
 
-			// 属性标签（4c）：1 ~ 2 个，打造按它要安抚物
+			// 属性标签：1 ~ 2 个，打造按它要安抚物
 			XWData::ParseEnumList(T, Row, TEXT("Tags"), &GetAttributeId, D.Tags, OutErrors);
 			if (D.Tags.Num() < 1 || D.Tags.Num() > 2) { OutErrors.Add(T.Where(Row, TEXT("Tags")) + TEXT(" needs 1 or 2 attribute tags")); }
 
@@ -175,7 +175,7 @@ namespace
 
 	FXWDataTableRegistrar GEquipmentTable(TEXT("Equipment"), [](TArray<FString>& OutErrors) { LoadEquipment(OutErrors); });
 
-	/** 跨表：词条池里写的都是 `SkillEffects.json` 里的 `Affix.*`（6g-2） */
+	/** 跨表：词条池里写的都是 `SkillEffects.json` 里的 `Affix.*` */
 	struct FAffixCheck
 	{
 		FAffixCheck()
@@ -190,7 +190,7 @@ namespace
 			});
 		}
 	} GAffixCheck;
-	FXWTextRefreshRegistrar GEquipmentText([]() { for (FEquipmentDef& D : Storage()) { D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GEquipmentText([]() { for (FEquipmentDef& D : Storage()) { D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 
 }
 
@@ -242,12 +242,12 @@ EAttribute GetMainAttribute(const FEquipmentDef& Def)
 } // namespace XWEquipment
 
 // ---------------------------------------------------------------------------
-// 登记进道具内容表（解耦 J4）：道具不回头调装备
+// 登记进道具内容表：道具不回头调装备
 // ---------------------------------------------------------------------------
 
 namespace
 {
-	// 装备：一件一行，从 `Equipment.csv` 长出来（ER-6-11c）
+	// 装备：一件一行，从 `Equipment.csv` 长出来
 	void AppendEquipmentItemDefs(TArray<FItemDef>& Out)
 	{
 		for (const FEquipmentDef& Equipment : XWEquipment::GetAll())
@@ -259,29 +259,28 @@ namespace
 			Def.bStorable = true;
 			Def.bDroppable = true;
 			Def.bContainable = false;
-			Def.bUnique = false;
 			Def.SlotCost = 1;
 		}
 	}
 
-	// 面板全名（ER-6-11c；装备重核 6g-1 去掉套与越级）：「匕首（凡品）敏捷 3.0 力量 2.4」
+	// 面板全名：「匕首（精制）敏捷 3.0 力量 2.4」，后面跟词条的效果
 	bool DescribeEquipmentItem(const FXWWorld&, const FItemInstance& Item, const FItemDef& Def, FString& Out)
 	{
 		if (Def.Category != XWItems::GetEquipmentCategory()) { return false; }
 
-		Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Tier"), FText::FromString(GetGearTierName((EGearTier)Item.Tier)));
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Tier"), FText::FromString(GetGearTierName(static_cast<EGearTier>(Item.Tier))));
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 		{
-			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item.EquipmentBonus[A]); }
+			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName(static_cast<EAttribute>(A)), Item.EquipmentBonus[A]); }
 		}
-		for (FName Affix : Item.Affixes) { Out += XWText::Str(TEXT("Common.ListSep")) + XWSkillEffects::GetAffixText(Affix); }   // 词条（6g-2）：直接写效果
+		for (FName Affix : Item.Affixes) { Out += XWText::Str(TEXT("Common.ListSep")) + XWSkillEffects::GetAffixText(Affix); }   // 词条：直接写效果
 		return true;
 	}
 
 	FXWItemKindRegistrar GEquipmentItems(2, &AppendEquipmentItemDefs, &DescribeEquipmentItem);
 }
 
-// 登记给星位图的跨表校验（解耦 J5）：星位图不回头调装备
+// 登记给星位图的跨表校验：星位图不回头调装备
 namespace
 {
 	bool EquipmentExistsForProgress(FName Id) { return XWEquipment::Find(Id) != nullptr; }

@@ -18,7 +18,7 @@ namespace XWDev
 	}
 
 	// --- 参数解析 ---------------------------------------------------------------
-	// 序号写法（国、城是 GetAll 列表的序号，人是「#序号」）照旧；名字与「下标.代数」交给指令层 XWCommand::Parse*（代码规范 A4，CS-2-04）
+	// 序号写法（国、城是 GetAll 列表的序号，人是「#序号」）在这里解析；名字与「下标.代数」交给指令层 XWCommand::Parse*（CS-2-04）
 	FCivilizationHandle ParseCiv(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
 		if (!Args.IsValidIndex(At) || Args[At].IsNumeric())
@@ -74,7 +74,7 @@ namespace XWDev
 		return FPersonHandle();
 	}
 
-	/** 交战中还没轮到他：提示现在轮到谁（ER-6-11d d2-a） */
+	/** 交战中还没轮到他：提示现在轮到谁 */
 	bool RequireTurn(const FXWWorld& World, FPersonHandle Who)
 	{
 		if (XWBattle::IsTurnOf(World, Who)) { return true; }

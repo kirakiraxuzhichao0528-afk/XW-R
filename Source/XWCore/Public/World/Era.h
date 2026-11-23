@@ -9,10 +9,10 @@
 class FXWWorld;
 
 /**
- * 时代（重做落地 3a；系统卡 BASE.Era，骨架 BONE.Era「时代表」）：全世界共用一个，只进不退。
- * 世界上有 `Era.EntryCount`（3）个人晋升到序列表 `OpensEra` 写的那一阶（主教 / 天使）时进入古典 / 蒸汽（第一版落地 L2d）；
- * 众神时代看世界上同时活着几位准神（`Era.GodsQuasiCount` 3；主角禁制解开后算、亚当救出后算，2.0 落地 B9-1）。
- * 时代不卡任何东西，按时代变的数挂在星位图的星上（`C1-15`）；时代表 `Eras.csv` 第一版落地 L5d 删了（最后两列拿掉，见时代卡）。
+ * 时代（系统卡「序列与晋升」的时代一节）：全世界共用一个，只进不退。
+ * 世界上有 `Era.EntryCount`（3）个人晋升到序列表 `OpensEra` 写的那一阶（主教 / 天使）时进入古典 / 蒸汽；
+ * 众神时代看世界上同时活着几位准神（`Era.GodsQuasiCount` 3；主角禁制解开后算、亚当救出后算）。
+ * 时代不卡任何东西，按时代变的数挂在星位图的星上（`C1-15`）；时代没有自己的表。
  */
 enum class EEra : uint8
 {
@@ -27,12 +27,12 @@ enum class EEra : uint8
 XWCORE_API const TCHAR* GetEraId(EEra Era);     // 英文 Id（表里写这个）
 XWCORE_API const TCHAR* GetEraName(EEra Era);   // 显示名（文字表 `Enum.EEra.<Id>`）
 
-/** 时代的参数（`Params.csv` 的 Era 段；第一版落地 L2d） */
+/** 时代的参数（`Params.csv` 的 Era 段） */
 struct FEraParams
 {
-	/** 世界上有几个人升到那一阶就进那个时代（累计，升过的人死了也算；用户定） */
+	/** 世界上有几个人升到那一阶就进那个时代（累计，升过的人死了也算） */
 	int32 EntryCount = 3;
-	/** 世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算；2.0 落地 B9-1） */
+	/** 世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算） */
 	int32 GodsQuasiCount = 3;
 };
 
@@ -40,19 +40,19 @@ struct FEraParams
 struct FWorldEra
 {
 	EEra Current = EEra::Ancient;
-	int32 EnteredTurn[(int32)EEra::Num] = { 0, INDEX_NONE, INDEX_NONE, INDEX_NONE };
-	FPersonHandle EnteredBy[(int32)EEra::Num];
+	int32 EnteredTurn[static_cast<int32>(EEra::Num)] = { 0, INDEX_NONE, INDEX_NONE, INDEX_NONE };
+	FPersonHandle EnteredBy[static_cast<int32>(EEra::Num)];
 	/** 那个人的名字（人死了也能写编年史） */
-	FString EnteredByName[(int32)EEra::Num];
-	/** 已经升到这个时代那一阶的人（累计，按晋升先后；L2d） */
-	TArray<FPersonHandle> Reached[(int32)EEra::Num];
+	FString EnteredByName[static_cast<int32>(EEra::Num)];
+	/** 已经升到这个时代那一阶的人（累计，按晋升先后） */
+	TArray<FPersonHandle> Reached[static_cast<int32>(EEra::Num)];
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldEra& E)
 	{
-		uint8 Raw = (uint8)E.Current;
+		uint8 Raw = static_cast<uint8>(E.Current);
 		Ar << Raw;
-		if (Ar.IsLoading()) { E.Current = (EEra)FMath::Min<uint8>(Raw, (uint8)EEra::Num - 1); }
-		for (int32 I = 0; I < (int32)EEra::Num; ++I) { Ar << E.EnteredTurn[I] << E.EnteredBy[I] << E.EnteredByName[I] << E.Reached[I]; }
+		if (Ar.IsLoading()) { E.Current = static_cast<EEra>(FMath::Min<uint8>(Raw, static_cast<uint8>(EEra::Num) - 1)); }
+		for (int32 I = 0; I < static_cast<int32>(EEra::Num); ++I) { Ar << E.EnteredTurn[I] << E.EnteredBy[I] << E.EnteredByName[I] << E.Reached[I]; }
 		return Ar;
 	}
 };
@@ -62,15 +62,15 @@ namespace XWEra
 	/** 世界现在是哪个时代 */
 	XWCORE_API EEra GetEra(const FXWWorld& World);
 
-	/** 进这个时代要升到哪一阶（序列表 `OpensEra`）；众神时代是准神（看同时活着几位，不看累计，B9-1）；远古返回 Num */
+	/** 进这个时代要升到哪一阶（序列表 `OpensEra`）；众神时代是准神（看同时活着几位，不看累计）；远古返回 Num */
 	XWCORE_API ESequenceRank GetEntryRank(EEra Era);
 
-	// 按时代开放的内容（OpenTags）、术式研究品级（ResearchGrades）第一版落地 L2a 拿掉：一切解锁挂星
+	// 时代不开放内容：一切解锁挂星
 
 	/** 进入时代（只进不退：不比现在晚就不动）；By = 是谁的晋升带进来的（场景、开发命令传空）。发世界事件 EraChanged、记编年史 */
 	XWCORE_API bool Enter(FXWWorld& World, EEra Era, FPersonHandle By);
 
-	/** 进入一个时代时的布告要写的（时代的呈现，补完 C8 / 第一版落地 L9b；全屏布告读它） */
+	/** 进入一个时代时的布告要写的（全屏布告读它） */
 	struct FEraArrival
 	{
 		EEra Era = EEra::Ancient;
@@ -87,10 +87,10 @@ namespace XWEra
 	/** 这个时代的布告内容；还没进这个时代返回 false */
 	XWCORE_API bool GetArrival(const FXWWorld& World, EEra Era, FEraArrival& Out);
 
-	/** 世界上同时活着、算数的准神：主角禁制解开后算、亚当救出后算（B9-1） */
+	/** 世界上同时活着、算数的准神：主角禁制解开后算、亚当救出后算 */
 	XWCORE_API int32 CountLiveQuasiGods(const FXWWorld& World, TArray<FPersonHandle>* OutWho = nullptr);
 
-	/** 每回合：同时活着的准神凑够 `Era.GodsQuasiCount` 就进众神时代（B9-1；前面的时代没进也直接进） */
+	/** 每回合：同时活着的准神凑够 `Era.GodsQuasiCount` 就进众神时代（前面的时代没进也直接进） */
 	XWCORE_API void TickGods(FXWWorld& World);
 
 	/** 到下一个时代还差几人（顶栏的提示读它）：下一个时代、已经升到那一阶的人数（众神时代是同时活着的准神）、要几人；已是最后一个时代返回 false */

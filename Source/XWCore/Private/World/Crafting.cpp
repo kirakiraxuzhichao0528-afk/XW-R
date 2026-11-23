@@ -34,7 +34,7 @@ namespace
 {
 	const FName MusketId(TEXT("Musket"));
 
-	/** 装备表的 StrategicResource 要是资源表里的战略资源（2.0 落地 B6-21） */
+	/** 装备表的 StrategicResource 要是资源表里的战略资源 */
 	struct FStrategicResourceCheck
 	{
 		FStrategicResourceCheck()
@@ -64,7 +64,7 @@ namespace
 		return O;
 	}
 
-	/** 这张单子能用的战略资源及顺序：装备表写了要哪一种就只用那一种（2.0 落地 B6-21）；没写的指定了按指定的，没指定按存量从多到少（同量按名字） */
+	/** 这张单子能用的战略资源及顺序：装备表写了要哪一种就只用那一种；没写的指定了按指定的，没指定按存量从多到少（同量按名字） */
 	void StrategicOrder(const FCivilization& Civ, const FCraftOrder& Order, TArray<FName>& Out)
 	{
 		Out.Reset();
@@ -81,7 +81,7 @@ namespace
 		});
 	}
 
-	/** 有没有熟手铁匠在这个区域的岗位上（打造熟练满 10 回合，4d-2） */
+	/** 有没有熟手铁匠在这个区域的岗位上（打造熟练，`XWInterests::IsAdept`） */
 	bool HasAdeptSmith(const FXWWorld& World, FDistrictHandle District)
 	{
 		const FDistrict* D = World.GetDistricts().Find(District);
@@ -114,7 +114,7 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 bool CanCraftAt(const FXWWorld& World, FDistrictHandle DistrictHandle)
 {
 	const FDistrict* District = World.GetDistricts().Find(DistrictHandle);
-	// 效果「能打造」Craft（城，开关；装备重核 6g-1 起只管能不能打，不管品级）
+	// 效果「能打造」Craft（城，开关；只管能不能打，不管品级）
 	return District && XWModifiers::Get(World, FModifierTarget::OfCity(District->City), TEXT("Craft")).bFlag;
 }
 
@@ -157,11 +157,11 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 
 	if (!CanCraftAt(World, District)) { return ECraftCheck::NoCraftBuilding; }
 
-	// 打造要有铁匠在岗（第 4 步 4d-2，用户定乙）：挂项目、做满结算都查，中途走了就等有人回来再结算
+	// 打造要有铁匠在岗：挂项目、结算都查
 	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Workers.Num() == 0) { return ECraftCheck::NoSmith; }
 
-	// --- 安抚物：本文明首都库里的、不重复、同在一档（装备重核 6g-1，不能跨档）；个人出钱的：自己身上带的，或首都集市上挂着的（当场买，L9c 交易第二轮） ---
-	const FCraftRecipe R = GetRecipe(World, *Def, Order.Appeasements.Num() > 0 ? GetGearTier(World, Order) : EGearTier::Num);   // 凡品减料（G8）；凡品给装备表那么多件也认
+	// --- 安抚物：本文明首都库里的、不重复、同在一档（不能跨档）；个人出钱的：自己身上带的，或首都集市上挂着的（当场买） ---
+	const FCraftRecipe R = GetRecipe(World, *Def, Order.Appeasements.Num() > 0 ? GetGearTier(World, Order) : EGearTier::Num);   // 精制减料；精制给装备表那么多件也认
 	if (Order.Appeasements.Num() != R.Appeasements && Order.Appeasements.Num() != Def->Appeasements) { return ECraftCheck::WrongAppeasementCount; }
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
 	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);
@@ -182,14 +182,14 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 			return ECraftCheck::BadAppeasement;
 		}
 		Seen.Add(H);
-		if (GetGearTierOf((EAppeasementTier)It->Tier) != GetGearTier(World, Order)) { return ECraftCheck::MixedTiers; }
+		if (GetGearTierOf(static_cast<EAppeasementTier>(It->Tier)) != GetGearTier(World, Order)) { return ECraftCheck::MixedTiers; }
 	}
 
-	// --- 安抚物按标签（第 4 步 4c，用户定甲）：首项属性对上装备的属性标签——第一件对第一个、第二件对第二个，不看顺序；同种可以用两件 ---
+	// --- 安抚物按标签：首项属性对上装备的属性标签——第一件对第一个、第二件对第二个，不看顺序；同种可以用两件 ---
 	{
 		TArray<int32> Got, Want;
-		for (FItemHandle H : Order.Appeasements) { Got.Add((int32)XWEquipment::GetLeadAttribute(World.Items.Find(H)->DefId)); }
-		for (int32 I = 0; I < Order.Appeasements.Num(); ++I) { Want.Add((int32)XWEquipment::GetPieceAttribute(*Def, I)); }
+		for (FItemHandle H : Order.Appeasements) { Got.Add(static_cast<int32>(XWEquipment::GetLeadAttribute(World.Items.Find(H)->DefId))); }
+		for (int32 I = 0; I < Order.Appeasements.Num(); ++I) { Want.Add(static_cast<int32>(XWEquipment::GetPieceAttribute(*Def, I))); }
 		Got.Sort();
 		Want.Sort();
 		if (Got != Want) { return ECraftCheck::WrongAppeasementKind; }
@@ -218,30 +218,30 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 EGearTier GetGearTier(const FXWWorld& World, const FCraftOrder& Order)
 {
 	const FItemInstance* First = Order.Appeasements.Num() > 0 ? World.Items.Find(Order.Appeasements[0]) : nullptr;
-	return First ? GetGearTierOf((EAppeasementTier)First->Tier) : EGearTier::Num;
+	return First ? GetGearTierOf(static_cast<EAppeasementTier>(First->Tier)) : EGearTier::Num;
 }
 
-void ComputeBonus(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order, float (&Out)[(int32)EAttribute::Num])
+void ComputeBonus(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order, float (&Out)[static_cast<int32>(EAttribute::Num)])
 {
 	for (float& V : Out) { V = 0.0f; }
 	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
 	if (!Def) { return; }
-	// 两件安抚物品级倍率的平均（倍率按安抚物六档，装备重核 6g-1）
+	// 两件安抚物品级倍率的平均（倍率按安抚物六档）
 	float Mult = 0.0f;
 	int32 Pieces = 0;
 	for (FItemHandle H : Order.Appeasements)
 	{
 		const FItemInstance* It = World.Items.Find(H);
 		if (!It) { continue; }
-		Mult += World.EquipmentParams.TierMultiplier[FMath::Clamp((int32)It->Tier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
+		Mult += World.EquipmentParams.TierMultiplier[FMath::Clamp(static_cast<int32>(It->Tier), 0, static_cast<int32>(UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier)) - 1)];
 		++Pieces;
 	}
 	Mult = Pieces > 0 ? Mult / Pieces : World.EquipmentParams.TierMultiplier[0];
 	const EAttribute Main = XWEquipment::GetMainAttribute(*Def);
 	const float Smith = GetSmithBonus(World, District);
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 	{
-		const float V = Def->Bonus[A] * Mult + ((int32)Main == A ? Smith : 0.0f);
+		const float V = Def->Bonus[A] * Mult + (static_cast<int32>(Main) == A ? Smith : 0.0f);
 		Out[A] = FMath::RoundToFloat(V * 10.0f) / 10.0f;
 	}
 }
@@ -293,7 +293,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 {
 	OutMade = FItemHandle();
 	const FCraftOrder Order = OrderOf(Project);
-	if (Check(World, CityHandle, Project.District, Order) != ECraftCheck::Ok) { return false; }   // 材料被用掉了等：等着
+	if (Check(World, CityHandle, Project.District, Order) != ECraftCheck::Ok) { return false; }   // 材料被用掉了等：不结算
 
 	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -301,10 +301,10 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
 	const EGearTier Tier = GetGearTier(World, Order);
 	const FCraftRecipe R = GetRecipe(World, *Def, Tier);
-	float Bonus[(int32)EAttribute::Num];
+	float Bonus[static_cast<int32>(EAttribute::Num)];
 	ComputeBonus(World, Project.District, Order, Bonus);   // 安抚物销毁之前算
 
-	// --- 个人出钱的：首都库里的安抚物、不够的奇珍、战略资源照首都集市的价当场买（L9c 交易第二轮）---
+	// --- 个人出钱的：首都库里的安抚物、不够的奇珍、战略资源照首都集市的价当场买 ---
 	const FPerson* PatronP = World.GetEntities().FindPerson(Order.Patron);
 	const bool bPatron = PatronP && PatronP->Civilization == City->Civilization;
 	int32 OwnLux = 0;
@@ -332,7 +332,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	{
 		TArray<FName> Use;
 		StrategicOrder(*Civ, Order, Use);
-		float Need = (float)R.StrategicUnits;
+		float Need = static_cast<float>(R.StrategicUnits);
 		for (FName S : Use)
 		{
 			float& Stock = Civ->ResourceStockpile.FindOrAdd(S);
@@ -343,7 +343,7 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 		}
 	}
 
-	// --- 安抚物：理性转进装备（每次都成功，装备重核 6g-1 删了越级与失败） ---
+	// --- 安抚物：理性转进装备（每次都成功） ---
 	double Reason = 0.0;   // 精确累加，装备那一格 float 的舍入差额退回池子（守恒）
 	XW_DIAG_SCOPE("Leaf: Craft");
 	for (FItemHandle H : Order.Appeasements)
@@ -359,16 +359,16 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	// --- 造装备 ---
 	FItemInstance Made;
 	Made.DefId = Def->Id;
-	Made.Tier = (uint8)Tier;
+	Made.Tier = static_cast<uint8>(Tier);
 	Made.StoredReason = 0.0f;
 	World.GetReasonPool().MoveIntoField(Made.StoredReason, Reason);
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = Bonus[A]; }
-	// 词条（6g-2）：完美从二级池抽一条，神话再从三级池抽一条（打造的随机流）；火枪要点亮「火器战法」才有（能力 MusketAffixes，2.0 落地 B6-21）
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Made.EquipmentBonus[A] = Bonus[A]; }
+	// 词条：秘纹从二级池抽一条，神铸再从三级池抽一条（打造的随机流）；火枪要点亮解锁能力 MusketAffixes 的那颗星才有
 	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
 	const bool bAffixes = Def->Id != MusketId || XWProgress::IsUnlocked(EUnlockType::Other, TEXT("MusketAffixes"), Civ->Progress, World.GetTrees());
 	if (bAffixes && Tier >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
 	if (bAffixes && Tier >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
-	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);   // 个人出钱的：带在他身上（L8c6-6）
+	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);   // 个人出钱的：带在他身上
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), Patron && Patron->Civilization == City->Civilization ? FItemLocation::HeldBy(Order.Patron) : FItemLocation::InCity(Capital));
 
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Crafting] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));
@@ -388,9 +388,9 @@ FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle Civ, EAppeasementTier 
 	if (World.GetReasonPool().GetAvailable() < Reason) { return FItemHandle(); }
 	FItemInstance Made;
 	Made.DefId = Def->Id;
-	Made.Tier = (uint8)GetGearTierOf(LeafTier);
-	const float Mult = World.EquipmentParams.TierMultiplier[FMath::Clamp((int32)LeafTier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
+	Made.Tier = static_cast<uint8>(GetGearTierOf(LeafTier));
+	const float Mult = World.EquipmentParams.TierMultiplier[FMath::Clamp(static_cast<int32>(LeafTier), 0, static_cast<int32>(UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier)) - 1)];
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
 	Made.StoredReason = World.GetReasonPool().Withdraw(Reason);   // 守恒：从犹格池划走
 	return XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
 }

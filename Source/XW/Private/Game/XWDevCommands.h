@@ -3,7 +3,7 @@
 #pragma once
 
 // 开发命令（`XW.*` 控制台命令）的共用头：只给 `Game/XWDevCommands*.cpp` 用。
-// 命令按组分在几个文件里（代码规范落地 B1）：City、War、People、World、UI；共用的参数解析在 `XWDevCommands.cpp`。
+// 命令按组分在几个文件里：City、War、People、World、UI；共用的参数解析在 `XWDevCommands.cpp`。
 
 #include "Engine/World.h"
 #include "World/YearReport.h"
@@ -123,9 +123,8 @@
 #include "World/Observation.h"
 
 /**
- * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
+ * 开发用的测试命令：在游戏关卡里手动查看世界状态、触发规则（建造、战斗、人物、外交、界面等）。
  *
- * 没有 AI 之前，项目、皈依、古林、征兵、挖宝这些新规则在长跑里走不到，只能在游戏关卡里手动触发。
  * 只在游戏关卡里有效（要有 `AXWDemoGameMode`）。输出一律走 `[XW.Dev]`。
  *
  * | 参数 | 写法 |
@@ -133,7 +132,7 @@
  * | 文明 | `XW.Civ.Show` 列出来的序号，省略 = 0 |
  * | 城 | `XW.Civ.Show <文明>` 列出来的城序号（全局） |
  * | 人 | 名字，或 `XW.Person.List` 列出来的 `#序号`（全局） |
- * | 区域 / 产出 | 英文名（HolySite、Faith）或中文名 |
+ * | 产出 | 英文 Id（Food、Gold）或显示名 |
  */
 
 namespace XWDev
@@ -143,14 +142,14 @@ namespace XWDev
 	AXWDemoGameMode* GetMode();
 
 	// --- 参数解析 ---------------------------------------------------------------
-	// 序号写法（国、城是 GetAll 列表的序号，人是「#序号」）照旧；名字与「下标.代数」交给指令层 XWCommand::Parse*（代码规范 A4，CS-2-04）
+	// 序号写法（国、城是 GetAll 列表的序号，人是「#序号」）在这里解析；名字与「下标.代数」交给指令层 XWCommand::Parse*（CS-2-04）
 	FCivilizationHandle ParseCiv(const FXWWorld& World, const TArray<FString>& Args, int32 At);
 
 	FCityHandle ParseCity(const FXWWorld& World, const TArray<FString>& Args, int32 At);
 
 	FPersonHandle ParsePerson(const FXWWorld& World, const TArray<FString>& Args, int32 At);
 
-	/** 交战中还没轮到他：提示现在轮到谁（ER-6-11d d2-a） */
+	/** 交战中还没轮到他：提示现在轮到谁 */
 	bool RequireTurn(const FXWWorld& World, FPersonHandle Who);
 
 	/** 首都库里的东西，序号就是 `XW.Vault` 列出来的 #N */

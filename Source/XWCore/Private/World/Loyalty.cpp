@@ -62,7 +62,7 @@ namespace
 		TMap<FCivilizationHandle, float>& OutForeign)
 	{
 		const FLoyaltyParams& Params = World.LoyaltyParams;
-		float Own = Params.CitizenPressureScale * (float)City.GetPopulation();
+		float Own = Params.CitizenPressureScale * static_cast<float>(City.GetPopulation());
 
 		TArray<FCityHandle> AllCities;
 		World.GetCities().GetAllCities(AllCities);   // 注册表序：确定
@@ -75,7 +75,7 @@ namespace
 			const int32 Distance = World.GetGrid().GetDistance(City.CenterTile, OtherCity->CenterTile);
 			if (Distance <= 0 || Distance > Params.CitizenPressureRange) { continue; }
 
-			const float Magnitude = Params.CitizenPressureScale * (float)OtherCity->GetPopulation() / (float)Distance;
+			const float Magnitude = Params.CitizenPressureScale * static_cast<float>(OtherCity->GetPopulation()) / static_cast<float>(Distance);
 			if (OtherCity->Civilization == City.Civilization) { Own += Magnitude; }
 			else { OutForeign.FindOrAdd(OtherCity->Civilization) += Magnitude; }
 		}
@@ -142,7 +142,7 @@ namespace
 			FCivilizationHandle Unused;
 			if (GetLean(World, H, *Person, From, King, Unused) == ELean::Loyal)
 			{
-				XWMovement::LeaveCity(World, H);   // 出不了城（周围没空地）就留下，算中立、跟城走（用户定甲）
+				XWMovement::LeaveCity(World, H);   // 出不了城（周围没空地）就留下，算中立、跟城走
 			}
 		}
 		if (FCity* After = World.GetCities().Find(CityHandle); After && XWGovernor::GetGovernor(World, *After).IsSet() && !After->Citizens.Contains(XWGovernor::GetGovernor(World, *After)))
@@ -164,7 +164,7 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
-	/** 压服的对象：这国的头（有王是王，没有是领头人，1e-2c-4） */
+	/** 压服的对象：这国的头（有王是王，没有是领头人） */
 	FPersonHandle GetRuler(const FXWWorld& World, const FCity& City)
 	{
 		return World.GetRulerOf(City.Civilization);
@@ -207,18 +207,18 @@ namespace
 	 * 人心散了：过半的人对谁都没有归属 —— 对本国、对任何外国的认同都低于线（按人头，只数本国的人、不数怪物）。
 	 * 心向旧主的被占者、心向旧国的迁徙者不算（他们走倒戈或留着）
 	 */
-	/** 这座城的民心档（2.0 落地 B7-10） */
+	/** 这座城的民心档 */
 	int32 MoraleTierOf(const FXWWorld& World, const FCity& City)
 	{
 		TArray<FCityHandle> All;
 		World.GetCities().GetAllCities(All);
-		for (FCityHandle H : All) { if (World.GetCities().Find(H) == &City) { return FMath::Clamp((int32)XWSerenity::ComputeCityMorale(H, World).Level, 0, 4); } }
+		for (FCityHandle H : All) { if (World.GetCities().Find(H) == &City) { return FMath::Clamp(static_cast<int32>(XWSerenity::ComputeCityMorale(H, World).Level), 0, 4); } }
 		return 1;
 	}
 
 	bool IsFallingApart(const FXWWorld& World, const FCity& City)
 	{
-		const float Line = World.LoyaltyParams.DisbandIdentityBelow * World.LoyaltyParams.DisbandLineByMorale[MoraleTierOf(World, City)];   // 民心越乱散伙线越高（B7-10）
+		const float Line = World.LoyaltyParams.DisbandIdentityBelow * World.LoyaltyParams.DisbandLineByMorale[MoraleTierOf(World, City)];   // 民心越乱散伙线越高
 		int32 Count = 0, Low = 0;
 		const FNetNode Civ = FNetNode::Of(City.Civilization);
 		for (FPersonHandle H : City.Citizens)
@@ -230,11 +230,11 @@ namespace
 			FCivilizationHandle Unused;
 			if (XWNetwork::Get(World, Me, IdentityKind, Civ) < Line && GetBestForeign(World, Me, City.Civilization, Unused) < Line) { ++Low; }
 		}
-		return Count > 0 && (float)Low > World.LoyaltyParams.DisbandShare * (float)Count;
+		return Count > 0 && static_cast<float>(Low) > World.LoyaltyParams.DisbandShare * static_cast<float>(Count);
 	}
 
 	/**
-	 * 散伙（用户定甲）：城脱离本国，成了无信仰之城（与文明覆灭同一种城，别的文明照「占领」规则能拿走）；
+	 * 散伙：城脱离本国，成了无信仰之城（与文明覆灭同一种城，别的文明照「占领」规则能拿走）；
 	 * 忠于本国的人出城，其余本国的人留在城里变成无归属的人；区域、建筑、道具不动；城主空缺；是首都就另选
 	 */
 	void Disband(FXWWorld& World, FCityHandle CityHandle)
@@ -246,7 +246,7 @@ namespace
 		const FString Name = City->Name;
 		const bool bWasCapital = City->bIsCapital;
 
-		XWCityDefense::EvacuateLoyalists(World, CityHandle);   // 犹格的城散伙：主角与非凡者先出城（L2d）
+		XWCityDefense::EvacuateLoyalists(World, CityHandle);   // 犹格的城散伙：主角与非凡者先出城
 		City = World.GetCities().Find(CityHandle);
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)
@@ -289,14 +289,14 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	FCityCare Care;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Care; }
-	Care.Governance = 0.0f;   // 职位的效果随政体职位删了（2.0 落地 B7）；照料的「政体」一项留着显示 0
-	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f) - Care.Governance;   // 效果骨架的其余来源：旧日方尖碑（3d-3）、教义（5c）、体制整体效果（5d-1）
+	Care.Governance = 0.0f;   // 政体这一项现在没有来源，留着显示 0
+	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f) - Care.Governance;   // 效果骨架里所有 IdentityPerYear 的来源
 	return Care;
 }
 
 namespace
 {
-	/** 一座城自己投（按本国政体：城主占比、主信本国主神的市民的票重，5k）；各国得票（占全城的比例）。Voters = 投票的人数（含城主） */
+	/** 一座城自己投（按本国政体：城主占比、主信本国主神的市民的票重）；各国得票（占全城的比例）。Voters = 投票的人数（含城主） */
 	void TallyCity(FCityHandle CityHandle, const FXWWorld& World, TMap<FCivilizationHandle, float>& Votes, int32& OutVoters)
 	{
 		OutVoters = 0;
@@ -370,7 +370,7 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 	if (!City || !City->Civilization.IsSet()) { return Out; }
 	const FRegimeDef* Polity = XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity);
 	TArray<FCityHandle> Group = { CityHandle };
-	if (Polity && Polity->bDefectTerritory)   // 封建、贵族：同一片领地的本国城合起来投一次，按投票人数加权（5k）
+	if (Polity && Polity->bDefectTerritory)   // 封建、贵族：同一片领地的本国城合起来投一次，按投票人数加权
 	{
 		TArray<FCityHandle> Shared;
 		XWTerritory::GetSharedTerritory(World, CityHandle, Shared);
@@ -384,10 +384,10 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 		TMap<FCivilizationHandle, float> Votes;
 		int32 Voters = 0;
 		TallyCity(C, World, Votes, Voters);
-		for (const TPair<FCivilizationHandle, float>& V : Votes) { Total.FindOrAdd(V.Key) += V.Value * (float)Voters; }
+		for (const TPair<FCivilizationHandle, float>& V : Votes) { Total.FindOrAdd(V.Key) += V.Value * static_cast<float>(Voters); }
 		TotalVoters += Voters;
 	}
-	if (TotalVoters > 0) { for (TPair<FCivilizationHandle, float>& V : Total) { V.Value /= (float)TotalVoters; } }
+	if (TotalVoters > 0) { for (TPair<FCivilizationHandle, float>& V : Total) { V.Value /= static_cast<float>(TotalVoters); } }
 	PickTop(Total, Out);
 	Out.Cities = Group.Num();
 	return Out;
@@ -412,7 +412,7 @@ void TickYearPressure(FXWWorld& World)
 		const FCityGarrison G = CollectGarrison(World, *City, &Leaning);
 		const FPersonHandle Ruler = GetRuler(World, *City);
 		if (Leaning.IsEmpty() || G.Strength <= 0.0f || !Ruler.IsSet()) { continue; }
-		const float Fear = FMath::Min(Params.GarrisonFearMax, Params.GarrisonFearPerStrength * G.Strength / (float)Leaning.Num());
+		const float Fear = FMath::Min(Params.GarrisonFearMax, Params.GarrisonFearPerStrength * G.Strength / static_cast<float>(Leaning.Num()));
 		FRelationWriteOptions Options;
 		Options.Reason = TEXT("Garrison");
 		Options.MergeTurns = MergeAlways;
@@ -484,7 +484,7 @@ void TickYearJudge(FXWWorld& World)
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FDefectionPoll Result = Poll(CityHandle, World);
-		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold * Params.DefectLineByMorale[MoraleTierOf(World, *City)])   // 民心越低倒戈门槛越低（B7-10）
+		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold * Params.DefectLineByMorale[MoraleTierOf(World, *City)])   // 民心越低倒戈门槛越低
 		{
 			Defections.Add({ CityHandle, Result.LeaningTo });
 		}
@@ -505,7 +505,7 @@ void TickYearJudge(FXWWorld& World)
 
 namespace
 {
-	/** 效果骨架的条件「不分心」：全城没有人倒向别国（旧日方尖碑 +1 文化；3d-3 由建筑表的 CultureWhenUndivided 改来） */
+	/** 效果骨架的条件「不分心」：全城没有人倒向别国 */
 	bool LoyaltyCondUndivided(const FXWWorld& World, const FModifierTarget& Target, FName)
 	{
 		return Target.City.IsSet() && PollCity(Target.City, World).Share <= 0.0f;
@@ -513,7 +513,7 @@ namespace
 	FXWModifierConditionRegistrar GLoyaltyUndivided(TEXT("Undivided"), &LoyaltyCondUndivided, ModifierRangeBit(EModifierScope::City), false);
 }
 
-// ---------------- 攻下的城：怀柔 / 镇压 / 教化（第 5 步 5k） ----------------
+// ---------------- 攻下的城：怀柔 / 镇压 / 教化 ----------------
 
 namespace
 {
@@ -601,7 +601,7 @@ namespace
 	/** 怀柔的产出折扣（效果骨架提供方，城的各项产出 %） */
 	void ProvidePacify(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Pacify");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Pacify");   // 性能取样
 		if (Target.Scope != EModifierScope::City) { return; }
 		const FCity* City = World.GetCities().Find(Target.City);
 		if (!City || City->PacifyKind != ConciliateKind || World.GetCurrentTurn() >= City->PacifyUntil) { return; }
@@ -634,7 +634,7 @@ EPacifyResult CanPacify(const FXWWorld& World, FCityHandle CityHandle, FName Kin
 	if (Kind != ConciliateKind && Kind != SuppressKind && Kind != EdifyKind) { return EPacifyResult::BadKind; }
 	if (!City->PacifyKind.IsNone()) { return EPacifyResult::AlreadyChosen; }
 	if (GetPacifyTurnsLeft(World, CityHandle) <= 0) { return EPacifyResult::NotCaptured; }
-	if (Kind == EdifyKind)   // 教化要本国有主神（守眠教义不传那一条随教会 2026-11-08 删，D2-6）
+	if (Kind == EdifyKind)   // 教化要本国有主神
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 		if (!Civ || !Civ->PrimaryGod.IsSet()) { return EPacifyResult::EdifyForbidden; }
@@ -651,7 +651,7 @@ EPacifyResult Pacify(FXWWorld& World, FCityHandle CityHandle, FName Kind)
 	City->PacifyUntil = Kind == SuppressKind ? World.GetCurrentTurn() : World.GetCurrentTurn() + World.LoyaltyParams.PacifyYears * TurnsPerYear(World);
 	if (Kind == SuppressKind) { Suppress(World, CityHandle); }
 	{
-		FWorldEvent Done;   // 内容审核第 3 批：神谕「城破后怀柔」听它
+		FWorldEvent Done;   // 攻下的城下了令（世界事件 CityPacified）
 		Done.Kind = EWorldEventKind::CityPacified;
 		Done.Civ = World.GetCities().Find(CityHandle)->Civilization;
 		Done.City = CityHandle;

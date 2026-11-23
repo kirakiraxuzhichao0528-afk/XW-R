@@ -75,20 +75,15 @@ namespace XWSequence
 
 int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Rank)
 {
-	// ⚠️⚠️ **按途径数，不是按文明数**（2026-09-04 用户定：
-	//    「要按途径，确实按照途径更准确一些」）。
-	//
-	//   ⭐ 目前 神:文明 = 1:1，两者数出来一样；
-	//   ⚠️ 但 M9 玩家能给**个人**指派途径之后就会分叉 ——
-	//      ⭐ 现在就按途径数，省得到时候再改一遍并且漏掉某处。
+	// 按途径数，不按文明数：途径跟着人自己信的神走（`GetPathwayOf`），同一国的人可以走不同的途径
 	if (Pathway.IsNone()) { return 0; }
 
 	int32 Count = 0;
 	World.GetEntities().ForEachPerson(
 		[&Count, &World, Pathway, Rank](FPersonHandle Handle, const FPerson& Person)
 		{
-			// 主角开局就是门之钥准神（2.0 落地 B1-4），照常算进去，不再另留名额
-			if (Person.Rank >= Rank && Person.Rank < ESequenceRank::God && XWSequence::GetPathwayOf(World, Handle) == Pathway)   // 本阶及以上合计（重做落地 3b）
+			// 主角开局就是门之钥准神，照常算进名额
+			if (Person.Rank >= Rank && Person.Rank < ESequenceRank::God && XWSequence::GetPathwayOf(World, Handle) == Pathway)   // 本阶及以上合计
 			{
 				++Count;
 			}
@@ -104,13 +99,13 @@ bool HasQuotaOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Rank)
 	return CountRankOnPathway(World, Pathway, Rank) < Quota;
 }
 
-/** ⭐ 下一级是哪一级 */
+/** 下一级是哪一级 */
 static ESequenceRank NextRank(ESequenceRank Rank)
 {
-	return (ESequenceRank)((int32)Rank + 1);
+	return static_cast<ESequenceRank>(static_cast<int32>(Rank) + 1);
 }
 
-/** 晋升要花掉的神性：目标门槛 × `PromotionDivinityCostRatio`（完美晋升失败也照扣；ER-6-11g b 拆出来） */
+/** 晋升要花掉的神性：目标门槛 × `PromotionDivinityCostRatio`（完美晋升失败也照扣） */
 static void SpendPromotionDivinity(FPerson& Person, ESequenceRank Target, const FSequenceParams& Params)
 {
 	const float Cost = FMath::Min(
@@ -119,49 +114,25 @@ static void SpendPromotionDivinity(FPerson& Person, ESequenceRank Target, const 
 	Person.BoundReason -= Cost;
 }
 
-/** ⭐ 真正执行晋升的那几步 —— 消耗、改级、授予技能 */
+/** 真正执行晋升的那几步：消耗神性、改级、记编年史 */
 static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 	FXWWorld& World)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	const FSequenceParams& Params = World.SequenceParams;
 
-	// --- ⭐⭐ 消耗神性 —— **神性第一次真的被花出去** ---
-	//
-	//   ⚠️⚠️ M3.4 定了「神性 → 提升单位的层级」这个购买域，
-	//      ⭐ 但神性至今没有任何花出去的地方。这里是第一次。
-	//
-	//   ⚠️⚠️ **这里绝不能 `ReasonPool.Deposit(Cost)`** —— ⭐ `BoundReason`
-	//      **就是神性**，一点理性都不绑，⭐⭐ 存进理性池就是**凭空造理性**。
-	//      ⚠️ 守恒测试会逮到它，但读数是「跳变 1 / 5 / 10 / 20」，
-	//         ⭐ 看上去像别的毛病。
-	//   ⚠️⚠️ **2026-09-19 阶段 1 改**：代价不再查表，而是
-	//      **本级门槛 × `PromotionDivinityCostRatio`**（用户定「消耗一部分」）。
-	//      ⭐ 于是刚晋升的人**带着一半神性上路** ——
-	//      ⚠️ 而神性 = 当前兵力，所以那一半就是他的虚弱期。
+	// --- 消耗神性：目标门槛 × `PromotionDivinityCostRatio` ---
+	//   刚晋升的人带着剩下的神性上路；神性 = 当前兵力，这就是他的虚弱期。
+	//   ⚠️ 这里绝不能 `ReasonPool.Deposit(Cost)`：`BoundReason` 就是神性，一点理性都不绑，存进理性池就是凭空造理性
+	//      （守恒检查会逮到，但读数是「跳变 1 / 5 / 10 / 20」，看上去像别的毛病）。
 	SpendPromotionDivinity(*Person, Target, Params);
 
-	// ⚠️⚠️ **神性那一侧也要记账**（M6.8 补）。
-	//
-	//   ⭐ 上面那行只把**理性**还给了犹格；⚠️ 与它绑在一起的那份
-	//      **神性**却是就地消失的 —— `GetHeldDivinity()` 恒等于 `BoundReason`，
-	//      ⭐ 扣掉它就等于神性凭空少了一块。
-	//
-	//   ⚠️ 这个漏从 M6.5 就潜伏着，⭐ 直到 M6.8 接上「AI 会去突破」
-	//      才第一次现形 —— 在那之前**没有任何生产代码调过 `BreakThrough`**。
-	//
-	//   ⭐⭐ 它不是"亏掉"，是"花掉"：那份神性变成了这个人的**层级**。
-	//      ⚠️ 所以单记一栏，别和散逸混在一起。
-
-	// --- ⭐ 改级 ---
-	//
-	//   ⚠️ 走注册表的 `PromotePerson` —— 它还会做一次**按文明**的名额检查。
-	//      ⭐ 那是**后备闸**：真正权威的是上面按途径数的那次。
-	//      ⏳ 目前 神:文明 = 1:1，两者一致；M9 之后可能分叉，
-	//         ⚠️ 到时严的那个会赢（拒绝晋升），是安全的方向。
+	// --- 改级 ---
+	//   走注册表的 `PromotePerson`：它还按文明数一次名额，是后备闸；权威的是 `CanPromote` 里按途径数的那次。
+	//   两者分叉时严的那个赢（拒绝晋升），是安全的方向。
 	World.GetEntities().PromotePerson(Handle, Target);
 
-	// 编年史：晋升到信徒及以上（准神也在这里，编年史重构 C1）
+	// 编年史：晋升到信徒及以上（准神也在这里）
 	if (const FPerson* After = World.GetEntities().FindPerson(Handle); After && After->Rank == Target && Target >= ESequenceRank::Believer)
 	{
 		FChronicleEntry Entry;
@@ -169,16 +140,12 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 		Entry.Person = Handle;
 		Entry.Civ = After->Civilization;
 		Entry.SubjectName = After->Name;
-		Entry.Count = (int32)Target;
+		Entry.Count = static_cast<int32>(Target);
 		Entry.Tile = After->IsOnMap() ? After->TileIndex : INDEX_NONE;
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
-	// ⚠️ 2026-09-27（ER-6-11a d）：原来这里按途径表发主技能 / 领域（`GrantSkillsForRank`），随 `FPerson::Skills` 作废删除。
-	//    升成初阶后凡人槽 1 里的构筑术式由 `XWSkillSlots::TickValidate` 卸下；神赐术式在升主教时 9 选 1（`XWSkillSlots`）。
-
-	// ⚠️ 2026-09-21：这里原本要把「沐浴神恩」那道门用掉（下一级重新沐浴）。
-	//    ⭐ 门已随养成废除，此处无事可做。
+	// 这里不发术式：神赐术式在 `Promote` 里升主教时放进神赐槽；不再合规的构筑术式由 `XWSkillSlots::TickValidate` 每回合卸下。
 }
 
 void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out)
@@ -187,14 +154,14 @@ void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out)
 	const FPathwayDef* Def = XWPantheonContent::FindPathway(Pathway);
 	if (!Def) { return; }
 	TArray<int32> Order;   // 占比从高到低，一样高按属性序
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Order.Add(A); }
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Order.Add(A); }
 	Order.StableSort([Def](int32 X, int32 Y) { return Def->AttributeShares[X] > Def->AttributeShares[Y]; });
-	for (int32 I = 0; I < FMath::Min(Def->PrimaryAttributeCount, Order.Num()); ++I) { Out.Add((EAttribute)Order[I]); }
+	for (int32 I = 0; I < FMath::Min(Def->PrimaryAttributeCount, Order.Num()); ++I) { Out.Add(static_cast<EAttribute>(Order[I])); }
 }
 
 bool FitsPromotion(FName Pathway, const FSequencePromotionDef& Cost, const FItemInstance& Item)
 {
-	return (int32)Item.Tier >= (int32)Cost.Tier && (Cost.bAnyAttribute || FitsPathway(Pathway, Item.DefId));
+	return static_cast<int32>(Item.Tier) >= static_cast<int32>(Cost.Tier) && (Cost.bAnyAttribute || FitsPathway(Pathway, Item.DefId));
 }
 
 bool FitsPathway(FName Pathway, FName AppeasementKind)
@@ -224,7 +191,7 @@ int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person)
 
 void TickServe(FXWWorld& World)
 {
-	// 侍奉每回合 +1（梦殿的 1.5 倍加速 2026-11-08 随神的特色删，D3-1；冗余审计 S3-27 把恒为 1 的算式收掉）
+	// 侍奉每回合 +1
 	TSet<FPersonHandle> Served;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
@@ -236,7 +203,7 @@ void TickServe(FXWWorld& World)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
 			const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
-			if (!Def || !Def->Tags.Contains(TEXT("Serve"))) { continue; }   // 侍奉：在带「侍奉」的楼里工作（祈祷殿、大圣堂；2.0 落地 B5：原圣地区域）
+			if (!Def || !Def->Tags.Contains(TEXT("Serve"))) { continue; }   // 侍奉：在带「侍奉」标签的楼里工作（祈祷殿、大圣堂）
 			const int32 Step = 1;
 			for (FPersonHandle H : D->Workers)
 			{
@@ -245,7 +212,7 @@ void TickServe(FXWWorld& World)
 			}
 		}
 	}
-	// 王主持祭礼算侍奉（L9c 神性与理性，2026-10-31 用户定甲；参照法老、罗马大祭司长）：首都有圣堂区，王每回合照首都的速度攒，不占专家岗
+	// 王主持祭礼算侍奉（参照法老、罗马大祭司长）：首都有带「侍奉」标签的楼，王每回合 +1，不用在楼里工作；已经在楼里工作的不重复记
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);
 	for (FCivilizationHandle Civ : Civs)
@@ -260,7 +227,7 @@ void TickServe(FXWWorld& World)
 
 namespace
 {
-	/** 这个人在哪种岗位上：圣堂区的专家（侍奉）、带「修行」标签的楼所在区域的专家（大圣堂、林中隐所）；两样都占取高 */
+	/** 这个人在哪种岗位上：在带「侍奉」标签的楼里工作（侍奉）、在带「修行」标签的楼里工作（大圣堂、林中隐所）；两样都占取高 */
 	float GetPostCondense(const FXWWorld& World, FPersonHandle Person)
 	{
 		const FCityHandle City = World.GetCities().GetCityOf(Person);
@@ -285,7 +252,7 @@ namespace
 namespace
 {
 	/**
-	 * 城里的神性浓度（L9c 第三轮，参照修仙的灵气浓度）：城里的市民每回合另凝 本城神性产出 ÷ 市民数 × `CityAuraCondense`，
+	 * 城里的神性浓度（参照修仙的灵气浓度）：城里的市民每回合另凝 本城神性产出 ÷ 市民数 × `CityAuraCondense`，
 	 * 最多 `CityAuraCondenseMax`；不要求有主信的神。Cache：一回合里同一座城只算一次产出
 	 */
 	float GetCityAuraCondense(const FXWWorld& World, FPersonHandle Handle, TMap<FCityHandle, float>* Cache)
@@ -306,7 +273,7 @@ namespace
 		if (!P || P->IsMonster()) { return 0.0f; }
 		const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
 		const float Pray = P->MainGod.IsSet() ? Params.PrayCondense : 0.0f;   // 有主信的神：祈祷
-		const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondensePct")).Percent;   // 独登绝顶：司祭以下变慢（内容审核第 5 批）
+		const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondensePct")).Percent;   // 如独登绝顶：司祭以下变慢
 		return FMath::Max(0.0f, (Pray + GetPostCondense(World, Handle) + GetCityAuraCondense(World, Handle, AuraCache)
 			+ XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f));
 	}
@@ -326,7 +293,7 @@ void TickCondense(FXWWorld& World)
 	for (FPersonHandle H : People)   // 注册表序：确定
 	{
 		FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不再凝聚：他的神性就是国库（神国，用户 11-11）
+		if (!P || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不再凝聚：他的神性就是国库（神国）
 		const float Room = P->GetCondenseLimit() - P->DivinityCap;
 		if (Room <= 0.0f) { continue; }
 		float Gain = FMath::Min(Room, CondenseRate(World, H, &AuraCache));
@@ -359,17 +326,17 @@ FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person)
 namespace
 {
 	/**
-	 * 一条神赐吃哪项属性（第 4 步 4e-3 用户定乙）：内层指令（挑人后、触发后……）也数；写了 `Scaling` 的照它，
+	 * 一条神赐吃哪项属性：内层指令（挑人后、触发后……）也数；写了 `Scaling` 的照它，
 	 * 没写的伤害按类型（攻击吃力量、策略吃智力）；数得最多的那项，一样多取靠前的；什么都没有 = None
 	 */
-	void CountEatenAttributes(const TArray<FEffectOp>& Ops, int32 (&Counts)[(int32)EScalingAttribute::Num])
+	void CountEatenAttributes(const TArray<FEffectOp>& Ops, int32 (&Counts)[static_cast<int32>(EScalingAttribute::Num)])
 	{
 		for (const FEffectOp& Op : Ops)
 		{
-			if (Op.Scaling != EScalingAttribute::None) { ++Counts[(int32)Op.Scaling]; }
+			if (Op.Scaling != EScalingAttribute::None) { ++Counts[static_cast<int32>(Op.Scaling)]; }
 			else if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::AllyAttack)
 			{
-				++Counts[(int32)(EnumHasAnyFlags(Op.Flags, EOpFlags::IsStrategy) ? EScalingAttribute::Intelligence : EScalingAttribute::Strength)];
+				++Counts[static_cast<int32>(EnumHasAnyFlags(Op.Flags, EOpFlags::IsStrategy) ? EScalingAttribute::Intelligence : EScalingAttribute::Strength)];
 			}
 			CountEatenAttributes(Op.SubOps, Counts);
 		}
@@ -379,12 +346,12 @@ namespace
 	{
 		const FSkillEffectDef* Fx = XWSkillEffects::Find(SkillId);
 		if (!Fx) { return EScalingAttribute::None; }
-		int32 Counts[(int32)EScalingAttribute::Num] = {};
+		int32 Counts[static_cast<int32>(EScalingAttribute::Num)] = {};
 		CountEatenAttributes(Fx->Ops, Counts);
 		EScalingAttribute Best = EScalingAttribute::None;
-		for (int32 A = 1; A < (int32)EScalingAttribute::Num; ++A)
+		for (int32 A = 1; A < static_cast<int32>(EScalingAttribute::Num); ++A)
 		{
-			if (Counts[A] > 0 && (Best == EScalingAttribute::None || Counts[A] > Counts[(int32)Best])) { Best = (EScalingAttribute)A; }
+			if (Counts[A] > 0 && (Best == EScalingAttribute::None || Counts[A] > Counts[static_cast<int32>(Best)])) { Best = static_cast<EScalingAttribute>(A); }
 		}
 		return Best;
 	}
@@ -441,20 +408,20 @@ FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill)
 FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || P->bSkillsSealed) { return NAME_None; }   // 术式被封的不选神赐（2.0 落地 B1-4）
+	if (!P || P->bSkillsSealed) { return NAME_None; }   // 术式被封的不选神赐
 	TArray<const FNeutralSkillDef*> Skills;
-	XWSignatureSkills::GetGodSkills(Pathway, Skills);   // 9 选 1，含领域（第 4 步 4e-3）
+	XWSignatureSkills::GetGodSkills(Pathway, Skills);   // 9 选 1，含领域
 	FName Best;
 	float BestScore = -1.0f;
 	for (const FNeutralSkillDef* S : Skills)
 	{
 		const FPersonHandle Holder = GetGodSkillHolder(World, S->Id);
-		if (Holder.IsSet() && Holder != Person) { continue; }   // 有人持有的不挑（5j）
+		if (Holder.IsSet() && Holder != Person) { continue; }   // 有人持有的不挑
 		float Score = 0.0f;   // 吃的那项属性的有效值；什么都不吃的按四维平均
 		const EScalingAttribute Scale = EatenAttribute(S->Id);
-		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute((EAttribute)((int32)Scale - 1)); }
-		else { for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Score += P->GetEffectiveAttribute((EAttribute)A) / (float)EAttribute::Num; } }
-		if (Best.IsNone() || Score > BestScore) { Best = S->Id; BestScore = Score; }   // 第 4 步 4c 起术式不看武器
+		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute(static_cast<EAttribute>(static_cast<int32>(Scale) - 1)); }
+		else { for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Score += P->GetEffectiveAttribute(static_cast<EAttribute>(A)) / static_cast<float>(EAttribute::Num); } }
+		if (Best.IsNone() || Score > BestScore) { Best = S->Id; BestScore = Score; }   // 术式不看武器
 	}
 	return Best;
 }
@@ -468,21 +435,21 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	const ESequenceRank Target = NextRank(Person->Rank);
-	if (Target > ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }   // 准神不走吃叶子晋升，走神挑与容纳仪式（`CanContain`，2.0 落地 B6-7）
+	if (Target > ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }   // 准神不走吃叶子晋升，走神挑与容纳仪式（`CanContain`）
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 
-	// --- 果实：本国结了这一阶的果实，晋升仪式才开放（2.0 落地 B6-5，D7-6；读星位图的果实，`IsUnlocked(SequenceRank)`） ---
+	// --- 果实：本国结了这一阶的果实，晋升仪式才开放（读星位图的果实，`IsUnlocked(SequenceRank)`） ---
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(Target)), Civ->Progress, World.GetTrees())) { return EBreakthroughResult::RiteNotOpen; }
 	}
 
-	// --- 在哪：这个人是这座城的市民，城里有序列表写的那栋楼 / 那个区域的一级建筑（重做落地 3c） ---
+	// --- 在哪：这个人是本国这座城的市民 ---
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || City->Civilization != Person->Civilization || World.GetCities().GetCityOf(Handle) != CityHandle) { return EBreakthroughResult::NotAtShrine; }
 
-	// --- 考什么：每阶背后的系统（序列表 PromoteNeed；重做落地 3c-2c） ---
+	// --- 考什么：每阶背后的系统（序列表 PromoteNeed） ---
 	switch (GetSequencePromoteNeed(Target))
 	{
 	case ESequencePromoteNeed::Faith:
@@ -496,7 +463,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		if (!Person->MainGod.IsSet()) { return EBreakthroughResult::NoFaith; }
 		// 读关系网络「被注视」身份（神 → 人；C0-13，不调神注视）
 		auto Gazed = [&World, Handle](FGodHandle G) { return XWNetwork::HasLabel(World, FNetNode::Of(G), TEXT("Gazed"), FNetNode::Of(Handle)); };
-		if (!Gazed(Person->MainGod))   // 被别的神注视过：要先改信那位（用户定甲）
+		if (!Gazed(Person->MainGod))   // 被别的神注视过：要先改信那位
 		{
 			bool bOther = false;
 			World.GetGods().ForEachGod([&Gazed, &bOther](FGodHandle G, const FGod&) { bOther |= Gazed(G); });
@@ -504,7 +471,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		}
 		break;
 	}
-	case ESequencePromoteNeed::Wonder:   // 天使（6c）：本国有一座本途径、没人绑的构筑神迹（哪座城都行；用户 11-15 第 55 问甲，原来要住在那座城）
+	case ESequencePromoteNeed::Wonder:   // 天使：本国有一座本途径、没人绑的构筑神迹（哪座城都行）
 		if (FreeWonderOfCiv(World, Person->Civilization, Pathway).IsNone()) { return EBreakthroughResult::NoWonder; }
 		break;
 	default:
@@ -522,12 +489,12 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		const FItemInstance* It = World.Items.Find(H);
 		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 		if (!It || !Def || Def->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H)
-			|| !XWItems::IsAvailableTo(World, H, Handle))   // 自己身上带的或首都国库的（补完 C3b-0）
+			|| !XWItems::IsAvailableTo(World, H, Handle))   // 自己身上带的或首都国库的
 		{
 			return EBreakthroughResult::BadAppeasement;
 		}
 		Seen.Add(H);
-		const int32 Over = (int32)It->Tier - (int32)Cost->Tier;   // 不低于要的都能顶（L9c-1c）；高于的算完美晋升的一件
+		const int32 Over = static_cast<int32>(It->Tier) - static_cast<int32>(Cost->Tier);   // 不低于要的都能顶；高于的算完美晋升的一件
 		if (Over < 0) { return EBreakthroughResult::WrongAppeasementTier; }
 		Overtier += Over > 0 ? 1 : 0;
 		if ((!Cost->bAnyAttribute && !FitsPathway(Pathway, It->DefId)) || Kinds.Contains(It->DefId)) { return EBreakthroughResult::WrongAppeasementKind; }
@@ -538,7 +505,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 
 	// --- 两道闸：容量算上这几件凝固的理性 ---
 	{
-		TArray<FItemHandle> Held;   // 稳定的理性之叶（神谕的新道具，内容审核第 3 批）：带在身上就算进理性容量，晋升时不吃掉（它的类别不是理性之叶，挑不进上面那几件）
+		TArray<FItemHandle> Held;   // 稳定的理性之叶（神谕给的道具）：带在身上就算进理性容量，晋升时不吃掉（它的类别不是理性之叶，挑不进上面那几件）
 		XWItems::GetHeldBy(World, Handle, Held);
 		for (FItemHandle H : Held)
 		{
@@ -551,8 +518,8 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Person->ReasonCapacity + Stored < Threshold) { return EBreakthroughResult::NotEnoughReason; }
 	if (Person->GetHeldDivinity() < Threshold) { return EBreakthroughResult::NotEnoughDivinity; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
-	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }   // 主教时选本途径的（3c-2c）；别的阶传了也不看
-	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && GetGodSkillHolder(World, GodSkill).IsSet()) { return EBreakthroughResult::GodSkillTaken; }   // 一人一条（5j）
+	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }   // 主教时选本途径的；别的阶传了也不看
+	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && GetGodSkillHolder(World, GodSkill).IsSet()) { return EBreakthroughResult::GodSkillTaken; }   // 一人一条
 	return EBreakthroughResult::Ok;
 }
 
@@ -565,7 +532,7 @@ int32 CountPromotionOvertier(const FXWWorld& World, FPersonHandle Handle, const 
 	for (FItemHandle H : Appeasements)
 	{
 		const FItemInstance* It = World.Items.Find(H);
-		if (It && (int32)It->Tier > (int32)Cost->Tier) { ++Count; }
+		if (It && static_cast<int32>(It->Tier) > static_cast<int32>(Cost->Tier)) { ++Count; }
 	}
 	return Count;
 }
@@ -577,29 +544,29 @@ float GetPromotionChance(const FXWWorld& World, FPersonHandle Handle, const TArr
 }
 
 void GetPromotionBonus(const FXWWorld& World, FPersonHandle Handle, const TArray<FItemHandle>& Appeasements,
-	float OutRaw[(int32)EAttribute::Num])
+	float OutRaw[static_cast<int32>(EAttribute::Num)])
 {
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] = 0.0f; }
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { OutRaw[A] = 0.0f; }
 	const FPromotionParams& Params = World.PromotionParams;
 	for (FItemHandle H : Appeasements)
 	{
 		const FItemInstance* It = World.Items.Find(H);
 		const FAppeasementKindDef* Kind = It ? XWAppeasementKinds::Find(It->DefId) : nullptr;
 		if (!Kind) { continue; }
-		const int32 Tier = FMath::Clamp((int32)It->Tier, 0, (int32)UE_ARRAY_COUNT(Params.TierCoverage) - 1);
+		const int32 Tier = FMath::Clamp(static_cast<int32>(It->Tier), 0, static_cast<int32>(UE_ARRAY_COUNT(Params.TierCoverage)) - 1);
 		const int32 Cover = FMath::Clamp(FMath::RoundToInt(Params.TierCoverage[Tier]), 0, Kind->Attributes.Num());
 		for (int32 K = 0; K < Cover; ++K)
 		{
-			OutRaw[(int32)Kind->Attributes[K]] += K == 0 ? Params.TierHeadBonus[Tier] : Params.TierOtherBonus[Tier];
+			OutRaw[static_cast<int32>(Kind->Attributes[K])] += K == 0 ? Params.TierHeadBonus[Tier] : Params.TierOtherBonus[Tier];
 		}
 	}
 
 	// 完美晋升：每件高一档的让全部加值多乘一截
 	const float Mult = (1.0f + Params.OvertierBonusPerPiece * CountPromotionOvertier(World, Handle, Appeasements))
-		* FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionBonusPct")).Percent / 100.0f);   // 方略 · 人人可登的阶梯（5i）
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] *= Mult; }
-	OutRaw[(int32)EAttribute::Strength] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Strength"), 0.0f);   // 骑士学院设立令（内容审核第 5 批）
-	OutRaw[(int32)EAttribute::Agility] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Agility"), 0.0f);
+		* FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionBonusPct")).Percent / 100.0f);   // 如方略「人人可登的阶梯」
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { OutRaw[A] *= Mult; }
+	OutRaw[static_cast<int32>(EAttribute::Strength)] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Strength"), 0.0f);   // 如骑士学院设立令
+	OutRaw[static_cast<int32>(EAttribute::Agility)] += XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionAttr.Agility"), 0.0f);
 }
 
 EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle,
@@ -609,7 +576,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	if (Why != EBreakthroughResult::Ok) { return Why; }
 	if (const FPerson* Who = World.GetEntities().FindPerson(Handle); Who && NextRank(Who->Rank) == ESequenceRank::Bishop && GodSkill.IsNone()) { return EBreakthroughResult::WrongGodSkill; }   // 主教必须选神赐术式
 
-	float Raw[(int32)EAttribute::Num];
+	float Raw[static_cast<int32>(EAttribute::Num)];
 	GetPromotionBonus(World, Handle, Appeasements, Raw);
 
 	// --- 完美晋升先掷：失败 → 安抚物销毁（理性还给犹格）、神性照扣、人不升 ---
@@ -646,13 +613,13 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	const ESequenceRank Target = NextRank(World.GetEntities().FindPerson(Handle)->Rank);
 	ApplyBreakthrough(Handle, Target, World);
 
-	// 主教（3c-2c）：神赐术式放进神赐槽（构筑槽之后那一格），受封于主信的神；信徒、司祭只得序列、理性容量和四维加值
+	// 主教：神赐术式放进神赐槽（构筑槽之后那一格），受封于主信的神；信徒、司祭只得序列、理性容量和四维加值
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (Target == ESequenceRank::Angel)   // 天使（6c）：绑本国表序第一座本途径、没人绑的构筑神迹（用户 11-15 第 55 问甲）
+	if (Target == ESequenceRank::Angel)   // 天使：绑本国表序第一座本途径、没人绑的构筑神迹
 	{
 		const FName Wonder = FreeWonderOfCiv(World, Person->Civilization, XWSequence::GetPathwayOf(World, Handle));
 		Person->BoundWonder = Wonder;
-		if (const FMutationDef* Mutation = XWMutation::Find(XWSequence::GetPathwayOf(World, Handle)))   // 异化（6d）：身上长出本途径那一种
+		if (const FMutationDef* Mutation = XWMutation::Find(XWSequence::GetPathwayOf(World, Handle)))   // 异化：身上长出本途径那一种
 		{
 			Person->Mutation = Mutation->Pathway;
 			Person->MutationAffixes = { Mutation->Affix2, Mutation->Affix3 };
@@ -668,11 +635,11 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	}
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 	{
 		if (Raw[A] <= 0.0f) { continue; }
-		const float Actual = Person->Attributes.AddBonus((EAttribute)A, Raw[A]);
-		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Actual);
+		const float Actual = Person->Attributes.AddBonus(static_cast<EAttribute>(A), Raw[A]);
+		Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName(static_cast<EAttribute>(A)), Actual);
 	}
 	const FCity* City = World.GetCities().Find(CityHandle);
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s promoted at %s to %s: %s"), *Person->Name, City ? *City->Name : TEXT("?"),
@@ -682,10 +649,10 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		E.Kind = EWorldEventKind::Promoted;
 		E.Person = Handle;
 		E.City = CityHandle;
-		E.Count = (int32)Target;
+		E.Count = static_cast<int32>(Target);
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	if (Target == ESequenceRank::Angel) { XWModifiers::RefreshAttributeBonuses(World); }   // 异化的四维当场生效（6d）
+	if (Target == ESequenceRank::Angel) { XWModifiers::RefreshAttributeBonuses(World); }   // 异化的四维当场生效
 	return EBreakthroughResult::Ok;
 }
 
@@ -698,14 +665,13 @@ void TickMythicForms(FXWWorld& World)
 		{
 			if (!Person.bMythicFormActive) { return; }
 
-			// ⚠️⚠️ 烧掉的理性**回犹格的池子**，不是凭空消失 ——
-			//    ⭐ 理性守恒没有例外（这条已经栽过一次）。
+			// ⚠️ 烧掉的理性回犹格的池子，不是凭空消失：理性守恒没有例外
 			const float Burn = FMath::Min(Params.MythicFormReasonPerTurn,
 				Person.ReasonCapacity);
 			World.GetReasonPool().MoveIntoField(Person.ReasonCapacity, -Burn);   // float 减法的舍入差额也退回池子
 			World.GetReasonPool().Deposit(Burn);
 
-			// ⚠️ 理性烧光了就撑不住了 —— ⭐ 自动收起形态。
+			// 理性烧光了就撑不住了，自动收起形态
 			if (Person.ReasonCapacity <= 0.0f) { Person.bMythicFormActive = false; }
 		});
 }
@@ -755,11 +721,11 @@ void TickGodPick(FXWWorld& World)
 		const FPersonHandle Chosen = GetChosenOf(World, G);
 		if (!Chosen.IsSet()) { continue; }
 		const EBreakthroughResult ContainWhy = TryContain(World, Chosen);
-		if (const FPerson* CP = World.GetEntities().FindPerson(Chosen); CP && CP->Civilization.IsSet())   // 长跑诊断：被挑中的天使容纳卡在哪（每国 `Rule AI <国> angel wonder:` 一行，数值统一调 11-13）
+		if (const FPerson* CP = World.GetEntities().FindPerson(Chosen); CP && CP->Civilization.IsSet())   // 长跑诊断：被挑中的天使容纳卡在哪（每国 `Rule AI <国> angel wonder:` 一行）
 		{
 			XWDiag::Count(TEXT("AngelWonder"), FName(*(FString(TEXT("Contain.")) + GetBreakthroughResultName(ContainWhy))), CP->Civilization.Index);
 		}
-		if (ContainWhy == EBreakthroughResult::WrongAppeasementCount)   // 神话叶子的保底（数值统一调，用户 11-13 定）：只差叶子满 WaitYears 年，在他城旁投一处落叶之地；没挖成（那一处没了）下一年再投
+		if (ContainWhy == EBreakthroughResult::WrongAppeasementCount)   // 神话叶子的保底：只差叶子满 WaitYears 年，在他城旁投一处落叶之地；没挖成（那一处没了）下一年再投
 		{
 			const FPerson* CP = World.GetEntities().FindPerson(Chosen);   // 按神 → 他的国计：古神挑的天使会换人，等的年数不跟着清零
 			const FNetNode Nation = CP && CP->Civilization.IsSet() ? FNetNode::Of(CP->Civilization) : FNetNode();
@@ -786,7 +752,7 @@ EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Handle, TArr
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(ESequenceRank::QuasiGod)), Civ->Progress, World.GetTrees())) { return EBreakthroughResult::RiteNotOpen; }
 	if (!HasQuotaOnPathway(World, Pathway, ESequenceRank::QuasiGod)) { return EBreakthroughResult::QuotaFull; }
-	if (XWGodKingdom::HasKingdomGod(World, Person->Civilization, Handle)) { return EBreakthroughResult::QuotaFull; }   // 一国一位准神（神国，用户 11-11；亚当不算）
+	if (XWGodKingdom::HasKingdomGod(World, Person->Civilization, Handle)) { return EBreakthroughResult::QuotaFull; }   // 一国一位准神（神国；亚当不算）
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 	// 吃什么：身上带的或首都国库的，品级不低于表里写的，种类各不相同（不看首项属性的照表）；按道具登记序挑够件数
@@ -796,7 +762,7 @@ EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Handle, TArr
 	{
 		if (Leaves.Num() >= Cost->Count) { return; }
 		const FItemDef* Def = XWItems::FindDef(It.DefId);
-		if (!Def || Def->Category != XWItems::GetAppeasementCategory() || (int32)It.Tier < (int32)Cost->Tier || Kinds.Contains(It.DefId)) { return; }
+		if (!Def || Def->Category != XWItems::GetAppeasementCategory() || static_cast<int32>(It.Tier) < static_cast<int32>(Cost->Tier) || Kinds.Contains(It.DefId)) { return; }
 		if ((!Cost->bAnyAttribute && !FitsPathway(Pathway, It.DefId)) || !XWItems::IsAvailableTo(World, H, Handle)) { return; }
 		Leaves.Add(H);
 		Kinds.Add(It.DefId);
@@ -832,7 +798,7 @@ EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
 		E.Kind = EWorldEventKind::Promoted;
 		E.Person = Handle;
 		E.City = World.GetCities().GetCityOf(Handle);
-		E.Count = (int32)ESequenceRank::QuasiGod;
+		E.Count = static_cast<int32>(ESequenceRank::QuasiGod);
 		XWEvents::Note(World, MoveTemp(E));
 	}
 	return EBreakthroughResult::Ok;
@@ -840,7 +806,7 @@ EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
 
 namespace
 {
-	/** 主教以上改信：新主信不是受封的那位 → 掉回司祭，卸下神赐术式，撤掉受封（用户定乙；神性不扣，用户定甲） */
+	/** 主教以上改信：新主信不是受封的那位 → 掉回司祭，卸下神赐术式，撤掉受封（神性不扣） */
 	void OnSeqEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::BeliefChanged) { return; }
@@ -850,9 +816,9 @@ namespace
 		if (Bound.IsSet() && Bound == Event.God) { return; }
 		const ESequenceRank Old = P->Rank;
 		P->Rank = ESequenceRank::Priest;
-		P->BoundWonder = NAME_None;   // 天使掉阶：构筑神迹空出来（6c）
+		P->BoundWonder = NAME_None;   // 天使掉阶：构筑神迹空出来
 		const bool bHadMutation = !P->Mutation.IsNone();
-		P->Mutation = NAME_None;      // 异化也没了（6d）
+		P->Mutation = NAME_None;      // 异化也没了
 		P->MutationAffixes.Reset();
 		for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 		{
@@ -870,7 +836,7 @@ namespace
 		Entry.God = Bound;
 		Entry.SubjectName = Name;
 		Entry.OtherName = G ? G->Name : FString();
-		Entry.Count = (int32)Old;
+		Entry.Count = static_cast<int32>(Old);
 		XWChronicle::Note(World, MoveTemp(Entry));
 		if (bHadMutation) { XWModifiers::RefreshAttributeBonuses(World); }
 	}
@@ -881,7 +847,7 @@ namespace
 } // namespace XWSequence
 
 
-// ---- C3 第 12 步人物面板的只读口（只读，不改规则） ----
+// ---- 人物面板的只读口（只读，不改规则） ----
 
 namespace XWSequence
 {
@@ -890,7 +856,7 @@ namespace XWSequence
 		Out.Reset();
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person || Person->IsMonster() || Person->Rank >= ESequenceRank::Angel) { return ESequenceRank::Num; }   // 准神不走这一套（神挑与容纳仪式）
-		const ESequenceRank Target = (ESequenceRank)((int32)Person->Rank + 1);
+		const ESequenceRank Target = static_cast<ESequenceRank>(static_cast<int32>(Person->Rank) + 1);
 		auto Add = [&Out](FName Id, bool bMet) -> FPromotionGate& { FPromotionGate& G = Out.AddDefaulted_GetRef(); G.Id = Id; G.bMet = bMet; return G; };
 
 		// 果实（同 CanPromote：本国结了这一阶的果实）

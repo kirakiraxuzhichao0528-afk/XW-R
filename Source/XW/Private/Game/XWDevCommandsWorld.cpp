@@ -5,12 +5,12 @@
 
 namespace
 {
-	// --- XW.Unit.Actions / Act（ER-6-8 6-c）------------------------------------------
+	// --- XW.Unit.Actions / Act（地块动作）------------------------------------------
 	bool ParseUnitAction(const FString& Arg, EUnitAction& Out)
 	{
-		for (int32 Index = 0; Index < (int32)EUnitAction::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EUnitAction::Num); ++Index)
 		{
-			const EUnitAction A = (EUnitAction)Index;
+			const EUnitAction A = static_cast<EUnitAction>(Index);
 			if (Arg == XWUnitAction::GetUnlockId(A).ToString() || Arg == GetUnitActionName(A)) { Out = A; return true; }
 		}
 		XW_DEV_LOG(TEXT("No action %s (ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus)"), *Arg);
@@ -25,9 +25,9 @@ namespace
 		const FPersonHandle Who = XWDev::ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 
-		for (int32 Index = 0; Index < (int32)EUnitAction::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EUnitAction::Num); ++Index)
 		{
-			const EUnitAction A = (EUnitAction)Index;
+			const EUnitAction A = static_cast<EUnitAction>(Index);
 			XW_DEV_LOG(TEXT("  %s (%s): %s"), GetUnitActionName(A), *XWUnitAction::GetUnlockId(A).ToString(),
 				GetUnitActionResultName(XWUnitAction::CanDo(Who, A, World)));
 		}
@@ -49,7 +49,7 @@ namespace
 			GetUnitActionResultName(Out.Result), City ? *City->Name : TEXT("-"));
 	}
 
-	// --- XW.Trade.Open（ER-6-8 6-f）--------------------------------------------------
+	// --- XW.Trade.Open --------------------------------------------------
 	void TradeOpen(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -64,7 +64,7 @@ namespace
 		XW_DEV_LOG(TEXT("Open trade route: %s (%d now)"), GetTradeResultName(Result), World.TradeRoutes.Num());
 	}
 
-	// --- XW.Tile.Show（ER-6-8 6-a）---------------------------------------------------
+	// --- XW.Tile.Show ---------------------------------------------------
 	void TileShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -78,8 +78,8 @@ namespace
 		const FTileTerrace& R = World.GetMap().GetTerrace(Tile);
 		const FResourceDefinition* Res = XWResources::Find(T.Resource);
 		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
-		XW_DEV_LOG(TEXT("tile %d | terrain %d elevation %d feature %d | resource %s | owner %s"), Tile, (int32)T.Terrain,
-			(int32)T.Elevation, (int32)T.Feature, Res ? *Res->DisplayName : TEXT("—"), Owner ? *Owner->Name : TEXT("none"));
+		XW_DEV_LOG(TEXT("tile %d | terrain %d elevation %d feature %d | resource %s | owner %s"), Tile, static_cast<int32>(T.Terrain),
+			static_cast<int32>(T.Elevation), static_cast<int32>(T.Feature), Res ? *Res->DisplayName : TEXT("—"), Owner ? *Owner->Name : TEXT("none"));
 		XW_DEV_LOG(TEXT("  tier %d | ramp %s | isolated %s | %d tiles to land"), R.Tier,
 			R.HasSlope() ? DirNames[R.SlopeDir % 6] : TEXT("none"), R.bStranded ? TEXT("yes") : TEXT("no"), R.LandDistance);
 
@@ -95,7 +95,7 @@ namespace
 		}
 	}
 
-	// --- XW.Wonder.List / Queue / Build（ER-6-9）---------------------------------------
+	// --- XW.Wonder.List / Queue / Build ---------------------------------------
 	void WonderList(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -163,7 +163,7 @@ namespace
 		XW_DEV_LOG(TEXT("Built at once (tile %d): %s"), Tile, XWWonder::GetResultName(Result));
 	}
 
-	// --- XW.Story.List / Why / Check（玩家介入 A-3a：写剧情的人用）-------------------------
+	// --- XW.Story.List / Why / Play（写剧情的人用）-------------------------
 	void StoryList(const TArray<FString>& Args)
 	{
 		const TArray<FStoryDef>& Stories = XWStory::GetStories();
@@ -242,7 +242,7 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
-	/** 角色档案（第一版落地 L8b-6）：一个人的全部条目；export 写整局的 JSON 到 Saved/XW/Dossiers/ */
+	/** 角色档案：一个人的全部条目；export 写整局的 JSON 到 Saved/XW/Dossiers/ */
 	void DossierShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -258,7 +258,7 @@ namespace
 		const FPersonHandle Person = XWDev::ParsePerson(World, Args, 0);
 		if (!Person.IsSet()) { return; }
 		const FPerson* PersonData = World.GetEntities().FindPerson(Person);
-		const TArray<FDossierEntry>* List = PersonData ? &PersonData->Experiences.Notes : nullptr;   // 一生记录（2.0 落地 B3-11）
+		const TArray<FDossierEntry>* List = PersonData ? &PersonData->Experiences.Notes : nullptr;   // 一生记录
 		XW_DEV_LOG(TEXT("%d entries"), List ? List->Num() : 0);
 		for (const FDossierEntry& E : List ? *List : TArray<FDossierEntry>())
 		{
@@ -266,7 +266,7 @@ namespace
 		}
 	}
 
-	/** 关系网络（重做落地 1a）：对象写法 —— self（心境）· civ:<序号> · god:<序号> · 人（名字或 #序号） */
+	/** 关系网络：对象写法 —— self（心境）· civ:<序号> · god:<序号> · 人（名字或 #序号） */
 	FNetNode ParseNetTarget(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
 		if (!Args.IsValidIndex(At)) { XW_DEV_LOG(TEXT("Missing target (self | civ:<index> | god:<index> | person)")); return FNetNode(); }
@@ -311,7 +311,7 @@ namespace
 		if (!A.IsSet() || !B.IsSet()) { return; }
 		TArray<FString> Lines;
 		XWBonds::DescribePair(World, A, B, Lines);
-		XWRomance::DescribePair(World, A, B, Lines);   // 性向、吸引、暗恋、情欲、仰慕、婚俗（L6）
+		XWRomance::DescribePair(World, A, B, Lines);   // 性向、吸引、暗恋、情欲、仰慕、婚俗
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
@@ -382,13 +382,13 @@ namespace
 		XWStoryEngine::Note(World, Args[0], Subject, Other);
 		XWStoryEngine::Resolve(World, /*bTurnStart*/ Args[0] == TEXT("TurnStart"));
 		XW_DEV_LOG(TEXT("Fired %s: %d stories happened"), *Args[0], World.StoryState.Records.Num() - Before);
-		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController())) { PC->ShowAwaitingStories(); }   // 玩家的弹出来（A-3f2）
+		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController())) { PC->ShowAwaitingStories(); }   // 玩家的弹出来
 		TArray<FString> Lines;
 		XWStoryEngine::DescribeRecords(World, World.StoryState.Records.Num() - Before, Lines);
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
-	/** 讲故事者现在的张力、目标、要加压还是放松（第一版落地 L8a） */
+	/** 讲故事者现在的张力、目标、要加压还是放松 */
 	void StoryTeller(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -399,7 +399,7 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
-	/** 本朝史（L8a）：主角死了打印拼好的；还活着时按「现在死了」拼一份看 */
+	/** 本朝史：主角死了打印拼好的；还活着时按「现在死了」拼一份看 */
 	void StoryHistory(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -415,7 +415,7 @@ namespace
 		for (const FString& P : Paragraphs) { XW_DEV_LOG(TEXT("%s"), *P); }
 	}
 
-	// --- 开局（玩家介入 A-4a）：选首都、亚当孕育第一人的界面做好之前先用这几条 ---
+	// --- 开局：列推荐的首都选址、不走选址界面直接选首都 ---
 	void YogSites(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();

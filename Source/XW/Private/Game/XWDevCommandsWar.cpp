@@ -5,7 +5,7 @@
 
 namespace
 {
-	// --- XW.Attack / Attack.Targets / Execute / Rescue（ER-6-11d d1-f）--------------
+	// --- XW.Attack / Attack.Targets / Execute / Rescue --------------
 	void AttackCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -31,7 +31,7 @@ namespace
 		if (Target) { Detail += FString::Printf(TEXT(" | basic attack %s %.1f, divinity left %.1f%s"), *Target->Name, Report.Attack.Damage, Target->GetHeldDivinity(), Report.Attack.bDowned ? TEXT(", downed") : TEXT("")); }
 		if (Report.CoveredBy.IsSet()) { Detail += TEXT(" (blocked by cover)"); }
 		if (Report.CounterDamage > 0.0f) { Detail += FString::Printf(TEXT(" | countered %.1f"), Report.CounterDamage); }
-		for (const FString& Note : World.MonsterDeathNotes) { Detail += TEXT(" | ") + Note; }   // 打死怪物与掉落（d4-b）
+		for (const FString& Note : World.MonsterDeathNotes) { Detail += TEXT(" | ") + Note; }   // 打死怪物与掉落
 		if (const FCity* Taken = World.GetCities().Find(Report.Captured)) { Detail += FString::Printf(TEXT(" | defenses emptied, captured %s (can XW.City.Raze this turn)"), *Taken->Name); }
 		XW_DEV_LOG(TEXT("%s attacks: %s%s"), *Args[0], XWCombat::GetAttackResultName(Result), *Detail);
 		Mode->RefreshViewForDev();
@@ -67,7 +67,7 @@ namespace
 				++Shown;
 			}
 		}
-		// 敌城（d3-a）：打市中心格 = 打承受守军
+		// 敌城：打市中心格 = 打承受守军
 		TArray<FCityHandle> AllCities;
 		World.GetCities().GetAllCities(AllCities);
 		for (FCityHandle C : AllCities)
@@ -113,7 +113,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.City.Raze（ER-6-11d d3-d）------------------------------------------------
+	// --- XW.City.Raze ------------------------------------------------
 	void CityRaze(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -125,7 +125,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.City.Attack（ER-6-11d d3-b）----------------------------------------------
+	// --- XW.City.Attack ----------------------------------------------
 	void CityAttack(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -149,7 +149,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.Battle.Zones / Pass（ER-6-11d d2-a）--------------------------------------
+	// --- XW.Battle.Zones / Pass --------------------------------------
 	void BattleZones(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -170,7 +170,7 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
 				if (!P) { XW_DEV_LOG(TEXT("  %d. (gone)"), I + 1); continue; }
 				float Total = 0.0f;
-				for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Total += P->GetEffectiveAttribute((EAttribute)A); }
+				for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Total += P->GetEffectiveAttribute(static_cast<EAttribute>(A)); }
 				const TCHAR* State = I < Zone.Cursor ? TEXT("acted") : I == Zone.Cursor ? TEXT("> acting") : TEXT("waiting");
 				if (const FCity* City = World.GetCities().Find(Zone.CityAt(I)))
 				{
@@ -191,7 +191,7 @@ namespace
 		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Battle.Pass <person | city name> (the person or city whose turn it is passes)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		{
-			// 城名（d3-b）
+			// 先按城名找（城也能轮到行动）
 			TArray<FCityHandle> AllCities;
 			World.GetCities().GetAllCities(AllCities);
 			for (FCityHandle C : AllCities)
@@ -216,7 +216,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	/** XW.Policies（第一版落地 L3d-2，用户定问题 8 乙：国策不写界面；`XW.Policy` 已是体制面板）：不带参数列主角国家的国策（立着的、在推的、能立的和为什么不能）；enact <Id> / revoke <Id> 以玩家下 */
+	/** XW.Policies（`XW.Policy` 是体制面板，国策用这条）：不带参数列主角国家的国策（立着的、在推的、能立的和为什么不能）；enact <Id> / revoke <Id> 以玩家下 */
 	void Policy(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -247,7 +247,7 @@ namespace
 		}
 	}
 
-	/** XW.Faction（第一版落地 L3d-5）：列各国的派系（头领、成员、实力、不满、拥立谁、反扑）；fill <组织 Id> 把不满拉满（下回合递联名上书） */
+	/** XW.Faction：列各国的派系（头领、成员、实力、不满、拥立谁、反扑）；fill <组织 Id> 把不满拉满（下回合递联名上书） */
 	void Faction(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -276,7 +276,7 @@ namespace
 		}
 	}
 
-	/** XW.Plan（第一版落地 L4-8）：<城> = 看这座城的建城规划与献策那一份；<城> suggest = 城主现在会怎么排（不改）；<城> add <District|Building|Wonder> <Id> [格] = 插到最前；<城> adopt = 采纳献策；<城> clear */
+	/** XW.Plan：<城> = 看这座城的建城规划与献策那一份；<城> suggest = 城主现在会怎么排（不改）；<城> add <District|Building|Wonder> <Id> [格] = 插到最前；<城> adopt = 采纳献策；<城> clear */
 	void Plan(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -311,7 +311,7 @@ namespace
 		if (Q) { Print(TEXT("Proposed"), Q->Items); }
 	}
 
-	// --- XW.Preach（ER-6-11e b）------------------------------------------------------
+	// --- XW.Preach ------------------------------------------------------
 	void PreachCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -326,7 +326,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.Promote（ER-6-11g a）------------------------------------------------------
+	// --- XW.Promote ------------------------------------------------------
 	void PromoteCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -347,12 +347,12 @@ namespace
 		FName GodSkill;
 		for (int32 i = 2; i < Args.Num(); ++i)
 		{
-			if (Args[i].StartsWith(TEXT("skill:"))) { GodSkill = FName(*Args[i].Mid(6)); continue; }   // 主教的神赐术式（3c-2c）
+			if (Args[i].StartsWith(TEXT("skill:"))) { GodSkill = FName(*Args[i].Mid(6)); continue; }   // 主教的神赐术式
 			const int32 N = Args[i].StartsWith(TEXT("#")) ? FCString::Atoi(*Args[i].Mid(1)) : INDEX_NONE;
 			if (!Vault.IsValidIndex(N)) { XW_DEV_LOG(TEXT("Capital vault has no %s (see XW.Vault for indexes)"), *Args[i]); return; }
 			Pieces.Add(Vault[N]);
 		}
-		float Raw[(int32)EAttribute::Num];
+		float Raw[static_cast<int32>(EAttribute::Num)];
 		XWSequence::GetPromotionBonus(World, Who, Pieces, Raw);
 		const float Chance = XWSequence::GetPromotionChance(World, Who, Pieces);
 		const EBreakthroughResult Result = XWSequence::Promote(World, Who, CityHandle, GodSkill, Pieces);
@@ -365,17 +365,16 @@ namespace
 		}
 		Person = World.GetEntities().FindPerson(Who);
 		FString Gains;
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 		{
-			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName((EAttribute)A), Raw[A] * Person->Attributes.GetGrowth((EAttribute)A)); }
+			if (Raw[A] > 0.0f) { Gains += FString::Printf(TEXT(" %s+%.1f"), GetAttributeName(static_cast<EAttribute>(A)), Raw[A] * Person->Attributes.GetGrowth(static_cast<EAttribute>(A))); }
 		}
 		XW_DEV_LOG(TEXT("Promote: %s became %s (success %.1f%%) | %s | divinity %.0f, reason capacity %.0f"), *Person->Name, GetSequenceRankName(Person->Rank),
 			Chance * 100.0f, *Gains, Person->GetHeldDivinity(), Person->ReasonCapacity);
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.GodSkills（ER-6-11g c1）------------------------------------------------------
-	// --- XW.Landmark.*（神迹闯关，远古收尾盘点 R2）-------------------------------------
+	// --- XW.Explore.* / XW.Landmark.List（神迹与探索点）-------------------------------------
 	/** 神迹写 Id（NW.LoneEye）或中文名 */
 	FName ParseLandmark(const FString& Arg)
 	{
@@ -486,7 +485,7 @@ namespace
 		}
 	}
 
-	// --- XW.Diplo.Show（外交 w1）----------------------------------------------------
+	// --- XW.Diplo.Show（外交）----------------------------------------------------
 	void DiploShowCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -533,9 +532,9 @@ namespace
 				if (C.Key == O.Key) { continue; }
 				const FOpinionBreakdown B = XWDiplomacy::ComputeOpinion(World, C.Key, O.Key);
 				FString Items = FString::Printf(TEXT(" goodwill %.1f grievance %.1f"), B.Goodwill, B.Grievance);
-				for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+				for (int32 I = 0; I < static_cast<int32>(EOpinionSource::Num); ++I)
 				{
-					if (FMath::Abs(B.Contributions[I]) >= 0.01f) { Items += FString::Printf(TEXT(" %s %+.1f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I]); }
+					if (FMath::Abs(B.Contributions[I]) >= 0.01f) { Items += FString::Printf(TEXT(" %s %+.1f"), GetOpinionSourceName(static_cast<EOpinionSource>(I)), B.Contributions[I]); }
 				}
 				const bool bDelegation = XWDiplomacy::HasDelegation(World, C.Key, O.Key);
 				XW_DEV_LOG(TEXT("  %s -> %s %+.1f (%s)%s%s | intel %s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items,
@@ -549,22 +548,22 @@ namespace
 				XWDiplomacy::GetAgreements(World, C.Key, Agreements);
 				for (const FDealAgreement& Ag : Agreements)
 				{
-					if (Ag.Receiver == O.Key) { XW_DEV_LOG(TEXT("    agreement: %s %.0f until turn %d"), GetDealItemKindName((EDealItemKind)Ag.Kind), Ag.Amount, Ag.UntilTurn); }
+					if (Ag.Receiver == O.Key) { XW_DEV_LOG(TEXT("    agreement: %s %.0f until turn %d"), GetDealItemKindName(static_cast<EDealItemKind>(Ag.Kind)), Ag.Amount, Ag.UntilTurn); }
 				}
 			}
 		}
 	}
 
-	/** 交易清单一项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号） · 图纸=Skill.Id · 城=<城序号>[:留的人,…] · 承诺不传教 */
+	/** 交易清单一项：金币=20 · 每回合金币=3 · 资源=Iron:2 · 物品=#n（给出方首都库序号） · 图纸=Skill.Id · 城=<城序号>[:留的人,…] · 承诺不传教 · 开放边境 */
 	bool ParseDealItem(const FXWWorld& World, FCivilizationHandle Giver, const FString& Text, FDealItem& Out)
 	{
 		FString Key = Text, Value;
 		Text.Split(TEXT("="), &Key, &Value);
-		if (Key == TEXT("NoPreachPromise")) { Out.Kind = (uint8)EDealItemKind::NoPreachPromise; return true; }
-		if (Key == TEXT("OpenBorders")) { Out.Kind = (uint8)EDealItemKind::OpenBorders; return true; }
+		if (Key == TEXT("NoPreachPromise")) { Out.Kind = static_cast<uint8>(EDealItemKind::NoPreachPromise); return true; }
+		if (Key == TEXT("OpenBorders")) { Out.Kind = static_cast<uint8>(EDealItemKind::OpenBorders); return true; }
 		if (Key == TEXT("Gold") || Key == TEXT("GoldPerTurn"))
 		{
-			Out.Kind = (uint8)(Key == TEXT("Gold") ? EDealItemKind::Gold : EDealItemKind::GoldPerTurn);
+			Out.Kind = static_cast<uint8>(Key == TEXT("Gold") ? EDealItemKind::Gold : EDealItemKind::GoldPerTurn);
 			Out.Amount = FCString::Atof(*Value);
 			return true;
 		}
@@ -572,19 +571,19 @@ namespace
 		{
 			FString Id, Amount;
 			if (!Value.Split(TEXT(":"), &Id, &Amount)) { return false; }
-			Out.Kind = (uint8)EDealItemKind::Resource;
+			Out.Kind = static_cast<uint8>(EDealItemKind::Resource);
 			Out.Id = FName(*Id);
 			Out.Amount = FCString::Atof(*Amount);
 			return true;
 		}
-		if (Key == TEXT("Blueprint")) { Out.Kind = (uint8)EDealItemKind::Blueprint; Out.Id = FName(*Value); return true; }
+		if (Key == TEXT("Blueprint")) { Out.Kind = static_cast<uint8>(EDealItemKind::Blueprint); Out.Id = FName(*Value); return true; }
 		if (Key == TEXT("Item"))
 		{
 			TArray<FItemHandle> Vault;
 			XWDev::VaultOf(World, Giver, Vault);
 			const int32 N = Value.StartsWith(TEXT("#")) ? FCString::Atoi(*Value.Mid(1)) : INDEX_NONE;
 			if (!Vault.IsValidIndex(N)) { return false; }
-			Out.Kind = (uint8)EDealItemKind::Item;
+			Out.Kind = static_cast<uint8>(EDealItemKind::Item);
 			Out.Item = Vault[N];
 			return true;
 		}
@@ -596,7 +595,7 @@ namespace
 			World.GetCities().GetAllCities(Cities);
 			const int32 N = FCString::Atoi(*CityText);
 			if (!CityText.IsNumeric() || !Cities.IsValidIndex(N)) { return false; }
-			Out.Kind = (uint8)EDealItemKind::City;
+			Out.Kind = static_cast<uint8>(EDealItemKind::City);
 			Out.City = Cities[N];
 			TArray<FString> Names;
 			StayText.ParseIntoArray(Names, TEXT(","));
@@ -617,7 +616,7 @@ namespace
 
 	void FairerCmd(const TArray<FString>& Args) { DealCmdImpl(Args, true); }
 
-	/** 提交易（玩家的犹格文明提给 AI 时当场按估价答，E-4a）；bFairerOnly = 不提，只看估价和「让这一交易更公平」的还价 */
+	/** 提交易（玩家的犹格文明提给 AI 时当场按估价答）；bFairerOnly = 不提，只看估价和「让这一交易更公平」的还价 */
 	void DealCmdImpl(const TArray<FString>& Args, bool bFairerOnly)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -659,7 +658,7 @@ namespace
 		}
 		const EDealResult Proposed = XWDiplomacy::ProposeDeal(World, By, Target, Gives, Wants, bDemand);
 		XW_DEV_LOG(TEXT("%s: %s"), bDemand ? TEXT("demand") : TEXT("propose"), GetDealResultName(Proposed));
-		if (Proposed == EDealResult::Ok && World.IsPlayerControlled(By) && !World.IsPlayerControlled(Target))   // 玩家提的当场答（E-4a）
+		if (Proposed == EDealResult::Ok && World.IsPlayerControlled(By) && !World.IsPlayerControlled(Target))   // 玩家提的当场答
 		{
 			FDealValuation V;
 			const FCommandResult R = XWRules::AnswerDealNow(World, Target, By, V);

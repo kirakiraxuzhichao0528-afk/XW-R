@@ -32,10 +32,10 @@ namespace
 	{
 		static const TCHAR* Ids[] = { TEXT("Food"), TEXT("Production"), TEXT("Gold"), TEXT("Science"),
 			TEXT("Culture"), TEXT("Divinity") };
-		static_assert(UE_ARRAY_COUNT(Ids) == (int32)EYieldType::Num, "sync this when EYieldType changes");
-		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		static_assert(UE_ARRAY_COUNT(Ids) == static_cast<int32>(EYieldType::Num), "sync this when EYieldType changes");
+		for (int32 Index = 0; Index < static_cast<int32>(EYieldType::Num); ++Index)
 		{
-			if (Arg == Ids[Index] || Arg == GetYieldName((EYieldType)Index)) { Out = (EYieldType)Index; return true; }
+			if (Arg == Ids[Index] || Arg == GetYieldName(static_cast<EYieldType>(Index))) { Out = static_cast<EYieldType>(Index); return true; }
 		}
 		XW_DEV_LOG(TEXT("No yield: %s"), *Arg);
 		return false;
@@ -44,78 +44,43 @@ namespace
 	FString DescribeTreasury(const FYields& Yields)
 	{
 		FString Out;
-		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EYieldType::Num); ++Index)
 		{
-			Out += FString::Printf(TEXT("%s %.0f  "), GetYieldName((EYieldType)Index), Yields.Values[Index]);
+			Out += FString::Printf(TEXT("%s %.0f  "), GetYieldName(static_cast<EYieldType>(Index)), Yields.Values[Index]);
 		}
 		return Out;
 	}
 
 	// --- XW.Civ.Show -------------------------------------------------------------
-	void CivShow(const TArray<FString>& Args)
+	/** XW.Civ.Show 一国：点数库、物资库存、已知术式图纸（按得到的先后） */
+	void LogCivPointsAndSkills(const FCivilization& Civ)
 	{
-		AXWDemoGameMode* Mode = XWDev::GetMode();
-		if (!Mode) { return; }
-		const FXWWorld& World = *Mode->GetSimWorldForDev();
-
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-
-		if (Args.Num() == 0)
+		FString Points;
+		TArray<FName> PointIds;
+		Civ.Points.GetKeys(PointIds);
+		PointIds.Sort(FNameLexicalLess());
+		for (FName Id : PointIds) { Points += FString::Printf(TEXT("%s %.1f  "), *Id.ToString(), Civ.Points[Id]); }
+		XW_DEV_LOG(TEXT("  points: %s"), Points.IsEmpty() ? TEXT("empty") : *Points);
+		FString Stock;
+		for (const FResourceDefinition& R : XWResources::GetAll())
 		{
-			XW_DEV_LOG(TEXT("Turn %d, %d civilizations:"), World.GetCurrentTurn(), Civs.Num());
-			for (int32 Index = 0; Index < Civs.Num(); ++Index)
-			{
-				const FCivilization* Civ = World.GetEntities().FindCivilization(Civs[Index]);
-				const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civs[Index], ERegimeKind::Polity);
-				XW_DEV_LOG(TEXT("  #%d %s | %d people | polity %s | %s"), Index, *Civ->Name, Civ->People.Num(),
-					Polity ? *Polity->Id.ToString() : TEXT("none"), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(Civs[Index]))));
-			}
-			return;
+			const float N = Civ.GetStockpile(R.Name);
+			if (N > 0.0f) { Stock += FString::Printf(TEXT("%s %.0f  "), *R.DisplayName, N); }
 		}
-
-		const FCivilizationHandle CivHandle = XWDev::ParseCiv(World, Args, 0);
-		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-		if (!Civ) { return; }
-
-		XW_DEV_LOG(TEXT("%s | %d people | treasury %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(CivHandle))));
-		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
+		XW_DEV_LOG(TEXT("  stockpile (strategic, luxury): %s"), Stock.IsEmpty() ? TEXT("empty") : *Stock);
+		XW_DEV_LOG(TEXT("  %d known skills (in order gained):"), Civ.SkillBlueprints.Num());
+		for (int32 Index = 0; Index < Civ.SkillBlueprints.Num(); ++Index)
 		{
-			const FRegimeDef* Def = XWRegime::GetCurrent(World, CivHandle, (ERegimeKind)K);
-			XW_DEV_LOG(TEXT("  %s %s"), GetRegimeKindId((ERegimeKind)K), Def ? *Def->Id.ToString() : TEXT("none"));
+			const FSkillBlueprint& B = Civ.SkillBlueprints[Index];
+			const FNeutralSkillDef* Def = XWNeutralSkills::Find(B.Skill);
+			XW_DEV_LOG(TEXT("    %d. %s %s (%s)%s"), Index + 1, Def ? GetSkillGradeName(Def->Grade) : TEXT("?"),
+				Def ? *Def->Name : TEXT("no longer in the table"), *B.Skill.ToString(), B.bFromCopy ? TEXT(" | from copy") : TEXT(""));
 		}
-		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
-		{
-			const FName Current = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
-			XW_DEV_LOG(TEXT("  %s: researching %s"), GetProgressTreeName((EProgressTree)Tree),
-				Current.IsNone() ? TEXT("—") : *Current.ToString());
-		}
+	}
 
-		// 点数库与术式图纸（ER-6-11a）
-		{
-			FString Points;
-			TArray<FName> PointIds;
-			Civ->Points.GetKeys(PointIds);
-			PointIds.Sort(FNameLexicalLess());
-			for (FName Id : PointIds) { Points += FString::Printf(TEXT("%s %.1f  "), *Id.ToString(), Civ->Points[Id]); }
-			XW_DEV_LOG(TEXT("  points: %s"), Points.IsEmpty() ? TEXT("empty") : *Points);
-			FString Stock;
-			for (const FResourceDefinition& R : XWResources::GetAll())
-			{
-				const float N = Civ->GetStockpile(R.Name);
-				if (N > 0.0f) { Stock += FString::Printf(TEXT("%s %.0f  "), *R.DisplayName, N); }
-			}
-			XW_DEV_LOG(TEXT("  stockpile (strategic, luxury): %s"), Stock.IsEmpty() ? TEXT("empty") : *Stock);
-			XW_DEV_LOG(TEXT("  %d known skills (in order gained):"), Civ->SkillBlueprints.Num());
-			for (int32 Index = 0; Index < Civ->SkillBlueprints.Num(); ++Index)
-			{
-				const FSkillBlueprint& B = Civ->SkillBlueprints[Index];
-				const FNeutralSkillDef* Def = XWNeutralSkills::Find(B.Skill);
-				XW_DEV_LOG(TEXT("    %d. %s %s (%s)%s"), Index + 1, Def ? GetSkillGradeName(Def->Grade) : TEXT("?"),
-					Def ? *Def->Name : TEXT("no longer in the table"), *B.Skill.ToString(), B.bFromCopy ? TEXT(" | from copy") : TEXT(""));
-			}
-		}
-
+	/** XW.Civ.Show 一国：名下每座城的城主、建筑、项目、奇观、生产队列（城序号是全局的） */
+	void LogCivCities(const FXWWorld& World, FCivilizationHandle CivHandle)
+	{
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetAllCities(Cities);
 		for (int32 Index = 0; Index < Cities.Num(); ++Index)
@@ -157,7 +122,50 @@ namespace
 		}
 	}
 
-	// --- XW.Doc（文书，第一版落地 L1c）------------------------------------------------
+	void CivShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = XWDev::GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+
+		if (Args.Num() == 0)
+		{
+			XW_DEV_LOG(TEXT("Turn %d, %d civilizations:"), World.GetCurrentTurn(), Civs.Num());
+			for (int32 Index = 0; Index < Civs.Num(); ++Index)
+			{
+				const FCivilization* Civ = World.GetEntities().FindCivilization(Civs[Index]);
+				const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civs[Index], ERegimeKind::Polity);
+				XW_DEV_LOG(TEXT("  #%d %s | %d people | polity %s | %s"), Index, *Civ->Name, Civ->People.Num(),
+					Polity ? *Polity->Id.ToString() : TEXT("none"), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(Civs[Index]))));
+			}
+			return;
+		}
+
+		const FCivilizationHandle CivHandle = XWDev::ParseCiv(World, Args, 0);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+
+		XW_DEV_LOG(TEXT("%s | %d people | treasury %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(CivHandle))));
+		for (int32 K = 0; K < static_cast<int32>(ERegimeKind::Num); ++K)   // 每种体制（现在只有政体）
+		{
+			const FRegimeDef* Def = XWRegime::GetCurrent(World, CivHandle, static_cast<ERegimeKind>(K));
+			XW_DEV_LOG(TEXT("  %s %s"), GetRegimeKindId(static_cast<ERegimeKind>(K)), Def ? *Def->Id.ToString() : TEXT("none"));
+		}
+		for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
+		{
+			const FName Current = Civ->Progress.GetCurrentResearch(static_cast<EProgressTree>(Tree));
+			XW_DEV_LOG(TEXT("  %s: researching %s"), GetProgressTreeName(static_cast<EProgressTree>(Tree)),
+				Current.IsNone() ? TEXT("—") : *Current.ToString());
+		}
+
+		LogCivPointsAndSkills(*Civ);
+		LogCivCities(World, CivHandle);
+	}
+
+	// --- XW.Doc（文书）------------------------------------------------
 	/** 文书里一份怎么显示（说出口的话、心声、事实的状态） */
 	void LogDoc(const FXWWorld& World, const FDocument& D)
 	{
@@ -185,7 +193,7 @@ namespace
 			F.Key = TEXT("Tribute");
 			F.TrueValue = FCString::Atof(*Args[2]);
 			F.StatedValue = FCString::Atof(*Args[3]);
-			if (Args.Num() >= 5) { for (int32 I = 0; I < (int32)EFactStatus::Num; ++I) { if (Args[4] == GetFactStatusId((EFactStatus)I)) { F.Status = (EFactStatus)I; } } }
+			if (Args.Num() >= 5) { for (int32 I = 0; I < static_cast<int32>(EFactStatus::Num); ++I) { if (Args[4] == GetFactStatusId(static_cast<EFactStatus>(I))) { F.Status = static_cast<EFactStatus>(I); } } }
 			D.Said.Source = EWordingSource::Template;
 			D.Said.Key = TEXT("Doc.Demo.Report.Said");
 			D.Inner.Source = EWordingSource::Template;
@@ -209,7 +217,7 @@ namespace
 		for (int32 I = FMath::Max(0, World->Documents.List.Num() - 10); I < World->Documents.List.Num(); ++I) { LogDoc(*World, World->Documents.List[I]); }
 	}
 
-	// --- XW.Errand（差事，第一版落地 L1b）---------------------------------------------
+	// --- XW.Errand（差事）---------------------------------------------
 	/** 不带参数 = 列出全部差事；start <种类> <队长> [队员…] = 派一桩；progress <Id> <进度> = 推进度；abandon <Id> = 放弃 */
 	void Errand(const TArray<FString>& Args)
 	{
@@ -243,8 +251,8 @@ namespace
 		}
 	}
 
-	// --- XW.Ledger（持有的账，第一版落地 L1a）---------------------------------------
-	/** 不带参数 = 对账（人、城、国库的余额之和对不对得上和外面的进出）；[civ] = 再打那国国库的余额与最近 20 笔流水 */
+	// --- XW.PersonaTags -----------------------------------------------------------
+	/** 每种写在人身上的人格标签各有多少人带着 */
 	void PersonaTagsCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -255,6 +263,8 @@ namespace
 		for (const FString& L : Lines) { XW_DEV_LOG(TEXT("%s"), *L); }
 	}
 
+	// --- XW.Ledger（持有的账）---------------------------------------------------
+	/** 不带参数 = 对账（人、城、国库的余额之和对不对得上和外面的进出）；cities [年] = 每座城一年的金币进出；[civ] = 再打那国国库的余额与最近 20 笔流水 */
 	void Ledger(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -264,7 +274,7 @@ namespace
 		const float Worst = XWHoldings::Audit(*World, &Detail);
 		XW_DEV_LOG(TEXT("Ledger audit: worst gap %.4f | %s"), Worst, *Detail);
 		if (Args.Num() == 0) { return; }
-		if (Args[0] == TEXT("cities"))   // 第一版落地 L4：每座城一年的金币进出（按事由），定上交比例与俸禄用
+		if (Args[0] == TEXT("cities"))   // 每座城一年的金币进出（按事由），定上交比例与俸禄用
 		{
 			TArray<FString> Lines;
 			XWHoldings::DescribeCities(*World, Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : INDEX_NONE, Lines);
@@ -311,11 +321,11 @@ namespace
 		if (!Civ) { return; }
 
 		const FProgressTreeSet& Trees = World.GetTrees();
-		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
 		{
 			TArray<FName> Ids;
-			Trees.GetNodesOf((EProgressTree)Tree, Ids);
-			XW_DEV_LOG(TEXT("%s (%s)"), GetProgressTreeName((EProgressTree)Tree), *Civ->Name);
+			Trees.GetNodesOf(static_cast<EProgressTree>(Tree), Ids);
+			XW_DEV_LOG(TEXT("%s (%s)"), GetProgressTreeName(static_cast<EProgressTree>(Tree)), *Civ->Name);
 			for (FName Id : Ids)
 			{
 				const FProgressNode* Node = Trees.FindNode(Id);
@@ -334,7 +344,7 @@ namespace
 		for (FName Pre : Node->Prerequisites) { GrantWithPrereqs(Progress, Trees, Pre, Count); }
 		Progress.Researched.Add(Id);
 		Progress.Invested.Remove(Id);
-		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
 		{
 			if (Progress.CurrentResearch[Tree] == Id) { Progress.CurrentResearch[Tree] = NAME_None; }
 		}
@@ -354,10 +364,10 @@ namespace
 		int32 Count = 0;
 		if (Args[0] == TEXT("all"))
 		{
-			for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+			for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
 			{
 				TArray<FName> Ids;
-				Trees.GetNodesOf((EProgressTree)Tree, Ids);
+				Trees.GetNodesOf(static_cast<EProgressTree>(Tree), Ids);
 				for (FName Id : Ids) { GrantWithPrereqs(Civ->Progress, Trees, Id, Count); }
 			}
 		}
@@ -372,7 +382,7 @@ namespace
 		XW_DEV_LOG(TEXT("%s unlocked %d nodes (the AI switches government next turn)"), *Civ->Name, Count);
 	}
 
-	// --- XW.Era（重做落地 3a）------------------------------------------------------
+	// --- XW.Era（世界时代）------------------------------------------------------
 	void EraCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -384,14 +394,14 @@ namespace
 			if (!XWData::FindEnumByName(Args[0], &GetEraId, Era)) { XW_DEV_LOG(TEXT("Usage: XW.Era [Ancient | Classical | Steam | Gods]")); return; }
 			XW_DEV_LOG(TEXT("Enter %s: %s"), GetEraId(Era), XWEra::Enter(World, Era, FPersonHandle()) ? TEXT("ok") : TEXT("not later than now"));
 		}
-		for (int32 E = 0; E < (int32)EEra::Num; ++E)
+		for (int32 E = 0; E < static_cast<int32>(EEra::Num); ++E)
 		{
-			XW_DEV_LOG(TEXT("%s %s | entered turn %d by %s"), World.Era.Current == (EEra)E ? TEXT("*") : TEXT(" "), GetEraId((EEra)E), World.Era.EnteredTurn[E],
+			XW_DEV_LOG(TEXT("%s %s | entered turn %d by %s"), World.Era.Current == static_cast<EEra>(E) ? TEXT("*") : TEXT(" "), GetEraId(static_cast<EEra>(E)), World.Era.EnteredTurn[E],
 				World.Era.EnteredByName[E].IsEmpty() ? TEXT("-") : *World.Era.EnteredByName[E]);
 		}
 	}
 
-	// --- XW.Posts（建筑岗位，3d-4）--------------------------------------------------------
+	// --- XW.Posts（建筑岗位）--------------------------------------------------------
 	// 各城每个岗位上的人、熟练、熟手、师父；末尾一行全世界合计（长跑后核对岗位规则有没有起作用）
 	void PostsCmd(const TArray<FString>& Args)
 	{
@@ -403,7 +413,7 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("[XW.Posts] %s"), *Line); }
 	}
 
-	// --- XW.City.Pacify（第 5 步 5k）------------------------------------------------
+	// --- XW.City.Pacify（安抚新占的城）------------------------------------------------
 	void CityPacify(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -415,7 +425,7 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.Gaze（重做落地 3c-2a）------------------------------------------------------
+	// --- XW.Gaze（神的注视）------------------------------------------------------
 	void GazeCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -424,7 +434,7 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = XWDev::ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
-		if (Args.Num() >= 2)   // 强制注视（3c-2b）
+		if (Args.Num() >= 2)   // 强制注视
 		{
 			FGodHandle Target;
 			World.GetGods().ForEachGod([&Target, &Args](FGodHandle H, const FGod& G) { if (G.Pathway.ToString() == Args[1]) { Target = H; } });
@@ -445,7 +455,7 @@ namespace
 		}
 	}
 
-	// --- XW.Mod（骨架-效果，2026-10-19）------------------------------------------------------
+	// --- XW.Mod（骨架-效果）------------------------------------------------------
 	// 调试用提供方：XW.Mod.Add 挂上的条目，用来核对条目写法、条件、叠加。存在世界的临时块里（`World/DevModifierScratch.h`），不进存档，换世界、读档就没了
 
 	bool SameModifierTarget(const FModifierTarget& A, const FModifierTarget& B)
@@ -531,7 +541,7 @@ namespace
 		Entries.Reset();
 	}
 
-	// --- XW.Range（骨架-空间，2026-10-19）------------------------------------------------------
+	// --- XW.Range（骨架-空间）------------------------------------------------------
 	void RangeCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -586,11 +596,11 @@ namespace
 		FString Rings;
 		for (int32 D = 0; D <= R.Radius + 8; ++D) { if (const int32* N = PerRing.Find(D)) { Rings += FString::Printf(TEXT(" d%d=%d"), D, *N); } }
 		XW_DEV_LOG(TEXT("%s (%s, radius %d) around %d (%d, %d), tier %d: %d tiles |%s"), *R.Id.ToString(), GetSpatialDistanceId(R.Distance), R.Radius,
-			Center, Center % W, Center / W, (int32)World.GetMap().GetTerrace(Center).Tier, Tiles.Num(), *Rings);
+			Center, Center % W, Center / W, static_cast<int32>(World.GetMap().GetTerrace(Center).Tier), Tiles.Num(), *Rings);
 		FString List;
 		for (const FSpatialTileHit& H : Tiles)
 		{
-			List += FString::Printf(TEXT(" %d(%d,%d)t%d:d%d"), H.Tile, H.Tile % W, H.Tile / W, (int32)World.GetMap().GetTerrace(H.Tile).Tier, H.Distance);
+			List += FString::Printf(TEXT(" %d(%d,%d)t%d:d%d"), H.Tile, H.Tile % W, H.Tile / W, static_cast<int32>(World.GetMap().GetTerrace(H.Tile).Tier), H.Distance);
 			if (List.Len() > 900) { List += TEXT(" ..."); break; }
 		}
 		XW_DEV_LOG(TEXT("tiles:%s"), *List);
@@ -667,7 +677,7 @@ namespace
 			XWProject::Stop(World, City, FName(*Args[1])) ? TEXT("stopped") : TEXT("not running"));
 	}
 
-	// --- XW.Skill.Give / First / Equip / Unequip（ER-6-11a）-------------------------
+	// --- XW.Skill.Give / Equip / Unequip -------------------------
 	void SkillGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -706,7 +716,7 @@ namespace
 			XWSkillSlots::Unequip(World, Person, Slot) ? TEXT("removed") : TEXT("already empty (or bad slot)"));
 	}
 
-	// --- XW.Vault / Craft / Equip / Unequip / Appeasement.Give / Stock.Add（ER-6-11c）---
+	// --- XW.Vault / Craft / Equip / Unequip / Appeasement.Give / Equipment.Give / Stock.Add ---
 	void VaultShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -809,7 +819,7 @@ namespace
 		const FCivilizationHandle CivH = XWDev::ParseCiv(World, Args, 1);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
 		if (!Capital.IsSet()) { XW_DEV_LOG(TEXT("This civilization has no capital")); return; }
-		// 种类：第 3 个参数（名字或 Id），不写取种类表第一种（ER-6-11g pre-1）
+		// 种类：第 3 个参数（种类 Id），不写取种类表第一种
 		const FAppeasementKindDef* Kind = Args.IsValidIndex(2) ? XWAppeasementKinds::Find(FName(*Args[2])) : nullptr;
 		if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
 		if (!Kind) { XW_DEV_LOG(TEXT("The kind table is empty")); return; }
@@ -820,7 +830,7 @@ namespace
 		XW_DEV_LOG(TEXT("Capital vault got one %s"), *XWItems::Describe(World, H));
 	}
 
-	/** 往首都库塞一件凡品装备（四维按普通安抚物算、不凝固理性，走查库页用，玩家介入 E-7c） */
+	/** 往首都库塞一件凡品装备（四维取普通档倍率、不凝固理性，走查库页用） */
 	void EquipmentGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -833,7 +843,7 @@ namespace
 		FItemInstance Item;
 		Item.DefId = Def->Id;
 		Item.Tier = 0;
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Item.EquipmentBonus[A] = Def->Bonus[A] * World.EquipmentParams.TierMultiplier[0]; }
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Item.EquipmentBonus[A] = Def->Bonus[A] * World.EquipmentParams.TierMultiplier[0]; }
 		const FItemHandle H = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
 		XW_DEV_LOG(TEXT("Capital vault got one %s"), *XWItems::Describe(World, H));
 	}

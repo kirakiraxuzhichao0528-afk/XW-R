@@ -19,12 +19,11 @@
 
 /**
  * ============================================================================
- * 星位图 · 两条树干（2.0 落地 B6-14、B6-15，2026-11-08）
+ * 星位图 · 两条树干
  * ============================================================================
  *
  * 科技树干（12 颗 + 禁忌之学 5 颗）、文化树干（12 阶机构 + 众神 3 颗）；树枝挂在树干上：果实树枝点完一阶，
- * 这一阶的晋升仪式开放（`fruits`）；树叶树枝给楼、改良、装备、能力。数据在 `Content/XW/Data/ProgressTree.json`，
- * 内容照 `DevDocs/5-Flow/Plans/2.0落地方案/数据草稿/B6/`。星座、层、灵感、抽牌、秘仪星河删了（原来的靠 Git 兜底，`8417f3a7`）。
+ * 这一阶的晋升仪式开放（`fruits`）；树叶树枝给楼、改良、装备、能力。数据在 `Content/XW/Data/ProgressTree.json`。
  *
  * 【一切解锁挂星】楼、改良按解锁标签（内容表里写 `Unlock.*`），其余按 Id；没有星解锁的锁着。
  *   开局能用的挂在文化树干第 1 颗「宫务大臣府」上，它开局就亮。
@@ -36,13 +35,13 @@ namespace XWProgress
 
 FName GetRootNodeId()
 {
-	static const FName Root(TEXT("Star.Inst.Chamberlain"));   // 文 1（2.0 落地 B6-15；原「第一颗星」Star.First）
+	static const FName Root(TEXT("Star.Inst.Chamberlain"));   // 文化树干第 1 颗「宫务大臣府」
 	return Root;
 }
 
 namespace
 {
-	// ⭐ 第一颗星开局点亮 —— 实体表加文明时叫（解耦 J4）
+	// 开局就亮的那颗星：实体表加文明时叫
 	void LightRootOnCivilizationAdded(FCivilization& Civilization)
 	{
 		Civilization.Progress.Researched.Add(GetRootNodeId());
@@ -53,22 +52,22 @@ namespace
 
 namespace
 {
-	/** 各类型解锁物「表里有没有」的判定，由被解锁的系统登记（解耦 J5） */
+	/** 各类型解锁物「表里有没有」的判定，由被解锁的系统登记 */
 	FUnlockTargetExists* UnlockTargetChecks()
 	{
-		static FUnlockTargetExists Checks[(int32)EUnlockType::Num] = {};
+		static FUnlockTargetExists Checks[static_cast<int32>(EUnlockType::Num)] = {};
 		return Checks;
 	}
 }
 
 void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists)
 {
-	if (Exists && (int32)Type < (int32)EUnlockType::Num) { UnlockTargetChecks()[(int32)Type] = Exists; }
+	if (Exists && static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num)) { UnlockTargetChecks()[static_cast<int32>(Type)] = Exists; }
 }
 
 namespace
 {
-	/** 按解锁标签解锁的内容：各自登记（L2a，解耦 J5 同一个做法） */
+	/** 按解锁标签解锁的内容：各自登记 */
 	struct FUnlockTagSource
 	{
 		FGetContentTags GetTags = nullptr;
@@ -77,14 +76,14 @@ namespace
 
 	FUnlockTagSource* UnlockTagSources()
 	{
-		static FUnlockTagSource Sources[(int32)EUnlockType::Num] = {};
+		static FUnlockTagSource Sources[static_cast<int32>(EUnlockType::Num)] = {};
 		return Sources;
 	}
 }
 
 void AddUnlockTagSource(EUnlockType Type, FGetContentTags GetTags, FListContentIds ListIds)
 {
-	if (GetTags && ListIds && (int32)Type < (int32)EUnlockType::Num) { UnlockTagSources()[(int32)Type] = { GetTags, ListIds }; }
+	if (GetTags && ListIds && static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num)) { UnlockTagSources()[static_cast<int32>(Type)] = { GetTags, ListIds }; }
 }
 
 bool IsUnlockTag(FName Tag)
@@ -94,18 +93,18 @@ bool IsUnlockTag(FName Tag)
 
 bool UsesUnlockTags(EUnlockType Type)
 {
-	return (int32)Type < (int32)EUnlockType::Num && UnlockTagSources()[(int32)Type].GetTags != nullptr;
+	return static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num) && UnlockTagSources()[static_cast<int32>(Type)].GetTags != nullptr;
 }
 
 const TArray<FName>* GetContentTags(EUnlockType Type, FName Id)
 {
-	return UsesUnlockTags(Type) ? UnlockTagSources()[(int32)Type].GetTags(Id) : nullptr;
+	return UsesUnlockTags(Type) ? UnlockTagSources()[static_cast<int32>(Type)].GetTags(Id) : nullptr;
 }
 
 void GetTaggedContent(FName Tag, TArray<FProgressUnlock>& Out)
 {
 	Out.Reset();
-	for (int32 T = 0; T < (int32)EUnlockType::Num; ++T)
+	for (int32 T = 0; T < static_cast<int32>(EUnlockType::Num); ++T)
 	{
 		const FUnlockTagSource& Source = UnlockTagSources()[T];
 		if (!Source.ListIds) { continue; }
@@ -114,7 +113,7 @@ void GetTaggedContent(FName Tag, TArray<FProgressUnlock>& Out)
 		for (FName Id : Ids)
 		{
 			const TArray<FName>* Tags = Source.GetTags(Id);
-			if (Tags && Tags->Contains(Tag)) { Out.Add(FProgressUnlock((EUnlockType)T, Id)); }
+			if (Tags && Tags->Contains(Tag)) { Out.Add(FProgressUnlock(static_cast<EUnlockType>(T), Id)); }
 		}
 	}
 }
@@ -123,19 +122,19 @@ namespace
 {
 	FGetReplaced* ReplacedLookups()
 	{
-		static FGetReplaced Lookups[(int32)EUnlockType::Num] = {};
+		static FGetReplaced Lookups[static_cast<int32>(EUnlockType::Num)] = {};
 		return Lookups;
 	}
 }
 
 void AddReplacedLookup(EUnlockType Type, FGetReplaced Lookup)
 {
-	if (Lookup && (int32)Type < (int32)EUnlockType::Num) { ReplacedLookups()[(int32)Type] = Lookup; }
+	if (Lookup && static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num)) { ReplacedLookups()[static_cast<int32>(Type)] = Lookup; }
 }
 
 FName GetReplaced(EUnlockType Type, FName Id)
 {
-	const FGetReplaced Lookup = (int32)Type < (int32)EUnlockType::Num ? ReplacedLookups()[(int32)Type] : nullptr;
+	const FGetReplaced Lookup = static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num) ? ReplacedLookups()[static_cast<int32>(Type)] : nullptr;
 	return Lookup ? Lookup(Id) : FName();
 }
 
@@ -162,116 +161,104 @@ namespace
 		return Pending;
 	}
 
-	/** 按中文名找枚举值（名字表由 Get*Name 给） */
+	/** 按英文 Id 找枚举值（Id 由传进来的 Get*Id 给） */
 	template <typename TEnum>
 	bool ParseName(const FString& Text, int32 Count, const TCHAR* (*NameOf)(TEnum), TEnum& Out)
 	{
 		for (int32 Index = 0; Index < Count; ++Index)
 		{
-			if (Text == NameOf((TEnum)Index)) { Out = (TEnum)Index; return true; }
+			if (Text == NameOf(static_cast<TEnum>(Index))) { Out = static_cast<TEnum>(Index); return true; }
 		}
 		return false;
 	}
 
-	/** 读 `ProgressTree.json`（2026-09-26 起数据驱动，ER-6-10D D-1；原来写死在这个文件里，靠 Git 兜底） */
-	void LoadTrees(TArray<FString>& OutErrors)
+	/** 读星表里的一颗星（`nodes` 的第 Index 项）：读对了加进 Set，读错的记进 OutErrors */
+	void LoadNode(const TSharedPtr<FJsonValue>& Value, int32 Index, FProgressTreeSet& Set, TArray<FString>& OutErrors)
 	{
-		FProgressTreeSet Set;
-		PendingUnlocks().Reset();
-		TSharedPtr<FJsonObject> Root;
-		const TArray<TSharedPtr<FJsonValue>>* Nodes = nullptr;
-		if (!XWData::LoadJson(ProgressFile, Root, OutErrors) || !Root->TryGetArrayField(TEXT("nodes"), Nodes))
+		const TSharedPtr<FJsonObject>* Obj = nullptr;
+		if (!Value->TryGetObject(Obj))
 		{
-			if (Root.IsValid()) { OutErrors.Add(FString::Printf(TEXT("%s missing nodes array"), ProgressFile)); }
-			TreeStorage() = MoveTemp(Set);
-			TreeLoaded() = true;
+			OutErrors.Add(FString::Printf(TEXT("%s node %d is not an object"), ProgressFile, Index + 1));
 			return;
 		}
+		const FJsonObject& O = **Obj;
+		FProgressNode Node;
+		FString Text;
+		const int32 ErrorsBefore = OutErrors.Num();
+		auto Where = [&]() { return FString::Printf(TEXT("%s node #%d \"%s\""), ProgressFile, Index + 1, *Node.Id.ToString()); };
 
-		for (int32 Index = 0; Index < Nodes->Num(); ++Index)
+		if (!O.TryGetStringField(TEXT("id"), Text) || Text.IsEmpty())
 		{
-			const TSharedPtr<FJsonObject>* Obj = nullptr;
-			if (!(*Nodes)[Index]->TryGetObject(Obj))
-			{
-				OutErrors.Add(FString::Printf(TEXT("%s node %d is not an object"), ProgressFile, Index + 1));
-				continue;
-			}
-			const FJsonObject& O = **Obj;
-			FProgressNode Node;
-			FString Text;
-			const int32 ErrorsBefore = OutErrors.Num();
-			auto Where = [&]() { return FString::Printf(TEXT("%s node #%d \"%s\""), ProgressFile, Index + 1, *Node.Id.ToString()); };
+			OutErrors.Add(FString::Printf(TEXT("%s node %d has no id"), ProgressFile, Index + 1));
+			return;
+		}
+		Node.Id = FName(*Text);
+		if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" duplicate id")); return; }
 
-			if (!O.TryGetStringField(TEXT("id"), Text) || Text.IsEmpty())
-			{
-				OutErrors.Add(FString::Printf(TEXT("%s node %d has no id"), ProgressFile, Index + 1));
-				continue;
-			}
-			Node.Id = FName(*Text);
-			if (Set.FindNode(Node.Id)) { OutErrors.Add(Where() + TEXT(" duplicate id")); continue; }
+		Node.DisplayName = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Name"), &OutErrors);
+		Node.Description = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Desc"));   // 说明可以不写
+		if (!O.TryGetStringField(TEXT("tree"), Text)
+			|| !ParseName<EProgressTree>(Text, static_cast<int32>(EProgressTree::Num), &GetProgressTreeId, Node.Tree))
+		{
+			OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic, got \"%s\""), *Text));
+		}
+		if (!O.TryGetStringField(TEXT("kind"), Text)
+			|| !ParseName<EProgressNodeKind>(Text, static_cast<int32>(EProgressNodeKind::Num), &GetProgressNodeKindId, Node.Kind))
+		{
+			OutErrors.Add(Where() + FString::Printf(TEXT(" kind must be Trunk / Fruit / Leaf, got \"%s\""), *Text));
+		}
+		static const TCHAR* const Eras[] = { TEXT("Ancient"), TEXT("Classical"), TEXT("Steam"), TEXT("Forbidden"), TEXT("Gods") };
+		if (O.TryGetStringField(TEXT("era"), Text) && Algo::Find(Eras, Text) != nullptr) { Node.Era = FName(*Text); }
+		else { OutErrors.Add(Where() + FString::Printf(TEXT(" era must be Ancient / Classical / Steam / Forbidden / Gods, got \"%s\""), *Text)); }
+		if (O.TryGetStringField(TEXT("fruit"), Text) && !Text.IsEmpty()) { Node.Fruit = FName(*Text); }
+		if ((Node.Kind == EProgressNodeKind::Fruit) != !Node.Fruit.IsNone()) { OutErrors.Add(Where() + TEXT(" fruit branches (kind Fruit) and only they name a fruit")); }
+		double Number = 0.0;
+		if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = static_cast<float>(Number); }
+		else { OutErrors.Add(Where() + TEXT(" no cost")); }
 
-			Node.DisplayName = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Name"), &OutErrors);
-			Node.Description = XWData::Text(TEXT("ProgressTree"), Node.Id.ToString(), TEXT("Desc"));   // 说明可以不写
-			if (!O.TryGetStringField(TEXT("tree"), Text)
-				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeId, Node.Tree))
-			{
-				OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic, got \"%s\""), *Text));
-			}
-			if (!O.TryGetStringField(TEXT("kind"), Text)
-				|| !ParseName<EProgressNodeKind>(Text, (int32)EProgressNodeKind::Num, &GetProgressNodeKindId, Node.Kind))
-			{
-				OutErrors.Add(Where() + FString::Printf(TEXT(" kind must be Trunk / Fruit / Leaf, got \"%s\""), *Text));
-			}
-			static const TCHAR* const Eras[] = { TEXT("Ancient"), TEXT("Classical"), TEXT("Steam"), TEXT("Forbidden"), TEXT("Gods") };
-			if (O.TryGetStringField(TEXT("era"), Text) && Algo::Find(Eras, Text) != nullptr) { Node.Era = FName(*Text); }
-			else { OutErrors.Add(Where() + FString::Printf(TEXT(" era must be Ancient / Classical / Steam / Forbidden / Gods, got \"%s\""), *Text)); }
-			if (O.TryGetStringField(TEXT("fruit"), Text) && !Text.IsEmpty()) { Node.Fruit = FName(*Text); }
-			if ((Node.Kind == EProgressNodeKind::Fruit) != !Node.Fruit.IsNone()) { OutErrors.Add(Where() + TEXT(" fruit branches (kind Fruit) and only they name a fruit")); }
-			double Number = 0.0;
-			if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = (float)Number; }
-			else { OutErrors.Add(Where() + TEXT(" no cost")); }
-
-			const TArray<TSharedPtr<FJsonValue>>* Prereqs = nullptr;
-			if (O.TryGetArrayField(TEXT("prerequisites"), Prereqs))
-			{
-				for (const TSharedPtr<FJsonValue>& V : *Prereqs) { Node.Prerequisites.Add(FName(*V->AsString())); }
-			}
-
-			const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
-			if (O.TryGetArrayField(TEXT("unlocks"), Unlocks))
-			{
-				for (const TSharedPtr<FJsonValue>& V : *Unlocks)
-				{
-					const TSharedPtr<FJsonObject>* UO = nullptr;
-					FString Type, Id;
-					EUnlockType UnlockType = EUnlockType::Other;
-					if (!V->TryGetObject(UO) || !(*UO)->TryGetStringField(TEXT("type"), Type) || !(*UO)->TryGetStringField(TEXT("id"), Id)
-						|| !ParseName<EUnlockType>(Type, (int32)EUnlockType::Num, &GetUnlockTypeId, UnlockType) || Id.IsEmpty())
-					{
-						OutErrors.Add(Where() + FString::Printf(TEXT(" bad unlock (type \"%s\" id \"%s\")"), *Type, *Id));
-						continue;
-					}
-					Node.Unlocks.Add({ UnlockType, FName(*Id) });
-					FString Pending;
-					if ((*UO)->TryGetStringField(TEXT("pending"), Pending) && !Pending.IsEmpty())
-					{
-						PendingUnlocks().Add(FProgressUnlock(UnlockType, FName(*Id)));
-					}
-				}
-			}
-
-			if (O.TryGetStringField(TEXT("effects"), Text) && !Text.IsEmpty())   // 星的效果（L2a-3），写法同各表的 Effects 列
-			{
-				FString Error;
-				if (!XWModifiers::ParseEntries(Text, Node.Effects, Error)) { OutErrors.Add(Where() + TEXT(" effects: ") + Error); }
-			}
-
-			if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }
+		const TArray<TSharedPtr<FJsonValue>>* Prereqs = nullptr;
+		if (O.TryGetArrayField(TEXT("prerequisites"), Prereqs))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Prereqs) { Node.Prerequisites.Add(FName(*V->AsString())); }
 		}
 
-		// 果实（2.0 落地 B6-15）：哪一阶、要哪颗果实先结、要哪几根树枝
+		const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
+		if (O.TryGetArrayField(TEXT("unlocks"), Unlocks))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Unlocks)
+			{
+				const TSharedPtr<FJsonObject>* UO = nullptr;
+				FString Type, Id;
+				EUnlockType UnlockType = EUnlockType::Other;
+				if (!V->TryGetObject(UO) || !(*UO)->TryGetStringField(TEXT("type"), Type) || !(*UO)->TryGetStringField(TEXT("id"), Id)
+					|| !ParseName<EUnlockType>(Type, static_cast<int32>(EUnlockType::Num), &GetUnlockTypeId, UnlockType) || Id.IsEmpty())
+				{
+					OutErrors.Add(Where() + FString::Printf(TEXT(" bad unlock (type \"%s\" id \"%s\")"), *Type, *Id));
+					continue;
+				}
+				Node.Unlocks.Add({ UnlockType, FName(*Id) });
+				FString Pending;
+				if ((*UO)->TryGetStringField(TEXT("pending"), Pending) && !Pending.IsEmpty())
+				{
+					PendingUnlocks().Add(FProgressUnlock(UnlockType, FName(*Id)));
+				}
+			}
+		}
+
+		if (O.TryGetStringField(TEXT("effects"), Text) && !Text.IsEmpty())   // 星的效果，写法同各表的 Effects 列
+		{
+			FString Error;
+			if (!XWModifiers::ParseEntries(Text, Node.Effects, Error)) { OutErrors.Add(Where() + TEXT(" effects: ") + Error); }
+		}
+
+		if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }
+	}
+
+	/** 读星表的果实（`fruits`）：哪一阶、要哪颗果实先结、要哪几根树枝；再查每根果实树枝的果实都在 */
+	void LoadFruits(const FJsonObject& Root, FProgressTreeSet& Set, TArray<FString>& OutErrors)
+	{
 		const TArray<TSharedPtr<FJsonValue>>* Fruits = nullptr;
-		if (Root->TryGetArrayField(TEXT("fruits"), Fruits))
+		if (Root.TryGetArrayField(TEXT("fruits"), Fruits))
 		{
 			for (const TSharedPtr<FJsonValue>& V : *Fruits)
 			{
@@ -298,6 +285,30 @@ namespace
 		{
 			if (N.Kind == EProgressNodeKind::Fruit && !Set.FindFruit(N.Fruit)) { OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" fruit %s is not in fruits"), ProgressFile, *N.Id.ToString(), *N.Fruit.ToString())); }
 		}
+	}
+
+	/** 读 `ProgressTree.json` */
+	void LoadTrees(TArray<FString>& OutErrors)
+	{
+		FProgressTreeSet Set;
+		PendingUnlocks().Reset();
+		TSharedPtr<FJsonObject> Root;
+		const TArray<TSharedPtr<FJsonValue>>* Nodes = nullptr;
+		if (!XWData::LoadJson(ProgressFile, Root, OutErrors) || !Root->TryGetArrayField(TEXT("nodes"), Nodes))
+		{
+			if (Root.IsValid()) { OutErrors.Add(FString::Printf(TEXT("%s missing nodes array"), ProgressFile)); }
+			TreeStorage() = MoveTemp(Set);
+			TreeLoaded() = true;
+			return;
+		}
+
+		for (int32 Index = 0; Index < Nodes->Num(); ++Index)
+		{
+			LoadNode((*Nodes)[Index], Index, Set, OutErrors);
+		}
+
+		// 果实：哪一阶、要哪颗果实先结、要哪几根树枝
+		LoadFruits(*Root, Set, OutErrors);
 
 		Set.RebuildIndex();
 		TArray<FString> Structural;
@@ -308,10 +319,10 @@ namespace
 		TreeLoaded() = true;
 	}
 
-	/** 效果骨架的提供方「星」（L2a-3）：对象所属文明点亮的每颗星，交出它的效果。按星表的顺序，确定性 */
+	/** 效果骨架的提供方「星」：对象所属文明点亮的每颗星，交出它的效果。按星表的顺序，确定性 */
 	void ProvideStarEffects(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Stars");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Stars");   // 性能取样
 		FCivilizationHandle Civ;
 		switch (Target.Scope)
 		{
@@ -352,10 +363,10 @@ namespace
 			N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name"));
 			N.Description = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Desc"));
 		}
-	});   // 切语言时重填显示文字（日语版 T-7）
+	});   // 切语言时重填显示文字
 
-	/** 跨表校验：解锁的东西要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。
-	 *  区域、建筑在这里直接查；其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`，解耦 J5） */
+	/** 跨表校验：解锁的东西要在各自的表里存在。解锁标签在这里查（要以 Unlock. 开头、有内容带它）；楼、改良不许被星直接点名；
+	 *  其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`），没人登记的类型不查。反过来，内容表里写的解锁标签要有星解锁 */
 	void CheckTreeReferences(TArray<FString>& OutErrors)
 	{
 		for (const FProgressNode& Node : TreeStorage().GetAllNodes())
@@ -375,15 +386,15 @@ namespace
 				}
 				case EUnlockType::Building:
 				case EUnlockType::Improvement:
-					// L2a 起楼、改良只按解锁标签：星上直接点名的不算数
+					// 楼、改良只按解锁标签：星上直接点名的不算数
 					OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" names %s \"%s\" directly; unlock a Tag (Unlock.*) and put that tag on the row"),
 						ProgressFile, *Node.Id.ToString(), GetUnlockTypeId(U.Type), *U.Id.ToString()));
 					continue;
 				default:
-					// 改良、政体、政策卡、项目、构筑神迹、装备、神令：由各自的系统登记判定（解耦 J5）
-					if ((int32)U.Type < (int32)EUnlockType::Num)
+					// 其余类型（政体、国策、项目、构筑神迹、装备等）：由各自的系统登记判定
+					if (static_cast<int32>(U.Type) < static_cast<int32>(EUnlockType::Num))
 					{
-						if (const FUnlockTargetExists Exists = UnlockTargetChecks()[(int32)U.Type]) { bOk = Exists(U.Id); }
+						if (const FUnlockTargetExists Exists = UnlockTargetChecks()[static_cast<int32>(U.Type)]) { bOk = Exists(U.Id); }
 					}
 					break;
 				}
@@ -396,7 +407,7 @@ namespace
 		}
 
 		// 反过来：内容表里写的解锁标签要有星解锁（没写解锁标签的是后面时代的内容，还没有星，锁着）
-		for (int32 T = 0; T < (int32)EUnlockType::Num; ++T)
+		for (int32 T = 0; T < static_cast<int32>(EUnlockType::Num); ++T)
 		{
 			const FUnlockTagSource& Source = UnlockTagSources()[T];
 			if (!Source.ListIds) { continue; }
@@ -411,7 +422,7 @@ namespace
 					if (IsUnlockTag(Tag) && TreeStorage().FindUnlockingNode(EUnlockType::Tag, Tag).IsNone())
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s \"%s\" tag \"%s\" is not unlocked by any star (%s)"),
-							GetUnlockTypeId((EUnlockType)T), *Id.ToString(), *Tag.ToString(), ProgressFile));
+							GetUnlockTypeId(static_cast<EUnlockType>(T)), *Id.ToString(), *Tag.ToString(), ProgressFile));
 					}
 				}
 			}
@@ -423,7 +434,7 @@ namespace
 		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree references"), &CheckTreeReferences); }
 	} GTreeCheck;
 
-	/** 跨表校验：资源表的 RevealedBy 要是存在的星，或 Later（后面时代，还没有星；第一版落地 L2c）。资源表不回头调星位图 */
+	/** 跨表校验：资源表的 RevealedBy 要是存在的星，或 Later（后面时代，还没有星）。资源表不回头调星位图 */
 	struct FResourceRevealCheckRegistrar
 	{
 		FResourceRevealCheckRegistrar()
@@ -443,7 +454,7 @@ namespace
 		}
 	} GResourceRevealCheck;
 
-	/** 跨表校验：AIRules 的 ResearchEffect 键是 Default 或效果目录里的 Id（星的效果估分，L2a-3；AIRules 不回头调效果骨架） */
+	/** 跨表校验：AIRules 的 ResearchEffect 键是 Default 或效果目录里的 Id（星的效果估分；AIRules 不回头调效果骨架） */
 	struct FResearchEffectCheckRegistrar
 	{
 		FResearchEffectCheckRegistrar()

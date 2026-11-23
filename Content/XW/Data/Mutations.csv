@@ -1,4 +1,4 @@
-﻿# 天使的异化（第 6 步 6d，2026-10-22 用户定）：天使身上长出的一处身体变化（原圣徒异化），配方和一件神话装备一样，一条途径一种、固定不抽。规则见 DevDocs/2-Systems/AGENT/序列与晋升.md；Pathway 填途径 Id；Effects 是一级四维（人的效果 Attr.*，效果骨架写法，主属性 +9.9、副属性 +7.9 = 神话装备平均：底值 3 / 2.4 × 两件神话档倍率平均 3.29）；Affix2 / Affix3 是二级、三级词条（SkillEffects.json 的 Affix.*，和装备共用一张词条库）
+﻿# 天使的异化（第 6 步 6d，2026-10-22 用户定）：天使身上长出的一处身体变化（原圣徒异化），配方和一件神话装备一样，一条途径一种、固定不抽。规则见 DevDocs/2-Systems/GROWTH/序列与晋升.md；Pathway 填途径 Id；Effects 是一级四维（人的效果 Attr.*，效果骨架写法，主属性 +9.9、副属性 +7.9 = 神话装备平均：底值 3 / 2.4 × 两件神话档倍率平均 3.29）；Affix2 / Affix3 是二级、三级词条（SkillEffects.json 的 Affix.*，和装备共用一张词条库）
 # 名字在文字表 Content/XW/Text/<语言>/Data.csv（键 Mutations.<Pathway>.Name）
 Pathway,Effects,Affix2,Affix3
 Path.Slumber,Attr.Intelligence 9.9 ; Attr.Endurance 7.9,Affix.TakenControlled,Affix.PierceIntelligence

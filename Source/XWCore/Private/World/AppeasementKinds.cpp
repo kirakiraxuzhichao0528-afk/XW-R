@@ -40,7 +40,7 @@ namespace
 			if (OutErrors.Num() != Before) { continue; }
 			{
 				TSet<EAttribute> Distinct(D.Attributes);
-				if (D.Attributes.Num() != (int32)EAttribute::Num || Distinct.Num() != (int32)EAttribute::Num)
+				if (D.Attributes.Num() != static_cast<int32>(EAttribute::Num) || Distinct.Num() != static_cast<int32>(EAttribute::Num))
 				{
 					OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" must list each attribute once"));
 					continue;
@@ -59,25 +59,25 @@ namespace
 		}
 
 		// 覆盖：除了「无」、平地、大洋，每种地貌 / 起伏 / 地形都要有对应的一种
-		for (int32 F = 0; F < (int32)EFeatureType::Num; ++F)
+		for (int32 F = 0; F < static_cast<int32>(EFeatureType::Num); ++F)
 		{
-			if ((EFeatureType)F != EFeatureType::None && !SeenFeatures.Contains((EFeatureType)F))
+			if (static_cast<EFeatureType>(F) != EFeatureType::None && !SeenFeatures.Contains(static_cast<EFeatureType>(F)))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s no kind for feature \"%s\""), File, GetFeatureName((EFeatureType)F)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for feature \"%s\""), File, GetFeatureName(static_cast<EFeatureType>(F))));
 			}
 		}
-		for (int32 E = 0; E < (int32)EElevationType::Num; ++E)
+		for (int32 E = 0; E < static_cast<int32>(EElevationType::Num); ++E)
 		{
-			if ((EElevationType)E != EElevationType::Flat && !SeenElevations.Contains((EElevationType)E))
+			if (static_cast<EElevationType>(E) != EElevationType::Flat && !SeenElevations.Contains(static_cast<EElevationType>(E)))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s no kind for elevation \"%s\""), File, GetElevationName((EElevationType)E)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for elevation \"%s\""), File, GetElevationName(static_cast<EElevationType>(E))));
 			}
 		}
-		for (int32 Te = 0; Te < (int32)ETerrainType::Num; ++Te)
+		for (int32 Te = 0; Te < static_cast<int32>(ETerrainType::Num); ++Te)
 		{
-			if ((ETerrainType)Te != ETerrainType::Ocean && !SeenTerrains.Contains((ETerrainType)Te))
+			if (static_cast<ETerrainType>(Te) != ETerrainType::Ocean && !SeenTerrains.Contains(static_cast<ETerrainType>(Te)))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s no kind for terrain \"%s\""), File, GetTerrainName((ETerrainType)Te)));
+				OutErrors.Add(FString::Printf(TEXT("%s no kind for terrain \"%s\""), File, GetTerrainName(static_cast<ETerrainType>(Te))));
 			}
 		}
 
@@ -86,7 +86,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("AppeasementKinds"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
-	FXWTextRefreshRegistrar GText([]() { for (FAppeasementKindDef& D : Storage()) { D.Name = XWData::Text(TEXT("AppeasementKinds"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GText([]() { for (FAppeasementKindDef& D : Storage()) { D.Name = XWData::Text(TEXT("AppeasementKinds"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 }
 
 const TArray<FAppeasementKindDef>& GetAll()
@@ -104,7 +104,7 @@ const FAppeasementKindDef* Find(FName Id)
 {
 	for (const FAppeasementKindDef& D : GetAll())
 	{
-		if (D.Id == Id) { return &D; }   // 日语版 T-1c 起只认 Id（数据、剧情、场景都写 Id）
+		if (D.Id == Id) { return &D; }   // 只认 Id（数据、剧情、场景都写 Id）
 	}
 	return nullptr;
 }
@@ -120,17 +120,13 @@ FName FindForTile(const FTile& Tile)
 } // namespace XWAppeasementKinds
 
 // ---------------------------------------------------------------------------
-// 登记进道具内容表（解耦 J4）：道具不回头调安抚物
+// 登记进道具内容表：道具不回头调安抚物
 // ---------------------------------------------------------------------------
 
 namespace
 {
-	// --- ⭐ 采集得到的资源：一种资源一行 ---
-	//
-	//   ⚠️ 能力位对所有安抚物都一样 —— ⭐ 真正的差别在**实例**上
-	//      （品级、词条、凝固的理性、效果），因为它是**掷出来**的。
-	//
-	// ⭐ 2026-10-01（ER-6-11g pre-1）：安抚物不上地图了，种类改由 `AppeasementKinds.csv` 定义，一种一行
+	// 安抚物种类：`AppeasementKinds.csv` 一种一行。
+	// 能力位对所有安抚物都一样，差别在实例上（品级、凝固的理性），因为它是掷出来的。
 	void AppendAppeasementItemDefs(TArray<FItemDef>& Out)
 	{
 		for (const FAppeasementKindDef& Kind : XWAppeasementKinds::GetAll())
@@ -143,9 +139,8 @@ namespace
 
 			Def.bStorable = true;
 			Def.bDroppable = true;
-			Def.bContainable = false;   // ⚠️ 安抚物不能被"容纳"
-			Def.bUnique = false;
-			Def.SlotCost = 1;           // ⭐ 宫殿格子按件算
+			Def.bContainable = false;   // 安抚物不能被容纳
+			Def.SlotCost = 1;           // 一件占一格
 		}
 	}
 

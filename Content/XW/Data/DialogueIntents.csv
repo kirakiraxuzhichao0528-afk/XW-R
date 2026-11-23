@@ -5,3 +5,4 @@ Promise,Greed,1,Gratitude +6 ; FavorOwed 1,Trust +2 ; FavorOwed 1,Trust -3
 Threaten,Boldness,-1,Fear +8,Fear +4 ; Hatred +1.5,Hatred +4 ; Trust -4
 Probe,Extraversion,1,Trust +3,Trust +1,Trust -2
 Soothe,Warmth,1,Hatred -3 ; Affection +3,Hatred -1.5,Affection -2
+ExploitCrush,Greed,1,Trust +4 ; Gratitude +6,Trust +2,Hatred +4 ; Trust -3

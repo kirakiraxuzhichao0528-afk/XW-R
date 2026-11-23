@@ -41,6 +41,7 @@ Prompt.Intent.Promise,许诺
 Prompt.Intent.Threaten,威胁
 Prompt.Intent.Probe,试探
 Prompt.Intent.Soothe,安抚
+Prompt.Intent.ExploitCrush,利用他的暗恋（拿他暗恋的人说事：成全或拆散）
 Prompt.Tendency.Extraversion,外向
 Prompt.Tendency.Boldness,胆大
 Prompt.Tendency.Compassion,慈悲

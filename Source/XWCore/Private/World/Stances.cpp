@@ -73,7 +73,7 @@ namespace
 		}
 	}
 
-	/** 认同：还不是这国的「国民」就入籍（认同至少 50，1e-2c-2 起看身份，不看有没有认同值）；是了就每年 +2 到 80 */
+	/** 认同：还不是这国的「国民」就入籍（认同至少 50；看身份，不看有没有认同值）；是了就每年 +2 到 80 */
 	void TickIdentity(FXWWorld& World, FPersonHandle H, const FPerson& Person)
 	{
 		if (!Person.Civilization.IsSet()) { return; }
@@ -94,7 +94,7 @@ namespace
 		}
 	}
 
-	/** 认同的信仰来源（1e-2a）：主信的神不是本国主神，对本国 −；那位神是别国的主神，对那国 + */
+	/** 认同的信仰来源：主信的神不是本国主神，对本国 −；那位神是别国的主神，对那国 + */
 	void TickIdentityFaith(FXWWorld& World, FPersonHandle H, const FPerson& Person)
 	{
 		const FGodHandle Main = XWStances::GetMainGod(World, H);
@@ -115,7 +115,7 @@ namespace
 		}
 	}
 
-	/** 对不是本国的文明的认同：过去一年里没有新来源（回落本身不算）就回落（1e-2a，用户定甲） */
+	/** 对不是本国的文明的认同：过去一年里没有新来源（回落本身不算）就回落 */
 	void TickIdentityCooling(FXWWorld& World, FPersonHandle H, const FPerson& Person)
 	{
 		const FNetNode Me = FNetNode::Of(H);
@@ -176,9 +176,9 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 	FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P) { return; }
 	const FGodHandle Before = P->MainGod;
-	P->MainGod = God;   // 主信的缓存：只有这里写（1c-b，用户定乙）
+	P->MainGod = God;   // 主信的缓存：只有这里写
 	if (P->IsMonster()) { return; }
-	if (Before != God)   // 改信了：谁关心谁听（序列：主教以上改信掉回司祭，3c-2c）
+	if (Before != God)   // 改信了：谁关心谁听（序列：主教以上改信掉回司祭）
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::BeliefChanged;
@@ -254,7 +254,7 @@ FGodHandle GetCityMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return FGodHandle(); }
-	TArray<TPair<FGodHandle, float>> Counts;   // 按信仰度加总（重做落地 1h，C0-13）：只算主信这位神的人
+	TArray<TPair<FGodHandle, float>> Counts;   // 按信仰度加总（C0-13）：只算主信这位神的人
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -280,7 +280,7 @@ FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person)
 	TArray<TPair<FNetNode, float>> Faiths;
 	CollectFaith(World, FNetNode::Of(Person), Faiths);   // 按神排序：打平时取排在前面的（SetBelief 保证不会打平）
 	FGodHandle Best;
-	float BestValue = XWParams::Get<FStancesParams>().FaithLine - KINDA_SMALL_NUMBER;   // 信仰线（L9c 第三轮 3-3 从写死的 50 改读参数）
+	float BestValue = XWParams::Get<FStancesParams>().FaithLine - KINDA_SMALL_NUMBER;   // 信仰线
 	for (const TPair<FNetNode, float>& F : Faiths)
 	{
 		if (F.Value > BestValue) { BestValue = F.Value; Best = F.Key.AsGod(); }
@@ -313,16 +313,16 @@ float GetLoyaltyTarget(const FXWWorld& World, FPersonHandle Person, FPersonHandl
 	const float Target = P.LoyaltyBase
 		+ P.LoyaltyRespect * Feel(TEXT("Respect")) + P.LoyaltyAffection * Feel(TEXT("Affection"))
 		+ P.LoyaltyTrust * Feel(TEXT("Trust")) + P.LoyaltyFear * Feel(TEXT("Fear"))
-		+ P.LoyaltyHatred * Feel(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
+		+ P.LoyaltyHatred * Feel(TEXT("Hatred"));
 	const FPerson* Me = World.GetEntities().FindPerson(Person);
 	const float Bonus = Me && Me->Civilization.IsSet() && World.GetRulerOf(Me->Civilization) == Ruler
-		? XWModifiers::Apply(World, FModifierTarget::OfPerson(Person), TEXT("LoyaltyTarget"), 0.0f) : 0.0f;   // 只加对本国君主的（效果骨架：教义 · 黄色印记，5c）
+		? XWModifiers::Apply(World, FModifierTarget::OfPerson(Person), TEXT("LoyaltyTarget"), 0.0f) : 0.0f;   // 只加对本国君主的（效果骨架的 LoyaltyTarget）
 	return FMath::Clamp(Target + Bonus, 0.0f, 100.0f);
 }
 
 void TickYear(FXWWorld& World)
 {
-	TMap<FCivilizationHandle, FPersonHandle> Rulers;   // 这国的头（1e-2c-4）：年初定一次，这一年里认同的变化不影响谁是头
+	TMap<FCivilizationHandle, FPersonHandle> Rulers;   // 这国的头：年初定一次，这一年里认同的变化不影响谁是头
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
 	for (FPersonHandle H : People)
@@ -339,7 +339,7 @@ void TickYear(FXWWorld& World)
 		TickLoyaltyToward(World, H, King);
 		const FCityHandle Home = World.GetCities().GetCityOf(H);
 		const FCity* City = World.GetCities().Find(Home);
-		const FPersonHandle Gov = City ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Home)).AsPerson() : FPersonHandle();   // 城主在关系网络（2026-10-26 拆环：不调城主）
+		const FPersonHandle Gov = City ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Home)).AsPerson() : FPersonHandle();   // 城主读关系网络（不调城主系统，免得依赖成环）
 		if (City && City->Civilization == Civ && Gov != King) { TickLoyaltyToward(World, H, Gov); }   // 头兼城主只算一次
 	}
 }

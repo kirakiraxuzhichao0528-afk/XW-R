@@ -20,7 +20,7 @@ const TCHAR* GetLandmarkClassName(ELandmarkClass Class)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetLandmarkClassName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetLandmarkClassName */
 const TCHAR* GetLandmarkClassId(ELandmarkClass Value)
 {
 	switch (Value)
@@ -34,7 +34,7 @@ const TCHAR* GetLandmarkClassId(ELandmarkClass Value)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
+/** 英文 Id：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
 {
 	switch (Value)
@@ -62,7 +62,7 @@ const TCHAR* GetLandmarkSiteId(ELandmarkSite Value)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
+/** 英文 Id：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
 {
 	switch (Value)
@@ -73,7 +73,7 @@ const TCHAR* GetLandmarkRewardId(ELandmarkReward Value)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
+/** 英文 Id：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetLandmarkEffectId(ELandmarkEffect Value)
 {
 	switch (Value)
@@ -105,10 +105,9 @@ namespace
 	bool& LandmarkLoaded() { static bool b = false; return b; }
 
 	/**
-	 * 读 `NaturalWonders.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底）。
-	 * 内容照 `docs/基地/1-规格/附表/神迹表.md`（2026-09-25 用户定稿）。
+	 * 读 `NaturalWonders.csv`。
 	 * ⚠️ 行的顺序即下标，FTile::Landmark 存的就是它 —— 只能往后加，不能插在中间。
-	 * ⭐ 本作所有神迹格都不能放改良 / 区域（civilopedia 通用规则），多佛白崖那条「不能放改良」是全体共性。
+	 * 本作所有神迹格都不能放改良（civilopedia 通用规则），多佛白崖那条「不能放改良」是全体共性。
 	 */
 	void LoadLandmarks(TArray<FString>& OutErrors)
 	{
@@ -148,7 +147,7 @@ namespace
 
 	FXWDataTableRegistrar GLandmarkTable(TEXT("NaturalWonders"), [](TArray<FString>& OutErrors) { LoadLandmarks(OutErrors); });
 
-	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 }
 
 const TArray<FLandmarkDef>& GetAll()

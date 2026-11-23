@@ -16,7 +16,7 @@ namespace XWExperience
 {
 namespace
 {
-	/** 经历的种类写在人际事件表里（N18，第一版落地 L8a）：Kind 是 `Experience.<Id>` 的行 */
+	/** 经历的种类写在人际事件表里：Kind 是 `Experience.<Id>` 的行 */
 	const TCHAR* DefFile = TEXT("RelationEvents.csv");
 	const TCHAR* KindPrefix = TEXT("Experience.");
 
@@ -66,7 +66,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GExperienceTable(TEXT("Experiences"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
-	FXWTextRefreshRegistrar GExperienceText([]() { for (FExperienceDef& D : Table()) { D.Name = XWData::Text(TEXT("Experiences"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GExperienceText([]() { for (FExperienceDef& D : Table()) { D.Name = XWData::Text(TEXT("Experiences"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字
 }
 
 const TArray<FExperienceDef>& GetDefs()
@@ -130,7 +130,7 @@ void Record(FXWWorld& World, FPersonHandle PersonHandle, const FExperienceDef& D
 		if (++Kept == 2) { SecondOldest = I; }
 	}
 	if (Kept > Max && SecondOldest != INDEX_NONE) { Log.Segments.RemoveAt(SecondOldest); }
-	XWDossier::OnExperience(World, PersonHandle, Def, Other, City);   // 新的一段也进角色档案（L8b-6）
+	XWDossier::OnExperience(World, PersonHandle, Def, Other, City);   // 新的一段也进角色档案
 }
 
 void Describe(const FXWWorld& World, FPersonHandle PersonHandle, TArray<FString>& OutLines)
@@ -188,7 +188,7 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Person)
 			{
 				const FRelationKindDef* Def = XWNetwork::FindKind(Label);
 				if (Def && Def->Module == ERelationModule::Office) { return true; }
-				if (Label.ToString().StartsWith(TEXT("Office."))) { return true; }   // 圣职（`Office.*` 的模块是 Organization、组 Office；用户 11-18 第 121 问甲：有圣职的神官死后也留故人档案）
+				if (Label.ToString().StartsWith(TEXT("Office."))) { return true; }   // 圣职（`Office.*` 的模块是 Organization、组 Office）：有圣职的神官死后也留故人档案
 			}
 		}
 	}
@@ -202,7 +202,7 @@ void OnDying(FXWWorld& World, FPersonHandle Person, FName Cause)
 	if (!P || !IsNotable(World, Person)) { return; }
 	FDeceasedRecord& R = World.Deceased.FindOrAdd(Person);
 	R.Name = P->Name;
-	R.Rank = (uint8)P->Rank;
+	R.Rank = static_cast<uint8>(P->Rank);
 	R.Civ = P->Civilization;
 	R.BornTurn = World.GetCurrentTurn() - P->Age * FMath::Max(1, World.AgingParams.TurnsPerYear);
 	R.DiedTurn = World.GetCurrentTurn();

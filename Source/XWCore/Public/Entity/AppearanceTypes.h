@@ -4,27 +4,26 @@
 
 #include "CoreMinimal.h"
 #include "Core/XWArchive.h"
-#include "Entity/AttributeTypes.h"   // ⭐ EGender
+#include "Entity/AttributeTypes.h"   // EGender
 #include "Math/RandomStream.h"
 
 /**
  * ============================================================================
- * 外观（2026-09-19）
+ * 外观
  * ============================================================================
  *
- * 【⭐⭐ 为什么外观要在 `XWCore` 里有一份】
+ * 【为什么外观要在 `XWCore` 里有一份】
  *
- *   ⚠️ 部件资产（448 个 `PaperSprite`）在 `XW` 模块，依赖 Paper2D ——
- *      ⭐ 而 `XWCore` 不依赖 Engine，看不见它们。
+ *   部件资产（448 个 `PaperSprite`）在 `XW` 模块，依赖 Paper2D ——
+ *      而 `XWCore` 不依赖 Engine，看不见它们。
  *
- *   ⚠️⚠️ 于是有过一个很自然但**错的**想法：「外观归表现层，模拟层不管」。
- *      ⭐ 错在两处：
+ *   但外观不能只归表现层：
  *        1. **程序生成的 NPC 也得有脸** —— 而人是在 `XWCore` 里生的。
- *           外观若只在表现层滚，同一个人每次显示都可能换张脸，⚠️ 也进不了存档。
+ *           外观若只在表现层滚，同一个人每次显示都可能换张脸，也进不了存档。
  *        2. **作者预设角色要进游戏世界**（被 AI 文明用），
- *           ⭐ 那它必须是 `XWCore` 读得懂的数据。
+ *           那它必须是 `XWCore` 读得懂的数据。
  *
- *   ⭐⭐ 解法：**`XWCore` 存名字，`XW` 负责翻译。**
+ *   所以：**`XWCore` 存名字，`XW` 负责翻译。**
  *
  *   ```
  *   XWCore                              XW 模块
@@ -33,13 +32,13 @@
  *       Colors[4]  ← 染色
  *   ```
  *
- *   ⚠️ 代价是两边的名字表要**保持同步** —— ⭐ 所以 `XW` 侧有一条测试：
+ *   代价是两边的名字表要**保持同步** —— 所以 `XW` 侧有一条测试：
  *      `XWCore` 目录里每个名字都要能解析到资产，对不上当场红。
  *
  * 【⚠️ 槽位序号必须与 `EXWCM2DPartsType` 一致】
- *   ⭐ 那个枚举的序号是钉死在 Unity 原包上的（预设里存的是序号，没有名字）。
- *   ⚠️ 这里是**平行定义**的一份 —— `XW` 模块里有 `static_assert` 逐项比对，
- *      ⭐ 谁改了顺序**编译期就炸**，不会等到画面上穿错装备才发现。
+ *   那个枚举的序号是钉死在 Unity 原包上的（预设里存的是序号，没有名字）。
+ *   这里是**平行定义**的一份 —— `XW` 模块里有 `static_assert` 逐项比对，
+ *      谁改了顺序**编译期就炸**，不会等到画面上穿错装备才发现。
  * ============================================================================
  */
 
@@ -64,13 +63,11 @@ enum class EAppearanceSlot : uint8
 	Arrow,
 
 	/**
-	 * ⚠️⚠️ **这一槽永远留空** —— ⭐ 它是完全派生的：
-	 *   ⭐ 索引由头发决定，可见性由「有没有头发 × 有没有头盔」的三态联动决定。
+	 * ⚠️ **这一槽永远留空** —— 它是完全派生的：
+	 *   索引由头发决定，可见性由「有没有头发 × 有没有头盔」的三态联动决定。
+	 *   往里写值的话，**给头发染色会多出一层头发贴图**。
 	 *
-	 * ⚠️ 往里写值的后果已经踩过：**给头发染色会多出一层头发贴图**
-	 *    （`docs/踩坑日志.md` 2026-09-19）。
-	 *
-	 * ⏳ 枚举项保留是因为与 `EXWCM2DPartsType` 有逐项 `static_assert`，
+	 * 枚举项保留是因为与 `EXWCM2DPartsType` 有逐项 `static_assert`，
 	 *    删一项会让后面的整体错位。
 	 */
 	HelmetHair,
@@ -80,7 +77,7 @@ enum class EAppearanceSlot : uint8
 };
 
 XWCORE_API const TCHAR* GetAppearanceSlotName(EAppearanceSlot Slot);
-XWCORE_API const TCHAR* GetAppearanceSlotId(EAppearanceSlot Slot);   // 英文 Id（日志用，日语版 T-5d）
+XWCORE_API const TCHAR* GetAppearanceSlotId(EAppearanceSlot Slot);   // 英文 Id（日志用）
 
 
 /** 染色目标。⚠️ 序号与 `EXWCM2DColorTarget` 一致。 */
@@ -95,15 +92,15 @@ enum class EAppearanceColor : uint8
 };
 
 XWCORE_API const TCHAR* GetAppearanceColorName(EAppearanceColor Target);
-XWCORE_API const TCHAR* GetAppearanceColorId(EAppearanceColor Target);   // 英文 Id（日语版 T-1a）
+XWCORE_API const TCHAR* GetAppearanceColorId(EAppearanceColor Target);   // 英文 Id
 
 
 /**
- * ⭐ 界面分组 —— ⚠️⚠️ **它不只是界面的事，滚外观时也要靠它**。
+ * 界面分组 —— **它不只是界面的事，滚外观时也要靠它**。
  *
  *   原包里右手那一组（剑 / 斧 / 弓 / 杖 / 法杖 / 矛 / 钝器 / 弩）**共用一只手**，
- *   ⚠️ 逐槽独立滚的话会滚出一个同时握着剑、斧、弓和弩的人。
- *   ⭐ 所以 `HandRight` / `HandLeft` 两组**每组最多选一件**。
+ *   逐槽独立滚的话会滚出一个同时握着剑、斧、弓和弩的人。
+ *   所以 `HandRight` / `HandLeft` 两组**每组最多选一件**。
  */
 enum class EAppearanceGroup : uint8
 {
@@ -116,7 +113,7 @@ enum class EAppearanceGroup : uint8
 	HandRight,
 	HandLeft,
 
-	/** ⚠️ 不进界面、也不独立滚：箭跟着弓/弩，盔下发跟着头盔 */
+	/** 不进界面、也不独立滚：箭跟着弓/弩，盔下发跟着头盔 */
 	Follower,
 
 	Num
@@ -126,22 +123,22 @@ enum class EAppearanceGroup : uint8
 /**
  * 一个人的外观。
  *
- * ⚠️ 空的 `FName` = **这个槽什么都不戴**（合法状态：没戴头盔、没拿武器）。
+ * 空的 `FName` = **这个槽什么都不戴**（合法状态：没戴头盔、没拿武器）。
  */
 struct XWCORE_API FAppearance
 {
-	/** 每个槽戴什么。⚠️ `NAME_None` = 空着 */
-	FName Parts[(int32)EAppearanceSlot::Num];
+	/** 每个槽戴什么。`NAME_None` = 空着 */
+	FName Parts[static_cast<int32>(EAppearanceSlot::Num)];
 
 	/** 四个染色目标 */
-	FColor Colors[(int32)EAppearanceColor::Num] = {};
+	FColor Colors[static_cast<int32>(EAppearanceColor::Num)] = {};
 
-	FName Get(EAppearanceSlot Slot) const { return Parts[(int32)Slot]; }
-	void Set(EAppearanceSlot Slot, FName Part) { Parts[(int32)Slot] = Part; }
+	FName Get(EAppearanceSlot Slot) const { return Parts[static_cast<int32>(Slot)]; }
+	void Set(EAppearanceSlot Slot, FName Part) { Parts[static_cast<int32>(Slot)] = Part; }
 
-	FColor GetColor(EAppearanceColor Target) const { return Colors[(int32)Target]; }
+	FColor GetColor(EAppearanceColor Target) const { return Colors[static_cast<int32>(Target)]; }
 
-	/** ⭐ 一个槽都没填 = 还没滚过。⚠️ 与「全都空着」不是一回事，但实践中够用 */
+	/** 一个槽都没填 = 还没滚过。与「全都空着」不是一回事，但实践中够用 */
 	bool IsEmpty() const
 	{
 		for (const FName& Part : Parts)
@@ -167,11 +164,11 @@ struct XWCORE_API FAppearance
  * 部件目录
  * ============================================================================
  *
- * ⚠️⚠️ **`AppearanceContent.cpp` 是生成出来的，不要手改。**
- *    ⭐ 由 `Scripts/gen_appearance_catalogue.py` 从
+ * ⚠️ **`AppearanceContent.cpp` 是生成出来的，不要手改。**
+ *    由 `Scripts/gen_appearance_catalogue.py` 从
  *       `RawAssets/2DMinimal-CharacterMaker/_parsed/parts.json` 生成 ——
- *       ⭐⭐ 那份 JSON 同时也是 `XW` 侧资产的来源，**两边同源**。
- *    ⚠️ 手改的话两边会悄悄错开，而症状是"某个人穿了件不存在的衣服"。
+ *       那份 JSON 同时也是 `XW` 侧资产的来源，**两边同源**。
+ *    手改的话两边会悄悄错开，而症状是"某个人穿了件不存在的衣服"。
  * ============================================================================
  */
 /** 色板的一条（`Content/XW/Data/Palettes.csv`） */
@@ -187,14 +184,14 @@ struct FAppearancePaletteEntry
 /** 随机外观的概率 */
 struct FAppearanceParams
 {
-	// 数值全在 `Content/XW/Data/Params.csv` 的 Appearance 段（ER-6-10D D-7），这里只有字段与说明
+	// 数值全在 `Content/XW/Data/Params.csv` 的 Appearance 段，这里只有字段与说明
 
 	/** 头盔、胡须这类能空着的槽，有多大机会真的空着（占位） */
 	float EmptyChance;
 
 	/**
 	 * 左手（盾 / 副手物件）空着的概率。
-	 * ⚠️ 右手不走这个数 —— 用户 2026-09-19 定「右手必有」：空着两只手的人看着很怪。
+	 * 右手不走这个数 —— 右手必有：空着两只手的人看着很怪。
 	 */
 	float LeftHandEmptyChance;
 };
@@ -213,35 +210,35 @@ namespace XWAppearance
 	XWCORE_API int32 GetTotalPartCount();
 
 	/**
-	 * ⭐⭐ 滚一套外观。
+	 * 滚一套外观。
 	 *
-	 * ⚠️ 它做了一串逐槽独立滚**做不到**的事：
+	 * 它做了一串逐槽独立滚**做不到**的事：
 	 *   1. 右手 / 左手两组**每组最多一件** —— 否则会出现同时拿四种武器的人
-	 *   2. **箭跟着弓弩、盔下发跟着头盔** —— 没弓就不该背箭
+	 *   2. **箭跟着弓弩** —— 没弓就不该背箭；盔下发一律不滚（派生的，见 `HelmetHair`）
 	 *   3. **眼睛 / 头发 / 衣服 / 右手武器必填**，头盔与左手按概率空着
 	 *   4. **女性不滚胡子**
 	 *   5. **右手是弓或弩时左手强制空** —— 那是双手武器
 	 *
-	 * ⚠️⚠️ **性别是参数而不是事后擦除** —— ⭐ 事后把女性的胡子槽清掉的话，
-	 *    那一次 `RandRange` 已经把流推了一格，⭐⭐ **同一个种子对男女会长出
+	 * ⚠️ **性别是参数而不是事后擦除** —— 事后把女性的胡子槽清掉的话，
+	 *    那一次 `RandRange` 已经把流推了一格，**同一个种子对男女会长出
 	 *    完全不同的两张脸**，而那种不一致查起来像"随机数坏了"。
 	 *
-	 * ⚠️ 走传入的流 —— ⭐ 同种子 + 同性别必出同一张脸。
+	 * 走传入的流 —— 同种子 + 同性别必出同一张脸。
 	 */
 	XWCORE_API FAppearance Roll(FRandomStream& Stream, EGender Gender);
 
 	/**
-	 * ⭐⭐ 某个染色目标的色板。
+	 * 某个染色目标的色板。
 	 *
-	 * ⚠️⚠️ 界面**必须读这一份** —— ⭐ 自己再列一张的话就是两份数，
-	 *    ⚠️ 而两份色板对不上的表现是"随机生成的人和我手调的颜色不是一个色系"，
-	 *    ⭐⭐ 那种不一致没人会怀疑到代码里有两张表。
+	 * ⚠️ 界面**必须读这一份** —— 自己再列一张的话就是两份数，
+	 *    而两份色板对不上的表现是"随机生成的人和我手调的颜色不是一个色系"，
+	 *    那种不一致没人会怀疑到代码里有两张表。
 	 *
-	 * ⚠️ 须色没有自己的表 —— 它跟着发色走，所以这里返回发色那张。
+	 * 须色没有自己的表 —— 它跟着发色走，所以这里返回发色那张。
 	 */
 	XWCORE_API TArrayView<const FColor> GetColorPalette(EAppearanceColor Target);
 
 
-	/** ⭐ 目录是空的吗 —— ⚠️ 生成脚本没跑过时会是空的，要看得出来 */
+	/** 目录是空的吗 —— 生成脚本没跑过时会是空的，要看得出来 */
 	XWCORE_API bool IsCatalogueLoaded();
 }

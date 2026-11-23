@@ -11,10 +11,10 @@
 class FXWWorld;
 
 /**
- * 爱好与需求（补完 C3a，2026-10-23 用户定）。
+ * 爱好与需求。
  *
  * 好恶存在关系网络里（`XWInterests::GetTaste` / `AddTaste`，人 → 兴趣的喜爱与嫌恶）；这里定出生时的初值、现算需求。
- * 初值（2.0 落地 B3-8 起好恶只留奇珍，世界构造第七节「想要」）：父母奇珍好恶的平均 × ParentShare + 随机几种奇珍喜爱 / 嫌恶。随机按世界种子与人现算，不占随机流。
+ * 初值（好恶只留奇珍，世界构造第七节「想要」）：父母奇珍好恶的平均 × ParentShare + 随机几种奇珍喜爱 / 嫌恶。随机按世界种子与人现算，不占随机流。
  * 需求不存、现算：喜爱的奇珍本国没有的、晋升缺的安抚物、做装备缺的安抚物、想被主信的神注视。安抚物只分品级与属性，不进好恶。
  */
 
@@ -42,7 +42,7 @@ struct FPersonNeeds
 	bool bWantsGaze = false;
 };
 
-/** 赠礼的检查结果（补完 C3b-1） */
+/** 赠礼的检查结果 */
 enum class EGiftResult : uint8
 {
 	Ok = 0,
@@ -83,7 +83,7 @@ namespace XWTastes
 	/** 这个人现在缺什么 */
 	XWCORE_API void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out);
 
-	// ---- 赠礼（补完 C3b-1，2026-10-23 用户定）----
+	// ---- 赠礼 ----
 
 	/** 能不能送：Luxury（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王），二选一 */
 	XWCORE_API EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
@@ -97,10 +97,10 @@ namespace XWTastes
 	/** 这件安抚物、装备能不能补上这个人现在的需求（晋升、装备；装备看他那一格是不是比它差） */
 	XWCORE_API bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
 
-	/** 这个文明里有没有人用得上它（有一个人 `FillsNeed` 就算；交易估价用，补完 C3e） */
+	/** 这个文明里有没有人用得上它（有一个人 `FillsNeed` 就算；交易估价用） */
 	XWCORE_API bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
 	/**
-	 * 在这个作用域里 IsNeededInCiv 每（国, 件）只算一次（性能，L9c 货物流通收拢：集市估价每次都要扫全世界的人查需求，交易、装备、打造每回合估价几千次）。
+	 * 在这个作用域里 IsNeededInCiv 每（国, 件）只算一次（性能：集市估价每次都要扫全世界的人查需求，交易、装备、打造每回合估价几千次）。
 	 * 任何一条令执行完（XWCommand::Issue）就作废，所以结果和不缓存一样；只在只靠下令改世界的地方开
 	 */
 	struct XWCORE_API FNeedCacheScope

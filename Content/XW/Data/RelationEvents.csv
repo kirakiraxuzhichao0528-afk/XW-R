@@ -180,6 +180,10 @@ ExpDemoted,EdictDone.Demote,Subject,CivKing,Experience.Demoted,1,,0
 ExpDemotedEval,EdictDone.Evaluate,Subject,CivKing,Experience.Demoted,1,CountIs2,0
 ExpDocked,EdictDone.DockPay,Subject,CivKing,Experience.Docked,1,,0
 ExpGraftExposed,InspectFound,Subject,Other,Experience.GraftExposed,1,AmountAtLeast1,0
+ExpHadChild,Signal.Born,Parents,Subject,Experience.HadChild,1,,0
+ExpCrowned,Chronicle.KingChanged,Subject,Other,Experience.Crowned,1,,0
+ExpInheritedFief,EdictDone.ConfirmFiefHeir,Subject,CivKing,Experience.InheritedFief,1,,0
+ExpInheritedFiefReassigned,EdictDone.ReassignFief,Subject,CivKing,Experience.InheritedFief,1,,0
 ExpDefied,Defied,Subject,Other,Experience.Defied,1,,0
 ExpErrandPerfect,ErrandEnded,Subject,Other,Experience.ErrandPerfect,1,AmountIs3,0
 ExpErrandFailed,ErrandEnded,Subject,Other,Experience.ErrandFailed,1,AmountBelow0,0

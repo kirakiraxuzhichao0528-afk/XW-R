@@ -32,8 +32,8 @@ void FProgressTreeSet::RebuildIndex()
 
 		for (const FProgressUnlock& Unlock : Nodes[Index].Unlocks)
 		{
-			// ⚠️ 一样东西**只能被一个节点解锁**。
-			//    两个节点都声称解锁学院的话，"学院解锁了吗"就有两个答案，
+			// ⚠️ 一样东西只能被一个节点解锁。
+			//    两个节点都声称解锁同一样东西的话，「解锁了吗」就有两个答案，
 			//    而先遇到哪个取决于表的顺序 —— 那是最难查的一类不确定性。
 			//    Validate() 会把这种情况报出来。
 			UnlockToNode.Add(Unlock, Nodes[Index].Id);
@@ -67,27 +67,29 @@ FName FProgressTreeSet::FindUnlockingNode(EUnlockType Type, FName Id) const
 	return Found ? *Found : NAME_None;
 }
 
-bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
+namespace
 {
-	OutErrors.Reset();
-
-	// --- 前置必须存在 ---
-	for (const FProgressNode& Node : Nodes)
+	/** 前置必须存在：每颗星的前置都要在节点表里 */
+	void ValidatePrerequisitesExist(const TArray<FProgressNode>& Nodes, const TMap<FName, int32>& IdToIndex, TArray<FString>& OutErrors)
 	{
-		for (FName Prereq : Node.Prerequisites)
+		for (const FProgressNode& Node : Nodes)
 		{
-			if (!IdToIndex.Contains(Prereq))
+			for (FName Prereq : Node.Prerequisites)
 			{
-				OutErrors.Add(FString::Printf(
-					TEXT("node \"%s\" prerequisite \"%s\" does not exist"),
-					*Node.Id.ToString(), *Prereq.ToString()));
+				if (!IdToIndex.Contains(Prereq))
+				{
+					OutErrors.Add(FString::Printf(
+						TEXT("node \"%s\" prerequisite \"%s\" does not exist"),
+						*Node.Id.ToString(), *Prereq.ToString()));
+				}
 			}
-		}
 
-		// ⭐ 2026-09-26：星位图**允许串树**（用户定），原来「前置必须在同一棵树」的检查删除。
+			// 星位图允许串树：前置可以在别的树上
+		}
 	}
 
-	// --- ⭐ 一样东西只能被一个节点解锁 ---
+	/** 一样东西只能被一个节点解锁 */
+	void ValidateUniqueUnlocks(const TArray<FProgressNode>& Nodes, TArray<FString>& OutErrors)
 	{
 		TMap<FProgressUnlock, FName> Seen;
 		for (const FProgressNode& Node : Nodes)
@@ -109,10 +111,12 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 		}
 	}
 
-	// --- ⭐ 有没有环 ---
-	//
-	// ⚠️ 环不会崩溃，只会让那几个节点**永远研不了** ——
-	//    症状是"这个科技点不动"，而且只在特定的树配置下出现。
+	/**
+	 * 前置有没有环（报第一条就停）。
+	 *
+	 * 环不会崩溃，只会让那几个节点永远研不了 —— 症状是「这个科技点不动」，而且只在特定的树配置下出现。
+	 */
+	void ValidateNoPrerequisiteCycle(const FProgressTreeSet& Set, const TArray<FProgressNode>& Nodes, TArray<FString>& OutErrors)
 	{
 		enum class EMark : uint8 { White, Grey, Black };
 		TMap<FName, EMark> Marks;
@@ -137,7 +141,7 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 			*Mark = EMark::Grey;
 			Path.Add(Id);
 
-			if (const FProgressNode* Node = FindNode(Id))
+			if (const FProgressNode* Node = Set.FindNode(Id))
 			{
 				for (FName Prereq : Node->Prerequisites)
 				{
@@ -168,6 +172,15 @@ bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
 			}
 		}
 	}
+}
+
+bool FProgressTreeSet::Validate(TArray<FString>& OutErrors) const
+{
+	OutErrors.Reset();
+
+	ValidatePrerequisitesExist(Nodes, IdToIndex, OutErrors);
+	ValidateUniqueUnlocks(Nodes, OutErrors);
+	ValidateNoPrerequisiteCycle(*this, Nodes, OutErrors);
 
 	return OutErrors.Num() == 0;
 }

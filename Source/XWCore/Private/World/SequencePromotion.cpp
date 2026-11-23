@@ -30,7 +30,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankId, D.From, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Tier"), &GetAppeasementTierId, D.Tier, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
-			const int32 AnyCol = T.FindColumn(TEXT("AnyAttribute"));   // 可选列（L9c-1d）
+			const int32 AnyCol = T.FindColumn(TEXT("AnyAttribute"));   // 可选列
 			if (AnyCol != INDEX_NONE) { D.bAnyAttribute = T.Get(Row, AnyCol).TrimStartAndEnd() == TEXT("Yes"); }
 			if (OutErrors.Num() != Before) { continue; }
 
@@ -42,11 +42,11 @@ namespace
 		}
 
 		// 凡人到天使每一阶都要有一行
-		for (int32 R = (int32)ESequenceRank::Mortal; R < (int32)ESequenceRank::QuasiGod; ++R)
+		for (int32 R = static_cast<int32>(ESequenceRank::Mortal); R < static_cast<int32>(ESequenceRank::QuasiGod); ++R)
 		{
-			if (!Seen.Contains((ESequenceRank)R))
+			if (!Seen.Contains(static_cast<ESequenceRank>(R)))
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s missing rank %s"), File, GetSequenceRankName((ESequenceRank)R)));
+				OutErrors.Add(FString::Printf(TEXT("%s missing rank %s"), File, GetSequenceRankName(static_cast<ESequenceRank>(R))));
 			}
 		}
 

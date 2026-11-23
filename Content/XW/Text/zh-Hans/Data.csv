@@ -1240,6 +1240,9 @@ Experiences.Ennobled.Name,受过封
 Experiences.Demoted.Name,被降过职
 Experiences.Docked.Name,被罚过俸
 Experiences.GraftExposed.Name,瞒报被查出过
+Experiences.HadChild.Name,生过孩子
+Experiences.Crowned.Name,继过位
+Experiences.InheritedFief.Name,袭过爵
 Experiences.Defied.Name,抗过旨
 Experiences.ErrandPerfect.Name,差事办得完美
 Experiences.ErrandFailed.Name,差事办砸过

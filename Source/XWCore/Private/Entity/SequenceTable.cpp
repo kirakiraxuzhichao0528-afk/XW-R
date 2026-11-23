@@ -6,11 +6,11 @@
 
 namespace
 {
-	/** 序列表的一行（`Sequences.csv`，重做落地 3b） */
+	/** 序列表的一行（`Sequences.csv`） */
 	struct FSeqRow
 	{
 		float DivinityThreshold = 0.0f;
-		float CondenseCeiling = 0.0f;   // 凝聚的天花板（第一版落地 L5a-3）
+		float CondenseCeiling = 0.0f;   // 凝聚的天花板
 		float Upkeep = 0.0f;
 		float GarrisonWeight = 1.0f;
 		float Lifespan = -1.0f;
@@ -33,9 +33,9 @@ namespace
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
 		TArray<FSeqRow> Out;
-		Out.SetNum((int32)ESequenceRank::Num);
+		Out.SetNum(static_cast<int32>(ESequenceRank::Num));
 		TArray<bool> Seen;
-		Seen.Init(false, (int32)ESequenceRank::Num);
+		Seen.Init(false, static_cast<int32>(ESequenceRank::Num));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const int32 Before = OutErrors.Num();
@@ -51,7 +51,7 @@ namespace
 			else { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Lifespan")), R.Lifespan, OutErrors); }
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Quota")), R.Quota, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Flying")), R.bFlying, OutErrors);
-			// 晋升到这一阶考什么（重做落地 3c-2c）：Faith 有信仰 · Serve:N 在圣地当专家累计 N 回合 · Gazed 被主信的神注视过 · 空 = 不另考
+			// 晋升到这一阶考什么：Faith 有主信的神 · Serve:N 在带「侍奉」标签的楼里工作累计 N 回合 · Gazed 被主信的神注视过 · Wonder 本国有本途径、没人绑的构筑神迹 · 空 = 不另考
 			const FString Need = T.Get(Row, T.FindColumn(TEXT("PromoteNeed"))).TrimStartAndEnd();
 			FString NeedKind = Need, NeedArg;
 			Need.Split(TEXT(":"), &NeedKind, &NeedArg);
@@ -64,13 +64,13 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("ConstructSlots")), R.ConstructSlots, OutErrors);
 			R.OpensEra = XWData::ParseIdCell(T, Row, TEXT("OpensEra"));   // 时代 Id 的校验在时代那边（Era.cpp，序列表不回头调时代）
 			if (OutErrors.Num() != Before) { continue; }
-			if (Seen[(int32)Rank]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }
-			Seen[(int32)Rank] = true;
-			Out[(int32)Rank] = R;
+			if (Seen[static_cast<int32>(Rank)]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }
+			Seen[static_cast<int32>(Rank)] = true;
+			Out[static_cast<int32>(Rank)] = R;
 		}
-		for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R)
+		for (int32 R = 0; R < static_cast<int32>(ESequenceRank::Num); ++R)
 		{
-			if (!Seen[R]) { OutErrors.Add(FString(SeqFile) + TEXT(": missing rank ") + GetSequenceRankId((ESequenceRank)R)); }
+			if (!Seen[R]) { OutErrors.Add(FString(SeqFile) + TEXT(": missing rank ") + GetSequenceRankId(static_cast<ESequenceRank>(R))); }
 		}
 		SeqRows() = MoveTemp(Out);
 		SeqLoaded() = true;
@@ -87,7 +87,7 @@ namespace
 			SeqLoad(Errors);
 			XWData::LogErrors(TEXT("Sequences"), Errors);
 		}
-		return SeqRows().IsValidIndex((int32)Rank) ? SeqRows()[(int32)Rank] : Fallback;
+		return SeqRows().IsValidIndex(static_cast<int32>(Rank)) ? SeqRows()[static_cast<int32>(Rank)] : Fallback;
 	}
 }
 

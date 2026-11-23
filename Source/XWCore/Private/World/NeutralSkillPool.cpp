@@ -31,7 +31,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Range"), TEXT("School"), TEXT("Link"), TEXT("Notes") };   // 率土原名 SourceName 2.0 落地 B6-18 删（用户定不留）；Origin 只是来历，不读   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
+			TEXT("Kind"), TEXT("Range"), TEXT("School"), TEXT("Link"), TEXT("Notes") };   // Origin 只是来历，不读；名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*
 
 		TArray<FNeutralSkillDef> Out;
 		FXWCsvTable Table;
@@ -79,10 +79,10 @@ namespace
 			Def.Effect = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Effect"));
 			Def.Scaling = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Scaling"));
 
-			// 已换算（Kind 填了）就要填满；构筑领域只收 B 级以上、要写距离（第 4 步 4f-3）
+			// 已换算（Kind 填了）就要填满；构筑领域只收 B 级以上、要写距离
 			if (Def.IsConverted())
 			{
-				if (Def.Kind == ESkillKind::Domain && ((int32)Def.Grade < (int32)ESkillGrade::B || Def.Range == INDEX_NONE))
+				if (Def.Kind == ESkillKind::Domain && (static_cast<int32>(Def.Grade) < static_cast<int32>(ESkillGrade::B) || Def.Range == INDEX_NONE))
 				{
 					OutErrors.Add(FString::Printf(TEXT("%s construct domains must be grade B or above and have a Range"), *Table.Where(Row, TEXT("Kind"))));
 				}
@@ -103,7 +103,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GRegistrar(TEXT("NeutralSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
-	FXWTextRefreshRegistrar GText([]() { for (FNeutralSkillDef& D : Storage()) { D.Name = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Name")); D.Target = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Target")); D.Chance = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Chance")); D.Effect = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Effect")); D.Scaling = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Scaling")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GText([]() { for (FNeutralSkillDef& D : Storage()) { D.Name = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Name")); D.Target = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Target")); D.Chance = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Chance")); D.Effect = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Effect")); D.Scaling = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Scaling")); } });   // 切语言时重填显示文字
 }
 
 bool IsSchoolId(FName School)
@@ -157,7 +157,7 @@ void GetConverted(ESkillGrade Grade, TArray<const FNeutralSkillDef*>& Out)
 
 } // namespace XWNeutralSkills
 
-// 登记给效果（解耦 J7）：效果查术式的类型、名字，不回头调术式
+// 登记给效果：效果查术式的类型、名字，不回头调术式
 namespace
 {
 	FXWEffectSkillLookupRegistrar GEffectSkillLookup(&XWNeutralSkills::FindAny);

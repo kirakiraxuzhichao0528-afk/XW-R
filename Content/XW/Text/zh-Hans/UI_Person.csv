@@ -201,10 +201,12 @@ UI.Person.Secret.Grudge,仇怨
 UI.Person.Secret.Love,爱慕
 UI.Person.Secret.Envy,竞争
 UI.Person.Secret.Fear,惧怕
+UI.Person.Secret.Lust,欲望
 UI.Person.SecretSkim,截留{City}的钱 {N} 金币，未被查出
 UI.Person.SecretLine.Grudge,恨意很深，迟早要还
 UI.Person.SecretLine.Love,藏在心里，没说出口
 UI.Person.SecretLine.Envy,暗中较劲
+UI.Person.SecretLine.Lust,起了念头，没让人知道
 UI.Person.SecretLine.Fear,怕得厉害
 UI.Person.Regard,对吾神与本国
 UI.Person.Respect,尊敬

@@ -13,7 +13,7 @@ const TCHAR* GetProgressTreeName(EProgressTree Tree)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetProgressTreeName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetProgressTreeName */
 const TCHAR* GetProgressTreeId(EProgressTree Value)
 {
 	switch (Value)
@@ -56,7 +56,7 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetUnlockTypeName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetUnlockTypeName */
 const TCHAR* GetUnlockTypeId(EUnlockType Value)
 {
 	switch (Value)
@@ -79,7 +79,7 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 	}
 }
 
-/** 星的种类的英文 Id（星表 kind 列认这个，2.0 落地 B6-15） */
+/** 星的种类的英文 Id（星表 kind 列认这个） */
 const TCHAR* GetProgressNodeKindId(EProgressNodeKind Kind)
 {
 	switch (Kind)

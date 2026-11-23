@@ -395,6 +395,7 @@ UI.Talk.Intent.Promise,約束
 UI.Talk.Intent.Threaten,脅迫
 UI.Talk.Intent.Probe,探り
 UI.Talk.Intent.Soothe,なだめる
+UI.Talk.Intent.ExploitCrush,恋心につけこむ
 UI.Talk.Face.Praise,称賛
 UI.Talk.Face.Nod,うなずく
 UI.Talk.Face.Frown,眉をひそめる

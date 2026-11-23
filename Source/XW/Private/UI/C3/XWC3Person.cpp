@@ -838,20 +838,51 @@ namespace XWC3PersonImpl
 
 	// ------------------------------------------------------------------ 人心页
 
-	/** 心声一句（照地图心声气泡的挑法：按最强一项挑 Voice.* 键） */
-	FText VoiceLine(const FXWWorld& Wd, const FInnerView& V)
+	/** 心声里会说出来的显眼经历（`Voice.Exp.<经历 Id>`），同样近的取靠前的 */
+	const TCHAR* const VoiceExperiences[] = { TEXT("LostSoulmate"), TEXT("LostHome"), TEXT("Jailed"), TEXT("Stripped"), TEXT("Rescued"), TEXT("Rescuer"),
+		TEXT("SlewMonster"), TEXT("Crowned"), TEXT("InheritedFief"), TEXT("HadChild") };
+
+	/** 近 `InnerVoiceExpYears` 年里最近的一段显眼经历那一句；没有就空 */
+	FText ExperienceVoice(const FXWWorld& Wd, const FPerson& P)
 	{
+		const int32 Now = Wd.GetCurrentTurn();
+		const int32 Years = XWParams::Get<FYogAbilityParams>().InnerVoiceExpYears;
+		const FExperienceSegment* Best = nullptr;
+		const TCHAR* BestId = nullptr;
+		for (const TCHAR* Id : VoiceExperiences)
+		{
+			const FExperienceSegment* S = P.Experiences.FindLast(FName(Id));
+			if (S && Now - S->LastTurn <= Years && (!Best || S->LastTurn > Best->LastTurn)) { Best = S; BestId = Id; }
+		}
+		if (!Best) { return FText::GetEmpty(); }
+		const FString Key = FString(TEXT("Voice.Exp.")) + BestId;
+		if (!XWText::Has(*Key)) { return FText::GetEmpty(); }
+		return Best->Other.IsSet() ? Fmt(*Key, TEXT("Name"), DisplayName(Wd, Best->Other)) : T(*Key);
+	}
+
+	/** 心声一句：恩怨、爱慕、较劲、欲望里到线的最强一项；都没有就说近几年的显眼经历；再没有就照他的十六型吐槽一句（两句按年轮换） */
+	FText VoiceLine(const FXWWorld& Wd, FPersonHandle H, const FInnerView& V)
+	{
+		const float Threshold = XWParams::Get<FYogAbilityParams>().InnerVoiceLine;
 		float Best = 0.f;
 		FText Ln;
 		auto Try = [&](float X, const TCHAR* Key, FPersonHandle Who)
 		{
-			if (X > Best && Who.IsSet() && XWText::Has(Key)) { Best = X; Ln = Fmt(Key, TEXT("Name"), DisplayName(Wd, Who)); }
+			if (X >= Threshold && X > Best && Who.IsSet() && XWText::Has(Key)) { Best = X; Ln = Fmt(Key, TEXT("Name"), DisplayName(Wd, Who)); }
 		};
 		Try(V.GrudgeValue, TEXT("Voice.Grudge"), V.Grudge);
 		Try(V.LoveValue, TEXT("Voice.Love"), V.Love);
 		Try(V.EnvyValue, TEXT("Voice.Envy"), V.Envy);
-		if (Ln.IsEmpty()) { Ln = T(V.KingAffection >= 0.f ? TEXT("UI.Person.VoiceCalm") : TEXT("UI.Person.VoiceSour")); }
-		return Ln;
+		Try(V.LustValue, TEXT("Voice.Lust"), V.Lust);
+		if (!Ln.IsEmpty()) { return Ln; }
+		if (const FPerson* P = Wd.GetEntities().FindPerson(H))
+		{
+			Ln = ExperienceVoice(Wd, *P);
+			if (!Ln.IsEmpty()) { return Ln; }
+			const FString Key = FString::Printf(TEXT("Voice.Type.%s.%d"), *P->Personality.Type.ToString(), Wd.GetCurrentTurn() % 2 + 1);
+			if (!P->Personality.Type.IsNone() && XWText::Has(*Key)) { return T(*Key); }
+		}
+		return T(V.KingAffection >= 0.f ? TEXT("UI.Person.VoiceCalm") : TEXT("UI.Person.VoiceSour"));
 	}
 
 	TSharedRef<SWidget> VoiceBlock(const FXWWorld& Wd, const FWho& Who, FPanelState& St)
@@ -885,7 +916,7 @@ namespace XWC3PersonImpl
 		XWYogAbilities::GetSecrets(Wd, Who.H, Secrets);
 		const int32 Year = XWCourtDay::GetCalendarOfTurn(Wd, Wd.GetCurrentTurn()).Year;
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()[Quote(VoiceLine(Wd, View), true, 820.f)]
+			+ SVerticalBox::Slot().AutoHeight()[Quote(VoiceLine(Wd, Who.H, View), true, 820.f)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 8.f)[Txt(Fmt(TEXT("UI.Person.VoiceTrue"), TEXT("N"), XWText::Int(Year)), ESize::S, Dim)];
 		FText Concl = T(TEXT("UI.Person.VoiceNothing"));
 		bool bDanger = false;

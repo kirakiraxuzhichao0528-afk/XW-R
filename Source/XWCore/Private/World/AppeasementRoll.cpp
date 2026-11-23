@@ -23,7 +23,7 @@ const TCHAR* GetAppeasementTierName(EAppeasementTier Tier)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAppeasementTierName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetAppeasementTierName */
 const TCHAR* GetAppeasementTierId(EAppeasementTier Value)
 {
 	switch (Value)
@@ -40,7 +40,7 @@ const TCHAR* GetAppeasementTierId(EAppeasementTier Value)
 
 namespace
 {
-	/** 掷品级的权重（`AppeasementTiers.csv` 一行一级难度；第一版落地 L5d 起取代时代表的 AppeasementTierWeights） */
+	/** 掷品级的权重（`AppeasementTiers.csv` 一行一级难度） */
 	TArray<TArray<float>>& TierRows() { static TArray<TArray<float>> T; return T; }
 	bool& TierRowsLoaded() { static bool b = false; return b; }
 
@@ -57,7 +57,7 @@ namespace
 			TArray<FString> Items;
 			XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Weights"))), Items);
 			if (Difficulty != Row + 1) { OutErrors.Add(T.Where(Row, TEXT("Difficulty")) + TEXT(" must be 1, 2, 3 ... in order")); continue; }
-			if (Items.Num() != (int32)EAppeasementTier::Num) { OutErrors.Add(T.Where(Row, TEXT("Weights")) + TEXT(" needs one weight per tier (Common | Fine | Flawless | Perfect | Legendary | Mythic)")); continue; }
+			if (Items.Num() != static_cast<int32>(EAppeasementTier::Num)) { OutErrors.Add(T.Where(Row, TEXT("Weights")) + TEXT(" needs one weight per tier (Common | Fine | Flawless | Perfect | Legendary | Mythic)")); continue; }
 			TArray<float>& W = Out.AddDefaulted_GetRef();
 			for (const FString& I : Items) { W.Add(FMath::Max(0.0f, FCString::Atof(*I))); }
 		}
@@ -79,7 +79,7 @@ namespace
 namespace XWAppeasement
 {
 
-/** 某一档的权重（富矿倍率 2026-11-08 删，冗余审计 S3-26 连参数一起删） */
+/** 某一档的权重；表里缺这一档算 0 */
 static float WeightOf(const TArray<float>& Weights, int32 TierIndex)
 {
 	return Weights.IsValidIndex(TierIndex) ? FMath::Max(0.0f, Weights[TierIndex]) : 0.0f;
@@ -87,9 +87,9 @@ static float WeightOf(const TArray<float>& Weights, int32 TierIndex)
 
 EAppeasementTier PickTier(int32 Row, float Fraction)
 {
-	const TArray<float>& Params = WeightsOf(Row);   // 按难度那一行（第一版落地 L5d；原按当前时代）
+	const TArray<float>& Params = WeightsOf(Row);   // 按难度那一行
 	float Total = 0.0f;
-	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAppeasementTier::Num); ++Index)
 	{
 		Total += WeightOf(Params, Index);
 	}
@@ -101,18 +101,18 @@ EAppeasementTier PickTier(int32 Row, float Fraction)
 
 	// ⚠️ 从低到高累加取样 —— 顺序固定，于是同一个数必得同结果
 	float Roll = FMath::Clamp(Fraction, 0.0f, 1.0f) * Total;
-	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAppeasementTier::Num); ++Index)
 	{
 		const float W = WeightOf(Params, Index);
 		Roll -= W;
 		if (Roll <= 0.0f && W > 0.0f)
 		{
-			return (EAppeasementTier)Index;
+			return static_cast<EAppeasementTier>(Index);
 		}
 	}
 
 	// 浮点误差兜底：最高的一档有权重的
-	for (int32 Index = (int32)EAppeasementTier::Num - 1; Index > 0; --Index) { if (WeightOf(Params, Index) > 0.0f) { return (EAppeasementTier)Index; } }
+	for (int32 Index = static_cast<int32>(EAppeasementTier::Num) - 1; Index > 0; --Index) { if (WeightOf(Params, Index) > 0.0f) { return static_cast<EAppeasementTier>(Index); } }
 	return EAppeasementTier::Common;
 }
 
@@ -125,39 +125,12 @@ FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier)
 {
 	FItemInstance Item;
 	Item.DefId = SourceId;
-	Item.Tier = (uint8)Tier;
+	Item.Tier = static_cast<uint8>(Tier);
 
-	// ⭐⭐ **品级 → 凝固的理性**，查表（2026-09-22 用户定）。
-	//
-	//   ⚠️⚠️ 这张表就是「一件安抚物能把人抬多高」—— ⭐ 吃掉时**全额转移**
-	//      到 `ReasonCapacity`，⭐⭐ 而晋升门槛查的正是这个数
-	//      （`Sequence.cpp` 里那道「终身判决」）。
-	//
-	//   ⭐ 对着门槛（初阶 100 / 中阶 300 / 高阶 600 / 圣徒 1000 /
-	//      天使 1500 / 准神 2100）与天赋分布（300~2800、中位 450）标的：
-	//
-	//   ```
-	//   资质 350（差） → 高阶 600      差 250   7 件完美 / 3 件传说
-	//   中位 450       → 圣徒 1000     差 550   ⚠️ 3.4 件神话 → 基本不可能
-	//   好资质 1800    → 准神 2100     差 300   2 件神话 / 4 件传说
-	//   ```
-	//
-	//   ⭐⭐ **天赋仍然占主导** —— ⚠️ 安抚物只在边缘处帮忙，
-	//      ⭐ 而门槛间距越往上越大（100→200→…→600），
-	//      ⭐⭐ 于是同样几件东西在低阶抬得多、高阶抬得少，**递减是自然的**。
-	//
-	//   ⚠️ 神话档**唯一**（一位死去的外神对应一件），所以它不能被量产 ——
-	//      ⭐ 它真正的分量在那两条独有层词条上，不在这个数上。
-	// 各品级凝固的理性在 Params.csv 的 Promotion.TierStoredReason（L9c-E1 从这里挪走；6 档按 EAppeasementTier 的顺序）
-	Item.StoredReason = XWParams::Get<FPromotionParams>().TierStoredReason[FMath::Clamp((int32)Tier, 0, 5)];
-
-	// ⚠️⚠️ 2026-09-22：**整个词条掷点删除**（用户定）。
-	//
-	//   ⭐ 原先掷 `EAppeasementAffix`（容纳 / 厚重）并填进 `Item.Affixes` ——
-	//      ⚠️ 「容纳」改的那项效果随道具效果一起没了，⭐ 「厚重」用户定删掉，
-	//      ⭐⭐ 剩下的掷点只会白烧随机数。
-	//   ⏳ `FItemInstance::Affixes` **字段保留** —— 新品级体系的词条
-	//      （基础层 / 第二层 / 独有层）要用它。
+	// 品级 → 凝固的理性，查 Params.csv 的 Promotion.TierStoredReason（6 档按 EAppeasementTier 的顺序）。
+	// 吃掉时全额转进理性容量（`Sequence.cpp`），晋升门槛查的正是理性容量，所以这张表就是「一件安抚物能把人抬多高」。
+	// 安抚物不掷词条。
+	Item.StoredReason = XWParams::Get<FPromotionParams>().TierStoredReason[FMath::Clamp(static_cast<int32>(Tier), 0, 5)];
 
 	return Item;
 }

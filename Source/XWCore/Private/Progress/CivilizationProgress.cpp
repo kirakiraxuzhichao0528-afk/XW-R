@@ -38,10 +38,7 @@ EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 		return EResearchResult::AlreadyResearched;
 	}
 
-	// ⚠️ 2026-09-26：旧神学树「要先研出神秘主义才开放」的锁删除——
-	//    非凡树从根节点「原始崇拜」起就开放。
-
-	// ⚠️ 前置是 **AND** —— 全部研完才行
+	// 前置是 AND：全部研完才行
 	for (FName Prereq : Node->Prerequisites)
 	{
 		if (!Progress.HasResearched(Prereq))
@@ -63,10 +60,10 @@ EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 	}
 
 	const FProgressNode* Node = Trees.FindNode(NodeId);
-	Progress.CurrentResearch[(int32)Node->Tree] = NodeId;
+	Progress.CurrentResearch[static_cast<int32>(Node->Tree)] = NodeId;
 
-	// ⚠️ 不清空已投入的燃料 —— 文明6 里换研究方向不会丢进度，
-	//    换回来时接着算。这让"临时插一个急需的科技"成为可行的操作。
+	// 不清空已投入的燃料：照文明6，换研究方向不丢进度，换回来接着算，
+	// 于是「临时插一个急需的科技」是可行的操作。
 	return EResearchResult::Ok;
 }
 
@@ -80,7 +77,7 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 		return 0.0f;
 	}
 
-	const FName NodeId = Progress.CurrentResearch[(int32)Tree];
+	const FName NodeId = Progress.CurrentResearch[static_cast<int32>(Tree)];
 	const FProgressNode* Node = Trees.FindNode(NodeId);
 	if (!Node)
 	{
@@ -89,7 +86,7 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 
 	if (Progress.HasResearched(NodeId))
 	{
-		Progress.CurrentResearch[(int32)Tree] = NAME_None;
+		Progress.CurrentResearch[static_cast<int32>(Tree)] = NAME_None;
 		return 0.0f;
 	}
 
@@ -102,29 +99,27 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 	if (Invested + KINDA_SMALL_NUMBER >= Cost)
 	{
 		Progress.Researched.Add(NodeId);
-		Progress.CurrentResearch[(int32)Tree] = NAME_None;
+		Progress.CurrentResearch[static_cast<int32>(Tree)] = NAME_None;
 		OutCompleted = NodeId;
 
-		// ⚠️ 研完之后把投入记录清掉 —— 留着只会让存档越来越大，
-		//    而"研完了"这件事已经在 Researched 里了。
+		// 研完之后把投入记录清掉：留着只会让存档越来越大，「研完了」已经记在 Researched 里。
 		Progress.Invested.Remove(NodeId);
 	}
 
-	// ⚠️ 只消耗真正投进去的那部分。溢出的燃料由调用方决定怎么办
-	//    （文明6 里科技的溢出会滚到下一项）。
+	// 只消耗真正投进去的那部分；溢出的燃料由调用方决定怎么办。
 	return Spent;
 }
 
 bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
-	// 神的特色（3d-7）：跟着被替换的那种一起解锁
+	// 神的特色：跟着被替换的那种一起解锁
 	if (const FName Replaced = GetReplaced(Type, Id); !Replaced.IsNone() && Replaced != Id)
 	{
 		return IsUnlocked(Type, Replaced, Progress, Trees);
 	}
 
-	// 区域、建筑、改良：看带的解锁标签（L2a，`C0-12`）
+	// 按标签解锁的内容（建筑、改良等）：看带的解锁标签（`C0-12`）
 	if (UsesUnlockTags(Type))
 	{
 		const TArray<FName>* Tags = GetContentTags(Type, Id);
@@ -138,13 +133,13 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 		return false;
 	}
 
-	// 序列：看这一阶的果实结了没有（2.0 落地 B6-15，原来挂在星上）
+	// 序列：看这一阶的果实结了没有
 	if (Type == EUnlockType::SequenceRank)
 	{
 		return IsFruitRipe(Id, Progress, Trees);
 	}
 
-	// ⚠️ 没有任何星提到它 = **锁着**（2026-09-26 反转，L2a 起开局清单也挂到第一颗星上）
+	// ⚠️ 没有任何星提到它 = 锁着（开局能用的挂在开局点亮的那颗星上）
 	const FName Node = Trees.FindUnlockingNode(Type, Id);
 	return !Node.IsNone() && Progress.HasResearched(Node);
 }
@@ -152,7 +147,7 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
-	// 星表的顺序取第一个能研的 —— 确定性（2.0 落地 B6-14：抽牌删了）
+	// 星表的顺序取第一个能研的：保证确定
 	TArray<FName> Ids;
 	Trees.GetNodesOf(Tree, Ids);
 	for (FName Id : Ids)

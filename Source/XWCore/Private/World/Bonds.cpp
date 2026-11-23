@@ -29,28 +29,28 @@ namespace
 
 	/** 关系事件的「谁」 */
 	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Defenders, Defended, CivPeople, OtherCivPeople, OtherCivKing, Num };
-	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
+	const TCHAR* BondWhoIds[static_cast<int32>(EBondWho::Num)] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
 		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party"), TEXT("Defenders"), TEXT("Defended"), TEXT("CivPeople"), TEXT("OtherCivPeople"), TEXT("OtherCivKing") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
 		if (W == EBondWho::Civ || W == EBondWho::OtherCiv) { return ENetNodeKind::Civilization; }
 		if (W == EBondWho::God) { return ENetNodeKind::God; }
-		if (W == EBondWho::Self) { return ENetNodeKind::Self; }   // 心境（重做落地 1d）：写在 From 自己身上
+		if (W == EBondWho::Self) { return ENetNodeKind::Self; }   // 心境：写在 From 自己身上
 		return ENetNodeKind::Person;
 	}
-	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
+	const TCHAR* GetBondWhoId(EBondWho W) { return static_cast<int32>(W) < static_cast<int32>(EBondWho::Num) ? BondWhoIds[static_cast<int32>(W)] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
 	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, AmountIs3, AmountBelow0, AmountAtLeast1, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
-		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer"), TEXT("AmountIs3"), TEXT("AmountBelow0"), TEXT("AmountAtLeast1") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
-	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
+	const TCHAR* BondConditionIds[static_cast<int32>(EBondCondition::Num)] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
+		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer"), TEXT("AmountIs3"), TEXT("AmountBelow0"), TEXT("AmountAtLeast1") };   // CountIs0、CountAtLeast1：按事件的 Count 筛；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人）
+	const TCHAR* GetBondConditionId(EBondCondition C) { return static_cast<int32>(C) < static_cast<int32>(EBondCondition::Num) ? BondConditionIds[static_cast<int32>(C)] : TEXT("None"); }
 
 	/** 社会规则的前提 */
 	enum class ESocialCondition : uint8 { SameGod = 0, DifferentGod, SamePathway, TargetRankAbove2, AtWar, Num };
-	const TCHAR* SocialConditionIds[(int32)ESocialCondition::Num] = { TEXT("SameGod"), TEXT("DifferentGod"), TEXT("SamePathway"), TEXT("TargetRankAbove2"), TEXT("AtWar") };
-	const TCHAR* GetSocialConditionId(ESocialCondition C) { return (int32)C < (int32)ESocialCondition::Num ? SocialConditionIds[(int32)C] : TEXT("None"); }
+	const TCHAR* SocialConditionIds[static_cast<int32>(ESocialCondition::Num)] = { TEXT("SameGod"), TEXT("DifferentGod"), TEXT("SamePathway"), TEXT("TargetRankAbove2"), TEXT("AtWar") };
+	const TCHAR* GetSocialConditionId(ESocialCondition C) { return static_cast<int32>(C) < static_cast<int32>(ESocialCondition::Num) ? SocialConditionIds[static_cast<int32>(C)] : TEXT("None"); }
 
 	/** `RelationEvents.csv` 的一行 */
 	struct FBondEventRow
@@ -65,12 +65,12 @@ namespace
 		bool bLabel = false;
 		/** Count.<计数> 时的计数 Id */
 		FName Counter;
-		/** Experience.<经历 Id> 时的经历（N18，L8a：经历表并进来；记在 From 身上，对方是 To 里的第一个人） */
+		/** Experience.<经历 Id> 时的经历（记在 From 身上，对方是 To 里的第一个人） */
 		FName Experience;
 		float Amount = 0.0f;
 		EBondCondition Condition = EBondCondition::None;
 		int32 MergeTurns = -1;
-		/** 谁造成的（`Causer` 列，L9c 神性与理性：神看他在关系网络里造成的变化）；Num = 照旧（感情冲着谁就是谁） */
+		/** 谁造成的（`Causer` 列：神看他在关系网络里造成的变化）；Num = 没填（感情冲着谁就算谁） */
 		EBondWho Causer = EBondWho::Num;
 	};
 
@@ -175,9 +175,9 @@ namespace
 				R.Event = T.Get(Row, EventCol).TrimStartAndEnd();
 				if (R.Id.IsNone() || R.Event.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Event")); continue; }
 				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || R.Event == TEXT("MonsterSlain") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7)
-					|| (R.Event.StartsWith(TEXT("EdictDone.")) && R.Event.Len() > 10);   // 敕令 Id 的校验在敕令那边（人际不回头调敕令）   // Signal.<信号名>（如 Signal.Born，重做落地 1e-3）
-				for (int32 K = 0; !bKnownEvent && K < (int32)EWorldEventKind::Num; ++K) { bKnownEvent = R.Event == GetWorldEventKindId((EWorldEventKind)K); }
-				for (int32 K = 0; !bKnownEvent && K < (int32)EChronicleKind::Num; ++K) { bKnownEvent = R.Event == FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K); }
+					|| (R.Event.StartsWith(TEXT("EdictDone.")) && R.Event.Len() > 10);   // 敕令 Id 的校验在敕令那边（人际不回头调敕令）；Signal.<信号名>（如 Signal.Born）
+				for (int32 K = 0; !bKnownEvent && K < static_cast<int32>(EWorldEventKind::Num); ++K) { bKnownEvent = R.Event == GetWorldEventKindId(static_cast<EWorldEventKind>(K)); }
+				for (int32 K = 0; !bKnownEvent && K < static_cast<int32>(EChronicleKind::Num); ++K) { bKnownEvent = R.Event == FString(TEXT("Chronicle.")) + GetChronicleKindId(static_cast<EChronicleKind>(K)); }
 				if (!bKnownEvent) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown event ") + R.Event); continue; }
 				if (!XWData::ParseEnumCell(T, Row, TEXT("From"), &GetBondWhoId, R.From, OutErrors)) { continue; }
 				if (!XWData::ParseEnumCell(T, Row, TEXT("To"), &GetBondWhoId, R.To, OutErrors)) { continue; }
@@ -187,7 +187,7 @@ namespace
 				if (GetBondWhoNodeKind(R.From) != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" must be people")); continue; }
 				const ENetNodeKind ToKind = GetBondWhoNodeKind(R.To);
 				const FString Kind = T.Get(Row, KindCol).TrimStartAndEnd();
-				if (Kind.StartsWith(TEXT("Experience.")))   // 经历（N18，L8a）
+				if (Kind.StartsWith(TEXT("Experience.")))   // 经历
 				{
 					R.Experience = FName(*Kind.Mid(11));
 					if (!XWExperience::FindById(R.Experience)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown experience (needs a name Experiences.<Id>.Name in Data.csv): ") + Kind); continue; }
@@ -196,7 +196,7 @@ namespace
 				{
 					if (ToKind != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("To")) + TEXT(" counters are between people")); continue; }
 					R.Counter = FName(*Kind.Mid(6));
-					if (!XWNetwork::FindCounter(R.Counter)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" counter is not in RelationCounters.csv")); continue; }   // L1d
+					if (!XWNetwork::FindCounter(R.Counter)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" counter is not in RelationCounters.csv")); continue; }
 				}
 				else
 				{
@@ -254,7 +254,7 @@ namespace
 			Term.Value = FCString::Atof(*Number);
 			const FRelationKindDef* Def = XWNetwork::FindKind(FName(*What));
 			if (Def && !Def->bLabel) { Term.What = Def->Id; }
-			else if (XWNetwork::FindCounter(FName(*What))) { Term.What = FName(*What); Term.bCounter = true; }   // 登记过的计数（L6 起不只救过、打过几仗）
+			else if (XWNetwork::FindCounter(FName(*What))) { Term.What = FName(*What); Term.bCounter = true; }   // 登记过的计数（RelationCounters.csv）
 			else { OutErrors.Add(T.Where(Row, Column) + TEXT(" unknown kind or counter: ") + What); return false; }
 			Out.Add(Term);
 		}
@@ -331,7 +331,7 @@ namespace
 		FCivilizationHandle OtherCiv;
 		FGodHandle God;
 		int32 Count = 0;
-		/** 事件的 Amount（差事结束的评价、巡察查明是不是故意瞒；内容审核第 6 批） */
+		/** 事件的 Amount（差事结束的评价、巡察查明是不是故意瞒） */
 		float Amount = 0.0f;
 	};
 
@@ -348,13 +348,13 @@ namespace
 			const FRelationTie* Tie = XWNetwork::FindTie(World, S, DeadNode);
 			if (!Tie) { continue; }
 			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("SwornSibling"))
-				|| Tie->HasLabel(TEXT("Spouse")) || (Tie->HasLabel(TEXT("ExSpouse")) && Tie->GetCount(TEXT("Widowed")) > 0) || (Dead != World.Adam && (Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))))   // 配偶、子女（第 2 步 2b）；亚当的孩子不算他的子女（L5c）
+				|| Tie->HasLabel(TEXT("Spouse")) || (Tie->HasLabel(TEXT("ExSpouse")) && Tie->GetCount(TEXT("Widowed")) > 0) || (Dead != World.Adam && (Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))))   // 配偶、子女；亚当的孩子不算他的子女
 			{
 				Out.Add(H);
 			}
 		}
-		TArray<FPersonHandle> Parents = { XWKin::GetFather(World, Dead), XWKin::GetMother(World, Dead) };   // 父母（2b）：父母对子女不一定有一条关系
-		XWKin::GetAdoptiveParents(World, Dead, Parents);   // 养父母（L6）
+		TArray<FPersonHandle> Parents = { XWKin::GetFather(World, Dead), XWKin::GetMother(World, Dead) };   // 父母：父母对子女不一定有一条关系
+		XWKin::GetAdoptiveParents(World, Dead, Parents);   // 养父母
 		for (FPersonHandle Parent : Parents)
 		{
 			if (Parent.IsSet() && Parent != Dead && BondPerson(World, Parent) && !Out.Contains(Parent)) { Out.Add(Parent); }
@@ -379,7 +379,7 @@ namespace
 		}
 	}
 
-	/** 守住城的人（补完 C3c）：这次攻城开始（城上 `SiegeStartTurn`）以来交过手的，这座城的市民，或城中心附近（`Bonds.ComradeRadius` 格内）地图上的本国人 */
+	/** 守住城的人：这次攻城开始（城上 `SiegeStartTurn`）以来交过手的，这座城的市民，或城中心附近（`Bonds.ComradeRadius` 格内）地图上的本国人 */
 	void FindDefenders(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
 	{
 		const FCity* City = World.GetCities().Find(Ctx.City);
@@ -416,6 +416,114 @@ namespace
 		for (FPersonHandle H : People) { Out.Add(FNetNode::Of(H)); }
 	}
 
+	/** Comrades：同一文明、在他附近、也在交战中的人（交战区域要到下一回合才编好，按距离认） */
+	void FindComrades(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FPerson* Me = BondPerson(World, Ctx.Subject);
+		if (Me && Me->Civilization.IsSet()) { FindEngagedNear(World, *Me, Me->Civilization, Ctx.Subject, Ctx.Other, Out); }
+	}
+
+	/** Victors：打下这座城的人：Civ 那国、城中心附近、也在交战中的人（一起打赢） */
+	void FindVictors(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FCity* City = World.GetCities().Find(Ctx.City);
+		if (City && Ctx.Civ.IsSet())
+		{
+			FPerson Center;
+			Center.State = EPersonState::OnMap;
+			Center.TileIndex = City->CenterTile;
+			FindEngagedNear(World, Center, Ctx.Civ, FPersonHandle(), FPersonHandle(), Out);
+		}
+	}
+
+	/** Defended：城里没上阵的人：这座城的市民里不算守城的 */
+	void FindDefended(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FCity* City = World.GetCities().Find(Ctx.City);
+		if (!City) { return; }
+		TArray<FPersonHandle> Fought;
+		FindDefenders(World, Ctx, Fought);
+		for (FPersonHandle H : City->Citizens) { if (BondPerson(World, H) && !Fought.Contains(H)) { Out.Add(H); } }
+	}
+
+	/** Party：同队：当事人附近（Bonds.ComradeRadius 格内）、在地图上的本国人，不要求交战 */
+	void FindParty(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FPerson* Me = BondPerson(World, Ctx.Subject);
+		if (!Me || !Me->IsOnMap() || !Me->Civilization.IsSet()) { return; }
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = BondPerson(World, H);
+			if (!P || H == Ctx.Subject || !P->IsOnMap() || P->Civilization != Me->Civilization) { continue; }
+			if (World.GetGrid().GetDistance(Me->TileIndex, P->TileIndex) <= BondParams().ComradeRadius) { Out.Add(H); }
+		}
+	}
+
+	/** Acquaintances：对当事人有关系的人 */
+	void FindAcquaintances(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FNetNode Target = FNetNode::Of(Ctx.Subject);
+		TArray<FNetNode> Subjects;
+		XWNetwork::GetSubjects(World, Subjects);
+		for (const FNetNode& S : Subjects)
+		{
+			const FPersonHandle H = S.AsPerson();
+			if (H != Ctx.Subject && BondPerson(World, H) && XWNetwork::FindTie(World, S, Target)) { Out.Add(H); }
+		}
+	}
+
+	/** King：对方所属文明的王 */
+	void FindOtherKing(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
+		const FPersonHandle King = Other ? XWGovernor::GetMonarch(World, Other->Civilization) : FPersonHandle();
+		if (King.IsSet()) { Out.Add(King); }
+	}
+
+	/** CivPeople / OtherCivPeople：Civ 那国活着的人 */
+	void FindCivPeople(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPersonHandle>& Out)
+	{
+		if (!Civ.IsSet()) { return; }
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = BondPerson(World, H);
+			if (P && P->Civilization == Civ) { Out.Add(H); }
+		}
+	}
+
+	/** Parents：当事人与对方的父母（结婚时父母也高兴） */
+	void FindPairParents(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		for (FPersonHandle Kid : { Ctx.Subject, Ctx.Other })
+		{
+			if (!Kid.IsSet()) { continue; }
+			for (FPersonHandle Parent : { XWKin::GetFather(World, Kid), XWKin::GetMother(World, Kid) })
+			{
+				if (Parent.IsSet() && BondPerson(World, Parent)) { Out.AddUnique(Parent); }
+			}
+		}
+	}
+
+	/** CityPeople：事件那座城的市民 */
+	void FindCityPeople(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		if (const FCity* City = World.GetCities().Find(Ctx.City))
+		{
+			for (FPersonHandle H : City->Citizens) { if (BondPerson(World, H)) { Out.Add(H); } }
+		}
+	}
+
+	/** Governor：事件那座城的城主 */
+	void FindCityGovernor(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FPersonHandle Gov = World.GetCities().Find(Ctx.City) ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Ctx.City)).AsPerson() : FPersonHandle();   // 城主读关系网络（不调城主系统，免得依赖成环）
+		if (Gov.IsSet() && BondPerson(World, Gov)) { Out.Add(Gov); }
+	}
+
 	void ResolveWhoPeople(const FXWWorld& World, EBondWho Who, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
 	{
 		Out.Reset();
@@ -423,126 +531,39 @@ namespace
 		{
 		case EBondWho::Subject: if (Ctx.Subject.IsSet()) { Out.Add(Ctx.Subject); } break;
 		case EBondWho::Other:   if (Ctx.Other.IsSet()) { Out.Add(Ctx.Other); } break;
-		case EBondWho::Comrades:   // 同一文明、在他附近、也在交战中的人（交战区域要到下一回合才编好，按距离认）
-		{
-			const FPerson* Me = BondPerson(World, Ctx.Subject);
-			if (Me && Me->Civilization.IsSet()) { FindEngagedNear(World, *Me, Me->Civilization, Ctx.Subject, Ctx.Other, Out); }
-			break;
-		}
-		case EBondWho::Victors:   // 打下这座城的人：Civ 那国、城中心附近、也在交战中的人（2026-10-19 用户定：一起打赢）
-		{
-			const FCity* City = World.GetCities().Find(Ctx.City);
-			if (City && Ctx.Civ.IsSet())
-			{
-				FPerson Center;
-				Center.State = EPersonState::OnMap;
-				Center.TileIndex = City->CenterTile;
-				FindEngagedNear(World, Center, Ctx.Civ, FPersonHandle(), FPersonHandle(), Out);
-			}
-			break;
-		}
-		case EBondWho::Defenders: FindDefenders(World, Ctx, Out); break;   // 守住城的人（补完 C3c）
-		case EBondWho::Defended:   // 城里没上阵的人：这座城的市民里不算守城的（补完 C3c）
-		{
-			const FCity* City = World.GetCities().Find(Ctx.City);
-			if (!City) { break; }
-			TArray<FPersonHandle> Fought;
-			FindDefenders(World, Ctx, Fought);
-			for (FPersonHandle H : City->Citizens) { if (BondPerson(World, H) && !Fought.Contains(H)) { Out.Add(H); } }
-			break;
-		}
-		case EBondWho::Party:   // 同队：当事人附近（Bonds.ComradeRadius 格内）、在地图上的本国人，不要求交战（闯神迹，2026-10-19）
-		{
-			const FPerson* Me = BondPerson(World, Ctx.Subject);
-			if (!Me || !Me->IsOnMap() || !Me->Civilization.IsSet()) { break; }
-			TArray<FPersonHandle> People;
-			World.GetEntities().GetAllPeople(People);
-			for (FPersonHandle H : People)
-			{
-				const FPerson* P = BondPerson(World, H);
-				if (!P || H == Ctx.Subject || !P->IsOnMap() || P->Civilization != Me->Civilization) { continue; }
-				if (World.GetGrid().GetDistance(Me->TileIndex, P->TileIndex) <= BondParams().ComradeRadius) { Out.Add(H); }
-			}
-			break;
-		}
+		case EBondWho::Comrades: FindComrades(World, Ctx, Out); break;
+		case EBondWho::Victors: FindVictors(World, Ctx, Out); break;
+		case EBondWho::Defenders: FindDefenders(World, Ctx, Out); break;   // 守住城的人
+		case EBondWho::Defended: FindDefended(World, Ctx, Out); break;
+		case EBondWho::Party: FindParty(World, Ctx, Out); break;
 		case EBondWho::ZonePeople:   // 对方附近、在交战中的其他人（在场的人，不分文明）
 		{
 			if (const FPerson* There = BondPerson(World, Ctx.Other)) { FindEngagedNear(World, *There, FCivilizationHandle(), Ctx.Subject, Ctx.Other, Out); }
 			break;
 		}
-		case EBondWho::Acquaintances:   // 对当事人有关系的人
-		{
-			const FNetNode Target = FNetNode::Of(Ctx.Subject);
-			TArray<FNetNode> Subjects;
-			XWNetwork::GetSubjects(World, Subjects);
-			for (const FNetNode& S : Subjects)
-			{
-				const FPersonHandle H = S.AsPerson();
-				if (H != Ctx.Subject && BondPerson(World, H) && XWNetwork::FindTie(World, S, Target)) { Out.Add(H); }
-			}
-			break;
-		}
+		case EBondWho::Acquaintances: FindAcquaintances(World, Ctx, Out); break;
 		case EBondWho::Mourners: FindMourners(World, Ctx.Subject, Out); break;
-		case EBondWho::King:   // 对方所属文明的王
-		{
-			const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
-			const FPersonHandle King = Other ? XWGovernor::GetMonarch(World, Other->Civilization) : FPersonHandle();
-			if (King.IsSet()) { Out.Add(King); }
-			break;
-		}
-		case EBondWho::CivKing:   // 事件里 Civ 那国的头（有王是王，没有是领头人；重做落地 1e-2c-3 / 1e-2c-4）
-		case EBondWho::OtherCivKing:   // OtherCiv 那国的头（丢城的王，第一版落地 L3a-2）
+		case EBondWho::King: FindOtherKing(World, Ctx, Out); break;
+		case EBondWho::CivKing:   // 事件里 Civ 那国的头（有王是王，没有是领头人）
+		case EBondWho::OtherCivKing:   // OtherCiv 那国的头（丢城的王）
 		{
 			const FPersonHandle King = World.GetRulerOf(Who == EBondWho::CivKing ? Ctx.Civ : Ctx.OtherCiv);
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}
-		case EBondWho::CivPeople:        // Civ 那国的人（打赢的一方，L3a-2）
-		case EBondWho::OtherCivPeople:   // OtherCiv 那国的人（丢城的一方，L3a-2）
-		{
-			const FCivilizationHandle Civ = Who == EBondWho::CivPeople ? Ctx.Civ : Ctx.OtherCiv;
-			if (!Civ.IsSet()) { break; }
-			TArray<FPersonHandle> People;
-			World.GetEntities().GetAllPeople(People);   // 注册表序：确定
-			for (FPersonHandle H : People)
-			{
-				const FPerson* P = BondPerson(World, H);
-				if (P && P->Civilization == Civ) { Out.Add(H); }
-			}
+		case EBondWho::CivPeople:        // Civ 那国的人（打赢的一方）
+		case EBondWho::OtherCivPeople:   // OtherCiv 那国的人（丢城的一方）
+			FindCivPeople(World, Who == EBondWho::CivPeople ? Ctx.Civ : Ctx.OtherCiv, Out);
 			break;
-		}
-		case EBondWho::Parents:   // 当事人与对方的父母（第 2 步 2b：结婚时父母也高兴）
-		{
-			for (FPersonHandle Kid : { Ctx.Subject, Ctx.Other })
-			{
-				if (!Kid.IsSet()) { continue; }
-				for (FPersonHandle Parent : { XWKin::GetFather(World, Kid), XWKin::GetMother(World, Kid) })
-				{
-					if (Parent.IsSet() && BondPerson(World, Parent)) { Out.AddUnique(Parent); }
-				}
-			}
-			break;
-		}
-		case EBondWho::Protagonist:   // 代行者（主角；重做落地 1e-3）
+		case EBondWho::Parents: FindPairParents(World, Ctx, Out); break;
+		case EBondWho::Protagonist:   // 主角
 		{
 			const FPersonHandle P = World.GetProtagonist();
 			if (P.IsSet()) { Out.Add(P); }
 			break;
 		}
-		case EBondWho::CityPeople:   // 事件那座城的市民
-		{
-			if (const FCity* City = World.GetCities().Find(Ctx.City))
-			{
-				for (FPersonHandle H : City->Citizens) { if (BondPerson(World, H)) { Out.Add(H); } }
-			}
-			break;
-		}
-		case EBondWho::Governor:   // 事件那座城的城主
-		{
-			const FPersonHandle Gov = World.GetCities().Find(Ctx.City) ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Ctx.City)).AsPerson() : FPersonHandle();   // 城主在关系网络（2026-10-26 拆环：不调城主）
-			if (Gov.IsSet() && BondPerson(World, Gov)) { Out.Add(Gov); }
-			break;
-		}
+		case EBondWho::CityPeople: FindCityPeople(World, Ctx, Out); break;
+		case EBondWho::Governor: FindCityGovernor(World, Ctx, Out); break;
 		default: break;
 		}
 	}
@@ -551,7 +572,7 @@ namespace
 	{
 		switch (Row.Condition)
 		{
-		case EBondCondition::KinSlayer:   // 他（凶手）是死者的「在乎他的人」：杀了自己的亲人（L9c 神性与理性）
+		case EBondCondition::KinSlayer:   // 他（凶手）是死者的「在乎他的人」：杀了自己的亲人
 		{
 			if (!Ctx.Subject.IsSet() || From != Ctx.Other) { return false; }
 			TArray<FPersonHandle> Mourners;
@@ -565,7 +586,7 @@ namespace
 		case EBondCondition::AmountIs3: return FMath::IsNearlyEqual(Ctx.Amount, 3.0f);   // 差事拿了最高评价（完美）
 		case EBondCondition::AmountBelow0: return Ctx.Amount < 0.0f;   // 差事办砸
 		case EBondCondition::AmountAtLeast1: return Ctx.Amount >= 1.0f;   // 巡察查明是故意瞒
-		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己（重做落地 1e-3：犹格造的人）
+		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己
 		{
 			const FPerson* P = World.GetEntities().FindPerson(From);
 			return P && World.IsPlayerControlled(P->Civilization) && To != FNetNode::Of(From);
@@ -579,20 +600,20 @@ namespace
 		{
 			const FPerson* A = World.GetEntities().FindPerson(From);
 			const FPerson* B = World.GetEntities().FindPerson(To.AsPerson());
-			// 同辈（2.0 落地 B4-2，世界构造第八节「竞争」）：同途径、晋升前和他同一阶的人（事件在升阶之后发，他的阶已经是新的）；原来「不比他高」的全都算，熟人人人是对头（Q-135）
-			return A && B && !A->GetLatestPathway().IsNone() && A->GetLatestPathway() == B->GetLatestPathway() && (int32)A->Rank == (int32)B->Rank - 1;
+			// 同辈：同途径、晋升前和他同一阶的人（事件在升阶之后发，他的阶已经是新的）；只算同一阶，免得熟人人人都是对头（Q-135）
+			return A && B && !A->GetLatestPathway().IsNone() && A->GetLatestPathway() == B->GetLatestPathway() && static_cast<int32>(A->Rank) == static_cast<int32>(B->Rank) - 1;
 		}
 		case EBondCondition::Cherished:
 		{
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), FNetNode::Of(Ctx.Subject));
 			if (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || (Tie->HasLabel(TEXT("ExSpouse")) && Tie->GetCount(TEXT("Widowed")) > 0)
 				|| Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")) || Tie->HasLabel(TEXT("Adoptive"))
-				|| Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate")))) { return true; }   // 配偶、父母（第 2 步 2b）；结义、挚爱、养父母（L6）
+				|| Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate")))) { return true; }   // 配偶、父母；结义、挚爱、养父母
 			TArray<FPersonHandle> Adoptive;
 			XWKin::GetAdoptiveParents(World, Ctx.Subject, Adoptive);
-			return XWKin::GetFather(World, Ctx.Subject) == From || XWKin::GetMother(World, Ctx.Subject) == From || Adoptive.Contains(From);   // 子女（2b）、养子女（L6）
+			return XWKin::GetFather(World, Ctx.Subject) == From || XWKin::GetMother(World, Ctx.Subject) == From || Adoptive.Contains(From);   // 子女、养子女
 		}
-		case EBondCondition::Soulmate:   // From 和当事人或对方是挚爱（L6；对方：拆散的两个人）
+		case EBondCondition::Soulmate:   // From 和当事人或对方是挚爱（对方：拆散的两个人）
 		{
 			for (FPersonHandle Who : { Ctx.Subject, Ctx.Other })
 			{
@@ -604,7 +625,7 @@ namespace
 		}
 	}
 
-	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情；心情再乘词条的效果（内容审核第 6 批：悲痛、心情波动） */
+	/** 按性格放大：恨、愤怒按记仇，感恩、好感、悲痛按念旧情；心情再乘词条的效果（悲痛、心情波动） */
 	float EventFactor(const FXWWorld& World, FPersonHandle H, const FPerson& From, FName Kind)
 	{
 		const bool bGrief = Kind == TEXT("Grief");
@@ -617,12 +638,12 @@ namespace
 		}
 		if (Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }
 		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }
-		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }   // 心境（1d）：记仇的人更容易愤怒
+		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }   // 心境：记仇的人更容易愤怒
 		if (Kind == TEXT("Grief")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }   // 念旧情的人更悲痛
 		return 1.0f;
 	}
 
-	/** 传递：From 因为一件事对 To 怨恨 / 仇恨 / 感恩涨了 Delta，From 的挚友、恋人对 To 跟着厌恶 / 有好感 */
+	/** 传递：From 因为一件事对 To 恨 / 感恩涨了 Delta，From 的挚友、恋人对 To 跟着厌恶 / 有好感 */
 	void SpreadToClose(FXWWorld& World, FPersonHandle From, FPersonHandle To, FName Kind, float Delta)
 	{
 		FName Echo;
@@ -645,7 +666,7 @@ namespace
 		{
 			XWNetwork::Add(World, FNetNode::Of(C), Echo, FNetNode::Of(To), Delta * BondParams().SpreadShare, Options);
 		}
-		if (Kind == TEXT("Gratitude"))   // 恩人的孩子我也有好感（关系网络卡新设计 ④，2026-10-19 用户定）
+		if (Kind == TEXT("Gratitude"))   // 恩人的孩子我也有好感
 		{
 			TArray<FPersonHandle> Kids;
 			XWKin::GetChildren(World, To, Kids);
@@ -670,7 +691,7 @@ namespace
 			if (!ToPerson || ToPerson->IsMonster()) { return; }
 		}
 		if (!CheckRowCondition(World, Row, Ctx, From, B)) { return; }
-		XWDiag::Count(TEXT("RelationEvent"), Row.Id, FromPerson->Civilization.IsSet() ? FromPerson->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
+		XWDiag::Count(TEXT("RelationEvent"), Row.Id, FromPerson->Civilization.IsSet() ? FromPerson->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表
 
 		if (!Row.Counter.IsNone()) { XWNetwork::AddCount(World, A, B, Row.Counter, FMath::RoundToInt(Row.Amount), Row.MergeTurns); return; }
 
@@ -698,9 +719,10 @@ namespace
 			if (Row.Event != EventId) { continue; }
 			ResolveWhoPeople(World, Row.From, Ctx, Froms);
 			ResolveWho(World, Row.To, Ctx, Tos);
-			if (!Row.Experience.IsNone())   // 经历（N18）：同一张表里排在关系后面，关系先变（L8a）
+			if (!Row.Experience.IsNone())   // 经历：同一张表里排在关系后面，关系先变
 			{
 				const FExperienceDef* Def = XWExperience::FindById(Row.Experience);
+				if (!ensureMsgf(Def, TEXT("[XW.Bonds] unknown experience %s"), *Row.Experience.ToString())) { continue; }   // 读表时已校验过
 				const FPersonHandle Other = Tos.Num() > 0 ? Tos[0].AsPerson() : FPersonHandle();
 				for (FPersonHandle From : Froms)
 				{
@@ -708,7 +730,7 @@ namespace
 					{
 						XWExperience::Record(World, From, *Def, Other, Ctx.City, Ctx.Civ);
 						const FPerson* FP = World.GetEntities().FindPerson(From);
-						XWDiag::Count(TEXT("RelationEvent"), Row.Id, FP && FP->Civilization.IsSet() ? FP->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
+						XWDiag::Count(TEXT("RelationEvent"), Row.Id, FP && FP->Civilization.IsSet() ? FP->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表
 					}
 				}
 				continue;
@@ -732,13 +754,13 @@ namespace
 		Ctx.Count = Event.Count;
 		Ctx.Amount = Event.Amount;
 		const FString Id = Event.Kind == EWorldEventKind::Chronicle
-			? FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)Event.ChronicleKind)
-			: Event.Kind == EWorldEventKind::EdictDone ? FString(TEXT("EdictDone.")) + Event.Id.ToString()   // 敕令办成按敕令分（第一版落地 L3b）
+			? FString(TEXT("Chronicle.")) + GetChronicleKindId(static_cast<EChronicleKind>(Event.ChronicleKind))
+			: Event.Kind == EWorldEventKind::EdictDone ? FString(TEXT("EdictDone.")) + Event.Id.ToString()   // 敕令办成按敕令分
 			: FString(GetWorldEventKindId(Event.Kind));
 		ApplyEvent(World, Id, Ctx);
 	}
 
-	/** 隔代恩怨（2.0 落地 B4-10，世界构造第八节「链条」）：人死时（死人的关系簿清掉之前），他对活人的恨 ≥ `InheritHateLine`，
+	/** 隔代恩怨：人死时（死人的关系簿清掉之前），他对活人的恨 ≥ `InheritHateLine`，
 	 *  按「恨 × InheritHateShare」写给他每个活着的子女对同一个人的恨，来源记「父辈的恩怨」；子女再死时同样传，所以每代自然打折 */
 	void InheritFeuds(FXWWorld& World, FPersonHandle Dead)
 	{
@@ -776,7 +798,7 @@ namespace
 		FBondContext Ctx;
 		Ctx.Subject = Dead;
 		Ctx.Other = Slayer;
-		if (DeadPerson->IsMonster())   // 怪物被杀（献上的不算）：表里只有经历「杀过怪物」听它（N18，原来战斗直接调经历）
+		if (DeadPerson->IsMonster())   // 怪物被杀（献上的不算）：表里只有经历「杀过怪物」听它
 		{
 			if (Slayer.IsSet() && Cause != TEXT("Sacrifice")) { ApplyEvent(World, TEXT("MonsterSlain"), Ctx); }
 			return;
@@ -800,7 +822,7 @@ namespace
 	FXWEventListenerRegistrar GBondListener(&OnBondEvent, &OnBondSignal, &OnBondDeath);
 
 	// ------------------------------------------------------------------
-	// 性向（第一版落地 L6）
+	// 性向
 	// ------------------------------------------------------------------
 
 	FSameSexCustomLookup& SameSexLookup() { static FSameSexCustomLookup L = nullptr; return L; }
@@ -814,7 +836,10 @@ namespace
 
 	FNetNode AttractNode(EGender Gender)
 	{
-		return FNetNode::OfInterest(XWInterests::Find(Gender == EGender::Female ? FName(TEXT("Attract.Female")) : FName(TEXT("Attract.Male"))));
+		const FName Id = Gender == EGender::Female ? FName(TEXT("Attract.Female")) : FName(TEXT("Attract.Male"));
+		const int32 Index = XWInterests::Find(Id);
+		ensureMsgf(Index != INDEX_NONE, TEXT("[XW.Bonds] unknown interest %s"), *Id.ToString());
+		return FNetNode::OfInterest(Index);
 	}
 
 	/** 存下的性向；没定过 = Undecided */
@@ -841,7 +866,7 @@ namespace
 		return A && B && A->Gender == B->Gender;
 	}
 
-	/** 照现在的八维、长大的国、父母掷一份性向（用户定 N5 甲：成年那一刻定） */
+	/** 照现在的八维、长大的国、父母掷一份性向（成年那一刻定） */
 	ESexualOrientation RollOrientation(const FXWWorld& World, const FPerson& P, FPersonHandle H)
 	{
 		const FBondsParams& Pa = BondParams();
@@ -849,7 +874,7 @@ namespace
 		const float Ace = Pa.OrientAce;
 		float Queer = 1.0f;
 		const float* F = P.Personality.Functions;
-		if (F[(int32)ECognitiveFunction::Se] >= Pa.OrientHighLine || F[(int32)ECognitiveFunction::Ne] >= Pa.OrientHighLine) { Queer *= Pa.OrientExtravertPerceiving; }
+		if (F[static_cast<int32>(ECognitiveFunction::Se)] >= Pa.OrientHighLine || F[static_cast<int32>(ECognitiveFunction::Ne)] >= Pa.OrientHighLine) { Queer *= Pa.OrientExtravertPerceiving; }
 		if (SameSexLookup())
 		{
 			const int32 Custom = SameSexLookup()(World, P.Civilization);
@@ -861,7 +886,7 @@ namespace
 		Bi *= Queer;
 		Homo *= Queer;
 		Hetero = FMath::Max(0.0f, Hetero - Moved);
-		if (F[(int32)ECognitiveFunction::Si] >= Pa.OrientHighLine) { Hetero *= Pa.OrientIntrovertSensing; }
+		if (F[static_cast<int32>(ECognitiveFunction::Si)] >= Pa.OrientHighLine) { Hetero *= Pa.OrientIntrovertSensing; }
 		const float Sum = Hetero + Bi + Homo + Ace;
 		if (Sum <= 0.0f) { return ESexualOrientation::Hetero; }
 		const float Roll = OrientHash(H, 17) * Sum;
@@ -871,7 +896,7 @@ namespace
 		return ESexualOrientation::Ace;
 	}
 
-	/** 到了情爱的年纪还没定的定下来（年头相处之前；18 岁那年定，2.0 落地 B3-1） */
+	/** 到了情爱的年纪还没定的定下来（年头相处之前；18 岁那年定） */
 	void DecideOrientations(FXWWorld& World)
 	{
 		TArray<FPersonHandle> People;
@@ -884,7 +909,7 @@ namespace
 		}
 	}
 
-	/** 挚友反目（第一版落地 L6）：挚友撤掉的那一刻（好感跌到 20 以下）互相怨恨、竞争补到线（对头不另存，2.0 落地 B4-3） */
+	/** 挚友反目：挚友撤掉的那一刻（好感跌到 20 以下）互相恨、竞争补到线（对头不另存） */
 	void FallOut(FXWWorld& World, FNetNode A, FNetNode B)
 	{
 		const FBondsParams& Pa = BondParams();
@@ -910,7 +935,7 @@ namespace
 
 	constexpr int32 MergeAlways = 1 << 20;
 
-	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一） */
+	/** 同一个家：配偶、父母子女、兄弟姐妹（相处的场合之一） */
 	bool SameHome(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 	{
 		if (XWKin::GetSpouse(World, A) == B || XWKin::GetFather(World, A) == B || XWKin::GetMother(World, A) == B
@@ -920,7 +945,7 @@ namespace
 		return Siblings.Contains(B);
 	}
 
-	/** 同城住一年：按合拍度涨好感或厌恶，单靠相处最高到 TogetherCap；同工作、同一个家再叠倍数、封顶 TogetherCloseCap（2026-10-19） */
+	/** 同城住一年：按合拍度涨好感或厌恶，单靠相处最高到 TogetherCap；同工作、同一个家再叠倍数、封顶 TogetherCloseCap */
 	void TickTogether(FXWWorld& World)
 	{
 		const FBondsParams& P = BondParams();
@@ -929,14 +954,14 @@ namespace
 		FRelationWriteOptions Options;
 		Options.Reason = TEXT("Together");
 		Options.MergeTurns = MergeAlways;
-		// 城里的人按城；还在营地的人按族群（营地里一起过日子，第一版落地 L5c）
+		// 按城分组：同城的人一起过日子
 		TArray<TPair<FCityHandle, TArray<FPersonHandle>>> Groups;
 		for (FCityHandle CityHandle : Cities) { if (const FCity* City = World.GetCities().Find(CityHandle)) { Groups.Emplace(CityHandle, City->Citizens); } }
 		for (const TPair<FCityHandle, TArray<FPersonHandle>>& Group : Groups)
 		{
 			const FCityHandle CityHandle = Group.Key;
 			const TArray<FPersonHandle>& People = Group.Value;
-			TMap<FPersonHandle, FDistrictHandle> WorkAt;   // 在哪个区域当专家（同工作；营地没有）
+			TMap<FPersonHandle, FDistrictHandle> WorkAt;   // 在哪个区域工作（同工作）
 			TArray<FDistrictHandle> Districts;
 			if (CityHandle.IsSet()) { World.GetDistricts().GetDistrictsOf(CityHandle, Districts); }
 			for (FDistrictHandle DH : Districts)
@@ -958,19 +983,19 @@ namespace
 					const FDistrictHandle* WB = WorkAt.Find(B);
 					const bool bWork = WA && WB && *WA == *WB;
 					const bool bHome = SameHome(World, A, B);
-					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);   // 达贡浴场的「没结婚的人好感涨得快」2026-11-08 删（D3-1）
+					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);
 					const float Cap = bWork || bHome ? P.TogetherCloseCap : P.TogetherCap;
 					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, ETendency::Extraversion) * Times;
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
 					const float Gain = FMath::Min(P.TogetherPerYear * Social, Cap - Now);
 					if (Gain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), Kind, FNetNode::Of(B), Gain, Options); }
-					if (Affinity > 0.0f)   // 合得来的人住久了也互相信任（用户定乙：住久了能自己成朋友）
+					if (Affinity > 0.0f)   // 合得来的人住久了也互相信任（住久了能自己成朋友）
 					{
 						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
 						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, Cap - TrustNow);
 						if (TrustGain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), TrustGain, Options); }
 					}
-					else   // 合不来的人住久了信任往下掉（2.0 落地 B4-9，世界构造第八节「信任」）：涨的 TogetherDistrustShare 倍，最低到 0（关系网络的值在 0 ~ 100；用户 11-18 第 122 问乙：合不来的感觉由厌恶、怨、恨表现，信任不往负走）
+					else   // 合不来的人住久了信任往下掉：涨的 TogetherDistrustShare 倍，最低到 0（关系网络的值在 0 ~ 100；合不来的感觉由厌恶、恨表现，信任不往负走）
 					{
 						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
 						const float TrustLoss = FMath::Min(P.TogetherTrustPerYear * P.TogetherDistrustShare * Social, TrustNow);
@@ -981,7 +1006,7 @@ namespace
 		}
 	}
 
-	/** 双方好感都过线、我对他合拍度够、我被他吸引（性向，L6）：爱慕每年涨 */
+	/** 双方好感都过线、我对他合拍度够、我被他吸引（性向）：爱慕每年涨 */
 	void TickLove(FXWWorld& World)
 	{
 		const FBondsParams& P = BondParams();
@@ -1001,12 +1026,12 @@ namespace
 			{
 				const FPerson* PB = BondPerson(World, T.AsPerson());
 				if (!PB) { continue; }
-				// 读有效好感（含社会规则的修正，比如同信仰 +10；2026-10-19 用户定）
+				// 读有效好感（含社会规则的修正，比如同信仰 +10）
 				if (XWBonds::GetEffective(World, S.AsPerson(), TEXT("Affection"), T.AsPerson()) < P.LoveNeedAffection
 					|| XWBonds::GetEffective(World, T.AsPerson(), TEXT("Affection"), S.AsPerson()) < P.LoveNeedAffection) { continue; }
 				if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < P.LoveNeedAffinity) { continue; }
-					if (!XWBonds::IsAttracted(World, S.AsPerson(), T.AsPerson())) { continue; }   // 性向：只朝被吸引的性别涨（L6）
-				if (!XWLifeStage::IsRomanceAge(*PA) || !XWLifeStage::IsRomanceAge(*PB)) { continue; }   // 爱慕 18 岁起（2.0 落地 B1-12）
+					if (!XWBonds::IsAttracted(World, S.AsPerson(), T.AsPerson())) { continue; }   // 性向：只朝被吸引的性别涨
+				if (!XWLifeStage::IsRomanceAge(*PA) || !XWLifeStage::IsRomanceAge(*PB)) { continue; }   // 爱慕 18 岁起
 				XWNetwork::Add(World, S, TEXT("Love"), T, P.LovePerYear, Options);
 			}
 		}
@@ -1014,7 +1039,7 @@ namespace
 
 	bool TermHolds(const FXWWorld& World, const FBondTerm& Term, FNetNode A, FNetNode B)
 	{
-		const float V = Term.bCounter ? (float)XWNetwork::GetCount(World, A, B, Term.What) : XWNetwork::Get(World, A, Term.What, B);
+		const float V = Term.bCounter ? static_cast<float>(XWNetwork::GetCount(World, A, B, Term.What)) : XWNetwork::Get(World, A, Term.What, B);
 		return Term.bAtLeast ? V >= Term.Value : V < Term.Value;
 	}
 
@@ -1054,7 +1079,7 @@ namespace
 					if (!bHas && bMet)
 					{
 						XWNetwork::SetLabel(World, S, Rule.Bond, T, true, TEXT("Bond"));
-						if (Rule.Bond == TEXT("Lover"))   // 成了恋人（神谕「色欲」听它，2026-10-26）
+						if (Rule.Bond == TEXT("Lover"))   // 成了恋人（发世界事件 BecameLovers）
 						{
 							FWorldEvent E;
 							E.Kind = EWorldEventKind::BecameLovers;
@@ -1065,7 +1090,7 @@ namespace
 					}
 					else if (bHas && bCleared)
 					{
-						const bool bFallOut = Rule.Bond == TEXT("BestFriend");   // 挚友撤掉就是反目（L6）
+						const bool bFallOut = Rule.Bond == TEXT("BestFriend");   // 挚友撤掉就是反目
 						XWNetwork::SetLabel(World, S, Rule.Bond, T, false, bFallOut ? FName(TEXT("FellOut")) : FName(TEXT("Bond")));
 						if (bFallOut) { FallOut(World, S, T); }
 					}
@@ -1081,7 +1106,7 @@ namespace
 		case ESocialCondition::SameGod: return S.MainGod.IsSet() && S.MainGod == T.MainGod;
 		case ESocialCondition::DifferentGod: return S.MainGod.IsSet() && T.MainGod.IsSet() && S.MainGod != T.MainGod;
 		case ESocialCondition::SamePathway: return !S.GetLatestPathway().IsNone() && S.GetLatestPathway() == T.GetLatestPathway();
-		case ESocialCondition::TargetRankAbove2: return (int32)T.Rank >= (int32)S.Rank + 2;
+		case ESocialCondition::TargetRankAbove2: return static_cast<int32>(T.Rank) >= static_cast<int32>(S.Rank) + 2;
 		case ESocialCondition::AtWar: return S.Civilization.IsSet() && T.Civilization.IsSet() && S.Civilization != T.Civilization && XWRelations::IsAtWar(World.GetEntities(), S.Civilization, T.Civilization);
 		default: return false;
 		}
@@ -1090,8 +1115,8 @@ namespace
 
 const TCHAR* GetOrientationId(ESexualOrientation Orientation)
 {
-	static const TCHAR* Ids[(int32)ESexualOrientation::Num] = { TEXT("Undecided"), TEXT("Hetero"), TEXT("Homo"), TEXT("Bi"), TEXT("Ace") };
-	return (int32)Orientation < (int32)ESexualOrientation::Num ? Ids[(int32)Orientation] : TEXT("None");
+	static const TCHAR* Ids[static_cast<int32>(ESexualOrientation::Num)] = { TEXT("Undecided"), TEXT("Hetero"), TEXT("Homo"), TEXT("Bi"), TEXT("Ace") };
+	return static_cast<int32>(Orientation) < static_cast<int32>(ESexualOrientation::Num) ? Ids[static_cast<int32>(Orientation)] : TEXT("None");
 }
 
 namespace XWBonds
@@ -1117,19 +1142,19 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 	const FRelationTie* Tie = P ? XWNetwork::FindTie(World, FNetNode::Of(Subject), FNetNode::Of(Target)) : nullptr;
 	TArray<FPersonHandle> Adoptive;
 	XWKin::GetAdoptiveParents(World, Target, Adoptive);
-	const bool bMyChild = P && (XWKin::GetFather(World, Target) == Subject || XWKin::GetMother(World, Target) == Subject || Adoptive.Contains(Subject));   // 父母对子女不一定有一条关系（第 2 步 2b）；养子女（L6）
+	const bool bMyChild = P && (XWKin::GetFather(World, Target) == Subject || XWKin::GetMother(World, Target) == Subject || Adoptive.Contains(Subject));   // 父母对子女不一定有一条关系；养子女也算
 	if (!Tie && !bMyChild) { return 0.0f; }
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
 	float Care = Tie ? Tie->Get(TEXT("Affection")) : 0.0f;
 	if (bMyChild || (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother"))
-		|| Tie->HasLabel(TEXT("Adoptive")) || Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate"))))) { Care += Pa.CareCloseBonus; }   // 配偶、父母子女算至亲（2b）；结义、挚爱、养父母（L6）
-	else if (Tie->HasLabel(TEXT("Friend"))) { Care += Pa.CareFriendBonus; }   // 战友那一档删（2.0 落地 B4-5）
+		|| Tie->HasLabel(TEXT("Adoptive")) || Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate"))))) { Care += Pa.CareCloseBonus; }   // 配偶、父母子女算至亲；结义、挚爱、养父母也算
+	else if (Tie->HasLabel(TEXT("Friend"))) { Care += Pa.CareFriendBonus; }
 	return Care * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
 }
 
 float GetHate(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
 {
-	return GetEffective(World, Subject, TEXT("Hatred"), Target);   // 怨恨并进恨（2.0 落地 B4-4）：只有一种恨
+	return GetEffective(World, Subject, TEXT("Hatred"), Target);   // 只有一种恨（Hatred）
 }
 
 float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
@@ -1139,7 +1164,7 @@ float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Targ
 	if (!Tie) { return 0.0f; }
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
 	float Grudge = GetHate(World, Subject, Target);
-	if (Tie->Get(TEXT("Hatred")) >= Pa.NemesisHatred || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }   // 宿敌不另存，读恨到线（2.0 落地 B4-3）
+	if (Tie->Get(TEXT("Hatred")) >= Pa.NemesisHatred || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }   // 宿敌不另存，读恨到线
 	return Grudge * XWPersonality::GetTrait(P->Personality, ETendency::Vengeance);
 }
 
@@ -1183,7 +1208,7 @@ void DescribePair(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Ta
 void TickYearTogether(FXWWorld& World)
 {
 	EnsureBondTables();
-	DecideOrientations(World);   // 性向：成年了还没定的先定（L6）
+	DecideOrientations(World);   // 性向：成年了还没定的先定
 	TickTogether(World);
 	TickLove(World);
 }
@@ -1197,7 +1222,7 @@ void TickYearBonds(FXWWorld& World)
 ESexualOrientation GetOrientation(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || P->IsMonster() || P->bProtagonist) { return ESexualOrientation::Ace; }   // 主角无性（5k）
+	if (!P || P->IsMonster() || P->bProtagonist) { return ESexualOrientation::Ace; }   // 主角无性
 	const ESexualOrientation Stored = StoredOrientation(World, *P, Person);
 	return Stored != ESexualOrientation::Undecided ? Stored : RollOrientation(World, *P, Person);
 }
@@ -1252,7 +1277,7 @@ void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
 			}
 		}
 	}
-	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books) { for (const FRelationTie& T : Pair.Value.Ties) { Archived += T.ArchivedCount; } }   // 旧账 2026-11-20 删（S3-52），改数丢掉的笔数
+	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books) { for (const FRelationTie& T : Pair.Value.Ties) { Archived += T.ArchivedCount; } }   // 来源超过上限丢掉的笔数
 	OutLines.Add(FString::Printf(TEXT("Network: %d books, %d ties (%d toward people), %d recent sources, %d archived"), Books, Ties, PersonTies, Sources, Archived));
 	FString LabelLine;
 	TArray<FName> LabelKeys;

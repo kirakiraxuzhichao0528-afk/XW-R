@@ -31,7 +31,7 @@ namespace
 	TArray<FInterestDef>& InterestRows() { static TArray<FInterestDef> Rows; return Rows; }
 	bool& InterestLoaded() { static bool b = false; return b; }
 
-	/** 显示名：奇珍类直接用资源表的名字（补完 C3a，不重复写），其余在 `Interests.<Id>.Name` */
+	/** 显示名：奇珍类直接用资源表的名字（不重复写），其余在 `Interests.<Id>.Name` */
 	FString InterestName(const FInterestDef& D, TArray<FString>* OutErrors)
 	{
 		return D.Category == EInterestCategory::Luxury

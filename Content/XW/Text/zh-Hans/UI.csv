@@ -395,6 +395,7 @@ UI.Talk.Intent.Promise,许诺
 UI.Talk.Intent.Threaten,威胁
 UI.Talk.Intent.Probe,试探
 UI.Talk.Intent.Soothe,安抚
+UI.Talk.Intent.ExploitCrush,利用痴情
 UI.Talk.Face.Praise,赞赏
 UI.Talk.Face.Nod,点头
 UI.Talk.Face.Frown,皱眉

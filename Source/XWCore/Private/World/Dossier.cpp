@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 角色档案（第一版落地 L8b-6；规则见 Dossier.h）
+// 角色档案（规则见 Dossier.h）
 
 #include "World/Dossier.h"
 
@@ -51,7 +51,7 @@ namespace
 		return DossierDefs().Find(Kind);
 	}
 
-	float DossierRecency(const FXWWorld& World, const FDossierEntry& E) { return FMath::Pow(DossierParams().RecencyDecay, (float)FMath::Max(0, World.GetCurrentTurn() - E.Turn)); }
+	float DossierRecency(const FXWWorld& World, const FDossierEntry& E) { return FMath::Pow(DossierParams().RecencyDecay, static_cast<float>(FMath::Max(0, World.GetCurrentTurn() - E.Turn))); }
 
 	FString DossierNameOf(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Name : FString(); }
 
@@ -95,7 +95,7 @@ void Add(FXWWorld& World, FPersonHandle Person, FName Kind, const FString& Text,
 {
 	FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster() || Text.IsEmpty()) { return; }
-	TArray<FDossierEntry>& List = P->Experiences.Notes;   // 一生记录（2.0 落地 B3-11）
+	TArray<FDossierEntry>& List = P->Experiences.Notes;   // 一生记录
 	FDossierEntry& E = List.AddDefaulted_GetRef();
 	E.Turn = World.GetCurrentTurn();
 	E.Kind = Kind;

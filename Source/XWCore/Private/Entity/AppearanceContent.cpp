@@ -1,9 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 //
-// ⚠️⚠️ **本文件是生成的，不要手改。**
+// ⚠️ **本文件是生成的，不要手改。**
 //    生成器：`Scripts/gen_appearance_catalogue.py`
 //    数据源：`RawAssets/2DMinimal-CharacterMaker/_parsed/parts.json`
-//    ⭐ 那份 JSON 同时也是 `XW` 侧资产的来源 —— **两边同源**。
+//    那份 JSON 同时也是 `XW` 侧资产的来源 —— **两边同源**。
 
 #include "Entity/AppearanceTypes.h"
 
@@ -288,7 +288,7 @@ namespace
 		bool bCanChangeColor;
 	};
 
-	const FSlotInfo Slots[(int32)EAppearanceSlot::Num] = {
+	const FSlotInfo Slots[static_cast<int32>(EAppearanceSlot::Num)] = {
 		{ Parts_Eye, 20, EAppearanceGroup::Eye, false, false },   // Eye
 		{ Parts_Hair, 26, EAppearanceGroup::Hair, true, true },   // Hair
 		{ Parts_Helmet, 76, EAppearanceGroup::Helmet, true, false },   // Helmet
@@ -312,11 +312,11 @@ namespace
 
 TArrayView<const FName> GetParts(EAppearanceSlot Slot)
 {
-	const FSlotInfo& Info = Slots[(int32)Slot];
+	const FSlotInfo& Info = Slots[static_cast<int32>(Slot)];
 	return TArrayView<const FName>(Info.Parts, Info.Count);
 }
 
-EAppearanceGroup GetGroup(EAppearanceSlot Slot) { return Slots[(int32)Slot].Group; }
+EAppearanceGroup GetGroup(EAppearanceSlot Slot) { return Slots[static_cast<int32>(Slot)].Group; }
 
 int32 GetTotalPartCount()
 {

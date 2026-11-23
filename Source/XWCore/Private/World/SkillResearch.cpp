@@ -48,11 +48,11 @@ namespace
 		}
 	} GSkillResearchCheck;
 
-	/** 星解锁的术式研究品级要认得（第一版落地 L2a，原在时代表） */
+	/** 星解锁的术式研究品级要认得 */
 	bool SkillGradeExistsForProgress(FName Id) { ESkillGrade Grade = ESkillGrade::D; return XWData::FindEnumByName(Id.ToString(), &GetSkillGradeId, Grade); }
 	FXWUnlockTargetRegistrar GSkillGradeUnlockTarget(EUnlockType::SkillGrade, &SkillGradeExistsForProgress);
 
-	// --- 图纸抄本这一类道具（序号 5，第一版落地 L9c T1）：一种，抄的是哪条记在实例的 Subject ---
+	// --- 图纸抄本这一类道具（序号 5）：一种，抄的是哪条记在实例的 Subject ---
 	void AppendCopies(TArray<FItemDef>& Out)
 	{
 		FItemDef& Def = Out.AddDefaulted_GetRef();
@@ -90,13 +90,13 @@ void GetCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, ESkillG
 	Out.Reset();
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
-	if (!XWProgress::IsUnlocked(EUnlockType::SkillGrade, FName(GetSkillGradeId(Grade)), Civ->Progress, World.GetTrees())) { return; }   // 星解锁的品级（L2a）
+	if (!XWProgress::IsUnlocked(EUnlockType::SkillGrade, FName(GetSkillGradeId(Grade)), Civ->Progress, World.GetTrees())) { return; }   // 星解锁的品级
 
-	const bool bUnique = (int32)Grade >= (int32)GlobalUniqueFrom(World.SkillResearchParams);
+	const bool bUnique = static_cast<int32>(Grade) >= static_cast<int32>(GlobalUniqueFrom(World.SkillResearchParams));
 	TArray<FCivilizationHandle> AllCivs;
 	World.GetEntities().GetAllCivilizations(AllCivs);
 
-	TSet<FName> WonderSkills;   // 建图时留给神迹的只能探神迹拿到（第一版落地 L5d；B6-19 起 S、A 都有）
+	TSet<FName> WonderSkills;   // 建图时留给神迹的只能探神迹拿到
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks) { WonderSkills.Append(Inst.RewardSkills); }
 
 	for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
@@ -115,10 +115,10 @@ void GetCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, ESkillG
 ESkillGrade GetResearchGrade(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	TArray<FName> Candidates;
-	for (int32 G = (int32)ESkillGrade::Num - 1; G >= 0; --G)
+	for (int32 G = static_cast<int32>(ESkillGrade::Num) - 1; G >= 0; --G)
 	{
-		GetCandidates(World, Civ, (ESkillGrade)G, Candidates);
-		if (Candidates.Num() > 0) { return (ESkillGrade)G; }
+		GetCandidates(World, Civ, static_cast<ESkillGrade>(G), Candidates);
+		if (Candidates.Num() > 0) { return static_cast<ESkillGrade>(G); }
 	}
 	return ESkillGrade::Num;
 }
@@ -135,14 +135,14 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 	World.GetCities().GetCitiesOf(CivHandle, OwnedCities);
 	for (FCityHandle City : OwnedCities)
 	{
-		// 效果「术式研究点数」（3d-3 起走效果骨架；原建筑表 Points 列）
+		// 效果「术式研究点数」（走效果骨架）
 		if (const float Gain = XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("SkillResearchPoints"), 0.0f); Gain > 0.0f)
 		{
 			Civ->Points.FindOrAdd(ResearchPointId) += Gain;
 		}
 	}
 
-	// --- 够本级的价钱就随机得一条（2.0 落地 B6-19：不再先抽图纸） ---
+	// --- 够本级的价钱就随机得一条 ---
 	float* Stock = Civ->Points.Find(ResearchPointId);
 	if (!Stock) { return; }
 
@@ -151,7 +151,7 @@ void TickCivilization(FXWWorld& World, FCivilizationHandle CivHandle, TArray<FNa
 	{
 		const ESkillGrade Grade = GetResearchGrade(World, CivHandle);
 		if (Grade == ESkillGrade::Num) { break; }
-		const float Cost = World.SkillResearchParams.UnlockCost[(int32)Grade];
+		const float Cost = World.SkillResearchParams.UnlockCost[static_cast<int32>(Grade)];
 		if (*Stock < Cost) { break; }
 		GetCandidates(World, CivHandle, Grade, Candidates);
 		const FName Skill = Candidates[World.GetRandom(EXWRandom::Research).RandRange(0, Candidates.Num() - 1)];
@@ -180,19 +180,19 @@ bool HasBlueprint(const FCivilization& Civ, FName Skill)
 
 bool Knows(const FCivilization& Civ, FName Skill)
 {
-	return HasBlueprint(Civ, Skill);   // B6-19 起拿到就会
+	return HasBlueprint(Civ, Skill);   // 拿到就会
 }
 
 int32 GetGradeIndex(FName Skill)
 {
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-	return Def ? (int32)Def->Grade : INDEX_NONE;
+	return Def ? static_cast<int32>(Def->Grade) : INDEX_NONE;
 }
 
 bool IsUniqueGrade(const FXWWorld& World, FName Skill)
 {
 	const int32 Grade = GetGradeIndex(Skill);
-	return Grade != INDEX_NONE && Grade >= (int32)GlobalUniqueFrom(World.SkillResearchParams);
+	return Grade != INDEX_NONE && Grade >= static_cast<int32>(GlobalUniqueFrom(World.SkillResearchParams));
 }
 
 float GetCopyCost(const FXWWorld& World, FName Skill)
@@ -222,7 +222,7 @@ FItemHandle MakeCopy(FXWWorld& World, FCityHandle City, FName Skill)
 	FItemInstance It;
 	It.DefId = CopyResultId;
 	It.Subject = Skill;
-	It.Tier = (uint8)Grade;
+	It.Tier = static_cast<uint8>(Grade);
 	return XWItems::PlaceInstance(World, MoveTemp(It), FItemLocation::InCity(City));
 }
 
@@ -267,7 +267,7 @@ bool UseCopy(FXWWorld& World, FCivilizationHandle CivHandle, FItemHandle Item)
 	FName Skill;
 	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || !IsCopy(World, Item, &Skill) || HasBlueprint(*Civ, Skill)) { return false; }   // 本国已有：留着卖
-	AddBlueprint(*Civ, Skill);   // B6-19 起直接会
+	AddBlueprint(*Civ, Skill);   // 直接会
 	Civ->SkillBlueprints.Last().bFromCopy = true;
 	XWItems::Destroy(World, Item);   // 抄本不凝固理性，销毁不动池子
 	UE_LOG(LogXWCore, Log, TEXT("[XW.SkillResearch] %s used a blueprint copy of %s"), *Civ->Name, *Skill.ToString());

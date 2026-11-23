@@ -23,12 +23,12 @@ namespace
 float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 {
 	const FAgingParams& P = World.AgingParams;
-	const float Life = GetSequenceLifespan(Person.Rank);   // 序列表（重做落地 3b）；负数 = 不老死
+	const float Life = GetSequenceLifespan(Person.Rank);   // 序列表；负数 = 不老死
 	if (Life < 0.0f) { return -1.0f; }
-	// 折寿（透支伤身，第一版落地 L3a-1）照减；不老死的阶不减
+	// 折寿（人格标签的寿命效果写进来，正数是加寿）照减；不老死的阶不减
 	// 不减到负数：负数在这里表示「不老死」
 	if (Person.Rank != ESequenceRank::Mortal) { return FMath::Max(0.0f, Life - Person.LifespanLost); }
-	// -1 ~ 1，两次取平均：中间多、两头少（三角分布，2026-10-24 用户定）；只有凡人上下浮动
+	// -1 ~ 1，两次取平均：中间多、两头少（三角分布）；只有凡人上下浮动
 	const float Roll = HashUnit(Handle, 0) + HashUnit(Handle, -1) - 1.0f;
 	return FMath::Max(0.0f, Life + Roll * P.MortalVariance - Person.LifespanLost);
 }
@@ -54,8 +54,8 @@ int32 Tick(FXWWorld& World)
 		if (!Person || Person->IsMonster()) { continue; }
 		++Person->Age;
 		const float Lifespan = GetLifespan(World, H, *Person);
-		// 衰老（2.0 落地 B3-2）：过了寿命的一定比例，四维的当前值一年年往下掉，快到寿命时掉得快；不老死的人不衰老
-		if (Lifespan > 0.0f && Person->Age > FMath::Max(Lifespan * P.DeclineStartShare, (float)XWLifeStage::GetAdultAge()))
+		// 衰老：过了寿命的一定比例，四维的当前值一年年往下掉，快到寿命时掉得快；不老死的人不衰老
+		if (Lifespan > 0.0f && Person->Age > FMath::Max(Lifespan * P.DeclineStartShare, static_cast<float>(XWLifeStage::GetAdultAge())))
 		{
 			const float Rate = Person->Age >= Lifespan * P.DeclineLateShare ? P.DeclineLatePerYear : P.DeclinePerYear;
 			for (float& Value : Person->Attributes.Values) { Value *= FMath::Max(0.0f, 1.0f - Rate); }
@@ -71,7 +71,7 @@ int32 Tick(FXWWorld& World)
 		{
 			UE_LOG(LogXWCore, Log, TEXT("[XW.Aging] %s died of old age (age %d, lifespan %.0f)"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
 		}
-		World.KillPerson(H, FPersonHandle(), TEXT("OldAge"));   // 死因给死亡通知（灭亡结局读，L2d）
+		World.KillPerson(H, FPersonHandle(), TEXT("OldAge"));   // 死因给死亡通知（灭亡结局读）
 	}
 	return Dying.Num();
 }

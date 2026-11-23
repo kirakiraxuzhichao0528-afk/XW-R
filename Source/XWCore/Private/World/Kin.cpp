@@ -14,11 +14,11 @@ namespace
 	const FName KinMotherKind(TEXT("Mother"));
 	const FName KinSpouseKind(TEXT("Spouse"));
 	const FName KinExSpouseKind(TEXT("ExSpouse"));
-	const FName KinWidowedCounter(TEXT("Widowed"));      // 前配偶里丧偶的那几位（2.0 落地 B4-6：亡配偶并进前配偶，离还是丧记在计数上）
-	const FName KinPoliticalCounter(TEXT("Political"));  // 政治联姻（B4-6：不另存身份，记成这段婚姻的来由）
+	const FName KinWidowedCounter(TEXT("Widowed"));      // 前配偶里丧偶的那几位（离还是丧记在这个计数上）
+	const FName KinPoliticalCounter(TEXT("Political"));  // 政治联姻（不另存身份，记成这段婚姻的来由）
 	const FName KinAdoptiveKind(TEXT("Adoptive"));
 
-	/** 他对谁有这个标签（第一个；排他的种类最多一个）。亚当跳过：亚当之子的父母只算名分（第一版落地 L5c，亲属卡「亚当之子」） */
+	/** 他对谁有这个标签（第一个；排他的种类最多一个）。亚当跳过：亚当之子的父母只算名分 */
 	FPersonHandle KinFirstLabeled(const FXWWorld& World, FPersonHandle Person, FName Kind)
 	{
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
@@ -55,7 +55,7 @@ namespace
 		Out.Reset();
 		KinAddUnique(Out, Person);
 		TArray<FPersonHandle> Parents = { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) };
-		XWKin::GetAdoptiveParents(World, Person, Parents);   // 养父母推算照亲生（L6）
+		XWKin::GetAdoptiveParents(World, Person, Parents);   // 养父母推算照亲生
 		for (FPersonHandle Parent : Parents)
 		{
 			if (!Parent.IsSet()) { continue; }
@@ -65,7 +65,7 @@ namespace
 		}
 	}
 
-	/** 丧偶（听死亡事件）：活着的一方把配偶改成前配偶，记一笔「丧偶」（2.0 落地 B4-6） */
+	/** 丧偶（听死亡事件）：活着的一方把配偶改成前配偶，记一笔「丧偶」 */
 	void OnKinDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle /*Slayer*/, FName /*Cause*/)
 	{
 		const FPersonHandle Spouse = XWKin::GetSpouse(World, Dead);
@@ -100,9 +100,9 @@ FPersonHandle GetMother(const FXWWorld& World, FPersonHandle Person) { return Ki
 void GetChildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
 {
 	Out.Reset();
-	if (Person.IsSet() && Person == World.Adam) { return; }   // 亚当这一层只算名分：他的孩子不算他的子女（L5c）
+	if (Person.IsSet() && Person == World.Adam) { return; }   // 亚当这一层只算名分：他的孩子不算他的子女
 	TArray<FNetNode> Subjects;
-	for (FName Kind : { KinFatherKind, KinMotherKind, KinAdoptiveKind })   // 养子女照亲生算（L6）
+	for (FName Kind : { KinFatherKind, KinMotherKind, KinAdoptiveKind })   // 养子女照亲生算
 	{
 		XWNetwork::FindSubjectsToward(World, FNetNode::Of(Person), Kind, Subjects);
 		for (const FNetNode& N : Subjects) { KinAddUnique(Out, N.AsPerson()); }
@@ -177,7 +177,7 @@ void GetLateSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonH
 
 bool IsPoliticalMarriage(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 {
-	return XWNetwork::HasLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B)) && XWNetwork::GetCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter) > 0;   // 这段婚姻的来由（2.0 落地 B4-6）
+	return XWNetwork::HasLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B)) && XWNetwork::GetCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter) > 0;   // 这段婚姻的来由
 }
 
 bool IsCloseKin(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
@@ -206,7 +206,7 @@ bool Marry(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bPolitical, F
 	if (!A.IsSet() || !B.IsSet() || A == B || GetSpouse(World, A).IsSet() || GetSpouse(World, B).IsSet()) { return false; }
 	if (!World.GetEntities().FindPerson(A) || !World.GetEntities().FindPerson(B)) { return false; }
 	if (!XWNetwork::SetLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B), true, Reason)) { return false; }   // 对称：两边一起写
-	if (bPolitical) { XWNetwork::AddCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter); XWNetwork::AddCount(World, FNetNode::Of(B), FNetNode::Of(A), KinPoliticalCounter); }   // 政治联姻记成来由（B4-6）
+	if (bPolitical) { XWNetwork::AddCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter); XWNetwork::AddCount(World, FNetNode::Of(B), FNetNode::Of(A), KinPoliticalCounter); }   // 政治联姻记成来由
 	return true;
 }
 

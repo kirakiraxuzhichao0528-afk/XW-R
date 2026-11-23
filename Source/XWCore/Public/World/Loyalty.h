@@ -10,7 +10,7 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 倒戈（重做落地 1e-2，2026-10-18 就地改写原忠诚度；卡片 LAND.Loyalty「倒戈」）
+ * 倒戈（卡片 LAND.Loyalty「倒戈」）
  * ============================================================================
  *
  * 城归谁，由城里的人对国家、对王的立场推出（立场存在关系网络里）：
@@ -20,13 +20,13 @@ class FXWWorld;
  *
  *   每年投票：城主占 `GovernorShare`（城主不在任时归市民），市民平分其余；
  *   倒向同一国的票 > `DefectThreshold` 就倒向它 —— 忠于本国的人出城（出不了城的算中立，跟城走），
- *   其余的人跟城换国。政体第 5 步落地后票数按政体（体制表 `Regimes.csv`，5f），见倒戈卡。
+ *   其余的人跟城换国。票数按政体（体制表 `Regimes.csv`），见倒戈卡。
  *
  *   没倒戈、城里过半的人对本国认同 < `DisbandIdentityBelow`：散伙 —— 城脱离本国，成了无信仰之城（与文明覆灭同一种城），
  *   忠于本国的人出城，其余的人留在城里变成无归属的人。
  *
- *   驻军（1e-2c）：城里心向本国、站得起来的人按序列算强度，每年让心向别国的人畏惧本国王（进忠诚），
- *   没被压服的心向别国者是抵抗者：按几率变成反抗者（失控者），并让城的产出打折。没有固定期限，全看认同与畏惧。
+ *   驻军：城里心向本国、站得起来的人按序列算强度，每年让心向别国的人畏惧本国王（进忠诚），
+ *   没被压服的心向别国者是抵抗者，让城的产出打折。没有固定期限，全看认同与畏惧。
  *
  *   每年还把城对人心的拉扯写进认同：邻国吸引（外国公民压力大过本国时）、本国的照料（建筑、政令、信条、
  *   厌战、犹格信仰动荡，数据里都是每年的值）。
@@ -37,12 +37,12 @@ class FXWWorld;
 struct FCityCare
 {
 	float Buildings = 0.0f;      // 建筑（`Buildings.csv` 的 IdentityPerYear）
-	float Governance = 0.0f;     // 政体与政令（CityIdentity、GarrisonIdentity，按城主缩放）
+	float Governance = 0.0f;     // 政体（现在没有来源，恒为 0，留着显示）
 
 	float GetTotal() const { return Buildings + Governance; }
 };
 
-/** 一座城的驻军与抵抗（1e-2c，全由关系网络推出） */
+/** 一座城的驻军与抵抗（全由关系网络推出） */
 struct FCityGarrison
 {
 	/** 城里本国的人（不数怪物） */
@@ -54,11 +54,11 @@ struct FCityGarrison
 	/** 驻军强度：心向本国、站得起来的人按序列的系数之和（序列表 `GarrisonWeight`） */
 	float Strength = 0.0f;
 
-	float GetResistShare() const { return People > 0 ? (float)Resisters / (float)People : 0.0f; }
+	float GetResistShare() const { return People > 0 ? static_cast<float>(Resisters) / static_cast<float>(People) : 0.0f; }
 };
 
 /** 一座城现在的投票：票最多的那个外国、它拿到的票占比（没人倒向别国时为空、0） */
-/** 攻下的城下的令（第 5 步 5k） */
+/** 攻下的城下的令 */
 enum class EPacifyResult : uint8
 {
 	Ok = 0,
@@ -76,14 +76,14 @@ struct FDefectionPoll
 {
 	FCivilizationHandle LeaningTo;
 	float Share = 0.0f;
-	/** 合起来投时有几座城（1 = 只有这座；5k 封建、贵族按领地） */
+	/** 合起来投时有几座城（1 = 只有这座；封建、贵族按领地） */
 	int32 Cities = 1;
 };
 
 namespace XWLoyalty
 {
 	/**
-	 * 攻下的城下令（第 5 步 5k，用户定）：攻下后 `PacifyWindowYears` 年内，三选一、一次。
+	 * 攻下的城下令：攻下后 `PacifyWindowYears` 年内，三选一、一次。
 	 * Conciliate 怀柔：`PacifyYears` 年内产出打折，城里的人每年对新王好感、信任 + ·
 	 * Suppress 镇压：当场处死对外国认同最高的 `SuppressCount` 人（城主、王除外），其余人恐惧，死者的亲属好友记仇 ·
 	 * Edify 教化：`PacifyYears` 年内城里的人每年对本国主神信仰度 +（改了信，旧主的同信回拉就断了）
@@ -110,14 +110,14 @@ namespace XWLoyalty
 	XWCORE_API FCityGarrison GetGarrison(FCityHandle City, const FXWWorld& World);
 
 	/**
-	 * 每年、立场之前（1e-2c）：驻军压服 —— 心向别国的人对本国王的畏惧 +、恐惧 +。
+	 * 每年、立场之前：驻军压服 —— 心向别国的人对本国王的畏惧 +、恐惧 +。
 	 * 放在立场前，立场算忠诚时就看得到这份畏惧，刚打下的城第一个年头就能压住
 	 */
 	XWCORE_API void TickYearPressure(FXWWorld& World);
 
 	/**
 	 * 每年、民心之后：邻国吸引、本国照料写进认同（放在立场后，免得挡住入籍时的起始认同），
-	 * 再抵抗（抵抗者按几率变反抗者）、投票，过线的城倒戈（编年史「城倒戈」），没倒戈但人心散了的城散伙（编年史「城散伙」）
+	 * 再投票，过线的城倒戈（编年史「城倒戈」），没倒戈但人心散了的城散伙（编年史「城散伙」）
 	 */
 	XWCORE_API void TickYearJudge(FXWWorld& World);
 }

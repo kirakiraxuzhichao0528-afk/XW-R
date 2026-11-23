@@ -434,6 +434,8 @@ namespace
 		V.Field(TEXT("StartDivinity"), P.StartDivinity);
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
+		V.Field(TEXT("InnerVoiceLine"), P.InnerVoiceLine);
+		V.Field(TEXT("InnerVoiceExpYears"), P.InnerVoiceExpYears);
 	}
 
 	void Visit(FWarScoreParams& P, FXWParamVisitor& V)   // 战果（2.0 落地 B8-8）
@@ -955,6 +957,7 @@ namespace
 	{
 		V.Field(TEXT("GoodLine"), P.GoodLine);
 		V.Field(TEXT("BadLine"), P.BadLine);
+		V.Field(TEXT("ExploitCrushDislike"), P.ExploitCrushDislike);
 		V.Field(TEXT("TendencyWeight"), P.TendencyWeight);
 		V.Field(TEXT("KeepClosed"), P.KeepClosed);
 		V.Field(TEXT("FollowUps"), P.FollowUps);

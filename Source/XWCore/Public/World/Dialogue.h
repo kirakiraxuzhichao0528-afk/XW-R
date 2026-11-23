@@ -44,6 +44,8 @@ struct FDialogueParams
 {
 	/** 恩 − 恨 + 倾向 × TendencyWeight 到这么多是好的一档、不到 BadLine 是坏的一档 */
 	float GoodLine = 20.0f;
+	/** 利用痴情：他暗恋的人在场，对王的厌恶 + */
+	float ExploitCrushDislike = 5.0f;
 	float BadLine = -20.0f;
 	float TendencyWeight = 0.4f;
 	/** 关了的对话留最近几场 */
@@ -241,6 +243,8 @@ namespace XWDialogue
 	/** 规则算的那一档（0 坏 · 1 中 · 2 好）：他对王的恩 − 恨 + 意图看的倾向 */
 	XWCORE_API int32 GetRuleTier(const FXWWorld& World, FPersonHandle Guest, FPersonHandle Host, FName Intent);
 	XWCORE_API bool IsIntent(FName Intent);
+	/** 他正在暗恋的人（暗恋的里爱慕最深的那一个，`XWRomance::HasCrush`）；没有返回空。意图「利用痴情」只对有的人能用 */
+	XWCORE_API FPersonHandle FindCrushOf(const FXWWorld& World, FPersonHandle Guest);
 
 	/** 议事会按议题该拉谁上殿（负责人、主题里的人、递奏章的人、同一机构的官，再按品补；至多 Seats 人） */
 	XWCORE_API void GetCouncilMembers(const FXWWorld& World, FCivilizationHandle Civ, int32 CaseThread, int32 Seats, TArray<FPersonHandle>& Out);

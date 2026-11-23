@@ -79,7 +79,7 @@ namespace
 	/** 效果骨架的提供方：身上有异化的人拿到那一行的四维 */
 	void Provide(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Mutations");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Mutations");   // 性能取样
 		if (Target.Scope != EModifierScope::Person) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Target.Person);
 		const FMutationDef* Def = P && !P->Mutation.IsNone() ? Find(P->Mutation) : nullptr;

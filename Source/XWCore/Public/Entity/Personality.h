@@ -7,7 +7,7 @@
 
 /**
  * ============================================================================
- * 性格：荣格八维（重做落地 0a，2026-10-17 用户定）
+ * 性格：荣格八维
  * ============================================================================
  *
  * 一个人的性格 = 八个功能分（Ni Ne Si Se Ti Te Fi Fe，各 0~100）+ 十六型之一。
@@ -42,12 +42,12 @@ struct FPersonalityParams
 };
 
 /**
- * 倾向（「爱做哪一类事」；不是人格种类）。2.0 落地 B3-4（世界构造第七节「一张倾向表」）起和原来的 5 个性格系数并成这一张：
+ * 倾向（「爱做哪一类事」；不是人格种类），世界构造第七节「一张倾向表」，性格系数也从这一张换算：
  * 权重在 `AI/Tendencies.csv`，读表与算法都在性格模块，规则兜底（`XWAIUtility::GetTendency`，带劣势失控）和人际、关系网络、听令（`XWPersonality::GetTrait`）都往下读这里
  */
 enum class ETendency : uint8
 {
-	Extraversion = 0,   // 外向：人际的事想得勤、联姻、结盟、宴请；原「合群」：相处变化得快
+	Extraversion = 0,   // 外向：人际的事想得勤、联姻、结盟、宴请；相处变化得快
 	Boldness,           // 胆量
 	Compassion,         // 慈悲
 	Greed,              // 贪：城主贪多少、情欲涨多快
@@ -118,7 +118,7 @@ namespace XWPersonality
 
 	/**
 	 * 某一档的题，顺序固定：按测的东西分组（八个功能 + 内外向），组内照表的顺序，再轮流各取一题，
-	 * 同一个功能的题不扎堆（重做落地 0d 用户定）
+	 * 同一个功能的题不扎堆
 	 */
 	XWCORE_API void GetQuestions(EPersonalityTier Tier, TArray<const FPersonalityQuestion*>& Out);
 
@@ -132,10 +132,10 @@ namespace XWPersonality
 	XWCORE_API FPersonality Roll(FRandomStream& Stream);
 
 	/** 一型的标准八维：栈里四个位置照基准分，其余四个是影子 */
-	XWCORE_API void GetTemplate(const FPersonalityTypeDef& Type, float (&Out)[(int32)ECognitiveFunction::Num]);
+	XWCORE_API void GetTemplate(const FPersonalityTypeDef& Type, float (&Out)[static_cast<int32>(ECognitiveFunction::Num)]);
 
 	/**
-	 * 给大模型人设用的一段性格（重做落地 0c）：类型、功能栈、主导功能平时的样子、压力大时劣势失控的样子。
+	 * 给大模型人设用的一段性格：类型、功能栈、主导功能平时的样子、压力大时劣势失控的样子。
 	 * 文字全在文字表（`Prompt.Personality`、`Personality.Function.<Id>.Trait / Stress`）；还没定类型时只给四个字母。
 	 */
 	XWCORE_API FString DescribeForPrompt(const FPersonality& Personality);
@@ -150,9 +150,9 @@ namespace XWPersonality
 	/** 倾向的读数 0 ~ 100：50 + Σ 权重 × (功能分 − 50) + 类型字母；`Gripped` 是这时失控的劣势功能（分临时加 `GripBoost`），不失控传 Num */
 	XWCORE_API float GetTendencyScore(const FPersonality& Personality, ETendency Tendency, ECognitiveFunction Gripped = ECognitiveFunction::Num, float GripBoost = 0.0f, bool bLetters = true);
 
-	/** 性格系数：倾向换成 `TraitBase` ~ `TraitBase + TraitSpan`（0.8 ~ 1.25）的乘数，乘在「同一件事在他心里激起多大波澜」上；不带劣势失控（读口在实体层，没有心境）、不加类型字母（只看八维，和原来的 5 个系数一样） */
+	/** 性格系数：倾向换成 `TraitBase` ~ `TraitBase + TraitSpan`（0.8 ~ 1.25）的乘数，乘在「同一件事在他心里激起多大波澜」上；不带劣势失控（读口在实体层，没有心境）、不加类型字母（只看八维） */
 	XWCORE_API float GetTrait(const FPersonality& Personality, ETendency Tendency);
 
 	/** 用八维挑最像的一型（打分用；`AttitudeLean` > 0 偏外向，只在打平时用） */
-	XWCORE_API FName MatchType(const float (&Functions)[(int32)ECognitiveFunction::Num], float AttitudeLean = 0.0f);
+	XWCORE_API FName MatchType(const float (&Functions)[static_cast<int32>(ECognitiveFunction::Num)], float AttitudeLean = 0.0f);
 }

@@ -51,7 +51,7 @@ namespace XWC3TalkImpl
 	int32& RevealDialogue() { static int32 V = INDEX_NONE; return V; }
 	double& NextReveal() { static double V = 0.0; return V; }
 
-	const FName IntentIds[] = { TEXT("Persuade"), TEXT("Promise"), TEXT("Threaten"), TEXT("Probe"), TEXT("Soothe") };
+	const FName IntentIds[] = { TEXT("Persuade"), TEXT("Promise"), TEXT("Threaten"), TEXT("Probe"), TEXT("Soothe"), TEXT("ExploitCrush") };
 	const FName FaceIds[] = { TEXT("Praise"), TEXT("Nod"), TEXT("Frown"), TEXT("Grim"), TEXT("Sneer") };
 
 	const FDialogue* Open()
@@ -464,6 +464,7 @@ namespace XWC3TalkImpl
 			TSharedRef<SHorizontalBox> Intents = SNew(SHorizontalBox);
 			for (const FName It : IntentIds)
 			{
+				if (It == FName(TEXT("ExploitCrush")) && (!Target().IsSet() || !XWC3Court::World() || !XWDialogue::FindCrushOf(*XWC3Court::World(), Target()).IsSet())) { continue; }   // 利用痴情：只对正在暗恋某人的人
 				const bool bOn = Intent() == It;
 				Intents->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
 				[SNew(SButtonC3).Kind(bOn ? EButton::God : EButton::Paper).Width(bOn ? 100.f : 76.f).Text(XWText::Get(*(TEXT("UI.Talk.Intent.") + It.ToString()))).OnClicked(FSimpleDelegate::CreateLambda([It]() { Intent() = It; }))];

@@ -9,21 +9,20 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 关系网络：存储与统一入口（重做落地 1a，2026-10-17 用户定）
+ * 关系网络：存储与统一入口
  * ============================================================================
  *
  * 只「存、查、记账」，不判断。改关系的规则留在各自的系统里，通过这里的入口写；要用关系的系统来这里读。
- * 设计见 `DevDocs/2-Systems/BASE/关系网络.md` 第十一节。
+ * 设计见 `DevDocs/2-Systems/SOCIETY/关系网络.md`。
  *
- * 【每对一条】（用户定 1 甲，借 Neighborly / TDRS）
+ * 【每对一条】（借 Neighborly / TDRS）
  *   每个主体一本关系簿；他和每个打过交道的对象各一条（`FRelationTie`），条里放各项数值、各个身份、
  *   第一次与最近一次交集的回合、最近几笔来源。有这一条 = 两人有过交集。人死了关系簿不删（记住所有）。
  *
  * 【四个模块】情感（人对人的数值）· 身份（人对人的标签）· 立场（对文明 / 人 / 神的数值）· 心境（对象是自己）。
  *   种类在 `RelationKinds.csv`：模块、组、取值、对象、排他、对称（借 flecs 的关系特性）。规则按模块与组读（`C0-12`）。
  *
- * 【来源】每条留最近 N 笔（`Params.csv` 的 Network 段，默认 10）；更早的丢掉，只在 `ArchivedCount` 记个数
- *   （原来移进旧账 `Archive` 单独存档，没人读，2026-11-20 冗余审计 S3-52 删，用户第 151 问）。
+ * 【来源】每条留最近 N 笔（`Params.csv` 的 Network 段，默认 10）；更早的丢掉，只在 `ArchivedCount` 记个数。
  *
  * 【死者】写关系时顺手记下对象（和主体）的名字与文明（`Names`），人死后照样显示得出。
  * ============================================================================
@@ -32,31 +31,31 @@ class FXWWorld;
 /** 关系的模块 */
 enum class ERelationModule : uint8
 {
-	/** 情感：人对人，数值（好感、信任、怨恨……） */
+	/** 情感：人对人，数值（好感、信任、恨……） */
 	Emotion = 0,
-	/** 身份：人对人，标签（挚友、恋人、宿敌……） */
+	/** 身份：人对人，标签（挚友、恋人、血仇……） */
 	Bond,
 	/** 立场：对文明、对人（君主、城主）、对神，数值（认同、忠诚、信仰……） */
 	Stance,
 	/** 心境：对象是自己，数值（悲痛、愤怒……） */
 	Mood,
-	/** 国际关系：文明对文明（主体是文明），数值（关系值的各类记账、信仰摩擦；重做落地 1g） */
+	/** 国际关系：文明对文明（主体是文明），数值（关系值的各类记账、信仰摩擦） */
 	Nation,
-	/** 血缘：人对人，标签（孩子 → 父、母；只存这两条，别的亲属现推；第 2 步 2a） */
+	/** 血缘：人对人，标签（孩子 → 父、母；只存这两条，别的亲属现推） */
 	Kin,
-	/** 婚姻：人对人，标签（配偶、前配偶、亡配偶、政治联姻；2a） */
+	/** 婚姻：人对人，标签（配偶、前配偶；丧偶、政治联姻记在计数上） */
 	Marriage,
-	/** 组织关系：人对组织，标签（家族成员、族长；第 2 步 2d，第 5 步政体的职位也放这里） */
+	/** 组织关系：人对组织，标签（家族成员、族长……） */
 	Organization,
-	/** 神对人：神 → 人（注视度、被注视；重做落地 3c-2a） */
+	/** 神对人：神 → 人（注视度、被注视） */
 	Divine,
-	/** 兴趣：神或人 → 兴趣（神所爱的原始欲望；以后人的好恶；3c-2a） */
+	/** 兴趣：神或人 → 兴趣（神所爱的原始欲望、人的性向、技艺熟练……） */
 	Interest,
-	/** 组织的资产：组织 → 城，标签（控制；骨架-领地，第 5 步 5-0） */
+	/** 组织的资产：组织 → 城，标签（控制） */
 	Asset,
-	/** 职守：人 → 城 / 文明，标签（城主、君主；一个对象只有一位，网络里有反查；第 5 步 5a） */
+	/** 职守：人 → 城 / 文明，标签（城主、君主；一个对象只有一位，网络里有反查） */
 	Office,
-	/** 个人目标：人 → 对象 / 自己 / 神，标签、排他（求爱、复仇、往上爬……；规则兜底每年想，第一版落地 L8c4） */
+	/** 个人目标：人 → 对象 / 自己 / 神，标签、排他（求爱、复仇、往上爬……；规则兜底每年想） */
 	Aim,
 
 	Num
@@ -71,12 +70,12 @@ enum class ENetNodeKind : uint8
 	God,
 	/** 心境的对象：主体自己 */
 	Self,
-	/** 组织（家族；第 5 步还有元老院、王庭……）：Index = 组织表里的 Id（2d） */
+	/** 组织（家族、派系、差事队伍……）：Index = 组织表里的 Id */
 	Organization,
 
-	/** 兴趣（兴趣清单 `Interests.csv` 的一行）：Index = 行号，表只能往后加（`C0-10`；3c-2a） */
+	/** 兴趣（兴趣清单 `Interests.csv` 的一行）：Index = 行号，表只能往后加（`C0-10`） */
 	Interest,
-	/** 城（组织的资产「控制」的对象；骨架-领地，第 5 步 5-0） */
+	/** 城（职守、组织的资产「控制」的对象） */
 	City,
 
 	Num
@@ -114,12 +113,12 @@ struct FNetNode
 		if (A.Index != B.Index) { return A.Index < B.Index; }
 		return A.Generation < B.Generation;
 	}
-	friend uint32 GetTypeHash(const FNetNode& N) { return HashCombine(HashCombine(::GetTypeHash((uint8)N.Kind), ::GetTypeHash(N.Index)), ::GetTypeHash(N.Generation)); }
+	friend uint32 GetTypeHash(const FNetNode& N) { return HashCombine(HashCombine(::GetTypeHash(static_cast<uint8>(N.Kind)), ::GetTypeHash(N.Index)), ::GetTypeHash(N.Generation)); }
 	friend FArchive& operator<<(FArchive& Ar, FNetNode& N)
 	{
-		uint8 K = (uint8)N.Kind;
+		uint8 K = static_cast<uint8>(N.Kind);
 		Ar << K << N.Index << N.Generation;
-		N.Kind = (ENetNodeKind)K;
+		N.Kind = static_cast<ENetNodeKind>(K);
 		return Ar;
 	}
 };
@@ -133,13 +132,13 @@ struct FRelationKindDef
 	FName Group;
 	/** true = 身份（有或没有）；false = 数值 0~100 */
 	bool bLabel = false;
-	/** 主体是什么（表里 Subject 列：人 / 文明 / 神；3c-2a 起写进数据） */
+	/** 主体是什么（表里 Subject 列：人 / 文明 / 神） */
 	ENetNodeKind Subject = ENetNodeKind::Person;
 	/** 对象是什么 */
 	ENetNodeKind Target = ENetNodeKind::Person;
-	/** 排他：同一时间只能对一个对象有（第一版都不排他） */
+	/** 排他：同一时间只能对一个对象有 */
 	bool bExclusive = false;
-	/** 对称：写一边，两边都有（人对人、国与国的身份；国与国 L1d 放开） */
+	/** 对称：写一边，两边都有（人对人、国与国的身份） */
 	bool bSymmetric = false;
 	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理以后接 */
 	bool bKeepOnDeath = true;
@@ -151,7 +150,7 @@ struct FRelationKindDef
 	FString Name;
 };
 
-/** `RelationCounters.csv` 的一行（第一版落地 L1d）：关系上可以带的一种计数 */
+/** `RelationCounters.csv` 的一行：关系上可以带的一种计数 */
 struct FRelationCounterDef
 {
 	FName Id;
@@ -168,7 +167,7 @@ struct FRelationSource
 	FName Kind;
 	/** 哪件事（规则写进来的事由 Id；开发命令写 Dev） */
 	FName Reason;
-	/** 最近一次的回合；合并过的来源从 SinceTurn 到 Turn（1b） */
+	/** 最近一次的回合；合并过的来源从 SinceTurn 到 Turn */
 	int32 Turn = 0;
 	int32 SinceTurn = 0;
 	/** 数值加了多少；身份：+1 设上、-1 撤掉 */
@@ -196,7 +195,7 @@ struct FRelationValue
 	}
 };
 
-/** 一个计数：两人一起经历某件事的次数（一起打过几仗、救过几次；1b 身份的条件读） */
+/** 一个计数：两人一起经历某件事的次数（一起打过几仗、救过几次；身份的条件读） */
 struct FRelationCounter
 {
 	FName Id;
@@ -279,7 +278,7 @@ struct FNetNodeName
 	}
 };
 
-/** 一个组织（第 2 步 2d：家族；第 5 步政体的元老院、王庭也是）。在关系网络里是一个点（`FNetNode::OfOrganization(Id)`） */
+/** 一个组织（家族、派系、差事队伍……）。在关系网络里是一个点（`FNetNode::OfOrganization(Id)`） */
 struct FNetOrganization
 {
 	int32 Id = INDEX_NONE;
@@ -292,28 +291,28 @@ struct FNetOrganization
 	int32 FoundedTurn = 0;
 	/** 断绝了（家族里一个活人都没有）；记录留着 */
 	bool bEnded = false;
-	/** 教会、教派（5j）：哪位神的途径 */
+	/** 教会、教派：哪位神的途径 */
 	FName Pathway;
 
 	friend FArchive& operator<<(FArchive& Ar, FNetOrganization& O)
 	{
-		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded << O.Pathway;   // 教派的教义 2026-11-08 删（D2-6）
+		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded << O.Pathway;
 		return Ar;
 	}
 };
 
-/** 全世界的关系网络（`FXWWorld::Network`；关系簿与名字一段、旧账另一段、组织表一段进存档） */
+/** 全世界的关系网络（`FXWWorld::Network`；关系簿与名字一段、组织表一段进存档） */
 struct FRelationNetwork
 {
 	TMap<FNetNode, FRelationBook> Books;
 	TMap<FNetNode, FNetNodeName> Names;
-	/** 组织表（2d）：Id 就是下标，不删（断绝了也留着） */
+	/** 组织表：Id 就是下标，不删（断绝了也留着） */
 	TArray<FNetOrganization> Organizations;
-	/** 职守的反查（5a）：种类 → 对象 → 谁担任；不进存档，读档时从关系簿重建（`RebuildHolders`） */
+	/** 职守的反查：种类 → 对象 → 谁担任；不进存档，读档时从关系簿重建（`RebuildHolders`） */
 	TMap<FName, TMap<FNetNode, FNetNode>> Holders;
-	/** 反查（第一版落地 L8c1-1，2026-10-26）：对象 → 对它有关系的主体（关系只建不删，开关系时记）；不进存档，读档时从关系簿重建（`RebuildHolders`） */
+	/** 反查：对象 → 对它有关系的主体（关系只建不删，开关系时记）；不进存档，读档时从关系簿重建（`RebuildHolders`） */
 	TMap<FNetNode, TArray<FNetNode>> Inbound;
-	/** 身份的反查（L8c1-1 补）：种类 → 对象 → 带这个身份的主体；写身份时增删，不进存档，读档时重建 */
+	/** 身份的反查：种类 → 对象 → 带这个身份的主体；写身份时增删，不进存档，读档时重建 */
 	TMap<FName, TMap<FNetNode, TArray<FNetNode>>> LabelIn;
 
 	void Reset()
@@ -330,15 +329,15 @@ struct FRelationNetwork
 /** 关系网络的数值（`Params.csv` 的 Network 段） */
 struct FNetworkParams
 {
-	/** 每条关系留在近期的来源笔数；更早的移进旧账（用户定 10） */
+	/** 每条关系留在近期的来源笔数；更早的丢掉、只记个数 */
 	int32 RecentSources = 10;
-	/** 技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样） */
+	/** 技艺熟练到这么多（在岗回合数）算熟手 */
 	int32 AdeptTurns = 10;
-	/** 熟人圈（2.0 落地 B4-1，世界构造第八节）：每人对活人的关系最多留几个（不算带身份的）；淡忘之后超出的清掉最淡的 */
+	/** 熟人圈：每人对活人的关系最多留几个（不算带身份的）；淡忘之后超出的清掉最淡的 */
 	int32 AcquaintanceCap = 50;
 };
 
-/** 写一笔时的选项（1b） */
+/** 写一笔时的选项 */
 struct FRelationWriteOptions
 {
 	/** 哪件事 */
@@ -352,7 +351,7 @@ struct FRelationWriteOptions
 };
 
 /**
- * 关系网络里写了一笔变化（L9c 神性与理性：神看「他在关系网络里造成的变化」）。低层只管通知（`C1-14`），
+ * 关系网络里写了一笔变化（神看「他在关系网络里造成的变化」）。低层只管通知（`C1-14`），
  * 听的人（神注视）在自己的 cpp 里用 `FNetChangeListenerRegistrar` 登记。淡忘不通知；数值记夹过之后实际加上的
  */
 struct FNetChange
@@ -406,17 +405,17 @@ namespace XWNetwork
 	XWCORE_API int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter);
 
 	/**
-	 * 每年淡忘（所有种类通用，1c 从人际挪来）：活人的每项数值往 0 回落 DecayPerYear，按 DecaySlowedBy 的性格系数放慢；
+	 * 每年淡忘（所有种类通用）：活人的每项数值往 0 回落 DecayPerYear，按 DecaySlowedBy 的性格系数放慢；
 	 * 并成一笔「Fade」，不算一次交集。死人的关系簿不再变。年头由 `FXWWorld` 判断
 	 */
 	XWCORE_API void TickFade(FXWWorld& World);
 
-	/** 人死了（2.0 落地 B3-12，世界构造第七节「死人」）：清掉他自己的关系簿，只留家谱那几种身份（父、母、养父母、配偶、前配偶；亡配偶 2.0 落地 B4-6 并进前配偶）；
-	 *  活人对他的关系照旧留着，等那个活人也死了才跟着清；名字照旧记着。他的旧账一起删 */
+	/** 人死了：清掉他自己的关系簿，只留家谱那几种身份（父、母、养父母、配偶、前配偶）和计数；
+	 *  活人对他的关系留着，等那个活人也死了才跟着清；名字仍记着 */
 	XWCORE_API void PruneDead(FXWWorld& World, FNetNode Subject);
 
-	/** 熟人圈（2.0 落地 B4-1）：年头淡忘之后，每个活人对活人的关系里，没有身份的超过 `AcquaintanceCap` 就清掉多出来的——
-	 *  先清数值都淡到 0 的，再按各项数值绝对值之和（加上计数）从低到高清；带身份的（血缘、婚姻、师父、恋人、挚友、结义……）不算名额、也不清（汇总第 23 条甲） */
+	/** 熟人圈：年头淡忘之后，每个活人对活人的关系里，没有身份的超过 `AcquaintanceCap` 就清掉多出来的——
+	 *  先清数值都淡到 0 的，再按各项数值绝对值之和（加上计数）从低到高清；带身份的（血缘、婚姻、师父、恋人、挚友、结义……）不算名额、也不清 */
 	XWCORE_API void TrimAcquaintances(FXWWorld& World);
 
 	/** 有关系簿的主体，排好序（每年结算按这个顺序走：读档前后一样） */
@@ -427,13 +426,12 @@ namespace XWNetwork
 	/** 一项数值；没有 = 0 */
 	XWCORE_API float Get(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
 	XWCORE_API bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
-	/** Subject 对任何一方有这种身份吗（个人目标这类，第一版落地 L8c6-7）；有就把对象写进 OutTarget（按关系簿的顺序取第一个） */
+	/** Subject 对任何一方有这种身份吗（个人目标这类）；有就把对象写进 OutTarget（按关系簿的顺序取第一个） */
 	XWCORE_API bool HasLabelAny(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode* OutTarget = nullptr);
 
-	/** Who 在乎 Other 吗（第一版落地 L3d）：好感到 AffectionLine、恋人、挚友、结义、配偶、亲生父母子女；L6 起加挚爱、养父母子女、情欲到 AffectionLine（听令、派系的黏合剂读） */
+	/** Who 在乎 Other 吗：好感到 AffectionLine、恋人、挚友、结义、配偶、挚爱、情欲到 AffectionLine、亲生与养父母子女（听令、派系的黏合剂读） */
 	XWCORE_API bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float AffectionLine);
 
-	// 保留：1e（倒戈、民心等读方要反查「谁对他忠诚 / 谁恨他」）
 	/** 反查：谁对 Target 有这一种（数值 > 0 或身份在），按主体排序 */
 	XWCORE_API void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out);
 
@@ -447,10 +445,10 @@ namespace XWNetwork
 	XWCORE_API void SerializeBooks(FArchive& Ar, FRelationNetwork& Network);
 	XWCORE_API void SerializeOrganizations(FArchive& Ar, FRelationNetwork& Network);
 
-	/** 建一个组织（2d），返回它在关系网络里的点 */
+	/** 建一个组织，返回它在关系网络里的点 */
 	XWCORE_API FNetNode CreateOrganization(FXWWorld& World, FName Kind, const FString& Name, FPersonHandle Founder);
 
-	/** 职守（5a）：谁担任这个对象的这种职守（城主、君主……）；没有返回空 */
+	/** 职守：谁担任这个对象的这种职守（城主、君主……）；没有返回空 */
 	XWCORE_API FNetNode FindHolder(const FXWWorld& World, FName Kind, FNetNode Target);
 	/** 读档后从关系簿重建职守的反查 */
 	XWCORE_API void RebuildHolders(FRelationNetwork& Network);

@@ -109,7 +109,7 @@ Command.EdictNothingExposed,巡察で着服が見つかっていない、また�
 Command.EdictNeedAmount,繰り入れる金貨の額を指定すること
 Command.EdictCannotRemit,この都市は減免できない（首都、または減免中）
 Command.EdictNoPlanProposal,この都市には採用待ちの造営献策がない
-Command.EdictBadPlanItem,造営するものが正しくない（種類、名前。区域と神跡はマスも選ぶこと）
+Command.EdictBadPlanItem,造営するものが正しくない（種類、名前。区域・神跡・改良はマスも選ぶこと。改良はこの都市の領土で、そのマスに作れること）
 Command.EdictNoDivinity,国庫の神性が足りない
 Command.EdictRejected,審議で却下：賛成 {Yes}、反対 {No}（{Against}）。約束で票を買う、圧力をかける、強行するのいずれか
 Command.EdictNoTarget,対象が正しくない
@@ -154,6 +154,7 @@ Command.DialogueNone,その対話はない、またはあなたが開いたも�
 Command.DialogueWaiting,まだ返事を待っている
 Command.DialogueNotHere,その者はこの対話にいない
 Command.DialogueBadIntent,そのような言い方はない
+Command.DialogueNoCrush,今は想いを寄せる相手がいないので、この手は使えない
 Command.DialogueNotWaiting,この対話はその者の返事を待っていない
 Command.EdictNoRoute,派遣できない：そこへ辿り着けないか、すでに外での仕事を抱えている
 Rule.Why.Recalled,呼び戻されて帰城
@@ -590,6 +591,13 @@ Dialogue.Reply.Soothe.1.Said,恨んでなどおりません。
 Dialogue.Reply.Soothe.1.Inner,少し楽になった。
 Dialogue.Reply.Soothe.2.Said,そのお言葉だけで十分です。
 Dialogue.Reply.Soothe.2.Inner,覚えていてくれたのか。
+Dialogue.Ask.ExploitCrush,お前が誰を想っているか、分かっている。叶えてやるのも引き裂くのも、私の一言次第だ。
+Dialogue.Reply.ExploitCrush.0.Said,私事にまでお心を煩わせるには及びません。
+Dialogue.Reply.ExploitCrush.0.Inner,それで俺を縛るつもりか。覚えておくぞ。
+Dialogue.Reply.ExploitCrush.1.Said,……お心は分かりました。
+Dialogue.Reply.ExploitCrush.1.Inner,どうして知っているんだ。
+Dialogue.Reply.ExploitCrush.2.Said,叶うなら、何でもいたします！
+Dialogue.Reply.ExploitCrush.2.Inner,これでやっと叶う。
 Command.BadWarGoal,この戦争目標は今は出せない
 Rule.Why.GoalReached,戦果が戦争目標に届いた。兵を引いて和議に入る
 Memo.Disaster.Kind.Volcano,噴火

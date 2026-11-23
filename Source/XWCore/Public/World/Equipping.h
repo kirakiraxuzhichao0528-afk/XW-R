@@ -9,18 +9,16 @@
 class FXWWorld;
 
 /**
- * ============================================================================
- * 穿戴（ER-6-11c d；第 4 步 4c 起武器一格、防具一格）
- * ============================================================================
+ * 穿戴：武器一格、防具一格。
  *
- *   在哪穿脱     人在本文明的城里（或站在本文明的市中心格上）；从首都库取，脱下放回首都库（库不设上限）
- *   品级         有就能穿，不看序列（装备重核 6g-1）
- *   搭配         任何武器都能穿任何防具（4c 用户定乙）
- *   同槽再穿     旧的自动脱回首都库
- *   加值         穿脱后重算 `FPerson::EquipBonus`；四维一律读 `FPerson::GetEffectiveAttribute`
+ *   穿           只穿自己身上带的，在哪都能穿；国库的要王赐或在集市买
+ *   脱           自己的在哪都能脱，回身上；国库的要在本文明的城里（或站在本文明某座城周围一格），放回首都库（库不设上限）
+ *   品级         有就能穿，不看序列
+ *   搭配         任何武器都能穿任何防具
+ *   同槽再穿     旧的照脱下的规矩放回原处
+ *   加值         穿脱后重算 `FPerson::EquipBonus`（乘擅长倍数）与 `GearAffixes`；四维一律读 `FPerson::GetEffectiveAttribute`
  *   死亡         掉在原地（死在城里掉在市中心格），见 `XWItems::DropAllOnDeath`
  *   捡拾         有文明的人站在有东西的格上，回合结算时捡起来，传回他文明离这格最近的城（特质不算）
- * ============================================================================
  */
 
 enum class EEquipResult : uint8
@@ -31,14 +29,14 @@ enum class EEquipResult : uint8
 	NotInOwnCity,      // 要在本文明的城里（或站在本文明的市中心格上）
 	NoItem,
 	NotEquipment,
-	NotInVault,        // 装备要带在自己身上（L9c 交易第二轮起；名字沿用，原来是「要在本文明首都库里」）
+	NotInVault,        // 装备要带在自己身上（名字沿用旧叫法）
 
 	Num
 };
 
 namespace XWEquip
 {
-	/** 天生武器的射程（怪物登记，2026-10-26 拆环：装备不回头调怪物）：不是天生武器的返回 0 */
+	/** 天生武器的射程（怪物登记，拆环：装备不回头调怪物）：不是天生武器的返回 0 */
 	using FNaturalRange = int32 (*)(const FXWWorld& World, FPersonHandle Person);
 	XWCORE_API void SetNaturalRange(FNaturalRange Lookup);
 
@@ -52,13 +50,13 @@ namespace XWEquip
 
 	XWCORE_API EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
 
-	/** 穿上：同槽旧的脱回首都库 */
+	/** 穿上（只穿自己身上带的）：同槽旧的脱下放回原处 */
 	XWCORE_API EEquipResult Equip(FXWWorld& World, FPersonHandle Person, FItemHandle Item);
 
-	/** 脱下放回首都库（同样要在本文明的城里）。空槽 / 不在城里返回对应原因 */
+	/** 脱下：自己的回身上（在哪都行），国库的放回首都库（要在本文明的城里）。空槽 / 不在城里返回对应原因 */
 	XWCORE_API EEquipResult Unequip(FXWWorld& World, FPersonHandle Person, EEquipSlot Slot);
 
-	/** 脱下的检查（不改世界；`Unequip` 先调它，AI 第 b2 步抽出来） */
+	/** 脱下的检查（不改世界；`Unequip` 先调它） */
 	XWCORE_API EEquipResult CanUnequip(const FXWWorld& World, FPersonHandle Person, EEquipSlot Slot);
 
 	/** 重算 `FPerson::EquipBonus` */

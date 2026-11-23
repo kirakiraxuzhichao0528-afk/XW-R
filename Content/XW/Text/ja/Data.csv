@@ -1069,6 +1069,9 @@ Experiences.Ennobled.Name,封じられた
 Experiences.Demoted.Name,降格された
 Experiences.Docked.Name,減俸された
 Experiences.GraftExposed.Name,隠し立てが露見した
+Experiences.HadChild.Name,子をもうけた
+Experiences.Crowned.Name,王位を継いだ
+Experiences.InheritedFief.Name,爵位を継いだ
 Experiences.Defied.Name,勅命に背いた
 Experiences.ErrandPerfect.Name,務めを完璧にこなした
 Experiences.ErrandFailed.Name,務めをしくじった

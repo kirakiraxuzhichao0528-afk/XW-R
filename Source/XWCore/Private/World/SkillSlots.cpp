@@ -65,8 +65,8 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
-	if (Person->bSkillsSealed) { return ESkillSlotResult::Sealed; }   // 主角的禁制（2.0 落地 B1-4）：解封前一条都装不上
-	if (Slot >= GetSequenceConstructSlots(Person->Rank)) { return ESkillSlotResult::SlotClosed; }   // 凡人没有槽；信徒 1 · 司祭 2（重做落地 3c，序列表）
+	if (Person->bSkillsSealed) { return ESkillSlotResult::Sealed; }   // 主角的禁制：解封前一条都装不上
+	if (Slot >= GetSequenceConstructSlots(Person->Rank)) { return ESkillSlotResult::SlotClosed; }   // 凡人没有槽；信徒 1 · 司祭及以上 2（序列表）
 	if (!XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }   // 这一格是神赐术式，不能换
 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
@@ -74,7 +74,7 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
-	if (Def->Kind == ESkillKind::Domain && Person->Rank < ESequenceRank::Bishop) { return ESkillSlotResult::DomainNeedsBishop; }   // 构筑领域（第 4 步 4f-3）；掉回司祭时每回合的槽位校验把它卸下
+	if (Def->Kind == ESkillKind::Domain && Person->Rank < ESequenceRank::Bishop) { return ESkillSlotResult::DomainNeedsBishop; }   // 构筑领域；掉回司祭时每回合的槽位校验把它卸下
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
 
 	return ESkillSlotResult::Ok;
@@ -96,7 +96,7 @@ ESkillSlotResult CanUnequip(const FXWWorld& World, FPersonHandle PersonHandle, i
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
 	if (Person->SkillSlots[Slot].IsNone()) { return ESkillSlotResult::EmptySlot; }
-	// 神赐术式：选定了就不能卸（卸了也装不回去；用户 2026-10-04 定）
+	// 神赐术式：选定了就不能卸（卸了也装不回去）
 	if (!XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }
 	return ESkillSlotResult::Ok;
 }
@@ -114,15 +114,15 @@ int32 ValidatePerson(FXWWorld& World, FPersonHandle Handle)
 	for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot)
 	{
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
-		if (!Person || Person->IsMonster()) { return Removed; }   // 怪物的战法按物种表装，不查门槛（d4-a）
+		if (!Person || Person->IsMonster()) { return Removed; }   // 怪物的战法按物种表装，不查门槛
 		const FName Skill = Person->SkillSlots[Slot];
 		if (Skill.IsNone()) { continue; }
-		// 神赐术式不经装卸，不卸（兵种不符只是不发动；3c-2 定在主教的神赐槽）
+		// 神赐术式不经装卸，不卸（升主教时放进神赐槽）
 		if (!XWSignatureSkills::GetGodSkillPathway(Skill).IsNone()) { continue; }
 
 		const ESkillSlotResult Result = CanEquip(World, Handle, Slot, Skill);
 		if (Result == ESkillSlotResult::Ok) { continue; }
-		if (World.bDebugKeepSkillSlots && Result == ESkillSlotResult::SlotClosed) { continue; }   // 场景写死的槽：关着的槽也不卸（测试用，c5c）
+		if (World.bDebugKeepSkillSlots && Result == ESkillSlotResult::SlotClosed) { continue; }   // 场景写死的槽：关着的槽也不卸（测试用）
 
 		Person->SkillSlots[Slot] = NAME_None;
 		++Removed;
@@ -147,7 +147,7 @@ int32 TickValidate(FXWWorld& World)
 	});
 
 	int32 Removed = 0;
-	for (FPersonHandle Handle : Handles)   // ⚠️ 注册表序 —— 确定性
+	for (FPersonHandle Handle : Handles)   // 注册表序：确定
 	{
 		Removed += ValidatePerson(World, Handle);
 	}

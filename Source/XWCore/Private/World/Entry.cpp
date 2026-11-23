@@ -89,7 +89,7 @@ bool AreTownsfolk(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 
 bool AreCohort(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 {
-	// 同一年第一次当官（2.0 落地 B7-8：任官时记「第一次当官的回合 + 1」，一回合一年）
+	// 同一年第一次当官（任官时记「第一次当官的回合 + 1」，一回合一年）
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
 	if (!PA || !PB || !PA->Civilization.IsSet() || PA->Civilization != PB->Civilization) { return false; }
@@ -122,7 +122,7 @@ void TickYear(FXWWorld& World)
 			const float Fond = XWNetwork::Get(World, FNetNode::Of(H), AffectionKind, FNetNode::Of(C));
 			if (Skill > BestSkill || (Skill == BestSkill && Fond > BestFond)) { Best = C; BestSkill = Skill; BestFond = Fond; }
 		}
-		if (!Best.IsSet()) { continue; }   // 找不到就不入门（汇总第 21 条）
+		if (!Best.IsSet()) { continue; }   // 找不到就不入门
 		XWNetwork::SetLabel(World, FNetNode::Of(H), MentorKind, FNetNode::Of(Best), true, TEXT("Apprentice"));
 		XWNetwork::Add(World, FNetNode::Of(H), AffectionKind, FNetNode::Of(Best), P.MentorAffectionApprentice, TEXT("Apprentice"));
 		XWNetwork::Add(World, FNetNode::Of(Best), AffectionKind, FNetNode::Of(H), P.MentorAffectionMentor, TEXT("Apprentice"));

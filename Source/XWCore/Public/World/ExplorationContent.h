@@ -6,11 +6,10 @@
 #include "World/Exploration.h"
 
 /**
- * 探索的内容表（第一版落地 L5d；2.0 落地 B2-6 起只剩模板）。规则在 `World/Exploration`。
+ * 探索的内容表：只有模板。规则在 `World/Exploration`。
  *
- * - `ExploreTemplates.csv`：一个模板一行（种类、配哪座神迹或哪一类、难度、守卫、奖池标签）；神迹现在只有一套通用的「堕天使」
- * 奖池用差事骨架的 `RewardPools.csv`（标签 `Explore.<种类>`，按标签抽，`C0-12`）。
- * 原来的章节 `ExploreChapters.csv`、选择 `ExploreChoices.csv` 2.0 落地 B2-6 删了（神迹不再分章）
+ * - `ExploreTemplates.csv`：一个模板一行（种类、配哪座神迹或哪一类、难度、守卫）；神迹现在只有一套通用的「堕天使」。
+ *   神迹不分章；探完的收获看神迹表的 `Reward`（建图时分好的术式，`FLandmarkInstance::RewardSkills`）
  */
 
 struct FExploreTemplateDef

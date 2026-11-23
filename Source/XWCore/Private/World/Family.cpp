@@ -35,14 +35,14 @@ namespace
 		return XWNetwork::Get(World, FNetNode::Of(From), FName(Kind), FNetNode::Of(To));
 	}
 
-	/** 能参加自动配对：活着、不是怪物、不是主角、没失控 */
+	/** 能参加自动配对：活着、不是怪物、不是主角 */
 	bool FamCanAutoPair(const FXWWorld& World, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		return P && !P->IsMonster() && !P->bProtagonist;
 	}
 
-	/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25；2026-10-19 用户定） */
+	/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25） */
 	float FamPersonalLine(const FXWWorld& World, FPersonHandle H, float Base)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -95,7 +95,7 @@ namespace
 	const FName FamAffairCounter(TEXT("AffairFound"));
 
 	/**
-	 * 配偶发现婚外情（2026-10-19 用户定）：Betrayed 发现配偶 Cheater 和 Rival 有了关系。
+	 * 配偶发现婚外情：Betrayed 发现配偶 Cheater 和 Rival 有了关系。
 	 * Count 1 = 有了恋人、2 = 婚外生了孩子；反应写在人际事件表（Cheated、RivalFound），计数记在 Betrayed → Rival 上
 	 */
 	void FamAffairFound(FXWWorld& World, FPersonHandle Betrayed, FPersonHandle Cheater, FPersonHandle Rival, int32 Count)
@@ -116,7 +116,7 @@ namespace XWFamily
 
 bool IsAdult(const FXWWorld& World, FPersonHandle Person)
 {
-	// 婚配读它：情爱与生育 18 岁起（2.0 落地 B1-12）
+	// 婚配读它：情爱与生育 18 岁起
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	return P && XWLifeStage::IsRomanceAge(*P);
 }
@@ -131,7 +131,7 @@ bool CanMarry(const FXWWorld& World, FPersonHandle A, FPersonHandle B, FName* Ou
 	if (!IsAdult(World, A) || !IsAdult(World, B)) { return Fail(TEXT("NotAdult")); }
 	if (XWKin::GetSpouse(World, A).IsSet() || XWKin::GetSpouse(World, B).IsSet()) { return Fail(TEXT("Married")); }
 	if (XWKin::IsCloseKin(World, A, B)) { return Fail(TEXT("CloseKin")); }
-	if (!bIgnoreCustom && !XWRomance::CustomAllows(World, A, B, OutWhy)) { return false; }   // 婚俗：同性婚姻、信的神、禁婚（L6）
+	if (!bIgnoreCustom && !XWRomance::CustomAllows(World, A, B, OutWhy)) { return false; }   // 婚俗：同性婚姻、信的神、禁婚
 	return true;
 }
 
@@ -147,7 +147,7 @@ bool Wed(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged, FNam
 
 void TickYear(FXWWorld& World)
 {
-	TickFamilies(World);   // 家族组织（2d）：入族、开家族、补族长
+	TickFamilies(World);   // 家族组织：入族、开家族、补族长
 	const FFamilyParams& P = FamParams();
 
 	// ① 配对：每座城（注册表序），城里能配的市民两两看（句柄序）
@@ -170,7 +170,7 @@ void TickYear(FXWWorld& World)
 				FFamCandidate C{ A, B };
 				if (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Lover"), FNetNode::Of(B)))
 				{
-					// 恋人不一定结婚：彼此信任都要过自己的线（基准 ÷ 顺从；2026-10-19 用户定）
+					// 恋人不一定结婚：彼此信任都要过自己的线（基准 ÷ 顺从）
 					if (FamGet(World, A, TEXT("Trust"), B) < FamPersonalLine(World, A, P.LoverMarryTrust)
 						|| FamGet(World, B, TEXT("Trust"), A) < FamPersonalLine(World, B, P.LoverMarryTrust)) { continue; }
 					C.Priority = 0;
@@ -198,7 +198,7 @@ void TickYear(FXWWorld& World)
 		}
 	}
 
-	// ①b 发现婚外情：已婚的人有了别的恋人，配偶跟他同城就发现（每个第三者只发现一次；用户定乙）
+	// ①b 发现婚外情：已婚的人有了别的恋人，配偶跟他同城就发现（每个第三者只发现一次）
 	TArray<FPersonHandle> Everyone;
 	World.GetEntities().GetAllPeople(Everyone);
 	for (FPersonHandle H : Everyone)
@@ -251,15 +251,15 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return false; }
 	const FFamilyParams& P = FamParams();
-	const int32 Adult = XWLifeStage::GetRomanceAge();   // 生孩子 18 岁起（2.0 落地 B1-12）
+	const int32 Adult = XWLifeStage::GetRomanceAge();   // 生孩子 18 岁起
 	int32 BestKids = MAX_int32;
 	TArray<FPersonHandle> Kids;
 	for (FPersonHandle H : City->Citizens)   // 市民数组序 —— 确定性；母亲那头起
 	{
 		const FPerson* Mother = World.GetEntities().FindPerson(H);
 		if (!Mother || Mother->IsMonster() || Mother->Gender != EGender::Female || Mother->Age < Adult || Mother->Age > P.FertileMotherMax) { continue; }
-		if (SkipMothers && SkipMothers->Contains(H)) { continue; }   // 今年生过了（B5-8）
-		// 父亲：配偶、恋人，或彼此情欲都到 `Romance.ChildLustLine` 的人里她爱慕最深的（2026-10-19 用户定不结婚也能生；2.0 落地 B1-12 放宽到情欲）；一样深配偶先、再按句柄
+		if (SkipMothers && SkipMothers->Contains(H)) { continue; }   // 今年生过了
+		// 父亲：配偶、恋人，或彼此情欲都到 `Romance.ChildLustLine` 的人里她爱慕最深的（不结婚也能生）；一样深配偶先、再按句柄
 		auto CanFather = [&World, City, &P, Adult](FPersonHandle F)
 		{
 			const FPerson* Father = World.GetEntities().FindPerson(F);
@@ -281,7 +281,7 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 				if (Love > FatherLove || (Love == FatherLove && Father != Spouse && L.Index < Father.Index)) { Father = L; FatherLove = Love; }
 			}
 		}
-		if (!Father.IsSet())   // 兜底（用户 11-16 第 74 问丁）：同城成年男子（18 ~ 60、站着、不是主角），不是她三代以内的近亲、她对他恨意或恐惧没到线；按她对他「好感 + 在乎度」挑，一样高取句柄小的
+		if (!Father.IsSet())   // 兜底：同城成年男子（18 ~ 60、站着、不是主角），不是她三代以内的近亲、她对他恨意或恐惧没到线；按她对他「好感 + 在乎度」挑，一样高取句柄小的
 		{
 			const float AvoidLine = XWParams::Get<FRomanceParams>().ChildAvoidLine;
 			float Best = -FLT_MAX;
@@ -314,7 +314,7 @@ void MakeChild(const FXWWorld& World, FPersonHandle Father, FPersonHandle Mother
 	const FPerson* M = World.GetEntities().FindPerson(Mother);
 	if (!F || !M) { return; }
 	const float Spread = FamParams().ChildAttributeSpread;
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 	{
 		const float Mean = 0.5f * (F->Attributes.Values[A] + M->Attributes.Values[A]);
 		OutChild.Attributes.Values[A] = Mean * Stream.FRandRange(1.0f - Spread, 1.0f + Spread);
@@ -328,19 +328,19 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
 	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
 	{
-		FWorldEvent E;   // 生了孩子（深潮圣所听它，神的专属区域）
+		FWorldEvent E;   // 生了孩子（世界事件 Born）
 		E.Kind = EWorldEventKind::Born;
 		E.Person = Child;
 		E.Other = Mother;
 		E.City = World.GetCities().GetCityOf(Mother);
 		XWEvents::Note(World, MoveTemp(E));
 	}
-	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
-	// 婚外生子一定被发现：母亲的配偶、父亲的配偶（不是对方的话）各发现一次（用户定）
+	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogXWCore, Log, TEXT("[XW.Family] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的
+	// 婚外生子一定被发现：母亲的配偶、父亲的配偶（不是对方的话）各发现一次
 	const FPersonHandle MotherSpouse = XWKin::GetSpouse(World, Mother), FatherSpouse = XWKin::GetSpouse(World, Father);
 	if (MotherSpouse.IsSet() && MotherSpouse != Father) { FamAffairFound(World, MotherSpouse, Mother, Father, 2); }
 	if (FatherSpouse.IsSet() && FatherSpouse != Mother) { FamAffairFound(World, FatherSpouse, Father, Mother, 2); }
-	if (const FNetNode Family = GetFamily(World, GetLineParent(World, Child)); Family.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Child), FamMemberKind, Family, true, TEXT("Born")); }   // 随的那一方有家族就入（2d）
+	if (const FNetNode Family = GetFamily(World, GetLineParent(World, Child)); Family.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Child), FamMemberKind, Family, true, TEXT("Born")); }   // 随的那一方有家族就入
 
 	// 信仰度：父母对每位神的平均 × ChildFaithShare（只看父母信过的神）
 	TArray<FGodHandle> Gods;
@@ -364,7 +364,7 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	FAppearance Look = XWAppearance::Roll(Stream, World.GetEntities().FindPerson(Child)->Gender);
 	for (EAppearanceColor Color : { EAppearanceColor::Skin, EAppearanceColor::Hair, EAppearanceColor::Eye })
 	{
-		Look.Colors[(int32)Color] = (Stream.FRand() < 0.5f ? FatherLook : MotherLook).GetColor(Color);
+		Look.Colors[static_cast<int32>(Color)] = (Stream.FRand() < 0.5f ? FatherLook : MotherLook).GetColor(Color);
 	}
 	World.Appearances.Add(Child, Look);
 }
@@ -375,7 +375,7 @@ FPersonHandle GetLineParent(const FXWWorld& World, FPersonHandle Person)
 	if (!Father.IsSet() || !Mother.IsSet()) { return Father.IsSet() ? Father : Mother; }
 	const FPerson* F = World.GetEntities().FindPerson(Father);
 	const FPerson* M = World.GetEntities().FindPerson(Mother);
-	const int32 RankF = F ? (int32)F->Rank : 0, RankM = M ? (int32)M->Rank : 0;   // 去世的人实体没了，按凡人算
+	const int32 RankF = F ? static_cast<int32>(F->Rank) : 0, RankM = M ? static_cast<int32>(M->Rank) : 0;   // 去世的人实体没了，按凡人算
 	return RankM > RankF ? Mother : Father;
 }
 
@@ -422,7 +422,7 @@ namespace
 		if (!Org || Org->bEnded || GetFamilyHead(World, Family).IsSet()) { return; }
 		TArray<FPersonHandle> Members;
 		GetFamilyMembers(World, Family, Members);
-		Members.Remove(Former);   // 死亡事件触发时去世的族长还在实体表里，不能让他接自己（第 2 步收尾场景 k-2 查出）
+		Members.Remove(Former);   // 死亡事件触发时去世的族长还在实体表里，不能让他接自己
 		const FPersonHandle Next = FamEldestAdult(World, Members);
 		if (Next.IsSet())
 		{
@@ -465,7 +465,7 @@ namespace
 
 	/** 族长去世（听死亡事件）：最年长的成年子女（本家族的）接，不分男女；没有就最年长的成年成员；再没有就断绝 */
 	/**
-	 * 个人持有的东西给继承人（补完 C3b-0，用户定）：死在地图上的不管（照旧掉在原地）；死在城里给配偶 → 子女（年长的先）→ 父母，
+	 * 个人持有的东西给继承人：死在地图上的不管（掉在原地）；死在城里给配偶 → 子女（年长的先）→ 父母，
 	 * 都没有进本国首都国库。在「死亡通知」里做，赶在道具清点（`XWItems::DropAllOnDeath`）之前
 	 */
 	void InheritItems(FXWWorld& World, FPersonHandle Dead)
@@ -494,7 +494,7 @@ namespace
 		for (FItemHandle H : Mine)
 		{
 			if (Alive(Heir) && XWItems::MoveTo(World, H, FItemLocation::HeldBy(Heir))) { continue; }
-			if (Vault.IsSet()) { XWItems::MoveTo(World, H, FItemLocation::InCity(Vault)); }   // 都放不下的留给道具清点照旧处理
+			if (Vault.IsSet()) { XWItems::MoveTo(World, H, FItemLocation::InCity(Vault)); }   // 都放不下的留给道具清点处理
 		}
 	}
 
@@ -537,7 +537,7 @@ void TickFamilies(FXWWorld& World)
 		}
 		if (!bAny) { break; }
 	}
-	// ② 开家族：有了孙辈才开（用户定）
+	// ② 开家族：有了孙辈才开
 	for (FPersonHandle H : People)
 	{
 		if (GetFamily(World, H).IsSet()) { continue; }

@@ -16,7 +16,7 @@ const TCHAR* GetAttributeName(EAttribute Attribute)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAttributeName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetAttributeName */
 const TCHAR* GetAttributeId(EAttribute Value)
 {
 	switch (Value)
@@ -29,7 +29,7 @@ const TCHAR* GetAttributeId(EAttribute Value)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名走文字表 */
+/** 英文 Id：数据表、JSON 里认这个；显示名走文字表 */
 const TCHAR* GetScalingAttributeId(EScalingAttribute Value)
 {
 	switch (Value)
@@ -46,11 +46,11 @@ const TCHAR* GetScalingAttributeId(EScalingAttribute Value)
 FString FAttributes::ToString() const
 {
 	TArray<FString> Parts;
-	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 	{
-		// ⭐ 成长一并显示 —— ⚠️ 只看当前值分不出「天赋好」还是「练得久」
+		// 成长一并显示 —— 只看当前值分不出「天赋好」还是「练得久」
 		Parts.Add(FString::Printf(TEXT("%s %.1f (growth %.2f)"),
-			GetAttributeName((EAttribute)Index), Values[Index], Growth[Index]));
+			GetAttributeName(static_cast<EAttribute>(Index)), Values[Index], Growth[Index]));
 	}
 	return FString::Join(Parts, TEXT("  "));
 }
@@ -65,7 +65,7 @@ const TCHAR* GetGenderName(EGender Gender)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetGenderName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetGenderName */
 const TCHAR* GetGenderId(EGender Value)
 {
 	switch (Value)

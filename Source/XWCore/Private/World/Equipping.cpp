@@ -19,7 +19,7 @@ namespace XWEquip
 
 namespace
 {
-	/** 在本文明的城里，或站在本文明某座城周围一格（ER-6-11d d3-0：市中心不能站了） */
+	/** 在本文明的城里，或站在本文明某座城周围一格（市中心格不能站） */
 	bool IsInOwnCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
 	{
 		if (!Person.Civilization.IsSet()) { return false; }
@@ -38,12 +38,12 @@ namespace
 		return false;
 	}
 
-	/** 脱下某槽放回原处：自己的回身上，国库的回首都库（不查在不在城里，内部用；补完 C3b-0） */
+	/** 脱下某槽放回原处：自己的回身上，国库的回首都库（不查在不在城里，内部用） */
 	void TakeOff(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	{
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { return; }
-		FItemHandle& Worn = Person->EquipSlots[(int32)Slot];
+		FItemHandle& Worn = Person->EquipSlots[static_cast<int32>(Slot)];
 		if (!Worn.IsSet()) { return; }
 		const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
 		const FItemHandle Item = Worn;
@@ -78,7 +78,7 @@ const FEquipmentDef* GetWorn(const FXWWorld& World, FPersonHandle Handle, EEquip
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return nullptr; }
-	const FItemInstance* It = World.Items.Find(Person->EquipSlots[(int32)Slot]);
+	const FItemInstance* It = World.Items.Find(Person->EquipSlots[static_cast<int32>(Slot)]);
 	return It ? XWEquipment::Find(It->DefId) : nullptr;
 }
 
@@ -88,7 +88,7 @@ void SetNaturalRange(FNaturalRange Lookup) { NaturalRange() = Lookup; }
 
 int32 GetWeaponRange(const FXWWorld& World, FPersonHandle Person)
 {
-	if (const int32 Natural = NaturalRange() ? NaturalRange()(World, Person) : 0; Natural > 0) { return Natural; }   // 怪物用天生武器（d4-a；怪物登记，2026-10-26 拆环）
+	if (const int32 Natural = NaturalRange() ? NaturalRange()(World, Person) : 0; Natural > 0) { return Natural; }   // 怪物用天生武器（怪物登记，拆环）
 	const FEquipmentDef* Weapon = GetWorn(World, Person, EEquipSlot::Weapon);
 	return Weapon ? Weapon->Range : 1;
 }
@@ -102,11 +102,11 @@ EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle I
 	if (!It) { return EEquipResult::NoItem; }
 	const FEquipmentDef* Def = XWEquipment::Find(It->DefId);
 	if (!Def) { return EEquipResult::NotEquipment; }
-	const bool bOwn = It->Where.Place == EItemPlace::Held && It->Where.Person == Handle;   // 自己身上带的：在哪都能穿（补完 C3b-0）
-	if (!bOwn) { return EEquipResult::NotInVault; }   // 只穿身上带的（L9c 交易第二轮，用户定 1 甲）：国库的要王赐或在集市买
+	const bool bOwn = It->Where.Place == EItemPlace::Held && It->Where.Person == Handle;   // 自己身上带的：在哪都能穿
+	if (!bOwn) { return EEquipResult::NotInVault; }   // 只穿身上带的：国库的要王赐或在集市买
 
-	if ((int32)Def->Slot >= (int32)EEquipSlot::Num) { return EEquipResult::NotEquipment; }
-	return EEquipResult::Ok;   // 任何武器都能穿任何防具（第 4 步 4c）
+	if (static_cast<int32>(Def->Slot) >= static_cast<int32>(EEquipSlot::Num)) { return EEquipResult::NotEquipment; }
+	return EEquipResult::Ok;   // 任何武器都能穿任何防具
 }
 
 EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle)
@@ -115,13 +115,13 @@ EEquipResult Equip(FXWWorld& World, FPersonHandle Handle, FItemHandle ItemHandle
 	if (Result != EEquipResult::Ok) { return Result; }
 
 	const FEquipmentDef* Def = XWEquipment::Find(World.Items.Find(ItemHandle)->DefId);
-	TakeOff(World, Handle, Def->Slot);   // 同槽旧的回首都库
+	TakeOff(World, Handle, Def->Slot);   // 同槽旧的放回原处（自己的回身上，国库的回首都库）
 
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	XWItems::MoveTo(World, ItemHandle, FItemLocation::EquippedBy(Handle));
-	Person->EquipSlots[(int32)Def->Slot] = ItemHandle;
+	Person->EquipSlots[static_cast<int32>(Def->Slot)] = ItemHandle;
 
-	// 换了主手：配不上的防具脱回去
+	// 重算加值与词条
 	RecomputeBonus(World, Handle);
 	return EEquipResult::Ok;
 }
@@ -130,8 +130,8 @@ EEquipResult CanUnequip(const FXWWorld& World, FPersonHandle Handle, EEquipSlot 
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EEquipResult::NoPerson; }
-	if ((int32)Slot < 0 || (int32)Slot >= (int32)EEquipSlot::Num || !Person->EquipSlots[(int32)Slot].IsSet()) { return EEquipResult::NoItem; }
-	const FItemInstance* Worn = World.Items.Find(Person->EquipSlots[(int32)Slot]);
+	if (static_cast<int32>(Slot) < 0 || static_cast<int32>(Slot) >= static_cast<int32>(EEquipSlot::Num) || !Person->EquipSlots[static_cast<int32>(Slot)].IsSet()) { return EEquipResult::NoItem; }
+	const FItemInstance* Worn = World.Items.Find(Person->EquipSlots[static_cast<int32>(Slot)]);
 	if ((!Worn || Worn->Owner != Handle) && !IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }   // 自己的在哪都能脱（回身上）
 	return EEquipResult::Ok;
 }
@@ -154,9 +154,9 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 	{
 		if (const FItemInstance* It = World.Items.Find(H))
 		{
-			const float Fit = XWAptitude::GetGearMultiplier(World, Handle, *It);   // 适性（L9c）：合身的多、不合身的少
-			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Person->EquipBonus[A] += It->EquipmentBonus[A] * Fit; }
-			for (FName Affix : It->Affixes) { Person->GearAffixes.AddUnique(Affix); }   // 词条（6g-2）；同名的只算一次（L9c 配装，用户定 3）
+			const float Fit = XWAptitude::GetGearMultiplier(World, Handle, *It);   // 擅长：合身的多、不合身的少
+			for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Person->EquipBonus[A] += It->EquipmentBonus[A] * Fit; }
+			for (FName Affix : It->Affixes) { Person->GearAffixes.AddUnique(Affix); }   // 词条；同名的只算一次
 		}
 	}
 }
@@ -176,7 +176,7 @@ int32 TickPickup(FXWWorld& World)
 
 	int32 Picked = 0;
 	TArray<FPersonHandle> People;
-	World.GetEntities().GetAllPeople(People);   // ⚠️ 注册表序 —— 确定性：同一格先到先得
+	World.GetEntities().GetAllPeople(People);   // 注册表序：保证确定，同一格先到先得
 	for (FPersonHandle Handle : People)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);

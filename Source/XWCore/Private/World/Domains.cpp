@@ -26,11 +26,11 @@ namespace
 
 	FName OpTag(int32 Index) { return FName(*FString::Printf(TEXT("Domain.Op.%d"), Index)); }
 
-	/** 能维持几个交战回合：表里的 Duration 与 `Combat.DomainMaxRounds`（8）取小的；都没有 = 一直到收起（4e-2b2 用户定） */
+	/** 能维持几个交战回合：表里的 Duration 与 `Combat.DomainMaxRounds` 取小的；都没有 = 一直到收起 */
 	int32 MaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain)
 	{
 		const int32 Cap = World.CombatParams.DomainMaxRounds;
-		const FSignatureSkillDef* Sig = XWSignatureSkills::Find(Domain.Id);   // 构筑领域不在自带池，没有 Duration（4f-3）
+		const FSignatureSkillDef* Sig = XWSignatureSkills::Find(Domain.Id);   // 构筑领域不在自带池，没有 Duration
 		const int32 Duration = Sig ? Sig->Duration : INDEX_NONE;
 		if (Duration == INDEX_NONE) { return Cap > 0 ? Cap : INDEX_NONE; }
 		return Cap > 0 ? FMath::Min(Duration, Cap) : Duration;
@@ -43,7 +43,7 @@ namespace
 	}
 
 	/**
-	 * 常驻的那几条：效果表里写了 `DomainAura` 的（加属性、加减伤、改距离、要按站位挂的状态……；4e-2b1 起显式写），
+	 * 常驻的那几条：效果表里写了 `DomainAura` 的（加属性、加减伤、改距离、要按站位挂的状态……），
 	 * 以及挂在别人身上的触发器。其余（带回合数的状态、伤害、恢复、自己的触发器）展开时跑一次
 	 */
 	bool IsAuraOp(const FSkillEffectDef& FX, int32 Index)
@@ -53,14 +53,14 @@ namespace
 		return (Op.Verb == EEffectVerb::AddTrigger || Op.ListenEvent != 0xFF) && Op.Target != EOpTarget::Self;
 	}
 
-	/** 常驻指令上写的回合条件（第几回合起 / 前几回合）按展开的人的交战回合过不过（梦魇降临夜；4e-2b1） */
+	/** 常驻指令上写的回合条件（第几回合起 / 前几回合）按展开的人的交战回合过不过（如梦魇降临夜） */
 	bool RoundConditionsPass(const FEffectOp& Op, int32 Round)
 	{
 		for (const FOpCondition& C : Op.Cond)
 		{
-			if (C.Kind == EOpCondition::RoundAtLeast && Round < (int32)C.Value) { return false; }
-			if (C.Kind == EOpCondition::RoundAtMost && Round > (int32)C.Value) { return false; }
-			if (C.Kind == EOpCondition::RoundBetween && (Round < (int32)C.Value / 100 || Round > (int32)C.Value % 100)) { return false; }   // 4f-3
+			if (C.Kind == EOpCondition::RoundAtLeast && Round < static_cast<int32>(C.Value)) { return false; }
+			if (C.Kind == EOpCondition::RoundAtMost && Round > static_cast<int32>(C.Value)) { return false; }
+			if (C.Kind == EOpCondition::RoundBetween && (Round < static_cast<int32>(C.Value) / 100 || Round > static_cast<int32>(C.Value) % 100)) { return false; }
 		}
 		return true;
 	}
@@ -104,7 +104,7 @@ namespace
 		NoteDomain(World, Holder, DomainId, false);
 	}
 
-	/** 展开：这个人槽里的每个领域，一次性的指令对范围内跑一次、自己的触发器装上，再重算常驻效果（一人几个领域，4f-3） */
+	/** 展开：这个人槽里的每个领域，一次性的指令对范围内跑一次、自己的触发器装上，再重算常驻效果（一人可有几个领域） */
 	void Deploy(FXWWorld& World, FPersonHandle Holder)
 	{
 		TArray<const FNeutralSkillDef*> Domains;
@@ -159,7 +159,7 @@ void GetDomainsOf(const FXWWorld& World, FPersonHandle Person, TArray<const FNeu
 	if (!P) { return; }
 	for (FName Id : P->SkillSlots)
 	{
-		const FNeutralSkillDef* Def = Id.IsNone() ? nullptr : XWNeutralSkills::FindAny(Id);   // 神赐领域在神赐副本里，构筑领域在构筑池（4f-3）
+		const FNeutralSkillDef* Def = Id.IsNone() ? nullptr : XWNeutralSkills::FindAny(Id);   // 神赐领域在神赐副本里，构筑领域在构筑池
 		if (Def && Def->Kind == ESkillKind::Domain) { Out.AddUnique(Def); }
 	}
 }
@@ -175,7 +175,7 @@ namespace
 		GetDomainsOf(World, Person, Domains);
 		const FNeutralSkillDef* const* Domain = Domains.FindByPredicate([DomainId](const FNeutralSkillDef* D) { return D->Id == DomainId; });
 		if (!Domain) { return false; }
-		if (OutGrade) { *OutGrade = (int32)(*Domain)->Grade; }
+		if (OutGrade) { *OutGrade = static_cast<int32>((*Domain)->Grade); }
 		const int32 Rounds = MaxRounds(World, **Domain);
 		return Rounds == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Rounds;
 	}
@@ -185,7 +185,7 @@ bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId)
 {
 	int32 Grade = 0;
 	if (!DeployedSelf(World, Person, DomainId, &Grade)) { return false; }
-	// 同一个领域同一队只有一个生效（L9c 术式搭配，用户改）：本国别的人也展开着这一个、等级更高（品级序号小）或一样高而登记在前的，让给他；不同的领域照样同时生效
+	// 同一个领域同一队只有一个生效：本国别的人也展开着这一个、等级更高（品级序号小）或一样高而登记在前的，让给他；不同的领域照样同时生效
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	bool bShadowed = false;
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& Other)
@@ -200,7 +200,7 @@ bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId)
 
 void BeginRound(FXWWorld& World)
 {
-	// 到回合数的收起（交战回合刚过了它的那一回合；表里的 Duration 与最多 8 回合取小的）
+	// 到回合数的收起（交战回合刚过了它的那一回合；表里的 Duration 与 `Combat.DomainMaxRounds` 取小的）
 	TArray<TPair<FPersonHandle, FName>> Expired;
 	World.GetEntities().ForEachPerson([&World, &Expired](FPersonHandle H, const FPerson& P)
 	{
@@ -214,7 +214,7 @@ void BeginRound(FXWWorld& World)
 		}
 	});
 	for (const TPair<FPersonHandle, FName>& E : Expired) { Retract(World, E.Key, E.Value); }
-	// 数值随回合变的常驻效果（怒潮倒灌渊：每回合少 1/8；4e-2b1）：去掉，下面按这一回合重挂
+	// 数值随回合变的常驻效果（如怒潮倒灌渊：每回合少 1/8）：去掉，下面按这一回合重挂
 	World.Effects.Remove([](const FEffectInstance& E)
 	{
 		if (!E.Tags.Contains(TagAura)) { return false; }
@@ -231,7 +231,7 @@ void BeginRound(FXWWorld& World)
 
 void Refresh(FXWWorld& World)
 {
-	// 槽里已经没有这个领域了（主教改信掉回司祭、卸下神赐，第 4 步 4e-3）：它挂出去的常驻效果、叠到收起的效果、自己的触发器一并收起
+	// 槽里已经没有这个领域了（主教改信掉回司祭、卸下神赐）：它挂出去的常驻效果、叠到收起的效果、自己的触发器一并收起
 	TArray<TPair<FPersonHandle, FName>> Orphans;
 	for (const FEffectInstance& E : World.Effects.GetAll())
 	{

@@ -112,7 +112,7 @@ Command.EdictNothingExposed,巡察未查出此人的贪污，或已全部追缴
 Command.EdictNeedAmount,需填写拨款金额
 Command.EdictCannotRemit,本城不能减免（为首都，或正在减免）
 Command.EdictNoPlanProposal,本城没有待采纳的营建提案
-Command.EdictBadPlanItem,营建项目无效（种类或名称有误；区域和神迹还需选择地块）
+Command.EdictBadPlanItem,营建项目无效（种类或名称有误；区域、神迹和改良还需选择地块，改良要在本城领土上、那一格能修）
 Command.EdictNoDivinity,国库神性不足
 Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）；可以许诺换票、施压，或强行颁布
 Command.EdictNoTarget,对象无效
@@ -157,6 +157,7 @@ Command.DialogueNone,没有该场对话，或不是你发起的
 Command.DialogueWaiting,仍在等待对方回答
 Command.DialogueNotHere,此人不在本场对话中
 Command.DialogueBadIntent,没有这种态度
+Command.DialogueNoCrush,他眼下没有暗恋的人，这一招用不上
 Command.DialogueNotWaiting,本场对话未在等待此人回答
 Command.EdictNoRoute,无法派出：无法到达目的地，或此人已有外派工作
 Rule.Why.Recalled,奉召回城
@@ -765,6 +766,13 @@ Dialogue.Reply.Soothe.1.Said,仆不敢怨。
 Dialogue.Reply.Soothe.1.Inner,心里好受了一点。
 Dialogue.Reply.Soothe.2.Said,有吾神这句话，仆便够了。
 Dialogue.Reply.Soothe.2.Inner,原来他记得。
+Dialogue.Ask.ExploitCrush,你心里惦记着谁，我清楚。成全你也好，拆散你也好，全在我一句话。
+Dialogue.Reply.ExploitCrush.0.Said,仆的私事，不劳吾神费心。
+Dialogue.Reply.ExploitCrush.0.Inner,拿这个来拿捏我？好，我记下了。
+Dialogue.Reply.ExploitCrush.1.Said,仆……明白吾神的意思。
+Dialogue.Reply.ExploitCrush.1.Inner,他怎么会知道的。
+Dialogue.Reply.ExploitCrush.2.Said,只要能成，仆什么都肯做！
+Dialogue.Reply.ExploitCrush.2.Inner,值了，这回一定要成。
 Command.BadWarGoal,这个战争目标现在提不出来
 Rule.Why.GoalReached,战果已到战争目标所需，收兵议和
 Command.GodWarRefused,编不成神战的编队：只能派本国站着的天使以上（主角要禁制解开），人数有上限；神要在地上、没人在打；带子里要有空的战场。

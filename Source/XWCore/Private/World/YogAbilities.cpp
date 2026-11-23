@@ -473,6 +473,7 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 				if (Grudge > Out.GrudgeValue) { Out.Grudge = Other; Out.GrudgeValue = Grudge; }
 				if (Tie.Get(TEXT("Love")) > Out.LoveValue) { Out.Love = Other; Out.LoveValue = Tie.Get(TEXT("Love")); }
 				if (Tie.Get(TEXT("Rivalry")) > Out.EnvyValue) { Out.Envy = Other; Out.EnvyValue = Tie.Get(TEXT("Rivalry")); }
+				if (Tie.Get(TEXT("Lust")) > Out.LustValue && !Tie.HasLabel(TEXT("Spouse")) && !Tie.HasLabel(TEXT("Lover"))) { Out.Lust = Other; Out.LustValue = Tie.Get(TEXT("Lust")); }   // 对配偶、恋人的不算隐情
 			}
 			else if (Tie.Target.AsGod().IsSet())
 			{
@@ -596,6 +597,7 @@ namespace XWYogAbilities
 		if (V.Grudge.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Grudge"); X.Person = V.Grudge; X.Amount = V.GrudgeValue; X.bDanger = V.GrudgeValue >= 70.0f; }
 		if (V.Love.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Love"); X.Person = V.Love; X.Amount = V.LoveValue; }
 		if (V.Envy.IsSet()) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Envy"); X.Person = V.Envy; X.Amount = V.EnvyValue; }
+		if (V.Lust.IsSet() && V.LustValue >= XWParams::Get<FYogAbilityParams>().InnerVoiceLine) { FInnerSecret& X = Out.AddDefaulted_GetRef(); X.Kind = TEXT("Lust"); X.Person = V.Lust; X.Amount = V.LustValue; }
 
 		// 最强的畏惧：对谁怕得最深（王以外）
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))

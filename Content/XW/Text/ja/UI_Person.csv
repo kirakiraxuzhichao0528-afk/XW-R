@@ -201,10 +201,12 @@ UI.Person.Secret.Grudge,怨恨
 UI.Person.Secret.Love,恋慕
 UI.Person.Secret.Envy,対抗心
 UI.Person.Secret.Fear,恐れ
+UI.Person.Secret.Lust,欲望
 UI.Person.SecretSkim,{City}の金を金貨{N}抜き取ったが、発覚していない
 UI.Person.SecretLine.Grudge,恨みは深く、いずれ返すつもりでいる
 UI.Person.SecretLine.Love,胸に秘めて、口には出していない
 UI.Person.SecretLine.Envy,密かに張り合っている
+UI.Person.SecretLine.Lust,欲を抱いているが、誰にも知られていない
 UI.Person.SecretLine.Fear,ひどく怯えている
 UI.Person.Regard,我が神と自国への思い
 UI.Person.Respect,敬意

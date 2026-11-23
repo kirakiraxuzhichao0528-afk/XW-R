@@ -38,13 +38,13 @@ namespace
 	const FName SourceKind(TEXT("PersonaTag"));
 	const FName CondFallback(TEXT("Fallback"));
 	const FName CondExperience(TEXT("Experience"));
-	const FName CondFavored(TEXT("Favored"));   // 后天里唯一现算的：王对他有「宠信」就在，收回就摘（内容审核第 6 批）
+	const FName CondFavored(TEXT("Favored"));   // 后天里唯一现算的：王对他有「宠信」就在，收回就摘
 
 	/** 认得的出身条件（带参数的写「名字:参数」） */
 	const TCHAR* const OriginConditions[] = { TEXT("ParentKing"), TEXT("ParentGovernor"), TEXT("ParentCraft"), TEXT("ParentRank"), TEXT("ParentForeignFaith"),
 		TEXT("ParentNoFaith"), TEXT("ParentFarmer"), TEXT("ParentRich"), TEXT("BirthByWater"), TEXT("ParentExperience"), TEXT("Founder"), TEXT("AdamBorn"),
 		TEXT("NoCivilization"), TEXT("ParentForeign"), TEXT("Orphan"), TEXT("Bastard"), TEXT("Fallback"),
-		TEXT("ParentPeer"), TEXT("ParentFief"), TEXT("ParentOffice"), TEXT("ParentMilitary"), TEXT("ParentOuterFaith"), TEXT("ParentMiner"), TEXT("ParentCriminal") };   // 内容审核第 6 批
+		TEXT("ParentPeer"), TEXT("ParentFief"), TEXT("ParentOffice"), TEXT("ParentMilitary"), TEXT("ParentOuterFaith"), TEXT("ParentMiner"), TEXT("ParentCriminal") };
 
 	TArray<FPersonaTagDef>& Defs() { static TArray<FPersonaTagDef> D; return D; }
 	bool& Loaded() { static bool b = false; return b; }
@@ -87,7 +87,7 @@ namespace
 				if (Cond == TEXT("ParentRank"))
 				{
 					bool bRank = false;
-					for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R) { bRank |= Arg == GetSequenceRankId((ESequenceRank)R); }
+					for (int32 R = 0; R < static_cast<int32>(ESequenceRank::Num); ++R) { bRank |= Arg == GetSequenceRankId(static_cast<ESequenceRank>(R)); }
 					bCondOk &= bRank;
 				}
 			}
@@ -148,56 +148,50 @@ namespace
 		return false;
 	}
 
-	/** 出身条件对不对得上 */
-	bool OriginHolds(const FXWWorld& World, FPersonHandle H, const FPerson& Person, const FPersonaTagDef& D)
+	/** 对父、母的一条判断；`FAnyParent` 是「父、母里有没有一位（还在的）满足它」 */
+	using FParentPred = TFunctionRef<bool(FPersonHandle, const FPerson&)>;
+	using FAnyParent = TFunctionRef<bool(FParentPred)>;
+
+	/** 出身条件的前一半（家里的身份、信仰、营生、钱、出生地、经历）；对上了哪一种就把结果写进 bOutHolds 并返回 true，都不是这些返回 false */
+	bool ParentStandingHolds(const FXWWorld& World, const FPerson& Person, const FPersonaTagDef& D, const TArray<const FPerson*>& Parents, FAnyParent AnyParent, bool& bOutHolds)
 	{
 		const FName C = D.Condition;
-		const FPersonHandle Father = XWKin::GetFather(World, H), Mother = XWKin::GetMother(World, H);
-		TArray<const FPerson*> Parents;
-		GetParents(World, H, Parents);
-		auto AnyParent = [&](TFunctionRef<bool(FPersonHandle, const FPerson&)> Pred)
-		{
-			for (FPersonHandle PH : { Father, Mother })
-			{
-				const FPerson* PP = PH.IsSet() ? World.GetEntities().FindPerson(PH) : nullptr;
-				if (PP && Pred(PH, *PP)) { return true; }
-			}
-			return false;
-		};
-		if (C == TEXT("ParentKing")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && XWGovernor::GetMonarch(World, PP.Civilization) == PH; }); }
-		if (C == TEXT("ParentGovernor")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && IsGovernorAnywhere(World, PH, PP); }); }
-		if (C == TEXT("ParentCraft")) { return AnyParent([&](FPersonHandle PH, const FPerson& PP) { return InCraftPost(World, PH, PP, D.ConditionArg); }); }
-		if (C == TEXT("ParentRank")) { return AnyParent([&](FPersonHandle, const FPerson& PP) { return D.ConditionArg == GetSequenceRankId(PP.Rank); }); }
+		if (C == TEXT("ParentKing")) { bOutHolds = AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && XWGovernor::GetMonarch(World, PP.Civilization) == PH; }); return true; }
+		if (C == TEXT("ParentGovernor")) { bOutHolds = AnyParent([&](FPersonHandle PH, const FPerson& PP) { return PP.Civilization.IsSet() && IsGovernorAnywhere(World, PH, PP); }); return true; }
+		if (C == TEXT("ParentCraft")) { bOutHolds = AnyParent([&](FPersonHandle PH, const FPerson& PP) { return InCraftPost(World, PH, PP, D.ConditionArg); }); return true; }
+		if (C == TEXT("ParentRank")) { bOutHolds = AnyParent([&](FPersonHandle, const FPerson& PP) { return D.ConditionArg == GetSequenceRankId(PP.Rank); }); return true; }
 		if (C == TEXT("ParentForeignFaith"))
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(Person.Civilization);
-			return Civ && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.MainGod.IsSet() && PP.MainGod != Civ->PrimaryGod; });
+			bOutHolds = Civ && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.MainGod.IsSet() && PP.MainGod != Civ->PrimaryGod; });
+			return true;
 		}
-		if (C == TEXT("ParentNoFaith")) { return Parents.Num() > 0 && !Parents.ContainsByPredicate([](const FPerson* PP) { return PP->MainGod.IsSet(); }); }
+		if (C == TEXT("ParentNoFaith")) { bOutHolds = Parents.Num() > 0 && !Parents.ContainsByPredicate([](const FPerson* PP) { return PP->MainGod.IsSet(); }); return true; }
 		if (C == TEXT("ParentFarmer"))
 		{
-			return AnyParent([&](FPersonHandle PH, const FPerson& PP) { const FCity* City = World.GetCities().Find(HomeCity(World, PP, PH)); return City && City->WorkAssignments.Contains(PH); });
+			bOutHolds = AnyParent([&](FPersonHandle PH, const FPerson& PP) { const FCity* City = World.GetCities().Find(HomeCity(World, PP, PH)); return City && City->WorkAssignments.Contains(PH); });
+			return true;
 		}
 		if (C == TEXT("ParentRich"))
 		{
 			const float Line = XWParams::Get<FPersonaTagParams>().RichGold;
-			return AnyParent([&](FPersonHandle PH, const FPerson&) { return XWHoldings::Get(World, FHolder::OfPerson(PH), EYieldType::Gold) >= Line; });
+			bOutHolds = AnyParent([&](FPersonHandle PH, const FPerson&) { return XWHoldings::Get(World, FHolder::OfPerson(PH), EYieldType::Gold) >= Line; });
+			return true;
 		}
 		if (C == TEXT("BirthByWater"))
 		{
 			const FCity* City = World.GetCities().Find(Person.BirthCity);
-			return City && City->CenterTile != INDEX_NONE && FCityRegistry::IsCoastalAt(City->CenterTile, World.GetMap(), World.GetGrid());
+			bOutHolds = City && City->CenterTile != INDEX_NONE && FCityRegistry::IsCoastalAt(City->CenterTile, World.GetMap(), World.GetGrid());
+			return true;
 		}
-		if (C == TEXT("ParentExperience")) { return AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Experiences.GetCount(D.ConditionArg) > 0; }); }
-		// 始祖：亚当生、还在找城址或已经建过城（建城后 FounderSite 会清掉，所以也认「建过城」）
-		const bool bFounder = XWKin::IsAdamChild(World, H) && (Person.FounderSite != INDEX_NONE || Person.Experiences.GetCount(TEXT("FoundedCity")) > 0);
-		if (C == TEXT("Founder")) { return bFounder; }
-		if (C == TEXT("AdamBorn")) { return XWKin::IsAdamChild(World, H) && !bFounder; }
-		if (C == TEXT("NoCivilization")) { return !Person.Civilization.IsSet() && !XWKin::IsAdamChild(World, H) && !XWAdam::IsGuardian(World, H); }   // 亚当生的始祖建城前、树根的看护者本来就没有国，不算遗民
-		if (C == TEXT("ParentForeign")) { return Person.Civilization.IsSet() && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Civilization.IsSet() && PP.Civilization != Person.Civilization; }); }
-		if (C == TEXT("Orphan")) { return !XWKin::IsAdamChild(World, H) && Father.IsSet() && Mother.IsSet() && Parents.Num() == 0; }
-		if (C == TEXT("Bastard")) { return Father.IsSet() && Mother.IsSet() && XWKin::GetSpouse(World, Father) != Mother; }
-		// 内容审核第 6 批：爵、封地、官、武官、外神信众、矿工、罪人
+		if (C == TEXT("ParentExperience")) { bOutHolds = AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Experiences.GetCount(D.ConditionArg) > 0; }); return true; }
+		return false;
+	}
+
+	/** 出身条件的后一半：父或母的爵、封地、官、武官、外神信众、矿工、罪人；都不是这些返回 false（Fallback 也在这里落空） */
+	bool ParentRoleHolds(const FXWWorld& World, const FPersonaTagDef& D, FPersonHandle Father, FPersonHandle Mother, FAnyParent AnyParent)
+	{
+		const FName C = D.Condition;
 		if (C == TEXT("ParentPeer"))   // High = 公、侯（4、5 等），Low = 伯、子、男
 		{
 			const bool bHigh = D.ConditionArg == TEXT("High");
@@ -253,6 +247,35 @@ namespace
 			return false;
 		}
 		return false;   // Fallback 不在这里对
+	}
+
+	/** 出身条件对不对得上 */
+	bool OriginHolds(const FXWWorld& World, FPersonHandle H, const FPerson& Person, const FPersonaTagDef& D)
+	{
+		const FName C = D.Condition;
+		const FPersonHandle Father = XWKin::GetFather(World, H), Mother = XWKin::GetMother(World, H);
+		TArray<const FPerson*> Parents;
+		GetParents(World, H, Parents);
+		auto AnyParent = [&](FParentPred Pred)
+		{
+			for (FPersonHandle PH : { Father, Mother })
+			{
+				const FPerson* PP = PH.IsSet() ? World.GetEntities().FindPerson(PH) : nullptr;
+				if (PP && Pred(PH, *PP)) { return true; }
+			}
+			return false;
+		};
+		bool bStanding = false;
+		if (ParentStandingHolds(World, Person, D, Parents, AnyParent, bStanding)) { return bStanding; }
+		// 始祖：亚当生、还在找城址或已经建过城（建城后 FounderSite 会清掉，所以也认「建过城」）
+		const bool bFounder = XWKin::IsAdamChild(World, H) && (Person.FounderSite != INDEX_NONE || Person.Experiences.GetCount(TEXT("FoundedCity")) > 0);
+		if (C == TEXT("Founder")) { return bFounder; }
+		if (C == TEXT("AdamBorn")) { return XWKin::IsAdamChild(World, H) && !bFounder; }
+		if (C == TEXT("NoCivilization")) { return !Person.Civilization.IsSet() && !XWKin::IsAdamChild(World, H) && !XWAdam::IsGuardian(World, H); }   // 亚当生的始祖建城前、树根的看护者本来就没有国，不算遗民
+		if (C == TEXT("ParentForeign")) { return Person.Civilization.IsSet() && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Civilization.IsSet() && PP.Civilization != Person.Civilization; }); }
+		if (C == TEXT("Orphan")) { return !XWKin::IsAdamChild(World, H) && Father.IsSet() && Mother.IsSet() && Parents.Num() == 0; }
+		if (C == TEXT("Bastard")) { return Father.IsSet() && Mother.IsSet() && XWKin::GetSpouse(World, Father) != Mother; }
+		return ParentRoleHolds(World, D, Father, Mother, AnyParent);
 	}
 
 	/** 按权重挑一条（候选里不重复） */
@@ -359,7 +382,7 @@ void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden,
 	{
 		if (const FPersonaTagDef* D = Find(Tag)) { Out.Add({ D->Id, D->Name, D->Polarity, false }); }
 	}
-	// 熟手：某门技艺到线（现算，B3-10）
+	// 熟手：某门技艺到线（现算）
 	for (const FInterestDef& I : XWInterests::GetAll())
 	{
 		if (I.Category == EInterestCategory::Craft && XWInterests::IsAdept(World, Person, I.Id))
@@ -373,7 +396,7 @@ void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden,
 		const FMutationDef* M = XWMutation::Find(P->Mutation);
 		Out.Add({ FName(TEXT("Mutation")), XWText::Fmt(TEXT("PersonaTags.Computed.Mutation"), TEXT("Name"), FText::FromString(M ? M->Name : P->Mutation.ToString())), FName(TEXT("Good")), false });
 	}
-	// 准神的称号：途径的特质名（2.0 落地 B6-7，世界构造第十五节第 4 条）
+	// 准神的称号：途径的特质名（世界构造第十五节第 4 条）
 	if (P->Rank == ESequenceRank::QuasiGod)
 	{
 		const FString Title = GetTraitNameFor(XWSequence::GetPathwayOf(World, Person), 0);
@@ -459,7 +482,7 @@ void TickYear(FXWWorld& World)
 			if (D.Condition != CondExperience) { continue; }
 			if (!Now->PersonaTags.Contains(D.Id) && Now->Experiences.GetCount(D.ConditionArg) >= D.ConditionCount) { Grant(World, H, D.Id); }
 		}
-		// 每年恐惧（内容审核第 6 批，用户定甲）：词条的「每年恐惧」写进心情「惊惧」（自己对自己，每年回落；心气读它）
+		// 每年恐惧：词条的「每年恐惧」写进心情「惊惧」（自己对自己，每年回落；心气读它）
 		if (const float Fear = XWModifiers::Get(World, FModifierTarget::OfPerson(H), TEXT("YearlyFear")).Flat; Fear != 0.0f)
 		{
 			const float Have = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf());

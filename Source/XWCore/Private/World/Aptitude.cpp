@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 武器擅长与配装（第一版落地 L9c 装备适性 G1、G2；2.0 落地 B6-20、B6-23；规则见 Aptitude.h）
+// 武器擅长与配装（规则见 Aptitude.h）
 
 #include "World/Aptitude.h"
 #include "Core/XWDiag.h"
@@ -24,35 +24,35 @@ namespace
 		static bool bBuilt = false;
 		if (bBuilt) { return W; }
 		bBuilt = true;
-		W.SetNum((int32)EGearClass::Num);
+		W.SetNum(static_cast<int32>(EGearClass::Num));
 		TArray<int32> Count;
-		Count.SetNumZeroed((int32)EGearClass::Num);
-		for (TArray<float>& V : W) { V.SetNumZeroed((int32)EAttribute::Num); }
+		Count.SetNumZeroed(static_cast<int32>(EGearClass::Num));
+		for (TArray<float>& V : W) { V.SetNumZeroed(static_cast<int32>(EAttribute::Num)); }
 		for (const FEquipmentDef& D : XWEquipment::GetAll())
 		{
-			const int32 C = (int32)D.GearClass;
-			if (C < 0 || C >= (int32)EGearClass::Num || D.Tags.Num() == 0) { continue; }
+			const int32 C = static_cast<int32>(D.GearClass);
+			if (C < 0 || C >= static_cast<int32>(EGearClass::Num) || D.Tags.Num() == 0) { continue; }
 			const float Lead = D.Tags.Num() == 1 ? 1.0f : AptP().TagLead;
-			W[C][(int32)D.Tags[0]] += Lead;
-			if (D.Tags.Num() > 1) { W[C][(int32)D.Tags[1]] += 1.0f - Lead; }
+			W[C][static_cast<int32>(D.Tags[0])] += Lead;
+			if (D.Tags.Num() > 1) { W[C][static_cast<int32>(D.Tags[1])] += 1.0f - Lead; }
 			++Count[C];
 		}
-		for (int32 C = 0; C < (int32)EGearClass::Num; ++C) { if (Count[C] > 1) { for (float& V : W[C]) { V /= Count[C]; } } }
+		for (int32 C = 0; C < static_cast<int32>(EGearClass::Num); ++C) { if (Count[C] > 1) { for (float& V : W[C]) { V /= Count[C]; } } }
 		return W;
 	}
 
-	/** 分：四维成长（B6-23 起不再加术式） */
+	/** 分：只看四维成长 */
 	float BaseScore(const FPerson& P, EGearClass Class)
 	{
 		float Sum = 0.0f, Mean = 0.0f;
-		const TArray<float>& W = ClassWeights()[(int32)Class];
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		const TArray<float>& W = ClassWeights()[static_cast<int32>(Class)];
+		for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 		{
-			const float G = P.Attributes.GetGrowth((EAttribute)A);
+			const float G = P.Attributes.GetGrowth(static_cast<EAttribute>(A));
 			Sum += W[A] * G;
 			Mean += G;
 		}
-		Mean /= (float)EAttribute::Num;
+		Mean /= static_cast<float>(EAttribute::Num);
 		return Mean > 0.0f ? Sum / Mean : 1.0f;
 	}
 
@@ -88,7 +88,7 @@ float GetScore(const FXWWorld& World, FPersonHandle Person, EGearClass Class)
 
 EAptitudeGrade GetGrade(const FXWWorld& World, FPersonHandle Person, EGearClass Class)
 {
-	if (Class >= EGearClass::Num) { return EAptitudeGrade::A; }   // 防具不分（B6-23）
+	if (Class >= EGearClass::Num) { return EAptitudeGrade::A; }   // 防具不分
 	return GradeOf(GetScore(World, Person, Class));
 }
 
@@ -121,11 +121,11 @@ EGearClass GetBestWeaponClass(const FXWWorld& World, FPersonHandle Person)
 	EGearClass Best = EGearClass::Num;
 	int32 BestGrade = 99;
 	float BestScore = -1.0f;
-	for (int32 C = 0; C < (int32)EGearClass::Num; ++C)
+	for (int32 C = 0; C < static_cast<int32>(EGearClass::Num); ++C)
 	{
-		const int32 G = (int32)GetGrade(World, Person, (EGearClass)C);
-		const float S = GetScore(World, Person, (EGearClass)C);
-		if (G < BestGrade || (G == BestGrade && S > BestScore)) { Best = (EGearClass)C; BestGrade = G; BestScore = S; }
+		const int32 G = static_cast<int32>(GetGrade(World, Person, static_cast<EGearClass>(C)));
+		const float S = GetScore(World, Person, static_cast<EGearClass>(C));
+		if (G < BestGrade || (G == BestGrade && S > BestScore)) { Best = static_cast<EGearClass>(C); BestGrade = G; BestScore = S; }
 	}
 	return Best;
 }
@@ -133,7 +133,7 @@ EGearClass GetBestWeaponClass(const FXWWorld& World, FPersonHandle Person)
 FName GetWeaponSchool(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const FItemInstance* It = P ? World.Items.Find(P->EquipSlots[(int32)EEquipSlot::Weapon]) : nullptr;
+	const FItemInstance* It = P ? World.Items.Find(P->EquipSlots[static_cast<int32>(EEquipSlot::Weapon)]) : nullptr;
 	const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
 	return Def ? Def->School : NAME_None;
 }

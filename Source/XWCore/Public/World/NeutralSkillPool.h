@@ -13,7 +13,7 @@
  * 数据在 `Content/XW/Data/NeutralSkills.csv`，`XW.Data.Reload` 重读。
  * 栏与自带池（`World/SignatureSkills.h`）同一套，少 Duration / Pathway；Weapon 可写多个。
  *
- *   2.0 落地 B6-18 换表：125 条（D 15 · C 18 · B 22 · A 50 · S 20），全部换算过，效果都在 `SkillEffects.json`
+ *   表里每一条都已换算，效果都在 `SkillEffects.json`
  *
  * 「已换算」= Kind 填了；填了 Kind 就必须填满 Weapon / Target / Effect。抽图纸只抽已换算的。
  * 执行看 `SkillEffects.json` 的指令；这张表的效果、几率、缩放栏是给人看的文字。
@@ -25,9 +25,9 @@ struct FNeutralSkillDef
 	/** `Skill.<率土编号>`；几条合并的取最小编号 */
 	FName Id;
 	FString Name;
-	/** 流派（2.0 落地 B6-18）：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比（B6-20） */
+	/** 流派：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比 */
 	FName School;
-	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只读表校验，执行看 Ops（「克制与联动」是新设计，见术式卡） */
+	/** 联动：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只读表校验，执行看 Ops（「克制与联动」是新设计，见术式卡） */
 	FName Link;
 	ESkillGrade Grade = ESkillGrade::D;
 	/** Num = 还没换算 */
@@ -44,7 +44,7 @@ struct FNeutralSkillDef
 
 namespace XWNeutralSkills
 {
-	/** 流派、联动的 Id 对不对（2.0 落地 B6-18；两张术式表、打法表、装备表共用） */
+	/** 流派、联动的 Id 对不对（两张术式表、打法表、装备表共用） */
 	XWCORE_API bool IsSchoolId(FName School);
 	XWCORE_API bool IsLinkId(FName Link);
 
@@ -53,7 +53,7 @@ namespace XWNeutralSkills
 
 	XWCORE_API const FNeutralSkillDef* Find(FName Id);
 
-	/** 构筑池里找，找不到再找神赐术式（`XWSignatureSkills::FindGodSkill`，Id 或名字；ER-6-11g c1）——槽里的术式一律用它查 */
+	/** 构筑池里找，找不到再找神赐术式（`XWSignatureSkills::FindGodSkill`，只认 Id）——槽里的术式一律用它查 */
 	XWCORE_API const FNeutralSkillDef* FindAny(FName Id);
 
 	/** 某一级里已换算的（CSV 顺序） */

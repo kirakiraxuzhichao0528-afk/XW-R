@@ -5,7 +5,7 @@
 
 namespace
 {
-	/** 城里这条楼线那一格（Arg 写线 Id，或这条线上任一栋楼的 Id；2.0 落地 B5） */
+	/** 城里这条楼线那一格（Arg 写线 Id，或这条线上任一栋楼的 Id） */
 	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, const FString& Arg)
 	{
 		const FBuildingDef* Def = XWBuilding::Find(FName(*Arg));
@@ -14,7 +14,7 @@ namespace
 		return H;
 	}
 
-	// --- XW.Court / XW.Report（2.0 落地 C1、C2：界面改走引擎以前，用开发命令看和操作临世、年报）---------------
+	// --- XW.Court / XW.Report（用开发命令看和操作临世、年报）---------------
 	FCommandResult IssueAsHero(FXWWorld& World, FXWCommand C)
 	{
 		C.Issuer = World.GetProtagonist();
@@ -29,7 +29,7 @@ namespace
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FString Sub = Args.Num() > 0 ? Args[0].ToLower() : FString();
 		if (Sub == TEXT("open")) { XWCourtDay::Open(World); }
-		else if (Sub == TEXT("next"))   // C3 第 1 步：走指令层（进指令日志）
+		else if (Sub == TEXT("next"))   // 走指令层（进指令日志）
 		{
 			FXWCommand C; C.Verb = ECommandVerb::CourtNext;
 			const FCommandResult R = IssueAsHero(World, C);
@@ -96,7 +96,7 @@ namespace
 		}
 	}
 
-	// --- XW.Talk（2.0 落地 C1-7：群聊工作台的界面 C3 才做，先用开发命令开场、说、摆脸色、出示、收尾）---------------
+	// --- XW.Talk（群聊工作台：用开发命令开场、说、摆脸色、出示、收尾）---------------
 	void TalkCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -189,7 +189,7 @@ namespace
 		for (const FYearReportLine& L : Lines) { XW_DEV_LOG(TEXT("  [%s] %s"), GetYearReportColumnId(L.Column), *L.Text); }
 	}
 
-	// --- XW.Cmd / XW.Cmd.Log（AI 第 a 步：指令层）------------------------------
+	// --- XW.Cmd / XW.Cmd.Log（指令层）------------------------------
 	void CmdCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -203,7 +203,7 @@ namespace
 		const FString Json = FString::Join(Args, TEXT(" "));
 		FXWCommand Command;
 		FString Error;
-		if (!XWCommand::FromJson(World, Json, Command, Error)) { XW_DEV_LOG(TEXT("⚠️ %s"), *Error); return; }
+		if (!XWCommand::FromJson(World, Json, Command, Error)) { XW_DEV_LOG(TEXT("Error: %s"), *Error); return; }
 		Command.Source = ECommandSource::Dev;
 		const FCommandResult Result = XWCommand::Issue(World, Command);
 		XW_DEV_LOG(TEXT("%s: %s (%s)"), GetCommandVerbName(Command.Verb), *Result.Code, *Result.Text);
@@ -260,13 +260,13 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
-	/** 打印规则兜底的行为树（AI g3a）：不带参数打全部，带名字（普通人…）只打那一棵；不需要正在跑的一局 */
+	/** 打印规则兜底的行为树：不带参数打全部，带名字（普通人…）只打那一棵；不需要正在跑的一局 */
 	void AITreeCmd(const TArray<FString>& Args)
 	{
 		bool bAny = false;
-		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(EAITreeKind::Num); ++K)
 		{
-			const EAITreeKind Kind = (EAITreeKind)K;
+			const EAITreeKind Kind = static_cast<EAITreeKind>(K);
 			if (Args.Num() > 0 && Args[0] != GetAITreeKindId(Kind)) { continue; }
 			bAny = true;
 			TArray<FString> Lines;
@@ -326,20 +326,20 @@ namespace
 		{
 			const FSkillEffectDef* FX = XWSkillEffects::Find(S->Id);
 			const FString Wired = !FX ? FString(TEXT("no effects")) : FString(TEXT("wired"));
-			XW_DEV_LOG(TEXT("  %s%s | %s | %s %s | chance %s | %s | %s"), Algo::Find(Person->SkillSlots, S->Id) ? TEXT("★") : TEXT(""), *S->Name,
+			XW_DEV_LOG(TEXT("  %s%s | %s | %s %s | chance %s | %s | %s"), Algo::Find(Person->SkillSlots, S->Id) ? TEXT("*") : TEXT(""), *S->Name,
 				*XWSignatureSkills::GetGodSkillPlaystyle(S->Id).ToString(), GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
 				*S->Chance, *Wired, *S->Effect);
 		}
 	}
 
-	// --- XW.Monster.Spawn / List（ER-6-11d d4-a）--------------------------------------
+	// --- XW.Monster.Spawn / List --------------------------------------
 	void MonsterSpawn(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
 		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Monster.Spawn <species (name or Id)> <tile> [downed]")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FMonsterDef* Def = XWMonsters::Find(FName(*Args[0]));
-		if (!Def) { for (const FMonsterDef& M : XWMonsters::GetAll()) { if (M.Name == Args[0]) { Def = &M; break; } } }   // 开发命令也认名字（T-2 再定）
+		if (!Def) { for (const FMonsterDef& M : XWMonsters::GetAll()) { if (M.Name == Args[0]) { Def = &M; break; } } }   // 开发命令也认名字
 		if (!Def)
 		{
 			FString Names;
@@ -348,7 +348,7 @@ namespace
 			return;
 		}
 		FPersonHandle Who;
-		if (Args[1].StartsWith(TEXT("near:")))   // 生在这个人旁边的空格（D-6c 验收用）
+		if (Args[1].StartsWith(TEXT("near:")))   // 生在这个人旁边的空格
 		{
 			const FString Name = Args[1].RightChop(3);
 			FPersonHandle Near;
@@ -362,7 +362,7 @@ namespace
 		else { Who = XWMonsters::Spawn(World, Def->Id, FCString::Atoi(*Args[1])); }
 		FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P) { XW_DEV_LOG(TEXT("nothing spawned (tile blocked, occupied, or a city center)")); return; }
-		if (Args.Num() >= 3 && Args[2] == TEXT("downed")) { XWCombat::ApplyDamage(*P, 99999.0f, World.CombatParams); }   // 生出来就倒下（D-6c 验收用）
+		if (Args.Num() >= 3 && Args[2] == TEXT("downed")) { XWCombat::ApplyDamage(*P, 99999.0f, World.CombatParams); }   // 生出来就倒下
 		const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Def->Skill);
 		XW_DEV_LOG(TEXT("%s appeared at tile %d | tier %d range %d | blood %.0f | skill %s"), *P->Name, P->TileIndex, Def->Tier,
 			Def->Range, P->GetHeldDivinity(), Skill ? *Skill->Name : TEXT("none"));
@@ -419,7 +419,7 @@ namespace
 		if (World.GetCities().GetCityOf(Who) != CityHandle) { XW_DEV_LOG(TEXT("This person is not a citizen of %s"), *City->Name); return; }
 
 		const bool bOk = World.GetDistricts().AssignSpecialist(District, Who, World.GetEntities());
-		if (bOk) { XWCityYields::UnassignCitizen(CityHandle, Who, World.GetCities()); }   // 当专家就不耕地（AI d4）
+		if (bOk) { XWCityYields::UnassignCitizen(CityHandle, Who, World.GetCities()); }   // 进建筑工作就不耕地
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		XW_DEV_LOG(TEXT("%s works at %s: %s (%d free slots left)"), Person ? *Person->Name : TEXT("?"),
 			*Args[1], bOk ? TEXT("done") : TEXT("failed (slots full?)"),
@@ -444,21 +444,21 @@ namespace
 			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(People[Index]));
 			const FNeutralSkillDef* Slot1 = XWNeutralSkills::FindAny(P->SkillSlots[0]);
 			FString Attrs;
-			for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+			for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 			{
-				const float Base = P->Attributes.Get((EAttribute)A), Gear = P->EquipBonus[A];
-				Attrs += Gear != 0.0f ? FString::Printf(TEXT("%s %.1f%+.1f "), GetAttributeName((EAttribute)A), Base, Gear)
-					: FString::Printf(TEXT("%s %.1f "), GetAttributeName((EAttribute)A), Base);
+				const float Base = P->Attributes.Get(static_cast<EAttribute>(A)), Gear = P->EquipBonus[A];
+				Attrs += Gear != 0.0f ? FString::Printf(TEXT("%s %.1f%+.1f "), GetAttributeName(static_cast<EAttribute>(A)), Base, Gear)
+					: FString::Printf(TEXT("%s %.1f "), GetAttributeName(static_cast<EAttribute>(A)), Base);
 			}
 			FString Gear;
 			for (int32 S = 0; S < FPerson::EquipSlotCount; ++S)
 			{
-				Gear += FString::Printf(TEXT("%s %s "), GetEquipSlotName((EEquipSlot)S),
+				Gear += FString::Printf(TEXT("%s %s "), GetEquipSlotName(static_cast<EEquipSlot>(S)),
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("empty"));
 			}
 			const int32 Turn = World.GetCurrentTurn();
 			FString Fight = FString::Printf(TEXT("%d attacks | resist %.2f preach %.1f"), P->AttacksLeft,
-				XWMissionary::GetFaithResist(World, People[Index], FGodHandle()), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a；5c 守信换成对外神的抵御）
+				XWMissionary::GetFaithResist(World, People[Index], FGodHandle()), XWMissionary::GetPreach(World, People[Index]));   // 传教：对外神的抵御、传教力
 			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
 			{
 				Fight += FString::Printf(TEXT(" | preaching to %s %d/%d turns"), *Preaching->Name, P->PreachTurns, XWMissionary::GetMissionTurns(World, People[Index]));
@@ -473,7 +473,7 @@ namespace
 			{
 				Fight += FString::Printf(TEXT(" | engaged (last fight turn %d)"), P->LastEngagedTurn);
 			}
-			// 身上的术式状态（d2-d）：标签（剩余回合）
+			// 身上的术式状态：标签（剩余回合）
 			FString States;
 			for (const FEffectInstance& E : World.Effects.GetAll())
 			{
@@ -492,7 +492,7 @@ namespace
 		}
 	}
 
-	/** 直接让一个人死（走 KillPerson：编年史、死亡通知、特质归杀死者都照常；重做落地 1b 核对人际用） */
+	/** 直接让一个人死（走 KillPerson：编年史、死亡通知、特质归杀死者都照常；核对人际用） */
 	void PersonKill(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -505,7 +505,7 @@ namespace
 		XW_DEV_LOG(TEXT("Kill: %s"), World.KillPerson(Who, Slayer, Cause) ? TEXT("dead") : TEXT("not killed (protagonist returned, or already gone)"));
 	}
 
-	/** 听令（重做落地 1e-3）：这个人对这种指令听不听（只读诊断，不下令） */
+	/** 听令：这个人对这种指令听不听（只读诊断，不下令） */
 	void ObeyCheck(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -517,10 +517,10 @@ namespace
 		const FObedienceVerdict V = XWObedience::Judge(World, Who, Verb);
 		static const TCHAR* Answers[] = { TEXT("Obey"), TEXT("Bargain"), TEXT("Delay"), TEXT("Refuse") };
 		XW_DEV_LOG(TEXT("Obey %s %s: %s | score %.1f (danger %.0f) | reason %s | %s"), *World.GetEntities().FindPerson(Who)->Name, *Args[1],
-			Answers[(int32)V.Answer], V.Score, V.Danger, *V.Reason.ToString(), *V.Text);
+			Answers[static_cast<int32>(V.Answer)], V.Score, V.Danger, *V.Reason.ToString(), *V.Text);
 	}
 
-	/** 听令（1e-3b）：以玩家身份给他下「前往」（会走听令的判定）；讨价还价的话打出条件 */
+	/** 听令：以玩家身份给他下「前往」（会走听令的判定）；讨价还价的话打出条件 */
 	void ObeyOrder(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -543,7 +543,7 @@ namespace
 		XW_DEV_LOG(TEXT("Obey order %s GoTo %d: %s | %s"), *P->Name, C.Tile, *R.Code, *R.Text);
 	}
 
-	/** 听令（1e-3b）：以玩家身份答复他开的条件 */
+	/** 听令：以玩家身份答复他开的条件 */
 	void ObeyAnswer(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -560,7 +560,7 @@ namespace
 		XW_DEV_LOG(TEXT("Obey answer %s %s: %s | %s"), *P->Name, *Args[1], *R.Code, *R.Text);
 	}
 
-	/** 亲属（第 2 步 2a）：父母、配偶、前配偶、亡配偶、子女、兄弟姐妹、祖父母、孙辈 */
+	/** 亲属：父母、配偶、前配偶、亡配偶、子女、兄弟姐妹、祖父母、孙辈 */
 	void KinShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -585,7 +585,7 @@ namespace
 			*Names(Ex), *Names(Late), *Names(Kids), *Names(Sibs), *Names(FullSibs), *Names(Grand), *Names(GrandKids));
 	}
 
-	/** 亲属（2a）：直接让两人结婚 / 离婚（2b 婚配落地前核对用） */
+	/** 亲属：直接让两人结婚 / 离婚（不走婚配规则，核对用） */
 	void KinMarry(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -598,7 +598,7 @@ namespace
 		XW_DEV_LOG(TEXT("Marry: %s | close kin %s"), XWKin::Marry(World, A, B, bPolitical, TEXT("Dev")) ? TEXT("ok") : TEXT("refused (someone is married, same person or gone)"), XWKin::IsCloseKin(World, A, B) ? TEXT("yes") : TEXT("no"));
 	}
 
-	/** 家族组织（2d）：他在哪个家族、始祖、族长、成员 */
+	/** 家族组织：他在哪个家族、始祖、族长、成员 */
 	void FamilyShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -617,7 +617,7 @@ namespace
 			*XWNetwork::GetNodeName(World, FNetNode::Of(Org->Founder)), Head.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(Head)) : TEXT("-"), *FString::Join(Names, TEXT(", ")));
 	}
 
-	/** 家族组织（2d）：马上跑一次入族、开家族、补族长（不等年头） */
+	/** 家族组织：马上跑一次入族、开家族、补族长（不等年头） */
 	void FamilyTick(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -627,7 +627,7 @@ namespace
 		XW_DEV_LOG(TEXT("Families: %d organizations"), World.Network.Organizations.Num());
 	}
 
-	/** 家族（2b）：以玩家身份赐婚（走听令，按被赐婚的第一个人判；算政治联姻） */
+	/** 家族：以玩家身份赐婚（走听令，按被赐婚的第一个人判；算政治联姻） */
 	void KinArrange(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -645,7 +645,7 @@ namespace
 		XW_DEV_LOG(TEXT("Arrange marriage: %s | %s"), *R.Code, *R.Text);
 	}
 
-	/** 亲属（2a）：记父或母（看父母的性别：男记父亲、女记母亲；2c 生孩子落地前核对用） */
+	/** 亲属：记父或母（看父母的性别：男记父亲、女记母亲；不走生育规则，核对用） */
 	void KinParent(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -736,7 +736,7 @@ namespace
 		XW_DEV_LOG(TEXT("Enter city: %s"), GetCityPassResultName(Result));
 	}
 
-	// --- XW.Leaf.Give / Show / Explore（第一版落地 L5d：挖宝并进落叶之地）---------------
+	// --- XW.Leaf.Give / Show / Explore（落叶之地）---------------
 	void LeafGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();

@@ -7,7 +7,7 @@
 
 class FXWWorld;
 
-/** 兴趣的类别（重做落地 3c-2a；神和人共用一张清单，用户 2026-10-19 定） */
+/** 兴趣的类别（神和人共用一张清单） */
 enum class EInterestCategory : uint8
 {
 	Luxury = 0,     // 奇珍种类
@@ -15,9 +15,9 @@ enum class EInterestCategory : uint8
 	Activity,       // 活动（狩猎、读书、祈祷……）
 	Matter,         // 事情与状态（远行、名声……）
 	PrimalDesire,   // 原始欲望（色欲、杀戮、痛苦……；神的兴趣在这一类）
-	Craft,          // 技艺（守卫、学问、祭祀……；人在建筑岗位上攒熟练，3d-2）
-	Attraction,     // 性向的对象（男性、女性；人 → 它的「吸引」，第一版落地 L6）
-	Change,         // 关系变化（神所爱，L9c 神性与理性：神看他在关系网络里造成的变化；Reading 是变化的写法）
+	Craft,          // 技艺（守卫、学问、祭祀……；人在建筑岗位上攒熟练）
+	Attraction,     // 性向的对象（男性、女性；人 → 它的「吸引」）
+	Change,         // 关系变化（神所爱：神看他在关系网络里造成的变化；Reading 是变化的写法）
 
 	Num
 };
@@ -35,14 +35,14 @@ struct FInterestDef
 	FString Name;
 };
 
-/** 好恶的分档（补完 C3a）：好恶 = 喜爱 − 嫌恶，−100 ~ 100；线在 `Params.csv` 的 Tastes 段 */
+/** 好恶的分档：好恶 = 喜爱 − 嫌恶，−100 ~ 100；线在 `Params.csv` 的 Tastes 段 */
 enum class ETasteTier : uint8 { Hate = 0, Dislike, Neutral, Like, Love, Num };
 
 
-/** 爱好的可调参数（`Params.csv` 的 Tastes 段；补完 C3a，数值占位） */
+/** 爱好的可调参数（`Params.csv` 的 Tastes 段，数值占位） */
 struct FTasteParams
 {
-	/** 每一种奇珍加父母好恶平均值的这么多倍（好恶只留奇珍，2.0 落地 B3-8） */
+	/** 每一种奇珍加父母好恶平均值的这么多倍（好恶只留奇珍） */
 	float ParentShare = 0.5f;
 	/** 随机喜爱的奇珍：几种、各加多少 */
 	int32 LuxuryLikeCount = 2;
@@ -55,7 +55,7 @@ struct FTasteParams
 	float LikeLine = 25.0f;
 	/** 需求里最多列几种「喜爱的奇珍本国没有」 */
 	int32 NeedLuxuryMax = 3;
-	/** 赠礼（C3b-1）：按收礼的人的好恶加好感 —— 最爱 / 喜欢 / 无所谓 / 讨厌 / 憎恶 */
+	/** 赠礼：按收礼的人的好恶加好感 —— 最爱 / 喜欢 / 无所谓 / 讨厌 / 憎恶 */
 	float GiftLove = 10.0f;
 	float GiftLike = 5.0f;
 	float GiftNeutral = 2.0f;
@@ -73,12 +73,12 @@ struct FTasteParams
 	float AiGiftLoyaltyBelow = 40.0f;
 	/** 规则 AI 只送国库里至少有这么多份的奇珍 */
 	int32 AiGiftLuxuryKeep = 2;
-	/** 民心（2.0 落地 B5-9 并一条）：每年本国有的或身上有的奇珍，每种加 Base，他喜欢的再加 Like、最爱的再加 Love，这一项最多加 Max */
+	/** 民心：每年本国有的或身上有的奇珍，每种加 Base，他喜欢的再加 Like、最爱的再加 Love，这一项最多加 Max */
 	float LuxuryJoyBase = 1.0f;
 	float LuxuryJoyLike = 2.0f;
 	float LuxuryJoyLove = 4.0f;
 	float LuxuryJoyMax = 10.0f;
-	/** 外交估价（C3b-2）：奇珍价值 ×（1 + 王的好恶 / 100 × 这个） */
+	/** 外交估价：奇珍价值 ×（1 + 王的好恶 / 100 × 这个） */
 	float DealTasteSpan = 0.5f;
 };
 
@@ -91,19 +91,16 @@ namespace XWInterests
 	/** 按 Id 找行号；没有返回 INDEX_NONE */
 	XWCORE_API int32 Find(FName Id);
 
-	// ---- 技艺熟练（3d-2）：关系网络「人 → 技艺」这条关系上的计数「熟练」，跟着人走 ----
+	// ---- 技艺熟练：关系网络「人 → 技艺」这条关系上的计数「熟练」，跟着人走 ----
 
-	/** 给这个人这门技艺加熟练（在岗一回合 +1）；Craft 不是技艺类返回 false */
-	// 保留：3d-4（建筑岗位每回合记熟练）
+	/** 给这个人这门技艺加熟练（建筑岗位每回合记）；Craft 不是技艺类返回 false */
 	XWCORE_API bool AddProficiency(FXWWorld& World, FPersonHandle Person, FName Craft, int32 Delta = 1);
 	/** 这个人这门技艺的熟练 */
-	// 保留：3d-4
 	XWCORE_API int32 GetProficiency(const FXWWorld& World, FPersonHandle Person, FName Craft);
-	/** 熟练到 `Network.AdeptTurns` 算熟手 */
-	// 保留：3d-4（岗位的特色功能看熟手）
+	/** 熟练到 `Network.AdeptTurns` 算熟手（岗位的特色功能看熟手） */
 	XWCORE_API bool IsAdept(const FXWWorld& World, FPersonHandle Person, FName Craft);
 
-	// ---- 人的好恶（补完 C3a）：关系网络「人 → 兴趣」的喜爱 `Fondness` 与嫌恶 `Aversion`，各 0 ~ 100 ----
+	// ---- 人的好恶：关系网络「人 → 兴趣」的喜爱 `Fondness` 与嫌恶 `Aversion`，各 0 ~ 100 ----
 
 	/** 好恶 = 喜爱 − 嫌恶（−100 ~ 100）；Index 是兴趣行号 */
 	XWCORE_API float GetTaste(const FXWWorld& World, FPersonHandle Person, int32 Index);

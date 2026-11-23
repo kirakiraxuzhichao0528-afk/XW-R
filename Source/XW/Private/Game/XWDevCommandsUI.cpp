@@ -5,7 +5,7 @@
 
 namespace
 {
-	// --- 鼠标选格与地图高亮（玩家介入 A-4b） ---
+	// --- 鼠标选格与地图高亮 ---
 	AXWDemoPlayerController* GetPC(AXWDemoGameMode* Mode) { return Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr; }
 
 	void TileHover(const TArray<FString>& Args)
@@ -36,12 +36,12 @@ namespace
 		if (!PC) { return; }
 		if (Args.Num() >= 1)
 		{
-			for (int32 I = 0; I < (int32)EXWLens::Num; ++I) { if (Args[0] == GetLensId((EXWLens)I)) { PC->SetLens((EXWLens)I); } }
+			for (int32 I = 0; I < static_cast<int32>(EXWLens::Num); ++I) { if (Args[0] == GetLensId(static_cast<EXWLens>(I))) { PC->SetLens(static_cast<EXWLens>(I)); } }
 		}
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeLensForDev());
 	}
 
-	/** 格子上的产出、资源图标（2026-11-07 用户定玩家不再能开，只留这条开发命令） */
+	/** 格子上的产出、资源图标（玩家开不了，只有这条开发命令能开） */
 	void TileIcons(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -50,7 +50,7 @@ namespace
 		XW_DEV_LOG(TEXT("Tile yield and resource icons: %s"), PC->ToggleTileIcons() ? TEXT("shown") : TEXT("hidden"));
 	}
 
-	/** 战争迷雾（玩家介入 E-5）：开 / 关；不给参数打出犹格文明三档各几格 */
+	/** 战争迷雾：开 / 关；不给参数打出犹格文明三档各几格 */
 	void FogCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -66,7 +66,7 @@ namespace
 			Yog.IsSet() ? TEXT("present") : TEXT("not yet (the whole map is visible before choosing the capital)"), Counts[0], Counts[1], Counts[2], Tiles);
 	}
 
-	/** 外交（C3 第 17 步）：开新外交页，带文明序号就选中那一国；wars = 战争页签 */
+	/** 外交：开外交页，带文明序号就选中那一国；wars = 战争页签 */
 	void DiploPanelCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -81,7 +81,7 @@ namespace
 		XWC3Diplomacy::Open(Tab, Civ);
 	}
 
-	/** 敕令（C3 第 6 步）：开临世与谕令单完整版；regime = 开教廷面板（C3 第 14 步） */
+	/** 敕令：开临世与谕令单完整版；regime = 开教廷面板 */
 	void PolicyPanel(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode()) { return; }
@@ -90,7 +90,7 @@ namespace
 		XWC3Edict::OpenFull();
 	}
 
-	/** 神谕（C3 第 2 步）：开临世，停在神谕页（结算再看一遍） */
+	/** 神谕：开临世，停在神谕页（结算再看一遍） */
 	void Oracle(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode()) { return; }
@@ -99,14 +99,14 @@ namespace
 		SXWCourtShell::Open(false);
 	}
 
-	/** 星位图（C3 第 18 步）：开新星位图；带星 Id 就选中那颗 */
+	/** 星位图：开星位图；带星 Id 就选中那颗 */
 	void StarChart(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode()) { return; }
 		XWC3Stars::Open(Args.Num() >= 1 && Args[0] != TEXT("open") ? FName(*Args[0]) : NAME_None);
 	}
 
-	/** 城市面板（C3 第 13 步）：开本国首都的新城市面板，停在第几页 */
+	/** 城市面板：开本国首都的城市面板，停在第几页 */
 	void CityTab(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode() || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Tab <page 1 ~ 3>")); return; }
@@ -124,7 +124,7 @@ namespace
 		if (City.IsSet()) { PC->SelectCity(City); XW_DEV_LOG(TEXT("Selected city %s"), *Args[0]); }
 	}
 
-	/** 文字表（日语版 T-0）：各语言几条、当前语言缺哪些键 */
+	/** 文字表：各语言几条、当前语言缺哪些键 */
 	void TextStatus(const TArray<FString>& Args)
 	{
 		TArray<FString> Missing;
@@ -134,7 +134,7 @@ namespace
 		for (int32 I = 0; I < Missing.Num() && I < 20; ++I) { XW_DEV_LOG(TEXT("  missing: %s"), *Missing[I]); }
 	}
 
-	/** 文字表（日语版 T-0）：这一局临时切语言（不存设置） */
+	/** 文字表：这一局临时切语言（不存设置） */
 	void TextLang(const TArray<FString>& Args)
 	{
 		if (Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Text.Lang <zh-Hans | ja>")); return; }
@@ -142,7 +142,7 @@ namespace
 		XW_DEV_LOG(TEXT("Text language: %s"), *XWText::GetLanguage());
 	}
 
-	/** 结局（C3 第 25 步）：开新结局页（没结束时只是预览，不改世界）；带死因 Id 就按它；close = 关掉 */
+	/** 结局：开结局页（没结束时只是预览，不改世界）；带死因 Id 就按它；close = 关掉 */
 	void DevGameOver(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode()) { return; }
@@ -151,7 +151,7 @@ namespace
 		XWC3Ending::Open(bCause ? FName(*Args[0]) : NAME_None, false);
 	}
 
-	/** 快捷键（E-8b）：当作按了这个键（T / P / R / K / C / N），走同一个处理函数 */
+	/** 快捷键：当作按了这个键（T / P / R / K / C / N），走同一个处理函数 */
 	void DevKey(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(XWDev::GetMode());
@@ -161,7 +161,7 @@ namespace
 		XW_DEV_LOG(TEXT("Key %s: %s%s"), *Args[0].ToUpper(), bOk ? TEXT("") : TEXT("failed: "), *Note);
 	}
 
-	/** 设置（E-8a）：大模型 开 / 关（存进设置文件、当场生效）· 指引 开 / 关（这一局）；不带参数打状态。密钥只说有没有 */
+	/** 设置：大模型 开 / 关（存进设置文件、当场生效）· 指引 开 / 关（这一局）；不带参数打状态。密钥只说有没有 */
 	void SettingsCmd(const TArray<FString>& Args)
 	{
 		UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
@@ -245,7 +245,7 @@ namespace
 		{
 			for (int32 T : Tiles)
 			{
-				const float K = Radius > 0 ? 1.0f - (float)World.GetGrid().GetDistance(Center, T) / (Radius + 1) : 1.0f;
+				const float K = Radius > 0 ? 1.0f - static_cast<float>(World.GetGrid().GetDistance(Center, T)) / (Radius + 1) : 1.0f;
 				H.TileFills.Add(T, FLinearColor(0.2f + 0.6f * (1.0f - K), 0.3f + 0.6f * K, 0.25f, 0.45f));
 			}
 			XW_DEV_LOG(TEXT("Colored %d tiles"), Tiles.Num());
@@ -257,7 +257,7 @@ namespace
 		XW_DEV_LOG(TEXT("Range %s: centered on tile %d, radius %d, %d tiles"), *Kind, Center, Radius, Tiles.Num());
 	}
 
-	// --- 选首都（玩家介入 A-4c）：截图验证用 ---
+	// --- 选首都：截图验证用 ---
 	void CapitalClick(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(XWDev::GetMode());
@@ -288,7 +288,7 @@ namespace
 		if (PC) { PC->FocusNextCapitalSite(); }
 	}
 
-	// --- 事件队列（玩家介入 A-5） ---
+	// --- 事件队列 ---
 	void EventsList(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(XWDev::GetMode());
@@ -310,7 +310,7 @@ namespace
 		if (PC) { PC->PressTurnButton(); }
 	}
 
-	// --- 选人与移动（玩家介入 A-6a）：截图验证用 ---
+	// --- 选人与移动：截图验证用 ---
 	void UnitSelect(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -370,7 +370,7 @@ namespace
 		XW_DEV_LOG(TEXT("Highlights cleared (ranges, gradient, selection)"));
 	}
 
-	/** 布告记录（C3 第 16 步编年史接替）：开编年史；2 = 只看剧情 */
+	/** 布告记录：开编年史；2 = 只看剧情 */
 	void LogOpen(const TArray<FString>& Args)
 	{
 		if (!XWDev::GetMode()) { return; }
@@ -392,8 +392,79 @@ namespace
 		if (PC) { PC->CloseAllNotices(); }
 	}
 
+	/** XW.Look.Find City / D / D.<楼线 Id>：对到第 #n 座首都或这条楼线的第 #n 格；D 只列各条楼线的格数 */
+	void LookFindCityOrDistrict(const FXWWorld& World, const FWorldMap& Map, const TArray<FString>& Args)
+	{
+		const int32 W = Map.GetGrid().GetWidth();
+		int32 Nth = 0;
+		FString Distance;
+		for (int32 I = 1; I < Args.Num(); ++I)
+		{
+			if (Args[I].StartsWith(TEXT("#"))) { Nth = FCString::Atoi(*Args[I].RightChop(1)); }
+			else if (Args[I].IsNumeric()) { Distance = Args[I]; }
+		}
+		int32 Target = INDEX_NONE;
+		if (Args[0] == TEXT("City"))
+		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetAllCities(Cities);
+			for (FCityHandle H : Cities)
+			{
+				const FCity* C = World.GetCities().Find(H);
+				if (C && C->bIsCapital && Nth-- == 0) { Target = C->CenterTile; break; }
+			}
+		}
+		else
+		{
+			TArray<FDistrictHandle> All;
+			World.GetDistricts().GetAllDistricts(All);
+			TMap<FString, int32> Counts;
+			const FString Want = Args[0].RightChop(2);
+			for (FDistrictHandle H : All)
+			{
+				const FDistrict* Dist = World.GetDistricts().Find(H);
+				if (!Dist) { continue; }
+				const FString Id = Dist->GetLine().ToString();   // 楼线
+				Counts.FindOrAdd(Id)++;
+				if (Target == INDEX_NONE && Id == Want && Nth-- == 0) { Target = Dist->TileIndex; }
+			}
+			if (Args[0] == TEXT("D"))
+			{
+				FString List;
+				for (const TPair<FString, int32>& P : Counts) { List += FString::Printf(TEXT(" %s=%d"), *P.Key, P.Value); }
+				XW_DEV_LOG(TEXT("XW.Look.Find: districts on this map:%s"), *List);
+				return;
+			}
+		}
+		if (Target == INDEX_NONE) { XW_DEV_LOG(TEXT("XW.Look.Find: no %s"), *Args[0]); return; }
+		XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], Target % W, Target / W);
+		if (GEngine && GEngine->GameViewport)
+		{
+			GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), Target % W, Target / W, *Distance));
+		}
+	}
+
+	/** XW.Look.Find NW / NW.<Id>：NW 列出这张图上的神迹，NW.<Id> 对到它的锚点格 */
+	void LookFindWonder(const FXWWorld& World, const FWorldMap& Map, const TArray<FString>& Args)
+	{
+		const int32 W = Map.GetGrid().GetWidth();
+		FString List;
+		for (const FLandmarkInstance& L : World.GetGenResult().Landmarks)
+		{
+			if (L.Tiles.Num() == 0) { continue; }
+			List += FString::Printf(TEXT(" %s=%d,%d"), *L.DefId.ToString(), L.Tiles[0] % W, L.Tiles[0] / W);
+			if (L.DefId == FName(*Args[0]) && GEngine && GEngine->GameViewport)
+			{
+				XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], L.Tiles[0] % W, L.Tiles[0] / W);
+				GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), L.Tiles[0] % W, L.Tiles[0] / W, Args.Num() > 1 ? *Args[1] : TEXT("")));
+				return;
+			}
+		}
+		XW_DEV_LOG(TEXT("XW.Look.Find: wonders on this map:%s"), *List);
+	}
+
 	/**
-	 * 截图用（低模地图美术 M-3f）：找一格某种地貌 / 地形，把镜头对过去（转给 XW.Look.Goto）。
+	 * 截图用：找一格某种地貌 / 地形，把镜头对过去（转给 XW.Look.Goto）。
 	 * 参数里的英文 Id 都是过滤条件（地貌、地形、起伏任意组合），#n 取第 n 个，大于 100 的数是镜头距离；
 	 * 同类邻格多的排前面，截出来是成片的
 	 */
@@ -403,75 +474,16 @@ namespace
 		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Look.Find <feature / terrain / elevation Id...> [#n] [distance]")); return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FWorldMap& Map = World.GetMap();
-		// 城与区域（低模地图美术 M-8）：City 对到第一座首都，D.<区域 Id> 对到第 #n 格这种区域（D 列出各种区域的个数）
+		// 城与楼线：City [#n] 对到第 n 座首都，D.<楼线 Id> 对到这条楼线的第 #n 格（D 列出各条楼线的格数）
 		if (Args[0] == TEXT("City") || Args[0] == TEXT("D") || Args[0].StartsWith(TEXT("D.")))
 		{
-			const int32 W = Map.GetGrid().GetWidth();
-			int32 Nth = 0;
-			FString Distance;
-			for (int32 I = 1; I < Args.Num(); ++I)
-			{
-				if (Args[I].StartsWith(TEXT("#"))) { Nth = FCString::Atoi(*Args[I].RightChop(1)); }
-				else if (Args[I].IsNumeric()) { Distance = Args[I]; }
-			}
-			int32 Target = INDEX_NONE;
-			if (Args[0] == TEXT("City"))
-			{
-				TArray<FCityHandle> Cities;
-				World.GetCities().GetAllCities(Cities);
-				for (FCityHandle H : Cities)
-				{
-					const FCity* C = World.GetCities().Find(H);
-					if (C && C->bIsCapital && Nth-- == 0) { Target = C->CenterTile; break; }
-				}
-			}
-			else
-			{
-				TArray<FDistrictHandle> All;
-				World.GetDistricts().GetAllDistricts(All);
-				TMap<FString, int32> Counts;
-				const FString Want = Args[0].RightChop(2);
-				for (FDistrictHandle H : All)
-				{
-					const FDistrict* Dist = World.GetDistricts().Find(H);
-					if (!Dist) { continue; }
-					const FString Id = Dist->GetLine().ToString();   // 楼线（2.0 落地 B5）
-					Counts.FindOrAdd(Id)++;
-					if (Target == INDEX_NONE && Id == Want && Nth-- == 0) { Target = Dist->TileIndex; }
-				}
-				if (Args[0] == TEXT("D"))
-				{
-					FString List;
-					for (const TPair<FString, int32>& P : Counts) { List += FString::Printf(TEXT(" %s=%d"), *P.Key, P.Value); }
-					XW_DEV_LOG(TEXT("XW.Look.Find: districts on this map:%s"), *List);
-					return;
-				}
-			}
-			if (Target == INDEX_NONE) { XW_DEV_LOG(TEXT("XW.Look.Find: no %s"), *Args[0]); return; }
-			XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], Target % W, Target / W);
-			if (GEngine && GEngine->GameViewport)
-			{
-				GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), Target % W, Target / W, *Distance));
-			}
+			LookFindCityOrDistrict(World, Map, Args);
 			return;
 		}
-		// 神迹：NW 列出这张图上有哪些，NW.<Id> 对到它的锚点格（M-5a）
+		// 神迹：NW 列出这张图上有哪些，NW.<Id> 对到它的锚点格
 		if (Args[0] == TEXT("NW") || Args[0].StartsWith(TEXT("NW.")))
 		{
-			const int32 W = Map.GetGrid().GetWidth();
-			FString List;
-			for (const FLandmarkInstance& L : World.GetGenResult().Landmarks)
-			{
-				if (L.Tiles.Num() == 0) { continue; }
-				List += FString::Printf(TEXT(" %s=%d,%d"), *L.DefId.ToString(), L.Tiles[0] % W, L.Tiles[0] / W);
-				if (L.DefId == FName(*Args[0]) && GEngine && GEngine->GameViewport)
-				{
-					XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], L.Tiles[0] % W, L.Tiles[0] / W);
-					GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), L.Tiles[0] % W, L.Tiles[0] / W, Args.Num() > 1 ? *Args[1] : TEXT("")));
-					return;
-				}
-			}
-			XW_DEV_LOG(TEXT("XW.Look.Find: wonders on this map:%s"), *List);
+			LookFindWonder(World, Map, Args);
 			return;
 		}
 		int32 Feature = -1, Terrain = -1, Elevation = -1, Nth = 0;
@@ -481,15 +493,15 @@ namespace
 			if (A.StartsWith(TEXT("#"))) { Nth = FCString::Atoi(*A.RightChop(1)); continue; }
 			if (A.IsNumeric()) { Distance = A; continue; }
 			bool bKnown = false;
-			for (int32 K = 0; K < (int32)EFeatureType::Num && !bKnown; ++K) { if (A == GetFeatureId((EFeatureType)K)) { Feature = K; bKnown = true; } }
-			for (int32 K = 0; K < (int32)ETerrainType::Num && !bKnown; ++K) { if (A == GetTerrainId((ETerrainType)K)) { Terrain = K; bKnown = true; } }
-			for (int32 K = 0; K < (int32)EElevationType::Num && !bKnown; ++K) { if (A == GetElevationId((EElevationType)K)) { Elevation = K; bKnown = true; } }
+			for (int32 K = 0; K < static_cast<int32>(EFeatureType::Num) && !bKnown; ++K) { if (A == GetFeatureId(static_cast<EFeatureType>(K))) { Feature = K; bKnown = true; } }
+			for (int32 K = 0; K < static_cast<int32>(ETerrainType::Num) && !bKnown; ++K) { if (A == GetTerrainId(static_cast<ETerrainType>(K))) { Terrain = K; bKnown = true; } }
+			for (int32 K = 0; K < static_cast<int32>(EElevationType::Num) && !bKnown; ++K) { if (A == GetElevationId(static_cast<EElevationType>(K))) { Elevation = K; bKnown = true; } }
 			if (!bKnown) { XW_DEV_LOG(TEXT("XW.Look.Find: unknown Id %s"), *A); return; }
 		}
 		auto Matches = [&](int32 Index)
 		{
 			const FTile& T = Map.GetTile(Index);
-			return (Feature < 0 || (int32)T.Feature == Feature) && (Terrain < 0 || (int32)T.Terrain == Terrain) && (Elevation < 0 || (int32)T.Elevation == Elevation);
+			return (Feature < 0 || static_cast<int32>(T.Feature) == Feature) && (Terrain < 0 || static_cast<int32>(T.Terrain) == Terrain) && (Elevation < 0 || static_cast<int32>(T.Elevation) == Elevation);
 		};
 		TArray<TPair<int32, int32>> Found;   // 同类邻格数, 格
 		TArray<int32> Near;
@@ -512,7 +524,7 @@ namespace
 		}
 	}
 
-	/** 地图右键菜单（L9a-14）：在这一格开菜单；带 pick 就当作点了第一项（亲临） */
+	/** 地图右键菜单：在这一格开菜单；带 lit 只把亲临格设到这一格（只改状态、不走规则） */
 	void MapMenuCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -526,11 +538,11 @@ namespace
 			XW_DEV_LOG(TEXT("Presence tile set to %d (state only)"), Tile);
 			return;
 		}
-		XWC3Menus::ShowForTile(Tile, FVector2D(800.0, 450.0));   // C3 第 11 步的地块右键菜单（设计分辨率正中）
+		XWC3Menus::ShowForTile(Tile, FVector2D(800.0, 450.0));   // 地块右键菜单，开在设计分辨率正中
 		XW_DEV_LOG(TEXT("Map menu at tile %d"), Tile);
 	}
 
-	/** 建改良（看工地用，L9a-14）：照玩家指令「建改良」下（`XW.Cmd` 的 JSON 带逗号，-ExecCmds 里写不进去） */
+	/** 建改良（看工地用）：照玩家指令「建改良」下（`XW.Cmd` 的 JSON 带逗号，-ExecCmds 里写不进去） */
 	void MapImproveCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -547,7 +559,7 @@ namespace
 	}
 
 	/**
-	 * 只改灾害状态、不走规则（看地图小标用，L9a-14）：XW.Disaster <city index> <flood | drought | clear>
+	 * 只改灾害状态、不走规则（看地图小标用）：XW.Disaster <city index> <flood | drought | clear>
 	 */
 	void DisasterCmd(const TArray<FString>& Args)
 	{
@@ -591,7 +603,7 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
-	/** 敕令（第一版落地 L3b，用户定问题 7 乙：开发命令）：键=值 的参数填进指令 */
+	/** 敕令、谋划、奏章的开发命令共用：键=值 的参数填进指令 */
 	bool FillEdictArgs(const FXWWorld& World, const TArray<FString>& Args, int32 From, FXWCommand& C)
 	{
 		for (int32 I = From; I < Args.Num(); ++I)
@@ -610,7 +622,7 @@ namespace
 			else if (Key == TEXT("slot")) { C.Slot = FCString::Atoi(*Value); }
 			else if (Key == TEXT("flag")) { C.bFlag = Value == TEXT("1") || Value.ToLower() == TEXT("true"); }
 			else if (Key == TEXT("scheme")) { C.Scheme = FCString::Atoi(*Value); }
-			else if (Key == TEXT("review")) { C.Review = Value.ToLower() == TEXT("force") ? (uint8)EEdictReviewMode::Force : Value.ToLower() == TEXT("pressure") ? (uint8)EEdictReviewMode::Pressure : 0; }
+			else if (Key == TEXT("review")) { C.Review = Value.ToLower() == TEXT("force") ? static_cast<uint8>(EEdictReviewMode::Force) : Value.ToLower() == TEXT("pressure") ? static_cast<uint8>(EEdictReviewMode::Pressure) : 0; }
 			else if (Key == TEXT("item"))
 			{
 				FString A, B;
@@ -633,7 +645,7 @@ namespace
 		{
 			for (const FEdictDef& D : XWEdicts::GetAll())
 			{
-				const FString State = !D.Status.IsNone() ? TEXT(" pending ") + D.Status.ToString() : (XWEdicts::IsUnlocked(World, Civ, D) ? FString(TEXT(" unlocked")) : FString(TEXT(" locked")));
+				const FString State = XWEdicts::IsUnlocked(World, Civ, D) ? FString(TEXT(" unlocked")) : FString(TEXT(" locked"));
 				const FString Wraps = D.Verb != ECommandVerb::Num ? TEXT(" wraps ") + FString(GetCommandVerbId(D.Verb)) : FString();
 				XW_DEV_LOG(TEXT("%s (%s) %s %s%s%s"), *D.Id.ToString(), *D.DisplayName, GetEdictClassId(D.Class), GetEdictSettleId(D.Settle), *State, *Wraps);
 			}
@@ -677,7 +689,7 @@ namespace
 			XW_DEV_LOG(TEXT("Schemes %d / %d"), XWEdicts::CountActiveSchemes(World, Civ), XWEdicts::GetSchemeLimit(World, Civ));
 			for (const FScheme& S : World.Edicts.Schemes)
 			{
-				XW_DEV_LOG(TEXT("  #%d %s target %s status %d turns %d-%d edicts %d"), S.Id, *S.Goal.ToString(), *XWNetwork::GetNodeName(World, S.Target), (int32)S.Status, S.StartTurn, S.Deadline, S.EdictCount);
+				XW_DEV_LOG(TEXT("  #%d %s target %s status %d turns %d-%d edicts %d"), S.Id, *S.Goal.ToString(), *XWNetwork::GetNodeName(World, S.Target), static_cast<int32>(S.Status), S.StartTurn, S.Deadline, S.EdictCount);
 			}
 			return;
 		}
@@ -700,7 +712,7 @@ namespace
 		XW_DEV_LOG(TEXT("Scheme: %s | %s"), *Result.Code, *Result.Text);
 	}
 
-	/** XW.Memo（第一版落地 L3c）：不带参数列王手里的奏章（加 inner 带心声，all 连批过的、被压下的）；<Id> approve|reject|amend|hold|read [target=] [amount=]；inner <Id>；delegate <组> [person] */
+	/** XW.Memo：不带参数列王手里的奏章（加 inner 带心声，all 连批过的、被压下的）；<Id> approve|reject|amend|hold|read [target=] [amount=]；inner <Id>；delegate <组> [person] */
 	void Memo(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -752,7 +764,7 @@ namespace
 		XW_DEV_LOG(TEXT("Memo: %s | %s"), *Result.Code, *Result.Text);
 	}
 
-	/** 规则兜底的决策框架（L8c3）：这个人最近的决策记录 */
+	/** 规则兜底的决策框架：这个人最近的决策记录 */
 	void AIWhy(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -765,7 +777,7 @@ namespace
 		for (const FString& L : Lines) { XW_DEV_LOG(TEXT("AI.Why %s"), *L); }
 	}
 
-	/** 决策框架（L8c3）：这个人的 11 项倾向，并对一个决策点试挑一次（不改世界，不记录；默认样例决策点 Sample） */
+	/** 决策框架：这个人的 11 项倾向，并对一个决策点试挑一次（不改世界，不记录；默认决策点 King.EdictBundle） */
 	void AITry(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -773,9 +785,9 @@ namespace
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle P = XWDev::ParsePerson(World, Args, 0);
 		FString Line;
-		for (int32 K = 0; K < (int32)ETendency::Num; ++K)
+		for (int32 K = 0; K < static_cast<int32>(ETendency::Num); ++K)
 		{
-			Line += FString::Printf(TEXT("%s%s %.0f"), Line.IsEmpty() ? TEXT("") : TEXT(", "), GetTendencyId((ETendency)K), XWAIUtility::GetTendency(World, P, (ETendency)K));
+			Line += FString::Printf(TEXT("%s%s %.0f"), Line.IsEmpty() ? TEXT("") : TEXT(", "), GetTendencyId(static_cast<ETendency>(K)), XWAIUtility::GetTendency(World, P, static_cast<ETendency>(K)));
 		}
 		XW_DEV_LOG(TEXT("AI.Try tendencies%s: %s"), XWAIUtility::IsInGrip(World, P) ? TEXT(" (in the grip of the inferior function)") : TEXT(""), *Line);
 		const FName Decision = Args.Num() > 1 ? FName(*Args[1]) : FName(TEXT("King.EdictBundle"));
