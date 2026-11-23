@@ -79,7 +79,7 @@
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
-/** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
+/** 英文 Id：指令日志 JSON、场景里写它 */
 const TCHAR* GetCommandRoleId(ECommandRole Role)
 {
 	switch (Role)
@@ -115,7 +115,7 @@ const TCHAR* GetCommandSourceName(ECommandSource Source)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetCommandSourceName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetCommandSourceName */
 const TCHAR* GetCommandSourceId(ECommandSource Value)
 {
 	switch (Value)
@@ -228,7 +228,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetCommandVerbName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetCommandVerbName */
 const TCHAR* GetCommandVerbId(ECommandVerb Value)
 {
 	switch (Value)
@@ -332,8 +332,8 @@ ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::FoundCity || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
-		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign || Verb == ECommandVerb::Ultimate) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
+		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign || Verb == ECommandVerb::Ultimate) { return ECommandRole::Person; }   // 买卖、拍卖会   // 前往、待命、托管、耕这一格排在最后，也是个人的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下、城空过、饿死排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -354,7 +354,7 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
-	/** 群聊里的改旨（C1-7h）：照敕令「召回」那一道下 */
+	/** 群聊里的改旨：照敕令「召回」那一道下 */
 	FXWCommand MakeAmendRecall(const FXWCommand& C)
 	{
 		FXWCommand X;
@@ -367,13 +367,13 @@ namespace
 		return X;
 	}
 
-	/** 大招（2.0 落地 B9-7）的结果 → 指令结果 */
-	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(R == EUltimateResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.UltimateRefused"))); }   // 国库神性不足（用户 11-11）
+	/** 大招的结果 → 指令结果 */
+	FCommandResult FromUltimate(EUltimateResult R) { return R == EUltimateResult::Ok ? Ok() : Fail(GetUltimateResultId(R), XWText::Str(R == EUltimateResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.UltimateRefused"))); }   // 国库神性不足
 
-	/** 神战（2.0 落地 B9-5）的结果 → 指令结果（码 = 英文 Id） */
-	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(R == EGodWarResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.GodWarRefused"))); }   // 国库神性不足（用户 11-11）
+	/** 神战的结果 → 指令结果（码 = 英文 Id） */
+	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(R == EGodWarResult::NoDivinity ? TEXT("Command.EdictNoDivinity") : TEXT("Command.GodWarRefused"))); }   // 国库神性不足
 
-	/** 国策（L3d-2）的结果 → 指令结果（码 = 英文 Id） */
+	/** 国策的结果 → 指令结果（码 = 英文 Id） */
 	FCommandResult FromPolicy(EPolicyResult R) { return R == EPolicyResult::Ok ? Ok() : Fail(GetPolicyResultId(R), GetPolicyResultName(R)); }
 
 	FPersonHandle ActorOf(const FXWCommand& C) { return C.Actor.IsSet() ? C.Actor : C.Issuer; }
@@ -386,9 +386,9 @@ namespace
 		switch (GetCommandVerbRole(C.Verb))
 		{
 		case ECommandRole::Person:
-			if (C.Source == ECommandSource::Player && C.Issuer != World.GetProtagonist() && !XWCommand::IsGranted(World, C.Issuer)) { return Fail(TEXT("UseDispatch"), XWText::Str(TEXT("Command.UseDispatch"))); }   // 玩家只直接控制主角，别的人托管、要他做事下派遣（L9c 派遣树，用户定）
+			if (C.Source == ECommandSource::Player && C.Issuer != World.GetProtagonist() && !XWCommand::IsGranted(World, C.Issuer)) { return Fail(TEXT("UseDispatch"), XWText::Str(TEXT("Command.UseDispatch"))); }   // 玩家只直接控制主角，别的人托管、要他做事下派遣
 			if (ActorOf(C) != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours2"))); }
-			if (!XWLifeStage::IsAdult(*Issuer)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }   // 未成年不接个人指令（重做落地 2c）
+			if (!XWLifeStage::IsAdult(*Issuer)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }   // 未成年不接个人指令
 			for (FPersonHandle Mate : C.People)   // 闯关的同伴也要成年
 			{
 				const FPerson* M = World.GetEntities().FindPerson(Mate);
@@ -399,14 +399,14 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			if (!City) { return Fail(TEXT("NoCity"), XWText::Str(TEXT("Command.NoCity"))); }
-			const bool bPresent = XWGovernor::IsGovernorPresent(C.City, World);   // 城主出城不算在任（主角例外，C-1b）
+			const bool bPresent = XWGovernor::IsGovernorPresent(C.City, World);   // 城主出城不算在任（主角例外）
 			if (bPresent && XWGovernor::GetGovernor(World, *City) == C.Issuer) { return Ok(); }
 			if (!bPresent && City->Civilization.IsSet() && XWGovernor::GetMonarch(World, City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
 			return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours3")));
 		}
 		case ECommandRole::Civilization:
 		{
-			// 剧情选择（A-3f2）：本文明的人都能下——律令之前没有政体、没有王，剧情照样要选得了；是不是这个文明的剧情由 CheckChoice 查
+			// 剧情选择：本文明的人都能下——律令之前没有政体、没有王，剧情照样要选得了；是不是这个文明的剧情由 CheckChoice 查
 			if (C.Verb == ECommandVerb::ChooseStory) { return Issuer->Civilization.IsSet() ? Ok() : Fail(TEXT("NoCivilization"), XWText::Str(TEXT("Command.NoCivilization"))); }
 			const FPersonHandle King = XWGovernor::GetMonarch(World, Issuer->Civilization);
 			if (!King.IsSet() || !World.GetEntities().FindPerson(King)) { return Fail(TEXT("NoKing"), XWText::Str(TEXT("Command.NoKing"))); }
@@ -430,7 +430,7 @@ namespace
 		if (!XWMovement::CanStandAt(World, Actor, Tile)) { return Fail(TEXT("Blocked"), XWText::Str(TEXT("Command.Blocked"))); }
 		const FPathResult Path = XWMovement::PlanPath(World, Actor, Tile, /*bRespectMovementBudget*/ true);
 		if (Path.bSuccess && Path.GetStepCount() > 0) { return Ok(); }
-		TArray<int32> Neighbors;   // 挨着的一格、还有移动力：`MovePersonTo` 允许硬走一步——同口径：那一格站得住、不跨断崖（2026-10-04 补）
+		TArray<int32> Neighbors;   // 挨着的一格、还有移动力：`MovePersonTo` 允许硬走一步——同口径：那一格站得住、不跨断崖
 		World.GetGrid().GetNeighbors(P->TileIndex, Neighbors);
 		const FMovementCostParams Move = XWMovement::GetMovementParamsFor(World, Actor);
 		if (P->MovementLeft > 0.0f && Neighbors.Contains(Tile)
@@ -446,8 +446,8 @@ namespace
 	template <typename TEnum, int32 N>
 	FCommandResult FromEnum(TEnum Result, const TCHAR* const (&Codes)[N], const TCHAR* Text)
 	{
-		static_assert(N == (int32)TEnum::Num, "the name table must change together with the enum");
-		const int32 I = (int32)Result;
+		static_assert(N == static_cast<int32>(TEnum::Num), "the name table must change together with the enum");
+		const int32 I = static_cast<int32>(Result);
 		return Make(Result == (TEnum)0, (I >= 0 && I < N) ? Codes[I] : TEXT("?"), Text);
 	}
 
@@ -469,7 +469,7 @@ namespace
 	FCommandResult FromGift(EGiftResult R) { return FromEnum(R, GiftCodes, GetGiftResultName(R)); }
 	FCommandResult FromFallen(EFallenActionResult R) { return FromEnum(R, FallenCodes, XWCombat::GetFallenActionResultName(R)); }
 	const TCHAR* const CaptureCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotStanding"), TEXT("NotCapturable"), TEXT("TooFar"), TEXT("NotHostile"), TEXT("NoCity"), TEXT("NoAttacks") };
-	FCommandResult FromCapture(ECaptureResult R) { return FromEnum(R, CaptureCodes, GetCaptureResultName(R)); }   // 俘获（第一版落地 L7b）
+	FCommandResult FromCapture(ECaptureResult R) { return FromEnum(R, CaptureCodes, GetCaptureResultName(R)); }   // 俘获
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
 	const TCHAR* const PacifyCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotCaptured"), TEXT("AlreadyChosen"), TEXT("BadKind"), TEXT("EdifyForbidden") };
 	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
@@ -481,7 +481,7 @@ namespace
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, GetExploreResultName(R)); }
 	FCommandResult FromExploreSite(EExploreSiteResult R) { return FromEnum(R, ExploreSiteCodes, GetExploreSiteResultName(R)); }
 
-	/** 探索指令指的那一处：Tile 上的探索点，或 Id 写的神迹（L5d） */
+	/** 探索指令指的那一处：Tile 上的探索点，或 Id 写的神迹 */
 	int32 ExploreSiteOf(const FXWWorld& World, const FXWCommand& C)
 	{
 		const FExploreSite* S = C.Tile != INDEX_NONE ? XWExploration::FindSiteAt(World, C.Tile) : XWExploration::FindWonderSite(World, C.Id);
@@ -522,8 +522,8 @@ namespace
 
 	FCommandResult FromResearch(EResearchResult R)
 	{
-		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "the name table must change together with the enum");
-		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[(int32)R]));
+		static_assert(UE_ARRAY_COUNT(ResearchTexts) == static_cast<int32>(EResearchResult::Num), "the name table must change together with the enum");
+		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[static_cast<int32>(R)]));
 	}
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
@@ -554,12 +554,12 @@ namespace
 		return P ? P->Civilization : FCivilizationHandle();
 	}
 
-	/** 处理一卷案（2.0 落地 C1-5）：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
+	/** 处理一卷案：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
 	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action, FPersonHandle Delegate = FPersonHandle())
 	{
 		const FDocCase* Case = XWDocs::FindCase(World, Thread);
 		if (!Case || !Case->IsOpen() || Action == FName(TEXT("Act.Ignore"))) { return; }
-		const FPersonHandle Owner = Delegate.IsSet() ? Delegate : Case->Owner;   // 交办：吾神挑的人代批，没挑是负责人（用户 11-15 第 48 问甲）
+		const FPersonHandle Owner = Delegate.IsSet() ? Delegate : Case->Owner;   // 交办：吾神挑的人代批，没挑是负责人
 		const TArray<int32> Ids = Case->Memorials;
 		for (int32 Id : Ids)
 		{
@@ -583,7 +583,7 @@ namespace
 				XWCommand::Issue(World, R);
 			}
 		}
-		if (Action == FName(TEXT("Act.Delegate"))) { XWCases::NoteDelegated(World, Thread, Owner); }   // 机构的权势 +1（内容审核第 2 批）
+		if (Action == FName(TEXT("Act.Delegate"))) { XWCases::NoteDelegated(World, Thread, Owner); }   // 机构的权势 +1
 		if (Action != FName(TEXT("Act.Shelve"))) { XWCases::Close(World, Thread, Action, false); }
 	}
 
@@ -600,10 +600,10 @@ namespace
 
 	struct FCaseDeciderRegistrar { FCaseDeciderRegistrar() { XWCases::SetOwnerDecider(&OwnerDecides); } } GCaseDecider;
 
-	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级；2.0 落地 B5） */
+	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级） */
 	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile)
 	{
-		// 用生产队列自己的构造：成本从表里来（2026-10-04 修：原先自己拼、成本是 0，排进去下回合就完工、买也不花钱）
+		// 用生产队列自己的构造：成本从表里来（自己拼的话成本是 0，排进去下回合就完工、买也不花钱）
 		return XWProduction::MakeBuildingItem(Id, Tile);
 	}
 
@@ -614,11 +614,11 @@ namespace
 		Order.Luxury = C.Ids.IsValidIndex(1) ? C.Ids[1] : NAME_None;
 		for (int32 I = 2; I < C.Ids.Num(); ++I) { Order.Strategics.Add(C.Ids[I]); }
 		Order.Appeasements = C.Items;
-		Order.Patron = C.Target;   // 个人出钱（L8c6-6）
+		Order.Patron = C.Target;   // 个人出钱
 		return Order;
 	}
 
-	/** 先问排产（解锁、同格重复、在建占格），再问楼格要看世界的条件（地形、位置条件、首都与封地、人数；2.0 落地 B5） */
+	/** 先问排产（解锁、同格重复、在建占格），再问楼格要看世界的条件（地形、位置条件、首都与封地、人数） */
 	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
 		const FCommandResult R = FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
@@ -631,7 +631,7 @@ namespace
 		return R;
 	}
 
-	/** 城队列里排着的这座构筑神迹（A-8c）；Tile 不写 = 任意格 */
+	/** 城队列里排着的这座构筑神迹；Tile 不写 = 任意格 */
 	int32 FindQueuedWonder(const FCity& City, FName Id, int32 Tile)
 	{
 		return City.ProductionQueue.IndexOfByPredicate([Id, Tile](const FProductionItem& Q)
@@ -642,9 +642,9 @@ namespace
 
 	FCommandResult CheckPurchase(const FXWWorld& World, const FXWCommand& C)
 	{
-		if (C.Slot != (int32)EPurchaseCurrency::Gold) { return Fail(TEXT("BadCurrency"), XWText::Str(TEXT("Command.BadCurrency"))); }
-		const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
-		if (XWWonder::Find(C.Id))   // 构筑神迹（A-8c，全部文明）：只能买排进队列、选好格子的那座
+		if (C.Slot != static_cast<int32>(EPurchaseCurrency::Gold)) { return Fail(TEXT("BadCurrency"), XWText::Str(TEXT("Command.BadCurrency"))); }
+		const EPurchaseCurrency Currency = static_cast<EPurchaseCurrency>(C.Slot);
+		if (XWWonder::Find(C.Id))   // 构筑神迹（全部文明）：只能买排进队列、选好格子的那座
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			const int32 At = City ? FindQueuedWonder(*City, C.Id, C.Tile) : INDEX_NONE;
@@ -659,7 +659,7 @@ namespace
 			if (!Civ || XWHoldings::Get(World, FHolder::OfCity(C.City), Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f))); }
 			return Ok();
 		}
-		if (const EDistrictPlacementResult Place = XWBuildingTiles::CanBuild(World, C.City, C.Tile, C.Id); Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }   // 楼格要看世界的条件（2.0 落地 B5）
+		if (const EDistrictPlacementResult Place = XWBuildingTiles::CanBuild(World, C.City, C.Tile, C.Id); Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }   // 楼格要看世界的条件
 		const FCity* Buyer = World.GetCities().Find(C.City);
 		const EYieldType Funds = EYieldType::Gold;
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile), Currency,
@@ -672,7 +672,7 @@ namespace
 		FDistrictHandle District;
 		const FCommandResult R = FromProject(XWProject::CanStart(World, C.City, C.Id, &District));
 		const FProjectDef* Def = XWProject::Find(C.Id);
-		if (R.bOk && Def && Def->ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：Ids[0] 写抄哪一张（L9c T1）
+		if (R.bOk && Def && Def->ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：Ids[0] 写抄哪一张
 		{
 			return FromProject(XWProject::CheckCopy(World, C.City, C.Ids.IsValidIndex(0) ? C.Ids[0] : NAME_None));
 		}
@@ -726,7 +726,7 @@ namespace
 
 	FString MakeCityName(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		// 用户 2026-10-03 定甲：「文明名 + 序号」，比如「拉莱耶二城」；重名就往后数。数字和格式都在 Content.csv（Name.*）
+		// 「文明名 + 序号」，比如「拉莱耶二城」；重名就往后数。数字和格式都在 Content.csv（Name.*）
 		static const TCHAR* const Digits[] = { TEXT("Name.Digit0"), TEXT("Name.Digit1"), TEXT("Name.Digit2"), TEXT("Name.Digit3"), TEXT("Name.Digit4"), TEXT("Name.Digit5"), TEXT("Name.Digit6"), TEXT("Name.Digit7"), TEXT("Name.Digit8"), TEXT("Name.Digit9") };
 		auto Chinese = [](int32 N)
 		{
@@ -779,208 +779,154 @@ namespace
 		}
 		return Ok();
 	}
+	FCommandResult CheckVerb(const FXWWorld& World, const FXWCommand& C);
+	FCommandResult Execute(FXWWorld& World, const FXWCommand& C);
 
-	/** 动词本身的检查（权限已过） */
-	FCommandResult CheckVerb(const FXWWorld& World, const FXWCommand& C)
+	FCommandResult CheckVerbGrant(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
 	{
-		const FPersonHandle A = ActorOf(C);
-		const FPerson& P = *World.GetEntities().FindPerson(A);
-		// 玩家的首都一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；别的城（城主排）、AI 的城照旧能排多项
-		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder)
+		const FPerson* T = World.GetEntities().FindPerson(C.Target);
+		if (!P.bProtagonist || !T || T->bProtagonist || T->IsMonster() || T->Civilization != P.Civilization || !XWLifeStage::IsAdult(*T)) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
+		if (C.Verb == ECommandVerb::LockPost && C.bFlag && !World.GetDistricts().GetSpecialistDistrict(C.Target).IsSet()
+			&& !(World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) && World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->WorkAssignments.Contains(C.Target)))
 		{
-			const FCity* City = World.GetCities().Find(C.City);
-			if (City && City->bIsCapital && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
+			return Fail(TEXT("NoPost"), XWText::Str(TEXT("Command.NoPost")));
 		}
+		return Ok();
+	}
+
+	FCommandResult CheckVerbWorkTile(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		const FCityHandle Home = World.GetCities().GetCityOf(A);
+		if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
+		if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练
+		if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
+		{
+			if (World.GetCities().GetTileOwner(C.Tile) != Home) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
+			return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A));
+		}
+		const FCity* City = World.GetCities().Find(Home);
+		if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }
+		TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山
+		XWBuildingTiles::GetHomeWorkable(World, Home, HomeWorkable);
+		const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts(), &HomeWorkable);
+		return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotWork"), Why);
+	}
+
+	FCommandResult CheckVerbAnswerBargain(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		const FPendingBargain* B = World.PendingBargains.Find(C.Target);
+		const FPerson* Who = World.GetEntities().FindPerson(C.Target);
+		if (!B || !Who || B->Turn != World.GetCurrentTurn() || Who->Civilization != CivOf(World, C)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
+		if (!C.bFlag) { return Ok(); }
+		if (!XWObedience::CanPay(World, C.Target, B->Terms)) { return Fail(TEXT("NotEnoughDivinity"), XWText::Str(TEXT("Command.NotEnoughDivinity"))); }
+		if (!XWObedience::CanStillGive(World, C.Target, B->Terms)) { return Fail(TEXT("GiftGone"), XWText::Str(TEXT("Command.GiftGone"))); }
+		FXWCommand Original;
+		FString Error;
+		if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
+		return CheckVerb(World, Original);
+	}
+
+	FCommandResult CheckVerbRescript(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		EMemorialVerdict V = EMemorialVerdict::Num;
+		FString Why;
+		if (!XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V) || !XWMemorials::CanRescript(World, CivOf(World, C), C.Slot, V, &Why)) { return Fail(TEXT("CannotRescript"), Why.IsEmpty() ? XWText::Str(TEXT("Command.NoMemorial")) : Why); }
+		if (V == EMemorialVerdict::Approve)   // 令拟案拟回来的一组：准了占一道，这次临世的次数用完就准不了
+		{
+			const FMemorial* M = XWMemorials::Find(World, C.Slot);
+			if (M && M->Cause == FName(TEXT("DraftOrder")) && World.Court.EdictsUsed >= XWParams::Get<FEdictParams>().CourtUses) { return Fail(TEXT("EdictUsesOut"), XWText::Str(TEXT("Command.EdictUsesOut"))); }
+		}
+		FXWCommand Proposal;
+		if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Amend) && XWMemorials::GetProposal(World, C.Slot, V, Proposal))
+		{
+			if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { Proposal.Target = C.Target; } if (C.Amount != 0.0f) { Proposal.Amount = C.Amount; } }
+			Proposal.Source = C.Source;
+			return Check(World, Proposal);
+		}
+		return Ok();
+	}
+
+	FCommandResult CheckVerbArrangeMarriage(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
+		const FPerson* Groom = World.GetEntities().FindPerson(C.Target);
+		const FPerson* Bride = World.GetEntities().FindPerson(Other);
+		if (!Groom || !Bride || Groom->Civilization != CivOf(World, C) || Bride->Civilization != CivOf(World, C)) { return Fail(TEXT("NotOwnPeople"), XWText::Str(TEXT("Command.MarryNotOwnPeople"))); }
+		FName Why;
+		if (!XWFamily::CanMarry(World, C.Target, Other, &Why)) { return Fail(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
+		return Ok();
+	}
+
+	FCommandResult CheckVerbDelegate(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		if (C.Id.IsNone()) { return World.Errands.Walks.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), XWText::Str(TEXT("Command.NotDelegated"))); }
+		const FCommandResult R = CheckOnMapStanding(P);
+		if (!R.bOk) { return R; }
+		if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
+		EPersonJobKind Kind = EPersonJobKind::Num;
+		if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { return Fail(TEXT("UnknownJob"), XWText::Str(TEXT("Command.UnknownJob"))); }
+		if (C.Item.IsSet() && Kind != EPersonJobKind::Explore) { return Fail(TEXT("MapOnlyForExplore"), XWText::Str(TEXT("Command.MapOnlyForExplore"))); }
+		const FString Why = XWRules::CheckDelegate(World, A, Kind, C.Item);
+		return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
+	}
+
+	FCommandResult CheckVerbExploreChoose(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
+		const FErrand* E = S ? XWErrands::Find(World, S->Errand) : nullptr;
+		const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+		if (!L || L->Civilization != CivOf(World, C)) { return Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun"))); }
+		if (C.Id != TEXT("Withdraw")) { return Fail(TEXT("NoSuchChoice"), XWText::Str(TEXT("Command.ExploreNoSuchChoice"))); }
+		return Ok();
+	}
+
+
+	/** 文明的动词（王已在 CheckPermission 查过）；外交令与没接上的落在 default */
+	FCommandResult CheckCivVerb(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
 		switch (C.Verb)
 		{
-		case ECommandVerb::Move:       return CheckMove(World, A, C.Tile);
-		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::CanLeaveCity(World, A, C.Tile));
-		case ECommandVerb::EnterCity:
+		case ECommandVerb::SetResearch:
 		{
-			const FCommandResult R = CheckOnMapStanding(P);
-			return R.bOk ? FromCityPass(XWMovement::CanEnterCity(World, A)) : R;
+			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
+			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));   // 能研的都能挑
 		}
-		case ECommandVerb::Attack:     return FromAttack(XWCombat::CanAct(World, A, MakeActOrder(C)));
-		case ECommandVerb::Pass:
-			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
-			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
-		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
-		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
-			return XWYogAbilities::Check(World, C);
-		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
+		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
+		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
+		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
+		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
+		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Check(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
+		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::CheckExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
+		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（不分章，只有 Withdraw）
+			return CheckVerbExploreChoose(World, C, A, P);
+		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
+		case ECommandVerb::GoTo:
 		{
-			const FPerson* T = World.GetEntities().FindPerson(C.Target);
-			if (!P.bProtagonist || !T || T->bProtagonist || T->IsMonster() || T->Civilization != P.Civilization || !XWLifeStage::IsAdult(*T)) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
-			if (C.Verb == ECommandVerb::LockPost && C.bFlag && !World.GetDistricts().GetSpecialistDistrict(C.Target).IsSet()
-				&& !(World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) && World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->WorkAssignments.Contains(C.Target)))
+			const FString Why = XWMoveOrders::CheckGoTo(World, A, C.Tile);
+			return Why.IsEmpty() ? Ok() : Fail(TEXT("Unreachable"), Why);
+		}
+		default:
+		{
+			EDiploOrder Order;
+			if (ToDiploOrder(C.Verb, Order))
 			{
-				return Fail(TEXT("NoPost"), XWText::Str(TEXT("Command.NoPost")));
+				const FCommandResult R = FromDiplo(XWDiplomacy::CanIssue(World, CivOf(World, C), C.TargetCiv, Order));
+				FWarRecord Goal;   // 宣战带目标：给了就要提得出来
+				if (R.bOk && IsWarOrder(Order) && XWPacts::ReadGoal(World, C, CivOf(World, C), Goal) && !XWPacts::IsGoalValid(World, Goal)) { return Fail(TEXT("BadGoal"), XWText::Str(TEXT("Command.BadWarGoal"))); }
+				return R;
 			}
-			return Ok();
-		}   // 犹格·索托斯的能力（L5f）：只有主角、按序列开放、冷却
-		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
-		case ECommandVerb::Standby:   // 待命（A-7c）
-		{
-			const FCommandResult R = CheckOnMapStanding(P);
-			if (!R.bOk) { return R; }
-			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
-			return P.bStandby ? Fail(TEXT("AlreadyStandby"), XWText::Str(TEXT("Command.AlreadyStandby"))) : Ok();
+			return Fail(TEXT("NotImplemented"), XWText::Fmt(TEXT("Command.NotWired"), TEXT("Verb"), FText::FromString(GetCommandVerbName(C.Verb))));
 		}
-		case ECommandVerb::WorkTile:   // 在这一格工作（E-7e；2.0 落地 B5 并进当专家）：城里的人；格是本城的楼 = 进楼，地 = 耕地（条件同自动分配）
-		{
-			const FCityHandle Home = World.GetCities().GetCityOf(A);
-			if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
-			if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练（2026-10-26）
-			if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
-			{
-				if (World.GetCities().GetTileOwner(C.Tile) != Home) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
-				return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A));
-			}
-			const FCity* City = World.GetCities().Find(Home);
-			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }
-			TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山（2.0 落地 B5 接 B2-14）
-			XWBuildingTiles::GetHomeWorkable(World, Home, HomeWorkable);
-			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts(), &HomeWorkable);
-			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotWork"), Why);
 		}
-		case ECommandVerb::CityPass:   // 城空过（A-8e）：正轮到这座城出手
-			return World.BattleZones.ContainsByPredicate([&C](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == C.City; })
-				? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
-		case ECommandVerb::Dequeue:   // 撤下（A-8a）
-		{
-			const FCity* City = World.GetCities().Find(C.City);
-			return City && City->ProductionQueue.IsValidIndex(C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));   // 不写 Slot = 队首
-		}
-		case ECommandVerb::Starve:   // 饿肚子选谁死（B-d）
-		{
-			const FCity* City = World.GetCities().Find(C.City);
-			if (!City || !City->bStarving) { return Fail(TEXT("NotStarving"), XWText::Str(TEXT("Command.NotStarving"))); }
-			if (!City->Citizens.Contains(C.Target)) { return Fail(TEXT("NotHere"), XWText::Str(TEXT("Command.NotHere"))); }
-			return XWCityGrowth::CanStarve(World, C.City, C.Target) ? Ok() : Fail(TEXT("King"), XWText::Str(TEXT("Command.King")));
-		}
-		case ECommandVerb::AnswerBargain:   // 答复条件（重做落地 1e-3b）：这回合他开过条件、是本国的人；答应的话付得起、原指令还做得了
-		{
-			const FPendingBargain* B = World.PendingBargains.Find(C.Target);
-			const FPerson* Who = World.GetEntities().FindPerson(C.Target);
-			if (!B || !Who || B->Turn != World.GetCurrentTurn() || Who->Civilization != CivOf(World, C)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
-			if (!C.bFlag) { return Ok(); }
-			if (!XWObedience::CanPay(World, C.Target, B->Terms)) { return Fail(TEXT("NotEnoughDivinity"), XWText::Str(TEXT("Command.NotEnoughDivinity"))); }
-			if (!XWObedience::CanStillGive(World, C.Target, B->Terms)) { return Fail(TEXT("GiftGone"), XWText::Str(TEXT("Command.GiftGone"))); }
-			FXWCommand Original;
-			FString Error;
-			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
-			return CheckVerb(World, Original);
-		}
-		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
-		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
-		case ECommandVerb::Rescript:   // 朱批（L3c）：奏章在王手里没批完；准、改的提议本身要过得了检查
-		{
-			EMemorialVerdict V = EMemorialVerdict::Num;
-			FString Why;
-			if (!XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V) || !XWMemorials::CanRescript(World, CivOf(World, C), C.Slot, V, &Why)) { return Fail(TEXT("CannotRescript"), Why.IsEmpty() ? XWText::Str(TEXT("Command.NoMemorial")) : Why); }
-			if (V == EMemorialVerdict::Approve)   // 令拟案拟回来的一组（内容审核第 2 批，用户定甲）：准了占一道，这次临世的次数用完就准不了
-			{
-				const FMemorial* M = XWMemorials::Find(World, C.Slot);
-				if (M && M->Cause == FName(TEXT("DraftOrder")) && World.Court.EdictsUsed >= XWParams::Get<FEdictParams>().CourtUses) { return Fail(TEXT("EdictUsesOut"), XWText::Str(TEXT("Command.EdictUsesOut"))); }
-			}
-			FXWCommand Proposal;
-			if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Amend) && XWMemorials::GetProposal(World, C.Slot, V, Proposal))
-			{
-				if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { Proposal.Target = C.Target; } if (C.Amount != 0.0f) { Proposal.Amount = C.Amount; } }
-				Proposal.Source = C.Source;
-				return Check(World, Proposal);
-			}
-			return Ok();
-		}
-		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
-		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
-		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle()) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案（2.0 落地 C1-5）
-		case ECommandVerb::EndCourt: return C.Issuer == World.GetProtagonist() && XWCourtDay::IsInCourt(World) ? Ok() : Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt")));   // 结束临世（用户 11-11）
-		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌（C1-8）
-		case ECommandVerb::CourtNext:   // 临世走到下一段（C3 第 1 步）
-		{
-			FString Why;
-			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
-			return XWCourtDay::CanNext(World, &Why) ? Ok() : Fail(TEXT("CannotCourtNext"), Why);
-		}
-		case ECommandVerb::CourtBegin:   // 开临世（C3 10b）
-			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
-			return XWCourtDay::IsCourtDue(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
-		case ECommandVerb::CourtGoTo:   // 临世去一样可选的段（C3 第 1 步）
-		{
-			FString Why;
-			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
-			return XWCourtDay::CanGoTo(World, C.Id, &Why) ? Ok() : Fail(TEXT("CannotCourtGoTo"), Why);
-		}
-		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
-		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
-		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
-		case ECommandVerb::CloseScheme:
-		{
-			const FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Slot; });
-			return S && S->Status == ESchemeStatus::Active && S->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
-		}
-		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
-		{
-			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
-			const FPerson* Groom = World.GetEntities().FindPerson(C.Target);
-			const FPerson* Bride = World.GetEntities().FindPerson(Other);
-			if (!Groom || !Bride || Groom->Civilization != CivOf(World, C) || Bride->Civilization != CivOf(World, C)) { return Fail(TEXT("NotOwnPeople"), XWText::Str(TEXT("Command.MarryNotOwnPeople"))); }
-			FName Why;
-			if (!XWFamily::CanMarry(World, C.Target, Other, &Why)) { return Fail(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
-			return Ok();
-		}
-		case ECommandVerb::PutOff:   // 先不管（B-d）
-			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), XWText::Str(TEXT("Command.NothingToPutOff")));
-		case ECommandVerb::Delegate:   // 托管（A-7d）
-		{
-			if (C.Id.IsNone()) { return World.Errands.Walks.Contains(A) ? Ok() : Fail(TEXT("NotDelegated"), XWText::Str(TEXT("Command.NotDelegated"))); }
-			const FCommandResult R = CheckOnMapStanding(P);
-			if (!R.bOk) { return R; }
-			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
-			EPersonJobKind Kind = EPersonJobKind::Num;
-			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { return Fail(TEXT("UnknownJob"), XWText::Str(TEXT("Command.UnknownJob"))); }
-			if (C.Item.IsSet() && Kind != EPersonJobKind::Explore) { return Fail(TEXT("MapOnlyForExplore"), XWText::Str(TEXT("Command.MapOnlyForExplore"))); }
-			const FString Why = XWRules::CheckDelegate(World, A, Kind, C.Item);
-			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
-		}
-		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
-		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::CanCapture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::CheckBuy(World, A, C.Item, C.Slot == 1) : XWMarket::CheckBuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);   // 三级交易（L8c6b）；奇珍按份（L9c 交易第二轮）
-		case ECommandVerb::MarketConsign: return XWMarket::CheckConsign(World, A, C.Item, C.City, C.bFlag);
-		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
-		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
-		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
-		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
-		case ECommandVerb::Talk:   // 群聊工作台（C1-7）；改旨再查敕令「召回」
-		{
-			const FCommandResult R = XWDialogue::CheckTalk(World, C);
-			if (!R.bOk || C.Id != FName(TEXT("Amend"))) { return R; }
-			return XWEdicts::Check(World, MakeAmendRecall(C));
-		}
-		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
-		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
-		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
-		case ECommandVerb::TileAction:
-		{
-			EUnitAction Action;
-			if (!ParseUnitAction(C.Id, Action)) { return Fail(TEXT("UnknownAction"), XWText::Str(TEXT("Command.UnknownAction"))); }
-			return FromUnitAction(XWUnitAction::CanDo(A, Action, World));
-		}
-		case ECommandVerb::Explore:     return FromExplore(XWExploration::CanStartLeaf(World, A, C.Item));
-		case ECommandVerb::ExploreSite: return FromExploreSite(XWExploration::CanStart(World, ExploreSiteOf(World, C), A, C.People));
-		case ECommandVerb::Preach:     return FromPreach(XWMissionary::CanStart(World, A, C.City));
-		case ECommandVerb::StopPreach: return P.PreachCity.IsSet() ? Ok() : Fail(TEXT("NotPreaching"), XWText::Str(TEXT("Command.NotPreaching")));
-		case ECommandVerb::Promote:    return FromPromote(XWSequence::CanPromote(World, A, C.City, C.Id, C.Items));
-		case ECommandVerb::Equip:      return FromEquip(XWEquip::CanEquip(World, A, C.Item));
-		case ECommandVerb::Unequip:
-			if (C.Slot < 0 || C.Slot >= (int32)EEquipSlot::Num) { return Fail(TEXT("BadSlot"), XWText::Str(TEXT("Command.BadSlot"))); }
-			return FromEquip(XWEquip::CanUnequip(World, A, (EEquipSlot)C.Slot));
-		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::CanEquip(World, A, C.Slot, C.Id));
-		case ECommandVerb::UnslotSkill: return FromSkillSlot(XWSkillSlots::CanUnequip(World, A, C.Slot));
-		case ECommandVerb::FoundCity:  return CheckFoundCity(World, P);
+	}
 
-		// --- 城（城存在、权限已在 CheckPermission 查过）---
+	/** 城的动词（城存在、权限已在 CheckPermission 查过）；别的交给文明的动词 */
+	FCommandResult CheckCityVerb(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		switch (C.Verb)
+		{
 		case ECommandVerb::EnqueueBuilding:
 			if (!XWBuilding::Find(C.Id)) { return Fail(TEXT("UnknownBuilding"), XWText::Str(TEXT("Command.UnknownBuilding"))); }
 			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile));
@@ -1003,307 +949,397 @@ namespace
 		case ECommandVerb::Raze:         return FromRaze(XWCityDefense::CanRaze(World, C.City));
 		case ECommandVerb::Liberate:     return FromLiberate(XWCityDefense::CanLiberate(World, C.City));
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::CanEstablish(C.City, C.TargetCity, World));
-
-		// --- 文明（王已在 CheckPermission 查过）---
-		case ECommandVerb::SetResearch:
-		{
-			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));   // 能研的都能挑（抽牌 2.0 落地 B6-14 删）
+		default: return CheckCivVerb(World, C, A, P);
 		}
-		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
-		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
-		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
-		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
-		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
-		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
-		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Check(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
-		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::CheckExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
-		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
+	}
+
+	/** 个人在外面做的事（处决、俘获、集市、对话、救人、改良、探索、传教、晋升、装备、术式、建城）；别的交给城的动词 */
+	FCommandResult CheckFieldVerb(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		switch (C.Verb)
 		{
-			const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
-			const FErrand* E = S ? XWErrands::Find(World, S->Errand) : nullptr;
-			const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
-			if (!L || L->Civilization != CivOf(World, C)) { return Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun"))); }
-			if (C.Id != TEXT("Withdraw")) { return Fail(TEXT("NoSuchChoice"), XWText::Str(TEXT("Command.ExploreNoSuchChoice"))); }
+		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
+		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::CanCapture(World, A, C.Target));
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::CheckBuy(World, A, C.Item, C.Slot == 1) : XWMarket::CheckBuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);   // 三级交易；奇珍按份
+		case ECommandVerb::MarketConsign: return XWMarket::CheckConsign(World, A, C.Item, C.City, C.bFlag);
+		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
+		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, static_cast<EAuctionPurse>(FMath::Clamp(C.Slot, 0, 1)), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会
+		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, static_cast<EAuctionPurse>(FMath::Clamp(C.Tile, 0, 1)), C.Amount, C.Target);
+		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话
+		case ECommandVerb::Talk:   // 群聊工作台；改旨再查敕令「召回」
+		{
+			const FCommandResult R = XWDialogue::CheckTalk(World, C);
+			if (!R.bOk || C.Id != FName(TEXT("Amend"))) { return R; }
+			return XWEdicts::Check(World, MakeAmendRecall(C));
+		}
+		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
+		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
+		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
+		case ECommandVerb::TileAction:
+		{
+			EUnitAction Action;
+			if (!ParseUnitAction(C.Id, Action)) { return Fail(TEXT("UnknownAction"), XWText::Str(TEXT("Command.UnknownAction"))); }
+			return FromUnitAction(XWUnitAction::CanDo(A, Action, World));
+		}
+		case ECommandVerb::Explore:     return FromExplore(XWExploration::CanStartLeaf(World, A, C.Item));
+		case ECommandVerb::ExploreSite: return FromExploreSite(XWExploration::CanStart(World, ExploreSiteOf(World, C), A, C.People));
+		case ECommandVerb::Preach:     return FromPreach(XWMissionary::CanStart(World, A, C.City));
+		case ECommandVerb::StopPreach: return P.PreachCity.IsSet() ? Ok() : Fail(TEXT("NotPreaching"), XWText::Str(TEXT("Command.NotPreaching")));
+		case ECommandVerb::Promote:    return FromPromote(XWSequence::CanPromote(World, A, C.City, C.Id, C.Items));
+		case ECommandVerb::Equip:      return FromEquip(XWEquip::CanEquip(World, A, C.Item));
+		case ECommandVerb::Unequip:
+			if (C.Slot < 0 || C.Slot >= static_cast<int32>(EEquipSlot::Num)) { return Fail(TEXT("BadSlot"), XWText::Str(TEXT("Command.BadSlot"))); }
+			return FromEquip(XWEquip::CanUnequip(World, A, static_cast<EEquipSlot>(C.Slot)));
+		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::CanEquip(World, A, C.Slot, C.Id));
+		case ECommandVerb::UnslotSkill: return FromSkillSlot(XWSkillSlots::CanUnequip(World, A, C.Slot));
+		case ECommandVerb::FoundCity:  return CheckFoundCity(World, P);
+		default: return CheckCityVerb(World, C, A, P);
+		}
+	}
+
+	/** 个人的动词（走、打、神授、朝政、敕令、赐婚、托管……）；别的交给外面做的事 */
+	FCommandResult CheckPersonVerb(const FXWWorld& World, const FXWCommand& C, FPersonHandle A, const FPerson& P)
+	{
+		switch (C.Verb)
+		{
+		case ECommandVerb::Move:       return CheckMove(World, A, C.Tile);
+		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::CanLeaveCity(World, A, C.Tile));
+		case ECommandVerb::EnterCity:
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			return R.bOk ? FromCityPass(XWMovement::CanEnterCity(World, A)) : R;
+		}
+		case ECommandVerb::Attack:     return FromAttack(XWCombat::CanAct(World, A, MakeActOrder(C)));
+		case ECommandVerb::Pass:
+			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
+			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（王下，当场完成）
+		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
+			return XWYogAbilities::Check(World, C);   // 犹格·索托斯的能力：只有主角、按序列开放、冷却
+		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗：主角对本国成年人
+			return CheckVerbGrant(World, C, A, P);
+		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼
+		case ECommandVerb::Standby:   // 待命
+		{
+			const FCommandResult R = CheckOnMapStanding(P);
+			if (!R.bOk) { return R; }
+			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
+			return P.bStandby ? Fail(TEXT("AlreadyStandby"), XWText::Str(TEXT("Command.AlreadyStandby"))) : Ok();
+		}
+		case ECommandVerb::WorkTile:   // 在这一格工作：城里的人；格是本城的楼 = 进楼，地 = 耕地（条件同自动分配）
+			return CheckVerbWorkTile(World, C, A, P);
+		case ECommandVerb::CityPass:   // 城空过：正轮到这座城出手
+			return World.BattleZones.ContainsByPredicate([&C](const FBattleZone& Z) { return Z.CityAt(Z.Cursor) == C.City; })
+				? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
+		case ECommandVerb::Dequeue:   // 撤下
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			return City && City->ProductionQueue.IsValidIndex(C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));   // 不写 Slot = 队首
+		}
+		case ECommandVerb::Starve:   // 饿肚子选谁死
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			if (!City || !City->bStarving) { return Fail(TEXT("NotStarving"), XWText::Str(TEXT("Command.NotStarving"))); }
+			if (!City->Citizens.Contains(C.Target)) { return Fail(TEXT("NotHere"), XWText::Str(TEXT("Command.NotHere"))); }
+			return XWCityGrowth::CanStarve(World, C.City, C.Target) ? Ok() : Fail(TEXT("King"), XWText::Str(TEXT("Command.King")));
+		}
+		case ECommandVerb::AnswerBargain:   // 答复条件：这回合他开过条件、是本国的人；答应的话付得起、原指令还做得了
+			return CheckVerbAnswerBargain(World, C, A, P);
+		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化
+		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命
+		case ECommandVerb::Rescript:   // 朱批：奏章在王手里没批完；准、改的提议本身要过得了检查
+			return CheckVerbRescript(World, C, A, P);
+		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
+		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
+		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle()) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案
+		case ECommandVerb::EndCourt: return C.Issuer == World.GetProtagonist() && XWCourtDay::IsInCourt(World) ? Ok() : Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt")));   // 结束临世
+		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌
+		case ECommandVerb::CourtNext:   // 临世走到下一段
+		{
+			FString Why;
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::CanNext(World, &Why) ? Ok() : Fail(TEXT("CannotCourtNext"), Why);
+		}
+		case ECommandVerb::CourtBegin:   // 开临世
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::IsCourtDue(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
+		case ECommandVerb::CourtGoTo:   // 临世去一样可选的段
+		{
+			FString Why;
+			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
+			return XWCourtDay::CanGoTo(World, C.Id, &Why) ? Ok() : Fail(TEXT("CannotCourtGoTo"), Why);
+		}
+		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察
+		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令
+		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划
+		case ECommandVerb::CloseScheme:
+		{
+			const FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Slot; });
+			return S && S->Status == ESchemeStatus::Active && S->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
+		}
+		case ECommandVerb::ArrangeMarriage:   // 赐婚：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
+			return CheckVerbArrangeMarriage(World, C, A, P);
+		case ECommandVerb::PutOff:   // 先不管
+			return XWPlayerEvents::CanPutOff(World, CivOf(World, C), C.Id.ToString()) ? Ok() : Fail(TEXT("NothingToPutOff"), XWText::Str(TEXT("Command.NothingToPutOff")));
+		case ECommandVerb::Delegate:   // 托管
+			return CheckVerbDelegate(World, C, A, P);
+		default: return CheckFieldVerb(World, C, A, P);
+		}
+	}
+
+	/** 动词本身的检查（权限已过） */
+	FCommandResult CheckVerb(const FXWWorld& World, const FXWCommand& C)
+	{
+		const FPersonHandle A = ActorOf(C);
+		const FPerson& P = *World.GetEntities().FindPerson(A);
+		// 玩家的首都一次只排一项，造完再选；别的城（城主排）、AI 的城照旧能排多项
+		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder)
+		{
+			const FCity* City = World.GetCities().Find(C.City);
+			if (City && City->bIsCapital && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
+		}
+		return CheckPersonVerb(World, C, A, P);
+	}
+
+	FCommandResult ExecuteGrant(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		FPerson* T = World.GetEntities().FindPerson(C.Target);
+		if (!T) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
+		if (C.Verb == ECommandVerb::Grant) { T->bGranted = C.bFlag; if (!C.bFlag) { T->bPostLocked = false; } }
+		else { T->bPostLocked = C.bFlag; if (C.bFlag) { T->bGranted = true; } }   // 锁岗也是神授
+		return Ok();
+	}
+
+	FCommandResult ExecuteWorkTile(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		const FCityHandle Home = World.GetCities().GetCityOf(A);
+		FCity* City = World.GetCities().Find(Home);
+		if (!City) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
+		// 一人一处：进楼就不耕地，耕地就离开楼
+		const FDistrictHandle Was = World.GetDistricts().GetSpecialistDistrict(A);
+		if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
+		{
+			if (!World.GetDistricts().AssignSpecialist(Post, A, World.GetEntities())) { return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A)); }
+			XWCityYields::UnassignCitizen(Home, A, World.GetCities());
+			XWCityYields::ReassignCitizensNow(World, Home);
 			return Ok();
 		}
-		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
-		case ECommandVerb::GoTo:
+		if (Was.IsSet()) { World.GetDistricts().RemoveSpecialist(Was, A, World.GetEntities()); }
+		const int32* Old = City->WorkAssignments.Find(A);
+		const int32 OldTile = Old ? *Old : INDEX_NONE;
+		FPersonHandle Other;
+		for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments) { if (W.Value == C.Tile && W.Key != A) { Other = W.Key; break; } }
+		City->WorkAssignments.Add(A, C.Tile);
+		if (Other.IsSet())
 		{
-			const FString Why = XWMoveOrders::CheckGoTo(World, A, C.Tile);
-			return Why.IsEmpty() ? Ok() : Fail(TEXT("Unreachable"), Why);
+			if (OldTile != INDEX_NONE) { City->WorkAssignments.Add(Other, OldTile); }
+			else { City->WorkAssignments.Remove(Other); }
 		}
+		XWCityYields::ReassignCitizensNow(World, Home);
+		return Ok();
+	}
+
+	FCommandResult ExecuteStarve(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		FCity* City = World.GetCities().Find(C.City);
+		const FPerson* Dying = World.GetEntities().FindPerson(C.Target);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Commands] %s ran out of food; chose %s to starve"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
+		if (City) { City->bStarving = false; }
+		World.KillPerson(C.Target);   // 理性回犹格
+		return Ok();
+	}
+
+	FCommandResult ExecuteRescript(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		EMemorialVerdict V = EMemorialVerdict::Num;
+		XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V);
+		FXWCommand P;
+		bool bWorks = false;
+		if (XWMemorials::GetProposal(World, C.Slot, V == EMemorialVerdict::Reject ? EMemorialVerdict::Approve : V, P)) { P.Source = C.Source; bWorks = Check(World, P).bOk; }
+		if (V != EMemorialVerdict::Hold && V != EMemorialVerdict::Read && XWMemorials::GetProposal(World, C.Slot, V, P))
+		{
+			if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { P.Target = C.Target; } if (C.Amount != 0.0f) { P.Amount = C.Amount; } }
+			P.Source = C.Source;
+			const FCommandResult R = Issue(World, P);
+			if (!R.bOk && V != EMemorialVerdict::Reject) { return R; }
+		}
+		TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组敕令逐道下，下不成的跳过；令拟案拟回来的一组只占一道
+		if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, C.Slot, Bundle))
+		{
+			const FMemorial* M = XWMemorials::Find(World, C.Slot);
+			const bool bDraft = M && M->Cause == FName(TEXT("DraftOrder"));
+			const int32 Thread = M ? M->Case : INDEX_NONE;
+			int32 Issued = 0;
+			for (FXWCommand& B : Bundle)
+			{
+				if (C.Source != ECommandSource::Player) { B.Source = C.Source; }
+				B.Case = Thread;   // 差事禀报归回这一卷
+				B.bRescripted |= bDraft;
+				if (Issue(World, B).bOk) { ++Issued; }
+			}
+			if (bDraft && Issued > 0 && XWCourtDay::IsInCourt(World)) { ++World.Court.EdictsUsed; }
+			bWorks = true;
+		}
+		XWMemorials::Rescript(World, C.Slot, V, C.Issuer, bWorks);
+		return Ok();
+	}
+
+	FCommandResult ExecuteHandleCase(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		if (C.Id == FName(TEXT("Act.ApproveAll")))
+		{
+			TArray<const FDocCase*> Book;
+			XWCases::GetBook(World, CivOf(World, C), Book);
+			TArray<TPair<int32, FName>> Todo;
+			for (const FDocCase* Case : Book) { if (Case->Suggest != FName(TEXT("Act.Ignore")) && !Case->Suggest.IsNone()) { Todo.Emplace(Case->Thread, Case->Suggest); } }
+			for (const TPair<int32, FName>& T : Todo) { RunCaseAction(World, C, T.Key, T.Value); }
+			return Ok();
+		}
+		if (C.Id == FName(TEXT("Act.Draft")))   // 令拟案：律典庭当场拟一组，递进这一卷
+		{
+			return XWCases::Draft(World, C.Slot) != INDEX_NONE ? Ok() : Fail(TEXT("CaseDraftEmpty"), XWText::Str(TEXT("Command.CaseDraftEmpty")));
+		}
+		RunCaseAction(World, C, C.Slot, C.Id, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle());
+		return Ok();
+	}
+
+	FCommandResult ExecuteAnswerBargain(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		const FPendingBargain B = World.PendingBargains.FindChecked(C.Target);
+		World.PendingBargains.Remove(C.Target);
+		if (!C.bFlag)
+		{
+			FObedienceVerdict Refused;
+			Refused.Answer = EObedience::Refuse;
+			XWObedience::NoteDisobeyed(World, C.Target, Refused);
+			return Ok();
+		}
+		XWObedience::ApplyTerms(World, C.Target, B.Terms);
+		FXWCommand Original;
+		FString Error;
+		FromJson(World, B.Command, Original, Error);
+		return Execute(World, Original);
+	}
+
+	FCommandResult ExecuteDelegate(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		World.Errands.Walks.Remove(A);
+		EPersonJobKind Kind = EPersonJobKind::Num;
+		if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
+		return Ok();
+	}
+
+	FCommandResult ExecuteTalk(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		if (C.Id == FName(TEXT("Decide")))
+		{
+			const FDialogue* D = XWDialogue::Find(World, C.Slot);
+			const FCommandResult R = XWDialogue::Talk(World, C);
+			if (!R.bOk || !D) { return R; }
+			const int32 Thread = D->Case;
+			RunCaseAction(World, C, Thread, C.Ids[0]);
+			XWDialogue::MarkDecided(World, C.Slot, C.Ids[0]);
+			return R;
+		}
+		if (C.Id == FName(TEXT("Amend")))   // 改旨：照敕令「召回」办（本来就不占次数），再记一句
+		{
+			const FCommandResult Recall = XWEdicts::Execute(World, MakeAmendRecall(C));
+			if (!Recall.bOk) { return Recall; }
+		}
+		return XWDialogue::Talk(World, C);
+	}
+
+	FCommandResult ExecuteExploreSite(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		const int32 Site = ExploreSiteOf(World, C);
+		const FCommandResult R = FromExploreSite(XWExploration::CanStart(World, Site, A, C.People));
+		if (!R.bOk) { return R; }
+		return XWExploration::Start(World, Site, A, C.People, FNetNode::Of(A)) != INDEX_NONE ? Ok() : Fail(TEXT("CannotStart"), XWText::Str(TEXT("Command.ExploreCannotStart")));
+	}
+
+	FCommandResult ExecuteEnqueueBuilding(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		const bool bNew = !World.GetDistricts().HasDistrictAt(C.Tile);
+		const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile),
+			World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees());
+		// 在建占格：新楼一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
+		if (R == EProductionResult::Ok && bNew && World.GetGrid().IsValidIndex(C.Tile)
+			&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())
+		{
+			World.GetMapMutable().SetImprovement(C.Tile, FImprovementId());
+		}
+		// 产出从排的那一刻就停：耕着这一格的人当场收回、改派
+		if (R == EProductionResult::Ok && bNew) { XWCityYields::ReassignCitizensNow(World, C.City); }
+		return FromProduction(R);
+	}
+
+	/** 文明的动词（研究、交易、国策、外交……）；外交令与没实现的落在 default */
+	FCommandResult ExecuteCivVerb(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		switch (C.Verb)
+		{
+		case ECommandVerb::SetResearch:
+		{
+			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
+			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
+		}
+		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
+		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
+		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
+		case ECommandVerb::GoTo:         return XWMoveOrders::GoTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable2")));
+		case ECommandVerb::EnactPolicy:   // 主角下的（玩家、场景）分阶段推，规则兜底与大模型当场立
+			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
+		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
+		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Cast(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
+		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::StartExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
+		case ECommandVerb::ExploreChoose:   // 撤回
+			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));
 		default:
 		{
 			EDiploOrder Order;
 			if (ToDiploOrder(C.Verb, Order))
 			{
-				const FCommandResult R = FromDiplo(XWDiplomacy::CanIssue(World, CivOf(World, C), C.TargetCiv, Order));
-				FWarRecord Goal;   // 宣战带目标（2.0 落地 B8-7）：给了就要提得出来
-				if (R.bOk && IsWarOrder(Order) && XWPacts::ReadGoal(World, C, CivOf(World, C), Goal) && !XWPacts::IsGoalValid(World, Goal)) { return Fail(TEXT("BadGoal"), XWText::Str(TEXT("Command.BadWarGoal"))); }
+				const FCivilizationHandle By = CivOf(World, C);
+				FWarRecord Goal;
+				const bool bGoal = IsWarOrder(Order) && XWDiplomacy::CanIssue(World, By, C.TargetCiv, Order) == EDiploOrderResult::Ok
+					&& (XWPacts::ReadGoal(World, C, By, Goal) || XWPacts::PickGoal(World, By, C.TargetCiv, TArray<EWarGoalKind>(), Goal));   // 宣战定目标：没给就按估价挑一个
+				if (bGoal && XWPacts::YieldsToGoal(World, By, C.TargetCiv))   // 对方打不过：看到目标就照给、不打（施压的「照办」也走这里）
+				{
+					XWPacts::YieldGoal(World, Goal);   // 照给留痕：记怨、记编年史
+					return Ok();
+				}
+				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, By, C.TargetCiv, Order));
+				if (R.bOk && bGoal) { XWPacts::SetWarGoal(World, Goal); }
 				return R;
 			}
-			return Fail(TEXT("NotImplemented"), XWText::Fmt(TEXT("Command.NotWired"), TEXT("Verb"), FText::FromString(GetCommandVerbName(C.Verb))));
+			return Fail(TEXT("NotImplemented"), XWText::Str(TEXT("Command.NotImplemented")));
 		}
 		}
 	}
 
-	FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
+	/** 城的动词（排产、购买、项目、城出手……）；别的交给文明的动词 */
+	FCommandResult ExecuteCityVerb(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
 	{
-		const FPersonHandle A = ActorOf(C);
 		switch (C.Verb)
 		{
-		case ECommandVerb::Move:
-			return XWMovement::MovePersonTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable")));
-		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::LeaveCity(World, A, C.Tile));
-		case ECommandVerb::EnterCity:  return FromCityPass(XWMovement::EnterCity(World, A));
-		case ECommandVerb::Attack:     return FromAttack(XWCombat::Act(World, A, MakeActOrder(C)));
-		case ECommandVerb::Pass:
-			return XWBattle::Pass(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
-		case ECommandVerb::Standby:
-			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
-			return Ok();
-		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
-		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
-			return XWYogAbilities::Execute(World, C);
-		case ECommandVerb::Grant: case ECommandVerb::LockPost:
-		{
-			FPerson* T = World.GetEntities().FindPerson(C.Target);
-			if (!T) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
-			if (C.Verb == ECommandVerb::Grant) { T->bGranted = C.bFlag; if (!C.bFlag) { T->bPostLocked = false; } }
-			else { T->bPostLocked = C.bFlag; if (C.bFlag) { T->bGranted = true; } }   // 锁岗也是神授（用户定）
-			return Ok();
-		}
-		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
-		case ECommandVerb::CityPass:
-			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
-		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：那一格有人就两人对调；他原来闲着，那人当场重新自动派地
-		{
-			const FCityHandle Home = World.GetCities().GetCityOf(A);
-			FCity* City = World.GetCities().Find(Home);
-			if (!City) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
-			// 一人一处：进楼就不耕地，耕地就离开楼（2.0 落地 B5：当专家并进来）
-			const FDistrictHandle Was = World.GetDistricts().GetSpecialistDistrict(A);
-			if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
-			{
-				if (!World.GetDistricts().AssignSpecialist(Post, A, World.GetEntities())) { return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A)); }
-				XWCityYields::UnassignCitizen(Home, A, World.GetCities());
-				XWCityYields::ReassignCitizensNow(World, Home);
-				return Ok();
-			}
-			if (Was.IsSet()) { World.GetDistricts().RemoveSpecialist(Was, A, World.GetEntities()); }
-			const int32* Old = City->WorkAssignments.Find(A);
-			const int32 OldTile = Old ? *Old : INDEX_NONE;
-			FPersonHandle Other;
-			for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments) { if (W.Value == C.Tile && W.Key != A) { Other = W.Key; break; } }
-			City->WorkAssignments.Add(A, C.Tile);
-			if (Other.IsSet())
-			{
-				if (OldTile != INDEX_NONE) { City->WorkAssignments.Add(Other, OldTile); }
-				else { City->WorkAssignments.Remove(Other); }
-			}
-			XWCityYields::ReassignCitizensNow(World, Home);
-			return Ok();
-		}
-		case ECommandVerb::Dequeue:
-		{
-			FCity* City = World.GetCities().Find(C.City);
-			return City && XWProduction::Shelve(*City, C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));
-		}
-		case ECommandVerb::Starve:
-		{
-			FCity* City = World.GetCities().Find(C.City);
-			const FPerson* Dying = World.GetEntities().FindPerson(C.Target);
-			UE_LOG(LogXWCore, Log, TEXT("[XW.Commands] %s ran out of food; chose %s to starve"), City ? *City->Name : TEXT("?"), Dying ? *Dying->Name : TEXT("?"));
-			if (City) { City->bStarving = false; }
-			World.KillPerson(C.Target);   // 理性回犹格
-			return Ok();
-		}
-		case ECommandVerb::PutOff:
-			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
-			return Ok();
-		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
-		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
-		case ECommandVerb::Rescript:   // 朱批（L3c）：准 / 改 / 驳（外交来书驳了也要答复）先下附带的那道令，再记朱批
-		{
-			EMemorialVerdict V = EMemorialVerdict::Num;
-			XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V);
-			FXWCommand P;
-			bool bWorks = false;
-			if (XWMemorials::GetProposal(World, C.Slot, V == EMemorialVerdict::Reject ? EMemorialVerdict::Approve : V, P)) { P.Source = C.Source; bWorks = Check(World, P).bOk; }
-			if (V != EMemorialVerdict::Hold && V != EMemorialVerdict::Read && XWMemorials::GetProposal(World, C.Slot, V, P))
-			{
-				if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { P.Target = C.Target; } if (C.Amount != 0.0f) { P.Amount = C.Amount; } }
-				P.Source = C.Source;
-				const FCommandResult R = Issue(World, P);
-				if (!R.bOk && V != EMemorialVerdict::Reject) { return R; }
-			}
-			TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组敕令逐道下，下不成的跳过（2026-11-01 用户定）；令拟案拟回来的一组只占一道（内容审核第 2 批）
-			if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, C.Slot, Bundle))
-			{
-				const FMemorial* M = XWMemorials::Find(World, C.Slot);
-				const bool bDraft = M && M->Cause == FName(TEXT("DraftOrder"));
-				const int32 Thread = M ? M->Case : INDEX_NONE;
-				int32 Issued = 0;
-				for (FXWCommand& B : Bundle)
-				{
-					if (C.Source != ECommandSource::Player) { B.Source = C.Source; }
-					B.Case = Thread;   // 差事禀报归回这一卷
-					B.bRescripted |= bDraft;
-					if (Issue(World, B).bOk) { ++Issued; }
-				}
-				if (bDraft && Issued > 0 && XWCourtDay::IsInCourt(World)) { ++World.Court.EdictsUsed; }
-				bWorks = true;
-			}
-			XWMemorials::Rescript(World, C.Slot, V, C.Issuer, bWorks);
-			return Ok();
-		}
-		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
-		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
-		case ECommandVerb::SwapOracle: XWOracles::Swap(World); return Ok();   // 换神谕牌（C1-8）
-		case ECommandVerb::EndCourt: XWCourtDay::Finish(World); return Ok();   // 结束临世（用户 11-11）
-		case ECommandVerb::CourtNext: XWCourtDay::Next(World); return Ok();
-		case ECommandVerb::CourtGoTo: XWCourtDay::GoTo(World, C.Id); return Ok();
-		case ECommandVerb::CourtBegin: return XWCourtDay::Begin(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
-		case ECommandVerb::HandleCase:   // 处理案（2.0 落地 C1-5）：一并批准照呈册的建议，其余照这一种
-		{
-			if (C.Id == FName(TEXT("Act.ApproveAll")))
-			{
-				TArray<const FDocCase*> Book;
-				XWCases::GetBook(World, CivOf(World, C), Book);
-				TArray<TPair<int32, FName>> Todo;
-				for (const FDocCase* Case : Book) { if (Case->Suggest != FName(TEXT("Act.Ignore")) && !Case->Suggest.IsNone()) { Todo.Emplace(Case->Thread, Case->Suggest); } }
-				for (const TPair<int32, FName>& T : Todo) { RunCaseAction(World, C, T.Key, T.Value); }
-				return Ok();
-			}
-			if (C.Id == FName(TEXT("Act.Draft")))   // 令拟案（内容审核第 2 批）：律典庭当场拟一组，递进这一卷
-			{
-				return XWCases::Draft(World, C.Slot) != INDEX_NONE ? Ok() : Fail(TEXT("CaseDraftEmpty"), XWText::Str(TEXT("Command.CaseDraftEmpty")));
-			}
-			RunCaseAction(World, C, C.Slot, C.Id, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle());
-			return Ok();
-		}
-		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));
-		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
-		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
-		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
-		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
-			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
-			return Ok();
-		case ECommandVerb::AnswerBargain:   // 答复条件（1e-3b）：答应 → 付出或记下、照原指令执行（不再判听令）；不答应 → 按拒绝算
-		{
-			const FPendingBargain B = World.PendingBargains.FindChecked(C.Target);
-			World.PendingBargains.Remove(C.Target);
-			if (!C.bFlag)
-			{
-				FObedienceVerdict Refused;
-				Refused.Answer = EObedience::Refuse;
-				XWObedience::NoteDisobeyed(World, C.Target, Refused);
-				return Ok();
-			}
-			XWObedience::ApplyTerms(World, C.Target, B.Terms);
-			FXWCommand Original;
-			FString Error;
-			FromJson(World, B.Command, Original, Error);
-			return Execute(World, Original);
-		}
-		case ECommandVerb::Delegate:
-		{
-			World.Errands.Walks.Remove(A);
-			EPersonJobKind Kind = EPersonJobKind::Num;
-			if (!C.Id.IsNone() && XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { XWRules::Delegate(World, A, Kind, C.Item); }
-			return Ok();
-		}
-		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
-		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::Capture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::Buy(World, A, C.Item, C.Slot == 1) : XWMarket::BuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);
-		case ECommandVerb::MarketConsign: return XWMarket::Consign(World, A, C.Item, C.City, C.bFlag);
-		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
-		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));
-		case ECommandVerb::AuctionBid:    return XWCommerce::Bid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
-		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
-		case ECommandVerb::Talk:   // 群聊工作台（C1-7）：「定下来」照这一种处理这卷案，再记进这一场
-		{
-			if (C.Id == FName(TEXT("Decide")))
-			{
-				const FDialogue* D = XWDialogue::Find(World, C.Slot);
-				const FCommandResult R = XWDialogue::Talk(World, C);
-				if (!R.bOk || !D) { return R; }
-				const int32 Thread = D->Case;
-				RunCaseAction(World, C, Thread, C.Ids[0]);
-				XWDialogue::MarkDecided(World, C.Slot, C.Ids[0]);
-				return R;
-			}
-			if (C.Id == FName(TEXT("Amend")))   // 改旨：照敕令「召回」办（本来就不占次数），再记一句
-			{
-				const FCommandResult Recall = XWEdicts::Execute(World, MakeAmendRecall(C));
-				if (!Recall.bOk) { return Recall; }
-			}
-			return XWDialogue::Talk(World, C);
-		}
-		case ECommandVerb::DialogueReply: return XWDialogue::Reply(World, C);
-		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
-		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
-		case ECommandVerb::TileAction:
-		{
-			EUnitAction Action;
-			ParseUnitAction(C.Id, Action);
-			return FromUnitAction(XWUnitAction::Perform(A, Action, World).Result);
-		}
-		case ECommandVerb::Explore:     return FromExplore(XWExploration::StartLeaf(World, A, C.Item));
-		case ECommandVerb::ExploreSite:
-		{
-			const int32 Site = ExploreSiteOf(World, C);
-			const FCommandResult R = FromExploreSite(XWExploration::CanStart(World, Site, A, C.People));
-			if (!R.bOk) { return R; }
-			return XWExploration::Start(World, Site, A, C.People, FNetNode::Of(A)) != INDEX_NONE ? Ok() : Fail(TEXT("CannotStart"), XWText::Str(TEXT("Command.ExploreCannotStart")));
-		}
-		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));
-		case ECommandVerb::StopPreach:
-			return XWMissionary::Interrupt(World, A, TEXT("SelfStopped")) ? Ok() : Fail(TEXT("NotPreaching"), XWText::Str(TEXT("Command.NotPreaching")));
-		case ECommandVerb::Promote:    return FromPromote(XWSequence::Promote(World, A, C.City, C.Id, C.Items));
-		case ECommandVerb::Equip:      return FromEquip(XWEquip::Equip(World, A, C.Item));
-		case ECommandVerb::Unequip:    return FromEquip(XWEquip::Unequip(World, A, (EEquipSlot)C.Slot));
-		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::Equip(World, A, C.Slot, C.Id));
-		case ECommandVerb::UnslotSkill:
-			return XWSkillSlots::Unequip(World, A, C.Slot) ? Ok() : FromSkillSlot(XWSkillSlots::CanUnequip(World, A, C.Slot));
-		case ECommandVerb::FoundCity:
-		{
-			const FPerson* P = World.GetEntities().FindPerson(A);
-			const FCityHandle City = XWCivBirth::FoundCityAt(World, P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
-			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), XWText::Str(TEXT("Command.BadSite2")));
-		}
-
-		// --- 城 ---
 		case ECommandVerb::EnqueueBuilding:
-		{
-			const bool bNew = !World.GetDistricts().HasDistrictAt(C.Tile);
-			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile),
-				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees());
-			// 在建占格（2026-10-07 用户定丙）：新楼一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
-			if (R == EProductionResult::Ok && bNew && World.GetGrid().IsValidIndex(C.Tile)
-				&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())
-			{
-				World.GetMapMutable().SetImprovement(C.Tile, FImprovementId());
-			}
-			// 产出从排的那一刻就停：耕着这一格的人当场收回、改派（用户定甲）
-			if (R == EProductionResult::Ok && bNew) { XWCityYields::ReassignCitizensNow(World, C.City); }
-			return FromProduction(R);
-		}
+			return ExecuteEnqueueBuilding(World, C, A);
 		case ECommandVerb::EnqueueWonder:
 		{
 			const EWonderResult R = XWWonder::Enqueue(World, C.City, C.Id, C.Tile);
-			if (R == EWonderResult::Ok) { XWCityYields::ReassignCitizensNow(World, C.City); }   // 在建占格：耕着这一格的人当场收回、改派（2026-10-07）
+			if (R == EWonderResult::Ok) { XWCityYields::ReassignCitizensNow(World, C.City); }   // 在建占格：耕着这一格的人当场收回、改派
 			return FromWonder(R);
 		}
 		case ECommandVerb::Purchase:
-			if (XWWonder::Find(C.Id))   // 买构筑神迹（A-8c）：扣钱、从队列拿掉、交给神迹建成的那条路（全世界唯一、别城在建的照规则退）
+			if (XWWonder::Find(C.Id))   // 买构筑神迹：扣钱、从队列拿掉、交给神迹建成的那条路（全世界唯一、别城在建的照规则退）
 			{
 				FCity* City = World.GetCities().Find(C.City);
 				const int32 At = City ? FindQueuedWonder(*City, C.Id, C.Tile) : INDEX_NONE;
 				if (At == INDEX_NONE) { return Fail(TEXT("NotQueued"), XWText::Str(TEXT("Command.NotQueued"))); }
 				FProductionItem Item = City->ProductionQueue[At];
-				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+				const EPurchaseCurrency Currency = static_cast<EPurchaseCurrency>(C.Slot);
 				const EYieldType Yield = EYieldType::Gold;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
 				City->ProductionQueue.RemoveAt(At);
@@ -1314,7 +1350,7 @@ namespace
 			}
 			{
 				const FProductionItem Item = MakeProductionItem(World, C.City, C.Id, C.Tile);
-				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+				const EPurchaseCurrency Currency = static_cast<EPurchaseCurrency>(C.Slot);
 				const EYieldType Yield = EYieldType::Gold;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
 				const FCity* Buyer = World.GetCities().Find(C.City);
@@ -1340,47 +1376,113 @@ namespace
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
 		case ECommandVerb::Liberate:       return FromLiberate(XWCityDefense::Liberate(World, C.City));
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, World));
+		default: return ExecuteCivVerb(World, C, A);
+		}
+	}
 
-		// --- 文明 ---
-		case ECommandVerb::SetResearch:
+	/** 个人的动词（走、打、朝政、对话、探索……）；别的交给城的动词 */
+	FCommandResult ExecutePersonVerb(FXWWorld& World, const FXWCommand& C, FPersonHandle A)
+	{
+		switch (C.Verb)
 		{
-			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
-			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
-		}
-		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
-		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
-		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
-		case ECommandVerb::GoTo:         return XWMoveOrders::GoTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable2")));
-		case ECommandVerb::EnactPolicy:   // 主角下的（玩家、场景）分阶段推，规则兜底与大模型当场立（L3d-2）
-			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
-		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
-		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
-		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
-		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Cast(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
-		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::StartExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
-		case ECommandVerb::ExploreChoose:   // 撤回
-			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));
-		default:
+		case ECommandVerb::Move:
+			return XWMovement::MovePersonTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable")));
+		case ECommandVerb::LeaveCity:  return FromCityPass(XWMovement::LeaveCity(World, A, C.Tile));
+		case ECommandVerb::EnterCity:  return FromCityPass(XWMovement::EnterCity(World, A));
+		case ECommandVerb::Attack:     return FromAttack(XWCombat::Act(World, A, MakeActOrder(C)));
+		case ECommandVerb::Pass:
+			return XWBattle::Pass(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
+		case ECommandVerb::Standby:
+			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
+			return Ok();
+		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
+		case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence: case ECommandVerb::YogLook:
+			return XWYogAbilities::Execute(World, C);
+		case ECommandVerb::Grant: case ECommandVerb::LockPost:
+			return ExecuteGrant(World, C, A);
+		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
+		case ECommandVerb::CityPass:
+			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
+		case ECommandVerb::WorkTile:   // 耕这一格：那一格有人就两人对调；他原来闲着，那人当场重新自动派地
+			return ExecuteWorkTile(World, C, A);
+		case ECommandVerb::Dequeue:
 		{
-			EDiploOrder Order;
-			if (ToDiploOrder(C.Verb, Order))
-			{
-				const FCivilizationHandle By = CivOf(World, C);
-				FWarRecord Goal;
-				const bool bGoal = IsWarOrder(Order) && XWDiplomacy::CanIssue(World, By, C.TargetCiv, Order) == EDiploOrderResult::Ok
-					&& (XWPacts::ReadGoal(World, C, By, Goal) || XWPacts::PickGoal(World, By, C.TargetCiv, TArray<EWarGoalKind>(), Goal));   // 宣战定目标（2.0 落地 B8-7）：没给就按估价挑一个
-				if (bGoal && XWPacts::YieldsToGoal(World, By, C.TargetCiv))   // 对方打不过：看到目标就照给、不打（施压的「照办」并进来）
-				{
-					XWPacts::YieldGoal(World, Goal);   // 照给留痕：记怨、记编年史（用户 11-16 第 86 问甲）
-					return Ok();
-				}
-				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, By, C.TargetCiv, Order));
-				if (R.bOk && bGoal) { XWPacts::SetWarGoal(World, Goal); }
-				return R;
-			}
-			return Fail(TEXT("NotImplemented"), XWText::Str(TEXT("Command.NotImplemented")));
+			FCity* City = World.GetCities().Find(C.City);
+			return City && XWProduction::Shelve(*City, C.Slot == INDEX_NONE ? 0 : C.Slot) ? Ok() : Fail(TEXT("NothingThere"), XWText::Str(TEXT("Command.NothingThere")));
 		}
+		case ECommandVerb::Starve:
+			return ExecuteStarve(World, C, A);
+		case ECommandVerb::PutOff:
+			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
+			return Ok();
+		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化
+		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命
+		case ECommandVerb::Rescript:   // 朱批：准 / 改 / 驳（外交来书驳了也要答复）先下附带的那道令，再记朱批
+			return ExecuteRescript(World, C, A);
+		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
+		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
+		case ECommandVerb::SwapOracle: XWOracles::Swap(World); return Ok();   // 换神谕牌
+		case ECommandVerb::EndCourt: XWCourtDay::Finish(World); return Ok();   // 结束临世
+		case ECommandVerb::CourtNext: XWCourtDay::Next(World); return Ok();
+		case ECommandVerb::CourtGoTo: XWCourtDay::GoTo(World, C.Id); return Ok();
+		case ECommandVerb::CourtBegin: return XWCourtDay::Begin(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
+		case ECommandVerb::HandleCase:   // 处理案：一并批准照呈册的建议，其余照这一种
+			return ExecuteHandleCase(World, C, A);
+		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));
+		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令
+		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
+		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
+		case ECommandVerb::ArrangeMarriage:   // 赐婚：算政治联姻
+			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
+			return Ok();
+		case ECommandVerb::AnswerBargain:   // 答复条件：答应 → 付出或记下、照原指令执行（不再判听令）；不答应 → 按拒绝算
+			return ExecuteAnswerBargain(World, C, A);
+		case ECommandVerb::Delegate:
+			return ExecuteDelegate(World, C, A);
+		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
+		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::Capture(World, A, C.Target));
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::Buy(World, A, C.Item, C.Slot == 1) : XWMarket::BuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);
+		case ECommandVerb::MarketConsign: return XWMarket::Consign(World, A, C.Item, C.City, C.bFlag);
+		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
+		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, static_cast<EAuctionPurse>(FMath::Clamp(C.Slot, 0, 1)), C.Item, C.Id, FMath::RoundToInt(C.Amount));
+		case ECommandVerb::AuctionBid:    return XWCommerce::Bid(World, A, C.Slot, static_cast<EAuctionPurse>(FMath::Clamp(C.Tile, 0, 1)), C.Amount, C.Target);
+		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
+		case ECommandVerb::Talk:   // 群聊工作台：「定下来」照这一种处理这卷案，再记进这一场
+			return ExecuteTalk(World, C, A);
+		case ECommandVerb::DialogueReply: return XWDialogue::Reply(World, C);
+		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
+		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
+		case ECommandVerb::TileAction:
+		{
+			EUnitAction Action;
+			ParseUnitAction(C.Id, Action);
+			return FromUnitAction(XWUnitAction::Perform(A, Action, World).Result);
 		}
+		case ECommandVerb::Explore:     return FromExplore(XWExploration::StartLeaf(World, A, C.Item));
+		case ECommandVerb::ExploreSite:
+			return ExecuteExploreSite(World, C, A);
+		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));
+		case ECommandVerb::StopPreach:
+			return XWMissionary::Interrupt(World, A, TEXT("SelfStopped")) ? Ok() : Fail(TEXT("NotPreaching"), XWText::Str(TEXT("Command.NotPreaching")));
+		case ECommandVerb::Promote:    return FromPromote(XWSequence::Promote(World, A, C.City, C.Id, C.Items));
+		case ECommandVerb::Equip:      return FromEquip(XWEquip::Equip(World, A, C.Item));
+		case ECommandVerb::Unequip:    return FromEquip(XWEquip::Unequip(World, A, static_cast<EEquipSlot>(C.Slot)));
+		case ECommandVerb::SlotSkill:  return FromSkillSlot(XWSkillSlots::Equip(World, A, C.Slot, C.Id));
+		case ECommandVerb::UnslotSkill:
+			return XWSkillSlots::Unequip(World, A, C.Slot) ? Ok() : FromSkillSlot(XWSkillSlots::CanUnequip(World, A, C.Slot));
+		case ECommandVerb::FoundCity:
+		{
+			const FPerson* P = World.GetEntities().FindPerson(A);
+			const FCityHandle City = XWCivBirth::FoundCityAt(World, P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
+			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), XWText::Str(TEXT("Command.BadSite2")));
+		}
+		default: return ExecuteCityVerb(World, C, A);
+		}
+	}
+
+	FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
+	{
+		return ExecutePersonVerb(World, C, ActorOf(C));
 	}
 
 	// --- JSON ---
@@ -1402,7 +1504,7 @@ namespace
 
 }
 
-/** 下面三个公开（代码规范 A4，`Commands.h`）：开发命令与 JSON 指令共用一套解析 */
+/** 下面三个公开（`Commands.h`）：开发命令与 JSON 指令共用一套解析 */
 	bool ParsePerson(const FXWWorld& World, const FString& Text, FPersonHandle& Out)
 	{
 		if (ParseHandleText(Text, Out)) { return true; }
@@ -1457,14 +1559,14 @@ namespace
 	{
 		const TArray<TSharedPtr<FJsonValue>>* A = nullptr;
 		if (!V.IsValid() || !V->TryGetArray(A) || A->Num() != 2) { return false; }
-		Out = World.GetGrid().ToIndex(FHexOffset((int32)(*A)[0]->AsNumber(), (int32)(*A)[1]->AsNumber()));
+		Out = World.GetGrid().ToIndex(FHexOffset(static_cast<int32>((*A)[0]->AsNumber()), static_cast<int32>((*A)[1]->AsNumber())));
 		return World.GetGrid().IsValidIndex(Out);
 	}
 
 	TSharedRef<FJsonObject> DealItemToJson(const FDealItem& D)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("Kind"), GetDealItemKindId((EDealItemKind)D.Kind));
+		O->SetStringField(TEXT("Kind"), GetDealItemKindId(static_cast<EDealItemKind>(D.Kind)));
 		if (D.Amount != 0.0f) { O->SetNumberField(TEXT("Amount"), D.Amount); }
 		if (!D.Id.IsNone()) { O->SetStringField(TEXT("Id"), D.Id.ToString()); }
 		if (D.Item.IsSet()) { O->SetStringField(TEXT("Item"), HandleText(D.Item)); }
@@ -1482,10 +1584,10 @@ namespace
 	{
 		EDealItemKind Kind = EDealItemKind::Num;
 		if (!XWData::FindEnumByName(O.GetStringField(TEXT("Kind")), &GetDealItemKindId, Kind)) { Error = TEXT("unknown deal item Kind"); return false; }
-		D.Kind = (uint8)Kind;
+		D.Kind = static_cast<uint8>(Kind);
 		double Amount = 0.0;
 		O.TryGetNumberField(TEXT("Amount"), Amount);
-		D.Amount = (float)Amount;
+		D.Amount = static_cast<float>(Amount);
 		FString Text;
 		if (O.TryGetStringField(TEXT("Id"), Text)) { D.Id = FName(*Text); }
 		if (O.TryGetStringField(TEXT("Item"), Text) && !ParseHandleText(Text, D.Item)) { Error = TEXT("deal item Item must be index.generation"); return false; }
@@ -1526,7 +1628,7 @@ void AddGate(FCommandGateCheck Check, FCommandGatePaid Paid)
 FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 {
 	if (Command.Verb >= ECommandVerb::Num) { return Fail(TEXT("BadVerb"), XWText::Str(TEXT("Command.BadVerb"))); }
-	// 2.0 落地 B8-11（D6，世界构造第十二节 5）：玩家不指挥任何一场仗——个人攻击、空过、城出手、城空过只有规则兜底和场景下
+	// 玩家不指挥任何一场仗（世界构造第十二节 5）——个人攻击、空过、城出手、城空过只有规则兜底和场景下
 	if (Command.Source == ECommandSource::Player && (Command.Verb == ECommandVerb::Attack || Command.Verb == ECommandVerb::Pass
 		|| Command.Verb == ECommandVerb::CityAttack || Command.Verb == ECommandVerb::CityPass))
 	{
@@ -1536,7 +1638,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 	if (!Permission.bOk) { return Permission; }
 	FCommandResult Result = CheckVerb(World, Command);
 	if (!Result.bOk) { return Result; }
-	for (const FCommandGate& G : Gates())   // 登记的关卡（L3a-1；精力 D1-4 删了，现在只记账）
+	for (const FCommandGate& G : Gates())   // 登记的关卡（只记账）
 	{
 		FCommandResult Blocked;
 		if (G.Check && !G.Check(World, Command, Blocked)) { Blocked.bOk = false; return Blocked; }
@@ -1544,9 +1646,119 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 	return Result;
 }
 
+namespace
+{
+	/** 听令：王给本国的人下大事，判他听不听；不听就把 Result 改成没下成（讨价还价、拖延、拒绝） */
+	void JudgeObedience(FXWWorld& World, const FXWCommand& Command, FCommandResult& Result)
+	{
+		if (Result.bOk && XWObedience::IsJudged(World, Command))   // 听令：王给本国的人下大事，他听不听（别国的王派人也判）
+		{
+			const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
+			const FEdictDef* EdictDef = Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Command.Id) : nullptr;
+			const FPersonHandle Harmed = EdictDef && EdictDef->bHarms ? Command.Target : FPersonHandle();   // 对对象是坏事的敕令：承办人在乎那个人就更不肯
+			// 不肯同队：派去探索的队里有互相仇恨、情敌的两人，危险度加一截；本来肯去、只因为这个才不肯的，理由写「不和他一起去」
+			const bool bExplore = Command.Verb == ECommandVerb::ExploreSite || (EdictDef && EdictDef->Id == TEXT("Explore"));
+			const float Feud = bExplore ? XWExploration::GetFeudDanger(World, Actor, Command.People) : 0.0f;
+			const float BaseDanger = EdictDef ? XWEdicts::GetDanger(Command.Id) : XWObedience::GetDanger(Command.Verb);
+			FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef || Feud > 0.0f ? FMath::Max(0.0f, BaseDanger) + Feud : -1.0f, Harmed);   // 敕令的危险度读敕令表
+			if (IsGrantedSolo(World, Command)) { Verdict.Answer = EObedience::Obey; }   // 神授的人：玩家直接操控，不判听令
+			else if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
+			{
+				Verdict.Answer = EObedience::Obey;   // 日常的派遣（地块经营、耕地、专家岗、驻守：公开、立刻、危险度 0）照办，只有恨到抗旨的不办
+			}
+			if (Feud > 0.0f && Verdict.Answer != EObedience::Obey && XWObedience::Judge(World, Actor, Command.Verb, FMath::Max(0.0f, BaseDanger), Harmed).Answer == EObedience::Obey)
+			{
+				Verdict.Reason = TEXT("Feud");
+				const FPerson* Who = World.GetEntities().FindPerson(Actor);
+				Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
+			}
+			TArray<FBargainTerm> Terms;
+			FString BargainText;
+			const bool bRuleKing = Command.Source != ECommandSource::Player || Command.Delegate.IsSet();   // 别国的王：讨价还价当场由规则兜底答；机构经手的（犹格之国也一样）由主事以王的授权照同一条规则答，条件由国库出
+			if (Verdict.Answer == EObedience::Bargain && bRuleKing && Command.Delegate.IsSet()) { XWDiag::Count(TEXT("Duty"), FName(*(Command.Id.ToString() + TEXT(".BargainByHead"))), 0); }
+			if (Verdict.Answer == EObedience::Bargain && bRuleKing && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))
+			{
+				if (XWObedience::AnswerByRule(World, Actor, Command, Terms)) { XWObedience::ApplyTerms(World, Actor, Terms); }
+				else
+				{
+					FObedienceVerdict Refused = Verdict;
+					Refused.Answer = EObedience::Refuse;
+					XWObedience::NoteDisobeyed(World, Actor, Refused);
+					Result.bOk = false;
+					Result.Code = TEXT("BargainRefused");
+					Result.Text = BargainText;
+				}
+			}
+			else if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价：开条件，等「答复条件」
+			{
+				FPendingBargain& B = World.PendingBargains.Add(Actor);
+				B.Turn = World.GetCurrentTurn();
+				B.Command = ToJson(World, Command);
+				B.Terms = MoveTemp(Terms);
+				B.Text = BargainText;
+				Result.bOk = false;
+				Result.Code = TEXT("Bargain");
+				Result.Text = BargainText;
+			}
+			else if (Verdict.Answer != EObedience::Obey)   // 条件开不出来（国库不够、没有同伴可带）也按拖延
+			{
+				XWObedience::NoteDisobeyed(World, Actor, Verdict);
+				Result.bOk = false;
+				Result.Code = Verdict.Answer == EObedience::Refuse ? TEXT("Refused") : TEXT("Delayed");
+				Result.Text = Verdict.Text;
+			}
+		}
+	}
+
+	/** 记进指令日志（派遣挑的做法在这里落到差事上） */
+	void LogCommand(FXWWorld& World, const FXWCommand& Command, const FCommandResult& Result)
+	{
+		FCommandLogEntry Entry;
+		Entry.Turn = World.GetCurrentTurn();
+		Entry.Seq = World.NextCommandSeq++;
+		Entry.Issuer = Command.Issuer;
+		const FPerson* Issuer = World.GetEntities().FindPerson(Command.Issuer);
+		Entry.IssuerName = Issuer ? Issuer->Name : FString();
+		Entry.Role = Command.Verb < ECommandVerb::Num ? GetCommandVerbRole(Command.Verb) : ECommandRole::Person;
+		Entry.Source = Command.Source;
+		if (Result.bOk && Command.Verb == ECommandVerb::IssueEdict && !Command.Method.IsNone() && Command.Actor.IsSet())   // 派遣挑的做法：差事开起来了就用它走第一段
+		{
+			if (const FErrand* E = XWErrands::FindActiveOf(World, Command.Actor); E && XWErrands::NeedsMethod(World, E->Id)) { XWErrands::SetMethod(World, E->Id, Command.Method); }
+		}
+		Entry.Verb = Command.Verb;
+		Entry.Command = ToJson(World, Command);
+		Entry.Reason = Command.Reason;
+		Entry.Result = Result;
+		World.CommandLog.Add(MoveTemp(Entry));
+	}
+
+	/** 玩家这边下成的令：盖掉原来的「前往」「待命」与托管，交战里 AI 的人接着推 */
+	void AfterPlayerCommand(FXWWorld& World, const FXWCommand& Command, const FCommandResult& Result)
+	{
+		// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推。规则、大模型下的令不推（它们本来就在推的那一圈里）
+		if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
+		{
+			// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令）
+			if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::Gift)   // 送礼不打断他手上的事
+			{
+				if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
+				{
+					if (Command.Verb != ECommandVerb::GoTo) { Actor->MoveGoal = INDEX_NONE; }
+					if (Command.Verb != ECommandVerb::Standby) { Actor->bStandby = false; }
+					// 玩家的人下了别的个人指令：托管解除。AI 的人的工作不在这里动
+					if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.Errands.Walks.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
+				}
+				if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
+			}
+			const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
+			if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
+		}
+	}
+}
+
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
-	// 令执行完集市清单可能变了（L9c 地图 M4 的缓存）：在集市买只作废挂着那件的城与买家本国的首都，出价什么都不动，别的令全部作废（性能：b50l 每买一件就全国重算）
+	// 令执行完集市清单（缓存）可能变了：在集市买只作废挂着那件的城与买家本国的首都，出价什么都不动，别的令全部作废（性能：不然每买一件就全国重算）
 	struct FListedStale
 	{
 		bool bAll = true;
@@ -1567,107 +1779,18 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		ListedStale.Cities[1] = Buyer && Buyer->Civilization.IsSet() ? World.GetCities().GetCapitalOf(Buyer->Civilization) : FCityHandle();
 	}
 	FCommandResult Result = Check(World, Command);
-	if (Result.bOk && XWObedience::IsJudged(World, Command))   // 听令（重做落地 1e-3）：王给本国的人下大事，他听不听（L8c5 起别国的王派人也判）
-	{
-		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
-		const FEdictDef* EdictDef = Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Command.Id) : nullptr;
-		const FPersonHandle Harmed = EdictDef && EdictDef->bHarms ? Command.Target : FPersonHandle();   // 对对象是坏事的敕令：承办人在乎那个人就更不肯（L3d-4）
-		// 不肯同队（第一版落地 L5d）：派去探索的队里有互相仇恨、情敌的两人，危险度加一截；本来肯去、只因为这个才不肯的，理由写「不和他一起去」
-		const bool bExplore = Command.Verb == ECommandVerb::ExploreSite || (EdictDef && EdictDef->Id == TEXT("Explore"));
-		const float Feud = bExplore ? XWExploration::GetFeudDanger(World, Actor, Command.People) : 0.0f;
-		const float BaseDanger = EdictDef ? XWEdicts::GetDanger(Command.Id) : XWObedience::GetDanger(Command.Verb);
-		FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef || Feud > 0.0f ? FMath::Max(0.0f, BaseDanger) + Feud : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
-		if (IsGrantedSolo(World, Command)) { Verdict.Answer = EObedience::Obey; }   // 神授的人：玩家直接操控，不判听令（L9c 神授）
-		else if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
-		{
-			Verdict.Answer = EObedience::Obey;   // 日常的派遣（地块经营、耕地、专家岗、驻守：公开、立刻、危险度 0）照办，只有恨到抗旨的不办（L9c 派遣树，用户定甲）
-		}
-		if (Feud > 0.0f && Verdict.Answer != EObedience::Obey && XWObedience::Judge(World, Actor, Command.Verb, FMath::Max(0.0f, BaseDanger), Harmed).Answer == EObedience::Obey)
-		{
-			Verdict.Reason = TEXT("Feud");
-			const FPerson* Who = World.GetEntities().FindPerson(Actor);
-			Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
-		}
-		TArray<FBargainTerm> Terms;
-		FString BargainText;
-		const bool bRuleKing = Command.Source != ECommandSource::Player || Command.Delegate.IsSet();   // 别国的王：讨价还价当场由规则兜底答（L8c5）；机构经手的（犹格之国也一样）由主事以王的授权照同一条规则答，条件由国库出（第 189、190 问乙，2026-11-21）
-		if (Verdict.Answer == EObedience::Bargain && bRuleKing && Command.Delegate.IsSet()) { XWDiag::Count(TEXT("Duty"), FName(*(Command.Id.ToString() + TEXT(".BargainByHead"))), 0); }
-		if (Verdict.Answer == EObedience::Bargain && bRuleKing && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))
-		{
-			if (XWObedience::AnswerByRule(World, Actor, Command, Terms)) { XWObedience::ApplyTerms(World, Actor, Terms); }
-			else
-			{
-				FObedienceVerdict Refused = Verdict;
-				Refused.Answer = EObedience::Refuse;
-				XWObedience::NoteDisobeyed(World, Actor, Refused);
-				Result.bOk = false;
-				Result.Code = TEXT("BargainRefused");
-				Result.Text = BargainText;
-			}
-		}
-		else if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」
-		{
-			FPendingBargain& B = World.PendingBargains.Add(Actor);
-			B.Turn = World.GetCurrentTurn();
-			B.Command = ToJson(World, Command);
-			B.Terms = MoveTemp(Terms);
-			B.Text = BargainText;
-			Result.bOk = false;
-			Result.Code = TEXT("Bargain");
-			Result.Text = BargainText;
-		}
-		else if (Verdict.Answer != EObedience::Obey)   // 条件开不出来（国库不够、没有同伴可带）也按拖延
-		{
-			XWObedience::NoteDisobeyed(World, Actor, Verdict);
-			Result.bOk = false;
-			Result.Code = Verdict.Answer == EObedience::Refuse ? TEXT("Refused") : TEXT("Delayed");
-			Result.Text = Verdict.Text;
-		}
-	}
+	JudgeObedience(World, Command, Result);
 	if (Result.bOk) { Result = Execute(World, Command); }
-	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账（L3a-1）
-	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
+	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账
+	// 排进去的那一项以前撤下过：接着它的进度造（AI 不撤下，存档表是空的）
 	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder))
 	{
 		if (FCity* City = World.GetCities().Find(Command.City)) { XWProduction::RestoreShelved(*City); }
 	}
 
-	FCommandLogEntry Entry;
-	Entry.Turn = World.GetCurrentTurn();
-	Entry.Seq = World.NextCommandSeq++;
-	Entry.Issuer = Command.Issuer;
-	const FPerson* Issuer = World.GetEntities().FindPerson(Command.Issuer);
-	Entry.IssuerName = Issuer ? Issuer->Name : FString();
-	Entry.Role = Command.Verb < ECommandVerb::Num ? GetCommandVerbRole(Command.Verb) : ECommandRole::Person;
-	Entry.Source = Command.Source;
-	if (Result.bOk && Command.Verb == ECommandVerb::IssueEdict && !Command.Method.IsNone() && Command.Actor.IsSet())   // 派遣挑的做法（L9c 第 11 行界面）：差事开起来了就用它走第一段
-	{
-		if (const FErrand* E = XWErrands::FindActiveOf(World, Command.Actor); E && XWErrands::NeedsMethod(World, E->Id)) { XWErrands::SetMethod(World, E->Id, Command.Method); }
-	}
-	Entry.Verb = Command.Verb;
-	Entry.Command = ToJson(World, Command);
-	Entry.Reason = Command.Reason;
-	Entry.Result = Result;
-	World.CommandLog.Add(MoveTemp(Entry));
+	LogCommand(World, Command, Result);
 
-	// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推（A-5）。规则、大模型下的令不推（它们本来就在推的那一圈里）
-	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
-	{
-		// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令，A-6a / A-7c）
-		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::Gift)   // 送礼不打断他手上的事
-		{
-			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
-			{
-				if (Command.Verb != ECommandVerb::GoTo) { Actor->MoveGoal = INDEX_NONE; }
-				if (Command.Verb != ECommandVerb::Standby) { Actor->bStandby = false; }
-				// 玩家的人下了别的个人指令：托管解除（A-7d）。AI 的人的工作不在这里动
-				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.Errands.Walks.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
-			}
-			if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
-		}
-		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
-		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
-	}
+	AfterPlayerCommand(World, Command, Result);
 	return Result;
 }
 
@@ -1810,8 +1933,8 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 	if (O->TryGetStringField(TEXT("Id"), Text)) { Out.Id = FName(*Text); }
 	if (O->TryGetArrayField(TEXT("Ids"), A)) { for (const TSharedPtr<FJsonValue>& V : *A) { Out.Ids.Add(FName(*V->AsString())); } }
 	double Number = 0.0;
-	if (O->TryGetNumberField(TEXT("Slot"), Number)) { Out.Slot = (int32)Number; }
-	if (O->TryGetNumberField(TEXT("Amount"), Number)) { Out.Amount = (float)Number; }
+	if (O->TryGetNumberField(TEXT("Slot"), Number)) { Out.Slot = static_cast<int32>(Number); }
+	if (O->TryGetNumberField(TEXT("Amount"), Number)) { Out.Amount = static_cast<float>(Number); }
 	O->TryGetBoolField(TEXT("Flag"), Out.bFlag);
 	for (const TPair<const TCHAR*, TArray<FDealItem>*>& Side : { TPair<const TCHAR*, TArray<FDealItem>*>(TEXT("Gives"), &Out.Gives), TPair<const TCHAR*, TArray<FDealItem>*>(TEXT("Wants"), &Out.Wants) })
 	{
@@ -1823,7 +1946,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 			Side.Value->Add(MoveTemp(D));
 		}
 	}
-	if (O->TryGetNumberField(TEXT("Review"), Number)) { Out.Review = (uint8)FMath::Clamp((int32)Number, 0, 2); }
+	if (O->TryGetNumberField(TEXT("Review"), Number)) { Out.Review = static_cast<uint8>(FMath::Clamp(static_cast<int32>(Number), 0, 2)); }
 	if (O->TryGetArrayField(TEXT("Promises"), A))
 	{
 		for (const TSharedPtr<FJsonValue>& V : *A)
@@ -1833,11 +1956,11 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 			Out.Promises.Add(P);
 		}
 	}
-	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
-	if (O->TryGetNumberField(TEXT("Case"), Number)) { Out.Case = (int32)Number; }
-	if (O->TryGetNumberField(TEXT("Amends"), Number)) { Out.Amends = (int32)Number; }
-	if (O->TryGetNumberField(TEXT("Quote"), Number)) { Out.Quote = (int32)Number; }
-	if (O->TryGetNumberField(TEXT("Doc"), Number)) { Out.Doc = (int32)Number; }
+	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = static_cast<int32>(Number); }
+	if (O->TryGetNumberField(TEXT("Case"), Number)) { Out.Case = static_cast<int32>(Number); }
+	if (O->TryGetNumberField(TEXT("Amends"), Number)) { Out.Amends = static_cast<int32>(Number); }
+	if (O->TryGetNumberField(TEXT("Quote"), Number)) { Out.Quote = static_cast<int32>(Number); }
+	if (O->TryGetNumberField(TEXT("Doc"), Number)) { Out.Doc = static_cast<int32>(Number); }
 	if (O->TryGetStringField(TEXT("Method"), Text)) { Out.Method = FName(*Text); }
 	if (O->TryGetStringField(TEXT("Delegate"), Text) && !ParsePerson(World, Text, Out.Delegate)) { OutError = TEXT("unknown person in Delegate: ") + Text; return false; }
 	O->TryGetBoolField(TEXT("Rescripted"), Out.bRescripted);

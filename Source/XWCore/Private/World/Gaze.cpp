@@ -35,7 +35,7 @@ namespace
 	const FGazeParams& GazeParams() { return XWParams::Get<FGazeParams>(); }
 
 	// ------------------------------------------------------------------
-	// 神所爱的关系变化（L9c 神性与理性，2026-10-31 用户定：神看「他在关系网络里造成的变化」）
+	// 神所爱的关系变化（神看「他在关系网络里造成的变化」）
 	// Interests.csv 的 Change 一类，Reading 写「方向:关系种类[:限定]」
 	// ------------------------------------------------------------------
 
@@ -139,7 +139,7 @@ namespace
 	}
 
 	// ------------------------------------------------------------------
-	// 恩赐：`GazeBoons.csv`（Pathway, Boon, Mark；效果写在 SkillEffects.json 的 Boon.*，3c-2b）
+	// 恩赐：`GazeBoons.csv`（Pathway, Boon, Mark；效果写在 SkillEffects.json 的 Boon.*）
 	// ------------------------------------------------------------------
 
 	struct FGazeBoonRow
@@ -235,8 +235,8 @@ namespace
 		TArray<FGodDesire> Desires;
 	};
 
-	/** 神所爱写进关系网络：没写过的（值为 0）按表写，已经有的不动（以后会被事件改）；值 = 权重（L9c 起不再 × 100）。
-	 *  原来爱的原始欲望（L9c 以前的存档）清成 0：原始欲望退出注视 */
+	/** 神所爱写进关系网络：没写过的（值为 0）按表写，已经有的不动（以后会被事件改）；值 = 权重。
+	 *  旧存档里爱的原始欲望清成 0：原始欲望不进注视 */
 	void SeedDesires(FXWWorld& World)
 	{
 		const TArray<FGodInterestRow>& Rows = GetGodInterestRows();
@@ -319,10 +319,10 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FGod* GodData = World.GetGods().Find(God);
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Gaze] %s gazes upon %s (%s)"), GodData ? *GodData->Name : TEXT("?"), P ? *P->Name : TEXT("?"), *Id.ToString());
-		XWStances::AddFaith(World, Person, God, GazeParams().FaithOnGaze, TEXT("Gazed"));   // 代价：被拉向这位神（3c-2b）
+		XWStances::AddFaith(World, Person, God, GazeParams().FaithOnGaze, TEXT("Gazed"));   // 代价：被拉向这位神
 		P = World.GetEntities().FindPerson(Person);
 
-		FWorldEvent E;   // 谁关心谁听（3c-2b 的加成与代价、主教晋升，C1-14）
+		FWorldEvent E;   // 谁关心谁听（恩赐的加成与代价、主教晋升，C1-14）
 		E.Kind = EWorldEventKind::GodGazed;
 		E.Person = Person;
 		E.God = God;
@@ -349,12 +349,12 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
 		const FInterestDef* Def = XWInterests::Get(Interest);
-		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐，5c）
+		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐）
 		{
 			float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent;
 			Delta *= 1.0f + Pct / 100.0f;
 		}
-		else if (P)   // 越界注视（内容审核第 6 批）：不是本国主神的神注视他
+		else if (P)   // 越界注视：不是本国主神的神注视他
 		{
 			const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OtherGodGazePct")).Percent;
 			Delta *= FMath::Max(0.0f, 1.0f + Pct / 100.0f);
@@ -454,7 +454,7 @@ namespace
 		}
 	}
 
-	// 数值统一调 A4（2026-11-12）：每人每种变化的原始量（乘权以前），一局结束时按神报国内成年人每年的分位数（DescribeStats）。
+	// 每人每种变化的原始量（乘权以前），一局结束时按神报国内成年人每年的分位数（DescribeStats）。
 	// 只读数：不进存档、不影响结果；一个进程里几局会叠在一起，只给长跑看
 	using FGazeRawKey = TTuple<FGodHandle, int32, FPersonHandle>;
 	/** 各人各种变化的原始量累计（只给诊断看，不进存档）：认这个世界，换了世界就清 */
@@ -579,14 +579,14 @@ void TickGifts(FXWWorld& World)
 			if (!P || P->IsMonster()) { continue; }
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(G), FNetNode::Of(H));
 			if (!Tie || !Tie->HasLabel(GazedKind) || Tie->Get(GazeKind) < Params.BoonLine) { continue; }
-			if (XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不吃神的恩赐（神国，用户 11-11）
+			if (XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 准神不吃神的恩赐（神国）
 			const float Room = FMath::Min(Gift, FMath::Max(0.0f, P->GetCondenseLimit() - P->DivinityCap));
 			if (Room <= 0.0f) { continue; }
 			Due.Emplace(H, Room);
 			Want += Room;
 		}
 		if (Due.Num() == 0) { continue; }
-		// 和神谕奖励共用一份年度额度（一年的恢复量，2026-10-26 用户定甲）：够就各给满，不够就平分
+		// 和神谕奖励共用一份年度额度（一年的恢复量）：够就各给满，不够就平分
 		const float Budget = XWDivinityFlow::GetGiftBudget(World, G);
 		const float Share = Want <= Budget ? MAX_flt : Budget / Due.Num();
 		for (const TPair<FPersonHandle, float>& D : Due)
@@ -656,7 +656,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				if (Tie.HasLabel(GazedKind)) { ++Gazed; }
 			}
 		}
-		int32 Boons = 0, Marks = 0;   // 现在身上有这位神恩赐的人数（3c-2b）
+		int32 Boons = 0, Marks = 0;   // 现在身上有这位神恩赐的人数
 		if (const FGazeBoonRow* Row = God ? FindBoonRow(God->Pathway) : nullptr)
 		{
 			World.GetEntities().ForEachPerson([Row, &Boons, &Marks](FPersonHandle, const FPerson& P)
@@ -667,7 +667,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		}
 		OutLines.Add(FString::Printf(TEXT("%s: watched %d, top %.1f, gazed %d, boon %d, mark %d"), God ? *God->Pathway.ToString() : TEXT("?"), Watched, Top, Gazed, Boons, Marks));
 
-		// 数值统一调 A4：这位神主信的国里，成年人（18 岁起）与司祭每人每年各种变化的原始量（乘权以前）：p50 / p90 / 平均 / 有过的比例
+		// 这位神主信的国里，成年人（18 岁起）与司祭每人每年各种变化的原始量（乘权以前）：p50 / p90 / 平均 / 有过的比例
 		const FGazeRaw& Raw = GazeRaw(World);
 		if (!God || Raw.StartTurn == INDEX_NONE) { continue; }
 		TSet<int32> Loves;
@@ -683,10 +683,10 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 				const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
 				if (!Civ || Civ->PrimaryGod != G) { return; }
 				const float* Sum = Raw.Totals.Find(FGazeRawKey(G, Interest, H));
-				const float PerYear = (Sum ? *Sum : 0.0f) / (float)FMath::Max(1, FMath::Min(Span, P.Age - 17));
+				const float PerYear = (Sum ? *Sum : 0.0f) / static_cast<float>(FMath::Max(1, FMath::Min(Span, P.Age - 17)));
 				Adults.Add(PerYear);
 				if (P.Rank == ESequenceRank::Priest) { Priests.Add(PerYear); }
-				if (PerYear > 0.0f) { Rows.Add(FString::Printf(TEXT("raw row %s %d %d %d %d %.3f"), *God->Pathway.ToString(), Interest, H.Index, P.Age, (int32)P.Rank, PerYear)); }   // 一人一行：神 兴趣 人 年龄 阶 每年
+				if (PerYear > 0.0f) { Rows.Add(FString::Printf(TEXT("raw row %s %d %d %d %d %.3f"), *God->Pathway.ToString(), Interest, H.Index, P.Age, static_cast<int32>(P.Rank), PerYear)); }   // 一人一行：神 兴趣 人 年龄 阶 每年
 			});
 			auto Describe = [](TArray<float>& V)
 			{
