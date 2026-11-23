@@ -28,7 +28,7 @@
 #include "Core/XWText.h"
 #include "Core/XWLog.h"
 
-/** 英文 Id（日语版 T-1e）：场景的 Expect 写它 */
+/** 英文 Id：场景的 Expect 写它 */
 const TCHAR* GetYogStartResultId(EYogStartResult Result)
 {
 	switch (Result)
@@ -76,27 +76,27 @@ namespace
 		TSharedPtr<FJsonObject> Root;
 		if (XWData::LoadJson(ProtagonistFile, Root, OutErrors))
 		{
-			Def.Name = XWText::Has(TEXT("Protagonist.Name")) ? XWText::Str(TEXT("Protagonist.Name")) : FString();   // 名字在文字表（日语版 T-7）；起名那一刻的语言，存进世界后不跟着换
+			Def.Name = XWText::Has(TEXT("Protagonist.Name")) ? XWText::Str(TEXT("Protagonist.Name")) : FString();   // 名字在文字表；起名那一刻的语言，存进世界后不跟着换
 			if (Def.Name.TrimStartAndEnd().IsEmpty()) { OutErrors.Add(TEXT("text table has no Protagonist.Name")); }
 			FString Gender;
 			if (!Root->TryGetStringField(TEXT("gender"), Gender) || !XWData::FindEnumByName(Gender, &GetGenderId, Def.Gender)) { OutErrors.Add(FString::Printf(TEXT("%s gender must be Male or Female"), ProtagonistFile)); }
 			if (!Root->TryGetNumberField(TEXT("age"), Def.Age) || Def.Age <= 0) { OutErrors.Add(FString::Printf(TEXT("%s age must be a positive integer"), ProtagonistFile)); }
 			double Capacity = 0.0;
 			if (!Root->TryGetNumberField(TEXT("reasonCapacity"), Capacity) || Capacity <= 0.0) { OutErrors.Add(FString::Printf(TEXT("%s reasonCapacity must be positive"), ProtagonistFile)); }
-			Def.ReasonCapacity = (float)Capacity;
+			Def.ReasonCapacity = static_cast<float>(Capacity);
 			const TSharedPtr<FJsonObject>* Growth = nullptr;
 			if (!Root->TryGetObjectField(TEXT("attributeGrowth"), Growth)) { OutErrors.Add(FString::Printf(TEXT("%s missing attributeGrowth (keyed by attribute Id)"), ProtagonistFile)); }
 			else
 			{
-				for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+				for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 				{
 					double Value = 0.0;
-					if (!(*Growth)->TryGetNumberField(GetAttributeId((EAttribute)A), Value) || Value <= 0.0)
+					if (!(*Growth)->TryGetNumberField(GetAttributeId(static_cast<EAttribute>(A)), Value) || Value <= 0.0)
 					{
-						OutErrors.Add(FString::Printf(TEXT("%s attributeGrowth missing \"%s\" or not positive"), ProtagonistFile, GetAttributeName((EAttribute)A)));
+						OutErrors.Add(FString::Printf(TEXT("%s attributeGrowth missing \"%s\" or not positive"), ProtagonistFile, GetAttributeName(static_cast<EAttribute>(A))));
 						continue;
 					}
-					Def.Growth[A] = (float)Value;
+					Def.Growth[A] = static_cast<float>(Value);
 				}
 			}
 		}
@@ -109,12 +109,12 @@ namespace
 		Load(OutErrors);
 		if (!XWPersonTemplates::Find(FName(ChildTemplate))) { OutErrors.Add(FString::Printf(TEXT("PersonTemplates.json has no template \"%s\" (used for the Adam child)"), ChildTemplate)); }
 	});
-	FXWTextRefreshRegistrar GText([]() { if (Loaded() && XWText::Has(TEXT("Protagonist.Name"))) { Storage().Name = XWText::Str(TEXT("Protagonist.Name")); } });   // 切语言时重填（日语版 T-7）：开局前切了语言，主角用新语言的名字
+	FXWTextRefreshRegistrar GText([]() { if (Loaded() && XWText::Has(TEXT("Protagonist.Name"))) { Storage().Name = XWText::Str(TEXT("Protagonist.Name")); } });   // 切语言时重填：开局前切了语言，主角用新语言的名字
 
 	/** 开局用的随机流：按世界种子定（不消耗世界的随机流），Salt 区分用途 */
 	FRandomStream StartStream(const FXWWorld& World, int32 Salt)
 	{
-		return FRandomStream((int32)HashCombine(GetTypeHash(World.GetWorldSeed()), GetTypeHash(Salt)));
+		return FRandomStream(static_cast<int32>(HashCombine(GetTypeHash(World.GetWorldSeed()), GetTypeHash(Salt))));
 	}
 
 	/** 这一格能不能站人建城：建城的合法判定 + 站得住 + 没人 */
@@ -201,7 +201,7 @@ EYogStartResult CheckFound(const FXWWorld& World, int32 Tile, const FString& Cit
 	return EYogStartResult::Ok;
 }
 
-/** 亚当给首都生下第一人（`AdamChild` 模板，种子固定；2026-11-07 起开局自动生，原来三选一，D1-5） */
+/** 亚当给首都生下第一人（`AdamChild` 模板，种子固定；开局自动生） */
 static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FPersonTemplate* Template = XWPersonTemplates::Find(FName(ChildTemplate));
@@ -209,15 +209,15 @@ static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ
 	FRandomStream Stream = StartStream(World, 2);   // 同原来开局那一批的第一个
 	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
 	if (!Capital) { return EYogStartResult::NoCivilization; }
-	const int32 Tile = FindChildTile(World, Capital->CenterTile);   // 城外没地方就进城（C-4）
+	const int32 Tile = FindChildTile(World, Capital->CenterTile);   // 城外没地方就进城
 
 	FPerson Person = XWPersonTemplates::Roll(*Template, Stream);
 	Person.State = Tile != INDEX_NONE ? EPersonState::OnMap : EPersonState::InCity;
 	Person.TileIndex = INDEX_NONE;
 	Person.MovementLeft = Person.MaxMovement;
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
-	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
-	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）
+	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口
+	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过
 	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
 		? XWMovement::PlacePersonAt(World, Child, Tile)
 		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));
@@ -242,14 +242,14 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const EYogStartResult Check = CheckFound(World, Tile, CityName);
 	if (Check != EYogStartResult::Ok) { return Check; }
 
-	// 犹格文明：文明名 = 首都名（用户 2026-10-09 定甲），绑犹格（同开国者建国，走 `BindPrimaryFaith`）
+	// 犹格文明：文明名 = 首都名，绑犹格（同开国者建国，走 `BindPrimaryFaith`）
 	FCivilization CivData;
 	CivData.Name = CityName;
 	CivData.StartTile = Tile;
 	const FCivilizationHandle Civ = World.GetEntities().AddCivilization(MoveTemp(CivData));
 	if (!Civ.IsSet()) { return EYogStartResult::BadSite; }
 	XWHoldings::Set(World, FHolder::Treasury(Civ), EYieldType::Gold, World.InitialTreasuryGold, TEXT("Start"));
-	TArray<int32> Candidates;   // 开局看过的 5 片留作已探索（2.0 落地 B1-3）：建城前按空地图算，和选首都时亮的是同一批
+	TArray<int32> Candidates;   // 开局看过的 5 片留作已探索：建城前按空地图算，和选首都时亮的是同一批
 	RecommendSites(World, World.YogStartParams.RecommendedSites, Candidates);
 	World.GetKnowledgeSystemMutable().InitializeCivilization(Civ, World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
 	if (FCivilizationKnowledge* Known = World.GetKnowledgeSystemMutable().Find(Civ))
@@ -266,8 +266,8 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const FProtagonistDef& Def = GetProtagonist();
 	const float Base = XWPersonTemplates::GetDefault().AttributeBase;
 	Person.Name = Def.Name;
-	Person.bProtagonist = true;   // 犹格·索托斯（C-1a）
-	// 开局就是门之钥准神、不老（准神没有寿命），术式被封（2.0 落地 B1-4，世界构造第五节「主角」）；神性给到准神门槛
+	Person.bProtagonist = true;   // 犹格·索托斯
+	// 开局就是门之钥准神、不老（准神没有寿命），术式被封（世界构造第五节「主角」）；神性给到准神门槛
 	Person.Rank = ESequenceRank::QuasiGod;
 	Person.bSkillsSealed = true;
 	Person.BoundReason = GetDivinityThreshold(ESequenceRank::QuasiGod);
@@ -275,7 +275,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	Person.Gender = Def.Gender;
 	Person.Age = Def.Age;
 	Person.ReasonCapacity = Def.ReasonCapacity;   // 申请额：下面按池子实付回写
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A)
 	{
 		Person.Attributes.Growth[A] = Def.Growth[A];
 		Person.Attributes.Values[A] = Base * Def.Growth[A];
@@ -292,9 +292,9 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Hero)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
-	XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, XWParams::Get<FYogAbilityParams>().StartDivinity, TEXT("Start"));   // 开局一笔神性进国库（权能花国库，用户 11-11）；原来进主角个人账   // 主角个人账开局一笔神性（2.0 落地 B0-8）
-	XWNetwork::SetLabel(World, FNetNode::Of(Hero), FName(TEXT("Ordained")), FNetNode::Of(World.GetGods().FindPlayerGod()), true, TEXT("Start"));   // 受封于犹格（2.0 落地 B1-4）：开局就是准神，下一行设信仰时不算「主教以上改信」掉回司祭
-	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口（重做落地 1c）
+	XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, XWParams::Get<FYogAbilityParams>().StartDivinity, TEXT("Start"));   // 开局一笔神性进国库（权能花国库）
+	XWNetwork::SetLabel(World, FNetNode::Of(Hero), FName(TEXT("Ordained")), FNetNode::Of(World.GetGods().FindPlayerGod()), true, TEXT("Start"));   // 受封于犹格：开局就是准神，下一行设信仰时不算「主教以上改信」掉回司祭
+	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口
 
 	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）
 	const FCityHandle City = XWCivBirth::FoundCityAt(World, Tile, Civ, CityName, Hero);
@@ -307,7 +307,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	XWVision::RefreshAllKnowledge(World);
-	// 亚当当场给首都生下第一人（2026-11-07 起不再三选一、不再每个时代孕育，D1-5；B1 换成亚当按粮食生人）
+	// 亚当当场给首都生下第一人（之后亚当按粮食生人）
 	if (const EYogStartResult Born = BirthFirstPerson(World, Civ); Born != EYogStartResult::Ok)
 	{
 		UE_LOG(LogXWCore, Warning, TEXT("[XW.YogStart] Adam could not bear the first person: %s"), GetYogStartResultId(Born));
@@ -325,13 +325,13 @@ void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
 	const int32 TileCount = World.GetGrid().GetTileCount();
 	for (int32 Tile = 0; Tile < TileCount; ++Tile)
 	{
-		if (!World.GetMap().IsArenaTile(Tile) && IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }   // 隐藏带子不当城址（B8c / B2-7）
+		if (!World.GetMap().IsArenaTile(Tile) && IsFreeSite(World, Tile)) { Sites.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, World) }); }   // 隐藏带子不当城址
 	}
 	Sites.Sort([](const FSite& A, const FSite& B) { return A.Score != B.Score ? A.Score > B.Score : A.Tile < B.Tile; });
 	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I)
 	{
 		const int32 Tile = Sites[I].Tile;
-		const int32 Spacing = FMath::Max(World.CityParams.MinDistanceBetweenCities, World.YogStartParams.RecommendedSpacing);   // 5 处别挤在一起（2.0 落地 B1-3）
+		const int32 Spacing = FMath::Max(World.CityParams.MinDistanceBetweenCities, World.YogStartParams.RecommendedSpacing);   // 5 处别挤在一起
 		const bool bTooClose = OutTiles.ContainsByPredicate([&World, Tile, Spacing](int32 Picked) { return World.GetGrid().GetDistance(Picked, Tile) < Spacing; });
 		if (!bTooClose) { OutTiles.Add(Tile); }
 	}
@@ -350,14 +350,13 @@ void GetCandidateAreas(const FXWWorld& World, const TArray<int32>& Sites, TSet<i
 
 namespace
 {
-	/** 主角死了：灭亡结局（第一版落地 L2d，用户定；城丢光、人散了都不算）。死因细分与本朝史在 L8a */
+	/** 主角死了：灭亡结局（城丢光、人散了都不算） */
 	void YogOnDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(Dead);
 		if (!Person || !Person->bProtagonist || World.bGameOver) { return; }
 		const FPerson* Killer = World.GetEntities().FindPerson(Slayer);
 		World.bGameOver = true;
-		World.EndingWho = Person->Name;
 		World.EndingSlayer = Killer ? Killer->Name : FString();
 		World.EndingCause = !Cause.IsNone() ? Cause : Killer ? FName(TEXT("Slain")) : FName(TEXT("Other"));
 		UE_LOG(LogXWCore, Display, TEXT("[XW.YogStart] The protagonist %s died (%s%s%s); game over"), *Person->Name, *World.EndingCause.ToString(),

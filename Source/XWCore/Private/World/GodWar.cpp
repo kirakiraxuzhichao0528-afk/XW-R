@@ -72,7 +72,7 @@ namespace
 		}
 	}
 
-	/** 打死的外神坠落成一座新的天然神迹（汇总第 37 条甲）：落在它那一格，神迹表 `NW.Remains.<名>`（「坠落」那几行，建图不放）；
+	/** 打死的外神坠落成一座新的天然神迹：落在它那一格，神迹表 `NW.Remains.<名>`（「坠落」那几行，建图不放）；
 	 *  那一格已有神迹或是城心就不落；补一处探索点，能探、能发术式 */
 	void FallAsWonder(FXWWorld& World, FGodHandle God)
 	{
@@ -96,7 +96,7 @@ namespace
 		UE_LOG(LogXWCore, Log, TEXT("[XW.GodWar] %s's remains fell on tile %d as %s"), *G->Name, T, *DefId.ToString());
 	}
 
-	/** 远征莎布收尾（B9-9）：赢了 = 结局「终结莎布」（B9-10），去的人放回首都旁；输了去的人都死 */
+	/** 远征莎布收尾：赢了 = 结局「终结莎布」，去的人放回首都旁；输了去的人都死 */
 	void SettleExpedition(FXWWorld& World, const FGodWar& W, bool bWon)
 	{
 		const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
@@ -121,11 +121,10 @@ namespace
 			const FPerson* X = World.GetEntities().FindPerson(H);
 			if (X && X->IsOnMap() && World.GetMap().IsArenaTile(X->TileIndex) && Anchor != INDEX_NONE) { XWExploration::ReturnFromArena(World, H, Anchor, P().ReturnRadius); }
 		}
-		if (!World.bGameOver)   // 结局「终结莎布」（B9-10）：不再有新的外神
+		if (!World.bGameOver)   // 结局「终结莎布」：不再有新的外神
 		{
 			World.bGameOver = true;
 			World.EndingCause = TEXT("ShubSlain");
-			World.EndingWho = Hero ? Hero->Name : FString();
 			World.EndingSlayer.Reset();
 			UE_LOG(LogXWCore, Display, TEXT("[XW.GodWar] Shub-Niggurath slain; game over (ShubSlain)"));
 		}
@@ -136,11 +135,11 @@ namespace
 		const FMonsterDef* D = XWMonsters::Find(GetUnitOf(World, God));
 		const FGod* G = World.GetGods().Find(God);
 		if (!D || !G) { return 0.0f; }
-		const float Scale = G->OuterRound > 1 ? FMath::Pow(FMath::Max(1.0f, XWParams::Get<FOuterArrivalParams>().RoundStrengthPct) / 100.0f, (float)(G->OuterRound - 1)) : 1.0f;
+		const float Scale = G->OuterRound > 1 ? FMath::Pow(FMath::Max(1.0f, XWParams::Get<FOuterArrivalParams>().RoundStrengthPct) / 100.0f, static_cast<float>(G->OuterRound - 1)) : 1.0f;
 		return D->Blood * Scale;
 	}
 
-	/** 别国照规则兜底组队（汇总第 36 条）：神落在离本国城 `AIJoinRadius` 以内；本国会飞、站着的人按血从多到少凑，凑到神的血 × `AIPowerRatio` 才上 */
+	/** 别国照规则兜底组队：神落在离本国城 `AIJoinRadius` 以内；本国会飞、站着的人按血从多到少凑，凑到神的血 × `AIPowerRatio` 才上 */
 	void RunAI(FXWWorld& World)
 	{
 		TArray<FGodHandle> Gods;
@@ -284,7 +283,7 @@ EGodWarResult CheckExpedition(const FXWWorld& World, FCivilizationHandle Civ, co
 		if (!XWMovement::GetMovementParamsFor(World, P).bFlying) { return EGodWarResult::CannotFly; }
 	}
 	const FPerson* HeroP = World.GetEntities().FindPerson(Hero);
-	if (!HeroP || XWHoldings::Get(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }   // 花本国国库（用户 11-11）
+	if (!HeroP || XWHoldings::Get(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity) < E.ShubCost) { return EGodWarResult::NoDivinity; }   // 花本国国库
 	if (XWExploration::PickFreeArena(World) == INDEX_NONE) { return EGodWarResult::NoArena; }
 	return EGodWarResult::Ok;
 }
@@ -324,7 +323,7 @@ EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, co
 	W.Unit = XWMonsters::Spawn(World, GetUnitOf(World, God), W.Arena);
 	if (!W.Unit.IsSet()) { return EGodWarResult::NoArena; }
 	const float Blood = BloodOf(World, God);
-	if (FPerson* U = World.GetEntities().FindPerson(W.Unit); U && Blood > 0.0f) { U->DivinityCap = Blood; U->BoundReason = Blood; }   // 再来的一批强度上浮（汇总第 38 条）
+	if (FPerson* U = World.GetEntities().FindPerson(W.Unit); U && Blood > 0.0f) { U->DivinityCap = Blood; U->BoundReason = Blood; }   // 再来的一批强度上浮
 	for (FPersonHandle H : Team)
 	{
 		if (World.GetCities().GetCityOf(H).IsSet() && XWMovement::LeaveCity(World, H) != ECityPassResult::Ok) { continue; }   // 在城里：先出城再飞上去

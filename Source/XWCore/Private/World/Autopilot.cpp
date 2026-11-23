@@ -65,7 +65,7 @@ namespace
 		return R;
 	}
 
-	// --- 剧情：一律第一项（用户定 1 乙） --------------------------------------------
+	// --- 剧情：一律第一项 --------------------------------------------
 
 	void ChooseStories(FXWWorld& World, FCivilizationHandle Civ)
 	{
@@ -125,7 +125,7 @@ namespace
 		float BestTrust = -BIG_NUMBER;
 		for (FPersonHandle H : CivData->People)
 		{
-			if (H != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain"))) { continue; }   // 2.0 落地 B7：近臣换成宫务大臣府办事的人
+			if (H != XWOffices::GetHead(World, Civ, TEXT("Inst.Chamberlain"))) { continue; }   // 近臣是宫务大臣府办事的人
 			const float Trust = XWBonds::GetEffective(World, Hero, TEXT("Trust"), H);
 			if (Trust > BestTrust) { BestTrust = Trust; Best = H; }
 		}
@@ -202,7 +202,7 @@ namespace
 		return Pick;
 	}
 
-	/** 一卷案照建议处理（2.0 落地 C1-5）：交办没立内政部就改准；不理就不动 */
+	/** 一卷案照建议处理：交办没立内政部就改准；不理就不动 */
 	void HandleCaseBySuggestion(FXWWorld& World, FCivilizationHandle Civ, const FDocCase& Case, bool bMustHandle)
 	{
 		FName Act = XWCases::SuggestFor(World, Case);
@@ -215,7 +215,7 @@ namespace
 		Issue(World, C, TEXT("HandleCase"));
 	}
 
-	/** 突发的案：处理完才能结束这一年（用户 11-08） */
+	/** 突发的案：处理完才能结束这一年 */
 	void HandleSuddenCases(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		TArray<const FDocCase*> Open;
@@ -227,11 +227,11 @@ namespace
 
 	void RunKing(FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 托管临世的一段（C1-5 起：呈册那一段照建议处理案卷册；C1-6 起：批阅文书那一段替王下敕令） */
+	/** 托管临世的一段（呈册那一段照建议处理案卷册；批阅文书那一段替王下敕令） */
 	void RunCourtSegment(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FCourtSegmentDef* Seg = XWCourtDay::GetCurrentSegment(World);
-		if (Seg && Seg->Id == FName(TEXT("Seg.Docs")))   // 敕令只在临世里下（C1-6）：规则兜底的王那一套，再跑一遍朝廷（敕令按神谕牌加权，C1-10）
+		if (Seg && Seg->Id == FName(TEXT("Seg.Docs")))   // 敕令只在临世里下：规则兜底的王那一套，再跑一遍朝廷（敕令按神谕牌加权）
 		{
 			RunKing(World, Civ);
 			XWAIDecisions::RunCourt(World, Civ, true);
@@ -252,7 +252,7 @@ namespace
 		FXWCommand C;
 		if (K == TEXT("Story")) { ChooseStories(World, Civ); return true; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
-		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中；突发的案照建议处理（C1-5）；正式游戏（没有替身）突发留给玩家（C3 10b）
+		if (K == TEXT("Memorials"))   // 急奏：再批一遍；还在就明确留中；突发的案照建议处理；正式游戏（没有替身）突发留给玩家
 		{
 			if (World.bPlayerStandIn) { HandleSuddenCases(World, Civ); }
 			XWAIDecisions::RunCourt(World, Civ, true);
@@ -308,7 +308,7 @@ namespace
 			for (const FPlayerEvent& E : Events)
 			{
 				if (!E.bBlocking || E.bPutOff) { continue; }
-				if (!World.bPlayerStandIn && E.Kind == TEXT("Memorials")) { continue; }   // 第 120 问甲：正式游戏急奏这一支整段跳过，突发留在祈愿栏、挡「结束这一年」
+				if (!World.bPlayerStandIn && E.Kind == TEXT("Memorials")) { continue; }   // 正式游戏急奏这一支整段跳过，突发留在祈愿栏、挡「结束这一年」
 				bAny = true;
 				if (Round == 0) { Note(FString::Printf(TEXT("Event.%s.Seen"), *E.Kind.ToString())); }
 				Handle(World, Civ, E);
@@ -349,7 +349,7 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
 	const bool bYear = XWAging::IsNewYear(World);
-	if (XWCourtDay::Begin(World)) { do { RunCourtSegment(World, Civ); } while (XWCourtDay::Next(World)); }   // 托管临世：该开临世的回合开一次、按段走完（C1-1）；各段替主角做的事 C1-10 往里加
+	if (XWCourtDay::Begin(World)) { do { RunCourtSegment(World, Civ); } while (XWCourtDay::Next(World)); }   // 托管临世：该开临世的回合开一次、按段走完；各段替主角做的事在 RunCourtSegment
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKing(World, Civ);
@@ -358,7 +358,7 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	if (!bInGame) { UseAbilities(World, Civ, bYear); }
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
 	ResolveEvents(World, Civ);
-	// 读数（精力、劳累 2026-11-07 删，D1-4）
+	// 读数
 	FAutopilotStats& S = Stats();
 	++S.Turns;
 }
@@ -371,9 +371,9 @@ void RunChores(FXWWorld& World)
 	const bool bYear = XWAging::IsNewYear(World);
 	ChooseStories(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
-	// 两个入口梳理 T6（第 177 问甲）：临世外不再替王答议和、交易（来书进批阅文书，事由 ForeignPeace、ForeignDeal），研究空着就空着
-	// 第 107 问甲：不再 RunCourt —— 临世外不替玩家批奏章、不读心声；年里的突发祈愿留在祈愿栏，开着的挡「结束这一年」（XWMemorials::CountBlocking）
-	// 第 110 问甲：不再替玩家答讨价还价——谕令单第四步当场答；批阅文书「调查核实」开了条件弹谕令单简版答；没答的下一回合清掉（这道令没下成，不挡结束这一年）
+	// 临世外不替王答议和、交易（来书进批阅文书，事由 ForeignPeace、ForeignDeal），研究空着就空着
+	// 不 RunCourt：临世外不替玩家批奏章、不读心声；年里的突发祈愿留在祈愿栏，开着的挡「结束这一年」（XWMemorials::CountBlocking）
+	// 不替玩家答讨价还价：谕令单第四步当场答；批阅文书「调查核实」开了条件弹谕令单简版答；没答的下一回合清掉（这道令没下成，不挡结束这一年）
 	ResolveEvents(World, Civ);   // 突发（Memorials 那一支）没有替身时不办，留给玩家
 }
 

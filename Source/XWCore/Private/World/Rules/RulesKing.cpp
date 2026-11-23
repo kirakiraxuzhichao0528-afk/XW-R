@@ -10,29 +10,29 @@ namespace XWRules
 namespace
 {
 	/**
-	 * 外交第一版（用户 2026-10-04 定）：不宣战、不戒备；交战中厌战过线就提议和；
+	 * 外交：不宣战、不戒备；交战中厌战过线就提议和；
 	 * 对方提议和：不是自己宣的仗就同意，自己宣的厌战过线才同意，否则拒绝；
-	 * 外交与宗教部没立时王自己派使节（立了由部里每年补，2.0 落地 B8-5）；交易不主动提，别人提的按估价答（玩家介入 E-4a：收到 − 给出够门槛就同意，索要一律拒绝）。
+	 * 外交与宗教部没立时王自己派使节（立了由部里每年补）；交易不主动提，别人提的按估价答（收到 − 给出够门槛就同意，索要一律拒绝）。
 	 */
-	/** 我对它宣的那一场，战果到了目标要的线（2.0 落地 B8-8） */
+	/** 我对它宣的那一场，战果到了目标要的线 */
 	bool GoalReached(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 	{
 		const FWarRecord* W = XWPacts::FindWar(World, By, Target);
-		const FWarGoalDef* D = W && W->Kind < (uint8)EWarGoalKind::Num ? XWPacts::FindGoalDef((EWarGoalKind)W->Kind) : nullptr;
+		const FWarGoalDef* D = W && W->Kind < static_cast<uint8>(EWarGoalKind::Num) ? XWPacts::FindGoalDef(static_cast<EWarGoalKind>(W->Kind)) : nullptr;
 		return D && XWPacts::GetWarScore(World, By, Target) >= D->Score;
 	}
 
 	void DecideDiplomacy(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Line = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
-		const bool bWeary = Obs.WarWeariness >= Line;   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
+		const bool bWeary = Obs.WarWeariness >= Line;   // 本国的人悲痛 + 绝望的平均
 		for (const FObservedCiv& Other : Obs.Others)
 		{
 			if (Other.bTheyOfferPeace)
 			{
-				// 按战果议和（2.0 落地 B8-8）：它对我宣的仗有目标、战果 > 0，议和就要按战果给——厌战到线、或它的战果到 WarScoreYield 才认；我宣的仗目标到手也收
+				// 按战果议和：它对我宣的仗有目标、战果 > 0，议和就要按战果给——厌战到线、或它的战果到 WarScoreYield 才认；我宣的仗目标到手也收
 				const FWarRecord* Theirs = XWPacts::FindWar(World, Other.Handle, Obs.Civ);
-				const bool bTerms = Theirs && Theirs->Kind < (uint8)EWarGoalKind::Num && XWPacts::GetWarScore(World, Other.Handle, Obs.Civ) > 0.0f;
+				const bool bTerms = Theirs && Theirs->Kind < static_cast<uint8>(EWarGoalKind::Num) && XWPacts::GetWarScore(World, Other.Handle, Obs.Civ) > 0.0f;
 				const bool bYield = bTerms && XWPacts::GetWarScore(World, Other.Handle, Obs.Civ) >= XWAIRules::GetThreshold(TEXT("WarScoreYield"));
 				const bool bAccept = bTerms ? (bWeary || bYield) : (!Other.bWeDeclared || bWeary || GoalReached(World, Obs.Civ, Other.Handle));
 				if (const FXWCommand* C = FindAction(Obs.Actions, bAccept ? ECommandVerb::AcceptPeace : ECommandVerb::RejectPeace, Other.Handle))
@@ -70,7 +70,7 @@ namespace
 	}
 }
 
-// ---------------- 城主（c3） ----------------
+// ---------------- 城主 ----------------
 
 FCivilizationHandle Obs_Civ(const FXWWorld& World, const FCityObservation& Obs)
 {
@@ -80,7 +80,7 @@ FCivilizationHandle Obs_Civ(const FXWWorld& World, const FCityObservation& Obs)
 
 namespace
 {
-	// ---- 王那棵树的叶子（AI g3d：原来 DecideKing 依次调的 3 段，顺序由 Content/XW/Data/AI/King.json 定） ----
+	// ---- 王那棵树的叶子（顺序由 Content/XW/Data/AI/King.json 定） ----
 
 	/** 王树的上下文：一个文明这回合 */
 	struct FKingTreeContext
@@ -92,7 +92,7 @@ namespace
 	};
 
 	/**
-	 * 王每年送一次礼（补完 C3b-1，用户定）：本国城主、有职位的人里对王忠诚最低、且低于 `Tastes.AiGiftLoyaltyBelow` 的那个，
+	 * 王每年送一次礼：本国城主、有职位的人里对王忠诚最低、且低于 `Tastes.AiGiftLoyaltyBelow` 的那个，
 	 * 先送他喜欢的、国库有 `AiGiftLuxuryKeep` 份以上的奇珍，没有就送能补上他需求的东西；都没有不送
 	 */
 	void DecideGift(const FXWWorld& World, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
@@ -101,7 +101,7 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(CivHandle);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!King.IsSet() || !Civ) { return; }
-		if (const FPerson* K = World.GetEntities().FindPerson(King); !K || !XWLifeStage::IsAdult(*K)) { return; }   // 年幼的王不能亲手赠礼（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
+		if (const FPerson* K = World.GetEntities().FindPerson(King); !K || !XWLifeStage::IsAdult(*K)) { return; }   // 年幼的王不能亲手赠礼（替 AI 挑人下个人指令的地方一律跳过未成年）
 		const FTasteParams& P = XWParams::Get<FTasteParams>();
 		TArray<FPersonHandle> Candidates;
 		TArray<FCityHandle> Cities;
@@ -136,7 +136,7 @@ namespace
 		Out.Add(C);
 	}
 
-	/** 王树的叶子：外交、信条是原来那一段原样调用；研究 L8c4 起走效用选择节点（`XWAIDecisions`，方针 D2-2 删了）；「做成」= 这一步多出了要下的令 */
+	/** 王树的叶子：外交、信条直接调用；研究走效用选择节点（`XWAIDecisions`）；「做成」= 这一步多出了要下的令 */
 	struct FKingLeaves
 	{
 		FKingLeaves()
@@ -157,7 +157,7 @@ namespace
 	};
 	FKingLeaves GKingLeaves;
 
-	/** 王树的效用选择节点（第一版落地 L8c4）：研究按游戏设计总纲重做，在 `XWAIDecisions` */
+	/** 王树的效用选择节点：研究在 `XWAIDecisions` */
 	struct FKingUtility
 	{
 		FKingUtility()
@@ -176,9 +176,9 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Observation.Civ);
 	if (!Civ) { return; }
-	// 跑王那棵树（g3d，Content/XW/Data/AI/King.json）。
-	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管（用户 2026-10-04 定甲）；
-	// 图纸提前：不动，按系统原来的顺序研究（用户 2026-10-04 定：c2 乙、e 甲）
+	// 跑王那棵树（Content/XW/Data/AI/King.json）。
+	// 政体、政令：系统自动处理（PickBestGovernment + AutoFillSlots），王不管；
+	// 图纸提前：不动，按系统的顺序研究
 	FKingTreeContext Context{ World, Observation, *Civ, OutOrders };
 	XWAITree::Run(EAITreeKind::King, &Context);
 }

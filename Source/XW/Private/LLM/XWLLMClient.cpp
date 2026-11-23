@@ -172,7 +172,7 @@ namespace
 		Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Key);
 		Request->SetContentAsString(ToJsonString(Pending.Body.ToSharedRef()));
 		Request->SetTimeout(Config.TimeoutSeconds);
-		Request->SetActivityTimeout(Config.TimeoutSeconds);   // UE 默认 30 秒没收到字节就断（BaseEngine.ini HttpActivityTimeout）：模型不流式、想得久时会被当成连接错误（L8b 手工测）
+		Request->SetActivityTimeout(Config.TimeoutSeconds);   // UE 默认 30 秒没收到字节就断（BaseEngine.ini HttpActivityTimeout）：模型不流式、想得久时会被当成连接错误
 		const double QueuedSeconds = Now - Pending.EnqueuedAt;
 		Request->OnProcessRequestComplete().BindLambda(
 			[Pending = MoveTemp(Pending), Now, QueuedSeconds](FHttpRequestPtr Req, FHttpResponsePtr Response, bool bConnected) mutable

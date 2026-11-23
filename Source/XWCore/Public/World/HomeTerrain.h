@@ -10,7 +10,7 @@ struct FPathwayDef;
 struct FMovementCostParams;
 
 /**
- * 各神的地形特色（2.0 落地 B2-10 ~ B2-13，世界构造第十四节「神的差异第二轮」；系统卡 YOG.Gods）。
+ * 各神的地形特色（世界构造第十四节「神的差异第二轮」；系统卡 YOG.Gods）。
  *
  * 数据在 `Pathways.csv` 的 Home* / WalkOn / WalkScope / YieldBonus / DisasterHalf 几列（`FPathwayDef`）；
  * 一个国按它主信的神（`FCivilization::PrimaryGod`）吃这位神的地形特色：

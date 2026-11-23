@@ -40,7 +40,7 @@ FArchive& operator<<(FArchive& Ar, FAIRecordEntry& E)
 
 FArchive& operator<<(FArchive& Ar, FAIRecord& R)
 {
-	Ar << R.Turn << R.Decision << R.Top << R.Chosen;   // 第 116 问甲删了是不是大模型挑的 bModel —— SaveStateVersion 205 → 206
+	Ar << R.Turn << R.Decision << R.Top << R.Chosen;
 	return Ar;
 }
 
@@ -65,7 +65,7 @@ namespace
 		int32 Rank = 0;
 		float Weight = 1.0f;
 		TArray<FName> Considers;
-		/** 考量连乘加补偿（IAUS，L9c 相遇与打仗）：每项按 v + (1 − v) × (1 − 1/n) × v 抬，n 项连乘不再一项小就整体归零 */
+		/** 考量连乘加补偿（IAUS）：每项按 v + (1 − v) × (1 − 1/n) × v 抬，n 项连乘不会一项小就整体归零 */
 		bool bCompensate = false;
 	};
 
@@ -88,7 +88,7 @@ namespace
 		return false;
 	}
 
-	/** `Exp.<经历 Id>[+<经历 Id>…]` 的几种经历（第 112 问甲第 3 条：用 + 连写，有其中任一种就算） */
+	/** `Exp.<经历 Id>[+<经历 Id>…]` 的几种经历（用 + 连写，有其中任一种就算） */
 	void ExpKinds(const FString& Input, TArray<FName>& Out)
 	{
 		TArray<FString> Parts;
@@ -107,7 +107,7 @@ namespace
 			D.Input = T.Get(Row, T.FindColumn(TEXT("Input")));
 			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); continue; }
 			if (!ValidInput(D.Input)) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" must start with Tendency. / Function. / Net. / NetIn. / Mood. / Input. / Exp.: ") + D.Input); continue; }
-			if (D.Input.StartsWith(TEXT("Exp.")))   // 经历（第 112 问甲第 3 条）：每一种都要在人际事件表的经历行里
+			if (D.Input.StartsWith(TEXT("Exp.")))   // 经历：每一种都要在人际事件表的经历行里
 			{
 				TArray<FName> Kinds;
 				ExpKinds(D.Input, Kinds);
@@ -118,13 +118,13 @@ namespace
 			if (D.Input.StartsWith(TEXT("Tendency.")))
 			{
 				bool bOk = false;
-				for (int32 K = 0; K < (int32)ETendency::Num; ++K) { bOk |= D.Input.Mid(9) == GetTendencyId((ETendency)K); }
+				for (int32 K = 0; K < static_cast<int32>(ETendency::Num); ++K) { bOk |= D.Input.Mid(9) == GetTendencyId(static_cast<ETendency>(K)); }
 				if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" unknown tendency: ") + D.Input); continue; }
 			}
 			if (D.Input.StartsWith(TEXT("Function.")))
 			{
 				bool bOk = false;
-				for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F) { bOk |= D.Input.Mid(9) == GetCognitiveFunctionId((ECognitiveFunction)F); }
+				for (int32 F = 0; F < static_cast<int32>(ECognitiveFunction::Num); ++F) { bOk |= D.Input.Mid(9) == GetCognitiveFunctionId(static_cast<ECognitiveFunction>(F)); }
 				if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Input")) + TEXT(" unknown function: ") + D.Input); continue; }
 			}
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Min")), D.Min, OutErrors);
@@ -140,7 +140,7 @@ namespace
 	void LoadOptions(FTables& Out, TArray<FString>& OutErrors)
 	{
 		FXWCsvTable T;
-		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers") }, T, OutErrors)) { return; }   // 第 116 问甲：AskModel 一列删了；第 142 问：频率 Cadence、Social 两列删了（多久想一次由调用方定）
+		if (!XWData::LoadCsv(TEXT("AI/Options.csv"), { TEXT("Decision"), TEXT("Option"), TEXT("Rank"), TEXT("Weight"), TEXT("Considers") }, T, OutErrors)) { return; }   // 多久想一次由调用方定
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			FOptionDef D;
@@ -221,13 +221,13 @@ namespace
 	{
 		if (Input.StartsWith(TEXT("Tendency.")))
 		{
-			for (int32 K = 0; K < (int32)ETendency::Num; ++K) { if (Input.Mid(9) == GetTendencyId((ETendency)K)) { return XWAIUtility::GetTendency(World, Actor, (ETendency)K); } }
+			for (int32 K = 0; K < static_cast<int32>(ETendency::Num); ++K) { if (Input.Mid(9) == GetTendencyId(static_cast<ETendency>(K))) { return XWAIUtility::GetTendency(World, Actor, static_cast<ETendency>(K)); } }
 			return 50.0f;
 		}
 		if (Input.StartsWith(TEXT("Function.")))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(Actor);
-			for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F) { if (P && Input.Mid(9) == GetCognitiveFunctionId((ECognitiveFunction)F)) { return P->Personality.Functions[F]; } }
+			for (int32 F = 0; F < static_cast<int32>(ECognitiveFunction::Num); ++F) { if (P && Input.Mid(9) == GetCognitiveFunctionId(static_cast<ECognitiveFunction>(F))) { return P->Personality.Functions[F]; } }
 			return 50.0f;
 		}
 		if (Input.StartsWith(TEXT("Net."))) { return C.Target.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Actor), FName(*Input.Mid(4)), C.Target) : 0.0f; }
@@ -236,7 +236,7 @@ namespace
 		if (Input.StartsWith(TEXT("Input."))) { return C.Inputs.FindRef(FName(*Input.Mid(6))); }
 		if (Input.StartsWith(TEXT("Exp.")))
 		{
-			// 经历（第 112 问甲第 3 条）：近 GoalExpYears 年里有过其中任一种 = 100，没有 = 0（读他自己的经历账本；只看有没有，不按次数）
+			// 经历：近 GoalExpYears 年里有过其中任一种 = 100，没有 = 0（读他自己的经历账本；只看有没有，不按次数）
 			const FPerson* P = World.GetEntities().FindPerson(Actor);
 			if (!P) { return 0.0f; }
 			const int32 Window = FMath::Max(1, FMath::RoundToInt(Threshold(TEXT("GoalExpYears")) * FMath::Max(1, World.AgingParams.TurnsPerYear)));
@@ -259,7 +259,7 @@ namespace
 		const TMap<FName, FAIOptionGenerator>* Gens = Generators().Find(Decision);
 		if (!Options || !Gens) { return; }
 		const float Inertia = Threshold(TEXT("InertiaBonus"));
-		static TMap<FName, TPair<FString, FString>> ScopeNames;   // 性能取样（L9c）：每个决策点「出候选」「打分」分开计时；键对应的字串不搬家
+		static TMap<FName, TPair<FString, FString>> ScopeNames;   // 性能取样：每个决策点「出候选」「打分」分开计时；键对应的字串不搬家
 		TPair<FString, FString>& Names = ScopeNames.FindOrAdd(Decision);
 		if (Names.Key.IsEmpty()) { Names.Key = TEXT("AI generate: ") + Decision.ToString(); Names.Value = TEXT("AI consider: ") + Decision.ToString(); }
 		for (const FOptionDef& O : *Options)
@@ -321,7 +321,7 @@ namespace
 
 	FRandomStream StreamFor(const FXWWorld& World, FPersonHandle Actor, FName Decision, uint32 SubKey = 0)
 	{
-		return FRandomStream(XWRandom::Seed(World.GetWorldSeed(), (uint32)World.GetCurrentTurn(), (uint32)Actor.Index, HashCombine(GetTypeHash(Decision.ToString()), SubKey)));
+		return FRandomStream(XWRandom::Seed(World.GetWorldSeed(), static_cast<uint32>(World.GetCurrentTurn()), static_cast<uint32>(Actor.Index), HashCombine(GetTypeHash(Decision.ToString()), SubKey)));
 	}
 
 	FAIRecordEntry ToEntry(const FAIScored& S)
@@ -356,7 +356,7 @@ float GetTendency(const FXWWorld& World, FPersonHandle Person, ETendency Tendenc
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || Tendency == ETendency::Num) { return 50.0f; }
 	const ECognitiveFunction Inferior = IsInGrip(World, Person) ? InferiorOf(*P) : ECognitiveFunction::Num;   // 劣势功能失控
-	return XWPersonality::GetTendencyScore(P->Personality, Tendency, Inferior, Threshold(TEXT("GripBoost")));   // 表与算法在性格模块（2.0 落地 B3-4）
+	return XWPersonality::GetTendencyScore(P->Personality, Tendency, Inferior, Threshold(TEXT("GripBoost")));   // 表与算法在性格模块
 }
 
 float GetTendencyFactor(const FXWWorld& World, FPersonHandle Person, ETendency Tendency)
@@ -400,17 +400,16 @@ bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored&
 	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord);
 }
 
-// 第 116 问甲：大模型不再挑决策——SetModelPicker、IsAskModel、CandidateKey（大模型的答案对回候选用的键）删了
 
 bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord, bool bBestOnly)
 {
 	TArray<FAIScored> All;
 	{
-		// 出候选、打分、筛都只读世界（世界是 const，只写决策记录）：同一对象同一项加成、「本国有没有人用得上」各只算一次；下令（XWCommand::Issue）照常作废（性能，L9c：朝廷挑令每回合 0.9 秒）
+		// 出候选、打分、筛都只读世界（世界是 const，只写决策记录）：同一对象同一项加成、「本国有没有人用得上」各只算一次；下令（XWCommand::Issue）照常作废（性能：朝廷挑令每回合 0.9 秒）
 		const XWModifiers::FGetCacheScope ModifierCache;
 		const XWTastes::FNeedCacheScope NeedCache;
 		ScoreAll(World, Actor, Decision, All);
-		XW_DIAG_SCOPE("AI: PickAmong filter");   // 性能取样（L9c）
+		XW_DIAG_SCOPE("AI: PickAmong filter");   // 性能取样
 		All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
 	}
 	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
@@ -461,10 +460,10 @@ void Describe(const FXWWorld& World, FPersonHandle Person, FName Decision, TArra
 
 namespace
 {
-	/** 对话按意图看的那项倾向给档（L8b-5）：对话在 L3，倾向在这里算，登记给它 */
+	/** 对话按意图看的那项倾向给档：对话在 L3，倾向在这里算，登记给它 */
 	struct FDialogueTendency { FDialogueTendency() { XWDialogue::SetTendencyReader(&XWAIUtility::GetTendency); } } GDialogueTendency;
 
-	/** 别国剧情抉择读考量（第 112 问甲第 5 条）：剧情在 L4，考量在这里算，登记给它 */
+	/** 别国剧情抉择读考量：剧情在 L4，考量在这里算，登记给它 */
 	float StoryConsider(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target, FName Consideration)
 	{
 		FAICandidate C;

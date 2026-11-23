@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 观察层：列候选（一个人、一座城、一个王这回合能做的事，过检查、记下不了的原因；AI 第 b4 步）
+// 观察层：列候选（一个人、一座城、一个王这回合能做的事，过检查、记下不了的原因）
 
 #include "World/ObservationActions.h"
 #include "World/Observation.h"
@@ -139,7 +139,7 @@ namespace
 
 		int32 Distance(int32 A, int32 B) const { return World.GetGrid().GetDistance(A, B); }
 
-		/** 献上（第一版落地 L5b）：王的候选，倒下的敌人与怪物、首都库里的东西（Decider 不空 = 城主，城主不献） */
+		/** 献上：王的候选，倒下的敌人与怪物、首都库里的东西（Decider 不空 = 城主，城主不献） */
 		void ListSacrifice(FCivilizationHandle Civ, FCityHandle Decider)
 		{
 			TArray<FXWCommand> Candidates;
@@ -151,9 +151,9 @@ namespace
 	};
 
 	/**
-	 * 能做的事（AI 第 b2 步）：每个动词列候选指令，逐条过 `XWCommand::Check`，过了的进 Actions；
+	 * 能做的事：每个动词列候选指令，逐条过 `XWCommand::Check`，过了的进 Actions；
 	 * 一条都没过、又不是明显无关的，进 Unavailable（原因取第一条候选的失败原因，或没有候选时的固定说法）。
-	 * ⚠️ 候选只从观察到的东西里出（见过的格、看得见的人、见过的城），不读真相。
+	 * 候选只从观察到的东西里出（见过的格、看得见的人、见过的城），不读真相。
 	 */
 	class FActionLister : public FListerBase
 	{
@@ -278,7 +278,7 @@ namespace
 			}
 			if (bHostileDown) { Close(ECommandVerb::ExecuteFallen, Exec, TEXT(""), TEXT("")); }
 			if (bFriendlyDown) { Close(ECommandVerb::RescueFallen, Rescue, TEXT(""), TEXT("")); }
-			// 俘获（第一版落地 L7b）：同一格倒下的敌人、身边投降的敌人或本国的逃犯
+			// 俘获：同一格倒下的敌人、身边投降的敌人或本国的逃犯
 			FTry Capture;
 			bool bCapturable = false;
 			for (const FObservedPerson& O : Out.People)
@@ -344,7 +344,7 @@ namespace
 
 		void ListTrials()
 		{
-			// 站在本国发现了的探索点上或挨着才相关（第一版落地 L5d，原闯神迹）；候选只带自己，能一起去的本文明的人放部件里
+			// 站在本国发现了的探索点上或挨着才相关；候选只带自己，能一起去的本文明的人放部件里
 			FTry T;
 			bool bAny = false;
 			for (const FExploreSite& Site : World.Exploration.Sites)
@@ -412,7 +412,7 @@ namespace
 				Close(ECommandVerb::LeaveCity, T, TEXT(""), TEXT(""));
 			}
 
-			// 进楼工作（2.0 落地 B5：原「当专家」并进 WorkTile）：这座城的每格楼一条
+			// 进楼工作：这座城的每格楼一条
 			{
 				FTry T;
 				TArray<FDistrictHandle> Districts;
@@ -475,7 +475,7 @@ namespace
 
 			// 脱：穿着的槽，每个一条
 			FTry Off;
-			for (int32 Slot = 0; Slot < (int32)EEquipSlot::Num; ++Slot)
+			for (int32 Slot = 0; Slot < static_cast<int32>(EEquipSlot::Num); ++Slot)
 			{
 				if (!P.EquipSlots[Slot].IsSet()) { continue; }
 				FXWCommand C = Make(ECommandVerb::Unequip);
@@ -546,9 +546,9 @@ namespace
 			Parts.bListed = true;
 			TArray<const FNeutralSkillDef*> GodSkills;
 			XWSignatureSkills::GetGodSkills(XWSequence::GetPathwayOf(World, Handle), GodSkills);
-			for (const FNeutralSkillDef* Def : GodSkills) { if (!XWSequence::GetGodSkillHolder(World, Def->Id).IsSet()) { Parts.GodSkills.Add(Def->Id); } }   // 有人持有的不列（5j）
+			for (const FNeutralSkillDef* Def : GodSkills) { if (!XWSequence::GetGodSkillHolder(World, Def->Id).IsSet()) { Parts.GodSkills.Add(Def->Id); } }   // 有人持有的不列
 			TArray<FItemHandle> Stored;
-			XWItems::GetAvailableTo(World, Handle, Stored);   // 自己身上带的在前，再是首都国库（补完 C3b-0）
+			XWItems::GetAvailableTo(World, Handle, Stored);   // 自己身上带的在前，再是首都国库
 			for (FItemHandle H : Stored)
 			{
 				const FItemInstance* It = World.Items.Find(H);
@@ -560,7 +560,7 @@ namespace
 	};
 
 	/**
-	 * 城主能做的事（AI 第 b3 步）：13 个城的动词。排区域、排构筑神迹、打造只给部件；
+	 * 城主能做的事：13 个城的动词。排区域、排构筑神迹、打造只给部件；
 	 * 没过的原因取出现最多的那个（城的候选多而杂，第一条的原因没代表性）。
 	 */
 	class FCityActionLister : public FListerBase
@@ -605,7 +605,7 @@ namespace
 
 		void ListDistricts()
 		{
-			// 部件：这座城还没有的每条线，第一级能放的格（2.0 落地 B5：一格一栋）
+			// 部件：这座城还没有的每条线，第一级能放的格（一格一栋）
 			FTry T;
 			const TArray<int32> Owned = OwnedSorted();
 			for (const FBuildingDef& Def : XWBuilding::GetAll())
@@ -677,12 +677,12 @@ namespace
 				{
 					Items.Add({ Q.BuildingId, Q.TargetTile, XWProduction::MakeBuildingItem(Q.BuildingId, Q.TargetTile) });
 				}
-				else if (Q.Type == EProductionItemType::Wonder)   // 排着的构筑神迹也能买（A-8c）：按剩余生产力算价
+				else if (Q.Type == EProductionItemType::Wonder)   // 排着的构筑神迹也能买：按剩余生产力算价
 				{
 					Items.Add({ Q.BuildingId, Q.TargetTile, Q });
 				}
 			}
-			// 玩家的城（A-8c，用户定甲）：一次只排一项挡住了「这回合能排的楼」，买东西不该被它挡——本城每格楼的下一级都试一遍
+			// 玩家的城：一次只排一项挡住了「这回合能排的楼」，买东西不该被它挡——本城每格楼的下一级都试一遍
 			if (World.IsPlayerControlled(City.Civilization))
 			{
 				TArray<FDistrictHandle> Districts;
@@ -703,14 +703,14 @@ namespace
 			FTry T;
 			for (const FItemRef& Ref : Items)
 			{
-				for (int32 Currency = 0; Currency < (int32)EPurchaseCurrency::Num; ++Currency)   // 只有金币（D3-7）
+				for (int32 Currency = 0; Currency < static_cast<int32>(EPurchaseCurrency::Num); ++Currency)   // 只有金币
 				{
-					if (!XWProduction::IsPurchasableWith(Ref.Item, (EPurchaseCurrency)Currency)) { continue; }   // 购买域外的不算候选
+					if (!XWProduction::IsPurchasableWith(Ref.Item, static_cast<EPurchaseCurrency>(Currency))) { continue; }   // 购买域外的不算候选
 					FXWCommand C = MakeCity(ECommandVerb::Purchase);
 					C.Id = Ref.Id;
 					C.Tile = Ref.Tile;
 					C.Slot = Currency;
-					if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, XWProduction::GetPurchasePrice(Ref.Item, (EPurchaseCurrency)Currency, World.DistrictParams)); }
+					if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, XWProduction::GetPurchasePrice(Ref.Item, static_cast<EPurchaseCurrency>(Currency), World.DistrictParams)); }
 				}
 			}
 			if (T.bFailed) { CloseMostCommon(ECommandVerb::Purchase, T, TEXT(""), TEXT("")); }
@@ -726,7 +726,7 @@ namespace
 				FXWCommand C = MakeCity(ECommandVerb::StartProject);
 				C.Id = Def.Id;
 				if (Def.ResultId == XWCrafting::EquipmentResultId) { ListCraft(C, T); }
-				else if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：能抄的每张一条（L9c T1）
+				else if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：能抄的每张一条
 				{
 					TArray<FName> Skills;
 					XWSkillResearch::GetCopyable(World, City.Civilization, Skills);
@@ -812,7 +812,7 @@ namespace
 
 		void ListPacify()
 		{
-			// 攻下后能下令的那几年（5k）：怀柔 / 镇压 / 教化
+			// 攻下后能下令的那几年：怀柔 / 镇压 / 教化
 			if (XWLoyalty::GetPacifyTurnsLeft(World, Out.City) <= 0) { return; }
 			FTry T;
 			for (const TCHAR* Kind : { TEXT("Conciliate"), TEXT("Suppress"), TEXT("Edify") })
@@ -845,7 +845,7 @@ namespace
 	};
 
 	/**
-	 * 王能做的事（AI 第 b4 步）：选研究、选信条、图纸提前、答复交易、外交逐条列；插政令、提交易给部件。
+	 * 王能做的事：选研究、选信条、图纸提前、答复交易、外交逐条列；插政令、提交易给部件。
 	 * 外交按每个认识的国家列，下不了的记在那个国家的块里（关系不对、对方没提的不记）。
 	 */
 	class FCivActionLister : public FListerBase
@@ -870,15 +870,15 @@ namespace
 
 		void ListResearch()
 		{
-			// 能研的星都列（抽牌 2.0 落地 B6-14 删）
+			// 能研的星都列
 			FTry T;
-			for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+			for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
 			{
 				TArray<FName> Ids;
-				World.GetTrees().GetNodesOf((EProgressTree)Tree, Ids);
+				World.GetTrees().GetNodesOf(static_cast<EProgressTree>(Tree), Ids);
 				for (FName Id : Ids)
 				{
-					if (Civ.Progress.HasResearched(Id) || Civ.Progress.GetCurrentResearch((EProgressTree)Tree) == Id) { continue; }
+					if (Civ.Progress.HasResearched(Id) || Civ.Progress.GetCurrentResearch(static_cast<EProgressTree>(Tree)) == Id) { continue; }
 					FXWCommand C = Make(ECommandVerb::SetResearch);
 					C.Id = Id;
 					Try(C, T);
@@ -887,7 +887,7 @@ namespace
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
 
-		/** 国策（L3d-2）：表里每条一个候选（规则兜底按 AIWeight 填槽） */
+		/** 国策：表里每条一个候选（规则兜底按 AIWeight 填槽） */
 		void ListPolicies()
 		{
 			FTry T;
@@ -939,7 +939,7 @@ namespace
 
 		void ListDealParts()
 		{
-			// 部件：和有商路的国家，我能给的、我能要的。对方的家底 L3 才知道（用户 2026-10-04 定甲）
+			// 部件：和有商路的国家，我能给的、我能要的。对方的家底 L3 才知道
 			const FEntityRegistry& Entities = World.GetEntities();
 			bool bAnyPartner = false;
 			for (const FObservedCiv& Other : Out.Others)
@@ -966,7 +966,7 @@ namespace
 			auto Add = [&Out2](EDealItemKind Kind, float Amount, FName Id = NAME_None, FItemHandle Item = FItemHandle(), FCityHandle City = FCityHandle())
 			{
 				FDealItem D;
-				D.Kind = (uint8)Kind;
+				D.Kind = static_cast<uint8>(Kind);
 				D.Amount = Amount;
 				D.Id = Id;
 				D.Item = Item;
@@ -988,7 +988,7 @@ namespace
 				if (Giver != Out.Civ && (!Knowledge || !Knowledge->IsExplored(City->CenterTile))) { continue; }
 				Add(EDealItemKind::City, 0.0f, NAME_None, FItemHandle(), H);
 			}
-			// 奇珍与战略资源、物品、图纸不再列：货一律走集市与拍卖会（L9c 货物流通收拢 G1，用户定）
+			// 奇珍与战略资源、物品、图纸不列：货一律走集市与拍卖会
 		}
 	};
 }

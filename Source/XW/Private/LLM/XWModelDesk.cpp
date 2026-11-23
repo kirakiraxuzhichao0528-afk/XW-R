@@ -13,8 +13,6 @@
 #include "World/Memorials.h"
 #include "World/XWWorld.h"
 
-// 第 116 问甲：大模型不再挑决策——提前问（AskAhead、Send、SendPick）、答案簿（Book）、放进规则那一份（Fill）、等回答（WhenIdle、WaitBlocking）删了
-
 void FXWModelDesk::Cancel()
 {
 	++Generation;
@@ -71,7 +69,7 @@ void FXWModelDesk::ReplyDialogues(FXWWorld& World)
 			C.Source = ECommandSource::Model;
 			C.Slot = Id;
 			C.Target = Guest;
-			C.Amount = (float)Tier;
+			C.Amount = static_cast<float>(Tier);
 			C.Reason = Text;
 			XWCommand::Issue(*W, C);   // 进指令日志：重放照它
 		};
@@ -101,7 +99,7 @@ void FXWModelDesk::ProposeDialogues(FXWWorld& World)
 		for (int32 Index = 0; Index < D.Lines.Num(); ++Index)
 		{
 			if (D.Lines[Index].Act != TEXT("Propose")) { continue; }
-			const uint64 Key = ((uint64)(uint32)D.Id << 32) | (uint32)Index;
+			const uint64 Key = (static_cast<uint64>(static_cast<uint32>(D.Id)) << 32) | static_cast<uint32>(Index);
 			if (AskedProposals.Contains(Key)) { continue; }   // 这一代问过了（回答还在路上或没写出来）
 			FDeskWrite Write;
 			TArray<FName> Candidates;

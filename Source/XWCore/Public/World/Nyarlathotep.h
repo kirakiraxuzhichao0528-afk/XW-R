@@ -9,13 +9,13 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 奈亚拉托提普（2.0 落地 B1-10，世界构造第五节「奈亚」；卡 `DevDocs/2-Systems/GODS/外神.md`）
+ * 奈亚拉托提普（世界构造第五节「奈亚」；卡 `DevDocs/2-Systems/GODS/外神.md`）
  * ============================================================================
  *
- * 一个看不见的世界行动者：不在地图上、杀不死、没有面板（汇总第 11 条甲）。B1 只有存在与藏匿：
+ * 一个看不见的世界行动者：不在地图上、杀不死、没有面板：
  *   - 自己的随机流 `EXWRandom::Nyarlathotep`（`C0-04`，加在流的末尾，不打乱别的流）；
  *   - 「藏了什么」：亚当与主角的往来、救出亚当。犹格的神谕与不满不读这些（犹格不知道）；
- *   - 附身记录：B1 是空的，附身、挑战争、阻止晋升 B8 写。
+ *   - 附身：挑关系紧张的国的王附身几年、挑起战争（`TickYear`）。
  * ============================================================================
  */
 
@@ -24,7 +24,7 @@ enum class ENyarHidden : uint8
 {
 	AdamLink = 0,   // 亚当与主角的往来：借权能、透神性、救命（Who = 主角）
 	AdamFreed,      // 亚当被救出来了（Who = 亚当）
-	Possession,     // 奈亚附身在这个人身上（Who = 宿主；2.0 落地 B8-12）
+	Possession,     // 奈亚附身在这个人身上（Who = 宿主）
 	Num
 };
 
@@ -41,15 +41,15 @@ struct FNyarHiddenEntry
 
 	friend FArchive& operator<<(FArchive& Ar, FNyarHiddenEntry& E)
 	{
-		uint8 K = (uint8)E.Kind;
+		uint8 K = static_cast<uint8>(E.Kind);
 		Ar << K;
-		E.Kind = (ENyarHidden)K;
+		E.Kind = static_cast<ENyarHidden>(K);
 		Ar << E.FirstTurn << E.LastTurn << E.Count << E.Who;
 		return Ar;
 	}
 };
 
-/** 附身（2.0 落地 B8-12）：宿主、从哪年到哪年、想打的那一国 */
+/** 附身：宿主、从哪年到哪年、想打的那一国 */
 struct FNyarPossession
 {
 	FPersonHandle Host;
@@ -65,7 +65,7 @@ struct FNyarPossession
 };
 
 /**
- * 奈亚附身的数（`Params.csv` 的 Nyar 段；2.0 落地 B8-12，世界构造第十二节 7、第十三节；数是占位，同 model_world.py 的 NYAR_GAP）
+ * 奈亚附身的数（`Params.csv` 的 Nyar 段；世界构造第十二节 7、第十三节；数是占位，同 model_world.py 的 NYAR_GAP）
  */
 struct FNyarParams
 {
@@ -101,9 +101,9 @@ struct FNyarlathotepState
 namespace XWNyarlathotep
 {
 	/**
-	 * 每年一次（2.0 落地 B8-12）：到了年份就挑一个关系紧张的国的王附身几年——他真心想对那一国开战，
+	 * 每年一次：到了年份就挑一个关系紧张的国的王附身几年——他真心想对那一国开战，
 	 * 附身那年他的国对那一国记一笔大怨（开战理由「恨」），心声照实；附身期间不直接让任何晋升判定失败。
-	 * 附身照满年数才走（用户 11-08 照甲：不能被提前救出）。快成准神的天使身边的人那一支等 B6 的晋升链
+	 * 附身照满年数才走（不能被提前救出）。快成准神的天使身边的人那一支还没做（等晋升链）
 	 */
 	XWCORE_API void TickYear(FXWWorld& World);
 	/** 这个人现在是不是被附身 */

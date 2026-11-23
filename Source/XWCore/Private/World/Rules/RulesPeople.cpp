@@ -7,7 +7,7 @@
 
 namespace XWRules
 {
-// ---------------- 普通人（第 d 步） ----------------
+// ---------------- 普通人 ----------------
 
 bool IsTradeMerchant(const FXWWorld& World, FPersonHandle Person)
 {
@@ -15,7 +15,7 @@ bool IsTradeMerchant(const FXWWorld& World, FPersonHandle Person)
 }
 
 /**
- * 朝目标走一步：只在见过的格里寻路（用户 2026-10-04 定甲：见过的格地形已知，不读没去过的地方），
+ * 朝目标走一步：只在见过的格里寻路（见过的格地形已知，不读没去过的地方），
  * 按本人移动规则、不穿城、不进不让进的领土、控制区同 `PlanPath`；
  * 然后在这回合的「移动」候选里挑路上最远的那一格。走不了返回 false
  */
@@ -42,7 +42,7 @@ bool MoveToward(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, c
 		Request.IsInEnemyZoC.BindLambda([&World, Handle](int32 Tile)
 		{
 			const FPerson* Viewer = World.GetEntities().FindPerson(Handle);
-			return Viewer && XWMoveOrders::IsInHostileZoneOfControl(World, Tile, *Viewer);   // 含哨堡（L2a-5b）
+			return Viewer && XWMoveOrders::IsInHostileZoneOfControl(World, Tile, *Viewer);   // 含哨堡
 		});
 	}
 	const FPathResult Path = Pathfinder.FindPath(Request);
@@ -79,7 +79,7 @@ void ReturnHome(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, c
 
 namespace
 {
-	// ---- 普通人那棵树的叶子（AI g3a：原来的 DecidePerson 原样拆成五段，顺序由 Content/XW/Data/AI/Person.json 定） ----
+	// ---- 普通人那棵树的叶子（顺序由 Content/XW/Data/AI/Person.json 定） ----
 
 	/** 普通人树的上下文：一个地图上的人这回合 */
 	struct FPersonTreeContext
@@ -89,7 +89,7 @@ namespace
 		const FPerson& P;
 		FRuleStats& Stats;
 		TArray<FXWCommand>& Out;
-		/** 局面：第一个要用的叶子再算，之后复用（默认顺序下和原来一样，在处决、占城都没做成之后算） */
+		/** 局面：第一个要用的叶子再算，之后复用（默认顺序下在处决、占城都没做成之后算） */
 		TOptional<FPersonObservation> Obs;
 
 		const FPersonObservation& GetObs()
@@ -107,9 +107,9 @@ namespace
 		const FPersonObservation& Obs = C.GetObs();
 		FPersonJob* Job = World.Errands.Walks.Find(C.Handle);
 
-		// 遇敌回撤：这么近看得见站着的敌人、又没在交战，就放下工作回城（第 d 步不打仗）
-		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"));
-		// 威胁：站着的敌对的人或怪物；无国籍的凡人（营地里的族人）不打人，不算（2026-10-26 用户定甲）
+		// 遇敌回撤：这么近看得见站着的敌人、又没在交战，就放下工作回城
+		const int32 Danger = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")));
+		// 威胁：站着的敌对的人或怪物；无国籍的凡人（营地里的族人）不打人，不算
 		auto IsThreat = [](const FObservedPerson& O) { return O.bHostile && !O.bDowned && (O.bMonster || O.Civilization.IsSet()); };
 		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger, &IsThreat](const FObservedPerson& O)
 		{
@@ -117,7 +117,7 @@ namespace
 		});
 		if (bThreat && Job && Job->Kind == EPersonJobKind::Expedition)
 		{
-			// 出征的人不撤（f4 用户定甲）：路上碰到别的敌人，附近人够就打，不够就接着按出征走
+			// 出征的人不撤：路上碰到别的敌人，附近人够就打，不够就接着按出征走
 			int32 TargetTile = INDEX_NONE;
 			const FPersonHandle Target = FindTargetNear(World, P.Civilization, Job->TargetTile, &TargetTile);
 			const FObservedPerson* Other = nullptr;
@@ -134,8 +134,8 @@ namespace
 			return false;
 		}
 		if (!bThreat) { return false; }
-		if (Job && Job->Kind == EPersonJobKind::Return) { ReturnHome(World, C.Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), C.Out); return true; }   // 召回的不打，接着撤（L9c 第 11 行界面）
-		// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
+		if (Job && Job->Kind == EPersonJobKind::Return) { ReturnHome(World, C.Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), C.Out); return true; }   // 召回的不打，接着撤
+		// 附近本国人够打最近那个敌人（按它的档）就不撤，直接打；工作留着
 		const FObservedPerson* Nearest = nullptr;
 		for (const FObservedPerson& O : Obs.People)
 		{
@@ -157,7 +157,7 @@ namespace
 	float GarrisonShortfall(const FXWWorld& World, FCityHandle CityHandle)
 	{
 		const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
-		return G.Leaning > 0 ? XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * (float)G.Leaning - G.Strength : 0.0f;
+		return G.Leaning > 0 ? XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * static_cast<float>(G.Leaning) - G.Strength : 0.0f;
 	}
 
 	/** 驻守（1e-2c-3）：往要驻守的城走，到城边就进城；城不是本国的了、或不缺驻军了就收工 */
@@ -205,9 +205,9 @@ namespace
 		case EPersonJobKind::Rescue:    bHandled = DoRescue(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 		case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 		case EPersonJobKind::Garrison:  bHandled = DoGarrison(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
-		case EPersonJobKind::Scout:     bHandled = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 探路（L8c6-4：别国也派）
-		case EPersonJobKind::Return:    ReturnHome(World, Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), Out); bHandled = true; break;   // 召回：一路回城（L9c 第 11 行界面）
-		default: break;   // 其余工作 d3 起逐种加
+		case EPersonJobKind::Scout:     bHandled = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 探路（别国也派）
+		case EPersonJobKind::Return:    ReturnHome(World, Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), Out); bHandled = true; break;   // 召回：一路回城
+		default: break;   // 其余工作这里不管
 		}
 		if (bHandled) { return true; }
 		World.Errands.Walks.Remove(Handle);   // 做完或做不了：放下工作回城
@@ -236,7 +236,7 @@ namespace
 		TArray<int32> Out;
 		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
 		if (!Known || !P.IsOnMap()) { return Out; }
-		const int32 Radius = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance")));
+		const int32 Radius = FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance"))));
 		for (int32 R = 1; R <= Radius && Out.Num() < 16; ++R)
 		{
 			TArray<int32> Ring;
@@ -248,7 +248,7 @@ namespace
 	}
 }
 
-/** 寻访邻国（2.0 落地 B8-4）：探路的工作 Id 是这个时，TargetCity 是要找的那一国离首都最近的城（只当方向用，路照样只走见过的格） */
+/** 寻访邻国：探路的工作 Id 是这个时，TargetCity 是要找的那一国离首都最近的城（只当方向用，路照样只走见过的格） */
 const FName SeekNeighborJobId(TEXT("SeekNeighbor"));
 
 namespace
@@ -281,7 +281,7 @@ namespace
 	{
 		const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
 		if (!Known || !P.IsOnMap()) { return false; }
-		const int32 Danger = FMath::Min((int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")), World.AIParams.ObsRadius);
+		const int32 Danger = FMath::Min(static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))), World.AIParams.ObsRadius);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(P.TileIndex, Danger, Disk);
 		for (int32 Tile : Disk)
@@ -347,7 +347,7 @@ void RunDelegated(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRule
 
 namespace
 {
-	/** 普通人树的五个叶子（g3a）：名字就是树文件里写的 Leaf */
+	/** 普通人树的五个叶子：名字就是树文件里写的 Leaf */
 	struct FPersonLeaves
 	{
 		FPersonLeaves()
@@ -376,22 +376,22 @@ namespace
 /** 一个地图上的人这回合做什么：跑普通人那棵树（`Content/XW/Data/AI/Person.json`；默认顺序 处决 → 占城 → 遇敌应对 → 按工作做 → 回城） */
 void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 {
-	if (World.GetMap().IsArenaTile(P.TileIndex)) { return; }   // 在隐藏带子里打神迹的人：打仗由战斗区域管，打完由探索放回去（2.0 落地 B8c / B2-7）
-	if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
+	if (World.GetMap().IsArenaTile(P.TileIndex)) { return; }   // 在隐藏带子里打神迹的人：打仗由战斗区域管，打完由探索放回去
+	if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（修改良的人离开那一格就放弃）
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
-		if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate") || E->Kind == TEXT("Relocate") || E->Kind == TEXT("Adrift")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）；搬家由搬家自己带着走（2.0 落地 B5-7）
-		if (E->Kind == TEXT("Explore")) { World.Errands.Walks.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进（L5d）：派他去的那份工作到此为止
+		if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate") || E->Kind == TEXT("Relocate") || E->Kind == TEXT("Adrift")) { return; }   // 传教、出征的差事由外派工作带着走；刺客由刺杀带着走；搬家由搬家自己带着走
+		if (E->Kind == TEXT("Explore")) { World.Errands.Walks.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进：派他去的那份工作到此为止
 	}
 	FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
 	XWAITree::Run(EAITreeKind::Person, &Context);
 }
 
-/** 普通人下一条令：来源记「规则」，记统计；返回成没成。被拒的按「指令.拒绝码」记进长跑诊断 `RuleRejected`（L9c 信徒过半 b50f） */
+/** 普通人下一条令：来源记「规则」，记统计；返回成没成。被拒的按「指令.拒绝码」记进长跑诊断 `RuleRejected` */
 bool IssueOne(FXWWorld& World, FRuleStats& Stats, FXWCommand Order)
 {
 	Order.Source = ECommandSource::Rule;
-	bool bCapture = false;   // 挨着交战国城防空了的城，「进城」就是占城（f5）
+	bool bCapture = false;   // 挨着交战国城防空了的城，「进城」就是占城
 	if (Order.Verb == ECommandVerb::EnterCity) { XWMovement::CanEnterCity(World, Order.Issuer, nullptr, &bCapture); }
 	const FCommandResult R = XWCommand::Issue(World, Order);
 	++Stats.Issued;
@@ -401,7 +401,7 @@ bool IssueOne(FXWWorld& World, FRuleStats& Stats, FXWCommand Order)
 		const FPerson* Issuer = World.GetEntities().FindPerson(Order.Issuer);
 		XWDiag::Count(TEXT("RuleRejected"), FName(*FString::Printf(TEXT("%s.%s"), GetCommandVerbId(Order.Verb), R.Code.IsEmpty() ? TEXT("Unknown") : *R.Code)), Issuer ? Issuer->Civilization.Index : INDEX_NONE);
 	}
-	if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
+	if (Stats.ByVerb.IsValidIndex(static_cast<int32>(Order.Verb))) { ++Stats.ByVerb[static_cast<int32>(Order.Verb)]; }
 	if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++(bCapture ? Stats.Captures : Stats.Returned); }
 	return R.bOk;
 }
@@ -433,7 +433,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	{
 	case EPersonJobKind::Scout:
 		if (ScoutCandidates(World, *P, INDEX_NONE).Num() > 0) { return true; }
-		OutWhy = XWText::Fmt(TEXT("Rule.Delegate.NothingToScout"), TEXT("Distance"), XWText::Int(FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance")))));
+		OutWhy = XWText::Fmt(TEXT("Rule.Delegate.NothingToScout"), TEXT("Distance"), XWText::Int(FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance"))))));
 		return false;
 	case EPersonJobKind::Explore:
 	{
@@ -465,11 +465,11 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	case EPersonJobKind::Trial:
 	{
 		bool bTaken = false, bWeak = false;
-		for (const FSeenLandmark& Inst : SeenLandmarks(World, P->Civilization, P->TileIndex, (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"))))   // 螺旋序：从近到远
+		for (const FSeenLandmark& Inst : SeenLandmarks(World, P->Civilization, P->TileIndex, static_cast<int32>(XWAIRules::GetThreshold(TEXT("TrialMaxDistance")))))   // 螺旋序：从近到远
 		{
 			const FExploreSite* Site = TrialSite(World, Inst.Id);
 			if (TrialDoneFor(World, P->Civilization, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }   // 没探完、没人在探的才去
-			if (TrialTeam(World, P->Civilization, Inst.Id).Num() > 0) { bTaken = true; continue; }   // 同一个神迹只托管一个人去闯（用户 2026-10-09 定乙）
+			if (TrialTeam(World, P->Civilization, Inst.Id).Num() > 0) { bTaken = true; continue; }   // 同一个神迹只托管一个人去闯
 			if (P->GetHeldDivinity() <= TrialRisk(World, Inst.Id)) { bWeak = true; continue; }
 			for (int32 T : TrialSpots(World, P->Civilization, Inst, P->TileIndex, TSet<int32>(), FPersonHandle()))
 			{
@@ -486,7 +486,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	}
 	case EPersonJobKind::Rescue:
 	{
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("RescueMaxDistance"));
+		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RescueMaxDistance")));
 		const FMovementCostParams Walk = CivWalkParams(World, P->Civilization);
 		const TSet<int32> Taken = TakenTargets(World, Person);
 		TArray<FPersonHandle> Downed;

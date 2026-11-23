@@ -34,7 +34,7 @@ namespace
 
 FString SkipToJson(const FXWWorld& World, int32 Turn, const FRuleSkip& Skip)
 {
-	// 第 116 问甲：大模型不再挑决策，不再写 modelStories、picks（决策点上挑的）、stories（别国剧情的抉择）；`FRuleSkip` 现在是空的，skip 写成空对象
+	// 大模型不挑决策，`FRuleSkip` 是空的，skip 写成空对象
 	TSharedRef<FJsonObject> S = MakeShared<FJsonObject>();
 
 	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
@@ -53,7 +53,7 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 		OutError = TEXT("this line is not a replay log entry (needs turn and skip)");
 		return false;
 	}
-	// 第 116 问甲：旧回放日志 skip 里的 modelStories、picks、stories 照常能读，读到了不理（大模型不再挑决策）
+	// 旧回放日志 skip 里的 modelStories、picks、stories 照常能读，读到了不理（大模型不挑决策）
 	return true;
 }
 

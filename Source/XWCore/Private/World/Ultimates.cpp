@@ -184,7 +184,7 @@ namespace
 				const FPerson* X = World.GetEntities().FindPerson(H);
 				if (!X) { continue; }
 				const int32 At = X->IsOnMap() ? X->TileIndex : INDEX_NONE;
-				World.KillPerson(H, Caster, FName(*Cause));   // 人算死、理性回树（用户 11-08 照甲）
+				World.KillPerson(H, Caster, FName(*Cause));   // 人算死、理性回树
 				if (At != INDEX_NONE) { XWMonsters::Spawn(World, TEXT("Monster.Serpentfolk"), At); }
 			}
 		}
@@ -227,13 +227,13 @@ namespace
 			for (FPersonHandle H : A.People)
 			{
 				FPerson* X = World.GetEntities().FindPerson(H);
-				if (!X || (X->Civilization == CasterCiv) != bRestore || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 对准神无效（神国，用户 11-11）
+				if (!X || (X->Civilization == CasterCiv) != bRestore || XWGodKingdom::IsKingdomGod(World, H)) { continue; }   // 对准神无效（神国）
 				X->BoundReason = bRestore ? FMath::Max(X->BoundReason, X->DivinityCap) : 0.0f;
 			}
 		}
 	}
 
-	/** 万门归一（B9-6b，用户 11-10 定乙：对调）：以 A、B 为中心、半径 R 的两片地两两对调——格（地形、地貌、资源、改良、神迹、河）、
+	/** 万门归一（对调）：以 A、B 为中心、半径 R 的两片地两两对调——格（地形、地貌、资源、改良、神迹、河）、
 	 *  城（城心、领土、做工、楼格）、站着的人、探索点、巢穴、在地上的神都跟着各自那片走；跨出边界的河两边都截断；
 	 *  没跟着走的城失去这一片里的格，跟着走的城留在原地的格放掉 */
 	bool SwapRegions(FXWWorld& World, int32 A, int32 B, int32 R)
@@ -250,12 +250,12 @@ namespace
 		for (const TPair<int32, int32>& M : Moves) { World.GetMapMutable().CopyTileFrom(M.Value, Snapshot[M.Key]); }
 		for (const TPair<int32, int32>& M : Moves)   // 跨出边界的河截断（两边都清）
 		{
-			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D)
+			for (int32 D = 0; D < static_cast<int32>(EHexDirection::Num); ++D)
 			{
-				const int32 N = Grid.GetNeighbor(M.Key, (EHexDirection)D);
+				const int32 N = Grid.GetNeighbor(M.Key, static_cast<EHexDirection>(D));
 				if (N == INDEX_NONE || Moves.Contains(N)) { continue; }
-				const EHexDirection Back = (EHexDirection)((D + 3) % 6);
-				if (World.GetMap().HasRiverOnEdge(M.Key, (EHexDirection)D) || World.GetMap().HasRiverOnEdge(N, Back)) { World.GetMapMutable().SetRiverOnEdge(M.Key, (EHexDirection)D, false); }
+				const EHexDirection Back = static_cast<EHexDirection>((D + 3) % 6);
+				if (World.GetMap().HasRiverOnEdge(M.Key, static_cast<EHexDirection>(D)) || World.GetMap().HasRiverOnEdge(N, Back)) { World.GetMapMutable().SetRiverOnEdge(M.Key, static_cast<EHexDirection>(D), false); }
 			}
 		}
 		// 城：城心在这两片里的城跟着走
@@ -420,7 +420,7 @@ EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, i
 		if (!Whole(Tile)) { return EUltimateResult::BadTile; }
 		if (!World.GetGrid().IsValidIndex(Target) || !Whole(Target) || World.GetGrid().GetDistance(Tile, Target) <= 2 * D->Radius) { return EUltimateResult::BadTarget; }
 	}
-	if (!X->Civilization.IsSet() || XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) < D->Cost) { return EUltimateResult::NoDivinity; }   // 花本国国库（用户 11-11；原来扣身上的神性上限）
+	if (!X->Civilization.IsSet() || XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) < D->Cost) { return EUltimateResult::NoDivinity; }   // 花本国国库
 	return EUltimateResult::Ok;
 }
 
@@ -434,10 +434,10 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	if (R != EUltimateResult::Ok) { return R; }
 	const FUltimateDef& D = *FindForPath(XWSequence::GetPathwayOf(World, Caster));
 	FPerson* X = World.GetEntities().FindPerson(Caster);
-	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库（用户 11-11；原来扣身上的神性上限）
+	XWHoldings::Spend(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity, D.Cost, TEXT("Ultimate"));   // 花本国国库
 	XWGodKingdom::SyncOne(World, Caster);   // 神国：神性跟着少
 	X = World.GetEntities().FindPerson(Caster);
-	if (CastListener()) { CastListener()(World, Caster); X = World.GetEntities().FindPerson(Caster); }   // 神谕「万门归一」（内容审核第 3 批）
+	if (CastListener()) { CastListener()(World, Caster); X = World.GetEntities().FindPerson(Caster); }   // 神谕「万门归一」
 	if (D.bMythic) { X->bMythicFormActive = true; World.Ultimates.Mythic.AddUnique(Caster); }
 	const FCivilizationHandle Civ = X->Civilization;
 	const FString Name = X->Name;
@@ -445,7 +445,7 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	Gather(World, Caster, Tile, D.Radius, A);
 	for (FName Op : D.Ops)
 	{
-		if (Op == TEXT("Move:Region")) { SwapRegions(World, Tile, Target, D.Radius); continue; }   // 万门归一（用户 11-10 定乙：对调）
+		if (Op == TEXT("Move:Region")) { SwapRegions(World, Tile, Target, D.Radius); continue; }   // 万门归一（对调）
 		Apply(World, Caster, Op, A);
 	}
 	if (Civ.IsSet() && D.Grievance > 0.0f)   // 全世界每一国对这一国记一笔大怨（世界不认识玩家）
@@ -471,7 +471,7 @@ void TickYear(FXWWorld& World)
 {
 	for (FPersonHandle H : World.Ultimates.Mythic) { if (FPerson* X = World.GetEntities().FindPerson(H)) { X->bMythicFormActive = false; } }   // 放的那一年过去了
 	World.Ultimates.Mythic.Reset();
-	// 别国的准神（B9-8，世界构造「谁会用」）：每位每年判一次；谨慎的只在亡国关头对围城的敌人用，有野心或心境失控的主动对开战的国用；主角归玩家
+	// 别国的准神（世界构造「谁会用」）：每位每年判一次；谨慎的只在亡国关头对围城的敌人用，有野心或心境失控的主动对开战的国用；主角归玩家
 	TArray<FPersonHandle> Quasi;
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& X)
 	{

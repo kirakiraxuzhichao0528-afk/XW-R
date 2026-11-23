@@ -10,13 +10,13 @@
 class FXWWorld;
 struct FPerson;
 
-/** 主角（代行者本人）的固定数据（`Content/XW/Data/Protagonist.json`；玩家介入 A-4a，2026-10-09 用户定：名字先占位「代行者」） */
+/** 主角（代行者本人）的固定数据（`Content/XW/Data/Protagonist.json`） */
 struct FProtagonistDef
 {
-	FString Name = TEXT("Protagonist");   // 读表失败时的占位；名字在 Protagonist.json
+	FString Name = TEXT("Protagonist");   // 读表失败时的占位；名字在文字表 `Protagonist.Name`
 	EGender Gender = EGender::Male;
 	int32 Age = 20;
-	float Growth[(int32)EAttribute::Num] = { 3.0f, 3.0f, 3.0f, 3.0f };
+	float Growth[static_cast<int32>(EAttribute::Num)] = { 3.0f, 3.0f, 3.0f, 3.0f };
 	float ReasonCapacity = 2800.0f;
 };
 
@@ -40,13 +40,13 @@ enum class EYogStartResult : uint8
 };
 
 XWCORE_API const TCHAR* GetYogStartResultName(EYogStartResult Result);
-XWCORE_API const TCHAR* GetYogStartResultId(EYogStartResult Result);   // 英文 Id（日语版 T-1e）
+XWCORE_API const TCHAR* GetYogStartResultId(EYogStartResult Result);   // 英文 Id
 
 /**
- * 开局：犹格文明诞生（玩家介入 A-4a；现行规则见卡 `DevDocs/2-Systems/GODS/开局与建国.md`）。
+ * 开局：犹格文明诞生（现行规则见卡 `DevDocs/2-Systems/GODS/开局与建国.md`）。
  *
  * 第一回合：玩家选一格建首都 → 主角（代行者）建犹格文明（文明名 = 首都名）、入城，
- * 当场就是王和城主（用户 2026-10-09 定甲）→ 建首都时亚当自动生第一个人（2.0 落地 D1-5），站到首都旁边的空格。
+ * 当场就是王和城主 → 建首都时亚当自动生第一个人，站到首都旁边的空格。
  * 两个人的理性都从犹格池划走。生人用按地图种子定的独立随机流，不动世界的随机流；同一张图生出来的永远一样
  */
 namespace XWYogStart
@@ -57,7 +57,7 @@ namespace XWYogStart
 	XWCORE_API FCivilizationHandle FindYogCivilization(const FXWWorld& World);
 
 	/**
-	 * 这一格为什么不能建首都（玩家介入 A-4c，悬停卡片和点格提示用）；能建返回空。
+	 * 这一格为什么不能建首都（悬停卡片和点格提示用）；能建返回空。
 	 * 和建首都同一套判定（普通建城的合法判定 + 站得住 + 没人），只是把原因说出来
 	 */
 	XWCORE_API FString WhyNotSite(const FXWWorld& World, int32 Tile);
@@ -73,11 +73,11 @@ namespace XWYogStart
 
 	/**
 	 * 推荐城址：能建首都的格子里按城址分（`XWCivBirth::ScoreCitySite`）从高到低挑，同分按格子序；
-	 * 后挑的要离已挑的至少建城最小间距（`MinDistanceBetweenCities`）——不然分数最高的几格总是挨在一起（A-4c 实测）
+	 * 后挑的要离已挑的至少建城最小间距（`MinDistanceBetweenCities`）——不然分数最高的几格总是挨在一起
 	 */
 	XWCORE_API void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles);
 
-	/** 这几处候选城址各 `CandidateSight` 格以内的格（开局只亮这几片；建都时写进犹格的认知，2.0 落地 B1-3） */
+	/** 这几处候选城址各 `CandidateSight` 格以内的格（开局只亮这几片；建都时写进犹格的认知） */
 	XWCORE_API void GetCandidateAreas(const FXWWorld& World, const TArray<int32>& Sites, TSet<int32>& OutTiles);
 
 

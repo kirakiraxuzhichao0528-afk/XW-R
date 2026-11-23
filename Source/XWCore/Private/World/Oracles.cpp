@@ -40,14 +40,12 @@
 #include "World/Pantheon.h"
 #include "Core/XWLog.h"
 
-// 2026-11-07（2.0 落地 D1-6、D1-7）：模板神谕、别国的座、神选整个删了，原来的实现靠 Git 兜底（a4c74e1f 之前的 Oracles.cpp，3344 行）
-
 namespace
 {
 	const FName FaithKind(TEXT("Faith"));
 	const FName RespectKind(TEXT("Respect"));
 	const FName FearKind(TEXT("Fear"));
-	const FName ResentmentKind(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
+	const FName ResentmentKind(TEXT("Hatred"));   // 怨恨并进恨
 	const FName DispleasureKind(TEXT("Displeasure"));
 	const FName BlightSource(TEXT("Oracle"));
 
@@ -71,7 +69,7 @@ namespace
 		}
 	}
 
-	/** 犹格之国各城里主信犹格的人对犹格信仰度 +、恐惧 +（第 119 问，用户 125、126 问甲：神谕牌办成、反噬落下）；城序、市民序：确定 */
+	/** 犹格之国各城里主信犹格的人对犹格信仰度 +、恐惧 +（神谕牌办成、反噬落下）；城序、市民序：确定 */
 	void YogBelieversTowardYog(FXWWorld& World, FCivilizationHandle Civ, float Faith, float Dread, FName Reason)
 	{
 		const FGodHandle Yog = World.GetGods().FindPlayerGod();
@@ -122,7 +120,7 @@ namespace
 		return false;
 	}
 
-	/** 手上有没有一张开着、算数的项里有「献祭」的神谕牌（C1-8；献给哪位神、献什么先不限） */
+	/** 手上有没有一张开着、算数的项里有「献祭」的神谕牌（献给哪位神、献什么不限） */
 	bool HeldOfferWants(const FXWWorld& World, FGodHandle God, FCivilizationHandle Civ)
 	{
 		(void)God;
@@ -138,7 +136,7 @@ namespace
 		return false;
 	}
 
-	/** 反噬（D7-5「到期：背离、警告、反噬」，C1 的牌到期也走这里）：首都减产一年、凶兆（名分 −），记编年史 */
+	/** 反噬：首都减产一年、凶兆（名分 −），记编年史 */
 	void Backlash(FXWWorld& World, FCivilizationHandle CivH, FGodHandle God)
 	{
 		const FOracleParams& P = Params();
@@ -148,7 +146,7 @@ namespace
 		B.Until = World.GetCurrentTurn() + XWParams::Get<FAgingParams>().TurnsPerYear;
 		B.Percent = P.BlightPercentPerLevel;
 		XWAuthority::AddLegitimacy(World, CivH, -XWParams::Get<FAuthorityParams>().LegitimacyOmen, TEXT("Omen"));   // 凶兆（神罚）
-		YogBelieversTowardYog(World, CivH, 0.0f, World.FaithParams.BacklashDread, TEXT("OracleBacklash"));   // 第 119 问：反噬让信犹格的人恐惧（惩罚不加，用户 125 问甲）
+		YogBelieversTowardYog(World, CivH, 0.0f, World.FaithParams.BacklashDread, TEXT("OracleBacklash"));   // 反噬让信犹格的人恐惧（惩罚不加）
 		const FString What = XWText::Fmt(TEXT("Oracle.Blight"), TEXT("Percent"), XWText::Num(P.BlightPercentPerLevel));
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] %s backlash on %s: %s"), *GodName(World, God), *XWNetwork::GetNodeName(World, FNetNode::Of(CivH)), *What);
 		FChronicleEntry Entry;
@@ -192,8 +190,8 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	const FGodHandle God = OfferGod(World, C, Civ);
 	const FGod* G = GodOf(World, God);
 	if (!G || !G->IsAlive()) { return Make(false, TEXT("NoGod"), TEXT("Command.OfferNoGod")); }
-	if (!bKing) { return Make(false, TEXT("NotKing"), TEXT("Command.NotKing")); }   // 神选 2026-11-07 删了，只有王献
-	// 献祭只在完成神谕时（用户 10-23 定「献祭就是完成神谕的过程」）
+	if (!bKing) { return Make(false, TEXT("NotKing"), TEXT("Command.NotKing")); }   // 只有王献
+	// 献祭只在完成神谕时（「献祭就是完成神谕的过程」）
 	if (!HeldOfferWants(World, God, Civ)) { return Make(false, TEXT("NoOfferOracle"), TEXT("Command.OfferNoOracle")); }
 	if (C.Actor.IsSet() && C.Actor != C.Issuer)   // 主持者：王指定本国一个主信这位神的司祭
 	{
@@ -212,7 +210,7 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	const FPerson* V = World.GetEntities().FindPerson(C.Target);
 	if (!V) { return Make(false, TEXT("NoTarget"), TEXT("Command.NoTarget")); }
 	if (V->bProtagonist || C.Target == C.Issuer) { return Make(false, TEXT("NotThisOne"), TEXT("Command.OfferNotThisOne")); }
-	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚（L7b）：关在本国有祈祷殿（带「侍奉」的楼）的城里
+	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚：关在本国有祈祷殿（带「侍奉」的楼）的城里
 	{
 		const FCity* J = World.GetCities().Find(Jail);
 		if (!J || J->Civilization != Civ || !World.GetDistricts().CityHasBuildingTag(Jail, TEXT("Serve"))) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
@@ -267,7 +265,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 			R.Text = XWText::Str(TEXT("Command.OfferPlea"));
 			return R;
 		}
-		// 逃（L7b）：求情没准（或没机会求情）的不心甘情愿的本国人，一定几率当场逃走
+		// 逃：求情没准（或没机会求情）的不心甘情愿的本国人，一定几率当场逃走
 		if (bOwn && !bWilling && !XWCaptives::IsCaptive(World, C.Target) && XWCaptives::TryFlee(World, C.Target, Civ))
 		{
 			R.Code = TEXT("Fled");
@@ -308,10 +306,10 @@ float GetBlightPercent(const FXWWorld& World, FCityHandle City)
 void Serialize(FArchive& Ar, FXWOracleState& State)
 {
 	XWArchive::SerializeSorted(Ar, State.Blights);
-	Ar << State.Cards;   // 神谕牌（2.0 落地 C1-8，存档 195）
+	Ar << State.Cards;   // 神谕牌（存档 195）
 }
 
-// --- 神谕牌（2.0 落地 C1-8） ---------------------------------------------------------
+// --- 神谕牌 ---------------------------------------------------------
 
 namespace
 {
@@ -333,7 +331,7 @@ namespace
 				Arcana.Add(Id);
 				Numbers.Add(Id, FCString::Atoi(*A.Get(Row, A.FindColumn(TEXT("Number")))));
 				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Name"), &OutErrors);
-				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Voice"), &OutErrors);   // 神谕页花色悬停的味道句（C3 第 2 步）
+				XWData::Text(TEXT("OracleArcana"), Id.ToString(), TEXT("Voice"), &OutErrors);   // 神谕页花色悬停的味道句
 			}
 		}
 		TArray<FOracleItemDef> Items;
@@ -348,11 +346,11 @@ namespace
 				D.Card = XWData::ParseIdCell(T, Row, TEXT("Card"));
 				D.Suit = XWData::ParseIdCell(T, Row, TEXT("Suit"));
 				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Done"))), D.Done);
-				D.DisplayName = XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("Name"));   // 神谕措辞先只写中文（用户 10-24），缺了不报
+				D.DisplayName = XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("Name"));   // 神谕措辞先只写中文，缺了不报
 				if (!Arcana.Contains(D.Card)) { OutErrors.Add(T.Where(Row, TEXT("Card")) + TEXT(" not in OracleArcana.csv")); }
 				if (!Suits.Contains(D.Suit)) { OutErrors.Add(T.Where(Row, TEXT("Suit")) + TEXT(" must be Wands, Cups, Swords or Pentacles")); }
 				if (D.Done.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Done")) + TEXT(" must not be empty")); }
-				XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("How"), &OutErrors);   // 神谕页花色悬停的做法一句（C3 第 2 步）
+				XWData::Text(TEXT("OracleItems"), D.Id.ToString(), TEXT("How"), &OutErrors);   // 神谕页花色悬停的做法一句
 			}
 		}
 		ArcanaRows() = MoveTemp(Arcana);
@@ -395,11 +393,11 @@ namespace
 		return false;
 	}
 
-	// --- 内容审核第 3 批（2026-11-12，用户 11-12 定；方案 Plans/方案草稿/内容审核/批3-神谕.md）------------------
+	// --- 方案 Plans/方案草稿/内容审核/批3-神谕.md ------------------
 
 	XWOracles::FSegmentChecker& SegmentChecker() { static XWOracles::FSegmentChecker F = nullptr; return F; }
 
-	/** 指派专人的四件事（第 1 批；「托管给机构」办不办得到看有没有人担着） */
+	/** 指派专人的四件事（「托管给机构」办不办得到看有没有人担着） */
 	const FName AssignedDuties[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")) };
 
 	const FName StableLeafId(TEXT("Oracle.StableLeaf"));
@@ -436,7 +434,7 @@ namespace
 	}
 	FXWItemKindRegistrar GOracleItems(6, &AppendOracleItems, &DescribeOracleItem);
 
-	/** 赏赐给人时当场生效（用户 11-12 定甲）：洗词条重抽、四维成长加成长，道具用掉；稳定的理性之叶就是带着用 */
+	/** 赏赐给人时当场生效：洗词条重抽、四维成长加成长，道具用掉；稳定的理性之叶就是带着用 */
 	void OnGiftItem(FXWWorld& World, const FXWCommand& C)
 	{
 		const FItemInstance* It = World.Items.Find(C.Item);
@@ -446,7 +444,7 @@ namespace
 		{
 			EAttribute A = EAttribute::Strength;
 			XWData::FindEnumByName(It->Subject.ToString(), &GetAttributeId, A);
-			if (FPerson* P = World.GetEntities().FindPerson(C.Target)) { P->Attributes.Growth[(int32)A] += Params().GrowthGift; }
+			if (FPerson* P = World.GetEntities().FindPerson(C.Target)) { P->Attributes.Growth[static_cast<int32>(A)] += Params().GrowthGift; }
 			XWItems::Destroy(World, C.Item);
 		}
 	}
@@ -487,13 +485,13 @@ namespace
 		return OutItem.IsSet() ? DefId : NAME_None;
 	}
 
-	/** 消卡时从奖池抽一件进首都库（用户 11-12 定甲：神性照给，另抽一件）；给不出（池子不够、没有可抄的）就不给。返回给了什么 */
+	/** 消卡时从奖池抽一件进首都库（神性照给，另抽一件）；给不出（池子不够、没有可抄的）就不给。返回给了什么 */
 	FName GiveReward(FXWWorld& World, FCivilizationHandle Civ, FItemHandle& OutItem)
 	{
 		if (!RewardsLoaded()) { TArray<FString> E; LoadRewards(E); XWData::LogErrors(TEXT("OracleRewards"), E); }
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
 		if (!Capital.IsSet() || RewardRows().Num() == 0) { return NAME_None; }
-		const int32 Era = FMath::Clamp((int32)XWEra::GetEra(World), 0, 3);
+		const int32 Era = FMath::Clamp(static_cast<int32>(XWEra::GetEra(World)), 0, 3);
 		FRandomStream& Stream = World.GetRandom(EXWRandom::Oracle);
 		float Total = 0.0f;
 		for (const FOracleRewardDef& R : RewardRows()) { Total += R.Weight[Era]; }
@@ -518,12 +516,12 @@ namespace
 		}
 		FItemInstance Item;
 		Item.DefId = Pick->Id == TEXT("Reroll") ? RerollId : GrowthId;
-		if (Pick->Id == TEXT("Growth")) { Item.Subject = FName(GetAttributeId((EAttribute)Stream.RandRange(0, (int32)EAttribute::Num - 1))); }   // 哪一维抽到时定
+		if (Pick->Id == TEXT("Growth")) { Item.Subject = FName(GetAttributeId(static_cast<EAttribute>(Stream.RandRange(0, static_cast<int32>(EAttribute::Num) - 1)))); }   // 哪一维抽到时定
 		OutItem = XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
 		return OutItem.IsSet() ? Pick->Id : NAME_None;
 	}
 
-	/** 恩赐（完成时当场发，用户 11-12 定甲）：尊敬 +、犹格送一份神性进国库（受一年的额度限制）、另从奖池抽一件进首都库 */
+	/** 恩赐（完成时当场发）：尊敬 +、犹格送一份神性进国库（受一年的额度限制）、另从奖池抽一件进首都库 */
 	void Grant(FXWWorld& World, FOracleCard& Card, FCivilizationHandle Civ)
 	{
 		const FOracleParams& P = Params();
@@ -531,21 +529,21 @@ namespace
 		const FGodHandle Yog = World.GetGods().FindPlayerGod();
 		if (FGod* God = World.GetGods().Find(Yog))
 		{
-			const float Tier = (float)FMath::Clamp((int32)XWEra::GetEra(World) + 1, 1, 4);
+			const float Tier = static_cast<float>(FMath::Clamp(static_cast<int32>(XWEra::GetEra(World)) + 1, 1, 4));
 			const float Given = FMath::Min3(P.DivinityPerTier * Tier, XWDivinityFlow::GetGiftBudget(World, Yog), FMath::Max(0.0f, God->Divinity - 1.0f));
 			if (Given > 0.0f)
 			{
 				God->Divinity -= Given;
 				XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, Given, TEXT("OracleDone"));
 				XWDivinityFlow::NoteGiven(World, Yog, Given);
-				Card.GivenDivinity = Given;   // 只记下（揭晓卡、结算屏读，7-3 甲）
+				Card.GivenDivinity = Given;   // 只记下（揭晓卡、结算屏读）
 			}
 		}
-		Card.Gift = GiveReward(World, Civ, Card.GiftItem);   // 另从奖池抽一件（内容审核第 3 批）
+		Card.Gift = GiveReward(World, Civ, Card.GiftItem);   // 另从奖池抽一件
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Oracle] grace for %s: %s"), *Card.Arcana.ToString(), Card.Gift.IsNone() ? TEXT("-") : *Card.Gift.ToString());
 	}
 
-	/** 编年史记一笔（第 144 问）：办成、到期；关系事件「办成神谕，本国人尊敬王」读它 */
+	/** 编年史记一笔：办成、到期；关系事件「办成神谕，本国人尊敬王」读它 */
 	void NoteCard(FXWWorld& World, const FOracleCard& Card, FCivilizationHandle Civ, EChronicleKind Kind)
 	{
 		if (!Civ.IsSet()) { return; }
@@ -573,7 +571,7 @@ namespace
 		NoteCard(World, Card, Civ, EChronicleKind::OracleExpired);
 	}
 
-	/** 完成：记下做的是哪一项，当场发恩赐（用户 11-12 定甲）；下一次临世结算时这张只展示得了什么 */
+	/** 完成：记下做的是哪一项，当场发恩赐；下一次临世结算时这张只展示得了什么 */
 	void MarkDone(FXWWorld& World, FOracleCard& Card, FName Item)
 	{
 		Card.Status = EOracleCardStatus::Done;
@@ -583,7 +581,7 @@ namespace
 		const FCivilizationHandle YogCiv = XWYogStart::FindYogCivilization(World);
 		Grant(World, Card, YogCiv);
 		NoteCard(World, Card, YogCiv, EChronicleKind::OracleFulfilled);
-		YogBelieversTowardYog(World, YogCiv, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));   // 第 119 问：办成让信犹格的人更信、更畏（用户 126 问甲）
+		YogBelieversTowardYog(World, YogCiv, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));   // 办成让信犹格的人更信、更畏
 	}
 
 	/** 还没做的牌里，算数的项对得上 Key（如 Edict:Reward、Case:Any@Act.Approve）的记完成（同时只开一张） */
@@ -607,7 +605,7 @@ namespace
 		const FString Edict = TEXT("Edict:") + EdictId.ToString();
 		if (D == Edict) { return true; }
 		if (!D.StartsWith(Edict + TEXT("@"))) { return false; }
-		const FString Want = D.RightChop(Edict.Len() + 1);   // 「@限定」照事件的细目比（内容审核第 3 批，用户 11-12 定甲）
+		const FString Want = D.RightChop(Edict.Len() + 1);   // 「@限定」照事件的细目比
 		const FString Det = Detail.ToString();
 		if (Want == TEXT("Extort")) { return Det == TEXT("Gold") || Det == TEXT("Person") || Det == TEXT("Vassal"); }   // 以战相胁：钱、交人、称臣
 		return !Detail.IsNone() && Want == Det;
@@ -633,8 +631,8 @@ namespace
 		TryFulfil(World, [&Key](const FString& D) { return D == Key; });
 	}
 	FXWEventListenerRegistrar GOracleListen(&OnOracleEvent, nullptr);
-	struct FOraclePowerRegistrar { FOraclePowerRegistrar() { XWYogAbilities::SetPowerListener(&XWOracles::OnPowerUsed); } } GOraclePower;   // 用了权能（C2）
-	/** 主角放大招就是「万门归一」（内容审核第 3 批） */
+	struct FOraclePowerRegistrar { FOraclePowerRegistrar() { XWYogAbilities::SetPowerListener(&XWOracles::OnPowerUsed); } } GOraclePower;   // 用了权能
+	/** 主角放大招就是「万门归一」 */
 	void OnUltimateCast(FXWWorld& World, FPersonHandle Caster) { if (Caster == World.GetProtagonist()) { XWOracles::OnPowerUsed(World, TEXT("GateOfAll")); } }
 	struct FOracleCastRegistrar { FOracleCastRegistrar() { XWUltimates::SetCastListener(&OnUltimateCast); } } GOracleCast;
 
@@ -660,7 +658,7 @@ const FOracleItemDef* FindItem(FName Id)
 
 bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemDef& Item)
 {
-	for (const FString& D : Item.Done)   // 内容审核第 3 批：按「做了」的种现判，`L` 标记删了
+	for (const FString& D : Item.Done)   // 按「做了」的种现判
 	{
 		if (D.StartsWith(TEXT("Edict:")))
 		{
@@ -668,7 +666,7 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 			Id.Split(TEXT("@"), &Id, nullptr);
 			const FEdictDef* Def = XWEdicts::Find(FName(*Id));
 			const bool bKing = Def && (Def->Route == FName(TEXT("Edict")) || Def->Route == FName(TEXT("Entry")) || Def->Route == FName(TEXT("Free")));   // 王自己下的都算：召见、召回、指派专人、考绩
-			if (bKing && Def->Status.IsNone() && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
+			if (bKing && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
 		}
 		else if (D.StartsWith(TEXT("Case:")))
 		{
@@ -676,7 +674,7 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 			D.Split(TEXT("@"), nullptr, &Act);
 			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）
 		}
-		else if (D == TEXT("Power:LookPerson") || D == TEXT("Power:Appear")) { return true; }   // 看这个人、现身（C2）：开局就有
+		else if (D == TEXT("Power:LookPerson") || D == TEXT("Power:Appear")) { return true; }   // 看这个人、现身：开局就有
 		else if (D == TEXT("Power:GateOfAll"))   // 万门归一：主角解封了
 		{
 			const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
@@ -686,7 +684,7 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 		{
 			if (SegmentChecker() && SegmentChecker()(World, Civ, FName(*D.RightChop(8)))) { return true; }
 		}
-		else if (D == TEXT("World:AdamFreed"))   // 亚当还关着、到了蒸汽（11-07 定蒸汽可救）
+		else if (D == TEXT("World:AdamFreed"))   // 亚当还关着、到了蒸汽（蒸汽可救）
 		{
 			if (World.GetEntities().FindPerson(World.Adam) && !XWAdam::IsFreed(World) && XWEra::GetEra(World) >= EEra::Steam) { return true; }
 		}
@@ -754,7 +752,7 @@ void OnCourtOpened(FXWWorld& World)
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet()) { return; }
 	const int32 CourtNo = World.Court.CourtNo;
-	for (FOracleCard& Card : World.Oracles.Cards)   // 先结算上一张：没完成的给惩罚；完成的当场已发恩赐，这里只收起（用户 11-12）
+	for (FOracleCard& Card : World.Oracles.Cards)   // 先结算上一张：没完成的给惩罚；完成的当场已发恩赐，这里只收起
 	{
 		if (Card.bSettled || Card.Court >= CourtNo) { continue; }
 		Card.bSettled = true;
@@ -877,7 +875,7 @@ bool GetGrace(const FXWWorld& World, const FOracleCard& Card, FOracleSettlement&
 	Out.Card = &Card;
 	Out.bDone = true;
 	Out.Respect = Params().RespectDone;
-	Out.Divinity = Card.GivenDivinity;   // 牌上记的实数（7-3 甲；受一年额度限制，可能比参数少）
+	Out.Divinity = Card.GivenDivinity;   // 牌上记的实数（受一年额度限制，可能比参数少）
 	Out.Gift = Card.Gift;
 	Out.GiftItem = Card.GiftItem;
 	return true;
@@ -908,7 +906,7 @@ namespace
 {
 	void ProvideBlight(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		XW_DIAG_SCOPE("Mod: Blight");   // 性能取样（L9c 加成提速）
+		XW_DIAG_SCOPE("Mod: Blight");   // 性能取样
 		if (Target.Scope != EModifierScope::City) { return; }
 		const float Pct = XWOracles::GetBlightPercent(World, Target.City);
 		if (Pct <= 0.0f) { return; }

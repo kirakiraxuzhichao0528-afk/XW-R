@@ -10,10 +10,10 @@ namespace XWRules
 namespace
 {
 	/** 派一个人出城做这份工作：出城那一格挑离目标最近的；成了就记上工作 */
-	/** 外派工作对应的差事种类（传教、出征；L3b-6）：别的工作不开差事 */
+	/** 外派工作对应的差事种类（传教、出征）：别的工作不开差事 */
 	FName JobErrandKind(EPersonJobKind Kind)
 	{
-		switch (Kind)   // L9c 派遣树：派出城的外派工作都记一桩差事（用户定）；建改良到了那一格开 TileWork，探宝、闯神迹到了探索点由探索开它自己的「探索」差事（这里再开会占住队长、进不去）
+		switch (Kind)   // 派出城的外派工作都记一桩差事；建改良到了那一格开 TileWork，探宝、闯神迹到了探索点由探索开它自己的「探索」差事（这里再开会占住队长、进不去）
 		{
 		case EPersonJobKind::Preach:     return TEXT("Preach");
 		case EPersonJobKind::Expedition: return TEXT("Expedition");
@@ -27,9 +27,9 @@ namespace
 }
 
 /**
- * 「在路上」差事（2.0 落地 B5-5，主会话定）：外派工作里自己没有差事的几种——建改良、探查藏宝点、闯神迹在路上那一段，召回——
+ * 「在路上」差事：外派工作里自己没有差事的几种——建改良、探查藏宝点、闯神迹在路上那一段，召回——
  * 派出时开一桩 `Travel`（Goal = 去做什么，目标 = 去哪），到了地方开正式那一桩时自动收尾（差事账里城里的岗位那一套），召回进了城收尾。
- * 让差事账看得到每个实际占着做事的人；走路的打算是差事账里的一段 `Errands.Walks`（2.0 落地 B8c）
+ * 让差事账看得到每个实际占着做事的人；走路的打算是差事账里的一段 `Errands.Walks`
  */
 const FName TravelKind(TEXT("Travel"));
 
@@ -58,7 +58,7 @@ void EnsureTravelErrand(FXWWorld& World, FPersonHandle Who, const FPersonJob& Jo
 
 namespace
 {
-	/** 派出去传教、出征时开一桩差事：差事记期限、进展、结果，走路还是这里的外派工作带着（L3b-6） */
+	/** 派出去传教、出征时开一桩差事：差事记期限、进展、结果，走路还是这里的外派工作带着 */
 	void StartJobErrand(FXWWorld& World, FPersonHandle Who, const FPersonJob& Job)
 	{
 		EnsureTravelErrand(World, Who, Job);   // 建改良、探查、闯神迹、召回：先记「在路上」
@@ -66,7 +66,7 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (const FErrand* Old = XWErrands::FindOngoingOf(World, Who); Old && Old->Kind != Kind && (Old->Kind == TEXT("Garrison") || Old->Kind == TEXT("Scout")))
 		{
-			XWErrands::Finish(World, Old->Id, true);   // 换了外派工作（驻守、侦察换成别的）：旧的那桩收尾（一人一事，2.0 落地 B5-5）
+			XWErrands::Finish(World, Old->Id, true);   // 换了外派工作（驻守、侦察换成别的）：旧的那桩收尾（一人一事）
 		}
 		if (Kind.IsNone() || !P || XWErrands::IsBusy(World, Who)) { return; }
 		FErrandOrder Order;
@@ -90,7 +90,7 @@ namespace
 		const FXWCommand* Best = nullptr;
 		int32 BestDist = MAX_int32;
 		// 没有目标格（寻访邻国只给了要找的那座城，路边走边找）：出城就行，挑第一格。
-		// 原来拿 INDEX_NONE 去量距离会炸；机构的寻访邻国一直没人研到、走不到这里，数值统一调第一组修了文化树干以后才走到
+		// 拿 INDEX_NONE 去量距离会炸
 		const bool bNoTarget = !World.GetGrid().IsValidIndex(TargetTile);
 		for (const FXWCommand& C : Obs.Actions)
 		{
@@ -107,15 +107,15 @@ namespace
 		return true;
 	}
 
-	/** 一直做下去的外派工作（驻守、自动探索）：派遣一来先撂下（L9c 派遣树，用户定） */
+	/** 一直做下去的外派工作（驻守、自动探索）：派遣一来先撂下 */
 	bool IsOngoingJob(EPersonJobKind Kind) { return Kind == EPersonJobKind::Garrison || Kind == EPersonJobKind::Scout || Kind == EPersonJobKind::Return; }   // 召回路上再派遣：照新的走
 
-	/** 撂下一直做的活：驻守、自动探索的工作放下；当着专家的先离岗（L9c 派遣树） */
+	/** 撂下一直做的活：驻守、自动探索的工作放下；当着专家的先离岗 */
 	void DropOngoingWork(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who)
 	{
 		if (const FErrand* E = XWErrands::FindOngoingOf(World, Who)) { XWErrands::Finish(World, E->Id, true); }   // 一直做的那一桩差事收尾
 		if (const FPersonJob* Job = World.Errands.Walks.Find(Who); Job && IsOngoingJob(Job->Kind)) { World.Errands.Walks.Remove(Who); }
-		if (const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who); Post.IsSet())   // 在楼里工作的先出来（2.0 落地 B5：离岗指令删了）
+		if (const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who); Post.IsSet())   // 在楼里工作的先出来
 		{
 			World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities());
 		}
@@ -129,18 +129,18 @@ namespace
 		C.Reason = Why;
 		if (!IssueOne(World, Stats, C)) { return false; }
 		World.Errands.Walks.Add(Who, Job);
-		StartJobErrand(World, Who, Job);   // 传教、出征是一桩差事（第一版落地 L3b-6，用户定乙）
+		StartJobErrand(World, Who, Job);   // 传教、出征是一桩差事
 		++Stats.Dispatched;
 		return true;
 	}
 
-	// ---- 派遣（第一版落地 L8c6-1 起；L9c 派遣树 P5：首都的人也下派遣）：王下派遣（过听令） ----
+	// ---- 派遣（首都的人也下派遣）：王下派遣（过听令） ----
 
 	struct FSendEdictDef { EPersonJobKind Kind; const TCHAR* Edict; };
 	const FSendEdictDef SendEdictDefs[] = {
 		{ EPersonJobKind::FoundCity, TEXT("SendFoundCity") }, { EPersonJobKind::Explore, TEXT("SendExplore") }, { EPersonJobKind::Preach, TEXT("Preach") },
 		{ EPersonJobKind::Trial, TEXT("SendTrial") }, { EPersonJobKind::Rescue, TEXT("SendRescue") }, { EPersonJobKind::Expedition, TEXT("SendExpedition") },
-		{ EPersonJobKind::Improve, TEXT("SendImprove") }, { EPersonJobKind::Garrison, TEXT("SendGarrison") }, { EPersonJobKind::Scout, TEXT("SendScout") },   // L9c 派遣树：让人做事的都进派遣
+		{ EPersonJobKind::Improve, TEXT("SendImprove") }, { EPersonJobKind::Garrison, TEXT("SendGarrison") }, { EPersonJobKind::Scout, TEXT("SendScout") },   // 让人做事的都进派遣
 	};
 
 	FName SendEdictOf(EPersonJobKind Kind)
@@ -155,8 +155,8 @@ namespace
 		return EPersonJobKind::Num;
 	}
 
-	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、过听令）；
-	 *  律令之前只有开国者、没有王（下不了敕令），照旧直接派 */
+	/** 这个人派出去要不要王下派遣：有王、不是王本人（首都的人也下派遣、过听令）；
+	 *  律令之前只有开国者、没有王（下不了敕令），直接派 */
 	bool NeedsSendEdict(const FXWWorld& World, FPersonHandle Who, EPersonJobKind Kind)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
@@ -177,7 +177,7 @@ namespace
 			Job.Home = C.City.IsSet() ? C.City : World.GetCities().GetCityOf(OutTeam[I]);
 			Job.TargetTile = C.Tiles.IsValidIndex(I) ? C.Tiles[I] : (C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE);
 			Job.TargetCity = C.TargetCity;
-			if (Job.TargetTile == INDEX_NONE && Job.Kind == EPersonJobKind::Preach)   // 只给了城（玩家下的传教）：站到城边能站的一格（L9c 派遣树：原来敕令传教在差事里排）
+			if (Job.TargetTile == INDEX_NONE && Job.Kind == EPersonJobKind::Preach)   // 只给了城（玩家下的传教）：站到城边能站的一格
 			{
 				const FCity* City = World.GetCities().Find(C.TargetCity);
 				const FPerson* P = World.GetEntities().FindPerson(OutTeam[I]);
@@ -204,7 +204,7 @@ namespace
 		return P && P->IsOnMap() && !World.GetCities().GetCityOf(Who).IsSet();
 	}
 
-	/** 改良这类在城里管的派遣由谁经手（两个入口梳理 T5；改良归城主是 D7-2 第七节，起草人推断照城主空缺的规则走）：
+	/** 改良这类在城里管的派遣由谁经手（改良归城主是 D7-2 第七节；照城主空缺的规则走是推断）：
 	 *  城主在任且不是王 → 城主；城主是王本人或空缺 → 机构代管（CityStandIn）；别的派遣不在这里填 */
 	FPersonHandle CityHandlerFor(const FXWWorld& World, const FPersonJob& Job)
 	{
@@ -243,23 +243,23 @@ namespace
 		const FPerson* Lead = World.GetEntities().FindPerson(C.Actor);
 		if (!Lead) { return false; }
 		FRuleStats& Stats = World.RuleStats.FindOrAdd(Lead->Civilization);
-		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, static_cast<int32>(ECommandVerb::Num)); }
 		bool bLead = false;
-		for (FPersonJob& J : Jobs) { J.Delegate = C.Delegate; }   // 经手人跟着这一趟走（第 188 问甲）
+		for (FPersonJob& J : Jobs) { J.Delegate = C.Delegate; }   // 经手人跟着这一趟走
 		for (int32 I = 0; I < Team.Num(); ++I)
 		{
-			DropOngoingWork(World, Stats, Team[I]);   // 先撂下手头一直做的活（L9c 派遣树）
+			DropOngoingWork(World, Stats, Team[I]);   // 先撂下手头一直做的活
 			const bool bOk = IsOutside(World, Team[I]) ? (World.Errands.Walks.Add(Team[I], Jobs[I]), StartJobErrand(World, Team[I], Jobs[I]), ++Stats.Dispatched, true) : SendOutNow(World, Stats, Team[I], Jobs[I], C.Reason);
 			if (I == 0) { bLead = bOk; }
 		}
 		return bLead;
 	}
 
-	/** 城里的岗位（L9c 派遣树）：派遣「耕地」「专家岗」就是替他下原来的个人指令（耕这一格 / 当专家），来源记规则 */
+	/** 城里的岗位：派遣「耕地」「专家岗」就是替他下个人指令（耕这一格 / 当专家），来源记规则 */
 	FXWCommand PostOrderOf(const FXWCommand& C)
 	{
 		FXWCommand O;
-		O.Verb = ECommandVerb::WorkTile;   // 进楼、耕地都是「在这一格工作」（2.0 落地 B5）
+		O.Verb = ECommandVerb::WorkTile;   // 进楼、耕地都是「在这一格工作」
 		O.Issuer = C.Actor;
 		O.Source = ECommandSource::Rule;
 		O.Tile = C.Tiles.Num() > 0 ? C.Tiles[0] : C.Tile;
@@ -280,12 +280,12 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(C.Actor);
 		if (!P) { return false; }
 		FRuleStats& Stats = World.RuleStats.FindOrAdd(P->Civilization);
-		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, static_cast<int32>(ECommandVerb::Num)); }
 		DropOngoingWork(World, Stats, C.Actor);
 		const FXWCommand O = PostOrderOf(C);
 		if (!XWCommand::Issue(World, O).bOk) { return false; }
-		FErrandOrder Order;   // 记一桩一直做的差事（L9c 派遣树，用户定每种派遣都记账）
-		Order.Kind = FName(TEXT("Farm"));   // 去格上工作：地或楼都记这一种（内容审核第 8 批，用户 11-12 定乙）
+		FErrandOrder Order;   // 记一桩一直做的差事（每种派遣都记账）
+		Order.Kind = FName(TEXT("Farm"));   // 去格上工作：地或楼都记这一种
 		Order.Issuer = FNetNode::Of(C.Issuer);
 		Order.Beneficiary = FHolder::Treasury(P->Civilization);
 		Order.Leader = C.Actor;
@@ -295,7 +295,7 @@ namespace
 		return true;
 	}
 
-	/** 召回（L9c 第 11 行界面，用户定：给玩家打断派遣，AI 不用）：对象是本国在外面、或手上有外派工作 / 差事的人 */
+	/** 召回（给玩家打断派遣，AI 不用）：对象是本国在外面、或手上有外派工作 / 差事的人 */
 	bool CheckRecall(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(C.Target);
@@ -324,7 +324,7 @@ namespace
 		Job.Home = P->FromCity;
 		Job.SinceTurn = World.GetCurrentTurn();
 		World.Errands.Walks.Add(C.Target, Job);
-		EnsureTravelErrand(World, C.Target, Job);   // 召回也记「在路上」，进了城收尾（B5-5）
+		EnsureTravelErrand(World, C.Target, Job);   // 召回也记「在路上」，进了城收尾
 		return true;
 	}
 
@@ -348,7 +348,7 @@ namespace
 	} GRegisterSendEdicts;
 }
 FSendContext& SendContext() { static FSendContext C; return C; }
-/** 开拓类那几片（探查、探索点、探路、建城、出征、闯神迹、从城里派人救人）只在机构职守、别国的单独一格、列候选时跑（T1）；派人树本身不再以王的名义下 */
+/** 开拓类那几片（探查、探索点、探路、建城、出征、闯神迹、从城里派人救人）只在机构职守、别国的单独一格、列候选时跑；派人树本身不以王的名义下 */
 bool& DutyRunning() { static bool b = false; return b; }
 bool& SlotRunning() { static bool b = false; return b; }
 bool LeftToDuty(const FXWWorld& World, FCivilizationHandle Civ) { (void)World; (void)Civ; return !DutyRunning() && !SlotRunning() && !SendContext().Collect; }
@@ -356,8 +356,8 @@ bool LeftToDuty(const FXWWorld& World, FCivilizationHandle Civ) { (void)World; (
 namespace
 {
 	/**
-	 * 派一队人出城做这份工作（Team[0] 领头）：王本人直接走；别的人王下一道派遣（L9c 起首都的人也是）（领头的人听令）。
-	 * 机构职守派的记经手人（T3，不替王答讨价还价）；列候选时只记下不派。返回领头的派没派成
+	 * 派一队人出城做这份工作（Team[0] 领头）：王本人直接走；别的人王下一道派遣（首都的人也是）（领头的人听令）。
+	 * 机构职守派的记经手人（不替王答讨价还价）；列候选时只记下不派。返回领头的派没派成
 	 */
 	bool SendTeamNow(FXWWorld& World, FRuleStats& Stats, const TArray<FPersonHandle>& Team, const TArray<FPersonJob>& Jobs, const FString& Why);
 	FPersonHandle CityHandlerFor(const FXWWorld& World, const FPersonJob& Job);
@@ -366,7 +366,7 @@ bool SendTeam(FXWWorld& World, FRuleStats& Stats, const TArray<FPersonHandle>& T
 {
 	if (Team.Num() == 0 || Jobs.Num() != Team.Num()) { return false; }
 	FSendContext& Ctx = SendContext();
-	if (Ctx.Collect)   // 只列候选（T1）：记下这一队，不派
+	if (Ctx.Collect)   // 只列候选：记下这一队，不派
 	{
 		XWRules::FExpandCandidate& X = Ctx.Collect->AddDefaulted_GetRef();
 		X.Edict = SendEdictOf(Jobs[0].Kind);
@@ -411,9 +411,9 @@ namespace
 		E.TargetCity = Jobs[0].TargetCity;
 		if (!Jobs[0].Id.IsNone()) { E.Ids.Add(Jobs[0].Id); }
 		E.Reason = Why;
-		E.Delegate = SendContext().Delegate.IsSet() ? SendContext().Delegate : CityHandlerFor(World, Jobs[0]);   // 经手人（T3）；改良由城主经手（T5，推断）
-		if (!E.Delegate.IsSet() && World.IsPlayerControlled(P->Civilization) && Jobs[0].Kind == EPersonJobKind::Improve) { return false; }   // 犹格之国的城没人经手：今年不派（第 174 问甲）
-		FCommandResult R = XWAIDecisions::IssueAsKing(World, E);   // 讨价还价不再替玩家答（T8）：机构代下的按拖延算，王亲自下的进谕令单
+		E.Delegate = SendContext().Delegate.IsSet() ? SendContext().Delegate : CityHandlerFor(World, Jobs[0]);   // 经手人；改良由城主经手
+		if (!E.Delegate.IsSet() && World.IsPlayerControlled(P->Civilization) && Jobs[0].Kind == EPersonJobKind::Improve) { return false; }   // 犹格之国的城没人经手：今年不派
+		FCommandResult R = XWAIDecisions::IssueAsKing(World, E);   // 讨价还价不替玩家答：机构代下的按拖延算，王亲自下的进谕令单
 		XWDiag::Count(TEXT("SendEdict"), FName(*(E.Id.ToString() + TEXT(".") + (R.bOk ? FString(TEXT("Ok")) : R.Code))), P->Civilization.Index);
 		return R.bOk;
 	}
@@ -424,7 +424,7 @@ bool SendOut(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who, const FPerso
 	return SendTeam(World, Stats, { Who }, { Job }, Why);
 }
 
-// ---- 建改良（d2） ----
+// ---- 建改良 ----
 
 /** 从 From 走不走得到 To：只走见过的格、不穿城；给了 Walker 再按他的边界规则绕开不让进的领土（口径同 MoveToward，控制区、被占不算） */
 bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, const FMovementCostParams& Params, int32 From, int32 To, FPersonHandle Walker)
@@ -445,13 +445,13 @@ bool PathExists(const FXWWorld& World, const FCivilizationKnowledge& Knowledge, 
 /** 本文明的人一般怎么走：世界通用参数 + 点没点亮航海、攀岩，各神的地形特色 */
 FMovementCostParams CivWalkParams(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
-	FMovementCostParams Walk = XWMovement::GetBaseMovementParams(World);   // 路按世界时代（内容审核第 9 批）
+	FMovementCostParams Walk = XWMovement::GetBaseMovementParams(World);   // 路按世界时代
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return Walk; }
-	Walk.bAbyssEnterable = true;   // 寻路不避开吞舟渊（用户 11-12 定 D 乙）
+	Walk.bAbyssEnterable = true;   // 寻路不避开吞舟渊
 	Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ->Progress, World.GetTrees());
-	Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, World.GetTrees());   // 攀岩（L2a-3）
-	XWHomeTerrain::FillMovement(World, CivHandle, Walk);   // 各神的地形特色（2.0 落地 B2-12）：克苏鲁的海、哈斯塔的山
+	Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, World.GetTrees());   // 攀岩
+	XWHomeTerrain::FillMovement(World, CivHandle, Walk);   // 各神的地形特色：克苏鲁的海、哈斯塔的山
 	return Walk;
 }
 
@@ -495,7 +495,7 @@ FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivH
 	TSet<int32> Worked;
 	for (const TPair<FPersonHandle, int32>& W : City.WorkAssignments) { Worked.Add(W.Value); }
 	const float WorkedBonus = XWAIRules::GetThreshold(TEXT("WorkedTileBonus"));
-	const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+	const int32 SafeDistance = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 	const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 	TArray<FImproveTarget> Candidates;
 	// 人得站得上去才建得了（渔船在海岸、湖泊：没点亮航海就到不了）
@@ -505,9 +505,9 @@ FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivH
 	World.GetGrid().GetNeighbors(City.CenterTile, Ring);
 	Ring.RemoveAll([&World, &Walk](int32 T) { return !XWMovement::IsStandable(World.GetMap(), T, Walk); });
 	const FCityHandle CityHandle = World.GetCities().GetTileOwner(City.CenterTile);
-	const bool bFloodRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Flood);   // 减灾的改良估分（2.0 落地 B5-10）
+	const bool bFloodRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Flood);   // 减灾的改良估分
 	const bool bDroughtRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Drought);
-	const bool bFireRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Fire);   // 会烧的城：林场的防火（2.0 落地 B8b）
+	const bool bFireRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Fire);   // 会烧的城：林场的防火
 	TArray<int32> Tiles = City.OwnedTiles;
 	Tiles.Sort();   // 同分取格号小的：确定
 	for (int32 Tile : Tiles)
@@ -528,12 +528,12 @@ FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivH
 			const float Gain = XWAIRules::WeightedYield(AfterYields, Civ) - Before;
 			const bool bWorked = Worked.Contains(Tile);
 			float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
-			if (const FResourceDefinition* Res = Seen.Resource.IsValid() ? XWResources::Find(Seen.Resource) : nullptr;   // 开战略资源、奇珍：进的是存量不是产出，另加分（L9c 货物流通收拢：b50l 各国领土里的战略资源格大多没开，打造卡在战略资源）
+			if (const FResourceDefinition* Res = Seen.Resource.IsValid() ? XWResources::Find(Seen.Resource) : nullptr;   // 开战略资源、奇珍：进的是存量不是产出，另加分（各国领土里的战略资源格常没开，打造会卡在战略资源）
 				Res && (Res->Class == EResourceClass::Strategic || Res->Class == EResourceClass::Luxury) && Def.Improves(Res->Name) && XWResources::IsVisibleTo(*Res, &Civ->Progress))
 			{
 				Score += XWAIRules::GetThreshold(Res->Class == EResourceClass::Strategic ? TEXT("ImproveStrategicBonus") : TEXT("ImproveLuxuryBonus"));
 			}
-			for (const FModifierEntry& M : Def.Mitigation)   // 减灾的改良（堤坝、水渠，2.0 落地 B5-10）：这城会闹这种灾、这一格还没被护着才加分
+			for (const FModifierEntry& M : Def.Mitigation)   // 减灾的改良（堤坝、水渠）：这城会闹这种灾、这一格还没被护着才加分
 			{
 				const bool bRisk = M.Effect == TEXT("FloodGuard") ? bFloodRisk : M.Effect == TEXT("DroughtGuard") ? bDroughtRisk : M.Effect == TEXT("FireSpreadBlock") ? bFireRisk : false;
 				if (bRisk && !XWDisasters::IsGuarded(World, Tile, M.Effect)) { Score += XWAIRules::GetThreshold(TEXT("MitigationBonus"), Civ); break; }
@@ -557,7 +557,7 @@ FString ImproveWhy(const FXWWorld& World, const FImproveTarget& T, bool bShowGai
 	return XWText::Fmt(bShowGain ? TEXT("Rule.Why.ImproveGo") : TEXT("Rule.Why.ImproveGoNoGain"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Improvement"), FText::FromString(Def ? Def->DisplayName : T.Id.ToString()), TEXT("Gain"), XWText::Num(T.Gain, 1), TEXT("Worked"), FText::FromString(T.bWorked ? XWText::Str(TEXT("Rule.Why.Worked")) : FString()));
 }
 
-/** 他的主神爱不爱这种关系变化（神 → 兴趣「所爱」；L9c 神性与理性：求注视的人照这个去做事） */
+/** 他的主神爱不爱这种关系变化（神 → 兴趣「所爱」；求注视的人照这个去做事） */
 bool GazeGodLoves(const FXWWorld& World, FPersonHandle H, const TCHAR* Change)
 {
 	const FPerson* P = World.GetEntities().FindPerson(H);
@@ -566,7 +566,7 @@ bool GazeGodLoves(const FXWWorld& World, FPersonHandle H, const TCHAR* Change)
 }
 
 /**
- * 主教候选（L9c 神性与理性，用户定排岗）：司祭、理性容量 + 身上凝固的理性够主教门槛、体内神性还没到——在修行岗、圣地当专家凝聚最快
+ * 主教候选：司祭、理性容量 + 身上凝固的理性够主教门槛、体内神性还没到——在修行岗、圣地当专家凝聚最快
  */
 bool IsBishopCandidate(const FXWWorld& World, FPersonHandle H)
 {
@@ -580,27 +580,27 @@ bool IsBishopCandidate(const FXWWorld& World, FPersonHandle H)
 	return P->ReasonCapacity + Stored >= Thr && P->GetHeldDivinity() < Thr;
 }
 
-/** 这个人做这类工作的倾向倍数（个人目标；教派的教义倾向 2026-11-08 删，D2-6） */
+/** 这个人做这类工作的倾向倍数（个人目标） */
 float JobLean(const FXWWorld& World, FPersonHandle H, EPersonJobKind Kind)
 {
 	float Lean = 1.0f;
-	const FName Goal = XWAIDecisions::GetGoal(World, H);   // 个人目标（L8c6-7，题 3 甲）：求知的先去探索、闯神迹，敬神的先去传教
+	const FName Goal = XWAIDecisions::GetGoal(World, H);   // 个人目标：求知的先去探索、闯神迹，敬神的先去传教
 	if ((Goal == TEXT("AimKnowledge") && (Kind == EPersonJobKind::Explore || Kind == EPersonJobKind::Trial)) || (Goal == TEXT("AimFaith") && Kind == EPersonJobKind::Preach))
 	{
 		Lean *= XWAIRules::GetThreshold(TEXT("GoalJobLean"));
 	}
-	else if (Goal == TEXT("AimGaze") && Kind == EPersonJobKind::Preach && GazeGodLoves(World, H, TEXT("Change.Faith")))   // 求注视：主神爱「信仰传开」的先去传教（L9c 神性与理性）
+	else if (Goal == TEXT("AimGaze") && Kind == EPersonJobKind::Preach && GazeGodLoves(World, H, TEXT("Change.Faith")))   // 求注视：主神爱「信仰传开」的先去传教
 	{
 		Lean *= XWAIRules::GetThreshold(TEXT("GoalJobLean"));
 	}
 	return Lean;
 }
 
-/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲）；驻军不够时不派驻守要留的人（1e-2c-2）；教义倾向这类工作的人更先派（5j） */
-/** 派得出去的人（派遣的承办人要的，L9c 派遣树）：不是主角、成年、手上没有差事在办（人不能分身） */
+/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派；驻军不够时不派驻守要留的人；教义倾向这类工作的人更先派 */
+/** 派得出去的人（派遣的承办人要的）：不是主角、成年、手上没有差事在办（人不能分身） */
 bool IsSendable(const FXWWorld& World, FPersonHandle H, const FPerson& P)
 {
-	return !P.bProtagonist && !XWCommand::IsGranted(World, H) && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);   // 神授的人归玩家（L9c 神授）
+	return !P.bProtagonist && !XWCommand::IsGranted(World, H) && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);   // 神授的人归玩家
 }
 
 /** 在办不走路的差事（地块经营、历练……）：DecidePerson 不调走他，派了别的工作也不动 */
@@ -616,7 +616,7 @@ FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivili
 	FPersonHandle Pick;
 	float PickValue = TNumericLimits<float>::Max();
 	const FCityGarrison Garrison = City.Citizens.Num() > 0 ? XWLoyalty::GetGarrison(World.GetCities().GetCityOf(City.Citizens[0]), World) : FCityGarrison();
-	const float GarrisonNeed = XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * (float)Garrison.Leaning;
+	const float GarrisonNeed = XWAIRules::GetThreshold(TEXT("GarrisonStrengthPerLeaning")) * static_cast<float>(Garrison.Leaning);
 	for (FPersonHandle H : City.Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -635,16 +635,16 @@ FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivili
 /** 这座城还能再派几个人出去：⌊(城里 + 在外) ÷ 外派人口比⌋ − 在外，且城里至少留够；城边看得见敌人时不派（一出城就会回撤） */
 int32 DispatchRoom(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
 {
-	const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+	const int32 Danger = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 	if (VisibleThreatTiles(World, City.Civilization).ContainsByPredicate([&World, &City, Danger](int32 T) { return World.GetGrid().GetDistance(T, City.CenterTile) <= Danger; }))
 	{
 		return 0;
 	}
 	int32 Out = 0;
 	for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks) { if (J.Value.Home == CityHandle) { ++Out; } }
-	const int32 Ratio = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("OutworkPopulationRatio")));
+	const int32 Ratio = FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("OutworkPopulationRatio"))));
 	const int32 Pop = City.Citizens.Num();
-	return FMath::Min((Pop + Out) / Ratio - Out, Pop - (int32)XWAIRules::GetThreshold(TEXT("MinStayInCity")));
+	return FMath::Min((Pop + Out) / Ratio - Out, Pop - static_cast<int32>(XWAIRules::GetThreshold(TEXT("MinStayInCity"))));
 }
 
 } // namespace XWRules

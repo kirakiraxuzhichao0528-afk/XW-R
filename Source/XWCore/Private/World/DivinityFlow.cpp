@@ -39,7 +39,7 @@ void TickGods(FXWWorld& World)
 		if (God.BaseCap <= 0.0f) { God.BaseCap = God.Divinity; }   // 老的造神路径没写出生上限：开局的神性就是它
 		if (God.Divinity <= 0.0f)
 		{
-			God.State = EGodState::Fallen;   // 神性降到 0 就陨落（已关的挂起）；收尾在 `ReapFallenGods`
+			God.State = EGodState::Fallen;   // 神性降到 0 就陨落；收尾在 `ReapFallenGods`
 			UE_LOG(LogXWCore, Log, TEXT("[XW.DivinityFlow] %s's divinity reached 0: fallen"), *God.Name);
 			return;
 		}

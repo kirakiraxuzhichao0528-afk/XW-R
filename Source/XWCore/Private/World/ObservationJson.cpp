@@ -72,7 +72,7 @@ namespace
 {
 	FString HandleText(int32 Index, int32 Generation) { return FString::Printf(TEXT("%d.%d"), Index, Generation); }
 
-	/** 「名字（Id）」（文字表 `Prompt.Obs.Paren`，L8b-9） */
+	/** 「名字（Id）」（文字表 `Prompt.Obs.Paren`） */
 	FString ObsParen(const FString& Name, const FString& Id)
 	{
 		return XWText::StrF(TEXT("Prompt.Obs.Paren"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(Name) }, { TEXT("Id"), FText::FromString(Id) } });
@@ -120,7 +120,7 @@ namespace
 	}
 
 	/** 候选指令的一句中文说明（给大模型看；下令用同一个对象里的字段） */
-	/** 指令里一个 Id 的中文名：按指令种类先猜是哪张表，再挨个表查；查不到返回空串（g5b：给大模型列候选要看得懂） */
+	/** 指令里一个 Id 的中文名：按指令种类先猜是哪张表，再挨个表查；查不到返回空串（给大模型列候选要看得懂） */
 	FString IdDisplayName(const FXWWorld& World, const FXWCommand& C, FName Id)
 	{
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
@@ -147,7 +147,7 @@ namespace
 		return Name.IsEmpty() ? Id.ToString() : ObsParen(*Name, *Id.ToString());
 	}
 
-	/** 献上（第一版落地 L5b）：献谁 / 献什么，当场完成，理性全额归神 */
+	/** 献上：献谁 / 献什么，当场完成，理性全额归神 */
 	FString DescribeSacrifice(const FXWWorld& World, const FXWCommand& C)
 	{
 		FString VictimText = PersonName(World, C.Target);
@@ -318,7 +318,7 @@ namespace
 		{
 			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetNumberField(TEXT("turn"), E.Turn);
-			O->SetStringField(TEXT("kind"), E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindName(E.Kind)));
+			O->SetStringField(TEXT("kind"), E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindName(static_cast<EChronicleKind>(E.ChronicleKind))) : FString(GetWorldEventKindName(E.Kind)));
 			if (!E.SubjectName.IsEmpty()) { O->SetStringField(TEXT("subject"), E.SubjectName); }
 			if (!E.OtherName.IsEmpty()) { O->SetStringField(TEXT("other"), E.OtherName); }
 			if (E.City.IsSet()) { O->SetStringField(TEXT("city"), CityName(World, E.City)); }
@@ -333,11 +333,9 @@ namespace
 	}
 }
 
-FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPretty)
+/** 一个人的观察 JSON：自己（名字、序列、神性、四维、装备、术式、行动力、处境） */
+void PersonJsonSelf(const FXWWorld& World, const FPersonObservation& Obs, const TSharedRef<FJsonObject>& Root)
 {
-	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
-	Root->SetNumberField(TEXT("turn"), Obs.Turn);
-
 	// 自己
 	const FObservedSelf& Me = Obs.Self;
 	TSharedRef<FJsonObject> Self = MakeShared<FJsonObject>();
@@ -348,7 +346,7 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 	Self->SetNumberField(TEXT("divinity"), Me.Divinity);
 	Self->SetNumberField(TEXT("divinityCeiling"), Me.DivinityCeiling);
 	TSharedRef<FJsonObject> Attr = MakeShared<FJsonObject>();
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Attr->SetNumberField(GetAttributeName((EAttribute)A), FMath::RoundToFloat(Me.Attributes[A] * 10.0f) / 10.0f); }
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Attr->SetNumberField(GetAttributeName(static_cast<EAttribute>(A)), FMath::RoundToFloat(Me.Attributes[A] * 10.0f) / 10.0f); }
 	Self->SetObjectField(TEXT("attributes"), Attr);
 	TArray<TSharedPtr<FJsonValue>> Equip;
 	for (FItemHandle Item : Me.Equipment)
@@ -390,6 +388,14 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 		Self->SetObjectField(TEXT("battle"), B);
 	}
 	Root->SetObjectField(TEXT("self"), Self);
+}
+
+FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPretty)
+{
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("turn"), Obs.Turn);
+
+	PersonJsonSelf(World, Obs, Root);
 
 	Root->SetArrayField(TEXT("tiles"), TilesJson(World, Obs.Tiles, nullptr));
 	Root->SetArrayField(TEXT("people"), PeopleJson(World, Obs.People, INDEX_NONE));
@@ -446,12 +452,71 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 	return Write(Root, bPretty);
 }
 
-FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
+/** 城的观察 JSON：组合的部件（区域选址、神迹选址、打造），决策方挑好再下令 */
+void CityJsonParts(const FXWWorld& World, const FCityObservation& Obs, const FCity* City, const TSharedRef<FJsonObject>& Root)
 {
-	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
-	Root->SetNumberField(TEXT("turn"), Obs.Turn);
-	const FCity* City = World.GetCities().Find(Obs.City);
+	// 组合的部件：决策方挑好再下令
+	TArray<TSharedPtr<FJsonValue>> Sites;
+	for (const FPlacementParts& Parts : Obs.DistrictSites)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FBuildingDef* Def = XWBuilding::Find(Parts.Building);
+		O->SetStringField(TEXT("building"), NameAndId(Def ? Def->DisplayName : Parts.Building.ToString(), Parts.Building));
+		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
+		Sites.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("districtSites"), Sites);
+	Sites.Reset();
+	for (const FPlacementParts& Parts : Obs.WonderSites)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
+		O->SetStringField(TEXT("wonder"), Def ? NameAndId(Def->DisplayName, Parts.Wonder) : Parts.Wonder.ToString());
+		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
+		Sites.Add(MakeShared<FJsonValueObject>(O));
+	}
+	if (Sites.Num() > 0) { Root->SetArrayField(TEXT("wonderSites"), Sites); }
+	if (Obs.Craft.bListed)
+	{
+		const FCraftParts& Parts = Obs.Craft;
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("project"), Parts.Project.ToString());
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FName Id : Parts.Equipment)
+		{
+			const FEquipmentDef* Def = XWEquipment::Find(Id);
+			if (!ensureMsgf(Def, TEXT("[XW.Observation] Unknown equipment %s"), *Id.ToString())) { continue; }
+			TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("equipment"), NameAndId(Def->Name, Id));
+			E->SetNumberField(TEXT("appeasements"), Def->Appeasements);
+			E->SetStringField(TEXT("appeasementLeadAttributes"), XWEquipment::DescribePieces(*Def, TEXT(" | ")));   // 每件安抚物要的首项属性
+			E->SetNumberField(TEXT("luxuryUnits"), Def->LuxuryUnits);
+			E->SetNumberField(TEXT("strategicUnits"), Def->StrategicUnits);
+			E->SetNumberField(TEXT("gold"), Round1(XWCrafting::GetGoldCost(Id)));
+			A.Add(MakeShared<FJsonValueObject>(E));
+		}
+		O->SetArrayField(TEXT("equipment"), A);
+		A.Reset();
+		for (FItemHandle H : Parts.Appeasements) { A.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
+		O->SetArrayField(TEXT("appeasements"), A);
+		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+		for (const TPair<const TCHAR*, const TArray<FName>*>& Side : { TPair<const TCHAR*, const TArray<FName>*>(TEXT("luxuries"), &Parts.Luxuries), TPair<const TCHAR*, const TArray<FName>*>(TEXT("strategics"), &Parts.Strategics) })
+		{
+			A.Reset();
+			for (FName Id : *Side.Value)
+			{
+				const FResourceDefinition* Def = XWResources::Find(Id);
+				A.Add(MakeShared<FJsonValueString>(ObsParenCount(Def ? *Def->DisplayName : *Id.ToString(), *Id.ToString(), Civ ? Civ->GetStockpile(Id) : 0.0f)));
+			}
+			O->SetArrayField(Side.Key, A);
+		}
+		Root->SetObjectField(TEXT("craft"), O);
+	}
+}
 
+/** 城的观察 JSON：本城（产出、国库、队列、项目、区域、城防、城库） */
+void CityJsonSelf(const FXWWorld& World, const FCityObservation& Obs, const FCity* City, const TSharedRef<FJsonObject>& Root)
+{
 	// 本城
 	TSharedRef<FJsonObject> Me = MakeShared<FJsonObject>();
 	if (City)
@@ -473,11 +538,11 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		Me->SetStringField(TEXT("leaningTo"), Obs.LeaningTo);
 		Me->SetNumberField(TEXT("defectShare"), Round1(Obs.DefectShare * 100.0f));
 	}
-	if (Obs.ResistShare > 0.0f) { Me->SetNumberField(TEXT("resistShare"), Round1(Obs.ResistShare * 100.0f)); }   // 抵抗者占比（1e-2c）
+	if (Obs.ResistShare > 0.0f) { Me->SetNumberField(TEXT("resistShare"), Round1(Obs.ResistShare * 100.0f)); }   // 抵抗者占比
 	Me->SetNumberField(TEXT("morale"), Round1(Obs.Morale));
 	Me->SetStringField(TEXT("moraleLevel"), Obs.SerenityLevel);
 	TSharedRef<FJsonObject> Yields = MakeShared<FJsonObject>();
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Yields->SetNumberField(GetYieldName((EYieldType)Y), Round1(Obs.Yields.Get((EYieldType)Y))); }
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y) { Yields->SetNumberField(GetYieldName(static_cast<EYieldType>(Y)), Round1(Obs.Yields.Get(static_cast<EYieldType>(Y)))); }
 	Me->SetObjectField(TEXT("yields"), Yields);
 	TSharedRef<FJsonObject> Treasury = MakeShared<FJsonObject>();
 	for (EYieldType Y : { EYieldType::Gold, EYieldType::Divinity }) { Treasury->SetNumberField(GetYieldName(Y), Round1(Obs.Treasury.Get(Y))); }
@@ -528,6 +593,15 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (FItemHandle H : Obs.Vault) { Vault.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
 	Me->SetArrayField(TEXT("vault"), Vault);
 	Root->SetObjectField(TEXT("city"), Me);
+}
+
+FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
+{
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("turn"), Obs.Turn);
+	const FCity* City = World.GetCities().Find(Obs.City);
+
+	CityJsonSelf(World, Obs, City, Root);
 
 	// 市民
 	TArray<TSharedPtr<FJsonValue>> Citizens;
@@ -563,63 +637,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	}
 	Root->SetArrayField(TEXT("kingOrders"), KingOrders);
 
-	// 组合的部件：决策方挑好再下令
-	TArray<TSharedPtr<FJsonValue>> Sites;
-	for (const FPlacementParts& Parts : Obs.DistrictSites)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		const FBuildingDef* Def = XWBuilding::Find(Parts.Building);
-		O->SetStringField(TEXT("building"), NameAndId(Def ? Def->DisplayName : Parts.Building.ToString(), Parts.Building));
-		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
-		Sites.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("districtSites"), Sites);
-	Sites.Reset();
-	for (const FPlacementParts& Parts : Obs.WonderSites)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
-		O->SetStringField(TEXT("wonder"), Def ? NameAndId(Def->DisplayName, Parts.Wonder) : Parts.Wonder.ToString());
-		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
-		Sites.Add(MakeShared<FJsonValueObject>(O));
-	}
-	if (Sites.Num() > 0) { Root->SetArrayField(TEXT("wonderSites"), Sites); }
-	if (Obs.Craft.bListed)
-	{
-		const FCraftParts& Parts = Obs.Craft;
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("project"), Parts.Project.ToString());
-		TArray<TSharedPtr<FJsonValue>> A;
-		for (FName Id : Parts.Equipment)
-		{
-			const FEquipmentDef* Def = XWEquipment::Find(Id);
-			if (!Def) { continue; }
-			TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-			E->SetStringField(TEXT("equipment"), NameAndId(Def->Name, Id));
-			E->SetNumberField(TEXT("appeasements"), Def->Appeasements);
-			E->SetStringField(TEXT("appeasementLeadAttributes"), XWEquipment::DescribePieces(*Def, TEXT(" | ")));   // 每件安抚物要的首项属性（第 4 步 4c）
-			E->SetNumberField(TEXT("luxuryUnits"), Def->LuxuryUnits);
-			E->SetNumberField(TEXT("strategicUnits"), Def->StrategicUnits);
-			E->SetNumberField(TEXT("gold"), Round1(XWCrafting::GetGoldCost(Id)));
-			A.Add(MakeShared<FJsonValueObject>(E));
-		}
-		O->SetArrayField(TEXT("equipment"), A);
-		A.Reset();
-		for (FItemHandle H : Parts.Appeasements) { A.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
-		O->SetArrayField(TEXT("appeasements"), A);
-		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-		for (const TPair<const TCHAR*, const TArray<FName>*>& Side : { TPair<const TCHAR*, const TArray<FName>*>(TEXT("luxuries"), &Parts.Luxuries), TPair<const TCHAR*, const TArray<FName>*>(TEXT("strategics"), &Parts.Strategics) })
-		{
-			A.Reset();
-			for (FName Id : *Side.Value)
-			{
-				const FResourceDefinition* Def = XWResources::Find(Id);
-				A.Add(MakeShared<FJsonValueString>(ObsParenCount(Def ? *Def->DisplayName : *Id.ToString(), *Id.ToString(), Civ ? Civ->GetStockpile(Id) : 0.0f)));
-			}
-			O->SetArrayField(Side.Key, A);
-		}
-		Root->SetObjectField(TEXT("craft"), O);
-	}
+	CityJsonParts(World, Obs, City, Root);
 	return Write(Root, bPretty);
 }
 
@@ -637,11 +655,11 @@ namespace
 		O->SetNumberField(TEXT("total"), Round1(B.Total));
 		O->SetStringField(TEXT("level"), XWDiplomacy::GetOpinionLevelName(World, B.Total));
 		TSharedRef<FJsonObject> Parts = MakeShared<FJsonObject>();
-		if (B.Goodwill != 0.0f) { Parts->SetNumberField(TEXT("Goodwill"), Round1(B.Goodwill)); }   // 恩、怨（2.0 落地 B8-1）
+		if (B.Goodwill != 0.0f) { Parts->SetNumberField(TEXT("Goodwill"), Round1(B.Goodwill)); }   // 恩、怨
 		if (B.Grievance != 0.0f) { Parts->SetNumberField(TEXT("Grievance"), Round1(-B.Grievance)); }
-		for (int32 I = 0; I < (int32)EOpinionSource::Num; ++I)
+		for (int32 I = 0; I < static_cast<int32>(EOpinionSource::Num); ++I)
 		{
-			if (B.Contributions[I] != 0.0f) { Parts->SetNumberField(GetOpinionSourceName((EOpinionSource)I), Round1(B.Contributions[I])); }
+			if (B.Contributions[I] != 0.0f) { Parts->SetNumberField(GetOpinionSourceName(static_cast<EOpinionSource>(I)), Round1(B.Contributions[I])); }
 		}
 		O->SetObjectField(TEXT("parts"), Parts);
 		return O;
@@ -656,7 +674,7 @@ namespace
 		}
 		else
 		{
-			for (int32 T = 0; T < (int32)EYieldType::Num; ++T) { O->SetNumberField(GetYieldName((EYieldType)T), Round1(Y.Get((EYieldType)T))); }
+			for (int32 T = 0; T < static_cast<int32>(EYieldType::Num); ++T) { O->SetNumberField(GetYieldName(static_cast<EYieldType>(T)), Round1(Y.Get(static_cast<EYieldType>(T)))); }
 		}
 		return O;
 	}
@@ -687,7 +705,7 @@ namespace
 	TSharedRef<FJsonObject> DealItemJson(const FXWWorld& World, const FDealItem& D)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		const EDealItemKind Kind = (EDealItemKind)D.Kind;
+		const EDealItemKind Kind = static_cast<EDealItemKind>(D.Kind);
 		O->SetStringField(TEXT("kind"), GetDealItemKindId(Kind));
 		if (Kind == EDealItemKind::Gold || Kind == EDealItemKind::GoldPerTurn || Kind == EDealItemKind::Resource)
 		{
@@ -731,19 +749,75 @@ namespace
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("with"), CivName(World, With));
-		O->SetStringField(TEXT("kind"), GetDealItemKindId((EDealItemKind)A.Kind));
+		O->SetStringField(TEXT("kind"), GetDealItemKindId(static_cast<EDealItemKind>(A.Kind)));
 		if (A.Amount != 0.0f) { O->SetNumberField(TEXT("amount"), A.Amount); }
 		O->SetNumberField(TEXT("untilTurn"), A.UntilTurn);
 		return O;
 	}
 }
 
-FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
+/** 文明的观察 JSON：别国（各国的关系、情报、国力与可见的内情） */
+void CivJsonOthers(const FXWWorld& World, const FCivObservation& Obs, const TSharedRef<FJsonObject>& Root)
 {
-	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
-	Root->SetNumberField(TEXT("turn"), Obs.Turn);
-	const FCivilization* Civ = World.GetEntities().FindCivilization(Obs.Civ);
+	// 别国
+	TArray<TSharedPtr<FJsonValue>> Others;
+	for (const FObservedCiv& C : Obs.Others)
+	{
+		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("name"), CivName(World, C.Handle));
+		O->SetStringField(TEXT("intel"), GetIntelLayerName(C.Intel));
+		O->SetStringField(TEXT("relation"), GetDiplomaticStateName(static_cast<EDiplomaticState>(C.State)));
+		if (C.TruceUntil != INDEX_NONE && C.TruceUntil >= Obs.Turn) { O->SetNumberField(TEXT("truceUntil"), C.TruceUntil); }
+		if (C.bTheyOfferPeace) { O->SetBoolField(TEXT("theyOfferPeace"), true); }
+		if (C.bWeOfferPeace) { O->SetBoolField(TEXT("weOfferPeace"), true); }
+		if (C.State == static_cast<uint8>(EDiplomaticState::War)) { O->SetBoolField(TEXT("weDeclared"), C.bWeDeclared); }
+		O->SetObjectField(TEXT("myOpinion"), OpinionJson(World, C.MyOpinion));
+		if (C.MyFaithFriction != 0.0f) { O->SetNumberField(TEXT("myFaithFriction"), Round1(C.MyFaithFriction)); }
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FCityHandle H : C.SeenCities) { A.Add(MakeShared<FJsonValueString>(CityName(World, H))); }
+		O->SetArrayField(TEXT("seenCities"), A);
+		if (C.bTradeRoute) { O->SetBoolField(TEXT("tradeRoute"), true); }
+		if (C.bDelegationSent) { O->SetBoolField(TEXT("delegationSent"), true); }
+		if (C.bDelegationReceived) { O->SetBoolField(TEXT("delegationReceived"), true); }
+		if (C.Blocked.Num() > 0) { O->SetArrayField(TEXT("blocked"), UnavailableJson(C.Blocked)); }
+		if (C.Intel >= EIntelLayer::Surface)
+		{
+			O->SetStringField(TEXT("king"), PersonName(World, C.King));
+			O->SetStringField(TEXT("god"), GodName(World, C.God));
+			O->SetObjectField(TEXT("theirOpinion"), OpinionJson(World, C.TheirOpinion));
+			O->SetNumberField(TEXT("cityCount"), C.CityCount);
+			TArray<TSharedPtr<FJsonValue>> Thirds;
+			for (const TPair<FCivilizationHandle, uint8>& T : C.ThirdParties)
+			{
+				TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
+				X->SetStringField(TEXT("with"), CivName(World, T.Key));
+				X->SetStringField(TEXT("relation"), GetDiplomaticStateName(static_cast<EDiplomaticState>(T.Value)));
+				Thirds.Add(MakeShared<FJsonValueObject>(X));
+			}
+			O->SetArrayField(TEXT("relations"), Thirds);
+		}
+		if (C.Intel >= EIntelLayer::Domestic)
+		{
+			O->SetObjectField(TEXT("treasury"), YieldsJson(C.Treasury, true));
+			TArray<TSharedPtr<FJsonValue>> R;
+			for (FName N : C.Research) { if (!N.IsNone()) { R.Add(MakeShared<FJsonValueString>(NodeName(World, N))); } }
+			O->SetArrayField(TEXT("research"), R);
+			TSharedRef<FJsonObject> Pops = MakeShared<FJsonObject>();
+			for (const TPair<FCityHandle, int32>& P : C.CityPopulations) { Pops->SetNumberField(CityName(World, P.Key), P.Value); }
+			O->SetObjectField(TEXT("cityPopulations"), Pops);
+			O->SetArrayField(TEXT("stockpile"), StockJson(C.Stockpile));
+			TArray<TSharedPtr<FJsonValue>> Items;
+			for (FItemHandle H : C.TradableItems) { Items.Add(MakeShared<FJsonValueString>(ItemText(World, H))); }
+			O->SetArrayField(TEXT("tradableItems"), Items);
+		}
+		Others.Add(MakeShared<FJsonValueObject>(O));
+	}
+	Root->SetArrayField(TEXT("others"), Others);
+}
 
+/** 文明的观察 JSON：本文明（国库、产出、研究、图纸、存量、城、各阶人数） */
+void CivJsonSelf(const FXWWorld& World, const FCivObservation& Obs, const FCivilization* Civ, const TSharedRef<FJsonObject>& Root)
+{
 	// 本文明
 	TSharedRef<FJsonObject> Me = MakeShared<FJsonObject>();
 	if (Civ)
@@ -761,7 +835,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	for (int32 T = 0; T < Obs.Research.Num(); ++T)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("tree"), GetProgressTreeName((EProgressTree)T));
+		O->SetStringField(TEXT("tree"), GetProgressTreeName(static_cast<EProgressTree>(T)));
 		O->SetStringField(TEXT("node"), NodeName(World, Obs.Research[T]));
 		O->SetNumberField(TEXT("invested"), Round1(Obs.ResearchInvested[T]));
 		Research.Add(MakeShared<FJsonValueObject>(O));
@@ -770,7 +844,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)
 	{
-		Blueprints.Add(MakeShared<FJsonValueString>(NameAndId(SkillName(B.Skill), B.Skill)));   // B6-19 起拿到就会，不再标「已解开」
+		Blueprints.Add(MakeShared<FJsonValueString>(NameAndId(SkillName(B.Skill), B.Skill)));   // 拿到就会，不标「已解开」
 	}
 	Me->SetArrayField(TEXT("blueprints"), Blueprints);
 	Me->SetArrayField(TEXT("stockpile"), StockJson(Obs.Stockpile));
@@ -794,7 +868,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	}
 	Me->SetArrayField(TEXT("cities"), Cities);
 	TSharedRef<FJsonObject> Ranks = MakeShared<FJsonObject>();
-	for (int32 R = 0; R < Obs.RankCounts.Num(); ++R) { if (Obs.RankCounts[R] > 0) { Ranks->SetNumberField(GetSequenceRankName((ESequenceRank)R), Obs.RankCounts[R]); } }
+	for (int32 R = 0; R < Obs.RankCounts.Num(); ++R) { if (Obs.RankCounts[R] > 0) { Ranks->SetNumberField(GetSequenceRankName(static_cast<ESequenceRank>(R)), Obs.RankCounts[R]); } }
 	Me->SetObjectField(TEXT("people"), Ranks);
 	TArray<TSharedPtr<FJsonValue>> NonMortals;
 	for (FPersonHandle H : Obs.NonMortals)
@@ -810,61 +884,17 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	}
 	Me->SetArrayField(TEXT("nonMortals"), NonMortals);
 	Root->SetObjectField(TEXT("civilization"), Me);
+}
 
-	// 别国
-	TArray<TSharedPtr<FJsonValue>> Others;
-	for (const FObservedCiv& C : Obs.Others)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("name"), CivName(World, C.Handle));
-		O->SetStringField(TEXT("intel"), GetIntelLayerName(C.Intel));
-		O->SetStringField(TEXT("relation"), GetDiplomaticStateName((EDiplomaticState)C.State));
-		if (C.TruceUntil != INDEX_NONE && C.TruceUntil >= Obs.Turn) { O->SetNumberField(TEXT("truceUntil"), C.TruceUntil); }
-		if (C.bTheyOfferPeace) { O->SetBoolField(TEXT("theyOfferPeace"), true); }
-		if (C.bWeOfferPeace) { O->SetBoolField(TEXT("weOfferPeace"), true); }
-		if (C.State == (uint8)EDiplomaticState::War) { O->SetBoolField(TEXT("weDeclared"), C.bWeDeclared); }
-		O->SetObjectField(TEXT("myOpinion"), OpinionJson(World, C.MyOpinion));
-		if (C.MyFaithFriction != 0.0f) { O->SetNumberField(TEXT("myFaithFriction"), Round1(C.MyFaithFriction)); }
-		TArray<TSharedPtr<FJsonValue>> A;
-		for (FCityHandle H : C.SeenCities) { A.Add(MakeShared<FJsonValueString>(CityName(World, H))); }
-		O->SetArrayField(TEXT("seenCities"), A);
-		if (C.bTradeRoute) { O->SetBoolField(TEXT("tradeRoute"), true); }
-		if (C.bDelegationSent) { O->SetBoolField(TEXT("delegationSent"), true); }
-		if (C.bDelegationReceived) { O->SetBoolField(TEXT("delegationReceived"), true); }
-		if (C.Blocked.Num() > 0) { O->SetArrayField(TEXT("blocked"), UnavailableJson(C.Blocked)); }
-		if (C.Intel >= EIntelLayer::Surface)
-		{
-			O->SetStringField(TEXT("king"), PersonName(World, C.King));
-			O->SetStringField(TEXT("god"), GodName(World, C.God));
-			O->SetObjectField(TEXT("theirOpinion"), OpinionJson(World, C.TheirOpinion));
-			O->SetNumberField(TEXT("cityCount"), C.CityCount);
-			TArray<TSharedPtr<FJsonValue>> Thirds;
-			for (const TPair<FCivilizationHandle, uint8>& T : C.ThirdParties)
-			{
-				TSharedRef<FJsonObject> X = MakeShared<FJsonObject>();
-				X->SetStringField(TEXT("with"), CivName(World, T.Key));
-				X->SetStringField(TEXT("relation"), GetDiplomaticStateName((EDiplomaticState)T.Value));
-				Thirds.Add(MakeShared<FJsonValueObject>(X));
-			}
-			O->SetArrayField(TEXT("relations"), Thirds);
-		}
-		if (C.Intel >= EIntelLayer::Domestic)
-		{
-			O->SetObjectField(TEXT("treasury"), YieldsJson(C.Treasury, true));
-			TArray<TSharedPtr<FJsonValue>> R;
-			for (FName N : C.Research) { if (!N.IsNone()) { R.Add(MakeShared<FJsonValueString>(NodeName(World, N))); } }
-			O->SetArrayField(TEXT("research"), R);
-			TSharedRef<FJsonObject> Pops = MakeShared<FJsonObject>();
-			for (const TPair<FCityHandle, int32>& P : C.CityPopulations) { Pops->SetNumberField(CityName(World, P.Key), P.Value); }
-			O->SetObjectField(TEXT("cityPopulations"), Pops);
-			O->SetArrayField(TEXT("stockpile"), StockJson(C.Stockpile));
-			TArray<TSharedPtr<FJsonValue>> Items;
-			for (FItemHandle H : C.TradableItems) { Items.Add(MakeShared<FJsonValueString>(ItemText(World, H))); }
-			O->SetArrayField(TEXT("tradableItems"), Items);
-		}
-		Others.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("others"), Others);
+FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
+{
+	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
+	Root->SetNumberField(TEXT("turn"), Obs.Turn);
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Obs.Civ);
+
+	CivJsonSelf(World, Obs, Civ, Root);
+
+	CivJsonOthers(World, Obs, Root);
 
 	// 协议与提议
 	TArray<TSharedPtr<FJsonValue>> Agreements;

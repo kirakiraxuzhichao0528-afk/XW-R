@@ -27,8 +27,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/PersonTypes.h"
-// ⚠️ `Movement/MapOccupancy.h` 与 `Movement/MovementRules.h` 已移除
-//    （2026-09-19）：只有找谈崩落脚点那段用得到，⭐ 而那段随化身删了。
 #include "World/Pantheon.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -127,7 +125,7 @@ const FOuterGodDef* FindBeyondDef(FName Id)
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 犹格的屏障（M6.6-R）
+// 犹格的屏障
 // ---------------------------------------------------------------------------
 
 bool IsBarrierUp(const FXWWorld& World)
@@ -159,12 +157,12 @@ void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth)
 	Entry.SubjectName = GetBarrierLiftReasonName(Reason);
 	Entry.Count = bOuterNow ? 2 : 1;   // 撤了几层
 	XWChronicle::Note(World, MoveTemp(Entry));
-	if (bInnerNow && Reason == EBarrierLiftReason::Time) { OnInnerLifted(World); }   // 古神缠旧日、旧日降临（B9-2；失智那一次世界就结束了）
+	if (bInnerNow && Reason == EBarrierLiftReason::Time) { OnInnerLifted(World); }   // 古神缠旧日、旧日降临（失智那一次世界就结束了）
 }
 
 bool TickBarrier(FXWWorld& World)
 {
-	// 两层屏障（2.0 落地 B0-6）：到第 InnerBarrierLiftYear 年（一回合一年）内层撤去、外层开一道口；原「首位准神诞生就撤」删了（主角开局就是准神）
+	// 两层屏障：到第 InnerBarrierLiftYear 年（一回合一年）内层撤去、外层开一道口
 	if (!World.YogBarrier.bActive) { return false; }
 	if (World.GetTurnManager().GetCurrentTurn() < XWParams::Get<FReasonPoolParams>().InnerBarrierLiftYear) { return false; }
 	LiftBarriers(World, EBarrierLiftReason::Time, false);
@@ -204,7 +202,6 @@ void TickEndings(FXWWorld& World)
 	{
 		World.bGameOver = true;
 		World.EndingCause = Cause;
-		World.EndingWho = Who;
 		World.EndingSlayer.Reset();
 		FChronicleEntry Entry;
 		Entry.Kind = Kind;
@@ -212,7 +209,7 @@ void TickEndings(FXWWorld& World)
 		XWChronicle::Note(World, MoveTemp(Entry));
 		UE_LOG(LogXWCore, Display, TEXT("[XW.OuterGods] World's end: %s; game over"), *Cause.ToString());
 	};
-	// B0-5 犹格失智：理性（就是池子余额，`SyncPlayerGodReason` 刚同步过）低于理智线；不显示犹格理性的数（用户定）
+	// 犹格失智：理性（就是池子余额，`SyncPlayerGodReason` 刚同步过）低于理智线；不显示犹格理性的数
 	TArray<FGodHandle> Gods;
 	World.GetGods().GetAllGods(Gods);
 	for (FGodHandle H : Gods)
@@ -223,7 +220,7 @@ void TickEndings(FXWWorld& World)
 		End(TEXT("YogMadness"), EChronicleKind::YogMadness, God->Name);
 		return;
 	}
-	// B0-7 阿撒托斯苏醒：同时活在地上的外神到 WakeCount 位（消灭的、古神不算）
+	// 阿撒托斯苏醒：同时活在地上的外神到 WakeCount 位（消灭的、古神不算）
 	if (P.WakeCount > 0 && CountAwakeOnEarth(World) >= P.WakeCount)
 	{
 		End(TEXT("AzathothWakes"), EChronicleKind::AzathothWakes, FString());
@@ -307,7 +304,7 @@ namespace
 	void SpawnRound(FXWWorld& World, int32 Round)
 	{
 		const FOuterArrivalParams& P = XWParams::Get<FOuterArrivalParams>();
-		const float Scale = FMath::Pow(FMath::Max(1.0f, P.RoundStrengthPct) / 100.0f, (float)FMath::Max(0, Round - 1));
+		const float Scale = FMath::Pow(FMath::Max(1.0f, P.RoundStrengthPct) / 100.0f, static_cast<float>(FMath::Max(0, Round - 1)));
 		FRandomStream& Rng = OuterRng(World);
 		for (const FOuterGodDef& Def : GetBeyondDefs())
 		{
@@ -327,7 +324,7 @@ namespace
 		}
 	}
 
-	/** 内层撤去那一刻（B9-2）：有理智的古神各缠一位星空谱上离它最近的旧日；没被缠住的旧日降临到它文明首都附近 */
+	/** 内层撤去那一刻：有理智的古神各缠一位星空谱上离它最近的旧日；没被缠住的旧日降临到它文明首都附近 */
 	void OnInnerLifted(FXWWorld& World)
 	{
 		const FReasonPoolParams& RP = XWParams::Get<FReasonPoolParams>();
@@ -451,7 +448,7 @@ int32 Land(FXWWorld& World, FGodHandle Handle, int32 PreferredTile)
 {
 	FGod* God = World.GetGods().Find(Handle);
 	if (!God || !God->IsBeyondOuter() || !God->IsAlive() || God->Presence != EGodPresence::Beyond) { return INDEX_NONE; }
-	// 征兆那年挑好的格（C3-9）还能落就用它，不能落了（这些年里变了）再随机挑
+	// 征兆那年挑好的格还能落就用它，不能落了（这些年里变了）再随机挑
 	const int32 Tile = IsLandable(World, PreferredTile) ? PreferredTile : PickLandTile(World);
 	if (Tile == INDEX_NONE) { return INDEX_NONE; }
 	God = World.GetGods().Find(Handle);
@@ -474,7 +471,7 @@ int32 TickArrivals(FXWWorld& World)
 		Q.Next = PickNext(World);
 		if (!Q.Next.IsSet())
 		{
-			++Q.Round;   // 6 位都来过了、莎布还在：再来一批（汇总第 38 条）
+			++Q.Round;   // 6 位都来过了、莎布还在：再来一批
 			SpawnRound(World, Q.Round);
 			Q.Next = PickNext(World);
 		}
@@ -498,7 +495,7 @@ int32 TickArrivals(FXWWorld& World)
 		{
 			NoteGod(World, EChronicleKind::OuterOmen, *G, FString(), INDEX_NONE, Q.NextTurn - Now);
 			Q.bOmenNoted = true;
-			Q.NextTile = PickLandTile(World);   // 落地格这时就挑好，征兆画在那里（C3-9）
+			Q.NextTile = PickLandTile(World);   // 落地格这时就挑好，征兆画在那里
 		}
 	}
 	return Landed;
@@ -524,7 +521,7 @@ void TickHarm(FXWWorld& World)
 		if (!G || !G->IsAlive() || G->bIsPlayerGod || G->Presence != EGodPresence::Earth || G->EarthTile == INDEX_NONE) { continue; }
 		const int32 At = G->EarthTile;
 		const FOuterGodDef* Def = G->IsBeyondOuter() ? FindBeyondDef(G->OuterId) : nullptr;
-		const EOuterHarm Harm = Def ? Def->Harm : EOuterHarm::Disaster;   // 降临的旧日：唤醒灾害（自定）
+		const EOuterHarm Harm = Def ? Def->Harm : EOuterHarm::Disaster;   // 降临的旧日：唤醒灾害
 		const int32 Radius = Def ? Def->Radius : P.OldOneHarmRadius;
 		const int32 PerYear = Def ? Def->PerYear : P.OldOneHarmPerYear;
 		if (Harm == EOuterHarm::Spawn)

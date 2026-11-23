@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 大模型写文书：奏章与对话的回答（第一版落地 L8b-4、L8b-5）、群聊给方案（第 117 问甲；规则见 ModelDesk.h）。第 116 问甲：大模型不再挑决策，原 L8b-2 的出题与读答案删了
+// 大模型写文书：奏章与对话的回答、群聊给方案（规则见 ModelDesk.h）
 
 #include "World/ModelDesk.h"
 
@@ -15,11 +15,15 @@
 #include "World/Documents.h"
 #include "World/Memorials.h"
 #include "World/AIUtility.h"
+#include "World/Bonds.h"
+#include "World/Governor.h"
+#include "World/Network.h"
+#include "World/PersonaTags.h"
 #include "World/XWWorld.h"
 
 namespace
 {
-	/** 角色档案挑出来的几条（L8b-6）；一条都没有返回空 */
+	/** 角色档案挑出来的几条；一条都没有返回空 */
 	FString DossierLines(const FXWWorld& World, FPersonHandle H)
 	{
 		TArray<const FDossierEntry*> Picked;
@@ -30,7 +34,114 @@ namespace
 		return Out;
 	}
 
-	/** 一个人的人设：名字、性格、倾向分档（高 ≥ 65、低 ≤ 35），再加角色档案里挑的几条（L8b-6） */
+	/** 心境到这么多才算「明显」，写进人设 */
+	constexpr float MoodShownLine = 50.0f;
+
+	/** 名字连成一串（文字表的顿号） */
+	FString JoinNames(const FXWWorld& World, const TArray<TPair<float, FPersonHandle>>& List, int32 Max)
+	{
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		FString Out;
+		for (int32 I = 0; I < FMath::Min(Max, List.Num()); ++I)
+		{
+			const FPerson* O = World.GetEntities().FindPerson(List[I].Value);
+			if (O) { Out += (Out.IsEmpty() ? FString() : Sep) + O->Name; }
+		}
+		return Out;
+	}
+
+	/** 最在乎的 3 个人、恨得最深的 2 个人：读关系网络里他对活着的人的在乎度、恨意（> 0），高的先、一样按句柄 */
+	FString PeopleLines(const FXWWorld& World, FPersonHandle H)
+	{
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+		if (!Book) { return FString(); }
+		TArray<TPair<float, FPersonHandle>> Cares, Hates;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle O = Tie.Target.AsPerson();
+			if (!O.IsSet() || O == H || !World.GetEntities().FindPerson(O)) { continue; }
+			const float Care = XWBonds::GetCare(World, H, O);
+			const float Hate = XWBonds::GetHate(World, H, O);
+			if (Care > 0.0f) { Cares.Add({ Care, O }); }
+			if (Hate > 0.0f) { Hates.Add({ Hate, O }); }
+		}
+		auto ByValue = [](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key != B.Key ? A.Key > B.Key : A.Value.Index < B.Value.Index; };
+		Cares.Sort(ByValue);
+		Hates.Sort(ByValue);
+		FString Out;
+		if (Cares.Num() > 0) { Out += TEXT("\n") + XWText::StrF(TEXT("Prompt.Desk.Cares"), FFormatNamedArguments{ { TEXT("List"), FText::FromString(JoinNames(World, Cares, 3)) } }); }
+		if (Hates.Num() > 0) { Out += TEXT("\n") + XWText::StrF(TEXT("Prompt.Desk.Hates"), FFormatNamedArguments{ { TEXT("List"), FText::FromString(JoinNames(World, Hates, 2)) } }); }
+		return Out;
+	}
+
+	/** 明显的心境：关系网络里对象是自己的那几种，到 `MoodShownLine` 的（表的顺序） */
+	FString MoodLine(const FXWWorld& World, FPersonHandle H)
+	{
+		const FNetNode Me = FNetNode::Of(H), Self = FNetNode::MakeSelf();
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		FString List;
+		for (const FRelationKindDef& Def : XWNetwork::GetKinds())
+		{
+			if (Def.Module != ERelationModule::Mood || Def.bLabel) { continue; }
+			const float V = XWNetwork::Get(World, Me, Def.Id, Self);
+			if (V >= MoodShownLine) { List += (List.IsEmpty() ? FString() : Sep) + FString::Printf(TEXT("%s %d"), *Def.Name, FMath::RoundToInt(V)); }
+		}
+		return List.IsEmpty() ? FString() : TEXT("\n") + XWText::StrF(TEXT("Prompt.Desk.Moods"), FFormatNamedArguments{ { TEXT("List"), FText::FromString(List) } });
+	}
+
+	/** 关系网络里他对这个对象有没有这一项；有就给数（立场每年才写，刚出生、刚换君主时还没有） */
+	bool TryStance(const FXWWorld& World, FPersonHandle H, const TCHAR* Kind, FNetNode Target, int32& Out)
+	{
+		const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(H), Target);
+		const FName K(Kind);
+		if (!Tie || !Tie->Values.ContainsByPredicate([K](const FRelationValue& V) { return V.Kind == K; })) { return false; }
+		Out = FMath::RoundToInt(Tie->Get(K));
+		return true;
+	}
+
+	/** 对本国（认同）、对王（忠诚、信任、畏惧，王本人不写）、对主信的神（信仰、恐惧）的态度，0 ~ 100；还没写的项不写 */
+	FString StanceLine(const FXWWorld& World, FPersonHandle H, const FPerson& P)
+	{
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		TArray<FString> Parts;
+		int32 A = 0, B = 0, C = 0;
+		if (P.Civilization.IsSet() && TryStance(World, H, TEXT("Identification"), FNetNode::Of(P.Civilization), A))
+		{
+			Parts.Add(XWText::StrF(TEXT("Prompt.Desk.StanceCiv"), FFormatNamedArguments{ { TEXT("Identity"), XWText::Int(A) } }));
+		}
+		const FPersonHandle King = P.Civilization.IsSet() ? XWGovernor::GetMonarch(World, P.Civilization) : FPersonHandle();
+		const FPerson* K = King != H ? World.GetEntities().FindPerson(King) : nullptr;
+		if (K && TryStance(World, H, TEXT("Loyalty"), FNetNode::Of(King), A))
+		{
+			TryStance(World, H, TEXT("Trust"), FNetNode::Of(King), B);
+			TryStance(World, H, TEXT("Fear"), FNetNode::Of(King), C);
+			Parts.Add(XWText::StrF(TEXT("Prompt.Desk.StanceKing"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(K->Name) },
+				{ TEXT("Loyalty"), XWText::Int(A) }, { TEXT("Trust"), XWText::Int(B) }, { TEXT("Fear"), XWText::Int(C) } }));
+		}
+		const FGod* God = P.MainGod.IsSet() ? World.GetGods().Find(P.MainGod) : nullptr;
+		if (God && TryStance(World, H, TEXT("Faith"), FNetNode::Of(P.MainGod), A))
+		{
+			B = 0;
+			TryStance(World, H, TEXT("Dread"), FNetNode::Of(P.MainGod), B);
+			Parts.Add(XWText::StrF(TEXT("Prompt.Desk.StanceGod"), FFormatNamedArguments{ { TEXT("God"), FText::FromString(God->Name) },
+				{ TEXT("Faith"), XWText::Int(A) }, { TEXT("Dread"), XWText::Int(B) } }));
+		}
+		return Parts.Num() == 0 ? FString() : TEXT("\n") + XWText::StrF(TEXT("Prompt.Desk.Stances"), FFormatNamedArguments{ { TEXT("List"), FText::FromString(FString::Join(Parts, *Sep)) } });
+	}
+
+	/** 角色词条（写入型与现算型，藏着的恩赐、被注视不写：他自己不知道） */
+	FString TagLine(const FXWWorld& World, FPersonHandle H)
+	{
+		TArray<XWPersonaTags::FDisplayedTag> Tags;
+		XWPersonaTags::GetDisplayed(World, H, false, Tags);
+		if (Tags.Num() == 0) { return FString(); }
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		FString List;
+		for (const XWPersonaTags::FDisplayedTag& T : Tags) { List += (List.IsEmpty() ? FString() : Sep) + T.Name; }
+		return TEXT("\n") + XWText::StrF(TEXT("Prompt.Desk.Tags"), FFormatNamedArguments{ { TEXT("List"), FText::FromString(List) } });
+	}
+
+	/** 一个人的人设：名字、性格、倾向分档（高 ≥ 65、低 ≤ 35）、角色词条、最在乎与最恨的人、明显的心境、对国家 / 王 / 神的态度，再加角色档案里挑的几条 */
 	FString Persona(const FXWWorld& World, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
@@ -38,10 +149,10 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 		FString High, Low;
 		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
-		for (int32 T = 0; T < (int32)ETendency::Num; ++T)
+		for (int32 T = 0; T < static_cast<int32>(ETendency::Num); ++T)
 		{
-			const float V = XWAIUtility::GetTendency(World, H, (ETendency)T);
-			const FString Name = XWText::Str(*(FString(TEXT("Prompt.Tendency.")) + GetTendencyId((ETendency)T)));
+			const float V = XWAIUtility::GetTendency(World, H, static_cast<ETendency>(T));
+			const FString Name = XWText::Str(*(FString(TEXT("Prompt.Tendency.")) + GetTendencyId(static_cast<ETendency>(T))));
 			if (V >= 65.0f) { High += (High.IsEmpty() ? FString() : Sep) + Name; }
 			else if (V <= 35.0f) { Low += (Low.IsEmpty() ? FString() : Sep) + Name; }
 		}
@@ -49,6 +160,7 @@ namespace
 			{ TEXT("Name"), FText::FromString(P->Name) }, { TEXT("Civ"), FText::FromString(Civ ? Civ->Name : FString()) },
 			{ TEXT("Personality"), FText::FromString(XWPersonality::DescribeForPrompt(P->Personality)) },
 			{ TEXT("High"), FText::FromString(High.IsEmpty() ? FString(TEXT("-")) : High) }, { TEXT("Low"), FText::FromString(Low.IsEmpty() ? FString(TEXT("-")) : Low) } })
+			+ TagLine(World, H) + PeopleLines(World, H) + MoodLine(World, H) + StanceLine(World, H, *P)
 			+ DossierLines(World, H);
 	}
 
@@ -241,7 +353,7 @@ TSharedRef<FJsonObject> GetWriteToolParameters(int32 Low, int32 High)
 		Props->SetObjectField(Name, S);
 		Required.Add(MakeShared<FJsonValueString>(Name));
 	}
-	if (Low >= 0)   // 对话用（L8b-5），奏章不填
+	if (Low >= 0)   // 对话用，奏章不填
 	{
 		const TSharedRef<FJsonObject> Tier = SchemaOf(TEXT("integer"));
 		Tier->SetNumberField(TEXT("minimum"), Low);
@@ -304,21 +416,17 @@ bool ParseProposal(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& 
 	if (PickValue.IsValid() && PickValue->Type == EJson::Number)
 	{
 		const double N = FMath::RoundToDouble(PickValue->AsNumber());
-		if (N >= 1.0 && N <= Max) { OutPick = (int32)N; }
+		if (N >= 1.0 && N <= Max) { OutPick = static_cast<int32>(N); }
 	}
 	return OutPick != INDEX_NONE && !OutSaid.IsEmpty() && !OutInner.IsEmpty();
 }
 
 FString GetToolDescription() { return XWText::Str(TEXT("Prompt.Desk.Tool")); }
 
-bool Conform(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FString& Field, TArray<FString>& OutErrors)
+namespace
 {
-	const int32 Before = OutErrors.Num();
-	FString Type;
-	Schema.TryGetStringField(TEXT("type"), Type);
-	const FString Name = Field.IsEmpty() ? FString(TEXT("-")) : Field;
-	if (Type != TEXT("array") && Value.IsValid() && Value->Type == EJson::Array && Value->AsArray().Num() == 1) { Value = Value->AsArray()[0]; }   // 只有一项的列表当那个值
-	if (Type == TEXT("object"))
+	/** 规整一个 object：只留格式里有的字段，整份回答多包了一层的剥掉，缺必填的记错；类型都不对返回 false */
+	bool ConformObject(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FString& Name, const FString& Type, TArray<FString>& OutErrors)
 	{
 		const TSharedPtr<FJsonObject>* In = nullptr;
 		if (!Value.IsValid() || !Value->TryGetObject(In)) { FixError(OutErrors, TEXT("Prompt.Fix.Type"), Name, Type); return false; }
@@ -361,6 +469,20 @@ bool Conform(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FSt
 			if (!Out->HasField(R->AsString())) { FixError(OutErrors, TEXT("Prompt.Fix.Missing"), R->AsString()); }
 		}
 		Value = MakeShared<FJsonValueObject>(Out);
+		return true;
+	}
+}
+
+bool Conform(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FString& Field, TArray<FString>& OutErrors)
+{
+	const int32 Before = OutErrors.Num();
+	FString Type;
+	Schema.TryGetStringField(TEXT("type"), Type);
+	const FString Name = Field.IsEmpty() ? FString(TEXT("-")) : Field;
+	if (Type != TEXT("array") && Value.IsValid() && Value->Type == EJson::Array && Value->AsArray().Num() == 1) { Value = Value->AsArray()[0]; }   // 只有一项的列表当那个值
+	if (Type == TEXT("object"))
+	{
+		if (!ConformObject(Schema, Value, Name, Type, OutErrors)) { return false; }
 	}
 	else if (Type == TEXT("array"))
 	{

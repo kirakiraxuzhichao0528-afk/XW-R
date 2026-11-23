@@ -16,20 +16,20 @@ struct FCityObservation;
 struct FDealValuation;
 
 /**
- * 规则兜底（AI 第 c 步起，计划 `docs/基地/3-计划/AI.md`，规格 `14-AI与指令`「规则兜底」）。
+ * 规则兜底（计划 `docs/基地/3-计划/AI.md`，规格 `14-AI与指令`「规则兜底」）。
  *
- * 别国、长跑与场景测试都由它下令（第 116 问起大模型只说话和给方案，不挑决策）。
+ * 别国、长跑与场景测试都由它下令（大模型只说话和给方案，不挑决策）。
  * 每回合在「回合开始」的结尾跑一次（和玩家行动同一个窗口）：每个文明先王、再各城主。
  * 只看观察层给的局面与候选，下令走 `XWCommand::Issue`（来源「规则」），随机只用模拟随机流。
- * c2 王：研究、外交；c3 城主：排产、购买、项目、买地、动荡下令、开商路。
- * d 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
+ * 王：研究、外交；城主：排产、购买、项目、买地、动荡下令、开商路。
+ * 普通人：按城派工作（外派上限），地图上的人按工作行动，没工作就回城；遇敌回撤。
  */
 
-// 外派的人身上挂的工作 `FPersonJob`、`EPersonJobKind` 在 `World/Errands.h`（2.0 落地 B8c：走路的记账并进差事账）
+// 外派的人身上挂的工作 `FPersonJob`、`EPersonJobKind` 在 `World/Errands.h`（走路的记账在差事账里）
 
 /**
  * 「先停再补」补跑规则时交给规则兜底的那一份（不进存档；回放日志一回合一行，`XWReplay`）。
- * 第 116 问甲：大模型不再挑决策，原来的 Picks（决策点上挑的）、StoryPicks（别国剧情的抉择）、bModelStories 删了，现在是空的；
+ * 现在是空的；
  * 留着这个类型和停、补的流程（长跑「先停再补」、回放都靠它）
  */
 struct FRuleSkip
@@ -40,7 +40,7 @@ struct FRuleSkip
 namespace XWRules
 {
 	/**
-	 * 玩家提的交易当场由对方的王按估价答（玩家介入 E-4a，规则兜底）：
+	 * 玩家提的交易当场由对方的王按估价答（规则兜底）：
 	 * 找 Proposer 挂给 Answerer 的那份，`XWDiplomacy::EvaluateDeal` 够门槛就下「同意」（同意过不了检查就改下「拒绝」），否则「拒绝」。
 	 * OutValuation = 估价明细；没有这份提议返回 NoOffer
 	 */
@@ -48,17 +48,17 @@ namespace XWRules
 
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
-	/** 传教、出征的差事与外派工作对一遍（第一版落地 L3b-6）：敕令派的传教排上工作；工作放下了就结束差事（办没办成）；回合结束、差事推进之后调 */
+	/** 传教、出征的差事与外派工作对一遍：敕令派的传教排上工作；工作放下了就结束差事（办没办成）；回合结束、差事推进之后调 */
 	XWCORE_API void TickJobErrands(FXWWorld& World);
-	/** 代批（第一版落地 L3c-7）：交给别人的那几组奏章按他的心思批，准了的以王的名义下；回合结束调 */
+	/** 代批：交给别人的那几组奏章按他的心思批，准了的以王的名义下；回合结束调 */
 	XWCORE_API void TickDelegatedRescripts(FXWWorld& World);
 
 	/**
-	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.Errands.Walks`（玩家文明的普通人只有托管才有工作）；
+	 * 托管：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.Errands.Walks`（玩家文明的普通人只有托管才有工作）；
 	 * 每回合规则那一步由 `RunDelegated` 做；做完一件或遇险（「遇敌回撤距离」内看得见站着的敌人）就放下工作、原地停下、变回待办，不回城、不打。
 	 * 接了五种：自动探索（新，没地方可探才停）· 挖宝（探完一处）· 传教（判定一次）· 闯神迹（只他一个人，闯一次；同一个神迹只托管一个人）· 救人（救回一个）。
 	 * 目标在下令那一刻挑好（`CheckDelegate` 挑不到就写原因）。
-	 * 探查藏宝点可以指定哪一卷宝图（`Map`，玩家介入 E-7c 库页「交给…」）：不指定照旧挑最近的一处
+	 * 探查藏宝点可以指定哪一卷宝图（`Map`，库页「交给…」）：不指定挑最近的一处
 	 */
 	XWCORE_API FString CheckDelegate(const FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FItemHandle Map = FItemHandle());
 	XWCORE_API void Delegate(FXWWorld& World, FPersonHandle Person, EPersonJobKind Kind, FItemHandle Map = FItemHandle());
@@ -69,7 +69,7 @@ namespace XWRules
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
 	/**
-	 * 交战接着推（玩家介入 A-5）：玩家（犹格文明）的人在交战里下完令，AI 的人照规则接着出手，
+	 * 交战接着推：玩家（犹格文明）的人在交战里下完令，AI 的人照规则接着出手，
 	 * 推到下一个玩家的人（或城）或推完为止。`XWCommand::Issue` 在玩家这边的令成功后调；规则兜底关着、或这回合的规则还没补跑时不推。
 	 * 用的是空的 `FRuleSkip`
 	 */
@@ -81,10 +81,10 @@ namespace XWRules
 	/** 城主的决定：拿本城局面，给出要下的指令。Rand = 模拟随机流（规则兜底的随机流） */
 	XWCORE_API void DecideGovernor(const FXWWorld& World, const FCityObservation& Observation, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 
-	/** 首都库里赐了能让他一升就成的那几件（L9c 第三轮 3-1，规则兜底赐安抚物用）：安抚物之前的几关都过了，照晋升的挑法从他身上的、首都库里的挑出这一次的几件，拿着它们晋升检查过得去 */
+	/** 首都库里赐了能让他一升就成的那几件（规则兜底赐安抚物用）：安抚物之前的几关都过了，照晋升的挑法从他身上的、首都库里的挑出这一次的几件，拿着它们晋升检查过得去 */
 	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
 
-	/** 开拓类的一条候选（两个入口梳理 T1）：派人树照原来的挑法挑的人和地，给谕令单、别国的单独一格用 */
+	/** 开拓类的一条候选：照派人树的挑法挑的人和地，给谕令单、别国的单独一格用 */
 	struct FExpandCandidate
 	{
 		/** 哪道派遣：SendExplore、Explore（探索点）、SendScout（探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
@@ -99,12 +99,12 @@ namespace XWRules
 		FString Why;
 	};
 
-	/** 这一国此刻会派的开拓类候选，只列不派、不改世界（T1）。Edict：SendExplore（连探索点与探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
+	/** 这一国此刻会派的开拓类候选，只列不派、不改世界。Edict：SendExplore（连探索点与探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
 	XWCORE_API void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out);
 
-	/** 别国的王自己下开拓（单独一格，T4，第 175 问甲）：照派人树的挑法最多派 Budget 队，返回派成几队 */
+	/** 别国的王自己下开拓（单独一格）：照派人树的挑法最多派 Budget 队，返回派成几队 */
 	XWCORE_API int32 RunExpandSlot(FXWWorld& World, FCivilizationHandle Civ, FName Edict, int32 Budget);
-	/** 侍奉没满不离岗（L8c6-5；第 133 问甲也给「历练」挑领头用）：正在带「侍奉」的楼当专家、侍奉回合还没够下一阶的，或晋升只差侍奉的 */
+	/** 侍奉没满不离岗（也给「历练」挑领头用）：正在带「侍奉」的楼当专家、侍奉回合还没够下一阶的，或晋升只差侍奉的 */
 	XWCORE_API bool IsHeldByService(const FXWWorld& World, FPersonHandle Person);
 
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */

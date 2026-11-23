@@ -11,14 +11,14 @@
 #include "Game/XWGameLog.h"
 
 /**
- * 大模型的开发命令（AI 第 g1 步）。不需要正在跑的一局。
+ * 大模型的开发命令。不需要正在跑的一局。
  *
  * | 命令 | 用途 |
  * | --- | --- |
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
- * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
- * | `XW.LLM.Use`、`XW.LLM.Last [n]` | 玩家设置（地址）；最近一次请求的提示与回答（L8b-8；第 116 问甲删了重问 `XW.LLM.Reask`：大模型不再挑决策，没有提前问的了） |
+ * | `XW.LLM.On [1/0]` | 开 / 关大模型（默认关，不进存档）；不带参数只打印现在开没开 |
+ * | `XW.LLM.Use`、`XW.LLM.Last [n]` | 玩家设置（地址）；最近一次请求的提示与回答 |
  */
 namespace
 {
@@ -41,7 +41,7 @@ namespace
 			XWLLM::NumInFlight(), XWLLM::NumQueued());
 	}
 
-	/** 玩家设置（L8b-8；存进设置文件、当场生效）：地址（- = 照 LLM.csv） */
+	/** 玩家设置（存进设置文件、当场生效）：地址（- = 照 LLM.csv） */
 	void Use(const TArray<FString>& Args)
 	{
 		UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
@@ -61,7 +61,7 @@ namespace
 		return LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
 	}
 
-	/** 最近第 n 次请求（0 = 最近一次）的提示与回答（L8b-8；只在内存里留最近 20 次） */
+	/** 最近第 n 次请求（0 = 最近一次）的提示与回答（只在内存里留最近 20 次） */
 	void Last(const TArray<FString>& Args)
 	{
 		const AXWDemoGameMode* Mode = FindMode();

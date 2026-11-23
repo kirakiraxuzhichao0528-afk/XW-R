@@ -153,7 +153,7 @@ namespace
 		}
 	}
 
-	// --- 最近发生的事：按身份过滤（AI b5，用户 2026-10-04 定） ---
+	// --- 最近发生的事：按身份过滤 ---
 
 	/** 打斗与破坏：看得见的就知道 */
 	bool IsLocalAct(EWorldEventKind Kind)
@@ -176,7 +176,7 @@ namespace
 	bool IsWorldWide(const FWorldEvent& E)
 	{
 		if (E.Kind != EWorldEventKind::Chronicle) { return false; }
-		return XWChronicle::GetKindInfo((EChronicleKind)E.ChronicleKind).bWorldWide;   // 种类表的「谁知道」（编年史重构 C1）
+		return XWChronicle::GetKindInfo(static_cast<EChronicleKind>(E.ChronicleKind)).bWorldWide;   // 种类表的「谁知道」
 	}
 
 	void EventsForPerson(const FXWWorld& World, FPersonHandle Me, const FPerson& P, TArray<FWorldEvent>& Out)
@@ -243,7 +243,7 @@ namespace
 	bool PeaceOffered(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
 	{
 		const FDiplomaticTie* Tie = XWRelations::FindTie(World.GetEntities(), By, Target);
-		return Tie && Tie->State == (uint8)EDiplomaticState::War && Tie->PeaceOfferTurn != INDEX_NONE
+		return Tie && Tie->State == static_cast<uint8>(EDiplomaticState::War) && Tie->PeaceOfferTurn != INDEX_NONE
 			&& World.GetCurrentTurn() - Tie->PeaceOfferTurn <= World.DiplomacyParams.PeaceOfferTurns;
 	}
 
@@ -260,8 +260,8 @@ namespace
 
 FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 {
-	XW_DIAG_SCOPE("Observe::Person");   // 长跑的分阶段计时（L8c1-3）
-	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
+	XW_DIAG_SCOPE("Observe::Person");   // 长跑的分阶段计时
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能）
 	FPersonObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -275,7 +275,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 	Me.Rank = P->Rank;
 	Me.Divinity = P->GetHeldDivinity();
 	Me.DivinityCeiling = P->GetDivinityCeiling();
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Me.Attributes[A] = P->GetEffectiveAttribute((EAttribute)A); }
+	for (int32 A = 0; A < static_cast<int32>(EAttribute::Num); ++A) { Me.Attributes[A] = P->GetEffectiveAttribute(static_cast<EAttribute>(A)); }
 	for (int32 I = 0; I < FPerson::EquipSlotCount; ++I) { Me.Equipment[I] = P->EquipSlots[I]; }
 	for (int32 I = 0; I < FPerson::SkillSlotCount; ++I) { Me.Skills[I] = P->SkillSlots[I]; }
 	Me.MovementLeft = P->MovementLeft;
@@ -322,15 +322,15 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 
 FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 {
-	XW_DIAG_SCOPE("Observe::City");   // 长跑的分阶段计时（L8c1-3）
-	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
+	XW_DIAG_SCOPE("Observe::City");   // 长跑的分阶段计时
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能）
 	FCityObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	Out.City = CityHandle;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Out; }
 
-	// 下令的人：在任的城主；空缺或出城时是王（同指令层的权限，C-1b）
+	// 下令的人：在任的城主；空缺或出城时是王（同指令层的权限）
 	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = XWGovernor::GetGovernor(World, *City); }
 	else if (City->Civilization.IsSet())
 	{
@@ -345,17 +345,17 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 		XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent);
 	Out.Housing = City->Housing;
 	{
-		const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);   // 倒戈（1e-2b）
+		const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);   // 倒戈
 		const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
 		Out.LeaningTo = To ? To->Name : FString();
 		Out.DefectShare = Poll.Share;
-		Out.ResistShare = XWLoyalty::GetGarrison(CityHandle, World).GetResistShare();   // 抵抗（1e-2c）
+		Out.ResistShare = XWLoyalty::GetGarrison(CityHandle, World).GetResistShare();   // 抵抗
 	}
-	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心（1e-1）
+	const FCityMorale Morale = XWSerenity::ComputeCityMorale(CityHandle, World);   // 民心
 	Out.Morale = Morale.Value;
 	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
 	Out.Yields = XWCityYields::ComputeCityYields(World, CityHandle);
-	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::OfCity(CityHandle)); }   // 本城的库（首都 = 国库，L4-1）
+	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::OfCity(CityHandle)); }   // 本城的库（首都 = 国库）
 	Out.Queue = City->ProductionQueue;
 	Out.Projects = City->Projects;
 	World.GetDistricts().GetDistrictsOf(CityHandle, Out.Districts);
@@ -413,64 +413,9 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	return Out;
 }
 
-FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle CivHandle)
+/** 认识的别国各一份：关系、盟约、情报层裁剪后的国力与内情 */
+void ObserveOtherCivs(const FXWWorld& World, FCivilizationHandle CivHandle, const FEntityRegistry& Entities, const TArray<FCivilizationHandle>& Known, FCivObservation& Out)
 {
-	XW_DIAG_SCOPE("Observe::Civ");   // 长跑的分阶段计时（L8c1-3）
-	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
-	FCivObservation Out;
-	Out.Turn = World.GetCurrentTurn();
-	Out.Civ = CivHandle;
-	const FEntityRegistry& Entities = World.GetEntities();
-	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
-	if (!Civ) { return Out; }
-	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
-	if (Entities.FindPerson(King)) { Out.Issuer = King; }
-
-	// --- 本文明 ---
-	Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(CivHandle));
-	Out.Yields = XWCityYields::ComputeCivilizationYields(World, CivHandle);
-	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
-	Out.Era = (int32)XWEra::GetEra(World);   // 全世界共用的时代（重做落地 3a）
-	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
-	{
-		const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)T);
-		Out.Research.Add(Node);
-		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
-	}
-	Out.Blueprints = Civ->SkillBlueprints;
-	SortedStockpile(*Civ, Out.Stockpile);
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(CivHandle, Cities);
-	for (FCityHandle H : Cities)
-	{
-		const FCity* City = World.GetCities().Find(H);
-		if (!City) { continue; }
-		FCitySummary S;
-		S.Handle = H;
-		S.Population = City->GetPopulation();
-		{
-			const FDefectionPoll Poll = XWLoyalty::Poll(H, World);
-			const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
-			S.LeaningTo = To ? To->Name : FString();
-			S.DefectShare = Poll.Share;
-		}
-		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCityMorale(H, World).Level);
-		S.bEngaged = XWCityDefense::IsEngaged(World, H);
-		if (City->ProductionQueue.Num() > 0) { S.QueueHead = City->ProductionQueue[0].Describe(); }
-		Out.Cities.Add(S);
-	}
-	Out.RankCounts.Init(0, (int32)ESequenceRank::Num);
-	for (FPersonHandle H : Civ->People)
-	{
-		const FPerson* P = Entities.FindPerson(H);
-		if (!P) { continue; }
-		++Out.RankCounts[(int32)P->Rank];
-		if (P->Rank != ESequenceRank::Mortal) { Out.NonMortals.Add(H); }
-	}
-
-	// --- 外交：只列认识的国家，按情报层裁剪 ---
-	TArray<FCivilizationHandle> Known;
-	XWDiplomacy::GetKnownCivilizations(World, CivHandle, Known);
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 	for (FCivilizationHandle Other : Known)
 	{
@@ -508,7 +453,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		if (O.Intel >= EIntelLayer::Domestic)
 		{
 			O.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(Other));
-			for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { O.Research.Add(Them->Progress.GetCurrentResearch((EProgressTree)T)); }
+			for (int32 T = 0; T < static_cast<int32>(EProgressTree::Num); ++T) { O.Research.Add(Them->Progress.GetCurrentResearch(static_cast<EProgressTree>(T))); }
 			for (FCityHandle H : O.SeenCities) { O.CityPopulations.Add({ H, World.GetCities().Find(H)->GetPopulation() }); }
 			SortedStockpile(*Them, O.Stockpile);
 			for (FCityHandle H : TheirCities)
@@ -520,9 +465,70 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		}
 		Out.Others.Add(MoveTemp(O));
 	}
+}
+
+FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle CivHandle)
+{
+	XW_DIAG_SCOPE("Observe::Civ");   // 长跑的分阶段计时
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能）
+	FCivObservation Out;
+	Out.Turn = World.GetCurrentTurn();
+	Out.Civ = CivHandle;
+	const FEntityRegistry& Entities = World.GetEntities();
+	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
+	if (!Civ) { return Out; }
+	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
+	if (Entities.FindPerson(King)) { Out.Issuer = King; }
+
+	// --- 本文明 ---
+	Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(CivHandle));
+	Out.Yields = XWCityYields::ComputeCivilizationYields(World, CivHandle);
+	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均
+	Out.Era = static_cast<int32>(XWEra::GetEra(World));   // 全世界共用的时代
+	for (int32 T = 0; T < static_cast<int32>(EProgressTree::Num); ++T)
+	{
+		const FName Node = Civ->Progress.GetCurrentResearch(static_cast<EProgressTree>(T));
+		Out.Research.Add(Node);
+		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
+	}
+	Out.Blueprints = Civ->SkillBlueprints;
+	SortedStockpile(*Civ, Out.Stockpile);
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(CivHandle, Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City) { continue; }
+		FCitySummary S;
+		S.Handle = H;
+		S.Population = City->GetPopulation();
+		{
+			const FDefectionPoll Poll = XWLoyalty::Poll(H, World);
+			const FCivilization* To = World.GetEntities().FindCivilization(Poll.LeaningTo);
+			S.LeaningTo = To ? To->Name : FString();
+			S.DefectShare = Poll.Share;
+		}
+		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCityMorale(H, World).Level);
+		S.bEngaged = XWCityDefense::IsEngaged(World, H);
+		if (City->ProductionQueue.Num() > 0) { S.QueueHead = City->ProductionQueue[0].Describe(); }
+		Out.Cities.Add(S);
+	}
+	Out.RankCounts.Init(0, static_cast<int32>(ESequenceRank::Num));
+	for (FPersonHandle H : Civ->People)
+	{
+		const FPerson* P = Entities.FindPerson(H);
+		if (!P) { continue; }
+		++Out.RankCounts[static_cast<int32>(P->Rank)];
+		if (P->Rank != ESequenceRank::Mortal) { Out.NonMortals.Add(H); }
+	}
+
+	// --- 外交：只列认识的国家，按情报层裁剪 ---
+	TArray<FCivilizationHandle> Known;
+	XWDiplomacy::GetKnownCivilizations(World, CivHandle, Known);
+	ObserveOtherCivs(World, CivHandle, Entities, Known, Out);
 
 	// 协议与提议（协议记在给出方，提议记在提议方）
-	XWDiplomacy::GetAgreements(World, CivHandle, Out.AgreementsGiven);   // 协议在关系网络、提议是文书（L7a-1）
+	XWDiplomacy::GetAgreements(World, CivHandle, Out.AgreementsGiven);   // 协议在关系网络、提议是文书
 	TArray<FCivilizationHandle> All;
 	Entities.GetAllCivilizations(All);
 	for (FCivilizationHandle Other : All)

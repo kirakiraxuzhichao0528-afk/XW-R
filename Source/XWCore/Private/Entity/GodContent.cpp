@@ -10,7 +10,7 @@
 #include "World/Disasters.h"
 #include "World/TileTypes.h"
 
-// 神与途径的内容（2026-10-23 从代码搬进数据表）：
+// 神与途径的内容：
 //   `Pathways.csv`          途径 Id、四维份额、主属性个数、开局神性
 //   `PantheonRelations.csv` 神谱上设计好的相邻 / 拉远关系
 //   名字类文字在文字表，键 `God.<Id 去掉 Path.>.<字段>`（Name / God / Trait / AncientCiv）
@@ -85,14 +85,14 @@ namespace
 			{
 				const FString V = Cell(Row, ShareColumns[I]);
 				if (!V.IsNumeric() || FCString::Atof(*V) < 0.0f) { OutErrors.Add(T.Where(Row, ShareColumns[I]) + TEXT(" must be a number >= 0")); continue; }
-				D.AttributeShares[(int32)ShareOrder[I]] = FCString::Atof(*V);
-				Sum += D.AttributeShares[(int32)ShareOrder[I]];
+				D.AttributeShares[static_cast<int32>(ShareOrder[I])] = FCString::Atof(*V);
+				Sum += D.AttributeShares[static_cast<int32>(ShareOrder[I])];
 			}
 			if (!FMath::IsNearlyEqual(Sum, 1.0f, 0.001f)) { OutErrors.Add(T.Where(Row, TEXT("Strength")) + FString::Printf(TEXT(" shares must add up to 1 (now %.3f)"), Sum)); }
 
 			const FString Primary = Cell(Row, TEXT("PrimaryCount"));
 			D.PrimaryAttributeCount = FCString::Atoi(*Primary);
-			if (!Primary.IsNumeric() || D.PrimaryAttributeCount < 1 || D.PrimaryAttributeCount > (int32)EAttribute::Num) { OutErrors.Add(T.Where(Row, TEXT("PrimaryCount")) + TEXT(" must be 1 ~ 4")); }
+			if (!Primary.IsNumeric() || D.PrimaryAttributeCount < 1 || D.PrimaryAttributeCount > static_cast<int32>(EAttribute::Num)) { OutErrors.Add(T.Where(Row, TEXT("PrimaryCount")) + TEXT(" must be 1 ~ 4")); }
 
 			const FString Divinity = Cell(Row, TEXT("Divinity"));
 			if (!Divinity.IsEmpty() && (!Divinity.IsNumeric() || FCString::Atof(*Divinity) <= 0.0f)) { OutErrors.Add(T.Where(Row, TEXT("Divinity")) + TEXT(" must be empty or a number > 0")); }
@@ -108,13 +108,13 @@ namespace
 			{
 				F.TrimStartAndEndInline();
 				bool bKnown = false;
-				for (int32 I = 0; I < (int32)ETerrainType::Num; ++I) { if (F == GetTerrainId((ETerrainType)I)) { bKnown = true; } }
-				for (int32 I = 0; I < (int32)EFeatureType::Num; ++I) { if (F == GetFeatureId((EFeatureType)I)) { bKnown = true; } }
+				for (int32 I = 0; I < static_cast<int32>(ETerrainType::Num); ++I) { if (F == GetTerrainId(static_cast<ETerrainType>(I))) { bKnown = true; } }
+				for (int32 I = 0; I < static_cast<int32>(EFeatureType::Num); ++I) { if (F == GetFeatureId(static_cast<EFeatureType>(I))) { bKnown = true; } }
 				if (!bKnown) { OutErrors.Add(T.Where(Row, TEXT("FounderTerrain")) + TEXT(" unknown terrain or feature: ") + F); continue; }
 				D.FounderTerrain.Add(FName(*F));
 			}
 
-			// 地形特色（2.0 落地 B2-10）
+			// 地形特色
 			XWData::ParseEnumList(T, Row, TEXT("HomeTerrains"), &GetTerrainId, D.HomeTerrains, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("HomeFeatures"), &GetFeatureId, D.HomeFeatures, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("HomeElevations"), &GetElevationId, D.HomeElevations, OutErrors);
@@ -252,7 +252,7 @@ float GetGodDivinity(FName Pathway)
 	// 表里空着的是三柱神档：值引用神的神性上限，9000 只有一处真值
 	if (S.Index.Contains(Pathway)) { return GetGodDivinityCeiling(); }
 
-	// ⚠️ 表外的途径退回外神中档，而不是 0 —— 神性为 0 的神打不了仗
+	// 表外的途径退回外神中档，而不是 0 —— 神性为 0 的神打不了仗
 	return 6300.0f;
 }
 
@@ -261,7 +261,7 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 	FAttributes Out;
 
 	// ⚠️ 成长全部置 1.0 —— 成长是出生滚出来的，神没有出生；留在 0 上的话，将来任何 `AddBonus` 都会乘 0 静默失效
-	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 	{
 		Out.Growth[Index] = 1.0f;
 	}
@@ -271,7 +271,7 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 	// 途径查不到就只给底盘：一个四维平均的神，不是四维全 0 的靶子
 	if (!Def)
 	{
-		for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 		{
 			Out.Values[Index] = Tier.Base;
 		}
@@ -279,16 +279,16 @@ FAttributes GetGodAttributes(FName Pathway, const FGodAttributeTier& Tier)
 	}
 
 	// 份额走 `GetAttributeWeight()`，它自己会乘主属性乘数（专精 1.00 / 双修 1.15 / 全面 1.10），这里不要再乘
-	for (int32 Index = 0; Index < (int32)EAttribute::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EAttribute::Num); ++Index)
 	{
-		Out.Values[Index] = Tier.Base + Tier.Budget * Def->GetAttributeWeight((EAttribute)Index);
+		Out.Values[Index] = Tier.Base + Tier.Budget * Def->GetAttributeWeight(static_cast<EAttribute>(Index));
 	}
 	return Out;
 }
 
 FString GetAncientCivilizationName(FName PathwayId)
 {
-	// 按神话原典配（XY-8，2026-09-21 用户定稿）；犹格那一行「亚狄斯」是暂用，原典里犹格没有固定居所
+	// 按神话原典配；犹格那一行「亚狄斯」是暂用，原典里犹格没有固定居所
 	return FindPathway(PathwayId) ? XWData::Text(TEXT("God"), TextIdOf(PathwayId), TEXT("AncientCiv")) : FString();
 }
 
@@ -296,18 +296,18 @@ FString GetAncientCivilizationName(FName PathwayId)
 
 namespace
 {
-	/** ⭐ 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
+	/** 每位神最多分化几份特质 —— ⚠️ 与 `FDivineStateParams::TraitsPerGod` 对齐 */
 	constexpr int32 TraitDefsPerPathway = 4;
 
-	/** 特质道具（道具表序号 3，解耦 J4）：途径表在神这侧，由这里按表序登记给道具表，道具不回头读途径 */
+	/** 特质道具（道具表序号 3）：途径表在神这侧，由这里按表序登记给道具表，道具不回头读途径 */
 	void AppendTraits(TArray<FItemDef>& Out)
 	{
-		// --- ⭐⭐ 特质：一条途径 × 几份 ---
+		// --- 特质：一条途径 × 几份 ---
 		//
-		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
+		//   特质是唯一且稀缺的，而且它是唯一能被「容纳」的东西。
 		for (const FPathwayDef& Pathway : XWPantheonContent::GetPathways())
 		{
-			if (Pathway.bNoGod) { continue; }   // 不生成神的途径没有特质（2.0 落地 B1-1）
+			if (Pathway.bNoGod) { continue; }   // 不生成神的途径没有特质
 			for (int32 Index = 0; Index < TraitDefsPerPathway; ++Index)
 			{
 				FItemDef& Def = Out.AddDefaulted_GetRef();
@@ -319,12 +319,10 @@ namespace
 				Def.Tags.Add(FName(TEXT("Unique")));
 				Def.Tags.Add(FName(TEXT("Lootable")));
 
-				// ⚠️ 2026-09-22：`bCarryable` 随背包删除 —— ⭐ 「揣着」这一路没有了
-				Def.bStorable = true;       // ⭐⭐ 而且**只能**放进首都国库
+				Def.bStorable = true;       // 只能放进首都国库
 				Def.bDroppable = true;
-				Def.bContainable = true;    // ⭐⭐ **只有它能被容纳**
-				Def.bUnique = true;
-				Def.SlotCost = 0;           // ⚠️ 不占宫殿的安抚物格子
+				Def.bContainable = true;    // 只有它能被容纳
+				Def.SlotCost = 0;           // 不占宫殿的安抚物格子
 			}
 		}
 	}

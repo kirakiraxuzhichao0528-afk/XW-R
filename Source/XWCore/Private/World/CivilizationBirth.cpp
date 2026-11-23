@@ -53,7 +53,7 @@ namespace XWCivBirth
 {
 
 // ---------------------------------------------------------------------------
-// ⚠️ 灭
+// 灭
 // ---------------------------------------------------------------------------
 
 bool IsCivilizationDefunct(FCivilizationHandle Civ, const FXWWorld& World)
@@ -61,12 +61,10 @@ bool IsCivilizationDefunct(FCivilizationHandle Civ, const FXWWorld& World)
 	const FCivilization* Civilization = World.GetEntities().FindCivilization(Civ);
 	if (!Civilization) { return false; }
 
-	// ⭐⭐ **人死完** = 文明覆灭（2026-09-05 用户重新界定）。
+	// 人死完 = 文明覆灭。
 	//
-	// ⚠️⚠️ 早先这里还要求「而且没有城」—— ⭐ 于是**有城就永远不解散**，
-	//    生产代码里一座无主之城都产生不出来。
-	//    ⚠️ 这是第 12 次「系统不报错地关着」：`DisbandCivilization`
-	//       写好了、测过了，可判据让它**永远不触发**。
+	// 不看有没有城：有城就不解散的话，一座无主之城都产生不出来，
+	//    `DisbandCivilization` 也永远不触发。
 	return Civilization->People.Num() == 0;
 }
 
@@ -77,7 +75,7 @@ void GetUnclaimedCities(const FXWWorld& World, TArray<FCityHandle>& OutCities)
 	TArray<FCityHandle> All;
 	World.GetCities().GetAllCities(All);
 
-	for (FCityHandle Handle : All)   // ⚠️ 按槽位顺序 —— 确定性
+	for (FCityHandle Handle : All)   // 按槽位顺序 —— 确定性
 	{
 		const FCity* City = World.GetCities().Find(Handle);
 		if (City && City->bUnclaimed) { OutCities.Add(Handle); }
@@ -105,10 +103,10 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 
 	const FString Name = Read->Name;
 
-	// --- ⭐⭐ 它的城变成**无主之城** ---
+	// --- 它的城变成无主之城 ---
 	//
-	//   ⚠️ 必须在删文明**之前**做：删掉之后就找不到"哪些城是它的"了。
-	//   ⭐ 城不删 —— 用户原话：「人死完文明覆灭**城不灭**」。
+	//   ⚠️ 必须在删文明之前做：删掉之后就找不到"哪些城是它的"了。
+	//   城不删 —— 「人死完文明覆灭城不灭」。
 	int32 Orphaned = 0;
 	{
 		TArray<FCityHandle> Cities;
@@ -120,24 +118,24 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 			if (!City) { continue; }
 
 			City->bUnclaimed = true;
-			City->bFaithless = false;   // ⚠️ 两种状态互斥
+			City->bFaithless = false;   // 两种状态互斥
 
-			// ⚠️ 首都的身份留着 —— ⭐ 将来占领它的人接手的还是那座城，
+			// 首都的身份留着 —— 将来占领它的人接手的还是那座城，
 			//    而"这座城曾经是谁的首都"是有叙事分量的。
 			++Orphaned;
 		}
 	}
 
-	// --- ⭐ 它的神进入**无主** ---
+	// --- 它的神进入无主 ---
 	//
-	//   ⚠️ 神本身**不删**：它是一等实体，文明只是容器（L1-0）。
-	//   ⭐ 用户的说法更具体：它**在天空游荡，等着被新的人来信仰**。
+	//   神本身不删：它是一等实体，文明只是容器。
+	//   它在天空游荡，等着被新的人来信仰。
 	World.GetGods().OnCivilizationLost(Civ);
 
-	// --- ⚠️ 保险：万一还有人挂着，把理性还回池子 ---
+	// --- 保险：万一还有人挂着，把理性还回池子 ---
 	//
-	//   ⭐ 正常路径上人已经死光了（那正是解散的判据）。
-	//   ⚠️ 但直接 `RemoveCivilization` 会把残留者持有的理性**凭空销毁**，
+	//   正常路径上人已经死光了（那正是解散的判据）。
+	//   但直接 `RemoveCivilization` 会把残留者持有的理性凭空销毁，
 	//      守恒当场就破，而且不报错 —— 所以这里补一道。
 	{
 		TArray<FPersonHandle> Doomed = World.GetEntities().FindCivilization(Civ)->People;
@@ -147,21 +145,12 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 		}
 	}
 
-	// --- ⚠️⚠️ 国库里的**神性**要有归宿（2026-09-08 补的守恒洞）---
+	// --- 国库里的神性散逸 ---
 	//
-	//   ⭐⭐ 上面那道保险只补了**理性**（走 `KillPerson`）——
-	//      ⚠️ 而 `RemoveCivilization` 会把这个文明的**国库**一起删掉，
-	//      ⭐ 国库里的神性就此**凭空消失**，⚠️⚠️ 神性守恒当场破。
-	//
-	//   ⭐ 实测：长跑第 598 回合「文明4 人死完了」，
-	//      ⚠️ 守恒误差 **525.876** —— 正是它国库里的神性。
-	//
-	//   ⭐⭐ 这个洞**一直都在**，只是在此之前**没有文明带着神性解散过** ——
-	//      ⚠️ 又是「路径没被触达，洞就不存在」。
-	//
-	//   ⏳ 归宿定为**散逸**：⭐ 文明没了、城也没了，神性无处可去。
-	//      ⚠️ 与「神陨落时释放神性」不同 —— 那里有弑神者和原文明可以分，
-	//      ⭐ 这里两者都不存在了。
+	//   `RemoveCivilization` 会把这个文明的国库一起删掉；文明没了、城也没了，神性无处可去，
+	//      散逸掉，只打一行日志（神性不守恒、不记账）。
+	//      与「神陨落时释放神性」不同 —— 那里有弑神者和原文明可以分，
+	//      这里两者都不存在了。
 	{
 		const FCivilization* Dying = World.GetEntities().FindCivilization(Civ);
 		const float Left = Dying
@@ -175,14 +164,14 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 		}
 	}
 
-	// 犹格文明人死完不再直接结束游戏：主角死了才是灭亡结局（第一版落地 L2d，听死亡通知在 `YogStart`）
+	// 犹格文明人死完不直接结束游戏：主角死了才是灭亡结局（听死亡通知在 `YogStart`）
 	const bool bRemoved = World.GetEntities().RemoveCivilization(Civ);
 
 	UE_LOG(LogXWCore, Log,
 		TEXT("[XW.CivilizationBirth] Civilization %s has no people left: %d unclaimed cities remain, and its god starts wandering the sky."),
 		*Name, Orphaned);
 
-	// ⚠️ M8.5：进编年史 —— ⭐ 名字已经在 `Name` 里快照过了
+	// 进编年史 —— 名字已经在 `Name` 里快照过了
 	{
 		FChronicleEntry Entry;
 		Entry.Kind = EChronicleKind::CivilizationFell;
@@ -196,7 +185,7 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 
 int32 ReapFallenGods(FXWWorld& World)
 {
-	// ⚠️ 先收集再处理 —— ⭐ 下面会删文明、改人的归属
+	// ⚠️ 先收集再处理 —— 下面会删文明、改人的归属
 	TArray<FGodHandle> Fallen;
 	World.GetGods().ForEachGod(
 		[&Fallen](FGodHandle Handle, const FGod& God)
@@ -218,7 +207,7 @@ int32 ReapFallenGods(FXWWorld& World)
 		const FCivilization* Read = World.GetEntities().FindCivilization(Civ);
 		if (!Read)
 		{
-			// ⚠️ 文明已经没了，只是绑定没解 —— ⭐ 补一刀解绑
+			// 文明已经没了，只是绑定没解 —— 补一刀解绑
 			God->PrimaryBeliever = FCivilizationHandle();
 			continue;
 		}
@@ -226,18 +215,14 @@ int32 ReapFallenGods(FXWWorld& World)
 		const FString CivName = Read->Name;
 		const FString GodName = God->Name;
 
-		// --- ⭐⭐ ⓪ 释放它的神性（M6.7-3）---
+		// --- ⓪ 释放它的神性 ---
 		//
-		//   ⚠️ 必须在删文明**之前**：⭐ 其中 1/3 要留给原文明的国库。
-		//   ⏳ 弑神者暂时传空 —— 🔗 战斗在 M7，那时才知道是谁动的手。
+		//   必须在删文明之前：其中 1/3 要留给原文明的国库。
 		XWDivinityFlow::ReleaseOnFall(GodHandle, World);
 
-		// --- ⭐⭐ ① 它的人**变成无归属的人**（⚠️ 不是死掉）---
+		// --- ① 它的人变成无归属的人（不是死掉）---
 		//
-		//   > 用户原话：「神死文明覆灭，**人不死**城不灭」
-		//
-		//   ⏳ 用户补充：「神死也会带来一系列负面效果，可能会死一部分的人」
-		//      —— 🔗 后续细化，这一步先让人全都活着。
+		//   「神死文明覆灭，人不死城不灭」；人全都活着。
 		int32 Orphans = 0;
 		{
 			TArray<FPersonHandle> People = Read->People;
@@ -250,7 +235,7 @@ int32 ReapFallenGods(FXWWorld& World)
 			}
 		}
 
-		// --- ⭐⭐ ② 它的城变成**无信仰之城** ---
+		// --- ② 它的城变成无信仰之城 ---
 		int32 Faithless = 0;
 		{
 			TArray<FCityHandle> Cities;
@@ -262,14 +247,14 @@ int32 ReapFallenGods(FXWWorld& World)
 				if (!City) { continue; }
 
 				City->bFaithless = true;
-				City->bUnclaimed = false;   // ⚠️ 它有人，不是空城
+				City->bUnclaimed = false;   // 它有人，不是空城
 				++Faithless;
 			}
 		}
 
-		// --- ⚠️ ③ 文明这个壳删掉 ---
+		// --- ③ 文明这个壳删掉 ---
 		//
-		//   ⭐ 人已经摘干净了，所以这里不会连带杀人。
+		//   人已经摘干净了，所以这里不会连带杀人。
 		World.GetGods().OnCivilizationLost(Civ);
 		World.GetEntities().RemoveCivilization(Civ);
 
@@ -284,15 +269,143 @@ int32 ReapFallenGods(FXWWorld& World)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 占领
+// 占领
 // ---------------------------------------------------------------------------
+
+/** 无主之城归来者的文明：改主、入籍、记编年史 */
+static void TakeCityForCivilization(FXWWorld& World, FCityHandle Handle, FCity* City, FCivilizationHandle NewOwner, FPersonHandle Comer, const TArray<FPersonHandle>& Residents)
+{
+	for (FPersonHandle H : Residents)   // 接纳：城里的人入籍
+	{
+		World.GetEntities().ReassignPerson(H, NewOwner);
+		XWStances::Naturalize(World, H, NewOwner, World.CivBirthParams.ShelterIdentity, TEXT("Sheltered"));
+	}
+	if (Residents.Num() > 0)
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::Sheltered;
+		E.City = Handle;
+		E.Civ = NewOwner;
+		E.Person = Comer;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+	City = World.GetCities().Find(Handle);
+	// --- 有文明的人走进去 → 城归那个文明 ---
+	City->Civilization = NewOwner;
+	City->bUnclaimed = false;
+	City->bFaithless = false;
+
+	// 它不该顶着"首都"的身份进别人家 —— 除非那个文明还没有首都
+	bool bOwnerHasCapital = false;
+	{
+		TArray<FCityHandle> Owned;
+		World.GetCities().GetCitiesOf(NewOwner, Owned);
+		for (FCityHandle Other : Owned)
+		{
+			const FCity* OtherCity = World.GetCities().Find(Other);
+			if (Other != Handle && OtherCity && OtherCity->bIsCapital)
+			{
+				bOwnerHasCapital = true;
+				break;
+			}
+		}
+	}
+	City->bIsCapital = !bOwnerHasCapital;
+	XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都
+
+	const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
+	UE_LOG(LogXWCore, Log,
+		TEXT("[XW.CivilizationBirth] Unclaimed / faithless city %s was taken by %s."),
+		*City->Name, Civ ? *Civ->Name : TEXT("?"));
+}
+
+/** 一座无主之城：有人走进来就归那个人的文明（没有就看谁站着）；换了主返回 true */
+static bool OccupyCity(FXWWorld& World, FCityHandle Handle)
+{
+	const FCity* Read = World.GetCities().Find(Handle);
+	if (!Read || Read->CenterTile == INDEX_NONE) { return false; }
+
+	// 市中心不能站，看城周围一格（方向顺序，每格站位顺序）
+	TArray<FPersonHandle> Standing;
+	{
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(Read->CenterTile, Around);
+		Around.Insert(Read->CenterTile, 0);   // 旧存档里还站在市中心的人照样算
+		for (int32 T : Around) { Standing.Append(World.GetOccupancy().GetPeopleAt(T)); }
+	}
+	if (Standing.Num() == 0) { return false; }
+
+	// 按站位顺序取第一个 —— 确定性优先于"随便挑一个"
+	FCivilizationHandle NewOwner;
+	FPersonHandle Comer;
+	bool bAnyoneAtAll = false;
+
+	for (FPersonHandle PersonHandle : Standing)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+		if (!Person) { continue; }
+
+		bAnyoneAtAll = true;
+
+		if (Person->Civilization.IsSet())
+		{
+			NewOwner = Person->Civilization;
+			Comer = PersonHandle;
+			break;
+		}
+	}
+
+	if (!bAnyoneAtAll) { return false; }
+
+	FCity* City = World.GetCities().Find(Handle);
+	if (!NewOwner.IsSet() && City->bFaithless) { return false; }   // 已经是无信仰之城：只有有文明的人能占
+
+	// 城里有人：看他们对来者的态度（`C0-13`）——（对来者那国认同 + 对来者好感）÷ 2 的平均，够了才接纳
+	TArray<FPersonHandle> Residents;
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (P && !P->IsMonster() && !P->Civilization.IsSet()) { Residents.Add(H); }
+	}
+	if (NewOwner.IsSet() && Residents.Num() > 0)
+	{
+		float Sum = 0.0f;
+		for (FPersonHandle H : Residents)
+		{
+			const FNetNode Me = FNetNode::Of(H);
+			Sum += 0.5f * (XWNetwork::Get(World, Me, TEXT("Identification"), FNetNode::Of(NewOwner))
+				+ XWNetwork::Get(World, Me, TEXT("Affection"), FNetNode::Of(Comer)));
+		}
+		if (Sum / static_cast<float>(Residents.Num()) < World.CivBirthParams.ShelterAttitude) { return false; }   // 不接纳：要打下来才行
+	}
+
+	if (NewOwner.IsSet())
+	{
+		TakeCityForCivilization(World, Handle, City, NewOwner, Comer, Residents);
+	}
+	else
+	{
+		// --- 只有无归属的人走进去 → 空城变成无信仰之城 ---
+		//
+		//   它把两种城串成一条链：
+		//      空城 → 有人无神 → 找到神 → 新文明。
+		City->bUnclaimed = false;
+		City->bFaithless = true;
+
+		UE_LOG(LogXWCore, Log,
+			TEXT("[XW.CivilizationBirth] Unaffiliated people moved into unclaimed city %s; it is now a faithless city that lacks a god."),
+			*City->Name);
+	}
+
+	return true;
+}
 
 int32 TickOccupation(FXWWorld& World)
 {
 	TArray<FCityHandle> Unclaimed;
 	GetUnclaimedCities(World, Unclaimed);
 	{
-		// 无信仰之城也能被占（2026-10-02 用户定）：原来它没有任何出路
+		// 无信仰之城也能被占：不然它没有任何出路
 		TArray<FCityHandle> Faithless;
 		GetFaithlessCities(World, Faithless);
 		Unclaimed.Append(Faithless);
@@ -301,151 +414,34 @@ int32 TickOccupation(FXWWorld& World)
 
 	int32 Changed = 0;
 
-	for (FCityHandle Handle : Unclaimed)   // ⚠️ 按槽位顺序 —— 确定性
+	for (FCityHandle Handle : Unclaimed)   // 按槽位顺序 —— 确定性
 	{
-		const FCity* Read = World.GetCities().Find(Handle);
-		if (!Read || Read->CenterTile == INDEX_NONE) { continue; }
-
-		// ER-6-11d d3-0：市中心不能站了，改看城周围一格（方向顺序，每格站位顺序）
-		TArray<FPersonHandle> Standing;
-		{
-			TArray<int32> Around;
-			World.GetGrid().GetNeighbors(Read->CenterTile, Around);
-			Around.Insert(Read->CenterTile, 0);   // 旧存档里还站在市中心的人照样算
-			for (int32 T : Around) { Standing.Append(World.GetOccupancy().GetPeopleAt(T)); }
-		}
-		if (Standing.Num() == 0) { continue; }
-
-		// ⚠️ 按站位顺序取第一个 —— ⭐ 确定性优先于"随便挑一个"
-		FCivilizationHandle NewOwner;
-		FPersonHandle Comer;
-		bool bAnyoneAtAll = false;
-
-		for (FPersonHandle PersonHandle : Standing)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-			if (!Person) { continue; }
-
-			bAnyoneAtAll = true;
-
-			if (Person->Civilization.IsSet())
-			{
-				NewOwner = Person->Civilization;
-				Comer = PersonHandle;
-				break;
-			}
-		}
-
-		if (!bAnyoneAtAll) { continue; }
-
-		FCity* City = World.GetCities().Find(Handle);
-		if (!NewOwner.IsSet() && City->bFaithless) { continue; }   // 已经是无信仰之城：只有有文明的人能占
-
-		// 城里有人：看他们对来者的态度（重做落地 1e-2c-2，`C0-13`）——（对来者那国认同 + 对来者好感）÷ 2 的平均，够了才接纳
-		TArray<FPersonHandle> Residents;
-		for (FPersonHandle H : City->Citizens)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && !P->IsMonster() && !P->Civilization.IsSet()) { Residents.Add(H); }
-		}
-		if (NewOwner.IsSet() && Residents.Num() > 0)
-		{
-			float Sum = 0.0f;
-			for (FPersonHandle H : Residents)
-			{
-				const FNetNode Me = FNetNode::Of(H);
-				Sum += 0.5f * (XWNetwork::Get(World, Me, TEXT("Identification"), FNetNode::Of(NewOwner))
-					+ XWNetwork::Get(World, Me, TEXT("Affection"), FNetNode::Of(Comer)));
-			}
-			if (Sum / (float)Residents.Num() < World.CivBirthParams.ShelterAttitude) { continue; }   // 不接纳：要打下来才行
-		}
-
-		if (NewOwner.IsSet())
-		{
-			for (FPersonHandle H : Residents)   // 接纳：城里的人入籍
-			{
-				World.GetEntities().ReassignPerson(H, NewOwner);
-				XWStances::Naturalize(World, H, NewOwner, World.CivBirthParams.ShelterIdentity, TEXT("Sheltered"));
-			}
-			if (Residents.Num() > 0)
-			{
-				FWorldEvent E;
-				E.Kind = EWorldEventKind::Sheltered;
-				E.City = Handle;
-				E.Civ = NewOwner;
-				E.Person = Comer;
-				XWEvents::Note(World, MoveTemp(E));
-			}
-			City = World.GetCities().Find(Handle);
-			// --- ⭐ 有文明的人走进去 → 城归那个文明 ---
-			City->Civilization = NewOwner;
-			City->bUnclaimed = false;
-			City->bFaithless = false;
-
-			// ⚠️ 它不该顶着"首都"的身份进别人家 —— ⭐ 除非那个文明还没有首都
-			bool bOwnerHasCapital = false;
-			{
-				TArray<FCityHandle> Owned;
-				World.GetCities().GetCitiesOf(NewOwner, Owned);
-				for (FCityHandle Other : Owned)
-				{
-					const FCity* OtherCity = World.GetCities().Find(Other);
-					if (Other != Handle && OtherCity && OtherCity->bIsCapital)
-					{
-						bOwnerHasCapital = true;
-						break;
-					}
-				}
-			}
-			City->bIsCapital = !bOwnerHasCapital;
-			XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都（5b）
-
-			const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
-			UE_LOG(LogXWCore, Log,
-				TEXT("[XW.CivilizationBirth] Unclaimed / faithless city %s was taken by %s."),
-				*City->Name, Civ ? *Civ->Name : TEXT("?"));
-		}
-		else
-		{
-			// --- ⭐⭐ 只有无归属的人走进去 → 空城变成**无信仰之城** ---
-			//
-			//   ⚠️ 这一条是我从用户那句「其他文明**其他人**」推的。
-			//   ⭐ 它把两种城串成一条链：
-			//      空城 → 有人无神 → 找到神 → 新文明。
-			City->bUnclaimed = false;
-			City->bFaithless = true;
-
-			UE_LOG(LogXWCore, Log,
-				TEXT("[XW.CivilizationBirth] Unaffiliated people moved into unclaimed city %s; it is now a faithless city that lacks a god."),
-				*City->Name);
-		}
-
-		++Changed;
+		if (OccupyCity(World, Handle)) { ++Changed; }
 	}
 
 	return Changed;
 }
 
 // ---------------------------------------------------------------------------
-// ⭐ 生
+// 生
 // ---------------------------------------------------------------------------
 
-/** ⭐ 给新文明起个名 —— ⏳ 占位命名，⚠️ 但要看得出它是新生的 */
+/** 给新文明起个名 —— 表里没配时占位命名，但要看得出它是新生的 */
 static FString MakeNewCivilizationName(const FGod& God, ECivBirthSeed Seed)
 {
-	// ⭐⭐ XY-8：神话古文明名（克苏鲁 → 拉莱耶 ……，用户 2026-09-21 定）
+	// 神话古文明名（克苏鲁 → 拉莱耶 ……）
 	const FString Ancient = XWPantheonContent::GetAncientCivilizationName(God.Pathway);
 	if (!Ancient.IsEmpty()) { return Ancient; }
 
-	// ⚠️⚠️ 表里没配 —— **出声**，并给一个一眼看得出是占位的名字。
-	//    ⭐ 给个漂亮的默认名的话，新加的神会一直没人发现漏配了。
+	// 表里没配 —— 出声，并给一个一眼看得出是占位的名字。
+	//    给个漂亮的默认名的话，新加的神会一直没人发现漏配了。
 	UE_LOG(LogXWCore, Warning,
 		TEXT("[XW.CivilizationBirth] %s (%s) has no ancient civilization name; using a placeholder."),
 		*God.Name, *God.Pathway.ToString());
 	return XWText::Fmt(TEXT("Name.PeopleOf"), TEXT("God"), FText::FromString(God.Name), TEXT("Seed"), FText::FromString(GetCivBirthSeedName(Seed)));
 }
 
-/** ⭐ 建一个空文明并绑上那位无主之神 */
+/** 建一个空文明并绑上那位无主之神 */
 static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 	ECivBirthSeed Seed, int32 StartTile, FXWWorld& World)
 {
@@ -464,41 +460,38 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 	World.GetKnowledgeSystemMutable().InitializeCivilization(Handle,
 		World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
 
-	// ⭐⭐ 绑神 —— ⚠️ 这一步做完，「无主之神被重新信奉」那条循环才闭合。
-	//    ⚠️⚠️ 绑定要维护**五个字段**（XY-1）：`FCivilization::PrimaryGod` /
+	// 绑神 —— 这一步做完，「无主之神被重新信奉」那条循环才闭合。
+	//    ⚠️ 绑定要维护五个字段：`FCivilization::PrimaryGod` /
 	//       `Gods` 与 `FGod::PrimaryBeliever`，
-	//       ⭐ 全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
+	//       全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
 	World.GetGods().BindPrimaryFaith(GodHandle, Handle, World.GetEntities());
 
-	// 开局不设政体：2.0 定线性制度、不换政体（原 ER-6-4 的「律令解锁部族」与「无冠」都删了）。
+	// 开局不设政体：线性制度、不换政体。
 
 	return Handle;
 }
 
-/** ⭐ 这位神现在能被信奉吗 */
+/** 这位神现在能被信奉吗 */
 static bool CanBeBelieved(const FGod* God)
 {
-	// ⚠️ 场外的神信不了 —— ⭐ 它还没到。
-	//    ⚠️ 犹格也不算无主（它是玩家自己）—— 那条挡在 `IsUnclaimed()` 里。
-	return God && God->IsUnclaimed() && God->Presence != EGodPresence::Beyond && !God->IsBeyondOuter();   // 外层外的外神没有信徒（B9-3）
+	// 场外的神信不了 —— 它还没到。
+	//    犹格也不算无主（它是玩家自己）—— 那条挡在 `IsUnclaimed()` 里。
+	return God && God->IsUnclaimed() && God->Presence != EGodPresence::Beyond && !God->IsBeyondOuter();   // 外层外的外神没有信徒
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐⭐ 开国者选址建城（XY-7，2026-09-21）
+// 开国者选址建城
 // ---------------------------------------------------------------------------
 //
-//   ⚠️⚠️ 这里原先是三个函数：`RecruitNearby`、`FoundFromFaithlessCity`、`FoundInWildland`
-//      （加上 `FindWildlandSiteNearPeople`）。⭐ 它们组成那条「每回合 4%」的路：
-//      神按槽位挑、城址按槽位挑、附近的人**当场改信** —— 呓语完全没参与。
-//   整条删掉，换成下面这些：文明只有「亚当生的始祖走到附近合适的地方建城」这一条路（2.0 落地 B1-11 起；原来是呓语信徒建城，呓语删了）。
+//   文明只有「亚当生的始祖走到附近合适的地方建城」这一条路。
 
-/** ⭐ 半径内逐格基础产出按权重求和 */
+/** 半径内逐格基础产出按权重求和 */
 static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World,
 	float Food, float Production, float Science, float Culture,
 	const FCivilizationKnowledge* Knowledge = nullptr, const FCivilizationProgress* Progress = nullptr)
 {
 	const FHexGrid& Grid = World.GetGrid();
-	const FYieldTable& Table = FYieldTable::GetPlaceholder();   // ⭐ 与城市算产出同一张表
+	const FYieldTable& Table = FYieldTable::GetPlaceholder();   // 与城市算产出同一张表
 
 	TArray<int32> Disk;
 	Grid.GetSpiral(Center, Radius, Disk);
@@ -507,8 +500,8 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 	for (int32 Cell : Disk)
 	{
 		if (!Grid.IsValidIndex(Cell)) { continue; }
-		if (Knowledge && !Knowledge->IsExplored(Cell)) { continue; }   // 按认知看：没见过的格不计分（AI d3）
-		// 资源显示（2026-09-26）：选址时还没有文明，谁也没研究过——看不见的资源当作不存在
+		if (Knowledge && !Knowledge->IsExplored(Cell)) { continue; }   // 按认知看：没见过的格不计分
+		// 资源显示：选址时还没有文明，谁也没研究过——看不见的资源当作不存在
 		static const FCivilizationProgress NoProgress;
 		const FYields Y = Knowledge
 			? Table.ComputeTileYields(Knowledge->GetBelievedMap(), Cell, Progress ? Progress : &NoProgress)
@@ -516,14 +509,14 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 		Sum += Food * Y.Get(EYieldType::Food)
 			+ Production * Y.Get(EYieldType::Production)
 			+ Science * Y.Get(EYieldType::Science)
-			+ Culture * Y.Get(EYieldType::Culture);   // 信仰那一项 2026-11-08 随信仰产出删（D4-9）
+			+ Culture * Y.Get(EYieldType::Culture);   // 没有信仰产出
 	}
 	return Sum;
 }
 
 namespace
 {
-	/** 城址分：Knowledge 为空 = 读真实地图（无文明的人建国）；不为空 = 按这个文明的认知看（AI d3） */
+	/** 城址分：Knowledge 为空 = 读真实地图（无文明的人建国）；不为空 = 按这个文明的认知看 */
 	float ScoreSiteImpl(int32 Site, const FXWWorld& World, const FCivilizationKnowledge* Knowledge, const FCivilizationProgress* Progress)
 	{
 	const FCivBirthParams::FSiteWeights& W = World.CivBirthParams.SiteWeights;
@@ -560,7 +553,7 @@ namespace
 		if (!Knowledge && !Tile.Resource.IsValid()) { continue; }
 		if (Knowledge && !Def) { continue; }
 
-		// ⏳ 本作自定：「新资源」= 还没被任何城占有的资源格
+		// 本作自定：「新资源」= 还没被任何城占有的资源格
 		if (!World.GetCities().GetTileOwner(Cell).IsSet()) { Score += W.NewResource; }
 
 		if (Def && Def->Class == EResourceClass::Strategic) { Score += W.StrategicResource; }
@@ -589,25 +582,25 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 	if (!Founder || !Founder->IsOnMap()) { return INDEX_NONE; }
 
 	const FHexGrid& Grid = World.GetGrid();
-	const int32 Range = FMath::Max(1, World.CivBirthParams.FounderSearchRadius);   // 以他自己为中心（2.0 落地 B1-11）
+	const int32 Range = FMath::Max(1, World.CivBirthParams.FounderSearchRadius);   // 以他自己为中心
 
 	struct FCandidate { int32 Tile = INDEX_NONE; float Score = 0.0f; int32 Distance = 0; };
 	TArray<FCandidate> Candidates;
 
-	// 近处没有合法城址（海边、小岛）就把圈放大一倍再找，最多两次（2.0 落地 B1-11：始祖不再落在投影附近，落脚处可能偏）
+	// 近处没有合法城址（海边、小岛）就把圈放大一倍再找，最多两次（始祖的落脚处可能偏）
 	TArray<int32> Disk;
 	for (int32 Grow = 0; Grow < 3 && Candidates.Num() == 0; ++Grow)
 	{
 	Grid.GetSpiral(Founder->TileIndex, Range << Grow, Disk);
 	for (int32 Cell : Disk)
 	{
-		// ⭐⭐ 与建城**同一个**合法判定 —— ⚠️ 选址与建城各判一套的话，
-		//    会出现「城址选得出来、走到了却建不成」（旧代码里专门有一条 Error 防这个）。
-		if (!World.GetCities().IsValidCitySite(Cell, World.GetMap(), Grid, World.CityParams) || World.GetGenResult().TreeRootTiles.Contains(Cell))   // 树根不建城（2.0 落地 B1-11；B2 做成浮空地块）
+		// 与建城同一个合法判定 —— 选址与建城各判一套的话，
+		//    会出现「城址选得出来、走到了却建不成」。
+		if (!World.GetCities().IsValidCitySite(Cell, World.GetMap(), Grid, World.CityParams) || World.GetGenResult().TreeRootTiles.Contains(Cell))   // 树根不建城
 		{
 			continue;
 		}
-		// 等外人让出城址等超时了才会跳过有人的格；平时照评分挑最合适的（用户 2026-09-27 定）
+		// 等外人让出城址等超时了才会跳过有人的格；平时照评分挑最合适的
 		if (bSkipOccupied && Cell != Founder->TileIndex && !XWMovement::CanStandAt(World, FounderHandle, Cell)) { continue; }
 		Candidates.Add({ Cell, ScoreCitySite(Cell, World),
 			Grid.GetDistance(Founder->TileIndex, Cell) });
@@ -621,9 +614,9 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 			return A.Tile < B.Tile;
 		});
 
-	// ⚠️ 从高分往下试，取第一个**走得到**的 —— ⭐ 另一块岛上的高分城址对他没用。
-	//    ⚠️ 只试前 10 个：每试一个就是一次全图寻路，而 217 个候选全试一遍不值得。
-	for (int32 Index = 0; Index < FMath::Min(40, Candidates.Num()); ++Index)   // 2.0 落地 B1-11：始祖偏爱海边，前十个常隔着水，多试几个
+	// 从高分往下试，取第一个走得到的 —— 另一块岛上的高分城址对他没用。
+	//    只试前 40 个：每试一个就是一次全图寻路，候选全试一遍不值得。
+	for (int32 Index = 0; Index < FMath::Min(40, Candidates.Num()); ++Index)   // 始祖偏爱海边，前十个常隔着水，多试几个
 	{
 		const int32 Tile = Candidates[Index].Tile;
 		if (Tile == Founder->TileIndex) { return Tile; }
@@ -636,7 +629,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 	return INDEX_NONE;
 }
 
-/** ⭐ 开国者站到城址上了：造文明、改挂人、建城。⚠️ 建不成就整个撤回 */
+/** 开国者站到城址上了：造文明、改挂人、建城。建不成就整个撤回 */
 static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 {
 	FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
@@ -654,20 +647,20 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 
 	World.GetEntities().ReassignPerson(FounderHandle, Civ);
 	{
-		// 这位神别的没入籍的信徒跟着入籍（灭国后的幸存者回到重建的国，2.0 落地 B1-14）
+		// 这位神别的没入籍的信徒跟着入籍（灭国后的幸存者回到重建的国）
 		TArray<FPersonHandle> Followers;
 		World.GetEntities().ForEachPerson([&Followers, GodHandle](FPersonHandle H, const FPerson& P) { if (!P.IsMonster() && !P.Civilization.IsSet() && P.MainGod == GodHandle) { Followers.Add(H); } });
 		for (FPersonHandle H : Followers) { World.GetEntities().ReassignPerson(H, Civ); }
 	}
 
-	// ⭐ 用户定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）
-	// ⭐⭐ 开国者本人就是这座城的第一任城主（Q-064）
+	// 首都与文明同名（拉莱耶文明的首都就叫拉莱耶）
+	// 开国者本人就是这座城的第一任城主（Q-064）
 	const FCityHandle City = XWCivBirth::FoundCityAt(World, Site, Civ, CivName, FounderHandle);
 
 	if (!City.IsSet())
 	{
-		// ⚠️⚠️ 选址用的是建城同一个合法判定，走到这里说明两者之间**有别的条件不一致**
-		//    （比如人数判定）—— ⭐ 出声，并把文明撤掉，别留一个无城文明。
+		// 选址用的是建城同一个合法判定，走到这里说明两者之间有别的条件不一致
+		//    （比如人数判定）—— 出声，并把文明撤掉，别留一个无城文明。
 		UE_LOG(LogXWCore, Error,
 			TEXT("[XW.CivilizationBirth] Founder %s reached the site (tile %d) but could not found a city; civilization %s revoked."),
 			*FounderName, Site, *CivName);
@@ -678,7 +671,7 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 
 		if (FPerson* Again = World.GetEntities().FindPerson(FounderHandle))
 		{
-			Again->FounderSite = INDEX_NONE;   // ⭐ 下回合重选
+			Again->FounderSite = INDEX_NONE;   // 下回合重选
 		}
 		return false;
 	}
@@ -695,14 +688,14 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 		*FounderName, Site % Grid.GetWidth(), Site / Grid.GetWidth(),
 		*CivName, God ? *God->Name : TEXT("an unknown god"));
 
-	// 新文明诞生不进编年史（2026-10-06 编年史重构 C1，用户定：不用了）
+	// 新文明诞生不进编年史
 
 	return true;
 }
 
 /**
- * 城址上站着人、开国者上不去（2026-09-27 ER-6-11d d1-a：每格 1 人之后才会出现）。开国者先走到城址旁边（`Wandering`），挨着了：
- *   同一边（同文明，或都没文明但信同一位神）→ 让路：挪到旁边能站的空格，开国者**当场**走上城址（城址不变）
+ * 城址上站着人、开国者上不去（每格 1 人）。开国者先走到城址旁边（`Wandering`），挨着了：
+ *   同一边（同文明，或都没文明但信同一位神）→ 让路：挪到旁边能站的空格，开国者当场走上城址（城址不变）
  *   外人 → 开国者挨着等，等满 `FounderWaitTurns` 回合再重选（跳过有人的格）
  * @return 城址现在空出来了（或本来就空）
  */
@@ -741,7 +734,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 		for (FPersonHandle Other : Blockers)
 		{
 			const FMovementCostParams Cost = XWMovement::GetMovementParamsFor(World, Other);
-			for (int32 Tile : Neighbors)   // ⚠️ 网格邻格序 —— 确定性
+			for (int32 Tile : Neighbors)   // 网格邻格序 —— 确定性
 			{
 				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !XWMovement::CanStandAt(World, Other, Tile)) { continue; }
 				if (XWMovement::PlacePersonAt(World, Other, Tile))
@@ -778,7 +771,7 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 }
 
 // ---------------------------------------------------------------------------
-// 始祖（2.0 落地 B1-11、B1-14）
+// 始祖
 // ---------------------------------------------------------------------------
 
 namespace
@@ -873,11 +866,11 @@ namespace
 		TArray<int32> Ring;
 		for (int32 Tile = 0; Tile < Grid.GetTileCount(); ++Tile)
 		{
-			if (World.GetMap().IsArenaTile(Tile) || World.GetOccupancy().IsOccupied(Tile) || XWCityDefense::IsCityCenter(World, Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }   // 隐藏带子不落（B8c / B2-7）
+			if (World.GetMap().IsArenaTile(Tile) || World.GetOccupancy().IsOccupied(Tile) || XWCityDefense::IsCityCenter(World, Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }   // 隐藏带子不落
 			if (World.GetGenResult().TreeRootTiles.Contains(Tile) || !World.GetCities().IsValidCitySite(Tile, World.GetMap(), Grid, World.CityParams)) { continue; }   // 落脚处本身就能建城（最差就地建）；树根不算
 			int32 Near = FMath::Max(1, P.FounderSpreadCap);
 			for (int32 A : Anchors) { Near = FMath::Min(Near, Grid.GetDistance(A, Tile)); }
-			float Score = (float)Near;
+			float Score = static_cast<float>(Near);
 			if (Score + 19.0f * P.FounderTerrainBonus <= BestScore) { continue; }   // 地形分最多 19 格，追不上就不数了
 			if (Favored.Num() > 0)
 			{
@@ -890,12 +883,77 @@ namespace
 	}
 }
 
+/** 一个在路上的开国者：神没了或入了别的文明就散；城址失效或走不到就重选；朝城址走一段，到了就建国（建成 ++Born） */
+static void TickFounderOnRoad(FXWWorld& World, const FHexGrid& Grid, FPersonHandle Handle, TSet<FGodHandle>& GodsWithFounder, int32& Born)
+{
+	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return; }
+
+	const FGod* God = World.GetGods().Find(Person->MainGod);
+
+	// 他的神已经被别人拿去建了文明（主信仰排他）/ 陨落 / 他已入了别的文明 ——
+	//    他就只是个普通信徒了，回去游荡
+	if (!God || !CanBeBelieved(God) || Person->Civilization.IsSet() || !Person->IsOnMap())
+	{
+		Person->FounderSite = INDEX_NONE;
+		return;
+	}
+
+	// 他在路上的时候，别人在附近先建了城 —— 城址失效，当场重选
+	if (!World.GetCities().IsValidCitySite(Person->FounderSite, World.GetMap(), Grid,
+		World.CityParams))
+	{
+		const int32 Old = Person->FounderSite;
+		const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
+		Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { return; }
+		Person->FounderSite = New;
+
+		UE_LOG(LogXWCore, Log,
+			TEXT("[XW.CivilizationBirth] Founder %s site %d invalid (someone founded a city nearby first): %s"),
+			*Person->Name, Old,
+			New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
+
+		if (New == INDEX_NONE) { return; }
+	}
+
+	// 市中心不能路过，他在路上时新建的城可能把唯一的路堵死 —— 走不到了就当场重选
+	if (Person->TileIndex != Person->FounderSite
+		&& !XWMovement::PlanPath(World, Handle, Person->FounderSite, /*bRespectMovementBudget*/ false).bSuccess)
+	{
+		const int32 Old = Person->FounderSite;
+		const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
+		Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { return; }
+		Person->FounderSite = New;
+		UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] Founder %s can no longer reach site %d (path blocked by a city): %s"),
+			*Person->Name, Old, New == INDEX_NONE ? TEXT("no reachable site in range, wandering for now") : TEXT("site re-chosen"));
+		if (New == INDEX_NONE) { return; }
+	}
+
+	GodsWithFounder.Add(Person->MainGod);
+
+	WalkFounder(Handle, World);   // 朝城址走一段
+	Person = World.GetEntities().FindPerson(Handle);
+	if (!Person) { return; }
+
+	// 城址有人站着：同一边的让路，外人就等（等久了重选）
+	ClearFounderSite(Handle, World);
+	Person = World.GetEntities().FindPerson(Handle);
+	if (!Person || Person->FounderSite == INDEX_NONE) { return; }
+
+	if (Person->TileIndex == Person->FounderSite && FoundCivilizationAt(Handle, World))
+	{
+		++Born;
+	}
+}
+
 int32 TickFounders(FXWWorld& World)
 {
 	const FHexGrid& Grid = World.GetGrid();
 	int32 Born = 0;
 
-	// ⭐ 已经有开国者在路上的神 —— ⚠️ 一位神同时只要一个开国者
+	// 已经有开国者在路上的神 —— 一位神同时只要一个开国者
 	TSet<FGodHandle> GodsWithFounder;
 
 	// --- ① 已有开国者：到了就建，城址失效就重选 ---
@@ -906,68 +964,9 @@ int32 TickFounders(FXWWorld& World)
 			if (Person.FounderSite != INDEX_NONE) { Founders.Add(Handle); }
 		});
 
-	for (FPersonHandle Handle : Founders)   // ⚠️ 按槽位顺序 —— 确定性
+	for (FPersonHandle Handle : Founders)   // 按槽位顺序 —— 确定性
 	{
-		FPerson* Person = World.GetEntities().FindPerson(Handle);
-		if (!Person) { continue; }
-
-		const FGod* God = World.GetGods().Find(Person->MainGod);
-
-		// ⚠️ 他的神已经被别人拿去建了文明（主信仰排他）/ 陨落 / 他已入了别的文明 ——
-		//    ⭐ 他就只是个普通信徒了，回去游荡
-		if (!God || !CanBeBelieved(God) || Person->Civilization.IsSet() || !Person->IsOnMap())
-		{
-			Person->FounderSite = INDEX_NONE;
-			continue;
-		}
-
-		// ⚠️ 他在路上的时候，别人在附近先建了城 —— ⭐ 城址失效，**当场**重选
-		if (!World.GetCities().IsValidCitySite(Person->FounderSite, World.GetMap(), Grid,
-			World.CityParams))
-		{
-			const int32 Old = Person->FounderSite;
-			const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
-			Person = World.GetEntities().FindPerson(Handle);
-			if (!Person) { continue; }
-			Person->FounderSite = New;
-
-			UE_LOG(LogXWCore, Log,
-				TEXT("[XW.CivilizationBirth] Founder %s site %d invalid (someone founded a city nearby first): %s"),
-				*Person->Name, Old,
-				New == INDEX_NONE ? TEXT("no valid site in range, wandering for now") : TEXT("site re-chosen"));
-
-			if (New == INDEX_NONE) { continue; }
-		}
-
-		// ER-6-11d d3-0：市中心不能路过以后，他在路上时新建的城可能把唯一的路堵死 —— 走不到了就当场重选
-		if (Person->TileIndex != Person->FounderSite
-			&& !XWMovement::PlanPath(World, Handle, Person->FounderSite, /*bRespectMovementBudget*/ false).bSuccess)
-		{
-			const int32 Old = Person->FounderSite;
-			const int32 New = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
-			Person = World.GetEntities().FindPerson(Handle);
-			if (!Person) { continue; }
-			Person->FounderSite = New;
-			UE_LOG(LogXWCore, Log, TEXT("[XW.CivilizationBirth] Founder %s can no longer reach site %d (path blocked by a city): %s"),
-				*Person->Name, Old, New == INDEX_NONE ? TEXT("no reachable site in range, wandering for now") : TEXT("site re-chosen"));
-			if (New == INDEX_NONE) { continue; }
-		}
-
-		GodsWithFounder.Add(Person->MainGod);
-
-		WalkFounder(Handle, World);   // 朝城址走一段（营地 2.0 落地 B1-11 删了，走路挪到这里）
-		Person = World.GetEntities().FindPerson(Handle);
-		if (!Person) { continue; }
-
-		// 城址有人站着：同一边的让路，外人就等（等久了重选）
-		ClearFounderSite(Handle, World);
-		Person = World.GetEntities().FindPerson(Handle);
-		if (!Person || Person->FounderSite == INDEX_NONE) { continue; }
-
-		if (Person->TileIndex == Person->FounderSite && FoundCivilizationAt(Handle, World))
-		{
-			++Born;
-		}
+		TickFounderOnRoad(World, Grid, Handle, GodsWithFounder, Born);
 	}
 
 	// --- ② 没文明、也没开国者的神 → 从他的信徒里指定一个 ---
@@ -983,7 +982,7 @@ int32 TickFounders(FXWWorld& World)
 			Believers.Add(Handle);
 		});
 
-	// 灭国重建（2.0 落地 B1-14）：这位神没入籍的信徒里，信仰度最高的带头（一样高按句柄）；不再要凑够几个人、没有先知
+	// 灭国重建：这位神没入籍的信徒里，信仰度最高的带头（一样高按句柄）；不要凑够几个人、没有先知
 	TMap<FGodHandle, FPersonHandle> Pick;
 	for (FPersonHandle H : Believers)
 	{
@@ -1013,7 +1012,7 @@ int32 TickFounders(FXWWorld& World)
 
 		if (Site == INDEX_NONE)
 		{
-			// ⚠️ 用 Verbose：⭐ 他下回合还会再试，Log 级会刷屏
+			// 用 Verbose：他下回合还会再试，Log 级会刷屏
 			UE_LOG(LogXWCore, Verbose,
 				TEXT("[XW.CivilizationBirth] %s now believes in %s, but no valid site nearby; wandering, retry next turn."),
 				*Person->Name, *God->Name);
@@ -1064,7 +1063,7 @@ int32 TickHumanEmergence(FXWWorld& World)
 	for (FGodHandle GodHandle : Gods)
 	{
 		const FGod* God = World.GetGods().Find(GodHandle);
-		if (!CanBeBelieved(God) || God->bIsPlayerGod || !God->IsAlive() || HasBeliever.Contains(GodHandle)) { continue; }   // 有文明的、陨落的、犹格都不在这里（B1-14：神陨落了不重建）
+		if (!CanBeBelieved(God) || God->bIsPlayerGod || !God->IsAlive() || HasBeliever.Contains(GodHandle)) { continue; }   // 有文明的、陨落的、犹格都不在这里（神陨落了不重建）
 		const FPathwayDef* Path = XWPantheonContent::FindPathway(God->Pathway);
 		const int32 Spawn = PickFounderSpawn(World, Path ? Path->FounderTerrain : TArray<FName>(), Anchors);
 		if (Spawn == INDEX_NONE) { UE_LOG(LogXWCore, Warning, TEXT("[XW.CivilizationBirth] Adam cannot bear a founder for %s: no free land"), *God->Name); continue; }
@@ -1096,135 +1095,125 @@ int32 TickHumanEmergence(FXWWorld& World)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 一回合
+// 一回合
 // ---------------------------------------------------------------------------
+
+// --- ② 清理人死完的文明：城变无主 ---
+static void DisbandEmptyCivilizations(FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+
+	for (FCivilizationHandle Civ : Civs)   // 按槽位顺序 —— 确定性
+	{
+		if (IsCivilizationDefunct(Civ, World))
+		{
+			DisbandCivilization(Civ, World);
+		}
+	}
+}
+
+// --- ②b 丢光城 = 不再是文明 ---
+//
+//   「只有三人口建城以后，有了城才称得上文明，
+//     前期是个人信仰旧日，然后聚集，然后建城有文明」
+//
+//   「建城才有文明」与「丢光城就不是文明」是同一条规则的两面：
+//      野地里站着的是个人信徒，不是文明。
+//
+//   与 ② 是完全不同的一条路：② 是人死完了（走 `KillPerson`），
+//      这里人不死 —— 他们变回个人信徒，可以重新聚集建城。
+//      所以不能复用 `DisbandCivilization`，那个函数会杀光所有人。
+static void DropCivilizationsWithoutCities(FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+
+	for (FCivilizationHandle Civ : Civs)   // 按槽位顺序 —— 确定性
+	{
+		TArray<FCityHandle> Owned;
+		World.GetCities().GetCitiesOf(Civ, Owned);
+		if (Owned.Num() > 0) { continue; }
+
+		const FCivilization* Read = World.GetEntities().FindCivilization(Civ);
+		if (!Read) { continue; }
+
+		// 只管「曾经有过城」的 —— 「城数 == 0」有两种含义：
+		//    战败（曾经有，被打没了）  → 解散
+		//    还没建（直开局的过渡态）  → 不该解散
+		//    「战败」的定义本来就是「曾经有、现在没了」。
+		//    直开局给的是「几个人在地图上、一座城都没有」，测试也照这个假设。
+		if (!Read->bEverHadCity) { continue; }
+
+		// 人也死光了的交给 ② 处理 —— 那条路要走死亡的账
+		if (Read->People.Num() == 0) { continue; }
+
+		// 玩家的犹格文明丢光了城不解散——主角带着非凡者在城外流亡，可以再建城、夺城；主角死了才是灭亡结局
+		if (World.IsPlayerControlled(Civ)) { continue; }
+
+		const FString CivName = Read->Name;
+		const FGodHandle GodHandle = XWPantheon::FindGodOf(World, Civ);
+
+		// --- ① 人变回个人信徒 —— 信仰跟着人走 ---
+		//
+		//   ⚠️ 顺序要紧：先把神记在人身上，再解除文明归属 ——
+		//      反过来的话 `FindGodOf` 就问不出那位神了，
+		//      而这批人会变成谁也不信、什么都做不了的活死人。
+		int32 Kept = 0;
+		{
+			TArray<FPersonHandle> People = Read->People;
+			for (FPersonHandle Handle : People)
+			{
+				XWStances::SetBelief(World, Handle, GodHandle, TEXT("CivFell"));   // 信仰不断（立场入口）
+				if (World.GetEntities().ReassignPerson(Handle, FCivilizationHandle()))
+				{
+					++Kept;
+				}
+			}
+		}
+
+		// --- ② 国库里的神性跟着文明一起没了：神性不守恒、不记账，这里什么都不用做 ---
+
+		// --- ③ 神解绑 —— 它重新变成无主之神，可以再被信奉 ---
+		//
+		//    走注册表：`OnCivilizationLost` 两边一起清。
+		World.GetGods().OnCivilizationLost(Civ);
+
+		World.GetEntities().RemoveCivilization(Civ);
+
+		UE_LOG(LogXWCore, Log,
+			TEXT("[XW.CivilizationBirth] Civilization %s lost its last city: %d people become individual believers; the faith remains and they can gather to found a city again."),
+			*CivName, Kept);
+
+		// 进编年史 —— 这是「文明覆灭」的另一种死法
+		{
+			FChronicleEntry Entry;
+			Entry.Kind = EChronicleKind::CivilizationFell;
+			Entry.SubjectName = CivName;
+			Entry.Count = Kept;
+			XWChronicle::Note(World, MoveTemp(Entry));
+		}
+	}
+}
 
 int32 TickCivilizationBirth(FXWWorld& World)
 {
 	const FCivBirthParams& Params = World.CivBirthParams;
 
-	// --- ⭐ ① 收拾死神：文明覆灭、人变无归属、城变无信仰 ---
+	// --- ① 收拾死神：文明覆灭、人变无归属、城变无信仰 ---
 	ReapFallenGods(World);
 
-	// --- ⚠️ ② 清理人死完的文明：城变无主 ---
-	{
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
+	DisbandEmptyCivilizations(World);
 
-		for (FCivilizationHandle Civ : Civs)   // ⚠️ 按槽位顺序 —— 确定性
-		{
-			if (IsCivilizationDefunct(Civ, World))
-			{
-				DisbandCivilization(Civ, World);
-			}
-		}
-	}
+	DropCivilizationsWithoutCities(World);
 
-	// --- ⭐⭐⭐ ②b **丢光城 = 不再是文明**（M8.6-5，2026-09-09 用户定）---
-	//
-	//   > 用户原话：「只有三人口建城以后，⭐ **有了城才称得上文明**，
-	//   >   前期是个人信仰旧日，然后聚集，然后建城有文明」
-	//
-	//   ⭐ 「建城才有文明」与「丢光城就不是文明」是同一条规则的两面。
-	//   ⚠️⚠️ 这一条**推翻 M6.6-R**「文明与信仰已经成立了：
-	//      这批人就在野地里站着」—— 野地里站着的是**个人信徒**，不是文明。
-	//
-	//   ⚠️⚠️ 与 ② 是**完全不同的一条路**：⭐ ② 是人死完了（走 `KillPerson`），
-	//      ⭐⭐ 这里**人不死** —— 他们变回个人信徒，可以重新聚集建城。
-	//      ⚠️ 所以**不能复用 `DisbandCivilization`**，那个函数会杀光所有人。
-	{
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-
-		for (FCivilizationHandle Civ : Civs)   // ⚠️ 按槽位顺序 —— 确定性
-		{
-			TArray<FCityHandle> Owned;
-			World.GetCities().GetCitiesOf(Civ, Owned);
-			if (Owned.Num() > 0) { continue; }
-
-			const FCivilization* Read = World.GetEntities().FindCivilization(Civ);
-			if (!Read) { continue; }
-
-			// ⚠️⚠️ **只管「曾经有过城」的** —— ⭐ 「城数 == 0」有两种含义：
-			//    ⭐ 战败（曾经有，被打没了）  → 解散
-			//    ⏳ 还没建（直开局的过渡态）  → ⚠️ 不该解散
-			//    ⭐⭐ 「战败」的定义本来就是「曾经有、现在没了」。
-			//
-			//    ⚠️ 我一度改成「直开局当场给每个文明一座城」来消掉后一种 ——
-			//       ⭐ 实测 **73 个测试当场变红**（它们全都假设直开局给的是
-			//       「4 个人在地图上、一座城都没有」）。⭐⭐ 换成这个判据，
-			//       既更准，也不用动那 34 个测试文件。
-			if (!Read->bEverHadCity) { continue; }
-
-			// ⚠️ 人也死光了的交给 ② 处理 —— ⭐ 那条路要走死亡的账
-			if (Read->People.Num() == 0) { continue; }
-
-			// 第一版落地 L2d（用户定）：玩家的犹格文明丢光了城不解散——主角带着非凡者在城外流亡，可以再建城、夺城；主角死了才是灭亡结局
-			if (World.IsPlayerControlled(Civ)) { continue; }
-
-			const FString CivName = Read->Name;
-			const FGodHandle GodHandle = XWPantheon::FindGodOf(World, Civ);
-
-			// --- ⭐⭐ ① 人变回**个人信徒** —— ⚠️ 信仰跟着人走 ---
-			//
-			//   ⚠️⚠️ **顺序要紧**：⭐ 先把神记在人身上，再解除文明归属 ——
-			//      反过来的话 `FindGodOf` 就问不出那位神了，
-			//      ⭐⭐ 而这批人会变成**谁也不信、什么都做不了的活死人**。
-			int32 Kept = 0;
-			{
-				TArray<FPersonHandle> People = Read->People;
-				for (FPersonHandle Handle : People)
-				{
-					XWStances::SetBelief(World, Handle, GodHandle, TEXT("CivFell"));   // ⭐ 信仰不断（立场入口，重做落地 1c）
-					if (World.GetEntities().ReassignPerson(Handle, FCivilizationHandle()))
-					{
-						++Kept;
-					}
-				}
-			}
-
-			// --- ⚠️ ② 国库里的神性散逸 ---
-			//
-			//   ⭐ 与 `DisbandCivilization` 同一个理由：⚠️ 国库跟着文明一起没了，
-			//      不散逸掉就是**凭空消失**，神性守恒当场破。
-			//   ⚠️⚠️ 而这条路会比那条**频繁得多** —— ⭐ 今天要「人死完」，
-			//      之后是「丢光城」。
-			//   ⚠️ 2026-09-26：神性不守恒、不记账，这里什么都不用做。
-
-			// --- ⭐ ③ 神解绑 —— ⚠️ 它重新变成无主之神，可以再被信奉 ---
-			//
-			// ⚠️⚠️ XY-1：改走注册表。⭐ 这个文明**丢光城之前可能已经信了好几位神**，
-			//    手写只解得开主信仰那一条（⚠️ 2026-09-23 次信仰已删，此顾虑作废）
-			//    指向它的悬挂条目 —— ⭐ `OnCivilizationLost` 两边一起清。
-			World.GetGods().OnCivilizationLost(Civ);
-
-			World.GetEntities().RemoveCivilization(Civ);
-
-			UE_LOG(LogXWCore, Log,
-				TEXT("[XW.CivilizationBirth] Civilization %s lost its last city: %d people become individual believers; the faith remains and they can gather to found a city again."),
-				*CivName, Kept);
-
-			// ⭐ 进编年史 —— ⚠️ 这是「文明覆灭」的另一种死法
-			{
-				FChronicleEntry Entry;
-				Entry.Kind = EChronicleKind::CivilizationFell;
-				Entry.SubjectName = CivName;
-				Entry.Count = Kept;
-				XWChronicle::Note(World, MoveTemp(Entry));
-			}
-		}
-	}
-
-	// --- ⭐ ③ 占领：有人走进无主之城 ---
+	// --- ③ 占领：有人走进无主之城 ---
 	TickOccupation(World);
 
-	// --- ⭐⭐ ④ 亚当生始祖（没文明、没信徒的旧日；2.0 落地 B1-11、B1-14）---
+	// --- ④ 亚当生始祖（没文明、没信徒的旧日）---
 	TickHumanEmergence(World);
 
-	// --- ⭐⭐⭐ ⑤ 诞生新文明：**只有**开国者这一条路（XY-7，2026-09-21）---
-	//
-	//   ⚠️⚠️ 这里原先是「每回合 4% → 无信仰之城优先 → 否则无主之地」。
-	//      ⭐ 文明只有「亚当生的始祖走到附近合适的地方建城」这一条路（2.0 落地 B1-11 起；原来是呓语信徒建城，呓语删了）。
+	// --- ⑤ 诞生新文明：只有开国者这一条路 ---
 	if (!Params.bAllowWildlandBirth) { return 0; }
 	return TickFounders(World);
 }

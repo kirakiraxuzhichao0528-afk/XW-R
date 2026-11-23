@@ -25,7 +25,7 @@ namespace
 	}
 
 	/**
-	 * 挑新城址（用户 2026-10-04 定）：Origin 周围「开拓最远距离」格内，见过的、现在能建城的、站得上去的、
+	 * 挑新城址：Origin 周围「开拓最远距离」格内，见过的、现在能建城的、站得上去的、
 	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以外的格；分 = 按本文明认知算的城址分 × (1 − 折扣 × 距离)。
 	 * 分高的先，逐个试从 Starts 里某一格走不走得到，取第一个走得到的
 	 */
@@ -35,9 +35,9 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Civ || !Knowledge) { return Found; }
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("SettleMaxDistance"));
+		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("SettleMaxDistance")));
 		const float Discount = XWAIRules::GetThreshold(TEXT("SettleDistanceDiscount"));
-		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+		const int32 SafeDistance = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		TArray<int32> Disk;
@@ -81,17 +81,17 @@ void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats&
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
-	if (LeftToDuty(World, CivHandle)) { return; }   // 职守「建城」或别国的单独一格才派（两个入口梳理 T1、T2）
+	if (LeftToDuty(World, CivHandle)) { return; }   // 职守「建城」或别国的单独一格才派
 	int32 Settlers = 0;
 	for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(J.Key);
 		if (P && P->Civilization == CivHandle && J.Value.Kind == EPersonJobKind::FoundCity) { ++Settlers; }
 	}
-	if (Settlers >= (int32)XWAIRules::GetThreshold(TEXT("MaxSettlers"), Civ)) { return; }
-	if (XWRelocation::CivHasRoom(World, CivHandle)) { return; }   // 本国还有城能接人：人先搬过去，都满了才建新城（2.0 落地 B5-7）
+	if (Settlers >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxSettlers"), Civ))) { return; }
+	if (XWRelocation::CivHasRoom(World, CivHandle)) { return; }   // 本国还有城能接人：人先搬过去，都满了才建新城
 
-	const int32 MinPop = (int32)XWAIRules::GetThreshold(TEXT("SettleMinPopulation"), Civ);
+	const int32 MinPop = static_cast<int32>(XWAIRules::GetThreshold(TEXT("SettleMinPopulation"), Civ));
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(CivHandle, Cities);
 	const FCity* From = nullptr;
@@ -144,20 +144,20 @@ bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, 
 	Shown.Tile = Job.TargetTile;
 	const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 	if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.FoundCityWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
-	if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
+	if (World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }
 	OutWhyEnd.SetWith(TEXT("NoPathToSite"), Fail);
 	return false;
 }
 
 /**
- * 按城派工作（用户 2026-10-04 定甲）：外派没满、城里留够人、这座城在外建改良的人没到上限，
+ * 按城派工作：外派没满、城里留够人、这座城在外建改良的人没到上限，
  * 而且有收益够的格，就从城里挑一个人出城去建。挑「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派
  */
 void DispatchJobs(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
-	const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("BuildersPerCity"));
+	const int32 BuilderCap = static_cast<int32>(XWAIRules::GetThreshold(TEXT("BuildersPerCity")));
 	const float MinGain = XWAIRules::GetThreshold(TEXT("ImproveMinGain"));
 	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 	TArray<FCityHandle> Cities;
@@ -175,7 +175,7 @@ void DispatchJobs(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& St
 
 		const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 		if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
-		if (XWHoldings::Get(World, FHolder::OfCity(Target.Tile != INDEX_NONE ? World.GetCities().GetTileOwner(Target.Tile) : CityHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 那一格所属的城的库不够修这一档就不派（L2a-5b 按档，L4-1 改城库）
+		if (XWHoldings::Get(World, FHolder::OfCity(Target.Tile != INDEX_NONE ? World.GetCities().GetTileOwner(Target.Tile) : CityHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 那一格所属的城的库不够修这一档就不派
 
 		const FPersonHandle Pick = PickWorker(World, *City, *Civ, King, EPersonJobKind::Improve);
 		if (!Pick.IsSet()) { continue; }
@@ -190,7 +190,7 @@ void DispatchJobs(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& St
 	}
 }
 
-/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块（用户定甲）；到了就开工（差事办成才建好，L2a-5b）；没到就走。干不了返回 false */
+/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块；到了就开工（差事办成才建好）；没到就走。干不了返回 false */
 bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 {
 	const FCity* Home = World.GetCities().Find(Job.Home);
@@ -206,7 +206,7 @@ bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, co
 	}
 	if (P.TileIndex == Job.TargetTile)
 	{
-		// 走到了却没钱（A-7b，用户定甲）：结束这件工作，人回去照常安排，不占着人干等
+		// 走到了却没钱：结束这件工作，人回去照常安排，不占着人干等
 		if (XWImprove::CanStart(Handle, Job.Id, World) == EImproveResult::NotEnoughGold) { OutWhyEnd.Set(TEXT("NoGold")); return false; }
 		if (const FXWCommand* Build = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Improve && C.Id == Job.Id; }))
 		{
@@ -222,16 +222,16 @@ bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, co
 	FJobEnd Fail;
 	if (MoveToward(World, Handle, P, Obs, Job.TargetTile, ImproveWhy(World, Shown, /*bShowGain*/ false), Out, &Fail)) { return true; }
 	// 一时走不了（被人堵着）先原地等；从派出或换目标起等够「工作最多等」回合才放弃
-	if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
+	if (World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }
 	OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 	return false;
 }
 
 namespace
 {
-	// ---- 探查藏宝点（d5） ----
+	// ---- 探查藏宝点 ----
 
-	/** 落叶之地是哪一种（宝图上写着；看地形定，第一版落地 L5d） */
+	/** 落叶之地是哪一种（宝图上写着；看地形定） */
 	FName GuessKind(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
 	{
 		(void)Civ;
@@ -264,8 +264,8 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Civ || !Knowledge) { return Candidates; }
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("ExploreMaxDistance"));
-		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("ExploreMaxDistance")));
+		const int32 SafeDistance = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		for (const FLeafSite& Site : World.Exploration.Leaves)   // 生成序：确定
@@ -279,7 +279,7 @@ namespace
 			Candidates.Add({ Site.Tile, Site.Map, Distance, !Site.GiftPathway.IsNone() });
 		}
 		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.Distance; });
-		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.bGift ? 0 : 1; });   // 保底那一处排最前，其余照远近（数值统一调 11-13）
+		Algo::StableSortBy(Candidates, [](const FExploreChoice& C) { return C.bGift ? 0 : 1; });   // 保底那一处排最前，其余照远近
 		return Candidates;
 	}
 }
@@ -314,7 +314,7 @@ namespace
 }
 
 /** 派人去探查：本文明在外探查的没到上限；每座还能外派的城看离它最近的能去的点，挑属性最合适的人（按地形猜类型） */
-/** 内容审核第 4 批：玩家国的传教、探索由办这件事的人（指派专人或机构主事）每年派，派人树那一片不再替他派；别国照旧 */
+/** 玩家国的传教、探索由办这件事的人（指派专人或机构主事）每年派，派人树那一片不替他派；别国由派人树派 */
 
 void DispatchExplorers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 {
@@ -324,8 +324,8 @@ void DispatchExplorers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(CivHandle, Cities);
-	// 同时在外探查的上限跟城数走（2.0 落地 B10-5：b10a 两个 12 城的大国各压着 30 多张没探的宝图，上限原来一国 4 人）
-	const int32 Cap = FMath::Max((int32)XWAIRules::GetThreshold(TEXT("MaxExplorers")), FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("MaxExplorersPerCity")) * Cities.Num()));
+	// 同时在外探查的上限跟城数走（上限固定的话，大国会压着几十张没探的宝图）
+	const int32 Cap = FMath::Max(static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExplorers"))), FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("MaxExplorersPerCity")) * Cities.Num()));
 	TOptional<bool> bWantsLeaves;
 	for (FCityHandle CityHandle : Cities)   // 注册表序：确定
 	{
@@ -335,10 +335,10 @@ void DispatchExplorers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Explore && P && P->Civilization == CivHandle) { ++Explorers; }
 		}
-		if (Explorers >= Cap)   // 到了上限：本国有人晋升只差理性之叶就多派几个（晋升补给 L8c6-5，第 140 问接回；只在到上限时判一次，WantsAppeasement 对本国每人跑晋升检查）
+		if (Explorers >= Cap)   // 到了上限：本国有人晋升只差理性之叶就多派几个（晋升补给；只在到上限时判一次，WantsAppeasement 对本国每人跑晋升检查）
 		{
 			if (!bWantsLeaves.IsSet()) { bWantsLeaves = WantsAppeasement(World, CivHandle); }
-			if (!bWantsLeaves.GetValue() || Explorers >= Cap + (int32)XWAIRules::GetThreshold(TEXT("PromoteNeedExtraExplorers"))) { return; }
+			if (!bWantsLeaves.GetValue() || Explorers >= Cap + static_cast<int32>(XWAIRules::GetThreshold(TEXT("PromoteNeedExtraExplorers")))) { return; }
 		}
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || DispatchRoom(World, CityHandle, *City) <= 0) { continue; }
@@ -418,14 +418,14 @@ bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, co
 	const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 	FJobEnd Fail;
 	if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.ExploreWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
-	if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
+	if (World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }
 	OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 	return false;
 }
 
-// ---- 传教（d6） ----
+// ---- 传教 ----
 
-/** 这个人能不能去传（信本文明主神、有布道、信徒以上——D2-6 起不看教派；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
+/** 这个人能不能去传（信本文明主神、有布道、信徒以上，不看教派；一次传教只给信仰度加点，不看能不能当场转人） */
 bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
 {
 	return Civ.PrimaryGod.IsSet() && P.MainGod == Civ.PrimaryGod
@@ -435,8 +435,8 @@ bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, cons
 namespace
 {
 	/**
-	 * 离 Origin「传教最远距离」格内、能去传的城（本国城里还有不信本国主神的人也算，2.0 落地 B6-3），从近到远取第一个有落脚格的：别国的城要这个文明见过；不跳过的话，
-	 * 正在交战的国家（第 f 步）、本文明承诺过不对它传教的国家都不去。落脚格 = 城周围一格里见过的、站得上去的、没别人站着的、
+	 * 离 Origin「传教最远距离」格内、能去传的城（本国城里还有不信本国主神的人也算），从近到远取第一个有落脚格的：别国的城要这个文明见过；不跳过的话，
+	 * 正在交战的国家、本文明承诺过不对它传教的国家都不去。落脚格 = 城周围一格里见过的、站得上去的、没别人站着的、
 	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以外的、带上本人从 Starts 走得到的（不让进的领土走不进去）
 	 */
 	TArray<FPreachChoice> PreachTargets(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TArray<int32>& Starts, FPersonHandle Walker, FCityHandle Except, int32 Max)
@@ -445,8 +445,8 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Civ || !Knowledge) { return Found; }
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("PreachMaxDistance"));
-		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("PreachMaxDistance")));
+		const int32 SafeDistance = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		TArray<FPreachChoice> Candidates;
@@ -456,14 +456,14 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(H);
 			if (!City || H == Except || !City->Civilization.IsSet()) { continue; }
-			if (City->Civilization == CivHandle)   // 本国的城也传（2.0 落地 B6-3）：城里还有不信本国主神的人才去
+			if (City->Civilization == CivHandle)   // 本国的城也传：城里还有不信本国主神的人才去
 			{
 				if (!City->Citizens.ContainsByPredicate([&World, Civ](FPersonHandle C) { const FPerson* Q = World.GetEntities().FindPerson(C); return Q && !Q->IsMonster() && Q->MainGod != Civ->PrimaryGod; })) { continue; }
 			}
 			else
 			{
 				if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
-				if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
+				if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 交战中的国不去
 				if (XWDiplomacy::HasAgreement(World, CivHandle, City->Civilization, EDealItemKind::NoPreachPromise)) { continue; }   // 承诺过不传：去了就违约
 			}
 			const int32 Distance = World.GetGrid().GetDistance(Origin, City->CenterTile);
@@ -522,7 +522,7 @@ void DispatchPreachers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 		const FPerson* P = World.GetEntities().FindPerson(J.Key);
 		if (J.Value.Kind == EPersonJobKind::Preach && P && P->Civilization == CivHandle) { ++Preachers; }
 	}
-	if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("MaxPreachers"), Civ)) { return; }
+	if (Preachers >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxPreachers"), Civ))) { return; }
 
 	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 	FCityHandle BestCity;
@@ -583,7 +583,7 @@ bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, con
 	}
 	const FCity* Target = World.GetCities().Find(Job.TargetCity);
 	const FCivilizationHandle Owner = Target ? Target->Civilization : FCivilizationHandle();
-	const bool bInvalid = !Target || !Owner.IsSet() || (Owner != P.Civilization && XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner))   // 本国的城也能传（2.0 落地 B6-3）
+	const bool bInvalid = !Target || !Owner.IsSet() || (Owner != P.Civilization && XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner))   // 本国的城也能传
 		|| XWDiplomacy::HasAgreement(World, P.Civilization, Owner, EDealItemKind::NoPreachPromise);
 	if (bSwitch || bInvalid)
 	{
@@ -612,14 +612,14 @@ bool DoPreach(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, con
 	}
 	FJobEnd Fail;
 	if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.PreachWalk"), TEXT("City"), FText::FromString(Target->Name)), Out, &Fail)) { return true; }
-	if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
+	if (World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }
 	OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 	return false;
 }
 
-// ---- 闯神迹（d7） ----
+// ---- 闯神迹 ----
 
-// 探索神迹（第一版落地 L5d，原闯神迹）：规则兜底照原来的配队、落脚，到了由队长下「探索」令开一桩差事，之后探索带着走、按章推进；Job.Id 记神迹 Id
+// 探索神迹：规则兜底配队、落脚，到了由队长下「探索」令开一桩差事，之后探索带着走、按章推进；Job.Id 记神迹 Id
 const FExploreSite* TrialSite(const FXWWorld& World, FName Landmark) { return XWExploration::FindWonderSite(World, Landmark); }
 
 namespace
@@ -634,11 +634,11 @@ bool TrialDoneFor(const FXWWorld& World, FCivilizationHandle Civ, FName Landmark
 
 namespace
 {
-	/** 这一队打得过守卫的几率（估的：全队神性对守卫的血，2.0 落地 B2-6） */
+	/** 这一队打得过守卫的几率（估的：全队神性对守卫的血） */
 	float TrialChance(const FXWWorld& World, const TArray<FPersonHandle>& Team, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? XWExploration::EstimateChance(World, S->Id, Team) : 0.0f; }
 }
 
-/** 神性不多于这么多的人不派（难度 × `BadDivinityPerDifficulty`，照原来的口径） */
+/** 神性不多于这么多的人不派（难度 × `BadDivinityPerDifficulty`） */
 float TrialRisk(const FXWWorld& World, FName Landmark) { return XWExploration::GetParams().BadDivinityPerDifficulty * TrialTier(World, Landmark); }
 
 /** Center 周围 Radius 格内、这个文明认知地图上的神迹（见过的格、本国发现了的探索点），按种类归在一起；Only 不空就只要这一种。顺序 = 螺旋序（确定） */
@@ -670,7 +670,7 @@ TArray<int32> TrialSpots(const FXWWorld& World, FCivilizationHandle CivHandle, c
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 	if (!Civ || !Knowledge) { return Out; }
-	const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
+	const int32 SafeDistance = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 	const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 	const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 	TSet<int32> Seen;
@@ -709,7 +709,7 @@ TArray<FPersonHandle> TrialTeam(const FXWWorld& World, FCivilizationHandle CivHa
 namespace
 {
 	/**
-	 * 闯神迹配队（d7）：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、
+	 * 闯神迹配队：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、
 	 * 神性不多于 档 × 10 的）；落脚格按人分（带上本人从 Ring 查走得到）
 	 */
 	void BuildTrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity* City, FPersonHandle King, const FSeenLandmark& Inst, int32 Room,
@@ -754,7 +754,7 @@ namespace
  */
 void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 {
-	if (LeftToDuty(World, CivHandle)) { return; }   // 职守「闯神迹」才派（两个入口梳理 T2）
+	if (LeftToDuty(World, CivHandle)) { return; }   // 职守「闯神迹」才派
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 	if (!Civ || !Knowledge) { return; }
@@ -771,8 +771,8 @@ void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 		const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
 		if (L && L->Civilization == CivHandle) { ++Running; }
 	}
-	if (Teams.Num() + Running >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ)) { return; }
-	const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ);
+	if (Teams.Num() + Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ))) { return; }
+	const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ));
 	const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
 	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
 
@@ -796,8 +796,8 @@ void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 			TArray<int32> Spots;
 			BuildTrialTeam(World, CivHandle, City, King, Inst, Room, City->CenterTile, Ring, Team, Spots);
 			if (Team.Num() == 0) { continue; }
-			int32 BestRank = 0;   // 难度不超过队里最强那人的序列 + 1（L5d）
-			for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { BestRank = FMath::Max(BestRank, (int32)X->Rank); } }
+			int32 BestRank = 0;   // 难度不超过队里最强那人的序列 + 1
+			for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { BestRank = FMath::Max(BestRank, static_cast<int32>(X->Rank)); } }
 			if (Tier > BestRank + 1) { continue; }
 			const float Chance = TrialChance(World, Team, Inst.Id);
 			if (Chance < MinChance) { continue; }
@@ -853,7 +853,7 @@ bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPer
 		return false;
 	}
 	if (!Team.Contains(Handle) || (!bLeader && !World.Errands.Walks.Contains(Team[0]))) { OutWhyEnd.Set(TEXT("TeamBroken")); return false; }
-	if (bLeader && Job.Misses >= (int32)XWAIRules::GetThreshold(TEXT("TrialMaxLossStreak"))) { OutWhyEnd.Set(TEXT("LossStreak")); Disband(); return false; }
+	if (bLeader && Job.Misses >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("TrialMaxLossStreak")))) { OutWhyEnd.Set(TEXT("LossStreak")); Disband(); return false; }
 
 	const TArray<FSeenLandmark> Found = SeenLandmarks(World, P.Civilization, Job.TargetTile, 4, Job.Id);   // 落脚格挨着神迹，4 格内够找全它的格
 	const FSeenLandmark* Inst = Found.Num() > 0 ? &Found[0] : nullptr;
@@ -877,7 +877,7 @@ bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPer
 			const FPerson* X = World.GetEntities().FindPerson(H);
 			if (X && X->GetHeldDivinity() <= Risk) { OutWhyEnd.Set(TEXT("DivinityTooLow")); Disband(); return false; }
 		}
-		if (!bAll && World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }   // 等人到齐
+		if (!bAll && World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }   // 等人到齐
 		const FExploreSite* Site = TrialSite(World, Job.Id);
 		if (const FXWCommand* Trial = Site ? Obs.Actions.FindByPredicate([Site](const FXWCommand& C) { return C.Verb == ECommandVerb::ExploreSite && C.Tile == Site->Tile; }) : nullptr)
 		{
@@ -900,13 +900,13 @@ bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPer
 	const FHexOffset O = World.GetGrid().ToOffset(Job.TargetTile);
 	FJobEnd Fail;
 	if (MoveToward(World, Handle, P, Obs, Job.TargetTile, XWText::Fmt(TEXT("Rule.Why.TrialWalk"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row)), Out, &Fail)) { return true; }
-	if (World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }
+	if (World.GetCurrentTurn() - Job.SinceTurn < static_cast<int32>(XWAIRules::GetThreshold(TEXT("JobMaxWait")))) { return true; }
 	OutWhyEnd.SetWith(TEXT("NoPathToTarget"), Fail);
 	if (bLeader) { Disband(); }
 	return false;
 }
 
-// ---- 交战（f1） ----
+// ---- 交战 ----
 
 /** 敌人的档：怪物按物种表；别的人按序列——凡人一档，初阶及以上三档 */
 int32 ThreatTier(const FXWWorld& World, FPersonHandle H)

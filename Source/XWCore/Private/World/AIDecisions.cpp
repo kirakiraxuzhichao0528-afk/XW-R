@@ -43,10 +43,10 @@ namespace
 	const FCivObservation*& KingObs() { static const FCivObservation* P = nullptr; return P; }
 	const FCivilization*& KingCiv() { static const FCivilization* P = nullptr; return P; }
 
-	// --- King.Research：星的分（原研究叶子的算法搬来，L8c4） -----------------------
+	// --- King.Research：星的分 -----------------------
 
 	/**
-	 * 下一颗还没结的果实（果实表的顺序）与通往它的路：它没点的树枝，连同这些树枝没点的前置，一路往上（数值统一调第一组，用户 11-12 定丙）。
+	 * 下一颗还没结的果实（果实表的顺序）与通往它的路：它没点的树枝，连同这些树枝没点的前置，一路往上。
 	 * 返回那颗果实的阶；全结了返回 None
 	 */
 	FName NextFruitPath(const FXWWorld& World, const FCivilization& Civ, TSet<FName>& OutPath)
@@ -74,7 +74,7 @@ namespace
 
 	float StarScore(const FXWWorld& World, FCivilizationHandle CivHandle, const FCivilization& Civ, const FProgressNode& Node, FString* OutWhy = nullptr, float* OutCost = nullptr)
 	{
-		// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的途径的构筑神迹本国用不上，不算（L2a）
+		// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的途径的构筑神迹本国用不上，不算
 		auto ForThisCiv = [&World, CivHandle, &Civ](const FProgressUnlock& U)
 		{
 			switch (U.Type)
@@ -98,14 +98,14 @@ namespace
 			Value += W;
 			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString()); }
 		}
-		for (const FModifierEntry& E : Node.Effects)   // 星的效果（L2a-3）：每条按 ResearchEffect 估分，没写的用 Default
+		for (const FModifierEntry& E : Node.Effects)   // 星的效果：每条按 ResearchEffect 估分，没写的用 Default
 		{
 			const float W = XWAIRules::GetWeight(TEXT("ResearchEffect"), E.Effect, XWAIRules::GetWeight(TEXT("ResearchEffect"), TEXT("Default"), 0.0f, &Civ), &Civ);
 			Value += W;
 			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
 		}
-		// 果实树枝：这一阶序列挂在果实上（2.0 落地 B6-15 从星上挪走），每根树枝都缺不得，各按「解锁一阶序列」算一份。
-		// 原来漏了：只解锁国策的「修行」得 0 分、永远挑不上，主教那一阶的果实结不了（B10 长跑查出，用户 11-11 定丙：修 AI、不动数）
+		// 果实树枝：这一阶序列挂在果实上，每根树枝都缺不得，各按「解锁一阶序列」算一份。
+		// 不算这一份的话，只解锁国策的「修行」得 0 分、永远挑不上，主教那一阶的果实结不了
 		if (Node.Kind == EProgressNodeKind::Fruit && !Node.Fruit.IsNone())
 		{
 			const float W = XWAIRules::GetWeight(TEXT("ResearchUnlock"), FName(GetUnlockTypeId(EUnlockType::SequenceRank)), 0.0f, &Civ);
@@ -114,8 +114,8 @@ namespace
 		}
 		else
 		{
-			// 通往下一颗果实的路（数值统一调第一组，用户 11-12 定丙）：果实树枝的前置星也按「解锁一阶序列」算一份。
-			// 原来漏了：文化树干的机构星只解锁机构，分低，司祭果实的师徒制（前置宫廷礼拜堂）永远挑不上，一直在远古（N1 查出）
+			// 通往下一颗果实的路：果实树枝的前置星也按「解锁一阶序列」算一份。
+			// 不算这一份的话，文化树干的机构星只解锁机构，分低，司祭果实的师徒制（前置宫廷礼拜堂）永远挑不上，一直在远古
 			TSet<FName> Path;
 			const FName Next = NextFruitPath(World, Civ, Path);
 			if (Path.Contains(Node.Id))
@@ -125,18 +125,18 @@ namespace
 				if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(EUnlockType::SequenceRank), *Next.ToString()); }
 			}
 		}
-		const float Cost = FMath::Max(1.0f, Node.Cost);   // 灵感、传播 2.0 落地 B6-14 删
+		const float Cost = FMath::Max(1.0f, Node.Cost);
 		if (OutCost) { *OutCost = Cost; }
 		return Value / Cost;
 	}
 
-	/** 每颗能研的星一个候选（`Slot` = 树干；抽牌 2.0 落地 B6-14 删，分 ÷ 花费） */
+	/** 每颗能研的星一个候选（`Slot` = 树干；分 ÷ 花费） */
 	void StarCandidate(const FXWWorld& World, FPersonHandle King, FName, TArray<FAICandidate>& Out)
 	{
 		const FCivObservation* Obs = KingObs();
 		const FCivilization* Civ = KingCiv();
 		if (!Obs || !Civ) { return; }
-		// 按星的种类乘王的倾向（第 116 问第二步第 2 条，用户 11-19 第 128 问甲）：禁忌之学 × 好奇；机构、国策星 × 顺从与理智的平均；众神 × 野心；
+		// 按星的种类乘王的倾向：禁忌之学 × 好奇；机构、国策星 × 顺从与理智的平均；众神 × 野心；
 		// 两条树干上通往下一颗果实的路 × 野心；对不上的给中性 50（考量 R.Curious / R.Order / R.Ambition，0.5 ~ 0.75，与别的王的考量同一把尺子）
 		TSet<FName> FruitPath;
 		NextFruitPath(World, *Civ, FruitPath);
@@ -150,7 +150,7 @@ namespace
 			if (!Node) { continue; }
 			FAICandidate C;
 			C.Id = Cmd.Id;
-			C.Tile = (int32)Node->Tree;   // 借 Tile 记星河，过滤用
+			C.Tile = static_cast<int32>(Node->Tree);   // 借 Tile 记星河，过滤用
 			FString Why;
 			float Cost = 0.0f;
 			C.Weight = FMath::Max(0.0f, StarScore(World, Obs->Civ, *Civ, *Node, &Why, &Cost));
@@ -171,12 +171,12 @@ namespace
 	bool RunResearch(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const int32 Before = Out.Num();
-		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
+		for (int32 Tree = 0; Tree < static_cast<int32>(EProgressTree::Num); ++Tree)
 		{
-			// 这条树干没在研究才挑，双效用抽签（每条树干一个子键；星座志向 D2-3 删，抽牌 B6-14 删）
+			// 这条树干没在研究才挑，双效用抽签（每条树干一个子键）
 			if (Obs.Research.IsValidIndex(Tree) && !Obs.Research[Tree].IsNone()) { continue; }
 			FAIScored Picked;
-			if (XWAIUtility::PickAmong(World, Obs.Issuer, ResearchDecision, [Tree](const FAICandidate& C) { return C.Tile == Tree; }, (uint32)Tree, Picked))
+			if (XWAIUtility::PickAmong(World, Obs.Issuer, ResearchDecision, [Tree](const FAICandidate& C) { return C.Tile == Tree; }, static_cast<uint32>(Tree), Picked))
 			{
 				Out.Append(Picked.Candidate.Commands);
 			}
@@ -221,7 +221,7 @@ namespace
 		for (const FRelationTie& T : Book->Ties)
 		{
 			if (T.Target.Kind != ENetNodeKind::Person || !World.GetEntities().FindPerson(T.Target.AsPerson())) { continue; }
-			const float V = FMath::Max(T.Get(TEXT("Hatred")), T.Get(TEXT("Hatred")) >= XWParams::Get<FBondsParams>().NemesisHatred || T.HasLabel(TEXT("BloodFeud")) ? 100.0f : 0.0f);   // 宿敌不另存，读恨到线（2.0 落地 B4-3）
+			const float V = FMath::Max(T.Get(TEXT("Hatred")), T.Get(TEXT("Hatred")) >= XWParams::Get<FBondsParams>().NemesisHatred || T.HasLabel(TEXT("BloodFeud")) ? 100.0f : 0.0f);   // 宿敌不另存，读恨到线
 			if (V <= 0.0f) { continue; }
 			FAICandidate C;
 			C.Target = T.Target;
@@ -237,7 +237,7 @@ namespace
 		if (!P) { return; }
 		FAICandidate C;
 		C.Target = FNetNode::MakeSelf();
-		C.Inputs.Add(TEXT("RankLow"), 1.0f - FMath::Clamp((float)P->Rank / 3.0f, 0.0f, 1.0f));
+		C.Inputs.Add(TEXT("RankLow"), 1.0f - FMath::Clamp(static_cast<float>(P->Rank) / 3.0f, 0.0f, 1.0f));
 		Out.Add(MoveTemp(C));
 	}
 
@@ -259,7 +259,7 @@ namespace
 	}
 
 	/**
-	 * 求注视（L9c 神性与理性，用户定）：司祭、主信的神还没注视过他，对象是主信的神；理性容量 + 身上凝固的理性够主教门槛的 BishopFit = 1，不够 0.5。
+	 * 求注视：司祭、主信的神还没注视过他，对象是主信的神；理性容量 + 身上凝固的理性够主教门槛的 BishopFit = 1，不够 0.5。
 	 * 立了以后规则兜底照这位神爱的关系变化去做现有的事（传教、侍奉、主持献上、私下暗害……，见规则兜底卡）
 	 */
 	void GazeCandidate(const FXWWorld& World, FPersonHandle Actor, FName, TArray<FAICandidate>& Out)

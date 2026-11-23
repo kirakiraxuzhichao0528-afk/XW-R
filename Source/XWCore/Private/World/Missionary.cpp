@@ -65,10 +65,10 @@ namespace
 	}
 
 	/**
-	 * 一次传教加给谁、加多少（`Resolve` 用，5c）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵，C-1b），
+	 * 一次传教加给谁、加多少（`Resolve` 用）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵），
 	 * 每人加 布道 ÷ 抵御（同分按句柄序，确定性）
 	 */
-	/** 他这一趟传教挑的做法（规划网，L9c 派遣树 P6）；没挑或不在办传教差事 = 空 */
+	/** 他这一趟传教挑的做法（规划网）；没挑或不在办传教差事 = 空 */
 	FName PreachMethodOf(const FXWWorld& World, FPersonHandle Handle)
 	{
 		const FErrand* E = XWErrands::FindActiveOf(World, Handle);
@@ -84,7 +84,7 @@ namespace
 		const FGodHandle God = Preacher->MainGod;
 		Out.Preach = GetPreach(World, Handle);
 		const FFaithParams& FP = World.FaithParams;
-		const FName Method = PreachMethodOf(World, Handle);   // 传教的做法（L9c 派遣树 P6）
+		const FName Method = PreachMethodOf(World, Handle);   // 传教的做法
 		if (Method == TEXT("Open")) { Out.Preach *= 1.0f + FP.PreachOpenPct / 100.0f; }
 		else if (Method == TEXT("Friends")) { Out.Preach *= 1.0f + FP.PreachFriendsPct / 100.0f; }
 		else if (Method == TEXT("Alms")) { Out.Preach *= (1.0f + FP.PreachAlmsPct / 100.0f) * (XWSerenity::ComputeCityMorale(CityHandle, World).Level >= ESerenityLevel::Uneasy ? 1.0f + FP.PreachAlmsPoorPct / 100.0f : 1.0f); }
@@ -101,7 +101,7 @@ namespace
 		return Out;
 	}
 
-	/** 编年史「传教」（玩家介入 E-6c1）：Count = 转过来几人；打断记 -1、Id = 原因 */
+	/** 编年史「传教」：Count = 转过来几人；打断记 -1、Id = 原因 */
 	void NotePreachChronicle(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, int32 Count, const FString& Why)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -127,9 +127,9 @@ float GetFaithResist(const FXWWorld& World, FPersonHandle Handle, FGodHandle God
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
 	float Resist = (IsGovernor(World, Handle) ? World.FaithParams.GovernorResist : 1.0f)
-		* XWSerenity::GetResist(World, Handle);   // 心防（重做落地 1e-1）：心气低的人更容易被改信
+		* XWSerenity::GetResist(World, Handle);   // 心防：心气低的人更容易被改信
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-	if (!Civ || Civ->PrimaryGod != God)   // 外神：本国的「抵御外神」（教义 · 缓行 / 万径，5c）
+	if (!Civ || Civ->PrimaryGod != God)   // 外神：本国的「抵御外神」（教义 · 缓行 / 万径）
 	{
 		Resist *= FMath::Max(KINDA_SMALL_NUMBER, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("FaithResistPct")).Percent / 100.0f);
 	}
@@ -140,7 +140,7 @@ float GetPreach(const FXWWorld& World, FPersonHandle Handle)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
-	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("PreachPct")).Percent;   // 教义 · 低语成梦 / 万径（5c）
+	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("PreachPct")).Percent;   // 教义 · 低语成梦 / 万径
 	return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 }
 
@@ -153,7 +153,7 @@ EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (Person->IsMonster() || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
 	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
-	if (Person->Rank < ESequenceRank::Believer) { return EPreachResult::NotEligible; }   // 信徒以上、有主信的神就能传（D2-6、2.0 落地 B6-3，世界构造第十节第 1 条）；本国的城也能传（B6-3：原来只能对别国的城）
+	if (Person->Rank < ESequenceRank::Believer) { return EPreachResult::NotEligible; }   // 信徒以上、有主信的神就能传（世界构造第十节第 1 条）；本国的城也能传
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return EPreachResult::NoCity; }
 	if (World.GetGrid().GetDistance(Person->TileIndex, City->CenterTile) != 1) { return EPreachResult::NotAdjacent; }
@@ -172,7 +172,7 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Missionary] %s starts preaching to %s"), *Person->Name, City ? *City->Name : TEXT("?"));
-	if (City)   // 世界事件「开始传教」（重做落地 1g，G4）：外交听它查「承诺不对我传教」
+	if (City)   // 世界事件「开始传教」：外交听它查「承诺不对我传教」
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachStarted;
@@ -218,8 +218,8 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	for (const TPair<FPersonHandle, float>& G : Gains)
 	{
 		const FPerson* Before = World.GetEntities().FindPerson(G.Key);
-		if (bOpen && Before && Before->MainGod.IsSet() && Before->MainGod != God) { XWNetwork::Add(World, FNetNode::Of(G.Key), TEXT("Dislike"), FNetNode::Of(Handle), World.FaithParams.PreachOpenDislike, TEXT("PreachedOpenly")); }   // 公开布道：信别的神的人厌恶他（L9c 派遣树 P6）
-		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"), Handle);   // 立场入口：到信仰线而且最高由立场改信（5c）；记是谁传的（神注视读，L9c）
+		if (bOpen && Before && Before->MainGod.IsSet() && Before->MainGod != God) { XWNetwork::Add(World, FNetNode::Of(G.Key), TEXT("Dislike"), FNetNode::Of(Handle), World.FaithParams.PreachOpenDislike, TEXT("PreachedOpenly")); }   // 公开布道：信别的神的人厌恶他
+		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"), Handle);   // 立场入口：到信仰线而且最高由立场改信；记是谁传的（神注视读）
 		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Missionary] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);
@@ -248,7 +248,7 @@ void TickPreaching(FXWWorld& World)
 		FPerson* P = World.GetEntities().FindPerson(H);
 		const FCity* City = P ? World.GetCities().Find(P->PreachCity) : nullptr;
 		if (!P) { continue; }
-		if (!City) { Interrupt(World, H, TEXT("CityLost")); continue; }   // 本国的城也能传（2.0 落地 B6-3）：城还在就接着传
+		if (!City) { Interrupt(World, H, TEXT("CityLost")); continue; }   // 本国的城也能传：城还在就接着传
 		if (!P->IsOnMap() || P->IsIncapacitated()) { Interrupt(World, H, TEXT("Gone")); continue; }
 		if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { Interrupt(World, H, TEXT("LeftArea")); continue; }
 		if (P->LastEngagedTurn == Turn) { Interrupt(World, H, TEXT("EnteredBattle")); continue; }
@@ -262,10 +262,10 @@ void TickPreaching(FXWWorld& World)
 
 FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle) { return XWStances::GetCityMajorityGod(World, CityHandle); }
 
-/** 一年几回合（信仰的力量按年写，按回合摊；第一版落地 L2a-7） */
+/** 一年几回合（信仰的力量按年写，按回合摊） */
 static float MissionTurnsPerYear(const FXWWorld& World)
 {
-	return (float)FMath::Max(1, World.AgingParams.TurnsPerYear);
+	return static_cast<float>(FMath::Max(1, World.AgingParams.TurnsPerYear));
 }
 
 /** 几年换成回合：向上取整，至少 1 */
@@ -282,7 +282,7 @@ int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
 int32 TickKinFaith(FXWWorld& World)
 {
 	const FFaithParams& P = World.FaithParams;
-	// 分组：城里的人按城，还在营地的人按族群（在乎的人要在身边，信仰才传得过去）
+	// 分组：按城（在乎的人要在身边，信仰才传得过去）
 	TMap<FNetNode, TArray<FPersonHandle>> Groups;
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
@@ -291,7 +291,7 @@ int32 TickKinFaith(FXWWorld& World)
 		const FPerson* Person = World.GetEntities().FindPerson(H);
 		if (!Person || Person->IsMonster() || H == World.Adam) { continue; }
 		const FCityHandle City = World.GetCities().GetCityOf(H);
-		const FNetNode Group = City.IsSet() ? FNetNode::Of(City) : FNetNode();   // 只算同城（营地与族群 2.0 落地 B1-11 删了）
+		const FNetNode Group = City.IsSet() ? FNetNode::Of(City) : FNetNode();   // 只算同城
 		if (Group.IsSet()) { Groups.FindOrAdd(Group).Add(H); }
 	}
 	struct FPush { FPersonHandle Who; FGodHandle God; float Amount; };

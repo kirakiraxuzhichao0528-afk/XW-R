@@ -51,13 +51,13 @@ void SyncOne(FXWWorld& World, FPersonHandle Person, bool bYearEnd)
 	P->DivinityCap = Now;
 	P->BoundReason = Now;
 	World.YogAbilities.GodSynced.Add(Person, Now);
-	if (Now <= 0.0f) { P->bIncapacitated = true; }   // 国库空了：倒下，不死（用户 11-11）
+	if (Now <= 0.0f) { P->bIncapacitated = true; }   // 国库空了：倒下，不死
 	else if (bYearEnd && P->bIncapacitated) { P->bIncapacitated = false; P->DownedTurn = INDEX_NONE; }
 }
 
 namespace
 {
-	/** 灭国：一国丢了最后一座城，它的准神陨落（用户 11-11 定乙） */
+	/** 灭国：一国丢了最后一座城，它的准神陨落 */
 	void OnKingdomEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::CityChangedHands || !Event.OtherCiv.IsSet()) { return; }
@@ -67,7 +67,7 @@ namespace
 		const FCivilization* C = World.GetEntities().FindCivilization(Event.OtherCiv);
 		if (!C) { return; }
 		TArray<FPersonHandle> Gods;
-		for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H)) { Gods.Add(H); } }   // 主角也一样：犹格之国丢光城，主角陨落、这一局输（用户 11-12 定乙；灭国重建只对别国）
+		for (FPersonHandle H : C->People) { if (IsKingdomGod(World, H)) { Gods.Add(H); } }   // 主角也一样：犹格之国丢光城，主角陨落、这一局输（灭国重建只对别国）
 		for (FPersonHandle H : Gods)
 		{
 			if (const FPerson* P = World.GetEntities().FindPerson(H)) { UE_LOG(LogXWCore, Log, TEXT("[XW.GodKingdom] Turn %d: %s falls with the kingdom"), World.GetCurrentTurn(), *P->Name); }

@@ -7,23 +7,23 @@
 
 /**
  * ============================================================================
- * 大模型接入底座（AI 第 g1 步，2026-10-05）
+ * 大模型接入底座
  * ============================================================================
  *
  * | 项 | 定案 |
  * | --- | --- |
- * | 接口 | OpenAI 兼容：POST `{地址}/chat/completions`，`Authorization: Bearer <密钥>`（用户定：智谱为主） |
+ * | 接口 | OpenAI 兼容：POST `{地址}/chat/completions`，`Authorization: Bearer <密钥>`（智谱为主） |
  * | 配置 | `Content/XW/Data/LLM.csv`（地址、模型、超时秒、最多并发）；采样参数不设，用平台默认值 |
- * | 密钥 | 先看环境变量 `XW_LLM_API_KEY`，没有再读 `Saved/XW/LLM.ini` 里的一行 `ApiKey=…`；**不写进任何日志** |
+ * | 密钥 | 先看环境变量 `XW_LLM_API_KEY`，没有再读 `Saved/XW/LLM.ini` 里的一行 `ApiKey=…`；不写进任何日志 |
  * | 模块 | 放 `XW`：网络要 HTTP 模块，`XWCore` 不依赖 `Engine` |
  * | 并发 | 同时在路上的请求不超过「最多并发」，多出来的排队 |
  * | 回调 | 在游戏线程；成功失败都回调一次（超时、连不上、HTTP 不是 200、回复解析不了都算失败） |
- * | 只有联网（2026-10-29 用户定） | 本地模型去掉了（6 GB 显存的开发机上慢、常超时，还和游戏抢显卡）；没密钥、连不上一律失败，调用方落规则兜底 |
- * | 插队 | 王的决策 `bUrgent` 排到队的最前面 |
+ * | 只有联网 | 不接本地模型（6 GB 显存的开发机上慢、常超时，还和游戏抢显卡）；没密钥、连不上一律失败，调用方落规则兜底 |
+ * | 插队 | 玩家在等的请求 `bUrgent` 排到队的最前面 |
  * ============================================================================
  */
 
-/** 玩家设置里关于大模型的几项（L8b-8；存在 `UXWGameUserSettings`，进关卡、点「应用」时交给这里） */
+/** 玩家设置里关于大模型的几项（存在 `UXWGameUserSettings`，进关卡、点「应用」时交给这里） */
 struct FXWLLMUserOptions
 {
 	/** 地址（空 = 照 `LLM.csv`） */
@@ -84,7 +84,7 @@ namespace XWLLM
 	FString GetKeyFilePath();
 
 	/**
-	 * 把密钥写进 `LLM.ini`（玩家介入 E-8a，设置面板「保存密钥」）：只改 `ApiKey=` 那一行（没有就加一行，多出来的同名行清空），
+	 * 把密钥写进 `LLM.ini`（设置面板「保存密钥」）：只改 `ApiKey=` 那一行（没有就加一行，多出来的同名行清空），
 	 * 别的行原样留着。密钥本身不进日志、不回显。@return 不成功的原因；空 = 成了
 	 */
 	FString SaveApiKey(const FString& Key);
@@ -113,11 +113,11 @@ namespace XWLLM
 	 */
 	FString FindToolArguments(const FXWLLMReply& Reply, const FString& ToolName, const FString& RequiredField);
 
-	/** 大模型开没开（AI 第 g2 步）：默认关，不进存档，每次开游戏都是关的；`XW.LLM.On 1/0` 切换。长跑和场景永远只走规则 */
+	/** 大模型开没开：默认关，不进存档，每次开游戏都是关的；`XW.LLM.On 1/0` 切换。长跑和场景永远只走规则 */
 	bool IsEnabled();
 	void SetEnabled(bool bEnabled);
 
-	/** 玩家设置（L8b-8）：当场生效（地址换了的，排着的照旧发到新地址） */
+	/** 玩家设置：当场生效（地址换了的，排着的照旧发到新地址） */
 	void SetUserOptions(const FXWLLMUserOptions& Options);
 	const FXWLLMUserOptions& GetUserOptions();
 

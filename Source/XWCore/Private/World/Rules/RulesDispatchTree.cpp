@@ -9,8 +9,41 @@ namespace XWRules
 {
 namespace
 {
+	/** 挑中的探索点：王下「差遣·探索」敕令（只列候选时记一条候选；没有名额就不下） */
+	void IssueExploreSiteEdict(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats, FPersonHandle King, const FExploreSite* Best, const TArray<FPersonHandle>& BestTeam, float BestChance)
+	{
+		FXWCommand E;
+		E.Verb = ECommandVerb::IssueEdict;
+		E.Id = TEXT("Explore");
+		E.Issuer = King;
+		E.Source = World.IsPlayerControlled(CivHandle) ? ECommandSource::Player : ECommandSource::Rule;
+		E.Actor = BestTeam[0];
+		for (int32 I = 1; I < BestTeam.Num(); ++I) { E.People.Add(BestTeam[I]); }
+		E.Tile = Best->Tile;
+		E.Reason = XWText::Fmt(TEXT("Rule.Why.ExploreSite"), TEXT("Site"), FText::FromString(XWExploration::Describe(World, *Best)), TEXT("Team"), XWText::Int(BestTeam.Num()),
+			TEXT("Chance"), XWText::Num(BestChance * 100.0f));
+		const FName Kind = GetExploreSiteKindId(Best->Kind);
+		FSendContext& Ctx = SendContext();
+		if (Ctx.Collect)   // 只列候选
+		{
+			XWRules::FExpandCandidate& X = Ctx.Collect->AddDefaulted_GetRef();
+			X.Edict = E.Id;
+			X.Team = BestTeam;
+			X.Tiles.Add(E.Tile);
+			X.Why = E.Reason;
+			return;
+		}
+		if (Ctx.Budget == 0) { return; }
+		E.Delegate = Ctx.Delegate;   // 经手人
+		FCommandResult Result = XWAIDecisions::IssueAsKing(World, E);
+		if (Result.bOk) { ++Ctx.Sent; if (Ctx.Budget > 0) { --Ctx.Budget; } }
+		++Stats.Issued;
+		if (Result.bOk) { ++Stats.Succeeded; }
+		XWDiag::Count(TEXT("ExploreInitiative"), FName(*(FString(TEXT("Site.")) + Kind.ToString() + TEXT(".") + (Result.bOk ? FString(TEXT("Ok")) : Result.Code))), CivHandle.Index);
+	}
+
 	/**
-	 * 探索主动找（第一版落地 L8c6-4，探索卡新设计）：本国发现了、没探完、没人在探的探索点（神迹归闯神迹那片叶子，海渊走不到）里，
+	 * 探索主动找：本国发现了、没探完、没人在探的探索点（神迹归闯神迹那片叶子，海渊走不到）里，
 	 * 按 估计打赢的几率 ÷（1 + 距离 ÷ 10）挑一处，王下「差遣·探索」敕令，队从离它最近的城出（在城里就能派，探索带着出城）；
 	 * 一处都没有、在外面的队与手里的图也没有时，从首都派一个人去没见过的地方（自动探索）。挂「秘藏神启」是城主的项目（已有）
 	 */
@@ -18,7 +51,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FPersonHandle King = World.GetRulerOf(CivHandle);
-		if (!Civ || !King.IsSet() || !World.GetEntities().FindPerson(King) || LeftToDuty(World, CivHandle)) { return; }   // 职守「探索」才派（两个入口梳理 T2）
+		if (!Civ || !King.IsSet() || !World.GetEntities().FindPerson(King) || LeftToDuty(World, CivHandle)) { return; }   // 职守「探索」才派
 		int32 Running = 0;
 		for (const FExploreSite& S : World.Exploration.Sites)
 		{
@@ -28,7 +61,7 @@ namespace
 		}
 		const FEdictDef* Edict = XWEdicts::Find(TEXT("Explore"));
 		const bool bEdict = Edict && XWEdicts::IsUnlocked(World, CivHandle, *Edict);
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("ExploreSiteMaxDistance"), Civ);
+		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("ExploreSiteMaxDistance"), Civ));
 		const float MinChance = XWAIRules::GetThreshold(TEXT("ExploreSiteMinChance"));
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -41,7 +74,7 @@ namespace
 		{
 			if (S.Kind == EExploreSiteKind::Wonder || S.bDone || S.Errand != INDEX_NONE || !XWExploration::IsKnownBy(S, CivHandle)) { continue; }
 			bAnySite = true;
-			if (!bEdict || Running >= (int32)XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ)) { continue; }
+			if (!bEdict || Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ))) { continue; }
 			const FCity* From = nullptr;
 			FCityHandle FromHandle;
 			int32 Dist = MAX_int32;
@@ -57,39 +90,12 @@ namespace
 			if (Team.Num() == 0) { continue; }
 			const float Chance = XWExploration::EstimateChance(World, S.Id, Team);
 			if (Chance < MinChance) { continue; }
-			const float Score = Chance / (1.0f + (float)Dist / 10.0f);
+			const float Score = Chance / (1.0f + static_cast<float>(Dist) / 10.0f);
 			if (Score > BestScore) { BestScore = Score; Best = &S; BestTeam = MoveTemp(Team); BestChance = Chance; }
 		}
 		if (Best)
 		{
-			FXWCommand E;
-			E.Verb = ECommandVerb::IssueEdict;
-			E.Id = TEXT("Explore");
-			E.Issuer = King;
-			E.Source = World.IsPlayerControlled(CivHandle) ? ECommandSource::Player : ECommandSource::Rule;
-			E.Actor = BestTeam[0];
-			for (int32 I = 1; I < BestTeam.Num(); ++I) { E.People.Add(BestTeam[I]); }
-			E.Tile = Best->Tile;
-			E.Reason = XWText::Fmt(TEXT("Rule.Why.ExploreSite"), TEXT("Site"), FText::FromString(XWExploration::Describe(World, *Best)), TEXT("Team"), XWText::Int(BestTeam.Num()),
-				TEXT("Chance"), XWText::Num(BestChance * 100.0f));
-			const FName Kind = GetExploreSiteKindId(Best->Kind);
-			FSendContext& Ctx = SendContext();
-			if (Ctx.Collect)   // 只列候选（T1）
-			{
-				XWRules::FExpandCandidate& X = Ctx.Collect->AddDefaulted_GetRef();
-				X.Edict = E.Id;
-				X.Team = BestTeam;
-				X.Tiles.Add(E.Tile);
-				X.Why = E.Reason;
-				return;
-			}
-			if (Ctx.Budget == 0) { return; }
-			E.Delegate = Ctx.Delegate;   // 经手人（T3）；讨价还价不再替玩家答（T8）
-			FCommandResult Result = XWAIDecisions::IssueAsKing(World, E);
-			if (Result.bOk) { ++Ctx.Sent; if (Ctx.Budget > 0) { --Ctx.Budget; } }
-			++Stats.Issued;
-			if (Result.bOk) { ++Stats.Succeeded; }
-			XWDiag::Count(TEXT("ExploreInitiative"), FName(*(FString(TEXT("Site.")) + Kind.ToString() + TEXT(".") + (Result.bOk ? FString(TEXT("Ok")) : Result.Code))), CivHandle.Index);
+			IssueExploreSiteEdict(World, CivHandle, Stats, King, Best, BestTeam, BestChance);
 			return;
 		}
 		if (bAnySite || Running > 0 || HeldMapCount(World, CivHandle) > 0) { return; }
@@ -104,7 +110,7 @@ namespace
 		if (!Capital || !Known || DispatchRoom(World, CapitalHandle, *Capital) < 2) { return; }   // 探路不占最后一个外派名额（留给城里的经营：建改良）
 		const FPersonHandle Who = PickWorker(World, *Capital, *Civ, King, EPersonJobKind::Scout);
 		if (!Who.IsSet()) { return; }
-		const int32 Radius = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance")));
+		const int32 Radius = FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance"))));
 		for (int32 Ring = 1; Ring <= Radius; ++Ring)   // 从近到远，挑第一个走得到的边缘
 		{
 			TArray<int32> Tiles;
@@ -128,7 +134,7 @@ namespace
 	}
 
 	/**
-	 * 寻访邻国（2.0 落地 B8-4，世界构造第十二节 1；机构每年办事 `Duty.SeekNeighbors`，外交与宗教部）：
+	 * 寻访邻国（世界构造第十二节 1；机构每年办事 `Duty.SeekNeighbors`，外交与宗教部）：
 	 * 首都 `SeekNeighborDistance` 格内有还没认识的国，就从首都派一个人朝它离首都最近的城走（一年 Count 人，已经在路上的算进去）；走进对方领土就认识
 	 */
 	void SeekNeighborsDuty(FXWWorld& World, FCivilizationHandle CivHandle, FPersonHandle Doer, int32 Count)
@@ -178,9 +184,9 @@ namespace
 
 	struct FSeekRegistrar { FSeekRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.SeekNeighbors"), &SeekNeighborsDuty); } } GSeekNeighbors;
 
-	// --- 内容审核第 4 批：传教、探索、驻守由办这件事的人每年办（Count、偏近、偏本党先不接，见方案第九节）---
+	// --- 传教、探索、驻守由办这件事的人每年办（Count、偏近、偏本党先不接，见方案第九节）---
 	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats);   // 定义在后面（派人树的驻守）
-	/** 职守办一年（两个入口梳理 T2、T3）：经手人记主事或被指派的人，派了几队记 [XW.AI] Duty <职守>.<几队> */
+	/** 职守办一年：经手人记主事或被指派的人，派了几队记 [XW.AI] Duty <职守>.<几队> */
 	template <typename F>
 	void RunDuty(FCivilizationHandle Civ, FPersonHandle Doer, const TCHAR* Name, F&& Body)
 	{
@@ -191,8 +197,8 @@ namespace
 		Body();
 		XWDiag::Count(TEXT("Duty"), FName(*FString::Printf(TEXT("%s.%d"), Name, Ctx.Sent - Before)), Civ.Index);
 	}
-	/** 开拓类职守在回合里办（两个入口梳理 T9 修：原来派人树在人行动之前派，挪到年头 TickYear 以后城里的人已排进岗位、外派的量掉一半）：
-	 *  在派人树原来那几片的位置，找这件职守现在办事的人（指派专人或接手机构的主事），由他经手照原来的挑法派；没人就不办 */
+	/** 开拓类职守在回合里办（放到年头 TickYear 以后，城里的人已排进岗位，外派的量会掉一半）：
+	 *  在派人树那几片的位置，找这件职守现在办事的人（指派专人或接手机构的主事），由他经手照派人树的挑法派；没人就不办 */
 	template <typename F>
 	void RunFieldDuty(const FXWWorld& World, FCivilizationHandle Civ, const TCHAR* Duty, const TCHAR* Name, F&& Body)
 	{
@@ -257,7 +263,7 @@ namespace
 	};
 }
 
-// ---- 交易与拍卖（第一版落地 L9c T3 ~ T5，2026-10-30 用户定；需求表的数在 AIRules.csv 的 Trade* 行）----
+// ---- 交易与拍卖（需求表的数在 AIRules.csv 的 Trade* 行）----
 
 /** 加上这件安抚物，他这一次晋升就凑得齐（安抚物之前的几关都过了；没加之前凑不齐）。东西不在他手上也能问 */
 bool PromotesIfAdded(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
@@ -276,7 +282,7 @@ bool PromotesIfAdded(const FXWWorld& World, FPersonHandle Person, FItemHandle It
 
 namespace
 {
-	/** 派人树的叶子：原来的函数原样调用；「做成」= 这一步下了至少一条令（g6b 的「精英照大模型的答案派」2026-10-29 删了） */
+	/** 派人树的叶子：直接调用各函数；「做成」= 这一步下了至少一条令 */
 	struct FDispatchLeaves
 	{
 		FDispatchLeaves()
@@ -287,13 +293,13 @@ namespace
 				{
 					FDispatchTreeContext& X = *static_cast<FDispatchTreeContext*>(C);
 					const int32 Before = X.Stats.Issued;
-					XWDiag::FScope Scope(Name);   // 每片叶子单独计时（L9c 地图 M4：查 RunPeople 为什么比人口涨得快）
+					XWDiag::FScope Scope(Name);   // 每片叶子单独计时（查 RunPeople 为什么比人口涨得快）
 					Fn(X.World, X.Civ, X.Stats);
 					return X.Stats.Issued > Before;
 				}, Note);
 			};
 			Add(TEXT("Rescue"), &FieldRescue, TEXT("AITree.Dispatch.Rescue"));
-			Add(TEXT("FoundCity"), &FieldFoundCity, TEXT("AITree.Dispatch.FoundCity"));   // 两个入口梳理：这几片由职守的人经手（T9 修：回到原来的位置）
+			Add(TEXT("FoundCity"), &FieldFoundCity, TEXT("AITree.Dispatch.FoundCity"));   // 这几片由职守的人经手
 			Add(TEXT("Explore"), &FieldExplore, TEXT("AITree.Dispatch.Explore"));
 			Add(TEXT("Preach"), &FieldPreach, TEXT("AITree.Dispatch.Preach"));
 			Add(TEXT("Trial"), &FieldTrial, TEXT("AITree.Dispatch.Trial"));
@@ -304,14 +310,14 @@ namespace
 			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
 			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
 			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));
-			Add(TEXT("Trade"), &TradeTurn, TEXT("AITree.Dispatch.Trade"));   // 交易与拍卖（L9c）
+			Add(TEXT("Trade"), &TradeTurn, TEXT("AITree.Dispatch.Trade"));   // 交易与拍卖
 		}
 	};
 	FDispatchLeaves GDispatchLeaves;
 
 	/**
-	 * 驻守（重做落地 1e-2c-2 / 1e-2c-3，用户定甲）：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
-	 * 走 3 步回得到城的本国人（空间骨架范围 `Walk3`，第 4 步 4b 起，原来按格距 3）按驻军系数从高到低补：城边一格的当场进城，远一点的派「驻守」工作往城走
+	 * 驻守：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
+	 * 走 3 步回得到城的本国人（空间骨架范围 `Walk3`）按驻军系数从高到低补：城边一格的当场进城，远一点的派「驻守」工作往城走
 	 * （原来的工作作废；救人的不动）；已经在往这座城走的驻守者先算进去
 	 */
 	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -324,7 +330,7 @@ namespace
 			const FCity* City = World.GetCities().Find(CityHandle);
 			if (!City) { continue; }
 			const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
-			float Need = Ratio * (float)G.Leaning - G.Strength;
+			float Need = Ratio * static_cast<float>(G.Leaning) - G.Strength;
 			if (G.Leaning == 0 || Need <= 0.0f) { continue; }
 			for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)   // 已经在路上的
 			{
@@ -385,7 +391,7 @@ void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ) { return; }
 	FRuleStats& Stats = World.RuleStats.FindOrAdd(CivHandle);
-	if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+	if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, static_cast<int32>(ECommandVerb::Num)); }
 
 	// 工作失效：人不在、换了文明、回了城
 	for (auto It = World.Errands.Walks.CreateIterator(); It; ++It)
@@ -394,20 +400,20 @@ void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& 
 		if (!P || !P->IsOnMap()) { It.RemoveCurrent(); }
 	}
 
-	// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
-	// 玩家操控的犹格文明（A-2）：人等玩家下令（托管了的照工作做）；「精英照规则行动」2026-10-29 用户定删了
-	const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bRulesRunPlayerCiv;   // 托管长跑（L8c5b，用户定 4 甲）：犹格文明的人照别国派、照别国做
+	// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（Content/XW/Data/AI/Dispatch.json）
+	// 玩家操控的犹格文明：人等玩家下令（托管了的照工作做）
+	const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bRulesRunPlayerCiv;   // 托管长跑：犹格文明的人照别国派、照别国做
 	if (!bPlayer)
 	{
 		FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
 		XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 		if (World.bRulesRunPlayerCiv) { World.Errands.Walks.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
-		if (!XWInstitutions::IsDutyTakenOver(World, CivHandle, TEXT("Duty.Garrison"))) { XW_TICK(StaffGarrisons(World, CivHandle, Stats)); }   // 驻守（1e-2c-2）：城边的本国人进城补足驻军；立了圣战署由它办（内容审核第 4 批）
+		if (!XWInstitutions::IsDutyTakenOver(World, CivHandle, TEXT("Duty.Garrison"))) { XW_TICK(StaffGarrisons(World, CivHandle, Stats)); }   // 驻守：城边的本国人进城补足驻军；立了圣战署由它办
 	}
 	else
 	{
-		XW_TICK(StaffSpecialists(World, CivHandle, Stats));   // 城里的岗位自动排（L9c 神授，用户定首都也自动；锁了岗的不动）
-		FieldFoundCity(World, CivHandle, Stats); FieldExplore(World, CivHandle, Stats); FieldPreach(World, CivHandle, Stats); FieldTrial(World, CivHandle, Stats); FieldExploreSites(World, CivHandle, Stats);   // 职守是机构的事，不等玩家（两个入口梳理 T9 修）
+		XW_TICK(StaffSpecialists(World, CivHandle, Stats));   // 城里的岗位自动排（首都也自动；锁了岗的不动）
+		FieldFoundCity(World, CivHandle, Stats); FieldExplore(World, CivHandle, Stats); FieldPreach(World, CivHandle, Stats); FieldTrial(World, CivHandle, Stats); FieldExploreSites(World, CivHandle, Stats);   // 职守是机构的事，不等玩家
 		RunFieldDuty(World, CivHandle, TEXT("Duty.Rescue"), TEXT("Rescue"), [&](int32) { DispatchRescuers(World, CivHandle, Stats); });
 	}
 
@@ -415,11 +421,11 @@ void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& 
 	for (FPersonHandle H : People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
+		// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归 `RunBattles`）
 		if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 		if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.bRulesRunPlayerCiv && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
-		if (bPlayer && (P->bProtagonist || XWCommand::IsGranted(World, H)))   // 主角与神授的人（L9c 神授）：玩家给的事照做，其余等玩家
+		if (bPlayer && (P->bProtagonist || XWCommand::IsGranted(World, H)))   // 主角与神授的人：玩家给的事照做，其余等玩家
 		{
 			if (World.Errands.Walks.Contains(H))
 			{
@@ -429,7 +435,7 @@ void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& 
 			}
 			continue;
 		}
-		// 玩家文明里没神授的人照他自己的 AI（L9c 神授，用户定）：手上有派遣的照工作做，没有的回城做城里的岗位
+		// 玩家文明里没神授的人照他自己的 AI：手上有派遣的照工作做，没有的回城做城里的岗位
 		XW_DIAG_SCOPE("RunPeople: each person");
 		TArray<FXWCommand> Orders;
 		DecidePerson(World, H, *P, Stats, Orders);
@@ -452,7 +458,7 @@ int32 RunExpandSlot(FXWWorld& World, FCivilizationHandle Civ, FName Edict, int32
 {
 	if (Budget <= 0) { return 0; }
 	FRuleStats& Stats = World.RuleStats.FindOrAdd(Civ);
-	if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+	if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, static_cast<int32>(ECommandVerb::Num)); }
 	FSendContext& Ctx = SendContext();
 	TGuardValue<bool> Guard(SlotRunning(), true);
 	TGuardValue<int32> Left(Ctx.Budget, Budget);

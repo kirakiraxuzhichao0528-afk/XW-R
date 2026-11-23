@@ -2,7 +2,7 @@
 
 #pragma once
 
-// 规则兜底（`World/Rules.h`）拆成 `World/Rules/` 下几个文件后，跨文件用到的内部类型与函数（代码规范 B1）。
+// 规则兜底（`World/Rules.h`）拆成 `World/Rules/` 下几个文件后，跨文件用到的内部类型与函数。
 // 只给 `World/Rules/*.cpp` 用；各函数的说明在定义处。
 
 #include "CoreMinimal.h"
@@ -107,7 +107,7 @@
 namespace XWRules
 {
 	/**
-	 * 收工原因（日语版 T-5d）：Code 是英文，进长跑读数「jobs ended」和日志；Text 是给人看的句子（文字表 `Rule.JobEnd.<Code>`），
+	 * 收工原因：Code 是英文，进长跑读数「jobs ended」和日志；Text 是给人看的句子（文字表 `Rule.JobEnd.<Code>`），
 	 * 跟着回城那条指令的理由进指令日志（主角「读心」看得见）。带内层原因的，Code 写成 `外层(内层)`
 	 */
 	struct FJobEnd
@@ -132,7 +132,7 @@ namespace XWRules
 		}
 	};
 
-	/** 派人的上下文（两个入口梳理 T1、T3）：经手的主事、只列候选不派（谕令单、单独一格先数一遍）、这一趟最多派几队、派成了几队 */
+	/** 派人的上下文：经手的主事、只列候选不派（谕令单、单独一格先数一遍）、这一趟最多派几队、派成了几队 */
 	struct FSendContext
 	{
 		FPersonHandle Delegate;
@@ -163,7 +163,7 @@ namespace XWRules
 		int32 Tile = INDEX_NONE;
 		FItemHandle Map;
 		int32 Distance = 0;
-		/** 神话叶子保底投的那一处：先去挖（数值统一调 11-13：大国压着十几张图，按远近排会一等几十年） */
+		/** 神话叶子保底投的那一处：先去挖（大国压着十几张图，按远近排会一等几十年） */
 		bool bGift = false;
 	};
 

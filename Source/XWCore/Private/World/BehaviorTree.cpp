@@ -20,7 +20,7 @@ const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAITreeKindName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetAITreeKindName */
 const TCHAR* GetAITreeKindId(EAITreeKind Value)
 {
 	switch (Value)
@@ -61,7 +61,7 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetAITreeNodeTypeName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetAITreeNodeTypeName */
 const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Value)
 {
 	switch (Value)
@@ -91,15 +91,15 @@ namespace
 	/** 种类 → 叶子名 → 叶子（静态初始化时注册，用函数内静态避开初始化顺序） */
 	TMap<FString, FLeaf>& Leaves(EAITreeKind Kind)
 	{
-		static TMap<FString, FLeaf> All[(int32)EAITreeKind::Num];
-		return All[(int32)Kind];
+		static TMap<FString, FLeaf> All[static_cast<int32>(EAITreeKind::Num)];
+		return All[static_cast<int32>(Kind)];
 	}
 
-	/** 种类 → 效用选择处理（L8c3） */
+	/** 种类 → 效用选择处理 */
 	FAITreeDecisionFn& UtilityHandler(EAITreeKind Kind)
 	{
-		static FAITreeDecisionFn All[(int32)EAITreeKind::Num];
-		return All[(int32)Kind];
+		static FAITreeDecisionFn All[static_cast<int32>(EAITreeKind::Num)];
+		return All[static_cast<int32>(Kind)];
 	}
 
 	/** 读进来的一个节点（整棵树摊平成数组，0 号是根） */
@@ -125,11 +125,11 @@ namespace
 
 	FTree& Tree(EAITreeKind Kind)
 	{
-		static FTree All[(int32)EAITreeKind::Num];
-		return All[(int32)Kind];
+		static FTree All[static_cast<int32>(EAITreeKind::Num)];
+		return All[static_cast<int32>(Kind)];
 	}
 
-	/** 收错误：文字照旧，另外按需记下每条对应的节点路径（`Root/2/1`；g4c 编辑器拿它标红节点） */
+	/** 收错误：照常记文字，另外按需记下每条对应的节点路径（`Root/2/1`；编辑器拿它标红节点） */
 	struct FIssueSink
 	{
 		TArray<FString>& Errors;
@@ -174,9 +174,9 @@ namespace
 			{
 				// 别的树的叶子放错了地方：说清楚是哪种树的
 				FString Elsewhere;
-				for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
+				for (int32 K = 0; K < static_cast<int32>(EAITreeKind::Num); ++K)
 				{
-					if (K != (int32)Kind && Leaves((EAITreeKind)K).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT(" (it is a leaf of the %s tree)"), GetAITreeKindId((EAITreeKind)K)); }
+					if (K != static_cast<int32>(Kind) && Leaves(static_cast<EAITreeKind>(K)).Contains(LeafName)) { Elsewhere = FString::Printf(TEXT(" (it is a leaf of the %s tree)"), GetAITreeKindId(static_cast<EAITreeKind>(K))); }
 				}
 				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no leaf \"%s\"%s"), *File, *Path, GetAITreeKindName(Kind), *LeafName, *Elsewhere));
 			}
@@ -190,7 +190,7 @@ namespace
 			}
 			return Index;
 		}
-		if (Node.Type == EAITreeNodeType::Utility)   // 效用选择（L8c3）：决策点在 AI/Options.csv，没有子节点
+		if (Node.Type == EAITreeNodeType::Utility)   // 效用选择：决策点在 AI/Options.csv，没有子节点
 		{
 			FString Decision;
 			Json->TryGetStringField(TEXT("Decision"), Decision);
@@ -239,7 +239,7 @@ namespace
 
 	void LoadAll(TArray<FString>& OutErrors)
 	{
-		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { Load((EAITreeKind)K, OutErrors); }
+		for (int32 K = 0; K < static_cast<int32>(EAITreeKind::Num); ++K) { Load(static_cast<EAITreeKind>(K), OutErrors); }
 	}
 
 	FXWDataTableRegistrar GTable(TEXT("AITree"), [](TArray<FString>& OutErrors) { LoadAll(OutErrors); });

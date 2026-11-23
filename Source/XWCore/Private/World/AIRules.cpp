@@ -21,21 +21,21 @@ namespace
 	bool& Loaded() { static bool b = false; return b; }
 
 	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("ResearchEffect"), TEXT("YieldWeight"), TEXT("LinePriority"), TEXT("Threshold") };
-	const TCHAR* const Thresholds[] = { TEXT("BargainGiftCost"), TEXT("BargainPromiseCost"), TEXT("BargainOtherCost"), TEXT("RescriptDistrustWeight"), TEXT("RescriptJealousLine"), TEXT("RescriptMarriageBase"), TEXT("RescriptMarriageWarmth"), TEXT("ReliefRichShare"), TEXT("ReliefPoorWill"), TEXT("RescriptPlanBase"), TEXT("RescriptPlanRationality"), TEXT("RescriptForeignNoWill"), TEXT("SchemeConvertShare"), TEXT("RescriptDefaultWill"), TEXT("DefiedBadness"), TEXT("RewardFondLine"), TEXT("RewardLargeFondLine"), TEXT("WorthyOfficialValue"), TEXT("WorthyColdGraceLine"), TEXT("WorthyColdValue"), TEXT("FavorFondLine"), TEXT("UnfavorGrudgeLine"), TEXT("UnfavorDistrustLine"), TEXT("SummonFondLine"), TEXT("SummonDesireLine"), TEXT("DemoteHateLine"), TEXT("DemoteGrudgeLine"), TEXT("ExecuteGrudgeLine"), TEXT("ExecuteDefiedGrudgeLine"), TEXT("ImprisonGrudgeLine"), TEXT("DockPayHateLine"), TEXT("SecretMemorialGraceLine"), TEXT("PermitJealousLine"), TEXT("ForbidGrudgeLine"), TEXT("ForbidJealousLine"), TEXT("SeparateJealousLine"), TEXT("ArrangeAffectionLine"), TEXT("ReplaceHateLine"), TEXT("ReplaceGrudgeLine"), TEXT("EnfeoffFondLine"), TEXT("PrivyGrantShare"), TEXT("InspectDistrustLine"), TEXT("InspectHateLine"), TEXT("TrainingDivinityShare"), TEXT("TrainingDivinityMax"), TEXT("WatchDistrustLine"), TEXT("BribeGoldMargin"), TEXT("LoanGoldShare"), TEXT("AidGoldShare"), TEXT("ForeignGoldMin"), TEXT("MarriageAllianceDesireLine"), TEXT("RansomGoldMargin"), TEXT("PeaceWarWeariness"), TEXT("PeaceGoalTaken"), TEXT("WarScoreYield"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("PromotePairLook"), TEXT("EquipmentStockFloor"), TEXT("ImproveStrategicBonus"), TEXT("ImproveLuxuryBonus"), TEXT("GearEmptySlotReserve"), TEXT("CherishedStayDistance"),   // 第 116 问甲：大模型不再挑决策，ModelCandidatesShown、ModelPeoplePerAsk、MaxStoryRoutes 删了
+	const TCHAR* const Thresholds[] = { TEXT("BargainGiftCost"), TEXT("BargainPromiseCost"), TEXT("BargainOtherCost"), TEXT("RescriptDistrustWeight"), TEXT("RescriptJealousLine"), TEXT("RescriptMarriageBase"), TEXT("RescriptMarriageWarmth"), TEXT("ReliefRichShare"), TEXT("ReliefPoorWill"), TEXT("RescriptPlanBase"), TEXT("RescriptPlanRationality"), TEXT("RescriptForeignNoWill"), TEXT("SchemeConvertShare"), TEXT("RescriptDefaultWill"), TEXT("DefiedBadness"), TEXT("RewardFondLine"), TEXT("RewardLargeFondLine"), TEXT("WorthyOfficialValue"), TEXT("WorthyColdGraceLine"), TEXT("WorthyColdValue"), TEXT("FavorFondLine"), TEXT("UnfavorGrudgeLine"), TEXT("UnfavorDistrustLine"), TEXT("SummonFondLine"), TEXT("SummonDesireLine"), TEXT("DemoteHateLine"), TEXT("DemoteGrudgeLine"), TEXT("ExecuteGrudgeLine"), TEXT("ExecuteDefiedGrudgeLine"), TEXT("ImprisonGrudgeLine"), TEXT("DockPayHateLine"), TEXT("SecretMemorialGraceLine"), TEXT("PermitJealousLine"), TEXT("ForbidGrudgeLine"), TEXT("ForbidJealousLine"), TEXT("SeparateJealousLine"), TEXT("ArrangeAffectionLine"), TEXT("ReplaceHateLine"), TEXT("ReplaceGrudgeLine"), TEXT("EnfeoffFondLine"), TEXT("PrivyGrantShare"), TEXT("InspectDistrustLine"), TEXT("InspectHateLine"), TEXT("TrainingDivinityShare"), TEXT("TrainingDivinityMax"), TEXT("WatchDistrustLine"), TEXT("BribeGoldMargin"), TEXT("LoanGoldShare"), TEXT("AidGoldShare"), TEXT("ForeignGoldMin"), TEXT("MarriageAllianceDesireLine"), TEXT("RansomGoldMargin"), TEXT("PeaceWarWeariness"), TEXT("PeaceGoalTaken"), TEXT("WarScoreYield"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("PromotePairLook"), TEXT("EquipmentStockFloor"), TEXT("ImproveStrategicBonus"), TEXT("ImproveLuxuryBonus"), TEXT("GearEmptySlotReserve"), TEXT("CherishedStayDistance"),
 		TEXT("HousingLooseWeight"), TEXT("ProjectReserveMultiple"), 
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("MitigationBonus"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
 		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),
 		TEXT("MaxExplorers"), TEXT("ExploreMaxDistance"), TEXT("TreasureMapStockCap"), TEXT("AppeasementStockCap"), TEXT("AppeasementGearCap"), TEXT("CraftPromoteReserve"), TEXT("HillExploreMinDivinity"), TEXT("BlueprintCopyStock"),
-		TEXT("TradeNeedSelfPromote"), TEXT("TradeNeedCarePerPoint"), TEXT("TradeCareLine"), TEXT("TradeNeedCivPromote"), TEXT("TradeNeedGearMax"), TEXT("TradeNeedCraftLack"), TEXT("TradeNeedLuxuryPerSerenity"), TEXT("TradeNeedLikerShare"), TEXT("TradeNeedBlueprintPerGrade"), TEXT("TradeNeedHoard"), TEXT("TradeLuxuryKeep"), TEXT("TradeBidGoldShare"),   // 交易与拍卖（L9c）
+		TEXT("TradeNeedSelfPromote"), TEXT("TradeNeedCarePerPoint"), TEXT("TradeCareLine"), TEXT("TradeNeedCivPromote"), TEXT("TradeNeedGearMax"), TEXT("TradeNeedCraftLack"), TEXT("TradeNeedLuxuryPerSerenity"), TEXT("TradeNeedLikerShare"), TEXT("TradeNeedBlueprintPerGrade"), TEXT("TradeNeedHoard"), TEXT("TradeLuxuryKeep"), TEXT("TradeBidGoldShare"),   // 交易与拍卖
 		TEXT("MaxPreachers"), TEXT("PreachMaxDistance"),
 		TEXT("MaxTrialTeams"), TEXT("TrialMaxDistance"), TEXT("TrialMinSuccessRate"), TEXT("TrialMaxLossStreak"), TEXT("EquipmentStockSurplus"),
 		TEXT("ExpeditionSizeTier1"), TEXT("ExpeditionSizeTier2"), TEXT("ExpeditionSizeTier3"), TEXT("EnemyGroupRange"),
 		TEXT("MaxRescuers"), TEXT("RescueMaxDistance"),
 		TEXT("MaxExpeditions"), TEXT("ExpeditionMaxDistance"), TEXT("CityMonsterRange"), TEXT("ExpeditionMaxTurns"), TEXT("ExpeditionGatherDistance"), TEXT("ExpeditionHuntNestMothers"),
-		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson"),   // 决策框架（L8c3）
-		TEXT("GoalMinYears"), TEXT("GoalExpYears"),   // 个人目标（L8c4；GoalExpYears 第 112 问甲第 3 条）
+		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson"),   // 决策框架
+		TEXT("GoalMinYears"), TEXT("GoalExpYears"),   // 个人目标
 		TEXT("ThreatPowerRatio"), TEXT("ApproachWarBoost"), TEXT("ApproachAllyBoost"), TEXT("EdictRichGold"), TEXT("EdictBribeGold"),
-		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("GoalCourtBoost"), TEXT("GoalRiseAppoint"), TEXT("SubsidyReserve"), TEXT("AutoReadInnerDistrust") };   // 王（L8c5、L8c5t）
+		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("GoalCourtBoost"), TEXT("GoalRiseAppoint"), TEXT("SubsidyReserve"), TEXT("AutoReadInnerDistrust") };   // 王
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -58,13 +58,13 @@ namespace
 			if (Kind == TEXT("ResearchUnlock"))
 			{
 				bool bType = false;
-				for (int32 U = 0; U < (int32)EUnlockType::Num; ++U) { if (Key == GetUnlockTypeId((EUnlockType)U)) { bType = true; } }
+				for (int32 U = 0; U < static_cast<int32>(EUnlockType::Num); ++U) { if (Key == GetUnlockTypeId(static_cast<EUnlockType>(U))) { bType = true; } }
 				if (!bType) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not an unlock type Id: ") + Key); continue; }
 			}
 			if (Kind == TEXT("YieldWeight"))
 			{
 				bool bYield = false;
-				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Key == GetYieldId((EYieldType)Y)) { bYield = true; } }
+				for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y) { if (Key == GetYieldId(static_cast<EYieldType>(Y))) { bYield = true; } }
 				if (!bYield) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a yield Id: ") + Key); continue; }
 			}
 			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is empty")); continue; }
@@ -72,10 +72,10 @@ namespace
 			if (Section.Contains(FName(*Key))) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" duplicate: ") + Key); continue; }
 			Section.Add(FName(*Key), Value);
 		}
-		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它）
+		for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y)   // 产出权重七项一行不能少（市民分配、扩边、城主都靠它）
 		{
 			const TMap<FName, float>* Section = Out.Find(TEXT("YieldWeight"));
-			if (!Section || !Section->Contains(FName(GetYieldId((EYieldType)Y)))) { OutErrors.Add(FString::Printf(TEXT("%s missing YieldWeight %s"), File, GetYieldId((EYieldType)Y))); }
+			if (!Section || !Section->Contains(FName(GetYieldId(static_cast<EYieldType>(Y))))) { OutErrors.Add(FString::Printf(TEXT("%s missing YieldWeight %s"), File, GetYieldId(static_cast<EYieldType>(Y)))); }
 		}
 		for (const TCHAR* Key : Thresholds)
 		{
@@ -99,7 +99,7 @@ namespace
 		return Storage();
 	}
 
-	// ---- 国策的倾向（L3d-2：表在 World/Policies，这里只认登记来的） ----
+	// ---- 国策的倾向（表在 World/Policies，这里只认登记来的） ----
 
 	FLeanSource& LeanSource() { static FLeanSource S = nullptr; return S; }
 
@@ -131,7 +131,7 @@ namespace
 		return true;
 	}
 
-	/** 按文明立着的国策（方针、原方略，L3d-2）调一个值：都没有这一项就原样返回 */
+	/** 按文明立着的国策调一个值：都没有这一项就原样返回 */
 	float Adjust(const TCHAR* Kind, FName Key, float Base, const FCivilization* Civ)
 	{
 		if (!Civ || Civ->Regimes.Policies.Num() == 0 || !LeanSource()) { return Base; }
@@ -169,7 +169,7 @@ void GetKeys(const TCHAR* Kind, TArray<FName>& Out)
 float WeightedYield(const FYields& Yields, const FCivilization* Civ)
 {
 	float V = 0.0f;
-	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { V += Yields.Get((EYieldType)Y) * GetWeight(TEXT("YieldWeight"), FName(GetYieldId((EYieldType)Y)), 0.0f, Civ); }
+	for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y) { V += Yields.Get(static_cast<EYieldType>(Y)) * GetWeight(TEXT("YieldWeight"), FName(GetYieldId(static_cast<EYieldType>(Y))), 0.0f, Civ); }
 	return V;
 }
 

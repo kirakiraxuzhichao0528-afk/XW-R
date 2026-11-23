@@ -25,7 +25,7 @@ namespace XWC3RevealImpl
 {
 	const TCHAR* Section = TEXT("XW.C3.OracleReveal");
 
-	/** 揭过没有（本机，7-4 甲）：按存档局种子 + 第几次临世 + 完成回合认 */
+	/** 揭过没有（本机）：按存档局种子 + 第几次临世 + 完成回合认 */
 	FString KeyOf(const FXWWorld& W, const FOracleCard& C) { return FString::Printf(TEXT("%d_%d_%d"), W.GetWorldSeed(), C.Court, C.DoneTurn); }
 	bool Revealed(const FXWWorld& W, const FOracleCard& C) { bool b = false; GConfig->GetBool(Section, *KeyOf(W, C), b, GGameUserSettingsIni); return b; }
 	void MarkRevealed(const FXWWorld& W, const FOracleCard& C) { GConfig->SetBool(Section, *KeyOf(W, C), true, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }

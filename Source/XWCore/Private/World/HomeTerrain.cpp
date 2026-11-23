@@ -12,7 +12,7 @@
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
 
-// 各神的地形特色（2.0 落地 B2-10 ~ B2-13）。规则总表在头文件。
+// 各神的地形特色。规则总表在头文件。
 
 namespace
 {
@@ -37,7 +37,7 @@ namespace
 	uint32 MaskOf(const TArray<TEnum>& List)
 	{
 		uint32 Mask = 0;
-		for (TEnum E : List) { Mask |= 1u << (uint32)E; }
+		for (TEnum E : List) { Mask |= 1u << static_cast<uint32>(E); }
 		return Mask;
 	}
 
@@ -114,7 +114,7 @@ void FillMovement(const FXWWorld& World, FCivilizationHandle Civ, FMovementCostP
 	Out.HomeElevationMask = MaskOf(Def->HomeElevations);
 	Out.WalkTerrainMask = MaskOf(Def->WalkTerrains);
 	Out.WalkElevationMask = MaskOf(Def->WalkElevations);
-	// 哈斯塔的山只限本国领土；克苏鲁的海在没点亮近海航行（或学会下水）时只限本国领土（用户 11-08 定）
+	// 哈斯塔的山只限本国领土；克苏鲁的海在没点亮近海航行（或学会下水）时只限本国领土
 	Out.bWalkOwnOnly = Def->WalkScope == EHomeWalkScope::OwnTerritory
 		|| (Def->WalkScope == EHomeWalkScope::OwnUntilWading && !Out.bCoastalWading);
 	if (Out.bWalkOwnOnly)

@@ -12,25 +12,25 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 规则兜底的决策框架（第一版落地 L8c3，2026-10-26 用户定；方案 Plans/方案草稿/L8c-规则兜底-完整版.md 第三、十五节）
+ * 规则兜底的决策框架（方案 Plans/方案草稿/L8c-规则兜底-完整版.md 第三、十五节）
  * ============================================================================
  *
  *   倾向     每个人从自己的八维分算出 11 项「爱做哪一类事」的读数（`AI/Tendencies.csv`），0 ~ 100；
  *            心境绝望 / 恐惧 / 愤怒到线时劣势功能失控（劣势功能分临时加高）。换成乘数 0.75 ~ 1.25 乘在权上。
  *   考量     一个输入（倾向、八维、关系网络、心境、近几年的经历、候选带的数）→ 归一 → 曲线 → 0 ~ 1（`AI/Considerations.csv`；IAUS）。
- *   决策点   一处要做决定的地方；做法一行一种（`AI/Options.csv`）：档、底权、考量、频率（第 116 问甲删了「问不问大模型」）。
+ *   决策点   一处要做决定的地方；做法一行一种（`AI/Options.csv`）：档、底权、考量。
  *            候选由各系统用登记方 `FXWAIOptionRegistrar` 给（规则兜底不回头调各系统）。
  *   挑法     双效用（Dill）：去掉权 0 → 只留最高档 → 去掉权低于最好那个 `KeepRatio` 的 → 加权抽签。
  *            随机按（世界种子、回合、人、决策点）开子流：不碰别的流，抽签顺序变了也不连锁。
  *            惯性：候选自己报「正在做的那一项」，它的权 × `InertiaBonus`。
  *   频率     每回合 / 每 N 回合（按人的编号错开；人际类按外向调快慢）/ 每年 / 有事才想。
- *   记录     每次挑完记前 3 名，每人留最近 5 次，进存档（用户定）；`Describe` 给开发命令 `XW.AI.Why` 用。
+ *   记录     每次挑完记前 3 名，每人留最近 5 次，进存档；`Describe` 给开发命令 `XW.AI.Why` 用。
  *
- * 只是框架：L8c3 不接任何树，长跑结果不变；L8c4 起按游戏设计总纲重做的决策点才用它。
+ * 只是框架：各决策点用它。
  * ============================================================================
  */
 
-/** 倾向 `ETendency` 与倾向表在性格模块（`Entity/Personality.h`，2.0 落地 B3-4） */
+/** 倾向 `ETendency` 与倾向表在性格模块（`Entity/Personality.h`） */
 
 /** 考量用的曲线 */
 enum class EAICurve : uint8
@@ -57,7 +57,7 @@ struct FAICandidate
 	float Weight = 1.0f;
 	/** 候选自己的档（≥ 0 时顶替做法表里的档） */
 	int32 Rank = INDEX_NONE;
-	/** 正在做的就是这一项：权 × InertiaBonus（用户定惯性甲：由决策点报，不记新状态） */
+	/** 正在做的就是这一项：权 × InertiaBonus（由决策点报，不记新状态） */
 	bool bCurrent = false;
 	/** 给考量读的数（考量的输入写 `Input.<名字>`） */
 	TMap<FName, float> Inputs;
@@ -98,12 +98,11 @@ struct FAIRecord
 	TArray<FAIRecordEntry> Top;
 	/** 抽到的是 Top 里第几个；INDEX_NONE = 没有可挑的 */
 	int32 Chosen = INDEX_NONE;
-	// 第 116 问甲：大模型不再挑决策，「是不是大模型挑的」bModel 删了（存档 206）
 
 	friend FArchive& operator<<(FArchive& Ar, FAIRecord& R);
 };
 
-/** 世界一段：每人最近几次的决策记录（进存档，用户定 3 丙）；个人目标的记账（L8c4） */
+/** 世界一段：每人最近几次的决策记录（进存档）；个人目标的记账 */
 struct FWorldAIRecords
 {
 	TMap<FPersonHandle, TArray<FAIRecord>> ByPerson;
@@ -137,7 +136,7 @@ namespace XWAIUtility
 
 	/** 一条考量的分 0 ~ 1；考量表里没有这一条返回 1（不影响） */
 	XWCORE_API float Consider(const FXWWorld& World, FPersonHandle Actor, const FAICandidate& Candidate, FName Consideration);
-	/** 考量表里有没有这一条（剧情表的 AIConsiders 读表时查，第 112 问甲第 5 条） */
+	/** 考量表里有没有这一条（剧情表的 AIConsiders 读表时查） */
 	XWCORE_API bool HasConsideration(FName Consideration);
 
 	// --- 决策点 ---
@@ -155,7 +154,6 @@ namespace XWAIUtility
 	/** 同上，不改世界（开发命令试挑用） */
 	XWCORE_API bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, TArray<FAIScored>& OutCandidates);
 
-	// 第 116 问甲：大模型不再挑决策（原 L8b-2 的 IsAskModel、CandidateKey、SetModelPicker 删了），决策点一律照双效用抽
 
 	// --- 记录 ---
 

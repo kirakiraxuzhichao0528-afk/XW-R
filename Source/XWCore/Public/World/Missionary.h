@@ -9,14 +9,14 @@
 class FXWWorld;
 
 /**
- * 传教（ER-6-11e，规格 04「传教」；第 5 步 5c 改成加信仰度）。
+ * 传教（规格 04「传教」）。
  *
- * 守信删掉（5c 用户定）：主动传教、被动传播都只给信仰度加点（`XWStances::AddFaith`），
+ * 主动传教、被动传播都只给信仰度加点（`XWStances::AddFaith`），
  * 改不改信交给立场的现成规则——某位神的信仰度到 50 而且最高就改信。难不难转，看他对现主神的信仰度领先多少（借 Unciv 的压力差）。
  * 加的点数除以这个人的「抵御」：城主 ×2、心防（心气低的人加得多）、外神再按本国的「抵御外神」（教义）。
  */
 
-/** 开始传教失败的原因（e-b） */
+/** 开始传教失败的原因 */
 enum class EPreachResult : uint8
 {
 	Ok = 0,
@@ -45,20 +45,20 @@ struct FPreachPreview
 namespace XWMissionary
 {
 	/**
-	 * 这个人对这位神的抵御（5c）：别人传教、被动传播加给他的信仰度除以这个数。
+	 * 这个人对这位神的抵御：别人传教、被动传播加给他的信仰度除以这个数。
 	 * 城主 × `GovernorResist`；心防（心气低的人更容易被改信）；这位神不是本国主神时再 ×（1 + 效果骨架「抵御外神」% ÷ 100）。怪物返回 0
 	 */
 	XWCORE_API float GetFaithResist(const FXWWorld& World, FPersonHandle Person, FGodHandle God);
 
-	/** 这个人的布道（e-a）：有效智力（含装备与被动术式）× `PreachMultiplier` ×（1 + 效果骨架「布道」%）；怪物返回 0 */
+	/** 这个人的布道：有效智力（含装备与被动术式）× `PreachMultiplier` ×（1 + 效果骨架「布道」%）；怪物返回 0 */
 	XWCORE_API float GetPreach(const FXWWorld& World, FPersonHandle Person);
 
-	/** 能不能对这座城开始传教（e-b） */
+	/** 能不能对这座城开始传教 */
 	XWCORE_API EPreachResult CanStart(const FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
 	/**
-	 * 开始传教（e-b）：记下目标城、进度清零，这一回合的行动用完（攻击次数、移动力清零）。
-	 * 之后每回合结算 +1，满 `MissionTurns` 判定；期间移动、出手、进入战斗都打断（进度清零）。不花信仰（用户定）。
+	 * 开始传教：记下目标城、进度清零，这一回合的行动用完（攻击次数、移动力清零）。
+	 * 之后每回合结算 +1，满 `MissionTurns` 判定；期间移动、出手、进入战斗都打断（进度清零）。不花信仰。
 	 */
 	XWCORE_API EPreachResult Start(FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
@@ -66,7 +66,7 @@ namespace XWMissionary
 	XWCORE_API bool Interrupt(FXWWorld& World, FPersonHandle Person, const TCHAR* Why);   // Why = 原因代码（Attacked / SelfStopped / Moved / CityLost / Gone / LeftArea / EnteredBattle），记进编年史的 Id，显示名在文字表
 
 	/**
-	 * 判定一次（e-b；5c 改）：城里每个不信传教者那位神的人（没信仰的也算），对这位神的信仰度 + 布道 ÷ 抵御；
+	 * 判定一次：城里每个不信传教者那位神的人（没信仰的也算），对这位神的信仰度 + 布道 ÷ 抵御；
 	 * 到 50 而且最高的就改信（立场 `AddFaith`）。@return 转了几个人
 	 */
 	XWCORE_API int32 Resolve(FXWWorld& World, FPersonHandle Person, FCityHandle City);
@@ -74,11 +74,11 @@ namespace XWMissionary
 	/** 每回合结算（战斗之后）：还在传的人检查打断条件、进度 +1、满了判定 */
 	XWCORE_API void TickPreaching(FXWWorld& World);
 
-	/** 城的主流信仰（e-c；1h 起按信仰度）：每位神的分 = 主信它的人对它的信仰度之和，最高的那位；并列第一或没人信 → 空 */
+	/** 城的主流信仰（按信仰度）：每位神的分 = 主信它的人对它的信仰度之和，最高的那位；并列第一或没人信 → 空 */
 	XWCORE_API FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle City);
 
 	/**
-	 * 人传人（第一版落地 L5c，每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城里他在乎的、主信这位神的人（族群 B1-11 删，2.0 落地 B6-4 核过）：
+	 * 人传人（每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城里他在乎的、主信这位神的人：
 	 * 在乎度 ÷ 100 × `KinFaithPerYear`；爱人、配偶 × `KinLoverMultiplier`）；
 	 * 推的是别的神时 ×（1 − 他对主信的神的信仰度 ÷ `OwnFaithShield`）。先算完再一起加（不受先后影响），到 50 而且最高由立场改信。返回转了几个人
 	 */

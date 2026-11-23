@@ -8,7 +8,7 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 长跑统计（第一版落地 L8c1-3 ~ L8c1-6，2026-10-26 用户定；规则兜底卡「长跑统计」）
+ * 长跑统计（规则兜底卡「长跑统计」）
  * ============================================================================
  *
  * `XW.Sim.Run` 开局后 `Begin`、每回合末 `OnTurnEnd`、跑完 `PrintSummary`。只读不写，前缀都不是 `[XW.Sim]`，不进基线比对。
@@ -24,6 +24,6 @@ namespace XWSimStats
 	XWCORE_API void Begin(const FXWWorld& World);
 	XWCORE_API void OnTurnEnd(const FXWWorld& World);
 	XWCORE_API void PrintSummary(const FXWWorld& World);
-	/** 现在就打一份 `[XW.Econ]`（沙盘的 Report 步骤用，数值统一调 T2），格式与长跑每 50 年的同一份 */
+	/** 现在就打一份 `[XW.Econ]`（沙盘的 Report 步骤用），格式与长跑每 50 年的同一份 */
 	XWCORE_API void PrintEconNow(const FXWWorld& World);
 }

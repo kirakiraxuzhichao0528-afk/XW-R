@@ -10,23 +10,21 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 大模型写文书（第一版落地 L8b-4 奏章、L8b-5 对话；提示的句子在文字表 `Prompt.csv`）
+ * 大模型写文书（奏章、对话、群聊给方案；提示的句子在文字表 `Prompt.csv`）
  * ============================================================================
  *
  * | 项 | 规则 |
  * | --- | --- |
  * | 写什么 | 规则定的事实与模板句照给，模型按说话的人的口吻重写两层话（说出口的、心声）；对话另挑一档（规则那一档上下一档内） |
  * | 回什么 | 工具 `write` 的参数：said、inner（对话再加 tier），先照格式规整（`Conform`）再读 |
- * | 给方案（第 117 问甲） | 群聊「问大家怎么办」排出的提办法：模型以那个人的身份从规则给的候选里挑一种（工具 `propose`：pick、said、inner），只改玩家看到的提议 |
- * | 提示的句子 | 文字表 `Prompt.csv`（中文；日文版也用中文提示、要求用日文答，用户定 4 丙） |
+ * | 给方案 | 群聊「问大家怎么办」排出的提办法：模型以那个人的身份从规则给的候选里挑一种（工具 `propose`：pick、said、inner），只改玩家看到的提议 |
+ * | 提示的句子 | 文字表 `Prompt.csv`（中文；日文版也用中文提示、要求用日文答） |
  *
- * 第 116 问甲（2026-11-18）：大模型不再挑决策——原 L8b-2「在决策框架上挑」的出题与读答案（FDeskQuestion、FDeskAsk、FDeskAnswer、
- * BuildKing、BuildGoals、BuildMethods、BuildStories、ParseStoryPick、GetToolName、GetToolParameters、GetFixMessage、Parse）删了，
- * 决策一律由规则兜底照双效用抽
+ * 大模型不挑决策：决策一律由规则兜底照双效用抽
  * ============================================================================
  */
 
-/** 一份要大模型写的文书（L8b-4）：规则定的事实与模板句照给，模型按上奏的人的口吻重写两层话 */
+/** 一份要大模型写的文书：规则定的事实与模板句照给，模型按上奏的人的口吻重写两层话 */
 struct FDeskWrite
 {
 	int32 Document = INDEX_NONE;
@@ -36,9 +34,9 @@ struct FDeskWrite
 
 namespace XWModelDesk
 {
-	/** 奏章（L8b-4）：这本奏章的文书还是模板句才写；不写返回 false */
+	/** 奏章：这本奏章的文书还是模板句才写；不写返回 false */
 	XWCORE_API bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out);
-	/** 对话的回答（L8b-5）：这场对话在等的那个人；不在等返回 false。`OutLow` / `OutHigh` 是模型能挑的档 */
+	/** 对话的回答：这场对话在等的那个人；不在等返回 false。`OutLow` / `OutHigh` 是模型能挑的档 */
 	XWCORE_API bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out, int32& OutLow, int32& OutHigh);
 	/** 写的工具（`write`：said 说出口的话、inner 心声；对话再加 tier 档，`Low` ~ `High`；`Low` < 0 不要档） */
 	XWCORE_API const TCHAR* GetWriteToolName();
@@ -47,7 +45,7 @@ namespace XWModelDesk
 	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Schema, FString& OutSaid, FString& OutInner, int32& OutTier, TArray<FString>& OutErrors);
 
 	/**
-	 * 给方案（第 117 问甲）：群聊里「问大家怎么办」排出的第 `LineIndex` 句提办法（Act 是 `Propose`、还是模板句、说的人在场没被禁言）。
+	 * 给方案：群聊里「问大家怎么办」排出的第 `LineIndex` 句提办法（Act 是 `Propose`、还是模板句、说的人在场没被禁言）。
 	 * 模型以他的身份从 `OutCandidates`（`XWDialogue::GetProposalCandidates`，表序）里挑一种、写出口的理由与心声；不能问返回 false
 	 */
 	XWCORE_API bool BuildProposal(const FXWWorld& World, int32 DialogueId, int32 LineIndex, FDeskWrite& Out, TArray<FName>& OutCandidates);
@@ -60,10 +58,10 @@ namespace XWModelDesk
 
 	/**
 	 * 系统提示的尾巴：要模型用设置的回答语言答（没设就跟界面语言；文字表 `Prompt.Desk.AnswerIn.<语言>`，没有这一行就不加；
-	 * 提示只有中文一份，用户定补充 4 丙）
+	 * 提示只有中文一份）
 	 */
 	XWCORE_API FString AnswerLanguageLine();
-	/** 设置里「大模型说话用」（L9a-15 设置 3b 乙）：zh-Hans / ja；空 = 跟界面语言（XWText::GetLanguage）。外壳点「应用」时设 */
+	/** 设置里「大模型说话用」：zh-Hans / ja；空 = 跟界面语言（XWText::GetLanguage）。外壳点「应用」时设 */
 	XWCORE_API void SetAnswerLanguage(const FString& Language);
 	/** 工具的说明（写文书的工具 `write` 用） */
 	XWCORE_API FString GetToolDescription();

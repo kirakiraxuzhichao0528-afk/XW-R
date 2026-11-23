@@ -15,8 +15,7 @@ struct FCommandResult;
  * 神谕（卡 `DevDocs/2-Systems/GODS/神谕.md`）
  * ============================================================================
  *
- * 2026-11-07（2.0 落地 D1-6、D1-7）：旧的模板神谕整个删了——别国的神谕与神选、注视座、模板表、阶梯、三选一、
- * 欺瞒、保底、小阿卡纳点数、规则兜底「办神谕」都没了（D7-5：神谕只给主角，改成牌，C1 做）。这里只留 C1 要接着用的：
+ * 神谕只给主角，做成牌（下面「神谕牌」一节）。另外还管：
  *   · 献上（`Offer`，指令「献祭」）：献人或东西给一位神；手上开着的牌有「献祭」那一项才能献
  *   · 犹格对主角的不满（关系 `Displeasure`，犹格 → 主角）：每年回落，满了落一次反噬（首都减产一年、凶兆）
  *   · 反噬的首都减产（效果骨架提供方）
@@ -32,7 +31,7 @@ struct FOracleBlight
 	friend FArchive& operator<<(FArchive& Ar, FOracleBlight& B) { Ar << B.Until << B.Percent; return Ar; }
 };
 
-/** 神谕项表的一行（`OracleItems.csv`，88 项 = 22 张 × 4 花色；2.0 落地 C1-8） */
+/** 神谕项表的一行（`OracleItems.csv`，88 项 = 22 张 × 4 花色） */
 struct FOracleItemDef
 {
 	FName Id;
@@ -47,7 +46,7 @@ struct FOracleItemDef
 /** Active = 还没做（界面写「未完成」）· Done = 完成 · Failed = 下一次临世结算时还没做（未完成） */
 enum class EOracleCardStatus : uint8 { Active = 0, Done, Failed, Num };
 
-/** 主角手上的一张神谕牌（2.0 落地 C1-8；用户 11-12 改：同时只开一张、期限一次临世） */
+/** 主角手上的一张神谕牌（同时只开一张、期限一次临世） */
 struct FOracleCard
 {
 	/** 大阿卡纳（`OracleArcana.csv`） */
@@ -64,15 +63,15 @@ struct FOracleCard
 	/** 结算过没有；完成时当场发的恩赐（奖池抽到的那一件，没给出就空；结算时展示） */
 	bool bSettled = false;
 	FName Gift;
-	/** 完成时实际发了什么（只记不改结算，C3 第 7 步 7-3 甲）：进国库的神性实数、奖池那一件的句柄（没给出、不是道具就空） */
+	/** 完成时实际发了什么（只记不改结算）：进国库的神性实数、奖池那一件的句柄（没给出、不是道具就空） */
 	float GivenDivinity = 0.0f;
 	FItemHandle GiftItem;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleCard& C)
 	{
-		uint8 Status = (uint8)C.Status;
+		uint8 Status = static_cast<uint8>(C.Status);
 		Ar << C.Arcana << C.Suits << C.Court << C.bSwapped << Status << C.DoneItem << C.DoneTurn << C.bSettled << C.Gift << C.GivenDivinity << C.GiftItem;
-		C.Status = (EOracleCardStatus)Status;
+		C.Status = static_cast<EOracleCardStatus>(Status);
 		return Ar;
 	}
 };
@@ -85,7 +84,7 @@ struct FOracleCardFace
 	bool bLit = false;
 };
 
-/** 上一张牌的结算（只读，C3 第 2 步神谕页用）：完成发了什么、没完成罚了什么、犹格的不满涨了多少 */
+/** 上一张牌的结算（只读，神谕页用）：完成发了什么、没完成罚了什么、犹格的不满涨了多少 */
 struct FOracleSettlement
 {
 	const FOracleCard* Card = nullptr;
@@ -105,14 +104,14 @@ struct FOracleSettlement
 struct FXWOracleState
 {
 	TMap<FCityHandle, FOracleBlight> Blights;
-	/** 主角的神谕牌（抽过的都在，最后一张没结算的是这一次的；2.0 落地 C1-8） */
+	/** 主角的神谕牌（抽过的都在，最后一张没结算的是这一次的） */
 	TArray<FOracleCard> Cards;
 };
 
 /** 神谕的可调参数（`Params.csv` 的 Oracle 段） */
 struct FOracleParams
 {
-	/** 神谕的新道具「四维成长」（内容审核第 3 批）：赏赐给人时那一维的成长加多少（占位） */
+	/** 神谕的新道具「四维成长」：赏赐给人时那一维的成长加多少（占位） */
 	float GrowthGift = 0.1f;
 	/** 反噬：首都减产几成（一年） */
 	float BlightPercentPerLevel = 15.0f;
@@ -128,7 +127,7 @@ struct FOracleParams
 	float OfferWillingResentment = 10.0f;
 	/** 在乎到这么多才算在乎的人（献上心甘情愿的人时读） */
 	float CareLine = 40.0f;
-	/** 神谕牌（2.0 落地 C1-8；期限一律一次临世，用户 11-12）：带 1 ~ 4 个花色的权重；完成（当场）、结算时未完成本国人对王尊敬 ±；未完成犹格不满 +；恩赐的神性 = 这个 × 时代档 */
+	/** 神谕牌（期限一律一次临世）：带 1 ~ 4 个花色的权重；完成（当场）、结算时未完成本国人对王尊敬 ±；未完成犹格不满 +；恩赐的神性 = 这个 × 时代档 */
 	float SuitWeight1 = 4.0f;
 	float SuitWeight2 = 3.0f;
 	float SuitWeight3 = 2.0f;
@@ -137,7 +136,7 @@ struct FOracleParams
 	float RespectExpired = 4.0f;
 	float DispleasureExpired = 75.0f;
 	float DivinityPerTier = 40.0f;
-	/** 托管临世挑敕令时，牌上对得上的那几道权重乘这个（C1-10） */
+	/** 托管临世挑敕令时，牌上对得上的那几道权重乘这个 */
 	float AutopilotEdictBoost = 3.0f;
 };
 
@@ -159,7 +158,7 @@ namespace XWOracles
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWOracleState& State);
 
-	// --- 神谕牌（2.0 落地 C1-8） ---
+	// --- 神谕牌 ---
 
 	XWCORE_API const TArray<FOracleItemDef>& GetItems();
 	XWCORE_API const FOracleItemDef* FindItem(FName Id);
@@ -180,21 +179,21 @@ namespace XWOracles
 	/** 换牌（一张换一次，还没做的才能换）：这次抽的牌放回去重抽，还是下一次临世结算 */
 	XWCORE_API bool CanSwap(const FXWWorld& World, FString* OutWhy = nullptr);
 	XWCORE_API void Swap(FXWWorld& World);
-	/** 开着的牌里有没有「下这道敕令」算数的项（托管临世照牌挑敕令，C1-10） */
+	/** 开着的牌里有没有「下这道敕令」算数的项（托管临世照牌挑敕令） */
 	XWCORE_API bool WantsEdict(const FXWWorld& World, FName EdictId);
-	/** 主角用了一种权能（权能那边调，C2）：对得上「Power:」的项就消卡 */
+	/** 主角用了一种权能（权能那边调）：对得上「Power:」的项就消卡 */
 	XWCORE_API void OnPowerUsed(FXWWorld& World, FName Power);
 	/** 一卷案处理了（呈报结案时调）：对得上「Case:」的项就消卡 */
 	XWCORE_API void OnCaseHandled(FXWWorld& World, FName Cause, FName Action);
-	/** 这样处理一卷（事由 Cause，处理 Action）会不会完成手上的牌（只读，界面「会怎样」的神谕一行；C3 第 4 步） */
+	/** 这样处理一卷（事由 Cause，处理 Action）会不会完成手上的牌（只读，界面「会怎样」的神谕一行） */
 	XWCORE_API bool WouldCompleteCase(const FXWWorld& World, FName Cause, FName Action);
-	/** 这道敕令会完成手上牌的哪一项（只读，谕令单「神谕」一块；照记完成的同一判法，含「@细目」；不会返回空） */
+	/** 这道敕令会完成手上牌的哪一项（只读，谕令单「神谕」一块；照记完成的同一判法，含「@细目」；不会完成就返回空） */
 	XWCORE_API const FOracleItemDef* WouldCompleteEdict(const FXWWorld& World, FName EdictId, FName Detail);
-	/** 在临世的这一段做了决定（内容审核第 3 批）：临世里下了敕令、群聊工作台定下来或问过大家时由临世、工作台往下调 */
+	/** 在临世的这一段做了决定：临世里下了敕令、群聊工作台定下来或问过大家时由临世、工作台往下调 */
 	XWCORE_API void OnSegmentDone(FXWWorld& World, FName Segment);
-	/** 上一张结算了的牌（这一次临世开时结算的那张）；没有返回 false（C3 第 2 步） */
+	/** 上一张结算了的牌（这一次临世开时结算的那张）；没有返回 false */
 	XWCORE_API bool GetLastSettlement(const FXWWorld& World, FOracleSettlement& Out);
-	/** 一张完成的牌的恩赐（只读，C3 第 7 步揭晓卡与第 2 步结算屏共用）：尊敬、神性实数、奖池那一件；没完成返回 false */
+	/** 一张完成的牌的恩赐（只读，揭晓卡与神谕页结算屏共用）：尊敬、神性实数、奖池那一件；没完成返回 false */
 	XWCORE_API bool GetGrace(const FXWWorld& World, const FOracleCard& Card, FOracleSettlement& Out);
 	/** 犹格对主角的不满：现在多少、满值 */
 	XWCORE_API float GetDispleasure(const FXWWorld& World);

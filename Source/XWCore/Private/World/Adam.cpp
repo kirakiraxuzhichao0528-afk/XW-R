@@ -69,7 +69,7 @@ void SeedGuardians(FXWWorld& World)
 	{
 		FPerson P = XWPersonTemplates::RollDefault(World.GetRandom(EXWRandom::Birth));
 		P.Name = XWText::Fmt(TEXT("Name.AdamGuardian"), TEXT("Index"), XWText::Int(I + 1));
-		P.Rank = ESequenceRank::Angel;   // 两位真的天使（世界构造第 1 层收尾）；天使寿命 2000 年，一局守得住
+		P.Rank = ESequenceRank::Angel;   // 两位真的天使；天使寿命 2000 年，一局守得住
 		P.AssignedPathway = Pathway;
 		P.BoundReason = GetDivinityThreshold(ESequenceRank::Angel);
 		P.DivinityCap = P.BoundReason;
@@ -107,7 +107,7 @@ bool TryRescueHero(FXWWorld& World, FPersonHandle Victim)
 	if (!Hero || !Adam) { return false; }
 	const float Give = FMath::Min(Hero->DivinityCap * FMath::Clamp(Params().RescueShare, 0.0f, 1.0f), Adam->BoundReason);
 	if (Give <= 0.0f) { return false; }
-	Adam->BoundReason -= Give;   // 亚当把自己的神性灌进犹格之国的国库（神国，用户 11-11：主角的神性就是国库）
+	Adam->BoundReason -= Give;   // 亚当把自己的神性灌进犹格之国的国库（神国：主角的神性就是国库）
 	XWHoldings::Earn(World, FHolder::Treasury(Hero->Civilization), EYieldType::Divinity, Give, TEXT("AdamRescue"));
 	Hero = World.GetEntities().FindPerson(Victim);
 	Hero->bIncapacitated = false;
@@ -125,13 +125,13 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 	World.AdamState.bFreed = true;
 	World.AdamState.FreedTurn = World.GetCurrentTurn();
 	{
-		FWorldEvent Freed;   // 内容审核第 3 批：神谕「解救亚当」听它
+		FWorldEvent Freed;   // 神谕「解救亚当」听它
 		Freed.Kind = EWorldEventKind::AdamFreed;
 		Freed.Civ = Civ;
 		Freed.Person = World.Adam;
 		XWEvents::Note(World, MoveTemp(Freed));
 	}
-	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授（世界构造第 1 层第二轮）
+	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授
 	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = XWMovement::ComputeMaxMovement(World, *Adam); Adam->MovementLeft = Adam->MaxMovement; }
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Adam] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
@@ -185,7 +185,7 @@ void TickYear(FXWWorld& World)
 	if (!World.GetEntities().FindPerson(Hero)) { return; }
 	const FPerson* HeroP = World.GetEntities().FindPerson(Hero);
 	if (!HeroP || !HeroP->Civilization.IsSet()) { return; }
-	XWHoldings::Earn(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity, Params().LeakDivinity, TEXT("AdamLeak"));   // 进主角那一国的国库（权能花国库，用户 11-11）
+	XWHoldings::Earn(World, FHolder::Treasury(HeroP->Civilization), EYieldType::Divinity, Params().LeakDivinity, TEXT("AdamLeak"));   // 进主角那一国的国库（权能花国库）
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Hero);
 }
 

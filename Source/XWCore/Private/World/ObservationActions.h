@@ -2,7 +2,7 @@
 
 #pragma once
 
-// 观察层拆文件后（代码规范 B1），Observation.cpp 调 ObservationActions.cpp 里列候选的三个入口；只给这两个文件用。
+// Observation.cpp 调 ObservationActions.cpp 里列候选的三个入口；只给这两个文件用。
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"

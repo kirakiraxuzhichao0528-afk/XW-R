@@ -8,9 +8,9 @@
 class FXWWorld;
 
 /**
- * 准神的大招（2.0 落地 B9-6 ~ B9-8；系统卡 YOG.OuterGods，世界构造第十四节「神的差异第二轮」）。
- * 一位准神一招（`Ultimates.csv`，按途径）：半径 3 内按顺序做几样原子操作，永久改地图；花放的人身上的神性上限；不能挡；
- * 用完全世界每一国对放的那一国记一笔大怨。别国的准神照性格用（`TickYear`）。万门归一：两片地对调（用户 11-10 定乙）。
+ * 准神的大招（系统卡 YOG.OuterGods，世界构造第十四节「神的差异第二轮」）。
+ * 一位准神一招（`Ultimates.csv`，按途径）：半径 3 内按顺序做几样原子操作，永久改地图；花本国国库的神性；不能挡；
+ * 用完全世界每一国对放的那一国记一笔大怨。别国的准神照性格用（`TickYear`）。万门归一：两片地对调。
  */
 
 /** 一招（`Ultimates.csv` 一行） */
@@ -45,7 +45,7 @@ enum class EUltimateResult : uint8
 	NotQuasiGod,   // 不是准神
 	NoUltimate,    // 他的途径没有大招
 	Sealed,        // 主角的禁制还没解开
-	NoDivinity,    // 神性上限不够
+	NoDivinity,    // 本国国库的神性不够
 	BadTile,       // 目标格不对
 	BadTarget,     // 万门归一：另一片不对（出了地图、在带子里、和这一片重叠）
 
@@ -68,10 +68,10 @@ namespace XWUltimates
 
 	/** Target：万门归一要的另一片的中心（别的大招不用） */
 	XWCORE_API EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
-	/** 不看格，现在能不能放（只看准神、途径、禁制、国库；C3 第 11 步权能栏灰着的原因，只读） */
+	/** 不看格，现在能不能放（只看准神、途径、禁制、国库；权能栏灰着的原因，只读） */
 	XWCORE_API EUltimateResult CheckReady(const FXWWorld& World, FPersonHandle Caster);
 
-	/** 万门归一的对调预览（只读，C3 第 11 步预览卡）：两片各自的陆地 / 海格数、城、站在地上的人、在地上的神 */
+	/** 万门归一的对调预览（只读，预览卡读）：两片各自的陆地 / 海格数、城、站在地上的人、在地上的神 */
 	struct FSwapSide
 	{
 		int32 Land = 0;
@@ -93,12 +93,12 @@ namespace XWUltimates
 	};
 	XWCORE_API bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32 TileB, FSwapPreview& Out);
 
-	/** 放：扣神性上限、按顺序做原子操作、全世界记怨、编年史 */
+	/** 放：花国库的神性、按顺序做原子操作、全世界记怨、编年史 */
 	XWCORE_API EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
-	/** 放了一次大招时通知（神谕「万门归一」登记它，内容审核第 3 批；大招不往神谕调） */
+	/** 放了一次大招时通知（神谕「万门归一」登记它；大招不往神谕调） */
 	using FCastListener = void (*)(FXWWorld& World, FPersonHandle Caster);
 	XWCORE_API void SetCastListener(FCastListener Listener);
 
-	/** 每年：去年开的神话形态关掉；别国的准神照性格判一次要不要放（B9-8） */
+	/** 每年：去年开的神话形态关掉；别国的准神照性格判一次要不要放 */
 	XWCORE_API void TickYear(FXWWorld& World);
 }
