@@ -484,7 +484,8 @@ TArray<int32> VisibleThreatTiles(const FXWWorld& World, FCivilizationHandle CivH
 
 /**
  * 本城领土里最值得建改良的一格：收益 = 建好后 − 现在（按产出权重），正被市民耕作的再乘「在耕加成」；
- * 离看得见的敌人「遇敌回撤距离」+ 1 格以内的不去；人站不上去的（没解开近海涉水的水格）不去；从城中心走不到的（隔着断崖的高台）不去
+ * 离看得见的敌人「遇敌回撤距离」+ 1 格以内的不去；人站不上去的（没解开近海涉水的水格）不去；从城中心走不到的（隔着断崖的高台）不去。
+ * 建城规划里排着改良的，先照规划里第一个改良项去（那一格还建得成、走得到才算）
  */
 FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity& City, const TSet<int32>& Taken)
 {
@@ -508,6 +509,26 @@ FImproveTarget FindImproveTarget(const FXWWorld& World, FCivilizationHandle CivH
 	const bool bFloodRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Flood);   // 减灾的改良估分
 	const bool bDroughtRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Drought);
 	const bool bFireRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Fire);   // 会烧的城：林场的防火
+	// 建城规划里排着改良（营建敕令插在最前）：取规划里第一个改良项，那一格在本城、没被占、见过、站得上去、建得成、走得到就直接去，不进打分
+	if (const FCityPlan* Plan = XWCityPlans::Find(World, CityHandle))
+	{
+		if (const FCityPlanItem* Item = Plan->Items.FindByPredicate([](const FCityPlanItem& I) { return I.Kind == ECityPlanKind::Improvement; }))
+		{
+			const int32 Tile = Item->Tile;
+			if (City.OwnedTiles.Contains(Tile) && !Taken.Contains(Tile) && Knowledge->IsExplored(Tile) && XWMovement::IsStandable(World.GetMap(), Tile, Walk)
+				&& XWImprove::CanBuildAt(World, CivHandle, Tile, Item->Id) == EImproveResult::Ok
+				&& (Ring.Contains(Tile) || Ring.ContainsByPredicate([&](int32 From) { return PathExists(World, *Knowledge, Walk, From, Tile); })))
+			{
+				const FTile& Seen = Knowledge->GetBelievedMap().GetTile(Tile);
+				FTile After = Seen;
+				After.Improvement = XWImprovements::FindId(Item->Id);
+				After.bImprovementPillaged = false;
+				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress), Civ)
+					- XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(Seen, &Civ->Progress), Civ);
+				return { Tile, Item->Id, TNumericLimits<float>::Max(), Gain, Worked.Contains(Tile) };
+			}
+		}
+	}
 	TArray<int32> Tiles = City.OwnedTiles;
 	Tiles.Sort();   // 同分取格号小的：确定
 	for (int32 Tile : Tiles)
