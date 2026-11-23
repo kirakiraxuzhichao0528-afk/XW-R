@@ -154,7 +154,6 @@
 | `XWCore:Entity/PersonalityTypes` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/RollDistribution` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/SequenceTable` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
-| `XWCore:Entity/SkillOpBuilders` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/SkillOpTypes` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/SkillOps` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/StatusTable` | [BASE.Effects](WORLD/效果.md) |
@@ -506,7 +505,6 @@
 | `Data/RelationEvents.csv` | [BASE.Bonds](SOCIETY/关系规则.md)、[BASE.Experience](SOCIETY/经历.md) |
 | `Data/RelationKinds.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](ECON/资源.md) |
-| `Data/RewardPools.csv` | [BASE.Errands](WORLD/差事.md) |
 | `Data/Sandbox/era-promotion.json` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `Data/SchemeGoals.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/SequencePromotion.csv` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
