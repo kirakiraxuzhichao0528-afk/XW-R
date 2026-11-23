@@ -20,7 +20,7 @@ struct FResourceDefinition;
  * FCivilizationKnowledge —— 一个文明「以为的世界」
  * ============================================================================
  *
- * ⭐ **这是设计里"AI 会误判"的实现基座。**
+ * **这是设计里"AI 会误判"的实现基座。**
  *
  * 一份 FWorldMap 的**副本**。可见的格子每回合从真实地图同步，
  * **不可见的格子保持最后一次看到的样子**。
@@ -81,12 +81,12 @@ public:
 	const FLastKnownOccupant& GetLastKnownOccupant(int32 TileIndex) const;
 
 	/**
-	 * 这个文明认为这一格有什么资源（2026-09-26，ER-6-3 1-e）。
+	 * 这个文明认为这一格有什么资源。
 	 *
 	 * 两条都过才算有：**见过**（认知地图里有这格）且**学会认**（`XWResources::IsVisibleTo`）。
 	 * ⚠️ 认知地图抄的是整格真相、资源也在里面，科技层在这里查 ——
 	 *    于是学会放牧的那一刻，所有见过的格上的马一起冒出来（文明6 就是这样）。
-	 * ⭐ AI 与一切「替文明做判断」的逻辑查资源只走这里，不读真相。
+	 * AI 与一切「替文明做判断」的逻辑查资源只走这里，不读真相。
 	 */
 	const FResourceDefinition* GetPerceivedResource(int32 TileIndex,
 		const FCivilizationProgress& Progress) const;
@@ -96,7 +96,7 @@ public:
 	/**
 	 * 对某个文明的情报层「额外授予」：间谍、犹格的权柄这类直接给某一层的来源（现在还没有来源在写）。
 	 * ⚠️ 这只是一部分。**实际情报层只认 `XWDiplomacy::GetIntelLevel`**（= max(额外授予, 外交算出来的)），
-	 *    别处一律不要直接读这里（外交 w3，用户 2026-10-03 定「只留一份说法」）。
+	 *    别处一律不要直接读这里（「只留一份说法」）。
 	 */
 	EIntelLayer GetIntelGrant(FCivilizationHandle Target) const;
 	void SetIntelGrant(FCivilizationHandle Target, EIntelLayer Level);
@@ -155,7 +155,7 @@ public:
 	 *
 	 * 视野源是它**在地图上**的人，和它的城：城中心按站在那格的人算，本城的领土全部可见。
 	 * 站得高看得远（丘陵/山脉加成）。Cities 为空时只算人。
-	 * ⏳ 尚未实现视线遮挡，见 FVisionParams 的说明。
+	 * 没有视线遮挡，见 FVisionParams 的说明。
 	 */
 	static void ComputeVisibleTiles(FCivilizationHandle Civilization,
 		const FEntityRegistry& Registry,
@@ -165,7 +165,7 @@ public:
 		TSet<int32>& OutVisibleTiles,
 		const FCityRegistry* Cities = nullptr);
 
-	/** 刷新一个文明的认知。ExtraTiles：调用方另算的额外视野（使节常驻的首都，2.0 落地 B8-5；空 = 不加） */
+	/** 刷新一个文明的认知。ExtraTiles：调用方另算的额外视野（使节常驻的首都；空 = 不加） */
 	void RefreshCivilization(FCivilizationHandle Civilization,
 		const FEntityRegistry& Registry,
 		const FWorldMap& Truth,
@@ -197,7 +197,7 @@ private:
 };
 
 /**
- * 格的视野来源（第一版落地 L9b，哨石场）：本国城领土里的这一格给多少视野（按站在那格的人算，基础视野 + 它；没有 = 0）。
+ * 格的视野来源（哨石场）：本国城领土里的这一格给多少视野（按站在那格的人算，基础视野 + 它；没有 = 0）。
  * 改良那边登记，视野不回头调改良
  */
 namespace XWVision

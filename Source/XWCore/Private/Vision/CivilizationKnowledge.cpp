@@ -24,7 +24,7 @@ const TCHAR* GetIntelLayerName(EIntelLayer Layer)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetIntelLayerName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetIntelLayerName */
 const TCHAR* GetIntelLayerId(EIntelLayer Value)
 {
 	switch (Value)
@@ -98,7 +98,8 @@ const FResourceDefinition* FCivilizationKnowledge::GetPerceivedResource(int32 Ti
 	}
 
 	const FResourceDefinition* Resource = XWResources::Find(Seen.Resource);
-	return (Resource && XWResources::IsVisibleTo(*Resource, &Progress)) ? Resource : nullptr;
+	if (!ensureMsgf(Resource, TEXT("[XW.Vision] tile %d has resource %d that is not in the resource table"), TileIndex, Seen.Resource.AsInt())) { return nullptr; }
+	return XWResources::IsVisibleTo(*Resource, &Progress) ? Resource : nullptr;
 }
 
 const FLastKnownOccupant& FCivilizationKnowledge::GetLastKnownOccupant(int32 TileIndex) const
@@ -138,7 +139,7 @@ void FCivilizationKnowledge::RefreshFromVisibility(const TSet<int32>& VisibleTil
 	// ---------------------------------------------------------------
 	// ① 上一回合可见的格子降级为"已探索"
 	// ---------------------------------------------------------------
-	// ⭐ 关键：**只改可见性，不动认知里的地图数据**。
+	// 关键：**只改可见性，不动认知里的地图数据**。
 	//    那份数据就此定格在最后一次看到的样子 —— 这正是迷雾的意义。
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
@@ -284,7 +285,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 		const bool bInArena = Truth.GetTile(Tile).bArena;
 		for (int32 TileIndex : Spiral)
 		{
-			if (Truth.GetTile(TileIndex).bArena != bInArena) { continue; }   // 隐藏带子与大地图互相看不见（2.0 落地 B8c / B2-7）
+			if (Truth.GetTile(TileIndex).bArena != bInArena) { continue; }   // 隐藏带子与大地图互相看不见
 			OutVisibleTiles.Add(TileIndex);
 		}
 	};
@@ -317,7 +318,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 			{
 				OutVisibleTiles.Add(TileIndex);
 				const int32 TileExtra = GTileSight ? GTileSight(Truth.GetTile(TileIndex)) : 0;
-				if (TileExtra > 0) { SeeFrom(TileIndex, TileExtra); }   // 格的视野（哨石场，L9b）
+				if (TileExtra > 0) { SeeFrom(TileIndex, TileExtra); }   // 格的视野（哨石场）
 			}
 		}
 	}

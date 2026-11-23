@@ -158,7 +158,7 @@ public:
 		Slot.Element = TElement();
 		Slot.bAlive = false;
 
-		// ★ 世代号递增 —— 旧句柄从此对不上号
+		// 世代号递增 —— 旧句柄从此对不上号
 		++Slot.Generation;
 
 		FreeIndices.Add(Handle.Index);

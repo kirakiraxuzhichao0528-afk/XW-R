@@ -36,7 +36,7 @@ void FTurnManager::StartGame()
 FOnTurnPhase& FTurnManager::OnPhase(ETurnPhase Phase)
 {
 	check(Phase != ETurnPhase::Num);
-	return PhaseDelegates[(int32)Phase];
+	return PhaseDelegates[static_cast<int32>(Phase)];
 }
 
 bool FTurnManager::IsWaitingForPlayer() const
@@ -70,8 +70,8 @@ bool FTurnManager::AdvancePhase()
 		bPlayerActionsSubmitted = false;
 	}
 
-	const int32 NextPhaseIndex = (int32)CurrentPhase + 1;
-	if (NextPhaseIndex >= (int32)ETurnPhase::Num)
+	const int32 NextPhaseIndex = static_cast<int32>(CurrentPhase) + 1;
+	if (NextPhaseIndex >= static_cast<int32>(ETurnPhase::Num))
 	{
 		// ⑦ 之后回到下一回合的 ①
 		++CurrentTurn;
@@ -88,7 +88,7 @@ bool FTurnManager::AdvancePhase()
 
 void FTurnManager::ExecutePhase(ETurnPhase Phase)
 {
-	PhaseDelegates[(int32)Phase].Broadcast(CurrentTurn, Phase);
+	PhaseDelegates[static_cast<int32>(Phase)].Broadcast(CurrentTurn, Phase);
 }
 
 int32 FTurnManager::RunUntilBlocked(int32 MaxPhases)
@@ -112,7 +112,7 @@ int32 FTurnManager::RunTurns(int32 TurnCount)
 	const int32 TargetTurn = StartTurn + TurnCount;
 
 	// 上界防死循环：每回合最多 7 个阶段，留一倍余量
-	const int32 MaxPhases = TurnCount * (int32)ETurnPhase::Num * 2 + 16;
+	const int32 MaxPhases = TurnCount * static_cast<int32>(ETurnPhase::Num) * 2 + 16;
 
 	int32 PhasesRun = 0;
 	while (CurrentTurn < TargetTurn && PhasesRun < MaxPhases)

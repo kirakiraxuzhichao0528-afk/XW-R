@@ -3,7 +3,7 @@
 #include "Entity/SkillOps.h"
 #include "Core/XWText.h"
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
+/** 英文 Id：数据表、JSON 里认这个 */
 const TCHAR* GetDamageFilterId(EDamageFilter Value)
 {
 	switch (Value)
@@ -59,7 +59,7 @@ static const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetEffectVerbName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetEffectVerbName */
 const TCHAR* GetEffectVerbId(EEffectVerb Value)
 {
 	switch (Value)
@@ -97,7 +97,7 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个 */
+/** 英文 Id：数据表、JSON 里认这个 */
 const TCHAR* GetOpTargetId(EOpTarget Value)
 {
 	switch (Value)
@@ -129,14 +129,91 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 }
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 校验
+// 校验
 // ---------------------------------------------------------------------------
+/** 带 `SubOps` 的非触发器指令：动作允不允许带、子指令不许再嵌套、子指令本身也要过校验 */
+static bool ValidateSubOpHost(const FEffectOp& Op, int32 Index, FString& OutWhy)
+{
+	const bool bAllowed = Op.Verb == EEffectVerb::ApplyStatus || Op.Verb == EEffectVerb::Damage
+		|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal
+		|| Op.Verb == EEffectVerb::PickRandom   // 随机挑人：对挑中的人
+		|| Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickAllySkills || Op.Verb == EEffectVerb::ForEachInRange;   // 普攻之后、挑中的术式、范围内每个人
+	if (!bAllowed)
+	{
+		OutWhy = FString::Printf(
+			TEXT("op %d (%s) has SubOps; only AddTrigger, ApplyStatus, Damage, DetonateStatus, Heal may have them"),
+			Index, GetEffectVerbName(Op.Verb));
+		return false;
+	}
+	for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
+	{
+		if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger || Op.SubOps[Sub].SubOps.Num() > 0)
+		{
+			OutWhy = FString::Printf(TEXT("op %d sub-op %d has its own sub-ops or a trigger; nesting is not allowed"), Index, Sub);
+			return false;
+		}
+	}
+	FString SubWhy;
+	if (!ValidateEffectOps(Op.SubOps, SubWhy))
+	{
+		OutWhy = FString::Printf(TEXT("op %d sub-op: %s"), Index, *SubWhy);
+		return false;
+	}
+	return true;
+}
+
+/** 触发器：要说明监听哪个节点、要有子指令、子指令里不许再挂触发器、子指令本身也要过校验 */
+static bool ValidateTrigger(const FEffectOp& Op, int32 Index, FString& OutWhy)
+{
+	// --- ② 触发器必须说明监听哪个节点 ---
+	if (Op.ListenEvent == 0xFF)
+	{
+		OutWhy = FString::Printf(
+			TEXT("op %d is a trigger but does not say which event to listen to"), Index);
+		return false;
+	}
+
+	if (Op.SubOps.Num() == 0)
+	{
+		OutWhy = FString::Printf(
+			TEXT("op %d is a trigger but SubOps is empty; it does nothing"),
+			Index);
+		return false;
+	}
+
+	// --- ③ **触发器里不许再挂触发器** ---
+	//
+	//   ⚠️ 这一条是**规则**不是优化：允许嵌套的话，
+	//      「伤害 → 追加伤害 → 再次触发自身」会变成无限循环，
+	// 而那时结果取决于「递归到第几层被切断」——
+	// 那不该是一条术式的行为。
+	for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
+	{
+		if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger)
+		{
+			OutWhy = FString::Printf(
+				TEXT("op %d trigger sub-op %d is another trigger; nesting is not allowed"),
+				Index, Sub);
+			return false;
+		}
+	}
+
+	// 子指令自己也要过一遍（⚠️ 上面已挡掉嵌套，所以这里不会无限递归）
+	FString SubWhy;
+	if (!ValidateEffectOps(Op.SubOps, SubWhy))
+	{
+		OutWhy = FString::Printf(TEXT("op %d trigger body: %s"), Index, *SubWhy);
+		return false;
+	}
+	return true;
+}
+
 /**
- * ⚠️⚠️ 这个函数存在的理由是参照拆解 §十三 那一句：
+ * ⚠️ 这个函数存在的理由是参照拆解 §十三 那一句：
  *
  * > **全局递归深度限制只能作为程序保护，不能代替战斗规则。**
  *
- * ⭐ 所以递归在**加载时**就挡掉，不等到打起来靠 `MaxDispatchDepth` 兜。
+ * 所以递归在**加载时**就挡掉，不等到打起来靠 `MaxDispatchDepth` 兜。
  */
 bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 {
@@ -150,35 +227,11 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			return false;
 		}
 
-		// --- ⭐⭐ ① 能带 `SubOps` 的：挂触发器（触发后）、施加状态（持续伤害每跳之后）、
-		//         造成伤害 / 引爆 / 恢复（成功之后）—— ER-6-11g c2 放宽；子指令不能再带子指令 ---
-		if (Op.SubOps.Num() > 0 && Op.Verb != EEffectVerb::AddTrigger)
+		// --- ① 能带 `SubOps` 的：挂触发器（触发后）、施加状态（持续伤害每跳之后）、
+		//         造成伤害 / 引爆 / 恢复（成功之后）；子指令不能再带子指令 ---
+		if (Op.SubOps.Num() > 0 && Op.Verb != EEffectVerb::AddTrigger && !ValidateSubOpHost(Op, Index, OutWhy))
 		{
-			const bool bAllowed = Op.Verb == EEffectVerb::ApplyStatus || Op.Verb == EEffectVerb::Damage
-				|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal
-				|| Op.Verb == EEffectVerb::PickRandom   // 随机挑人：对挑中的人（c5a）
-				|| Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickAllySkills || Op.Verb == EEffectVerb::ForEachInRange;   // 普攻之后、挑中的术式、范围内每个人（4e-2b2）
-			if (!bAllowed)
-			{
-				OutWhy = FString::Printf(
-					TEXT("op %d (%s) has SubOps; only AddTrigger, ApplyStatus, Damage, DetonateStatus, Heal may have them"),
-					Index, GetEffectVerbName(Op.Verb));
-				return false;
-			}
-			for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
-			{
-				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger || Op.SubOps[Sub].SubOps.Num() > 0)
-				{
-					OutWhy = FString::Printf(TEXT("op %d sub-op %d has its own sub-ops or a trigger; nesting is not allowed"), Index, Sub);
-					return false;
-				}
-			}
-			FString SubWhy;
-			if (!ValidateEffectOps(Op.SubOps, SubWhy))
-			{
-				OutWhy = FString::Printf(TEXT("op %d sub-op: %s"), Index, *SubWhy);
-				return false;
-			}
+			return false;
 		}
 		if (Op.TickChance < 0.0f || Op.TickChance > 1.0f)
 		{
@@ -186,53 +239,14 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			return false;
 		}
 
-		if (Op.Verb == EEffectVerb::AddTrigger)
+		if (Op.Verb == EEffectVerb::AddTrigger && !ValidateTrigger(Op, Index, OutWhy))
 		{
-			// --- ⚠️ ② 触发器必须说明监听哪个节点 ---
-			if (Op.ListenEvent == 0xFF)
-			{
-				OutWhy = FString::Printf(
-					TEXT("op %d is a trigger but does not say which event to listen to"), Index);
-				return false;
-			}
-
-			if (Op.SubOps.Num() == 0)
-			{
-				OutWhy = FString::Printf(
-					TEXT("op %d is a trigger but SubOps is empty; it does nothing"),
-					Index);
-				return false;
-			}
-
-			// --- ⭐⭐⭐ ③ **触发器里不许再挂触发器** ---
-			//
-			//   ⚠️⚠️ 这一条是**规则**不是优化：允许嵌套的话，
-			//      「伤害 → 追加伤害 → 再次触发自身」会变成无限循环，
-			//      ⭐ 而那时结果取决于「递归到第几层被切断」——
-			//      ⭐⭐ 那不该是一条术式的行为。
-			for (int32 Sub = 0; Sub < Op.SubOps.Num(); ++Sub)
-			{
-				if (Op.SubOps[Sub].Verb == EEffectVerb::AddTrigger)
-				{
-					OutWhy = FString::Printf(
-						TEXT("op %d trigger sub-op %d is another trigger; nesting is not allowed"),
-						Index, Sub);
-					return false;
-				}
-			}
-
-			// ⭐ 子指令自己也要过一遍（⚠️ 上面已挡掉嵌套，所以这里不会无限递归）
-			FString SubWhy;
-			if (!ValidateEffectOps(Op.SubOps, SubWhy))
-			{
-				OutWhy = FString::Printf(TEXT("op %d trigger body: %s"), Index, *SubWhy);
-				return false;
-			}
+			return false;
 		}
 
-		// --- ⚠️ ④ 概率条件必须在 [0, 1] ---
+		// --- ④ 概率条件必须在 [0, 1] ---
 		//
-		//   ⭐ 率土有发动率写 120% 的战法（`烈火焚舟`），
+		// 率土有发动率写 120% 的战法（`烈火焚舟`），
 		//      ⚠️ 抄进来时要**在内容侧钳好**，不能指望执行器兜。
 		for (const FOpCondition& C : Op.Cond)
 		{
@@ -244,9 +258,9 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 			}
 		}
 
-		// --- ⚠️ ⑤ 增长步长为 0 却声明了增长方式 ---
+		// --- ⑤ 增长步长为 0 却声明了增长方式 ---
 		//
-		//   ⭐ 这多半是填漏了，⚠️ 而症状是「写着可叠加其实不叠」，**不报错**。
+		// 这多半是填漏了，而症状是「写着可叠加其实不叠」，**不报错**。
 		if (Op.Growth != EValueGrowth::None && FMath::IsNearlyZero(Op.GrowthStep))
 		{
 			OutWhy = FString::Printf(

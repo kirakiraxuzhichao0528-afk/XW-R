@@ -84,7 +84,7 @@ public:
 	/**
 	 * 玩家操作阶段是否自动放行。
 	 *
-	 * ⭐ 置 true 时整局可无人值守跑完 —— 这正是「观察者模式」demo 需要的：
+	 * 置 true 时整局可无人值守跑完 —— 这正是「观察者模式」demo 需要的：
 	 *    纯 AI 模拟，玩家什么都不做，只看着世界自己跑三百回合。
 	 *    也是批量验证与将来 AI 调参的前提。
 	 */
@@ -114,6 +114,6 @@ private:
 	bool bPlayerActionsSubmitted = false;
 
 	/** 每个阶段一个委托 */
-	FOnTurnPhase PhaseDelegates[(int32)ETurnPhase::Num];
+	FOnTurnPhase PhaseDelegates[static_cast<int32>(ETurnPhase::Num)];
 
 };

@@ -85,7 +85,7 @@ int32 FHexGrid::GetDistance(int32 IndexA, int32 IndexB) const
 {
 	// ⚠️ 同 ToOffset：非法索引是调用方的 bug，开发期直接炸。
 	//
-	//   ⚠️⚠️ 这里的 INDEX_NONE 与 GetNeighbor 的**不是一回事**：
+	//   ⚠️ 这里的 INDEX_NONE 与 GetNeighbor 的**不是一回事**：
 	//      那个表示「地图上下边界，本来就没有邻居」，是正常结果；
 	//      这个表示「你传了非法索引」。而本函数的返回值就是距离本身，
 	//      -1 会直接参与比较 —— 写成 `距离 > 半径` 的地方会**放行**本该拒绝的格子。

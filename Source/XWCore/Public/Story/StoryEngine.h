@@ -12,13 +12,13 @@ struct FWorldEvent;
 struct FStoryDef;
 
 /**
- * 碎片剧情引擎（玩家介入 A-3f1，2026-10-08 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 17 章）。
+ * 碎片剧情引擎（设计见 docs/基地/3-计划/玩法流程.md 第 17 章）。
  *
  * 世界在各处报触发点（`Note`），先记进「待结算」；每回合规则兜底跑完那一刻（`Resolve`）按发生的先后结算：
  * 这个触发点上还没发生过的剧情一段段试——选角（触发来的直接绑，「挑」的用剧情自己的随机流抽一个，「剧情.<Id>.<角色>」从记录里接人），
  * 角色和整段的条件都满足就发生。剧情都是唯一的：每段一局只发生一次，全世界算。
- * 三层（第一版落地 L8a）：主干、提示、结局满足就发生；碎片先收成候选，最后由讲故事者按张力与节奏曲线每个文明挑一段（`PickFragments`）。
- * 谁来选：主角色是犹格文明（玩家）的等玩家选；其余由 AI 当场选（第 116 问甲：不再等大模型选）：一页里看得见的选项有写 AIWeight / AIConsiders 的就按权抽（第 112 问甲第 5 条，照 CK3 ai_chance），都没写选第一个能看到的。
+ * 三层：主干、提示、结局满足就发生；碎片先收成候选，最后由讲故事者按张力与节奏曲线每个文明挑一段（`PickFragments`）。
+ * 谁来选：主角色是犹格文明（玩家）的等玩家选；其余由 AI 当场选（不等大模型选）：一页里看得见的选项有写 AIWeight / AIConsiders 的就按权抽（照 CK3 ai_chance），都没写选第一个能看到的。
  * 发生了就记一条，全留，进存档
  */
 
@@ -45,27 +45,26 @@ struct FStoryRecord
 	int32 Turn = 0;
 	/** 主角色的文明（没有主角色或他没有文明时为空） */
 	FCivilizationHandle Civ;
-	/** 那时文明的名字（文明覆灭后也看得到；A-3f3） */
+	/** 那时文明的名字（文明覆灭后也看得到） */
 	FString CivName;
 	TArray<FStoryRoleRecord> Roles;
 	/** 每次抉择选的是那一页的第几个选项（从 1 数，按表里的先后） */
 	TArray<int32> Choices;
 	/** 摘要：`Summary`（没写用第一页的文字），发生时填好人名 */
 	FString Summary;
-	/** 是玩家选的（A-3f2） */
+	/** 是玩家选的 */
 	bool bByPlayer = false;
-	/** 触发的城 / 文明（A-3g；等玩家选时用它把绑定复原） */
+	/** 触发的城 / 文明（等玩家选时用它把绑定复原） */
 	FCityHandle TriggerCity;
 	FCivilizationHandle TriggerCiv;
 	FCivilizationHandle TriggerOtherCiv;
-	/** 还在等玩家选（主角色的文明由玩家操控时；A-3f2）。等的时候 `Choices` 是空的 */
+	/** 还在等玩家选（主角色的文明由玩家操控时）。等的时候 `Choices` 是空的 */
 	bool bAwaitingPlayer = false;
-	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；条件里的 `World.TriggerId` / `World.TriggerCount`，L8a） */
+	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；条件里的 `World.TriggerId` / `World.TriggerCount`） */
 	FName TriggerId;
 	int32 TriggerCount = 0;
-	/** 碎片的张力（发生时从剧情表抄下来：剧情表改了，最近几回合的张力也不变；L8a） */
+	/** 碎片的张力（发生时从剧情表抄下来：剧情表改了，最近几回合的张力也不变） */
 	int32 Tension = 0;
-	// 第 116 问甲：大模型不再挑决策，等大模型选 bAwaitingModel、大模型选的 bByModel 与理由 ModelReason 删了（存档 206）
 
 	const FStoryRoleRecord* FindRole(const FString& Role) const { return Roles.FindByPredicate([&Role](const FStoryRoleRecord& R) { return R.Role == Role; }); }
 
@@ -73,7 +72,7 @@ struct FStoryRecord
 	{
 		Ar << R.Id << R.Turn << R.Civ << R.CivName << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
 		Ar << R.TriggerCity << R.TriggerCiv << R.TriggerOtherCiv;
-		Ar << R.TriggerId << R.TriggerCount << R.Tension;   // 第一版落地 L8a
+		Ar << R.TriggerId << R.TriggerCount << R.Tension;
 		return Ar;
 	}
 };
@@ -89,7 +88,7 @@ struct FStoryPendingTrigger
 	FCivilizationHandle Civ;
 	FCivilizationHandle OtherCiv;
 	int32 Turn = 0;
-	/** 世界事件 / 编年史的 Id 与 Count；结局的死因（L8a） */
+	/** 世界事件 / 编年史的 Id 与 Count；结局的死因 */
 	FName Id;
 	int32 Count = 0;
 
@@ -100,7 +99,7 @@ struct FStoryPendingTrigger
 	}
 };
 
-/** 后果「安排剧情」排下的（A-3g）：到 Turn 那回合直接试 Id 那段（不看它的触发点），不满足就作废 */
+/** 后果「安排剧情」排下的：到 Turn 那回合直接试 Id 那段（不看它的触发点），不满足就作废 */
 struct FStoryScheduled
 {
 	FString Id;
@@ -113,7 +112,7 @@ struct FStoryScheduled
 	}
 };
 
-/** 剧情给人贴的标签（L8a：序幕里主角最初的反应等；条件里 `谁.Tags contains <标签>`） */
+/** 剧情给人贴的标签（序幕里主角最初的反应等；条件里 `谁.Tags contains <标签>`） */
 struct FStoryTag
 {
 	FPersonHandle Person;
@@ -126,10 +125,10 @@ struct FStoryTag
 	}
 };
 
-/** 讲故事者与开局宽限的数值（`Params.csv` 的 Story 段，第一版落地 L8a） */
+/** 讲故事者与开局宽限的数值（`Params.csv` 的 Story 段） */
 struct FStoryParams
 {
-	/** 一个文明一回合最多几段碎片（用户定 1） */
+	/** 一个文明一回合最多几段碎片 */
 	int32 MaxFragmentsPerTurn = 1;
 	/** 现在的张力看最近几回合 */
 	int32 TensionWindow = 8;
@@ -155,9 +154,9 @@ struct FStoryParams
 	/** 「被很多人在乎」：在乎他（`XWBonds::GetCare` ≥ 这条线）的人数到几，死了进编年史 */
 	float CherishedCareLine = 40.0f;
 	int32 CherishedCount = 3;
-	/** 剧情条件「在乎的人数」：在乎到这么多才数（第一版落地 L9c-E1 从代码挪来） */
+	/** 剧情条件「在乎的人数」：在乎到这么多才数（从代码挪来） */
 	float CountCareLine = 40.0f;
-	/** 剧情条件「记恨的人数」：记恨到这么多才数（第一版落地 L9c-E1 从代码挪来） */
+	/** 剧情条件「记恨的人数」：记恨到这么多才数（从代码挪来） */
 	float CountGrudgeLine = 40.0f;
 };
 
@@ -169,9 +168,9 @@ struct FStoryState
 	TArray<FStoryRecord> Records;
 	TArray<FStoryPendingTrigger> Pending;
 	TArray<FStoryScheduled> Scheduled;
-	/** 剧情给人贴的标签（L8a） */
+	/** 剧情给人贴的标签 */
 	TArray<FStoryTag> Tags;
-	/** 本朝史：主角死的那一刻拼好的段落（L8a；空 = 还没死） */
+	/** 本朝史：主角死的那一刻拼好的段落（空 = 还没死） */
 	TArray<FString> ReignHistory;
 	/** 结局的死因（细分到战死、被刺杀、被篡位……；`World.EndingCause` 是结束画面用的粗分） */
 	FName EndingCause;
@@ -202,7 +201,7 @@ enum class EStoryChoiceResult : uint8
 
 XWCORE_API const TCHAR* GetStoryChoiceResultName(EStoryChoiceResult Result);
 
-/** 一段剧情从头走到尾的一条路线（A-3i 起；现在托管长跑挑剧情路线用） */
+/** 一段剧情从头走到尾的一条路线（托管长跑挑剧情路线用） */
 struct FStoryRoute
 {
 	/** 每次抉择选那一页的第几个选项（从 1 数） */
@@ -213,7 +212,7 @@ struct FStoryRoute
 
 namespace XWStoryEngine
 {
-	/** 别国抉择读规则兜底的考量（第 112 问甲第 5 条）：剧情在规则兜底之下（`C1-07` 层依赖向下），读法由规则兜底登记；没登记时选项只按 AIWeight */
+	/** 别国抉择读规则兜底的考量：剧情在规则兜底之下（`C1-07` 层依赖向下），读法由规则兜底登记；没登记时选项只按 AIWeight */
 	struct FAIReaders
 	{
 		float (*Consider)(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target, FName Consideration) = nullptr;
@@ -232,13 +231,13 @@ namespace XWStoryEngine
 
 	/**
 	 * 世界事件来了：倒下 / 打倒敌人、被救起、晋升、探索点办成、城挨打（每城每回合一次）、编年史.<种类>、城易主、认识（`CivMet`），
-	 * 另外每种世界事件都报一次 `Event.<事件 Id>`（订阅 `XWEvents`，由它记事件时转来，解耦 J2）
+	 * 另外每种世界事件都报一次 `Event.<事件 Id>`（订阅 `XWEvents`，由它记事件时转来）
 	 */
 	XWCORE_API void OnEvent(FXWWorld& World, const FWorldEvent& Event);
 
 	/**
 	 * 结算：bTurnStart 时先试「回合开始」上的剧情，再按先后结算攒下的触发；主干、提示、结局满足就发生，
-	 * 碎片收成候选，最后由讲故事者每个文明挑至多 `MaxFragmentsPerTurn` 段（L8a）。
+	 * 碎片收成候选，最后由讲故事者每个文明挑至多 `MaxFragmentsPerTurn` 段。
 	 * 每回合规则兜底跑完那一刻调；开发命令手动报触发后也调（不带回合开始）
 	 */
 	XWCORE_API void Resolve(FXWWorld& World, bool bTurnStart);
@@ -249,20 +248,20 @@ namespace XWStoryEngine
 	/** 这个文明在等玩家选的剧情（按发生的先后） */
 	XWCORE_API void GetAwaiting(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out);
 
-	/** 玩家的选择路径（每次抉择选了那一页的第几个选项，从 1 数）检查 / 生效（后果到 A-3g） */
+	/** 玩家的选择路径（每次抉择选了那一页的第几个选项，从 1 数）检查 / 生效 */
 	XWCORE_API EStoryChoiceResult CheckChoice(const FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
 	XWCORE_API EStoryChoiceResult Choose(FXWWorld& World, FCivilizationHandle Civ, const FString& Id, const TArray<int32>& Path);
 
-	/** 回合推进时还在等玩家选的：替玩家选第一项（A-3f2 用户定甲；不读选项的 AI 权） */
+	/** 回合推进时还在等玩家选的：替玩家选第一项（不读选项的 AI 权） */
 	XWCORE_API void AutoChooseAwaiting(FXWWorld& World);
 
 	/**
-	 * 沿跳页列出这段剧情能走的路线（A-3i；托管长跑 `XWAutopilot` 用）：每次抉择只看现在能看到的选项，按表里的先后深搜，最多 Max 条。
+	 * 沿跳页列出这段剧情能走的路线（托管长跑 `XWAutopilot` 用）：每次抉择只看现在能看到的选项，按表里的先后深搜，最多 Max 条。
 	 * 没有抉择的剧情返回一条空路线
 	 */
 	XWCORE_API void ListRoutes(const FXWWorld& World, const FStoryDef& Story, const FStoryBinding& Binding, int32 Max, TArray<FStoryRoute>& Out);
 
-	/** 这段选了什么，换回选项原文（人名照现在的填），用「 → 」连；没有抉择返回空（日志「剧情」页签用，A-3f3） */
+	/** 这段选了什么，换回选项原文（人名照现在的填），用「 → 」连；没有抉择返回空（日志「剧情」页签用） */
 	XWCORE_API FString DescribeChoices(const FXWWorld& World, const FStoryRecord& Record);
 
 	/** 发生过的这段（没发生过 nullptr） */
@@ -271,7 +270,7 @@ namespace XWStoryEngine
 	/** 最近几条记录写成人话（`XW.Story.Log`） */
 	XWCORE_API void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLines);
 
-	// --- 讲故事者（第一版落地 L8a） ---
+	// --- 讲故事者 ---
 
 	/** 这个文明现在的张力：最近 `TensionWindow` 回合发生过的碎片的张力之和 + 处境（死了人、丢了城、打仗 +；没事 −） */
 	XWCORE_API float GetTension(const FXWWorld& World, FCivilizationHandle Civ);
@@ -292,10 +291,10 @@ namespace XWStoryEngine
 	XWCORE_API FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
 	/** 按编年史拼本朝史（主角死的那一刻调；也给开发命令看「如果现在死」） */
 	XWCORE_API void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs);
-	/** 本朝史一行一条（C3 第 25 步，只读）：编年史条目下标、所在时代、是不是大事（重要度 3）；挑法同 BuildReignHistory（进大事记、本国看得到、重要度 2 以上或本国的事，每个时代留 HistoryLinesPerEra 件，按先后） */
+	/** 本朝史一行一条（C3 只读）：编年史条目下标、所在时代、是不是大事（重要度 3）；挑法同 BuildReignHistory（进大事记、本国看得到、重要度 2 以上或本国的事，每个时代留 HistoryLinesPerEra 件，按先后） */
 	struct FReignRow { int32 Entry = INDEX_NONE; int32 Era = 0; bool bMajor = false; };
 	XWCORE_API void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignRow>& Out);
-	/** 「这一局的世界」的数（C3 第 25 步，只读；没有记录的不编：神战按编年史数结局条目，人口是现在的） */
+	/** 「这一局的世界」的数（C3 只读；没有记录的不编：神战按编年史数结局条目，人口是现在的） */
 	struct FWorldSummary
 	{
 		int32 InnerLiftedTurn = INDEX_NONE;
@@ -307,6 +306,6 @@ namespace XWStoryEngine
 		int32 OurCities = 0, OurPeople = 0;
 	};
 	XWCORE_API void GetWorldSummary(const FXWWorld& World, FCivilizationHandle Civ, FWorldSummary& Out);
-	/** 世界尽头的三种结局（犹格失智、阿撒托斯苏醒、终结莎布）到来那一年拼本朝史（用户 11-15 第 49 问甲）；主角死的在死亡通知里拼；拼过就不再拼。每回合在世界尽头判定之后 */
+	/** 世界尽头的三种结局（犹格失智、阿撒托斯苏醒、终结莎布）到来那一年拼本朝史；主角死的在死亡通知里拼；拼过就不再拼。每回合在世界尽头判定之后 */
 	XWCORE_API void OnWorldEnd(FXWWorld& World);
 }

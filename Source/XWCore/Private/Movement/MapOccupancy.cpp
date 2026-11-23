@@ -70,15 +70,15 @@ bool FMapOccupancy::HasForeignerAt(int32 TileIndex, FCivilizationHandle Viewer,
 }
 
 /**
- * ⭐⭐ 这一格上有没有**站着的**外国人（M7.3）。
+ * 这一格上有没有**站着的**外国人。
  *
- * ⚠️⚠️ 与 `HasForeignerAt` 只差「站着」两个字，⭐ 但那两个字很要紧：
- *    控制区问的是「**谁拦得住我**」，⚠️ 而一个重伤倒地的人
- *    既打不了你、也拦不住你 —— ⭐ 让他继续逼停一支军队说不通。
+ * ⚠️ 与 `HasForeignerAt` 只差「站着」两个字，但那两个字很要紧：
+ *    控制区问的是「**谁拦得住我**」，而一个重伤倒地的人
+ * 既打不了你、也拦不住你 —— 让他继续逼停一支军队说不通。
  *
- * ⚠️ 之所以另开一个函数而不是直接改 `HasForeignerAt`：
- *    ⭐ 后者的名字就是「这格有没有外国人」，那个问题的答案**没变** ——
- *       ⚠️ 顺手改掉它的语义，别处再问这句话时会拿到一个不对的答案。
+ * 之所以另开一个函数而不是直接改 `HasForeignerAt`：
+ * 后者的名字就是「这格有没有外国人」，那个问题的答案**没变** ——
+ *       顺手改掉它的语义，别处再问这句话时会拿到一个不对的答案。
  */
 static bool HasStandingHostileAt(const FMapOccupancy& Occupancy, int32 TileIndex,
 	const FPerson& Viewer, const FEntityRegistry& Registry)
@@ -97,8 +97,8 @@ static bool HasStandingHostileAt(const FMapOccupancy& Occupancy, int32 TileIndex
 bool FMapOccupancy::IsInHostileZoneOfControl(int32 TileIndex, const FPerson& Viewer,
 	const FEntityRegistry& Registry, const FHexGrid& Grid) const
 {
-	// ⭐⭐ 只有**站着的**外国人才施加控制区（M7.3，2026-09-06 用户定）——
-	//    ⚠️ 「重伤者，不能有 ZoC」：⭐ 他不能移动、不能攻击、不占格，
+	// 只有**站着的**外国人才施加控制区——
+	// ⚠️ 「重伤者，不能有 ZoC」：他不能移动、不能攻击、不占格，
 	//       那也就没有理由逼停一支从他身上走过去的军队。
 	//
 	// 自己脚下就有站着的外国人

@@ -48,7 +48,7 @@ bool Matches(const FPerson& Person, const FUnitFilter& Filter)
 void ForEach(const FEntityRegistry& Entities, const FUnitFilter& Filter,
 	TFunctionRef<void(FPersonHandle, const FPerson&)> Fn)
 {
-	// ⭐ 槽位顺序 —— 确定性。不要换成哈希序。
+	// 槽位顺序 —— 确定性。不要换成哈希序。
 	Entities.ForEachPerson(
 		[&Filter, &Fn](FPersonHandle Handle, const FPerson& Person)
 		{

@@ -34,11 +34,12 @@
 
 namespace XWScenario
 {
-	bool RunDivinityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	/** 神的每回合各步、设神性与上限、查神；认领了返回 true */
+	static bool RunGodTickSteps(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto GodHandleOf = [&Run, &S]() -> FGodHandle
 		{
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const int32 C = static_cast<int32>(S.GetNumberField(TEXT("Civ")));
 			const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
 			return FC ? FC->PrimaryGod : FGodHandle();
 		};
@@ -46,9 +47,9 @@ namespace XWScenario
 		auto Compare = [&Run, &S, Index](const TCHAR* Name, float Got)
 		{
 			double V = 0.0;
-			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - (float)V) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
-			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < (float)V - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
-			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > (float)V + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - static_cast<float>(V)) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < static_cast<float>(V) - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > static_cast<float>(V) + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
 		};
 		if (Do == TEXT("Condense")) { XWSequence::TickCondense(Run.World); return true; }   // 凝聚一回合
 		if (Do == TEXT("GodTick")) { XWDivinityFlow::TickGods(Run.World); return true; }   // 神恢复一回合（神性 0 的标陨落）
@@ -61,7 +62,7 @@ namespace XWScenario
 			FGod* G = GodOf();
 			if (!G) { Run.Fail(Index, TEXT("no god")); return true; }
 			double V = 0.0;
-			if (S.TryGetNumberField(TEXT("Divinity"), V)) { G->Divinity = (float)V; }
+			if (S.TryGetNumberField(TEXT("Divinity"), V)) { G->Divinity = static_cast<float>(V); }
 			return true;
 		}
 		if (Do == TEXT("SetCap") || Do == TEXT("SetDivinity"))
@@ -69,7 +70,7 @@ namespace XWScenario
 			// {"Do":"SetCap","Who":"甲","Value":119.9}；{"Do":"SetDivinity","Who":"甲","Value":60}（当前神性，伤兵池清空）
 			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
 			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return true; }
-			const float V = (float)S.GetNumberField(TEXT("Value"));
+			const float V = static_cast<float>(S.GetNumberField(TEXT("Value")));
 			if (Do == TEXT("SetCap")) { P->DivinityCap = V; } else { P->BoundReason = V; P->WoundedTroops = 0.0f; }
 			return true;
 		}
@@ -92,7 +93,13 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
-		auto OuterHandle = [&Run, &S]() -> FGodHandle   // 外层外的外神按表里的 Id 找（第一位，B9）
+		return false;
+	}
+
+	/** 外层外的外神：落地、旧日与古神、神落处、神战；认领了返回 true */
+	static bool RunOuterGodSteps(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto OuterHandle = [&Run, &S]() -> FGodHandle   // 外层外的外神按表里的 Id 找（第一位）
 		{
 			FString OuterText;
 			S.TryGetStringField(TEXT("Outer"), OuterText);
@@ -101,7 +108,7 @@ namespace XWScenario
 			Run.World.GetGods().ForEachGod([&Found, Id](FGodHandle H, const FGod& G) { if (!Found.IsSet() && G.OuterId == Id) { Found = H; } });
 			return Found;
 		};
-		if (Do == TEXT("OuterLand"))   // {"Do":"OuterLand","Outer":"Outer.Ghroth"}：外层外的这位外神现在就落地（2.0 落地 B9-4）
+		if (Do == TEXT("OuterLand"))   // {"Do":"OuterLand","Outer":"Outer.Ghroth"}：外层外的这位外神现在就落地
 		{
 			if (XWOuterGods::Land(Run.World, OuterHandle()) == INDEX_NONE) { Run.Fail(Index, TEXT("outer god did not land")); }
 			return true;
@@ -115,7 +122,7 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
-		if (Check == TEXT("OldOnes"))   // {"Check":"OldOnes","Bound":2,"Descended":2}：几位古神缠住了旧日、几位旧日降临在地上（2.0 落地 B9-2）
+		if (Check == TEXT("OldOnes"))   // {"Check":"OldOnes","Bound":2,"Descended":2}：几位古神缠住了旧日、几位旧日降临在地上
 		{
 			int32 Bound = 0, Down = 0;
 			Run.World.GetGods().ForEachGod([&](FGodHandle, const FGod& G)
@@ -128,7 +135,7 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Descended"), N) && Down != N) { Run.Fail(Index, FString::Printf(TEXT("descended expected %d, got %d"), N, Down)); }
 			return true;
 		}
-		if (Check == TEXT("WonderAtGod"))   // {"Check":"WonderAtGod","Outer":"Outer.Ghroth","Is":"NW.Remains.Ghroth"}：神落的那一格上现在的天然神迹（B9-5b）
+		if (Check == TEXT("WonderAtGod"))   // {"Check":"WonderAtGod","Outer":"Outer.Ghroth","Is":"NW.Remains.Ghroth"}：神落的那一格上现在的天然神迹
 		{
 			const FGod* G = Run.World.GetGods().Find(OuterHandle());
 			const FLandmarkDef* L = G && G->EarthTile != INDEX_NONE ? XWLandmarks::FindAt(Run.World.GetMap(), G->EarthTile) : nullptr;
@@ -136,18 +143,18 @@ namespace XWScenario
 			if (!L || L->Id.ToString() != Want) { Run.Fail(Index, FString::Printf(TEXT("wonder at god tile expected %s, got %s"), *Want, L ? *L->Id.ToString() : TEXT("none"))); }
 			return true;
 		}
-		if (Do == TEXT("GodWarUnit"))   // {"Do":"GodWarUnit","Outer":"Outer.Ghroth","Blood":1000}：把正在打的那位神的星空单位的血改掉（测结算用，B9-5）
+		if (Do == TEXT("GodWarUnit"))   // {"Do":"GodWarUnit","Outer":"Outer.Ghroth","Blood":1000}：把正在打的那位神的星空单位的血改掉（测结算用）
 		{
 			const FGodHandle G = OuterHandle();
 			bool bShub = false;
-			S.TryGetBoolField(TEXT("Shub"), bShub);   // {"Do":"GodWarUnit","Shub":true,"Blood":1000}：远征莎布那一场（B9-9）
+			S.TryGetBoolField(TEXT("Shub"), bShub);   // {"Do":"GodWarUnit","Shub":true,"Blood":1000}：远征莎布那一场
 			const FGodWar* W = Run.World.GodWars.Active.FindByPredicate([G, bShub](const FGodWar& X) { return bShub ? X.bShub : X.God == G; });
 			FPerson* U = W ? Run.World.GetEntities().FindPerson(W->Unit) : nullptr;
 			if (!U) { Run.Fail(Index, TEXT("no god war unit")); return true; }
-			U->DivinityCap = U->BoundReason = (float)S.GetNumberField(TEXT("Blood"));
+			U->DivinityCap = U->BoundReason = static_cast<float>(S.GetNumberField(TEXT("Blood")));
 			return true;
 		}
-		if (Do == TEXT("GodWar"))   // {"Do":"GodWar","Who":"甲王","Outer":"Outer.Ghroth","People":["甲天使"],"Expect":"Ok"}：下神战指令，Tile 指向那位神落的格（2.0 落地 B9-5）
+		if (Do == TEXT("GodWar"))   // {"Do":"GodWar","Who":"甲王","Outer":"Outer.Ghroth","People":["甲天使"],"Expect":"Ok"}：下神战指令，Tile 指向那位神落的格
 		{
 			const FGod* G = Run.World.GetGods().Find(OuterHandle());
 			FXWCommand C;
@@ -163,11 +170,17 @@ namespace XWScenario
 			if (Got.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("god war: expected %s, got %s"), *Want, *Got.Code)); }
 			return true;
 		}
-		if (Do == TEXT("Endings")) { XWOuterGods::TickEndings(Run.World); return true; }   // 世界尽头判一次（2.0 落地 B0-5、B0-7）
+		return false;
+	}
+
+	/** 世界尽头、屏障、外神落地的数目；认领了返回 true */
+	static bool RunBarrierSteps(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("Endings")) { XWOuterGods::TickEndings(Run.World); return true; }   // 世界尽头判一次
 		if (Do == TEXT("LiftBarrierByTime")) { XWOuterGods::LiftBarriers(Run.World, EBarrierLiftReason::Time, false); return true; }   // 不等到第 1000 年，直接按「到时间」撤内层
 		if (Do == TEXT("GodsOnEarth"))   // 前 Count 位（注册表序）活着、不是犹格、不是古神的外神落到地上：{"Do":"GodsOnEarth","Count":4}
 		{
-			int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			int32 Want = static_cast<int32>(S.GetNumberField(TEXT("Count")));
 			TArray<FGodHandle> All;
 			Run.World.GetGods().GetAllGods(All);
 			for (FGodHandle H : All)
@@ -192,7 +205,14 @@ namespace XWScenario
 		return false;
 	}
 
-	/** 三级持有（第一版落地 L4：城库、上交、俸禄、截留与贪、建城规划）的几步 */
+	bool RunDivinityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (RunGodTickSteps(Run, Index, S, Do, Check, Who)) { return true; }
+		if (RunOuterGodSteps(Run, Index, S, Do, Check, Who)) { return true; }
+		return RunBarrierSteps(Run, Index, S, Do, Check, Who);
+	}
+
+	/** 三级持有（城库、上交、俸禄、截留与贪、建城规划）的几步 */
 	bool RunRevenueStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		// 持有者："City:城名"、"Civ:0"（国库）、"Account:人"（个人账）、人 Id
@@ -200,7 +220,7 @@ namespace XWScenario
 		{
 			if (Text.StartsWith(TEXT("City:"))) { const FCityHandle* H = Run.Cities.Find(Text.RightChop(5)); return H ? FHolder::OfCity(*H) : FHolder(); }
 			if (Text.StartsWith(TEXT("Civ:"))) { const int32 C = FCString::Atoi(*Text.RightChop(4)); return Run.CivList.IsValidIndex(C) ? FHolder::Treasury(Run.CivList[C]) : FHolder(); }
-			if (Text.StartsWith(TEXT("Account:"))) { return FHolder::AccountOf(Run.Get(Text.RightChop(8))); }   // 人的个人账（B0-8）
+			if (Text.StartsWith(TEXT("Account:"))) { return FHolder::AccountOf(Run.Get(Text.RightChop(8))); }   // 人的个人账
 			return FHolder::OfPerson(Run.Get(Text));
 		};
 		auto YieldOf = [&S]()
@@ -214,9 +234,9 @@ namespace XWScenario
 		auto Compare = [&Run, &S, Index](const TCHAR* Name, float Got)
 		{
 			double V = 0.0;
-			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - (float)V) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
-			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < (float)V - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
-			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > (float)V + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - static_cast<float>(V)) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < static_cast<float>(V) - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > static_cast<float>(V) + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
 		};
 		auto CityAt = [&Run, &S]() { const FCityHandle* H = Run.Cities.Find(S.GetStringField(TEXT("City"))); return H ? *H : FCityHandle(); };
 		if (Do == TEXT("Hold") || Check == TEXT("Hold"))
@@ -224,7 +244,7 @@ namespace XWScenario
 			// {"Do":"Hold","Holder":"City:甲二城","Yield":"Gold","Value":40}；{"Check":"Hold","Holder":"Civ:2","Is":140}
 			const FHolder H = HolderOf(S.GetStringField(TEXT("Holder")));
 			if (!H.IsSet()) { Run.Fail(Index, TEXT("bad Holder")); return true; }
-			if (!Do.IsEmpty()) { XWHoldings::Set(Run.World, H, YieldOf(), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario")); return true; }
+			if (!Do.IsEmpty()) { XWHoldings::Set(Run.World, H, YieldOf(), static_cast<float>(S.GetNumberField(TEXT("Value"))), TEXT("Scenario")); return true; }
 			Compare(TEXT("Is"), XWHoldings::Get(Run.World, H, YieldOf()));
 			return true;
 		}
@@ -232,7 +252,7 @@ namespace XWScenario
 		{
 			// 这座城结一次账（发俸、上交、截留、贪），Gold / Divinity = 这回合的产出：{"Do":"Settle","City":"甲二城","Gold":10}
 			FYields Earned;
-			for (EYieldType Y : { EYieldType::Gold, EYieldType::Divinity }) { double V = 0.0; if (S.TryGetNumberField(GetYieldId(Y), V)) { Earned.Set(Y, (float)V); } }
+			for (EYieldType Y : { EYieldType::Gold, EYieldType::Divinity }) { double V = 0.0; if (S.TryGetNumberField(GetYieldId(Y), V)) { Earned.Set(Y, static_cast<float>(V)); } }
 			XWRevenue::SettleCity(Run.World, CityAt(), Earned);
 			return true;
 		}
@@ -253,7 +273,7 @@ namespace XWScenario
 			Compare(TEXT("Paid"), X.Paid.Get(EYieldType::Gold));
 			Compare(TEXT("Withheld"), X.Withheld.Get(EYieldType::Gold));
 			Compare(TEXT("Graft"), X.Graft.Get(EYieldType::Gold));
-			Compare(TEXT("NegativeTurns"), (float)X.NegativeTurns);
+			Compare(TEXT("NegativeTurns"), static_cast<float>(X.NegativeTurns));
 			return true;
 		}
 		if (Check == TEXT("Rates"))
@@ -271,7 +291,7 @@ namespace XWScenario
 			// 建城规划：{"Check":"Plan","City":"乙二城","CountAtLeast":1,"First":"Monument","Proposed":true}
 			const FCityHandle City = CityAt();
 			const FCityPlan* P = XWCityPlans::Find(Run.World, City);
-			Compare(TEXT("Count"), P ? (float)P->Items.Num() : 0.0f);
+			Compare(TEXT("Count"), P ? static_cast<float>(P->Items.Num()) : 0.0f);
 			FString First;
 			if (S.TryGetStringField(TEXT("First"), First) && (!P || P->Items.Num() == 0 || P->Items[0].Id != FName(*First))) { Run.Fail(Index, TEXT("plan's first item expected ") + First); }
 			bool bWant = false;
@@ -281,14 +301,14 @@ namespace XWScenario
 		return false;
 	}
 
-	/** 灾害（第一版落地 L7c：洪水、旱灾、瘟疫、闭城）的几步 */
+	/** 灾害（洪水、旱灾、瘟疫、闭城）的几步 */
 	bool RunDisasterStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto CityAt = [&Run, &S]() { FString Name; S.TryGetStringField(TEXT("City"), Name); const FCityHandle* H = Run.Cities.Find(Name); return H ? *H : FCityHandle(); };
 		auto KindAt = [&S](EDisasterKind& Out) { return XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetDisasterKindId, Out); };
 		if (Do == TEXT("Disaster"))
 		{
-			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Flood","Expect":true,"Major":false}（Expect = 成不成，默认成；Major = 固定了掷值时是不是大的，默认小，2.0 落地 B8b）
+			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Flood","Expect":true,"Major":false}（Expect = 成不成，默认成；Major = 固定了掷值时是不是大的，默认小）
 			EDisasterKind Kind = EDisasterKind::Num;
 			if (!KindAt(Kind)) { Run.Fail(Index, TEXT("unknown disaster kind")); return true; }
 			bool bWant = true;
@@ -302,7 +322,7 @@ namespace XWScenario
 		if (Do == TEXT("DisasterRoll"))
 		{
 			// 灾害的每一掷固定成这个值（< 0 恢复随机）：{"Do":"DisasterRoll","Value":0}
-			Run.World.DebugDisasterRoll = (float)S.GetNumberField(TEXT("Value"));
+			Run.World.DebugDisasterRoll = static_cast<float>(S.GetNumberField(TEXT("Value")));
 			return true;
 		}
 		if (Do == TEXT("River"))
@@ -311,12 +331,12 @@ namespace XWScenario
 			bool bHas = false;
 			S.TryGetBoolField(TEXT("Has"), bHas);
 			const int32 T = TileAt(Run, S, TEXT("Tile"));
-			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { Run.World.GetMapMutable().SetRiverOnEdge(T, (EHexDirection)D, bHas); }
+			for (int32 D = 0; D < static_cast<int32>(EHexDirection::Num); ++D) { Run.World.GetMapMutable().SetRiverOnEdge(T, static_cast<EHexDirection>(D), bHas); }
 			return true;
 		}
 		if (Do == TEXT("Road"))
 		{
-			// 一格铺上 / 拿掉路（内容审核第 9 批）：{"Do":"Road","Tile":[列,行],"Has":true}
+			// 一格铺上 / 拿掉路：{"Do":"Road","Tile":[列,行],"Has":true}
 			bool bHas = true;
 			S.TryGetBoolField(TEXT("Has"), bHas);
 			Run.World.GetMapMutable().SetRoad(TileAt(Run, S, TEXT("Tile")), bHas);
@@ -324,14 +344,14 @@ namespace XWScenario
 		}
 		if (Check == TEXT("StepCost"))
 		{
-			// 这个人从一格走到相邻一格的消耗（路随时代升级、桥，内容审核第 9 批）：{"Check":"StepCost","Who":"甲兵","From":[列,行],"To":[列,行],"Is":3}
+			// 这个人从一格走到相邻一格的消耗（路随时代升级、桥）：{"Check":"StepCost","Who":"甲兵","From":[列,行],"To":[列,行],"Is":3}
 			const FString WhoName = S.GetStringField(TEXT("Who"));
 			const int32 From = TileAt(Run, S, TEXT("From")), To = TileAt(Run, S, TEXT("To"));
 			int32 Dir = INDEX_NONE;
-			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { if (Run.World.GetGrid().GetNeighbor(From, (EHexDirection)D) == To) { Dir = D; break; } }
+			for (int32 D = 0; D < static_cast<int32>(EHexDirection::Num); ++D) { if (Run.World.GetGrid().GetNeighbor(From, static_cast<EHexDirection>(D)) == To) { Dir = D; break; } }
 			if (Dir == INDEX_NONE || !Run.Person(WhoName)) { Run.Fail(Index, TEXT("StepCost: tiles not adjacent or unknown person")); return true; }
-			const float Got = XWMovement::GetMapStepCost(Run.World.GetMap(), From, To, (EHexDirection)Dir, XWMovement::GetMovementParamsFor(Run.World, Run.Get(WhoName)));
-			const float Want = (float)S.GetNumberField(TEXT("Is"));
+			const float Got = XWMovement::GetMapStepCost(Run.World.GetMap(), From, To, static_cast<EHexDirection>(Dir), XWMovement::GetMovementParamsFor(Run.World, Run.Get(WhoName)));
+			const float Want = static_cast<float>(S.GetNumberField(TEXT("Is")));
 			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("step cost expected %.2f, got %.2f"), Want, Got)); }
 			return true;
 		}
@@ -348,7 +368,7 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Fertile"), Want) && Fertile != Want) { Run.Fail(Index, FString::Printf(TEXT("fertile tiles expected %d, got %d"), Want, Fertile)); }
 			double Food = 0.0;
 			const FCity* C = Run.World.GetCities().Find(City);
-			if (S.TryGetNumberField(TEXT("Food"), Food) && (!C || FMath::Abs(C->FoodStockpile - (float)Food) > 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("food stockpile expected %.2f, got %.2f"), Food, C ? C->FoodStockpile : -1.0f)); }
+			if (S.TryGetNumberField(TEXT("Food"), Food) && (!C || FMath::Abs(C->FoodStockpile - static_cast<float>(Food)) > 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("food stockpile expected %.2f, got %.2f"), Food, C ? C->FoodStockpile : -1.0f)); }
 			for (int32 Side = 0; Side < 2; ++Side)
 			{
 				const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
@@ -365,8 +385,8 @@ namespace XWScenario
 		return false;
 	}
 
-	/** 朝堂（第一版落地 L3：王的精力、敕令、奏章、国策、听令、派系、职位）的几步 */
-	/** 情爱与羁绊（第一版落地 L6）的几步 */
+	/** 朝堂（王的精力、敕令、奏章、国策、听令、派系、职位）的几步 */
+	/** 情爱与羁绊的几步 */
 	bool RunRomanceStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto Other = [&Run, &S]() { FString T; S.TryGetStringField(TEXT("Target"), T); return Run.Get(T); };
@@ -392,7 +412,7 @@ namespace XWScenario
 			return true;
 		}
 		if (Do == TEXT("FamilyYear")) { XWFamily::TickYear(Run.World); return true; }   // 配对、婚外情、离婚
-		if (Do == TEXT("TrimAcquaintances")) { XWNetwork::TrimAcquaintances(Run.World); return true; }   // 熟人圈清多出来的（2.0 落地 B4-1；B6 加的场景）
+		if (Do == TEXT("TrimAcquaintances")) { XWNetwork::TrimAcquaintances(Run.World); return true; }   // 熟人圈清多出来的（B6 加的场景）
 		if (Do == TEXT("RomanceTurn")) { XWRomance::TickTurn(Run.World); return true; }   // 美人计弄假成真
 		if (Do == TEXT("KillBy"))   // {"Do":"KillBy","Who":"死者","Target":"凶手","Cause":"..."}
 		{
@@ -449,14 +469,14 @@ namespace XWScenario
 		return false;
 	}
 
-	/** 战斗补充（第一版落地 L7b：心气、小队、谁指挥、俘获与囚、城破处置、刺杀）的几步 */
-	bool RunWarfareStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	/** 心境、性格、心气、打倒、小队、俘获、刺杀的场景动作；认领了返回 true */
+	static bool RunWarfareActions(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto Person = [&Run, &S](const TCHAR* Field) { FString Name; S.TryGetStringField(Field, Name); return Run.Get(Name); };
 		auto WantBool = [&S](const TCHAR* Field) { bool b = true; S.TryGetBoolField(Field, b); return b; };
 		if (Do == TEXT("Mood"))   // 心境直接写成这个数：{"Do":"Mood","Who":"甲","Kind":"Terror","Value":100}
 		{
-			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), FName(*S.GetStringField(TEXT("Kind"))), FNetNode::MakeSelf(), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), FName(*S.GetStringField(TEXT("Kind"))), FNetNode::MakeSelf(), static_cast<float>(S.GetNumberField(TEXT("Value"))), TEXT("Scenario"));
 			return true;
 		}
 		if (Do == TEXT("Personality"))   // 定十六型：{"Do":"Personality","Who":"甲","Type":"ISTJ"}（崩溃挑哪种看劣势功能）
@@ -508,18 +528,26 @@ namespace XWScenario
 		if (Do == TEXT("AssassinTurn")) { XWAssassins::TickTurn(Run.World); return true; }
 		if (Do == TEXT("Flee"))   // 被献的人逃：{"Do":"Flee","Who":"甲","Civ":2,"Expect":true}
 		{
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const int32 C = static_cast<int32>(S.GetNumberField(TEXT("Civ")));
 			const bool bGot = Run.CivList.IsValidIndex(C) && XWCaptives::TryFlee(Run.World, Run.Get(Who), Run.CivList[C]);
 			if (bGot != WantBool(TEXT("Expect"))) { Run.Fail(Index, FString::Printf(TEXT("%s flee expected %s"), *Who, bGot ? TEXT("no") : TEXT("yes"))); }
 			return true;
 		}
 		if (Do == TEXT("FactionPlot"))   // 拥立派系的头领去刺杀主角：{"Do":"FactionPlot","Who":"头领","Civ":2,"Strength":2,"Expect":true}
 		{
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			const bool bGot = Run.CivList.IsValidIndex(C) && XWAssassins::TryFactionPlot(Run.World, Run.Get(Who), Run.CivList[C], (float)S.GetNumberField(TEXT("Strength")));
+			const int32 C = static_cast<int32>(S.GetNumberField(TEXT("Civ")));
+			const bool bGot = Run.CivList.IsValidIndex(C) && XWAssassins::TryFactionPlot(Run.World, Run.Get(Who), Run.CivList[C], static_cast<float>(S.GetNumberField(TEXT("Strength"))));
 			if (bGot != WantBool(TEXT("Expect"))) { Run.Fail(Index, FString::Printf(TEXT("faction plot expected %s"), bGot ? TEXT("no") : TEXT("yes"))); }
 			return true;
 		}
+		return false;
+	}
+
+	/** 崩溃、伤害倍数、队长、差事、囚、逃犯、相距的检查；认领了返回 true */
+	static bool RunWarfareChecks(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto Person = [&Run, &S](const TCHAR* Field) { FString Name; S.TryGetStringField(Field, Name); return Run.Get(Name); };
+		auto WantBool = [&S](const TCHAR* Field) { bool b = true; S.TryGetBoolField(Field, b); return b; };
 		if (Check == TEXT("Break"))   // {"Check":"Break","Who":"甲","Is":"Flee"}
 		{
 			FString Want = TEXT("None");
@@ -531,7 +559,7 @@ namespace XWScenario
 		if (Check == TEXT("DamageFactor"))   // 振奋的伤害倍数：{"Check":"DamageFactor","Who":"甲","Value":1.1}
 		{
 			const float Got = XWMorale::GetDamageFactor(Run.World, Run.Get(Who));
-			if (!FMath::IsNearlyEqual(Got, (float)S.GetNumberField(TEXT("Value")), 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s damage factor %.3f"), *Who, Got)); }
+			if (!FMath::IsNearlyEqual(Got, static_cast<float>(S.GetNumberField(TEXT("Value"))), 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s damage factor %.3f"), *Who, Got)); }
 			return true;
 		}
 		if (Check == TEXT("Leader"))   // 他那桩差事的队长：{"Check":"Leader","Who":"队员","Is":"队长"}
@@ -566,21 +594,28 @@ namespace XWScenario
 			const FPerson* A = Run.World.GetEntities().FindPerson(Run.Get(Who));
 			const FPerson* B = Run.World.GetEntities().FindPerson(Person(TEXT("Of")));
 			const int32 D = A && B && A->IsOnMap() && B->IsOnMap() ? Run.World.GetGrid().GetDistance(A->TileIndex, B->TileIndex) : MAX_int32;
-			if (D > (int32)S.GetNumberField(TEXT("Within"))) { Run.Fail(Index, FString::Printf(TEXT("%s is %d tiles away"), *Who, D)); }
+			if (D > static_cast<int32>(S.GetNumberField(TEXT("Within")))) { Run.Fail(Index, FString::Printf(TEXT("%s is %d tiles away"), *Who, D)); }
 			return true;
 		}
 		return false;
 	}
 
-	/** 外交的盟约（第一版落地 L7a）的几步 */
+	/** 战斗补充（心气、小队、谁指挥、俘获与囚、城破处置、刺杀）的几步 */
+	bool RunWarfareStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (RunWarfareActions(Run, Index, S, Do, Check, Who)) { return true; }
+		return RunWarfareChecks(Run, Index, S, Do, Check, Who);
+	}
+
+	/** 外交的盟约的几步 */
 	bool RunPactStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		if (Do == TEXT("PactTurn")) { XWPacts::TickTurn(Run.World); return true; }   // 施压三段、召集到期
 		if (Do == TEXT("PactYear")) { XWPacts::TickYear(Run.World); return true; }   // 朝贡、独立、借贷还款、被威胁找盟友
 		if (Check != TEXT("Pact")) { return false; }
 		// {"Check":"Pact","From":4,"To":3,"Ally":true,"Vassal":true（From 是 To 的藩属）,"Embargo":true,"Market":true,"LoanOwed":140,"Calls":1（From 待答复的召集）,
-		//  "WarGoal":"City"（From 对 To 宣的那一场的目标；"None" = 那一场没目标）,"WarScoreAtLeast":25,"WarScoreBelow":30（2.0 落地 B8-7、B8-8）}
-		const int32 From = (int32)S.GetNumberField(TEXT("From"));
+		//  "WarGoal":"City"（From 对 To 宣的那一场的目标；"None" = 那一场没目标）,"WarScoreAtLeast":25,"WarScoreBelow":30}
+		const int32 From = static_cast<int32>(S.GetNumberField(TEXT("From")));
 		int32 To = -1;
 		S.TryGetNumberField(TEXT("To"), To);
 		if (!Run.CivList.IsValidIndex(From) || (To >= 0 && !Run.CivList.IsValidIndex(To))) { Run.Fail(Index, TEXT("bad civ index in Pact")); return true; }
@@ -611,13 +646,13 @@ namespace XWScenario
 		const FWarRecord* War = XWPacts::FindWar(Run.World, A, B);
 		if (S.TryGetStringField(TEXT("WarGoal"), Text))
 		{
-			const FString Got = War ? GetWarGoalKindId((EWarGoalKind)War->Kind) : TEXT("NoWar");
+			const FString Got = War ? GetWarGoalKindId(static_cast<EWarGoalKind>(War->Kind)) : TEXT("NoWar");
 			if (Got != Text) { Run.Fail(Index, FString::Printf(TEXT("war goal expected %s, got %s"), *Text, *Got)); }
 		}
 		double Score = 0.0;
 		const float GotScore = XWPacts::GetWarScore(Run.World, A, B);
-		if (S.TryGetNumberField(TEXT("WarScoreAtLeast"), Score) && GotScore < (float)Score - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f below %.2f"), GotScore, Score)); }
-		if (S.TryGetNumberField(TEXT("WarScoreBelow"), Score) && GotScore >= (float)Score) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f not below %.2f"), GotScore, Score)); }
+		if (S.TryGetNumberField(TEXT("WarScoreAtLeast"), Score) && GotScore < static_cast<float>(Score) - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f below %.2f"), GotScore, Score)); }
+		if (S.TryGetNumberField(TEXT("WarScoreBelow"), Score) && GotScore >= static_cast<float>(Score)) { Run.Fail(Index, FString::Printf(TEXT("war score %.2f not below %.2f"), GotScore, Score)); }
 		return true;
 	}
 }

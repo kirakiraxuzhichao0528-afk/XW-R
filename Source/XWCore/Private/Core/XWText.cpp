@@ -216,7 +216,7 @@ void GetMissing(const FString& Culture, TArray<FString>& OutKeys)
 
 } // namespace XWText
 
-// 登记给数据（解耦 J8）：`XWData::Text` 拿键来查文字表，数据不回头调文本
+// 登记给数据：`XWData::Text` 拿键来查文字表，数据不回头调文本
 namespace
 {
 	bool LookupTextForData(const FString& Key, FString& Out)

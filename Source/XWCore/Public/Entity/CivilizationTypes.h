@@ -14,7 +14,7 @@
  * 文明
  * ============================================================================
  *
- * 【文明本身没有任何差异】（设计文档架构原则 2）
+ * 【文明本身没有任何差异】
  *
  *     文明 = 通用容器（无任何独特性）
  *       ├── 信奉的神        ← 全部差异化来源
@@ -25,45 +25,44 @@
  *   需要的是神明特性系统，而神是会转变的（旧日 → 古神），
  *   所以文明的特性也是会变的。
  *
- * 【神与文明的关系】（设计文档 L1-0；⭐⭐ XY-1 于 2026-09-21 放开）
+ * 【神与文明的关系】
  *   神是持久实体，独立于文明存在。
  *
  * ```
- * 主信仰   PrimaryGod  ↔  FGod::PrimaryBeliever      ⭐ 1:1，**排他**
- * ⚠️ 2026-09-23：次信仰整个删除 —— ⭐ `Gods` 现在**至多一个元素**。
+ * 主信仰   PrimaryGod  ↔  FGod::PrimaryBeliever 1:1，**排他**
+ * 没有次信仰 —— `Gods` **至多一个元素**。
  * ```
  *
- *   ⚠️ 排他的是**建文明的那个位置**（用户 2026-09-21：「主信仰建立文明
- *      具有排他……其他人只能主信仰其他神建立城市和文明」），
- *      ⭐ 而不是"一位神只能被一个文明信"。
- *   ⭐ 主信仰位可以「无主」一段时间，之后被新诞生的文明重新信奉 ——
- *      ⚠️ 2026-09-23：次信仰已删，所以「无主」只看主信仰那一个位置。
+ *   ⚠️ 排他的是**建文明的那个位置**（「主信仰建立文明具有排他……
+ *      其他人只能主信仰其他神建立城市和文明」），
+ * 而不是"一位神只能被一个文明信"。
+ * 主信仰位可以「无主」一段时间，之后被新诞生的文明重新信奉。
  * ============================================================================
  */
 
-// ⚠️ FXWGodTag / FGodHandle 已挪到 Entity/EntityHandles.h（M6.1）——
-//    神是一等实体，会被多个头文件引用，留在这里会长出循环。
+// FXWGodTag / FGodHandle 在 Entity/EntityHandles.h ——
+//    神是一等实体，会被多个头文件引用，放在这里会长出循环。
 
 
-/** 本国会的一条构筑术式（名字沿用「图纸」，ER-6-11a；B6-19 起拿到就会，「解开」bUnlocked 删）。规则见 `World/SkillResearch.h` */
+/** 本国会的一条构筑术式（名字沿用「图纸」；拿到就会）。规则见 `World/SkillResearch.h` */
 struct FSkillBlueprint
 {
 	/** 中立构筑池的术式 Id（`NeutralSkills.csv`） */
 	FName Skill;
-	/** 用抄本得来的（第一版落地 L9c T1）：不能再抄 */
+	/** 用抄本得来的：不能再抄 */
 	bool bFromCopy = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FSkillBlueprint& Blueprint)
 	{
 		Ar << Blueprint.Skill;
-		Ar << Blueprint.bFromCopy;   // L9c T1 —— 168 → 169
+		Ar << Blueprint.bFromCopy;
 		return Ar;
 	}
 };
 
 
 /**
- * 和另一个文明之间的一条外交关系（外交 w1 / w2，`World/Diplomacy.h`）。
+ * 和另一个文明之间的一条外交关系（`World/Diplomacy.h`）。
  * 双方各存一份：State、SinceTurn、TruceUntil、bSurprise 两边一致；bDeclaredByUs、PeaceOfferTurn 各看各的。
  * 和平就是不记——所以这里永远不会出现 State = 和平。
  */
@@ -84,7 +83,7 @@ struct FDiplomaticTie
 	/** 交战时：是不是突袭宣战 */
 	bool bSurprise = false;
 
-	/** 交战时：是不是圣战（厌战减半；外交 w2b） */
+	/** 交战时：是不是圣战（厌战减半） */
 	bool bHolyWar = false;
 
 	/** 我方向对方提议议和的回合；INDEX_NONE = 没提 */
@@ -98,12 +97,12 @@ struct FDiplomaticTie
 		Ar << T.bDeclaredByUs;
 		Ar << T.bSurprise;
 		Ar << T.PeaceOfferTurn;
-		Ar << T.bHolyWar;   // 外交 w2b —— 61 → 62
+		Ar << T.bHolyWar;
 		return Ar;
 	}
 };
 
-/** 交易清单里的一项（外交 w4，`World/Diplomacy.h` 的 `EDealItemKind`） */
+/** 交易清单里的一项（`World/Diplomacy.h` 的 `EDealItemKind`） */
 struct FDealItem
 {
 	/** `EDealItemKind` */
@@ -131,7 +130,7 @@ struct FDealItem
 	}
 };
 
-/** 一份挂着的交易提议（外交 w4）：记在提议方身上，按对方文明索引；每两国每个方向同时只挂一份 */
+/** 一份挂着的交易提议：记在提议方身上，按对方文明索引；每两国每个方向同时只挂一份 */
 struct FDealOffer
 {
 	/** 提议方给对方的 */
@@ -153,7 +152,7 @@ struct FDealOffer
 	}
 };
 
-/** 一条 30 回合协议（外交 w4）：记在给出方身上 */
+/** 一条 30 回合协议：记在给出方身上 */
 struct FDealAgreement
 {
 	FCivilizationHandle Receiver;
@@ -175,123 +174,105 @@ struct FDealAgreement
 
 struct FCivilization
 {
-	/** 文明名。⚠️ 当前是占位生成器产出的 */
+	/** 文明名。当前是占位生成器产出的 */
 	FString Name;
 
 	/**
-	 * ⭐⭐⭐ **主信仰**（XY-1，2026-09-21 改名；原名 `God`）。
+	 * **主信仰**。
 	 *
-	 * ⭐ 它是文明**诞生时**信的那位，决定：
-	 *    文明的身份 · 文明的名字（XY-8 古文明名表） · `Pathway` 那一条。
-	 *
-	 * ⚠️⚠️ 改名是**故意让编译器报错**的 —— 多信仰上线后
-	 *    「这个文明信的神」不再是一个答案，⭐ 每一处读它的代码都得重看一眼
-	 *    自己要的到底是「主神」还是「全部所信」。
+	 * 它是文明**诞生时**信的那位，决定：
+	 *    文明的身份 · 文明的名字（古文明名表） · `Pathway` 那一条。
 	 *
 	 * ⚠️ 它**排他**：一位神至多被一个文明当主信仰（`FGod::PrimaryBeliever`）。
-	 *    ⭐ 用户 2026-09-21：「主信仰建立文明具有排他，例如信仰 1 的人首先
+	 * 「主信仰建立文明具有排他，例如信仰 1 的人首先
 	 *       建立文明，那其他人只能主信仰其他神建立城市和文明」。
 	 */
 	FGodHandle PrimaryGod;
 
 	/**
-	 * ⭐⭐ 这个文明信的**全部**神（XY-1，2026-09-21 新增）。
+	 * 这个文明信的**全部**神。
 	 *
 	 * ```
-	 * Gods[0]      ⭐ 恒等于 PrimaryGod —— 由 FGodRegistry 维护，别手写
-	 * ⚠️ 2026-09-23：次信仰已删 —— `Gods` 至多一个元素，恒等于 `PrimaryGod`。
+	 * Gods[0] 恒等于 PrimaryGod —— 由 FGodRegistry 维护，别手写
+	 * 没有次信仰 —— `Gods` 至多一个元素，恒等于 `PrimaryGod`。
 	 * ```
 	 *
-	 * 【⭐⭐ 它存在的全部理由：**BD**】
-	 *
-	 *   > 用户 2026-09-21：「一个文明应该可以有多信仰，因为**单信仰会造成
-	 *   >   单途径**，单途径的话是**没法进行 BD** 的，组队会有那种
-	 *   >   **三个人都是同样的主技能领域**的情况出现」
-	 *
-	 *   ⭐ 每多一位神 → 城里能建那条途径的特色区域 → ⭐⭐ 能养出**主技能与领域都不同**的人。
-	 *
-	 * ⚠️⚠️ 但光有这个数组**解决不了任何问题** —— 人走哪条途径由
-	 *    `XWSequence::GetPathwayOf` 决定，⭐ 而那一处要 XY-2 把优先级反转成
-	 *    「**个人信仰 > 文明主神**」之后，同文明的人才会真的分叉。
-	 *
-	 * ⏳ **谁往里加**：用户明说在**建筑体系**线做，本线只备好结构与进出口。
+	 * 人走哪条途径由 `XWSequence::GetPathwayOf` 决定。
 	 */
 	TArray<FGodHandle> Gods;
 
-	/** ⭐ 这个文明信这位神吗（主信或次信都算） */
+	/** 这个文明信这位神吗（主信或次信都算） */
 	bool BelievesIn(FGodHandle InGod) const
 	{
 		return InGod.IsSet() && Gods.Contains(InGod);
 	}
 
-	/** 起始格（M2 有城市之后，这里会变成首都引用） */
+	/** 起始格（有城市之后，这里会变成首都引用） */
 	int32 StartTile = INDEX_NONE;
 
 	/**
-	 * ⭐⭐⭐ **它曾经有过城吗**（M8.6-5，2026-09-09）。
+	 * **它曾经有过城吗**。
 	 *
-	 * 【⚠️ 为什么需要这一位】
+	 * 【为什么需要这一位】
 	 *
-	 *   ⭐ 用户定：「有了城才称得上文明」—— 反面是「**丢光城就不再是文明**」。
-	 *   ⚠️⚠️ 而「城数 == 0」有**两种含义**，两种长得一模一样：
+	 * 规则：「有了城才称得上文明」—— 反面是「**丢光城就不再是文明**」。
+	 *   ⚠️ 而「城数 == 0」有**两种含义**，两种长得一模一样：
 	 *
-	 *     ⭐ **战败**    —— 曾经有城，被打没了   → 解散，人变回个人信徒
-	 *     ⏳ **还没建**  —— 直开局造出来的过渡态 → ⚠️ 不该解散
+	 * **战败**    —— 曾经有城，被打没了   → 解散，人变回个人信徒
+	 * **还没建**  —— 直开局造出来的过渡态 → ⚠️ 不该解散
 	 *
-	 *   ⭐⭐ 「战败」的定义本来就是「**曾经有、现在没了**」。
+	 * 「战败」的定义本来就是「**曾经有、现在没了**」。
 	 *
 	 * ⚠️ 一旦置 true 就**不再变回 false** —— 它记的是历史，不是状态。
 	 */
 	bool bEverHadCity = false;
 
 	/**
-	 * ⏳ 它现在欠着债吗（M8.7-R）—— ⚠️ 只为**日志去重**，不参与任何判定。
+	 * 它现在欠着债吗 —— 只为**日志去重**，不参与任何判定。
 	 *
-	 * ⭐ 强拆关掉之后国库会一直往负数走，⚠️ 每回合都喊一遍就成了刷屏。
+	 * 国库会一直往负数走，每回合都喊一遍就成了刷屏。
 	 */
 	bool bInGoldDebt = false;
 
 	/** 这个文明的所有人 */
 	TArray<FPersonHandle> People;
 
-	// 神迹闯关进度、神迹术式第一版落地 L5d 删了：进度记在探索点上（`FExploreSite::Progress`），神迹给的 A 级构筑术式直接解开进术式图纸 —— 150 → 151
+	// 神迹闯关进度记在探索点上（`FExploreSite::Progress`），神迹给的 A 级构筑术式直接进术式图纸
 
-	/** 玩家点了「先不管」的事件（`FPlayerEvent::PutOffKey`）：从挡回合降成提醒，情况变了 key 就跟着变（玩家介入 B-d） */
+	/** 玩家点了「先不管」的事件（`FPlayerEvent::PutOffKey`）：从挡回合降成提醒，情况变了 key 就跟着变 */
 	TArray<FString> PutOffEvents;
 
-	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份；外交 w1 / w2，`World/Diplomacy.h`） */
+	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份，`World/Diplomacy.h`） */
 	TMap<FCivilizationHandle, FDiplomaticTie> Relations;
 
-	// 代表团、30 回合协议搬进关系网络，交易提议改成文书（第一版落地 L7a-1，`XWDiplomacy::HasDelegation / GetAgreements / FindDealOffer`）
+	// 代表团、30 回合协议在关系网络里，交易提议是文书（`XWDiplomacy::HasDelegation / GetAgreements / FindDealOffer`）
 
 
-	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
+	// --- 途径 ------------------------------------------
 	//
-	// ⚠️⚠️ 原先这里写的是「神 : 途径 : 文明 = 1 : 1 : 1」。
-	//    ⭐ XY-1 之后只剩前两项还成立：**神 : 途径 仍是 1:1**，
-	//       ⚠️ 而「文明」那一项放开了 —— 一个文明可以信多位神。
+	// **神 : 途径 是 1:1**。
 	//
-	// ⚠️ 用 FName 而不是枚举：神与途径的内容要到 M6 才定。
+	// 用 FName 而不是枚举：
 	//    用枚举的话每加一个神都得改 XWCore 的头文件，
 	//    而且存档里存的是数值，中间插一个就全错位。
 	//    FName 让"有哪些途径"成为纯数据。
 
-	/** 本文明那位神的途径。⏳ M4 才会真正填上内容 */
+	/** 本文明那位神的途径 */
 	FName Pathway;
 
 
-	/** ⭐ 三棵树的进度（M4） */
+	/** 三棵树的进度 */
 	FCivilizationProgress Progress;
 
-	/** 现在的政体、宗教体制与选了的方略、教义（第 5 步 5b，取代政体与政令） */
+	/** 现在的政体、宗教体制与选了的方略、教义（取代政体与政令） */
 	FCivilizationRegimes Regimes;
 
 	/**
-	 * ⭐ 资源存量（L0-4 定的**存量积累制**，M5.1）：资源 Id → 份数。
+	 * 资源存量（定的**存量积累制**）：资源 Id → 份数。
 	 *
 	 * 本城领土内、已改良、看得见的资源格，每回合按 `Resources.csv` 的 `StockpilePerTurn` 往这里加。
-	 * 战略资源与奇珍都存在这里（2026-09-27 ER-6-11c b：奇珍也按份存，原名 `StrategicStockpile`）。
-	 * 花在装备打造上（ER-6-11c）。
+	 * 战略资源与奇珍都存在这里（奇珍也按份存，原名 `StrategicStockpile`）。
+	 * 花在装备打造上。
 	 */
 	TMap<FName, float> ResourceStockpile;
 
@@ -301,48 +282,43 @@ struct FCivilization
 		return Found ? *Found : 0.0f;
 	}
 
-	// --- ⭐ 国库（照文明6：金币/信仰/科技/文化跨城通用）------------------
+	// --- 国库（照文明6：金币/信仰/科技/文化跨城通用）------------------
 	//
 	// ⚠️ 食物与生产力**不在这里** —— 它们是城市级的
 	//    （存粮推增长、生产力推队列），跨城不通用。
 	//    把它们也塞进国库会得到"一座城的粮食喂另一座城"这种错误行为。
 
-	// 国库的余额与流水 2026-10-24 搬进持有的账（`XWHoldings`，持有者 `FHolder::Treasury`，第一版落地 L1a）—— 135 → 136
+	// 国库的余额与流水在持有的账里（`XWHoldings`，持有者 `FHolder::Treasury`）
 
 	/**
-	 * 通用点数库（ER-6-11a）：点数 Id → 存量。各城建筑的每回合点数（`Buildings.csv` 的 Points 栏）进这里。
+	 * 通用点数库：点数 Id → 存量。各城建筑的每回合点数（`Buildings.csv` 的 Points 栏）进这里。
 	 * 现在只有 SkillResearch 有人花（`World/SkillResearch.h`）；别的点数先攒着。
 	 */
 	TMap<FName, float> Points;
 
-	/** 术式图纸，按抽到先后排（ER-6-11a）。解开后图纸还在 */
+	/** 术式图纸，按抽到先后排。解开后图纸还在 */
 	TArray<FSkillBlueprint> SkillBlueprints;
 
-	/** 本国活人到过亚当停生的人数（`Adam.StopAtPeople`），亚当不再给这一国生人（2.0 落地 B10，用户 11-11 定丙）；灭国重建是新的一国，从头再算 */
+	/** 本国活人到过亚当停生的人数（`Adam.StopAtPeople`），亚当不再给这一国生人；灭国重建是新的一国，从头再算 */
 	bool bAdamDone = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FCivilization& Civ)
 	{
 		Ar << Civ.Name;
-		// ⚠️⚠️ XY-1（2026-09-21）：`God` 改名 `PrimaryGod` 并新增 `Gods` ——
-		//    ⭐ **存档布局变了**，SaveStateVersion 7 → 8。
 		Ar << Civ.PrimaryGod;
 		Ar << Civ.Gods;
 		Ar << Civ.StartTile;
-		Ar << Civ.bEverHadCity;   // ⭐ M8.6-5 —— ⚠️ 记的是历史，不是状态
+		Ar << Civ.bEverHadCity;   // 记的是历史，不是状态
 		Ar << Civ.People;
 		Ar << Civ.Pathway;
-		// 已解锁的途径 `UnlockedPathways` 2026-10-23 删了（没人读）—— 130 → 131
 		Ar << Civ.Progress;
-		Ar << Civ.Regimes;   // 5b：取代政体与政令 —— 118 → 119
+		Ar << Civ.Regimes;
 		XWArchive::SerializeSorted(Ar, Civ.ResourceStockpile);
-		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
+		XWArchive::SerializeSorted(Ar, Civ.Points);
 		Ar << Civ.SkillBlueprints;
-		// 万神殿信条与本文明到过的最高序列 5c 删了（信条改成本神教义，记在 `Regimes.Methods`）—— 119 → 120
-		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
-		// 代表团、交易提议、协议（外交 w3 / w4）L7a-1 搬走 —— 152 起不存
-		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83
-		Ar << Civ.bAdamDone;                                  // 亚当按国生到 N 人（2.0 落地 B10）—— 193 → 194
+		XWArchive::SerializeSorted(Ar, Civ.Relations);
+		Ar << Civ.PutOffEvents;
+		Ar << Civ.bAdamDone;
 		return Ar;
 	}
 };

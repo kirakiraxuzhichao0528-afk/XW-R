@@ -329,9 +329,9 @@ bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields&
 		Name.TrimStartAndEndInline();
 		Number.TrimStartAndEndInline();
 		int32 Found = INDEX_NONE;
-		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(EYieldType::Num); ++Index)
 		{
-			if (Name == GetYieldId((EYieldType)Index)) { Found = Index; break; }
+			if (Name == GetYieldId(static_cast<EYieldType>(Index))) { Found = Index; break; }
 		}
 		if (Found == INDEX_NONE || Number.IsEmpty() || !Number.IsNumeric())
 		{
@@ -348,11 +348,11 @@ bool ParseYieldsCell(const FXWCsvTable& Table, int32 Row, int32 Column, FYields&
 FString FormatNumber(double Value)
 {
 	// 取能精确还原成同一个 float 的最短小数写法 —— 表里的数都是 float，写短了读回来要一模一样
-	const float Target = (float)Value;
+	const float Target = static_cast<float>(Value);
 	for (int32 Digits = 0; Digits <= 9; ++Digits)
 	{
 		FString Text = FString::Printf(TEXT("%.*f"), Digits, Value);
-		if ((float)FCString::Atod(*Text) == Target)
+		if (static_cast<float>(FCString::Atod(*Text)) == Target)
 		{
 			if (Text.Contains(TEXT(".")))
 			{
@@ -368,11 +368,11 @@ FString FormatNumber(double Value)
 FString FormatYields(const FYields& Yields)
 {
 	TArray<FString> Parts;
-	for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
+	for (int32 Index = 0; Index < static_cast<int32>(EYieldType::Num); ++Index)
 	{
 		if (Yields.Values[Index] != 0.0f)
 		{
-			Parts.Add(FString::Printf(TEXT("%s %s"), GetYieldName((EYieldType)Index), *FormatNumber(Yields.Values[Index])));
+			Parts.Add(FString::Printf(TEXT("%s %s"), GetYieldName(static_cast<EYieldType>(Index)), *FormatNumber(Yields.Values[Index])));
 		}
 	}
 	return FString::Join(Parts, TEXT(" · "));
@@ -444,7 +444,7 @@ FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray
 {
 	const FString Key = Table + TEXT(".") + Id + TEXT(".") + Field;
 	FString Found;
-	if (DataTextLookup() && DataTextLookup()(Key, Found)) { return Found; }   // 文字表的查法由文本登记（解耦 J8）
+	if (DataTextLookup() && DataTextLookup()(Key, Found)) { return Found; }   // 文字表的查法由文本登记
 	if (OutErrors) { OutErrors->Add(FString::Printf(TEXT("text table has no %s"), *Key)); }
 	return FString();
 }

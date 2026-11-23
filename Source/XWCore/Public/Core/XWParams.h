@@ -6,12 +6,12 @@
 
 /**
  * ============================================================================
- * 规则数值参数（ER-6-10D D-6，2026-09-27）
+ * 规则数值参数
  * ============================================================================
  *
  * 各系统的 `F*Params` 结构的数值全在 `Content/XW/Data/Params.csv`：一行一个参数，
  * 栏是 System · Field · Value · Note。⚠️ 结构体里**不写默认值**，表是唯一来源；
- * 表里缺一行、多一行、写错一格，开局检查都会拦下（D-0）。
+ * 表里缺一行、多一行、写错一格，开局检查（`XWData::CheckAll`）都会拦下。
  *
  * 【谁拿】`FXWWorld` 构造时把每个结构从表里拷一份（`World.CombatParams` 那些），
  *   之后测试 / 命令改的是世界里那一份。`XW.Data.Reload` 之后，**下一局**才用新值。
@@ -45,7 +45,7 @@ namespace XWParams
 	const T& Get();
 
 	/**
-	 * 沙盘试数（数值统一调 T2）：重读 `Params.csv`，再按「System.Field → 表里的写法」盖掉几格（数组写 `1|2|3`，开关写 Yes / No）。
+	 * 沙盘试数：重读 `Params.csv`，再按「System.Field → 表里的写法」盖掉几格（数组写 `1|2|3`，开关写 Yes / No）。
 	 * 之后新建的世界拷这一份；试完用空表再调一次就回到表里的数。键不存在、值不对都进 OutErrors。
 	 */
 	XWCORE_API void ReloadWithOverrides(const TMap<FString, FString>& Overrides, TArray<FString>& OutErrors);

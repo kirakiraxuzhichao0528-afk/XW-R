@@ -117,13 +117,13 @@ namespace
 		V.Field(TEXT("RainforestCost"), P.RainforestCost);
 		V.Field(TEXT("MarshCost"), P.MarshCost);
 		V.Field(TEXT("RiverCrossingExtraCost"), P.RiverCrossingExtraCost);
-		V.Field(TEXT("RoadCostByEra"), P.RoadCostByEra);   // 路随时代升级（内容审核第 9 批）
+		V.Field(TEXT("RoadCostByEra"), P.RoadCostByEra);   // 路随时代升级
 		V.Field(TEXT("RoadBridgeCostByEra"), P.RoadBridgeCostByEra);
 	}
 
 	void Visit(FRegimeParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("InheritDropHatred"), P.InheritDropHatred);   // 内容审核第 5 批
+		V.Field(TEXT("InheritDropHatred"), P.InheritDropHatred);
 		V.Field(TEXT("NewCityYears"), P.NewCityYears);
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
 		V.Field(TEXT("PartitionGratitude"), P.PartitionGratitude);
@@ -292,7 +292,7 @@ namespace
 		V.Field(TEXT("FaithPerTurn"), P.FaithPerTurn);
 		V.Field(TEXT("InternationalMultiplier"), P.InternationalMultiplier);
 		V.Field(TEXT("MaxTravelTurns"), P.MaxTravelTurns);
-		V.Field(TEXT("MerchantShare"), P.MerchantShare);   // L9c 交易第二轮
+		V.Field(TEXT("MerchantShare"), P.MerchantShare);
 	}
 
 	void Visit(FUnitActionParams& P, FXWParamVisitor& V)
@@ -328,7 +328,7 @@ namespace
 	{
 		V.Field(TEXT("UnlockCost"), P.UnlockCost);
 		V.Field(TEXT("GlobalUniqueFrom"), P.GlobalUniqueFrom);
-		V.Field(TEXT("CopyGoldPerGrade"), P.CopyGoldPerGrade);   // 抄录图纸（L9c T1）
+		V.Field(TEXT("CopyGoldPerGrade"), P.CopyGoldPerGrade);   // 抄录图纸
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
@@ -352,7 +352,7 @@ namespace
 		V.Field(TEXT("CherishedPenalty"), P.CherishedPenalty);
 		V.Field(TEXT("CherishedAffection"), P.CherishedAffection);
 		V.Field(TEXT("CentralizationWill"), P.CentralizationWill);
-		V.Field(TEXT("GoalRiseWill"), P.GoalRiseWill);   // L8c6-7
+		V.Field(TEXT("GoalRiseWill"), P.GoalRiseWill);
 		V.Field(TEXT("GoalFamilyDanger"), P.GoalFamilyDanger);
 		V.Field(TEXT("DefianceTurns"), P.DefianceTurns);
 		V.Field(TEXT("DefianceFear"), P.DefianceFear);
@@ -438,7 +438,7 @@ namespace
 		V.Field(TEXT("InnerVoiceExpYears"), P.InnerVoiceExpYears);
 	}
 
-	void Visit(FWarScoreParams& P, FXWParamVisitor& V)   // 战果（2.0 落地 B8-8）
+	void Visit(FWarScoreParams& P, FXWParamVisitor& V)   // 战果
 	{
 		V.Field(TEXT("ScorePerCity"), P.ScorePerCity);
 		V.Field(TEXT("ScorePerDeathPct"), P.ScorePerDeathPct);
@@ -478,7 +478,7 @@ namespace
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("GrowthGift"), P.GrowthGift);   // 内容审核第 3 批
+		V.Field(TEXT("GrowthGift"), P.GrowthGift);
 		V.Field(TEXT("BlightPercentPerLevel"), P.BlightPercentPerLevel);
 		V.Field(TEXT("DispleasureDecayPerYear"), P.DispleasureDecayPerYear);
 		V.Field(TEXT("DispleasureFull"), P.DispleasureFull);
@@ -564,7 +564,7 @@ namespace
 		V.Field(TEXT("RemissionNegativeTurns"), P.RemissionNegativeTurns);
 		V.Field(TEXT("RemissionYears"), P.RemissionYears);
 		V.Field(TEXT("WithholdDivisor"), P.WithholdDivisor);
-		V.Field(TEXT("GoalWealthWill"), P.GoalWealthWill);   // L8c6-7
+		V.Field(TEXT("GoalWealthWill"), P.GoalWealthWill);
 		V.Field(TEXT("GoalWealthGreed"), P.GoalWealthGreed);
 		V.Field(TEXT("WithholdMax"), P.WithholdMax);
 		V.Field(TEXT("GraftBase"), P.GraftBase);
@@ -573,7 +573,7 @@ namespace
 		V.Field(TEXT("GraftLeverage"), P.GraftLeverage);
 		V.Field(TEXT("GraftDependents"), P.GraftDependents);
 		V.Field(TEXT("SalaryOfficial"), P.SalaryOfficial);
-		V.Field(TEXT("CitizenWage"), P.CitizenWage);   // L9c 交易第二轮
+		V.Field(TEXT("CitizenWage"), P.CitizenWage);
 		V.Field(TEXT("ErrandWage"), P.ErrandWage);
 		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
 		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);
@@ -601,7 +601,7 @@ namespace
 		V.Field(TEXT("ReliefRepairGold"), P.ReliefRepairGold);
 		V.Field(TEXT("ReliefFoodGold"), P.ReliefFoodGold);
 		V.Field(TEXT("ReliefDroughtGold"), P.ReliefDroughtGold);
-		// 2.0 落地 B8b
+		// 大灾
 		V.Field(TEXT("MajorChance"), P.MajorChance);
 		V.Field(TEXT("FloodPillageChanceMajor"), P.FloodPillageChanceMajor);
 		V.Field(TEXT("FloodDeathsMajor"), P.FloodDeathsMajor);
@@ -673,7 +673,7 @@ namespace
 		V.Field(TEXT("SwayPerYear"), P.SwayPerYear);
 		V.Field(TEXT("YearChangeShare"), P.YearChangeShare);
 		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
-		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);   // L8c6-7
+		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
 		V.Field(TEXT("DelegateCloseAffection"), P.DelegateCloseAffection);
 		V.Field(TEXT("CaseMergeCourts"), P.CaseMergeCourts);
@@ -758,13 +758,13 @@ namespace
 		V.Field(TEXT("MediateGratitude"), P.MediateGratitude);
 		V.Field(TEXT("TeamRefuseLine"), P.TeamRefuseLine);
 		V.Field(TEXT("BefriendOpinionLine"), P.BefriendOpinionLine);
-		V.Field(TEXT("PromoteFirstMax"), P.PromoteFirstMax);   // 内容审核第 1 批
+		V.Field(TEXT("PromoteFirstMax"), P.PromoteFirstMax);
 		V.Field(TEXT("MoveFiefScale"), P.MoveFiefScale);
 		V.Field(TEXT("MoveFiefCap"), P.MoveFiefCap);
 		V.Field(TEXT("EvaluateYears"), P.EvaluateYears);
 		V.Field(TEXT("EvaluateUpScore"), P.EvaluateUpScore);
 		V.Field(TEXT("EvaluateFailPenalty"), P.EvaluateFailPenalty);
-		V.Field(TEXT("GuiltFear"), P.GuiltFear);   // 内容审核第 5 批
+		V.Field(TEXT("GuiltFear"), P.GuiltFear);
 		V.Field(TEXT("GuiltHatred"), P.GuiltHatred);
 		V.Field(TEXT("EvaluateDemoteHatred"), P.EvaluateDemoteHatred);
 		V.Field(TEXT("TrialGrudgeLine"), P.TrialGrudgeLine);
@@ -901,7 +901,7 @@ namespace
 		V.Field(TEXT("DealTasteSpan"), P.DealTasteSpan);
 	}
 
-	void Visit(FMoraleParams& P, FXWParamVisitor& V)   // 战斗里的心气与小队（第一版落地 L7b）
+	void Visit(FMoraleParams& P, FXWParamVisitor& V)   // 战斗里的心气与小队
 	{
 		V.Field(TEXT("BreakLine"), P.BreakLine);
 		V.Field(TEXT("InspireBase"), P.InspireBase);
@@ -927,7 +927,7 @@ namespace
 		V.Field(TEXT("FleeSearchRadius"), P.FleeSearchRadius);
 	}
 
-	void Visit(FCaptiveParams& P, FXWParamVisitor& V)   // 俘获、下狱与城破处置（L7b）
+	void Visit(FCaptiveParams& P, FXWParamVisitor& V)   // 俘获、下狱与城破处置
 	{
 		V.Field(TEXT("ReleaseGratitude"), P.ReleaseGratitude);
 		V.Field(TEXT("RecruitIdentity"), P.RecruitIdentity);
@@ -953,7 +953,7 @@ namespace
 		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
 	}
 
-	void Visit(FDialogueParams& P, FXWParamVisitor& V)   // 群聊工作台（C1-7；原对话与说服 L8b-5）
+	void Visit(FDialogueParams& P, FXWParamVisitor& V)   // 群聊工作台（原对话与说服）
 	{
 		V.Field(TEXT("GoodLine"), P.GoodLine);
 		V.Field(TEXT("BadLine"), P.BadLine);
@@ -971,18 +971,18 @@ namespace
 		V.Field(TEXT("SecretKind"), P.SecretKind);
 	}
 
-	void Visit(FMarketParams& P, FXWParamVisitor& V)   // 集市与私下买卖（L8c6b）
+	void Visit(FMarketParams& P, FXWParamVisitor& V)   // 集市与私下买卖
 	{
 		V.Field(TEXT("Markup"), P.Markup);
 		V.Field(TEXT("Buyback"), P.Buyback);
 		V.Field(TEXT("ForeignMarkup"), P.ForeignMarkup);
 		V.Field(TEXT("ForeignMarkupPer50"), P.ForeignMarkupPer50);
-		V.Field(TEXT("ConsignSellerShare"), P.ConsignSellerShare);   // L9c 交易第二轮
+		V.Field(TEXT("ConsignSellerShare"), P.ConsignSellerShare);
 		V.Field(TEXT("LuxuryKeep"), P.LuxuryKeep);
 		V.Field(TEXT("StrategicKeep"), P.StrategicKeep);
 	}
 
-	void Visit(FAptitudeParams& P, FXWParamVisitor& V)   // 装备适性（L9c 装备适性 G1）
+	void Visit(FAptitudeParams& P, FXWParamVisitor& V)   // 装备适性
 	{
 		V.Field(TEXT("TagLead"), P.TagLead);
 		V.Field(TEXT("GradeS"), P.GradeS);
@@ -993,23 +993,23 @@ namespace
 		V.Field(TEXT("MultB"), P.MultB);
 		V.Field(TEXT("MultC"), P.MultC);
 		V.Field(TEXT("PathwayMismatch"), P.PathwayMismatch);
-		V.Field(TEXT("SchoolMatch"), P.SchoolMatch);   // 配装（2.0 落地 B6-20）
+		V.Field(TEXT("SchoolMatch"), P.SchoolMatch);   // 配装
 	}
 
-	void Visit(FRelocationParams& P, FXWParamVisitor& V)   // 搬家（2.0 落地 B5-7）
+	void Visit(FRelocationParams& P, FXWParamVisitor& V)   // 搬家
 	{
 		V.Field(TEXT("MaxPerCityPerYear"), P.MaxPerCityPerYear);
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 	}
 
-	void Visit(FAbyssParams& P, FXWParamVisitor& V)   // 吞舟渊与漂流（内容审核第 9 批）
+	void Visit(FAbyssParams& P, FXWParamVisitor& V)   // 吞舟渊与漂流
 	{
 		V.Field(TEXT("SweepMinDistance"), P.SweepMinDistance);
 		V.Field(TEXT("DriftPerYear"), P.DriftPerYear);
 		V.Field(TEXT("AdriftTerror"), P.AdriftTerror);
 	}
 
-	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
+	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会
 	{
 		V.Field(TEXT("BuyFactor"), P.BuyFactor);
 		V.Field(TEXT("SellFactor"), P.SellFactor);
@@ -1023,18 +1023,18 @@ namespace
 		V.Field(TEXT("AuctionLotsPerSeller"), P.AuctionLotsPerSeller);
 	}
 
-	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）
+	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀
 	{
 		V.Field(TEXT("MaxGuards"), P.MaxGuards);
 		V.Field(TEXT("Rounds"), P.Rounds);
 		V.Field(TEXT("FactionPlotStrength"), P.FactionPlotStrength);
-		V.Field(TEXT("PrivatePlotHatred"), P.PrivatePlotHatred);   // L8c6-8
+		V.Field(TEXT("PrivatePlotHatred"), P.PrivatePlotHatred);
 		V.Field(TEXT("PrivatePlotGold"), P.PrivatePlotGold);
 		V.Field(TEXT("PrivatePlotExposedHatred"), P.PrivatePlotExposedHatred);
 		V.Field(TEXT("PrivatePlotExposedTrust"), P.PrivatePlotExposedTrust);
 	}
 
-	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约（第一版落地 L7a）
+	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约
 	{
 		V.Field(TEXT("MarriageDeathGoodwillLoss"), P.MarriageDeathGoodwillLoss);
 		V.Field(TEXT("AllianceOpinion"), P.AllianceOpinion);
@@ -1043,7 +1043,7 @@ namespace
 		V.Field(TEXT("AllyCallOpinion"), P.AllyCallOpinion);
 		V.Field(TEXT("VassalFollowWar"), P.VassalFollowWar);
 		V.Field(TEXT("AllyCallTurns"), P.AllyCallTurns);
-		V.Field(TEXT("AllianceOfferTurns"), P.AllianceOfferTurns);   // L8c7-2
+		V.Field(TEXT("AllianceOfferTurns"), P.AllianceOfferTurns);
 		V.Field(TEXT("VassalPowerShare"), P.VassalPowerShare);
 		V.Field(TEXT("VassalOpinion"), P.VassalOpinion);
 		V.Field(TEXT("VassalPowerWeight"), P.VassalPowerWeight);
@@ -1065,7 +1065,7 @@ namespace
 		V.Field(TEXT("PowerPerCity"), P.PowerPerCity);
 	}
 
-	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
+	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊
 	{
 		V.Field(TEXT("LustPerYear"), P.LustPerYear);
 		V.Field(TEXT("LustNeedAffinity"), P.LustNeedAffinity);
@@ -1107,7 +1107,7 @@ namespace
 
 	void Visit(FBondsParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("OrientHetero"), P.OrientHetero);   // 性向（第一版落地 L6）
+		V.Field(TEXT("OrientHetero"), P.OrientHetero);   // 性向
 		V.Field(TEXT("OrientBi"), P.OrientBi);
 		V.Field(TEXT("OrientHomo"), P.OrientHomo);
 		V.Field(TEXT("OrientAce"), P.OrientAce);
@@ -1584,7 +1584,7 @@ namespace
 		int32 ValueColumn;
 	};
 
-	/** 读 `Params.csv`（2026-09-27 起数据驱动，ER-6-10D D-6；原来写在各结构的默认值里，靠 Git 兜底） */
+	/** 读 `Params.csv` */
 	void LoadParams(TArray<FString>& OutErrors, const TMap<FString, FString>* Overrides = nullptr)
 	{
 		static const TArray<FString> Required = { TEXT("System"), TEXT("Field"), TEXT("Value"), TEXT("Note") };
@@ -1600,7 +1600,7 @@ namespace
 			if (Rows.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row), *Key)); continue; }
 			Rows.Add(Key, Row);
 		}
-		if (Overrides)   // 沙盘盖数（数值统一调 T2）：只改读进来的这一份，不写回表
+		if (Overrides)   // 沙盘盖数（数值统一调）：只改读进来的这一份，不写回表
 		{
 			const int32 ValueColumn = T.FindColumn(TEXT("Value"));
 			for (const TPair<FString, FString>& O : *Overrides)

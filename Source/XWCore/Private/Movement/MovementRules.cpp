@@ -18,24 +18,24 @@ void ApplyRoadEra(FMovementCostParams& Params, int32 EraIndex)
 
 float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 {
-	if (Tile.bVoid) { return XW_ImpassableCost; }   // 隐藏带子的深渊（2.0 落地 B8c / B2-7）：谁都进不去，飞的也不行
-	// ⭐⭐ **飞行**（M6.5，用户定：无视地形消耗 + 能跨水域）——
+	if (Tile.bVoid) { return XW_ImpassableCost; }   // 隐藏带子的深渊：谁都进不去，飞的也不行
+	// **飞行**（无视地形消耗 + 能跨水域）——
 	//    ⚠️ 它绕开下面所有的地形规则，所以放在最前面。
-	//    ⭐ 天使长出翅膀就飞得起来（`Rank >= Angel`）。
+	// 天使长出翅膀就飞得起来（`Rank >= Angel`）。
 	//
 	//    ⚠️ 山脉也放行 —— 那一条是推的不是明说的，见 `bFlying` 的注释。
 	if (Params.bFlying)
 	{
-		// ⭐ 道路对飞行没有意义 —— 它压根没沾地
+		// 道路对飞行没有意义 —— 它压根没沾地
 		return Params.FlatCost;
 	}
 
-	// 山脉：不可通行。设计文档 L0-2 把山脉定为"不可通行但给相邻加成"
-	// ⭐ 神迹（2026-09-25，ER-4-5a）：不可工作的神迹格不可通行（余辉 / 启示 / 灾厄等）
+	// 山脉：不可通行（但给相邻加成）
+	// 神迹：不可工作的神迹格不可通行（余辉 / 启示 / 灾厄等）
 	if (Tile.Landmark.IsValid())
 	{
 		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
-		const bool bAbyss = Params.bAbyssEnterable && Landmark && Landmark->HasEffect(ELandmarkEffect::SweepAway);   // 吞舟渊放人进去（内容审核第 9 批），下面照水格算
+		const bool bAbyss = Params.bAbyssEnterable && Landmark && Landmark->HasEffect(ELandmarkEffect::SweepAway);   // 吞舟渊放人进去，下面照水格算
 		if (!Landmark || !(Landmark->bWorkable || bAbyss))
 		{
 			return XW_ImpassableCost;
@@ -44,9 +44,9 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 
 	// 结冰的水格谁都走不了（会飞的除外，上面已经放过）
 	const bool bFrozen = Tile.IsWater() && Tile.Feature == EFeatureType::Ice;
-	// 地形特色（2.0 落地 B2-12）：克苏鲁的海岸与深海、哈斯塔的山对他放开（领土限制在 `GetMapStepCost`、`IsStandable` 里判，这里只看一格）
+	// 地形特色：克苏鲁的海岸与深海、哈斯塔的山对他放开（领土限制在 `GetMapStepCost`、`IsStandable` 里判，这里只看一格）
 	const bool bWalkOn = Params.IsWalkOnTile(Tile) && !bFrozen;
-	// 航海（2.0 落地 B2）：所有没结冰的水格都能走
+	// 航海：所有没结冰的水格都能走
 	const bool bSail = Params.bCoastalWading && Tile.IsWater() && !bFrozen;
 
 	if (Tile.Elevation == EElevationType::Mountains && !bWalkOn)
@@ -54,7 +54,7 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 		return XW_ImpassableCost;
 	}
 
-	// 水域：M1 只有陆上活动
+	// 水域：照常走不了
 	if (Tile.IsWater() && !Params.bWaterPassable && !bWalkOn && !bSail)
 	{
 		return XW_ImpassableCost;
@@ -75,7 +75,7 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 		? Params.HillsCost
 		: Params.FlatCost;
 
-	// 地貌：⚠️ **取最大值，不与起伏相加**（文明6 的规则，2026-09-10 修正）
+	// 地貌：**取最大值，不与起伏相加**（文明6 的规则）
 	switch (Tile.Feature)
 	{
 	case EFeatureType::Forest:     Cost = FMath::Max(Cost, Params.ForestCost);     break;
@@ -84,7 +84,7 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 	default: break;
 	}
 
-	// ⭐ 神迹「移动 +1」（巧克力山 / 潘塔纳尔 / 戈布斯坦 / 乌布苏型）：与林子同一口径，取最大值
+	// 神迹「移动 +1」（巧克力山 / 潘塔纳尔 / 戈布斯坦 / 乌布苏型）：与林子同一口径，取最大值
 	if (Tile.Landmark.IsValid())
 	{
 		if (const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark))
@@ -96,7 +96,7 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 		}
 	}
 
-	// ⭐ 道路（M5.3）—— 商人往返踩出来的。
+	// 道路—— 商人往返踩出来的。
 	//
 	// ⚠️ 是**覆盖**不是打折：文明6 里道路给的是固定的低消耗。
 	//    打折的话"在山里修路"会比"在平地修路"省得多，反了。
@@ -124,24 +124,24 @@ float GetStepCost(const FTile& From, const FTile& To,
 
 	float Cost = EnterCost;
 
-	// ⭐ 飞行不渡河 —— ⚠️ 它压根没沾地
+	// 飞行不渡河 —— ⚠️ 它压根没沾地
 	if (Params.bFlying)
 	{
 		return Cost;
 	}
 
 	// 渡河：河流挂在两格之间的那条**边**上。
-	// 因为 M0.2 定的约定是两侧同写，所以查自己这一侧就够了，不用问邻居。
+	// 约定两侧同写，所以查自己这一侧就够了，不用问邻居。
 	if (From.HasRiverOnEdge(Direction))
 	{
-		// ⭐⭐ **两头都有路才算沿路渡河**（2026-09-11）。
+		// **两头都有路才算沿路渡河**。
 		//
 		// ⚠️ 只看一头的话，「从路上跳进河对岸的荒地」也会享受到桥 ——
-		//    ⭐ 而桥是架在**两段路之间**的，一头没路就没有桥。
-		if (Params.bRoadBridge && From.bHasRoad != 0 && To.bHasRoad != 0)   // 土路（远古）没有桥：照没路过河（内容审核第 9 批）
+		// 而桥是架在**两段路之间**的，一头没路就没有桥。
+		if (Params.bRoadBridge && From.bHasRoad != 0 && To.bHasRoad != 0)   // 土路（远古）没有桥：照没路过河
 		{
 			// ⚠️ 沿路渡河是**总消耗**，不是在 EnterCost 上再加 ——
-			//    ⭐ 文明6 的道路给的是固定消耗，桥同理。
+			// 文明6 的道路给的是固定消耗，桥同理。
 			return Params.RoadRiverCrossingCost;
 		}
 
@@ -157,7 +157,7 @@ bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
 	if (Params.bFlying) { return true; }
 	if (Map.GetTerrace(To).bStranded) { return false; }
 	return FTileTerrace::CanStep(Map.GetTerrace(From), Map.GetTerrace(To), static_cast<uint8>(Direction))
-		|| IsClimbStep(Map, From, To, Direction, Params);   // 攀岩（L2a-3）
+		|| IsClimbStep(Map, From, To, Direction, Params);   // 攀岩
 }
 
 bool IsClimbStep(const FWorldMap& Map, int32 From, int32 To, EHexDirection Direction, const FMovementCostParams& Params)
@@ -196,7 +196,7 @@ bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Par
 	return Params.bCoastalWading && T.IsWater() && T.Feature != EFeatureType::Ice && !T.bVoid;
 }
 
-/** 地形特色放开的格，领土限制过不过（2.0 落地 B2-12） */
+/** 地形特色放开的格，领土限制过不过 */
 static bool PassesWalkScope(const FTile& Tile, int32 TileIndex, const FMovementCostParams& Params)
 {
 	if (!Params.bWalkOwnOnly || Params.bFlying || !Params.IsWalkOnTile(Tile)) { return true; }
@@ -213,7 +213,7 @@ bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Pa
 
 bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params)
 {
-	if (Params.bAbyssEnterable && Tile.Landmark.IsValid())   // 吞舟渊：进去就停（卷走），寻路不会从它穿过去（内容审核第 9 批）
+	if (Params.bAbyssEnterable && Tile.Landmark.IsValid())   // 吞舟渊：进去就停（卷走），寻路不会从它穿过去
 	{
 		const FLandmarkDef* Landmark = XWLandmarks::Find(Tile.Landmark);
 		if (Landmark && Landmark->HasEffect(ELandmarkEffect::SweepAway)) { return true; }
@@ -228,7 +228,7 @@ float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
 	const FTile& ToTile = Map.GetTile(To);
 
 	float Cost = GetStepCost(FromTile, ToTile, Direction, Params);
-	if (Cost > 0.0f && !PassesWalkScope(ToTile, To, Params)) { Cost = XW_ImpassableCost; }   // 地形特色放开的格只许在本国领土里（2.0 落地 B2-12）
+	if (Cost > 0.0f && !PassesWalkScope(ToTile, To, Params)) { Cost = XW_ImpassableCost; }   // 地形特色放开的格只许在本国领土里
 
 	// 航海：水格按平地消耗进（GetEnterCost 已放行，这里兜底）
 	if (Cost <= 0.0f && IsWadeable(Map, To, Params))

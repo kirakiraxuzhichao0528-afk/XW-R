@@ -19,7 +19,7 @@ const TCHAR* GetSequenceRankName(ESequenceRank Rank)
 	}
 }
 
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetSequenceRankName */
+/** 英文 Id：数据表、JSON 里认这个；显示名用 GetSequenceRankName */
 const TCHAR* GetSequenceRankId(ESequenceRank Value)
 {
 	switch (Value)
@@ -57,7 +57,7 @@ void FEntityRegistry::AddCivilizationInit(FCivilizationInit Init)
 
 FCivilizationHandle FEntityRegistry::AddCivilization(FCivilization&& Civilization)
 {
-	// 所有文明都从这一个口子生成；星位图在这里点亮根「原始崇拜」（登记在 `ProgressContent.cpp`，解耦 J4）
+	// 所有文明都从这一个口子生成；星位图在这里点亮根「原始崇拜」（登记在 `ProgressContent.cpp`）
 	for (FCivilizationInit Init : CivilizationInits()) { Init(Civilization); }
 	return Civilizations.Add(MoveTemp(Civilization));
 }
@@ -70,21 +70,17 @@ bool FEntityRegistry::RemoveCivilization(FCivilizationHandle Handle)
 		return false;
 	}
 
-	// --- ⚠️⚠️⚠️ 走到这儿时名单**应该已经空了**（M8.6-5 加的护栏）---
+	// --- ⚠️ 走到这儿时名单**应该已经空了** ---
 	//
-	//   ⭐ 两个合法的调用方都会先把人处理掉：
-	//      ⚠️ `DisbandCivilization`（人死完了）先 `KillPerson` 掉所有人；
-	//      ⭐ 「丢光城 → 变回个人信徒」先 `ReassignPerson` 到无归属。
+	// 两个合法的调用方都会先把人处理掉：
+	//   `DisbandCivilization`（人死完了）先 `KillPerson` 掉所有人；
+	//   「丢光城 → 变回个人信徒」先 `ReassignPerson` 到无归属。
 	//
-	//   ⚠️⚠️ 而这个函数原本是直接 `People.Remove(...)` —— ⭐ **连理性都不还**。
-	//      ⭐⭐ 它一直是安全的，但那是**靠调用方自觉**，不是靠接口本身；
-	//      ⚠️ M8.6-5 加了第二个调用方，⭐ 于是这条风险从"记着"变成"真的存在"。
-	//
-	//   ⭐ **契约不变**（「文明灭亡时它的人一起没了」）—— ⚠️ 但**出声**：
-	//      ⭐⭐ 名单非空说明调用方漏了一步，⚠️ 而那一步漏掉的是**理性的归还**。
-	//   ⏳ 我一度改成「摘下来不删掉」（更安全）—— ⚠️ 那是**改契约**，
-	//      ⭐ 不该在一个修阻塞的步骤里顺手做。🔗 要改得单独核对。
-	//   ⭐ 真正的网仍然是**每回合的理性守恒审计** —— 真漏了它会当场变红。
+	// 这里直接 `People.Remove(...)`，**不还理性**；安全靠调用方先处理人，不靠接口本身。
+	// **契约**是「文明灭亡时它的人一起没了」，但名单非空时**出声**：
+	// 名单非空说明调用方漏了一步，而那一步漏掉的是**理性的归还**。
+	// 改成「摘下来不删掉」是改契约，要单独核对。
+	// 真正的网仍然是**每回合的理性守恒审计** —— 真漏了它会当场变红。
 	if (Civilization->People.Num() > 0)
 	{
 		UE_LOG(LogXWCore, Warning,
@@ -132,7 +128,7 @@ FPersonHandle FEntityRegistry::AddPerson(FCivilizationHandle CivilizationHandle,
 	}
 
 	Person.Civilization = CivilizationHandle;
-	if (!Person.IsMonster() && Person.DivinityCap <= 0.0f) { Person.DivinityCap = Person.BoundReason; }   // 出生的神性上限 = 出生时的神性（L5a-3）
+	if (!Person.IsMonster() && Person.DivinityCap <= 0.0f) { Person.DivinityCap = Person.BoundReason; }   // 出生的神性上限 = 出生时的神性
 
 	const FPersonHandle Handle = People.Add(MoveTemp(Person));
 	Civilization->People.Add(Handle);
@@ -142,7 +138,7 @@ FPersonHandle FEntityRegistry::AddPerson(FCivilizationHandle CivilizationHandle,
 
 FPersonHandle FEntityRegistry::AddUnaffiliatedPerson(FPerson&& Person)
 {
-	// ⚠️ 显式清空 —— ⭐ 调用方可能从一个模板拷贝过来，
+	// ⚠️ 显式清空 —— 调用方可能从一个模板拷贝过来，
 	//    带着别人的文明句柄进来会让 RemovePerson 去动一份不相干的名单。
 	Person.Civilization = FCivilizationHandle();
 
@@ -159,7 +155,7 @@ bool FEntityRegistry::ReassignPerson(FPersonHandle Handle,
 
 	if (Person->Civilization == NewCivilization) { return true; }
 
-	// ⚠️ 先从旧名单摘掉 —— ⭐ 顺序反了会在旧文明里留一个死句柄
+	// ⚠️ 先从旧名单摘掉 —— 顺序反了会在旧文明里留一个死句柄
 	if (FCivilization* Old = Civilizations.Find(Person->Civilization))
 	{
 		Old->People.Remove(Handle);
@@ -170,7 +166,7 @@ bool FEntityRegistry::ReassignPerson(FPersonHandle Handle,
 		FCivilization* New = Civilizations.Find(NewCivilization);
 		if (!New)
 		{
-			// ⚠️ 目标文明不存在 —— ⭐ 那就让他变成无归属，别悄悄挂到一个死句柄上
+			// ⚠️ 目标文明不存在 —— 那就让他变成无归属，别悄悄挂到一个死句柄上
 			Person->Civilization = FCivilizationHandle();
 			return false;
 		}
@@ -180,7 +176,7 @@ bool FEntityRegistry::ReassignPerson(FPersonHandle Handle,
 	}
 	else
 	{
-		// ⭐ 变成无归属的人
+		// 变成无归属的人
 		Person->Civilization = FCivilizationHandle();
 	}
 
@@ -230,7 +226,7 @@ int32 FEntityRegistry::CountRankInCivilization(
 	{
 		if (const FPerson* Person = People.Find(PersonHandle))
 		{
-			if (Person->Rank >= Rank && Person->Rank < ESequenceRank::God)   // 本阶及以上合计（重做落地 3b）
+			if (Person->Rank >= Rank && Person->Rank < ESequenceRank::God)   // 本阶及以上合计
 			{
 				++Count;
 			}
@@ -271,7 +267,7 @@ bool FEntityRegistry::PromotePerson(FPersonHandle Handle, ESequenceRank NewRank)
 
 	if (!CanPromoteTo(Person->Civilization, NewRank))
 	{
-		return false;   // ★ 名额已满，拒绝。不会悄悄超额。
+		return false;   // 名额已满，拒绝。不会悄悄超额。
 	}
 
 	Person->Rank = NewRank;

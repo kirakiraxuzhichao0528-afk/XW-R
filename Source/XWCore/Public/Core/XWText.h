@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 
 /**
- * 文字表（项目总则「代码里不写中文」，日语版 T-0，规格 12「文字表」）。
+ * 文字表（项目总则「代码里不写中文」，规格 12「文字表」）。
  *
  * 给玩家看的文字一律放 `Content/XW/Text/<语言>/*.csv`（两列 Key,Text；`#` 开头是注释行），代码里只写键。
  * 中文（zh-Hans）是原文，总是读着当退路：当前语言缺哪条就用中文，两边都缺显示 `{键}` 并打一次警告。
@@ -32,7 +32,7 @@ namespace XWText
 	XWCORE_API FString Str(const TCHAR* Key);
 	/**
 	 * 同 Str，但给 `const TCHAR*`：每种文字只存一份、重读表也不释放，指针一直有效。
-	 * 给签名是 `const TCHAR*` 的老接口用（各 `Get…Name` 枚举显示名，日语版 T-5a）；新代码用 Str / Get。
+	 * 给签名是 `const TCHAR*` 的老接口用（各 `Get…Name` 枚举显示名）；新代码用 Str / Get。
 	 */
 	XWCORE_API const TCHAR* Ptr(const TCHAR* Key);
 

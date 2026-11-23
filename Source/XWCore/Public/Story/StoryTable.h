@@ -22,17 +22,17 @@ struct FStoryBinding
 	TMap<FString, FPersonHandle> Roles;
 	/** 主角色名（「本国」= 他的文明） */
 	FString MainRole;
-	/** 触发的城 / 文明（城挨打、城易主、认识新文明；条件里的 `世界.触发城` 等，A-3g） */
+	/** 触发的城 / 文明（城挨打、城易主、认识新文明；条件里的 `世界.触发城` 等） */
 	FCityHandle TriggerCity;
 	FCivilizationHandle TriggerCiv;
 	FCivilizationHandle TriggerOtherCiv;
-	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；`World.TriggerId` / `World.TriggerCount`，L8a） */
+	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；`World.TriggerId` / `World.TriggerCount`） */
 	FName TriggerId;
 	int32 TriggerCount = 0;
 };
 
 /**
- * 剧情表（玩家介入 A-3a）：读 `Content/XW/Text/Story/*.json`、校验、热重载（登记为数据表「Story」，开局前的检查与 `XW.Data.Reload` 都会读）；
+ * 剧情表：读 `Content/XW/Text/Story/*.json`、校验、热重载（登记为数据表「Story」，开局前的检查与 `XW.Data.Reload` 都会读）；
  * 条件的解析与求值。字段、触发点、Action、后果的名字都在 StoryTable.cpp 里登记，表里写了没登记的名字加载时报错
  */
 namespace XWStory

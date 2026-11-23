@@ -6,7 +6,7 @@
 #include "Entity/EntityHandles.h"
 
 /**
- * 剧情表的结构（玩家介入 A-3a，2026-10-08 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 17 章）。
+ * 剧情表的结构（设计见 docs/基地/3-计划/玩法流程.md 第 17 章）。
  *
  * 一段剧情 = 触发点 + 角色位 + 条件 + 只出一次 / 冷却 + 页（说话人、文字、图）+ 选项（出现条件、跳页、Action、后果）。
  * 表在 `Content/XW/Text/Story/*.json`，一章一个文件；说话人在 `_说话人.json`。文字和规则写在同一份里，世界层读规则、表现层读文字。
@@ -27,10 +27,10 @@ enum class EStoryKind : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryKindName(EStoryKind Kind);
-XWCORE_API const TCHAR* GetStoryKindId(EStoryKind Kind);   // 英文 Id（日语版 T-1c）：剧情表里写它
+XWCORE_API const TCHAR* GetStoryKindId(EStoryKind Kind);   // 英文 Id：剧情表里写它
 
 /**
- * 剧情属于哪一层（第一版落地 L8a，剧情三层）：决定讲故事者管不管它。
+ * 剧情属于哪一层（剧情三层）：决定讲故事者管不管它。
  * 不写时按种类定：开场页、顾问、布告是提示；对话是碎片
  */
 enum class EStoryLayer : uint8
@@ -59,7 +59,7 @@ enum class EStoryOnce : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryOnceName(EStoryOnce Once);
-XWCORE_API const TCHAR* GetStoryOnceId(EStoryOnce Once);   // 英文 Id（日语版 T-1c）
+XWCORE_API const TCHAR* GetStoryOnceId(EStoryOnce Once);   // 英文 Id
 
 /** 角色位的人从哪来 */
 enum class EStoryRoleSource : uint8
@@ -70,13 +70,13 @@ enum class EStoryRoleSource : uint8
 	TriggerOther,
 	/** 从世界里挑：满足条件的人里抽一个 */
 	Pick,
-	/** 接前面某段剧情里演某个角色的人：`剧情.<Id>.<角色>`（序列剧情，A-3f1） */
+	/** 接前面某段剧情里演某个角色的人：`剧情.<Id>.<角色>`（序列剧情） */
 	Story,
 	Num
 };
 
 XWCORE_API const TCHAR* GetStoryRoleSourceName(EStoryRoleSource Source);
-XWCORE_API const TCHAR* GetStoryRoleSourceId(EStoryRoleSource Source);   // 英文 Id（日语版 T-1c）
+XWCORE_API const TCHAR* GetStoryRoleSourceId(EStoryRoleSource Source);   // 英文 Id
 
 /** 接过来的人不在了（死了、成了怪物）怎么办：按这段剧情的性质写在角色位上 */
 enum class EStoryIfGone : uint8
@@ -91,7 +91,7 @@ enum class EStoryIfGone : uint8
 };
 
 XWCORE_API const TCHAR* GetStoryIfGoneName(EStoryIfGone IfGone);
-XWCORE_API const TCHAR* GetStoryIfGoneId(EStoryIfGone IfGone);   // 英文 Id（日语版 T-1c）
+XWCORE_API const TCHAR* GetStoryIfGoneId(EStoryIfGone IfGone);   // 英文 Id
 
 /** 条件树的节点 */
 enum class EStoryLogic : uint8
@@ -183,7 +183,7 @@ struct FStoryRole
 	FStoryCondition Condition;
 };
 
-/** 一条后果：`谁.后果名 参数…`（执行在 A-3g） */
+/** 一条后果：`谁.后果名 参数…` */
 struct FStoryEffect
 {
 	FString Text;
@@ -204,9 +204,9 @@ struct FStoryOption
 	FString Action;
 	TArray<FStoryEffect> Effects;
 	/**
-	 * 别国（AI）走剧情时这个选项的权（第 112 问甲第 5 条，照 CK3 事件选项的 ai_chance）：权 = AIWeight × 各条考量（`AI/Considerations.csv`）相乘；
+	 * 别国（AI）走剧情时这个选项的权（照 CK3 事件选项的 ai_chance）：权 = AIWeight × 各条考量（`AI/Considerations.csv`）相乘；
 	 * 考量的「他」是剧情的主角色，候选对象是第二个绑上的角色（没有就不带对象）。一页里只要有一个看得见的选项写了这两栏之一，
-	 * AI 就在看得见的选项里按权抽（去掉低于最好那个 KeepRatio 的）；都没写照旧取第一个看得见的。玩家的剧情不读它们。
+	 * AI 就在看得见的选项里按权抽（去掉低于最好那个 KeepRatio 的）；都没写就取第一个看得见的。玩家的剧情不读它们。
 	 * 剧情表里可选两栏，例：
 	 *   { "Text": "...", "Goto": "Revenge", "AIWeight": 2, "AIConsiders": ["Goal.Vengeance", "Goal.Anger"] }
 	 */
@@ -254,7 +254,7 @@ struct FStoryDef
 	/** 标题（布告弹窗的标题；可空） */
 	FString Title;
 	TArray<FStoryPage> Pages;
-	/** 哪一层（L8a） */
+	/** 哪一层 */
 	EStoryLayer Layer = EStoryLayer::Fragment;
 	/** 碎片的类（同一类有冷却 `FStoryParams::CategoryCooldown`；空 = 不算冷却） */
 	FString Category;

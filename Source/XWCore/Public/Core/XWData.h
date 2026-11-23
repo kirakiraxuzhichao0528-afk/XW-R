@@ -11,7 +11,7 @@
  * 数据表外置
  * ============================================================================
  *
- * 用户定：「能数据驱动就数据驱动」。**内容**（有几条、叫什么、数值多少）放数据文件，
+ * 原则：能数据驱动就数据驱动。**内容**（有几条、叫什么、数值多少）放数据文件，
  * **规则**（怎么判、怎么算、什么顺序）留代码。
  *
  * | 项 | 定案 |
@@ -71,7 +71,7 @@ namespace XWData
 	XWCORE_API bool ParseChoice(const FXWCsvTable& Table, int32 Row, int32 Column,
 		const TArray<FString>& Allowed, int32& OutIndex, TArray<FString>& OutErrors);
 
-	// --- 常用格子写法（日语版 T-1a 起：枚举值写英文 Id，即枚举名）------------
+	// --- 常用格子写法（枚举值写英文 Id，即枚举名）------------
 	//
 	//   | 写法 | 例 |
 	//   | --- | --- |
@@ -99,7 +99,7 @@ namespace XWData
 	template <typename TEnum>
 	bool FindEnumByName(const FString& Text, const TCHAR* (*NameOf)(TEnum), TEnum& Out)
 	{
-		for (int32 Index = 0; Index < (int32)TEnum::Num; ++Index)
+		for (int32 Index = 0; Index < static_cast<int32>(TEnum::Num); ++Index)
 		{
 			if (Text == NameOf((TEnum)Index)) { Out = (TEnum)Index; return true; }
 		}
@@ -171,7 +171,7 @@ namespace XWData
 	XWCORE_API void RegisterCheck(const TCHAR* Name, TFunction<void(TArray<FString>& OutErrors)> Check);
 
 	/**
-	 * ⭐ 开局前的统一检查（ER-6-10D D-0，用户定）：重读全部数据表，再跑全部跨表校验。
+	 * 开局前的统一检查：重读全部数据表，再跑全部跨表校验。
 	 * 有错就不开局，由界面把错误列表弹出来。
 	 * @return 出错条数（每条都已打 Error 日志）
 	 */
@@ -180,7 +180,7 @@ namespace XWData
 	/** 把一批错打成 Error 日志，前缀表名 */
 	XWCORE_API void LogErrors(const TCHAR* TableName, const TArray<FString>& Errors);
 
-	// --- 显示文字（日语版 T-7） ---
+	// --- 显示文字 ---
 
 	/**
 	 * 数据表只留 Id 和数值，名字、说明在文字表里，键 `<表>.<Id>.<字段>`（如 `Resources.Wheat.Name`）。
@@ -189,7 +189,7 @@ namespace XWData
 	XWCORE_API FString Text(const FString& Table, const FString& Id, const TCHAR* Field, TArray<FString>* OutErrors = nullptr);
 
 	/**
-	 * 文字查找（解耦 J8）：`Text` 拿键去文字表查，查法由文本在 `XWText.cpp` 用 `FXWTextLookupRegistrar` 登记，数据不回头调文本。
+	 * 文字查找：`Text` 拿键去文字表查，查法由文本在 `XWText.cpp` 用 `FXWTextLookupRegistrar` 登记，数据不回头调文本。
 	 * 找到就写进 Out 返回 true；没登记时一律当找不到
 	 */
 	using FTextLookup = bool (*)(const FString& Key, FString& Out);

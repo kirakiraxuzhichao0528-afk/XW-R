@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 //
-// 场景测试（ER-6-11d d2，用户 2026-09-29 定甲）：`Content/XW/Data/Scenarios/*.json`，一个文件一个场景。
+// 场景测试：`Content/XW/Data/Scenarios/*.json`，一个文件一个场景。
 // 一小块铺平的地图 + 写死的人 + 一串动作与检查，对不上就报是哪个场景的第几步。加场景不用重新编译。
 // 格式见规格 12「场景测试」。
 //
@@ -125,7 +125,7 @@ bool FXWCoreScenariosTest::RunTest(const FString& Parameters)
 namespace
 {
 	/**
-	 * XW.Sandbox.Run <沙盘名>（数值统一调 T2，2026-11-12 用户定）：单独跑 `Content/XW/Data/Sandbox/<名>.json` 一份。
+	 * XW.Sandbox.Run <沙盘名>（数值统一调）：单独跑 `Content/XW/Data/Sandbox/<名>.json` 一份。
 	 * 格式同场景测试，多一项 "Params"：{"System.Field": 值}，只在这一份里盖掉 Params.csv 的数，跑完恢复，不改表。
 	 * 不进 XW.Core.Scenarios、不算测试；检查对不上照样报（[XW.Sandbox] 警告）。不带参数列出全部沙盘。
 	 */
@@ -162,7 +162,7 @@ namespace
 				if (P.Value->Type == EJson::Number)
 				{
 					const double N = P.Value->AsNumber();
-					Value = N == FMath::RoundToDouble(N) ? FString::Printf(TEXT("%lld"), (int64)N) : FString::SanitizeFloat(N);
+					Value = N == FMath::RoundToDouble(N) ? FString::Printf(TEXT("%lld"), static_cast<int64>(N)) : FString::SanitizeFloat(N);
 				}
 				else { Value = P.Value->AsString(); }
 				Overrides.Add(P.Key, Value);

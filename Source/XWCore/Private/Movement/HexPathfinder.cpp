@@ -30,6 +30,86 @@ namespace
 	};
 
 	constexpr float UnvisitedCost = TNumericLimits<float>::Max();
+
+	/** 启发函数：六边形距离。每步最小消耗为 1，所以它是可采纳的（不会高估），A* 求出的一定是最优解。距离本身已经考虑了 X 轴环绕 */
+	float Heuristic(const FHexGrid& Grid, int32 TileIndex, int32 GoalTile)
+	{
+		return static_cast<float>(Grid.GetDistance(TileIndex, GoalTile));
+	}
+
+	/** A* 的一步：从 Current 往六个邻格扩展，能更新的邻格记下来路、标好是不是终点，推进开放集 */
+	void ExpandNeighbors(const FHexGrid& Grid, const FWorldMap& Map, const FPathRequest& Request, const FOpenNode& Current,
+		TArray<float>& CostSoFar, TArray<int32>& CameFrom, TArray<bool>& bTerminal, const TArray<bool>& bClosed, TArray<FOpenNode>& Open)
+	{
+		for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
+		{
+			const EHexDirection Direction = static_cast<EHexDirection>(DirIndex);
+			const int32 NeighborIndex = Grid.GetNeighbor(Current.TileIndex, Direction);
+			if (NeighborIndex == INDEX_NONE || bClosed[NeighborIndex])
+			{
+				continue;
+			}
+
+			// 被挡的格子绕开 —— 未绑定时这一句什么都不做
+			if (Request.IsBlocked.IsBound() && Request.IsBlocked.Execute(NeighborIndex))
+			{
+				continue;
+			}
+
+			const FTile& ToTile = Map.GetTile(NeighborIndex);
+			// 地形 + 渡河 + 近海涉水 + 高低差（断崖、没坡的一层落差、孤台）
+			float StepCost = XWMovement::GetMapStepCost(
+				Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams);
+
+			const bool bIsGoal = (NeighborIndex == Request.GoalTile);
+
+			if (StepCost <= 0.0f)
+			{
+				// 终点允许阻挡时，**最后一步**用名义消耗放行。
+				// 光在函数开头跳过预检是不够的 —— A* 扩展时照样会拒绝进入。
+				if (!(Request.bAllowBlockedGoal && bIsGoal))
+				{
+					continue;   // 不可通行
+				}
+				StepCost = Request.CostParams.FlatCost;
+			}
+
+			const float NewCost = CostSoFar[Current.TileIndex] + StepCost;
+
+			// ⚠️ 用 >= 0 而不是 > 0：0 是合法的预算值（移动力耗尽），
+			//    不是"不限"的哨兵。哨兵是负数。
+			if (Request.MaxCost >= 0.0f && NewCost > Request.MaxCost)
+			{
+				continue;   // 超出移动力预算
+			}
+
+			if (NewCost >= CostSoFar[NeighborIndex])
+			{
+				continue;   // 已有更好的路
+			}
+
+			CostSoFar[NeighborIndex] = NewCost;
+			CameFrom[NeighborIndex] = Current.TileIndex;
+
+			// 控制区（文明6）：**走进**敌方控制区的格子就中止移动。
+			// 所以这一格能到，但不能从它继续走 —— 标为终点。从控制区里往外走不受限。
+			const bool bToInZoC = Request.IsInEnemyZoC.IsBound()
+				&& Request.IsInEnemyZoC.Execute(NeighborIndex);
+
+			// 放行进入的不可通行终点同样不能再往外走
+			// 受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
+			const bool bWadeStop = Request.MaxCost >= 0.0f && (XWMovement::StopsOnEnter(ToTile, Request.CostParams)
+				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams));   // 攀岩同样用光移动力
+
+			//   只在按本回合移动力规划时当终点（和进水格同一个写法）；规划整条路（多回合）时不挡，
+			//   实际走到控制区格时由 `MovePersonTo` 清零移动力，下回合接着走
+			bTerminal[NeighborIndex] = (bToInZoC && Request.MaxCost >= 0.0f) || bWadeStop
+				|| (bIsGoal && Request.bAllowBlockedGoal
+					&& !XWMovement::IsStandable(Map, NeighborIndex, Request.CostParams));
+
+			Open.HeapPush({ NewCost + Heuristic(Grid, NeighborIndex, Request.GoalTile), NewCost, NeighborIndex });
+		}
+	}
 }
 
 FHexPathfinder::FHexPathfinder(const FHexGrid& InGrid, const FWorldMap& InMap)
@@ -76,18 +156,9 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 	TArray<bool> bClosed;
 	bClosed.Init(false, TileCount);
 
-	// 启发函数用六边形距离。每步最小消耗为 1，所以它是可采纳的（不会高估），
-	// A* 求出的一定是最优解。距离本身已经考虑了 X 轴环绕。
-	// ⚠️ 有互通的格（门扉）时一步能跨很远，六边形距离会高估 —— 退成不带启发的 Dijkstra，保证最优
-	const bool bLinked = Request.LinkedTiles.Num() > 1;
-	auto Heuristic = [this, &Request, bLinked](int32 TileIndex)
-	{
-		return bLinked ? 0.0f : static_cast<float>(Grid.GetDistance(TileIndex, Request.GoalTile));
-	};
-
 	TArray<FOpenNode> Open;
 	CostSoFar[Request.StartTile] = 0.0f;
-	Open.Add({ Heuristic(Request.StartTile), 0.0f, Request.StartTile });
+	Open.Add({ Heuristic(Grid, Request.StartTile, Request.GoalTile), 0.0f, Request.StartTile });
 	Open.Heapify();
 
 	TArray<int32> Neighbors;
@@ -125,92 +196,7 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 			continue;
 		}
 
-		for (int32 DirIndex = 0; DirIndex < HexDirectionCount; ++DirIndex)
-		{
-			const EHexDirection Direction = static_cast<EHexDirection>(DirIndex);
-			const int32 NeighborIndex = Grid.GetNeighbor(Current.TileIndex, Direction);
-			if (NeighborIndex == INDEX_NONE || bClosed[NeighborIndex])
-			{
-				continue;
-			}
-
-			// ⭐ XY-6：被挡的格子绕开 —— ⚠️ 未绑定时这一句什么都不做
-			if (Request.IsBlocked.IsBound() && Request.IsBlocked.Execute(NeighborIndex))
-			{
-				continue;
-			}
-
-			const FTile& ToTile = Map.GetTile(NeighborIndex);
-			// ⭐ 2026-09-26（ER-6-8）：地形 + 渡河 + 近海涉水 + 高低差（断崖、没坡的一层落差、孤台）
-			float StepCost = XWMovement::GetMapStepCost(
-				Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams);
-
-			const bool bIsGoal = (NeighborIndex == Request.GoalTile);
-
-			if (StepCost <= 0.0f)
-			{
-				// 终点允许阻挡时，**最后一步**用名义消耗放行。
-				// 光在函数开头跳过预检是不够的 —— A* 扩展时照样会拒绝进入。
-				if (!(Request.bAllowBlockedGoal && bIsGoal))
-				{
-					continue;   // 不可通行
-				}
-				StepCost = Request.CostParams.FlatCost;
-			}
-
-			const float NewCost = CostSoFar[Current.TileIndex] + StepCost;
-
-			// ⚠️ 用 >= 0 而不是 > 0：0 是合法的预算值（移动力耗尽），
-			//    不是"不限"的哨兵。哨兵是负数。
-			if (Request.MaxCost >= 0.0f && NewCost > Request.MaxCost)
-			{
-				continue;   // 超出移动力预算
-			}
-
-			if (NewCost >= CostSoFar[NeighborIndex])
-			{
-				continue;   // 已有更好的路
-			}
-
-			CostSoFar[NeighborIndex] = NewCost;
-			CameFrom[NeighborIndex] = Current.TileIndex;
-
-			// 控制区（文明6，ER-6-11d d1-c）：**走进**敌方控制区的格子就中止移动。
-			// 所以这一格能到，但不能从它继续走 —— 标为终点。从控制区里往外走不受限。
-			const bool bToInZoC = Request.IsInEnemyZoC.IsBound()
-				&& Request.IsInEnemyZoC.Execute(NeighborIndex);
-
-			// 放行进入的不可通行终点同样不能再往外走
-			// ⭐ 2026-09-26（6-d）：受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
-			const bool bWadeStop = Request.MaxCost >= 0.0f && (XWMovement::StopsOnEnter(ToTile, Request.CostParams)
-				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams));   // 攀岩同样用光移动力（L2a-3）
-
-			//   只在按本回合移动力规划时当终点（和进水格同一个写法）；规划整条路（多回合）时不挡，
-			//   实际走到控制区格时由 `MovePersonTo` 清零移动力，下回合接着走
-			bTerminal[NeighborIndex] = (bToInZoC && Request.MaxCost >= 0.0f) || bWadeStop
-				|| (bIsGoal && Request.bAllowBlockedGoal
-					&& !XWMovement::IsStandable(Map, NeighborIndex, Request.CostParams));
-
-			Open.HeapPush({ NewCost + Heuristic(NeighborIndex), NewCost, NeighborIndex });
-		}
-
-		// 门扉互通（神的专属区域）：从互通的一格直接一步到另一格，名义消耗
-		if (bLinked && Request.LinkedTiles.Contains(Current.TileIndex))
-		{
-			for (int32 Linked : Request.LinkedTiles)
-			{
-				if (Linked == Current.TileIndex || !Grid.IsValidIndex(Linked) || bClosed[Linked]) { continue; }
-				if (Request.IsBlocked.IsBound() && Request.IsBlocked.Execute(Linked)) { continue; }
-				if (!XWMovement::IsStandable(Map, Linked, Request.CostParams)) { continue; }
-				const float NewCost = CostSoFar[Current.TileIndex] + Request.CostParams.FlatCost;
-				if (Request.MaxCost >= 0.0f && NewCost > Request.MaxCost) { continue; }
-				if (NewCost >= CostSoFar[Linked]) { continue; }
-				CostSoFar[Linked] = NewCost;
-				CameFrom[Linked] = Current.TileIndex;
-				bTerminal[Linked] = Request.IsInEnemyZoC.IsBound() && Request.IsInEnemyZoC.Execute(Linked) && Request.MaxCost >= 0.0f;
-				Open.HeapPush({ NewCost, NewCost, Linked });
-			}
-		}
+		ExpandNeighbors(Grid, Map, Request, Current, CostSoFar, CameFrom, bTerminal, bClosed, Open);
 	}
 
 	return Result;   // 无路可达
@@ -281,7 +267,7 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 				Map, Current.TileIndex, NeighborIndex, Direction, CostParams);
 			if (StepCost <= 0.0f)
 			{
-				continue;   // 不可通行（含高低差，2026-09-26）
+				continue;   // 不可通行（含高低差）
 			}
 
 			const float NewCost = CostSoFar[Current.TileIndex] + StepCost;
@@ -294,10 +280,10 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 
 			const bool bToInZoC = IsInEnemyZoC.IsBound()
 				&& IsInEnemyZoC.Execute(NeighborIndex);
-			// 进水会停的只剩 `bWaterPassable` 那种（航海、克苏鲁在海上不停，2.0 落地 B2）
+			// 进水会停的只剩 `bWaterPassable` 那种（航海、克苏鲁在海上不停）
 			const bool bWadeStop = XWMovement::StopsOnEnter(Map.GetTile(NeighborIndex), CostParams)
-				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, CostParams);   // 攀岩同样用光移动力（L2a-3）
-			bTerminal[NeighborIndex] = bToInZoC || bWadeStop;   // 走进控制区就停（ER-6-11d d1-c）
+				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, CostParams);   // 攀岩同样用光移动力
+			bTerminal[NeighborIndex] = bToInZoC || bWadeStop;   // 走进控制区就停
 
 			Open.HeapPush({ NewCost, NewCost, NeighborIndex });
 		}

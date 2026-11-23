@@ -69,15 +69,13 @@ using FResourceId = TXWId<FXWResourceTag>;
 
 /**
  * 改良设施 ID —— 指向**静态类型表**。一格最多一个。
- *
- * ⏳ 「被掠夺」状态尚未决定要不要做（M7 军事系统已落地，这条仍未定）。
  */
 using FImprovementId = TXWId<FXWImprovementTag>;
 
 /**
  * 神迹 ID —— ⚠️ 指向**运行时实例**，不是静态类型。
  *
- * 与资源/改良不同，神迹需要两层（设计文档 L0-5）：
+ * 与资源/改良不同，神迹需要两层：
  *   - **模板**：这类神迹叫什么、有什么效果（静态内容）
  *   - **实例**：地图上实际存在的这一个 —— 在哪、什么状态、醒没醒
  *
@@ -88,7 +86,7 @@ using FImprovementId = TXWId<FXWImprovementTag>;
  *
  * 【多格神迹】让相邻几格指向**同一个实例 ID** 即可，不需要额外机制。
  *
- * ⏳ 实例表**至今未建**。M0.3 生成神迹时先发临时 ID，沿用到现在。
+ * 实例表没有建：生成神迹时发的是临时 ID。
  */
 using FLandmarkId = TXWId<FXWLandmarkTag>;
 
@@ -96,7 +94,5 @@ using FLandmarkId = TXWId<FXWLandmarkTag>;
 // ⚠️ 领土**没有**「地块归属」ID —— 唯一真相是
 //   FCity::OwnedTiles（正向）与 FCityRegistry::GetTileOwner（反向）。
 //
-//   连带作废的还有原来那条规则「文明灭亡后槽位若被复用，旧地块会静默
-//   归到新文明名下，所以灭亡时必须显式清理地块」—— 载体没了，规则自然消失。
-//   城市销毁时清理反向索引的逻辑在 FCityRegistry 里，已经有了。
+//   所以文明灭亡时不用另外清理地块；城市销毁时清理反向索引的逻辑在 FCityRegistry 里。
 // ---------------------------------------------------------------------------

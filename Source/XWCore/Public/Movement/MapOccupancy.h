@@ -53,7 +53,7 @@ public:
 
 	/**
 	 * 这格是否处在**敌对者的控制区**内 —— 即它自身或相邻格上有**站着的**、与 Viewer 敌对的人
-	 * （口径 `XWRelations::BlocksZoneOfControl`：敌对的挡，外交关系「戒备」的也挡。外交 w1）。
+	 * （口径 `XWRelations::BlocksZoneOfControl`：敌对的挡，外交关系「戒备」的也挡。）。
 	 * 倒下的人不施加控制区。
 	 */
 	bool IsInHostileZoneOfControl(int32 TileIndex, const FPerson& Viewer,
@@ -62,7 +62,7 @@ public:
 	int32 GetOccupiedTileCount() const { return TileToPeople.Num(); }
 
 	/**
-	 * MF.7 存档：直接存每格的人列表 —— ⚠️ 不用 Rebuild 重建，
+	 * 存档：直接存每格的人列表 —— ⚠️ 不用 Rebuild 重建，
 	 * 同格多人的先后顺序会影响后续逻辑，重建出来的顺序和原来不一定一样。
 	 */
 	friend FArchive& operator<<(FArchive& Ar, FMapOccupancy& Occ)
