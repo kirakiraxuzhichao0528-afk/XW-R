@@ -15,6 +15,7 @@
 #include "World/Oracles.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
+#include "World/YogAbilities.h"
 
 const TCHAR* GetYearReportColumnId(EYearReportColumn Column)
 {
@@ -69,7 +70,7 @@ namespace
 		}
 	}
 
-	// 急报：火山瞭望塔的「先知道」（VolcanoWarningTurns；附近有活跃的火山）
+	// 急报：火山的「先知道」——有瞭望塔（VolcanoWarningTurns）的城附近、或无所不知那一片里有活跃的火山
 	void AddVolcanoWarnings(const FXWWorld& World, FCivilizationHandle Civ, TArray<FYearReportLine>& Out)
 	{
 		TArray<FCityHandle> Cities;
@@ -92,6 +93,17 @@ namespace
 					break;
 				}
 			}
+		}
+		// 无所不知那一片里活跃的火山（瞭望塔已经报过的那座不重复报）
+		TSet<int32> Seen;
+		XWYogAbilities::AddPresenceSight(World, Civ, Seen);
+		for (const int32 Volcano : Volcanoes)
+		{
+			if (!Seen.Contains(Volcano) || Out.ContainsByPredicate([Volcano](const FYearReportLine& X) { return X.Tile == Volcano && X.Icon == TEXT("Volcano"); })) { continue; }
+			FYearReportLine& L = Add(Out, EYearReportColumn::Urgent, XWText::Str(TEXT("Report.VolcanoSeen")));
+			L.Icon = TEXT("Volcano");
+			L.Tile = Volcano;
+			L.bUrgent = true;
 		}
 	}
 
