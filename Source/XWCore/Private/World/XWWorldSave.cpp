@@ -149,8 +149,6 @@ void FXWWorld::SerializeLedgersAndGods(FArchive& Ar, TFunctionRef<void(const TCH
 	Ar << OuterArrivals;
 	Mark(TEXT("GodWars"));   // 神战
 	Ar << GodWars;
-	Mark(TEXT("Ultimates"));   // 大招
-	Ar << Ultimates;
 
 	Mark(TEXT("Appearances"));   // 外观旁表
 	XWArchive::SerializeSorted(Ar, Appearances);

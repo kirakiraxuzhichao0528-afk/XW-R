@@ -56,7 +56,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Path"), TEXT("Radius"), TEXT("Cost"), TEXT("Ops"), TEXT("Grievance"), TEXT("Mythic") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Path"), TEXT("Radius"), TEXT("Cost"), TEXT("Ops"), TEXT("Grievance") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Ultimates.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -70,7 +70,6 @@ namespace
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Radius")), D.Radius, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Cost")), D.Cost, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Grievance")), D.Grievance, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("Mythic")), D.bMythic, OutErrors);
 			TArray<FString> Parts;
 			T.Get(Row, C(TEXT("Ops"))).ParseIntoArray(Parts, TEXT("|"));
 			for (FString& Op : Parts)
@@ -397,7 +396,6 @@ bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32
 	Out.Grievance = D->Grievance;
 	Out.DivinityBefore = X->Civilization.IsSet() ? XWHoldings::Get(World, FHolder::Treasury(X->Civilization), EYieldType::Divinity) : 0.0f;
 	Out.DivinityAfter = Out.DivinityBefore - D->Cost;
-	Out.bMythic = D->bMythic;
 	return true;
 }
 
@@ -438,7 +436,6 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 	XWGodKingdom::SyncOne(World, Caster);   // 神国：神性跟着少
 	X = World.GetEntities().FindPerson(Caster);
 	if (CastListener()) { CastListener()(World, Caster); X = World.GetEntities().FindPerson(Caster); }   // 神谕「万门归一」
-	if (D.bMythic) { X->bMythicFormActive = true; World.Ultimates.Mythic.AddUnique(Caster); }
 	const FCivilizationHandle Civ = X->Civilization;
 	const FString Name = X->Name;
 	FArea A;
@@ -469,8 +466,6 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Ta
 
 void TickYear(FXWWorld& World)
 {
-	for (FPersonHandle H : World.Ultimates.Mythic) { if (FPerson* X = World.GetEntities().FindPerson(H)) { X->bMythicFormActive = false; } }   // 放的那一年过去了
-	World.Ultimates.Mythic.Reset();
 	// 别国的准神（世界构造「谁会用」）：每位每年判一次；谨慎的只在亡国关头对围城的敌人用，有野心或心境失控的主动对开战的国用；主角归玩家
 	TArray<FPersonHandle> Quasi;
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& X)

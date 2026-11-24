@@ -549,8 +549,6 @@ public:
 	FOuterArrivals OuterArrivals;
 	/** 神战：正在打的每一场（读写走 `XWGodWar`） */
 	FGodWars GodWars;
-	/** 大招：今年开了神话形态的人（读写走 `XWUltimates`） */
-	FUltimateState Ultimates;
 	/** 敕令：各国每道敕令上次下的回合、年号、谋划、过审许诺（读写走 `XWEdicts`） */
 	FWorldEdicts Edicts;
 	/** 奏章：奏章记录、代批的分工、年终奏报比的去年（读写走 `XWMemorials`） */

@@ -22,7 +22,6 @@ struct FUltimateDef
 	float Cost = 2000.0f;
 	TArray<FName> Ops;
 	float Grievance = 60.0f;
-	bool bMythic = true;
 };
 
 /** 参数（`Params.csv` 的 Ultimate 段） */
@@ -54,13 +53,6 @@ enum class EUltimateResult : uint8
 
 XWCORE_API const TCHAR* GetUltimateResultId(EUltimateResult Result);
 
-/** 大招的世界状态（存档一段 `Ultimates`）：今年开了神话形态的人（第二年关） */
-struct FUltimateState
-{
-	TArray<FPersonHandle> Mythic;
-	friend FArchive& operator<<(FArchive& Ar, FUltimateState& S) { Ar << S.Mythic; return Ar; }
-};
-
 namespace XWUltimates
 {
 	XWCORE_API const TArray<FUltimateDef>& GetAll();
@@ -89,7 +81,6 @@ namespace XWUltimates
 		float Grievance = 0.0f;
 		float DivinityBefore = 0.0f;
 		float DivinityAfter = 0.0f;
-		bool bMythic = false;
 	};
 	XWCORE_API bool PreviewSwap(const FXWWorld& World, FPersonHandle Caster, int32 TileA, int32 TileB, FSwapPreview& Out);
 
@@ -99,6 +90,6 @@ namespace XWUltimates
 	using FCastListener = void (*)(FXWWorld& World, FPersonHandle Caster);
 	XWCORE_API void SetCastListener(FCastListener Listener);
 
-	/** 每年：去年开的神话形态关掉；别国的准神照性格判一次要不要放 */
+	/** 每年：别国的准神照性格判一次要不要放 */
 	XWCORE_API void TickYear(FXWWorld& World);
 }
