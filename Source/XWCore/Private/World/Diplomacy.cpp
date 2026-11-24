@@ -986,7 +986,7 @@ namespace
 		}
 	}
 
-	/** ③b 边界：站在不让进的领土里的外国人，传送到最近的境外空格（协议到期、转戒备、对方刚解开拓疆、城易手都走这一条） */
+	/** ③b 边界：站在不让进的领土里的外国人，传送到最近的境外空格（协议到期、转戒备、对方刚解开边境控制、城易手都走这一条） */
 	void TickBorders(FXWWorld& World)
 	{
 		FEntityRegistry& Entities = World.GetEntities();
@@ -1317,7 +1317,7 @@ bool MayTraderEnter(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
 {
 	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
 	if (!City || !City->Civilization.IsSet() || !Civ.IsSet() || City->Civilization == Civ) { return true; }
-	return XWRelations::GetState(World.GetEntities(), Civ, City->Civilization) != EDiplomaticState::Guarded;   // 交战能进；戒备不能进；和平不受拓疆 / 开放边界限制
+	return XWRelations::GetState(World.GetEntities(), Civ, City->Civilization) != EDiplomaticState::Guarded;   // 交战能进；戒备不能进；和平不受边境控制 / 开放边界限制
 }
 
 

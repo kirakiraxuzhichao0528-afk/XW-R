@@ -8,10 +8,10 @@
 class FXWWorld;
 
 /**
- * 城防（规格 07「城市攻防」）。城市自己不是战斗体：攻和守都由城里的一个人代行。
+ * 城防。城市自己不是战斗体：攻和守都由城里的一个人代行。
  *
- * 候选：城里的市民，站得起来；城所属文明进入古典以后只算非凡者（远古凡人也算）。
- * 承受守军：候选里有效耐力 + 智力最高；出手守军：有效力量 + 智力最高（相同取先登记的）。
+ * 候选：城里站着的成年市民（神格的人不算）；有非凡者就只算非凡者，一个都没有时凡人推一个「民兵首领」（见 `GetCandidates`）。
+ * 承受守军：候选里有效耐力 + 智力最高（兵营线练兵岗位在岗的优先）；出手守军：有效力量 + 智力最高（相同取先登记的）。
  * 打市中心格就是打承受守军；城里的人挨打一律吃城防减伤（星给；减去攻方的攻城忽视）。
  */
 namespace XWCityDefense
@@ -40,7 +40,7 @@ namespace XWCityDefense
 	/** 这座城的城防减伤（0~1）：星给的 `WallReduction` 取最高一级；有了它，再加岗位与国策给的 `WallReductionBonus` */
 	XWCORE_API float GetWallReduction(const FXWWorld& World, FCityHandle City);
 
-	/** 攻方能忽视多少城防减伤（0~1）：文明解开「攻城」+ 装着的术式的攻城忽视（破垣） */
+	/** 攻方能忽视多少城防减伤（0~1）：文明解开「攻城」（星位图「垒石」）就是 `Combat.SiegeIgnorePercent`，没解开是 0 */
 	XWCORE_API float GetSiegeIgnore(const FXWWorld& World, FPersonHandle Attacker);
 
 	/** 攻方和这座城敌对吗：不同文明、而且在交战；怪物、没文明的人照旧算敌对 */

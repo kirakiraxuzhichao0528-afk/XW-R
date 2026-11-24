@@ -286,7 +286,7 @@ void FXWWorld::ResolveCombatAndGods()
 	XW_TICK(XWBuildingPosts::TickTurn(*this));   // 建筑岗位：在岗的人加熟练、静修（拜师在入门）
 	XW_TICK(XWSequence::TickCondense(*this));   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性
 	XW_TICK(XWDivinityFlow::TickGods(*this));   // 神自己恢复神性、信徒供奉；神性 0 的陨落
-	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：按神所爱的原始欲望积累注视度、到线就注视
+	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：神所爱没写进关系网络的先写、按注视度重算恩赐（注视度在关系变化的当场积累）
 	XW_TICK(XWSequence::TickGodPick(*this));   // 神挑：旧日挑本途径注视最深的天使，被挑中的结了果实、带够叶子就容纳成准神
 	XW_TICK(XWMissionary::TickPreaching(*this));   // 传教进度 +1、满了判定（在战斗之后，这回合进入战斗的会被打断）
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城
@@ -296,7 +296,7 @@ void FXWWorld::ResolveCombatAndGods()
 	// 外神：外层开口后排队落地，在地上的（含降临的旧日）每年祸害周围的城
 	XW_TICK(XWOuterGods::TickArrivals(*this));
 	XW_TICK(XWOuterGods::TickHarm(*this));
-	XW_TICK(XWUltimates::TickYear(*this));   // 大招：去年的神话形态关掉、别国准神照性格判要不要放
+	XW_TICK(XWUltimates::TickYear(*this));   // 大招：别国准神照性格与局面判要不要放
 	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：进神战前对齐国库
 	XW_TICK(XWGodWar::TickYear(*this));   // 神战：结算每一场、别国照规则兜底组队
 	XW_TICK(XWGodKingdom::SyncAll(*this));   // 神国：神战里神挨的打从国库扣

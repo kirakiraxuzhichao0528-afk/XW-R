@@ -16,23 +16,28 @@ struct FCombatParams;
 
 /**
  * ============================================================================
- * 战斗：血量、出手、伤害与重伤
+ * 战斗：血量、出手、伤害与倒下
  * ============================================================================
  *
- * 【输了是**重伤**，不是死】
+ * 【血打空是**倒下**，不是死】
  *
  *   ```
- *   血 ≤ 0  →  重伤（`FPerson::bIncapacitated`）—— **不调 KillPerson**
- *              ├─ 不能移动、不能上岗、不能攻击
- *              ├─ 可以被喂神性（与"不能上岗"相反）
+ *   血（= 神性）≤ 0  →  倒下（`FPerson::bIncapacitated`，系统卡叫「濒死」）—— **不调 KillPerson**
+ *              ├─ 不能移动、不能上岗、不能出手；不施加控制区
  *              ├─ **不占格**          ← 敌人走得进来
- *              ├─ 自愈，回到 30% 站起来
- *              └─ 被 `Execute` 处决 → **那才是死**
+ *              ├─ 在地图上：伤兵池每回合 × `WoundedDecayPerTurn`，满 `DownedDeathTurns` 回合直接死（`TickDowned`）
+ *              ├─ 同一格的敌对者处决（`ExecuteFallen` → `Execute` → `KillPerson`）或俘获（`Captives.h`）
+ *              ├─ 同一格的同一边救回最近的城（`RescueFallen`），当场站起来
+ *              ├─ 同一格本文明的人移动时把他一起带走（`XWMovement::MovePersonTo`）
+ *              └─ 在自己的城里回血，回到上限的 `StandUpRatio` 就站起来（`TickRecovery`）
  *   ```
  *
- *   守恒的账因此简单：重伤的人**还活着** ——
- *      理性和神性都还在他身上，两条守恒照旧算他，一分不差。
- *      真正动账的是 `Execute`，而它走的是现成的 `KillPerson`。
+ *   准神（`XWGodKingdom::IsKingdomGod`）倒下不死：神性就是国库，到 0 只是虚弱到极点；
+ *      不靠城里回补，国库还有神性时年末站起来（`GodKingdom.cpp`）。
+ *   没建国的开国者受犹格注视，别人打不倒他（`ApplyDamage`，犹格文明的人出手除外）。
+ *
+ *   守恒的账因此简单：倒下的人**还活着** —— 理性一点没动，守恒照旧算他。
+ *      真正动账的是死（处决或倒下到期），走的是现成的 `KillPerson`。
  *
  * 【「不占格」和「打赢占格」是配套的】
  *
@@ -44,15 +49,10 @@ struct FCombatParams;
  *
  * 【倒下的人与 1UPT】
  *
- *   `XWMovement::CanStandAt` 把重伤者排除出计数，于是：
+ *   `XWMovement::CanStandAt` 把倒下的人排除出计数，于是：
  *     - 一格上可以是「3 个站着的人 + N 个躺着的人」
  *     - **异文明也能同格** —— 只要对方全躺着（这正是处决要的）
- *     - ⏳ 躺着的人**不设上限**
- *
- * 【待定】
- *
- *   ⏳ 序列对「重伤战败死亡」的影响 —— 先占位
- *   重伤者**仍然施加控制区** —— 待定
+ *     - 躺着的人**不设上限**
  * ============================================================================
  */
 
@@ -136,7 +136,7 @@ namespace XWCombat
 	XWCORE_API float GetHealth(const FPerson& Person, const FCombatParams& Params);
 
 	/**
-	 * 扣血。归零 = **重伤**，**不调 `KillPerson`**。
+	 * 扣血。归零 = **倒下**，**不调 `KillPerson`**。
 	 * @param bByYog 打的人是犹格文明的：没建国的开国者受犹格注视的保护不算
 	 * @return 这一下是不是把他**打倒了**
 	 */
@@ -296,15 +296,15 @@ namespace XWCombat
 	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct`） */
 	XWCORE_API float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle City);
 
-	// --- 重伤的两条出路 -----------------------------------------------
+	// --- 处决 ---------------------------------------------------------
 
 	/**
-	 * **处决**一个重伤的人 —— 这才是死。
+	 * **处决**一个倒下的人 —— 这才是死（倒下的怪物走 `MonsterSlain`）。
 	 *
 	 * 走现成的 `FXWWorld::KillPerson`：理性回归犹格、
 	 *    体内神性散在原地，两条守恒都不破。
 	 *
-	 * 只对**重伤**的人生效 —— 站着的人不能被"处决"，那是战斗的事。
+	 * 只对**倒下**的人生效 —— 站着的人不能被"处决"，那是战斗的事。
 	 *
 	 * `Slayer` 会拿走他身上的**特质** ——
 	 *    那正是「杀掉对方的准神来抢特质」的落点。
@@ -314,7 +314,7 @@ namespace XWCombat
 
 	// --- 倒下的人：处决 / 救助 ---------------------------------------------
 	//
-	//   倒下满 `DownedDeathTurns`（5）回合直接死；期间伤兵池每回合衰减。
+	//   地图上倒下满 `DownedDeathTurns`（5）回合直接死（准神除外）；期间伤兵池每回合衰减。
 	//   两件事都要**站在同一格**（倒下的人不占格），各花一次攻击次数、清空剩余移动力。
 	//   俘获见 `Captives.h`。
 
@@ -335,15 +335,16 @@ namespace XWCombat
 	XWCORE_API EFallenActionResult CanRescueFallen(const FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen);
 
 
-	/** 每回合：地图上倒下的人伤兵池衰减、满回合数就死；站起来的清掉倒下回合 */
+	/** 每回合：地图上倒下的人伤兵池衰减、满回合数就死（准神不死，怪物走 `MonsterSlain`）；站起来的清掉倒下回合 */
 	XWCORE_API void TickDowned(FXWWorld& World);
 
 	// --- 每回合 -------------------------------------------------------
 
 	/**
-	 * 自愈：每回合回一点，回到 `StandUpRatio` 就**站起来**。
-	 *
-	 * 不自愈的话第一次挨打就永久报废 —— 那和死没区别。
+	 * 回血（征兵链）：
+	 *   自己城里的人（准神除外：神性就是国库）先回伤兵池、再按城的征兵速度回阵亡那份，倒下的回到上限的 `StandUpRatio` 就**站起来**；
+	 *   交战中的城每人每回合最多回上限的 `CityEngagedRecoveryPct`，被包围的城不回；
+	 *   野外站着、这回合没交手的本国人回上限的 `FieldRecoveryPct`，花 `FieldRecoveryGold` 金。
 	 */
 	XWCORE_API void TickRecovery(FXWWorld& World);
 

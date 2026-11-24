@@ -65,7 +65,7 @@ namespace XWSpatial
 
 	/**
 	 * 格的筛选（借 Unciv 的 tileFilter）：`City` 有城（市中心）· `Capital` 首都的市中心 · `Water` 水 ·
-	 * `Terrain.<Id>` · `Feature.<Id>` · `District.<类型 Id>` 有这种区域；格的效果条件「在某物 N 格内」「周围有几格某物」用它
+	 * `Landmark` 有神迹 · `Terrain.<Id>` 这种地形 · `Feature.<Id>` 这种地貌；格的效果条件「在某物 N 格内」「周围有几格某物」用它
 	 */
 	XWCORE_API bool MatchesTileFilter(const FXWWorld& World, int32 Tile, const FString& Filter);
 	XWCORE_API bool IsKnownTileFilter(const FString& Filter);

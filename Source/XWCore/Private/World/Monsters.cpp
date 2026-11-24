@@ -341,7 +341,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 	const FMonsterDef* Def = Find(Monster->MonsterSpecies);
 	FString Note = FString::Printf(TEXT("%s died"), *Monster->Name);
 
-	// --- 掉落：击杀者有文明才掉（没文明的人、没有击杀者都不掉）---
+	// --- 掉落：击杀者有文明进他文明的库存；没文明的人、没有击杀者就留在那一格 ---
 	const FPerson* By = World.GetEntities().FindPerson(Killer);
 	FCivilization* Civ = By ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
 	const FMonsterDropDef* Drop = Def ? FindDrop(Def->Tier) : nullptr;
@@ -804,8 +804,8 @@ void TickNests(FXWWorld& World)
 
 int32 ResolveDeaths(FXWWorld& World)
 {
-	// （原 B-12）起怪物也倒下：神性打空不再当场死，满回合死、被处决、被献祭时才走 `Slay`。
-	// 这里只清掉旧的待死名单（读老存档时可能还有）
+	// 怪物也倒下：神性打空不当场死，倒下满回合或被处决时才走 `Slay`。
+	// 这里只清掉待死名单
 	World.PendingMonsterDeaths.Reset();
 	return 0;
 }

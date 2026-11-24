@@ -787,7 +787,7 @@ Disaster,VolcanicSoilChance,0.3,火山喷发：波及的空地变火山土的几
 Disaster,QuakeMinProximity,150,地震：城心离板块边界至少多近才会遇到（0 远 ~ 255 正在边界上）
 Disaster,QuakePillageChance,0.2,地震：城里每块改良被毁的几率
 Disaster,QuakeBuildingChance,0.1,地震：城里每栋楼降一级的几率（一级的拆掉）
-Disaster,QuakeBuildingChanceMajor,0.3,大地震：同上；城墙线必降一级
+Disaster,QuakeBuildingChanceMajor,0.3,大地震：城里每栋楼降一级的几率；另外城里级别最高的一栋（同级取格号小的）必降一级
 Disaster,QuakeDeaths,2,地震：死几个凡人
 Disaster,QuakeDeathsMajor,6,大地震：死几个凡人
 Disaster,QuakeOreYears,3,地震过后矿藏露出几年

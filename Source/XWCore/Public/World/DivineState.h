@@ -36,7 +36,7 @@ struct FRandomStream;
  */
 
 // 从神身上分化出来的特质是道具：`FItemInstance`（Category = "Trait"）——
-//    查询走 `XWItems::IsTrait` / `GetTraitsOf` / `GetLooseTraits`。
+//    判断走 `XWItems::IsTrait`（类别 `XWItems::GetTraitCategory`）。
 
 
 

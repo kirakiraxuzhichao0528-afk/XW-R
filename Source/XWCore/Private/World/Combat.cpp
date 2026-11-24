@@ -189,7 +189,7 @@ bool ApplyDamage(FPerson& Person, float Damage, const FCombatParams& Params, boo
 
 
 // ---------------------------------------------------------------------------
-// 重伤的两条出路
+// 处决、救助
 // ---------------------------------------------------------------------------
 
 bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
