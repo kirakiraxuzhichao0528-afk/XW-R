@@ -2,7 +2,7 @@
 # 日本語訳は第 22 歩まで中国語の仮置き。C3 第 20 步：探索点与神迹、地块（规格-20 三之二、三之三）。键只许字母数字点下划线；说明里不用半角逗号
 # 传闻、对周边、危险提示、味道句是占位（用户定稿前只写中文）
 UI.Explore.Title,探索地点と神跡
-UI.Explore.Flavor,神が堕ちた地には、今もなお守るものがある。
+UI.Explore.Flavor,神の堕ちた地に、今も守り手がいる。
 UI.Explore.Found,発見済み
 UI.Explore.Fighting,討伐中
 UI.Explore.Maps,宝の地図
@@ -70,7 +70,7 @@ UI.Explore.Nearby.Revelation,立ち入れないが、攻略すると宝が一つ
 UI.Explore.Nearby.Sanctuary,傍らにいる者は回復が早く守りも固い。
 UI.Explore.Nearby.Calamity,近づくと危険：火山は噴火し、深淵は人を呑む。
 UI.Explore.GroupLeaves,落ち葉の地
-UI.Explore.LeavesSummary,自国が宝の地図を持つ地{N}か所 · 探査中{P}
+UI.Explore.LeavesSummary,宝の地図{N}か所 · 探査中{P}
 UI.Explore.LeavesFooter,自国が宝の地図を持つ落ち葉の地のみ表示。
 UI.Explore.Probing,探査中
 UI.Explore.NotSent,未派遣

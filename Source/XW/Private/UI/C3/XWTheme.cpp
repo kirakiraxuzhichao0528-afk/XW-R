@@ -114,6 +114,11 @@ namespace XWTheme
 					{
 						FCompositeSubFont& Ja = F.Font->SubTypefaces.AddDefaulted_GetRef();
 						Ja.Cultures = TEXT("ja");
+						// Slate 只在子字体写了字符范围时才用它：假名、CJK 标点、汉字、全角；数字与拉丁字母仍走默认字体（宽度和中文一样）
+						for (const FInt32Range& Range : { FInt32Range(0x3000, 0x3100), FInt32Range(0x31F0, 0x3200), FInt32Range(0x3400, 0x4DC0), FInt32Range(0x4E00, 0xA000), FInt32Range(0xF900, 0xFB00), FInt32Range(0xFF00, 0xFFF0) })
+						{
+							Ja.CharacterRanges.Add(Range);
+						}
 						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Regular)).Font = FFontData(JR);
 						Ja.Typeface.Fonts.Add_GetRef(FTypefaceEntry(Bold)).Font = FFontData(JB);
 					}

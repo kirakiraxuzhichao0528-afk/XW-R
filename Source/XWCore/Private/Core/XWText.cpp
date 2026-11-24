@@ -135,7 +135,7 @@ void SetLanguage(const FString& Culture)
 	const bool bChanged = Next != Current();
 	Current() = Next;
 	if (!Loaded()) { TArray<FString> Errors; Reload(Errors); XWData::LogErrors(TEXT("Text"), Errors); }
-	else if (bChanged) { ++Revision(); }
+	else if (bChanged) { ++Revision(); XWData::RefreshTexts(); }   // 数据表里缓存的显示文字（建筑名等）跟着换语言
 }
 
 uint32 GetRevision()

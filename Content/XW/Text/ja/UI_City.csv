@@ -144,7 +144,7 @@ UI.City.LockedList,解放待ち：{List}
 # 民心
 UI.City.BlockMorale,民心
 UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
-UI.City.MoraleSummary,{Civ}に傾倒：寝返りの危険{Risk}　他の神を信奉{Cult}%
+UI.City.MoraleSummary,傾倒先：{Civ}　寝返りの危険：{Risk}　他の神を信奉{Cult}%
 UI.City.RiskNone,なし
 UI.City.RiskLow,低
 UI.City.RiskHigh,高

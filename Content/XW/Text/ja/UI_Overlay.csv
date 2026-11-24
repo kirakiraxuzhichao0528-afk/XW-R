@@ -41,5 +41,5 @@ UI.Overlay.Legend.VolcanoNote,活動中
 UI.Overlay.Legend.OmenNote,破線の円
 UI.Overlay.Legend.PresenceNote,一年に一か所
 UI.Overlay.KeyLeft,左クリック
-UI.Overlay.KeyMark,印：対応するパネルを開く
-UI.Overlay.KeyLens,レンズ：切り替え
+UI.Overlay.KeyMark,印：パネルへ
+UI.Overlay.KeyLens,レンズ切替

@@ -12,7 +12,7 @@ UI.Market.Empty,なし
 UI.Market.LaterStep,第{N}段階で接続
 UI.Market.GroupGear,装備
 UI.Market.GroupLeaf,理性の葉
-UI.Market.GroupMaps,宝の地図と図面の写し
+UI.Market.GroupMaps,宝の地図と図面
 UI.Market.GroupLuxury,珍品
 UI.Market.GroupStrategic,戦略資源
 UI.Market.GroupSummary,自国で使えるもの{Need}点 · 全{N}点 · 最安{Low}金貨

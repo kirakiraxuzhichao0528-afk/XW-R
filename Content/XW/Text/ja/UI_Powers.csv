@@ -10,11 +10,11 @@ UI.Powers.KinSense,万子同感
 UI.Powers.KinSense.Tip,一人を見通す：今年はその者のパネルがすべて開き、心の声も聴ける。アダムが囚われている間は化身に貸し与えられる。
 UI.Powers.BloodPull,血脈牽引
 UI.Powers.BloodPull.Tip,自国が進めている任務の次の判定を、良い側へ一段押し上げる。化身は恐怖を覚える。
-UI.Powers.PlaceFree,一帯を見るのは無料
-UI.Powers.NeedUnsealed,必要：禁制の解除
+UI.Powers.PlaceFree,見るのは無料
+UI.Powers.NeedUnsealed,必要：禁制解除
 UI.Powers.NeedDivinity,必要：国庫の神性{N}
 UI.Powers.Cooldown,クールダウン中 残り{N}年
-UI.Powers.NeedErrands,任務パネルで使う
+UI.Powers.NeedErrands,任務欄で使う
 UI.Powers.AdamLentHead,アダムの貸与
 UI.Powers.AimHint,左クリックで地図のマスを選択 · 右クリックでキャンセル
 UI.Menu.ViewPerson,人物を見る
@@ -27,11 +27,11 @@ UI.Menu.SummonInCourt,年中の突発的な謁見：第5段階
 UI.Menu.NeedOwnPerson,必要：自国の人物
 UI.Menu.ShowOnMap,地図で表示
 UI.Menu.PlaceFree,一帯を見るのに神性は消費しない
-UI.Menu.FirstFree,今年の初回は無料
+UI.Menu.FirstFree,今年初回無料
 UI.Menu.Divinity,神性{N}
 UI.Menu.AdamLent,神性は不要
 UI.Menu.SeenThisYear,今年はすでに一か所を見た
-UI.Menu.NeedCourtEnd,必要：臨世を終える
+UI.Menu.NeedCourtEnd,必要：臨世終了
 UI.Menu.NoOwner,無主の地
 UI.Menu.OwnCiv,自国
 UI.Menu.Lord,城主 {Who}

@@ -3,7 +3,7 @@
 
 # 页头
 UI.Stars.Title,星位図
-UI.Stars.Flavor,群星は一本の道を成すが、凡人の目に映るのは足元の数粒だけ。
+UI.Stars.Flavor,星は道を成すが、凡人には足元の数粒しか見えぬ。
 UI.Stars.Researching,研究中
 UI.Stars.LitCount,点灯済み
 UI.Stars.Of,{A} / {B}

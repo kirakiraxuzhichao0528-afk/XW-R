@@ -18,7 +18,7 @@ UI.NewGame.RandomSeed,ランダムシード
 UI.NewGame.Regen,再生成
 UI.NewGame.AdvancedOpen,詳細設定（展開）
 UI.NewGame.AdvancedClose,詳細設定（折りたたむ）
-UI.NewGame.Defaults,初期設定に戻す
+UI.NewGame.Defaults,既定に戻す
 UI.NewGame.On,オン
 UI.NewGame.Off,オフ
 UI.NewGame.Generating,生成中……

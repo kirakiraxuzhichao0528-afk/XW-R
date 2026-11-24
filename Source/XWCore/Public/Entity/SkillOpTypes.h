@@ -382,7 +382,7 @@ enum class EMagnitudeSource : uint8
 	/** 触发它的那次伤害的百分比（黄衣回音剧场） */
 	PercentOfTriggerDamage,
 
-	/** **神性上限**的百分比（呓语 / 蜕 / 全部神话形态的每回合消耗） */
+	/** **神性上限**的百分比（呓语 / 蜕的每回合消耗） */
 	PercentOfMaxTroops,
 
 	/** 当前兵力的百分比（没有内容在用） */

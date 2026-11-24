@@ -1,9 +1,9 @@
 ﻿Key,Text
 # C3 第 14 步：教廷（规格-14，系统梳理 4）。键只许字母数字点下划线；文字里不用半角逗号
 UI.Regime.Title,教廷
-UI.Regime.Flavor.Institutions,万の口の上に、ただ我が神の一言あるのみ。
-UI.Regime.Flavor.Policies,律令ひとたび下れば、人心はそれに傾く。
-UI.Regime.Flavor.Factions,王座と封地の下には、それぞれ暗流がある。
+UI.Regime.Flavor.Institutions,万言より、我が神の一言。
+UI.Regime.Flavor.Policies,律令下れば、人心は傾く。
+UI.Regime.Flavor.Factions,王座と封地の下に暗流あり。
 UI.Regime.TabInstitutions,機関と神官
 UI.Regime.TabPolicies,国策
 UI.Regime.TabFactions,派閥と領主

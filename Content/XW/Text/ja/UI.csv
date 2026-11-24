@@ -113,7 +113,7 @@ UI.Board.Menu.PresenceWhy,交戦中は使えない
 UI.Board.Menu.Locate,地図上に表示
 UI.Board.PanelGod,万門帰一
 UI.Board.GodNeed,必要：禁制の解除 · 国庫の神性 2000
-UI.Board.EndYear,この年を終える
+UI.Board.EndYear,年を終える
 UI.Board.EndYearWhy,必要：突発の祈願2件を処理
 UI.Board.Cast,発動
 UI.Board.BackCourt,臨世に戻る
@@ -160,9 +160,9 @@ UI.Court.S1FlavorFirst,紀年はいまだ始まらず
 UI.Court.Seg.Seg.Oracle,神託
 UI.Court.Seg.Seg.Memorials,奏上の冊
 UI.Court.Seg.Seg.Council,評議会
-UI.Court.Seg.Seg.SmallCouncil,密室の小議
+UI.Court.Seg.Seg.SmallCouncil,密室小議
 UI.Court.Seg.Seg.Summons,謁見
-UI.Court.Seg.Seg.Docs,文書の裁可
+UI.Court.Seg.Seg.Docs,文書裁可
 UI.Court.Seg.Seg.SecretOrder,密令
 UI.Court.FixedDone,{Last}は終了した
 UI.Court.SegTitle,臨世の段
@@ -200,7 +200,7 @@ UI.Court.Edict,勅令
 UI.Court.EdictLeft,残り{N}
 UI.Court.Continue,続ける
 UI.Court.NoReturn,この段を過ぎると戻れない
-UI.Court.End,臨世を終える
+UI.Court.End,臨世終了
 UI.Court.KeyNext,続ける
 UI.Court.KeyClose,閉じる
 UI.Court.KeySelect,選択
@@ -216,7 +216,7 @@ UI.Court.Left,残り
 UI.Court.Times,回
 UI.Court.NoLimit,回数無制限
 UI.Court.UnhandledLeft,未処理の祈願があと{N}件
-UI.Court.Hub.Seg.Docs.Name,文書の裁可
+UI.Court.Hub.Seg.Docs.Name,文書裁可
 UI.Court.Hub.Seg.Docs.Desc,一件ずつ精査し、祈願を処理する
 UI.Court.Hub.Seg.Docs.Help,この五年のあいだに上がってきた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任。
 UI.Court.Hub.Seg.Docs.Flavor,紙の上の文字は、口にした言葉より正直だ。
@@ -224,12 +224,12 @@ UI.Court.Hub.Seg.Summons.Name,謁見
 UI.Court.Hub.Seg.Summons.Desc,最大3人を召して直接協議する
 UI.Court.Hub.Seg.Summons.Help,まず人選を決め、次に議題を選び（省略可）、殿に上がって協議する。その場で該当の祈願を裁決できる。
 UI.Court.Hub.Seg.Summons.Flavor,彼らは殿の外で、あなたが口を開くまで控えている。
-UI.Court.Hub.Seg.SmallCouncil.Name,密室の小議
+UI.Court.Hub.Seg.SmallCouncil.Name,密室小議
 UI.Court.Hub.Seg.SmallCouncil.Desc,最大3人を選び非公開で協議する
 UI.Court.Hub.Seg.SmallCouncil.Help,数人を選び、扉を閉ざして相談する。律典廷を設立するまで、その場での裁決はできない。
 UI.Court.Hub.Seg.SmallCouncil.Flavor,扉が閉まってから交わす言葉こそ、本音だ。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
-UI.Court.Hub.Seg.SecretOrder.Desc,朝議を経ずに発布する勅令
+UI.Court.Hub.Seg.SecretOrder.Desc,朝議を経ない勅令
 UI.Court.Hub.Seg.SecretOrder.Help,聖印院を通さず、水面下の勅令を直接発布する。
 UI.Court.Hub.Seg.SecretOrder.Flavor,すべての者に知らせる必要のない事もある。
 UI.Court.Nobody,なし
@@ -252,7 +252,7 @@ UI.Court.LastOracle,前回の神託
 UI.Court.Petitions,祈願
 UI.Court.Urgent,緊急
 UI.Court.Enter,臨世に入る
-UI.Court.MapFirst,先に地図を見る
+UI.Court.MapFirst,地図を見る
 UI.Court.YearN,第{N}年
 UI.Court.CourtOver,臨世終了
 UI.Court.BannerHandledL,処理済みの祈願
@@ -269,7 +269,7 @@ UI.Tutorial.Placeholder,台詞は仮置き：ヨグの口調で、ループ完�
 UI.Tutorial.PlaceholderShort,台詞は仮置き。
 UI.Tutorial.Open,これが最初の臨世、1年目以前です。これから五年ごとに、あなたはここへ戻ってきます。
 UI.Tutorial.Uses,一度の臨世で、勅令は三件発布でき、謁見は二回行えます。一つ使うたびにここが一つ消え、尽きれば次の臨世を待つほかありません。
-UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室の小議に進めます。済んだら「臨世を終える」を押せば、この五年へ入ります。
+UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室の小議に進めます。済んだら「臨世終了」を押せば、この五年へ入ります。
 UI.Tutorial.HintOracle,神託は、ヨグがこの五年のうちに果たせと命じる事柄です。果たせば褒賞があり、果たせなければヨグの不興を買います。
 UI.Tutorial.HintNext,前の段は一段ずつ続き、通り過ぎたら振り返れません。
 UI.Tutorial.HintMap,臨世のあいだも地図は見られます。ここを押して都市を一目見て、「臨世に戻る」を押せば戻れます。
@@ -290,7 +290,7 @@ UI.Oracle.DispleasureUp,ヨグの不興
 UI.Oracle.Backlash,ヨグの反動：今年末、首都の産出が1年間減少
 UI.Oracle.Gift.Gear,装備1点
 UI.Oracle.Gift.SkillCopy,術式の写本1冊
-UI.Oracle.How,やり方
+UI.Oracle.How,手段
 UI.Oracle.DoneLabel,完了
 UI.Oracle.DoneRule,その場で恩寵を得る。期限は次の臨世まで。
 UI.Oracle.SuitOff,この札ではこのやり方は認められない。
@@ -301,7 +301,7 @@ UI.Oracle.Suit.Pentacles,ペンタクル
 UI.Oracle.TipTitle,{Suit} · {Item}
 UI.Oracle.Deadline,期限：第{N}回臨世まで
 UI.Oracle.KeyHover,スートにホバー
-UI.Oracle.KeyHoverDo,やり方を表示
+UI.Oracle.KeyHoverDo,手段を表示
 UI.Oracle.NoCard,今回は神託なし
 UI.Oracle.NoCardFlavor,ヨグは口を開かなかった。
 # C3 第 3 步：呈册（规格-03；执事长的话照口吻-教廷）
@@ -460,7 +460,7 @@ UI.Talk.More,他（{N}人）
 UI.Talk.Picked,{N} / {Max}
 UI.Talk.UsesSummon,謁見を1回消費（残り{N}）
 UI.Talk.NoLimit,回数無制限
-UI.Talk.NextStep,次へ：議題を選ぶ
+UI.Talk.NextStep,次へ：議題選択
 UI.Talk.TrayLabel,選択中
 UI.Talk.GroupEmpty,なし
 UI.Talk.Lineup,謁見の人選
@@ -554,7 +554,7 @@ UI.Edict.Oracle,神託
 UI.Edict.OracleDone,神託を完了（{Card} · {Suit}：{Item}）
 UI.Edict.OracleNo,今回の神託とは無関係
 UI.Edict.Uses2,回数
-UI.Edict.GoDo,取り掛かる
+UI.Edict.GoDo,着手
 UI.Board.Sec.Edict,勅令書（ステップ6）
 UI.Edict.More,追加条件
 # C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）
@@ -677,13 +677,13 @@ UI.Hud.Nav.Market,市場
 UI.Hud.Nav.Chronicle,年代記
 UI.Hud.NavLater,ステップ{N}
 UI.Hud.FeedClick,左クリック：カメラを移動
-UI.Hud.EndYear,この年を終える
+UI.Hud.EndYear,年を終える
 UI.Hud.EnterCourt,第{N}回臨世へ
 UI.Hud.NeedSudden,必要：突発の祈願{N}件を処理
-UI.Hud.KeyRight,右クリック：一マス
+UI.Hud.KeyRight,右クリック：マス
 UI.Hud.KeyRightDo,権能とパネル
 UI.Hud.KeyRack,左クリック：祈願欄
-UI.Hud.KeyRackDo,突発の祈願を処理
+UI.Hud.KeyRackDo,突発祈願
 UI.Events.Title.CityLost,都市喪失
 UI.Events.Title.OuterLanded,外なる神の降臨
 UI.Events.Title.WarOnUs,宣戦

@@ -1163,7 +1163,7 @@ namespace
 		}
 
 		// 基数读**兵力的权威口径**（`FCombatStats::Troops`），走 `GetStatsFor`：
-		//    它还会算失控、神话形态那些倍率。
+		//    面板上的倍率都在里面。
 		const FPerson* Healer = World.GetEntities().FindPerson(Ctx.Caster);
 		const float CasterTroops = Healer
 			? XWCombatStats::GetStatsFor(*Healer, *Ctx.Params).Troops : 0.0f;

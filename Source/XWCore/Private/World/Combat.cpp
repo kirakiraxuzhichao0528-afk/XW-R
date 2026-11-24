@@ -89,7 +89,7 @@ static void GatherFallen(const FXWWorld& World, int32 TileIndex,
 void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 {
 	// 血 = 神性，**神性天生就有值**（出生带 10），不存在「还没初始化」的状态。
-	// `MaxHealth` 是派生的（序列 / 神话形态都会改它），这里只读一次上限。
+	// `MaxHealth` 是派生的（序列会改它），这里只读一次上限。
 	const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
 	if (Stats.MaxHealth <= 0.0f) { return; }
 

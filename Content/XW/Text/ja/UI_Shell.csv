@@ -26,9 +26,9 @@ UI.Shell.Loading,読み込み中……
 UI.Shell.SaveBlockedThinking,必要：大規模言語モデルがこの年の思考を終えること
 UI.Shell.SaveBlockedStart,必要：開局処理が終わること
 UI.Settings.TabDisplay,画面
-UI.Settings.TabInterface,インターフェース
+UI.Settings.TabInterface,UI
 UI.Settings.TabGame,ゲーム
-UI.Settings.TabModel,大規模言語モデル
+UI.Settings.TabModel,AI
 UI.Settings.TabKeys,キー設定
 UI.Settings.On,オン
 UI.Settings.Off,オフ
@@ -39,8 +39,8 @@ UI.Settings.Quality,画質
 UI.Settings.VSync,垂直同期
 UI.Settings.Language,言語
 UI.Settings.UIScale,UIスケール
-UI.Settings.QuickAnim,アニメーション高速化
-UI.Settings.Bubbles,心の声の吹き出し
+UI.Settings.QuickAnim,高速アニメ
+UI.Settings.Bubbles,心の声の表示
 UI.Settings.BubblesOnV,Vキーでしばらく漂う
 UI.Settings.BubblesAlways,常に表示
 UI.Settings.Autosave,オートセーブ
@@ -48,7 +48,7 @@ UI.Settings.AutosaveYears,{N}年ごと
 UI.Settings.AutosaveKeep,直近{N}件を保持
 UI.Settings.Tutorial,チュートリアル
 UI.Settings.TutorialNote,最初の臨世で一歩ずつ案内します。この端末で共通で、新しい周回もこれに従います。
-UI.Settings.LLM,大規模言語モデル
+UI.Settings.LLM,AIモデル
 UI.Settings.LLMLanguage,発話言語
 UI.Settings.FollowUI,UIに合わせる
 UI.Settings.LLMEndpoint,接続先アドレス
@@ -62,7 +62,7 @@ UI.Settings.LLMDown,利用不可
 UI.Settings.LLMOff,オフ
 UI.Settings.Apply,適用
 UI.Settings.NoChange,必要：項目を一つ変更すること
-UI.Settings.Defaults,初期設定に戻す
+UI.Settings.Defaults,既定に戻す
 UI.Settings.KeepTitle,この表示設定を維持しますか？
 UI.Settings.KeepCountdown,{N}秒後に元に戻ります。
 UI.Settings.Keep,維持
@@ -101,7 +101,7 @@ UI.Credits.GroupEngine,エンジン
 UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
 # 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
-UI.Shell.NoHost,必要：タイトル画面かゲーム中から開くこと
+UI.Shell.NoHost,必要：タイトルかゲーム中で開く
 UI.Settings.ModeBorderless,ボーダーレス全画面
 UI.Board.Sec.Level,強弱
 UI.Board.Sec.ReadClose,読み値の枠 · 閉じる

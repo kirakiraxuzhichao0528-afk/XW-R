@@ -108,8 +108,7 @@ namespace XWCombat
 	// --- 血量 ---------------------------------------------------------
 
 	/**
-	 * 血 = 神性，没有「还没初始化」的状态；`MaxHealth` 是派生的（会随序列、
-	 *    神话形态变），这里只读一次面板。
+	 * 血 = 神性，没有「还没初始化」的状态；`MaxHealth` 是派生的（会随序列变），这里只读一次面板。
 	 */
 	XWCORE_API void EnsureHealth(FPerson& Person, const FCombatParams& Params);
 
