@@ -12,6 +12,7 @@
 #include "World/Modifiers.h"
 #include "Dom/JsonObject.h"
 #include "HAL/FileManager.h"
+#include "Misc/Paths.h"
 #include "Core/XWData.h"
 #include "World/XWWorld.h"
 #include "Core/XWParams.h"

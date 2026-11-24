@@ -97,7 +97,7 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag<br>XWCore: Core/XWLog<br>XW: Game/XWGameLog | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
+| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag<br>XWCore: Core/XWLog<br>XWCore: XWCorePCH<br>XW: Game/XWGameLog | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
 | [BASE.Documents](WORLD/文书与案.md) | 文书与案 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 保留 | 部分 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/SkillOpTypes<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/DevModifierScratch<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle<br>XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |

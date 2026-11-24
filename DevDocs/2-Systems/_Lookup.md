@@ -407,6 +407,7 @@
 | `XWCore:World/YogStart` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:World/YogStartParams` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:XWCoreModule` | [BASE.World](WORLD/世界与回合.md) |
+| `XWCore:XWCorePCH` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWEditorTools:ArtTest/XWArtTestLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:XWEditorToolsModule` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
 #include "Entity/EntityHandles.h"
 #include "World/EquipmentTypes.h"
 #include "World/CraftingParams.h"

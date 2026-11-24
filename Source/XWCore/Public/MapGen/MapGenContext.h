@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Math/RandomStream.h"
 #include "MapGen/MapGenTypes.h"
 #include "MapGen/SemanticTags.h"
 #include "World/TileTypes.h"

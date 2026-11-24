@@ -7,6 +7,11 @@ public class XWCore : ModuleRules
 	public XWCore(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// 浮点设置和引擎共享 PCH 不同，只能用本模块自己的 PCH（不设的话 UBT 整个模块关掉 PCH）
+		PrivatePCHHeaderFile = "Private/XWCorePCH.h";
+
+		// 浮点按精确语义编（不用 /fp:fast）：模拟要确定，结果不能随 Unity 分组、拆文件、内联而变（代码规范 CS-10）
+		FPSemantics = FPSemanticsMode.Precise;
 
 		// ============================================================
 		// 【架构约束】XWCore 是纯模拟层，只依赖 Core / CoreUObject。
@@ -23,7 +28,7 @@ public class XWCore : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
-			// ⭐ 2026-09-26（旧 H-13 · ER-6-10）：数据表外置。Json 只依赖 Core（+ RapidJSON），不违反上面那条约束
+			// 数据表外置要读 Json；Json 只依赖 Core（+ RapidJSON），不违反上面那条约束
 			"Json"
 		});
 
