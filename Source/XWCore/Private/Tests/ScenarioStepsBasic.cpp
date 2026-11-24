@@ -129,7 +129,6 @@ namespace XWScenario
 		else if (Do == TEXT("Hurt"))
 		{
 			if (XWCombat::ApplyDamage(*Run.Person(Who), static_cast<float>(S.GetNumberField(TEXT("Amount"))), Run.World.CombatParams)) { XWAdam::TryRescueHero(Run.World, Run.Get(Who)); }   // 同交战里打倒的那一处：主角要倒下时亚当救一次
-			XWMonsters::ResolveDeaths(Run.World);   // 怪物扣空当场死（没有击杀者，不掉）
 		}
 		else if (Do == TEXT("Cast"))
 		{

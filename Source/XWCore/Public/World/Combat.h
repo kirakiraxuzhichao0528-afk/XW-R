@@ -279,7 +279,6 @@ namespace XWCombat
 		bool (*Act)(FXWWorld& World, FPersonHandle Monster) = nullptr;
 		FString (*Slay)(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer) = nullptr;
 		int32 (*TickRecovery)(FXWWorld& World) = nullptr;
-		int32 (*ResolveDeaths)(FXWWorld& World) = nullptr;
 	};
 
 	XWCORE_API void SetMonsterHooks(const FCombatMonsterHooks& Hooks);
@@ -290,8 +289,6 @@ namespace XWCombat
 	XWCORE_API void MonsterSlain(FXWWorld& World, FPersonHandle Monster, FPersonHandle Killer);
 	/** 回合末：脱战的怪物原地休整 */
 	XWCORE_API void MonsterTickRecovery(FXWWorld& World);
-	/** 一轮伤害结算完：打空的怪物先死 */
-	XWCORE_API void ResolveMonsterDeaths(FXWWorld& World);
 
 	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct`） */
 	XWCORE_API float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle City);

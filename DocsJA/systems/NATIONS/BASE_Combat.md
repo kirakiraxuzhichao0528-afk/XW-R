@@ -66,7 +66,7 @@
 | `XWCombat::FActOrder` | `Combat.h` | 1 回の行動の指示：通常攻撃のマス `AttackTile`、術式の目標マス `SkillTiles`、城として撃つ `AsCity` |
 | `XWCombat::FActReport` / `FAttackReport` | `Combat.h` | 行動の結果（放った術式、援護で誰が受けたか、反撃ダメージ、占領した城など） |
 | `EAttackResult` / `EFallenActionResult` | `Combat.h` | 攻撃・処刑 / 救助の可否コード（`CliffBlocked`、`NotYourTurn`、`CityCannotShoot` など） |
-| `XWCombat::FCombatMonsterHooks` | `Combat.h` | 怪物側が登録する 4 つのフック（`Act` / `Slay` / `TickRecovery` / `ResolveDeaths`） |
+| `XWCombat::FCombatMonsterHooks` | `Combat.h` | 怪物側が登録する 3 つのフック（`Act` / `Slay` / `TickRecovery`） |
 | `FMoraleParams` / `FWorldMorale` / `EMoraleBreak` | `Morale.h` | 士気の数値、士気の状態（崩壊中・判定済み・戦闘で加わった恐怖・奮起の期限・小隊の集中目標）、崩壊 4 種（`Flee` / `Berserk` / `Freeze` / `Surrender`） |
 | `FCaptiveParams` / `FWorldCaptives` / `ECaptureResult` | `Captives.h` | 捕縛と落城処置の数値、処置記録（`Disposed` / `Entrants`）、捕縛の可否コード |
 | `FAssassinParams` | `Assassination.h` | 暗殺の数値（護衛の上限、小戦闘のラウンド数、私的暗殺の閾値） |

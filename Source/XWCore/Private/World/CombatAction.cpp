@@ -669,7 +669,6 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 
 void FlushHits(FXWWorld& World)
 {
-	ResolveMonsterDeaths(World);   // 打空的怪物先死
 	TArray<TPair<FPersonHandle, FPersonHandle>> Hits = MoveTemp(World.PendingHits);
 	World.PendingHits.Reset();
 	for (const TPair<FPersonHandle, FPersonHandle>& Hit : Hits)
@@ -1233,7 +1232,6 @@ void TickPeriodic(FXWWorld& World)
 			XWEffectExec::Run({ Heal }, Ctx);
 		}
 	}
-	ResolveMonsterDeaths(World);   // 持续伤害打空的怪物
 	World.PendingHits.Reset();   // 结算时的持续伤害不进队列（下回合开头重新分区域）
 }
 

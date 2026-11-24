@@ -58,14 +58,14 @@
 | 表の読み取り | `GetAll` / `Find` / `FindFor` / `FindDrop` |
 | 生成 | `Spawn`（無文明・理性 0・血満タン・術式をスロット 1、名前は「種族名・番号」） |
 | 行動と休養 | `Act` / `TickRecovery` / `AddStationaryCheck`（`FXWMonsterStationaryRegistrar`：探索地の番人など「動かない」の登録） |
-| 死亡 | `Slay`（掉落 → 除去、神性は消散）/ `ResolveDeaths`（古い待機名簿を消すだけ） |
+| 死亡 | `Slay`（掉落 → 除去、神性は消散）。人と同じく血が尽きるとまず倒れ、処刑か倒下の期限切れで死ぬ |
 | 巣 | `TickNests` / `SpawnNests` / `CreateNest` / `FindNestOf` / `GetHabitatAt` / `PickSpecies` |
-| 他系統への登録 | 戦闘へ `FXWCombatMonsterHooksRegistrar`（`Act`・`Slay`・`TickRecovery`・`ResolveDeaths`）、装備へ `XWEquip::SetNaturalRange`（種族表の `Range` を天然の射程に） |
+| 他系統への登録 | 戦闘へ `FXWCombatMonsterHooksRegistrar`（`Act`・`Slay`・`TickRecovery`）、装備へ `XWEquip::SetNaturalRange`（種族表の `Range` を天然の射程に） |
 
 | 時機 | 処理 |
 | --- | --- |
 | 毎ターン結算 | `TickNests`：死んだ成員の掃除 → 初回・定期の巣の出現 → 斥候の補充 → 襲撃中の巣が間隔ごとに怪物を出す |
-| 戦闘中（フック） | 怪物の番で `Act`、殺されたら `Slay`、ターン末に `TickRecovery`、ダメージ一巡後に `ResolveDeaths` |
+| 戦闘中（フック） | 怪物の番で `Act`、殺されたら `Slay`、ターン末に `TickRecovery` |
 
 ## 主なルール
 
@@ -95,7 +95,6 @@
 | --- | --- | --- |
 | 巣 | `FXWWorld::MonsterNests`（`TArray<FMonsterNest>`） | 入る |
 | 怪物そのもの | 人（`FPerson`、種族 Id `MonsterSpecies` も人と一緒） | 人と一緒に入る |
-| 死亡待ちの名簿 | `FXWWorld::PendingMonsterDeaths` | 旧仕様の名残。`ResolveDeaths` が消すだけ |
 | 種族表・掉落表・段の重み | `Monsters.csv`・`MonsterDrops.csv`・`NestTiers.csv` | データ（セーブに入らない） |
 
 ## 文字表

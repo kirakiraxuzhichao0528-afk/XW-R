@@ -202,9 +202,6 @@ namespace XWMonsters
 	/** 别的系统登记「这只怪不走动、只打射程内」（探索点的守卫）：怪物不回头调它们 */
 	using FStationaryCheck = bool (*)(const FXWWorld& World, FPersonHandle Monster);
 	XWCORE_API void AddStationaryCheck(FStationaryCheck Check);
-
-	/** 怪物打空先倒下、不在这里死：只清空 `FXWWorld::PendingMonsterDeaths`，总是返回 0 */
-	XWCORE_API int32 ResolveDeaths(FXWWorld& World);
 }
 
 /** 在 .cpp 里用：`static FXWMonsterStationaryRegistrar GReg(&Check);` */

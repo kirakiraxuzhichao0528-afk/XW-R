@@ -693,9 +693,4 @@ void MonsterTickRecovery(FXWWorld& World)
 	if (CombatMonsterHooks().TickRecovery) { CombatMonsterHooks().TickRecovery(World); }
 }
 
-void ResolveMonsterDeaths(FXWWorld& World)
-{
-	if (CombatMonsterHooks().ResolveDeaths) { CombatMonsterHooks().ResolveDeaths(World); }
-}
-
 } // namespace XWCombat

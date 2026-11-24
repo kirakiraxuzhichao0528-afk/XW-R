@@ -802,14 +802,6 @@ void TickNests(FXWWorld& World)
 	}
 }
 
-int32 ResolveDeaths(FXWWorld& World)
-{
-	// 怪物也倒下：神性打空不当场死，倒下满回合或被处决时才走 `Slay`。
-	// 这里只清掉待死名单
-	World.PendingMonsterDeaths.Reset();
-	return 0;
-}
-
 } // namespace XWMonsters
 
 // 登记给装备：怪物的天生武器射程
@@ -833,7 +825,6 @@ namespace
 		Hooks.Act = &XWMonsters::Act;
 		Hooks.Slay = &XWMonsters::Slay;
 		Hooks.TickRecovery = &XWMonsters::TickRecovery;
-		Hooks.ResolveDeaths = &XWMonsters::ResolveDeaths;
 		return Hooks;
 	}
 
