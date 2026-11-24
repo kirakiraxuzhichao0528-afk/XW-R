@@ -35,20 +35,6 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//   **兵力就是神性本身**（出生带 10 点神性），只有一个数。
 	Stats.Troops = FMath::Min(Person.GetHeldDivinity(), Stats.MaxHealth);
 
-	// --- **神话形态：数据增幅**（`MythicFormMultiplier`，占位）---
-	//
-	//   攻防血速**一起**乘 —— ⏳ 真正的形态规则待设计。
-	if (Person.bMythicFormActive)
-	{
-		Stats.Attack    *= Params.MythicFormMultiplier;
-		Stats.Defense   *= Params.MythicFormMultiplier;
-		Stats.MaxHealth *= Params.MythicFormMultiplier;
-		Stats.Speed     *= Params.MythicFormMultiplier;
-
-		// ⚠️ 兵力也要跟着乘 —— 否则血上限涨了而输出乘区没涨，
-		//    读起来就是「神话形态更能挨打、但不更能打」。
-		Stats.Troops *= Params.MythicFormMultiplier;
-	}
 	return Stats;
 }
 

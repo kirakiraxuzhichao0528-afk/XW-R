@@ -291,7 +291,6 @@ void FXWWorld::ResolveCombatAndGods()
 	XW_TICK(XWMissionary::TickPreaching(*this));   // 传教进度 +1、满了判定（在战斗之后，这回合进入战斗的会被打断）
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城
 
-	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性
 	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、火山、地震、火灾的判定（回合 ② 全体结算）
 
 	// 外神：外层开口后排队落地，在地上的（含降临的旧日）每年祸害周围的城

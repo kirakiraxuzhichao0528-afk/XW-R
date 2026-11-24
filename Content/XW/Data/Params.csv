@@ -107,7 +107,6 @@ Combat,AttributeScaleMax,3,无对抗类效果的属性缩放上限
 Combat,ContestedScaleMin,0.25,有对抗类效果的属性缩放下限
 Combat,ContestedScaleMax,2,有对抗类效果的属性缩放上限
 Combat,HealBaseRatio,0.1,恢复量 = 恢复率 × 施法者当前兵力 × 本系数 × 智力缩放
-Combat,MythicFormMultiplier,1.5,神话形态的战力乘多少
 Loyalty,CitizenPressureScale,1,公民压力：每个邻近城市贡献 人口 ÷ 距离 × 这个系数
 Loyalty,CitizenPressureRange,9,超过这个距离的城市不再施压（文明6 原值 9 格）
 Loyalty,PullMaxPerYear,5,邻国吸引（重做落地 1e-2a）：外国 X 的公民压力大过本国时，城里每人对 X 的认同每年 + 两者之差，最多这么多

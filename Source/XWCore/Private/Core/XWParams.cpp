@@ -231,7 +231,6 @@ namespace
 		V.Field(TEXT("ContestedScaleMin"), P.ContestedScaleMin);
 		V.Field(TEXT("ContestedScaleMax"), P.ContestedScaleMax);
 		V.Field(TEXT("HealBaseRatio"), P.HealBaseRatio);
-		V.Field(TEXT("MythicFormMultiplier"), P.MythicFormMultiplier);
 	}
 
 	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)
