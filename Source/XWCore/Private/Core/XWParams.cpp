@@ -776,7 +776,6 @@ namespace
 		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
 		V.Field(TEXT("DreadContempt"), P.DreadContempt);
 		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
-		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
 		V.Field(TEXT("WillDread"), P.WillDread);
 		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
 		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);

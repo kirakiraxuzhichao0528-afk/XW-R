@@ -60,7 +60,6 @@ enum class EChronicleKind : uint8
 	Preached,          // 传教（玩家介入 E-6c1）：Civ 传教者的文明、OtherCiv 城的主人、Person、City、主角名 = 传教者、对方名 = 城名、Tile；Count = 转过来几人，打断 = -1、Id = 原因
 	CityDefected,      // 城倒戈：City、主角名 = 城名、Civ = 新主人、OtherCiv = 原主人
 	CityDisbanded,     // 城散伙：City、主角名 = 城名、Civ = 原主人
-	GodGazed,          // 神注视了一个人：Person、God、Civ = 他的文明、对方名 = 神名、Id = 是哪种欲望引来的
 	Defrocked,         // 主教以上改信，掉回司祭（3c-2c）：Person、God = 原受封的神、对方名 = 神名、Count = 原序列
 	CityHeld,          // 守住了城（补完 C3c）：City、Civ = 守方、OtherCiv = 攻方（怪物空着）；Count 1 = 攻方是文明、0 = 怪物或没文明的人
 	Disaster,          // 天灾：City、Civ = 城的主人、Tile；Count 0 洪水 · 1 旱灾 · 2 火山 · 3 地震 · 4 火灾（`EDisasterKind`），Amount = 估的赈济金

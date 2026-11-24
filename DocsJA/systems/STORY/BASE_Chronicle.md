@@ -77,7 +77,7 @@
 | 主な世界イベント | `CityChangedHands`（City、Civ 新しい主、OtherCiv 元の主。Count 1 攻略 / 2 解放 / 0 その他）と `PreachStarted` は外交が聞く。`CivMet` は外交が、`Married` / `Divorced`・`FamilyFounded`（Person 始祖）・`FamilyHeadChanged`（Person 新族長、Other 前任。Count = 家 Id）は家族が、`EraChanged` は時代が発する。`EdictIssued`（Civ 発布国、Id 勅令、Person 担当者または対象、Other 第二の対象、OtherCiv / City 相手、Detail 細目）は Count / Amount を使わない（0） |
 | 重要人物 | 王・城主・信徒以上（`XWChronicle::IsNotable`）。結婚・離婚・結義・出生は重要人物がいる場合のみ記録。年代記に記録された人は経歴側で重要人物として扱われる（`XWExperience::IsNotable` が年代記を読む） |
 | 人の大事 | 年代記自身が聞き手を登録して記録する: 結婚・離縁・結義（どちらかが重要人物なら記録、主語は重要なほう）、出生（父母の一方が重要人物）、寵愛（勅令 `Favor` の成就）、醜聞（勅令 `Scandal` の暴露のみ。揉み消した分は記録しない）、献上（死因 `Sacrifice` / `SacrificeWilling`、相手名 = 主宰者）、家を興す・家長の交代（世界イベント `FamilyFounded` / `FamilyHeadChanged`。重要人物かどうかに関係なく記録し、家長の交代の相手名は前任の家長）。発した系統は年代記を呼ばない |
-| 神の注視 | 神に注視されたことは隠れている事柄なので、年代記に記録せず布告も出さない。注視系統は世界イベント `GodGazed` だけを発する。種類 `GodGazed` は列挙と種類表に残るが、記録するところはない |
+| 神の注視 | 神に注視されたことは隠れている事柄なので、年代記に記録せず布告も出さない。注視系統は世界イベント `GodGazed` だけを発する。年代記の種類に注視はない |
 | 衆人の哀悼 `Cherished` | 気にかける（`XWBonds::GetCare` が `Story.CherishedCareLine` = 40 以上）生者が `Story.CherishedCount` = 3 人以上いる人物が死ぬと記録。物語エンジンが死亡通知を聞いて記録する |
 | プレイヤー視点 | プレイヤーはヨグの国（`XWChronicle::FindPlayerCiv`）。画面と布告には `IsVisibleTo` を満たすもの（全世界が知る、または当事国）だけを出す。ヨグの国がない局では全部表示 |
 | 布告 | 毎回合の終わりに、新規でプレイヤーに見える「出すべき」記録を順に弾く。物語表に「編年史.<種類>」の布告があればそれを、なければ `Notice.Chronicle` を使う。開局準備中の記録とロード時の既存分は弾かない |
@@ -95,7 +95,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | 持つ状態 | 年代記の記録（`FChronicle`）、AI 向けの最近の出来事（世界イベント列、回合で刈り込み） |
-| セーブ | 世界状態の `Chronicle` 区画（`Ar << Chronicle`）。1 件は `Turn`、`Kind`、`Civ`、`OtherCiv`、`God`、`City`、`Person`、`SubjectName`、`OtherName`、`Amount`、`Count`、`Id`、`Tile`、`CivName`、`AgentName`（セーブ版 208 から）の順（`FChronicleEntry::operator<<`） |
+| セーブ | 世界状態の `Chronicle` 区画（`Ar << Chronicle`）。1 件は `Turn`、`Kind`、`Civ`、`OtherCiv`、`God`、`City`、`Person`、`SubjectName`、`OtherName`、`Amount`、`Count`、`Id`、`Tile`、`CivName`、`AgentName`（セーブ版 208 から）の順（`FChronicleEntry::operator<<`）。`Kind` は整数で保存するので、種類を削るとセーブ版を上げる（210 で注視の種類を削除） |
 | セーブに入らない | 最近の出来事（リスト）、聞き手の登録情報 |
 | 回合時序 | 回合開始に最近の出来事を刈り込む。その他は随時記録 |
 

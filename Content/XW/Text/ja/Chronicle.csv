@@ -35,7 +35,6 @@ ChronicleText.CityHeld,第 {Turn} 年、「{Civ}」の都市「{Subject}」は�
 ChronicleText.CityHeld.1,第 {Turn} 年、「{Civ}」の都市「{Subject}」は「{Other}」の攻撃を撃退した。
 ChronicleText.CityDefected,第 {Turn} 年、「{Other}」の都市「{Subject}」が「{Civ}」に寝返った。
 ChronicleText.CityDisbanded,第 {Turn} 年、「{Civ}」の都市「{Subject}」は人心が離れて国を離れ、信仰なき都市となった。
-ChronicleText.GodGazed,第 {Turn} 年、「{Civ}」の{Subject}は{Id}によって{Other}の注視を招いた。
 ChronicleText.Defrocked,第 {Turn} 年、「{Civ}」の{Subject}は改宗し、{Other}の加護を失って{Rank}から司祭に戻った。
 ChronicleText.CityRazed,第 {Turn} 年、「{Civ}」は都市「{Subject}」を更地にした。
 ChronicleText.CivilizationFell,第 {Turn} 年、「{Subject}」は滅亡した。

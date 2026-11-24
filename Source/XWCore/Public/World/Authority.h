@@ -31,9 +31,8 @@ struct FAuthorityParams
 	float GraceGratitude = 0.3f;
 	/** 威 = 畏惧 − 轻蔑 × 它 */
 	float DreadContempt = 0.5f;
-	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少 */
+	/** 凶兆（神罚 = 神谕反噬）掉多少 */
 	float LegitimacyOmen = 3.0f;
-	float LegitimacyDeceitExposed = 5.0f;
 
 	// --- 意愿（听令、过审、派系同一套）---
 	float WillDread = 0.5f;

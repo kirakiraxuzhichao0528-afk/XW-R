@@ -69,7 +69,6 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::Preached:            return XWText::Ptr(TEXT("Enum.EChronicleKind.Preached"));
 	case EChronicleKind::CityDefected:     return XWText::Ptr(TEXT("Enum.EChronicleKind.CityDefected"));
 	case EChronicleKind::CityDisbanded:    return XWText::Ptr(TEXT("Enum.EChronicleKind.CityDisbanded"));
-	case EChronicleKind::GodGazed:         return XWText::Ptr(TEXT("Enum.EChronicleKind.GodGazed"));
 	case EChronicleKind::Defrocked:        return XWText::Ptr(TEXT("Enum.EChronicleKind.Defrocked"));
 	default:                               return TEXT("?");
 	}
@@ -127,7 +126,6 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::Preached: return TEXT("Preached");
 	case EChronicleKind::CityDefected: return TEXT("CityDefected");
 	case EChronicleKind::CityDisbanded: return TEXT("CityDisbanded");
-	case EChronicleKind::GodGazed: return TEXT("GodGazed");
 	case EChronicleKind::Defrocked: return TEXT("Defrocked");
 	default: return TEXT("?");
 	}
