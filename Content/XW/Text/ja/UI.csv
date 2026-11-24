@@ -102,7 +102,7 @@ UI.Board.Term.Listen,心の声を聴く
 UI.Board.Tip.ListenBody,人物を右クリックして「心の声を聴く」を選ぶと：その年のあいだ、その人物のパネルがすべて開き、心の声が見える。
 UI.Board.Tip.Second,第2層：中の用語にはヒントを出さない。
 UI.Board.Tip.Pinned,固定済み
-UI.Board.Menu.Who,· ヴァルーシア · 司教
+UI.Board.Menu.Who,· ヴァルーシア · 主教
 UI.Board.Menu.View,人物を見る
 UI.Board.Menu.Listen,心の声を聴く
 UI.Board.Menu.ListenCost,今年の初回は無料
@@ -112,7 +112,7 @@ UI.Board.Menu.Presence,遍在
 UI.Board.Menu.PresenceWhy,交戦中は使えない
 UI.Board.Menu.Locate,地図上に表示
 UI.Board.PanelGod,万門帰一
-UI.Board.GodNeed,必要：封印の解除 · 国庫の神性 2000
+UI.Board.GodNeed,必要：禁制の解除 · 国庫の神性 2000
 UI.Board.EndYear,この年を終える
 UI.Board.EndYearWhy,必要：突発の祈願2件を処理
 UI.Board.Cast,発動
@@ -147,7 +147,7 @@ UI.Board.Quote.God,塔が倒れるまで、誰も顔を上げなかった。
 UI.Board.Quote.Voice,あいつがなぜ俺の上に座っている？ 見ていろ。
 UI.Board.Key.Hover,0.4秒停止：ヒント
 UI.Board.Key.Pin,ヒント上で：固定（または1.5秒停止）
-UI.Board.Key.Right,名前：メニュー；ヒント：この層を閉じる
+UI.Board.Key.Right,名前：メニュー。ヒント：この層を閉じる
 UI.Board.Key.Esc,最前面の層を閉じる
 
 # C3 第 1 步：临世外壳（规格-01；功能字照 00b 与 01 第七节，氛围字只用 01 第七节那 9 句里用得上的）
@@ -226,7 +226,7 @@ UI.Court.Hub.Seg.Summons.Help,まず人選を決め、次に議題を選び（�
 UI.Court.Hub.Seg.Summons.Flavor,彼らは殿の外で、あなたが口を開くまで控えている。
 UI.Court.Hub.Seg.SmallCouncil.Name,密室の小議
 UI.Court.Hub.Seg.SmallCouncil.Desc,最大3人を選び非公開で協議する
-UI.Court.Hub.Seg.SmallCouncil.Help,数人を選び、扉を閉ざして相談する。律典庭を設立するまで、その場での裁決はできない。
+UI.Court.Hub.Seg.SmallCouncil.Help,数人を選び、扉を閉ざして相談する。律典廷を設立するまで、その場での裁決はできない。
 UI.Court.Hub.Seg.SmallCouncil.Flavor,扉が閉まってから交わす言葉こそ、本音だ。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
 UI.Court.Hub.Seg.SecretOrder.Desc,朝議を経ずに発布する勅令
@@ -287,7 +287,7 @@ UI.Oracle.Swapped,今回は引き直し済み
 UI.Oracle.Divinity,国庫の神性
 UI.Oracle.Respect,自国民の敬意
 UI.Oracle.DispleasureUp,ヨグの不興
-UI.Oracle.Backlash,ヨグの反動：今年末、首都の生産が1年間減少
+UI.Oracle.Backlash,ヨグの反動：今年末、首都の産出が1年間減少
 UI.Oracle.Gift.Gear,装備1点
 UI.Oracle.Gift.SkillCopy,術式の写本1冊
 UI.Oracle.How,やり方
@@ -339,13 +339,13 @@ UI.Board.Petition.Normal,通常
 UI.Board.Petition.Hot,ホバー（急）
 # C3 第 4 步：批阅文书（规格-04；功能字照第六节；4-1 甲：搁置小字改「暂不处理」）
 UI.Docs.Rack,印の棚
-UI.Docs.Small.Act.Approve,奏章のとおり実行
+UI.Docs.Small.Act.Approve,上奏のとおり実行
 UI.Docs.Small.Act.Reject,実行しない
 UI.Docs.Small.Act.Shelve,いったん保留
 UI.Docs.Small.Act.Delegate,神官一人に委任
-UI.Docs.Small.Act.Inspect,人を遣って調査し、次の臨世で裁決する；1件分を消費
+UI.Docs.Small.Act.Inspect,人を遣って調査し、次の臨世で裁決する。勅令1件分を消費
 UI.Docs.Small.Act.Amend,提案を反映して修正のうえ発布
-UI.Docs.Small.Act.Draft,律典庭がその場で勅令の一式を起案
+UI.Docs.Small.Act.Draft,律典廷がその場で勅令の一式を起案
 UI.Docs.Small.Act.Ignore,臨世終了時に訴えのとおり進める
 UI.Docs.Others,その他の処理（{N}）  >
 UI.Docs.OthersBack,<  たたむ
@@ -451,7 +451,7 @@ UI.Talk.Menu.NeedErrand,必要：担当中の任務
 UI.Talk.Menu.Muted,発言禁止中
 UI.Talk.DropHere,右の祈願欄から一件ドラッグして開議
 UI.Talk.AllDone,祈願はすべて議了
-UI.Talk.Step1,1 人選を選ぶ
+UI.Talk.Step1,1 人選を決める
 UI.Talk.Step2,2 議題を選ぶ（省略可）
 UI.Talk.Step3,3 殿上へ
 UI.Talk.GroupAuthors,報告者
@@ -611,7 +611,7 @@ UI.Hud.CourtAfterYear,今年の終了後
 UI.Hud.CourtOracle,{Court} · 神託 {Card}
 UI.Hud.Oracle,神託
 UI.Hud.OracleNone,なし
-UI.Hud.OracleFlavor,祂の言葉に、汝はまだ応えていない。
+UI.Hud.OracleFlavor,かの御方の言葉に、汝はまだ応えていない。
 UI.Hud.Displeasure0,平穏
 UI.Hud.Displeasure1,不機嫌
 UI.Hud.Displeasure2,憤り
@@ -621,7 +621,7 @@ UI.Hud.Privy,私庫 {N}
 UI.Hud.Debt,国庫が負債
 UI.Hud.Divinity,神性
 UI.Hud.DivinityTitle,神性（国庫）
-UI.Hud.DivinityUse,遍在、この者を見る、心の声はここから差し引かれる（今年の初回は無料）。
+UI.Hud.DivinityUse,遍在・この者を見る・心の声を聴くの費用はここから差し引かれる（今年の初回は無料）。
 UI.Hud.LastYear,前年
 UI.Hud.Tech,科学
 UI.Hud.TechTitle,研究
@@ -663,7 +663,7 @@ UI.Hud.Alert.Siege.Item,{City}が攻撃を受けている
 UI.Hud.Alert.Starving,餓死
 UI.Hud.Alert.Starving.Item,{City}の備蓄が尽きた：一人が餓死する
 UI.Hud.Alert.OuterOmen,外なる神の兆し
-UI.Hud.Alert.OuterOmen.Item,空の光の筋が変わった。
+UI.Hud.Alert.OuterOmen.Item,天の光痕が変わった。
 UI.Hud.Alert.Promotable,昇格可能
 UI.Hud.Alert.Promotable.Item,{Who}は昇格の条件を満たした
 # C3 第 10 步：年里的大地图（导航、世界动向、结束这一年）与大事弹卡（规格-10 第六节）
@@ -687,7 +687,7 @@ UI.Hud.KeyRackDo,突発の祈願を処理
 UI.Events.Title.CityLost,都市喪失
 UI.Events.Title.OuterLanded,外なる神の降臨
 UI.Events.Title.WarOnUs,宣戦
-UI.Events.Title.CityTurned,都市の離反
+UI.Events.Title.CityTurned,都市の寝返り
 UI.Events.Title.Barrier,内層障壁の撤去
 UI.Events.Title.BarrierOuter,外層の開口
 UI.Events.Title.UltimateOnUs,究極権能
@@ -698,7 +698,7 @@ UI.Events.Title.QuasiGodDied,準神の滅び
 UI.Events.Title.AngelDied,天使の滅び
 UI.Events.Row.City,都市
 UI.Events.Row.Taker,奪取者
-UI.Events.Row.Who,誰か
+UI.Events.Row.Who,誰
 UI.Events.Row.Awake,地上の現存
 UI.Events.AwakeValue,{N} / {M}位
 UI.Events.Row.Civ,国

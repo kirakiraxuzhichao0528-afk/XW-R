@@ -76,15 +76,15 @@ UI.Stars.BranchesSum,{A} / {B} · 研究可能{O} · 未解放{L}
 UI.Stars.At,所在：{X}
 UI.Stars.NeedFruit,必要：{Rank}の果実
 UI.Stars.PromoteNeed,昇格にさらに必要なもの
-UI.Stars.NeedShort.Faith,主信する神と神性
+UI.Stars.NeedShort.Faith,主たる信仰の神と神性
 UI.Stars.NeedShort.Serve,奉仕と神性
 UI.Stars.NeedShort.Gazed,注視と神性
 UI.Stars.NeedShort.Wonder,構築神跡と神性
 UI.Stars.NeedShort.None,神性
-UI.Stars.Need.Faith,主信する神がいること
+UI.Stars.Need.Faith,主たる信仰の神がいること
 UI.Stars.Need.Serve,聖堂で必要な年数だけ奉仕すること
-UI.Stars.Need.Gazed,一柱の神に注視されること（その神の途径の司教へ昇格）
-UI.Stars.Need.Wonder,自国にこの途径の構築神跡があり、天使に縛られていないこと
+UI.Stars.Need.Gazed,一柱の神に注視されること（その神の途径の主教へ昇格）
+UI.Stars.Need.Wonder,自国にこの途径の構築神跡があり、どの天使とも結びついていないこと
 UI.Stars.Need.Divinity,神性が閾値に達していること
 UI.Stars.NeedQuasi,神の選定 · 受容の儀
 UI.Stars.NeedQuasiLine,この途径の神が、最も深く注視する天使を一人選び、受容の儀を行う。
@@ -102,5 +102,5 @@ UI.Stars.KeyStar,星：閲覧
 UI.Stars.KeyBranch,枝：所属する星へ移動
 UI.Stars.KeyFruit,果実：閲覧
 UI.Stars.KeyZoom,拡大縮小（右クリックドラッグで移動）
-UI.Stars.KeyTerm,紫の点線の語：解説
+UI.Stars.KeyTerm,紫の破線の語：解説
 UI.Stars.KeyClose,閉じる

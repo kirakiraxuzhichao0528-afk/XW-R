@@ -3,7 +3,7 @@
 UI.Powers.Omniscience,全知
 UI.Powers.Omniscience.Tip,一帯を見通す：今年はその一帯の視界がすべて開け、そこにいる者の心の声を聴ける。一年に一か所。そのマスに自国の神僕がいる必要がある。
 UI.Powers.Omnipresence,遍在
-UI.Powers.Omnipresence.Tip,化身が真の姿でそのマスへ赴く。居合わせた者は化身を目にし、暗殺される恐れがある。心の声を聴く際の加算消費と共用。
+UI.Powers.Omnipresence.Tip,化身が真の姿でそのマスへ赴く。居合わせた者には化身の姿が見え、化身は暗殺されうる。心の声を聴く際の加算消費と共用。
 UI.Powers.AllGates,万門帰一
 UI.Powers.AllGates.Tip,二つの大地を入れ替え、都市・人・神も共に移る。二つ目は海上でもよい。代償：国庫の神性と、全世界のすべての国の怨み。阻むことはできず、地図は恒久的に変わる。
 UI.Powers.KinSense,万子同感
@@ -17,9 +17,9 @@ UI.Powers.Cooldown,クールダウン中 残り{N}年
 UI.Powers.NeedErrands,任務パネルで使う
 UI.Powers.AdamLentHead,アダムの貸与
 UI.Powers.AimHint,左クリックで地図のマスを選択 · 右クリックでキャンセル
-UI.Menu.ViewPerson,人物を閲覧
-UI.Menu.ViewCity,都市を閲覧
-UI.Menu.TileInfo,地形情報
+UI.Menu.ViewPerson,人物を見る
+UI.Menu.ViewCity,都市を見る
+UI.Menu.TileInfo,マス情報
 UI.Menu.ViewExplore,探索地点を閲覧
 UI.Menu.Listen,心の声を聴く
 UI.Menu.Summon,謁見

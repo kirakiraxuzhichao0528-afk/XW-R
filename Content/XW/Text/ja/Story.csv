@@ -22,7 +22,7 @@ Reign.End.ShubSlain,第{Year}年、{Hero}がシュブ＝ニグラス遠征に勝
 Reign.WorldHead,遺された世界：
 Reign.WorldHeadLast,最後の世界：
 Reign.NoMoreHistory,これ以降、史を記す者はいなかった。
-Reign.WorldCiv,{Civ}：{Cities}城、{Ruler}が在位、{God}を奉ずる。
+Reign.WorldCiv,{Civ}：{Cities}都市、{Ruler}が在位、{God}を奉ずる。
 Reign.NoRuler,主なし
 Reign.NoGod,神なし
 Reign.Elders,すでに旧神となった者：{Gods}。

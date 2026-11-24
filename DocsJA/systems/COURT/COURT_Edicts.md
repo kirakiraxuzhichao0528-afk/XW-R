@@ -53,8 +53,8 @@
 
 ## 概要
 
-玩家（ヨグの国の王）が自国に下す命令の系統。主人公のいる城を除き、玩家は勅令と奏上を通じてしか世界に影響できない。勅令は 22 の種（国策・任免・封賞・考課・出征・密謀など）に分かれ、臨世の中で 1 回に 3 道まで下す。
-承辦人は聴令（[聴令](AGENT_Obedience.md)）で従うかを判定され、重要な勅令は聖印院が差し戻すことがある。長い案件は任務（`BASE.Errands`）として進み、陰謀（`Scheme`）で複数の勅令を束ねられる。他国の王も規則 AI（または LLM）で同じ勅令を使う。
+プレイヤー（ヨグの国の王）が自国に下す命令の系統。主人公のいる城を除き、プレイヤーは勅令と奏上を通じてしか世界に影響できない。勅令は 22 の種（国策・任免・封賞・考課・出征・密謀など）に分かれ、臨世の中で 1 回に 3 道まで下す。
+担当者は聴令（[聴令](AGENT_Obedience.md)）で従うかを判定され、重要な勅令は聖印院が差し戻すことがある。長い案件は任務（`BASE.Errands`）として進み、陰謀（`Scheme`）で複数の勅令を束ねられる。他国の王も規則 AI（または LLM）で同じ勅令を使う。
 
 ## 構成要素
 
@@ -67,9 +67,9 @@
 | 約束 | `FEdictPromise`、`FEdictDefiance` | 許諾の約束と「保護」、罰されなかった抗命 |
 | 陰謀 | `ESchemeStatus`、`FScheme`、`XWEdicts::OpenScheme` / `CloseScheme` / `CheckOpenScheme`、`GetSchemeLimit`、`CountActiveSchemes` | 陰謀の開閉 |
 | 検査と実行 | `XWEdicts::Check` / `Execute`、`IsUnlocked`、`GetCooldownLeft`、`UsesCourt`、`Find` / `FindByVerb` / `FindKind`、`GetDanger` | 勅令の検査、実行、解放判定、臨世の回数を使うか |
-| 勅令書への読み取り | `XWEdicts::GetCandidates`、`Estimate`、`GetDetail` | 承辦人の候補、見積り、細目 |
+| 勅令書への読み取り | `XWEdicts::GetCandidates`、`Estimate`、`GetDetail` | 担当者の候補、見積り、細目 |
 | 拡張点 | `SetDispatch`、`SetAfterExecute`、`SetAmendHooks` | 他系統が勅令の処理を登録する |
-| 回合 | `XWEdicts::TickTurn`、`GetReignText` | 約束の期限・抗命・陰謀の判定・年号 |
+| ターン | `XWEdicts::TickTurn`、`GetReignText` | 約束の期限・抗命・陰謀の判定・年号 |
 
 実装の分担:
 
@@ -89,14 +89,14 @@
 
 | 項目 | 現在のルール |
 | --- | --- |
-| 種と経路 | `EdictKinds.csv` の 22 種: 国策・任免・褒賞・育成・考課・下賜金・買付・式典・婚姻・国交・盟約・圧力・出征・宣戦と講和・神跡討伐・投獄・断罪・赦免・営建・築城・巡察・密謀（分類 8 門と解放する機関つき）。`Edicts.csv` の `Route`: `Edict`（勅令）、`Free`（回数を使わない）、`Rescript`（案の中のみ）、`Delegated`（委任）、`Entry`（入口）、`Delete`（削除予定） |
-| 開拓類の候補 | 築城・出征・探査・探索点・神跡挑戦の 5 道は、目標を地図で選ばず、規則 AI が並べる候補（`XWRules::ListExpandCandidates`、行き先 1 か所と隊 1 組で 1 件）から選ぶ。既定は先頭。承辦人欄のある勅令（出征・神跡挑戦・探索点）は隊長を替えられる。候補がなければ下せない。救出は職責のみ |
-| 回数 | ヨグの国の王が自分で内容を決める勅令（`Route` が Edict で、承認済みの奏上の提案 `bRescripted` でないもの）は、臨世の中でのみ、1 回の臨世に `Edicts.CourtUses`（3）道まで（`FCourtSession::EdictsUsed`）。原指令を下す勅令（国策の制定・撤回、宣戦・講和、賜婚、任免、奇珍の下賜、供犠、使節派遣）も数える。案の中の提案、委任、専任の指名、経手人（`Delegate`: 機関の主事や職責で指名された人が派遣するもの）のあるもの、他国の王は数えない。臨世の外は「勅令は臨世の時のみ」、使い切れば「回数を使い切った」で却下 |
+| 種と経路 | `EdictKinds.csv` の 22 種: 国策・任免・褒賞・育成・考課・下賜金・買付・式典・婚姻・国交・盟約・圧力・出征・宣戦と講和・神跡討伐・投獄・断罪・赦免・造営・築城・巡察・密謀（分類 8 門と解放する機関つき）。`Edicts.csv` の `Route`: `Edict`（勅令）、`Free`（回数を使わない）、`Rescript`（案の中のみ）、`Delegated`（委任）、`Entry`（入口）、`Delete`（削除予定） |
+| 開拓類の候補 | 都市の建設・出征・探査・探索点・神跡挑戦の 5 道は、目標を地図で選ばず、規則 AI が並べる候補（`XWRules::ListExpandCandidates`、行き先 1 か所と隊 1 組で 1 件）から選ぶ。既定は先頭。担当者欄のある勅令（出征・神跡挑戦・探索点）は隊長を替えられる。候補がなければ下せない。救出は職責のみ |
+| 回数 | ヨグの国の王が自分で内容を決める勅令（`Route` が Edict で、承認済みの奏上の提案 `bRescripted` でないもの）は、臨世の中でのみ、1 回の臨世に `Edicts.CourtUses`（3）道まで（`FCourtSession::EdictsUsed`）。原指令を下す勅令（国策の制定・撤回、宣戦・講和、賜婚、任命、珍品を賜う、供犠、使節派遣）も数える。案の中の提案、委任、専任の指名、経手人（`Delegate`: 機関の主事や職責で指名された人が派遣するもの）のあるもの、他国の王は数えない。臨世の外は「勅令は臨世の時のみ」、使い切れば「回数を使い切った」で却下 |
 | 封還 | 聖印院（`Inst.PrivySeal`）のみ。表の `Review` が Yes（または HighOffice で対象が第 3 位階以上の神官）で、聖印院が立ち、掌印神官長が王本人でない場合、重み `Stake` + 彼自身の損 + 彼の王への不満（意志の負の部分）が `Edicts.SealStakeLine`（20）を超えれば差し戻す。約束（−`WillPromise` 20）・圧力（−`WillPressure` 10）は一部を相殺。王は強行できる（本国の人の王への尊敬 −`ForceRespect` 5、掌印神官長の王への憎悪 +`ForceHatred` 2.5、`EdictForced` を発行）。他国も聖印院を立てていれば同じ。立てていなければ誰も差し戻さない |
 | 密令 | 暗中の勅令（`Secret` が Yes）は聖印院の差し戻しを受けない |
-| 神戦・シャブ遠征 | 「出征」種の `GodWar`、`ShubExpedition`。突発案を通さず、勅令書の軍務門から臨世の中でのみ下す（1 道を使う） |
+| 神戦・シュブ＝ニグラス遠征 | 「出征」種の `GodWar`、`ShubExpedition`。突発案を通さず、勅令書の軍務門から臨世の中でのみ下す（1 道を使う） |
 | 解放 | 機関に従う（`IsUnlocked`）。勅令自身の `Unlock`（大赦は告解廷、一件巡察は聖職監察院）、なければ種の `Unlock` を見て、その国がその機関を一度でも立てていれば下せる（`XWInstitutions::WasFounded`、後継の機関に替わっても可）。両方空なら開始時から可。開始時 65 道。下せない時は「この勅令を下す機関がまだ立っていない」 |
-| 謁見 | 臨世は `Edicts.SummonsPerCourt`（2）回。臨世の外は `Edicts.SummonsPerYear`（3）人 / 年（人数で数え、相手は開いている突発案の責任者・奏上した人・主題の人に限る）。主人公が現身して直接会うものは数えない。神性は使わない。回数は `FCourtSession`（`SummonsUsed`・`SummonYear`・`SummonsThisYear`） |
+| 謁見 | 臨世は `Edicts.SummonsPerCourt`（2）回。臨世の外は `Edicts.SummonsPerYear`（3）人 / 年（人数で数え、相手は開いている突発案の責任者・奏上した人・主題の人に限る）。主人公が遍在で現れて直接会うものは数えない。神性は使わない。回数は `FCourtSession`（`SummonsUsed`・`SummonYear`・`SummonsThisYear`） |
 | 代行 | 臨世の代行は批閲の段で王の代わりに勅令を下す。規則 AI の王の手を一通りなぞった後、別国朝廷 AI（`DRIVE`）の判断をもう一度回す。神託札に合う勅令の重み ×3 |
 
 ### 検査と実行
@@ -104,12 +104,12 @@
 | 項目 | 現在のルール |
 | --- | --- |
 | 下し方 | 旧指令を包む勅令（`Verb` あり）は原指令を下し、指令層の関門が先に勅令の検査を通す。新しい勅令は動詞 `IssueEdict`（Id、Target / TargetCity / TargetCiv / Actor / People / Amount / Slot / bFlag、`Review`、`Promises`、`Scheme`） |
-| 検査の順 | 未実装 → 解放 → 冷却 → 金貨 → 封還 → 対象 → 承辦人と隊（任務） → 承辦人の聴令（`XWObedience::Judge`）。どこかで失敗すれば金は引かず理由を返す |
-| 誰が下せるか | 主人公（玩家またはシナリオ）、他国の王（規則 AI または LLM）。開発コマンドや自国の別の人物が出すものは対象外 |
-| 害ある勅令（`Harms`） | 承辦人が対象を大切に思えば断る（[聴令](AGENT_Obedience.md)）。「保護」の約束中に下せば違約（信頼 −`BrokenTrust` 10、憎悪 +`BrokenHatred` 5、正統性 −`BrokenLegitimacy` 1） |
-| 派遣 | `Class = Dispatch`。暗中の勅令には `Secret = Yes`。界面用の `Group`、規格を選ぶ `PlanKind`、指令 `Method`（派遣の方法）。「召還」`Recall` は玩家のみ、即時、危険度 0 |
-| 一人の仕事（`Solo`） | 耕作・専門家枠（未確認）・駐守・改良・築城・探索・偵察・布教・救助・修行・召還。神授された人に下すときは聴令を判定しない |
-| 複数の目標 | 指令 `Targets`（任務類は `Actors` と 1 対 1、1 件に承辦人 1 人。人手が足りなければ下せず、協辦は付けられない）。目標ごとに 1 件ずつ処理し、回数・冷却・封還は 1 道分、金貨は目標数分 |
+| 検査の順 | 未実装 → 解放 → 冷却 → 金貨 → 封還 → 対象 → 担当者と隊（任務） → 担当者の聴令（`XWObedience::Judge`）。どこかで失敗すれば金は引かず理由を返す |
+| 誰が下せるか | 主人公（プレイヤーまたはシナリオ）、他国の王（規則 AI または LLM）。開発コマンドや自国の別の人物が出すものは対象外 |
+| 害ある勅令（`Harms`） | 担当者が対象を大切に思えば断る（[聴令](AGENT_Obedience.md)）。「保護」の約束中に下せば違約（信頼 −`BrokenTrust` 10、憎悪 +`BrokenHatred` 5、正統性 −`BrokenLegitimacy` 1） |
+| 派遣 | `Class = Dispatch`。暗中の勅令には `Secret = Yes`。界面用の `Group`、規格を選ぶ `PlanKind`、指令 `Method`（派遣の方法）。「命令の変更」`Recall` はプレイヤーのみ、即時、危険度 0 |
+| 一人の仕事（`Solo`） | 布教・修行・都市の建設・救助・探索・土地整備・駐屯・偵察・命令の変更・マスでの就労・救済・買い付け・一件の巡察。神授された人に下すときは聴令を判定しない |
+| 複数の目標 | 指令 `Targets`（任務類は `Actors` と 1 対 1、1 件に担当者 1 人。人手が足りなければ下せず、補佐は付けられない）。目標ごとに 1 件ずつ処理し、回数・冷却・封還は 1 道分、金貨は目標数分 |
 | 期限 | 指令 `Deadline`（年）。任務の期限はこれに従う |
 | 世界イベント | `EdictIssued`（Detail に細目）、`EdictDone`（人間関係は `EdictDone.<勅令>` で感情を書く）、`EdictDistorted`、`EdictForced`、`EdictExposed`、`SchemeEnded` |
 
@@ -125,7 +125,7 @@
 | 慶功 `Celebrate` | 30 金貨、冷却 5 年、本国の人の王への尊敬 +`CelebrateRespect`（2） |
 | 罷免 `Dismiss` | すべての聖職を撤去。同僚は王を畏れ、彼を軽んじる。対象が第 3 位階以上なら封還の対象 |
 | 分封 | 世襲封建。本国の成人と本国の城（首都以外）を選び、附庸領主に任じる。封還の対象 |
-| 営建 `Construct` | 国策類。本国の首都以外の城を選ぶ。`Slot` が種類（0 区域・1 建築・2 構築神跡・3 改良）、`Ids[0]` が何か、`Tile` がどの格（建築は不要）。その城の建城計画の先頭に挿入する。改良は格がその城の `OwnedTiles` 内にあり、`XWImprove::CanBuildAt` が通る場合のみ（王が堤防・水路・林場などを指名し、城主が人を出すときに先に修める）。王（玩家）のみが使い、規則 AI の王は下さない |
+| 造営 `Construct` | 国策類。本国の首都以外の城を選ぶ。`Slot` が種類（0 区域・1 建築・2 構築神跡・3 改良）、`Ids[0]` が何か、`Tile` がどの格（建築は不要）。その城の建城計画の先頭に挿入する。改良は格がその城の `OwnedTiles` 内にあり、`XWImprove::CanBuildAt` が通る場合のみ（王が堤防・水路・林場などを指名し、城主が人を出すときに先に修める）。王（プレイヤー）のみが使い、規則 AI の王は下さない |
 | 調停 | 双方どちらかの憎悪が `MediateFeud`（40）以上のとき。双方の相手への憎悪を `MediateRelief`（15）減、王への感謝 +`MediateGratitude`（3） |
 | 世襲許可 / 和親承諾 | `GrantHereditary`（爵位を世襲に、爵位は上げない）、`AcceptMarriage`（案の中のみ。他国からの和親の申し入れが有効な間、相手の申し出どおりに婚姻を行う） |
 
@@ -138,7 +138,7 @@
 | 爵位の追贈 `PosthumousPeer`（褒賞） | 本国の故人に `Slot` の等級を追贈（以前の追贈より高いこと）。世襲（`bFlag`）なら最年長の成人の子が封地のない爵位を得る | 使う |
 | 優先昇格 `PromoteFirst`（育成） | 王 →彼に `PromoteFirst`。同時に `PromoteFirstMax`（3）人まで。昇格の人選で先頭に置き、昇格すれば外れる | 使う |
 | 考課 `Evaluate`（考課） | `People` の聖職者を、直近 `EvaluateYears`（10）年の任務の成否で採点（成功 1 ～ 4 点、失敗 −`EvaluateFailPenalty` 2）。`EvaluateUpScore`（6）以上で 1 位階昇格、0 未満か汚職発覚で罷免。王が `Up` / `Keep` / `Dismiss` で差し替えられる | 使わない |
-| 救済 `Relief`（下賜金、任務） | 本国の城へ `Amount` 金貨を承辦人が運ぶ。届いた分は城へ、その城は `ReliefYears`（5）年安寧 +`ReliefSerenity`（15）。着服分は城の年帳の汚職に記録 | 使う |
+| 救済 `Relief`（下賜金、任務） | 本国の城へ `Amount` 金貨を担当者が運ぶ。届いた分は城へ、その城は `ReliefYears`（5）年安寧 +`ReliefSerenity`（15）。着服分は城の年帳の汚職に記録 | 使う |
 | 買い付け `Purchase`（買付、任務） | 城（他国も可）の市場で `Amount` の予算まで `Ids[0]` の品を安い順に国庫で買う（`XWMarket::BuyFor`） | 使う |
 | 葬儀の下賜 `Funeral`（式典） | 前回の臨世以後に死んだ本国の故人に 1 度だけ | 使う |
 | 投獄 / 釈放 `Release` / 特赦 `Pardon`（赦免） | 投獄は影の地下牢へ。釈放は地下牢の本国の人を出す。特赦は在監・減俸・追徴をすべて解く（`XWRevenue::Pardon`） | 使う |
@@ -150,23 +150,23 @@
 | 項目 | 現在のルール |
 | --- | --- |
 | 開き方 | 目標の種類は `SchemeGoals.csv`。数の上限は `GetSchemeLimit`（政体表の `Schemes` 列など）。開いても臨世の回数は使わない。神僕の献策が採用されれば 1 回使い、その組の勅令を一度に下す |
-| 回合 | `XWEdicts::TickTurn` が判定。成功・失敗・放棄・無効（`ESchemeStatus`） |
+| ターン | `XWEdicts::TickTurn` が判定。成功・失敗・放棄・無効（`ESchemeStatus`） |
 | 交好 | `BefriendOpinionLine`（60）に達すれば成功 |
 
 ## 状態とセーブ
 
 | 状態 | 置き場所 | 備考 |
 | --- | --- | --- |
-| 勅令ごとの冷却、年号（キー・開始回合・使用数・王） | `FXWWorld::Edicts.Civs`（`FCivEdictState`: `LastIssued`・`Reign`・`ReignStartTurn`・`ReignCount`・`ReignKing`） | セーブに入る |
+| 勅令ごとの冷却、年号（キー・開始ターン・使用数・王） | `FXWWorld::Edicts.Civs`（`FCivEdictState`: `LastIssued`・`Reign`・`ReignStartTurn`・`ReignCount`・`ReignKing`） | セーブに入る |
 | 王の約束 | `FWorldEdicts::Promises`（`FEdictPromise`） | 計数 `PromiseRest` は関係ネットワーク |
 | 罰されていない抗命 | `FWorldEdicts::Defiances`（`FEdictDefiance`） | |
 | 陰謀 | `FWorldEdicts::Schemes`（`FScheme`）、`NextScheme` | |
 | 寵臣・弱み | 関係ネットワークの `Favorite`、`Leverage` | 勅令が書く |
 | 専任・指名昇進 | 関係ネットワークの職責 `Duty.CapitalLabor` / `Duty.CapitalBuild` / `Duty.Preach` / `Duty.Explore` / `Duty.FoundCity` / `Duty.Trial` / `Duty.Rescue`（人 → 本国）、`PromoteFirst`（王 → 人） | 勅令が書く |
-| 営建の計画、減俸と追徴の額 | `CityPlans`、`Revenue` | 他系統の状態。勅令が書く |
+| 造営の計画、減俸と追徴の額 | `CityPlans`、`Revenue` | 他系統の状態。勅令が書く |
 | 臨世の回数 | `FCourtSession::EdictsUsed`（[臨世と謁見](COURT_CourtDay.md)） | |
 
-セーブ版: 144（世界の `Edicts` 段）、146（約束に「誰を保護」、抗命の記録）、147（営建の計画、減俸と追徴の額）、175（奏上に `Scheme` と `Bundle`）。
+セーブ版: 144（世界の `Edicts` 段）、146（約束に「誰を保護」、抗命の記録）、147（造営の計画、減俸と追徴の額）、175（奏上に `Scheme` と `Bundle`）。
 
 ## 文字表
 
@@ -180,7 +180,7 @@
 
 | 画面 | 参照 |
 | --- | --- |
-| 勅令書: 簡易版（1 巻）、完全版 4 ステップ（門 → 種 → 対象と承辦人 → 下す）、密令（入口の「密令」段）。勅令書は `GetCandidates` / `Estimate` / `GetDetail` と `XWObedience::Judge` / `MakeBargain` を読む | [ui.md](../../ui.md) の「勅令書（谕令单）」 |
+| 勅令書: 簡易版（1 巻）、完全版 4 ステップ（門 → 種 → 対象と担当者 → 下す）、密令（入口の「密令」段）。勅令書は `GetCandidates` / `Estimate` / `GetDetail` と `XWObedience::Judge` / `MakeBargain` を読む | [ui.md](../../ui.md) の「勅令書（谕令单）」 |
 | 臨世の外殻: 左下の「勅令」で勅令書を開く | [ui.md](../../ui.md) の「臨世の外殻（临世外壳）」 |
-| 神戦・シャブ遠征: 勅令書第 2、3、4 画面に専用の表示 | [ui.md](../../ui.md) の「勅令書（谕令单）」 |
-| 営建: 勅令書に営建の入口はまだない（種類・項目・格を選ぶ欄がなく、区域・建築・構築神跡・改良のいずれも画面からは下せない）。指令層と城主の実行は通っている | — |
+| 神戦・シュブ＝ニグラス遠征: 勅令書第 2、3、4 画面に専用の表示 | [ui.md](../../ui.md) の「勅令書（谕令单）」 |
+| 造営: 勅令書に造営の入口はまだない（種類・項目・格を選ぶ欄がなく、区域・建築・構築神跡・改良のいずれも画面からは下せない）。指令層と城主の実行は通っている | — |

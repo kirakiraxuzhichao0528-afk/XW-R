@@ -23,8 +23,8 @@ UI.Ending.Flavor.Death.OldAge,化身は生涯を全うした。
 UI.Ending.Flavor.Death.Other,化身はこの世を去った。
 UI.Ending.Year,第{N}年
 UI.Ending.CourtNo,第{N}回臨世
-UI.Ending.History,自国の歴史
-UI.Ending.StayOnMap,マップに残る
+UI.Ending.History,本朝史
+UI.Ending.StayOnMap,地図に残る
 UI.Ending.ToFront,タイトルへ戻る
 UI.Ending.ToFrontBody,タイトルへ戻る：未セーブの進行は失われます。
 UI.Ending.NoHost,必要：ゲーム中にポーズメニューを一度開くこと
@@ -40,7 +40,7 @@ UI.Ending.BarrierNot,障壁は未撤去
 UI.Ending.InnerLifted,内層の障壁が撤去された
 UI.Ending.Outer,外層の障壁
 UI.Ending.OuterOpen,開口（同年）
-UI.Ending.OuterClosed,未開
+UI.Ending.OuterClosed,未開口
 UI.Ending.OuterLiftedAt,撤去 第{N}年
 UI.Ending.OuterLanded,外なる神が降臨
 UI.Ending.OuterSlain,外なる神を撃退
@@ -55,7 +55,7 @@ UI.Ending.WarSum,神戦{Wars}回 · 滅亡{Fell}回
 UI.Ending.GodWars,神戦
 UI.Ending.CivsFell,滅亡
 UI.Ending.GroupOurs,自国
-UI.Ending.OursSum,都市{Cities}か所 · 人口{People}
+UI.Ending.OursSum,都市{Cities} · 人口{People}
 UI.Ending.Cities,都市
 UI.Ending.PeopleNow,現在の人口
 UI.Ending.NWei,{N}柱

@@ -47,9 +47,9 @@ ChronicleText.Auction.Plain,第{Turn}年、「{Subject}」の競売が始まっ�
 ChronicleText.OuterOmen.Plain,第{Turn}年、空の光の筋が変わった。{Subject}が間もなく訪れる。
 ChronicleText.OuterSlain.Plain,第{Turn}年、{Other}の者たちが星空へ飛び、{Subject}を討ち果たした。
 ChronicleText.GodWarFailed.Plain,第{Turn}年、{Other}の者たちが星空へ飛んだが、{Subject}を落とせなかった。
-ChronicleText.ShubSlain.Plain,第{Turn}年、{Subject}は者たちを率いて門を越え、星空でシュブ＝ニグラスを終わらせた。以後、新たな外なる神は現れない。
-ChronicleText.ShubExpeditionLost.Plain,第{Turn}年、{Subject}は者たちを率いて門を越えシュブ＝ニグラスを探しに行ったが、一人も帰らなかった。
-ChronicleText.Preached.Plain,第{Turn}年、「{Civ}」の{Subject}が城「{Other}」で布教し、何人かが改宗した。
+ChronicleText.ShubSlain.Plain,第{Turn}年、{Subject}は一行を率いて門を越え、星空でシュブ＝ニグラスを終わらせた。以後、新たな外なる神は現れない。
+ChronicleText.ShubExpeditionLost.Plain,第{Turn}年、{Subject}は一行を率いて門を越えシュブ＝ニグラスを探しに行ったが、一人も帰らなかった。
+ChronicleText.Preached.Plain,第{Turn}年、「{Civ}」の{Subject}が都市「{Other}」で布教し、何人かが改宗した。
 ChronicleText.Cherished.Plain,第{Turn}年、「{Civ}」の{Subject}が死に、多くの人が悲しんだ。
 UI.Chronicle.Watch,観戦 ›
 UI.Chronicle.Filter,絞り込み

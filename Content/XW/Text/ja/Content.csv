@@ -35,7 +35,7 @@ God.Yog.God,ヨグ＝ソトース
 God.Yog.Name,ヨグ＝ソトース
 God.Yog.Trait,門の鍵
 Item.Appeasement.Generic,理性の葉
-Item.TreasureMap,秘蔵の神啓
+Item.TreasureMap,宝の地図
 Item.BlueprintCopy,図面の写し
 Item.BlueprintCopy.Of,図面の写し・{Grade} 級「{Name}」
 Name.Adam,アダム
@@ -60,7 +60,7 @@ Name.PeopleOf,{God}の民（{Seed}）
 Name.Ten,十
 OuterGods.Ghroth.Name,グロース
 OuterGods.Tulzscha.Name,トゥールスチャ
-OuterGods.Tsathoggua.Name,ツァトゥグァ
+OuterGods.Tsathoggua.Name,ツァトゥグア
 OuterGods.Daoloth.Name,ダオロス
 OuterGods.UbboSathla.Name,ウボ＝サスラ
 OuterGods.Abhoth.Name,アブホース

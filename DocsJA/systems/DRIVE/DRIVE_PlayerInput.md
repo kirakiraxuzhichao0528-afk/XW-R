@@ -1,4 +1,4 @@
-# 開発・長期実行ツール（开发与长跑工具）
+# 開発・長時間シミュレーションツール（开发与长跑工具）
 
 <!-- AUTO:BEGIN（scripts/gen_docs_ja.py が生成。手で直さない） -->
 | 項目 | 内容 |
@@ -54,10 +54,10 @@
 
 ## 概要
 
-プレイヤーがどう命令を出すか（地図上の入力を指令層の動詞に変える）と、開発者用のコンソールコマンド、そして長期実行（ヘッドレスで何百年も回すシミュレーション）とその統計・自動操縦をまとめた系統。
+プレイヤーがどう命令を出すか（地図上の入力を指令層の動詞に変える）と、開発者用のコンソールコマンド、そして長時間シミュレーション（ヘッドレスで何百年も回すシミュレーション）とその統計・自動操縦をまとめた系統。
 プレイヤーの操作もすべて指令層（`DRIVE.Commands`）を通る（`C0-08`）。
-自動操縦（中国語「托管」）には 2 系統ある：長期実行・代役用の `XWAutopilot::RunTurn` と、正式ゲームで主人公の雑務だけ代わりにこなす `XWAutopilot::RunChores`。
-数値調整は「モデルで先に計算 → 長期実行で検証」の順で行い、長期実行は複数会話で 1 局にまとめる（`C0-20`、`C0-21`）。
+自動操縦（中国語「托管」）には 2 系統ある：長時間シミュレーション・代役用の `XWAutopilot::RunTurn` と、正式ゲームで主人公の雑務だけ代わりにこなす `XWAutopilot::RunChores`。
+数値調整は「モデルで先に計算 → 長時間シミュレーションで検証」の順で行い、長時間シミュレーションは複数会話で 1 局にまとめる（`C0-20`、`C0-21`）。
 
 ## 構成要素
 
@@ -65,8 +65,8 @@
 | --- | --- | --- |
 | `XW: Game/XWDemoPlayerController`（+ `XWDemoPlayerControllerShell.cpp`） | `AXWDemoPlayerController`：`SelectPerson`、`OrderSelectedTo`、`PassSelected`、`SelectCity`、`PressTurnButton`、`CollectPlayerEvents`、`SetLens`、`ShowNotice`、`PlayStory` ほか | 地図入力・選択・通知・物語の表示 |
 | `XW: Game/XWDevCommands` | `XW_DEV_COMMAND` で登録する `XW.*` 開発コマンド群（`XW.AI.Why`、`XW.AI.Try`、`XW.Cmd`、`XW.Obs`、`XW.Look.Find`、`XW.Dev.Later`、`XW.Text.Lang` ほか） | ゲーム中の調査・操作 |
-| `XW: Game/XWConsoleCommands` | `XW.Sim.Run`、`XW.Sim.RunFrom`、`XW.Replay`、`XW.Turn.Step`、`XW.Data.Reload`、`XW.Characters.Generate` と `XW.Sim.*` コンソール変数 | 長期実行とデータ再読込 |
-| `XWCore: World/SimStats` | `XWSimStats::Begin`、`OnTurnEnd`、`PrintSummary`、`PrintEconNow` | 長期実行の統計（読むだけで世界を書かない） |
+| `XW: Game/XWConsoleCommands` | `XW.Sim.Run`、`XW.Sim.RunFrom`、`XW.Replay`、`XW.Turn.Step`、`XW.Data.Reload`、`XW.Characters.Generate` と `XW.Sim.*` コンソール変数 | 長時間シミュレーションとデータ再読込 |
+| `XWCore: World/SimStats` | `XWSimStats::Begin`、`OnTurnEnd`、`PrintSummary`、`PrintEconNow` | 長時間シミュレーションの統計（読むだけで世界を書かない） |
 | `XWCore: World/Autopilot` | `XWAutopilot::Begin`、`RunTurn(World, bInGame)`、`RunChores`、`Report` | 自動操縦 |
 | `XWEditorTools: XWEditorToolsModule` | `FXWEditorToolsModule` | エディタ専用モジュール。現在は美術テストレベルのツール（`ArtTest/`）だけ |
 | データ | `Sandbox/era-promotion.json` | 砂場（`XW.Sandbox.Run`）の例：時代の進行と昇格の連鎖 |
@@ -101,14 +101,14 @@
 
 | 場面 | スイッチ | 毎ターン呼ぶもの |
 | --- | --- | --- |
-| 通常の長期実行 `XW.Sim.Run` | 両方切 | なし（プレイヤーの国は誰も操作しない） |
-| 主人公自動操縦の長期実行（`XW.Sim.Autopilot 1` の後に `XW.Sim.Run`） | `XWAutopilot::Begin` が両方入れる | `XWAutopilot::RunTurn(World)`（`AdvanceTurn` の前） |
+| 通常の長時間シミュレーション `XW.Sim.Run` | 両方切 | なし（プレイヤーの国は誰も操作しない） |
+| 主人公自動操縦の長時間シミュレーション（`XW.Sim.Autopilot 1` の後に `XW.Sim.Run`） | `XWAutopilot::Begin` が両方入れる | `XWAutopilot::RunTurn(World)`（`AdvanceTurn` の前） |
 | 正式ゲームで `xw.game.autopilot 1` | 両方入（ゲームモードが毎ターン設定） | `XWAutopilot::RunTurn(World, true)`。年報も臨世への入口も出ない |
 | 正式ゲーム（既定） | `bRulesRunPlayerCiv` だけ入 | `XWAutopilot::RunChores(World)` |
 
 | `RunTurn`（代役） | 内容 |
 | --- | --- |
-| 開局（`Begin`、長期実行のみ） | 推薦地の第 1 の格にヨグの首都を建て（都市名は提案どおり）、2 つのスイッチを入れる |
+| 開局（`Begin`、長時間シミュレーションのみ） | 推薦地の第 1 の格にヨグの首都を建て（都市名は提案どおり）、2 つのスイッチを入れる |
 | 臨世 | 臨世の年なら段ごとに：「文書の裁可」段で王ツリーと `XWAIDecisions::RunCourt`（主人公名義）、「奏上の冊」段で案を提案どおり処理 |
 | 毎ターン | 物語は常に第 1 選択肢 → 年頭に定例・表・任務の 3 組を内殿執事院（`Inst.Chamberlain`）の長に代理裁可させる → 王ツリー → `RunCourt(…, true)` → 条件交渉に `AnswerBargainsAsPlayer` → ヨグの能力（`bInGame` なら使わない）→ ターンを止める出来事を処理 |
 | 名義 | 命令は主人公の名義・出所 `Player` で出し、勅令の関門と受諾判定を通る |
@@ -122,7 +122,7 @@
 | 止める出来事 | `RunTurn` と同じ処理。ただし代役がいないので急ぎの上奏（`Memorials`）の分岐は丸ごと飛ばし、突発の案はプレイヤーに残す（祈願欄に残り、開いている間は「この年を終える」を止める）。`stuck` にも数えない |
 | しないこと | 王ツリーを走らせない：他国からの講和・交易の書簡は文書の裁可に回り（事由 `ForeignPeace`・`ForeignDeal`）、研究が空いていても補わない。`RunCourt` も呼ばない（臨世外で上奏を裁かず、心の声も読まない）。条件交渉にも答えない（勅令書の第 4 歩で答え、未回答は次のターンに消える。その指令は出なかったことになり、「この年を終える」は止めない） |
 
-### 長期実行の統計（`XWSimStats`）
+### 長時間シミュレーションの統計（`XWSimStats`）
 
 | 出力 | 内容 |
 | --- | --- |
@@ -137,7 +137,7 @@
 
 これらは `[XW.Sim]` 以外の接頭辞なので基準線の比較に入らない。
 
-### 長期実行と回帰
+### 長時間シミュレーションと回帰
 
 | 項目 | 内容 |
 | --- | --- |
@@ -148,7 +148,7 @@
 | スクリプト（`Scripts/`） | `run_coverage.ps1`（既定 400 ターン 1 局、覆盖診断）、`run_autopilot.ps1`（既定 400 ターン、`XW.Sim.Autopilot 1`）、`run_seeds.ps1`（下の行）。ログは `Saved/tools/sim/` |
 | 複数の種の並列実行 `run_seeds.ps1` | 地図の種（既定 3 つ）を `-StaggerSec`（既定 120 秒）ずつずらして起動し、同じ `XW.Sim.Run`（既定 600 年）を並列に回す。終わったら `Scripts/econ/seeds_summary.py` が `Saved/tools/sim/<タグ>_summary.md` を書く（50 年ごとの時代・人・都市・国庫・信徒 / 司祭 / 主教以上・理性の池・諸神の吸収・準神・`[XW.Perf]` の最大項目を「中央値（最低 ~ 最高）」で、各局が各時代に入った年、保存誤差、到達年）。各局は `read_diag.py` で連鎖庫にも入る（タグ `<タグ>_s<種>`）。任意：`-SaveAt`（スナップショット `<タグ>_s<種>_t<年>`）、`-FromTag` / `-FromTurn`（各種のスナップショットから続ける）、`-Extra`（追加コマンド）、`-PerfRef <ログ>`（同じ年の `[XW.Perf]` 最大項目が対照の 2 倍に達したら全局停止）、`-LimitMin`（1 局の上限分、既定 720）、`-Build`（先にビルド、Adaptive Unity 無効）。進捗は `<タグ>_progress.txt`。自分で起こしたプロセスだけを止める。回している間は DLL が占有され、他の会話のリンクが LNK1104 になる。`runs.md` への登記は `C0-21` どおり手で書く。`run_seeds.cmd` をダブルクリックすると、ビルドしてから 3 種 × 600 年、第 150 / 300 / 600 年のスナップショット付きで回す |
 | 登記表 `Saved/tools/sim/runs.md`（`C0-21`） | 400 ターンを回す前に必ず見る。使える局があればそのログを読む。なければ「下一局」節に「誰が回すか・どの変更を入れるか・各会話が何を見るか」を登記し、他の会話が検証したいものを掛けるのを待ってから回す。回したら各自が自分の分を読み、表の末尾に 1 行追記 |
-| 数値モデル `Scripts/econ/model.py`（`C0-20`） | 数値や規則を変えるときは先にモデルに代入して予想を出す（足りない部分はモデルを補う）。方案には「モデルで算出」と書く。長期実行はモデルの検証・校正のためだけで、数値を試すためには回さない。`--run <タグ>` で読み込んだ局と照合、`--check` で `targets.csv` の合否 |
+| 数値モデル `Scripts/econ/model.py`（`C0-20`） | 数値や規則を変えるときは先にモデルに代入して予想を出す（足りない部分はモデルを補う）。方案には「モデルで算出」と書く。長時間シミュレーションはモデルの検証・校正のためだけで、数値を試すためには回さない。`--run <タグ>` で読み込んだ局と照合、`--check` で `targets.csv` の合否 |
 | 回帰の判定（`AGENTS.md` 第九節） | モデルを使わないとき世界は決定論的：① 理性の保存誤差 == 0.0000、② 100 ターン 2 局（通常 / `XW.Sim.HoldRules 1`）が互いに、かつ基準線と行単位で一致（`[XW.Sim]` 行）。意図した規則変更なら基準線を記録し直しその日の日誌に書く。出生プール `Saved/XW/Characters.json` の内容と順序が変わると分岐するので手で変えない |
 | 自動化テスト 22 項 | `XW.Core.*` 11（`XW.Core.Scenarios` は `Content/XW/Data/Scenarios/*.json` を全部回す、`XW.Core.Determinism` ほか）、`XW.CM2D.*` 3、`XW.Render.*` 3、`XW.Shell.*` 5。一覧は `IMPLEMENT_SIMPLE_AUTOMATION_TEST` を検索。`-ExecCmds="Automation RunTests XW"` で回す |
 | 場景 | この系統を測る場景は `yog-3-有人没命令与待命`、`yog-4-托管` |
@@ -158,7 +158,7 @@
 | 状態 | セーブ | 説明 |
 | --- | --- | --- |
 | プレイヤーコントローラの選択中・命令待ちの状態 | 入らない | 実行時のみ |
-| `bRulesRunPlayerCiv` / `bPlayerStandIn` | 入らない | ゲームモードまたは長期実行が毎回設定 |
+| `bRulesRunPlayerCiv` / `bPlayerStandIn` | 入らない | ゲームモードまたは長時間シミュレーションが毎回設定 |
 | 自動操縦の統計 | 入らない | メモリ内だけ（世界が変わるとはじめから数え直す） |
 | 指令ログ | 入らない | 別ファイル（`DRIVE.Commands`） |
 | スナップショット `*.xwsave` | 正式のセーブ形式 | セーブ版が上がると古いスナップショットは使えない |
@@ -173,14 +173,14 @@
 | `Content/XW/Text/<言語>/Menu.csv` | `SavePage.*` | セーブ失敗など |
 | `Content/XW/Text/<言語>/Core.csv` | `Rule.Delegate.*`、`Doc.Demo.*` | 自動操縦できない理由、開発用の文書 |
 
-開発コマンド・長期実行の出力は英語で文字表を使わない。
+開発コマンド・長時間シミュレーションの出力は英語で文字表を使わない。
 
 ## 画面
 
 | 関係 | 参照 |
 | --- | --- |
-| 地図の選択・命令、正式入口（`xw.game.autopilot 1` のときは開かない） | `DocsJA/ui.md` の「局内界面」の行 |
-| 右クリックメニュー | `DocsJA/ui.md` の「权能栏与右键菜单」「地块」の行 |
-| 臨世（`RunChores` が手を出さない部分） | `DocsJA/ui.md` の「临世外壳」の行 |
-| 条件交渉への返答 | `DocsJA/ui.md` の「谕令单」の行 |
-| 開発コマンドが開く画面 | `DocsJA/ui.md` の「外交面板」「谕令单」「教廷」「神谕页」「星位图」「城市面板」「结局」「编年史」の行 |
+| 地図の選択・命令、正式入口（`xw.game.autopilot 1` のときは開かない） | `DocsJA/ui.md` の「権能欄・右クリックメニュー（权能栏与右键菜单）」「タイル強調層」の行 |
+| 右クリックメニュー | `DocsJA/ui.md` の「権能欄・右クリックメニュー（权能栏与右键菜单）」「タイル小カード（地块）」の行 |
+| 臨世（`RunChores` が手を出さない部分） | `DocsJA/ui.md` の「臨世の外殻（临世外壳）」の行 |
+| 条件交渉への返答 | `DocsJA/ui.md` の「勅令書（谕令单）」の行 |
+| 開発コマンドが開く画面 | `DocsJA/ui.md` の「外交パネル（外交面板）」「勅令書（谕令单）」「教廷（教廷）」「神託ページ（神谕页）」「星位図（星位图）」「都市パネル（城市面板）」「結末と本朝史（结局）」「年代記（编年史）」の行 |

@@ -32,7 +32,7 @@
 | 画面名 | 表示内容 | 開き方 | コード | 文字表 | 画面カード |
 | --- | --- | --- | --- | --- | --- |
 | 人物パネル（人物面板） | 一人の身分・才能（12 歳の定型前は性格を出さない）・人心（心の声と隠し事）・家系図。 | `XW.UI.Show Person [人] [Heart]`、`Family <人>`。人名リンク、右クリックメニュー、ナビ「人物」（化身自身のパネル）。 | `Source/XW/Private/UI/C3/XWC3Person`<br>`Source/XW/Private/UI/C3/XWC3Fold` | `UI_Person.csv`：`UI.Person.`<br>`Data.csv`：`RelationReason.` | [人物面板.md](../DevDocs/3-Art/UI/人物面板.md) |
-| 都市パネル（城市面板） | 一つの城の読み取り専用パネル。3 ページ（産出と造営・城中の人と民心・城防と災害）に折り畳みブロック（産出の出所・城庫と年の帳簿・改良・建物・攻略後の処置・民心・今年の仕事・食糧と増加・囚われた人・災害・城防）。別国の城は情報が「内政」に届かなければ「不明」。プレイヤーは生産の手配・購入をしない（指令層が `Command.UseEdict` で拒み、首都の生産は城主が手配する）。勅令「造営」「築城計画の採用」「下賜金」から入る導線への作り替えは挂起 Q-236。 | `XW.UI.Show City [城番号] [ページ 1〜3]`、`CityBlock <ブロック>`（引数なしは自国の首都）。城名リンク、右クリックメニュー「都市を見る」。 | `Source/XW/Private/UI/C3/SXWCityPage` | `UI_City.csv`：`UI.City.` | [城市面板.md](../DevDocs/3-Art/UI/城市面板.md) |
+| 都市パネル（城市面板） | 一つの城の読み取り専用パネル。3 ページ（産出と造営・城中の人と民心・城防と災害）に折り畳みブロック（産出の出所・城庫と年の帳簿・改良・建物・攻略後の処置・民心・今年の仕事・食糧と増加・囚われた人・災害・城防）。別国の城は情報が「内政」に届かなければ「不明」。プレイヤーは生産の手配・購入をしない（指令層が `Command.UseEdict` で拒み、首都の生産は城主が手配する）。勅令「造営」「造営計画の採用」「都市への拠出」から入る導線への作り替えは挂起 Q-236。 | `XW.UI.Show City [城番号] [ページ 1〜3]`、`CityBlock <ブロック>`（引数なしは自国の首都）。城名リンク、右クリックメニュー「都市を見る」。 | `Source/XW/Private/UI/C3/SXWCityPage` | `UI_City.csv`：`UI.City.` | [城市面板.md](../DevDocs/3-Art/UI/城市面板.md) |
 | 教廷（教廷） | 機構と神官、国策、派閥と領主の読み取り専用パネル。 | `XW.UI.Show Regime [Institutions\|Policies\|Factions] [機構 Id]`、`RegimeClose`。ナビ「教廷」、任務パネルの「機構の年次職務」。 | `Source/XW/Private/UI/C3/SXWRegimePanel`<br>`Source/XW/Private/UI/C3/XWC3ReadPanel` | `UI_Regime.csv`：`UI.Regime.`<br>`UI_Read.csv`：`UI.Read.` | [教廷.md](../DevDocs/3-Art/UI/教廷.md) |
 | 任務（差事） | 勅令による任務と機構の年次職務の進捗。 | `XW.UI.Show Errands [任務 Id]`。ナビ「任務」。 | `Source/XW/Private/UI/C3/SXWErrandsPanel` | `UI_Errands.csv`：`UI.Errands.` | [差事.md](../DevDocs/3-Art/UI/差事.md) |
 | 外交パネル（外交面板） | 諸国の関係図と戦事。 | `XW.UI.Show Diplomacy [Nations\|Wars] [文明番号]`、`DiplomacyTip`。ナビ「外交」、国名リンク。 | `Source/XW/Private/UI/C3/SXWDiplomacyPage` | `UI_Diplo.csv`：`UI.Diplo.` | [外交面板.md](../DevDocs/3-Art/UI/外交面板.md) |
@@ -72,7 +72,7 @@
 | 部品 | 内容 | 開き方 | コード | 文字表 | 画面カード |
 | --- | --- | --- | --- | --- | --- |
 | 地図ラベル層（地图叠加层） | 城のバナーと浮かぶ文字 | 常時 | `Source/XW/Private/UI/SXWMapLabelLayer.cpp` | `UI_Overlay.csv`：`UI.Overlay.`<br>`Game.csv`：`MapLabel.` | [地图叠加层.md](../DevDocs/3-Art/UI/地图叠加层.md) |
-| タイル強調層 | 選択・範囲のタイルの強調（色の約束はホバー・選択・移動・攻撃・配置・不可・交戦区域・亲临的那一片（未確認）の各色） | 地図の選択に追従 | `Source/XW/Private/UI/SXWTileHighlightLayer.cpp`<br>`Source/XW/Public/UI/XWMapHighlights.h` | なし | 同上 |
+| タイル強調層 | 選択・範囲のタイルの強調（色の約束はホバー・選択・移動・攻撃・配置・不可・交戦区域・全知で見通している一帯（淡紫、塗りつぶし）の各色） | 地図の選択に追従 | `Source/XW/Private/UI/SXWTileHighlightLayer.cpp`<br>`Source/XW/Public/UI/XWMapHighlights.h` | なし | 同上 |
 | 資源マーカー層・産出アイコン層 | 資源と産出の記号（既定で無効） | 開発コマンド `XW.TileIcons` | `Source/XW/Private/UI/SXWTileResourceLayer.cpp`<br>`Source/XW/Private/UI/SXWTileYieldLayer.cpp` | なし | 同上 |
 | 心の声の吹き出し | 人物の頭上の吹き出し | 常時（設定で 2 段階） | `Source/XW/Private/UI/SXWVoiceBubbles.cpp` | `Voice.csv` | 同上 |
 | レンズ（透镜） | 地図の着色（地図・改良・信仰・仕事） | 左下の 4 ボタン、`XW.UI.Show Lens <名前>` | `Source/XW/Private/UI/XWLens.cpp` | `UI_Overlay.csv` | [透镜.md](../DevDocs/3-Art/UI/透镜.md) |

@@ -8,8 +8,8 @@ Look.DaySunny,昼 · 晴れ
 
 
 
-MapGenPage.BlockGenerating,マップ生成中、お待ちください……
-MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
+MapGenPage.BlockGenerating,地図生成中、お待ちください……
+MapGenPage.BlockInvalid,✗ この地図では開始できません：{Reason}
 
 NewGameWizard.PreviewHint,右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム
 NewGameWizard.Rebuilding,再構築中……

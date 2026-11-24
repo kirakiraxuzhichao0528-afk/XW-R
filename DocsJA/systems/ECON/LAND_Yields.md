@@ -97,7 +97,7 @@
 | 状態 | 場所 | セーブ |
 | --- | --- | --- |
 | 残高と流水（人・城・国庫） | 持ち分の帳簿 `XWHoldings`（持ち主 `FHolder::OfPerson` · `OfCity` · `Treasury`） | 帳簿のほうでセーブ |
-| 都市ごとの年次会計 | `FWorldRevenue::Cities`（`FCityRevenue`：今年と去年の納付すべき額・納付額・留保・横領・横領した人、城庫が連続で赤字の年数、最後の下賜金の年、救済・大赦の期限、封地の上乗せ徴収） | `FXWWorld::Revenue`（セーブ版 147 から。201 で `FiefSkim` · `FiefSkimmer` · `LastFiefSkim` · `LastFiefSkimmer`、`AmnestyUntil` を追加） |
+| 都市ごとの年次会計 | `FWorldRevenue::Cities`（`FCityRevenue`：今年と去年の納付すべき額・納付額・留保・横領・横領した人、城庫が連続で赤字の年数、最後の都市への拠出の年、救済・大赦の期限、封地の上乗せ徴収） | `FXWWorld::Revenue`（セーブ版 147 から。201 で `FiefSkim` · `FiefSkimmer` · `LastFiefSkim` · `LastFiefSkimmer`、`AmnestyUntil` を追加） |
 | 減俸・発覚した横領 | `FWorldRevenue::DockedUntil`（減俸がいつまで）・`Exposed`（追徴できる金貨） | 同上 |
 | 俸禄未払い・減免 | 関係ネットワークのカウント `Arrears`（人 → 都市）・`Remission`（都市 → 文明、残り年数） | 関係ネットワークのセーブ |
 | 市民の配置 | `FCity::WorkAssignments`（都市の状態） | 都市のセーブ |

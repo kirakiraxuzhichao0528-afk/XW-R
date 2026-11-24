@@ -44,7 +44,7 @@ UI.Diplo.ApproachAfraid,畏怖
 UI.Diplo.TagWar,交戦中
 UI.Diplo.TagTruce,停戦中
 UI.Diplo.TagAlly,同盟国
-UI.Diplo.TagVassal,従属
+UI.Diplo.TagVassal,附庸
 UI.Diplo.TagSuzerain,宗主
 UI.Diplo.TagDebt,負債あり
 UI.Diplo.TagPending,返答待ち {N}
@@ -54,7 +54,7 @@ UI.Diplo.NoneKnown,接触した国はまだない
 UI.Diplo.HeaderLine,国王 {King} · 首都 {Capital} · 主神 {God}
 UI.Diplo.WarWith,{Civ}との戦
 UI.Diplo.WarTitle,{A}と{B}の戦
-UI.Diplo.WarSince,{Year}年から · {Who}
+UI.Diplo.WarSince,{Year}から · {Who}
 UI.Diplo.ByUs,自国が宣戦
 UI.Diplo.ByThem,相手が宣戦
 UI.Diplo.PeaceFrom,和平の最短 {Year}
@@ -63,7 +63,7 @@ UI.Diplo.Relation,関係
 UI.Diplo.RelHeadWorse,{Approach}、怨が恩を上回る
 UI.Diplo.RelHeadBetter,{Approach}、恩が怨を上回る
 UI.Diplo.RelSummary,恩 {G} 怨 {R}
-UI.Diplo.Cooling,歳月が薄れさせる
+UI.Diplo.Cooling,歳月による風化
 UI.Diplo.Current,現状
 UI.Diplo.FrictionBelievers,自国で{God}を信じる者
 UI.Diplo.FrictionPreachers,相手国から自国への布教者
@@ -72,7 +72,7 @@ UI.Diplo.Letter,来書
 UI.Diplo.LetterTrade,取引
 UI.Diplo.LetterDemand,要求
 UI.Diplo.LetterAlliance,同盟
-UI.Diplo.LetterMarriage,政略婚
+UI.Diplo.LetterMarriage,縁組
 UI.Diplo.DealHeadPending,返答待ち {N}件
 UI.Diplo.DealHeadNone,返答待ちなし
 UI.Diplo.DealRecent,直近3年 {N}件
@@ -129,7 +129,7 @@ UI.Diplo.NoGoal,目標なし（同盟国の参戦または独立戦争）
 UI.Diplo.ScoreAhead,優勢
 UI.Diplo.ScoreEven,互角
 UI.Diplo.ScoreBehind,劣勢
-UI.Diplo.ScoreApprox,戦果 約{Score} · 現状での和平に必要 {Need}
+UI.Diplo.ScoreApprox,戦果 約{Score} · 目標どおりの和平に必要 {Need}
 UI.Diplo.Weary1,軽度
 UI.Diplo.Weary2,顕著
 UI.Diplo.Weary3,継戦困難
@@ -149,13 +149,13 @@ UI.Diplo.TheirAllies,相手の同盟国
 UI.Diplo.SideA,一方の同盟国
 UI.Diplo.SideB,もう一方の同盟国
 UI.Diplo.AllyJoined,{Civ} · {Year}に同盟援軍として出兵
-UI.Diplo.AllyNotJoined,{Civ} · 未出陣
+UI.Diplo.AllyNotJoined,{Civ} · 未出兵
 UI.Diplo.VassalFollows,{Civ}は宗主に従い参戦
 UI.Diplo.Call,招集
 UI.Diplo.CallLine,{Civ}が招集 · {Year}
 UI.Diplo.WarChronicle,この戦の年代記
 UI.Diplo.OpenChronicle,{N}件 ›
-UI.Diplo.MenuView,国家を見る
+UI.Diplo.MenuView,国を見る
 UI.Diplo.MenuCapital,首都を地図上に表示
 UI.Diplo.MenuChronicle,年代記
 UI.Diplo.CapitalUnknown,首都は不明
@@ -166,20 +166,20 @@ UI.Diplo.Term.Grievance.Tip,一国が他国に対して記した遺恨：宣戦�
 UI.Diplo.Term.Friction,信仰摩擦
 UI.Diplo.Term.Friction.Tip,他国の神が自国の都市に広まると、両国の間に溝が生じる。
 UI.Diplo.Term.Intel,情報
-UI.Diplo.Term.Intel.Tip,自国が一国をどれだけ深く知っているか；首都の把握・使節の相互派遣・商路があればさらに一段深まる。
+UI.Diplo.Term.Intel.Tip,自国が一国をどれだけ深く知っているか。首都の把握・使節の相互派遣・商路があればさらに一段深まる。
 UI.Diplo.Term.GodFeud,神譜の宿怨
 UI.Diplo.Term.GodFeud.Tip,両国の奉ずる神がもとより宿敵同士である。
 UI.Diplo.Term.QuasiGod,準神
-UI.Diplo.Term.QuasiGod.Tip,一国に最大一柱；準神のいる国では、王の座に化身が就いている。
+UI.Diplo.Term.QuasiGod.Tip,一国に最大一柱。準神のいる国では、王の座に化身が就いている。
 UI.Diplo.Term.Weariness,厭戦
 UI.Diplo.Term.Weariness.Tip,戦が長引くと、国の民は次第に絶望してゆく。
 UI.Diplo.Term.Score,戦果
-UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ優位をもたらしたか；和平の際はこれに応じて目標が果たされる。
-UI.Diplo.Term.Vassal,従属
+UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ優位をもたらしたか。和平の際はこれに応じて目標が果たされる。
+UI.Diplo.Term.Vassal,附庸
 UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国。
 UI.Diplo.WatchBattle,観戦 ›
 UI.Diplo.LegendWar,交戦
-UI.Diplo.LegendWary,警戒・回答待ち
+UI.Diplo.LegendWary,警戒・返答待ち
 UI.Diplo.LegendAlly,同盟
 UI.Diplo.LegendOther,その他
 UI.Diplo.NoneKnownHint,国境の外を探索して接触した国がここに並ぶ。
@@ -187,6 +187,6 @@ UI.Diplo.CellKnown,接触済み
 UI.Diplo.CellWar,交戦
 UI.Diplo.CellAlly,同盟
 UI.Diplo.TabNationsName,諸国
-UI.Diplo.GroupOursName,自国の交戦中
+UI.Diplo.GroupOursName,自国が交戦中
 UI.Diplo.GroupOthersName,他国間
 UI.Diplo.WarCount,{N}件

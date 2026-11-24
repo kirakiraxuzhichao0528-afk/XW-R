@@ -68,7 +68,7 @@
 | --- | --- |
 | 生産キューに建物を並べたとき | 目標マスが建設予約マスになる（`FCityRegistry::IsTileReserved`） |
 | 各文明の決算段階（生産の完成） | `XWBuildingTiles::Build`：新築ならマスの改良を撤去し地形の特徴を消す、強化ならその場で次の段階に差し替え |
-| 毎回合（侍奉の後） | `XWBuildingPosts::TickTurn`：就業者の熟練、弟子、隠修 |
+| 毎ターン（侍奉の後） | `XWBuildingPosts::TickTurn`：就業者の熟練、弟子、隠修 |
 | 毎年（年次決算の最後） | `XWBuildingPosts::TickYear`：朝見、信仰の場、闘技、商業組合 |
 
 ## 主なルール
@@ -122,7 +122,7 @@
 | ルール | 内容 |
 | --- | --- |
 | 就業先の技能 | 建物の `Craft` 列がそこで磨く技能（`GetPostCraft`。興味表の技能 Id でなければ読み込みで弾く）：祭祀線 祭祀、学問線 学問、軍営線 教練、鍛冶線 鍛冶、理性の葉線 隠修、商路線 交易、造船線 航海。闘技線・舞台線・大使館は就業枠があっても技能を磨かない |
-| 毎回合（`TickTurn`、侍奉の後） | 就業者の熟練 +1。まだ熟練者になっていない弟子で、師匠も同じ建物で働いているなら +`Posts.ApprenticeRate`（2）。隠修を磨く人は主に信じる神への信仰度 +`HermitFaithPerTurn`（4）、喜び +`HermitJoyPerTurn`（4） |
+| 毎ターン（`TickTurn`、侍奉の後） | 就業者の熟練 +1。まだ熟練者になっていない弟子で、師匠も同じ建物で働いているなら +`Posts.ApprenticeRate`（2）。隠修を磨く人は主に信じる神への信仰度 +`HermitFaithPerTurn`（4）、喜び +`HermitJoyPerTurn`（4） |
 | 毎年（`TickYear`、年次決算の最後） | 朝見：首都があれば、各城の城主（王でない者）の王への忠誠 +`AudienceLoyalty`（2）、好感 +`AudienceAffection`（2）。信仰の場：先祖の碑（祭祀線段階 1 以上）がある城では城の民全員の自国の主神への信仰度 +`MonumentFaithPerYear`（3） |
 | 効果の出所「就業」 | 城を読むとき：学問線の就業者一人ごとに術式研究点「知力 ÷ `ScholarIntelligenceDivisor`（50）」（熟練者は ×`AdeptScale` 1.5）。軍営線に熟練した教官が就業中なら城防による軽減 +`GuardAdeptWallBonus`（5、人数で重ならない）。大図書館のある城では熟練した学者一人ごとに研究点 +`SageAdeptPoints`（1） |
 | 籠城 | 城の攻防で守備兵を選ぶとき、軍営線の教練の就業者を優先（`XWCityDefense::GetDefender`） |
@@ -131,9 +131,9 @@
 | 闘技（`Posts.ArenaEveryYears` = 2 年に一度） | 闘技場（闘技線）のある城で、城内の非凡者を筋力 + 敏捷で比べ、一位が二位に勝つ。負けた側は勝った側への競争心 +`ArenaRivalry`（10）、勝った側は負けた側への尊敬 +`ArenaRespect`（5） |
 | 商業組合 | 毎年、この城に来る外国の商路について、両国が互いに「知り」、相手の本国への好感 +`GuildHallGoodwill`（5、上限 `TradeGoodwillCap` 10。`TradedWithUs`）。熟練した商人が就業中なら、この城から出る商路の金貨 +`TraderAdeptGold`（2、効果 `TradeRouteGold`） |
 | 造船所 | 造船所で熟練者になった人は、航海術の星が灯っていなくても海を行ける |
-| 項目の短縮 | 祭祀線の熟練者は葉の感応、学問線の熟練者は図面の写し、鍛冶線の熟練者は鍛造を速める：その城の熟練者一人ごとに `ProjectTurnsPerAdept`（1）回合短縮、最低 `ProjectMinTurns`（1）回合（規則は生産の系統） |
+| 項目の短縮 | 祭祀線の熟練者は葉の感応、学問線の熟練者は図面の写し、鍛冶線の熟練者は鍛造を速める：その城の熟練者一人ごとに `ProjectTurnsPerAdept`（1）ターン短縮、最低 `ProjectMinTurns`（1）ターン（規則は生産の系統） |
 | 規則 AI（就業） | 一人あたり産出（`WorkerYields`）があれば産出の重みで評価。軍営線の教練枠は城が脅かされている（城心から歩いて 5 歩以内に交戦国の人か魔物）とき最低 `GuardPostValue`（24）、鍛冶線は首都の蔵に理性の葉があるとき最低 `SmithPostValue`（64）、隠修は民心が平穏未満のとき `HermitPostValue`（12）、それ以外は 0（中の人は出て最良の空き地を耕す）。値は `AIRules.csv` |
-| 診断 | 開発コマンド `XW.Posts`。長時間の自動対局（長跑）で `XW.Sim.PostsProbe 1` で最後に `[XW.Posts]` を建物ごと・合計で出す |
+| 診断 | 開発コマンド `XW.Posts`。長時間シミュレーション（自動対局）で `XW.Sim.PostsProbe 1` で最後に `[XW.Posts]` を建物ごと・合計で出す |
 | 保留中 | Q-068：市民の枠・巨作の枠・特質の枠・収納の統一整理（宝の地図・理性の葉・特質をどこに置くか、枠を取るか） |
 
 ## 状態とセーブ

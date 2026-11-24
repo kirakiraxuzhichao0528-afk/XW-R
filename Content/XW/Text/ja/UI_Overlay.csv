@@ -27,7 +27,7 @@ UI.Overlay.Legend.OmenTip,次の外なる神が降りる地点。
 UI.Overlay.Legend.Outer,地上の外なる神
 UI.Overlay.Legend.OuterTip,すでに降り立った外なる神の居場所。
 UI.Overlay.Legend.Site,探索地点
-UI.Overlay.Legend.SiteTip,自国が見つけた神跡・宝の地図がある落葉の地・樹の根。
+UI.Overlay.Legend.SiteTip,自国が見つけた神跡・宝の地図がある落ち葉の地・樹の根。
 UI.Overlay.Legend.Work,工事中
 UI.Overlay.Legend.WorkTip,建設中の改良。
 UI.Overlay.Legend.Ultimate,究極権能が変えた地

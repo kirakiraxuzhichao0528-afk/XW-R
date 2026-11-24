@@ -78,7 +78,7 @@ UI.Person.Polarity.Mixed,有利有弊
 UI.Person.TagSource.Origin,出身
 UI.Person.TagSource.Random,12 岁定型时随机抽到
 UI.Person.TagSource.Acquired,后天得来
-UI.Person.Offices,官与爵
+UI.Person.Offices,圣职与爵位
 UI.Person.ToCourt,教廷 ›
 UI.Person.NoOffice,无圣职
 UI.Person.Peer1,男爵

@@ -52,7 +52,7 @@ UE 5.7・C++ で作っているゲーム《虚無の前》（中国語原題《�
 | [COURT.Authority](systems/COURT/COURT_Authority.md) | 王の威望と権能 | 王的威望与权能 | 王の威望（勅令がどこまで届くか）、正統性、主人公の権能 |
 | [COURT.CourtDay](systems/COURT/COURT_CourtDay.md) | 臨世と謁見 | 御前日与召见 | ゲームの循環。王の入口は臨世と謁見の二つだけ |
 | [COURT.Edicts](systems/COURT/COURT_Edicts.md) | 勅令 | 敕令 | 王が自国に下す命令 |
-| [DRIVE.PlayerEvents](systems/COURT/DRIVE_PlayerEvents.md) | 上申 | 呈报 | ヨグの国でいま処理すべき事柄、上申、案件 |
+| [DRIVE.PlayerEvents](systems/COURT/DRIVE_PlayerEvents.md) | 上奏 | 呈报 | ヨグの国でいま処理すべき事柄、上奏、案件 |
 | [LAND.Government](systems/COURT/LAND_Government.md) | 制度 | 制度 | 権力の組み立て方：12 段の機構、国策、集権 |
 | [LAND.Governor](systems/COURT/LAND_Governor.md) | 官爵と派閥 | 官爵与朋党 | 聖職、城主、継承、封地、派閥 |
 
@@ -130,7 +130,7 @@ UE 5.7・C++ で作っているゲーム《虚無の前》（中国語原題《�
 | [BASE.Weights](systems/DRIVE/BASE_Weights.md) | 規則 AI の重み表 | 规则 AI 权重表 | `AIRules.csv` の重みと閾値 |
 | [DRIVE.Commands](systems/DRIVE/DRIVE_Commands.md) | コマンド層と観察層 | 指令与观察 | プレイヤー・規則・LLM が共通に使う動詞、権限、ログ（骨格） |
 | [DRIVE.CourtAI](systems/DRIVE/DRIVE_CourtAI.md) | 他国朝廷 AI | 别国朝廷 AI | 他国の王の判断 |
-| [DRIVE.LLM](systems/DRIVE/DRIVE_LLM.md) | 大規模言語モデル | 大模型 | オンのとき候補から選び、上申文を書き、会話を演じる |
+| [DRIVE.LLM](systems/DRIVE/DRIVE_LLM.md) | 大規模言語モデル | 大模型 | オンのとき候補から選び、上奏文を書き、会話を演じる |
 | [DRIVE.PlayerInput](systems/DRIVE/DRIVE_PlayerInput.md) | 開発と長時間シミュレーションのツール | 开发与长跑工具 | プレイヤーの命令の出し方、コンソールと開発コマンド |
 | [DRIVE.RuleAI](systems/DRIVE/DRIVE_RuleAI.md) | 規則 AI | 规则 AI | 確定的な AI（行動木）。交戦はすべて規則 |
 

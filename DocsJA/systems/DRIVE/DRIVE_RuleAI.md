@@ -76,7 +76,7 @@
 | `World/Rules` | `XWRules::RunTurn`（`FRuleSkip` 版あり）、`DecideKing`、`DecideGovernor`、`ContinueBattles`、`TickJobErrands`、`TickDelegatedRescripts`、`GetPromotionPicks`、`IsHeldByService`、`ListExpandCandidates`、`RunExpandSlot`、`AnswerDealNow`、`DescribeStats`、`GetConfidenceDiag`；集計 `FRuleStats` | 1 ターン分のルール AI 本体と、各ツリーの葉（`PromoteOne`、`ReturnAppeasement`、`StaffSpecialists`、`SlotMortalSkills`、`EquipFromVault`、`BuyForPromotion`、`BuyContainLeaves`、`BuyAngelLeaves`、`KingSuppliesLeaves`、`OrderWonderForAngel`、`ExploreSites`、`ExploreInitiative`、`FindImproveTarget`、`PickSquad`、`PersonOnThreat`、`DecideGift`、`GetAuctionJoiners`、`IssueOne` など）。認知を読む判断：`IsFoundableNow`（`RulesExpansion.cpp`）、`IsScoutFrontier`（`RulesPeople.cpp`）、`ExpeditionTargets` / `FindTargetNear` / `DoExpedition`（`RulesCombat.cpp`） |
 | `World/BehaviorTree` | `XWAITree::RegisterLeaf`、`Run`、`ReloadAll`、`Validate`、`RegisterUtilityHandler`、`Describe`；`EAITreeKind`、`EAITreeNodeType` | JSON の行動ツリーを読み、葉を登録して走らせる。ノード種別 `Utility` は効用選択の決定点に処理を渡す |
 | `World/AIUtility` | `XWAIUtility::GetTendency`、`GetTendencyFactor`、`IsInGrip`、`Consider`、`Score`、`Pick`、`PickAmong`、`PickBest`、`PickDry`、`Describe`；`FAICandidate`、`FAIScored`、`FAIRecord`、`FWorldAIRecords`、`FXWAIOptionRegistrar` | 意思決定の枠組み（傾向 × 考量 × 双効用抽選）と決定記録 |
-| `World/AIDecisions` | `XWAIDecisions::RunKing`、`RunGoals`、`GetGoal`、`IssueAsKing`；`EAIApproach` | 総纲に沿って作り直した決定点（研究 `King.Research`、個人目標 `Person.Goal`） |
+| `World/AIDecisions` | `XWAIDecisions::RunKing`、`RunGoals`、`GetGoal`、`IssueAsKing`；`EAIApproach` | 総綱に沿って作り直した決定点（研究 `King.Research`、個人目標 `Person.Goal`） |
 
 | ツリー（`Content/XW/Data/AI/`） | 誰が走らせるか |
 | --- | --- |
@@ -128,7 +128,7 @@
 | 決定点 | ルール |
 | --- | --- |
 | `King.Research` | 研究中でない幹ごとに、研究可能な星を「解禁物の点 ÷ 星の費用」で双効用抽選。果実の枝と次の果実への道に序列解禁分の重み、機構・政策の解禁にも重み（`AIRules.csv` の `ResearchUnlock.*`）。さらに星の種類ごとに王の傾向を掛ける：禁忌の学の星 × 好奇（`R.Curious`）、文化の幹で機構・国策を解禁する星 × 従順と理智の平均（`R.Order`）、神々の星と次の果実への道 × 野心（`R.Ambition`）。ヨグの国は臨世で王に委ねられる前は星位図の順で代わりに選ぶ |
-| `Person.Goal` | 自国の成人全員が年頭に考え、最低 `GoalMinYears`（2）年は維持（結仇・結婚・恋人になる・最愛を失う・注視される・配偶者を失うと即再考）。候補：求愛・復讐・立身・蓄財・家族・敬神・注視を求める（基本重み 3）・求知・なし（0.35）。心境（悲痛・怒り → 復讐、恐慌 → 家族、喜び → 求愛）と近 `GoalExpYears`（5）年の経歴（打ち倒された・捕らわれた・降格など → 復讐、昇格・受封 → 立身、降格・削爵・減俸 → 蓄財）を考量として掛ける。関係網の Aim として書き、派遣・受諾・昇格・私的暗殺などがそれを読む（例：求知 → 探索系に × `GoalJobLean` 1.5） |
+| `Person.Goal` | 自国の成人全員が年頭に考え、最低 `GoalMinYears`（2）年は維持（結仇・結婚・恋人になる・最愛を失う・注視される・配偶者を失うと即再考）。候補：求愛・復讐・立身・蓄財・家族・敬神・注視を求める（基本重み 3）・求知・なし（0.35）。心境（悲痛・怒り → 復讐、恐慌 → 家族、喜び → 求愛）と近 `GoalExpYears`（5）年の経歴（打ち倒された・捕らわれた・降格など → 復讐、昇格・受封 → 立身、降格・削爵・減俸 → 蓄財）を考量として掛ける。関係ネットワークの Aim として書き、派遣・受諾・昇格・私的暗殺などがそれを読む（例：求知 → 探索系に × `GoalJobLean` 1.5） |
 | `Errand.Method` 任務のやり方 | 四維の高低 × 大胆との相性 × 任務の対象との関係（危険なやり方は恨み、穏当なやり方は気にかけ）× 個人目標（蓄財 → 費用最少、立身 → 進みが最速）× 恐慌（穏当なやり方だけ） |
 
 ### 城主・派遣・一般の人
@@ -144,7 +144,7 @@
 | 交易・競売 | 派遣ツリー最後の葉 `Trade`：市場で自分の昇格に要る葉を買う、年頭に王と城主が出品、別国の出品には国ごとに 1 人だけ入札。数値は `AIRules.csv` の `Trade*` |
 | 贈り物 | 年 1 回、王への忠誠が最も低くかつ `Tastes.AiGiftLoyaltyBelow`（40）未満の城主・役職者に、好きな珍品か補える葉・装備を贈る |
 | 交戦 | 届く範囲の仇（恨み ≥ `GrudgeTargetLine` 30）を先に狙う。投降した者は捕獲、瀕死の信徒以上は捕らえ凡人は処刑。大切な人が `CherishedStayDistance`（3）格以内に倒れていれば撤退しない |
-| 結盟の申し出 | 脅かされている王がヨグの国に友好的なら、返答期限 `Pacts.AllianceOfferTurns`（5）ターンの来書を関係網に記録し、首席が主人公に上奏する |
+| 結盟の申し出 | 脅かされている王がヨグの国に友好的なら、返答期限 `Pacts.AllianceOfferTurns`（5）ターンの来書を関係ネットワークに記録し、首席が主人公に上奏する |
 
 ### 二つの入口（開拓は職守が行う）
 
@@ -173,14 +173,14 @@
 
 診断（`AI/Coverage.csv`）：`[XW.Coverage] BelievedMap.SettlerRecheck`（自国ではまだ建てられると思っているが実際にはもう建てられない城址へ向かっている人・ターン）、`BelievedMap.ExpeditionMarch`（出征隊が見えない目標の格へ歩いたターン、隊長で数える）。
 
-### 長期実行と回帰
+### 長時間シミュレーションと回帰
 
 | 項目 | 内容 |
 | --- | --- |
 | 回帰の判定 | ルール AI はモデルを使わない限り決定論的。`AGENTS.md` 第九節：① 理性の保存誤差 0.0000、② 100 ターン 2 局（通常 / `XW.Sim.HoldRules 1` の「止めてから補う」）が互いに、かつ基準線と行単位で一致（比べるのは `[XW.Sim]` 行）。意図した規則変更なら基準線を記録し直し、その日の日誌に書く |
 | 覆盖診断 | `XW.Sim.Run` 400 ターン 1 局（`Scripts/run_coverage.ps1`）。`AI/Coverage.csv` に沿って `[XW.Coverage]` を出し（認知の計数 `BelievedMap.*` を含む）、各国の拒否された命令（`RuleRejected`、「指令.拒否コード」ごと）と鍛造の詰まり（`CraftSkipped`：`GearStockFull` / `NoMoney` / `NoAppeasement` / `NoLuxury` / `NoMoneyForMaterials` / `Check.<鍛造検査>`）も集計に出る |
 | 場景テスト | `XW.Core.Scenarios` のうち「測る系統」に `DRIVE.RuleAI` を書いた場景（c-2、c-3、d-1 ~ d-7、e-1 ~ e-5、f-1 ~ f-6、yog-4） |
-| 詳細 | 開発コマンド・スクリプト・`runs.md`・数値モデル・自動化テスト 22 項は `DRIVE_PlayerInput.md` の「長期実行と回帰」 |
+| 詳細 | 開発コマンド・スクリプト・`runs.md`・数値モデル・自動化テスト 22 項は `DRIVE_PlayerInput.md` の「長時間シミュレーションと回帰」 |
 
 ## 状態とセーブ
 
@@ -188,11 +188,11 @@
 | --- | --- | --- |
 | `Errands.Walks`（`FPersonJob`） | 入る | 1 人 1 件の外派の仕事：種類、出発都市、目標の格・都市、開始ターン、連敗数 |
 | `FXWWorld::AIRecords`（`FWorldAIRecords`） | 入る（`AIRecords`） | 決定記録 |
-| 関係網の `Approach`、`Aim*`、`PactAllianceOffer` | 関係網と一緒に入る | 外交態度・個人目標・結盟来書の期限 |
-| `FXWWorld::RuleStats`、`XWDiag` の計数 | 入らない | 長期実行の読み取り用 |
+| 関係ネットワークの `Approach`、`Aim*`、`PactAllianceOffer` | 関係ネットワークと一緒に入る | 外交態度・個人目標・結盟来書の期限 |
+| `FXWWorld::RuleStats`、`XWDiag` の計数 | 入らない | 長時間シミュレーションの読み取り用 |
 | `bRulesRunPlayerCiv` / `bPlayerStandIn` | 入らない | 自動操縦の 2 つのスイッチ（`DRIVE.PlayerInput`） |
 
-ルール AI を変えたら、セーブ形式が変わらなくても長期実行の基準線を記録し直す。
+ルール AI を変えたら、セーブ形式が変わらなくても長時間シミュレーションの基準線を記録し直す。
 
 ## 文字表
 
@@ -211,7 +211,7 @@
 
 | 出る場所 | 参照 |
 | --- | --- |
-| 命令の理由・人物の行動 | `DocsJA/ui.md` の「人物面板」の行 |
-| 外派の仕事・任務 | `DocsJA/ui.md` の「差事」の行 |
-| 結盟の申し出の上奏 | `DocsJA/ui.md` の「呈册页」の行 |
-| 市場の売買・委託販売 | `DocsJA/ui.md` の「集市」の行 |
+| 命令の理由・人物の行動 | `DocsJA/ui.md` の「人物パネル（人物面板）」の行 |
+| 外派の仕事・任務 | `DocsJA/ui.md` の「任務（差事）」の行 |
+| 結盟の申し出の上奏 | `DocsJA/ui.md` の「奏上の冊（呈册页）」の行 |
+| 市場の売買・委託販売 | `DocsJA/ui.md` の「市場（集市）」の行 |

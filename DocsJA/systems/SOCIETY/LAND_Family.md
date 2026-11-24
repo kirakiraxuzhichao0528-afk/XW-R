@@ -40,7 +40,7 @@
 
 ## 概要
 
-人がどこから来て、誰と家庭を持ち、誰が誰を継ぎ、一族がどう生まれるかを扱う。血縁・婚姻・一族はすべて関係網に置き、この系統はそれを書き換える規則を持つ。
+人がどこから来て、誰と家庭を持ち、誰が誰を継ぎ、一族がどう生まれるかを扱う。血縁・婚姻・一族はすべて関係ネットワークに置き、この系統はそれを書き換える規則を持つ。
 3 つの単位からなる：血縁と婚姻の読み書き（`World/Kin`）、婚姻・出産・一族の組織（`World/Family`）、感情が選択を動かす規則（恋慕・情欲・義兄弟・嫉妬・殉情・婚俗・養子など、`World/Romance`）。
 恋愛・婚姻・出産はすべて 18 歳から（`LifeStage.RomanceAge`）。12 歳の成人は人物特性が定まるだけで、恋愛の対象にはならない。主人公は無性で、恋も結婚もせず、慕われるだけである。
 
@@ -51,8 +51,8 @@
 | 名前 | 場所 | 中身 |
 | --- | --- | --- |
 | `FFamilyParams` | `World/Family.h` | `Params.csv` の Family 段：`FertileMotherMax`、`FertileFatherMax`、`ChildAttributeSpread`、`ChildFaithShare`、`ChildFaithMin`、`MarryAffectionLine`、`LoverMarryTrust`、`DivorceAffectionBelow`、`DivorceDislikeLine`、`DivorceHatredLine` |
-| `FRomanceParams` | `World/Romance.h` | `Params.csv` の Romance 段：情欲、出産の父親、暗恋、仰慕、冷遇、義兄弟、殉情、血の仇、嫉妬、寵臣の粛清、禁じられた恋、養子、遺産争い、色仕掛け、情を人質に取る、の各数 |
-| `FNetOrganization` | `World/Network.h`（関係網） | 一族そのもの：`Id`、`Kind`（`Family`）、`Name`、`Founder`、`FoundedTurn`、`bEnded` |
+| `FRomanceParams` | `World/Romance.h` | `Params.csv` の Romance 段：情欲、出産の父親、暗恋、仰慕、冷遇、義兄弟、殉情、血の仇、嫉妬、寵臣の粛清、禁じられた恋、養子、遺産争い、色仕掛け、身内を人質に取る、の各数 |
+| `FNetOrganization` | `World/Network.h`（関係ネットワーク） | 一族そのもの：`Id`、`Kind`（`Family`）、`Name`、`Founder`、`FoundedTurn`、`bEnded` |
 | `MarriageCustoms.csv` | `Content/XW/Data/` | 婚俗：`Subject`（Default / God）・`Id`・`SameSex`（Allow / Forbid） |
 
 ### 関数
@@ -75,7 +75,7 @@
 
 | 順 | 処理 |
 | --- | --- |
-| 1 | `XWRomance::TickYear`（関係網の忘却の後、身分線の前）：恋人・同伴の年数 → 仰慕 → 情欲と一夜の契り → 義兄弟 → 仰慕者の嫉妬と冷遇 → 恋敵の嫉妬 → 殉情 → 禁じられた恋の露見 → 養子 |
+| 1 | `XWRomance::TickYear`（関係ネットワークの忘却の後、身分線の前）：恋人・同伴の年数 → 仰慕 → 情欲と一夜の契り → 義兄弟 → 仰慕者の嫉妬と冷遇 → 恋敵の嫉妬 → 殉情 → 禁じられた恋の露見 → 養子 |
 | 2 | `XWBonds::TickYearBonds`（身分線） |
 | 3 | `XWFamily::TickYear`：`TickFamilies`（入族・一族の創設・族長の補充）→ 各城の組み合わせ → 不倫の発覚 → 離婚 |
 | 毎ターン | `XWRomance::TickTurn`：色仕掛けで送り込んだ者が本気になる判定 |
@@ -122,17 +122,17 @@
 | 子 | `MakeChild`：0 歳。性別・名前・性格はランダム（性格は遺伝しない）。四能力 ＝ 両親の平均 ×［1 − `ChildAttributeSpread`, 1 ＋ それ］（0.1） |
 | 誕生後 | `OnChildBorn`：父母を記録。各神への信仰度 ＝ 両親の平均 × `ChildFaithShare` ＝ 0.5（`ChildFaithMin` ＝ 0.5 未満は記録しない）。外見はまずランダム、肌・髪・目の色は項目ごとに父か母から。文明は生まれた城の文明、理性は理性プールから割り当て。属する側の親に一族があれば入族。両親には経歴「子をもうけた」（人際事件表 `ExpHadChild`） |
 | どちらに属すか | `GetLineParent`：序列の高い親、同じなら父。故人は凡人扱い。片方しか記録がなければその親 |
-| 一族とは | 関係網の組織（`ENetNodeKind::Organization`、種類 `Family`）。成員は人 → 一族の `Member` ラベル（排他）、族長は `Head` ラベル（ともに Organization 類、組 Member） |
+| 一族とは | 関係ネットワークの組織（`ENetNodeKind::Organization`、種類 `Family`）。成員は人 → 一族の `Member` ラベル（排他）、族長は `Head` ラベル（ともに Organization 類、組 Member） |
 | 一族の創設 | 毎年頭 `TickFamilies`：ある人の属する親（親世代）と、その親の属する親（祖父母世代）の両方に一族がなければ、祖父母世代を始祖として一族を開き、名前は「始祖名＋家」（文字キー `Family.Name`）。始祖と、属する側をたどった子孫（未入族の人）を全員入れる。開局の人には親がいないので、一族は 3 代目の誕生から現れる |
 | 入族 | 子は誕生時に属する親の一族へ。毎年頭にも補い、最大 4 代まで下へ伝える |
 | 族長 | 創設時、始祖が生きている成人なら始祖、そうでなければ最年長の成人成員。毎年頭に補う。族長が死ねば一族内で最年長の成人の子（男女問わず）、いなければ最年長の成人成員、それもいなければ空席。生きた成員がいなくなれば断絶（記録は残る）。世界事件 `FamilyFounded`（Person ＝ 始祖）・`FamilyHeadChanged`（Person ＝ 新族長、Other ＝ 前任）、Count ＝ 一族 Id |
 | 年代記 | 一族の創設と族長の交代はそれぞれ年代記に 1 件記す（`ChronicleKinds.csv` の `FamilyFounded`：始祖、`FamilyHeadChanged`：新族長、相手名は前任）。人物の部、重要度 1、当事国向け、布告は出さず、年報の要約に入る。年代記に載った人は「重要人物」（`XWExperience::IsNotable`）となり、死後に故人の記録が残る |
-| 表示名 | `GetDisplayName`：生きている別人と同名のときだけ括弧を付ける。一族があれば「名（某家）」、なければ父の記録で「名（父名の息子／娘）」、それもなければ「名（いる城）」、城外なら所属文明。故人は関係網に記録した名前のまま。人物パネル、都市パネルの市民一覧、年代記・布告の人名（記録時点の写し）などで使う |
+| 表示名 | `GetDisplayName`：生きている別人と同名のときだけ括弧を付ける。一族があれば「名（某家）」、なければ父の記録で「名（父名の息子／娘）」、それもなければ「名（いる城）」、城外なら所属文明。故人は関係ネットワークに記録した名前のまま。人物パネル、都市パネルの市民一覧、年代記・布告の人名（記録時点の写し）などで使う |
 | 相続 | 城内で死んだ人の私財は、配偶者 → 子（年長順）→ 親の順に、誰もいなければ自国首都の国庫へ。地図上で死んだ場合はその場に落ちる |
 
 ### 恋愛と絆（`World/Romance`）
 
-状態はすべて関係網（感情・身分・計数）に置き、この単位は何も保存しない。確率はハンドル＋ターンのハッシュで振り、乱数流は使わない。対象はすべて 18 歳以上。
+状態はすべて関係ネットワーク（感情・身分・計数）に置き、この単位は何も保存しない。確率はハンドル＋ターンのハッシュで振り、乱数流は使わない。対象はすべて 18 歳以上。
 
 | 感情 | 内容 |
 | --- | --- |
@@ -152,7 +152,7 @@
 | 殉情 | 最愛か義兄弟が死ぬと（計数 `Bereaved`）、次の年頭に `GriefDeathChance` ＝ 10% × 「情に厚い」で後を追う（死因 `Grief`） |
 | 至親の仇 | 至親が殺されると憎悪がさらに ＋20 して血の仇になる。犯人が他国人なら `Vengeance` を記録し、`VengeanceYears` ＝ 4 年の間、犯人が生きていればすべての命令に背く（理由 `Vengeance`） |
 | 生贄が最愛 | 献人の生贄を悼む者のうち、生贄の最愛だった人は王への憎悪がさらに ＋10（人際事件表 `SacrificeResentSoulmate`） |
-| 嫉妬 | 同じ人を恋慕する者同士（ともに `JealousyLoveLine` ＝ 40 以上）は対抗心が毎年 ＋`JealousyPerYear` ＝ 15。`JealousyImpeachLine` ＝ 60 で自国の神官が恋敵を弾劾する呈報を出す |
+| 嫉妬 | 同じ人を恋慕する者同士（ともに `JealousyLoveLine` ＝ 40 以上）は対抗心が毎年 ＋`JealousyPerYear` ＝ 15。`JealousyImpeachLine` ＝ 60 で自国の神官が恋敵を弾劾する上奏を出す |
 | 私的な暗殺 | 個人目標「復讐」が特定の人（恋敵・血の仇）に向き、憎悪 70 以上なら、年頭に自分で金貨 30 を出して暗殺任務を立てる（規則は「規則 AI」カード）。露見すると狙われた側の憎悪 ＋30、自国の王の信頼 −20 |
 | 寵臣の粛清 | 規則 AI の国で王が代わると、前王の寵臣で職位のある者は `PurgeFavoriteChance` ＝ 50% で降職。プレイヤーの国では自動では起きない |
 | 遺産争い | 親が死んだとき、成人した子同士で好意が `QuarrelAffectionBelow` ＝ 30 未満なら互いの憎悪 ＋`QuarrelHatred` ＝ 5 |
@@ -173,13 +173,13 @@
 
 | 状態 | 置き場所 | セーブ |
 | --- | --- | --- |
-| 父・母・養親・配偶者・元配偶者 | 関係網の人 → 人のラベル（`RelationKinds.csv` の Kin 類：組 Kin ＝ `Father`・`Mother`・`Adoptive`、組 Marriage ＝ `Spouse`・`ExSpouse`）。忘却せず、死後も残る | 関係網と一緒に保存 |
-| 嫁ぎ元 | 人 → 文明のラベル `MarriedFrom`（Kin 類、組 Origin。書くのは盟約の婚姻同盟） | 関係網と一緒に保存 |
-| 政略結婚・死別 | 関係上の計数 `Political`・`Widowed`（`RelationCounters.csv`） | 関係網と一緒に保存 |
+| 父・母・養親・配偶者・元配偶者 | 関係ネットワークの人 → 人のラベル（`RelationKinds.csv` の Kin 類：組 Kin ＝ `Father`・`Mother`・`Adoptive`、組 Marriage ＝ `Spouse`・`ExSpouse`）。忘却せず、死後も残る | 関係ネットワークと一緒に保存 |
+| 嫁ぎ元 | 人 → 文明のラベル `MarriedFrom`（Kin 類、組 Origin。書くのは盟約の婚姻同盟） | 関係ネットワークと一緒に保存 |
+| 政略結婚・死別 | 関係上の計数 `Political`・`Widowed`（`RelationCounters.csv`） | 関係ネットワークと一緒に保存 |
 | 一族（名前・始祖・創設ターン・断絶） | `XWNetwork` の `Organizations`（`FNetOrganization`） | 入る（`Network.Organizations`、セーブ版 109 で追加） |
-| 成員・族長 | 関係網のラベル `Member` / `Head`（Organization 類） | 関係網と一緒に保存 |
+| 成員・族長 | 関係ネットワークのラベル `Member` / `Head`（Organization 類） | 関係ネットワークと一緒に保存 |
 | 一族の創設・族長の交代の記録 | 年代記（`FamilyFounded`・`FamilyHeadChanged`） | 年代記と一緒に保存 |
-| 恋慕・情欲・最愛・義兄弟などの感情と身分、各計数 | 関係網 | 関係網と一緒に保存 |
+| 恋慕・情欲・最愛・義兄弟などの感情と身分、各計数 | 関係ネットワーク | 関係ネットワークと一緒に保存 |
 | 生まれた城 | `FPerson::BirthCity`（城の出産時に書く） | 入る（人物のセーブ） |
 | 婚俗表・パラメータ | `MarriageCustoms.csv`、`Params.csv` の Family・Romance 段 | 入らない |
 
@@ -189,7 +189,7 @@
 | --- | --- | --- |
 | `Data.csv` | `Family.Name`（`{Founder}`） | 一族名「某家」 |
 | `Data.csv` | `Name.WithFamily`・`Name.SonOf`・`Name.DaughterOf`・`Name.InPlace` | 同名時の表示名 |
-| `Data.csv` | `RelationKinds.<種類>.Name`、`RelationCounters.<計数>.Name` | 父母・配偶者・恋慕・情欲・最愛など、関係網の種類名（関係網系統の文字） |
+| `Data.csv` | `RelationKinds.<種類>.Name`、`RelationCounters.<計数>.Name` | 父母・配偶者・恋慕・情欲・最愛など、関係ネットワークの種類名（関係ネットワーク系統の文字） |
 | `UI_Person.csv` | `UI.Person.Parents`・`Spouse`・`Children`・`SpouseIs`・`KidsN`・`FamilyHead`・`TreeHead`・`TreeParents`・`TreeChildren` など | 人物パネルの家族欄と家系図（画面側のキー） |
 | `Chronicle.csv` | `ChronicleText.FamilyFounded`・`ChronicleText.FamilyHeadChanged` | 年代記の一族の創設・族長の交代 |
 | `Enums.csv` | `Enum.EChronicleKind.FamilyFounded`・`FamilyHeadChanged`、`Enum.EWorldEventKind.FamilyFounded`・`FamilyHeadChanged` | 年代記・世界事件の種類名 |

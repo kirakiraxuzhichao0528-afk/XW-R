@@ -1,8 +1,8 @@
 ﻿Key,Text
 # UI_City.csv の日本語訳。第 22 歩で翻訳するまで中国語の仮置き。C3 第 13 步：城市面板（规格-13）。键只许字母数字点下划线；说明里不用半角逗号
 # 味道句是占位（用户定稿前只写中文）
-UI.City.TabYield,産出と建設
-UI.City.TabPeople,城の民と民心
+UI.City.TabYield,産出と造営
+UI.City.TabPeople,都市の民と民心
 UI.City.TabDefense,城防と災害
 UI.City.Close,閉じる
 UI.City.KeyPage,ページ切替
@@ -13,12 +13,12 @@ UI.City.KeyOpen,名前 パネルを開く
 UI.City.KeyMenu,人名 操作メニュー
 UI.City.FootReadOnly,閲覧のみ：生産の割り当ては城主が決めます
 UI.City.FootPeople,左クリックで顔：人物を見る
-UI.City.NoCity,この城はもう存在しません
+UI.City.NoCity,この都市はもう存在しません
 UI.City.Nobody,なし
 UI.City.None,なし
 UI.City.Unknown,不明（情報不足）
 UI.City.UnknownShort,？
-UI.City.UnknownTip,城内の事情は情報が「内政」の段階に達すると見られます
+UI.City.UnknownTip,都市内の事情は情報が「内政」の段階に達すると見られます
 UI.City.LaterStep,第{N}段階で接続
 UI.City.AndMore,ほか{N}件
 UI.City.Pct,{N}%
@@ -38,11 +38,11 @@ UI.City.Capital,首都
 UI.City.FiefOf,封地 · 領主
 UI.City.NotFief,封地ではない
 UI.City.FromCapital,首都から{N}マス
-UI.City.Unclaimed,無主の城
-UI.City.Faithless,無信仰の城
+UI.City.Unclaimed,無主の都市
+UI.City.Faithless,無信仰の都市
 UI.City.Governor,城主
 UI.City.Vacant,空位
-UI.City.Away,（城を離れている）
+UI.City.Away,（都市を離れている）
 UI.City.Grade,{N}階
 UI.City.GradeJunior,準{N}階
 UI.City.PeerLine,{Peer} · 封地の産出の{Pct}割を取る
@@ -61,7 +61,7 @@ UI.City.Purse,城庫
 UI.City.PurseGold,金貨{N}
 UI.City.PurseDivinity,神性{N}
 # 产出条与来源
-UI.City.YieldUse.Food,城の民を養う。蓄えが貯まると城の人口が一人増える
+UI.City.YieldUse.Food,都市の民を養う。蓄えが貯まると都市の人口が一人増える
 UI.City.YieldUse.Production,建物の建設・強化・鍛造に使う
 UI.City.YieldUse.Gold,城庫に入る。国策に応じて国庫へ上納する
 UI.City.YieldUse.Science,星位図の星を灯す
@@ -77,8 +77,8 @@ UI.City.BlockSources,内訳
 UI.City.SrcSummary,耕地{Tiles}マス · 建物{Buildings}棟 · 商路{Routes}
 UI.City.SrcMoralePenalty,民心{Level}、食料以外の産出 −{Pct}%
 UI.City.SrcHead,内訳
-UI.City.Src.Tiles,耕地{N}マスと市中心
-UI.City.Src.Center,城の中心
+UI.City.Src.Tiles,耕地{N}マスと都心
+UI.City.Src.Center,都心
 UI.City.Src.Specialist,就業者による加算
 UI.City.Src.TileBonus,耕地による加算
 UI.City.Src.Other,その他の加算
@@ -101,12 +101,12 @@ UI.City.LedgerYear,年
 UI.City.LedgerDue,納付すべき額
 UI.City.LedgerPaid,納付額
 UI.City.LedgerWithheld,留保
-UI.City.LedgerGraft,横領
+UI.City.LedgerGraft,着服
 UI.City.LedgerThisYear,今年（第{N}年、現在まで）
 UI.City.LedgerLastYear,去年（第{N}年）
 UI.City.TaxRate,上納率{Pct}%
 UI.City.CutOff,今年は首都との道が断たれ、納められない
-UI.City.GovRates,城主の留保{Withhold}% · 横領{Graft}%
+UI.City.GovRates,城主の留保{Withhold}% · 着服{Graft}%
 UI.City.Upkeep,建物の維持費は毎年金貨{N}
 UI.City.Arrears,俸禄未払い
 UI.City.ArrearsYears,{N}年未払い
@@ -154,8 +154,8 @@ UI.City.EffIdentity,自国への帰属意識
 UI.City.EffDefect,寝返りライン
 UI.City.EffNonFoodTip,民心がこの段階のとき、金貨・生産・科学・文化・神性はすべてこの割合で変わる
 UI.City.EffGrowthTip,人口の増える速さがこの割合で変わる
-UI.City.EffIdentityTip,城の民それぞれの自国への帰属意識が毎年これだけ変わる
-UI.City.EffDefectTip,同じ一国へ傾く票がこのラインを超えると、この城は寝返る
+UI.City.EffIdentityTip,都市の民それぞれの自国への帰属意識が毎年これだけ変わる
+UI.City.EffDefectTip,同じ一国へ傾く票がこのラインを超えると、この都市は寝返る
 UI.City.EffectBack,民心が「平静」に戻ると、この効果は消える
 UI.City.JoyLine,喜びの源 {Total} / 必要 {Required}
 UI.City.Defect,寝返り
@@ -163,7 +163,7 @@ UI.City.Leaning,傾倒
 UI.City.Votes,票
 UI.City.DefectLine,寝返りライン
 UI.City.VotesApprox,そちらへ傾く票は約{Share}% · 寝返りライン{Line}%
-UI.City.PollTerritory,領地{N}城の合算票
+UI.City.PollTerritory,領地{N}都市の合算票
 UI.City.JumpDiplo,外交：{Civ} ›
 UI.City.CultLine,他の神を信奉する者{N}%（去年）
 UI.City.JumpFaith,信仰 ›
@@ -218,7 +218,7 @@ UI.City.VolcanoAt,火山（第{N}マス）
 UI.City.Why.RiverLand,領土に川沿いや氾濫原の土地がある
 UI.City.Why.NoRiverLand,領土に川沿いの土地がない
 UI.City.Why.DryLand,領土の半分以上が砂漠・平原
-UI.City.Why.WetCenter,市中心が川・湖・オアシスに接している
+UI.City.Why.WetCenter,都心が川・湖・オアシスに接している
 UI.City.Why.NotDry,乾いた土地が半分に満たない
 UI.City.Why.VolcanoNear,領土から二マス以内に火山がある
 UI.City.Why.NoVolcano,二マス以内に火山がない
@@ -235,7 +235,7 @@ UI.City.RecentHead,近年：{List}
 UI.City.RecentLine,第{N}年 {Text}
 UI.City.JumpChronicle,年代記 ›
 # 城防
-UI.City.BlockDefense,城の防備
+UI.City.BlockDefense,都市の防備
 UI.City.NotSieged,包囲されていない
 UI.City.Sieged,包囲中 · 第{N}年から · 攻め手
 UI.City.Engaged,交戦中
@@ -245,7 +245,7 @@ UI.City.WallSummary,城防による軽減{Pct}%
 UI.City.WallLine,城防による軽減{Pct}%
 UI.City.WallTitle,城防による軽減
 UI.City.WallPart,城壁と星{N}%
-UI.City.MilitiaPart,城を守る民兵{N}%
+UI.City.MilitiaPart,都市を守る民兵{N}%
 UI.City.Defender,守備兵
 UI.City.Shooter,射手
 UI.City.CanShoot,攻撃できる
@@ -254,15 +254,15 @@ UI.City.LastShot,前回の攻撃：第{N}年
 UI.City.Nest,魔物の巣
 UI.City.NestAt,魔物の巣（第{N}マス）
 UI.City.Raiding,襲撃中
-UI.City.Watching,この城を狙っている
+UI.City.Watching,この都市を狙っている
 # 攻占后的处置
 UI.City.BlockCaptured,攻略後の処遇
 UI.City.PacifyActive,{Kind} · あと{N}年
 UI.City.PacifyPending,未下令：臨世で処理待ち
 UI.City.CapturedIn,第{N}年に攻略 · 元の所属
-UI.City.GarrisonLine,城内{People}人：他国に傾倒{Leaning} · 抵抗{Resisters}
+UI.City.GarrisonLine,都市内{People}人：他国に傾倒{Leaning} · 抵抗{Resisters}
 # 底行味道句（占位）
-UI.City.FlavorYield,北風は北の城に先に吹き、それから玉座へ届く。
+UI.City.FlavorYield,北風は北辺の街に先に吹き、それから玉座へ届く。
 UI.City.FlavorHungry,穀倉が空になり、人々は戸を早く閉ざすようになった。
 UI.City.FlavorPeople,人々は働きながら、いつも北の道を見ている。
 UI.City.FlavorUneasy,門の閂は夜ごと二重にかけられる。
@@ -277,8 +277,8 @@ UI.City.Menu.Presence,遍在
 UI.City.Menu.Omniscience,全知
 UI.City.Menu.Locate,地図上で表示
 UI.City.Menu.ViewCity,都市を見る
-UI.City.Menu.OurCity,自国の城
-UI.City.Menu.TheirCity,他国の城
+UI.City.Menu.OurCity,自国の都市
+UI.City.Menu.TheirCity,他国の都市
 UI.City.Menu.TileInfo,マス情報
 UI.City.Menu.ViewCiv,国を見る
 UI.City.Menu.LocateCapital,首都を地図上で表示

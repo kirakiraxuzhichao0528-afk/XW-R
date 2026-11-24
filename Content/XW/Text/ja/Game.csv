@@ -46,12 +46,12 @@ Demo.HotkeyUnknown,ショートカットではない（T / P / R / K / C / N）
 Demo.ModelThinking,モデル思考中…
 Demo.NoSelection,誰も選択していない
 Demo.NoWorld,世界が読み込まれていない
-Demo.OthersActingWait,他の文明が行動中。しばらく待つ
+Demo.OthersActingWait,他の文明が行動中です。しばらくお待ちください
 Demo.ReplayDiff,リプレイ完了：第 {Index} 命令から結果が食い違う。詳細はログ [XW.Replay]
 Demo.ReplayOk,リプレイ完了：第 {Turn} 年まで、命令はすべて一致（{Count} 件）
 Demo.RewindNoGame,進行中のゲームがない
-Demo.SaveBeforeStart,首都を選び、アダムに最初の一人を産ませてからセーブする
-Demo.SaveWhileThinking,モデル思考中。あとでセーブする
+Demo.SaveBeforeStart,首都を選び、アダムが最初の一人を産んでからセーブしてください
+Demo.SaveWhileThinking,大規模言語モデルが思考中です。少し待ってからセーブしてください
 Demo.StopHere,ここで止まる
 Demo.StoryActionPending,未開放
 Demo.StoryBegin,はじめる
@@ -61,7 +61,7 @@ Demo.StoryContinue,続ける
 Demo.StoryGotIt,わかった
 Demo.StoryMissing,物語表にない：{Id}
 Demo.StoryNextPage,次のページ
-Demo.YogStartCapital,まず首都を選ぶ
+Demo.YogStartCapital,まず首都を選んでください
 Lens.Believers,{God}の信者 {Count}
 Lens.CityFaith,「{City}」{Faith}
 Lens.DistrictHere,建物がこのマスを使っているため、改良を建てられない
@@ -75,7 +75,7 @@ Lens.MajorityFaith,多数派の信仰：{God}
 Lens.NoChange,産出は変わらない
 Lens.NoMajority,多数派なし
 Lens.PostLocked,{Name}（固定）
-Lens.PostSpecialists,専門職 {Count}/{Slots}：{Names}
+Lens.PostSpecialists,専門家 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,多数派の信仰なし
 Lens.Pillaged,（破壊済み。都市パネルで修復を予約できる）
 Lens.Resource,資源：{Name}
@@ -89,7 +89,7 @@ Edicts.PromiseSaid,この一票を王に。後で褒美がある。
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
 MapLabel.Work,{Item} · 建設中 {Stage} / 3
-MapLabel.Site.Difficulty,難度 {Level}
+MapLabel.Site.Difficulty,難易度 {Level}
 MapLabel.Site.Team,{Name}が探索中
 MapLabel.Site.OtherTeam,他国の者が探索中
 MapLabel.Site.Idle,誰も探索していない

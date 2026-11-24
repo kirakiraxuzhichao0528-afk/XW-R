@@ -1,8 +1,8 @@
 ﻿Key,Text
 # C3 只读面板共用（第 14、15 步起，系统梳理 4）：人名、城名的右键菜单。键只许字母数字点下划线；文字里不用半角逗号
-UI.Read.None,無
+UI.Read.None,なし
 UI.Read.Menu.Locate,地図上に表示
 UI.Read.Menu.ViewCity,都市を見る
 UI.Read.Menu.ViewGovernor,城主を見る
 UI.Read.Menu.NoGovernor,城主不在
-UI.Edict.BargainExpired,条件は今年を過ぎており、この勅令は発布されなかった。発布するなら勅令書を開き直すこと。
+UI.Edict.BargainExpired,条件の期限（今年）が過ぎたため、この勅令は発布されなかった。発布するなら勅令書を開き直すこと。

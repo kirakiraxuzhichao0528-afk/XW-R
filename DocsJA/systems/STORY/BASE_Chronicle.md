@@ -60,7 +60,7 @@
 | 購読 | `XWEvents::AddListener`、`AddSignalListener`、`AddDeathListener`、`AddRawListener` |
 | 読み取り | `XWChronicle::GetKindInfo`、`GetImportance`、`GetAbout`（人物の生涯）、`GetUrgentFor`（重大事の弾出し）、`IsVisibleTo`、`ShouldNotice`、`IsNotable`、`IsWar`、`FindPlayerCiv`、`FChronicle::GetEntries` |
 | 文章化 | `XWChronicle::Describe`、`DescribeParts`、`DescribeId` |
-| 保守 | `XWEvents::Prune`（回合開始時に最近の出来事を刈り込む） |
+| 保守 | `XWEvents::Prune`（ターン開始時に最近の出来事を刈り込む） |
 
 処理の流れ: 各系統が出来事の発生地点で `XWEvents::Note` を呼ぶ → 登録済みの聞き手（物語・人間関係・外交・領域・時代・注視・序列・勅令・神託・年代記自身など、各系統が自分の cpp で登録したもの）が同期的に呼ばれる → 重要なものは `XWChronicle::Note` で年代記に残り、同時に AI 用の「最近起きたこと」にも写される（`bToEvents`）。
 
@@ -70,8 +70,8 @@
 | --- | --- |
 | パラメータ保存 | 文ではなくパラメータを保存する。画面が文を組み立て、大モデルは自分の口調で語れる |
 | 名前の写し | 神・文明・人は消えるので、名前は記録の時点で保存する |
-| 二つの記録 | 年代記（長期保持）と、AI 向けの最近の出来事（`AI.EventKeepTurns` = 2 回合のみ保持、セーブには入らない） |
-| 種類表 | `ChronicleKinds.csv`: 種類、分組（Civ / Person / World / God）、重要度 1～3、誰が知るか（`Audience`）、布告を出すか（`Notice`）、大事記に入れるか（`Digest`）、閾値（晋升のみ）。種類の過不足や誤りは行番号付きで報告される |
+| 二つの記録 | 年代記（長期保持）と、AI 向けの最近の出来事（`AI.EventKeepTurns` = 2 年のみ保持、セーブには入らない） |
+| 種類表 | `ChronicleKinds.csv`: 種類、分組（Civ / Person / World / God）、重要度 1～3、誰が知るか（`Audience`）、布告を出すか（`Notice`）、大事記に入れるか（`Digest`）、閾値（昇格のみ）。種類の過不足や誤りは行番号付きで報告される |
 | 購読（`C1-14`） | 系統間の反応は世界イベントを聞いて行い、直接呼び合わない。`Note` は聞き手を同期で呼ぶ（既存の記録に合流した分は呼ばない）。`Signal` はリストに入らない信号（`Born`、`FirstOut`）。`NoteDeath` は死者がまだ登録簿にいる間に呼ばれ、リストには入らない |
 | 物語エンジンへの通知 | ゲーム内の出来事は必ず `XWEvents::Note` か `Signal` を通す。物語エンジンを直接呼ばない（開発コマンドのみ例外） |
 | 主な世界イベント | `CityChangedHands`（City、Civ 新しい主、OtherCiv 元の主。Count 1 攻略 / 2 解放 / 0 その他）と `PreachStarted` は外交が聞く。`CivMet` は外交が、`Married` / `Divorced`・`FamilyFounded`（Person 始祖）・`FamilyHeadChanged`（Person 新族長、Other 前任。Count = 家 Id）は家族が、`EraChanged` は時代が発する。`EdictIssued`（Civ 発布国、Id 勅令、Person 担当者または対象、Other 第二の対象、OtherCiv / City 相手、Detail 細目）は Count / Amount を使わない（0） |
@@ -80,24 +80,24 @@
 | 神の注視 | 神に注視されたことは隠れている事柄なので、年代記に記録せず布告も出さない。注視系統は世界イベント `GodGazed` だけを発する。年代記の種類に注視はない |
 | 衆人の哀悼 `Cherished` | 気にかける（`XWBonds::GetCare` が `Story.CherishedCareLine` = 40 以上）生者が `Story.CherishedCount` = 3 人以上いる人物が死ぬと記録。物語エンジンが死亡通知を聞いて記録する |
 | プレイヤー視点 | プレイヤーはヨグの国（`XWChronicle::FindPlayerCiv`）。画面と布告には `IsVisibleTo` を満たすもの（全世界が知る、または当事国）だけを出す。ヨグの国がない局では全部表示 |
-| 布告 | 毎回合の終わりに、新規でプレイヤーに見える「出すべき」記録を順に弾く。物語表に「編年史.<種類>」の布告があればそれを、なければ `Notice.Chronicle` を使う。開局準備中の記録とロード時の既存分は弾かない |
+| 布告 | 毎ターンの終わりに、新規でプレイヤーに見える「出すべき」記録を順に弾く。物語表に「編年史.<種類>」の布告があればそれを、なければ `Notice.Chronicle` を使う。開局準備中の記録とロード時の既存分は弾かない |
 | 文章 | 文字表 `Chronicle.csv` の `ChronicleText.<種類 Id>` で 1 種類 1 文。個数で分ける文は `ChronicleText.<種類 Id>.<Count>`。プレースホルダ: {Turn} {Civ} {Subject} {Other} {Count} {Id} {Rank} {Era} {OldEra} {Killer} {Agent}。経手人名（`AgentName`）がある記録は先に `ChronicleText.<種類 Id>.Agent`（「某が命を受けて」）を使う。今あるのは都市の建設と神跡の踏破の 2 文で、経手人は機関の長または指名された人（王が自ら下したものは空）。現在の言語に無ければ中国語に戻る |
 | AI への転写 | 1 件記録するたびに「最近起きたこと」へ写す（都市の建設と布教は自前の世界イベントがあるので除く）。誰が知るかは種類表の `Audience`。`Id`（神託の型、神跡など）も渡し、物語条件 `World.TriggerId` が読む |
-| 長跑の読み数 | `XW.Sim.Run` の末尾に `[XW.Chronicle] N entries` を出す。基準比較には入れない |
+| 長時間シミュレーションの読み数 | `XW.Sim.Run` の末尾に `[XW.Chronicle] N entries` を出す。基準比較には入れない |
 | 重大事の弾出し | `GetUrgentFor` が、その国に見える関係ある出来事を、都市喪失・外神降臨・宣戦・都市の寝返り・障壁撤去・究極権能・神託の反動・封印解除・準神の登臨などのカードに分けて返す |
 | 戦事の判定 | `IsWar`: 宣戦・議和・都市の主交代・都市破壊・都市防衛・文明滅亡・強いられた譲歩 |
 | 拍売会 `Auction` | 1 回 1 件、全世界が知る、重要度 1、布告なし、大事記に入る。成約 1 件ごとに世界イベント `ItemAuctioned` も記録 |
 | 領域 | 世界イベント `DomainDeployed` / `DomainRetracted` は飛び文字のためだけ。規則と観察層は読まない |
-| 将来方針 | 年代記と世界イベントを 1 本の線に統合する予定（年代記は事象表の「大事記に入るか」の 1 列になる）。回合報告はここから組み立てる。この統合のコード変更は未着手 |
+| 将来方針 | 年代記と世界イベントを 1 本の線に統合する予定（年代記は事象表の「大事記に入るか」の 1 列になる）。ターン報告はここから組み立てる。この統合のコード変更は未着手 |
 
 ## 状態とセーブ
 
 | 項目 | 内容 |
 | --- | --- |
-| 持つ状態 | 年代記の記録（`FChronicle`）、AI 向けの最近の出来事（世界イベント列、回合で刈り込み） |
+| 持つ状態 | 年代記の記録（`FChronicle`）、AI 向けの最近の出来事（世界イベント列、ターンで刈り込み） |
 | セーブ | 世界状態の `Chronicle` 区画（`Ar << Chronicle`）。1 件は `Turn`、`Kind`、`Civ`、`OtherCiv`、`God`、`City`、`Person`、`SubjectName`、`OtherName`、`Amount`、`Count`、`Id`、`Tile`、`CivName`、`AgentName`（セーブ版 208 から）の順（`FChronicleEntry::operator<<`）。`Kind` は整数で保存するので、種類を削るとセーブ版を上げる（210 で注視の種類を削除） |
 | セーブに入らない | 最近の出来事（リスト）、聞き手の登録情報 |
-| 回合時序 | 回合開始に最近の出来事を刈り込む。その他は随時記録 |
+| ターン時序 | ターン開始に最近の出来事を刈り込む。その他は随時記録 |
 
 ## 文字表
 

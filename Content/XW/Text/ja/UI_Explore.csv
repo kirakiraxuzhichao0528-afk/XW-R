@@ -65,13 +65,13 @@ UI.Explore.Rumor.Sanctuary,老人の話では、かつて一柱の神の最後�
 UI.Explore.Rumor.Calamity,火と深淵の下に、持ち去ってはならぬものが押し込められている。
 UI.Explore.BlockNearby,周辺への影響
 UI.Explore.Nearby.Bounty,この一帯は耕作でき、他所より産出が高い。
-UI.Explore.Nearby.Afterglow,立ち入れないが、隣接する土地の産出が上がる。
+UI.Explore.Nearby.Afterglow,立ち入れないが、隣接するマスの産出が上がる。
 UI.Explore.Nearby.Revelation,立ち入れないが、攻略すると宝が一つ増える。
 UI.Explore.Nearby.Sanctuary,傍らにいる者は回復が早く守りも固い。
 UI.Explore.Nearby.Calamity,近づくと危険：火山は噴火し、深淵は人を呑む。
-UI.Explore.GroupLeaves,落葉の地
+UI.Explore.GroupLeaves,落ち葉の地
 UI.Explore.LeavesSummary,自国が宝の地図を持つ地{N}か所 · 探査中{P}
-UI.Explore.LeavesFooter,自国が宝の地図を持つ落葉の地のみ表示。
+UI.Explore.LeavesFooter,自国が宝の地図を持つ落ち葉の地のみ表示。
 UI.Explore.Probing,探査中
 UI.Explore.NotSent,未派遣
 UI.Explore.Difficulty.1,平易
@@ -113,10 +113,10 @@ UI.Explore.Root.ChoiceSummary,アダムを救出するか 利用し続けるか 
 UI.Explore.Root.Freed,アダムは救出され、檻は空になった。
 UI.Explore.Root.FreeTitle,アダムを救出する
 UI.Explore.Root.FreeGain,得るもの：檻を攻略した国にアダムが加わり、自由に動く神僕となる
-UI.Explore.Root.FreeLose,失うもの：アダムが毎年流す神性、借り受けた権能（万子同感・血脈牽引）、倒れた時のアダムの救援
+UI.Explore.Root.FreeLose,失うもの：アダムが毎年流す神性、借り受けた権能（万子同感・血脈牽引）、瀕死時のアダムの救援
 UI.Explore.Root.FreeHow,方法：臨世で勅令を発し、樹の根の討伐隊を派遣する
 UI.Explore.Root.KeepTitle,利用し続ける
-UI.Explore.Root.KeepGain,維持：アダムが毎年流す神性、借り受けた権能、倒れた時のアダムの救援
+UI.Explore.Root.KeepGain,維持：アダムが毎年流す神性、借り受けた権能、瀕死時のアダムの救援
 UI.Explore.Root.KeepLose,アダム：樹の根の下で囚われたまま
 UI.Explore.Root.KeepHow,方法：樹の根へ討伐隊を送らない
 UI.Explore.Root.Warn,他国の編隊も樹の根を討伐できる。アダムが他国に救出されればその国に加わり、自国が借りている神性・権能・救援も失われる。

@@ -13,7 +13,7 @@ UI.Market.LaterStep,第{N}段階で接続
 UI.Market.GroupGear,装備
 UI.Market.GroupLeaf,理性の葉
 UI.Market.GroupMaps,宝の地図と図面の写し
-UI.Market.GroupLuxury,奇珍
+UI.Market.GroupLuxury,珍品
 UI.Market.GroupStrategic,戦略資源
 UI.Market.GroupSummary,自国で使えるもの{Need}点 · 全{N}点 · 最安{Low}金貨
 UI.Market.HeldBack,ほか{N}枚は昇格用に確保
@@ -48,7 +48,7 @@ UI.Market.LotsBeaten,競り負け · {N}点
 UI.Market.NoLots,今回はまだ出品がない
 UI.Market.LotFooter,各品の現在の最高額のみ表示し、入札者は表示しない。
 UI.Market.Seller,出品者
-UI.Market.FromTreasury,国庫 / 都市庫より
+UI.Market.FromTreasury,国庫 / 城庫より
 UI.Market.FromOwn,個人
 UI.Market.VenueLine,{Venue}の競売会 · 第{N}年の年初に開始
 UI.Market.Bid,入札
@@ -61,7 +61,7 @@ UI.Market.Top,現在の最高額
 UI.Market.Ours,自国
 UI.Market.BidSource,自国の入札の出どころ
 UI.Market.SrcTreasury,国庫が代払い
-UI.Market.SrcCity,都市庫が代払い
+UI.Market.SrcCity,城庫が代払い
 UI.Market.SrcOwn,個人の入札
 UI.Market.Bidder,入札者
 UI.Market.Last,前回

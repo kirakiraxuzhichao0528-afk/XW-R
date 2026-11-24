@@ -131,10 +131,10 @@
 | アダム本人 | `FXWWorld::Adam`（人のハンドル） | セクション `Adam` |
 | 開国者が選んだ城址・待った年数 | `FPerson::FounderSite`、`FounderWaitTurns` | 人の項目に含まれる |
 | その国にアダムがもう産まないか | `FCivilization::bAdamDone` | 文明の項目に含まれる |
-| アダムが産んだ人の印 | 関係網の親族（父・母ともにアダム、理由 `AdamChild`）。判定は `XWKin::IsAdamChild` | 関係網のセクション |
+| アダムが産んだ人の印 | 関係ネットワークの親族（父・母ともにアダム、理由 `AdamChild`）。判定は `XWKin::IsAdamChild` | 関係ネットワークのセクション |
 | 主人公の固定データ | `Protagonist.json` | セーブしない（データ表） |
 
-世界セーブの版は 209（`FXWWorld::SaveStateVersion`）。
+世界セーブの版は 210（`FXWWorld::SaveStateVersion`）。
 
 ## 文字表
 

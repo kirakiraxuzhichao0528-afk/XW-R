@@ -72,7 +72,7 @@ UI.Errands.ApprovedAt,第 {N} 次临世批准
 UI.Errands.OpenCase,看那一卷祈愿 ›
 UI.Errands.FromCourt,第 {N} 次临世的敕令「{Kind}」
 UI.Errands.FromWho,{Who} 派的
-UI.Errands.RecallHow,收回差事：召见承办人时下令「召回」
+UI.Errands.RecallHow,收回差事：召见承办人时下令「改令」
 UI.Errands.BlockResult,结果
 UI.Errands.ResultWord,结果
 UI.Errands.GradeWord,评价

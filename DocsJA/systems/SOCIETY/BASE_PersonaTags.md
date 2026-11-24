@@ -63,7 +63,7 @@
 | `Grant` | 書き込み型を 1 枚付ける（既にあれば付けない）。寿命の効果はその場で `LifespanLost` に書く |
 | `Reroll` | 引き直し：出自とランダムを外して 12 歳の手順で抽き直す。後天は残す。未定型の人は対象外 |
 | `MoodFactor` | 心境を加えるときの倍率：悲嘆は 1 ＋（`GriefPct` ＋ `MoodSwingPct`）%、憤怒・驚懼は 1 ＋ `MoodSwingPct`% |
-| `DescribeWorld` | 全世界で各特性を何人が持つか（長期実行の末尾ログ `[XW.Persona]`、開発コマンド `XW.PersonaTags`） |
+| `DescribeWorld` | 全世界で各特性を何人が持つか（長時間シミュレーションの末尾ログ `[XW.Persona]`、開発コマンド `XW.PersonaTags`） |
 
 ### 処理の流れ
 
@@ -84,7 +84,7 @@
 | 出自 1 枚 | そのときの家庭を読み、条件の合う行から段階の重みで 1 枚：普通 `WeightCommon` ＝ 2.25、珍しい `WeightUncommon` ＝ 1.5、希少 `WeightRare` ＝ 1。どれも合わなければ `Fallback`（平民） |
 | 出自の条件 | `ParentKing`（父か母が王）・`ParentGovernor`（城主）・`ParentCraft:<技芸>`（その技芸の持ち場）・`ParentRank:<序列>`・`ParentForeignFaith`（主に信じる神が自国の主神でない）・`ParentNoFaith`（両親とも信仰なし）・`ParentFarmer`（耕地に就く）・`ParentRich`（私財の金貨が `RichGold` ＝ 300 以上）・`BirthByWater`（生まれた城が水辺）・`ParentExperience:<経歴>`・`Founder`（アダムの子で城地を探している／城を建てた）・`AdamBorn`（それ以外のアダムの子）・`NoCivilization`（国がない。アダムの子と樹根の看守は除く）・`ParentForeign`（父か母が他国人）・`Orphan`（両親とも亡い）・`Bastard`（両親が夫婦でない）・`ParentPeer:High/Low`（爵が公侯／伯子男）・`ParentFief`（封地あり）・`ParentOffice:High/Low`（第三位階以上／第六位階以下）・`ParentMilitary`（武官）・`ParentOuterFaith`（主に信じる神がどの国の主神でもない＝外なる神）・`ParentMiner`（鉱山の格に就く）・`ParentCriminal`（投獄歴か処刑） |
 | ランダム 2 枚 | ランダム 28 行から段階の重みで重複なしに `RandomCount` ＝ 2 枚 |
-| 後天 | 毎年頭、成人について判定：`Experience:<経歴>:<回数>` の回数に届けば得て、以後ずっと持つ（例：投獄歴 1 回で「投獄の過去」、考課優等 2 回で「考課優等」、完璧な任務 3 回で「差遣の名手」）。条件 `Favored` の「寵臣」だけは外れることがある：年頭に、自国の王がその人に寵臣のラベル（`Favorite`）を付けていれば付け、外されていれば取り除く |
+| 後天 | 毎年頭、成人について判定：`Experience:<経歴>:<回数>` の回数に届けば得て、以後ずっと持つ（例：投獄歴 1 回で「投獄の過去」、考課優等 2 回で「考課優等」、完璧な任務 3 回で「任務の名手」）。条件 `Favored` の「寵臣」だけは外れることがある：年頭に、自国の王がその人に寵臣のラベル（`Favorite`）を付けていれば付け、外されていれば取り除く |
 | 効果 | 効果骨格を通る（出所の種類 `PersonaTag`）。寿命の項は得たときに `LifespanLost` へ書く（正の値は寿命が延びる）。特性専用の効果語：悲嘆 `GriefPct`、心境の振れ `MoodSwingPct`、他神の注視 `OtherGodGazePct`、毎年の驚懼 `YearlyFear`（年頭に心境「恐怖」`Terror` へ自分→自分で加算） |
 | 乱数 | 専用の乱数流 `EXWRandom::PersonaTags`（最後尾に追加、`C0-04`） |
 | 計算型（表示のみ） | 熟練者（技芸が線に届く、「〇〇の熟練者」）・異化（天使の異化）・称号（準神のとき途径の特質名）。神の注視と神の恩寵は隠し特性で、`bShowHidden` のときだけ出す |
@@ -93,7 +93,7 @@
 | 大規模言語モデル | 大規模言語モデルを使うとき、人物設定に特性名を並べる（書き込み型と計算型。隠し特性の恩寵・注視は書かない） |
 | 引き直し | 神託の「再生の種」を定型済みの人に与えると、出自とランダムを外して抽き直す。後天は残す |
 | シナリオ | 既定では抽かない（`FXWWorld::bDebugNoPersonaTags`）。シナリオ JSON に `"PersonaTags": true` と書いたときだけ抽く |
-| 読み取りログ | 長期実行の末尾に `[XW.Persona]`：生存者数、抽選済みの人数、各特性の人数（`[XW.Sim]` の行比較には入らない） |
+| 読み取りログ | 長時間シミュレーションの末尾に `[XW.Persona]`：生存者数、抽選済みの人数、各特性の人数（`[XW.Sim]` の行比較には入らない） |
 
 ## 状態とセーブ
 

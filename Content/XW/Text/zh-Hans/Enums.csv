@@ -338,7 +338,7 @@ Enum.EEra.Gods,众神
 
 Enum.EExploreResult.AlreadyExploring,已有他人在探查
 Enum.EExploreResult.NoPerson,人物不存在或已濒死
-Enum.EExploreResult.NotAMap,这不是秘藏神启，或找不到其所指的落叶之地
+Enum.EExploreResult.NotAMap,这不是宝图，或找不到其所指的落叶之地
 Enum.EExploreResult.NotOnSite,此人未站在落叶之地上
 Enum.EExploreResult.NotYourMap,宝图不在此人所属国家的城市中
 Enum.EExploreResult.Ok,可以

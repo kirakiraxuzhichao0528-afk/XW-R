@@ -24,7 +24,7 @@ UI.Tile.Terrain,地形
 UI.Tile.River,川辺
 UI.Tile.Yields,産出
 UI.Tile.LandmarkClosed,作業不可・通行不可
-UI.Tile.LandmarkNearby,作業不可・通行不可；周囲のマスの産出が増える
+UI.Tile.LandmarkNearby,作業不可・通行不可。周囲のマスの産出が増える
 UI.Tile.Resource,資源
 UI.Tile.Water,水
 UI.Tile.FreshWater,淡水
@@ -48,6 +48,6 @@ UI.Tile.Work,工事現場
 UI.Tile.NoWork,なし
 UI.Tile.WorkLine,{Name}を建設中、あと{N}年
 UI.Tile.FootFull,この一年、この一帯は全て開かれている：人物の欄も心の声も見える。
-UI.Tile.FootSeen,最後に見たのは第{N}年；ここに書かれているのはその時の姿です。
+UI.Tile.FootSeen,最後に見たのは第{N}年。ここに書かれているのはその時の姿です。
 UI.Tile.OmniTitle,全知 · この一帯
-UI.Tile.OmniTip,この一年、この一帯は全て開かれている；場所を見るのに神性は要らず、一年に一か所だけ見られる。
+UI.Tile.OmniTip,この一年、この一帯は全て開かれている。場所を見るのに神性は要らず、一年に一か所だけ見られる。

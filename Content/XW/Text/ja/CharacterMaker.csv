@@ -64,7 +64,7 @@ CharacterMaker.SaveOk,「{Name}」を保存しました
 CharacterMaker.SavedCount,{Count} 人を保存済み
 CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠ 同名で保存すると上書きされます。ファイル：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 歳 · 理性 {Reason}（{Percent}%）
-CharacterMaker.SkinNoParts,⚠ 肌には差し替えパーツがありません —— この素材では肌は色だけを変えます。\n上の色の列が肌の色です。
+CharacterMaker.SkinNoParts,⚠ この素材セットの肌は色だけ変えられます：上の色見本から肌の色を選んでください。
 CharacterMaker.TabLook,外見
 CharacterMaker.TabPersonality,性格
 CharacterMaker.TabSaved,保存済み

@@ -55,7 +55,7 @@
 | `FReasonPool::Initialize` | 関数 | 総量で初期化。開局時は全量がヨグの池にある |
 | `Withdraw` / `Deposit` / `DepositExact` | 関数 | 池から取る（足りなければ残りだけ、`float` で正確に表せる数だけ渡し同じ数を引く）/ 返す / `double` で返す |
 | `MoveIntoField` | 関数 | 理性を持つ `float` 欄（人の理性容量、道具の凝固理性、神の理性）に加減し、丸めの差額（≥ 0）を池に戻す |
-| `AuditConservation` | 関数 | 保存の監査：\|池 + 保持分 − 総量\| を返す。長跑の照合（`XWConsoleCommands.cpp`）とテスト `XW.Core.ReasonConservation` は 0.5 未満を合格とする |
+| `AuditConservation` | 関数 | 保存の監査：\|池 + 保持分 − 総量\| を返す。長時間シミュレーションの照合（`XWConsoleCommands.cpp`）とテスト `XW.Core.ReasonConservation` は 0.5 未満を合格とする |
 | `FReasonPoolParams` | 構造体 | `Params.csv` の `Reason` 段 |
 | `XWReason::DrawCapacityFromPool` | 関数 | 出生：その人の理性容量を池から切り出す（池が足りなければ容量はそれだけ） |
 | `XWReason::ReturnAllReason` | 関数 | 死亡・献上：理性を主に信じる神（割合 `ToGodShare`）と池に分けて返す |
@@ -68,7 +68,7 @@
 | `FItemInstance` | 構造体 | 1 件：`DefId`、`Where`、`StoredReason`（凝固した理性）、`Tier`（品級）、`Owner`（持ち主）、`Subject`（図面の写しが写した術式）、`Affixes`（詞条）、`EquipmentBonus[4]`、`SourceGod` |
 | `FItemLocation` / `EItemPlace` | 構造体 / 列挙 | 置き場所：`Nowhere`（作りたて・運搬中）· `City`（城の庫。首都のものが国庫）· `Tile`（地面）· `Contained`（身に宿る＝特質）· `Equipped`（装備中）· `Held`（身に帯びる＝私物） |
 | `FItemDef` | 構造体 | 種類の定義：`Id`、`Category`、`Tags`、`bStorable`、`bDroppable`、`bContainable`、`SlotCost` |
-| `FXWItemKindRegistrar` | 構造体 | ほかの系統が自分の cpp で道具の種類を登録する口（解耦 J4） |
+| `FXWItemKindRegistrar` | 構造体 | ほかの系統が自分の cpp で道具の種類を登録する口（疎結合化 J4） |
 
 | 関数（`namespace XWItems`） | 何をするか |
 | --- | --- |
@@ -126,7 +126,7 @@
 | 交易・市場・外交（`TradeRoutes.cpp`、`Market.cpp`、`Commerce.cpp`、`Diplomacy.cpp`、`Pacts.cpp`） | 読み書き | `XWHoldings::Transfer`、`XWItems::MoveTo`、`AddOwnLuxury` | 売買、取引、贈与 |
 | 規則 AI・宮廷 AI（`Rules/Rules*.cpp`、`AICourt.cpp`） | 読み書き | `XWHoldings::Get`、`XWItems::GetAvailableTo` ほか | 判断材料と実行 |
 | 画面（`SXWHud.cpp`、`SXWYearReport.cpp`、`SXWCityPage.cpp`、`XWC3Person.cpp` ほか） | 読む | `XWHoldings::Get` / `GetYearFlow`、`XWItems::Describe` | ヘッダの金貨、年報、都市の庫、人物の持ち物 |
-| 開発ツール（`XWDevCommandsCity.cpp`、`XWConsoleCommands.cpp`） | 読み書き | `XWHoldings::Audit`、`Set` | `XW.Ledger`、長跑の照合 |
+| 開発ツール（`XWDevCommandsCity.cpp`、`XWConsoleCommands.cpp`） | 読み書き | `XWHoldings::Audit`、`Set` | `XW.Ledger`、長時間シミュレーションの照合 |
 
 ### ほかの系統が守ること
 
@@ -150,7 +150,7 @@
 | 神の陥落 | 吸った理性を全額池へ（`XWDivinityFlow::ReleaseOnFall`） |
 | ヨグの理性 | ヨグの `Reason` は池の残高（毎ターン同期）。理智線 `Reason.SanityLine`（100000）を割ると正気を失い、二層の障壁が同時に撤去され、一局が終わる（規則は外なる神のカード「世界の終わり」）。残高の数字は表示しない |
 | 「文明が栄えるほどヨグが狂う」 | 追加の規則は無い。生きている人が多いほど池が減るだけ |
-| 浮動小数 | 総量と残高は `double`。`Withdraw` は `float` で正確に表せる数だけ渡す。長跑の監査は `double` で合計し、誤差は 0.0000（許容差は誤検知防止のみ） |
+| 浮動小数 | 総量と残高は `double`。`Withdraw` は `float` で正確に表せる数だけ渡す。長時間シミュレーションの監査は `double` で合計し、誤差は 0.0000（許容差は誤検知防止のみ） |
 | 漏れの症状 | 漏れてもエラーにはならず、誤差が 0 でなくなるだけ（例：2026-09-07、理性の葉を持ったまま死んだ人で誤差 50） |
 
 ### 道具

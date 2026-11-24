@@ -1,7 +1,7 @@
 ﻿# 地図の心の声の吹き出し（第一版落地 L9a-2）：G1（V を押したときに大規模言語モデルに聞く）ができるまでの仮の台詞
 Key,Text
 Voice.Love,{Name}……どうしても忘れられない。
-Voice.Grudge,{Name}への借りは、いつか返してもらう。
+Voice.Grudge,{Name}に貸した分は、いつか必ず返させる。
 Voice.Envy,なぜ{Name}なんだ？
 Voice.KingWarm,王はよくしてくれる。
 Voice.KingCold,この王は……頼りにならない。
@@ -21,7 +21,7 @@ Voice.Type.INFP.1,言ったところで分かってもらえない。もうい�
 Voice.Type.INFP.2,ここを離れて、どこか静かな所へ行けたらいいのに。
 Voice.Type.ENFJ.1,私がいなくなったら、あの人たちはきっと揉め出す。
 Voice.Type.ENFJ.2,もう少し踏ん張れば、みんなきっと良くなる。
-Voice.Type.ENFP.1,明日は城の外へ行ってみよう。何か面白いことがあるかもしれない。
+Voice.Type.ENFP.1,明日は街の外へ行ってみよう。何か面白いことがあるかもしれない。
 Voice.Type.ENFP.2,この話は退屈すぎる。頭はもうとっくに別の所へ飛んでいる。
 Voice.Type.ISTJ.1,帳簿が合わないものは合わない。誰が頼み込んでも無駄だ。
 Voice.Type.ISTJ.2,決まり通りにやっておけば、何かあっても俺のせいにはならない。
@@ -40,7 +40,7 @@ Voice.Type.ESTP.2,ごちゃごちゃ抜かすな。一発やり合えばはっ�
 Voice.Type.ESFP.1,酒はどこだ？今夜は誰も早く寝かせないぞ。
 Voice.Type.ESFP.2,暮らしが苦しいなら、なおさら楽しみを見つけないと。
 Voice.Exp.LostSoulmate,{Name}がまだいてくれたら。
-Voice.Exp.LostHome,あの城には……もう二度と戻れない。
+Voice.Exp.LostHome,あの街には……もう二度と戻れない。
 Voice.Exp.Jailed,牢にいたあの数年を、一日たりとも忘れていない。
 Voice.Exp.Stripped,奪われたものは、一つずつ取り返してやる。
 Voice.Exp.Rescued,あの時{Name}がいなかったら、とっくに死んでいた。

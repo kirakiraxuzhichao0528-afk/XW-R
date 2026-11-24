@@ -5,8 +5,8 @@ UI.Era.Name,{Era}時代
 UI.Era.Year,第{N}年
 UI.Era.FirstTitle,最初に{Rank}へ昇った者
 UI.Era.GodsTitle,同時に存命の準神
-UI.Era.Next,次の時代：{Era} · あと{N}人が{Rank}に昇る
-UI.Era.NextGods,次の時代：{Era} · あと{N}柱の準神が同時に存命であること
+UI.Era.Next,次の時代：{Era} · {Rank}へ昇る者があと{N}人必要
+UI.Era.NextGods,次の時代：{Era} · 同時に存命する準神があと{N}柱必要
 UI.Era.Last,最後の時代です
 UI.Era.Stars,この時代の星 {N}個
 UI.Era.StarChart,星位図 ›
@@ -26,7 +26,7 @@ UI.Story.KeyContinue,続ける
 UI.Story.KeyDigits,数字キー
 UI.Story.KeyDigitsDo,何番目かを選ぶ
 # 神迹揭晓（大事弹卡队列）
-UI.Events.Title.WonderCleared,宝の公開
+UI.Events.Title.WonderCleared,秘宝、明かさる
 UI.Events.Title.LeafFound,葉、人の世に落つ
 UI.Events.Flavor.WonderCleared,神が堕ちた地は、千年守った物をついに明け渡した。
 UI.Events.Flavor.LeafFound,土の中の葉は、まだ樹の温もりを帯びている。

@@ -20,10 +20,10 @@ UI.Errands.NoneDuty,機関に進行中の任務はありません。
 UI.Errands.NoneDone,直近5年に完了した任務はありません。
 UI.Errands.Assignee,担当者を指名
 UI.Errands.KindTarget,{Kind} · {Target}
-UI.Errands.TargetTileName,一区画
+UI.Errands.TargetTileName,一つのマス
 UI.Errands.Secret,密かに
 UI.Errands.SecretLine,密かに遂行中、毎年露見の恐れあり
-UI.Errands.SecretWhat,密かな任務は毎年露見する恐れがある；露見すれば相手は誰の指図かを知る。
+UI.Errands.SecretWhat,密かな任務は毎年露見する恐れがある。露見すれば相手は誰の指図かを知る。
 UI.Errands.Nudged,牽引済み
 UI.Errands.Exposed,{N}回露見
 UI.Errands.NotExposed,未露見
@@ -38,7 +38,7 @@ UI.Errands.Status.Abandoned,中止
 UI.Errands.TargetCity,対象都市
 UI.Errands.TargetPerson,対象人物
 UI.Errands.TargetCiv,対象国家
-UI.Errands.TargetTile,対象区画
+UI.Errands.TargetTile,対象マス
 UI.Errands.HeadActive,第{Start}年に発布 · 期限 第{End}年
 UI.Errands.HeadDone,第{Start}年に発布 · 第{End}年に完了
 UI.Errands.BlockProgress,進捗
@@ -58,7 +58,7 @@ UI.Errands.MethodWord,手法
 UI.Errands.MethodWhat,担当者が選んだ方法。露見した手法は同じ段階では二度と使われない。
 UI.Errands.TriedLine,試した手法：{Method}（露見した）
 UI.Errands.GoingCity,移動中：{City}へ
-UI.Errands.GoingTile,移動中：ある区画へ
+UI.Errands.GoingTile,移動中：あるマスへ
 UI.Errands.BlockClues,手がかり
 UI.Errands.ClueSum,{N}件
 UI.Errands.BlockMoney,金額
@@ -72,11 +72,11 @@ UI.Errands.ApprovedAt,第{N}回の臨世で承認
 UI.Errands.OpenCase,該当の祈願を見る ›
 UI.Errands.FromCourt,第{N}回の臨世の勅令「{Kind}」
 UI.Errands.FromWho,{Who}の差配
-UI.Errands.RecallHow,任務の回収：担当者への謁見で「召還」を命じる
+UI.Errands.RecallHow,任務の回収：担当者への謁見で「命令の変更」を命じる
 UI.Errands.BlockResult,結果
 UI.Errands.ResultWord,結果
 UI.Errands.GradeWord,評価
-UI.Errands.GradeWhat,成功時のみ付く。見るのは三点：露見しなかった・負傷者が出なかった・期限前に納品した；三つ揃えば完璧、二つで上等、一つで中等、なければ普通。評価が高いほど報酬も良い。
+UI.Errands.GradeWhat,成功時のみ付く。見るのは三点：露見しなかった・負傷者が出なかった・期限前に納品した。三つ揃えば完璧、二つで上等、一つで中等、なければ普通。評価が高いほど報酬も良い。
 UI.Errands.EndWord,完了
 UI.Errands.ExposedWord,露見
 UI.Errands.ExposedWhat,密かな任務が見破られた。露見のたび関係が一段悪化し、重なると任務は失敗に終わる。
@@ -102,5 +102,5 @@ UI.Errands.KeyLeftDo,任務：表示 · グループ：展開 / 折りたたみ
 UI.Errands.KeyRight,右クリック
 UI.Errands.KeyRightDo,任務：操作メニュー
 UI.Errands.KeyHover,ホバー
-UI.Errands.KeyHoverDo,紫の点線の語：説明
+UI.Errands.KeyHoverDo,紫の破線の語：解説
 UI.Errands.KeyClose,閉じる

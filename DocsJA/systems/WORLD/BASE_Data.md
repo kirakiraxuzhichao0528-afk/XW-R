@@ -62,7 +62,7 @@
 | `XWData::RegisterCheck` | 登録 | 表をまたぐ検査（参照先 Id が別の表にあるか等）。全表を読んだ後に走る |
 | `XWData::ReloadAll` / `CheckAll` | 関数 | 全表を登録名順（決定的）に読み直す／読み直してから全検査。エラーがあれば開局しない |
 | `XWData::Text` | 関数 | データ表の表示文字列を文字表から取る。キーは `<表>.<Id>.<フィールド>` |
-| `XWData::SetTextLookup` / `FXWTextLookupRegistrar` | 登録 | 文字の引き方は文字表側が登録する（解耦 J8：データは文字表を直接呼ばない） |
+| `XWData::SetTextLookup` / `FXWTextLookupRegistrar` | 登録 | 文字の引き方は文字表側が登録する（疎結合化 J8：データは文字表を直接呼ばない） |
 | `XWData::RegisterTextRefresh` / `FXWTextRefreshRegistrar` / `RefreshTexts` | 登録 | 言語切替時、各定義の表示文字列だけを詰め直す（配列は作り直さないのでポインタは有効のまま） |
 
 ### 規則パラメータ（`Core/XWParams`）

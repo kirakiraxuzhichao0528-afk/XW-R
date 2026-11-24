@@ -1662,7 +1662,7 @@ namespace
 			if (IsGrantedSolo(World, Command)) { Verdict.Answer = EObedience::Obey; }   // 神授的人：玩家直接操控，不判听令
 			else if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
 			{
-				Verdict.Answer = EObedience::Obey;   // 日常的派遣（地块经营、耕地、专家岗、驻守：公开、立刻、危险度 0）照办，只有恨到抗旨的不办
+				Verdict.Answer = EObedience::Obey;   // 日常的派遣（修改良、派去格上工作、驻守、改令：公开、立刻、危险度 0）照办，只有恨到抗旨的不办
 			}
 			if (Feud > 0.0f && Verdict.Answer != EObedience::Obey && XWObedience::Judge(World, Actor, Command.Verb, FMath::Max(0.0f, BaseDanger), Harmed).Answer == EObedience::Obey)
 			{

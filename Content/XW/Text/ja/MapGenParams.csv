@@ -26,8 +26,8 @@ MapGenDebug.GroupStart,開始地点
 MapGenDebug.GroupStartFine,開始地点 · 評価と候補帯
 MapGenDebug.GroupTempWind,気温と風帯
 MapGenDebug.GroupWindFine,風帯 · 風力
-MapGenDebug.HexHeight,マップの高さ（マス）
-MapGenDebug.HexWidth,マップの幅（マス）
+MapGenDebug.HexHeight,地図の高さ（マス）
+MapGenDebug.HexWidth,地図の幅（マス）
 MapGenDebug.HillRatio,陸地に占める丘陵
 MapGenDebug.HumidCold,寒気の保水上限
 MapGenDebug.HumidWarm,暖気の保水上限
@@ -81,7 +81,7 @@ MapGenDebug.ViewConvergence,衝突と拡大
 MapGenDebug.ViewHeightRaw,元の高さ
 MapGenDebug.ViewHexBiome,六角形 · バイオーム
 MapGenDebug.ViewHexContinents,六角形 · 大陸
-MapGenDebug.ViewHexFinal,最終マップ
+MapGenDebug.ViewHexFinal,最終地図
 MapGenDebug.ViewHexRainfall,六角形 · 降水
 MapGenDebug.ViewHexTemperature,六角形 · 気温
 MapGenDebug.ViewHexTerrain,六角形 · 起伏
@@ -134,7 +134,7 @@ MapGenDebug.BasinHillFactor,大平原の丘陵係数
 MapGenDebug.MesaPerLand,台地（陸地1マスあたり）
 MapGenDebug.MesaSpacing,台地の間隔
 MapGenDebug.MesaMaxTiles,台地の最大マス数
-MapGenDebug.GuaranteeLuxuryMin,奇珍ごとの最低箇所数
+MapGenDebug.GuaranteeLuxuryMin,珍品ごとの最低箇所数
 MapGenDebug.GuaranteeStrategicMin,戦略資源ごとの最低箇所数
 MapGenDebug.GuaranteeBonusMin,ボーナス資源ごとの最低箇所数
 MapGenDebug.ContinentalityStrength,大陸性・内陸の乾燥

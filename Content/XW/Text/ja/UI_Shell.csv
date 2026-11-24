@@ -78,10 +78,10 @@ UI.Saves.LoadBody,ロード：この周回の未セーブの進行は失われ�
 UI.Saves.PickFirst,必要：先にセーブデータを選ぶこと
 UI.Saves.Empty,セーブデータはまだありません。
 UI.Saves.DefaultName,第{N}年
-UI.Saves.RowInfo,{When} · マップ{Width} × {Height} · シード{Seed}
+UI.Saves.RowInfo,{When} · 地図{Width} × {Height} · シード{Seed}
 UI.Saves.WhenTurn,第{N}年
 UI.Saves.WhenYear,第{N}年
-UI.Saves.WhenBetween,第{A}年と第{B}年の間
+UI.Saves.WhenBetween,{A}年目と{B}年目の間
 UI.Saves.WhenEra,{Year} · {Era}
 UI.Credits.Title,クレジット
 UI.Credits.GroupMade,制作

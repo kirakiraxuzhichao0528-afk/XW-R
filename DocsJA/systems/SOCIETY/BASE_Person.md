@@ -101,7 +101,7 @@
 
 | 規則 | 内容 |
 | --- | --- |
-| 有効な四能力 | `GetEffectiveAttribute` = 底値 + 装備の加算 + 効果骨格の四能力加算（`ModifierAttrBonus`、毎回合の初め・ロード後に再計算、セーブしない）+ 受動術式 + 恩寵（`Boons`、キャッシュのみ） |
+| 有効な四能力 | `GetEffectiveAttribute` = 底値 + 装備の加算 + 効果骨格の四能力加算（`ModifierAttrBonus`、毎ターンの初め・ロード後に再計算、セーブしない）+ 受動術式 + 恩寵（`Boons`、キャッシュのみ） |
 | 四能力の加算 | 昇格などの永久加算は `FAttributes::AddBonus`（成長を掛け、取り消せない）。装備・効果・恩寵は底値に入れない |
 | 凡人の神性 | 出生時に 1 ～ 99 の一様乱数（`PersonTemplates.json` の `mortalDivinity`） |
 | 身長と体重 | テンプレートで作る人は、身長を性別ごとの正規分布（男性 中心 176・偏差 7、女性 中心 166・偏差 6）で引き、体重 = BMI（男性 中心 22.6、女性 中心 20.7、偏差 2.5）× 身長（m）² を整数に丸める。工房で作った人は保存値のまま |
@@ -115,7 +115,7 @@
 
 | 規則 | 内容 |
 | --- | --- |
-| 年齢 | 1 回合 1 年（`Aging.TurnsPerYear` = 1）。新生児は 0 歳 |
+| 年齢 | 1 ターン 1 年（`Aging.TurnsPerYear` = 1）。新生児は 0 歳 |
 | 成年 | `LifeStage.AdultAge` = 12 歳（`XWLifeStage::IsAdult`）。実体層に置き、上下どの層からもここに問う |
 | 情愛の年齢 | `LifeStage.RomanceAge` = 18 歳（`XWLifeStage::IsRomanceAge`）。婚姻・恋愛・恋慕・情欲・性向・出産はすべて 18 歳から。12 歳は人格の定まる年で、働き始める年 |
 | 未成年 | 都市の人口には数える（食料と住居を消費）。耕作に割り当てない、守備しない、城主にならない、商人にならない。個人への命令と探索の同伴は不可（`Command.Minor`）、ルール AI も都市の外へ出さない |
@@ -123,7 +123,7 @@
 | 老死 | 寿命を越えると毎年、越えた年数 × `Aging.DeathChancePerYear` = 0.1 の確率で老死 |
 | 衰え | 寿命の `Aging.DeclineStartShare` = 0.8333（凡人の中央値 60 なら 50 歳、12 歳より早くはない）を過ぎると、四能力の現在値が毎年 `DeclinePerYear` = 1% 落ちる。寿命の `DeclineLateShare` = 0.9 以降は毎年 `DeclineLatePerYear` = 3%。老死しない人は衰えない |
 | 死 | `FXWWorld::KillPerson` だけを通る。理性は、主信の神（ヨグ以外で存命）がいれば `Reason.SoulToGodShare` = 0.5 をその神へ、残りをヨグの池へ戻す（主信がない・ヨグ・滅びた神なら全額を池へ）。体内の神性は散る。特性は殺した人の国の首都の庫へ（殺した人に国がなければその場に落ちる）、装備はその場（都市の中で死ねば都市の中心マス）に落ち、職位と城主は継承で補い、重要人物は年代記に記す。死の直前に死亡通知を出す（関係規則・親族が聞く） |
-| 死者の残し方 | 死の前に「重要な人」か判定する（王、関係ネットワークで職守（組織と官爵の組 Post：城主・世継ぎ・指定担当など）か聖職 `Office.*` の身分を持つ、主教以上、年代記に登場したことがある：`XWExperience::IsNotable`）。重要な人は名前・死亡時の序列と国・生没回合・死因・生涯の記録全体を世界の「故人」`FXWWorld::Deceased` に永久保存する。本人の関係簿は家系の身分だけを残して整理される（`XWNetwork::PruneDead`） |
+| 死者の残し方 | 死の前に「重要な人」か判定する（王、関係ネットワークで職守（組織と官爵の組 Post：城主・世継ぎ・指定担当など）か聖職 `Office.*` の身分を持つ、主教以上、年代記に登場したことがある：`XWExperience::IsNotable`）。重要な人は名前・死亡時の序列と国・生没ターン・死因・生涯の記録全体を世界の「故人」`FXWWorld::Deceased` に永久保存する。本人の関係簿は家系の身分だけを残して整理される（`XWNetwork::PruneDead`） |
 
 ### 性格
 
@@ -152,8 +152,8 @@
 | セーブ（人物） | `FPerson::operator<<`（`Entity/PersonTypes.cpp`）：`Name`、`Civilization`、`Rank`、`Personality`（8 機能＋`Type`）、`Attributes`、`Gender`、`Age`、`Height`、`Weight`、`ReasonCapacity`、`BoundReason`、`PathwayHistory`、`State`、`TileIndex`、術式と装備の枠、`MainGod`、`MonsterSpecies`、`Experiences`、`MoveGoal`、`bProtagonist`、`LifespanLost`、`DivinityCap`、`bSkillsSealed`、`BirthCity`、`PersonaTags`、`bPersonaRolled` ほか（順序は定義のとおり） |
 | セーブ（世界） | `Appearances` 区画（外観の別表）、`Deceased` 区画（故人） |
 | セーブに入らない | 効果骨格の四能力加算 `ModifierAttrBonus`、恩寵による加算（どちらも再計算） |
-| 版 | 現在のセーブ版は `FXWWorld::SaveStateVersion` = 209 |
-| 回合時序 | 年頭に入門（`XWEntry::TickYear`）→ 加齢（`XWAging::Tick`）→ 人物特性 → 各系統の毎年の精算。性格は人を作った時点で決まり、回合処理はない |
+| 版 | 現在のセーブ版は `FXWWorld::SaveStateVersion` = 210 |
+| ターン時序 | 年頭に入門（`XWEntry::TickYear`）→ 加齢（`XWAging::Tick`）→ 人物特性 → 各系統の毎年の精算。性格は人を作った時点で決まり、ターン処理はない |
 
 ## 文字表
 

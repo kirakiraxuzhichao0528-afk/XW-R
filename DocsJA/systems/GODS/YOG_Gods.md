@@ -56,7 +56,7 @@
 
 人の神性は上限と現在値の二層で、準神の神性は所属国の国庫そのものになる（神国）。
 
-途径ごとの内容（四維の配分、開局の神性、好む地形、王位の継ぎ方、神谱の親疏）はデータ表にある。各国は主に信じる神の地形特色を受ける。
+途径ごとの内容（四維の配分、開局の神性、好む地形、王位の継ぎ方、神譜の親疏）はデータ表にある。各国は主に信じる神の地形特色を受ける。
 
 ## 構成要素
 
@@ -64,14 +64,14 @@
 
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
-| `FGod` | `Entity/GodTypes.h` | 一柱の神：名前、途径、状態、主に信じる文明 `PrimaryBeliever`、神性 `Divinity`、出生上限 `BaseCap`、理性 `Reason`、四維 `Attributes`、神谱の座標 `PantheonPosition`、`bIsPlayerGod`、居場所 `Presence`、外層の外の外なる神の `OuterId` / `OuterRound`、地上での位置 `EarthTile`、旧神が縛っている旧支配者 `Binding`、`bDivinityReleased` |
+| `FGod` | `Entity/GodTypes.h` | 一柱の神：名前、途径、状態、主に信じる文明 `PrimaryBeliever`、神性 `Divinity`、出生上限 `BaseCap`、理性 `Reason`、四維 `Attributes`、神譜の座標 `PantheonPosition`、`bIsPlayerGod`、居場所 `Presence`、外層の外の外なる神の `OuterId` / `OuterRound`、地上での位置 `EarthTile`、旧神が縛っている旧支配者 `Binding`、`bDivinityReleased` |
 | `EGodState` | 同上 | 正気の度合い：`Outer`（旧支配者）／`Elder`（旧神）／`Fallen`（滅びし神） |
 | `EGodPresence` | 同上 | 居場所：`Beyond`（界外）／`Star`（天上、二層の障壁の間）／`Earth`（地上）。`EGodState` とは独立 |
 | `FPathwayDef` | 同上 | `Pathways.csv` の一行：Id、四維の配分、主属性の数、`bNoGod`、`Succession`、`FounderTerrain`、好む地形（`HomeTerrains` / `HomeFeatures` / `HomeElevations`）、歩ける地形（`WalkTerrains` / `WalkElevations` / `WalkScope`）、`HomeYield`、`HomeDisaster` |
 | `FPantheonRelation` | 同上 | `PantheonRelations.csv` の一行（A、B、`bNear`、理由） |
 | `FGodRegistry` | `Entity/GodRegistry.h` | 神の登録簿 |
 | `FDivineStateParams` | `World/DivineStateParams.h` | 旧神になるとき分化する特質の数 `TraitsPerGod`（1） |
-| `FPantheonParams` | `World/PantheonParams.h` | 星空谱の配置（半径 `Radius`・近い対の距離 `NearDistance`・遠い対の距離 `FarDistance`・最小間隔 `MinSeparation`・反復回数 `Iterations`・一歩の幅 `StepScale`） |
+| `FPantheonParams` | `World/PantheonParams.h` | 星空譜の配置（半径 `Radius`・近い対の距離 `NearDistance`・遠い対の距離 `FarDistance`・最小間隔 `MinSeparation`・反復回数 `Iterations`・一歩の幅 `StepScale`） |
 | `FDivinityFlowParams` | `World/DivinityFlow.h` | `Params.csv` の DivinityFlow 段 |
 | `FWorldGodGiving` | 同上 | 各神が今年与えた神性（年・神ごとの量） |
 | `FPathwayHomeParams` | `World/HomeTerrain.h` | `Params.csv` の Pathway 段 |
@@ -82,9 +82,9 @@
 | --- | --- | --- |
 | `FGodRegistry` | `AddGod`、`Find`、`GetAllGods`、`ForEachGod`、`ForEachGodMutable`、`FindGodOf`、`FindPlayerGod` | 神の登録と検索 |
 | `FGodRegistry` | `BindPrimaryFaith`、`RemoveFaith`、`OnCivilizationLost` | 主神としての結び付けと解除 |
-| `XWPantheonContent` | `GetPathways`、`FindPathway`、`GetRelations`、`GetGodDivinity`、`GetGodAttributes`、`GetAncientCivilizationName` | 途径・神谱関係の読み込みと参照（`GodContent.cpp`） |
+| `XWPantheonContent` | `GetPathways`、`FindPathway`、`GetRelations`、`GetGodDivinity`、`GetGodAttributes`、`GetAncientCivilizationName` | 途径・神譜関係の読み込みと参照（`GodContent.cpp`） |
 | （自由関数） | `GetTraitNameFor` | 特質名（2 つ目以降は `God.TraitNumbered`） |
-| `XWPantheon` | `Layout`、`FindGodOf`、`CreatePantheon` | 三次元の星空谱を制約付きの力指向で配置する（ヨグは原点に固定）、文明が信じる神の検索、開局時の神谱の生成 |
+| `XWPantheon` | `Layout`、`FindGodOf`、`CreatePantheon` | 三次元の星空譜を制約付きの力指向で配置する（ヨグは原点に固定）、文明が信じる神の検索、開局時の神譜の生成 |
 | `XWDivineState` | `TickGodStates`、`AscendToElder`、`TickYearSameFront` | 旧支配者 → 旧神、特質の分化、同一陣線 |
 | `XWDivinityFlow` | `GetParams`、`GetGodCap`、`TickGods`、`ReleaseOnFall`、`GetGiftBudget`、`NoteGiven` | 神の神性上限・回復・滅び・年間の授与枠 |
 | `XWGodKingdom` | `IsKingdomGod`、`HasKingdomGod`、`GetKingdomGod`、`SyncOne`、`SyncAll` | 神国：準神の神性を国庫に合わせる |
@@ -136,14 +136,14 @@
 | 凝集は国庫から | 上限が 1 上がるごとに、その人の城の蔵（首都なら国庫）から `DivinityFlow.CondenseCost`（1）を引く。徴兵や負傷からの回復は無料 |
 | 失血 | 失った神性の 92% は負傷に、8% はその場で戦死 |
 
-### 神谱と途径の内容
+### 神譜と途径の内容
 
 | 項目 | ルール |
 | --- | --- |
-| 星空谱 | 三次元で毎局動的に配置する（神谱と「地図の外」は同じ空間）。設計済みの近い対・遠い対は `PantheonRelations.csv` で固定 |
+| 星空譜 | 三次元で毎局動的に配置する（神譜と「地図の外」は同じ空間）。設計済みの近い対・遠い対は `PantheonRelations.csv` で固定 |
 | 親疏 | 近い：クトゥルフ―ダゴン、ハスター―イタクァ、クトゥグア―イグ。遠い：ハスター―クトゥルフ、クトゥグア―イタクァ、ダゴン―イグ |
 | 途径表 | `Pathways.csv`：一柱一行。四維の配分（和は 1）、主属性の数、開局の神性。読み込み時に配分・数・文字表のキーを検証する。ヨグの行からは神を生成しない（プレイヤーは開局で別に造る） |
-| 王位の継ぎ方 | `Succession`：世襲・禅譲・選挙など、国の固定の特徴（官爵と朋党の系統が読む） |
+| 王位の継ぎ方 | `Succession`：世襲・禅譲・選挙など、国の固定の特徴（官爵と派閥の系統が読む） |
 | 地形特色 | 国は主に信じる神の特色を受ける。① 好む地形は平地扱いで歩ける。② 自国の城の人が好む地形で働くと、`YieldBonus` の産出 +`Pathway.HomeYieldBonus`（1）。③ その国の城では `DisasterHalf` の災害の損害 +`Pathway.HomeDisasterDamagePct`（-50%）。④ クトゥルフの海岸と深海、ハスターの山は歩けるようになる |
 | 神ごとの地形 | ダゴン 近海・湖（食糧、洪水）、クトゥルフ 深海（文化、洪水）、イタクァ ツンドラ・雪原・氷（生産力）、クトゥグア 砂漠・火山・火山土（生産力、火山）、イグ 雨林・湿地（食糧、火災）、ハスター 山（科学、地震）。ヨグとアダムには無し |
 
@@ -153,12 +153,12 @@
 
 | 状態 | 場所 | セーブ |
 | --- | --- | --- |
-| 神（状態・神性・理性・居場所・神谱の座標など） | `FGodRegistry`（`FGod`） | セクション `Gods` |
+| 神（状態・神性・理性・居場所・神譜の座標など） | `FGodRegistry`（`FGod`） | セクション `Gods` |
 | 神国の照合（各準神が前回同期したときの神性） | `FWorldYogAbilities::GodSynced` | セクション `YogAbilities`（セーブ版 196） |
 | 今年与えた神性 | `FXWWorld::GodGiving`（`FWorldGodGiving`） | セクション `GodGiving`（`Given`、`Year`） |
 | 人の神性上限・現在の神性・負傷 | `FPerson::DivinityCap`、`FPerson::BoundReason`、`FPerson::WoundedTroops` | 人の項目に含まれる |
-| 信徒 | 保存しない。人のその神への信仰度と主に信じる神（関係網、`FPerson::MainGod`）から導く | — |
-| 途径・神谱関係 | `Pathways.csv`、`PantheonRelations.csv` | セーブしない（データ表） |
+| 信徒 | 保存しない。人のその神への信仰度と主に信じる神（関係ネットワーク、`FPerson::MainGod`）から導く | — |
+| 途径・神譜関係 | `Pathways.csv`、`PantheonRelations.csv` | セーブしない（データ表） |
 
 ## 文字表
 

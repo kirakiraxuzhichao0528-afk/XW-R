@@ -17,19 +17,19 @@ Chronicle.Id.Desire.Lust,色欲
 Chronicle.Id.Desire.Abandon,遺棄
 Chronicle.Id.Desire.Destruction,破壊
 Chronicle.Id.Desire.Obsession,執念
-Chronicle.Id.Desire.Worship,崇拝
-Chronicle.Id.Desire.Transgression,越境
+Chronicle.Id.Desire.Worship,崇められること
+Chronicle.Id.Desire.Transgression,禁忌破り
 Chronicle.Id.Attacked,攻撃した
 Chronicle.Id.SelfStopped,自ら中止
 Chronicle.Id.Moved,移動した
 Chronicle.Id.CityLost,都市が失われたか、自国のものになった
-Chronicle.Id.Gone,マップにいないか、瀕死
+Chronicle.Id.Gone,地図にいないか、瀕死
 Chronicle.Id.LeftArea,都市の周囲を離れた
 Chronicle.Id.EnteredBattle,戦闘に入った
 Chronicle.Id.Kept,、進捗は保持
 
-ChronicleText.CityFounded,第 {Turn} 年、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
-ChronicleText.CityFounded.Agent,第 {Turn} 年、{Agent}が命を受けて人を送り出し、「{Civ}」は新たな都市「{Subject}」を築いた。開国者は{Other}。
+ChronicleText.CityFounded,第 {Turn} 年、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
+ChronicleText.CityFounded.Agent,第 {Turn} 年、{Agent}が命を受けて人を送り出し、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
 ChronicleText.CityCaptured,第 {Turn} 年、「{Civ}」は「{Other}」の都市「{Subject}」を占領した。
 ChronicleText.CityHeld,第 {Turn} 年、「{Civ}」の都市「{Subject}」は襲来した者を撃退した。
 ChronicleText.CityHeld.1,第 {Turn} 年、「{Civ}」の都市「{Subject}」は「{Other}」の攻撃を撃退した。
@@ -55,15 +55,15 @@ ChronicleText.YogMadness,第 {Turn} 年、{Subject}の理性が正気の線を�
 ChronicleText.AzathothWakes,第 {Turn} 年、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
 ChronicleText.InstitutionFounded,第 {Turn} 年、「{Civ}」に{Other}が置かれた。
 ChronicleText.FamilyFounded,第 {Turn} 年、「{Civ}」の{Subject}が家を興した。
-ChronicleText.FamilyHeadChanged,第 {Turn} 年、「{Civ}」の{Subject}が{Other}に代わって家長となった。
+ChronicleText.FamilyHeadChanged,第 {Turn} 年、「{Civ}」の{Subject}が{Other}に代わって族長となった。
 ChronicleText.GoalYielded,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し要求を突きつけた。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.0,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し都市「{Subject}」の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.1,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し金貨 {Subject} 枚を要求した。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.2,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し「{Subject}」の引き渡しを要求した。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.3,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し聖地の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.4,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し臣従を要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.Unsealed,第 {Turn} 年、{Subject}の封印が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
-ChronicleText.OuterOmen,第 {Turn} 年、空の光の筋が変わった。{Subject}の到来まであと {Count} 年。
+ChronicleText.Unsealed,第 {Turn} 年、{Subject}の禁制が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
+ChronicleText.OuterOmen,第 {Turn} 年、天の光痕が変わった。{Subject}の到来まであと {Count} 年。
 ChronicleText.OuterLanded,第 {Turn} 年、外なる神{Subject}が大地に降り立った。
 ChronicleText.OldOneBound,第 {Turn} 年、旧神{Subject}が{Other}を縛りつけた。
 ChronicleText.OldOneDescended,第 {Turn} 年、旧支配者{Subject}が大地に降臨した。
@@ -75,7 +75,7 @@ ChronicleText.UltimateCast,第 {Turn} 年、{Subject}が{Other}を放った。�
 ChronicleText.OracleFulfilled,第 {Turn} 年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
 ChronicleText.OracleExpired,第 {Turn} 年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
 ChronicleText.OracleBacklash.0,第 {Turn} 年、{Subject}は「{Civ}」に警告を発した{Other}。
-ChronicleText.OracleBacklash,第 {Turn} 年、{Subject}は「{Civ}」に第 {Count} 段階の報いを下した{Other}。
+ChronicleText.OracleBacklash,第 {Turn} 年、{Subject}は「{Civ}」に第 {Count} 段階の反動を下した{Other}。
 ChronicleText.Preached.Neg1,第 {Turn} 年、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
 ChronicleText.Preached.0,第 {Turn} 年、「{Civ}」の{Subject}は都市「{Other}」で布教したが、一人も改宗させられなかった。
 ChronicleText.Preached,第 {Turn} 年、「{Civ}」の{Subject}は都市「{Other}」で布教し、{Count} 人を改宗させた。

@@ -23,14 +23,14 @@ UI.Regime.Central.Low,弱め
 UI.Regime.Central.Mid,標準
 UI.Regime.Central.High,強め
 UI.Regime.CentralApprox,約{N}（設立した機関が多いほど高い）
-UI.Regime.CentralReaders,集権が高いと：城主はより命令に従い、派閥の不満は溜まりにくく、横領や着服も減る。
+UI.Regime.CentralReaders,集権が高いと：城主はより命令に従い、派閥の不満は溜まりにくく、留保や着服も減る。
 UI.Regime.Offices,聖職
 UI.Regime.OfficesWhat,在任する神官と聖職の上限。上限は自国の成人の数で決まる。
 UI.Regime.Tier,第{N}階
 UI.Regime.Merged,統合済み
 UI.Regime.MergedInto,{Inst}に統合
 UI.Regime.NextYear,来年設立
-UI.Regime.NextYearWhat,星は灯った、来年の年初に設立される。
+UI.Regime.NextYearWhat,星は灯った。来年の年初に設立される。
 UI.Regime.NotUnlocked,未解放
 UI.Regime.Locked,未解放
 UI.Regime.NeedStar,必要：「{Star}」を灯す
@@ -60,7 +60,7 @@ UI.Regime.NotInCity,都市にいない
 UI.Regime.BlockDuties,年次職責
 UI.Regime.Acting,代行
 UI.Regime.NoDoer,担当者なし
-UI.Regime.NoDuties,この機関に毎年行うべき務めはない。
+UI.Regime.NoDuties,この機関に毎年行うべき任務はない。
 UI.Regime.GraftLine,{City}で着服
 UI.Regime.ExposedLine,着服あり、告発済み
 UI.Regime.Arrears,今年の俸禄未払い {N}人
@@ -73,7 +73,7 @@ UI.Regime.AccGraft,着服（取扱者）
 UI.Regime.AmnestyUntil,恩赦 第{N}年まで
 UI.Regime.ReliefUntil,減免 第{N}年まで
 UI.Regime.AccTax,税率 {N}%
-UI.Regime.AccCutOff,納付停止：都市の庫が赤字
+UI.Regime.AccCutOff,納付停止：城庫が赤字
 UI.Regime.AccGovRates,城主の留保：{W} · 着服：{G}
 UI.Regime.Rate.None,なし
 UI.Regime.Rate.Low,少
@@ -95,7 +95,7 @@ UI.Regime.Losers,不満を抱く者：{Who}
 UI.Regime.Pushing,推進中
 UI.Regime.PushProgress,進捗 {Stage}段階 · 妨害 {Blocked}回
 UI.Regime.EmptySlot,空き枠
-UI.Regime.EmptySlotHow,臨世で勅令「国策制定」を発布する
+UI.Regime.EmptySlotHow,臨世で勅令「国策の制定」を発布する
 UI.Regime.GroupHeld,制定済み {Name} · {N}件
 UI.Regime.GroupNone,未制定 · {N}件
 UI.Regime.TagEnacted,制定済み
@@ -134,8 +134,8 @@ UI.Regime.LordsTitle,領主
 UI.Regime.LordsWarn,留保または不在
 UI.Regime.LordsWarnSum,{N}人 · 封地の留保 {Skim}
 UI.Regime.LordsRest,その他の領主
-UI.Regime.LordsRestSum,{N}人、全員在城
-UI.Regime.Seated,在城
+UI.Regime.LordsRestSum,{N}人、全員駐在
+UI.Regime.Seated,駐在
 UI.Regime.Unseated,不在
 UI.Regime.Skim,留保 {N}
 UI.Regime.Hereditary,世襲
@@ -151,7 +151,7 @@ UI.Regime.KeyLeftFold,ブロック見出し：展開 / 折りたたみ
 UI.Regime.KeyRight,右クリック
 UI.Regime.KeyRightDo,人名：操作メニュー
 UI.Regime.KeyHover,ホバー
-UI.Regime.KeyHoverDo,紫の点線の語：説明
+UI.Regime.KeyHoverDo,紫の破線の語：解説
 UI.Regime.KeyClose,閉じる
 UI.Regime.Why.Other,その他
 UI.Regime.Why.BardStage,吟遊詩人の称揚
@@ -167,12 +167,12 @@ PolicyGroups.Land.Name,土地
 PolicyGroups.Talent.Name,人材登用
 PolicyGroups.Peerage.Name,爵制
 PolicyGroups.Trade.Name,通商
-PolicyGroups.Office.Name,官僚統治
-PolicyGroups.Ascend.Name,昇進
+PolicyGroups.Office.Name,官紀
+PolicyGroups.Ascend.Name,昇格
 PolicyStakes.King.Name,王
 PolicyStakes.Governor.Name,城主
 PolicyStakes.CoastGovernor.Name,沿海城主
-PolicyStakes.People.Name,百姓
+PolicyStakes.People.Name,庶民
 PolicyStakes.Official.Name,神官
 PolicyStakes.Peer.Name,領主
 PolicyStakes.Commoner.Name,封地のない神官

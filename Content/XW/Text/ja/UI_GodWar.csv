@@ -18,7 +18,7 @@ UI.GodWar.BusyBy,{Civ}の編隊が交戦中
 UI.GodWar.ShowOnMap,地図で表示 ›
 UI.GodWar.Shub,シュブ＝ニグラス
 UI.GodWar.ShubTarget,シュブ（門を越えて直行）
-UI.GodWar.ShubWarn,国庫の神性を{N}消費（{A} → {B}）。失敗（期限切れ、または全員戦闘不能）：向かった者は全員戦死し、化身が戦死すれば即結末となる。勝利：結末「シュブ討滅」。
+UI.GodWar.ShubWarn,国庫の神性を{N}消費（{A} → {B}）。失敗（期限切れ、または全員が瀕死）：向かった者は全員戦死し、化身が戦死すれば即結末となる。勝利：結末「シュブ討滅」。
 UI.GodWar.TeamTitle,編隊（{N} / {M}）
 UI.GodWar.TeamHint,左クリックで編入・除外
 UI.GodWar.LockMark,錠
@@ -27,8 +27,8 @@ UI.GodWar.LockHero,編入必須：門を開くため。
 UI.GodWar.LockAdam,編入必須：血脈牽引でシュブを探すため。
 UI.GodWar.TeamSum,編隊の神性合計 {N}
 UI.GodWar.TargetSum,{Who} {N}
-UI.GodWar.CandTitle,編入できる者（自国 · 立っている · 天使以上）　神性順
-UI.GodWar.CandTitleShub,編入できる者（化身とアダムを除く · 立っている · 天使以上）　神性順
+UI.GodWar.CandTitle,編入できる者（自国 · 健在 · 天使以上）　神性順
+UI.GodWar.CandTitleShub,編入できる者（化身とアダムを除く · 健在 · 天使以上）　神性順
 UI.GodWar.PersonSub,{Rank} · 神性{N}
 UI.GodWar.HeroSub,準神 · 禁制解除済み · 神性は国庫と同じ{N}
 UI.GodWar.AdamSub,アダム · 第{Year}年に救出 · 神性{N}
@@ -59,7 +59,7 @@ UI.GodWar.OnlyEstimate,あくまで目安です。
 UI.GodWar.IfWin,撃破した場合
 UI.GodWar.IfLose,撃破できなかった場合
 UI.GodWar.Win,{God}が滅び、残骸が墜ちて新たな天然神跡となる。編隊は降臨地点から{N}マス以内に戻される。
-UI.GodWar.Lose,{N}年が経つか編隊が全滅すると地上へ撤退し、{God}は変わらず近隣の都市を脅かす。
+UI.GodWar.Lose,{N}年が経つか編隊が全員瀕死になると地上へ撤退し、{God}は変わらず近隣の都市を脅かす。
 UI.GodWar.ShubWin,結末「シュブ討滅」：以後、新たな外なる神は現れない。
 UI.GodWar.ShubLose,向かった者は全員戦死し、化身が戦死すれば即結末となる。
 UI.GodWar.Result.Ok,発布できます
@@ -67,7 +67,7 @@ UI.GodWar.Result.NoGod,必要：地上の神を一柱選ぶ
 UI.GodWar.Result.Busy,すでに編隊が交戦中
 UI.GodWar.Result.NoTeam,必要：一人以上の編入
 UI.GodWar.Result.TooMany,編隊が満員です
-UI.GodWar.Result.BadMember,自国所属ではない、または戦闘不能
+UI.GodWar.Result.BadMember,自国所属ではない、または瀕死
 UI.GodWar.Result.CannotFly,必要：天使
 UI.GodWar.Result.Sealed,禁制が未解除
 UI.GodWar.Result.NoArena,星空に空いている戦場がない
@@ -89,8 +89,8 @@ UI.Battle.Monsters,怪物
 UI.Battle.GodBar,{Who} · 神性{A} / {B}
 UI.Battle.GodBarLeft,{M}年以内に倒せなければ地上へ撤退 · 残り{N}年
 UI.Battle.RoundStart,このラウンドの開始
-UI.Battle.OursHead,自軍{N}人 · 立位{A} · 瀕死{B}
-UI.Battle.TheirsHead,敵軍{Side} · {N}人 · 立位{A} · 崩壊{B}
+UI.Battle.OursHead,自軍{N}人 · 健在{A} · 瀕死{B}
+UI.Battle.TheirsHead,敵軍{Side} · {N}人 · 健在{A} · 崩壊{B}
 UI.Battle.Garrison,{Who} · 守備隊
 UI.Battle.MorePeople,ほか{N}人 ›
 UI.Battle.Fold,折りたたむ
@@ -140,7 +140,7 @@ UI.Battle.Res.ShubWon,遠征勝利
 UI.Battle.Res.ShubLost,遠征失敗
 UI.Battle.Res.Took,攻略
 UI.Battle.Res.Fell,陥落
-UI.Battle.Res.Held,防衛
+UI.Battle.Res.Held,防衛成功
 UI.Battle.Res.Repelled,撃退された
 UI.Battle.Res.Upper,優勢
 UI.Battle.Res.Lower,劣勢

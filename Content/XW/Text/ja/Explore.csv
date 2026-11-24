@@ -2,19 +2,19 @@
 Key,Text
 Enum.EExploreSiteKind.Wonder,神跡
 Enum.EExploreSiteResult.Ok,可
-Enum.EExploreSiteResult.NoSite,ここに探索地はない
+Enum.EExploreSiteResult.NoSite,ここに探索地点はない
 Enum.EExploreSiteResult.Unknown,自国はまだこの場所を見つけていない
 Enum.EExploreSiteResult.Done,この場所は探索し終えた
 Enum.EExploreSiteResult.Busy,すでに一隊が探索している
 Enum.EExploreSiteResult.NoPeople,一隊は最大 4 人
-Enum.EExploreSiteResult.InvalidPerson,地図にいない、倒れている、または別の務めを果たしている者がいる
+Enum.EExploreSiteResult.InvalidPerson,地図上にいない者、瀕死の者、または別の任務中の者がいる
 Enum.EExploreSiteResult.NotSameCivilization,同じ文明の人が必要
 Enum.EExploreSiteResult.Unreachable,人を送っても行き着けない
 Enum.ECommandVerb.ExploreSite,探索
 Enum.ECommandVerb.ExploreChoose,探索のこの章を決める
-Enum.EWorldEventKind.ExploreFound,探索地を見つけた
-Enum.EMonsterHabitat.Guardian,探索地の番人
-Explore.AdamPrison,樹の根元・アダムの牢
+Enum.EWorldEventKind.ExploreFound,探索地点を見つけた
+Enum.EMonsterHabitat.Guardian,探索地点の番人
+Explore.AdamPrison,樹の根の下、アダムの檻
 Explore.SiteName,{Kind}・{Template}
 Explore.Reward.Skill,構築術式「{Skill}」の図面を得た
 Explore.Leaf.Check,{Kind}：判定 {Value}、成功率 {Percent}%、{Result}
@@ -22,7 +22,7 @@ Explore.Leaf.Passed,手に入れた
 Explore.Leaf.Failed,何も得られなかった
 Explore.Leaf.Lost,、神性を {Amount} 失った
 Explore.Leaf.Entrance,入口探し：知力 {Value}、成功率 {Percent}%、{Result}
-Explore.Leaf.Found,見つけた；
+Explore.Leaf.Found,見つけた。
 Explore.Leaf.NotFound,見つからず、地図は来年に持ち越し
 Explore.Leaf.Strayed,、道に迷い、この一年は都市に戻れない
 FallenLeafKinds.Leaf.Ash.Name,火山灰の谷

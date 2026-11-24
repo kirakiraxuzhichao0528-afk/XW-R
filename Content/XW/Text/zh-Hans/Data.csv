@@ -1423,7 +1423,7 @@ Edicts.RevokePolicy.Desc,撤掉一条国策。
 Edicts.DockPay.Desc,扣减此人的薪俸。
 Edicts.Recover.Desc,追回他贪掉的钱。
 Edicts.Subsidize.Desc,从国库拨钱给一座分城。
-Edicts.PrivyGrant.Desc,从国库拨钱进王室私库。
+Edicts.PrivyGrant.Desc,从国库拨钱进圣座私库。
 Edicts.Remission.Desc,减免一座城今年要上交的。
 Edicts.AdoptPlan.Desc,采纳城主递上来的建城规划。
 Edicts.Construct.Desc,下令在一座城营建。
@@ -1471,7 +1471,7 @@ Edicts.Pardon.Desc,免他的罪：放出黯影地牢，停掉罚俸和追缴，�
 Edicts.RestorePeer.Name,恢复爵位
 Edicts.RestorePeer.Desc,把削去的爵位还给他，最多还到原来那一等；封地另行封赏。
 Edicts.InspectCase.Name,巡察一事
-Edicts.InspectCase.Desc,派圣职监察院的人查一卷案里的文书是真是假；查出不实的记进案卷，下一朝交定罪。
+Edicts.InspectCase.Desc,派圣职监察院的人查一份祈愿里的文书是真是假；查出不实的记进这份祈愿，下一朝交定罪。
 ModifierEffects.CondenseTurns.Name,凝固理性的年数
 ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
 ModifierEffects.FallenLeafPieces.Name,落叶之地多开的理性之叶
@@ -1962,8 +1962,8 @@ OracleItems.Oracle.Justice.Swords.Name,下狱
 OracleItems.Oracle.Justice.Pentacles.Name,罚俸
 OracleItems.Oracle.HangedMan.Wands.Name,撤国策
 OracleItems.Oracle.HangedMan.Cups.Name,收回恩宠
-OracleItems.Oracle.HangedMan.Swords.Name,驳回一卷案
-OracleItems.Oracle.HangedMan.Pentacles.Name,搁置一卷案
+OracleItems.Oracle.HangedMan.Swords.Name,驳回一份祈愿
+OracleItems.Oracle.HangedMan.Pentacles.Name,搁置一份祈愿
 OracleItems.Oracle.Death.Wands.Name,罢官
 OracleItems.Oracle.Death.Cups.Name,解除盟约
 OracleItems.Oracle.Death.Swords.Name,处死
@@ -1993,7 +1993,7 @@ OracleItems.Oracle.Sun.Cups.Name,追授爵位
 OracleItems.Oracle.Sun.Swords.Name,封爵或晋爵
 OracleItems.Oracle.Sun.Pentacles.Name,赏封地或改封
 OracleItems.Oracle.Judgement.Wands.Name,巡察一城
-OracleItems.Oracle.Judgement.Cups.Name,准一卷案
+OracleItems.Oracle.Judgement.Cups.Name,准一份祈愿
 OracleItems.Oracle.Judgement.Swords.Name,考绩
 OracleItems.Oracle.Judgement.Pentacles.Name,议事会上裁决
 OracleItems.Oracle.World.Wands.Name,万门归一
@@ -2011,14 +2011,14 @@ OracleItems.Oracle.Magician.Pentacles.How,下敕令「营建」，在一座城�
 OracleItems.Oracle.HighPriestess.Wands.How,在密令那一段下一道密令，或者下敕令「赐密函之权」。
 OracleItems.Oracle.HighPriestess.Cups.How,用权能看一个人的心声。
 OracleItems.Oracle.HighPriestess.Swords.How,下敕令「监视」，派人盯住一位大臣。
-OracleItems.Oracle.HighPriestess.Pentacles.How,下敕令「巡察一事」，查一卷案里的文书真假。
+OracleItems.Oracle.HighPriestess.Pentacles.How,下敕令「巡察一事」，查一份祈愿里的文书真假。
 OracleItems.Oracle.Empress.Wands.How,下敕令「历练」，派人出去长本事。
 OracleItems.Oracle.Empress.Cups.How,下敕令「赐婚」，指一门婚事。
 OracleItems.Oracle.Empress.Swords.How,下敕令「优先晋升」，点名让一个人先晋升。
 OracleItems.Oracle.Empress.Pentacles.How,下敕令「赐理性之叶」，把首都库里的叶子赐给一个人。
 OracleItems.Oracle.Emperor.Wands.How,下敕令「立国策」，立一条国策。
 OracleItems.Oracle.Emperor.Cups.How,下敕令「任命」，任一个职位上的人。
-OracleItems.Oracle.Emperor.Swords.How,在案卷册里准一卷设机构、定主事的案。
+OracleItems.Oracle.Emperor.Swords.How,在祈愿栏里准一份设机构、定主事的祈愿。
 OracleItems.Oracle.Emperor.Pentacles.How,下敕令「任命」，任一位总督。
 OracleItems.Oracle.Hierophant.Wands.How,下敕令「立新纪年」，改换年号。
 OracleItems.Oracle.Hierophant.Cups.How,下敕令「禁婚」，不准一门婚事。
@@ -2050,8 +2050,8 @@ OracleItems.Oracle.Justice.Swords.How,下敕令「下狱」，把一个人关进
 OracleItems.Oracle.Justice.Pentacles.How,下敕令「罚俸」，扣一个人的薪俸。
 OracleItems.Oracle.HangedMan.Wands.How,下敕令「撤国策」，撤掉一条国策。
 OracleItems.Oracle.HangedMan.Cups.How,下敕令「收回恩宠」，收回给一个人的宠信。
-OracleItems.Oracle.HangedMan.Swords.How,在案卷册里驳回一卷案。
-OracleItems.Oracle.HangedMan.Pentacles.How,在案卷册里搁置一卷案。
+OracleItems.Oracle.HangedMan.Swords.How,在祈愿栏里驳回一份祈愿。
+OracleItems.Oracle.HangedMan.Pentacles.How,在祈愿栏里搁置一份祈愿。
 OracleItems.Oracle.Death.Wands.How,下敕令「罢官」，罢免一个人的官。
 OracleItems.Oracle.Death.Cups.How,下敕令「解除盟约」，解除和一国的同盟。
 OracleItems.Oracle.Death.Swords.How,下敕令「处死」，处死一个人。
@@ -2081,7 +2081,7 @@ OracleItems.Oracle.Sun.Cups.How,下敕令「追授爵位」，给已故的人追
 OracleItems.Oracle.Sun.Swords.How,下敕令「封爵与封地」或「晋爵」，给一个人封爵或晋爵。
 OracleItems.Oracle.Sun.Pentacles.How,下敕令「封爵与封地」「改封」或「改立袭爵」，赏一块封地或换一块。
 OracleItems.Oracle.Judgement.Wands.How,下敕令「巡察一城」，派人去一座城查账查人。
-OracleItems.Oracle.Judgement.Cups.How,在案卷册里准一卷案。
+OracleItems.Oracle.Judgement.Cups.How,在祈愿栏里准一份祈愿。
 OracleItems.Oracle.Judgement.Swords.How,下敕令「考绩」，点一批官评一评。
 OracleItems.Oracle.Judgement.Pentacles.How,在议事会上定下一件事，或者问过大家。
 OracleItems.Oracle.World.Wands.How,用权能万门归一。

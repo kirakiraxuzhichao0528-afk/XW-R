@@ -43,7 +43,7 @@ Enum.EAppeasementTier.Flawless,無瑕
 Enum.EAppeasementTier.Legendary,伝説
 Enum.EAppeasementTier.Mythic,神話
 Enum.EAppeasementTier.Perfect,完璧
-Enum.EGearTier.Common,精製
+Enum.EGearTier.Common,精巧
 Enum.EGearTier.Mythic,神鋳
 Enum.EGearTier.Perfect,秘紋
 Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない / 攻撃できる守備兵がいない / 今年は攻撃済み）
@@ -55,7 +55,7 @@ Enum.EAttackResult.NoAttacker,その人はいない
 Enum.EAttackResult.NoAttacksLeft,今年の攻撃回数は使い切った
 Enum.EAttackResult.NoTarget,そのマスに攻撃できる人はいない（瀕死の者には処刑を使う）
 Enum.EAttackResult.NotHostile,味方である
-Enum.EAttackResult.NotOnMap,攻撃側はマップ上にいる必要がある
+Enum.EAttackResult.NotOnMap,攻撃側は地図上にいる必要がある
 Enum.EAttackResult.NotYourTurn,交戦中で、まだその人の手番ではない
 Enum.EAttackResult.NothingToDo,攻撃できる対象も、使える能動術式もない
 Enum.EAttackResult.Ok,命中した
@@ -78,18 +78,18 @@ Enum.EBreakthroughResult.NoFaith,主に信じる神がいない（最も高い�
 Enum.EBreakthroughResult.NotAtShrine,その人は自国のこの都市の住民ではない
 Enum.EBreakthroughResult.NotEnoughDivinity,体内の神性が足りない
 Enum.EBreakthroughResult.NotEnoughReason,理性が足りない
-Enum.EBreakthroughResult.NotOpenYet,この段の昇格はまだ開かれていない
+Enum.EBreakthroughResult.NotOpenYet,この階の昇格はまだ開かれていない
 Enum.EBreakthroughResult.Ok,突破に成功
 Enum.EBreakthroughResult.PromotionFailed,完璧な昇格に失敗：理性の葉は失われ、神性は通常どおり差し引かれた
-Enum.EBreakthroughResult.QuotaFull,この途径のこの段は定員に達している
+Enum.EBreakthroughResult.QuotaFull,この途径のこの階は定員に達している
 Enum.EBreakthroughResult.WrongAppeasementCount,理性の葉の数が合わない
-Enum.EBreakthroughResult.WrongAppeasementKind,理性の葉の第一属性がこの途の主属性ではない、または種類が重複している
+Enum.EBreakthroughResult.WrongAppeasementKind,理性の葉の第一属性がこの途径の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,理性の葉の品級が合わない
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
 Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂で専門家を通算 10 年務める必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
-Enum.EBreakthroughResult.NotChosen,この経路の神に選ばれていない
+Enum.EBreakthroughResult.NotChosen,この途径の神に選ばれていない
 Enum.EBreakthroughResult.RiteNotOpen,自国にこの階の果実がまだ実っておらず、昇格の儀式は開かれていない
 Enum.EChronicleKind.BarrierLifted,障壁の撤去
 Enum.EChronicleKind.CityCaptured,都市の陥落
@@ -104,7 +104,7 @@ Enum.EChronicleKind.EraChanged,時代の移り変わり
 Enum.EChronicleKind.KingChanged,王の交代
 Enum.EChronicleKind.LandmarkCleared,神跡の踏破
 Enum.EChronicleKind.NotableDied,重要人物の死
-Enum.EChronicleKind.OracleBacklash,神託の報い
+Enum.EChronicleKind.OracleBacklash,神託の反動
 Enum.EChronicleKind.OracleExpired,神託の期限切れ
 Enum.EChronicleKind.OracleFulfilled,神託の成就
 Enum.EChronicleKind.PeaceMade,和平
@@ -209,7 +209,7 @@ Enum.ECommandVerb.ArrangeMarriage,婚姻の下賜
 Enum.ECraftCheck.BadAppeasement,理性の葉は自国の首都の蔵のもので、重複してはならない
 Enum.ECraftCheck.BadLuxury,珍品ではない
 Enum.ECraftCheck.BadStrategic,指定したものは戦略資源ではない
-Enum.ECraftCheck.MixedTiers,理性の葉は同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話
+Enum.ECraftCheck.MixedTiers,理性の葉は同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧品、伝説 / 神話で神話品
 Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
@@ -250,8 +250,8 @@ Enum.EDistrictPlacementResult.PopulationTooLow,この段階には都市の人数
 Enum.EDistrictPlacementResult.TerrainNotAllowed,この地形には置けない
 Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,このマスにはすでに建物がある
 Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
-Enum.EDistrictPlacementResult.TileIsCityCenter,都市中心には建てられない
-Enum.EDistrictPlacementResult.TooFarFromCenter,都市中心から遠すぎる
+Enum.EDistrictPlacementResult.TileIsCityCenter,都心には建てられない
+Enum.EDistrictPlacementResult.TooFarFromCenter,都心から遠すぎる
 Enum.EEffectVerb.AddTrigger,トリガーを付ける
 Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
@@ -288,7 +288,7 @@ Enum.EEquipResult.NoCivilization,この人はどの国にも属していない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
-Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の都市中心のマスの上）にいる必要がある
+Enum.EEquipResult.NotInOwnCity,自国の都市の中（または自国の都心のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自分で身につけて持っている必要がある（国庫のものは王の下賜か市場で買う）
 Enum.EGearClass.Polearm,長柄
 Enum.EGearClass.Focus,法具
@@ -302,9 +302,9 @@ Enum.EEra.Steam,蒸気
 Enum.EEra.Gods,神々
 Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
 Enum.EExploreResult.NoPerson,その人はいないか、瀕死
-Enum.EExploreResult.NotAMap,秘蔵の神啓ではないか、示す落ち葉の地が見つからない
+Enum.EExploreResult.NotAMap,宝の地図ではないか、示す落ち葉の地が見つからない
 Enum.EExploreResult.NotOnSite,その人は落ち葉の地に立っていない
-Enum.EExploreResult.NotYourMap,地図がこの人の国の都市にない
+Enum.EExploreResult.NotYourMap,宝の地図がこの人の国の都市にない
 Enum.EExploreResult.Ok,可能
 Enum.EFallenActionResult.ActorDown,手を下す人自身が瀕死
 Enum.EFallenActionResult.Default,不明な理由
@@ -315,7 +315,7 @@ Enum.EFallenActionResult.NoFallen,その人はいない
 Enum.EFallenActionResult.NotDowned,その人は瀕死ではない
 Enum.EFallenActionResult.NotFriendly,救えるのは味方だけ
 Enum.EFallenActionResult.NotHostile,処刑できるのは敵対者だけ
-Enum.EFallenActionResult.NotOnMap,手を下す人はマップ上にいる必要がある
+Enum.EFallenActionResult.NotOnMap,手を下す人は地図上にいる必要がある
 Enum.EFallenActionResult.NotSameTile,同じマスに立っている必要がある
 Enum.EFallenActionResult.NotYourTurn,交戦中で、まだその人の手番ではない
 Enum.EFallenActionResult.Ok,可能
@@ -337,7 +337,7 @@ Enum.EImproveResult.AlreadyImproved,このマスにはすでに改良がある
 Enum.EImproveResult.Default,不明な理由
 Enum.EImproveResult.InvalidPerson,その人はいない
 Enum.EImproveResult.NotEnoughGold,国庫の金貨が足りない
-Enum.EImproveResult.NotOnMap,この人はマップ上にいない
+Enum.EImproveResult.NotOnMap,この人は地図上にいない
 Enum.EImproveResult.NotUnlocked,自国はまだこの改良を解放していない
 Enum.EImproveResult.OccupiedByDistrict,このマスには建物がある
 Enum.EImproveResult.Ok,着工できる
@@ -393,7 +393,7 @@ Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,偵察
 Enum.EPersonJobKind.Garrison,駐留
-Enum.EPersonJobKind.Return,帰城
+Enum.EPersonJobKind.Return,都市へ帰還
 Enum.EPersonJobKind.Trial,神跡の探索
 Enum.EPersonalityAxis.Default,不明
 Enum.ECognitiveFunction.Ni,内向的直観
@@ -412,7 +412,7 @@ Enum.EPreachResult.NoPerson,その人はいない
 Enum.EPreachResult.NotAdjacent,都市の周り一マス以内に立つ必要がある
 Enum.EPreachResult.NotEligible,怪物、文明や信仰のない人は布教できない
 Enum.EPreachResult.NotOnMap,地図上に立つ必要がある
-Enum.EPreachResult.NotUnlocked,文明はまだ布教できない
+Enum.EPreachResult.NotUnlocked,自国はまだ布教できない
 Enum.EPreachResult.Ok,布教を始める
 Enum.EProductionItemType.Building,建物
 Enum.EProductionItemType.Default,不明
@@ -431,7 +431,7 @@ Enum.EProgressTree.Civic,王冠の星河
 Enum.EProgressTree.Default,不明
 Enum.EProgressTree.Technology,賢者の星河
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
-Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解読、A 級以上は写せない）
+Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解放、または A 級以上）
 Enum.EProjectResult.NoHost,この建物で働く司祭以上の者がおらず、召葉を執り行えない
 Enum.EProjectResult.Default,不明な理由
 Enum.EProjectResult.DistrictBusy,この建物ではすでに別のプロジェクトが進行中
@@ -517,15 +517,15 @@ Enum.EUnitAction.ClearWoods,森を伐採
 Enum.EUnitAction.Default,不明な行動
 Enum.EUnitAction.DrainMarsh,湿原を干拓
 Enum.EUnitAction.HarvestCopper,銅を収穫
-Enum.EUnitAction.HarvestFarmBonus,麦畑のボーナス資源を収穫
+Enum.EUnitAction.HarvestFarmBonus,農地のボーナス資源を収穫
 Enum.EUnitAction.HarvestStone,石材の収穫
 Enum.EUnitActionResult.Default,不明な理由
 Enum.EUnitActionResult.InvalidPerson,その人はいない
 Enum.EUnitActionResult.NoMovementLeft,今年の移動力はもう使い切った
-Enum.EUnitActionResult.Busy,この人は別の用務の最中だ
-Enum.EUnitActionResult.TileBeingWorked,この土地はもう誰かが手がけている
+Enum.EUnitActionResult.Busy,この人は別の任務の最中だ
+Enum.EUnitActionResult.TileBeingWorked,このマスはもう誰かが手がけている
 Enum.EUnitActionResult.NotInTerritory,自国の領土内ではない
-Enum.EUnitActionResult.NotOnMap,この人はマップ上にいない
+Enum.EUnitActionResult.NotOnMap,この人は地図上にいない
 Enum.EUnitActionResult.NotUnlocked,自国はまだこの作業を知らない
 Enum.EUnitActionResult.Ok,できる
 Enum.EUnitActionResult.WrongTileHere,足元のマスに作業できる対象がない
@@ -550,8 +550,8 @@ Enum.EWonderResult.InvalidCity,都市が無効
 Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この構築神跡の地形条件に合わない
-Enum.EWonderResult.TileOccupied,このマスは使えない（都市中心 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
-Enum.EWonderResult.TooFarFromCenter,都市中心から遠すぎる
+Enum.EWonderResult.TileOccupied,このマスは使えない（都心 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
+Enum.EWonderResult.TooFarFromCenter,都心から遠すぎる
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
 Enum.EWorldEventKind.Attacked,攻撃された
@@ -580,7 +580,7 @@ Enum.EWorldEventKind.ProjectDelivered,プロジェクトの完成
 Enum.EWorldEventKind.Promoted,昇格
 Enum.EWorldEventKind.Rescued,救われた
 Enum.EWorldEventKind.ResearchDone,研究完了
-Enum.EWorldEventKind.Sheltered,受け入れて帰属
+Enum.EWorldEventKind.Sheltered,受け入れ・帰化
 Enum.EWorldEventKind.PreachStarted,布教を開始
 Enum.EWorldEventKind.CityChangedHands,都市の主が変わる
 Enum.EWorldEventKind.GodGazed,神の注視
@@ -646,21 +646,21 @@ Enum.OpinionLevel.Neutral,中立
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略と教義
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
-Enum.EImproveResult.Busy,この人は別の用務の最中だ
-Enum.EImproveResult.TileBeingWorked,この土地はもう誰かが手がけている
+Enum.EImproveResult.Busy,この人は別の任務の最中だ
+Enum.EImproveResult.TileBeingWorked,このマスはもう誰かが手がけている
 Enum.ECommandVerb.Gift,贈り物
 Enum.EGiftResult.Ok,贈った
-Enum.EGiftResult.NoGiver,贈り手が贈れない（不在、倒れている、文明がない）
+Enum.EGiftResult.NoGiver,贈り手が贈れない（不在・瀕死・どの国にも属さない）
 Enum.EGiftResult.NoRecipient,受け取る人がいない
 Enum.EGiftResult.SamePerson,自分には贈れない
 Enum.EGiftResult.NotMet,相手の文明をまだ知らない
-Enum.EGiftResult.NoLuxury,国庫にその奇珍がない
+Enum.EGiftResult.NoLuxury,国庫にその珍品がない
 Enum.EGiftResult.NotInVault,それは身に着けておらず、首都の国庫にもない
-Enum.EGiftResult.NotGiftable,贈れるのは奇珍・理性の葉・装備だけ
+Enum.EGiftResult.NotGiftable,贈れるのは珍品・理性の葉・装備だけ
 Enum.EGiftResult.NotRuler,国庫の物を贈れるのは王だけ
 Enum.EGiftResult.Nothing,贈る物を選んでいない
 Enum.EGiftResult.Default,?
-Enum.EBreakthroughResult.GodSkillTaken,この神賜はすでに持ち主がいる
+Enum.EBreakthroughResult.GodSkillTaken,この神賜術式はすでに持ち主がいる
 Enum.ECommandVerb.PacifyCity,攻略した都市への命令
 Enum.EPacifyResult.Ok,命令した
 Enum.EPacifyResult.NoCity,その都市はない
@@ -675,9 +675,9 @@ Enum.EReplaceOfficerResult.NoOffice,交代される人は二・三級の役職�
 Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ、君主や本人は不可
 Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
 Enum.EReplaceOfficerResult.Default,不明な理由
-Enum.EWonderResult.WrongPathway,自国の主神の道の構築神跡ではない
+Enum.EWonderResult.WrongPathway,自国の主神の途径の構築神跡ではない
 Enum.EWonderResult.NotUnlocked,この構築神跡を解き放つ星をまだ灯していない
-Enum.EBreakthroughResult.NoWonder,自国に自分の道の、まだ誰も結びついていない構築神跡がない（天使への昇格には自国に一つ必要）
+Enum.EBreakthroughResult.NoWonder,自国に、この途径でまだ誰とも結びついていない構築神跡がない（天使への昇格には自国に一つ必要）
 Enum.EChronicleKind.Disaster,天災
 Enum.ETradeResult.Closed,起点か終点が封鎖中で、交易路は止まっている
 Enum.EWorldEventKind.Fling,一夜の契り
@@ -716,7 +716,7 @@ Enum.EChronicleKind.Cherished,衆人の哀悼
 Enum.EChronicleKind.Auction,競売会
 Enum.EChronicleKind.YogMadness,ヨグの狂気
 Enum.EChronicleKind.AzathothWakes,アザトースの目覚め
-Enum.EChronicleKind.Unsealed,封印解除
+Enum.EChronicleKind.Unsealed,禁制の解除
 Enum.EChronicleKind.OuterOmen,外なる神の兆し
 Enum.EChronicleKind.OuterLanded,外なる神の降臨
 Enum.EChronicleKind.OldOneBound,旧神による束縛
@@ -733,7 +733,7 @@ Enum.ECommandVerb.GodWar,神戦
 Enum.EChronicleKind.InstitutionFounded,機関の設置
 Enum.EChronicleKind.GoalYielded,譲歩を強いられた
 Enum.EChronicleKind.FamilyFounded,家を興す
-Enum.EChronicleKind.FamilyHeadChanged,家長の交代
+Enum.EChronicleKind.FamilyHeadChanged,族長の交代
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる
@@ -757,13 +757,13 @@ Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
 Enum.EWorldEventKind.ItemAuctioned,競売の落札
 Enum.EWorldEventKind.Born,誕生
-Enum.EWorldEventKind.Unsealed,封印解除
+Enum.EWorldEventKind.Unsealed,禁制の解除
 Enum.EWorldEventKind.OfficialRetired,致仕
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある
-Enum.ECaptureResult.NotCapturable,倒れておらず、降伏もしておらず、自国の逃亡者でもない
-Enum.ECaptureResult.TooFar,倒れた者は同じマス、降伏者・逃亡者は隣接が必要
+Enum.ECaptureResult.NotCapturable,瀕死でもなく、降伏もしておらず、自国の逃亡者でもない
+Enum.ECaptureResult.TooFar,瀕死の者は同じマス、降伏者・逃亡者は隣接が必要
 Enum.ECaptureResult.NotHostile,捕縛できるのは敵のみ（自国の逃亡者を除く）
 Enum.ECaptureResult.NoCity,収容できる自国の都市がない
 Enum.ECaptureResult.NoAttacks,今年はすでに行動した

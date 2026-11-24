@@ -78,7 +78,7 @@ UI.Person.Polarity.Mixed,利と不利の両面
 UI.Person.TagSource.Origin,出自
 UI.Person.TagSource.Random,12歳で定まる際に無作為に引いた
 UI.Person.TagSource.Acquired,後天的に得た
-UI.Person.Offices,官職と爵位
+UI.Person.Offices,聖職と爵位
 UI.Person.ToCourt,教廷 ›
 UI.Person.NoOffice,聖職なし
 UI.Person.Peer1,男爵
@@ -90,7 +90,7 @@ UI.Person.PeerAny,爵位あり
 UI.Person.Fief,封地
 UI.Person.Share,（取り分{N}%）
 UI.Person.Faction,派閥
-UI.Person.FactionHead,頭目
+UI.Person.FactionHead,頭領
 UI.Person.FactionMember,構成員
 UI.Person.ThisYear,今年
 UI.Person.ToErrands,任務 ›
@@ -128,10 +128,10 @@ UI.Person.Promotion,昇格
 UI.Person.PromotionTo,昇格：{From} → {To}
 UI.Person.PromotionReady,条件はすべて揃った
 UI.Person.PromotionNeed,必要：{X}
-UI.Person.PromotionNone,この道の終点に達した
+UI.Person.PromotionNone,この途径の終点に達した
 UI.Person.ToStars,星位図 ›
-UI.Person.Full,満了
-UI.Person.NotFull,未達
+UI.Person.Full,上限に到達
+UI.Person.NotFull,上限未満
 UI.Person.CapHigh,深く広い
 UI.Person.CapMid,並
 UI.Person.CapLow,浅い
@@ -173,7 +173,7 @@ UI.Person.Wounded,負傷あり
 UI.Person.Unhurt,無傷
 UI.Person.Prime,働き盛り
 UI.Person.Old,老い衰えた
-UI.Person.LifeLost,寿命が{N}歳縮んだ
+UI.Person.LifeLost,寿命が{N}年縮んだ
 UI.Person.LifeNotLost,寿命の損失なし
 UI.Person.DeadTalent,{Rank}。すでに故人のため、調べられるのは人の心のページにある生前の事柄だけです。
 UI.Person.Powers,神性と権能
@@ -197,7 +197,7 @@ UI.Person.VoiceSour,ただ生きているだけです。
 UI.Person.VoiceNothing,隠していることはない
 UI.Person.SecretsN,隠し事{N}件
 UI.Person.Secret.Skim,腹の内
-UI.Person.Secret.Grudge,怨恨
+UI.Person.Secret.Grudge,恨み
 UI.Person.Secret.Love,恋慕
 UI.Person.Secret.Envy,対抗心
 UI.Person.Secret.Fear,恐れ
@@ -215,7 +215,7 @@ UI.Person.Hate,憎悪
 UI.Person.Grace,恩
 UI.Person.FearMore,畏れても敬わず
 UI.Person.RespectMore,畏れより敬いが勝る
-UI.Person.RegardConcl,{A}、命令には{W}
+UI.Person.RegardConcl,{A}、命令への態度：{W}
 UI.Person.RegardSum,敬意 {R} · 畏怖 {F} · 憎悪 {H} · 恩 {G}
 UI.Person.Will0,拒む
 UI.Person.Will1,渋々
