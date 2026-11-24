@@ -10,7 +10,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/GodTypes.h"
-#include "World/Chronicle.h"
 #include "World/DivinityFlow.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
@@ -307,7 +306,7 @@ namespace
 		}
 	}
 
-	/** 到线了就注视：打上「被注视」（事由 = 欲望 Id）、发世界事件、记编年史 */
+	/** 到线了就注视：打上「被注视」（事由 = 欲望 Id）、发世界事件（不记编年史：被注视是藏着的） */
 	void CheckLine(FXWWorld& World, FGodHandle God, FPersonHandle Person, int32 Interest)
 	{
 		const FNetNode G = FNetNode::Of(God);
@@ -328,18 +327,7 @@ namespace
 		E.God = God;
 		E.Civ = P ? P->Civilization : FCivilizationHandle();
 		E.Id = Id;
-		XWEvents::Note(World, MoveTemp(E));
-
-		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::GodGazed;
-		Entry.Person = Person;
-		Entry.God = God;
-		Entry.Civ = P ? P->Civilization : FCivilizationHandle();
-		Entry.SubjectName = P ? P->Name : FString();
-		Entry.OtherName = GodData ? GodData->Name : FString();
-		Entry.Id = Id;
-		Entry.Tile = P && P->IsOnMap() ? P->TileIndex : INDEX_NONE;
-		XWChronicle::Note(World, MoveTemp(Entry));
+		XWEvents::Note(World, MoveTemp(E));   // 被注视是藏着的：不记编年史、不弹布告
 	}
 
 	/** 往注视度上加一笔（事由 = 变化的 Id；同一位神对同一人的来源一直合并，不堆账）；bForeign = 这笔是外国人那边的变化（万门城墙） */

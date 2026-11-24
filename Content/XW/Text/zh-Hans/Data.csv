@@ -309,8 +309,6 @@ PlayerEvents.Idle.Name,有人没命令
 PlayerEvents.Idle.Text,「{Subject}」在等你下令
 PlayerEvents.Memorials.Name,急奏
 PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（临世时批阅，或留中）
-PlayerEvents.Production.Name,选生产
-PlayerEvents.Production.Text,「{Subject}」的生产队列空了
 PlayerEvents.Starving.Name,饿肚子
 PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
 PlayerEvents.Downed.Name,本国人物濒死

@@ -82,10 +82,13 @@ FYields ComputeCityYields(FCityHandle CityHandle,
 	//    因为没人断言过宫殿的精确产出。单一来源，别在这里补回来。
 
 
-	// --- 各市民工作的地块 ---
-	for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+	// --- 各市民工作的地块（按人的句柄排了再加：浮点累加要定序）---
+	TArray<FPersonHandle> Workers;
+	City->WorkAssignments.GetKeys(Workers);
+	Workers.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
+	for (FPersonHandle Worker : Workers)
 	{
-		const int32 TileIndex = Assignment.Value;
+		const int32 TileIndex = City->WorkAssignments[Worker];
 		if (!Map.GetGrid().IsValidIndex(TileIndex))
 		{
 			continue;
@@ -217,12 +220,16 @@ namespace
 			FoodBalance += FMath::Max(CenterYields.Get(EYieldType::Food),
 				GrowthParams.CityCenterFoodFloor);
 
-			for (const TPair<FPersonHandle, int32>& Assignment : City->WorkAssignments)
+			TArray<FPersonHandle> Workers;   // 按人的句柄排了再加：浮点累加要定序
+			City->WorkAssignments.GetKeys(Workers);
+			Workers.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });
+			for (FPersonHandle Worker : Workers)
 			{
-				if (Map.GetGrid().IsValidIndex(Assignment.Value))
+				const int32 TileIndex = City->WorkAssignments[Worker];
+				if (Map.GetGrid().IsValidIndex(TileIndex))
 				{
 					FoodBalance += Table.ComputeTileYields(
-						Map, Assignment.Value, Viewer).Get(EYieldType::Food);
+						Map, TileIndex, Viewer).Get(EYieldType::Food);
 				}
 			}
 			if (Districts)   // 已在楼里工作的人的每人产出（船坞的粮）

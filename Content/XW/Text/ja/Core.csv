@@ -84,6 +84,7 @@ Command.NotYourTurn,まだこの都市の手番ではない
 Command.NotYours2,個人の命令は本人しか出せない
 Command.UseDispatch,主人公以外の者は直接指示できない。派遣を出すこと
 Command.NotYourCity,この格での労働を命じられるのは、この城の者か王だけ
+Command.UseEdict,生産の予約と購入は勅令「造営」「築城計画の採用」「下賜金」で行う
 Command.CannotGrant,神授できるのは主人公が自国の成人に対してだけ
 Command.NoPost,いま耕作も専門職もしていない
 Command.NotYours3,都市の命令は都市にいる城主が出す。城主が空位か都市の外にいれば王が出す

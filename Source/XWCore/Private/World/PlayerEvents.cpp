@@ -93,14 +93,6 @@ namespace
 		return E;
 	}
 
-	/** 这座城现在有能排进生产队列的东西：区域、建筑、构筑神迹、修复（和城市面板的可建列表同一份局面）。项目不进生产队列，不算 */
-	bool HasSomethingToEnqueue(const FXWWorld& World, FCityHandle City)
-	{
-		const FCityObservation Obs = XWObserve::ObserveCity(World, City);
-		if (Obs.DistrictSites.Num() > 0 || Obs.WonderSites.Num() > 0) { return true; }
-		return Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnqueueBuilding; });
-	}
-
 	/** 这回合给他下过、而且成了的移动 / 前往 / 攻击：玩家下的才算（场景测试、开发命令同玩家），规则替托管的人下的不算 */
 	bool OrderedThisTurn(const FXWWorld& World, FPersonHandle H)
 	{
@@ -173,19 +165,13 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(ForPerson(World, TEXT("Idle"), H));
 	}
 
-	// 生产队列空了、信仰动荡、断粮：只有主角的城（首都）；别的城城主管，动荡走奏章
+	// 断粮：只有主角的城（首都）；别的城城主管，动荡走奏章；排产玩家不管（营建、拨款走敕令）
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	for (FCityHandle H : Cities)
 	{
 		const FCity* City = World.GetCities().Find(H);
 		if (!City || !City->bIsCapital) { continue; }
-		if (City->ProductionQueue.Num() == 0)
-		{
-			FPlayerEvent E = ForCity(World, TEXT("Production"), H);
-			if (!HasSomethingToEnqueue(World, H)) { E.bBlocking = false; }   // 一样都排不了：只提醒，不挡回合
-			Out.Add(MoveTemp(E));
-		}
 		if (City->bStarving) { Out.Add(ForCity(World, TEXT("Starving"), H)); }   // 饿肚子选谁死，不能先不管
 	}
 

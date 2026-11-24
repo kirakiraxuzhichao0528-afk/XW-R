@@ -427,7 +427,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手、有人没命令、自己人倒下：选中他
-	else if ((Event.Kind == TEXT("Starving") || Event.Kind == TEXT("Production")) && Event.City.IsSet()) { SelectCity(Event.City); }   // 饿肚子、生产队列空了：选中那座城
+	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { SelectCity(Event.City); }   // 饿肚子：选中那座城
 	else if (Event.Kind == TEXT("Research")) { XWC3Stars::Open(); }   // 研究空了：打开星位图
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
 	ShowToast(FText::FromString(Event.Text));

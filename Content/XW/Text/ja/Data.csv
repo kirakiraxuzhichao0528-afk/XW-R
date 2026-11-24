@@ -279,8 +279,6 @@ PlayerEvents.Idle.Name,命令待ちの人がいる
 PlayerEvents.Idle.Text,「{Subject}」が命令を待っている
 PlayerEvents.Memorials.Name,急ぎの上奏
 PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、御裁可を待っている（臨世のときに裁可するか、留め置く）
-PlayerEvents.Production.Name,生産を選ぶ
-PlayerEvents.Production.Text,「{Subject}」の生産予約が空になった
 PlayerEvents.Starving.Name,飢え
 PlayerEvents.Starving.Text,「{Subject}」の蓄えが尽きた：餓死させる一人を選ぶ
 PlayerEvents.Downed.Name,自国の者が瀕死

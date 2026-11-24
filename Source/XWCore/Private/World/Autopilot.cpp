@@ -288,20 +288,6 @@ namespace
 			C.Id = FName(*E.PutOffKey);
 			return Issue(World, C, TEXT("PutOff")).bOk;
 		}
-		if (K == TEXT("Production") && E.City.IsSet())   // 首都的队列空了：照城主树排一项（城主树在回合开始才跑）
-		{
-			FRandomStream Rand(World.GetWorldSeed() + World.GetCurrentTurn());
-			TArray<FXWCommand> Orders;
-			XWRules::DecideGovernor(World, XWObserve::ObserveCity(World, E.City), Rand, Orders);
-			bool bOk = false;
-			for (FXWCommand& O : Orders)
-			{
-				if (O.Verb != ECommandVerb::EnqueueBuilding && O.Verb != ECommandVerb::EnqueueWonder) { continue; }
-				O.Issuer = World.GetProtagonist();
-				bOk |= Issue(World, O, TEXT("Enqueue")).bOk;
-			}
-			return bOk;
-		}
 		return false;   // 别的没有替身的做法
 	}
 

@@ -1090,6 +1090,11 @@ namespace
 	{
 		const FPersonHandle A = ActorOf(C);
 		const FPerson& P = *World.GetEntities().FindPerson(A);
+		// 玩家不直接排产、不买：营建、拨款走敕令
+		if (C.Source == ECommandSource::Player && (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::Purchase))
+		{
+			return Fail(TEXT("UseEdict"), XWText::Str(TEXT("Command.UseEdict")));
+		}
 		// 玩家的首都一次只排一项，造完再选；别的城（城主排）、AI 的城照旧能排多项
 		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder)
 		{

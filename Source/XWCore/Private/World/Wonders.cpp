@@ -348,8 +348,13 @@ namespace
 		}
 		if (City.IsSet()) { if (const FCity* C = World.GetCities().Find(City)) { Civ = C->Civilization; } }
 		if (!Civ.IsSet() || World.GetMap().GetConstructedWonders().Num() == 0) { return; }
-		for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
+		const TMap<int32, FName>& Built = World.GetMap().GetConstructedWonders();
+		TArray<int32> Tiles;   // 按格号排了再出条目：条目先后进效果骨架的求和与来源列表
+		Built.GetKeys(Tiles);
+		Tiles.Sort();
+		for (int32 Tile : Tiles)
 		{
+			const TPair<int32, FName> Pair(Tile, Built[Tile]);
 			const FCityHandle Owner = World.GetCities().GetTileOwner(Pair.Key);
 			const FCity* OwnerCity = World.GetCities().Find(Owner);
 			if (!OwnerCity || OwnerCity->Civilization != Civ) { continue; }

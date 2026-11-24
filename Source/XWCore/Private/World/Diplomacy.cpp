@@ -903,13 +903,16 @@ namespace
 		{
 			FCivilization* Civ = Entities.FindCivilization(H);
 			if (!Civ) { continue; }
-			for (TPair<FCivilizationHandle, FDiplomaticTie>& Pair : Civ->Relations)
+			TArray<FCivilizationHandle> Others;   // 按对方句柄排了再走：到点的停战按这个先后改回和平
+			Civ->Relations.GetKeys(Others);
+			Others.Sort([](const FCivilizationHandle& A, const FCivilizationHandle& B) { return A.Index < B.Index; });
+			for (FCivilizationHandle Other : Others)
 			{
-				FDiplomaticTie& Tie = Pair.Value;
+				FDiplomaticTie& Tie = Civ->Relations[Other];
 				if (Tie.PeaceOfferTurn != INDEX_NONE && Next - Tie.PeaceOfferTurn > P.PeaceOfferTurns) { Tie.PeaceOfferTurn = INDEX_NONE; }
-				if (Tie.TruceUntil != INDEX_NONE && Next >= Tie.TruceUntil && !TrucesOver.Contains(TPair<FCivilizationHandle, FCivilizationHandle>(Pair.Key, H)))
+				if (Tie.TruceUntil != INDEX_NONE && Next >= Tie.TruceUntil && !TrucesOver.Contains(TPair<FCivilizationHandle, FCivilizationHandle>(Other, H)))
 				{
-					TrucesOver.Add({ H, Pair.Key });
+					TrucesOver.Add({ H, Other });
 				}
 			}
 		}
@@ -1054,10 +1057,14 @@ namespace
 			const FCivilization* Civ = Entities.FindCivilization(H);
 			if (!Civ) { continue; }
 			float Growth = 0.0f;
-			for (const TPair<FCivilizationHandle, FDiplomaticTie>& Pair : Civ->Relations)
+			TArray<FCivilizationHandle> Others;   // 按对方句柄排了再加：浮点累加要定序
+			Civ->Relations.GetKeys(Others);
+			Others.Sort([](const FCivilizationHandle& A, const FCivilizationHandle& B) { return A.Index < B.Index; });
+			for (FCivilizationHandle Other : Others)
 			{
-				if (Pair.Value.State != static_cast<uint8>(EDiplomaticState::War) || !Pair.Value.bDeclaredByUs) { continue; }
-				Growth += P.WearinessDespairPerWarTurn * (Pair.Value.bHolyWar ? P.HolyWarWearinessScale : 1.0f);
+				const FDiplomaticTie& Tie = Civ->Relations[Other];
+				if (Tie.State != static_cast<uint8>(EDiplomaticState::War) || !Tie.bDeclaredByUs) { continue; }
+				Growth += P.WearinessDespairPerWarTurn * (Tie.bHolyWar ? P.HolyWarWearinessScale : 1.0f);
 			}
 			AddWarDespair(World, H, Growth);
 		}

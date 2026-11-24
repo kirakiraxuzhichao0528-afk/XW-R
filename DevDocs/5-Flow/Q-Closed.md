@@ -125,3 +125,4 @@
 - Q-171 · `World/TilePalette`（`XWTilePalette`）没人 include、渲染器另有一份 `GetTileColor` · 已解决 · 2026-11-22 · 代码规范落地 A4：两份配色逐值一致，渲染器改调 `XWTilePalette::GetTileColor`、删掉自己那份，`TilePalette` 保留（系统梳理 5）
 - Q-167 · 差事的奖池整条空转（`RewardPools.csv` 只剩表头、`ErrandKinds.csv` 的 `RewardTags` 全空） · 已解决 · 2026-11-23 · 代码规范落地 D7：删 `Errands.cpp` 里一次都不进的抽奖分支与读表（`ErrandPools`、`ErrandLoadPools`）、`FRewardPoolRow`、`FErrandKindDef::RewardTags`、`RewardPools.csv` 与 `ErrandKinds.csv` 的 `RewardTags` 列；差事办成只定评价，不耗随机数、不动长跑（系统梳理 5）
 - Q-231 · 王点名修减灾的改良（堤坝、水渠、林场） · 已解决 · 2026-11-23 · 代码规范落地 D7：建城规划加「改良」项（2 89e5be2d），敕令「营建」种类 3 改良、要本城领土且现在能修（1 23851d53），城主派人先修规划点名的改良（4 a1e950c7）；玩家界面上下「营建」的入口整个还没有，另立挂起归界面重做
+- Q-224 · 「被注视」改成不公开 · 已解决 · 2026-11-24 · 代码规范落地 C10（用户第 237 问甲）：删 `Gaze.cpp` 记 `GodGazed` 编年史那段，不记编年史、不弹布告；世界事件照发，本国照递「异象」奏章；会改「谁算重要的人」，C 档末尾重记基线（系统梳理 2）

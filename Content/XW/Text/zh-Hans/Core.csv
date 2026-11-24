@@ -87,6 +87,7 @@ Command.NotYourTurn,尚未轮到本城出手
 Command.NotYours2,个人指令只能由本人下达
 Command.UseDispatch,主角以外的人物不能直接指挥，需下达派遣
 Command.NotYourCity,只有这座城的人或王能派人在这一格工作
+Command.UseEdict,排产、购买由敕令「营建」「采纳营建方案」「拨款」去办
 Command.CannotGrant,只有主角能对本国成年人物神授
 Command.NoPost,此人当前既未劳作，也未担任专家
 Command.NotYours3,城市指令由在城中的城主下达；城主空缺或出城时由王下达
