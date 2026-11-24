@@ -34,9 +34,9 @@
 ## 概要
 
 規則 AI（規則による既定の判断。大規模言語モデルが答えないときも世界を回す層）が読む重みと閾値の表 `AIRules.csv` を保持し、国策による補正をかけて返すだけの系統。自分では何も判断しない。
-読み手は規則 AI（王・城主・個人の決定、決定フレームワーク）、市民の割り当て、文化による境界拡張、城主の生産と土地購入、主人公の能力、LLM 窓口（`ModelDesk`）など。プレイヤーには直接見えないが、他国や代行中の自国の「性格の傾き」はほぼこの表と国策で決まる。
+読み手は規則 AI（王・城主・派遣・個人の決定、決定フレームワーク）、他国の朝廷 AI、私的な暗殺、市民の割り当て、文化による境界拡張、城主の生産と土地購入、建物の配置（`LinePriority` のキー照合）、研究内容の読表検査（`ResearchEffect` のキー照合）、画面（地図レンズの産出評価、外交画面の厭戦の線 `PeaceWarWeariness`）。プレイヤーには直接見えないが、他国や代行中の自国の「性格の傾き」はほぼこの表と国策で決まる。
 
-2026-10-14（解耦 J1）に規則 AI から分離した。名前空間は表名に合わせて `XWAIRules` のまま。交戦姿勢の表は規則 AI 側（`World/AITactics`、`XWAITactics`）に残っている。カード頭部は `refactor: 保留`。
+規則層もこの表を読むので、規則 AI から独立した系統になっている。名前空間は表名に合わせて `XWAIRules`。カード頭部は `refactor: 保留`。
 
 ## 構成要素
 
@@ -49,7 +49,7 @@
 | `ResearchEffect` | 研究：星の効果 1 条ごとの点（`Default` 1） | 1 |
 | `YieldWeight` | 産出の重み（`Food` 2・`Production` 1.5・`Gold` 0.8・`Science` 1・`Culture` 1・`Divinity` 1.2） | 6 |
 | `LinePriority` | 生産する建物系列の優先度（`Worship` 4・`Learning` 4・`Trade` 3 ほか） | 11 |
-| `Threshold` | 閾値（意味は `Note` 列） | 180 |
+| `Threshold` | 閾値（意味は `Note` 列） | 174 |
 
 読表時の検査（`XWData` に `AIRules` として登録、熱再読込は `XW.Data.Reload`）：未知の `Kind`、`ResearchUnlock` の `Key` が解禁種類 Id でない、`YieldWeight` の `Key` が産出 Id でない、空キー・重複はエラー。`YieldWeight` は `EYieldType` の全種（現在 6 種）、`Threshold` はコード内の必須リストの全キーが一行も欠けてはならない。
 
@@ -69,12 +69,11 @@
 
 | ルール | 内容 |
 | --- | --- |
-| 国策の傾き | 国策表 `Policies.csv` の `Leans` 列に「類別 キー ×係数」「Threshold キー +数」を何項か書く（`ParseAdjustList`）。国がその国策を立てている間、規則 AI の重みと閾値を常に補正する。旧「方針」表・「方略の傾き」表は L3d-2 で国策表に統合、方針は 2026-11-08（D2-2）に削除 |
-| 補正の計算 | `GetWeight` / `GetThreshold` に国を渡すと、係数を先に掛け、加算を後に足す。複数の国策は合算。立てていない・該当項目がなければ表の値をそのまま返す。閾値は `GetDirectionThresholds` の 8 キーだけ補正でき、他のキーや表にない項目を `Leans` に書くと `ParseAdjustList` が理由付きで拒否する |
-| 研究の解禁点 | 解禁種類に「体制」`Regime`・「勅令」`Edict`・「機関」`Institution`（3）・「国策」`Policy`（1）を含む。後の 2 行は数値統一調整第 1 組（11-12）で追加（なかった頃は文化樹の幹が 0 点で研究されなかった）。国策そのものの選択は国策表の `AIWeight` で、この表ではない |
-| 決定フレームワークの閾値（L8c3） | `KeepRatio` 0.5（同段の最良の何倍未満は抽選から外す）・`InertiaBonus` 1.3（いま実行中の選択肢の慣性）・`TendencyFactorSpan` 0.25（傾向を乗数 0.75～1.25 に変換する幅）・`GripMoodLine` 60 と `GripBoost` 30（心境が線に達すると劣勢機能が暴走）・`AIRecordsPerPerson` 5（1 人あたり残す決定記録数）。読むのは規則 AI の「決定フレームワーク」 |
-| LLM 用の閾値 | `ModelCandidatesShown` 5・`ModelPeoplePerAsk` 4・`ModelRecentShown` 8・`MaxStoryRoutes` 6（`DRIVE.LLM` 参照） |
-| 体制の選択 | 2026-11-08（D2-7）に削除。政体は 1 種固定。類別 `RegimeLean` と閾値 `RegimeNoNewCityPenalty`・`RegimeFewCities`・`RegimeManyCitiesFactor` も削除 |
+| 国策の傾き | 国策表 `Policies.csv` の `Leans` 列に「類別 キー ×係数」「Threshold キー +数」を何項か書く（`ParseAdjustList`）。国がその国策を立てている間、規則 AI の重みと閾値を常に補正する。国策表は `World/Policies` が読み、`SetPolicySources` で登録する。この系統から国策を呼び返さない |
+| 補正の計算 | `GetWeight` / `GetThreshold` に国を渡すと、係数を先に掛け、加算を後に足す。複数の国策は合算。立てていない・該当項目がなければ表の値をそのまま返す。閾値は `GetDirectionThresholds` の 8 キーだけ補正でき（呼び出し側が国を渡している箇所）、他のキーや表にない項目を `Leans` に書くと `ParseAdjustList` が理由付きで拒否する |
+| 研究の解禁点 | 解禁種類に「体制」`Regime`・「勅令」`Edict`・「機関」`Institution`（3）・「国策」`Policy`（1）を含む（機関・国策に点があるので、文化の幹の星も研究される）。国策そのものの選択は国策表の `AIWeight` で、この表ではない |
+| 決定フレームワークの閾値 | `KeepRatio` 0.5（同段の最良の何倍未満は抽選から外す）・`InertiaBonus` 1.3（いま実行中の選択肢の慣性）・`TendencyFactorSpan` 0.25（傾向を乗数 0.75～1.25 に変換する幅）・`GripMoodLine` 60 と `GripBoost` 30（心境が線に達すると劣勢機能が暴走）・`AIRecordsPerPerson` 5（1 人あたり残す決定記録数）。読むのは規則 AI の「決定の枠組み」 |
+| 政体 | 政体は 1 種固定で、体制を選ぶ重み・閾値はこの表にない |
 | 判断しない | 保持と補正のみ。判断は呼び出し側 |
 
 ## 状態とセーブ

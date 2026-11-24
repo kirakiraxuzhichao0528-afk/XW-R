@@ -43,7 +43,9 @@
 
 注視された人は、注視度を保っている間、四維の恩寵と神ごとの特色を受け、毎年神から神性上限を分け与えられる。主教への昇格にも主に信じる神の注視が要る。
 
-人は自分の途径の神の注視を得るために、ふだんの行動でその変化を起こそうとする（個人目標「注視を求める」、ルール AI）。データはすべて関係網にあり、独自の骨格は持たない。
+注視は隠れた出来事で、年代記にも告示にも出ない。自国の人が注視されると「異象」の奏章が上がる。
+
+人は自分の途径の神の注視を得るために、ふだんの行動でその変化を起こそうとする（個人目標「注視を求める」`AimGaze`、ルール AI。崇拝の目標 `AimFaith` とは別の目標）。データはすべて関係網にあり、独自の骨格は持たない。
 
 ## 構成要素
 
@@ -51,7 +53,7 @@
 
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
-| `FGazeParams` | `World/Gaze.h` | `Params.csv` の Gaze 段：線 `Line`、恩寵線 `BoonLine`、注視されたときの信仰度 `FaithOnGaze`、原始的欲望の読み方（教会用に残る `MadnessMoraleBelow`、`Transgression`、`CrowdDivisor`、`LustInside`、`WorshipInside`） |
+| `FGazeParams` | `World/Gaze.h` | `Params.csv` の Gaze 段：線 `Line`（80）、恩寵線 `BoonLine`（40）、注視されたときの信仰度 `FaithOnGaze`（20） |
 | `GodInterests.csv` | データ表 | 神の好むもの：途径・変化（`Interests.csv` の Change 類）・重み（変化 1 点あたりの注視） |
 | `GazeBoons.csv` | データ表 | 神ごとの恩寵：四維 `Boon.Gaze.<途径>` と特色 `Boon.Gaze.<途径>.Mark`（効果本体は `SkillEffects.json`） |
 | `Interests.csv` | データ表 | 興味の一覧（神と人で共用）。Change 類の `Reading` に変化の読み方を書く |
@@ -65,17 +67,17 @@
 | `RefreshBoons` | 全員の恩寵を計算し直す（毎年の減衰の後、ロード後） |
 | `TickGifts` | 毎年：神の恩寵（神性上限を与える） |
 | `IsGazedBy` | その神がその人を注視したことがあるか（昇格、ペルソナ詞条、ルール AI が読む） |
-| `GetReading` | 原始的欲望の読み値（0 ～ 100）。注視には使わず、教会の教義傾向用に残る |
-| `ForceGaze` | 開発コマンド用：その神に今すぐ注視させる |
+| `ForceGaze` | 開発コマンド用：その神に今すぐ注視させる（通常の注視と同じ処理） |
 | `DescribeStats` | 長跑統計 `[XW.Gaze]` の行 |
 | （cpp 内）`OnNetChange` | 関係網の変化を聞く（`FNetChangeListenerRegistrar`）。変化を起こした人に、それを好む神の注視度を足す |
-| （cpp 内）`AddGaze`、`CheckLine` | 注視度を足す、線に達したかを見て「注視された」を立てる |
+| （cpp 内）`AddGaze`、`CheckLine` | 注視度を足す、線に達したかを見て「注視された」を立て、世界イベント `GodGazed` を出す |
 
 ### 処理の流れ
 
 | 時機 | 処理 |
 | --- | --- |
 | 関係網に変化が書かれたその場 | `OnNetChange` → `AddGaze` → `CheckLine` |
+| 世界イベント「昇格」のその場 | 「異邦の育成」（`Promoted`）：理性の葉を贈った相手が昇格したら、贈った人に注視度を足す |
 | 毎ターン（神の神性回復の後、布教の前） | `XWGaze::TickTurn` |
 | 毎年の年頭（関係網の忘却の後） | `XWGaze::RefreshBoons` → `XWGaze::TickGifts` |
 | ロード後 | `XWGaze::RefreshBoons` |
@@ -91,17 +93,17 @@
 | 積み上げ | その変化を好む神は、起こした人への注視度 + 変化量 × 重み。その神が本人の文明の主神なら ×（1 + 効果「自国の主神に注視される進み」`OwnGodGazePct` ÷ 100）、そうでなければ ×（1 + 効果「他の神に注視される進み」`OtherGodGazePct` ÷ 100）。後者はキャラクター詞条（異教の家・異邦人・布教者）が持つ。誰が起こした変化でも、信徒かどうかに関係なく注視する |
 | 直接の加算 | 権能「遍在」で主人公の真身が降りた範囲の多数派の神（自国の神以外）は、主人公への注視度 +`YogAbilities.PresenceGaze`（10） |
 | 減衰 | 関係網の毎年の忘却で、注視度は毎年 10% 減る（`RelationKinds.csv` の `DecayPerYear`） |
-| 注視される | 注視度が `Gaze.Line`（80）に達すると「注視された」（`Gazed`、永久、減衰しても消えない、事由 = どの変化か）が立つ。世界イベント `GodGazed` を出し、年代記「神の注視」に記録する |
+| 注視される | 注視度が `Gaze.Line`（80）に達すると「注視された」（`Gazed`、永久、減衰しても消えない、事由 = どの変化か）が立つ。世界イベント `GodGazed`（人・神・事由の変化・文明）を出す。注視は隠れたもので、年代記に記録せず告示も出さない（重要人物の判定もこれを見ない）。自国の人（王以外）が注視されると、本人が「異象」の奏章を上げる。個人目標と人物の生涯記録はこのイベントを受ける |
 | 代償 | 注視された瞬間、その神への信仰度 +`Gaze.FaithOnGaze`（20）（その神へ引き寄せられる）。それ以外の差し引きはない。加護を保つには好む変化を起こし続けるしかなく、やめれば 80 から恩寵線 40 まで約 7 年で落ちる |
 | 恩寵（四維） | その神に注視されたことがあり、今の注視度が `Gaze.BoonLine`（40）以上：途径の主属性に、主属性 2 つなら各 +2、1 つなら +3（ヨグ＝ソトース 力・知、クトゥルフ 知、ハスター 力・敏、ダゴン 耐・力、イタクァ 敏、クトゥグア 知・敏、イグ 耐・敏） |
 | 恩寵（特色） | 注視度 80 以上でさらに：ヨグ＝ソトース 戦闘開始時に先手 1 ラウンド・ダゴン 交戦中に受ける回復 +15%・クトゥグア 与える策略ダメージ +10%・イグ 戦闘開始時に再生 3 ラウンド・クトゥルフ 戦闘開始時に行動妨害無効 2 ラウンド・イタクァ 戦闘開始時に回避 1 回・ハスター 与える物理ダメージ +10% |
 | 恩寵の効き方 | 効果骨格の `Boon.*` 項目で、受動術式と同じ読み方。四維は `GetEffectiveAttribute` に入り（装備と同じく常時）、ダメージ補正はダメージ計算に入り、ラウンド付きは戦闘開始時にかかる。滅んだ神の恩寵は取り消す |
 | 重ね掛け | 複数の神に注視されていれば複数の恩寵を同時に保てる。同じ神は 1 つだけ。凡人も注視される |
 | 神の恩寵（神性） | 毎年、恩寵線以上の人に、神が自分の神性から神性上限 +`DivinityFlow.GazeGiftPerYear`（20）を与える（その人の凝縮上限まで、神は 1 残す）。神託の報酬と同じ年間枠（`XWDivinityFlow::GetGiftBudget`）を共用し、足りなければ対象者で等分 |
-| 開発コマンド | `XW.Gaze <人> [途径 Id]`：各神の注視度、注視済みか、恩寵と有効四維、原始的欲望の読み値。途径 Id を付けるとその神が今すぐ注視する（代償・イベント・年代記も通常どおり） |
+| 開発コマンド | `XW.Gaze <人> [途径 Id]`：各神の注視度、注視済みか、恩寵と有効四維。途径 Id を付けるとその神が今すぐ注視する（代償と世界イベントは通常どおり、年代記には残らない） |
 | 長跑統計 | `[XW.Gaze]` 神ごとに 1 行：注視度を持つ人数、最高注視度、注視した人数、今恩寵／特色を持つ人数（基線比較には入らない） |
 
-未実装（需要のみ）：注視を後天的なキャラクター詞条にし、注視を隠す（年代記に公開記録せず告示も出さない）こと。注視を求める人が、配偶者や親になる・縁切り・同信者の感謝・異邦の信頼と好意・恐れを与える、といった変化を自分から狙う手段はまだない（変化が起きれば注視は普通に入る）。
+保留中の課題：注視を求める人が自分から狙えるのは、今は布教・奉仕・献上の主宰・私的な暗殺だけ。配偶者や親になる・縁切り・同信者の救助・異邦の信頼と好意・異邦の育成・恐れを与える処刑といった変化を狙う手段はまだない（変化が起きれば注視は普通に入る）。神ごとに注視の多寡が偏る問題は長跑の `[XW.Gaze]` で確認待ち。
 
 ## 状態とセーブ
 
@@ -112,7 +114,7 @@
 | 好むもの | 神 → 興味「好むもの」（`Desire`、値 = 重み、減衰しない） |
 | 注視度 | 神 → 人「注視度」（`Gaze`、0 ～ 100、毎年 10% 減衰） |
 | 注視された | 神 → 人「注視された」（`Gazed`、身分、永久、事由 = どの変化か） |
-| 注視を求める | 人 → 神「注視を求める」（`AimGaze`、個人目標） |
+| 注視を求める | 人 → 神「注視を求める」（`AimGaze`、個人目標。崇拝 `AimFaith` とは別の種類） |
 | 計数 | 「理性の葉を贈った」`GiftedAppeasement`（人 → 人）、「献上」`Offered`（人 → 神）。`RelationCounters.csv` |
 
 恩寵のキャッシュ `FPerson::Boons` はセーブせず、ロード後に `RefreshBoons` で作り直す。
@@ -125,11 +127,11 @@
 | `Data.csv` | `Interests.Change.*.Name` | 変化の名前（年代記の事由にも使う） |
 | `Data.csv` | `ModifierEffects.{OwnGodGazePct,OtherGodGazePct}.Name` | 効果名 |
 | `Data.csv` | `PersonaTags.Computed.{Gazed,Boon}` | ペルソナ詞条「〇〇に注視されし者」「〇〇の恩寵」 |
-| `Chronicle.csv` | `ChronicleText.GodGazed` | 年代記の文 |
-| `Enums.csv` | `Enum.EChronicleKind.GodGazed`、`Enum.EWorldEventKind.GodGazed`、`Enum.EBreakthroughResult.{NotGazed,GazerNotBelieved}` | 種類名と昇格不可の理由 |
+| `Enums.csv` | `Enum.EWorldEventKind.GodGazed`、`Enum.EBreakthroughResult.{NotGazed,GazerNotBelieved}` | 世界イベントの種類名と昇格不可の理由 |
+| `Core.csv` | `MemorialCauses.Omen.Short`、`Memo.Omen.{Said,Brief,Inner.True}` | 奏章「異象」（予兆）の文 |
 | `UI_Person.csv` | `UI.Person.{GateGazed,NeedGazed,WantGaze,Term.Boon}` | 人物パネルの表示 |
 | `UI_StarChart.csv` | `UI.Stars.Term.Gaze`、`UI.Stars.Need.Gazed`、`UI.Stars.NeedShort.Gazed` | 星位図の昇格条件 |
-| `Prompt.csv` | `Prompt.Dossier.GodGazed` | 大規模言語モデル向けの人物記録 |
+| `Prompt.csv`（`zh-Hans` のみ） | `Prompt.Dossier.GodGazed` | 人物の生涯記録（`DossierEvents.csv` の `GodGazed` 行、大規模言語モデル向け） |
 
 ## 画面
 
@@ -137,4 +139,4 @@
 | --- | --- |
 | `DocsJA/ui.md` の「人物パネル（人物面板）」の行 | どの神に注視されたか、注視度、今効いている恩寵 |
 | `DocsJA/ui.md` の「星位図（星位图）」の行 | 主教への昇格条件「神の注視」 |
-| `DocsJA/ui.md` の「年代記（编年史）」の行 | 年代記「神の注視」 |
+| `DocsJA/ui.md` の「奏上の冊（呈册页）」の行 | 自国の人が注視されたときの奏章「異象」 |

@@ -64,14 +64,14 @@
 
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
-| `FGod` | `Entity/GodTypes.h` | 一柱の神：名前、途径、状態、主に信じる文明 `PrimaryBeliever`、神性 `Divinity`、出生上限 `BaseCap`、理性 `Reason`、ヨグの国の人から得た理性 `ReasonFromYog`、四維、神谱の座標 `PantheonPosition`、`bIsPlayerGod`、居場所 `Presence`、外層の外の外なる神の `OuterId` / `OuterRound`、地上での位置 `EarthTile`、旧神が縛っている旧支配者 `Binding`、`bDivinityReleased` |
+| `FGod` | `Entity/GodTypes.h` | 一柱の神：名前、途径、状態、主に信じる文明 `PrimaryBeliever`、神性 `Divinity`、出生上限 `BaseCap`、理性 `Reason`、四維 `Attributes`、神谱の座標 `PantheonPosition`、`bIsPlayerGod`、居場所 `Presence`、外層の外の外なる神の `OuterId` / `OuterRound`、地上での位置 `EarthTile`、旧神が縛っている旧支配者 `Binding`、`bDivinityReleased` |
 | `EGodState` | 同上 | 正気の度合い：`Outer`（旧支配者）／`Elder`（旧神）／`Fallen`（滅びし神） |
 | `EGodPresence` | 同上 | 居場所：`Beyond`（界外）／`Star`（天上、二層の障壁の間）／`Earth`（地上）。`EGodState` とは独立 |
 | `FPathwayDef` | 同上 | `Pathways.csv` の一行：Id、四維の配分、主属性の数、`bNoGod`、`Succession`、`FounderTerrain`、好む地形（`HomeTerrains` / `HomeFeatures` / `HomeElevations`）、歩ける地形（`WalkTerrains` / `WalkElevations` / `WalkScope`）、`HomeYield`、`HomeDisaster` |
 | `FPantheonRelation` | 同上 | `PantheonRelations.csv` の一行（A、B、`bNear`、理由） |
 | `FGodRegistry` | `Entity/GodRegistry.h` | 神の登録簿 |
-| `FDivineStateParams` | `World/DivineState.h` | 旧神になるとき分化する特質の数 `TraitsPerGod`（1） |
-| `FPantheonParams` | `World/Pantheon.h` | 星空谱の配置（半径・近い対／遠い対の距離・反復回数・半狂乱の線） |
+| `FDivineStateParams` | `World/DivineStateParams.h` | 旧神になるとき分化する特質の数 `TraitsPerGod`（1） |
+| `FPantheonParams` | `World/PantheonParams.h` | 星空谱の配置（半径 `Radius`・近い対の距離 `NearDistance`・遠い対の距離 `FarDistance`・最小間隔 `MinSeparation`・反復回数 `Iterations`・一歩の幅 `StepScale`） |
 | `FDivinityFlowParams` | `World/DivinityFlow.h` | `Params.csv` の DivinityFlow 段 |
 | `FWorldGodGiving` | 同上 | 各神が今年与えた神性（年・神ごとの量） |
 | `FPathwayHomeParams` | `World/HomeTerrain.h` | `Params.csv` の Pathway 段 |
@@ -80,11 +80,11 @@
 
 | 単位 | 関数 | 役割 |
 | --- | --- | --- |
-| `FGodRegistry` | `AddGod`、`Find`、`GetAllGods`、`ForEachGod`、`FindGodOf`、`FindPlayerGod`、`CountLivingGods`、`GetUnclaimedGods` | 神の登録と検索 |
+| `FGodRegistry` | `AddGod`、`Find`、`GetAllGods`、`ForEachGod`、`ForEachGodMutable`、`FindGodOf`、`FindPlayerGod` | 神の登録と検索 |
 | `FGodRegistry` | `BindPrimaryFaith`、`RemoveFaith`、`OnCivilizationLost` | 主神としての結び付けと解除 |
 | `XWPantheonContent` | `GetPathways`、`FindPathway`、`GetRelations`、`GetGodDivinity`、`GetGodAttributes`、`GetAncientCivilizationName` | 途径・神谱関係の読み込みと参照（`GodContent.cpp`） |
 | （自由関数） | `GetTraitNameFor` | 特質名（2 つ目以降は `God.TraitNumbered`） |
-| `XWPantheon` | `Layout`、`GetCoupling`、`GetSeparation`、`WouldMadden` | 三次元の星空谱を力指向で配置し、神同士の結合度・距離・半狂乱の判定を返す |
+| `XWPantheon` | `Layout`、`FindGodOf`、`CreatePantheon` | 三次元の星空谱を制約付きの力指向で配置する（ヨグは原点に固定）、文明が信じる神の検索、開局時の神谱の生成 |
 | `XWDivineState` | `TickGodStates`、`AscendToElder`、`TickYearSameFront` | 旧支配者 → 旧神、特質の分化、同一陣線 |
 | `XWDivinityFlow` | `GetParams`、`GetGodCap`、`TickGods`、`ReleaseOnFall`、`GetGiftBudget`、`NoteGiven` | 神の神性上限・回復・滅び・年間の授与枠 |
 | `XWGodKingdom` | `IsKingdomGod`、`HasKingdomGod`、`GetKingdomGod`、`SyncOne`、`SyncAll` | 神国：準神の神性を国庫に合わせる |
@@ -120,12 +120,11 @@
 
 | 項目 | ルール |
 | --- | --- |
-| 7 柱 | ヨグ＝ソトースと 6 柱の旧支配者。ツァトゥグア（`Path.Torpor`）とグロース（`Path.Gaze`）の行は `Pathways.csv` に残るが `NoGod` で、神も特質も生まれない。アダムの黒山羊（`Path.Shub`）も `NoGod` |
+| 7 柱 | ヨグ＝ソトースと 6 柱の旧支配者。途径と神は 1 対 1。アダムの黒山羊（`Path.Shub`）の行は `NoGod` で、神も特質も生まれない |
 | 主信仰 | 一柱の神は同時に一つの文明の主神にしかなれない |
 | 正気の線 | 神の理性が `Reason.SanityLine`（100000）以上なら正気（`FGod::IsLucid`）。全神共通 |
 | 旧支配者 → 旧神 | 毎ターン `TickGodStates`：理性が正気の線に達し、界外（`Beyond`）にいなければ旧神になり、特質を `TraitsPerGod`（1）個分化する。戻ることはない。ヨグはこの判定の対象外 |
 | 同一陣線 | 旧神を主に信じる文明はヨグの国への関係値 +`Diplomacy.OpinionSameFront`（20、関係値の出どころ「同一陣線」）。毎年年頭、旧神を主に信じる人のヨグの国への帰属意識 +`Diplomacy.SameFrontIdentityPerYear`（2） |
-| 支援の読み値 | ヨグの国の人が死んで理性が主に信じる神に流れたとき、または他の神に献上されたとき、その神の `ReasonFromYog` に記録する |
 | 神の神性上限 | 出生上限 `BaseCap`（`Pathways.csv` の `Divinity`、6000 / 6300 / 6600）+ 理性 × `DivinityFlow.GodReasonToCap`（0.4）。ヨグは理性で上がらない（理性は理性池そのもの） |
 | 神の回復 | 毎ターン（1 ターン 1 年、ヨグ以外の生きた神）：上限 × `DivinityFlow.GodRegenPct`（0.02）+ 主に信じる生者の数 × `DivinityFlow.GodOfferingPerBeliever`（0.4）。上限を超えない |
 | 城の神性産出 | アザトースから直接来るもので、どの神からも引かない |
@@ -148,7 +147,7 @@
 | 地形特色 | 国は主に信じる神の特色を受ける。① 好む地形は平地扱いで歩ける。② 自国の城の人が好む地形で働くと、`YieldBonus` の産出 +`Pathway.HomeYieldBonus`（1）。③ その国の城では `DisasterHalf` の災害の損害 +`Pathway.HomeDisasterDamagePct`（-50%）。④ クトゥルフの海岸と深海、ハスターの山は歩けるようになる |
 | 神ごとの地形 | ダゴン 近海・湖（食糧、洪水）、クトゥルフ 深海（文化、洪水）、イタクァ ツンドラ・雪原・氷（生産力）、クトゥグア 砂漠・火山・火山土（生産力、火山）、イグ 雨林・湿地（食糧、火災）、ハスター 山（科学、地震）。ヨグとアダムには無し |
 
-未実装（需要のみ）：旧支配者は滅びない、旧神は中立、各神の項目の統一、婚俗を主神で決める、他者が建てられない地形に建てる特色、城の「信仰」産出を神性に統合。
+保留中の課題：三柱神のうちシュブ＝ニグラスとナイアーラトテップの本体はコードに存在しない（アダムの途径は仮の `Path.Shub`、ナイアーラトテップの神託は現在出ない）。国の婚俗を主神で決めること（現在 `AllowsSameSex` は既定の行だけを読む）。
 
 ## 状態とセーブ
 

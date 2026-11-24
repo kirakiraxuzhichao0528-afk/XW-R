@@ -55,7 +55,7 @@
 
 | 識別子 | 役割 |
 | --- | --- |
-| `FXWCommand` | 1 つの指令：`Verb`、`Issuer`（下令者）、`Actor`、`Source` と引数（`Tile` / `Tiles`、`Target`、`People`、`City`、`TargetCity`、`TargetCiv`、`Item` / `Items`、`Id` / `Ids`、`Slot`、`Amount`、`bFlag`、`Gives` / `Wants`、`Review`、`Promises`、`Scheme`、`Method`、`bRescripted`、`Targets` / `Actors`、`Deadline`、`Quote`、`Doc`、`Case`、`Amends`、`Reason`） |
+| `FXWCommand` | 1 つの指令：`Verb`、`Issuer`（下令者）、`Actor`、`Delegate`（経手人）、`Source` と引数（`Tile` / `Tiles`、`Target`、`People`、`City`、`TargetCity`、`TargetCiv`、`Item` / `Items`、`Id` / `Ids`、`Slot`、`Amount`、`bFlag`、`Gives` / `Wants`、`Review`、`Promises`、`Scheme`、`Method`、`bRescripted`、`Targets` / `Actors`、`Deadline`、`Quote`、`Doc`、`Case`、`Amends`、`Reason`） |
 | `ECommandVerb` | 動詞。末尾にだけ追加する。`GetCommandVerbRole` で個人・都市・文明のどれかが決まる |
 | `ECommandRole` | `Person` / `City` / `Civilization` |
 | `ECommandSource` | `Rule` / `Model` / `Player` / `Scenario` / `Dev`。記録だけで権限には影響しない |
@@ -74,15 +74,15 @@
 | `XWObserve::ObserveCity` → `FCityObservation` | 城主の局面：自分の都市、市民、都市中心から `AI.CityObsRadius`（6）格、王が今ターン下した命令 |
 | `XWObserve::ObserveCivilization` → `FCivObservation` | 王の局面：自国、各都市の要約（`FCitySummary`）、他国（`FObservedCiv`） |
 | `XWObserve::ToJson`（3 種）、`DescribeDealItem` | モデルに渡す JSON（項目名は英語、中身は現在の言語） |
-| `FAIParams` | `Params.csv` の `AI` 段（`ObsRadius`、`MaxMoveCandidates`、`CityObsRadius`、`EventKeepTurns`、`RuleAI`、`ResearchIdleYears`） |
+| `FAIParams` | `Params.csv` の `AI` 段（`ObsRadius`、`MaxMoveCandidates`、`CityObsRadius`、`EventKeepTurns`、`RuleAI`） |
 | `EventsForPerson` / `EventsForCity` / `EventsForCiv`（`Observation.cpp` 内） | 「最近起きたこと」を立場ごとに切り出す |
 
 ### 再生（`World/Replay`）
 
 | 識別子 | 役割 |
 | --- | --- |
-| `XWReplay::SkipToJson` / `SkipFromJson` | 1 ターン分のルールへの指示（`FRuleSkip`：決定枠組みで選んだもの、他国の物語の選択）を再生ログの 1 行と相互変換 |
-| `XWReplay::NormalizeLogLine` / `ParseLogLine` | 指令ログの行を比較用に正規化・分解 |
+| `XWReplay::SkipToJson` / `SkipFromJson` | 1 ターン分のルールへの受け渡し（`FRuleSkip`）を再生ログの 1 行 `{"turn":N,"skip":{…}}` と相互変換。大規模言語モデルは決定を選ばないので、`FRuleSkip` は現在空（古いログの `picks`・`stories`・`modelStories` は読んでも無視） |
+| `XWReplay::NormalizeLogLine` / `ParseLogLine` | 指令ログの行を比較用に正規化（通し番号 `Seq` を除く）・分解（ターン、出所、指令 JSON） |
 
 ## 主なルール
 
@@ -90,15 +90,21 @@
 
 | 項目 | ルール |
 | --- | --- |
-| 権限 | 個人の指令は本人だけ（実行者 = 下令者）。都市の指令は城主、空位なら王が代わりに下す。文明の指令は王、空位なら `NoKing`。物語の選択はその文明の誰でも |
+| 権限 | 個人の指令は本人だけ（実行者 = 下令者）。都市の指令は城主、城主が空位または城外なら王が代わりに下す（主人公は城外でも在任扱い）。文明の指令は王、空位なら `NoKing`。物語の選択はその文明の誰でも |
+| プレイヤーが直接動かせる人 | 出所 `Player` の個人指令は主人公と神授された人にだけ出せる。それ以外の人には `UseDispatch`（派遣を出す） |
+| 戦いは指揮しない | 出所 `Player` の攻撃 `Attack`・空過 `Pass`・都市の攻撃 `CityAttack`・都市の空過 `CityPass` は `AutoBattle` で止める。戦いは各自が規則 AI で戦う（場景と規則 AI は出せる） |
+| 排産と購入 | 出所 `Player` の建物の予約 `EnqueueBuilding`・構築神跡の予約 `EnqueueWonder`・購入 `Purchase` は `UseEdict` で止める。排産と購入は勅令（造営・築城計画の採用・下賜金）で行い、首都の排産も城主（規則 AI の城主ツリー）に任せる。プレイヤー事件に「首都の生産キューが空」はない。プレイヤーの国の首都は一度に 1 件しか予約できない（`OneAtATime`。ほかの都市と AI の都市は複数可） |
 | 未成年 | 個人指令の実行者と探索の同行者は成人であること。そうでなければ `Minor` |
+| 経手人 `Delegate` | 機関の長または指名された人が王の授権で代わりに下す（下令者は王のまま、受諾判定も王に対するものとして判定）。経手人つきの指令は臨世の回数を使わない。実行者が条件交渉を持ち出したら、長が規則どおりにその場で答え、条件は国庫から払う。指令ログの JSON に `Delegate` を記録 |
 | 検査の深さ | 「完全」= 各系統の既存の `Can…` を呼ぶ。「汎用」= いくつかだけ見て、実行時に失敗することもある |
-| 受諾判定 | プレイヤーがヨグの国の人に「大事」の指令を出すと、検査通過後・実行前に受諾判定を問う。条件交渉は `Bargain` を返して条件を記録、先延ばし・拒否は `Delayed` / `Refused`、いずれも本人の台詞付き。条件には `AnswerBargain` で答える |
-| 勅令 | `IssueEdict`（文明の指令、主人公のみ、Id = 勅令）、謀略の `OpenScheme` / `CloseScheme`。`Review`（圧力・強行発布）、`Promises`（約束で票を買う人）、`Scheme` も記録。古い指令を包む勅令（宣戦・任免・賜婚など）は関門で勅令を検査し、星が未点灯なら全文明で `EdictLocked`。勅令は臨世でしか出せない（`Command.EdictNotInCourt`） |
+| 受諾判定 | プレイヤーがヨグの国の人に「大事」の指令を出すと、検査通過後・実行前に受諾判定を問う。条件交渉は `Bargain` を返して条件を記録、先延ばし・拒否は `Delayed` / `Refused`、いずれも本人の台詞付き。条件には `AnswerBargain` で答える。他国の王の指令と経手人つきの指令では、条件交渉に規則がその場で答え、応じなければ `BargainRefused` |
+| 勅令 | `IssueEdict`（文明の指令、王が下す。Id = 勅令。他国の王も規則 AI で出す）、謀略の `OpenScheme` / `CloseScheme`。`Review`（圧力・強行発布）、`Promises`（約束で票を買う人）、`Scheme` も記録。古い指令を包む勅令（宣戦・任免・賜婚など）は関門で勅令を検査し、星が未点灯なら全文明で `EdictLocked`。ヨグの国の勅令（勅令の経路のもの）は臨世でしか出せず（`EdictNotInCourt`）、1 回の臨世で `Edicts.CourtUses`（3）道まで（`EdictUsesOut`）。上奏の裁可で通った提案と経手人つきの指令は回数を使わない |
 | 御裁可 | `Rescript`、`ReadInner`、`DelegateRescript`、案の処理 `HandleCase`（Slot = 案、Id = 処理の仕方） |
 | 国策・職位 | `EnactPolicy` / `RevokePolicy`（結果 `EPolicyResult`）、`AppointOffice`、`NameHeir` |
 | その他の動詞 | 賜婚 `ArrangeMarriage`、贈り物 `Gift`（受諾判定なし、`XWTastes::CanGive` / `Give`）、落城都市の処置 `PacifyCity`（`Conciliate` / `Suppress` / `Edify`）、手動任命 `ReplaceOfficer`、研究 `SetResearch`（前提が点いた星ならどれでも）、群議 `Talk`（`Quote`・`Doc` 付き） |
-| プレイヤー専用 | 移動・待機・自動操縦・撤下・飢え・後回し・都市の空過・この格を耕す・物語の選択など、画面入力のためだけの動詞 |
+| 臨世と権能 | 臨世の進行 `CourtBegin` / `CourtNext` / `CourtGoTo` / `EndCourt`、神託札の引き直し `SwapOracle`（主人公のみ）。権能 `YogLook` / `YogPresence` / `YogOmnipresence` / `YogPanel` / `YogFate`、終極権能 `Ultimate`、神戦 `GodWar`、シュブ＝ニグラス遠征 `ShubExpedition` |
+| 市場と競売 | `MarketBuy` / `MarketSell` / `MarketConsign` / `AuctionSubmit` / `AuctionBid`（個人の指令） |
+| プレイヤー専用 | 目的地への移動 `GoTo`・待機 `Standby`・自動操縦 `Delegate`・飢えで誰を死なせるか `Starve`・後回し `PutOff`・物語の選択 `ChooseStory`・条件への返答 `AnswerBargain` など、画面入力のためだけの動詞 |
 | 指令ログ | `FXWWorld::CommandLog`（メモリ内）。ゲーム層が毎ターン `Saved/XW/CommandLogs/<開始時刻>_<種>.jsonl` に追記（`XWCore` はファイルを書かない）。句柄は「添字.世代」、人・都市・文明は名前でも可、格は `[列, 行]`。目標格のない `Tiles` は `null` |
 
 ### 観測
@@ -115,10 +121,10 @@
 
 | 項目 | ルール |
 | --- | --- |
-| 記録するもの | モデルの回答とプレイヤー（開発コマンド含む）の命令だけ。ルール・乱数・決算は決定論的 |
-| 再生 | セーブから出発してルールは通常どおり走る。ルールに渡す選択は再生ログ（`<局>.replay.jsonl`、1 ターン 1 行、挿入順の配列）から読み、プレイヤーの命令は指令ログから読んで、そのターンのルールの後に元の順で出し直す |
+| 記録するもの | 大規模言語モデルの回答とプレイヤーの命令だけ。ルール・乱数・決算は決定論的 |
+| 再生 | セーブから出発してルールは通常どおり走る。ルールへの受け渡しは再生ログ（`<局>.replay.jsonl`、指令ログの隣、正式ゲームでは毎局書く、1 ターン 1 行）から読む（現在は空）。指令ログから出所がプレイヤー・開発コマンド・大規模言語モデルの命令を読み、そのターンのルールの後に元の順で出し直す（規則 AI は大規模言語モデル出所の命令を出さない） |
 | 指令だけでは足りない理由 | ルールも世界の乱数を振るので、ルールを走らせないと乱数がずれる |
-| 入口 | `XW.Replay <セーブ名>`（ゲームレベル）と、長期実行の `XW.Sim.Replay <ログ>`（`XW.Sim.LLMTurns` の局が書いた再生ログを再生し、隣の指令ログと照合） |
+| 入口 | `XW.Replay <セーブ名>`（ゲーム内。セーブを読み、指令ログどおりに進めて最後に命令を照合）と、長期実行のコンソール変数 `XW.Sim.Replay <ログ>`（`XW.Sim.Run` が再生ログ `*.replay.jsonl` と隣の指令ログで毎ターン規則を止めて再生し、指令ログを 1 件ずつ照合） |
 
 ### 長期実行と回帰
 

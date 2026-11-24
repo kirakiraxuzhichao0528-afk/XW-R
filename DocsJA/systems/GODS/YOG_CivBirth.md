@@ -59,12 +59,12 @@
 
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
-| `FCivBirthParams` | `World/CivilizationBirth.h` | `Params.csv` の CivBirth 段。開国者の城址探し、始祖のばらまき、城址評価の重み（`FSiteWeights`）、無信仰の城の受け入れ線など。`bHumanEmergence`（アダムが人を産むか）は真開局でだけ立つ |
-| `ECivBirthSeed` | 同上 | 新文明がどこから生まれたか：`Wildland`（無主の地）／`FaithlessCity`（無信仰の城） |
+| `FCivBirthParams` | `World/CivBirthParams.h` | `Params.csv` の CivBirth 段。開国者の城址探し、始祖のばらまき、城址評価の重み（`FSiteWeights`）、無信仰の城の受け入れ線など。`bHumanEmergence`（アダムが人を産むか）は調整値ではなく、真開局でだけ立つ |
+| `ECivBirthSeed` | `World/CivilizationBirth.h` | 新文明がどこから生まれたか：`Wildland`（無主の地）／`FaithlessCity`（無信仰の城） |
 | `FCivBirthResult` | 同上 | 一回の誕生の結果（文明・神・城・種・収容人数） |
 | `FProtagonistDef` | `World/YogStart.h` | 主人公の固定データ（`Protagonist.json`）：性別・年齢・四維の成長・理性容量 |
-| `FYogStartParams` | 同上 | `Params.csv` の YogStart 段 |
-| `EYogStartResult` | 同上 | 首都建設の結果：`Ok` / `AlreadyFounded` / `NoPlayerGod` / `BadSite` / `EmptyName` / `NoCivilization` / `NoRoom` |
+| `FYogStartParams` | `World/YogStartParams.h` | `Params.csv` の YogStart 段 |
+| `EYogStartResult` | `World/YogStart.h` | 首都建設の結果：`Ok` / `AlreadyFounded` / `NoPlayerGod` / `BadSite` / `EmptyName` / `NoCivilization` / `NoRoom` |
 | `FAdamParams` | `World/Adam.h` | `Params.csv` の Adam 段 |
 | `FWorldAdam` | 同上 | アダムの状態（セーブの `AdamState`） |
 
@@ -81,18 +81,20 @@
 | `XWCivBirth` | `GetUnclaimedCities`、`GetFaithlessCities`、`TickOccupation` | 無主の城・無信仰の城の一覧、誰かが入った城の帰属変更 |
 | `XWCivBirth` | `ScoreCitySite`、`ScoreCitySiteSeenBy`、`ChooseFounderSite` | 城址の評価（文明 6 の `StandardSettlePlot` の重みを流用、算出方法は本作独自）と開国者の城址選び |
 | `XWCivBirth` | `TickHumanEmergence`、`TickFounders` | アダムが始祖を産む／開国者が歩いて建国する |
+| `XWCivBirth` | `FoundCityAt` | 指定タイルに城を建てる（建てた人が最初の城主）。開国者の建国・首都建設・指令の建城が共用 |
 | `XWAdam` | `FindTreeRootTile`、`SeedGuardians` | 樹根のタイル、看守の天使の配置 |
 | `XWAdam` | `IsCaged`、`IsFreed`、`IsGuardian`、`IsImmobile` | 状態の問い合わせ（在囚のアダムと看守は移動力を回復しない） |
 | `XWAdam` | `TryRescueHero`、`Free`、`TickYear` | 主人公の救命、救出、毎年の神性漏出 |
 | `XWAdam` | `BearForCity`、`OnBornForCity`、`NoteCivPeople` | 夫婦のいない城に食糧でアダムが人を産む、産んだ後の処理、国の人数の記録 |
-| `FXWWorld` | `SpawnAdam` | 真開局でアダムと看守を造る（シナリオでは `{"Do":"SpawnAdam"}`） |
+| `XWAdam` | `SpawnAdam` | 真開局でアダムと看守を造る（すでにいれば造らない。シナリオでは `{"Do":"SpawnAdam"}`） |
+| `XWAdam` | `SetBirthPool`、`GetBirthPoolRemaining`、`TakeFromBirthPool` | 出生池（設計済みの人物）の投入・残数・取り出し。池が空なら呼び出し側が既定テンプレートの乱数生成に戻る |
 
 ### 毎年の処理の流れ（`TickCivilizationBirth`）
 
 | 順 | 処理 | 生まれるもの |
 | --- | --- | --- |
 | 1 | `ReapFallenGods` | 主神が滅びた文明 → 無信仰の城、国籍のない人 |
-| 2 | `DisbandCivilization`（人が死に絶えた文明） | 無主の城 |
+| 2 | 人が死に絶えた文明を `DisbandCivilization` で解散 | 無主の城 |
 | 3 | 城をすべて失った文明（プレイヤーの国を除く）を解く | 国籍のない信徒（信仰はそのまま）、年代記「文明の覆滅」 |
 | 4 | `TickOccupation` | 無主の城に入った人による帰属変更 |
 | 5 | `TickHumanEmergence` | 始祖 |
@@ -121,8 +123,6 @@
 | 無信仰の城の占領 | 城内の無所属の人の、来た者への態度（来た国への帰属意識 + 来た者への好感）÷ 2 の平均が `CivBirth.ShelterAttitude`（20）以上なら受け入れて入籍し、新しい国への帰属意識は最低 `CivBirth.ShelterIdentity`（30）。詳細は寝返りの系統 |
 | 猶予期間 | 最初の `YogStart.GraceTurns`（5）年は、他国がヨグの国に宣戦せず、巣はヨグの城を狙わない。真開局では他国同士も宣戦せず、巣はどの城も狙わない |
 
-未実装（需要のみ）：看守が近づく者を攻撃する処理、樹根を浮遊地塊にする地図処理、距離判定を空間骨格（`XWSpatial`）に移すこと。
-
 ## 状態とセーブ
 
 | 状態 | 場所 | セーブ |
@@ -130,11 +130,11 @@
 | アダムの状態（救出済みか、救出した年、看守、次に救命できる年、城に産んだ人数） | `FWorldAdam`（`FXWWorld::AdamState`） | セクション `AdamState`（`bFreed`、`FreedTurn`、`Guardians`、`RescueReadyTurn`、`Births`） |
 | アダム本人 | `FXWWorld::Adam`（人のハンドル） | セクション `Adam` |
 | 開国者が選んだ城址・待った年数 | `FPerson::FounderSite`、`FounderWaitTurns` | 人の項目に含まれる |
-| その国にアダムがもう産まないか | `FCivilization::bAdamDone` | 文明の項目に含まれる（セーブ版 194） |
-| 最初の一人の印 | `FPerson::bAdamChild` | 人の項目に含まれる |
+| その国にアダムがもう産まないか | `FCivilization::bAdamDone` | 文明の項目に含まれる |
+| アダムが産んだ人の印 | 関係網の親族（父・母ともにアダム、理由 `AdamChild`）。判定は `XWKin::IsAdamChild` | 関係網のセクション |
 | 主人公の固定データ | `Protagonist.json` | セーブしない（データ表） |
 
-族・野営地・預言者・入城待ちの列は削除済み（セーブ版 178）。
+世界セーブの版は 209（`FXWWorld::SaveStateVersion`）。
 
 ## 文字表
 
@@ -154,4 +154,4 @@
 | `DocsJA/ui.md` の「首都選び（选首都）」の行 | 候補地 5 か所の表示と首都の選択（`WhyNotSite`、`SuggestCityName`、`CheckFound`、`Found`） |
 | `DocsJA/ui.md` の「開局ウィザード（开局向导）」の行 | 首都選びに至る開局の手順 |
 | `DocsJA/ui.md` の「探索点と神跡（探索点与神迹）」の行 | 樹根のアダムの牢（看守の数と状態） |
-| `DocsJA/ui.md` の「人物パネル（人物面板）」の行 | 最初の一人（`bAdamChild`）の印 |
+| `DocsJA/ui.md` の「人物パネル（人物面板）」の行 | アダムが産んだ人（`XWKin::IsAdamChild`）の印 |

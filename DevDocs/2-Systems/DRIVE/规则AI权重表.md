@@ -17,9 +17,9 @@ status: 在跑
 
 # 规则 AI 权重表
 
-`AIRules.csv` 的权重与阈值；国策的倾向由国策登记进来：只存取、按文明立着的国策调值，不做判断。市民分配、文化扩边、主角能力、真理问答和规则兜底都读它。
+`AIRules.csv` 的权重与阈值；国策的倾向由国策登记进来：只存取、按文明立着的国策调值，不做判断。规则兜底各步、别国朝廷（`AICourt`）、个人决策（`AIDecisions`、`AIUtility`）、私下暗害、市民分配（`CityYields`）、文化扩边（`CityBorders`）、建筑岗位（`BuildingPosts`）、进步内容（`ProgressContent`）、国策、地图透镜与外交页都读它。
 
-> 解耦 J1（2026-10-14）从规则兜底拆出：规则层要读这张表，原来只能调驱动层的 `XWAIRules`。命名空间仍叫 `XWAIRules`，与表名对应；交战姿态表留在规则兜底（`World/AITactics`，`XWAITactics`）。
+> 规则层要读这张表，所以它在骨架这一层；命名空间叫 `XWAIRules`，与表名对应。
 
 ## 新设计（待落地）
 

@@ -55,8 +55,8 @@
 
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
-| `FFaithParams` | `World/Missionary.h` | `Params.csv` の Faith 段（抵抗・説法・布教年数・人伝て・布教のやり方・恐れ） |
-| `EPreachResult` | 同上 | 布教を始められない理由：`Ok` / `NoPerson` / `NotOnMap` / `Incapacitated` / `NotEligible` / `NotUnlocked` / `NoCity` / `NotAdjacent` / `AlreadyActed` |
+| `FFaithParams` | `World/FaithParams.h` | `Params.csv` の Faith 段（抵抗・説法・布教年数・人伝て・布教のやり方・神託の達成と報いによる信仰と恐れ・献上の恐れ） |
+| `EPreachResult` | `World/Missionary.h` | 布教を始められない理由：`Ok` / `NoPerson` / `NotOnMap` / `Incapacitated` / `NotEligible` / `NotUnlocked` / `NoCity` / `NotAdjacent` / `AlreadyActed` |
 | `FPreachPreview` | 同上 | 確認カード用の見込み：説法、城内の非信者数、今回改宗する人数、あと一人改宗させるのに足りない説法（`NextGap`） |
 
 ### 関数群（`XWMissionary`）
@@ -85,7 +85,7 @@
 
 | ルール | 内容 |
 | --- | --- |
-| 信仰の来る道 | 人伝てと布教の二つで改宗が起きる。城と城の間の受動的な伝播はなく、無信仰の人がひとりでに帰依することもない |
+| 信仰の来る道 | 人伝てと布教の二つで改宗が起きる。神託の達成・報い・献上の目撃は信仰度と恐れを少し足すだけ。城と城の間の受動的な伝播はなく、無信仰の人がひとりでに帰依することもない |
 | 足すだけ | 布教も人伝ても `XWStances::AddFaith` で信仰度を足すだけ。ある神への信仰度が信仰線 `Stances.FaithLine`（40）に達し、かつ最も高ければ立場が改宗させる。改宗しにくさは今の主神への信仰度のリードで決まる |
 | 布教できる人 | 文明に属し、主に信じる神があり、序列が信徒以上で、地図上に立っている人。文明が能力「布教」（`Missionary`、星 `Star.Preaching` で解放）を持っていること。満たさなければ `NotEligible` / `NotUnlocked` |
 | 布教の開始 | 城の周囲 1 タイルに立って命じる。自国の城も対象（自国の主神を信じない人が説かれる）。信仰は消費しない。開始した年は行動を使い切る |
@@ -96,7 +96,8 @@
 | 布教のやり方 | 公開説教：説法 +`PreachOpenPct`（30）%、他の神を信じる説かれた人の布教者への嫌悪 +`PreachOpenDislike`（3）。知人を説く：布教者への好意か信頼が `PreachFriendsLine`（20）以上の人だけを説き、説法 +`PreachFriendsPct`（60）%。施し：説法 +`PreachAlmsPct`（20）%、城の士気が不安以下ならさらに +`PreachAlmsPoorPct`（50）% |
 | 抵抗 | 城主なら × `Faith.GovernorResist`（2）、さらに個人の士気による心の守り（`MoraleTiers.csv` の `Resist`：太平 1.25・平穏 1・不安 0.9・騒乱 0.6・狂乱 0.5）を掛ける。その神が自国の主神でなければ ×（1 + 効果骨格「異神への抵抗」`FaithResistPct` ÷ 100） |
 | 人伝て | 毎年、各人の各神への信仰度 + Σ（同じ城の、自分が気にかけている人のうちその神を主に信じる人について：気にかける度合い ÷ 100 × `Faith.KinFaithPerYear`（12））。恋人・最愛・配偶者は × `Faith.KinLoverMultiplier`（2）。自分の主神以外の神を推されるときは ×（1 − 自分の主神への信仰度 ÷ `Faith.OwnFaithShield`（200））。全員分を先に計算してから一度に足す |
-| 献上を目撃した恐れ | 自国の人が献上された城では、同じ城の人の受け取った神への恐れ（`Dread`）+`Faith.OfferDread`（5） |
+| 神託 | 神託の札が達成された瞬間、ヨグの国の各都市でヨグを主に信じる人のヨグへの信仰度 +`Faith.OracleDoneFaith`（3）、畏れ（`Dread`）+`Faith.OracleDoneDread`（5）。報いが落ちたときは同じ人々のヨグへの恐れ +`Faith.BacklashDread`（10）。未達成の罰では足さない（`Oracles.cpp` の `YogBelieversTowardYog`） |
+| 献上を目撃した恐れ | 自国の人が献上された城では、同じ城の人の受け取った神への恐れ（`Dread`）+`Faith.OfferDread`（5）。神への畏れは関係網（人 → 神）にある |
 | 誰が起こしたか | 布教で足された信仰度には「起こした人＝布教者」が記録され、神の注視が読む（クトゥルフの好む変化「信仰の広まり」） |
 | 布教開始のイベント | 世界イベント `PreachStarted` を出し、外交がそれを聞いて「布教しない約束」を確かめる |
 | 多数派の信仰 | 各神の点数 = 城内でその神を主に信じる人のその神への信仰度の合計。最高の神が多数派、同点ならなし。信仰レンズと外交の信仰摩擦が読む |
