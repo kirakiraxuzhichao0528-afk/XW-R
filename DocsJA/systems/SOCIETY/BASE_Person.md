@@ -69,7 +69,7 @@
 
 | 種類 | 名前 | 役割 |
 | --- | --- | --- |
-| 構造体 | `FPerson` | 人物 1 人。`Name`、`Origin`、`Civilization`、`Rank`（序列）、`Personality`、`Gender`、`Age`、`Height`、`Weight`、`Attributes`、`ReasonCapacity`、`CurrentReason`、`BoundReason`（体内の神性）、`DivinityCap`、`MainGod`（主信のキャッシュ）、`State`、`TileIndex`、`MoveGoal`、`BirthCity`、`LifespanLost`（寿命の損失）、`Experiences`（生涯の記録）、`PersonaTags`、`SkillSlots`、`EquipSlots`、`MonsterSpecies`、`bProtagonist`、`bAdamChild` など |
+| 構造体 | `FPerson` | 人物 1 人。`Name`、`Civilization`、`Rank`（序列）、`Personality`、`Gender`、`Age`、`Height`、`Weight`、`Attributes`、`ReasonCapacity`（理性容量）、`BoundReason`（体内の神性）、`DivinityCap`（神性の上限）、`MainGod`（主信のキャッシュ）、`State`、`TileIndex`、`MoveGoal`、`BirthCity`、`LifespanLost`（寿命の損失）、`Experiences`（生涯の記録）、`PersonaTags`、`SkillSlots`、`EquipSlots`、`MonsterSpecies`、`bProtagonist`、`bSkillsSealed` など |
 | 列挙 | `EPersonState` | 存在形態：`InCity`（都市の中）・`OnMap`（地図上） |
 | 構造体 | `FAttributes` | 四能力の現在値 `Values` と成長 `Growth`。永久加算は `AddBonus`（成長を掛ける、不可逆） |
 | 列挙 | `EGender`、`EAttribute`、`EScalingAttribute` | 性別、四能力、ダメージが依存する能力 |
@@ -85,7 +85,7 @@
 
 | 関数群 | 主な関数 |
 | --- | --- |
-| 生成 | `XWPersonTemplates::Roll`、`RollDefault`、`Find`、`GetDefault`、`RollMortalDivinity`；`XWPersonFactory::RollMortal`、`RollPersonality`、`RollName`、`RollOrigin`；`XWAppearance::Roll` |
+| 生成 | `XWPersonTemplates::Roll`、`RollDefault`、`Find`、`GetDefault`、`RollMortalDivinity`；`XWPersonFactory::RollPersonality`；`XWAppearance::Roll`；親のいない都市への投入 `XWAdam::BearForCity` |
 | 名前 | `XWNames::GetAll`、`Roll`、`Localize`（名前表で現在の言語に置き換える） |
 | 能力 | `FPerson::GetEffectiveAttribute`（四能力を読むときは必ずこれ） |
 | 人生の段階 | `XWLifeStage::GetAdultAge`、`IsAdult`、`GetRomanceAge`、`IsRomanceAge` |
@@ -106,9 +106,10 @@
 | 凡人の神性 | 出生時に 1 ～ 99 の一様乱数（`PersonTemplates.json` の `mortalDivinity`） |
 | 身長と体重 | テンプレートで作る人は、身長を性別ごとの正規分布（男性 中心 176・偏差 7、女性 中心 166・偏差 6）で引き、体重 = BMI（男性 中心 22.6、女性 中心 20.7、偏差 2.5）× 身長（m）² を整数に丸める。工房で作った人は保存値のまま |
 | 都市の中と外 | 都市の中：市民名簿にいてマスを占めない。耕作・建物での仕事・守備・城主の継承・人口の計算はこちらだけ。地図上：どの都市の人口にも数えない。切り替えは `LeaveCity` / `EnterCity` だけ |
-| 生まれ方 | アダムの投入とアダムの子は出生プール（`Saved/XW/Characters.json`）から取り、名前を現在の言語に置き換える（`XWNames::Localize`）。それ以外は都市の親から生まれる。親がいなければ列に並ぶ信徒が入城し、それもいなければ Default テンプレートで成人の外来者を 1 人作る。理性はヨグの池から割り当てる |
+| 生まれ方 | アダムの投入とアダムの子は出生プール（`Saved/XW/Characters.json`）から取り、名前を現在の言語に置き換える（`XWNames::Localize`）。それ以外は都市の親から生まれる。親を選べない都市にはアダムが投入する（`XWAdam::BearForCity`）。理性はヨグの池から割り当てる |
 | 親からの継承 | 血縁は父と母だけを保存する。子の四能力 = 両親の平均 × [0.9, 1.1]、各神への信仰度 = 両親の平均 × 0.5、外観は項目ごとに父か母から、性格はランダム（遺伝しない）、家族は序列の高い親の側 |
 | 怪物 | 種族を持つ人（`MonsterSpecies`）。どの文明にも属さず、理性容量 0、常に成人扱い |
+| 心の声 | 人物パネルの心の声の一言（`XWC3Person` の `VoiceLine`）。恨み・恋慕・妬み・欲望（配偶者・恋人以外への情欲）のうち `YogAbilities.InnerVoiceLine` = 20 以上で最も強いもの（`Voice.Grudge` / `Love` / `Envy` / `Lust`）。どれもなければ近 `InnerVoiceExpYears` = 10 年の目立つ経歴のうち最も新しいもの（`Voice.Exp.<経歴 Id>`、経歴の系統を参照）。それもなければ十六タイプごとのぼやき（`Voice.Type.<型>.1` / `.2`、年ごとに交互） |
 
 ### 年齢と寿命
 
@@ -121,8 +122,8 @@
 | 寿命 | 序列表 `Sequences.csv` の `Lifespan`：凡人 60、信徒 160、司祭 300、主教 600、天使 2000、準神以上は老死しない。凡人だけ ± `Aging.MortalVariance` = 50 の三角分布（ハンドルから決める 2 つの一様数の和、世界の乱数列は動かさない）。寿命の損失 `LifespanLost` を引く（0 未満にはならない） |
 | 老死 | 寿命を越えると毎年、越えた年数 × `Aging.DeathChancePerYear` = 0.1 の確率で老死 |
 | 衰え | 寿命の `Aging.DeclineStartShare` = 0.8333（凡人の中央値 60 なら 50 歳、12 歳より早くはない）を過ぎると、四能力の現在値が毎年 `DeclinePerYear` = 1% 落ちる。寿命の `DeclineLateShare` = 0.9 以降は毎年 `DeclineLatePerYear` = 3%。老死しない人は衰えない |
-| 死 | `FXWWorld::KillPerson` だけを通る。理性は全額ヨグの池に戻り、特性は殺した人へ、装備はその場に落ち、職位と城主は継承で補い、重要人物は年代記に記す。死の直前に死亡通知を出す（関係規則・親族が聞く） |
-| 死者の残し方 | 死の前に「重要な人」か判定する（王、関係ネットワークで職守モジュールの身分（城主・世継ぎ・指定担当など）を持つ、主教以上、年代記に登場したことがある：`XWExperience::IsNotable`）。重要な人は名前・死亡時の序列と国・生没回合・死因・生涯の記録全体を世界の「故人」`FXWWorld::Deceased` に永久保存する。本人の関係簿は家系の身分だけを残して整理される（`XWNetwork::PruneDead`） |
+| 死 | `FXWWorld::KillPerson` だけを通る。理性は、主信の神（ヨグ以外で存命）がいれば `Reason.SoulToGodShare` = 0.5 をその神へ、残りをヨグの池へ戻す（主信がない・ヨグ・滅びた神なら全額を池へ）。体内の神性は散る。特性は殺した人の国の首都の庫へ（殺した人に国がなければその場に落ちる）、装備はその場（都市の中で死ねば都市の中心マス）に落ち、職位と城主は継承で補い、重要人物は年代記に記す。死の直前に死亡通知を出す（関係規則・親族が聞く） |
+| 死者の残し方 | 死の前に「重要な人」か判定する（王、関係ネットワークで職守（組織と官爵の組 Post：城主・世継ぎ・指定担当など）か聖職 `Office.*` の身分を持つ、主教以上、年代記に登場したことがある：`XWExperience::IsNotable`）。重要な人は名前・死亡時の序列と国・生没回合・死因・生涯の記録全体を世界の「故人」`FXWWorld::Deceased` に永久保存する。本人の関係簿は家系の身分だけを残して整理される（`XWNetwork::PruneDead`） |
 
 ### 性格
 
@@ -148,10 +149,10 @@
 | 項目 | 内容 |
 | --- | --- |
 | 持つ状態 | 人物ごとの `FPerson`（実体登録簿）。外観は世界の別表 `FXWWorld::Appearances`（模擬層は外観を読まない）。故人は `FXWWorld::Deceased` |
-| セーブ（人物） | `FPerson::operator<<`：`Name`、`Origin`、`Civilization`、`Rank`、`Personality`（8 機能＋`Type`）、`Attributes`、`Gender`、`Age`、`Height`、`Weight`、理性の 4 項（`ReasonCapacity`、`ReasonRecoveryRate`、`CurrentReason`、`BoundReason`）、`PathwayHistory`、`State`、`TileIndex`、術式と装備の枠、`MainGod`、`MonsterSpecies`、`Experiences`、`bAdamChild`、`bProtagonist`、`LifespanLost`、`DivinityCap`、`bSkillsSealed`、`BirthCity`、`PersonaTags`、`bPersonaRolled` ほか（順序は定義のとおり） |
+| セーブ（人物） | `FPerson::operator<<`（`Entity/PersonTypes.cpp`）：`Name`、`Civilization`、`Rank`、`Personality`（8 機能＋`Type`）、`Attributes`、`Gender`、`Age`、`Height`、`Weight`、`ReasonCapacity`、`BoundReason`、`PathwayHistory`、`State`、`TileIndex`、術式と装備の枠、`MainGod`、`MonsterSpecies`、`Experiences`、`MoveGoal`、`bProtagonist`、`LifespanLost`、`DivinityCap`、`bSkillsSealed`、`BirthCity`、`PersonaTags`、`bPersonaRolled` ほか（順序は定義のとおり） |
 | セーブ（世界） | `Appearances` 区画（外観の別表）、`Deceased` 区画（故人） |
 | セーブに入らない | 効果骨格の四能力加算 `ModifierAttrBonus`、恩寵による加算（どちらも再計算） |
-| 版 | 現在のセーブ版は `FXWWorld::SaveStateVersion` = 205 |
+| 版 | 現在のセーブ版は `FXWWorld::SaveStateVersion` = 209 |
 | 回合時序 | 年頭に入門（`XWEntry::TickYear`）→ 加齢（`XWAging::Tick`）→ 人物特性 → 各系統の毎年の精算。性格は人を作った時点で決まり、回合処理はない |
 
 ## 文字表
@@ -160,8 +161,9 @@
 | --- | --- |
 | `Content/XW/Text/<言語>/Core.csv` | `Personality.Function.<機能>.Trait` / `.Stress`（機能の平常 / ストレス下の 1 文）、`Personality.TypeName`、`Personality.Stack`、`Personality.Role.<0～3>`、`Personality.Tier.<段階>`、`Prompt.Personality`（大モデル向け人物像の枠） |
 | `Content/XW/Text/<言語>/Data.csv` | `PersonalityQuestions.<Id>.Prompt`（設問文） |
-| `Content/XW/Text/<言語>/Enums.csv` | `Enum.EAttribute.*`、`Enum.EScalingAttribute.*`、`Enum.EGender.*`、`Enum.ECognitiveFunction.*`、`Enum.EPersonalityAxis.*`、`Enum.EAppearanceSlot.*`、`Enum.EAppearanceColor.*`、`Enum.ERollShape.*` |
-| `Content/XW/Text/<言語>/Content.csv` | `Name.Adam`、`Name.Eve`（固有名）、`Person.NamePrefix<番号>` / `Person.NameSuffix<番号>`、`Person.Origin<番号>`（ランダムな名前の部品と出身） |
+| `Content/XW/Text/<言語>/Enums.csv` | `Enum.EAttribute.*`、`Enum.EGender.*`、`Enum.ECognitiveFunction.*`、`Enum.EPersonalityAxis.*`、`Enum.EAppearanceSlot.*`、`Enum.EAppearanceColor.*` |
+| `Content/XW/Text/<言語>/Content.csv` | `Name.Adam`、`Name.Eve`（固有名） |
+| `Content/XW/Text/<言語>/Voice.csv` | `Voice.Grudge` / `Voice.Love` / `Voice.Envy` / `Voice.Lust`（心の声の心事）、`Voice.Exp.<経歴 Id>`（経歴の一言）、`Voice.Type.<型>.1` / `.2`（十六タイプのぼやき） |
 | `Content/XW/Text/<言語>/Names.csv` | `Names.<Id>.Name`（出生プールの名前表 `Names.csv` の各名の表示名。`XWNames::Localize` が中国語名から現在の言語に置き換える） |
 | `Content/XW/Text/<言語>/UI_Person.csv` | `UI.Person.*`（人物パネル） |
 

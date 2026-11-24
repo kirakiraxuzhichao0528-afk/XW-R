@@ -55,7 +55,7 @@
 | `EProgressNodeKind` | 列挙 | `Trunk` 幹・`Fruit` 果実の枝・`Leaf` 葉の枝 |
 | `EUnlockType` | 列挙 | `Building`・`Improvement`・`Unit`・`Regime`・`SequenceRank`・`Other`・`Project`・`Wonder`・`Equipment`・`Tag`・`SkillGrade`・`Edict`・`Policy`・`Institution` |
 | `FProgressUnlock` | 構造体 | 解放物一つ：`Type` + `Id` |
-| `FProgressNode` | 構造体 | 星一つ：`Id`・`DisplayName`・`Description`・`Tree`・`Prerequisites`（AND）・`Cost`・`Kind`・`Era`・`Fruit`・`Unlocks`・`Effects`（`FModifierEntry`）・`EffectsText` |
+| `FProgressNode` | 構造体 | 星一つ：`Id`・`DisplayName`・`Description`・`Tree`・`Prerequisites`（AND）・`Cost`・`Kind`・`Era`・`Fruit`・`Unlocks`・`Effects`（`FModifierEntry`） |
 | `FProgressFruit` | 構造体 | 果実一つ：`Rank`（序列 Id）・`Requires`（先に実るべき果実）・`Branches`（果実の枝の星） |
 | `FProgressTreeSet` | クラス | 星表・果実表と逆引き。`Nodes`・`Fruits`・`IdToIndex`・`UnlockToNode`（解放物 → 星、派生データ） |
 | `FCivilizationProgress` | 構造体 | 文明ごとの進み：`Researched`・`CurrentResearch[]`・`Invested` |
@@ -79,7 +79,7 @@
 | --- | --- | --- |
 | 読表 | `ProgressContent.cpp` の `LoadTrees`（`FXWDataTableRegistrar` 名 `ProgressTree`） | `ProgressTree.json` の `nodes`・`fruits` を読む。名前・説明は文字表。参照の検査は `XWData::RegisterCheck`（`ProgressTree references` など） |
 | 開局 | `FXWCivilizationInitRegistrar`（`LightRootOnCivilizationAdded`） | 文明が実体表に加わると `Star.Inst.Chamberlain` を点灯済みにする |
-| 毎年 | `FXWWorld::TickResearch` | 幹ごとに、王が選ばない国で研究が空なら `PickNextResearch` → `SetResearch`。その幹の燃料（年の科学・文化産出）を `InvestFuel` で注ぎ、完了したら世界事件 `ResearchDone` を出し `LastResearchReport` に記録 |
+| 毎年 | `XWWorldTreasury.cpp` の `TickResearch`（文明の国庫決算の中） | 幹ごとに、王が選ばない国で研究が空なら `PickNextResearch` → `SetResearch`。その幹の燃料（年の科学・文化産出）を `InvestFuel` で注ぎ、完了したら世界事件 `ResearchDone` を出す |
 | 王の選択 | `AIDecisions.cpp` の `King.Research` | 規則 AI が星に点数を付けて選ぶ |
 | 解放の問い合わせ | 各系統 → `XWProgress::IsUnlocked` | 建物・改良は解放タグ、その他は Id で解放する星を引く |
 | 星の効果 | `ProvideStarEffects`（`FXWModifierProviderRegistrar`） | 点灯した星の `Effects` を来源種類 `Star` として効果骨格へ |
@@ -92,7 +92,7 @@
 | 果実 | 果実表 `fruits`：信徒（葉探しの術・布教）→ 司祭（3 枝）→ 主教（4 枝）→ 天使（6 枝）→ 準神（神鋳の法・喚葉の儀・諸国守天の盟約）。その果実の枝がすべて点灯し、前の果実も実っていれば実る（`XWProgress::IsFruitRipe`）。`IsUnlocked(SequenceRank, 階)` もこれを問う。昇格での読み方は序列と昇格のカード |
 | 費用 | 星ごとの `cost`（仮の値）。各果実までに必要な星の合計は 42・966・8288・32508・87878（一つ前の果実からの増分は 42・924・7322・24220・55370）。全 76 星の合計は 156226。開局の星は 0 |
 | 研究のしかた | 幹ごとに同時に一星。前提がすべて点灯した星から自由に選べ、途中で替えても投入済みの量は星ごとに残る（`SetResearch`）。毎年その幹の産出を注ぎ、完了すると世界事件 `ResearchDone`。完了時に余った燃料は消費しない |
-| 誰が選ぶか | 王がいて規則 AI が有効な国（プレイヤーが操作する国を除く）は王が選ぶ（規則 AI `King.Research`：解放物の点数 ÷ 費用で二重効用の抽選。果実の枝には「序列一階の解放」の重みが別に付く。次の果実への道、機構、国策にも点数がある）。それ以外の国（王がいない、規則 AI が無効、臨世で王に渡す前のヨグの国）は、研究が空なら星表の順で最初に研究できる星を取る（`XWProgress::PickNextResearch`）ので、研究が止まることはない。プレイヤー国の自動処理（`XWAutopilot::RunChores`）は、幹が `AI.ResearchIdleYears`（1）年空いたままなら王の志向で一つ補う |
+| 誰が選ぶか | 王がいて規則 AI が有効な国（プレイヤーが操作する国を除く）は王が選ぶ（規則 AI `King.Research`：解放物の点数 ÷ 費用で二重効用の抽選。果実の枝には「序列一階の解放」の重みが別に付く。次の果実への道、機構、国策にも点数がある）。それ以外の国（王がいない、規則 AI が無効、プレイヤーが操作するヨグの国）は、研究が空なら星表の順で最初に研究できる星を取る（`XWProgress::PickNextResearch`）ので、研究が止まることはない |
 | 開局で点灯 | 文化 1「内殿執事院」`Star.Inst.Chamberlain`（費用 0）は文明が実体表に加わった時点で点灯する。開局から使えるものはこの星に付ける：玉座の間・祖先の碑（`Unlock.First`）、都市の追加建設（`FoundMoreCities`） |
 | 星の説明 | 名前は何を解放するかを直接言い、味わいは説明に書く。文字表 `ProgressTree.<星 Id>.Desc` → `FProgressNode::Description`（未記入なら空）。星位図のノードに一行出る（76 条） |
 | 解放はすべて星から | どの星も解放しないものは常にロック。建物・改良は解放タグで：内容表の Tags に `Unlock.<名>` を書き、星は `Tag` 型でそのタグを解放する（具体的な建物を名指ししない、`C0-12`）。それ以外は Id で：序列の階（果実）、規則・能力 `Other`、区域項目 `Project`、構築神跡 `Wonder`（主神がその途径である文明だけ建てられる）、装備図面 `Equipment`、術式研究の等級 `SkillGrade`（D 書記術・C ルーン学・B 賢者の塔・A 印刷術・S 禁断の秘典）、国策 `Policy`、機構 `Institution`。星に勅令は付けない（勅令は機構に従う）。現在の解放の内訳：`Tag` 35・`Policy` 27・`Other` 17・`Wonder` 14・`Institution` 12・`Equipment` 11・`SkillGrade` 5・`Project` 4 |
@@ -113,7 +113,6 @@
 | 各幹の研究中の星 | `FCivilizationProgress::CurrentResearch[EProgressTree::Num]` | 入る |
 | 星ごとの投入量 | `FCivilizationProgress::Invested`（`TMap<FName, float>`） | 入る（`SerializeSorted`） |
 | 置き場所 | `FCivilization::Progress` | `FCivilization` の `operator<<` 内の `Ar << Civ.Progress` |
-| 今年完了した星 | `FXWWorld::LastResearchReport` | 入らない（その年の報告用） |
 
 ## 文字表
 
@@ -134,4 +133,4 @@
 | 星位図 | `DocsJA/ui.md` の「星位図（星位图）」行（コード `Source/XW/Private/UI/C3/XWC3Stars`） | 読み取り専用パネル。左に二次元の星図（二本の幹を下から上へ、時代ごとの帯、中央に果実の列）、右に選んだ星（研究の進み・点灯後・前提と後続）または果実（必要な枝・昇格にあと何が要るか・自国の各階の人数）。臨世の中だけ研究できる星に「研究に設定」（`SetResearch`） |
 | 臨世の外殻 | `DocsJA/ui.md` の「臨世の外殻（临世外壳）」行 | ヘッダ右の星アイコン。研究していない幹があれば赤い点、左クリックで星位図 |
 | ヘッダ・人物パネル | `DocsJA/ui.md` の「ヘッダ・警報行（顶栏）」行、「人物パネル（人物面板）」行 | ナビ「星位図」、人物パネルの「星位図 ›」から開く |
-| 研究完了の知らせ | `Source/XW/Private/Game/XWDemoPlayerController.cpp` | `DescribeUnlocksLine` で解放物の一行を出す |
+| 研究完了の知らせ | `Source/XW/Private/Game/XWDemoPlayerControllerMap.cpp` の `TickResearchNotices` | 自国の世界事件 `ResearchDone` を受けて告示 `Notice.ResearchDone` を出し、`DescribeUnlocksLine` で解放物の一行を添える。C3 の常駐層が開いているときは出さない |

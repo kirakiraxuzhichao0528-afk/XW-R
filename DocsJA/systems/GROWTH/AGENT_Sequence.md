@@ -48,7 +48,7 @@
 ## 概要
 
 人の位階「序列」（凡人 · 信徒 · 司祭 · 主教 · 天使 · 準神 · 神）と、そこを上る昇格を扱う系統。旧「途径」カードと旧「時代」カードもここに統合されている。
-各段の昇格はそれぞれ一つの仕組みを試す：信徒は信仰、司祭は奉仕、主教は神の注視、天使は構築神跡、準神は神に選ばれて特質を宿す容納儀式。どの段でも理性の葉を食べ、神性と理性容量の二つの関門を通る。
+各段の昇格はそれぞれ一つの仕組みを試す：信徒は信仰、司祭は奉仕、主教は神の注視、天使は構築神跡、準神は神に選ばれて特質を宿す容納儀式。どの段でも理性の葉を食べ、神性と理性容量の二つの関門を通る（容納儀式は二関門を見ない）。準神が持つ力は究極権能（大技）である。
 人の神性上限は毎年少しずつ凝集して伸び、その費用は城の神性庫から出る。
 世界の時代（太古 · 古典 · 蒸気 · 神々）は昇格の累計で進み、後戻りしない。
 プレイヤーにとっては、限られた枠と葉を誰に回して準神を育てるか、そして準神が増えるほどヨグの理性との釣り合いが難しくなることが、この系統の核心である。
@@ -63,9 +63,9 @@
 | `ESequencePromoteNeed` | 昇格で試すもの：`None` · `Faith` · `Serve` · `Gazed` · `Wonder` | 同上 |
 | `FPersonMovementParams` | 飛行・年ごとの移動力の基礎値（序列表に付随） | 同上 |
 | `EBreakthroughResult` | 昇格の可否と結果（`NotEnoughDivinity`、`NotEnoughReason`、`QuotaFull`、`NoFaith`、`NotServed`、`NotGazed`、`GazerNotBelieved`、`GodSkillTaken`、`NoWonder`、`RiteNotOpen`、`NotChosen`、`PromotionFailed` など） | `World/Sequence.h` |
-| `FSequenceParams` | `PromotionDivinityCostRatio`（0.5、コード既定値）、`MythicFormReasonPerTurn`（4、コード既定値） | 同上 |
+| `FSequenceParams` | `PromotionDivinityCostRatio`（0.5、コード既定値） | `World/SequenceParams.h` |
 | `FPromotionParams` | `Params.csv` の Promotion 段：`TierCoverage`、`TierStoredReason`、`TierHeadBonus`、`TierOtherBonus`、`OvertierFailPerPiece`、`OvertierBonusPerPiece`、`OvertierMaxPieces` | 同上 |
-| `XWSequence::FPromotionGate` | 人物パネルの昇格欄の 1 項目：`Id`（`Fruit` · `Faith` · `Serve` · `Gazed` · `Wonder` · `Divinity` · `Reason` · `Quota`）、`bMet`、`Missing`、`Years`、`God` | 同上 |
+| `XWSequence::FPromotionGate` | 人物パネルの昇格欄の 1 項目：`Id`（`Fruit` · `Faith` · `Serve` · `Gazed` · `Wonder` · `Divinity` · `Reason` · `Quota`）、`bMet`、`Missing`、`Years`、`God` | `World/Sequence.h` |
 | `FSequencePromotionDef` | 昇格で食べる葉 1 行：`From`、`Tier`、件数、`bAnyAttribute` | `World/SequencePromotion.h` |
 | `FMutationDef` | 天使の異化 1 行：`Pathway`、`Name`、一級の四維 `Effects`、詞条 `Affix2` / `Affix3` | `World/Mutations.h` |
 | `EEra` | `Ancient` · `Classical` · `Steam` · `Gods` | `World/Era.h` |
@@ -78,11 +78,11 @@
 | 名前空間・単位 | 主な関数 | 役割 |
 | --- | --- | --- |
 | 序列表（`Entity/SequenceTable`） | `GetDivinityThreshold`、`GetCondenseCeiling`、`GetSequenceUpkeep`、`GetSequenceGarrisonWeight`、`GetSequenceLifespan`、`GetSequenceQuota`、`IsSequenceQuotaLimited`、`CanSequenceFly`、`GetSequencePromoteNeed`、`GetSequencePromoteServeTurns`、`GetSequenceConstructSlots`、`GetSequenceOpensEra`、`GetSequenceRankName` / `GetSequenceRankId` | 段ごとの数値の唯一の読み口（`C1-13`） |
-| `XWSequence`：枠と途径 | `CountRankOnPathway`、`HasQuotaOnPathway`、`GetPathwayPrimaryAttributes`、`FitsPathway`、`FitsPromotion` | 途径ごとの枠、葉が途径に合うか |
+| `XWSequence`：枠と途径 | `GetPathwayOf`、`CountRankOnPathway`、`HasQuotaOnPathway`、`GetPathwayPrimaryAttributes`、`FitsPathway`、`FitsPromotion` | 人の途径、途径ごとの枠、葉が途径に合うか |
 | `XWSequence`：凝集と奉仕 | `GetCondenseRate`、`TickCondense`、`GetServedTurns`、`TickServe` | 神性上限の伸び、奉仕年数の積み上げ |
 | `XWSequence`：昇格 | `CanPromote`、`CountPromotionOvertier`、`GetPromotionChance`、`GetPromotionBonus`、`Promote`、`GetPromotionGates` | 昇格の判定と実行、画面用の読み口 |
-| `XWSequence`：神賜と神跡 | `GetOrdainedGod`、`PickGodSkillFor`、`GetGodSkillHolder`、`GetWonderAngel`、`FreeWonderIn`、`FreeWonderOfCiv` | 叙任した神、神賜の選択、天使と神跡の結び付き |
-| `XWSequence`：準神 | `TickGodPick`、`GetChosenOf`、`CanContain`、`TryContain`、`TickMythicForms` | 神挑み・容納儀式・神話形態の代価 |
+| `XWSequence`：神賜と神跡 | `PickGodSkillFor`、`GetGodSkillHolder`、`GetWonderAngel`、`FreeWonderIn`、`FreeWonderOfCiv` | 神賜の選択、天使と神跡の結び付き |
+| `XWSequence`：準神 | `TickGodPick`、`GetChosenOf`、`CanContain`、`TryContain` | 神挑み・容納儀式 |
 | `XWSequencePromotion` | `GetAll`、`FindFor` | `SequencePromotion.csv` の参照 |
 | `XWMutation` | `GetAll`、`Find`、`Describe` | `Mutations.csv` の参照、異化の説明文 |
 | `XWEra` | `GetEra`、`GetEntryRank`、`Enter`、`GetArrival`、`CountLiveQuasiGods`、`TickGods`、`GetNextProgress`（ほか `GetEraId` / `GetEraName`） | 時代の進入と告示の内容 |
@@ -91,10 +91,10 @@
 
 | いつ | 内容 |
 | --- | --- |
-| 毎年 | `TickCondense`（神性上限の凝集）、`TickServe`（奉仕の年数）、`TickGodPick`（神注視の後：旧支配者が天使を選び、すぐ `TryContain`）、`XWEra::TickGods`（主角の封印解除 `TickUnseal` の後：同時に生きる準神を数える）、`TickMythicForms` |
+| 毎年 | `TickCondense`（神性上限の凝集）、`TickServe`（奉仕の年数）、`TickGodPick`（神注視の後：旧支配者が天使を選び、すぐ `TryContain`）、`XWEra::TickGods`（主角の封印解除 `TickUnseal` の後：同時に生きる準神を数える） |
 | 昇格のとき | `CanPromote` → `Promote`：葉を食べ（理性を理性容量へ）、神性を差し引き、段を上げ、四維を足す。年代記に記し、世界事件「昇格」を出す |
 | 世界事件「昇格」を受けて | 時代がその人を `Reached` に記録し、`Era.EntryCount` 人そろえば進入（`Enter`）。人間関係・物語も同じ事件を聞く |
-| 世界事件 `BeliefChanged` を受けて | 主教以上が叙任の神以外へ改信したら司祭へ落とす |
+| 世界事件 `BeliefChanged` を受けて | 主教以上の主信が改信前の主信（事件の `OtherGod`）から別の神へ変わったら（または信仰を失ったら）司祭へ落とす |
 
 ## 主なルール
 
@@ -132,7 +132,7 @@
 | どこで | 自国のその城の市民であること |
 | 二つの関門 | 理性容量 < 関門 = 生涯上がれない（先に報告）。体内の神性 < 関門 = 一時的。昇格時に関門 × `PromotionDivinityCostRatio`（0.5）の神性を差し引く |
 | 信徒 | 主信の神がいること（どの神でもよい。`NoFaith`） |
-| 司祭 | 祭祀系の建物（`Serve` タグ）で通算 10 年働いたこと（`NotServed`）。奉仕は関係ネットワークの「奉仕」計数（人 → 当時の主信の神、毎年 +1、減らない）で、判定時は神ごとの計数を合算。夢殿のある城（城の効果 `ServeRatePct` 50）では 1.5 倍の速さ。王は持ち場を占めず、首都に聖堂があれば毎年首都の速さで 1 年分を積む |
+| 司祭 | 祭祀系の建物（`Serve` タグ）で通算 10 年働いたこと（`NotServed`）。奉仕は関係ネットワークの「奉仕」計数（人 → 当時の主信の神、毎年 +1、減らない）で、判定時は神ごとの計数を合算。王は持ち場を占めず、主信の神がいて首都に `Serve` タグの建物があれば毎年 1 年分を積む（総督にはこの扱いはない） |
 | 主教 | 現在の主信の神に注視されたこと（`NotGazed`）。別の神に注視されているが主信が違えば `GazerNotBelieved`（先に改信が要る） |
 | 天使 | 自国に本途径の構築神跡が建っていて、まだ天使が結び付いていないこと（どの城でもよい。`NoWonder`、`FreeWonderOfCiv`）。昇格時に自国の表順で最初のそのような神跡を `FPerson::BoundWonder` に記録（天使 1 人に神跡 1 つ）。試練はない |
 | 食べる葉 | `SequencePromotion.csv`：凡人 → 信徒 並 2（`AnyAttribute`）· 信徒 → 司祭 良品 2 · 司祭 → 主教 無瑕 2 · 主教 → 天使 完璧 2 · 天使（容納儀式）神話 2。求める品級以上なら可。第一属性が本途径の主属性で（`AnyAttribute` の段は不問）、種類はすべて違うこと。葉は本人が持っているものだけ（`XWItems::IsAvailableTo`）。国庫の葉は王が賜るか市場で買う |
@@ -143,13 +143,13 @@
 | 優先昇格 | 王が名指しした人（`PromoteFirst`、一国同時に `Edicts.PromoteFirstMax` 3 人）は規則 AI の昇格順で先頭、首都庫の葉も先に回す。昇格すれば名指しは外れる |
 | 枯れぬ葉 | 持っていれば凝固した理性が理性容量の関門に加わる。昇格で食べず、件数にも数えない |
 
-### 叙任・神賜・改信
+### 神賜・改信
 
 | ルール | 内容 |
 | --- | --- |
-| 叙任 | 主教への昇格時に主信の神から叙任される（関係ネットワーク「叙任」：人 → 神、身分、排他、死後も残る）。神賜（術式または領域）を神賜枠に入れる |
+| 主教の神賜 | 主教への昇格時に神賜（術式または領域）を神賜枠に入れる。どの神から授かったかは別に記録せず、降格の判定は改信前の主信で見る |
 | 神賜の選択 | 主教になるとき本途径の神賜 9 つから 1 つ。すでに誰かが持っていれば `GodSkillTaken`（一人一条）。AI は `PickGodSkillFor` で空いているものから、その神賜が使う属性（`Scaling`、なければ攻撃 = 力、策略 = 知、内側の指令も数える）で有効四維が最も高いものを選ぶ。選べなければ主教に上げない |
-| 主教以上の改信 | 主信は `SetBelief` だけが書き、変われば世界事件 `BeliefChanged`。序列 ≥ 主教で新しい主信が叙任の神でなければ司祭へ落ち、神賜を外し、叙任を取り消し、天使の異化もなくなる。年代記「神の眷顧を失う」（重要度 2）。神性は差し引かない。新しい神に注視されればその神の主教へ上がり直せる |
+| 主教以上の改信 | 主信は `SetBelief` だけが書き、変われば世界事件 `BeliefChanged`（改信前の主信を `OtherGod` に載せる）。序列 ≥ 主教で主信が別の神に変わった（または信仰を失った）なら司祭へ落ち、神賜を外し（交戦中に展開中の領域は次の再計算で畳まれ、構築枠の構築領域は毎年の枠検査で外れる）、天使の神跡の結び付きと異化もなくなる。年代記「神の眷顧を失う」（`Defrocked`、重要度 2）。神性は差し引かない。主角が開局時に主信なしからヨグを信じるのは改信に数えない。新しい神に注視されればその神の主教へ上がり直せる |
 | 枠の数え方 | 枠は途径ごと、途径は本人の主信の神で決まる。主角がまだ準神でないときも、ヨグの途径の準神枠を 1 つ占める（`CountRankOnPathway`） |
 | 序列で変わらないもの | 移動力は敏捷だけで決まる。神賜術式と自前の術式は序列で威力を縮めない |
 
@@ -172,18 +172,20 @@
 | ルール | 内容 |
 | --- | --- |
 | 神挑み | 毎年、各旧支配者（ヨグを除く：門の鍵の準神は主角だけ）が本途径の天使のうち注視度が最も高い者を選び、関係ネットワーク「神に選ばれた」（神 → 人、身分、神ごとに 1 人）に書く。天使がいなければ待つ。途径の準神枠が埋まっていれば選ばない（`TickGodPick`、神注視の後） |
-| 容納儀式 | 選ばれた天使はその年に 1 回試す（`CanContain` / `TryContain`）。条件：その国が準神の実の枝（禁 2「神鋳の法」・禁 3「喚葉の儀」・文 13）を結んでいる、枠が空いている、本人が神話の葉 2 枚（種類違い、第一属性が本途径）を身の上に持っている。食べて（理性は理性容量へ）準神に上がる（神性の差し引き・年代記・世界事件「昇格」は通常どおり）。神性・理性の二関門は見ない。選ばれた天使のための葉は首都庫で取り置かれ、昇格・鍛造・市場・オークションに使われない |
+| 容納儀式 | 選ばれた天使はその年に 1 回試す（`CanContain` / `TryContain`）。条件：その国が準神の実の枝（禁 2「神鋳の法」・禁 3「喚葉の儀」・文 13）を結んでいる、途径の枠が空いている、その国にまだ神国の神である準神がいない（一国に準神は一人、アダムは数えない。いれば `QuotaFull`）、本人が神話の葉 2 枚（種類違い、第一属性が本途径）を身の上に持っている。食べて（理性は理性容量へ）準神に上がる（神性の差し引き・年代記・世界事件「昇格」は通常どおり）。神性・理性の二関門は見ない。選ばれた天使のための葉は首都庫で取り置かれ、昇格・鍛造・市場・オークションに使われない |
 | 葉の調達 | 首都庫に合う葉があれば規則 AI の王が毎年本人に賜る。なければ国庫で各国の市場から買って賜る |
 | 神話の葉の保底 | 選ばれた天使が葉だけで止まっている年ごとに、神 → その国の計数 `MythicWait` +1。`MythicGift.WaitYears`（5）年に達し、その途径のための所が地図上になければ、天使の住む城の `MythicGift.Radius`（3）マス以内の自国領に難度 `MythicGift.Difficulty`（4）の落ち葉の地を置く（`XWExploration::PlaceMythicGift`、探索系統） |
-| 準神の称号 | 途径の特質名（文字表 `God.<途径>.Trait`）を人物詞条として表示（`XWPersonaTags::GetDisplayed` の `Title`、その場で計算） |
+| 準神の称号 | 途径の特質名（文字表 `God.<途径>.Trait`、途径 Id から `Path.` を除いた形。例 `God.Deep.Trait`）を人物詞条として表示（`XWPersonaTags::GetDisplayed` の `Title`、その場で計算） |
+| 準神の力 | 準神が持つのは途径ごとの究極権能（大技、`Ultimates.csv`）。規則は外神系統（`DocsJA/systems/GODS/YOG_OuterGods.md`）の「準神の大技」 |
 
 ### 途径
 
 | ルール | 内容 |
 | --- | --- |
-| 途径 | 7 柱の神に 1 本ずつ。ツァトゥグア、グロース、アダムの黒山羊の 3 本は表に残り `NoGod`。人の途径は本人が信じる神に従う |
+| 途径 | 7 柱の神に 1 本ずつ。ツァトゥグア、グロース、アダムの黒山羊の 3 本は表に残り `NoGod` |
+| 人の途径 | `GetPathwayOf` が決める：① 個別に指定された途径（`FPerson::AssignedPathway`、アダムなど）② 本人の主信の神 ③ 本人が誰も信じていなければ文明の主神。改信すれば途径も変わる |
 | 主角 | 開局から門の鍵の準神（ヨグの途径で唯一の準神枠）。維持費を払わない |
-| 称号 | 信徒・司祭：途径の語 + 信徒 / 司祭。主教：途径の専名。天使：途径の一字 + 天使。準神：特質名。途径ごとに埋めるのは `PathwayWord` / `SaintTitle` / `AngelWord` だけ |
+| 称号 | 信徒から天使までは途径の称号を持たない。準神だけが特質名を称号として表示する |
 
 ### 時代
 
@@ -209,10 +211,10 @@
 | --- | --- | --- |
 | `FPerson` | 序列 `Rank`、理性容量 `ReasonCapacity`、神性上限 `DivinityCap`（セーブ版 148 から）、天使の神跡 `BoundWonder`（127 から）、異化 `Mutation`（130 から）と `MutationAffixes` | 人物の `operator<<` で保存 |
 | `FXWWorld::Era`（`FWorldEra`） | `Current`、時代ごとの `EnteredTurn` / `EnteredBy` / `EnteredByName` / `Reached` | `FWorldEra` の `operator<<`（現在の時代を 1 バイトで、続けて時代ごとに 4 項目） |
-| 関係ネットワーク | 叙任（人 → 神）、奉仕の計数、神に選ばれた（神 → 人）、`MythicWait` の計数 | 関係ネットワーク側で保存 |
+| 関係ネットワーク | 奉仕の計数 `Served`（人 → 神）、神に選ばれた `Chosen`（神 → 人、Divine 類）、`MythicWait` の計数（神 → 国） | 関係ネットワーク側で保存 |
 | データ表 | 段ごとの数は `Sequences.csv`、昇格の葉は `SequencePromotion.csv`、異化は `Mutations.csv` | 保存しない |
 
-途径そのものは神の内容にあり、人の途径は人の主信から決まるので、独自の保存項目はない。
+途径そのものは神の内容にあり、人の途径は `GetPathwayOf` で導くので、独自の保存項目はない（個別指定の `AssignedPathway` だけは人物と一緒に保存）。
 
 ## 文字表
 
@@ -223,11 +225,11 @@
 | `Enums.csv` | `Enum.ESequenceRank.` | 序列名（凡人〜神） |
 | `Enums.csv` | `Enum.EBreakthroughResult.` | 昇格の可否と結果 |
 | `Enums.csv` | `Enum.EEra.` | 時代名（太古 · 古典 · 蒸気 · 神々） |
-| `Enums.csv` | `Enum.EChronicleKind.Promoted` / `Enum.EChronicleKind.EraChanged` | 年代記の種類名 |
-| `Chronicle.csv` | `ChronicleText.Promoted` / `ChronicleText.EraChanged` | 年代記の本文 |
+| `Enums.csv` | `Enum.EChronicleKind.Promoted` / `Enum.EChronicleKind.EraChanged` / `Enum.EChronicleKind.Defrocked` | 年代記の種類名 |
+| `Chronicle.csv` | `ChronicleText.Promoted` / `ChronicleText.EraChanged` / `ChronicleText.Defrocked` | 年代記の本文 |
 | `Data.csv` | `Mutations.<途径>.Name` | 異化の名前（7） |
 | `Core.csv` | `Mutation.Line`、`Common.ListSep`（と詞条の `Affix.<名>.Text`） | 異化の説明文 |
-| `Content.csv` | `God.<途径>.Trait` | 準神の称号（特質名） |
+| `Content.csv` | `God.<途径>.Trait`（例 `God.Deep.Trait`） | 準神の称号（特質名） |
 | `UI_Person.csv` | `UI.Person.Promotion` / `UI.Person.PromotionTo` / `UI.Person.PromotionReady` / `UI.Person.PromotionNeed` / `UI.Person.PromotionNone` | 人物パネルの昇格欄（画面側のキー） |
 | `UI_Banner.csv` | `UI.Era.` | 時代の横断幕（画面側のキー） |
 | `UI.csv` | `UI.Hud.EraNext` | ヘッダの「次の時代まで」（画面側のキー） |

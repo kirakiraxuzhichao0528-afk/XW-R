@@ -97,7 +97,7 @@
 
 | 状態 | 置き場所 | セーブ |
 | --- | --- | --- |
-| 好み・嫌悪 | 関係網（人 → 興味の `Fondness` / `Aversion`） | 関係網と一緒に保存 |
+| 好み・嫌悪 | 関係網（人 → 興味の `Fondness` / `Aversion`、Self 類の組 Taste） | 関係網と一緒に保存 |
 | 欲求 | 保存しない（読むたびに計算） | — |
 | `IsNeededInCiv` のキャッシュ | `FNeedCacheScope` の一時マップ | 入らない |
 
@@ -107,7 +107,6 @@
 | --- | --- | --- |
 | `Enums.csv` | `Enum.EGiftResult.*`（`Ok` ～ `Nothing`、`Default`） | 贈り物の判定結果（`GetGiftResultName`） |
 | `Enums.csv` | `Enum.ECommandVerb.Gift` | 指令名「贈り物」（指令系統が引く） |
-| `Enums.csv` | `Enum.ETasteTier.*` | 好みの段階名（表にはあるが、このキーを直書きで引くコードは見当たらない） |
 | `UI_Person.csv` | `UI.Person.Want`、`UI.Person.WantLeaves`、`UI.Person.WantGaze`、`UI.Person.Likes`、`UI.Person.Hates` | 人物パネルの「望むもの」・好き・嫌い（画面側のキー） |
 
 珍品の名前は興味一覧・資源表の文字（この系統のキーではない）。
@@ -118,4 +117,4 @@
 | --- | --- |
 | `DocsJA/ui.md` の「人物パネル（人物面板）」行 | 人心ページの「心境と求めるもの」：目標・望むもの・好き・嫌い。昇格に足りない理性の葉もここの欲求を読む（`XWC3Person.cpp` が `XWTastes::GetNeeds` を呼ぶ） |
 
-UI カード「人物面板」の `reads:` にはこの系統（`BASE.Tastes`）が入っていない。原本カードの「呈现需求」節にある「贈り物」行（王が贈れる品と好意の見込みの一覧）は、現在の画面コードに `GetGiftOptions` の呼び出しが見当たらない。
+UI カード「人物面板」の `reads:` にはこの系統（`BASE.Tastes`）が入っていない。原本カードの「呈现需求」節にある「贈り物」行（王が贈れる品と好意の見込みの一覧）は、現在の画面コードに `GetGiftOptions` の呼び出しが見当たらない（呼んでいるのは聴令の交渉 `Obedience.cpp` と規則 AI の王 `RulesKing.cpp`）。

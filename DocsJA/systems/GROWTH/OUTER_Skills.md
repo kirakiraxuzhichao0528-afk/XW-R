@@ -62,10 +62,10 @@
 | --- | --- | --- |
 | `ESkillGrade` | 列挙 | `D`・`C`・`B`・`A`・`S` |
 | `ESkillKind` | 列挙 | `Active` 能動・`Passive` 受動・`Pursuit` 追撃・`Domain` 領域 |
-| `FSignatureSkillDef` | 構造体 | 自前池（`SignatureSkills.csv`、いまは神賜だけ）の一行：`Id`・`Name`・`School`・`Link`・`Grade`・`Kind`・`Range`・`Duration`・`Target`・`Chance`・`Effect`・`Scaling`・`Pathway`・`Playstyle`・`Notes` |
-| `FNeutralSkillDef` | 構造体 | 中立構築池（`NeutralSkills.csv`）の一行：`Id`・`Name`・`School`・`Link`・`Grade`・`Kind`（`Num` = 未換算）・`Range`・`Target`・`Chance`・`Effect`・`Scaling`・`Notes`。神賜もこの形の写しで引ける |
-| `FSkillEffectDef` | 構造体 | 実行用（`SkillEffects.json`）：`Id`・`Ops`（`FEffectOp` の列）・`Prepare`・`TargetsMin`・`TargetsMax`・`Pending`・`SiegeIgnorePercent`・`bNoBasicAttack`・`DomainAuraOps` |
-| `FSkillResearchParams` | 構造体 | `Params.csv` の `SkillResearch` 段：`UnlockCost[]`・`GlobalUniqueFrom`・`CopyGoldPerGrade` |
+| `FSignatureSkillDef` | 構造体 | 自前池（`SignatureSkills.csv`、いまは神賜だけ）の一行：`Id`・`Name`・`School`・`Link`・`Grade`・`Kind`・`Range`・`Duration`・`Target`・`Chance`・`Effect`・`Scaling`・`Pathway`・`Playstyle`（名前と四つの説明文は文字表から） |
+| `FNeutralSkillDef` | 構造体 | 中立構築池（`NeutralSkills.csv`）の一行：`Id`・`Name`・`School`・`Link`・`Grade`・`Kind`（`Num` = 未換算）・`Range`・`Target`・`Chance`・`Effect`・`Scaling`。神賜もこの形の写しで引ける |
+| `FSkillEffectDef` | 構造体 | 実行用（`SkillEffects.json`）：`Id`・`Ops`（`FEffectOp` の列）・`Prepare`・`TargetsMin`・`TargetsMax`・`bNoBasicAttack`・`DomainAuraOps` |
+| `FSkillResearchParams` | 構造体（`World/SkillResearchParams.h`） | `Params.csv` の `SkillResearch` 段：`UnlockCost[]`・`GlobalUniqueFrom`・`CopyGoldPerGrade` |
 | `ESkillSlotResult` | 列挙 | 装備の結果：`Ok`・`NoPerson`・`NoCivilization`・`BadSlot`・`SlotClosed`・`NotMortal`・`UnknownSkill`・`NotUnlocked`・`EmptySlot`・`DomainNeedsBishop`・`Sealed` |
 | `FSkillBlueprint` | 構造体（`Entity/CivilizationTypes.h`） | 国が習得した一条：`Skill`・`bFromCopy` |
 
@@ -87,10 +87,10 @@
 | --- | --- | --- |
 | 読表 | `SignatureSkills.cpp`・`NeutralSkillPool.cpp`・`SkillEffects.cpp` | `SignatureSkills.csv` と `Playstyles.csv`、`NeutralSkills.csv`、`SkillEffects.json`。表示文字は文字表から |
 | 効果への登録 | `NeutralSkillPool.cpp` | `FXWEffectSkillLookupRegistrar` で `FindAny` を効果系統に渡す（効果系統は術式を呼び返さない） |
-| 毎年の研究 | `XWWorld.cpp` の文明決算 → `XWSkillResearch::TickCivilization` | 点数がたまっただけ術式を得る |
-| 写しの消費 | `XWWorld.cpp` の区域項目の後 → `XWSkillResearch::TickCopies` | 習得していない国に入った写しを使う |
-| 枠の検査 | `XWWorld.cpp` → `XWSkillSlots::TickValidate` | 条件を満たさなくなった構築術式を外す |
-| 戦闘 | `XWWorld.cpp` → `XWDomains::BeginRound`、`CombatAction.cpp` → `XWDomains::Refresh` | ラウンド開始と毎回の出手前に、領域の展開状態と常駐効果を位置で計算し直す |
+| 毎年の研究 | `XWWorldTreasury.cpp` の文明の国庫決算 → `XWSkillResearch::TickCivilization` | 点数がたまっただけ術式を得る |
+| 写しの消費 | `XWWorldTurn.cpp` の区域項目の後 → `XWSkillResearch::TickCopies` | 習得していない国に入った写しを使う |
+| 枠の検査 | `XWWorldTurn.cpp` → `XWSkillSlots::TickValidate` | 条件を満たさなくなった構築術式を外す |
+| 戦闘 | `XWWorldTurn.cpp` → `XWDomains::BeginRound`、`CombatAction.cpp` → `XWDomains::Refresh` | ラウンド開始と毎回の出手前に、領域の展開状態と常駐効果を位置で計算し直す |
 
 ## 主なルール
 
@@ -116,7 +116,7 @@
 | 常駐の明記 | 位置で実時間に掛ける指令は効果表に `DomainAura` と書く（他人に掛けるトリガーは書かなくても常駐扱い）。`FromRound`／`UntilRound` 付きの常駐指令は期限を過ぎれば外れ、`GrowPerRound` で毎ラウンド変わる値はラウンド開始に掛け直す |
 | 構築領域 | 中立池で `Kind = Domain` のもの（B 級以上、距離必須）。構築枠に装備し、主教以上が必要。二つの構築枠どちらにも入れられる。一人が神賜領域と構築領域を同時に持てる（最大 3 つ）。それぞれ別々に展開・ラウンド計算・解除する |
 | 心気を読む術式 | 心気 0 ～ 100 を読む条件 `SelfMoraleAtLeast`・`TargetMoraleLower`・`MoraleHighestAlly` と、恐怖を書く指令 `AddTerror` がある（心気は戦闘系統が登録した読み口から読む） |
-| 術式向けの効果指令 | 詳細は効果のカード。術式のために加えたもの：`OfTriggerDamage`・`GrowPerRound`・`ChanceGrowEvery` + `ChanceGrow`・条件 `TargetHasActed`・`TargetIntLower`・`FromRound`／`UntilRound`・`TriggerChance` + `MissGrow`・目標 `HighestTroops`・`NearestEnemy`・動作 `PayTroops`・`OnSuccess` |
+| 術式向けの効果指令 | 詳細は効果のカード。術式のために加えたもの：`OfTriggerDamage`・`GrowPerRound`・`ChanceGrowEvery` + `ChanceGrow`・条件 `TargetHasActed`・`TargetIntLower`・`FromRound`／`UntilRound`・`TriggerChance` + `MissGrow`・目標 `HighestTroops`・`NearestEnemy`・`OnSuccess`。神性を代価として払う指令はなく、原作で「兵力を代価に」とある術式もその代価を持たない |
 | 表示 | 展開・解除でそれぞれ浮き文字一行（「展開『名前』」「解除『名前』」）。人物パネルの神賜枠が領域のときはその旨を出す |
 
 ## 状態とセーブ

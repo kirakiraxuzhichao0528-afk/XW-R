@@ -16,7 +16,7 @@ Enum.EWorldEventKind.ExploreFound,发现了探索点
 Enum.EMonsterHabitat.Guardian,探索点的守卫
 Explore.AdamPrison,树根下亚当的囚笼
 Explore.SiteName,{Kind}·{Template}
-Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸（要研究才能用）
+Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸
 Explore.Leaf.Check,{Kind}：判定 {Value}，成功率 {Percent}%，{Result}
 Explore.Leaf.Passed,拿到了
 Explore.Leaf.Failed,什么都没拿到

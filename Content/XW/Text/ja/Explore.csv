@@ -16,7 +16,7 @@ Enum.EWorldEventKind.ExploreFound,探索地を見つけた
 Enum.EMonsterHabitat.Guardian,探索地の番人
 Explore.AdamPrison,樹の根元・アダムの牢
 Explore.SiteName,{Kind}・{Template}
-Explore.Reward.Skill,構築術式「{Skill}」の図面を得た（研究すれば使える）
+Explore.Reward.Skill,構築術式「{Skill}」の図面を得た
 Explore.Leaf.Check,{Kind}：判定 {Value}、成功率 {Percent}%、{Result}
 Explore.Leaf.Passed,手に入れた
 Explore.Leaf.Failed,何も得られなかった

@@ -69,10 +69,10 @@
 | `EGearClass` | 武器の得意分野の類：`Melee` 近接 · `Polearm` 長柄 · `Ranged` 射撃 · `Focus` 法具。防具は `Num`（分類なし） | 同上 |
 | `EGearTier` | 装備の品級 3 段：`Common` 精製 · `Perfect` 秘紋 · `Mythic` 神鋳（道具の `Tier` に装備はこれを入れる） | 同上 |
 | `FEquipmentDef` | 装備 1 行：`Slot`、`Range`、属性タグ `Tags`、`GearClass`、流派 `School`、`Era`、`StrategicResource`、底値 `Bonus`、材料（`Appeasements` / `StrategicUnits` / `LuxuryUnits` / `GoldCost`）、詞条プール `AffixPool2` / `AffixPool3` | 同上 |
-| `FEquipmentParams` | `TierMultiplier[6]`（葉の品級ごとの倍率） | 同上 |
+| `FEquipmentParams` | `TierMultiplier[6]`（葉の品級ごとの倍率） | `World/EquipmentParams.h` |
 | `EEquipResult` | 着脱の結果（`NotInOwnCity`、`NotInVault` など） | `World/Equipping.h` |
-| `FCraftingParams` | `AdeptSmithBonus`、精製の減料 `CommonAppeasements` / `CommonStrategicUnits` / `CommonLuxuryUnits` | `World/Crafting.h` |
-| `FCraftRecipe` | その品級で要る料（葉・戦略資源・珍品の数） | 同上 |
+| `FCraftingParams` | `AdeptSmithBonus`、精製の減料 `CommonAppeasements` / `CommonStrategicUnits` / `CommonLuxuryUnits` | `World/CraftingParams.h` |
+| `FCraftRecipe` | その品級で要る料（葉・戦略資源・珍品の数） | `World/Crafting.h` |
 | `FCraftOrder` | 鍛造の注文：`Equipment`、使う葉 `Appeasements`、`Luxury`、`Strategics`、出資者 `Patron` | 同上 |
 | `ECraftCheck` | 鍛造の可否（`NotUnlocked`、`NoSmith`、`MixedTiers`、`WrongAppeasementKind`、`BadStrategic` など） | 同上 |
 | `FAptitudeParams` / `EAptitudeGrade` | 得意分野の線と倍率、等級 `S` / `A` / `B` / `C` | `World/Aptitude.h` |
@@ -81,7 +81,7 @@
 
 | 名前空間 | 主な関数 | 役割 |
 | --- | --- | --- |
-| `XWAppeasement` | `MakeGeneric`、`MakeAtTier`、`GetTierStoredReason`、`PickTier` | 葉を 1 枚作る・品級を選ぶ（理性の差し引きは呼び出し側） |
+| `XWAppeasement` | `MakeAtTier`、`GetTierStoredReason`、`PickTier` | 品級を指定して葉を 1 枚作る・品級表の行から品級を選ぶ（理性の差し引きは呼び出し側） |
 | `XWAppeasementKinds` | `GetAll`、`Find`、`FindForTile` | 種類表の参照、マスから種類を決める（地貌 → 起伏 → 地形） |
 | `XWEquipment` | `GetAll`、`Find`、`GetPieceAttribute`、`DescribePieces`、`GetLeadAttribute`、`GetMainAttribute`（ほか自由関数 `GetGearTierOf`） | 装備表の参照、材料の属性合わせ |
 | `XWEquip` | `CanEquip` / `Equip`、`CanUnequip` / `Unequip`、`GetWorn`、`GetWeaponRange`、`SetNaturalRange`、`RecomputeBonus`、`TickPickup` | 着脱・射程・加算値の再計算・落とし物の拾得 |
@@ -105,12 +105,12 @@
 | ルール | 内容 |
 | --- | --- |
 | 用途 | 鍛造と、食べて昇格するだけ。持っていても効果はない |
-| 品級を振る | 入手時に振る。乱数は渡された乱数流を使い、再現できる。落ち葉の地は `AppeasementTiers.csv` の「難度 + 落ち葉の地の種類の補正」行、範囲外は両端の行 |
+| 品級を振る | 入手時に振る。乱数は渡された乱数流を使い、再現できる。`AppeasementTiers.csv` の 1 行を引く：落ち葉の地は「難度 + 落ち葉の地の種類の補正」行、神託の報酬は「時代 + 1」行（太古 1 〜 神々 4）。範囲外は両端の行 |
 | 理性保存 | 振った理性はヨグの池から差し引く（呼び出し側の責任）。破棄されれば池へ戻る。食べれば理性容量へ全額移る |
-| 入手経路 | 地図には置かれない。落ち葉の地（探索系統）と神託の報酬だけ。召葉（召葉の祭壇の項目、項目 Id は旧名 `CondenseReason`）は葉そのものでなく落ち葉の地を落とす |
+| 入手経路 | 地図には置かれない。落ち葉の地（探索系統）と神託の報酬だけ。落ち葉の地は 1 か所で `FallenLeaf.AppeasementsPerSite` 2 枚、探査した人が出発した城に「葉探しの館」（`LeafSeeker`）があればさらに +3（人の効果 `FallenLeafPieces`）、召葉で落とした所は城の効果 `CondensePieces`（森の修道院 +1）の分も多い。1 枚目の種類はそのマスの地形で決まり、2 枚目からは別の種類。召葉（召葉の祭壇の項目、司祭以上が主宰、項目 Id は旧名 `CondenseReason`）は葉そのものでなく自国領に落ち葉の地を落とし、宝の地図を直接渡す |
 | 種類 | `AppeasementKinds.csv` の 15 種。各種が四維の並びを持ち、先頭が第一属性。鍛造と昇格は第一属性で材料を求める |
 | 道具として登録 | 葉は `FXWItemKindRegistrar` で道具内容表の序号 1、装備は序号 2（表示名「名前（品級）」も登録） |
-| 神託の贈り物 | `XWCrafting::MakeGift`：自国で解放済みの図面から 1 件、同品級の葉 2 枚分の理性を池から取り、四維は鍛造と同じ倍率、詞条なし。枯れぬ葉（分類 `StableLeaf`）は理性の葉ではなく、持っていれば理性容量の判定に加わり、昇格で食べられない |
+| 神託の贈り物 | 神託の報酬の抽選から理性の葉・装備・枯れぬ葉が出る（いずれも首都庫へ）。装備は `XWCrafting::MakeGift`：自国で解放済みの図面から 1 件、同品級の葉 2 枚分の理性を池から取り、四維は鍛造と同じ倍率、詞条なし。枯れぬ葉（分類 `StableLeaf`）は理性の葉ではなく、持っていれば理性容量の判定に加わり、昇格で食べられず件数にも数えない |
 | 年頭の返却 | 規則 AI が動かす人は、次の昇格に使える分だけ手元に残し、残りは自国の城の市場に委託販売する。プレイヤー文明の人は返さない（全自動の長跑を除く） |
 
 品級ごとの数値（`Params.csv`）：
