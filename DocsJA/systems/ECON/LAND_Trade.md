@@ -44,17 +44,17 @@
 
 ## 概要
 
-都市から商人（具体的な一人の人物）を他の都市へ送り出す交易路と、品物が流れる市場・競売会をまとめて受け持つ系統。交易路は起点都市に金貨と神性をもたらし、商人の私財を潤し、歩いた道に道路を敷き、指定すれば相手都市への浸透も積む。品物の所持は人・都市・国庫の三段階で、品物の移動はすべて市場と競売会を通る（外交は品物を交換しない）。市場は各都市の需給倍率で値が動き、競売会は世界に一つ、3 年ごとに第二価格方式で開かれる。プレイヤーは市場・競売会を眺め、勅令「買い付け」で国庫から買わせる。
+都市から商人（具体的な一人の人物）を他の都市へ送り出す交易路と、品物が流れる市場・競売会をまとめて受け持つ系統。交易路は起点都市に金貨と神性をもたらし、商人の私財を潤し、歩いた道に道路を敷く。品物の所持は人・都市・国庫の三段階で、品物の移動はすべて市場と競売会を通る（外交は品物を交換しない）。市場は各都市の需給倍率で値が動き、競売会は世界に一つ、3 年ごとに第二価格方式で開かれる。プレイヤーは市場・競売会を眺め、勅令「買い付け」で国庫から買わせる。
 
 ## 構成要素
 
 | 区分 | 名前 | 役割 |
 | --- | --- | --- |
-| 構造体 | `FTradeRoute` | 走っている交易路 1 本：`Merchant`・`HomeCity`・`TargetCity`・`State`（`ETradeLegState`：`Outbound`／`Staying`／`Returning`）・`TurnsStayed`・`TurnsTraveling`・`bPenetrate`・`TotalYielded` |
+| 構造体 | `FTradeRoute` | 走っている交易路 1 本：`Merchant`・`HomeCity`・`TargetCity`・`State`（`ETradeLegState`：`Outbound`／`Staying`／`Returning`）・`TurnsStayed`・`TurnsTraveling`・`TotalYielded` |
 | 列挙 | `ETradeResult` | 開設できない理由：`InvalidCity`・`NotUnlocked`・`SameCity`・`AlreadyHasRoute`・`TooManyRoutes`・`NoCitizenToSend`・`Unreachable`・`Guarded`・`Embargoed`。`Closed` は列挙に残るだけで、現在どこからも返されない |
 | パラメータ | `FTradeParams` / `FMarketParams` / `FCommerceParams` | `Params.csv` の `Trade`・`Market`・`Commerce` 段 |
 | 交易路 | `XWTrade::CanEstablish` / `Establish` | 開設判定（経路探索まで含め、Can と Do の判断を一致させる）と開設。商人は都市に最後に籍を入れた成人 |
-| 交易路 | `XWTrade::TickTradeRoutes` / `TickTradePlanning` | 毎年の往復・滞在・産出・浸透・終了処理／ルール AI がオフのときの自動計画 |
+| 交易路 | `XWTrade::TickTradeRoutes` / `TickTradePlanning` | 毎年の往復・滞在・産出・終了処理／ルール AI がオフのときの自動計画 |
 | 交易路 | `XWTrade::GetRouteGold` / `SetRoutePairHooks` / `FXWRoutePairRegistrar` | 1 本あたりの金貨の計算／外交側が通商・禁輸の判定を登録するフック（交易路から外交は呼ばない） |
 | 道路 | `WalkAndPave`（`TradeRoutes.cpp` 内） | 商人が実際に歩いたマスに `FWorldMap::SetRoad` で道を敷く |
 | 市場 | `XWMarket::GetListed` / `GetPrice` / `GetValue` / `GetBuyback` / `CanReach` / `IsOpenGoods` / `GetMarketsFor` | 出品一覧・売値・見積・都市の買取価格・誰がどこで買えるか |
@@ -80,7 +80,8 @@
 | 往復 | 往路 → 目的都市に `Trade.StayTurns`（3）年滞在 → 復路。往路・復路それぞれ `Trade.MaxTravelTurns`（10）年歩いて着かなければ打ち切り。商人が死ぬ、どちらかの都市がなくなる、両国が禁輸になると、その場で切れる |
 | 産出 | 滞在中の毎年、起点都市に金貨＝（`Trade.GoldPerTurn` 21.6 × 国際倍率 ＋ 効果 `TradeRouteGold`〔交易系統の建物で働く熟練の商人〕＋ 他国行きなら `ForeignTradeRouteGold`〔天然神跡の神涙の湖・金骸城 各 4〕＋ 通商の加算）×（1 ＋ `TradeRoutePct` ÷ 100〔パナマ運河・ゴールデン・ゲート・ブリッジ 各 +20%〕）。国際倍率 `Trade.InternationalMultiplier` は 2、国内は 1。あわせて神性 `Trade.FaithPerTurn`（4）× 国際倍率（パラメータ名は Faith のままだが、出るのは神性） |
 | 商人の取り分 | 金貨の `Trade.MerchantShare`（0.4）が商人の私財に、残りが起点都市に入る。商人が死ねば全額都市へ |
-| 浸透 | 出発前に `bPenetrate` を決めた国際路線だけ、滞在中毎年 `Trade.PenetrationPerTurn`（6）を相手都市の浸透帳簿に積む |
+| 開設の命令 | 都市の命令 `OpenTradeRoute`（`City` 起点都市、`TargetCity` 目的都市）。観測層は、自国が中心マスを見たことのある他の都市ごとに 1 件並べ、ほかの選択肢はない |
+| 交易路が兼ねるもの | 金貨と神性の源・情報源（商人が見たものが自国の認識に入る）・人質（いつ死んでもおかしくない） |
 | 通商・禁輸 | 盟約の系統（`Pacts.cpp` の `FXWRoutePairRegistrar`）が登録したフックで判定（交易路から盟約は呼ばない）。通商中は両国間の路線 1 本あたり金貨 ＋`Pacts.MarketRouteGold`（2）（`GetRouteGold` の最後、収入倍率を掛ける前に加算）。禁輸になると新規は開けず、走っている路線もその場で切れる |
 | 道路 | 商人が毎年実際に歩いたマスに道を敷く（計画だけで歩いていないマスには敷かない）。マスには「ある・ない」だけを記録し、壊れない。道の等級は世界の時代に従う（土の道・石の道・砕石の道・神工の道）。移動コストの詳細は移動の系統が持つ |
 | 計画 | ルール AI がオンなら城主が命じる。オフなら `TickTradePlanning` が自動で計画（人口が `Trade.MinPopulationToSend`（6）未満の都市は出さない） |
@@ -117,14 +118,13 @@
 | 命令 | `MarketBuy`・`MarketSell`・`MarketConsign`・`AuctionSubmit`・`AuctionBid`（気力は使わない） |
 | 保存則 | 品物の場所と持ち主、金貨と珍品の持ち主が変わるだけで、理性は出入りしない |
 | 世界イベント | `ItemBought`・`ItemSold`・`ItemAuctioned` |
-| 作り直し予定 | カードの `refactor` は「重做」（日程未定）。2.0 では交易路がもたらす好感に上限、宝の地図の贈与・強奪、都市封鎖フックの撤去、勅令「買い付け」で人を派遣して参加、を予定（中国語原本「新设计（待落地）」、未実装） |
+| 保留中 | Q-188：宝の地図を贈れる（贈り物で受け取り、見積は市場のもの）。Q-189：宝の地図が奪われる（誰が・どう判定し・奪われた人が知るかは未設計。今は人が地図上で死ぬと品物が落ち、通りかかった人が拾うだけ） |
 
 ## 状態とセーブ
 
 | 状態 | 置き場所 | セーブ |
 | --- | --- | --- |
 | 交易路の一覧 | `FXWWorld::TradeRoutes`（`TArray<FTradeRoute>`） | `TradeRoutes` |
-| 浸透帳簿 | `FXWWorld::PenetrationLedger`（`TMap<FCityHandle, float>`） | `PenetrationLedger` |
 | 道路 | 地図のマス（`FWorldMap::SetRoad`） | 地図と一緒にセーブ |
 | 商業 | `FXWWorld::Commerce`（`FWorldCommerce`）：需給倍率・出品・入札・次の出品 Id・次回開催の年・競売会の名前と都市・開催回数・委託 | `Commerce`（セーブ版 169。170 で `VenueCity` と `Consignments` を追加） |
 | 個人の珍品 | 所持の帳簿 `FXWHoldings::Luxuries`（`XWHoldings::GetOwnLuxury`・`AddOwnLuxury`・`GetOwnLuxuries`） | 所持の帳簿 `Holdings` と一緒にセーブ |

@@ -92,7 +92,7 @@ Command.NotYours4,国の命令は王が出す
 Command.NothingThere,予約にその項目はない
 Command.NothingToPutOff,後回しにできる件はない
 Command.Ok,可能
-Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ（または先に取り下げる）
+Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ
 Command.SameTile,すでにそのマスにいる
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.UnknownAction,そのマスの行動はない（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）

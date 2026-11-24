@@ -53,8 +53,8 @@
 | 区分 | 名前 | 役割 |
 | --- | --- | --- |
 | 改良の定義 | `FImprovementDef`（`World/ImprovementTypes.h`） | 改良表の一行：`Id`、`Yields`、`Housing`、`Effects`（自マスへの加算）、`Tags`、地形条件 `AllowedTerrains` / `AllowedFeatures` / `AllowedElevations` / `TerrainOverrideFeatures`、資源 `bRequiresResource` / `ImprovedResources`、`DamageTakenPct`、`bHaltsEnemies`、災害軽減 `Mitigation`、`bNoWorker`、配置条件 `Placement`。`MatchesTerrain`、`Improves` |
-| 改良表の読み出し | `XWImprovements`（`World/ImprovementTypes.h`、実装 `World/ImprovementContent.cpp`） | `GetAll`、`Find`、`FindId`、`IsKind`、`IsAvailableTo`、`FindImprovementForResource`。読み込み時に `FXWUnlockTargetRegistrar` で「改良 Id が `Improvements.csv` にあるか」を星位図に登録 |
-| 改良の工事 | `XWImprove`（`World/Improving`）、`EImproveResult` | 判定 `CanBuildAt` / `CheckPlacement` / `CanStart`、開始 `Start` / `StartTileWork`、価格 `GetGoldCost` / `GetRepairCost`、`IsTileBeingWorked`、任務種別 `GetTileWorkKind` / `GetQuickWorkKind` / `IsTileWorkKind`、放棄判定 `TickTileWorks`、破壊 `Pillage`、AI 用 `SuggestImprovement`、外部フック `SetHooks`（`FBuiltHook` 完成直後、`FOutsideCheck` 国境外で建てられるか。`FXWImprovementHooksRegistrar` で登録） |
+| 改良表の読み出し | `XWImprovements`（`World/ImprovementTypes.h`、実装 `World/ImprovementContent.cpp`） | `GetAll`、`Find`、`FindId`、`IsKind`。読み込み時に `FXWUnlockTargetRegistrar` で「改良 Id が `Improvements.csv` にあるか」を星位図に登録 |
+| 改良の工事 | `XWImprove`（`World/Improving`）、`EImproveResult` | 判定 `CanBuildAt` / `CheckPlacement` / `CanStart`、開始 `Start` / `StartTileWork`、価格 `GetGoldCost` / `GetRepairCost`、`IsTileBeingWorked`、任務種別 `GetTileWorkKind` / `GetQuickWorkKind` / `IsTileWorkKind`、放棄判定 `TickTileWorks`、破壊 `Pillage` |
 | マスでの行動 | `XWUnitAction`（`World/UnitActions`）、`EUnitAction`、`EUnitActionResult`、`FUnitActionOutcome`、`FUnitActionParams` | 行動：`ClearWoods`（森の伐採）、`ClearRainforest`（熱帯雨林の伐採）、`DrainMarsh`（湿原の干拓）、`HarvestCopper` / `HarvestStone` / `HarvestFarmBonus`（収穫）。`GetUnlockId`、`IsUnlocked`、`CanDo`（その人が今できるか）、`CanDoAt`（その文明がそのマスでできるか）、`GetAvailable`（足元でできる行動の一覧。パネルと AI が共用）、`Perform`（開始） |
 | 配置条件 | `XWPlacement`（`World/Placement`）、`FPlacementCond`、`FPlacementGroups` | `Parse`、`Check`。`A ; B \| C` = A かつ（B または C）。改良表・建物表・構築神跡表の `Placement` 列が共用 |
 | マスの状態 | `FTile::Improvement`、`FTile::bImprovementPillaged`（`World/TileTypes.h`） | マス上の改良と破壊済みの印。`GetWorkingImprovement` は破壊済みなら「なし」を返す |
@@ -86,9 +86,9 @@
 | ルール | 内容 |
 | --- | --- |
 | 改良の工事は任務 | 自国領土内のそのマスに立つ人が命じる（`XWImprove::Start`）。確認：建てられるか（`CanBuildAt`）、その人が他の任務中でないか、そのマスを誰かが工事中でないか、そのマスが属する城の城庫（首都は国庫）に金貨が足りるか。`District.ImprovementGold` = 50 を払い（一律の価格、仮置き）、任務 `TileWork` を開く（一年で完成。期限 = 既定の回合数 × `District.TileWorkDeadlineFactor` 2）。その人のこの回合の移動力は尽きる。進み具合は筋力・耐久で決まる（任務骨格の式）。任務完了時にそのマスにまだ建てられれば完成 |
-| 修復 | 破壊された改良（改良なしとして扱う）も人を送って直す。同じ種類をもう一度修めるのが修復（`CanBuildAt` が「このマスはこの種類で、壊れている」を認める）。価格も任務も同じで、完了で破壊済みの印が消える。修復費（災害の救済見積もりも読む）= `ImprovementGold` ×（1 + 効果 `RepairCostPct` %）（`XWImprove::GetRepairCost`）。生産キューでは修復しない |
+| 修復 | 破壊された改良（改良なしとして扱う）も人を送って直す。同じ種類をもう一度修めるのが修復（`CanBuildAt` が「このマスはこの種類で、壊れている」を認める）。価格も任務も同じで、完了で破壊済みの印が消える。修復費（災害の救済見積もりも読む）= `ImprovementGold`（`XWImprove::GetRepairCost`）。生産キューでは修復しない |
 | 離れたら放棄 | 毎回合、任務の進行の前に（`XWImprove::TickTileWorks`）：工事の人がそのマスにいない（立ち去った・入城した・死んだ）か、そのマスにもう建てられない（領土を失った・他人が先に建てた・建物が建った）なら任務は放棄、金貨は戻らない |
-| 伐採・干拓・収穫 | 同じ流れ：そのマスに立つ人が命じ（`XWUnitAction::Perform`）、任務 `TileWorkQuick` を開く（費用なし）、移動力は尽きる。完了時にまだできれば（`CanDoAt`：解放済み・自国領土・足元に対象がある）産出を渡し、地形の特徴や資源を取り除く。産出はそのマスの属する城へ：森林は生産力のみ、熱帯雨林は食料と生産力を半分ずつ（`UnitAction.RainforestFoodShare` 0.5）、湿原は食料のみ（`MarshFoodScale` 1）。収穫は資源ごとの産出の種類で分ける（食料は城へ、生産力は建設中の項目へ、その他はその城の城庫、首都は国庫へ）。量 = `UnitAction.ClearBaseYield`（20）に効果 `ClearYield` と所属の城の `ClearYieldPct` を掛ける。城に建設中の項目がなければ生産力は失われる |
+| 伐採・干拓・収穫 | 同じ流れ：そのマスに立つ人が命じ（`XWUnitAction::Perform`）、任務 `TileWorkQuick` を開く（費用なし）、移動力は尽きる。完了時にまだできれば（`CanDoAt`：解放済み・自国領土・足元に対象がある）産出を渡し、地形の特徴や資源を取り除く。産出はそのマスの属する城へ：森林は生産力のみ、熱帯雨林は食料と生産力を半分ずつ（`UnitAction.RainforestFoodShare` 0.5）、湿原は食料のみ（`MarshFoodScale` 1）。収穫は資源ごとの産出の種類で分ける（食料は城へ、生産力は建設中の項目へ、その他はその城の城庫、首都は国庫へ）。量 = `UnitAction.ClearBaseYield`（20）に文明の効果 `ClearYield` を適用したもの。城に建設中の項目がなければ生産力は失われる |
 | 住居 | 麦畑・漁村・牧場・猟場・果樹園は所属の城に住居 0.5 ずつ（`Housing` 列、破壊済みは数えない） |
 | 人の要らない改良（`NoWorker` 列） | 堤防・水路：産出せず、耕せず（`IsTileWorkable` が認める）、そのマスを占有する |
 | 災害の軽減（`Mitigation` 列） | 効果骨格の書式でマス範囲の語だけ。数は守るマス数：堤防 `FloodGuard 1` は自マスと隣の浸水マスを守る（洪水で壊れず、大水に数えない）。水路 `DroughtGuard 2` は 2 マス以内の耕作マスで旱魃の減収なし。伐採場 `FireSpreadBlock 2` は 2 マス以内で大火が広がらず、`FireChancePct -50` は 2 マス以内の出火確率半減。破壊済みのものは守らない。災害の系統が読む（`XWDisasters::IsGuarded`） |
@@ -100,7 +100,6 @@
 | 加算の条件「改良」 | 効果骨格の条件 `Improvement`（マス）：そのマスに有効なこの種類の改良がある。この系統が効果骨格に登録する |
 | 配置条件 | `Placement` 列は `World/Placement`（`XWPlacement::Parse / Check`）。条件 `MinCenter:N`・`MaxCenter:N`・`NearCenter`・`NearBuilding:<建物の線>+…`・`WithinFeature:<地形の特徴>`・`NearResource:<資源>+…`・`NearImprovement:<改良>+…`・`River`・`Lake`・`Sea`・`High`・`Low`・`Wet` |
 | 規則 AI | 城主が城ごとに人を送る（`DispatchJobs`：収益の十分なマスを選び、その城の城庫が価格を払えるときだけ）。洪水・旱魃・火災の起こりうる城では、まだ守られていないマスへの堤防・水路・伐採場に `MitigationBonus`（8、仮置き）を加える。破壊された同種の改良も候補（修復）。送られた人は着いたら命じ、工事中はその場を動かない |
-| 再設計待ち | 中国語カードのヘッダは `refactor: 重做`、`redo: 未排期`。未実装：採掘場・牧場・猟場を資源と地形の特徴で旧採石場・旧野営地の見た目にする（美術待ち）、蒸気時代の葉「新式農耕」「鉱冶」（B6 待ち）、荘園（古典の改良。Q-112） |
 
 ## 状態とセーブ
 
@@ -122,7 +121,7 @@
 | `Enums.csv` | `Enum.EWorldEventKind.ImprovementPillaged`、`Enum.ECommandVerb.Improve` | 出来事「改良が破壊された」、命令「改良を建てる」 |
 | `Data.csv` | `ErrandKinds.TileWork.Name`、`ErrandKinds.TileWorkQuick.Name` | 任務名（改良の建設・土地の整備） |
 | `Data.csv` | `UnlockTexts.<行動>.Name` / `.Text`（`ClearWoods` など） | 星位図の解放説明 |
-| `Data.csv` | `LedgerReasons.Improve`、`LedgerReasons.Harvest`、`ModifierConditions.Improvement.Name`、`ModifierEffects.RepairCostPct.Name`、`ModifierEffects.ClearYield.Name` | 国庫の出納の事由、効果・条件の表示名 |
+| `Data.csv` | `LedgerReasons.Improve`、`LedgerReasons.Harvest`、`ModifierConditions.Improvement.Name`、`ModifierEffects.ClearYield.Name` | 国庫の出納の事由、効果・条件の表示名 |
 | `Game.csv` | `Lens.HasImprovement`、`Lens.Pillaged`、`Lens.ImproveOption`、`Lens.ImproveLocked`、`Lens.DistrictHere`、`Lens.TileReserved`、`MapLabel.Work` | 改良レンズの説明、地図の工事現場ラベル |
 | `UI_City.csv` | `UI.City.BlockImprovements`、`Ruined`、`RuinedOne`、`Fixing`、`TileNo` | 都市パネルの改良ブロック |
 | `UI_Tile.csv` | `UI.Tile.Improvement`、`UI.Tile.Pillaged` | タイル小カード |

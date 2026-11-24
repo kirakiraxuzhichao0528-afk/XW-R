@@ -95,7 +95,7 @@ Command.NotYours4,国家指令由王下达
 Command.NothingThere,队列里没有该项
 Command.NothingToPutOff,没有可暂缓的事务
 Command.Ok,可以
-Command.OneAtATime,一次只能排一项，完成后再选（或先撤下）
+Command.OneAtATime,一次只能排一项，完成后再选
 Command.SameTile,已在该地块
 Command.TooClose,与「{City}」的距离不足 {Distance} 格
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
