@@ -54,34 +54,18 @@ namespace
 	float DossierRecency(const FXWWorld& World, const FDossierEntry& E) { return FMath::Pow(DossierParams().RecencyDecay, static_cast<float>(FMath::Max(0, World.GetCurrentTurn() - E.Turn))); }
 
 	FString DossierNameOf(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Name : FString(); }
+	FString DossierCityOf(const FXWWorld& World, FCityHandle H) { const FCity* C = World.GetCities().Find(H); return C ? C->Name : FString(); }
 
-	/** 「和谁」「在哪座城」的尾巴（空的那一项不写） */
-	FString DossierTail(const FXWWorld& World, FPersonHandle Other, FCityHandle CityHandle)
-	{
-		FString Out;
-		const FString OtherName = DossierNameOf(World, Other);
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!OtherName.IsEmpty()) { Out += XWText::StrF(TEXT("Prompt.Dossier.With"), FFormatNamedArguments{ { TEXT("Other"), FText::FromString(OtherName) } }); }
-		if (City) { Out += XWText::StrF(TEXT("Prompt.Dossier.At"), FFormatNamedArguments{ { TEXT("City"), FText::FromString(City->Name) } }); }
-		return Out;
-	}
-
-	/** 一件世界事件的一句话（文字表 `Prompt.Dossier.<种类>`，对方那一边 `.Other`；Other = 另一个人） */
-	FString DossierEventText(const FXWWorld& World, const FWorldEvent& E, FPersonHandle Other, bool bOtherSide)
-	{
-		const FString Key = FString(TEXT("Prompt.Dossier.")) + GetWorldEventKindId(E.Kind) + (bOtherSide ? TEXT(".Other") : TEXT(""));
-		return XWText::StrF(TEXT("Prompt.Dossier.Turn"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
-			+ XWText::StrF(*Key, FFormatNamedArguments{ { TEXT("Other"), FText::FromString(DossierNameOf(World, Other)) } })
-			+ DossierTail(World, FPersonHandle(), E.City);
-	}
+	const FString ExperiencePrefix(TEXT("Experience."));
 
 	void OnDossierEvent(FXWWorld& World, const FWorldEvent& E)
 	{
 		const FName Kind(GetWorldEventKindId(E.Kind));
 		const FDossierEventDef* Def = FindDossierDef(Kind);
 		if (!Def) { return; }
-		if (World.GetEntities().FindPerson(E.Person)) { XWDossier::Add(World, E.Person, Kind, DossierEventText(World, E, E.Other, false), Def->Importance); }
-		if (Def->bBoth && World.GetEntities().FindPerson(E.Other)) { XWDossier::Add(World, E.Other, Kind, DossierEventText(World, E, E.Person, true), Def->Importance); }
+		const FString City = DossierCityOf(World, E.City);
+		if (World.GetEntities().FindPerson(E.Person)) { XWDossier::Add(World, E.Person, Kind, false, DossierNameOf(World, E.Other), City, Def->Importance); }
+		if (Def->bBoth && World.GetEntities().FindPerson(E.Other)) { XWDossier::Add(World, E.Other, Kind, true, DossierNameOf(World, E.Person), City, Def->Importance); }
 	}
 
 	FXWEventListenerRegistrar GDossierListen(&OnDossierEvent, nullptr);
@@ -91,15 +75,17 @@ namespace
 namespace XWDossier
 {
 
-void Add(FXWWorld& World, FPersonHandle Person, FName Kind, const FString& Text, float Importance)
+void Add(FXWWorld& World, FPersonHandle Person, FName Kind, bool bOtherSide, const FString& Other, const FString& City, float Importance)
 {
 	FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || P->IsMonster() || Text.IsEmpty()) { return; }
+	if (!P || P->IsMonster() || Kind.IsNone()) { return; }
 	TArray<FDossierEntry>& List = P->Experiences.Notes;   // 一生记录
 	FDossierEntry& E = List.AddDefaulted_GetRef();
 	E.Turn = World.GetCurrentTurn();
 	E.Kind = Kind;
-	E.Text = Text;
+	E.bOtherSide = bOtherSide;
+	E.Other = Other;
+	E.City = City;
 	E.Importance = FMath::Clamp(Importance, 0.0f, 1.0f);
 	while (List.Num() > FMath::Max(1, DossierParams().MaxEntries))   // 满了：丢 重要 × 最近 最低的（同分丢旧的）
 	{
@@ -116,12 +102,30 @@ void Add(FXWWorld& World, FPersonHandle Person, FName Kind, const FString& Text,
 
 void OnExperience(FXWWorld& World, FPersonHandle Person, const FExperienceDef& Def, FPersonHandle Other, FCityHandle City)
 {
-	const FName Kind(*(FString(TEXT("Experience.")) + Def.Id.ToString()));
+	const FName Kind(*(ExperiencePrefix + Def.Id.ToString()));
 	const FDossierEventDef* D = FindDossierDef(Kind);
-	const FString Text = XWText::StrF(TEXT("Prompt.Dossier.Turn"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
-		+ XWText::StrF(TEXT("Prompt.Dossier.Experience"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(Def.Name) } })
-		+ DossierTail(World, Other, City);
-	Add(World, Person, Kind, Text, D ? D->Importance : DossierParams().DefaultImportance);
+	Add(World, Person, Kind, false, DossierNameOf(World, Other), DossierCityOf(World, City), D ? D->Importance : DossierParams().DefaultImportance);
+}
+
+FString Describe(const FDossierEntry& Entry, EUse Use)
+{
+	const FString Culture = Use == EUse::Prompt ? FString(XWText::SourceLanguage) : XWText::GetLanguage();
+	const FText Other = FText::FromString(Entry.Other);
+	FString Out = Use == EUse::Prompt ? XWText::StrFIn(Culture, TEXT("Dossier.Turn"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(Entry.Turn) } }) : FString();
+	const FString Kind = Entry.Kind.ToString();
+	if (Kind.StartsWith(ExperiencePrefix))   // 经历：经历名 +（和谁）
+	{
+		const FString NameKey = TEXT("Experiences.") + Kind.RightChop(ExperiencePrefix.Len()) + TEXT(".Name");
+		Out += XWText::StrFIn(Culture, TEXT("Dossier.Experience"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(XWText::StrIn(Culture, *NameKey)) } });
+		if (!Entry.Other.IsEmpty()) { Out += XWText::StrFIn(Culture, TEXT("Dossier.With"), FFormatNamedArguments{ { TEXT("Other"), Other } }); }
+	}
+	else   // 世界事件：对方名字在句子里
+	{
+		const FString Key = TEXT("Dossier.") + Kind + (Entry.bOtherSide ? TEXT(".Other") : TEXT(""));
+		Out += XWText::StrFIn(Culture, *Key, FFormatNamedArguments{ { TEXT("Other"), Other } });
+	}
+	if (!Entry.City.IsEmpty()) { Out += XWText::StrFIn(Culture, TEXT("Dossier.At"), FFormatNamedArguments{ { TEXT("City"), FText::FromString(Entry.City) } }); }
+	return Out;
 }
 
 void Select(const FXWWorld& World, FPersonHandle Person, TArray<const FDossierEntry*>& Out)
@@ -155,7 +159,7 @@ FString ExportJson(const FXWWorld& World)
 			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetNumberField(TEXT("turn"), E.Turn);
 			O->SetStringField(TEXT("kind"), E.Kind.ToString());
-			O->SetStringField(TEXT("text"), E.Text);
+			O->SetStringField(TEXT("text"), Describe(E, EUse::Prompt));
 			O->SetNumberField(TEXT("importance"), E.Importance);
 			Entries.Add(MakeShared<FJsonValueObject>(O));
 		}

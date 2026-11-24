@@ -3,6 +3,8 @@
 // 开发命令 · 城、国库、星位、时代、修改器、建造与项目、术式、装备与安抚物、物资
 #include "Game/XWDevCommands.h"
 
+#include "World/Institutions.h"
+
 namespace
 {
 	/** 中立构筑池的术式：Id（Skill.200097）或中文名（迫近）都认 */
@@ -312,6 +314,19 @@ namespace
 	}
 
 	// --- XW.Progress.Show / Grant ------------------------------------------------
+	/** 立机构（截图、测流程用：议事会要元老院、密令要影の聖典）；不查解锁 */
+	void InstFound(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = XWDev::GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Inst.Found <institution Id, e.g. Inst.Senate> [civ]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWDev::ParseCiv(World, Args, 1);
+		const FName Id(*Args[0]);
+		if (!XWInstitutions::Find(Id)) { XW_DEV_LOG(TEXT("Unknown institution %s"), *Args[0]); return; }
+		const bool bOk = XWInstitutions::Found(World, Civ, Id, TEXT("Dev"));
+		XW_DEV_LOG(TEXT("%s %s"), *Args[0], bOk ? TEXT("founded") : TEXT("already founded or superseded"));
+	}
+
 	void ProgressShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -866,6 +881,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonaTags, "XW.PersonaTags", "Persona tags (2.0 B3-9): how many people carry each written tag. Usage: XW.PersonaTags", PersonaTagsCmd)
 	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries; cities [year] = every city's gold in / out by reason for a year (L4)", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
+	XW_DEV_COMMAND(GXWDevInstFound, "XW.Inst.Found", "Founds an institution at once, unlock not checked (screenshots: the council needs Inst.Senate, secret orders Inst.SecretGuard). Usage: XW.Inst.Found <institution Id> [civ]", InstFound)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)
 	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "Grants nodes at once (with prerequisites). Usage: XW.Progress.Grant <node Id | all> [civ]", ProgressGrant)
 	XW_DEV_COMMAND(GXWDevBuild, "XW.Build", "Builds or upgrades a building at once. Usage: XW.Build <city> <building Id> [tile]", Build)

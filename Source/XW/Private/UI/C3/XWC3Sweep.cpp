@@ -24,7 +24,7 @@ namespace XWC3SweepImpl
 
 	// 名字 = 文件名里的界面名；命令 = 打开它的控制台命令（空 = 只截当前，例如年里大地图）
 	const FShot Shots[] = {
-		{ TEXT("Board"), TEXT("XW.UI.Show Board") },
+		{ TEXT("Board"), TEXT("XW.Inst.Found Inst.Senate|XW.UI.Show Board") },   // 议事会是固定的第三段：元老院要在进临世之前立，段才排得进去
 		{ TEXT("BoardCourt"), TEXT("XW.UI.Show BoardCourt") },
 		{ TEXT("BoardMenu"), TEXT("XW.UI.Show BoardMenu") },
 		{ TEXT("CourtEntry"), TEXT("XW.UI.Show CourtEntry") },
@@ -34,22 +34,23 @@ namespace XWC3SweepImpl
 		{ TEXT("OracleCard"), TEXT("XW.UI.Show OracleCard") },
 		{ TEXT("OracleHover"), TEXT("XW.UI.Show OracleHover") },
 		{ TEXT("Memorials"), TEXT("XW.Court goto Seg.Memorials|XW.UI.Show Memorials") },
+		{ TEXT("Council"), TEXT("XW.UI.Show Council") },   // 固定段：要在批阅文书之前截（截文书会把固定段走完）
 		{ TEXT("Docs"), TEXT("XW.UI.Show Docs") },
 		{ TEXT("DocsOthers"), TEXT("XW.Court goto Seg.Docs|XW.UI.Show DocsOthers") },
 		{ TEXT("DocsYear"), TEXT("XW.UI.Show DocsYear") },
-		{ TEXT("Council"), TEXT("XW.Court goto Seg.Council|XW.UI.Show Council") },
 		{ TEXT("Summons"), TEXT("XW.UI.Show Summons") },
 		{ TEXT("SmallCouncil"), TEXT("XW.UI.Show SmallCouncil") },
 		{ TEXT("Talk"), TEXT("XW.Talk open Council -|XW.UI.Show Talk") },
 		{ TEXT("Edict"), TEXT("XW.UI.Show Edict") },
 		{ TEXT("EdictStep2"), TEXT("XW.UI.Show Edict|XW.UI.Show EdictGate.Gate.Policy") },
-		{ TEXT("SecretOrder"), TEXT("XW.UI.Show SecretOrder") },
+		{ TEXT("SecretOrder"), TEXT("XW.Inst.Found Inst.SecretGuard|XW.UI.Show SecretOrder") },   // 密令段要先立影の聖典
+		{ TEXT("GodWar"), TEXT("XW.UI.Show GodWar") },   // 神战是谕令单里的一门：临世还开着时截
 		{ TEXT("CourtEnd"), TEXT("XW.UI.Show CourtEnd") },
 		{ TEXT("Map"), TEXT("XW.Court end|XW.UI.Show Lens Map|XW.UI.Show Hud Full") },   // 临世结束后常驻层才在：地图、透镜图例、万门归一放到这里
 		{ TEXT("MapLegend"), TEXT("XW.UI.Show LensLegend") },
 		{ TEXT("MapLegendOff"), TEXT("XW.UI.Show LensLegend") },   // 再按一次收起图例，后面的截图不被它挡
 		{ TEXT("AllGates"), TEXT("XW.UI.Show AllGates") },
-		{ TEXT("OracleReveal"), TEXT("XW.UI.Show AllGatesCancel|XW.UI.Show OracleReveal") },
+		{ TEXT("OracleReveal"), TEXT("XW.UI.Show AllGatesCancel|XW.Court card HighPriestess Cups|XW.Court power LookPerson|XW.UI.Show OracleReveal") },   // 先换一张能用权能完成的牌、完成它
 		{ TEXT("YearReport"), TEXT("XW.UI.Show YearReport") },
 		{ TEXT("YearReport2"), TEXT("XW.UI.Show YearReport|XW.UI.Show YearPage.2") },
 		{ TEXT("Events"), TEXT("XW.UI.Show EventCard WarOnUs") },   // 大事卡队列空时整屏没东西：截一张样例卡
@@ -65,8 +66,7 @@ namespace XWC3SweepImpl
 		{ TEXT("Diplomacy"), TEXT("XW.UI.Show Diplomacy") },
 		{ TEXT("DiplomacyWars"), TEXT("XW.UI.Show Diplomacy Wars") },
 		{ TEXT("Stars"), TEXT("XW.UI.Show Stars") },
-		{ TEXT("GodWar"), TEXT("XW.UI.Show GodWar") },
-		{ TEXT("Battle"), TEXT("XW.UI.Show Battle") },
+		{ TEXT("Battle"), TEXT("XW.Battle.Sample|XW.UI.Show Battle") },   // 新开局没有仗：记一场样例仗
 		{ TEXT("BattleResult"), TEXT("XW.UI.Show BattleResult") },
 		{ TEXT("Market"), TEXT("XW.UI.Show Market") },
 		{ TEXT("MarketAuction"), TEXT("XW.UI.Show Market Auction") },

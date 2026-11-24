@@ -93,4 +93,6 @@ namespace XWBattleLog
 	XWCORE_API int32 GetLatestTurn(const FXWWorld& World);
 	/** Viewer 看得到的那一年的仗（Turn = INDEX_NONE 取最近一年）：本国在打的，或两方本国都接触过的；本国的排前面 */
 	XWCORE_API void GetVisible(const FXWWorld& World, FCivilizationHandle Viewer, int32 Turn, TArray<const FBattleRecord*>& Out);
+	/** 开发命令：记一场样例仗（Ours 对 Foe 两轮，第二轮 Foe 倒下），只进观战记录、不改人不碰随机流；截图核界面用 */
+	XWCORE_API void AddSample(FXWWorld& World, FPersonHandle Ours, FPersonHandle Foe);
 }

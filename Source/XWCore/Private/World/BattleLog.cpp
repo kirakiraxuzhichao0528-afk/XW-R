@@ -218,6 +218,44 @@ namespace XWBattleLog
 		return Best;
 	}
 
+	void AddSample(FXWWorld& World, FPersonHandle Ours, FPersonHandle Foe)
+	{
+		const FPerson* A = World.GetEntities().FindPerson(Ours);
+		const FPerson* B = World.GetEntities().FindPerson(Foe);
+		if (!A || !B) { return; }
+		FLog& L = LogOf(World);
+		Roll(L, World.GetCurrentTurn());
+		FBattleRecord& R = L.Records.AddDefaulted_GetRef();
+		R.Turn = World.GetCurrentTurn();
+		R.CivA = A->Civilization;
+		R.CivB = B->IsMonster() ? FCivilizationHandle() : B->Civilization;
+		R.Tile = A->TileIndex;
+		auto Unit = [](FPersonHandle H, const FPerson& P, float Health)
+		{
+			FBattleUnit U;
+			U.Person = H; U.Civ = P.Civilization; U.Name = P.Name; U.Tile = P.TileIndex; U.bMonster = P.IsMonster();
+			U.MaxHealth = FMath::Max(1.0f, P.GetHeldDivinity()); U.Health = FMath::Clamp(Health, 0.0f, U.MaxHealth); U.Morale = 60.0f; U.bStanding = U.Health > 0.0f;
+			return U;
+		};
+		const float HA = FMath::Max(1.0f, A->GetHeldDivinity()), HB = FMath::Max(1.0f, B->GetHeldDivinity());
+		for (int32 Round = 1; Round <= 2; ++Round)
+		{
+			FBattleRound& Rd = R.Rounds.AddDefaulted_GetRef();
+			Rd.Round = Round;
+			Rd.Order = { Ours, Foe };
+			Rd.Units = { Unit(Ours, *A, Round == 1 ? HA : HA * 0.8f), Unit(Foe, *B, Round == 1 ? HB : HB * 0.5f) };
+		}
+		auto Act = [&R](int32 Round, EBattleActKind Kind, FPersonHandle Actor, FPersonHandle Target, float Amount)
+		{
+			FBattleAct& X = R.Acts.AddDefaulted_GetRef();
+			X.Round = Round; X.Kind = Kind; X.Actor = Actor; X.Target = Target; X.Amount = Amount;
+		};
+		Act(1, EBattleActKind::Hit, Ours, Foe, HB * 0.5f);
+		Act(1, EBattleActKind::Hit, Foe, Ours, HA * 0.2f);
+		Act(2, EBattleActKind::Hit, Ours, Foe, HB * 0.5f);
+		Act(2, EBattleActKind::Downed, Ours, Foe, 0.0f);
+	}
+
 	void GetVisible(const FXWWorld& World, FCivilizationHandle Viewer, int32 Turn, TArray<const FBattleRecord*>& Out)
 	{
 		Out.Reset();

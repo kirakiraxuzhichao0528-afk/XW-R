@@ -51,10 +51,15 @@ struct FExperienceTotal
 struct FDossierEntry
 {
 	int32 Turn = 0;
+	/** 世界事件种类（`DossierEvents.csv` 的 Kind）或 `Experience.<经历 Id>` */
 	FName Kind;
-	FString Text;
+	/** 两个人的事记在对方那一边（句子取 `Dossier.<种类>.Other`） */
+	bool bOtherSide = false;
+	/** 对方与城的名字：记下那一刻的快照（人、城以后可能没了；名字不跟语言换） */
+	FString Other;
+	FString City;
 	float Importance = 0.0f;
-	friend FArchive& operator<<(FArchive& Ar, FDossierEntry& E) { Ar << E.Turn << E.Kind << E.Text << E.Importance; return Ar; }
+	friend FArchive& operator<<(FArchive& Ar, FDossierEntry& E) { Ar << E.Turn << E.Kind << E.bOtherSide << E.Other << E.City << E.Importance; return Ar; }
 };
 
 /** 一个人的一生记录：经历的段与次数 + 角色档案的句子，一份 */

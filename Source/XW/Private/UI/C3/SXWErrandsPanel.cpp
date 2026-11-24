@@ -135,9 +135,9 @@ namespace XWC3ErrandsImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SOverlay)
-				// 摘要紧跟块名、放不下用省略号，悬停出整句（「近 5 年已完成」的数字串会被切掉半个字）
+				// 摘要紧跟块名、放不下就折行（「近 5 年已完成」的数字串长），悬停出整句
 				+ SOverlay::Slot()[SNew(SFold).Title(Title).bSummaryLeft(true).bOpen(bOpen)
-					.Summary(WithTip(SNew(STextBlock).Text(Sum).Font(Sans(ESize::S, bRed)).ColorAndOpacity(FSlateColor(bRed ? Bad : Dim)).OverflowPolicy(ETextOverflowPolicy::Ellipsis),
+					.Summary(WithTip(SNew(STextBlock).Text(Sum).Font(Sans(ESize::S, bRed)).ColorAndOpacity(FSlateColor(bRed ? Bad : Dim)).AutoWrapText(true),
 						[Title, Sum](int32) { FTipContent C; C.Title = Title; C.Rows.Add(Label(Sum, Sans(ESize::M), XWTheme::Text, true, 260.f)); return C; }))
 					[Content]]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(-4.f, -4.f, 0.f, 0.f))[Dot(bRed)]

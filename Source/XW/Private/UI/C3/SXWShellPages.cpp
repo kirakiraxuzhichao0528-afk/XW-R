@@ -112,7 +112,7 @@ namespace XWC3ShellPagesImpl
 		void Construct(const FArguments& A)
 		{
 			bRibbon = A._bRibbon; bEnabled = A._bEnabled; bSelected = A._bSelected; OnClicked = A._OnClicked; OnHovered = A._OnHovered;
-			const float W = bRibbon ? 380.f : 360.f, H = bRibbon ? 62.f : 54.f;
+			const float W = bRibbon ? 380.f : 360.f, H = (bRibbon ? 62.f : 54.f) + (A._Note.IsEmpty() ? 0.f : 16.f);   // 有说明的项加高一行，红字不压底边
 			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
 			if (bRibbon)
 			{
@@ -360,10 +360,10 @@ namespace XWC3ShellPagesImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 10.f, 4.f, 0.f)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(150.f)[Label(Name, Sans(ESize::M), Dim)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(170.f).Padding(0.f, 0.f, 12.f, 0.f)[Label(Name, Sans(ESize::M), Dim)]]   // 名与控件之间留 12（日文「ウィンドウモード」不贴控件）
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Control]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(154.f, 4.f, 0.f, 0.f)[SNew(SBox).Visibility(Note.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Note, Sans(ESize::S), Dim, true, 640.f)]]
+			+ SVerticalBox::Slot().AutoHeight().Padding(174.f, 4.f, 0.f, 0.f)[SNew(SBox).Visibility(Note.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(Note, Sans(ESize::S), Dim, true, 640.f)]]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line2))]];
 	}
 
@@ -686,7 +686,7 @@ namespace XWC3ShellPagesImpl
 			{
 				const FString Blocked = XWC3Shell::GetHost().SaveBlocked ? XWC3Shell::GetHost().SaveBlocked() : FString();
 				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(T(TEXT("UI.Saves.Name")), Sans(ESize::M), Dim)];
-				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(320.f)[TextBox(Name, false, [this](const FString& V) { Name = V.Left(XWSaveFile::MaxNameLength); })]];
+				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(280.f)[TextBox(Name, false, [this](const FString& V) { Name = V.Left(XWSaveFile::MaxNameLength); })]];
 				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(Picked.IsEmpty() ? TEXT("UI.Shell.Save") : TEXT("UI.Saves.Overwrite")))
 					.bEnabled(Blocked.IsEmpty()).Why(FText::FromString(Blocked)).OnClicked(FSimpleDelegate::CreateLambda([this]() { DoSave(); }))];
 			}
@@ -695,7 +695,7 @@ namespace XWC3ShellPagesImpl
 				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled(Sel && Sel->IsLoadable()).Why(T(TEXT("UI.Saves.PickFirst")))
 					.OnClicked(FSimpleDelegate::CreateLambda([this]() { DoLoad(Picked); }))];
 			}
-			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Saves.Delete"))).bEnabled(Sel != nullptr).Why(T(TEXT("UI.Saves.PickFirst")))
+			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Saves.Delete"))).bEnabled(Sel != nullptr).Why(bSave ? T(TEXT("UI.Saves.PickFirst")) : FText::GetEmpty())   // 读档页「读取」下已写同一句原因，这里不重复
 				.OnClicked(FSimpleDelegate::CreateLambda([this]() { DoDelete(); }))];
 			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSaves::Back))];
 

@@ -131,7 +131,7 @@
 | `Core.csv` | `MemorialCauses.Omen.Short`、`Memo.Omen.{Said,Brief,Inner.True}` | 上奏「異象」（予兆）の文 |
 | `UI_Person.csv` | `UI.Person.{GateGazed,NeedGazed,WantGaze,Term.Boon}` | 人物パネルの表示 |
 | `UI_StarChart.csv` | `UI.Stars.Term.Gaze`、`UI.Stars.Need.Gazed`、`UI.Stars.NeedShort.Gazed` | 星位図の昇格条件 |
-| `Prompt.csv`（`zh-Hans` のみ） | `Prompt.Dossier.GodGazed` | 人物の生涯記録（`DossierEvents.csv` の `GodGazed` 行、大規模言語モデル向け） |
+| `Dossier.csv`（中国語・日本語） | `Dossier.GodGazed` | 人物の生涯記録（`DossierEvents.csv` の `GodGazed` 行、大規模言語モデル向け） |
 
 ## 画面
 

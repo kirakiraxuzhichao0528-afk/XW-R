@@ -39,6 +39,9 @@ namespace XWText
 	/** 带命名占位符的文字 */
 	XWCORE_API FText Format(const TCHAR* Key, const FFormatNamedArguments& Args);
 	XWCORE_API FString StrF(const TCHAR* Key, const FFormatNamedArguments& Args);
+	/** 指定语言的文字（那种语言 → 中文 → `{键}`）：给大模型的提示词一律中文、和界面语言无关时用 */
+	XWCORE_API FString StrIn(const FString& Culture, const TCHAR* Key);
+	XWCORE_API FString StrFIn(const FString& Culture, const TCHAR* Key, const FFormatNamedArguments& Args);
 
 	/** 整数参数（不加千分位：回合 1000 写 1000 不写 1,000） */
 	XWCORE_API FText Int(int32 Value);

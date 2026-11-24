@@ -73,6 +73,14 @@ namespace
 		}
 	}
 
+	const FString* FindIn(const FString& Culture, const TCHAR* Key)
+	{
+		if (!Loaded()) { TArray<FString> Errors; Reload(Errors); XWData::LogErrors(TEXT("Text"), Errors); }
+		if (const FTextTableMap* Cur = Tables().Find(Culture)) { if (const FString* S = Cur->Find(Key)) { return S; } }
+		if (const FTextTableMap* Src = Tables().Find(SourceLanguage)) { if (const FString* S = Src->Find(Key)) { return S; } }
+		return nullptr;
+	}
+
 	const FString* Find(const TCHAR* Key)
 	{
 		if (!Loaded()) { TArray<FString> Errors; Reload(Errors); XWData::LogErrors(TEXT("Text"), Errors); }
@@ -168,6 +176,19 @@ FText Format(const TCHAR* Key, const FFormatNamedArguments& Args)
 FString StrF(const TCHAR* Key, const FFormatNamedArguments& Args)
 {
 	return Format(Key, Args).ToString();
+}
+
+FString StrIn(const FString& Culture, const TCHAR* Key)
+{
+	const FString* S = FindIn(Culture, Key);
+	return S ? *S : Missing(Key);
+}
+
+FString StrFIn(const FString& Culture, const TCHAR* Key, const FFormatNamedArguments& Args)
+{
+	const FString* S = FindIn(Culture, Key);
+	if (!S) { return Missing(Key); }
+	return FText::Format(FTextFormat::FromString(*S), Args).ToString();
 }
 
 bool Has(const TCHAR* Key) { return Find(Key) != nullptr; }

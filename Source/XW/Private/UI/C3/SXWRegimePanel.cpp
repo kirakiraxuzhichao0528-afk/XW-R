@@ -114,7 +114,7 @@ namespace XWC3RegimeImpl
 	TSharedRef<SWidget> Gap(float H) { return SNew(SBox).HeightOverride(H); }
 
 	/** 块头结论（右边一句，红的写红） */
-	TSharedRef<SWidget> Summary(const FText& Txt, bool bRed = false) { return Label(Txt, Sans(ESize::S, bRed), bRed ? Bad : Dim); }
+	TSharedRef<SWidget> Summary(const FText& Txt, bool bRed = false) { return Label(Txt, Sans(ESize::S, bRed), bRed ? Bad : Dim, true); }   // 放不下就折行（「神官 0 / 2」不被切）
 
 	/** 标题前带红点的折叠块；摘要紧跟标题（样张 .bh .sm，与人物面板一致），标题前可带图标 */
 	TSharedRef<SWidget> Fold(const FText& Title, const FText& Sum, bool bRed, bool bOpen, const TSharedRef<SWidget>& Content, const TCHAR* Icon = nullptr)

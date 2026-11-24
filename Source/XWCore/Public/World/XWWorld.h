@@ -729,7 +729,7 @@ public:
 	// --- 存档 ---------------------------------------------------------
 
 	// 世界状态的存档格式版本：状态成员或它们的序列化有不兼容改动时 +1；版本不同的旧存档一律拒绝读（`SerializeState` 返回 false）
-	static constexpr int32 SaveStateVersion = 210;
+	static constexpr int32 SaveStateVersion = 211;
 
 	/**
 	 * 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

@@ -350,7 +350,7 @@ namespace
 		FPersonHandle Who;
 		if (Args[1].StartsWith(TEXT("near:")))   // 生在这个人旁边的空格
 		{
-			const FString Name = Args[1].RightChop(3);
+			const FString Name = Args[1].RightChop(5);   // 去掉「near:」
 			FPersonHandle Near;
 			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& Q) { if (!Near.IsSet() && Q.Name == Name && Q.IsOnMap()) { Near = H; } });
 			const FPerson* NearP = World.GetEntities().FindPerson(Near);

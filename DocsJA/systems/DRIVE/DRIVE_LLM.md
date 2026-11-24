@@ -115,7 +115,7 @@ LLM（大規模言語モデル）を有効にしたとき、言葉と方案だ�
 
 | ファイル | キー |
 | --- | --- |
-| `Content/XW/Text/zh-Hans/Prompt.csv`（中国語のみ。`ja` には置かない） | `Prompt.Desk.*`（システムプロンプト、人設・詞条・気にかける人・恨む人・心境・態度、`write` の説明、`AnswerIn.*`）・`Prompt.Fix.*`（整形の不合格の説明）・`Prompt.Memo.*`（上奏）・`Prompt.Talk.*`（会話）・`Prompt.Propose.*`（方案）・`Prompt.Dossier.*`（档案）・`Prompt.Obs.*`（局面）・`Prompt.Intent.*`（話しかけの意図）・`Prompt.Tendency.*`（八維傾向） |
+| `Content/XW/Text/zh-Hans/Prompt.csv`（中国語のみ。`ja` には置かない） | `Prompt.Desk.*`（システムプロンプト、人設・詞条・気にかける人・恨む人・心境・態度、`write` の説明、`AnswerIn.*`）・`Prompt.Fix.*`（整形の不合格の説明）・`Prompt.Memo.*`（上奏）・`Prompt.Talk.*`（会話）・`Prompt.Propose.*`（方案）・`Prompt.Dossier.Header`（档案の見出し。档案の文は中日両方の `Dossier.csv` にあり、`XWText::StrFIn` で常に中国語を取る）・`Prompt.Obs.*`（局面）・`Prompt.Intent.*`（話しかけの意図）・`Prompt.Tendency.*`（八維傾向） |
 | `Core.csv` | `Prompt.Personality` |
 | `UI_Shell.csv` | `UI.Settings.TabModel`・`UI.Settings.LLM*`（設定の LLM 欄） |
 | `Settings.csv` | `Settings.KeyWriteFailed` |

@@ -53,7 +53,7 @@
 | 構造体 | `FExperienceDef` | 経歴の種類 1 つ：`Id`、`Name`（文字表 `Experiences.<Id>.Name`）、`MergeTurns`（その種類の最初の行の値） |
 | 構造体 | `FExperienceSegment` | 経歴の 1 区間：`Kind`、`FirstTurn`、`LastTurn`、`Count`、最初のときの相手 `Other`・都市 `City`・文明 `Civ` |
 | 構造体 | `FExperienceTotal` | 種類ごとの永久累計：`Kind`、`Count`、`Segments`（区間が捨てられても減らない） |
-| 構造体 | `FDossierEntry` | 生涯の短文 1 件：`Turn`、`Kind`、`Text`、`Importance` |
+| 構造体 | `FDossierEntry` | 生涯の記録 1 件：`Turn`、`Kind`、`bOtherSide`（相手側の記録か）、`Other`・`City`（その時点の名前）、`Importance`。文は保存せず、使うときに組み立てる（セーブ 211 から） |
 | 構造体 | `FExperienceLog` | 1 人の生涯の記録（`FPerson::Experiences`）：`Totals`、`Segments`、`Notes`。`FindTotal`、`GetCount`、`GetSegmentCount`、`FindFirst`、`FindLast` |
 | 構造体 | `FDeceasedRecord` | 故人 1 人：`Name`、死亡時の `Rank`、`Civ`、`BornTurn`、`DiedTurn`、`Cause`、生涯の記録 `Life`、追贈の爵 `PosthumousRank`、葬儀を賜ったか `bFuneral` |
 | 構造体 | `FExperienceParams` | `Params.csv` の Experience 段（`MaxSegmentsPerKind`） |
@@ -63,7 +63,7 @@
 | --- | --- |
 | 経歴 | `XWExperience::GetDefs`、`FindById`、`FindByName`、`Record`（記録する）、`Describe`、`DescribeWorld` |
 | 故人 | `XWExperience::IsNotable`（重要な人か）、`OnDying`（死の直前に故人へ写す）、`FindDeceased` |
-| 短文（旧・人物記録） | `XWDossier::Add`、`OnExperience`（経歴の新しい区間を短文にする）、`Select`（大モデルに渡す数件を選ぶ）、`ExportJson` |
+| 短文（旧・人物記録） | `XWDossier::Add`、`OnExperience`（経歴の新しい区間を記録する）、`Select`（大モデルに渡す数件を選ぶ）、`Describe`（1 件を文にする：`Prompt` は大モデル向けで常に中国語・「第 N 年：」付き、`Life` は人物パネルの生涯で現在の言語・年なし）、`ExportJson` |
 
 処理の流れ：関係規則が世界イベント・死亡通知・信号を聞き、関係イベント表を行順に精算する。表末尾の `Experience.<Id>` 行で `XWExperience::Record` を呼ぶ（同じ出来事では関係が先、経歴が後）→ 新しい区間を開いたときは `XWDossier::OnExperience` で短文を 1 件追加 → `DossierEvents.csv` に載った世界イベントも `XWDossier` が聞いて短文にする → 物語はターンの精算時に読む。
 
@@ -81,7 +81,7 @@
 | 1 区間の中身 | 種類、開始・終了ターン、回数、最初のときの相手・都市・文明。種類ごとの累計回数と累計区間数は永久に数える |
 | 区間の上限 | 1 人 1 種類につき `Experience.MaxSegmentsPerKind` = 64 区間。超えたら最も古い区間を捨てるが、最初の区間は必ず残す |
 | 怪物退治 | 怪物が人に殺された（死亡通知で殺害者があり、献上ではない）とき、出来事 `MonsterSlain` として手を下した人に記す。怪物自身は記録しない |
-| 生涯の短文 | 一生の大事を 1 文ずつ記し、大モデルにだけ見せる。出所は 2 つ：経歴が新しい区間を開いたとき（合流したときは記さない）と、`DossierEvents.csv`（39 行。うち世界イベント 23 種、残りは経歴の重要度）の世界イベント（結婚、離婚、恋人になった、行きずりの情事、禁じられた恋の露見、配偶者の裏切りの発覚、第三者の発覚、義兄弟の契り、誓いを破る、親友との仲違い、養子、処刑、捕虜、解放、命令拒否、恋のための命令拒否、神の注視、改宗、城主就任、家族を開く、族長になる、士気崩壊、奮起）。`Both` = Yes の出来事は相手側にも相手側の文で 1 件記す |
+| 生涯の短文 | 一生の大事を 1 文ずつ記し、大モデルにだけ見せる。出所は 2 つ：経歴が新しい区間を開いたとき（合流したときは記さない）と、`DossierEvents.csv`（39 行。うち世界イベント 23 種、残りは経歴の重要度）の世界イベント（結婚、離婚、恋人になった、行きずりの情事、禁じられた恋の露見、配偶者の裏切りの発覚、第三者の発覚、義兄弟の契り、誓いを破る、親友との仲違い、養子、処刑、捕虜、解放、命令拒否、恋のための命令拒否、神の注視、改宗、城主就任、家族を開く、族長になる、士気崩壊、奮起）。`Both` = Yes の出来事は相手側にも相手側の文で 1 件記す。文は記録時に作らず、使うときに `Describe` で組み立てる（相手と都市はその時点の名前、経歴名は現在の言語で経歴表から引く） |
 | 短文の上限 | 1 人 `Dossier.MaxEntries` = 30 件。超えたら「重要度 × 最近さ」の最も低いものを捨てる。最近さ = `Dossier.RecencyDecay` = 0.9606 の「経過年数」乗 |
 | 選び方 | 点 = `ImportanceWeight` 2 × 重要度 + `RecencyWeight` 0.5 × 最近さ。上位 `Dossier.Shown` = 5 件を大モデルに渡す（同点は元の順） |
 | 重要度 | 表に書いた 0 ～ 1（結婚 0.8、処刑 0.9、最愛を失う 0.9、戦った 0.2 など）。表にない経歴は `Dossier.DefaultImportance` = 0.4 |
@@ -103,7 +103,8 @@
 | --- | --- |
 | `Content/XW/Text/<言語>/Data.csv` | `Experiences.<経歴 Id>.Name`（経歴の表示名。日本語は「〜したことがある」の口語） |
 | `Content/XW/Text/<言語>/Voice.csv` | `Voice.Exp.<経歴 Id>`（心の声で語る経歴の一言。相手は `{Name}`） |
-| `Content/XW/Text/zh-Hans/Prompt.csv` | `Prompt.Dossier.<世界イベント種類>`（短文、相手側は `.Other`）、`Prompt.Dossier.Header`、`Prompt.Dossier.Turn`、`Prompt.Dossier.Experience`、`Prompt.Dossier.With`、`Prompt.Dossier.At`（短文の部品） |
+| `Content/XW/Text/<言語>/Dossier.csv`（中国語・日本語） | `Dossier.<世界イベント種類>`（短文、相手側は `.Other`）、`Dossier.Turn`、`Dossier.Experience`、`Dossier.With`、`Dossier.At`（短文の部品） |
+| `Content/XW/Text/zh-Hans/Prompt.csv` | `Prompt.Dossier.Header`（大モデルに渡すときの見出し） |
 
 経歴名と心の声は `zh-Hans` と `ja` の両方にある。`Prompt.csv` は大モデル向けの文なので `zh-Hans` だけで、`ja` にはない。開発コマンドとログは英語で、文字表を使わない。
 

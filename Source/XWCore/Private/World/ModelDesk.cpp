@@ -30,7 +30,7 @@ namespace
 		XWDossier::Select(World, H, Picked);
 		if (Picked.Num() == 0) { return FString(); }
 		FString Out = TEXT("\n") + XWText::Str(TEXT("Prompt.Dossier.Header"));
-		for (const FDossierEntry* E : Picked) { Out += TEXT("\n- ") + E->Text; }
+		for (const FDossierEntry* E : Picked) { Out += TEXT("\n- ") + XWDossier::Describe(*E, XWDossier::EUse::Prompt); }
 		return Out;
 	}
 

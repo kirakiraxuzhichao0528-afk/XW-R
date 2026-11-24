@@ -3,9 +3,32 @@
 // 开发命令 · 战斗与交战、国策、派系、城建规划、传教与晋升、探索与地标、外交与交易
 #include "Game/XWDevCommands.h"
 
+#include "World/BattleLog.h"
+
 namespace
 {
 	// --- XW.Attack / Attack.Targets / Execute / Rescue --------------
+	/** 样例仗（截图核观战页、战果页用）：本国第一个在地图上的人旁边生一只怪，记一场两轮的仗进观战记录（只记录，不真打） */
+	void BattleSample(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = XWDev::GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWDev::ParseCiv(World, {}, 0);
+		FPersonHandle Ours;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!Ours.IsSet() && P.Civilization == Civ && P.IsOnMap() && !P.IsMonster()) { Ours = H; } });
+		const FPerson* OursP = World.GetEntities().FindPerson(Ours);
+		if (!OursP || XWMonsters::GetAll().Num() == 0) { XW_DEV_LOG(TEXT("No person of civ #0 on the map, or no monster species")); return; }
+		const FName Species = Args.Num() > 0 ? FName(*Args[0]) : XWMonsters::GetAll()[0].Id;
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(OursP->TileIndex, Around);
+		FPersonHandle Foe;
+		for (int32 T : Around) { if (!Foe.IsSet()) { Foe = XWMonsters::Spawn(World, Species, T); } }
+		if (!Foe.IsSet()) { XW_DEV_LOG(TEXT("No free tile next to %s"), *OursP->Name); return; }
+		XWBattleLog::AddSample(World, Ours, Foe);
+		XW_DEV_LOG(TEXT("Sample battle: %s against a %s"), *OursP->Name, *Species.ToString());
+	}
+
 	void AttackCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = XWDev::GetMode();
@@ -678,6 +701,7 @@ namespace
 		XW_DEV_LOG(TEXT("Answer deal: %s"), GetDealResultName(XWDiplomacy::AnswerDeal(World, By, Proposer, Args[2] == TEXT("accept"))));
 	}
 
+	XW_DEV_COMMAND(GXWDevBattleSample, "XW.Battle.Sample", "Records a sample two-round battle (one of civ #0 against a monster spawned next to them) in the battle log only, for screenshots of the battle and result pages. Usage: XW.Battle.Sample [monster species Id]", BattleSample)
 	XW_DEV_COMMAND(GXWDevAttack, "XW.Attack", "Attacks the standing enemy on a tile. Usage: XW.Attack <person> <tile>", AttackCmd)
 	XW_DEV_COMMAND(GXWDevAttackTargets, "XW.Attack.Targets", "Lists enemies near this person and whether they can be attacked. Usage: XW.Attack.Targets <person>", AttackTargets)
 	XW_DEV_COMMAND(GXWDevExecute, "XW.Execute", "Executes a downed enemy on the same tile. Usage: XW.Execute <person> <downed person>", ExecuteCmd)

@@ -276,6 +276,12 @@ namespace XWC3
 		}
 		F.LetterSpacing = 180;   // 4px
 		if (InArgs._Width > 0.f) { Size.X = InArgs._Width; }
+		if (FSlateApplication::IsInitialized())   // 字放不下就按字宽加宽（两端各留缎带缺口那么宽），不切字、不压缺口；放得下照原宽
+		{
+			const float Notch = (K == EButton::Second) ? 34.f : (K == EButton::Paper || K == EButton::PaperLine) ? 18.f : 46.f;
+			const float TextW = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(InArgs._Text, F).X + InArgs._TextShift * 2.f;
+			Size.X = FMath::Max(Size.X, FMath::CeilToFloat(TextW + Notch * 2.f));
+		}
 		const float FoldDrop = K == EButton::FoldMain ? 16.f : K == EButton::FoldDark ? 13.f : 0.f;   // 折尾往下垂的那一截：字放在缎带本身上
 		Style.SetNormalPadding(FMargin(0.f, 0.f, 0.f, FoldDrop)).SetPressedPadding(FMargin(0.f, 2.f, 0.f, FoldDrop - 2.f));   // 按下沉 2px
 		const bool bEnabled = InArgs._bEnabled;
@@ -789,7 +795,7 @@ namespace XWC3
 					M.Icon = TEXT("locate");
 					M.Text = XWText::Get(TEXT("UI.Hud.Ignore"));
 					M.OnClicked = Alert.OnIgnore;
-					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowMenu(ContextMenu(Label(Alert.Line, Sans(ESize::S), Cream), { M }, 240.f), E.GetScreenSpacePosition()); }
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowMenu(ContextMenu(Label(Alert.Line, Sans(ESize::S), Cream, true), { M }, 240.f), E.GetScreenSpacePosition()); }
 					return FReply::Handled();
 				}
 				return FReply::Unhandled();
@@ -1719,11 +1725,11 @@ namespace XWC3
 		Col->AddSlot().FillHeight(1.f)[Args.Body.IsValid() ? Args.Body.ToSharedRef() : SNullWidget::NullWidget];
 
 		// 摆在居中的 1600 x 900 设计框里（左 112、上 134）：窗口宽高比不是 16:9 时也居中（不居中会偏左下）
-		// 键位行一律在框外左下（样张 .keys left 120、bottom 8，各只读面板统一）
+		// 键位行一律在框外左下（样张 .keys left 120、bottom 8，各只读面板统一）：面板底到 846，下面留一行给键位，不压框线
 		TSharedRef<SOverlay> Frame = SNew(SOverlay)
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
 			[
-				SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
+				SNew(SBox).WidthOverride(1366.f).HeightOverride(712.f)
 				[
 					SNew(SPanelC3).bDash(true).Padding(FMargin(24.f, 10.f, 24.f, 18.f))[Col]
 				]

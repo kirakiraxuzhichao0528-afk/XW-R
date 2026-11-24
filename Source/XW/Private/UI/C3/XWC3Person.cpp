@@ -42,6 +42,7 @@
 #include "World/Chronicle.h"
 #include "World/Commands.h"
 #include "World/CourtDay.h"
+#include "World/Dossier.h"
 #include "World/Edicts.h"
 #include "World/EquipmentTypes.h"
 #include "World/Entry.h"
@@ -1207,7 +1208,7 @@ namespace XWC3PersonImpl
 	{
 		TArray<TPair<int32, FText>> Items;
 		const FExperienceLog* Log = Who.P ? &Who.P->Experiences : Who.Dead ? &Who.Dead->Life : nullptr;
-		if (Log) { for (const FDossierEntry& E : Log->Notes) { Items.Add({ E.Turn, S(E.Text) }); } }
+		if (Log) { for (const FDossierEntry& E : Log->Notes) { Items.Add({ E.Turn, S(XWDossier::Describe(E, XWDossier::EUse::Life)) }); } }
 		TArray<const FChronicleEntry*> Chron;
 		XWChronicle::GetAbout(Wd, Who.H, Who.Yog, Chron);
 		for (const FChronicleEntry* E : Chron) { Items.Add({ E->Turn, S(XWChronicle::Describe(*E)) }); }
@@ -1533,7 +1534,7 @@ namespace XWC3Person
 		TArray<FText> Head = { DisplayName(*Wd, P), Who.bForeign ? CivName(Who.Civ) : T(TEXT("UI.Person.OwnCiv")) };
 		const FOfficeDef* Off = Who.P ? XWOffices::GetOffice(*Wd, P) : nullptr;
 		Head.Add(Off ? S(Off->DisplayName) : RankName(Who.Rank));
-		return ContextMenu(Label(Join(Head), Sans(ESize::S), Cream), Items, 300.f);
+		return ContextMenu(Label(Join(Head), Sans(ESize::S), Cream, true), Items, 300.f);   // 名字 · 途径 · 阶位长时折行，不出菜单右框
 	}
 
 	void ShowMenu(FPersonHandle Person, const FVector2D& ScreenPos)

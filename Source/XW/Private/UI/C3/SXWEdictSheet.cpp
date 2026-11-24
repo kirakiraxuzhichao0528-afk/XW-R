@@ -506,7 +506,7 @@ namespace XWC3EdictImpl
 			M.OnClicked = FSimpleDelegate::CreateLambda([Ch, OnPick]() { OnPick(Ch); Refresh(); });
 			Items.Add(M);
 		}
-		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream), Items, 280.f), FSlateApplication::Get().GetCursorPos());
+		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true), Items, 280.f), FSlateApplication::Get().GetCursorPos());
 	}
 
 	void ShowTargetMenu()
@@ -754,7 +754,7 @@ namespace XWC3EdictImpl
 				for (const FEdictKindDef* K : Kinds) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + KindName(K->Id).ToString(); }
 				TSharedPtr<SButton> GateButton;
 				const int32 Me = GateIndex;
-				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(236.f).Padding(8.f)
+				TSharedRef<SWidget> Disc = SNew(SBox).WidthOverride(250.f).HeightOverride(250.f).Padding(8.f)   // 最底一行红字「需要：设立某院」不压格子底边
 					[
 						// 每门一格带框；悬停或键盘光标停在这一门：金边（样张 08）
 						SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(2.f)
