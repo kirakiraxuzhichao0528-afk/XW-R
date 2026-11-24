@@ -939,7 +939,6 @@ namespace
 		V.Field(TEXT("ImprisonReleaseResentment"), P.ImprisonReleaseResentment);
 		V.Field(TEXT("CherishedLine"), P.CherishedLine);
 		V.Field(TEXT("HeldOpinionPerYear"), P.HeldOpinionPerYear);
-		V.Field(TEXT("FleeChance"), P.FleeChance);
 		V.Field(TEXT("PillagePersonalShare"), P.PillagePersonalShare);
 		V.Field(TEXT("PillageAnger"), P.PillageAnger);
 		V.Field(TEXT("PillageOpinion"), P.PillageOpinion);

@@ -1171,7 +1171,7 @@ namespace XWC3PersonImpl
 				for (const FName& L : Tie.Labels)
 				{
 					const FRelationKindDef* D = XWNetwork::FindKind(L);
-					if (D && D->Module == ERelationModule::Aim) { Aim = KindName(L); }
+					if (D && D->Module == ERelationModule::Self && D->Group == FName(TEXT("Aim"))) { Aim = KindName(L); }
 				}
 			}
 		}

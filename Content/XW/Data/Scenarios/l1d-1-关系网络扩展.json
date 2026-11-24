@@ -137,15 +137,8 @@
   },
   {
    "Do": "NetWrite",
-   "From": "甲王",
-   "Kind": "Legitimacy",
-   "To": "Civ:0",
-   "Value": 60
-  },
-  {
-   "Do": "NetWrite",
    "From": "甲臣",
-   "Kind": "FactionMember",
+   "Kind": "Member",
    "To": "甲王",
    "Value": 1,
    "Expect": false

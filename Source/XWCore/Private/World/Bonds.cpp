@@ -1260,10 +1260,13 @@ void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
 	TMap<FName, int32> Labels;
 	TMap<FName, int32> ValueCount;
 	TMap<FName, float> ValueSum;
-	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books)
+	TArray<FNetNode> Subjects;
+	World.Network.Books.GetKeys(Subjects);
+	Subjects.Sort();   // 浮点累加要定序：按主体排（读档后映射的顺序会变，CS-10-01）
+	for (const FNetNode& Subject : Subjects)
 	{
 		++Books;
-		for (const FRelationTie& Tie : Pair.Value.Ties)
+		for (const FRelationTie& Tie : World.Network.Books.FindChecked(Subject).Ties)
 		{
 			++Ties;
 			PersonTies += Tie.Target.Kind == ENetNodeKind::Person ? 1 : 0;

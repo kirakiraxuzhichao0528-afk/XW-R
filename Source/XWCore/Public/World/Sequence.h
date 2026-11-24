@@ -100,8 +100,6 @@ namespace XWSequence
 	 */
 	XWCORE_API void TickCondense(FXWWorld& World);
 
-	/** 受封于哪位神（主教起绑定；关系网络「受封」身份，排他）；没有返回空 */
-	XWCORE_API FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person);
 
 	/** 规则 AI 替他挑一条神赐（按四维）：本途径 9 条（含领域）里没人持有的，按这条吃的属性（内层指令也数，伤害攻击吃力量、策略吃智力）取他的有效值最高的；什么都不吃的按四维平均；一样按弹窗顺序；术式被封的不挑 */
 	XWCORE_API FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway);

@@ -258,7 +258,7 @@ namespace
 			const int32 Org = FCString::Atoi(*Args[1]);
 			const FFactionState* S = XWFactions::Find(World, Org);
 			if (!S) { XW_DEV_LOG(TEXT("No faction %d"), Org); return; }
-			XWNetwork::Add(World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(S->Civ), 100.0f, TEXT("Dev"));
+			XWFactions::SetDiscontent(World, Org, 100.0f);
 			XW_DEV_LOG(TEXT("Faction %d discontent %.0f"), Org, XWFactions::GetDiscontent(World, Org));
 			return;
 		}

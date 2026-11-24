@@ -25,8 +25,8 @@ RelationKinds.Father.Name,父亲
 RelationKinds.Mother.Name,母亲
 RelationKinds.Spouse.Name,配偶
 RelationKinds.ExSpouse.Name,前配偶
-RelationKinds.FamilyMember.Name,成员
-RelationKinds.FamilyHead.Name,首领
+RelationKinds.Member.Name,成员
+RelationKinds.Head.Name,首领
 Family.Name,{Founder}家
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}之子）
@@ -761,15 +761,11 @@ RelationKinds.AimFaith.Name,敬神
 RelationKinds.AimGaze.Name,求注视
 RelationKinds.AimKnowledge.Name,求知
 RelationKinds.Desire.Name,神所爱
-RelationKinds.Ordained.Name,受封
 RelationKinds.Controls.Name,领有
 RelationKinds.Governs.Name,城主
 RelationKinds.Rules.Name,王
 RelationKinds.Heir.Name,储君
-RelationKinds.Vassal.Name,附庸领主
 RelationKinds.FiefLord.Name,附庸领主（附庸领地）
-RelationKinds.Censor.Name,监察
-RelationKinds.Discontent.Name,不满
 Interests.Desire.Slaughter.Name,杀戮
 Interests.Desire.Pain.Name,痛苦
 Interests.Desire.Despair.Name,绝望
@@ -1028,8 +1024,6 @@ ModifierEffects.ErrandProgress.Name,差事进度
 ModifierEffects.RoadCost.Name,道路每格消耗
 ModifierEffects.RoadRiverCrossingCost.Name,有路时渡河的消耗
 ModifierEffects.ClearYield.Name,砍伐、清除地貌的一次性产出
-RelationKinds.ErrandMember.Name,差事成员
-RelationKinds.ErrandLeader.Name,差事队长
 RelationKinds.SwornSibling.Name,结义
 RelationKinds.Favorite.Name,宠臣
 RelationKinds.Leverage.Name,把柄
@@ -1037,9 +1031,6 @@ RelationKinds.Displeasure.Name,神怒
 RelationKinds.Ally.Name,同盟
 RelationKinds.Approach.Name,态度
 RelationKinds.VassalOf.Name,附庸
-RelationKinds.Legitimacy.Name,正统性
-RelationKinds.FactionMember.Name,派系成员
-RelationKinds.FactionHead.Name,派系头领
 RelationCounters.Rescues.Name,救过几次
 RelationCounters.Battles.Name,一起打过几仗
 RelationCounters.Widowed.Name,丧偶
@@ -1374,7 +1365,6 @@ ErrandKinds.Purchase.Name,采买
 ErrandKinds.InspectCase.Name,巡察一事
 ErrandKinds.Adrift.Name,漂流
 RelationKinds.Captive.Name,被囚
-RelationKinds.Fugitive.Name,逃犯
 Edicts.Reward.Desc,从国库拿金币赏给一个人，他会更感激王。
 Edicts.GiftLuxury.Desc,把首都库里的奇珍赐给他，投其所好。
 Edicts.GrantAppeasement.Desc,把首都库里的理性之叶或装备赐给他。

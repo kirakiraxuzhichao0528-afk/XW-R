@@ -284,7 +284,7 @@ namespace
 			for (const FObservedPerson& O : Out.People)
 			{
 				const bool bHere = O.bDowned && O.bHostile && O.Tile == MyTile();
-				const bool bNear = !O.bDowned && Distance(O.Tile, MyTile()) <= 1 && (XWMorale::IsSurrendered(World, O.Handle) || XWCaptives::IsFugitive(World, O.Handle));
+				const bool bNear = !O.bDowned && Distance(O.Tile, MyTile()) <= 1 && XWMorale::IsSurrendered(World, O.Handle);
 				if (!bHere && !bNear) { continue; }
 				FXWCommand C = Make(ECommandVerb::CaptureFallen);
 				C.Target = O.Handle;

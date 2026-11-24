@@ -24,8 +24,8 @@ RelationKinds.Father.Name,父
 RelationKinds.Mother.Name,母
 RelationKinds.Spouse.Name,配偶者
 RelationKinds.ExSpouse.Name,元配偶者
-RelationKinds.FamilyMember.Name,一族の者
-RelationKinds.FamilyHead.Name,族長
+RelationKinds.Member.Name,一員
+RelationKinds.Head.Name,長
 Family.Name,{Founder}家
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}の息子）
@@ -590,15 +590,11 @@ RelationKinds.AimFaith.Name,目標：信仰
 RelationKinds.AimGaze.Name,注視を求める
 RelationKinds.AimKnowledge.Name,目標：探求
 RelationKinds.Desire.Name,好むもの
-RelationKinds.Ordained.Name,叙任
 RelationKinds.Controls.Name,支配
 RelationKinds.Governs.Name,城主
 RelationKinds.Rules.Name,君主
 RelationKinds.Heir.Name,世継ぎ
-RelationKinds.Vassal.Name,従属領主
 RelationKinds.FiefLord.Name,従属領主（従属領）
-RelationKinds.Censor.Name,監察
-RelationKinds.Discontent.Name,不満
 Interests.Desire.Slaughter.Name,殺戮
 Interests.Desire.Pain.Name,苦痛
 Interests.Desire.Despair.Name,絶望
@@ -857,8 +853,6 @@ ModifierEffects.ErrandProgress.Name,任務の進み
 ModifierEffects.RoadCost.Name,道路1マスの移動コスト
 ModifierEffects.RoadRiverCrossingCost.Name,道路での渡河コスト
 ModifierEffects.ClearYield.Name,伐採・地形除去の一時産出
-RelationKinds.ErrandMember.Name,任務の一員
-RelationKinds.ErrandLeader.Name,任務の隊長
 RelationKinds.SwornSibling.Name,義兄弟
 RelationKinds.Favorite.Name,寵臣
 RelationKinds.Leverage.Name,弱み
@@ -866,9 +860,6 @@ RelationKinds.Displeasure.Name,神の不興
 RelationKinds.Ally.Name,同盟
 RelationKinds.Approach.Name,態度
 RelationKinds.VassalOf.Name,従属国
-RelationKinds.Legitimacy.Name,正統性
-RelationKinds.FactionMember.Name,派閥の一員
-RelationKinds.FactionHead.Name,派閥の頭目
 RelationCounters.Rescues.Name,救った回数
 RelationCounters.Battles.Name,共に戦った回数
 RelationCounters.Widowed.Name,死別
@@ -1203,7 +1194,6 @@ ErrandKinds.Purchase.Name,買い付け
 ErrandKinds.InspectCase.Name,一件の巡察
 ErrandKinds.Adrift.Name,漂流
 RelationKinds.Captive.Name,捕虜
-RelationKinds.Fugitive.Name,逃亡者
 Edicts.Reward.Desc,国庫の金貨を一人に与え、王への感謝を高める。
 Edicts.GiftLuxury.Desc,首都の蔵の奇珍を下賜し、好みに合わせて喜ばせる。
 Edicts.GrantAppeasement.Desc,首都の蔵の宥め物や装備を下賜する。

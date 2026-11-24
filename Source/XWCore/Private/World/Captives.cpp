@@ -48,7 +48,6 @@ namespace
 	XWCaptives::FAggressionReader CaptiveAggressionReader = nullptr;
 
 	const FName CaptiveKind(TEXT("Captive"));
-	const FName FugitiveKind(TEXT("Fugitive"));
 
 	/** 散列出 [0, 1) 的数（不动随机流） */
 	float CaptiveHash(int32 A, int32 B, int32 C)
@@ -200,12 +199,6 @@ void GetCaptivesIn(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle
 	Out.Sort();
 }
 
-bool IsFugitive(const FXWWorld& World, FPersonHandle Person)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P && P->Civilization.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(P->Civilization));
-}
-
 ECaptureResult CanCapture(const FXWWorld& World, FPersonHandle Captor, FPersonHandle Target)
 {
 	const FPerson* A = World.GetEntities().FindPerson(Captor);
@@ -215,17 +208,16 @@ ECaptureResult CanCapture(const FXWWorld& World, FPersonHandle Captor, FPersonHa
 	if (A->AttacksLeft <= 0) { return ECaptureResult::NoAttacks; }
 	if (!B->IsOnMap()) { return ECaptureResult::NotCapturable; }
 	const int32 D = World.GetGrid().GetDistance(A->TileIndex, B->TileIndex);
-	const bool bFugitive = IsFugitive(World, Target) && B->Civilization == A->Civilization;
 	if (B->IsIncapacitated())
 	{
 		if (D > 0) { return ECaptureResult::TooFar; }
 	}
-	else if (XWMorale::IsSurrendered(World, Target) || bFugitive)
+	else if (XWMorale::IsSurrendered(World, Target))
 	{
 		if (D > 1) { return ECaptureResult::TooFar; }
 	}
 	else { return ECaptureResult::NotCapturable; }
-	if (!bFugitive && !XWRelations::AreHostile(World, *A, *B)) { return ECaptureResult::NotHostile; }
+	if (!XWRelations::AreHostile(World, *A, *B)) { return ECaptureResult::NotHostile; }
 	if (!NearestCity(World, A->Civilization, B->TileIndex).IsSet()) { return ECaptureResult::NoCity; }
 	return ECaptureResult::Ok;
 }
@@ -281,7 +273,6 @@ void Imprison(FXWWorld& World, FPersonHandle Person, FCityHandle Prison, FName R
 	P->MoveGoal = INDEX_NONE;
 	World.Errands.Walks.Remove(Person);
 	World.Morale.Breaks.Remove(Person);
-	if (P->Civilization.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(P->Civilization), false, Reason); }
 	XWNetwork::SetLabel(World, FNetNode::Of(Person), CaptiveKind, FNetNode::Of(Prison), true, Reason, FNetNode::Of(By));
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s is held in %s (%s)"), *P->Name, *World.GetCities().Find(Prison)->Name, *Reason.ToString());
 	NoteCaptive(World, EWorldEventKind::Captured, Person, By, Prison, Reason);
@@ -304,22 +295,6 @@ void Free(FXWWorld& World, FPersonHandle Person, FName Reason, FCityHandle City)
 		for (int32 T : Ring) { if (XWMovement::PlacePersonAt(World, Person, T)) { break; } }
 	}
 	NoteCaptive(World, EWorldEventKind::CaptiveFreed, Person, FPersonHandle(), Prison, Reason);
-}
-
-bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || P->bProtagonist || IsCaptive(World, Person)) { return false; }
-	const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : CaptiveHash(Person.Index, World.GetCurrentTurn(), 7);   // 场景可固定（`OpRoll`）
-	if (Roll * 100.0f >= CP().FleeChance) { return false; }
-	if (World.GetCities().GetCityOf(Person).IsSet() && XWMovement::LeaveCity(World, Person) != ECityPassResult::Ok) { return false; }
-	P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsOnMap()) { return false; }
-	World.Errands.Walks.Remove(Person);
-	XWNetwork::SetLabel(World, FNetNode::Of(Person), FugitiveKind, FNetNode::Of(Civ), true, TEXT("FledSacrifice"));
-	UE_LOG(LogXWCore, Log, TEXT("[XW.Captives] %s flees rather than be offered"), *P->Name);
-	NoteCaptive(World, EWorldEventKind::FledSacrifice, Person, FPersonHandle(), World.GetCities().GetCapitalOf(Civ), NAME_None);
-	return true;
 }
 
 float GetRansom(const FXWWorld& World, FPersonHandle Person)
@@ -574,32 +549,6 @@ void TickTurn(FXWWorld& World)
 		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低
 		if (XWPersonality::GetTrait(King->Personality, ETendency::Vengeance) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
 		else if (XWPersonality::GetTrait(King->Personality, ETendency::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }
-	}
-	// 逃犯：出了本国国境就脱籍；不然接着往外走
-	TArray<FPersonHandle> Runners;
-	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (P.IsOnMap() && IsFugitive(World, H)) { Runners.Add(H); } });
-	Runners.Sort();
-	for (FPersonHandle H : Runners)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		const FCivilizationHandle Civ = P->Civilization;
-		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(P->TileIndex));
-		if (!Owner || Owner->Civilization != Civ)
-		{
-			XWNetwork::SetLabel(World, FNetNode::Of(H), FugitiveKind, FNetNode::Of(Civ), false, TEXT("Escaped"));
-			World.GetEntities().ReassignPerson(H, FCivilizationHandle());
-			NoteCaptive(World, EWorldEventKind::FledSacrifice, H, FPersonHandle(), FCityHandle(), TEXT("Escaped"));
-			continue;
-		}
-		TArray<int32> Tiles;
-		World.GetGrid().GetSpiral(P->TileIndex, 8, Tiles);
-		for (int32 T : Tiles)
-		{
-			const FCity* O = World.GetCities().Find(World.GetCities().GetTileOwner(T));
-			if ((O && O->Civilization == Civ) || !XWMoveOrders::Plan(World, H, T).bOk) { continue; }
-			XWMoveOrders::GoTo(World, H, T);
-			break;
-		}
 	}
 }
 

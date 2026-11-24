@@ -67,7 +67,7 @@ enum class EWorldEventKind : uint8
 	Cheated,             // Person 发现配偶 Other 有了别人：Count 1 = 有了恋人、2 = 婚外生了孩子
 	RivalFound,          // Person 发现了配偶的那个人 Other（第三者）：Count 同上
 	GovernorAppointed,   // Person 当上 City 的城主（首都以外；Civ = 那国，人际按它写对王的感恩）
-	BeliefChanged,       // Person 的主信换成 God（空 = 不再信；立场 SetBelief 发，序列听：主教以上改信掉回司祭）
+	BeliefChanged,       // Person 的主信换成 God（空 = 不再信），OtherGod = 原来的主信；立场 SetBelief 发，序列听：主教以上改信掉回司祭
 	DomainDeployed,      // Person 展开领域 Id（只为飘字记）
 	DomainRetracted,     // Person 收起领域 Id
 	ErrandStarted,       // 差事开始：Person 队长，Civ 受益的国，Id 种类，Count 差事 Id，Tile 目标格
@@ -109,7 +109,6 @@ enum class EWorldEventKind : uint8
 	MoraleInspired,     // 振奋：Person，Civ
 	Captured,           // 成了囚：Person 囚，Other 俘获他的人，City 关在哪，Civ 关押国，OtherCiv 他的国，Id 缘由（Captured / CityFell / Imprisoned / CaughtAssassin）
 	CaptiveFreed,       // 放出来：Person，City 原来关在哪，Id 缘由（Released / Ransomed / Recruited / CityRetaken）
-	FledSacrifice,      // 被献的人逃了：Person，Id 空 = 刚逃 / Escaped = 出了国境脱籍
 	CitySacked,         // 城破处置：Person 攻下城的人，City，Civ 攻方，Id Pillage 劫掠 / Massacre 屠城
 	BecameLovers,       // 成了恋人：Person 与 Other（神谕「色欲」听它）
 	FactionBacklash,    // 派系反扑：Civ，Person 头领，Count 派系组织 Id，Amount 实力，Id Throne = 拥立派系（刺杀主角听它）
@@ -144,6 +143,8 @@ struct FWorldEvent
 	FCityHandle City;
 	FCityHandle OtherCity;
 	FGodHandle God;
+	/** 第二位神（改信 BeliefChanged：改信前的主信，空 = 原来没有主信） */
+	FGodHandle OtherGod;
 	int32 Tile = INDEX_NONE;
 	FName Id;
 	/** 细目：下了敕令时是任的哪个官职、宣战的哪种目标；神谕的「@限定」照它比 */

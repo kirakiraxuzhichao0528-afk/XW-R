@@ -838,7 +838,6 @@ Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
 Enum.EWorldEventKind.Captured,成了囚
 Enum.EWorldEventKind.CaptiveFreed,放出来
-Enum.EWorldEventKind.FledSacrifice,被献的人逃了
 Enum.EWorldEventKind.CitySacked,城破处置
 Enum.EWorldEventKind.FactionBacklash,派系反扑
 Enum.EOpinionSource.HeldCaptives,扣着我的人

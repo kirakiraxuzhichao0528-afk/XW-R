@@ -526,13 +526,6 @@ namespace XWScenario
 		if (Do == TEXT("CaptivesTurn")) { XWCaptives::TickTurn(Run.World); return true; }
 		if (Do == TEXT("CaptivesYear")) { XWCaptives::TickYear(Run.World); return true; }
 		if (Do == TEXT("AssassinTurn")) { XWAssassins::TickTurn(Run.World); return true; }
-		if (Do == TEXT("Flee"))   // 被献的人逃：{"Do":"Flee","Who":"甲","Civ":2,"Expect":true}
-		{
-			const int32 C = static_cast<int32>(S.GetNumberField(TEXT("Civ")));
-			const bool bGot = Run.CivList.IsValidIndex(C) && XWCaptives::TryFlee(Run.World, Run.Get(Who), Run.CivList[C]);
-			if (bGot != WantBool(TEXT("Expect"))) { Run.Fail(Index, FString::Printf(TEXT("%s flee expected %s"), *Who, bGot ? TEXT("no") : TEXT("yes"))); }
-			return true;
-		}
 		if (Do == TEXT("FactionPlot"))   // 拥立派系的头领去刺杀主角：{"Do":"FactionPlot","Who":"头领","Civ":2,"Strength":2,"Expect":true}
 		{
 			const int32 C = static_cast<int32>(S.GetNumberField(TEXT("Civ")));
@@ -582,11 +575,6 @@ namespace XWScenario
 			const FCityHandle Got = XWCaptives::GetPrison(Run.World, Run.Get(Who));
 			if (S.TryGetStringField(TEXT("In"), In)) { const FCityHandle* C = Run.Cities.Find(In); if (!C || Got != *C) { Run.Fail(Index, Who + TEXT(" not held in ") + In); } }
 			else if (Got.IsSet() != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" captive: unexpected")); }
-			return true;
-		}
-		if (Check == TEXT("Fugitive"))
-		{
-			if (XWCaptives::IsFugitive(Run.World, Run.Get(Who)) != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" fugitive: unexpected")); }
 			return true;
 		}
 		if (Check == TEXT("SquadNear"))   // 两人相距不超过：{"Check":"SquadNear","Who":"甲","Of":"乙","Within":1}

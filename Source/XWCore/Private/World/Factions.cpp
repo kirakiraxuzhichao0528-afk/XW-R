@@ -27,10 +27,9 @@ namespace XWFactions
 namespace
 {
 	const FName FactionKind(TEXT("Faction"));
-	const FName MemberKind(TEXT("FactionMember"));
-	const FName HeadKind(TEXT("FactionHead"));
+	const FName MemberKind(TEXT("Member"));   // 成员、头：各种组织通用（排他按组织种类判）
+	const FName HeadKind(TEXT("Head"));
 	const FName OrganOfKind(TEXT("OrganOf"));
-	const FName DiscontentKind(TEXT("Discontent"));
 
 	const FFactionParams& Params() { return XWParams::Get<FFactionParams>(); }
 	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }
@@ -145,7 +144,7 @@ namespace
 		const FPersonHandle Claimant = S.Claimant;
 		if (Revoke.IsNone() && !Dismiss.IsSet() && !Claimant.IsSet())   // 什么都要不了：不满清零重攒
 		{
-			XWNetwork::Add(World, FNetNode::OfOrganization(S.Org), DiscontentKind, FNetNode::Of(S.Civ), -GetDiscontent(World, S.Org), TEXT("NoDemand"));
+			S.Discontent = 0.0f;
 			return;
 		}
 		S.Petition = World.GetCurrentTurn();
@@ -217,7 +216,12 @@ float GetPower(const FXWWorld& World, int32 Org)
 float GetDiscontent(const FXWWorld& World, int32 Org)
 {
 	const FFactionState* S = Find(World, Org);
-	return S ? XWNetwork::Get(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ)) : 0.0f;
+	return S ? S->Discontent : 0.0f;
+}
+
+void SetDiscontent(FXWWorld& World, int32 Org, float Value)
+{
+	if (FFactionState* S = FindMutable(World, Org)) { S->Discontent = FMath::Clamp(Value, 0.0f, 100.0f); }
 }
 
 bool IsInBacklash(const FXWWorld& World, FPersonHandle Person)
@@ -277,7 +281,7 @@ void OnPetitionAnswered(FXWWorld& World, int32 Org, bool bGranted)
 	if (!bGranted)   // 反扑：成员 2 年内对王的敕令一律抗旨；不满清零重攒
 	{
 		S->BacklashUntil = World.GetCurrentTurn() + FMath::CeilToInt(P.BacklashYears * TurnsPerYear(World));
-		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), -GetDiscontent(World, Org), TEXT("FactionRebuffed"));
+		S->Discontent = 0.0f;
 		Note(World, EWorldEventKind::FactionBacklash, *S, GetHead(World, Org), S->Claimant.IsSet() ? FName(TEXT("Throne")) : NAME_None, S->Claimant, GetPower(World, Org));   // 拥立派系反扑：头领可能去刺杀主角
 		return;
 	}
@@ -309,7 +313,7 @@ void TickTurn(FXWWorld& World)
 		const FPersonHandle King = World.GetRulerOf(S->Civ);
 		const bool bAngry = S->Claimant.IsSet() || IsDiscontented(World, GetHead(World, Org), S->Civ, King, P.HateLine);   // 朋党常在，头领对王不满才攒
 		const float Step = bAngry && Power > P.PowerLine ? P.DiscontentStep * (P.CentralizationBase - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
-		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), Step, TEXT("FactionPower"));
+		S->Discontent = FMath::Clamp(S->Discontent + Step, 0.0f, 100.0f);
 		if (GetDiscontent(World, Org) >= 100.0f) { Petition(World, *S); }
 	}
 }

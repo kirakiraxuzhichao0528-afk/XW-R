@@ -184,6 +184,7 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 		E.Kind = EWorldEventKind::BeliefChanged;
 		E.Person = Person;
 		E.God = God;
+		E.OtherGod = Before;   // 改信前的主信：序列拿它判主教以上掉阶
 		XWEvents::Note(World, MoveTemp(E));
 		P = World.GetEntities().FindPerson(Person);
 		if (!P) { return; }

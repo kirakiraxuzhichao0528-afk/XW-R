@@ -1,6 +1,6 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
-# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）/ Divine 神对人、Interest 兴趣（3c-2a） / Aim 个人目标（人 → 对象 / 自己 / 神，身份、排他；第一版落地 L8c4：求爱、复仇、往上爬、敛财、护家、敬神、求知，规则兜底每年想）
-# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest / City（Asset 组织的资产：组织对城的标签，骨架-领地 5-0；组织对文明的「隶属」，体制的组织属于哪国，5b）；Office 职守：人对城 / 文明的标签，一个对象只有一位（城主、君主，5a）；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
+# Module（九类）：Emotion 情感（人对人，数值）/ Bond 羁绊（人对人，标签）/ Kin 血缘与出身（人对人，标签：父母、养父母、配偶、前配偶、师父）/ Organization 组织与官爵（人对组织的标签；组 Post 职守是人对城 / 文明的标签，一个对象只有一位：城主、王、储君、差遣）/ Stance 立场（对国、神、王，数值；对文明、神、城的少数是标签）/ Self 自己（组 Mood 心境：对象是自己；组 Aim 目标：人 → 对象 / 自己 / 神，标签、排他；口味与性向：对象是兴趣，主体可以是神）/ Divine 神对人 / Nation 国对国 / Asset 组织的资产
+# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest / City（Asset 组织的资产：组织对城的标签，骨架-领地 5-0；组织对文明的「隶属」，体制的组织属于哪国，5b）；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
 # DecaySlowedBy：回落按哪项倾向的性格系数放慢（倾向表 AI/Tendencies.csv 的 Id：Vengeance 记仇 / Warmth 念旧情……；2.0 落地 B3-4 起；空 = 不放慢）
@@ -25,12 +25,11 @@ Citizen,Stance,Nation,Yes,Civilization,Yes,,Yes,,,Person
 Loyalty,Stance,Ruler,,Person,,,Yes,,,Person
 Faith,Stance,God,,God,,,Yes,,,Person
 Dread,Stance,God,,God,,,Yes,,,Person
-Ordained,Stance,Ordained,Yes,God,Yes,,Yes,,,Person
-Grief,Mood,Mood,,Self,,,Yes,25,Warmth,Person
-Anger,Mood,Mood,,Self,,,Yes,40,Vengeance,Person
-Terror,Mood,Mood,,Self,,,Yes,40,,Person
-Joy,Mood,Mood,,Self,,,Yes,40,,Person
-Despair,Mood,Mood,,Self,,,Yes,20,,Person
+Grief,Self,Mood,,Self,,,Yes,25,Warmth,Person
+Anger,Self,Mood,,Self,,,Yes,40,Vengeance,Person
+Terror,Self,Mood,,Self,,,Yes,40,,Person
+Joy,Self,Mood,,Self,,,Yes,40,,Person
+Despair,Self,Mood,,Self,,,Yes,20,,Person
 # 国际关系（1g）：关系值的记账一类一种，Group Goodwill 算加、Grievance 算减；Friction 信仰摩擦；Met 认识（身份，1g-3）。回落由外交做（和平 / 戒备每回合留几成，交战不回落），这里不填
 Goodwill,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
 Grievance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
@@ -38,26 +37,24 @@ Met,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
 # 血缘（2a）：孩子 → 父、母，只存这两条（兄弟姐妹、祖父母、子女都现推，World/Kin）；婚姻：配偶对称、排他（一夫一妻），离婚改前配偶，丧偶时活着的一方改亡配偶；政治联姻是这段婚姻的标记
 Father,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
 Mother,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
-Spouse,Marriage,Marriage,Yes,Person,Yes,Yes,Yes,,,Person
-ExSpouse,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
+Spouse,Kin,Marriage,Yes,Person,Yes,Yes,Yes,,,Person
+ExSpouse,Kin,Marriage,Yes,Person,,Yes,Yes,,,Person
 # 组织关系（2d）：家族成员（排他：一个人只在一个家族）、族长（排他）；第 5 步政体的职位另加种类
-FamilyMember,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
-FamilyHead,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
+Member,Organization,Member,Yes,Organization,Yes,,Yes,,,Person
+Head,Organization,Member,Yes,Organization,Yes,,Yes,,,Person
 # 神对人（重做落地 3c-2a）：注视度（每年回落 10%，数值统一调第一组 A4 用户 11-13 定；原 20%）、被注视（永久；事由 = 是哪种欲望引来的）
 Gaze,Divine,Gaze,,Person,,,Yes,10,,God
 Gazed,Divine,Gaze,Yes,Person,,,Yes,,,God
 # 兴趣（3c-2a）：神所爱（神 → 原始欲望，数值 = 权重 × 100）；人的好恶在「关系网络扩展」加
-Desire,Interest,Desire,,Interest,,,Yes,,,God
+Desire,Self,Desire,,Interest,,,Yes,,,God
 # 师徒（3d-2）：学徒 → 师父，身份、排他（同时只拜一位师父）；师父那一侧的学徒现推；卷轴库、贤者学院的熟手学者收学徒（3d-4）
-Mentor,Bond,Mentor,Yes,Person,Yes,,Yes,,,Person
+Mentor,Kin,Mentor,Yes,Person,Yes,,Yes,,,Person
 Controls,Asset,Territory,Yes,City,,,Yes,,,Organization
 OrganOf,Asset,State,Yes,Civilization,Yes,,Yes,,,Organization
-Governs,Office,Office,Yes,City,,,Yes,,,Person
-Rules,Office,Office,Yes,Civilization,,,Yes,,,Person
-Heir,Office,Office,Yes,Civilization,,,Yes,,,Person
-Vassal,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Governs,Organization,Post,Yes,City,,,Yes,,,Person
+Rules,Organization,Post,Yes,Civilization,,,Yes,,,Person
+Heir,Organization,Post,Yes,Civilization,,,Yes,,,Person
 FiefLord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-Censor,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 # 官职（2.0 落地 B7-1）：人 → 机构的组织（没挂机构的官 → 本国朝廷的组织），一种官一种关系；兼官就是几种关系都有
 Office.LordChamberlain,Organization,Office,Yes,Organization,,,Yes,,,Person
 Office.CourtSecretary,Organization,Office,Yes,Organization,,,Yes,,,Person
@@ -114,36 +111,30 @@ Office.General,Organization,Office,Yes,Organization,,,Yes,,,Person
 Office.Governor,Organization,Office,Yes,Organization,,,Yes,,,Person
 Office.Envoy,Organization,Office,Yes,Organization,,,Yes,,,Person
 # 教会与教派（第 5 步 5j）：人 → 教会 / 教派，身份、排他（同时只在一个教会、一个派）；国教是组织对文明的资产「国教」
-Discontent,Asset,State,,Civilization,,,Yes,,,Organization
-Fondness,Interest,Taste,,Interest,,,Yes,,,Person
-Aversion,Interest,Taste,,Interest,,,Yes,,,Person
-ErrandMember,Organization,Errand,Yes,Organization,Yes,,Yes,,,Person
-ErrandLeader,Organization,Errand,Yes,Organization,Yes,,Yes,,,Person
+Fondness,Self,Taste,,Interest,,,Yes,,,Person
+Aversion,Self,Taste,,Interest,,,Yes,,,Person
 SwornSibling,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Favorite,Bond,Favor,Yes,Person,,,Yes,,,Person
 Leverage,Bond,Secret,Yes,Person,,,Yes,,,Person
 Eyes,Bond,Secret,Yes,Person,,,Yes,,,Person
-Duty.CapitalLabor,Office,Office,Yes,Civilization,,,,,,Person
-Duty.CapitalBuild,Office,Office,Yes,Civilization,,,,,,Person
-Duty.Preach,Office,Office,Yes,Civilization,,,,,,Person
-Duty.Explore,Office,Office,Yes,Civilization,,,,,,Person
-Duty.FoundCity,Office,Office,Yes,Civilization,,,,,,Person
-Duty.Trial,Office,Office,Yes,Civilization,,,,,,Person
-Duty.Rescue,Office,Office,Yes,Civilization,,,,,,Person
+Duty.CapitalLabor,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.CapitalBuild,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.Preach,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.Explore,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.FoundCity,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.Trial,Organization,Post,Yes,Civilization,,,,,,Person
+Duty.Rescue,Organization,Post,Yes,Civilization,,,,,,Person
 PromoteFirst,Bond,Favor,Yes,Person,,,Yes,,,Person
 Chosen,Divine,Gaze,Yes,Person,Yes,,Yes,,,God
 Displeasure,Divine,Displeasure,,Person,,,Yes,,,God
 Ally,Nation,Alliance,Yes,Civilization,,Yes,Yes,,,Civilization
 VassalOf,Nation,Suzerainty,Yes,Civilization,Yes,,Yes,,,Civilization
-Legitimacy,Stance,Legitimacy,,Civilization,,,Yes,,,Person
-FactionMember,Organization,Faction,Yes,Organization,Yes,,Yes,,,Person
-FactionHead,Organization,Faction,Yes,Organization,Yes,,Yes,,,Person
 # 情爱与羁绊（第一版落地 L6）：情欲（人对人，和爱慕分开算，每年回落 20%）；挚爱（恋人满 4 年、双方爱慕 90、信任 70）；禁婚（王下的，两人不能结婚）；人质（王 → 那个人：王扣着他最在乎的人）；性向（人 → 兴趣「男性 / 女性」的吸引，100 = 被吸引、0 = 不被吸引；成年时定）；养父母（孩子 → 养父母，推算照亲生）
 Lust,Emotion,Romance,,Person,,,Yes,20,,Person
 Soulmate,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 MarriageBanned,Bond,Ban,Yes,Person,,Yes,Yes,,,Person
 Hostage,Bond,Secret,Yes,Person,,,Yes,,,Person
-Attraction,Interest,Attraction,,Interest,,,Yes,,,Person
+Attraction,Self,Attraction,,Interest,,,Yes,,,Person
 Adoptive,Kin,Kin,Yes,Person,,,Yes,,,Person
 # 外交（第一版落地 L7a）：禁运（发起方 → 对方：商路断、开不了新的）；记账加背盟、联姻、援助、传授、被禁运、欠债不还
 Embargo,Nation,Trade,Yes,Civilization,,,Yes,,,Civilization
@@ -151,15 +142,14 @@ Embargo,Nation,Trade,Yes,Civilization,,,Yes,,,Civilization
 MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 # 俘获（第一版落地 L7b，Q-047）：囚（人 → 关他的城，一个人只关一处；不算市民、不进人口）；逃犯（被献上的本国人逃了：人 → 本国，出了国境就脱籍）
 Captive,Stance,Custody,Yes,City,Yes,,,,,Person
-Fugitive,Stance,Custody,Yes,Civilization,Yes,,,,,Person
 Envoy,Stance,Envoy,Yes,Civilization,Yes,,,,,Person
-AimLove,Aim,Aim,Yes,Person,Yes,,Yes,,,Person
-AimRevenge,Aim,Aim,Yes,Person,Yes,,Yes,,,Person
-AimRise,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
-AimWealth,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
-AimFamily,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
-AimFaith,Aim,Aim,Yes,God,Yes,,Yes,,,Person
-AimGaze,Aim,Aim,Yes,God,Yes,,Yes,,,Person
-AimKnowledge,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
+AimLove,Self,Aim,Yes,Person,Yes,,Yes,,,Person
+AimRevenge,Self,Aim,Yes,Person,Yes,,Yes,,,Person
+AimRise,Self,Aim,Yes,Self,Yes,,Yes,,,Person
+AimWealth,Self,Aim,Yes,Self,Yes,,Yes,,,Person
+AimFamily,Self,Aim,Yes,Self,Yes,,Yes,,,Person
+AimFaith,Self,Aim,Yes,God,Yes,,Yes,,,Person
+AimGaze,Self,Aim,Yes,God,Yes,,Yes,,,Person
+AimKnowledge,Self,Aim,Yes,Self,Yes,,Yes,,,Person
 # 外交态度（第一版落地 L8c5，文明 5 式）：国 → 国，五种同一时间只有一种（规则兜底每年定，代码保证互斥）；对外敕令、大模型、外交面板读它
 Approach,Nation,Approach,,Civilization,,,Yes,,,Civilization

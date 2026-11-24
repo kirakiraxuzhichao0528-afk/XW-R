@@ -42,8 +42,8 @@ const TCHAR* GetErrandGradeId(EErrandGrade Grade)
 namespace
 {
 	const FName ErrandOrgKind(TEXT("Errand"));
-	const FName MemberKind(TEXT("ErrandMember"));
-	const FName LeaderKind(TEXT("ErrandLeader"));
+	const FName MemberKind(TEXT("Member"));   // 成员、头：各种组织通用（排他按组织种类判）
+	const FName LeaderKind(TEXT("Head"));
 
 	TArray<FErrandKindDef>& ErrandKindStorage() { static TArray<FErrandKindDef> T; return T; }
 	bool& ErrandKindsLoaded() { static bool b = false; return b; }

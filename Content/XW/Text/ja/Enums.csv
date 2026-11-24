@@ -737,7 +737,6 @@ Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる
 Enum.EWorldEventKind.CaptiveFreed,釈放
-Enum.EWorldEventKind.FledSacrifice,捧げられる者の逃亡
 Enum.EWorldEventKind.CitySacked,落城後の処置
 Enum.EWorldEventKind.FactionBacklash,派閥の反撃
 Enum.EOpinionSource.HeldCaptives,我が民を捕らえている

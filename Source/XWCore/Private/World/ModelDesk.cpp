@@ -82,7 +82,7 @@ namespace
 		FString List;
 		for (const FRelationKindDef& Def : XWNetwork::GetKinds())
 		{
-			if (Def.Module != ERelationModule::Mood || Def.bLabel) { continue; }
+			if (Def.Module != ERelationModule::Self || Def.Group != FName(TEXT("Mood")) || Def.bLabel) { continue; }
 			const float V = XWNetwork::Get(World, Me, Def.Id, Self);
 			if (V >= MoodShownLine) { List += (List.IsEmpty() ? FString() : Sep) + FString::Printf(TEXT("%s %d"), *Def.Name, FMath::RoundToInt(V)); }
 		}

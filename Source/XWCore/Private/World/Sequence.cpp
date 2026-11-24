@@ -176,7 +176,6 @@ bool FitsPathway(FName Pathway, FName AppeasementKind)
 namespace
 {
 	const FName SeqServedCounter(TEXT("Served"));
-	const FName SeqOrdainedKind(TEXT("Ordained"));
 }
 
 int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person)
@@ -312,15 +311,6 @@ void TickCondense(FXWWorld& World)
 		P = World.GetEntities().FindPerson(H);
 		P->DivinityCap += Gain;
 	}
-}
-
-FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person)
-{
-	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
-	{
-		for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.Kind == ENetNodeKind::God && Tie.HasLabel(SeqOrdainedKind)) { return Tie.Target.AsGod(); } }
-	}
-	return FGodHandle();
 }
 
 namespace
@@ -629,9 +619,6 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	{
 		const int32 GodSlot = FMath::Clamp(GetSequenceConstructSlots(Target), 0, FPerson::SkillSlotCount - 1);
 		Person->SkillSlots[GodSlot] = GodSkill;
-		const FGodHandle God = Person->MainGod;
-		XWNetwork::SetLabel(World, FNetNode::Of(Handle), SeqOrdainedKind, FNetNode::Of(God), true, TEXT("Promoted"));
-		Person = World.GetEntities().FindPerson(Handle);
 	}
 	// --- 途径加值 = 吃下去的安抚物给的四维（× 成长） ---
 	FString Gains;
@@ -806,14 +793,14 @@ EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
 
 namespace
 {
-	/** 主教以上改信：新主信不是受封的那位 → 掉回司祭，卸下神赐术式，撤掉受封（神性不扣） */
+	/** 主教以上改信：主信换成别的神（或不再信）→ 掉回司祭，卸下神赐术式（神性不扣）；主角开局从没有主信到犹格不算 */
 	void OnSeqEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::BeliefChanged) { return; }
 		FPerson* P = World.GetEntities().FindPerson(Event.Person);
 		if (!P || P->Rank < ESequenceRank::Bishop || P->Rank >= ESequenceRank::God) { return; }
-		const FGodHandle Bound = GetOrdainedGod(World, Event.Person);
-		if (Bound.IsSet() && Bound == Event.God) { return; }
+		const FGodHandle Bound = Event.OtherGod;   // 改信前的主信（立场 SetBelief 发事件时带上）
+		if (Bound.IsSet() ? Bound == Event.God : P->bProtagonist) { return; }   // 主角开局从没有主信到犹格不算改信；别的主教没有主信时信了神也算改信
 		const ESequenceRank Old = P->Rank;
 		P->Rank = ESequenceRank::Priest;
 		P->BoundWonder = NAME_None;   // 天使掉阶：构筑神迹空出来
@@ -826,7 +813,6 @@ namespace
 		}
 		const FString Name = P->Name;
 		const FCivilizationHandle Civ = P->Civilization;
-		if (Bound.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Event.Person), SeqOrdainedKind, FNetNode::Of(Bound), false, TEXT("Converted")); }
 		const FGod* G = World.GetGods().Find(Bound);
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Sequence] %s converted and fell from %s back to Priest"), *Name, GetSequenceRankId(Old));
 		FChronicleEntry Entry;

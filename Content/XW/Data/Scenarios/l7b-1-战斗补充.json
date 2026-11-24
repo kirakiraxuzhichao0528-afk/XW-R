@@ -95,13 +95,7 @@
 		{ "Check": "Captive", "Who": "犹臣", "Is": false },
 		{ "Check": "InCity", "Who": "犹臣", "City": "门扉" },
 		{ "Do": "OpRoll", "Value": 0.0 },
-		{ "Do": "Flee", "Who": "犹臣", "Civ": 2, "Expect": true },
-		{ "Check": "Fugitive", "Who": "犹臣", "Is": true },
-		{ "Do": "Place", "Who": "犹臣", "Tile": [14, 23] },
 		{ "Do": "Place", "Who": "犹兵丁", "Tile": [15, 23] },
-		{ "Do": "Cmd", "Who": "犹兵丁", "Verb": "CaptureFallen", "Target": "犹臣", "Expect": "Ok" },
-		{ "Check": "Captive", "Who": "犹臣", "In": "门扉" },
-		{ "Check": "Fugitive", "Who": "犹臣", "Is": false },
 
 		{ "Do": "Leave", "Who": "犹刺甲" },
 		{ "Do": "Place", "Who": "犹刺甲", "Tile": [9, 8] },

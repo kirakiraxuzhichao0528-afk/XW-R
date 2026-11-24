@@ -265,13 +265,6 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 			R.Text = XWText::Str(TEXT("Command.OfferPlea"));
 			return R;
 		}
-		// 逃：求情没准（或没机会求情）的不心甘情愿的本国人，一定几率当场逃走
-		if (bOwn && !bWilling && !XWCaptives::IsCaptive(World, C.Target) && XWCaptives::TryFlee(World, C.Target, Civ))
-		{
-			R.Code = TEXT("Fled");
-			R.Text = XWText::Str(TEXT("Command.OfferFled"));
-			return R;
-		}
 		const FCityHandle In = World.GetCities().GetCityOf(C.Target);
 		if (bOwn && In.IsSet()) { CityTowardGod(World, In, God, 0.0f, World.FaithParams.OfferDread, TEXT("Sacrifice")); }   // 目睹献上的同城的人对受献的神恐惧
 		if (bOwn)

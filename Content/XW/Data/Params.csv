@@ -903,7 +903,6 @@ Captives,ImprisonResentment,10,下狱：在乎他的人恨王 +（2.0 落地 B4-
 Captives,ImprisonReleaseResentment,5,下狱的人放出来：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Captives,CherishedLine,40.0,在乎的线（好感）
 Captives,HeldOpinionPerYear,-5.0,每关一个别国的人，每年原国对关押国关系值 +（负数）
-Captives,FleeChance,50.0,被献上的本国人不心甘情愿时逃的几率（百分数）
 Captives,PillagePersonalShare,0.5,劫掠：城里每人个人持有的金币拿走多少
 Captives,PillageAnger,30.0,劫掠：城里的人愤怒 +
 Captives,PillageOpinion,-20.0,劫掠：原主对攻方关系值

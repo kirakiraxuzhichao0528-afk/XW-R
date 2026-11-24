@@ -45,7 +45,7 @@ namespace XWScenario
 			const int32 Org = XWFactions::FindFactionOf(Run.World, Run.Get(Who));
 			const FFactionState* St = XWFactions::Find(Run.World, Org);
 			if (!St) { Run.Fail(Index, Who + TEXT(" is in no faction")); return true; }
-			XWNetwork::SetValue(Run.World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(St->Civ), static_cast<float>(S.GetNumberField(TEXT("Value"))), TEXT("Scenario"));
+			XWFactions::SetDiscontent(Run.World, Org, static_cast<float>(S.GetNumberField(TEXT("Value"))));
 			return true;
 		}
 		if (Do == TEXT("EnvoyChance"))

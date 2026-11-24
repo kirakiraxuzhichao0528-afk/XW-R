@@ -15,7 +15,7 @@ class FXWWorld;
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 记在哪 | 关系网络组织种类 `Faction`（隶属 `OrganOf` → 文明），成员 `FactionMember`、头领 `FactionHead`；不满是「派系 → 文明」的数值 `Discontent`（`C0-13`） |
+ * | 记在哪 | 关系网络组织种类 `Faction`（隶属 `OrganOf` → 文明），成员 `Member`、头领 `Head`（各种组织通用）；不满是派系自己的状态 `FFactionState::Discontent`（关系网络九类里没有组织对国的数值） |
  * | 谁会入 | 每年年头：本国二级职位与城主里，对王的恨 ≥ 20 或意愿 < −10 的人；怕王（威）≥ 他的胆量（50 ×（2 − 顺从））的不入；和某个成员是结义、配偶、恋人、挚友的，恨 ≥ 10 就入 |
  * | 实力 | 成员管的城人口 + 每人 1，比王那边（首都人口 + 不在派系里的二级职位管的城人口）；过 0.8 才攒不满 |
  * | 不满 | 过线每回合 +5 ×（1.5 − 集权），低于线 −5；满 100 递联名上书 |
@@ -38,10 +38,12 @@ struct FFactionState
 	int32 BacklashUntil = INDEX_NONE;
 	/** 联名上书递上去还没批：递的回合（INDEX_NONE = 没有）；批完奏章那边调 `OnPetitionAnswered` */
 	int32 Petition = INDEX_NONE;
+	/** 不满 0 ~ 100：势力过线、头领对王不满时每回合攒，满了递联名上书 */
+	float Discontent = 0.0f;
 
 	friend FArchive& operator<<(FArchive& Ar, FFactionState& S)
 	{
-		Ar << S.Org << S.Civ << S.Claimant << S.BacklashUntil << S.Petition;
+		Ar << S.Org << S.Civ << S.Claimant << S.BacklashUntil << S.Petition << S.Discontent;
 		return Ar;
 	}
 };
@@ -95,6 +97,8 @@ namespace XWFactions
 	/** 实力（成员一方 ÷ 王那边）与不满（0 ~ 100） */
 	XWCORE_API float GetPower(const FXWWorld& World, int32 Org);
 	XWCORE_API float GetDiscontent(const FXWWorld& World, int32 Org);
+	/** 直接写不满（夹在 0 ~ 100；开发命令、场景用） */
+	XWCORE_API void SetDiscontent(FXWWorld& World, int32 Org, float Value);
 	XWCORE_API const FFactionState* Find(const FXWWorld& World, int32 Org);
 
 	/** 他在反扑里（派系的联名上书被驳了）：对王的敕令一律抗旨 */

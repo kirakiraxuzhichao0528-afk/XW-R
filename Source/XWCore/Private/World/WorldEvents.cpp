@@ -93,7 +93,6 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::MoraleInspired:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.MoraleInspired"));
 	case EWorldEventKind::Captured:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Captured"));
 	case EWorldEventKind::CaptiveFreed:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.CaptiveFreed"));
-	case EWorldEventKind::FledSacrifice:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.FledSacrifice"));
 	case EWorldEventKind::CitySacked:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.CitySacked"));
 	case EWorldEventKind::FactionBacklash:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.FactionBacklash"));
 	case EWorldEventKind::ItemBought:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemBought"));
@@ -202,7 +201,6 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::MoraleInspired: return TEXT("MoraleInspired");
 	case EWorldEventKind::Captured: return TEXT("Captured");
 	case EWorldEventKind::CaptiveFreed: return TEXT("CaptiveFreed");
-	case EWorldEventKind::FledSacrifice: return TEXT("FledSacrifice");
 	case EWorldEventKind::CitySacked: return TEXT("CitySacked");
 	case EWorldEventKind::FactionBacklash: return TEXT("FactionBacklash");
 	case EWorldEventKind::ItemBought: return TEXT("ItemBought");

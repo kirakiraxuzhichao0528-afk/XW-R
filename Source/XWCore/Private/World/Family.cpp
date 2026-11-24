@@ -57,8 +57,8 @@ namespace
 		float Score = 0.0f;
 	};
 
-	const FName FamMemberKind(TEXT("FamilyMember"));
-	const FName FamHeadKind(TEXT("FamilyHead"));
+	const FName FamMemberKind(TEXT("Member"));   // 成员、头：各种组织通用，家族看组织种类
+	const FName FamHeadKind(TEXT("Head"));
 
 	/** 年龄（实体没了算 -1，排不上族长） */
 	int32 FamAge(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Age : -1; }
@@ -385,7 +385,9 @@ FNetNode GetFamily(const FXWWorld& World, FPersonHandle Person)
 	{
 		for (const FRelationTie& Tie : Book->Ties)
 		{
-			if (Tie.Target.Kind == ENetNodeKind::Organization && Tie.HasLabel(FamMemberKind)) { return Tie.Target; }
+			if (Tie.Target.Kind != ENetNodeKind::Organization || !Tie.HasLabel(FamMemberKind)) { continue; }
+			const FNetOrganization* Org = XWNetwork::FindOrganization(World, Tie.Target);
+			if (Org && Org->Kind == FName(TEXT("Family"))) { return Tie.Target; }
 		}
 	}
 	return FNetNode();
