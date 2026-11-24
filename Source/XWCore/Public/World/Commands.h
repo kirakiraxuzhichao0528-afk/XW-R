@@ -82,7 +82,7 @@ enum class ECommandVerb : uint8
 	OpenTradeRoute,  // 开商路：TargetCity
 
 	// --- 文明 ---
-	SetResearch,     // 选研究：Id（星；只能是这片星河这一手里的）
+	SetResearch,     // 选研究：Id（星；能研的都能挑）
 	Guard,           // 宣布戒备：TargetCiv
 	LiftGuard,       // 解除戒备：TargetCiv
 	FormalWar,       // 正式宣战：TargetCiv
@@ -98,7 +98,7 @@ enum class ECommandVerb : uint8
 	GoTo,            // 前往：Tile（跨回合目的地，这回合先走一段，之后每回合开头接着走；个人的指令；只有玩家下）
 	Standby,         // 待命：原地待着，看见敌人才回到待办（个人的指令；只有玩家下）
 	Delegate,        // 托管：Id（工作种类中文名，如「自动探索」；空 = 取消托管）· Item（探查藏宝点指定哪一卷宝图，可不填）（个人的指令；只有玩家下）
-	CityPass,        // 城空过：City（交战中正轮到这座城出手时不打，队列往下走；城的指令；只有玩家下）
+	CityPass,        // 城空过：City（交战中正轮到这座城出手时不打，队列往下走；城的指令；玩家来源的报 AutoBattle，规则兜底下）
 	Starve,          // 饿肚子选谁死：City · Target（城里的人，不能是王）（城的指令；只有玩家下）
 	PutOff,          // 先不管：Id（事件的 PutOffKey）——这件事从挡回合降成提醒（文明的指令；只有玩家下）
 	Sacrifice,       // 献上（献祭）：Target（本国有圣堂区的城里的人，或倒下的敌人、怪物，本国的人在旁边）或 Item（首都库里的安抚物、装备）· Id（献给哪位神：途径 Id，空 = 本国的神）· bFlag（求情驳回了，不再求情）；当场完成（文明的指令，王下；`XWOracles::Offer`）
@@ -108,7 +108,7 @@ enum class ECommandVerb : uint8
 	ReplaceOfficer,  // 换人当职位：Target（换上的人）· People[0]（被换下的二、三级职位的人）（文明的指令，王下）
 	PacifyCity,      // 攻下的城下令：City · Id（Conciliate 怀柔 / Suppress 镇压 / Edify 教化；攻下后 `Loyalty.PacifyWindowYears` 年内、三选一一次；城的指令）
 	Gift,            // 送礼：Target（收礼的人）· Id（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王）（个人的指令：送礼的人就是下令的人）
-	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取（揭发或压下丑闻：true = 揭发；赏赐、收买：true = 从内帑出） · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下，只有玩家下）
+	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取（揭发或压下丑闻：true = 揭发；赏赐、收买：true = 从内帑出） · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下：主角下，别国朝廷照规则兜底也下）
 	OpenScheme,      // 开谋划：Id（目标种类，`SchemeGoals.csv`）· Target 或 TargetCiv（文明的指令，王下，不花精力）
 	CloseScheme,     // 放弃谋划：Slot（谋划 Id）
 	Rescript,        // 朱批：Slot（奏章 Id）· Id（Approve 准 / Reject 驳 / Amend 改 / Hold 留中 / Read 阅）· 改的时候 Target / Amount 换掉提议里的（文明的指令，王下）
@@ -161,7 +161,7 @@ struct FXWCommand
 	FPersonHandle Issuer;
 	/** 个人指令由谁去做（不填 = 下令的人）；只能是下令的人自己 */
 	FPersonHandle Actor;
-	/** 经手人：机构主事或被指派的人以王的授权代下（下令的人仍是王，听令照对王判）；填了的：不占临世次数、讨价还价按拖延算（不替王答）。空 = 王亲自下 */
+	/** 经手人：机构主事或被指派的人以王的授权代下（下令的人仍是王，听令照对王判）；填了的：不占临世次数，讨价还价由主事照规则当场答、条件由国库出。空 = 王亲自下 */
 	FPersonHandle Delegate;
 	ECommandSource Source = ECommandSource::Rule;
 

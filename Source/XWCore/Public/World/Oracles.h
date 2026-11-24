@@ -31,7 +31,7 @@ struct FOracleBlight
 	friend FArchive& operator<<(FArchive& Ar, FOracleBlight& B) { Ar << B.Until << B.Percent; return Ar; }
 };
 
-/** 神谕项表的一行（`OracleItems.csv`，88 项 = 22 张 × 4 花色） */
+/** 神谕项表的一行（`OracleItems.csv`，87 项：22 张 × 4 花色，少「世界 · 圣杯」） */
 struct FOracleItemDef
 {
 	FName Id;

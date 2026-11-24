@@ -21,7 +21,7 @@ struct FGazeParams
 /**
  * 神注视（卡片 YOG.Gaze，数据都在关系网络）：每位神爱几种「关系变化」（神 → 兴趣「Desire」，值 = 权重；
  * 原始欲望不进注视）。关系网络写一笔变化、知道是谁造成的，爱这种变化的神就对造成者积累注视度（神 → 人「Gaze」，
- * 每年回落）；到线打上「被注视」（神 → 人「Gazed」，永久，事由 = 哪种变化），发世界事件、记编年史。加成、代价与主教晋升听这个事件
+ * 每年回落）；到线打上「被注视」（神 → 人「Gazed」，永久，事由 = 哪种变化），发世界事件（不记编年史、不弹布告）。加成、代价与主教晋升听这个事件
  */
 namespace XWGaze
 {
@@ -41,7 +41,7 @@ namespace XWGaze
 	XWCORE_API void TickGifts(FXWWorld& World);
 
 
-	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发事件、记编年史）；已注视过返回 false */
+	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发世界事件）；已注视过返回 false */
 	XWCORE_API bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person);
 
 	/** 长跑统计：每位神一行（身上有注视度的人数、最高注视度、注视过几人） */
