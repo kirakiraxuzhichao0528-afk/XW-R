@@ -1058,19 +1058,32 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/**
-	 * 争东西（世界构造第十二节 3）：对方领土里离理性之树 Range 格内有落叶之地或神迹
+	 * 争东西（世界构造第十二节 3）：对方领土里离理性之树 Range 格内有 Civ 见过的落叶之地、知道的神迹（感知归认知；领土读现状）
 	 */
-	bool HasPrizeIn(const FXWWorld& World, FCivilizationHandle K, int32 Range)
+	bool HasPrizeIn(const FXWWorld& World, FCivilizationHandle Civ, FCivilizationHandle K, int32 Range)
 	{
 		const int32 Tree = XWAdam::FindTreeRootTile(World);
-		if (Tree == INDEX_NONE) { return false; }
+		const FCivilizationKnowledge* Known = World.GetKnowledge(Civ);
+		if (Tree == INDEX_NONE || !Known) { return false; }
 		auto Owned = [&World, K](int32 Tile)
 		{
 			const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
 			return City && City->Civilization == K;
 		};
-		for (const FLeafSite& L : World.Exploration.Leaves) { if (World.GetGrid().GetDistance(L.Tile, Tree) <= Range && Owned(L.Tile)) { return true; } }
-		for (const FExploreSite& S : World.Exploration.Sites) { if (!S.bDone && World.GetGrid().GetDistance(S.Tile, Tree) <= Range && Owned(S.Tile)) { return true; } }
+		bool bUnseen = false;   // 有、但本国没见过
+		for (const FLeafSite& L : World.Exploration.Leaves)
+		{
+			if (World.GetGrid().GetDistance(L.Tile, Tree) > Range || !Owned(L.Tile)) { continue; }
+			if (Known->IsExplored(L.Tile)) { return true; }
+			bUnseen = true;
+		}
+		for (const FExploreSite& S : World.Exploration.Sites)
+		{
+			if (S.bDone || World.GetGrid().GetDistance(S.Tile, Tree) > Range || !Owned(S.Tile)) { continue; }
+			if (XWExploration::IsKnownBy(S, Civ)) { return true; }
+			bUnseen = true;
+		}
+		if (bUnseen) { XWDiag::Count(TEXT("BelievedMap"), TEXT("ContestedPrize"), Civ.Index); }   // 长跑诊断：争东西因「没见过」不成立
 		return false;
 	}
 
@@ -1106,7 +1119,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			auto Allow = [&Allowed](const FWarReason* R) { for (EWarGoalKind G : R->Goals) { Allowed.AddUnique(G); } };
 			if (Hatred && XWRelations::GetGrievance(World, C.Civ, K) >= Hatred->Line) { Allow(Hatred); }
 			if (KingAim && KingAimsAt(World, C, K, KingAim->Line)) { Allow(KingAim); }
-			if (Prize && HasPrizeIn(World, K, static_cast<int32>(Prize->Line))) { Allow(Prize); }
+			if (Prize && HasPrizeIn(World, C.Civ, K, static_cast<int32>(Prize->Line))) { Allow(Prize); }
 			if (Allowed.Num() == 0) { continue; }
 			if (Id == TEXT("HolyWar") && XWPantheon::FindGodOf(World, K) == XWPantheon::FindGodOf(World, C.Civ)) { continue; }
 			FWarRecord Goal;
