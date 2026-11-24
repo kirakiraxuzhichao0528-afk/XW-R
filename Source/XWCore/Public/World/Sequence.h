@@ -170,8 +170,6 @@ namespace XWSequence
 
 	
 
-	/** 每回合结算神话形态的代价：开着形态的人烧理性回犹格的池子，烧光自动收起 */
-	XWCORE_API void TickMythicForms(FXWWorld& World);
 
 	
 

@@ -38,7 +38,6 @@ FArchive& operator<<(FArchive& Ar, FPerson& Person)
 	Ar << Person.MainGod;
 	Ar << Person.FounderSite;
 	Ar << Person.FounderWaitTurns;
-	Ar << Person.bMythicFormActive;
 	Ar << Person.WoundedTroops;
 	Ar << Person.AttacksLeft;
 	Ar << Person.LastEngagedTurn;

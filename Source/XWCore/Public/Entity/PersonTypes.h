@@ -247,9 +247,6 @@ struct FPerson
 	/** 开国者等外人让出城址已等了几回合 */
 	int32 FounderWaitTurns = 0;
 
-	/** 准神的神话生物形态展开着：战斗面板整体乘 `MythicFormMultiplier`（`XWCombatStats`）；每回合烧掉他自己的理性（回犹格池），烧光自动收起（`XWSequence::TickMythicForms`） */
-	bool bMythicFormActive = false;
-
 	// --- 伤兵与重伤 ---
 	//
 	// 血就是当前神性 `BoundReason`，血上限是 `GetDivinityCeiling`（`XWCombatStats::GetStatsFor`）。

@@ -643,26 +643,6 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	return EBreakthroughResult::Ok;
 }
 
-void TickMythicForms(FXWWorld& World)
-{
-	const FSequenceParams& Params = World.SequenceParams;
-
-	World.GetEntities().ForEachPersonMutable(
-		[&](FPersonHandle, FPerson& Person)
-		{
-			if (!Person.bMythicFormActive) { return; }
-
-			// ⚠️ 烧掉的理性回犹格的池子，不是凭空消失：理性守恒没有例外
-			const float Burn = FMath::Min(Params.MythicFormReasonPerTurn,
-				Person.ReasonCapacity);
-			World.GetReasonPool().MoveIntoField(Person.ReasonCapacity, -Burn);   // float 减法的舍入差额也退回池子
-			World.GetReasonPool().Deposit(Burn);
-
-			// 理性烧光了就撑不住了，自动收起形态
-			if (Person.ReasonCapacity <= 0.0f) { Person.bMythicFormActive = false; }
-		});
-}
-
 namespace
 {
 	const FName SeqChosenKind(TEXT("Chosen"));

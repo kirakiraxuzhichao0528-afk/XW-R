@@ -103,8 +103,8 @@ namespace
 			const bool bAim = Def.Module == ERelationModule::Self && Def.Group == FName(TEXT("Aim"));
 			const bool bTaste = Def.Module == ERelationModule::Self && !bMood && !bAim;   // 口味与性向：对着兴趣
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
-			// 羁绊、血缘与出身：人对人的标签
-			if ((Def.Module == ERelationModule::Bond || Def.Module == ERelationModule::Kin) && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond and Kin kinds are labels toward a Person")); continue; }
+			// 羁绊、血缘与出身：人对人的标签；出身里「联姻来的」对着原国
+			if ((Def.Module == ERelationModule::Bond || Def.Module == ERelationModule::Kin) && (!Def.bLabel || !(bPersonTarget || (Def.Module == ERelationModule::Kin && Def.Target == ENetNodeKind::Civilization)))) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person; Kin kinds toward a Person or a Civilization")); continue; }
 			// 情感：人对人的数值；立场的标签只对文明、神、城
 			if (Def.Module == ERelationModule::Emotion && (Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Emotion kinds are numbers toward a Person")); continue; }
 			if (Def.Module == ERelationModule::Stance && Def.bLabel && Def.Target != ENetNodeKind::Civilization && Def.Target != ENetNodeKind::God && Def.Target != ENetNodeKind::City) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" Stance labels only target a Civilization, a God or a City")); continue; }
