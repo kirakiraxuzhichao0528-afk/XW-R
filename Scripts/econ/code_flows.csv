@@ -37,8 +37,6 @@ XWCore/Private/World/Captives.cpp,XWNetwork::Add,Hatred,Imprisoned
 XWCore/Private/World/Captives.cpp,XWNetwork::Add,Identification,Massacre
 XWCore/Private/World/Captives.cpp,XWNetwork::Add,Terror,Massacre
 XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,?,
-XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,Escaped,Escaped
-XWCore/Private/World/Captives.cpp,XWNetwork::SetLabel,FledSacrifice,FledSacrifice
 XWCore/Private/World/Cases.cpp,XWNetwork::Add,Gratitude,CaseIgnored
 XWCore/Private/World/Cases.cpp,XWNetwork::Add,Hatred,CaseIgnored
 XWCore/Private/World/Cases.cpp,XWNetwork::AddCount,InstSway,InstSway
@@ -48,16 +46,19 @@ XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,AuctionFee,AuctionFee
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
+XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dislike,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Talk,Talk
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
-XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,Deal,Deal
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,GoldPerTurn,GoldPerTurn
 XWCore/Private/World/Diplomacy.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Diplomacy.cpp,XWNetwork::Add,Despair,Despair
 XWCore/Private/World/Diplomacy.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Diplomacy.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Diplomacy.cpp,XWNetwork::SetLabel,War,War
+XWCore/Private/World/DiplomacyAcquaintance.cpp,XWNetwork::AddCount,?,
+XWCore/Private/World/DiplomacyAcquaintance.cpp,XWNetwork::SetLabel,?,
+XWCore/Private/World/DiplomacyDeals.cpp,XWHoldings::Transfer,Deal,Deal
 XWCore/Private/World/Disasters.cpp,XWNetwork::Add,Terror,Disaster
 XWCore/Private/World/DivineState.cpp,XWNetwork::Add,Identification,SameFront
 XWCore/Private/World/EdictActions.cpp,AddFrom,?,
@@ -131,11 +132,8 @@ XWCore/Private/World/Errands.cpp,XWNetwork::SetLabel,ErrandLeaderChanged,ErrandL
 XWCore/Private/World/Exploration.cpp,XWNetwork::Add,Affection,Affection
 XWCore/Private/World/Exploration.cpp,XWNetwork::Add,Hatred,ExploreDeath
 XWCore/Private/World/Exploration.cpp,XWNetwork::Add,Trust,Trust
-XWCore/Private/World/Factions.cpp,XWNetwork::Add,FactionPower,FactionPower
-XWCore/Private/World/Factions.cpp,XWNetwork::Add,FactionRebuffed,FactionRebuffed
 XWCore/Private/World/Factions.cpp,XWNetwork::Add,Fear,FactionGranted
 XWCore/Private/World/Factions.cpp,XWNetwork::Add,Gratitude,FactionGranted
-XWCore/Private/World/Factions.cpp,XWNetwork::Add,NoDemand,NoDemand
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionEnded,FactionEnded
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionHead,FactionHead
@@ -297,9 +295,7 @@ XWCore/Private/World/Romance.cpp,XWNetwork::SetValue,Lust,Fling
 XWCore/Private/World/Sequence.cpp,XWHoldings::Spend,Condense,Condense
 XWCore/Private/World/Sequence.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Sequence.cpp,XWNetwork::AddCount,MythicWait,MythicWait
-XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,Converted,Converted
 XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,GodPick,GodPick
-XWCore/Private/World/Sequence.cpp,XWNetwork::SetLabel,Promoted,Promoted
 XWCore/Private/World/Serenity.cpp,XWNetwork::Add,Identification,Identification
 XWCore/Private/World/Serenity.cpp,XWNetwork::Add,Joy,Joy
 XWCore/Private/World/Stances.cpp,XWNetwork::Add,?,
@@ -318,4 +314,3 @@ XWCore/Private/World/YogAbilities.cpp,XWHoldings::Spend,YogAbility,YogAbility
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Gaze,YogOmnipresence
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Respect,YogAppeared
 XWCore/Private/World/YogAbilities.cpp,XWNetwork::Add,Terror,YogAbility
-XWCore/Private/World/YogStart.cpp,XWNetwork::SetLabel,Ordained,Start
