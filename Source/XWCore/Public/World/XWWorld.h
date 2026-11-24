@@ -108,12 +108,19 @@ struct FRuleSkip;
  *   所以跨系统的操作一律收在这里，各子系统只管自己那摊。
  *
  * 【AI 与表现层的分界】
- *   **感知归认知，执行归真相**（见 GetBelievedMapOf）：
+ *   **感知归认知，执行归真相**（见 GetBelievedMapOf；规则正本在视野与认知卡「只读认知」）：
  *
- *     感知类判断（那边有没有资源、那块地能不能建城）→ `GetBelievedMapOf(Civ)`
+ *     感知类判断（那边有没有资源、那块地能不能建城）→ 本国认知地图：
+ *       `GetBelievedMapOf(Civ)` 与 `GetKnowledge(Civ)->GetBelievedMap()` 等价，同时要迷雾三态的直接拿认知对象。
+ *       现在读它的：选城址的地块部分与建城复查、城址分、探路边缘、改良目标、闯神迹找神迹、观察层、扩边。
+ *     城、领土、探索点认知里不存 → 读现状，但只算本国见过 / 认得的（`IsExplored`、`XWExploration::IsKnownBy`）：
+ *       宣战目标（`XWPacts::PickGoal`）、王的开战理由「争东西」、出征认巢穴格、找敌人只认看得见的、传教、商路、交易挑城。
  *     自家领土上的事实结算（改良建好没、相邻加成多少）→ `GetMap()`
  *
- *   ⚠️ AI 的感知判断要是直接读了真相，认知照常刷新、测试照常全绿，看不出来 —— 加 AI 判断时用 `GetBelievedMapOf`。
+ *   例外（读真相）：寻路花费、站不站得上去、高度层与带子 —— 静态地理，认知地图不抄；
+ *     扩边在本国还没开认知时退回真相；见过的格上是谁的城、谁的领土读现状。
+ *
+ *   ⚠️ AI 的感知判断要是直接读了真相，认知照常刷新、测试照常全绿，看不出来 —— 加 AI 判断时读认知。
  * ============================================================================
  */
 class XWCORE_API FXWWorld
@@ -549,6 +556,8 @@ public:
 	FOuterArrivals OuterArrivals;
 	/** 神战：正在打的每一场（读写走 `XWGodWar`） */
 	FGodWars GodWars;
+	/** 大招：今年开了神话形态的人（读写走 `XWUltimates`） */
+	FUltimateState Ultimates;
 	/** 敕令：各国每道敕令上次下的回合、年号、谋划、过审许诺（读写走 `XWEdicts`） */
 	FWorldEdicts Edicts;
 	/** 奏章：奏章记录、代批的分工、年终奏报比的去年（读写走 `XWMemorials`） */

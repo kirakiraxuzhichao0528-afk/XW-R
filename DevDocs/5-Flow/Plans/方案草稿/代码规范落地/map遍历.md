@@ -178,7 +178,7 @@
 | `World/Spatial.cpp:243` | 局部 `Steps`（格 → 步数），随后 `SortHits`（步数、格号全序） | 有序·已排 | 不改 |
 | `World/WorldMap.cpp:283` | `ConstructedWonders`：找这座神迹在哪一格 | 安全（唯一匹配：同一座神迹只能建一次） | 不改 |
 | `World/WorldMap.cpp:322` | 存档：`ConstructedWonders.GetKeys` 后排序 | 有序·已排 | 不改 |
-| `World/XWWorldCities.cpp:150` | 城的 `WorkAssignments`：有人耕的格从加成拿的格产出，浮点累加进城的总产出 | 有序（浮点累加；`WorkAssignments` 进存档，读档后内存里的先后可能变） | 转 C5（规范表里记的 `World/XWWorld.cpp:1839` 就是这一处）：排键会动城产出的浮点末位；注释「名单序，确定性」到时一起改 |
+| `World/XWWorldCities.cpp:150` | 城的 `WorkAssignments`：有人耕的格从加成拿的格产出，浮点累加进城的总产出 | 有序（浮点累加；`WorkAssignments` 进存档，读档后内存里的先后可能变） | C 档 C1 已改（先排键）（规范表里记的 `World/XWWorld.cpp:1839` 就是这一处）：排键会动城产出的浮点末位；注释「名单序，确定性」到时一起改 |
 | `World/XWWorldCities.cpp:286` | 同上，`XWCityYields::Explain` 的「格加成」一行 | 有序（浮点累加）；只有城市页读 | 已改：先取键按人排再累加；不动规则 |
 
-转 C5 的 1 处：`XWWorldCities.cpp:150`。已改 2 处：`Holdings.cpp:282`、`XWWorldCities.cpp:286`（都只给界面）。
+C 档 C1 已改 1 处（先排键）：`XWWorldCities.cpp:150`。已改 2 处：`Holdings.cpp:282`、`XWWorldCities.cpp:286`（都只给界面）。

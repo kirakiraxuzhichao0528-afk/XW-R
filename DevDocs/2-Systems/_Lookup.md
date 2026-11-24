@@ -379,7 +379,6 @@
 | `XWCore:World/SkillSlots` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/Spatial` | [BASE.Spatial](WORLD/空间查询.md) |
 | `XWCore:World/Stances` | [BASE.Bonds](SOCIETY/关系规则.md) |
-| `XWCore:World/Tarot` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/Tastes` | [BASE.Tastes](SOCIETY/爱好与需求.md) |
 | `XWCore:World/Territory` | [BASE.Network](SOCIETY/关系网络.md) |
 | `XWCore:World/TilePalette` | [LAND.Tile](WORLD/地图.md) |

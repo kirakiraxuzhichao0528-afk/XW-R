@@ -4,6 +4,7 @@
 #include "World/Modifiers.h"
 
 #include "Core/XWData.h"
+#include "Core/XWDiag.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
@@ -14,6 +15,7 @@
 #include "Entity/LifeStage.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/ProgressTree.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/Authority.h"
 #include "World/Exploration.h"
 #include "World/Chronicle.h"
@@ -541,6 +543,9 @@ bool IsGoalValid(const FXWWorld& World, const FWarRecord& G)
 bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, const TArray<EWarGoalKind>& Allowed, FWarRecord& Out)
 {
 	const FCity* Home = World.GetCities().Find(World.GetCities().GetCapitalOf(By));
+	// 夺城、夺圣地只挑本国见过、认得的（视野与认知卡「只读认知」）；没有认知时不过滤（同扩边）
+	const FCivilizationKnowledge* Known = World.GetKnowledge(By);
+	if (Known && !Known->IsValid()) { Known = nullptr; }
 	float Best = -1.0f;
 	bool bFound = false;
 	for (int32 K = 0; K < static_cast<int32>(EWarGoalKind::Num); ++K)
@@ -552,7 +557,7 @@ bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle
 		G.By = By;
 		G.Target = Target;
 		G.Kind = static_cast<uint8>(Kind);
-		if (Kind == EWarGoalKind::City)   // 离我首都最近的非首都城
+		if (Kind == EWarGoalKind::City)   // 离我首都最近、本国见过城中心的非首都城
 		{
 			TArray<FCityHandle> Theirs;
 			World.GetCities().GetCitiesOf(Target, Theirs);
@@ -560,6 +565,11 @@ bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle
 			for (FCityHandle H : Theirs)
 			{
 				const FCity* C = World.GetCities().Find(H);
+				if (C && !C->bIsCapital && Known && !Known->IsExplored(C->CenterTile))   // 长跑诊断：没见过被排除的候选
+				{
+					XWDiag::Count(TEXT("BelievedMap"), TEXT("PactSeizeCity"), By.Index);
+					continue;
+				}
 				const int32 Dd = C && !C->bIsCapital && Home ? World.GetGrid().GetDistance(C->CenterTile, Home->CenterTile) : MAX_int32;
 				if (Dd < Dist) { Dist = Dd; G.City = H; }
 			}
@@ -571,15 +581,27 @@ bool PickGoal(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle
 			const FPersonHandle King = World.GetRulerOf(By);
 			if (King.IsSet() && XWNetwork::HasLabelAny(World, FNetNode::Of(King), TEXT("AimRevenge"), &Aim)) { G.Person = Aim.AsPerson(); }
 		}
-		else if (Kind == EWarGoalKind::Site)   // 它领土里没打下的神迹，没有就落在它领土里的落叶之地
+		else if (Kind == EWarGoalKind::Site)   // 它领土里没打下、本国认得的神迹，没有就落在它领土里、本国见过的落叶之地
 		{
-			for (const FExploreSite& S : World.Exploration.Sites) { G.Tile = S.Tile; if (IsGoalValid(World, G)) { break; } G.Tile = INDEX_NONE; }
+			// 有认知时扫完整张表，好数出被「没见过」排除的候选（长跑诊断）；挑中的仍是表里第一个合格的
+			for (const FExploreSite& S : World.Exploration.Sites)
+			{
+				FWarRecord Probe = G;
+				Probe.Tile = S.Tile;
+				if (!IsGoalValid(World, Probe)) { continue; }
+				if (Known && !XWExploration::IsKnownBy(S, By)) { XWDiag::Count(TEXT("BelievedMap"), TEXT("PactSeizeHolySite"), By.Index); continue; }
+				if (G.Tile == INDEX_NONE) { G.Tile = S.Tile; }
+				if (!Known) { break; }
+			}
 			if (G.Tile == INDEX_NONE)
 			{
 				for (const FLeafSite& L : World.Exploration.Leaves)
 				{
 					const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(L.Tile));
-					if (Owner && Owner->Civilization == Target) { G.Tile = L.Tile; break; }
+					if (!Owner || Owner->Civilization != Target) { continue; }
+					if (Known && !Known->IsExplored(L.Tile)) { XWDiag::Count(TEXT("BelievedMap"), TEXT("PactSeizeHolySite"), By.Index); continue; }
+					if (G.Tile == INDEX_NONE) { G.Tile = L.Tile; }
+					if (!Known) { break; }
 				}
 			}
 		}

@@ -169,12 +169,16 @@ FYields XWCityYields::ComputeCityYields(const FXWWorld& World, FCityHandle City)
 	//   地块自己的产出（地形、改良、改良表的 Effects）在 `FYieldTable::ComputeTileYields` 里已经算了；这里只加提供方给格的条目
 	if (const FCity* WorkedCity = World.GetCities().Find(City))
 	{
-		for (const TPair<FPersonHandle, int32>& Assignment : WorkedCity->WorkAssignments)   // 有人干活的格（名单序，确定性）
+		TArray<FPersonHandle> Workers;   // 按人排再累加（CS-10-01：浮点累加的先后固定，读档前后一样）
+		WorkedCity->WorkAssignments.GetKeys(Workers);
+		Workers.Sort();
+		for (FPersonHandle Worker : Workers)
 		{
-			if (!World.GetGrid().IsValidIndex(Assignment.Value)) { continue; }
+			const int32 Tile = WorkedCity->WorkAssignments[Worker];
+			if (!World.GetGrid().IsValidIndex(Tile)) { continue; }
 			for (int32 Axis = 0; Axis < static_cast<int32>(EYieldType::Num); ++Axis)
 			{
-				Total.Values[Axis] += XWModifiers::Apply(World, FModifierTarget::OfTile(Assignment.Value),
+				Total.Values[Axis] += XWModifiers::Apply(World, FModifierTarget::OfTile(Tile),
 					FName(*(FString(TEXT("TileYield.")) + GetYieldId(static_cast<EYieldType>(Axis)))), 0.0f);
 			}
 		}
