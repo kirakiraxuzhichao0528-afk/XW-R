@@ -45,7 +45,7 @@ namespace XWMovement
 	/**
 	 * 规划一条路径（不实际移动）。
 	 *
-	 * @param bAvoidBlocked XY-6：把「这个人站不上去的格子」当障碍绕开。
+	 * @param bAvoidBlocked 把「这个人站不上去的格子」当障碍绕开。
 	 *                      默认关 —— 现有调用方行为不变。
 	 */
 	XWCORE_API FPathResult PlanPath(const FXWWorld& World, FPersonHandle Person, int32 GoalTile,
