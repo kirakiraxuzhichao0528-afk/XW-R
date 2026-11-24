@@ -126,3 +126,4 @@
 - Q-167 · 差事的奖池整条空转（`RewardPools.csv` 只剩表头、`ErrandKinds.csv` 的 `RewardTags` 全空） · 已解决 · 2026-11-23 · 代码规范落地 D7：删 `Errands.cpp` 里一次都不进的抽奖分支与读表（`ErrandPools`、`ErrandLoadPools`）、`FRewardPoolRow`、`FErrandKindDef::RewardTags`、`RewardPools.csv` 与 `ErrandKinds.csv` 的 `RewardTags` 列；差事办成只定评价，不耗随机数、不动长跑（系统梳理 5）
 - Q-231 · 王点名修减灾的改良（堤坝、水渠、林场） · 已解决 · 2026-11-23 · 代码规范落地 D7：建城规划加「改良」项（2 89e5be2d），敕令「营建」种类 3 改良、要本城领土且现在能修（1 23851d53），城主派人先修规划点名的改良（4 a1e950c7）；玩家界面上下「营建」的入口整个还没有，另立挂起归界面重做
 - Q-224 · 「被注视」改成不公开 · 已解决 · 2026-11-24 · 代码规范落地 C10（用户第 237 问甲）：删 `Gaze.cpp` 记 `GodGazed` 编年史那段，不记编年史、不弹布告；世界事件照发，本国照递「异象」奏章；会改「谁算重要的人」，C 档末尾重记基线（系统梳理 2）
+- Q-236 · 产出页的排产、购买按钮要藏 · 作废 · 2026-11-24 · 核实界面层（`Source/XW`）没有发 `EnqueueBuilding` / `EnqueueWonder` / `Purchase` 的入口：城市面板只读（页脚 `UI.City.FootReadOnly`），城的观察里的排产、购买候选只给规则兜底城主、场景与开发命令 `XW.Obs.City` 读，没有按钮要藏（系统梳理 2，系统梳理 1 转来）
