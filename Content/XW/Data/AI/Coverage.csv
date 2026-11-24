@@ -77,3 +77,5 @@ GazeChange,Change.TiesCut,,No,0,0,,神注视（L9c 神性与理性）：这种�
 GazeChange,Change.Served,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
 GazeChange,Change.Offered,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
 GazeChange,Change.ForeignPromoted,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+BelievedMap,SettlerRecheck,,No,0,0,,认知（C8）：建城的人朝一处本国以为还能建、其实已经不能建的城址走的人·回合
+BelievedMap,ExpeditionMarch,,No,0,0,,认知（C8）：出征队朝还在迷雾里的目标格走的回合（领队计）

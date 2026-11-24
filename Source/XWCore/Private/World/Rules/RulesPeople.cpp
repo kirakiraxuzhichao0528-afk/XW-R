@@ -219,10 +219,10 @@ namespace
 
 // ---------------- 托管（玩家介入 A-7d） ----------------
 
-/** 自动探索的边缘：见过、不是水、挨着没探索过的格 */
+/** 自动探索的边缘：见过、在本国的认知里不是水、挨着没探索过的格 */
 bool IsScoutFrontier(const FXWWorld& World, const FCivilizationKnowledge& Known, int32 Tile)
 {
-	if (Tile == INDEX_NONE || !Known.IsExplored(Tile) || World.GetMap().GetTile(Tile).IsWater()) { return false; }
+	if (Tile == INDEX_NONE || !Known.IsExplored(Tile) || Known.GetBelievedMap().GetTile(Tile).IsWater()) { return false; }
 	TArray<int32> Around;
 	World.GetGrid().GetNeighbors(Tile, Around);
 	return Around.ContainsByPredicate([&Known](int32 N) { return !Known.IsExplored(N); });

@@ -9,10 +9,14 @@ namespace XWRules
 {
 namespace
 {
-	/** 这一格现在还能不能建城（同「建城」指令的检查：能建城的地形、不在任何城的领土里、离任何城 ≥ 最小间距） */
-	bool IsFoundableNow(const FXWWorld& World, int32 Tile)
+	/**
+	 * 这一格在 Civ 看来现在还能不能建城（同「建城」指令的检查：能建城的地形、不在任何城的领土里、离任何城 ≥ 最小间距）。
+	 * 地块读本国的认知地图（感知归认知，C1-05）；领土与间距读现状（城的登记不进认知）
+	 */
+	bool IsFoundableNow(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
 	{
-		if (!World.GetCities().IsValidCitySite(Tile, World.GetMap(), World.GetGrid(), World.CityParams)) { return false; }
+		const FWorldMap* Believed = World.GetBelievedMapOf(Civ);
+		if (!Believed || !World.GetCities().IsValidCitySite(Tile, *Believed, World.GetGrid(), World.CityParams)) { return false; }
 		if (World.GetCities().GetTileOwner(Tile).IsSet()) { return false; }
 		TArray<FCityHandle> All;
 		World.GetCities().GetAllCities(All);
@@ -45,7 +49,7 @@ namespace
 		TArray<FSiteChoice> Candidates;
 		for (int32 Tile : Disk)
 		{
-			if (Taken.Contains(Tile) || !Knowledge->IsExplored(Tile) || !IsFoundableNow(World, Tile)) { continue; }
+			if (Taken.Contains(Tile) || !Knowledge->IsExplored(Tile) || !IsFoundableNow(World, CivHandle, Tile)) { continue; }
 			if (!XWMovement::IsStandable(World.GetMap(), Tile, Walk)) { continue; }
 			if (Threats.ContainsByPredicate([&World, Tile, SafeDistance](int32 T) { return World.GetGrid().GetDistance(T, Tile) <= SafeDistance; })) { continue; }
 			const int32 Distance = World.GetGrid().GetDistance(Origin, Tile);
@@ -121,7 +125,12 @@ void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats&
 /** 准备建城的人这回合做什么：目标还能建、到了就建城；目标不能建了就从当前位置重挑；没到就走 */
 bool DoFoundCity(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 {
-	if (!IsFoundableNow(World, Job.TargetTile))
+	const bool bFoundable = IsFoundableNow(World, P.Civilization, Job.TargetTile);
+	if (bFoundable && !World.GetCities().IsValidCitySite(Job.TargetTile, World.GetMap(), World.GetGrid(), World.CityParams))
+	{
+		XWDiag::Count(TEXT("BelievedMap"), TEXT("SettlerRecheck"), P.Civilization.Index);   // 长跑诊断：本国以为还能建、其实已经不能建（走近看见了再改道）
+	}
+	if (!bFoundable)
 	{
 		const FSiteChoice Next = FindCitySite(World, P.Civilization, P.TileIndex, { P.TileIndex }, TakenTargets(World, Handle), Handle);
 		if (Next.Tile == INDEX_NONE) { OutWhyEnd.Set(TEXT("NoSiteNearby")); return false; }

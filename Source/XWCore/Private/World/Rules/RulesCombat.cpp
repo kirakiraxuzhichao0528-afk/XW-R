@@ -524,14 +524,16 @@ namespace
 	}
 }
 
-/** 离 Tile 最近（3 格内）的站着的、对这个文明敌对的人（怪物、失控者、交战国的人）：出征的目标会走动，每回合按它最新的位置找 */
+/** 离 Tile 最近（3 格内）的、这个文明看得见的、站着的、对它敌对的人（怪物、失控者、交战国的人）：出征的目标会走动，每回合按它最新的位置找 */
 FPersonHandle FindTargetNear(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, int32* OutTile)
 {
 	FPersonHandle Best;
+	const FCivilizationKnowledge* Known = World.GetKnowledge(Civ);
+	if (!Known) { return Best; }
 	int32 BestDist = 4;
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& O)
 	{
-		if (!O.IsOnMap() || !O.IsStanding() || !IsHostileTo(World, Civ, O)) { return; }
+		if (!O.IsOnMap() || !O.IsStanding() || !Known->IsVisible(O.TileIndex) || !IsHostileTo(World, Civ, O)) { return; }
 		const int32 D = World.GetGrid().GetDistance(O.TileIndex, Tile);
 		if (D < BestDist || (D == BestDist && Best.IsSet() && H < Best)) { Best = H; BestDist = D; }
 	});
@@ -559,13 +561,13 @@ namespace
 		};
 		const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("ExpeditionMaxDistance")));
 		const bool bFar = XWAIRules::GetThreshold(TEXT("ExpeditionHuntNestMothers")) > 0.0f;   // 默认关：只迎击城边的怪
-		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母
+		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母：目标记巢穴格，不读巢母在迷雾里的位置（走近看见了由 FindTargetNear 锁定）
 		{
 			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
-			if (!M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
-			const int32 D = NearestCityDist(M->TileIndex);
+			if (!M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(Nest.Tile)) { continue; }
+			const int32 D = NearestCityDist(Nest.Tile);
 			const bool bNear = D <= static_cast<int32>(XWAIRules::GetThreshold(TEXT("NestClearCityDistance")));   // 清巢（晋升补给）：巢挨着本国的城就去打，掉奇珍与战略资源
-			if ((bFar && D <= Range) || bNear) { Targets.Add({ Nest.Mother, M->TileIndex, D, XWText::Str(TEXT("Rule.Why.ClearNest")) }); }
+			if ((bFar && D <= Range) || bNear) { Targets.Add({ Nest.Mother, Nest.Tile, D, XWText::Str(TEXT("Rule.Why.ClearNest")) }); }
 		}
 		const int32 Edge = static_cast<int32>(XWAIRules::GetThreshold(TEXT("CityMonsterRange")));
 		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪；进了本国领土的交战国的人
@@ -710,14 +712,24 @@ bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const
 
 	int32 TargetTile = INDEX_NONE;
 	const FPersonHandle Target = FindTargetNear(World, P.Civilization, Job.TargetTile, &TargetTile);
-	if (!Target.IsSet())
+	const FCivilizationKnowledge* Known = World.GetKnowledge(P.Civilization);
+	const bool bBlind = !Target.IsSet() && Known && !Known->IsVisible(Job.TargetTile);   // 目标格还在迷雾里：照记下的格接着走，走近看见了再锁定
+	if (!Target.IsSet() && !bBlind)
 	{
 		OutWhyEnd.Set(TEXT("TargetGone"));
 		if (bLeader) { ++Stats.ExpeditionDone; Disband(); }
 		return false;
 	}
-	Job.TargetTile = TargetTile;
-	for (FPersonHandle H : Team) { if (FPersonJob* J = World.Errands.Walks.Find(H)) { J->TargetTile = TargetTile; } }
+	if (bBlind)
+	{
+		TargetTile = Job.TargetTile;
+		if (bLeader) { XWDiag::Count(TEXT("BelievedMap"), TEXT("ExpeditionMarch"), P.Civilization.Index); }   // 长跑诊断：队伍朝看不见的目标格走了几回合
+	}
+	else
+	{
+		Job.TargetTile = TargetTile;
+		for (FPersonHandle H : Team) { if (FPersonJob* J = World.Errands.Walks.Find(H)) { J->TargetTile = TargetTile; } }
+	}
 
 	int32 Alive = 0;
 	bool bExtraordinary = false;
@@ -729,7 +741,7 @@ bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const
 	bool bNeedExtraordinary = false;   // 每回合按目标最新的位置重算那一群要几个人
 	const FErrand* March = XWErrands::FindActiveOf(World, Handle);   // 出征的做法：强攻剩 ExpeditionAssaultNeed 成人也接着追，稳进照常
 	const float NeedScale = March && March->Kind == TEXT("Expedition") && March->PlanMethod == TEXT("Assault") ? XWAIRules::GetThreshold(TEXT("ExpeditionAssaultNeed")) : 1.0f;
-	if (Alive < FMath::CeilToInt(GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) * NeedScale) || (bNeedExtraordinary && !bExtraordinary))
+	if (!bBlind && (Alive < FMath::CeilToInt(GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) * NeedScale) || (bNeedExtraordinary && !bExtraordinary)))
 	{
 		OutWhyEnd.Set(TEXT("TooFewLeft"));
 		if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
@@ -744,7 +756,7 @@ bool DoExpedition(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const
 
 	const int32 Gather = static_cast<int32>(XWAIRules::GetThreshold(TEXT("ExpeditionGatherDistance")));
 	const int32 Dist = World.GetGrid().GetDistance(P.TileIndex, TargetTile);
-	if (Dist <= Gather)
+	if (!bBlind && Dist <= Gather)
 	{
 		if (Job.Misses == 0) { Job.Misses = World.GetCurrentTurn(); }   // 到集合距离的回合
 		bool bAll = true;
