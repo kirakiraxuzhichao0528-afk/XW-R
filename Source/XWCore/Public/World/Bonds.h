@@ -80,7 +80,7 @@ struct FBondsParams
 	/** 父母是同性伴侣（养父母）：双性、同性再 × 它 */
 	float OrientSameSexParents = 1.2f;
 	/** 挚友反目：互相恨 +；竞争补到这个（成对头） */
-	float FallOutResentment = 20.0f;
+	float FallOutHatred = 20.0f;
 	float FallOutRivalry = 60.0f;
 };
 

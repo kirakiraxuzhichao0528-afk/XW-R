@@ -37,7 +37,7 @@ namespace
 
 	const FName TerrorKind(TEXT("Terror"));
 	const FName AngerKind(TEXT("Anger"));
-	const FName MoraleResentmentKind(TEXT("Hatred"));   // 怨恨并进恨
+	const FName MoraleHatredKind(TEXT("Hatred"));   // 怨恨并进恨
 
 	/** 散列出 [0, 1) 的数（不动随机流） */
 	float MoraleHash(int32 A, int32 B, int32 C)
@@ -162,7 +162,7 @@ namespace
 			XWNetwork::Add(World, FNetNode::Of(H), TerrorKind, FNetNode::MakeSelf(), P.ContagionTerror, TEXT("MoraleContagion"));
 			World.Morale.BattleTerror.FindOrAdd(H) += P.ContagionTerror;
 			const FErrand* E = XWErrands::FindActiveOf(World, H);
-			if (E && E == XWErrands::FindActiveOf(World, Who)) { XWNetwork::Add(World, FNetNode::Of(H), MoraleResentmentKind, FNetNode::Of(Who), P.ContagionResentment, TEXT("MoraleBroke")); }   // 同队的人怨他
+			if (E && E == XWErrands::FindActiveOf(World, Who)) { XWNetwork::Add(World, FNetNode::Of(H), MoraleHatredKind, FNetNode::Of(Who), P.ContagionHatred, TEXT("MoraleBroke")); }   // 同队的人怨他
 			Hit.Add(H);
 		}
 		for (FPersonHandle H : Hit) { XWMorale::CheckBottom(World, H, /*bInBattle*/ true); }   // 连锁：每人每场仗最多判一次

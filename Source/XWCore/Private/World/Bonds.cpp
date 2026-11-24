@@ -918,7 +918,7 @@ namespace
 		for (const TPair<FNetNode, FNetNode>& Pair : { TPair<FNetNode, FNetNode>(A, B), TPair<FNetNode, FNetNode>(B, A) })
 		{
 			Options.By = Pair.Value;
-			XWNetwork::Add(World, Pair.Key, TEXT("Hatred"), Pair.Value, Pa.FallOutResentment, Options);
+			XWNetwork::Add(World, Pair.Key, TEXT("Hatred"), Pair.Value, Pa.FallOutHatred, Options);
 			const float Rivalry = XWNetwork::Get(World, Pair.Key, TEXT("Rivalry"), Pair.Value);
 			if (Rivalry < Pa.FallOutRivalry) { XWNetwork::Add(World, Pair.Key, TEXT("Rivalry"), Pair.Value, Pa.FallOutRivalry - Rivalry, Options); }
 		}

@@ -53,7 +53,7 @@ struct FMoraleParams
 	float DisengagedTerrorDecay = 10.0f;
 	/** 崩溃连累：同队、同区域本方的人恐惧 +；同队的人对他怨恨 + */
 	float ContagionTerror = 10.0f;
-	float ContagionResentment = 5.0f;
+	float ContagionHatred = 5.0f;
 	/** 振奋：几格内本方的人（含自己）伤害 + 百分之几、几回合，恐惧 − */
 	int32 InspireRadius = 2;
 	float InspireDamagePct = 10.0f;

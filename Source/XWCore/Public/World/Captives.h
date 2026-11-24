@@ -41,8 +41,8 @@ struct FCaptiveParams
 	float RansomPerRank = 40.0f;
 	float RansomOpinionLine = -60.0f;
 	/** 下狱：在乎他的人（好感 ≥ 线）怨恨王 +；放出来他对王怨恨 + */
-	float ImprisonResentment = 20.0f;
-	float ImprisonReleaseResentment = 10.0f;
+	float ImprisonHatred = 20.0f;
+	float ImprisonReleaseHatred = 10.0f;
 	float CherishedLine = 40.0f;
 	/** 每年原国对关押国关系值（每关一个人） */
 	float HeldOpinionPerYear = -5.0f;

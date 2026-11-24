@@ -118,8 +118,8 @@ struct FRevenueParams
 	/** 城的金币产出（地块、建筑、专家……合计）× 这个（个人收入分走一部分，补回国库） */
 	float GoldYieldScale = 1.12f;
 	/** 欠饷：每回合对城主（首都是王）怨恨 +，连着欠满这么多回合以后不再加（意愿那一项在 Authority 段）；维护费至少这么多的人城库负了也算欠饷 */
-	float ArrearsResentment = 1.0f;
-	int32 ArrearsResentmentTurns = 4;
+	float ArrearsHatred = 1.0f;
+	int32 ArrearsHatredTurns = 4;
 	float ArrearsUpkeepMin = 0.5f;
 	/** 战利品：攻方国库拿几成（其余给第一个进城的人）；首都被攻下国库分出去几成 */
 	float LootTreasuryShare = 0.7f;
@@ -132,8 +132,8 @@ struct FRevenueParams
 	float InheritSpouseShare = 0.5f;
 	/** 罚俸几年、怨恨 +；追缴怨恨 +；巡查查出贪污的轻蔑 + */
 	float DockPayYears = 2.0f;
-	float DockPayResentment = 5.0f;
-	float RecoverResentment = 10.0f;
+	float DockPayHatred = 5.0f;
+	float RecoverHatred = 10.0f;
 	float GraftContempt = 15.0f;
 	/** 贪污：比例 × (这个 − 中央集权度) */
 	float GraftCentralizationBase = 1.5f;

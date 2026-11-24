@@ -58,7 +58,7 @@ struct FPactParams
 	/** 联姻：对方的王答应要关系值到；两国关系值各 +；一方死了减半；嫁过去的人心里另有恋人，怨恨王 + */
 	float MarriageOpinionLine = 0.0f;
 	float MarriageOpinion = 20.0f;
-	float MarriageLoverResentment = 30.0f;
+	float MarriageLoverHatred = 30.0f;
 	/** 互市：对方答应要关系值到；两国之间的商路每条金币 +；期限 */
 	float MarketOpinionLine = -10.0f;
 	float MarketRouteGold = 2.0f;

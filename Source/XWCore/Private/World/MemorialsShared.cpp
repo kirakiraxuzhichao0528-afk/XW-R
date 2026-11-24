@@ -187,7 +187,7 @@ namespace Shared
 			const float Leak = FMath::Max(0, Eyes - 1) * P.EyesLeakPct;
 			const uint32 Hash = HashCombine(GetTypeHash(D.Author), ::GetTypeHash(M.Id * 2654435761u));
 			const FPersonHandle Up = NextUp(World, Civ, D.Author);
-			if (Leak > 0.0f && Up != King && (Hash % 10000u) / 100.0f < Leak) { XWNetwork::Add(World, FNetNode::Of(Up), TEXT("Hatred"), FNetNode::Of(D.Author), P.EyesLeakResentment, TEXT("SecretMemorialLeaked")); }
+			if (Leak > 0.0f && Up != King && (Hash % 10000u) / 100.0f < Leak) { XWNetwork::Add(World, FNetNode::Of(Up), TEXT("Hatred"), FNetNode::Of(D.Author), P.EyesLeakHatred, TEXT("SecretMemorialLeaked")); }
 		}
 		else
 		{

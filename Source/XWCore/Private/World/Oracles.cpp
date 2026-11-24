@@ -45,7 +45,7 @@ namespace
 	const FName FaithKind(TEXT("Faith"));
 	const FName RespectKind(TEXT("Respect"));
 	const FName FearKind(TEXT("Fear"));
-	const FName ResentmentKind(TEXT("Hatred"));   // 怨恨并进恨
+	const FName HatredKind(TEXT("Hatred"));   // 怨恨并进恨
 	const FName DispleasureKind(TEXT("Displeasure"));
 	const FName BlightSource(TEXT("Oracle"));
 
@@ -276,8 +276,8 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 				if (!Q || H == C.Target || H == King) { continue; }
 				if (In.IsSet() && World.GetCities().GetCityOf(H) == In) { XWNetwork::Add(World, FNetNode::Of(H), FearKind, FNetNode::Of(King), P.OfferCityFear, TEXT("Sacrifice")); }
 				if (Q->MainGod == God) { XWNetwork::Add(World, FNetNode::Of(H), RespectKind, FNetNode::Of(King), P.OfferBelieverRespect, TEXT("Sacrifice")); }
-				else if (Q->MainGod.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), ResentmentKind, FNetNode::Of(King), P.OfferOtherResentment, TEXT("Sacrifice")); }
-				if (bWilling && XWNetwork::Cares(World, H, C.Target, P.CareLine)) { XWNetwork::Add(World, FNetNode::Of(H), ResentmentKind, FNetNode::Of(King), P.OfferWillingResentment, TEXT("Sacrifice")); }
+				else if (Q->MainGod.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), HatredKind, FNetNode::Of(King), P.OfferOtherHatred, TEXT("Sacrifice")); }
+				if (bWilling && XWNetwork::Cares(World, H, C.Target, P.CareLine)) { XWNetwork::Add(World, FNetNode::Of(H), HatredKind, FNetNode::Of(King), P.OfferWillingHatred, TEXT("Sacrifice")); }
 			}
 		}
 		// 理性全额进那位神（犹格：回池），神性消散；再按死因走死亡

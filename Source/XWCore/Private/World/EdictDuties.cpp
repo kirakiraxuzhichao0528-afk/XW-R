@@ -65,7 +65,7 @@ namespace Shared
 			const FNetNode Who = FNetNode::Of(Promise.Person);
 			XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"), -XWNetwork::GetCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest")));
 			XWNetwork::Add(World, Who, TEXT("Trust"), FNetNode::Of(King), -P.BrokenTrust, Reason);
-			XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.BrokenResentment, Reason);
+			XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.BrokenHatred, Reason);
 			XWAuthority::AddLegitimacy(World, Promise.Civ, -P.BrokenLegitimacy, Reason);
 		}
 		if (Promise.Document != INDEX_NONE) { XWDocs::SetPinned(World, Promise.Document, false); }

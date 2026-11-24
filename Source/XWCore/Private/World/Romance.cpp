@@ -365,7 +365,7 @@ namespace
 			XWNetwork::AddCount(World, FNetNode::Of(W), FNetNode::Of(King), TEXT("Neglected"));
 			if (XWNetwork::GetCount(World, FNetNode::Of(W), FNetNode::Of(King), TEXT("Neglected")) < Pa.NeglectYears) { continue; }
 			XWNetwork::Add(World, FNetNode::Of(W), TEXT("Love"), FNetNode::Of(King), -Pa.NeglectLove, TEXT("Neglected"));   // 爱而不得转成恨
-			XWNetwork::Add(World, FNetNode::Of(W), TEXT("Hatred"), FNetNode::Of(King), Pa.NeglectResentment, TEXT("Neglected"));
+			XWNetwork::Add(World, FNetNode::Of(W), TEXT("Hatred"), FNetNode::Of(King), Pa.NeglectHatred, TEXT("Neglected"));
 			RomClearCount(World, W, King, TEXT("Neglected"));
 		}
 	}
@@ -550,7 +550,7 @@ namespace
 		{
 			for (FPersonHandle B : Heirs)
 			{
-				if (A != B && RomGet(World, A, TEXT("Affection"), B) < RP().QuarrelAffectionBelow) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B), RP().QuarrelResentment, TEXT("Inheritance")); }
+				if (A != B && RomGet(World, A, TEXT("Affection"), B) < RP().QuarrelAffectionBelow) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B), RP().QuarrelHatred, TEXT("Inheritance")); }
 			}
 		}
 	}
@@ -732,7 +732,7 @@ void BreakOath(FXWWorld& World, FPersonHandle Breaker, FPersonHandle Other)
 {
 	if (!RomHas(World, Breaker, TEXT("SwornSibling"), Other)) { return; }
 	XWNetwork::SetLabel(World, FNetNode::Of(Breaker), TEXT("SwornSibling"), FNetNode::Of(Other), false, TEXT("OathBroken"));
-	XWNetwork::Add(World, FNetNode::Of(Other), TEXT("Hatred"), FNetNode::Of(Breaker), RP().OathBrokenResentment, TEXT("OathBroken"), FNetNode::Of(Breaker));
+	XWNetwork::Add(World, FNetNode::Of(Other), TEXT("Hatred"), FNetNode::Of(Breaker), RP().OathBrokenHatred, TEXT("OathBroken"), FNetNode::Of(Breaker));
 	RomNote(World, EWorldEventKind::OathBroken, Breaker, Other);
 }
 

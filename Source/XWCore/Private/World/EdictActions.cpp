@@ -223,9 +223,9 @@ namespace Shared
 				if (C.Review == static_cast<uint8>(EEdictReviewMode::Pressure))   // 施压：所有审的人对王的恩都降
 				{
 					XWNetwork::Add(World, Who, TEXT("Respect"), FNetNode::Of(King), -P.PressureRespect, TEXT("EdictPressure"));
-					XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.PressureResentment, TEXT("EdictPressure"));
+					XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.PressureHatred, TEXT("EdictPressure"));
 				}
-				if (!R.bPassed && !V.bYes) { XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.ForceResentment, TEXT("EdictForced")); }
+				if (!R.bPassed && !V.bYes) { XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.ForceHatred, TEXT("EdictForced")); }
 				if (C.Promises.Contains(V.Person))   // 许诺换票：记承诺、写一份文书
 				{
 					XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"));
@@ -459,7 +459,7 @@ namespace
 			{
 				XWNetwork::AddCount(World, Who, To, TEXT("RestLeft"), -Left);
 				XWNetwork::Add(World, Who, TEXT("Trust"), To, -P.BrokenTrust, TEXT("RestBroken"));
-				XWNetwork::Add(World, Who, TEXT("Hatred"), To, P.BrokenResentment, TEXT("RestBroken"));
+				XWNetwork::Add(World, Who, TEXT("Hatred"), To, P.BrokenHatred, TEXT("RestBroken"));
 			}
 		}
 	}

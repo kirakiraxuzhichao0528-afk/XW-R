@@ -235,15 +235,15 @@ struct FEdictParams
 	/** 施压：全体意愿 +；代价：审的人对王尊敬 −、怨恨 + */
 	float WillPressure = 10.0f;
 	float PressureRespect = 3.0f;
-	float PressureResentment = 2.0f;
+	float PressureHatred = 2.0f;
 	/** 掌玺大臣府封还：分量 + 掌玺大臣对王的不满过了这条线就封还；王强行签发本国人对王尊敬 −（名分现算后就是这个） */
 	float SealStakeLine = 20.0f;
 	float ForceRespect = 5.0f;
 	/** 强行颁布：投反对的人怨恨 + */
-	float ForceResentment = 5.0f;
+	float ForceHatred = 5.0f;
 	/** 违约：信任 −、怨恨 +、名分 − */
 	float BrokenTrust = 10.0f;
-	float BrokenResentment = 10.0f;
+	float BrokenHatred = 10.0f;
 	float BrokenLegitimacy = 1.0f;
 	/** 兑现：感恩 + */
 	float KeptGratitude = 5.0f;

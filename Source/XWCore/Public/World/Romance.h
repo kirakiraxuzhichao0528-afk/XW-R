@@ -47,13 +47,13 @@ struct FRomanceParams
 	/** 被冷落：连着几年没被召见、赏赐、恩宠，爱慕 −、对王恨 + */
 	int32 NeglectYears = 2;
 	float NeglectLove = 10.0f;
-	float NeglectResentment = 10.0f;
+	float NeglectHatred = 10.0f;
 	/** 结义：同伴满几年、彼此信任到多少；背誓对方恨 + */
 	int32 SwornComradeYears = 3;
 	/** 同伴（战友不另存）：一起打过几仗算同伴（关系计数 Battles） */
 	int32 SwornBattles = 2;
 	float SwornTrust = 70.0f;
-	float OathBrokenResentment = 30.0f;
+	float OathBrokenHatred = 30.0f;
 	/** 殉情：挚爱、结义的人死了，下一个年头跟着去的几率（× 念旧情） */
 	float GriefDeathChance = 0.1f;
 	/** 血仇未报：凶手是别国的人，几年内不听令 */
@@ -74,7 +74,7 @@ struct FRomanceParams
 	float AdoptAffection = 40.0f;
 	/** 争产：继承时成年子女之间好感低于这个，互相恨 + */
 	float QuarrelAffectionBelow = 30.0f;
-	float QuarrelResentment = 10.0f;
+	float QuarrelHatred = 10.0f;
 	/** 美人计：办成时对象对派去的人爱慕 +；每回合几率派去的人爱慕对象 +，爱到 SeducedDefectLine 倒向对方（不再听令） */
 	float HoneytrapLove = 40.0f;
 	float SeducedChance = 0.05f;

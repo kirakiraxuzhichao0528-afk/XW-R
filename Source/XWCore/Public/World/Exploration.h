@@ -164,7 +164,7 @@ struct FExplorationParams
 	float BondAffection = 5.0f;
 	float BondTrust = 5.0f;
 	float BondFought = 5.0f;
-	float DeathResentment = 5.0f;
+	float DeathHatred = 5.0f;
 	float CareAffection = 40.0f;
 	/** 不肯同队：两人互相仇恨到这么多（或是情敌），差遣的危险度 + FeudDanger（听令照常讨价还价） */
 	float FeudLine = 50.0f;

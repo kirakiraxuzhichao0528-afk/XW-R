@@ -321,9 +321,9 @@ namespace
 				XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter);
 				XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), P.ArrearsAnger, TEXT("Arrears"));   // 欠饷让心气下降
 				const FPersonHandle Blame = City->bIsCapital || H == Governor || !Governor.IsSet() ? King : Governor;
-				if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsResentmentTurns)
+				if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsHatredTurns)
 				{
-					XWNetwork::Add(World, Me, TEXT("Hatred"), FNetNode::Of(Blame), P.ArrearsResentment, TEXT("Arrears"));
+					XWNetwork::Add(World, Me, TEXT("Hatred"), FNetNode::Of(Blame), P.ArrearsHatred, TEXT("Arrears"));
 				}
 			}
 		}
@@ -526,7 +526,7 @@ float Recover(FXWWorld& World, FPersonHandle Person)
 	if (Take <= 0.0f) { return 0.0f; }
 	XWHoldings::Transfer(World, FHolder::OfPerson(Person), FHolder::Treasury(P->Civilization), EYieldType::Gold, Take, TEXT("Recover"));
 	World.Revenue.Exposed.FindOrAdd(Person) -= Take;
-	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().RecoverResentment, TEXT("Recover")); }
+	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().RecoverHatred, TEXT("Recover")); }
 	return Take;
 }
 
@@ -547,7 +547,7 @@ void DockPay(FXWWorld& World, FPersonHandle Person)
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->Civilization.IsSet()) { return; }
 	World.Revenue.DockedUntil.Add(Person, World.GetCurrentTurn() + FMath::CeilToInt(Params().DockPayYears * TurnsPerYear(World)));
-	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().DockPayResentment, TEXT("DockPay")); }
+	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().DockPayHatred, TEXT("DockPay")); }
 }
 
 } // namespace XWRevenue

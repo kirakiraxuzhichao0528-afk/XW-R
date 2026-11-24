@@ -405,7 +405,7 @@ namespace
 		V.Field(TEXT("BondAffection"), P.BondAffection);
 		V.Field(TEXT("BondTrust"), P.BondTrust);
 		V.Field(TEXT("BondFought"), P.BondFought);
-		V.Field(TEXT("DeathResentment"), P.DeathResentment);
+		V.Field(TEXT("DeathHatred"), P.DeathHatred);
 		V.Field(TEXT("CareAffection"), P.CareAffection);
 		V.Field(TEXT("FeudLine"), P.FeudLine);
 		V.Field(TEXT("FeudDanger"), P.FeudDanger);
@@ -484,8 +484,8 @@ namespace
 		V.Field(TEXT("WillingFaith"), P.WillingFaith);
 		V.Field(TEXT("OfferCityFear"), P.OfferCityFear);
 		V.Field(TEXT("OfferBelieverRespect"), P.OfferBelieverRespect);
-		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
-		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
+		V.Field(TEXT("OfferOtherHatred"), P.OfferOtherHatred);
+		V.Field(TEXT("OfferWillingHatred"), P.OfferWillingHatred);
 		V.Field(TEXT("CareLine"), P.CareLine);
 		V.Field(TEXT("SuitWeight1"), P.SuitWeight1);
 		V.Field(TEXT("SuitWeight2"), P.SuitWeight2);
@@ -575,8 +575,8 @@ namespace
 		V.Field(TEXT("CitizenWage"), P.CitizenWage);
 		V.Field(TEXT("ErrandWage"), P.ErrandWage);
 		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
-		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);
-		V.Field(TEXT("ArrearsResentmentTurns"), P.ArrearsResentmentTurns);
+		V.Field(TEXT("ArrearsHatred"), P.ArrearsHatred);
+		V.Field(TEXT("ArrearsHatredTurns"), P.ArrearsHatredTurns);
 		V.Field(TEXT("ArrearsUpkeepMin"), P.ArrearsUpkeepMin);
 		V.Field(TEXT("LootTreasuryShare"), P.LootTreasuryShare);
 		V.Field(TEXT("CapitalLootShare"), P.CapitalLootShare);
@@ -584,8 +584,8 @@ namespace
 		V.Field(TEXT("ArrearsAnger"), P.ArrearsAnger);
 		V.Field(TEXT("InheritSpouseShare"), P.InheritSpouseShare);
 		V.Field(TEXT("DockPayYears"), P.DockPayYears);
-		V.Field(TEXT("DockPayResentment"), P.DockPayResentment);
-		V.Field(TEXT("RecoverResentment"), P.RecoverResentment);
+		V.Field(TEXT("DockPayHatred"), P.DockPayHatred);
+		V.Field(TEXT("RecoverHatred"), P.RecoverHatred);
 		V.Field(TEXT("GraftContempt"), P.GraftContempt);
 		V.Field(TEXT("GraftCentralizationBase"), P.GraftCentralizationBase);
 	}
@@ -667,7 +667,7 @@ namespace
 		V.Field(TEXT("HoldAffection"), P.HoldAffection);
 		V.Field(TEXT("EyesMax"), P.EyesMax);
 		V.Field(TEXT("EyesLeakPct"), P.EyesLeakPct);
-		V.Field(TEXT("EyesLeakResentment"), P.EyesLeakResentment);
+		V.Field(TEXT("EyesLeakHatred"), P.EyesLeakHatred);
 		V.Field(TEXT("SwayRespect"), P.SwayRespect);
 		V.Field(TEXT("SwayPerYear"), P.SwayPerYear);
 		V.Field(TEXT("YearChangeShare"), P.YearChangeShare);
@@ -718,12 +718,12 @@ namespace
 		V.Field(TEXT("PromiseTurns"), P.PromiseTurns);
 		V.Field(TEXT("WillPressure"), P.WillPressure);
 		V.Field(TEXT("PressureRespect"), P.PressureRespect);
-		V.Field(TEXT("PressureResentment"), P.PressureResentment);
+		V.Field(TEXT("PressureHatred"), P.PressureHatred);
 		V.Field(TEXT("SealStakeLine"), P.SealStakeLine);
 		V.Field(TEXT("ForceRespect"), P.ForceRespect);
-		V.Field(TEXT("ForceResentment"), P.ForceResentment);
+		V.Field(TEXT("ForceHatred"), P.ForceHatred);
 		V.Field(TEXT("BrokenTrust"), P.BrokenTrust);
-		V.Field(TEXT("BrokenResentment"), P.BrokenResentment);
+		V.Field(TEXT("BrokenHatred"), P.BrokenHatred);
 		V.Field(TEXT("BrokenLegitimacy"), P.BrokenLegitimacy);
 		V.Field(TEXT("KeptGratitude"), P.KeptGratitude);
 		V.Field(TEXT("BargainRestTurns"), P.BargainRestTurns);
@@ -912,7 +912,7 @@ namespace
 		V.Field(TEXT("HalfDownTerror"), P.HalfDownTerror);
 		V.Field(TEXT("DisengagedTerrorDecay"), P.DisengagedTerrorDecay);
 		V.Field(TEXT("ContagionTerror"), P.ContagionTerror);
-		V.Field(TEXT("ContagionResentment"), P.ContagionResentment);
+		V.Field(TEXT("ContagionHatred"), P.ContagionHatred);
 		V.Field(TEXT("InspireRadius"), P.InspireRadius);
 		V.Field(TEXT("InspireDamagePct"), P.InspireDamagePct);
 		V.Field(TEXT("InspireTurns"), P.InspireTurns);
@@ -930,8 +930,8 @@ namespace
 		V.Field(TEXT("RansomBase"), P.RansomBase);
 		V.Field(TEXT("RansomPerRank"), P.RansomPerRank);
 		V.Field(TEXT("RansomOpinionLine"), P.RansomOpinionLine);
-		V.Field(TEXT("ImprisonResentment"), P.ImprisonResentment);
-		V.Field(TEXT("ImprisonReleaseResentment"), P.ImprisonReleaseResentment);
+		V.Field(TEXT("ImprisonHatred"), P.ImprisonHatred);
+		V.Field(TEXT("ImprisonReleaseHatred"), P.ImprisonReleaseHatred);
 		V.Field(TEXT("CherishedLine"), P.CherishedLine);
 		V.Field(TEXT("HeldOpinionPerYear"), P.HeldOpinionPerYear);
 		V.Field(TEXT("PillagePersonalShare"), P.PillagePersonalShare);
@@ -1047,7 +1047,7 @@ namespace
 		V.Field(TEXT("ReleaseOpinion"), P.ReleaseOpinion);
 		V.Field(TEXT("MarriageOpinionLine"), P.MarriageOpinionLine);
 		V.Field(TEXT("MarriageOpinion"), P.MarriageOpinion);
-		V.Field(TEXT("MarriageLoverResentment"), P.MarriageLoverResentment);
+		V.Field(TEXT("MarriageLoverHatred"), P.MarriageLoverHatred);
 		V.Field(TEXT("MarketRouteGold"), P.MarketRouteGold);
 		V.Field(TEXT("MarketTurns"), P.MarketTurns);
 		V.Field(TEXT("LoanRepayShare"), P.LoanRepayShare);
@@ -1074,11 +1074,11 @@ namespace
 		V.Field(TEXT("AdmirerEnvyPerYear"), P.AdmirerEnvyPerYear);
 		V.Field(TEXT("NeglectYears"), P.NeglectYears);
 		V.Field(TEXT("NeglectLove"), P.NeglectLove);
-		V.Field(TEXT("NeglectResentment"), P.NeglectResentment);
+		V.Field(TEXT("NeglectHatred"), P.NeglectHatred);
 		V.Field(TEXT("SwornComradeYears"), P.SwornComradeYears);
 		V.Field(TEXT("SwornBattles"), P.SwornBattles);
 		V.Field(TEXT("SwornTrust"), P.SwornTrust);
-		V.Field(TEXT("OathBrokenResentment"), P.OathBrokenResentment);
+		V.Field(TEXT("OathBrokenHatred"), P.OathBrokenHatred);
 		V.Field(TEXT("GriefDeathChance"), P.GriefDeathChance);
 		V.Field(TEXT("VengeanceYears"), P.VengeanceYears);
 		V.Field(TEXT("JealousyPerYear"), P.JealousyPerYear);
@@ -1091,7 +1091,7 @@ namespace
 		V.Field(TEXT("AdoptChance"), P.AdoptChance);
 		V.Field(TEXT("AdoptAffection"), P.AdoptAffection);
 		V.Field(TEXT("QuarrelAffectionBelow"), P.QuarrelAffectionBelow);
-		V.Field(TEXT("QuarrelResentment"), P.QuarrelResentment);
+		V.Field(TEXT("QuarrelHatred"), P.QuarrelHatred);
 		V.Field(TEXT("HoneytrapLove"), P.HoneytrapLove);
 		V.Field(TEXT("SeducedChance"), P.SeducedChance);
 		V.Field(TEXT("SeducedLove"), P.SeducedLove);
@@ -1111,7 +1111,7 @@ namespace
 		V.Field(TEXT("OrientAllowed"), P.OrientAllowed);
 		V.Field(TEXT("OrientForbidden"), P.OrientForbidden);
 		V.Field(TEXT("OrientSameSexParents"), P.OrientSameSexParents);
-		V.Field(TEXT("FallOutResentment"), P.FallOutResentment);
+		V.Field(TEXT("FallOutHatred"), P.FallOutHatred);
 		V.Field(TEXT("FallOutRivalry"), P.FallOutRivalry);
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
 		V.Field(TEXT("CareCloseBonus"), P.CareCloseBonus);

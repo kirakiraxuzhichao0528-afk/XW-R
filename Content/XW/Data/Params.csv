@@ -256,7 +256,7 @@ Exploration,LeafMinSpacing,4,探索：同时在地图上的两处落叶之地之
 Exploration,BondAffection,5,探索的羁绊：办成、撤回或到期时，全程同队活着回来的两两好感 +
 Exploration,BondTrust,5,探索的羁绊：同上，信任 +
 Exploration,BondFought,5,探索的羁绊：一起打过守卫的两人好感再 +
-Exploration,DeathResentment,2.5,探索：有人死在里面，在乎他的队员（好感 ≥ CareAffection）对队长恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Exploration,DeathHatred,2.5,探索：有人死在里面，在乎他的队员（好感 ≥ CareAffection）对队长恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Exploration,CareAffection,40,探索：好感到这么多算在乎他
 Exploration,FeudLine,50,不肯同队：两人互相仇恨到这么多、或为同一个人竞争到这么多（情敌），派他们一起探索要讨价还价
 Exploration,FeudDanger,30,不肯同队：差遣的危险度加这么多（听令照常判，理由「不和他一起去」）
@@ -386,15 +386,15 @@ Edicts,PromiseGold,30,过审：许诺换票默认许多少金币（期限内用�
 Edicts,PromiseTurns,1,过审：许诺的期限（回合）（2.0 落地 B0：一回合一年，原 4，÷4）
 Edicts,WillPressure,10,过审：施压，全体意愿 +
 Edicts,PressureRespect,3,施压的代价：审的人对王尊敬 −
-Edicts,PressureResentment,1,施压的代价：审的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Edicts,PressureHatred,1,施压的代价：审的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Edicts,SealStakeLine,20,掌玺大臣府封还（2.0 落地 C1-6，汇总第 44 条）：这一道的分量（Stake + 对他自己吃亏的）+ 掌玺大臣对王的不满（意愿的负数部分）过了这条线就封还
 Edicts,ForceRespect,5,封还后王强行签发：本国人对王尊敬 −（原「伤名分」，正统性现算后就是尊敬）
-Edicts,ForceResentment,2.5,强行颁布：投反对的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Edicts,ForceHatred,2.5,强行颁布：投反对的人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Edicts,BrokenTrust,10,许诺违约：他对王信任 −
-Edicts,BrokenResentment,5,许诺违约：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Edicts,BrokenHatred,5,许诺违约：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Edicts,BrokenLegitimacy,1,许诺违约：名分 −
 Edicts,KeptGratitude,5,许诺兑现：他对王感恩 +
-Edicts,BargainRestTurns,1,讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −BrokenTrust、怨恨 +BrokenResentment，不扣名分），休满算兑现（感恩 +KeptGratitude）（2.0 落地 B0：一回合一年，原 4，÷4）
+Edicts,BargainRestTurns,1,讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −BrokenTrust、怨恨 +BrokenHatred，不扣名分），休满算兑现（感恩 +KeptGratitude）（2.0 落地 B0：一回合一年，原 4，÷4）
 Edicts,EagerDivisor,100,走样：承办人卖不卖力 = 1 + (恩 − 恨) ÷ 它（L3b-1）
 Edicts,EagerMin,0.7,走样：卖力系数下限
 Edicts,EagerMax,1.3,走样：卖力系数上限
@@ -450,7 +450,7 @@ Memorials,HoldTurns,1,留中（不批就是留中）：满几回合上奏的人�
 Memorials,HoldAffection,3,留中满期：上奏的人对王好感 −，之后每年再 −
 Memorials,EyesMax,3,耳目（特许密折）：同时最多几个（L3c-3，占位）
 Memorials,EyesLeakPct,10,耳目：每多一位，密折被他上级知道的几率 +%
-Memorials,EyesLeakResentment,2.5,密折被上级知道了：上级对他恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Memorials,EyesLeakHatred,2.5,密折被上级知道了：上级对他恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Memorials,SwayRespect,1,代批揽权：上奏的人对代批的人尊敬 +（L3c-7）
 Memorials,SwayPerYear,3,代批揽权：同一个上奏的人一年最多涨几次
 Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的不写（民心档、城主换人照写；L3c-5）
@@ -650,8 +650,8 @@ Oracle,DispleasureFull,100,神的不满满这么多：反噬升一级并清零
 Oracle,WillingFaith,80,献上：被献的人信这位神至少这么多就心甘情愿（不求情）
 Oracle,OfferCityFear,5,献上一个人：同城的人对王畏惧 +
 Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王尊敬 +
-Oracle,OfferOtherResentment,2.5,献上一个人：信别的神的本国人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
-Oracle,OfferWillingResentment,5,献上心甘情愿的人：在乎他的人对王恨 +（不心甘情愿的照关系事件表「献祭」）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Oracle,OfferOtherHatred,2.5,献上一个人：信别的神的本国人对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Oracle,OfferWillingHatred,5,献上心甘情愿的人：在乎他的人对王恨 +（不心甘情愿的照关系事件表「献祭」）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
 Oracle,SuitWeight1,4,一张牌带 1 个花色的权重（带 2、3、4 个的见下三行）
 Oracle,SuitWeight2,3,一张牌带 2 个花色的权重
@@ -725,8 +725,8 @@ Revenue,SalaryOfficial,1,俸禄（每回合，L4-5，按实测定）：二级职
 Revenue,CitizenWage,1.48,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）（2.0 落地 B0：一回合一年，原 0.37，×4）
 Revenue,ErrandWage,4.2,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）（2.0 落地 B0：一回合一年，原 1.05，×4）
 Revenue,GoldYieldScale,2.52,城的金币产出 × 这个（2.0 落地 B10，用户 11-11 选甲：官俸按位阶从国库发，金币产出乘约 1.2；model_world.py 用 b10a 流水算，2.016 × 1.25 = 2.52 时满员官俸约占国库进项 89%，留一成余地）
-Revenue,ArrearsResentment,2,欠饷：每回合对城主（首都是王）恨 +（2.0 落地 B0：一回合一年，原 1，×4）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
-Revenue,ArrearsResentmentTurns,1,欠饷：连着欠满这么多回合以后不再加怨恨（2.0 落地 B0：一回合一年，原 4，÷4）
+Revenue,ArrearsHatred,2,欠饷：每回合对城主（首都是王）恨 +（2.0 落地 B0：一回合一年，原 1，×4）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Revenue,ArrearsHatredTurns,1,欠饷：连着欠满这么多回合以后不再加怨恨（2.0 落地 B0：一回合一年，原 4，÷4）
 Revenue,ArrearsUpkeepMin,2,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷（2.0 落地 B0：一回合一年，原 0.5，×4）
 Revenue,LootTreasuryShare,0.7,攻下一座城：城库几成进攻方国库，其余进第一个进城的人（L4-6）
 Revenue,CapitalLootShare,0.5,首都被攻下：国库分出去几成（照上一行分）
@@ -734,8 +734,8 @@ Revenue,LootGiftShare,0.5,战利品先归他（第一版落地 L7b，用户定 6
 Revenue,ArrearsAnger,20,欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了退回去（2.0 落地 B0：一回合一年，原 5，×4）
 Revenue,InheritSpouseShare,0.5,人死了个人持有：配偶拿几成（有成年子女时；没有子女配偶全拿）（L4-3）
 Revenue,DockPayYears,2,罚俸几年
-Revenue,DockPayResentment,2.5,罚俸：他恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
-Revenue,RecoverResentment,5,追缴：他恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Revenue,DockPayHatred,2.5,罚俸：他恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Revenue,RecoverHatred,5,追缴：他恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Revenue,GraftContempt,15,巡查查出贪污：本国人对他轻蔑 +
 Revenue,GraftCentralizationBase,1.5,贪污：比例 × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 DivinityFlow,GodReasonToCap,0.4,神吸收的理性每 1 点让神性上限涨多少（第一版落地 L5a-3，用户定反推：古神约到蒸汽时代才出现）
@@ -763,7 +763,7 @@ Bonds,OrientIntrovertSensing,1.2,内倾感觉（Si）高：异性 × 这个
 Bonds,OrientAllowed,1.3,长大的国允许同性婚姻：双性、同性 × 这个
 Bonds,OrientForbidden,0.7,长大的国禁止同性婚姻：双性、同性 × 这个
 Bonds,OrientSameSexParents,1.2,父母（养父母）是同性伴侣：双性、同性再 × 这个
-Bonds,FallOutResentment,10,挚友反目（第一版落地 L6）：挚友之间好感跌到 20 以下撤掉挚友，互相恨 + 这个（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Bonds,FallOutHatred,10,挚友反目（第一版落地 L6）：挚友之间好感跌到 20 以下撤掉挚友，互相恨 + 这个（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Bonds,FallOutRivalry,60,挚友反目：互相的竞争补到这个（对头不另存，2.0 落地 B4-3）
 Disaster,FloodPillageChance,0.5,灾害（第一版落地 L7c，2026-10-25 用户定；几率、持续、凶兆在 Disasters.csv）：洪水泡过的格（临河、泛滥平原），上面的改良各几成被毁（要修）
 Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
@@ -814,11 +814,11 @@ Romance,AdmirerLine,60.0,仰慕者：对王爱慕到这个（主角无性，只�
 Romance,AdmirerEnvyPerYear,10.0,仰慕者对王的宠臣、近臣竞争（嫉妒）每年 +
 Romance,NeglectYears,2,被冷落：仰慕者连着几年没被召见、赏赐、赐物、恩宠
 Romance,NeglectLove,10.0,被冷落：爱慕 −（爱而不得转成恨）
-Romance,NeglectResentment,5,被冷落：对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Romance,NeglectHatred,5,被冷落：对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Romance,SwornComradeYears,3,结义（用户定 2 丙：只有自结）：同伴满几年
 Romance,SwornBattles,2,结义：一起打过这么多仗算同伴（战友不另存，2.0 落地 B4-5；原来战友身份的条件是一起打过 2 仗）
 Romance,SwornTrust,70.0,结义：彼此信任到这个；还要同性别或互不吸引
-Romance,OathBrokenResentment,15,背誓（结义的人当了对另一方下坏事敕令的承办人）：对方恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Romance,OathBrokenHatred,15,背誓（结义的人当了对另一方下坏事敕令的承办人）：对方恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Romance,GriefDeathChance,0.1,殉情：挚爱、结义的人死了，下一个年头跟着去的几率（× 念旧情）
 Romance,VengeanceYears,4,血仇未报：至亲（挚爱、结义、恋人、配偶、父母子女兄弟姐妹）被别国的人杀了，几年内凶手活着就一律不听令
 Romance,JealousyPerYear,15.0,嫉妒：爱慕同一个人（都到 JealousyLoveLine）的人之间竞争每年 +
@@ -831,7 +831,7 @@ Romance,ForbiddenFaithLine,80.0,婚俗（用户定 3 甲）：信的神禁止同
 Romance,AdoptChance,0.2,收养：同性夫妻、不能生的夫妻每年收养本城一个孤儿的几率
 Romance,AdoptAffection,40.0,收养：养父母对孩子好感 +
 Romance,QuarrelAffectionBelow,30.0,争产：父母死时成年子女之间好感低于这个
-Romance,QuarrelResentment,5,争产：互相恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Romance,QuarrelHatred,5,争产：互相恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Romance,HoneytrapLove,40.0,美人计办成：对象对派去的人爱慕 +
 Romance,SeducedChance,0.1855,美人计弄假成真（用户定 6 甲）：每回合派去的人爱慕对象 + SeducedLove 的几率（2.0 落地 B0：一回合一年，原 0.05，几率按年）
 Romance,SeducedLove,10.0,见上
@@ -857,7 +857,7 @@ Pacts,VassalIdentification,1.0,藩属的人对宗主国认同每年 +、对本�
 Pacts,ReleaseOpinion,10.0,敕令「放归」：藩属对宗主关系值 +（记「援助」）
 Pacts,MarriageOpinionLine,0.0,联姻：对方的王答应要对我关系值到这个
 Pacts,MarriageOpinion,20.0,联姻：两国关系值各 +（记账「联姻」，一方死了减半）
-Pacts,MarriageLoverResentment,15,联姻：嫁过去的人心里另有恋人，对王恨 +（L6 的为情）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Pacts,MarriageLoverHatred,15,联姻：嫁过去的人心里另有恋人，对王恨 +（L6 的为情）（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Pacts,MarketRouteGold,2.0,互市：两国之间的商路每条金币 +
 Pacts,MarketTurns,20,互市的期限（回合）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Pacts,LoanRepayShare,0.25,借贷：每年还本金的这个比例（1 ÷ 它年还清）
@@ -880,7 +880,7 @@ Morale,HitByHigherTerror,5.0,被高一阶以上的人打中：恐惧 +
 Morale,HalfDownTerror,20.0,本方一半以上倒下的那一下：站着的本方的人恐惧再 +
 Morale,DisengagedTerrorDecay,10.0,脱离交战后战斗里加的恐惧每回合退这么多
 Morale,ContagionTerror,10.0,崩溃连累：同队、同区域本方的人恐惧 +
-Morale,ContagionResentment,2.5,崩溃连累：同队的人对他恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Morale,ContagionHatred,2.5,崩溃连累：同队的人对他恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Morale,InspireRadius,2,振奋：几格内本方的人（含自己）受益
 Morale,InspireDamagePct,10.0,振奋：伤害 + 百分之几
 Morale,InspireTurns,2,振奋：加伤几回合
@@ -894,8 +894,8 @@ Captives,RecruitLoyalty,20.0,招降：或对原国的王忠诚 < 这个
 Captives,RansomBase,20.0,赎回的估价：底数 + 序列 × 每阶（金币）
 Captives,RansomPerRank,40.0,见上：每阶
 Captives,RansomOpinionLine,-60.0,规则兜底的原国对关押国关系值 ≥ 这个才肯出赎金
-Captives,ImprisonResentment,10,下狱：在乎他的人恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
-Captives,ImprisonReleaseResentment,5,下狱的人放出来：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Captives,ImprisonHatred,10,下狱：在乎他的人恨王 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
+Captives,ImprisonReleaseHatred,5,下狱的人放出来：他对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Captives,CherishedLine,40.0,在乎的线（好感）
 Captives,HeldOpinionPerYear,-5.0,每关一个别国的人，每年原国对关押国关系值 +（负数）
 Captives,PillagePersonalShare,0.5,劫掠：城里每人个人持有的金币拿走多少

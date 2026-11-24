@@ -123,8 +123,8 @@ struct FOracleParams
 	/** 献上一个人：同城的人对主持者畏惧 +、信这位神的本国人尊敬 +、信别的神的本国人怨恨 +；心甘情愿时在乎他的人怨恨 + */
 	float OfferCityFear = 5.0f;
 	float OfferBelieverRespect = 3.0f;
-	float OfferOtherResentment = 5.0f;
-	float OfferWillingResentment = 10.0f;
+	float OfferOtherHatred = 5.0f;
+	float OfferWillingHatred = 10.0f;
 	/** 在乎到这么多才算在乎的人（献上心甘情愿的人时读） */
 	float CareLine = 40.0f;
 	/** 神谕牌（期限一律一次临世）：带 1 ~ 4 个花色的权重；完成（当场）、结算时未完成本国人对王尊敬 ±；未完成犹格不满 +；恩赐的神性 = 这个 × 时代档 */

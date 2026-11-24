@@ -381,13 +381,13 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 	if (Id == TEXT("Imprison"))
 	{
 		Imprison(World, C.Target, World.GetCities().GetCapitalOf(Civ), TEXT("Imprisoned"), King);
-		CaredResent(World, C.Target, King, P.ImprisonResentment, TEXT("Imprisoned"));
+		CaredResent(World, C.Target, King, P.ImprisonHatred, TEXT("Imprisoned"));
 		return 1;
 	}
 	if (Id == TEXT("ReleaseCaptive"))
 	{
 		const bool bOwn = T->Civilization == Civ;
-		if (bOwn) { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Hatred"), FNetNode::Of(King), P.ImprisonReleaseResentment, TEXT("Imprisoned")); }   // 放出来还记着这一回
+		if (bOwn) { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Hatred"), FNetNode::Of(King), P.ImprisonReleaseHatred, TEXT("Imprisoned")); }   // 放出来还记着这一回
 		else { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Gratitude"), FNetNode::Of(King), P.ReleaseGratitude, TEXT("Released")); }
 		Free(World, C.Target, TEXT("Released"), bOwn ? GetPrison(World, C.Target) : FCityHandle());
 		return 1;

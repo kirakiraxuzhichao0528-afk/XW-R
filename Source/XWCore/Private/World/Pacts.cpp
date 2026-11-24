@@ -807,7 +807,7 @@ static void WedForAlliance(FXWWorld& World, const FXWCommand& C, FCivilizationHa
 	const FPersonHandle Ours = C.Target;
 	const bool bLover = XWNetwork::FindBook(World, FNetNode::Of(Ours)) && XWNetwork::FindBook(World, FNetNode::Of(Ours))->Ties.ContainsByPredicate([](const FRelationTie& X) { return X.HasLabel(TEXT("Lover")); });
 	const FPersonHandle King = World.GetRulerOf(Civ);
-	if (bLover && King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Ours), TEXT("Hatred"), FNetNode::Of(King), P.MarriageLoverResentment, TEXT("MarriageAlliance")); }   // 心里另有恋人
+	if (bLover && King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Ours), TEXT("Hatred"), FNetNode::Of(King), P.MarriageLoverHatred, TEXT("MarriageAlliance")); }   // 心里另有恋人
 	XWFamily::Wed(World, Ours, Theirs, /*bArranged*/ true, TEXT("MarriageAlliance"));
 	XWNetwork::SetLabel(World, FNetNode::Of(Ours), MarriedFromKind, N(Civ), true, TEXT("MarriageAlliance"));
 	World.GetEntities().ReassignPerson(Ours, T);

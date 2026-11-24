@@ -212,7 +212,7 @@ struct FMemorialParams
 	/** 耳目（密折）：同时最多几个；每多一位，他上级知道的几率 +%，知道了上级对他怨恨 + */
 	int32 EyesMax = 3;
 	float EyesLeakPct = 10.0f;
-	float EyesLeakResentment = 5.0f;
+	float EyesLeakHatred = 5.0f;
 	/** 代批揽权：上奏的人对代批的人尊敬 +（同一人一年最多几次） */
 	float SwayRespect = 1.0f;
 	int32 SwayPerYear = 3;
