@@ -102,7 +102,7 @@
 | 御裁可 | `Rescript`、`ReadInner`、`DelegateRescript`、案の処理 `HandleCase`（Slot = 案、Id = 処理の仕方） |
 | 国策・職位 | `EnactPolicy` / `RevokePolicy`（結果 `EPolicyResult`）、`AppointOffice`、`NameHeir` |
 | その他の動詞 | 賜婚 `ArrangeMarriage`、贈り物 `Gift`（受諾判定なし、`XWTastes::CanGive` / `Give`）、落城都市の処置 `PacifyCity`（`Conciliate` / `Suppress` / `Edify`）、手動任命 `ReplaceOfficer`、研究 `SetResearch`（前提が点いた星ならどれでも）、群議 `Talk`（`Quote`・`Doc` 付き） |
-| 臨世と権能 | 臨世の進行 `CourtBegin` / `CourtNext` / `CourtGoTo` / `EndCourt`、神託札の引き直し `SwapOracle`（主人公のみ）。権能 `YogLook` / `YogPresence` / `YogOmnipresence` / `YogPanel` / `YogFate`、終極権能 `Ultimate`、神戦 `GodWar`、シュブ＝ニグラス遠征 `ShubExpedition` |
+| 臨世と権能 | 臨世の進行 `CourtBegin` / `CourtNext` / `CourtGoTo` / `EndCourt`、神託札の引き直し `SwapOracle`（主人公のみ）。権能 `YogLook` / `YogPresence` / `YogOmnipresence` / `YogPanel` / `YogFate`、究極権能 `Ultimate`、神戦 `GodWar`、シュブ＝ニグラス遠征 `ShubExpedition` |
 | 市場と競売 | `MarketBuy` / `MarketSell` / `MarketConsign` / `AuctionSubmit` / `AuctionBid`（個人の指令） |
 | プレイヤー専用 | 目的地への移動 `GoTo`・待機 `Standby`・自動操縦 `Delegate`・飢えで誰を死なせるか `Starve`・後回し `PutOff`・物語の選択 `ChooseStory`・条件への返答 `AnswerBargain` など、画面入力のためだけの動詞 |
 | 指令ログ | `FXWWorld::CommandLog`（メモリ内）。ゲーム層が毎ターン `Saved/XW/CommandLogs/<開始時刻>_<種>.jsonl` に追記（`XWCore` はファイルを書かない）。句柄は「添字.世代」、人・都市・文明は名前でも可、格は `[列, 行]`。目標格のない `Tiles` は `null` |

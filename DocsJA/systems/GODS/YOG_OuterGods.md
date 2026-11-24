@@ -48,7 +48,7 @@
 ## 概要
 
 世界の外から迫る神々と、それを阻む二層の障壁、そして終局を扱う系統。開局時から旧支配者 6 柱は天（障壁の間）にあり、内層の障壁が撤去されると旧神に絡め取られなかった旧支配者が地上へ降臨し、外層の外の外なる神 6 柱が一定間隔で次々と落ちてくる。地上の神は毎年周囲を災厄・緑炎・発狂・怪物で荒らし、地上に同時に 4 柱そろえばアザトースが目覚めて一局が終わる。
-プレイヤー側の手段は、飛べる者の編隊で星空の層へ上がって神を討つ「神戦」、準神の終極権能「大技」（主人公は万門帰一）、主人公とアダムによる「シュブ＝ニグラス遠征」。準神の固有の力は大技一つだけで、使うたびに国庫の神性を払う。ナイアーラトテップの憑依（王を操って戦を起こす）もここに含む。
+プレイヤー側の手段は、飛べる者の編隊で星空の層へ上がって神を討つ「神戦」、準神の究極権能「大技」（主人公は万門帰一）、主人公とアダムによる「シュブ＝ニグラス遠征」。準神の固有の力は大技一つだけで、使うたびに国庫の神性を払う。ナイアーラトテップの憑依（王を操って戦を起こす）もここに含む。
 
 ## 構成要素
 
@@ -128,7 +128,7 @@
 | `Enums.csv` | `Enum.EChronicleKind.*`（同上）、`Enum.EBarrierLiftReason.*`、`Enum.ECommandVerb.GodWar` / `Ultimate` / `ShubExpedition`、`Enum.EOpinionSource.Ultimate` |
 | `UI_Ending.csv` | `UI.Ending.Title.*` / `UI.Ending.Flavor.*`（`ShubSlain`・`YogMadness`・`AzathothWakes`） |
 | `Story.csv` | `Reign.Opening.*` / `Reign.End.*`（同上の三つの結局） |
-| `UI_Diplo.csv` | `UI.Diplo.UltimateName`（外交ページの「終極権能」の行）、`UI.Diplo.UltimateCast`（大技を放った記録） |
+| `UI_Diplo.csv` | `UI.Diplo.UltimateName`（外交ページの「究極権能」の行）、`UI.Diplo.UltimateCast`（大技を放った記録） |
 | `UI_Powers.csv` | `UI.AllGates.Why.*`（万門帰一を使えない理由、例 `NoUltimate`） |
 | `UI_GodWar.csv` | `UI.GodWar.*`（編隊ページ）、`UI.Battle.*`（観戦） |
 | `UI.csv` | `UI.Hud.Outer` / `OuterValue` / `OuterNone` / `BarrierUp` / `BarrierDown` / `Omen`、`UI.Hud.Alert.OuterOmen*`、`UI.Events.Title.Barrier*` |
@@ -141,5 +141,5 @@
 | 神戦・遠征の編隊：勅令書の軍務 → 出征で「神戦」「シュブ＝ニグラス遠征」。第三歩が対象と編隊、第四歩が目標・編隊・期限・費用と形勢（編隊の神性合計が神の血の 1.2 倍以上で優勢、0.8～1.2 で互角、0.8 未満で劣勢。表示上の区分のみ） | [ui.md](../../ui.md) の「勅令書（谕令单）」 |
 | 観戦：星空の背景、ページ頭の下に大きな血バー | [ui.md](../../ui.md) の「観戦（观战）」 |
 | 万門帰一：常駐層の権能バーから 2 区画を選び、プレビュー（`CheckReady`・`PreviewSwap`）して指令 `Ultimate` | [ui.md](../../ui.md) の「権能バーと右クリックメニュー（权能栏与右键菜单）」 |
-| 大技の名前：外交ページで各国の準神の下に「終極権能」の行と大技を放った記録、人物パネルの権能ページに大技の行 | [ui.md](../../ui.md) の「外交パネル（外交面板）」「人物パネル（人物面板）」 |
+| 大技の名前：外交ページで各国の準神の下に「究極権能」の行と大技を放った記録、人物パネルの権能ページに大技の行 | [ui.md](../../ui.md) の「外交パネル（外交面板）」「人物パネル（人物面板）」 |
 | 地図：障壁は理性の樹が天へ伸ばす枝として描き（`IsBarrierUp`）、天の神は暗赤 / 紫の星、兆しは落下マスに描く（`XWMapRenderer`） | `DevDocs/3-Art/Visual/地图渲染器.md`（UI カードではない） |
