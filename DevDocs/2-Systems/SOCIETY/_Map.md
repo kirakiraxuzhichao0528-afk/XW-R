@@ -20,6 +20,7 @@ flowchart LR
   BASE_Experience -.-> X_STORY
   BASE_Network -.-> X_COURT
   BASE_Network -.-> X_GODS
+  BASE_PersonaTags -.-> X_STORY
   X_COURT(("COURT"))
   X_GODS(("GODS"))
   X_STORY(("STORY"))

@@ -40,5 +40,5 @@ flowchart TB
   GROWTH -->|1| STORY
   SOCIETY -->|1| COURT
   SOCIETY -->|2| GODS
-  SOCIETY -->|2| STORY
+  SOCIETY -->|3| STORY
 ```

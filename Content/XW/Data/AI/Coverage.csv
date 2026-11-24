@@ -80,3 +80,5 @@ GazeChange,Change.ForeignPromoted,,No,0,0,,神注视（L9c 神性与理性）：
 BelievedMap,SettlerRecheck,,No,0,0,,认知（C8）：建城的人朝一处本国以为还能建、其实已经不能建的城址走的人·回合
 BelievedMap,ExpeditionMarch,,No,0,0,,认知（C8）：出征队朝还在迷雾里的目标格走的回合（领队计）
 BelievedMap,ContestedPrize,,No,0,0,,认知（C8）：王比照「争东西」时对方离树近的宝地有、但本国没见过而不成立的次数
+BelievedMap,PactSeizeCity,,No,0,0,,认知（C8）：宣战定战争目标「城」时对方的非首都城本国没见过、被排除的候选次数
+BelievedMap,PactSeizeHolySite,,No,0,0,,认知（C8）：宣战定战争目标「神迹 / 落叶之地」时本国没见过、被排除的候选次数

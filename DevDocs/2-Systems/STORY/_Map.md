@@ -11,6 +11,7 @@ flowchart LR
   BASE_Chronicle --> BASE_Story
   X_SOCIETY -.-> BASE_Story
   X_SOCIETY -.-> BASE_Story
+  X_SOCIETY -.-> BASE_Story
   X_GODS -.-> BASE_Story
   X_GROWTH -.-> BASE_Story
   X_GODS -.-> BASE_Story
