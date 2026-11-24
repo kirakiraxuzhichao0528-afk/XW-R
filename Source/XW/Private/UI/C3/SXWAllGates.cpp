@@ -288,7 +288,6 @@ namespace XWC3AllGatesImpl
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 12.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.AllGates.Cost")), Kai(ESize::L, true), Gold)]
 				+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.AllGates.CostDivinity"), TEXT("A"), XWText::Int(FMath::RoundToInt(P.DivinityBefore)), TEXT("B"), XWText::Int(FMath::RoundToInt(P.DivinityAfter))), Sans(ESize::S), GodLight)]
 				+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.AllGates.CostGrievance"), TEXT("N"), XWText::Int(P.GrievanceCivs), TEXT("G"), XWText::Int(FMath::RoundToInt(P.Grievance))), Sans(ESize::S), Bad, true, 320.f)];
-			if (P.bMythic) { V->AddSlot().AutoHeight()[Label(XWText::Get(TEXT("UI.AllGates.Mythic")), Sans(ESize::S), GodText)]; }
 			V->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(Why, Sans(ESize::S, true), Bad, true, 320.f)];
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)
 			[

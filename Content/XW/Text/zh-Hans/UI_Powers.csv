@@ -53,7 +53,6 @@ UI.AllGates.IntroUnstoppable,无法阻挡
 UI.AllGates.Cost,代价
 UI.AllGates.CostDivinity,国库神性 {A} → {B}
 UI.AllGates.CostGrievance,全世界 {N} 国各对本国记怨 {G}
-UI.AllGates.Mythic,化身今年进入神话形态
 UI.AllGates.Redo,重选
 UI.AllGates.Fire,发动
 UI.AllGates.KeyCancel,取消

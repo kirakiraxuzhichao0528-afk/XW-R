@@ -53,7 +53,6 @@ UI.AllGates.IntroUnstoppable,阻むことはできない
 UI.AllGates.Cost,代償
 UI.AllGates.CostDivinity,国庫の神性 {A} → {B}
 UI.AllGates.CostGrievance,全世界{N}国が、それぞれ自国への怨みを{G}記す
-UI.AllGates.Mythic,化身は今年、神話形態に入る
 UI.AllGates.Redo,選び直す
 UI.AllGates.Fire,発動
 UI.AllGates.KeyCancel,キャンセル
