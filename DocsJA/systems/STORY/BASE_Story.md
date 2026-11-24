@@ -13,8 +13,8 @@
 
 | 方向 | 系統 ID |
 | --- | --- |
-| 上流（これが呼ぶ・読む） | `BASE.Chronicle`、`BASE.Experience`、`BASE.Bonds`、`YOG.Oracles`、`AGENT.Exploration`、`YOG.CivBirth`、`YOG.OuterGods` |
-| 下流（これを呼ぶ・読む） | — |
+| 上流（これが呼ぶ・読む） | `BASE.Chronicle`、`BASE.Experience`、`BASE.PersonaTags`、`BASE.Bonds`、`YOG.Oracles`、`AGENT.Exploration`、`YOG.CivBirth`、`YOG.OuterGods` |
+| 下流（これを呼ぶ・読む） | `DRIVE.RuleAI` |
 
 ### コードの場所
 

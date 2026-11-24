@@ -22,6 +22,7 @@
 | --- | --- |
 | `XWCore: World/Regime` | `Source/XWCore/Public/World/Regime.h`<br>`Source/XWCore/Private/World/Regime.cpp` |
 | `XWCore: World/RegimeTypes` | `Source/XWCore/Public/World/RegimeTypes.h` |
+| `XWCore: World/RegimeParams` | `Source/XWCore/Public/World/RegimeParams.h` |
 | `XWCore: World/Institutions` | `Source/XWCore/Public/World/Institutions.h`<br>`Source/XWCore/Private/World/Institutions.cpp` |
 | `XWCore: World/Policies` | `Source/XWCore/Public/World/Policies.h`<br>`Source/XWCore/Private/World/Policies.cpp` |
 

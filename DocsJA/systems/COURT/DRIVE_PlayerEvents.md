@@ -23,6 +23,10 @@
 | `XWCore: World/PlayerEvents` | `Source/XWCore/Public/World/PlayerEvents.h`<br>`Source/XWCore/Private/World/PlayerEvents.cpp` |
 | `XWCore: World/Alerts` | `Source/XWCore/Public/World/Alerts.h`<br>`Source/XWCore/Private/World/Alerts.cpp` |
 | `XWCore: World/Memorials` | `Source/XWCore/Public/World/Memorials.h`<br>`Source/XWCore/Private/World/Memorials.cpp` |
+| `XWCore: World/MemorialsShared` | `Source/XWCore/Private/World/MemorialsShared.h`<br>`Source/XWCore/Private/World/MemorialsShared.cpp` |
+| `XWCore: World/MemorialsInspect` | `Source/XWCore/Private/World/MemorialsInspect.cpp` |
+| `XWCore: World/MemorialsBatches` | `Source/XWCore/Private/World/MemorialsBatches.cpp` |
+| `XWCore: World/MemorialsEvents` | `Source/XWCore/Private/World/MemorialsEvents.cpp` |
 | `XWCore: World/Cases` | `Source/XWCore/Public/World/Cases.h`<br>`Source/XWCore/Private/World/Cases.cpp` |
 
 ### データ表（`Content/XW/Data/`）

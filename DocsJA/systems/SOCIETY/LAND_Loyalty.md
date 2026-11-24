@@ -21,6 +21,7 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Loyalty` | `Source/XWCore/Public/World/Loyalty.h`<br>`Source/XWCore/Private/World/Loyalty.cpp` |
+| `XWCore: World/LoyaltyParams` | `Source/XWCore/Public/World/LoyaltyParams.h` |
 
 ### データ表（`Content/XW/Data/`）
 

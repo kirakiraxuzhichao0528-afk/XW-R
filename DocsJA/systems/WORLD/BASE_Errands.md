@@ -27,7 +27,6 @@
 
 - `ErrandKinds.csv`
 - `ErrandPlans.json`
-- `RewardPools.csv`
 - `Params.csv#Errands`
 
 ### 骨格（共有データ）との関係

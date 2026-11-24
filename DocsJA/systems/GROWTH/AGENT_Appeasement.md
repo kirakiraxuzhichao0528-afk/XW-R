@@ -24,8 +24,10 @@
 | `XWCore: World/AppeasementKinds` | `Source/XWCore/Public/World/AppeasementKinds.h`<br>`Source/XWCore/Private/World/AppeasementKinds.cpp` |
 | `XWCore: World/AppeasementRoll` | `Source/XWCore/Public/World/AppeasementRoll.h`<br>`Source/XWCore/Private/World/AppeasementRoll.cpp` |
 | `XWCore: World/EquipmentTypes` | `Source/XWCore/Public/World/EquipmentTypes.h`<br>`Source/XWCore/Private/World/EquipmentTypes.cpp` |
+| `XWCore: World/EquipmentParams` | `Source/XWCore/Public/World/EquipmentParams.h` |
 | `XWCore: World/Equipping` | `Source/XWCore/Public/World/Equipping.h`<br>`Source/XWCore/Private/World/Equipping.cpp` |
 | `XWCore: World/Crafting` | `Source/XWCore/Public/World/Crafting.h`<br>`Source/XWCore/Private/World/Crafting.cpp` |
+| `XWCore: World/CraftingParams` | `Source/XWCore/Public/World/CraftingParams.h` |
 | `XWCore: World/Aptitude` | `Source/XWCore/Public/World/Aptitude.h`<br>`Source/XWCore/Private/World/Aptitude.cpp` |
 
 ### データ表（`Content/XW/Data/`）

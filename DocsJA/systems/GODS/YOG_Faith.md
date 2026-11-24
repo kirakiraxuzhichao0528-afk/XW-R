@@ -21,6 +21,7 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Missionary` | `Source/XWCore/Public/World/Missionary.h`<br>`Source/XWCore/Private/World/Missionary.cpp` |
+| `XWCore: World/FaithParams` | `Source/XWCore/Public/World/FaithParams.h` |
 
 ### データ表（`Content/XW/Data/`）
 

@@ -24,6 +24,7 @@
 | `XWCore: World/NeutralSkillPool` | `Source/XWCore/Public/World/NeutralSkillPool.h`<br>`Source/XWCore/Private/World/NeutralSkillPool.cpp` |
 | `XWCore: World/SkillEffects` | `Source/XWCore/Public/World/SkillEffects.h`<br>`Source/XWCore/Private/World/SkillEffects.cpp` |
 | `XWCore: World/SkillResearch` | `Source/XWCore/Public/World/SkillResearch.h`<br>`Source/XWCore/Private/World/SkillResearch.cpp` |
+| `XWCore: World/SkillResearchParams` | `Source/XWCore/Public/World/SkillResearchParams.h` |
 | `XWCore: World/SkillSlots` | `Source/XWCore/Public/World/SkillSlots.h`<br>`Source/XWCore/Private/World/SkillSlots.cpp` |
 | `XWCore: World/Domains` | `Source/XWCore/Public/World/Domains.h`<br>`Source/XWCore/Private/World/Domains.cpp` |
 

@@ -13,14 +13,27 @@
 
 | 方向 | 系統 ID |
 | --- | --- |
-| 上流（これが呼ぶ・読む） | `YOG.Faith`、`LAND.Trade` |
+| 上流（これが呼ぶ・読む） | `YOG.Faith`、`LAND.Trade`、`BASE.Experience`、`BASE.Story` |
 | 下流（これを呼ぶ・読む） | — |
 
 ### コードの場所
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: World/Rules` | `Source/XWCore/Public/World/Rules.h`<br>`Source/XWCore/Private/World/Rules.cpp` |
+| `XWCore: World/Rules` | `Source/XWCore/Public/World/Rules.h` |
+| `XWCore: World/Rules/RulesTurn` | `Source/XWCore/Private/World/Rules/RulesTurn.cpp` |
+| `XWCore: World/Rules/RulesKing` | `Source/XWCore/Private/World/Rules/RulesKing.cpp` |
+| `XWCore: World/Rules/RulesGovernor` | `Source/XWCore/Private/World/Rules/RulesGovernor.cpp` |
+| `XWCore: World/Rules/RulesPeople` | `Source/XWCore/Private/World/Rules/RulesPeople.cpp` |
+| `XWCore: World/Rules/RulesDispatch` | `Source/XWCore/Private/World/Rules/RulesDispatch.cpp` |
+| `XWCore: World/Rules/RulesExpansion` | `Source/XWCore/Private/World/Rules/RulesExpansion.cpp` |
+| `XWCore: World/Rules/RulesCombat` | `Source/XWCore/Private/World/Rules/RulesCombat.cpp` |
+| `XWCore: World/Rules/RulesPromotion` | `Source/XWCore/Private/World/Rules/RulesPromotion.cpp` |
+| `XWCore: World/Rules/RulesDispatchTree` | `Source/XWCore/Private/World/Rules/RulesDispatchTree.cpp` |
+| `XWCore: World/Rules/RulesTrade` | `Source/XWCore/Private/World/Rules/RulesTrade.cpp` |
+| `XWCore: World/Rules/RulesShared` | `Source/XWCore/Private/World/Rules/RulesShared.h` |
+| `XWCore: World/RulesScratch` | `Source/XWCore/Public/World/RulesScratch.h` |
+| `XWCore: World/RuleStats` | `Source/XWCore/Public/World/RuleStats.h` |
 | `XWCore: World/BehaviorTree` | `Source/XWCore/Public/World/BehaviorTree.h`<br>`Source/XWCore/Private/World/BehaviorTree.cpp` |
 | `XWCore: World/AIUtility` | `Source/XWCore/Public/World/AIUtility.h`<br>`Source/XWCore/Private/World/AIUtility.cpp` |
 | `XWCore: World/AIDecisions` | `Source/XWCore/Public/World/AIDecisions.h`<br>`Source/XWCore/Private/World/AIDecisions.cpp` |

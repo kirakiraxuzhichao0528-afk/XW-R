@@ -21,6 +21,7 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Sequence` | `Source/XWCore/Public/World/Sequence.h`<br>`Source/XWCore/Private/World/Sequence.cpp` |
+| `XWCore: World/SequenceParams` | `Source/XWCore/Public/World/SequenceParams.h` |
 | `XWCore: World/SequencePromotion` | `Source/XWCore/Public/World/SequencePromotion.h`<br>`Source/XWCore/Private/World/SequencePromotion.cpp` |
 | `XWCore: Entity/SequenceTable` | `Source/XWCore/Public/Entity/SequenceTable.h`<br>`Source/XWCore/Private/Entity/SequenceTable.cpp` |
 | `XWCore: World/Mutations` | `Source/XWCore/Public/World/Mutations.h`<br>`Source/XWCore/Private/World/Mutations.cpp` |

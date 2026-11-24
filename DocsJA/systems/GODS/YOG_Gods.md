@@ -23,8 +23,10 @@
 | `XWCore: Entity/GodTypes` | `Source/XWCore/Public/Entity/GodTypes.h` |
 | `XWCore: Entity/GodRegistry` | `Source/XWCore/Public/Entity/GodRegistry.h`<br>`Source/XWCore/Private/Entity/GodRegistry.cpp` |
 | `XWCore: World/DivineState` | `Source/XWCore/Public/World/DivineState.h`<br>`Source/XWCore/Private/World/DivineState.cpp` |
+| `XWCore: World/DivineStateParams` | `Source/XWCore/Public/World/DivineStateParams.h` |
 | `XWCore: Entity/GodContent` | `Source/XWCore/Private/Entity/GodContent.cpp` |
 | `XWCore: World/Pantheon` | `Source/XWCore/Public/World/Pantheon.h`<br>`Source/XWCore/Private/World/Pantheon.cpp` |
+| `XWCore: World/PantheonParams` | `Source/XWCore/Public/World/PantheonParams.h` |
 | `XWCore: World/DivinityFlow` | `Source/XWCore/Public/World/DivinityFlow.h`<br>`Source/XWCore/Private/World/DivinityFlow.cpp` |
 | `XWCore: World/GodKingdom` | `Source/XWCore/Public/World/GodKingdom.h`<br>`Source/XWCore/Private/World/GodKingdom.cpp` |
 | `XWCore: World/HomeTerrain` | `Source/XWCore/Public/World/HomeTerrain.h`<br>`Source/XWCore/Private/World/HomeTerrain.cpp` |

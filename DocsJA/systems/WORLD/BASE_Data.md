@@ -27,6 +27,9 @@
 | `XWCore: Core/XWText` | `Source/XWCore/Public/Core/XWText.h`<br>`Source/XWCore/Private/Core/XWText.cpp` |
 | `XWCore: Core/XWRandom` | `Source/XWCore/Public/Core/XWRandom.h`<br>`Source/XWCore/Private/Core/XWRandom.cpp` |
 | `XWCore: Core/XWDiag` | `Source/XWCore/Public/Core/XWDiag.h`<br>`Source/XWCore/Private/Core/XWDiag.cpp` |
+| `XWCore: Core/XWLog` | `Source/XWCore/Public/Core/XWLog.h`<br>`Source/XWCore/Private/Core/XWLog.cpp` |
+| `XWCore: XWCorePCH` | `Source/XWCore/Private/XWCorePCH.h` |
+| `XW: Game/XWGameLog` | `Source/XW/Public/Game/XWGameLog.h`<br>`Source/XW/Private/Game/XWGameLog.cpp` |
 
 ### データ表（`Content/XW/Data/`）
 

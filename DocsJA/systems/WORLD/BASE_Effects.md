@@ -24,9 +24,11 @@
 | `XWCore: World/EffectRules` | `Source/XWCore/Public/World/EffectRules.h`<br>`Source/XWCore/Private/World/EffectRules.cpp` |
 | `XWCore: World/BattleEffects` | `Source/XWCore/Public/World/BattleEffects.h`<br>`Source/XWCore/Private/World/BattleEffects.cpp` |
 | `XWCore: Entity/SkillOps` | `Source/XWCore/Public/Entity/SkillOps.h`<br>`Source/XWCore/Private/Entity/SkillOps.cpp` |
+| `XWCore: Entity/SkillOpTypes` | `Source/XWCore/Public/Entity/SkillOpTypes.h` |
 | `XWCore: Entity/StatusTable` | `Source/XWCore/Public/Entity/StatusTable.h`<br>`Source/XWCore/Private/Entity/StatusTable.cpp` |
 | `XWCore: World/EffectHost` | `Source/XWCore/Public/World/EffectHost.h`<br>`Source/XWCore/Private/World/EffectHost.cpp` |
 | `XWCore: World/Modifiers` | `Source/XWCore/Public/World/Modifiers.h`<br>`Source/XWCore/Private/World/Modifiers.cpp` |
+| `XWCore: World/DevModifierScratch` | `Source/XWCore/Public/World/DevModifierScratch.h` |
 | `XWCore: World/BuildingModifiers` | `Source/XWCore/Public/World/BuildingModifiers.h`<br>`Source/XWCore/Private/World/BuildingModifiers.cpp` |
 | `XWCore: World/LandmarkModifiers` | `Source/XWCore/Private/World/LandmarkModifiers.cpp` |
 

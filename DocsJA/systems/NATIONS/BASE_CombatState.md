@@ -22,6 +22,7 @@
 | --- | --- |
 | `XWCore: World/BattleState` | `Source/XWCore/Public/World/BattleState.h`<br>`Source/XWCore/Private/World/BattleState.cpp` |
 | `XWCore: World/CombatStats` | `Source/XWCore/Public/World/CombatStats.h`<br>`Source/XWCore/Private/World/CombatStats.cpp` |
+| `XWCore: World/CombatParams` | `Source/XWCore/Public/World/CombatParams.h` |
 | `XWCore: World/Relations` | `Source/XWCore/Public/World/Relations.h`<br>`Source/XWCore/Private/World/Relations.cpp` |
 
 ### データ表（`Content/XW/Data/`）

@@ -20,7 +20,7 @@
 
 | 単位 | ファイル |
 | --- | --- |
-| `XWCore: Entity/PersonTypes` | `Source/XWCore/Public/Entity/PersonTypes.h` |
+| `XWCore: Entity/PersonTypes` | `Source/XWCore/Public/Entity/PersonTypes.h`<br>`Source/XWCore/Private/Entity/PersonTypes.cpp` |
 | `XWCore: Entity/PersonFactory` | `Source/XWCore/Public/Entity/PersonFactory.h`<br>`Source/XWCore/Private/Entity/PersonFactory.cpp` |
 | `XWCore: Entity/PersonTemplate` | `Source/XWCore/Public/Entity/PersonTemplate.h`<br>`Source/XWCore/Private/Entity/PersonTemplate.cpp` |
 | `XWCore: Entity/AttributeTypes` | `Source/XWCore/Public/Entity/AttributeTypes.h`<br>`Source/XWCore/Private/Entity/AttributeTypes.cpp` |
@@ -33,7 +33,9 @@
 | `XWCore: Entity/RollDistribution` | `Source/XWCore/Public/Entity/RollDistribution.h`<br>`Source/XWCore/Private/Entity/RollDistribution.cpp` |
 | `XWCore: Entity/LifeStage` | `Source/XWCore/Public/Entity/LifeStage.h`<br>`Source/XWCore/Private/Entity/LifeStage.cpp` |
 | `XWCore: World/Aging` | `Source/XWCore/Public/World/Aging.h`<br>`Source/XWCore/Private/World/Aging.cpp` |
+| `XWCore: World/AgingParams` | `Source/XWCore/Public/World/AgingParams.h` |
 | `XWCore: Entity/Personality` | `Source/XWCore/Public/Entity/Personality.h`<br>`Source/XWCore/Private/Entity/Personality.cpp` |
+| `XWCore: Entity/PersonalityTypes` | `Source/XWCore/Public/Entity/PersonalityTypes.h` |
 
 ### データ表（`Content/XW/Data/`）
 

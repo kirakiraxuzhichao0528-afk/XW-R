@@ -24,6 +24,7 @@
 | `XWCore: World/ImprovementContent` | `Source/XWCore/Private/World/ImprovementContent.cpp` |
 | `XWCore: World/Improving` | `Source/XWCore/Public/World/Improving.h`<br>`Source/XWCore/Private/World/Improving.cpp` |
 | `XWCore: World/UnitActions` | `Source/XWCore/Public/World/UnitActions.h`<br>`Source/XWCore/Private/World/UnitActions.cpp` |
+| `XWCore: World/UnitActionParams` | `Source/XWCore/Public/World/UnitActionParams.h` |
 | `XWCore: World/Placement` | `Source/XWCore/Public/World/Placement.h`<br>`Source/XWCore/Private/World/Placement.cpp` |
 
 ### データ表（`Content/XW/Data/`）

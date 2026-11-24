@@ -22,7 +22,6 @@
 | --- | --- |
 | `XWCore: World/ProductionQueue` | `Source/XWCore/Public/World/ProductionQueue.h`<br>`Source/XWCore/Private/World/ProductionQueue.cpp` |
 | `XWCore: World/ProductionItem` | `Source/XWCore/Public/World/ProductionItem.h` |
-| `XWCore: World/ProductionLedger` | `Source/XWCore/Public/World/ProductionLedger.h`<br>`Source/XWCore/Private/World/ProductionLedger.cpp` |
 | `XWCore: World/Projects` | `Source/XWCore/Public/World/Projects.h`<br>`Source/XWCore/Private/World/Projects.cpp` |
 | `XWCore: World/ProjectTypes` | `Source/XWCore/Public/World/ProjectTypes.h` |
 | `XWCore: World/CityPlans` | `Source/XWCore/Public/World/CityPlans.h`<br>`Source/XWCore/Private/World/CityPlans.cpp` |

@@ -23,8 +23,11 @@
 | `XWCore: Entity/CityTypes` | `Source/XWCore/Public/Entity/CityTypes.h` |
 | `XWCore: Entity/CityRegistry` | `Source/XWCore/Public/Entity/CityRegistry.h`<br>`Source/XWCore/Private/Entity/CityRegistry.cpp` |
 | `XWCore: World/CityGrowth` | `Source/XWCore/Public/World/CityGrowth.h`<br>`Source/XWCore/Private/World/CityGrowth.cpp` |
+| `XWCore: World/CityGrowthParams` | `Source/XWCore/Public/World/CityGrowthParams.h` |
 | `XWCore: World/CityBorders` | `Source/XWCore/Public/World/CityBorders.h`<br>`Source/XWCore/Private/World/CityBorders.cpp` |
+| `XWCore: World/BorderParams` | `Source/XWCore/Public/World/BorderParams.h` |
 | `XWCore: World/Serenity` | `Source/XWCore/Public/World/Serenity.h`<br>`Source/XWCore/Private/World/Serenity.cpp` |
+| `XWCore: World/SerenityParams` | `Source/XWCore/Public/World/SerenityParams.h` |
 | `XWCore: World/Relocation` | `Source/XWCore/Public/World/Relocation.h`<br>`Source/XWCore/Private/World/Relocation.cpp` |
 
 ### データ表（`Content/XW/Data/`）

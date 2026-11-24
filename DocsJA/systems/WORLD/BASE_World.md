@@ -21,6 +21,15 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/XWWorld` | `Source/XWCore/Public/World/XWWorld.h`<br>`Source/XWCore/Private/World/XWWorld.cpp` |
+| `XWCore: World/XWWorldGenesis` | `Source/XWCore/Private/World/XWWorldGenesis.cpp` |
+| `XWCore: World/XWWorldCities` | `Source/XWCore/Private/World/XWWorldCities.cpp` |
+| `XWCore: World/XWWorldTurn` | `Source/XWCore/Private/World/XWWorldTurn.cpp` |
+| `XWCore: World/XWWorldTreasury` | `Source/XWCore/Private/World/XWWorldTreasury.cpp` |
+| `XWCore: World/WorldMovement` | `Source/XWCore/Public/World/WorldMovement.h`<br>`Source/XWCore/Private/World/WorldMovement.cpp` |
+| `XWCore: World/WorldVision` | `Source/XWCore/Public/World/WorldVision.h`<br>`Source/XWCore/Private/World/WorldVision.cpp` |
+| `XWCore: World/WorldAppearance` | `Source/XWCore/Public/World/WorldAppearance.h`<br>`Source/XWCore/Private/World/WorldAppearance.cpp` |
+| `XWCore: World/CityPass` | `Source/XWCore/Public/World/CityPass.h` |
+| `XWCore: World/WorldScratch` | `Source/XWCore/Public/World/WorldScratch.h` |
 | `XWCore: World/Abyss` | `Source/XWCore/Public/World/Abyss.h`<br>`Source/XWCore/Private/World/Abyss.cpp` |
 | `XWCore: XWCoreModule` | `Source/XWCore/Private/XWCoreModule.cpp` |
 | `XWCore: Turn/*` | `Source/XWCore/Public/Turn/TurnManager.h`<br>`Source/XWCore/Public/Turn/TurnTypes.h`<br>`Source/XWCore/Private/Turn/TurnManager.cpp` |

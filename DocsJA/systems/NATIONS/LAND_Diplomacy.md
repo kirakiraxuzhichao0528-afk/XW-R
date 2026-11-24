@@ -21,6 +21,10 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Diplomacy` | `Source/XWCore/Public/World/Diplomacy.h`<br>`Source/XWCore/Private/World/Diplomacy.cpp` |
+| `XWCore: World/DiplomacyParams` | `Source/XWCore/Public/World/DiplomacyParams.h` |
+| `XWCore: World/DiplomacyAcquaintance` | `Source/XWCore/Private/World/DiplomacyAcquaintance.cpp` |
+| `XWCore: World/DiplomacyDeals` | `Source/XWCore/Private/World/DiplomacyDeals.cpp` |
+| `XWCore: World/DiplomacyShared` | `Source/XWCore/Private/World/DiplomacyShared.h` |
 | `XWCore: World/Pacts` | `Source/XWCore/Public/World/Pacts.h`<br>`Source/XWCore/Private/World/Pacts.cpp` |
 
 ### データ表（`Content/XW/Data/`）

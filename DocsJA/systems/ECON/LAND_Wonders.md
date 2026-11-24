@@ -21,6 +21,7 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Wonders` | `Source/XWCore/Public/World/Wonders.h`<br>`Source/XWCore/Private/World/Wonders.cpp` |
+| `XWCore: World/WonderParams` | `Source/XWCore/Public/World/WonderParams.h` |
 
 ### データ表（`Content/XW/Data/`）
 

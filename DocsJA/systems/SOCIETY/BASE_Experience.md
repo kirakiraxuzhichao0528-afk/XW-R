@@ -14,13 +14,14 @@
 | 方向 | 系統 ID |
 | --- | --- |
 | 上流（これが呼ぶ・読む） | — |
-| 下流（これを呼ぶ・読む） | `BASE.Bonds`、`BASE.Story`、`DRIVE.LLM` |
+| 下流（これを呼ぶ・読む） | `BASE.Bonds`、`BASE.Story`、`DRIVE.LLM`、`DRIVE.RuleAI` |
 
 ### コードの場所
 
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Experience` | `Source/XWCore/Public/World/Experience.h`<br>`Source/XWCore/Private/World/Experience.cpp` |
+| `XWCore: World/ExperienceParams` | `Source/XWCore/Public/World/ExperienceParams.h` |
 | `XWCore: Entity/ExperienceTypes` | `Source/XWCore/Public/Entity/ExperienceTypes.h` |
 | `XWCore: World/Dossier` | `Source/XWCore/Public/World/Dossier.h`<br>`Source/XWCore/Private/World/Dossier.cpp` |
 

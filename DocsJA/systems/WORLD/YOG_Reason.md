@@ -22,6 +22,7 @@
 | --- | --- |
 | `XWCore: World/ReasonPool` | `Source/XWCore/Public/World/ReasonPool.h`<br>`Source/XWCore/Private/World/ReasonPool.cpp` |
 | `XWCore: World/Items` | `Source/XWCore/Public/World/Items.h`<br>`Source/XWCore/Private/World/Items.cpp` |
+| `XWCore: World/ItemsScratch` | `Source/XWCore/Public/World/ItemsScratch.h` |
 | `XWCore: World/ItemTypes` | `Source/XWCore/Public/World/ItemTypes.h`<br>`Source/XWCore/Private/World/ItemTypes.cpp` |
 | `XWCore: World/ItemContent` | `Source/XWCore/Private/World/ItemContent.cpp` |
 | `XWCore: World/Holdings` | `Source/XWCore/Public/World/Holdings.h`<br>`Source/XWCore/Private/World/Holdings.cpp` |

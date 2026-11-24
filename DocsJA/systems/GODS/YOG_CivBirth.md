@@ -21,7 +21,9 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/CivilizationBirth` | `Source/XWCore/Public/World/CivilizationBirth.h`<br>`Source/XWCore/Private/World/CivilizationBirth.cpp` |
+| `XWCore: World/CivBirthParams` | `Source/XWCore/Public/World/CivBirthParams.h` |
 | `XWCore: World/YogStart` | `Source/XWCore/Public/World/YogStart.h`<br>`Source/XWCore/Private/World/YogStart.cpp` |
+| `XWCore: World/YogStartParams` | `Source/XWCore/Public/World/YogStartParams.h` |
 | `XWCore: World/Adam` | `Source/XWCore/Public/World/Adam.h`<br>`Source/XWCore/Private/World/Adam.cpp` |
 
 ### データ表（`Content/XW/Data/`）

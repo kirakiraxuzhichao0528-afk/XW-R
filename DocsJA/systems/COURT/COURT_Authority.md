@@ -21,6 +21,7 @@
 | 単位 | ファイル |
 | --- | --- |
 | `XWCore: World/Authority` | `Source/XWCore/Public/World/Authority.h`<br>`Source/XWCore/Private/World/Authority.cpp` |
+| `XWCore: World/AuthorityScratch` | `Source/XWCore/Public/World/AuthorityScratch.h` |
 | `XWCore: World/YogAbilities` | `Source/XWCore/Public/World/YogAbilities.h`<br>`Source/XWCore/Private/World/YogAbilities.cpp` |
 
 ### データ表（`Content/XW/Data/`）

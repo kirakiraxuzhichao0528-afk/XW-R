@@ -22,7 +22,12 @@
 | --- | --- |
 | `XW: Game/XWDemoPlayerController` | `Source/XW/Public/Game/XWDemoPlayerController.h`<br>`Source/XW/Private/Game/XWDemoPlayerController.cpp` |
 | `XW: Game/XWDemoPlayerControllerShell` | `Source/XW/Private/Game/XWDemoPlayerControllerShell.cpp` |
-| `XW: Game/XWDevCommands` | `Source/XW/Private/Game/XWDevCommands.cpp` |
+| `XW: Game/XWDevCommands` | `Source/XW/Private/Game/XWDevCommands.h`<br>`Source/XW/Private/Game/XWDevCommands.cpp` |
+| `XW: Game/XWDevCommandsCity` | `Source/XW/Private/Game/XWDevCommandsCity.cpp` |
+| `XW: Game/XWDevCommandsPeople` | `Source/XW/Private/Game/XWDevCommandsPeople.cpp` |
+| `XW: Game/XWDevCommandsUI` | `Source/XW/Private/Game/XWDevCommandsUI.cpp` |
+| `XW: Game/XWDevCommandsWar` | `Source/XW/Private/Game/XWDevCommandsWar.cpp` |
+| `XW: Game/XWDevCommandsWorld` | `Source/XW/Private/Game/XWDevCommandsWorld.cpp` |
 | `XW: Game/XWConsoleCommands` | `Source/XW/Private/Game/XWConsoleCommands.cpp` |
 | `XWCore: World/SimStats` | `Source/XWCore/Public/World/SimStats.h`<br>`Source/XWCore/Private/World/SimStats.cpp` |
 | `XWCore: World/Autopilot` | `Source/XWCore/Public/World/Autopilot.h`<br>`Source/XWCore/Private/World/Autopilot.cpp` |

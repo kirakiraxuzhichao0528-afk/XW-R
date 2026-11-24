@@ -27,6 +27,7 @@
 | `XWCore: World/Captives` | `Source/XWCore/Public/World/Captives.h`<br>`Source/XWCore/Private/World/Captives.cpp` |
 | `XWCore: World/Assassination` | `Source/XWCore/Public/World/Assassination.h`<br>`Source/XWCore/Private/World/Assassination.cpp` |
 | `XWCore: World/BattleLog` | `Source/XWCore/Public/World/BattleLog.h`<br>`Source/XWCore/Private/World/BattleLog.cpp` |
+| `XWCore: World/BattleLogScratch` | `Source/XWCore/Public/World/BattleLogScratch.h` |
 
 ### データ表（`Content/XW/Data/`）
 

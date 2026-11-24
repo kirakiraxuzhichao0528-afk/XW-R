@@ -22,8 +22,12 @@
 | --- | --- |
 | `XWCore: World/Edicts` | `Source/XWCore/Public/World/Edicts.h`<br>`Source/XWCore/Private/World/Edicts.cpp` |
 | `XWCore: World/EdictActions` | `Source/XWCore/Private/World/EdictActions.cpp` |
+| `XWCore: World/EdictActionsShared` | `Source/XWCore/Private/World/EdictActionsShared.h` |
+| `XWCore: World/EdictDuties` | `Source/XWCore/Private/World/EdictDuties.cpp` |
+| `XWCore: World/EdictChecks` | `Source/XWCore/Private/World/EdictChecks.cpp` |
+| `XWCore: World/EdictInstant` | `Source/XWCore/Private/World/EdictInstant.cpp` |
+| `XWCore: World/EdictSchemes` | `Source/XWCore/Private/World/EdictSchemes.cpp` |
 | `XWCore: World/EdictsShared` | `Source/XWCore/Private/World/EdictsShared.h` |
-| `XWCore: World/Tarot` | `Source/XWCore/Public/World/Tarot.h` |
 
 ### データ表（`Content/XW/Data/`）
 

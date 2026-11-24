@@ -22,6 +22,9 @@
 | --- | --- |
 | `XWCore: World/Commands` | `Source/XWCore/Public/World/Commands.h`<br>`Source/XWCore/Private/World/Commands.cpp` |
 | `XWCore: World/Observation` | `Source/XWCore/Public/World/Observation.h`<br>`Source/XWCore/Private/World/Observation.cpp` |
+| `XWCore: World/ObservationActions` | `Source/XWCore/Private/World/ObservationActions.h`<br>`Source/XWCore/Private/World/ObservationActions.cpp` |
+| `XWCore: World/ObservationJson` | `Source/XWCore/Private/World/ObservationJson.cpp` |
+| `XWCore: World/AIParams` | `Source/XWCore/Public/World/AIParams.h` |
 | `XWCore: World/Replay` | `Source/XWCore/Public/World/Replay.h`<br>`Source/XWCore/Private/World/Replay.cpp` |
 
 ### データ表（`Content/XW/Data/`）
