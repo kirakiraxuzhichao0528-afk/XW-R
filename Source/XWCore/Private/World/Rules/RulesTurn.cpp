@@ -285,9 +285,12 @@ void TickJobErrands(FXWWorld& World)
 		const FPerson* P = World.GetEntities().FindPerson(It.Key());
 		if (It.Value().Kind == EPersonJobKind::Return && (!P || !P->IsOnMap())) { It.RemoveCurrent(); }
 	}
-	for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)   // 「在路上」补开：修完一格接着去下一格、到了探索点又出来的，手上没差事就补一桩
+	TArray<FPersonHandle> Walkers;
+	World.Errands.Walks.GetKeys(Walkers);
+	Walkers.Sort();   // 补开的先后决定差事编号：按句柄序
+	for (FPersonHandle W : Walkers)   // 「在路上」补开：修完一格接着去下一格、到了探索点又出来的，手上没差事就补一桩
 	{
-		EnsureTravelErrand(World, J.Key, J.Value);
+		EnsureTravelErrand(World, W, World.Errands.Walks[W]);
 	}
 	const int32 Turn = World.GetCurrentTurn();
 	TArray<int32> Ids;

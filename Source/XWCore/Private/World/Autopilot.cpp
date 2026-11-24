@@ -41,10 +41,17 @@ namespace
 	/** 托管长跑的读数（不进存档；只在这一局里用） */
 	struct FAutopilotStats
 	{
+		const FXWWorld* World = nullptr;
 		int32 Turns = 0;
 		TSet<int32> PresenceErrands;
 	};
-	FAutopilotStats& Stats() { static FAutopilotStats S; return S; }
+	/** 认这个世界：换了世界就从头记 */
+	FAutopilotStats& Stats(const FXWWorld& World)
+	{
+		static FAutopilotStats S;
+		if (S.World != &World) { S = FAutopilotStats(); S.World = &World; }
+		return S;
+	}
 
 	/** 犹格的能力：先试一下，还没解锁（序列不够）的不下、只记一笔 */
 	bool Unlocked(FXWWorld& World, FXWCommand C, const TCHAR* What)
@@ -170,12 +177,12 @@ namespace
 		{
 			const FPerson* Leader = World.GetEntities().FindPerson(E.Leader);
 			if (E.Status != EErrandStatus::Active || !Leader || Leader->Civilization != Civ) { continue; }
-			if (E.Kind == TEXT("Explore") && Leader->IsOnMap() && !Stats().PresenceErrands.Contains(E.Id))
+			if (E.Kind == TEXT("Explore") && Leader->IsOnMap() && !Stats(World).PresenceErrands.Contains(E.Id))
 			{
 				FXWCommand C;
 				C.Verb = ECommandVerb::YogPresence;
 				C.Tile = Leader->TileIndex;
-				if (Unlocked(World, C, TEXT("YogPresence")) && Issue(World, C, TEXT("YogPresence")).bOk) { Stats().PresenceErrands.Add(E.Id); }
+				if (Unlocked(World, C, TEXT("YogPresence")) && Issue(World, C, TEXT("YogPresence")).bOk) { Stats(World).PresenceErrands.Add(E.Id); }
 			}
 			const float R = XWErrands::GetExposureChance(World, E);
 			if (R > Risk) { Risk = R; Riskiest = &E; }
@@ -331,7 +338,7 @@ namespace XWAutopilot
 
 bool Begin(FXWWorld& World)
 {
-	Stats() = FAutopilotStats();
+	Stats(World) = FAutopilotStats{ &World };
 	TArray<int32> Sites;
 	XWYogStart::RecommendSites(World, 1, Sites);
 	if (Sites.Num() == 0) { UE_LOG(LogXWCore, Error, TEXT("[XW.Auto] no recommended site for the Yog capital")); return false; }
@@ -359,7 +366,7 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
 	ResolveEvents(World, Civ);
 	// 读数
-	FAutopilotStats& S = Stats();
+	FAutopilotStats& S = Stats(World);
 	++S.Turns;
 }
 
@@ -380,7 +387,7 @@ void RunChores(FXWWorld& World)
 void Report(const FXWWorld& World)
 {
 	if (!World.bPlayerStandIn) { return; }
-	const FAutopilotStats& S = Stats();
+	const FAutopilotStats& S = Stats(World);
 	const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
 	UE_LOG(LogXWCore, Display, TEXT("[XW.Auto] turns %d | protagonist %s | game over %s"),
 		S.Turns, Hero ? *FString::Printf(TEXT("alive, rank %s"), GetSequenceRankId(Hero->Rank)) : TEXT("dead"), World.bGameOver ? TEXT("yes") : TEXT("no"));

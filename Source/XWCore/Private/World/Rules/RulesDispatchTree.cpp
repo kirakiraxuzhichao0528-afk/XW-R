@@ -332,9 +332,13 @@ namespace
 			const FCityGarrison G = XWLoyalty::GetGarrison(CityHandle, World);
 			float Need = Ratio * static_cast<float>(G.Leaning) - G.Strength;
 			if (G.Leaning == 0 || Need <= 0.0f) { continue; }
-			for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)   // 已经在路上的
+			TArray<FPersonHandle> Walkers;   // 已经在路上的：浮点累加，按句柄序
+			World.Errands.Walks.GetKeys(Walkers);
+			Walkers.Sort();
+			for (FPersonHandle W : Walkers)
 			{
-				const FPerson* P = J.Value.Kind == EPersonJobKind::Garrison && J.Value.TargetCity == CityHandle ? World.GetEntities().FindPerson(J.Key) : nullptr;
+				const FPersonJob& Job = World.Errands.Walks[W];
+				const FPerson* P = Job.Kind == EPersonJobKind::Garrison && Job.TargetCity == CityHandle ? World.GetEntities().FindPerson(W) : nullptr;
 				if (P) { Need -= GetSequenceGarrisonWeight(P->Rank); }
 			}
 			if (Need <= 0.0f) { continue; }

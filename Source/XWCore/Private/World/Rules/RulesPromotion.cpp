@@ -585,11 +585,15 @@ namespace
 		if (Turn < S.ConfidenceTurn) { S.ConfidenceWatch.Reset(); S.ConfidenceDiag = XWRules::FConfidenceDiag(); }
 		if (Turn == S.ConfidenceTurn) { return; }
 		S.ConfidenceTurn = Turn;
-		for (TPair<FPersonHandle, FRulesScratch::FConfidenceWatch>& E : S.ConfidenceWatch)
+		TArray<FPersonHandle> Keys;   // 浮点累加：按句柄序
+		S.ConfidenceWatch.GetKeys(Keys);
+		Keys.Sort();
+		for (FPersonHandle H : Keys)
 		{
-			const FPerson* P = World.GetEntities().FindPerson(E.Key);
-			if (!P) { CloseConfidence(World, E.Value, &XWRules::FConfidenceDiag::Died); }
-			else if (static_cast<int32>(P->Rank) > E.Value.JudgedRank) { CloseConfidence(World, E.Value, &XWRules::FConfidenceDiag::Promoted); }
+			FRulesScratch::FConfidenceWatch& W = S.ConfidenceWatch[H];
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P) { CloseConfidence(World, W, &XWRules::FConfidenceDiag::Died); }
+			else if (static_cast<int32>(P->Rank) > W.JudgedRank) { CloseConfidence(World, W, &XWRules::FConfidenceDiag::Promoted); }
 		}
 	}
 
@@ -928,9 +932,13 @@ FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)
 	const FRulesScratch& S = World.Scratch.Rules;
 	if (World.GetCurrentTurn() < S.ConfidenceTurn) { return FConfidenceDiag(); }
 	FConfidenceDiag D = S.ConfidenceDiag;
-	for (const TPair<FPersonHandle, FRulesScratch::FConfidenceWatch>& E : S.ConfidenceWatch)   // 只增不删的表：插入序，确定
+	TArray<FPersonHandle> Keys;   // 浮点累加：按句柄序
+	S.ConfidenceWatch.GetKeys(Keys);
+	Keys.Sort();
+	for (FPersonHandle H : Keys)
 	{
-		if (E.Value.bOpen) { ++D.Open; D.OpenYears += YearsSince(World, E.Value.StartTurn); }
+		const FRulesScratch::FConfidenceWatch& W = S.ConfidenceWatch[H];
+		if (W.bOpen) { ++D.Open; D.OpenYears += YearsSince(World, W.StartTurn); }
 	}
 	return D;
 }

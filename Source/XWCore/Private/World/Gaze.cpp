@@ -673,7 +673,9 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		TSet<int32> Loves;
 		for (const TPair<FGazeRawKey, float>& KV : Raw.Totals) { if (KV.Key.Get<0>() == G) { Loves.Add(KV.Key.Get<1>()); } }
 		const int32 Span = FMath::Max(1, World.GetCurrentTurn() - Raw.StartTurn);
-		for (const int32 Interest : Loves)
+		TArray<int32> LoveList = Loves.Array();
+		LoveList.Sort();   // 一种兴趣写一段诊断：按兴趣下标的先后
+		for (const int32 Interest : LoveList)
 		{
 			TArray<float> Adults, Priests;
 			TArray<FString> Rows;

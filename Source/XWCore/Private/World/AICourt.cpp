@@ -1356,7 +1356,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			(*Fill)(World, *C, *Def, Out);
 		}
 		XW_DIAG_SCOPE("Edict: after fill");   // 性能取样
-		const ETarotSuit Suit = XWEdicts::GetSuit(World, *Def);
 		const FString Reason = Out.Num() > Before ? XWText::Fmt(TEXT("Rule.Why.Edict"), TEXT("Edict"), FText::FromString(Def->DisplayName)) : FString();   // 同一道的理由都一样：只拼一次（性能）
 		const float Boost = C->bAsPlayer && XWOracles::WantsEdict(World, Def->Id) ? XWParams::Get<FOracleParams>().AutopilotEdictBoost : 1.0f;   // 托管临世照神谕牌挑（C1-10）
 		for (int32 I = Before; I < Out.Num(); ++I)

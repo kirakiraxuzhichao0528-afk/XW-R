@@ -309,11 +309,15 @@ namespace
 				else { ++CraftNoPlace; }
 			}
 			float Strategic = 0.0f;   // 战略资源存量合计（打造卡在战略资源时看是没矿还是没开）
-			for (const TPair<FName, float>& S : C->ResourceStockpile)
+			TArray<FName> StockKeys;   // 浮点累加：按名字排
+			C->ResourceStockpile.GetKeys(StockKeys);
+			StockKeys.Sort(FNameLexicalLess());
+			for (const FName& Key : StockKeys)
 			{
-				const FResourceDefinition* Def = XWResources::Find(S.Key);
-				if (Def && Def->Class == EResourceClass::Luxury && S.Value >= 2.0f) { ++LuxKinds; }
-				if (Def && Def->Class == EResourceClass::Strategic) { Strategic += S.Value; }
+				const float Value = C->ResourceStockpile[Key];
+				const FResourceDefinition* Def = XWResources::Find(Key);
+				if (Def && Def->Class == EResourceClass::Luxury && Value >= 2.0f) { ++LuxKinds; }
+				if (Def && Def->Class == EResourceClass::Strategic) { Strategic += Value; }
 			}
 			int32 StrategicTiles = 0, StrategicWorked = 0;   // 领土里的战略资源格、其中改良了并看得见的（进存量的）
 			for (FCityHandle CH : CivCities)
@@ -372,9 +376,12 @@ namespace
 		struct FKindStat { int32 N = 0; double Sum = 0.0; int32 Over40 = 0; int32 Over60 = 0; };
 		TMap<FName, FKindStat> Values;
 		TMap<FName, int32> Labels;
-		for (const TPair<FNetNode, FRelationBook>& Book : World.Network.Books)
+		TArray<FNetNode> BookKeys;   // 各种关系值浮点累加：按主体排
+		World.Network.Books.GetKeys(BookKeys);
+		BookKeys.Sort();
+		for (const FNetNode& BookKey : BookKeys)
 		{
-			for (const FRelationTie& Tie : Book.Value.Ties)
+			for (const FRelationTie& Tie : World.Network.Books[BookKey].Ties)
 			{
 				for (const FRelationValue& V : Tie.Values)
 				{
@@ -824,7 +831,7 @@ namespace
 			++FaithfulByPath.FindOrAdd(Path);
 			if (X->Rank == ESequenceRank::Bishop) { ++BishopsByPath.FindOrAdd(Path); }
 		}
-		auto Join = [](const TMap<FName, int32>& M) { FString Out; for (const TPair<FName, int32>& E : M) { Out += FString::Printf(TEXT("%s %d "), *E.Key.ToString(), E.Value); } return Out; };
+		auto Join = [](TMap<FName, int32> M) { M.KeySort(FNameLexicalLess()); FString Out; for (const TPair<FName, int32>& E : M) { Out += FString::Printf(TEXT("%s %d "), *E.Key.ToString(), E.Value); } return Out; };
 		UE_LOG(LogXWCore, Display, TEXT("[XW.Chain] turn %d %s paths | civ %s | bishops by path %s| believers+ by path %s"), Turn, *Civ.Name, *Civ.Pathway.ToString(), *Join(BishopsByPath), *Join(FaithfulByPath));
 	}
 
@@ -1042,7 +1049,10 @@ namespace
 			FString Policies;
 			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("PolicyEnacted")))
 			{
-				for (const TPair<FName, XWDiag::FCount>& P : *Got) { if (P.Value.ByCiv.Contains(Civ.Index)) { Policies += (Policies.IsEmpty() ? FString() : FString(TEXT(" "))) + P.Key.ToString(); } }
+				TArray<FName> PolicyKeys;   // 立过的国策拼成一行：按名字排
+				Got->GetKeys(PolicyKeys);
+				PolicyKeys.Sort(FNameLexicalLess());
+				for (const FName& K : PolicyKeys) { if ((*Got)[K].ByCiv.Contains(Civ.Index)) { Policies += (Policies.IsEmpty() ? FString() : FString(TEXT(" "))) + K.ToString(); } }
 			}
 			int32 Total = 0;
 			for (const TCHAR* Cat : Categories) { if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat)) { for (const TPair<FName, XWDiag::FCount>& P : *Got) { Total += P.Value.ByCiv.FindRef(Civ.Index); } } }
@@ -1057,8 +1067,13 @@ namespace
 			for (int32 B = A + 1; B < Vectors.Num(); ++B)
 			{
 				double Dot = 0.0, NA = 0.0, NB = 0.0;
-				for (const TPair<FString, float>& P : Vectors[A]) { NA += P.Value * P.Value; if (const float* Q = Vectors[B].Find(P.Key)) { Dot += P.Value * *Q; } }
-				for (const TPair<FString, float>& P : Vectors[B]) { NB += P.Value * P.Value; }
+				TArray<FString> KA, KB;   // 浮点累加：按键排
+				Vectors[A].GetKeys(KA);
+				Vectors[B].GetKeys(KB);
+				KA.Sort();
+				KB.Sort();
+				for (const FString& K : KA) { const float V = Vectors[A][K]; NA += V * V; if (const float* Q = Vectors[B].Find(K)) { Dot += V * *Q; } }
+				for (const FString& K : KB) { const float V = Vectors[B][K]; NB += V * V; }
 				const double Sim = NA > 0.0 && NB > 0.0 ? Dot / FMath::Sqrt(NA * NB) : 0.0;
 				UE_LOG(LogXWCore, Display, TEXT("[XW.Branch] %s ~ %s: %.2f%s"), *Names[A], *Names[B], Sim, Sim > 0.8 ? TEXT(" TOO ALIKE") : TEXT(""));
 			}
