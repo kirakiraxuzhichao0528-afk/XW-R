@@ -417,10 +417,6 @@ Edicts,ExposedRelation,20,密谕泄露：目标国对我们关系值 −；散�
 Edicts,ExposedRespect,3,密谕泄露：本国二级职位的人对王尊敬 −
 Edicts,BribeMinGold,30,收买：至少授权多少金币
 Edicts,TrainingDivinityStep,10,历练：授权每这么多神性，进度 +10%
-Edicts,PagePips,2,小阿卡纳（L8c5t）：侍从记几点（王牌 ~ 十就是 1 ~ 10；神谕在手时下认的花色的敕令记点，办成时够了评价 +1 档）
-Edicts,KnightPips,6,小阿卡纳：骑士（差事）记几点
-Edicts,QueenPips,7,小阿卡纳：王后（近臣与宠臣的事）记几点
-Edicts,KingPips,9,小阿卡纳：国王（王亲自的大事）记几点
 Edicts,MediateFeud,40,调解（L8c5t）：两人之间有一边的仇恨或怨恨到这么多才能调解
 Edicts,MediateRelief,15,调解：双方对对方仇恨、怨恨各减多少
 Edicts,MediateGratitude,3,调解：双方对王感恩加多少

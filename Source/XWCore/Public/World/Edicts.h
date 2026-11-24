@@ -8,7 +8,6 @@
 #include "Core/XWArchive.h"
 #include "World/Network.h"
 #include "World/Commands.h"
-#include "World/Tarot.h"
 
 class FXWWorld;
 
@@ -68,12 +67,10 @@ struct FEdictDef
 	FName ErrandKind;
 	/** 没点星时对所有文明都卡 `Verb`（基础敕令） */
 	bool bGateAll = false;
-	/** 暗中（密谕一类）：使馆、花色按它认 */
+	/** 暗中（密谕一类）：使馆按它认 */
 	bool bSecret = false;
 	/** 对对象是坏事（处死、贬斥、离间、谣言、监视……）：承办人在乎那个人就更不肯；违了「保他」的承诺 */
 	bool bHarms = false;
-	/** 是哪张小阿卡纳的点数：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按类（`GetSuit`） */
-	ETarotRank Rank = ETarotRank::Num;
 	/** 派遣树的小类（只有 Dispatch 填）：Post 城里的岗位 · Build 城外营建 · Explore 探索与神迹 · People 人事 · Faith 信仰 · Military 军务 · Plot 密谋 */
 	FName Group;
 	/** 派遣下去挑做法用哪种差事的规划网（差事结算的照 ErrandKind；派出城的传教、出征填这里） */
@@ -299,12 +296,6 @@ struct FEdictParams
 	float BribeMinGold = 30.0f;
 	/** 历练：授权每这么多神性进度 +10% */
 	float TrainingDivinityStep = 10.0f;
-	// --- 小阿卡纳 ---
-	/** 宫廷牌记几点（王牌 ~ 十就是 1 ~ 10）：侍从、骑士、王后、国王 */
-	float PagePips = 2.0f;
-	float KnightPips = 6.0f;
-	float QueenPips = 7.0f;
-	float KingPips = 9.0f;
 	// --- 调解 ---
 	/** 两人之间有一边的仇恨或怨恨到这么多才能调解；双方对对方仇恨、怨恨各 − 它；对王感恩 + */
 	float MediateFeud = 40.0f;
@@ -361,10 +352,6 @@ namespace XWEdicts
 	XWCORE_API const FEdictDef* Find(FName Id);
 	/** 包这条旧指令的敕令（没有返回空） */
 	XWCORE_API const FEdictDef* FindByVerb(ECommandVerb Verb);
-	/** 这道敕令的花色：暗中的宝剑；其余按类——对外宝剑、礼仪圣杯、别的星币 */
-	XWCORE_API ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def);
-	/** 这道敕令记几点（王牌 ~ 十 = 1 ~ 10，宫廷牌看参数） */
-	XWCORE_API float GetPips(const FEdictDef& Def);
 	/** 承办人听令时这道敕令的危险度（不是敕令返回 −1） */
 	XWCORE_API float GetDanger(FName Id);
 

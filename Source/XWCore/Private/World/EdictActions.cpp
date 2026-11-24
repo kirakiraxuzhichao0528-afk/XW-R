@@ -261,7 +261,7 @@ namespace Shared
 		FCivilizationHandle OtherCiv;
 		FCityHandle City;
 		Subjects(World, Def, C, Person, Other, OtherCiv, City);
-		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, static_cast<int32>(GetSuit(World, Def)), GetPips(Def), DetailOf(World, Def, C));   // 是哪张小阿卡纳（神谕记点读它）；细目
+		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, 0, 0.0f, DetailOf(World, Def, C));   // 细目（神谕按敕令 Id 与细目认）
 	}
 
 	/** 办成：发「敕令办成」（人际按 `EdictDone.<敕令>` 写情感） */

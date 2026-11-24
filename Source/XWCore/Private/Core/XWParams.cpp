@@ -749,10 +749,6 @@ namespace
 		V.Field(TEXT("ExposedRespect"), P.ExposedRespect);
 		V.Field(TEXT("BribeMinGold"), P.BribeMinGold);
 		V.Field(TEXT("TrainingDivinityStep"), P.TrainingDivinityStep);
-		V.Field(TEXT("PagePips"), P.PagePips);
-		V.Field(TEXT("KnightPips"), P.KnightPips);
-		V.Field(TEXT("QueenPips"), P.QueenPips);
-		V.Field(TEXT("KingPips"), P.KingPips);
 		V.Field(TEXT("MediateFeud"), P.MediateFeud);
 		V.Field(TEXT("MediateRelief"), P.MediateRelief);
 		V.Field(TEXT("MediateGratitude"), P.MediateGratitude);

@@ -21,12 +21,6 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
-const TCHAR* GetTarotRankId(ETarotRank Rank)
-{
-	static const TCHAR* const Ids[] = { TEXT("Ace"), TEXT("Two"), TEXT("Three"), TEXT("Four"), TEXT("Five"), TEXT("Six"), TEXT("Seven"), TEXT("Eight"), TEXT("Nine"), TEXT("Ten"), TEXT("Page"), TEXT("Knight"), TEXT("Queen"), TEXT("King") };
-	return Rank < ETarotRank::Num ? Ids[static_cast<int32>(Rank)] : TEXT("?");
-}
-
 const TCHAR* GetEdictClassId(EEdictClass Class)
 {
 	switch (Class)
@@ -99,7 +93,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Form"), TEXT("Settle"), TEXT("Verb"), TEXT("Target"), TEXT("Review"),
-			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Harms"), TEXT("Rank"), TEXT("Kind"), TEXT("Route") };
+			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Harms"), TEXT("Kind"), TEXT("Route") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Edicts.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -133,7 +127,6 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("GateAll")), D.bGateAll, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Secret")), D.bSecret, OutErrors);   // 暗中
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Harms")), D.bHarms, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetTarotRankId, D.Rank, OutErrors);   // 小阿卡纳
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));   // 派遣树小类
 			D.PlanKind = XWData::ParseIdCell(T, Row, TEXT("PlanKind"));
 			if (D.PlanKind.IsNone()) { D.PlanKind = D.ErrandKind; }
@@ -242,32 +235,6 @@ const FEdictDef* FindByVerb(ECommandVerb Verb)
 {
 	if (Verb >= ECommandVerb::Num) { return nullptr; }
 	return GetAll().FindByPredicate([Verb](const FEdictDef& D) { return D.Verb == Verb; });
-}
-
-ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def)
-{
-	(void)World;
-	if (Def.bSecret) { return ETarotSuit::Swords; }   // 暗中的（原密谕）
-	switch (Def.Class)   // 按类
-	{
-	case EEdictClass::Foreign: return ETarotSuit::Swords;
-	case EEdictClass::Rite:   return ETarotSuit::Cups;
-	default:                 return ETarotSuit::Pentacles;
-	}
-}
-
-float GetPips(const FEdictDef& Def)
-{
-	const FEdictParams& P = Params();
-	switch (Def.Rank)
-	{
-	case ETarotRank::Page:   return P.PagePips;
-	case ETarotRank::Knight: return P.KnightPips;
-	case ETarotRank::Queen:  return P.QueenPips;
-	case ETarotRank::King:   return P.KingPips;
-	case ETarotRank::Num:    return 0.0f;
-	default:                return static_cast<float>(static_cast<int32>(Def.Rank) + 1);
-	}
 }
 
 float GetDanger(FName Id)
