@@ -148,7 +148,7 @@ Git 兜不住两样东西：**未提交的改动**，以及首次提交 `f9eaeaf
 
 ## 九、测试基线
 
-**22 项全部通过**（`XW.Core.*` 11 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。`XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景，战斗类改动优先加场景验证。脚本全文与长跑基线在 `docs/基地/测试与长跑脚本.md`（迁移后在 `DevDocs/4-Engineering/测试与长跑.md`）。
+**22 项，21 过**（`XW.Core.*` 11 + `XW.CM2D.*` 3 + `XW.Render.*` 3 + `XW.Shell.*` 5）。红的一项是 `XW.Core.Scenarios`，已知红 4 个场景：d-1、d-6、f-2、w2b-1（2026-11-24 实测）；只有这 4 个红算照旧，多红一个就是这次改坏的。名单以 `grep -rn IMPLEMENT_SIMPLE_AUTOMATION_TEST Source/` 为准。`XW.Core.Scenarios` 跑 `Content/XW/Data/Scenarios/*.json` 全部场景，战斗类改动优先加场景验证。脚本全文与长跑基线在 `docs/基地/测试与长跑脚本.md`（迁移后在 `DevDocs/4-Engineering/测试与长跑.md`）。
 
 ```bash
 UnrealEditor-Cmd.exe XW.uproject -ExecCmds="Automation RunTests XW" -testexit="Automation Test Queue Empty" -unattended -nopause -nosplash -NullRHI -abslog=<路径>
