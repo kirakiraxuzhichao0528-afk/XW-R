@@ -834,6 +834,8 @@ Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神战
 Enum.EChronicleKind.InstitutionFounded,设立机构
 Enum.EChronicleKind.GoalYielded,被迫让步
+Enum.EChronicleKind.FamilyFounded,开创家族
+Enum.EChronicleKind.FamilyHeadChanged,族长更替
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
 Enum.EWorldEventKind.Captured,成了囚

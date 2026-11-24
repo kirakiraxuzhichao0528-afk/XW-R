@@ -733,6 +733,8 @@ Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神戦
 Enum.EChronicleKind.InstitutionFounded,機関の設置
 Enum.EChronicleKind.GoalYielded,譲歩を強いられた
+Enum.EChronicleKind.FamilyFounded,家を興す
+Enum.EChronicleKind.FamilyHeadChanged,家長の交代
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる

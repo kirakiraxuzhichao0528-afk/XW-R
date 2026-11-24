@@ -50,6 +50,8 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::UltimateCast:     return XWText::Ptr(TEXT("Enum.EChronicleKind.UltimateCast"));
 	case EChronicleKind::InstitutionFounded: return XWText::Ptr(TEXT("Enum.EChronicleKind.InstitutionFounded"));
 	case EChronicleKind::GoalYielded:      return XWText::Ptr(TEXT("Enum.EChronicleKind.GoalYielded"));
+	case EChronicleKind::FamilyFounded:    return XWText::Ptr(TEXT("Enum.EChronicleKind.FamilyFounded"));
+	case EChronicleKind::FamilyHeadChanged: return XWText::Ptr(TEXT("Enum.EChronicleKind.FamilyHeadChanged"));
 	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
 	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
 	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
@@ -106,6 +108,8 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::UltimateCast: return TEXT("UltimateCast");
 	case EChronicleKind::InstitutionFounded: return TEXT("InstitutionFounded");
 	case EChronicleKind::GoalYielded: return TEXT("GoalYielded");
+	case EChronicleKind::FamilyFounded: return TEXT("FamilyFounded");
+	case EChronicleKind::FamilyHeadChanged: return TEXT("FamilyHeadChanged");
 	case EChronicleKind::CityRazed: return TEXT("CityRazed");
 	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");
 	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");
@@ -561,6 +565,19 @@ namespace
 		Note(World, MoveTemp(Entry));
 	}
 
+	/** 族长更替：新族长是主角，前一位写对方名（前一位可能已经死了，名字照记） */
+	void NoteHeadChanged(FXWWorld& World, FPersonHandle Heir, FPersonHandle Former)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Heir);
+		if (!P || P->IsMonster()) { return; }
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::FamilyHeadChanged;
+		Entry.Person = Heir;
+		Entry.Civ = P->Civilization;
+		Entry.OtherName = PersonName(World, Former);
+		Note(World, MoveTemp(Entry));
+	}
+
 	/** 编年史自己听的几件人的大事：写它们的系统不回头调编年史 */
 	void OnChronicleEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -569,6 +586,8 @@ namespace
 		case EWorldEventKind::Married:   NotePair(World, EChronicleKind::Married, Event.Person, Event.Other, Event.Count); break;
 		case EWorldEventKind::Divorced:  NotePair(World, EChronicleKind::Divorced, Event.Person, Event.Other); break;
 		case EWorldEventKind::SwornOath: NotePair(World, EChronicleKind::SwornOath, Event.Person, Event.Other); break;
+		case EWorldEventKind::FamilyFounded:     NoteOne(World, EChronicleKind::FamilyFounded, Event.Person); break;
+		case EWorldEventKind::FamilyHeadChanged: NoteHeadChanged(World, Event.Person, Event.Other); break;
 		case EWorldEventKind::EdictDone:
 			if (Event.Id == TEXT("Favor")) { NoteOne(World, EChronicleKind::Favorite, Event.Person); }
 			else if (Event.Id == TEXT("Scandal") && Event.Count == 1) { NoteOne(World, EChronicleKind::Scandal, Event.Person); }   // 只记揭发的；压下的没人知道

@@ -55,6 +55,8 @@ ChronicleText.BarrierLifted,第 {Turn} 年、ヨグは障壁を取り払った�
 ChronicleText.YogMadness,第 {Turn} 年、{Subject}の理性が正気の線を割り、二重の障壁が同時に取り払われた。世界は虚無に帰した。
 ChronicleText.AzathothWakes,第 {Turn} 年、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
 ChronicleText.InstitutionFounded,第 {Turn} 年、「{Civ}」に{Other}が置かれた。
+ChronicleText.FamilyFounded,第 {Turn} 年、「{Civ}」の{Subject}が家を興した。
+ChronicleText.FamilyHeadChanged,第 {Turn} 年、「{Civ}」の{Subject}が{Other}に代わって家長となった。
 ChronicleText.GoalYielded,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し要求を突きつけた。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.0,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し都市「{Subject}」の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
 ChronicleText.GoalYielded.1,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し金貨 {Subject} 枚を要求した。「{Other}」は応戦せず、要求を受け入れた。
