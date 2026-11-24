@@ -64,11 +64,11 @@
 | 名前 | 場所 | 内容 |
 | --- | --- | --- |
 | `FXWWorld` | `World/XWWorld.h` | 全状態の器。地図と生成結果 `GenResult`、実体 `Entities`、都市 `Cities`、区域、神、道具、認知、理性池、戦闘区域、効果、編年史、物語、関係網（組織表を含む）、災害、世界共通の時代、用途別の乱数など |
-| `FTurnManager` | `Turn/TurnManager.h` | 現在のターン番号 `CurrentTurn`、段階 `CurrentPhase`、開局済みか、プレイヤーの提出待ちか、段階ごとの委譲 `PhaseDelegates`、遅延効果の処理表 `EffectHandlers` と待ち行列 `PendingEffects` |
+| `FTurnManager` | `Turn/TurnManager.h` | 現在のターン番号 `CurrentTurn`、段階 `CurrentPhase`、開局済みか、プレイヤーが提出済みか、段階ごとの委譲 `PhaseDelegates` |
 | `ETurnPhase` | `Turn/TurnTypes.h` | `TurnBegin` · `GlobalResolution` · `CivilizationResolution` · `EventCheck` · `PlayerAction` · `AIAction` · `TurnEnd` |
-| `FDelayedEffect` | `Turn/TurnTypes.h` | 遅延効果 1 件：発動ターン、段階、`EffectType`（処理表の鍵）、`IntParams` / `FloatParams`、入列番号 `SequenceNumber`（同じターン・段階での順序を固定）。セーブするためにラムダではなくデータで持つ |
 | `EXWRandom` | `Core/XWRandom.h` | 乱数の用途（`Setup`、`Birth`、`Combat`、`Effects`、`Monsters`、`Exploration`、…、`Disaster`、`Oracle` など）。引退した用途も枠を残す（番号で種を撒くため） |
 | `FAbyssParams` / `XWAbyss` | `World/Abyss.h` | 呑舟淵（吸い込む天然神跡）と漂流（下の「主なルール」） |
+| `FWorldScratch` | `World/WorldScratch.h` | 世界が持つ一時ブロック（`FXWWorld::Scratch`）。各系統の「ターンをまたいで使うがセーブしない」キャッシュを入れる：`Authority`（王の名分の国別キャッシュ）・`BattleLog`（観戦記録）・`DevModifiers`（`XW.Mod.Add` の調整用条目）・`Items`（都市ごとの在庫キャッシュ）・`Rules`（規則 AI の昇格の自信など長跑診断）。世界ごとに 1 部（シナリオテストで世界を次々作っても前の世界の物を読まない）、ロード時に丸ごと空にする。世界の比較にも入らない。新しいキャッシュは系統の横に小さなヘッダ `World/<系統>Scratch.h`（構造体 `F<系統>Scratch`）を作り、ここに 1 メンバー足す |
 
 ### 関数
 
@@ -78,11 +78,30 @@
 | `FXWWorld::BindTurnHooks` | ターン段階に世界の処理を掛ける（`TurnBegin` → `OnTurnBegin`、`CivilizationResolution` → `OnCivilizationResolution`） |
 | `FXWWorld::ReseedRandom` / `GetRandom` / `GetWorldSeed` | 乱数の撒き直し / 用途別の流れ / 世界の種 |
 | `FXWWorld::KillPerson` | 人の死の共通口（理性の返却、持ち物、死亡通知） |
-| `FXWWorld::SerializeState` | セーブ・ロード（版 `FXWWorld::SaveStateVersion`、現在 205） |
+| `FXWWorld::SerializeState` | セーブ・ロード（版 `FXWWorld::SaveStateVersion`、現在 209）。ロード時に `Scratch` を空にする |
 | `FTurnManager::StartGame` / `AdvancePhase` / `RunUntilBlocked` / `RunTurns` | 開局 / 1 段階進める / プレイヤー待ちまで進める / 何ターンか連続で進める（長跑用） |
 | `FTurnManager::SubmitPlayerActions` / `IsWaitingForPlayer` | プレイヤー段階を終える / 待っているか（`bAutoAdvancePlayerPhase` が真なら待たない） |
-| `FTurnManager::OnPhase` / `RegisterEffectHandler` / `ScheduleEffect` | 段階に処理を掛ける / 遅延効果の処理を登録 / 何ターン後のどの段階に効果を予約 |
+| `FTurnManager::OnPhase` | 段階に処理を掛ける |
 | `XWAbyss::SweepIfAbyss` / `TickAdrift` | 呑舟淵に入った人を遠い海へ流す / 漂流者を毎年陸へ寄せる |
+
+### ファイルの分担
+
+`FXWWorld` の実装はターンの段階・役割ごとに分けたファイルに置く。
+
+| ファイル | 中身 |
+| --- | --- |
+| `World/XWWorld.h` / `XWWorld.cpp` | 世界の器の宣言と本体（構築、乱数、人の死 `KillPerson` など） |
+| `World/XWWorldGenesis.cpp` | 開局：神々の配置、アダムと出生池、プレイヤー神の理性の同期 |
+| `World/XWWorldCities.cpp` | 都市：産出の計算と内訳、住居、市民の配置し直し、建物の持ち場の枠、築城 |
+| `World/XWWorldTurn.cpp` | ターン：`OnTurnBegin`（①）と `OnCivilizationResolution`（③）。③ は都市ごとの仕事・成長、戦闘と神、年の結算、神々と世界の終わり、国庫と朝廷の各段に分けて呼ぶ |
+| `World/XWWorldTreasury.cpp` | 国庫の結算 `XWHoldings::TickTreasuries` |
+| `World/WorldMovement.h/.cpp` | 移動の世界側の入口（`XWMovement::GetMovementParamsFor`・`MovePersonTo`・`LeaveCity` / `EnterCity` など、移動のカード） |
+| `World/WorldVision.h/.cpp` | 視界と認知の更新（`XWVision::GetVisibleTiles`・`RefreshKnowledge`） |
+| `World/WorldAppearance.h/.cpp` | 人の外見（`XWAppearance::GetOrRollAppearance`、世界の種からハッシュ） |
+| `World/CityPass.h` | 都市の出入りの結果 `ECityPassResult` |
+| `World/WorldScratch.h` | 一時ブロック `FWorldScratch` |
+| `World/*Params.h` | 各系統のパラメータ構造体を小さなヘッダに分けたもの（`XWWorld.h` が重いヘッダを引き込まないため） |
+| `World/Abyss.h/.cpp` | 呑舟淵と漂流 |
 
 ### 1 ターンの流れ（コード上）
 
@@ -90,13 +109,13 @@
 | --- | --- |
 | ① ターン開始（`OnTurnBegin`） | 乱数の撒き直し → 効果骨格の四能力加算を確定 → 最近の出来事の整理 → 移動力・攻撃回数の回復 → 戦闘区域の編成 → ターンをまたぐ移動 → 漂流（`XWAbyss::TickAdrift`）→ 規則 AI の命令 → 物語の結算 |
 | ② 全体結算 | 世界側の登録なし（下の注記） |
-| ③ 各文明結算（`OnCivilizationResolution`） | 各都市：市民の配置 → 生産と完成 → 文化による拡張 → 成長（飢えを含む）。続いて全体：交戦ラウンドの終了と戦闘結算 → 術式の状態 → 怪物の巣 → 奉仕・建物の持ち場・凝聚・神の神性 → 注視 → 布教 → 準神の神話形態（`XWSequence::TickMythicForms`）→ 災害（`XWDisasters::TickTurn`）→ 外なる神の到来と災い → 大技・神戦 → 族群と野営 → ヨグの理性を池の残高に同期 → 神の状態 → 障壁 → 世界の終わり（`XWOuterGods::TickEndings`）→ アダム・ナイア・禁制の解除・時代 → 年の結算（加齢、人づきあい、正統性、立場、民心、離反、忘却、家族、職位、機関、上奏 など）→ 文明誕生・交易・城主の継承 … → 国庫・上納 → 土地経営 → 任務 → 勅令 → 国策 → 派閥 → 代理裁可 → 上奏 → 王（`XWAuthority::TickTurn`）→ 主人公の権能 |
+| ③ 各文明結算（`OnCivilizationResolution`） | 各都市：市民の配置 → 生産と完成 → 文化による拡張 → 成長（飢えを含む）。続いて全体：交戦ラウンドの終了と戦闘結算 → 術式の状態 → 怪物の巣 → 奉仕・建物の持ち場・凝聚・神の神性 → 注視 → 布教 → 災害（`XWDisasters::TickTurn`）→ 外なる神の到来と災い → 大技・神戦 → 族群と野営 → ヨグの理性を池の残高に同期 → 神の状態 → 障壁 → 世界の終わり（`XWOuterGods::TickEndings`）→ アダム・ナイア・禁制の解除・時代 → 年の結算（加齢、人づきあい、正統性、立場、民心、離反、忘却、家族、職位、機関、上奏 など）→ 文明誕生・交易・城主の継承 … → 国庫・上納 → 土地経営 → 任務 → 勅令 → 国策 → 派閥 → 代理裁可 → 上奏 → 主人公の権能（`XWYogAbilities::TickTurn`） |
 | ④ 事件判定 | 世界側の登録なし |
-| ⑤ プレイヤー行動 | 唯一止まる段階。プレイヤーが提出するまで待つ（背後で大規模言語モデルの先読み） |
+| ⑤ プレイヤー行動 | 唯一止まる段階。プレイヤーが提出するまで待つ（`bAutoAdvancePlayerPhase` が真なら待たない） |
 | ⑥ AI 行動 | 世界側の登録なし |
 | ⑦ ターン終了 | 世界側の登録なし |
 
-注記（カードとコードの差）：中国語カードは灾害・神話形態・外なる神の接近を「② 全体結算」に置き、④⑥⑦ にも処理があるように書いているが、`BindTurnHooks` が掛けるのは ① と ③ だけで、それらはすべて ③ の `OnCivilizationResolution` の中で決まった順に呼ばれる（テスト以外に ②④⑥⑦ を購読するコードは無い）。`ETurnPhase` の注釈も古い（響動は 2026-11-07 削除済み）。
+`BindTurnHooks` が掛けるのは ① と ③ だけで、各系統の毎ターン処理はすべてこの 2 つの中で決まった順に呼ばれる。②④⑥⑦ は世界側の登録が無く、毎ターン素通りする（Q-170）。
 
 ## 主なルール
 
@@ -109,19 +128,23 @@
 | パラメータ | 世界を作る時に `Params.csv` から各系統のパラメータの写しを取る（`MovementParams`、`CombatParams` など） |
 | 乱数（`C0-05`） | 乱数はすべて世界の用途別の流れから取る（`GetRandom(EXWRandom::…)`）。毎ターン開始時に「世界の種 + 用途 + ターン」で撒き直す（`ReseedRandom`）ので、前のターンに誰が何回振ったかが次のターンに響かない。世界の種 = 地図の種 ^ `0x5EED5EED`（`GetWorldSeed`）。外見や開局候補のような「一生変わらない乱数」はこれをハッシュして作る。セーブには世界の種と各流れの現在状態を入れる |
 | 進め方 | `AdvancePhase` は 1 段階ずつ、`RunUntilBlocked` はプレイヤー待ちまで、`RunTurns` は何ターンか連続（長跑） |
-| 遅延効果 | `ScheduleEffect(効果, 何ターン後, どの段階)`。期日に登録済みの処理が実行する。同じターン・段階では入列順 |
-| 呑舟淵と漂流（`World/Abyss`、内容審査第 9 批、ユーザー 11-12 決定。中国語カードの規則表には未記載） | 「吸い込み」効果の天然神跡に人が入ると、その 1 人だけが呑舟淵から `Abyss.SweepMinDistance`（15）マス以上離れた遠い深海へ流される（怪物は入れない。乱数は「災害」の流れ）。移動力・前往命令・外派の仕事・任務は打ち切り。立てない海に落ちたら漂流任務になり、毎年開始時に最寄りの陸へ `Abyss.DriftPerYear`（3）マス流れ、陸に着くと上陸。漂流中は毎年恐怖 + `Abyss.AdriftTerror`（5）。死にはしない |
+| 呑舟淵と漂流（`World/Abyss`、内容審査第 9 批、ユーザー 11-12 決定） | 「吸い込み」効果の天然神跡に人が入ると、その 1 人だけが呑舟淵から `Abyss.SweepMinDistance`（15）マス以上離れた遠い深海へ流される（怪物は入れない。乱数は「災害」の流れ）。移動力・前往命令・外派の仕事・任務は打ち切り。立てない海に落ちたら漂流任務になり、毎年開始時に最寄りの陸へ `Abyss.DriftPerYear`（3）マス流れ、陸に着くと上陸。漂流中は毎年恐怖 + `Abyss.AdriftTerror`（5）。死にはしない |
 
-カード頭は `refactor: 重做`：2.0 世界構造で「ターンの結算と年の結算を一つにまとめる」作り直しが予定されている（コード変更は D8）。
+## 保留中の問題（挂起）
+
+| 番号 | 内容 |
+| --- | --- |
+| Q-170 | 7 段階のうち使っているのは ① と ③ だけ：②④⑤⑥⑦ には世界側の処理が無いのに毎ターン一通り回る。`RunUntilBlocked` を呼ぶ所が無く、`bAutoAdvancePlayerPhase` も真にされない。`TurnTypes.h` の段階の注釈（② 災害判定、⑤ LLM の先読み、⑥ LLM の決定の消化）はどれも実装されていない。① ③ だけ残して注釈を実態に合わせる（段階番号はセーブに入るので、削るならセーブ版を上げる）。対応待ち |
 
 ## 状態とセーブ
 
 | 状態 | セーブ項目 |
 | --- | --- |
 | `FXWWorld` の全状態 | `FXWWorld::SerializeState` が段ごとに書く（`GenResult.*`、`Entities`、`Cities`、`Districts`、`Gods`、`TurnManager`、`ReasonPool`、`Items`、`Holdings`、`Errands`、`Network`、`Disasters`、`Chronicle`、`RandomStreams` ほか）。各段の中身は各系統のカードとセーブのカード |
-| セーブ版 | `FXWWorld::SaveStateVersion`（現在 205）。形式を変えるたびに +1 し、変更内容をその横の注釈に書く。版が違う、または規則パラメータの配置（指紋）が違うセーブは読み込みを拒否する |
-| ターン管理 | `TurnManager` 段：ターン番号、段階、待ち中の遅延効果（委譲と処理表はコードなのでセーブせず、起動時に登録し直す） |
+| セーブ版 | `FXWWorld::SaveStateVersion`（現在 209）。状態のメンバーかその直列化に互換の無い変更があれば +1 する。版が違う、または規則パラメータの配置（指紋）が違うセーブは読み込みを拒否する |
+| ターン管理 | `TurnManager` 段：ターン番号、段階、開局済みか、プレイヤーが提出済みか（段階の委譲はコードなのでセーブせず、起動時に掛け直す） |
 | 乱数 | `RandomStreams` 段：世界の種と、各流れの現在の種（`EXWRandom` の順。用途は末尾にしか足さない） |
+| 一時ブロック `FWorldScratch` | 入らない。ロード時に空にし、キャッシュは必要に応じて作り直す |
 
 ## 文字表
 
@@ -133,7 +156,7 @@
 | `UI_Tile.csv` | `UI.Tile.DangerAbyss` | タイルカードの「入ると遠い海へ流される」警告 |
 | `UI.csv` | `UI.Hud.Year`、`UI.Hud.Court`、`UI.Hud.EndYear` | ヘッダの「第 N 年」「次の臨世」「この年を終える」（画面側のキー） |
 
-ターン段階の名前（`GetTurnPhaseId`）はログ用の英字 Id で、文字表には無い。`zh-Hans` と `ja` の両方にある。
+上のキーは `zh-Hans` と `ja` の両方にある。ターン段階の名前は文字表に無い。
 
 ## 画面
 

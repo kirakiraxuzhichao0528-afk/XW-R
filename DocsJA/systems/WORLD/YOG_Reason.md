@@ -55,21 +55,19 @@
 | `FReasonPool::Initialize` | 関数 | 総量で初期化。開局時は全量がヨグの池にある |
 | `Withdraw` / `Deposit` / `DepositExact` | 関数 | 池から取る（足りなければ残りだけ、`float` で正確に表せる数だけ渡し同じ数を引く）/ 返す / `double` で返す |
 | `MoveIntoField` | 関数 | 理性を持つ `float` 欄（人の理性容量、道具の凝固理性、神の理性）に加減し、丸めの差額（≥ 0）を池に戻す |
-| `AuditConservation` / `GetConservationTolerance` | 関数 | 保存の監査：\|池 + 保持分 − 総量\|。許容差は総量 × 1e-4（最低 0.01） |
-| `GetDrainedRatio` | 関数 | 人などに占められた割合 |
+| `AuditConservation` | 関数 | 保存の監査：\|池 + 保持分 − 総量\| を返す。長跑の照合（`XWConsoleCommands.cpp`）とテスト `XW.Core.ReasonConservation` は 0.5 未満を合格とする |
 | `FReasonPoolParams` | 構造体 | `Params.csv` の `Reason` 段 |
 | `XWReason::DrawCapacityFromPool` | 関数 | 出生：その人の理性容量を池から切り出す（池が足りなければ容量はそれだけ） |
 | `XWReason::ReturnAllReason` | 関数 | 死亡・献上：理性を主に信じる神（割合 `ToGodShare`）と池に分けて返す |
-| `XWReason::RollReasonTraits` | 関数 | 廃止予定（理性の素質は人物テンプレートが振る） |
 
 ### 道具（`World/Items`、`World/ItemTypes`、`World/ItemContent`）
 
 | 名前 | 種類 | 内容 |
 | --- | --- | --- |
 | `FItemRegistry` | クラス | 全道具の登録表（スロット再利用 + 世代番号。人・城と同じ仕組み） |
-| `FItemInstance` | 構造体 | 1 件：`DefId`、`Where`、`StoredReason`（凝固した理性）、`Tier`（品級）、`Owner`（持ち主）、`Subject`（図面の写しが写した術式）、`Affixes`（詞条）、`EquipmentBonus[4]`、`SourceGod`、`bBearerMaddened` |
+| `FItemInstance` | 構造体 | 1 件：`DefId`、`Where`、`StoredReason`（凝固した理性）、`Tier`（品級）、`Owner`（持ち主）、`Subject`（図面の写しが写した術式）、`Affixes`（詞条）、`EquipmentBonus[4]`、`SourceGod` |
 | `FItemLocation` / `EItemPlace` | 構造体 / 列挙 | 置き場所：`Nowhere`（作りたて・運搬中）· `City`（城の庫。首都のものが国庫）· `Tile`（地面）· `Contained`（身に宿る＝特質）· `Equipped`（装備中）· `Held`（身に帯びる＝私物） |
-| `FItemDef` | 構造体 | 種類の定義：`Id`、`Category`、`Tags`、`bStorable`、`bDroppable`、`bContainable`、`bUnique`、`SlotCost` |
+| `FItemDef` | 構造体 | 種類の定義：`Id`、`Category`、`Tags`、`bStorable`、`bDroppable`、`bContainable`、`SlotCost` |
 | `FXWItemKindRegistrar` | 構造体 | ほかの系統が自分の cpp で道具の種類を登録する口（解耦 J4） |
 
 | 関数（`namespace XWItems`） | 何をするか |
@@ -78,10 +76,10 @@
 | `Destroy` | 唯一の正しい破棄。凝固した理性を池に返す |
 | `CanMoveTo` / `MoveTo` | 置き場所を移す唯一の口 |
 | `ForEach` | 全道具を登録表のスロット順で走査する唯一の方法 |
-| `GetAt` / `GetContainedBy` / `GetStoredIn` / `GetHeldBy` / `GetTraitsOf` / `GetLooseTraits` | 場所別・人別の取り出し |
+| `GetAt` / `GetContainedBy` / `GetStoredIn` / `GetHeldBy` | 場所別・人別の取り出し（`GetStoredIn` は世界の一時ブロックに都市ごとのキャッシュを持つ） |
 | `GetAvailableTo` / `IsAvailableTo` | その人が使えるもの（自分が帯びている分のみ） |
 | `DropAllOnDeath` | 死亡時の処理（下の「主なルール」） |
-| `FindDef` / `GetAllDefs` / `GetDefsByCategory` / `GetDefsByTag` | 種類表の検索 |
+| `FindDef` / `GetAllDefs` / `GetDefsByCategory` | 種類表の検索 |
 | `Describe` | パネル用の全名（登録された描写を優先、無ければ「品級·名前（詞条）」） |
 | `GetCapacity` / `GetUsedSlots` | 格納数（現在、都市の格納上限は設けていない） |
 
@@ -114,20 +112,21 @@
 
 | 使う系統 | 読む／書く | 使う関数 | 何のため |
 | --- | --- | --- | --- |
-| 出生（都市の成長 `CityGrowth.cpp`、文明誕生 `CivilizationBirth.cpp`、アダム `Adam.cpp`、開局 `YogStart.cpp`、世界 `XWWorld.cpp`） | 書く | `XWReason::DrawCapacityFromPool` | 生まれた人の理性容量を池から切り出す |
+| 出生（都市の成長 `CityGrowth.cpp`、文明誕生 `CivilizationBirth.cpp`、アダム `Adam.cpp`、開局 `YogStart.cpp`、世界 `XWWorld.cpp` / `XWWorldGenesis.cpp` / `XWWorldTurn.cpp`） | 書く | `XWReason::DrawCapacityFromPool` | 生まれた人の理性容量を池から切り出す |
 | 死亡（`FXWWorld::KillPerson`） | 書く | `XWReason::ReturnAllReason`、`XWItems::DropAllOnDeath` | 魂が天に昇る：一部を神へ、残りを池へ。持ち物の後始末 |
 | 家族（`LAND.Family`：`Family.cpp`） | 書く | `XWItems::MoveTo` | 死亡通知の段階で私物を相続人へ（`DropAllOnDeath` より前） |
 | 神託（`YOG.Oracles`：`Oracles.cpp`） | 読み書き | `ReturnAllReason`（献上は全額を神へ）、`Withdraw`、`MoveIntoField`、`XWItems::Create`、`XWHoldings::Transfer` | 献上、報酬の道具（種類番号 6 で登録）、神の理性 |
-| 序列と昇格（`AGENT.Sequence`：`Sequence.cpp`） | 読み書き | `MoveIntoField`（理性の葉を取り込んで容量に）、`Deposit`、`XWItems::GetAvailableTo` | 昇格、準神の神話形態が理性を燃やす |
+| 序列と昇格（`AGENT.Sequence`：`Sequence.cpp`） | 読み書き | `MoveIntoField`（理性の葉を取り込んで容量に）、`XWItems::GetAvailableTo` | 昇格 |
 | 理性の葉と装備（`AGENT.Appeasement`：`AppeasementKinds.cpp`、`EquipmentTypes.cpp`、`Equipping.cpp`） | 読み書き | `FXWItemKindRegistrar`（種類番号 1・2）、`XWItems::MoveTo` | 理性の葉と装備の種類登録、装備の付け外し |
 | 打造（`Crafting.cpp`） | 書く | `Withdraw`、`MoveIntoField`、`XWItems::Create`、`XWHoldings::Transfer` | 作った道具に凝固させる理性を池から取る、費用の支払い |
 | 神の陥落（`DivinityFlow.cpp`） | 書く | `XWDivinityFlow::ReleaseOnFall` → `Deposit` | 神が吸った理性を全額池へ |
+| 神（`YOG.Gods`：`Entity/GodContent.cpp`） | 書く | `FXWItemKindRegistrar`（種類番号 3） | 特質の種類を途径表から登録（途径表は上の層にあり、道具側は読まない。登録が無いと表の構築時に Warning） |
 | 術式研究（`OUTER.Skills`：`SkillResearch.cpp`） | 書く | `FXWItemKindRegistrar`（種類番号 5） | 図面の写し |
-| 産出・財政（`LAND.Yields` / `LAND.Finance`：`Revenue.cpp`、`XWWorld::TickTreasuries`） | 読み書き | `XWHoldings::Earn` / `Spend` / `Transfer` / `OfCity` | 都市の産出、維持費、上納・横領・俸禄 |
+| 産出・財政（`LAND.Yields` / `LAND.Finance`：`Revenue.cpp`、`XWHoldings::TickTreasuries`（`XWWorldTreasury.cpp`）） | 読み書き | `XWHoldings::Earn` / `Spend` / `Transfer` / `OfCity` | 都市の産出、維持費、上納・横領・俸禄 |
 | 交易・市場・外交（`TradeRoutes.cpp`、`Market.cpp`、`Commerce.cpp`、`Diplomacy.cpp`、`Pacts.cpp`） | 読み書き | `XWHoldings::Transfer`、`XWItems::MoveTo`、`AddOwnLuxury` | 売買、取引、贈与 |
-| 規則 AI・宮廷 AI（`Rules.cpp`、`AICourt.cpp`） | 読み書き | `XWHoldings::Get`、`XWItems::GetAvailableTo` ほか | 判断材料と実行 |
+| 規則 AI・宮廷 AI（`Rules/Rules*.cpp`、`AICourt.cpp`） | 読み書き | `XWHoldings::Get`、`XWItems::GetAvailableTo` ほか | 判断材料と実行 |
 | 画面（`SXWHud.cpp`、`SXWYearReport.cpp`、`SXWCityPage.cpp`、`XWC3Person.cpp` ほか） | 読む | `XWHoldings::Get` / `GetYearFlow`、`XWItems::Describe` | ヘッダの金貨、年報、都市の庫、人物の持ち物 |
-| 開発ツール（`XWDevCommands.cpp`、`XWConsoleCommands.cpp`） | 読み書き | `XWHoldings::Audit`、`Set` | `XW.Ledger`、長跑の照合 |
+| 開発ツール（`XWDevCommandsCity.cpp`、`XWConsoleCommands.cpp`） | 読み書き | `XWHoldings::Audit`、`Set` | `XW.Ledger`、長跑の照合 |
 
 ### ほかの系統が守ること
 
@@ -138,7 +137,7 @@
 | 道具の移動は `MoveTo`、走査は `ForEach`、破棄は `Destroy` | 登録表から直接消すと理性が無から消える |
 | 削除の前に返す | 人を登録表から外す前に `ReturnAllReason` と `DropAllOnDeath` を呼ぶ（外した後では持ち物が見つからない） |
 | 残高は `XWHoldings` だけ | 1 件ごとに From・To・理由（`FName`、例 `CityYield`、`Salary`、`Loot`）を書く。首都の城を読み書きする時は `OfCity` で国庫に置き換える |
-| 種類番号を変えない | 道具の種類の登録順（0 汎用の理性の葉 · 1 理性の葉の種類 · 2 装備 · 3 特質 · 4 宝図 · 5 図面の写し · 6 神託の報酬）が内容表の順で、`GetDefsByTag` が使う |
+| 種類番号を変えない | 道具の種類の登録順（0 汎用の理性の葉 · 1 理性の葉の種類 · 2 装備 · 3 特質 · 4 宝図 · 5 図面の写し · 6 神託の報酬）が内容表の順 |
 
 ## 主なルール
 
@@ -187,21 +186,20 @@
 | `Reason.WakeCount` | 4 | 地上に同時にいる外なる神がこの数でアザトースが目覚め、一局終了 |
 | `Holdings.DetailYears` | 5 | 明細を残す年数 |
 
-注記（カードとコードの差）：
-- C++ の既定値（`FReasonPoolParams`：総量 300000、`SoulToGodShare` 0.3、`SanityLine` 500000、`InnerBarrierLiftYear` 1000）は `Params.csv` と違う。実行時は `Params.csv` が優先。
-- 中国語カードの「出入口」にある `XWAppeasement::Roll` は現存しない。理性の葉は `XWAppeasement::MakeAtTier` で作り、呼び出し側（神託・打造など）が `Withdraw` で理性を取る。
-- 中国語カードは監査の対象を「人の理性容量・人の束縛理性・道具の凝固理性」の 3 つとするが、`AuditConservation` が数えるのは「人の理性容量・道具の凝固理性・ヨグ以外の神の理性」。
-- 中国語カードは持ち分を「金貨・神性・信仰」とするが、信仰の産出は 2026-11-08（D4-9）に神性へ統合済みで `EYieldType` に信仰は無い。持ち主の種類 `PersonAccount`（B0-8）と種類番号 6（神託の報酬）もカードに書かれていない。
+## 保留中の問題（挂起）
 
-カード頭は `refactor: 重做`：2.0 で「理性・道具・持ち分」を一枚の「帳簿」にまとめ、神性を個人帳に入れ、理性の葉を樹が毎年落とす形にする設計がある（コード変更は D8）。
+| 番号 | 内容 |
+| --- | --- |
+| Q-177 | ヨグが正気を失うのは約 600 年目（基線 `ara`、種 20261112）：`ara` では第 597 年に池が理智線（10 万）を割り、二層の障壁が同時に撤去されて世界が終わる。設計目標は「1 局約 600 年」（理性の総量 200 万）で、この種ではちょうど目標どおり。妥当かどうかは L9c の全体調整で決める。同じ種で蒸気時代に入るのは第 575 年（Q-174）。設計待ち |
 
 ## 状態とセーブ
 
 | 状態 | 場所 | セーブ項目（`FXWWorld::SerializeState` の段） |
 | --- | --- | --- |
 | 理性の総量と池の残高 | `FReasonPool`（`TotalReason`、`Available`） | `ReasonPool` |
-| 全道具 | `FItemRegistry`（各 `FItemInstance`。`Subject` はセーブ版 169 から） | `Items` |
-| 持ち分の帳 | `FXWHoldings`（`Balances`、`Entries`、`Sums`、`WalletIn` / `WalletOut`、`Luxuries`。`MergeIndex` はセーブしない、ロード後に作り直す） | `Holdings`（セーブ版 136 から） |
+| 全道具 | `FItemRegistry`（各 `FItemInstance`） | `Items` |
+| 持ち分の帳 | `FXWHoldings`（`Balances`、`Entries`、`Sums`、`WalletIn` / `WalletOut`、`Luxuries`。`MergeIndex` はセーブしない、ロード後に作り直す） | `Holdings` |
+| 都市ごとの在庫キャッシュ（`XWItems::GetStoredIn` 用） | 世界の一時ブロック `FWorldScratch::Items`（`FItemsScratch`。置き場所の版が変わると丸ごと破棄） | 入らない（ロード時に空にする） |
 
 ターン処理は持たない。出生・死亡・昇格・献上・神の陥落・売買のたびにその場で記帳する。道具の拾得（`XWEquip::TickPickup`）や地面の資源（`XWResources::TickGroundLoot`）は文明結算の段で動く。
 
@@ -225,4 +223,4 @@
 | `DocsJA/ui.md` の『都市パネル（城市面板）』の行 | 城の庫・年の帳・所蔵品 |
 | `DocsJA/ui.md` の『人物パネル（人物面板）』の行 | 装備・特質・身に帯びた物 |
 
-ヨグの残高は数字で出さない。正気の度合いは神託の口調、凶兆、理性の樹の色（樹身が紫に寄り、天の枝が明滅する。地図レンダラが毎ターン読む）で伝える（中国語カード「呈现需求」）。
+ヨグが理智線からどれだけ離れているかは数字で出さない（ヘッダにも置かない）。理性の樹と天の枝の色がそれに応じて変わる（線に近いほど樹身が紫に寄り、天の枝が明滅する。地図レンダラが毎ターン読む。美術カード `ART.MapRenderer`「理性の樹と天空の障壁」）。

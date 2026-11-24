@@ -60,7 +60,7 @@
 | 名前 | 内容 |
 | --- | --- |
 | `FCombatStats` | 戦闘パネル：`Attack`（筋力）・`Defense`（耐久）・`Troops`（兵力 = 神性）・`MaxHealth`（神性上限）・`Speed`（敏捷） |
-| `FCombatParams` | `Params.csv` の Combat 段（カードは戦闘の系統に属する） |
+| `FCombatParams` | `Params.csv` の Combat 段（`World/CombatParams.h`。カードは戦闘の系統に属する） |
 | `GetStatsFor` | 序列から戦闘パネルを算出（個人差は本人の安定ハッシュ、乱数流は使わない） |
 | `GetUpkeepFor` | 養う金貨 |
 | `GetTroopBandCoefficient` | 兵力の区間係数 |
@@ -73,6 +73,7 @@
 | --- | --- |
 | `EDiplomaticState` | `Peace`（平和）・`Guarded`（警戒）・`War`（交戦） |
 | `EOpinionSource` | 関係値の出所。`AtWar` より前は記帳項目（宣戦・和平・取引・違約・要求・物語・贈り物・中傷・陰謀露見・裏切り・婚姻・援助・伝授・禁輸・借金・捕虜・略奪・虐殺・譲歩強要・大技）、`AtWar` 以降は毎回算出する現状項目（交戦中・使節・交易路・信仰摩擦・盟約・同じ陣営・国境摩擦・政体の違い・神々の宿怨） |
+| `GetOpinionSourceId` | 関係値の出所の英字 Id（関係ネットワークの事由に記す Id もこれ。対応表はここに 1 つだけ） |
 | `GetState` / `FindTie` / `IsAtWar` | 2 国の関係（`FCivilization::Relations` の `FDiplomaticTie`。記録なし = 平和） |
 | `AreHostile` | 2 人が敵対しているか |
 | `BlocksZoneOfControl` | 相手の支配区域が自分を止めるか |
@@ -90,7 +91,7 @@
 | 支配区域（`BlocksZoneOfControl`） | 敵味方の判定は同じだが、異なる文明は平和でなければ（交戦・警戒）止める |
 | 関係の 3 段 | 平和・警戒・交戦。同じ文明、あるいはどちらかが無効なら平和 |
 | 恩と怨（`AddOpinion`） | From が Toward に 1 筆記す（2.0 落地 B8-1）。正なら恩 `Goodwill`、負なら怨 `Grievance`（絶対値で保存）。それぞれ 0 〜 `Diplomacy.OpinionLimit`（100）に収める。出所（`EOpinionSource`）は関係ネットワークの事由に残る |
-| 文明の王 | 関係ネットワークの職守「王」（`FXWWorld::GetKingOf` = `XWGovernor::GetMonarch`）で、この系統には置かない |
+| 文明の王 | 関係ネットワークの職守「王」（`XWGovernor::GetMonarch`）で、この系統には置かない |
 
 ## 状態とセーブ
 
@@ -102,7 +103,7 @@
 | 戦闘区域の行動順 | `FXWWorld::BattleZones` |
 | 交易路 | `FXWWorld::TradeRoutes` |
 | 国同士の関係 | 双方の `FCivilization::Relations`（`FDiplomaticTie`：`State`・`SinceTurn`・`TruceUntil`・`bDeclaredByUs`・`bSurprise`・`bHolyWar`・`PeaceOfferTurn`。外交の規則が書く） |
-| 恩・怨 | 関係ネットワークの国際関係モジュール（文明 → 文明、種類 `Goodwill` / `Grievance`） |
+| 恩・怨 | 関係ネットワークの国対国モジュール `Nation`（文明 → 文明、種類 `Goodwill` / `Grievance`） |
 | 数値 | `FCombatParams`（`Params.csv` の Combat 段） |
 
 ## 文字表

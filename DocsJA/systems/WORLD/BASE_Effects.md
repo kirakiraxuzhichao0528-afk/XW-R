@@ -50,7 +50,7 @@
 ゲーム中のあらゆる「加算・補正・状態」を一か所に集めた共有データ（骨格、原則 `C0-14`）。2 層からなる。
 1. **戦闘層**：術式・神の能力が人に掛ける状態（沈黙、流血、護衛……）、修正、トリガー。命令の集合（`FEffectOp`）を実行器が解釈し、効果インスタンスとして人に貼り付け、寿命と衝突を管理する。戦闘・術式・神の能力はすべてこの層の「宿主」にすぎない。
 2. **加算層**：都市・文明・タイル・人に掛かるボーナス（「出どころ → 効果 → 数値 → 条件表」）。建物・星・国策・災害などの出どころが条目を差し出し、読む側は `Get` / `Apply` だけで最終値を得る。
-プレイヤーにとっては、都市の産出の内訳、戦闘で術式が噛み合うかどうか、国策を選んだ結果が数字にどう出るかの全てがここで決まる。カード頭の `refactor` は「重做」（状態を流派ごとに分類し直すなどの 2.0 再設計が D8 で予定）。
+プレイヤーにとっては、都市の産出の内訳、戦闘で術式が噛み合うかどうか、国策を選んだ結果が数字にどう出るかの全てがここで決まる。
 
 ## 構成要素
 
@@ -88,8 +88,8 @@
 | `XWEffectExec::SetMoraleReader` | 登録 | 心気の読み方（心気の系統が登録） |
 | `FEffectInstance` | 構造体 | 人に貼られた効果 1 件：施術者・持ち主・出どころの術式・分類・タグ・層・数値・トリガー・期限アンカー・残りラウンド／回数・層数・積み方 など |
 | `EEffectCategory` / `EExpireAnchor` / `EStackPolicy` / `EBattleEvent` | 列挙 | 効果の機能分類（12 類）、期限の基準点、共存の方針、戦闘イベント（`BeforeDamage`・`DamageApplied`・`StatusApplied`・`Evaded` など） |
-| `FBattleEffects` | クラス | 効果インスタンスの容器（世界の `FXWWorld::Effects`）。`Apply`・`Remove`・`Dispatch`・`HasStatus`・`GetRights`・`TickRounds`・`RemoveAllOn` ほか |
-| `EApplyStage` / `EApplyResult` / `XWEffectRules::IsEffectSuppressed` | 規則 | 施加の手順、施加結果、抑制の判定 |
+| `FBattleEffects` | クラス | 効果インスタンスの容器（世界の `FXWWorld::Effects`）。`Apply`・`Remove`・`Dispatch`・`HasStatus`・`GetStacks`・`TickRounds`・`RemoveAllOn` ほか |
+| `EApplyStage` / `EApplyResult` | 規則 | 施加の手順、施加結果 |
 | `XWEffectHost::GetAttackRange` / `ComputeHit` / `PreviewHit` / `ApplyHit` / `PerformBasicAttack` / `CastSkillAs` / `RecastScaled` / `TickNow` / `FindSkill` | 宿主 | 効果が人を打つ・射程を知る・術式を借りるときの窓口。戦闘が `FXWEffectCombatHostRegistrar`、術式が `FXWEffectSkillLookupRegistrar` で登録する |
 
 ### 処理の流れ
@@ -107,7 +107,7 @@
 
 | 使う系統 | 読む／書く | 使う関数 | 何のため |
 | --- | --- | --- | --- |
-| 建物（`BuildingModifiers`）・建物の持ち場（`BuildingPosts`）・星位図（`Progress/ProgressContent`）・構築神跡（`Wonders`）・天然神跡（`LandmarkModifiers`）・各神の地形特色（`HomeTerrain`）・災害（`Disasters`）・国策（`Policies`）・体制（`Regime`）・勅令（`EdictActions`）・懐柔（`Loyalty`）・異化（`Mutations`）・神託の反動（`Oracles`）・人物詞条（`PersonaTags`） | 書き | `FXWModifierProviderRegistrar` | 出どころとして条目を差し出す（出どころの種類 `Building`・`Post`・`Star`・`Wonder`・`Landmark`・`HomeTerrain`・`Disaster`・`Policy`・`Regime`・`Edict`・`Pacify`・`Mutation`・`Oracle`・`PersonaTag`） |
+| 建物（`BuildingModifiers`）・建物の持ち場（`BuildingPosts`）・星位図（`Progress/ProgressContent`）・構築神跡（`Wonders`）・天然神跡（`LandmarkModifiers`）・各神の地形特色（`HomeTerrain`）・災害（`Disasters`）・国策（`Policies`）・勅令（`EdictActions`）・懐柔（`Loyalty`）・異化（`Mutations`）・神託の反動（`Oracles`）・人物詞条（`PersonaTags`） | 書き | `FXWModifierProviderRegistrar` | 出どころとして条目を差し出す（出どころの種類 `Building`・`Post`・`Star`・`Wonder`・`Landmark`・`HomeTerrain`・`Disaster`・`Policy`・`Edict`・`Pacify`・`Mutation`・`Oracle`・`PersonaTag`） |
 | 都市の攻防（`CityDefense`）・改良（`ImprovementContent`）・寝返り（`Loyalty`）・官職（`Offices`）・関係（`Relations`）・資源（`ResourceContent`）・空間（`Spatial`） | 書き | `FXWModifierConditionRegistrar` | 自分が判定できる条件を登録（`HasGarrison`・`Improvement`・`Undivided`・`Peer`・`AtWar`・`Resource`・`Within`・`NeighborCount`） |
 | 領地（`Territory`） | 書き | `FXWModifierTerritoryRegistrar` | 「同じ領地の他の都市」の引き方を登録（`>Territory` 用） |
 | 都市の産出（`XWWorld`）・収入（`Revenue`）・安寧（`Serenity`）・寝返り・都市防衛（`CityDefense`）・戦闘の神性回復（`Combat`）・打造（`Crafting`）・術式研究（`SkillResearch`）・序列（`Sequence`）・交易路（`TradeRoutes`）・注視（`Gaze`）・外交（`Diplomacy`）・任務（`Errands`）・上奏（`Memorials`）・災害・探索（`Exploration`）・立場（`Stances`）・絆（`Bonds`）ほか多数 | 読み | `XWModifiers::Get`・`Apply`・`GetYields`・`GetYieldPercents`・`GetActiveHits` | 最終値を得る（例：任務の進度は人の効果 `ErrandProgress`、移動力は `Movement`、注視は `OwnGodGazePct` / `OtherGodGazePct`） |
@@ -130,7 +130,7 @@
 
 | ルール | 内容 |
 | --- | --- |
-| 1 条の形 | 出どころ → 効果 → 数値 → 条件表（Freeciv の `effects.ruleset` に倣う）。効果は共通の目録 `ModifierEffects.csv`（現在 115 件：都市 57・人 24・文明 23・タイル 11） |
+| 1 条の形 | 出どころ → 効果 → 数値 → 条件表（Freeciv の `effects.ruleset` に倣う）。効果は共通の目録 `ModifierEffects.csv`（現在 113 件：都市 58・人 24・文明 21・タイル 10） |
 | 合算 | 最終値 = (基礎値 + 点数の和 + 最大値) × (1 + 百分率の和 / 100) × Π(1 + 独立乗区 / 100)。フラグは 1 条でも > 0 なら成立。`Max` は最大の 1 条だけ（多段の置き換え用、例：星が与える都市防衛の減傷、神性の回復） |
 | 条件 | 種類 + 名前 + 範囲 + 否定。範囲は読む対象から換算（都市を読むとき Civ = その文明、Tile = 都市中心；人を読むとき City = 居る都市；文明を読むとき City = 首都）。換算できなければ不成立 |
 | 骨格が持つ条件 | `Capital`・`HasBuilding`・`Water`・`EraAtLeast`・`Faith`・`RankAtLeast`・`RankBelow`・`OutsideBorders`・`BorderCity`・`CapturedWithin`・`Terrain`・`Feature`・`River`・`Elevation`。他は各系統が登録（前節） |
@@ -146,7 +146,7 @@
 | --- | --- |
 | 施加の順序 | 目標の妥当性 → トリガー条件 → 確率判定（乱数を消費）→ 免疫／阻止 → 同類の有無 → 積み重ね／上書き／拒否 → インスタンスの作成・更新 → 監視と属性修正の登録 → 結果の記録（`EApplyStage`） |
 | 刷新と衝突 | 同じ人に同じ術式が出した同じ修正（分類・ダメージ種類・増減・層・タグが一致）は、施した人に関係なく：同じターンに別の人がもう一度 = 衝突で後着が無効、別のターン = 刷新で強い方が残る（同じ強さなら期限だけ戻す）。領域の常駐効果と、層や組を書いたものは対象外 |
-| 免疫・浄化・抑制は別物 | 免疫は新しい状態を拒むが既存は消さない／浄化は既存を消すが再施加は防がない／抑制は両方あるが片方を計算に入れない（`IsEffectSuppressed`） |
+| 免疫と浄化は別物 | 免疫は新しい状態を拒むが既存は消さない／浄化は既存を消すが再施加は防がない |
 | 状態表 | `Statuses.csv`（Id・分類・封じる行動権・持続ダメージが攻撃か策略か・免控で防げるか・浄化可否・有益・即時・状態組の構成員）。主な状態：控制 `Silence`・`Disarm`・`Stun`・`Berserk`・`Taunt`・`HealBlock`；持続ダメージ `Bleed`（攻撃）・`Burn`（策略）；行動 `Initiative`・`Combo`・`Counter`・`Splash`・`Guard`・`Dodge`・`Block`・`ControlImmune`；回復と除去 `Regen`・`FirstAid`・`Lifesteal`・`Cleanse`・`Dispel`。ほかに状態組（`ControlGroup.*`・`NegativeGroup.Nine`・`DotGroup.Any`）と術式専用の標識 `Mark.*` |
 | 状態組 | 「ある状態を持つか」で状態組を問えば、組のどれか 1 つで成立 |
 | 流血と燃焼 | 1 回のダメージは「攻撃／策略」と「通常攻撃／主動／追撃／持続／反撃」の 2 種類を持つ。`Bleed` 修正は「攻撃 + 持続」だけ、`Burn` は「策略 + 持続」だけに効く |
@@ -157,6 +157,12 @@
 | 戦闘イベント | `BeforeDealDamage` / `BeforeDamage`（実際の計算時、能力値を読む前。予測では流さない）、`ControlAboutToApply`（免控の後・施加の前、`BlockStatus` で取り消せる）、`StatusApplied`（新規に貼られた後）、`AttributeLowered`、`Evaded` など |
 | 寿命 | 世界ターンをまたいで残り、毎ターン残りラウンド −1、0 で除去。常駐（−1）は残る。人が死ねば全て除去 |
 
+## 保留中の問題（挂起）
+
+| 番号 | 内容 |
+| --- | --- |
+| Q-173 | 「出どころが倒れたら効果を消す」が繋がっていない：`FBattleEffects::OnSourceWounded` を誰も呼ばず、`FEffectInstance::bPersistsAfterSourceWounded`（セーブに入る）が偽になることがない。規則を決めて繋ぐか、フィールドごと削る（設計待ち） |
+
 ## 状態とセーブ
 
 | 状態 | 場所 | セーブ |
@@ -165,9 +171,10 @@
 | 発火中のトリガー Id、再帰深度 | `FBattleEffects::FiringIds`・`DispatchDepth` | 入らない |
 | 効果目録・状態表・建物の条目 | 各モジュール内（読表結果） | 入らない |
 | 登録された提供者・条件・領地の引き方・宿主 | 各モジュール内 | 入らない |
-| `Get` のキャッシュ、開発コマンドのデバッグ条目 | `XWModifiers` 内部 | 入らない |
+| `Get` のキャッシュ | `XWModifiers` 内部 | 入らない |
+| 開発コマンドのデバッグ条目（`XW.Mod.Add`） | 世界の一時ブロック `FWorldScratch::DevModifiers`（`FDevModifierScratch`、`World/DevModifierScratch.h`） | 入らない（ロードや別の局で消える） |
 
-加算層は状態を持たず、毎回出どころから集め直す。注意：2026-11-12（セーブ版 201）に効果動詞 4 つを削ったため、それより前のセーブの効果は読み戻すとずれる（版が違うセーブは読まない）。
+加算層は状態を持たず、毎回出どころから集め直す。効果インスタンスはトリガー（`EBattleEvent`）などの列挙を `uint8` の序数でセーブするため、列挙値は末尾にだけ足し、並びを変えるならセーブ版を上げる（版が違うセーブは読まない）。
 
 ## 文字表
 

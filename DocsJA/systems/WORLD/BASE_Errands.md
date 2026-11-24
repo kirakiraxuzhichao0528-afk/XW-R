@@ -41,9 +41,9 @@
 
 ## 概要
 
-「人を遣わして 1 つの事をさせる」ための共有データ（骨格、原則 `C0-17`）。担当者 1 人または小隊、目標、授権（預ける金貨・神性）、期限、公然か隠密かを持ち、毎ターン進度と露見を判定し、成功時には評価を付けて報酬を抽選し、各段階で世界イベントを出す。
+「人を遣わして 1 つの事をさせる」ための共有データ（骨格、原則 `C0-17`）。担当者 1 人または小隊、目標、授権（預ける金貨・神性）、期限、公然か隠密かを持ち、毎ターン進度と露見を判定し、成功時には評価を付け（報酬の抽選は無い）、各段階で世界イベントを出す。
 勅令の差遣・密命、改良の建設、布教・出征、探索、移住、行商、駐屯など、人が「今年何をしているか」はすべて 1 件の任務として記録される（1 人 1 件）。種類ごとの違いは種類表 `ErrandKinds.csv` に書き、流れは共通。
-プレイヤー（化身）は勅令で任務を出し、任務画面で進み具合を見て、権能「血脈牽引」で運命を一押しできる。カード頭の `refactor` は「重做」（勅令書 6 欄、新しい任務種類など 2.0 の再設計が D8 で予定）。
+プレイヤー（化身）は勅令で任務を出し、任務画面で進み具合を見て、権能「血脈牽引」で運命を一押しできる。
 
 ## 構成要素
 
@@ -54,11 +54,10 @@
 | `FErrandParams` | 構造体 | `Params.csv` の Errands 段（下の「主なルール」に値） |
 | `EErrandStatus` | 列挙 | `Active`・`Succeeded`・`Failed`・`Abandoned` |
 | `EErrandGrade` | 列挙 | 評価：`Common`（普通）・`Medium`（中）・`High`（上）・`Perfect`（完璧） |
-| `FErrandKindDef` | 構造体 | 種類表 1 行：`Id`・表示名・`bSecret`（隠密）・`DefaultTurns`（既定期限）・`Attributes`（進度に使う四能力）・`Secrecy`（秘匿度）・`RewardTags`・`bWalks`（歩く物）・`bOccupies`（手を塞ぐ）・`bOngoing`（続けてやる物） |
-| `FErrand` | 構造体 | 任務 1 件：`Id`・`Kind`・`Issuer`（命じた者）・`Beneficiary`（報酬の受取先）・`Leader`・`Members`・`Target` / `TargetTile`・`Goal`・`Organization`（関係ネットワーク上の組織）・`GrantGold` / `GrantDivinity`・`StartTurn` / `Deadline`・`Progress`・`Exposures`・`Stage`・`Clues`・`Status`・`Grade`・`EndTurn`・`Rewards`・計画網の `PlanNode` / `PlanMethod` / `PlanTried`・`Case`（出どころの案件）・`FromCity`（出発した都市、移住のみ） |
-| `FErrandOrder` | 構造体 | 任務を出す注文（`FErrand` の入力側 + `Turns`（0 = 既定期限）・`GrantFrom`（授権の出どころ、既定は国庫）） |
-| `FRewardPoolRow` | 構造体 | 報酬プール 1 行：`Tags`・`Yield`・`Amount`・`Item`・評価 4 段の重み `Weights`・`Grade`（図面の品級） |
-| `EPersonJobKind` / `FPersonJob` | 列挙・構造体 | 派遣作業（規則 AI が人を外へ出すとき）：`Improve`・`FoundCity`・`Explore`・`Preach`・`Trial`・`Rescue`・`Expedition`・`Scout`・`Garrison`・`Return`。行き先・目標都市・出発都市・隊の Id・開始ターン |
+| `FErrandKindDef` | 構造体 | 種類表 1 行：`Id`・表示名・`bSecret`（隠密）・`DefaultTurns`（既定期限）・`Attributes`（進度に使う四能力）・`Secrecy`（秘匿度）・`bWalks`（歩く物）・`bOccupies`（手を塞ぐ）・`bOngoing`（続けてやる物） |
+| `FErrand` | 構造体 | 任務 1 件：`Id`・`Kind`・`Issuer`（命じた者）・`Beneficiary`（報酬の受取先）・`Leader`・`Members`・`Target` / `TargetTile`・`Goal`・`Organization`（関係ネットワーク上の組織）・`GrantGold` / `GrantDivinity`・`StartTurn` / `Deadline`・`Progress`・`Exposures`・`Stage`・`Clues`・`Status`・`Grade`・`EndTurn`・`Rewards`・計画網の `PlanNode` / `PlanMethod` / `PlanTried`・`Case`（出どころの案件）・`FromCity`（出発した都市、移住のみ）・`Delegate`（経手人） |
+| `FErrandOrder` | 構造体 | 任務を出す注文（`FErrand` の入力側 + `Turns`（0 = 既定期限）・`GrantFrom`（授権の出どころ、既定は国庫）・`Delegate`（空なら隊長のこの派遣作業に記された経手人）） |
+| `EPersonJobKind` / `FPersonJob` | 列挙・構造体 | 派遣作業（規則 AI が人を外へ出すとき）：`Improve`・`FoundCity`・`Explore`・`Preach`・`Trial`・`Rescue`・`Expedition`・`Scout`・`Garrison`・`Return`。行き先・目標都市・出発都市・隊の Id・開始ターン・経手人 `Delegate` |
 | `FXWErrands` | 構造体 | 全任務 `List`・`NextId`・運命を弾かれた任務 `Nudged`・歩きの帳簿 `Walks`（人 → `FPersonJob`）。世界の `FXWWorld::Errands` |
 
 ### 計画網（`World/ErrandPlans.h`、`ErrandPlans.json`）
@@ -81,6 +80,7 @@
 | `TickTurn` | 書き | 毎ターンの前進 |
 | `SetSkimRate` | 登録 | 隊長の着服率の読み方（収入系統が登録） |
 | `Find` / `FindKind` / `FindActiveOf` / `FindOngoingOf` / `GetActiveOf` / `CountActiveOf` | 読み | 任務・種類の検索、人がいま担っている任務（続けてやる物を除く / 続けてやる物） |
+| `GetDelegateOf` | 読み | その人の今回の派遣作業に記された経手人 |
 | `IsBusy` / `IsOccupied` / `GetOccupied` | 読み | 忙しいか（別の任務に出せない）、手が塞がっているか（耕作・建物での仕事から外す） |
 | `GetProgressPerTurn` / `GetExposureChance` | 読み | 1 ターンの進度、露見確率 |
 | `NeedsMethod` / `CanUseMethod` / `CanNudge` / `IsNudged` | 読み | 手立てが要るか・使えるか、弾けるか・弾かれているか |
@@ -90,9 +90,9 @@
 
 | 段階 | 何が起きるか |
 | --- | --- |
-| 開始 `Start` | 種類・人・授権を検査 → 関係ネットワークに「任務」組織を作り、隊長に「任務隊長」「任務隊員」、隊員に「任務隊員」の標識（いずれも排他）→ 授権の金貨を国庫から隊長の懐へ、神性を隊長へ（持ち物の帳簿、経手人は隊長）→ 世界イベント `ErrandStarted` |
+| 開始 `Start` | 種類・人・授権を検査 → 関係ネットワークに「任務」組織（種類 `Errand`）を作り、隊長に `Head`・`Member`、隊員に `Member` の標識（頭・成員はどの組織にも共通の関係で、排他かどうかは組織の種類で判定）→ 授権の金貨を国庫から隊長の懐へ、神性を隊長へ（持ち物の帳簿、経手人は隊長）→ 世界イベント `ErrandStarted` |
 | 毎ターン `TickTurn` | 隊長不在なら生きている最初の隊員が継ぐ（全滅で失敗）→ 進度 += 1 ターンの進度 → 隠密なら露見判定（`ErrandExposed`）、上限で失敗 → `StageProgress` ごとに `ErrandAdvanced` → 100 で成功 → 期限を過ぎて未達なら失敗 |
-| 終了 | 隊の標識を外し組織を断絶に → 授権の金貨を隊長が出せる分だけ戻す（着服率の分は手元に残す）→ 成功なら評価と報酬抽選 → `ErrandEnded`（成功時は評価、失敗・放棄は −1） |
+| 終了 | 隊の標識を外し組織を断絶に → 授権の金貨を隊長が出せる分だけ戻す（着服率の分は手元に残す）→ 成功なら評価 → `ErrandEnded`（成功時は評価、失敗・放棄は −1） |
 
 ## 共有データとしての使い方
 
@@ -121,7 +121,7 @@
 | 小隊は関係ネットワークに | 隊員関係は任務組織への標識として関係ネットワークに置く（`C0-13`）。同行を嫌う関係（担当者への恨み ≥ 40）は勅令側で判定 |
 | お金は帳簿で | 授権・返却・報酬はすべて持ち物の帳簿（`XWHoldings`）の 1 件として動かす |
 | 進度の加算は効果で | 進度のボーナスは人の効果 `ErrandProgress`（効果骨格）から読む（`C0-14`） |
-| 乱数 | 露見と抽選は「任務」ストリーム（`EXWRandom::Errands`）、手立て選びの種は「人 + 種類 + 開始ターン」から作り、全体の任務番号に依存させない |
+| 乱数 | 露見は「任務」ストリーム（`EXWRandom::Errands`）、手立て選びの種は「人 + 種類 + 開始ターン」から作り、全体の任務番号に依存させない |
 
 ## 主なルール
 
@@ -133,10 +133,12 @@
 | 段階 | `Errands.StageProgress`（25）進度ごとに次の子目標へ進み、`ErrandAdvanced` を出す |
 | 運命を弾く | 主人公の権能が `Nudge` で印を付けると、次の判定を良い側へ 1 段：自分で進度が伸びる任務はそのターンの進度 × `Errands.NudgeProgress`（1.5）、隠密ならそのターンは露見判定なし。歩いて成否が決まる公然の任務（布教・出征）は弾けない（`CanNudge` が偽）。任務が終われば未使用の印は消える |
 | 評価 | 成功時のみ：露見なし +1、負傷者（瀕死・死亡）なし +1、残り期限が総期限の `Errands.EvalTurnsLeftShare`（0.3）以上 +1。0 普通・1 中・2 上・3 完璧（仮値） |
-| 抽選 | 成功後、種類の報酬タグのいずれかを持つ行から、その評価段の重みで 1 行抽き（`C0-12`）、「世界」から受取先へ渡す。道具系の行（`Item`）は任務自身は配らない。巡察・監視には報酬プールが無い（巡察は見つけた着服をその場で国庫へ取り戻す `XWRevenue::Recover`、監視は弱みだけ） |
+| 成功時 | 評価を決めるだけで報酬は配らない（任務に報酬プールは無い）。`FErrand::Rewards` に入るのは使う側が `AddReward` で記録した物だけ。巡察は見つけた着服をその場で国庫へ取り戻し（`XWRevenue::Recover`）、着服が無ければ何も無い。監視は弱みだけ |
 | 任務の給金 | 外で任務・派遣作業をしている人は毎ターン `Revenue.ErrandWage`（4.2）を、その任務の受取先（王の命なら国庫、受取先なしなら自国の国庫）から受け取る。足りなくても払い、負になれば未払い扱い |
 | 終了時 | 成功・失敗・放棄いずれも隊の標識を外し組織を断絶に。授権の金貨は隊長が出せる分だけ戻し、着服率の分は手元に残す（着服率は収入側が `SetSkimRate` で登録） |
 | 1 人 1 件 | 都市の持ち場（続けてやる・歩かない物：耕作・建物での仕事 `Farm`）は新しい任務を開けば自動で手放す（成功で締める）。他の任務はすべて「忙しい」——外で続けている駐屯・偵察・行商も含む——ので新しく出せば `LeaderBusy` で拒む |
+| 1 つの勅令で複数の目標 | 勅令 1 本で目標の人を数人選べ、目標ごとに 1 件ずつの任務に分ける（担当者と目標を 1 対 1 に対応）。勅令の回数は 1 本分だけ使う。勅令書の期限 0 = 種類の既定期限。改旨は勅令「召還」で行い（回数を使わない）、元の任務の目標は変えない |
+| 経手人 | 勅令が持つ `Delegate` を任務に記録する。規則 AI が出す派遣作業は `FPersonJob::Delegate` に記録し、その作業の間に開く任務（移動中・正式な 1 件）はすべてこの人を経手人とする（`Start` の注文に無ければここから取る、`GetDelegateOf` で読む）。経手人は機関の主事・指名された人・職守で派遣した城主。王が自ら出した物は空 |
 | 移動中 | 種類 `Travel`（続けてやる・歩く。持ち場と同じく差し替え可、忙しくない）：改良の建設・探査・神跡への挑戦・召還の 4 種の派遣作業は出発時に 1 件開き、着いて正式な任務（`TileWork`・探索）が開くと自動で締める |
 | 続けてやる物 | 種類表の `Ongoing = Yes`（`Garrison`・`Scout`・`Farm`・`Trade`・`Travel`）：期限なし・進度なし、`FindActiveOf` は数えず `FindOngoingOf` で引く。駐屯・偵察は人が立っていれば撤収時に成功 |
 | 手を塞ぐ | 種類表の `Occupies = Yes`（現在は修行 `Training` のみ）：担当者は耕作も建物での仕事もしない |
@@ -149,23 +151,14 @@
 | 案件への帰属 | 任務は出どころの案件 `Case` を覚え、報告はその案件へ戻る |
 | 開発コマンド | `XW.Errand`：引数なしで全件、`start <種類> <隊長> [隊員…]`、`progress <Id> <進度>`、`abandon <Id>` |
 
-注（中国語原本とデータの食い違い、2026-11-18 時点）：
-
-| 項目 | 原本 | 現在のデータ・コード |
-| --- | --- | --- |
-| 報酬の抽選 | 成功後に報酬プールから抽く | `RewardPools.csv` は見出し行だけで行が無く、`ErrandKinds.csv` の `RewardTags` も全種類空。抽選の仕組みは動くが、実際に当たる行は無い |
-| 神託の小隊 `Oracle`・建物での仕事 `Specialist` | 種類として記載 | `ErrandKinds.csv` にこの 2 種は無い（建物での仕事は `Farm` に統合済み） |
-| 巡察・監視・代理人の擁立の期限 | 巡察 6、監視と擁立 8 | `ErrandKinds.csv` ではいずれも 2（1 ターン = 1 年に変わった後の値） |
-| 運命を弾けない任務 | 歩く公然の任務は不可 | コードは探索 `Explore`（歩く・公然）だけ例外として弾ける |
-
 ## 状態とセーブ
 
 | 状態 | 場所 | セーブ |
 | --- | --- | --- |
-| 全任務（進行中も終了済みも）と次の Id | `FXWWorld::Errands`（`List`・`NextId`） | 世界のセーブ `Errands` 区画（版 137 で追加。201 で `Case`、205 で `FromCity` を追加） |
+| 全任務（進行中も終了済みも）と次の Id | `FXWWorld::Errands`（`List`・`NextId`） | 世界のセーブ `Errands` 区画 |
 | 運命を弾かれた任務 | `FXWErrands::Nudged` | 同区画 |
-| 歩きの帳簿（派遣作業） | `FXWErrands::Walks` | 同区画（キー順で書く。版 187 で世界から移設） |
-| 種類表・計画網・報酬プール | 各モジュール内（読表結果） | 入らない |
+| 歩きの帳簿（派遣作業） | `FXWErrands::Walks` | 同区画（キー順で書く） |
+| 種類表・計画網 | 各モジュール内（読表結果） | 入らない |
 | 「任務」乱数ストリーム | 世界 | `RandomStreams` 区画 |
 
 版が合わない古いセーブは読み込まない（互換処理なし）。

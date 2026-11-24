@@ -40,7 +40,7 @@
 
 六角形マップ上で人が動くための規則一式：経路探索（A*）、タイルに入る費用、高低差（段・坂・断崖）、1 タイル 1 人の占有、敵の支配域、そして何ターンにもわたる「目的地へ向かう」命令。
 平時は 1 ターン = 1 年で、人は敏捷に応じて年に 4 ～ 20 タイル分歩く。交戦中は戦闘用の移動力（1 ～ 5、飛べる者は +3）を使う。航海術・登攀術・騎乗術などの星、各神の地形特色、道路の時代、呑舟淵が「どこへ行けるか」を変える。
-経路探索・実際の移動・規則 AI の到達見積もり・画面の移動範囲表示は、すべて同じ「このタイルからあのタイルへの費用」を問うので、表示と実際が食い違わない。カード頭の `refactor` は「重做」（汽船と鉄道、門扉互通の削除など 2.0 の再設計が D8 で予定）。
+経路探索・実際の移動・規則 AI の到達見積もり・画面の移動範囲表示は、すべて同じ「このタイルからあのタイルへの費用」を問うので、表示と実際が食い違わない。
 
 ## 構成要素
 
@@ -49,12 +49,12 @@
 | `FMovementCostParams` | 構造体（`Movement/MovementRules.h`） | 1 人分の移動パラメータ：地形ごとの費用（`FlatCost`・`HillsCost`・`ForestCost`・`RainforestCost`・`MarshCost`）、渡河 `RiverCrossingExtraCost`、道路 `RoadCost`・沿道の渡河 `RoadRiverCrossingCost`・時代別 `RoadCostByEra` / `RoadBridgeCostByEra`・橋 `bRoadBridge`、`bWaterPassable`・`bFlying`・`bCoastalWading`（航海）・`bClimbing`（登攀）・`bAbyssEnterable`、地形特色のマスク（`HomeTerrainMask` 等、`WalkTerrainMask` / `WalkElevationMask`・`bWalkOwnOnly`・`IsOwnTile`） |
 | `XWMovement::GetEnterCost` / `IsPassable` / `GetStepCost` / `GetMapStepCost` | 関数 | タイルに入る費用・通れるか（1 タイルだけを見る）・1 歩の費用・地図上の 1 歩の費用（領土の制限もここ） |
 | `XWMovement::CanCrossTerrace` / `IsClimbStep` / `IsStandable` / `IsWadeable` / `StopsOnEnter` / `ApplyRoadEra` | 関数 | 段差を越えられるか・登攀の 1 歩か・立てるか・水に入れるか・入ったら止まるか・時代で道路の値を埋める |
-| `FHexPathfinder` / `FPathRequest` / `FPathResult` | クラス・構造体（`Movement/HexPathfinder.h`） | A* の最短経路 `FindPath` と、費用上限内の到達可能タイル `FindReachable`。要求は起点・終点・`CostParams`・`MaxCost`（負 = 無制限、0 = 一歩も動けない）・支配域の問い `IsInEnemyZoC`・塞がった終点の許可 `bAllowBlockedGoal`・塞がったタイルの問い `IsBlocked`・相互につながるタイル `LinkedTiles` |
+| `FHexPathfinder` / `FPathRequest` / `FPathResult` | クラス・構造体（`Movement/HexPathfinder.h`） | A* の最短経路 `FindPath` と、費用上限内の到達可能タイル `FindReachable`。要求は起点・終点・`CostParams`・`MaxCost`（負 = 無制限、0 = 一歩も動けない）・支配域の問い `IsInEnemyZoC`・塞がった終点の許可 `bAllowBlockedGoal`・塞がったタイルの問い `IsBlocked` |
 | `FMapOccupancy` | クラス（`Movement/MapOccupancy.h`） | タイル → そこにいる人の索引（世界の `Occupancy`）。`OnPersonMoved`・`OnPersonRemoved`・`GetPeopleAt`・`IsOccupied`・`HasForeignerAt`・`IsInHostileZoneOfControl`・`Rebuild` |
 | `FMovePlan` | 構造体（`World/MoveOrders.h`） | 移動計画：可否 `bOk`・理由 `WhyNot`・経路 `Tiles`・各タイルに着くターン `TurnOf`・支配域で止まるタイル `ZocStop`・所要ターン `Turns` |
 | `XWMoveOrders::Plan` / `CheckGoTo` / `GoTo` / `Advance` / `TickGoals` / `SeesEnemy` | 関数 | 計画、「前往」命令の検査と実行、そのターン分の前進、ターン開始時の継続移動、視界内に立っている敵がいるか |
 | `XWMoveOrders::AddZoneOfControlSource` / `IsInHostileZoneOfControl` / `FXWZoneOfControlRegistrar` | 関数・登録 | 支配域：立っている敵対者 + 他系統が登録した源（改良の哨塔、`Improving`） |
-| 世界側の入口（`FXWWorld`） | 関数 | `GetMovementParamsFor`（人ごとのパラメータ）・`GetBaseMovementParams`（無所属・商人用の基礎値）・`GetTurnMovement`・`ComputeYearlyMovement`・`ComputeMaxMovement`・`MovePersonTo`・`LeaveCity` / `CanLeaveCity`・`EnterCity` / `CanEnterCity` |
+| 世界側の入口（`XWMovement`、`World/WorldMovement.h`） | 関数 | `GetMovementParamsFor`（人ごとのパラメータ）・`GetBaseMovementParams`（無所属・商人用の基礎値）・`GetTurnMovement`・`ComputeYearlyMovement`・`ComputeMaxMovement`・`PlanPath`・`MovePersonTo`・`PlacePersonAt`・`TakePersonOffMap`・`CanStandAt`・`LeaveCity` / `CanLeaveCity`・`EnterCity` / `CanEnterCity` |
 
 ### 処理の流れ
 
@@ -86,7 +86,7 @@
 | 支配域 | 敵の支配域に入ればそのターンは止まる（行商路の商人は例外）。敵の哨塔のタイルと隣接タイルも支配域。経路探索・移動・規則 AI の経路はすべて `XWMoveOrders::IsInHostileZoneOfControl` を通る（立っている敵対者 + 登録された源。移動層は登録元を呼び返さない） |
 | ターンをまたぐ移動 | `XWMoveOrders` が経路を 1 ターンずつに切る。そのターンは残りの移動力、以後は満タン（`GetTurnMovement`）。水に入るタイル・支配域に入るタイルでそのターンは止まる。1 歩がターン全体の移動力より高ければそのターンはその 1 歩だけ |
 | 「前往」 | 目的地を `FPerson::MoveGoal` に記録し、毎ターン開始時に続きを歩く。着いた・道が無い・視界に敵・交戦に入った時に解除 |
-| 都市の出入り | 出るのは `FXWWorld::LeaveCity` だけ：建物と土地の仕事を外し、都市の周囲 1 タイルに立つ（指定可。未指定なら方角順に最初の空きタイル、6 方向とも立てなければ出られない）。入るのは `EnterCity` だけ：自国のいずれかの都市の周囲 1 タイルに立っていること |
+| 都市の出入り | 出るのは `XWMovement::LeaveCity` だけ：建物と土地の仕事を外し、都市の周囲 1 タイルに立つ（指定可。未指定なら方角順に最初の空きタイル、6 方向とも立てなければ出られない）。入るのは `EnterCity` だけ：自国のいずれかの都市の周囲 1 タイルに立っていること |
 | 商人 | 移動規則は他の人と同じ（行商路の開設と出発は商人本人のパラメータで判定、航海術があれば海も歩ける）。ただし行商路の経路探索は陸だけ |
 | 呑舟淵 | 「巻き込み」`SweepAway` を持つ天然神跡。人は入れる（`bAbyssEnterable`、`GetMovementParamsFor` が怪物以外に与える。その海に立てる人だけが到達できる）、怪物は入れない。入れば止まる（`StopsOnEnter`。経路は通り抜けないが避けもしないので AI の人も迷い込む）。入った 1 人は `XWAbyss::SweepIfAbyss` で遠い海へ飛ばされる：深海・凍っていない・神跡が無い・誰もいない・立てる（領土の制限込み）、呑舟淵から `Abyss.SweepMinDistance`（15）タイル以上。候補はタイル順に並べ「災害」乱数ストリームで選ぶ。付いてきた人は巻き込まれない。飛ばされた人は移動力 0、「前往」解除、派遣作業を外され、手持ちの任務は放棄（続けてやる物は締める） |
 | 漂流 | 立てない海（航海術なし）に落ちた人には任務「漂流」`Adrift` が開く。毎年の初め（`XWAbyss::TickAdrift`、移住の後・規則 AI の前）に移動力を使わず最寄りの立てる陸へ `Abyss.DriftPerYear`（3）タイル流される（神跡のタイルには流れない）。上陸で成功。漂流中は毎年恐怖 + `Abyss.AdriftTerror`（5）、血は減らず死なない。自国が航海術を点けた時点で成功 |
@@ -99,8 +99,6 @@
 | 「前往」の目的地 | `FPerson::MoveGoal` | 人と一緒に `Entities` 区画 |
 | 派遣作業の行き先（規則 AI の歩き） | 任務帳簿の `FXWErrands::Walks` | `Errands` 区画 |
 | 移動パラメータ | 世界が表から持つコピー・人ごとにその場で組み立て | 入らない |
-
-中国語原本は「前往の目的地は `Errands.Walks` と一緒に保存」と書くが、コードでは目的地は `FPerson::MoveGoal`（人と一緒に保存）で、`Walks` は規則 AI の派遣作業の記録。
 
 ## 文字表
 
@@ -116,4 +114,5 @@
 
 | 番号 | 内容 |
 | --- | --- |
-| Q-150 | A* のヒューリスティックが、道路の費用が 1 未満（騎乗術で 0.75 など、下限 0.1）のとき見積もり過大になり、最短でない経路を返しうる（コードを読んで判明、未実測）。直し方：ヒューリスティックにその要求の最小 1 歩費用を掛ける。移動の再設計時に直す |
+| Q-150 | A* のヒューリスティックが、道路の費用が 1 未満（騎乗術で 0.75 など、下限 0.1）のとき見積もり過大になり、最短でない経路を返しうる（コードを読んで判明、未実測）。直し方：ヒューリスティックにその要求の最小 1 歩費用を掛ける。時期は未定 |
+| Q-228 | 汽船と鉄道（科 11）が未実装：平時に年あたり数タイル多く歩く、海路と行商路を速くする。現在の道路は時代で上がるだけ（`XWMovement::ApplyRoadEra`）、`Star.Railway` は `Unlock.SteamDock` を解禁するだけで、行商路の経路探索は陸のみ。実装すると長期シミュレーションが変わる（設計待ち） |

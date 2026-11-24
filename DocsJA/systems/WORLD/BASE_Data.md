@@ -92,6 +92,11 @@
 | `Core/XWArchive` | `XWArchive::SerializeSorted` | `TMap` / `TSet` をキー順に並べてから書く。同じ内容なら同じバイト列になる（`FName` は辞書順比較） |
 | `Core/XWRandom` | `EXWRandom`・`XWRandom::Mix` / `Seed` / `Child` | 用途別の乱数ストリーム（下記「主なルール」） |
 | `Core/XWDiag` | `XWDiag::IsOn` / `SetOn` / `Count` / `GetCounts` / `DumpTimes`・`XW_DIAG_SCOPE` / `XW_TICK` | 長期シミュレーション専用の区間計時と出来事の計数 |
+| `Core/XWLog` | `LogXWCore` | `XWCore` モジュールのログカテゴリ |
+| `Game/XWGameLog`（`XW` モジュール） | `LogXW` | `XW` モジュールのログカテゴリ |
+| `XWCorePCH` | `Private/XWCorePCH.h` | `XWCore` 専用のプリコンパイル済みヘッダ（中身は `CoreMinimal.h` のみ）。`XWCore.Build.cs` が浮動小数点を `FPSemantics = Precise`（精密）にしているため、エンジン共有 PCH が使えず、この私有 PCH を使う |
+
+ログはこの 2 カテゴリだけを使い、本文の先頭に `[XW.<系統>]` のタグを付ける（`DevDocs/4-Engineering/代码规范.md`）。
 
 ### 処理の流れ
 
