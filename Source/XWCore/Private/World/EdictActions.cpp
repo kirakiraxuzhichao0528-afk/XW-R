@@ -434,7 +434,7 @@ namespace
 
 	/**
 	 * 讨价还价许诺「事后回城休养」：差事办完，许诺过的人开始休养 `BargainRestTurns` 回合；
-	 * 休养期间王又派他办差事算违约（信任 −、怨恨 +，不扣名分），休满在回合结算里算兑现
+	 * 休养期间王又派他办差事算违约（信任 −、恨 +，不扣名分），休满在回合结算里算兑现
 	 */
 	void OnRestPromise(FXWWorld& World, const FWorldEvent& Event)
 	{

@@ -73,18 +73,19 @@
 | --- | --- |
 | 恩 | 0.4 × 尊敬 + 0.3 × 好感 + 0.3 × 感謝（`GraceRespect` / `GraceAffection` / `GraceGratitude`）と、愛慕の大きい方 |
 | 威 | 畏怖 − `DreadContempt`（0.5）× 軽蔑、最小 0 |
-| 恨 | 憎悪と 0.5 × 憎悪の大きい方（怨恨は恨に統合） |
+| 恨 | 王への憎悪（`XWBonds::GetHate`、0 ～ 100） |
 | 総読数 | 自国の全員（王を除く）の平均。トップバーに表示 |
-| 意志の式 | 恩 + `WillDread`（0.5）× 威 − 恨 + `WillLegitimacy`（0.3）×（正統性 − 50）+ `WillLoyalty`（0.2）×（忠誠 − `WillLoyaltyBase` 30）+ `WillFaith`（0.2）×（主神信仰 − `WillFaithBase` 50）+ `WillLeverage`（20）− `WillFavorOwed`（5）/ 件 − `WillArrears`（8）/ 回合（上限 `WillArrearsMax` 10）+ `WillHostage`（30）。聴令・封還・奏上・派閥が読む |
+| 意志の式 | 恩（爵位を持つ人は効果 `PeerObedience` を加算）+ `WillDread`（0.5）× 威 − 恨 + `WillLegitimacy`（0.3）×（正統性 − 50）+ `WillLoyalty`（0.2）×（忠誠 − `WillLoyaltyBase` 30）+ `WillFaith`（0.2）×（主神信仰 − `WillFaithBase` 50）+ `WillLeverage`（20）− `WillFavorOwed`（5）/ 件 − `WillArrears`（8）/ 回合（上限 `WillArrearsMax` 10）+ `WillHostage`（30）。本人が王（または王がいない）なら 0。聴令（従順を掛け危険度を引く）・封還（掌印神官長の不満）・奏上（途中の段で負なら握りつぶす、異象の奏上を信じるか）・派閥（低すぎれば不満）・城主の留保・規則 AI が読む |
 | 威望の源 | 城の奪取（勝った国の民の王への尊敬・畏怖 +5、失った国は −5）、供犠、贈り物、鎮圧など |
 
 ### 正統性
 
 | 項目 | 現在のルール |
 | --- | --- |
-| 定義 | 保存せず現算: 自国の人（王を除く、生存、怪物でない）の王への尊敬（`XWBonds::GetEffective` の `Respect`）の平均、0 ～ 100。王だけの国は 50。国ごとに回合 1 回計算し、メモリのみにキャッシュ |
+| 定義 | 保存せず現算（`XWAuthority::GetLegitimacy`）: 自国の人（王を除く、生存、怪物でない）の王への尊敬（`XWBonds::GetEffective` の `Respect`）の平均、0 ～ 100。王だけの国は 50 |
+| キャッシュ | 国ごとに回合 1 回計算し、世界の一時領域 `World.Scratch.Authority`（`FAuthorityScratch`、`World/AuthorityScratch.h`）に置く。セーブに入らず、ロードで空になり、世界ごとに別。`AddLegitimacy` と年次処理（`TickYear`）で無効にする |
 | 即位 | 初期値なし。新王の正統性は国民の尊敬そのもの |
-| 加減 | `AddLegitimacy` は自国の全員の王への尊敬を同量加減する。凶兆（神託の反動）−`LegitimacyOmen`（3）、神託欺瞞の露見 −`LegitimacyDeceitExposed`（5）、神託の成否は段階 × `LegitimacyOraclePerTier`（4） |
+| 加減 | `AddLegitimacy` は自国の全員の王への尊敬を同量加減する。凶兆（神託の反動）−`LegitimacyOmen`（3）、神託の達成 +`Oracle.RespectDone`（3）、神託の期限切れ −`Oracle.RespectExpired`（4）。ほかに災害、勅令の強行、約束の違反、改元、慶功、陰謀の成功がこれを使う |
 | 毎年 | 楽人館・大歌劇場が本都市の人の王への尊敬を毎年 +1、+2（建物の効果 `KingRespectPerYear`） |
 
 ### 門之鍵の権能（国庫の神性を消費）
@@ -94,7 +95,7 @@
 | `Omniscience`（全知） | 主人公 | 0 | 自国の神僕のいる地点を選ぶと、その年はその一帯（半径 `PresenceRadius` 3）が自国に全開視界になり、人物パネルと心の声を見られる。1 年に 1 か所 |
 | `Omnipresence`（遍在） | 主人公 | 20、加算あり | 神僕のいる地点に主人公が瞬間移動。その地域の主流信仰の神（本国の神以外）の主人公への注視 +`PresenceGaze`（10）。その一帯の人は主人公と知り、王に心が向く者は畏敬 +`AppearAwe`（5）、向かない者は恐怖 +`AppearFear`（5）。戦闘中は使えず、暗殺される恐れがある |
 | `LookPerson`（人心洞察） | 主人公 | 5、加算あり | 1 人を選び、その年パネル全開・心の声を見る |
-| `AllGates`（万門帰一） | 主人公 | 0 | 権能バーの枠。実体は大技（`Ultimates.csv`、指令 `Ultimate`、[外神](../GODS/外神.md)） |
+| `AllGates`（万門帰一） | 主人公 | 0 | 権能バーの枠（表では `Later`、費用 0。列挙は添字でセーブするため行は残す）。実体は準神の大技（究極権能。`Ultimates.csv`、指令 `Ultimate`、[外神](../GODS/YOG_OuterGods.md)の「準神の大技」）。権能バーで 2 地域を選び、入れ替えをプレビューする（`XWUltimates::CheckReady`、`PreviewSwap`） |
 | `KinSense`（万子同感） | アダム（囚われ中に借りる） | 0 | 1 人を選び、その年パネル全開・心の声を見る |
 | `BloodPull`（血脈牽引） | アダム（囚われ中に借りる） | 30、冷却 3 年 | 自国の人が進行中の任務の次の判定を 1 段階良い側へ（`XWErrands::Nudge`）。主人公の心境「恐怖」+20 |
 | （空き枠） | — | — | 権能表にはない。アダムの究極権能「千子帰巣」は大技表（`Ultimate.ThousandYoung`）。列挙のその枠は空けておく（`Unused5`） |
@@ -102,11 +103,11 @@
 | 項目 | 現在のルール |
 | --- | --- |
 | 加算 | `Escalate` が Yes の権能（人心洞察・遍在）は共通カウンタ。同じ回合の 1 回目は無料、n 回目は費用 × n（上限 `EscalateCap` 4） |
-| 費用 | 本国の国庫（首都の庫）の神性を消費（`PurseOf`）。足りなければ使えず、封印中も同じ。開始時に国庫へ `StartDivinity`（300）を加算 |
-| 指令 | 主人公のみ: `YogPresence`（Tile）、`YogOmnipresence`（Tile）、`YogPanel`（Target）、`YogFate`（Slot = 任務 Id）、`YogLook`（Target）。アダムが囚われでなければ借りる 2 種は `YogNotLent` で却下。旧 `SetInnerVoice` は常に `BadVerb` |
+| 費用 | 本国の国庫（首都の庫）の神性を消費（`PurseOf`）。足りなければ使えず、封印中も同じ。開始時に国庫へ `StartDivinity`（300）を加算し、アダムが囚われている間は毎年 `Adam.LeakDivinity`（20）が国庫へ漏れる。シャブ遠征（4000）と準神の大技（各 2000、他国の準神は自国の国庫）も国庫から払う。主人公の神性はこの国庫そのもの（神国） |
+| 指令 | 主人公のみ: `YogPresence`（Tile）、`YogOmnipresence`（Tile）、`YogPanel`（Target）、`YogFate`（Slot = 任務 Id）、`YogLook`（Target）。アダムが囚われでなければ借りる 2 種は `YogNotLent` で却下。心の声の全体スイッチはない |
 | 心の声 | 絶対に真実。全知・万子同感・人心洞察で見た人のみ（`GetInnerView`） |
 | 禁制 | 主人公は開始時に術式が封じられ（`FPerson::bSkillsSealed`）、装備できない（`ESkillSlotResult::Sealed`） |
-| 解封 | 毎年（`XWYogAbilities::TickUnseal`）、主人公が封印中でアダムが救出済みで他国に生存の準神がいれば解除。世界イベント `Unsealed`、年代記「禁制解除」 |
+| 解封 | 毎年（`XWYogAbilities::TickUnseal`）、主人公が封印中でアダムが救出済みで他国に生存の準神がいれば解除。封じられた術式と大技だけが解け、神性は引き続き国庫そのもの。ヨグの神賜から規則 AI の選び方で 1 つを神賜枠に入れる。世界イベント `Unsealed`、年代記「禁制解除」 |
 | 年末 | その年に見た人と全知の地点を消去（`XWYogAbilities::TickTurn`） |
 
 ## 状態とセーブ
@@ -116,7 +117,8 @@
 | 寿命の喪失（年） | `FPerson::LifespanLost` | 人物側の状態。現在書き込む処理はない |
 | 権能の冷却・見た人・全知の地点・加算カウンタ・準神の神性の同期値 | `FXWWorld::YogAbilities`（`FWorldYogAbilities`: `ReadyTurn`・`Panels`・`PresenceTile`・`EscalateTurn`・`EscalateUses`・`GodSynced`） | セーブに入る。読み書きは `XWYogAbilities` 経由 |
 | 運命を動かされた任務 | `FXWErrands::Nudged` | 任務側の状態。次の判定で消費 |
-| 恩・威・恨、正統性 | 保存しない | 現算 |
+| 恩・威・恨 | 保存しない | 現算 |
+| 正統性 | 保存しない | 現算。回合ごとのキャッシュは `World.Scratch.Authority`（セーブに入らない） |
 
 ## 文字表
 

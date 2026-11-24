@@ -49,7 +49,7 @@
 | 種類 | 名前 | 役割 |
 | --- | --- | --- |
 | 構造体 | `FStoryDef` | 物語表の 1 段（Id・Kind・Layer・Trigger・Roles・Condition・After・Pages ほか） |
-| 構造体 | `FStoryPage` / `FStoryOption` / `FStoryEffect` | ページ・選択肢・結果 |
+| 構造体 | `FStoryPage` / `FStoryOption` / `FStoryEffect` | ページ・選択肢・結果。選択肢は他国の AI 用に `AIWeight`（基礎の重み）と `AIConsiders`（考量 Id の並び）を持てる |
 | 構造体 | `FStoryRole` / `FStoryCondition` / `FStoryOperand` | 役割枠・条件木・オペランド |
 | 構造体 | `FStorySpeaker` / `FStoryTriggerDef` | 話者・トリガー点の定義 |
 | 列挙 | `EStoryKind` | `Opening`（開幕ページ）、`Advisor`（顧問）、`Dialog`（対話）、`Notice`（布告） |
@@ -65,7 +65,8 @@
 | 関数群（`XWStoryEngine::`） | 主な関数 |
 | --- | --- |
 | 開始・トリガー | `Reset`、`Note`、`OnEvent`、`Resolve` |
-| 選択 | `GetAwaiting`、`CheckChoice`、`Choose`、`AutoChooseAwaiting`、`GetAwaitingModel`、`ApplyModelAnswers`、`ListRoutes` |
+| 選択 | `GetAwaiting`、`CheckChoice`、`Choose`、`AutoChooseAwaiting`、`ListRoutes` |
+| 他国の選択の読み口 | `SetAIReaders`、`GetAIReaders`（規則 AI が起動時に考量の読み方を登録する） |
 | 語り手 | `GetTension`、`GetTargetTension`、`GetWantedDirection`、`DescribeTeller` |
 | タグ | `HasTag`、`GetTags`、`AddTag` |
 | 結末と本朝史 | `ClassifyEnding`、`BuildReignHistory`、`GetReignRows`、`GetWorldSummary`、`OnWorldEnd` |
@@ -85,21 +86,21 @@
 | 結算 | 毎回合、規則の下請け後に発生順で結算。`ScheduleStory` の予約は期限に直接試す |
 | 役割 | 最初の役割が主役。出所は `Trigger` / `Trigger.Other` / `Pick`（物語自身の乱数流で抽選）/ `Story.<Id>.<役割>`（人がいなければ `IfGone`） |
 | 一意性 | 各段は 1 局に 1 回、全世界で数える |
-| 選ぶ人 | 主役がヨグの国の人ならプレイヤーが選ぶ。大モデル有効時は主役本人が答える（`bModelPicksStories`、次回合に質問）。答えが無い・通らない場合は最初の路線。それ以外の AI は最初に見える選択肢を選ぶ。プレイヤーに渡すヒントと主幹は先頭の役割を主人公にする（`Pick` + `IsProtagonist`） |
-| 条件が読むもの | 単人: `Mood.*`、`Identification`、`Loyalty`、`TrustHero`、`FaithLevel`、`CareCount` / `GrudgeCount`（線は `Story.CountCareLine` / `Story.CountGrudgeLine` = 40）、`Orientation`、`HasSpouse` / `HasLover` / `HasSoulmate` / `HasSwornSibling`、`IsAdmirer`、`IsChosen`、`IsProtagonist`、`IsKing`、`Tags`、`Personality.*`。人物間: `Rel.<種類>.<役割>`、`Label.<身分>.<役割>`、`Care.<役割>`、`Grudge.<役割>`。世界: `YogCities`、`Tension`、`OracleFulfilled.<テンプレート>`、`Clue.<手がかり>` |
+| 選ぶ人 | 主役がヨグの国の人ならプレイヤーが選ぶ。それ以外はその場で規則が選び、大モデルは選ばない。そのページの見える選択肢に AI 欄（`AIWeight` 基礎の重み、`AIConsiders` 考量 Id。CK3 の `ai_chance` に倣う）があれば、重み = 基礎の重み × 各考量（主役を読む。対象は 2 番目に結び付いた生きている人）とし、0 と最良 × `KeepRatio` 未満を除いて重み付き抽選する（乱数は世界の種・回合・物語 Id・ページから作り、世界と物語の乱数流に触れない）。どの選択肢にも書かれていなければ最初の見える選択肢（今の物語表にはどれも書かれていない）。考量の計算は規則 AI が起動時に登録する（`XWStoryEngine::SetAIReaders`）。物語エンジンは規則 AI を呼ばず、規則 AI のヘッダも読まない。登録が無ければ `AIWeight` だけで選ぶ。プレイヤーに渡すヒントと主幹は先頭の役割を主人公にする（`Pick` + `IsProtagonist`） |
+| 条件が読むもの | 単人: `Mood.*`、`Identification`、`Loyalty`、`TrustHero`、`FaithLevel`、`CareCount` / `GrudgeCount`（線は `Story.CountCareLine` / `Story.CountGrudgeLine` = 40）、`Orientation`、`HasSpouse` / `HasLover` / `HasSoulmate` / `HasSwornSibling`、`IsAdmirer`、`IsProtagonist`、`IsKing`、`Tags`（物語が貼ったタグ）、`Tag.<人物特性 Id>`（書き込み型の人物特性を持っていれば 1。その場で計算する型は対象外、[BASE.PersonaTags](../SOCIETY/BASE_PersonaTags.md)）、`Experience.<Id>`（経歴の回数ほか）、`Personality.*`。人物間: `Rel.<種類>.<役割>`、`Label.<身分>.<役割>`、`Care.<役割>`、`Grudge.<役割>`。世界: `YogCities`、`Tension`、`Turn`、`Story.<Id>`（その物語が起きたか・選んだ道）、`OracleFulfilled.<大アルカナ>`、`Clue.<手がかり>` |
 | タグ | 人物に貼る（結果 `SetTag`、条件 `誰.Tags contains <タグ>`）。序幕の主人公の最初の反応は `Lean.Curious` / `Lean.Pity` / `Lean.Cold` として保存 |
 | 結果 | `AddExperience`、`ModifyAttribute`、`GiveGold`、`GiveResource`、`ModifyOpinion`、`SetTag`、`AddRelation`、`World.ScheduleStory`、`World.DealOracle`、`World.RevealSite`、`JoinErrandOf` |
 | 主幹の現状 | `Main.AbyssEcho`（第 10 回合から）→ `Main.AdamPrison`（20 回合後）→ `Main.NyarHint`（さらに 6 回合後）の 3 段 |
-| 滅亡の結末 | 主人公の死亡通知で死因を細分（`ClassifyEnding`: `Sacrifice` / `Assassinated` / `Usurped` / `Battle` / `Slain` / `Other`。`OldAge` と `Overwork` は書かれうるが、主人公は老いず疲労も削除済みのため本朝史では「その他」に落ちる）。エンジン有効時は触発点 `Ending` の該当段（7 段）を上演。結末画面の粗い死因 `World.EndingCause` はヨグ開局が書く |
+| 滅亡の結末 | 主人公の死亡通知で死因を細分（`ClassifyEnding`: 殺した側が書いた死因を使う。`Sacrifice`（`SacrificeWilling` も含む）/ `Assassinated` / `Usurped`。書かれていなければ、殺した者が怪物か交戦国の人なら `Battle`、それ以外の殺害は `Slain`、殺した者がいなければ `Other`。`OldAge` は書かれうるが主人公は老いず、本朝史には老死の段が無いので「その他」に落ちる）。エンジン有効時は触発点 `Ending` の該当段（6 段: 戦死・暗殺・簒奪・老死・供犠・その他）を上演。結末画面の粗い死因 `World.EndingCause` はヨグ開局が書く |
 | 本朝史 | 文字表 `Reign.*` の段落テンプレートを年代記で埋める。題 → 巻頭語（`Reign.Opening.<HeroDeath / YogMadness / AzathothWakes / ShubSlain>`）→ 建国 → 時代ごとの段（大事記に入り本国に見えるもの、重要度 2 以上か本国の事、各時代 `Story.HistoryLinesPerEra`（8）件）→ 我が神のそばの人（気にかける度が深い順に `Story.HistoryClosePeople`（5）人）→ 終局段（`Reign.Death.*` / `Reign.End.*`）→ 結び。ヨグ失智・アザトース覚醒は題が「最後の世界」。組み立ての時機は、主人公の死は死亡通知で即時、他の 3 結末は世界終端判定の後（`XWStoryEngine::OnWorldEnd`）。1 度組み立てたら再度は組まず、物語エンジンのオン・オフに関係しない |
 | 本朝史の読み取り口 | `GetReignRows`（年代記の項目番号・時代・大事かどうか）、`GetWorldSummary`（障壁・外神・準神・神戦・滅亡・自国の都市と人口） |
-| 序盤の猶予 | 前 `YogStart.GraceTurns`（5）回合は、他国間・他国からヨグの国へ宣戦しない。巣穴の斥候は都市を狙わない |
+| 序盤の猶予 | 前 `YogStart.GraceTurns`（5）年は、他国からヨグの国へ宣戦しない（停戦扱いで止める）。巣穴の斥候はヨグの国の都市を狙わない。本来の開局（`CivBirthParams.bHumanEmergence`）では他国間も宣戦せず、斥候はどの都市も狙わない。巣穴は従来どおり第 `Monster.FirstNestTurn`（15）年に置かれる |
 | プレイヤー選択 | 主役がヨグの国なら記録は `bAwaitingPlayer`（回合を止める）。完了後に選択経路を指令「剧情选择」として提出、指令ログに入る。世界が経路を検査し通れば記録に入れる |
 | 記録と乱数 | 発生した段ごとに `FStoryRecord` を全件保持（セーブに入る）。乱数流は地図の種から作り、世界の乱数流に触らない |
 | 開関 | `FXWWorld::bStoryEngine` 既定オフ。シナリオが `"Stories": true` を書けばオン |
 | 物語表 | `Content/XW/Text/Story/*.json`（章ごとに 1 ファイル、`_` 始まりは読まない、ただし `_Speakers.json` は例外）。構造は英語 Id、文だけ人が読む。他言語は `Text/<言語>/Story/` に置き、Id・ページ・選択肢で対応付け、合わなければエラー。占位文は当面中国語のみ |
 | 検証 | 種類・層・トリガー点・役割・字段・比較・占位符・結果・ジャンプ・物語間参照を検査し、誤りのある段は表に入れない。データ表「Story」として登録され開局前検査が止める |
-| 現在の内容 | 開幕 5 ページと序幕後半、顧問とアダムの対話、ガイド 9 段、主幹 4 段、結末 7 段、断片 30 段（パブリックドメイン作品の翻案）、布告 |
+| 現在の内容 | 開幕 5 ページと序幕後半、顧問とアダムの対話、ガイド 7 段、主幹 4 段（序幕後半を含む）、結末 6 段、断片 29 段（パブリックドメイン作品の翻案）、布告 8 段 |
 | 開発コマンド | `XW.Story.List` / `Why` / `Check` / `Play` / `Choose` / `Log` / `Fire` / `Teller` / `History`、ヘッドレス `XW.Sim.StoryWhy` |
 
 ## 状態とセーブ
