@@ -2,7 +2,7 @@
 
 新 UI（C3）はエンジン内の Slate で作られ、`Source/XW/Private/UI/C3/` にある。画面はすべて `SXWLayerHost`（ビューポートに 1 つだけ載るホスト）の 5 層のどれかに積まれる。下から順に Resident（常駐層：ヘッダ・ナビ）、Page（整頁層）、Panel（パネル層：読み取り専用パネル、背景を暗くする）、Card（弾窓層：小カード・通知）、Modal（モーダル層：全画面の横断幕・確認）。ホバー説明・名詞の説明・右クリックメニューはそのさらに上に出る。Esc は先にメニューと説明を閉じ、次にモーダル、次に一番上の層を閉じる。画面は設計寸法 1600 × 900 を min(高さ / 900, 幅 / 1600) で等倍拡縮する（`SXWLayerHost::DesignScale`）。
 
-旧ウェブ UI は C3 のステップ 26 で削除済みで、旧メニューへ戻す切り替えもない。開発用コマンド `XW.UI.Show <名前>`（`XWC3Commands.cpp`）は引数なしで使い方を表示し、`XW.UI.Show Close` で C3 の層を丸ごと外す。ほかに `XW.UI.Board [Court]`（スタイルボード）、`XW.UI.Lang <zh-Hans | ja>`（文字表とフォントの言語切り替え）、`XW.UI.Sweep <ラベル> [quit] [接頭辞]`（`XWC3Sweep.cpp`。C3 の全画面を `XW.UI.Show` と同じ手順で順に開き、ゲームのビューポートだけを `Saved/XW/Sweep/<ラベル>/` に撮る画面巡検）がある。
+旧ウェブ UI は C3 のステップ 26 で削除済みで、旧メニューへ戻す切り替えもない。開発用コマンド `XW.UI.Show <名前>`（`XWC3Commands.cpp`）は引数なしで使い方を表示し、`XW.UI.Show Close` で C3 の層を丸ごと外す。ほかに `XW.UI.Board [Court]`（スタイルボード）、`XW.UI.Lang <zh-Hans | ja>`（文字表とフォントの言語切り替え）、`XW.UI.Sweep <ラベル> [quit] [接頭辞]`（`XWC3Sweep.cpp`。C3 の全画面を `XW.UI.Show` と同じ手順で順に開き、ゲームのビューポートだけを `Saved/XW/Sweep/<ラベル>/` に撮る画面巡検）がある。巡検は 1 枚ごとに前もってコマンドを走らせて状態を整える（元老院は臨世に入る前に `XW.Inst.Found` で立てる、観戦の前に `XW.Battle.Sample` で見本の戦いを記録する、神託の結果の前にカードを差し替えて権能で達成させる）。新しい開局は 5 年進めても祈願が届かないため、祈願を要する「その他の文書」は巡検では撮れない。
 
 画面名は「日本語名（中文カード名）」の形で書く。画面カードは `DevDocs/3-Art/UI/` にある中国語の原本。
 
@@ -13,7 +13,7 @@
 | ヘッダ・警報行（顶栏） | 年と時代・次の臨世までの年数と神託・国庫の金貨と神性・科学の星・地上の外神の数、警報行（交戦・城包囲・飢餓など）。左ナビ 8 項目（年報・人物・教廷・外交・星位図・任務・市場・年代記。8 項目とも接続済み）、祈願欄、世界の動き、「この一年を終える」。 | `XW.UI.Show Hud [Compact\|Report\|Full]`、`HudClose`。ゲーム本編は開局後・ロード後に自動で開く（Enter で年を進める）。 | `Source/XW/Private/UI/C3/SXWHud`<br>`Source/XW/Private/Game/XWDemoPlayerController`<br>`Source/XW/Private/Game/XWDemoPlayerControllerMap` | `UI.csv`：`UI.Hud.`<br>`Data.csv`：`LedgerReasons.` | [顶栏.md](../DevDocs/3-Art/UI/顶栏.md)<br>[局内界面.md](../DevDocs/3-Art/UI/局内界面.md) |
 | 権能欄・右クリックメニュー（权能栏与右键菜单） | 権能欄（全知・遍在・究極権能の万門帰一。アダムが囚われている間はアダムの貸与として万子同感・血脈牽引も並ぶ）、地図の右クリックメニュー（人・城・タイル）、万門帰一の操作（二つの地を選ぶ → 説明カード → 予覧カード → 発動）。 | `XW.UI.Show MapMenu <タイル>`、`AllGates [甲] [乙]`、`AllGatesCancel`。地図で右クリック、ヘッダ右下の権能欄。 | `Source/XW/Private/UI/C3/XWC3Menus`<br>`Source/XW/Private/UI/C3/SXWAllGates` | `UI_Powers.csv`：`UI.Powers.` / `UI.Menu.` / `UI.AllGates.` | [权能栏与右键菜单.md](../DevDocs/3-Art/UI/权能栏与右键菜单.md) |
 | レンズ切り替え（透镜） | 左下の 4 ボタン（地図・改良・信仰・仕事）と凡例。 | `XW.UI.Show Lens <Map\|Improve\|Faith\|Work>`、`LensLegend`。左下のボタン。 | `Source/XW/Private/UI/C3/SXWLensBox`<br>`Source/XW/Private/UI/XWLens.cpp` | `UI_Overlay.csv`：`UI.Overlay.` | [透镜.md](../DevDocs/3-Art/UI/透镜.md) |
-| 大事カード（大事弹卡） | 一年の間に起きた大事（城の喪失・外神降臨・宣戦など）を年報の前に 1 枚ずつ表示。 | `XW.UI.Show Events [ターン]`、`EventCard <種類>`。年を終えた直後に自動。 | `Source/XW/Private/UI/C3/SXWEventCards` | `UI.csv` / `UI_Banner.csv`：`UI.Events.` | [大事弹卡.md](../DevDocs/3-Art/UI/大事弹卡.md) |
+| 大事カード（大事弹卡） | 一年の間に起きた大事（城の喪失・外神降臨・宣戦など）を年報の前に 1 枚ずつ表示。 | `XW.UI.Show Events [ターン]`、`EventCard <種類>`（`WarOnUs` は本物の記録がなければ見本を組み立てる。別国が一つもなければ出せない）。年を終えた直後に自動。 | `Source/XW/Private/UI/C3/SXWEventCards` | `UI.csv` / `UI_Banner.csv`：`UI.Events.` | [大事弹卡.md](../DevDocs/3-Art/UI/大事弹卡.md) |
 | 年報（年报） | 終えた一年の読み取り値（次の臨世・神託・神性・金貨）、台帳、緊急事項（火山など。左クリックでそのタイルへカメラを移す）。 | `XW.UI.Show YearReport [ターン]`、`YearPage.<n>`。ナビ「年報」、年の終わりに自動。 | `Source/XW/Private/UI/C3/SXWYearReport` | `UI.csv`：`UI.YearReport.`<br>`Data.csv`：`LedgerReasons.` | [年报.md](../DevDocs/3-Art/UI/年报.md) |
 
 ## 臨世
@@ -36,7 +36,7 @@
 | 教廷（教廷） | 機構と神官、国策、派閥と領主の読み取り専用パネル。 | `XW.UI.Show Regime [Institutions\|Policies\|Factions] [機構 Id]`、`RegimeClose`。ナビ「教廷」、任務パネルの「機構の年次職務」。 | `Source/XW/Private/UI/C3/SXWRegimePanel`<br>`Source/XW/Private/UI/C3/XWC3ReadPanel` | `UI_Regime.csv`：`UI.Regime.`<br>`UI_Read.csv`：`UI.Read.` | [教廷.md](../DevDocs/3-Art/UI/教廷.md) |
 | 任務（差事） | 勅令による任務と機構の年次職務の進捗。 | `XW.UI.Show Errands [任務 Id]`。ナビ「任務」。 | `Source/XW/Private/UI/C3/SXWErrandsPanel` | `UI_Errands.csv`：`UI.Errands.` | [差事.md](../DevDocs/3-Art/UI/差事.md) |
 | 外交パネル（外交面板） | 諸国の関係図と戦事。 | `XW.UI.Show Diplomacy [Nations\|Wars] [文明番号]`、`DiplomacyTip`。ナビ「外交」、国名リンク。 | `Source/XW/Private/UI/C3/SXWDiplomacyPage` | `UI_Diplo.csv`：`UI.Diplo.` | [外交面板.md](../DevDocs/3-Art/UI/外交面板.md) |
-| 観戦（观战） | 戦事の観戦と結果。 | `XW.UI.Show Battle [番号]`、`BattleResult [番号]`。外交の戦事、年代記の戦事行の「観戦」。 | `Source/XW/Private/UI/C3/SXWBattleView` | `UI_GodWar.csv`：`UI.Battle.` | [观战.md](../DevDocs/3-Art/UI/观战.md) |
+| 観戦（观战） | 戦事の観戦と結果。 | `XW.UI.Show Battle [番号]`、`BattleResult [番号]`（新しい開局では戦いがないので、先に `XW.Battle.Sample` で見本を記録する）。外交の戦事、年代記の戦事行の「観戦」。 | `Source/XW/Private/UI/C3/SXWBattleView` | `UI_GodWar.csv`：`UI.Battle.` | [观战.md](../DevDocs/3-Art/UI/观战.md) |
 | 星位図（星位图） | 科学・文化の二本の幹、葉の枝と実の枝。 | `XW.UI.Show Stars [星 Id または階]`、`StarsCourt [星 Id]`。ナビ「星位図」、臨世ヘッダの星アイコン。 | `Source/XW/Private/UI/C3/XWC3Stars` | `UI_StarChart.csv`：`UI.Stars.` | [星位图.md](../DevDocs/3-Art/UI/星位图.md) |
 | 年代記（编年史） | 自国が知る年代記を臨世ごと・年ごとに分けた一覧。 | `XW.UI.Show Chronicle [All\|Civ\|Person\|World\|God\|War\|Story\|Top] [ターン]`。ナビ「年代記」。 | `Source/XW/Private/UI/C3/SXWChroniclePanel` | `UI_Chronicle.csv`：`UI.Chronicle.` | [编年史.md](../DevDocs/3-Art/UI/编年史.md) |
 | 市場（集市） | 財貨の一覧とオークション。 | `XW.UI.Show Market [Goods\|Auction] [出品 Id]`。ナビ「市場」。 | `Source/XW/Private/UI/C3/SXWMarketPanel` | `UI_Market.csv`：`UI.Market.` | [集市.md](../DevDocs/3-Art/UI/集市.md) |

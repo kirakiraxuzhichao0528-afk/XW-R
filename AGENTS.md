@@ -2,6 +2,13 @@
 
 工程：《虚无之前》，UE 5.7，C++ 主导，本地路径 `E:\epic\XW-redesign`。2026-10-23 从旧工程 `E:\epic\XW` 整个复制出来，做自上而下重新设计（`DevDocs/1-Canon/游戏设计总纲.md`），不合回旧工程；git 在本地分支 `redesign`。Git 仓库，远端在 GitHub；`Content/` 的 uasset / umap 走 Git LFS。
 
+| GitHub 仓库 | 远端名 | 推什么 | 语言 |
+| --- | --- | --- | --- |
+| `XW-R`（主仓库） | `origin` | 本地 `redesign` → `redesign` | 中文版：默认中文 |
+| `XW` | `legacy` | 本地 `ja` → `main` 与 `redesign` | 日文版：默认日文，根目录 `README.md`、`AGENTS.ja.md` 是日文说明 |
+
+`ja` 分支 = `redesign` 再加日文版那几处（默认语言、日文 README、协作约定日文版、旧手册标旧版）。推 XW 前先把 `redesign` **合并**进 `ja`（不 rebase，不强推）。推送只在用户要时做。
+
 这份文件对所有协作者生效，不管用哪个模型、哪个工具。`CLAUDE.md` 只是引用它。
 
 ---
