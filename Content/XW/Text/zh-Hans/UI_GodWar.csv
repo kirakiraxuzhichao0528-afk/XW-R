@@ -79,6 +79,7 @@ UI.Battle.Title,观战
 UI.Battle.TitleGod,观战 · 神战
 UI.Battle.TitleShub,观战 · 远征莎布
 UI.Battle.HeadLine,{Place} · {A} 对 {B} · {Origin}
+UI.Battle.HeadLineNoWar,{Place} · {A} 对 {B}
 UI.Battle.Origin,{Civ}宣战，第 {Year} 年起
 UI.Battle.YearRound,第 {Year} 年 · 第 {R} / {M} 轮
 UI.Battle.YearRoundGod,第 {Year} 年 · 第 {Y} / {YM} 年 · 第 {R} / {M} 轮

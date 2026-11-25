@@ -445,7 +445,7 @@ namespace XWC3CapitalImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(56.f)[Label(T(TEXT("UI.Capital.CityName")), Sans(ESize::M), Dim)]]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(72.f).Padding(0.f, 0.f, 10.f, 0.f)[Label(T(TEXT("UI.Capital.CityName")), Sans(ESize::M), Dim)]]
 				+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(SEditableTextBox).Text(FText::FromString(CityName())).Font(Sans(ESize::M)).OnTextChanged_Lambda([](const FText& V) { CityName() = V.ToString().Left(24); })]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)

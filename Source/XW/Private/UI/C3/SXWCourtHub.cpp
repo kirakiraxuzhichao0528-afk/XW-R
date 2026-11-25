@@ -105,7 +105,7 @@ namespace XWC3HubImpl
 		}
 	};
 
-	/** 切换条的底：深底（样张 rgba(10,8,11,.88)）、2px 墨框、里面一道细金线；「返回」右边一道竖分隔由内容自己画 */
+	/** 切换条的底：不透明深底（样张 rgba(10,8,11,.88)；半透明时宽面板左上角的花饰透上来）、2px 墨框、里面一道细金线；「返回」右边一道竖分隔由内容自己画 */
 	class SSwitchFrame : public SCompoundWidget
 	{
 	public:
@@ -116,7 +116,7 @@ namespace XWC3HubImpl
 		virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 		{
 			const FVector2f S = FVector2f(Geo.GetLocalSize());
-			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(0x0a, 0x08, 0x0b)).CopyWithNewOpacity(0.92f));
+			XWC3::PaintRect(Out, Layer, Geo, FVector2f::ZeroVector, S, FLinearColor::FromSRGBColor(FColor(0x0a, 0x08, 0x0b)));
 			XWC3::PaintFrame(Out, Layer, Geo, FVector2f::ZeroVector, S, XWTheme::Ink, 2.f, XWTheme::Gold.CopyWithNewOpacity(0.45f), 1.f);
 			return SCompoundWidget::OnPaint(Args, Geo, Cull, Out, Layer + 1, Style, bParentEnabled);
 		}

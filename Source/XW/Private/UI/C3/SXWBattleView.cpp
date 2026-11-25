@@ -426,7 +426,7 @@ namespace XWC3BattleImpl
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
-					[Label(Fmt(TEXT("UI.Battle.HeadLine"), TEXT("Place"), PlaceText(), TEXT("A"), SideName(true), TEXT("B"), SideName(false), TEXT("Origin"), Origin), Kai(ESize::L), Cream)]
+					[Label(Fmt(Origin.IsEmpty() ? TEXT("UI.Battle.HeadLineNoWar") : TEXT("UI.Battle.HeadLine"), TEXT("Place"), PlaceText(), TEXT("A"), SideName(true), TEXT("B"), SideName(false), TEXT("Origin"), Origin), Kai(ESize::L), Cream)]   // 不是两国交战（打怪物、神）就没有「起因」那一截
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.f, 0.f)[Label(Right, Sans(ESize::M, true), Gold)]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[CloseButton(FSimpleDelegate::CreateStatic(&SBattleView::Close))]
 				];
@@ -667,7 +667,7 @@ namespace XWC3BattleImpl
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Dark))]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(640.f)
+					SNew(SBox).WidthOverride(700.f)   // 底下一排四颗钮让开左右下角花
 					[
 						SNew(SPanelC3).Title(XWText::Get(TEXT("UI.Battle.ResultTitle"))).Padding(FMargin(30.f, 48.f, 30.f, 18.f))
 						[

@@ -455,7 +455,7 @@ namespace XWC3CityImpl
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(112.f, 134.f, 0.f, 0.f))
 				[
-					SNew(SBox).WidthOverride(1366.f).HeightOverride(740.f)
+					SNew(SBox).WidthOverride(1366.f).HeightOverride(712.f)   // 同只读面板框：底到 846，键位行在框外
 					[
 						SNew(SOverlay)
 						+ SOverlay::Slot()[SNew(SPanelC3).bDash(true).Padding(FMargin(0.f, 0.f, 0.f, 0.f))[SAssignNew(Body, SBox)]]   // 关闭钮收进页头行右端，不压角花

@@ -47,7 +47,7 @@ UI.Regime.BlockStaff,この機関の神官
 UI.Regime.StaffHead,責任者 {Who} · 神官 {Used} / {Cap}
 UI.Regime.StaffVacant,責任者空席 · {Who}が代行 · 神官 {Used} / {Cap}
 UI.Regime.Vacant,空席
-UI.Regime.WaitCourt,臨世での任命待ち
+UI.Regime.WaitCourt,任命待ち
 UI.Regime.Docked,（俸禄減額）
 UI.Regime.Salary,俸禄：金貨 {Gold} · 神性 {Div}（毎年）
 UI.Regime.Seats,在任 {Used} / {Cap}

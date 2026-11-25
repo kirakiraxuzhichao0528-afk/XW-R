@@ -276,12 +276,6 @@ namespace XWC3
 		}
 		F.LetterSpacing = 180;   // 4px
 		if (InArgs._Width > 0.f) { Size.X = InArgs._Width; }
-		if (FSlateApplication::IsInitialized())   // 字放不下就按字宽加宽（两端各留缎带缺口那么宽），不切字、不压缺口；放得下照原宽
-		{
-			const float Notch = (K == EButton::Second) ? 34.f : (K == EButton::Paper || K == EButton::PaperLine) ? 18.f : 46.f;
-			const float TextW = FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(InArgs._Text, F).X + InArgs._TextShift * 2.f;
-			Size.X = FMath::Max(Size.X, FMath::CeilToFloat(TextW + Notch * 2.f));
-		}
 		const float FoldDrop = K == EButton::FoldMain ? 16.f : K == EButton::FoldDark ? 13.f : 0.f;   // 折尾往下垂的那一截：字放在缎带本身上
 		Style.SetNormalPadding(FMargin(0.f, 0.f, 0.f, FoldDrop)).SetPressedPadding(FMargin(0.f, 2.f, 0.f, FoldDrop - 2.f));   // 按下沉 2px
 		const bool bEnabled = InArgs._bEnabled;
@@ -399,7 +393,7 @@ namespace XWC3
 					return FReply::Handled();
 				})
 				[
-					SNew(SBox).HeightOverride(40.f).VAlign(VAlign_Center)
+					SNew(SBox).MinDesiredHeight(40.f).VAlign(VAlign_Center).Padding(FMargin(0.f, 3.f))   // 至少 40：摘要折成两行时标题栏跟着长高，不裁第二行
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, InArgs._Icon.IsEmpty() ? 0.f : 10.f, 0.f)
@@ -795,7 +789,7 @@ namespace XWC3
 					M.Icon = TEXT("locate");
 					M.Text = XWText::Get(TEXT("UI.Hud.Ignore"));
 					M.OnClicked = Alert.OnIgnore;
-					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowMenu(ContextMenu(Label(Alert.Line, Sans(ESize::S), Cream, true), { M }, 240.f), E.GetScreenSpacePosition()); }
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowMenu(ContextMenu(Label(Alert.Line, Sans(ESize::S), Cream, true, 212.f), { M }, 240.f), E.GetScreenSpacePosition()); }
 					return FReply::Handled();
 				}
 				return FReply::Unhandled();

@@ -24,7 +24,7 @@ UI.Ending.Flavor.Death.Other,化身はこの世を去った。
 UI.Ending.Year,第{N}年
 UI.Ending.CourtNo,第{N}回臨世
 UI.Ending.History,本朝史
-UI.Ending.StayOnMap,地図に残る
+UI.Ending.StayOnMap,地図へ
 UI.Ending.ToFront,タイトルへ
 UI.Ending.ToFrontBody,タイトルへ戻る：未セーブの進行は失われます。
 UI.Ending.NoHost,必要：ゲーム中にポーズメニューを一度開くこと

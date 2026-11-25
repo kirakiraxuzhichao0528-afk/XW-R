@@ -171,12 +171,8 @@ namespace XWC3RevealImpl
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)
 				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 12.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(XWText::Get(TEXT("UI.OracleReveal.Vault"))).bEnabled(false).Why(XWText::Get(TEXT("UI.OracleReveal.VaultLater")))]
-					+ SHorizontalBox::Slot().AutoWidth()[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.OracleReveal.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SRevealCard::Next))]
-				]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)
-				[Keys({ { XWText::Get(TEXT("UI.OracleReveal.KeyClick")), XWText::Get(TEXT("UI.OracleReveal.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.OracleReveal.KeyEnterDo")) } })];
+					SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.OracleReveal.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SRevealCard::Next))   // 库藏页拆了（只读面板主脉络），没有「查看库藏」
+				];
 
 			ChildSlot
 			[
@@ -184,13 +180,19 @@ namespace XWC3RevealImpl
 				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([]() { return FReply::Handled(); })[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(XWTheme::Dark))]]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 				[
-					SNew(SBox).WidthOverride(420.f).HeightOverride(640.f)
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight()
 					[
-						SNew(SOverlay)
-						+ SOverlay::Slot()[SNew(SPanelC3).bCorners(true).bDash(true).Padding(FMargin(20.f, 18.f, 20.f, 14.f))[Body]]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -10.f, -10.f, 0.f))   // 右上「完成」火漆
-						[SNew(SBox).WidthOverride(64.f).HeightOverride(64.f)[SNew(SImage).Image(Image(TEXT("oracle/seal_done")))]]
+						SNew(SBox).WidthOverride(420.f).HeightOverride(680.f)   // 底下的缎带钮不压框
+						[
+							SNew(SOverlay)
+							+ SOverlay::Slot()[SNew(SPanelC3).bCorners(true).bDash(true).Padding(FMargin(20.f, 18.f, 20.f, 14.f))[Body]]
+							+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -10.f, -10.f, 0.f))   // 右上「完成」火漆
+							[SNew(SBox).WidthOverride(64.f).HeightOverride(64.f)[SNew(SImage).Image(Image(TEXT("oracle/seal_done")))]]
+						]
 					]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)   // 键位行在卡外
+					[Keys({ { XWText::Get(TEXT("UI.OracleReveal.KeyClick")), XWText::Get(TEXT("UI.OracleReveal.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.OracleReveal.KeyEnterDo")) } })]
 				]
 			];
 		}

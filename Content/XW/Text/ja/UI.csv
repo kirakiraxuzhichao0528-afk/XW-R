@@ -566,8 +566,6 @@ UI.OracleReveal.DivinityTitle,神性
 UI.OracleReveal.Divinity,国庫の神性 +{N}
 UI.OracleReveal.Stored,{City}の蔵に収納
 UI.OracleReveal.None,なし
-UI.OracleReveal.Vault,蔵を見る
-UI.OracleReveal.VaultLater,ステップ13
 UI.OracleReveal.Close,閉じる
 UI.OracleReveal.KeyClick,左クリック
 UI.OracleReveal.KeyClickDo,めくる

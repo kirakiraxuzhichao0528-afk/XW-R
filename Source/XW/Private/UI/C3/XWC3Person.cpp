@@ -1534,7 +1534,7 @@ namespace XWC3Person
 		TArray<FText> Head = { DisplayName(*Wd, P), Who.bForeign ? CivName(Who.Civ) : T(TEXT("UI.Person.OwnCiv")) };
 		const FOfficeDef* Off = Who.P ? XWOffices::GetOffice(*Wd, P) : nullptr;
 		Head.Add(Off ? S(Off->DisplayName) : RankName(Who.Rank));
-		return ContextMenu(Label(Join(Head), Sans(ESize::S), Cream, true), Items, 300.f);   // 名字 · 途径 · 阶位长时折行，不出菜单右框
+		return ContextMenu(Label(Join(Head), Sans(ESize::S), Cream, true, 272.f), Items, 300.f);   // 名字 · 途径 · 阶位长时折行，不出菜单右框
 	}
 
 	void ShowMenu(FPersonHandle Person, const FVector2D& ScreenPos)

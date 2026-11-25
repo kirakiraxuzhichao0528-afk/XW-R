@@ -506,7 +506,7 @@ namespace XWC3EdictImpl
 			M.OnClicked = FSimpleDelegate::CreateLambda([Ch, OnPick]() { OnPick(Ch); Refresh(); });
 			Items.Add(M);
 		}
-		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true), Items, 280.f), FSlateApplication::Get().GetCursorPos());
+		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true, 252.f), Items, 280.f), FSlateApplication::Get().GetCursorPos());
 	}
 
 	void ShowTargetMenu()
@@ -715,7 +715,7 @@ namespace XWC3EdictImpl
 				Steps->AddSlot().AutoWidth().VAlign(VAlign_Center)[StepItem(N, StripStepNo(XWText::Get(Keys4[I])), N < Step() ? -1 : N == Step() ? 0 : 1, Secret())];
 			}
 			TSharedRef<SWidget> Screen = Step() == 1 ? GateScreen() : Step() == 2 ? KindScreen() : Step() == 3 ? WhoScreen() : IssueScreen();
-			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(1240.f).HeightOverride(bOverlay ? 700.f : 672.f)   // 弹层收进顶条与底栏之间（760 会伸进底栏、角花压「敕令」钮）
+			TSharedRef<SWidget> Inner = SNew(SBox).WidthOverride(1240.f).HeightOverride(bOverlay ? 700.f : 650.f)   // 弹层收进顶条与底栏之间（760 会伸进底栏、角花压「敕令」钮）；密令页在切换条下面，矮一些
 				[
 					SNew(SPanelC3).Kind(EPanel::Big).Padding(FMargin(34.f, 46.f, 34.f, 22.f))
 					[
@@ -1330,7 +1330,7 @@ namespace XWC3Edict
 		TSharedRef<SSheet> S = SNew(SSheet).bOverlay(false);
 		SSheet::Live() = S;
 		return SNew(SOverlay)
-			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 128.f, 120.f, 0.f))[S]   // 切换条下面、底栏上面：128 ~ 800（不压到「敕令」钮与「结束临世」）
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(FMargin(0.f, 150.f, 120.f, 0.f))[S]   // 切换条（底到 146）下面、底栏上面：150 ~ 800（不压切换条，也不压「敕令」钮与「结束临世」）
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))[XWC3CourtHub::MakeSwitchStrip(Shell, FName(TEXT("Seg.SecretOrder")))];
 	}
 

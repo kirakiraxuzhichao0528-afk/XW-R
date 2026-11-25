@@ -79,6 +79,7 @@ UI.Battle.Title,観戦
 UI.Battle.TitleGod,観戦 · 神戦
 UI.Battle.TitleShub,観戦 · シュブ遠征
 UI.Battle.HeadLine,{Place} · {A} 対 {B} · {Origin}
+UI.Battle.HeadLineNoWar,{Place} · {A} 対 {B}
 UI.Battle.Origin,{Civ}が宣戦、第{Year}年より
 UI.Battle.YearRound,第{Year}年 · 第{R} / {M}ラウンド
 UI.Battle.YearRoundGod,第{Year}年 · 第{Y} / {YM}年 · 第{R} / {M}ラウンド

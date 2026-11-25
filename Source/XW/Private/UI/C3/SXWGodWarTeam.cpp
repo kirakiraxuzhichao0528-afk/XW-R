@@ -379,7 +379,7 @@ namespace XWC3GodWar
 			]
 			+ SVerticalBox::Slot().AutoHeight()[Slots(D, EdictId, OnChanged)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 10.f)
-			[CompareBar(Fmt(TEXT("UI.GodWar.TeamSum"), TEXT("N"), Num(Team)), Fmt(TEXT("UI.GodWar.TargetSum"), TEXT("Who"), TargetName, TEXT("N"), Num(Target)), Share, FText::GetEmpty(), FText::GetEmpty(), 560.f)]
+			[CompareBar(Fmt(TEXT("UI.GodWar.TeamSum"), TEXT("N"), Num(Team)), Fmt(TEXT("UI.GodWar.TargetSum"), TEXT("Who"), TargetName, TEXT("N"), Num(Target)), Share, FText::GetEmpty(), FText::GetEmpty(), 520.f)]   // 右栏内宽放得下（560 时右端数字压框）
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(XWText::Get(bShub ? TEXT("UI.GodWar.CandTitleShub") : TEXT("UI.GodWar.CandTitle")), Kai(ESize::L, true), Gold)]
 			+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[List]];
 

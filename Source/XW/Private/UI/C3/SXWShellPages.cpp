@@ -456,7 +456,7 @@ namespace XWC3ShellPagesImpl
 					+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Edit == Saved ? EVisibility::Visible : EVisibility::Collapsed; })
 						[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(T(TEXT("UI.Settings.Apply"))).bEnabled(false).Why(T(TEXT("UI.Settings.NoChange")))]]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(170.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(180.f).Text(T(TEXT("UI.Settings.Defaults"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Edit = XWC3Shell::Defaults(); Build(); }))]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(150.f).Text(T(TEXT("UI.Shell.Back"))).OnClicked(FSimpleDelegate::CreateStatic(&SSettings::Back))];
 		}
 
@@ -512,7 +512,7 @@ namespace XWC3ShellPagesImpl
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.LLMKey")),
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth()[TextBox(FString(), true, [this](const FString& V) { Key = V; })]
-					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(140.f).Text(T(TEXT("UI.Settings.SaveKey"))).OnClicked(FSimpleDelegate::CreateLambda([this]()
+					+ SHorizontalBox::Slot().AutoWidth().Padding(8.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(160.f).Text(T(TEXT("UI.Settings.SaveKey"))).OnClicked(FSimpleDelegate::CreateLambda([this]()
 					{
 						if (Key.IsEmpty()) { return; }
 						KeyResult = XWC3Shell::SaveKey(Key);

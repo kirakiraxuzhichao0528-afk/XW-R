@@ -107,12 +107,12 @@ namespace XWC3TalkPagesImpl
 			Shown = XWC3Talk::OpenDialogue();
 			auto End = []() { if (TSharedPtr<SXWCourtShell> S = ShellRef().Pin()) { S->Continue(); } };   // 散会：外壳走到下一段
 			TSharedRef<SWidget> Mid = SNullWidget::NullWidget;
-			if (OpenOf(TEXT("Council"))) { Mid = XWC3Talk::MakeWindow(760.f, FSimpleDelegate::CreateLambda(End)); }
+			if (OpenOf(TEXT("Council"))) { Mid = XWC3Talk::MakeWindow(640.f, FSimpleDelegate::CreateLambda(End)); }   // 底边到 785，不压外壳左下的「看地图」「敕令」与键位行
 			else
 			{
 				TArray<const FDocCase*> Book;
 				XWC3Court::Book(Book);
-				Mid = SNew(SBox).WidthOverride(1180.f).HeightOverride(760.f)
+				Mid = SNew(SBox).WidthOverride(1180.f).HeightOverride(640.f)
 					[
 						SNew(SPanelC3).Kind(EPanel::Big).bDash(true)
 						[
@@ -127,7 +127,7 @@ namespace XWC3TalkPagesImpl
 			Body->SetContent(
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("talk/council")))]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 50.f, 90.f, 0.f))
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 30.f, 90.f, 0.f))
 				[SNew(SPetitionDrop).OnDropped(FOnThreadDropped::CreateStatic(&OpenCouncil))[Mid]]);
 		}
 	};
@@ -403,7 +403,7 @@ namespace XWC3TalkPagesImpl
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Seats]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
 						[Label(FText::FromString(XWTheme::Fmt(TEXT("UI.Talk.Picked"), TEXT("N"), XWText::Int(Picked().Num()), TEXT("Max"), XWText::Int(MaxSeats)).ToString() + TEXT(" · ") + (bSummons ? XWTheme::Fmt(TEXT("UI.Talk.UsesSummon"), TEXT("N"), XWText::Int(SummonsLeft)) : XWText::Get(TEXT("UI.Talk.NoLimit"))).ToString()), Sans(ESize::M), XWTheme::Text)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(270.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]   // 宽 240 → 270：「下一步：选择议题」不再被切掉
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(290.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]   // 宽 240 → 270：「下一步：选择议题」不再被切掉
 					]
 				]
 			]

@@ -621,7 +621,7 @@ TSharedRef<SWidget> SXWStyleBoard::MakeMenu()
 	Add(TEXT("summon"), TEXT("Menu.Summon"), TEXT("Menu.SummonCost"), true, true, false);
 	Add(TEXT("presence"), TEXT("Menu.Presence"), TEXT("Menu.PresenceWhy"), true, false, false);
 	Add(TEXT("locate"), TEXT("Menu.Locate"), nullptr, false, true, true);
-	return ContextMenu(Header, Items);
+	return ContextMenu(Header, Items, 300.f);   // 同人物的右键菜单宽，名字 · 途径 · 阶位一行放得下
 }
 
 void SXWStyleBoard::OpenConfirm()
