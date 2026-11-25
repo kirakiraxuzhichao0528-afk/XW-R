@@ -7,7 +7,7 @@
 | `XW-R`（主仓库） | `origin` | 本地 `redesign` → `redesign` | 中文版：默认中文 |
 | `XW` | `legacy` | 本地 `ja` → `main` 与 `redesign` | 日文版：默认日文，根目录 `README.md`、`AGENTS.ja.md` 是日文说明 |
 
-`ja` 分支 = `redesign` 再加日文版那几处（默认语言、日文 README、协作约定日文版、旧手册标旧版）。推 XW 前先把 `redesign` **合并**进 `ja`（不 rebase，不强推）。推送只在用户要时做。
+`ja` 分支 = `redesign` 再加日文版那几处（默认语言、日文 README、协作约定日文版、旧手册标旧版）。推 XW 前先把 `redesign` **合并**进 `ja`（不 rebase，不强推；工作区共用，别切分支：`git merge-tree --write-tree ja redesign` 出树，`git commit-tree <树> -p ja -p redesign` 再 `git update-ref refs/heads/ja`）。推送只在用户要时做。
 
 这份文件对所有协作者生效，不管用哪个模型、哪个工具。`CLAUDE.md` 只是引用它。
 
