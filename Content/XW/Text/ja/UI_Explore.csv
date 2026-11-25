@@ -113,7 +113,7 @@ UI.Explore.Root.ChoiceSummary,アダムを救出するか 利用し続けるか 
 UI.Explore.Root.Freed,アダムは救出され、檻は空になった。
 UI.Explore.Root.FreeTitle,アダムを救出する
 UI.Explore.Root.FreeGain,得るもの：檻を攻略した国にアダムが加わり、自由に動く神僕となる
-UI.Explore.Root.FreeLose,失うもの：アダムが毎年流す神性、借り受けた権能（万子同感・血脈牽引）、瀕死時のアダムの救援
+UI.Explore.Root.FreeLose,失うもの：アダムが毎年流す神性、借りた権能（万子同感・血脈牽引）、瀕死時のアダムの救援
 UI.Explore.Root.FreeHow,方法：臨世で勅令を発し、樹の根の討伐隊を派遣する
 UI.Explore.Root.KeepTitle,利用し続ける
 UI.Explore.Root.KeepGain,維持：アダムが毎年流す神性、借り受けた権能、瀕死時のアダムの救援

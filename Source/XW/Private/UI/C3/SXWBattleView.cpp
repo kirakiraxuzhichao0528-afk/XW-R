@@ -17,6 +17,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -275,8 +276,10 @@ namespace XWC3BattleImpl
 		bool& bOpen = bOurs ? S().bOursOpen : S().bTheirsOpen;
 		bool& bMore = bOurs ? S().bMoreOurs : S().bMoreTheirs;
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
-		Body->AddSlot().AutoHeight()[SNew(SLink).Text(FText::Format(FText::FromString(TEXT("{0}  {1}")), FText::FromString(bOpen ? TEXT("▼") : TEXT("▶")), Head)).Font(Kai(ESize::B, true))
-			.OnClicked(FSimpleDelegate::CreateLambda([Flag = &bOpen, Refresh]() { *Flag = !*Flag; Refresh.ExecuteIfBound(); }))];
+		// 一方的标题：左栏 300 宽，长了折行（单行链接会把「崩溃 N」截掉）
+		Body->AddSlot().AutoHeight()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).Cursor(EMouseCursor::Hand)
+			.OnClicked_Lambda([Flag = &bOpen, Refresh]() { *Flag = !*Flag; Refresh.ExecuteIfBound(); return FReply::Handled(); })
+			[Label(FText::Format(FText::FromString(TEXT("{0}  {1}")), FText::FromString(bOpen ? TEXT("▼") : TEXT("▶")), Head), Kai(ESize::B, true), Cream, true, 270.f)]];
 		if (bOpen)
 		{
 			const int32 Show = bMore ? Mine.Num() : FMath::Min(4, Mine.Num());
@@ -468,7 +471,7 @@ namespace XWC3BattleImpl
 						]
 						+ SHorizontalBox::Slot().FillWidth(1.f).Padding(14.f, 0.f)[Field]
 						+ SHorizontalBox::Slot().AutoWidth()
-						[SNew(SBox).WidthOverride(350.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(12.f, 8.f))[SNew(SScrollBox) + SScrollBox::Slot()[Lines]]]]
+						[SNew(SBox).WidthOverride(380.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(12.f, 8.f))[SNew(SScrollBox) + SScrollBox::Slot()[Lines]]]]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Order]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)
@@ -539,7 +542,7 @@ namespace XWC3BattleImpl
 			TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
 			Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(Fmt(TEXT("UI.Battle.LogHead"), TEXT("N"), XWText::Int(R.Acts.Num())), Kai(ESize::B, true), Cream)];
 			const int32 ShowN = S().bAllLines ? Done.Num() : FMath::Min(4, Done.Num());
-			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 330.f)]; }
+			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 356.f)]; }
 			if (Done.Num() > 4)
 			{
 				Lines->AddSlot().AutoHeight().Padding(0.f, 4.f)[SNew(SLink).Text(XWText::Get(S().bAllLines ? TEXT("UI.Battle.Fold") : TEXT("UI.Battle.AllLines"))).Font(Sans(ESize::ExtraSmall))

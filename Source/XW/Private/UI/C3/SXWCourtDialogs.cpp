@@ -461,9 +461,9 @@ namespace XWC3CourtDialogs
 							[Label(XWTheme::Fmt(TEXT("UI.Court.YearN"), TEXT("N"), XWText::Int(Year)), BigF, Cream)]
 						]
 					]
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)   // 副标题：正文色、垫半透明暗底（压在亮地块上的灰字看不清）
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 18.f)   // 副标题：正文色、垫暗底（几乎不透明：压在亮地块、地图城名牌上都看得清，同下面的读数格）
 					[
-						SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.7f)).Padding(FMargin(22.f, 4.f))
+						SNew(SBorder).BorderImage(White()).BorderBackgroundColor(FLinearColor(0.031f, 0.02f, 0.039f, 0.94f)).Padding(FMargin(22.f, 4.f))
 						[Label(XWText::Get(TEXT("UI.Court.CourtOver")), SubF, XWTheme::Text)]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)

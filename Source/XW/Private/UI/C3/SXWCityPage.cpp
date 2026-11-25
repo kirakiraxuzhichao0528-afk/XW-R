@@ -1739,7 +1739,7 @@ namespace XWC3CityImpl
 			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(30.f, 4.f, 30.f, 0.f))[Tabs(bDots)]
 			+ SVerticalBox::Slot().FillHeight(1.f).Padding(FMargin(30.f, 8.f, 30.f, 6.f))[SNew(SScrollBox) + SScrollBox::Slot()[List]]
 			+ SVerticalBox::Slot().AutoHeight()[HLine()]
-			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(34.f, 6.f, 34.f, 14.f))
+			+ SVerticalBox::Slot().AutoHeight().Padding(FMargin(34.f, 6.f, 56.f, 14.f))   // 右边多让 22：「关闭」缎带不贴右下角花
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Hint, Kai(ESize::M), Dim)]

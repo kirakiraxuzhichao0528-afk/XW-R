@@ -46,9 +46,9 @@ namespace XWC3Board
 		C.Title = T(TEXT("Tip.DivTitle"));
 		C.bTitleGod = true;
 		C.PinnedLabel = T(TEXT("Tip.Pinned"));
-		C.Rows.Add(Row({
-			Label(T(TEXT("Tip.DivBodyA")), Sans(ESize::M), XWTheme::Text),
-			SNew(STerm).Text(T(TEXT("Term.Listen"))).Level(2).Tip([](int32 L)
+		C.Rows.Add(SNew(SWrapBox).UseAllottedSize(true)   // 一句里夹一个名词：放不下就把名词换到下一行，不伸出提示框
+			+ SWrapBox::Slot()[Label(T(TEXT("Tip.DivBodyA")), Sans(ESize::M), XWTheme::Text)]
+			+ SWrapBox::Slot().Padding(2.f, 0.f, 0.f, 0.f)[SNew(STerm).Text(T(TEXT("Term.Listen"))).Level(2).Tip([](int32 L)
 			{
 				FTipContent D;
 				D.Title = T(TEXT("Term.Listen"));
@@ -57,8 +57,7 @@ namespace XWC3Board
 				D.Rows.Add(Label(T(TEXT("Tip.ListenBody")), Sans(ESize::M), XWTheme::Text, true));
 				D.Flavor = T(TEXT("Tip.Second"));
 				return D;
-			}),
-		}, 2.f));
+			})]);
 		C.Rows.Add(Label(T(TEXT("Tip.DivBodyB")), Sans(ESize::M), XWTheme::Text, true));
 		C.Rows.Add(Label(T(TEXT("Tip.DivRow")), Sans(ESize::M), Dim, true));
 		C.Flavor = T(TEXT("Tip.DivFlavor"));
@@ -221,12 +220,12 @@ TSharedRef<SWidget> SXWStyleBoard::MakeColumnA()
 	{
 		Wrap->AddSlot()
 		[
-			SNew(SBox).WidthOverride(46.f)
+			SNew(SBox).WidthOverride(62.f)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line).Padding(1.f)[SNew(SBox).WidthOverride(30.f).HeightOverride(22.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(S.C))]]]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(S.Key), Sans(ESize::ExtraSmall), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(S.Key), Sans(ESize::ExtraSmall), Dim, true, 62.f)]   // 名字长（日文）折行，不截
 			]
 		];
 	}

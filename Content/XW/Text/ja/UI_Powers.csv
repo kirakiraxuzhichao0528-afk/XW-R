@@ -46,7 +46,7 @@ UI.AllGates.LandSea,陸地{Land}マス · 海{Sea}マス · 人{People}
 UI.AllGates.Cities,都市：{Names}
 UI.AllGates.Gods,地上の神：{Names}
 UI.AllGates.IntroRange,それぞれ半径{R}マスの大地
-UI.AllGates.IntroSwap,二つの地の地形・都市・人・地上の神をまるごと入れ替える
+UI.AllGates.IntroSwap,二つの地を、地形も都市も人も神もまるごと入れ替える
 UI.AllGates.IntroCost,国庫の神性{N}を消費（現在{Have}）
 UI.AllGates.IntroPrice,世界中の国が自国を怨む
 UI.AllGates.IntroUnstoppable,阻むことはできない

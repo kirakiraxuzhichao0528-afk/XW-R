@@ -628,7 +628,7 @@ namespace XWC3EdictImpl
 		{
 			if (!bOverlay) { return Inner; }
 			using namespace XWTheme;
-			// 键位：画在压暗层之上（外壳自己的键位行这时收起）；第一步方向键选门，第二、三步左键选，第四步与简版 Enter 下达
+			// 键位：画在压暗层之上、面板正下方居中（外壳自己的键位行这时收起）；第一步方向键选门，第二、三步左键选，第四步与简版 Enter 下达
 			TArray<XWC3::FKeyHint> K;
 			if (Step() == 1) { K.Add({ FText::FromString(TEXT("Up / Down")), XWText::Get(TEXT("UI.Court.KeySelect")) }); K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyEnter")) }); }
 			if (Step() == 0 || Step() == 4) { K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Edict.KeyIssue")) }); K.Add({ XWText::Get(TEXT("UI.Edict.KeyEdit")), XWText::Get(TEXT("UI.Edict.KeyEditDo")) }); }
@@ -637,7 +637,7 @@ namespace XWC3EdictImpl
 				// 背后压暗、点了不关；比通用的 Dark 再深一档，竖屏下底下入口页的字不透出来
 				+ SOverlay::Slot()[SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([]() { return FReply::Handled(); })[Fill(FLinearColor(0.012f, 0.008f, 0.016f, 0.84f))]]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(bTop ? VAlign_Top : VAlign_Center).Padding(FMargin(0.f, bTop ? 70.f : 0.f, 0.f, 0.f))[Inner]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 18.f))[XWC3::Keys(K)];
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 0.f, 18.f))[XWC3::Keys(K)];   // 居中：左下是外壳压暗了的「看地图」「敕令」，叠在一起看不清
 		}
 
 		// 简版（规格第一屏）

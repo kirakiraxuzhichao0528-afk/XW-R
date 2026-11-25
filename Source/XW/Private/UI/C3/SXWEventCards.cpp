@@ -349,6 +349,27 @@ namespace XWC3EventCards
 				return;
 			}
 		}
+		if (Card == TEXT("WarOnUs"))   // 截图用：编年史里还没有，拼一条样例（别国对本国宣战）只拿来画卡，不写进世界
+		{
+			TArray<FCivilizationHandle> Civs;
+			W->GetEntities().GetAllCivilizations(Civs);
+			const FCivilizationHandle Me = XWC3Court::YogCiv();
+			const FCivilizationHandle* Other = Civs.FindByPredicate([Me](FCivilizationHandle H) { return H != Me; });
+			const FCivilization* OtherC = Other ? W->GetEntities().FindCivilization(*Other) : nullptr;
+			const FCivilization* MeC = W->GetEntities().FindCivilization(Me);
+			if (OtherC && MeC)
+			{
+				FCard C; C.Card = Card;
+				C.Entry.Turn = W->GetCurrentTurn(); C.Entry.Kind = EChronicleKind::WarDeclared;
+				C.Entry.Civ = *Other; C.Entry.OtherCiv = Me; C.Entry.SubjectName = OtherC->Name; C.Entry.OtherName = MeC->Name;
+				Queue().Reset(); Queue().Add(C); Index() = 0;
+				ReportYear() = XWCourtDay::GetCalendarOfTurn(*W, W->GetCurrentTurn()).Year;
+				Done().Unbind();
+				Push();
+				UE_LOG(LogXW, Display, TEXT("[XW.UI] no chronicle entry for event card %s: showing a sample"), *Card.ToString());
+				return;
+			}
+		}
 		UE_LOG(LogXW, Display, TEXT("[XW.UI] no chronicle entry for event card %s"), *Card.ToString());
 	}
 

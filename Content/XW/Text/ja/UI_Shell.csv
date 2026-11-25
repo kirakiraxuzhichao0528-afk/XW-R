@@ -47,7 +47,7 @@ UI.Settings.Autosave,オートセーブ
 UI.Settings.AutosaveYears,{N}年ごと
 UI.Settings.AutosaveKeep,直近{N}件を保持
 UI.Settings.Tutorial,チュートリアル
-UI.Settings.TutorialNote,最初の臨世で一歩ずつ案内します。この端末で共通で、新しい周回もこれに従います。
+UI.Settings.TutorialNote,最初の臨世で一歩ずつ案内します。この端末で共通で、新しい周回にも適用。
 UI.Settings.LLM,AIモデル
 UI.Settings.LLMLanguage,発話言語
 UI.Settings.FollowUI,UIに合わせる
