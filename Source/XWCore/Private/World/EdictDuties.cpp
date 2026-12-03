@@ -118,6 +118,8 @@ namespace Shared
 	const FName DutyKinds[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")),
 		FName(TEXT("Duty.FoundCity")), FName(TEXT("Duty.Trial")), FName(TEXT("Duty.Rescue")) };   // 建城、闯神迹、救人
 
+	TConstArrayView<FName> GetDutyKinds() { return MakeArrayView(DutyKinds); }
+
 	static bool IsDutyKind(FName Id) { for (FName D : DutyKinds) { if (D == Id) { return true; } } return false; }
 	/** 首都派工、首都营建要人在首都 */
 	static bool IsCapitalDuty(FName Id) { return Id == DutyKinds[0] || Id == DutyKinds[1]; }

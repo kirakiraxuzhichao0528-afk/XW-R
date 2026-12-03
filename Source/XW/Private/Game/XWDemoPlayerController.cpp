@@ -2,6 +2,7 @@
 
 #include "Game/XWDemoPlayerController.h"
 #include "UI/C3/SXWHud.h"
+#include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWNoticeCard.h"
 #include "UI/C3/SXWStoryPage.h"
 #include "Render/XWLambLook.h"
@@ -597,6 +598,11 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (XWC3Capital::HandleEscape()) { return; }   // 选首都时关候选卡 / 问回不回地图设置
 		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中
 		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消
+		if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false); Ui.IsValid() && (Ui->HasAny(SXWLayerHost::ELayer::Card) || Ui->HasAny(SXWLayerHost::ELayer::Modal)))
+		{
+			Ui->Refocus();   // 弹卡、模态开着时焦点漏到了视口：收回界面，不开（会被盖住看不见的）暂停菜单
+			return;
+		}
 		OpenPauseMenu();
 		return;
 	}
@@ -627,8 +633,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	// 格子上的产出、资源图标：玩家没有入口，只有开发命令 XW.TileIcons（ToggleTileIcons）
 
-	// 快捷键：T 星位图 · P / R 教廷 · K 外交 · C 首都 · N 下一个没命令的人；有面板或选格模式开着时不触发
-	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C, EKeys::N })
+	// 快捷键：T 星位图 · P / R 教廷 · K 外交 · C 首都的城市面板；有面板或选格模式开着时不触发
+	for (const FKey& Key : { EKeys::T, EKeys::P, EKeys::R, EKeys::K, EKeys::C })
 	{
 		if (!WasInputKeyJustPressed(Key)) { continue; }
 		if (IsHotkeyBlocked()) { return; }
@@ -684,24 +690,10 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 		const FCityHandle Capital = World->GetCities().GetCapitalOf(Yog);
 		const FCity* City = World->GetCities().Find(Capital);
 		if (!City) { return XWText::Str(TEXT("Demo.HotkeyNoCapital")); }
-		SelectCity(Capital);
 		FocusCameraOnTile(City->CenterTile);
+		XWC3City::Open(Capital);   // 开首都的城市面板
 		bOutOk = true;
 		return XWText::Fmt(TEXT("Demo.HotkeyCapital"), TEXT("City"), FText::FromString(City->Name));
-	}
-	if (Key == FName(TEXT("N")))   // 在「有人没命令」的名单里轮着挑：从当前选中的那个往后
-	{
-		CollectPlayerEvents(CachedEvents);
-		TArray<FPersonHandle> Idle;
-		for (const FPlayerEvent& E : CachedEvents) { if (E.Kind == FName(TEXT("Idle")) && E.Person.IsSet()) { Idle.AddUnique(E.Person); } }
-		if (Idle.Num() == 0) { return XWText::Str(TEXT("Demo.HotkeyNoIdle")); }
-		const int32 At = Idle.IndexOfByKey(SelectedPerson);
-		const int32 Pick = At == INDEX_NONE ? 0 : (At + 1) % Idle.Num();
-		const FPerson* P = World->GetEntities().FindPerson(Idle[Pick]);
-		SelectPerson(Idle[Pick]);
-		if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); }
-		bOutOk = true;
-		return XWText::Fmt(TEXT("Demo.HotkeyIdle"), TEXT("Name"), FText::FromString(P ? XWFamily::GetDisplayName(*World, Idle[Pick]) : FString(TEXT("?"))), TEXT("Count"), XWText::Int(Idle.Num()), TEXT("Index"), XWText::Int(Pick + 1));
 	}
 	return XWText::Str(TEXT("Demo.HotkeyUnknown"));
 }

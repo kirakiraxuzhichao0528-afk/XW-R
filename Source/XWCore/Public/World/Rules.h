@@ -101,7 +101,9 @@ namespace XWRules
 	};
 
 	/** 这一国此刻会派的开拓类候选，只列不派、不改世界。Edict：SendExplore（连探索点与探路）、SendFoundCity、SendExpedition、SendTrial、SendRescue */
-	XWCORE_API void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out);
+	XWCORE_API void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out, bool bPlayer = false, FName* OutBlock = nullptr);
+	/** 玩家这一道开拓敕令为什么一条候选都没有（只看硬条件；文字表 `Rule.Block.<原因>`） */
+	XWCORE_API FString GetExpandBlockReason(FXWWorld& World, FCivilizationHandle Civ, FName Edict);
 
 	/** 别国的王自己下开拓（单独一格）：照派人树的挑法最多派 Budget 队，返回派成几队 */
 	XWCORE_API int32 RunExpandSlot(FXWWorld& World, FCivilizationHandle Civ, FName Edict, int32 Budget);

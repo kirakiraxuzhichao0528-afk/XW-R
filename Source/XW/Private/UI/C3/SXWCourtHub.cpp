@@ -27,6 +27,7 @@
 #include "World/CourtDay.h"
 #include "World/Edicts.h"
 #include "World/Institutions.h"
+#include "World/Offices.h"
 #include "World/XWWorld.h"
 
 namespace XWC3HubImpl
@@ -240,8 +241,13 @@ namespace XWC3CourtHub
 		// 「无事」：要处理祈愿的几段，这次临世没有祈愿时
 		const bool bNothing = W && (Seg == TEXT("Seg.Memorials") || Seg == TEXT("Seg.Council") || Seg == TEXT("Seg.Docs")) && XWCourtDay::CountUnhandled(*W) == 0;
 
+		bool bNoOfficial = true;   // 一个神官都没有：没人递奏章，说清楚、指到任命
+		if (const FCivilization* Yog = W ? W->GetEntities().FindCivilization(XWC3Court::YogCiv()) : nullptr)
+		{
+			for (FPersonHandle P : Yog->People) { if (XWOffices::GetOffice(*W, P)) { bNoOfficial = false; break; } }
+		}
 		TSharedRef<SWidget> Mid = bNothing
-			? MakeEmptyState(XWText::Get(TEXT("UI.Court.Nothing")), XWText::Get(TEXT("UI.Court.NothingFlavor")))
+			? MakeEmptyState(XWText::Get(TEXT("UI.Court.Nothing")), XWText::Get(bNoOfficial ? TEXT("UI.Court.NothingNoOfficial") : TEXT("UI.Court.NothingFlavor")))
 			: MakeEmptyState(XWText::Get(*(FString(TEXT("UI.Court.Seg.")) + Seg)), XWTheme::Fmt(TEXT("UI.Court.PageLater"), TEXT("Step"), XWText::Int(Step)));
 		// 这一段自己的背景（「无事」页不用平的暗紫底，和前后几页连上）：批阅文书是书桌、呈册是呈册的底、议事会是议事厅
 		const TCHAR* Bg = Seg == TEXT("Seg.Docs") ? TEXT("docs/desk") : Seg == TEXT("Seg.Memorials") ? TEXT("memo/bg") : Seg == TEXT("Seg.Council") ? TEXT("talk/council") : nullptr;

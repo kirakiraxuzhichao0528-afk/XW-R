@@ -15,6 +15,7 @@ Kind.Pact,Gate.Rites,Inst.ForeignFaith
 Kind.Pressure,Gate.Rites,Inst.ForeignFaith
 Kind.Expedition,Gate.Military,
 Kind.WarPeace,Gate.Military,Inst.Senate
+Kind.Peace,Gate.Military,
 Kind.Crusade,Gate.Military,
 Kind.Imprison,Gate.Justice,
 Kind.Sentence,Gate.Justice,

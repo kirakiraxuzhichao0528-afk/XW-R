@@ -5,7 +5,8 @@
 Id,Group,Order,Text,Target,When
 Must.Open,Must,1,UI.Tutorial.Open,Court.S1,Start
 Must.Uses,Must,2,UI.Tutorial.Uses,Court.Uses,Start
-Must.End,Must,3,UI.Tutorial.End,Court.End,Hub
+Must.Appoint,Must,3,UI.Tutorial.Appoint,Court.Edict,Start
+Must.End,Must,4,UI.Tutorial.End,Court.End,Hub
 Hint.Oracle,Hint,1,UI.Tutorial.HintOracle,Court.Oracle,Hover
 Hint.Next,Hint,2,UI.Tutorial.HintNext,Court.Bars,NextSegment
 Hint.Map,Hint,3,UI.Tutorial.HintMap,Court.Map,Hover

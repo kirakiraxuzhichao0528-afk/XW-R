@@ -4,6 +4,9 @@
 
 #include "UI/C3/XWC3Person.h"
 
+#include "UI/C3/SXWTalkWindow.h"
+#include "UI/C3/SXWCourtShell.h"
+
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/XWC3Court.h"
@@ -1487,18 +1490,21 @@ namespace XWC3Person
 				UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
 				if (TSharedPtr<SPersonPage> Cur = Top().Pin()) { if (Cur->GetPerson() == P) { Cur->Rebuild(); } }
 			}));
-			// 召见：只打开召见页（第 5 步），不在这里下令；别国的人灰着
+			// 召见：临世里去召见段；年里召见和突发案有关的人（规则判名额与有没有关系，不行写原因）；别国的人灰着
 			const bool bOwn = !Who.bForeign;
 			const FCourtSession& Court = Wd->Court;
 			const FEdictParams& EP = XWParams::Get<FEdictParams>();
 			const bool bInCourt = XWCourtDay::GetCurrentSegment(*Wd) != nullptr;
+			FText YearWhy;
+			const bool bYear = !bInCourt && bOwn && XWC3Talk::CanSummonInYear(P, YearWhy);
 			const int32 Left = bInCourt ? EP.SummonsPerCourt - Court.SummonsUsed : EP.SummonsPerYear - Court.SummonsThisYear;
-			const FText SumNote = !bOwn ? T(TEXT("UI.Person.Menu.SummonOwn")) : Left <= 0 ? T(TEXT("UI.Person.Menu.SummonUsed"))
+			const bool bCan = bOwn && (bInCourt ? Left > 0 : bYear);
+			const FText SumNote = !bOwn ? T(TEXT("UI.Person.Menu.SummonOwn")) : !bCan ? (bInCourt ? T(TEXT("UI.Person.Menu.SummonUsed")) : YearWhy)
 				: Fmt(bInCourt ? TEXT("UI.Person.Menu.SummonLeft") : TEXT("UI.Person.Menu.SummonYear"), TEXT("N"), XWText::Int(Left));
-			Add(TEXT("summon"), T(TEXT("UI.Person.Menu.Summon")), SumNote, false, bOwn && Left > 0, false, FSimpleDelegate::CreateLambda([]()
+			Add(TEXT("summon"), T(TEXT("UI.Person.Menu.Summon")), SumNote, false, bCan, false, FSimpleDelegate::CreateLambda([P, bInCourt]()
 			{
-				// 召见页（临世走完固定段去召见段）
-				IConsoleManager::Get().ProcessUserConsoleInput(TEXT("XW.UI.Show Summons"), *GLog, nullptr);
+				if (!bInCourt) { XWC3Talk::SummonInYear(P); return; }   // 年里：开一扇召见窗，不进临世
+				if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); }
 			}));
 			// 无处不在：与听心声共用计数
 			FXWCommand Go; Go.Verb = ECommandVerb::YogOmnipresence; Go.Tile = Who.P ? Who.P->TileIndex : INDEX_NONE;

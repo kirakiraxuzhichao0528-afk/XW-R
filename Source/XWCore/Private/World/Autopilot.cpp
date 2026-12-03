@@ -219,7 +219,11 @@ namespace
 		C.Verb = ECommandVerb::HandleCase;
 		C.Slot = Case.Thread;
 		C.Id = Act;
-		Issue(World, C, TEXT("HandleCase"));
+		if (!Issue(World, C, TEXT("HandleCase")).bOk && Act == FName(TEXT("Act.Approve")))   // 提议下不成（准不了）：照旧当驳，案要结
+		{
+			C.Id = TEXT("Act.Reject");
+			Issue(World, C, TEXT("HandleCase"));
+		}
 	}
 
 	/** 突发的案：处理完才能结束这一年 */

@@ -237,7 +237,6 @@ namespace
 	{
 		if (Obs.Queue.Num() > 0) { return; }
 		if (!World.IsPlayerControlled(City.Civilization) && OrderWonderForAngel(World, Obs, City, Out)) { return; }   // 有天使要晋升就去造神迹：排在建城规划前面；玩家的国由玩家定
-		if (City.bIsCapital && World.IsPlayerControlled(City.Civilization) && !XWInstitutions::HasDutyDoer(World, City.Civilization, TEXT("Duty.CapitalBuild"))) { return; }   // 首都营建没人负责：不排新的，已经在建的照建
 		if (OrderFromPlan(World, Obs, City, Out)) { return; }   // 王定的建城规划先排
 		FXWCommand Best;
 		float BestScore = -1.0f;

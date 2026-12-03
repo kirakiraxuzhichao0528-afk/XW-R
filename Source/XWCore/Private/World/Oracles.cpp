@@ -389,6 +389,7 @@ namespace
 	// --- 方案 Plans/方案草稿/内容审核/批3-神谕.md ------------------
 
 	XWOracles::FSegmentChecker& SegmentChecker() { static XWOracles::FSegmentChecker F = nullptr; return F; }
+	XWOracles::FCaseActionChecker& CaseActionChecker() { static XWOracles::FCaseActionChecker F = nullptr; return F; }
 
 	/** 指派专人的四件事（「托管给机构」办不办得到看有没有人担着） */
 	const FName AssignedDuties[] = { FName(TEXT("Duty.CapitalLabor")), FName(TEXT("Duty.CapitalBuild")), FName(TEXT("Duty.Preach")), FName(TEXT("Duty.Explore")) };
@@ -659,13 +660,15 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 			Id.Split(TEXT("@"), &Id, nullptr);
 			const FEdictDef* Def = XWEdicts::Find(FName(*Id));
 			const bool bKing = Def && (Def->Route == FName(TEXT("Edict")) || Def->Route == FName(TEXT("Entry")) || Def->Route == FName(TEXT("Free")));   // 王自己下的都算：召见、召回、指派专人、考绩
-			if (bKing && XWEdicts::IsUnlocked(World, Civ, *Def)) { return true; }
+			if (!bKing || !XWEdicts::IsUnlocked(World, Civ, *Def)) { continue; }
+			if (Def->Route == FName(TEXT("Entry")) || XWEdicts::FindLegalDraft(World, Civ, *Def, nullptr, nullptr)) { return true; }   // 现在有能下的对象（官、爵、另一个人……）才算办得成
 		}
 		else if (D.StartsWith(TEXT("Case:")))
 		{
 			FString Act;
 			D.Split(TEXT("@"), nullptr, &Act);
-			if (Act.StartsWith(TEXT("Act."))) { return true; }   // 处理案的方式（CaseActions.csv）
+			if (!Act.StartsWith(TEXT("Act."))) { continue; }   // 处理案的方式（CaseActions.csv）：要有一卷开着、能这样处理的本国案
+			if (CaseActionChecker() && CaseActionChecker()(World, Civ, FName(*Act))) { return true; }
 		}
 		else if (D == TEXT("Power:LookPerson") || D == TEXT("Power:Appear")) { return true; }   // 看这个人、现身：开局就有
 		else if (D == TEXT("Power:GateOfAll"))   // 万门归一：主角解封了
@@ -707,6 +710,7 @@ void OnSegmentDone(FXWWorld& World, FName Segment)
 }
 
 void SetSegmentChecker(FSegmentChecker Checker) { SegmentChecker() = Checker; }
+void SetCaseActionChecker(FCaseActionChecker Checker) { CaseActionChecker() = Checker; }
 
 void GetActiveCards(const FXWWorld& World, TArray<const FOracleCard*>& Out)
 {

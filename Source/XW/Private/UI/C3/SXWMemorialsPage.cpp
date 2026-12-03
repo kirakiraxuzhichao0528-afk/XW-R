@@ -3,6 +3,7 @@
 #include "UI/C3/SXWMemorialsPage.h"
 
 #include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWPetitionPaper.h"
 #include "UI/C3/XWC3Court.h"
@@ -122,6 +123,12 @@ namespace XWC3MemorialsImpl
 
 	void SelectPerson(FPersonHandle P)
 	{
+		XWC3Person::Open(P);   // 开人物面板（叠在这一页上面，看得见）
+	}
+
+	/** 在地图上指出他：控制器选中、镜头移过去 */
+	void LocatePerson(FPersonHandle P)
+	{
 		UWorld* W = GWorld;
 		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->SelectPerson(P); }
 	}
@@ -147,7 +154,7 @@ namespace XWC3MemorialsImpl
 			Cost <= 0.f ? XWText::Get(TEXT("UI.Memorials.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Memorials.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, true, true,
 			FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; const FCommandResult R = XWC3Court::Issue(C); UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code); }));
 		Add(TEXT("summon"), XWText::Get(TEXT("UI.Memorials.Menu.Summon")), XWText::Get(TEXT("UI.Memorials.Menu.SummonWhy")), true, false, false, FSimpleDelegate());
-		Add(TEXT("locate"), XWText::Get(TEXT("UI.Memorials.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
+		Add(TEXT("locate"), XWText::Get(TEXT("UI.Memorials.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { LocatePerson(P); }));
 		const TSharedRef<SWidget> Header = Label(PersonName(P), Sans(ESize::S), Cream);
 		Host->ShowMenu(ContextMenu(Header, Items), E.GetScreenSpacePosition());
 		return FReply::Handled();

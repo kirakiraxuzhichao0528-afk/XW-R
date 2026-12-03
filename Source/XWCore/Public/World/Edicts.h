@@ -82,7 +82,22 @@ struct FEdictDef
 	FName Route;
 	/** 这一道自己要立哪个机构才能下（`Edicts.csv` 的 Unlock，只写按手法的例外：大赦、巡察一事）；空 = 看种 */
 	FName Unlock;
+	/** 除了对象与承办人还要填的栏（`Edicts.csv` 的 Fields，`|` 隔开；取值见 `XWEdicts::GetFieldIds`） */
+	TArray<FName> Fields;
 	FString DisplayName;
+};
+
+/** 谕令单上一个能挑的选项（对象或一栏）：只填用得上的几样 */
+struct FEdictChoice
+{
+	FPersonHandle Person;
+	FCityHandle City;
+	FCivilizationHandle Civ;
+	FName Id;
+	int32 Slot = INDEX_NONE;
+	FItemHandle Item;
+	FText Name;
+	FText Sub;
 };
 
 /** 敕令的种（`EdictKinds.csv`） */
@@ -381,6 +396,36 @@ namespace XWEdicts
 	};
 	/** 一道敕令的承办人候选（本国成年、站得住、不是主角也没神授的人），没差事的在前、各自按分数高到低；原网页 SuggestLeader 那一套搬进来，返回全部 */
 	XWCORE_API void GetCandidates(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictCandidate>& Out);
+
+	// --- 谕令单的对象与栏（EdictFields.cpp；玩家、神谕、开发命令共用，只读） ---
+
+	/** Fields 一列认的栏：Office 官职 · Duty 职守 · Policy 国策 · Luxury 奇珍 · Item 库里的物品 · Partner 另一个人 · Mode 做法（拆散） · Fief 封地 · Deceased 故人 · Rank 爵等 · Goods 采买的货 · Star 星 · Case 案 · Amount 金额 · Foreign 对象可以是别国的人 · Officials 全体官员 · Plan 营建项目 · Officer 被换下的官 · OtherCiv 对方那一国 */
+	XWCORE_API const TArray<FName>& GetFieldIds();
+
+	/** 承办人要不要挑：结算是差事，或派人出门的（不是一个人的事） */
+	XWCORE_API bool NeedsActor(const FEdictDef& Def);
+
+	/** 对象候选（人：本国站得住的成年人、有官的在前，`Foreign` 加上见过的别国的人；城：本国的在前；国：别的文明） */
+	XWCORE_API void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictChoice>& Out);
+	/** 一栏的候选：照草稿里已经挑的对象（官职看对象能不能任、另一个人排除对象本人……） */
+	XWCORE_API void ListFieldChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FName Field, const FXWCommand& Draft, TArray<FEdictChoice>& Out);
+	/** 挑了对象、挑了一栏：写进草稿 */
+	XWCORE_API void ApplyTarget(const FEdictDef& Def, const FEdictChoice& Choice, FXWCommand& Draft);
+	XWCORE_API void ApplyField(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, FXWCommand& Draft);
+	/** 这一栏填了没有；这个选项是不是草稿里挑的那个 */
+	XWCORE_API bool IsFieldSet(const FEdictDef& Def, FName Field, const FXWCommand& Draft);
+	XWCORE_API bool IsPicked(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, const FXWCommand& Draft);
+	/** 照草稿拼要下的指令：包旧指令的下原指令（栏写进 Id 的照留），新敕令走 IssueEdict；全体官员一栏没挑就填上 */
+	XWCORE_API FXWCommand MakeCommand(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Draft);
+
+	/**
+	 * 现在有没有能下的：挨个对象试几样栏与承办人，有一组过得了检查就返回 true（OutDraft 是那一组）；
+	 * 都不过返回 false，OutWhy 是第一个对象被拦的原因。开拓类（候选清单）与神战、远征由各自的清单判，这里算有。
+	 */
+	XWCORE_API bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FXWCommand* OutDraft, FString* OutWhy);
+	/** 指令层登记它的检查（敕令不回头调指令层）：FindLegalDraft 用它试 */
+	using FCommandChecker = FCommandResult (*)(const FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API void SetCommandChecker(FCommandChecker Checker);
 
 	/** 一道敕令的预计（不开差事、不改世界）：立即生效还是差事、差事大约几回合；带钱的预算够不够（Enough · Tight · Short）与国库前后；立即拨给城的落点 */
 	struct FEdictEstimate

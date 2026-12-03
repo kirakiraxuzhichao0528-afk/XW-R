@@ -2,6 +2,9 @@
 
 #include "UI/C3/SXWExplorePanel.h"
 
+#include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWErrandsPanel.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWTileCard.h"
 #include "UI/C3/XWC3Court.h"
@@ -59,8 +62,7 @@ namespace XWC3ExploreImpl
 	}
 	void SelectPerson(FPersonHandle P)
 	{
-		UWorld* W = GWorld;
-		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->SelectPerson(P); }
+		XWC3Person::Open(P);   // 开人物面板（叠在这一页上面，看得见）
 	}
 	TSharedRef<SWidget> PersonLink(const FXWWorld& W, FPersonHandle P)
 	{
@@ -469,10 +471,11 @@ namespace XWC3ExploreImpl
 			FMenuItem M; M.Icon = Icon; M.Text = InText; M.Note = Note; M.bEnabled = bOn; M.bSeparatorBefore = bSep; M.OnClicked = Click; Items.Add(M);
 		};
 		Add(TEXT("person"), T(TEXT("UI.Explore.Menu.View")), FText::GetEmpty(), true, false, FSimpleDelegate::CreateLambda([SiteId]() { XWC3Explore::Open(SiteId); }));
-		Add(TEXT("presence"), T(TEXT("UI.Explore.Menu.Watch")), S && S->Errand != INDEX_NONE ? XWTheme::Fmt(TEXT("UI.Explore.LaterStep"), TEXT("N"), I(19)) : T(TEXT("UI.Explore.Menu.WatchWhy")), false, true, FSimpleDelegate());
+		const int32 Errand = S ? S->Errand : INDEX_NONE;   // 有人在探：开差事面板看这一件
+		Add(TEXT("presence"), T(TEXT("UI.Explore.Menu.Watch")), Errand != INDEX_NONE ? FText::GetEmpty() : T(TEXT("UI.Explore.Menu.WatchWhy")), Errand != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Errand]() { XWC3Errands::Open(Errand); }));
 		const int32 Tile = S ? S->Tile : INDEX_NONE;
 		Add(TEXT("locate"), T(TEXT("UI.Explore.Menu.Locate")), FText::GetEmpty(), Tile != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Tile]() { SExplore::Close(); XWC3Court::FocusTile(Tile); }));
-		Add(TEXT("person"), T(TEXT("UI.Explore.Menu.Chronicle")), XWTheme::Fmt(TEXT("UI.Explore.LaterStep"), TEXT("N"), I(16)), false, false, FSimpleDelegate());
+		Add(TEXT("person"), T(TEXT("UI.Explore.Menu.Chronicle")), FText::GetEmpty(), true, false, FSimpleDelegate::CreateLambda([]() { XWC3Chronicle::Open(XWC3Chronicle::EFilter::All); }));
 		const FLandmarkDef* D = S ? LandmarkOf(*S) : nullptr;
 		const FText Head = D ? FText::FromString(D->DisplayName) : FText::GetEmpty();
 		return ContextMenu(Label(Head, Kai(ESize::B, true), Cream), Items);

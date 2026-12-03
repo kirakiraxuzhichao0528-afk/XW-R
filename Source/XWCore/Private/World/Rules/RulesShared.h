@@ -139,6 +139,10 @@ namespace XWRules
 		TArray<XWRules::FExpandCandidate>* Collect = nullptr;
 		int32 Budget = -1;
 		int32 Sent = 0;
+		/** 给玩家列候选（谕令单）：只看硬条件，跳过 AI 的节奏门槛（人口线、同时几队、胜率线、本国还有空先搬家） */
+		bool bPlayer = false;
+		/** 列候选时第一道拦下的原因（文字表 `Rule.Block.<Id>`） */
+		FName Block;
 	};
 
 	struct FImproveTarget
@@ -214,6 +218,8 @@ namespace XWRules
 	// RulesDispatch.cpp
 	void EnsureTravelErrand(FXWWorld& World, FPersonHandle Who, const FPersonJob& Job);
 	FSendContext& SendContext();
+	/** 列候选时记下第一道拦下的原因（只记第一道） */
+	inline void NoteBlock(const TCHAR* Id) { FSendContext& C = SendContext(); if (C.Collect && C.Block.IsNone()) { C.Block = Id; } }
 	bool& DutyRunning();
 	bool& SlotRunning();
 	bool LeftToDuty(const FXWWorld& World, FCivilizationHandle Civ);

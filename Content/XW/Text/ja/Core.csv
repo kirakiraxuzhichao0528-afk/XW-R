@@ -48,8 +48,8 @@ Command.BadVerb,知らない動詞
 Command.AutoBattle,戦いは各自が自分で戦う。王はどの戦いも指揮しない
 Command.Blocked,そのマスには入れない（占有されている、他国の領土で通行禁止、または通れない地形）
 Command.CannotPlace,ここには建てられない
-Command.DealFailed,外交の提案を出せない（仕様 13 を参照）
-Command.DiploFailed,外交の命令を出せない（仕様 13 を参照）
+Command.DealFailed,この外交提案はいま出せない（相手と未接触、相手が拒否、または状況が許さない）
+Command.DiploFailed,この外交の命令はいま出せない（相手と未接触、交戦中でなければ講和できない、または状況が許さない）
 Command.InBattle,交戦中は待機できない。手番が来たらパスを選ぶ
 Command.InBattle2,交戦中は委任できない
 Command.InTerritory,都市の領土内には都市を築けない（自国の領土でも不可）
@@ -660,7 +660,7 @@ Command.EdictCannotInherit,この都市は襲爵待ちの封地でないか、�
 Command.TalkNotYog,主宰できるのは主人公だけ
 Command.TalkBadKind,その種類の場はない。謁見は勅令「謁見」で行う
 Command.TalkNotNow,今はその段ではない
-Command.TalkNoCase,議題がまだ開いている自国の案件ではない
+Command.TalkNoCase,この場には議題がない（またはその案件はもう閉じた）ため、話すだけで決められない。裁決するなら入る前に祈願を一つ議題に選ぶ
 Command.TalkNoOne,まず何人か呼び入れること
 Command.TalkPokerFace,喜怒を色に出さない：表情は見えない
 Command.TalkBadFace,その表情はない
@@ -670,7 +670,7 @@ Command.TalkFull,もう満席だ
 Command.TalkNotSeen,王はその文書を見ていない
 Command.TalkNoFile,その文書は共有資料にない
 Command.TalkCannotDecide,この場は話し合うだけで決められない
-Command.TalkNeedsInstitution,機関がまだ立っておらず、この場では決められない
+Command.TalkNeedsInstitution,この場で裁決するには担当の機関が要る（教廷のページで足りないものを確認）。今は話すだけ
 Command.TalkBadAct,その動作はない
 Talk.Say.Support.Said,僕はこの件、よろしいかと存じます。
 Talk.Say.Support.Inner,合わせておけば間違いない。
@@ -1036,3 +1036,44 @@ Case.Preview.Draft.Exec,律典廷がその場で勅令の一式を起案し、�
 Case.Preview.Amend.Exec,上奏の提案に従って修正してから発布（勅令書は第 6 段階で作成）
 # C3 10b：开临世的拒绝原因
 Command.CourtNotDue,必要：臨世のとき
+Edict.Field.Seats,{N} / {Max} 席
+Edict.Field.DutyNow,現在 {Who} が担当
+Edict.Field.DutyEmpty,担当なし
+Edict.Field.ModeExile,相手を流刑
+Edict.Field.ModeDemote,対象を左遷
+Edict.Field.DiedYear,{N} 年に死去
+Edict.Field.Goods.Appeasement,鎮め物
+Edict.Field.Goods.Equipment,装備
+Edict.Field.CaseNo,第 {N} 号案件
+Edict.Field.NoChoice,いま選べる{Field}がない
+Edict.Field.NoActor,いま任せられる者がいない
+Edict.Field.NoTarget,いま下せる対象がいない
+Edict.Field.Name.Office,官職
+Edict.Field.Name.Duty,職務
+Edict.Field.Name.Policy,国策
+Edict.Field.Name.Luxury,珍品
+Edict.Field.Name.Item,下賜する品
+Edict.Field.Name.Partner,もう一人
+Edict.Field.Name.Mode,やり方
+Edict.Field.Name.Fief,封地
+Edict.Field.Name.Deceased,故人
+Edict.Field.Name.Rank,爵位
+Edict.Field.Name.Goods,買うもの
+Edict.Field.Name.Star,伝える星
+Edict.Field.Name.Case,どの案件
+Edict.Field.Name.Amount,金額
+Edict.Field.Name.Foreign,他国の者
+Edict.Field.Name.Officials,官吏
+Edict.Field.Name.Plan,造営の項目
+Edict.Field.Name.Officer,交代させる官
+Edict.Field.Name.OtherCiv,相手の国
+Rule.Block.Locked,「新たな都市の建設」がまだ解放されていない
+Rule.Block.NoRoom,都市の人が少なすぎる：送り出すと都市に残る者が足りない
+Rule.Block.NoWorker,都市に送り出せる成人がいない（皆が任務中か、城主）
+Rule.Block.NoSite,近くに都市を建てられる場所がない：他の都市から十分離れ、探索済みで、たどり着ける場所が要る
+Rule.Block.None,近くに目標がないか、送り出せる者がいない
+Rule.Block.None.SendExpedition,見えている怪物の巣が近くにないか、送り出せる者がいない
+Rule.Block.None.Explore,探索し終えていない探索点が見つかっていないか、送り出せる者がいない
+Rule.Block.None.SendTrial,見えている神跡が近くにないか、送り出せる者がいない
+Rule.Block.None.SendExplore,探査に行ける場所がないか、送り出せる者がいない
+Command.CaseProposalBlocked,裁可できない：上奏の提案が実行できない（{Why}）。「修正」か「却下」を

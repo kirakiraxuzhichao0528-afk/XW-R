@@ -3,6 +3,9 @@
 // 开发命令 · 地块动作、商路、地块、构筑神迹、剧情、经历与档案、关系网络、存读档、犹格开局
 #include "Game/XWDevCommands.h"
 
+#include "Entity/LifeStage.h"
+#include "World/Offices.h"
+
 namespace
 {
 	// --- XW.Unit.Actions / Act（地块动作）------------------------------------------
@@ -446,6 +449,77 @@ namespace
 		XW_DEV_LOG(TEXT("Found capital at tile %d, %s: %s"), Tile, *Name, GetYogStartResultName(Result));
 	}
 
+	/**
+	 * 入口验收（入口与规则对齐 E9）：犹格之国现在每道能下的敕令下不下得成、为什么；开拓类有几条候选或被哪一道拦；
+	 * 外加神官几位、本次临世待处理几份、开着的突发几份。新开局每次临世跑一次，对照「玩家只用界面能不能往下走」
+	 */
+	void EdictProbe(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = XWDev::GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { XW_DEV_LOG(TEXT("No Yog civilization")); return; }
+		if (Args.Num() >= 2 && Args[0] == TEXT("issue"))   // 照谕令单预填的那一组下令（模拟玩家点「下达」）
+		{
+			const FEdictDef* D = XWEdicts::Find(FName(*Args[1]));
+			FXWCommand Draft;
+			FString Why;
+			if (!D || !XWEdicts::FindLegalDraft(World, Civ, *D, &Draft, &Why)) { XW_DEV_LOG(TEXT("issue %s: no legal draft (%s)"), *Args[1], *Why); return; }
+			const bool bExplore = D->Id == FName(TEXT("Explore"));
+			if (bExplore || D->Id == FName(TEXT("SendExplore")) || D->Id == FName(TEXT("SendFoundCity")) || D->Id == FName(TEXT("SendExpedition")) || D->Id == FName(TEXT("SendTrial")))   // 开拓类：照谕令单挑候选第一条
+			{
+				TArray<XWRules::FExpandCandidate> All;
+				XWRules::ListExpandCandidates(World, Civ, bExplore ? FName(TEXT("SendExplore")) : D->Id, All, true);
+				const XWRules::FExpandCandidate* X = All.FindByPredicate([D](const XWRules::FExpandCandidate& Y) { return Y.Edict == D->Id && Y.Team.Num() > 0; });
+				if (!X) { XW_DEV_LOG(TEXT("issue %s: no candidate (%s)"), *Args[1], *XWRules::GetExpandBlockReason(World, Civ, D->Id)); return; }
+				Draft.Actor = X->Team[0];
+				for (int32 K = 1; K < X->Team.Num(); ++K) { Draft.People.Add(X->Team[K]); }
+				if (bExplore) { Draft.Tile = X->Tiles.Num() > 0 ? X->Tiles[0] : INDEX_NONE; } else { Draft.Tiles = X->Tiles; }
+				Draft.City = X->Home;
+				Draft.TargetCity = X->TargetCity;
+				if (!X->Id.IsNone()) { Draft.Ids.Add(X->Id); }
+				Draft.Reason = X->Why;
+			}
+			const FCommandResult R = Mode->IssuePlayerCommand(XWEdicts::MakeCommand(World, *D, Draft), Civ);
+			XW_DEV_LOG(TEXT("issue %s: %s %s"), *Args[1], *R.Code, *R.Text);
+			return;
+		}
+		int32 Officials = 0, Adults = 0;
+		for (FPersonHandle H : C->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->bProtagonist) { continue; }
+			if (XWLifeStage::IsAdult(*P)) { ++Adults; }
+			if (XWOffices::GetOffice(World, H)) { ++Officials; }
+		}
+		XW_DEV_LOG(TEXT("probe turn %d court %d: people %d adults %d officials %d, unhandled %d, open sudden %d"), World.GetCurrentTurn(), World.Court.CourtNo,
+			C->People.Num(), Adults, Officials, XWCourtDay::CountUnhandled(World), XWCases::CountOpenSudden(World, Civ));
+		int32 Ok = 0, Locked = 0, Blocked = 0;
+		for (const FEdictDef& D : XWEdicts::GetAll())
+		{
+			if (D.Route != FName(TEXT("Edict")) && D.Route != FName(TEXT("Free"))) { continue; }
+			if (!XWEdicts::IsUnlocked(World, Civ, D)) { ++Locked; XW_DEV_LOG(TEXT("  [locked]  %s"), *D.Id.ToString()); continue; }
+			const bool bExpand = D.Id == FName(TEXT("SendExplore")) || D.Id == FName(TEXT("Explore")) || D.Id == FName(TEXT("SendFoundCity")) || D.Id == FName(TEXT("SendExpedition")) || D.Id == FName(TEXT("SendTrial"));
+			FString Why;
+			bool bOk = false;
+			if (bExpand)
+			{
+				TArray<XWRules::FExpandCandidate> All;
+				XWRules::ListExpandCandidates(World, Civ, D.Id == FName(TEXT("Explore")) ? FName(TEXT("SendExplore")) : D.Id, All, true);
+				int32 N = 0;
+				for (const XWRules::FExpandCandidate& X : All) { if (X.Edict == D.Id && X.Team.Num() > 0) { ++N; } }
+				bOk = N > 0;
+				Why = bOk ? FString::Printf(TEXT("%d candidates"), N) : XWRules::GetExpandBlockReason(World, Civ, D.Id);
+			}
+			else { bOk = XWEdicts::FindLegalDraft(World, Civ, D, nullptr, &Why); }
+			if (bOk) { ++Ok; } else { ++Blocked; }
+			XW_DEV_LOG(TEXT("  %s %s %s"), bOk ? TEXT("[ok]     ") : TEXT("[blocked]"), *D.Id.ToString(), *Why);
+		}
+		XW_DEV_LOG(TEXT("probe: %d ok, %d blocked, %d locked"), Ok, Blocked, Locked);
+	}
+
 	XW_DEV_COMMAND(GXWDevUnitActions, "XW.Unit.Actions", "Lists whether each tile action can be done by this person. Usage: XW.Unit.Actions <person>", UnitActions)
 	XW_DEV_COMMAND(GXWDevUnitAct, "XW.Unit.Act", "Does a tile action once on the tile underfoot. Usage: XW.Unit.Act <person> <action>", UnitAct)
 	XW_DEV_COMMAND(GXWDevTradeOpen, "XW.Trade.Open", "Opens a trade route. Usage: XW.Trade.Open <from city> <to city>", TradeOpen)
@@ -455,6 +529,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "Shows a tile: elevation tier, ramp, distance to land, passability to neighbors. Usage: XW.Tile.Show <tile>", TileShow)
 	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "Lists the story table: kind, trigger, roles, once per story. Usage: XW.Story.List [all] (all = also triggers and condition fields)", StoryList)
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "Explains why a story is met / not met now (condition by condition). Usage: XW.Story.Why <story Id> [person]", StoryWhy)
+	XW_DEV_COMMAND(GXWDevEdictProbe, "XW.Edict.Probe", "Entry check (rules vs UI): for Yog's civ, every edict the player can issue now and why not; expand edicts list candidate counts or the blocking rule; plus officials, unhandled and sudden counts; issue <edict> issues the draft the edict sheet pre-fills. Usage: XW.Edict.Probe [issue <edict Id>]", EdictProbe)
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "Plays a story ignoring trigger and conditions (for UI checks). Usage: XW.Story.Play <story Id> [people...] (bound to roles in order)", StoryPlay)
 	XW_DEV_COMMAND(GXWDevNetShow, "XW.Net.Show", "Relation network (redo 1a): a person's relation book, one line per tie with recent sources and the archived count. Usage: XW.Net.Show <person>", NetShow)
 	XW_DEV_COMMAND(GXWDevNetRules, "XW.Net.Rules", "Relation network (redo 1b): between two people, the type relation and affinity, the first person's personality factors, and the social rules in effect. Usage: XW.Net.Rules <person> <person>", NetRules)

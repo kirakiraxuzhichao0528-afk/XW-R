@@ -557,6 +557,16 @@ namespace Shared
 	}
 
 	// 外神教门滋事、动乱：按城判，比去年
+	/** 赈灾押运的人：本国承办人候选的第一位（城主是王本人时用） */
+	static FPersonHandle FirstReliefCarrier(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FEdictDef* Relief = XWEdicts::Find(TEXT("Relief"));
+		if (!Relief) { return FPersonHandle(); }
+		TArray<XWEdicts::FEdictCandidate> Cands;
+		XWEdicts::GetCandidates(World, Civ, *Relief, Cands);
+		return Cands.Num() > 0 ? Cands[0].Person : FPersonHandle();
+	}
+
 	static void SubmitCityUnrest(FXWWorld& World, FCivilizationHandle Civ, const FMemorialParams& P, const FCivilization* CivData, TFunctionRef<const FPerson*(FPersonHandle)> Ours)
 	{
 		TArray<FCityHandle> Cities;
@@ -577,13 +587,15 @@ namespace Shared
 			}
 			const uint8 Share = City->GetPopulation() > 0 ? static_cast<uint8>(FMath::RoundToInt(100.0f * Other / City->GetPopulation())) : 0;
 			FCityYearSnapshot& Snap = World.Memorials.LastYear.FindOrAdd(CH);
-			const FPersonHandle CultAuthor = Gov.IsSet() ? Gov : HeadOr(World, Civ, TEXT("Inst.ForeignFaith"));
+			FPersonHandle CultAuthor = Gov.IsSet() ? Gov : HeadOr(World, Civ, TEXT("Inst.ForeignFaith"));
+			if (!CultAuthor.IsSet() && World.IsPlayerControlled(Civ)) { CultAuthor = World.GetRulerOf(Civ); }   // 没有城主（王兼城主）也没人主事：直接到王这里
 			if (Share >= FMath::RoundToInt(100.0f * P.CultShare) && Snap.CultPct < FMath::RoundToInt(100.0f * P.CultShare) && CultAuthor.IsSet())
 			{
 				FDraft D;
 				D.Cause = TEXT("CultUnrest");
 				D.Author = CultAuthor;
 				D.Subject = CultAuthor;
+				D.bDirect = CultAuthor == World.GetRulerOf(Civ);   // 直接到王这里的不经人递
 				D.bNoLie = true;
 				D.Proposal.TargetCity = CH;   // 案的主题：这座城（不带提议）
 				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
@@ -594,7 +606,8 @@ namespace Shared
 
 			// 动乱（突发）：民心档掉到骚动或疯乱、去年还不是；城主请赈灾（他押运，数额照人口）
 			const uint8 Level = static_cast<uint8>(XWSerenity::ComputeCityMorale(CH, World).Level);
-			const FPersonHandle UnrestAuthor = Gov.IsSet() ? Gov : Minister(World, Civ);
+			FPersonHandle UnrestAuthor = Gov.IsSet() ? Gov : Minister(World, Civ);
+			if (!UnrestAuthor.IsSet() && World.IsPlayerControlled(Civ)) { UnrestAuthor = World.GetRulerOf(Civ); }   // 没有城主（王兼城主）也没有首辅：直接到王这里
 			if (Level >= static_cast<uint8>(ESerenityLevel::Turmoil) && Snap.Morale < static_cast<uint8>(ESerenityLevel::Turmoil) && UnrestAuthor.IsSet())
 			{
 				FDraft D;
@@ -602,9 +615,10 @@ namespace Shared
 				D.Author = UnrestAuthor;
 				D.Subject = UnrestAuthor;
 				D.bNoLie = true;
+				D.bDirect = UnrestAuthor == World.GetRulerOf(Civ);   // 直接到王这里的不经人递，押运的人另挑
 				D.Proposal = EdictProposal(TEXT("Relief"), FPersonHandle());
 				D.Proposal.TargetCity = CH;
-				D.Proposal.Actor = UnrestAuthor;
+				D.Proposal.Actor = D.bDirect ? FirstReliefCarrier(World, Civ) : UnrestAuthor;
 				D.Proposal.Amount = FMath::RoundToFloat(City->GetPopulation() * P.UnrestReliefPerPop);
 				D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(CH)));
 				D.Args.Add(RawArg(TEXT("Morale"), GetSerenityLevelName(static_cast<ESerenityLevel>(Level))));

@@ -3,6 +3,8 @@
 #include "UI/C3/SXWMarketPanel.h"
 
 #include "UI/C3/SXWCityPage.h"
+#include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -58,15 +60,15 @@ namespace XWC3MarketImpl
 	{
 		return [Title, Lines](int32) { FTipContent C; C.Title = Title; for (const FText& L : Lines) { C.Rows.Add(Label(L, Sans(ESize::M), XWTheme::Text, true, 300.f)); } return C; };
 	}
-	TSharedRef<SWidget> LaterJump(const FText& InText, int32 Step)
+	/** 直达编年史（集市一类的记录） */
+	TSharedRef<SWidget> ChronicleJump(const FText& InText)
 	{
-		return WithTip(Label(InText, Sans(ESize::S), Dim), TipOf(InText, { XWTheme::Fmt(TEXT("UI.Market.LaterStep"), TEXT("N"), I(Step)) }));
+		return SNew(SLink).Text(InText).Font(Sans(ESize::S)).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3Chronicle::Open(XWC3Chronicle::EFilter::All); }));
 	}
 
 	void SelectPerson(FPersonHandle P)
 	{
-		UWorld* W = GWorld;
-		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->SelectPerson(P); }
+		XWC3Person::Open(P);   // 开人物面板（叠在这一页上面，看得见）
 	}
 	TSharedRef<SWidget> PersonLink(const FXWWorld& W, FPersonHandle P)
 	{
@@ -395,7 +397,7 @@ namespace XWC3MarketImpl
 		if (Last) { Tip = { XWTheme::Fmt(TEXT("UI.Market.LastTip"), TEXT("Venue"), FText::FromString(Last->SubjectName), TEXT("Y"), I(YearOf(W, Last->Turn)), TEXT("N"), I(Last->Count), TEXT("Gold"), N0(Last->Amount)), T(TEXT("UI.Market.OursBoughtUnknown")) }; }
 		Right->AddSlot().AutoHeight()[SNew(SGroup).Id(TEXT("Last")).Title(T(TEXT("UI.Market.Last"))).Summary(SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f)[Last ? WithTip(Label(Sum, Sans(ESize::M), Dim), TipOf(T(TEXT("UI.Market.Last")), Tip)) : Label(Sum, Sans(ESize::M), Dim)]
-			+ SHorizontalBox::Slot().AutoWidth()[LaterJump(T(TEXT("UI.Market.JumpChronicle")), 16)])[SNullWidget::NullWidget]];
+			+ SHorizontalBox::Slot().AutoWidth()[ChronicleJump(T(TEXT("UI.Market.JumpChronicle")))])[SNullWidget::NullWidget]];
 	}
 
 	TSharedRef<SWidget> SMarket::Auction(const FXWWorld& W, bool& bOutbid)

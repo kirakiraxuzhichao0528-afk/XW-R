@@ -412,7 +412,7 @@ namespace
 		if (!Jobs[0].Id.IsNone()) { E.Ids.Add(Jobs[0].Id); }
 		E.Reason = Why;
 		E.Delegate = SendContext().Delegate.IsSet() ? SendContext().Delegate : CityHandlerFor(World, Jobs[0]);   // 经手人；改良由城主经手
-		if (!E.Delegate.IsSet() && World.IsPlayerControlled(P->Civilization) && Jobs[0].Kind == EPersonJobKind::Improve) { return false; }   // 犹格之国的城没人经手：今年不派
+		if (!E.Delegate.IsSet() && World.IsPlayerControlled(P->Civilization) && Jobs[0].Kind == EPersonJobKind::Improve) { E.Source = ECommandSource::Rule; }   // 犹格之国的城没人经手：以王本人的授权由规则照办（讨价还价照规则答）
 		FCommandResult R = XWAIDecisions::IssueAsKing(World, E);   // 讨价还价不替玩家答：机构代下的按拖延算，王亲自下的进谕令单
 		XWDiag::Count(TEXT("SendEdict"), FName(*(E.Id.ToString() + TEXT(".") + (R.bOk ? FString(TEXT("Ok")) : R.Code))), P->Civilization.Index);
 		return R.bOk;
@@ -656,6 +656,10 @@ FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivili
 /** 这座城还能再派几个人出去：⌊(城里 + 在外) ÷ 外派人口比⌋ − 在外，且城里至少留够；城边看得见敌人时不派（一出城就会回撤） */
 int32 DispatchRoom(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
 {
+	if (SendContext().bPlayer)   // 玩家列候选：城里留够最少的人就行（外派比例与附近有敌是 AI 的谨慎）
+	{
+		return City.Citizens.Num() - static_cast<int32>(XWAIRules::GetThreshold(TEXT("MinStayInCity")));
+	}
 	const int32 Danger = static_cast<int32>(XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"))) + 1;
 	if (VisibleThreatTiles(World, City.Civilization).ContainsByPredicate([&World, &City, Danger](int32 T) { return World.GetGrid().GetDistance(T, City.CenterTile) <= Danger; }))
 	{

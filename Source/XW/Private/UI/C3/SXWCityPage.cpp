@@ -2,6 +2,13 @@
 
 #include "UI/C3/SXWCityPage.h"
 
+#include "UI/C3/SXWChroniclePanel.h"
+#include "UI/C3/SXWDiplomacyPage.h"
+#include "UI/C3/SXWErrandsPanel.h"
+#include "UI/C3/SXWMarketPanel.h"
+#include "UI/C3/SXWRegimePanel.h"
+#include "UI/C3/SXWTileCard.h"
+#include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Widgets.h"
@@ -160,18 +167,18 @@ namespace XWC3CityImpl
 			return C;
 		};
 	}
-	/** 还没做的那一步：灰着的金字链接，悬停写「第 N 步」 */
-	TSharedRef<SWidget> LaterJump(const FText& InText, int32 Step)
+	/** 直达链接：点了开对应的面板（集市、教廷、外交、差事、编年史） */
+	TSharedRef<SWidget> GoJump(const FText& InText, FSimpleDelegate Go)
 	{
-		return WithTip(Label(InText, Sans(ESize::S), Dim), TipOf(InText, { XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(Step)) }));
+		return SNew(SLink).Text(InText).Font(Sans(ESize::S)).OnClicked(Go);
 	}
 
 	// --- 右键菜单（界面风格卡「右键菜单」；权能项灰着，悬停写「第 11 步」） --------------------
 
+	/** 点人名：开人物面板（叠在城市面板上面，看得见） */
 	void SelectPerson(FPersonHandle P)
 	{
-		UWorld* W = GWorld;
-		if (AXWDemoPlayerController* PC = W ? Cast<AXWDemoPlayerController>(W->GetFirstPlayerController()) : nullptr) { PC->SelectPerson(P); }
+		XWC3Person::Open(P);
 	}
 
 	void FocusCity(FCityHandle C)
@@ -187,7 +194,6 @@ namespace XWC3CityImpl
 		M.Icon = Icon; M.Text = InText; M.Note = Note; M.bPower = bPower; M.bEnabled = bEnabled; M.bSeparatorBefore = bSep; M.OnClicked = Click;
 		return M;
 	}
-	FText Later11() { return XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(11)); }
 
 	TSharedRef<SWidget> MenuHead(const FText& Name, const FText& Sub)
 	{
@@ -196,22 +202,10 @@ namespace XWC3CityImpl
 			+ SVerticalBox::Slot().AutoHeight()[Label(Sub, Sans(ESize::ExtraSmall), Dim)];
 	}
 
+	/** 人的右键菜单：全游戏同一张（人物面板那一张：查看、听心声、召见、权能……） */
 	TSharedRef<SWidget> PersonMenu(FPersonHandle P)
 	{
-		const FXWWorld* W = XWC3Court::World();
-		FText Sub;
-		if (W)
-		{
-			const FCityHandle In = W->GetCities().GetCityOf(P);
-			Sub = In.IsSet() ? CityName(*W, In) : FText::GetEmpty();
-		}
-		TArray<FMenuItem> Items;
-		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewPerson")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); })));
-		Items.Add(Item(TEXT("listen"), T(TEXT("UI.City.Menu.Listen")), Later11(), true, false, true));
-		Items.Add(Item(TEXT("summon"), T(TEXT("UI.City.Menu.Summon")), T(TEXT("UI.City.Menu.SummonWhy")), false, false, false));
-		Items.Add(Item(TEXT("presence"), T(TEXT("UI.City.Menu.Presence")), Later11(), true, false, false));
-		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); })));
-		return ContextMenu(MenuHead(W ? PersonName(*W, P) : FText::GetEmpty(), Sub), Items);
+		return XWC3Person::MakeMenu(P);
 	}
 
 	TSharedRef<SWidget> CityMenu(FCityHandle C);
@@ -266,9 +260,8 @@ namespace XWC3CityImpl
 		const bool bOurs = X && X->Civilization == XWC3Court::YogCiv();
 		TArray<FMenuItem> Items;
 		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCity")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([C]() { XWC3City::Open(C); })));
-		Items.Add(Item(TEXT("listen"), T(TEXT("UI.City.Menu.Omniscience")), Later11(), true, false, true));
-		Items.Add(Item(TEXT("presence"), T(TEXT("UI.City.Menu.Presence")), Later11(), true, false, false));
-		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.TileInfo")), XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(20)), false, false, true));
+		const int32 Center = X ? X->CenterTile : INDEX_NONE;
+		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.TileInfo")), FText::GetEmpty(), false, Center != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Center]() { XWC3Tile::Open(Center); })));
 		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.Locate")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([C]() { FocusCity(C); })));
 		return ContextMenu(MenuHead(W ? CityName(*W, C) : FText::GetEmpty(), T(bOurs ? TEXT("UI.City.Menu.OurCity") : TEXT("UI.City.Menu.TheirCity"))), Items);
 	}
@@ -278,9 +271,7 @@ namespace XWC3CityImpl
 		const FXWWorld* W = XWC3Court::World();
 		const FCityHandle Owner = W ? W->GetCities().GetTileOwner(Tile) : FCityHandle();
 		TArray<FMenuItem> Items;
-		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.TileInfo")), XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(20)), false, false, false));
-		Items.Add(Item(TEXT("listen"), T(TEXT("UI.City.Menu.Omniscience")), Later11(), true, false, true));
-		Items.Add(Item(TEXT("presence"), T(TEXT("UI.City.Menu.Presence")), Later11(), true, false, false));
+		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.TileInfo")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Tile]() { XWC3Tile::Open(Tile); })));
 		if (Owner.IsSet()) { Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCity")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([Owner]() { XWC3City::Open(Owner); }))); }
 		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.Locate")), FText::GetEmpty(), false, true, !Owner.IsSet(), FSimpleDelegate::CreateLambda([Tile]() { XWC3Court::FocusTile(Tile); })));
 		return ContextMenu(MenuHead(Name, Sub), Items);
@@ -291,9 +282,9 @@ namespace XWC3CityImpl
 		const FXWWorld* W = XWC3Court::World();
 		const FCityHandle Capital = W ? W->GetCities().GetCapitalOf(Civ) : FCityHandle();
 		TArray<FMenuItem> Items;
-		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCiv")), XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(17)), false, false, false));
+		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCiv")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, Civ); })));
 		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.LocateCapital")), FText::GetEmpty(), false, Capital.IsSet(), true, FSimpleDelegate::CreateLambda([Capital]() { FocusCity(Capital); })));
-		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.Chronicle")), XWTheme::Fmt(TEXT("UI.City.LaterStep"), TEXT("N"), I(16)), false, false, false));
+		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.Chronicle")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Chronicle::FFocus F; F.CivA = Civ; XWC3Chronicle::Open(XWC3Chronicle::EFilter::Civ, F); })));
 		return ContextMenu(MenuHead(W ? CivName(*W, Civ) : FText::GetEmpty(), FText::GetEmpty()), Items);
 	}
 
@@ -803,7 +794,7 @@ namespace XWC3CityImpl
 			const float Need = FMath::Max(0.f, XWBorders::GetCultureCost(W, City) - C.CultureStockpile);
 			List->AddSlot().AutoHeight().Padding(FMargin(4.f, 4.f))[Para(XWTheme::Fmt(TEXT("UI.City.CultureNext"), TEXT("N"), N0(Need)))];
 		}
-		return SNew(SBlock).Id(TEXT("Sources")).Title(T(TEXT("UI.City.BlockSources"))).bDot(false).Summary(Sum).Jump(LaterJump(T(TEXT("UI.City.JumpMarket")), 20))[List];
+		return SNew(SBlock).Id(TEXT("Sources")).Title(T(TEXT("UI.City.BlockSources"))).bDot(false).Summary(Sum).Jump(GoJump(T(TEXT("UI.City.JumpMarket")), FSimpleDelegate::CreateLambda([]() { XWC3Market::Open(); })))[List];
 	}
 
 	/** 年账表下面有才出的几行：欠俸、这座城的祈愿、减免与大赦、封地抽成、城里存的东西 */
@@ -847,7 +838,7 @@ namespace XWC3CityImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.Stored"), TEXT("N"), I(Stored.Num()), TEXT("List"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")))), TEXT("More"), More))]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[LaterJump(T(TEXT("UI.City.JumpMarket")), 20)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[GoJump(T(TEXT("UI.City.JumpMarket")), FSimpleDelegate::CreateLambda([]() { XWC3Market::Open(); }))]
 			];
 		}
 	}
@@ -887,7 +878,7 @@ namespace XWC3CityImpl
 		}
 		const FCityHandle Cap = W.GetCities().GetCapitalOf(XWC3Court::YogCiv());
 		const float Treasury = XWHoldings::Get(W, XWHoldings::OfCity(W, Cap), EYieldType::Gold);
-		TSharedRef<SWidget> Jump = LaterJump(XWTheme::Fmt(TEXT("UI.City.JumpChurch"), TEXT("N"), N0(Treasury)), 14);
+		TSharedRef<SWidget> Jump = GoJump(XWTheme::Fmt(TEXT("UI.City.JumpChurch"), TEXT("N"), N0(Treasury)), FSimpleDelegate::CreateLambda([]() { XWC3Regime::Open(); }));
 
 		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 		if (!bInside) { List->AddSlot().AutoHeight()[Unknown()]; }
@@ -1226,7 +1217,7 @@ namespace XWC3CityImpl
 					[CompareBar(T(TEXT("UI.City.Votes")), T(TEXT("UI.City.DefectLine")), FMath::Clamp(DefectLine > 0.f ? Poll.Share / DefectLine * 0.5f : 0.f, 0.f, 1.f), T(RiskKey),
 						XWTheme::Fmt(TEXT("UI.City.VotesApprox"), TEXT("Share"), N0(Poll.Share * 100.f), TEXT("Line"), N0(DefectLine * 100.f)), 220.f)];
 				if (Poll.Cities > 1) { R->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.City.PollTerritory"), TEXT("N"), I(Poll.Cities)), Sans(ESize::S), Dim)]; }
-				R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[LaterJump(XWTheme::Fmt(TEXT("UI.City.JumpDiplo"), TEXT("Civ"), CivName(W, Poll.LeaningTo)), 17)];
+				R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[GoJump(XWTheme::Fmt(TEXT("UI.City.JumpDiplo"), TEXT("Civ"), CivName(W, Poll.LeaningTo)), FSimpleDelegate::CreateLambda([Civ = Poll.LeaningTo]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, Civ); }))];
 			}
 			else { R->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[Label(T(TEXT("UI.City.RiskNone")), Sans(ESize::M), XWTheme::Text)]; }
 			BodyBox->AddSlot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[R];
@@ -1236,7 +1227,7 @@ namespace XWC3CityImpl
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.City.CultLine"), TEXT("N"), I(Last ? Last->CultPct : 0)), Sans(ESize::M), XWTheme::Text)]
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[LaterJump(T(TEXT("UI.City.JumpFaith")), 16)]   // 做好后开编年史、带筛选「神」
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[GoJump(T(TEXT("UI.City.JumpFaith")), FSimpleDelegate::CreateLambda([C = City]() { XWC3Chronicle::FFocus F; F.City = C; XWC3Chronicle::Open(XWC3Chronicle::EFilter::All, F); }))]   // 做好后开编年史、带筛选「神」
 		];
 		// 心气最低三人
 		{
@@ -1353,7 +1344,7 @@ namespace XWC3CityImpl
 			const FErrand* E = XWErrands::FindActiveOf(*WP, P);
 			const FErrandKindDef* K = E ? XWErrands::FindKind(E->Kind) : nullptr;
 			return K ? FText::FromString(K->DisplayName) : FText::GetEmpty();
-		}, TEXT("pframe"), LaterJump(T(TEXT("UI.City.JumpErrands")), 15));
+		}, TEXT("pframe"), GoJump(T(TEXT("UI.City.JumpErrands")), FSimpleDelegate::CreateLambda([]() { XWC3Errands::Open(); })));
 		TArray<FPersonHandle> Rest = Idle;
 		Rest.Append(Minor);
 		Group(TEXT("UI.City.GroupIdle"), Rest, [WP, &Minor](FPersonHandle P)
@@ -1576,7 +1567,7 @@ namespace XWC3CityImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Para(XWTheme::Fmt(TEXT("UI.City.RecentHead"), TEXT("List"), Recent.Num() > 0 ? FText::FromString(FString::Join(Recent, *XWText::Str(TEXT("Common.ListSep")))) : T(TEXT("UI.City.None"))))]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[LaterJump(T(TEXT("UI.City.JumpChronicle")), 16)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[GoJump(T(TEXT("UI.City.JumpChronicle")), FSimpleDelegate::CreateLambda([C = City]() { XWC3Chronicle::FFocus F; F.City = C; XWC3Chronicle::Open(XWC3Chronicle::EFilter::All, F); }))]
 			];
 		TSharedRef<SHorizontalBox> Sum = SNew(SHorizontalBox);
 		if (!ActiveLine.IsEmpty()) { Sum->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)[Label(ActiveLine, Sans(ESize::M), Bad)]; }

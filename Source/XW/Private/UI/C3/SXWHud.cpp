@@ -71,6 +71,22 @@ namespace XWC3HudImpl
 	const FName AimRange(TEXT("C3.PowerAim"));
 
 	/** 选目标时亮紫的格：本国的人站着的格与本国的城心（无所不知、无处不在要那一格有本国神仆；准不准以指令层检查为准） */
+	/** 选格的权能在这一格下哪条令（万子同感要那一格站着人；没有返回 Verb = Num） */
+	FXWCommand AimCommand(const FXWWorld& W, EYogAbility A, int32 Tile)
+	{
+		FXWCommand C;
+		C.Issuer = W.GetProtagonist();
+		C.Source = ECommandSource::Player;
+		if (A == EYogAbility::Omniscience) { C.Verb = ECommandVerb::YogPresence; C.Tile = Tile; }
+		else if (A == EYogAbility::Omnipresence) { C.Verb = ECommandVerb::YogOmnipresence; C.Tile = Tile; }
+		else if (A == EYogAbility::KinSense)   // 万子同感：那一格站着的人
+		{
+			W.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!C.Target.IsSet() && P.IsOnMap() && P.TileIndex == Tile && !P.IsMonster()) { C.Target = H; } });
+			if (C.Target.IsSet()) { C.Verb = ECommandVerb::YogPanel; }
+		}
+		return C;
+	}
+
 	void ShowAimTiles()
 	{
 		const FXWWorld* W = XWC3Court::World();
@@ -83,7 +99,14 @@ namespace XWC3HudImpl
 		TArray<FCityHandle> Cities;
 		W->GetCities().GetCitiesOf(Civ, Cities);
 		for (FCityHandle C : Cities) { if (const FCity* P = W->GetCities().Find(C)) { Tiles.Add(P->CenterTile); } }
-		H->SetRange(AimRange, Tiles.Array(), FLinearColor(0.61f, 0.48f, 0.94f, 0.40f));
+		TArray<int32> Legal;   // 只亮规则认的格（主角自己的格、已经在那里的城心不亮）
+		for (int32 T : Tiles)
+		{
+			const FXWCommand C = AimCommand(*W, Aim(), T);
+			if (C.Verb != ECommandVerb::Num && XWCommand::Check(*W, C).bOk) { Legal.Add(T); }
+		}
+		Legal.Sort();
+		H->SetRange(AimRange, Legal, FLinearColor(0.61f, 0.48f, 0.94f, 0.40f));
 	}
 	void EndAim()
 	{
@@ -383,7 +406,7 @@ namespace XWC3HudImpl
 							[XWC3::Keys({ { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Hud.KeyRack")), XWText::Get(TEXT("UI.Hud.KeyRackDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]]
 						// 图例展开时换图例那套键位（样张 33）
 						+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return XWC3Lens::IsLegendOpen() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
-							[XWC3::Keys({ { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyMark")) }, { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyLens")) } })]]
+							[XWC3::Keys({ { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyMark")) }, { XWText::Get(TEXT("UI.Hud.KeyRight")), XWText::Get(TEXT("UI.Hud.KeyRightDo")) }, { XWText::Get(TEXT("UI.Overlay.KeyLeft")), XWText::Get(TEXT("UI.Overlay.KeyLens")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]]
 					]
 				]
 			];
@@ -586,6 +609,7 @@ namespace XWC3HudImpl
 			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 			if (bDue)
 			{
+				V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 0.f, 6.f)[Keys({ { FText::FromString(TEXT("Enter")), XWTheme::Fmt(TEXT("UI.Hud.EnterCourt"), TEXT("N"), XWText::Int(CourtNo)) } })];   // 键帽贴着主钮
 				V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(300.f).Text(XWTheme::Fmt(TEXT("UI.Hud.EnterCourt"), TEXT("N"), XWText::Int(CourtNo))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Hud::PressEndYear))];
 				return V;
 			}
@@ -604,6 +628,7 @@ namespace XWC3HudImpl
 					[Label(XWTheme::Fmt(TEXT("UI.Hud.NeedSudden"), TEXT("N"), XWText::Int(Sudden)), Sans(ESize::S, true), Bad)]
 				];
 			}
+			if (Sudden == 0 && !bEnding) { V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 0.f, 0.f, 6.f)[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Hud.EndYear")) } })]; }   // 键帽贴着主钮
 			V->AddSlot().AutoHeight()[SNew(SButtonC3).Kind(EButton::FoldMain).Width(260.f).Text(XWText::Get(TEXT("UI.Hud.EndYear"))).bEnabled(Sudden == 0 && !bEnding).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Hud::PressEndYear))];
 			return V;
 		}
@@ -777,19 +802,16 @@ namespace XWC3Hud
 		const EYogAbility A = Aim();
 		const FXWWorld* W = XWC3Court::World();
 		if (A == EYogAbility::Num || !W || Tile == INDEX_NONE) { return; }
-		FXWCommand C;
-		if (A == EYogAbility::Omniscience) { C.Verb = ECommandVerb::YogPresence; C.Tile = Tile; }
-		else if (A == EYogAbility::Omnipresence) { C.Verb = ECommandVerb::YogOmnipresence; C.Tile = Tile; }
-		else if (A == EYogAbility::KinSense)   // 万子同感：那一格站着的人
+		const FXWCommand C = AimCommand(*W, A, Tile);
+		if (C.Verb == ECommandVerb::Num)   // 万子同感点的格上没站着人
 		{
-			W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!C.Target.IsSet() && P.IsOnMap() && P.TileIndex == Tile && !P.IsMonster()) { C.Target = H; } });
-			if (!C.Target.IsSet()) { return; }
-			C.Verb = ECommandVerb::YogPanel;
+			if (AXWDemoPlayerController* PC = Controller()) { PC->ShowToast(XWText::Get(TEXT("UI.Hud.AimNoPerson")), true); }
+			return;
 		}
-		else { return; }
 		const FCommandResult R = XWC3Court::Issue(C);
 		UE_LOG(LogXW, Log, TEXT("[XW.UI] power %s at %d: %s %s"), GetCommandVerbId(C.Verb), Tile, *R.Code, *R.Text);
-		if (R.bOk) { EndAim(); }
+		if (R.bOk) { EndAim(); return; }
+		if (AXWDemoPlayerController* PC = Controller()) { PC->ShowToast(FText::FromString(R.Text), true); }   // 用不了：说原因，还在选格
 	}
 
 	bool IsAiming() { return Aim() != EYogAbility::Num || XWC3AllGates::IsActive(); }
@@ -807,9 +829,17 @@ namespace XWC3Hud
 		const FXWWorld* W = XWC3Court::World();
 		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
 		if (!W || XWCourtDay::IsInCourt(*W) || XWC3Court::IsEndingYear()) { return; }
-		if (H.IsValid() && (H->HasAny(SXWLayerHost::ELayer::Page) || H->HasAny(SXWLayerHost::ELayer::Card) || H->HasAny(SXWLayerHost::ELayer::Modal))) { return; }
+		if (H.IsValid() && (H->HasAny(SXWLayerHost::ELayer::Page) || H->HasAny(SXWLayerHost::ELayer::Panel) || H->HasAny(SXWLayerHost::ELayer::Card) || H->HasAny(SXWLayerHost::ELayer::Modal)))
+		{
+			if (AXWDemoPlayerController* PC = Controller()) { PC->ShowToast(XWText::Get(TEXT("UI.Hud.EndYearCovered"))); }   // 面板开着：先关面板，不顺手结束这一年
+			return;
+		}
 		if (XWC3Court::IsCourtDue()) { XWC3CourtDialogs::ShowEntry(); return; }   // 进入临世优先
-		if (XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()) > 0) { return; }
+		if (const int32 Sudden = XWCases::CountOpenSudden(*W, XWC3Court::YogCiv()); Sudden > 0)
+		{
+			if (AXWDemoPlayerController* PC = Controller()) { PC->ShowToast(XWTheme::Fmt(TEXT("UI.Hud.NeedSudden"), TEXT("N"), XWText::Int(Sudden)), true); }
+			return;
+		}
 		XWC3Court::EndYear();
 	}
 

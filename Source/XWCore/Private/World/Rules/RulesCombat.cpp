@@ -642,7 +642,7 @@ void DispatchExpedition(FXWWorld& World, FCivilizationHandle CivHandle, FRuleSta
 		const FPerson* P = World.GetEntities().FindPerson(J.Key);
 		if (J.Value.Kind == EPersonJobKind::Expedition && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); Targeted.Add(J.Value.TargetTile); }
 	}
-	if (Teams.Num() >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExpeditions"), Civ))) { return; }
+	if (!SendContext().bPlayer && Teams.Num() >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExpeditions"), Civ))) { return; }   // 玩家列候选不限同时几队
 
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(CivHandle, Cities);

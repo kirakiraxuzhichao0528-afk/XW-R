@@ -140,6 +140,17 @@ namespace
 				D.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
 				if (!D.Unlock.IsNone() && !XWInstitutions::Find(D.Unlock)) { OutErrors.Add(T.Where(Row, TEXT("Unlock")) + TEXT(" unknown institution")); }
 			}
+			if (const int32 FieldsCol = T.FindColumn(TEXT("Fields")); FieldsCol != INDEX_NONE)   // 除了对象与承办人还要填的栏
+			{
+				TArray<FString> Parts;
+				T.Get(Row, FieldsCol).TrimStartAndEnd().ParseIntoArray(Parts, TEXT("|"), true);
+				for (const FString& Part : Parts)
+				{
+					const FName F(*Part.TrimStartAndEnd());
+					if (!GetFieldIds().Contains(F)) { OutErrors.Add(T.Where(Row, TEXT("Fields")) + TEXT(" unknown field: ") + Part); continue; }
+					D.Fields.Add(F);
+				}
+			}
 			if (D.Route == FName(TEXT("Edict")) && !FindKind(D.Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" not in EdictKinds.csv: ") + D.Kind.ToString()); }
 			if (D.Settle == EEdictSettle::Errand && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }

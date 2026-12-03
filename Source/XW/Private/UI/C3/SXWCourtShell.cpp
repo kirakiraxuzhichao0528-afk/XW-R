@@ -428,6 +428,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 			return XWTheme::Fmt(TEXT("UI.Court.EdictLeft"), TEXT("N"), XWText::Int(W ? FMath::Max(0, XWParams::Get<FEdictParams>().CourtUses - W->Court.EdictsUsed) : 0));
 		}),
 		true, FSimpleDelegate::CreateLambda([this]() { if (!XWC3Guide::IsBlocking() && !bMapMode) { XWC3Edict::OpenFull(); } }));   // 谕令单完整版
+	XWC3Guide::Mark(TEXT("Court.Edict"), Edict);   // 教学：任命第一位神官
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight()
 		[

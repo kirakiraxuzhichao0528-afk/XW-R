@@ -51,8 +51,8 @@ Command.BadVerb,不认识的动词
 Command.AutoBattle,仗由各人自己打，王不指挥任何一场仗
 Command.Blocked,无法进入该地块（已被占据、他国领土禁止通行或地形不可通行）
 Command.CannotPlace,无法在此建造
-Command.DealFailed,外交提议下不了（见规格 13）
-Command.DiploFailed,外交指令下不了（见规格 13）
+Command.DealFailed,这项外交提议现在下不了（没见过对方、对方不肯或局面不允许）
+Command.DiploFailed,这道外交令现在下不了（没见过对方、不在交战就不能议和，或局面不允许）
 Command.InBattle,交战中不能待命，轮到此人时请选择空过
 Command.InBattle2,交战中不能托管
 Command.InTerritory,不能在城市领土内建城（本国领土也不行）
@@ -837,7 +837,7 @@ Command.EdictCannotInherit,这座城不是待袭的封地，或他不能承袭
 Command.TalkNotYog,只有主角能主持
 Command.TalkBadKind,没有这种场；召见走敕令「召见」
 Command.TalkNotNow,现在不是这一段
-Command.TalkNoCase,议题不是一卷还开着的本国案
+Command.TalkNoCase,这一场没有议题（或那一卷已经结了），只能谈、定不了事。要拍板，进场前选一份祈愿作议题
 Command.TalkNoOne,要先点几个人进来
 Command.TalkPokerFace,开着喜怒不形于色：脸色不显示
 Command.TalkBadFace,没有这种脸色
@@ -847,7 +847,7 @@ Command.TalkFull,人已经满了
 Command.TalkNotSeen,王没看过这份文书
 Command.TalkNoFile,这份文书不在群文件里
 Command.TalkCannotDecide,这种场只谈不定
-Command.TalkNeedsInstitution,机构还没立起来，这一场还不能定
+Command.TalkNeedsInstitution,这一场要拍板得先立起管这件事的机构（在教廷页看还差哪个），现在只能谈
 Command.TalkBadAct,没有这个动作
 Talk.Say.Support.Said,仆以为此事可行，愿附议。
 Talk.Say.Support.Inner,顺着说总没错。
@@ -1058,3 +1058,44 @@ Case.Preview.Draft.Exec,律典庭当场拟一组敕令，递进这一卷
 Case.Preview.Amend.Exec,照一本的提议改了再下（谕令单在第 6 步做）
 # C3 10b：开临世的拒绝原因
 Command.CourtNotDue,需要：到了临世的时候
+Edict.Field.Seats,{N} / {Max} 席
+Edict.Field.DutyNow,现由 {Who} 担着
+Edict.Field.DutyEmpty,无人担着
+Edict.Field.ModeExile,流放对方
+Edict.Field.ModeDemote,贬斥对象
+Edict.Field.DiedYear,第 {N} 年故去
+Edict.Field.Goods.Appeasement,安抚物
+Edict.Field.Goods.Equipment,装备
+Edict.Field.CaseNo,第 {N} 号案
+Edict.Field.NoChoice,眼下没有可选的{Field}
+Edict.Field.NoActor,眼下没有能承办的人
+Edict.Field.NoTarget,眼下没有能下的对象
+Edict.Field.Name.Office,官职
+Edict.Field.Name.Duty,职守
+Edict.Field.Name.Policy,国策
+Edict.Field.Name.Luxury,奇珍
+Edict.Field.Name.Item,赐的物品
+Edict.Field.Name.Partner,另一人
+Edict.Field.Name.Mode,做法
+Edict.Field.Name.Fief,封地
+Edict.Field.Name.Deceased,故人
+Edict.Field.Name.Rank,爵等
+Edict.Field.Name.Goods,买什么
+Edict.Field.Name.Star,传授的星
+Edict.Field.Name.Case,哪一案
+Edict.Field.Name.Amount,金额
+Edict.Field.Name.Foreign,别国的人
+Edict.Field.Name.Officials,官员
+Edict.Field.Name.Plan,营建项目
+Edict.Field.Name.Officer,被换下的官
+Edict.Field.Name.OtherCiv,对方之国
+Rule.Block.Locked,还没解锁「再建新城」
+Rule.Block.NoRoom,城里人太少：派出去以后城里留不够人
+Rule.Block.NoWorker,城里没有能派的成年人（都在办差，或是城主）
+Rule.Block.NoSite,附近没有能建城的地方：要离别的城够远、已经探明、走得到
+Rule.Block.None,附近没有目标，或没有能派的人
+Rule.Block.None.SendExpedition,附近没有看得见的怪物巢穴，或没有能派的人
+Rule.Block.None.Explore,没有发现还没探完的探索点，或没有能派的人
+Rule.Block.None.SendTrial,附近没有看得见的神迹，或没有能派的人
+Rule.Block.None.SendExplore,没有能去探查的地方，或没有能派的人
+Command.CaseProposalBlocked,准不了：奏章里的提议下不成（{Why}）。可以「改」或「驳」

@@ -810,8 +810,7 @@ namespace XWC3ShellPages
 		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
 		if (H.IsValid())
 		{
-			while (H->HasAny(SXWLayerHost::ELayer::Modal)) { H->Pop(SXWLayerHost::ELayer::Modal); }
-			while (H->HasAny(SXWLayerHost::ELayer::Card)) { H->Pop(SXWLayerHost::ELayer::Card); }
+			while (H->HasAny(SXWLayerHost::ELayer::Modal)) { H->Pop(SXWLayerHost::ELayer::Modal); }   // 暂停菜单自己的确认框；卡片层不是它开的，不动
 			if (PauseLive().IsValid()) { H->Pop(SXWLayerHost::ELayer::Panel); }
 		}
 		PauseLive().Reset();

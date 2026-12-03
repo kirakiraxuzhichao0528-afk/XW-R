@@ -143,7 +143,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
-			// 首都也照城主树排（犹格之国不操作也照常转；玩家亲自管首都排产走「指派专人」，还没做）
+			// 首都也照城主树排：犹格之国的首都开局由主角负责（城主树照常排），临世里可以「指派专人」改派首都营建
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
@@ -152,7 +152,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			if (CityObs.bIssuerIsKing)   // 城主空缺或出城：教区署主事代排，没立由内殿执事院主事；都没人：犹格之国今年不排，别国的王自己排
 			{
 				StandIn = CityStandIn(World, Civ);
-				if (!StandIn.IsSet() && World.IsPlayerControlled(Civ)) { continue; }
+				// 没人代排：犹格之国以王本人的授权照规则排（别国的王自己排），不空一年
 			}
 			TArray<FXWCommand> Orders;
 			XW_TICK(DecideGovernor(World, CityObs, World.GetRandom(EXWRandom::Rules), Orders, &Skip));

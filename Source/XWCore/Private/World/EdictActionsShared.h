@@ -43,6 +43,8 @@ namespace Shared
 	FCityPlanItem PlanItemOf(const FXWCommand& C);
 	FHolder PayerOf(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
 	FCommandResult CheckAssignDuty(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
+	/** 指派专人能派的几件职守（表序） */
+	TConstArrayView<FName> GetDutyKinds();
 	FName EdictOfGoal(FName Goal);
 	const FDeceasedRecord* OwnDeceased(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H);
 	bool IsOwnPrisoner(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H);

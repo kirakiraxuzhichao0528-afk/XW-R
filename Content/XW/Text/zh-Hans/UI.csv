@@ -208,6 +208,7 @@ UI.Court.KeyEnterLeft,Enter / 左键
 UI.Court.KeyEnter,进入
 UI.Court.Nothing,无事
 UI.Court.NothingFlavor,凡人尚不敢惊扰你。
+UI.Court.NothingNoOfficial,你身边还没有一位神官，没人替你递奏章。在左下「敕令」的「任官 · 任免」里任命内殿执事长，往后的奏章由内殿执事长递上来。
 UI.Court.PageLater,这一段的页在第 {Step} 步做
 UI.Court.Back,返回
 UI.Court.NeedInst,需要：设立{Institution}
@@ -269,8 +270,9 @@ UI.Tutorial.Placeholder,台词占位：犹格的口吻，循环做完后和剧�
 UI.Tutorial.PlaceholderShort,台词占位。
 UI.Tutorial.Open,这是第一次临世，在第 1 年之前。往后每五年，你都会回到这里。
 UI.Tutorial.Uses,每一次临世，你能下三道敕令，召见两次。用一次，这里就灭一格；灭尽了，便只能等下一次临世。
+UI.Tutorial.Appoint,你身边还没有一位神官。没有神官，就没有人替你递奏章、管机构。点左下「敕令」，在「任官 · 任免」里选「任命官职」，先把内殿执事长定下来。任命官职不占三道敕令。
 UI.Tutorial.End,前面几段走完了。这里还能去批阅文书、召见、密室小议；办完了，点「结束临世」，就进入这五年。
-UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。
+UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。牌上写着要下哪一道敕令或怎样处理一卷案：照着下、照着批，就算办成。
 UI.Tutorial.HintNext,前面几段一段接一段，走过就不回头。
 UI.Tutorial.HintMap,临世的时候，地图也看得见。点这里，看一眼你的城；再点「回到临世」就回来。
 # C3 第 2 步：神谕（规格-02；功能字照规格第七节）
@@ -678,6 +680,7 @@ UI.Hud.FeedClick,左键：移动镜头
 UI.Hud.EndYear,结束这一年
 UI.Hud.EnterCourt,进入第 {N} 次临世
 UI.Hud.NeedSudden,需要：处理 {N} 份突发祈愿
+UI.Hud.EndYearCovered,先关掉开着的面板，再结束这一年
 UI.Hud.KeyRight,右键一格
 UI.Hud.KeyRightDo,权能与面板
 UI.Hud.KeyRack,左键祈愿栏
@@ -717,3 +720,4 @@ UI.Events.Continue,继续
 UI.Events.Queue,第 {I} / {N} 张 · 看完出第 {Year} 年年报
 # C3 10b：该开临世时年报里的突发
 UI.YearReport.ToCourt,进临世处理
+UI.Hud.AimNoPerson,那一格上没有站着的人：万子同感要点地图上站着的人

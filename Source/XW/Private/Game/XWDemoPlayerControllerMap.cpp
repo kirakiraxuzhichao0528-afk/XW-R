@@ -724,7 +724,6 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 		PathPreviewTile = INDEX_NONE;
 	}
 	UpdatePathPreview();
-	if (WasInputKeyJustPressed(EKeys::SpaceBar) && SelectedPerson.IsSet() && !bNoticeOpen && !bStoryOpen && !bPauseMenuOpen) { PassSelected(); }   // 空格：交战里空过，平时待命
 	if (!IsInputKeyDown(EKeys::RightMouseButton)) { PrevHoverTile = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE; }
 }
 

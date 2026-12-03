@@ -143,21 +143,17 @@ namespace XWC3EdictImpl
 	}
 
 	/** 差事类（有承办人）：结算是差事，或派人出门的（不是一个人的事） */
-	bool NeedsActor(const FEdictDef& D) { return D.Settle == EEdictSettle::Errand || (D.Class == EEdictClass::Dispatch && !D.bSolo); }
-	bool HasMoney(const FEdictDef& D) { return D.Gold > 0.0f || D.Kind == FName(TEXT("Kind.Grant")) || D.Kind == FName(TEXT("Kind.Purchase")) || Draft().Amount > 0.0f; }
+	bool NeedsActor(const FEdictDef& D) { return XWEdicts::NeedsActor(D); }
+	const FName AmountField(TEXT("Amount"));
+	bool HasMoney(const FEdictDef& D) { return D.Fields.Contains(AmountField) || D.Gold > 0.0f || D.Kind == FName(TEXT("Kind.Grant")) || D.Kind == FName(TEXT("Kind.Purchase")) || Draft().Amount > 0.0f; }
 
 	/** 照草稿拼出要下的指令（包旧指令的手法下原指令） */
 	FXWCommand Build()
 	{
-		FXWCommand C = Draft();
 		const FEdictDef* D = Def();
 		const FXWWorld* W = XWC3Court::World();
-		if (!D || !W) { return C; }
-		C.Verb = D->Verb != ECommandVerb::Num ? D->Verb : ECommandVerb::IssueEdict;
-		C.Id = D->Verb != ECommandVerb::Num ? FName() : D->Id;
-		C.Issuer = W->GetProtagonist();
-		C.Source = ECommandSource::Player;
-		return C;
+		if (!D || !W) { return Draft(); }
+		return XWEdicts::MakeCommand(*W, *D, Draft());
 	}
 
 	FCommandResult CheckNow()
@@ -241,12 +237,26 @@ namespace XWC3EdictImpl
 			{
 				const bool bExplore = EdictId() == FName(TEXT("Explore"));
 				TArray<XWRules::FExpandCandidate> All;
-				XWRules::ListExpandCandidates(*W, XWC3Court::YogCiv(), bExplore ? FName(TEXT("SendExplore")) : EdictId(), All);   // 只列不派
+				XWRules::ListExpandCandidates(*W, XWC3Court::YogCiv(), bExplore ? FName(TEXT("SendExplore")) : EdictId(), All, true);   // 只列不派；玩家只看硬条件
 				for (XWRules::FExpandCandidate& X : All) { if (X.Edict == EdictId() && X.Team.Num() > 0) { List.Add(MoveTemp(X)); } }
 			}
 		}
 		return List;
 	}
+	/** 一道开拓敕令现在有几条候选（第二步的卡灰不灰）；没有时 OutWhy 写规则层给的原因 */
+	int32 ExpandCount(FName Id, FString& OutWhy)
+	{
+		FXWWorld* W = XWC3Court::WorldMutable();
+		if (!W) { return 0; }
+		const bool bExplore = Id == FName(TEXT("Explore"));
+		TArray<XWRules::FExpandCandidate> All;
+		XWRules::ListExpandCandidates(*W, XWC3Court::YogCiv(), bExplore ? FName(TEXT("SendExplore")) : Id, All, true);
+		int32 N = 0;
+		for (const XWRules::FExpandCandidate& X : All) { if (X.Edict == Id && X.Team.Num() > 0) { ++N; } }
+		if (N == 0) { OutWhy = XWRules::GetExpandBlockReason(*W, XWC3Court::YogCiv(), Id); }
+		return N;
+	}
+
 	/** 照第 I 条候选填草稿：领头的当承办人，其余同去；探索点一格写 Tile，别的照各人的格 */
 	void ApplyCandidate(int32 I)
 	{
@@ -281,6 +291,11 @@ namespace XWC3EdictImpl
 		const FXWWorld* W = XWC3Court::World();
 		if (!bKeepDraft) { Draft() = FXWCommand(); }
 		if (!bKeepDraft && XWC3GodWar::IsTeamEdict(Id)) { XWC3GodWar::InitDraft(Draft(), Id, false); }   // 神战先选一位神、远征先放化身与亚当
+		if (!bKeepDraft && D && W && !XWC3GodWar::IsTeamEdict(Id) && !IsExpandEdict(Id))   // 先填一组下得成的（对象、各栏、承办人），王再改
+		{
+			FXWCommand Legal;
+			if (XWEdicts::FindLegalDraft(*W, XWC3Court::YogCiv(), *D, &Legal, nullptr)) { Draft() = Legal; }
+		}
 		if (D && W && NeedsActor(*D) && !Draft().Actor.IsSet())
 		{
 			TArray<XWEdicts::FEdictCandidate> Cands;
@@ -418,54 +433,34 @@ namespace XWC3EdictImpl
 
 	// --- 候选：对象、承办人 ---
 
-	struct FChoice { FText Name; FText Sub; FPersonHandle Person; FCityHandle City; FCivilizationHandle Civ; };
+	using FChoice = FEdictChoice;
+	const FName DeceasedField(TEXT("Deceased"));
 
-	/** 对象候选（人：本国站得住的成年人，有圣职的在前；城：本国的在前；国：别的文明） */
+	/** 对象候选（规则层列：本国站得住的成年人、有官的在前；别国的人、故人看这一道的栏） */
 	void TargetChoices(const FEdictDef& D, TArray<FChoice>& Out, int32 Max)
 	{
 		Out.Reset();
 		const FXWWorld* W = XWC3Court::World();
 		if (!W) { return; }
-		const FCivilizationHandle Civ = XWC3Court::YogCiv();
-		if (D.Target == EEdictTarget::Person || D.Target == EEdictTarget::PersonOrCiv)
-		{
-			TArray<FChoice> Officers, Others;
-			W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
-			{
-				if (P.Civilization != Civ || P.bProtagonist || P.IsMonster() || !XWLifeStage::IsAdult(P)) { return; }
-				FChoice C; C.Person = H; C.Name = PersonName(H); C.Sub = OfficeName(H);
-				(XWOffices::GetOffice(*W, H) ? Officers : Others).Add(C);
-			});
-			Out.Append(Officers);
-			Out.Append(Others);
-		}
-		if (D.Target == EEdictTarget::City)
-		{
-			TArray<FCityHandle> Own;
-			W->GetCities().GetCitiesOf(Civ, Own);
-			for (FCityHandle H : Own) { FChoice C; C.City = H; C.Name = CityName(H); Out.Add(C); }
-			W->GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
-			{
-				if (O == Civ) { return; }
-				TArray<FCityHandle> Theirs;
-				W->GetCities().GetCitiesOf(O, Theirs);
-				for (FCityHandle H : Theirs) { FChoice C; C.City = H; C.Name = CityName(H); C.Sub = CivName(O); Out.Add(C); }
-			});
-		}
-		if (D.Target == EEdictTarget::Civ || D.Target == EEdictTarget::PersonOrCiv)
-		{
-			W->GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
-			{
-				if (O == Civ) { return; }
-				FChoice C; C.Civ = O; C.Name = CivName(O); Out.Insert(C, 0);
-			});
-		}
+		XWEdicts::ListTargets(*W, XWC3Court::YogCiv(), D, Out);
 		if (Max > 0 && Out.Num() > Max) { Out.SetNum(Max); }
+	}
+	bool HasTargetColumn(const FEdictDef& D) { return D.Target != EEdictTarget::None || D.Fields.Contains(DeceasedField); }
+	/** 要挑的栏（金额在更多条件里、别国的人与全体官员不用挑、故人就是对象） */
+	void PickFields(const FEdictDef& D, TArray<FName>& Out)
+	{
+		for (FName F : D.Fields) { if (F != AmountField && F != FName(TEXT("Foreign")) && F != FName(TEXT("Officials")) && F != DeceasedField) { Out.Add(F); } }
+	}
+	bool FieldsSet(const FEdictDef& D)
+	{
+		for (FName F : D.Fields) { if (!XWEdicts::IsFieldSet(D, F, Draft())) { return false; } }
+		return true;
 	}
 
 	bool TargetSet(const FEdictDef& D)
 	{
 		const FXWCommand& C = Draft();
+		if (D.Fields.Contains(DeceasedField)) { return C.Target.IsSet(); }
 		switch (D.Target)
 		{
 		case EEdictTarget::Person: return C.Target.IsSet();
@@ -485,7 +480,7 @@ namespace XWC3EdictImpl
 	}
 	void SetTarget(const FChoice& Ch)
 	{
-		Draft().Target = Ch.Person; Draft().TargetCity = Ch.City; Draft().TargetCiv = Ch.Civ;
+		if (const FEdictDef* D = Def()) { XWEdicts::ApplyTarget(*D, Ch, Draft()); }
 		Err().Reset();
 	}
 
@@ -818,11 +813,22 @@ namespace XWC3EdictImpl
 				{
 					FText Why;
 					bool bOn = W && XWEdicts::IsUnlocked(*W, XWC3Court::YogCiv(), *E);
-					if (!bOn) { Why = !K->Unlock.IsNone() ? XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)) : XWText::Get(TEXT("UI.Edict.NoTarget")); }
+					if (!bOn)   // 没解锁：写要立的机构（这一道自己写了机构的照它，不然照种）
+					{
+						const FName Need = !E->Unlock.IsNone() ? E->Unlock : K->Unlock;
+						Why = !Need.IsNone() ? XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Need)) : XWText::Get(TEXT("UI.Edict.NoTarget"));
+					}
 					const int32 Cool = W ? XWEdicts::GetCooldownLeft(*W, XWC3Court::YogCiv(), *E) : 0;
 					if (bOn && Cool > 0) { bOn = false; Why = XWTheme::Fmt(TEXT("UI.Edict.Cooldown"), TEXT("N"), XWText::Int(Cool)); }
 					FText TeamSub;   // 神战、远征：卡上写地上的神几位 / 花多少国库神性，前提不满足灰着写「需要：……」
 					if (bOn && XWC3GodWar::IsTeamEdict(E->Id)) { bOn = XWC3GodWar::CardState(E->Id, TeamSub); Why = TeamSub; }
+					if (bOn && !XWC3GodWar::IsTeamEdict(E->Id))   // 现在有没有能下的对象（开拓类看候选清单）：没有就灰着写原因
+					{
+						FString NoWhy;
+						if (IsExpandEdict(E->Id)) { bOn = ExpandCount(E->Id, NoWhy) > 0; }
+						else { bOn = XWEdicts::FindLegalDraft(*W, XWC3Court::YogCiv(), *E, nullptr, &NoWhy); }
+						if (!bOn) { Why = FText::FromString(NoWhy); }
+					}
 					const FName Id = E->Id;
 					const FText Sub = !bOn ? Why : !TeamSub.IsEmpty() ? TeamSub : E->Gold > 0.f ? XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(E->Gold))) : FText::GetEmpty();
 					Row->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)
@@ -888,7 +894,12 @@ namespace XWC3EdictImpl
 			using namespace XWC3;
 			const TArray<XWRules::FExpandCandidate>& Cs = Candidates();
 			TSharedRef<SVerticalBox> L = SNew(SVerticalBox);
-			if (Cs.Num() == 0) { L->AddSlot().AutoHeight().Padding(0.f, 6.f)[Label(XWText::Get(TEXT("UI.Edict.NoCandidate")), Sans(ESize::M), Dim, true, 520.f)]; }
+			if (Cs.Num() == 0)   // 说清是哪一道拦的（人口不够、没人能派、附近没有城址……）
+			{
+				FXWWorld* Wm = XWC3Court::WorldMutable();
+				const FText Why = Wm ? FText::FromString(XWRules::GetExpandBlockReason(*Wm, XWC3Court::YogCiv(), EdictId())) : XWText::Get(TEXT("UI.Edict.NoCandidate"));
+				L->AddSlot().AutoHeight().Padding(0.f, 6.f)[Label(Why, Sans(ESize::M), Dim, true, 520.f)];
+			}
 			for (int32 I = 0; I < Cs.Num(); ++I)
 			{
 				const XWRules::FExpandCandidate& X = Cs[I];
@@ -948,7 +959,51 @@ namespace XWC3EdictImpl
 			Cols->AddSlot().FillWidth(0.42f).Padding(0.f, 0.f, 24.f, 0.f)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), Kai(ESize::ExtraLarge, true), Gold)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(D->Fields.Contains(DeceasedField) ? XWText::Get(TEXT("Edict.Field.Name.Deceased")) : XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), Kai(ESize::ExtraLarge, true), Gold)]
+				+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
+			];
+		}
+
+		// ③ 一栏（官职、职守、国策、另一个人……）：候选照规则层列，一行一个
+		void AddFieldColumn(const FEdictDef* D, FName Field, TSharedRef<SHorizontalBox> Cols)
+		{
+			using namespace XWTheme;
+			using namespace XWC3;
+			const FXWWorld* W = XWC3Court::World();
+			TArray<FChoice> Cs;
+			if (W) { XWEdicts::ListFieldChoices(*W, XWC3Court::YogCiv(), *D, Field, Draft(), Cs); }
+			const FText Title = XWText::Get(*(TEXT("Edict.Field.Name.") + Field.ToString()));
+			TSharedRef<SVerticalBox> L = SNew(SVerticalBox);
+			if (Cs.Num() == 0) { L->AddSlot().AutoHeight().Padding(0.f, 6.f)[Label(XWTheme::Fmt(TEXT("Edict.Field.NoChoice"), TEXT("Field"), Title), Sans(ESize::M), Dim, true, 300.f)]; }
+			for (const FChoice& Ch : Cs)
+			{
+				const bool bPicked = XWEdicts::IsPicked(*D, Field, Ch, Draft());
+				L->AddSlot().AutoHeight().Padding(0.f, 2.f)
+				[
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([Field, Ch]()
+					{
+						if (const FEdictDef* Dd = Def()) { XWEdicts::ApplyField(*Dd, Field, Ch, Draft()); }
+						Err().Reset();
+						Refresh();
+						return FReply::Handled();
+					})
+					[
+						SNew(SOverlay)
+						+ SOverlay::Slot()[Fill(bPicked ? RedTab : Panel2)]
+						+ SOverlay::Slot().HAlign(HAlign_Left)[Fill(bPicked ? Gold : Line2, 3.f, 0.f)]
+						+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bPicked ? GoldLight : Cream, true, 220.f)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::ExtraSmall), Dim)]
+						]
+					]
+				];
+			}
+			Cols->AddSlot().FillWidth(0.34f).Padding(0.f, 0.f, 24.f, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(Title, Kai(ESize::ExtraLarge, true), Gold)]
 				+ SVerticalBox::Slot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[L]]
 			];
 		}
@@ -1050,10 +1105,13 @@ namespace XWC3EdictImpl
 			{
 				AddCandidateColumn(Cols);
 			}
-			if (!bExpand && D->Target != EEdictTarget::None)   // 目标：一行一个（去地图上点归局内主界面）
+			if (!bExpand && HasTargetColumn(*D))   // 目标：一行一个（去地图上点归局内主界面）
 			{
 				AddTargetColumn(D, Cols);
 			}
+			TArray<FName> Fields;
+			PickFields(*D, Fields);
+			for (FName F : Fields) { AddFieldColumn(D, F, Cols); }   // 官职、职守、国策、另一个人……
 			if (NeedsActor(*D))   // 承办人：按合适程度排，第一位挂「执事长推荐」
 			{
 				AddActorColumn(W, D, Cols);
@@ -1064,7 +1122,11 @@ namespace XWC3EdictImpl
 			{
 				AddMoreConditions(D, MoreBox);
 			}
-			const bool bReady = TargetSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet()) && (!bExpand || Candidates().IsValidIndex(CandPick()));
+			else if (D->Fields.Contains(AmountField))   // 金额是这一道必填的：不收在更多条件里
+			{
+				MoreBox->AddSlot().AutoHeight().Padding(0.f, 3.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f)[Label(XWText::Get(TEXT("UI.Edict.FieldBudget")), Sans(ESize::M), Dim)]] + SHorizontalBox::Slot().AutoWidth()[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, Cream)]];
+			}
+			const bool bReady = TargetSet(*D) && FieldsSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet()) && (!bExpand || Candidates().IsValidIndex(CandPick()));
 			FText Picked = FText::GetEmpty();
 			if (NeedsActor(*D) && Draft().Actor.IsSet()) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), PersonName(Draft().Actor)); }
 			else if (D->Target != EEdictTarget::None && TargetSet(*D)) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), TargetText(*D)); }
@@ -1225,7 +1287,7 @@ namespace XWC3EdictImpl
 		if (Overlay())
 		{
 			Overlay() = false;
-			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Remove(SXWLayerHost::ELayer::Card, SSheet::Live().Pin()); }   // 只关自己（栈顶可能是别人的卡）
 			SSheet::Live().Reset();
 		}
 		else if (SecretPage())   // 密令段：回到第一步，单子留在段里
@@ -1239,7 +1301,7 @@ namespace XWC3EdictImpl
 	{
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid()) { return; }
-		if (Overlay()) { Host->Pop(SXWLayerHost::ELayer::Card); }
+		if (Overlay()) { Host->Remove(SXWLayerHost::ELayer::Card, SSheet::Live().Pin()); }
 		Overlay() = true;
 		TSharedRef<SSheet> S = SNew(SSheet).bOverlay(true);
 		SSheet::Live() = S;
@@ -1323,7 +1385,7 @@ namespace XWC3Edict
 
 	TSharedRef<SWidget> MakeSecretPage(const TWeakPtr<SXWCourtShell>& Shell)
 	{
-		if (Overlay()) { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); } Overlay() = false; }
+		if (Overlay()) { if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Remove(SXWLayerHost::ELayer::Card, SSheet::Live().Pin()); } Overlay() = false; }
 		if (!SecretPage()) { Step() = 1; EdictId() = NAME_None; Gate() = NAME_None; Draft() = FXWCommand(); }
 		Secret() = true; SecretPage() = true;
 		Why() = EReason::Self; Thread() = INDEX_NONE; Err().Reset();
@@ -1334,14 +1396,25 @@ namespace XWC3Edict
 			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(24.f, 72.f, 0.f, 0.f))[XWC3CourtHub::MakeSwitchStrip(Shell, FName(TEXT("Seg.SecretOrder")))];
 	}
 
+	/** 卡片层那张单子还在不在：别处把卡片层清掉了（暂停菜单、人物面板、Esc 兜底）就当关了，标志一起清 */
+	bool OverlayLive()
+	{
+		if (!Overlay()) { return false; }
+		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		const TSharedPtr<SWidget> Sheet = SSheet::Live().Pin();
+		if (H.IsValid() && Sheet.IsValid() && H->Contains(SXWLayerHost::ELayer::Card, Sheet)) { return true; }
+		Overlay() = false;
+		return false;
+	}
+
 	bool IsOpen()
 	{
-		return Overlay() || (SecretPage() && SSheet::Live().IsValid());
+		return OverlayLive() || (SecretPage() && SSheet::Live().IsValid());
 	}
 
 	bool IsOverlayOpen()
 	{
-		return XWC3EdictImpl::Overlay();
+		return OverlayLive();
 	}
 
 	FReply OnKey(const FKeyEvent& E)

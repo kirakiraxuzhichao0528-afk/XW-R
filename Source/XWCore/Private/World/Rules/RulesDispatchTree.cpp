@@ -74,7 +74,7 @@ namespace
 		{
 			if (S.Kind == EExploreSiteKind::Wonder || S.bDone || S.Errand != INDEX_NONE || !XWExploration::IsKnownBy(S, CivHandle)) { continue; }
 			bAnySite = true;
-			if (!bEdict || Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ))) { continue; }
+			if (!bEdict || (!SendContext().bPlayer && Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ)))) { continue; }
 			const FCity* From = nullptr;
 			FCityHandle FromHandle;
 			int32 Dist = MAX_int32;
@@ -89,6 +89,7 @@ namespace
 			PickExploreTeam(World, FromHandle, *From, King, S.Difficulty, Team);
 			if (Team.Num() == 0) { continue; }
 			const float Chance = XWExploration::EstimateChance(World, S.Id, Team);
+			if (SendContext().bPlayer) { IssueExploreSiteEdict(World, CivHandle, Stats, King, &S, Team, Chance); continue; }   // 玩家列候选：每处都列，胜率写在候选里
 			if (Chance < MinChance) { continue; }
 			const float Score = Chance / (1.0f + static_cast<float>(Dist) / 10.0f);
 			if (Score > BestScore) { BestScore = Score; Best = &S; BestTeam = MoveTemp(Team); BestChance = Chance; }
@@ -447,15 +448,29 @@ void RunPeople(FXWWorld& World, FCivilizationHandle CivHandle, const FRuleSkip& 
 	}
 }
 
-void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out)
+void ListExpandCandidates(FXWWorld& World, FCivilizationHandle Civ, FName Edict, TArray<FExpandCandidate>& Out, bool bPlayer, FName* OutBlock)
 {
 	FRuleStats Stats;
 	TGuardValue<TArray<FExpandCandidate>*> Guard(SendContext().Collect, &Out);
+	TGuardValue<bool> PlayerGuard(SendContext().bPlayer, bPlayer);
+	TGuardValue<FName> BlockGuard(SendContext().Block, NAME_None);
 	if (Edict == TEXT("SendExplore")) { DispatchExplorers(World, Civ, Stats); ExploreInitiative(World, Civ, Stats); }
 	else if (Edict == TEXT("SendFoundCity")) { DispatchSettler(World, Civ, Stats); }
 	else if (Edict == TEXT("SendExpedition")) { DispatchExpedition(World, Civ, Stats); }
 	else if (Edict == TEXT("SendTrial")) { DispatchTrialTeam(World, Civ, Stats); }
 	else if (Edict == TEXT("SendRescue")) { DispatchRescuers(World, Civ, Stats); }
+	if (OutBlock) { *OutBlock = SendContext().Block; }
+}
+
+FString GetExpandBlockReason(FXWWorld& World, FCivilizationHandle Civ, FName Edict)
+{
+	TArray<FExpandCandidate> Out;
+	FName Block;
+	ListExpandCandidates(World, Civ, Edict == FName(TEXT("Explore")) ? FName(TEXT("SendExplore")) : Edict, Out, true, &Block);
+	const FString Key = TEXT("Rule.Block.") + Block.ToString();
+	if (!Block.IsNone() && XWText::Has(*Key)) { return XWText::Str(*Key); }
+	const FString PerEdict = TEXT("Rule.Block.None.") + Edict.ToString();   // 没记原因：这一道附近没有目标或没有能去的人
+	return XWText::Has(*PerEdict) ? XWText::Str(*PerEdict) : XWText::Str(TEXT("Rule.Block.None"));
 }
 
 int32 RunExpandSlot(FXWWorld& World, FCivilizationHandle Civ, FName Edict, int32 Budget)

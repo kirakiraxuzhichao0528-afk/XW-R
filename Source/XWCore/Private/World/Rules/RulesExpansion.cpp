@@ -84,18 +84,19 @@ namespace
 void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 {
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
+	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { NoteBlock(TEXT("Locked")); return; }
 	if (LeftToDuty(World, CivHandle)) { return; }   // 职守「建城」或别国的单独一格才派
+	const bool bPlayer = SendContext().bPlayer;   // 玩家列候选：只看硬条件
 	int32 Settlers = 0;
 	for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(J.Key);
 		if (P && P->Civilization == CivHandle && J.Value.Kind == EPersonJobKind::FoundCity) { ++Settlers; }
 	}
-	if (Settlers >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxSettlers"), Civ))) { return; }
-	if (XWRelocation::CivHasRoom(World, CivHandle)) { return; }   // 本国还有城能接人：人先搬过去，都满了才建新城
+	if (!bPlayer && Settlers >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxSettlers"), Civ))) { return; }
+	if (!bPlayer && XWRelocation::CivHasRoom(World, CivHandle)) { return; }   // 本国还有城能接人：人先搬过去，都满了才建新城
 
-	const int32 MinPop = static_cast<int32>(XWAIRules::GetThreshold(TEXT("SettleMinPopulation"), Civ));
+	const int32 MinPop = bPlayer ? 0 : static_cast<int32>(XWAIRules::GetThreshold(TEXT("SettleMinPopulation"), Civ));
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(CivHandle, Cities);
 	const FCity* From = nullptr;
@@ -106,20 +107,24 @@ void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats&
 		if (!C || C->Citizens.Num() < MinPop || DispatchRoom(World, H, *C) <= 0) { continue; }
 		if (!From || C->Citizens.Num() > From->Citizens.Num()) { From = C; FromHandle = H; }
 	}
-	if (!From) { return; }
+	if (!From) { NoteBlock(TEXT("NoRoom")); return; }
 
 	FPersonHandle Pick = PickWorker(World, *From, *Civ, XWGovernor::GetMonarch(World, CivHandle), EPersonJobKind::FoundCity);
-	if (!Pick.IsSet()) { return; }
+	if (!Pick.IsSet()) { NoteBlock(TEXT("NoWorker")); return; }
 	TArray<int32> Ring;
 	World.GetGrid().GetNeighbors(From->CenterTile, Ring);
-	const FSiteChoice Site = FindCitySite(World, CivHandle, From->CenterTile, Ring, TakenTargets(World, FPersonHandle()), Pick);
-	if (Site.Tile == INDEX_NONE) { return; }
-	FPersonJob Job;
-	Job.Kind = EPersonJobKind::FoundCity;
-	Job.Home = FromHandle;
-	Job.TargetTile = Site.Tile;
-	Job.SinceTurn = World.GetCurrentTurn();
-	SendOut(World, Stats, Pick, Job, SiteWhy(World, Site));
+	const int32 MaxSites = bPlayer ? 5 : 1;   // 玩家挑：列几处城址
+	const TArray<FSiteChoice> Sites = CitySites(World, CivHandle, From->CenterTile, Ring, TakenTargets(World, FPersonHandle()), Pick, MaxSites);
+	if (Sites.Num() == 0) { NoteBlock(TEXT("NoSite")); return; }
+	for (const FSiteChoice& Site : Sites)
+	{
+		FPersonJob Job;
+		Job.Kind = EPersonJobKind::FoundCity;
+		Job.Home = FromHandle;
+		Job.TargetTile = Site.Tile;
+		Job.SinceTurn = World.GetCurrentTurn();
+		SendOut(World, Stats, Pick, Job, SiteWhy(World, Site));
+	}
 }
 
 /** 准备建城的人这回合做什么：目标还能建、到了就建城；目标不能建了就从当前位置重挑；没到就走 */
@@ -780,7 +785,8 @@ void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 		const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
 		if (L && L->Civilization == CivHandle) { ++Running; }
 	}
-	if (Teams.Num() + Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ))) { return; }
+	const bool bPlayer = SendContext().bPlayer;   // 玩家列候选：不限同时几队、不看胜率线（胜率写在候选里）
+	if (!bPlayer && Teams.Num() + Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ))) { return; }
 	const int32 Range = static_cast<int32>(XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ));
 	const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
 	const FPersonHandle King = XWGovernor::GetMonarch(World, CivHandle);
@@ -807,9 +813,9 @@ void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 			if (Team.Num() == 0) { continue; }
 			int32 BestRank = 0;   // 难度不超过队里最强那人的序列 + 1
 			for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { BestRank = FMath::Max(BestRank, static_cast<int32>(X->Rank)); } }
-			if (Tier > BestRank + 1) { continue; }
+			if (!bPlayer && Tier > BestRank + 1) { continue; }
 			const float Chance = TrialChance(World, Team, Inst.Id);
-			if (Chance < MinChance) { continue; }
+			if (!bPlayer && Chance < MinChance) { continue; }
 
 			const FLandmarkDef* Def = XWLandmarks::Find(Inst.Id);
 			TArray<FPersonJob> Jobs;
@@ -824,7 +830,7 @@ void DispatchTrialTeam(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStat
 			}
 			SendTeam(World, Stats, Team, Jobs, XWText::Fmt(TEXT("Rule.Why.TrialGo"),
 				TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
-			return;   // 一回合派一队
+			if (!bPlayer) { return; }   // 一回合派一队；玩家列候选时列全
 		}
 	}
 }

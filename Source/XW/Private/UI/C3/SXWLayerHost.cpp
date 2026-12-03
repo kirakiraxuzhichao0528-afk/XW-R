@@ -123,7 +123,24 @@ bool SXWLayerHost::Pop(ELayer Layer)
 	if (S.Num() == 0) { return false; }
 	S.Pop();
 	Rebuild(Layer);
+	TakeFocus();
 	return true;
+}
+
+bool SXWLayerHost::Remove(ELayer Layer, const TSharedPtr<SWidget>& Widget)
+{
+	if (!Widget.IsValid()) { return false; }
+	TArray<TSharedRef<SWidget>>& S = Stacks[static_cast<int32>(Layer)];
+	const int32 N = S.RemoveAll([&Widget](const TSharedRef<SWidget>& W) { return &W.Get() == Widget.Get(); });
+	if (N == 0) { return false; }
+	Rebuild(Layer);
+	TakeFocus();
+	return true;
+}
+
+bool SXWLayerHost::Contains(ELayer Layer, const TSharedPtr<SWidget>& Widget) const
+{
+	return Widget.IsValid() && Stacks[static_cast<int32>(Layer)].ContainsByPredicate([&Widget](const TSharedRef<SWidget>& W) { return &W.Get() == Widget.Get(); });
 }
 
 bool SXWLayerHost::CloseTop()
@@ -177,6 +194,21 @@ void SXWLayerHost::Rebuild(ELayer Layer)
 void SXWLayerHost::TakeFocus()
 {
 	if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetKeyboardFocus(SharedThis(this), EFocusCause::SetDirectly); }
+}
+
+FReply SXWLayerHost::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E)
+{
+	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Page })
+	{
+		const TArray<TSharedRef<SWidget>>& S = Stacks[static_cast<int32>(L)];
+		if (S.Num() == 0) { continue; }
+		const SWidget* Top = &S.Last().Get();
+		const bool bOnMap = L != ELayer::Modal && NoDim.ContainsByPredicate([Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == Top; });   // 贴着地图的（选首都、万门归一选片……）要点地图
+		if (bOnMap) { return FReply::Unhandled(); }
+		TakeFocus();
+		return FReply::Handled();
+	}
+	return FReply::Unhandled();
 }
 
 FReply SXWLayerHost::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)

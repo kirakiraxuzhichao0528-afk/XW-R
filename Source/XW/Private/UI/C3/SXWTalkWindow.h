@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "Input/Reply.h"
 #include "Input/DragAndDrop.h"
+#include "Entity/EntityHandles.h"
 
 class SWidget;
 class SXWCourtShell;
@@ -47,6 +48,12 @@ namespace XWC3Talk
 	bool CouncilOwnsMain();
 	/** 召见 / 密室小议的三步页（Kind = Summons / SmallCouncil） */
 	TSharedRef<SWidget> MakeSummonsPage(const TWeakPtr<SXWCourtShell>& Shell, FName Kind);
+	/**
+	 * 临世之间召见（每年 SummonsPerYear 位，只召见和突发案有关的人）：下敕令「召见」（议题是他那一卷突发案），在弹卡层开一扇群聊窗，谈完或 Esc 关掉；
+	 * 不开临世。CanSummonInYear 照规则检查，不行时 OutWhy 写原因
+	 */
+	bool CanSummonInYear(FPersonHandle Person, FText& OutWhy);
+	void SummonInYear(FPersonHandle Person);
 	/** 入口页拖一份进「召见 / 密室小议」时先选上递的人 */
 	void CarryInto(int32 Thread);
 	/** 开发命令（截图用）：右键菜单出在第 Line 句上；召见先选上递祈愿的前 N 位并定第一份为议题；跳到第几步；议事会拿第一份开议 */

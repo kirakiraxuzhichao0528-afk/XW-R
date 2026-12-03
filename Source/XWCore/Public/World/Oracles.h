@@ -203,4 +203,7 @@ namespace XWOracles
 	/** 「段」那几项办不办得到：这一国有没有这一段（临世登记；神谕不往上调临世） */
 	using FSegmentChecker = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Segment);
 	XWCORE_API void SetSegmentChecker(FSegmentChecker Checker);
+	/** 这一国有没有一卷开着、能这样处理的案（「处理案」的牌办不办得到；案那边登记，神谕不回头调案） */
+	using FCaseActionChecker = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Action);
+	XWCORE_API void SetCaseActionChecker(FCaseActionChecker Checker);
 }

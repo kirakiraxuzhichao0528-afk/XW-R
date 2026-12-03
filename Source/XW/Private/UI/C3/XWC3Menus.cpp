@@ -2,6 +2,8 @@
 
 #include "UI/C3/XWC3Menus.h"
 
+#include "UI/C3/SXWTalkWindow.h"
+
 #include "UI/C3/SXWCityPage.h"
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWExplorePanel.h"
@@ -178,13 +180,20 @@ namespace XWC3Menus
 		Listen.Icon = TEXT("listen");
 		Listen.bSeparatorBefore = true;
 		Items.Add(Listen);
-		// 召见：临世里去召见段（年里为突发召见先灰着）
+		// 召见：临世里去召见段；年里召见和突发案有关的人（规则照每年名额与有没有关系判，不行写原因）
 		XWC3::FMenuItem Summon;
 		Summon.Icon = TEXT("summon");
 		Summon.Text = XWText::Get(TEXT("UI.Menu.Summon"));
-		Summon.bEnabled = bInCourt && P->Civilization == XWC3Court::YogCiv();
-		Summon.Note = Summon.bEnabled ? FText::GetEmpty() : XWText::Get(P->Civilization == XWC3Court::YogCiv() ? TEXT("UI.Menu.SummonInCourt") : TEXT("UI.Menu.NeedOwnPerson"));
-		Summon.OnClicked = FSimpleDelegate::CreateLambda([]() { if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); } });
+		const bool bOwnPerson = P->Civilization == XWC3Court::YogCiv();
+		FText YearWhy;
+		const bool bYear = !bInCourt && bOwnPerson && XWC3Talk::CanSummonInYear(H, YearWhy);
+		Summon.bEnabled = bOwnPerson && (bInCourt || bYear);
+		Summon.Note = !bOwnPerson ? XWText::Get(TEXT("UI.Menu.NeedOwnPerson")) : Summon.bEnabled ? FText::GetEmpty() : YearWhy;
+		Summon.OnClicked = FSimpleDelegate::CreateLambda([H, bInCourt]()
+		{
+			if (!bInCourt) { XWC3Talk::SummonInYear(H); return; }
+			if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); }
+		});
 		Items.Add(Summon);
 		if (Tile != INDEX_NONE)
 		{

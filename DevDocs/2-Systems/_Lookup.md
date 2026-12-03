@@ -265,6 +265,7 @@
 | `XWCore:World/EdictActionsShared` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/EdictChecks` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/EdictDuties` | [COURT.Edicts](COURT/敕令.md) |
+| `XWCore:World/EdictFields` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/EdictInstant` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/EdictSchemes` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/Edicts` | [COURT.Edicts](COURT/敕令.md) |

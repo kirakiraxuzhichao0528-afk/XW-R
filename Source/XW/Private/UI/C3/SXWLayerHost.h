@@ -44,10 +44,16 @@ public:
 	static float DesignScale(const FVector2D& Size);
 	/** 关某一层最上面那一页；返回关了没有 */
 	bool Pop(ELayer Layer);
+	/** 关某一层里指定的那一页（不管在不在栈顶；各模块关自己的页用它，不误关别人的）；返回关了没有 */
+	bool Remove(ELayer Layer, const TSharedPtr<SWidget>& Widget);
+	/** 这一页还在某一层里吗 */
+	bool Contains(ELayer Layer, const TSharedPtr<SWidget>& Widget) const;
 	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶 */
 	bool CloseTop();
 	/** 全清（常驻层留着） */
 	void ClearAll();
+	/** 把键盘焦点收回宿主（焦点漏到游戏视口后，下一次按键先收回来） */
+	void Refocus() { TakeFocus(); }
 	/** 某一层现在有没有页（常驻层页头换样子） */
 	bool HasAny(ELayer Layer) const { return Stacks[static_cast<int32>(Layer)].Num() > 0; }
 
@@ -72,6 +78,8 @@ public:
 	virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override;
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& Geo, const FKeyEvent& E) override;
+	/** 压暗的整页、弹卡、模态开着时，点在它们没处理的地方也不漏给游戏视口（漏过去键盘焦点就到了视口，界面再收不到键） */
+	virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
 
 private:
 	struct FTip

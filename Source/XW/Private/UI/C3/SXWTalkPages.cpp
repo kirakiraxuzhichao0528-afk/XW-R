@@ -559,3 +559,82 @@ namespace XWC3Talk
 		if (Book.Num() > 0) { XWC3TalkPagesImpl::OpenCouncil(Book[0]->Thread); }
 	}
 }
+
+namespace XWC3TalkPagesImpl
+{
+	/** 这个人有关的那一卷突发案（召见的议题）；没有返回 INDEX_NONE */
+	int32 SuddenThreadOf(const FXWWorld& W, FPersonHandle P)
+	{
+		for (const FDocCase& Case : W.Documents.Cases)
+		{
+			if (!Case.IsOpen() || !Case.bSudden || Case.bWithheld || Case.Civ != XWC3Court::YogCiv()) { continue; }
+			if (Case.Owner == P || Case.Subject == FNetNode::Of(P)) { return Case.Thread; }
+			for (int32 Id : Case.Memorials)
+			{
+				const FMemorial* M = XWMemorials::Find(W, Id);
+				if (M && (M->Author == P || M->Subject == P)) { return Case.Thread; }
+			}
+		}
+		return INDEX_NONE;
+	}
+
+	FXWCommand YearSummon(const FXWWorld& W, FPersonHandle P)
+	{
+		FXWCommand C;
+		C.Verb = ECommandVerb::IssueEdict;
+		C.Id = TEXT("Summon");
+		C.Target = P;
+		C.Issuer = W.GetProtagonist();
+		C.Source = ECommandSource::Player;
+		C.Slot = SuddenThreadOf(W, P);
+		return C;
+	}
+
+	/** 年里召见的那一扇窗：弹卡层，键交给群聊窗；Esc 收场关窗 */
+	class SYearTalk : public SCompoundWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SYearTalk) {}
+		SLATE_END_ARGS()
+		void Construct(const FArguments&)
+		{
+			ChildSlot.HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(1100.f)
+				[XWC3Talk::MakeWindow(720.f, FSimpleDelegate::CreateSP(this, &SYearTalk::Close))]
+			];
+		}
+		virtual bool SupportsKeyboardFocus() const override { return true; }
+		virtual FReply OnKeyDown(const FGeometry&, const FKeyEvent& E) override
+		{
+			if (E.GetKey() == EKeys::Escape) { if (XWC3Talk::OpenDialogue() != INDEX_NONE) { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); } Close(); return FReply::Handled(); }
+			return XWC3Talk::OnKey(E);
+		}
+		void Close()
+		{
+			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Remove(SXWLayerHost::ELayer::Card, AsShared()); }
+		}
+	};
+}
+
+namespace XWC3Talk
+{
+	bool CanSummonInYear(FPersonHandle Person, FText& OutWhy)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { return false; }
+		const FCommandResult R = XWCommand::Check(*W, XWC3TalkPagesImpl::YearSummon(*W, Person));
+		if (!R.bOk) { OutWhy = FText::FromString(R.Text); }
+		return R.bOk;
+	}
+
+	void SummonInYear(FPersonHandle Person)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(true);
+		if (!W || !H.IsValid()) { return; }
+		const FCommandResult R = XWC3Court::Issue(XWC3TalkPagesImpl::YearSummon(*W, Person));
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] year summons: %s %s"), *R.Code, *R.Text);
+		if (R.bOk) { H->Push(SXWLayerHost::ELayer::Card, SNew(XWC3TalkPagesImpl::SYearTalk)); }
+	}
+}

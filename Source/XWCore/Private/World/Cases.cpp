@@ -798,3 +798,17 @@ void OnCourtClosed(FXWWorld& World, FCivilizationHandle Civ)
 }
 
 } // namespace XWCases
+
+namespace
+{
+	/** 神谕「处理案」的牌办不办得到：这一国有一卷开着、能这样处理的案 */
+	bool HasHandleableCase(const FXWWorld& World, FCivilizationHandle Civ, FName Action)
+	{
+		for (const FDocCase& Case : World.Documents.Cases)
+		{
+			if (Case.Civ == Civ && Case.IsOpen() && XWCases::CanHandle(World, Civ, Case.Thread, Action)) { return true; }
+		}
+		return false;
+	}
+	struct FOracleCaseRegistrar { FOracleCaseRegistrar() { XWOracles::SetCaseActionChecker(&HasHandleableCase); } } GOracleCaseChecker;
+}

@@ -552,6 +552,29 @@ namespace
 		return P ? P->Civilization : FCivilizationHandle();
 	}
 
+	/** 玩家准一卷案之前先试：每本还没批的奏章的提议下不下得成；下不成返回那一条的原因（不再暗中改成驳） */
+	FString ApproveBlockedWhy(const FXWWorld& World, const FXWCommand& C, int32 Thread)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, Thread);
+		if (!Case) { return FString(); }
+		for (int32 Id : Case->Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
+			if (Cause && Cause->bReadOnly) { continue; }
+			FXWCommand R;
+			R.Verb = ECommandVerb::Rescript;
+			R.Slot = Id;
+			R.Id = GetMemorialVerdictId(EMemorialVerdict::Approve);
+			R.Issuer = C.Issuer;
+			R.Source = C.Source;
+			const FCommandResult Res = XWCommand::Check(World, R);
+			if (!Res.bOk) { return Res.Text; }
+		}
+		return FString();
+	}
+
 	/** 处理一卷案：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
 	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action, FPersonHandle Delegate = FPersonHandle())
 	{
@@ -597,6 +620,10 @@ namespace
 	}
 
 	struct FCaseDeciderRegistrar { FCaseDeciderRegistrar() { XWCases::SetOwnerDecider(&OwnerDecides); } } GCaseDecider;
+
+	/** 敕令「现在下不下得成」用指令层的检查（敕令不回头调指令层） */
+	FCommandResult CheckForEdictDraft(const FXWWorld& World, const FXWCommand& C) { return XWCommand::Check(World, C); }
+	struct FEdictCheckerRegistrar { FEdictCheckerRegistrar() { XWEdicts::SetCommandChecker(&CheckForEdictDraft); } } GEdictChecker;
 
 	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级） */
 	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile)
@@ -1049,7 +1076,17 @@ namespace
 			return CheckVerbRescript(World, C, A, P);
 		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
 		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
-		case ECommandVerb::HandleCase: { FString Why; return XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle()) ? Ok() : Fail(TEXT("CannotHandleCase"), Why); }   // 处理案
+		case ECommandVerb::HandleCase:   // 处理案；玩家准之前先试提议下不下得成，下不成说原因、案留着（可以改或驳）
+		{
+			FString Why;
+			if (!XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle())) { return Fail(TEXT("CannotHandleCase"), Why); }
+			if (C.Source == ECommandSource::Player && C.Id == FName(TEXT("Act.Approve")))
+			{
+				const FString Blocked = ApproveBlockedWhy(World, C, C.Slot);
+				if (!Blocked.IsEmpty()) { return Fail(TEXT("ProposalBlocked"), XWText::Fmt(TEXT("Command.CaseProposalBlocked"), TEXT("Why"), FText::FromString(Blocked))); }
+			}
+			return Ok();
+		}
 		case ECommandVerb::EndCourt: return C.Issuer == World.GetProtagonist() && XWCourtDay::IsInCourt(World) ? Ok() : Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt")));   // 结束临世
 		case ECommandVerb::SwapOracle: { FString Why; return C.Issuer == World.GetProtagonist() && XWOracles::CanSwap(World, &Why) ? Ok() : Fail(TEXT("CannotSwapOracle"), Why); }   // 换神谕牌
 		case ECommandVerb::CourtNext:   // 临世走到下一段

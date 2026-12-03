@@ -1068,7 +1068,7 @@ Edicts.Dismiss.Name,罢官
 Edicts.Execute.Name,处死
 Edicts.ArrangeMarriage.Name,赐婚
 Edicts.Appoint.Name,任命
-Edicts.AppointOffice.Name,任命御前重臣与监察官
+Edicts.AppointOffice.Name,任命官职
 Edicts.EnactPolicy.Name,立国策
 Edicts.RevokePolicy.Name,撤国策
 Edicts.Amnesty.Name,大赦
@@ -1380,7 +1380,7 @@ Edicts.Demote.Desc,贬黜此人：降职并当众失势。
 Edicts.Execute.Desc,下令处死他。同僚会怕，在乎他的人会恨。
 Edicts.ArrangeMarriage.Desc,指一门婚事给他。
 Edicts.Appoint.Desc,任命或撤换一个职位上的人。
-Edicts.AppointOffice.Desc,任命御前重臣与监察官。
+Edicts.AppointOffice.Desc,把本国一个成年人任到一个空着的官位上（机构立了才有那个官）。不占临世的三道敕令。
 Edicts.Amnesty.Desc,赦免一座城或全国：黯影地牢里的本国人放出，罚俸停掉，那些城几年里民心回暖。
 Edicts.ChangeEra.Desc,改换年号，开一个新的纪元。
 Edicts.DeclareWar.Desc,正式向该国宣战。
@@ -1858,7 +1858,8 @@ EdictKinds.Kind.Relations.Name,邦交
 EdictKinds.Kind.Pact.Name,盟约
 EdictKinds.Kind.Pressure.Name,施压
 EdictKinds.Kind.Expedition.Name,出征
-EdictKinds.Kind.WarPeace.Name,宣战与议和
+EdictKinds.Kind.WarPeace.Name,宣战
+EdictKinds.Kind.Peace.Name,议和
 EdictKinds.Kind.Crusade.Name,讨伐神迹
 EdictKinds.Kind.Imprison.Name,下狱
 EdictKinds.Kind.Sentence.Name,判罪
