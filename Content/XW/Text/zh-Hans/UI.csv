@@ -326,6 +326,7 @@ UI.Memorials.KeyClickDo,查看全文
 UI.Memorials.Owner,负责人
 UI.Memorials.Nobody,无人负责
 UI.Memorials.Suggest,内殿执事长建议：{Act}
+UI.Memorials.SuggestYog,犹格代拟：{Act}
 UI.Memorials.Brief,内殿执事长：
 UI.Memorials.Inner,心声：{Text}
 UI.Memorials.Close,关闭

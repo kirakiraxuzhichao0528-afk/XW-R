@@ -309,7 +309,7 @@ UI.Oracle.NoCardFlavor,ヨグは口を開かなかった。
 UI.Memorials.SpeechCount,今期の臨世にて、祈願{Count}件を奏上いたします。
 UI.Memorials.SpeechTop,「{Top}」の件が最も急を要します。何卒、我が神のご高覧を賜りたく存じます。
 UI.Memorials.SpeechCalm,急ぎの案件はございません。我が神にはご確認を賜りたく存じます。
-UI.Memorials.NoHead,内殿執事院には主事がおらず、ヨグが代読します。
+UI.Memorials.NoHead,内殿執事院には主事がおらず、ヨグが代読する。
 UI.Memorials.Chamberlain,内殿執事長
 UI.Memorials.Reporter,報告者
 UI.Memorials.ReporterLine,報告者：{Who}
@@ -326,6 +326,7 @@ UI.Memorials.KeyClickDo,全文を見る
 UI.Memorials.Owner,担当者
 UI.Memorials.Nobody,担当者なし
 UI.Memorials.Suggest,内殿執事長の提言：{Act}
+UI.Memorials.SuggestYog,ヨグの代案：{Act}
 UI.Memorials.Brief,内殿執事長：
 UI.Memorials.Inner,心の声：{Text}
 UI.Memorials.Close,閉じる
