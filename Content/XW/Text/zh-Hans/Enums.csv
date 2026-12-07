@@ -204,9 +204,9 @@ Enum.EAppointOfficeResult.Locked,尚未解锁
 Enum.EAppointOfficeResult.Full,名额已满
 Enum.EAppointOfficeResult.BadPerson,人选不符合条件
 Enum.EAppointOfficeResult.NotInCapital,只能任命首都的人
-Enum.EAppointOfficeResult.NotAdult,未成年
-Enum.EAppointOfficeResult.OtherCiv,不是本国的人
-Enum.EAppointOfficeResult.IsRuler,是王本人
+Enum.EAppointOfficeResult.NotAdult,只能用于：成年人
+Enum.EAppointOfficeResult.OtherCiv,只能用于：本国的人
+Enum.EAppointOfficeResult.IsRuler,不能用于：王本人
 Enum.EAppointOfficeResult.AlreadyHolds,已经担任这个官职
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该国策

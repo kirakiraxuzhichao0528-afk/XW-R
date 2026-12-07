@@ -184,9 +184,9 @@ Enum.EAppointOfficeResult.Locked,まだ解放されていない
 Enum.EAppointOfficeResult.Full,定員に達している
 Enum.EAppointOfficeResult.BadPerson,人選が条件を満たさない
 Enum.EAppointOfficeResult.NotInCapital,首都にいる人に限る
-Enum.EAppointOfficeResult.NotAdult,未成年
-Enum.EAppointOfficeResult.OtherCiv,自国の者ではない
-Enum.EAppointOfficeResult.IsRuler,王本人である
+Enum.EAppointOfficeResult.NotAdult,成人のみ
+Enum.EAppointOfficeResult.OtherCiv,自国の者のみ
+Enum.EAppointOfficeResult.IsRuler,王本人には使えない
 Enum.EAppointOfficeResult.AlreadyHolds,すでにこの官職にある
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
