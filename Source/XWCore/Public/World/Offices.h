@@ -40,8 +40,12 @@ enum class EAppointOfficeResult : uint8
 	NoOffice,      // 没有这个官
 	Locked,        // 它的机构还没立
 	Full,          // 人满了
-	BadPerson,     // 不是本国的成年凡人、是王，或已经是这个官
+	BadPerson,     // 不是凡人（怪物）或人不在了
 	NotInCapital,  // （保留枚举值，现在不用）
+	NotAdult,      // 未成年
+	OtherCiv,      // 不是本国的人
+	IsRuler,       // 是王本人
+	AlreadyHolds,  // 已经是这个官
 	Num
 };
 

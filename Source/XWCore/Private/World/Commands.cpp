@@ -474,7 +474,7 @@ namespace
 	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
 	const TCHAR* const ReplaceOfficerCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("BadPerson"), TEXT("NotInCity") };
 	FCommandResult FromReplaceOfficer(EReplaceOfficerResult R) { return FromEnum(R, ReplaceOfficerCodes, GetReplaceOfficerResultName(R)); }
-	const TCHAR* const AppointOfficeCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("Locked"), TEXT("Full"), TEXT("BadPerson"), TEXT("NotInCapital") };
+	const TCHAR* const AppointOfficeCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("Locked"), TEXT("Full"), TEXT("BadPerson"), TEXT("NotInCapital"), TEXT("NotAdult"), TEXT("OtherCiv"), TEXT("IsRuler"), TEXT("AlreadyHolds") };
 	FCommandResult FromAppointOffice(EAppointOfficeResult R) { return FromEnum(R, AppointOfficeCodes, GetAppointOfficeResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, GetExploreResultName(R)); }

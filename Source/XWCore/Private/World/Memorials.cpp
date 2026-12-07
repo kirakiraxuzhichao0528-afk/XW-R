@@ -546,7 +546,7 @@ void LoversYear(FXWWorld& World, FCivilizationHandle Civ, const FCivilization* C
 			if (BBook && BBook->Ties.ContainsByPredicate([](const FRelationTie& X) { return X.HasLabel(TEXT("Spouse")); })) { continue; }
 			if (FName Why; !XWFamily::CanMarry(World, A, B, &Why))   // 和赐婚同一套检查：近亲、未成年、婚俗不许的不递（不然准了也下不成）
 			{
-				UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] marriage petition skipped: %s + %s (%s)"), *World.GetEntities().FindPerson(A)->Name, *BP->Name, *Why.ToString());
+				UE_LOG(LogXWCore, Verbose, TEXT("[XW.Memorials] marriage petition skipped: %s + %s (%s)"), *World.GetEntities().FindPerson(A)->Name, *BP->Name, *Why.ToString());
 				continue;
 			}
 			if (HasOpen(World, TEXT("Marriage"), A, B)) { continue; }

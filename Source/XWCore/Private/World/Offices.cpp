@@ -37,6 +37,10 @@ const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result)
 	case EAppointOfficeResult::Full:         return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.Full"));
 	case EAppointOfficeResult::BadPerson:    return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.BadPerson"));
 	case EAppointOfficeResult::NotInCapital: return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.NotInCapital"));
+	case EAppointOfficeResult::NotAdult:     return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.NotAdult"));
+	case EAppointOfficeResult::OtherCiv:     return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.OtherCiv"));
+	case EAppointOfficeResult::IsRuler:      return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.IsRuler"));
+	case EAppointOfficeResult::AlreadyHolds: return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.AlreadyHolds"));
 	default:                                 return TEXT("?");
 	}
 }
@@ -835,7 +839,11 @@ EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle
 	if (!D || D->Seats == 0) { return EAppointOfficeResult::NoOffice; }
 	if (!IsOfficeOpen(World, Civ, *D)) { return EAppointOfficeResult::Locked; }
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!IsAdultMortal(P) || P->Civilization != Civ || Person == World.GetRulerOf(Civ) || HoldsOffice(World, Person, Office)) { return EAppointOfficeResult::BadPerson; }
+	if (!P || P->IsMonster()) { return EAppointOfficeResult::BadPerson; }   // 原因分开写（原来四种都写「人选不符合条件」）
+	if (!IsAdultMortal(P)) { return EAppointOfficeResult::NotAdult; }
+	if (P->Civilization != Civ) { return EAppointOfficeResult::OtherCiv; }
+	if (Person == World.GetRulerOf(Civ)) { return EAppointOfficeResult::IsRuler; }
+	if (HoldsOffice(World, Person, Office)) { return EAppointOfficeResult::AlreadyHolds; }
 	TArray<FPersonHandle> Holders;
 	GetHolders(World, Civ, Office, Holders);
 	if (Holders.Num() >= GetSeatLimit(World, Civ, *D)) { return EAppointOfficeResult::Full; }
