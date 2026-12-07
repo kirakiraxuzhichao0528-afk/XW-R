@@ -6,7 +6,10 @@
 
 #include "Core/XWText.h"
 #include "Game/XWGameUserSettings.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "HAL/IConsoleManager.h"
+#include "Widgets/SWindow.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "LLM/XWLLMClient.h"
 #include "Look/XWLookSubsystem.h"
@@ -50,6 +53,7 @@ namespace XWC3Shell
 		if (!S) { return O; }
 		O.Resolution = S->GetScreenResolution();
 		O.WindowMode = static_cast<int32>(S->GetFullscreenMode());
+		if (GEngine && GEngine->GameViewport) { if (const TSharedPtr<SWindow> Win = GEngine->GameViewport->GetWindow()) { O.WindowMode = static_cast<int32>(Win->GetWindowMode()); } }   // 选中的是窗口现在的样子（带 -windowed 启动时存的设置是全屏，实际在窗口里）
 		O.Quality = S->GetOverallScalabilityLevel();
 		if (O.Quality < 0) { O.Quality = S->GetViewDistanceQuality(); }   // 各组不齐（渲染比例那组对不上档）时引擎给 -1：按视距那组选中一档，不让五档都不亮
 		O.bVSync = S->IsVSyncEnabled();

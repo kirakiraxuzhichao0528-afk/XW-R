@@ -388,7 +388,17 @@ namespace XWC3ShellPagesImpl
 			Tab = FMath::Clamp(A._Tab, 0, 4);
 			Saved = XWC3Shell::Current();
 			Edit = Saved;
+			Lang = XWText::GetLanguage();
 			ChildSlot[SAssignNew(Root, SBox)];
+			Build();
+		}
+		virtual void Tick(const FGeometry& Geo, const double Now, const float Dt) override
+		{
+			SCompoundWidget::Tick(Geo, Now, Dt);
+			if (Lang == XWText::GetLanguage()) { return; }   // 页开着时语言在别处换了（开发命令）：语言一栏跟着选中现在的
+			Lang = XWText::GetLanguage();
+			Saved.Language = XWC3Shell::Current().Language;
+			Edit.Language = Saved.Language;
 			Build();
 		}
 		virtual bool SupportsKeyboardFocus() const override { return true; }
@@ -407,6 +417,7 @@ namespace XWC3ShellPagesImpl
 	private:
 		int32 Tab = 0;
 		FXWC3Settings Saved, Edit;
+		FString Lang;   // 上次看到的界面语言
 		FString Key;
 		FText KeyResult;
 		TSharedPtr<SBox> Root;
