@@ -803,7 +803,7 @@ Case.Suggest.Act.Shelve,暂且搁置
 Command.NoCase,该祈愿不存在或已处理
 Command.CaseActionLocked,需要：设立对应的机构
 Command.CaseNotNow,临世之外只能批准、驳回或委派突发祈愿
-Command.CaseViaEdict,需下达敕令：在谕令单中附上这份祈愿
+Command.CaseViaEdict,需要：随敕令附上这份祈愿
 Command.CaseDrafted,已拟过一次
 Command.CaseBadDelegate,需要：有圣职或治城的本国成年人
 Command.CaseNoDrafter,需要：律典庭中能拟案的人

@@ -44,11 +44,14 @@ namespace XWC3Petition
 		};
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 		// 一卷里的奏章：按先后一本一段；看过心声的人下一行紫色心声
+		FPersonHandle Prev;   // 同一人接连几本只在第一本前写「呈报人」
 		for (int32 Id : Case->Memorials)
 		{
 			const FMemorial* M = XWMemorials::Find(*W, Id);
 			if (!M) { continue; }
-			Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who(M->Author)), Sans(ESize::S), Dim)];
+			const bool bNewAuthor = !Prev.IsSet() || M->Author != Prev;
+			Prev = M->Author;
+			if (bNewAuthor) { Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), Who(M->Author)), Sans(ESize::S), Dim)]; }
 			Body->AddSlot().AutoHeight()[Label(FText::FromString(XWMemorials::RenderSaid(*W, *M)), Sans(ESize::L), XWTheme::Text, true, 620.f)];
 			if (XWYogAbilities::IsRevealed(*W, M->Author))
 			{

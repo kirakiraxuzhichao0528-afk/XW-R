@@ -285,9 +285,15 @@ namespace XWC3DocsImpl
 			if (FSaid* Same = Saids.FindByPredicate([M, &Said](const FSaid& S) { return S.Author == M->Author && S.Text == Said; })) { ++Same->Count; }
 			else { Saids.Add({ M->Author, Said, 1 }); }
 		}
+		// 「呈报人」段前行：卷头已写全部呈报人；一卷只有一人时段前不再写，几个人时只在换人的地方写
+		TSet<FPersonHandle> Authors;
+		for (const FSaid& S : Saids) { Authors.Add(S.Author); }
+		FPersonHandle Prev;
 		for (const FSaid& S : Saids)
 		{
-			if (Saids.Num() > 1) { Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, S.Author))), Sans(ESize::S), Dim)]; }
+			const bool bNewAuthor = Authors.Num() > 1 && S.Author != Prev;
+			Prev = S.Author;
+			if (bNewAuthor) { Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, S.Author))), Sans(ESize::S), Dim)]; }
 			Body->AddSlot().AutoHeight()[Label(FText::FromString(S.Text), BF, Cream, true, 520.f)];
 			if (S.Count > 1) { Body->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.Repeat"), TEXT("N"), XWText::Int(S.Count)), Sans(ESize::S), Dim)]; }
 		}

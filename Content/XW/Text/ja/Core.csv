@@ -625,7 +625,7 @@ Case.Suggest.Act.Shelve,しばらく置いておく
 Command.NoCase,その祈願はないか、処理済み
 Command.CaseActionLocked,必要：対応する機関の設立
 Command.CaseNotNow,臨世の外では突発の祈願の承認・却下・委任のみ
-Command.CaseViaEdict,勅令で行う：勅令書にこの祈願を添える
+Command.CaseViaEdict,必要：勅令書にこの祈願を添える
 Command.CaseDrafted,起案済み
 Command.CaseBadDelegate,必要：聖職に就くか都市を治める自国の成人
 Command.CaseNoDrafter,必要：律典廷で起案できる者
