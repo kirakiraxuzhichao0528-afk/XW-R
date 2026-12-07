@@ -2,6 +2,7 @@
 
 #include "World/Offices.h"
 
+#include "Core/XWLog.h"
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
@@ -41,6 +42,7 @@ const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result)
 	case EAppointOfficeResult::OtherCiv:     return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.OtherCiv"));
 	case EAppointOfficeResult::IsRuler:      return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.IsRuler"));
 	case EAppointOfficeResult::AlreadyHolds: return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.AlreadyHolds"));
+	case EAppointOfficeResult::TooOld:       return XWText::Ptr(TEXT("Enum.EAppointOfficeResult.TooOld"));
 	default:                                 return TEXT("?");
 	}
 }
@@ -844,6 +846,7 @@ EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle
 	if (P->Civilization != Civ) { return EAppointOfficeResult::OtherCiv; }
 	if (Person == World.GetRulerOf(Civ)) { return EAppointOfficeResult::IsRuler; }
 	if (HoldsOffice(World, Person, Office)) { return EAppointOfficeResult::AlreadyHolds; }
+	if (ShouldRetire(World, Person, *P)) { return EAppointOfficeResult::TooOld; }   // 任了年头就告老：玩家与规则兜底挑人同一道线
 	TArray<FPersonHandle> Holders;
 	GetHolders(World, Civ, Office, Holders);
 	if (Holders.Num() >= GetSeatLimit(World, Civ, *D)) { return EAppointOfficeResult::Full; }
@@ -1161,6 +1164,7 @@ void TickYear(FXWWorld& World)
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || H == King || !GetOffice(World, H) || !ShouldRetire(World, H, *P)) { continue; }
 			const bool bGovernor = HoldsOffice(World, H, GovernorOffice);
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Offices] %s retires from office (age %d)"), *P->Name, P->Age);
 			Dismiss(World, H, TEXT("Retired"));
 			if (bGovernor) { if (const FCityHandle Seat = GovernedCity(World, H, Civ); Seat.IsSet()) { XWGovernor::SetGovernor(World, Seat, FPersonHandle(), TEXT("Retired")); } }
 			FWorldEvent E;

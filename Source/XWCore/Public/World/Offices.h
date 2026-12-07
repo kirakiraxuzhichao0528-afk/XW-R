@@ -46,6 +46,7 @@ enum class EAppointOfficeResult : uint8
 	OtherCiv,      // 不是本国的人
 	IsRuler,       // 是王本人
 	AlreadyHolds,  // 已经是这个官
+	TooOld,        // 到了告老的岁数（年头就会告老，和规则兜底挑人同一道线）
 	Num
 };
 
