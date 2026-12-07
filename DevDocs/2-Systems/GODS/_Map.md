@@ -12,6 +12,7 @@ flowchart LR
   YOG_Gods["神<br/>YOG.Gods"]
   YOG_Oracles["神谕<br/>YOG.Oracles"]
   YOG_OuterGods["外神<br/>YOG.OuterGods"]
+  X_COURT -.-> YOG_CivBirth
   YOG_CivBirth -.-> X_STORY
   X_COURT -.-> YOG_Faith
   X_SOCIETY -.-> YOG_Faith

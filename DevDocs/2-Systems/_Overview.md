@@ -32,7 +32,7 @@ flowchart TB
   T0 ~~~ T1
   T1 ~~~ T2
   T2 ~~~ T3
-  COURT -->|1| GODS
+  COURT -->|2| GODS
   GODS -->|1| COURT
   GODS -->|1| ECON
   GODS -->|3| STORY

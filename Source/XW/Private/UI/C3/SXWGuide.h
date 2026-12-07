@@ -17,12 +17,16 @@ namespace XWC3Guide
 {
 	/** 登记一个能被教学点亮的控件（Court.S1、Court.Uses、Court.End、Court.Oracle、Court.Bars、Court.Map） */
 	void Mark(FName Id, const TSharedRef<SWidget>& Widget);
-	/** 外壳打开：第一次临世（bForce = 不看）走必走的步里「开场时」的那几步 */
+	/** 按 Id 找登记过的控件（界面驱动开发命令 XW.UI.Click #Id 用）；没登记或已销毁返回空 */
+	TSharedPtr<SWidget> FindMark(FName Id);
+	/** 外壳打开：上一回留下的步一律作废；第一次临世（bForce = 不看）走必走的步里「开场时」的那几步 */
 	void Start(bool bForce);
 	/** 固定的几段走完、停在入口页：必走的「结束临世」那一步 */
 	void OnHub();
 	/** 走到了下一段：第一次时出提示 */
 	void OnNextSegment();
-	/** 必走的步正在进行（外壳别的操作不响应） */
+	/** 必走的步正在屏上（外壳别的操作不响应）；压暗层被清屏拿掉了就不算 */
 	bool IsBlocking();
+	/** 教学状态一行（开发命令 XW.UI.State 用） */
+	FString DescribeState();
 }

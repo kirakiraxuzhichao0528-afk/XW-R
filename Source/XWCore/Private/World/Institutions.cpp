@@ -153,6 +153,15 @@ int32 GetExtraPolicySlots(const FXWWorld& World, FCivilizationHandle Civ)
 	return Total;
 }
 
+void FoundUnlocked(FXWWorld& World, FCivilizationHandle Civ, FName Reason)
+{
+	XWRegime::EnsureOrganization(World, Civ);   // 不挂机构的官（武官、总督、使节）挂在本国朝廷上
+	for (const FInstitutionDef& D : GetAll())   // 表序：低阶先立，接替关系才对
+	{
+		if (!IsFounded(World, Civ, D.Id) && IsUnlocked(World, Civ, D) && !SupersededBy(World, Civ, D.Id)) { Found(World, Civ, D.Id, Reason); }
+	}
+}
+
 void TickTurn(FXWWorld& World)
 {
 	TArray<FCivilizationHandle> Civs;
@@ -160,11 +169,7 @@ void TickTurn(FXWWorld& World)
 	for (FCivilizationHandle Civ : Civs)
 	{
 		if (!World.GetCities().GetCapitalOf(Civ).IsSet()) { continue; }   // 还没建国（没有首都）
-		XWRegime::EnsureOrganization(World, Civ);   // 不挂机构的官（武官、总督、使节）挂在本国朝廷上
-		for (const FInstitutionDef& D : GetAll())   // 表序：低阶先立，接替关系才对
-		{
-			if (!IsFounded(World, Civ, D.Id) && IsUnlocked(World, Civ, D) && !SupersededBy(World, Civ, D.Id)) { Found(World, Civ, D.Id, TEXT("BureauBuilt")); }
-		}
+		FoundUnlocked(World, Civ, TEXT("BureauBuilt"));
 	}
 }
 

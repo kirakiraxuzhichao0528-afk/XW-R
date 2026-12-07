@@ -18,6 +18,7 @@ flowchart LR
   X_SOCIETY -.-> LAND_Government
   X_GROWTH -.-> LAND_Government
   LAND_Government -.-> X_GODS
+  LAND_Government -.-> X_GODS
   LAND_Government --> LAND_Governor
   X_GODS -.-> LAND_Governor
   X_GODS(("GODS"))

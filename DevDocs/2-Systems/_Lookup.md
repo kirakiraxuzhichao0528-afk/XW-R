@@ -32,6 +32,7 @@
 | `XW:Game/XWDevCommandsUI` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWDevCommandsWar` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWDevCommandsWorld` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
+| `XW:Game/XWDevDrive` | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) |
 | `XW:Game/XWGameLog` | [BASE.Data](WORLD/数据与工具.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](META/游戏流程.md) |
 | `XW:Game/XWNewGameConfigIO` | [BASE.Save](META/存档.md) |

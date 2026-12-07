@@ -5,6 +5,7 @@
 #include "World/YogAbilities.h"
 #include "World/Kin.h"
 #include "World/Stances.h"
+#include "World/Institutions.h"
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
@@ -306,6 +307,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	XWVision::RefreshAllKnowledge(World);
+	XWInstitutions::FoundUnlocked(World, Civ, TEXT("Start"));   // 开局已解锁的机构当场立起来：第一次临世就有内殿执事长可任（不等第一次过年）
 	// 亚当当场给首都生下第一人（之后亚当按粮食生人）
 	if (const EYogStartResult Born = BirthFirstPerson(World, Civ); Born != EYogStartResult::Ok)
 	{

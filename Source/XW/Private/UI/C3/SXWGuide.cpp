@@ -233,7 +233,7 @@ namespace XWC3GuideImpl
 		FSession& S = Session();
 		if (S.Overlay.IsValid())
 		{
-			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+			if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Remove(SXWLayerHost::ELayer::Card, S.Overlay); }   // 只拿掉自己那张，不误关别人的弹卡
 			S.Overlay.Reset();
 		}
 		S.Showing = INDEX_NONE;
@@ -290,8 +290,7 @@ namespace XWC3GuideImpl
 		{
 			MarkSeen(Id);
 			FSession& Ss = Session();
-			if (Ss.HintCard.IsValid()) { if (TSharedPtr<SXWLayerHost> Hh = SXWLayerHost::Get(false)) { Hh->CloseTips(1); Hh->CloseMenu(); } }
-			if (TSharedPtr<SXWLayerHost> Hh = SXWLayerHost::Get(false)) { Hh->Pop(SXWLayerHost::ELayer::Card); }
+			if (Ss.HintCard.IsValid()) { if (TSharedPtr<SXWLayerHost> Hh = SXWLayerHost::Get(false)) { Hh->CloseTips(1); Hh->CloseMenu(); Hh->Remove(SXWLayerHost::ELayer::Card, Ss.HintCard); } }
 			Ss.HintCard.Reset();
 		};
 		TSharedRef<SWidget> Card = SNew(SBox).WidthOverride(372.f)
@@ -318,7 +317,8 @@ namespace XWC3GuideImpl
 		const FVector2D Sz = Card->GetDesiredSize();
 		TSharedRef<SCanvas> Canvas = SNew(SCanvas).Visibility(EVisibility::SelfHitTestInvisible);
 		S.HintCard = SNew(SBox).Visibility(EVisibility::SelfHitTestInvisible)[Canvas];
-		H->Push(SXWLayerHost::ELayer::Card, S.HintCard.ToSharedRef());
+		H->Push(SXWLayerHost::ELayer::Card, S.HintCard.ToSharedRef(), /*bDim*/ false);   // 教学表：提示卡不压暗
+		H->SetKeyPassThrough(S.HintCard.ToSharedRef());   // 不拦操作：键照样给下面那一页
 		const FGeometry& CG = Canvas->GetTickSpaceGeometry();
 		FVector2D Top = CG.AbsoluteToLocal(G.LocalToAbsolute(FVector2D(0.0, 0.0)));
 		FVector2D Bottom = CG.AbsoluteToLocal(G.LocalToAbsolute(FVector2D(0.0, G.GetLocalSize().Y)));
@@ -351,6 +351,15 @@ namespace XWC3GuideImpl
 	{
 		FSession& S = Session();
 		const FXWWorld* W = XWC3Court::World();
+		const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		if (S.HintCard.IsValid() && !(H.IsValid() && H->Contains(SXWLayerHost::ELayer::Card, S.HintCard))) { S.HintCard.Reset(); }   // 小卡被清屏拿掉了
+		if (S.Showing != INDEX_NONE && !(H.IsValid() && H->Contains(SXWLayerHost::ELayer::Card, S.Overlay)))   // 压暗层被清屏拿掉了（外壳重开）：这一步放回队首重出
+		{
+			const int32 Step = S.Showing;
+			S.Overlay.Reset();
+			S.Showing = INDEX_NONE;
+			if (S.bActive) { S.Queue.Insert(Step, 0); ShowNext(); }
+		}
 		if (!S.bActive) { return true; }
 		if (!W || !XWCourtDay::IsInCourt(*W))
 		{
@@ -379,15 +388,25 @@ namespace XWC3Guide
 		Marks().Add(Id, Widget);
 	}
 
+	TSharedPtr<SWidget> FindMark(FName Id)
+	{
+		const TWeakPtr<SWidget>* W = Marks().Find(Id);
+		return W ? W->Pin() : TSharedPtr<SWidget>();
+	}
+
 	void Start(bool bForce)
 	{
 		FSession& S = Session();
 		const FXWWorld* W = XWC3Court::World();
+		// 外壳每次打开都从头算：上一回留下的必走步、小卡一律作废（外壳打开时清过屏，它们已不在屏上）
+		CloseOverlay();
+		S.HintCard.Reset();
+		S.Queue.Reset();
+		S.bActive = false;
 		if (CVarGuide.GetValueOnGameThread() == 0 || !W || (!bForce && !XWCourtDay::IsTutorial(*W))) { return; }
 		S.bActive = true;
 		S.bForced = bForce;
 		S.DoneThisSession.Reset();
-		S.Queue.Reset();
 		if (!S.Ticker.IsValid()) { S.Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&TickGuide), 0.1f); }
 		// 外壳刚挂上、还没排版：下一帧再出第一步（要量那一项的位置）
 		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([](float) { Enqueue(TEXT("Start")); return false; }), 0.05f);
@@ -395,5 +414,19 @@ namespace XWC3Guide
 
 	void OnHub() { Enqueue(TEXT("Hub")); }
 	void OnNextSegment() { Hint(TEXT("NextSegment")); }
-	bool IsBlocking() { return Session().Showing != INDEX_NONE; }
+	bool IsBlocking()
+	{
+		const FSession& S = Session();
+		const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		return S.Showing != INDEX_NONE && H.IsValid() && H->Contains(SXWLayerHost::ELayer::Card, S.Overlay);   // 只认真在屏上的那一步
+	}
+
+	FString DescribeState()
+	{
+		const FSession& S = Session();
+		const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		const bool bOnScreen = S.Showing != INDEX_NONE && H.IsValid() && H->Contains(SXWLayerHost::ELayer::Card, S.Overlay);
+		return FString::Printf(TEXT("guide active %d, showing %s (on screen %d), queue %d, hint card %d"), S.bActive ? 1 : 0,
+			S.Showing != INDEX_NONE ? *All()[S.Showing].Id.ToString() : TEXT("-"), bOnScreen ? 1 : 0, S.Queue.Num(), S.HintCard.IsValid() ? 1 : 0);
+	}
 }

@@ -147,7 +147,7 @@ bool SXWLayerHost::CloseTop()
 {
 	if (MenuRoot->GetVisibility() != EVisibility::Collapsed) { CloseMenu(); return true; }
 	if (Tips[0].Widget.IsValid()) { CloseTips(Tips[1].Widget.IsValid() ? 2 : 1); return true; }
-	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page, ELayer::Resident })
+	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page })   // 常驻层（HUD）不关：主界面空着按 Esc 不能把 HUD 关没
 	{
 		if (Pop(L)) { return true; }
 	}
@@ -219,6 +219,8 @@ FReply SXWLayerHost::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 	{
 		if (Stacks[static_cast<int32>(L)].Num() == 0) { continue; }
 		const TSharedRef<SWidget> Top = Stacks[static_cast<int32>(L)].Last();
+		KeyPass.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
+		if (KeyPass.ContainsByPredicate([&Top](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == &Top.Get(); })) { continue; }   // 小提示卡开着：键照样交给下面那一页
 		const FReply R = Top->OnKeyDown(Top->GetTickSpaceGeometry(), E);
 		if (R.IsEventHandled()) { return R; }
 		break;

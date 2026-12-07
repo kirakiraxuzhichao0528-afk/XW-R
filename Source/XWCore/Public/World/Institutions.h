@@ -14,7 +14,7 @@ class FXWWorld;
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 机构表 | `Institutions.csv`：12 阶（四部同一阶）；星上的机构解锁点亮了，下一回合（一年）首都的衙门建成、机构立起来；宫务大臣府开局就立 |
+ * | 机构表 | `Institutions.csv`：12 阶（四部同一阶）；星上的机构解锁点亮了，下一回合（一年）首都的衙门建成、机构立起来；建国当场先立一遍（犹格文明建国时开局已解锁的就立起来，第一次临世就有官可任） |
  * | 衙门 | 不占格、不排产，随星自动建成 |
  * | 怎么存 | 一个机构一个关系网络的组织（种类 = 机构 Id，「隶属」本国）；官职是人对这个组织的组织关系（`XWOffices`）。不另存 |
  * | 新旧交替 | 立起来时接替表里 `Replaces` 的旧机构，旧组织结束；旧机构的官由官职那边转到新机构（`XWOffices::TickTurn`，机构不回头调官职） |
@@ -57,7 +57,9 @@ namespace XWInstitutions
 	/** 立过的机构加的国策槽（底数另算） */
 	XWCORE_API int32 GetExtraPolicySlots(const FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 每回合：解锁了、没立、没被接替的机构立起来（衙门随星建成）；本国朝廷的组织补上 */
+	/** 一国：解锁了、没立、没被接替的机构立起来；本国朝廷的组织补上（每回合与犹格建国时用） */
+	XWCORE_API void FoundUnlocked(FXWWorld& World, FCivilizationHandle Civ, FName Reason);
+	/** 每回合：有首都的国家各走一遍 `FoundUnlocked`（衙门随星建成） */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
 	// --- 每年办事（`InstitutionDuties.csv`） ---

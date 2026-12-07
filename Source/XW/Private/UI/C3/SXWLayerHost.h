@@ -48,10 +48,14 @@ public:
 	bool Remove(ELayer Layer, const TSharedPtr<SWidget>& Widget);
 	/** 这一页还在某一层里吗 */
 	bool Contains(ELayer Layer, const TSharedPtr<SWidget>& Widget) const;
-	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶 */
+	/** Esc：先关提示，再关模态，再按 弹卡 → 面板 → 整页 的次序关栈顶（常驻层不关：HUD 在里面） */
 	bool CloseTop();
 	/** 全清（常驻层留着） */
 	void ClearAll();
+	/** 这一页不接键（教学的小提示卡）：按键越过它交给下面一层 */
+	void SetKeyPassThrough(const TSharedRef<SWidget>& Widget) { KeyPass.Add(Widget); }
+	/** 每一层栈里有几页（开发命令看状态用），按 常驻、整页、面板、弹卡、模态 */
+	int32 CountIn(ELayer Layer) const { return Stacks[static_cast<int32>(Layer)].Num(); }
 	/** 把键盘焦点收回宿主（焦点漏到游戏视口后，下一次按键先收回来） */
 	void Refocus() { TakeFocus(); }
 	/** 某一层现在有没有页（常驻层页头换样子） */
@@ -97,6 +101,7 @@ private:
 	TArray<TSharedRef<SWidget>> Stacks[5];
 	TArray<TWeakPtr<SWidget>> NoDim;   // 不压暗的那几页
 	TArray<TWeakPtr<SWidget>> Opaque;  // 铺不透明底的那几页
+	TArray<TWeakPtr<SWidget>> KeyPass; // 不接键的那几页
 	TSharedPtr<SBorder> MapDim;        // 面板层的压暗：在常驻层下面，只压地图
 	TSharedPtr<SBorder> Dims[5];       // 整页、弹卡的压暗：整屏（含信封边）
 	TSharedPtr<SOverlay> ModalRoot;
