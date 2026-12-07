@@ -208,7 +208,7 @@ Enum.EAppointOfficeResult.NotAdult,只能用于：成年人
 Enum.EAppointOfficeResult.OtherCiv,只能用于：本国的人
 Enum.EAppointOfficeResult.IsRuler,不能用于：王本人
 Enum.EAppointOfficeResult.AlreadyHolds,已经担任这个官职
-Enum.EAppointOfficeResult.TooOld,只能用于：未到告老年纪的人
+Enum.EAppointOfficeResult.TooOld,不能用于：已到告老年纪的人
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该国策
 Enum.EPolicyResult.Locked,尚未解锁

@@ -188,7 +188,7 @@ Enum.EAppointOfficeResult.NotAdult,成人のみ
 Enum.EAppointOfficeResult.OtherCiv,自国の者のみ
 Enum.EAppointOfficeResult.IsRuler,王本人には使えない
 Enum.EAppointOfficeResult.AlreadyHolds,すでにこの官職にある
-Enum.EAppointOfficeResult.TooOld,引退の年齢に達していない者のみ
+Enum.EAppointOfficeResult.TooOld,引退の年齢に達した者には使えない
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
 Enum.EPolicyResult.Locked,まだ解放されていない
