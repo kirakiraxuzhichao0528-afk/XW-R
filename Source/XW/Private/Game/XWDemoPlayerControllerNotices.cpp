@@ -102,7 +102,9 @@ void AXWDemoPlayerController::ShowNotice(const FString& NoticeId, const FXWNotic
 		// 写错 Id **必须看得见** —— 默默不弹的话，
 		//    「那段话没出来」的原因有十几种，查起来最费时间。
 		UE_LOG(LogXW, Warning, TEXT("[XW.Notice] Notice not in the table: %s"), *NoticeId);
+#if !UE_BUILD_SHIPPING   // 开发版弹出来好查；发行版玩家不看英文 Id（游戏文本与界面规范 T6），只记日志
 		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.NoticeMissing")), TEXT("Id"), FText::FromString(NoticeId)), true);
+#endif
 		return;
 	}
 
@@ -256,7 +258,9 @@ void AXWDemoPlayerController::PlayStory(const FString& StoryId, const FStoryBind
 	if (!Story)
 	{
 		UE_LOG(LogXW, Warning, TEXT("[XW.Story] Story not in the table: %s"), *StoryId);
+#if !UE_BUILD_SHIPPING   // 开发版弹出来好查；发行版玩家不看英文 Id（游戏文本与界面规范 T6），只记日志
 		ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryMissing")), TEXT("Id"), FText::FromString(StoryId)), true);
+#endif
 		return;
 	}
 	if (Story->Kind == EStoryKind::Notice)

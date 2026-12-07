@@ -1,7 +1,7 @@
 ﻿Key,Text
 # 各面板与弹窗（日语版 T-3 从 LOCTEXT 迁来）
 
-Capital.OnlyCandidates,只能在推荐的几处里选
+Capital.OnlyCandidates,只能选择推荐地点
 
 
 
@@ -16,11 +16,11 @@ PersonPanel.SlotNote,（{Note}）
 StarChart.NoUnlocks,（没有直接解锁的内容）
 StarChart.UnlockBuilding,建筑：{Yields}
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
-StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
-StarChart.UnlockProject,区域项目：在城市中持续进行
+StarChart.UnlockImprovement,改良：在本国领土内派人修建，产出 {Yields}
+StarChart.UnlockProject,楼格项目：在城市中持续进行
 StarChart.UnlockInstitution,机构：点亮后的下一年在首都设立
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
-StarChart.UnlockSkillGrade,书库这条线攒满研究点能得到该级的构筑术式
+StarChart.UnlockSkillGrade,书库一线的研究点攒满后，可得到该级构筑术式
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
 
@@ -31,9 +31,9 @@ Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,对方的条件
 Bargain.TermReward,报酬：神性 {Divinity}（国库现有 {Have}）
 Bargain.TermCompanion,同行：要求「{Name}」同行
-Bargain.TermFavor,人情：代行者欠其一次人情
+Bargain.TermFavor,人情：吾神欠其一次人情
 Bargain.TermPromise,承诺：事后准其回城休养
-Bargain.TermGift,物品：索要「{Name}」（由王赠予）
+Bargain.TermGift,物品：索要「{Name}」（由吾神赐予）
 Bargain.Accept,接受
 Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）

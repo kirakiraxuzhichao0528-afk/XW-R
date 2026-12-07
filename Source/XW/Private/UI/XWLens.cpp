@@ -124,7 +124,7 @@ namespace
 					else if (Can == EImproveResult::NotUnlocked && TerrainFits(World, *Civ, Seen, TileIndex, Def))
 					{
 						const FString Node = UnlockNodeOf(World, Def.Id);
-						Lines.Add(XWText::Fmt(TEXT("Lens.ImproveLocked"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Node"), FText::FromString(Node.IsEmpty() ? Def.Id.ToString() : Node), TEXT("Resource"), FText::FromString(bForResource ? XWText::Fmt(TEXT("Lens.ForResource"), TEXT("Resource"), FText::FromString(R->DisplayName)) : FString())));
+						Lines.Add(XWText::Fmt(TEXT("Lens.ImproveLocked"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Node"), Node.IsEmpty() ? XWText::Get(TEXT("Lens.UnknownStar")) : FText::FromString(Node), TEXT("Resource"), FText::FromString(bForResource ? XWText::Fmt(TEXT("Lens.ForResource"), TEXT("Resource"), FText::FromString(R->DisplayName)) : FString())));
 					}
 					else if (Can == EImproveResult::TileReserved) { Lines.AddUnique(XWText::Str(TEXT("Lens.TileReserved"))); }
 				}

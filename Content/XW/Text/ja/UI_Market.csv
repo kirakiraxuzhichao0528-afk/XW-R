@@ -9,7 +9,6 @@ UI.Market.YearHead,第{N}年の年初
 UI.Market.Close,閉じる
 UI.Market.Nobody,なし
 UI.Market.Empty,なし
-UI.Market.LaterStep,第{N}段階で接続
 UI.Market.GroupGear,装備
 UI.Market.GroupLeaf,理性の葉
 UI.Market.GroupMaps,宝の地図と図面
@@ -37,7 +36,7 @@ UI.Market.Units,{N}個
 UI.Market.PerUnit,一個{N}
 UI.Market.RoutesLine,この都市から出る商路{N}本：行き先 {To}
 UI.Market.NoRoutes,この都市から出る商路はない
-UI.Market.Footer,自国の人物はどの都市でも購入できる。他国の人物は上乗せがある。
+UI.Market.Footer,自国の人物はどの都市でも購入できる。他国の者には割増がかかる。
 UI.Market.LotMaps,宝の地図
 UI.Market.LotCopies,図面の写し
 UI.Market.LuxuryUnits,{Name} × {N}
@@ -45,7 +44,7 @@ UI.Market.LotLine,{Seller} · 見積 {Value} · 最高 {Top}
 UI.Market.NoBid,入札なし
 UI.Market.LotsN,{N}点
 UI.Market.LotsBeaten,競り負け · {N}点
-UI.Market.NoLots,今回はまだ出品がない
+UI.Market.NoLots,今回は出品なし
 UI.Market.LotFooter,各品の現在の最高額のみ表示し、入札者は表示しない。
 UI.Market.Seller,出品者
 UI.Market.FromTreasury,国庫 / 城庫より
@@ -57,7 +56,7 @@ UI.Market.BidTop,自国が最高額
 UI.Market.BidBelow,自国は現在の最高額を下回る
 UI.Market.Reserve,開始額
 UI.Market.Value,見積
-UI.Market.Top,現在の最高額
+UI.Market.Top,最高額
 UI.Market.Ours,自国
 UI.Market.BidSource,自国の入札の出どころ
 UI.Market.SrcTreasury,国庫が代払い
@@ -65,18 +64,18 @@ UI.Market.SrcCity,城庫が代払い
 UI.Market.SrcOwn,個人の入札
 UI.Market.Bidder,入札者
 UI.Market.Last,前回
-UI.Market.LastNone,まだ競売会は開かれていない
+UI.Market.LastNone,競売会の記録なし
 UI.Market.LastSummary,{Item}が最高額で落札 · 第{N}年の年初
 UI.Market.LastTip,{Venue}の競売会 第{Y}年の年初 · 落札{N}点 · 総額{Gold}金貨
 UI.Market.OursBoughtUnknown,自国の落札：記録なし
 UI.Market.JumpChronicle,年代記 ›
 UI.Market.KeyPage,ページ切替
 UI.Market.KeyHover,ホバー
-UI.Market.KeyHoverDo,品・売値：説明
+UI.Market.KeyHoverDo,品・売値：説明を表示
 UI.Market.KeyLeft,左クリック
 UI.Market.KeyCity,都市名：都市パネルを開く
 UI.Market.KeyLot,出品：閲覧
-UI.Market.KeyPerson,人名：人物を閲覧
+UI.Market.KeyPerson,人名：人物を見る
 UI.Market.TabGoodsName,品目
 UI.Market.TabAuctionName,競売会
 UI.Market.PickLot,出品を選ぶと入札状況が表示される

@@ -1482,7 +1482,7 @@ namespace XWC3Person
 			FXWCommand Look; Look.Verb = ECommandVerb::YogLook; Look.Target = P;
 			const FCommandResult CanLook = XWYogAbilities::Check(*Wd, Look);
 			const float Cost = XWYogAbilities::GetCost(*Wd, EYogAbility::LookPerson);
-			const FText LookNote = Who.bRevealed ? T(TEXT("UI.Person.Menu.Heard")) : !CanLook.bOk ? S(CanLook.Text) : Cost <= 0.f ? T(TEXT("UI.Person.Menu.Free")) : Fmt(TEXT("UI.Person.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost)));
+			const FText LookNote = Who.bRevealed ? T(TEXT("UI.Person.Menu.Heard")) : !CanLook.bOk ? S(CanLook.Text) : Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : Fmt(TEXT("UI.Person.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost)));
 			Add(TEXT("listen"), T(TEXT("UI.Person.Menu.Listen")), LookNote, true, CanLook.bOk && !Who.bRevealed, true, FSimpleDelegate::CreateLambda([P]()
 			{
 				FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P;
@@ -1515,7 +1515,7 @@ namespace XWC3Person
 			}
 			const FCommandResult CanGo = XWYogAbilities::Check(*Wd, Go);
 			const float GoCost = XWYogAbilities::GetCost(*Wd, EYogAbility::Omnipresence);
-			const FText GoNote = !CanGo.bOk ? S(CanGo.Text) : GoCost <= 0.f ? T(TEXT("UI.Person.Menu.Free")) : Fmt(TEXT("UI.Person.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(GoCost)));
+			const FText GoNote = !CanGo.bOk ? S(CanGo.Text) : GoCost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : Fmt(TEXT("UI.Person.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(GoCost)));
 			const int32 Tile = Go.Tile;
 			Add(TEXT("presence"), T(TEXT("UI.Person.Menu.Presence")), GoNote, true, CanGo.bOk, false, FSimpleDelegate::CreateLambda([Tile]()
 			{

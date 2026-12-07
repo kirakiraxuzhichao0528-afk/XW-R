@@ -257,6 +257,12 @@ namespace XWC3TalkPagesImpl
 		const FOfficeDef* O = W ? XWOffices::GetOffice(*W, P) : nullptr;
 		FText Why;
 		const bool bOk = CanPick(P, Why);
+		// 重名的人显示名带括号（家族 / 谁之子 / 哪里）：名字一行大字，括号那段另起一行小字，不在括号中间折行
+		const FPerson* X = W ? W->GetEntities().FindPerson(P) : nullptr;
+		const FString Full = W ? XWFamily::GetDisplayName(*W, P) : FString();
+		const bool bSplit = X && !X->Name.IsEmpty() && Full.Len() > X->Name.Len() && Full.StartsWith(X->Name);
+		const FString Main = bSplit ? X->Name : Full;
+		const FString Qual = bSplit ? Full.RightChop(X->Name.Len()) : FString();
 		TSharedRef<SWidget> Card = SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).IsEnabled(bOk)
 			.OnClicked_Lambda([P]()
 			{
@@ -277,7 +283,8 @@ namespace XWC3TalkPagesImpl
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(W ? XWFamily::GetDisplayName(*W, P) : FString()), Kai(ESize::L, true), Cream, true, 186.f)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(Main), Kai(ESize::L, true), Cream, true, 186.f)]
+							+ SVerticalBox::Slot().AutoHeight()[Qual.IsEmpty() ? SNullWidget::NullWidget : Label(FText::FromString(Qual), Sans(ESize::S), Dim, true, 186.f)]
 							+ SVerticalBox::Slot().AutoHeight()[Label(SubLine(P, O, bAge), Sans(ESize::ExtraSmall), Dim)]
 							+ SVerticalBox::Slot().AutoHeight()[Label(Tag, Sans(ESize::ExtraSmall), Gold)]
 						]
@@ -434,7 +441,7 @@ namespace XWC3TalkPagesImpl
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Seats]
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
 						[Label(FText::FromString(XWTheme::Fmt(TEXT("UI.Talk.Picked"), TEXT("N"), XWText::Int(Picked().Num()), TEXT("Max"), XWText::Int(MaxSeats)).ToString() + TEXT(" · ") + (bSummons ? XWTheme::Fmt(TEXT("UI.Talk.UsesSummon"), TEXT("N"), XWText::Int(SummonsLeft)) : XWText::Get(TEXT("UI.Talk.NoLimit"))).ToString()), Sans(ESize::M), XWTheme::Text)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(290.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]   // 宽 240 → 270：「下一步：选择议题」不再被切掉
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(290.f).Text(XWText::Get(TEXT("UI.Talk.NextStep"))).bEnabled(Picked().Num() > 0).Why(XWText::Get(TEXT("UI.Talk.NoPick"))).OnClicked(FSimpleDelegate::CreateLambda([]() { Step() = 2; }))]   // 宽 240 → 270：「下一步：选择议题」不再被切掉
 					]
 				]
 			]

@@ -93,7 +93,8 @@ namespace XWC3EndingImpl
 		auto Add = [&Row, bBanner](const TSharedRef<SWidget>& B) { const float LeftGap = Row->NumSlots() > 0 ? (bBanner ? 16.f : 10.f) : 0.f; Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(LeftGap, 0.f, 0.f, 0.f)[B]; };
 		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Main).Width(BW).Text(T(TEXT("UI.Ending.History"))).OnClicked(FSimpleDelegate::CreateLambda([]() { History() = true; Refresh(); }))); }
 		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.StayOnMap"))).OnClicked(FSimpleDelegate::CreateStatic(&XWC3Ending::Close)));
-		if (bBanner) { Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.Replay"))).bEnabled(false).Why(T(TEXT("UI.Ending.ReplayWhy")))); }   // 样张 15 第三钮；结局剧情没开，先灰着
+		constexpr bool bEndingStory = false;   // 结局剧情还没写（剧情循环做完后再写），没有就不出「重看结局」钮，不摆一颗永远灰的钮；接上后改成按本局有没有结局剧情
+		if (bBanner && bEndingStory) { Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.Replay"))).bEnabled(false).Why(T(TEXT("UI.Ending.ReplayWhy")))); }   // 样张 15 第三钮
 		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Shell.Load"))).bEnabled(static_cast<bool>(XWC3Shell::GetHost().Load)).Why(T(TEXT("UI.Ending.NoHost")))
 			.OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3ShellPages::OpenSaves(false); })));
 		Add(SNew(SButtonC3).Kind(EButton::Second).Width(BW).Text(T(TEXT("UI.Ending.ToFront"))).bEnabled(static_cast<bool>(XWC3Shell::GetHost().ToFront)).Why(T(TEXT("UI.Ending.NoHost")))
@@ -170,6 +171,7 @@ namespace XWC3EndingImpl
 					+ SVerticalBox::Slot().AutoHeight()[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line2))]]
 				];
 			}
+			if (N == 0) { Table->AddSlot().AutoHeight().Padding(0.f, 6.f)[Label(T(TEXT("UI.Ending.EraEmpty")), Sans(ESize::M), Dim)]; }   // 这个时代没有记事：展开不留一条空白
 			const FText Range = XWTheme::Fmt(TEXT("UI.Ending.Range"), TEXT("A"), XWText::Int(YearOf(W, FMath::Max(0, Start))), TEXT("B"), XWText::Int(YearOf(W, End)));
 			const FText Name = Era == 0 ? T(TEXT("UI.Ending.Founding")) : FText::FromString(GetEraName(static_cast<EEra>(Era)));
 			Box->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)

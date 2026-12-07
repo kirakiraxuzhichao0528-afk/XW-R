@@ -277,7 +277,7 @@ namespace XWC3CourtHub
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Title, Big, Cream)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[Label(Line, Kai(ESize::ExtraLarge), Dim)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[SNew(STextBlock).Text(Line).Font(Kai(ESize::ExtraLarge)).ColorAndOpacity(FSlateColor(Dim)).WrapTextAt(620.f).Justification(ETextJustify::Center)]   // 长句（没有神官时那句约 60 字）折成几行居中，不横穿整屏
 			];
 	}
 

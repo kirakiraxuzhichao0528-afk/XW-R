@@ -116,10 +116,15 @@ namespace XWC3StoryImpl
 			Head->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(Fmt(TEXT("UI.Story.PageOf"), TEXT("N"), XWText::Int(V.Page), TEXT("M"), XWText::Int(V.Total)), Sans(ESize::S), Dim)];
 			TSharedRef<SVerticalBox> Opts = SNew(SVerticalBox);
 			for (int32 I = 0; I < V.Options.Num(); ++I) { Opts->AddSlot().AutoHeight().Padding(0.f, 2.f)[SNew(SOptionRow).Index(I).Text(V.Options[I])]; }
+			// 底行：跳过（次钮）在主钮左边；页数单独留在页头，钮不再压字（实机试玩 P-03）
+			TSharedRef<SHorizontalBox> Foot = SNew(SHorizontalBox);
+			Foot->AddSlot().FillWidth(1.f)[SNullWidget::NullWidget];
+			Foot->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(XWText::Get(TEXT("UI.Story.Skip"))).OnClicked(FSimpleDelegate::CreateStatic(&DoSkip))];
 			if (V.Options.Num() == 0)
 			{
-				Opts->AddSlot().AutoHeight().HAlign(HAlign_Right)[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(V.Continue).OnClicked(FSimpleDelegate::CreateLambda([]() { Pick(-1); }))];
+				Foot->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(14.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(170.f).Text(V.Continue).OnClicked(FSimpleDelegate::CreateLambda([]() { Pick(-1); }))];
 			}
+			Opts->AddSlot().AutoHeight().Padding(0.f, V.Options.Num() > 0 ? 8.f : 0.f, 0.f, 0.f)[Foot];
 			const FText Who = V.Speaker.IsEmpty() ? XWText::Get(TEXT("UI.Story.Narrator")) : V.Speaker;
 			TSharedRef<SHorizontalBox> Inner = SNew(SHorizontalBox);
 			if (V.bYog)
@@ -168,10 +173,10 @@ namespace XWC3StoryImpl
 				+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(FLinearColor(0.02f, 0.015f, 0.03f, 1.f)))]
 				+ SOverlay::Slot().HAlign(V.bOpening ? HAlign_Center : HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(V.bOpening ? 0.f : 120.f, V.bOpening ? 70.f : 90.f, 0.f, 0.f))[Picture]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 0.f, 60.f))[SNew(SBox).WidthOverride(1100.f)[Box]]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, 30.f, 40.f, 0.f))
-				[SNew(SButtonC3).Kind(EButton::Second).Width(120.f).Text(XWText::Get(TEXT("UI.Story.Skip"))).OnClicked(FSimpleDelegate::CreateStatic(&DoSkip))]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(40.f, 0.f, 0.f, 20.f))
-				[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Story.KeyContinue")) }, { XWText::Get(TEXT("UI.Story.KeyDigits")), XWText::Get(TEXT("UI.Story.KeyDigitsDo")) } })]
+				[NumOptions > 0   // 有选项才写数字键；没选项时 Enter 就是主钮
+					? Keys({ { XWText::Get(TEXT("UI.Story.KeyDigits")), XWText::Get(TEXT("UI.Story.KeyDigitsDo")) } })
+					: Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Story.KeyContinue")) } })]
 			];
 		}
 	private:

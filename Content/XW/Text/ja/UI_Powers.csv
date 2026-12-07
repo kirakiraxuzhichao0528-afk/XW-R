@@ -1,43 +1,42 @@
 ﻿Key,Text
 # C3 第 11 步：权能栏、地图右键菜单、万门归一（规格-11）。键只许字母数字点下划线；值里不用半角逗号
 UI.Powers.Omniscience,全知
-UI.Powers.Omniscience.Tip,一帯を見通す：今年はその一帯の視界がすべて開け、そこにいる者の心の声を聴ける。一年に一か所。そのマスに自国の神僕がいる必要がある。
+UI.Powers.Omniscience.Tip,一帯を一年間見通す：視界がすべて開け、そこにいる者の心の声を聴ける。一年に一か所まで。そのマスに自国の神僕がいる必要がある。
 UI.Powers.Omnipresence,遍在
 UI.Powers.Omnipresence.Tip,化身が真の姿でそのマスへ赴く。居合わせた者には化身の姿が見え、化身は暗殺されうる。心の声を聴く際の加算消費と共用。
 UI.Powers.AllGates,万門帰一
 UI.Powers.AllGates.Tip,二つの大地を入れ替え、都市・人・神も共に移る。二つ目は海上でもよい。代償：国庫の神性と、全世界のすべての国の怨み。阻むことはできず、地図は恒久的に変わる。
 UI.Powers.KinSense,万子同感
-UI.Powers.KinSense.Tip,一人を見通す：今年はその者のパネルがすべて開き、心の声も聴ける。アダムが囚われている間は化身に貸し与えられる。
+UI.Powers.KinSense.Tip,一人を一年間見通す：パネルがすべて開き、心の声も聴ける。アダムが囚われている間は化身に貸し与えられる。
 UI.Powers.BloodPull,血脈牽引
-UI.Powers.BloodPull.Tip,自国が進めている任務の次の判定を、良い側へ一段押し上げる。化身は恐怖を覚える。
-UI.Powers.PlaceFree,見るのは無料
+UI.Powers.BloodPull.Tip,自国が進めている任務一件の次の結果を一段好転させる。化身は恐怖を覚える。
+UI.Powers.PlaceFree,無料
 UI.Powers.NeedUnsealed,必要：禁制解除
 UI.Powers.NeedDivinity,必要：国庫の神性{N}
-UI.Powers.Cooldown,クールダウン中 残り{N}年
-UI.Powers.NeedErrands,任務欄で使う
-UI.Powers.AdamLentHead,アダムの貸与
-UI.Powers.AimHint,左クリックで地図のマスを選択 · 右クリックでキャンセル
+UI.Powers.Cooldown,クールダウン中：あと{N}年
+UI.Powers.NeedErrands,任務パネルから
+UI.Powers.AdamLentHead,アダムより貸与
+UI.Powers.AimHint,左クリック：マスを選択 · 右クリック：キャンセル
 UI.Menu.ViewPerson,人物を見る
 UI.Menu.ViewCity,都市を見る
 UI.Menu.TileInfo,マス情報
 UI.Menu.ViewExplore,探索地点を閲覧
 UI.Menu.Listen,心の声を聴く
 UI.Menu.Summon,謁見
-UI.Menu.SummonInCourt,年中の突発的な謁見：第5段階
-UI.Menu.NeedOwnPerson,必要：自国の人物
+UI.Menu.NeedOwnPerson,自国の人物のみ
 UI.Menu.ShowOnMap,地図で表示
-UI.Menu.PlaceFree,一帯を見るのに神性は消費しない
+UI.Menu.PlaceFree,無料
 UI.Menu.FirstFree,今年初回無料
 UI.Menu.Divinity,神性{N}
-UI.Menu.AdamLent,神性は不要
-UI.Menu.SeenThisYear,今年はすでに一か所を見た
-UI.Menu.NeedCourtEnd,必要：臨世終了
+UI.Menu.AdamLent,無料
+UI.Menu.SeenThisYear,今年は使い切った
+UI.Menu.NeedCourtEnd,臨世終了後に使用可
 UI.Menu.NoOwner,無主の地
 UI.Menu.OwnCiv,自国
 UI.Menu.Lord,城主 {Who}
-UI.AllGates.CancelHint,右クリック / Esc でキャンセル
+UI.AllGates.CancelHint,右クリック / Esc：キャンセル
 UI.AllGates.OffMap,地図の外
-UI.AllGates.Band,地図の端の帯の中
+UI.AllGates.Band,地図の端の地帯にある
 UI.AllGates.Overlap,一つ目と重なっている
 UI.AllGates.Preview,入れ替えのプレビュー
 UI.AllGates.SideA,甲
@@ -59,11 +58,11 @@ UI.AllGates.KeyCancel,キャンセル
 UI.AllGates.FeedSwap,万門帰一：二つの大地が入れ替わる
 UI.AllGates.FeedGrievance,全世界{N}国が自国への怨みを{G}記した
 UI.AllGates.Why.NotQuasiGod,必要：準神
-UI.AllGates.Why.NoUltimate,この途径に大技はない
-UI.AllGates.Why.Sealed,必要：禁制の解除
-UI.AllGates.Why.NoDivinity,必要：十分な国庫の神性
-UI.AllGates.Why.BadTile,一つ目の地が不適切
-UI.AllGates.Why.BadTarget,二つ目の地が不適切
+UI.AllGates.Why.NoUltimate,この途径には大技がない
+UI.AllGates.Why.Sealed,必要：化身の禁制の解除
+UI.AllGates.Why.NoDivinity,国庫の神性が不足
+UI.AllGates.Why.BadTile,一つ目の地は全体が地図内かつ端の地帯外であること
+UI.AllGates.Why.BadTarget,二つ目の地は全体が地図内かつ一つ目と重ならないこと
 # 巡检 F4：模式条的步名（序号另画圆）、选片中权能栏的小字
 UI.AllGates.StepName1,一つ目の地を選ぶ
 UI.AllGates.StepName2,二つ目の地を選ぶ

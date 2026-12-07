@@ -83,6 +83,12 @@ MapGenDebug.TerraceSlopeSpacing,不同层的坡至少隔几格
 MapGenDebug.TerraceSmooth,分层后平滑轮数
 MapGenDebug.TerraceStranded,孤台上限（格）
 MapGenDebug.TerraceRiverValley,河谷：河边高的一格隔河都更低时削到同层（1 开 0 关）
+MapGenDebug.TreeRootRadius,树根占几圈
+MapGenDebug.TreeRootLift,树根比最高层再高几层
+MapGenDebug.TreeRootSearch,树根中心落水时往外找陆地的格数
+MapGenDebug.ArenaBandRows,南边隐藏战场带的行数（0 = 不生成）
+MapGenDebug.ArenaRadius,一片战场的半径
+MapGenDebug.ArenaGap,战场之间隔几格深渊
 MapGenDebug.TradeLat,信风带结束纬度
 MapGenDebug.TradeStr,低纬信风强度（吹向西）
 MapGenDebug.Uplift,构造抬升

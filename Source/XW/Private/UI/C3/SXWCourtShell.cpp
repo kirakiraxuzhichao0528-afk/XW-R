@@ -480,7 +480,7 @@ TSharedRef<SWidget> SXWCourtShell::MakeBottomLeft()
 		+ SVerticalBox::Slot().AutoHeight().Padding(-12.f, 8.f, 0.f, 0.f)
 		[
 			SNew(SBox).Visibility_Lambda([this]() { return IsHub() ? EVisibility::Visible : EVisibility::Collapsed; })
-			[Keys({ { FText::FromString(TEXT("Up / Down")), XWText::Get(TEXT("UI.Court.KeySelect")) }, { XWText::Get(TEXT("UI.Court.KeyEnterLeft")), XWText::Get(TEXT("UI.Court.KeyEnter")) } })]
+			[Keys({ { FText::FromString(TEXT("↑ ↓")), XWText::Get(TEXT("UI.Court.KeySelect")) }, { XWText::Get(TEXT("UI.Court.KeyEnterLeft")), XWText::Get(TEXT("UI.Court.KeyEnter")) } })]
 		]
 		]
 		];

@@ -6,7 +6,7 @@ UI.Diplo.TabWars,戦事
 UI.Diplo.Close,閉じる
 UI.Diplo.KeyTabs,ページ切替
 UI.Diplo.KeyLeft,左クリック
-UI.Diplo.KeyLeftDo,国家・戦事：表示 · ブロック見出し：展開 / 折りたたみ
+UI.Diplo.KeyLeftDo,諸国・戦事：表示 · ブロック見出し：展開 / 折りたたみ
 UI.Diplo.KeyRight,右クリック
 UI.Diplo.KeyRightDo,国家：操作メニュー
 UI.Diplo.Year,第{N}年
@@ -22,7 +22,7 @@ UI.Diplo.Intel4,詳細
 UI.Diplo.Intel5,全知
 UI.Diplo.IntelTag,情報 {Word}
 UI.Diplo.IntelFrom,情報{Word}：{From}
-UI.Diplo.IntelTooLow,情報不足：もう一段深くしなければ見えない。
+UI.Diplo.IntelTooLow,情報不足：さらに一段深い情報が必要
 UI.Diplo.SrcCapital,首都を把握済み
 UI.Diplo.SrcEnvoy,使節を相互派遣
 UI.Diplo.SrcTrade,商路あり
@@ -51,14 +51,14 @@ UI.Diplo.TagPending,返答待ち {N}
 UI.Diplo.GodLine,主神 {God}
 UI.Diplo.Fog,未接触 · 国境の外にまだ国がある
 UI.Diplo.NoneKnown,接触した国はまだない
-UI.Diplo.HeaderLine,国王 {King} · 首都 {Capital} · 主神 {God}
+UI.Diplo.HeaderLine,統治者 {King} · 首都 {Capital} · 主神 {God}
 UI.Diplo.WarWith,{Civ}との戦
 UI.Diplo.WarTitle,{A}と{B}の戦
 UI.Diplo.WarSince,{Year}から · {Who}
 UI.Diplo.ByUs,自国が宣戦
 UI.Diplo.ByThem,相手が宣戦
 UI.Diplo.PeaceFrom,和平の最短 {Year}
-UI.Diplo.GoWars,左クリック：外交 › 戦事 › を開く
+UI.Diplo.GoWars,左クリック：「外交 › 戦事」を開く
 UI.Diplo.Relation,関係
 UI.Diplo.RelHeadWorse,{Approach}、怨が恩を上回る
 UI.Diplo.RelHeadBetter,{Approach}、恩が怨を上回る
@@ -76,7 +76,7 @@ UI.Diplo.LetterMarriage,縁組
 UI.Diplo.DealHeadPending,返答待ち {N}件
 UI.Diplo.DealHeadNone,返答待ちなし
 UI.Diplo.DealRecent,直近3年 {N}件
-UI.Diplo.NoDealings,直近3年に往来はない。
+UI.Diplo.NoDealings,直近3年に往来なし
 UI.Diplo.Pacts,使節と盟約
 UI.Diplo.PactsNone,使節・盟約なし
 UI.Diplo.EnvoyBoth,使節を相互派遣
@@ -103,7 +103,7 @@ UI.Diplo.MainGod,主神
 UI.Diplo.GodWithState,{God} · {State}
 UI.Diplo.GodState,{Kind} · {Where}
 UI.Diplo.GodOld,旧支配者
-UI.Diplo.GodElder,旧神
+UI.Diplo.GodElder,古神
 UI.Diplo.GodFallen,滅びし神
 UI.Diplo.InSky,天上
 UI.Diplo.OnEarth,地上
@@ -157,7 +157,7 @@ UI.Diplo.WarChronicle,この戦の年代記
 UI.Diplo.OpenChronicle,{N}件 ›
 UI.Diplo.MenuView,国を見る
 UI.Diplo.MenuCapital,首都を地図上に表示
-UI.Diplo.MenuChronicle,年代記
+UI.Diplo.MenuChronicle,年代記を見る
 UI.Diplo.CapitalUnknown,首都は不明
 UI.Diplo.Term.Goodwill,恩
 UI.Diplo.Term.Goodwill.Tip,一国が他国に対して記した恩義：取引・贈り物・援助・和平・その都市の解放など……

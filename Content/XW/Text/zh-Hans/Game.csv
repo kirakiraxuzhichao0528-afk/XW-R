@@ -15,33 +15,31 @@ Demo.FloatDomainRetracted,收起「{Name}」
 Demo.FloatExecuted,处决
 Demo.FloatRescued,已救回
 Demo.FreshWater,临淡水
-Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
+Demo.HotkeyBlocked,面板或选格模式开启时，快捷键无效
 Demo.HotkeyCapital,选中首都「{City}」
 Demo.HotkeyDiplo,打开外交：{Civ}
-Demo.HotkeyIdle,选中「{Name}」（没命令的 {Count} 人里第 {Index} 个）
 Demo.HotkeyNoCapital,尚无首都
 Demo.HotkeyNoCiv,尚未接触其他国家
-Demo.HotkeyNoIdle,没有待命的人物
-Demo.HotkeyPolicy,打开国策页
+Demo.HotkeyPolicy,打开教廷
 Demo.HotkeyStar,打开星位图
 Demo.HotkeyUnknown,不是快捷键（T / P / R / K / C / N）
 Demo.LoadFailed,读档失败：{Reason}
 Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
-Demo.Loaded,已读取存档
-Demo.ModelThinking,大模型思考中…
+Demo.Loaded,已读档
+Demo.ModelThinking,大模型思考中……
 Demo.NoSelection,未选中人物
 Demo.NoWorld,世界未加载
 Demo.NoticeMissing,布告表里没有：{Id}
-Demo.OthersActingWait,其他文明正在行动，稍等
+Demo.OthersActingWait,其他国家正在行动，请稍候
 Demo.QuickLoadFailed,快速读档失败：没有快速存档，或存档不兼容
 Demo.QuickLoaded,已快速读档
 Demo.QuickSaveFailed,快速存档失败
-Demo.QuickSaved,已快速存档（F9 读取）
+Demo.QuickSaved,已快速存档（F9 读档）
 Demo.ReplayDiff,重放结束：第 {Index} 条指令起结果不一致，详见日志 [XW.Replay]
 Demo.ReplayOk,重放完：到第 {Turn} 年，指令逐条一致（{Count} 条）
 Demo.RewindNoGame,当前没有进行中的对局
-Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
-Demo.SaveWhileThinking,大模型思考中，稍后再存
+Demo.SaveBeforeStart,选定首都、亚当孕育出第一人之后才能存档
+Demo.SaveWhileThinking,大模型思考中，请稍后再保存
 Demo.Saved,已保存：{Name}
 Demo.StopHere,将在此停留
 Demo.StoryActionPending,暂未开放
@@ -49,31 +47,32 @@ Demo.StoryBegin,开始
 Demo.StoryChoiceFailed,剧情选择失败：{Reason}
 Demo.StoryClose,关闭
 Demo.StoryContinue,继续
-Demo.StoryGotIt,知道了
+Demo.StoryGotIt,关闭
 Demo.StoryMissing,剧情表里没有：{Id}
 Demo.StoryNextPage,下一页
-Demo.YogStartCapital,先选首都
+Demo.YogStartCapital,请先选择首都
 
 
 
 Lens.Believers,信{God} {Count}
 Lens.CityFaith,「{City}」{Faith}
-Lens.DistrictHere,该地块已被区域占用，不能建造改良
+Lens.DistrictHere,该地块已有楼，不能建造改良
 Lens.Faithless,无信仰 {Count}
-Lens.ForResource," · 配「{Resource}」"
+Lens.ForResource," · 用于「{Resource}」"
 Lens.HasImprovement,已有改良：{Name}{Pillaged}
-Lens.ImproveLocked,{Name}：要研究「{Node}」{Resource}
+Lens.ImproveLocked,{Name}：需点亮「{Node}」{Resource}
+Lens.UnknownStar,对应的星
 Lens.ImproveOption,{Name}：{Delta}（金币 {Gold}）{Resource}
 Lens.Majority,主流：{God}
 Lens.MajorityFaith,主流信仰：{God}
 Lens.NoChange,产出不变
 Lens.NoMajority,没有主流
-Lens.PostLocked,{Name}（锁）
-Lens.PostSpecialists,专家 {Count}/{Slots}：{Names}
+Lens.PostLocked,{Name}（已锁定）
+Lens.PostSpecialists,在岗 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,没有主流信仰
-Lens.Pillaged,（已破坏，城市面板可排修复）
+Lens.Pillaged,（已破坏，可在城市面板安排修复）
 Lens.Resource,资源：{Name}
-Lens.TileReserved,该地块已预留给在建的区域或构筑神迹
+Lens.TileReserved,该地块已预留给在建的楼或构筑神迹
 
 MapLabel.Building,{Item} · {Turns} 年
 MapLabel.Downed,濒死 · 剩余 {Turns} 年
@@ -91,7 +90,7 @@ Edicts.PromiseSaid,这一票投给王，事后有赏。
 
 Widgets.Cancel,取消
 Widgets.Confirm,确认
-Widgets.VersionFmt,虚无之前  v{Version}
+Widgets.VersionFmt,虚无之前 v{Version}
 # 换体制（第 5 步 5b）
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
@@ -102,4 +101,4 @@ MapLabel.Site.OtherTeam,他国人物在探索
 MapLabel.Site.Idle,无人探索
 MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地
-MapMenu.Title,这一格
+MapMenu.Title,地块

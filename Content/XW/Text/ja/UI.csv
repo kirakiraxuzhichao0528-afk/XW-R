@@ -73,7 +73,7 @@ UI.Board.DivinityValue,286
 UI.Board.DivinitySub,+46
 UI.Board.Alerts,警報
 UI.Board.Alert.War,交戦中 · ヴァルーシア：相手が第4年に宣戦
-UI.Board.Alert.Exposed,任務発覚 · ヴァルーシア買収：相手に1回察知された
+UI.Board.Alert.Exposed,任務露見 · ヴァルーシア買収：相手に1回察知された
 UI.Board.Alert.Volcano,東山の火山が活動中
 UI.Board.Alert.Unpaid,俸禄未払い1人 · 北境城カース：2年分未払い
 UI.Board.Alert.Faction,派閥の不満が限界間近 · イセル派：連名で請願へ
@@ -105,11 +105,11 @@ UI.Board.Tip.Pinned,固定済み
 UI.Board.Menu.Who,· ヴァルーシア · 主教
 UI.Board.Menu.View,人物を見る
 UI.Board.Menu.Listen,心の声を聴く
-UI.Board.Menu.ListenCost,今年の初回は無料
+UI.Board.Menu.ListenCost,今年初回無料
 UI.Board.Menu.Summon,謁見
 UI.Board.Menu.SummonCost,今年はあと2人
 UI.Board.Menu.Presence,遍在
-UI.Board.Menu.PresenceWhy,交戦中は使えない
+UI.Board.Menu.PresenceWhy,交戦中は使用できない
 UI.Board.Menu.Locate,地図上に表示
 UI.Board.PanelGod,万門帰一
 UI.Board.GodNeed,必要：禁制の解除 · 国庫の神性 2000
@@ -184,7 +184,7 @@ UI.Court.OracleNone,神託 · 今回の臨世に札はない
 UI.Court.OracleActive,進行中
 UI.Court.OracleDone,完了
 UI.Court.OracleFailed,期限切れ
-UI.Court.OracleLater,左クリックで札の面とやり方を見る
+UI.Court.OracleLater,左クリック：札の面と手段を見る
 UI.Court.OracleFlavor,あの御方の言葉に、まだ応えていない。
 UI.Court.OracleFlavorDone,あの御方は聞き届けた。
 UI.Court.Edicts,勅令
@@ -200,8 +200,8 @@ UI.Court.BackToCourt,臨世に戻る
 UI.Court.Edict,勅令
 UI.Court.EdictLeft,残り{N}
 UI.Court.Continue,続ける
-UI.Court.NoReturn,この段を過ぎると戻れない
-UI.Court.End,臨世終了
+UI.Court.NoReturn,この段を離れると戻れない
+UI.Court.End,臨世を終える
 UI.Court.KeyNext,続ける
 UI.Court.KeyClose,閉じる
 UI.Court.KeySelect,選択
@@ -209,8 +209,8 @@ UI.Court.KeyEnterLeft,Enter / 左クリック
 UI.Court.KeyEnter,進む
 UI.Court.Nothing,特になし
 UI.Court.NothingFlavor,凡人は、まだあなたを煩わせる勇気がない。
-UI.Court.NothingNoOfficial,あなたの傍らにはまだ神官が一人もおらず、上奏を届ける者がいません。左下の「勅令」の「任官・任免」で内殿執事長を任命すれば、以後の上奏は執事長が届けます。
-UI.Court.PageLater,この段のページは第{Step}ステップで作成
+UI.Court.NothingNoOfficial,神官がまだおらず、祈願を届ける者がいない。左下の「勅令」の「任官・任免」で内殿執事長を任命すると、以後は執事長が祈願を届ける。
+UI.Court.PageLater,この段は現在使用不可
 UI.Court.Back,戻る
 UI.Court.NeedInst,必要：{Institution}の設立
 UI.Court.Copies,件
@@ -220,7 +220,7 @@ UI.Court.NoLimit,回数無制限
 UI.Court.UnhandledLeft,未処理の祈願があと{N}件
 UI.Court.Hub.Seg.Docs.Name,文書裁可
 UI.Court.Hub.Seg.Docs.Desc,一件ずつ精査し、祈願を処理する
-UI.Court.Hub.Seg.Docs.Help,この五年のあいだに上がってきた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任。
+UI.Court.Hub.Seg.Docs.Help,この5年に届いた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任。
 UI.Court.Hub.Seg.Docs.Flavor,紙の上の文字は、口にした言葉より正直だ。
 UI.Court.Hub.Seg.Summons.Name,謁見
 UI.Court.Hub.Seg.Summons.Desc,最大3人を召して直接協議する
@@ -228,10 +228,10 @@ UI.Court.Hub.Seg.Summons.Help,まず人選を決め、次に議題を選び（�
 UI.Court.Hub.Seg.Summons.Flavor,彼らは殿の外で、あなたが口を開くまで控えている。
 UI.Court.Hub.Seg.SmallCouncil.Name,密室小議
 UI.Court.Hub.Seg.SmallCouncil.Desc,最大3人を選び非公開で協議する
-UI.Court.Hub.Seg.SmallCouncil.Help,数人を選び、扉を閉ざして相談する。律典廷を設立するまで、その場での裁決はできない。
+UI.Court.Hub.Seg.SmallCouncil.Help,数人を選んで非公開で相談する。律典廷を設立するとその場で裁決できる。
 UI.Court.Hub.Seg.SmallCouncil.Flavor,扉が閉まってから交わす言葉こそ、本音だ。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
-UI.Court.Hub.Seg.SecretOrder.Desc,朝議を経ない勅令
+UI.Court.Hub.Seg.SecretOrder.Desc,評議会を経ない勅令
 UI.Court.Hub.Seg.SecretOrder.Help,聖印院を通さず、水面下の勅令を直接発布する。
 UI.Court.Hub.Seg.SecretOrder.Flavor,すべての者に知らせる必要のない事もある。
 UI.Court.Nobody,なし
@@ -247,7 +247,7 @@ UI.Court.Ignore.Ask.Probe,{Who}は自ら結論を出します
 UI.Court.EndLead,未処理の祈願が{N}件あります。終了後は以下のとおりに進みます：
 UI.Court.MoreRows,ほか{N}件
 UI.Court.UnusedVoid,未使用の勅令{Edicts}件・謁見{Summons}回は、終了後に失効します。
-UI.Court.StarRule,次の星が未選択の幹があります。終了後は星表の順に自動で研究し、終われば次へ進みます。方向を変えるなら今、星位図で「研究に設定」を。
+UI.Court.StarRule,次の星が未選択の幹があります。終了後は星位図の順に自動で研究し、終われば次へ進みます。方向を変えるなら今、星位図で「研究に設定」を。
 UI.Court.Done,完了
 UI.Court.NotDone,未達成
 UI.Court.LastOracle,前回の神託
@@ -265,15 +265,13 @@ UI.Court.CloseBanner,バナーを閉じる
 # C3 第 1 步：第一次临世的教学（台词占位，循环做完后和剧情一起写，C4）
 UI.Tutorial.Who,ヨグ＝ソトース
 UI.Tutorial.Next,次へ
-UI.Tutorial.GotIt,了解
+UI.Tutorial.GotIt,閉じる
 UI.Tutorial.StepOf,第{N} / {Total}ステップ
-UI.Tutorial.Placeholder,台詞は仮置き：ヨグの口調で、ループ完成後にシナリオと共に書く（C4）。
-UI.Tutorial.PlaceholderShort,台詞は仮置き。
 UI.Tutorial.Open,これが最初の臨世、1年目以前です。これから五年ごとに、あなたはここへ戻ってきます。
 UI.Tutorial.Uses,一度の臨世で、勅令は三件発布でき、謁見は二回行えます。一つ使うたびにここが一つ消え、尽きれば次の臨世を待つほかありません。
-UI.Tutorial.Appoint,あなたの傍らにはまだ神官が一人もいません。神官がいなければ、上奏を届ける者も機構を回す者もいません。左下の「勅令」から「任官・任免」の「官職の任命」を選び、まず内殿執事長を決めてください。官職の任命は三件の勅令に数えません。
-UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室の小議に進めます。済んだら「臨世終了」を押せば、この五年へ入ります。
-UI.Tutorial.HintOracle,神託は、ヨグがこの五年のうちに果たせと命じる事柄です。果たせば褒賞があり、果たせなければヨグの不興を買います。札に書かれた勅令を下すか、書かれたとおりに案件を裁けば果たしたことになります。
+UI.Tutorial.Appoint,あなたの傍らにはまだ神官が一人もいません。神官がいなければ、祈願を届ける者も機構を回す者もいません。左下の「勅令」の「任官・任免」で「官職の任命」を選び、まず内殿執事長を任命してください。官職の任命は勅令の回数に数えません。
+UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室小議に進めます。済んだら「臨世を終える」を押せば、この五年へ入ります。
+UI.Tutorial.HintOracle,神託は、ヨグがこの五年のうちに果たせと命じる事柄です。果たせば褒賞があり、果たせなければヨグの不興を買います。札に書かれた勅令を下すか、書かれたとおりに祈願を裁けば果たしたことになります。
 UI.Tutorial.HintNext,前の段は一段ずつ続き、通り過ぎたら振り返れません。
 UI.Tutorial.HintMap,臨世のあいだも地図は見られます。ここを押して都市を一目見て、「臨世に戻る」を押せば戻れます。
 # C3 第 2 步：神谕（规格-02；功能字照规格第七节）
@@ -286,7 +284,7 @@ UI.Oracle.Continue,続ける
 UI.Oracle.Confirm,確認
 UI.Oracle.Swap,引き直す
 UI.Oracle.SwapLeft,残り{N}回
-UI.Oracle.Swapped,今回は引き直し済み
+UI.Oracle.Swapped,今回は使い切った
 UI.Oracle.Divinity,国庫の神性
 UI.Oracle.Respect,自国民の敬意
 UI.Oracle.DispleasureUp,ヨグの不興
@@ -296,15 +294,15 @@ UI.Oracle.Gift.SkillCopy,術式の写本1冊
 UI.Oracle.How,手段
 UI.Oracle.DoneLabel,完了
 UI.Oracle.DoneRule,その場で恩寵を得る。期限は次の臨世まで。
-UI.Oracle.SuitOff,この札ではこのやり方は認められない。
+UI.Oracle.SuitOff,この札ではこの手段は使えない。
 UI.Oracle.Suit.Wands,ワンド
 UI.Oracle.Suit.Cups,カップ
 UI.Oracle.Suit.Swords,ソード
 UI.Oracle.Suit.Pentacles,ペンタクル
 UI.Oracle.TipTitle,{Suit} · {Item}
 UI.Oracle.Deadline,期限：第{N}回臨世まで
-UI.Oracle.KeyHover,スートにホバー
-UI.Oracle.KeyHoverDo,手段を表示
+UI.Oracle.KeyHover,ホバー
+UI.Oracle.KeyHoverDo,スート：手段を表示
 UI.Oracle.NoCard,今回は神託なし
 UI.Oracle.NoCardFlavor,ヨグは口を開かなかった。
 # C3 第 3 步：呈册（规格-03；执事长的话照口吻-教廷）
@@ -321,9 +319,9 @@ UI.Memorials.Proposal,付随する勅令
 UI.Memorials.ProposalNote,同時に発布 · 勅令枠を消費しない
 UI.Memorials.Many,{Name}ほか{N}人
 UI.Memorials.Receive,祈願を受け取る
-UI.Memorials.KeyHover,マウスを乗せる
+UI.Memorials.KeyHover,ホバー
 UI.Memorials.KeyHoverDo,概要を表示
-UI.Memorials.KeyClick,クリック
+UI.Memorials.KeyClick,左クリック
 UI.Memorials.KeyClickDo,全文を見る
 UI.Memorials.Owner,担当者
 UI.Memorials.Nobody,担当者なし
@@ -333,10 +331,10 @@ UI.Memorials.Inner,心の声：{Text}
 UI.Memorials.Close,閉じる
 UI.Memorials.Menu.View,人物を見る
 UI.Memorials.Menu.Listen,心の声を聴く
-UI.Memorials.Menu.Free,今年の初回は無料
+UI.Memorials.Menu.Free,今年初回無料
 UI.Memorials.Menu.Cost,神性 {N}
 UI.Memorials.Menu.Summon,謁見
-UI.Memorials.Menu.SummonWhy,必要：前の三段を終える
+UI.Memorials.Menu.SummonWhy,必要：前の三段の完了
 UI.Memorials.Menu.Locate,地図上に表示
 UI.Board.Sec.Petition,祈願札（第3ステップ）
 UI.Board.Petition.Normal,通常
@@ -347,48 +345,48 @@ UI.Docs.Small.Act.Approve,上奏のとおり実行
 UI.Docs.Small.Act.Reject,実行しない
 UI.Docs.Small.Act.Shelve,いったん保留
 UI.Docs.Small.Act.Delegate,神官一人に委任
-UI.Docs.Small.Act.Inspect,人を遣って調査し、次の臨世で裁決する。勅令1件分を消費
-UI.Docs.Small.Act.Amend,提案を反映して修正のうえ発布
+UI.Docs.Small.Act.Inspect,人を遣って調査し、次の臨世で裁決する · 勅令1件を消費
+UI.Docs.Small.Act.Amend,提案に沿って修正のうえ発布
 UI.Docs.Small.Act.Draft,律典廷がその場で勅令の一式を起案
-UI.Docs.Small.Act.Ignore,臨世終了時に訴えのとおり進める
-UI.Docs.Others,その他の処理（{N}）  >
-UI.Docs.OthersBack,<  たたむ
+UI.Docs.Small.Act.Ignore,臨世終了時に訴えのとおり処理
+UI.Docs.Others,その他の処理（{N}） >
+UI.Docs.OthersBack,< たたむ
 UI.Docs.EdictsOut,勅令 今回は使い切った
 UI.Docs.Spot,捺印箇所
 UI.Docs.ProposalNote,承認時に同時発布 · 勅令枠を消費しない
 UI.Docs.HowTitle,{Act} · 見込まれる結果
-UI.Docs.HowIdle,印にカーソルを合わせると見込みの結果を表示
+UI.Docs.HowIdle,印章にマウスオーバー：見込み結果を表示
 UI.Docs.HowExec,実行
 UI.Docs.HowPeople,人物
 UI.Docs.HowLocal,現地
 UI.Docs.HowOracle,神託
-UI.Docs.HowOracleDone,手元の神託の札を完了させる
+UI.Docs.HowOracleDone,現在の神託の札を完了させる
 UI.Docs.PickPrompt,担当神官を選択：「{Name}」の処理を任せる。
 UI.Docs.Recommended,執事長の推薦
-UI.Docs.Busy,担当中の任務 {N}件
+UI.Docs.Busy,担当中の任務{N}件
 UI.Docs.NotBusy,担当中の任務なし
 UI.Docs.Regard,我が神へ：恩 {Grace} · 威 {Dread} · 恨 {Hate}
 UI.Docs.StampNow,押印
 UI.Docs.PileA,未処理
-UI.Docs.KeySeal,左クリック：印
-UI.Docs.KeySealDo,印章を選ぶ
-UI.Docs.KeyHover,ホバー：印
-UI.Docs.KeyHoverDo,見込み結果を表示
-UI.Docs.KeyPile,左クリック：書類の山
-UI.Docs.KeyPileDo,次の一通
+UI.Docs.KeySeal,左クリック
+UI.Docs.KeySealDo,印章：選ぶ
+UI.Docs.KeyHover,ホバー
+UI.Docs.KeyHoverDo,印章：見込み結果を表示
+UI.Docs.KeyPile,左クリック
+UI.Docs.KeyPileDo,書類の山：次の一通
 UI.Docs.KeyEsc,入口へ戻る / 印章を戻す
 UI.Docs.Back,戻る
-UI.Docs.YearHead,臨世と臨世の間 · 処理を終えるまでこの年は終えられない
+UI.Docs.YearHead,突発の祈願 · 処理を終えるまでこの年は終えられない
 UI.Docs.YearNone,特になし
 UI.Board.Sec.DocSeal,印（ステップ4）
 # C3 第 5 步：群聊工作台（规格-05；功能字照第六节）
 UI.Talk.Kind.Council,評議会
 UI.Talk.Yog,我が神
 UI.Talk.Kind.Summons,謁見
-UI.Talk.Kind.SmallCouncil,密室の小議
+UI.Talk.Kind.SmallCouncil,密室小議
 UI.Talk.Kind.Space,謁見
-UI.Talk.Sub,在席 {N}人
-UI.Talk.SubTopic,在席 {N}人 · {T}件目の議題
+UI.Talk.Sub,在席{N}人
+UI.Talk.SubTopic,在席{N}人 · {T}件目の議題
 UI.Talk.Pause,一時停止
 UI.Talk.Resume,続ける
 UI.Talk.Poker,感情を見せない
@@ -421,11 +419,11 @@ UI.Talk.Quote,引用
 UI.Talk.Target,対象：{Who}
 UI.Talk.NoteHint,添え書き（任意）
 UI.Talk.Send,発言
-UI.Talk.NeedTarget,必要：対象を選択
-UI.Talk.NeedIntent,必要：言い方を選択
+UI.Talk.NeedTarget,必要：対象
+UI.Talk.NeedIntent,必要：言い方
 UI.Talk.Seats,在席
 UI.Talk.Invite,殿上に召す
-UI.Talk.InviteLeft,殿上に召す 残り{N}名
+UI.Talk.InviteLeft,殿上に召す · 残り{N}名
 UI.Talk.Notice,告示
 UI.Talk.NoticeEmpty,方針が未定です。基調を一文書けば、皆それに沿って発言します。
 UI.Talk.Files,資料 {N}
@@ -435,26 +433,27 @@ UI.Talk.Decide,裁決
 UI.Talk.NextTopic,次の議題
 UI.Talk.EndCouncil,閉会
 UI.Talk.EndSummons,謁見を終える
-UI.Talk.EndSmall,密室の小議を終える
+UI.Talk.EndSmall,密室小議を終える
 UI.Talk.ShelvedHint,未裁決の祈願は保留となる
 UI.Talk.NeedTopic,必要：議題
+UI.Talk.NoPick,必要：1人以上を選択
 UI.Talk.ProposalTag,提議：{Act}
 UI.Talk.Inner,心の声：{Text}
 UI.Talk.Menu.Quote,引用して返信
 UI.Talk.Menu.Save,資料に保存
 UI.Talk.Menu.View,人物を見る
 UI.Talk.Menu.Listen,心の声を聴く
-UI.Talk.Menu.Free,今年の初回は無料
+UI.Talk.Menu.Free,今年初回無料
 UI.Talk.Menu.Cost,神性 {N}
 UI.Talk.Menu.SpeakTo,{Who}に発言
 UI.Talk.Menu.Mute,発言禁止
 UI.Talk.Menu.Dismiss,退出させる
 UI.Talk.Menu.Amend,任務を取り上げる
-UI.Talk.Menu.Poker,感情を隠し中
+UI.Talk.Menu.Poker,感情を隠している
 UI.Talk.Menu.NeedErrand,必要：担当中の任務
 UI.Talk.Menu.Muted,発言禁止中
-UI.Talk.DropHere,右の祈願欄から一件ドラッグして開議
-UI.Talk.AllDone,祈願はすべて議了
+UI.Talk.DropHere,右の祈願欄から一件ドラッグして議事を始める
+UI.Talk.AllDone,祈願はすべて審議済み
 UI.Talk.Step1,1 人選を決める
 UI.Talk.Step2,2 議題を選ぶ（省略可）
 UI.Talk.Step3,3 殿上へ
@@ -479,8 +478,8 @@ UI.Talk.KeyRight,右クリック
 UI.Talk.KeyRightDo,発言 / 人物：操作メニュー
 UI.Talk.KeySpace,スペース
 UI.Talk.KeySpaceDo,一時停止
-UI.Talk.KeyDrag,祈願を群へドラッグ
-UI.Talk.KeyDragDo,議題を変える
+UI.Talk.KeyDrag,ドラッグ
+UI.Talk.KeyDragDo,祈願：議題を変更
 UI.Board.Sec.Talk,群談（ステップ5）
 # C3 第 6 步：谕令单（规格-06；功能字照第六节）
 UI.Edict.Title,勅令
@@ -494,7 +493,7 @@ UI.Edict.Left,残り{N}件
 UI.Edict.Sub,第{N}回臨世 · 我が神の御意
 UI.Edict.KeyIssue,発布
 UI.Edict.KeyEdit,左クリック
-UI.Edict.KeyEditDo,欄を直す
+UI.Edict.KeyEditDo,欄：変更
 UI.Edict.KeyEsc,前の手順へ
 UI.Edict.Step1,1 部門を選ぶ
 UI.Edict.Step2,2 種類を選ぶ
@@ -503,7 +502,7 @@ UI.Edict.Step4,4 発布
 UI.Edict.Kinds,{N}種
 UI.Edict.Count,{N}件
 UI.Edict.NeedInst,必要：{Inst}の設立
-UI.Edict.Cooldown,クールダウン中 残り{N}年
+UI.Edict.Cooldown,クールダウン中：あと{N}年
 UI.Edict.FieldGate,部門 · 種類
 UI.Edict.FieldTarget,目標
 UI.Edict.FieldCity,対象都市
@@ -530,11 +529,11 @@ UI.Edict.NoUse,勅令を消費しない
 UI.Edict.NoTarget,未選択
 UI.Edict.Recommended,執事長の推薦
 UI.Edict.FieldCandidate,候補
-UI.Edict.NoCandidate,いま派遣できる先がない：適した場所か行ける者がいない
-UI.Edict.CandTeam,{Who} が率いる・計 {N} 人
+UI.Edict.NoCandidate,派遣できる先がない：適した場所か人選が足りない
+UI.Edict.CandTeam,{Who}が率いる · 計{N}人
 UI.Edict.FieldWith,同行
-UI.Edict.WithN,{N} 人
-UI.Edict.Busy,担当中の任務 {N}件
+UI.Edict.WithN,{N}人
+UI.Edict.Busy,担当中の任務{N}件
 UI.Edict.NotBusy,担当中の任務なし
 UI.Edict.Obey,承諾
 UI.Edict.Bargain,条件付き
@@ -550,17 +549,17 @@ UI.Edict.Landing,{City} +{Amount}、国庫 {A} → {B}
 UI.Edict.Approx,あくまで目安です。
 UI.Edict.Attitude,担当者の態度
 UI.Edict.AttitudeLine,{Who}：{Word}。
-UI.Edict.AcceptTerms,条件を受ける
-UI.Edict.RejectTerms,受けない
+UI.Edict.AcceptTerms,条件を受け入れる
+UI.Edict.RejectTerms,条件を拒否
 UI.Edict.Review,聖印院
 UI.Edict.ReviewPass,聖印院 主事 {Who}：差し戻しません。
-UI.Edict.ReviewFail,差し戻されます。強行発布：自国民の我が神への尊敬 −{N}
+UI.Edict.ReviewFail,聖印院が差し戻す。強行発布：自国民の我が神への尊敬 −{N}
 UI.Edict.NoReview,聖印院を通さない
 UI.Edict.Oracle,神託
 UI.Edict.OracleDone,神託を完了（{Card} · {Suit}：{Item}）
 UI.Edict.OracleNo,今回の神託とは無関係
 UI.Edict.Uses2,回数
-UI.Edict.GoDo,着手
+UI.Edict.GoDo,勅令を開く
 UI.Board.Sec.Edict,勅令書（ステップ6）
 UI.Edict.More,追加条件
 # C3 第 7 步：神谕恩赐揭晓（规格-07 第六节）
@@ -579,7 +578,7 @@ UI.OracleReveal.KeyEnterDo,順にめくる
 # C3 第 8 步：年报（规格-08 第六节）
 UI.YearReport.Title,第{N}年 年報
 UI.YearReport.NextCourt,次の臨世
-UI.YearReport.NextIn,第{Year}年の終了後
+UI.YearReport.NextIn,第{Year}年末
 UI.YearReport.NextNow,まもなく開始
 UI.YearReport.Oracle,神託
 UI.YearReport.OracleActive,進行中
@@ -588,7 +587,7 @@ UI.YearReport.OracleFailed,期限切れ
 UI.YearReport.OracleNone,なし
 UI.YearReport.Divinity,神性
 UI.YearReport.Gold,金貨
-UI.YearReport.FlowNone,この年は収支なし。
+UI.YearReport.FlowNone,この年は収支なし
 UI.YearReport.TabUrgent,緊急事項
 UI.YearReport.TabOrders,勅令の進捗
 UI.YearReport.TabNews,世界の大事
@@ -596,13 +595,12 @@ UI.YearReport.TabInform,一般の上奏
 UI.YearReport.GoRack,祈願欄 ›
 UI.YearReport.GoMap,地図 ›
 UI.YearReport.GoErrand,任務 ›
-UI.YearReport.ErrandLater,任務パネルはステップ15
 UI.YearReport.More,他{N}件
 UI.YearReport.Accounts,年次会計 {N}件
-UI.YearReport.Empty,このページに用件はありません。
+UI.YearReport.Empty,特になし
 UI.YearReport.SuddenIn,突発の祈願{N}件を右の祈願欄に入れました
 UI.YearReport.Close,閉じる
-UI.YearReport.KeySwitchDo,ページを切り替え
+UI.YearReport.KeySwitchDo,ページ切替
 UI.YearReport.KeyClick,左クリック
 UI.YearReport.KeyClickDo,詳細を開く / カメラを移動
 # C3 第 9 步：常驻层页头与警报行（规格-09 第六节）
@@ -625,14 +623,14 @@ UI.Hud.Privy,私庫 {N}
 UI.Hud.Debt,国庫が負債
 UI.Hud.Divinity,神性
 UI.Hud.DivinityTitle,神性（国庫）
-UI.Hud.DivinityUse,遍在・この者を見る・心の声を聴くの費用はここから差し引かれる（今年の初回は無料）。
+UI.Hud.DivinityUse,遍在・心の声を聴くなど権能の費用はここから差し引かれる（今年の初回は無料）。
 UI.Hud.LastYear,前年
 UI.Hud.Tech,科学
 UI.Hud.TechTitle,研究
 UI.Hud.TechYears,{Node} {N}年
 UI.Hud.TechStalled,{Node} 停滞
 UI.Hud.TechNone,未選択
-UI.Hud.TechNoneRule,未選択：毎年の初めに星表の順で自動研究。方向を変えるには臨世で星位図の「研究に設定」を
+UI.Hud.TechNoneRule,未選択：毎年の初めに星位図の順で自動研究。方向を変えるには臨世で星位図の「研究に設定」を
 UI.Hud.Outer,外なる神
 UI.Hud.OuterValue,{N} / {M}
 UI.Hud.OuterNone,地上にはまだ外なる神がいない。
@@ -653,7 +651,7 @@ UI.Hud.Alert.OracleBacklash.Item,ヨグの不興が満ちた。年末に首都�
 UI.Hud.Alert.Arrears,俸禄未払い
 UI.Hud.Alert.Arrears.Item,{City}{Who}：{N}年分の未払い
 UI.Hud.Alert.FactionDiscontent,派閥の不満が限界間近
-UI.Hud.Alert.FactionDiscontent.Item,{Who}派：連名で請願する
+UI.Hud.Alert.FactionDiscontent.Item,{Who}派：連名で請願の構え
 UI.Hud.Alert.GraftExposed,汚職発覚
 UI.Hud.Alert.GraftExposed.Item,{Who}が{N}金貨を取り扱った
 UI.Hud.Alert.Captives,捕虜の処遇待ち
@@ -664,7 +662,7 @@ UI.Hud.Alert.Outbid,入札を上回られた
 UI.Hud.Alert.Outbid.Item,{Who}が{N}で入札、上回られた
 UI.Hud.Alert.Siege,都市包囲
 UI.Hud.Alert.Siege.Item,{City}が攻撃を受けている
-UI.Hud.Alert.Starving,餓死
+UI.Hud.Alert.Starving,飢饉
 UI.Hud.Alert.Starving.Item,{City}の備蓄が尽きた：一人が餓死する
 UI.Hud.Alert.OuterOmen,外なる神の兆し
 UI.Hud.Alert.OuterOmen.Item,天の光痕が変わった。
@@ -679,16 +677,16 @@ UI.Hud.Nav.Stars,星位図
 UI.Hud.Nav.Errands,任務
 UI.Hud.Nav.Market,市場
 UI.Hud.Nav.Chronicle,年代記
-UI.Hud.NavLater,ステップ{N}
+UI.Hud.NavLater,使用不可
 UI.Hud.FeedClick,左クリック：カメラを移動
-UI.Hud.EndYear,年を終える
+UI.Hud.EndYear,この年を終える
 UI.Hud.EnterCourt,第{N}回臨世へ
-UI.Hud.NeedSudden,必要：突発の祈願{N}件を処理
-UI.Hud.EndYearCovered,開いているパネルを閉じてから年を終えてください
-UI.Hud.KeyRight,右クリック：マス
-UI.Hud.KeyRightDo,権能とパネル
-UI.Hud.KeyRack,左クリック：祈願欄
-UI.Hud.KeyRackDo,突発祈願
+UI.Hud.NeedSudden,未処理の突発の祈願があと{N}件
+UI.Hud.EndYearCovered,必要：開いているパネルを閉じる
+UI.Hud.KeyRight,右クリック
+UI.Hud.KeyRightDo,マス：操作メニュー
+UI.Hud.KeyRack,左クリック
+UI.Hud.KeyRackDo,祈願：処理
 UI.Events.Title.CityLost,都市喪失
 UI.Events.Title.OuterLanded,外なる神の降臨
 UI.Events.Title.WarOnUs,宣戦
@@ -703,7 +701,7 @@ UI.Events.Title.QuasiGodDied,準神の滅び
 UI.Events.Title.AngelDied,天使の滅び
 UI.Events.Row.City,都市
 UI.Events.Row.Taker,奪取者
-UI.Events.Row.Who,誰
+UI.Events.Row.Who,名前
 UI.Events.Row.Awake,地上の現存
 UI.Events.AwakeValue,{N} / {M}位
 UI.Events.Row.Civ,国
@@ -721,7 +719,7 @@ UI.Events.BlightValue,首都の産出 −{N}%
 UI.Events.Row.Person,人物
 UI.Events.Locate,位置を見る
 UI.Events.Continue,続ける
-UI.Events.Queue,第{I} / {N}枚 · 見終えたら第{Year}年の年報
+UI.Events.Queue,第{I} / {N}枚 · この後に第{Year}年の年報
 # C3 10b：该开临世时年报里的突发
-UI.YearReport.ToCourt,臨世の処理へ
-UI.Hud.AimNoPerson,そのマスに立っている者がいない：万子同感は地図上に立つ者を選ぶ
+UI.YearReport.ToCourt,臨世に入って処理
+UI.Hud.AimNoPerson,そのマスに人物がいない：万子同感は地図上の人物を選ぶ

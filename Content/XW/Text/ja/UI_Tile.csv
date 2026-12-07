@@ -17,9 +17,9 @@ UI.Tile.Dir.S,南
 UI.Tile.Dir.SE,南東
 UI.Tile.GroupGround,地面
 UI.Tile.GroupPeople,人と出来事
-UI.Tile.DangerVolcano,危険：火山が活動中で噴火する
-UI.Tile.DangerAbyss,危険：踏み込むと遠海へ巻き込まれる
-UI.Tile.DangerOuter,危険：外なる神の落下地点、あと{N}年
+UI.Tile.DangerVolcano,危険：火山が活動中、噴火のおそれ
+UI.Tile.DangerAbyss,危険：踏み込むと遠海へ流される
+UI.Tile.DangerOuter,危険：外なる神の降臨地点 · あと{N}年
 UI.Tile.Terrain,地形
 UI.Tile.River,川辺
 UI.Tile.Yields,産出
@@ -47,7 +47,7 @@ UI.Tile.Site,探索地点
 UI.Tile.Work,工事現場
 UI.Tile.NoWork,なし
 UI.Tile.WorkLine,{Name}を建設中、あと{N}年
-UI.Tile.FootFull,この一年、この一帯は全て開かれている：人物の欄も心の声も見える。
-UI.Tile.FootSeen,最後に見たのは第{N}年。ここに書かれているのはその時の姿です。
+UI.Tile.FootFull,この一年、この一帯はすべて見える：人物のパネルと心の声を確認できる。
+UI.Tile.FootSeen,最後に見たのは第{N}年。以下はその時の様子。
 UI.Tile.OmniTitle,全知 · この一帯
-UI.Tile.OmniTip,この一年、この一帯は全て開かれている。場所を見るのに神性は要らず、一年に一か所だけ見られる。
+UI.Tile.OmniTip,この一年、この一帯はすべて見える。全知は無料で、一年に一か所まで。

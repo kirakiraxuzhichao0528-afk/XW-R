@@ -9,8 +9,8 @@ UI.Stars.LitCount,已点亮
 UI.Stars.Of,{A} / {B}
 UI.Stars.None,未选
 UI.Stars.WillPick,将选：{X}
-UI.Stars.AutoPick,空着时由规则照星表次序替吾神选
-UI.Stars.NoWorld,没有正在跑的一局
+UI.Stars.AutoPick,未选时按星位图顺序自动选择
+UI.Stars.NoWorld,没有进行中的对局
 
 # 星图
 UI.Stars.Era.Forbidden,禁忌之学
@@ -36,17 +36,17 @@ UI.Stars.Kind.CivicFruit,果实树枝（文化）
 UI.Stars.Term.Trunk,树干
 UI.Stars.Term.Trunk.Tip,科技、文化两条树干，各同时研究一颗星；树干上的星按时代排。
 UI.Stars.Term.LeafBranch,树叶树枝
-UI.Stars.Term.LeafBranch.Tip,挂在树干上；点亮后解锁楼、改良、国策、术式研究品级这些。
+UI.Stars.Term.LeafBranch.Tip,挂在树干上；点亮后解锁楼、改良、国策、术式研究品级等。
 UI.Stars.Term.FruitBranch,果实树枝
 UI.Stars.Term.FruitBranch.Tip,生在树干上、通往一颗果实的树枝。一颗果实的几根果实树枝全部点亮、前一颗果实也已结，它就结果，本国的人才能升到这一阶。
 UI.Stars.Term.Gaze,注视
-UI.Stars.Term.Gaze.Tip,一个人反复做某位神所爱的事，这位神就会留意他；留意到一定程度，他便被这位神注视，一生不撤。
+UI.Stars.Term.Gaze.Tip,反复做某位神所爱之事的人，会被这位神留意；留意到一定程度即被注视，一生不撤。
 UI.Stars.Term.Threshold,神性门槛
 UI.Stars.Term.Threshold.Tip,升到这一阶，体内神性要先到这一阶的门槛。
 
 # 右栏 · 选中一颗星
 UI.Stars.SetResearch,设为研究
-UI.Stars.SetInCourt,研究方向只在临世里定；平时照星表次序自动研究，研完当场接下一颗。
+UI.Stars.SetInCourt,研究方向在临世中选定；其余时间按星位图顺序自动研究，研究完即接下一颗。
 UI.Stars.NeedStar,需要：{X}
 UI.Stars.Progress,研究进度
 UI.Stars.AboutYears,约 {N} 年
@@ -83,12 +83,12 @@ UI.Stars.NeedShort.Gazed,注视与神性
 UI.Stars.NeedShort.Wonder,构筑神迹与神性
 UI.Stars.NeedShort.None,神性
 UI.Stars.Need.Faith,有主信的神
-UI.Stars.Need.Serve,在圣堂侍奉够年数
+UI.Stars.Need.Serve,在圣堂侍奉满年限
 UI.Stars.Need.Gazed,受一位神注视（晋升为该神途径的主教）
-UI.Stars.Need.Wonder,本国有一座本途径的构筑神迹没有天使绑着
+UI.Stars.Need.Wonder,本国有一座本途径的构筑神迹未与天使绑定
 UI.Stars.Need.Divinity,神性达到门槛
 UI.Stars.NeedQuasi,神挑选 · 容纳仪式
-UI.Stars.NeedQuasiLine,本途径的神从天使里挑被它注视最深的一位，再过容纳仪式。
+UI.Stars.NeedQuasiLine,本途径的神从天使中挑选注视最深的一位，再行容纳仪式。
 UI.Stars.People,本国各阶人数
 UI.Stars.NoneOfRank,尚无{Rank}
 UI.Stars.RankN,{Rank} {N} 人
@@ -99,9 +99,9 @@ UI.Stars.KeyLeft,左键
 UI.Stars.KeyWheel,滚轮
 UI.Stars.KeyHover,悬停
 UI.Stars.KeyEsc,Esc
-UI.Stars.KeyStar,星：查看
 UI.Stars.KeyBranch,树枝：定位到所在星
 UI.Stars.KeyFruit,果实：查看
-UI.Stars.KeyZoom,缩放（右键拖动平移）
+UI.Stars.KeyStarFruit,星、果实：查看
+UI.Stars.KeyZoom,缩放 · 右键拖动：平移
 UI.Stars.KeyTerm,紫色虚线词：解释
 UI.Stars.KeyClose,关闭

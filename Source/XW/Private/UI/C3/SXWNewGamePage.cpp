@@ -321,11 +321,11 @@ namespace XWC3NewGameImpl
 					const bool bOk = Topic.IsValid() && Topic->GetBoolField(TEXT("canStart"));
 					return FSlateColor(bGen ? Dim : bOk ? Up : Bad);
 				});
-			TSharedRef<SWidget> Next = SNew(SOverlay)   // 不能开局时灰着（按状态换着露）
+			TSharedRef<SWidget> Next = SNew(SOverlay)   // 不能开局时灰着（按状态换着露）；宽 320 放得下「下一步：选择首都」（实机试玩 P-02）
 				+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Topic.IsValid() && Topic->GetBoolField(TEXT("canStart")) && !Topic->GetBoolField(TEXT("generating")) ? EVisibility::Visible : EVisibility::Collapsed; })
-					[SNew(SButtonC3).Kind(EButton::Main).Width(260.f).Text(T(TEXT("UI.NewGame.Next"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.start")); }))]]
+					[SNew(SButtonC3).Kind(EButton::Main).Width(320.f).Text(T(TEXT("UI.NewGame.Next"))).OnClicked(FSimpleDelegate::CreateLambda([this]() { Act(TEXT("wizard.start")); }))]]
 				+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([this]() { return Topic.IsValid() && Topic->GetBoolField(TEXT("canStart")) && !Topic->GetBoolField(TEXT("generating")) ? EVisibility::Collapsed : EVisibility::Visible; })
-					[SNew(SButtonC3).Kind(EButton::Main).Width(260.f).Text(T(TEXT("UI.NewGame.Next"))).bEnabled(false).Why(T(TEXT("UI.NewGame.NeedReady")))]];
+					[SNew(SButtonC3).Kind(EButton::Main).Width(320.f).Text(T(TEXT("UI.NewGame.Next"))).bEnabled(false).Why(T(TEXT("UI.NewGame.NeedReady")))]];
 
 			TSharedRef<SWidget> PanelW = SNew(SBox).WidthOverride(560.f).HeightOverride(760.f)
 				[

@@ -1,25 +1,25 @@
 ﻿Key,Text
 # 主菜单、开局向导、地图生成页、存读档页、工坊、外观页（日语版 T-3 从 LOCTEXT 迁来）
 Front.EnteringMaker,正在进入角色工坊……
-Front.LoadingSave,正在读取……
+Front.LoadingSave,正在读档……
 
 
 Look.DaySunny,白昼 · 晴
 
 
 
-MapGenPage.BlockGenerating,地图生成中，稍等……
-MapGenPage.BlockInvalid,✗ 这张图开不了局：{Reason}
+MapGenPage.BlockGenerating,地图生成中，请稍候……
+MapGenPage.BlockInvalid,✗ 无法用这张地图开局：{Reason}
 
 NewGameWizard.PreviewHint,右侧是 3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
 NewGameWizard.Rebuilding,重建中……
 
 SaveFile.Auto,自动存档
 SaveFile.Corrupt,存档已损坏
-SaveFile.FileVersion,存档文件格式已变
+SaveFile.FileVersion,文件格式已变，无法读取
 SaveFile.Quick,快速存档
-SaveFile.RuleParams,规则结构已变
-SaveFile.StateVersion,存档格式已变
+SaveFile.RuleParams,规则结构已变，无法读取
+SaveFile.StateVersion,版本不兼容，无法读取
 
 SavePage.SaveFailed,保存失败
 

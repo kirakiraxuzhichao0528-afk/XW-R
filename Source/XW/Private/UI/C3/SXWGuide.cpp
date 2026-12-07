@@ -153,7 +153,6 @@ namespace XWC3GuideImpl
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(*S.Text.ToString()), Kai(ESize::Heading3), Cream, true)]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Tutorial.Placeholder")), Sans(ESize::S), Dim)]
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(20.f, 0.f, 0.f, 0.f)
 				[
@@ -325,7 +324,6 @@ namespace XWC3GuideImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(XWText::Get(*St.Text.ToString()), Sans(ESize::B, true), Cream, true)]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 8.f)[Label(XWText::Get(TEXT("UI.Tutorial.PlaceholderShort")), Sans(ESize::ExtraSmall), Dim)]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[SNew(SButtonC3).Kind(EButton::Second).Width(96.f).Text(XWText::Get(TEXT("UI.Tutorial.GotIt"))).OnClicked(FSimpleDelegate::CreateLambda(Ack))]
 					]
 				]

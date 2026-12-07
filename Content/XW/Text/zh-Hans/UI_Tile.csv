@@ -17,9 +17,9 @@ UI.Tile.Dir.S,南
 UI.Tile.Dir.SE,东南
 UI.Tile.GroupGround,地面
 UI.Tile.GroupPeople,人与事
-UI.Tile.DangerVolcano,危险：火山正在活跃，会喷发
-UI.Tile.DangerAbyss,危险：走进去会被卷到远海
-UI.Tile.DangerOuter,危险：外神的落点，还有 {N} 年
+UI.Tile.DangerVolcano,危险：火山活跃，可能喷发
+UI.Tile.DangerAbyss,危险：进入会被卷往远海
+UI.Tile.DangerOuter,危险：外神降临点 · 还有 {N} 年
 UI.Tile.Terrain,地形
 UI.Tile.River,河边
 UI.Tile.Yields,产出
@@ -37,8 +37,8 @@ UI.Tile.Road.Steam,碎石路
 UI.Tile.Road.Gods,神工之路
 UI.Tile.WithBridge,{Road} · 有桥
 UI.Tile.Home,地形特色
-UI.Tile.HomeAll,本国的人能在这里建任何楼
-UI.Tile.HomeSome,本国的人能在这里建别人建不了的楼或改良
+UI.Tile.HomeAll,本国人可在此建造任意建筑
+UI.Tile.HomeSome,本国人可在此建造他国无法建造的建筑或改良
 UI.Tile.Owner,归属
 UI.Tile.People,所在人物
 UI.Tile.NotVisible,未知（不在视野内）
@@ -47,7 +47,7 @@ UI.Tile.Site,探索点
 UI.Tile.Work,工地
 UI.Tile.NoWork,无
 UI.Tile.WorkLine,在建 {Name}，还要 {N} 年
-UI.Tile.FootFull,这一年这一片对你全开：人的面板与心声都看得到。
-UI.Tile.FootSeen,上次看见是第 {N} 年；这里写的是那时的样子。
+UI.Tile.FootFull,本年这一片全开：可查看人物面板与心声。
+UI.Tile.FootSeen,上次看见是第 {N} 年；以下为当时的情况。
 UI.Tile.OmniTitle,无所不知 · 这一片
-UI.Tile.OmniTip,这一年这一片对你全开；看地方不花神性，一年只看一处。
+UI.Tile.OmniTip,本年这一片全开视野；无所不知免费，一年限一处。

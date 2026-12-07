@@ -627,7 +627,7 @@ namespace XWC3EdictImpl
 			using namespace XWTheme;
 			// 键位：画在压暗层之上、面板正下方居中（外壳自己的键位行这时收起）；第一步方向键选门，第二、三步左键选，第四步与简版 Enter 下达
 			TArray<XWC3::FKeyHint> K;
-			if (Step() == 1) { K.Add({ FText::FromString(TEXT("Up / Down")), XWText::Get(TEXT("UI.Court.KeySelect")) }); K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyEnter")) }); }
+			if (Step() == 1) { K.Add({ FText::FromString(TEXT("↑ ↓")), XWText::Get(TEXT("UI.Court.KeySelect")) }); K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Court.KeyEnter")) }); }
 			if (Step() == 0 || Step() == 4) { K.Add({ FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.Edict.KeyIssue")) }); K.Add({ XWText::Get(TEXT("UI.Edict.KeyEdit")), XWText::Get(TEXT("UI.Edict.KeyEditDo")) }); }
 			K.Add({ FText::FromString(TEXT("Esc")), XWText::Get(TEXT("UI.Edict.KeyEsc")) });
 			return SNew(SOverlay)
@@ -1432,7 +1432,7 @@ namespace XWC3Edict
 	{
 		if (!IsOpen()) { return FReply::Unhandled(); }
 		if (E.GetKey() == EKeys::Enter && (Step() == 0 || Step() == 4)) { if (CheckNow().bOk) { Issue(); } return FReply::Handled(); }
-		if (Step() == 1)   // 第一步：方向键移光标，Enter 进这一门（键位行写的「Up / Down 选择」）
+		if (Step() == 1)   // 第一步：方向键移光标，Enter 进这一门（键位行写的「↑ ↓ 选择」）
 		{
 			const int32 N = UE_ARRAY_COUNT(Gates);
 			const FKey K = E.GetKey();

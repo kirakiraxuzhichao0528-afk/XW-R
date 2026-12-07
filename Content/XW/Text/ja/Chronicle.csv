@@ -28,73 +28,73 @@ Chronicle.Id.LeftArea,都市の周囲を離れた
 Chronicle.Id.EnteredBattle,戦闘に入った
 Chronicle.Id.Kept,、進捗は保持
 
-ChronicleText.CityFounded,第 {Turn} 年、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
-ChronicleText.CityFounded.Agent,第 {Turn} 年、{Agent}が命を受けて人を送り出し、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
-ChronicleText.CityCaptured,第 {Turn} 年、「{Civ}」は「{Other}」の都市「{Subject}」を占領した。
-ChronicleText.CityHeld,第 {Turn} 年、「{Civ}」の都市「{Subject}」は襲来した者を撃退した。
-ChronicleText.CityHeld.1,第 {Turn} 年、「{Civ}」の都市「{Subject}」は「{Other}」の攻撃を撃退した。
-ChronicleText.CityDefected,第 {Turn} 年、「{Other}」の都市「{Subject}」が「{Civ}」に寝返った。
-ChronicleText.CityDisbanded,第 {Turn} 年、「{Civ}」の都市「{Subject}」は人心が離れて国を離れ、信仰なき都市となった。
-ChronicleText.Defrocked,第 {Turn} 年、「{Civ}」の{Subject}は改宗し、{Other}の加護を失って{Rank}から司祭に戻った。
-ChronicleText.CityRazed,第 {Turn} 年、「{Civ}」は都市「{Subject}」を更地にした。
-ChronicleText.CivilizationFell,第 {Turn} 年、「{Subject}」は滅亡した。
-ChronicleText.WarDeclared.0,第 {Turn} 年、「{Subject}」は「{Other}」に正式に宣戦した。
-ChronicleText.WarDeclared.1,第 {Turn} 年、「{Subject}」は宣戦せずに「{Other}」を奇襲した。
-ChronicleText.WarDeclared.2,第 {Turn} 年、「{Subject}」は「{Other}」に聖戦を挑んだ。
-ChronicleText.WarDeclared,第 {Turn} 年、「{Subject}」は「{Other}」に宣戦した。
-ChronicleText.PeaceMade,第 {Turn} 年、「{Subject}」と「{Other}」は和平を結んだ。
-ChronicleText.KingChanged,第 {Turn} 年、{Subject}が「{Civ}」の王となった。
-ChronicleText.EraChanged,第 {Turn} 年、「{Civ}」の{Subject}の昇格で、この階に至った者が世界で規定の数に達し、世界は{OldEra}から{Era}へと歩み入った。
-ChronicleText.NotableDied,第 {Turn} 年、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
-ChronicleText.Promoted,第 {Turn} 年、「{Civ}」の{Subject}は{Rank}へ昇格した。
-ChronicleText.LandmarkCleared,第 {Turn} 年、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
-ChronicleText.LandmarkCleared.Agent,第 {Turn} 年、{Agent}が命を受けて送り出した一行が、「{Civ}」のために神跡「{Other}」のすべての試練を踏破した。
-ChronicleText.WonderBuilt,第 {Turn} 年、「{Civ}」は「{Subject}」に神跡「{Other}」を築き上げた。
-ChronicleText.BarrierLifted,第 {Turn} 年、ヨグは障壁を取り払った（{Subject}）。外なる神はこれより降臨できる。
-ChronicleText.YogMadness,第 {Turn} 年、{Subject}の理性が正気の線を割り、二重の障壁が同時に取り払われた。世界は虚無に帰した。
-ChronicleText.AzathothWakes,第 {Turn} 年、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
-ChronicleText.InstitutionFounded,第 {Turn} 年、「{Civ}」に{Other}が置かれた。
-ChronicleText.FamilyFounded,第 {Turn} 年、「{Civ}」の{Subject}が家を興した。
-ChronicleText.FamilyHeadChanged,第 {Turn} 年、「{Civ}」の{Subject}が{Other}に代わって族長となった。
-ChronicleText.GoalYielded,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し要求を突きつけた。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.GoalYielded.0,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し都市「{Subject}」の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.GoalYielded.1,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し金貨 {Subject} 枚を要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.GoalYielded.2,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し「{Subject}」の引き渡しを要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.GoalYielded.3,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し聖地の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.GoalYielded.4,第 {Turn} 年、「{Civ}」は「{Other}」に宣戦し臣従を要求した。「{Other}」は応戦せず、要求を受け入れた。
-ChronicleText.Unsealed,第 {Turn} 年、{Subject}の禁制が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
-ChronicleText.OuterOmen,第 {Turn} 年、天の光痕が変わった。{Subject}の到来まであと {Count} 年。
-ChronicleText.OuterLanded,第 {Turn} 年、外なる神{Subject}が大地に降り立った。
-ChronicleText.OldOneBound,第 {Turn} 年、旧神{Subject}が{Other}を縛りつけた。
-ChronicleText.OldOneDescended,第 {Turn} 年、旧支配者{Subject}が大地に降臨した。
-ChronicleText.OuterSlain,第 {Turn} 年、{Other}の {Count} 人が星空へ飛び、{Subject}を討ち取った。
-ChronicleText.GodWarFailed,第 {Turn} 年、{Other}の {Count} 人が星空へ飛んだが、{Subject}を討てなかった。
-ChronicleText.ShubSlain,第 {Turn} 年、{Subject}は {Count} 人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。もう新たな外なる神は来ない。
-ChronicleText.ShubExpeditionLost,第 {Turn} 年、{Subject}は {Count} 人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
-ChronicleText.UltimateCast,第 {Turn} 年、{Subject}が{Other}を放った。周囲三マスは永遠に姿を変えた。
-ChronicleText.OracleFulfilled,第 {Turn} 年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
-ChronicleText.OracleExpired,第 {Turn} 年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
-ChronicleText.OracleBacklash.0,第 {Turn} 年、{Subject}は「{Civ}」に警告を発した{Other}。
-ChronicleText.OracleBacklash,第 {Turn} 年、{Subject}は「{Civ}」に第 {Count} 段階の反動を下した{Other}。
-ChronicleText.Preached.Neg1,第 {Turn} 年、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
-ChronicleText.Preached.0,第 {Turn} 年、「{Civ}」の{Subject}は都市「{Other}」で布教したが、一人も改宗させられなかった。
-ChronicleText.Preached,第 {Turn} 年、「{Civ}」の{Subject}は都市「{Other}」で布教し、{Count} 人を改宗させた。
-ChronicleText.Disaster,第 {Turn} 年、「{Civ}」の都市「{Subject}」が天災に見舞われた。
-ChronicleText.Disaster.0,第 {Turn} 年、「{Civ}」の都市「{Subject}」で洪水が起きた。
-ChronicleText.Disaster.1,第 {Turn} 年、「{Civ}」の都市「{Subject}」が干ばつに見舞われた。
-ChronicleText.Disaster.2,第 {Turn} 年、「{Civ}」の都市「{Subject}」の近くで火山が噴火した。
-ChronicleText.Disaster.3,第 {Turn} 年、「{Civ}」の都市「{Subject}」で地震が起きた。
-ChronicleText.Married,第 {Turn} 年、「{Civ}」の{Subject}が{Other}と結婚した。
-ChronicleText.Married.1,第 {Turn} 年、「{Civ}」の{Subject}が勅命により{Other}と結婚した。
-ChronicleText.Divorced,第 {Turn} 年、「{Civ}」の{Subject}が{Other}と離縁した。
-ChronicleText.SwornOath,第 {Turn} 年、「{Civ}」の{Subject}が{Other}と義兄弟の契りを結んだ。
-ChronicleText.Born,第 {Turn} 年、「{Civ}」の{Other}に子{Subject}が生まれた。
-ChronicleText.Favorite,第 {Turn} 年、「{Civ}」の{Subject}が王の寵愛を受けた。
-ChronicleText.Scandal,第 {Turn} 年、「{Civ}」の{Subject}の醜聞が暴かれた。
-ChronicleText.Offered,第 {Turn} 年、「{Civ}」の{Subject}が神に捧げられた。
-ChronicleText.ElderAscended,第 {Turn} 年、旧支配者{Subject}が旧神となった。
-ChronicleText.Cherished,第 {Turn} 年、「{Civ}」の{Subject}が死に、{Count} 人がその死を悼んだ。
-ChronicleText.Auction,第 {Turn} 年、「{Subject}」の競売会が開かれ、{Count} 点が落札された。{Other}
-ChronicleText.Auction.0,第 {Turn} 年、「{Subject}」の競売会が開かれたが、一点も落札されなかった。
-ChronicleText.Disaster.4,第 {Turn} 年、「{Civ}」の都市「{Subject}」で大火が起きた。
-Chronicle.AuctionTop,最高値は「{Item}」で、{Buyer}が金貨 {Gold} で落札した。
+ChronicleText.CityFounded,第{Turn}年、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
+ChronicleText.CityFounded.Agent,第{Turn}年、{Agent}が命を受けて人を送り出し、「{Civ}」は新たな都市「{Subject}」を築いた。築いたのは{Other}。
+ChronicleText.CityCaptured,第{Turn}年、「{Civ}」は「{Other}」の都市「{Subject}」を占領した。
+ChronicleText.CityHeld,第{Turn}年、「{Civ}」の都市「{Subject}」は襲来した者を撃退した。
+ChronicleText.CityHeld.1,第{Turn}年、「{Civ}」の都市「{Subject}」は「{Other}」の攻撃を撃退した。
+ChronicleText.CityDefected,第{Turn}年、「{Other}」の都市「{Subject}」が「{Civ}」に寝返った。
+ChronicleText.CityDisbanded,第{Turn}年、「{Civ}」の都市「{Subject}」は人心が離れて国を離れ、信仰なき都市となった。
+ChronicleText.Defrocked,第{Turn}年、「{Civ}」の{Subject}は改宗し、{Other}の加護を失って{Rank}から司祭に戻った。
+ChronicleText.CityRazed,第{Turn}年、「{Civ}」は都市「{Subject}」を更地にした。
+ChronicleText.CivilizationFell,第{Turn}年、「{Subject}」は滅亡した。
+ChronicleText.WarDeclared.0,第{Turn}年、「{Subject}」は「{Other}」に正式に宣戦した。
+ChronicleText.WarDeclared.1,第{Turn}年、「{Subject}」は宣戦せずに「{Other}」を奇襲した。
+ChronicleText.WarDeclared.2,第{Turn}年、「{Subject}」は「{Other}」に聖戦を挑んだ。
+ChronicleText.WarDeclared,第{Turn}年、「{Subject}」は「{Other}」に宣戦した。
+ChronicleText.PeaceMade,第{Turn}年、「{Subject}」と「{Other}」は和平を結んだ。
+ChronicleText.KingChanged,第{Turn}年、{Subject}が「{Civ}」の王となった。
+ChronicleText.EraChanged,第{Turn}年、「{Civ}」の{Subject}の昇格で、この階に至った者が世界で規定の数に達し、世界は{OldEra}から{Era}へと歩み入った。
+ChronicleText.NotableDied,第{Turn}年、「{Civ}」の{Id}{Subject}（{Rank}）が死んだ{Killer}。
+ChronicleText.Promoted,第{Turn}年、「{Civ}」の{Subject}は{Rank}へ昇格した。
+ChronicleText.LandmarkCleared,第{Turn}年、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
+ChronicleText.LandmarkCleared.Agent,第{Turn}年、{Agent}が命を受けて送り出した一行が、「{Civ}」のために神跡「{Other}」のすべての試練を踏破した。
+ChronicleText.WonderBuilt,第{Turn}年、「{Civ}」は「{Subject}」に神跡「{Other}」を築き上げた。
+ChronicleText.BarrierLifted,第{Turn}年、ヨグは障壁を取り払った（{Subject}）。外なる神はこれより降臨できる。
+ChronicleText.YogMadness,第{Turn}年、{Subject}の理性が正気の線を割り、二重の障壁が同時に取り払われた。世界は虚無に帰した。
+ChronicleText.AzathothWakes,第{Turn}年、四柱の外なる神が同時に大地に立ち、アザトースが目覚めた。
+ChronicleText.InstitutionFounded,第{Turn}年、「{Civ}」に{Other}が置かれた。
+ChronicleText.FamilyFounded,第{Turn}年、「{Civ}」の{Subject}が家を興した。
+ChronicleText.FamilyHeadChanged,第{Turn}年、「{Civ}」の{Subject}が{Other}に代わって族長となった。
+ChronicleText.GoalYielded,第{Turn}年、「{Civ}」は「{Other}」に宣戦し要求を突きつけた。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.GoalYielded.0,第{Turn}年、「{Civ}」は「{Other}」に宣戦し都市「{Subject}」の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.GoalYielded.1,第{Turn}年、「{Civ}」は「{Other}」に宣戦し金貨{Subject}枚を要求した。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.GoalYielded.2,第{Turn}年、「{Civ}」は「{Other}」に宣戦し「{Subject}」の引き渡しを要求した。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.GoalYielded.3,第{Turn}年、「{Civ}」は「{Other}」に宣戦し聖地の割譲を要求した。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.GoalYielded.4,第{Turn}年、「{Civ}」は「{Other}」に宣戦し臣従を要求した。「{Other}」は応戦せず、要求を受け入れた。
+ChronicleText.Unsealed,第{Turn}年、{Subject}の禁制が解けた。他国に準神が現れ、救い出されたアダムもこの世にいる。
+ChronicleText.OuterOmen,第{Turn}年、天の光痕が変わった。{Subject}の到来まであと{Count}年。
+ChronicleText.OuterLanded,第{Turn}年、外なる神{Subject}が大地に降り立った。
+ChronicleText.OldOneBound,第{Turn}年、旧神{Subject}が{Other}を縛りつけた。
+ChronicleText.OldOneDescended,第{Turn}年、旧支配者{Subject}が大地に降臨した。
+ChronicleText.OuterSlain,第{Turn}年、{Other}の{Count}人が星空へ飛び、{Subject}を討ち取った。
+ChronicleText.GodWarFailed,第{Turn}年、{Other}の{Count}人が星空へ飛んだが、{Subject}を討てなかった。
+ChronicleText.ShubSlain,第{Turn}年、{Subject}は{Count}人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。もう新たな外なる神は来ない。
+ChronicleText.ShubExpeditionLost,第{Turn}年、{Subject}は{Count}人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
+ChronicleText.UltimateCast,第{Turn}年、{Subject}が{Other}を放った。周囲三マスは永遠に姿を変えた。
+ChronicleText.OracleFulfilled,第{Turn}年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
+ChronicleText.OracleExpired,第{Turn}年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
+ChronicleText.OracleBacklash.0,第{Turn}年、{Subject}は「{Civ}」に警告を発した{Other}。
+ChronicleText.OracleBacklash,第{Turn}年、{Subject}は「{Civ}」に第{Count}段階の反動を下した（{Other}）。
+ChronicleText.Preached.Neg1,第{Turn}年、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
+ChronicleText.Preached.0,第{Turn}年、「{Civ}」の{Subject}は都市「{Other}」で布教したが、一人も改宗させられなかった。
+ChronicleText.Preached,第{Turn}年、「{Civ}」の{Subject}は都市「{Other}」で布教し、{Count}人を改宗させた。
+ChronicleText.Disaster,第{Turn}年、「{Civ}」の都市「{Subject}」が天災に見舞われた。
+ChronicleText.Disaster.0,第{Turn}年、「{Civ}」の都市「{Subject}」で洪水が起きた。
+ChronicleText.Disaster.1,第{Turn}年、「{Civ}」の都市「{Subject}」が干ばつに見舞われた。
+ChronicleText.Disaster.2,第{Turn}年、「{Civ}」の都市「{Subject}」の近くで火山が噴火した。
+ChronicleText.Disaster.3,第{Turn}年、「{Civ}」の都市「{Subject}」で地震が起きた。
+ChronicleText.Married,第{Turn}年、「{Civ}」の{Subject}が{Other}と結婚した。
+ChronicleText.Married.1,第{Turn}年、「{Civ}」の{Subject}が勅命により{Other}と結婚した。
+ChronicleText.Divorced,第{Turn}年、「{Civ}」の{Subject}が{Other}と離縁した。
+ChronicleText.SwornOath,第{Turn}年、「{Civ}」の{Subject}が{Other}と義兄弟の契りを結んだ。
+ChronicleText.Born,第{Turn}年、「{Civ}」の{Other}に子{Subject}が生まれた。
+ChronicleText.Favorite,第{Turn}年、「{Civ}」の{Subject}が寵臣となった。
+ChronicleText.Scandal,第{Turn}年、「{Civ}」の{Subject}の醜聞が暴かれた。
+ChronicleText.Offered,第{Turn}年、「{Civ}」の{Subject}が神に捧げられた。
+ChronicleText.ElderAscended,第{Turn}年、旧支配者{Subject}が旧神となった。
+ChronicleText.Cherished,第{Turn}年、「{Civ}」の{Subject}が死に、{Count}人がその死を悼んだ。
+ChronicleText.Auction,第{Turn}年、「{Subject}」の競売会が開かれ、{Count}点が落札された。{Other}
+ChronicleText.Auction.0,第{Turn}年、「{Subject}」の競売会が開かれたが、一点も落札されなかった。
+ChronicleText.Disaster.4,第{Turn}年、「{Civ}」の都市「{Subject}」で大火が起きた。
+Chronicle.AuctionTop,最高値は「{Item}」で、{Buyer}が金貨{Gold}で落札した。

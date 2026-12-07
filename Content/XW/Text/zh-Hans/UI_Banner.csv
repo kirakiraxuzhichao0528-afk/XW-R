@@ -12,9 +12,9 @@ UI.Era.Stars,这个时代的星 {N} 颗
 UI.Era.StarChart,星位图 ›
 UI.Era.Continue,继续
 # 时代的一句（占位，C4 / W6 定稿）
-UI.Era.Flavor.Classical,城墙之外，第一次有人抬头看星。（占位）
-UI.Era.Flavor.Steam,蒸汽升起来，遮住了一半的天。（占位）
-UI.Era.Flavor.Gods,神不再只在天上。（占位）
+UI.Era.Flavor.Classical,城墙之外，第一次有人抬头看星。
+UI.Era.Flavor.Steam,蒸汽升起来，遮住了一半的天。
+UI.Era.Flavor.Gods,神不再只在天上。
 UI.Notice.Count,第 {I} / {N} 条
 UI.Notice.Close,关闭
 UI.Story.Narrator,旁白
@@ -24,7 +24,7 @@ UI.Story.PageOf,第 {N} / {M} 页
 UI.Story.Skip,跳过
 UI.Story.KeyContinue,继续
 UI.Story.KeyDigits,数字键
-UI.Story.KeyDigitsDo,选第几项
+UI.Story.KeyDigitsDo,选择选项
 # 神迹揭晓（大事弹卡队列）
 UI.Events.Title.WonderCleared,宝藏揭晓
 UI.Events.Title.LeafFound,叶落人间
@@ -39,4 +39,4 @@ UI.Events.Row.Where,去处
 UI.Events.ToBlueprints,本国图纸 · 研究后可用
 UI.Events.ToStore,存入 {City} 库
 UI.Events.Row.Explorer,探查者
-UI.Era.Flavor.Ancient,世界还没有名字，人只低头看地。（占位）
+UI.Era.Flavor.Ancient,世界还没有名字，人只低头看地。

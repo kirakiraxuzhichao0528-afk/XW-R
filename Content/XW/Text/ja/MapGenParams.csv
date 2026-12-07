@@ -110,6 +110,12 @@ MapGenDebug.TerraceSlopeSpacing,別の段の坂どうしの最小間隔（マス
 MapGenDebug.TerraceSmooth,段分け後の平滑化回数
 MapGenDebug.TerraceStranded,孤立した台地の上限（マス）
 MapGenDebug.TerraceRiverValley,河谷：川岸の高いマスを対岸が全て低いとき同じ段まで削る（1 有効・0 無効）
+MapGenDebug.TreeRootRadius,樹根の広さ（周数）
+MapGenDebug.TreeRootLift,樹根を最高層より高くする層数
+MapGenDebug.TreeRootSearch,樹根の中心が水のとき陸地を探すマス数
+MapGenDebug.ArenaBandRows,南側の隠し戦場帯の行数（0＝生成しない）
+MapGenDebug.ArenaRadius,戦場ひとつの半径
+MapGenDebug.ArenaGap,戦場どうしの間の深淵のマス数
 MapGenDebug.WSeparate,出られない高地の評価倍率
 MapGenDebug.GroupRelief,地形の混ざりと山
 MapGenDebug.TempNoiseAmp,気温の大ノイズ

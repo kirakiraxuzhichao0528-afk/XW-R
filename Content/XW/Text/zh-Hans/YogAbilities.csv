@@ -12,18 +12,18 @@ Enum.EYogAbility.KinSense,万子同感
 Enum.EYogAbility.BloodPull,血脉牵引
 Enum.EYogAbility.LookPerson,洞悉人心
 Enum.ECommandVerb.YogOmnipresence,无处不在
-Yog.NotLent,亚当已不在囚笼里，这项权能不再借给你
+Yog.NotLent,亚当已不在囚笼中：这项权能不再暂借
 Yog.NoSubject,那里没有本国的神仆
-Yog.AlreadyThere,你已经在那里了
+Yog.AlreadyThere,已在该处
 Yog.InBattle,交战中不能离开
 Yog.NoLanding,那里没有落脚的地方
-Yog.Cooldown,冷却剩余 {Turns} 年
-Yog.NoDivinity,国库神性不足（要 {Need}）
+Yog.Cooldown,冷却中：还要 {Turns} 年
+Yog.NoDivinity,需要：国库神性 {Need}
 Yog.Later,暂未开放
 Yog.NoPerson,没有该人物
-Yog.PanelAlreadyOpen,今年已对此人用过万子同感
+Yog.PanelAlreadyOpen,本年已对该人物用过万子同感
 Yog.BadTile,地图上没有该地块
-Yog.AlreadyPresent,今年已用过无所不知
-Yog.NoErrand,这不是本国正在办的差事
-Yog.NothingToNudge,这桩差事办没办成看走没走到，没有能拨的判定
-Yog.AlreadyNudged,该事的命运已拨动过，尚未揭晓
+Yog.AlreadyPresent,本年已用过无所不知
+Yog.NoErrand,不是本国在办的差事
+Yog.NothingToNudge,这项差事的成败只看能否抵达，无法拨动命运
+Yog.AlreadyNudged,这项差事的命运已拨动，结果尚未揭晓

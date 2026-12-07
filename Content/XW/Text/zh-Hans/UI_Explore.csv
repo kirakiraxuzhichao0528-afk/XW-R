@@ -8,14 +8,13 @@ UI.Explore.Fighting,讨伐中
 UI.Explore.Maps,宝图
 UI.Explore.Close,关闭
 UI.Explore.Nobody,无
-UI.Explore.LaterStep,第 {N} 步接上
 UI.Explore.KeyLeft,左键
 UI.Explore.KeyRight,右键
-UI.Explore.KeyView,一处：查看
-UI.Explore.KeyMenu,一处：操作菜单
+UI.Explore.KeyView,探索点：查看
+UI.Explore.KeyMenu,探索点：操作菜单
 UI.Explore.GroupWonders,神迹
 UI.Explore.WondersSummary,{N} 处 · 讨伐中 {F} · 已关闭 {C}
-UI.Explore.NoneFound,还没发现神迹
+UI.Explore.NoneFound,尚未发现神迹
 UI.Explore.Closed,已关闭
 UI.Explore.ClearedByUs,本国已攻下
 UI.Explore.TakenBy,宝藏已被 {Civ} 取走
@@ -31,7 +30,7 @@ UI.Explore.WhereLine,{Terrain} · {City} 附近 {N} 格 · {Own}
 UI.Explore.ClassTip.Bounty,丰饶：可以耕作，自身产出高。
 UI.Explore.ClassTip.Afterglow,余辉：不可通行，相邻的格产出更高。
 UI.Explore.ClassTip.Revelation,启示：不可通行，攻下时宝藏多一份。
-UI.Explore.ClassTip.Sanctuary,庇护：在旁边的人回复更快、更好防守。
+UI.Explore.ClassTip.Sanctuary,庇护：周边的人恢复更快，防守更强。
 UI.Explore.ClassTip.Calamity,灾厄：活火山或卷人的深渊。
 UI.Explore.BlockFight,战况
 UI.Explore.FightSummary,第 {N} 年 {Last} · 本国{Odds}
@@ -67,7 +66,7 @@ UI.Explore.BlockNearby,对周边
 UI.Explore.Nearby.Bounty,这一片可以耕作，产出比别处高。
 UI.Explore.Nearby.Afterglow,走不进去，挨着它的地产出更高。
 UI.Explore.Nearby.Revelation,走不进去，攻下时宝藏多一份。
-UI.Explore.Nearby.Sanctuary,在旁边的人回复更快、更好防守。
+UI.Explore.Nearby.Sanctuary,周边的人恢复更快，防守更强。
 UI.Explore.Nearby.Calamity,靠近会有危险：火山会喷，深渊会卷人。
 UI.Explore.GroupLeaves,落叶之地
 UI.Explore.LeavesSummary,本国有宝图 {N} 处 · 探查中 {P}
@@ -113,10 +112,10 @@ UI.Explore.Root.ChoiceSummary,救出亚当 或 留着利用 · 二选一
 UI.Explore.Root.Freed,亚当已被救出，囚笼空了。
 UI.Explore.Root.FreeTitle,救出亚当
 UI.Explore.Root.FreeGain,得到：亚当加入攻下囚笼的国，成为自由行动的神仆
-UI.Explore.Root.FreeLose,失去：亚当每年透来的神性；借来的权能（万子同感、血脉牵引）；倒下时亚当的救援
-UI.Explore.Root.FreeHow,做法：临世中下敕令，派队讨伐树根
+UI.Explore.Root.FreeLose,失去：亚当每年透来的神性；借来的权能（万子同感、血脉牵引）；濒死时亚当的救援
+UI.Explore.Root.FreeHow,做法：临世中下达敕令，派队讨伐树根
 UI.Explore.Root.KeepTitle,留着利用
-UI.Explore.Root.KeepGain,保留：亚当每年透来的神性；借来的权能；倒下时亚当的救援
+UI.Explore.Root.KeepGain,保留：亚当每年透来的神性；借来的权能；濒死时亚当的救援
 UI.Explore.Root.KeepLose,亚当：仍囚在树根下
 UI.Explore.Root.KeepHow,做法：不派人讨伐树根
 UI.Explore.Root.Warn,别国的编队也能讨伐树根。亚当若被别国救出，即加入该国；本国借来的神性、权能与救援也随之失去。

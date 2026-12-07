@@ -1,7 +1,7 @@
 ﻿Key,Text
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
 Demo.AutosaveFailed,オートセーブに失敗しました
-Demo.Autosaved,オートセーブしました（第 {Turn} 年）
+Demo.Autosaved,オートセーブしました（第{Turn}年）
 Demo.LoadFailed,ロードに失敗：{Reason}
 Demo.LoadFailedInGame,ロードに失敗：セーブデータが破損しているか互換性がありません
 Demo.Loaded,セーブデータを読み込みました
@@ -20,7 +20,7 @@ TileYield.Many,多
 
 Widgets.Cancel,キャンセル
 Widgets.Confirm,確認
-Widgets.VersionFmt,虚無之前  v{Version}
+Widgets.VersionFmt,虚無之前 v{Version}
 
 Common.ListSep,、
 Common.QuestionMark,？
@@ -36,19 +36,17 @@ Demo.FreshWater,淡水に面する
 Demo.HotkeyBlocked,パネルかマス選択モードが開いているため、ショートカットは効かない
 Demo.HotkeyCapital,首都「{City}」を選択
 Demo.HotkeyDiplo,外交を開く：{Civ}
-Demo.HotkeyIdle,「{Name}」を選択（命令待ち {Count} 人中 {Index} 人目）
 Demo.HotkeyNoCapital,まだ首都がない
 Demo.HotkeyNoCiv,まだ他の国と出会っていない
-Demo.HotkeyNoIdle,待機中の人はいない
-Demo.HotkeyPolicy,国策のページを開く
+Demo.HotkeyPolicy,教廷を開く
 Demo.HotkeyStar,星位図を開く
 Demo.HotkeyUnknown,ショートカットではない（T / P / R / K / C / N）
-Demo.ModelThinking,モデル思考中…
+Demo.ModelThinking,モデル思考中……
 Demo.NoSelection,誰も選択していない
 Demo.NoWorld,世界が読み込まれていない
 Demo.OthersActingWait,他の文明が行動中です。しばらくお待ちください
 Demo.ReplayDiff,リプレイ完了：第 {Index} 命令から結果が食い違う。詳細はログ [XW.Replay]
-Demo.ReplayOk,リプレイ完了：第 {Turn} 年まで、命令はすべて一致（{Count} 件）
+Demo.ReplayOk,リプレイ完了：第{Turn}年まで、命令はすべて一致（{Count}件）
 Demo.RewindNoGame,進行中のゲームがない
 Demo.SaveBeforeStart,首都を選び、アダムが最初の一人を産んでからセーブしてください
 Demo.SaveWhileThinking,大規模言語モデルが思考中です。少し待ってからセーブしてください
@@ -58,7 +56,7 @@ Demo.StoryBegin,はじめる
 Demo.StoryChoiceFailed,物語の選択に失敗：{Reason}
 Demo.StoryClose,閉じる
 Demo.StoryContinue,続ける
-Demo.StoryGotIt,わかった
+Demo.StoryGotIt,閉じる
 Demo.StoryMissing,物語表にない：{Id}
 Demo.StoryNextPage,次のページ
 Demo.YogStartCapital,まず首都を選んでください
@@ -68,20 +66,21 @@ Lens.DistrictHere,建物がこのマスを使っているため、改良を建�
 Lens.Faithless,無信仰 {Count}
 Lens.ForResource," · 「{Resource}」向け"
 Lens.HasImprovement,改良あり：{Name}{Pillaged}
-Lens.ImproveLocked,{Name}：「{Node}」の研究が必要{Resource}
+Lens.ImproveLocked,{Name}：「{Node}」の点灯が必要{Resource}
+Lens.UnknownStar,対応する星
 Lens.ImproveOption,{Name}：{Delta}（金貨 {Gold}）{Resource}
 Lens.Majority,多数派：{God}
 Lens.MajorityFaith,多数派の信仰：{God}
 Lens.NoChange,産出は変わらない
 Lens.NoMajority,多数派なし
 Lens.PostLocked,{Name}（固定）
-Lens.PostSpecialists,専門家 {Count}/{Slots}：{Names}
+Lens.PostSpecialists,就業 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,多数派の信仰なし
 Lens.Pillaged,（破壊済み。都市パネルで修復を予約できる）
 Lens.Resource,資源：{Name}
 Lens.TileReserved,このマスは建設中の建物か構築神跡のために取ってある
 MapLabel.Building,{Item} · {Turns}年
-MapLabel.Downed,瀕死 · 残り {Turns} 年
+MapLabel.Downed,瀕死 · 残り{Turns}年
 MapLabel.NothingBuilding,建設中の項目なし
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
@@ -95,4 +94,4 @@ MapLabel.Site.OtherTeam,他国の者が探索中
 MapLabel.Site.Idle,誰も探索していない
 MapLabel.Site.Done,探索済み
 MapLabel.Site.Leaf,落ち葉の地
-MapMenu.Title,このマス
+MapMenu.Title,マス

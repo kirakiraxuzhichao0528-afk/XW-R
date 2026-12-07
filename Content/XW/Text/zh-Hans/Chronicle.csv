@@ -19,10 +19,10 @@ Chronicle.Id.Desire.Destruction,毁灭
 Chronicle.Id.Desire.Obsession,执念
 Chronicle.Id.Desire.Worship,被膜拜
 Chronicle.Id.Desire.Transgression,越界
-Chronicle.Id.Attacked,出手
-Chronicle.Id.SelfStopped,自己中止
+Chronicle.Id.Attacked,发动攻击
+Chronicle.Id.SelfStopped,主动中止
 Chronicle.Id.Moved,移动
-Chronicle.Id.CityLost,城没了或已归本国
+Chronicle.Id.CityLost,城市已失或已归本国
 Chronicle.Id.Gone,不在地图上或濒死
 Chronicle.Id.LeftArea,离开了城周围
 Chronicle.Id.EnteredBattle,进入战斗
@@ -30,8 +30,8 @@ Chronicle.Id.Kept,，进度保留
 
 # 编年史每一类的句子（日语版 T-6b，原 Text/Chronicle.json）：键 ChronicleText.<种类 Id>；按记录的 Count 分句的写 ChronicleText.<种类 Id>.<Count>（负数写 Neg1），取不到用不带次数的那句。
 # 占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」
-ChronicleText.CityFounded,第 {Turn} 年，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
-ChronicleText.CityFounded.Agent,第 {Turn} 年，{Agent}奉命派人出城，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
+ChronicleText.CityFounded,第 {Turn} 年，「{Civ}」建起新城「{Subject}」，建城者是{Other}。
+ChronicleText.CityFounded.Agent,第 {Turn} 年，{Agent}奉命派人出城，「{Civ}」建起新城「{Subject}」，建城者是{Other}。
 ChronicleText.CityCaptured,第 {Turn} 年，「{Civ}」占下了「{Other}」的城「{Subject}」。
 ChronicleText.CityHeld,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了来犯者。
 ChronicleText.CityHeld.1,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了「{Other}」的进攻。
@@ -46,7 +46,7 @@ ChronicleText.WarDeclared.2,第 {Turn} 年，「{Subject}」向「{Other}」发�
 ChronicleText.WarDeclared,第 {Turn} 年，「{Subject}」向「{Other}」宣战。
 ChronicleText.PeaceMade,第 {Turn} 年，「{Subject}」与「{Other}」议和。
 ChronicleText.KingChanged,第 {Turn} 年，{Subject}成为「{Civ}」的王。
-ChronicleText.EraChanged,第 {Turn} 年，「{Civ}」的{Subject}晋升，晋升到该阶的人数达到门槛，世界从{OldEra}进入{Era}。
+ChronicleText.EraChanged,第 {Turn} 年，「{Civ}」的{Subject}晋升；世上到达这一阶的人已经足够，世界从{OldEra}进入{Era}。
 ChronicleText.NotableDied,第 {Turn} 年，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
 ChronicleText.Promoted,第 {Turn} 年，「{Civ}」的{Subject}晋升为{Rank}。
 ChronicleText.LandmarkCleared,第 {Turn} 年，「{Civ}」闯过了神迹「{Other}」的全部试炼。
@@ -69,34 +69,34 @@ ChronicleText.OuterOmen,第 {Turn} 年，天上的光痕变了：{Subject}还有
 ChronicleText.OuterLanded,第 {Turn} 年，外神{Subject}落到了大地上。
 ChronicleText.OldOneBound,第 {Turn} 年，古神{Subject}缠住了{Other}。
 ChronicleText.OldOneDescended,第 {Turn} 年，旧日支配者{Subject}降临到了大地上。
-ChronicleText.OuterSlain,第 {Turn} 年，{Other}的 {Count} 人飞上星空，打死了{Subject}。
-ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空，没能打下{Subject}。
-ChronicleText.ShubSlain,第 {Turn} 年，{Subject}带着 {Count} 人穿过门，在星空里终结了莎布·尼古拉丝：从此不再有新的外神。
-ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门去找莎布·尼古拉丝，没有一个人回来。
+ChronicleText.OuterSlain,第 {Turn} 年，{Other}的 {Count} 人飞上星空，击杀了{Subject}。
+ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空，未能击败{Subject}。
+ChronicleText.ShubSlain,第 {Turn} 年，{Subject}带着 {Count} 人穿过门，在星空里终结了莎布·尼古拉斯：从此不再有新的外神。
+ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门去找莎布·尼古拉斯，没有一个人回来。
 ChronicleText.UltimateCast,第 {Turn} 年，{Subject}放出了{Other}：方圆三格永远变了样。
 ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕「{Other}」。
 ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕「{Other}」。
 ChronicleText.OracleBacklash.0,第 {Turn} 年，{Subject}对「{Civ}」发出警告{Other}。
-ChronicleText.OracleBacklash,第 {Turn} 年，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。
+ChronicleText.OracleBacklash,第 {Turn} 年，{Subject}对「{Civ}」降下第 {Count} 级反噬：{Other}。
 ChronicleText.Preached.Neg1,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
-ChronicleText.Preached.0,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。
-ChronicleText.Preached,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。
-ChronicleText.Disaster,第 {Turn} 年，「{Civ}」的城「{Subject}」遭了天灾。
-ChronicleText.Disaster.0,第 {Turn} 年，「{Civ}」的城「{Subject}」发了洪水。
-ChronicleText.Disaster.1,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了旱灾。
+ChronicleText.Preached.0,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，无人改信。
+ChronicleText.Preached,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，使 {Count} 人改信。
+ChronicleText.Disaster,第 {Turn} 年，「{Civ}」的城「{Subject}」遭遇天灾。
+ChronicleText.Disaster.0,第 {Turn} 年，「{Civ}」的城「{Subject}」遭遇洪水。
+ChronicleText.Disaster.1,第 {Turn} 年，「{Civ}」的城「{Subject}」遭遇旱灾。
 ChronicleText.Disaster.2,第 {Turn} 年，「{Civ}」的城「{Subject}」附近火山喷发。
-ChronicleText.Disaster.3,第 {Turn} 年，「{Civ}」的城「{Subject}」地震了。
+ChronicleText.Disaster.3,第 {Turn} 年，「{Civ}」的城「{Subject}」发生地震。
 ChronicleText.Married,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结为夫妻。
-ChronicleText.Married.1,第 {Turn} 年，「{Civ}」的{Subject}奉王命与{Other}成婚。
+ChronicleText.Married.1,第 {Turn} 年，「{Civ}」的{Subject}奉旨与{Other}成婚。
 ChronicleText.Divorced,第 {Turn} 年，「{Civ}」的{Subject}与{Other}离异。
 ChronicleText.SwornOath,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结义。
 ChronicleText.Born,第 {Turn} 年，「{Civ}」的{Other}得了孩子{Subject}。
-ChronicleText.Favorite,第 {Turn} 年，「{Civ}」的{Subject}得了王的宠信。
-ChronicleText.Scandal,第 {Turn} 年，「{Civ}」的{Subject}的丑事被揭了出来。
+ChronicleText.Favorite,第 {Turn} 年，「{Civ}」的{Subject}成了宠臣。
+ChronicleText.Scandal,第 {Turn} 年，「{Civ}」的{Subject}丑闻败露。
 ChronicleText.Offered,第 {Turn} 年，「{Civ}」的{Subject}被献给了神。
 ChronicleText.ElderAscended,第 {Turn} 年，旧日支配者{Subject}成了古神。
-ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
+ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}离世，{Count} 人为之哀悼。
 ChronicleText.Auction,第 {Turn} 年，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
 ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，一件也没有成交。
-ChronicleText.Disaster.4,第 {Turn} 年，「{Civ}」的城「{Subject}」起了大火。
+ChronicleText.Disaster.4,第 {Turn} 年，「{Civ}」的城「{Subject}」发生大火。
 Chronicle.AuctionTop,最贵的是「{Item}」，{Buyer}以 {Gold} 金币买下。

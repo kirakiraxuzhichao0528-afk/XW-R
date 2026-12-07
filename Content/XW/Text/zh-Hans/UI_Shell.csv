@@ -9,22 +9,22 @@ UI.Shell.Save,保存
 UI.Shell.Settings,设置
 UI.Shell.Workshop,工坊
 UI.Shell.Quit,退出游戏
-UI.Shell.QuitBody,游戏会关闭。没保存的进度会丢失。　门后的眼睛，仍在等你回来。
+UI.Shell.QuitBody,游戏将关闭。未保存的进度将丢失。　门后的眼睛，仍在等你回来。
 UI.Shell.Pause,暂停
 UI.Shell.Resume,继续
 UI.Shell.ToFront,返回主菜单
-UI.Shell.ToFrontBody,回到主菜单。这一局没保存的进度会丢失。
+UI.Shell.ToFrontBody,返回主菜单。本局未保存的进度将丢失。
 UI.Shell.Confirm,确认
 UI.Shell.Cancel,取消
 UI.Shell.Back,返回
 UI.Shell.KeyPick,选择
 UI.Shell.DevBuild,开发版
-UI.Shell.DataErrors,数据表有错
-UI.Shell.DataErrorsBody,数据表有错，开不了局。改好下面这些再试：
+UI.Shell.DataErrors,游戏数据读取出错
+UI.Shell.DataErrorsBody,部分游戏数据无法读取，暂时无法开始游戏。请验证游戏文件完整性或重新安装。出错位置：
 UI.Shell.LoadFailed,读档失败
 UI.Shell.Loading,正在进入……
-UI.Shell.SaveBlockedThinking,需要：大模型这一年想完
-UI.Shell.SaveBlockedStart,需要：开局做完
+UI.Shell.SaveBlockedThinking,大模型仍在推演本年
+UI.Shell.SaveBlockedStart,开局尚未完成
 UI.Settings.TabDisplay,画面
 UI.Settings.TabInterface,界面
 UI.Settings.TabGame,游戏
@@ -41,29 +41,29 @@ UI.Settings.Language,语言
 UI.Settings.UIScale,界面缩放
 UI.Settings.QuickAnim,快速动画
 UI.Settings.Bubbles,心声气泡
-UI.Settings.BubblesOnV,按 V 时飘一阵
-UI.Settings.BubblesAlways,一直挂着
+UI.Settings.BubblesOnV,按 V 时短暂显示
+UI.Settings.BubblesAlways,常驻显示
 UI.Settings.Autosave,自动存档
 UI.Settings.AutosaveYears,每 {N} 年
 UI.Settings.AutosaveKeep,保留最近 {N} 份
 UI.Settings.Tutorial,新手指引
-UI.Settings.TutorialNote,第一次临世时一步步教。本机一份，新开的局跟着它。
+UI.Settings.TutorialNote,在第一次临世中逐步引导。对之后新开的游戏生效。
 UI.Settings.LLM,大模型
-UI.Settings.LLMLanguage,说话用
-UI.Settings.FollowUI,跟界面
-UI.Settings.LLMEndpoint,联网地址
-UI.Settings.LLMEndpointUsed,实际用：{Endpoint} · {Model}
+UI.Settings.LLMLanguage,发言语言
+UI.Settings.FollowUI,跟随界面语言
+UI.Settings.LLMEndpoint,连接地址
+UI.Settings.LLMEndpointUsed,当前使用：{Endpoint} · {Model}
 UI.Settings.LLMKey,密钥
 UI.Settings.SaveKey,保存密钥
 UI.Settings.LLMState,状态
-UI.Settings.LLMStatusLine,{State} · 在路上 {InFlight} · 排着 {Queued}
-UI.Settings.LLMReady,能用
-UI.Settings.LLMDown,用不了
-UI.Settings.LLMOff,关着
+UI.Settings.LLMStatusLine,{State} · 进行中 {InFlight} · 排队 {Queued}
+UI.Settings.LLMReady,可用
+UI.Settings.LLMDown,不可用
+UI.Settings.LLMOff,关
 UI.Settings.Apply,应用
-UI.Settings.NoChange,需要：改过一项
+UI.Settings.NoChange,未作修改
 UI.Settings.Defaults,恢复默认
-UI.Settings.KeepTitle,保留此显示设置？
+UI.Settings.KeepTitle,确认显示设置
 UI.Settings.KeepCountdown,{N} 秒后还原。
 UI.Settings.Keep,保留
 UI.Settings.Revert,还原
@@ -73,13 +73,13 @@ UI.Saves.Name,名字
 UI.Saves.Overwrite,覆盖
 UI.Saves.OverwriteBody,覆盖这一份存档。原来存的会被替换。
 UI.Saves.Delete,删除
-UI.Saves.DeleteBody,删除这一份存档。删了就找不回来。
-UI.Saves.LoadBody,读档：这一局没保存的进度会丢失。
-UI.Saves.PickFirst,需要：先选一份存档
-UI.Saves.Empty,还没有存档。
+UI.Saves.DeleteBody,删除这份存档。删除后无法恢复。
+UI.Saves.LoadBody,读档：本局未保存的进度将丢失。
+UI.Saves.PickFirst,未选择存档
+UI.Saves.Empty,没有存档
 UI.Saves.DefaultName,第 {N} 年
 UI.Saves.RowInfo,{When} · 地图 {Width} × {Height} · 种子 {Seed}
-UI.Saves.WhenTurn,第 {N} 回合
+UI.Saves.WhenTurn,第 {N} 年
 UI.Saves.WhenYear,第 {N} 年
 UI.Saves.WhenBetween,第 {A} 年与第 {B} 年之间
 UI.Saves.WhenEra,{Year} · {Era}
@@ -96,12 +96,12 @@ UI.Credits.FontMaShanZheng,马善政 Ma Shan Zheng · The Ma Shan Zheng Project 
 UI.Credits.GroupIcons,图标
 UI.Credits.GameIcons,game-icons.net 各位作者 · Creative Commons BY 3.0
 UI.Credits.GroupArt,美术素材
-UI.Credits.ArtCards,署名素材见美术卡清单（CC BY）
+UI.Credits.ArtCards,需署名的美术素材及作者见游戏目录 Licenses（CC BY）
 UI.Credits.GroupEngine,引擎
 UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,许可证全文见游戏目录 Licenses
 # 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
-UI.Shell.NoHost,需要：从标题画面或局内打开
+UI.Shell.NoHost,只能用于：标题画面或游戏中
 UI.Settings.ModeBorderless,无边框全屏
 UI.Board.Sec.Level,强弱
 UI.Board.Sec.ReadClose,读数格 · 关闭

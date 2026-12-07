@@ -8,9 +8,9 @@ StarChart.NoUnlocks,（直接解放されるものはない）
 StarChart.UnlockBuilding,建物：{Yields}
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
-StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
+StarChart.UnlockProject,建物プロジェクト：都市で継続して行う
 StarChart.UnlockInstitution,機関：点灯の翌年に首都で設立される
-StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
+StarChart.UnlockSkillGradeName,術式研究{Grade}級
 StarChart.UnlockSkillGrade,書庫の系統で研究点が貯まるとこの級の構築術式を得る
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,・
@@ -21,9 +21,9 @@ Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,相手の条件
 Bargain.TermReward,報酬：神性 {Divinity}（国庫に {Have}）
 Bargain.TermCompanion,同行：「{Name}」と一緒に行きたい
-Bargain.TermFavor,貸し：代行者がこの者に一つ借りを作る
+Bargain.TermFavor,貸し：我が神がこの者に一つ借りを作る
 Bargain.TermPromise,約束：終わったら都市に戻って休ませる
-Bargain.TermGift,品物：「{Name}」が欲しい（王から贈る）
+Bargain.TermGift,品物：「{Name}」が欲しい（我が神から下賜）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）

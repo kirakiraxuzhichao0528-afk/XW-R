@@ -76,7 +76,7 @@ UI.Person.Polarity.Good,有利
 UI.Person.Polarity.Bad,有弊
 UI.Person.Polarity.Mixed,有利有弊
 UI.Person.TagSource.Origin,出身
-UI.Person.TagSource.Random,12 岁定型时随机抽到
+UI.Person.TagSource.Random,12 岁定型时随机获得
 UI.Person.TagSource.Acquired,后天得来
 UI.Person.Offices,圣职与爵位
 UI.Person.ToCourt,教廷 ›
@@ -95,7 +95,7 @@ UI.Person.FactionMember,成员
 UI.Person.ThisYear,今年
 UI.Person.ToErrands,差事 ›
 UI.Person.Prog0,刚起步
-UI.Person.Prog1,办到一半前
+UI.Person.Prog1,未过半
 UI.Person.Prog2,过半
 UI.Person.Prog3,将成
 UI.Person.ErrandProg,进度：{X}
@@ -103,7 +103,7 @@ UI.Person.ErrandLeft,还剩 {N} 年
 UI.Person.ErrandCrew,承办 {Leader} · 协办 {N} 人
 UI.Person.Doing,外派：{X}
 UI.Person.InCity,在{City}
-UI.Person.OnTheRoad,在路上
+UI.Person.OnTheRoad,途中
 
 # 才干页
 UI.Person.Attrs,四维与擅长
@@ -118,7 +118,7 @@ UI.Person.GrowSlow,慢
 UI.Person.AttrTip,现在 {V} · 成长系数 {G}
 UI.Person.Aptitude,擅长
 UI.Person.AptItem,{Class} {G}
-UI.Person.AptTip,这一类的分 {N}
+UI.Person.AptTip,该类评分 {N}
 UI.Person.Personality,性格 {Type} 型
 UI.Person.Stress,压力下：{X}
 UI.Person.Adept,熟手 {X}
@@ -128,7 +128,7 @@ UI.Person.Promotion,晋升
 UI.Person.PromotionTo,晋升：{From} → {To}
 UI.Person.PromotionReady,条件都已齐备
 UI.Person.PromotionNeed,需要：{X}
-UI.Person.PromotionNone,已到这条路的尽头
+UI.Person.PromotionNone,已至本途径的尽头
 UI.Person.ToStars,星位图 ›
 UI.Person.Full,已满
 UI.Person.NotFull,未满
@@ -140,18 +140,18 @@ UI.Person.HaveNot,无
 UI.Person.GateFruit,本国已结果实「{Rank}」
 UI.Person.GateGazed,被主信的神 {God} 注视
 UI.Person.GateFaith,有主信的神
-UI.Person.GateServe,侍奉够年数
+UI.Person.GateServe,侍奉满年限
 UI.Person.GateWonder,本国有一座本途径的空神迹
 UI.Person.GateDivinity,体内神性
-UI.Person.GateReason,理性容量够
+UI.Person.GateReason,理性容量足够
 UI.Person.GateLeaves,理性之叶
-UI.Person.GateQuota,这一阶还有名额
+UI.Person.GateQuota,本阶尚有名额
 UI.Person.GateOther,其他
 UI.Person.NeedYears,需要：再凝聚约 {N} 年
 UI.Person.NeedLeaves,需要：再 {N} 件（{Tier}以上）
 UI.Person.NeedServe,需要：再侍奉 {N} 年
-UI.Person.NeedFruit,需要：结出果实
-UI.Person.NeedFaith,需要：主信一位神
+UI.Person.NeedFruit,需要：结成的果实
+UI.Person.NeedFaith,需要：主信的神
 UI.Person.NeedGazed,需要：神的注视
 UI.Person.NeedWonder,需要：一座空神迹
 UI.Person.NeedDivinity,需要：神性
@@ -166,7 +166,7 @@ UI.Person.SkillsEmpty,术式空 {N} 槽
 UI.Person.SkillsFull,术式已满
 UI.Person.Sealed,术式被封
 UI.Person.PurseLine,随身 {N} 件 · 金币 {Gold}
-UI.Person.Wonder,绑的神迹：{X}
+UI.Person.Wonder,绑定的神迹：{X}
 UI.Person.Mutation,异化：{X}
 UI.Person.Body,身体
 UI.Person.Wounded,带伤
@@ -175,7 +175,7 @@ UI.Person.Prime,正当壮年
 UI.Person.Old,已衰老
 UI.Person.LifeLost,折寿 {N} 岁
 UI.Person.LifeNotLost,未折寿
-UI.Person.DeadTalent,{Rank}。人已不在，能查的只剩人心页里的生前事。
+UI.Person.DeadTalent,{Rank}。已故：仅能在「人心」页查看生前事。
 UI.Person.Powers,神性与权能
 UI.Person.TreasuryShort,国库神性 {N}
 UI.Person.PowerLocked,未开
@@ -190,7 +190,7 @@ UI.Person.Voice,心声
 UI.Person.NotHeard,本年未听
 UI.Person.Heard,本年已听
 UI.Person.Listen,听心声
-UI.Person.ListenCost,本年首次免费 · 之后逐次加价
+UI.Person.ListenCost,本年首次：免费 · 之后：逐次加价
 UI.Person.VoiceTrue,第 {N} 年 · 心声为真
 UI.Person.VoiceCalm,日子还过得去。吾神待我不薄。
 UI.Person.VoiceSour,活着罢了。
@@ -275,21 +275,21 @@ UI.Person.LifeN,{N} 条
 UI.Person.Term.Divinity,神性
 UI.Person.Term.Divinity.Tip,体内承载的神性；靠凝聚抬高上限，在上限以下回补。晋升要体内神性到门槛。
 UI.Person.Term.Reason,理性容量
-UI.Person.Term.Reason.Tip,出生时定下的盒子大小，装神性用；终身不变，到不了门槛就升不上去。
+UI.Person.Term.Reason.Tip,出生时定下的容器大小，用来承载神性；终身不变，达不到门槛便无法晋升。
 UI.Person.Term.Boon,恩赐
-UI.Person.Term.Boon.Tip,注视他的神给的好处；被注视期间一直在。
+UI.Person.Term.Boon.Tip,被神注视时得到的好处；注视期间持续有效。
 UI.Person.Term.Purse,私囊
-UI.Person.Term.Purse.Tip,他自己的钱与随身的东西，不算国库。
+UI.Person.Term.Purse.Tip,本人的钱与随身物品；不计入国库。
 UI.Person.Term.Will,听令
-UI.Person.Term.Will.Tip,接到敕令时肯不肯照做；下面列来源与正负。
+UI.Person.Term.Will.Tip,接到敕令时是否照办；下方列出各项来源与增减。
 UI.Person.Term.Loyalty,忠诚
-UI.Person.Term.Loyalty.Tip,对吾神这位王的忠心。
+UI.Person.Term.Loyalty.Tip,对吾神的忠心。
 UI.Person.Term.Identity,认同
 UI.Person.Term.Identity.Tip,把自己当作哪一国的人。
 UI.Person.Term.Citizen,国民
 UI.Person.Term.Citizen.Tip,登记在本国名下的人。
 UI.Person.Term.Morale,心气
-UI.Person.Term.Morale.Tip,过得顺不顺心；太低会抗命、出走。
+UI.Person.Term.Morale.Tip,生活是否顺心；过低会抗命、出走。
 
 # 族谱
 UI.Person.Tree,族谱
@@ -299,19 +299,18 @@ UI.Person.TreeParents,父母
 UI.Person.TreeSelf,这一辈
 UI.Person.TreeChildren,子女
 UI.Person.TreeGrand,孙辈
-UI.Person.TreeLegend,红框是本人 · 灰色是已故或已离 · 名字左键开他的面板
+UI.Person.TreeLegend,红框：本人 · 灰色：已故或已离开 · 左键 · 人名：查看人物
 
 # 右键菜单（U13）
 UI.Person.Menu.View,查看人物
 UI.Person.Menu.Listen,听心声
-UI.Person.Menu.Free,本年首次免费
 UI.Person.Menu.Cost,神性 {N}
 UI.Person.Menu.Heard,本年已听
 UI.Person.Menu.Summon,召见
 UI.Person.Menu.SummonLeft,还剩 {N} 次
-UI.Person.Menu.SummonYear,本年还剩 {N} 位
-UI.Person.Menu.SummonUsed,本年已召见三位
-UI.Person.Menu.SummonOwn,需要：本国的人
+UI.Person.Menu.SummonYear,本年还剩 {N} 次
+UI.Person.Menu.SummonUsed,本次已用完
+UI.Person.Menu.SummonOwn,只能用于：本国人物
 UI.Person.Menu.Presence,无处不在
 UI.Person.Menu.Locate,在地图上显示
 UI.Person.Menu.NotOnMap,不在地图上
@@ -322,9 +321,9 @@ UI.Person.KeyRight,右键
 UI.Person.KeyHover,悬停
 UI.Person.KeyEsc,Esc
 UI.Person.KeyFold,块标题：展开 / 收起
-UI.Person.KeyName,名字：打开它的面板
+UI.Person.KeyName,人名：查看人物
 UI.Person.KeyMenu,人名：操作菜单
-UI.Person.KeyHoverWhat,词与图标：具体数
+UI.Person.KeyHoverWhat,词与图标：显示具体数值
 UI.Person.KeyClose,关闭
 UI.Person.YogAvatar,犹格的化身
 UI.Person.KingForLife,君王（终身）
@@ -334,9 +333,9 @@ UI.Person.TreasuryLabel,神性（国库）
 UI.Person.Term.Treasury.Tip,国库里的神性：权能与大招都从这里花；不设上限。
 UI.Person.ThisYearFlow,今年 {Y}
 UI.Person.PowerCost,国库神性 {N}
-UI.Person.SealedNote,被封 · 需两位准神解封
+UI.Person.SealedNote,需要：两位准神解封
 UI.Person.ToOracle,神谕 ›
 UI.Person.Term.Rank.Tip,序列：靠体内神性一阶一阶往上升，从凡人到神。
-UI.Person.Term.Grade.Tip,位阶：他所任圣职里最高的那一品。
+UI.Person.Term.Grade.Tip,位阶：所任圣职中最高的一阶。
 UI.Person.Term.Age.Tip,每年长一岁；寿数到头会老死。
-UI.Person.Term.Civ.Tip,他登记在哪一国名下。
+UI.Person.Term.Civ.Tip,登记在哪一国名下。

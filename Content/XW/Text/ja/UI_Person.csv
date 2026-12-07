@@ -53,7 +53,7 @@ UI.Person.Cause.Assassinated,暗殺された
 # 身份栏
 UI.Person.Pathway,{Path}の途径
 UI.Person.OwnCiv,自国
-UI.Person.Where,　· 所在
+UI.Person.Where,　· 所在地：
 UI.Person.Outside,{City}の外
 UI.Person.OnMap,野外
 UI.Person.AdamChild,アダムの子
@@ -76,7 +76,7 @@ UI.Person.Polarity.Good,有利
 UI.Person.Polarity.Bad,不利
 UI.Person.Polarity.Mixed,利と不利の両面
 UI.Person.TagSource.Origin,出自
-UI.Person.TagSource.Random,12歳で定まる際に無作為に引いた
+UI.Person.TagSource.Random,12歳で定まる際に無作為に得た
 UI.Person.TagSource.Acquired,後天的に得た
 UI.Person.Offices,聖職と爵位
 UI.Person.ToCourt,教廷 ›
@@ -150,8 +150,8 @@ UI.Person.GateOther,その他
 UI.Person.NeedYears,必要：さらに約{N}年の凝聚
 UI.Person.NeedLeaves,必要：さらに{N}件（{Tier}以上）
 UI.Person.NeedServe,必要：さらに{N}年の奉仕
-UI.Person.NeedFruit,必要：果実を実らせる
-UI.Person.NeedFaith,必要：一柱の神を主として信仰する
+UI.Person.NeedFruit,必要：実った果実
+UI.Person.NeedFaith,必要：主たる信仰の神
 UI.Person.NeedGazed,必要：神の注視
 UI.Person.NeedWonder,必要：空の神跡一つ
 UI.Person.NeedDivinity,必要：神性
@@ -175,7 +175,7 @@ UI.Person.Prime,働き盛り
 UI.Person.Old,老い衰えた
 UI.Person.LifeLost,寿命が{N}年縮んだ
 UI.Person.LifeNotLost,寿命の損失なし
-UI.Person.DeadTalent,{Rank}。すでに故人のため、調べられるのは人の心のページにある生前の事柄だけです。
+UI.Person.DeadTalent,{Rank}。故人：「人の心」ページで生前の事柄のみ確認できる。
 UI.Person.Powers,神性と権能
 UI.Person.TreasuryShort,国庫の神性{N}
 UI.Person.PowerLocked,未解放
@@ -190,7 +190,7 @@ UI.Person.Voice,心の声
 UI.Person.NotHeard,今年は未聴
 UI.Person.Heard,今年は聴取済み
 UI.Person.Listen,心の声を聴く
-UI.Person.ListenCost,今年の初回は無料 · 以降は回ごとに加算
+UI.Person.ListenCost,今年の初回：無料 · 以降：回ごとに加算
 UI.Person.VoiceTrue,第{N}年 · 心の声は真実
 UI.Person.VoiceCalm,暮らしは何とか成り立っております。我が神には良くしていただいております。
 UI.Person.VoiceSour,ただ生きているだけです。
@@ -229,7 +229,7 @@ UI.Person.WillLoyal,忠誠 {V}
 UI.Person.WillFaith,信仰 {V}
 UI.Person.WillLever,弱み {V}
 UI.Person.WillFavor,義理 {V}
-UI.Person.WillArrears,俸禄未払い {V}
+UI.Person.WillArrears,俸給未払い {V}
 UI.Person.WillHostage,人質 {V}
 UI.Person.Faith,信仰
 UI.Person.Ties,親しい者と怨みのある者
@@ -277,13 +277,13 @@ UI.Person.Term.Divinity.Tip,体内に宿す神性。凝聚で上限を引き上�
 UI.Person.Term.Reason,理性容量
 UI.Person.Term.Reason.Tip,生まれたときに決まる器の大きさで、神性を収める。生涯変わらず、基準に届かなければ昇格できない。
 UI.Person.Term.Boon,恩寵
-UI.Person.Term.Boon.Tip,彼を見つめる神が授ける恩恵。見つめられている間は続く。
+UI.Person.Term.Boon.Tip,注視する神から授かる恩恵。注視されている間は続く。
 UI.Person.Term.Purse,私財
 UI.Person.Term.Purse.Tip,本人の金と身の回りの品。国庫には含まれない。
 UI.Person.Term.Will,従順さ
 UI.Person.Term.Will.Tip,勅令を受けたときに従うかどうか。下に要因とその増減を並べる。
 UI.Person.Term.Loyalty,忠誠
-UI.Person.Term.Loyalty.Tip,我が神である王への忠心。
+UI.Person.Term.Loyalty.Tip,我が神への忠心。
 UI.Person.Term.Identity,帰属意識
 UI.Person.Term.Identity.Tip,自分をどの国の者と思っているか。
 UI.Person.Term.Citizen,国民
@@ -299,19 +299,18 @@ UI.Person.TreeParents,両親
 UI.Person.TreeSelf,この世代
 UI.Person.TreeChildren,子
 UI.Person.TreeGrand,孫の世代
-UI.Person.TreeLegend,赤枠は本人 · 灰色は故人または離脱者 · 名前を左クリックでパネルを開く
+UI.Person.TreeLegend,赤枠：本人 · 灰色：故人または離脱者 · 左クリック · 人名：人物を見る
 
 # 右键菜单（U13）
 UI.Person.Menu.View,人物を見る
 UI.Person.Menu.Listen,心の声を聴く
-UI.Person.Menu.Free,今年の初回は無料
 UI.Person.Menu.Cost,神性{N}
 UI.Person.Menu.Heard,今年は聴取済み
 UI.Person.Menu.Summon,謁見
 UI.Person.Menu.SummonLeft,あと{N}回
-UI.Person.Menu.SummonYear,今年はあと{N}名
-UI.Person.Menu.SummonUsed,今年は三名に謁見済み
-UI.Person.Menu.SummonOwn,必要：自国の者
+UI.Person.Menu.SummonYear,今年はあと{N}回
+UI.Person.Menu.SummonUsed,今回は使い切った
+UI.Person.Menu.SummonOwn,対象：自国の人物のみ
 UI.Person.Menu.Presence,遍在
 UI.Person.Menu.Locate,地図上で表示
 UI.Person.Menu.NotOnMap,地図上にいない
@@ -321,10 +320,10 @@ UI.Person.KeyLeft,左クリック
 UI.Person.KeyRight,右クリック
 UI.Person.KeyHover,ホバー
 UI.Person.KeyEsc,Esc
-UI.Person.KeyFold,ブロック見出し：展開 / 折りたたむ
-UI.Person.KeyName,名前：パネルを開く
+UI.Person.KeyFold,ブロック見出し：展開 / 折りたたみ
+UI.Person.KeyName,人名：人物を見る
 UI.Person.KeyMenu,人名：操作メニュー
-UI.Person.KeyHoverWhat,用語とアイコン：具体的な数値
+UI.Person.KeyHoverWhat,用語とアイコン：数値を表示
 UI.Person.KeyClose,閉じる
 UI.Person.YogAvatar,ヨグの化身
 UI.Person.KingForLife,君王（終身）
@@ -334,9 +333,9 @@ UI.Person.TreasuryLabel,神性（国庫）
 UI.Person.Term.Treasury.Tip,国庫の神性。権能も大技もここから支払う。上限はない。
 UI.Person.ThisYearFlow,今年 {Y}
 UI.Person.PowerCost,国庫の神性 {N}
-UI.Person.SealedNote,封印中 · 解くには準神二柱が必要
+UI.Person.SealedNote,必要：準神二柱による封印解除
 UI.Person.ToOracle,神託 ›
 UI.Person.Term.Rank.Tip,序列：体内の神性で一階ずつ昇る。凡人から神まで。
-UI.Person.Term.Grade.Tip,位階：就いている聖職のうち最も高い品。
+UI.Person.Term.Grade.Tip,位階：就いている聖職のうち最も高い位階。
 UI.Person.Term.Age.Tip,一年ごとに一つ歳をとる。寿命が尽きれば老いて死ぬ。
 UI.Person.Term.Civ.Tip,どの国に籍を置いているか。

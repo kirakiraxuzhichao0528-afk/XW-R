@@ -245,7 +245,7 @@ namespace XWC3ShellPagesImpl
 			{
 				if (Entries[I].bSepBefore) { List->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 8.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FSlateColor(Line))]]; }
 				TFunction<void()> Do = Entries[I].Do;
-				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, bPause ? 8.f : 12.f)
+				List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, bPause ? 8.f : 10.f)
 				[
 					SNew(SMenuItemC3).bRibbon(!bPause).Text(Entries[I].Name).Note(Entries[I].Note).bEnabled(Entries[I].bEnabled)
 					.bSelected_Lambda([this, I]() { return Sel == I; })
@@ -289,7 +289,7 @@ namespace XWC3ShellPagesImpl
 					+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(T(TEXT("UI.Shell.Title"))).Font(TitleFont).ColorAndOpacity(FSlateColor(Cream)).ShadowOffset(FVector2D(0.0, 6.0)).ShadowColorAndOpacity(Ink)]
 					+ SVerticalBox::Slot().AutoHeight().Padding(4.f, 4.f, 0.f, 0.f)[Label(T(TEXT("UI.Shell.TitleEn")), TitleEnFont, Dim)]
 				]
-				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(150.f, 400.f, 0.f, 0.f))[List]
+				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(150.f, 380.f, 0.f, 0.f))[List]   // 上 400 → 380、项间 12 → 10：六项里有两项带原因行（各高 16）时末项不压左下键位行
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 24.f, 14.f))[Label(Version, Sans(ESize::S), Dim)]
 				+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(24.f, 0.f, 0.f, 14.f))
 				[Keys({ { FText::FromString(TEXT("↑ ↓")), T(TEXT("UI.Shell.KeyPick")) }, { FText::FromString(TEXT("Enter")), T(TEXT("UI.Shell.Confirm")) } })]

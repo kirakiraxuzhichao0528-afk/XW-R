@@ -46,9 +46,9 @@ CharacterMaker.QuizAnswer1,あまり当てはまらない
 CharacterMaker.QuizAnswer2,どちらとも言えない
 CharacterMaker.QuizAnswer3,やや当てはまる
 CharacterMaker.QuizAnswer4,とても当てはまる
-CharacterMaker.QuizCancel,中止
+CharacterMaker.QuizCancel,キャンセル
 CharacterMaker.QuizFinish,完了
-CharacterMaker.QuizHint,1～5 キーで回答（回答すると次の問題へ）、Enter で次へ、Backspace で前へ、Esc で中止
+CharacterMaker.QuizHint,1～5 キーで回答（回答すると次の問題へ）、Enter で次へ、Backspace で前へ、Esc でキャンセル
 CharacterMaker.QuizNext,次の問題
 CharacterMaker.QuizPrev,前の問題
 CharacterMaker.QuizProgress,{Tier} · 第 {Index} 問 / 全 {Count} 問

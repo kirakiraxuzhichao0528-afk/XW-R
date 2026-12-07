@@ -1,7 +1,7 @@
 ﻿Key,Text
 # 主菜单、开局向导、地图生成页、存读档页、工坊、外观页（日语版 T-3 从 LOCTEXT 迁来）
 Front.EnteringMaker,キャラクター工房に移動中……
-Front.LoadingSave,読み込み中……
+Front.LoadingSave,ロード中……
 
 
 Look.DaySunny,昼 · 晴れ
@@ -16,10 +16,10 @@ NewGameWizard.Rebuilding,再構築中……
 
 SaveFile.Auto,オートセーブ
 SaveFile.Corrupt,セーブデータが破損しています
-SaveFile.FileVersion,セーブファイルの形式が変わりました
+SaveFile.FileVersion,ファイル形式が変わったため読み込めない
 SaveFile.Quick,クイックセーブ
-SaveFile.RuleParams,ルール構造が変わりました
-SaveFile.StateVersion,セーブ形式が変わりました
+SaveFile.RuleParams,ルール構造が変わったため読み込めない
+SaveFile.StateVersion,バージョン非対応のため読み込めない
 
 SavePage.SaveFailed,保存に失敗しました
 

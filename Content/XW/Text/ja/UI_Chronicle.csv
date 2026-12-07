@@ -10,7 +10,7 @@ UI.Chronicle.VisibleNote,自国が知る記録のみ表示。
 UI.Chronicle.FocusTag,{Name}のみ ×
 UI.Chronicle.FocusPair,{A}と{B}
 UI.Chronicle.Court,臨世
-UI.Chronicle.CourtTip,五年に一度の御前議事。臨世と臨世の間の年は直前の臨世にまとめる。
+UI.Chronicle.CourtTip,五年に一度の臨世。臨世と臨世の間の年は直前の臨世にまとめる。
 UI.Chronicle.CourtNo,第{N}回
 UI.Chronicle.Years,第{A} ~ {B}年
 UI.Chronicle.YearsNow,第{A} ~ {B}年 · 現在第{N}年
@@ -24,17 +24,17 @@ UI.Chronicle.Imp2,一方の大事
 UI.Chronicle.Imp1,尋常
 UI.Chronicle.TipTitle,{Kind} · 第{Year}年
 UI.Chronicle.TipImportance,重要度：{Word}
-UI.Chronicle.AuctionLater,左クリック：市場 › 競売会 › を開く（ステップ20で接続）
+UI.Chronicle.AuctionLater,競売の詳細は市場 › 競売会で確認
 UI.Chronicle.Awaiting,決断待ち
 UI.Chronicle.Role,役：{Who}
 UI.Chronicle.Chosen,選択：{What}
 UI.Chronicle.KeyHover,ホバー
-UI.Chronicle.KeyHoverDo,項目：件数・金額などの数 · ◆：重要度 · 紫の破線の語：解説
+UI.Chronicle.KeyHoverDo,項目：数を表示 · ◆：重要度を表示 · 紫の破線の語：解説
 UI.Chronicle.KeyLeft,左クリック
-UI.Chronicle.KeyLeftDo,絞り込み：切替 · 臨世・年：展開 / 折りたたむ · 国名：外交を開く
+UI.Chronicle.KeyLeftDo,絞り込み：切替 · 臨世・年：展開 / 折りたたみ · 国名：外交を開く
 UI.Chronicle.Close,閉じる
 # 悬停里的数（规格-16 第五节 ②）：一类一条
-UI.Chronicle.Tip.Auction,成立 {Count}件 · 成立総額 {Amount}金貨
+UI.Chronicle.Tip.Auction,成立{Count}件 · 成立総額{Amount}金貨
 UI.Chronicle.Tip.OuterOmen,あと{Count}年で到来
 UI.Chronicle.Tip.OuterSlain,{Count}人が赴いた
 UI.Chronicle.Tip.GodWarFailed,{Count}人が赴いた

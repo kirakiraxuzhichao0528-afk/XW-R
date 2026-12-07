@@ -8,8 +8,8 @@ Enum.EExploreSiteResult.Done,この場所は探索し終えた
 Enum.EExploreSiteResult.Busy,すでに一隊が探索している
 Enum.EExploreSiteResult.NoPeople,一隊は最大 4 人
 Enum.EExploreSiteResult.InvalidPerson,地図上にいない者、瀕死の者、または別の任務中の者がいる
-Enum.EExploreSiteResult.NotSameCivilization,同じ文明の人が必要
-Enum.EExploreSiteResult.Unreachable,人を送っても行き着けない
+Enum.EExploreSiteResult.NotSameCivilization,隊員は同じ国の者に限る
+Enum.EExploreSiteResult.Unreachable,そこへはたどり着けない
 Enum.ECommandVerb.ExploreSite,探索
 Enum.ECommandVerb.ExploreChoose,探索のこの章を決める
 Enum.EWorldEventKind.ExploreFound,探索地点を見つけた
@@ -36,7 +36,7 @@ FallenLeafKinds.Leaf.Grass.Name,草の海の葉輪
 Command.ExploreCannotStart,送り出せない
 Command.ExploreNoRun,自国の隊はこの場所を探索していない
 Command.ExploreNoSuchChoice,この章にその選択肢はない
-Obedience.Reason.Feud,あの者とは一緒に行かない
+Obedience.Reason.Feud,同行者と不仲
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,探索隊の派遣
 ModifierEffects.ForeignTradeRouteGold.Name,他国への交易路の金

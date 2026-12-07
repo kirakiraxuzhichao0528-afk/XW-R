@@ -435,7 +435,7 @@ namespace XWC3MarketImpl
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().AutoHeight()[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)[Dot(bB)] + SHorizontalBox::Slot().FillWidth(1.f)[Label(LotName(W, *L), Sans(ESize::M, true), Cream)]]
 							+ SVerticalBox::Slot().AutoHeight()[Label(XWTheme::Fmt(TEXT("UI.Market.LotLine"), TEXT("Seller"), FText::FromString(XWFamily::GetDisplayName(W, L->Seller)), TEXT("Value"), N0(XWCommerce::GetLotValue(W, *L)),
-								TEXT("Top"), Top > 0.f ? N0(Top) : T(TEXT("UI.Market.NoBid"))), Sans(ESize::S), Dim, true, 340.f)]
+								TEXT("Top"), Top > 0.f ? N0(Top) : T(TEXT("UI.Market.NoBid"))), Sans(ESize::S), Dim, true)]   // 按栏宽自动折行（原来定 340 比左栏宽，行尾被框切掉）
 						]
 					]
 				];

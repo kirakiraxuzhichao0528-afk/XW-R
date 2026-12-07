@@ -773,9 +773,9 @@ namespace XWC3RegimeImpl
 			XWFactions::GetMembers(W, F.Org, Members);
 			TArray<FText> AllNames;
 			for (FPersonHandle M : Members) { AllNames.Add(PersonName(W, M)); }
-			TSharedRef<SHorizontalBox> Few = SNew(SHorizontalBox);
-			for (int32 K = 0; K < FMath::Min(3, Members.Num()); ++K) { Few->AddSlot().AutoWidth().Padding(0.f, 0.f, 8.f, 0.f)[PersonLink(Members[K], Sans(ESize::M))]; }
-			if (Members.Num() > 3) { Few->AddSlot().AutoWidth()[WithTip(Label(XWTheme::Fmt(TEXT("UI.Regime.AndMore"), TEXT("N"), Int(Members.Num())), Sans(ESize::S), Dim), Tip(T(TEXT("UI.Regime.Members")), AllNames))]; }
+			TSharedRef<SWrapBox> Few = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(8.f, 2.f));   // 名字带家名时一行放不下三个，整名折到下一行（原来横排被栏宽切掉）
+			for (int32 K = 0; K < FMath::Min(3, Members.Num()); ++K) { Few->AddSlot()[PersonLink(Members[K], Sans(ESize::M))]; }
+			if (Members.Num() > 3) { Few->AddSlot()[WithTip(Label(XWTheme::Fmt(TEXT("UI.Regime.AndMore"), TEXT("N"), Int(Members.Num())), Sans(ESize::S), Dim), Tip(T(TEXT("UI.Regime.Members")), AllNames))]; }
 			const FText Word = DiscontentWord(Disc, NearFull.Contains(F.Org));
 			TSharedRef<SVerticalBox> B = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[TableRow({ Plain(T(TEXT("UI.Regime.FHead")), Dim), PersonLink(XWFactions::GetHead(W, F.Org), Sans(ESize::M)) }, { 90.f, 0.f })]

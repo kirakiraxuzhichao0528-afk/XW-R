@@ -1,13 +1,13 @@
 ﻿Key,Text
 # C3 第 19 步：神战编队、远征莎布与观战（规格-19）。键只许字母数字点下划线；值里不用半角逗号
 # --- 编队页（谕令单第三、四步）---
-UI.GodWar.CardGods,地上の神{N}柱
+UI.GodWar.CardGods,地上の神：{N}柱
 UI.GodWar.CardNoGod,地上に神はいない
 UI.GodWar.CardCost,国庫の神性を{N}消費
 UI.GodWar.NeedUnseal,必要：化身の禁制の解除
 UI.GodWar.NeedAdam,必要：アダムの救出
 UI.GodWar.NeedTreasury,必要：国庫の神性{N}
-UI.GodWar.EarthGods,地上の神{N}柱
+UI.GodWar.EarthGods,地上の神：{N}柱
 UI.GodWar.Outer,外なる神
 UI.GodWar.OldOne,旧支配者
 UI.GodWar.GodSub,{Kind} · 神性{N}
@@ -20,7 +20,7 @@ UI.GodWar.Shub,シュブ＝ニグラス
 UI.GodWar.ShubTarget,シュブ（門を越えて直行）
 UI.GodWar.ShubWarn,国庫の神性を{N}消費（{A} → {B}）。失敗（期限切れ、または全員が瀕死）：向かった者は全員戦死し、化身が戦死すれば即結末となる。勝利：結末「シュブ討滅」。
 UI.GodWar.TeamTitle,編隊（{N} / {M}）
-UI.GodWar.TeamHint,左クリックで編入・除外
+UI.GodWar.TeamHint,左クリック：編入・除外
 UI.GodWar.LockMark,錠
 UI.GodWar.Locked,編入必須
 UI.GodWar.LockHero,編入必須：門を開くため。
@@ -33,18 +33,18 @@ UI.GodWar.PersonSub,{Rank} · 神性{N}
 UI.GodWar.HeroSub,準神 · 禁制解除済み · 神性は国庫と同じ{N}
 UI.GodWar.AdamSub,アダム · 第{Year}年に救出 · 神性{N}
 UI.GodWar.Picked,選択済み
-UI.GodWar.ClickAdd,左クリックで編入
+UI.GodWar.ClickAdd,左クリック：編入
 UI.GodWar.OnErrand,任務中
 UI.GodWar.ShowNo,ほか{N}人は編入不可（展開）›
 UI.GodWar.HideNo,編入不可の{N}人を折りたたむ
 UI.GodWar.Tray,目標：{Who} · 編隊{N}人
-UI.GodWar.NoTarget,目標未選択
+UI.GodWar.NoTarget,未選択
 UI.GodWar.NextIssue,次へ：発布
 UI.GodWar.FieldTeam,編隊
 UI.GodWar.FieldCost,消費
 UI.GodWar.TargetLine,{God} {Kind} · {Where}
 UI.GodWar.TeamLine,{Who}ほか{N}人 · 神性合計{Sum}
-UI.GodWar.NoTeam,編隊は空です
+UI.GodWar.NoTeam,編隊は空
 UI.GodWar.Term,{N}年　{N}年以内に倒せなければ撤退
 UI.GodWar.NoCost,なし
 UI.GodWar.Cost,国庫の神性{N}（{A} → {B}）
@@ -62,17 +62,17 @@ UI.GodWar.Win,{God}が滅び、残骸が墜ちて新たな天然神跡となる�
 UI.GodWar.Lose,{N}年が経つか編隊が全員瀕死になると地上へ撤退し、{God}は変わらず近隣の都市を脅かす。
 UI.GodWar.ShubWin,結末「シュブ討滅」：以後、新たな外なる神は現れない。
 UI.GodWar.ShubLose,向かった者は全員戦死し、化身が戦死すれば即結末となる。
-UI.GodWar.Result.Ok,発布できます
-UI.GodWar.Result.NoGod,必要：地上の神を一柱選ぶ
+UI.GodWar.Result.Ok,発布可能
+UI.GodWar.Result.NoGod,目標未選択
 UI.GodWar.Result.Busy,すでに編隊が交戦中
-UI.GodWar.Result.NoTeam,必要：一人以上の編入
-UI.GodWar.Result.TooMany,編隊が満員です
-UI.GodWar.Result.BadMember,自国所属ではない、または瀕死
-UI.GodWar.Result.CannotFly,必要：天使
-UI.GodWar.Result.Sealed,禁制が未解除
+UI.GodWar.Result.NoTeam,必要：編隊メンバー1人以上
+UI.GodWar.Result.TooMany,編隊が満員
+UI.GodWar.Result.BadMember,自国所属でない、または瀕死の者がいる
+UI.GodWar.Result.CannotFly,必要：天使以上
+UI.GodWar.Result.Sealed,必要：化身の禁制の解除
 UI.GodWar.Result.NoArena,星空に空いている戦場がない
-UI.GodWar.Result.NoAdam,必要：編隊にアダム
-UI.GodWar.Result.NoHero,必要：編隊に化身
+UI.GodWar.Result.NoAdam,必要：アダムの編入
+UI.GodWar.Result.NoHero,必要：化身の編入
 UI.GodWar.Result.NoDivinity,国庫の神性が不足
 # --- 观战 ---
 UI.Battle.Title,観戦

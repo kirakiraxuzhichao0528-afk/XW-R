@@ -46,7 +46,7 @@ Enum.EAppeasementTier.Perfect,完璧
 Enum.EGearTier.Common,精巧
 Enum.EGearTier.Mythic,神鋳
 Enum.EGearTier.Perfect,秘紋
-Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない / 攻撃できる守備兵がいない / 今年は攻撃済み）
+Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない · 攻撃できる守備兵がいない · 今年は攻撃済み）
 Enum.EAttackResult.CityDefenseEmpty,この都市の守りはすでに尽きている
 Enum.EAttackResult.CliffBlocked,近接攻撃は断崖の上下には届かない（高低差二段以上）
 Enum.EAttackResult.Default,不明な理由
@@ -54,9 +54,9 @@ Enum.EAttackResult.Incapacitated,攻撃側が瀕死
 Enum.EAttackResult.NoAttacker,その人はいない
 Enum.EAttackResult.NoAttacksLeft,今年の攻撃回数は使い切った
 Enum.EAttackResult.NoTarget,そのマスに攻撃できる人はいない（瀕死の者には処刑を使う）
-Enum.EAttackResult.NotHostile,味方である
+Enum.EAttackResult.NotHostile,味方には使えない
 Enum.EAttackResult.NotOnMap,攻撃側は地図上にいる必要がある
-Enum.EAttackResult.NotYourTurn,交戦中で、まだその人の手番ではない
+Enum.EAttackResult.NotYourTurn,交戦中：まだ手番ではない
 Enum.EAttackResult.NothingToDo,攻撃できる対象も、使える能動術式もない
 Enum.EAttackResult.Ok,命中した
 Enum.EAttackResult.OutOfRange,射程外
@@ -69,13 +69,13 @@ Enum.EBarrierLiftReason.Default,不明な理由
 Enum.EBarrierLiftReason.Time,時が来た
 Enum.EBarrierLiftReason.YogMadness,ヨグの狂気
 Enum.EBarrierLiftReason.None,まだ立っている
-Enum.EBreakthroughResult.AtMaxRank,すでに頂点に達している
+Enum.EBreakthroughResult.AtMaxRank,すでに最高の序列
 Enum.EBreakthroughResult.BadAppeasement,自国の首都の蔵にある理性の葉ではないか、重複している
 Enum.EBreakthroughResult.Default,不明な理由
 Enum.EBreakthroughResult.InvalidPerson,その人はいない
-Enum.EBreakthroughResult.NoPathway,この人には途径がない（属する国に主神がいない）
+Enum.EBreakthroughResult.NoPathway,途径なし：属する国に主神がいない
 Enum.EBreakthroughResult.NoFaith,主に信じる神がいない（最も高い信仰度が信仰ラインに届く神が必要）
-Enum.EBreakthroughResult.NotAtShrine,その人は自国のこの都市の住民ではない
+Enum.EBreakthroughResult.NotAtShrine,自国のこの都市の住民に限る
 Enum.EBreakthroughResult.NotEnoughDivinity,体内の神性が足りない
 Enum.EBreakthroughResult.NotEnoughReason,理性が足りない
 Enum.EBreakthroughResult.NotOpenYet,この階の昇格はまだ開かれていない
@@ -86,7 +86,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,理性の葉の数が合わない
 Enum.EBreakthroughResult.WrongAppeasementKind,理性の葉の第一属性がこの途径の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,理性の葉の品級が合わない
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
-Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂で専門家を通算 10 年務める必要がある
+Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂で通算10年働く必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBreakthroughResult.NotChosen,この途径の神に選ばれていない
@@ -168,13 +168,13 @@ Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,献上
 Enum.ECommandVerb.SendDelegation,使節を送る
 Enum.ECommandVerb.SetResearch,研究を選ぶ
-Enum.ECommandVerb.IssueEdict,勅令を下す
+Enum.ECommandVerb.IssueEdict,勅令の発布
 Enum.ECommandVerb.OpenScheme,謀を立てる
 Enum.ECommandVerb.CloseScheme,謀を捨てる
 Enum.ECommandVerb.Rescript,御裁可
 Enum.ECommandVerb.ReadInner,心の声を読む
 Enum.ECommandVerb.DelegateRescript,代理裁可
-Enum.ECommandVerb.AppointOffice,側近・監察官の任命
+Enum.ECommandVerb.AppointOffice,官職の任命
 Enum.ECommandVerb.EnactPolicy,国策の制定
 Enum.ECommandVerb.RevokePolicy,国策の撤廃
 Enum.ECommandVerb.NameHeir,世継ぎを立てる
@@ -182,8 +182,8 @@ Enum.EAppointOfficeResult.Ok,可能
 Enum.EAppointOfficeResult.NoOffice,自国にこの官職はない
 Enum.EAppointOfficeResult.Locked,まだ解放されていない
 Enum.EAppointOfficeResult.Full,定員に達している
-Enum.EAppointOfficeResult.BadPerson,この人は就けない
-Enum.EAppointOfficeResult.NotInCapital,側近は首都にいる人に限る
+Enum.EAppointOfficeResult.BadPerson,人選が条件を満たさない
+Enum.EAppointOfficeResult.NotInCapital,首都にいる人に限る
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
 Enum.EPolicyResult.Locked,まだ解放されていない
@@ -214,10 +214,10 @@ Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
 Enum.ECraftCheck.NotEnoughStrategic,戦略資源が足りない
-Enum.ECraftCheck.NoSmith,鍛冶街の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
+Enum.ECraftCheck.NoSmith,必要：鍛冶街の持ち場にいる鍛冶
 Enum.ECraftCheck.NotUnlocked,星位図でこの図面がまだ解放されていない
 Enum.ECraftCheck.Ok,可能
-Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
+Enum.ECraftCheck.UnknownEquipment,その装備はない
 Enum.ECraftCheck.WrongAppeasementCount,理性の葉の数が合わない
 Enum.ECraftCheck.WrongAppeasementKind,理性の葉の第一属性が装備の属性タグに合わない
 Enum.EDealItemKind.Blueprint,図面
@@ -284,7 +284,7 @@ Enum.EElevationType.Flat,平地
 Enum.EElevationType.Hills,丘陵
 Enum.EElevationType.Mountains,山
 Enum.EEquipResult.Default,不明な理由
-Enum.EEquipResult.NoCivilization,この人はどの国にも属していない
+Enum.EEquipResult.NoCivilization,どの国にも属していない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
@@ -303,8 +303,8 @@ Enum.EEra.Gods,神々
 Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
 Enum.EExploreResult.NoPerson,その人はいないか、瀕死
 Enum.EExploreResult.NotAMap,宝の地図ではないか、示す落ち葉の地が見つからない
-Enum.EExploreResult.NotOnSite,その人は落ち葉の地に立っていない
-Enum.EExploreResult.NotYourMap,宝の地図がこの人の国の都市にない
+Enum.EExploreResult.NotOnSite,落ち葉の地に立っていない
+Enum.EExploreResult.NotYourMap,宝の地図が自国の都市にない
 Enum.EExploreResult.Ok,可能
 Enum.EFallenActionResult.ActorDown,手を下す人自身が瀕死
 Enum.EFallenActionResult.Default,不明な理由
@@ -312,12 +312,12 @@ Enum.EFallenActionResult.NoActor,手を下す人がいない
 Enum.EFallenActionResult.NoAttacksLeft,今年の行動回数は使い切った
 Enum.EFallenActionResult.NoCity,送り返せる都市がない（どの国にも属さず、信じる神にも国がない）
 Enum.EFallenActionResult.NoFallen,その人はいない
-Enum.EFallenActionResult.NotDowned,その人は瀕死ではない
+Enum.EFallenActionResult.NotDowned,対象は瀕死ではない
 Enum.EFallenActionResult.NotFriendly,救えるのは味方だけ
 Enum.EFallenActionResult.NotHostile,処刑できるのは敵対者だけ
 Enum.EFallenActionResult.NotOnMap,手を下す人は地図上にいる必要がある
 Enum.EFallenActionResult.NotSameTile,同じマスに立っている必要がある
-Enum.EFallenActionResult.NotYourTurn,交戦中で、まだその人の手番ではない
+Enum.EFallenActionResult.NotYourTurn,交戦中：まだ手番ではない
 Enum.EFallenActionResult.Ok,可能
 Enum.EFeatureType.Floodplains,河原
 Enum.EFeatureType.Forest,森
@@ -337,7 +337,7 @@ Enum.EImproveResult.AlreadyImproved,このマスにはすでに改良がある
 Enum.EImproveResult.Default,不明な理由
 Enum.EImproveResult.InvalidPerson,その人はいない
 Enum.EImproveResult.NotEnoughGold,国庫の金貨が足りない
-Enum.EImproveResult.NotOnMap,この人は地図上にいない
+Enum.EImproveResult.NotOnMap,地図上にいない
 Enum.EImproveResult.NotUnlocked,自国はまだこの改良を解放していない
 Enum.EImproveResult.OccupiedByDistrict,このマスには建物がある
 Enum.EImproveResult.Ok,着工できる
@@ -376,7 +376,7 @@ Enum.EOpinionSource.Covenant,盟約
 Enum.EOpinionSource.LiberatedOurCity,こちらの都市を解放した
 Enum.EOpinionSource.MadePeace,こちらと和平した
 Enum.EOpinionSource.RejectedDemand,こちらの要求を断った
-Enum.EOpinionSource.Story,物語での出来事
+Enum.EOpinionSource.Story,過去の出来事
 Enum.EOpinionSource.GiftedUs,贈り物をくれた
 Enum.EOpinionSource.Slandered,中傷された
 Enum.EOpinionSource.PlotExposed,陰謀の露見
@@ -422,7 +422,7 @@ Enum.EProductionResult.Default,不明な理由
 Enum.EProductionResult.InvalidCity,都市が無効
 Enum.EProductionResult.InvalidItem,項目が無効
 Enum.EProductionResult.ItemNotBuildable,これは今は建てられない
-Enum.EProductionResult.NotEnoughCurrency,お金が足りない
+Enum.EProductionResult.NotEnoughCurrency,資金が足りない
 Enum.EProductionResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EProductionResult.Ok,可能
 Enum.EProductionResult.TileReserved,このマスはすでに別の建物か神跡のために取ってある
@@ -432,7 +432,7 @@ Enum.EProgressTree.Default,不明
 Enum.EProgressTree.Technology,賢者の星河
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
 Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解放、または A 級以上）
-Enum.EProjectResult.NoHost,この建物で働く司祭以上の者がおらず、召葉を執り行えない
+Enum.EProjectResult.NoHost,必要：この建物で働く司祭以上の者
 Enum.EProjectResult.Default,不明な理由
 Enum.EProjectResult.DistrictBusy,この建物ではすでに別のプロジェクトが進行中
 Enum.EProjectResult.InvalidCity,都市が無効
@@ -469,16 +469,16 @@ Enum.ESkillSlotResult.Default,不明な理由
 Enum.ESkillSlotResult.EmptySlot,この枠に術式は入っていない
 Enum.ESkillSlotResult.DomainNeedsBishop,構築領域は主教以上でないと装備できない
 Enum.ESkillSlotResult.Sealed,術式が封じられていて装備できない
-Enum.ESkillSlotResult.NoCivilization,この人はどの国にも属していない
+Enum.ESkillSlotResult.NoCivilization,どの国にも属していない
 Enum.ESkillSlotResult.NoPerson,その人はいない
 Enum.ESkillSlotResult.NotMortal,この枠は神賜術式で、替えられない
 Enum.ESkillSlotResult.NotUnlocked,自国はまだこの術式を解いていない
 Enum.ESkillSlotResult.Ok,可能
 Enum.ESkillSlotResult.SlotClosed,この枠はまだ開いていない
-Enum.ESkillSlotResult.UnknownSkill,中立の構築術式の中にこれはない
-Enum.EStoryChoiceResult.BadPath,その選択の道筋は無効
+Enum.ESkillSlotResult.UnknownSkill,その構築術式はない
+Enum.EStoryChoiceResult.BadPath,その選択は無効
 Enum.EStoryChoiceResult.NoStory,その物語はないか、まだ起きていない
-Enum.EStoryChoiceResult.NotAwaiting,この物語はプレイヤーの選択を待っていない
+Enum.EStoryChoiceResult.NotAwaiting,この物語は選択を待っていない
 Enum.EStoryChoiceResult.NotYourStory,これは他国の物語
 Enum.EStoryChoiceResult.Ok,可能
 Enum.EStoryIfGone.Anyone,誰にでも替える
@@ -522,10 +522,10 @@ Enum.EUnitAction.HarvestStone,石材の収穫
 Enum.EUnitActionResult.Default,不明な理由
 Enum.EUnitActionResult.InvalidPerson,その人はいない
 Enum.EUnitActionResult.NoMovementLeft,今年の移動力はもう使い切った
-Enum.EUnitActionResult.Busy,この人は別の任務の最中だ
+Enum.EUnitActionResult.Busy,別の任務の最中
 Enum.EUnitActionResult.TileBeingWorked,このマスはもう誰かが手がけている
 Enum.EUnitActionResult.NotInTerritory,自国の領土内ではない
-Enum.EUnitActionResult.NotOnMap,この人は地図上にいない
+Enum.EUnitActionResult.NotOnMap,地図上にいない
 Enum.EUnitActionResult.NotUnlocked,自国はまだこの作業を知らない
 Enum.EUnitActionResult.Ok,できる
 Enum.EUnitActionResult.WrongTileHere,足元のマスに作業できる対象がない
@@ -550,7 +550,7 @@ Enum.EWonderResult.InvalidCity,都市が無効
 Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この構築神跡の地形条件に合わない
-Enum.EWonderResult.TileOccupied,このマスは使えない（都心 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
+Enum.EWonderResult.TileOccupied,このマスは使えない（都心 · 建物 · 改良 · 神跡 · 水 · 山 · 孤立した台地）
 Enum.EWonderResult.TooFarFromCenter,都心から遠すぎる
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
@@ -606,8 +606,8 @@ Enum.EWorldEventKind.ErrandEnded,任務終了
 Enum.EWorldEventKind.EdictIssued,勅令が下った
 Enum.EWorldEventKind.EdictDone,勅令の成就
 Enum.EWorldEventKind.EdictDistorted,勅令の骨抜き
-Enum.EWorldEventKind.EdictForced,強行
-Enum.EWorldEventKind.EdictExposed,密命の露見
+Enum.EWorldEventKind.EdictForced,強行発布
+Enum.EWorldEventKind.EdictExposed,密令の露見
 Enum.EWorldEventKind.SchemeEnded,謀の終わり
 Enum.EWorldEventKind.MemorialSubmitted,上申
 Enum.EWorldEventKind.MemorialRescripted,御裁可
@@ -646,7 +646,7 @@ Enum.OpinionLevel.Neutral,中立
 Enum.EUnlockType.Regime,体制
 # 第 5 步 5c：方略と教義
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
-Enum.EImproveResult.Busy,この人は別の任務の最中だ
+Enum.EImproveResult.Busy,別の任務の最中
 Enum.EImproveResult.TileBeingWorked,このマスはもう誰かが手がけている
 Enum.ECommandVerb.Gift,贈り物
 Enum.EGiftResult.Ok,贈った
@@ -659,7 +659,7 @@ Enum.EGiftResult.NotInVault,それは身に着けておらず、首都の国庫�
 Enum.EGiftResult.NotGiftable,贈れるのは珍品・理性の葉・装備だけ
 Enum.EGiftResult.NotRuler,国庫の物を贈れるのは王だけ
 Enum.EGiftResult.Nothing,贈る物を選んでいない
-Enum.EGiftResult.Default,?
+Enum.EGiftResult.Default,不明な理由
 Enum.EBreakthroughResult.GodSkillTaken,この神賜術式はすでに持ち主がいる
 Enum.ECommandVerb.PacifyCity,攻略した都市への命令
 Enum.EPacifyResult.Ok,命令した
@@ -669,9 +669,9 @@ Enum.EPacifyResult.AlreadyChosen,今回の攻略ではもう命令した
 Enum.EPacifyResult.BadKind,懐柔・鎮圧・教化のどれかを選ぶ
 Enum.EPacifyResult.EdifyForbidden,国教の教義が布教しないか、主神がいない
 Enum.EPacifyResult.Default,不明な理由
-Enum.ECommandVerb.ReplaceOfficer,役職の交代
+Enum.ECommandVerb.ReplaceOfficer,神官の交代
 Enum.EReplaceOfficerResult.Ok,任命した
-Enum.EReplaceOfficerResult.NoOffice,交代される人は二・三級の役職にない
+Enum.EReplaceOfficerResult.NoOffice,撤換できる役職がない
 Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ、君主や本人は不可
 Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
 Enum.EReplaceOfficerResult.Default,不明な理由
@@ -751,7 +751,7 @@ Enum.ECommandVerb.MarketSell,都市に売る
 Enum.ECommandVerb.AuctionSubmit,出品する
 Enum.ECommandVerb.AuctionBid,競売に入札する
 Enum.ECommandVerb.MarketConsign,委託販売
-Enum.ECommandVerb.Speak,話す
+Enum.ECommandVerb.Speak,発言
 Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
@@ -762,7 +762,7 @@ Enum.EWorldEventKind.OfficialRetired,致仕
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある
-Enum.ECaptureResult.NotCapturable,瀕死でもなく、降伏もしておらず、自国の逃亡者でもない
+Enum.ECaptureResult.NotCapturable,瀕死の者・降伏者・自国の逃亡者に限る
 Enum.ECaptureResult.TooFar,瀕死の者は同じマス、降伏者・逃亡者は隣接が必要
 Enum.ECaptureResult.NotHostile,捕縛できるのは敵のみ（自国の逃亡者を除く）
 Enum.ECaptureResult.NoCity,収容できる自国の都市がない
@@ -776,9 +776,9 @@ Enum.EDistrictPlacementResult.CapitalOnly,首都にしか建てられない
 Enum.EDistrictPlacementResult.FiefSeatOnly,封地の主都市にしか建てられない
 Enum.EGearClass.Melee,近接
 Enum.EGearClass.Ranged,射撃
-Enum.ECommandVerb.HandleCase,案件の処理
+Enum.ECommandVerb.HandleCase,祈願の処理
 Enum.ECommandVerb.SwapOracle,神託の札の交換
-Enum.ECommandVerb.YogLook,この者を見る
+Enum.ECommandVerb.YogLook,人心洞察
 Enum.ECommandVerb.EndCourt,臨世を終える
 Enum.ECommandVerb.CourtNext,臨世の次の段
 Enum.ECommandVerb.CourtGoTo,臨世でほかの段へ

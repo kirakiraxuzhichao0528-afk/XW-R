@@ -881,12 +881,14 @@ namespace XWC3StarsImpl
 		if (const FProgressFruit* F = Sl.Fruit.IsNone() ? nullptr : Trees.FindFruit(Sl.Fruit)) { Right = FruitDetail(*Wd, P, *F); }
 		else if (const FProgressNode* N = Trees.FindNode(Sl.Star)) { Right = StarDetail(*Wd, P, *N); }
 		const bool bFruit = !Sl.Fruit.IsNone();
-		TArray<FKeyHint> K = {
-			{ T(TEXT("UI.Stars.KeyLeft")), T(bFruit ? TEXT("UI.Stars.KeyBranch") : TEXT("UI.Stars.KeyStar")) },
-			{ T(TEXT("UI.Stars.KeyLeft")), T(TEXT("UI.Stars.KeyFruit")) },
+		// 同一个键只出一颗键帽：没选果实时「星、果实：查看」并一组；选了果实时左键在树枝上另有动作，分两组
+		TArray<FKeyHint> K;
+		if (bFruit) { K.Add({ T(TEXT("UI.Stars.KeyLeft")), T(TEXT("UI.Stars.KeyBranch")) }); K.Add({ T(TEXT("UI.Stars.KeyLeft")), T(TEXT("UI.Stars.KeyFruit")) }); }
+		else { K.Add({ T(TEXT("UI.Stars.KeyLeft")), T(TEXT("UI.Stars.KeyStarFruit")) }); }
+		K.Append({
 			{ T(TEXT("UI.Stars.KeyWheel")), T(TEXT("UI.Stars.KeyZoom")) },
 			{ T(TEXT("UI.Stars.KeyHover")), T(TEXT("UI.Stars.KeyTerm")) },
-			{ T(TEXT("UI.Stars.KeyEsc")), T(TEXT("UI.Stars.KeyClose")) } };
+			{ T(TEXT("UI.Stars.KeyEsc")), T(TEXT("UI.Stars.KeyClose")) } });
 		A.KeyRow = K;   // 键位行在框外左下
 		A.Body = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().FillHeight(1.f)

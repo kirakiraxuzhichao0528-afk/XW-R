@@ -10,7 +10,7 @@ UI.Ending.Title.Death.Battle,战死沙场
 UI.Ending.Title.Death.Slain,死于非命
 UI.Ending.Title.Death.Sacrifice,献身于神
 UI.Ending.Title.Death.OldAge,寿终正寝
-UI.Ending.Title.Death.Other,王已逝去
+UI.Ending.Title.Death.Other,化身已逝
 UI.Ending.Flavor.YogMadness,门不再有人看守。
 UI.Ending.Flavor.AzathothWakes,盲目的痴愚之神睁开了眼。
 UI.Ending.Flavor.ShubSlain,千万子嗣之母归于寂静。
@@ -29,12 +29,13 @@ UI.Ending.History,本朝史
 UI.Ending.StayOnMap,留在地图
 UI.Ending.ToFront,返回主菜单
 UI.Ending.ToFrontBody,返回主菜单：未保存的进度会丢失。
-UI.Ending.NoHost,需要：先在局内打开过一次暂停菜单
+UI.Ending.NoHost,在暂停菜单中使用
 UI.Ending.Founding,开国
 UI.Ending.Final,终局
 UI.Ending.Range,第 {A} 年 ~ 第 {B} 年
 UI.Ending.Events,{N} 件大事
-UI.Ending.World,这一局的世界
+UI.Ending.EraEmpty,没有记录
+UI.Ending.World,本局世界
 UI.Ending.GroupTime,时代与年份
 UI.Ending.GroupDoom,末日
 UI.Ending.BarrierAt,屏障第 {N} 年撤去
@@ -46,7 +47,7 @@ UI.Ending.OuterClosed,未开
 UI.Ending.OuterLiftedAt,撤去 第 {N} 年
 UI.Ending.OuterLanded,外神降临
 UI.Ending.OuterSlain,外神被击退
-UI.Ending.OldOneBound,古神牵制住的旧日
+UI.Ending.OldOneBound,古神牵制的旧日支配者
 UI.Ending.GroupGods,神与准神
 UI.Ending.GodsSum,准神 {N} 位 · 本国 {Ours} 位
 UI.Ending.QuasiEver,准神
@@ -64,9 +65,9 @@ UI.Ending.NWei,{N} 位
 UI.Ending.NChang,{N} 场
 UI.Ending.NCi,{N} 次
 UI.Ending.NZuo,{N} 座
-UI.Ending.KeyLeft,左键标题
-UI.Ending.KeyFold,展开 / 收起
-UI.Ending.KeyBack,回到结局横幅
+UI.Ending.KeyLeft,左键
+UI.Ending.KeyFold,标题：展开 / 收起
+UI.Ending.KeyBack,返回结局
 # 巡检 F4：样张 15 的第三钮
 UI.Ending.Replay,重看结局
-UI.Ending.ReplayWhy,需要：这一局有结局剧情
+UI.Ending.ReplayWhy,本局没有结局剧情

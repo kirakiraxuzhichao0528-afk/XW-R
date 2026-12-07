@@ -15,9 +15,10 @@ UI.Errands.DoneSum,{N} 桩 · 办成 {Ok} · 办砸 {Bad} · 作罢 {Off} · 曾
 UI.Errands.YearN,第 {N} 年
 UI.Errands.YearAllOk,{N} 桩 · 全部办成
 UI.Errands.YearMixed,{N} 桩 · 办成 {Ok}
-UI.Errands.NoneActive,没有在办的敕令差事。
-UI.Errands.NoneDuty,机构没有在办的差事。
-UI.Errands.NoneDone,近 5 年没有办完的差事。
+UI.Errands.NoneActive,没有在办的敕令差事
+UI.Errands.NoneDuty,机构没有在办的差事
+UI.Errands.NoneDone,近 5 年没有办完的差事
+UI.Errands.Empty,没有在办的差事
 UI.Errands.Assignee,指派专人
 UI.Errands.KindTarget,{Kind} · {Target}
 UI.Errands.TargetTileName,一处地块
@@ -43,8 +44,8 @@ UI.Errands.HeadActive,第 {Start} 年下达 · 期限第 {End} 年
 UI.Errands.HeadDone,第 {Start} 年下达 · 第 {End} 年完成
 UI.Errands.BlockProgress,进度
 UI.Errands.ProgressEta,预计第 {N} 年末交付 · 第 {Seg} 段
-UI.Errands.ProgressWalk,进度看承办人走到哪
-UI.Errands.ProgressStalled,眼下没有进展
+UI.Errands.ProgressWalk,进度取决于承办人的行程
+UI.Errands.ProgressStalled,暂无进展
 UI.Errands.Seg0,启程
 UI.Errands.Seg1,第一段
 UI.Errands.Seg2,第二段
@@ -53,37 +54,37 @@ UI.Errands.Seg4,交付
 UI.Errands.BlockStaff,承办与做法
 UI.Errands.LeaderWord,承办
 UI.Errands.MemberWord,协办
-UI.Errands.MemberWhat,和承办人一起办的人：进度看几个人的本事，败露了一起担。
+UI.Errands.MemberWhat,与承办人一同办理差事的人。进度取决于众人的能力；败露时一同担责。
 UI.Errands.MethodWord,做法
-UI.Errands.MethodWhat,承办人挑的办法。败露过的做法同一段不再用。
-UI.Errands.TriedLine,试过：{Method}（败露了）
-UI.Errands.GoingCity,在路上：去 {City}
-UI.Errands.GoingTile,在路上：去一处地块
+UI.Errands.MethodWhat,承办人选定的办法。败露过的做法在同一段不再使用。
+UI.Errands.TriedLine,已试：{Method}（败露）
+UI.Errands.GoingCity,途中：前往 {City}
+UI.Errands.GoingTile,途中：前往一处地块
 UI.Errands.BlockClues,线索
 UI.Errands.ClueSum,{N} 条
 UI.Errands.BlockMoney,金额
 UI.Errands.MoneyRefund,剩余退回国库
 UI.Errands.MoneyNone,无拨款
 UI.Errands.Grant,国库拨 {Gold} 金币 · {Div} 神性
-UI.Errands.RewardTo,奖励归
+UI.Errands.RewardTo,奖励归属
 UI.Errands.Treasury,国库
 UI.Errands.BlockOrigin,出处
 UI.Errands.ApprovedAt,第 {N} 次临世批准
-UI.Errands.OpenCase,看那一卷祈愿 ›
+UI.Errands.OpenCase,查看该份祈愿 ›
 UI.Errands.FromCourt,第 {N} 次临世的敕令「{Kind}」
-UI.Errands.FromWho,{Who} 派的
+UI.Errands.FromWho,由 {Who} 指派
 UI.Errands.RecallHow,收回差事：召见承办人时下令「改令」
 UI.Errands.BlockResult,结果
 UI.Errands.ResultWord,结果
 UI.Errands.GradeWord,评价
-UI.Errands.GradeWhat,办成才有。看三件事：没败露、没人受伤、提前交付；三样都占是完美，两样上等，一样中等，都没有普通。评价越高奖励越好。
+UI.Errands.GradeWhat,仅办成时评定。依据三项：未败露、无人受伤、提前交付；三项全占为完美，两项上等，一项中等，皆无为普通。评价越高奖励越好。
 UI.Errands.EndWord,完成
 UI.Errands.ExposedWord,败露
-UI.Errands.ExposedWhat,暗中的事被人看破了。败露一次关系就坏一层，败露多了差事会办砸。
+UI.Errands.ExposedWhat,暗中办理的差事被人识破。每败露一次关系恶化一层；败露过多差事会办砸。
 UI.Errands.GrantWord,拨款
 UI.Errands.RewardWord,奖励
 UI.Errands.RewardCount,{N} 项
-UI.Errands.PickOne,左边选一桩差事。
+UI.Errands.PickOne,从左侧选择一桩差事
 UI.Errands.NoCase,不出自祈愿
 UI.Errands.MenuHead,{Title} · 期限第 {Year} 年
 UI.Errands.Menu.View,查看差事
@@ -92,11 +93,11 @@ UI.Errands.Menu.Leader,查看承办人
 UI.Errands.Menu.Target,查看目标
 UI.Errands.Menu.Origin,查看出处
 UI.Errands.PullCost,神性 {N}
-UI.Errands.PullDone,差事已经结束
+UI.Errands.PullDone,差事已结束
 UI.Errands.PullNeedAdam,需要：亚当在囚
-UI.Errands.PullCooldown,冷却中，还剩 {N} 年
+UI.Errands.PullCooldown,冷却中：还要 {N} 年
 UI.Errands.PullNoDivinity,国库神性不足
-UI.Errands.PullCannot,这一桩眼下牵引不了
+UI.Errands.PullCannot,目前无法牵引
 UI.Errands.KeyLeft,左键
 UI.Errands.KeyLeftDo,差事：查看 · 组：展开 / 收起
 UI.Errands.KeyRight,右键

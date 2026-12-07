@@ -283,7 +283,7 @@ namespace XWC3CityImpl
 		const FCityHandle Capital = W ? W->GetCities().GetCapitalOf(Civ) : FCityHandle();
 		TArray<FMenuItem> Items;
 		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCiv")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, Civ); })));
-		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.LocateCapital")), FText::GetEmpty(), false, Capital.IsSet(), true, FSimpleDelegate::CreateLambda([Capital]() { FocusCity(Capital); })));
+		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.LocateCapital")), Capital.IsSet() ? FText::GetEmpty() : T(TEXT("UI.City.Menu.NoCapital")), false, Capital.IsSet(), true, FSimpleDelegate::CreateLambda([Capital]() { FocusCity(Capital); })));
 		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.Chronicle")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Chronicle::FFocus F; F.CivA = Civ; XWC3Chronicle::Open(XWC3Chronicle::EFilter::Civ, F); })));
 		return ContextMenu(MenuHead(W ? CivName(*W, Civ) : FText::GetEmpty(), FText::GetEmpty()), Items);
 	}
@@ -1254,12 +1254,19 @@ namespace XWC3CityImpl
 	/** 头像 + 名字（左键人物面板、右键人的菜单） */
 	TSharedRef<SWidget> Face(const FXWWorld& W, FPersonHandle P, const FString& Frame, const FText& Sub = FText::GetEmpty())
 	{
+		// 重名的人显示名带括号：名字一行，括号那段另起一行暗字，不在括号中间折行
+		const FPerson* X = W.GetEntities().FindPerson(P);
+		const FString Full = PersonName(W, P).ToString();
+		const bool bSplit = X && !X->Name.IsEmpty() && Full.Len() > X->Name.Len() && Full.StartsWith(X->Name);
+		const FText Main = bSplit ? FText::FromString(X->Name) : FText::FromString(Full);
+		const FString Qual = bSplit ? Full.RightChop(X->Name.Len()) : FString();
 		return Clickable(
 			SNew(SBox).WidthOverride(76.f)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(Frame, Dim, 52.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(PersonName(W, P), Sans(ESize::ExtraSmall), Cream, true, 74.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Main, Sans(ESize::ExtraSmall), Cream, true, 74.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Qual.IsEmpty() ? SNullWidget::NullWidget : Label(FText::FromString(Qual), Sans(ESize::ExtraSmall), Dim, true, 74.f)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::ExtraSmall), Dim, true, 74.f)]
 			],
 			FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }), [P]() { return PersonMenu(P); });

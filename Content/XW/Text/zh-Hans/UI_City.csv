@@ -8,18 +8,17 @@ UI.City.Close,关闭
 UI.City.KeyPage,切换分页
 UI.City.KeyLeft,左键
 UI.City.KeyRight,右键
-UI.City.KeyFold,块标题 展开 / 收起
-UI.City.KeyOpen,名字 打开面板
-UI.City.KeyMenu,人名 操作菜单
+UI.City.KeyFold,块标题：展开 / 收起
+UI.City.KeyOpen,人名：查看人物
+UI.City.KeyMenu,人名：操作菜单
 UI.City.FootReadOnly,只读：排产由城主安排
-UI.City.FootPeople,左键头像：查看人物
-UI.City.NoCity,这座城已经不在了
+UI.City.FootPeople,左键 · 头像：查看人物
+UI.City.NoCity,该城已不存在
 UI.City.Nobody,无
 UI.City.None,无
 UI.City.Unknown,未知（情报不足）
 UI.City.UnknownShort,？
-UI.City.UnknownTip,情报到「内政」一层才看得到城里的事
-UI.City.LaterStep,第 {N} 步接上
+UI.City.UnknownTip,情报达到「内政」一级后可见城内详情
 UI.City.AndMore,等 {N} 件
 UI.City.Pct,{N}%
 UI.City.PerYear,每年 {N}
@@ -42,10 +41,10 @@ UI.City.Unclaimed,无主之城
 UI.City.Faithless,无信仰之城
 UI.City.Governor,城主
 UI.City.Vacant,空缺
-UI.City.Away,（不在城）
-UI.City.Grade,{N}阶
-UI.City.GradeJunior,准{N}阶
-UI.City.PeerLine,{Peer} · 封地产出拿 {Pct} 成
+UI.City.Away,（不在城中）
+UI.City.Grade,{N} 阶
+UI.City.GradeJunior,准 {N} 阶
+UI.City.PeerLine,{Peer} · 封地产出分得 {Pct} 成
 UI.City.Peer.Duke,公爵
 UI.City.Peer.Marquis,侯爵
 UI.City.Peer.Count,伯爵
@@ -61,11 +60,11 @@ UI.City.Purse,城库
 UI.City.PurseGold,金币 {N}
 UI.City.PurseDivinity,神性 {N}
 # 产出条与来源
-UI.City.YieldUse.Food,养活城里的人；存够了城里多一人
+UI.City.YieldUse.Food,供养城中人口；存满后人口加一
 UI.City.YieldUse.Production,造楼、升级、打造
 UI.City.YieldUse.Gold,进城库；按国策上缴国库
 UI.City.YieldUse.Science,点亮星位图上的星
-UI.City.YieldUse.Culture,攒够了领土扩一格
+UI.City.YieldUse.Culture,积满后领土扩张一格
 UI.City.YieldUse.Divinity,供奉吾神
 UI.City.YieldFlavor.Food,今年的麦子比去年矮一截。
 UI.City.YieldFlavor.Production,铁砧的声音比往年稀了。
@@ -78,9 +77,9 @@ UI.City.SrcSummary,耕地 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
 UI.City.SrcMoralePenalty,民心{Level}，非粮产出 −{Pct}%
 UI.City.SrcHead,来源
 UI.City.Src.Tiles,耕地 {N} 格与市中心
-UI.City.Src.Center,城心
-UI.City.Src.Specialist,在岗的人另加
-UI.City.Src.TileBonus,耕地另加
+UI.City.Src.Center,市中心
+UI.City.Src.Specialist,在岗人员加成
+UI.City.Src.TileBonus,耕地加成
 UI.City.Src.Other,其余加成
 UI.City.Src.GoldScale,金币折算
 UI.City.Src.Morale,民心{Level}
@@ -89,7 +88,7 @@ UI.City.SrcBuildingWorkers,{Name}（在岗 {N}）
 UI.City.RouteOut,商路 出 · 通往
 UI.City.RouteIn,商路 入 · 来自
 UI.City.RouteGold,金币 {N}
-UI.City.CultureNext,文化扩边：扩张下一格还需文化 {N}
+UI.City.CultureNext,文化扩边：下一格还需文化 {N}
 UI.City.JumpMarket,集市 ›
 # 城库与年账
 UI.City.BlockLedger,城库与年账
@@ -105,15 +104,15 @@ UI.City.LedgerGraft,贪墨
 UI.City.LedgerThisYear,今年（第 {N} 年，至今）
 UI.City.LedgerLastYear,去年（第 {N} 年）
 UI.City.TaxRate,上缴比例 {Pct}%
-UI.City.CutOff,今年和首都之间的路断了，交不上
-UI.City.GovRates,城主截留 {Withhold}% · 贪 {Graft}%
+UI.City.CutOff,今年与首都之间道路断绝，无法上缴
+UI.City.GovRates,城主截留 {Withhold}% · 贪墨 {Graft}%
 UI.City.Upkeep,楼的维护每年 {N} 金币
 UI.City.Arrears,欠俸
 UI.City.ArrearsYears,已欠 {N} 年
 UI.City.CaseLine,{Name} · 祈愿未处理
 UI.City.ReliefUntil,赈灾到第 {N} 年
 UI.City.AmnestyUntil,大赦到第 {N} 年
-UI.City.FiefSkim,封地多抽
+UI.City.FiefSkim,封地加征
 UI.City.Stored,库藏 {N} 件：{List}{More}
 # 改良
 UI.City.BlockImprovements,改良
@@ -152,17 +151,17 @@ UI.City.EffNonFood,非粮产出
 UI.City.EffGrowth,人口增长
 UI.City.EffIdentity,对本国的认同
 UI.City.EffDefect,倒戈线
-UI.City.EffNonFoodTip,民心在这一档时金币、生产、科技、文化、神性都按这个改
-UI.City.EffGrowthTip,长人的快慢按这个改
-UI.City.EffIdentityTip,城里每个人对本国的认同每年这样变
-UI.City.EffDefectTip,倒向同一国的票过了这条线，这座城就倒过去
-UI.City.EffectBack,民心回到「平静」这一项就消失
+UI.City.EffNonFoodTip,民心处于这一档时，金币、生产、科技、文化、神性按此比例变化
+UI.City.EffGrowthTip,人口增长速度按此比例变化
+UI.City.EffIdentityTip,城中每人对本国的认同每年按此变化
+UI.City.EffDefectTip,倒向同一国的票超过此线时，该城倒戈
+UI.City.EffectBack,民心回到「平静」时此项消失
 UI.City.JoyLine,喜悦来源 {Total} / 需要 {Required}
 UI.City.Defect,倒戈
 UI.City.Leaning,倾向
 UI.City.Votes,票
 UI.City.DefectLine,倒戈线
-UI.City.VotesApprox,倒向它的票约占 {Share}% · 倒戈线 {Line}%
+UI.City.VotesApprox,倒向该国的票约占 {Share}% · 倒戈线 {Line}%
 UI.City.PollTerritory,领地 {N} 城合投
 UI.City.JumpDiplo,外交：{Civ} ›
 UI.City.CultLine,信奉其他神的人 {N}%（去年）
@@ -186,14 +185,14 @@ UI.City.Surplus,结余 {N}
 UI.City.Starving,存粮见底
 UI.City.FoodSummary,存粮 {Food} / {Need} · {Years}　今年出生 {Born}
 UI.City.GrowYears,约 {N} 年后增加一人
-UI.City.Shrinking,粮不够吃
+UI.City.Shrinking,粮食不足
 UI.City.NoGrowth,不增不减
 UI.City.BornTitle,今年出生
-UI.City.BornAdam,其中亚当生的 {N} 人
-UI.City.AdamStill,亚当还在给本国生人
-UI.City.AdamDone,亚当不再给本国生人
-UI.City.Eat,{N} 人吃掉
-UI.City.HousingSlow,住房紧，长人慢了 {Pct}%
+UI.City.BornAdam,其中亚当所生 {N} 人
+UI.City.AdamStill,亚当仍在为本国繁衍人口
+UI.City.AdamDone,亚当不再为本国繁衍人口
+UI.City.Eat,{N} 人消耗
+UI.City.HousingSlow,住房紧张：人口增长减慢 {Pct}%
 # 关押的人
 UI.City.BlockCaptives,关押的人
 UI.City.CaptivesN,共 {N} 人
@@ -201,7 +200,7 @@ UI.City.CaptivePending,俘虏处置：祈愿未处理
 UI.City.CapturedYear,第 {N} 年擒获
 UI.City.CapturedBy,擒获的人
 UI.City.JumpPetition,祈愿 ›
-UI.City.PetitionLater,只有突发的祈愿能在年里处理；别的下次临世处理
+UI.City.PetitionLater,仅突发祈愿可在年内处理；其余在下次临世处理
 # 灾害
 UI.City.BlockDisasters,灾害
 UI.City.DisasterActive,{Kind}活跃中
@@ -226,7 +225,7 @@ UI.City.Why.NearPlate,离板块边界近
 UI.City.Why.FarPlate,离板块边界远
 UI.City.Why.Flammable,领土里有树林或草原
 UI.City.Why.NotFlammable,领土里没有树林、草原
-UI.City.Why.TooSmall,人口还少
+UI.City.Why.TooSmall,人口尚少
 UI.City.AfterLine,灾后（沃土、焦土、矿藏露出）：{List}
 UI.City.AfterFertile,沃土到第 {N} 年
 UI.City.AfterBurnt,焦土到第 {N} 年
@@ -248,17 +247,17 @@ UI.City.WallPart,城墙与星 {N}%
 UI.City.MilitiaPart,守城的民兵 {N}%
 UI.City.Defender,守军
 UI.City.Shooter,射手
-UI.City.CanShoot,能出手
+UI.City.CanShoot,可出手
 UI.City.CannotShoot,不能出手
 UI.City.LastShot,上次出手：第 {N} 年
 UI.City.Nest,兽巢
 UI.City.NestAt,兽巢（第 {N} 格）
 UI.City.Raiding,来袭中
-UI.City.Watching,盯着这座城
+UI.City.Watching,窥伺本城
 # 攻占后的处置
 UI.City.BlockCaptured,攻占后的处置
-UI.City.PacifyActive,{Kind} · 还管 {N} 年
-UI.City.PacifyPending,还没下令：待临世处理
+UI.City.PacifyActive,{Kind} · 还剩 {N} 年
+UI.City.PacifyPending,尚未下令：待临世处理
 UI.City.CapturedIn,第 {N} 年攻下 · 原属
 UI.City.GarrisonLine,城里 {People} 人：倾向别国 {Leaning} · 抵抗 {Resisters}
 # 底行味道句（占位）
@@ -269,17 +268,12 @@ UI.City.FlavorUneasy,门闩夜里都上了两道。
 UI.City.FlavorDefense,城墙上的火把一夜没灭。
 UI.City.FlavorSiege,城外的营火一夜比一夜近。
 # 右键菜单
-UI.City.Menu.ViewPerson,查看人物
-UI.City.Menu.Listen,听心声
-UI.City.Menu.Summon,召见
-UI.City.Menu.SummonWhy,临世时召见
-UI.City.Menu.Presence,无处不在
-UI.City.Menu.Omniscience,无所不知
 UI.City.Menu.Locate,在地图上显示
 UI.City.Menu.ViewCity,查看城市
 UI.City.Menu.OurCity,本国的城
-UI.City.Menu.TheirCity,别国的城
-UI.City.Menu.TileInfo,地块信息
+UI.City.Menu.TheirCity,他国的城
+UI.City.Menu.TileInfo,查看地块
 UI.City.Menu.ViewCiv,查看国家
 UI.City.Menu.LocateCapital,在地图上显示首都
-UI.City.Menu.Chronicle,编年史
+UI.City.Menu.NoCapital,无首都
+UI.City.Menu.Chronicle,查看编年史

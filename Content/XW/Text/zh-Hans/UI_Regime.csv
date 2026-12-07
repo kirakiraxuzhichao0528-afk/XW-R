@@ -11,26 +11,26 @@ UI.Regime.TabInstSum,已设立 {Founded} · 空缺 {Vacant}
 UI.Regime.TabFacSum,{N} 党 · 领主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
 UI.Regime.Legitimacy,正统性
-UI.Regime.LegitWhat,本国人对王的尊敬，取平均。高了政令通行，低了城主与朋党各行其是。
+UI.Regime.LegitWhat,本国人对吾神的尊敬，取平均。高时政令通行；低时城主与朋党各行其是。
 UI.Regime.LegitSource,第 {Year} 年 · {Why} {Delta}
 UI.Regime.LegitBuilding,{City} 的楼 每年 +{N}
 UI.Regime.LegitFlavor,王冠之重，系于俯首之众。
 UI.Regime.Regard,恩 · 威 · 恨
 UI.Regime.RegardValue,{G} · {D} · {H}
-UI.Regime.RegardWhat,本国人心里的王：恩是感念，威是畏惧，恨是怨毒。三样都会左右他们听不听令。
+UI.Regime.RegardWhat,本国人眼中的吾神：恩是感念，威是畏惧，恨是怨毒。三者都会左右是否听令。
 UI.Regime.Central,集权
 UI.Regime.Central.Low,较弱
 UI.Regime.Central.Mid,一般
 UI.Regime.Central.High,较强
-UI.Regime.CentralApprox,约 {N}（立的机构越多越高）
-UI.Regime.CentralReaders,集权高：城主更听令，朋党攒不满更慢，截留与贪墨更少。
+UI.Regime.CentralApprox,约 {N}（设立的机构越多越高）
+UI.Regime.CentralReaders,集权高时：城主更听令，朋党不满积累更慢，截留与贪墨更少。
 UI.Regime.Offices,圣职
 UI.Regime.OfficesWhat,在任的神官与圣职上限。上限随本国成年人多少而定。
 UI.Regime.Tier,第 {N} 阶
 UI.Regime.Merged,已并入
 UI.Regime.MergedInto,并入 {Inst}
 UI.Regime.NextYear,明年设立
-UI.Regime.NextYearWhat,星已点亮，明年年头设立。
+UI.Regime.NextYearWhat,星已点亮，明年年初设立。
 UI.Regime.NotUnlocked,未解锁
 UI.Regime.Locked,未解锁
 UI.Regime.NeedStar,需要：点亮「{Star}」
@@ -45,22 +45,22 @@ UI.Regime.EffSegment,临世多一段：{Seg}
 UI.Regime.EffNone,无
 UI.Regime.BlockStaff,本机构神官
 UI.Regime.StaffHead,主事 {Who} · 神官 {Used} / {Cap}
-UI.Regime.StaffVacant,主事空缺 · {Who} 代理 · 神官 {Used} / {Cap}
+UI.Regime.StaffVacant,主事空缺 · 代理：{Who} · 神官 {Used} / {Cap}
 UI.Regime.Vacant,空缺
 UI.Regime.WaitCourt,待临世任命
-UI.Regime.Docked,（扣俸）
-UI.Regime.Salary,俸：金币 {Gold} · 神性 {Div}（每年）
+UI.Regime.Docked,（罚俸）
+UI.Regime.Salary,薪俸：金币 {Gold} · 神性 {Div}（每年）
 UI.Regime.Seats,在任 {Used} / {Cap}
 UI.Regime.BlockCourt,王庭
-UI.Regime.CourtSum,空缺 {Vacant} 位 · 不挂机构的官 {N}
+UI.Regime.CourtSum,空缺 {Vacant} 位 · 不属机构的神官 {N}
 UI.Regime.BlockGovernors,各城城主
 UI.Regime.GovAllHere,均已到任
 UI.Regime.GovAway,{N} 城城主不在城
 UI.Regime.NotInCity,不在城
 UI.Regime.BlockDuties,年度职责
 UI.Regime.Acting,代理
-UI.Regime.NoDoer,无人办
-UI.Regime.NoDuties,这个机构没有每年要办的事。
+UI.Regime.NoDoer,无人承办
+UI.Regime.NoDuties,该机构无年度职责
 UI.Regime.GraftLine,{City}贪墨
 UI.Regime.ExposedLine,有人贪墨，已揭发
 UI.Regime.Arrears,本年欠俸 {N} 人
@@ -73,8 +73,8 @@ UI.Regime.AccGraft,贪墨（经手人）
 UI.Regime.AmnestyUntil,宽宥 到第 {N} 年
 UI.Regime.ReliefUntil,减免 到第 {N} 年
 UI.Regime.AccTax,税率 {N}%
-UI.Regime.AccCutOff,断缴：城库是负的
-UI.Regime.AccGovRates,城主截留：{W} · 贪：{G}
+UI.Regime.AccCutOff,断缴：城库亏空
+UI.Regime.AccGovRates,城主截留：{W} · 贪墨：{G}
 UI.Regime.Rate.None,无
 UI.Regime.Rate.Low,少
 UI.Regime.Rate.High,多
@@ -99,21 +99,21 @@ UI.Regime.EmptySlotHow,临世时下达敕令「立国策」
 UI.Regime.GroupHeld,已立{Name} · {N} 条
 UI.Regime.GroupNone,未立 · {N} 条
 UI.Regime.TagEnacted,已立
-UI.Regime.TagGroupTaken,同组已立别的
+UI.Regime.TagGroupTaken,同组已立其他国策
 UI.Regime.StakesLine,{Gain} 受益，{Lose} 不满
 UI.Regime.King,王
 UI.Regime.Heir,储君
 UI.Regime.HeirNone,未立
 UI.Regime.FactionsTitle,朋党
 UI.Regime.FactionSum,{State} · {N} 人 · 实力{Power}
-UI.Regime.FactionNear,不满将满，要联名请愿
+UI.Regime.FactionNear,不满将满：即将联名请愿
 UI.Regime.FactionCalm,安分
 UI.Regime.FHead,头领
 UI.Regime.Members,成员
 UI.Regime.AndMore,等 {N} 人
 UI.Regime.Discontent,不满
 UI.Regime.DiscApprox,约 {N} / 100
-UI.Regime.DiscWhat,满了就递联名请愿。集权高、王的威望高时涨得慢。
+UI.Regime.DiscWhat,积满时递交联名请愿。集权高、吾神威望高时增长较慢。
 UI.Regime.Disc.Low,低
 UI.Regime.Disc.Mid,中
 UI.Regime.Disc.High,很高
@@ -122,14 +122,14 @@ UI.Regime.Power.Mid,一般
 UI.Regime.Power.High,较强
 UI.Regime.Power.Top,很强
 UI.Regime.Claimant,拥立
-UI.Regime.ClaimantNone,还没定
+UI.Regime.ClaimantNone,未定
 UI.Regime.Petition,联名请愿
 UI.Regime.PetitionSent,已递
 UI.Regime.PetitionNone,未递
 UI.Regime.Backlash,反扑
 UI.Regime.UntilYear,到第 {N} 年
 UI.Regime.None,无
-UI.Regime.NoFactions,本国还没有朋党。
+UI.Regime.NoFactions,本国尚无朋党
 UI.Regime.LordsTitle,领主
 UI.Regime.LordsWarn,截留或不驻城
 UI.Regime.LordsWarnSum,{N} 人 · 封地截留 {Skim}
@@ -140,10 +140,10 @@ UI.Regime.Unseated,不驻城
 UI.Regime.Skim,截留 {N}
 UI.Regime.Hereditary,世袭
 UI.Regime.NotHereditary,不世袭
-UI.Regime.PeerLost,被削的爵：{N} 人
+UI.Regime.PeerLost,被削爵：{N} 人
 UI.Regime.Menu.ViewInst,查看机构
 UI.Regime.Menu.ViewHead,查看主事
-UI.Regime.Menu.NeedHead,需要：有主事
+UI.Regime.Menu.NeedHead,需要：在任主事
 UI.Regime.KeySwitch,切换分页
 UI.Regime.KeyLeft,左键
 UI.Regime.KeyLeftInst,机构：查看

@@ -3,23 +3,22 @@
 # 味道句是占位（用户定稿前只写中文）
 UI.City.TabYield,産出と造営
 UI.City.TabPeople,都市の民と民心
-UI.City.TabDefense,城防と災害
+UI.City.TabDefense,防備と災害
 UI.City.Close,閉じる
 UI.City.KeyPage,ページ切替
 UI.City.KeyLeft,左クリック
 UI.City.KeyRight,右クリック
-UI.City.KeyFold,ブロック見出し 展開 / 折りたたむ
-UI.City.KeyOpen,名前 パネルを開く
-UI.City.KeyMenu,人名 操作メニュー
-UI.City.FootReadOnly,閲覧のみ：生産の割り当ては城主が決めます
-UI.City.FootPeople,左クリックで顔：人物を見る
-UI.City.NoCity,この都市はもう存在しません
+UI.City.KeyFold,ブロック見出し：展開 / 折りたたみ
+UI.City.KeyOpen,人名：人物を見る
+UI.City.KeyMenu,人名：操作メニュー
+UI.City.FootReadOnly,閲覧のみ：生産の割り当ては城主が決める
+UI.City.FootPeople,左クリック · 顔アイコン：人物を見る
+UI.City.NoCity,この都市は存在しない
 UI.City.Nobody,なし
 UI.City.None,なし
 UI.City.Unknown,不明（情報不足）
 UI.City.UnknownShort,？
-UI.City.UnknownTip,都市内の事情は情報が「内政」の段階に達すると見られます
-UI.City.LaterStep,第{N}段階で接続
+UI.City.UnknownTip,情報が「内政」段階に達すると都市内の詳細が見える
 UI.City.AndMore,ほか{N}件
 UI.City.Pct,{N}%
 UI.City.PerYear,毎年{N}
@@ -93,7 +92,7 @@ UI.City.CultureNext,文化による拡張：次の一マスまで文化があと
 UI.City.JumpMarket,市場 ›
 # 城库与年账
 UI.City.BlockLedger,城庫と年次会計
-UI.City.ArrearsCount,俸禄未払い{N}人
+UI.City.ArrearsCount,俸給未払い{N}人
 UI.City.CasesOpen,祈願{N}件が未処理
 UI.City.LedgerSummary,城庫{Gold} · 神性{Div}　今年 留保{Withheld}
 UI.City.JumpChurch,教廷 · 国庫{N} ›
@@ -105,10 +104,10 @@ UI.City.LedgerGraft,着服
 UI.City.LedgerThisYear,今年（第{N}年、現在まで）
 UI.City.LedgerLastYear,去年（第{N}年）
 UI.City.TaxRate,上納率{Pct}%
-UI.City.CutOff,今年は首都との道が断たれ、納められない
+UI.City.CutOff,今年は首都との道が断たれ、上納できない
 UI.City.GovRates,城主の留保{Withhold}% · 着服{Graft}%
 UI.City.Upkeep,建物の維持費は毎年金貨{N}
-UI.City.Arrears,俸禄未払い
+UI.City.Arrears,俸給未払い
 UI.City.ArrearsYears,{N}年未払い
 UI.City.CaseLine,{Name} · 祈願が未処理
 UI.City.ReliefUntil,救済は第{N}年まで
@@ -144,7 +143,7 @@ UI.City.LockedList,解放待ち：{List}
 # 民心
 UI.City.BlockMorale,民心
 UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
-UI.City.MoraleSummary,傾倒先：{Civ}　寝返りの危険：{Risk}　他の神を信奉{Cult}%
+UI.City.MoraleSummary,傾倒先：{Civ}　寝返りの危険：{Risk}　他の神の信者{Cult}%
 UI.City.RiskNone,なし
 UI.City.RiskLow,低
 UI.City.RiskHigh,高
@@ -165,7 +164,7 @@ UI.City.DefectLine,寝返りライン
 UI.City.VotesApprox,そちらへ傾く票は約{Share}% · 寝返りライン{Line}%
 UI.City.PollTerritory,領地{N}都市の合算票
 UI.City.JumpDiplo,外交：{Civ} ›
-UI.City.CultLine,他の神を信奉する者{N}%（去年）
+UI.City.CultLine,他の神の信者{N}%（去年）
 UI.City.JumpFaith,信仰 ›
 UI.City.LowestMorale,最も士気が低い者
 # 今年的工作
@@ -241,9 +240,9 @@ UI.City.Sieged,包囲中 · 第{N}年から · 攻め手
 UI.City.Engaged,交戦中
 UI.City.NotEngaged,交戦していない
 UI.City.NestNear,近くに魔物の巣がある
-UI.City.WallSummary,城防による軽減{Pct}%
-UI.City.WallLine,城防による軽減{Pct}%
-UI.City.WallTitle,城防による軽減
+UI.City.WallSummary,防備による軽減{Pct}%
+UI.City.WallLine,防備による軽減{Pct}%
+UI.City.WallTitle,防備による軽減
 UI.City.WallPart,城壁と星{N}%
 UI.City.MilitiaPart,都市を守る民兵{N}%
 UI.City.Defender,守備兵
@@ -269,17 +268,12 @@ UI.City.FlavorUneasy,門の閂は夜ごと二重にかけられる。
 UI.City.FlavorDefense,城壁の松明は一晩中消えなかった。
 UI.City.FlavorSiege,城外の野営の火は、夜ごとに近づいてくる。
 # 右键菜单
-UI.City.Menu.ViewPerson,人物を見る
-UI.City.Menu.Listen,心の声を聴く
-UI.City.Menu.Summon,謁見
-UI.City.Menu.SummonWhy,臨世で謁見
-UI.City.Menu.Presence,遍在
-UI.City.Menu.Omniscience,全知
 UI.City.Menu.Locate,地図上で表示
 UI.City.Menu.ViewCity,都市を見る
 UI.City.Menu.OurCity,自国の都市
 UI.City.Menu.TheirCity,他国の都市
-UI.City.Menu.TileInfo,マス情報
+UI.City.Menu.TileInfo,マスを見る
 UI.City.Menu.ViewCiv,国を見る
 UI.City.Menu.LocateCapital,首都を地図上で表示
-UI.City.Menu.Chronicle,年代記
+UI.City.Menu.NoCapital,首都なし
+UI.City.Menu.Chronicle,年代記を見る

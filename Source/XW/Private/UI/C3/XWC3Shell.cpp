@@ -220,13 +220,13 @@ namespace XWC3Shell
 
 	void KeyRows(TArray<TPair<FText, FText>>& Out)
 	{
-		// 快捷键一览（只列，不能改）
+		// 快捷键一览（只列，不能改；只列控制器真绑了的键）
 		const TPair<FText, const TCHAR*> Rows[] =
 		{
 			{ XWText::Get(TEXT("Settings.KeyNameMove")), TEXT("Settings.KeyCamera") }, { FText::FromString(TEXT("Enter")), TEXT("Settings.KeyNext") },
-			{ XWText::Get(TEXT("Settings.KeyNameSpace")), TEXT("Settings.KeySpace") }, { FText::FromString(TEXT("T")), TEXT("Settings.KeyT") }, { FText::FromString(TEXT("P")), TEXT("Settings.KeyP") },
-			{ FText::FromString(TEXT("R")), TEXT("Settings.KeyR") }, { FText::FromString(TEXT("K")), TEXT("Settings.KeyK") }, { FText::FromString(TEXT("C")), TEXT("Settings.KeyC") }, { FText::FromString(TEXT("N")), TEXT("Settings.KeyN") },
-			{ FText::FromString(TEXT("L")), TEXT("Settings.KeyL") }, { FText::FromString(TEXT("Y")), TEXT("Settings.KeyY") }, { FText::FromString(TEXT("F5 / F9")), TEXT("Settings.KeyF5") }, { FText::FromString(TEXT("Esc")), TEXT("Settings.KeyEsc") },
+			{ FText::FromString(TEXT("T")), TEXT("Settings.KeyT") }, { FText::FromString(TEXT("P")), TEXT("Settings.KeyP") },
+			{ FText::FromString(TEXT("R")), TEXT("Settings.KeyR") }, { FText::FromString(TEXT("K")), TEXT("Settings.KeyK") }, { FText::FromString(TEXT("C")), TEXT("Settings.KeyC") },
+			{ FText::FromString(TEXT("L")), TEXT("Settings.KeyL") }, { FText::FromString(TEXT("F5 / F9")), TEXT("Settings.KeyF5") }, { FText::FromString(TEXT("Esc")), TEXT("Settings.KeyEsc") },
 		};
 		Out.Reset();
 		for (const TPair<FText, const TCHAR*>& R : Rows) { Out.Add({ R.Key, XWText::Get(R.Value) }); }

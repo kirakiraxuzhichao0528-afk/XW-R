@@ -16,6 +16,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
+#include "World/AppeasementKinds.h"
 #include "World/Items.h"
 #include "World/Oracles.h"
 #include "World/XWWorld.h"
@@ -138,7 +139,11 @@ namespace XWC3RevealImpl
 			const bool bGift = !G.Gift.IsNone();
 			if (bGift)
 			{
-				GiftTitle = XWText::Get(*(TEXT("OracleRewards.") + G.Gift.ToString() + TEXT(".Name")));
+				// 奖池那一行的名字：理性之叶给出来的是叶子种类的 Id，稳定的叶子是物品 Id，都折回奖池行
+				FString Row = G.Gift.ToString();
+				if (Row == TEXT("Oracle.StableLeaf")) { Row = TEXT("StableLeaf"); }
+				else if (XWAppeasementKinds::Find(G.Gift)) { Row = TEXT("Leaf"); }
+				GiftTitle = XWText::Get(*(TEXT("OracleRewards.") + Row + TEXT(".Name")));
 				const FCityHandle Capital = W->GetCities().GetCapitalOf(XWC3Court::YogCiv());
 				const FCity* Cap = Capital.IsSet() ? W->GetCities().Find(Capital) : nullptr;
 				FString Body = G.GiftItem.IsSet() ? XWItems::Describe(*W, G.GiftItem) : FString();

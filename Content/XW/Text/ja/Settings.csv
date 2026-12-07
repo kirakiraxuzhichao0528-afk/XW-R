@@ -13,27 +13,23 @@ Settings.ResDesktop,デスクトップに合わせる
 Settings.ResFmt,{Width} × {Height}
 
 Settings.KeyC,首都を選択し、都市パネルを開く
-Settings.KeyCamera,カメラ移動（右ドラッグ、中ボタン、ホイールでも動かせます）
+Settings.KeyCamera,カメラ移動（右ドラッグ・中ボタン・ホイールでも可）
 Settings.KeyEmpty,キーが空です
 Settings.KeyEnv,キー：設定済み（環境変数 {Source} から。ファイルより優先）
-Settings.KeyEsc,マス選択モードを抜ける / 選択解除 / ポーズメニュー
+Settings.KeyEsc,マス選択をキャンセル · 選択解除 · ポーズメニュー
 Settings.KeyF5,クイックセーブ / クイックロード
 Settings.KeyFile,キー：設定済み（{Source} から）
-Settings.KeyK,外交（リーダーバーの最初の文明）
-Settings.KeyL,布告ログ
-Settings.KeyN,次の待機中の人
+Settings.KeyK,外交（最初に出会った国）
+Settings.KeyL,年代記
 Settings.KeyNameMove,WASD / 矢印
-Settings.KeyNameSpace,スペース
 Settings.KeyNewline,キーに改行は入れられません
-Settings.KeyNext,次のイベント（右下の「年を終える」ボタンと同じ）
+Settings.KeyNext,この年を終える
 Settings.KeyNone,キー：未設定
-Settings.KeyP,国策
-Settings.KeyR,信条
+Settings.KeyP,教廷（機関と神官）
+Settings.KeyR,教廷（Pと同じ）
 Settings.KeySaved,保存しました
-Settings.KeySpace,選択中の人を待機させる。交戦中に手番が来たらパス
 Settings.KeyStatusMsg,{Status} · {Message}
-Settings.KeyT,星位図（研究）
+Settings.KeyT,星位図
 Settings.KeyWriteFailed,LLM.ini に書き込めません
-Settings.KeyY,マスの産出アイコンの表示切替
 Settings.LanguageJa,日本語
 Settings.LanguageZh,中文

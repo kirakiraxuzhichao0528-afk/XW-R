@@ -1,29 +1,25 @@
 ﻿Key,Text
 # 设置面板（日语版 T-3 从 LOCTEXT 迁来）
-Settings.AutosaveOff,关闭
+Settings.AutosaveOff,关
 Settings.KeyC,选中首都、打开城市面板
-Settings.KeyCamera,移动镜头（右键拖动、中键、滚轮也能动镜头）
+Settings.KeyCamera,移动镜头（也可用右键拖动、中键、滚轮）
 Settings.KeyEmpty,密钥为空
 Settings.KeyEnv,密钥：已配置（来自环境变量 {Source}，优先于文件）
-Settings.KeyEsc,退出选格模式 / 取消选中 / 暂停菜单
+Settings.KeyEsc,取消选格 · 取消选中 · 暂停菜单
 Settings.KeyF5,快速存档 / 快速读档
 Settings.KeyFile,密钥：已配置（来自 {Source}）
-Settings.KeyK,外交（领袖条上第一个文明）
-Settings.KeyL,布告日志
-Settings.KeyN,下一个待命人物
+Settings.KeyK,外交（第一个已接触的国家）
+Settings.KeyL,编年史
 Settings.KeyNameMove,W A S D / 方向键
-Settings.KeyNameSpace,空格
 Settings.KeyNewline,密钥不能包含换行
-Settings.KeyNext,下一个事件（同右下角「结束这一年」按钮）
+Settings.KeyNext,结束这一年
 Settings.KeyNone,密钥：未配置
-Settings.KeyP,国策
-Settings.KeyR,信条
+Settings.KeyP,教廷（机构与神官）
+Settings.KeyR,教廷（同 P）
 Settings.KeySaved,已保存
-Settings.KeySpace,选中的人待命；交战中轮到他时空过
 Settings.KeyStatusMsg,{Status} · {Message}
-Settings.KeyT,星位图（研究）
-Settings.KeyWriteFailed,写不进 LLM.ini
-Settings.KeyY,地块产出图标显隐
+Settings.KeyT,星位图
+Settings.KeyWriteFailed,无法写入 LLM.ini
 Settings.LanguageJa,日本語
 Settings.LanguageZh,中文
 Settings.ModeFullscreen,全屏

@@ -15,9 +15,10 @@ UI.Errands.DoneSum,{N}件 · 成功{Ok} · 失敗{Bad} · 中止{Off} · 露見{
 UI.Errands.YearN,第{N}年
 UI.Errands.YearAllOk,{N}件 · 全て成功
 UI.Errands.YearMixed,{N}件 · 成功{Ok}
-UI.Errands.NoneActive,進行中の勅令任務はありません。
-UI.Errands.NoneDuty,機関に進行中の任務はありません。
-UI.Errands.NoneDone,直近5年に完了した任務はありません。
+UI.Errands.NoneActive,進行中の勅令任務はない
+UI.Errands.NoneDuty,機関に進行中の任務はない
+UI.Errands.NoneDone,直近5年に完了した任務はない
+UI.Errands.Empty,進行中の任務はない
 UI.Errands.Assignee,担当者を指名
 UI.Errands.KindTarget,{Kind} · {Target}
 UI.Errands.TargetTileName,一つのマス
@@ -43,7 +44,7 @@ UI.Errands.HeadActive,第{Start}年に発布 · 期限 第{End}年
 UI.Errands.HeadDone,第{Start}年に発布 · 第{End}年に完了
 UI.Errands.BlockProgress,進捗
 UI.Errands.ProgressEta,第{N}年末に納品見込み · 第{Seg}段階
-UI.Errands.ProgressWalk,進捗は担当者の歩みで決まる
+UI.Errands.ProgressWalk,進捗は担当者の行程次第
 UI.Errands.ProgressStalled,今のところ進展なし
 UI.Errands.Seg0,出発
 UI.Errands.Seg1,第一段階
@@ -56,7 +57,7 @@ UI.Errands.MemberWord,補佐
 UI.Errands.MemberWhat,担当者と共に任務にあたる者：進捗は数人の力量で決まり、露見すれば共に責を負う。
 UI.Errands.MethodWord,手法
 UI.Errands.MethodWhat,担当者が選んだ方法。露見した手法は同じ段階では二度と使われない。
-UI.Errands.TriedLine,試した手法：{Method}（露見した）
+UI.Errands.TriedLine,試した手法：{Method}（露見）
 UI.Errands.GoingCity,移動中：{City}へ
 UI.Errands.GoingTile,移動中：あるマスへ
 UI.Errands.BlockClues,手がかり
@@ -83,7 +84,7 @@ UI.Errands.ExposedWhat,密かな任務が見破られた。露見のたび関係
 UI.Errands.GrantWord,支出
 UI.Errands.RewardWord,報酬
 UI.Errands.RewardCount,{N}項目
-UI.Errands.PickOne,左から任務を選んでください。
+UI.Errands.PickOne,左から任務を選択
 UI.Errands.NoCase,祈願に由来しない
 UI.Errands.MenuHead,{Title} · 期限 第{Year}年
 UI.Errands.Menu.View,任務を見る
@@ -94,9 +95,9 @@ UI.Errands.Menu.Origin,出処を見る
 UI.Errands.PullCost,神性 {N}
 UI.Errands.PullDone,任務はすでに終了した
 UI.Errands.PullNeedAdam,必要：アダムが囚われていること
-UI.Errands.PullCooldown,クールダウン中、あと{N}年
+UI.Errands.PullCooldown,クールダウン中：あと{N}年
 UI.Errands.PullNoDivinity,国庫の神性が不足
-UI.Errands.PullCannot,この任務は今は牽引できない
+UI.Errands.PullCannot,現在は牽引できない
 UI.Errands.KeyLeft,左クリック
 UI.Errands.KeyLeftDo,任務：表示 · グループ：展開 / 折りたたみ
 UI.Errands.KeyRight,右クリック

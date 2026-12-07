@@ -24,7 +24,7 @@ UI.NewGame.Off,关
 UI.NewGame.Generating,正在生成……
 UI.NewGame.CanStart,✓ 可以开始
 UI.NewGame.CannotStart,不能开始：{Why}
-UI.NewGame.NeedReady,需要：地图生成好且合格
+UI.NewGame.NeedReady,需要：可用的地图
 UI.NewGame.Next,下一步：选择首都
 UI.NewGame.PreviewHint,3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
 UI.Capital.Banner,选择首都的位置（{N} 处候选，别处尚未探明）

@@ -3,9 +3,9 @@
 # --- 编队页（谕令单第三、四步）---
 UI.GodWar.CardGods,地上的神 {N} 位
 UI.GodWar.CardNoGod,地上没有神
-UI.GodWar.CardCost,花国库神性 {N}
-UI.GodWar.NeedUnseal,需要：化身禁制解开
-UI.GodWar.NeedAdam,需要：亚当已救出
+UI.GodWar.CardCost,花费国库神性 {N}
+UI.GodWar.NeedUnseal,需要：解除化身的禁制
+UI.GodWar.NeedAdam,需要：救出亚当
 UI.GodWar.NeedTreasury,需要：国库神性 {N}
 UI.GodWar.EarthGods,地上的神 {N} 位
 UI.GodWar.Outer,外神
@@ -18,33 +18,33 @@ UI.GodWar.BusyBy,{Civ} 编队交战中
 UI.GodWar.ShowOnMap,在地图上显示 ›
 UI.GodWar.Shub,莎布·尼古拉丝
 UI.GodWar.ShubTarget,莎布（穿门直达）
-UI.GodWar.ShubWarn,花国库神性 {N}（{A} → {B}）。失败（打满期限或全部倒下）：去的人全部战死；化身战死即结局。胜利：结局「终结莎布」。
+UI.GodWar.ShubWarn,花费国库神性 {N}（{A} → {B}）。失败（期满或全员濒死）：出征者全部战死；化身战死即结局。胜利：结局「终结莎布」。
 UI.GodWar.TeamTitle,编队（{N} / {M}）
-UI.GodWar.TeamHint,左键人加入或移出
+UI.GodWar.TeamHint,左键：加入或移出编队
 UI.GodWar.LockMark,锁
 UI.GodWar.Locked,必须编入
 UI.GodWar.LockHero,必须编入：开门。
 UI.GodWar.LockAdam,必须编入：以血脉牵引寻找莎布。
 UI.GodWar.TeamSum,编队神性合计 {N}
 UI.GodWar.TargetSum,{Who} {N}
-UI.GodWar.CandTitle,可编入的人（本国 · 站着 · 天使及以上），按神性排序
-UI.GodWar.CandTitleShub,可编入的人（化身与亚当之外 · 站着 · 天使及以上），按神性排序
+UI.GodWar.CandTitle,可编入的人（本国 · 可战 · 天使及以上），按神性排序
+UI.GodWar.CandTitleShub,可编入的人（化身与亚当之外 · 可战 · 天使及以上），按神性排序
 UI.GodWar.PersonSub,{Rank} · 神性 {N}
-UI.GodWar.HeroSub,准神 · 禁制已解开 · 神性即国库 {N}
+UI.GodWar.HeroSub,准神 · 禁制已解除 · 神性即国库 {N}
 UI.GodWar.AdamSub,亚当 · 第 {Year} 年救出 · 神性 {N}
 UI.GodWar.Picked,已选
-UI.GodWar.ClickAdd,左键加入
+UI.GodWar.ClickAdd,左键：加入
 UI.GodWar.OnErrand,在办差事
 UI.GodWar.ShowNo,另 {N} 位不可编入（展开）›
 UI.GodWar.HideNo,收起不可编入的 {N} 位
 UI.GodWar.Tray,目标：{Who} · 编队 {N} 人
-UI.GodWar.NoTarget,未选目标
+UI.GodWar.NoTarget,未选
 UI.GodWar.NextIssue,下一步：下达
 UI.GodWar.FieldTeam,编队
 UI.GodWar.FieldCost,花费
 UI.GodWar.TargetLine,{God} {Kind} · 在 {Where}
 UI.GodWar.TeamLine,{Who} 等 {N} 人 · 神性合计 {Sum}
-UI.GodWar.NoTeam,编队是空的
+UI.GodWar.NoTeam,编队无人
 UI.GodWar.Term,{N} 年　满 {N} 年未击败即撤回
 UI.GodWar.NoCost,无
 UI.GodWar.Cost,国库神性 {N}（{A} → {B}）
@@ -54,26 +54,26 @@ UI.GodWar.Approx,编队神性合计约为对方的 {X} 倍
 UI.GodWar.Ahead,占优
 UI.GodWar.Even,势均力敌
 UI.GodWar.Behind,劣势
-UI.GodWar.Rounds,一年交战 {R} 轮，最多打 {N} 年。
+UI.GodWar.Rounds,每年交战 {R} 轮，最长 {N} 年。
 UI.GodWar.OnlyEstimate,仅为估计。
 UI.GodWar.IfWin,击败之后
 UI.GodWar.IfLose,未能击败
-UI.GodWar.Win,{God}陨落；残骸坠落，成一座新的天然神迹。编队放回落地处 {N} 格内。
-UI.GodWar.Lose,满 {N} 年或编队全部倒下：撤回地上，{God}照旧祸害附近的城。
+UI.GodWar.Win,{God}陨落；残骸坠落，成为一座新的天然神迹。编队返回降临处 {N} 格内。
+UI.GodWar.Lose,满 {N} 年或编队全员濒死：撤回地上；{God}继续危害附近的城。
 UI.GodWar.ShubWin,结局「终结莎布」：从此不再有新的外神。
-UI.GodWar.ShubLose,去的人全部战死；化身战死即结局。
+UI.GodWar.ShubLose,出征者全部战死；化身战死即结局。
 UI.GodWar.Result.Ok,可以下达
-UI.GodWar.Result.NoGod,需要：选一位在地上的神
-UI.GodWar.Result.Busy,已有编队在打它
-UI.GodWar.Result.NoTeam,需要：至少编入一人
+UI.GodWar.Result.NoGod,未选目标
+UI.GodWar.Result.Busy,已有编队在交战
+UI.GodWar.Result.NoTeam,需要：至少 1 名编队成员
 UI.GodWar.Result.TooMany,编队已满
-UI.GodWar.Result.BadMember,不在本国或已倒下
-UI.GodWar.Result.CannotFly,需要：天使
-UI.GodWar.Result.Sealed,禁制未解开
-UI.GodWar.Result.NoArena,星空里没有空的战场
-UI.GodWar.Result.NoAdam,需要：亚当在编队里
-UI.GodWar.Result.NoHero,需要：化身在编队里
-UI.GodWar.Result.NoDivinity,国库神性不够
+UI.GodWar.Result.BadMember,有成员不属本国或已濒死
+UI.GodWar.Result.CannotFly,需要：天使及以上
+UI.GodWar.Result.Sealed,需要：解除化身的禁制
+UI.GodWar.Result.NoArena,星空中没有空闲的战场
+UI.GodWar.Result.NoAdam,需要：编入亚当
+UI.GodWar.Result.NoHero,需要：编入化身
+UI.GodWar.Result.NoDivinity,国库神性不足
 # --- 观战 ---
 UI.Battle.Title,观战
 UI.Battle.TitleGod,观战 · 神战
@@ -90,8 +90,8 @@ UI.Battle.Monsters,怪物
 UI.Battle.GodBar,{Who} · 神性 {A} / {B}
 UI.Battle.GodBarLeft,满 {M} 年未击败即撤回地上 · 剩 {N} 年
 UI.Battle.RoundStart,这一轮开始
-UI.Battle.OursHead,本方 {N} 人 · 站着 {A} · 濒死 {B}
-UI.Battle.TheirsHead,敌方 {Side} · {N} 人 · 站着 {A} · 崩溃 {B}
+UI.Battle.OursHead,本方 {N} 人 · 可战 {A} · 濒死 {B}
+UI.Battle.TheirsHead,敌方 {Side} · {N} 人 · 可战 {A} · 崩溃 {B}
 UI.Battle.Garrison,{Who} · 守军
 UI.Battle.MorePeople,另 {N} 人 ›
 UI.Battle.Fold,收起
@@ -117,18 +117,18 @@ UI.Battle.Jump,跳到本年结果
 UI.Battle.KeySpace,空格
 UI.Battle.KeySpaceDo,播放 / 暂停
 UI.Battle.KeyArrowsDo,上一轮 / 下一轮
-UI.Battle.KeyEscDo,回到地图
+UI.Battle.KeyEscDo,返回地图
 UI.Battle.ResultTitle,本年战果
 UI.Battle.ResLine,{Place} · 第 {Year} 年 · {R} 轮
 UI.Battle.ResSide,{N} 人 · 濒死 {Down} · 崩溃 {Broke}　{Names}
 UI.Battle.Score,战果分
 UI.Battle.ScoreLine,本国 {A} : 对方 {B}，{D}
-UI.Battle.NoScore,不在交战，没有战果分
+UI.Battle.NoScore,未在交战 · 无战果分
 UI.Battle.NoChange,不变
 UI.Battle.Morale,心气
 UI.Battle.MoraleLine,敌方崩溃 {A} 人 · 本方振奋 {B} 人
-UI.Battle.Next,接着
-UI.Battle.NextCaught,俘获 {N} 人；俘虏的处置已递成祈愿，下次临世处理。
+UI.Battle.Next,后续
+UI.Battle.NextCaught,俘获 {N} 人；俘虏的处置已呈为祈愿，下次临世处理。
 UI.Battle.NextLost,本方 {N} 人被俘。
 UI.Battle.NextNone,无
 UI.Battle.Replay,回放

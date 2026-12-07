@@ -5,4 +5,4 @@ UI.Read.Menu.Locate,在地图上显示
 UI.Read.Menu.ViewCity,查看城市
 UI.Read.Menu.ViewGovernor,查看城主
 UI.Read.Menu.NoGovernor,城主空缺
-UI.Edict.BargainExpired,条件已经过了这一回合，这道令没下成；要下请重新开谕令单
+UI.Edict.BargainExpired,条件已过期（本年），敕令未下达；如需下达请重新打开谕令单

@@ -24,7 +24,7 @@ UI.NewGame.Off,オフ
 UI.NewGame.Generating,生成中……
 UI.NewGame.CanStart,✓ 開始できます
 UI.NewGame.CannotStart,開始できません：{Why}
-UI.NewGame.NeedReady,必要：地図の生成が完了し条件を満たしていること
+UI.NewGame.NeedReady,必要：使用可能な地図
 UI.NewGame.Next,次へ：首都の選択
 UI.NewGame.PreviewHint,3Dプレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールで拡大縮小
 UI.Capital.Banner,首都の位置を選んでください（候補{N}か所、ほかは未探索）

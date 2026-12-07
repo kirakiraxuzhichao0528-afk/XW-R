@@ -11,13 +11,13 @@ UI.Regime.TabInstSum,設立済み {Founded} · 空席 {Vacant}
 UI.Regime.TabFacSum,{N}党 · 領主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
 UI.Regime.Legitimacy,正統性
-UI.Regime.LegitWhat,自国の民が王に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や派閥が勝手に動く。
+UI.Regime.LegitWhat,自国の民が我が神に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や派閥が勝手に動く。
 UI.Regime.LegitSource,第{Year}年 · {Why} {Delta}
 UI.Regime.LegitBuilding,{City}の建物 毎年 +{N}
 UI.Regime.LegitFlavor,王冠の重みは、頭を垂れる民にかかっている。
 UI.Regime.Regard,恩 · 威 · 恨
 UI.Regime.RegardValue,{G} · {D} · {H}
-UI.Regime.RegardWhat,自国の民の心にある王：恩は感謝、威は畏怖、恨は怨毒。三つとも命令に従うかどうかを左右する。
+UI.Regime.RegardWhat,自国の民の心にある我が神：恩は感謝、威は畏怖、恨は怨毒。三つとも命令に従うかどうかを左右する。
 UI.Regime.Central,集権
 UI.Regime.Central.Low,弱め
 UI.Regime.Central.Mid,標準
@@ -45,14 +45,14 @@ UI.Regime.EffSegment,臨世に一段追加：{Seg}
 UI.Regime.EffNone,なし
 UI.Regime.BlockStaff,この機関の神官
 UI.Regime.StaffHead,責任者 {Who} · 神官 {Used} / {Cap}
-UI.Regime.StaffVacant,責任者空席 · {Who}が代行 · 神官 {Used} / {Cap}
+UI.Regime.StaffVacant,責任者空席 · 代行：{Who} · 神官 {Used} / {Cap}
 UI.Regime.Vacant,空席
-UI.Regime.WaitCourt,任命待ち
-UI.Regime.Docked,（俸禄減額）
-UI.Regime.Salary,俸禄：金貨 {Gold} · 神性 {Div}（毎年）
+UI.Regime.WaitCourt,臨世での任命待ち
+UI.Regime.Docked,（減俸）
+UI.Regime.Salary,俸給：金貨 {Gold} · 神性 {Div}（毎年）
 UI.Regime.Seats,在任 {Used} / {Cap}
 UI.Regime.BlockCourt,王廷
-UI.Regime.CourtSum,空席 {Vacant}名 · 機関に属さない官 {N}
+UI.Regime.CourtSum,空席 {Vacant}名 · 機関に属さない神官 {N}
 UI.Regime.BlockGovernors,各都市の城主
 UI.Regime.GovAllHere,全員着任済み
 UI.Regime.GovAway,{N}都市の城主が不在
@@ -60,11 +60,11 @@ UI.Regime.NotInCity,都市にいない
 UI.Regime.BlockDuties,年次職責
 UI.Regime.Acting,代行
 UI.Regime.NoDoer,担当者なし
-UI.Regime.NoDuties,この機関に毎年行うべき任務はない。
+UI.Regime.NoDuties,この機関に年次職責はない
 UI.Regime.GraftLine,{City}で着服
 UI.Regime.ExposedLine,着服あり、告発済み
-UI.Regime.Arrears,今年の俸禄未払い {N}人
-UI.Regime.ArrearsTitle,俸禄未払いの者
+UI.Regime.Arrears,今年の俸給未払い {N}人
+UI.Regime.ArrearsTitle,俸給未払いの者
 UI.Regime.AccCity,都市
 UI.Regime.AccDue,納付すべき額
 UI.Regime.AccPaid,実納額
@@ -105,7 +105,7 @@ UI.Regime.King,王
 UI.Regime.Heir,世継ぎ
 UI.Regime.HeirNone,未定
 UI.Regime.FactionsTitle,派閥
-UI.Regime.FactionSum,{State} · {N}人 · 勢力{Power}
+UI.Regime.FactionSum,{State} · {N}人 · 勢力：{Power}
 UI.Regime.FactionNear,不満が限界に近く、連名で請願する
 UI.Regime.FactionCalm,穏やか
 UI.Regime.FHead,頭領
@@ -113,25 +113,25 @@ UI.Regime.Members,構成員
 UI.Regime.AndMore,ほか{N}人
 UI.Regime.Discontent,不満
 UI.Regime.DiscApprox,約{N} / 100
-UI.Regime.DiscWhat,満ちれば連名の請願を出す。集権が高く王の威信が高いと溜まりにくい。
+UI.Regime.DiscWhat,満ちれば連名の請願を出す。集権が高く我が神の威信が高いと溜まりにくい。
 UI.Regime.Disc.Low,低
 UI.Regime.Disc.Mid,中
 UI.Regime.Disc.High,非常に高い
 UI.Regime.Disc.Near,限界間近
-UI.Regime.Power.Mid,標準
+UI.Regime.Power.Mid,普通
 UI.Regime.Power.High,強め
 UI.Regime.Power.Top,非常に強い
 UI.Regime.Claimant,擁立
 UI.Regime.ClaimantNone,未定
-UI.Regime.Petition,連名の請願
+UI.Regime.Petition,連名請願
 UI.Regime.PetitionSent,提出済み
 UI.Regime.PetitionNone,未提出
 UI.Regime.Backlash,反撃
 UI.Regime.UntilYear,第{N}年まで
 UI.Regime.None,なし
-UI.Regime.NoFactions,自国にはまだ派閥がない。
+UI.Regime.NoFactions,自国にはまだ派閥がない
 UI.Regime.LordsTitle,領主
-UI.Regime.LordsWarn,留保または不在
+UI.Regime.LordsWarn,留保・不在
 UI.Regime.LordsWarnSum,{N}人 · 封地の留保 {Skim}
 UI.Regime.LordsRest,その他の領主
 UI.Regime.LordsRestSum,{N}人、全員駐在
@@ -143,7 +143,7 @@ UI.Regime.NotHereditary,世襲でない
 UI.Regime.PeerLost,剥奪された爵位：{N}人
 UI.Regime.Menu.ViewInst,機関を見る
 UI.Regime.Menu.ViewHead,責任者を見る
-UI.Regime.Menu.NeedHead,必要：責任者がいること
+UI.Regime.Menu.NeedHead,必要：在任の責任者
 UI.Regime.KeySwitch,ページ切替
 UI.Regime.KeyLeft,左クリック
 UI.Regime.KeyLeftInst,機関：表示

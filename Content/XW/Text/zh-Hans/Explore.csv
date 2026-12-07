@@ -5,11 +5,11 @@ Enum.EExploreSiteResult.Ok,可以
 Enum.EExploreSiteResult.NoSite,这里没有探索点
 Enum.EExploreSiteResult.Unknown,本国尚未发现该处
 Enum.EExploreSiteResult.Done,该处已探索完毕
-Enum.EExploreSiteResult.Busy,已经有一队在探
+Enum.EExploreSiteResult.Busy,已有一队在探索
 Enum.EExploreSiteResult.NoPeople,一队最多 4 人
 Enum.EExploreSiteResult.InvalidPerson,有人不在地图上、濒死或正在执行其他差事
-Enum.EExploreSiteResult.NotSameCivilization,要同一个文明的人
-Enum.EExploreSiteResult.Unreachable,派人走不到那里
+Enum.EExploreSiteResult.NotSameCivilization,队员须属同一国家
+Enum.EExploreSiteResult.Unreachable,无法抵达该处
 Enum.ECommandVerb.ExploreSite,探索
 Enum.ECommandVerb.ExploreChoose,决定本章行动
 Enum.EWorldEventKind.ExploreFound,发现了探索点
@@ -18,13 +18,13 @@ Explore.AdamPrison,树根下亚当的囚笼
 Explore.SiteName,{Kind}·{Template}
 Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸
 Explore.Leaf.Check,{Kind}：判定 {Value}，成功率 {Percent}%，{Result}
-Explore.Leaf.Passed,拿到了
-Explore.Leaf.Failed,什么都没拿到
-Explore.Leaf.Lost,，掉了 {Amount} 神性
-Explore.Leaf.Entrance,找入口：智力 {Value}，成功率 {Percent}%，{Result}
-Explore.Leaf.Found,找到了；
-Explore.Leaf.NotFound,没找到，图留着明年再来
-Explore.Leaf.Strayed,，迷了路，这一年回不了城
+Explore.Leaf.Passed,已取得
+Explore.Leaf.Failed,一无所获
+Explore.Leaf.Lost,，损失 {Amount} 神性
+Explore.Leaf.Entrance,寻找入口：智力 {Value}，成功率 {Percent}%，{Result}
+Explore.Leaf.Found,已找到；
+Explore.Leaf.NotFound,未找到，宝图留待明年
+Explore.Leaf.Strayed,，迷路，本年无法回城
 FallenLeafKinds.Leaf.Ash.Name,火山灰谷
 FallenLeafKinds.Leaf.Mire.Name,沼泽沉叶
 FallenLeafKinds.Leaf.Wood.Name,林间叶冢
@@ -33,10 +33,10 @@ FallenLeafKinds.Leaf.Sand.Name,沙海遗叶
 FallenLeafKinds.Leaf.Coral.Name,珊瑚叶床
 FallenLeafKinds.Leaf.Cliff.Name,崖巢落叶
 FallenLeafKinds.Leaf.Grass.Name,草海叶环
-Command.ExploreCannotStart,派不出去
+Command.ExploreCannotStart,无法派出
 Command.ExploreNoRun,本国没有队伍在探索该处
 Command.ExploreNoSuchChoice,本章没有该选项
-Obedience.Reason.Feud,不和他一起去
+Obedience.Reason.Feud,与同行者不和
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,派队探索
 ModifierEffects.ForeignTradeRouteGold.Name,通往他国的商路金币

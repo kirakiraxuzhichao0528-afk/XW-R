@@ -9,22 +9,22 @@ UI.Shell.Save,セーブ
 UI.Shell.Settings,設定
 UI.Shell.Workshop,ワークショップ
 UI.Shell.Quit,ゲーム終了
-UI.Shell.QuitBody,ゲームを終了します。未セーブの進行は失われます。　門の向こうの眼は、あなたの帰りを待っている。
+UI.Shell.QuitBody,ゲームを終了します。セーブしていない進行は失われます。　門の向こうの眼は、あなたの帰りを待っている。
 UI.Shell.Pause,ポーズ
 UI.Shell.Resume,続ける
 UI.Shell.ToFront,タイトルへ戻る
-UI.Shell.ToFrontBody,タイトルへ戻ります。この周回の未セーブの進行は失われます。
+UI.Shell.ToFrontBody,タイトルへ戻ります。この周回のセーブしていない進行は失われます。
 UI.Shell.Confirm,確認
 UI.Shell.Cancel,キャンセル
 UI.Shell.Back,戻る
 UI.Shell.KeyPick,選択
 UI.Shell.DevBuild,開発版
-UI.Shell.DataErrors,データ表にエラーあり
-UI.Shell.DataErrorsBody,データ表にエラーがあり、開始できません。以下を直してからやり直してください：
+UI.Shell.DataErrors,ゲームデータの読み込みエラー
+UI.Shell.DataErrorsBody,一部のゲームデータを読み込めないため、ゲームを開始できません。ゲームファイルの整合性を確認するか、再インストールしてください。エラーの箇所：
 UI.Shell.LoadFailed,ロードに失敗しました
 UI.Shell.Loading,読み込み中……
-UI.Shell.SaveBlockedThinking,必要：大規模言語モデルがこの年の思考を終えること
-UI.Shell.SaveBlockedStart,必要：開局処理が終わること
+UI.Shell.SaveBlockedThinking,AIモデルが今年の推論中
+UI.Shell.SaveBlockedStart,開局処理が未完了
 UI.Settings.TabDisplay,画面
 UI.Settings.TabInterface,UI
 UI.Settings.TabGame,ゲーム
@@ -41,16 +41,16 @@ UI.Settings.Language,言語
 UI.Settings.UIScale,UIスケール
 UI.Settings.QuickAnim,高速アニメ
 UI.Settings.Bubbles,心の声の表示
-UI.Settings.BubblesOnV,Vキーでしばらく漂う
+UI.Settings.BubblesOnV,Vキーで一時表示
 UI.Settings.BubblesAlways,常に表示
 UI.Settings.Autosave,オートセーブ
 UI.Settings.AutosaveYears,{N}年ごと
 UI.Settings.AutosaveKeep,直近{N}件を保持
 UI.Settings.Tutorial,チュートリアル
-UI.Settings.TutorialNote,最初の臨世で一歩ずつ案内します。この端末で共通で、新しい周回にも適用。
+UI.Settings.TutorialNote,最初の臨世で段階的に案内します。今後始めるゲームに適用。
 UI.Settings.LLM,AIモデル
 UI.Settings.LLMLanguage,発話言語
-UI.Settings.FollowUI,UIに合わせる
+UI.Settings.FollowUI,UI言語に従う
 UI.Settings.LLMEndpoint,接続先アドレス
 UI.Settings.LLMEndpointUsed,使用中：{Endpoint} · {Model}
 UI.Settings.LLMKey,キー
@@ -61,9 +61,9 @@ UI.Settings.LLMReady,利用可能
 UI.Settings.LLMDown,利用不可
 UI.Settings.LLMOff,オフ
 UI.Settings.Apply,適用
-UI.Settings.NoChange,必要：項目を一つ変更すること
+UI.Settings.NoChange,変更なし
 UI.Settings.Defaults,既定に戻す
-UI.Settings.KeepTitle,この表示設定を維持しますか？
+UI.Settings.KeepTitle,表示設定の確認
 UI.Settings.KeepCountdown,{N}秒後に元に戻ります。
 UI.Settings.Keep,維持
 UI.Settings.Revert,元に戻す
@@ -74,9 +74,9 @@ UI.Saves.Overwrite,上書き
 UI.Saves.OverwriteBody,このセーブデータを上書きします。元のデータは置き換えられます。
 UI.Saves.Delete,削除
 UI.Saves.DeleteBody,このセーブデータを削除します。削除すると元に戻せません。
-UI.Saves.LoadBody,ロード：この周回の未セーブの進行は失われます。
-UI.Saves.PickFirst,必要：先にセーブデータを選ぶこと
-UI.Saves.Empty,セーブデータはまだありません。
+UI.Saves.LoadBody,ロード：この周回のセーブしていない進行は失われます。
+UI.Saves.PickFirst,セーブデータ未選択
+UI.Saves.Empty,セーブデータなし
 UI.Saves.DefaultName,第{N}年
 UI.Saves.RowInfo,{When} · 地図{Width} × {Height} · シード{Seed}
 UI.Saves.WhenTurn,第{N}年
@@ -96,12 +96,12 @@ UI.Credits.FontMaShanZheng,馬善政 Ma Shan Zheng · The Ma Shan Zheng Project 
 UI.Credits.GroupIcons,アイコン
 UI.Credits.GameIcons,game-icons.net の各作者 · Creative Commons BY 3.0
 UI.Credits.GroupArt,アートアセット
-UI.Credits.ArtCards,クレジット表記が必要な素材はアートカードの一覧を参照（CC BY）
+UI.Credits.ArtCards,クレジット表記が必要なアート素材と作者はゲームフォルダの Licenses を参照（CC BY）
 UI.Credits.GroupEngine,エンジン
 UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
 # 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
-UI.Shell.NoHost,必要：タイトルかゲーム中で開く
+UI.Shell.NoHost,タイトル画面かゲーム中でのみ使用可
 UI.Settings.ModeBorderless,ボーダーレス全画面
 UI.Board.Sec.Level,強弱
 UI.Board.Sec.ReadClose,読み値の枠 · 閉じる

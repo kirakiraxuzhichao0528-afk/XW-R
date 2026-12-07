@@ -37,7 +37,7 @@ God.Yog.Trait,門の鍵
 Item.Appeasement.Generic,理性の葉
 Item.TreasureMap,宝の地図
 Item.BlueprintCopy,図面の写し
-Item.BlueprintCopy.Of,図面の写し・{Grade} 級「{Name}」
+Item.BlueprintCopy.Of,図面の写し・{Grade}級「{Name}」
 Name.Adam,アダム
 Name.AdamGuardian,看守の天使{Index}
 Name.CityNew,{Civ}新都市

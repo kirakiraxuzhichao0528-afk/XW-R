@@ -488,11 +488,16 @@ namespace XWC3ErrandsImpl
 		Box->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Errands.BlockResult")), FText::FromString(FString::Join(Parts, TEXT(" · "))), false, true, R)];
 	}
 
-	TSharedRef<SWidget> RightColumn(const FXWWorld& W)
+	TSharedRef<SWidget> RightColumn(const FXWWorld& W, FCivilizationHandle Civ)
 	{
 		const FErrand* E = XWErrands::Find(W, Sel());
 		TSharedRef<SVerticalBox> Box = SNew(SVerticalBox);
-		if (!E) { Box->AddSlot().AutoHeight().Padding(0.f, 40.f)[Small(T(TEXT("UI.Errands.PickOne")))]; return Box; }
+		if (!E)   // 左栏一桩都没列（在办、职责、近年办完都空）时不叫人「从左侧选」
+		{
+			const bool bAny = W.Errands.List.ContainsByPredicate([&W, Civ](const FErrand& X) { return GroupOf(W, Civ, X) != EGroup::None; });
+			Box->AddSlot().AutoHeight().Padding(0.f, 40.f)[Small(T(bAny ? TEXT("UI.Errands.PickOne") : TEXT("UI.Errands.Empty")))];
+			return Box;
+		}
 		const bool bActive = E->Status == EErrandStatus::Active;
 
 		// E5 抬头
@@ -613,7 +618,7 @@ namespace XWC3ErrandsImpl
 			Pane.Body = SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(500.f)[LeftColumn(*W, Civ)]]
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(16.f)]
-				+ SHorizontalBox::Slot().FillWidth(1.f)[RightColumn(*W)];
+				+ SHorizontalBox::Slot().FillWidth(1.f)[RightColumn(*W, Civ)];
 			Pane.KeyRow = KeyRow;   // 键位行在框外左下（与集市、探索同一处）
 			Root->SetContent(ReadPane(Pane));
 		}

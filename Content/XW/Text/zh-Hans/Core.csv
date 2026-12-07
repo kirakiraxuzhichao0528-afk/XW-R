@@ -40,7 +40,7 @@ Chronicle.Killer,，死于{Killer}
 
 Command.AlreadyHere,已在该区域担任专家
 Command.AlreadyHere2,已在该地块劳作
-Command.AlreadyResearched,已经研究过
+Command.AlreadyResearched,已点亮
 Command.AlreadyStandby,已处于待命状态
 Command.BadCurrency,Slot 写货币：0 金币 / 1 信仰 / 2 神性
 Command.BadSite,该地块不能建城（水、山、神迹、构筑神迹）
@@ -60,39 +60,38 @@ Command.Incapacitated,濒死
 Command.OccupiedByErrand,此人正在外出历练，无法抽身
 Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
-Command.MissingPrerequisite,前置尚未研究
+Command.MissingPrerequisite,需要：点亮前置的星
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
 Command.NoDistrict,本城的该地块没有区域
 Command.NoIssuer,下令者已不在
-Command.NoKing,王位空缺，今年无法下达国家指令
+Command.NoKing,需要：有王在位
 Command.NoShooter,没有可出手的守军（城防已空）
 Command.NoSlot,这栋楼的工位已满
 Command.NotDelegated,未在托管
-Command.NotEnoughCurrency,{Yield}不足（需要 {Price}，现有 {Have}）
-Command.NotHere,此人不在本城
-Command.NotImplemented,暂未开放
+Command.NotEnoughCurrency,需要：{Yield} {Price}（现有 {Have}）
+Command.NotHere,需要：身在本城
+Command.NotImplemented,不可用
 Command.NotInBattle,未在交战中
-Command.NotInCity,需在城中
+Command.NotInCity,需要：身在城中
 Command.NotOnMap,不在地图上（在城中需先出城）
 Command.NotOnMap2,不在地图上
 Command.NotPreaching,未在传教
 Command.NotQueued,构筑神迹需先加入队列并选好地块才能购买
 Command.NotRunning,本城未在进行该项目
 Command.NotStarving,本城未处于饥荒
-Command.NotUnlocked,本国已有城市，需先点亮「部族之法」才能再建城
+Command.NotUnlocked,需要：点亮「部族之法」
 Command.NotWired,「{Verb}」暂未开放
 Command.NotYourTurn,尚未轮到本城出手
 Command.NotYours2,个人指令只能由本人下达
-Command.UseDispatch,主角以外的人物不能直接指挥，需下达派遣
+Command.UseDispatch,不能直接指挥：请下达敕令派遣
 Command.NotYourCity,只有这座城的人或王能派人在这一格工作
-Command.UseEdict,排产、购买由敕令「营建」「采纳营建方案」「拨款」去办
-Command.CannotGrant,只有主角能对本国成年人物神授
+Command.UseEdict,排产、购买请用敕令「营建」「采纳营建方案」「拨款」
+Command.CannotGrant,只有吾神能为本国成年人神授
 Command.NoPost,此人当前既未劳作，也未担任专家
 Command.NotYours3,城市指令由在城中的城主下达；城主空缺或出城时由王下达
 Command.NotYours4,国家指令由王下达
-Command.NothingThere,队列里没有该项
 Command.NothingToPutOff,没有可暂缓的事务
 Command.Ok,可以
 Command.OneAtATime,一次只能排一项，完成后再选
@@ -101,34 +100,34 @@ Command.TooClose,与「{City}」的距离不足 {Distance} 格
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
-Command.NotProtagonist,只有主角能下达此令
+Command.NotProtagonist,只有吾神能下达此令
 Command.NoScheme,没有该谋划，或已结束
 Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
-Command.EdictLocked,还没立起下这道敕令的机构
-Command.EdictCooldown,这道敕令冷却中（剩余 {Turns} 年）
-Command.EdictNoGold,国库金币不足
-Command.EdictNoPrivyGold,王室私库金币不足
-Command.EdictNoSalary,此人没有可扣减的薪俸（无职位、不是城主，或正在被扣减薪俸）
-Command.EdictNothingExposed,巡察未查出此人的贪污，或已全部追缴
-Command.EdictNeedAmount,需填写拨款金额
-Command.EdictCannotRemit,本城不能减免（为首都，或正在减免）
-Command.EdictNoPlanProposal,本城没有待采纳的营建提案
-Command.EdictBadPlanItem,营建项目无效（种类或名称有误；区域、神迹和改良还需选择地块，改良要在本城领土上、那一格能修）
-Command.EdictNoDivinity,国库神性不足
-Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）；可以许诺换票、施压，或强行颁布
-Command.EdictNoTarget,对象无效
-Command.EdictNotOurs,只能对本国人物下达（不能是主角或王本人）
-Command.EdictNoAppeasement,首都国库中没有该理性之叶
-Command.EdictAlreadyFavorite,此人已是宠臣
-Command.EdictFavoriteFull,宠臣已满，需先撤去一位
-Command.EdictNotFavorite,此人不是宠臣
-Command.EdictNoOffice,此人没有可撤的职位
-Command.EdictNoLeader,需选择一名本国成年人物承办（不能是主角）
-Command.EdictLeaderBusy,承办人正在执行其他差事
-Command.EdictLeaderNotOnMap,需要移动的差事，承办人需先位于地图上
-Command.EdictBadMember,小队中有人无法前往（不是本国人物、正在执行其他差事，或就是承办人）
-Command.EdictWontJoin,小队中有人与承办人结仇，不愿同行
-Command.EdictBribeGold,收买至少需授权 {Gold} 金币
+Command.EdictLocked,需要：设立对应的机构
+Command.EdictCooldown,冷却中：还要 {Turns} 年
+Command.EdictNoGold,需要：国库金币
+Command.EdictNoPrivyGold,需要：圣座私库金币
+Command.EdictNoSalary,无俸禄可扣
+Command.EdictNothingExposed,无可追缴的贪污
+Command.EdictNeedAmount,需要：拨款金额
+Command.EdictCannotRemit,不能用于：首都、减免中的城
+Command.EdictNoPlanProposal,需要：本城待采纳的营建提案
+Command.EdictBadPlanItem,营建项目或地块无效
+Command.EdictNoDivinity,需要：国库神性
+Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）。可许诺换票、施压或强行下达
+Command.EdictNoTarget,需要：有效的目标
+Command.EdictNotOurs,只能用于：本国人物（吾神除外）
+Command.EdictNoAppeasement,需要：首都库中的这件理性之叶
+Command.EdictAlreadyFavorite,已是宠臣
+Command.EdictFavoriteFull,宠臣已满
+Command.EdictNotFavorite,只能用于：宠臣
+Command.EdictNoOffice,无职位可撤
+Command.EdictNoLeader,需要：本国成年承办人（吾神除外）
+Command.EdictLeaderBusy,承办人已有在办差事
+Command.EdictLeaderNotOnMap,需要：承办人在地图上
+Command.EdictBadMember,有队员无法同行（非本国人物或另有差事）
+Command.EdictWontJoin,有队员与承办人结仇，拒绝同行
+Command.EdictBribeGold,需要：授权金币 {Gold} 以上
 Command.EdictErrandFailed,差事未能派出
 Command.MarketBadPerson,交易人需能行动，且不是囚犯
 Command.MarketNoMarket,不在城中，也不在城市周围一格内（只能卖给本国城市）
@@ -155,26 +154,26 @@ Command.AuctionNeedCityPurse,奇珍与图纸原件归国家所有，需用城库
 Command.AuctionBadRecipient,赠人只能用个人资金，且需指定受赠人
 Auction.Lot.Luxury,奇珍「{Name}」× {Units}
 Command.DialogueNone,没有该场对话，或不是你发起的
-Command.DialogueWaiting,仍在等待对方回答
-Command.DialogueNotHere,此人不在本场对话中
+Command.DialogueWaiting,等待对方回答
+Command.DialogueNotHere,不在本场对话中
 Command.DialogueBadIntent,没有这种态度
-Command.DialogueNoCrush,他眼下没有暗恋的人，这一招用不上
+Command.DialogueNoCrush,无暗恋对象
 Command.DialogueNotWaiting,本场对话未在等待此人回答
-Command.EdictNoRoute,无法派出：无法到达目的地，或此人已有外派工作
+Command.EdictNoRoute,无法派出：目的地不可达或已有外派工作
 Rule.Why.Recalled,奉召回城
-Command.EdictNothingToRecall,此人没有外派工作，也不在城外
+Command.EdictNothingToRecall,无可召回：未外派，也不在城外
 Command.EdictDispatchFailed,人员未能派出
-Command.SchemesFull,同时进行的谋划已达上限
+Command.SchemesFull,谋划已满
 Command.NoMemorial,没有该份呈报，或已批阅
 Command.MemorialReadOnly,该份呈报只阅不批（或留中）
 Command.MemorialNeedsVerdict,该份呈报需准、驳或留中
 Command.MemorialNoProposal,该份呈报没有可批准的提议
 Command.NoMemorialGroup,没有该组呈报
-Command.BadDelegate,代批只能交给御前重臣（王座之厅点亮后由王任命）
-Command.EdictAlreadyEyes,此人已是王的耳目
+Command.BadDelegate,代批只能交给内殿执事长
+Command.EdictAlreadyEyes,已是耳目
 Command.EdictEyesFull,耳目已满
-Command.EdictCannotEnfeoff,无法分封：城市须属本国、不是首都、不在别人的封地里；人物须为本国成年人、不是王、尚无封地
-Command.BadHeir,无法立储：需为本国成年人物，且不能是王
+Command.EdictCannotEnfeoff,需要：可分封的城与人选
+Command.BadHeir,只能用于：本国成年人物（在位者除外）
 Faction.Name,{Head}一派
 Command.Unreachable,今年无法到达
 Command.Unreachable2,无法到达
@@ -185,7 +184,7 @@ Deal.Blueprint,图纸 {Name}
 Deal.CannotMeet,无法凑足（还差 {Gap}）
 Deal.CannotPropose,该提案无法提出：{Reason}
 Deal.City,城 {Name}
-Deal.DemandRule,索要：规则一律拒绝
+Deal.DemandRule,索要：一律拒绝
 Deal.Enough,收到 {Received}、给出 {Given}，达到门槛 {Required}（关系值 {Opinion}）
 Deal.GiveValue,给出 {Item}：值 {Value}
 Deal.Gold,金币 {Amount}
@@ -323,59 +322,59 @@ Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）
 
 Rule.Delegate.CannotDelegate,这种工作不能托管
 Rule.Delegate.NoCiv,不属于任何国家
-Rule.Delegate.NoDowned,附近没有濒死的本国人
+Rule.Delegate.NoDowned,需要：附近有濒死的本国人
 Rule.Delegate.NoMissionary,尚不能传教
-Rule.Delegate.NoPreachCity,附近没有能传教的他国城
-Rule.Delegate.NoSite,附近没有可探索的落叶之地（需库中有宝图且已发现该处）
-Rule.Delegate.NoTrial,附近没有本国已发现、未探完且可到达的神迹
-Rule.Delegate.NotOnMap,不在地图上
-Rule.Delegate.NotOurMap,这不是本国库里的宝图
-Rule.Delegate.NothingToScout,{Distance} 格内没有未探索的地方
-Rule.Delegate.PreachTooLow,布道不足（需高于凡人的守信）
-Rule.Delegate.SiteDelegated,该处已托管给他人探索
+Rule.Delegate.NoPreachCity,需要：附近可传教的他国城市
+Rule.Delegate.NoSite,需要：附近已发现的落叶之地与宝图
+Rule.Delegate.NoTrial,需要：附近已发现、可到达、未探完的神迹
+Rule.Delegate.NotOnMap,需要：身在地图上
+Rule.Delegate.NotOurMap,只能用于：本国库中的宝图
+Rule.Delegate.NothingToScout,{Distance} 格内无未探索之地
+Rule.Delegate.PreachTooLow,需要：布道高于凡人的守信
+Rule.Delegate.SiteDelegated,已有人在探索
 Rule.Delegate.SiteTaken,该处已有人在探索
-Rule.Delegate.ThreatNearby,附近有敌人，需先处理再托管
+Rule.Delegate.ThreatNearby,附近有敌人
 Rule.Delegate.TrialTaken,附近的神迹已有人在探索
-Rule.Delegate.TrialWeak,神性不足（需高于难度 × 10）
-Rule.Delegate.WrongFaith,此人不信仰本国主神
+Rule.Delegate.TrialWeak,神性不足以挑战这处神迹
+Rule.Delegate.WrongFaith,需要：信奉本国主神
 Rule.JobEnd.CannotFoundHere,抵达后无法建城
 Rule.JobEnd.CannotMoveThisTurn,今年无法移动
 Rule.JobEnd.ClaimedByOther,已被他国取得
 Rule.JobEnd.GarrisonEnough,城中驻军已足够
 Rule.JobEnd.Cleared,已通关
-Rule.JobEnd.DelegateNotImplemented,暂未开放
+Rule.JobEnd.DelegateNotImplemented,不可用
 Rule.JobEnd.DivinityTooLow,有人神性过低，无法继续
 Rule.JobEnd.ExploredOne,已探完一处
 Rule.JobEnd.FaithChanged,无法继续传教（信仰已改变）
 Rule.JobEnd.HomeCityLost,派出的城市已失去
 Rule.JobEnd.LossStreak,连败已达上限
 Rule.JobEnd.NoGold,国库金币不足
-Rule.JobEnd.NoKnowledge,没有认知
+Rule.JobEnd.NoKnowledge,不了解当地
 Rule.JobEnd.NoOtherCity,附近没有其他城市可转往
 Rule.JobEnd.NoPath,找不到路径
 Rule.JobEnd.OracleDone,神谕已完成或无需继续前往
 Rule.JobEnd.NoPathToSite,无法到达城址（{Why}）
 Rule.JobEnd.NoPathToTarget,无法到达目标地块（{Why}）
 Rule.JobEnd.NoSiteNearby,附近已没有可建城的地块
-Rule.JobEnd.NotImplemented,暂未开放
+Rule.JobEnd.NotImplemented,不可用
 Rule.JobEnd.NothingToExplore,附近已没有可探索的地方
 Rule.JobEnd.NothingToScout,已没有可侦察的地方
 Rule.JobEnd.MetNeighbor,已与那一国相识
 Rule.JobEnd.NothingWorthBuilding,本城已没有值得改良的地块
 Rule.JobEnd.PathBlocked,路上的地块今年无法进入
-Rule.JobEnd.PreachChecked,完成一次判定：改信 {Count} 人
+Rule.JobEnd.PreachChecked,传教一次：{Count} 人改信
 Rule.JobEnd.RescueTargetGone,该地块已没有濒死的本国人物（已被救回或已死亡）
 Rule.JobEnd.TargetCityClosed,目标城市无法传教，附近没有其他城市
 Rule.JobEnd.TargetGone,目标已消失（被击败或离开）
 Rule.JobEnd.TeamBroken,队伍已解散
-Rule.JobEnd.ThreatNearby,附近有敌人，暂停等待你的决定
+Rule.JobEnd.ThreatNearby,附近有敌人，暂停待命
 Rule.JobEnd.TooFewLeft,人数不足，收队
 Rule.JobEnd.TooLong,出征过久，收队
 Rule.JobEnd.TriedCleared,挑战一次：已通关
 Rule.JobEnd.TriedFailed,挑战一次：未通过
 Rule.JobEnd.TriedPassedStage,挑战一次：通过一关
 Rule.Why.AutoScout,侦察
-Rule.Why.Serve,晋升只差侍奉，前往圣地担任专家
+Rule.Why.Serve,晋升只差侍奉，前往圣地任职
 Rule.Why.Cultivate,主教候选，前来修行、凝聚神性
 Rule.Why.ScoutUnknown,本国尚未发现可探索的地点，前往未知区域侦察
 Rule.Why.SeekNeighbor,奉宣教署之命，寻访尚未结识的邻国
@@ -391,10 +390,10 @@ Rule.Why.CraftPatron,；{Name} 个人出资，打造完成后归其所有
 Rule.Why.MarketBuy,在集市购买「{Item}」（{Gold} 金币，个人出资）
 Rule.Why.MarketSell,将用不上的「{Item}」卖给城市（{Gold} 金币）
 Rule.Why.MarketBuyPromote,在集市购买「{Item}」（{Gold} 金币，个人出资）：买下后本次晋升所需即可凑齐
-Rule.Why.MarketBuyPromoteFirst,在集市先购买「{Item}」（{Gold} 金币，个人出资）：此人晋升还缺两件，集市上另一件也有，且两件都买得起
+Rule.Why.MarketBuyPromoteFirst,在集市先购买「{Item}」（{Gold} 金币，个人出资）：晋升还缺两件，集市上另一件也有，且两件都买得起
 Rule.Why.CraftBuyStrategic,为打造「{Item}」前往他国集市购买 {Units} 份战略资源（{Gold} 金币）：本国储量不足
 Rule.Why.CraftBuyAppeasement,为打造「{Item}」在集市购买「{Piece}」（{Gold} 金币）：国库缺少该件
-Rule.Why.MarketBuyLovedLuxury,在集市购买一份「{Luxury}」（{Gold} 金币，个人出资）：此人喜爱这种奇珍且尚未拥有
+Rule.Why.MarketBuyLovedLuxury,在集市购买一份「{Luxury}」（{Gold} 金币，个人出资）：喜爱这种奇珍且尚未拥有
 Rule.Why.Consign,将用不上的「{Item}」在集市寄卖
 Rule.Why.AuctionSubmit,将用不上的「{Item}」送拍
 Rule.Why.AuctionBid,拍卖会上给「{Item}」出价 {Gold} 金币（{Why}，估价 × {Times}）
@@ -416,15 +415,15 @@ Rule.Why.Expedition,{What}：「{Target}」一群需要 {Need} 人，{Squad} 人
 Rule.Why.ExpeditionWalk,出征，向目标前进（相距 {Distance} 格）
 Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查落叶之地：离派出城 {Distance} 格"
 Rule.Why.ExploreHere,已抵达，探查落叶之地
-Rule.Why.ExploreScore,，判定属性 {Score}
+Rule.Why.ExploreScore,，探索能力 {Score}
 Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查落叶之地"
-Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
+Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址评分 {Raw}，离派出城 {Distance} 格，计入距离后 {Score}"
 Rule.Why.FoundCityHere,已抵达，建城
 Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
 Rule.Why.Free,无需花费
 Rule.Why.GoHome,{Why}，回「{City}」
 Rule.Why.HousingTight,；人口 {Population}，住房 {Housing}，住房紧张
-Rule.Why.CityUneasy,；城中{Level}，先提升安宁
+Rule.Why.CityUneasy,；城中{Level}，先安抚民心
 Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
 Rule.Why.ImproveHere,建造{Improvement}
@@ -442,8 +441,8 @@ Rule.Why.PreachScore,，布道 {Preach}
 Rule.Why.PreachWalk,前往「{City}」传教
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
 Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；他国尚无此图纸，抄本可出售）
-Rule.Why.Promote,王最想先晋升此人（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
-Rule.Why.Gift,此人对王的忠诚只有 {Loyalty}，赠礼拉拢
+Rule.Why.Promote,王最想先晋升的人选（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
+Rule.Why.Gift,对王的忠诚只有 {Loyalty}，赠礼拉拢
 Rule.Why.RescueGo,"去 [{Col}, {Row}] 救濒死的「{Name}」"
 Rule.Why.RescueHere,救起濒死的本国人物，送回城市
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
@@ -459,7 +458,7 @@ Rule.Why.SlotSkill,槽位 {Slot} 为空，装备已解锁的「{Skill}」（术�
 Rule.Why.Specialist,前往{District}工作：{Why}
 Rule.Why.SpecialistBetter,去楼里工作价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
 Rule.Why.SpecialistNoTile,去楼里工作价值 {Value}，未分到地块（最好的空闲地块 {Best}）
-Rule.Why.TileBetter,空闲地块（{Free}）优于担任专家（{Value}）
+Rule.Why.TileBetter,空闲地块（{Free}）优于去楼里工作（{Value}）
 Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.TrialHere,讨伐神迹「{Landmark}」的守卫，{Team} 人
 Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
@@ -467,8 +466,8 @@ Rule.Why.WalkToFallen,前往濒死敌人所在的地块
 Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
 Rule.Why.WonderForAngel,{Person} 只差一座构筑神迹就能升天使：构筑神迹{Wonder}
-Rule.Why.BuyContainLeaf,王用国库替被挑中的天使 {Person} 买容纳用的叶子：{Item}（{Gold} 金币）
-Rule.Why.BuyAngelLeaf,王用国库替只差叶子的主教 {Person} 买升天使用的叶子：{Item}（{Gold} 金币）
+Rule.Why.BuyContainLeaf,王用国库替被挑中的天使 {Person} 买容纳特质所需的理性之叶：{Item}（{Gold} 金币）
+Rule.Why.BuyAngelLeaf,王用国库替只差理性之叶的主教 {Person} 买晋升天使所需的理性之叶：{Item}（{Gold} 金币）
 Rule.Why.Plan,按建城规划：{Item}
 Rule.Why.Worked,（正在劳作）
 Rule.Why.DisasterRisk,；这座城常闹天灾（洪水、旱灾、火山、地震、火灾），减灾另加分
@@ -536,14 +535,14 @@ Obedience.Term.Gift,把{Thing}给我
 Obedience.Term.Spare,答应我 {Years} 年内不动{Who}
 Command.NoBargain,此人今年没有提出条件
 Command.GiftGone,此人想要的物品王已无法赠送
-Command.MarryNotOwnPeople,双方都需为本国人物
-Command.MarryGone,有人已不在
+Command.MarryNotOwnPeople,需要：两人都是本国人物
+Command.MarryGone,一方已不在
 Command.MarrySamePerson,不能和自己结婚
-Command.MarryNotAdult,有人未成年
-Command.MarryMarried,有人已有配偶
-Command.MarryCloseKin,两人是近亲（三代以内）
-Command.Minor,未成年，不能执行此操作
-Command.NotEnoughDivinity,国库的神性不够
+Command.MarryNotAdult,需要：双方成年
+Command.MarryMarried,一方已有配偶
+Command.MarryCloseKin,不能用于：三代以内的近亲
+Command.Minor,需要：成年
+Command.NotEnoughDivinity,需要：国库神性
 Modifier.Entry,{Effect} {Value}
 Modifier.EntryIf,{Effect} {Value}（{Conds}）
 Mutation.Line,「{Name}」{Effects} · {Affixes}
@@ -557,107 +556,107 @@ Memo.ErrandProgress.Said,{Speaker}禀报：{Errand}有了进展（已办到 {Amo
 Memo.ErrandProgress.Inner.True,照实报的，接着办。
 Memo.ErrandDone.Said,{Speaker}禀报：{Errand}办成了。
 Memo.ErrandDone.Inner.True,总算交差了。
-Memo.ErrandFailed.Said,{Speaker}请罪：{Errand}没能办成，请王降罪。
+Memo.ErrandFailed.Said,{Speaker}请罪：{Errand}没能办成，请吾神降罪。
 Memo.ErrandFailed.Said.Concealed,{Speaker}禀报：{Errand}遇上些波折，暂时还没有结果。
 Memo.ErrandFailed.Inner.True,实在是力有不逮。
 Memo.ErrandFailed.Inner.Concealed,其实早就办砸了，先拖着再说。
 Memo.ErrandExposed.Said,{Speaker}请罪：{Errand}走漏了风声，对方已经知道了。
 Memo.ErrandExposed.Said.Concealed,{Speaker}禀报：{Errand}出了点差错，已经在设法补救。
 Memo.ErrandExposed.Inner.True,是我不够小心。
-Memo.ErrandExposed.Inner.Concealed,风声早传开了，可不能让王知道是我漏的。
+Memo.ErrandExposed.Inner.Concealed,风声早传开了，可不能让化身知道是我漏的。
 Memo.SchemeEnded.Said,{Speaker}禀报：「{Goal}」的谋划有了结果。
-Memo.SchemeEnded.Inner.True,成没成，王心里有数。
+Memo.SchemeEnded.Inner.True,成没成，化身心里有数。
 Memo.SchemeAdvice.Said,{Speaker}为「{Goal}」（{Target}）献策：{Edicts}。
 Memo.SchemeAdvice.Inner.True,这几道下去，这桩谋划就有指望了。
 Memo.DraftOrder.Said,{Speaker}奉命为这一卷{Kind}拟旨：{Edicts}。
-Memo.DraftOrder.Inner.True,照我的意思拟的，王看不看得出来是另一回事。
-Memo.WarPlea.Said,{Speaker}请战：{Civ}欺我太甚，臣愿领兵讨伐。
-Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的官俸（要 {Gold}）。
+Memo.DraftOrder.Inner.True,照我的意思拟的，化身看不看得出来是另一回事。
+Memo.WarPlea.Said,{Speaker}请战：{Civ}欺我太甚，仆愿领兵讨伐。
+Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的俸禄（要 {Gold}）。
 Memo.AppointDispute.Said,{Speaker}以为{Office}该用{Target}，{Rival}不合适。
-Memo.FiefPlea.Said,{Speaker}请封：{City}是臣拿下的，求王把它封给臣。
-Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求王赐葬。
+Memo.FiefPlea.Said,{Speaker}请封：{City}是仆攻下的，恳请吾神封给仆。
+Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求吾神赐葬。
 Memo.EvaluationReport.Said,{Speaker}呈上今年的考绩。
-Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请王定夺。
+Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请吾神定夺。
 Memo.PlotCase.Said,{Speaker}告{Target}：暗害{Victim}的事败露了。
-Memo.InnocencePlea.Said,{Speaker}为{Target}喊冤，求王开恩放人。
+Memo.InnocencePlea.Said,{Speaker}为{Target}喊冤，求吾神开恩放人。
 Memo.FiefSkim.Said,{Speaker}告{Target}：巡察查出他从封地多拿了一份。
-Memo.EnvoyAudience.Said,{Speaker}奉{Civ}之命，求见王一面。
-Memo.PromotionDispute.Said,{Speaker}不服：{Target}先晋升了，求王下回先给臣。
-Memo.HeirPlea.Said,{Speaker}年纪大了，求王准他的爵位传给子孙。
+Memo.EnvoyAudience.Said,{Speaker}奉{Civ}之命，求见化身一面。
+Memo.PromotionDispute.Said,{Speaker}不服：{Target}先晋升了，求吾神下回先给仆。
+Memo.HeirPlea.Said,{Speaker}年事已高，恳请吾神准其爵位传给子孙。
 Memo.DisasterCoverup.Said,{Speaker}告{Target}：巡察查实他瞒报灾情。
 Memo.CultUnrest.Said,{Speaker}禀报：{City}有{Share}%的人信了别的神，恐生事端。
 Memo.InstitutionSway.Said,{Speaker}进言：{Institution}的权势太大了。
-Memo.FactionFeud.Said,{Speaker}反诉{Target}：结党攻讦，请王罢他。
-Memo.RivalPlea.Said,{Speaker}告{Target}：勾引臣的配偶，求王拆散他们。
-Memo.AdmirerPlea.Said,{Speaker}斗胆上书，只求见王一面。
+Memo.FactionFeud.Said,{Speaker}反诉{Target}：结党攻讦，请吾神罢免其职。
+Memo.RivalPlea.Said,{Speaker}告{Target}：勾引仆的配偶，求吾神拆散他们。
+Memo.AdmirerPlea.Said,{Speaker}斗胆上书，只求见吾神一面。
 Memo.MarriagePlea.Said,{Speaker}请示：{Civ}遣使求和亲，许是不许。
-Memo.Unrest.Said,{Speaker}急报：{City}民心{Morale}，求王拨钱安抚。
-Command.EdictNotPeer,他还没有爵
-Command.EdictAlreadyHereditary,他的爵已经世袭了
-Command.PactNoOffer,对方没有来求和亲，或者来书过期了
+Memo.Unrest.Said,{Speaker}急报：{City}民心{Morale}，求吾神拨钱安抚。
+Command.EdictNotPeer,尚无爵位
+Command.EdictAlreadyHereditary,爵位已世袭
+Command.PactNoOffer,无有效的和亲来书
 Memo.CityAttacked.Said,{Speaker}急报：{City}遭到攻击！
 Memo.CityAttacked.Said.Concealed,{Speaker}禀报：{City}外头有些骚动，已经压住了。
-Memo.CityAttacked.Inner.True,情况危急，盼王速援。
-Memo.CityAttacked.Inner.Concealed,其实城墙都塌了一角，说重了怕王怪我守城不力。
+Memo.CityAttacked.Inner.True,情况危急，盼化身速援。
+Memo.CityAttacked.Inner.Concealed,其实城墙都塌了一角，说重了怕化身怪我守城不力。
 Memo.CityLost.Said,{Speaker}急报：{City}失守了。
 Memo.CityLost.Said.Concealed,{Speaker}禀报：{City}暂时被围，正在想办法。
 Memo.CityLost.Inner.True,这下麻烦大了。
 Memo.CityLost.Inner.Concealed,城早丢了，可我不想当那个报丧的人。
-Memo.CityHeld.Said,{Speaker}上表：托王洪福，{City}守住了。
+Memo.CityHeld.Said,{Speaker}上表：托吾神洪福，{City}守住了。
 Memo.CityHeld.Inner.True,总算没丢，这份功劳该记在我头上。
 Memo.WarDeclared.Said,{Speaker}急报：{Civ}对我们宣战了。
 Memo.WarDeclared.Said.Concealed,{Speaker}禀报：{Civ}最近有些不安分。
 Memo.WarDeclared.Inner.True,要打仗了，得早做准备。
-Memo.WarDeclared.Inner.Concealed,都打过来了，说轻点免得王慌。
+Memo.WarDeclared.Inner.Concealed,都打过来了，说轻点免得化身慌。
 Memo.CityDefected.Said,{Speaker}急报：{City}倒向了别国。
 Memo.CityDefected.Said.Concealed,{Speaker}禀报：{City}人心有些浮动。
 Memo.CityDefected.Inner.True,是我们没照顾好那里的人。
 Memo.CityDefected.Inner.Concealed,城已经没了，说出来是要追究的。
 Memo.Omen.Said,{Speaker}禀报：近来似乎有神明在看着我。
 Memo.Omen.Inner.True,是{God}，我能感觉到那道目光。
-Memo.Thanks.Said,{Speaker}上表谢恩，愿为王效死。
+Memo.Thanks.Said,{Speaker}上表谢恩，仆愿为吾神效死。
 Memo.Thanks.Inner.True,这份恩情我记下了。
 Memo.Promoted.Said,{Speaker}上表：蒙神眷顾，我又进了一步。
-Memo.Promoted.Inner.True,往后王该多倚重我了。
-Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈外交，请王示下。
+Memo.Promoted.Inner.True,往后化身该多倚重我了。
+Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈外交，请吾神示下。
 Memo.ForeignDeal.Inner.True,这笔买卖，我看可以做。
-Memo.ForeignPeace.Said,{Speaker}禀报：{Civ}提议议和，请王示下。
+Memo.ForeignPeace.Said,{Speaker}禀报：{Civ}提议议和，请吾神示下。
 Memo.ForeignPeace.Inner.True,打了这么久，大家都累了。
-Memo.Scholar.Said,{Speaker}献策：不如研究「{Star}」。
+Memo.Scholar.Said,{Speaker}献策：不如点亮「{Star}」。
 Memo.Scholar.Inner.True,这一门正合我的所长。
 Memo.YearReport.Said,{Speaker}年终奏报：{City}人口 {Population}，比去年变了 {Amount}；民心{Morale}。
 Memo.YearReport.Inner.True,照实报的。
 Memo.YearReport.Inner.Concealed,其实变了 {Amount}，报一半就够了。
-Memo.Greeting.Said,{Speaker}上表请安，恭祝王万寿无疆。
-Memo.Greeting.Inner.True,多递几本表，王总会记得我。
-Memo.Impeach.Said,{Speaker}弹劾{Target}，请王革他的职。
+Memo.Greeting.Said,{Speaker}上表请安，恭祝吾神万寿无疆。
+Memo.Greeting.Inner.True,多递几本表，化身总会记得我。
+Memo.Impeach.Said,{Speaker}弹劾{Target}，请吾神革其职。
 Memo.Impeach.Inner.True,我早就看他不顺眼了。
-Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求王大赦。
+Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求吾神大赦。
 Memo.Petition.Said.Concealed,{Speaker}请愿：{City}的人日子不太好过。
 Memo.Petition.Inner.True,再这样下去要出乱子。
 Memo.Petition.Inner.Concealed,城里早就怨声载道了。
 Memo.FactionPetition.Said,{Speaker}领着一干同僚联名上书：{Demand}。
-Memo.FactionPetition.Inner.True,王若不准，我们也不必再听他的了。
-Memo.FactionPetition.Revoke,请王撤去「{Policy}」
-Memo.FactionPetition.Heir,请王立{Who}为储君
+Memo.FactionPetition.Inner.True,化身若不准，我们也不必再听了。
+Memo.FactionPetition.Revoke,请吾神撤去「{Policy}」
+Memo.FactionPetition.Heir,请吾神立{Who}为储君
 Memo.FactionPetition.Dismiss,罢免{Who}
 Memo.TaxReport.Said,{Speaker}报{City}今年的账：该交国库 {Amount} 金，交了 {Paid} 金。
 Memo.TaxReport.Inner.True,照实报的。
 Memo.TaxReport.Inner.Concealed,其实该交 {Amount} 金，少交的那些我没报。
-Memo.RemissionRequest.Said,{Speaker}请示：{City}的库亏了 {Amount} 金，连俸禄都发不出，请王准这两年少交一些。
+Memo.RemissionRequest.Said,{Speaker}请示：{City}的库亏了 {Amount} 金，连俸禄都发不出，请吾神准这两年少交一些。
 Memo.RemissionRequest.Inner.True,再这样下去城里的人要散了。
 Memo.BuildPlan.Said,{Speaker}献上{City}的营建规划，按先后：{Plan}。
 Memo.BuildPlan.Inner.True,照我看，这样排最划算。
 Memo.BuildPlan.Join,、
 Memo.InspectReport.Said,巡察{City}：一年内递上来的奏章里，有 {Count} 本与实情不符。
-Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
+Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求吾神成全。
 Memo.Marriage.Inner.True,我是真心的。
 Memo.AllWell.Said,{Speaker}禀报：一切如常。
 Memo.AllWell.EditorInner,这事牵扯到我，还是一切如常的好。
 Memo.Disaster.Said,{Speaker}禀报：{City}遭了{Disaster}，{Loss}
 Memo.Disaster.Said.Concealed,{Speaker}禀报：{City}遭了点{Disaster}，损失不大。
 Memo.Disaster.Inner.True,这回是真伤了元气。
-Memo.Disaster.Inner.Concealed,其实损失不小，说重了怕王怪我没防住。
+Memo.Disaster.Inner.Concealed,其实损失不小，说重了怕化身怪我没防住。
 Memo.Disaster.Kind.Flood,洪水
 Memo.Disaster.Kind.Drought,旱灾
 Memo.Disaster.Loss.Flood,河边的田冲毁了不少，仓里的粮也泡了一半。
@@ -670,65 +669,65 @@ Memo.Disaster.Loss.Quake,地动了一场，房子塌了几处，压死了人。
 Memo.Disaster.Loss.Fire,林子和草场烧了一片，上面的活计都没了。
 Memo.ReliefRequest.Said,{Speaker}请示：{City}遭了{Disaster}，{Ask}
 Memo.ReliefRequest.Inner.True,不赶紧救，城里的人撑不下去。
-Memo.ReliefRequest.Ask.Subsidize,求王从国库拨 {Gold} 金币赈济。
-Memo.ReliefRequest.Ask.Remission,求王准这两年少交一些。
+Memo.ReliefRequest.Ask.Subsidize,求吾神从国库拨 {Gold} 金币赈济。
+Memo.ReliefRequest.Ask.Remission,求吾神准这两年少交一些。
 Memo.DisasterOmen.Said,{Speaker}禀报：{City}降下{Disaster}，这是上天示警。
 Memo.DisasterOmen.Inner.True,{Belief}
-Memo.DisasterOmen.Believe,王失了德，天才降下这灾。
-Memo.DisasterOmen.Doubt,天灾年年有，说是天意，不过是劝王收敛些。
-Command.MarryForbidden,该国不允许同性婚姻
-Command.MarryFaith,此人信仰的神不允许同性婚姻，本人不愿意
-Command.MarryBanned,王已下达禁婚令
+Memo.DisasterOmen.Believe,化身失了德，天才降下这灾。
+Memo.DisasterOmen.Doubt,天灾年年有，说是天意，不过是劝化身收敛些。
+Command.MarryForbidden,婚俗不许同性婚姻
+Command.MarryFaith,所信之神不许同性婚姻
+Command.MarryBanned,已有禁婚令
 Command.EdictNotLovers,两人不是恋人
-Command.EdictNotForbidden,婚俗并未阻止他们，使用赐婚即可
+Command.EdictNotForbidden,婚俗不禁：可用敕令「赐婚」
 Command.EdictAlreadyBanned,已下达过禁婚令
-Command.EdictNotHostage,王没有扣押此人在乎的人
+Command.EdictNotHostage,未扣押对方在乎的人
 Command.EdictNotAttracted,对象对派去的人没有兴趣
-Command.EdictNoHostage,此人最在乎的人不在本国城市中
-Command.EdictAlreadyHostage,已扣押此人在乎的人
+Command.EdictNoHostage,对方最在乎的人不在本国城中
+Command.EdictAlreadyHostage,已扣押对方在乎的人
 Obedience.Reason.Vengeance,血仇未报，我什么都不想做
 Obedience.Reason.Seduced,我的心已经给了那个人
 Oracle.Blight,首都一年内粮食、生产力各减少 {Percent}%
 Oracle.BlightSource,神谕反噬
-Command.EdictNoFeud,两人之间没有需要调解的仇怨
-Command.OfferNeedHolySite,本国人物需在有圣堂的本国城市中才能献祭
-Command.OfferNoGod,没有这位神，或其已陨落
-Command.OfferNobodyBeside,旁边没有本国人物
-Command.OfferNotDowned,只能献祭濒死的他国人物或怪物
-Command.OfferNotInCapital,只能献祭首都库中的物品
-Command.OfferNotOfferable,只能献祭理性之叶或装备
-Command.OfferNotThisOne,不能献祭主角或王本人
-Command.OfferNoOracle,手中没有需要献祭的神谕：献祭只在完成神谕时进行
-Command.OfferBadHost,主持献祭者需为本国主信仰这位神的司祭或以上
-Command.OfferPlea,此人不愿意，递上了求情呈报
-Memo.SacrificePlea.Said,{Speaker}求王：别把我献给{God}。
+Command.EdictNoFeud,两人之间无仇怨
+Command.OfferNeedHolySite,需要：有圣堂的本国城市
+Command.OfferNoGod,这位神不存在或已陨落
+Command.OfferNobodyBeside,需要：旁边有本国人物
+Command.OfferNotDowned,只能用于：濒死的他国人物、怪物
+Command.OfferNotInCapital,只能用于：首都库中的物品
+Command.OfferNotOfferable,只能用于：理性之叶、装备
+Command.OfferNotThisOne,不能用于：吾神与在位者
+Command.OfferNoOracle,需要：要求献祭的神谕
+Command.OfferBadHost,需要：主持者为信奉这位神的司祭或以上
+Command.OfferPlea,对方不愿，递上了求情的奏章
+Memo.SacrificePlea.Said,{Speaker}哀求：吾神，别把仆献给{God}。
 Memo.SacrificePlea.Inner.True,我还不想死。
 Command.PactRefused,{Civ}的王拒绝了
 Command.PactWrongState,两国当前的关系不允许此操作
-Command.PactVassal,附庸不能自行结盟或施压，也不能与附庸结盟
-Command.PactLowOpinion,对方对我方的关系值不足
+Command.PactVassal,不能用于：附庸国
+Command.PactLowOpinion,需要：更高的关系值
 Command.PactAlliesAtWar,一方正与另一方的盟友交战
-Command.PactNotAlly,两国不是同盟
-Command.PactNoAllyWar,没有盟友在与其交战，或我方已在与其交战
-Command.PactNoCall,盟友没有召集我方对其作战
+Command.PactNotAlly,需要：同盟关系
+Command.PactNoAllyWar,需要：有盟友与之交战（我方尚未参战）
+Command.PactNoCall,需要：盟友的参战召集
 Command.PactTooStrong,对方实力过强，不肯称臣
-Command.PactNotVassal,该国不是我们的附庸
-Command.PactNoMatch,对方没有可联姻的王族（需未婚、成年且婚俗允许）
-Command.PactAlready,已是此状态
-Command.PactCannotTeach,无法传授：我方尚未点亮、对方已点亮，或对方尚未点亮其前置
+Command.PactNotVassal,只能用于：本国的附庸
+Command.PactNoMatch,需要：对方有可联姻的王族
+Command.PactAlready,已是这一关系
+Command.PactCannotTeach,需要：我方已点亮、对方可点亮
 Deal.OfferSaid,提出一份外交提议。
 Deal.DemandSaid,索要物品。
-Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请王示下。
+Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请吾神示下。
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。
-Memo.ForeignAlliance.Said,{Speaker}禀报：{Civ}遣使来请结盟，请王示下。
+Memo.ForeignAlliance.Said,{Speaker}禀报：{Civ}遣使来请结盟，请吾神示下。
 Memo.ForeignAlliance.Inner.True,他们是怕了谁，才想拉上我们。
-Command.SackNotJustCaptured,这座城不是本国今年刚攻下的，或已经处置过了
-Command.CaptiveNoCity,本国没有首都，无法关押
-Command.CaptiveNotHeld,此人不是本国关押的囚犯
+Command.SackNotJustCaptured,只能用于：今年攻下、未处置的城
+Command.CaptiveNoCity,需要：本国首都
+Command.CaptiveNotHeld,只能用于：本国关押的囚犯
 Command.RansomRefused,对方不肯支付这笔赎金
-Command.RecruitRefused,此人不肯归降（对本国认同不足，对原来的王仍然忠诚）
-Command.AssassinTooMany,刺杀只能带一名队员
-Command.EdictNoExileCity,本国没有可流放的城市（需为远离另一方的另一座城）
+Command.RecruitRefused,对方不肯归降（对本国认同不足，仍忠于原来的王）
+Command.AssassinTooMany,队员已满（刺杀只带 1 人）
+Command.EdictNoExileCity,需要：本国另一座远离对方的城
 Command.UnknownBuilding,没有这栋楼
 # 对话（第一版落地 L8b-5）：主角的话（没补自己的话时）与回答的模板句（0 坏 · 1 中 · 2 好；开着大模型时由模型照他的口吻写）
 Dialogue.Ask.Persuade,我想听你一句真心话：这件事你肯不肯替我办？
@@ -773,81 +772,81 @@ Dialogue.Reply.ExploitCrush.1.Said,仆……明白吾神的意思。
 Dialogue.Reply.ExploitCrush.1.Inner,他怎么会知道的。
 Dialogue.Reply.ExploitCrush.2.Said,只要能成，仆什么都肯做！
 Dialogue.Reply.ExploitCrush.2.Inner,值了，这回一定要成。
-Command.BadWarGoal,这个战争目标现在提不出来
+Command.BadWarGoal,暂不能提出这个战争目标
 Rule.Why.GoalReached,战果已到战争目标所需，收兵议和
-Command.GodWarRefused,编不成神战的编队：只能派本国站着的天使以上（主角要禁制解开），人数有上限；神要在地上、没人在打；带子里要有空的战场。
-Command.UltimateRefused,放不了大招：要是准神（主角要禁制解开）、他的途径有大招、神性上限够、目标在大地图上；万门归一的两片都要整、不能重叠。
-Command.EdictNoPeerage,他不是本国有封地的封君，或已是公爵（不能再晋）。
+Command.GodWarRefused,无法组成神战编队
+Command.UltimateRefused,无法施放终极权能
+Command.EdictNoPeerage,只能用于：本国有封地、未到公爵的领主
 # 第一批新事由（2.0 落地 C1-3；占位，循环做完后重写）
-Memo.CitySacked.Said,{Speaker}请示：{City}已经攻下，城里的人怎么处置，请王定夺。
-Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用还是关着，请王定夺。
+Memo.CitySacked.Said,{Speaker}请示：{City}已经攻下，城里的人怎么处置，请吾神定夺。
+Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用还是关着，请吾神定夺。
 Memo.FundRequest.Said,{Speaker}请示：{City}的城库亏空了，求国库拨钱周转。
-Memo.UnpaidSalary.Said,{Speaker}上书：俸禄欠了还没发，求王做主。
+Memo.UnpaidSalary.Said,{Speaker}上书：俸禄欠了还没发，求吾神做主。
 Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
-Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，请王定人。
-Memo.Retire.Said,{Speaker}年老告退，求王念他多年辛劳。
+Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，请吾神定人。
+Memo.Retire.Said,{Speaker}年老告退，恳请吾神念其多年辛劳。
 Memo.GraftLead.Said,{Speaker}告{Target}：巡查查实他有意瞒报，怕有贪墨。
 Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，派不派人去闯。
 # 呈册（2.0 落地 C1-4）
-Case.Brief.Said,{Speaker}呈：{Kind}一卷，共{Count}本，{Owner}负责，建议{Suggest}。
-Case.Brief.Said.Unowned,{Speaker}呈：{Kind}一卷，共{Count}本，无人负责，建议{Suggest}。
+Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Owner}负责，建议{Suggest}。
+Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
 Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿上怕要争一争照不照规矩。
 Case.Drama.Overmighty,{Speaker}又道：此人势大，牵一发动全身。
-Case.Drama.Arrears,{Speaker}又道：欠俸的官不少，怨气正大。
-Case.Suggest.Act.Approve,照所请准了
-Case.Suggest.Act.Delegate,交负责的人办
+Case.Drama.Arrears,{Speaker}又道：欠俸的神官不少，怨气正大。
+Case.Suggest.Act.Approve,照所请批准
+Case.Suggest.Act.Delegate,交负责人办理
 Case.Suggest.Act.Ignore,不必理会
 Case.Suggest.Act.Reject,驳回所请
-Case.Suggest.Act.Shelve,先搁一搁
+Case.Suggest.Act.Shelve,暂且搁置
 # 处理案（2.0 落地 C1-5）
-Command.NoCase,没有这卷案，或已经处理了
-Command.CaseActionLocked,这种处理要先立相应的机构
-Command.CaseNotNow,临世之外只能处理突发的案，而且只能准、驳、交办
-Command.CaseViaEdict,这种处理要下敕令：打开谕令单，带上这一卷
-Command.CaseDrafted,这一卷已经拟过一次了
-Command.CaseBadDelegate,需要：本国有圣职或管城的成年人，不是吾神，也不是被检举的人
-Command.CaseNoDrafter,律典庭没有能拟旨的人
-Command.CaseDraftEmpty,律典庭对这一卷拟不出可下的敕令
-Command.EdictCannotAmend,这一本没有能改的敕令（来书、议和只能准驳；拟回来的一组不能改）
-Command.EdictAmendOtherKind,只能在同一种敕令里改；换别的就驳了另下一道
+Command.NoCase,该祈愿不存在或已处理
+Command.CaseActionLocked,需要：设立对应的机构
+Command.CaseNotNow,临世之外只能批准、驳回或委派突发祈愿
+Command.CaseViaEdict,需下达敕令：在谕令单中附上这份祈愿
+Command.CaseDrafted,已拟过一次
+Command.CaseBadDelegate,需要：有圣职或治城的本国成年人
+Command.CaseNoDrafter,需要：律典庭中能拟案的人
+Command.CaseDraftEmpty,律典庭为这份祈愿拟不出可下达的敕令
+Command.EdictCannotAmend,无可修改的敕令
+Command.EdictAmendOtherKind,只能改为同种敕令：换种请先驳回
 # 临世里下敕令（2.0 落地 C1-6）
-Command.EdictNotInCourt,敕令只能在临世时下
-Command.CourtNoNext,这里没有下一段：去可选的四样之一，或者结束临世
+Command.EdictNotInCourt,仅限临世期间
+Command.CourtNoNext,已无下一段：可进入任选段，或结束临世
 Command.CourtNoSegment,没有这一段
-Command.CourtFixedSegment,固定的三段照次序走，走过的回不去
+Command.CourtFixedSegment,前三段按次序进行，已过的段不能返回
 Command.CourtSegmentLocked,需要：设立{Institution}
-Command.CourtFixedFirst,固定的三段还没走完
-Command.EdictUsesOut,这次临世的敕令次数用完了
+Command.CourtFixedFirst,需要：走完前三段
+Command.EdictUsesOut,本次已用完
 # 召见的次数（2.0 落地 C1-7）
-Command.SummonsOut,这次能召见的次数用完了
-Command.SummonNotNow,临世之外只能召见和突发的案有关的人
+Command.SummonsOut,本次已用完
+Command.SummonNotNow,临世之外只能召见与突发祈愿有关的人
 # 年报（2.0 落地 C2-1）
 Report.Sudden,突发：{Kind}　{Subject}
 Report.Volcano,{City}的火山监视塔报：附近的火山活跃了，可能要喷
 Report.VolcanoSeen,无所不知所见：那一片的火山活跃了，可能要喷
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
-Report.Delegated,{Who}奉命经手：办成 {Done} 件，没办成 {Failed} 件
+Report.Delegated,{Who}奉命经手：办成 {Done} 件，未办成 {Failed} 件
 Report.DelegatedKind,{Kind} {N} 件
 Report.DelegatedSep,、
 # 袭爵（Q-147）
-Memo.PeerSuccession.Said,{Speaker}请示：家父过世，求王准他承袭{City}的封地。
+Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆承袭{City}的封地。
 Memo.InspectCaseReport.Said,巡察这卷案：递上来的奏章里，有 {Count} 本与实情不符。
-Command.EdictCannotInherit,这座城不是待袭的封地，或他不能承袭
+Command.EdictCannotInherit,需要：待承袭的封地与合格的继承人
 # 群聊工作台（2.0 落地 C1-7）；台词是占位，剧情定稿后统一重写
 Command.TalkNotYog,只有主角能主持
 Command.TalkBadKind,没有这种场；召见走敕令「召见」
-Command.TalkNotNow,现在不是这一段
-Command.TalkNoCase,这一场没有议题（或那一卷已经结了），只能谈、定不了事。要拍板，进场前选一份祈愿作议题
-Command.TalkNoOne,要先点几个人进来
-Command.TalkPokerFace,开着喜怒不形于色：脸色不显示
+Command.TalkNotNow,尚未进入这一段
+Command.TalkNoCase,无议题，不能裁决：进场前选一份祈愿作议题
+Command.TalkNoOne,需要：在场的神仆
+Command.TalkPokerFace,已开「喜怒不形于色」：不显示脸色
 Command.TalkBadFace,没有这种脸色
 Command.TalkBadLine,这一场没有这一句，或这句不是在场神仆说的
-Command.TalkMuted,他被禁言了
-Command.TalkFull,人已经满了
-Command.TalkNotSeen,王没看过这份文书
-Command.TalkNoFile,这份文书不在群文件里
-Command.TalkCannotDecide,这种场只谈不定
-Command.TalkNeedsInstitution,这一场要拍板得先立起管这件事的机构（在教廷页看还差哪个），现在只能谈
+Command.TalkMuted,已被禁言
+Command.TalkFull,人已满
+Command.TalkNotSeen,吾神尚未看过这份文书
+Command.TalkNoFile,这份文书不在本场文书中
+Command.TalkCannotDecide,此类会议只商议、不裁决
+Command.TalkNeedsInstitution,需要：设立对应的机构（可在教廷页查看）
 Command.TalkBadAct,没有这个动作
 Talk.Say.Support.Said,仆以为此事可行，愿附议。
 Talk.Say.Support.Inner,顺着说总没错。
@@ -886,34 +885,34 @@ Talk.King.Invite.Said,（吾神传{Who}上殿）
 Talk.King.Notice.Said,（吾神定下调子：{Text}）
 Talk.King.Show.Said,（吾神拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（吾神问众人该怎么办）
-Command.TalkNotAppeared,主角没有现身在外，或这人不在他那一片
+Command.TalkNotAppeared,需要：吾神现身在外且对方在附近
 Command.TalkModelOnly,只有大模型能改提的办法
 Command.TalkNotProposal,这一句不是提办法
 Command.TalkReproposed,这一句已经改写过了
-Command.TalkBadProposal,他不能提这种办法
+Command.TalkBadProposal,该神仆不能提出这种处置
 Command.TalkNoWords,说出口的话和心声都要写
-Command.EdictBadDuty,要指派的是首都派工、首都营建、传教、探索中的一件
-Command.EdictDutyTakenOver,这件事已经由立着的机构办了
-Command.EdictDutyAway,武官、使节常年在外；别的城的总督管不了首都
-Command.EdictDutyNotInCapital,首都的事要人在首都
-Command.EdictAlreadyDuty,他已经担着这件事
-Command.EdictDutyClash,他担着的事和这件兼不了（只有首都派工与首都营建、传教与探索能兼）
-Command.EdictCannotMoveFief,他不是封君，或新城不是本国王领的城（不能是首都、不能是别人的封地）
-Command.EdictNotDeceased,只能给本国的故人
-Command.EdictBadRank,这一等要比追授过的高
-Command.EdictAlreadyBuried,已经赐过葬礼
-Command.EdictDiedLongAgo,只能给这次临世期间去世的人
-Command.EdictCannotRise,他已经到了能晋升的最高一阶
-Command.EdictAlreadyFirst,已经点过他的名
-Command.EdictFirstFull,同时点名的人已满
-Command.EdictNotPrisoner,他不在黯影地牢里
-Command.EdictNothingToPardon,他没有在押、没有罚俸、也没有追缴
-Command.EdictNeverStripped,他没有被削过爵
-Command.EdictNoGoods,要说清买什么
-Command.EdictNoCase,要选本国一卷还开着的案
-Command.EdictCaseInspected,这卷案已经查过
-Command.EdictMembersOneTarget,一道派几个人时不能带协办
-Command.EdictNotEnoughHands,人手不够：每个目标要一位承办人
+Command.EdictBadDuty,只能用于：首都派工、首都营建、传教、探索
+Command.EdictDutyTakenOver,已由所设机构负责
+Command.EdictDutyAway,不能用于：武官、使节、外城总督
+Command.EdictDutyNotInCapital,需要：身在首都
+Command.EdictAlreadyDuty,已担任此职守
+Command.EdictDutyClash,与现有职守不能兼任
+Command.EdictCannotMoveFief,需要：领主与本国王领的新城
+Command.EdictNotDeceased,只能用于：本国故人
+Command.EdictBadRank,需要：高于已追授的等级
+Command.EdictAlreadyBuried,已赐过葬礼
+Command.EdictDiedLongAgo,只能用于：本次临世期间去世的人
+Command.EdictCannotRise,已到可晋升的最高一阶
+Command.EdictAlreadyFirst,已点过名
+Command.EdictFirstFull,点名已满
+Command.EdictNotPrisoner,只能用于：黯影地牢中的囚犯
+Command.EdictNothingToPardon,无可赦免：未在押、未罚俸、未追缴
+Command.EdictNeverStripped,未曾被削爵
+Command.EdictNoGoods,需要：采买物品
+Command.EdictNoCase,需要：一份本国未结的祈愿
+Command.EdictCaseInspected,已调查过
+Command.EdictMembersOneTarget,派多人时不能带协办
+Command.EdictNotEnoughHands,需要：每个目标一位承办人
 Talk.King.Amend.Said,（吾神当面收回了交给{Who}的差事）
 # C3 第 3 步（呈册）：事由短名与摘要一句（规格 3-2、3-3 甲）
 MemorialCauses.ErrandProgress.Short,差事
@@ -981,7 +980,7 @@ MemorialCauses.MarriagePlea.Short,和亲
 MemorialCauses.Unrest.Short,民变
 Memo.ErrandProgress.Brief,差事有了进展，禀报办到哪一步
 Memo.ErrandDone.Brief,差事办成了，来交差
-Memo.ErrandFailed.Brief,差事没能办成，请王降罪
+Memo.ErrandFailed.Brief,差事没能办成，请吾神降罪
 Memo.ErrandExposed.Brief,差事走漏了风声，对方已经知道
 Memo.SchemeEnded.Brief,谋划有了结果
 Memo.SchemeAdvice.Brief,为谋划献上几道敕令
@@ -989,115 +988,115 @@ Memo.CityAttacked.Brief,城池遭到攻击
 Memo.CityLost.Brief,城池失守
 Memo.CityHeld.Brief,城池守住了
 Memo.WarDeclared.Brief,有国向我们宣战
-Memo.CityDefected.Brief,城池倒向了别国
-Memo.Omen.Brief,近来似乎有神明在看着他
-Memo.Thanks.Brief,上表谢恩，愿为王效死
+Memo.CityDefected.Brief,城池倒向了他国
+Memo.Omen.Brief,近来觉得有神明在注视自己
+Memo.Thanks.Brief,上表谢恩，愿为吾神效死
 Memo.Promoted.Brief,蒙神眷顾，又进了一步
-Memo.ForeignDeal.Brief,别国派人来谈，请王示下
-Memo.ForeignPeace.Brief,别国提议议和，请王示下
+Memo.ForeignDeal.Brief,他国派人来谈，请吾神示下
+Memo.ForeignPeace.Brief,他国提议议和，请吾神示下
 Memo.YearReport.Brief,一城一年的人口与民心
 Memo.Greeting.Brief,上表请安
-Memo.Impeach.Brief,弹劾一位神官，请王革职
-Memo.Petition.Brief,代百姓请愿，求王大赦
-Memo.Marriage.Brief,想成婚，求王成全
+Memo.Impeach.Brief,弹劾一位神官，请吾神革职
+Memo.Petition.Brief,代百姓请愿，求吾神大赦
+Memo.Marriage.Brief,想成婚，求吾神成全
 Memo.FactionPetition.Brief,一干同僚联名上书
 Memo.TaxReport.Brief,一城今年该交多少、交了多少
 Memo.RemissionRequest.Brief,城库亏空，请准少交几年
 Memo.BuildPlan.Brief,献上一城的营建规划
 Memo.Disaster.Brief,城里遭了灾
-Memo.ReliefRequest.Brief,城里遭了灾，请王赈济
+Memo.ReliefRequest.Brief,城里遭了灾，请吾神赈济
 Memo.DisasterOmen.Brief,城里降灾，说是上天示警
-Memo.SacrificePlea.Brief,求王别把他献给神
-Memo.AllyCall.Brief,盟友召集出兵，请王示下
-Memo.ForeignAlliance.Brief,别国遣使来请结盟
+Memo.SacrificePlea.Brief,求吾神不要将其献祭
+Memo.AllyCall.Brief,盟友召集出兵，请吾神示下
+Memo.ForeignAlliance.Brief,他国遣使来请结盟
 Memo.CitySacked.Brief,城已攻下，城里的人怎么处置
 Memo.CaptiveDisposal.Brief,在押的人放、赎、收用还是关着
 Memo.FundRequest.Brief,城库亏空，求国库拨钱周转
-Memo.UnpaidSalary.Brief,俸禄欠了还没发，求王做主
+Memo.UnpaidSalary.Brief,俸禄欠了还没发，求吾神做主
 Memo.Recommend.Brief,荐人补一个空缺
-Memo.InstitutionHead.Brief,机构的主事还空着，请王定人
-Memo.Retire.Brief,年老告退，求王体恤
+Memo.InstitutionHead.Brief,机构的主事还空着，请吾神定人
+Memo.Retire.Brief,年老告退，求吾神体恤
 Memo.GraftLead.Brief,巡查查实有人瞒报，怕有贪墨
 Memo.WonderOpen.Brief,找到了神迹，派不派人去闯
 Memo.PeerSuccession.Brief,父亲过世，求准承袭封地
 Memo.DraftOrder.Brief,奉命为这一份拟好了敕令
 Memo.WarPlea.Brief,敌国欺人太甚，请求出兵讨伐
-Memo.TreasuryLow.Brief,国库不够明年的官俸
+Memo.TreasuryLow.Brief,国库不够明年的俸禄
 Memo.AppointDispute.Brief,以为该用别人，现任不合适
-Memo.FiefPlea.Brief,城是他拿下的，求王封给他
-Memo.FuneralPlea.Brief,有人过世了，求王赐葬
+Memo.FiefPlea.Brief,城是自己攻下的，求吾神封赏
+Memo.FuneralPlea.Brief,有人过世了，求吾神赐葬
 Memo.EvaluationReport.Brief,呈上今年的考绩
 Memo.SentenceDraft.Brief,为地牢里的人拟了罪
 Memo.PlotCase.Brief,暗害的事败露了
-Memo.InnocencePlea.Brief,为在押的人喊冤，求王开恩放人
+Memo.InnocencePlea.Brief,为在押的人喊冤，求吾神开恩放人
 Memo.FiefSkim.Brief,巡察查出有人从封地多拿了一份
-Memo.EnvoyAudience.Brief,使节奉命求见王一面
-Memo.PromotionDispute.Brief,别人先晋升了，求王下回先给他
+Memo.EnvoyAudience.Brief,使节奉命求见化身一面
+Memo.PromotionDispute.Brief,别人先晋升了，求吾神下回先给自己
 Memo.HeirPlea.Brief,年纪大了，求准爵位传给子孙
 Memo.DisasterCoverup.Brief,巡察查实有人瞒报灾情
 Memo.CultUnrest.Brief,城里有不少人信了别的神
 Memo.InstitutionSway.Brief,有机构的权势太大了
-Memo.FactionFeud.Brief,有人结党攻讦，请王罢他
-Memo.RivalPlea.Brief,有人勾引他的配偶，求王拆散
-Memo.AdmirerPlea.Brief,斗胆上书，只求见王一面
-Memo.MarriagePlea.Brief,别国遣使求和亲，许是不许
-Memo.Unrest.Brief,城里民心浮动，求王拨钱安抚
+Memo.FactionFeud.Brief,有人结党攻讦，请吾神罢免其职
+Memo.RivalPlea.Brief,有人勾引其配偶，求吾神拆散
+Memo.AdmirerPlea.Brief,斗胆上书，只求见吾神一面
+Memo.MarriagePlea.Brief,他国遣使求和亲，许是不许
+Memo.Unrest.Brief,城里民心浮动，求吾神拨钱安抚
 # C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）
 Case.Preview.Approve.Exec,按奏章执行
 Case.Preview.Approve.ExecWith,按奏章执行，同时下达敕令「{Edict}」（不占敕令）
 Case.Preview.Approve.People,{Who}对吾神：感恩上升
 Case.Preview.Approve.Local,{City}：金币 +{Amount}
 Case.Preview.Reject.Exec,不予执行
-Case.Preview.Reject.People,{Who}：驳得有理不失恩，驳得没理好感与尊敬下降
-Case.Preview.Ignore.Exec,临世结束照诉求走：{Line}
-Case.Preview.Delegate.Exec,委派{Who}：不占敕令；他会批准 {A} 份、驳回 {R} 份
+Case.Preview.Reject.People,{Who}：驳回有理则无损，无理则好感与尊敬下降
+Case.Preview.Ignore.Exec,临世结束时按诉求处理：{Line}
+Case.Preview.Delegate.Exec,委派{Who}：不占敕令；预计批准 {A} 份、驳回 {R} 份
 Case.Preview.Delegate.Hidden,其中 {N} 份会被压下，吾神将看不到
-Case.Preview.Inspect.Exec,派人去查，查明前不走默认走向，下次临世裁决
+Case.Preview.Inspect.Exec,派人调查；查明前暂不处理，下次临世裁决
 Case.Preview.Inspect.People,占 1 道敕令
-Case.Preview.Draft.Exec,律典庭当场拟一组敕令，递进这一卷
-Case.Preview.Amend.Exec,照一本的提议改了再下（谕令单在第 6 步做）
+Case.Preview.Draft.Exec,律典庭当场拟一组敕令，附入这份祈愿
+Case.Preview.Amend.Exec,按奏章的提议修改后下达
 # C3 10b：开临世的拒绝原因
-Command.CourtNotDue,需要：到了临世的时候
+Command.CourtNotDue,未到临世之时
 Edict.Field.Seats,{N} / {Max} 席
-Edict.Field.DutyNow,现由 {Who} 担着
-Edict.Field.DutyEmpty,无人担着
+Edict.Field.DutyNow,现由 {Who} 担任
+Edict.Field.DutyEmpty,无人担任
 Edict.Field.ModeExile,流放对方
-Edict.Field.ModeDemote,贬斥对象
+Edict.Field.ModeDemote,降职目标
 Edict.Field.DiedYear,第 {N} 年故去
-Edict.Field.Goods.Appeasement,安抚物
+Edict.Field.Goods.Appeasement,理性之叶
 Edict.Field.Goods.Equipment,装备
-Edict.Field.CaseNo,第 {N} 号案
-Edict.Field.NoChoice,眼下没有可选的{Field}
-Edict.Field.NoActor,眼下没有能承办的人
-Edict.Field.NoTarget,眼下没有能下的对象
+Edict.Field.CaseNo,第 {N} 号祈愿
+Edict.Field.NoChoice,无可选的{Field}
+Edict.Field.NoActor,无可选的承办人
+Edict.Field.NoTarget,无可选的目标
 Edict.Field.WhyOfOne,{Who}：{Why}
 Edict.Field.WhyOfMany,{N} 人均不符合（{Who}：{Why}）
-Edict.Field.Name.Office,官职
+Edict.Field.Name.Office,圣职
 Edict.Field.Name.Duty,职守
 Edict.Field.Name.Policy,国策
 Edict.Field.Name.Luxury,奇珍
-Edict.Field.Name.Item,赐的物品
+Edict.Field.Name.Item,赏赐物品
 Edict.Field.Name.Partner,另一人
-Edict.Field.Name.Mode,做法
+Edict.Field.Name.Mode,处置方式
 Edict.Field.Name.Fief,封地
 Edict.Field.Name.Deceased,故人
 Edict.Field.Name.Rank,爵等
-Edict.Field.Name.Goods,买什么
+Edict.Field.Name.Goods,采买物品
 Edict.Field.Name.Star,传授的星
-Edict.Field.Name.Case,哪一案
+Edict.Field.Name.Case,祈愿
 Edict.Field.Name.Amount,金额
-Edict.Field.Name.Foreign,别国的人
-Edict.Field.Name.Officials,官员
+Edict.Field.Name.Foreign,他国人物
+Edict.Field.Name.Officials,神官
 Edict.Field.Name.Plan,营建项目
-Edict.Field.Name.Officer,被换下的官
-Edict.Field.Name.OtherCiv,对方之国
-Rule.Block.Locked,还没解锁「再建新城」
-Rule.Block.NoRoom,城里人太少：派出去以后城里留不够人
-Rule.Block.NoWorker,城里没有能派的成年人（都在办差，或是城主）
-Rule.Block.NoSite,附近没有能建城的地方：要离别的城够远、已经探明、走得到
-Rule.Block.None,附近没有目标，或没有能派的人
-Rule.Block.None.SendExpedition,附近没有看得见的怪物巢穴，或没有能派的人
-Rule.Block.None.Explore,没有发现还没探完的探索点，或没有能派的人
-Rule.Block.None.SendTrial,附近没有看得见的神迹，或没有能派的人
-Rule.Block.None.SendExplore,没有能去探查的地方，或没有能派的人
-Command.CaseProposalBlocked,准不了：奏章里的提议下不成（{Why}）。可以「改」或「驳」
+Edict.Field.Name.Officer,待撤换神官
+Edict.Field.Name.OtherCiv,对方国家
+Rule.Block.Locked,需要：解锁「再建新城」
+Rule.Block.NoRoom,城中人口不足，无法再派人
+Rule.Block.NoWorker,城中无可派的成年人（均有差事或为城主）
+Rule.Block.NoSite,附近无可建城之地（需远离他城、已探明、可到达）
+Rule.Block.None,附近无目标，或无可派之人
+Rule.Block.None.SendExpedition,附近无可见的怪物巢穴，或无可派之人
+Rule.Block.None.Explore,无未探完的探索点，或无可派之人
+Rule.Block.None.SendTrial,附近无可见的神迹，或无可派之人
+Rule.Block.None.SendExplore,无可探查之地，或无可派之人
+Command.CaseProposalBlocked,无法批准：奏章的提议无法执行（{Why}）。可「修改后批准」或「驳回」
