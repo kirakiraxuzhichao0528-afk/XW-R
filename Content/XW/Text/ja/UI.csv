@@ -325,7 +325,7 @@ UI.Memorials.KeyClick,左クリック
 UI.Memorials.KeyClickDo,全文を見る
 UI.Memorials.Owner,担当者
 UI.Memorials.Nobody,担当者なし
-UI.Memorials.Suggest,内殿執事長の提言：{Act}
+UI.Memorials.SuggestBy,{Office}の提言：{Act}
 UI.Memorials.SuggestYog,ヨグの代案：{Act}
 UI.Memorials.Brief,内殿執事長：
 UI.Memorials.Inner,心の声：{Text}

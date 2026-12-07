@@ -224,7 +224,7 @@ namespace XWC3MemorialsImpl
 			FText Say2 = Urgent > 0 && Book.Num() > 0 ? XWTheme::Fmt(TEXT("UI.Memorials.SpeechTop"), TEXT("Top"), XWC3Court::ShortName(*Book[0])) : XWText::Get(TEXT("UI.Memorials.SpeechCalm"));
 			if (!Head.IsSet()) { Say1 = XWText::Get(TEXT("UI.Memorials.NoHead")); }
 			const FText Plate = Head.IsSet()
-				? FText::FromString(XWText::Get(TEXT("UI.Memorials.Chamberlain")).ToString() + TEXT(" · ") + PersonName(Head).ToString())
+				? FText::FromString(XWC3Court::ChamberlainTitle(Head).ToString() + TEXT(" · ") + PersonName(Head).ToString())   // 执事长空缺、书记代行：写他自己的官名
 				: XWText::Get(TEXT("UI.Memorials.Chamberlain"));
 			FSlateFontInfo PF = Kai(ESize::B, true);
 			PF.LetterSpacing = 110;

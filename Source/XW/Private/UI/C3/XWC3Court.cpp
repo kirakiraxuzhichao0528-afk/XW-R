@@ -18,6 +18,7 @@
 #include "World/Memorials.h"
 #include "World/Network.h"
 #include "World/YieldTypes.h"
+#include "World/Offices.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
 #include "World/CityYields.h"
@@ -117,6 +118,27 @@ namespace XWC3Court
 			if (XWText::Has(*Key)) { return XWText::Get(*Key); }
 		}
 		return KindName(Case);
+	}
+
+	FText ChamberlainTitle(FPersonHandle Person)
+	{
+		const FXWWorld* W = World();
+		const FOfficeDef* Best = nullptr;
+		if (W && Person.IsSet())
+		{
+			TArray<const FOfficeDef*> Offices;
+			XWOffices::GetOffices(*W, Person, Offices);
+			for (const FOfficeDef* O : Offices) { if (O->Institution == FName(TEXT("Inst.Chamberlain")) && (!Best || O->bHead)) { Best = O; } }
+		}
+		return Best ? XWText::Get(*(TEXT("Offices.") + Best->Id.ToString() + TEXT(".Name"))) : XWText::Get(TEXT("UI.Memorials.Chamberlain"));
+	}
+
+	FText SuggestLine(const FText& Act)
+	{
+		const FXWWorld* W = World();
+		const FPersonHandle Head = W ? XWOffices::GetHead(*W, YogCiv(), FName(TEXT("Inst.Chamberlain"))) : FPersonHandle();
+		if (!Head.IsSet()) { return XWTheme::Fmt(TEXT("UI.Memorials.SuggestYog"), TEXT("Act"), Act); }
+		return XWTheme::Fmt(TEXT("UI.Memorials.SuggestBy"), TEXT("Office"), ChamberlainTitle(Head), TEXT("Act"), Act);
 	}
 
 	FText SubjectName(const FDocCase& Case)

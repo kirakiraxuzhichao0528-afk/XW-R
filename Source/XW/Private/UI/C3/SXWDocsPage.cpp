@@ -332,7 +332,7 @@ namespace XWC3DocsImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(12.f, 8.f)[Label(XWTheme::Fmt(XWOffices::GetHead(*W, XWC3Court::YogCiv(), FName(TEXT("Inst.Chamberlain"))).IsSet() ? TEXT("UI.Memorials.Suggest") : TEXT("UI.Memorials.SuggestYog"), TEXT("Act"), ActName(C.Suggest))   /* 执事长空缺时犹格代读，署名跟着换（P-52） */, Sans(ESize::L), Dim)]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(12.f, 8.f)[Label(XWC3Court::SuggestLine(ActName(C.Suggest))   /* 执事长空缺时犹格代读，署名跟着换（P-52） */, Sans(ESize::L), Dim)]
 			];
 		}
 		if (!Prop.IsEmpty())

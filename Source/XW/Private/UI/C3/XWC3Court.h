@@ -36,6 +36,10 @@ namespace XWC3Court
 	FText ShortName(const FDocCase& Case);
 	/** 主题叫什么（人、城、国名；机构主题照机构名）；没有主题返回空 */
 	FText SubjectName(const FDocCase& Case);
+	/** 呈册、建议署谁的官名：内殿执事院里这人担的官（执事长空缺、书记代行时写书记）；没人写「犹格代拟」那一套由调用方管 */
+	FText ChamberlainTitle(FPersonHandle Person);
+	/** 卷上的建议一行：「<官名>建议：<处理>」；内殿执事院没人时「犹格代拟：<处理>」 */
+	FText SuggestLine(const FText& Act);
 	/** 一卷祈愿在祈愿栏与结束确认里的图标（Content/XW/UI/C3/icon/ 下的名字） */
 	FString KindIcon(const FDocCase& Case);
 	/** 一卷祈愿不处理会怎样（照诉求的默认走向）；bBad = 对吾神不好（红） */
