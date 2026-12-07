@@ -89,6 +89,10 @@ namespace XWProgress
 	 */
 	using FUnlockTargetExists = bool (*)(FName Id);
 	XWCORE_API void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists);
+	/** 解锁物给玩家看的名字（星位图「点亮后」）：被解锁的系统登记；没登记或认不得返回空 */
+	using FUnlockTargetName = FString (*)(FName Id);
+	XWCORE_API void AddUnlockTargetName(EUnlockType Type, FUnlockTargetName Name);
+	XWCORE_API FString GetUnlockTargetName(EUnlockType Type, FName Id);
 
 	/**
 	 * 解锁标签（`C0-12`）：建筑、改良不被星点名，而是在自己的表里写带哪个 `Unlock.*` 标签，
@@ -131,5 +135,9 @@ struct XWCORE_API FXWReplacedRegistrar
 /** 在 .cpp 里用：`static FXWUnlockTargetRegistrar GReg(EUnlockType::Wonder, &WonderExists);` */
 struct XWCORE_API FXWUnlockTargetRegistrar
 {
-	FXWUnlockTargetRegistrar(EUnlockType Type, XWProgress::FUnlockTargetExists Exists) { XWProgress::AddUnlockTargetCheck(Type, Exists); }
+	FXWUnlockTargetRegistrar(EUnlockType Type, XWProgress::FUnlockTargetExists Exists, XWProgress::FUnlockTargetName Name = nullptr)
+	{
+		XWProgress::AddUnlockTargetCheck(Type, Exists);
+		if (Name) { XWProgress::AddUnlockTargetName(Type, Name); }
+	}
 };

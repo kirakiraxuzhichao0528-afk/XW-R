@@ -176,6 +176,7 @@ UI.Court.StarTitle,次の星
 UI.Court.TreeTech,知識
 UI.Court.TreeCivic,社会
 UI.Court.StarNone,{Tree}：未選択
+UI.Court.StarAuto,{Tree}：未選択（{Star}を自動で研究）
 UI.Court.StarYears,{Tree}：{Star} · あと{Years}年
 UI.Court.StarStuck,{Tree}：{Star} · 産出なし
 UI.Court.StarClick,左クリック：星位図を開く
@@ -246,7 +247,7 @@ UI.Court.Ignore.Ask.Probe,{Who}は自ら結論を出します
 UI.Court.EndLead,未処理の祈願が{N}件あります。終了後は以下のとおりに進みます：
 UI.Court.MoreRows,ほか{N}件
 UI.Court.UnusedVoid,未使用の勅令{Edicts}件・謁見{Summons}回は、終了後に失効します。
-UI.Court.StarRule,科学の次の星が未選択のため、終了後は規則が代わりに選びます。
+UI.Court.StarRule,次の星が未選択の幹があります。終了後は星表の順に自動で研究し、終われば次へ進みます。方向を変えるなら今、星位図で「研究に設定」を。
 UI.Court.Done,完了
 UI.Court.NotDone,未達成
 UI.Court.LastOracle,前回の神託
@@ -314,6 +315,7 @@ UI.Memorials.NoHead,内殿執事院には主事がおらず、ヨグが代読し
 UI.Memorials.Chamberlain,内殿執事長
 UI.Memorials.Reporter,報告者
 UI.Memorials.ReporterLine,報告者：{Who}
+UI.Memorials.Repeat,（同じ上奏が{N}通）
 UI.Memorials.Content,内容
 UI.Memorials.Proposal,付随する勅令
 UI.Memorials.ProposalNote,同時に発布 · 勅令枠を消費しない
@@ -459,6 +461,7 @@ UI.Talk.Step3,3 殿上へ
 UI.Talk.GroupAuthors,報告者
 UI.Talk.GroupOfficers,教廷の重臣（位階順）
 UI.Talk.More,他（{N}人）
+UI.Talk.Fold,折りたたむ
 UI.Talk.Picked,{N} / {Max}
 UI.Talk.UsesSummon,謁見を1回消費（残り{N}）
 UI.Talk.NoLimit,回数無制限
@@ -511,6 +514,7 @@ UI.Edict.FieldDeadline,期限
 UI.Edict.FieldMethod,方法
 UI.Edict.FieldResult,見込み結果
 UI.Edict.ByActor,担当者に一任
+UI.Edict.FieldUnset,未選択
 UI.Edict.Treasury,国庫 {N}
 UI.Edict.Change,変更
 UI.Edict.Swap,入れ替え
@@ -575,7 +579,7 @@ UI.OracleReveal.KeyEnterDo,順にめくる
 # C3 第 8 步：年报（规格-08 第六节）
 UI.YearReport.Title,第{N}年 年報
 UI.YearReport.NextCourt,次の臨世
-UI.YearReport.NextIn,{N}年後
+UI.YearReport.NextIn,第{Year}年の終了後
 UI.YearReport.NextNow,まもなく開始
 UI.YearReport.Oracle,神託
 UI.YearReport.OracleActive,進行中
@@ -606,7 +610,7 @@ UI.Hud.Year,第{N}年
 UI.Hud.EraNext,次の時代：{Era} · あと{N}人が{Rank}に昇る
 UI.Hud.Believers,自国の信徒以上 {A} / {B}人 · 全世界 {C} / {D}
 UI.Hud.Court,次の臨世
-UI.Hud.CourtIn,{N}年後
+UI.Hud.CourtIn,第{Year}年の終了後
 UI.Hud.CourtAfterYear,今年の終了後
 UI.Hud.CourtOracle,{Court} · 神託 {Card}
 UI.Hud.Oracle,神託
@@ -628,7 +632,7 @@ UI.Hud.TechTitle,研究
 UI.Hud.TechYears,{Node} {N}年
 UI.Hud.TechStalled,{Node} 停滞
 UI.Hud.TechNone,未選択
-UI.Hud.TechNoneRule,未選択：臨世を終える時に規則が代わりに選ぶ
+UI.Hud.TechNoneRule,未選択：毎年の初めに星表の順で自動研究。方向を変えるには臨世で星位図の「研究に設定」を
 UI.Hud.Outer,外なる神
 UI.Hud.OuterValue,{N} / {M}
 UI.Hud.OuterNone,地上にはまだ外なる神がいない。

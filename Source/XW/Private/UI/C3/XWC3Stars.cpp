@@ -622,7 +622,11 @@ namespace XWC3StarsImpl
 			[HeadBox(SNew(SGlyph).Glyph(Gl).Size(70.f).Tint(Tn).bMedal(true), NodeName(&N),
 				Join({ KindName(N), EraName(N.Era), XWTheme::Fmt(TEXT("UI.Stars.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(N.Cost)), TEXT("Fuel"), FuelName(N.Tree)) }), S(N.Description))];
 		}
-		// X9 设为研究（只在临世里）
+		// X9 设为研究（只在临世里；平时写一行在哪定）
+		if (!XWCourtDay::IsInCourt(Wd) && St != EStar::Lit)
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 8.f)[Label(T(TEXT("UI.Stars.SetInCourt")), Sans(ESize::S), Dim, true, 480.f)];
+		}
 		if (XWCourtDay::IsInCourt(Wd) && St != EStar::Lit)
 		{
 			const FProgressNode* Miss = MissingPrereq(Wd, P, N);
@@ -642,7 +646,7 @@ namespace XWC3StarsImpl
 		}
 		// X10 研究进度
 		{
-			const float Inv = P.GetInvested(N.Id), Year = PerYear(Wd, N.Tree);
+			const float Inv = St == EStar::Lit ? N.Cost : P.GetInvested(N.Id), Year = PerYear(Wd, N.Tree);   // 点亮的算满（研完投入不留）
 			FText Concl;
 			if (St == EStar::Lit) { Concl = T(TEXT("UI.Stars.Lit")); }
 			else if (St == EStar::Current) { const int32 Y = YearsLeft(Wd, P, N); Concl = Y < 0 ? T(TEXT("UI.Stars.NoProgress")) : XWTheme::Fmt(TEXT("UI.Stars.AboutYears"), TEXT("N"), XWText::Int(Y)); }

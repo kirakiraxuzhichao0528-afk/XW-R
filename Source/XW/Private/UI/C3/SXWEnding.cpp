@@ -121,7 +121,9 @@ namespace XWC3EndingImpl
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(T(TEXT("UI.Ending.Kind")), KindFont, Dim)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)
 				[SNew(STextBlock).Text(XWText::Get(*(TEXT("UI.Ending.Title.") + Id))).Font(BigFont).ColorAndOpacity(FSlateColor(Cream)).ShadowOffset(FVector2D(0.0, 6.0)).ShadowColorAndOpacity(Ink)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 22.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::ExtraLarge), God)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, W.EndingSlayer.IsEmpty() ? 22.f : 6.f)[Label(XWText::Get(*(TEXT("UI.Ending.Flavor.") + Id)), Kai(ESize::ExtraLarge), God)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 22.f)   // 被人杀的写凶手
+				[SNew(SBox).Visibility(W.EndingSlayer.IsEmpty() || IsWorldEnd(CauseRef()) ? EVisibility::Collapsed : EVisibility::HitTestInvisible)[Label(XWTheme::Fmt(TEXT("UI.Ending.Slayer"), TEXT("Who"), FText::FromString(W.EndingSlayer)), Kai(ESize::L), Cream)]]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 				[
 					SNew(SHorizontalBox)
@@ -183,9 +185,11 @@ namespace XWC3EndingImpl
 		const FName EndCause = IsWorldEnd(CauseRef()) || W.StoryState.EndingCause.IsNone() ? CauseRef() : W.StoryState.EndingCause;
 		const FString Key = (IsWorldEnd(CauseRef()) ? TEXT("Reign.End.") : TEXT("Reign.Death.")) + EndCause.ToString();
 		const FPerson* Hero = W.GetEntities().FindPerson(W.GetProtagonist());
+		const FDeceasedRecord* HeroGone = W.Deceased.Find(W.GetProtagonist());   // 化身死了：名字在故人档案里
 		const FText EndLine = XWText::Get(XWText::Has(*Key) ? *Key : TEXT("Reign.Death.Other"));
 		FString EndText = EndLine.ToString();
-		EndText.ReplaceInline(TEXT("{Hero}"), Hero ? *Hero->Name : TEXT(""));
+		EndText.ReplaceInline(TEXT("{Hero}"), Hero ? *Hero->Name : HeroGone ? *HeroGone->Name : TEXT(""));
+		if (!IsWorldEnd(CauseRef()) && !W.EndingSlayer.IsEmpty()) { EndText += XWText::Fmt(TEXT("UI.Ending.SlayerLine"), TEXT("Who"), FText::FromString(W.EndingSlayer)); }   // 写凶手
 		EndText.ReplaceInline(TEXT("{Year}"), *FString::FromInt(YearOf(W, W.GetCurrentTurn())));
 		EndText.ReplaceInline(TEXT("{Count}"), *FString::FromInt(XWOuterGods::CountAwakeOnEarth(W)));
 		// 终局自成一组（与各时代组同一种块头与缩进，不做组外的孤儿行）

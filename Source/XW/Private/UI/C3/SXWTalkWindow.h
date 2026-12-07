@@ -48,6 +48,8 @@ namespace XWC3Talk
 	bool CouncilOwnsMain();
 	/** 召见 / 密室小议的三步页（Kind = Summons / SmallCouncil） */
 	TSharedRef<SWidget> MakeSummonsPage(const TWeakPtr<SXWCourtShell>& Shell, FName Kind);
+	/** 外壳转来的键（召见 / 密室小议的选人、选议题页）：Enter = 下一步 / 上殿 */
+	FReply OnPickKey(const FKeyEvent& E);
 	/**
 	 * 临世之间召见（每年 SummonsPerYear 位，只召见和突发案有关的人）：下敕令「召见」（议题是他那一卷突发案），在弹卡层开一扇群聊窗，谈完或 Esc 关掉；
 	 * 不开临世。CanSummonInYear 照规则检查，不行时 OutWhy 写原因

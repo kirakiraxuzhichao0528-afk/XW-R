@@ -81,6 +81,9 @@ namespace
 		case EUnlockType::Policy:   // 国策
 			if (const FPolicyDef* D = XWPolicies::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->Description; }
 			break;
+		case EUnlockType::Institution:   // 机构：名字由制度登记（一颗星可能立同一阶的几个）
+			if (const FString Name = XWProgress::GetUnlockTargetName(U.Type, U.Id); !Name.IsEmpty()) { Out.Name = Name; Out.Text = XWText::Str(TEXT("StarChart.UnlockInstitution")); }
+			break;
 		case EUnlockType::SkillGrade:
 			Out.Name = XWText::Fmt(TEXT("StarChart.UnlockSkillGradeName"), TEXT("Grade"), FText::FromName(U.Id));
 			Out.Text = XWText::Str(TEXT("StarChart.UnlockSkillGrade"));

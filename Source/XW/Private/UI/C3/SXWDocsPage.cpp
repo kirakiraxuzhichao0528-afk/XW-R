@@ -275,13 +275,27 @@ namespace XWC3DocsImpl
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
 		FPersonHandle First;
 		FText Prop;
+		struct FSaid { FPersonHandle Author; FString Text; int32 Count = 1; };
+		TArray<FSaid> Saids;   // 同一人一字不差的几道（请安这类）并成一段，写「同样的 N 道」
+		for (int32 Id : C.Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(*W, Id);
+			if (!M) { continue; }
+			const FString Said = XWMemorials::RenderSaid(*W, *M);
+			if (FSaid* Same = Saids.FindByPredicate([M, &Said](const FSaid& S) { return S.Author == M->Author && S.Text == Said; })) { ++Same->Count; }
+			else { Saids.Add({ M->Author, Said, 1 }); }
+		}
+		for (const FSaid& S : Saids)
+		{
+			if (Saids.Num() > 1) { Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, S.Author))), Sans(ESize::S), Dim)]; }
+			Body->AddSlot().AutoHeight()[Label(FText::FromString(S.Text), BF, Cream, true, 520.f)];
+			if (S.Count > 1) { Body->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.Repeat"), TEXT("N"), XWText::Int(S.Count)), Sans(ESize::S), Dim)]; }
+		}
 		for (int32 Id : C.Memorials)
 		{
 			const FMemorial* M = XWMemorials::Find(*W, Id);
 			if (!M) { continue; }
 			if (!First.IsSet()) { First = M->Author; }
-			if (C.Memorials.Num() > 1) { Body->AddSlot().AutoHeight().Padding(0.f, 6.f, 0.f, 2.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(XWFamily::GetDisplayName(*W, M->Author))), Sans(ESize::S), Dim)]; }
-			Body->AddSlot().AutoHeight()[Label(FText::FromString(XWMemorials::RenderSaid(*W, *M)), BF, Cream, true, 520.f)];
 			if (Prop.IsEmpty() && M->Proposal.Verb != ECommandVerb::Num)
 			{
 				const FEdictDef* E = M->Proposal.Id.IsNone() ? XWEdicts::FindByVerb(M->Proposal.Verb) : XWEdicts::Find(M->Proposal.Id);
@@ -292,7 +306,7 @@ namespace XWC3DocsImpl
 		FString From = First.IsSet() ? XWFamily::GetDisplayName(*W, First) : FString();
 		if (O) { From += TEXT(" · ") + XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))).ToString(); }
 		const FText Subject = XWC3Court::SubjectName(C);
-		if (!Subject.IsEmpty()) { From += TEXT(" · ") + Subject.ToString(); }
+		if (!Subject.IsEmpty() && C.Subject != FNetNode::Of(First)) { From += TEXT(" · ") + Subject.ToString(); }   // 说的是他自己（谢恩、请安）：名字不写两遍
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
 			[

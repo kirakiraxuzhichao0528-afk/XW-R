@@ -86,6 +86,9 @@ public:
 	virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override;
 
 private:
+	/** 焦点停在宿主里的钮上（点过就留在它身上，Enter 成了再按一次它）或丢了（钮随换步骤拆掉）：收回宿主，键照层次交给最上面那一页 */
+	void KeepKeyFocus();
+
 	struct FTip
 	{
 		TSharedPtr<SWidget> Widget;

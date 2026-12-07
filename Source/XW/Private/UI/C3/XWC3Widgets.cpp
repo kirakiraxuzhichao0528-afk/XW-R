@@ -27,6 +27,17 @@ namespace XWC3
 
 	namespace
 	{
+		/** 钮上的字放不下（长文案、日文）：先收字距，再一号一号缩，至多缩到 14 */
+		void FitFont(const FText& InText, float Avail, FSlateFontInfo& Font)
+		{
+			if (InText.IsEmpty() || !FSlateApplication::IsInitialized() || !FSlateApplication::Get().GetRenderer()) { return; }
+			const TSharedRef<FSlateFontMeasure> M = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+			auto Width = [&M, &InText](const FSlateFontInfo& F) { return static_cast<float>(M->Measure(InText, F).X); };
+			if (Width(Font) <= Avail) { return; }
+			Font.LetterSpacing = 0;
+			while (Width(Font) > Avail && Font.Size > 14.f) { Font.Size -= 1.f; }
+		}
+
 		const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("WhiteBrush"); }
 		const FSlateBrush* None() { return FCoreStyle::Get().GetBrush("NoBrush"); }
 		const FSlateBrush* Round(float Radius)
@@ -276,6 +287,7 @@ namespace XWC3
 		}
 		F.LetterSpacing = 180;   // 4px
 		if (InArgs._Width > 0.f) { Size.X = InArgs._Width; }
+		FitFont(InArgs._Text, Size.X * (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark ? 0.74f : 0.86f), F);   // 缎带两头是尾巴：字只在中间那段
 		const float FoldDrop = K == EButton::FoldMain ? 16.f : K == EButton::FoldDark ? 13.f : 0.f;   // 折尾往下垂的那一截：字放在缎带本身上
 		Style.SetNormalPadding(FMargin(0.f, 0.f, 0.f, FoldDrop)).SetPressedPadding(FMargin(0.f, 2.f, 0.f, FoldDrop - 2.f));   // 按下沉 2px
 		const bool bEnabled = InArgs._bEnabled;
@@ -285,7 +297,7 @@ namespace XWC3
 			[
 				SNew(SBox).WidthOverride(Size.X).HeightOverride(Size.Y)
 				[
-					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).HAlign(HAlign_Center).VAlign(VAlign_Center)
+					SAssignNew(Button, SButton).ButtonStyle(&Style).IsEnabled(bEnabled).IsFocusable(false).HAlign(HAlign_Center).VAlign(VAlign_Center)   // 点了不留焦点：Enter 归这一页
 					.OnClicked_Lambda([OnClicked]() { OnClicked.ExecuteIfBound(); return FReply::Handled(); })
 					[
 						SNew(SBox).Padding(FMargin(0.f, (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark) ? 10.f : 0.f, InArgs._TextShift * 2.f, 0.f))   // 缎带钮：楷体行框下沿留得多，字看着偏上，往下挪 6 落在正面中线
@@ -1026,13 +1038,13 @@ namespace XWC3
 					+ SOverlay::Slot().HAlign(HAlign_Right)[Fill(Gold, 18.f, 22.f)]
 				];
 		};
-		// 样张 11 .rep：端正的纸页（3 黑边 + 2 内线 + 深底）；不借批阅文书桌上那张歪放的纸 docs/paper（整页会是斜的）
+		// 端正的纸页（3 黑边 + 2 木色内线 + 纸色底，卷上的字是木墨色）；密令卷是面板色底、银字。不借批阅文书桌上那张歪放的纸 docs/paper（整页会是斜的）
 		TSharedRef<SWidget> Paper = bDark
 			? StaticCastSharedRef<SWidget>(SNew(SOverlay) + SOverlay::Slot()[Fill(Ink2, 0.f, 0.f)] + SOverlay::Slot().Padding(3.f)[Fill(Panel, 0.f, 0.f)])
 			: StaticCastSharedRef<SWidget>(SNew(SOverlay)
-				+ SOverlay::Slot()[Fill(FLinearColor::FromSRGBColor(FColor(0x0a, 0x08, 0x0b)), 0.f, 0.f)]
-				+ SOverlay::Slot().Padding(3.f)[Fill(FLinearColor::FromSRGBColor(FColor(0x3d, 0x33, 0x40)), 0.f, 0.f)]
-				+ SOverlay::Slot().Padding(5.f)[Fill(FLinearColor::FromSRGBColor(FColor(23, 19, 26, 245)), 0.f, 0.f)]);
+				+ SOverlay::Slot()[Fill(Ink, 0.f, 0.f)]
+				+ SOverlay::Slot().Padding(3.f)[Fill(WoodLine, 0.f, 0.f)]
+				+ SOverlay::Slot().Padding(5.f)[Fill(FLinearColor::FromSRGBColor(FColor(0xe9, 0xdc, 0xbc)), 0.f, 0.f)]);
 		return SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Rod()]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -1115,7 +1127,8 @@ namespace XWC3
 			[SNew(SBorder).BorderImage(&Cap).Padding(FMargin(6.f, 1.f))[Label(P.Key, Sans(ESize::ExtraSmall), Cream)]];
 			H->AddSlot().AutoWidth().VAlign(VAlign_Center)[Label(P.Text, Sans(ESize::ExtraSmall), Dim)];
 		}
-		return H;
+		static FSlateRoundedBoxBrush Back(WithAlpha(XWTheme::Ink, 0.62f), 4.f);   // 压在地图上也看得清（选首都这类贴地图的页）
+		return SNew(SBorder).BorderImage(&Back).Padding(FMargin(0.f, 3.f, 10.f, 3.f))[H];
 	}
 	// --- 临世外壳的部件 ---------------------------------------
 

@@ -234,7 +234,7 @@ namespace
 		bool bOwed = false;
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
 		{
-			for (const FRelationTie& T : Book->Ties) { if (XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }
+			for (const FRelationTie& T : Book->Ties) { if (T.Target.Kind == ENetNodeKind::City && XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }   // 欠饷记在人对城上
 		}
 		return bOwed && XWNetwork::Get(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King)) >= Line;
 	}
@@ -544,7 +544,11 @@ FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 	if (Case.bFoundFalse) { return FName(TEXT("Act.Reject")); }   // 令查查出不实：建议驳
 	bool bProposal = false;
 	for (int32 Id : Case.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id); M && M->Proposal.IsSet()) { bProposal = true; } }
-	return bProposal ? FName(TEXT("Act.Approve")) : Case.Owner.IsSet() ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Ignore"));
+	if (bProposal) { return FName(TEXT("Act.Approve")); }
+	if (!Case.Owner.IsSet()) { return FName(TEXT("Act.Ignore")); }
+	const FCaseActionDef* Delegate = FindAction(FName(TEXT("Act.Delegate")));
+	const bool bCanDelegate = Delegate && (Delegate->Requires.IsNone() || XWInstitutions::IsFounded(World, Case.Civ, Delegate->Requires));
+	return bCanDelegate ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Approve"));   // 委派要先立内政部；没立照托管的兜底建议准
 }
 
 bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy, FPersonHandle Delegate)

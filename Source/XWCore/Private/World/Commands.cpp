@@ -625,6 +625,46 @@ namespace
 	FCommandResult CheckForEdictDraft(const FXWWorld& World, const FXWCommand& C) { return XWCommand::Check(World, C); }
 	struct FEdictCheckerRegistrar { FEdictCheckerRegistrar() { XWEdicts::SetCommandChecker(&CheckForEdictDraft); } } GEdictChecker;
 
+	/** 神战、远征现在下不下得成：有一位能打、没人在打的在地上的神（编队在单子上再挑）；远征照化身与亚当这一队判 */
+	bool CheckGodWarList(const FXWWorld& World, FCivilizationHandle Civ, FName EdictId, FString* OutWhy)
+	{
+		EGodWarResult R = EGodWarResult::NoGod;
+		if (EdictId == FName(TEXT("ShubExpedition")))
+		{
+			TArray<FPersonHandle> Team;
+			if (World.GetEntities().FindPerson(World.GetProtagonist())) { Team.Add(World.GetProtagonist()); }
+			if (World.GetEntities().FindPerson(World.Adam)) { Team.AddUnique(World.Adam); }
+			R = XWGodWar::CheckExpedition(World, Civ, Team);
+		}
+		else
+		{
+			TArray<FGodHandle> Gods;
+			World.GetGods().GetAllGods(Gods);
+			for (FGodHandle G : Gods)
+			{
+				const EGodWarResult One = XWGodWar::Check(World, Civ, G, TArray<FPersonHandle>());
+				if (One == EGodWarResult::NoTeam) { R = EGodWarResult::Ok; break; }   // 神在、没人在打：编队留给单子
+				if (R == EGodWarResult::NoGod) { R = One; }
+			}
+		}
+		if (R != EGodWarResult::Ok && OutWhy) { *OutWhy = XWText::Str(*(FString(TEXT("UI.GodWar.Result.")) + GetGodWarResultId(R))); }
+		return R == EGodWarResult::Ok;
+	}
+
+	/** 开拓类照派人树列候选（只列不派），有一队带人的就算下得成；神战、远征另判 */
+	bool CheckListEdict(const FXWWorld& World, FCivilizationHandle Civ, FName EdictId, FString* OutWhy)
+	{
+		if (EdictId == FName(TEXT("GodWar")) || EdictId == FName(TEXT("ShubExpedition"))) { return CheckGodWarList(World, Civ, EdictId, OutWhy); }
+		FXWWorld& Listing = const_cast<FXWWorld&>(World);   // 列候选模式不派人、不改世界（Rules.h ListExpandCandidates）
+		const FName List = EdictId == FName(TEXT("Explore")) ? FName(TEXT("SendExplore")) : EdictId;
+		TArray<XWRules::FExpandCandidate> All;
+		XWRules::ListExpandCandidates(Listing, Civ, List, All, true);
+		for (const XWRules::FExpandCandidate& X : All) { if (X.Edict == EdictId && X.Team.Num() > 0) { return true; } }
+		if (OutWhy) { *OutWhy = XWRules::GetExpandBlockReason(Listing, Civ, EdictId); }
+		return false;
+	}
+	struct FListCheckerRegistrar { FListCheckerRegistrar() { XWEdicts::SetListChecker(&CheckListEdict); } } GListChecker;
+
 	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级） */
 	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile)
 	{

@@ -9,6 +9,7 @@ StarChart.UnlockBuilding,建物：{Yields}
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
+StarChart.UnlockInstitution,機関：点灯の翌年に首都で設立される
 StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
 StarChart.UnlockSkillGrade,書庫の系統で研究点が貯まるとこの級の構築術式を得る
 StarChart.EffectsName,星の効果

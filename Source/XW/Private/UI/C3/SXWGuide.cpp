@@ -105,6 +105,8 @@ namespace XWC3GuideImpl
 		return SNew(SBox).WidthOverride(Size).HeightOverride(Size)[SNew(SImage).Image(XWTheme::Image(TEXT("deco/yog")))];
 	}
 
+	constexpr float BarWidth = 1000.f;
+
 	/** 必走的一步：压暗别处、只亮那一项（外面一圈金虚线框 + 一支箭），屏幕下方一条犹格的话，「下一步」 */
 	class SMustOverlay : public SCompoundWidget
 	{
@@ -119,7 +121,10 @@ namespace XWC3GuideImpl
 		virtual bool SupportsKeyboardFocus() const override { return true; }
 	private:
 		int32 Step = 0;
+		TSharedPtr<SWidget> Bar;
 		bool TargetRect(const FGeometry& Geo, FVector2f& OutPos, FVector2f& OutSize) const;
+		/** 话条平时贴屏幕下方；亮的那一项被它压住（左下的「敕令」这类）就挪到上方 */
+		FMargin BarPadding() const;
 	};
 
 	void Advance();
@@ -171,11 +176,26 @@ namespace XWC3GuideImpl
 	void SMustOverlay::Construct(const FArguments& A)
 	{
 		Step = A._Step;
+		Bar = SNew(SBox).WidthOverride(BarWidth)[SayBar(Step)];
 		ChildSlot
 		[
 			SNew(SOverlay)
-			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 0.f, 26.f))[SNew(SBox).WidthOverride(1000.f)[SayBar(Step)]]
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(TAttribute<FMargin>::CreateSP(this, &SMustOverlay::BarPadding))[Bar.ToSharedRef()]
 		];
+	}
+
+	FMargin SMustOverlay::BarPadding() const
+	{
+		const FGeometry& Mine = GetTickSpaceGeometry();
+		const FVector2f S = FVector2f(Mine.GetLocalSize());
+		const float Bottom = FMath::Max(0.f, S.Y - 26.f - static_cast<float>(Bar.IsValid() ? Bar->GetDesiredSize().Y : 0.0));
+		FVector2f P, Z;
+		if (TargetRect(Mine, P, Z))
+		{
+			const float L = (S.X - BarWidth) * 0.5f, R = L + BarWidth;
+			if (P.X < R && P.X + Z.X > L && P.Y + Z.Y > Bottom) { return FMargin(0.f, 90.f, 0.f, 0.f); }
+		}
+		return FMargin(0.f, Bottom, 0.f, 0.f);
 	}
 
 	bool SMustOverlay::TargetRect(const FGeometry& Geo, FVector2f& OutPos, FVector2f& OutSize) const
@@ -244,7 +264,7 @@ namespace XWC3GuideImpl
 		FSession& S = Session();
 		if (S.Showing != INDEX_NONE || S.Queue.Num() == 0) { return; }
 		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(true);
-		if (!H.IsValid()) { return; }
+		if (!H.IsValid() || H->HasAny(SXWLayerHost::ELayer::Modal)) { return; }   // 布告卡这类模态开着：等它关了再出（TickGuide 接着试），不叠在一起
 		S.Showing = S.Queue[0];
 		S.Queue.RemoveAt(0);
 		S.Overlay = SNew(SMustOverlay).Step(S.Showing);
@@ -368,6 +388,7 @@ namespace XWC3GuideImpl
 			S.Queue.Reset();
 			return true;
 		}
+		if (S.Showing == INDEX_NONE && S.Queue.Num() > 0) { ShowNext(); }   // 等模态关了的那一步
 		for (const FStep& St : All())
 		{
 			if (St.Group != FName(TEXT("Hint")) || St.When != FName(TEXT("Hover")) || Done(St)) { continue; }

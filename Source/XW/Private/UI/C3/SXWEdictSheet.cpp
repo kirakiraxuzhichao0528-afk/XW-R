@@ -611,6 +611,8 @@ namespace XWC3EdictImpl
 		}
 		virtual bool SupportsKeyboardFocus() const override { return true; }
 		virtual FReply OnKeyDown(const FGeometry& Geo, const FKeyEvent& E) override { return XWC3Edict::OnKey(E); }
+		/** 点在哪一张上，刷新就重画哪一张（开发命令重开临世后可能留着两张，点了屏上这张却重画了另一张，看着「点了进不去」） */
+		virtual FReply OnPreviewMouseButtonDown(const FGeometry&, const FPointerEvent&) override { Live() = StaticCastSharedRef<SSheet>(AsShared()); return FReply::Unhandled(); }
 		void Rebuild()
 		{
 			Body->SetContent(Step() == 0 ? MakeBrief() : MakeFull());
@@ -833,7 +835,7 @@ namespace XWC3EdictImpl
 					const FText Sub = !bOn ? Why : !TeamSub.IsEmpty() ? TeamSub : E->Gold > 0.f ? XWTheme::Fmt(TEXT("UI.Edict.Treasury"), TEXT("N"), XWText::Int(FMath::RoundToInt(E->Gold))) : FText::GetEmpty();
 					Row->AddSlot().Padding(0.f, 0.f, 12.f, 12.f)
 					[
-						SNew(SBox).WidthOverride(214.f).HeightOverride(78.f)
+						SNew(SBox).WidthOverride(214.f).MinDesiredHeight(78.f)   // 灰卡的原因长就往下长，不出卡底
 						[
 							SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(bOn)
 							.OnHovered_Lambda([Id]() { HoverEdict() = Id; })
@@ -978,9 +980,10 @@ namespace XWC3EdictImpl
 			for (const FChoice& Ch : Cs)
 			{
 				const bool bPicked = XWEdicts::IsPicked(*D, Field, Ch, Draft());
+				const bool bBlocked = !Ch.Blocked.IsEmpty();   // 照挑了的对象判挑不了：灰着写原因（和下达时的检查一致）
 				L->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
-					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([Field, Ch]()
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(!bBlocked).OnClicked_Lambda([Field, Ch]()
 					{
 						if (const FEdictDef* Dd = Def()) { XWEdicts::ApplyField(*Dd, Field, Ch, Draft()); }
 						Err().Reset();
@@ -994,8 +997,8 @@ namespace XWC3EdictImpl
 						+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
 						[
 							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bPicked ? GoldLight : Cream, true, 220.f)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::ExtraSmall), Dim)]
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bBlocked ? Dim : bPicked ? GoldLight : Cream, true, 220.f)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(bBlocked ? Ch.Blocked : Ch.Sub, Sans(ESize::ExtraSmall), bBlocked ? Bad : Dim, bBlocked, 150.f)]
 						]
 					]
 				];
@@ -1208,6 +1211,14 @@ namespace XWC3EdictImpl
 				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.GodWar.FieldCost")), ValueText(XWC3GodWar::CostValue(D->Id), false), FText::GetEmpty(), FSimpleDelegate())];
 			}
 			if (!bTeam && D->Target != EEdictTarget::None) { Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget")), ValueText(TargetText(*D)), XWText::Get(TEXT("UI.Edict.Change")), Back(3))]; }
+			for (FName Field : bTeam ? TArray<FName>() : D->Fields)   // 第三步挑的栏（官职、职守、国策……）也写上卷；金额在预算栏，全体官员、别国、故人不用挑
+			{
+				if (Field == FName(TEXT("Amount")) || Field == FName(TEXT("Officials")) || Field == FName(TEXT("Foreign")) || Field == FName(TEXT("Deceased"))) { continue; }
+				TArray<FChoice> Cs;
+				XWEdicts::ListFieldChoices(*W, XWC3Court::YogCiv(), *D, Field, Draft(), Cs);
+				const FChoice* Picked = Cs.FindByPredicate([D, Field](const FChoice& C) { return XWEdicts::IsPicked(*D, Field, C, Draft()); });
+				Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(*(TEXT("Edict.Field.Name.") + Field.ToString())), ValueText(Picked ? Picked->Name : XWText::Get(TEXT("UI.Edict.FieldUnset")), Picked != nullptr), XWText::Get(TEXT("UI.Edict.Change")), Back(3))];
+			}
 			if (!bTeam && IsExpandEdict(D->Id) && Candidates().IsValidIndex(CandPick()))   // 开拓类挑的那条候选
 			{
 				const XWRules::FExpandCandidate& X = Candidates()[CandPick()];

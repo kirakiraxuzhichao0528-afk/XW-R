@@ -1070,6 +1070,8 @@ Edict.Field.CaseNo,第 {N} 号案
 Edict.Field.NoChoice,眼下没有可选的{Field}
 Edict.Field.NoActor,眼下没有能承办的人
 Edict.Field.NoTarget,眼下没有能下的对象
+Edict.Field.WhyOfOne,{Who}：{Why}
+Edict.Field.WhyOfMany,{N} 人均不符合（{Who}：{Why}）
 Edict.Field.Name.Office,官职
 Edict.Field.Name.Duty,职守
 Edict.Field.Name.Policy,国策

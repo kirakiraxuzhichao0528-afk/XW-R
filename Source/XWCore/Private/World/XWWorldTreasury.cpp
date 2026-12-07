@@ -261,6 +261,11 @@ static void TickResearch(FXWWorld& World, FCivilizationHandle CivHandle, const F
 			Done.Id = Completed;
 			XWEvents::Note(World, MoveTemp(Done));
 			Civ = World.GetEntities().FindCivilization(CivHandle);
+			if (!bKingDecides && Civ && Civ->Progress.GetCurrentResearch(Tree).IsNone())   // 代选的国研完当场接下一颗，界面上不空着一年
+			{
+				const FName Next = XWProgress::PickNextResearch(Tree, Civ->Progress, Trees);
+				if (!Next.IsNone()) { XWProgress::SetResearch(Next, Civ->Progress, Trees); }
+			}
 		}
 	}
 

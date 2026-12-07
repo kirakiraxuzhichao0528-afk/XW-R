@@ -171,7 +171,8 @@ namespace XWC3Court
 			if (!N)
 			{
 				bAnyEmpty = true;
-				Line = XWTheme::Fmt(TEXT("UI.Court.StarNone"), TEXT("Tree"), TreeName);
+				const FProgressNode* Pick = W->GetTrees().FindNode(XWProgress::PickNextResearch(Tree, C->Progress, W->GetTrees()));   // 空着由规则照星表次序接
+				Line = Pick ? XWTheme::Fmt(TEXT("UI.Court.StarAuto"), TEXT("Tree"), TreeName, TEXT("Star"), FText::FromString(Pick->DisplayName)) : XWTheme::Fmt(TEXT("UI.Court.StarNone"), TEXT("Tree"), TreeName);
 			}
 			else
 			{

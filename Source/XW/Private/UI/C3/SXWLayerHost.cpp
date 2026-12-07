@@ -213,8 +213,14 @@ FReply SXWLayerHost::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent
 
 FReply SXWLayerHost::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 {
-	// 菜单与提示先关；再让最上面那一页自己处理（外壳的 Enter、上下键，子页里 Esc 回入口），它不要再按层关
-	if (E.GetKey() == EKeys::Escape && (MenuRoot->GetVisibility() != EVisibility::Collapsed || Tips[0].Widget.IsValid())) { CloseTop(); return FReply::Handled(); }
+	// 菜单、钉住的提示先关；没钉住的悬停提示顺手收起、Esc 照常往下交（鼠标还停在词上，只关提示它马上又弹回来，面板就永远关不掉）
+	// 再让最上面那一页自己处理（外壳的 Enter、上下键，子页里 Esc 回入口），它不要再按层关
+	if (E.GetKey() == EKeys::Escape)
+	{
+		const bool bPinnedTip = (Tips[0].Widget.IsValid() && Tips[0].bPinned) || (Tips[1].Widget.IsValid() && Tips[1].bPinned);
+		if (MenuRoot->GetVisibility() != EVisibility::Collapsed || bPinnedTip) { CloseTop(); return FReply::Handled(); }
+		if (Tips[0].Widget.IsValid()) { CloseTips(1); }
+	}
 	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page })
 	{
 		if (Stacks[static_cast<int32>(L)].Num() == 0) { continue; }
@@ -331,11 +337,28 @@ void SXWLayerHost::CloseMenu()
 	MenuRoot->SetVisibility(EVisibility::Collapsed);
 }
 
+void SXWLayerHost::KeepKeyFocus()
+{
+	if (!FSlateApplication::IsInitialized()) { return; }
+	const TSharedPtr<SWidget> Focused = FSlateApplication::Get().GetKeyboardFocusedWidget();
+	if (Focused.Get() == this) { return; }
+	if (Focused.IsValid())
+	{
+		const FName Type = Focused->GetType();
+		if (Type != FName(TEXT("SButton")) && Type != FName(TEXT("SCheckBox"))) { return; }   // 打字框、自己接键的页（横幅、布告卡……）不动
+		bool bMine = false;
+		for (TSharedPtr<SWidget> P = Focused; P.IsValid(); P = P->GetParentWidget()) { if (P.Get() == this) { bMine = true; break; } }
+		if (!bMine) { return; }
+	}
+	TakeFocus();
+}
+
 void SXWLayerHost::Tick(const FGeometry& Geo, const double Now, const float Dt)
 {
 	SCompoundWidget::Tick(Geo, Now, Dt);
 	LastGeo = Geo;
 	DPIScale = DesignScale(FVector2D(Geo.GetLocalSize()));
+	KeepKeyFocus();
 
 	// 悬停：没钉住的，鼠标离开来源、提示（以及它上面那一层）就收起；停在提示上 1.5 秒钉住
 	for (int32 I = 1; I >= 0; --I)

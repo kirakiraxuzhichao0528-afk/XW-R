@@ -133,7 +133,7 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 		}
 	}
 
-	void DutyChoices(const FXWWorld& World, FCivilizationHandle Civ, TArray<FEdictChoice>& Out)
+	void DutyChoices(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
 	{
 		for (FName Duty : GetDutyKinds())
 		{
@@ -143,6 +143,14 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 			C.Name = TextOr(TEXT("InstitutionDuties.") + Duty.ToString() + TEXT(".Name"), Duty.ToString());
 			const FPersonHandle Now = XWInstitutions::GetAssignee(World, Civ, Duty);
 			C.Sub = Now.IsSet() ? FText::FromString(XWText::Fmt(TEXT("Edict.Field.DutyNow"), TEXT("Who"), PersonName(World, Now))) : XWText::Get(TEXT("Edict.Field.DutyEmpty"));
+			if (Draft.Target.IsSet())   // 挑了人：这件职守他担不担得了（首都的事要人在首都、武官常年在外……）
+			{
+				FXWCommand Try = Draft;
+				Try.Ids.Reset();
+				Try.Ids.Add(Duty);
+				const FCommandResult R = CheckAssignDuty(World, Civ, Try);
+				if (!R.bOk) { C.Blocked = FText::FromString(R.Text); }
+			}
 			Out.Add(MoveTemp(C));
 		}
 	}
@@ -347,6 +355,7 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 	}
 
 	FCommandChecker& CommandChecker() { static FCommandChecker F = nullptr; return F; }
+	FListChecker& ListChecker() { static FListChecker F = nullptr; return F; }
 
 	/** 试金额：国库有多少拿多少，至多 50（预算类、借贷、援助、收买的「有没有能下的」） */
 	float TryAmount(const FXWWorld& World, FCivilizationHandle Civ)
@@ -383,8 +392,11 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 				FirstWhy = GetPolicyResultName(Why);
 			}
 			if (Cs.Num() == 0 && FirstWhy.IsEmpty()) { FirstWhy = XWText::Fmt(TEXT("Edict.Field.NoChoice"), TEXT("Field"), XWText::Get(*(TEXT("Edict.Field.Name.") + Fields[Index].ToString()))); }
-			for (int32 I = 0; I < Cs.Num() && I < TryChoices; ++I)
+			int32 Tried = 0;
+			for (int32 I = 0; I < Cs.Num() && Tried < TryChoices; ++I)
 			{
+				if (!Cs[I].Blocked.IsEmpty()) { if (FirstWhy.IsEmpty()) { FirstWhy = Cs[I].Blocked.ToString(); } continue; }   // 照对象已判挑不了的不占试的次数
+				++Tried;
 				FXWCommand Next = Draft;
 				ApplyField(Def, Fields[Index], Cs[I], Next);
 				if (TryFields(World, Civ, Def, Fields, Index + 1, Next, OutDraft, FirstWhy)) { return true; }
@@ -473,7 +485,7 @@ void ListFieldChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdi
 {
 	Out.Reset();
 	if (Field == FOffice) { OfficeChoices(World, Civ, Draft, Out); }
-	else if (Field == FDuty) { DutyChoices(World, Civ, Out); }
+	else if (Field == FDuty) { DutyChoices(World, Civ, Draft, Out); }
 	else if (Field == FPolicy) { PolicyChoices(World, Civ, Def, Out); }
 	else if (Field == FLuxury) { LuxuryChoices(World, Civ, Out); }
 	else if (Field == FItem) { ItemChoices(World, Civ, Out); }
@@ -551,10 +563,14 @@ FXWCommand MakeCommand(const FXWWorld& World, const FEdictDef& Def, const FXWCom
 }
 
 void SetCommandChecker(FCommandChecker Checker) { CommandChecker() = Checker; }
+void SetListChecker(FListChecker Checker) { ListChecker() = Checker; }
 
 bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FXWCommand* OutDraft, FString* OutWhy)
 {
-	if (IsExpand(Def.Id) || Def.Id == FName(TEXT("GodWar")) || Def.Id == FName(TEXT("ShubExpedition"))) { return true; }   // 各自的清单判
+	if (IsExpand(Def.Id) || Def.Id == FName(TEXT("GodWar")) || Def.Id == FName(TEXT("ShubExpedition")))   // 各自的清单判（指令层登记）；草稿由谕令单照候选填
+	{
+		return !ListChecker() || ListChecker()(World, Civ, Def.Id, OutWhy);
+	}
 	TArray<FName> Fields;
 	PickableFields(Def, Fields);
 	FString FirstWhy;
@@ -570,13 +586,19 @@ bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdict
 	TArray<FEdictChoice> Targets;
 	ListTargets(World, Civ, Def, Targets);
 	if (Targets.Num() == 0) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Edict.Field.NoTarget")); } return false; }
-	for (int32 I = 0; I < Targets.Num() && I < TryTargets; ++I)
+	const int32 Tried = FMath::Min(Targets.Num(), TryTargets);
+	for (int32 I = 0; I < Tried; ++I)
 	{
 		FXWCommand Draft = Base;
 		ApplyTarget(Def, Targets[I], Draft);
 		if (TryFields(World, Civ, Def, Fields, 0, Draft, OutDraft, FirstWhy)) { return true; }
 	}
-	if (OutWhy) { *OutWhy = FirstWhy; }
+	if (OutWhy && !FirstWhy.IsEmpty())   // 原因是第一个对象的：写上是谁（「此人没有可撤的职位」不知道说的是谁）
+	{
+		*OutWhy = Tried > 1
+			? XWText::Fmt(TEXT("Edict.Field.WhyOfMany"), TEXT("Who"), Targets[0].Name, TEXT("N"), XWText::Int(Tried), TEXT("Why"), FText::FromString(FirstWhy))
+			: XWText::Fmt(TEXT("Edict.Field.WhyOfOne"), TEXT("Who"), Targets[0].Name, TEXT("Why"), FText::FromString(FirstWhy));
+	}
 	return false;
 }
 }

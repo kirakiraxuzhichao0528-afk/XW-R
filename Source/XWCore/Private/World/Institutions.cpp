@@ -59,7 +59,13 @@ namespace
 
 	FXWDataTableRegistrar GTable(TEXT("Institutions"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 	bool UnlockExists(FName Id) { return GetAll().ContainsByPredicate([Id](const FInstitutionDef& D) { return D.Unlock == Id; }); }
-	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Institution, &UnlockExists);   // 星上的机构解锁要对得上表
+	FString UnlockName(FName Id)   // 这颗星立起来的机构名（同一阶几部用顿号一类的分隔连起来）
+	{
+		TArray<FString> Names;
+		for (const FInstitutionDef& D : GetAll()) { if (D.Unlock == Id) { Names.Add(D.DisplayName); } }
+		return FString::Join(Names, *XWText::Str(TEXT("StarChart.EffectsSep")));
+	}
+	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Institution, &UnlockExists, &UnlockName);   // 星上的机构解锁要对得上表；名字给星位图
 
 	FXWTextRefreshRegistrar GText([]() { for (FInstitutionDef& D : Rows()) { D.DisplayName = XWData::Text(TEXT("Institutions"), D.Id.ToString(), TEXT("Name")); } });
 

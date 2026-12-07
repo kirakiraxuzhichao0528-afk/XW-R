@@ -200,7 +200,7 @@ namespace XWC3DialogsImpl
 		if (R.bOk) { XWC3CourtDialogs::ShowBanner(); }
 	}
 
-	/** E3：停 3 秒自己淡出，或左键关 */
+	/** E3：停 3 秒自己淡出，或左键、Enter、Esc、空格关（键吃掉，不漏给主界面去结束这一年） */
 	class SBannerHost : public SCompoundWidget
 	{
 	public:
@@ -218,6 +218,11 @@ namespace XWC3DialogsImpl
 		virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent& E) override
 		{
 			if (E.GetEffectingButton() == EKeys::LeftMouseButton) { Close(); return FReply::Handled(); }
+			return FReply::Unhandled();
+		}
+		virtual FReply OnKeyDown(const FGeometry&, const FKeyEvent& E) override
+		{
+			if (E.GetKey() == EKeys::Enter || E.GetKey() == EKeys::Escape || E.GetKey() == EKeys::SpaceBar) { Close(); return FReply::Handled(); }
 			return FReply::Unhandled();
 		}
 	private:

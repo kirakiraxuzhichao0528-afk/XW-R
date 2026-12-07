@@ -738,7 +738,7 @@ void AXWDemoPlayerController::RegisterShellHost()
 		{
 			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 			if (!Mode) { return; }
-			if (Mode->LoadGameFrom(Path)) { WeakThis->ClosePauseMenu(); WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
+			if (Mode->LoadGameFrom(Path)) { XWC3ShellPages::CloseSaves(); WeakThis->ClosePauseMenu(); WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
 			else { WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true); }
 		});
 	};

@@ -1048,6 +1048,8 @@ Edict.Field.CaseNo,第 {N} 号案件
 Edict.Field.NoChoice,いま選べる{Field}がない
 Edict.Field.NoActor,いま任せられる者がいない
 Edict.Field.NoTarget,いま下せる対象がいない
+Edict.Field.WhyOfOne,{Who}：{Why}
+Edict.Field.WhyOfMany,{N}人とも不可（{Who}：{Why}）
 Edict.Field.Name.Office,官職
 Edict.Field.Name.Duty,職務
 Edict.Field.Name.Policy,国策

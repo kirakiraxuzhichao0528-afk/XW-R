@@ -209,7 +209,7 @@ namespace Shared
 			bool bOwed = false;
 			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
 			{
-				for (const FRelationTie& T : Book->Ties) { if (XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }
+				for (const FRelationTie& T : Book->Ties) { if (T.Target.Kind == ENetNodeKind::City && XWNetwork::GetCount(World, FNetNode::Of(H), T.Target, TEXT("Arrears")) > 0) { bOwed = true; break; } }   // 欠饷记在人对城上
 			}
 			if (!bOwed) { continue; }
 			FDraft D;

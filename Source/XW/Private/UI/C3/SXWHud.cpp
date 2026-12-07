@@ -23,6 +23,7 @@
 #include "UI/C3/XWTheme.h"
 
 #include "Core/XWParams.h"
+#include "Core/XWData.h"
 #include "Core/XWText.h"
 #include "Engine/World.h"
 #include "Entity/EntityRegistry.h"
@@ -158,7 +159,7 @@ namespace XWC3HudImpl
 
 	int32 YearOfTurn(int32 T) { return T / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear); }
 
-	/** 下一次临世：往后找第一个临世年；就在这一年结束后写「本年结束后」 */
+	/** 下一次临世：往后找第一个临世年，写「第 N 年结束后」；就在这一年结束后写「本年结束后」 */
 	FText NextCourt(const FXWWorld& W)
 	{
 		const int32 Now = W.GetCurrentTurn();
@@ -166,7 +167,7 @@ namespace XWC3HudImpl
 		{
 			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtBefore) { continue; }
 			const int32 N = T - Now - 1;
-			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.Hud.CourtIn"), TEXT("N"), XWText::Int(N));
+			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.Hud.CourtIn"), TEXT("Year"), XWText::Int(XWCourtDay::GetCalendarOfTurn(W, T - 1).Year));   // 写哪一年结束后：「4 年后」容易读成少一年
 		}
 		return FText::GetEmpty();
 	}
@@ -855,4 +856,16 @@ namespace XWC3Hud
 		Pushed().Add(F);
 		if (Pushed().Num() > 20) { Pushed().RemoveAt(0); }
 	}
+}
+
+namespace
+{
+	/** 切语言：常驻层整个重建（透镜页签、键位行这些是建的时候取一次字） */
+	FXWTextRefreshRegistrar GHudTextRefresh([]()
+	{
+		if (!XWC3Hud::IsOpen()) { return; }
+		const XWC3Hud::EMode Mode = XWC3HudImpl::Forced();
+		XWC3Hud::Close();
+		XWC3Hud::Open(Mode);
+	});
 }

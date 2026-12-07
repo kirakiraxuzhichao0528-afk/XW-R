@@ -902,6 +902,31 @@ void OnWorldEnd(FXWWorld& World)
 	UE_LOG(LogXWCore, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *World.EndingCause.ToString(), World.StoryState.ReignHistory.Num());
 }
 
+namespace
+{
+	/** 一个时代留哪几件大事（按先后排）：分量高的先进；装不下的那一档在这一时代里均匀挑，同分量不只取最早的几条 */
+	void PickEraLines(const TArray<FChronicleEntry>& Entries, int32 Limit, TArray<int32>& Lines)
+	{
+		Limit = FMath::Max(1, Limit);
+		if (Lines.Num() > Limit)
+		{
+			TArray<int32> ByWeight = Lines;
+			ByWeight.StableSort([&Entries](int32 A, int32 B) { return XWChronicle::GetImportance(Entries[A]) > XWChronicle::GetImportance(Entries[B]); });
+			const int32 Cut = XWChronicle::GetImportance(Entries[ByWeight[Limit - 1]]);
+			TArray<int32> Keep, Tier;
+			for (int32 I : Lines)
+			{
+				const int32 W = XWChronicle::GetImportance(Entries[I]);
+				if (W > Cut) { Keep.Add(I); } else if (W == Cut) { Tier.Add(I); }
+			}
+			const int32 Room = Limit - Keep.Num();
+			for (int32 K = 0; K < Room; ++K) { Keep.Add(Tier[Room == 1 ? 0 : K * (Tier.Num() - 1) / (Room - 1)]); }
+			Lines = MoveTemp(Keep);
+		}
+		Lines.Sort();
+	}
+}
+
 void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignRow>& Out)
 {
 	Out.Reset();
@@ -910,9 +935,7 @@ void GetReignRows(const FXWWorld& World, FCivilizationHandle Civ, TArray<FReignR
 	auto Flush = [&](int32 Era, TArray<int32>& Lines)
 	{
 		if (Lines.Num() == 0) { return; }
-		Lines.StableSort([&Entries](int32 A, int32 B) { return XWChronicle::GetImportance(Entries[A]) > XWChronicle::GetImportance(Entries[B]); });
-		if (Lines.Num() > P.HistoryLinesPerEra) { Lines.SetNum(P.HistoryLinesPerEra); }
-		Lines.Sort();
+		PickEraLines(Entries, P.HistoryLinesPerEra, Lines);
 		for (int32 I : Lines) { FReignRow R; R.Entry = I; R.Era = Era; R.bMajor = XWChronicle::GetImportance(Entries[I]) >= 3; Out.Add(R); }
 		Lines.Reset();
 	};
@@ -1032,9 +1055,7 @@ void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, T
 	auto FlushEra = [&](int32 Era, TArray<int32>& Lines)
 	{
 		if (Lines.Num() == 0) { return; }
-		Lines.StableSort([&Entries](int32 A, int32 B) { return XWChronicle::GetImportance(Entries[A]) > XWChronicle::GetImportance(Entries[B]); });
-		if (Lines.Num() > P.HistoryLinesPerEra) { Lines.SetNum(P.HistoryLinesPerEra); }
-		Lines.Sort();
+		PickEraLines(Entries, P.HistoryLinesPerEra, Lines);
 		FString Text = XWText::Fmt(TEXT("Reign.Era"), TEXT("Era"), FText::FromString(GetEraName(static_cast<EEra>(FMath::Clamp(Era, 0, static_cast<int32>(EEra::Num) - 1)))));
 		for (int32 I : Lines) { Text += TEXT("\n") + XWChronicle::Describe(Entries[I]); }
 		OutParagraphs.Add(Text);

@@ -46,6 +46,7 @@ UI.Stars.Term.Threshold.Tip,升到这一阶，体内神性要先到这一阶的�
 
 # 右栏 · 选中一颗星
 UI.Stars.SetResearch,设为研究
+UI.Stars.SetInCourt,研究方向只在临世里定；平时照星表次序自动研究，研完当场接下一颗。
 UI.Stars.NeedStar,需要：{X}
 UI.Stars.Progress,研究进度
 UI.Stars.AboutYears,约 {N} 年

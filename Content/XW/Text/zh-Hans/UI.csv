@@ -176,6 +176,7 @@ UI.Court.StarTitle,下一颗星
 UI.Court.TreeTech,知识
 UI.Court.TreeCivic,社会
 UI.Court.StarNone,{Tree}：未选
+UI.Court.StarAuto,{Tree}：未选，将自动研究{Star}
 UI.Court.StarYears,{Tree}：{Star} · 还要 {Years} 年
 UI.Court.StarStuck,{Tree}：{Star} · 没有产出
 UI.Court.StarClick,左键：打开星位图
@@ -246,7 +247,7 @@ UI.Court.Ignore.Ask.Probe,{Who}得出自己的结论
 UI.Court.EndLead,还有 {N} 份祈愿没处理，结束后照下面这样走：
 UI.Court.MoreRows,另有 {N} 份
 UI.Court.UnusedVoid,未用的敕令 {Edicts} 道、召见 {Summons} 次，结束后作废。
-UI.Court.StarRule,科技未选下一颗星，结束后由规则代选。
+UI.Court.StarRule,还有树干没定下一颗星：结束后照星表次序自动研究、研完当场接下一颗；要改方向，现在开星位图「设为研究」。
 UI.Court.Done,完成
 UI.Court.NotDone,未完成
 UI.Court.LastOracle,上一张神谕
@@ -314,6 +315,7 @@ UI.Memorials.NoHead,内殿执事院无主事，由犹格代读。
 UI.Memorials.Chamberlain,内殿执事长
 UI.Memorials.Reporter,呈报人
 UI.Memorials.ReporterLine,呈报人：{Who}
+UI.Memorials.Repeat,（同样的 {N} 道）
 UI.Memorials.Content,内容
 UI.Memorials.Proposal,附带敕令
 UI.Memorials.ProposalNote,同时下达 · 不占敕令
@@ -459,6 +461,7 @@ UI.Talk.Step3,3 上殿
 UI.Talk.GroupAuthors,呈报人
 UI.Talk.GroupOfficers,朝中重臣（按位阶）
 UI.Talk.More,更多（{N} 人）
+UI.Talk.Fold,收起
 UI.Talk.Picked,{N} / {Max}
 UI.Talk.UsesSummon,占用召见 1 次（剩 {N}）
 UI.Talk.NoLimit,不限次
@@ -511,6 +514,7 @@ UI.Edict.FieldDeadline,期限
 UI.Edict.FieldMethod,方式
 UI.Edict.FieldResult,预计结果
 UI.Edict.ByActor,由承办人决定
+UI.Edict.FieldUnset,未选
 UI.Edict.Treasury,国库 {N}
 UI.Edict.Change,修改
 UI.Edict.Swap,更换
@@ -575,7 +579,7 @@ UI.OracleReveal.KeyEnterDo,依次翻开
 # C3 第 8 步：年报（规格-08 第六节）
 UI.YearReport.Title,第 {N} 年年报
 UI.YearReport.NextCourt,下一次临世
-UI.YearReport.NextIn,{N} 年后
+UI.YearReport.NextIn,第 {Year} 年结束后
 UI.YearReport.NextNow,即将开始
 UI.YearReport.Oracle,神谕
 UI.YearReport.OracleActive,进行中
@@ -606,7 +610,7 @@ UI.Hud.Year,第 {N} 年
 UI.Hud.EraNext,下一个时代：{Era} · 还差 {N} 人升到{Rank}
 UI.Hud.Believers,本国信徒及以上 {A} / {B} 人 · 全世界 {C} / {D}
 UI.Hud.Court,下一次临世
-UI.Hud.CourtIn,{N} 年后
+UI.Hud.CourtIn,第 {Year} 年结束后
 UI.Hud.CourtAfterYear,本年结束后
 UI.Hud.CourtOracle,{Court} · 神谕 {Card}
 UI.Hud.Oracle,神谕
@@ -628,7 +632,7 @@ UI.Hud.TechTitle,研究
 UI.Hud.TechYears,{Node} {N} 年
 UI.Hud.TechStalled,{Node} 停滞
 UI.Hud.TechNone,未选
-UI.Hud.TechNoneRule,未选，结束临世时由规则代选
+UI.Hud.TechNoneRule,未选：每年开头照星表次序自动研究；要改方向，在临世里开星位图「设为研究」
 UI.Hud.Outer,外神
 UI.Hud.OuterValue,{N} / {M}
 UI.Hud.OuterNone,地上还没有外神。

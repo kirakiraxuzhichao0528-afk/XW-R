@@ -63,7 +63,7 @@ namespace XWC3YearImpl
 
 	/**
 	 * 下一次临世：这一回合该开、还没开的临世写「即将开始」；否则和顶栏同一算法往后找第一个临世回合，
-	 * 写「N 年后」（下一年就开写「本年结束后」）——年报与顶栏两处对得上（从下一回合算起：本回合开过的那次不算「即将开始」）
+	 * 写「第 N 年结束后」（下一年就开写「本年结束后」）——年报与顶栏两处对得上（从下一回合算起：本回合开过的那次不算「即将开始」）
 	 */
 	FText NextCourt(const FXWWorld& W)
 	{
@@ -73,7 +73,7 @@ namespace XWC3YearImpl
 		{
 			if (!XWCourtDay::GetCalendarOfTurn(W, T).bCourtBefore) { continue; }
 			const int32 N = T - Now - 1;
-			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.YearReport.NextIn"), TEXT("N"), XWText::Int(N));
+			return N <= 0 ? XWText::Get(TEXT("UI.Hud.CourtAfterYear")) : XWTheme::Fmt(TEXT("UI.YearReport.NextIn"), TEXT("Year"), XWText::Int(XWCourtDay::GetCalendarOfTurn(W, T - 1).Year));
 		}
 		return XWText::Get(TEXT("UI.YearReport.OracleNone"));
 	}
@@ -534,7 +534,11 @@ namespace XWC3YearReport
 		Expanded() = false; Accounts() = false;
 		TArray<FYearReportLine> Lines;
 		XWYearReport::Build(*W, XWC3Court::YogCiv(), Turn(), Lines);
-		Page() = Lines.ContainsByPredicate([](const FYearReportLine& L) { return L.Column == EYearReportColumn::Urgent; }) ? 0 : 1;   // 有紧急事项停在那页，没有停在敕令进展
+		Page() = 1;   // 停在第一页有事的（紧急、敕令进展、世界大事、一般奏报的次序）；都没有停在敕令进展
+		for (int32 P = 0; P < 4; ++P)
+		{
+			if (Lines.ContainsByPredicate([P](const FYearReportLine& L) { return L.Column == Pages[P]; })) { Page() = P; break; }
+		}
 		if (SYearReport::Live().IsValid()) { SYearReport::Close(); }
 		Closed() = OnClosed;
 		TSharedRef<SYearReport> S = SNew(SYearReport);

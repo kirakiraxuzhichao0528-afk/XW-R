@@ -18,6 +18,7 @@ StarChart.UnlockBuilding,建筑：{Yields}
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockProject,区域项目：在城市中持续进行
+StarChart.UnlockInstitution,机构：点亮后的下一年在首都设立
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
 StarChart.UnlockSkillGrade,书库这条线攒满研究点能得到该级的构筑术式
 StarChart.EffectsName,星的效果

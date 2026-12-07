@@ -244,7 +244,12 @@ void SXWCourtShell::Construct(const FArguments& InArgs)
 			return bMapMode || (S && S->Id == FName(TEXT("Seg.Oracle"))) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;   // 神谕段不画栏（样张 02）
 		})[Rack.ToSharedRef()]]]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Bottom).Padding(FMargin(26.f, 0.f, 0.f, 12.f))
-		[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[MakeBottomLeft()]]
+		[SNew(SBox).Visibility_Lambda([this]()
+		{
+			const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+			const bool bPanelOver = H.IsValid() && H->HasAny(SXWLayerHost::ELayer::Panel);   // 星位图这类面板开在外壳上：它有自己的键位行，外壳左下的收起，不叠两行
+			return bMapMode || bPanelOver ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+		})[MakeBottomLeft()]]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 36.f, 24.f))
 		[SNew(SBox).Visibility_Lambda([this]() { return bMapMode ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })[MakeMainButton()]]
 	];
@@ -641,6 +646,7 @@ FReply SXWCourtShell::OnKeyDown(const FGeometry& Geo, const FKeyEvent& E)
 	if (XWC3Docs::IsActive() && !bInHub) { const FReply R = XWC3Docs::OnKey(E); if (R.IsEventHandled()) { return R; } }
 	{ const FReply R = XWC3Talk::OnKey(E); if (R.IsEventHandled()) { return R; } }   // 群聊：空格暂停   // 批阅文书：拿着印时 Esc 先放回
 	if (Seg && !Seg->bFixed && !bInHub && E.GetKey() == EKeys::Escape) { ShowHub(); return FReply::Handled(); }   // 子页 Esc 回入口
+	if (Seg && !Seg->bFixed && !bInHub) { const FReply R = XWC3Talk::OnPickKey(E); if (R.IsEventHandled()) { return R; } }   // 召见 / 密室小议选人页：Enter 下一步
 	if (XWC3Oracle::OwnsMain()) { return XWC3Oracle::OnKey(E); }   // 神谕页：Enter 继续 / 确认、R 换一张
 	if (Seg && Seg->bFixed && E.GetKey() == EKeys::Enter) { Continue(); return FReply::Handled(); }
 	if (Seg && !Seg->bFixed && bInHub) { return XWC3CourtHub::OnHubKey(E); }

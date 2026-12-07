@@ -19,6 +19,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SLeafWidget.h"
@@ -43,6 +44,30 @@ namespace XWC3TalkPagesImpl
 	bool& More() { static bool bValue = false; return bValue; }
 	FName& PageKind() { static FName V; return V; }
 	bool& Carried() { static bool bValue = false; return bValue; }   // 入口页拖进来的：进页时不清选择
+	TWeakPtr<SWidget>& PickLive() { static TWeakPtr<SWidget> V; return V; }   // 屏上那张选人 / 选议题页（外壳换页后失效）
+
+	/** ② 的「上殿」：召见走敕令「召见」，密室小议开一场 */
+	void EnterTalk(bool bSummons)
+	{
+		FXWCommand C;
+		if (bSummons)   // 召见：敕令「召见」（Target 第一位、People 其余、Slot 议题），规则 OnSummon 开场
+		{
+			C.Verb = ECommandVerb::IssueEdict;
+			C.Id = TEXT("Summon");
+			C.Target = Picked()[0];
+			for (int32 I = 1; I < Picked().Num(); ++I) { C.People.Add(Picked()[I]); }
+		}
+		else
+		{
+			C.Verb = ECommandVerb::Talk;
+			C.Id = TEXT("Open");
+			C.Ids = { FName(TEXT("SmallCouncil")) };
+			C.People = Picked();
+		}
+		C.Slot = Topic();
+		const FCommandResult R = XWC3Court::Issue(C);
+		UE_LOG(LogXW, Log, TEXT("[XW.UI] enter %s: %s %s"), bSummons ? TEXT("Summons") : TEXT("SmallCouncil"), *R.Code, *R.Text);
+	}
 
 	const FDialogue* OpenOf(FName Kind)
 	{
@@ -212,7 +237,19 @@ namespace XWC3TalkPagesImpl
 		return R.bOk;
 	}
 
-	TSharedRef<SWidget> PersonCard(FPersonHandle P, const FText& Tag)
+	/** 卡上第二行：官职；bAge 时再补年龄（同名的人靠它分辨） */
+	FText SubLine(FPersonHandle P, const FOfficeDef* O, bool bAge)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FPerson* X = W ? W->GetEntities().FindPerson(P) : nullptr;
+		const FText Office = O ? XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))) : FText::GetEmpty();
+		if (!bAge || !X) { return Office; }
+		const FText Age = XWTheme::Fmt(TEXT("UI.Person.AgeN"), TEXT("N"), XWText::Int(X->Age));
+		return Office.IsEmpty() ? Age : FText::FromString(Office.ToString() + TEXT(" · ") + Age.ToString());
+	}
+
+	/** 一位候选的卡：名字放不下就折行；bAge 时（同屏有同名的人）在官职那行补年龄 */
+	TSharedRef<SWidget> PersonCard(FPersonHandle P, const FText& Tag, bool bAge)
 	{
 		using namespace XWTheme;
 		using namespace XWC3;
@@ -232,7 +269,7 @@ namespace XWC3TalkPagesImpl
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).Padding(FMargin(12.f, 8.f)).RenderOpacity(bOk ? 1.f : 0.45f)
 				.BorderBackgroundColor_Lambda([P]() { return FSlateColor(Picked().Contains(P) ? XWTheme::RedDark : XWTheme::Panel2); })
 				[
-					SNew(SBox).WidthOverride(170.f)
+					SNew(SBox).WidthOverride(240.f)   // 170 → 240：「阿达帕（奥扬泰家）」整个放得下，一行四张
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
@@ -240,8 +277,8 @@ namespace XWC3TalkPagesImpl
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(W ? XWFamily::GetDisplayName(*W, P) : FString()), Kai(ESize::L, true), Cream)]
-							+ SVerticalBox::Slot().AutoHeight()[Label(O ? XWText::Get(*(TEXT("Offices.") + O->Id.ToString() + TEXT(".Name"))) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Dim)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(FText::FromString(W ? XWFamily::GetDisplayName(*W, P) : FString()), Kai(ESize::L, true), Cream, true, 186.f)]
+							+ SVerticalBox::Slot().AutoHeight()[Label(SubLine(P, O, bAge), Sans(ESize::ExtraSmall), Dim)]
 							+ SVerticalBox::Slot().AutoHeight()[Label(Tag, Sans(ESize::ExtraSmall), Gold)]
 						]
 					]
@@ -291,15 +328,17 @@ namespace XWC3TalkPagesImpl
 				]
 			]
 		];
-		V->AddSlot().AutoHeight()[Row];
+		// 议题区（祈愿卡 + 选中那份的三行）放进滚动框、占满托盘以上的高度：祈愿多时不溢出面板，底下返回与「上殿」不动
+		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+		List->AddSlot().AutoHeight()[Row];
 		if (const FDocCase* Sel = Topic() != INDEX_NONE ? XWDocs::FindCase(*W, Topic()) : nullptr)   // 选中那份的三行（同呈册的悬停卡）
 		{
 			const FTipContent T = XWC3Memorials::CaseTip(*Sel);
 			TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
 			for (const TSharedRef<SWidget>& R : T.Rows) { Rows->AddSlot().AutoHeight().Padding(0.f, 2.f)[R]; }
-			V->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Rows];
+			List->AddSlot().AutoHeight().Padding(0.f, 14.f, 0.f, 0.f)[Rows];
 		}
-		V->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
+		V->AddSlot().FillHeight(1.f).Padding(0.f, 0.f, 0.f, 10.f)[SNew(SScrollBox) + SScrollBox::Slot().Padding(0.f, 0.f, 12.f, 0.f)[List]];
 		V->AddSlot().AutoHeight()
 		[
 			SNew(SHorizontalBox)
@@ -309,27 +348,7 @@ namespace XWC3TalkPagesImpl
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SButtonC3).Kind(EButton::Main).Width(200.f).Text(XWText::Get(TEXT("UI.Talk.Enter"))).bEnabled(Picked().Num() > 0 && (!bSummons || SummonsLeft > 0))
-				.OnClicked(FSimpleDelegate::CreateLambda([bSummons]()
-				{
-					FXWCommand C;
-					if (bSummons)   // 召见：敕令「召见」（Target 第一位、People 其余、Slot 议题），规则 OnSummon 开场
-					{
-						C.Verb = ECommandVerb::IssueEdict;
-						C.Id = TEXT("Summon");
-						C.Target = Picked()[0];
-						for (int32 I = 1; I < Picked().Num(); ++I) { C.People.Add(Picked()[I]); }
-					}
-					else
-					{
-						C.Verb = ECommandVerb::Talk;
-						C.Id = TEXT("Open");
-						C.Ids = { FName(TEXT("SmallCouncil")) };
-						C.People = Picked();
-					}
-					C.Slot = Topic();
-					const FCommandResult R = XWC3Court::Issue(C);
-					UE_LOG(LogXW, Log, TEXT("[XW.UI] enter %s: %s %s"), bSummons ? TEXT("Summons") : TEXT("SmallCouncil"), *R.Code, *R.Text);
-				}))
+				.OnClicked(FSimpleDelegate::CreateLambda([bSummons]() { EnterTalk(bSummons); }))
 			]
 		];
 	}
@@ -356,23 +375,35 @@ namespace XWC3TalkPagesImpl
 			if (P.Civilization != Civ || H == W->GetProtagonist() || Authors.Contains(H) || P.IsMonster()) { return; }
 			if (XWOffices::GetOffice(*W, H)) { Officers.Add(H); } else if (Others.Num() < 24) { Others.Add(H); }   // 其余进「更多」（能不能召以 Check 为准）
 		});
-		auto Group = [&V](const FText& Title, const TArray<FPersonHandle>& People, const TMap<FPersonHandle, FText>* Tags)
+		// 同名的人：名字在这一页出现两次以上的，卡上与托盘里补年龄
+		TMap<FString, int32> NameCount;
+		for (const TArray<FPersonHandle>* L : { &Authors, &Officers, &Others }) { for (FPersonHandle P : *L) { ++NameCount.FindOrAdd(XWFamily::GetDisplayName(*W, P)); } }
+		auto IsDup = [W, &NameCount](FPersonHandle P) { const int32* N = NameCount.Find(XWFamily::GetDisplayName(*W, P)); return N && *N > 1; };
+		// 人名区放进滚动框、占满托盘以上的高度；托盘固定在面板底（「更多」展开 24 人也不溢出面板）
+		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+		auto Group = [&List, &IsDup](const FText& Title, const TArray<FPersonHandle>& People, const TMap<FPersonHandle, FText>* Tags, bool bFold)
 		{
-			V->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 8.f)[GroupHead(Title)];   // 组为空也写标题（不写的话面板九成空）
-			if (People.Num() == 0) { V->AddSlot().AutoHeight().Padding(4.f, 0.f, 0.f, 10.f)[Label(XWText::Get(TEXT("UI.Talk.GroupEmpty")), Sans(ESize::M), Dim)]; return; }
+			TSharedRef<SHorizontalBox> Head = SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[GroupHead(Title)];   // 组为空也写标题（不写的话面板九成空）
+			if (bFold)   // 「更多」展开后标题右端「收起」，回到只有呈报人与重臣
+			{
+				Head->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)
+				[SNew(SButtonC3).Kind(EButton::Paper).Width(120.f).Text(XWText::Get(TEXT("UI.Talk.Fold"))).OnClicked(FSimpleDelegate::CreateLambda([]() { More() = false; }))];
+			}
+			List->AddSlot().AutoHeight().Padding(0.f, 8.f, 0.f, 8.f)[Head];
+			if (People.Num() == 0) { List->AddSlot().AutoHeight().Padding(4.f, 0.f, 0.f, 10.f)[Label(XWText::Get(TEXT("UI.Talk.GroupEmpty")), Sans(ESize::M), Dim)]; return; }
 			TSharedRef<SWrapBox> Wrap = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(10.0, 10.0));
-			for (FPersonHandle P : People) { Wrap->AddSlot()[PersonCard(P, Tags && Tags->Contains(P) ? (*Tags)[P] : FText::GetEmpty())]; }
-			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Wrap];
+			for (FPersonHandle P : People) { Wrap->AddSlot()[PersonCard(P, Tags && Tags->Contains(P) ? (*Tags)[P] : FText::GetEmpty(), IsDup(P))]; }
+			List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Wrap];
 		};
-		Group(XWText::Get(TEXT("UI.Talk.GroupAuthors")), Authors, &AuthorTag);
-		Group(XWText::Get(TEXT("UI.Talk.GroupOfficers")), Officers, nullptr);
-		if (More()) { Group(XWTheme::Fmt(TEXT("UI.Talk.More"), TEXT("N"), XWText::Int(Others.Num())), Others, nullptr); }
+		Group(XWText::Get(TEXT("UI.Talk.GroupAuthors")), Authors, &AuthorTag, false);
+		Group(XWText::Get(TEXT("UI.Talk.GroupOfficers")), Officers, nullptr, false);
+		if (More()) { Group(XWTheme::Fmt(TEXT("UI.Talk.More"), TEXT("N"), XWText::Int(Others.Num())), Others, nullptr, true); }
 		else if (Others.Num() > 0)
 		{
-			V->AddSlot().AutoHeight().HAlign(HAlign_Left)
+			List->AddSlot().AutoHeight().HAlign(HAlign_Left)
 			[SNew(SButtonC3).Kind(EButton::Paper).Width(180.f).Text(XWTheme::Fmt(TEXT("UI.Talk.More"), TEXT("N"), XWText::Int(Others.Num()))).OnClicked(FSimpleDelegate::CreateLambda([]() { More() = true; }))];
 		}
-		V->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
+		V->AddSlot().FillHeight(1.f).Padding(0.f, 0.f, 0.f, 10.f)[SNew(SScrollBox) + SScrollBox::Slot().Padding(0.f, 0.f, 12.f, 0.f)[List]];
 		// 托盘（照样张 06 .tray：暗底条，「已选」+ 座位，已选的人头像 + 名字、空座虚线圆，右边次数与「下一步」）
 		TSharedRef<SHorizontalBox> Seats = SNew(SHorizontalBox);
 		for (int32 I = 0; I < MaxSeats; ++I)
@@ -385,7 +416,7 @@ namespace XWC3TalkPagesImpl
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
 					[SNew(SBox).WidthOverride(62.f).HeightOverride(62.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot().Padding(16.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]]]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWFamily::GetDisplayName(*W, P)), Kai(ESize::L, true), Cream)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWFamily::GetDisplayName(*W, P) + (IsDup(P) ? TEXT(" · ") + SubLine(P, nullptr, true).ToString() : FString())), Kai(ESize::L, true), Cream)]
 				];
 			}
 			else { Seats->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)[SNew(SDashRing)]; }
@@ -527,7 +558,23 @@ namespace XWC3Talk
 		if (PageKind() != Kind && !Carried()) { Step() = 1; Picked().Reset(); Topic() = INDEX_NONE; More() = false; }
 		Carried() = false;
 		PageKind() = Kind;
-		return SNew(SSummonsPage);
+		TSharedRef<SWidget> Page = SNew(SSummonsPage);
+		PickLive() = Page;
+		return Page;
+	}
+
+	FReply OnPickKey(const FKeyEvent& E)
+	{
+		using namespace XWC3TalkPagesImpl;
+		// 选人 / 选议题页的 Enter：① 选了人就进 ②；② 照「上殿」钮的条件开场。页上没开场、键位行写着「Enter 下一步」
+		if (E.GetKey() != EKeys::Enter || !PickLive().IsValid() || OpenOf(PageKind())) { return FReply::Unhandled(); }
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { return FReply::Unhandled(); }
+		const bool bSummons = PageKind() == FName(TEXT("Summons"));
+		if (Step() == 1) { if (Picked().Num() > 0) { Step() = 2; } return FReply::Handled(); }
+		const int32 SummonsLeft = FMath::Max(0, XWParams::Get<FEdictParams>().SummonsPerCourt - W->Court.SummonsUsed);
+		if (Picked().Num() > 0 && (!bSummons || SummonsLeft > 0)) { EnterTalk(bSummons); }
+		return FReply::Handled();
 	}
 
 	void CarryInto(int32 Thread)

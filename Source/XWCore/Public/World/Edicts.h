@@ -98,6 +98,8 @@ struct FEdictChoice
 	FItemHandle Item;
 	FText Name;
 	FText Sub;
+	/** 照草稿里已挑的对象现判挑不了的原因（空 = 能挑）：栏的选项和下达时的检查一致 */
+	FText Blocked;
 };
 
 /** 敕令的种（`EdictKinds.csv`） */
@@ -420,12 +422,15 @@ namespace XWEdicts
 
 	/**
 	 * 现在有没有能下的：挨个对象试几样栏与承办人，有一组过得了检查就返回 true（OutDraft 是那一组）；
-	 * 都不过返回 false，OutWhy 是第一个对象被拦的原因。开拓类（候选清单）与神战、远征由各自的清单判，这里算有。
+	 * 都不过返回 false，OutWhy 是第一个对象被拦的原因。开拓类（候选清单）与神战、远征问登记的清单检查（没登记的只在单元里，算有）。
 	 */
 	XWCORE_API bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FXWCommand* OutDraft, FString* OutWhy);
 	/** 指令层登记它的检查（敕令不回头调指令层）：FindLegalDraft 用它试 */
 	using FCommandChecker = FCommandResult (*)(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API void SetCommandChecker(FCommandChecker Checker);
+	/** 自带清单的敕令（开拓类、神战、远征）现在下不下得成：指令层登记（敕令不回头调规则层）；OutWhy 是一条候选都没有的原因 */
+	using FListChecker = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, FName EdictId, FString* OutWhy);
+	XWCORE_API void SetListChecker(FListChecker Checker);
 
 	/** 一道敕令的预计（不开差事、不改世界）：立即生效还是差事、差事大约几回合；带钱的预算够不够（Enough · Tight · Short）与国库前后；立即拨给城的落点 */
 	struct FEdictEstimate

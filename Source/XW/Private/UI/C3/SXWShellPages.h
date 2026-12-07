@@ -22,5 +22,7 @@ namespace XWC3ShellPages
 	/** 0 画面 · 1 界面 · 2 游戏 · 3 大模型 · 4 按键 */
 	void OpenSettings(int32 Tab = 0);
 	void OpenSaves(bool bSave);
+	/** 关掉开着的存档 / 读档页（读档成功后由局内控制器调） */
+	void CloseSaves();
 	void OpenCredits();
 }

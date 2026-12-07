@@ -38,6 +38,7 @@ namespace XWC3ShellPagesImpl
 
 	TWeakPtr<SWidget>& MainLive() { static TWeakPtr<SWidget> V; return V; }
 	TWeakPtr<SWidget>& PauseLive() { static TWeakPtr<SWidget> V; return V; }
+	TWeakPtr<SWidget>& SavesLive() { static TWeakPtr<SWidget> V; return V; }
 
 	// --- 确认框（模态） -------------------------------------------------------
 
@@ -692,7 +693,7 @@ namespace XWC3ShellPagesImpl
 			}
 			else
 			{
-				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled(Sel && Sel->IsLoadable()).Why(T(TEXT("UI.Saves.PickFirst")))
+				Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center)[SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(T(TEXT("UI.Shell.Load"))).bEnabled(Sel && Sel->IsLoadable()).Why(Sel ? XWSaveFile::GetCompatText(Sel->Compat) : T(TEXT("UI.Saves.PickFirst")))   // 选中的读不了：写它读不了的原因
 					.OnClicked(FSimpleDelegate::CreateLambda([this]() { DoLoad(Picked); }))];
 			}
 			Bottom->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(12.f, 0.f, 0.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(130.f).Text(T(TEXT("UI.Saves.Delete"))).bEnabled(Sel != nullptr).Why(bSave ? T(TEXT("UI.Saves.PickFirst")) : FText::GetEmpty())   // 读档页「读取」下已写同一句原因，这里不重复
@@ -832,8 +833,17 @@ namespace XWC3ShellPages
 		TSharedPtr<SXWLayerHost> H = Host();
 		if (!H.IsValid()) { return; }
 		TSharedRef<SSaves> S = SNew(SSaves).bSave(bSave);
+		SavesLive() = S;
 		H->Push(SXWLayerHost::ELayer::Card, S);
 		Focus(S);
+	}
+
+	void CloseSaves()
+	{
+		TSharedPtr<SWidget> S = SavesLive().Pin();
+		SavesLive().Reset();
+		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		if (S.IsValid() && H.IsValid()) { H->Remove(SXWLayerHost::ELayer::Card, S); }
 	}
 
 	void OpenCredits()

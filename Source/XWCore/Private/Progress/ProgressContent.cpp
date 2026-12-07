@@ -58,11 +58,27 @@ namespace
 		static FUnlockTargetExists Checks[static_cast<int32>(EUnlockType::Num)] = {};
 		return Checks;
 	}
+	FUnlockTargetName* UnlockTargetNames()
+	{
+		static FUnlockTargetName Names[static_cast<int32>(EUnlockType::Num)] = {};
+		return Names;
+	}
 }
 
 void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists)
 {
 	if (Exists && static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num)) { UnlockTargetChecks()[static_cast<int32>(Type)] = Exists; }
+}
+
+void AddUnlockTargetName(EUnlockType Type, FUnlockTargetName Name)
+{
+	if (Name && static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num)) { UnlockTargetNames()[static_cast<int32>(Type)] = Name; }
+}
+
+FString GetUnlockTargetName(EUnlockType Type, FName Id)
+{
+	const FUnlockTargetName Name = static_cast<int32>(Type) < static_cast<int32>(EUnlockType::Num) ? UnlockTargetNames()[static_cast<int32>(Type)] : nullptr;
+	return Name ? Name(Id) : FString();
 }
 
 namespace

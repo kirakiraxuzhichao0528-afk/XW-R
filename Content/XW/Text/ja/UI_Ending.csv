@@ -21,6 +21,8 @@ UI.Ending.Flavor.Death.Slain,化身は倒れた。
 UI.Ending.Flavor.Death.Sacrifice,化身は自らを神に捧げた。
 UI.Ending.Flavor.Death.OldAge,化身は生涯を全うした。
 UI.Ending.Flavor.Death.Other,化身はこの世を去った。
+UI.Ending.Slayer,{Who}の手にかかった
+UI.Ending.SlayerLine,手を下したのは{Who}。
 UI.Ending.Year,第{N}年
 UI.Ending.CourtNo,第{N}回臨世
 UI.Ending.History,本朝史
