@@ -16,6 +16,7 @@
 #include "Containers/Ticker.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
+#include "Layout/WidgetPath.h"
 #include "HAL/FileManager.h"
 #include "ImageCore.h"
 #include "ImageUtils.h"
@@ -86,8 +87,14 @@ namespace
 		App.ProcessMouseMoveEvent(FPointerEvent(0, At, Last, TSet<FKey>(), EKeys::Invalid, 0.0f, FModifierKeysState()));
 		TSet<FKey> Down;
 		Down.Add(Button);
+		// 按钮松开时要「悬停在钮上」才算点击：查一下鼠标下最里层那个控件悬停上没有（点了没反应时看这一行）
+		const FWidgetPath Under = App.LocateWindowUnderMouse(At, App.GetInteractiveTopLevelWindows());
+		TSharedPtr<SWidget> Hovered;   // 路径上最里层悬停着的（文字块自己不记悬停，看外面那颗钮）
+		for (int32 I = Under.Widgets.Num() - 1; I >= 0 && !Hovered.IsValid(); --I) { if (Under.Widgets[I].Widget->IsHovered()) { Hovered = Under.Widgets[I].Widget; } }
 		App.ProcessMouseButtonDownEvent(Native, FPointerEvent(0, At, At, Down, Button, 0.0f, FModifierKeysState()));
 		App.ProcessMouseButtonUpEvent(FPointerEvent(0, At, At, TSet<FKey>(), Button, 0.0f, FModifierKeysState()));
+		if (!Under.IsValid()) { XW_DEV_LOG(TEXT("  nothing under %.0f,%.0f"), At.X, At.Y); }
+		else if (!Hovered.IsValid()) { XW_DEV_LOG(TEXT("  under: %s, nothing hovered (the click may not count)"), *Under.Widgets.Last().Widget->GetTypeAsString()); }
 	}
 
 	/** 找字：完全相同的先，没有就找包含的；Nth 从 1 数（默认最上面那一处） */
@@ -272,6 +279,7 @@ namespace
 		if (Args.Num() > 0 && Args[0] == TEXT("off"))
 		{
 			S.bOn = false;
+			if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetHandleDeviceInputWhenApplicationNotActive(false); }
 			if (S.Ticker.IsValid()) { FTSTicker::GetCoreTicker().RemoveTicker(S.Ticker); S.Ticker.Reset(); }
 			XW_DEV_LOG(TEXT("drive off"));
 			return;
@@ -285,6 +293,8 @@ namespace
 		S.WaitUntil = 0.0;
 		if (!S.bOn) { S.Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateStatic(&DriveTick), 0.0f); }
 		S.bOn = true;
+		// 游戏窗口不在前台、被别的窗口盖着时，Slate 每帧按真实光标补发的鼠标移动找不到控件，会把悬停清掉，合成的点击就落空；开着驱动时让它照样处理
+		if (FSlateApplication::IsInitialized()) { FSlateApplication::Get().SetHandleDeviceInputWhenApplicationNotActive(true); }
 		XW_DEV_LOG(TEXT("drive on: append commands to %s/in.txt, results in out.txt"), *S.Dir);
 	}
 
