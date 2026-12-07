@@ -278,6 +278,7 @@ FString Describe(const FChronicleEntry& Entry)
 	const FString Base = TextKey(Entry.Kind);
 	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的：「某某奉命」那一句
 	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
+	if (Entry.Kind == EChronicleKind::EraChanged && !Entry.Person.IsSet() && XWText::Has(TEXT("ChronicleText.EraChanged.NoOne"))) { Text = XWText::Str(TEXT("ChronicleText.EraChanged.NoOne")); }   // 没记是谁的晋升（开发命令切时代）：不写空的「」的
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
 	// 记录里的 Id 是英文，显示名查文字表 `Chronicle.Id.<Id>`；`<原因>.Kept` = 原因 + 「进度保留」；表里没有的照原样
@@ -306,6 +307,7 @@ void DescribeParts(const FChronicleEntry& Entry, bool bPlain, TArray<FPart>& Out
 	const FString ByAgent = Base + TEXT(".Agent");   // 机构经手的
 	// 经手的那一句先；按个数的专句（.0 一件也没有之类）本来就不带数，再用它；再找去数的句子；再用原句
 	FString Text = !Entry.AgentName.IsEmpty() && XWText::Has(*ByAgent) ? XWText::Str(*ByAgent) : XWText::Has(*ByCount) ? XWText::Str(*ByCount) : bPlain && XWText::Has(*Plain) ? XWText::Str(*Plain) : XWText::Has(*Base) ? XWText::Str(*Base) : FString();
+	if (Entry.Kind == EChronicleKind::EraChanged && !Entry.Person.IsSet() && XWText::Has(TEXT("ChronicleText.EraChanged.NoOne"))) { Text = XWText::Str(TEXT("ChronicleText.EraChanged.NoOne")); }   // 没记是谁的晋升（开发命令切时代）：不写空的「」的
 	if (Text.IsEmpty()) { Text = XWText::Fmt(TEXT("Chronicle.Fallback"), TEXT("Kind"), FText::FromString(GetChronicleKindName(Entry.Kind))); }
 	Text.ReplaceInline(TEXT("{Agent}"), *Entry.AgentName);
 	// 除了三个能做链接的占位符，其余照 Describe 先填好

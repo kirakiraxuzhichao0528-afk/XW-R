@@ -500,7 +500,6 @@ UI.Edict.Step1,1 选择门类
 UI.Edict.Step2,2 选择种类
 UI.Edict.Step3,3 对象与承办人
 UI.Edict.Step4,4 下达
-UI.Edict.Kinds,{N} 种
 UI.Edict.Count,{N} 道
 UI.Edict.NeedInst,需要：设立{Inst}
 UI.Edict.Cooldown,冷却中：还要 {N} 年
@@ -707,7 +706,7 @@ UI.Events.Row.Awake,地上现有
 UI.Events.AwakeValue,{N} / {M} 位
 UI.Events.Row.Civ,国
 UI.Events.Row.Reason,理由
-UI.Events.WarFormal,正式宣战
+UI.Events.Row.Goal,所求
 UI.Events.WarRaid,突袭
 UI.Events.WarHoly,圣战
 UI.Events.Row.To,投向

@@ -5,6 +5,7 @@
 
 #include "UI/C3/SXWLayerHost.h"
 #include "Game/XWDemoPlayerController.h"
+#include "Game/XWGameUserSettings.h"
 #include "Engine/World.h"
 #include "UI/C3/SXWLensBox.h"
 #include "UI/C3/SXWStyleBoard.h"
@@ -371,6 +372,7 @@ namespace XWC3Commands
 		if (Args.Num() == 0) { UE_LOG(LogXW, Display, TEXT("[XW.UI] usage: XW.UI.Lang <zh-Hans | ja> (now %s)"), *XWText::GetLanguage()); return; }
 		XWText::SetLanguage(Args[0]);
 		FInternationalization::Get().SetCurrentLanguage(Args[0]);
+		if (UXWGameUserSettings* S = UXWGameUserSettings::Get()) { S->SetLanguage(Args[0]); }   // 设置页读这个：不同步的话界面日文、设置里仍选中文，点「应用」又切回去
 		UE_LOG(LogXW, Display, TEXT("[XW.UI] language %s (reopen the C3 screens to see the new font)"), *Args[0]);
 	}
 	FAutoConsoleCommand GXWUILang(TEXT("XW.UI.Lang"), TEXT("C3 step 22: switch the UI text table and the font culture together. Usage: XW.UI.Lang <zh-Hans | ja>"), FConsoleCommandWithArgsDelegate::CreateStatic(&LangCmd));

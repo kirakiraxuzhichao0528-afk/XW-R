@@ -32,6 +32,7 @@
 #include "World/Cases.h"
 #include "World/Captives.h"
 #include "World/Diplomacy.h"
+#include "World/Family.h"
 #include "World/Kin.h"
 #include "World/Relations.h"
 #include "Entity/LifeStage.h"
@@ -542,6 +543,7 @@ void LoversYear(FXWWorld& World, FCivilizationHandle Civ, const FCivilization* C
 			if (!T.HasLabel(TEXT("Lover")) || !BP || BP->Civilization != Civ || B == King || !(A < B)) { continue; }
 			const FRelationBook* BBook = XWNetwork::FindBook(World, FNetNode::Of(B));
 			if (BBook && BBook->Ties.ContainsByPredicate([](const FRelationTie& X) { return X.HasLabel(TEXT("Spouse")); })) { continue; }
+			if (!XWFamily::CanMarry(World, A, B)) { continue; }   // 和赐婚同一套检查：近亲、未成年、婚俗不许的不递（不然准了也下不成）
 			if (HasOpen(World, TEXT("Marriage"), A, B)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("Marriage");

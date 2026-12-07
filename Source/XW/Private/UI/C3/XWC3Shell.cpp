@@ -51,6 +51,7 @@ namespace XWC3Shell
 		O.Resolution = S->GetScreenResolution();
 		O.WindowMode = static_cast<int32>(S->GetFullscreenMode());
 		O.Quality = S->GetOverallScalabilityLevel();
+		if (O.Quality < 0) { O.Quality = S->GetViewDistanceQuality(); }   // 各组不齐（渲染比例那组对不上档）时引擎给 -1：按视距那组选中一档，不让五档都不亮
 		O.bVSync = S->IsVSyncEnabled();
 		O.UIScale = S->GetUIScale();
 		O.Autosave = S->GetAutosaveIntervalTurns();

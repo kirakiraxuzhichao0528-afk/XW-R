@@ -102,6 +102,7 @@ UI.Credits.Unreal,Unreal Engine · Epic Games
 UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
 # 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
 UI.Shell.NoHost,タイトル画面かゲーム中でのみ使用可
+UI.Shell.TitleOnly,タイトル画面でのみ使用可
 UI.Settings.ModeBorderless,ボーダーレス全画面
 UI.Board.Sec.Level,強弱
 UI.Board.Sec.ReadClose,読み値の枠 · 閉じる

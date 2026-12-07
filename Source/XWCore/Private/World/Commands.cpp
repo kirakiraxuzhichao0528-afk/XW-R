@@ -69,6 +69,7 @@
 #include "World/SkillSlots.h"
 #include "World/Exploration.h"
 #include "World/UnitActions.h"
+#include "World/YogStart.h"
 #include "World/XWWorld.h"
 #include "World/CivilizationBirth.h"
 #include "World/WorldMovement.h"
@@ -574,6 +575,18 @@ namespace
 		}
 		return FString();
 	}
+
+	/** 案的提议下不下得成（`XWCases` 的建议与印架用）：照这一国的王以玩家身份试朱批「准」 */
+	FString CheckCaseProposal(const FXWWorld& World, int32 Thread)
+	{
+		const FDocCase* Case = XWDocs::FindCase(World, Thread);
+		if (!Case) { return FString(); }
+		FXWCommand C;
+		C.Issuer = Case->Civ == XWYogStart::FindYogCivilization(World) ? World.GetProtagonist() : World.GetRulerOf(Case->Civ);   // 玩家国照界面上盖印的人（化身）
+		C.Source = ECommandSource::Player;
+		return ApproveBlockedWhy(World, C, Thread);
+	}
+	struct FProposalCheckerRegistrar { FProposalCheckerRegistrar() { XWCases::SetProposalChecker(&CheckCaseProposal); } } GProposalChecker;
 
 	/** 处理一卷案：这卷里还没批的奏章一本本朱批；交办的由负责人照代批的心思定；搁置、不理的案不结 */
 	void RunCaseAction(FXWWorld& World, const FXWCommand& C, int32 Thread, FName Action, FPersonHandle Delegate = FPersonHandle())

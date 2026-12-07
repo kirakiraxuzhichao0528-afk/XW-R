@@ -40,6 +40,12 @@ namespace XWC3BattleImpl
 	const FXWWorld* W() { return XWC3Court::World(); }
 	FCivilizationHandle Me() { return XWC3Court::YogCiv(); }
 	FText Num(float V) { return XWText::Int(FMath::RoundToInt(V)); }
+	/** 观战上写的名字：怪物的 Name 带「·实例编号」（给开发命令认人用），这里只写种名 */
+	FString ShownName(const FBattleUnit& U)
+	{
+		int32 Dot = INDEX_NONE;
+		return U.bMonster && U.Name.FindLastChar(TEXT('\u00b7'), Dot) ? U.Name.Left(Dot) : U.Name;
+	}
 	FText YearOf(int32 Turn) { return W() ? XWText::Int(XWCourtDay::GetCalendarOfTurn(*W(), Turn).Year) : FText::GetEmpty(); }
 	FText CivName(FCivilizationHandle C) { const FCivilization* X = W() ? W()->GetEntities().FindCivilization(C) : nullptr; return X ? FText::FromString(X->Name) : FText::GetEmpty(); }
 	FText CityName(FCityHandle C) { const FCity* X = W() ? W()->GetCities().Find(C) : nullptr; return X ? FText::FromString(X->Name) : FText::GetEmpty(); }
@@ -126,7 +132,7 @@ namespace XWC3BattleImpl
 
 	FString NameOf(FPersonHandle P)
 	{
-		for (const FBattleRound& R : S().Rec.Rounds) { for (const FBattleUnit& U : R.Units) { if (U.Person == P) { return U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + U.Name : U.Name; } } }
+		for (const FBattleRound& R : S().Rec.Rounds) { for (const FBattleUnit& U : R.Units) { if (U.Person == P) { return U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + ShownName(U) : ShownName(U); } } }
 		const FPerson* X = W() ? W()->GetEntities().FindPerson(P) : nullptr;
 		return X ? X->Name : FString();
 	}
@@ -236,7 +242,7 @@ namespace XWC3BattleImpl
 	TSharedRef<SWidget> Chip(const FBattleUnit& U, bool bActor, const FText& Float)
 	{
 		const bool bOurs = IsOurs(U);
-		const FText Name = FText::FromString(U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + U.Name : U.Name);
+		const FText Name = FText::FromString(U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + ShownName(U) : ShownName(U));
 		return SNew(SBox).WidthOverride(150.f)
 		[
 			SNew(SOverlay).RenderOpacity(U.bStanding ? 1.f : 0.5f)
@@ -286,7 +292,7 @@ namespace XWC3BattleImpl
 			for (int32 I = 0; I < Show; ++I)
 			{
 				const FBattleUnit& U = *Mine[I];
-				const FText Name = FText::FromString(U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + U.Name : U.Name);
+				const FText Name = FText::FromString(U.City.IsSet() ? CityName(U.City).ToString() + TEXT(" ") + ShownName(U) : ShownName(U));
 				Body->AddSlot().AutoHeight().Padding(0.f, 3.f)
 				[
 					SNew(SHorizontalBox)
@@ -540,7 +546,7 @@ namespace XWC3BattleImpl
 				for (int32 I = 0; I < N; ++I) { Done.Add(Acts[I]); }
 			}
 			TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox);
-			Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(Fmt(TEXT("UI.Battle.LogHead"), TEXT("N"), XWText::Int(R.Acts.Num())), Kai(ESize::B, true), Cream)];
+			Lines->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(Fmt(TEXT("UI.Battle.LogHead"), TEXT("N"), XWText::Int(Done.Num())), Kai(ESize::B, true), Cream)];
 			const int32 ShowN = S().bAllLines ? Done.Num() : FMath::Min(4, Done.Num());
 			for (int32 I = 0; I < ShowN; ++I) { Lines->AddSlot().AutoHeight().Padding(0.f, 2.f)[Label(ActLine(*Done[Done.Num() - 1 - I]), Sans(ESize::S), XWTheme::Text, true, 356.f)]; }
 			if (Done.Num() > 4)
@@ -573,7 +579,7 @@ namespace XWC3BattleImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(U.Name), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(ShownName(U)), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
 					];
 					++Shown;
 				}
@@ -628,7 +634,7 @@ namespace XWC3BattleImpl
 				{
 					if (IsOurs(U) != bOurs) { continue; }
 					++N;
-					if (!U.bStanding) { ++Down; if (Names.Len() < 40) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" ")) + U.Name; } }
+					if (!U.bStanding) { ++Down; if (Names.Len() < 40) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" ")) + ShownName(U); } }
 					if (U.Break != EMoraleBreak::None) { ++Broke; }
 				}
 				return Fmt(TEXT("UI.Battle.ResSide"), TEXT("N"), XWText::Int(N), TEXT("Down"), XWText::Int(Down), TEXT("Broke"), XWText::Int(Broke), TEXT("Names"), FText::FromString(Names));
@@ -680,7 +686,7 @@ namespace XWC3BattleImpl
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 0.f, 0.f, 12.f)[Label(Sentence, Sans(ESize::M), XWTheme::Text, true, 560.f)]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(SideName(true), SideLine(true))]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(SideName(false), SideLine(false))]
-							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(XWText::Get(TEXT("UI.Battle.Score")), Score)]
+							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[SNew(SBox).Visibility(R.bScore ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed)[Row(XWText::Get(TEXT("UI.Battle.Score")), Score)]]   // 不是两国交战（打怪、样例仗）不计战果分：不写这一行
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(XWText::Get(TEXT("UI.Battle.Morale")), Fmt(TEXT("UI.Battle.MoraleLine"), TEXT("A"), XWText::Int(Broke), TEXT("B"), XWText::Int(Inspired)))]
 							+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 3.f)[Row(XWText::Get(TEXT("UI.Battle.Next")), Next)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 16.f, 0.f, 0.f)
@@ -757,6 +763,7 @@ namespace XWC3Battle
 
 	bool OpenPair(FCivilizationHandle A, FCivilizationHandle B, int32 Turn) { return Start(FindPair(A, B, Turn), false); }
 	bool HasPair(FCivilizationHandle A, FCivilizationHandle B, int32 Turn) { return FindPair(A, B, Turn) != nullptr; }
+	bool IsOpen() { return SBattleView::Live().IsValid(); }
 
 	bool OpenResult(int32 Index)
 	{

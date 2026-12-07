@@ -556,6 +556,7 @@ Command.EdictNoExileCity,必要：相手から離れた別の自国都市
 Command.UnknownBuilding,その建物はない
 # 対話（第一版落地 L8b-5）：主人公の言葉と返事の定型句
 Dialogue.Ask.Persuade,本心を聞かせてくれ。この件、引き受けてくれるか。
+Dialogue.Ask.Persuade.Free,本音を聞かせてくれ。これから私が任せることに、力を尽くしてくれるか？
 Dialogue.Reply.Persuade.0.Said,……力及ばぬかと存じます。
 Dialogue.Reply.Persuade.0.Inner,なぜこの身を差し出さねばならん。
 Dialogue.Reply.Persuade.1.Said,力を尽くします。

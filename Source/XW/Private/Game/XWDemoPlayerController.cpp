@@ -618,6 +618,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (AXWDemoGameMode* Mode = GetDemoMode())
 		{
 			const bool bOk = Mode->LoadGameFrom(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
+			if (bOk) { if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false)) { Ui->ClearAll(); } }   // 读进来的是另一局：开着的面板、卡片收掉（常驻层留着）
 			ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickLoaded"))
 				: XWText::Get(TEXT("Demo.QuickLoadFailed")), !bOk);
 		}
@@ -669,9 +670,9 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 		bOutOk = true;
 		return XWText::Str(TEXT("Demo.HotkeyStar"));
 	}
-	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))   // 教廷（R 键也开这一页）
+	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))   // 教廷：P 机构与神官，R 国策
 	{
-		XWC3Regime::Open(0);
+		XWC3Regime::Open(Key == FName(TEXT("R")) ? 1 : 0);
 		bOutOk = true;
 		return XWText::Str(TEXT("Demo.HotkeyPolicy"));
 	}
@@ -738,7 +739,7 @@ void AXWDemoPlayerController::RegisterShellHost()
 		{
 			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 			if (!Mode) { return; }
-			if (Mode->LoadGameFrom(Path)) { XWC3ShellPages::CloseSaves(); WeakThis->ClosePauseMenu(); WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
+			if (Mode->LoadGameFrom(Path)) { XWC3ShellPages::CloseSaves(); WeakThis->ClosePauseMenu(); if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false)) { Ui->ClearAll(); } WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
 			else { WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true); }
 		});
 	};

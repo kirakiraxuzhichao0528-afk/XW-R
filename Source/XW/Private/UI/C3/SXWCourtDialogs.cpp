@@ -29,6 +29,9 @@
 namespace XWC3DialogsImpl
 {
 	const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("WhiteBrush"); }
+	// 进临世卡上写的祈愿数（第几次临世、几份）：横幅「已处理 N / 共 M」的分母照它，不把这回合开临世前就按默认结掉的算进去
+	int32& EntryCourtNo() { static int32 V = INDEX_NONE; return V; }
+	int32& EntryBook() { static int32 V = 0; return V; }
 
 	/** 一个会接键的壳：Enter 走 OnEnter（Esc 交给层宿主按层关） */
 	class SKeyed : public SCompoundWidget
@@ -255,6 +258,8 @@ namespace XWC3CourtDialogs
 		XWC3Court::Book(Book);
 		int32 Urgent = 0;
 		for (const FDocCase* C : Book) { if (C->bSudden) { ++Urgent; } }
+		EntryCourtNo() = No;
+		EntryBook() = Book.Num();
 
 		auto Reading = [](const TSharedRef<SWidget>& Icon, const FText& Value, const FLinearColor& VC, const FText& Name)
 		{
@@ -420,12 +425,15 @@ namespace XWC3CourtDialogs
 		int32 Handled = 0, Total = 0;
 		const FCivilizationHandle Civ = XWC3Court::YogCiv();
 		const int32 Turn = W->GetCurrentTurn();
+		int32 StillOpen = 0;
 		for (const FDocCase& C : W->Documents.Cases)
 		{
 			if (C.Civ != Civ || C.bWithheld) { continue; }
 			if (C.IsOpen() || C.ClosedTurn == Turn) { ++Total; }
+			if (C.IsOpen()) { ++StillOpen; }
 			if (C.Status == ECaseStatus::Decided && C.ClosedTurn == Turn) { ++Handled; }
 		}
+		if (EntryCourtNo() == W->Court.CourtNo) { Total = FMath::Max(EntryBook(), Handled + StillOpen); }   // 走过进临世卡：分母是进来时册里的份数（临世里新递上来的也算）
 		const FOracleCard* Card = XWOracles::GetCurrentCard(*W);
 		const bool bDone = Card && Card->Status == EOracleCardStatus::Done;
 

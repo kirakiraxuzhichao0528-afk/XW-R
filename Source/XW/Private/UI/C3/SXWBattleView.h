@@ -20,4 +20,6 @@ namespace XWC3Battle
 	bool HasPair(FCivilizationHandle A, FCivilizationHandle B, int32 Turn = INDEX_NONE);
 	/** 直接出第 Index 场的本年战果卡 */
 	bool OpenResult(int32 Index = 0);
+	/** 观战页开着吗（贴着地图、不压暗：常驻层底行靠它收起） */
+	bool IsOpen();
 }

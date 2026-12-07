@@ -100,7 +100,7 @@ UI.Battle.TagDowned,瀕死
 UI.Battle.TagBroke,崩壊
 UI.Battle.TagInspired,奮起
 UI.Battle.TagLow,士気低下
-UI.Battle.LogHead,戦況 今年{N}件
+UI.Battle.LogHead,戦況 {N}件
 UI.Battle.LineHit,第{R}ラウンド　{Who}が{Whom}を攻撃、−{N}
 UI.Battle.LineEvade,第{R}ラウンド　{Whom}が{Who}の一撃をかわした
 UI.Battle.LineDowned,第{R}ラウンド　{Whom}が瀕死

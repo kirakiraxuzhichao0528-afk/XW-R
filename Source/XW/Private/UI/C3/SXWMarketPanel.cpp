@@ -406,7 +406,11 @@ namespace XWC3MarketImpl
 		bOutbid = false;
 		// 左栏：拍品按种类折叠；本国被压过的那件排第一、挂红点
 		TArray<const FAuctionLot*> Lots;
-		for (const FAuctionLot& L : W.Commerce.Lots) { Lots.Add(&L); }
+		for (const FAuctionLot& L : W.Commerce.Lots)
+		{
+			if (L.Kind == EAuctionLotKind::Item && !W.Items.Find(L.Item)) { continue; }   // 交上来后道具已没了（打造用掉、晋升吃掉……）：开拍时也会跳过，这里不列
+			Lots.Add(&L);
+		}
 		auto Beaten = [&W, Civ](const FAuctionLot& L) { const FAuctionBid* B = XWCommerce::GetBidOf(W, L.Id, Civ); return B && B->Amount < XWCommerce::GetTopBid(W, L.Id); };
 		Lots.StableSort([&Beaten](const FAuctionLot& A, const FAuctionLot& B) { return Beaten(A) && !Beaten(B); });
 		if (Lot == INDEX_NONE && Lots.Num() > 0) { Lot = Lots[0]->Id; }

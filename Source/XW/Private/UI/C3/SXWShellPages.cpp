@@ -236,7 +236,7 @@ namespace XWC3ShellPagesImpl
 			{
 				Confirm(T(TEXT("UI.Shell.Quit")), T(TEXT("UI.Shell.QuitBody")), []() { if (XWC3Shell::GetHost().Quit) { XWC3Shell::GetHost().Quit(); } });
 			} });
-			for (FEntry& E : Entries) { if (!E.bEnabled && E.Note.IsEmpty()) { E.Note = T(TEXT("UI.Shell.NoHost")); } }   // 灰着的项右边写原因（规格 S9）
+			for (FEntry& E : Entries) { if (!E.bEnabled && E.Note.IsEmpty()) { E.Note = T(H.bInGame ? TEXT("UI.Shell.TitleOnly") : TEXT("UI.Shell.NoHost")); } }   // 灰着的项右边写原因（规格 S9）；局内（开发命令预览主菜单）灰的是只在标题画面能用的
 			Sel = Entries.IndexOfByPredicate([](const FEntry& E) { return E.bEnabled; });   // 起手停在第一个能选的项上
 			if (Sel == INDEX_NONE) { Sel = 0; }
 

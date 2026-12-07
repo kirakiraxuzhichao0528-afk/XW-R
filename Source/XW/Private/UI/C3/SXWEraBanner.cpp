@@ -186,7 +186,7 @@ namespace XWC3EraImpl
 					[SNew(SBox).Visibility(XWText::Has(*FlavorKey) ? EVisibility::Visible : EVisibility::Collapsed)[Label(XWText::Get(*FlavorKey), Flav, GodLight, true, 760.f)]]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 16.f, 0.f, 0.f)[Pill(Fmt(TEXT("UI.Era.Year"), TEXT("N"), XWText::Int(Year)))]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f, 0.f, 10.f)
-					[SNew(SBox).Visibility(Era != EEra::Ancient ? EVisibility::Visible : EVisibility::Collapsed)[Label(PeopleTitle, Sans(ESize::S), Dim)]]
+					[SNew(SBox).Visibility(Era != EEra::Ancient && People->NumSlots() > 0 ? EVisibility::Visible : EVisibility::Collapsed)[Label(PeopleTitle, Sans(ESize::S), Dim)]]   // 一个名字都没有（开发命令切时代）就不出标题
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[People]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 24.f, 0.f, 0.f)[Label(NextLine, Sans(ESize::M), XWTheme::Text)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)

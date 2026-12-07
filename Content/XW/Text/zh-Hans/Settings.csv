@@ -15,7 +15,7 @@ Settings.KeyNewline,密钥不能包含换行
 Settings.KeyNext,结束这一年
 Settings.KeyNone,密钥：未配置
 Settings.KeyP,教廷（机构与神官）
-Settings.KeyR,教廷（同 P）
+Settings.KeyR,教廷（国策）
 Settings.KeySaved,已保存
 Settings.KeyStatusMsg,{Status} · {Message}
 Settings.KeyT,星位图

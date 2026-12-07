@@ -500,7 +500,6 @@ UI.Edict.Step1,1 部門を選ぶ
 UI.Edict.Step2,2 種類を選ぶ
 UI.Edict.Step3,3 対象と担当者
 UI.Edict.Step4,4 発布
-UI.Edict.Kinds,{N}種
 UI.Edict.Count,{N}件
 UI.Edict.NeedInst,必要：{Inst}の設立
 UI.Edict.Cooldown,クールダウン中：あと{N}年
@@ -707,7 +706,7 @@ UI.Events.Row.Awake,地上の現存
 UI.Events.AwakeValue,{N} / {M}位
 UI.Events.Row.Civ,国
 UI.Events.Row.Reason,理由
-UI.Events.WarFormal,正式な宣戦
+UI.Events.Row.Goal,要求
 UI.Events.WarRaid,奇襲
 UI.Events.WarHoly,聖戦
 UI.Events.Row.To,向かう先

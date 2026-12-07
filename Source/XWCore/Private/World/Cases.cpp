@@ -10,6 +10,7 @@
 #include "World/Factions.h"
 #include "World/Relations.h"
 #include "World/Revenue.h"
+#include "World/Family.h"
 #include "World/Kin.h"
 #include "Entity/LifeStage.h"
 #include "World/Authority.h"
@@ -424,6 +425,7 @@ int32 File(FXWWorld& World, FMemorial& M, int32 Ref)
 	case ECaseSubject::Clique: Draft.Subject = M.Proposal.Slot != INDEX_NONE ? FNetNode::OfOrganization(M.Proposal.Slot) : FNetNode::Of(Who); break;
 	default: break;
 	}
+	if (M.Cause == FName(TEXT("Marriage"))) { Draft.SubjectRef = M.Id; }   // 请婚一人一卷：几个人同求一人并成一卷的话，准了第一份后面的都下不成
 
 	// 并卷：同国、同案类、同主题、开着、最近几朝开的
 	const int32 CourtNo = XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).CourtNo;
@@ -486,6 +488,19 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 	for (FDocCase& C : World.Documents.Cases)
 	{
 		if (!C.IsOpen() || C.Civ != Civ) { continue; }
+		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）作罢；整卷都作罢就按默认结掉，不进册
+		TArray<int32> Stale;
+		for (int32 Id : C.Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (M && M->Cause == FName(TEXT("Marriage")) && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && !XWFamily::CanMarry(World, M->Author, M->Subject)) { Stale.Add(Id); }
+		}
+		for (int32 Id : Stale) { XWMemorials::Lapse(World, Id); }
+		if (Stale.Num() > 0 && !C.Memorials.ContainsByPredicate([&World](int32 Id) { const FMemorial* M = XWMemorials::Find(World, Id); return M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held); }))
+		{
+			Close(World, C.Thread, FName(TEXT("Act.Ignore")), true);
+			continue;
+		}
 		C.Owner = ResolveOwner(World, C);
 		C.Suggest = SuggestFor(World, C);
 		C.Dramas = JudgeDramas(World, C);   // 戏码
@@ -539,12 +554,23 @@ const FCaseActionDef* FindAction(FName Id)
 	return GetActions().FindByPredicate([Id](const FCaseActionDef& D) { return D.Id == Id; });
 }
 
+namespace
+{
+	XWCases::FProposalChecker& ProposalChecker() { static XWCases::FProposalChecker V = nullptr; return V; }
+}
+
+void SetProposalChecker(FProposalChecker Checker) { ProposalChecker() = Checker; }
+
 FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 {
 	if (Case.bFoundFalse) { return FName(TEXT("Act.Reject")); }   // 令查查出不实：建议驳
 	bool bProposal = false;
 	for (int32 Id : Case.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id); M && M->Proposal.IsSet()) { bProposal = true; } }
-	if (bProposal) { return FName(TEXT("Act.Approve")); }
+	if (bProposal)   // 提议下不成（近亲请婚、对象已不在……）：建议驳，不建议准了再被拦
+	{
+		const bool bBlocked = ProposalChecker() && !ProposalChecker()(World, Case.Thread).IsEmpty();
+		return FName(bBlocked ? TEXT("Act.Reject") : TEXT("Act.Approve"));
+	}
 	if (!Case.Owner.IsSet()) { return FName(TEXT("Act.Ignore")); }
 	const FCaseActionDef* Delegate = FindAction(FName(TEXT("Act.Delegate")));
 	const bool bCanDelegate = Delegate && (Delegate->Requires.IsNone() || XWInstitutions::IsFounded(World, Case.Civ, Delegate->Requires));
@@ -573,6 +599,11 @@ bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FNa
 		TArray<FPersonHandle> Cands;
 		GetDelegates(World, *C, Cands);
 		if (!Cands.Contains(Delegate)) { return No(TEXT("Command.CaseBadDelegate")); }
+	}
+	if (Action == FName(TEXT("Act.Approve")) && ProposalChecker() && Civ == XWYogStart::FindYogCivilization(World))   // 玩家准之前先试提议：印架上「准」灰着写原因（别国照旧，长跑不变）
+	{
+		const FString Blocked = ProposalChecker()(World, Thread);
+		if (!Blocked.IsEmpty()) { if (OutWhy) { *OutWhy = XWText::Fmt(TEXT("Command.CaseProposalBlocked"), TEXT("Why"), FText::FromString(Blocked)); } return false; }
 	}
 	return true;
 }

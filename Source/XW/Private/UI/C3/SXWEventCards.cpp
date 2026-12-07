@@ -22,6 +22,7 @@
 #include "World/Network.h"
 #include "World/Oracles.h"
 #include "World/OuterGods.h"
+#include "World/Pacts.h"
 #include "World/ReasonPool.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -93,7 +94,16 @@ namespace XWC3EventImpl
 		else if (K == TEXT("WarOnUs"))
 		{
 			Row(TEXT("UI.Events.Row.Civ"), NodeName(W, FNetNode::Of(E.Civ)));
-			Row(TEXT("UI.Events.Row.Reason"), XWText::Get(E.Count == 1 ? TEXT("UI.Events.WarRaid") : E.Count == 2 ? TEXT("UI.Events.WarHoly") : TEXT("UI.Events.WarFormal")));
+			if (E.Count == 1 || E.Count == 2) { Row(TEXT("UI.Events.Row.Reason"), XWText::Get(E.Count == 1 ? TEXT("UI.Events.WarRaid") : TEXT("UI.Events.WarHoly"))); }   // 正式宣战和标题同义：只写突袭、圣战
+			if (const FWarRecord* War = XWPacts::FindWar(W, E.Civ, E.OtherCiv); War && War->Kind < static_cast<uint8>(EWarGoalKind::Num))   // 他要什么（战争目标）
+			{
+				const EWarGoalKind GK = static_cast<EWarGoalKind>(War->Kind);
+				FText What = XWText::Get(*(FString(TEXT("WarGoals.")) + GetWarGoalKindId(GK) + TEXT(".Name")));
+				if (GK == EWarGoalKind::City && War->City.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, NodeName(W, FNetNode::Of(War->City))); }
+				if (GK == EWarGoalKind::Person && War->Person.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, NodeName(W, FNetNode::Of(War->Person))); }
+				if (GK == EWarGoalKind::Gold) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, XWText::Int(FMath::RoundToInt(War->Amount))); }
+				Row(TEXT("UI.Events.Row.Goal"), What);
+			}
 		}
 		else if (K == TEXT("CityTurned"))
 		{

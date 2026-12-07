@@ -91,6 +91,9 @@ namespace XWCases
 
 	/** 负责人建议的去向：奏章带着提议的「准」，有负责人的「交办」，都没有「不理」 */
 	XWCORE_API FName SuggestFor(const FXWWorld& World, const FDocCase& Case);
+	/** 准这卷案时奏章的提议下不下得成：下不成返回原因（空 = 下得成）。规则层登记（`XWCommand` 的朱批检查），没登记就不试 */
+	using FProposalChecker = FString (*)(const FXWWorld& World, int32 Thread);
+	XWCORE_API void SetProposalChecker(FProposalChecker Checker);
 	/** 能不能这样处理这卷案（一并批准不看 Thread）：案开着、是这一国的、没被压下；机构立了；临世之外只能对突发的案用两次临世之间能用的 */
 	XWCORE_API bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy = nullptr, FPersonHandle Delegate = FPersonHandle());
 	/** 结案（走向记下来；bDefault = 按默认走向结的） */

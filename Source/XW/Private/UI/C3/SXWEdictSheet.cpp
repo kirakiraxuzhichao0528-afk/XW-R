@@ -745,6 +745,8 @@ namespace XWC3EdictImpl
 				FText LockKind, LockNeed;   // 「某种 需要：设立某院」拆成两行各自居中（一行会折出「官会」且左对齐）
 				for (const FEdictKindDef* K : Kinds) { if (KindOpen(*K)) { ++NOpen; } else if (LockNeed.IsEmpty() && !K->Unlock.IsNone()) { LockKind = KindName(K->Id); LockNeed = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(K->Unlock)); } }
 				const bool bOn = NOpen > 0;
+				int32 NEdicts = 0;   // 卡上写几道（和第二步列的同一个数，不写几种）
+				{ TArray<const FEdictDef*> Es; for (const FEdictKindDef* K : Kinds) { EdictsOfKind(K->Id, Es); NEdicts += Es.Num(); } }
 				if (NOpen == 0 && Kinds.Num() > 0 && !Kinds[0]->Unlock.IsNone()) { LockKind = FText::GetEmpty(); LockNeed = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Kinds[0]->Unlock)); }
 				if (Kinds.Num() == 0 && Secret()) { continue; }   // 密令只画有密令手法的门
 				FString Names;
@@ -774,11 +776,11 @@ namespace XWC3EdictImpl
 								]
 							]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::ExtraLarge, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Kinds"), TEXT("N"), XWText::Int(Kinds.Num())), Sans(ESize::S), Dim)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Count"), TEXT("N"), XWText::Int(NEdicts)), Sans(ESize::S), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
 							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
+							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(bOn ? Dim : Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
 						]
 						]
 						]

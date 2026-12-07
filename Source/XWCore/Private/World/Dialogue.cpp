@@ -385,7 +385,7 @@ namespace
 	}
 
 	/** 王一个动作之后谁接着说：被点名 → 被引用 → 对立方 → 爱出头的，至多 FollowUps 人；冷场后只有前两种 */
-	void FollowUp(FXWWorld& World, FDialogue& D, FPersonHandle Named, FPersonHandle Quoted)
+	void FollowUp(FXWWorld& World, FDialogue& D, FPersonHandle Named, FPersonHandle Quoted, FPersonHandle Just = FPersonHandle())   // Just：刚答完王的人，这一轮不再开口（一问只回一句）
 	{
 		const bool bHushed = D.TopicLines >= DP().TopicLines;
 		auto Can = [&D, &World](FPersonHandle P)
@@ -395,7 +395,7 @@ namespace
 		};
 		TArray<FPersonHandle> Order;
 		if (Named.IsSet() && Can(Named)) { Order.AddUnique(Named); }
-		if (Quoted.IsSet() && Can(Quoted)) { Order.AddUnique(Quoted); }
+		if (Quoted.IsSet() && Quoted != Just && Can(Quoted)) { Order.AddUnique(Quoted); }
 		const int32 Cap = FMath::Max(1, DP().FollowUps);
 		if (!bHushed)
 		{
@@ -417,7 +417,7 @@ namespace
 				float BestScore = -MAX_flt;
 				for (const FTalkSeat& S : D.Seats)
 				{
-					if (Order.Contains(S.Person) || !Can(S.Person) || !Filter(S)) { continue; }
+					if (Order.Contains(S.Person) || S.Person == Just || !Can(S.Person) || !Filter(S)) { continue; }
 					const float Score = Eager(S.Person);
 					if (Score > BestScore) { BestScore = Score; Best = S.Person; }   // 同分取座次在前的：确定
 				}
@@ -475,7 +475,7 @@ namespace
 		AddLine(World, D, MoveTemp(L));
 		D.Waiting = FPersonHandle();
 		D.WaitingIntent = NAME_None;
-		if (bFollow) { FollowUp(World, D, FPersonHandle(), Quoted); }
+		if (bFollow) { FollowUp(World, D, FPersonHandle(), Quoted, Guest); }
 	}
 
 	/** 王那一边一句旁白式的话（禁言、逐出、传人、公告、出示……） */
@@ -807,7 +807,7 @@ FCommandResult Speak(FXWWorld& World, const FXWCommand& C)
 	L.Speaker = C.Issuer;
 	L.Act = TEXT("King");
 	L.Quote = C.Quote;
-	L.SaidKey = FName(*FString::Printf(TEXT("Dialogue.Ask.%s"), *C.Id.ToString()));
+	L.SaidKey = FName(*FString::Printf(TEXT("Dialogue.Ask.%s%s"), *C.Id.ToString(), D->Case == INDEX_NONE && C.Id == TEXT("Persuade") ? TEXT(".Free") : TEXT("")));   // 没议题：劝说换一句不指代「这件事」的
 	L.SaidText = C.Reason;
 	L.Args.Add(NodeArg(TEXT("Who"), FNetNode::Of(C.Target)));
 	AddLine(World, *D, MoveTemp(L));

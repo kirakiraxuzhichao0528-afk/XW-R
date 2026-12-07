@@ -15,6 +15,7 @@
 #include "UI/C3/XWTheme.h"
 
 #include "Core/XWParams.h"
+#include "World/AgingParams.h"
 #include "Core/XWText.h"
 #include "HAL/IConsoleManager.h"
 #include "Entity/CityRegistry.h"
@@ -751,7 +752,7 @@ namespace XWC3PersonImpl
 	{
 		TArray<TPair<FName, float>> By;
 		const float Div = XWHoldings::Get(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity);
-		const float Year = XWHoldings::GetYearFlow(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity, Wd.GetCurrentTurn(), By);
+		const float Year = XWHoldings::GetYearFlow(Wd, FHolder::Treasury(Who.Yog), EYieldType::Divinity, (Wd.GetCurrentTurn() - 1) / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear), By);   // 上一个结完的年：和顶栏、年报同一个数
 		// 名词只出一次：虚线套在「神性（国库）」上，不写成「神性 神性（国库）300」
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)

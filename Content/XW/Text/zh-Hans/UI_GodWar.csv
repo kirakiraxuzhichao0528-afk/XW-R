@@ -100,7 +100,7 @@ UI.Battle.TagDowned,濒死
 UI.Battle.TagBroke,崩溃
 UI.Battle.TagInspired,振奋
 UI.Battle.TagLow,心气低
-UI.Battle.LogHead,战况 本年 {N} 条
+UI.Battle.LogHead,战况 {N} 条
 UI.Battle.LineHit,第 {R} 轮　{Who} 攻击 {Whom}，−{N}
 UI.Battle.LineEvade,第 {R} 轮　{Whom} 闪过了 {Who} 的一击
 UI.Battle.LineDowned,第 {R} 轮　{Whom} 濒死

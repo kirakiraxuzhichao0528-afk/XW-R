@@ -208,6 +208,13 @@ FReply SXWLayerHost::OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent
 		TakeFocus();
 		return FReply::Handled();
 	}
+	// 面板层（人物面板这类侧边面板）：点在面板范围里的空白处也接住，不漏到视口、焦点不跟去；点在面板外照常点地图
+	const TArray<TSharedRef<SWidget>>& P = Stacks[static_cast<int32>(ELayer::Panel)];
+	if (P.Num() > 0 && P.Last()->GetTickSpaceGeometry().IsUnderLocation(E.GetScreenSpacePosition()))
+	{
+		TakeFocus();
+		return FReply::Handled();
+	}
 	return FReply::Unhandled();
 }
 
@@ -345,6 +352,11 @@ void SXWLayerHost::KeepKeyFocus()
 	if (Focused.IsValid())
 	{
 		const FName Type = Focused->GetType();
+		if (Type == FName(TEXT("SViewport")))   // 焦点跑到游戏视口：开着面板、卡片、弹框时收回（不然 Esc 走玩家控制器、在面板上叠开暂停菜单）
+		{
+			if (HasAny(ELayer::Panel) || HasAny(ELayer::Card) || HasAny(ELayer::Modal)) { TakeFocus(); }
+			return;
+		}
 		if (Type != FName(TEXT("SButton")) && Type != FName(TEXT("SCheckBox"))) { return; }   // 打字框、自己接键的页（横幅、布告卡……）不动
 		bool bMine = false;
 		for (TSharedPtr<SWidget> P = Focused; P.IsValid(); P = P->GetParentWidget()) { if (P.Get() == this) { bMine = true; break; } }

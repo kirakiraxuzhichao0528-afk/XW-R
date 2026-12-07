@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWHud.h"
 
+#include "UI/C3/SXWBattleView.h"
 #include "UI/C3/SXWChroniclePanel.h"
 #include "UI/C3/SXWErrandsPanel.h"
 #include "UI/C3/SXWMarketPanel.h"
@@ -129,7 +130,8 @@ namespace XWC3HudImpl
 	EVisibility BottomRowVisibility()
 	{
 		const TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
-		return H.IsValid() && H->IsCovered() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+		const bool bOwnKeys = XWC3Battle::IsOpen() || (H.IsValid() && H->HasAny(SXWLayerHost::ELayer::Modal));   // 观战页（不压暗）、时代横幅这类模态有自己的键位行：底行收起，不叠两行
+		return H.IsValid() && (H->IsCovered() || bOwnKeys) ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 	}
 	/** 从导航打开的那一项：面板开着时高亮（样张 10 当前项红圈） */
 	FName& ActiveNav() { static FName V; return V; }
@@ -470,7 +472,9 @@ namespace XWC3HudImpl
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
 			const FText UNote = XWC3AllGates::IsActive() ? XWText::Get(TEXT("UI.Powers.Picking"))   // 进了选片：格子亮起、不再写锁着的原因
 				: R == EUltimateResult::Ok ? XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(UCost))
-				: R == EUltimateResult::Sealed ? XWText::Get(TEXT("UI.Powers.NeedUnsealed"))
+				: R == EUltimateResult::Sealed ? (XWHoldings::Get(W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity) < UCost   // 禁制没解：国库也不够就两条都写（进选片只是预览，发动灰着）
+					? FText::FromString(XWText::Get(TEXT("UI.Powers.NeedUnsealed")).ToString() + TEXT(" · ") + XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost)).ToString())
+					: XWText::Get(TEXT("UI.Powers.NeedUnsealed")))
 				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
 			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed || XWC3AllGates::IsActive(), XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）

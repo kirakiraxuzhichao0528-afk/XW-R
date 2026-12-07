@@ -731,6 +731,7 @@ Command.EdictNoExileCity,需要：本国另一座远离对方的城
 Command.UnknownBuilding,没有这栋楼
 # 对话（第一版落地 L8b-5）：主角的话（没补自己的话时）与回答的模板句（0 坏 · 1 中 · 2 好；开着大模型时由模型照他的口吻写）
 Dialogue.Ask.Persuade,我想听你一句真心话：这件事你肯不肯替我办？
+Dialogue.Ask.Persuade.Free,我想听你一句真心话：往后我交代的事，你肯不肯尽力？
 Dialogue.Reply.Persuade.0.Said,仆……恐怕力有不逮。
 Dialogue.Reply.Persuade.0.Inner,他凭什么要我卖命。
 Dialogue.Reply.Persuade.1.Said,仆尽力而为。

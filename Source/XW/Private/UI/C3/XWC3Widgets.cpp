@@ -287,7 +287,7 @@ namespace XWC3
 		}
 		F.LetterSpacing = 180;   // 4px
 		if (InArgs._Width > 0.f) { Size.X = InArgs._Width; }
-		FitFont(InArgs._Text, Size.X * (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark ? 0.74f : 0.86f), F);   // 缎带两头是尾巴：字只在中间那段
+		FitFont(InArgs._Text, Size.X * (K == EButton::Main || K == EButton::God || K == EButton::FoldMain || K == EButton::FoldDark || K == EButton::Second ? 0.74f : 0.86f), F);   // 缎带两头是尾巴：字只在中间那段
 		const float FoldDrop = K == EButton::FoldMain ? 16.f : K == EButton::FoldDark ? 13.f : 0.f;   // 折尾往下垂的那一截：字放在缎带本身上
 		Style.SetNormalPadding(FMargin(0.f, 0.f, 0.f, FoldDrop)).SetPressedPadding(FMargin(0.f, 2.f, 0.f, FoldDrop - 2.f));   // 按下沉 2px
 		const bool bEnabled = InArgs._bEnabled;
