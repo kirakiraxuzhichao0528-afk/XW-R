@@ -66,6 +66,9 @@ namespace XWC3TalkImpl
 		return W && P.IsSet() ? FText::FromString(XWFamily::GetDisplayName(*W, P)) : FText::GetEmpty();
 	}
 
+	/** 群聊里的称呼：主持的（化身本人）一律写「吾神」，和他自己气泡上方的标签同一个叫法；别人写名字（P-47） */
+	FText SpeakerName(const FDialogue& D, FPersonHandle P) { return P.IsSet() && P == D.Host ? XWText::Get(TEXT("UI.Talk.Yog")) : PersonName(P); }
+
 	FText OfficeName(FPersonHandle P)
 	{
 		const FXWWorld* W = XWC3Court::World();
@@ -240,7 +243,7 @@ namespace XWC3TalkImpl
 			Bubble->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.25f)).Padding(FMargin(8.f, 4.f))
-				[Label(FText::FromString(PersonName(Q.Speaker).ToString() + TEXT("\uff1a") + QT), Sans(ESize::S), Dim)]
+				[Label(FText::FromString(SpeakerName(D, Q.Speaker).ToString() + TEXT("\uff1a") + QT), Sans(ESize::S), Dim)]
 			];
 		}
 		Bubble->AddSlot().AutoHeight()[Label(FText::FromString(Said), Sans(ESize::ExtraLarge), bHost ? GodText : Cream, true, 520.f)];
@@ -450,7 +453,7 @@ namespace XWC3TalkImpl
 				Chips->AddSlot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)
 				[
 					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([]() { QuoteLine() = INDEX_NONE; return FReply::Handled(); })
-					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(10.f, 4.f))[Label(FText::FromString(XWText::Get(TEXT("UI.Talk.Quote")).ToString() + TEXT(" ") + PersonName(D->Lines[QuoteLine()].Speaker).ToString() + TEXT("\uff1a") + QT + TEXT("  ×")), Sans(ESize::S), Cream)]]
+					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(10.f, 4.f))[Label(FText::FromString(XWText::Get(TEXT("UI.Talk.Quote")).ToString() + TEXT(" ") + SpeakerName(*D, D->Lines[QuoteLine()].Speaker).ToString() + TEXT("\uff1a") + QT + TEXT("  ×")), Sans(ESize::S), Cream)]]
 				];
 			}
 			if (Target().IsSet())
@@ -565,9 +568,9 @@ namespace XWC3TalkImpl
 			FName DecideWhy;
 			const bool bCanDecide = XWDialogue::CanDecide(*W, *D, &DecideWhy);
 			const FText DecideNote = bCanDecide ? FText::GetEmpty() : (D->Case == INDEX_NONE ? XWText::Get(TEXT("UI.Talk.NeedTopic")) : XWText::Get(*DecideWhy.ToString()));
-			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
-			[SNew(SButtonC3).Kind(EButton::Second).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.AskAll"))).bEnabled(D->Case != INDEX_NONE).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3Talk::Act(TEXT("AskAll"), [](FXWCommand&) {}); }))];
-			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
+			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, D->Case != INDEX_NONE ? 8.f : 26.f)
+			[SNew(SButtonC3).Kind(EButton::Second).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.AskAll"))).bEnabled(D->Case != INDEX_NONE).Why(XWText::Get(TEXT("UI.Talk.NeedTopic"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3Talk::Act(TEXT("AskAll"), [](FXWCommand&) {}); }))];
+			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, bCanDecide ? 8.f : 26.f)   // 灰着时钮下那行原因叠在钮下方、不占行高：多留 18，不压下一颗钮
 			[SNew(SButtonC3).Kind(EButton::Main).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.Decide"))).bEnabled(bCanDecide).Why(DecideNote).OnClicked(FSimpleDelegate::CreateLambda([]() { ShowDecideMenu(FSlateApplication::Get().GetCursorPos()); }))];
 			const FSimpleDelegate Ended = OnEnded;
 			auto EndTalk = [Ended]() { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); Ended.ExecuteIfBound(); };   // 没裁决的那份算搁置

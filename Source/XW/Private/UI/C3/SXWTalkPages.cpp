@@ -505,7 +505,7 @@ namespace XWC3TalkPagesImpl
 				Body->SetContent(
 					SNew(SOverlay)
 					+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("talk/audience")))]
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 90.f, 40.f))[XWC3Talk::MakeWindow(640.f, FSimpleDelegate::CreateLambda(Back))]);
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(0.f, 30.f, 90.f, 0.f))[XWC3Talk::MakeWindow(640.f, FSimpleDelegate::CreateLambda(Back))]);   // 同议事会：上 145、底边到 785，不压外壳左下的「看地图」「敕令」、右下「结束临世」与键位行（原来贴底 40，P-45）
 				return;
 			}
 			if (!W) { return; }

@@ -326,7 +326,7 @@ namespace XWC3DocsImpl
 			[
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(3.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Red))]]
-				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(12.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.Suggest"), TEXT("Act"), ActName(C.Suggest)), Sans(ESize::L), Dim)]
+				+ SHorizontalBox::Slot().FillWidth(1.f).Padding(12.f, 8.f)[Label(XWTheme::Fmt(XWOffices::GetHead(*W, XWC3Court::YogCiv(), FName(TEXT("Inst.Chamberlain"))).IsSet() ? TEXT("UI.Memorials.Suggest") : TEXT("UI.Memorials.SuggestYog"), TEXT("Act"), ActName(C.Suggest))   /* 执事长空缺时犹格代读，署名跟着换（P-52） */, Sans(ESize::L), Dim)]
 			];
 		}
 		if (!Prop.IsEmpty())
@@ -358,9 +358,7 @@ namespace XWC3DocsImpl
 					]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 68.f, 64.f))[Spot]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(0.f, 0.f, 68.f, 36.f))
-				[SNew(STextBlock).Font(Sans(ESize::S)).ColorAndOpacity(FSlateColor(Bad)).Text_Lambda([]() { return FText::FromString(LastWhy()); })]
-			];
+			];   // 盖印被拦的原因写在右边「预计结果」框顶上（HowPanel），不再压在文书卷底下一行（P-51：右对齐不折行，长句伸出卷外被「敕令」钮压住）
 	}
 
 	/** 印下方「会怎样」（规格 D5） */
@@ -372,6 +370,10 @@ namespace XWC3DocsImpl
 		const FDocCase* C = CurrentCase();
 		const FName A = Hover().IsNone() ? Picked() : Hover();
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+		if (!LastWhy().IsEmpty())   // 刚才盖印被拦：原因整句折行写在框顶
+		{
+			V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 10.f)[Label(FText::FromString(LastWhy()), Sans(ESize::M), Bad, true, 380.f)];
+		}
 		if (!W || !C || A.IsNone())
 		{
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 30.f)[Label(XWText::Get(TEXT("UI.Docs.HowIdle")), Sans(ESize::M), Dim)];

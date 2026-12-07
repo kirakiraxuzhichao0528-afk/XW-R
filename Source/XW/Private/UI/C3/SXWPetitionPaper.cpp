@@ -69,7 +69,7 @@ namespace XWC3Petition
 		if (!Case->Suggest.IsNone())
 		{
 			Body->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)
-			[Label(XWTheme::Fmt(TEXT("UI.Memorials.Suggest"), TEXT("Act"), XWText::Get(*(TEXT("CaseActions.") + Case->Suggest.ToString() + TEXT(".Name")))), Sans(ESize::M), Gold)];
+			[Label(XWTheme::Fmt(XWOffices::GetHead(*W, XWC3Court::YogCiv(), FName(TEXT("Inst.Chamberlain"))).IsSet() ? TEXT("UI.Memorials.Suggest") : TEXT("UI.Memorials.SuggestYog"), TEXT("Act"), XWText::Get(*(TEXT("CaseActions.") + Case->Suggest.ToString() + TEXT(".Name")))), Sans(ESize::M), Gold)];
 		}
 
 		const FText Subject = XWC3Court::SubjectName(*Case);
