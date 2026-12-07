@@ -558,7 +558,7 @@ namespace XWC3DocsImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Label(XWText::Get(TEXT("UI.Docs.PileA")), Sans(ESize::L), XWTheme::Text)]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(4.f, 0.f)[Label(XWText::Int(FMath::Max(0, Book.Num() - 1)), NF, Gold)]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(4.f, 0.f)[Label(XWText::Int(Book.Num()), NF, Gold)]   // 连桌上摊着的这份一起数：和祈愿栏角标、入口页同一个数（原来不算桌上这份，三处对不上）
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)[Label(XWText::Get(TEXT("UI.Court.Copies")), Sans(ESize::L), XWTheme::Text)]
 					])];
 				if (NeedsPerson(Picked())) { Page->AddSlot()[Abs(995.f, 100.f, PickPanel())]; }
