@@ -525,6 +525,7 @@ UI.Edict.FieldAmendTo,改为
 UI.Edict.Issue,下达
 UI.Edict.Force,强行下达
 UI.Edict.Expand,展开
+UI.Edict.MoreChoices,另有 {N} 项：点「展开」在完整谕令单里挑
 UI.Edict.Cancel,取消
 UI.Edict.Back,上一步
 UI.Edict.Next,下一步：下达

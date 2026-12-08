@@ -531,22 +531,34 @@ namespace XWC3EdictImpl
 		Err().Reset();
 	}
 
-	/** 「修改」：出一张候选菜单（右键菜单那一套，至多 7 项） */
+	/** 「修改」：出一张候选菜单（右键菜单那一套，至多 10 项；多出的末尾写「另有 N 项」，去完整谕令单挑） */
 	void ShowChoiceMenu(const FText& Head, const TArray<FChoice>& Choices, TFunction<void(const FChoice&)> OnPick)
 	{
 		using namespace XWC3;
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
 		if (!Host.IsValid()) { return; }
 		TArray<FMenuItem> Items;
+		constexpr int32 MaxListed = 10;
 		for (const FChoice& Ch : Choices)
 		{
-			if (Items.Num() >= 7) { break; }
+			if (Items.Num() >= MaxListed) { break; }
 			FMenuItem M;
 			M.Icon = Ch.Person.IsSet() ? TEXT("person") : TEXT("locate");
 			M.Text = Ch.Name;
 			M.Note = Ch.Sub;
+			M.bEnabled = Ch.Blocked.IsEmpty();   // 下不成的灰着写原因（同完整谕令单的对象列表）
+			if (!M.bEnabled) { M.Note = Ch.Blocked; }
 			M.OnClicked = FSimpleDelegate::CreateLambda([Ch, OnPick]() { OnPick(Ch); Refresh(); });
 			Items.Add(M);
+		}
+		if (Choices.Num() > MaxListed)   // 原来只截前 7 项、不说还有：写出还有几项、去哪挑
+		{
+			FMenuItem More;
+			More.Icon = TEXT("locate");
+			More.Text = XWTheme::Fmt(TEXT("UI.Edict.MoreChoices"), TEXT("N"), XWText::Int(Choices.Num() - MaxListed));
+			More.bEnabled = false;
+			More.bSeparatorBefore = true;
+			Items.Add(More);
 		}
 		Host->ShowMenu(ContextMenu(Label(Head, XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true, 252.f), Items, 280.f), FSlateApplication::Get().GetCursorPos());
 	}
@@ -556,7 +568,7 @@ namespace XWC3EdictImpl
 		const FEdictDef* D = Def();
 		if (!D) { return; }
 		TArray<FChoice> Cs;
-		TargetChoices(*D, Cs, 7);
+		TargetChoices(*D, Cs, 40);
 		ShowChoiceMenu(XWText::Get(TEXT("UI.Edict.FieldTarget")), Cs, [](const FChoice& Ch) { SetTarget(Ch); });
 	}
 	void ShowActorMenu()

@@ -525,6 +525,7 @@ UI.Edict.FieldAmendTo,変更先
 UI.Edict.Issue,発布
 UI.Edict.Force,強行発布
 UI.Edict.Expand,展開
+UI.Edict.MoreChoices,ほか{N}件：「展開」で完全版の勅令書から選ぶ
 UI.Edict.Cancel,キャンセル
 UI.Edict.Back,前へ
 UI.Edict.Next,次へ：発布
