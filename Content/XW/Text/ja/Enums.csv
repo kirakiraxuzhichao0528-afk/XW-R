@@ -184,7 +184,7 @@ Enum.EAppointOfficeResult.Locked,まだ解放されていない
 Enum.EAppointOfficeResult.Full,定員に達している
 Enum.EAppointOfficeResult.BadPerson,人選が条件を満たさない
 Enum.EAppointOfficeResult.NotInCapital,首都にいる人に限る
-Enum.EAppointOfficeResult.NotAdult,成人のみ
+Enum.EAppointOfficeResult.NotAdult,18 歳以上のみ
 Enum.EAppointOfficeResult.OtherCiv,自国の者のみ
 Enum.EAppointOfficeResult.IsRuler,化身には使えない
 Enum.EAppointOfficeResult.AlreadyHolds,すでにこの聖職にある

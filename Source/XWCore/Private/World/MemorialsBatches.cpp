@@ -12,6 +12,7 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Core/XWLog.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
@@ -255,11 +256,13 @@ namespace Shared
 		// 欠俸：欠着俸的官自己上书
 		SubmitUnpaidSalary(World, King, CivData);
 
-		// 机构主事：立了的机构主事空着，首辅请王定人；荐人：王任免的官有空缺，内政部（没有就首辅）荐一位（一年荐一位）
+		// 机构主事：立了的机构主事空着，首辅请王定人；荐人：王任免的官有空缺，内政部（没有就首辅）荐一位（一年荐一位）。
+		// 「王任免」照年头补缺那一条（`XWOffices::TickYear`）：王一级的官，或者内政部没有主事时所有官（内殿执事长是四品，内政部空着时也归王定）
+		const bool bNoInterior = !XWOffices::GetHead(World, Civ, TEXT("Inst.Interior")).IsSet();
 		bool bRecommended = false;
 		for (const FOfficeDef& O : XWOffices::GetAll())
 		{
-			if (!XWOffices::IsKingLevel(O) || !XWOffices::IsOfficeOpen(World, Civ, O) || O.Line == EOfficeLine::Governor || O.Line == EOfficeLine::Envoy) { continue; }
+			if (!(XWOffices::IsKingLevel(O) || bNoInterior) || !XWOffices::IsOfficeOpen(World, Civ, O) || O.Line == EOfficeLine::Governor || O.Line == EOfficeLine::Envoy) { continue; }
 			TArray<FPersonHandle> Holders;
 			XWOffices::GetHolders(World, Civ, O.Id, Holders);
 			if (Holders.Num() >= XWOffices::GetSeatLimit(World, Civ, O)) { continue; }
@@ -274,7 +277,7 @@ namespace Shared
 					if (M.Civ == Civ && (M.Cause == FName(TEXT("InstitutionHead")) || M.Cause == FName(TEXT("Recommend"))) && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Proposal.Target.IsSet()) { Nominated.Add(M.Proposal.Target); }
 				}
 				const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, O, Author, &Nominated);   // 首辅照荐人那一套挑一位；挑不出来不递
-				if (!Pick.IsSet()) { continue; }
+				if (!Pick.IsSet()) { UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] vacancy %s: no candidate in the capital, no petition"), *O.Id.ToString()); continue; }
 				if (Pick == Author)   // 挑到的是首辅自己（内殿执事长空着时首辅就是品最高的官）：换一位重臣来递，没有就他自荐
 				{
 					for (FPersonHandle H : CivData->People)
@@ -292,7 +295,7 @@ namespace Shared
 				D.Proposal.Id = O.Id;
 				D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Pick)));
 				D.Args.Add(RawArg(TEXT("Office"), O.DisplayName));
-				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] vacancy %s: petition submitted"), *O.Id.ToString()); }
 				continue;
 			}
 			if (bRecommended || !XWOffices::HasOfficialRoom(World, Civ)) { continue; }

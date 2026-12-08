@@ -662,6 +662,7 @@ Report.Volcano,{City}の火山監視塔より：近くの火山が活発化、�
 Report.VolcanoSeen,全知にて見ゆ：その一帯の火山が活発化、噴火のおそれ
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
 Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、失敗 {Failed} 件
+Report.Memos,ご機嫌伺いと賀表 {N} 通（奏上時に閲覧済み）
 Report.DelegatedKind,{Kind} {N} 件
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者

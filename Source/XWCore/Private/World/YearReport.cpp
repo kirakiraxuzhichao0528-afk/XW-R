@@ -122,11 +122,13 @@ namespace
 	// 谕令进展：差事禀报；知悉：只有知悉一种诉求的奏章
 	void AddMemorials(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
 	{
+		int32 Memos = 0;   // 只阅的表（问候、谢恩、贺表）：不一份一行，合成一行「收到 N 份」（呈册时自动阅掉）
 		for (const FMemorial& M : World.Memorials.List)
 		{
 			if (M.Civ != Civ || M.Turn != Turn || M.Status == EMemorialStatus::Suppressed) { continue; }
 			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
 			if (!Cause) { continue; }
+			if (Cause->bReadOnly && M.Form == EMemorialForm::Memo) { ++Memos; continue; }
 			const bool bErrand = M.Cause.ToString().StartsWith(TEXT("Errand")) || M.Cause == FName(TEXT("SchemeEnded"));
 			const bool bInform = !bErrand && OnlyInform(*Cause);
 			if (!bErrand && !bInform) { continue; }
@@ -136,6 +138,13 @@ namespace
 			L.Sub = L.Title == Said ? FString() : Said;
 			L.Memorial = M.Id;
 			L.Icon = bErrand ? FName(TEXT("Errand")) : M.Cause == FName(TEXT("YearReport")) ? FName(TEXT("Account")) : FName(TEXT("Inform"));   // 城的年账（界面并成一行）
+		}
+		if (Memos > 0)
+		{
+			const FString Title = XWText::Fmt(TEXT("Report.Memos"), TEXT("N"), XWText::Int(Memos));
+			FYearReportLine& L = Add(Out, EYearReportColumn::Inform, Title);
+			L.Title = Title;
+			L.Icon = TEXT("Inform");
 		}
 	}
 

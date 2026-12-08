@@ -512,6 +512,16 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 	{
 		if (!C.IsOpen() || C.Civ != Civ) { continue; }
 		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）、夺爱（两人已不是恋人）作罢；卷里没有还等着批的本子（作罢、已批、过期、压下）就按默认结掉，不进册
+		// 只阅的表（问候、谢恩、贺表）：呈册时自动阅掉、不进册（年报列一行收到几份；用户 12-08 定甲，免得册子被问候塞满）
+		for (int32 Id : TArray<int32>(C.Memorials))
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			const FMemorialCauseDef* Cause = M ? XWMemorials::FindCause(M->Cause) : nullptr;
+			if (M && Cause && Cause->bReadOnly && M->Form == EMemorialForm::Memo && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held))
+			{
+				XWMemorials::Rescript(World, Id, EMemorialVerdict::Read, King, true);
+			}
+		}
 		TArray<int32> Stale;
 		for (int32 Id : C.Memorials)
 		{

@@ -244,6 +244,11 @@ namespace
 			++Sold;
 			Total += Price;
 			const FPerson* BuyerP = World.GetEntities().FindPerson(Win.Bidder);
+			if (BuyerP && BuyerP->Civilization.IsSet() && Lot.Civ.IsSet() && BuyerP->Civilization != Lot.Civ)   // 拍卖会上成交算认识（通商，两国都记；用户 12-08 定）
+			{
+				XWNetwork::SetLabel(World, FNetNode::Of(BuyerP->Civilization), TEXT("Met"), FNetNode::Of(Lot.Civ), true, TEXT("Auction"));
+				XWNetwork::SetLabel(World, FNetNode::Of(Lot.Civ), TEXT("Met"), FNetNode::Of(BuyerP->Civilization), true, TEXT("Auction"));
+			}
 			if (Price > Top)
 			{
 				Top = Price;

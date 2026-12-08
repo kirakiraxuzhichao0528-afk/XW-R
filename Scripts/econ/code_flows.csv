@@ -45,6 +45,7 @@ XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
 XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,AuctionFee,AuctionFee
+XWCore/Private/World/Commerce.cpp,XWNetwork::SetLabel,Met,Auction
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dislike,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Talk,Talk

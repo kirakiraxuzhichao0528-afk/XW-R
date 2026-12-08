@@ -837,6 +837,7 @@ Report.Volcano,{City}的火山监视塔报：附近的火山已活跃，可能�
 Report.VolcanoSeen,无所不知所见：该地区的火山已活跃，可能喷发
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
 Report.Delegated,{Who}奉命经手：成功 {Done} 件，失败 {Failed} 件
+Report.Memos,收到 {N} 份问候与贺表（呈册时已阅）
 Report.DelegatedKind,{Kind} {N} 件
 # 袭爵（Q-147）
 Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆继承{City}的封地。

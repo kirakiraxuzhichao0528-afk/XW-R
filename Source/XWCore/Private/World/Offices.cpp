@@ -163,6 +163,8 @@ namespace
 	XWOffices::FEnvoySeatCounter& EnvoySeatCounter() { static XWOffices::FEnvoySeatCounter C = nullptr; return C; }
 
 	bool IsAdultMortal(const FPerson* P) { return P && !P->IsMonster() && P->Age >= XWLifeStage::GetAdultAge(); }
+	/** 能任官职（圣职、武官、总督、使节）：凡人、满婚恋那个岁数（18，用户 12-08 定，和婚恋一致）；继承、封地仍只看成年 */
+	bool IsOfficeAge(const FPerson* P) { return IsAdultMortal(P) && P->Age >= XWLifeStage::GetRomanceAge(); }
 
 	/** 读关系网络里的情感值（直接读，不经人际的社会规则修正） */
 	float Feel(const FXWWorld& World, FPersonHandle From, const TCHAR* Kind, FPersonHandle To) { return XWNetwork::Get(World, FNetNode::Of(From), FName(Kind), FNetNode::Of(To)); }
@@ -455,7 +457,7 @@ namespace
 		for (FPersonHandle H : City->Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (IsAdultMortal(P) && P->Civilization == Civ && H != King && H != Lord && !GetOffice(World, H) && FiefOf(World, H) == INDEX_NONE) { Cands.Add(H); }
+			if (IsOfficeAge(P) && P->Civilization == Civ && H != King && H != Lord && !GetOffice(World, H) && FiefOf(World, H) == INDEX_NONE) { Cands.Add(H); }
 		}
 		return PickBest(World, Cands, [&World, Lord](FPersonHandle C, const FPerson&) { return Regard(World, Lord, C); }, [](const FPerson& P) { return IntStr(P); });
 	}
@@ -505,7 +507,7 @@ namespace
 		for (FPersonHandle H : City->Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (IsAdultMortal(P) && P->Civilization == Civ && !Exclude(H)) { Cands.Add(H); }
+			if (IsOfficeAge(P) && P->Civilization == Civ && !Exclude(H)) { Cands.Add(H); }
 		}
 		const FPersonHandle Pick = PickBest(World, Cands, [&World, King](FPersonHandle C, const FPerson&) { return Regard(World, King, C); }, [](const FPerson& P) { return IntStr(P); });
 		if (!Pick.IsSet()) { return XWGovernor::PickSuccessor(CityHandle, World); }
@@ -731,7 +733,7 @@ FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, cons
 	for (FPersonHandle H : Cap ? Cap->Citizens : TArray<FPersonHandle>())
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!IsAdultMortal(P) || P->Civilization != Civ || H == King || P->bProtagonist || GetOffice(World, H) || GovernedCity(World, H, Civ).IsSet()
+		if (!IsOfficeAge(P) || P->Civilization != Civ || H == King || P->bProtagonist || GetOffice(World, H) || GovernedCity(World, H, Civ).IsSet()
 			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P) || (Exclude && Exclude->Contains(H))) { continue; }   // Exclude：已经被荐去别的缺、还没批的
 		Cands.Add(H);
 	}
@@ -767,7 +769,7 @@ bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FName Reason)
 {
 	const FOfficeDef* D = Find(Office);
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!D || !IsAdultMortal(P) || !P->Civilization.IsSet() || Person == World.GetRulerOf(P->Civilization)) { return false; }
+	if (!D || !IsOfficeAge(P) || !P->Civilization.IsSet() || Person == World.GetRulerOf(P->Civilization)) { return false; }
 	const FCivilizationHandle Civ = P->Civilization;
 	if (D->Institution.IsNone()) { XWRegime::EnsureOrganization(World, Civ); }
 	const FNetNode Org = OrgFor(World, Civ, *D);
@@ -813,7 +815,7 @@ EReplaceOfficerResult CanReplace(const FXWWorld& World, FPersonHandle Old, FPers
 	const FOfficeDef* Office = OldP ? GetOffice(World, Old) : nullptr;
 	if (!Office) { return EReplaceOfficerResult::NoOffice; }
 	const FPerson* NewP = World.GetEntities().FindPerson(New);
-	if (!IsAdultMortal(NewP) || NewP->Civilization != OldP->Civilization || New == Old || New == World.GetRulerOf(OldP->Civilization) || HoldsOffice(World, New, Office->Id)) { return EReplaceOfficerResult::BadPerson; }
+	if (!IsOfficeAge(NewP) || NewP->Civilization != OldP->Civilization || New == Old || New == World.GetRulerOf(OldP->Civilization) || HoldsOffice(World, New, Office->Id)) { return EReplaceOfficerResult::BadPerson; }
 	return EReplaceOfficerResult::Ok;
 }
 
@@ -842,7 +844,7 @@ EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle
 	if (!IsOfficeOpen(World, Civ, *D)) { return EAppointOfficeResult::Locked; }
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster()) { return EAppointOfficeResult::BadPerson; }   // 原因分开写（原来四种都写「人选不符合条件」）
-	if (!IsAdultMortal(P)) { return EAppointOfficeResult::NotAdult; }
+	if (!IsOfficeAge(P)) { return EAppointOfficeResult::NotAdult; }   // 不满 18（任官的岁数）
 	if (P->Civilization != Civ) { return EAppointOfficeResult::OtherCiv; }
 	if (Person == World.GetRulerOf(Civ)) { return EAppointOfficeResult::IsRuler; }
 	if (HoldsOffice(World, Person, Office)) { return EAppointOfficeResult::AlreadyHolds; }
