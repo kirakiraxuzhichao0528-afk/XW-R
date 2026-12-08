@@ -224,6 +224,9 @@ Enum.EDiploOrderResult.AlreadySent,那里已经有本国的使节常驻
 Enum.EDiploOrderResult.Allied,同盟之间不能宣战
 Enum.EDiploOrderResult.IsVassal,藩属不能单独宣战
 Enum.EDiploOrderResult.PeaceTooSoon,开战还没满期限，不能提议和
+Enum.EDiploOrderResult.AlreadyAtWar,已在交战
+Enum.EDiploOrderResult.NeedGuard,要先对它下戒备，戒备满期才能正式宣战
+Enum.EDiploOrderResult.NotAtWar,两国没在交战，谈不上议和
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该国策
 Enum.EPolicyResult.Locked,尚未解锁

@@ -204,6 +204,9 @@ Enum.EDiploOrderResult.AlreadySent,すでに自国の使節が常駐している
 Enum.EDiploOrderResult.Allied,同盟国には宣戦できない
 Enum.EDiploOrderResult.IsVassal,藩属国は単独で宣戦できない
 Enum.EDiploOrderResult.PeaceTooSoon,開戦から期間が満ちておらず、和議を申し出られない
+Enum.EDiploOrderResult.AlreadyAtWar,すでに交戦中
+Enum.EDiploOrderResult.NeedGuard,先に警戒を出し、期間が満ちてから正式に宣戦できる
+Enum.EDiploOrderResult.NotAtWar,交戦していないため和議の話にならない
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
 Enum.EPolicyResult.Locked,まだ解放されていない

@@ -101,7 +101,7 @@ namespace
 				FString Why;
 				const bool bAmend = XWMemorials::CanRescript(World, Civ, Id, EMemorialVerdict::Amend, &Why);
 				XW_DEV_LOG(TEXT("    memorial %d %s status %s case %d proposal %s bundle %d amend %s"), Id, *M->Cause.ToString(), GetMemorialStatusId(M->Status), M->Case,
-					M->Proposal.IsSet() ? *M->Proposal.Id.ToString() : TEXT("-"), M->Bundle.Num(), bAmend ? TEXT("ok") : *Why);
+					M->Proposal.IsSet() ? (M->Proposal.Id.IsNone() ? GetCommandVerbId(M->Proposal.Verb) : *M->Proposal.Id.ToString()) : TEXT("-"), M->Bundle.Num(), bAmend ? TEXT("ok") : *Why);
 			}
 		}
 	}

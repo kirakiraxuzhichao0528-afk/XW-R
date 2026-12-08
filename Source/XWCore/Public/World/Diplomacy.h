@@ -91,6 +91,9 @@ enum class EDiploOrderResult : uint8
 	Allied,            // 同盟之间不能宣战、戒备
 	IsVassal,          // 藩属不能单独宣战（对宗主宣战就是求独立）
 	PeaceTooSoon,      // 开战还没满几回合，不能提议和
+	AlreadyAtWar,      // 已经在交战（宣战、突袭、圣战、派使节）
+	NeedGuard,         // 正式宣战要先戒备（现在还没戒备）
+	NotAtWar,          // 没在交战，谈不上议和
 
 	Num
 };

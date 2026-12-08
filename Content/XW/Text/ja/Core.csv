@@ -667,7 +667,7 @@ Report.Memos,ご機嫌伺いと賀表 {N} 通（閲覧済み）
 Report.War,{Civ}と交戦中：この一年で {Taken} 都市を奪い、{Lost} 都市を失った
 Report.WarDeathsTheirs,開戦以来の相手の戦死 {N} 人
 Report.WarDeathsOurs,開戦以来の自国の戦死 {N} 人
-Report.WarWeary,厭戦 {N}（{Word}）
+Report.WarWeary,自国の厭戦 {N}（{Word}）
 Report.DelegatedKind,{Kind} {N} 件
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者

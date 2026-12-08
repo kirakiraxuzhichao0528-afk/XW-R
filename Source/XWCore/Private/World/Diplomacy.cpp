@@ -112,6 +112,9 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::IsVassal:        return TEXT("IsVassal");
 	case EDiploOrderResult::AlreadySent:     return TEXT("AlreadySent");
 	case EDiploOrderResult::PeaceTooSoon:    return TEXT("PeaceTooSoon");
+	case EDiploOrderResult::AlreadyAtWar:    return TEXT("AlreadyAtWar");
+	case EDiploOrderResult::NeedGuard:       return TEXT("NeedGuard");
+	case EDiploOrderResult::NotAtWar:        return TEXT("NotAtWar");
 	default:                                 return TEXT("?");
 	}
 }
@@ -751,28 +754,28 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		return EDiploOrderResult::Ok;
 
 	case EDiploOrder::FormalWar:
-		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::WrongState; }
+		if (State != EDiplomaticState::Guarded) { return State == EDiplomaticState::War ? EDiploOrderResult::AlreadyAtWar : EDiploOrderResult::NeedGuard; }
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }
 		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), Civ->Progress, World.GetTrees())) { return EDiploOrderResult::NotUnlocked; }
 		if (World.GetCurrentTurn() - Tie->SinceTurn < World.DiplomacyParams.GuardTurnsBeforeWar) { return EDiploOrderResult::GuardTooShort; }
 		return EDiploOrderResult::Ok;
 
 	case EDiploOrder::SurpriseWar:
-		if (State == EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
+		if (State == EDiplomaticState::War) { return EDiploOrderResult::AlreadyAtWar; }
 		return InTruce(Tie) ? EDiploOrderResult::InTruce : EDiploOrderResult::Ok;
 
 	case EDiploOrder::HolyWar:
-		if (State == EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
+		if (State == EDiplomaticState::War) { return EDiploOrderResult::AlreadyAtWar; }
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }
 		return GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionHolyWarLine ? EDiploOrderResult::Ok : EDiploOrderResult::FaithTooLow;
 
 	case EDiploOrder::ProposePeace:
-		if (State != EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
+		if (State != EDiplomaticState::War) { return EDiploOrderResult::NotAtWar; }
 		return Tie && World.GetCurrentTurn() - Tie->SinceTurn < World.DiplomacyParams.PeaceMinTurns ? EDiploOrderResult::PeaceTooSoon : EDiploOrderResult::Ok;   // 开战满几回合才能谈
 
 	case EDiploOrder::AcceptPeace:
 	case EDiploOrder::RejectPeace:
-		if (State != EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
+		if (State != EDiplomaticState::War) { return EDiploOrderResult::NotAtWar; }
 		return HasLiveOffer(World, Target, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoOffer;
 
 	case EDiploOrder::SendDelegation:   // 派使节：王从首都挑一个人去常驻

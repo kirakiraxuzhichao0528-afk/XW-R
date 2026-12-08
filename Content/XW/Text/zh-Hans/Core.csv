@@ -843,7 +843,7 @@ Report.Memos,收到 {N} 份问候与贺表（已阅）
 Report.War,与{Civ}交战：这一年攻下 {Taken} 城、丢了 {Lost} 城
 Report.WarDeathsTheirs,开战以来对方阵亡 {N} 人
 Report.WarDeathsOurs,开战以来本国阵亡 {N} 人
-Report.WarWeary,厌战 {N}（{Word}）
+Report.WarWeary,本国厌战 {N}（{Word}）
 Report.DelegatedKind,{Kind} {N} 件
 # 袭爵（Q-147）
 Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆继承{City}的封地。
