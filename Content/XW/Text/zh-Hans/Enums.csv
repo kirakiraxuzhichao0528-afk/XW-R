@@ -227,6 +227,8 @@ Enum.EDiploOrderResult.PeaceTooSoon,开战还没满期限，不能提议和
 Enum.EDiploOrderResult.AlreadyAtWar,已在交战
 Enum.EDiploOrderResult.NeedGuard,要先对它下戒备，戒备满期才能正式宣战
 Enum.EDiploOrderResult.NotAtWar,两国没在交战，谈不上议和
+Enum.EDiploOrderResult.NotGuarded,还没对它下戒备
+Enum.EDiploOrderResult.NotOurGuard,戒备是对方宣布的，只能由对方解除
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该国策
 Enum.EPolicyResult.Locked,尚未解锁

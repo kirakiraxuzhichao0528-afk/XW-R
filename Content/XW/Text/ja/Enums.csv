@@ -207,6 +207,8 @@ Enum.EDiploOrderResult.PeaceTooSoon,開戦から期間が満ちておらず、�
 Enum.EDiploOrderResult.AlreadyAtWar,すでに交戦中
 Enum.EDiploOrderResult.NeedGuard,先に警戒を出し、期間が満ちてから正式に宣戦できる
 Enum.EDiploOrderResult.NotAtWar,交戦していないため和議の話にならない
+Enum.EDiploOrderResult.NotGuarded,まだ警戒を出していない
+Enum.EDiploOrderResult.NotOurGuard,警戒は相手が宣したもので、相手しか解けない
 Enum.EPolicyResult.Ok,可能
 Enum.EPolicyResult.Unknown,この国策はない
 Enum.EPolicyResult.Locked,まだ解放されていない

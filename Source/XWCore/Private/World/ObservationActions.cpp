@@ -912,7 +912,7 @@ namespace
 					C.TargetCiv = Other.Handle;
 					const FCommandResult R = XWCommand::Check(World, C);
 					if (R.bOk) { Actions.Add(C); }
-					else if (R.Code != TEXT("WrongState") && R.Code != TEXT("NoOffer") && R.Code != TEXT("AlreadyAtWar") && R.Code != TEXT("NeedGuard") && R.Code != TEXT("NotAtWar")) { Other.Blocked.Add({ Verb, R.Code, R.Text }); }
+					else if (R.Code != TEXT("WrongState") && R.Code != TEXT("NoOffer") && R.Code != TEXT("AlreadyAtWar") && R.Code != TEXT("NeedGuard") && R.Code != TEXT("NotAtWar") && R.Code != TEXT("NotGuarded")) { Other.Blocked.Add({ Verb, R.Code, R.Text }); }
 				}
 			}
 		}

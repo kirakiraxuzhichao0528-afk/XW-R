@@ -685,7 +685,7 @@ void PrintSimDiploFirstCiv(FXWWorld& World, const FCivObservation& ProbeObs, FCi
 		C.Source = ECommandSource::Player;
 		C.TargetCiv = Target;
 		const FCommandResult R = XWCommand::Check(World, C);
-		if (!R.bOk && bHideWrongState && (R.Code == TEXT("WrongState") || R.Code == TEXT("NoOffer") || R.Code == TEXT("AlreadyAtWar") || R.Code == TEXT("NeedGuard") || R.Code == TEXT("NotAtWar"))) { return false; }
+		if (!R.bOk && bHideWrongState && (R.Code == TEXT("WrongState") || R.Code == TEXT("NoOffer") || R.Code == TEXT("AlreadyAtWar") || R.Code == TEXT("NeedGuard") || R.Code == TEXT("NotAtWar") || R.Code == TEXT("NotGuarded"))) { return false; }
 		Rows.Add(FString::Printf(TEXT("%s (%d) %s%s%s"), Group, Index, GetCommandVerbName(Verb), R.bOk ? TEXT(" | on") : *FString::Printf(TEXT(" | off: %s %s"), *R.Code, *R.Text), bConfirm ? TEXT(" | confirm first") : TEXT("")));
 		return true;
 	};

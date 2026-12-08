@@ -94,6 +94,8 @@ enum class EDiploOrderResult : uint8
 	AlreadyAtWar,      // 已经在交战（宣战、突袭、圣战、派使节）
 	NeedGuard,         // 正式宣战要先戒备（现在还没戒备）
 	NotAtWar,          // 没在交战，谈不上议和
+	NotGuarded,        // 还没下戒备，谈不上解除
+	NotOurGuard,       // 戒备是对方宣布的，只能由对方解除
 
 	Num
 };

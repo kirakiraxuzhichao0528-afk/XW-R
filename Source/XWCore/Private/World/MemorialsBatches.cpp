@@ -174,12 +174,14 @@ namespace Shared
 			FDraft D;
 			D.Cause = TEXT("PeaceRejected");
 			D.Author = Minister(World, Civ);
-			if (!PersonOfCiv(D.Author)) { break; }
+			if (!PersonOfCiv(D.Author)) { UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] peace rejected report: no minister to submit")); break; }
 			D.Subject = D.Author;
 			D.bNoLie = true;
 			D.Proposal.TargetCiv = Event.OtherCiv;   // 案的主题：那一国（不带提议）
 			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Event.OtherCiv)));
-			TrySubmit(World, MoveTemp(D));
+			const int32 Id = TrySubmitId(World, MoveTemp(D));
+			const FMemorial* M = Id != INDEX_NONE ? Find(World, Id) : nullptr;
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] peace rejected report: memorial %d status %s"), Id, M ? GetMemorialStatusId(M->Status) : TEXT("not submitted"));
 			break;
 		}
 		case EWorldEventKind::FiefVacant:   // 袭爵（袭爵与封地上限）：世袭的封君死了，最年长的成年子女递一卷，准了他袭爵

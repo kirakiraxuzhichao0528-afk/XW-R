@@ -115,6 +115,8 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::AlreadyAtWar:    return TEXT("AlreadyAtWar");
 	case EDiploOrderResult::NeedGuard:       return TEXT("NeedGuard");
 	case EDiploOrderResult::NotAtWar:        return TEXT("NotAtWar");
+	case EDiploOrderResult::NotGuarded:      return TEXT("NotGuarded");
+	case EDiploOrderResult::NotOurGuard:     return TEXT("NotOurGuard");
 	default:                                 return TEXT("?");
 	}
 }
@@ -743,7 +745,8 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		return State == EDiplomaticState::Peace ? EDiploOrderResult::Ok : EDiploOrderResult::WrongState;
 
 	case EDiploOrder::LiftGuard:
-		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::WrongState; }
+		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::NotGuarded; }
+		if (const FDiplomaticTie* Theirs = XWRelations::FindTie(Entities, Target, By); Theirs && Theirs->bDeclaredByUs) { return EDiploOrderResult::NotOurGuard; }   // 对方宣布的戒备只能由对方解除（信仰摩擦引起的没人宣布，两边都能解）
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }   // 停战期里不能撤防：撤防把这一对重建成和平，停战跟着没了，宣战的一方隔几回合又打
 		// 信仰摩擦任一方向还在第一道线上：解不了
 		if (GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionGuardLine
@@ -847,6 +850,7 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	{
 	case EDiploOrder::Guard:
 		SetState(Entities, By, Target, EDiplomaticState::Guarded, Turn);
+		FindTieMutable(Entities, By, Target)->bDeclaredByUs = true;   // 记下是谁宣布的：只有他能解除
 		break;
 
 	case EDiploOrder::LiftGuard:
