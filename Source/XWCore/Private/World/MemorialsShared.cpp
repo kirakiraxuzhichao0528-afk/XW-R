@@ -32,6 +32,7 @@
 #include "World/Documents.h"
 #include "World/Edicts.h"
 #include "World/Cases.h"
+#include "World/CourtDay.h"
 #include "World/Captives.h"
 #include "World/Diplomacy.h"
 #include "World/Kin.h"
@@ -289,18 +290,18 @@ namespace Shared
 	}
 
 	/** 这个事由同一个人在他现在那一国还有一本没批完（换了国的不算：别国也收奏章） */
-	/** 弹劾上限：近一年里这两人之间（不分谁告谁）递过就不再递；本国近一年递满 `Memorials.ImpeachPerYear` 本也不再递 */
+	/** 弹劾上限：同一朝（两次临世之间，`XWCourtDay` 的朝号；各国同一本历）里这两人之间（不分谁告谁）递过就不再递；本国这一朝递满 `Memorials.ImpeachPerCourt` 本也不再递 */
 	bool CanImpeach(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Author, FPersonHandle Subject)
 	{
-		const int32 Since = World.GetCurrentTurn() - FMath::Max(1, World.AgingParams.TurnsPerYear);
+		const int32 Court = XWCourtDay::GetCalendarOfTurn(World, World.GetCurrentTurn()).CourtNo;
 		int32 Count = 0;
 		for (const FMemorial& M : World.Memorials.List)
 		{
-			if (M.Cause != TEXT("Impeach") || M.Civ != Civ || M.Turn <= Since) { continue; }
+			if (M.Cause != TEXT("Impeach") || M.Civ != Civ || XWCourtDay::GetCalendarOfTurn(World, M.Turn).CourtNo != Court) { continue; }
 			if ((M.Author == Author && M.Subject == Subject) || (M.Author == Subject && M.Subject == Author)) { return false; }
 			++Count;
 		}
-		return Count < Params().ImpeachPerYear;
+		return Count < Params().ImpeachPerCourt;
 	}
 
 	bool HasOpen(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject)

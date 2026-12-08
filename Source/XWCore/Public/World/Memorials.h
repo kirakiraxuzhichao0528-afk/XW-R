@@ -222,8 +222,8 @@ struct FMemorialParams
 	float ImpeachGrudge = 40.0f;
 	/** 个人目标「复仇」对着他：弹劾线降这么多 */
 	float GoalRevengeImpeach = 20.0f;
-	/** 弹劾上限：同一对人（不分谁告谁）一年只递一本；一国一年至多递这么多本，多的不递 */
-	int32 ImpeachPerYear = 3;
+	/** 弹劾上限：两次临世之间（同一朝，`TurnsPerCourt`）同一对人（不分谁告谁）只递一本；一国至多递这么多本，多的不递 */
+	int32 ImpeachPerCourt = 3;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */
 	float GreetingGraceBelow = 30.0f;
 	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近 */

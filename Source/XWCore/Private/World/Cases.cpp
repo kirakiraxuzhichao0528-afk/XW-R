@@ -529,6 +529,7 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
 			if (M->Cause == FName(TEXT("Marriage")) && !XWFamily::CanMarry(World, M->Author, M->Subject)) { Stale.Add(Id); }
 			if (M->Cause == FName(TEXT("RivalPlea")) && (M->Proposal.People.Num() == 0 || !XWNetwork::HasLabel(World, FNetNode::Of(M->Proposal.Target), TEXT("Lover"), FNetNode::Of(M->Proposal.People[0])))) { Stale.Add(Id); }   // 夺爱：两人已不是恋人
+			if (M->Cause == FName(TEXT("WarWeary")) && XWRelations::GetState(World, Civ, M->Proposal.TargetCiv) != EDiplomaticState::War) { Stale.Add(Id); }   // 厌战告急：那场仗已经停了
 		}
 		for (int32 Id : Stale) { XWMemorials::Lapse(World, Id); }
 		if (!C.Memorials.ContainsByPredicate([&World](int32 Id) { const FMemorial* M = XWMemorials::Find(World, Id); return M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held); }))
