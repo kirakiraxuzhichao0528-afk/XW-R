@@ -198,6 +198,7 @@ void SXWCourtShell::Open(bool bGuide)
 	TSharedRef<SXWCourtShell> Shell = SNew(SXWCourtShell);
 	Current() = Shell;
 	Host->Push(SXWLayerHost::ELayer::Page, Shell);
+	Host->KeepOnEsc(Shell);   // 离开临世只经「结束临世」：Esc 兜底不关外壳
 	XWC3Guide::Start(bGuide);
 }
 

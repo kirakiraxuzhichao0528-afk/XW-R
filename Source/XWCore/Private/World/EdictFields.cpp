@@ -463,9 +463,10 @@ void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef
 		TArray<FCityHandle> Own;
 		World.GetCities().GetCitiesOf(Civ, Own);
 		for (FCityHandle H : Own) { FEdictChoice C; C.City = H; C.Name = CityName(World, H); Out.Add(MoveTemp(C)); }
+		const bool bOwnOnly = Def.Id == FName(TEXT("Relief"));   // 赈灾只能给本国的城（检查同一条线：EdictChecks）
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
 		{
-			if (O == Civ) { return; }
+			if (O == Civ || bOwnOnly || !Met(World, Civ, O)) { return; }   // 别国的城只列接触过的国
 			TArray<FCityHandle> Theirs;
 			World.GetCities().GetCitiesOf(O, Theirs);
 			for (FCityHandle H : Theirs) { FEdictChoice C; C.City = H; C.Name = CityName(World, H); C.Sub = CivName(World, O); Out.Add(MoveTemp(C)); }
@@ -586,7 +587,8 @@ bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdict
 	TArray<FEdictChoice> Targets;
 	ListTargets(World, Civ, Def, Targets);
 	if (Targets.Num() == 0) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Edict.Field.NoTarget")); } return false; }
-	const int32 Tried = FMath::Min(Targets.Num(), TryTargets);
+	const bool bEntry = Def.Route == FName(TEXT("Entry"));   // 召见、召回：没有要挑的栏，对象挨个试完（召回要找到正在外头的那一个，不能只试前几个）
+	const int32 Tried = bEntry ? Targets.Num() : FMath::Min(Targets.Num(), TryTargets);
 	for (int32 I = 0; I < Tried; ++I)
 	{
 		FXWCommand Draft = Base;

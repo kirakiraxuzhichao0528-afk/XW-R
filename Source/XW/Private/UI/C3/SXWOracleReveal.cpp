@@ -33,6 +33,7 @@ namespace XWC3RevealImpl
 
 	bool bFlipped[3] = { false, false, false };
 	bool& Open() { static bool V = false; return V; }
+	TWeakPtr<SWidget>& Live() { static TWeakPtr<SWidget> V; return V; }   // 屏上那张：关时只移除它（栈顶可能是别人的卡）
 
 	const FOracleCard* DoneCard(const FXWWorld& W)
 	{
@@ -46,7 +47,8 @@ namespace XWC3RevealImpl
 	{
 		if (!Open()) { return; }
 		Open() = false;
-		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Pop(SXWLayerHost::ELayer::Card); }
+		if (TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false)) { H->Remove(SXWLayerHost::ELayer::Card, Live().Pin()); }
+		Live().Reset();
 	}
 
 	/** 一张小牌（90 × 144）：扣着画牌背（门与钥匙纹的占位：眼纹贴图）；翻开写这一样 */
@@ -114,6 +116,13 @@ namespace XWC3RevealImpl
 			for (bool& B : bFlipped) { if (!B) { B = true; return; } }
 			Close();
 		}
+		/** 「关闭」钮：还有扣着的就一次全翻开，都翻了再点就关（原来一张一张翻，要点四下才关） */
+		static void FlipAllOrClose()
+		{
+			bool bAny = false;
+			for (bool& B : bFlipped) { if (!B) { B = true; bAny = true; } }
+			if (!bAny) { Close(); }
+		}
 		void Construct(const FArguments&)
 		{
 			using namespace XWTheme;
@@ -176,7 +185,7 @@ namespace XWC3RevealImpl
 				]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 14.f, 0.f, 0.f)
 				[
-					SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.OracleReveal.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SRevealCard::Next))   // 库藏页拆了（只读面板主脉络），没有「查看库藏」
+					SNew(SButtonC3).Kind(EButton::Main).Width(150.f).Text(XWText::Get(TEXT("UI.OracleReveal.Close"))).OnClicked(FSimpleDelegate::CreateStatic(&SRevealCard::FlipAllOrClose))   // 库藏页拆了（只读面板主脉络），没有「查看库藏」
 				];
 
 			ChildSlot
@@ -207,9 +216,11 @@ namespace XWC3RevealImpl
 	{
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(true);
 		if (!Host.IsValid()) { return; }
-		if (Open()) { Host->Pop(SXWLayerHost::ELayer::Card); }
+		if (Open()) { Host->Remove(SXWLayerHost::ELayer::Card, Live().Pin()); }
 		Open() = true;
-		Host->Push(SXWLayerHost::ELayer::Card, SNew(SRevealCard));
+		TSharedRef<SWidget> Card = SNew(SRevealCard);
+		Live() = Card;
+		Host->Push(SXWLayerHost::ELayer::Card, Card);
 	}
 }
 

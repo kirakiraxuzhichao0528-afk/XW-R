@@ -661,7 +661,7 @@ bool IsDoable(const FXWWorld& World, FCivilizationHandle Civ, const FOracleItemD
 			const FEdictDef* Def = XWEdicts::Find(FName(*Id));
 			const bool bKing = Def && (Def->Route == FName(TEXT("Edict")) || Def->Route == FName(TEXT("Entry")) || Def->Route == FName(TEXT("Free")));   // 王自己下的都算：召见、召回、指派专人、考绩
 			if (!bKing || !XWEdicts::IsUnlocked(World, Civ, *Def)) { continue; }
-			if (Def->Route == FName(TEXT("Entry")) || XWEdicts::FindLegalDraft(World, Civ, *Def, nullptr, nullptr)) { return true; }   // 现在有能下的对象（官、爵、另一个人……）才算办得成
+			if (XWEdicts::FindLegalDraft(World, Civ, *Def, nullptr, nullptr)) { return true; }   // 现在有能下的对象（官、爵、另一个人……）才算办得成
 		}
 		else if (D.StartsWith(TEXT("Case:")))
 		{

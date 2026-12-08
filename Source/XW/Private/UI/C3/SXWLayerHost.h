@@ -38,6 +38,8 @@ public:
 	 * bOpaque：整屏铺不透明深底（主菜单、结局：局内界面不透出来）
 	 */
 	void Push(ELayer Layer, const TSharedRef<SWidget>& Widget, bool bDim = true, bool bOpaque = false);
+	/** 这一页 Esc 兜底不关（临世外壳：只能经「结束临世」离开）；没人接的 Esc 照常往下交（开暂停菜单） */
+	void KeepOnEsc(const TSharedRef<SWidget>& Widget) { EscKeep.Add(Widget); }
 	/** 有没有挡住地图的层开着（面板、整页、弹卡）：常驻层据此收起底行（键位、权能栏、「结束这一年」） */
 	bool IsCovered() const;
 	/** 视口（像素或本地单位都行）到设计稿 1600 x 900 的缩放：整块放得下 */
@@ -105,6 +107,7 @@ private:
 	TArray<TWeakPtr<SWidget>> NoDim;   // 不压暗的那几页
 	TArray<TWeakPtr<SWidget>> Opaque;  // 铺不透明底的那几页
 	TArray<TWeakPtr<SWidget>> KeyPass; // 不接键的那几页
+	TArray<TWeakPtr<SWidget>> EscKeep; // Esc 兜底不关的那几页
 	TSharedPtr<SBorder> MapDim;        // 面板层的压暗：在常驻层下面，只压地图
 	TSharedPtr<SBorder> Dims[5];       // 整页、弹卡的压暗：整屏（含信封边）
 	TSharedPtr<SOverlay> ModalRoot;

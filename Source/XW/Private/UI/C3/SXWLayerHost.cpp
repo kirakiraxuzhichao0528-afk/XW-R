@@ -147,8 +147,11 @@ bool SXWLayerHost::CloseTop()
 {
 	if (MenuRoot->GetVisibility() != EVisibility::Collapsed) { CloseMenu(); return true; }
 	if (Tips[0].Widget.IsValid()) { CloseTips(Tips[1].Widget.IsValid() ? 2 : 1); return true; }
+	EscKeep.RemoveAll([](const TWeakPtr<SWidget>& W) { return !W.IsValid(); });
 	for (ELayer L : { ELayer::Modal, ELayer::Card, ELayer::Panel, ELayer::Page })   // 常驻层（HUD）不关：主界面空着按 Esc 不能把 HUD 关没
 	{
+		const TArray<TSharedRef<SWidget>>& S = Stacks[static_cast<int32>(L)];
+		if (S.Num() > 0 && EscKeep.ContainsByPredicate([&S](const TWeakPtr<SWidget>& W) { return W.Pin().Get() == &S.Last().Get(); })) { return false; }   // 临世外壳：Esc 不把它关掉（关了人还在临世里、屏上只剩地图）
 		if (Pop(L)) { return true; }
 	}
 	return false;
