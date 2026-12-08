@@ -265,14 +265,22 @@ namespace Shared
 			if (Holders.Num() >= XWOffices::GetSeatLimit(World, Civ, O)) { continue; }
 			if (O.bHead && !O.Institution.IsNone())
 			{
-				const FPersonHandle Author = Minister(World, Civ);
+				if (World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Civ == Civ && M.Cause == FName(TEXT("InstitutionHead")) && M.Proposal.Id == O.Id && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); })) { continue; }   // 这个主事已请示过、还没批（按官去重，不按递的人：一人可以同时请几个空缺）
+				FPersonHandle Author = Minister(World, Civ);
 				if (!Author.IsSet() || XWOffices::GetHead(World, Civ, O.Institution) == Author) { continue; }
 				const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, O, Author);   // 首辅照荐人那一套挑一位；挑不出来不递
-				if (!Pick.IsSet() || Pick == Author) { continue; }
+				if (!Pick.IsSet()) { continue; }
+				if (Pick == Author)   // 挑到的是首辅自己（内殿执事长空着时首辅就是品最高的官）：换一位重臣来递，没有就他自荐
+				{
+					for (FPersonHandle H : CivData->People)
+					{
+						if (H != Pick && H != King && Alive(World, H) && XWOffices::IsHighOfficial(World, H)) { Author = H; break; }
+					}
+				}
 				FDraft D;
 				D.Cause = TEXT("InstitutionHead");
 				D.Author = Author;
-				D.Subject = Author;
+				D.Subject = Pick;
 				D.bNoLie = true;
 				D.Proposal.Verb = ECommandVerb::AppointOffice;   // 准了任他（修改后批准可换人）；案的主题是这个官
 				D.Proposal.Target = Pick;
@@ -722,6 +730,12 @@ namespace Shared
 			const int32 Sway = XWNetwork::GetCount(World, OrgNode, FNetNode::Of(Civ), TEXT("InstSway"));
 			if (Sway < P.SwayLine) { continue; }
 			FPersonHandle Author = I.Id == FName(TEXT("Inst.Audit")) ? Minister(World, Civ) : HeadOr(World, Civ, TEXT("Inst.Audit"));
+			auto InThis = [&](FPersonHandle H) { const FOfficeDef* O = XWOffices::GetOffice(World, H); return O && O->Institution == I.Id; };   // 机构自己的人不进言自己的机构
+			if (Author.IsSet() && InThis(Author))
+			{
+				Author = FPersonHandle();
+				for (FPersonHandle H : CivData->People) { if (H != King && Alive(World, H) && XWOffices::IsHighOfficial(World, H) && !InThis(H)) { Author = H; break; } }
+			}
 			if (!Ours(Author)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("InstitutionSway");

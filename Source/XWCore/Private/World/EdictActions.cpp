@@ -3,6 +3,7 @@
 // 敕令的检查、执行与结算（表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
+#include "World/Aging.h"
 #include "World/YogStart.h"
 #include "World/EdictsShared.h"
 #include "World/EdictActionsShared.h"
@@ -894,6 +895,7 @@ void GetCandidates(const FXWWorld& World, FCivilizationHandle Civ, const FEdictD
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
 	{
 		if (P.Civilization != Civ || P.bProtagonist || P.bGranted || P.IsMonster() || !P.IsStanding() || !XWLifeStage::IsAdult(P) || H == King) { return; }
+		if (XWAging::IsAtLifespan(World, H, P)) { return; }   // 到了寿命、年头可能老死的不派（派出去半路死了，差事白办、给的条件白付）
 		FEdictCandidate C;
 		C.Person = H;
 		float Sum = 0.0f;

@@ -33,6 +33,12 @@ float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Pe
 	return FMath::Max(0.0f, Life + Roll * P.MortalVariance - Person.LifespanLost);
 }
 
+bool IsAtLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
+{
+	const float Life = GetLifespan(World, Handle, Person);
+	return Life >= 0.0f && static_cast<float>(Person.Age) >= Life;
+}
+
 bool IsNewYear(const FXWWorld& World)
 {
 	const int32 TurnsPerYear = World.AgingParams.TurnsPerYear;

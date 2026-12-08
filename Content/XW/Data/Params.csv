@@ -26,6 +26,7 @@ Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯�
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
 Regime,KingGradeLine,3,官职（2.0 落地 B7）：位阶 ≤ 这个（第三位阶以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
 Regime,RetireLifeShare,0.85,告老：岁数到自己寿命的这么多就告老（超凡者按各自寿命比例；草稿的 65 岁与四维线换成这一条，B7 实现时定）
+Regime,RetireMinAge,50,告老的岁数下限：到了寿命的 RetireLifeShare 还要至少满这么多岁才告老（寿命抽得短的人不在二十多岁就告老；用户 12-08 定）
 Regime,BaseCentralization,0.6,集权：一个机构都没立时；每立一个加 Institutions.csv 的 CentralizationAdd，12 阶全立 0.8（= B7 前各国固定的数；草稿 0.2 起步会让开局各国听令大跌、贪大涨，B7 实现时改成 0.6 起，账 B10 用模型核）
 Regime,OfficialShare,0.1,补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（向下取整；人少时不把干活的人都拉去当官，B7 实现时加的占位）
 Regime,PolicyGainerAffection,5,国策（2.0 落地 B7 国策重做，D7-2c）：立的时候表里 Gainers 对王好感 +；撤的时候记恨他们的反过来

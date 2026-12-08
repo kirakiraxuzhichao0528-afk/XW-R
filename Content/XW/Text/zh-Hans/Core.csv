@@ -118,6 +118,7 @@ Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}�
 Command.EdictNoTarget,需要：有效的目标
 Command.EdictNoTile,需要：可营建的地块
 Command.EdictNoTeam,眼下挑不出能去这一处的队伍
+Command.CaseBadNominee,这一卷里没有举荐此人
 Command.EdictNotOurs,只能用于：本国人物（化身除外）
 Command.EdictNoAppeasement,需要：首都库中的这件理性之叶
 Command.EdictAlreadyFavorite,已是宠臣
@@ -862,6 +863,8 @@ Talk.Say.Watch.Said,此事……仆还要再想想。
 Talk.Say.Watch.Inner,先看看风向。
 Talk.Say.Vague.Said,仆……全凭吾神圣裁。
 Talk.Say.Vague.Inner,看不出化身的意思。
+Talk.Say.NoTopic.Said,仆在，恭候吾神垂询。
+Talk.Say.NoTopic.Inner,不知吾神召见所为何事。
 Talk.Agree.Said,{Who}所言极是。
 Talk.Agree.Inner,跟着{Who}说，不会吃亏。
 Talk.Rebut.Said,{Who}此言差矣。

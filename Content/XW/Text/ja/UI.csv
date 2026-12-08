@@ -363,6 +363,7 @@ UI.Docs.HowLocal,現地
 UI.Docs.HowOracle,神託
 UI.Docs.HowOracleDone,現在の神託の札を完了させる
 UI.Docs.PickPrompt,担当神官を選択：「{Name}」の処理を任せる。
+UI.Docs.PickNominee,「{Name}」に二派がそれぞれ推挙：どちらを認めますか。残りは却下。
 UI.Docs.Recommended,執事長の推薦
 UI.Docs.Busy,担当中の任務{N}件
 UI.Docs.NotBusy,担当中の任務なし

@@ -11,6 +11,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "Progress/ProgressTree.h"
+#include "Progress/CivilizationProgress.h"
 #include "World/Bonds.h"
 #include "World/Captives.h"
 #include "World/CityPlans.h"
@@ -364,13 +365,15 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 			C.Name = PlanName(I);
 			Out.Add(MoveTemp(C));
 		}
+		const FCity* City = World.GetCities().Find(Draft.TargetCity);
+		const FCivilization* Owner = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 		TArray<FDistrictHandle> Ds;
 		World.GetDistricts().GetDistrictsOf(Draft.TargetCity, Ds);
 		for (FDistrictHandle H : Ds)
 		{
 			const FDistrict* D = World.GetDistricts().Find(H);
 			const FBuildingDef* Next = D ? XWBuilding::FindNext(D->Building) : nullptr;
-			if (!Next) { continue; }
+			if (!Next || !Owner || !XWProgress::IsUnlocked(EUnlockType::Building, Next->Id, Owner->Progress, World.GetTrees())) { continue; }   // 下一级还没解锁（星位图没点亮）不列
 			if (Out.ContainsByPredicate([Next](const FEdictChoice& X) { return X.Slot == static_cast<int32>(ECityPlanKind::Building) && X.Id == Next->Id; })) { continue; }   // 献策里已列
 			FEdictChoice C;
 			C.Slot = static_cast<int32>(ECityPlanKind::Building);

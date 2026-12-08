@@ -63,7 +63,16 @@ namespace XWC3DocsImpl
 	const FSeal Main[] = { { TEXT("Act.Approve"), TEXT("s-ok") }, { TEXT("Act.Reject"), TEXT("s-no") }, { TEXT("Act.Shelve"), TEXT("s-shelve") }, { TEXT("Act.Delegate"), TEXT("s-deleg") }, { TEXT("Act.Inspect"), TEXT("s-insp") } };
 	const FSeal Other[] = { { TEXT("Act.Amend"), TEXT("s-ok") }, { TEXT("Act.Draft"), TEXT("s-insp") }, { TEXT("Act.Ignore"), TEXT("s-no") } };
 
-	bool NeedsPerson(FName A) { return A == FName(TEXT("Act.Delegate")) || A == FName(TEXT("Act.Inspect")); }
+	const FDocCase* CurrentCase();
+	/** 人选之争（卷里两本以上荐同一个官）：准要先挑一位 */
+	void Nominees(TArray<FPersonHandle>& Out)
+	{
+		Out.Reset();
+		const FXWWorld* W = XWC3Court::World();
+		if (W && CurrentCase()) { XWCases::GetNominees(*W, *CurrentCase(), Out); }
+	}
+	bool IsPickApprove(FName A) { TArray<FPersonHandle> N; if (A == FName(TEXT("Act.Approve"))) { Nominees(N); } return N.Num() > 0; }
+	bool NeedsPerson(FName A) { return A == FName(TEXT("Act.Delegate")) || A == FName(TEXT("Act.Inspect")) || IsPickApprove(A); }
 
 	const FDocCase* CurrentCase()
 	{
@@ -119,7 +128,7 @@ namespace XWC3DocsImpl
 			Cmd.Verb = ECommandVerb::HandleCase;
 			Cmd.Slot = C->Thread;
 			Cmd.Id = Picked();
-			if (Picked() == FName(TEXT("Act.Delegate"))) { Cmd.Target = Chosen(); }
+			if (Picked() == FName(TEXT("Act.Delegate")) || IsPickApprove(Picked())) { Cmd.Target = Chosen(); }   // 委派给谁；人选之争准哪一位
 		}
 		const FCommandResult R = XWC3Court::Issue(Cmd);
 		UE_LOG(LogXW, Log, TEXT("[XW.UI] stamp %s on %d: %s"), *Picked().ToString(), C->Thread, *R.Code);
@@ -205,7 +214,8 @@ namespace XWC3DocsImpl
 			{
 				const FXWWorld* W = XWC3Court::World();
 				TArray<FPersonHandle> Cands;
-				if (W && CurrentCase()) { XWCases::GetDelegates(*W, *CurrentCase(), Cands); }
+				if (IsPickApprove(Act)) { Nominees(Cands); }   // 人选之争：先停在第一本荐的人
+				else if (W && CurrentCase()) { XWCases::GetDelegates(*W, *CurrentCase(), Cands); }
 				Chosen() = Cands.Num() > 0 ? Cands[0] : FPersonHandle();
 			}
 			return FReply::Handled();
@@ -417,9 +427,10 @@ namespace XWC3DocsImpl
 		const FDocCase* C = CurrentCase();
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 		if (!W || !C) { return V; }
-		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Label(XWTheme::Fmt(TEXT("UI.Docs.PickPrompt"), TEXT("Name"), XWC3Court::ShortName(*C)), Sans(ESize::L), XWTheme::Text, true, 400.f)];
+		const bool bNominee = IsPickApprove(Picked());   // 人选之争：列各本荐的人，准一位、其余驳回
+		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Label(XWTheme::Fmt(bNominee ? TEXT("UI.Docs.PickNominee") : TEXT("UI.Docs.PickPrompt"), TEXT("Name"), XWC3Court::ShortName(*C)), Sans(ESize::L), XWTheme::Text, true, 400.f)];
 		TArray<FPersonHandle> Cands;
-		XWCases::GetDelegates(*W, *C, Cands);
+		if (bNominee) { Nominees(Cands); } else { XWCases::GetDelegates(*W, *C, Cands); }
 		TArray<FPersonHandle> Authors;
 		for (int32 Id : C->Memorials) { if (const FMemorial* M = XWMemorials::Find(*W, Id)) { Authors.AddUnique(M->Author); } }
 		const FPersonHandle King = W->GetProtagonist();

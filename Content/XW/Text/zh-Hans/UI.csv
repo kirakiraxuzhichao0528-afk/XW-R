@@ -363,6 +363,7 @@ UI.Docs.HowLocal,当地
 UI.Docs.HowOracle,神谕
 UI.Docs.HowOracleDone,完成当前神谕牌
 UI.Docs.PickPrompt,选择承办神官：由其负责处理「{Name}」。
+UI.Docs.PickNominee,「{Name}」两派各荐了一位：准哪一位？其余的驳回。
 UI.Docs.Recommended,执事长推荐
 UI.Docs.Busy,在办差事 {N} 件
 UI.Docs.NotBusy,无在办差事

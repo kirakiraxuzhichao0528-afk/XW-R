@@ -115,6 +115,7 @@ Command.EdictRejected,審議で否決：賛成{Yes}、反対{No}（{Against}）�
 Command.EdictNoTarget,必要：有効な対象
 Command.EdictNoTile,必要：建設できるマス
 Command.EdictNoTeam,いまこの地へ向かえる隊を組めない
+Command.CaseBadNominee,この巻にこの者の推挙はない
 Command.EdictNotOurs,対象は自国の者のみ（化身を除く）
 Command.EdictNoAppeasement,必要：首都の庫にあるその理性の葉
 Command.EdictAlreadyFavorite,すでに寵臣
@@ -685,6 +686,8 @@ Talk.Say.Watch.Said,この件は……僕もまだ考えております。
 Talk.Say.Watch.Inner,まずは風向きを見よう。
 Talk.Say.Vague.Said,僕は……すべて我が神のご聖断に。
 Talk.Say.Vague.Inner,化身のお考えが読めない。
+Talk.Say.NoTopic.Said,僕はここに。我が神のお尋ねをお待ちしております。
+Talk.Say.NoTopic.Inner,我が神は何の御用でお召しになったのか。
 Talk.Agree.Said,{Who}殿の申す通りです。
 Talk.Agree.Inner,{Who}についておけば損はない。
 Talk.Rebut.Said,{Who}殿、それは違います。

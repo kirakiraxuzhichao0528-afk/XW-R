@@ -18,9 +18,10 @@ struct FRegimeParams
 	float LostCityKingContempt = 5.0f;
 	/** 推恩：分到城的子女与长子对王感恩 + */
 	float PartitionGratitude = 5.0f;
-	/** 官职与机构：品 ≤ 这个由王任免；岁数到寿命的这么多就告老；一个机构都没立时的集权；开局几个国策槽 */
+	/** 官职与机构：品 ≤ 这个由王任免；岁数到寿命的这么多、且至少满 RetireMinAge 岁才告老；一个机构都没立时的集权；开局几个国策槽 */
 	int32 KingGradeLine;
 	float RetireLifeShare;
+	int32 RetireMinAge;
 	float BaseCentralization;
 	int32 PolicyBaseSlots;
 	/** 补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（人少的时候不把干活的人都拉去当官；占位） */

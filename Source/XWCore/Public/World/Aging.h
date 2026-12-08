@@ -22,6 +22,8 @@ namespace XWAging
 
 	/** 这个人的寿命（岁）；不老死的返回负数 */
 	XWCORE_API float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);
+	/** 到了寿命（岁数 ≥ 寿命，年头起就可能老死）：派人、挑承办人都跳过他 */
+	XWCORE_API bool IsAtLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);
 
 	/** 回合结算里调：到了长岁的回合就长一岁、判老死。返回这回合老死了几个 */
 	XWCORE_API int32 Tick(FXWWorld& World);

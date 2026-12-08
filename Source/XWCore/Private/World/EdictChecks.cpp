@@ -3,6 +3,7 @@
 // 敕令：新敕令的对象检查与出差的人手检查
 
 #include "World/Edicts.h"
+#include "Progress/CivilizationProgress.h"
 #include "World/EdictsShared.h"
 #include "World/EdictActionsShared.h"
 #include "World/Edicts.h"
@@ -167,6 +168,11 @@ namespace Shared
 			if (!City || City->Civilization != Civ || City->bIsCapital) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 			const FCityPlanItem Item = PlanItemOf(C);
 			if (!XWCityPlans::IsKnown(Item)) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
+			const FCivilization* Owner = World.GetEntities().FindCivilization(Civ);
+			if ((Item.Kind == ECityPlanKind::Building || Item.Kind == ECityPlanKind::District) && (!Owner || !XWProgress::IsUnlocked(EUnlockType::Building, Item.Id, Owner->Progress, World.GetTrees())))   // 楼没解锁（星位图没点亮）
+			{
+				return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem"));
+			}
 			// 改良（王点名修堤坝、水渠、林场等）：那一格要在这座城的领土上、现在就能修这种改良
 			if (Item.Kind == ECityPlanKind::Improvement && (!City->OwnedTiles.Contains(Item.Tile) || XWImprove::CanBuildAt(World, Civ, Item.Tile, Item.Id) != EImproveResult::Ok))
 			{
@@ -360,7 +366,13 @@ namespace Shared
 				if (!City || City->bIsCapital) { continue; }
 				TArray<FDistrictHandle> Ds;
 				World.GetDistricts().GetDistrictsOf(C, Ds);
-				for (FDistrictHandle H : Ds) { const FDistrict* D = World.GetDistricts().Find(H); if (D && XWBuilding::FindNext(D->Building)) { return true; } }
+				const FCivilization* Owner = World.GetEntities().FindCivilization(Civ);
+				for (FDistrictHandle H : Ds)
+				{
+					const FDistrict* D = World.GetDistricts().Find(H);
+					const FBuildingDef* Next = D ? XWBuilding::FindNext(D->Building) : nullptr;
+					if (Next && Owner && XWProgress::IsUnlocked(EUnlockType::Building, Next->Id, Owner->Progress, World.GetTrees())) { return true; }   // 解锁了的下一级
+				}
 				TArray<FCityPlanItem> Suggested;   // 献策能列的新区域、神迹（谕令单的营建项同这一份）
 				XWCityPlans::Suggest(World, C, Suggested);
 				if (Suggested.Num() > 0) { return true; }

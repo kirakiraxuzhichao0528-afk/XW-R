@@ -3,6 +3,7 @@
 // 派人出城：派遣敕令（派遣、岗位、召回）、派队、改良选址、挑人与外派名额。
 
 #include "World/Rules.h"
+#include "World/Aging.h"
 #include "World/Rules/RulesShared.h"
 
 namespace XWRules
@@ -652,7 +653,8 @@ float JobLean(const FXWWorld& World, FPersonHandle H, EPersonJobKind Kind)
 /** 派得出去的人（派遣的承办人要的）：不是主角、成年、手上没有差事在办（人不能分身） */
 bool IsSendable(const FXWWorld& World, FPersonHandle H, const FPerson& P)
 {
-	return !P.bProtagonist && !XWCommand::IsGranted(World, H) && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);   // 神授的人归玩家
+	return !P.bProtagonist && !XWCommand::IsGranted(World, H) && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H)   // 神授的人归玩家
+		&& !XWAging::IsAtLifespan(World, H, P);   // 到了寿命、年头可能老死的不派
 }
 
 /** 在办不走路的差事（地块经营、历练……）：DecidePerson 不调走他，派了别的工作也不动 */

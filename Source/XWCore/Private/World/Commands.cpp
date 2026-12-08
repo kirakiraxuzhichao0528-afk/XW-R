@@ -561,12 +561,17 @@ namespace
 	{
 		const FDocCase* Case = XWDocs::FindCase(World, Thread);
 		if (!Case) { return FString(); }
+		TArray<FPersonHandle> Nominees;   // 人选之争：只试挑中的那一位（没挑取第一位），没挑中的会驳回
+		FName Contested;
+		XWCases::GetNominees(World, *Case, Nominees, &Contested);
+		const FPersonHandle Picked = Nominees.Num() == 0 ? FPersonHandle() : Nominees.Contains(C.Target) ? C.Target : Nominees[0];
 		for (int32 Id : Case->Memorials)
 		{
 			const FMemorial* M = XWMemorials::Find(World, Id);
 			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
 			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
 			if (Cause && Cause->bReadOnly) { continue; }
+			if (Picked.IsSet() && M->Proposal.Verb == ECommandVerb::AppointOffice && M->Proposal.Id == Contested && M->Proposal.Target != Picked) { continue; }
 			FXWCommand R;
 			R.Verb = ECommandVerb::Rescript;
 			R.Slot = Id;
@@ -597,6 +602,10 @@ namespace
 		const FDocCase* Case = XWDocs::FindCase(World, Thread);
 		if (!Case || !Case->IsOpen() || Action == FName(TEXT("Act.Ignore"))) { return; }
 		const FPersonHandle Owner = Delegate.IsSet() ? Delegate : Case->Owner;   // 交办：吾神挑的人代批，没挑是负责人
+		TArray<FPersonHandle> Nominees;   // 人选之争：准这一卷只准挑中的那一位（没挑取第一位），同一个官的其余本子驳回
+		FName Contested;
+		if (Action == FName(TEXT("Act.Approve"))) { XWCases::GetNominees(World, *Case, Nominees, &Contested); }
+		const FPersonHandle Picked = Nominees.Num() == 0 ? FPersonHandle() : C.Verb == ECommandVerb::HandleCase && Nominees.Contains(C.Target) ? C.Target : Nominees[0];
 		const TArray<int32> Ids = Case->Memorials;
 		for (int32 Id : Ids)
 		{
@@ -606,6 +615,7 @@ namespace
 			const bool bReadOnly = Cause && Cause->bReadOnly;
 			EMemorialVerdict V = EMemorialVerdict::Hold;
 			if (Action == FName(TEXT("Act.Approve"))) { V = bReadOnly ? EMemorialVerdict::Read : EMemorialVerdict::Approve; }
+			if (Picked.IsSet() && M->Proposal.Verb == ECommandVerb::AppointOffice && M->Proposal.Id == Contested && M->Proposal.Target != Picked) { V = EMemorialVerdict::Reject; }   // 人选之争没挑中的
 			else if (Action == FName(TEXT("Act.Reject"))) { V = bReadOnly ? EMemorialVerdict::Read : EMemorialVerdict::Reject; }
 			else if (Action == FName(TEXT("Act.Delegate"))) { V = bReadOnly ? EMemorialVerdict::Read : Owner.IsSet() ? XWMemorials::DecideDelegated(World, *M, Owner, true) : EMemorialVerdict::Hold; }
 			FXWCommand R;
@@ -1138,6 +1148,13 @@ namespace
 		{
 			FString Why;
 			if (!XWCases::CanHandle(World, CivOf(World, C), C.Slot, C.Id, &Why, C.Id == FName(TEXT("Act.Delegate")) ? C.Target : FPersonHandle())) { return Fail(TEXT("CannotHandleCase"), Why); }
+			if (C.Id == FName(TEXT("Act.Approve")) && C.Target.IsSet())   // 人选之争挑的那一位要是卷里荐的
+			{
+				const FDocCase* Case = XWDocs::FindCase(World, C.Slot);
+				TArray<FPersonHandle> Nominees;
+				if (Case) { XWCases::GetNominees(World, *Case, Nominees); }
+				if (!Nominees.Contains(C.Target)) { return Fail(TEXT("BadNominee"), XWText::Str(TEXT("Command.CaseBadNominee"))); }
+			}
 			if (C.Source == ECommandSource::Player && C.Id == FName(TEXT("Act.Approve")))
 			{
 				const FString Blocked = ApproveBlockedWhy(World, C, C.Slot);

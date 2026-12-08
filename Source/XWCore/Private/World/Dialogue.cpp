@@ -345,13 +345,29 @@ namespace
 		}
 	}
 
-	/** 他接着说一句：接上一句臣子的话（同立场附和、反立场反驳），带上议题的事实 */
+	/** 这一场有没有要定的事：议题那一卷开着、还有等着批又不是只阅的本子（召见不设议题、议题只是请安这类只阅的，就没有） */
+	bool HasDecision(const FXWWorld& World, const FDialogue& D)
+	{
+		const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;
+		if (!Case || !Case->IsOpen()) { return false; }
+		for (int32 Id : Case->Memorials)
+		{
+			const FMemorial* M = XWMemorials::Find(World, Id);
+			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
+			if (!(Cause && Cause->bReadOnly)) { return true; }
+		}
+		return false;
+	}
+
+	/** 他接着说一句：接上一句臣子的话（同立场附和、反立场反驳），带上议题的事实；没有要定的事就只说恭候垂询 */
 	void SayOne(FXWWorld& World, FDialogue& D, FPersonHandle P)
 	{
 		const FTalkSeat* Seat = D.FindSeat(P);
 		if (!Seat || Seat->bMuted || !World.GetEntities().FindPerson(P)) { return; }
 		bool bVague = false;
-		const ETalkStance Stance = SpokenStance(World, D, *Seat, &bVague);
+		const bool bDecision = HasDecision(World, D);
+		const ETalkStance Stance = bDecision ? SpokenStance(World, D, *Seat, &bVague) : ETalkStance::Watch;
 		FLineDraft L;
 		L.Speaker = P;
 		L.Stance = Stance;
@@ -363,7 +379,7 @@ namespace
 			L.Act = D.Lines[Last].Stance == Stance ? FName(TEXT("Agree")) : FName(TEXT("Rebut"));
 			L.Args.Add(NodeArg(TEXT("Who"), FNetNode::Of(D.Lines[Last].Speaker)));
 		}
-		const FString Base = L.Act == TEXT("Say") ? FString::Printf(TEXT("Talk.Say.%s"), bVague ? TEXT("Vague") : GetTalkStanceId(Stance)) : FString::Printf(TEXT("Talk.%s"), *L.Act.ToString());
+		const FString Base = !bDecision ? FString(TEXT("Talk.Say.NoTopic")) : L.Act == TEXT("Say") ? FString::Printf(TEXT("Talk.Say.%s"), bVague ? TEXT("Vague") : GetTalkStanceId(Stance)) : FString::Printf(TEXT("Talk.%s"), *L.Act.ToString());
 		L.SaidKey = FName(*(Base + TEXT(".Said")));
 		L.InnerKey = FName(*(Base + TEXT(".Inner")));
 		const FDocCase* Case = D.Case != INDEX_NONE ? XWDocs::FindCase(World, D.Case) : nullptr;

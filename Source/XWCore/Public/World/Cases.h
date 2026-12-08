@@ -79,6 +79,8 @@ namespace XWCases
 	XWCORE_API void NoteDelegated(FXWWorld& World, int32 Thread, FPersonHandle Delegate);
 	/** 委派神官的候选：本国有圣职或管城的成年人，不含王与检举的被告；次序 负责人 → 案类 Owners 里找得到的 → 递这卷奏章的人 → 其余按位阶高低、同位阶没在办差事的在前 */
 	XWCORE_API void GetDelegates(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out);
+	/** 人选之争：卷里还等着批的本子有两本以上提议任同一个官（荐人与别党另荐），列出各本荐的人（本子先后序）；不是就空。准这一卷时王挑一位，其余驳回 */
+	XWCORE_API void GetNominees(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out, FName* OutOffice = nullptr);
 	/** 戏码：这卷案上的戏码让这个人的立场偏多少（正 = 向着负责人，负 = 反着） */
 	XWCORE_API float DramaLean(const FXWWorld& World, const FDocCase& Case, FPersonHandle Person);
 	XWCORE_API const TArray<FName>& GetDramas();

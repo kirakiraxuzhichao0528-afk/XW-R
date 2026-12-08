@@ -329,6 +329,28 @@ FPersonHandle ResolveOwner(const FXWWorld& World, const FDocCase& Case)
 	return FPersonHandle();
 }
 
+void GetNominees(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out, FName* OutOffice)
+{
+	Out.Reset();
+	TArray<FName> Offices;   // 本子先后序（确定）
+	TArray<TArray<FPersonHandle>> Picks;
+	for (int32 Id : Case.Memorials)
+	{
+		const FMemorial* M = XWMemorials::Find(World, Id);
+		if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held) || M->Proposal.Verb != ECommandVerb::AppointOffice || !M->Proposal.Target.IsSet()) { continue; }
+		int32 I = Offices.Find(M->Proposal.Id);
+		if (I == INDEX_NONE) { I = Offices.Add(M->Proposal.Id); Picks.AddDefaulted(); }
+		Picks[I].AddUnique(M->Proposal.Target);
+	}
+	for (int32 I = 0; I < Offices.Num(); ++I)
+	{
+		if (Picks[I].Num() < 2) { continue; }
+		Out = Picks[I];
+		if (OutOffice) { *OutOffice = Offices[I]; }
+		return;
+	}
+}
+
 void GetDelegates(const FXWWorld& World, const FDocCase& Case, TArray<FPersonHandle>& Out)
 {
 	Out.Reset();
@@ -675,6 +697,10 @@ FCasePreview Preview(const FXWWorld& World, int32 Thread, FName Action, FPersonH
 	const FText Who = First ? FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(First->Author))) : FText::GetEmpty();
 	const FMemorial* Prop = nullptr;
 	for (int32 Id : C->Memorials) { const FMemorial* M = XWMemorials::Find(World, Id); if (M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && M->Proposal.Verb != ECommandVerb::Num) { Prop = M; break; } }   // 只看还等着批的（批过、作罢的不会再下）
+	if (Delegate.IsSet() && Action == FName(TEXT("Act.Approve")))   // 人选之争挑了一位：照荐他的那一本
+	{
+		for (int32 Id : C->Memorials) { const FMemorial* M = XWMemorials::Find(World, Id); if (M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && M->Proposal.Verb == ECommandVerb::AppointOffice && M->Proposal.Target == Delegate) { Prop = M; break; } }
+	}
 	const FString A = Action.ToString();
 	if (A == TEXT("Act.Approve") || A == TEXT("Act.ApproveAll"))
 	{
