@@ -355,6 +355,7 @@ namespace Shared
 		const FPersonHandle Spouse = XWKin::GetSpouse(World, Event.Person);
 		if (!Me || !Third || !Spouse.IsSet() || !XWLifeStage::IsRomanceAge(*Me) || !XWLifeStage::IsRomanceAge(*Third)) { return; }
 		if (!XWOffices::GetOffice(World, Event.Person) && XWOffices::GetTitleRank(World, Event.Person) <= 0) { return; }
+		if (!XWNetwork::HasLabel(World, FNetNode::Of(Event.Other), TEXT("Lover"), FNetNode::Of(Spouse))) { return; }   // 拆散要两人是恋人（婚外生了孩子、已经断了的不递：准了也下不成）
 		FDraft D;
 		D.Cause = TEXT("RivalPlea");
 		D.Author = Event.Person;

@@ -325,6 +325,7 @@ namespace
 		T.Case = M->Case;
 		T.Cause = M->Cause;
 		if (M->Bundle.Num() == 0 && M->Proposal.Verb == ECommandVerb::IssueEdict) { T.ProposalEdict = M->Proposal.Id; }
+		else if (M->Bundle.Num() == 0 && M->Proposal.IsSet()) { if (const FEdictDef* E = XWEdicts::FindByVerb(M->Proposal.Verb)) { T.ProposalEdict = E->Id; } }   // 包原指令的敕令（荐人的任命官职等）
 		return T;
 	}
 

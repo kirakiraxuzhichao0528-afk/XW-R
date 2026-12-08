@@ -488,12 +488,14 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 	for (FDocCase& C : World.Documents.Cases)
 	{
 		if (!C.IsOpen() || C.Civ != Civ) { continue; }
-		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）作罢；卷里没有还等着批的本子（作罢、已批、过期、压下）就按默认结掉，不进册
+		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）、夺爱（两人已不是恋人）作罢；卷里没有还等着批的本子（作罢、已批、过期、压下）就按默认结掉，不进册
 		TArray<int32> Stale;
 		for (int32 Id : C.Memorials)
 		{
 			const FMemorial* M = XWMemorials::Find(World, Id);
-			if (M && M->Cause == FName(TEXT("Marriage")) && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && !XWFamily::CanMarry(World, M->Author, M->Subject)) { Stale.Add(Id); }
+			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+			if (M->Cause == FName(TEXT("Marriage")) && !XWFamily::CanMarry(World, M->Author, M->Subject)) { Stale.Add(Id); }
+			if (M->Cause == FName(TEXT("RivalPlea")) && (M->Proposal.People.Num() == 0 || !XWNetwork::HasLabel(World, FNetNode::Of(M->Proposal.Target), TEXT("Lover"), FNetNode::Of(M->Proposal.People[0])))) { Stale.Add(Id); }   // 夺爱：两人已不是恋人
 		}
 		for (int32 Id : Stale) { XWMemorials::Lapse(World, Id); }
 		if (!C.Memorials.ContainsByPredicate([&World](int32 Id) { const FMemorial* M = XWMemorials::Find(World, Id); return M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held); }))

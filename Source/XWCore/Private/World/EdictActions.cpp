@@ -52,6 +52,9 @@ namespace XWEdicts
 {
 using namespace Shared;
 
+static FCommandResult CheckAmend(const FXWWorld& World, const FXWCommand& C);   // 改（下原指令的敕令在指令层的关卡里也要过）
+static FAmendDone& AmendDone();
+
 namespace Shared
 {
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return Make(false, Code, XWText::Str(Key)); }
@@ -334,6 +337,11 @@ namespace Shared
 		if (!Def) { return true; }
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		if (Def->bGateAll && !IsUnlocked(World, Civ, *Def)) { OutFail = Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); return false; }
+		if (C.Amends != INDEX_NONE)   // 修改后批准下的是包原指令的敕令（任命官职等）：同样要过「改」那一关
+		{
+			const FCommandResult A = CheckAmend(World, C);
+			if (!A.bOk) { OutFail = A; return false; }
+		}
 		if (!IsKingEdict(World, C)) { return true; }
 		const FCommandResult R = CheckCommon(World, *Def, C);
 		if (!R.bOk) { OutFail = R; return false; }
@@ -343,7 +351,9 @@ namespace Shared
 	static void GatePaid(FXWWorld& World, const FXWCommand& C)
 	{
 		const FEdictDef* Def = FindByVerb(C.Verb);
-		if (!Def || !IsKingEdict(World, C)) { return; }
+		if (!Def) { return; }
+		if (C.Amends != INDEX_NONE && AmendDone()) { AmendDone()(World, C.Amends, C.Issuer); }   // 下成了那一本记「改了」
+		if (!IsKingEdict(World, C)) { return; }
 		PayIssued(World, *Def, C);
 		NoteDone(World, *Def, C, 1);   // 原指令已经执行完
 	}
@@ -581,7 +591,7 @@ static bool IsSentenceEdict(FName Id) { return Id == FName(TEXT("DockPay")) || I
 static FCommandResult CheckAmend(const FXWWorld& World, const FXWCommand& C)
 {
 	const FAmendTarget T = AmendLookup() ? AmendLookup()(World, C.Amends, CivOfIssuer(World, C)) : FAmendTarget();
-	const FEdictDef* Def = Find(C.Id);
+	const FEdictDef* Def = C.Verb == ECommandVerb::IssueEdict || C.Verb == ECommandVerb::Num ? Find(C.Id) : FindByVerb(C.Verb);   // 包原指令的：Id 是栏里挑的，敕令看动词
 	if (!Def || T.Case == INDEX_NONE) { return Fail(TEXT("NoMemorial"), TEXT("Command.NoMemorial")); }
 	if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("NotInCourt"), TEXT("Command.EdictNotInCourt")); }
 	const FEdictDef* Was = T.ProposalEdict.IsNone() ? nullptr : Find(T.ProposalEdict);

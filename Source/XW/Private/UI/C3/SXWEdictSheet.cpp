@@ -1410,7 +1410,7 @@ namespace XWC3EdictImpl
 	}
 
 	/** 改：这一份里带敕令提议、能改的那一本（照准的提议拼草稿） */
-	int32 AmendableMemorial(int32 InThread, FXWCommand& Out)
+	int32 AmendableMemorial(int32 InThread, FXWCommand& Out, FName* OutEdict = nullptr)
 	{
 		const FXWWorld* W = XWC3Court::World();
 		const FDocCase* C = W && InThread != INDEX_NONE ? XWDocs::FindCase(*W, InThread) : nullptr;
@@ -1428,8 +1428,8 @@ namespace XWC3EdictImpl
 				UE_LOG(LogXW, Log, TEXT("[XW.UI] amend thread %d memorial %d (%s, status %s) refused: %s"), InThread, M, Mem ? *Mem->Cause.ToString() : TEXT("-"), Mem ? GetMemorialStatusId(Mem->Status) : TEXT("-"), *Why);
 				continue;
 			}
-			Out = P;
-			Out.Id = D->Id;
+			Out = P;   // 包原指令的敕令（荐人的任命官职）Id 是栏里挑的官职，留着；敕令本身另交出去
+			if (OutEdict) { *OutEdict = D->Id; }
 			return M;
 		}
 		return INDEX_NONE;
@@ -1453,7 +1453,8 @@ namespace XWC3Edict
 	{
 		Secret() = false; SecretPage() = false;
 		Draft() = InDraft;
-		Draft().Id = NAME_None;
+		const FEdictDef* Def = XWEdicts::Find(Id);
+		if (!Def || Def->Verb == ECommandVerb::Num) { Draft().Id = NAME_None; }   // 包原指令的（任命官职等）Id 是栏里挑的（官职），带进来的要留着
 		Why() = Reason; Thread() = InThread; More() = false; AnswerOnly() = false;
 		Select(Id, true);
 		Step() = 0;
@@ -1480,9 +1481,9 @@ namespace XWC3Edict
 	bool OpenAmend(int32 InThread, EReason Reason, FText* OutWhy)
 	{
 		FXWCommand P;
-		const int32 M = AmendableMemorial(InThread, P);
+		FName Id;
+		const int32 M = AmendableMemorial(InThread, P, &Id);
 		if (M == INDEX_NONE) { if (OutWhy) { *OutWhy = XWText::Get(TEXT("Command.EdictCannotAmend")); } return false; }
-		const FName Id = P.Id;
 		P.Verb = ECommandVerb::Num;
 		P.Amends = M;
 		P.Case = InThread;
