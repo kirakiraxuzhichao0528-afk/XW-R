@@ -149,6 +149,21 @@ namespace
 		}
 	}
 
+	/** 正式游戏：代批只有玩家设（界面还没有入口），以前年头替玩家交出去的收回（旧存档里还挂着）；收回后那几组的祈愿照常进册等玩家批 */
+	void RecallDelegates(FXWWorld& World)
+	{
+		TArray<FName> Groups;
+		World.Memorials.Delegates.GetKeys(Groups);
+		Groups.Sort(FNameLexicalLess());
+		for (FName Group : Groups)
+		{
+			FXWCommand C;
+			C.Verb = ECommandVerb::DelegateRescript;
+			C.Id = Group;
+			Issue(World, C, TEXT("RecallDelegate"));
+		}
+	}
+
 	void UseAbilities(FXWWorld& World, FCivilizationHandle Civ, bool bYear)
 	{
 		const FPersonHandle Hero = World.GetProtagonist();
@@ -365,9 +380,8 @@ void RunChores(FXWWorld& World)
 	if (World.bGameOver) { return; }
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
-	const bool bYear = XWAging::IsNewYear(World);
 	ChooseStories(World, Civ);
-	if (bYear) { DelegateRescripts(World, Civ); }
+	RecallDelegates(World);   // 不替玩家交代批：交出去的那几组回合结束就由内殿执事长批掉，册里的卷却等着玩家批，两边对不上
 	// 临世外不替王答议和、交易（来书进批阅文书，事由 ForeignPeace、ForeignDeal），研究空着就空着
 	// 不 RunCourt：临世外不替玩家批奏章、不读心声；年里的突发祈愿留在祈愿栏，开着的挡「结束这一年」（XWMemorials::CountBlocking）
 	// 不替玩家答讨价还价：谕令单第四步当场答；批阅文书「调查核实」开了条件弹谕令单简版答；没答的下一回合清掉（这道令没下成，不挡结束这一年）

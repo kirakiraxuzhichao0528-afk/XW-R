@@ -488,7 +488,7 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 	for (FDocCase& C : World.Documents.Cases)
 	{
 		if (!C.IsOpen() || C.Civ != Civ) { continue; }
-		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）作罢；整卷都作罢就按默认结掉，不进册
+		// 递上来之后已经办不成的请婚（两人里有谁已婚、过世……）作罢；卷里没有还等着批的本子（作罢、已批、过期、压下）就按默认结掉，不进册
 		TArray<int32> Stale;
 		for (int32 Id : C.Memorials)
 		{
@@ -496,7 +496,7 @@ void PrepareBook(FXWWorld& World, FCivilizationHandle Civ)
 			if (M && M->Cause == FName(TEXT("Marriage")) && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && !XWFamily::CanMarry(World, M->Author, M->Subject)) { Stale.Add(Id); }
 		}
 		for (int32 Id : Stale) { XWMemorials::Lapse(World, Id); }
-		if (Stale.Num() > 0 && !C.Memorials.ContainsByPredicate([&World](int32 Id) { const FMemorial* M = XWMemorials::Find(World, Id); return M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held); }))
+		if (!C.Memorials.ContainsByPredicate([&World](int32 Id) { const FMemorial* M = XWMemorials::Find(World, Id); return M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held); }))
 		{
 			Close(World, C.Thread, FName(TEXT("Act.Ignore")), true);
 			continue;
