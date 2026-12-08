@@ -208,7 +208,7 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 		return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
 	}
 	const FPerson* V = World.GetEntities().FindPerson(C.Target);
-	if (!V) { return Make(false, TEXT("NoTarget"), TEXT("Command.NoTarget")); }
+	if (!V) { return Make(false, TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 	if (V->bProtagonist || C.Target == C.Issuer) { return Make(false, TEXT("NotThisOne"), TEXT("Command.OfferNotThisOne")); }
 	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚：关在本国有祈祷殿（带「侍奉」的楼）的城里
 	{

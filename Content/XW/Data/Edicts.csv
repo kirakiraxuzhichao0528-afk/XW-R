@@ -83,7 +83,7 @@ Remission,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,,,,,Rescript,,
 AdoptPlan,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,,,,,Rescript,,
 Construct,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,,,,Kind.Construct,Edict,,Plan
 # 神谕（第一版落地 L5b）：献祭包指令「献祭」（献上，当场完成；献给犹格就是原来的「祭祀犹格」）；办神谕派一队人去办手上犹格的主线（暗中的差事，评价照差事骨架）；欺瞒神谕 bFlag true = 谎报完成、false = 拖着
-Sacrifice,Rite,Quick,Instant,Sacrifice,None,No,0,0,0,0,,,,,,,,Kind.Sentence,Edict,,
+Sacrifice,Rite,Quick,Instant,Sacrifice,Person,No,0,0,0,0,,,,,,,,Kind.Sentence,Edict,,Foreign
 # 收留（第一版落地 L5c）：点营地里一个族人，族群里认同犹格文明够了的人排进首都的入城队列
 # 还没做的：表里占一行写去向（星位图上已经挂着）
 Assassinate,Dispatch,Intent,Errand,,Person,No,0,30,0,0,Assassinate,,Yes,Yes,Plot,,,Kind.Plot,Edict,,Foreign

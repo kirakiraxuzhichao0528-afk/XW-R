@@ -48,8 +48,8 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 	const FName FOfficer(TEXT("Officer"));
 	const FName FOtherCiv(TEXT("OtherCiv"));
 
-	/** 挨个试的上限：对象几个、每栏几样、承办人几位（一道敕令最多试 24 × 3 × 3 次检查） */
-	constexpr int32 TryTargets = 24;
+	/** 挨个试的上限：对象几个、每栏几样、承办人几位（一道敕令最多试 128 × 3 × 3 次检查；对象原来只试 24 个，本国人一多拆散、调解、收回恩宠有对象也被灰掉） */
+	constexpr int32 TryTargets = 128;
 	constexpr int32 TryChoices = 3;
 	constexpr int32 TryActors = 3;
 
