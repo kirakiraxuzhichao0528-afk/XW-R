@@ -526,25 +526,26 @@ namespace XWC3TalkImpl
 			using namespace XWTheme;
 			using namespace XWC3;
 			TSharedRef<SVerticalBox> Side = SNew(SVerticalBox);
-			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(XWText::Get(TEXT("UI.Talk.Seats")), Kai(ESize::L, true), Gold)];
+			TSharedRef<SVerticalBox> Top = SNew(SVerticalBox);   // 在场、传人、公告、文件：在场多时这一截滚动，下面的钮固定在框内
+			Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[Label(XWText::Get(TEXT("UI.Talk.Seats")), Kai(ESize::L, true), Gold)];
 			for (const FTalkSeat& S : D->Seats)
 			{
 				const FPersonHandle P = S.Person;
-				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
+				Top->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
 					SNew(SLineRow).Index(INDEX_NONE).Speaker(P).bPerson(true)
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
 						[SNew(SBox).WidthOverride(10.f).HeightOverride(10.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(StanceColor(S.Stance)))]]
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(PersonName(P), Sans(ESize::M, true), S.bMuted ? OffText : (Target() == P ? GoldLight : Cream))]
-						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(S.bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : StanceName(S.Stance), Sans(ESize::ExtraSmall), Dim)]
+						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Label(PersonName(P), Sans(ESize::M, true), S.bMuted ? OffText : (Target() == P ? GoldLight : Cream), true, 190.f)]   // 名字长时折行，立场词不被截
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(S.bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : StanceName(S.Stance), Sans(ESize::ExtraSmall), Dim)]
 					]
 				];
 			}
 			const FTalkKindDef* KindDef = XWDialogue::FindKind(D->Kind);
 			const int32 Left = KindDef ? FMath::Max(0, KindDef->Seats - D->Seats.Num()) : 0;
-			Side->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
+			Top->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
 			[
 				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(0.f, 2.f)).IsEnabled(Left > 0)
 				.OnClicked_Lambda([]() { ShowInviteMenu(FSlateApplication::Get().GetCursorPos()); return FReply::Handled(); })
@@ -552,21 +553,21 @@ namespace XWC3TalkImpl
 			];
 			if (bCouncil)   // 公告（T9）：回车定下
 			{
-				Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.Talk.Notice")), Kai(ESize::L, true), Gold)];
-				Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)
+				Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.Talk.Notice")), Kai(ESize::L, true), Gold)];
+				Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)
 				[
 					SNew(SEditableTextBox).Font(Sans(ESize::S)).Text(FText::FromString(D->Notice)).HintText(XWText::Get(TEXT("UI.Talk.NoticeEmpty")))
 					.OnTextCommitted_Lambda([](const FText& T, ETextCommit::Type How) { if (How == ETextCommit::OnEnter && !T.IsEmpty()) { const FString S = T.ToString(); XWC3Talk::Act(TEXT("Notice"), [S](FXWCommand& C) { C.Reason = S; }); } })
 				];
 			}
-			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(XWTheme::Fmt(TEXT("UI.Talk.Files"), TEXT("N"), XWText::Int(D->Files.Num())), Kai(ESize::L, true), Gold)];
+			Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(XWTheme::Fmt(TEXT("UI.Talk.Files"), TEXT("N"), XWText::Int(D->Files.Num())), Kai(ESize::L, true), Gold)];
 			for (const FTalkFile& F : D->Files)
 			{
 				const FDocument* Doc = XWDocs::Find(*W, F.Document);
 				const FString KindKey = TEXT("UI.Talk.DocKind.") + (Doc ? Doc->Kind.ToString() : FString(TEXT("Other")));
 				const FText KindText = XWText::Has(*KindKey) ? XWText::Get(*KindKey) : XWText::Get(TEXT("UI.Talk.DocKind.Other"));
 				const FText ChipText = FText::FromString(KindText.ToString() + TEXT(" · ") + XWText::Get(*(FString(TEXT("UI.Talk.Trust.")) + GetTalkTrustId(F.Trust))).ToString());
-				Side->AddSlot().AutoHeight().Padding(0.f, 2.f)
+				Top->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
 					SNew(SFileChip).Document(F.Document).Label(ChipText)
 					[
@@ -575,8 +576,8 @@ namespace XWC3TalkImpl
 					]
 				];
 			}
-			Side->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.FilesHint")), Sans(ESize::ExtraSmall), Dim)];
-			Side->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
+			Top->AddSlot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Talk.FilesHint")), Sans(ESize::ExtraSmall), Dim)];
+			Side->AddSlot().FillHeight(1.f)[SNew(SScrollBox) + SScrollBox::Slot()[Top]];
 			FName DecideWhy;
 			const bool bCanDecide = XWDialogue::CanDecide(*W, *D, &DecideWhy);
 			const FTalkKindDef* DecideKind = XWDialogue::FindKind(D->Kind);

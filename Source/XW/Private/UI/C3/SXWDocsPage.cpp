@@ -490,7 +490,7 @@ namespace XWC3DocsImpl
 			+ SHorizontalBox::Slot().AutoWidth()
 			[SNew(SButtonC3).Kind(EButton::Main).Width(230.f).Text(XWText::Get(TEXT("UI.Docs.StampNow"))).OnClicked(FSimpleDelegate::CreateStatic(&Stamp))]
 		];
-		return SNew(SBox).WidthOverride(455.f).HeightOverride(750.f)
+		return SNew(SBox).WidthOverride(455.f).HeightOverride(Year() ? 750.f : 690.f)   // 临世里右下有「结束临世」红绸（约从 800 起）：面板底边停在 790，「盖印」不被压
 			[SNew(SPanelC3).Title(ActName(Picked())).bDash(true).Padding(FMargin(24.f, 48.f, 24.f, 20.f))[V]];
 	}
 
