@@ -651,7 +651,7 @@ UI.Hud.Alert.Volcano,火山活動
 UI.Hud.Alert.Volcano.Item,{City}付近で火山が活動中
 UI.Hud.Alert.OracleBacklash,神託の反動が迫る
 UI.Hud.Alert.OracleBacklash.Item,ヨグの不興が満ちた。年末に首都の産出が一年減る。
-UI.Hud.Alert.Arrears,俸禄未払い
+UI.Hud.Alert.Arrears,俸給未払い
 UI.Hud.Alert.Arrears.Item,{City}{Who}：{N}年分の未払い
 UI.Hud.Alert.FactionDiscontent,派閥の不満が限界間近
 UI.Hud.Alert.FactionDiscontent.Item,{Who}派：連名で請願の構え

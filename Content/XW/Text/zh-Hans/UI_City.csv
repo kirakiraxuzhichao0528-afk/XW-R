@@ -96,7 +96,7 @@ UI.City.CultureNext,文化扩边：下一格还需文化 {N}
 UI.City.JumpMarket,集市 ›
 # 城库与年账
 UI.City.BlockLedger,城库与年账
-UI.City.ArrearsCount,欠俸 {N} 人
+UI.City.ArrearsCount,欠薪 {N} 人
 UI.City.CasesOpen,祈愿 {N} 份未处理
 UI.City.LedgerSummary,城库 {Gold} · 神性 {Div}　今年 截留 {Withheld}
 UI.City.JumpChurch,教廷 · 国库 {N} ›
@@ -111,7 +111,7 @@ UI.City.TaxRate,上缴比例 {Pct}%
 UI.City.CutOff,今年与首都之间道路断绝，无法上缴
 UI.City.GovRates,城主截留 {Withhold}% · 贪墨 {Graft}%
 UI.City.Upkeep,楼的维护每年 {N} 金币
-UI.City.Arrears,欠俸
+UI.City.Arrears,欠薪
 UI.City.ArrearsYears,已欠 {N} 年
 UI.City.CaseLine,{Name} · 祈愿未处理
 UI.City.ReliefUntil,赈灾到第 {N} 年

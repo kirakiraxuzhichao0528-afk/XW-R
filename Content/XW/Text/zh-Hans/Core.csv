@@ -107,7 +107,7 @@ Command.EdictLocked,需要：设立对应的机构
 Command.EdictCooldown,冷却中：还要 {Turns} 年
 Command.EdictNoGold,需要：国库金币
 Command.EdictNoPrivyGold,需要：圣座私库金币
-Command.EdictNoSalary,无俸禄可扣
+Command.EdictNoSalary,无薪俸可扣
 Command.EdictNothingExposed,无可追缴的贪污
 Command.EdictNeedAmount,需要：拨款金额
 Command.EdictCannotRemit,不能用于：首都、减免中的城
@@ -574,10 +574,10 @@ Memo.SchemeEnded.Said,{Speaker}禀报：「{Goal}」的谋划有了结果。
 Memo.SchemeEnded.Inner.True,成没成，化身心里有数。
 Memo.SchemeAdvice.Said,{Speaker}为「{Goal}」（{Target}）献策：{Edicts}。
 Memo.SchemeAdvice.Inner.True,这几道下去，这桩谋划就有指望了。
-Memo.DraftOrder.Said,{Speaker}奉命为这一卷{Kind}拟旨：{Edicts}。
+Memo.DraftOrder.Said,{Speaker}奉命为这一卷{Kind}起草了敕令：{Edicts}。
 Memo.DraftOrder.Inner.True,照我的意思拟的，化身看不看得出来是另一回事。
 Memo.WarPlea.Said,{Speaker}请战：{Civ}欺我太甚，仆愿领兵讨伐。
-Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的俸禄（要 {Gold}）。
+Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的薪俸（要 {Gold}）。
 Memo.AppointDispute.Said,{Speaker}以为{Office}该用{Target}，{Rival}不合适。
 Memo.FiefPlea.Said,{Speaker}请封：{City}是仆攻下的，恳请吾神封给仆。
 Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求吾神赐葬。
@@ -588,7 +588,7 @@ Memo.InnocencePlea.Said,{Speaker}为{Target}喊冤，求吾神开恩放人。
 Memo.FiefSkim.Said,{Speaker}告{Target}：巡察查出他从封地多拿了一份。
 Memo.EnvoyAudience.Said,{Speaker}奉{Civ}之命，求见化身一面。
 Memo.PromotionDispute.Said,{Speaker}不服：{Target}先晋升了，求吾神下回先给仆。
-Memo.HeirPlea.Said,{Speaker}年事已高，恳请吾神准其爵位传给子孙。
+Memo.HeirPlea.Said,{Speaker}年事已高，恳请吾神准其爵位由子孙世袭。
 Memo.DisasterCoverup.Said,{Speaker}告{Target}：巡察查实他瞒报灾情。
 Memo.CultUnrest.Said,{Speaker}禀报：{City}有{Share}%的人信了别的神，恐生事端。
 Memo.InstitutionSway.Said,{Speaker}进言：{Institution}的权势太大了。
@@ -649,7 +649,7 @@ Memo.FactionPetition.Dismiss,罢免{Who}
 Memo.TaxReport.Said,{Speaker}报{City}今年的账：该交国库 {Amount} 金，交了 {Paid} 金。
 Memo.TaxReport.Inner.True,照实报的。
 Memo.TaxReport.Inner.Concealed,其实该交 {Amount} 金，少交的那些我没报。
-Memo.RemissionRequest.Said,{Speaker}请示：{City}的库亏了 {Amount} 金，连俸禄都发不出，请吾神准这两年少交一些。
+Memo.RemissionRequest.Said,{Speaker}请示：{City}的库亏了 {Amount} 金，连薪俸都发不出，请吾神准这两年少上缴一些。
 Memo.RemissionRequest.Inner.True,再这样下去城里的人要散了。
 Memo.BuildPlan.Said,{Speaker}献上{City}的营建规划，按先后：{Plan}。
 Memo.BuildPlan.Inner.True,照我看，这样排最划算。
@@ -788,7 +788,7 @@ Command.EdictNoPeerage,只能用于：本国有封地、未到公爵的领主
 Memo.CitySacked.Said,{Speaker}请示：{City}已经攻下，城里的人怎么处置，请吾神定夺。
 Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用还是关着，请吾神定夺。
 Memo.FundRequest.Said,{Speaker}请示：{City}的城库亏空了，求国库拨钱周转。
-Memo.UnpaidSalary.Said,{Speaker}呈信：俸禄欠了还没发，求吾神做主。
+Memo.UnpaidSalary.Said,{Speaker}呈信：薪俸欠了还没发，求吾神做主。
 Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
 Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，仆荐{Target}，请吾神定夺。
 Memo.Retire.Said,{Speaker}年老告退，恳请吾神念其多年辛劳。
@@ -799,7 +799,7 @@ Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Own
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
 Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿中怕要争一争照不照规矩。
 Case.Drama.Overmighty,{Speaker}又道：此人势大，牵一发动全身。
-Case.Drama.Arrears,{Speaker}又道：欠俸的神官不少，怨气正大。
+Case.Drama.Arrears,{Speaker}又道：欠薪的神官不少，怨气正大。
 Case.Suggest.Act.Approve,照所请批准
 Case.Suggest.Act.Delegate,交负责人办理
 Case.Suggest.Act.Ignore,不必理会
@@ -835,7 +835,7 @@ Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
 Report.Delegated,{Who}奉命经手：成功 {Done} 件，失败 {Failed} 件
 Report.DelegatedKind,{Kind} {N} 件
 # 袭爵（Q-147）
-Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆承袭{City}的封地。
+Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆继承{City}的封地。
 Memo.InspectCaseReport.Said,巡察这卷案：递上来的奏章里，有 {Count} 本与实情不符。
 Command.EdictCannotInherit,需要：待承袭的封地与合格的继承人
 # 群聊工作台（2.0 落地 C1-7）；台词是占位，剧情定稿后统一重写
@@ -912,7 +912,7 @@ Command.EdictCannotRise,已到可晋升的最高一阶
 Command.EdictAlreadyFirst,已点过名
 Command.EdictFirstFull,点名已满
 Command.EdictNotPrisoner,只能用于：黯影地牢中的囚犯
-Command.EdictNothingToPardon,无可赦免：未在押、未罚俸、未追缴
+Command.EdictNothingToPardon,无可赦免：未在押、未罚薪、未追缴
 Command.EdictNeverStripped,未曾被削爵
 Command.EdictNoGoods,需要：采买物品
 Command.EdictNoCase,需要：一份本国未结的祈愿
@@ -944,7 +944,7 @@ MemorialCauses.Petition.Short,居民请愿
 MemorialCauses.Marriage.Short,请求成婚
 MemorialCauses.FactionPetition.Short,联名请愿
 MemorialCauses.TaxReport.Short,城市账目
-MemorialCauses.RemissionRequest.Short,请求少交
+MemorialCauses.RemissionRequest.Short,请求减免上缴
 MemorialCauses.BuildPlan.Short,营建规划
 MemorialCauses.Disaster.Short,城市受灾
 MemorialCauses.ReliefRequest.Short,请求赈灾
@@ -955,14 +955,14 @@ MemorialCauses.ForeignAlliance.Short,他国求结盟
 MemorialCauses.CitySacked.Short,处置攻下的城
 MemorialCauses.CaptiveDisposal.Short,处置俘虏
 MemorialCauses.FundRequest.Short,城市求拨款
-MemorialCauses.UnpaidSalary.Short,俸禄拖欠
+MemorialCauses.UnpaidSalary.Short,薪俸拖欠
 MemorialCauses.Recommend.Short,举荐填补空缺
 MemorialCauses.InstitutionHead.Short,机构主事空缺
 MemorialCauses.Retire.Short,年老请辞
 MemorialCauses.GraftLead.Short,疑似贪污
 MemorialCauses.WonderOpen.Short,神迹可闯
-MemorialCauses.PeerSuccession.Short,继承封地
-MemorialCauses.DraftOrder.Short,代写敕令
+MemorialCauses.PeerSuccession.Short,继承亡父封地
+MemorialCauses.DraftOrder.Short,奉命起草敕令
 MemorialCauses.WarPlea.Short,请求出兵
 MemorialCauses.TreasuryLow.Short,国库不足
 MemorialCauses.AppointDispute.Short,人选异议
@@ -975,7 +975,7 @@ MemorialCauses.InnocencePlea.Short,为囚犯喊冤
 MemorialCauses.FiefSkim.Short,多拿封地收入
 MemorialCauses.EnvoyAudience.Short,使节求见
 MemorialCauses.PromotionDispute.Short,不服晋升
-MemorialCauses.HeirPlea.Short,爵位传给子孙
+MemorialCauses.HeirPlea.Short,请准爵位世袭
 MemorialCauses.DisasterCoverup.Short,瞒报灾情
 MemorialCauses.CultUnrest.Short,改信别的神
 MemorialCauses.InstitutionSway.Short,机构权势过大
@@ -1007,7 +1007,7 @@ Memo.Petition.Brief,代居民请愿，求吾神大赦
 Memo.Marriage.Brief,想成婚，求吾神成全
 Memo.FactionPetition.Brief,一干同僚联名请愿
 Memo.TaxReport.Brief,一城今年该交多少、交了多少
-Memo.RemissionRequest.Brief,城库亏空，请准少交几年
+Memo.RemissionRequest.Brief,城库亏空，请准几年少上缴
 Memo.BuildPlan.Brief,献上一城的营建规划
 Memo.Disaster.Brief,城里遭了灾
 Memo.ReliefRequest.Brief,城里遭了灾，请吾神赈济
@@ -1018,16 +1018,16 @@ Memo.ForeignAlliance.Brief,他国遣使来请结盟
 Memo.CitySacked.Brief,城已攻下，城里的人怎么处置
 Memo.CaptiveDisposal.Brief,在押的人放、赎、收用还是关着
 Memo.FundRequest.Brief,城库亏空，求国库拨钱周转
-Memo.UnpaidSalary.Brief,俸禄欠了还没发，求吾神做主
+Memo.UnpaidSalary.Brief,薪俸欠了还没发，求吾神做主
 Memo.Recommend.Brief,荐人补一个空缺
 Memo.InstitutionHead.Brief,机构的主事还空着，荐了一位人选
 Memo.Retire.Brief,年老告退，求吾神体恤
 Memo.GraftLead.Brief,巡查查实有人瞒报，怕有贪墨
 Memo.WonderOpen.Brief,找到了神迹，请示派不派一队去闯
-Memo.PeerSuccession.Brief,父亲过世，求准承袭封地
-Memo.DraftOrder.Brief,奉命为这一份拟好了敕令
+Memo.PeerSuccession.Brief,父亲过世，求准继承封地
+Memo.DraftOrder.Brief,奉命为这一份起草了敕令
 Memo.WarPlea.Brief,敌国欺人太甚，请求出兵讨伐
-Memo.TreasuryLow.Brief,国库不够明年的俸禄
+Memo.TreasuryLow.Brief,国库不够明年的薪俸
 Memo.AppointDispute.Brief,以为该用别人，现任不合适
 Memo.FiefPlea.Brief,城是自己攻下的，求吾神封赏
 Memo.FuneralPlea.Brief,有人过世了，求吾神赐葬
@@ -1038,7 +1038,7 @@ Memo.InnocencePlea.Brief,为在押的人喊冤，求吾神开恩放人
 Memo.FiefSkim.Brief,巡察查出有人从封地多拿了一份
 Memo.EnvoyAudience.Brief,使节奉命求见化身一面
 Memo.PromotionDispute.Brief,别人先晋升了，求吾神下回先给自己
-Memo.HeirPlea.Brief,年纪大了，求准爵位传给子孙
+Memo.HeirPlea.Brief,年纪大了，求准爵位由子孙世袭
 Memo.DisasterCoverup.Brief,巡察查实有人瞒报灾情
 Memo.CultUnrest.Brief,城里有不少人信了别的神
 Memo.InstitutionSway.Brief,有机构的权势太大了

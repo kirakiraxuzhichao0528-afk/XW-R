@@ -621,7 +621,7 @@ Case.Brief.Said,{Speaker}より：{Kind}の祈願が一件、上奏は{Count}通
 Case.Brief.Said.Unowned,{Speaker}より：{Kind}の祈願が一件、上奏は{Count}通、担当者はおりません。{Suggest}べきかと存じます。
 Case.Drama.Succession,{Speaker}より：長子は凡庸、他の子が有能で、慣例どおりにするかで揉めそうです。
 Case.Drama.Overmighty,{Speaker}より：この者は勢いが強く、下手に動くと大事になります。
-Case.Drama.Arrears,{Speaker}より：俸禄の未払いが多く、恨みが募っております。
+Case.Drama.Arrears,{Speaker}より：俸給の未払いが多く、恨みが募っております。
 Case.Suggest.Act.Approve,願いどおり承認す
 Case.Suggest.Act.Delegate,担当者に任せる
 Case.Suggest.Act.Ignore,捨て置く
@@ -811,7 +811,7 @@ Memo.DisasterOmen.Doubt,天災など毎年のこと。神意と言うのは、�
 Memo.DisasterOmen.Inner.True,{Belief}
 Memo.DisasterOmen.Said,{Speaker}より報告：{City}に{Disaster}が下りました。これは神々の戒めです。
 Memo.DraftOrder.Inner.True,私の考えどおりに起草した。化身が見抜くかどうかは別の話だ。
-Memo.DraftOrder.Said,{Speaker}が命によりこの{Kind}の巻に勅を起草：{Edicts}。
+Memo.DraftOrder.Said,{Speaker}が命によりこの{Kind}の巻に勅令を起草：{Edicts}。
 Memo.EnvoyAudience.Said,{Speaker}が{Civ}の命により、化身へのお目通りを願っております。
 Memo.ErrandDone.Inner.True,ようやく任務を果たせた。
 Memo.ErrandDone.Said,{Speaker}より報告：{Errand}を果たしました。
@@ -845,7 +845,7 @@ Memo.FuneralPlea.Said,{Speaker}より伺い：{Target}が亡くなりました�
 Memo.GraftLead.Said,{Speaker}が{Target}を告発：巡察で、故意に隠して報告したことが明らかになりました。着服の疑いがあります。
 Memo.Greeting.Inner.True,書状を重ねれば、化身もいずれ私を覚えてくださる。
 Memo.Greeting.Said,{Speaker}より書状にてご挨拶。我が神の栄光が永遠に続きますように。
-Memo.HeirPlea.Said,{Speaker}は老いました。爵位を子孫に継がせることをお許しください。
+Memo.HeirPlea.Said,{Speaker}は老いました。爵位を子孫に世襲させることをお許しください。
 Memo.Impeach.Inner.True,前からあいつは気に食わなかった。
 Memo.Impeach.Said,{Speaker}が{Target}を弾劾し、罷免を求めております。
 Memo.InnocencePlea.Said,{Speaker}が{Target}の無実を訴え、ご恩情による釈放を願っております。
@@ -871,7 +871,7 @@ Memo.ReliefRequest.Ask.Subsidize,国庫から金貨 {Gold} の救済をお願い
 Memo.ReliefRequest.Inner.True,すぐに救わねば、街の者はもたない。
 Memo.ReliefRequest.Said,{Speaker}より伺い：{City}が{Disaster}に見舞われました。{Ask}
 Memo.RemissionRequest.Inner.True,このままでは街の者が離れていく。
-Memo.RemissionRequest.Said,{Speaker}より伺い：{City}の城庫が金貨 {Amount} の赤字で、俸禄すら払えません。この二年の上納を減らすことをお許しください。
+Memo.RemissionRequest.Said,{Speaker}より伺い：{City}の城庫が金貨 {Amount} の赤字で、俸給すら払えません。この二年の上納を減らすことをお許しください。
 Memo.Retire.Said,{Speaker}が老齢により退任を願い出ております。長年の労をお汲み取りください。
 Memo.RivalPlea.Said,{Speaker}が{Target}を訴える：僕の伴侶をたぶらかしております。二人を引き離してくださいますよう。
 Memo.SchemeAdvice.Inner.True,これらの勅令が下れば、この謀りごとにも見込みが出る。
@@ -886,8 +886,8 @@ Memo.TaxReport.Inner.True,ありのまま報告した。
 Memo.TaxReport.Said,{Speaker}より{City}の今年の帳簿：国庫へ金貨 {Amount} を納めるべきところ、{Paid} を納めました。
 Memo.Thanks.Inner.True,このご恩は忘れない。
 Memo.Thanks.Said,{Speaker}より書状にて感謝。我が神のために命を捧げる所存です。
-Memo.TreasuryLow.Said,{Speaker}より報告：国庫の金貨では来年の俸禄（{Gold} 必要）が賄えません。
-Memo.UnpaidSalary.Said,{Speaker}より書状：俸禄が未払いのままです。我が神のお裁きを。
+Memo.TreasuryLow.Said,{Speaker}より報告：国庫の金貨では来年の俸給（{Gold} 必要）が賄えません。
+Memo.UnpaidSalary.Said,{Speaker}より書状：俸給が未払いのままです。我が神のお裁きを。
 Memo.Unrest.Said,{Speaker}より急報：{City}の民心は{Morale}。慰撫のための資金を願います。
 Memo.WarDeclared.Inner.Concealed,もう攻め込まれているが、化身が慌てぬよう軽く言っておこう。
 Memo.WarDeclared.Inner.True,戦になる。早く備えねば。
@@ -933,14 +933,14 @@ MemorialCauses.ForeignAlliance.Short,他国の同盟申入れ
 MemorialCauses.CitySacked.Short,占領都市の処遇
 MemorialCauses.CaptiveDisposal.Short,捕虜の処遇
 MemorialCauses.FundRequest.Short,都市の資金要請
-MemorialCauses.UnpaidSalary.Short,俸禄の未払い
+MemorialCauses.UnpaidSalary.Short,俸給の未払い
 MemorialCauses.Recommend.Short,欠員への推挙
 MemorialCauses.InstitutionHead.Short,機関の長の空席
 MemorialCauses.Retire.Short,老齢の辞職
 MemorialCauses.GraftLead.Short,横領の疑い
 MemorialCauses.WonderOpen.Short,挑める神跡
-MemorialCauses.PeerSuccession.Short,封地の継承
-MemorialCauses.DraftOrder.Short,勅令の起案
+MemorialCauses.PeerSuccession.Short,亡父の封地の継承
+MemorialCauses.DraftOrder.Short,命による勅令の起案
 MemorialCauses.WarPlea.Short,出兵の願い
 MemorialCauses.TreasuryLow.Short,国庫の不足
 MemorialCauses.AppointDispute.Short,人選への異議
@@ -953,7 +953,7 @@ MemorialCauses.InnocencePlea.Short,冤罪の訴え
 MemorialCauses.FiefSkim.Short,封地収入の着服
 MemorialCauses.EnvoyAudience.Short,使節の謁見願い
 MemorialCauses.PromotionDispute.Short,昇格への不服
-MemorialCauses.HeirPlea.Short,爵位継承の願い
+MemorialCauses.HeirPlea.Short,爵位世襲の願い
 MemorialCauses.DisasterCoverup.Short,災害の隠蔽
 MemorialCauses.CultUnrest.Short,他神への改宗
 MemorialCauses.InstitutionSway.Short,機関の権勢過大
@@ -996,7 +996,7 @@ Memo.ForeignAlliance.Brief,他国が使者を遣わして同盟を求めてい�
 Memo.CitySacked.Brief,都市を攻め落としました。住民をどう処遇いたしますか
 Memo.CaptiveDisposal.Brief,囚われの者を解放・身代金・登用・拘留のいずれにいたしますか
 Memo.FundRequest.Brief,城庫が空になり、国庫からの資金融通をお願いいたします
-Memo.UnpaidSalary.Brief,俸禄が未払いのままです。我が神のご裁断をお願いいたします
+Memo.UnpaidSalary.Brief,俸給が未払いのままです。我が神のご裁断をお願いいたします
 Memo.Recommend.Brief,欠員の補充に人を推挙いたします
 Memo.InstitutionHead.Brief,機関の長が空席のため、人選を推挙いたします
 Memo.Retire.Brief,高齢のため辞職を願い出ます。我が神のお慈悲を願います
@@ -1005,7 +1005,7 @@ Memo.WonderOpen.Brief,神跡を発見いたしました。一隊を遣わして�
 Memo.PeerSuccession.Brief,父が亡くなり、封土の継承をお許しいただきたく存じます
 Memo.DraftOrder.Brief,命によりこの件の勅令を起案いたしました
 Memo.WarPlea.Brief,敵国の振る舞いが目に余ります。出兵して討伐したく存じます
-Memo.TreasuryLow.Brief,国庫が来年の神官の俸禄に足りません
+Memo.TreasuryLow.Brief,国庫が来年の神官の俸給に足りません
 Memo.AppointDispute.Brief,他の者を用いるべきで、現任は不適格だと考えます
 Memo.FiefPlea.Brief,都市はこの者が攻め落としました。この者に封じていただきたく存じます
 Memo.FuneralPlea.Brief,亡くなった者がおります。我が神より葬儀を賜りますようお願いいたします
@@ -1016,7 +1016,7 @@ Memo.InnocencePlea.Brief,囚われの者の冤罪を訴え、我が神のご慈�
 Memo.FiefSkim.Brief,巡察により、封土から余分に取り立てた者が判明しました
 Memo.EnvoyAudience.Brief,使節が命を受け、化身への謁見を求めています
 Memo.PromotionDispute.Brief,他の者が先に昇格いたしました。次回はこの者を先にとお願いいたします
-Memo.HeirPlea.Brief,高齢のため、爵位を子孫に継がせることをお許し願います
+Memo.HeirPlea.Brief,高齢のため、爵位の世襲をお許し願います
 Memo.DisasterCoverup.Brief,巡察により、災害の状況を隠蔽した者が判明しました
 Memo.CultUnrest.Brief,都市で多くの者が他の神を信じ始めています
 Memo.InstitutionSway.Brief,ある機関の権勢が強くなりすぎています

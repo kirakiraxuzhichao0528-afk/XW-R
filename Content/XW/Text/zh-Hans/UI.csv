@@ -651,7 +651,7 @@ UI.Hud.Alert.Volcano,火山活跃
 UI.Hud.Alert.Volcano.Item,{City} 附近火山活跃
 UI.Hud.Alert.OracleBacklash,神谕反噬将至
 UI.Hud.Alert.OracleBacklash.Item,犹格的不满已满，年末首都减产一年。
-UI.Hud.Alert.Arrears,欠俸
+UI.Hud.Alert.Arrears,欠薪
 UI.Hud.Alert.Arrears.Item,{City}{Who}：已欠 {N} 年
 UI.Hud.Alert.FactionDiscontent,朋党不满将满
 UI.Hud.Alert.FactionDiscontent.Item,{Who}一派：将联名请愿

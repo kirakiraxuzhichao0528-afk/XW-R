@@ -1101,7 +1101,7 @@ Edicts.PromotePeer.Name,晋爵
 Edicts.GrantHereditary.Name,准世袭
 Edicts.AcceptMarriage.Name,许和亲
 Edicts.DemotePeer.Name,削爵
-Edicts.DockPay.Name,罚俸
+Edicts.DockPay.Name,罚薪
 Edicts.Recover.Name,追缴赃款
 Edicts.Subsidize.Name,拨款给城市
 Edicts.PrivyGrant.Name,拨入私库
@@ -1227,7 +1227,7 @@ Experiences.Captured.Name,被俘过
 Experiences.Unfavored.Name,失过宠
 Experiences.Ennobled.Name,受过封
 Experiences.Demoted.Name,被降过职
-Experiences.Docked.Name,被罚过俸
+Experiences.Docked.Name,被罚过薪俸
 Experiences.GraftExposed.Name,瞒报被查出过
 Experiences.HadChild.Name,生过孩子
 Experiences.Crowned.Name,继过位
@@ -1381,7 +1381,7 @@ Edicts.Execute.Desc,处死对象。同僚畏惧，在乎对象的人记恨。
 Edicts.ArrangeMarriage.Desc,为对象指定一门婚事
 Edicts.Appoint.Desc,让另一个人接替某人现在的职位
 Edicts.AppointOffice.Desc,任命本国一名成年人担任一个空缺的圣职。不占本次临世的三道敕令。
-Edicts.Amnesty.Desc,赦免一座城或全国：释放黯影地牢中的本国人，停止罚俸，相关城市数年内民心好转
+Edicts.Amnesty.Desc,赦免一座城或全国：释放黯影地牢中的本国人，停止罚薪，相关城市数年内民心好转
 Edicts.ChangeEra.Desc,改换纪年，开一个新的纪元
 Edicts.DeclareWar.Desc,正式向该国宣战
 Edicts.SurpriseWar.Desc,不经宣告即开战，名声受损
@@ -1467,7 +1467,7 @@ Edicts.Funeral.Desc,为本次临世期间去世的本国人赐一场葬礼。家
 Edicts.Release.Name,释放
 Edicts.Release.Desc,释放黯影地牢中的本国人。对象仍记得这次下狱。
 Edicts.Pardon.Name,特赦
-Edicts.Pardon.Desc,赦免对象的罪：释放出黯影地牢，停止罚俸和追缴，怨恨化为感恩
+Edicts.Pardon.Desc,赦免对象的罪：释放出黯影地牢，停止罚薪和追缴，怨恨化为感恩
 Edicts.RestorePeer.Name,恢复爵位
 Edicts.RestorePeer.Desc,把削去的爵位还给对象，最多恢复到原来的等级；封地另行封赏
 Edicts.InspectCase.Name,巡察一事
@@ -1553,7 +1553,7 @@ PersonaTags.Acquired.Restored.Name,复爵感恩
 PersonaTags.Acquired.Rollercoaster.Name,浮沉之臣
 PersonaTags.Acquired.Jailed.Name,曾下狱
 PersonaTags.Acquired.Pardoned.Name,蒙赦者
-PersonaTags.Acquired.Docked.Name,曾被罚俸
+PersonaTags.Acquired.Docked.Name,曾被罚薪
 PersonaTags.Acquired.Corrupt.Name,贪腐之名
 PersonaTags.Acquired.ReviewGood.Name,考评优等
 PersonaTags.Acquired.ReviewBad.Name,考评劣等
@@ -1727,7 +1727,7 @@ InstitutionDuties.Duty.FoundCity.Name,建城
 InstitutionDuties.Duty.Trial.Name,讨伐神迹
 InstitutionDuties.Duty.Rescue.Name,救人
 InstitutionDuties.Duty.Accounts.Name,对账
-InstitutionDuties.Duty.PaySalaries.Name,发俸
+InstitutionDuties.Duty.PaySalaries.Name,发薪
 InstitutionDuties.Duty.PromotionOrder.Name,排定晋升次序
 InstitutionDuties.Duty.SeekNeighbors.Name,寻访邻国
 InstitutionDuties.Duty.Envoys.Name,派驻使节
@@ -1777,12 +1777,12 @@ Policies.Policy.Talent.MartialSchool.Name,骑士学院设立令
 Policies.Policy.Talent.MartialSchool.Description,骑士团本部多一个工位；晋升时力量、敏捷成长略增。武人得利，宣教署反对。
 Policies.Policy.Talent.Learning.Name,学术振兴令
 Policies.Policy.Talent.Learning.Description,有书库的城多出科技；术式研究更快
-Policies.Policy.Office.Integrity.Name,厚俸令
+Policies.Policy.Office.Integrity.Name,厚薪令
 Policies.Policy.Office.Integrity.Description,神官薪俸多三成；贪污少三成。神官得利，奉纳署记恨。
 Policies.Policy.Office.Merit.Name,勤务考核制
-Policies.Policy.Office.Merit.Description,差事进度更快；差事过了期限仍未成功，承办的人罚俸。化身和教区署得利，全体神官记恨。
+Policies.Policy.Office.Merit.Description,差事进度更快；差事过了期限仍未成功，承办的人罚薪。化身和教区署得利，全体神官记恨。
 Policies.Policy.Office.Collective.Name,一族连罪制
-Policies.Policy.Office.Collective.Description,贪污少三成；城更不安；告发者增多；有人获罪时，家中成年人一并罚俸。圣职监察院和戒律署得利，居民和神官记恨。
+Policies.Policy.Office.Collective.Description,贪污少三成；城更不安；告发者增多；有人获罪时，家中成年人一并罚薪。圣职监察院和戒律署得利，居民和神官记恨。
 Policies.Policy.Teach.Assimilate.Name,异族归化令
 Policies.Policy.Teach.Assimilate.Description,传教更快；新占的城对本国的认同每年额外略增；新占的城不许封君世袭。化身和宣教署得利，有爵的人记恨。
 Policies.Policy.Teach.Tribute.Name,附庸册封制
@@ -1843,7 +1843,7 @@ CaseActions.Act.Inspect.Name,调查核实
 CaseActions.Act.Draft.Name,律典庭拟案
 CaseDramas.Drama.Succession.Name,袭爵之争
 CaseDramas.Drama.Overmighty.Name,尾大不掉
-CaseDramas.Drama.Arrears.Name,欠俸成怨
+CaseDramas.Drama.Arrears.Name,欠薪成怨
 # 敕令的种（2.0 落地 C1-6）
 EdictKinds.Kind.Policy.Name,国策
 EdictKinds.Kind.Appoint.Name,任免
@@ -1961,7 +1961,7 @@ OracleItems.Oracle.WheelOfFortune.Pentacles.Name,通商
 OracleItems.Oracle.Justice.Wands.Name,追缴赃款
 OracleItems.Oracle.Justice.Cups.Name,赏赐
 OracleItems.Oracle.Justice.Swords.Name,下狱
-OracleItems.Oracle.Justice.Pentacles.Name,罚俸
+OracleItems.Oracle.Justice.Pentacles.Name,罚薪
 OracleItems.Oracle.HangedMan.Wands.Name,撤国策
 OracleItems.Oracle.HangedMan.Cups.Name,收回恩宠
 OracleItems.Oracle.HangedMan.Swords.Name,驳回一份祈愿
@@ -2049,7 +2049,7 @@ OracleItems.Oracle.WheelOfFortune.Pentacles.How,下敕令「通商」，和一�
 OracleItems.Oracle.Justice.Wands.How,下敕令「追缴赃款」，追回一个人贪污的钱。
 OracleItems.Oracle.Justice.Cups.How,下敕令「赏赐」或「赐奇珍」，赏一个人。
 OracleItems.Oracle.Justice.Swords.How,下敕令「下狱」，把一个人关进黯影地牢。
-OracleItems.Oracle.Justice.Pentacles.How,下敕令「罚俸」，扣一个人的薪俸。
+OracleItems.Oracle.Justice.Pentacles.How,下敕令「罚薪」，扣一个人的薪俸。
 OracleItems.Oracle.HangedMan.Wands.How,下敕令「撤国策」，撤掉一条国策。
 OracleItems.Oracle.HangedMan.Cups.How,下敕令「收回恩宠」，收回给一个人的恩宠。
 OracleItems.Oracle.HangedMan.Swords.How,在祈愿栏里驳回一份祈愿。
@@ -2127,7 +2127,7 @@ InstitutionDuties.Duty.Evaluate.Desc,每年考评第三位阶以下的神官：�
 InstitutionDuties.Duty.FillVacancies.Desc,每年补第三位阶以下的空缺；第三位阶以上和总督的空缺呈给化身
 InstitutionDuties.Duty.Garrison.Desc,按边境警情和各城城防的缺口派人驻守
 InstitutionDuties.Duty.RecommendGenerals.Desc,将军以上的职位空缺时，推荐一人呈化身裁定
-InstitutionDuties.Duty.Trials.Desc,审理黯影地牢中的人：第三位阶以下、罪在罚俸罢官以下的自行判决；死刑和第三位阶以上的拟定罪名呈给化身
+InstitutionDuties.Duty.Trials.Desc,审理黯影地牢中的人：第三位阶以下、罪在罚薪罢官以下的自行判决；死刑和第三位阶以上的拟定罪名呈给化身
 InstitutionDuties.Duty.Inspect.Desc,每年巡察几座城，查账查贪
 InstitutionDuties.Duty.Impeach.Desc,把查出的贪污、封君多取的份额写成弹劾呈给化身；多针对敌对朋党
 InstitutionDuties.Duty.Watch.Desc,每年派人监视几名对化身怀恨的人和朋党核心人物
@@ -2145,7 +2145,7 @@ ModifierEffects.CandidateAbilityPct.Name,补缺的能力权重
 ModifierEffects.PeerObedience.Name,有爵的人听令
 ModifierEffects.PromotionAttr.Strength.Name,晋升时力量
 ModifierEffects.PromotionAttr.Agility.Name,晋升时敏捷
-ModifierEffects.OverduePenalty.Name,差事超期罚俸
+ModifierEffects.OverduePenalty.Name,差事超期罚薪
 ModifierEffects.NoHeirOnCaptured.Name,新占的城不许世袭
 ModifierEffects.AidGoldPct.Name,援助别国的金币
 ModifierEffects.InheritRankDrop.Name,袭爵降等

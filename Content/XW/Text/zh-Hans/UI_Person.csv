@@ -229,7 +229,7 @@ UI.Person.WillLoyal,忠诚 {V}
 UI.Person.WillFaith,信仰 {V}
 UI.Person.WillLever,把柄 {V}
 UI.Person.WillFavor,人情 {V}
-UI.Person.WillArrears,欠俸 {V}
+UI.Person.WillArrears,欠薪 {V}
 UI.Person.WillHostage,人质 {V}
 UI.Person.Faith,信仰
 UI.Person.Ties,亲近与仇怨

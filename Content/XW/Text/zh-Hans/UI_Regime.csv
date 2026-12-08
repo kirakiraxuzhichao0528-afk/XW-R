@@ -48,7 +48,7 @@ UI.Regime.StaffHead,主事 {Who} · 神官 {Used} / {Cap}
 UI.Regime.StaffVacant,主事空缺 · 代理：{Who} · 神官 {Used} / {Cap}
 UI.Regime.Vacant,空缺
 UI.Regime.WaitCourt,待临世任命
-UI.Regime.Docked,（罚俸）
+UI.Regime.Docked,（罚薪）
 UI.Regime.Salary,薪俸：金币 {Gold} · 神性 {Div}（每年）
 UI.Regime.Seats,在任 {Used} / {Cap}
 UI.Regime.BlockCourt,王庭
@@ -63,8 +63,8 @@ UI.Regime.NoDoer,无人承办
 UI.Regime.NoDuties,该机构无年度职责
 UI.Regime.GraftLine,{City}贪墨
 UI.Regime.ExposedLine,有人贪墨，已揭发
-UI.Regime.Arrears,本年欠俸 {N} 人
-UI.Regime.ArrearsTitle,欠俸的人
+UI.Regime.Arrears,本年欠薪 {N} 人
+UI.Regime.ArrearsTitle,欠薪的人
 UI.Regime.AccCity,城
 UI.Regime.AccDue,应缴
 UI.Regime.AccPaid,实缴

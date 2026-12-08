@@ -11,7 +11,7 @@
 | Q-064 | 职位空缺期间要不要额外惩罚、城主被俘 / 城破时怎么办，随政体的组织与职位一起定（原「玩家与 AI 的树有什么不同」作废：犹格之国也走政体） | 待设计 | [LAND.Governor](../2-Systems/COURT/官爵与朋党.md) | (旧 H-99) |
 | Q-115 | 御批「准了以后再拨」：请赈济的请示准了，国库不够拨款时该记一笔承诺（之后有钱再拨、不拨算违约），现在国库不够就准不了（L7c 待审 f16，2026-10-25 用户定先这样） | 待设计 | [DRIVE.PlayerEvents](../2-Systems/COURT/呈报.md) | 去向 L8 |
 | Q-159 | 群聊里的举止行（「他开口前看了某某一眼」）：样张 04 有，规则层没有举止（`FDialogueLine` 没这一项）；C3 第 5 步规格 5-1 定甲先不画，以后规则加了再补（2026-11-17） |  | [COURT.CourtDay](../2-Systems/COURT/御前日与召见.md) |  |
-| Q-200 | 机构每年办事还没接的五件：圣战署荐将（`Duty.RecommendGenerals`）、黯影圣典密报（`Duty.TreasonReport`）要新事由；对账（`Duty.Accounts`）、发俸（`Duty.PaySalaries`）、排晋升先后（`Duty.PromotionOrder`）表里有行、没登记办法，还照原来的结算办。接上会改谁办事，长跑会变（2026-11-22 卡头核对从「新设计」挪来，第 207 问甲） |  | [LAND.Government](../2-Systems/COURT/制度.md) |  |
+| Q-200 | 机构每年办事还没接的五件：圣战署荐将（`Duty.RecommendGenerals`）、黯影圣典密报（`Duty.TreasonReport`）要新事由；对账（`Duty.Accounts`）、发薪（`Duty.PaySalaries`）、排晋升先后（`Duty.PromotionOrder`）表里有行、没登记办法，还照原来的结算办。接上会改谁办事，长跑会变（2026-11-22 卡头核对从「新设计」挪来，第 207 问甲） |  | [LAND.Government](../2-Systems/COURT/制度.md) |  |
 | Q-201 | 人情 `FavorOwed` 只记不还：讨价还价、对话写进来，意愿照它加分，没有还法；新设计是赏赐、准他一件事算还（会改意愿与长跑；2026-11-22 卡头核对从「新设计」挪来，第 207 问甲） |  | [AGENT.Obedience](../2-Systems/COURT/听令.md) |  |
 | Q-202 | 待办还剩八种（`PlayerEvents.csv`），新设计是退役到只留开局，首都饿肚子、濒死、被传教交负责人办、出事进回合报告；规则托管还靠挡回合的待办知道替玩家办什么，退役要一起改（2026-11-22 卡头核对从「新设计」挪来，第 207 问甲） |  | [DRIVE.PlayerEvents](../2-Systems/COURT/呈报.md) |  |
 | Q-203 | 别国没有案：事由表 `MemorialCauses.csv` 的 `AI` 列和规则 AI 的御批等别国 AI 简化时删（2026-11-22 卡头核对从「新设计」挪来，第 207 问甲） |  | [DRIVE.PlayerEvents](../2-Systems/COURT/呈报.md) |  |
