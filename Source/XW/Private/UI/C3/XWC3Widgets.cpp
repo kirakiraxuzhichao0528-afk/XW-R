@@ -17,6 +17,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Layout/SDPIScaler.h"
+#include "Widgets/Layout/SScaleBox.h"
 #include "Widgets/SLeafWidget.h"
 #include "Core/XWText.h"
 #include "World/Oracles.h"
@@ -1667,7 +1668,8 @@ namespace XWC3
 				[
 					SNew(SOverlay)
 					+ SOverlay::Slot()[SNew(SImage).Image_Lambda([Hot]() { return Image(Hot.Get() ? TEXT("memo/ttl_hot") : TEXT("memo/ttl")); })]
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[Label(InArgs._Title, TF, Cream)]
+					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(FMargin(6.f, 0.f))   // 短名四字以上放不下：按宽度缩小（不为放得下改回两字缩写）
+					[SNew(SScaleBox).Stretch(EStretch::ScaleToFit).StretchDirection(EStretchDirection::DownOnly)[Label(InArgs._Title, TF, Cream)]]
 				]
 			];
 		if (InArgs._bUrgent)
