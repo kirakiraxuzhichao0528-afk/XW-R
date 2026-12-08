@@ -310,7 +310,6 @@ UI.Person.Menu.Summon,召见
 UI.Person.Menu.SummonLeft,还剩 {N} 次
 UI.Person.Menu.SummonYear,本年还剩 {N} 次
 UI.Person.Menu.SummonUsed,本次已用完
-UI.Person.Menu.SummonOwn,只能用于：本国人物
 UI.Person.Menu.Presence,无处不在
 UI.Person.Menu.Locate,在地图上显示
 UI.Person.Menu.NotOnMap,不在地图上

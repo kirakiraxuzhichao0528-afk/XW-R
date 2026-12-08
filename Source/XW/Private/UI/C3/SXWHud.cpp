@@ -466,7 +466,7 @@ namespace XWC3HudImpl
 			// 无处不在：本年首次免费 / 神性 N
 			const float Cost = XWYogAbilities::GetCost(W, EYogAbility::Omnipresence);
 			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::Omnipresence, TEXT("menu/presence"), Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, Aiming(EYogAbility::Omnipresence), StartAim(EYogAbility::Omnipresence))];
-			// 万门归一：禁制、国库
+			// 万门归一：禁制、国库；途径没有大招就不画这一格
 			const FUltimateDef* U = XWUltimates::FindForPath(XWSequence::GetPathwayOf(W, W.GetProtagonist()));
 			const EUltimateResult R = XWUltimates::CheckReady(W, W.GetProtagonist());
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
@@ -475,7 +475,7 @@ namespace XWC3HudImpl
 				: R == EUltimateResult::Sealed ? XWText::Get(TEXT("UI.Powers.NeedUnsealed"))   // 格子窄：只写最要紧的一条（禁制）；国库够不够等解了禁制再写（规范 T7）
 				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
-			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed || XWC3AllGates::IsActive(), XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
+			if (U) Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed || XWC3AllGates::IsActive(), XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）
 			if (XWAdam::IsCaged(W))   // 亚当借的两格：组头收进底板，在这两格上面
 			{
 				Row->AddSlot().AutoWidth().VAlign(VAlign_Fill).Padding(6.f, 8.f)[SNew(SBox).WidthOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Line2))]];

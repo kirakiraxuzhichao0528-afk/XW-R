@@ -310,7 +310,6 @@ UI.Person.Menu.Summon,謁見
 UI.Person.Menu.SummonLeft,あと{N}回
 UI.Person.Menu.SummonYear,今年はあと{N}回
 UI.Person.Menu.SummonUsed,今回は使い切った
-UI.Person.Menu.SummonOwn,対象：自国の人物のみ
 UI.Person.Menu.Presence,遍在
 UI.Person.Menu.Locate,地図上で表示
 UI.Person.Menu.NotOnMap,地図上にいない

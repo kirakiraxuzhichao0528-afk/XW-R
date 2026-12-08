@@ -683,6 +683,14 @@ namespace XWC3Talk
 		return R.bOk;
 	}
 
+	bool AnySuddenCase()
+	{
+		const FXWWorld* W = XWC3Court::World();
+		if (!W) { return false; }
+		for (const FDocCase& Case : W->Documents.Cases) { if (Case.IsOpen() && Case.bSudden && !Case.bWithheld && Case.Civ == XWC3Court::YogCiv()) { return true; } }
+		return false;
+	}
+
 	void SummonInYear(FPersonHandle Person)
 	{
 		const FXWWorld* W = XWC3Court::World();

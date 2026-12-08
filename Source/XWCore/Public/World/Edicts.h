@@ -424,6 +424,8 @@ namespace XWEdicts
 	 * 现在有没有能下的：挨个对象试几样栏与承办人，有一组过得了检查就返回 true（OutDraft 是那一组）；
 	 * 都不过返回 false，OutWhy 是第一个对象被拦的原因。开拓类（候选清单）与神战、远征问登记的清单检查（没登记的只在单元里，算有）。
 	 */
+	/** 世上有没有这道敕令能下的那类对象（宠臣、恋人、盟友、囚犯、故人……）；没有 = 永远下不了，谕令单藏起来不列（12-08 用户定，照文明 6）。不看机构、冷却、次数、钱：那些是灰着写原因的。不在名单里的敕令一律 true；神战、献祭要读外神与神谕，由谕令单界面层自己判 */
+	XWCORE_API bool HasObject(const FXWWorld& World, FCivilizationHandle Civ, FName EdictId);
 	XWCORE_API bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FXWCommand* OutDraft, FString* OutWhy);
 	/** 指令层登记它的检查（敕令不回头调指令层）：FindLegalDraft 用它试 */
 	using FCommandChecker = FCommandResult (*)(const FXWWorld& World, const FXWCommand& Command);

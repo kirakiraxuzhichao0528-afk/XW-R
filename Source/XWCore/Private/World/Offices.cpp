@@ -1038,6 +1038,12 @@ bool CanInheritFief(const FXWWorld& World, FCityHandle Seat, FPersonHandle Heir)
 	return Heir != World.GetRulerOf(City->Civilization) && FiefOf(World, Heir) == INDEX_NONE;
 }
 
+bool IsFiefAwaitingHeir(const FXWWorld& World, FCityHandle City)
+{
+	const int32 Fief = World.GetCities().Find(City) ? FiefOfCity(World, City) : INDEX_NONE;
+	return Fief != INDEX_NONE && DeadLordOf(World, Fief).IsSet();
+}
+
 bool InheritFief(FXWWorld& World, FCityHandle Seat, FPersonHandle Heir)
 {
 	if (!CanInheritFief(World, Seat, Heir)) { return false; }

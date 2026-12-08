@@ -337,7 +337,7 @@ namespace XWC3CityImpl
 		const FCityHandle Capital = W ? W->GetCities().GetCapitalOf(Civ) : FCityHandle();
 		TArray<FMenuItem> Items;
 		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.ViewCiv")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Nations, Civ); })));
-		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.LocateCapital")), Capital.IsSet() ? FText::GetEmpty() : T(TEXT("UI.City.Menu.NoCapital")), false, Capital.IsSet(), true, FSimpleDelegate::CreateLambda([Capital]() { FocusCity(Capital); })));
+		if (Capital.IsSet()) { Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.LocateCapital")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([Capital]() { FocusCity(Capital); }))); }   // 没有首都不列
 		Items.Add(Item(TEXT("person"), T(TEXT("UI.City.Menu.Chronicle")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Civ]() { XWC3Chronicle::FFocus F; F.CivA = Civ; XWC3Chronicle::Open(XWC3Chronicle::EFilter::Civ, F); })));
 		return ContextMenu(MenuHead(W ? CivName(*W, Civ) : FText::GetEmpty(), FText::GetEmpty()), Items);
 	}

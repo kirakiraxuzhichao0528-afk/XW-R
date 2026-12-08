@@ -23,7 +23,6 @@ UI.Menu.TileInfo,地块信息
 UI.Menu.ViewExplore,查看探索点
 UI.Menu.Listen,听心声
 UI.Menu.Summon,召见
-UI.Menu.NeedOwnPerson,只能用于：本国人物
 UI.Menu.ShowOnMap,在地图上显示
 UI.Menu.PlaceFree,免费
 UI.Menu.FirstFree,本年首次免费

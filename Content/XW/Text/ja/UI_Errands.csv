@@ -87,7 +87,6 @@ UI.Errands.GrantWord,支出
 UI.Errands.RewardWord,報酬
 UI.Errands.RewardCount,{N}項目
 UI.Errands.PickOne,左から任務を選択
-UI.Errands.NoCase,祈願に由来しない
 UI.Errands.MenuHead,{Title} · 期限 第{Year}年
 UI.Errands.Menu.View,任務を見る
 UI.Errands.Menu.Pull,血脈牽引
@@ -95,11 +94,8 @@ UI.Errands.Menu.Leader,担当者を見る
 UI.Errands.Menu.Target,対象を見る
 UI.Errands.Menu.Origin,出処を見る
 UI.Errands.PullCost,神性 {N}
-UI.Errands.PullDone,任務はすでに終了した
-UI.Errands.PullNeedAdam,必要：アダムが囚われていること
 UI.Errands.PullCooldown,冷却中：あと{N}年
 UI.Errands.PullNoDivinity,国庫の神性が不足
-UI.Errands.PullCannot,現在は牽引できない
 UI.Errands.KeyLeft,左クリック
 UI.Errands.KeyLeftDo,任務：表示 · グループ：展開 / 折りたたみ
 UI.Errands.KeyRight,右クリック

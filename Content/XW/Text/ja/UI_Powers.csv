@@ -23,7 +23,6 @@ UI.Menu.TileInfo,マス情報
 UI.Menu.ViewExplore,探索地点を閲覧
 UI.Menu.Listen,心の声を聴く
 UI.Menu.Summon,謁見
-UI.Menu.NeedOwnPerson,自国の人物のみ
 UI.Menu.ShowOnMap,地図で表示
 UI.Menu.PlaceFree,無料
 UI.Menu.FirstFree,今年初回無料

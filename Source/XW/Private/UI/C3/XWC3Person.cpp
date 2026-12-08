@@ -776,7 +776,7 @@ namespace XWC3PersonImpl
 				: R == EUltimateResult::NoDivinity ? Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: KeyOr(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R)), TEXT("UI.Person.PowerLocked"));
 			const FText UName = U ? XWText::Get(*FString::Printf(TEXT("Ultimates.%s.Name"), *U->Id.ToString())) : S(GetYogAbilityName(EYogAbility::AllGates));   // 大招表里的名字
-			Chk(bGatesOk ? ECheck::Ok : ECheck::No, UName, GatesNote, !bGatesOk);
+			if (U) { Chk(bGatesOk ? ECheck::Ok : ECheck::No, UName, GatesNote, !bGatesOk); }   // 途径没有大招就不列
 		}
 		// 术式：被封写原因
 		Chk(Who.P->bSkillsSealed ? ECheck::No : ECheck::Ok, T(TEXT("UI.Person.Skills")), Who.P->bSkillsSealed ? T(TEXT("UI.Person.SealedNote")) : FText::GetEmpty(), Who.P->bSkillsSealed);
@@ -1462,7 +1462,7 @@ namespace XWC3Person
 				UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code);
 				if (TSharedPtr<SPersonPage> Cur = Top().Pin()) { if (Cur->GetPerson() == P) { Cur->Rebuild(); } }
 			}));
-			// 召见：临世里去召见段；年里召见和突发案有关的人（规则判名额与有没有关系，不行写原因）；别国的人灰着
+			// 召见：临世里去召见段；年里召见和突发案有关的人（规则判名额与有没有关系，不行写原因）；别国的人、年里一份突发祈愿都没有时不列
 			const bool bOwn = !Who.bForeign;
 			const FCourtSession& Court = Wd->Court;
 			const FEdictParams& EP = XWParams::Get<FEdictParams>();
@@ -1471,9 +1471,9 @@ namespace XWC3Person
 			const bool bYear = !bInCourt && bOwn && XWC3Talk::CanSummonInYear(P, YearWhy);
 			const int32 Left = bInCourt ? EP.SummonsPerCourt - Court.SummonsUsed : EP.SummonsPerYear - Court.SummonsThisYear;
 			const bool bCan = bOwn && (bInCourt ? Left > 0 : bYear);
-			const FText SumNote = !bOwn ? T(TEXT("UI.Person.Menu.SummonOwn")) : !bCan ? (bInCourt ? T(TEXT("UI.Person.Menu.SummonUsed")) : YearWhy)
+			const FText SumNote = !bCan ? (bInCourt ? T(TEXT("UI.Person.Menu.SummonUsed")) : YearWhy)
 				: Fmt(bInCourt ? TEXT("UI.Person.Menu.SummonLeft") : TEXT("UI.Person.Menu.SummonYear"), TEXT("N"), XWText::Int(Left));
-			Add(TEXT("summon"), T(TEXT("UI.Person.Menu.Summon")), SumNote, false, bCan, false, FSimpleDelegate::CreateLambda([P, bInCourt]()
+			if (bOwn && (bInCourt || XWC3Talk::AnySuddenCase())) Add(TEXT("summon"), T(TEXT("UI.Person.Menu.Summon")), SumNote, false, bCan, false, FSimpleDelegate::CreateLambda([P, bInCourt]()
 			{
 				if (!bInCourt) { XWC3Talk::SummonInYear(P); return; }   // 年里：开一扇召见窗，不进临世
 				if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); }
@@ -1497,13 +1497,13 @@ namespace XWC3Person
 			}));
 		}
 		// 在地图上显示：关面板，镜头移过去
-		int32 Where = INDEX_NONE;
+		int32 Where = INDEX_NONE;   // 已故的人不列「在地图上显示」
 		if (Who.P)
 		{
 			const FCity* C = Wd->GetCities().Find(Wd->GetCities().GetCityOf(P));
 			Where = Who.P->TileIndex != INDEX_NONE ? Who.P->TileIndex : C ? C->CenterTile : INDEX_NONE;
 		}
-		Add(TEXT("locate"), T(TEXT("UI.Person.Menu.Locate")), Where == INDEX_NONE ? T(TEXT("UI.Person.Menu.NotOnMap")) : FText::GetEmpty(), false, Where != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Where]()
+		if (!Who.Dead) Add(TEXT("locate"), T(TEXT("UI.Person.Menu.Locate")), Where == INDEX_NONE ? T(TEXT("UI.Person.Menu.NotOnMap")) : FText::GetEmpty(), false, Where != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Where]()
 		{
 			if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->Pop(SXWLayerHost::ELayer::Card); Host->Pop(SXWLayerHost::ELayer::Panel); }
 			XWC3Court::FocusTile(Where);

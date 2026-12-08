@@ -153,10 +153,9 @@ namespace XWC3TalkImpl
 			Add(TEXT("summon"), XWTheme::Fmt(TEXT("UI.Talk.Menu.SpeakTo"), TEXT("Who"), PersonName(P)), bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : FText::GetEmpty(), false, !bMuted, false, FSimpleDelegate::CreateLambda([P]() { Target() = P; }));
 			Add(TEXT("presence"), XWText::Get(TEXT("UI.Talk.Menu.Mute")), FText::GetEmpty(), false, Seat && !bMuted, true, FSimpleDelegate::CreateLambda([P]() { XWC3Talk::Act(TEXT("Mute"), [P](FXWCommand& C) { C.Target = P; }); }));
 			Add(TEXT("presence"), XWText::Get(TEXT("UI.Talk.Menu.Dismiss")), FText::GetEmpty(), false, Seat != nullptr, false, FSimpleDelegate::CreateLambda([P]() { XWC3Talk::Act(TEXT("Dismiss"), [P](FXWCommand& C) { C.Target = P; }); }));
-			if (D->Kind == FName(TEXT("Summons")) || D->Kind == FName(TEXT("Space")))   // 召见多一项：收回他的差事
+			if ((D->Kind == FName(TEXT("Summons")) || D->Kind == FName(TEXT("Space"))) && XWErrands::FindActiveOf(*W, P) != nullptr)   // 召见多一项：收回他的差事（他在办差事才列）
 			{
-				const bool bBusy = XWErrands::FindActiveOf(*W, P) != nullptr;
-				Add(TEXT("locate"), XWText::Get(TEXT("UI.Talk.Menu.Amend")), bBusy ? FText::GetEmpty() : XWText::Get(TEXT("UI.Talk.Menu.NeedErrand")), false, bBusy, false, FSimpleDelegate::CreateLambda([P]() { XWC3Talk::Act(TEXT("Amend"), [P](FXWCommand& C) { C.Target = P; }); }));
+				Add(TEXT("locate"), XWText::Get(TEXT("UI.Talk.Menu.Amend")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([P]() { XWC3Talk::Act(TEXT("Amend"), [P](FXWCommand& C) { C.Target = P; }); }));
 			}
 		}
 		return ContextMenu(Header, Items, 270.f);

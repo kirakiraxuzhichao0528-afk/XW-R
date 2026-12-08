@@ -186,6 +186,8 @@ namespace XWOffices
 	XWCORE_API bool IsHereditary(const FXWWorld& World, FPersonHandle Lord);
 	/** 袭爵：Seat 是封君死了、还没人接的封地主城；Heir 是本国成年凡人、自己没封地。爵与世袭随之承袭 */
 	XWCORE_API bool CanInheritFief(const FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
+	/** 这座城所在的封地封君死了、还没人接（谕令单「改立袭爵」有没有对象） */
+	XWCORE_API bool IsFiefAwaitingHeir(const FXWWorld& World, FCityHandle City);
 	XWCORE_API bool InheritFief(FXWWorld& World, FCityHandle Seat, FPersonHandle Heir);
 	XWCORE_API bool ChangePeerage(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, int32 Delta);
 

@@ -164,15 +164,18 @@ namespace XWC3ErrandsImpl
 
 	// --- 右键菜单 ------------------------------------------------------------
 
-	/** 血脉牵引能不能按、为什么不能（15 第四节） */
+	/** 这件差事列不列血脉牵引：差事结了、权能没了（亚当不在囚）、这件牵引不动的不列 */
+	bool ShowPull(const FXWWorld& W, const FErrand& E)
+	{
+		return E.Status == EErrandStatus::Active && XWYogAbilities::IsUnlocked(W, EYogAbility::BloodPull) && XWErrands::CanNudge(W, E.Id);
+	}
+
+	/** 血脉牵引能不能按、为什么不能（15 第四节）；列不列先看 ShowPull */
 	bool CanPull(const FXWWorld& W, const FErrand& E, FText& OutWhy)
 	{
-		if (E.Status != EErrandStatus::Active) { OutWhy = T(TEXT("UI.Errands.PullDone")); return false; }
-		if (!XWYogAbilities::IsUnlocked(W, EYogAbility::BloodPull)) { OutWhy = T(TEXT("UI.Errands.PullNeedAdam")); return false; }
 		if (const int32 Left = XWYogAbilities::GetCooldownLeft(W, EYogAbility::BloodPull); Left > 0) { OutWhy = XWTheme::Fmt(TEXT("UI.Errands.PullCooldown"), TEXT("N"), Int(Left)); return false; }
 		const float Cost = XWYogAbilities::GetCost(W, EYogAbility::BloodPull);
 		if (XWHoldings::Get(W, XWYogAbilities::PurseOf(W, W.GetProtagonist()), EYieldType::Divinity) < Cost) { OutWhy = T(TEXT("UI.Errands.PullNoDivinity")); return false; }
-		if (!XWErrands::CanNudge(W, E.Id)) { OutWhy = T(TEXT("UI.Errands.PullCannot")); return false; }
 		return true;
 	}
 
@@ -199,15 +202,18 @@ namespace XWC3ErrandsImpl
 		const bool bPull = CanPull(*W, *E, Why);
 		const float Cost = XWYogAbilities::GetCost(*W, EYogAbility::BloodPull);
 		const FText Note = bPull ? XWTheme::Fmt(TEXT("UI.Errands.PullCost"), TEXT("N"), Int(FMath::RoundToInt(Cost))) : Why;
-		Add(TEXT("presence"), T(TEXT("UI.Errands.Menu.Pull")), Note, true, bPull, true, FSimpleDelegate::CreateLambda([Id]()
+		if (ShowPull(*W, *E))
 		{
-			FXWCommand C; C.Verb = ECommandVerb::YogFate; C.Slot = Id;
-			const FCommandResult R = XWC3Court::Issue(C);
-			UE_LOG(LogXW, Log, TEXT("[XW.UI] YogFate %d: %s"), Id, *R.Code);
-			Refresh();
-		}));
+			Add(TEXT("presence"), T(TEXT("UI.Errands.Menu.Pull")), Note, true, bPull, true, FSimpleDelegate::CreateLambda([Id]()
+			{
+				FXWCommand C; C.Verb = ECommandVerb::YogFate; C.Slot = Id;
+				const FCommandResult R = XWC3Court::Issue(C);
+				UE_LOG(LogXW, Log, TEXT("[XW.UI] YogFate %d: %s"), Id, *R.Code);
+				Refresh();
+			}));
+		}
 		const FPersonHandle Leader = E->Leader;
-		Add(TEXT("person"), T(TEXT("UI.Errands.Menu.Leader")), FText::GetEmpty(), false, Leader.IsSet(), true, FSimpleDelegate::CreateLambda([Leader]() { SelectPerson(Leader); }));
+		if (Leader.IsSet()) { Add(TEXT("person"), T(TEXT("UI.Errands.Menu.Leader")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([Leader]() { SelectPerson(Leader); })); }
 		const FNetNode Tg = E->Target;
 		const int32 Tile = E->TargetTile;
 		const bool bLinkable = Tg.AsPerson().IsSet() || Tg.AsCity().IsSet();
@@ -218,7 +224,7 @@ namespace XWC3ErrandsImpl
 				if (Tg.AsCity().IsSet()) { SelectCity(Tg.AsCity()); return; }
 				XWC3Court::FocusTile(Tile);
 			}));
-		Add(TEXT("person"), T(TEXT("UI.Errands.Menu.Origin")), E->Case != INDEX_NONE ? FText::GetEmpty() : T(TEXT("UI.Errands.NoCase")), false, E->Case != INDEX_NONE, false, FSimpleDelegate::CreateLambda([Id]() { ShowOrigin(Id); }));
+		if (E->Case != INDEX_NONE) { Add(TEXT("person"), T(TEXT("UI.Errands.Menu.Origin")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([Id]() { ShowOrigin(Id); })); }   // 不出自祈愿的不列
 		FText Head = Title(*W, *E);
 		if (E->Status == EErrandStatus::Active) { Head = XWTheme::Fmt(TEXT("UI.Errands.MenuHead"), TEXT("Title"), Head, TEXT("Year"), Int(YearOf(*W, E->Deadline))); }
 		return ContextMenu(Label(Head, Sans(ESize::S), Cream, true, 230.f), Items);

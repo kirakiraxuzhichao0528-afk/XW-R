@@ -40,6 +40,8 @@
 #include "World/Obedience.h"
 #include "World/Offices.h"
 #include "World/Oracles.h"
+#include "World/GodWar.h"
+#include "Entity/GodTypes.h"
 #include "World/XWWorld.h"
 #include "Game/XWGameLog.h"
 
@@ -129,16 +131,52 @@ namespace XWC3EdictImpl
 		if (D.Route != FName(TEXT("Edict")) && D.Route != FName(TEXT("Free"))) { return false; }
 		return !Secret() || D.bSecret;
 	}
-	void EdictsOfKind(FName Kind, TArray<const FEdictDef*>& Out)
+	/** 世上有没有这道敕令要的对象：神战看地上有没有能打的神、献祭看手上有没有要献祭的神谕（这两条要读外神与神谕，放界面层，规则层敕令不往上调），其余照 `XWEdicts::HasObject` */
+	bool HasObject(const FXWWorld& W, const FEdictDef& D)
+	{
+		if (D.Id == FName(TEXT("GodWar")))
+		{
+			TArray<FGodHandle> All;
+			W.GetGods().GetAllGods(All);
+			for (FGodHandle H : All)
+			{
+				const FGod* G = W.GetGods().Find(H);
+				if (G && G->IsAlive() && !G->bIsPlayerGod && G->Presence == EGodPresence::Earth && G->EarthTile != INDEX_NONE && !XWGodWar::GetUnitOf(W, H).IsNone()) { return true; }
+			}
+			return false;
+		}
+		if (D.Id == FName(TEXT("Sacrifice")))   // 手上有一张算数的项里要「献祭」的神谕牌
+		{
+			TArray<const FOracleCard*> Cards;
+			XWOracles::GetActiveCards(W, Cards);
+			for (const FOracleCard* Card : Cards)
+			{
+				TArray<const FOracleItemDef*> Items;
+				XWOracles::GetCardItems(W, *Card, Items);
+				for (const FOracleItemDef* I : Items) { for (const FString& Done : I->Done) { if (Done.StartsWith(TEXT("Edict:Sacrifice"))) { return true; } } }
+			}
+			return false;
+		}
+		return XWEdicts::HasObject(W, XWC3Court::YogCiv(), D.Id);
+	}
+	// 眼下一个对象都没有的敕令不列（先查对象，再查制度、冷却）；bAll 连没对象的也列
+	void EdictsOfKind(FName Kind, TArray<const FEdictDef*>& Out, bool bAll = false)
 	{
 		Out.Reset();
-		for (const FEdictDef& D : XWEdicts::GetAll()) { if (D.Kind == Kind && Listed(D)) { Out.Add(&D); } }
+		const FXWWorld* W = XWC3Court::World();
+		for (const FEdictDef& D : XWEdicts::GetAll())
+		{
+			if (D.Kind != Kind || !Listed(D)) { continue; }
+			if (!bAll && W && !HasObject(*W, D)) { continue; }
+			Out.Add(&D);
+		}
 	}
-	void KindsOfGate(FName G, TArray<const FEdictKindDef*>& Out)
+	// 一种里一道都不列就整种藏
+	void KindsOfGate(FName G, TArray<const FEdictKindDef*>& Out, bool bAll = false)
 	{
 		Out.Reset();
 		TArray<const FEdictDef*> Es;
-		for (const FEdictKindDef& K : XWEdicts::GetKinds()) { if (K.Gate == G) { EdictsOfKind(K.Id, Es); if (Es.Num() > 0) { Out.Add(&K); } } }
+		for (const FEdictKindDef& K : XWEdicts::GetKinds()) { if (K.Gate == G) { EdictsOfKind(K.Id, Es, bAll); if (Es.Num() > 0) { Out.Add(&K); } } }
 	}
 	bool KindOpen(const FEdictKindDef& K)
 	{
@@ -795,7 +833,8 @@ namespace XWC3EdictImpl
 				int32 NEdicts = 0;   // 卡上写几道（和第二步列的同一个数，不写几种）
 				{ TArray<const FEdictDef*> Es; for (const FEdictKindDef* K : Kinds) { EdictsOfKind(K->Id, Es); NEdicts += Es.Num(); } }
 				if (NOpen == 0 && Kinds.Num() > 0 && !Kinds[0]->Unlock.IsNone()) { LockKind = FText::GetEmpty(); LockNeed = XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), InstName(Kinds[0]->Unlock)); }
-				if (Kinds.Num() == 0 && Secret()) { continue; }   // 密令只画有密令手法的门
+				if (Secret()) { TArray<const FEdictKindDef*> AllKinds; KindsOfGate(Id, AllKinds, true); if (AllKinds.Num() == 0) { continue; } }   // 密令只画有密令手法的门
+				const bool bIdle = Kinds.Num() == 0;   // 门常驻：一道能列的都没有时灰着写「眼下无事可办」
 				FString Names;
 				for (const FEdictKindDef* K : Kinds) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" · ")) + KindName(K->Id).ToString(); }
 				TSharedPtr<SButton> GateButton;
@@ -823,7 +862,7 @@ namespace XWC3EdictImpl
 								]
 							]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(GateName(Id), Kai(ESize::ExtraLarge, true), bOn ? (Secret() ? Silver() : Cream) : OffText)]
-							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.Count"), TEXT("N"), XWText::Int(NEdicts)), Sans(ESize::S), Dim)]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(bIdle ? XWText::Get(TEXT("UI.Edict.NothingNow")) : XWTheme::Fmt(TEXT("UI.Edict.Count"), TEXT("N"), XWText::Int(NEdicts)), Sans(ESize::S), Dim)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
 							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -833,7 +872,7 @@ namespace XWC3EdictImpl
 						]
 					];
 				const FText Desc = XWText::Get(*(TEXT("EdictGates.") + Id.ToString() + TEXT(".Desc")));
-				const FText NamesT = FText::FromString(Names);
+				const FText NamesT = Names.IsEmpty() ? XWText::Get(TEXT("UI.Edict.NothingNow")) : FText::FromString(Names);
 				const FText Head = GateName(Id);
 				Wrap->AddSlot()[WithTip(Disc, [Head, NamesT, Desc](int32) { FTipContent C; C.Title = Head; C.Rows.Add(Label(NamesT, Sans(ESize::M), XWTheme::Text, true)); C.Flavor = Desc; return C; })];
 			}

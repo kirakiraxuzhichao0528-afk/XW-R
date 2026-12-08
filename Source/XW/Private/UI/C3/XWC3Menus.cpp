@@ -187,14 +187,14 @@ namespace XWC3Menus
 		const bool bOwnPerson = P->Civilization == XWC3Court::YogCiv();
 		FText YearWhy;
 		const bool bYear = !bInCourt && bOwnPerson && XWC3Talk::CanSummonInYear(H, YearWhy);
-		Summon.bEnabled = bOwnPerson && (bInCourt || bYear);
-		Summon.Note = !bOwnPerson ? XWText::Get(TEXT("UI.Menu.NeedOwnPerson")) : Summon.bEnabled ? FText::GetEmpty() : YearWhy;
+		Summon.bEnabled = bInCourt || bYear;
+		Summon.Note = Summon.bEnabled ? FText::GetEmpty() : YearWhy;
 		Summon.OnClicked = FSimpleDelegate::CreateLambda([H, bInCourt]()
 		{
 			if (!bInCourt) { XWC3Talk::SummonInYear(H); return; }
 			if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); }
 		});
-		Items.Add(Summon);
+		if (bOwnPerson && (bInCourt || XWC3Talk::AnySuddenCase())) { Items.Add(Summon); }   // 别国的人、年里一份突发祈愿都没有时不列
 		if (Tile != INDEX_NONE)
 		{
 			FXWCommand B; B.Verb = ECommandVerb::YogOmnipresence; B.Tile = Tile;

@@ -87,7 +87,6 @@ UI.Errands.GrantWord,拨款
 UI.Errands.RewardWord,奖励
 UI.Errands.RewardCount,{N} 项
 UI.Errands.PickOne,从左侧选择一桩差事
-UI.Errands.NoCase,不出自祈愿
 UI.Errands.MenuHead,{Title} · 期限第 {Year} 年
 UI.Errands.Menu.View,查看差事
 UI.Errands.Menu.Pull,血脉牵引
@@ -95,11 +94,8 @@ UI.Errands.Menu.Leader,查看承办人
 UI.Errands.Menu.Target,查看目标
 UI.Errands.Menu.Origin,查看出处
 UI.Errands.PullCost,神性 {N}
-UI.Errands.PullDone,差事已结束
-UI.Errands.PullNeedAdam,需要：亚当在囚
 UI.Errands.PullCooldown,冷却中：还要 {N} 年
 UI.Errands.PullNoDivinity,国库神性不足
-UI.Errands.PullCannot,目前无法牵引
 UI.Errands.KeyLeft,左键
 UI.Errands.KeyLeftDo,差事：查看 · 组：展开 / 收起
 UI.Errands.KeyRight,右键

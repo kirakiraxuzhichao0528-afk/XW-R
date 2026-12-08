@@ -6,10 +6,12 @@
 #include "World/Edicts.h"
 #include "World/EdictActionsShared.h"
 
+#include "Algo/StableSort.h"
 #include "Core/XWText.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "Progress/ProgressTree.h"
+#include "World/Bonds.h"
 #include "World/Captives.h"
 #include "World/Documents.h"
 #include "World/Family.h"
@@ -205,9 +207,16 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 		}
 	}
 
-	void PartnerChoices(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
+	/** 另一个人：本国成年人；成全、拆散把对象的恋人排前，调解把和对象有仇怨到线的排前（试栏只试前几位，不排会把有对象的判成没有） */
+	void PartnerChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
 	{
 		OwnAdults(World, Civ, Draft.Target, Out);
+		const FPersonHandle T = Draft.Target;
+		if (!T.IsSet()) { return; }
+		TFunction<bool(FPersonHandle)> First;
+		if (Def.Id == FName(TEXT("PermitMarriage")) || Def.Id == FName(TEXT("Separate"))) { First = [&World, T](FPersonHandle B) { return XWNetwork::HasLabel(World, FNetNode::Of(T), TEXT("Lover"), FNetNode::Of(B)); }; }
+		else if (Def.Id == FName(TEXT("Mediate"))) { const float Line = Params().MediateFeud; First = [&World, T, Line](FPersonHandle B) { return FMath::Max(XWBonds::GetHate(World, T, B), XWBonds::GetHate(World, B, T)) >= Line; }; }
+		if (First) { Algo::StableSortBy(Out, [&First](const FEdictChoice& C) { return First(C.Person) ? 0 : 1; }); }
 	}
 
 	/** 被换下的人：本国有官的（不是对象本人） */
@@ -474,9 +483,10 @@ void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef
 	}
 	if (Def.Target == EEdictTarget::Civ || Def.Target == EEdictTarget::PersonOrCiv)
 	{
+		const bool bMetOnly = Def.Id == FName(TEXT("DeclareWar")) || Def.Id == FName(TEXT("SurpriseWar")) || Def.Id == FName(TEXT("HolyWar"));   // 宣战类只列接触过的国
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
 		{
-			if (O == Civ) { return; }
+			if (O == Civ || (bMetOnly && !Met(World, Civ, O))) { return; }
 			FEdictChoice C; C.Civ = O; C.Name = CivName(World, O); Out.Insert(MoveTemp(C), 0);
 		});
 	}
@@ -490,7 +500,7 @@ void ListFieldChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdi
 	else if (Field == FPolicy) { PolicyChoices(World, Civ, Def, Out); }
 	else if (Field == FLuxury) { LuxuryChoices(World, Civ, Out); }
 	else if (Field == FItem) { ItemChoices(World, Civ, Out); }
-	else if (Field == FPartner) { PartnerChoices(World, Civ, Draft, Out); }
+	else if (Field == FPartner) { PartnerChoices(World, Civ, Def, Draft, Out); }
 	else if (Field == FMode) { ModeChoices(Out); }
 	else if (Field == FFief) { FiefChoices(World, Civ, Out); }
 	else if (Field == FRank) { RankChoices(World, Civ, Draft, Out); }

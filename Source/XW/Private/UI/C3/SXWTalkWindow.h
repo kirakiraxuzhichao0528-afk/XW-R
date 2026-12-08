@@ -55,6 +55,8 @@ namespace XWC3Talk
 	 * 不开临世。CanSummonInYear 照规则检查，不行时 OutWhy 写原因
 	 */
 	bool CanSummonInYear(FPersonHandle Person, FText& OutWhy);
+	/** 本国眼下有没有一份没结的突发祈愿（没有时年里的「召见」不列） */
+	bool AnySuddenCase();
 	void SummonInYear(FPersonHandle Person);
 	/** 入口页拖一份进「召见 / 密室小议」时先选上递的人 */
 	void CarryInto(int32 Thread);

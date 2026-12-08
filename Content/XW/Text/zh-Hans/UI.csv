@@ -451,7 +451,6 @@ UI.Talk.Menu.Mute,禁言
 UI.Talk.Menu.Dismiss,逐出
 UI.Talk.Menu.Amend,收回差事
 UI.Talk.Menu.Poker,不露喜怒中
-UI.Talk.Menu.NeedErrand,需要：在办差事
 UI.Talk.Menu.Muted,已禁言
 UI.Talk.DropHere,从右侧祈愿栏拖入一份祈愿以开始议事
 UI.Talk.AllDone,祈愿已议完
@@ -500,7 +499,8 @@ UI.Edict.Step1,1 选择门类
 UI.Edict.Step2,2 选择种类
 UI.Edict.Step3,3 对象与承办人
 UI.Edict.Step4,4 下达
-UI.Edict.Count,{N} 种
+UI.Edict.Count,{N} 道
+UI.Edict.NothingNow,眼下无事可办
 UI.Edict.NeedInst,需要：设立{Inst}
 UI.Edict.Cooldown,冷却中：还要 {N} 年
 UI.Edict.FieldGate,门类 · 种类

@@ -12,6 +12,7 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "Entity/SequenceTable.h"
 #include "World/Authority.h"
@@ -307,4 +308,131 @@ namespace Shared
 		return Ok();
 	}
 }
+	bool HasObject(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
+	{
+		using namespace Shared;
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		const FEntityRegistry& Ents = World.GetEntities();
+		// 本国在世的人（不算化身）里有没有一个满足 Pred 的
+		auto AnyOwn = [&World, &Ents, Civ](TFunctionRef<bool(FPersonHandle, const FPerson&)> Pred)
+		{
+			bool bAny = false;
+			Ents.ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (!bAny && P.Civilization == Civ && !P.bProtagonist && Pred(H, P)) { bAny = true; } });
+			return bAny;
+		};
+		// 本国的人对本国另一个人有没有某种关系（恋人、仇怨到线）
+		auto AnyOwnPair = [&](TFunctionRef<bool(FPersonHandle, FPersonHandle, const FRelationTie&)> Pred)
+		{
+			return AnyOwn([&](FPersonHandle H, const FPerson&)
+			{
+				const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+				if (!Book) { return false; }
+				for (const FRelationTie& T : Book->Ties)
+				{
+					const FPersonHandle O = T.Target.AsPerson();
+					const FPerson* Other = O.IsSet() ? Ents.FindPerson(O) : nullptr;
+					if (Other && Other->Civilization == Civ && !Other->bProtagonist && O != H && Pred(H, O, T)) { return true; }
+				}
+				return false;
+			});
+		};
+		TArray<FCivilizationHandle> Known;
+		XWDiplomacy::GetKnownCivilizations(World, Civ, Known);
+		auto AnyKnown = [&Known](TFunctionRef<bool(FCivilizationHandle)> Pred) { for (FCivilizationHandle O : Known) { if (Pred(O)) { return true; } } return false; };
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		auto HasLords = [&]() { return AnyOwn([&World](FPersonHandle H, const FPerson&) { return XWOffices::GetTitleRank(World, H) > 0; }); };
+
+		// 圣职与恩宠
+		if (Id == TEXT("Demote") || Id == TEXT("Dismiss") || Id == TEXT("Evaluate") || Id == TEXT("Appoint")) { return AnyOwn([&World](FPersonHandle H, const FPerson&) { return XWOffices::GetOffice(World, H) != nullptr; }); }
+		if (Id == TEXT("Unfavor")) { return AnyOwn([&World, King](FPersonHandle H, const FPerson&) { return XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(H)); }); }
+		// 爵位与封地
+		if (Id == TEXT("PromotePeer") || Id == TEXT("DemotePeer")) { return HasLords(); }
+		if (Id == TEXT("GrantHereditary")) { return AnyOwn([&World](FPersonHandle H, const FPerson&) { return XWOffices::GetTitleRank(World, H) > 0 && !XWOffices::IsHereditary(World, H); }); }
+		if (Id == TEXT("RestorePeer")) { return AnyOwn([&World, Civ](FPersonHandle H, const FPerson&) { return XWOffices::GetPeerLost(World, Civ, H) > 0; }); }
+		if (Id == TEXT("Enfeoff") || Id == TEXT("Subsidize")) { return Cities.Num() > 1; }   // 首都以外有城
+		if (Id == TEXT("ReassignFief")) { for (FCityHandle C : Cities) { if (XWOffices::IsFiefAwaitingHeir(World, C)) { return true; } } return false; }
+		if (Id == TEXT("Construct"))   // 分城里还有能升的楼
+		{
+			for (FCityHandle C : Cities)
+			{
+				const FCity* City = World.GetCities().Find(C);
+				if (!City || City->bIsCapital) { continue; }
+				TArray<FDistrictHandle> Ds;
+				World.GetDistricts().GetDistrictsOf(C, Ds);
+				for (FDistrictHandle H : Ds) { const FDistrict* D = World.GetDistricts().Find(H); if (D && XWBuilding::FindNext(D->Building)) { return true; } }
+			}
+			return false;
+		}
+		if (Id == TEXT("AssignDuty")) { for (FName Duty : GetDutyKinds()) { if (!XWInstitutions::IsDutyTakenOver(World, Civ, Duty)) { return true; } } return false; }
+		if (Id == TEXT("MoveFief")) { return Cities.Num() > 1 && HasLords(); }
+		// 俸禄、贪污、牢狱
+		if (Id == TEXT("DockPay")) { return AnyOwn([&World](FPersonHandle H, const FPerson&) { return XWRevenue::GetSalary(World, H) > 0.0f; }); }
+		if (Id == TEXT("Recover")) { return AnyOwn([&World](FPersonHandle H, const FPerson&) { return XWRevenue::GetExposed(World, H) > 0.0f; }); }
+		if (Id == TEXT("Release")) { return AnyOwn([&World, Civ](FPersonHandle H, const FPerson&) { return IsOwnPrisoner(World, Civ, H); }); }
+		if (Id == TEXT("Pardon")) { return AnyOwn([&World, Civ](FPersonHandle H, const FPerson&) { return IsOwnPrisoner(World, Civ, H) || XWRevenue::IsDocked(World, H) || XWRevenue::GetExposed(World, H) > 0.0f; }); }
+		// 婚事
+		if (Id == TEXT("Separate")) { return AnyOwnPair([](FPersonHandle, FPersonHandle, const FRelationTie& T) { return T.HasLabel(TEXT("Lover")); }); }
+		if (Id == TEXT("Mediate"))
+		{
+			const float Line = Params().MediateFeud;
+			return AnyOwnPair([&World, Line](FPersonHandle A, FPersonHandle B, const FRelationTie&) { return XWBonds::GetHate(World, A, B) >= Line; });
+		}
+		// 故人
+		if (Id == TEXT("PosthumousPeer") || Id == TEXT("Funeral"))
+		{
+			const bool bFuneral = Id == TEXT("Funeral");
+			const int32 Since = World.GetCurrentTurn() - FMath::Max(1, World.AgingParams.TurnsPerCourt);
+			for (const TPair<FPersonHandle, FDeceasedRecord>& D : World.Deceased)
+			{
+				if (D.Value.Civ != Civ || Ents.FindPerson(D.Key)) { continue; }
+				if (!bFuneral || (!D.Value.bFuneral && D.Value.DiedTurn > Since)) { return true; }
+			}
+			return false;
+		}
+		// 国策
+		if (Id == TEXT("RevokePolicy")) { TArray<const FPolicyDef*> On; XWPolicies::GetEnacted(World, Civ, On); return On.Num() > 0; }
+		// 别国：盟友、附庸、交战、认识
+		if (Id == TEXT("BreakAlliance")) { return AnyKnown([&World, Civ](FCivilizationHandle O) { return XWPacts::AreAllies(World, Civ, O); }); }
+		if (Id == TEXT("ReleaseVassal")) { return AnyKnown([&World, Civ](FCivilizationHandle O) { return XWPacts::GetSuzerain(World, O) == Civ; }); }
+		if (Id == TEXT("MakePeace")) { return AnyKnown([&Ents, Civ](FCivilizationHandle O) { return XWRelations::IsAtWar(Ents, Civ, O); }); }
+		if (Id == TEXT("AidAlly"))
+		{
+			return AnyKnown([&](FCivilizationHandle Ally)
+			{
+				if (!XWPacts::AreAllies(World, Civ, Ally)) { return false; }
+				TArray<FCivilizationHandle> All;
+				Ents.GetAllCivilizations(All);
+				for (FCivilizationHandle X : All) { if (X != Civ && X != Ally && XWRelations::IsAtWar(Ents, Ally, X)) { return true; } }
+				return false;
+			});
+		}
+		if (Id == TEXT("DeclareWar") || Id == TEXT("SurpriseWar") || Id == TEXT("HolyWar"))   // 对象清单只列接触过的国（ListTargets 同一条线）
+		{
+			const FEdictDef* Def = Find(Id);
+			TArray<FEdictChoice> Targets;
+			if (Def) { ListTargets(World, Civ, *Def, Targets); }
+			return !Def || Targets.Num() > 0;
+		}
+		if (Id == TEXT("MarriageAlliance")
+			|| Id == TEXT("SowDiscord") || Id == TEXT("Proxy") || Id == TEXT("Assassinate") || Id == TEXT("Honeytrap") || Id == TEXT("Incite"))
+		{
+			return Known.Num() > 0;   // 一国都没接触过：没有可下的对象
+		}
+		// 神与神谕
+		if (Id == TEXT("ShubExpedition")) { return World.GetEntities().FindPerson(World.Adam) != nullptr; }   // 亚当死了就再也去不成
+		// 物品、祈愿：看那一栏的候选（候选表本身是全的，不受「试前 24 个」的限制）
+		if (Id == TEXT("GiftLuxury") || Id == TEXT("GrantAppeasement") || Id == TEXT("InspectCase"))
+		{
+			const FEdictDef* Def = Find(Id);
+			if (!Def) { return true; }
+			const FName Field = Id == TEXT("GiftLuxury") ? FName(TEXT("Luxury")) : Id == TEXT("GrantAppeasement") ? FName(TEXT("Item")) : FName(TEXT("Case"));
+			TArray<FEdictChoice> Choices;
+			FXWCommand Draft;
+			Draft.Issuer = King;
+			ListFieldChoices(World, Civ, *Def, Field, Draft, Choices);
+			return Choices.Num() > 0;
+		}
+		return true;   // 别的敕令不看有没有对象（只灰不藏）
+	}
 } // namespace XWEdicts

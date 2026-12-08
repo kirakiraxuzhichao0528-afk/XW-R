@@ -451,7 +451,6 @@ UI.Talk.Menu.Mute,発言禁止
 UI.Talk.Menu.Dismiss,退出させる
 UI.Talk.Menu.Amend,任務を取り上げる
 UI.Talk.Menu.Poker,感情を隠している
-UI.Talk.Menu.NeedErrand,必要：担当中の任務
 UI.Talk.Menu.Muted,発言禁止中
 UI.Talk.DropHere,右の祈願欄から一件ドラッグして議事を始める
 UI.Talk.AllDone,祈願はすべて審議済み
@@ -500,7 +499,8 @@ UI.Edict.Step1,1 部門を選ぶ
 UI.Edict.Step2,2 種類を選ぶ
 UI.Edict.Step3,3 対象と担当者
 UI.Edict.Step4,4 発布
-UI.Edict.Count,{N}種
+UI.Edict.Count,{N}件
+UI.Edict.NothingNow,いま行えることはない
 UI.Edict.NeedInst,必要：{Inst}の設立
 UI.Edict.Cooldown,クールダウン中：あと{N}年
 UI.Edict.FieldGate,部門 · 種類
