@@ -150,8 +150,10 @@ namespace XWC3MemorialsImpl
 			Items.Add(M);
 		};
 		Add(TEXT("person"), XWText::Get(TEXT("UI.Memorials.Menu.View")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
+		FXWCommand Look; Look.Verb = ECommandVerb::YogLook; Look.Target = P; Look.Issuer = W->GetProtagonist(); Look.Source = ECommandSource::Player;
+		const FCommandResult CanLook = XWYogAbilities::Check(*W, Look);   // 本年听过、神性不够：灰着写原因
 		Add(TEXT("listen"), XWText::Get(TEXT("UI.Memorials.Menu.Listen")),
-			Cost <= 0.f ? XWText::Get(TEXT("UI.Memorials.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Memorials.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, true, true,
+			!CanLook.bOk ? FText::FromString(CanLook.Text) : Cost <= 0.f ? XWText::Get(TEXT("UI.Memorials.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Memorials.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, CanLook.bOk, true,
 			FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; const FCommandResult R = XWC3Court::Issue(C); UE_LOG(LogXW, Log, TEXT("[XW.UI] YogLook: %s"), *R.Code); }));
 		Add(TEXT("summon"), XWText::Get(TEXT("UI.Memorials.Menu.Summon")), XWText::Get(TEXT("UI.Memorials.Menu.SummonWhy")), true, false, false, FSimpleDelegate());
 		Add(TEXT("locate"), XWText::Get(TEXT("UI.Memorials.Menu.Locate")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { LocatePerson(P); }));

@@ -148,7 +148,9 @@ namespace XWC3TalkImpl
 			const bool bMuted = Seat && Seat->bMuted;
 			const float Cost = XWYogAbilities::GetCost(*W, EYogAbility::LookPerson);
 			Add(TEXT("person"), XWText::Get(TEXT("UI.Talk.Menu.View")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }));
-			Add(TEXT("listen"), XWText::Get(TEXT("UI.Talk.Menu.Listen")), Cost <= 0.f ? XWText::Get(TEXT("UI.Talk.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Talk.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, true, false,
+			FXWCommand Look; Look.Verb = ECommandVerb::YogLook; Look.Target = P; Look.Issuer = W->GetProtagonist(); Look.Source = ECommandSource::Player;
+			const FCommandResult CanLook = XWYogAbilities::Check(*W, Look);   // 本年听过、神性不够：灰着写原因
+			Add(TEXT("listen"), XWText::Get(TEXT("UI.Talk.Menu.Listen")), !CanLook.bOk ? FText::FromString(CanLook.Text) : Cost <= 0.f ? XWText::Get(TEXT("UI.Talk.Menu.Free")) : XWTheme::Fmt(TEXT("UI.Talk.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost))), true, CanLook.bOk, false,
 				FSimpleDelegate::CreateLambda([P]() { FXWCommand C; C.Verb = ECommandVerb::YogLook; C.Target = P; Issue(C, TEXT("YogLook")); }));
 			Add(TEXT("summon"), XWTheme::Fmt(TEXT("UI.Talk.Menu.SpeakTo"), TEXT("Who"), PersonName(P)), bMuted ? XWText::Get(TEXT("UI.Talk.Menu.Muted")) : FText::GetEmpty(), false, !bMuted, false, FSimpleDelegate::CreateLambda([P]() { Target() = P; }));
 			Add(TEXT("presence"), XWText::Get(TEXT("UI.Talk.Menu.Mute")), FText::GetEmpty(), false, Seat && !bMuted, true, FSimpleDelegate::CreateLambda([P]() { XWC3Talk::Act(TEXT("Mute"), [P](FXWCommand& C) { C.Target = P; }); }));

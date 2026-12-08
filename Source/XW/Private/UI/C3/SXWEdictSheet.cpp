@@ -606,7 +606,7 @@ namespace XWC3EdictImpl
 			M.OnClicked = FSimpleDelegate::CreateLambda([Id]() { Select(Id, true); Refresh(); });
 			Items.Add(M);
 		}
-		Host->ShowMenu(ContextMenu(Label(XWText::Get(TEXT("UI.Edict.FieldAmendTo")), XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true, 252.f), Items, 280.f), FSlateApplication::Get().GetCursorPos());
+		Host->ShowMenu(ContextMenu(Label(XWText::Get(TEXT("UI.Edict.FieldAmendTo")), XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true, 432.f), Items, 460.f), FSlateApplication::Get().GetCursorPos());   // 下不了的写原因，宽一些免得把敕令名挤掉
 	}
 
 	// --- 预计（规格 E12）---
@@ -756,7 +756,7 @@ namespace XWC3EdictImpl
 			}
 			V->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldResult")), EstimateRows(InkCol(), InkDim()), FText::GetEmpty(), FSimpleDelegate())];
 			V->AddSlot().AutoHeight().Padding(0.f, 16.f, 0.f, 0.f).HAlign(HAlign_Center)[IssueButtons(true)];
-			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 0.f)[Label(UsesLine(), Sans(ESize::S), InkDim())];
+			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, CheckNow().bOk ? 8.f : 30.f, 0.f, 0.f)[Label(UsesLine(), Sans(ESize::S), InkDim())];   // 下达钮灰着时原因画在钮下方、不占行高：让出这一行
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 4.f, 0.f, 0.f)[Label(FText::FromString(Err()), Sans(ESize::S), RedDeep, true, 520.f)];
 			return Dimmed(XWC3::Scroll(V, 620.f, Secret()));
 		}
@@ -1418,6 +1418,7 @@ namespace XWC3EdictImpl
 		for (int32 M : C->Memorials)
 		{
 			FXWCommand P;
+			if (!XWMemorials::CanRescript(*W, XWC3Court::YogCiv(), M, EMemorialVerdict::Amend)) { continue; }   // 只挑还没批的那一本（同一卷里以前批过、作罢的也带提议，挑到它规则层查不到、下达灰着「没有该份奏章」）
 			if (!XWMemorials::GetProposal(*W, M, EMemorialVerdict::Approve, P)) { continue; }
 			const FEdictDef* D = P.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(P.Id) : XWEdicts::FindByVerb(P.Verb);
 			if (!D) { continue; }

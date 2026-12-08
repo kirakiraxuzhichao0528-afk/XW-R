@@ -317,7 +317,11 @@ namespace
 	{
 		XWEdicts::FAmendTarget T;
 		const FMemorial* M = Find(World, Id);
-		if (!M || M->Civ != Civ || M->Case == INDEX_NONE || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { return T; }
+		if (!M || M->Civ != Civ || M->Case == INDEX_NONE || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held))
+		{
+			UE_LOG(LogXWCore, Log, TEXT("[XW.Memorials] amend lookup %d refused: found %d, civ match %d, case %d, status %s"), Id, M ? 1 : 0, M && M->Civ == Civ ? 1 : 0, M ? M->Case : INDEX_NONE, M ? GetMemorialStatusId(M->Status) : TEXT("-"));
+			return T;
+		}
 		T.Case = M->Case;
 		T.Cause = M->Cause;
 		if (M->Bundle.Num() == 0 && M->Proposal.Verb == ECommandVerb::IssueEdict) { T.ProposalEdict = M->Proposal.Id; }

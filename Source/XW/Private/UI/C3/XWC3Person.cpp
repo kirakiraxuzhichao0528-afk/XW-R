@@ -869,6 +869,8 @@ namespace XWC3PersonImpl
 			FXWCommand C;
 			C.Verb = ECommandVerb::YogLook;
 			C.Target = Who.H;
+			C.Issuer = Wd.GetProtagonist();   // 权能检查要下令的是化身（点下去走 XWC3Court::Issue 也是补这一位）
+			C.Source = ECommandSource::Player;
 			const FCommandResult Can = XWYogAbilities::Check(Wd, C);
 			const FPersonHandle H = Who.H;
 			TSharedRef<SWidget> Body = SNew(SVerticalBox)
@@ -1451,7 +1453,7 @@ namespace XWC3Person
 		if (!Who.Dead && !Who.bProtag)
 		{
 			// 听心声：本年第一次免费，之后神性 N；本年已听灰着
-			FXWCommand Look; Look.Verb = ECommandVerb::YogLook; Look.Target = P;
+			FXWCommand Look; Look.Verb = ECommandVerb::YogLook; Look.Target = P; Look.Issuer = Wd->GetProtagonist(); Look.Source = ECommandSource::Player;
 			const FCommandResult CanLook = XWYogAbilities::Check(*Wd, Look);
 			const float Cost = XWYogAbilities::GetCost(*Wd, EYogAbility::LookPerson);
 			const FText LookNote = Who.bRevealed ? T(TEXT("UI.Person.Menu.Heard")) : !CanLook.bOk ? S(CanLook.Text) : Cost <= 0.f ? XWText::Get(TEXT("UI.Menu.FirstFree")) : Fmt(TEXT("UI.Person.Menu.Cost"), TEXT("N"), XWText::Int(FMath::RoundToInt(Cost)));
@@ -1479,7 +1481,7 @@ namespace XWC3Person
 				if (TSharedPtr<SXWCourtShell> S = SXWCourtShell::Current().Pin()) { S->EnterSegment(TEXT("Seg.Summons")); }
 			}));
 			// 无处不在：与听心声共用计数
-			FXWCommand Go; Go.Verb = ECommandVerb::YogOmnipresence; Go.Tile = Who.P ? Who.P->TileIndex : INDEX_NONE;
+			FXWCommand Go; Go.Verb = ECommandVerb::YogOmnipresence; Go.Issuer = Wd->GetProtagonist(); Go.Source = ECommandSource::Player; Go.Tile = Who.P ? Who.P->TileIndex : INDEX_NONE;
 			if (Go.Tile == INDEX_NONE && Who.P)
 			{
 				const FCity* C = Wd->GetCities().Find(Wd->GetCities().GetCityOf(P));
