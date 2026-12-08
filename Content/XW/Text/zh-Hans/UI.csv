@@ -454,6 +454,7 @@ UI.Talk.Menu.Poker,不露喜怒中
 UI.Talk.Menu.Muted,已禁言
 UI.Talk.DropHere,选一份祈愿开始议事（也可从右侧祈愿栏拖入）
 UI.Talk.AllDone,本次没有要议的祈愿
+UI.Talk.MoreInRack,另有 {N} 份，见右侧祈愿栏
 UI.Talk.Step1,1 选择人选
 UI.Talk.Step2,2 选择议题（可不选）
 UI.Talk.Step3,3 上殿

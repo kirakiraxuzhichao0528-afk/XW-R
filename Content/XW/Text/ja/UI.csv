@@ -454,6 +454,7 @@ UI.Talk.Menu.Poker,感情を隠している
 UI.Talk.Menu.Muted,発言禁止中
 UI.Talk.DropHere,祈願を一件選んで議事を始める（右の祈願欄からドラッグも可）
 UI.Talk.AllDone,今回審議する祈願はない
+UI.Talk.MoreInRack,ほか{N}件は右の祈願欄に
 UI.Talk.Step1,1 人選を決める
 UI.Talk.Step2,2 議題を選ぶ（省略可）
 UI.Talk.Step3,3 殿上へ
