@@ -593,7 +593,7 @@ void OfficialsYear(FXWWorld& World, FCivilizationHandle Civ, const FCivilization
 			const float Grudge = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B));
 			const float Line = P.ImpeachGrudge * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("ImpeachLinePct")).Percent / 100.0f) - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截
 			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
-			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
+			if (HasOpen(World, TEXT("Impeach"), A, B) || !CanImpeach(World, Civ, A, B)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("Impeach");
 			D.Author = A;

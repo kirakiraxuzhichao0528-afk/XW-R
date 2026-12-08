@@ -64,6 +64,7 @@ namespace Shared
 	void ForeignCourier(const FXWWorld& World, FCivilizationHandle Civ, FDraft& D);
 	int32 Submit(FXWWorld& World, const FDraft& D);
 	bool HasOpen(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject);
+	bool CanImpeach(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Author, FPersonHandle Subject);
 	void TrySubmit(FXWWorld& World, FDraft&& D);
 	int32 TrySubmitId(FXWWorld& World, FDraft&& D);
 	FMemorialProposal EdictProposal(FName Edict, FPersonHandle Target);

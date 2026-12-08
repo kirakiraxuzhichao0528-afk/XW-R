@@ -486,6 +486,17 @@ namespace
 			XW_DEV_LOG(TEXT("issue %s: %s %s"), *Args[1], *R.Code, *R.Text);
 			return;
 		}
+		if (Args.Num() >= 2 && Args[0] == TEXT("why"))   // 逐个对象列出下不成的原因（谕令单整张灰着时看是哪一关）
+		{
+			const FEdictDef* D = XWEdicts::Find(FName(*Args[1]));
+			if (!D) { XW_DEV_LOG(TEXT("why %s: no such edict"), *Args[1]); return; }
+			TArray<FEdictChoice> Targets;
+			XWEdicts::ListTargets(World, Civ, *D, Targets);
+			XWEdicts::MarkBlockedTargets(World, Civ, *D, Targets);
+			XW_DEV_LOG(TEXT("why %s: %d targets"), *Args[1], Targets.Num());
+			for (const FEdictChoice& T : Targets) { XW_DEV_LOG(TEXT("  %s: %s"), *T.Name.ToString(), T.Blocked.IsEmpty() ? TEXT("ok") : *T.Blocked.ToString()); }
+			return;
+		}
 		int32 Officials = 0, Adults = 0;
 		for (FPersonHandle H : C->People)
 		{
@@ -529,7 +540,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileShow, "XW.Tile.Show", "Shows a tile: elevation tier, ramp, distance to land, passability to neighbors. Usage: XW.Tile.Show <tile>", TileShow)
 	XW_DEV_COMMAND(GXWDevStoryList, "XW.Story.List", "Lists the story table: kind, trigger, roles, once per story. Usage: XW.Story.List [all] (all = also triggers and condition fields)", StoryList)
 	XW_DEV_COMMAND(GXWDevStoryWhy, "XW.Story.Why", "Explains why a story is met / not met now (condition by condition). Usage: XW.Story.Why <story Id> [person]", StoryWhy)
-	XW_DEV_COMMAND(GXWDevEdictProbe, "XW.Edict.Probe", "Entry check (rules vs UI): for Yog's civ, every edict the player can issue now and why not; expand edicts list candidate counts or the blocking rule; plus officials, unhandled and sudden counts; issue <edict> issues the draft the edict sheet pre-fills. Usage: XW.Edict.Probe [issue <edict Id>]", EdictProbe)
+	XW_DEV_COMMAND(GXWDevEdictProbe, "XW.Edict.Probe", "Entry check (rules vs UI): for Yog's civ, every edict the player can issue now and why not; expand edicts list candidate counts or the blocking rule; plus officials, unhandled and sudden counts; issue <edict> issues the draft the edict sheet pre-fills. why <edict> lists each target and why it is blocked. Usage: XW.Edict.Probe [issue <edict Id> | why <edict Id>]", EdictProbe)
 	XW_DEV_COMMAND(GXWDevStoryPlay, "XW.Story.Play", "Plays a story ignoring trigger and conditions (for UI checks). Usage: XW.Story.Play <story Id> [people...] (bound to roles in order)", StoryPlay)
 	XW_DEV_COMMAND(GXWDevNetShow, "XW.Net.Show", "Relation network (redo 1a): a person's relation book, one line per tie with recent sources and the archived count. Usage: XW.Net.Show <person>", NetShow)
 	XW_DEV_COMMAND(GXWDevNetRules, "XW.Net.Rules", "Relation network (redo 1b): between two people, the type relation and affinity, the first person's personality factors, and the social rules in effect. Usage: XW.Net.Rules <person> <person>", NetRules)

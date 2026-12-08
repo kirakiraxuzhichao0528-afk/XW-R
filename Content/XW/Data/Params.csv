@@ -454,6 +454,7 @@ Memorials,SwayRespect,1,代批揽权：上奏的人对代批的人尊敬 +（L3c
 Memorials,SwayPerYear,3,代批揽权：同一个上奏的人一年最多涨几次
 Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的不写（民心档、城主换人照写；L3c-5）
 Memorials,GoalRevengeImpeach,20,个人目标「复仇」对着那个同僚（第一版落地 L8c6-7）：弹劾他的线降这么多
+Memorials,ImpeachPerYear,3,弹劾上限：同一对人（不分谁告谁）一年只递一本；一国一年至多递这么多本，多的不递（实机试玩弹劾刷屏，用户 12-08 定）
 Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多（或握着他的把柄）年头递弹劾
 Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）

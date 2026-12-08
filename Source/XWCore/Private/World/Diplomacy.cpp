@@ -117,6 +117,7 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::NotAtWar:        return TEXT("NotAtWar");
 	case EDiploOrderResult::NotGuarded:      return TEXT("NotGuarded");
 	case EDiploOrderResult::NotOurGuard:     return TEXT("NotOurGuard");
+	case EDiploOrderResult::AlreadyGuarded:  return TEXT("AlreadyGuarded");
 	default:                                 return TEXT("?");
 	}
 }
@@ -742,6 +743,8 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	switch (Order)
 	{
 	case EDiploOrder::Guard:
+		if (State == EDiplomaticState::Guarded) { return EDiploOrderResult::AlreadyGuarded; }
+		if (State == EDiplomaticState::War) { return EDiploOrderResult::AlreadyAtWar; }
 		return State == EDiplomaticState::Peace ? EDiploOrderResult::Ok : EDiploOrderResult::WrongState;
 
 	case EDiploOrder::LiftGuard:

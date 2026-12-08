@@ -682,6 +682,7 @@ namespace
 		V.Field(TEXT("DraftCareLine"), P.DraftCareLine);
 		V.Field(TEXT("DraftHateLine"), P.DraftHateLine);
 		V.Field(TEXT("WarWearyLine"), P.WarWearyLine);
+		V.Field(TEXT("ImpeachPerYear"), P.ImpeachPerYear);
 		V.Field(TEXT("DraftFriendScale"), P.DraftFriendScale);
 		V.Field(TEXT("DraftFoeScale"), P.DraftFoeScale);
 		V.Field(TEXT("SentenceDockRatio"), P.SentenceDockRatio);

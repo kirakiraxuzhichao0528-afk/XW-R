@@ -289,6 +289,20 @@ namespace Shared
 	}
 
 	/** 这个事由同一个人在他现在那一国还有一本没批完（换了国的不算：别国也收奏章） */
+	/** 弹劾上限：近一年里这两人之间（不分谁告谁）递过就不再递；本国近一年递满 `Memorials.ImpeachPerYear` 本也不再递 */
+	bool CanImpeach(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Author, FPersonHandle Subject)
+	{
+		const int32 Since = World.GetCurrentTurn() - FMath::Max(1, World.AgingParams.TurnsPerYear);
+		int32 Count = 0;
+		for (const FMemorial& M : World.Memorials.List)
+		{
+			if (M.Cause != TEXT("Impeach") || M.Civ != Civ || M.Turn <= Since) { continue; }
+			if ((M.Author == Author && M.Subject == Subject) || (M.Author == Subject && M.Subject == Author)) { return false; }
+			++Count;
+		}
+		return Count < Params().ImpeachPerYear;
+	}
+
 	bool HasOpen(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject)
 	{
 		const FPerson* A = World.GetEntities().FindPerson(Author);

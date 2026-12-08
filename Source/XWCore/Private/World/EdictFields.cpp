@@ -235,18 +235,64 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 
 	/** 对方那一国：见过的别国 */
 	/** 宣战、突袭的战争目标：每种目标照规则兜底的挑法挑一个能提的（城、人、圣地是哪一个，钱是多少金币）；规则会挑的那一种排第一 */
+	/**
+	 * 战争目标：规则挑的那一种排第一（默认）；再列能提的全部——夺城列对方每座非首都城（不要求本国见过，离我首都近的在前），
+	 * 交出一人列对方每个能交的人（有官职的在前），索要钱财、夺取圣地、迫其称臣照规则挑
+	 */
 	void WarGoalChoices(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
 	{
 		if (!Draft.TargetCiv.IsSet()) { return; }
-		FWarRecord Best;
-		const bool bBest = XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>(), Best);
-		TArray<EWarGoalKind> Kinds;
-		if (bBest) { Kinds.Add(static_cast<EWarGoalKind>(Best.Kind)); }
-		for (int32 K = 0; K < static_cast<int32>(EWarGoalKind::Num); ++K) { Kinds.AddUnique(static_cast<EWarGoalKind>(K)); }
-		for (EWarGoalKind Kind : Kinds)
+		TArray<FWarRecord> Goals;
+		auto AddGoal = [&Goals](const FWarRecord& R)
 		{
-			FWarRecord R;
-			if (!XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>{ Kind }, R)) { continue; }
+			const bool bDup = Goals.ContainsByPredicate([&R](const FWarRecord& G) { return G.Kind == R.Kind && G.City == R.City && G.Person == R.Person && G.Tile == R.Tile; });
+			if (!bDup) { Goals.Add(R); }
+		};
+		FWarRecord Best;
+		if (XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>(), Best)) { AddGoal(Best); }
+		FWarRecord Probe;
+		Probe.By = Civ;
+		Probe.Target = Draft.TargetCiv;
+		for (int32 K = 0; K < static_cast<int32>(EWarGoalKind::Num); ++K)
+		{
+			const EWarGoalKind Kind = static_cast<EWarGoalKind>(K);
+			Probe.Kind = static_cast<uint8>(Kind);
+			if (Kind == EWarGoalKind::City)
+			{
+				const FCity* Home = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+				TArray<FCityHandle> Theirs;
+				World.GetCities().GetCitiesOf(Draft.TargetCiv, Theirs);
+				auto DistOf = [&World, Home](FCityHandle H) { const FCity* C = World.GetCities().Find(H); return C && Home ? World.GetGrid().GetDistance(C->CenterTile, Home->CenterTile) : MAX_int32; };
+				Algo::StableSortBy(Theirs, DistOf);
+				for (FCityHandle H : Theirs)
+				{
+					FWarRecord R = Probe;
+					R.City = H;
+					if (XWPacts::IsGoalValid(World, R)) { AddGoal(R); }
+				}
+			}
+			else if (Kind == EWarGoalKind::Person)
+			{
+				const FCivilization* Them = World.GetEntities().FindCivilization(Draft.TargetCiv);
+				if (!Them) { continue; }
+				TArray<FPersonHandle> People = Them->People;
+				Algo::StableSortBy(People, [&World](FPersonHandle H) { return XWOffices::GetOffice(World, H) ? 0 : 1; });
+				for (FPersonHandle H : People)
+				{
+					FWarRecord R = Probe;
+					R.Person = H;
+					if (XWPacts::IsGoalValid(World, R)) { AddGoal(R); }
+				}
+			}
+			else
+			{
+				FWarRecord R;
+				if (XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>{ Kind }, R)) { AddGoal(R); }
+			}
+		}
+		for (const FWarRecord& R : Goals)
+		{
+			const EWarGoalKind Kind = static_cast<EWarGoalKind>(R.Kind);
 			const FString Id = GetWarGoalKindId(Kind);
 			FEdictChoice C;
 			C.Id = FName(*Id);

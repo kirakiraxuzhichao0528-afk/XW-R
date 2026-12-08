@@ -80,6 +80,7 @@ namespace Shared
 		for (FPersonHandle H : Targets)
 		{
 			if (Count > 0 && Filed >= Count) { break; }
+			if (!CanImpeach(World, Civ, Doer, H)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("Impeach");
 			D.Author = Doer;
