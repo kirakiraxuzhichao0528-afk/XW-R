@@ -56,6 +56,23 @@ namespace XWC3EventImpl
 		return XWText::Get(*(TEXT("UI.Events.Title.") + K));
 	}
 
+	/** 卡上那幅图：按卡的种类挑现成图标与色（原来一律是交叉的剑染红，叶落人间这类看着像缺图的红叉） */
+	FString ArtOf(const FCard& C, FLinearColor& OutCol)
+	{
+		using namespace XWTheme;
+		const FString K = C.Card.ToString();
+		OutCol = Gold;
+		if (K == TEXT("LeafFound")) { return TEXT("oracle/g-leaf"); }
+		if (K == TEXT("WonderCleared")) { return TEXT("deco/w-site"); }
+		if (K == TEXT("Unsealed")) { return TEXT("seal/waxdoor"); }
+		if (K == TEXT("QuasiGod")) { OutCol = C.Entry.Kind == EChronicleKind::Promoted ? Gold : Dim; return C.Entry.Kind == EChronicleKind::Promoted ? TEXT("alert/promote") : TEXT("icon/ic-grave"); }
+		if (K == TEXT("OuterLanded") || K == TEXT("Barrier") || K == TEXT("UltimateOnUs") || K == TEXT("Backlash")) { OutCol = GodLight; return TEXT("oracle/g-eye"); }
+		OutCol = Red;
+		if (K == TEXT("CityLost")) { return TEXT("alert/siege"); }
+		if (K == TEXT("CityTurned")) { return TEXT("alert/faction"); }
+		return TEXT("alert/war");
+	}
+
 	/** 栏：规则拼得出的才画 */
 	void Rows(const FXWWorld& W, const FCard& C, TArray<TPair<FText, FText>>& Out)
 	{
@@ -173,6 +190,8 @@ namespace XWC3EventImpl
 			const FCard& C = Queue()[Index()];
 			bool bGod = false;
 			const FText Head = Title(C, bGod);
+			FLinearColor ArtCol;
+			const FString ArtPath = ArtOf(C, ArtCol);
 			TArray<TPair<FText, FText>> Rs;
 			Rows(*W, C, Rs);
 			const int32 Tile = TileOf(*W, C);
@@ -201,7 +220,7 @@ namespace XWC3EventImpl
 							[
 								SNew(SOverlay)
 								+ SOverlay::Slot()[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(Ink2))]
-								+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(110.f).HeightOverride(110.f)[SNew(SImage).Image(Image(bGod ? TEXT("oracle/g-eye") : TEXT("alert/war"))).ColorAndOpacity(FSlateColor(bGod ? GodLight : Red))]]
+								+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[SNew(SBox).WidthOverride(110.f).HeightOverride(110.f)[SNew(SImage).Image(Image(ArtPath)).ColorAndOpacity(FSlateColor(ArtCol))]]
 							]
 						]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 12.f, 0.f, 0.f)[RibbonTitle(Head, bGod)]
