@@ -693,10 +693,10 @@ Talk.Face.Hedge.Said,僕の……考えが足りなかったかもしれませ�
 Talk.Face.Hedge.Inner,化身の機嫌を損ねた。引いておこう。
 Talk.Face.Recant.Said,失言いたしました。どうかお許しを。
 Talk.Face.Recant.Inner,終わった。
-Talk.Show.Irrelevant.Said,殿上は静まり返った。その文書は{Who}の言葉と関係がない。
+Talk.Show.Irrelevant.Said,広間は静まり返った。その文書は{Who}の言葉と関係がない。
 Talk.Show.Backfire.Said,我が神、その文書は……手が加えられております。
 Talk.Show.Backfire.Inner,化身は偽の帳簿で人の顔を打とうとしている。
-Talk.Show.Leak.Said,殿上の誰もが悟った。誰かが自分たちを見張っている。
+Talk.Show.Leak.Said,広間の誰もが悟った。誰かが自分たちを見張っている。
 Talk.Show.Plead.Said,僕に罪がございます。ご処分を。
 Talk.Show.Plead.Inner,認めれば少しは軽く済む。
 Talk.Show.Recant.Said,僕の記憶違いでした。こちらを正といたします。
@@ -709,7 +709,7 @@ Talk.Propose.Said,僕が思いますに、{Action}。
 Talk.Propose.Inner,こうするのが自分に一番いい。
 Talk.King.Mute.Said,（我が神は{Who}に口を閉じよと命じた）
 Talk.King.Dismiss.Said,（我が神は{Who}に下がれと命じた）
-Talk.King.Invite.Said,（我が神は{Who}を殿上に呼んだ）
+Talk.King.Invite.Said,（我が神は{Who}を謁見の間に呼んだ）
 Talk.King.Notice.Said,（我が神が議論の調子を定めた：{Text}）
 Talk.King.Show.Said,（我が神は一通の文書を取り出し、{Who}の言葉に突きつけた）
 Talk.King.AskAll.Said,（我が神は一同にどうすべきか問うた）
@@ -772,7 +772,7 @@ Affix.TakenControlled.Name,鎮静
 Affix.TakenStrategy.Name,心の守り
 Affix.Vigor.Name,治りやすさ
 Affix.VigorGreat.Name,生命不尽
-Memo.AdmirerPlea.Said,{Speaker}より、恐れながら上書：ただ一目、我が神にお目通りを願います。
+Memo.AdmirerPlea.Said,{Speaker}より、恐れながら書状にて：ただ一目、我が神にお目通りを願います。
 Memo.AllWell.EditorInner,これは私も絡む話だ。何事もないことにしておくのがいい。
 Memo.AllWell.Said,{Speaker}より報告：万事つつがなし。
 Memo.AppointDispute.Said,{Speaker}の意見：{Office}には{Target}を用いるべきで、{Rival}は向きません。
@@ -789,7 +789,7 @@ Memo.CityDefected.Inner.True,あそこの民を顧みなかった我々の落ち
 Memo.CityDefected.Said,{Speaker}より急報：{City}が他国に寝返りました。
 Memo.CityDefected.Said.Concealed,{Speaker}より報告：{City}の人心がいささか揺れております。
 Memo.CityHeld.Inner.True,どうにか守り抜いた。この手柄は私のものだ。
-Memo.CityHeld.Said,{Speaker}より上表：我が神のご威光により、{City}を守り抜きました。
+Memo.CityHeld.Said,{Speaker}より報告：我が神のご加護により、{City}を守り抜きました。
 Memo.CityLost.Inner.Concealed,都市はとうに落ちたが、凶報を伝える役は御免だ。
 Memo.CityLost.Inner.True,これは厄介なことになった。
 Memo.CityLost.Said,{Speaker}より急報：{City}が陥落しました。
@@ -806,9 +806,9 @@ Memo.Disaster.Said,{Speaker}より報告：{City}が{Disaster}に見舞われま
 Memo.Disaster.Said.Concealed,{Speaker}より報告：{City}で少々の{Disaster}がありましたが、損害は大きくありません。
 Memo.DisasterCoverup.Said,{Speaker}が{Target}を告発：巡察で、災害を隠して報告したことが明らかになりました。
 Memo.DisasterOmen.Believe,化身が徳を失われたゆえ、天がこの災いを下したのだ。
-Memo.DisasterOmen.Doubt,天災など毎年のこと。天意と言うのは、化身に少し慎んでいただくための方便にすぎない。
+Memo.DisasterOmen.Doubt,天災など毎年のこと。神意と言うのは、化身に少し慎んでいただくための方便にすぎない。
 Memo.DisasterOmen.Inner.True,{Belief}
-Memo.DisasterOmen.Said,{Speaker}より報告：{City}に{Disaster}が下りました。これは天の戒めです。
+Memo.DisasterOmen.Said,{Speaker}より報告：{City}に{Disaster}が下りました。これは神々の戒めです。
 Memo.DraftOrder.Inner.True,私の考えどおりに起草した。化身が見抜くかどうかは別の話だ。
 Memo.DraftOrder.Said,{Speaker}が命によりこの{Kind}の巻に勅を起草：{Edicts}。
 Memo.EnvoyAudience.Said,{Speaker}が{Civ}の命により、化身へのお目通りを願っております。
@@ -830,7 +830,7 @@ Memo.FactionPetition.Dismiss,{Who}の罷免
 Memo.FactionPetition.Heir,{Who}を世継ぎにお立てください
 Memo.FactionPetition.Inner.True,化身がお認めにならないなら、我々もこれ以上従う必要はない。
 Memo.FactionPetition.Revoke,「{Policy}」の撤回を
-Memo.FactionPetition.Said,{Speaker}が同僚を率いて連名で上書：{Demand}。
+Memo.FactionPetition.Said,{Speaker}が同僚を率いて連名で請願：{Demand}。
 Memo.FiefPlea.Said,{Speaker}より封地の願い：{City}は僕が攻め取りました。我が神、僕にお封じくださいますよう。
 Memo.FiefSkim.Said,{Speaker}が{Target}を告発：巡察で、封地から取り分を余計に取っていたことが明らかになりました。
 Memo.ForeignAlliance.Inner.True,誰かを恐れているから、我々を引き込みたいのだ。
@@ -842,8 +842,8 @@ Memo.ForeignPeace.Said,{Speaker}より報告：{Civ}が和議を申し出てお�
 Memo.FundRequest.Said,{Speaker}より伺い：{City}の城庫が底をつきました。国庫からの融通を願います。
 Memo.FuneralPlea.Said,{Speaker}より伺い：{Target}が亡くなりました。我が神より葬儀を賜りますよう。
 Memo.GraftLead.Said,{Speaker}が{Target}を告発：巡察で、故意に隠して報告したことが明らかになりました。着服の疑いがあります。
-Memo.Greeting.Inner.True,上表を重ねれば、化身もいずれ私を覚えてくださる。
-Memo.Greeting.Said,{Speaker}より上表にてご機嫌伺い。我が神の万寿無疆をお祈り申し上げます。
+Memo.Greeting.Inner.True,書状を重ねれば、化身もいずれ私を覚えてくださる。
+Memo.Greeting.Said,{Speaker}より書状にてご挨拶。我が神の栄光が永遠に続きますように。
 Memo.HeirPlea.Said,{Speaker}は老いました。爵位を子孫に継がせることをお許しください。
 Memo.Impeach.Inner.True,前からあいつは気に食わなかった。
 Memo.Impeach.Said,{Speaker}が{Target}を弾劾し、罷免を求めております。
@@ -862,7 +862,7 @@ Memo.Petition.Said,{Speaker}が{City}の民に代わって請願：民心が不�
 Memo.Petition.Said.Concealed,{Speaker}より請願：{City}の民の暮らしがあまり楽ではありません。
 Memo.PlotCase.Said,{Speaker}が{Target}を告発：{Victim}を闇討ちしようとした件が露見しました。
 Memo.Promoted.Inner.True,これからは化身も私をもっと頼られるはずだ。
-Memo.Promoted.Said,{Speaker}より上表：神のご加護により、私はまた一段高みへ進みました。
+Memo.Promoted.Said,{Speaker}より書状：神のご加護により、私はまた一段高みへ進みました。
 Memo.PromotionDispute.Said,{Speaker}の不服：{Target}が先に昇格しました。次は僕を先にしてくださいますよう。
 Memo.Recommend.Said,{Speaker}が{Target}を{Office}の欠員に推挙いたします。
 Memo.ReliefRequest.Ask.Remission,この二年の上納を減らすことをお許しください。
@@ -884,9 +884,9 @@ Memo.TaxReport.Inner.Concealed,本当は金貨 {Amount} 納めるべきだが、
 Memo.TaxReport.Inner.True,ありのまま報告した。
 Memo.TaxReport.Said,{Speaker}より{City}の今年の帳簿：国庫へ金貨 {Amount} を納めるべきところ、{Paid} を納めました。
 Memo.Thanks.Inner.True,このご恩は忘れない。
-Memo.Thanks.Said,{Speaker}より上表にて謝恩。我が神のために命を捧げる所存です。
+Memo.Thanks.Said,{Speaker}より書状にて感謝。我が神のために命を捧げる所存です。
 Memo.TreasuryLow.Said,{Speaker}より報告：国庫の金貨では来年の俸禄（{Gold} 必要）が賄えません。
-Memo.UnpaidSalary.Said,{Speaker}より上書：俸禄が未払いのままです。我が神のお裁きを。
+Memo.UnpaidSalary.Said,{Speaker}より書状：俸禄が未払いのままです。我が神のお裁きを。
 Memo.Unrest.Said,{Speaker}より急報：{City}の民心は{Morale}。慰撫のための資金を願います。
 Memo.WarDeclared.Inner.Concealed,もう攻め込まれているが、化身が慌てぬよう軽く言っておこう。
 Memo.WarDeclared.Inner.True,戦になる。早く備えねば。
@@ -917,15 +917,15 @@ MemorialCauses.ForeignPeace.Short,他国の和議
 MemorialCauses.YearReport.Short,都市の年報
 MemorialCauses.Greeting.Short,ご機嫌伺い
 MemorialCauses.Impeach.Short,神官の弾劾
-MemorialCauses.Petition.Short,民の嘆願
+MemorialCauses.Petition.Short,住民の嘆願
 MemorialCauses.Marriage.Short,結婚の願い
-MemorialCauses.FactionPetition.Short,連名の上書
+MemorialCauses.FactionPetition.Short,連名の請願
 MemorialCauses.TaxReport.Short,都市の帳簿
 MemorialCauses.RemissionRequest.Short,上納の減免
 MemorialCauses.BuildPlan.Short,造営の計画
 MemorialCauses.Disaster.Short,都市の被災
 MemorialCauses.ReliefRequest.Short,救済の願い
-MemorialCauses.DisasterOmen.Short,災いの警告
+MemorialCauses.DisasterOmen.Short,神々の警告
 MemorialCauses.SacrificePlea.Short,生贄免除の願い
 MemorialCauses.AllyCall.Short,盟友の援軍要請
 MemorialCauses.ForeignAlliance.Short,他国の同盟申入れ
@@ -973,22 +973,22 @@ Memo.CityHeld.Brief,都市を守り抜きました
 Memo.WarDeclared.Brief,ある国が我らに宣戦しました
 Memo.CityDefected.Brief,都市が他国に寝返りました
 Memo.Omen.Brief,近ごろ、神々に見られているような気がいたします
-Memo.Thanks.Brief,謝恩の上奏にて、我が神のために命を捧げる所存です
+Memo.Thanks.Brief,感謝の書状にて、我が神のために命を捧げる所存です
 Memo.Promoted.Brief,神の御加護により、また一段昇格いたしました
 Memo.ForeignDeal.Brief,他国から交渉の使者が参りました。我が神のご指示を仰ぎます
 Memo.ForeignPeace.Brief,他国が和議を申し出ています。我が神のご指示を仰ぎます
 Memo.YearReport.Brief,一都市の一年分の人口と民心
-Memo.Greeting.Brief,上奏して伺候いたします
+Memo.Greeting.Brief,書状にてご挨拶いたします
 Memo.Impeach.Brief,神官を弾劾いたします。罷免をお願い申し上げます
 Memo.Petition.Brief,民に代わって嘆願し、我が神の大赦をお願いいたします
 Memo.Marriage.Brief,結婚を望み、我が神のお許しを願います
-Memo.FactionPetition.Brief,同僚たちが連名で上書いたしました
+Memo.FactionPetition.Brief,同僚たちが連名で請願いたしました
 Memo.TaxReport.Brief,一都市が今年納めるべき額と納めた額
 Memo.RemissionRequest.Brief,城庫が空になり、数年の納付減免をお願いいたします
 Memo.BuildPlan.Brief,一都市の造営計画を献上いたします
 Memo.Disaster.Brief,都市が災害に見舞われました
 Memo.ReliefRequest.Brief,都市が災害に見舞われ、我が神の救済をお願いいたします
-Memo.DisasterOmen.Brief,都市に災いが降り、天の警告だと言われています
+Memo.DisasterOmen.Brief,都市に災いが降り、神々の警告だと言われています
 Memo.SacrificePlea.Brief,神への生贄にしないよう我が神にお願いいたします
 Memo.AllyCall.Brief,同盟国が出兵を求めています。我が神のご指示を仰ぎます
 Memo.ForeignAlliance.Brief,他国が使者を遣わして同盟を求めています
@@ -1021,7 +1021,7 @@ Memo.CultUnrest.Brief,都市で多くの者が他の神を信じ始めていま�
 Memo.InstitutionSway.Brief,ある機関の権勢が強くなりすぎています
 Memo.FactionFeud.Brief,徒党を組んで他者を攻撃する者がおります。その者の罷免をお願いいたします
 Memo.RivalPlea.Brief,配偶者を誘惑する者がおり、我が神に引き裂いていただきたく存じます
-Memo.AdmirerPlea.Brief,恐れながら上書し、ただ我が神に一目お会いしたく存じます
+Memo.AdmirerPlea.Brief,恐れながら書状にて、ただ我が神に一目お会いしたく存じます
 Memo.MarriagePlea.Brief,他国が使者を遣わして政略婚を求めています。許しますか否か
 Memo.Unrest.Brief,都市の民心が揺らいでおり、我が神に資金を拠出して鎮めていただきたく存じます
 # C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）

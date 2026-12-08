@@ -593,7 +593,7 @@ Memo.CultUnrest.Said,{Speaker}禀报：{City}有{Share}%的人信了别的神，
 Memo.InstitutionSway.Said,{Speaker}进言：{Institution}的权势太大了。
 Memo.FactionFeud.Said,{Speaker}反诉{Target}：结党攻讦，请吾神罢免其职。
 Memo.RivalPlea.Said,{Speaker}告{Target}：勾引仆的配偶，求吾神拆散他们。
-Memo.AdmirerPlea.Said,{Speaker}斗胆上书，只求见吾神一面。
+Memo.AdmirerPlea.Said,{Speaker}斗胆呈信，只求见吾神一面。
 Memo.MarriagePlea.Said,{Speaker}请示：{Civ}遣使求和亲，许是不许。
 Memo.Unrest.Said,{Speaker}急报：{City}民心{Morale}，求吾神拨钱安抚。
 Command.EdictNotPeer,尚无爵位
@@ -607,7 +607,7 @@ Memo.CityLost.Said,{Speaker}急报：{City}失守了。
 Memo.CityLost.Said.Concealed,{Speaker}禀报：{City}暂时被围，正在想办法。
 Memo.CityLost.Inner.True,这下麻烦大了。
 Memo.CityLost.Inner.Concealed,城早丢了，可我不想当那个报丧的人。
-Memo.CityHeld.Said,{Speaker}上表：托吾神洪福，{City}守住了。
+Memo.CityHeld.Said,{Speaker}呈报：仰赖吾神庇佑，{City}守住了。
 Memo.CityHeld.Inner.True,总算没丢，这份功劳该记在我头上。
 Memo.WarDeclared.Said,{Speaker}急报：{Civ}对我们宣战了。
 Memo.WarDeclared.Said.Concealed,{Speaker}禀报：{Civ}最近有些不安分。
@@ -619,9 +619,9 @@ Memo.CityDefected.Inner.True,是我们没照顾好那里的人。
 Memo.CityDefected.Inner.Concealed,城已经没了，说出来是要追究的。
 Memo.Omen.Said,{Speaker}禀报：近来似乎有神明在看着我。
 Memo.Omen.Inner.True,是{God}，我能感觉到那道目光。
-Memo.Thanks.Said,{Speaker}上表谢恩，仆愿为吾神效死。
+Memo.Thanks.Said,{Speaker}呈信致谢，仆愿为吾神献上性命。
 Memo.Thanks.Inner.True,这份恩情我记下了。
-Memo.Promoted.Said,{Speaker}上表：蒙神眷顾，我又进了一步。
+Memo.Promoted.Said,{Speaker}呈信：蒙神眷顾，仆又进了一步。
 Memo.Promoted.Inner.True,往后化身该多倚重我了。
 Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈外交，请吾神示下。
 Memo.ForeignDeal.Inner.True,这笔买卖，我看可以做。
@@ -632,15 +632,15 @@ Memo.Scholar.Inner.True,这一门正合我的所长。
 Memo.YearReport.Said,{Speaker}年终奏报：{City}人口 {Population}，比去年变了 {Amount}；民心{Morale}。
 Memo.YearReport.Inner.True,照实报的。
 Memo.YearReport.Inner.Concealed,其实变了 {Amount}，报一半就够了。
-Memo.Greeting.Said,{Speaker}上表请安，恭祝吾神万寿无疆。
+Memo.Greeting.Said,{Speaker}呈信问候，愿吾神荣光永存。
 Memo.Greeting.Inner.True,多递几本表，化身总会记得我。
 Memo.Impeach.Said,{Speaker}弹劾{Target}，请吾神革其职。
 Memo.Impeach.Inner.True,我早就看他不顺眼了。
-Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求吾神大赦。
+Memo.Petition.Said,{Speaker}代{City}的居民请愿：民心不安，求吾神大赦。
 Memo.Petition.Said.Concealed,{Speaker}请愿：{City}的人日子不太好过。
 Memo.Petition.Inner.True,再这样下去要出乱子。
 Memo.Petition.Inner.Concealed,城里早就怨声载道了。
-Memo.FactionPetition.Said,{Speaker}领着一干同僚联名上书：{Demand}。
+Memo.FactionPetition.Said,{Speaker}领着一干同僚联名请愿：{Demand}。
 Memo.FactionPetition.Inner.True,化身若不准，我们也不必再听了。
 Memo.FactionPetition.Revoke,请吾神撤去「{Policy}」
 Memo.FactionPetition.Heir,请吾神立{Who}为储君
@@ -676,10 +676,10 @@ Memo.ReliefRequest.Said,{Speaker}请示：{City}遭了{Disaster}，{Ask}
 Memo.ReliefRequest.Inner.True,不赶紧救，城里的人撑不下去。
 Memo.ReliefRequest.Ask.Subsidize,求吾神从国库拨 {Gold} 金币赈济。
 Memo.ReliefRequest.Ask.Remission,求吾神准这两年少交一些。
-Memo.DisasterOmen.Said,{Speaker}禀报：{City}降下{Disaster}，这是上天示警。
+Memo.DisasterOmen.Said,{Speaker}禀报：{City}降下{Disaster}，这是神明示警。
 Memo.DisasterOmen.Inner.True,{Belief}
 Memo.DisasterOmen.Believe,化身失了德，天才降下这灾。
-Memo.DisasterOmen.Doubt,天灾年年有，说是天意，不过是劝化身收敛些。
+Memo.DisasterOmen.Doubt,天灾年年有，说是神意，不过是劝化身收敛些。
 Command.MarryForbidden,婚俗不许同性婚姻
 Command.MarryFaith,所信之神不许同性婚姻
 Command.MarryBanned,已有禁婚令
@@ -787,7 +787,7 @@ Command.EdictNoPeerage,只能用于：本国有封地、未到公爵的领主
 Memo.CitySacked.Said,{Speaker}请示：{City}已经攻下，城里的人怎么处置，请吾神定夺。
 Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用还是关着，请吾神定夺。
 Memo.FundRequest.Said,{Speaker}请示：{City}的城库亏空了，求国库拨钱周转。
-Memo.UnpaidSalary.Said,{Speaker}上书：俸禄欠了还没发，求吾神做主。
+Memo.UnpaidSalary.Said,{Speaker}呈信：俸禄欠了还没发，求吾神做主。
 Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
 Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，仆荐{Target}，请吾神定夺。
 Memo.Retire.Said,{Speaker}年老告退，恳请吾神念其多年辛劳。
@@ -796,7 +796,7 @@ Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，仆荐{Target}领人去
 # 呈册（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Owner}负责，建议{Suggest}。
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
-Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿上怕要争一争照不照规矩。
+Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿中怕要争一争照不照规矩。
 Case.Drama.Overmighty,{Speaker}又道：此人势大，牵一发动全身。
 Case.Drama.Arrears,{Speaker}又道：欠俸的神官不少，怨气正大。
 Case.Suggest.Act.Approve,照所请批准
@@ -870,7 +870,7 @@ Talk.Face.Hedge.Said,仆……或许思虑未周。
 Talk.Face.Hedge.Inner,化身不高兴了，先收一收。
 Talk.Face.Recant.Said,仆失言，请吾神恕罪。
 Talk.Face.Recant.Inner,完了。
-Talk.Show.Irrelevant.Said,殿上一片沉默：这份文书和{Who}那句话不相干。
+Talk.Show.Irrelevant.Said,殿中一片沉默：这份文书和{Who}那句话不相干。
 Talk.Show.Backfire.Said,吾神，这份东西……是做过手脚的。
 Talk.Show.Backfire.Inner,化身拿着假账来打人的脸。
 Talk.Show.Leak.Said,满殿的人都明白了：有人在盯着他们。
@@ -886,7 +886,7 @@ Talk.Propose.Said,仆以为，{Action}。
 Talk.Propose.Inner,这样办对我最好。
 Talk.King.Mute.Said,（吾神命{Who}住口）
 Talk.King.Dismiss.Said,（吾神命{Who}退下）
-Talk.King.Invite.Said,（吾神传{Who}上殿）
+Talk.King.Invite.Said,（吾神传{Who}入殿）
 Talk.King.Notice.Said,（吾神定下调子：{Text}）
 Talk.King.Show.Said,（吾神拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（吾神问众人该怎么办）
@@ -939,15 +939,15 @@ MemorialCauses.ForeignPeace.Short,他国求和
 MemorialCauses.YearReport.Short,城市年报
 MemorialCauses.Greeting.Short,问候
 MemorialCauses.Impeach.Short,弹劾神官
-MemorialCauses.Petition.Short,百姓请愿
+MemorialCauses.Petition.Short,居民请愿
 MemorialCauses.Marriage.Short,请求成婚
-MemorialCauses.FactionPetition.Short,联名上书
+MemorialCauses.FactionPetition.Short,联名请愿
 MemorialCauses.TaxReport.Short,城市账目
 MemorialCauses.RemissionRequest.Short,请求少交
 MemorialCauses.BuildPlan.Short,营建规划
 MemorialCauses.Disaster.Short,城市受灾
 MemorialCauses.ReliefRequest.Short,请求赈灾
-MemorialCauses.DisasterOmen.Short,上天降灾警告
+MemorialCauses.DisasterOmen.Short,神明降灾警告
 MemorialCauses.SacrificePlea.Short,求免献祭
 MemorialCauses.AllyCall.Short,盟友求援
 MemorialCauses.ForeignAlliance.Short,他国求结盟
@@ -995,22 +995,22 @@ Memo.CityHeld.Brief,城池守住了
 Memo.WarDeclared.Brief,有国向我们宣战
 Memo.CityDefected.Brief,城池倒向了他国
 Memo.Omen.Brief,近来觉得有神明在注视自己
-Memo.Thanks.Brief,上表谢恩，愿为吾神效死
+Memo.Thanks.Brief,呈信致谢，愿为吾神献上性命
 Memo.Promoted.Brief,蒙神眷顾，又进了一步
 Memo.ForeignDeal.Brief,他国派人来谈，请吾神示下
 Memo.ForeignPeace.Brief,他国提议议和，请吾神示下
 Memo.YearReport.Brief,一城一年的人口与民心
-Memo.Greeting.Brief,上表请安
+Memo.Greeting.Brief,呈信问候
 Memo.Impeach.Brief,弹劾一位神官，请吾神革职
-Memo.Petition.Brief,代百姓请愿，求吾神大赦
+Memo.Petition.Brief,代居民请愿，求吾神大赦
 Memo.Marriage.Brief,想成婚，求吾神成全
-Memo.FactionPetition.Brief,一干同僚联名上书
+Memo.FactionPetition.Brief,一干同僚联名请愿
 Memo.TaxReport.Brief,一城今年该交多少、交了多少
 Memo.RemissionRequest.Brief,城库亏空，请准少交几年
 Memo.BuildPlan.Brief,献上一城的营建规划
 Memo.Disaster.Brief,城里遭了灾
 Memo.ReliefRequest.Brief,城里遭了灾，请吾神赈济
-Memo.DisasterOmen.Brief,城里降灾，说是上天示警
+Memo.DisasterOmen.Brief,城里降灾，说是神明示警
 Memo.SacrificePlea.Brief,求吾神不要将其献祭
 Memo.AllyCall.Brief,盟友召集出兵，请吾神示下
 Memo.ForeignAlliance.Brief,他国遣使来请结盟
@@ -1043,7 +1043,7 @@ Memo.CultUnrest.Brief,城里有不少人信了别的神
 Memo.InstitutionSway.Brief,有机构的权势太大了
 Memo.FactionFeud.Brief,有人结党攻讦，请吾神罢免其职
 Memo.RivalPlea.Brief,有人勾引其配偶，求吾神拆散
-Memo.AdmirerPlea.Brief,斗胆上书，只求见吾神一面
+Memo.AdmirerPlea.Brief,斗胆呈信，只求见吾神一面
 Memo.MarriagePlea.Brief,他国遣使求和亲，许是不许
 Memo.Unrest.Brief,城里民心浮动，求吾神拨钱安抚
 # C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）

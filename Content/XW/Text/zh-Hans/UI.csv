@@ -171,7 +171,7 @@ UI.Court.SegDone,已完成
 UI.Court.SegNow,进行中
 UI.Court.SegLater,未开始
 UI.Court.NextTip,进入下一段，已结束的段无法返回
-UI.Court.NextFlavor,朝会没有散了再开的道理。
+UI.Court.NextFlavor,议事会没有散了再开的道理。
 UI.Court.StarTitle,下一颗星
 UI.Court.TreeTech,知识
 UI.Court.TreeCivic,社会
@@ -224,7 +224,7 @@ UI.Court.Hub.Seg.Docs.Help,逐份审阅这 5 年呈递的祈愿：批准、驳�
 UI.Court.Hub.Seg.Docs.Flavor,纸上的字，比说出口的话老实。
 UI.Court.Hub.Seg.Summons.Name,召见
 UI.Court.Hub.Seg.Summons.Desc,传召至多 3 人当面商议
-UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后上殿商议；可当场裁决该祈愿
+UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后入殿商议；可当场裁决该祈愿
 UI.Court.Hub.Seg.Summons.Flavor,他们会在殿外候着，直到你开口。
 UI.Court.Hub.Seg.SmallCouncil.Name,密室小议
 UI.Court.Hub.Seg.SmallCouncil.Desc,选至多 3 人私下商议
@@ -423,8 +423,8 @@ UI.Talk.Send,发言
 UI.Talk.NeedTarget,需要：对象
 UI.Talk.NeedIntent,需要：说法
 UI.Talk.Seats,在场
-UI.Talk.Invite,传人上殿
-UI.Talk.InviteLeft,传人上殿 · 剩 {N} 位
+UI.Talk.Invite,传人入殿
+UI.Talk.InviteLeft,传人入殿 · 剩 {N} 位
 UI.Talk.Notice,公告
 UI.Talk.NoticeEmpty,尚未定调。写一句基调，众人依此发言。
 UI.Talk.Files,文件 {N}
@@ -457,7 +457,7 @@ UI.Talk.AllDone,本次没有要议的祈愿
 UI.Talk.MoreInRack,另有 {N} 份，见右侧祈愿栏
 UI.Talk.Step1,1 选择人选
 UI.Talk.Step2,2 选择议题（可不选）
-UI.Talk.Step3,3 上殿
+UI.Talk.Step3,3 入殿
 UI.Talk.GroupAuthors,呈报人
 UI.Talk.GroupOfficers,教廷重臣（按位阶）
 UI.Talk.More,更多（{N} 人）
@@ -473,8 +473,8 @@ UI.Talk.NoTopic,不设议题
 UI.Talk.NoTopicSub,仅商议，不作裁决
 UI.Talk.ByWho,{Who} 呈报
 UI.Talk.Back,上一步
-UI.Talk.UsesOnEnter,上殿后占用召见 1 次（剩 {N}）
-UI.Talk.Enter,上殿
+UI.Talk.UsesOnEnter,入殿后占用召见 1 次（剩 {N}）
+UI.Talk.Enter,入殿
 UI.Talk.KeyRight,右键
 UI.Talk.KeyRightDo,发言 / 人物：操作菜单
 UI.Talk.KeySpace,空格

@@ -1382,7 +1382,7 @@ Edicts.ArrangeMarriage.Desc,为对象指定一门婚事
 Edicts.Appoint.Desc,让另一个人接替某人现在的职位
 Edicts.AppointOffice.Desc,任命本国一名成年人担任一个空缺的圣职。不占本次临世的三道敕令。
 Edicts.Amnesty.Desc,赦免一座城或全国：释放黯影地牢中的本国人，停止罚俸，相关城市数年内民心好转
-Edicts.ChangeEra.Desc,改换年号，开一个新的纪元
+Edicts.ChangeEra.Desc,改换纪年，开一个新的纪元
 Edicts.DeclareWar.Desc,正式向该国宣战
 Edicts.SurpriseWar.Desc,不经宣告即开战，名声受损
 Edicts.HolyWar.Desc,以神的名义开战，信徒更肯出力
@@ -1742,17 +1742,17 @@ InstitutionDuties.Duty.Watch.Name,监视
 InstitutionDuties.Duty.TreasonReport.Name,密报
 # 国策 27 条（2.0 落地 B7 国策重做，D7-2c）
 Policies.Policy.Tax.Light.Name,减免奉纳令
-Policies.Policy.Tax.Light.Description,上交国库降到一成五；民心更安稳；麦田多产粮。城主和百姓感激，奉纳署不满。
+Policies.Policy.Tax.Light.Description,上交国库降到一成五；民心更安稳；麦田多产粮。城主和居民感激，奉纳署不满。
 Policies.Policy.Tax.Heavy.Name,苛征奉纳令
-Policies.Policy.Tax.Heavy.Description,上交国库升到三成；城更不安。国库和化身得利，城主和百姓记恨。
+Policies.Policy.Tax.Heavy.Description,上交国库升到三成；城更不安。国库和化身得利，城主和居民记恨。
 Policies.Policy.Tax.SingleWhip.Name,统一奉纳令
 Policies.Policy.Tax.SingleWhip.Description,赋役折成金币：有市场的城多出金币，市场里每个工作的人也略增金币；经手的人更难贪污。商人和奉纳署得利，胥吏记恨。
 Policies.Policy.Tax.LandPoll.Name,按田奉纳令
-Policies.Policy.Tax.LandPoll.Description,人口增长所需的粮食减少；巡察先查封地，封君多取的份额更易被查出。百姓得利，有爵的人记恨。
+Policies.Policy.Tax.LandPoll.Description,人口增长所需的粮食减少；巡察先查封地，封君多取的份额更易被查出。居民得利，有爵的人记恨。
 Policies.Policy.Land.Equal.Name,土地均分令
-Policies.Policy.Land.Equal.Description,麦田多产粮、住房多一格；封君可多取的份额减半。百姓得利，有爵的人记恨。
+Policies.Policy.Land.Equal.Description,麦田多产粮、住房多一格；封君可多取的份额减半。居民得利，有爵的人记恨。
 Policies.Policy.Land.Laissez.Name,土地自由令
-Policies.Policy.Land.Laissez.Description,封地分成提高，封君多取的份额增加；城更不安。有爵的人得利，百姓和圣职监察院记恨。
+Policies.Policy.Land.Laissez.Description,封地分成提高，封君多取的份额增加；城更不安。有爵的人得利，居民和圣职监察院记恨。
 Policies.Policy.Trade.Agrarian.Name,重农令
 Policies.Policy.Trade.Agrarian.Description,麦田多产粮；本国商路的金币减少。农人和宣教署得利，商人和奉纳署记恨。
 Policies.Policy.Trade.OpenSea.Name,开港令
@@ -1782,13 +1782,13 @@ Policies.Policy.Office.Integrity.Description,神官薪俸多三成；贪污少�
 Policies.Policy.Office.Merit.Name,勤务考核制
 Policies.Policy.Office.Merit.Description,差事进度更快；差事过了期限仍未成功，承办的人罚俸。化身和教区署得利，全体神官记恨。
 Policies.Policy.Office.Collective.Name,一族连罪制
-Policies.Policy.Office.Collective.Description,贪污少三成；城更不安；告发者增多；有人获罪时，家中成年人一并罚俸。圣职监察院和戒律署得利，百姓和神官记恨。
+Policies.Policy.Office.Collective.Description,贪污少三成；城更不安；告发者增多；有人获罪时，家中成年人一并罚俸。圣职监察院和戒律署得利，居民和神官记恨。
 Policies.Policy.Teach.Assimilate.Name,异族归化令
 Policies.Policy.Teach.Assimilate.Description,传教更快；新占的城对本国的认同每年额外略增；新占的城不许封君世袭。化身和宣教署得利，有爵的人记恨。
 Policies.Policy.Teach.Tribute.Name,附庸册封制
 Policies.Policy.Teach.Tribute.Description,他国对本国的看法更好；对他国的援助更多。宣教署得利，奉纳署记恨。
 Policies.Policy.Peerage.Partition.Name,诸子分封制
-Policies.Policy.Peerage.Partition.Description,有封地的人死后封地分给诸子。化身得利，嫡长子记恨。
+Policies.Policy.Peerage.Partition.Description,有封地的人死后封地分给诸子。化身得利，长子记恨。
 Policies.Policy.Peerage.Decline.Name,降等袭爵制
 Policies.Policy.Peerage.Decline.Description,世袭一代降一等，分成随之降低；每次袭爵，继承者都会记恨化身。奉纳署和总督得利，有爵的人记恨。
 Policies.Policy.Ascend.Ladder.Name,人人可登的阶梯
@@ -2022,7 +2022,7 @@ OracleItems.Oracle.Emperor.Wands.How,下敕令「立国策」，立一条国策�
 OracleItems.Oracle.Emperor.Cups.How,下敕令「任命」，任命一个职位上的人。
 OracleItems.Oracle.Emperor.Swords.How,在祈愿栏里批准一份设机构、定主事的祈愿。
 OracleItems.Oracle.Emperor.Pentacles.How,下敕令「任命」，任命一位总督。
-OracleItems.Oracle.Hierophant.Wands.How,下敕令「立新纪年」，改换年号。
+OracleItems.Oracle.Hierophant.Wands.How,下敕令「立新纪年」，改换纪年。
 OracleItems.Oracle.Hierophant.Cups.How,下敕令「禁婚」，禁止一门婚事。
 OracleItems.Oracle.Hierophant.Swords.How,下敕令「圣战」，以神的名义开战。
 OracleItems.Oracle.Hierophant.Pentacles.How,下敕令「赐葬礼」，给去世的本国人赐一场葬礼。

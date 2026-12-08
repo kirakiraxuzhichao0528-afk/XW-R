@@ -1211,7 +1211,7 @@ Edicts.ArrangeMarriage.Desc,対象に縁組を定めて与える。
 Edicts.Appoint.Desc,ある者の現職を別の者に引き継がせる。
 Edicts.AppointOffice.Desc,自国の成人一人を空いている聖職に就ける。臨世の三件の勅令には数えない。
 Edicts.Amnesty.Desc,一都市か全国を赦す。影の地下牢の自国の者を釈放し、減俸を止める。その都市は数年、民心が和らぐ。
-Edicts.ChangeEra.Desc,元号を改め、新しい紀元を始める。
+Edicts.ChangeEra.Desc,紀年を改め、新しい紀元を始める。
 Edicts.DeclareWar.Desc,この国に正式に宣戦する。
 Edicts.SurpriseWar.Desc,予告なく開戦する。名声が傷つく。
 Edicts.HolyWar.Desc,神の名で開戦し、信徒が奮い立つ。
@@ -1631,7 +1631,7 @@ ModifierEffects.FiefSkimPct.Name,封君の上乗せ取り
 ModifierEffects.FiefSharePct.Name,封地の取り分
 ModifierEffects.GearPricePct.Name,個人の装備購入価格
 ModifierEffects.CandidateHeirBonus.Name,爵位家の子弟の登用
-ModifierEffects.CandidateCommonerBonus.Name,庶民の子弟の登用
+ModifierEffects.CandidateCommonerBonus.Name,平民の子弟の登用
 ModifierEffects.CandidateAbilityPct.Name,登用での能力の重み
 ModifierEffects.PeerObedience.Name,爵位持ちの服従
 ModifierEffects.PromotionAttr.Strength.Name,昇格時の筋力
@@ -1795,7 +1795,7 @@ OracleItems.Oracle.Emperor.Wands.How,勅令「国策の制定」を下し、国�
 OracleItems.Oracle.Emperor.Cups.How,勅令「任命」を下し、一つの職に人を任じる。
 OracleItems.Oracle.Emperor.Swords.How,祈願ラックで、機関を設け主事を定める祈願を一つ裁可する。
 OracleItems.Oracle.Emperor.Pentacles.How,勅令「任命」を下し、総督を一人任じる。
-OracleItems.Oracle.Hierophant.Wands.How,勅令「新紀元の宣言」を下し、元号を改める。
+OracleItems.Oracle.Hierophant.Wands.How,勅令「新紀元の宣言」を下し、紀年を改める。
 OracleItems.Oracle.Hierophant.Cups.How,勅令「婚姻の禁止」を下し、一つの縁組みを認めない。
 OracleItems.Oracle.Hierophant.Swords.How,勅令「聖戦」を下し、神の名のもとに開戦する。
 OracleItems.Oracle.Hierophant.Pentacles.How,勅令「葬儀の下賜」を下し、亡くなった自国の者に葬儀を与える。
@@ -2011,7 +2011,7 @@ ProgressTree.Star.HuntersBow.Desc,遠くから一矢、獲物も敵も手の届�
 ProgressTree.Star.Inst.Audit.Desc,監察の神官が、すべての神官に目を光らせる。
 ProgressTree.Star.Inst.Chamberlain.Desc,王のそばの執事が、王に代わって文書を受け取り、口伝の命を伝える。
 ProgressTree.Star.Inst.Chancellery.Desc,王の意は律令に書かれ、印を押されてはじめて効力を持つ。
-ProgressTree.Star.Inst.Chapel.Desc,臣民はここで告解し、王はここで彼らの秘密を聞く。
+ProgressTree.Star.Inst.Chapel.Desc,民はここで告解し、王はここで彼らの秘密を聞く。
 ProgressTree.Star.Inst.Justice.Desc,戒めを破った者は、ここで裁かれる。
 ProgressTree.Star.Inst.Ministries.Desc,教区・奉納・宣教・聖戦にそれぞれ専門の署ができ、国事を分けて担う。
 ProgressTree.Star.Inst.PrivyCouncil.Desc,数人の枢機が常に王のそばにあり、大事を共に決する。

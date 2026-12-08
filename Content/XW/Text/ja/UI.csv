@@ -171,7 +171,7 @@ UI.Court.SegDone,完了
 UI.Court.SegNow,進行中
 UI.Court.SegLater,未着手
 UI.Court.NextTip,次の段へ進む。通り過ぎた段には戻れない。
-UI.Court.NextFlavor,散会した朝議を再び開く道理はない。
+UI.Court.NextFlavor,散会した評議会を再び開く道理はない。
 UI.Court.StarTitle,次の星
 UI.Court.TreeTech,知識
 UI.Court.TreeCivic,社会
@@ -423,8 +423,8 @@ UI.Talk.Send,発言
 UI.Talk.NeedTarget,必要：対象
 UI.Talk.NeedIntent,必要：言い方
 UI.Talk.Seats,在席
-UI.Talk.Invite,殿上に召す
-UI.Talk.InviteLeft,殿上に召す · 残り{N}名
+UI.Talk.Invite,謁見の間に召す
+UI.Talk.InviteLeft,謁見の間に召す · 残り{N}名
 UI.Talk.Notice,告示
 UI.Talk.NoticeEmpty,方針は未定。基調を一文書けば、皆それに沿って発言する。
 UI.Talk.Files,資料 {N}
@@ -457,7 +457,7 @@ UI.Talk.AllDone,今回審議する祈願はない
 UI.Talk.MoreInRack,ほか{N}件は右の祈願欄に
 UI.Talk.Step1,1 人選を決める
 UI.Talk.Step2,2 議題を選ぶ（省略可）
-UI.Talk.Step3,3 殿上へ
+UI.Talk.Step3,3 謁見の間へ
 UI.Talk.GroupAuthors,報告者
 UI.Talk.GroupOfficers,教廷の重臣（位階順）
 UI.Talk.More,他（{N}人）
@@ -473,8 +473,8 @@ UI.Talk.NoTopic,議題なし
 UI.Talk.NoTopicSub,協議のみ、裁決はしない
 UI.Talk.ByWho,{Who}の報告
 UI.Talk.Back,前へ
-UI.Talk.UsesOnEnter,殿上に入ると謁見を1回消費（残り{N}）
-UI.Talk.Enter,殿上へ
+UI.Talk.UsesOnEnter,謁見の間に入ると謁見を1回消費（残り{N}）
+UI.Talk.Enter,謁見の間へ
 UI.Talk.KeyRight,右クリック
 UI.Talk.KeyRightDo,発言 / 人物：操作メニュー
 UI.Talk.KeySpace,スペース

@@ -243,7 +243,7 @@ UI.Person.Towns,同乡
 UI.Person.Others,其他
 UI.Person.AndMore,还有 {N} 人
 UI.Person.Family,家人
-UI.Person.ToFamily,族谱 ›
+UI.Person.ToFamily,家族树 ›
 UI.Person.BornIn,生于{City}
 UI.Person.FatherIs,父 {Name}
 UI.Person.MotherIs,母 {Name}
@@ -292,7 +292,7 @@ UI.Person.Term.Morale,心气
 UI.Person.Term.Morale.Tip,生活是否顺心；过低会抗命、出走
 
 # 族谱
-UI.Person.Tree,族谱
+UI.Person.Tree,家族树
 UI.Person.TreeHead,族长 {Name}
 UI.Person.TreeCount,四代 {N} 人
 UI.Person.TreeParents,父母
