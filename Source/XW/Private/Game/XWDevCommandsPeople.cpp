@@ -2,6 +2,7 @@
 
 // 开发命令 · 朝廷与对话、年报、指令与观察、规则 AI、外交令、怪物、人物、听令、亲族与家族、移动、落叶
 #include "Game/XWDevCommands.h"
+#include "World/Memorials.h"
 
 namespace
 {
@@ -93,6 +94,15 @@ namespace
 		{
 			XW_DEV_LOG(TEXT("  case %d %s%s memorials %d owner %s suggest %s"), C->Thread, *C->Kind.ToString(), C->bSudden ? TEXT(" (sudden)") : TEXT(""), C->Memorials.Num(),
 				C->Owner.IsSet() ? *XWNetwork::GetNodeName(World, FNetNode::Of(C->Owner)) : TEXT("-"), *XWCases::SuggestFor(World, *C).ToString());
+			for (int32 Id : C->Memorials)   // 一卷里每一本：事由、状态、带的提议、能不能「改」（查修改后批准用）
+			{
+				const FMemorial* M = XWMemorials::Find(World, Id);
+				if (!M) { XW_DEV_LOG(TEXT("    memorial %d missing"), Id); continue; }
+				FString Why;
+				const bool bAmend = XWMemorials::CanRescript(World, Civ, Id, EMemorialVerdict::Amend, &Why);
+				XW_DEV_LOG(TEXT("    memorial %d %s status %s case %d proposal %s bundle %d amend %s"), Id, *M->Cause.ToString(), GetMemorialStatusId(M->Status), M->Case,
+					M->Proposal.IsSet() ? *M->Proposal.Id.ToString() : TEXT("-"), M->Bundle.Num(), bAmend ? TEXT("ok") : *Why);
+			}
 		}
 	}
 

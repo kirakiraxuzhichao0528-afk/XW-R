@@ -361,6 +361,9 @@ namespace Shared
 				TArray<FDistrictHandle> Ds;
 				World.GetDistricts().GetDistrictsOf(C, Ds);
 				for (FDistrictHandle H : Ds) { const FDistrict* D = World.GetDistricts().Find(H); if (D && XWBuilding::FindNext(D->Building)) { return true; } }
+				TArray<FCityPlanItem> Suggested;   // 献策能列的新区域、神迹（谕令单的营建项同这一份）
+				XWCityPlans::Suggest(World, C, Suggested);
+				if (Suggested.Num() > 0) { return true; }
 			}
 			return false;
 		}

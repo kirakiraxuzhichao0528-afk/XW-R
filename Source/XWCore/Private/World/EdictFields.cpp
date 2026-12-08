@@ -13,6 +13,7 @@
 #include "Progress/ProgressTree.h"
 #include "World/Bonds.h"
 #include "World/Captives.h"
+#include "World/CityPlans.h"
 #include "World/Documents.h"
 #include "World/Family.h"
 #include "World/Holdings.h"
@@ -345,9 +346,24 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 	}
 
 	/** 营建：这座分城里各栋楼的下一级（原地升级） */
+	FText PlanName(const FCityPlanItem& I) { return FText::FromString(XWCityPlans::Describe(I)); }
+
+	/** 营建能插的项：先列城主献策那一份（新区域、神迹带格，和营建祈愿同一套挑法），再补已有楼的升级 */
 	void PlanChoices(const FXWWorld& World, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
 	{
 		if (!Draft.TargetCity.IsSet()) { return; }
+		TArray<FCityPlanItem> Suggested;
+		XWCityPlans::Suggest(World, Draft.TargetCity, Suggested);
+		for (const FCityPlanItem& I : Suggested)
+		{
+			if (XWCityPlans::IsDone(World, Draft.TargetCity, I)) { continue; }
+			FEdictChoice C;
+			C.Slot = static_cast<int32>(I.Kind);
+			C.Id = I.Id;
+			C.Tile = I.Tile;
+			C.Name = PlanName(I);
+			Out.Add(MoveTemp(C));
+		}
 		TArray<FDistrictHandle> Ds;
 		World.GetDistricts().GetDistrictsOf(Draft.TargetCity, Ds);
 		for (FDistrictHandle H : Ds)
@@ -355,6 +371,7 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 			const FDistrict* D = World.GetDistricts().Find(H);
 			const FBuildingDef* Next = D ? XWBuilding::FindNext(D->Building) : nullptr;
 			if (!Next) { continue; }
+			if (Out.ContainsByPredicate([Next](const FEdictChoice& X) { return X.Slot == static_cast<int32>(ECityPlanKind::Building) && X.Id == Next->Id; })) { continue; }   // 献策里已列
 			FEdictChoice C;
 			C.Slot = static_cast<int32>(ECityPlanKind::Building);
 			C.Id = Next->Id;
@@ -471,8 +488,13 @@ void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef
 	{
 		TArray<FCityHandle> Own;
 		World.GetCities().GetCitiesOf(Civ, Own);
-		for (FCityHandle H : Own) { FEdictChoice C; C.City = H; C.Name = CityName(World, H); Out.Add(MoveTemp(C)); }
-		const bool bOwnOnly = Def.Id == FName(TEXT("Relief"));   // 赈灾只能给本国的城（检查同一条线：EdictChecks）
+		const bool bConstruct = Def.Id == FName(TEXT("Construct"));   // 营建只给本国分城（首都的营建走职守「首都营建」；检查同一条线：EdictChecks）
+		for (FCityHandle H : Own)
+		{
+			if (bConstruct) { const FCity* City = World.GetCities().Find(H); if (!City || City->bIsCapital) { continue; } }
+			FEdictChoice C; C.City = H; C.Name = CityName(World, H); Out.Add(MoveTemp(C));
+		}
+		const bool bOwnOnly = Def.Id == FName(TEXT("Relief")) || bConstruct;   // 赈灾、营建只能给本国的城（检查同一条线：EdictChecks）
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
 		{
 			if (O == Civ || bOwnOnly || !Met(World, Civ, O)) { return; }   // 别国的城只列接触过的国
@@ -528,7 +550,7 @@ void ApplyField(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, F
 	else if (Field == FOtherCiv) { Draft.TargetCiv = Choice.Civ; }
 	else if (Field == FMode || Field == FRank || Field == FCase) { Draft.Slot = Choice.Slot; }
 	else if (Field == FFief) { Draft.TargetCity = Choice.City; }
-	else if (Field == FPlan) { Draft.Slot = Choice.Slot; Draft.Ids.Reset(); Draft.Ids.Add(Choice.Id); Draft.Tile = INDEX_NONE; }
+	else if (Field == FPlan) { Draft.Slot = Choice.Slot; Draft.Ids.Reset(); Draft.Ids.Add(Choice.Id); Draft.Tile = Choice.Tile; }
 }
 
 bool IsFieldSet(const FEdictDef& Def, FName Field, const FXWCommand& Draft)
@@ -549,7 +571,7 @@ bool IsPicked(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, con
 {
 	if (Field == FOffice || Field == FPolicy || Field == FLuxury) { return Draft.Id == Choice.Id; }
 	if (Field == FDuty || Field == FGoods || Field == FStar) { return Draft.Ids.Num() > 0 && Draft.Ids[0] == Choice.Id; }
-	if (Field == FPlan) { return Draft.Ids.Num() > 0 && Draft.Ids[0] == Choice.Id && Draft.Slot == Choice.Slot; }
+	if (Field == FPlan) { return Draft.Ids.Num() > 0 && Draft.Ids[0] == Choice.Id && Draft.Slot == Choice.Slot && Draft.Tile == Choice.Tile; }
 	if (Field == FItem) { return Draft.Item == Choice.Item; }
 	if (Field == FPartner || Field == FOfficer) { return Draft.People.Num() > 0 && Draft.People[0] == Choice.Person; }
 	if (Field == FOtherCiv) { return Draft.TargetCiv == Choice.Civ; }

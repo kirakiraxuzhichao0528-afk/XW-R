@@ -1418,10 +1418,16 @@ namespace XWC3EdictImpl
 		for (int32 M : C->Memorials)
 		{
 			FXWCommand P;
-			if (!XWMemorials::CanRescript(*W, XWC3Court::YogCiv(), M, EMemorialVerdict::Amend)) { continue; }   // 只挑还没批的那一本（同一卷里以前批过、作罢的也带提议，挑到它规则层查不到、下达灰着「没有该份奏章」）
 			if (!XWMemorials::GetProposal(*W, M, EMemorialVerdict::Approve, P)) { continue; }
 			const FEdictDef* D = P.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(P.Id) : XWEdicts::FindByVerb(P.Verb);
 			if (!D) { continue; }
+			FString Why;   // 只挑还能改的那一本（同一卷里以前批过、作罢的也带提议）；挑不上的记一行，查「无可修改的敕令」用
+			if (!XWMemorials::CanRescript(*W, XWC3Court::YogCiv(), M, EMemorialVerdict::Amend, &Why))
+			{
+				const FMemorial* Mem = XWMemorials::Find(*W, M);
+				UE_LOG(LogXW, Log, TEXT("[XW.UI] amend thread %d memorial %d (%s, status %s) refused: %s"), InThread, M, Mem ? *Mem->Cause.ToString() : TEXT("-"), Mem ? GetMemorialStatusId(Mem->Status) : TEXT("-"), *Why);
+				continue;
+			}
 			Out = P;
 			Out.Id = D->Id;
 			return M;

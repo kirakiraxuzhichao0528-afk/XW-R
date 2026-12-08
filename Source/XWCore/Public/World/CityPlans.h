@@ -92,7 +92,7 @@ namespace XWCityPlans
 	XWCORE_API bool IsDone(const FXWWorld& World, FCityHandle City, const FCityPlanItem& Item);
 	/** 这一项的 Id 在表里有没有（敕令「营建」查） */
 	XWCORE_API bool IsKnown(const FCityPlanItem& Item);
-	/** 给人看：「学院（格 123）」 */
+	/** 给人看：只写名字（「学院」），不写格号 */
 	XWCORE_API FString Describe(const FCityPlanItem& Item);
 
 	/**

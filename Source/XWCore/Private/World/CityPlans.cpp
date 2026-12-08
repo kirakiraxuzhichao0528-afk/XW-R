@@ -125,7 +125,7 @@ FString Describe(const FCityPlanItem& Item)
 	if (Item.Kind == ECityPlanKind::District || Item.Kind == ECityPlanKind::Building) { if (const FBuildingDef* D = XWBuilding::Find(Item.Id)) { Name = D->DisplayName; } }
 	if (Item.Kind == ECityPlanKind::Wonder) { if (const FWonderDef* D = XWWonder::Find(Item.Id)) { Name = D->DisplayName; } }
 	if (Item.Kind == ECityPlanKind::Improvement) { if (const FImprovementDef* D = XWImprovements::Find(Item.Id)) { Name = D->DisplayName; } }
-	return Item.Tile != INDEX_NONE ? FString::Printf(TEXT("%s (%d)"), *Name, Item.Tile) : Name;
+	return Name;   // 格号不给玩家看（营建祈愿、城市页、规则兜底的理由都用这一句）
 }
 
 void SetSuggester(FPlanSuggester InSuggester)

@@ -95,6 +95,8 @@ struct FEdictChoice
 	FCivilizationHandle Civ;
 	FName Id;
 	int32 Slot = INDEX_NONE;
+	/** 营建的新区域、神迹落在哪一格（别的栏不用） */
+	int32 Tile = INDEX_NONE;
 	FItemHandle Item;
 	FText Name;
 	FText Sub;
