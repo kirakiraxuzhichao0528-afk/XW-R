@@ -703,7 +703,7 @@ namespace XWC3HudImpl
 				{
 					bool bE = false;
 					const FText R = Research(*Wd, Tr, bE);
-					T.Rows.Add(Label(FText::Format(FText::FromString(TEXT("{0}\uff1a{1}")), FText::FromString(GetProgressTreeName(Tr)), bE ? XWText::Get(TEXT("UI.Hud.TechNoneRule")) : R), Sans(ESize::M), bE ? Bad : XWTheme::Text, true, 320.f));
+					T.Rows.Add(Label(XWTheme::Fmt(TEXT("Common.LabelValue"), TEXT("Label"), FText::FromString(GetProgressTreeName(Tr)), TEXT("Value"), bE ? XWText::Get(TEXT("UI.Hud.TechNoneRule")) : R), Sans(ESize::M), bE ? Bad : XWTheme::Text, true, 300.f));
 				}
 				return T;
 			}, FSimpleDelegate::CreateStatic(&XWC3Court::OpenStarChart));

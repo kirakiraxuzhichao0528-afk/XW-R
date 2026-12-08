@@ -23,6 +23,7 @@ Widgets.Confirm,確認
 Widgets.VersionFmt,虚無之前 v{Version}
 
 Common.ListSep,、
+Common.LabelValue,{Label}：{Value}
 Common.QuestionMark,？
 Demo.Coastal,海に面する
 Demo.DefaultCapitalName,ヨグの都

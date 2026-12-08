@@ -2,6 +2,7 @@
 # 游戏界面：HUD、布告、剧情、视角条、失败画面等（日语版 T-3 从 LOCTEXT 迁来）
 
 Common.ListSep,、
+Common.LabelValue,{Label}：{Value}
 Common.QuestionMark,？
 
 Demo.AutosaveFailed,自动存档失败

@@ -658,7 +658,6 @@ Report.VolcanoSeen,全知にて見ゆ：その一帯の火山が活発化、噴�
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
 Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、失敗 {Failed} 件
 Report.DelegatedKind,{Kind} {N} 件
-Report.DelegatedSep,、
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者
 # 群議の場（2.0 落地 C1-7）；台詞は仮、シナリオ確定後にまとめて書き直す

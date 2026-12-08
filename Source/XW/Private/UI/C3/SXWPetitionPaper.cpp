@@ -68,7 +68,7 @@ namespace XWC3Petition
 		}
 		Body->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 8.f)[Sep()];
 		const FText Owner = Case->Owner.IsSet() ? Who(Case->Owner) : XWText::Get(TEXT("UI.Memorials.Nobody"));
-		Body->AddSlot().AutoHeight()[Label(FText::FromString(XWText::Get(TEXT("UI.Memorials.Owner")).ToString() + TEXT("  ") + Owner.ToString()), Sans(ESize::M), Cream)];
+		Body->AddSlot().AutoHeight()[Label(XWTheme::Fmt(TEXT("Common.LabelValue"), TEXT("Label"), XWText::Get(TEXT("UI.Memorials.Owner")), TEXT("Value"), Owner), Sans(ESize::M), Cream)];
 		if (!Case->Suggest.IsNone())
 		{
 			Body->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)

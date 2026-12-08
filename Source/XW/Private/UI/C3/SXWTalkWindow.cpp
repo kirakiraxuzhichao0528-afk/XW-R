@@ -244,7 +244,7 @@ namespace XWC3TalkImpl
 			Bubble->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)
 			[
 				SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FLinearColor(0.f, 0.f, 0.f, 0.25f)).Padding(FMargin(8.f, 4.f))
-				[Label(FText::FromString(SpeakerName(D, Q.Speaker).ToString() + TEXT("\uff1a") + QT), Sans(ESize::S), Dim)]
+				[Label(XWTheme::Fmt(TEXT("Common.LabelValue"), TEXT("Label"), SpeakerName(D, Q.Speaker), TEXT("Value"), FText::FromString(QT)), Sans(ESize::S), Dim)]
 			];
 		}
 		Bubble->AddSlot().AutoHeight()[Label(FText::FromString(Said), Sans(ESize::ExtraLarge), bHost ? GodText : Cream, true, 520.f)];
@@ -454,7 +454,7 @@ namespace XWC3TalkImpl
 				Chips->AddSlot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)
 				[
 					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f).OnClicked_Lambda([]() { QuoteLine() = INDEX_NONE; return FReply::Handled(); })
-					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(10.f, 4.f))[Label(FText::FromString(XWText::Get(TEXT("UI.Talk.Quote")).ToString() + TEXT(" ") + SpeakerName(*D, D->Lines[QuoteLine()].Speaker).ToString() + TEXT("\uff1a") + QT + TEXT("  ×")), Sans(ESize::S), Cream)]]
+					[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Panel2).Padding(FMargin(10.f, 4.f))[Label(FText::FromString(XWTheme::Fmt(TEXT("UI.Talk.QuoteLine"), TEXT("Who"), SpeakerName(*D, D->Lines[QuoteLine()].Speaker), TEXT("Text"), FText::FromString(QT)).ToString() + TEXT("  ") + TEXT("\u00D7")), Sans(ESize::S), Cream)]]
 				];
 			}
 			if (Target().IsSet())

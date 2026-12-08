@@ -554,7 +554,7 @@ namespace XWC3EdictImpl
 		if (!E.Budget.IsNone())
 		{
 			const FString B = E.Budget.ToString();
-			const FLinearColor BC = B == TEXT("Short") ? Red : B == TEXT("Tight") ? Gold : Col;
+			const FLinearColor BC = B == TEXT("Short") ? WarnMajor : B == TEXT("Tight") ? WarnMinor : Col;   // 钱不够重要、偏紧次要
 			V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(XWText::Get(*(TEXT("UI.Edict.Budget") + B)), Sans(ESize::M), BC)];
 		}
 		if (E.bInstant && E.City.IsSet() && E.Amount > 0.f)

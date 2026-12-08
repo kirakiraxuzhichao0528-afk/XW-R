@@ -497,7 +497,7 @@ namespace XWC3RegimeImpl
 		}
 		if (List.Num() == 0) { Box->AddSlot().AutoHeight()[Small(T(TEXT("UI.Regime.NoDuties")))]; }
 		OutSummary = bOutRed && GraftCity.IsSet() ? XWTheme::Fmt(TEXT("UI.Regime.GraftLine"), TEXT("City"), CityName(W, GraftCity))
-			: bOutRed ? T(TEXT("UI.Regime.ExposedLine")) : FText::FromString(FString::Join(Names, TEXT(" · ")));
+			: bOutRed ? T(TEXT("UI.Regime.ExposedLine")) : FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))));
 		return Box;
 	}
 
@@ -516,7 +516,7 @@ namespace XWC3RegimeImpl
 		TSharedRef<SVerticalBox> HeadText = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Label(InstName(D->Id), Kai(ESize::Heading3, true), Cream)]
 			+ SVerticalBox::Slot().AutoHeight()[Small(HeadLine)];
-		if (Kinds.Num() > 0) { HeadText->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Regime.InstCases"), TEXT("Kinds"), FText::FromString(FString::Join(Kinds, TEXT(" · ")))), XWTheme::Text)]; }
+		if (Kinds.Num() > 0) { HeadText->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Regime.InstCases"), TEXT("Kinds"), FText::FromString(FString::Join(Kinds, *XWText::Str(TEXT("Common.ListSep"))))), XWTheme::Text)]; }
 		HeadBox->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)
 		[
 			SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(Line2).Padding(1.5f)

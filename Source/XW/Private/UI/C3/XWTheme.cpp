@@ -47,6 +47,8 @@ namespace XWTheme
 	const FLinearColor Good      = Hex(0x9f, 0xd0, 0x8a);
 	const FLinearColor Up        = Hex(0x8f, 0xe0, 0xa6);
 	const FLinearColor Bad       = Hex(0xff, 0x8a, 0x96);
+	const FLinearColor WarnMajor = Hex(0xff, 0x8a, 0x96);
+	const FLinearColor WarnMinor = Hex(0xf2, 0x9a, 0x4a);
 	const FLinearColor WoodDark  = Hex(0x2a, 0x1a, 0x10);
 	const FLinearColor WoodLine  = Hex(0x8a, 0x6a, 0x40);
 	const FLinearColor WoodText  = Hex(0x6b, 0x52, 0x36);

@@ -137,7 +137,9 @@ namespace XWC3
 		FText Flavor;
 		FText PinnedLabel;
 	};
-	TSharedRef<SWidget> TipBox(const FTipContent& Content, TAttribute<bool> bPinned = false, float Width = 300.f);
+	/** 悬停提示框统一宽（设计稿像素，照文明 6「提示框统一最大宽、正文在框里折行」）：去掉左右内边距正文宽 304，行里的字折行宽不要超过 300 */
+	constexpr float TipWidth = 340.f;
+	TSharedRef<SWidget> TipBox(const FTipContent& Content, TAttribute<bool> bPinned = false, float Width = TipWidth);
 
 	/** 悬停内容的工厂：Level 是要出的这一层（1 或 2），第 2 层里的名词不再出提示 */
 	using FTipFactory = TFunction<FTipContent(int32 Level)>;

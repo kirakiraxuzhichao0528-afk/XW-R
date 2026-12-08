@@ -167,7 +167,7 @@ namespace
 				Parts.Add(XWText::Fmt(TEXT("Report.DelegatedKind"), TEXT("Kind"), FText::FromString(Kind ? Kind->DisplayName : K.Key.ToString()), TEXT("N"), XWText::Int(K.Value)));
 			}
 			const FString Title = XWText::Fmt(TEXT("Report.Delegated"), TEXT("Who"), FText::FromString(D ? D->Name : FString()), TEXT("Done"), XWText::Int(A.Done), TEXT("Failed"), XWText::Int(A.Failed));
-			const FString Sub = FString::Join(Parts, *XWText::Str(TEXT("Report.DelegatedSep")));
+			const FString Sub = FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
 			FYearReportLine& L = Add(Out, EYearReportColumn::Orders, Title + TEXT(" ") + Sub);
 			L.Title = Title;
 			L.Sub = Sub;

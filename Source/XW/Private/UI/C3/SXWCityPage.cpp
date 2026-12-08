@@ -665,7 +665,7 @@ namespace XWC3CityImpl
 			ReadList.Add(Readout(TEXT("city/i-pop"), T(TEXT("UI.City.PopHousing")), FText::Format(FText::FromString(TEXT("{0} / {1}")), I(Pop), N0(C.Housing)),
 				Pop >= C.Housing ? Bad : Cream, TipOf(T(TEXT("UI.City.PopHousing")), { XWTheme::Fmt(TEXT("UI.City.HousingTip"), TEXT("Base"), N0(C.BaseHousing), TEXT("More"), N0(C.Housing - C.BaseHousing)) })));
 			ReadList.Add(Readout(TEXT("city/i-mood"), T(TEXT("UI.City.Morale")), FText::Format(FText::FromString(TEXT("{0} {1}")), Level, N0(M.Value)),
-				M.Level >= ESerenityLevel::Uneasy ? Bad : Cream, TipOf(T(TEXT("UI.City.Morale")), { XWTheme::Fmt(TEXT("UI.City.MoraleTip"), TEXT("Stances"), Sg(M.FromStances), TEXT("Moods"), Sg(M.FromMoods)) })));
+				M.Level >= ESerenityLevel::Turmoil ? WarnMajor : M.Level == ESerenityLevel::Uneasy ? WarnMinor : Cream, TipOf(T(TEXT("UI.City.Morale")), { XWTheme::Fmt(TEXT("UI.City.MoraleTip"), TEXT("Stances"), Sg(M.FromStances), TEXT("Moods"), Sg(M.FromMoods)) })));
 			ReadList.Add(Readout(TEXT("city/y-gold"), T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), N0(GoldAmt), Cream,
 				TipOf(T(C.bIsCapital ? TEXT("UI.City.Treasury") : TEXT("UI.City.Purse")), { XWTheme::Fmt(TEXT("UI.City.PurseGold"), TEXT("N"), N0(GoldAmt)), XWTheme::Fmt(TEXT("UI.City.PurseDivinity"), TEXT("N"), N0(Div)) })));
 		}
@@ -1252,7 +1252,7 @@ namespace XWC3CityImpl
 			const FText Arrow = FText::GetEmpty();   // 升降写在括号里（按档），不另画箭头
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
 				[Label(Last ? XWTheme::Fmt(TEXT("UI.City.MoraleHead"), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)), TEXT("N"), N0(M.Value), TEXT("Arrow"), Arrow, TEXT("Last"), I(Last->Morale), TEXT("Delta"), Change(static_cast<int32>(M.Level), Last->Morale))
-					: FText::Format(FText::FromString(TEXT("{0} {1}")), FText::FromString(GetSerenityLevelName(M.Level)), N0(M.Value)), Sans(ESize::M), M.Level >= ESerenityLevel::Uneasy ? Bad : Cream)];
+					: FText::Format(FText::FromString(TEXT("{0} {1}")), FText::FromString(GetSerenityLevelName(M.Level)), N0(M.Value)), Sans(ESize::M), M.Level >= ESerenityLevel::Turmoil ? WarnMajor : M.Level == ESerenityLevel::Uneasy ? WarnMinor : Cream)];
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[Label(XWTheme::Fmt(TEXT("UI.City.MoraleSummary"), TEXT("Civ"), Poll.LeaningTo.IsSet() ? CivName(W, Poll.LeaningTo) : T(TEXT("UI.City.None")), TEXT("Risk"), T(RiskKey), TEXT("Cult"), I(Last ? Last->CultPct : 0)), Sans(ESize::M), Dim)];
 		}

@@ -755,7 +755,7 @@ namespace XWC3
 			void Construct(const FArguments& A)
 			{
 				Alert = A._Alert;
-				const FLinearColor C = Alert.bRed ? Red : Gold;
+				const FLinearColor C = Alert.bRed ? Red : WarnMinor;   // 警告两级：最急红、要紧橙
 				TSharedRef<SOverlay> O = SNew(SOverlay)
 					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 					[SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)[SNew(SImage).Image(Image(Alert.Icon.Contains(TEXT("/")) ? Alert.Icon : TEXT("alert/") + Alert.Icon)).ColorAndOpacity(FSlateColor(Cream))]];
@@ -774,7 +774,7 @@ namespace XWC3
 			}
 			virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& Geo, const FSlateRect& Cull, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle& Style, bool bParentEnabled) const override
 			{
-				const FLinearColor C = Alert.bRed ? Red : Gold;
+				const FLinearColor C = Alert.bRed ? Red : WarnMinor;   // 警告两级：最急红、要紧橙
 				const FVector2f Ctr = FVector2f(Geo.GetLocalSize()) * 0.5f;
 				if (IsHovered()) { PaintCircle(Out, Layer, Geo, Ctr, 29.f, WithAlpha(C, 0.35f)); }
 				PaintCircle(Out, Layer, Geo, Ctr, 22.f, C);      // 外 2px 色环
@@ -789,7 +789,7 @@ namespace XWC3
 					FTipContent T; T.Title = Alert.Line;
 					for (int32 I = 0; I < Alert.More.Num() && I < 5; ++I) { T.Rows.Add(Label(Alert.More[I], Sans(ESize::S), XWTheme::Text, true, 260.f)); }
 					if (Alert.More.Num() > 5) { T.Rows.Add(Label(FText::Format(XWText::Get(TEXT("UI.Hud.AlertMore")), FText::AsNumber(Alert.More.Num() - 5)), Sans(ESize::ExtraSmall), Dim)); }
-					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false, 280.f), Geo, SharedThis(this)); }
+					if (TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false)) { Host->ShowTip(1, TipBox(T, false), Geo, SharedThis(this)); }
 				}
 			}
 			virtual FReply OnMouseButtonDown(const FGeometry& Geo, const FPointerEvent& E) override

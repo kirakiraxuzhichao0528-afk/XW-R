@@ -43,6 +43,9 @@ namespace XWTheme
 	extern const FLinearColor Good;       // #9fd08a
 	extern const FLinearColor Up;         // #8fe0a6
 	extern const FLinearColor Bad;        // #ff8a96
+	// 警告分两级（照文明 6 WarningMajor / WarningMinor）：重要 = 挡着玩家或要出大事（缺粮、暴乱、宣战、钱不够）；次要 = 要留意（偏紧、不安、闲着）
+	extern const FLinearColor WarnMajor;  // = Bad，字；图标、圆点用 Red
+	extern const FLinearColor WarnMinor;  // #f29a4a 橙，和标题金分开
 	extern const FLinearColor WoodDark;   // #2a1a10
 	extern const FLinearColor WoodLine;   // #8a6a40
 	extern const FLinearColor WoodText;   // #6b5236

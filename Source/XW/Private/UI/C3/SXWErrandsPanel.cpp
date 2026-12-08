@@ -366,7 +366,7 @@ namespace XWC3ErrandsImpl
 			// 后面没有机构名时不写分隔点（「0 桩 ·」）
 			const FText Sum = Duty.Num() == 0 || Insts.Num() == 0 ? XWTheme::Fmt(TEXT("UI.Errands.SumTotal"), TEXT("N"), Int(Duty.Num()))
 				: Duty.Num() == 1 ? XWTheme::Fmt(TEXT("UI.Errands.DutyOne"), TEXT("Title"), Title(W, *Duty[0]), TEXT("Inst"), FText::FromString(Insts[0]))
-				: XWTheme::Fmt(TEXT("UI.Errands.DutySum"), TEXT("N"), Int(Duty.Num()), TEXT("Insts"), FText::FromString(FString::Join(Insts, TEXT(" · "))));
+				: XWTheme::Fmt(TEXT("UI.Errands.DutySum"), TEXT("N"), Int(Duty.Num()), TEXT("Insts"), FText::FromString(FString::Join(Insts, *XWText::Str(TEXT("Common.ListSep")))));
 			Box->AddSlot().AutoHeight()[Fold(T(TEXT("UI.Errands.GroupDuty")), Sum, false, false, B)];
 		}
 		// E4 近 5 年已完成（按年再分，最近一年默认展开）

@@ -309,7 +309,7 @@ namespace XWC3MemorialsImpl
 					[SNew(SPetitionCard).Icon(XWC3Court::KindIcon(C)).Title(XWC3Court::ShortName(C)).bUrgent(C.bSudden).bHot(true)]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(CenterOffset(TipX, 492.f))
-				[TipBox(XWC3Memorials::CaseTip(C), false, 344.f)]);
+				[TipBox(XWC3Memorials::CaseTip(C), false)]);
 		}
 	};
 }

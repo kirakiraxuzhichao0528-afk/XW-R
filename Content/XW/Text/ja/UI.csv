@@ -416,7 +416,7 @@ UI.Talk.DocKind.DialogueLine,直接の発言
 UI.Talk.DocKind.InspectReport,調査報告
 UI.Talk.DocKind.SecretReport,密報
 UI.Talk.DocKind.Other,文書
-UI.Talk.Quote,引用
+UI.Talk.QuoteLine,引用 {Who}：{Text}
 UI.Talk.Target,対象：{Who}
 UI.Talk.NoteHint,添え書き（任意）
 UI.Talk.Send,発言
