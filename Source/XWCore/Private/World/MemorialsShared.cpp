@@ -272,6 +272,10 @@ namespace Shared
 			E.Count = Id;
 			XWEvents::Note(World, MoveTemp(E));
 		}
+		if (bArrived && Cause->bReadOnly && Cause->Form == EMemorialForm::Memo && World.IsPlayerControlled(Civ))   // 只阅的表（问候、谢恩、贺表）：递上来就由王阅掉、不进册，年报合成一行（用户 12-08 定；呈册时再扫一遍兜底）
+		{
+			Rescript(World, Id, EMemorialVerdict::Read, King, true);
+		}
 		return Id;
 	}
 
