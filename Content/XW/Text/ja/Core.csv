@@ -62,6 +62,7 @@ Command.PolicyNeedStar,必要：「{Star}」を灯す
 Edict.Estimate.DockPay,俸給を{Years}年停止（計{Gold}金貨）。化身への憎しみ +{Hate}
 Edict.Estimate.Recover,{Gold}金貨を国庫へ回収。化身への憎しみ +{Hate}
 Edict.Estimate.War,開戦：{Civ}の自国への関係 {Us}。自国が知る他の{N}か国の関係 各{Others}。自国民の絶望 +{Despair}（厭戦）
+Edict.Estimate.Guard,{Civ}と警戒状態に入る：{Years}年後に正式な宣戦が可能。警戒は自国だけが解除でき、両国の関係は変わらない
 Command.NoCity,その都市はない
 Command.NoCivilization,命令する人がどの国にも属していない
 Command.NoCivilization2,どの国にも属さない人はこの命令で都市を築けない（国のない人は自分たちで集まって国を興す）

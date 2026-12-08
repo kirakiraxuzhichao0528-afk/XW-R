@@ -942,6 +942,12 @@ FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FX
 		const FCivilization* T = World.GetEntities().FindCivilization(Command.TargetCiv);
 		E.Effect = XWText::Fmt(TEXT("Edict.Estimate.War"), TEXT("Civ"), FText::FromString(T ? T->Name : FString()), TEXT("Us"), XWText::Int(FMath::RoundToInt(Us)), TEXT("N"), XWText::Int(NOthers), TEXT("Others"), XWText::Int(FMath::RoundToInt(Others)), TEXT("Despair"), XWText::Int(FMath::RoundToInt(Despair)));
 	}
+	if (Def->Id == FName(TEXT("Guard")) && Command.TargetCiv.IsSet())   // 戒备：几年后能正式宣战（Diplomacy.cpp 正式宣战要戒备满 GuardTurnsBeforeWar 回合）
+	{
+		const int32 Years = FMath::Max(1, FMath::CeilToInt(static_cast<float>(World.DiplomacyParams.GuardTurnsBeforeWar) / FMath::Max(1, World.AgingParams.TurnsPerYear)));
+		const FCivilization* T = World.GetEntities().FindCivilization(Command.TargetCiv);
+		E.Effect = XWText::Fmt(TEXT("Edict.Estimate.Guard"), TEXT("Civ"), FText::FromString(T ? T->Name : FString()), TEXT("Years"), XWText::Int(Years));
+	}
 	if (Command.Target.IsSet())   // 对人的赏罚写出数（照文明：预计要有数，不只写「立即生效」）
 	{
 		const FRevenueParams& RP = XWParams::Get<FRevenueParams>();
