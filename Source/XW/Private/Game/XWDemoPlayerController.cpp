@@ -151,6 +151,9 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(MapBannerRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
+	// ⚠️ 选首都那一层的状态是静态的：「返回地图设置」、回标题都直接换关卡，不收掉的话读档进局后 Esc 还会落到它那里（问回不回地图设置）
+	bCapitalPicking = false;
+	XWC3Capital::End();
 
 	// ⚠️ 界面缩放写在 CDO 上，编辑器内退出游戏要还原，否则留在编辑器进程里
 	UXWGameUserSettings::RestoreEditorUIScale();

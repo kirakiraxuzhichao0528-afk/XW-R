@@ -212,8 +212,8 @@ void FXWC3Wizard::Tick()
 	if (!bHasResult && LaunchedRevision < 0) { Launch(); }
 	else if (!bGenerating && Revision != LaunchedRevision && FPlatformTime::Seconds() - LastChange >= WizardRegenDelay) { Launch(); }
 
-	// 美术页：地图好了、参数停 0.4 秒后重建 3D 预览；先让「重建中……」推出去一轮，下一轮再真正重建（重建是同步的，会卡住这一帧）
-	if (Page != PageLook || !IsValidForStart()) { bRebuildPending = false; return; }
+	// 两页都看 3D 预览（24-5 甲）：地图好了、参数停 0.4 秒后重建；先让「重建中……」推出去一轮，下一轮再真正重建（重建是同步的，会卡住这一帧）
+	if (!IsValidForStart()) { bRebuildPending = false; return; }
 	if (Latest.Revision == BuiltMapRevision && RenderRevision == BuiltRenderRevision) { return; }
 	if (FPlatformTime::Seconds() - LastRenderChange < WizardPreviewDelay) { return; }
 	if (!bRebuildPending) { bRebuildPending = true; LastRenderChange = FPlatformTime::Seconds() - WizardPreviewDelay + 0.15; return; }

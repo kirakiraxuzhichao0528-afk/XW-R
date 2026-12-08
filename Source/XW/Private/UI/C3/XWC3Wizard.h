@@ -19,7 +19,7 @@ struct FXWRenderSettings;
  *
  * | 页 | 内容 |
  * | --- | --- |
- * | 地图 | 常用几项在上（种子、尺寸、陆地、山与丘陵、河、资源）；其余照参数表的分组折进「细调」；藏起来的（细调组里给开发调的、过期的）不出，控制台变量 `xw.WizardAllParams 1` 时也列出来；右边 2D 预览（视图可切）、统计、能不能开局 |
+ * | 地图 | 常用几项在上（种子、尺寸、陆地、山与丘陵、河、资源）；其余照参数表的分组折进「细调」；藏起来的（细调组里给开发调的、过期的）不出，控制台变量 `xw.WizardAllParams 1` 时也列出来；右边露出 3D 地图（地图生成好、参数停 0.4 秒后重建，同美术页）、能不能开局；2D 预览（视图可切）只进话题，不给玩家 |
  * | 美术 | 美术参数（藏起来的同上）；右边露出 3D 地图（参数停 0.4 秒后重建） |
  *
  * 生成放后台线程（改完停 0.25 秒才发起，结果带版本号，回来时不是最新的就丢）；预览转成 PNG（base64）放进话题。
@@ -81,7 +81,7 @@ private:
 	XWMapGenDebug::EMapGenDebugView View = XWMapGenDebug::EMapGenDebugView::HexFinal;
 	FString PreviewPng;
 
-	// 美术页 3D 预览
+	// 3D 预览（两页都重建）
 	int32 RenderRevision = 0;
 	int32 BuiltRenderRevision = -1;
 	int32 BuiltMapRevision = -1;
