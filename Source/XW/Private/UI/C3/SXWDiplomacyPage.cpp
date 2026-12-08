@@ -740,7 +740,7 @@ namespace XWC3DiploImpl
 		FText What = XWText::Get(*K);
 		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::City && R->City.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, CityName(R->City)); }
 		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::Person && R->Person.IsSet()) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, PersonName(R->Person)); }
-		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::Gold) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, XWText::Int(FMath::RoundToInt(R->Amount))); }
+		if (static_cast<EWarGoalKind>(R->Kind) == EWarGoalKind::Gold) { What = FText::Format(FText::FromString(TEXT("{0} · {1}")), What, XWTheme::Fmt(TEXT("Edict.WarGoal.Gold"), TEXT("N"), XWText::Int(FMath::RoundToInt(R->Amount)))); }   // 写单位「2312 金币」，同谕令单的战争目标栏
 		const bool bTaken = W() && XWPacts::IsGoalTaken(*W(), *R);
 		return Fmt(TEXT("UI.Diplo.GoalLine"), TEXT("Goal"), What, TEXT("State"), XWText::Get(bTaken ? TEXT("UI.Diplo.GoalTaken") : TEXT("UI.Diplo.GoalNotTaken")));
 	}

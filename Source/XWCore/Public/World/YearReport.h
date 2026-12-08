@@ -43,6 +43,8 @@ struct FYearReportLine
 	FName Icon;
 	int32 Tile = INDEX_NONE;
 	int32 Memorial = INDEX_NONE;
+	/** 战事行：对方那一国（点了开外交战事页选这一场） */
+	FCivilizationHandle Civ;
 	bool bUrgent = false;
 };
 

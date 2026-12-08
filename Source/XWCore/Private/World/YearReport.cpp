@@ -226,7 +226,8 @@ namespace
 			FYearReportLine& L = Add(Out, EYearReportColumn::Inform, Title + TEXT(" ") + Sub);
 			L.Title = Title;
 			L.Sub = Sub;
-			L.Icon = TEXT("Inform");   // 界面还没有战事的图标，先用知悉的
+			L.Icon = TEXT("War");   // 年报页画战事图标，点了开外交战事页
+			L.Civ = Other;
 		}
 	}
 }

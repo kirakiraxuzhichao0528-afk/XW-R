@@ -603,6 +603,7 @@ UI.YearReport.TabInform,一般の上奏
 UI.YearReport.GoRack,祈願欄 ›
 UI.YearReport.GoMap,地図 ›
 UI.YearReport.GoErrand,任務 ›
+UI.YearReport.GoWars,戦争 ›
 UI.YearReport.More,他{N}件
 UI.YearReport.Accounts,年次会計 {N}件
 UI.YearReport.Empty,特になし

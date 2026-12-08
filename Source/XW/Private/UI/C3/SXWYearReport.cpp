@@ -2,6 +2,7 @@
 
 #include "UI/C3/SXWYearReport.h"
 
+#include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWDocsPage.h"
 #include "UI/C3/SXWErrandsPanel.h"
 #include "UI/C3/SXWLayerHost.h"
@@ -171,6 +172,7 @@ namespace XWC3YearImpl
 		else if (I == TEXT("Volcano")) { Icon = TEXT("alert/volcano"); Go = XWText::Get(TEXT("UI.YearReport.GoMap")); }
 		else if (I == TEXT("News")) { Icon = TEXT("menu/locate"); Go = XWText::Get(TEXT("UI.YearReport.GoMap")); bGo = L.City.IsSet() || L.Tile != INDEX_NONE; }
 		else if (I == TEXT("Errand")) { Icon = TEXT("icon/g-summon"); Go = XWText::Get(TEXT("UI.YearReport.GoErrand")); }
+		else if (I == TEXT("War")) { Icon = TEXT("alert/war"); Go = XWText::Get(TEXT("UI.YearReport.GoWars")); }
 		else { Icon = TEXT("icon/g-docs"); }
 		const FText Title = AccountCount > 0 ? XWTheme::Fmt(TEXT("UI.YearReport.Accounts"), TEXT("N"), XWText::Int(AccountCount)) : FText::FromString(L.Title);
 		const FText Sub = AccountCount > 0 ? FText::GetEmpty() : FText::FromString(L.Sub);
@@ -183,6 +185,7 @@ namespace XWC3YearImpl
 			if (Ic == TEXT("Sudden") && XWC3Court::IsCourtDue()) { return; }   // 进临世处理
 			if (Ic == TEXT("Sudden") && Copy.Case != INDEX_NONE) { XWC3Docs::Carry(Copy.Case); XWC3Docs::OpenYear(); return; }   // 栏里那份亮金圈，开年里的突发页
 			if (Ic == TEXT("Errand")) { XWC3Errands::Open(); return; }   // 敕令进展：开差事面板
+			if (Ic == TEXT("War")) { XWC3Diplomacy::Open(XWC3Diplomacy::ETab::Wars, Copy.Civ); return; }   // 战事：开外交战事页选这一场
 			if (Copy.Memorial != INDEX_NONE && (Ic == TEXT("Inform") || Ic == TEXT("Account"))) { ShowMemorial(Copy.Memorial); return; }
 			const FXWWorld* W = XWC3Court::World();
 			const FCity* C = W && Copy.City.IsSet() ? W->GetCities().Find(Copy.City) : nullptr;
