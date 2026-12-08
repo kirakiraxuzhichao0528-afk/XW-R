@@ -618,7 +618,6 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (AXWDemoGameMode* Mode = GetDemoMode())
 		{
 			const bool bOk = Mode->LoadGameFrom(XWSaveFile::GetSlotPath(XWSaveFile::QuickSlot));
-			if (bOk) { if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false)) { Ui->ClearAll(); } }   // 读进来的是另一局：开着的面板、卡片收掉（常驻层留着）
 			ShowToast(bOk ? XWText::Get(TEXT("Demo.QuickLoaded"))
 				: XWText::Get(TEXT("Demo.QuickLoadFailed")), !bOk);
 		}
@@ -739,7 +738,7 @@ void AXWDemoPlayerController::RegisterShellHost()
 		{
 			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
 			if (!Mode) { return; }
-			if (Mode->LoadGameFrom(Path)) { XWC3ShellPages::CloseSaves(); WeakThis->ClosePauseMenu(); if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false)) { Ui->ClearAll(); } WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
+			if (Mode->LoadGameFrom(Path)) { XWC3ShellPages::CloseSaves(); WeakThis->ClosePauseMenu(); WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded"))); }   // 失败时菜单不关
 			else { WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true); }
 		});
 	};

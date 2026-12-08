@@ -34,6 +34,7 @@
 #include "World/CourtDay.h"
 #include "UI/C3/SXWCourtDialogs.h"
 #include "UI/C3/SXWCourtShell.h"
+#include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWEventCards.h"
 #include "UI/C3/SXWHud.h"
 #include "UI/C3/SXWYearReport.h"
@@ -760,6 +761,7 @@ bool AXWDemoGameMode::LoadGameFrom(const FString& Path)
 		return false;
 	}
 	if (!LoadWorldFromBytes(Bytes, Path)) { return false; }
+	if (TSharedPtr<SXWLayerHost> Ui = SXWLayerHost::Get(false)) { Ui->ClearAll(); }   // 读进来的是另一局：先收掉开着的整页、面板、卡片（常驻层留着），再照新局开界面——在临世里存的档要在下一行开回外壳，不能放到调用方读完之后清
 	ApplyC3Flow();   // 读档后新常驻层；在临世里直接开外壳（年报、大事卡不弹）
 	return true;
 }

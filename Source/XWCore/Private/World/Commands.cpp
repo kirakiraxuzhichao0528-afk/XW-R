@@ -1588,6 +1588,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(A);
 			const FCityHandle City = XWCivBirth::FoundCityAt(World, P->TileIndex, P->Civilization, MakeCityName(World, P->Civilization), A);
+			if (const FErrand* E = City.IsSet() ? XWErrands::FindActiveOf(World, A) : nullptr; E && E->Kind == FName(TEXT("FoundCity"))) { XWErrands::Finish(World, E->Id, true); }   // 城立起来当下就结掉建城差事（原来等下一次过年判，中间一年面板还写进行中）
 			return City.IsSet() ? Ok() : Fail(TEXT("BadSite"), XWText::Str(TEXT("Command.BadSite2")));
 		}
 		default: return ExecuteCityVerb(World, C, A);
