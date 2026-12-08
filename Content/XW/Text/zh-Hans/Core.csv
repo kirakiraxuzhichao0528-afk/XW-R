@@ -315,8 +315,8 @@ Personality.Tier.Quick,快速
 Personality.Tier.Standard,标准
 Personality.Trait,平时：{Text}
 Personality.TypeName,{Type} 型
-Production.AtTile,{Name}（地块 {Tile}）
-Production.Wonder,构筑神迹·{Name}（地块 {Tile}）
+Production.AtTile,{Name}
+Production.Wonder,构筑神迹 · {Name}
 
 Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）。平时：{Trait}压力大时：{Stress}
 

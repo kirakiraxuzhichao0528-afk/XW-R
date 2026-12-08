@@ -277,8 +277,8 @@ Personality.Tier.Quick,簡易
 Personality.Tier.Standard,標準
 Personality.Trait,普段：{Text}
 Personality.TypeName,{Type}型
-Production.AtTile,{Name}（マス {Tile}）
-Production.Wonder,構築神跡・{Name}（マス {Tile}）
+Production.AtTile,{Name}
+Production.Wonder,構築神跡・{Name}
 Prompt.Personality,性格：{Type}型（機能の序列 主機能 → 劣等機能：{Stack}）。普段：{Trait}追い詰められると：{Stress}
 Rule.Delegate.CannotDelegate,この仕事は委任できない
 Rule.Delegate.NoCiv,どの国にも属していない
