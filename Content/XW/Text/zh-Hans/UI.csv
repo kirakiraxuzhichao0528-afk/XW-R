@@ -426,6 +426,8 @@ UI.Talk.NeedIntent,需要：说法
 UI.Talk.Seats,在场
 UI.Talk.Invite,传人觐见
 UI.Talk.InviteLeft,传人觐见 · 剩 {N} 位
+UI.Talk.InviteAllHere,神官都已在场
+UI.Talk.InviteNoOfficials,尚无神官可传
 UI.Talk.Notice,公告
 UI.Talk.NoticeEmpty,尚未定调。写一句基调，众人依此发言。
 UI.Talk.Files,文件 {N}

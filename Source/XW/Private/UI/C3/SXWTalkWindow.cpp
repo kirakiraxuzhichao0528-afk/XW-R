@@ -341,6 +341,21 @@ namespace XWC3TalkImpl
 	}
 
 	/** 传人上殿：本国有圣职、不在场的人 */
+	/** 能传进来的人：本国有圣职、不是主持、还不在场；OutWhy 是一个都没有时的原因（神官都在场 / 尚无神官） */
+	void InviteCandidates(const FXWWorld& W, const FDialogue& D, TArray<FPersonHandle>& Out, FText& OutWhy)
+	{
+		Out.Reset();
+		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		bool bAnyOfficial = false;
+		W.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		{
+			if (P.Civilization != Civ || H == D.Host || !XWOffices::GetOffice(W, H)) { return; }
+			bAnyOfficial = true;
+			if (!D.IsHere(H)) { Out.Add(H); }
+		});
+		OutWhy = Out.Num() > 0 ? FText::GetEmpty() : XWText::Get(bAnyOfficial ? TEXT("UI.Talk.InviteAllHere") : TEXT("UI.Talk.InviteNoOfficials"));
+	}
+
 	void ShowInviteMenu(const FVector2D& At)
 	{
 		using namespace XWC3;
@@ -348,18 +363,28 @@ namespace XWC3TalkImpl
 		const FDialogue* D = Open();
 		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
 		if (!W || !D || !Host.IsValid()) { return; }
-		const FCivilizationHandle Civ = XWC3Court::YogCiv();
+		TArray<FPersonHandle> Cands;
+		FText NoneWhy;
+		InviteCandidates(*W, *D, Cands, NoneWhy);
 		TArray<FMenuItem> Items;
-		W->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		if (Cands.Num() == 0)   // 一个都没有：写原因，不弹只有标题的空框
 		{
-			if (Items.Num() >= 12 || P.Civilization != Civ || H == D->Host || D->IsHere(H) || !XWOffices::GetOffice(*W, H)) { return; }
+			FMenuItem M;
+			M.Icon = TEXT("person");
+			M.Text = NoneWhy;
+			M.bEnabled = false;
+			Items.Add(M);
+		}
+		for (int32 I = 0; I < Cands.Num() && I < 12; ++I)
+		{
+			const FPersonHandle H = Cands[I];
 			FMenuItem M;
 			M.Icon = TEXT("person");
 			M.Text = FText::FromString(XWFamily::GetDisplayName(*W, H));
 			M.Note = OfficeName(H);
 			M.OnClicked = FSimpleDelegate::CreateLambda([H]() { XWC3Talk::Act(TEXT("Invite"), [H](FXWCommand& C) { C.Target = H; }); });
 			Items.Add(M);
-		});
+		}
 		Host->ShowMenu(ContextMenu(Label(XWText::Get(TEXT("UI.Talk.Invite")), XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream), Items, 260.f), At);
 	}
 
@@ -545,12 +570,17 @@ namespace XWC3TalkImpl
 			}
 			const FTalkKindDef* KindDef = XWDialogue::FindKind(D->Kind);
 			const int32 Left = KindDef ? FMath::Max(0, KindDef->Seats - D->Seats.Num()) : 0;
-			Top->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 12.f)
+			TArray<FPersonHandle> Cands;
+			FText NoneWhy;
+			InviteCandidates(*W, *D, Cands, NoneWhy);
+			const bool bCanInvite = Left > 0 && Cands.Num() > 0;   // 座满了或没人可传：灰着，下面写原因
+			Top->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, bCanInvite || Left <= 0 ? 12.f : 0.f)
 			[
-				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(0.f, 2.f)).IsEnabled(Left > 0)
+				SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(0.f, 2.f)).IsEnabled(bCanInvite)
 				.OnClicked_Lambda([]() { ShowInviteMenu(FSlateApplication::Get().GetCursorPos()); return FReply::Handled(); })
-				[Label(bSummons ? XWTheme::Fmt(TEXT("UI.Talk.InviteLeft"), TEXT("N"), XWText::Int(Left)) : FText::FromString(TEXT("+ ") + XWText::Get(TEXT("UI.Talk.Invite")).ToString()), Sans(ESize::M), Left > 0 ? XWTheme::Text : OffText)]
+				[Label(bSummons ? XWTheme::Fmt(TEXT("UI.Talk.InviteLeft"), TEXT("N"), XWText::Int(Left)) : FText::FromString(TEXT("+ ") + XWText::Get(TEXT("UI.Talk.Invite")).ToString()), Sans(ESize::M), bCanInvite ? XWTheme::Text : OffText)]
 			];
+			if (Left > 0 && Cands.Num() == 0) { Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Label(NoneWhy, Sans(ESize::ExtraSmall), Dim)]; }
 			if (bCouncil)   // 公告（T9）：回车定下
 			{
 				Top->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)[Label(XWText::Get(TEXT("UI.Talk.Notice")), Kai(ESize::L, true), Gold)];

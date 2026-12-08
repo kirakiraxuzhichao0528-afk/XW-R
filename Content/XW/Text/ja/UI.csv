@@ -426,6 +426,8 @@ UI.Talk.NeedIntent,必要：言い方
 UI.Talk.Seats,在席
 UI.Talk.Invite,謁見の間に召す
 UI.Talk.InviteLeft,謁見の間に召す · 残り{N}名
+UI.Talk.InviteAllHere,神官は全員出席している
+UI.Talk.InviteNoOfficials,呼べる神官がいない
 UI.Talk.Notice,告示
 UI.Talk.NoticeEmpty,方針は未定。基調を一文書けば、皆それに沿って発言する。
 UI.Talk.Files,資料 {N}
