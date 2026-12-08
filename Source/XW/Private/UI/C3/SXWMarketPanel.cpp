@@ -243,6 +243,10 @@ namespace XWC3MarketImpl
 		}
 		return ItemName(W, L.Item);
 	}
+	/** 拍品列不列：交上来后道具已没了的不列（开拍时规则也跳过）；列表和分页小牌数同一个判断 */
+	bool LotShown(const FXWWorld& W, const FAuctionLot& L) { return L.Kind != EAuctionLotKind::Item || W.Items.Find(L.Item) != nullptr; }
+	int32 CountShownLots(const FXWWorld& W) { int32 N = 0; for (const FAuctionLot& L : W.Commerce.Lots) { if (LotShown(W, L)) { ++N; } } return N; }
+
 	/** 拍品的组：0 装备 · 1 理性之叶 · 2 奇珍 · 3 宝图 · 4 图纸抄本 */
 	int32 LotGroup(const FXWWorld& W, const FAuctionLot& L)
 	{
@@ -408,7 +412,7 @@ namespace XWC3MarketImpl
 		TArray<const FAuctionLot*> Lots;
 		for (const FAuctionLot& L : W.Commerce.Lots)
 		{
-			if (L.Kind == EAuctionLotKind::Item && !W.Items.Find(L.Item)) { continue; }   // 交上来后道具已没了（打造用掉、晋升吃掉……）：开拍时也会跳过，这里不列
+			if (!LotShown(W, L)) { continue; }   // 交上来后道具已没了（打造用掉、晋升吃掉……）：开拍时也会跳过，这里不列
 			Lots.Add(&L);
 		}
 		auto Beaten = [&W, Civ](const FAuctionLot& L) { const FAuctionBid* B = XWCommerce::GetBidOf(W, L.Id, Civ); return B && B->Amount < XWCommerce::GetTopBid(W, L.Id); };
@@ -533,7 +537,7 @@ namespace XWC3MarketImpl
 		Pane.Reads.Add(IconCell(Next));
 		Pane.Tabs = { T(TEXT("UI.Market.TabGoodsName")), T(TEXT("UI.Market.TabAuctionName")) };
 		Pane.TabIcons = { TEXT("nav/market"), TEXT("alert/outbid") };   // 没有篮子 / 锤子图标：借导航「集市」与警报「被压价」
-		Pane.TabCounts = { I(OnSale), I(W->Commerce.Lots.Num()) };
+		Pane.TabCounts = { I(OnSale), I(CountShownLots(*W)) };
 		Pane.TabCountRed = { false, bOutbid };
 		Pane.TabDots = { false, bOutbid };
 		Pane.Tab = Page;

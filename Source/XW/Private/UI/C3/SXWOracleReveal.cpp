@@ -206,7 +206,13 @@ namespace XWC3RevealImpl
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 10.f, 0.f, 0.f)   // 键位行在卡外
-					[Keys({ { XWText::Get(TEXT("UI.OracleReveal.KeyClick")), XWText::Get(TEXT("UI.OracleReveal.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.OracleReveal.KeyEnterDo")) } })]
+					[
+						SNew(SOverlay)   // 还有扣着的：左键翻开 · Enter 依次翻开；都翻了：Enter 关闭
+						+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return bFlipped[0] && bFlipped[1] && bFlipped[2] ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+							[Keys({ { XWText::Get(TEXT("UI.OracleReveal.KeyClick")), XWText::Get(TEXT("UI.OracleReveal.KeyClickDo")) }, { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.OracleReveal.KeyEnterDo")) } })]]
+						+ SOverlay::Slot()[SNew(SBox).Visibility_Lambda([]() { return bFlipped[0] && bFlipped[1] && bFlipped[2] ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+							[Keys({ { FText::FromString(TEXT("Enter")), XWText::Get(TEXT("UI.OracleReveal.Close")) } })]]
+					]
 				]
 			];
 		}

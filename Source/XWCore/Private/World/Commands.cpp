@@ -222,6 +222,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::CourtNext:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtNext"));
 	case ECommandVerb::CourtGoTo:           return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtGoTo"));
 	case ECommandVerb::CourtBegin:          return XWText::Ptr(TEXT("Enum.ECommandVerb.CourtBegin"));
+	case ECommandVerb::RenameCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.RenameCity"));
 	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	case ECommandVerb::ShubExpedition:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ShubExpedition"));
 	case ECommandVerb::Ultimate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Ultimate"));
@@ -321,6 +322,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::CourtNext: return TEXT("CourtNext");
 	case ECommandVerb::CourtGoTo: return TEXT("CourtGoTo");
 	case ECommandVerb::CourtBegin: return TEXT("CourtBegin");
+	case ECommandVerb::RenameCity: return TEXT("RenameCity");
 	case ECommandVerb::GodWar: return TEXT("GodWar");
 	case ECommandVerb::ShubExpedition: return TEXT("ShubExpedition");
 	case ECommandVerb::Ultimate: return TEXT("Ultimate");
@@ -1151,6 +1153,19 @@ namespace
 			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
 			return XWCourtDay::CanNext(World, &Why) ? Ok() : Fail(TEXT("CannotCourtNext"), Why);
 		}
+		case ECommandVerb::RenameCity:   // 改城名：本国的城，新名字不空、不超长、不和任何一座城重名
+		{
+			constexpr int32 MaxCityNameLength = 12;
+			const FCity* City = World.GetCities().Find(C.City);
+			if (!City || City->Civilization != CivOf(World, C)) { return Fail(TEXT("NotOwnCity"), XWText::Str(TEXT("Command.RenameNotOwn"))); }
+			const FString Name = C.Reason.TrimStartAndEnd();
+			if (Name.IsEmpty()) { return Fail(TEXT("EmptyName"), XWText::Str(TEXT("Command.RenameEmpty"))); }
+			if (Name.Len() > MaxCityNameLength) { return Fail(TEXT("NameTooLong"), XWText::Fmt(TEXT("Command.RenameTooLong"), TEXT("N"), XWText::Int(MaxCityNameLength))); }
+			TArray<FCityHandle> All;
+			World.GetCities().GetAllCities(All);
+			const bool bTaken = All.ContainsByPredicate([&World, &Name, &C](FCityHandle H) { const FCity* X = World.GetCities().Find(H); return H != C.City && X && X->Name == Name; });
+			return bTaken ? Fail(TEXT("NameTaken"), XWText::Str(TEXT("Command.RenameTaken"))) : Ok();
+		}
 		case ECommandVerb::CourtBegin:   // 开临世
 			if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotInCourt"), XWText::Str(TEXT("Command.EdictNotInCourt"))); }
 			return XWCourtDay::IsCourtDue(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
@@ -1517,6 +1532,14 @@ namespace
 		case ECommandVerb::CourtNext: XWCourtDay::Next(World); return Ok();
 		case ECommandVerb::CourtGoTo: XWCourtDay::GoTo(World, C.Id); return Ok();
 		case ECommandVerb::CourtBegin: return XWCourtDay::Begin(World) ? Ok() : Fail(TEXT("CourtNotDue"), XWText::Str(TEXT("Command.CourtNotDue")));
+		case ECommandVerb::RenameCity:   // 改城名：存进城本身，编年史、奏章、谕令单都按城读这个名字
+		{
+			FCity* City = World.GetCities().Find(C.City);
+			if (!City) { return Fail(TEXT("NotOwnCity"), XWText::Str(TEXT("Command.RenameNotOwn"))); }
+			UE_LOG(LogXWCore, Log, TEXT("[XW.World] turn %d: city %s renamed to %s"), World.GetCurrentTurn(), *City->Name, *C.Reason.TrimStartAndEnd());
+			City->Name = C.Reason.TrimStartAndEnd();
+			return Ok();
+		}
 		case ECommandVerb::HandleCase:   // 处理案：一并批准照呈册的建议，其余照这一种
 			return ExecuteHandleCase(World, C, A);
 		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));

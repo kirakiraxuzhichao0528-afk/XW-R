@@ -144,6 +144,7 @@ enum class ECommandVerb : uint8
 	CourtNext,       // 临世走到下一段：固定的三段照次序，最后一段走完到可选的四样；只在固定段里能下（文明的指令，主角下；外壳的「继续」）
 	CourtGoTo,       // 临世去一样可选的段：Id（段 Id，`CourtSegments.csv`）；固定的三段走完才能去（文明的指令，主角下；外壳入口页）
 	CourtBegin,      // 开临世：到了该开临世的回合（`XWCourtDay::IsCourtDue`）开一次（文明的指令，主角下；进入提醒「进入临世」）
+	RenameCity,      // 改城名：City（本国的城）· Reason（新名字：去头尾空白，1 ~ 12 个字，不和任何一座城重名）（文明的指令，王下；改个称呼，不占敕令次数，平时和临世里都能下）
 
 	Num
 };
