@@ -559,7 +559,8 @@ UI.Edict.AttitudeLine,{Who}：{Word}。
 UI.Edict.AcceptTerms,接受条件
 UI.Edict.RejectTerms,拒绝条件
 UI.Edict.Review,圣印院
-UI.Edict.ReviewPass,圣印院 主事 {Who}：不会封还。
+UI.Edict.ReviewPass,圣印院主事{Who}：不会封还。
+UI.Edict.ReviewPassVacant,圣印院主事空缺：不会封还。
 UI.Edict.ReviewFail,圣印院将封还。强行下达：本国人对吾神的尊敬 −{N}
 UI.Edict.NoReview,不经圣印院
 UI.Edict.Oracle,神谕

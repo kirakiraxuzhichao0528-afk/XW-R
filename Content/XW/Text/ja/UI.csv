@@ -559,7 +559,8 @@ UI.Edict.AttitudeLine,{Who}：{Word}。
 UI.Edict.AcceptTerms,条件を受け入れる
 UI.Edict.RejectTerms,条件を拒否
 UI.Edict.Review,聖印院
-UI.Edict.ReviewPass,聖印院 主事 {Who}：差し戻さない。
+UI.Edict.ReviewPass,聖印院の長{Who}：差し戻さない。
+UI.Edict.ReviewPassVacant,聖印院の長は空席：差し戻さない。
 UI.Edict.ReviewFail,聖印院が差し戻す。強行発布：自国民の我が神への尊敬 −{N}
 UI.Edict.NoReview,聖印院を通さない
 UI.Edict.Oracle,神託

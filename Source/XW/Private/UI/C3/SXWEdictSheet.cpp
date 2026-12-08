@@ -1374,7 +1374,7 @@ namespace XWC3EdictImpl
 				else if (bReviewed)
 				{
 					const FText Who = R.Votes.Num() > 0 ? PersonName(R.Votes[0].Person) : FText::GetEmpty();
-					const FText Said1 = bSealed ? XWTheme::Fmt(TEXT("UI.Edict.ReviewFail"), TEXT("N"), XWText::Int(FMath::RoundToInt(XWParams::Get<FEdictParams>().ForceRespect))) : XWTheme::Fmt(TEXT("UI.Edict.ReviewPass"), TEXT("Who"), Who);
+					const FText Said1 = bSealed ? XWTheme::Fmt(TEXT("UI.Edict.ReviewFail"), TEXT("N"), XWText::Int(FMath::RoundToInt(XWParams::Get<FEdictParams>().ForceRespect))) : Who.IsEmpty() ? XWText::Get(TEXT("UI.Edict.ReviewPassVacant")) : XWTheme::Fmt(TEXT("UI.Edict.ReviewPass"), TEXT("Who"), Who);   // 主事空着写「主事空缺」，不留空名
 					Right->AddSlot().AutoHeight()[Block(XWText::Get(TEXT("UI.Edict.Review")), Label(Said1, Sans(ESize::M), bSealed ? Bad : Cream, true, 400.f))];
 				}
 			}

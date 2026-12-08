@@ -929,6 +929,19 @@ FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FX
 		E.Budget = E.GoldBefore >= Need * 1.5f ? FName(TEXT("Enough")) : E.GoldBefore >= Need ? FName(TEXT("Tight")) : FName(TEXT("Short"));
 	}
 	E.City = Command.TargetCity.IsSet() ? Command.TargetCity : Command.City;
+	const bool bSurprise = Def->Id == FName(TEXT("SurpriseWar")), bHoly = Def->Id == FName(TEXT("HolyWar"));
+	if ((bSurprise || bHoly || Def->Id == FName(TEXT("DeclareWar"))) && Command.TargetCiv.IsSet())   // 宣战三种：写对方与别国的关系、本国厌战各变多少（同 Diplomacy.cpp DoDeclareWar 的数）
+	{
+		const FDiplomacyParams& DP = World.DiplomacyParams;
+		const float Us = bSurprise ? DP.OpinionWarOnUsSurprise : bHoly ? DP.OpinionWarOnUsHoly : DP.OpinionWarOnUsFormal;
+		const float Others = bSurprise ? DP.OpinionWarOnOthersSurprise : bHoly ? DP.OpinionWarOnOthersHoly : DP.OpinionWarOnOthersFormal;
+		const float Despair = bSurprise ? DP.WearinessDespairSurpriseWar : bHoly ? DP.WearinessDespairFormalWar * DP.HolyWarWearinessScale : DP.WearinessDespairFormalWar;
+		TArray<FCivilizationHandle> Known;
+		XWDiplomacy::GetKnownCivilizations(World, Civ, Known);
+		const int32 NOthers = FMath::Max(0, Known.Num() - (Known.Contains(Command.TargetCiv) ? 1 : 0));
+		const FCivilization* T = World.GetEntities().FindCivilization(Command.TargetCiv);
+		E.Effect = XWText::Fmt(TEXT("Edict.Estimate.War"), TEXT("Civ"), FText::FromString(T ? T->Name : FString()), TEXT("Us"), XWText::Int(FMath::RoundToInt(Us)), TEXT("N"), XWText::Int(NOthers), TEXT("Others"), XWText::Int(FMath::RoundToInt(Others)), TEXT("Despair"), XWText::Int(FMath::RoundToInt(Despair)));
+	}
 	if (Command.Target.IsSet())   // 对人的赏罚写出数（照文明：预计要有数，不只写「立即生效」）
 	{
 		const FRevenueParams& RP = XWParams::Get<FRevenueParams>();
