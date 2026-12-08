@@ -589,17 +589,28 @@ bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdict
 	if (Targets.Num() == 0) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Edict.Field.NoTarget")); } return false; }
 	const bool bEntry = Def.Route == FName(TEXT("Entry"));   // 召见、召回：没有要挑的栏，对象挨个试完（召回要找到正在外头的那一个，不能只试前几个）
 	const int32 Tried = bEntry ? Targets.Num() : FMath::Min(Targets.Num(), TryTargets);
+	TArray<FString> Whys;   // 每个对象自己的那条原因
+	Whys.SetNum(Tried);
 	for (int32 I = 0; I < Tried; ++I)
 	{
 		FXWCommand Draft = Base;
 		ApplyTarget(Def, Targets[I], Draft);
-		if (TryFields(World, Civ, Def, Fields, 0, Draft, OutDraft, FirstWhy)) { return true; }
+		if (TryFields(World, Civ, Def, Fields, 0, Draft, OutDraft, Whys[I])) { return true; }
 	}
-	if (OutWhy && !FirstWhy.IsEmpty())   // 原因是第一个对象的：写上是谁（「此人没有可撤的职位」不知道说的是谁）
+	// 原因照最多对象报的那一条写，举例的人取报这一条的第一位（原来写第一个对象的：宠臣满了时第一位恰是宠臣本人，写成「已是宠臣」，别人其实是「宠臣已满」）
+	int32 Best = INDEX_NONE, BestCount = 0;
+	for (int32 I = 0; I < Tried; ++I)
+	{
+		if (Whys[I].IsEmpty()) { continue; }
+		int32 Count = 0;
+		for (const FString& W : Whys) { if (W == Whys[I]) { ++Count; } }
+		if (Count > BestCount) { Best = I; BestCount = Count; }   // 同票取先出现的：确定
+	}
+	if (OutWhy && Best != INDEX_NONE)   // 写上是谁（「此人没有可撤的职位」不知道说的是谁）
 	{
 		*OutWhy = Tried > 1
-			? XWText::Fmt(TEXT("Edict.Field.WhyOfMany"), TEXT("Who"), Targets[0].Name, TEXT("N"), XWText::Int(Tried), TEXT("Why"), FText::FromString(FirstWhy))
-			: XWText::Fmt(TEXT("Edict.Field.WhyOfOne"), TEXT("Who"), Targets[0].Name, TEXT("Why"), FText::FromString(FirstWhy));
+			? XWText::Fmt(TEXT("Edict.Field.WhyOfMany"), TEXT("Who"), Targets[Best].Name, TEXT("N"), XWText::Int(Tried), TEXT("Why"), FText::FromString(Whys[Best]))
+			: XWText::Fmt(TEXT("Edict.Field.WhyOfOne"), TEXT("Who"), Targets[Best].Name, TEXT("Why"), FText::FromString(Whys[Best]));
 	}
 	return false;
 }
