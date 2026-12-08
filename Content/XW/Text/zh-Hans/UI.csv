@@ -95,12 +95,12 @@ UI.Board.RightClick,右键名字出菜单：
 UI.Board.Karis,卡丽丝
 UI.Board.Tip.DivTitle,神性 286（国库）
 UI.Board.Tip.DivBodyA,现身、看人、
-UI.Board.Tip.DivBodyB,从这里扣（本年第一次不花）。
+UI.Board.Tip.DivBodyB,从这里扣（本年第一次不花）
 UI.Board.Tip.DivRow,今年：官俸 +32 · 亚当 +20 · 听心声 −6
 UI.Board.Tip.DivFlavor,信仰流回神座，像潮水退回海里。
 UI.Board.Term.Listen,听心声
-UI.Board.Tip.ListenBody,右键一个人选「听心声」：这一年里他的面板全开、心声看得见。
-UI.Board.Tip.Second,第二层：里面的名词不再出提示。
+UI.Board.Tip.ListenBody,右键一个人选「听心声」：这一年里他的面板全开、心声看得见
+UI.Board.Tip.Second,第二层：里面的名词不再出提示
 UI.Board.Tip.Pinned,已钉住
 UI.Board.Menu.Who,· 瓦卢西亚 · 主教
 UI.Board.Menu.View,查看人物
@@ -170,7 +170,7 @@ UI.Court.SegRow,{Seg} · {State}
 UI.Court.SegDone,已完成
 UI.Court.SegNow,进行中
 UI.Court.SegLater,未开始
-UI.Court.NextTip,走到下一段，走过的不能回去。
+UI.Court.NextTip,进入下一段，已结束的段无法返回
 UI.Court.NextFlavor,朝会没有散了再开的道理。
 UI.Court.StarTitle,下一颗星
 UI.Court.TreeTech,知识
@@ -194,7 +194,7 @@ UI.Court.SummonsLeft,本次临世还可召见 {N} 次
 UI.Court.UsedUp,本次已用完
 UI.Court.UsedUpFlavor,余下的事，留待下次临世。
 UI.Court.Map,看地图
-UI.Court.MapTip,收起临世，看地图。
+UI.Court.MapTip,收起临世，看地图
 UI.Court.MapFlavor,俯瞰你的大地。
 UI.Court.BackToCourt,回到临世
 UI.Court.Edict,敕令
@@ -220,19 +220,19 @@ UI.Court.NoLimit,不限次
 UI.Court.UnhandledLeft,还有 {N} 份祈愿未处理
 UI.Court.Hub.Seg.Docs.Name,批阅文书
 UI.Court.Hub.Seg.Docs.Desc,逐份审阅、处理祈愿
-UI.Court.Hub.Seg.Docs.Help,逐份审阅这 5 年呈递的祈愿：批准、驳回、搁置或委派神官。
+UI.Court.Hub.Seg.Docs.Help,逐份审阅这 5 年呈递的祈愿：批准、驳回、搁置或委派神官
 UI.Court.Hub.Seg.Docs.Flavor,纸上的字，比说出口的话老实。
 UI.Court.Hub.Seg.Summons.Name,召见
 UI.Court.Hub.Seg.Summons.Desc,传召至多 3 人当面商议
-UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后上殿商议；可当场裁决该祈愿。
+UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后上殿商议；可当场裁决该祈愿
 UI.Court.Hub.Seg.Summons.Flavor,他们会在殿外候着，直到你开口。
 UI.Court.Hub.Seg.SmallCouncil.Name,密室小议
 UI.Court.Hub.Seg.SmallCouncil.Desc,选至多 3 人私下商议
-UI.Court.Hub.Seg.SmallCouncil.Help,选几人私下商议；设立律典庭后可当场裁决。
+UI.Court.Hub.Seg.SmallCouncil.Help,选几人私下商议；设立律典庭后可当场裁决
 UI.Court.Hub.Seg.SmallCouncil.Flavor,门关上以后，说的话才是真的。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
 UI.Court.Hub.Seg.SecretOrder.Desc,不经朝议下达的敕令
-UI.Court.Hub.Seg.SecretOrder.Help,不经圣印院，直接下达秘密敕令。
+UI.Court.Hub.Seg.SecretOrder.Help,不经圣印院，直接下达秘密敕令
 UI.Court.Hub.Seg.SecretOrder.Flavor,有些事，不必让所有人知道。
 UI.Court.Nobody,无人
 UI.Court.WhoAsks,{Who} · {Ask}
@@ -240,14 +240,14 @@ UI.Court.Ignore.Ask.Inform,只是禀报，无需处理
 UI.Court.Ignore.Ask.Decide,交由负责人按国策倾向处理
 UI.Court.Ignore.Ask.Resources,延误；{Who}失望
 UI.Court.Ignore.Ask.Accuse,被检举者可能销毁证据或反诉
-UI.Court.Ignore.Ask.Plead,不予处理；{Who}对吾神的感恩下降
+UI.Court.Ignore.Ask.Plead,不予处理；{Who}对化身的感恩下降
 UI.Court.Ignore.Ask.Credit,不予处理；{Who}不满
 UI.Court.Ignore.Ask.SelfGuard,{Who}会找替罪羊
 UI.Court.Ignore.Ask.Probe,{Who}得出自己的结论
 UI.Court.EndLead,还有 {N} 份祈愿未处理，结束后按以下方式处理：
 UI.Court.MoreRows,另有 {N} 份
 UI.Court.UnusedVoid,未用的敕令 {Edicts} 道、召见 {Summons} 次，结束后作废。
-UI.Court.StarRule,有树干尚未选定下一颗星：结束后按星位图顺序自动研究，研究完即接下一颗；要改方向，现在打开星位图「设为研究」。
+UI.Court.StarRule,有树干尚未选定下一颗星：结束后按星位图顺序自动研究，研究完即接下一颗；如需改变方向，现在打开星位图「设为研究」。
 UI.Court.Done,完成
 UI.Court.NotDone,未完成
 UI.Court.LastOracle,上一张神谕
@@ -269,7 +269,7 @@ UI.Tutorial.GotIt,关闭
 UI.Tutorial.StepOf,第 {N} / {Total} 步
 UI.Tutorial.Open,这是第一次临世，在第 1 年之前。往后每五年，你都会回到这里。
 UI.Tutorial.Uses,每一次临世，你能下三道敕令，召见两次。用一次，这里就灭一格；灭尽了，便只能等下一次临世。
-UI.Tutorial.Appoint,你身边还没有一位神官。没有神官，就无人替你呈递祈愿、掌管机构。在左下「敕令」的「任官 · 任免」中选择「任命官职」，先任命内殿执事长。任命官职不占敕令次数。
+UI.Tutorial.Appoint,你身边还没有一位神官。没有神官，就无人替你呈递祈愿、掌管机构。在左下「敕令」的「任官 · 任免」中选择「任命圣职」，先任命内殿执事长。任命圣职不占敕令次数。
 UI.Tutorial.End,前面几段走完了。这里还能去批阅文书、召见、密室小议；办完了，点「结束临世」，就进入这五年。
 UI.Tutorial.HintOracle,神谕是犹格要你这五年办的事；办成有赏，办不成犹格不满。牌上写着要下哪一道敕令或怎样处理一份祈愿：照着下、照着批，就算办成。
 UI.Tutorial.HintNext,前面几段一段接一段，走过就不回头。
@@ -409,10 +409,10 @@ UI.Talk.Stance.Watch,观望
 UI.Talk.Stance.Oppose,反对
 UI.Talk.Trust.Unverified,未查证
 UI.Talk.Trust.Verified,查实
-UI.Talk.Trust.False,查假
+UI.Talk.Trust.False,查明不实
 UI.Talk.DocKind.Memorial,奏章
 UI.Talk.DocKind.CaseBrief,呈册
-UI.Talk.DocKind.DialogueLine,亲口说过
+UI.Talk.DocKind.DialogueLine,亲口所言
 UI.Talk.DocKind.InspectReport,查报
 UI.Talk.DocKind.SecretReport,密报
 UI.Talk.DocKind.Other,文书
@@ -441,7 +441,7 @@ UI.Talk.NoPick,需要：至少选 1 人
 UI.Talk.ProposalTag,提议：{Act}
 UI.Talk.Inner,心声：{Text}
 UI.Talk.Menu.Quote,引用回复
-UI.Talk.Menu.Save,存进文件
+UI.Talk.Menu.Save,存入文件
 UI.Talk.Menu.View,查看人物
 UI.Talk.Menu.Listen,听心声
 UI.Talk.Menu.Free,本年首次免费
@@ -500,7 +500,7 @@ UI.Edict.Step1,1 选择门类
 UI.Edict.Step2,2 选择种类
 UI.Edict.Step3,3 对象与承办人
 UI.Edict.Step4,4 下达
-UI.Edict.Count,{N} 道
+UI.Edict.Count,{N} 种
 UI.Edict.NeedInst,需要：设立{Inst}
 UI.Edict.Cooldown,冷却中：还要 {N} 年
 UI.Edict.FieldGate,门类 · 种类
@@ -530,8 +530,8 @@ UI.Edict.NoTarget,未选
 UI.Edict.Recommended,执事长推荐
 UI.Edict.FieldCandidate,候选
 UI.Edict.NoCandidate,无可派遣的去处：缺少合适的地点或人选
-UI.Edict.CandTeam,{Who} 领头 · 共 {N} 人
-UI.Edict.FieldWith,同去
+UI.Edict.CandTeam,{Who} 率队 · 共 {N} 人
+UI.Edict.FieldWith,同行
 UI.Edict.WithN,{N} 人
 UI.Edict.Busy,在办差事 {N} 件
 UI.Edict.NotBusy,无在办差事
@@ -546,7 +546,7 @@ UI.Edict.BudgetEnough,预算充足
 UI.Edict.BudgetTight,预算偏紧
 UI.Edict.BudgetShort,预算不足
 UI.Edict.Landing,{City} +{Amount}，国库 {A} → {B}
-UI.Edict.Approx,仅为估计。
+UI.Edict.Approx,仅为估计
 UI.Edict.Attitude,承办人态度
 UI.Edict.AttitudeLine,{Who}：{Word}。
 UI.Edict.AcceptTerms,接受条件
@@ -605,7 +605,7 @@ UI.YearReport.KeyClick,左键
 UI.YearReport.KeyClickDo,打开详情或移动镜头
 # C3 第 9 步：常驻层页头与警报行（规格-09 第六节）
 UI.Hud.Year,第 {N} 年
-UI.Hud.EraNext,下一个时代：{Era} · 还差 {N} 人升到{Rank}
+UI.Hud.EraNext,下一个时代：{Era} · 尚需 {N} 人晋升至{Rank}
 UI.Hud.Believers,本国信徒及以上 {A} / {B} 人 · 全世界 {C} / {D}
 UI.Hud.Court,下一次临世
 UI.Hud.CourtIn,第 {Year} 年结束后
@@ -630,11 +630,11 @@ UI.Hud.TechTitle,研究
 UI.Hud.TechYears,{Node} {N} 年
 UI.Hud.TechStalled,{Node} 停滞
 UI.Hud.TechNone,未选
-UI.Hud.TechNoneRule,未选：每年年初按星位图顺序自动研究；要改方向，在临世中打开星位图「设为研究」
+UI.Hud.TechNoneRule,未选：每年年初按星位图顺序自动研究；如需改变方向，在临世中打开星位图「设为研究」
 UI.Hud.Outer,外神
 UI.Hud.OuterValue,{N} / {M}
 UI.Hud.OuterNone,地上还没有外神。
-UI.Hud.BarrierUp,屏障还在。
+UI.Hud.BarrierUp,屏障尚存。
 UI.Hud.BarrierDown,内层屏障已撤。
 UI.Hud.Omen,天上的光痕变了。
 UI.Hud.Alerts,警报
@@ -658,8 +658,8 @@ UI.Hud.Alert.Captives,俘虏待处置
 UI.Hud.Alert.Captives.Item,{City} 关押 {N} 人
 UI.Hud.Alert.HeadVacant,主事空缺
 UI.Hud.Alert.HeadVacant.Item,{Inst}
-UI.Hud.Alert.Outbid,出价被压过
-UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被压过
+UI.Hud.Alert.Outbid,出价被超过
+UI.Hud.Alert.Outbid.Item,{Who} 出价 {N} 被超过
 UI.Hud.Alert.Siege,城被围
 UI.Hud.Alert.Siege.Item,{City} 正被攻打
 UI.Hud.Alert.Starving,饥荒

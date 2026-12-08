@@ -11,6 +11,7 @@
 #include "UI/C3/SXWOraclePage.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Fold.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -302,42 +303,11 @@ namespace XWC3PersonImpl
 	}
 
 	/** 身份卡的头像（12-8 甲）：成年活人套三张预渲立绘之一（按序列与最好的擅长挑）；故人、孩子仍是剪影 */
-	TSharedRef<SWidget> Face96(const FXWWorld& Wd, const FWho& Who, const FString& Frame)
+	TSharedRef<SWidget> Face96(const FXWWorld& /*Wd*/, const FWho& Who, const FString& Frame)
 	{
-		if (!Who.P || Who.bChild) { return Portrait(Frame, Who.Dead ? Dim : RankColor(Who.Rank), 96.f); }
-		const TCHAR* Art = TEXT("Warrior");
-		if (Who.bProtag) { Art = TEXT("Wizard"); }
-		else
-		{
-			EGearClass Best = EGearClass::Melee;
-			EAptitudeGrade BestG = EAptitudeGrade::Num;
-			for (int32 C = 0; C < static_cast<int32>(EGearClass::Num); ++C)
-			{
-				const EAptitudeGrade G = XWAptitude::GetGrade(Wd, Who.H, static_cast<EGearClass>(C));
-				if (G < BestG) { BestG = G; Best = static_cast<EGearClass>(C); }
-			}
-			if (Best == EGearClass::Focus) { Art = TEXT("Wizard"); }
-			else if (Who.Rank == ESequenceRank::Priest || Who.Rank == ESequenceRank::Bishop) { Art = TEXT("Cleric"); }
-		}
-		// 立绘是全身像：取上部头肩一块（样张 object-position 50% 12%）
-		static TMap<FString, TSharedRef<FSlateBrush>> Crops;
-		const FString Key(Art);
-		const TSharedRef<FSlateBrush>* Found = Crops.Find(Key);
-		if (!Found)
-		{
-			const FSlateBrush* Src = Image(TEXT("portrait/") + Key);
-			if (!Src) { return Portrait(Frame, RankColor(Who.Rank), 96.f); }
-			TSharedRef<FSlateBrush> NewBrush = MakeShared<FSlateBrush>(*Src);
-			NewBrush->SetUVRegion(FBox2f(FVector2f(0.15f, 0.06f), FVector2f(0.85f, 0.50f)));
-			Found = &Crops.Add(Key, NewBrush);
-		}
-		const FSlateBrush* Crop = &Found->Get();
-		return SNew(SBox).WidthOverride(96.f).HeightOverride(96.f)
-		[
-			SNew(SOverlay)
-			+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("frame/") + Frame))]
-			+ SOverlay::Slot().Padding(96.f * 0.12f)[SNew(SImage).Image(Crop)]
-		];
+		// 纸娃娃头肩（拍照间拍的）；查不到人、没成年、还没拍好时画剪影（框色照品级，死了暗色）
+		if (!Who.P) { return Portrait(Frame, Who.Dead ? Dim : RankColor(Who.Rank), 96.f); }
+		return XWC3Portrait::Make(Who.H, Frame, Who.Dead ? Dim : RankColor(Who.Rank), 96.f, Who.Dead != nullptr);
 	}
 
 	TSharedRef<SWidget> IdentityCard(const FXWWorld& Wd, const FWho& Who)
@@ -1026,7 +996,7 @@ namespace XWC3PersonImpl
 			})
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Portrait(TEXT("pframe"), bFoe ? Bad : Dim, 30.f)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[XWC3Portrait::Make(O, TEXT("pframe"), bFoe ? Bad : Dim, 30.f)]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f)[XWC3Person::NameLink(O, Sans(ESize::M, true))]
 				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Txt(Join(Labels), ESize::S, Dim)]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Txt(Join(Emo), ESize::M, bFoe ? Bad : XWTheme::Text)]
@@ -1356,7 +1326,7 @@ namespace XWC3PersonImpl
 				SNew(SBox).WidthOverride(120.f).RenderOpacity(bFaded || bDead ? 0.55f : 1.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(bSelf ? TEXT("pframered") : bDead ? TEXT("pframedim") : TEXT("pframe"), bDead ? Dim : XWTheme::Text, 40.f)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(P, bSelf ? TEXT("pframered") : bDead ? TEXT("pframedim") : TEXT("pframe"), bDead ? Dim : XWTheme::Text, 40.f, bDead)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 3.f)[XWC3Person::NameLink(P, Kai(ESize::M, true))]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Txt(Sub, ESize::ExtraSmall, Dim)]
 				]

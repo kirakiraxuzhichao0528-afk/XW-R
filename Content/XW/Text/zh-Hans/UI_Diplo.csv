@@ -46,11 +46,11 @@ UI.Diplo.TagTruce,停战中
 UI.Diplo.TagAlly,盟友
 UI.Diplo.TagVassal,附庸
 UI.Diplo.TagSuzerain,宗主
-UI.Diplo.TagDebt,欠债
+UI.Diplo.TagDebt,负债
 UI.Diplo.TagPending,待答 {N}
 UI.Diplo.GodLine,主神 {God}
-UI.Diplo.Fog,尚未接触 · 边境外还有国家
-UI.Diplo.NoneKnown,还没有接触任何国家
+UI.Diplo.Fog,未接触的国家 · 边境外还有
+UI.Diplo.NoneKnown,尚未接触任何国家
 UI.Diplo.HeaderLine,统治者 {King} · 首都 {Capital} · 主神 {God}
 UI.Diplo.WarWith,与 {Civ} 之战
 UI.Diplo.WarTitle,{A} 与 {B} 之战
@@ -83,7 +83,7 @@ UI.Diplo.EnvoyBoth,互派使节
 UI.Diplo.EnvoyOurs,本国使节
 UI.Diplo.EnvoyTheirs,对方使节
 UI.Diplo.EnvoyAt,{Who} 驻 {City}
-UI.Diplo.Held,被扣
+UI.Diplo.Held,被扣押
 UI.Diplo.HeldIn,{Who} · 囚于{City}
 UI.Diplo.Alliance,同盟
 UI.Diplo.TheyAreVassal,对方是本国的附庸
@@ -164,25 +164,25 @@ UI.Diplo.Term.Goodwill.Tip,一国对另一国记下的好处：交易、赠礼�
 UI.Diplo.Term.Grievance,怨
 UI.Diplo.Term.Grievance.Tip,一国对另一国记下的仇：宣战、占其城、违约、扣押其人……
 UI.Diplo.Term.Friction,信仰摩擦
-UI.Diplo.Term.Friction.Tip,别国的神在本国城里传开了，两国便生嫌隙。
+UI.Diplo.Term.Friction.Tip,别国的神在本国城中传播，两国因此生出嫌隙
 UI.Diplo.Term.Intel,情报
-UI.Diplo.Term.Intel.Tip,本国对一国知道得多深；探到首都、互派使节、有商路都能更深一层。
+UI.Diplo.Term.Intel.Tip,本国对一国的了解程度；知晓首都、互派使节、有商路均可加深一层
 UI.Diplo.Term.GodFeud,神谱宿怨
-UI.Diplo.Term.GodFeud.Tip,两国所奉的神本是宿敌。
+UI.Diplo.Term.GodFeud.Tip,两国所奉的神本是宿敌
 UI.Diplo.Term.QuasiGod,准神
-UI.Diplo.Term.QuasiGod.Tip,一国至多一位；有准神的国，王的位置上坐的是化身。
+UI.Diplo.Term.QuasiGod.Tip,一国至多一位；有准神的国，王位由化身担任
 UI.Diplo.Term.Weariness,厌战
-UI.Diplo.Term.Weariness.Tip,战事拖得越久，国民越绝望。
+UI.Diplo.Term.Weariness.Tip,战事持续越久，国民越绝望
 UI.Diplo.Term.Score,战果
-UI.Diplo.Term.Score.Tip,开战至今宣战一方所占的上风；议和时按此兑现目标。
+UI.Diplo.Term.Score.Tip,开战至今宣战一方所占的上风；议和时按此兑现目标
 UI.Diplo.Term.Vassal,附庸
-UI.Diplo.Term.Vassal.Tip,向宗主称臣、年年朝贡的国。
+UI.Diplo.Term.Vassal.Tip,向宗主称臣、年年朝贡的国
 UI.Diplo.WatchBattle,观战 ›
 UI.Diplo.LegendWar,交战
 UI.Diplo.LegendWary,戒备或待答
 UI.Diplo.LegendAlly,盟友
 UI.Diplo.LegendOther,其余
-UI.Diplo.NoneKnownHint,派人探索边境外的土地后，接触到的国家会出现在这里。
+UI.Diplo.NoneKnownHint,派人探索边境外的土地后，接触到的国家会出现在这里
 UI.Diplo.CellKnown,已接触
 UI.Diplo.CellWar,交战
 UI.Diplo.CellAlly,盟友

@@ -304,7 +304,7 @@ namespace XWC3HudImpl
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Note, Sans(ESize::ExtraSmall), bOn ? GodLight : Bad, true, 114.f)]
 				]
 			];
-		return WithTip(Cell, [Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 300.f)); return T; });
+		return WithTip(Cell, [Name, Tip](int32) { FTipContent T; T.Title = Name; T.bTitleGod = true; T.Rows.Add(Label(Tip, Sans(ESize::M), XWTheme::Text, true, 280.f)); return T; });   // 280：提示框里能放的宽度不到 300，原来每行末一个字被框切掉
 	}
 
 	/** T1 年份格的悬停：时代、离下一时代还差几人、信徒数 */
@@ -472,9 +472,7 @@ namespace XWC3HudImpl
 			const int32 UCost = U ? FMath::RoundToInt(U->Cost) : 0;
 			const FText UNote = XWC3AllGates::IsActive() ? XWText::Get(TEXT("UI.Powers.Picking"))   // 进了选片：格子亮起、不再写锁着的原因
 				: R == EUltimateResult::Ok ? XWTheme::Fmt(TEXT("UI.Menu.Divinity"), TEXT("N"), XWText::Int(UCost))
-				: R == EUltimateResult::Sealed ? (XWHoldings::Get(W, FHolder::Treasury(XWC3Court::YogCiv()), EYieldType::Divinity) < UCost   // 禁制没解：国库也不够就两条都写（进选片只是预览，发动灰着）
-					? FText::FromString(XWText::Get(TEXT("UI.Powers.NeedUnsealed")).ToString() + TEXT(" · ") + XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost)).ToString())
-					: XWText::Get(TEXT("UI.Powers.NeedUnsealed")))
+				: R == EUltimateResult::Sealed ? XWText::Get(TEXT("UI.Powers.NeedUnsealed"))   // 格子窄：只写最要紧的一条（禁制）；国库够不够等解了禁制再写（规范 T7）
 				: R == EUltimateResult::NoDivinity ? XWTheme::Fmt(TEXT("UI.Powers.NeedDivinity"), TEXT("N"), XWText::Int(UCost))
 				: XWText::Get(*(TEXT("UI.AllGates.Why.") + FString(GetUltimateResultId(R))));
 			Row->AddSlot().AutoWidth()[PowerCell(EYogAbility::AllGates, TEXT("seal/waxdoor"), UNote, R == EUltimateResult::Ok || R == EUltimateResult::Sealed || XWC3AllGates::IsActive(), XWC3AllGates::IsActive(), FSimpleDelegate::CreateStatic(&XWC3AllGates::Begin))];   // 禁制没解开也能进选片、预览（发动灰着）

@@ -62,7 +62,7 @@ UI.City.PurseDivinity,神性 {N}
 # 产出条与来源
 UI.City.YieldUse.Food,供养城中人口；存满后人口加一
 UI.City.YieldUse.Production,造楼、升级、打造
-UI.City.YieldUse.Gold,进城库；按国策上缴国库
+UI.City.YieldUse.Gold,存入城库；按国策上缴国库
 UI.City.YieldUse.Science,点亮星位图上的星
 UI.City.YieldUse.Culture,积满后领土扩张一格
 UI.City.YieldUse.Divinity,供奉吾神
@@ -142,7 +142,7 @@ UI.City.UnbuiltTitle,未建
 UI.City.LockedList,待解锁：{List}
 # 民心
 UI.City.BlockMorale,民心
-UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
+UI.City.MoraleHead,{Level} {N}（较去年 {Delta}）
 UI.City.MoraleSummary,倾向 {Civ}：倒戈风险 {Risk}　信奉其他神 {Cult}%
 UI.City.RiskNone,无
 UI.City.RiskLow,低
@@ -182,7 +182,7 @@ UI.City.JumpErrands,差事面板 ›
 # 粮食与增长
 UI.City.BlockFood,粮食与增长
 UI.City.Surplus,结余 {N}
-UI.City.Starving,存粮见底
+UI.City.Starving,存粮耗尽
 UI.City.FoodSummary,存粮 {Food} / {Need} · {Years}　今年出生 {Born}
 UI.City.GrowYears,约 {N} 年后增加一人
 UI.City.Shrinking,粮食不足
@@ -217,8 +217,8 @@ UI.City.VolcanoAt,火山（第 {N} 格）
 UI.City.Why.RiverLand,领土里有临河或泛滥平原的地
 UI.City.Why.NoRiverLand,领土里没有临河的地
 UI.City.Why.DryLand,领土一半以上是沙漠、平原
-UI.City.Why.WetCenter,市中心挨着河、湖或绿洲
-UI.City.Why.NotDry,干地不到一半
+UI.City.Why.WetCenter,市中心紧邻河、湖或绿洲
+UI.City.Why.NotDry,干旱土地不足一半
 UI.City.Why.VolcanoNear,领土两格内有火山
 UI.City.Why.NoVolcano,两格内没有火山
 UI.City.Why.NearPlate,离板块边界近
@@ -247,9 +247,9 @@ UI.City.WallPart,城墙与星 {N}%
 UI.City.MilitiaPart,守城的民兵 {N}%
 UI.City.Defender,守军
 UI.City.Shooter,射手
-UI.City.CanShoot,可出手
-UI.City.CannotShoot,不能出手
-UI.City.LastShot,上次出手：第 {N} 年
+UI.City.CanShoot,可攻击
+UI.City.CannotShoot,无法攻击
+UI.City.LastShot,上次攻击：第 {N} 年
 UI.City.Nest,兽巢
 UI.City.NestAt,兽巢（第 {N} 格）
 UI.City.Raiding,来袭中
@@ -263,7 +263,7 @@ UI.City.GarrisonLine,城里 {People} 人：倾向别国 {Leaning} · 抵抗 {Res
 # 底行味道句（占位）
 UI.City.FlavorYield,北风先到北境城，再到王座。
 UI.City.FlavorHungry,粮仓见了底，人们把门关得更早。
-UI.City.FlavorPeople,人们干活时总在看北边的路。
+UI.City.FlavorPeople,人们劳作时总望着北边的路。
 UI.City.FlavorUneasy,门闩夜里都上了两道。
 UI.City.FlavorDefense,城墙上的火把一夜没灭。
 UI.City.FlavorSiege,城外的营火一夜比一夜近。

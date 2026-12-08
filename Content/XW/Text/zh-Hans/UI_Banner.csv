@@ -3,12 +3,12 @@
 UI.Era.Kind,新 时 代
 UI.Era.Name,{Era}时代
 UI.Era.Year,第 {N} 年
-UI.Era.FirstTitle,最先升到{Rank}的人
+UI.Era.FirstTitle,最先晋升为{Rank}的人
 UI.Era.GodsTitle,同时在世的准神
-UI.Era.Next,下一个时代：{Era} · 还差 {N} 人升到{Rank}
-UI.Era.NextGods,下一个时代：{Era} · 还差 {N} 位准神同时在世
+UI.Era.Next,下一个时代：{Era} · 尚需 {N} 人晋升为{Rank}
+UI.Era.NextGods,下一个时代：{Era} · 尚需 {N} 位准神同时在世
 UI.Era.Last,已是最后一个时代
-UI.Era.Stars,这个时代的星 {N} 颗
+UI.Era.Stars,本时代的星 {N} 颗
 UI.Era.StarChart,星位图 ›
 UI.Era.Continue,继续
 # 时代的一句（占位，C4 / W6 定稿）

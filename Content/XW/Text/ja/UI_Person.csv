@@ -158,7 +158,7 @@ UI.Person.NeedDivinity,必要：神性
 UI.Person.NeedReason,必要：より深い理性容量
 UI.Person.NeedQuota,必要：空き枠
 UI.Person.NeedOther,必要：その他の条件
-UI.Person.Estimate,あくまで目安です
+UI.Person.Estimate,あくまで目安
 UI.Person.Gear,装備と術式
 UI.Person.EmptySlot,空きスロット
 UI.Person.Skills,術式
@@ -283,11 +283,11 @@ UI.Person.Term.Purse.Tip,本人の金と身の回りの品。国庫には含ま�
 UI.Person.Term.Will,従順さ
 UI.Person.Term.Will.Tip,勅令を受けたときに従うかどうか。下に要因とその増減を並べる。
 UI.Person.Term.Loyalty,忠誠
-UI.Person.Term.Loyalty.Tip,我が神への忠心。
+UI.Person.Term.Loyalty.Tip,化身への忠心
 UI.Person.Term.Identity,帰属意識
 UI.Person.Term.Identity.Tip,自分をどの国の者と思っているか。
 UI.Person.Term.Citizen,国民
-UI.Person.Term.Citizen.Tip,自国の名簿に登録されている者。
+UI.Person.Term.Citizen.Tip,自国の名簿に登録されている者
 UI.Person.Term.Morale,士気
 UI.Person.Term.Morale.Tip,暮らしぶりに満足しているか。低すぎると命令に背いたり出奔したりする。
 
@@ -326,16 +326,16 @@ UI.Person.KeyMenu,人名：操作メニュー
 UI.Person.KeyHoverWhat,用語とアイコン：数値を表示
 UI.Person.KeyClose,閉じる
 UI.Person.YogAvatar,ヨグの化身
-UI.Person.KingForLife,君王（終身）
-UI.Person.ProtagOffice,君王 · 不老
+UI.Person.KingForLife,終身在位
+UI.Person.ProtagOffice,化身 · 不老
 UI.Person.AttrsEven,四能力は均衡
 UI.Person.TreasuryLabel,神性（国庫）
-UI.Person.Term.Treasury.Tip,国庫の神性。権能も大技もここから支払う。上限はない。
+UI.Person.Term.Treasury.Tip,国庫の神性。権能も究極権能もここから支払う。上限はない。
 UI.Person.ThisYearFlow,今年 {Y}
 UI.Person.PowerCost,国庫の神性 {N}
 UI.Person.SealedNote,必要：準神二柱による封印解除
 UI.Person.ToOracle,神託 ›
 UI.Person.Term.Rank.Tip,序列：体内の神性で一階ずつ昇る。凡人から神まで。
-UI.Person.Term.Grade.Tip,位階：就いている聖職のうち最も高い位階。
+UI.Person.Term.Grade.Tip,位階：就いている聖職のうち最も高い位階
 UI.Person.Term.Age.Tip,一年ごとに一つ歳をとる。寿命が尽きれば老いて死ぬ。
 UI.Person.Term.Civ.Tip,どの国に籍を置いているか。

@@ -9,6 +9,7 @@
 #include "UI/C3/SXWTileCard.h"
 #include "UI/C3/XWC3Court.h"
 #include "UI/C3/XWC3Fold.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -256,7 +257,7 @@ namespace XWC3ExploreImpl
 				Team->AddSlot().AutoWidth().Padding(0.f, 0.f, 10.f, 0.f)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(bLead ? TEXT("pframebig") : TEXT("pframe"), Dim, 52.f)]
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(P, bLead ? TEXT("pframebig") : TEXT("pframe"), Dim, 52.f)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[PersonLink(W, P)]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(X && X->IsIncapacitated() ? T(TEXT("UI.Explore.Down")) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Bad)]
 				];

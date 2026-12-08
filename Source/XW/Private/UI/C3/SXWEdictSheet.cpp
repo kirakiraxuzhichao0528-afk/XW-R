@@ -84,6 +84,13 @@ namespace XWC3EdictImpl
 	}
 	FText KindName(FName Kind) { return XWText::Get(*(TEXT("EdictKinds.") + Kind.ToString() + TEXT(".Name"))); }
 	FText GateName(FName G) { return XWText::Get(*(TEXT("EdictGates.") + G.ToString() + TEXT(".Name"))); }
+	/** 「门类 · 种类 · 敕令」一行：相邻同名的只写一次（「营造 · 建城 · 建城」→「营造 · 建城」） */
+	FString GateLine(const FText& Gate, const FText& Kind, const FText& Edict)
+	{
+		TArray<FString> Parts;
+		for (const FText& T : { Gate, Kind, Edict }) { const FString S = T.ToString(); if (!S.IsEmpty() && (Parts.Num() == 0 || Parts.Last() != S)) { Parts.Add(S); } }
+		return FString::Join(Parts, TEXT(" · "));
+	}
 	FText InstName(FName Inst) { return XWText::Get(*(TEXT("Institutions.") + Inst.ToString() + TEXT(".Name"))); }
 	FText PersonName(FPersonHandle P)
 	{
@@ -1203,7 +1210,7 @@ namespace XWC3EdictImpl
 			TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
 			Left->AddSlot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), Kai(ESize::Heading3, true), InkCol())];
 			Left->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Sub"), TEXT("N"), XWText::Int(W->Court.CourtNo)), Sans(ESize::S), InkDim())];
-			Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldGate")), ValueText(FText::Format(FText::FromString(TEXT("{0} · {1} · {2}")), GateName(Gate()), KindName(D->Kind), EdictName(*D))), XWText::Get(TEXT("UI.Edict.Change")), Back(2))];
+			Left->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldGate")), ValueText(FText::FromString(GateLine(GateName(Gate()), KindName(D->Kind), EdictName(*D)))), XWText::Get(TEXT("UI.Edict.Change")), Back(2))];
 			const bool bTeam = XWC3GodWar::IsTeamEdict(D->Id);
 			if (bTeam)   // 目标 · 编队 · 期限 · 花费
 			{

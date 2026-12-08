@@ -11,7 +11,7 @@ UI.Regime.TabInstSum,已设立 {Founded} · 空缺 {Vacant}
 UI.Regime.TabFacSum,{N} 党 · 领主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
 UI.Regime.Legitimacy,正统性
-UI.Regime.LegitWhat,本国人对吾神的尊敬，取平均。高时政令通行；低时城主与朋党各行其是。
+UI.Regime.LegitWhat,本国人对化身的尊敬，取平均。高时政令通行；低时城主与朋党各行其是。
 UI.Regime.LegitSource,第 {Year} 年 · {Why} {Delta}
 UI.Regime.LegitBuilding,{City} 的楼 每年 +{N}
 UI.Regime.LegitFlavor,王冠之重，系于俯首之众。
@@ -30,7 +30,7 @@ UI.Regime.Tier,第 {N} 阶
 UI.Regime.Merged,已并入
 UI.Regime.MergedInto,并入 {Inst}
 UI.Regime.NextYear,明年设立
-UI.Regime.NextYearWhat,星已点亮，明年年初设立。
+UI.Regime.NextYearWhat,星已点亮，明年年初设立
 UI.Regime.NotUnlocked,未解锁
 UI.Regime.Locked,未解锁
 UI.Regime.NeedStar,需要：点亮「{Star}」
@@ -101,7 +101,7 @@ UI.Regime.GroupNone,未立 · {N} 条
 UI.Regime.TagEnacted,已立
 UI.Regime.TagGroupTaken,同组已立其他国策
 UI.Regime.StakesLine,{Gain} 受益，{Lose} 不满
-UI.Regime.King,王
+UI.Regime.King,统治者
 UI.Regime.Heir,储君
 UI.Regime.HeirNone,未立
 UI.Regime.FactionsTitle,朋党
@@ -169,7 +169,7 @@ PolicyGroups.Peerage.Name,爵制
 PolicyGroups.Trade.Name,商贸
 PolicyGroups.Office.Name,吏治
 PolicyGroups.Ascend.Name,晋升
-PolicyStakes.King.Name,王
+PolicyStakes.King.Name,化身
 PolicyStakes.Governor.Name,城主
 PolicyStakes.CoastGovernor.Name,沿海城主
 PolicyStakes.People.Name,百姓

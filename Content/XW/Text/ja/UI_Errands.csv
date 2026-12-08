@@ -22,6 +22,7 @@ UI.Errands.Empty,進行中の任務はない
 UI.Errands.Assignee,担当者を指名
 UI.Errands.KindTarget,{Kind} · {Target}
 UI.Errands.TargetTileName,一つのマス
+UI.Errands.TargetTilePlace,{City}の{Dir}{N}マスの{Terrain}
 UI.Errands.Secret,密かに
 UI.Errands.SecretLine,密かに遂行中、毎年露見の恐れあり
 UI.Errands.SecretWhat,密かな任務は毎年露見する恐れがある。露見すれば相手は誰の指図かを知る。
@@ -45,7 +46,7 @@ UI.Errands.HeadDone,第{Start}年に発布 · 第{End}年に完了
 UI.Errands.BlockProgress,進捗
 UI.Errands.ProgressEta,第{N}年末に納品見込み · 第{Seg}段階
 UI.Errands.ProgressWalk,進捗は担当者の行程次第
-UI.Errands.ProgressStalled,今のところ進展なし
+UI.Errands.ProgressStalled,進展なし
 UI.Errands.Seg0,出発
 UI.Errands.Seg1,第一段階
 UI.Errands.Seg2,第二段階
@@ -57,7 +58,7 @@ UI.Errands.MemberWord,補佐
 UI.Errands.MemberWhat,担当者と共に任務にあたる者：進捗は数人の力量で決まり、露見すれば共に責を負う。
 UI.Errands.MethodWord,手法
 UI.Errands.MethodWhat,担当者が選んだ方法。露見した手法は同じ段階では二度と使われない。
-UI.Errands.TriedLine,試した手法：{Method}（露見）
+UI.Errands.TriedLine,試行済み：{Method}（露見）
 UI.Errands.GoingCity,移動中：{City}へ
 UI.Errands.GoingTile,移動中：あるマスへ
 UI.Errands.BlockClues,手がかり
@@ -77,7 +78,7 @@ UI.Errands.RecallHow,任務の回収：担当者への謁見で「命令の変�
 UI.Errands.BlockResult,結果
 UI.Errands.ResultWord,結果
 UI.Errands.GradeWord,評価
-UI.Errands.GradeWhat,成功時のみ付く。見るのは三点：露見しなかった・負傷者が出なかった・期限前に納品した。三つ揃えば完璧、二つで上等、一つで中等、なければ普通。評価が高いほど報酬も良い。
+UI.Errands.GradeWhat,成功時のみ評定。基準は三点：露見しなかった・負傷者が出なかった・期限前に納品した。三つ揃えば完璧、二つで上等、一つで中等、なければ普通。評価が高いほど報酬も多い。
 UI.Errands.EndWord,完了
 UI.Errands.ExposedWord,露見
 UI.Errands.ExposedWhat,密かな任務が見破られた。露見のたび関係が一段悪化し、重なると任務は失敗に終わる。
@@ -95,7 +96,7 @@ UI.Errands.Menu.Origin,出処を見る
 UI.Errands.PullCost,神性 {N}
 UI.Errands.PullDone,任務はすでに終了した
 UI.Errands.PullNeedAdam,必要：アダムが囚われていること
-UI.Errands.PullCooldown,クールダウン中：あと{N}年
+UI.Errands.PullCooldown,冷却中：あと{N}年
 UI.Errands.PullNoDivinity,国庫の神性が不足
 UI.Errands.PullCannot,現在は牽引できない
 UI.Errands.KeyLeft,左クリック

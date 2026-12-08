@@ -55,7 +55,7 @@ UI.GodWar.Ahead,占优
 UI.GodWar.Even,势均力敌
 UI.GodWar.Behind,劣势
 UI.GodWar.Rounds,每年交战 {R} 轮，最长 {N} 年。
-UI.GodWar.OnlyEstimate,仅为估计。
+UI.GodWar.OnlyEstimate,仅为估计
 UI.GodWar.IfWin,击败之后
 UI.GodWar.IfLose,未能击败
 UI.GodWar.Win,{God}陨落；残骸坠落，成为一座新的天然神迹。编队返回降临处 {N} 格内。
@@ -92,6 +92,7 @@ UI.Battle.GodBarLeft,满 {M} 年未击败即撤回地上 · 剩 {N} 年
 UI.Battle.RoundStart,这一轮开始
 UI.Battle.OursHead,本方 {N} 人 · 可战 {A} · 濒死 {B}
 UI.Battle.TheirsHead,敌方 {Side} · {N} 人 · 可战 {A} · 崩溃 {B}
+UI.Battle.TheirsHeadMonster,敌方 {Side} · {N} 只 · 可战 {A} · 崩溃 {B}
 UI.Battle.Garrison,{Who} · 守军
 UI.Battle.MorePeople,另 {N} 人 ›
 UI.Battle.Fold,收起
@@ -102,9 +103,9 @@ UI.Battle.TagInspired,振奋
 UI.Battle.TagLow,心气低
 UI.Battle.LogHead,战况 {N} 条
 UI.Battle.LineHit,第 {R} 轮　{Who} 攻击 {Whom}，−{N}
-UI.Battle.LineEvade,第 {R} 轮　{Whom} 闪过了 {Who} 的一击
+UI.Battle.LineEvade,第 {R} 轮　{Whom} 闪避了 {Who} 的一击
 UI.Battle.LineDowned,第 {R} 轮　{Whom} 濒死
-UI.Battle.LineBroke,第 {R} 轮　{Whom} 心气见底，崩溃
+UI.Battle.LineBroke,第 {R} 轮　{Whom} 心气耗尽，崩溃
 UI.Battle.LineInspired,第 {R} 轮　{Whom} 振奋
 UI.Battle.LineCaptured,第 {R} 轮　{Who} 俘获了 {Whom}
 UI.Battle.Order,出手顺序
@@ -113,7 +114,7 @@ UI.Battle.Prev,上一轮
 UI.Battle.Play,播放
 UI.Battle.Pause,暂停
 UI.Battle.Fast,×2
-UI.Battle.Jump,跳到本年结果
+UI.Battle.Jump,跳至本年结果
 UI.Battle.KeySpace,空格
 UI.Battle.KeySpaceDo,播放 / 暂停
 UI.Battle.KeyArrowsDo,上一轮 / 下一轮
@@ -121,12 +122,13 @@ UI.Battle.KeyEscDo,返回地图
 UI.Battle.ResultTitle,本年战果
 UI.Battle.ResLine,{Place} · 第 {Year} 年 · {R} 轮
 UI.Battle.ResSide,{N} 人 · 濒死 {Down} · 崩溃 {Broke}　{Names}
+UI.Battle.ResSideMonster,{N} 只 · 濒死 {Down} · 崩溃 {Broke}　{Names}
 UI.Battle.Score,战果分
 UI.Battle.ScoreLine,本国 {A} : 对方 {B}，{D}
 UI.Battle.NoScore,未在交战 · 无战果分
 UI.Battle.NoChange,不变
 UI.Battle.Morale,心气
-UI.Battle.MoraleLine,敌方崩溃 {A} 人 · 本方振奋 {B} 人
+UI.Battle.MoraleLine,敌方崩溃 {A} · 本方振奋 {B}
 UI.Battle.Next,后续
 UI.Battle.NextCaught,俘获 {N} 人；俘虏的处置已呈为祈愿，下次临世处理。
 UI.Battle.NextLost,本方 {N} 人被俘。
@@ -139,11 +141,11 @@ UI.Battle.Res.GodWon,神战告捷
 UI.Battle.Res.GodLost,神战未果
 UI.Battle.Res.ShubWon,远征告捷
 UI.Battle.Res.ShubLost,远征失败
-UI.Battle.Res.Took,攻下
+UI.Battle.Res.Took,攻占
 UI.Battle.Res.Fell,城破
-UI.Battle.Res.Held,守住
+UI.Battle.Res.Held,守城成功
 UI.Battle.Res.Repelled,被击退
-UI.Battle.Res.Upper,占上风
+UI.Battle.Res.Upper,占优
 UI.Battle.Res.Lower,失利
 UI.Battle.Res.Even,未分胜负
 UI.Battle.Res.Ongoing,仍在交战

@@ -1,15 +1,15 @@
 ﻿Key,Text
 # C3 第 11 步：权能栏、地图右键菜单、万门归一（规格-11）。键只许字母数字点下划线；值里不用半角逗号
 UI.Powers.Omniscience,无所不知
-UI.Powers.Omniscience.Tip,看清一片地方一年：全开视野，可听那里的人的心声；一年限一处；该地块须有本国神仆。
+UI.Powers.Omniscience.Tip,看清一片地方一年：全开视野，可听那里的人的心声；一年限一处；该地块须有本国神仆
 UI.Powers.Omnipresence,无处不在
-UI.Powers.Omnipresence.Tip,化身真身前往选定的地块；在场的人能看见化身，化身可能遭刺杀；与听心声共用加价。
+UI.Powers.Omnipresence.Tip,化身真身前往选定的地块；在场的人能看见化身，化身可能遭刺杀；与听心声共用同一档价格
 UI.Powers.AllGates,万门归一
-UI.Powers.AllGates.Tip,两片大地对调，城、人、神跟着走；第二片可在海上。代价：国库神性与全世界每一国的怨。无法阻挡，地图永久改变。
+UI.Powers.AllGates.Tip,两片大地对调，城、人、神随之移动；第二片可在海上。代价：国库神性与全世界每一国的怨。无法阻挡，地图永久改变。
 UI.Powers.KinSense,万子同感
-UI.Powers.KinSense.Tip,看清一个人一年：面板全开，可听其心声；亚当在囚时暂借给化身。
+UI.Powers.KinSense.Tip,看清一个人一年：面板全开，可听其心声；亚当在囚时暂借给化身
 UI.Powers.BloodPull,血脉牵引
-UI.Powers.BloodPull.Tip,让本国一件在办差事的下一次结果好转一档；化身心生恐惧。
+UI.Powers.BloodPull.Tip,让本国一件在办差事的下一次结果好转一档；化身心生恐惧
 UI.Powers.PlaceFree,免费
 UI.Powers.NeedUnsealed,需要：解除禁制
 UI.Powers.NeedDivinity,需要：国库神性 {N}
@@ -58,7 +58,7 @@ UI.AllGates.KeyCancel,取消
 UI.AllGates.FeedSwap,万门归一：两片大地对调
 UI.AllGates.FeedGrievance,全世界 {N} 国对本国记怨 {G}
 UI.AllGates.Why.NotQuasiGod,需要：准神
-UI.AllGates.Why.NoUltimate,本途径无大招
+UI.AllGates.Why.NoUltimate,本途径无终极权能
 UI.AllGates.Why.Sealed,需要：解除化身的禁制
 UI.AllGates.Why.NoDivinity,国库神性不足
 UI.AllGates.Why.BadTile,第一片须整块在地图内、不在边缘地带

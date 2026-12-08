@@ -7,6 +7,7 @@
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -440,7 +441,7 @@ namespace XWC3DocsImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 14.f, 0.f)
-						[SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot().Padding(13.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]]]
+						[SNew(SBox).WidthOverride(48.f).HeightOverride(48.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot()[XWC3Portrait::InRing(P, 48.f, 13.f)]]]
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)

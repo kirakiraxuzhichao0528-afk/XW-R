@@ -6,6 +6,7 @@
 #include "UI/C3/SXWDiplomacyPage.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -179,6 +180,13 @@ namespace XWC3BattleImpl
 		return XWText::Get(TEXT("UI.Battle.Monsters"));
 	}
 
+	/** 这一侧是野怪（不是哪一国、不是神战）：人数按「只 / 体」计，不按「人」 */
+	bool IsMonsterSide(bool bOurs)
+	{
+		const FBattleRecord& R = S().Rec;
+		return !bOurs && !TheirSide().IsSet() && !R.bGodWar && !R.bShub;
+	}
+
 	const FGodWar* ActiveGodWar()
 	{
 		const FBattleRecord& R = S().Rec;
@@ -251,7 +259,7 @@ namespace XWC3BattleImpl
 			+ SOverlay::Slot().Padding(FMargin(10.f, 6.f))
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Portrait(bOurs ? TEXT("pframe") : TEXT("pframered"), Dim, 36.f)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[XWC3Portrait::Make(U.Person, bOurs ? TEXT("pframe") : TEXT("pframered"), Dim, 36.f)]
 				+ SHorizontalBox::Slot().FillWidth(1.f)
 				[
 					SNew(SVerticalBox)
@@ -278,7 +286,7 @@ namespace XWC3BattleImpl
 		for (const FBattleUnit* U : Mine) { if (U->bStanding) { ++Standing; } else { ++Down; } if (U->Break != EMoraleBreak::None) { ++Broke; } }
 		const FText Head = bOurs
 			? Fmt(TEXT("UI.Battle.OursHead"), TEXT("N"), XWText::Int(Mine.Num()), TEXT("A"), XWText::Int(Standing), TEXT("B"), XWText::Int(Down))
-			: Fmt(TEXT("UI.Battle.TheirsHead"), TEXT("Side"), SideName(false), TEXT("N"), XWText::Int(Mine.Num()), TEXT("A"), XWText::Int(Standing), TEXT("B"), XWText::Int(Broke));
+			: Fmt(IsMonsterSide(false) ? TEXT("UI.Battle.TheirsHeadMonster") : TEXT("UI.Battle.TheirsHead"), TEXT("Side"), SideName(false), TEXT("N"), XWText::Int(Mine.Num()), TEXT("A"), XWText::Int(Standing), TEXT("B"), XWText::Int(Broke));
 		bool& bOpen = bOurs ? S().bOursOpen : S().bTheirsOpen;
 		bool& bMore = bOurs ? S().bMoreOurs : S().bMoreTheirs;
 		TSharedRef<SVerticalBox> Body = SNew(SVerticalBox);
@@ -296,7 +304,7 @@ namespace XWC3BattleImpl
 				Body->AddSlot().AutoHeight().Padding(0.f, 3.f)
 				[
 					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[Portrait(bOurs ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[XWC3Portrait::Make(U.Person, bOurs ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
 					+ SHorizontalBox::Slot().FillWidth(1.f)
 					[
 						SNew(SVerticalBox)
@@ -578,7 +586,7 @@ namespace XWC3BattleImpl
 					Order->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 6.f, 0.f)
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(U.Person, IsOurs(U) ? TEXT("pframe") : TEXT("pframered"), Dim, 30.f)]
 						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(FText::FromString(ShownName(U)), Sans(ESize::ExtraSmall), IsOurs(U) ? Gold : Bad)]
 					];
 					++Shown;
@@ -637,7 +645,7 @@ namespace XWC3BattleImpl
 					if (!U.bStanding) { ++Down; if (Names.Len() < 40) { Names += (Names.IsEmpty() ? TEXT("") : TEXT(" ")) + ShownName(U); } }
 					if (U.Break != EMoraleBreak::None) { ++Broke; }
 				}
-				return Fmt(TEXT("UI.Battle.ResSide"), TEXT("N"), XWText::Int(N), TEXT("Down"), XWText::Int(Down), TEXT("Broke"), XWText::Int(Broke), TEXT("Names"), FText::FromString(Names));
+				return Fmt(IsMonsterSide(bOurs) ? TEXT("UI.Battle.ResSideMonster") : TEXT("UI.Battle.ResSide"), TEXT("N"), XWText::Int(N), TEXT("Down"), XWText::Int(Down), TEXT("Broke"), XWText::Int(Broke), TEXT("Names"), FText::FromString(Names));
 			};
 			int32 OursCaught = 0, TheirsCaught = 0, Inspired = 0, Broke = 0;
 			for (const FBattleAct& A : R.Acts)

@@ -31,7 +31,7 @@ UI.Explore.ClassTip.Bounty,豊穣：耕作でき、自身の産出が高い。
 UI.Explore.ClassTip.Afterglow,余光：通行不可。隣接するマスの産出が上がる。
 UI.Explore.ClassTip.Revelation,啓示：通行不可。攻略すると宝が一つ増える。
 UI.Explore.ClassTip.Sanctuary,庇護：周辺の者は回復が早く、守りも固い。
-UI.Explore.ClassTip.Calamity,災厄：活火山、または人を呑む深淵。
+UI.Explore.ClassTip.Calamity,災厄：活火山、または人を呑む深淵
 UI.Explore.BlockFight,戦況
 UI.Explore.FightSummary,第{N}年{Last} · 自国は{Odds}
 UI.Explore.LastYear,· 最終年
@@ -64,8 +64,8 @@ UI.Explore.Rumor.Sanctuary,老人の話では、かつて一柱の神の最後�
 UI.Explore.Rumor.Calamity,火と深淵の下に、持ち去ってはならぬものが押し込められている。
 UI.Explore.BlockNearby,周辺への影響
 UI.Explore.Nearby.Bounty,この一帯は耕作でき、他所より産出が高い。
-UI.Explore.Nearby.Afterglow,立ち入れないが、隣接するマスの産出が上がる。
-UI.Explore.Nearby.Revelation,立ち入れないが、攻略すると宝が一つ増える。
+UI.Explore.Nearby.Afterglow,通行不可。隣接するマスの産出が上がる。
+UI.Explore.Nearby.Revelation,通行不可。攻略すると宝が一つ増える。
 UI.Explore.Nearby.Sanctuary,周辺の者は回復が早く、守りも固い。
 UI.Explore.Nearby.Calamity,近づくと危険：火山は噴火し、深淵は人を呑む。
 UI.Explore.GroupLeaves,落ち葉の地
@@ -82,7 +82,7 @@ UI.Explore.Ring.1,樹の近く
 UI.Explore.Ring.2,林縁
 UI.Explore.Ring.3,遠郊
 UI.Explore.Ring.4,辺境
-UI.Explore.RingTip,理性の樹に近いほど、掘るのは難しいが実りは良い。
+UI.Explore.RingTip,理性の樹に近いほど、採掘は難しいが実りは多い。
 UI.Explore.BlockProbe,探査
 UI.Explore.ExplorerHere,{Name}はこのマスにいる · 難易度{Word}
 UI.Explore.ExplorerLost,{Name}は道に迷った（今年は都市へ戻れない）· 難易度{Word}

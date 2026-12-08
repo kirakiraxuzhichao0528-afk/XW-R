@@ -49,7 +49,7 @@ UI.Diplo.TagSuzerain,宗主
 UI.Diplo.TagDebt,負債あり
 UI.Diplo.TagPending,返答待ち {N}
 UI.Diplo.GodLine,主神 {God}
-UI.Diplo.Fog,未接触 · 国境の外にまだ国がある
+UI.Diplo.Fog,未接触の国・国境の外にまだある
 UI.Diplo.NoneKnown,接触した国はまだない
 UI.Diplo.HeaderLine,統治者 {King} · 首都 {Capital} · 主神 {God}
 UI.Diplo.WarWith,{Civ}との戦
@@ -103,7 +103,7 @@ UI.Diplo.MainGod,主神
 UI.Diplo.GodWithState,{God} · {State}
 UI.Diplo.GodState,{Kind} · {Where}
 UI.Diplo.GodOld,旧支配者
-UI.Diplo.GodElder,古神
+UI.Diplo.GodElder,旧神
 UI.Diplo.GodFallen,滅びし神
 UI.Diplo.InSky,天上
 UI.Diplo.OnEarth,地上
@@ -117,9 +117,9 @@ UI.Diplo.TruceUntil,{Year}まで停戦
 UI.Diplo.NoWar,戦事なし
 UI.Diplo.WarHeaderLine,{Year} {Who} · {Surprise} · {Holy}
 UI.Diplo.Surprise,奇襲
-UI.Diplo.NotSurprise,奇襲でない
+UI.Diplo.NotSurprise,非奇襲
 UI.Diplo.Holy,聖戦
-UI.Diplo.NotHoly,聖戦でない
+UI.Diplo.NotHoly,非聖戦
 UI.Diplo.GoalAndScore,目標と戦果
 UI.Diplo.Goal,目標
 UI.Diplo.GoalLine,{Goal}（{State}）
@@ -176,7 +176,7 @@ UI.Diplo.Term.Weariness.Tip,戦が長引くと、国の民は次第に絶望し�
 UI.Diplo.Term.Score,戦果
 UI.Diplo.Term.Score.Tip,一つの戦がここまでに宣戦側にどれだけ優位をもたらしたか。和平の際はこれに応じて目標が果たされる。
 UI.Diplo.Term.Vassal,附庸
-UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国。
+UI.Diplo.Term.Vassal.Tip,宗主に臣従し、毎年貢ぎ物を納める国
 UI.Diplo.WatchBattle,観戦 ›
 UI.Diplo.LegendWar,交戦
 UI.Diplo.LegendWary,警戒・返答待ち

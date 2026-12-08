@@ -6,18 +6,18 @@ UI.Chronicle.FilterAll,全部
 UI.Chronicle.FilterWar,战事
 UI.Chronicle.FilterStory,剧情
 UI.Chronicle.FilterTop,仅显示 ◆◆◆
-UI.Chronicle.VisibleNote,仅显示本国可知的记录。
+UI.Chronicle.VisibleNote,仅显示本国可知的记录
 UI.Chronicle.FocusTag,只看 {Name} ×
 UI.Chronicle.FocusPair,{A} 与 {B}
 UI.Chronicle.Court,临世
-UI.Chronicle.CourtTip,每五年一次临世；两次临世之间的年份归在前一次之下。
+UI.Chronicle.CourtTip,每五年一次临世；两次临世之间的年份归在前一次之下
 UI.Chronicle.CourtNo,第 {N} 次
 UI.Chronicle.Years,第 {A} ~ {B} 年
 UI.Chronicle.YearsNow,第 {A} ~ {B} 年 · 现在第 {N} 年
 UI.Chronicle.Year,第 {N} 年
 UI.Chronicle.Count,{N} 条
-UI.Chronicle.YearReport,那一年的年报 ›
-UI.Chronicle.Empty,这几年没有这一类的记录
+UI.Chronicle.YearReport,当年年报 ›
+UI.Chronicle.Empty,这几年无此类记录
 UI.Chronicle.Importance,重要度
 UI.Chronicle.Imp3,改变世界格局
 UI.Chronicle.Imp2,一方大事
@@ -41,15 +41,15 @@ UI.Chronicle.Tip.GodWarFailed,出征 {Count} 人
 UI.Chronicle.Tip.ShubSlain,出征 {Count} 人
 UI.Chronicle.Tip.ShubExpeditionLost,出征 {Count} 人
 UI.Chronicle.Tip.Preached,改信 {Count} 人
-UI.Chronicle.Tip.Cherished,{Count} 人为之伤心
+UI.Chronicle.Tip.Cherished,{Count} 人为之哀悼
 # 去数的句子（16-2 甲：数挪进悬停）
 ChronicleText.Auction.Plain,第 {Turn} 年，「{Subject}」拍卖会开拍。
-ChronicleText.OuterOmen.Plain,第 {Turn} 年，天上的光痕变了：{Subject}就要来了。
-ChronicleText.OuterSlain.Plain,第 {Turn} 年，{Other}的人飞上星空，打死了{Subject}。
-ChronicleText.GodWarFailed.Plain,第 {Turn} 年，{Other}的人飞上星空，没能打下{Subject}。
+ChronicleText.OuterOmen.Plain,第 {Turn} 年，天上的光痕有变：{Subject}即将到来。
+ChronicleText.OuterSlain.Plain,第 {Turn} 年，{Other}的人飞上星空，击杀了{Subject}。
+ChronicleText.GodWarFailed.Plain,第 {Turn} 年，{Other}的人飞上星空，未能击败{Subject}。
 ChronicleText.ShubSlain.Plain,第 {Turn} 年，{Subject}带人穿过门，在星空里终结了莎布·尼古拉丝：从此不再有新的外神。
-ChronicleText.ShubExpeditionLost.Plain,第 {Turn} 年，{Subject}带人穿过门去找莎布·尼古拉丝，没有一个人回来。
-ChronicleText.Preached.Plain,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来一些人。
-ChronicleText.Cherished.Plain,第 {Turn} 年，「{Civ}」的{Subject}死了，许多人为之伤心。
+ChronicleText.ShubExpeditionLost.Plain,第 {Turn} 年，{Subject}带人穿过门寻找莎布·尼古拉丝，无人生还。
+ChronicleText.Preached.Plain,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，使一些人改信。
+ChronicleText.Cherished.Plain,第 {Turn} 年，「{Civ}」的{Subject}离世，许多人为之哀悼。
 UI.Chronicle.Watch,观战 ›
 UI.Chronicle.Filter,筛选

@@ -36,7 +36,7 @@ Demo.QuickLoaded,已快速读档
 Demo.QuickSaveFailed,快速存档失败
 Demo.QuickSaved,已快速存档（F9 读档）
 Demo.ReplayDiff,重放结束：第 {Index} 条指令起结果不一致，详见日志 [XW.Replay]
-Demo.ReplayOk,重放完：到第 {Turn} 年，指令逐条一致（{Count} 条）
+Demo.ReplayOk,重放结束：到第 {Turn} 年，指令逐条一致（{Count} 条）
 Demo.RewindNoGame,当前没有进行中的对局
 Demo.SaveBeforeStart,选定首都、亚当孕育出第一人之后才能存档
 Demo.SaveWhileThinking,大模型思考中，请稍后再保存
@@ -97,7 +97,7 @@ MapLabel.Mark.Drought,旱
 MapLabel.Work,{Item} · 在建 {Stage} / 3
 MapLabel.Site.Difficulty,难度 {Level}
 MapLabel.Site.Team,{Name}探索中
-MapLabel.Site.OtherTeam,他国人物在探索
+MapLabel.Site.OtherTeam,他国人物探索中
 MapLabel.Site.Idle,无人探索
 MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地

@@ -15,6 +15,7 @@
 #include "Entity/CityTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "Hex/HexGrid.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
@@ -30,6 +31,8 @@
 #include "World/Holdings.h"
 #include "World/Institutions.h"
 #include "World/Network.h"
+#include "World/TileTypes.h"
+#include "World/WorldMap.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
 #include "Game/XWGameLog.h"
@@ -102,7 +105,22 @@ namespace XWC3ErrandsImpl
 	FText TargetName(const FXWWorld& W, const FErrand& E)
 	{
 		if (E.Target.Kind != ENetNodeKind::None) { return FText::FromString(XWNetwork::GetNodeName(W, E.Target)); }
-		return E.TargetTile != INDEX_NONE ? T(TEXT("UI.Errands.TargetTileName")) : FText::GetEmpty();
+		if (E.TargetTile == INDEX_NONE) { return FText::GetEmpty(); }
+		// 目标是一格：写「首都 方位 N 格的地形」（同地块小卡的八方），没有首都才退成「一处地块」
+		const FCity* Cap = W.GetCities().Find(W.GetCities().GetCapitalOf(XWC3Court::YogCiv()));
+		if (!Cap || !W.GetGrid().IsValidIndex(Cap->CenterTile) || !W.GetGrid().IsValidIndex(E.TargetTile)) { return T(TEXT("UI.Errands.TargetTileName")); }
+		const FHexOffset A = W.GetGrid().ToOffset(Cap->CenterTile), B = W.GetGrid().ToOffset(E.TargetTile);
+		const int32 Dx = B.Col - A.Col, Dy = B.Row - A.Row;
+		const TCHAR* DirKey = TEXT("UI.Tile.Dir.Here");
+		if (Dx != 0 || Dy != 0)
+		{
+			const float Ang = FMath::RadiansToDegrees(FMath::Atan2(-static_cast<float>(Dy), static_cast<float>(Dx)));   // 行往下增：北是 −Row
+			const int32 Oct = ((FMath::RoundToInt(Ang / 45.f) % 8) + 8) % 8;
+			static const TCHAR* Keys[] = { TEXT("UI.Tile.Dir.E"), TEXT("UI.Tile.Dir.NE"), TEXT("UI.Tile.Dir.N"), TEXT("UI.Tile.Dir.NW"), TEXT("UI.Tile.Dir.W"), TEXT("UI.Tile.Dir.SW"), TEXT("UI.Tile.Dir.S"), TEXT("UI.Tile.Dir.SE") };
+			DirKey = Keys[Oct];
+		}
+		return XWTheme::Fmt(TEXT("UI.Errands.TargetTilePlace"), TEXT("City"), FText::FromString(Cap->Name), TEXT("Dir"), T(DirKey),
+			TEXT("N"), XWText::Int(W.GetGrid().GetDistance(Cap->CenterTile, E.TargetTile)), TEXT("Terrain"), FText::FromString(GetTerrainName(W.GetMap().GetTile(E.TargetTile).Terrain)));
 	}
 
 	FText Title(const FXWWorld& W, const FErrand& E)

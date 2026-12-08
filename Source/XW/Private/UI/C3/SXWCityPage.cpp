@@ -11,6 +11,7 @@
 #include "UI/C3/XWC3Person.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -655,7 +656,7 @@ namespace XWC3CityImpl
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 12.f, 0.f)
 					[
-						G.IsSet() ? Clickable(Portrait(TEXT("pframe"), Dim, 52.f), FSimpleDelegate::CreateLambda([G]() { SelectPerson(G); }), [G]() { return PersonMenu(G); })
+						G.IsSet() ? Clickable(XWC3Portrait::Make(G, TEXT("pframe"), Dim, 52.f), FSimpleDelegate::CreateLambda([G]() { SelectPerson(G); }), [G]() { return PersonMenu(G); })
 						: Portrait(TEXT("pframedim"), Line3, 52.f)
 					]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -1179,11 +1180,13 @@ namespace XWC3CityImpl
 		const TCHAR* RiskKey = !Poll.LeaningTo.IsSet() ? TEXT("UI.City.RiskNone") : Poll.Share > DefectLine ? TEXT("UI.City.RiskHigh") : TEXT("UI.City.RiskLow");
 		bAlarm = bInside && (M.Level >= ESerenityLevel::Turmoil || (Poll.LeaningTo.IsSet() && Poll.Share > DefectLine));
 
+		// 民心较去年的增减：带正负号，负号用 U+2212（规范 3.9）
+		auto Signed = [](int32 D) { return D > 0 ? FString::Printf(TEXT("+%d"), D) : D < 0 ? FString::Printf(TEXT("−%d"), -D) : FString(TEXT("0")); };
 		TSharedRef<SHorizontalBox> Sum = SNew(SHorizontalBox);
 		{
 			const FText Arrow = Last ? FText::FromString(M.Value + 0.5f < Last->Morale ? TEXT("↓") : M.Value > Last->Morale + 0.5f ? TEXT("↑") : TEXT("")) : FText::GetEmpty();
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
-				[Label(Last ? XWTheme::Fmt(TEXT("UI.City.MoraleHead"), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)), TEXT("N"), N0(M.Value), TEXT("Arrow"), Arrow, TEXT("Last"), I(Last->Morale))
+				[Label(Last ? XWTheme::Fmt(TEXT("UI.City.MoraleHead"), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)), TEXT("N"), N0(M.Value), TEXT("Arrow"), Arrow, TEXT("Last"), I(Last->Morale), TEXT("Delta"), FText::FromString(Signed(FMath::RoundToInt(M.Value - Last->Morale))))
 					: FText::Format(FText::FromString(TEXT("{0} {1}")), FText::FromString(GetSerenityLevelName(M.Level)), N0(M.Value)), Sans(ESize::M), M.Level >= ESerenityLevel::Uneasy ? Bad : Cream)];
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[Label(XWTheme::Fmt(TEXT("UI.City.MoraleSummary"), TEXT("Civ"), Poll.LeaningTo.IsSet() ? CivName(W, Poll.LeaningTo) : T(TEXT("UI.City.None")), TEXT("Risk"), T(RiskKey), TEXT("Cult"), I(Last ? Last->CultPct : 0)), Sans(ESize::M), Dim)];
@@ -1264,7 +1267,7 @@ namespace XWC3CityImpl
 			SNew(SBox).WidthOverride(76.f)
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(Frame, Dim, 52.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(P, Frame, Dim, 52.f)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Main, Sans(ESize::ExtraSmall), Cream, true, 74.f)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Qual.IsEmpty() ? SNullWidget::NullWidget : Label(FText::FromString(Qual), Sans(ESize::ExtraSmall), Dim, true, 74.f)]
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::ExtraSmall), Dim, true, 74.f)]
@@ -1469,7 +1472,7 @@ namespace XWC3CityImpl
 					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(8.f))
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.f, 0.f, 10.f, 0.f)[Clickable(Portrait(TEXT("pframered"), Dim, 60.f), FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }), [P]() { return PersonMenu(P); })]
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.f, 0.f, 10.f, 0.f)[Clickable(XWC3Portrait::Make(P, TEXT("pframered"), Dim, 60.f), FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }), [P]() { return PersonMenu(P); })]
 						+ SHorizontalBox::Slot().FillWidth(1.f)[Info]
 					]
 				]

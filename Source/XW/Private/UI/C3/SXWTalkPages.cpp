@@ -9,6 +9,7 @@
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/SXWMemorialsPage.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -279,7 +280,7 @@ namespace XWC3TalkPagesImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
-						[SNew(SBox).WidthOverride(40.f).HeightOverride(40.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot().Padding(10.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]]]
+						[SNew(SBox).WidthOverride(40.f).HeightOverride(40.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot()[XWC3Portrait::InRing(P, 40.f, 10.f)]]]
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)
@@ -422,7 +423,7 @@ namespace XWC3TalkPagesImpl
 				[
 					SNew(SHorizontalBox)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
-					[SNew(SBox).WidthOverride(62.f).HeightOverride(62.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot().Padding(16.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]]]
+					[SNew(SBox).WidthOverride(62.f).HeightOverride(62.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot()[XWC3Portrait::InRing(P, 62.f, 16.f)]]]
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(FText::FromString(XWFamily::GetDisplayName(*W, P) + (IsDup(P) ? TEXT(" · ") + SubLine(P, nullptr, true).ToString() : FString())), Kai(ESize::L, true), Cream)]
 				];
 			}

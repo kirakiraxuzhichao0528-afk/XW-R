@@ -4,7 +4,7 @@ CharacterMaker.Age,年龄
 CharacterMaker.Back,返回
 CharacterMaker.AttrSeparator,"　"
 CharacterMaker.BaseTip,{Base} · {Count} 种配色
-CharacterMaker.BatchNote,按人口分布滚出来的 —— 理性 2800 的人本来就只有百分之一。
+CharacterMaker.BatchNote,按人口分布随机生成 —— 理性 2800 的人仅占百分之一
 CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成长 {Growth} · {Type}
 CharacterMaker.CatBeard,胡子
 CharacterMaker.CatChest,衣甲
@@ -18,13 +18,13 @@ CharacterMaker.CatNone,—
 CharacterMaker.CatSkin,肤色
 CharacterMaker.DelFail,⚠ 删除失败：{Error}
 CharacterMaker.Delete,删除
-CharacterMaker.FreeNote,⚠ 自由设定不受分布约束。右边的百分位会告诉你这个人有多罕见。
+CharacterMaker.FreeNote,⚠ 自由设定不受分布约束。右侧的百分位显示该角色的稀有程度。
 CharacterMaker.Gender,性别
-CharacterMaker.GenderNote,⚠ 改性别会重滚身高体重
+CharacterMaker.GenderNote,⚠ 修改性别会重新生成身高与体重
 CharacterMaker.GrowthOf,{Attribute}成长
 CharacterMaker.Height,身高
 CharacterMaker.InitAttrs,初始四维（= 基准 10 × 成长）：{Values}
-CharacterMaker.Loaded,读回了「{Name}」—— 现在改的是它
+CharacterMaker.Loaded,已读取「{Name}」—— 正在编辑该角色
 CharacterMaker.Minus,−
 CharacterMaker.ModeBatch,随机生成
 CharacterMaker.ModeFree,自由设定
@@ -36,10 +36,10 @@ CharacterMaker.PctLow,高于 {Percent}% 的人 · 偏低
 CharacterMaker.PctMid,高于 {Percent}% 的人
 CharacterMaker.PctTop,高于 {Percent}% 的人 · 百里挑一
 CharacterMaker.PersonalityNone,尚未设定性格
-CharacterMaker.PersonalityNote,作答：按八维的分数找最像的一型。随机：按人群里各型的比例抽一型。两条路用同一套标准。
+CharacterMaker.PersonalityNote,作答：按八维的分数找最像的一型。随机：按人群里各型的比例抽一型。两种方式采用同一标准。
 CharacterMaker.PersonalityRandom,随机
 CharacterMaker.PersonalityRolled,随机为 {Type} 型
-CharacterMaker.PersonalityScored,按作答结果定为 {Type} 型（答了 {Done} / {Count} 题）
+CharacterMaker.PersonalityScored,按作答结果定为 {Type} 型（已答 {Done} / {Count} 题）
 CharacterMaker.PersonalityTier,{Tier} {Count} 题
 CharacterMaker.Plus,+
 CharacterMaker.QuizAnswer0,完全不像我
@@ -49,11 +49,11 @@ CharacterMaker.QuizAnswer3,有点像我
 CharacterMaker.QuizAnswer4,非常像我
 CharacterMaker.QuizCancel,取消
 CharacterMaker.QuizFinish,完成
-CharacterMaker.QuizHint,按 1～5 作答（答完自动到下一题），回车下一题，退格上一题，Esc 取消
+CharacterMaker.QuizHint,按 1～5 作答（作答后自动进入下一题），回车下一题，退格上一题，Esc 取消
 CharacterMaker.QuizNext,下一题
 CharacterMaker.QuizPrev,上一题
 CharacterMaker.QuizProgress,{Tier} · 第 {Index} / {Count} 题
-CharacterMaker.QuizUnanswered,还有 {Count} 题没答，没答的不计分
+CharacterMaker.QuizUnanswered,还有 {Count} 题未作答，未作答的题不计分
 CharacterMaker.ReasonCap,理性容量
 CharacterMaker.Reroll,重新生成
 CharacterMaker.RollName,随机姓名
@@ -63,7 +63,7 @@ CharacterMaker.SaveHint,存档名称
 CharacterMaker.SaveNoName,⚠ 请先输入名字
 CharacterMaker.SaveOk,已保存「{Name}」
 CharacterMaker.SavedCount,已保存 {Count} 个角色
-CharacterMaker.SavedHint,点一个读回来接着改。⚠ 同名保存会覆盖。文件：{Path}
+CharacterMaker.SavedHint,左键：读取并继续编辑。⚠ 同名保存会覆盖。文件：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 岁 · 理性 {Reason}（{Percent}%）
 CharacterMaker.SkinNoParts,⚠ 该美术套件的肤色只能换颜色：使用上方的色块选择肤色。
 CharacterMaker.TabLook,外观

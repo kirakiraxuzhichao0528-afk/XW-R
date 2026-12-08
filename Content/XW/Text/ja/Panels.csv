@@ -20,10 +20,10 @@ StarChart.EffectsSep,・
 Bargain.Title,{Name} · {Order}
 Bargain.TermsHead,相手の条件
 Bargain.TermReward,報酬：神性 {Divinity}（国庫に {Have}）
-Bargain.TermCompanion,同行：「{Name}」と一緒に行きたい
+Bargain.TermCompanion,同行：「{Name}」の同行を求める
 Bargain.TermFavor,貸し：我が神がこの者に一つ借りを作る
-Bargain.TermPromise,約束：終わったら都市に戻って休ませる
-Bargain.TermGift,品物：「{Name}」が欲しい（我が神から下賜）
+Bargain.TermPromise,約束：任務後の帰城と休養を認める
+Bargain.TermGift,品物：「{Name}」を求める（化身から下賜）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）

@@ -529,3 +529,8 @@ Data PersonalityQuestions.ne_11.Prompt zh_grammar
 Data PersonalityQuestions.ni_2.Prompt round
 Data PersonalityQuestions.ni_inf_3.Prompt zh_grammar
 UI_Explore UI.Explore.Root.Guards zh_grammar
+# Y4（2026-12-08）：口语通查后改成的日文「完了」「終了」是日语本身
+Enums Enum.EWorldEventKind.TrialDone zh_grammar
+Game Demo.Loaded zh_grammar
+Game Demo.QuickLoaded zh_grammar
+YogAbilities Yog.NotLent zh_grammar

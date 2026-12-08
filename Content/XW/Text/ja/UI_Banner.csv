@@ -7,7 +7,7 @@ UI.Era.FirstTitle,最初に{Rank}へ昇った者
 UI.Era.GodsTitle,同時に存命の準神
 UI.Era.Next,次の時代：{Era} · {Rank}へ昇る者があと{N}人必要
 UI.Era.NextGods,次の時代：{Era} · 同時に存命する準神があと{N}柱必要
-UI.Era.Last,最後の時代です
+UI.Era.Last,最後の時代
 UI.Era.Stars,この時代の星 {N}個
 UI.Era.StarChart,星位図 ›
 UI.Era.Continue,続ける

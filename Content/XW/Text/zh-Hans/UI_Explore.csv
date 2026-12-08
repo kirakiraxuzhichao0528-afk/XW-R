@@ -27,23 +27,23 @@ UI.Explore.GuardHurtNobody,守卫负伤 · 无人讨伐
 UI.Explore.NoOwner,无主之地
 UI.Explore.LandOf,{Civ}领土
 UI.Explore.WhereLine,{Terrain} · {City} 附近 {N} 格 · {Own}
-UI.Explore.ClassTip.Bounty,丰饶：可以耕作，自身产出高。
-UI.Explore.ClassTip.Afterglow,余辉：不可通行，相邻的格产出更高。
-UI.Explore.ClassTip.Revelation,启示：不可通行，攻下时宝藏多一份。
-UI.Explore.ClassTip.Sanctuary,庇护：周边的人恢复更快，防守更强。
-UI.Explore.ClassTip.Calamity,灾厄：活火山或卷人的深渊。
+UI.Explore.ClassTip.Bounty,丰饶：可耕作，自身产出高
+UI.Explore.ClassTip.Afterglow,余辉：不可通行，相邻的格产出更高
+UI.Explore.ClassTip.Revelation,启示：不可通行，攻下时宝藏多一份
+UI.Explore.ClassTip.Sanctuary,庇护：周边的人恢复更快，防守更强
+UI.Explore.ClassTip.Calamity,灾厄：活火山或吞噬人的深渊
 UI.Explore.BlockFight,战况
 UI.Explore.FightSummary,第 {N} 年 {Last} · 本国{Odds}
 UI.Explore.LastYear,· 最后一年
 UI.Explore.OddsGood,占优
 UI.Explore.OddsEven,势均力敌
 UI.Explore.OddsBad,劣势
-UI.Explore.OddsApprox,约 {N} 成胜算；编队越强、守卫伤得越重，胜算越大
+UI.Explore.OddsApprox,约 {N} 成胜算；编队越强、守卫伤势越重，胜算越大
 UI.Explore.OurTeam,本国编队 {N} 人
 UI.Explore.Guard,守卫
 UI.Explore.GuardWound,守卫伤势
 UI.Explore.YearN,第 {N} 年
-UI.Explore.Deadline,期限：打满期限未攻下，编队退回，守卫带伤留在原处。
+UI.Explore.Deadline,期限：期满仍未攻下时，编队撤回，守卫带伤留在原处。
 UI.Explore.Origin,出处：{Name} · 第 {N} 年下达
 UI.Explore.Down,濒死
 UI.Explore.BlockGuard,守卫
@@ -54,7 +54,7 @@ UI.Explore.Strength.4,凶猛
 UI.Explore.Strength.5,致命
 UI.Explore.Hurt,负伤
 UI.Explore.Fresh,完好
-UI.Explore.Danger,里面守着一位堕天使：去的人可能全死在里面。
+UI.Explore.Danger,内有一位堕天使镇守：前往者可能全部战死。
 UI.Explore.BlockTreasure,宝藏
 UI.Explore.Unknown,未知
 UI.Explore.Rumor.Bounty,传说湖底埋着一卷让土地丰收的图纸。
@@ -63,11 +63,11 @@ UI.Explore.Rumor.Revelation,守着它的东西似乎在等一个能读懂它的�
 UI.Explore.Rumor.Sanctuary,老人说那里曾庇护过一位神的最后一夜。
 UI.Explore.Rumor.Calamity,火与深渊之下，压着一样不该被拿走的东西。
 UI.Explore.BlockNearby,对周边
-UI.Explore.Nearby.Bounty,这一片可以耕作，产出比别处高。
-UI.Explore.Nearby.Afterglow,走不进去，挨着它的地产出更高。
-UI.Explore.Nearby.Revelation,走不进去，攻下时宝藏多一份。
+UI.Explore.Nearby.Bounty,该区域可耕作，产出高于别处。
+UI.Explore.Nearby.Afterglow,不可通行，相邻地块产出更高。
+UI.Explore.Nearby.Revelation,不可通行，攻下时宝藏多一份。
 UI.Explore.Nearby.Sanctuary,周边的人恢复更快，防守更强。
-UI.Explore.Nearby.Calamity,靠近会有危险：火山会喷，深渊会卷人。
+UI.Explore.Nearby.Calamity,靠近有危险：火山会喷发，深渊会吞噬人。
 UI.Explore.GroupLeaves,落叶之地
 UI.Explore.LeavesSummary,本国有宝图 {N} 处 · 探查中 {P}
 UI.Explore.LeavesFooter,仅显示本国有宝图的落叶之地。
@@ -82,48 +82,48 @@ UI.Explore.Ring.1,近树
 UI.Explore.Ring.2,林缘
 UI.Explore.Ring.3,远郊
 UI.Explore.Ring.4,边荒
-UI.Explore.RingTip,离理性之树越近，越难挖、收获越好。
+UI.Explore.RingTip,离理性之树越近，挖掘越难、收获越丰
 UI.Explore.BlockProbe,探查
 UI.Explore.ExplorerHere,{Name} 在这一格 · 难度 {Word}
-UI.Explore.ExplorerLost,{Name} 迷路（这一年回不了城）· 难度 {Word}
+UI.Explore.ExplorerLost,{Name} 迷路（本年无法回城）· 难度 {Word}
 UI.Explore.NotSentSummary,未派人 · 难度 {Word}
-UI.Explore.StepFind,① 找入口
+UI.Explore.StepFind,① 寻找入口
 UI.Explore.StepDig,② 挖掘
 UI.Explore.StepHarvest,③ 收获
-UI.Explore.RevealOnDig,挖到时揭晓
+UI.Explore.RevealOnDig,挖掘成功时揭晓
 UI.Explore.SureHigh,把握大
 UI.Explore.SureMid,把握一般
 UI.Explore.SureLow,把握小
 UI.Explore.SureApprox,约 {N} 成把握
-UI.Explore.FailFind,没找到：图留着，明年再来。
-UI.Explore.FailDig,没挖到：宝图用掉，这一处消失。
+UI.Explore.FailFind,未找到：宝图保留，明年可再次探查。
+UI.Explore.FailDig,未挖到：宝图消耗，该处消失。
 UI.Explore.LeafFlavor,泥土下面有一点光，像是树掉下来的一片心。
 UI.Explore.BlockHarvest,收获
 UI.Explore.GroupRoot,树根与残骸
 UI.Explore.RootSummaryCaged,亚当在囚 · 残骸 {N}
 UI.Explore.RootSummaryFreed,亚当已被救出 · 残骸 {N}
 UI.Explore.FallenTag,外神的残骸
-UI.Explore.NoFallen,外神的残骸 · 没有记录 · 还没有外神陨落。
+UI.Explore.NoFallen,外神的残骸 · 没有记录 · 尚无外神陨落。
 UI.Explore.Root.Name,树根下亚当的囚笼
 UI.Explore.Root.Tag,树根
-UI.Explore.Root.Where,理性之树投影正中 · 浮空，四周断崖 · 只有能飞行的人能到达
+UI.Explore.Root.Where,理性之树投影正中 · 浮空，四周断崖 · 仅飞行者可到达
 UI.Explore.Root.Choice,救出亚当的得失
-UI.Explore.Root.ChoiceSummary,救出亚当 或 留着利用 · 二选一
-UI.Explore.Root.Freed,亚当已被救出，囚笼空了。
+UI.Explore.Root.ChoiceSummary,救出亚当 或 保留利用 · 二选一
+UI.Explore.Root.Freed,亚当已被救出，囚笼已空。
 UI.Explore.Root.FreeTitle,救出亚当
 UI.Explore.Root.FreeGain,得到：亚当加入攻下囚笼的国，成为自由行动的神仆
-UI.Explore.Root.FreeLose,失去：亚当每年透来的神性；借来的权能（万子同感、血脉牵引）；濒死时亚当的救援
+UI.Explore.Root.FreeLose,失去：亚当每年输送的神性；暂借的权能（万子同感、血脉牵引）；濒死时亚当的救援
 UI.Explore.Root.FreeHow,做法：临世中下达敕令，派队讨伐树根
-UI.Explore.Root.KeepTitle,留着利用
-UI.Explore.Root.KeepGain,保留：亚当每年透来的神性；借来的权能；濒死时亚当的救援
+UI.Explore.Root.KeepTitle,保留利用
+UI.Explore.Root.KeepGain,保留：亚当每年输送的神性；暂借的权能；濒死时亚当的救援
 UI.Explore.Root.KeepLose,亚当：仍囚在树根下
 UI.Explore.Root.KeepHow,做法：不派人讨伐树根
-UI.Explore.Root.Warn,别国的编队也能讨伐树根。亚当若被别国救出，即加入该国；本国借来的神性、权能与救援也随之失去。
+UI.Explore.Root.Warn,别国的编队也能讨伐树根。亚当若被别国救出，即加入该国；本国暂借的神性、权能与救援也随之失去。
 UI.Explore.Root.Flavor,他在根下沉睡，你在根上取用。
 UI.Explore.Root.Guards,看护者 {N} 位 · 致命 · {State}
 UI.Explore.Menu.View,查看
 UI.Explore.Menu.Watch,观战
-UI.Explore.Menu.WatchWhy,需要：有编队在讨伐
+UI.Explore.Menu.WatchWhy,需要：讨伐中的编队
 UI.Explore.Menu.Locate,在地图上显示
 UI.Explore.Menu.Chronicle,编年史
 UI.Explore.Root.HeadSep,：

@@ -6,7 +6,7 @@ UI.Chronicle.FilterAll,全て
 UI.Chronicle.FilterWar,戦事
 UI.Chronicle.FilterStory,物語
 UI.Chronicle.FilterTop,◆◆◆のみ表示
-UI.Chronicle.VisibleNote,自国が知る記録のみ表示。
+UI.Chronicle.VisibleNote,自国が知る記録のみ表示
 UI.Chronicle.FocusTag,{Name}のみ ×
 UI.Chronicle.FocusPair,{A}と{B}
 UI.Chronicle.Court,臨世
@@ -41,15 +41,15 @@ UI.Chronicle.Tip.GodWarFailed,{Count}人が赴いた
 UI.Chronicle.Tip.ShubSlain,{Count}人が赴いた
 UI.Chronicle.Tip.ShubExpeditionLost,{Count}人が赴いた
 UI.Chronicle.Tip.Preached,{Count}人が改宗した
-UI.Chronicle.Tip.Cherished,{Count}人がこれを悲しんだ
+UI.Chronicle.Tip.Cherished,{Count}人がその死を悼んだ
 # 去数的句子（16-2 甲：数挪进悬停）
 ChronicleText.Auction.Plain,第{Turn}年、「{Subject}」の競売が始まった。
 ChronicleText.OuterOmen.Plain,第{Turn}年、空の光の筋が変わった。{Subject}が間もなく訪れる。
 ChronicleText.OuterSlain.Plain,第{Turn}年、{Other}の者たちが星空へ飛び、{Subject}を討ち果たした。
-ChronicleText.GodWarFailed.Plain,第{Turn}年、{Other}の者たちが星空へ飛んだが、{Subject}を落とせなかった。
-ChronicleText.ShubSlain.Plain,第{Turn}年、{Subject}は一行を率いて門を越え、星空でシュブ＝ニグラスを終わらせた。以後、新たな外なる神は現れない。
+ChronicleText.GodWarFailed.Plain,第{Turn}年、{Other}の者たちが星空へ飛んだが、{Subject}を討てなかった。
+ChronicleText.ShubSlain.Plain,第{Turn}年、{Subject}は一行を率いて門を越え、星空でシュブ＝ニグラスを討ち果たした。以後、新たな外なる神は現れない。
 ChronicleText.ShubExpeditionLost.Plain,第{Turn}年、{Subject}は一行を率いて門を越えシュブ＝ニグラスを探しに行ったが、一人も帰らなかった。
 ChronicleText.Preached.Plain,第{Turn}年、「{Civ}」の{Subject}が都市「{Other}」で布教し、何人かが改宗した。
-ChronicleText.Cherished.Plain,第{Turn}年、「{Civ}」の{Subject}が死に、多くの人が悲しんだ。
+ChronicleText.Cherished.Plain,第{Turn}年、「{Civ}」の{Subject}が世を去り、多くの人が悼んだ。
 UI.Chronicle.Watch,観戦 ›
 UI.Chronicle.Filter,絞り込み

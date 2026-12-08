@@ -17,7 +17,7 @@ UI.Market.GroupStrategic,戦略資源
 UI.Market.GroupSummary,自国で使えるもの{Need}点 · 全{N}点 · 最安{Low}金貨
 UI.Market.HeldBack,ほか{N}枚は昇格用に確保
 UI.Market.CapitalHas,首都の所持：{List}
-UI.Market.ColName,名前
+UI.Market.ColName,名称
 UI.Market.ColCity,都市
 UI.Market.ColConsign,委託
 UI.Market.ColPrice,売値
@@ -58,7 +58,7 @@ UI.Market.Reserve,開始額
 UI.Market.Value,見積
 UI.Market.Top,最高額
 UI.Market.Ours,自国
-UI.Market.BidSource,自国の入札の出どころ
+UI.Market.BidSource,自国の入札の出所
 UI.Market.SrcTreasury,国庫が代払い
 UI.Market.SrcCity,城庫が代払い
 UI.Market.SrcOwn,個人の入札

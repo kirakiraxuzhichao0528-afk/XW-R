@@ -7,6 +7,7 @@
 #include "UI/C3/SXWCourtShell.h"
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -285,7 +286,7 @@ namespace XWC3TalkImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))]
-				+ SOverlay::Slot().Padding(12.f)[SNew(SImage).Image(Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(Cream))]
+				+ SOverlay::Slot()[XWC3Portrait::InRing(L.Speaker, 46.f, 12.f)]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0.f, -4.f, -4.f, 0.f))
 				[SNew(SBox).WidthOverride(14.f).HeightOverride(14.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(StanceColor(L.Stance)))]]
 			];

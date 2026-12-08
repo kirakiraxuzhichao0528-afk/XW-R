@@ -77,7 +77,7 @@ UI.Person.Polarity.Bad,有弊
 UI.Person.Polarity.Mixed,有利有弊
 UI.Person.TagSource.Origin,出身
 UI.Person.TagSource.Random,12 岁定型时随机获得
-UI.Person.TagSource.Acquired,后天得来
+UI.Person.TagSource.Acquired,后天获得
 UI.Person.Offices,圣职与爵位
 UI.Person.ToCourt,教廷 ›
 UI.Person.NoOffice,无圣职
@@ -94,7 +94,7 @@ UI.Person.FactionHead,头领
 UI.Person.FactionMember,成员
 UI.Person.ThisYear,今年
 UI.Person.ToErrands,差事 ›
-UI.Person.Prog0,刚起步
+UI.Person.Prog0,初期
 UI.Person.Prog1,未过半
 UI.Person.Prog2,过半
 UI.Person.Prog3,将成
@@ -203,11 +203,11 @@ UI.Person.Secret.Envy,竞争
 UI.Person.Secret.Fear,惧怕
 UI.Person.Secret.Lust,欲望
 UI.Person.SecretSkim,截留{City}的钱 {N} 金币，未被查出
-UI.Person.SecretLine.Grudge,恨意很深，迟早要还
+UI.Person.SecretLine.Grudge,恨意深重，伺机报复
 UI.Person.SecretLine.Love,藏在心里，没说出口
 UI.Person.SecretLine.Envy,暗中较劲
-UI.Person.SecretLine.Lust,起了念头，没让人知道
-UI.Person.SecretLine.Fear,怕得厉害
+UI.Person.SecretLine.Lust,心生欲念，未被人知
+UI.Person.SecretLine.Fear,极为惧怕
 UI.Person.Regard,对吾神与本国
 UI.Person.Respect,尊敬
 UI.Person.Fear,畏惧
@@ -273,30 +273,30 @@ UI.Person.LifeN,{N} 条
 
 # 名词提示（紫色虚线）
 UI.Person.Term.Divinity,神性
-UI.Person.Term.Divinity.Tip,体内承载的神性；靠凝聚抬高上限，在上限以下回补。晋升要体内神性到门槛。
+UI.Person.Term.Divinity.Tip,体内承载的神性；凭凝聚提高上限，在上限以下回补。晋升要体内神性到门槛。
 UI.Person.Term.Reason,理性容量
-UI.Person.Term.Reason.Tip,出生时定下的容器大小，用来承载神性；终身不变，达不到门槛便无法晋升。
+UI.Person.Term.Reason.Tip,出生时定下的容器大小，用来承载神性；终身不变，达不到门槛便无法晋升
 UI.Person.Term.Boon,恩赐
-UI.Person.Term.Boon.Tip,被神注视时得到的好处；注视期间持续有效。
+UI.Person.Term.Boon.Tip,被神注视时得到的好处；注视期间持续有效
 UI.Person.Term.Purse,私囊
-UI.Person.Term.Purse.Tip,本人的钱与随身物品；不计入国库。
+UI.Person.Term.Purse.Tip,本人的钱与随身物品；不计入国库
 UI.Person.Term.Will,听令
-UI.Person.Term.Will.Tip,接到敕令时是否照办；下方列出各项来源与增减。
+UI.Person.Term.Will.Tip,接到敕令时是否照办；下方列出各项来源与增减
 UI.Person.Term.Loyalty,忠诚
-UI.Person.Term.Loyalty.Tip,对吾神的忠心。
+UI.Person.Term.Loyalty.Tip,对化身的忠心
 UI.Person.Term.Identity,认同
-UI.Person.Term.Identity.Tip,把自己当作哪一国的人。
+UI.Person.Term.Identity.Tip,把自己当作哪一国的人
 UI.Person.Term.Citizen,国民
-UI.Person.Term.Citizen.Tip,登记在本国名下的人。
+UI.Person.Term.Citizen.Tip,登记在本国名下的人
 UI.Person.Term.Morale,心气
-UI.Person.Term.Morale.Tip,生活是否顺心；过低会抗命、出走。
+UI.Person.Term.Morale.Tip,生活是否顺心；过低会抗命、出走
 
 # 族谱
 UI.Person.Tree,族谱
 UI.Person.TreeHead,族长 {Name}
 UI.Person.TreeCount,四代 {N} 人
 UI.Person.TreeParents,父母
-UI.Person.TreeSelf,这一辈
+UI.Person.TreeSelf,本辈
 UI.Person.TreeChildren,子女
 UI.Person.TreeGrand,孙辈
 UI.Person.TreeLegend,红框：本人 · 灰色：已故或已离开 · 左键 · 人名：查看人物
@@ -326,16 +326,16 @@ UI.Person.KeyMenu,人名：操作菜单
 UI.Person.KeyHoverWhat,词与图标：显示具体数值
 UI.Person.KeyClose,关闭
 UI.Person.YogAvatar,犹格的化身
-UI.Person.KingForLife,君王（终身）
-UI.Person.ProtagOffice,君王 · 不老
+UI.Person.KingForLife,终身在位
+UI.Person.ProtagOffice,化身 · 不老
 UI.Person.AttrsEven,四维均衡
 UI.Person.TreasuryLabel,神性（国库）
-UI.Person.Term.Treasury.Tip,国库里的神性：权能与大招都从这里花；不设上限。
+UI.Person.Term.Treasury.Tip,国库里的神性：权能与终极权能都从这里支出；不设上限
 UI.Person.ThisYearFlow,今年 {Y}
 UI.Person.PowerCost,国库神性 {N}
 UI.Person.SealedNote,需要：两位准神解封
 UI.Person.ToOracle,神谕 ›
-UI.Person.Term.Rank.Tip,序列：靠体内神性一阶一阶往上升，从凡人到神。
-UI.Person.Term.Grade.Tip,位阶：所任圣职中最高的一阶。
-UI.Person.Term.Age.Tip,每年长一岁；寿数到头会老死。
-UI.Person.Term.Civ.Tip,登记在哪一国名下。
+UI.Person.Term.Rank.Tip,序列：凭体内神性逐阶晋升，从凡人到神
+UI.Person.Term.Grade.Tip,位阶：所任圣职中最高的一阶
+UI.Person.Term.Age.Tip,每年增长一岁；寿数耗尽即老死
+UI.Person.Term.Civ.Tip,登记在哪一国名下

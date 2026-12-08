@@ -4,6 +4,7 @@
 
 #include "UI/C3/SXWLayerHost.h"
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -92,12 +93,12 @@ namespace XWC3EraImpl
 	}
 
 	/** 一个人：头像框 + 名 + 阶（人死了框用暗色） */
-	TSharedRef<SWidget> Herald(const FString& Name, bool bAlive, const FText& Rank)
+	TSharedRef<SWidget> Herald(FPersonHandle Who, const FString& Name, bool bAlive, const FText& Rank)
 	{
 		return SNew(SBox).WidthOverride(150.f)
 		[
 			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Portrait(bAlive ? TEXT("pframe") : TEXT("pframedim"), Dim, 80.f)]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(Who, bAlive ? TEXT("pframe") : TEXT("pframedim"), Dim, 80.f, !bAlive)]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 6.f, 0.f, 0.f)[Label(FText::FromString(Name), Kai(ESize::B, true), bAlive ? Cream : Dim)]
 			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Rank, Sans(ESize::S), Dim)]
 		];
@@ -143,7 +144,7 @@ namespace XWC3EraImpl
 					const FPerson* P = Wd->GetEntities().FindPerson(Reached[I]);
 					const FString Name = P ? P->Name : (Arr.Heralds.IsValidIndex(I) ? Arr.Heralds[I] : FString());
 					if (Name.IsEmpty()) { continue; }
-					People->AddSlot().AutoWidth().Padding(14.f, 0.f)[Herald(Name, P != nullptr, Era == EEra::Gods ? FText::FromString(GetSequenceRankName(ESequenceRank::QuasiGod)) : RankName)];
+					People->AddSlot().AutoWidth().Padding(14.f, 0.f)[Herald(Reached[I], Name, P != nullptr, Era == EEra::Gods ? FText::FromString(GetSequenceRankName(ESequenceRank::QuasiGod)) : RankName)];
 				}
 			}
 			const FText PeopleTitle = Era == EEra::Gods ? XWText::Get(TEXT("UI.Era.GodsTitle")) : Fmt(TEXT("UI.Era.FirstTitle"), TEXT("Rank"), RankName);

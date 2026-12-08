@@ -8,26 +8,26 @@ Look.DaySunny,昼 · 晴れ
 
 
 
-MapGenPage.BlockGenerating,地図生成中、お待ちください……
-MapGenPage.BlockInvalid,✗ この地図では開始できません：{Reason}
+MapGenPage.BlockGenerating,地図生成中……
+MapGenPage.BlockInvalid,✗ この地図では開始できない：{Reason}
 
 NewGameWizard.PreviewHint,右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム
 NewGameWizard.Rebuilding,再構築中……
 
 SaveFile.Auto,オートセーブ
-SaveFile.Corrupt,セーブデータが破損しています
+SaveFile.Corrupt,セーブデータ破損
 SaveFile.FileVersion,ファイル形式が変わったため読み込めない
 SaveFile.Quick,クイックセーブ
 SaveFile.RuleParams,ルール構造が変わったため読み込めない
 SaveFile.StateVersion,バージョン非対応のため読み込めない
 
-SavePage.SaveFailed,保存に失敗しました
+SavePage.SaveFailed,セーブ失敗
 
 Workshop.Back,戻る
 Workshop.CharacterMaker,キャラクター工房
 Workshop.Enter,キャラクター工房へ
-Workshop.MakerDesc,ランダムに生成した候補から選ぶか、最初から自由に設定します。\n保存したキャラクターはいつでも読み込んで編集を続けられます。
-Workshop.MakerNotice,⚠ 移動するとキャラクター工房に切り替わり、現在の画面は閉じます。
+Workshop.MakerDesc,ランダムに生成した候補から選ぶか、最初から自由に設定する。\n保存したキャラクターはいつでも読み込んで編集を続けられる。
+Workshop.MakerNotice,⚠ 移動するとキャラクター工房に切り替わり、現在の画面は閉じる。
 Workshop.MakerTitle,キャラクター工房
 Workshop.MoreComing,その他の内容は開発中
 Workshop.Title,工房

@@ -11,20 +11,21 @@ UI.Errands.SumDue,{N} 桩今年到期
 UI.Errands.SumTotal,共 {N} 桩
 UI.Errands.DutySum,{N} 桩 · {Insts}
 UI.Errands.DutyOne,{Title} · {Inst}
-UI.Errands.DoneSum,{N} 桩 · 办成 {Ok} · 办砸 {Bad} · 作罢 {Off} · 曾败露 {Exp}
+UI.Errands.DoneSum,{N} 桩 · 成功 {Ok} · 失败 {Bad} · 作罢 {Off} · 曾败露 {Exp}
 UI.Errands.YearN,第 {N} 年
-UI.Errands.YearAllOk,{N} 桩 · 全部办成
-UI.Errands.YearMixed,{N} 桩 · 办成 {Ok}
+UI.Errands.YearAllOk,{N} 桩 · 全部成功
+UI.Errands.YearMixed,{N} 桩 · 成功 {Ok}
 UI.Errands.NoneActive,没有在办的敕令差事
 UI.Errands.NoneDuty,机构没有在办的差事
-UI.Errands.NoneDone,近 5 年没有办完的差事
+UI.Errands.NoneDone,近 5 年无已完成的差事
 UI.Errands.Empty,没有在办的差事
 UI.Errands.Assignee,指派专人
 UI.Errands.KindTarget,{Kind} · {Target}
 UI.Errands.TargetTileName,一处地块
+UI.Errands.TargetTilePlace,{City}{Dir} {N} 格的{Terrain}
 UI.Errands.Secret,暗中
 UI.Errands.SecretLine,暗中办理，每年都可能败露
-UI.Errands.SecretWhat,暗中的差事每年都可能败露；败露了对方会知道是谁指使的。
+UI.Errands.SecretWhat,暗中的差事每年都可能败露；败露后对方会知道幕后指使者
 UI.Errands.Nudged,已牵引
 UI.Errands.Exposed,败露 {N} 次
 UI.Errands.NotExposed,未败露
@@ -33,8 +34,8 @@ UI.Errands.LeaderMethod,承办 {Who} · {Method}
 UI.Errands.LeaderMember,承办 {Who} · 协办 {Member}
 UI.Errands.Deadline,期限第 {N} 年
 UI.Errands.EndedYear,第 {N} 年完成
-UI.Errands.Status.Succeeded,办成
-UI.Errands.Status.Failed,办砸
+UI.Errands.Status.Succeeded,成功
+UI.Errands.Status.Failed,失败
 UI.Errands.Status.Abandoned,作罢
 UI.Errands.TargetCity,目标城市
 UI.Errands.TargetPerson,目标人物
@@ -77,10 +78,10 @@ UI.Errands.RecallHow,收回差事：召见承办人时下令「改令」
 UI.Errands.BlockResult,结果
 UI.Errands.ResultWord,结果
 UI.Errands.GradeWord,评价
-UI.Errands.GradeWhat,仅办成时评定。依据三项：未败露、无人受伤、提前交付；三项全占为完美，两项上等，一项中等，皆无为普通。评价越高奖励越好。
+UI.Errands.GradeWhat,仅成功时评定。依据三项：未败露、无人受伤、提前交付；三项全占为完美，两项上等，一项中等，皆无为普通。评价越高奖励越好。
 UI.Errands.EndWord,完成
 UI.Errands.ExposedWord,败露
-UI.Errands.ExposedWhat,暗中办理的差事被人识破。每败露一次关系恶化一层；败露过多差事会办砸。
+UI.Errands.ExposedWhat,暗中办理的差事被人识破。每败露一次关系恶化一层；败露过多差事会失败。
 UI.Errands.GrantWord,拨款
 UI.Errands.RewardWord,奖励
 UI.Errands.RewardCount,{N} 项

@@ -14,7 +14,7 @@ Settings.ResFmt,{Width} × {Height}
 
 Settings.KeyC,首都を選択し、都市パネルを開く
 Settings.KeyCamera,カメラ移動（右ドラッグ・中ボタン・ホイールでも可）
-Settings.KeyEmpty,キーが空です
+Settings.KeyEmpty,キーが空
 Settings.KeyEnv,キー：設定済み（環境変数 {Source} から。ファイルより優先）
 Settings.KeyEsc,マス選択をキャンセル · 選択解除 · ポーズメニュー
 Settings.KeyF5,クイックセーブ / クイックロード
@@ -22,14 +22,14 @@ Settings.KeyFile,キー：設定済み（{Source} から）
 Settings.KeyK,外交（最初に出会った国）
 Settings.KeyL,年代記
 Settings.KeyNameMove,WASD / 矢印
-Settings.KeyNewline,キーに改行は入れられません
+Settings.KeyNewline,キーに改行は使用不可
 Settings.KeyNext,この年を終える
 Settings.KeyNone,キー：未設定
 Settings.KeyP,教廷（機関と神官）
 Settings.KeyR,教廷（国策）
-Settings.KeySaved,保存しました
+Settings.KeySaved,保存済み
 Settings.KeyStatusMsg,{Status} · {Message}
 Settings.KeyT,星位図
-Settings.KeyWriteFailed,LLM.ini に書き込めません
+Settings.KeyWriteFailed,LLM.ini に書き込めない
 Settings.LanguageJa,日本語
 Settings.LanguageZh,中文

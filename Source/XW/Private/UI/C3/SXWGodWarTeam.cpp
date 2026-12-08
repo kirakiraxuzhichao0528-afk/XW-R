@@ -3,6 +3,7 @@
 #include "UI/C3/SXWGodWarTeam.h"
 
 #include "UI/C3/XWC3Court.h"
+#include "UI/C3/XWC3Portrait.h"
 #include "UI/C3/XWC3Widgets.h"
 #include "UI/C3/XWTheme.h"
 
@@ -184,7 +185,7 @@ namespace XWC3GodWarImpl
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)[Label(State, Sans(ESize::S, true), StateCol)];
 		if (bOk && Wd && XWErrands::IsBusy(*Wd, H)) { Right->AddSlot().AutoHeight().HAlign(HAlign_Right)[Label(XWText::Get(TEXT("UI.GodWar.OnErrand")), Sans(ESize::ExtraSmall), Dim)]; }   // 在办差事的照样能编入
 		TSharedRef<SWidget> Body = SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Portrait(TEXT("pframe"), Dim, 40.f)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[XWC3Portrait::Make(H, TEXT("pframe"), Dim, 40.f)]
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
 				SNew(SVerticalBox)
@@ -213,7 +214,7 @@ namespace XWC3GodWarImpl
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot()[Fill(H.IsSet() ? Panel2 : Ink2)]
-				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 6.f, 0.f, 0.f)[H.IsSet() ? Portrait(TEXT("pframe"), Dim, 52.f) : Label(FText::FromString(TEXT("+")), Kai(ESize::ExtraLarge), Line3)]
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.f, 6.f, 0.f, 0.f)[H.IsSet() ? XWC3Portrait::Make(H, TEXT("pframe"), Dim, 52.f) : Label(FText::FromString(TEXT("+")), Kai(ESize::ExtraLarge), Line3)]
 				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(2.f, 0.f, 2.f, 6.f)[Label(H.IsSet() ? PersonName(H) : FText::GetEmpty(), Sans(ESize::ExtraSmall), Cream)]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.f, 2.f, 4.f, 0.f)[Label(Locked(Id, H) ? XWText::Get(TEXT("UI.GodWar.LockMark")) : FText::GetEmpty(), Sans(ESize::ExtraSmall, true), Gold)]
 			];

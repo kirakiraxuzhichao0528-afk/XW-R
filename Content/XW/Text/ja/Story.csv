@@ -4,14 +4,14 @@ Reign.Title,《{Civ}本朝史》
 Reign.Founding,第{Year}年、{Hero}が{City}にて建国し、「{Civ}」と号した。
 Reign.FoundingUnknown,{Hero}が建国し、「{Civ}」と号した。建国の頃のことは、もはや誰も覚えていない。
 Reign.Era,【{Era}】
-Reign.CloseHead,我が神のそばにいた者たち：
-Reign.Close,{Name}、{Rank}、{Age}歳、我が神を想う（{Care}）。
+Reign.CloseHead,化身のそばにいた者たち：
+Reign.Close,{Name}、{Rank}、{Age}歳、化身を想う（{Care}）。
 Reign.Death.Battle,第{Year}年、{Hero}は戦場に散った。
 Reign.Death.Assassinated,第{Year}年、{Hero}は刺客に倒れた。
 Reign.Death.Usurped,第{Year}年、{Hero}は位を簒奪された。
 Reign.Death.Sacrifice,第{Year}年、{Hero}は神に捧げられた。
 Reign.Death.Slain,第{Year}年、{Hero}は非業の死を遂げた。
-Reign.Death.Other,第{Year}年、{Hero}は死んだ。
+Reign.Death.Other,第{Year}年、{Hero}は世を去った。
 Reign.Opening.HeroDeath,ある準神の、人の世での一生。
 Reign.Opening.YogMadness,これが最後の史書である。
 Reign.Opening.AzathothWakes,ここまで書いたところで、筆を執る者もまた目覚められなくなった。

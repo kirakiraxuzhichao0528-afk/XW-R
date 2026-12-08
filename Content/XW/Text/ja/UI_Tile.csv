@@ -37,7 +37,7 @@ UI.Tile.Road.Steam,砕石の道
 UI.Tile.Road.Gods,神工の道
 UI.Tile.WithBridge,{Road} · 橋あり
 UI.Tile.Home,地形の特色
-UI.Tile.HomeAll,自国の民はここでどんな建物でも建てられる
+UI.Tile.HomeAll,自国の民はここであらゆる建物を建てられる
 UI.Tile.HomeSome,自国の民はここで他国には建てられない建物や改良を建てられる
 UI.Tile.Owner,帰属
 UI.Tile.People,所在の人物

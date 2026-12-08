@@ -3,7 +3,7 @@
 CharacterMaker.Age,年齢
 CharacterMaker.Back,戻る
 CharacterMaker.BaseTip,{Base} · 配色 {Count} 種
-CharacterMaker.BatchNote,人口分布に従って抽選 —— 理性 2800 の人はもともと百人に一人しかいません。
+CharacterMaker.BatchNote,人口分布に従って抽選 —— 理性 2800 の人は百人に一人のみ
 CharacterMaker.BatchRow,{Name}　{Gender} · 理性 {Reason}（{Percent}%）· {Attribute}成長 {Growth} · {Type}
 CharacterMaker.CatBeard,ひげ
 CharacterMaker.CatChest,衣・鎧
@@ -12,33 +12,33 @@ CharacterMaker.CatHair,髪
 CharacterMaker.CatHandL,左手
 CharacterMaker.CatHandR,右手
 CharacterMaker.CatHelmet,兜
-CharacterMaker.CatNoParts,⚠ この分類には選べるパーツがありません。
+CharacterMaker.CatNoParts,⚠ この分類には選べるパーツがない。
 CharacterMaker.CatNone,—
 CharacterMaker.CatSkin,肌の色
-CharacterMaker.DelFail,⚠ 削除できません：{Error}
+CharacterMaker.DelFail,⚠ 削除できない：{Error}
 CharacterMaker.Delete,削除
-CharacterMaker.FreeNote,⚠ 自由設定は分布の制約を受けません。右のパーセンタイルでこの人の希少さがわかります。
+CharacterMaker.FreeNote,⚠ 自由設定は分布の制約を受けない。右のパーセンタイルは希少さを示す。
 CharacterMaker.Gender,性別
-CharacterMaker.GenderNote,⚠ 性別を変えると身長と体重が再抽選されます
+CharacterMaker.GenderNote,⚠ 性別を変えると身長と体重が再抽選される
 CharacterMaker.GrowthOf,{Attribute}成長
 CharacterMaker.Height,身長
 CharacterMaker.InitAttrs,初期能力値（= 基準 10 × 成長）：{Values}
-CharacterMaker.Loaded,「{Name}」を読み込みました —— 現在これを編集中
+CharacterMaker.Loaded,「{Name}」を読み込んだ —— 現在これを編集中
 CharacterMaker.Minus,−
 CharacterMaker.ModeBatch,ランダム生成
 CharacterMaker.ModeFree,自由設定
-CharacterMaker.MoreColors,もっと…
+CharacterMaker.MoreColors,その他…
 CharacterMaker.Name,氏名
-CharacterMaker.NoSaved,保存済みのキャラクターはまだありません。完成したら下で名前を入力して保存してください。
+CharacterMaker.NoSaved,保存済みのキャラクターはまだない。完成したら下で名前を入力して保存する。
 CharacterMaker.PctHigh,{Percent}% の人より上 · 珍しい
 CharacterMaker.PctLow,{Percent}% の人より上 · やや低い
 CharacterMaker.PctMid,{Percent}% の人より上
 CharacterMaker.PctTop,{Percent}% の人より上 · 百人に一人
-CharacterMaker.PersonalityNone,性格はまだ決まっていません
-CharacterMaker.PersonalityNote,回答：八つの機能の点数から最も近いタイプを選びます。ランダム：人口に占める割合に従ってタイプを抽選します。どちらも同じ基準です。
+CharacterMaker.PersonalityNone,性格未設定
+CharacterMaker.PersonalityNote,回答：八つの機能の点数から最も近いタイプを選ぶ。ランダム：人口に占める割合に従ってタイプを抽選する。どちらも同じ基準。
 CharacterMaker.PersonalityRandom,ランダム
-CharacterMaker.PersonalityRolled,ランダムで {Type} 型になりました
-CharacterMaker.PersonalityScored,回答結果から {Type} 型に決まりました（{Done} / {Count} 問回答）
+CharacterMaker.PersonalityRolled,ランダムで {Type} 型
+CharacterMaker.PersonalityScored,回答結果から {Type} 型に決定（{Done} / {Count} 問回答）
 CharacterMaker.PersonalityTier,{Tier} {Count} 問
 CharacterMaker.Plus,+
 CharacterMaker.QuizAnswer0,まったく当てはまらない
@@ -52,19 +52,19 @@ CharacterMaker.QuizHint,1～5 キーで回答（回答すると次の問題へ�
 CharacterMaker.QuizNext,次の問題
 CharacterMaker.QuizPrev,前の問題
 CharacterMaker.QuizProgress,{Tier} · 第 {Index} 問 / 全 {Count} 問
-CharacterMaker.QuizUnanswered,未回答が {Count} 問あります（未回答は採点しません）
+CharacterMaker.QuizUnanswered,未回答が {Count} 問（未回答は採点しない）
 CharacterMaker.ReasonCap,理性容量
 CharacterMaker.Reroll,再生成
 CharacterMaker.RollName,ランダムな名前
 CharacterMaker.Save,保存
 CharacterMaker.SaveFail,⚠ 保存に失敗：{Error}
 CharacterMaker.SaveHint,保存名
-CharacterMaker.SaveNoName,⚠ 先に名前を付けてください
-CharacterMaker.SaveOk,「{Name}」を保存しました
+CharacterMaker.SaveNoName,⚠ 先に名前を入力
+CharacterMaker.SaveOk,「{Name}」を保存済み
 CharacterMaker.SavedCount,{Count} 人を保存済み
-CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠ 同名で保存すると上書きされます。ファイル：{Path}
+CharacterMaker.SavedHint,クリックで読み込んで続きを編集。⚠ 同名で保存すると上書きされる。ファイル：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 歳 · 理性 {Reason}（{Percent}%）
-CharacterMaker.SkinNoParts,⚠ この素材セットの肌は色だけ変えられます：上の色見本から肌の色を選んでください。
+CharacterMaker.SkinNoParts,⚠ この素材セットの肌は色のみ変更可：上の色見本から肌の色を選択する。
 CharacterMaker.TabLook,外見
 CharacterMaker.TabPersonality,性格
 CharacterMaker.TabSaved,保存済み
@@ -75,11 +75,11 @@ CharacterMaker.Unequip,外す
 CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重
 
-Maker.ErrNoName,先に名前を入力してください
-Maker.ErrNotBuilt,キャラクターがまだ生成されていません
-Maker.ErrSerialize,シリアライズに失敗しました
-Maker.ErrToJson,JSON への書き出しに失敗しました
-Maker.ErrWriteFile,ファイルに書き込めません：{Path}
-Maker.ErrWriteTo,{Path} に書き込めません
+Maker.ErrNoName,先に名前を入力
+Maker.ErrNotBuilt,キャラクター未生成
+Maker.ErrSerialize,シリアライズ失敗
+Maker.ErrToJson,JSON への書き出し失敗
+Maker.ErrWriteFile,ファイルに書き込めない：{Path}
+Maker.ErrWriteTo,{Path} に書き込めない
 
 CharacterMaker.AttrSeparator,"　"

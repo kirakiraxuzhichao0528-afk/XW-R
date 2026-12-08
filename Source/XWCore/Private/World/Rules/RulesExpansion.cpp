@@ -73,10 +73,13 @@ namespace
 		return Found.Num() > 0 ? Found[0] : FSiteChoice();
 	}
 
+	/** 城址的说法（玩家谕令单的候选、听令里的理由都用）：地形 · 水源 · 离派出城几格；不露坐标和评分（照文明系列，写玩家看得懂的） */
 	FString SiteWhy(const FXWWorld& World, const FSiteChoice& S)
 	{
-		const FHexOffset O = World.GetGrid().ToOffset(S.Tile);
-		return XWText::Fmt(TEXT("Rule.Why.FoundCityGo"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Raw"), XWText::Num(S.Raw, 1), TEXT("Distance"), XWText::Int(S.Distance), TEXT("Score"), XWText::Num(S.Score, 1));
+		const FTile& T = World.GetMap().GetTile(S.Tile);
+		const TCHAR* WaterKey = FCityRegistry::HasFreshWaterAt(S.Tile, World.GetMap(), World.GetGrid()) ? TEXT("Rule.Why.SiteFresh")
+			: FCityRegistry::IsCoastalAt(S.Tile, World.GetMap(), World.GetGrid()) ? TEXT("Rule.Why.SiteCoast") : TEXT("Rule.Why.SiteDry");
+		return XWText::Fmt(TEXT("Rule.Why.FoundCityGo"), TEXT("Terrain"), FText::FromString(GetTerrainName(T.Terrain)), TEXT("Water"), XWText::Get(WaterKey), TEXT("Distance"), XWText::Int(S.Distance));
 	}
 }
 

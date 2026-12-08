@@ -11,7 +11,7 @@ UI.Regime.TabInstSum,設立済み {Founded} · 空席 {Vacant}
 UI.Regime.TabFacSum,{N}党 · 領主 {Lords}
 UI.Regime.UsedCap,{Used} / {Cap}
 UI.Regime.Legitimacy,正統性
-UI.Regime.LegitWhat,自国の民が我が神に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や派閥が勝手に動く。
+UI.Regime.LegitWhat,自国の民が化身に抱く敬意の平均。高ければ政令が行き渡り、低ければ城主や派閥が独自に動く。
 UI.Regime.LegitSource,第{Year}年 · {Why} {Delta}
 UI.Regime.LegitBuilding,{City}の建物 毎年 +{N}
 UI.Regime.LegitFlavor,王冠の重みは、頭を垂れる民にかかっている。
@@ -101,7 +101,7 @@ UI.Regime.GroupNone,未制定 · {N}件
 UI.Regime.TagEnacted,制定済み
 UI.Regime.TagGroupTaken,同じ組に別の制定済みあり
 UI.Regime.StakesLine,{Gain}が利益を得、{Lose}が不満を抱く
-UI.Regime.King,王
+UI.Regime.King,統治者
 UI.Regime.Heir,世継ぎ
 UI.Regime.HeirNone,未定
 UI.Regime.FactionsTitle,派閥
@@ -169,7 +169,7 @@ PolicyGroups.Peerage.Name,爵制
 PolicyGroups.Trade.Name,通商
 PolicyGroups.Office.Name,官紀
 PolicyGroups.Ascend.Name,昇格
-PolicyStakes.King.Name,王
+PolicyStakes.King.Name,化身
 PolicyStakes.Governor.Name,城主
 PolicyStakes.CoastGovernor.Name,沿海城主
 PolicyStakes.People.Name,庶民

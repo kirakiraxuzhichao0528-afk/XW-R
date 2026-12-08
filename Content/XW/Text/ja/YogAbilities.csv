@@ -12,18 +12,18 @@ Enum.EYogAbility.KinSense,万子同感
 Enum.EYogAbility.BloodPull,血脈牽引
 Enum.EYogAbility.LookPerson,人心洞察
 Enum.ECommandVerb.YogOmnipresence,遍在
-Yog.NotLent,アダムはもう檻の中にいない：この権能はもう借りられない
-Yog.NoSubject,そこに自国の神僕はいない
+Yog.NotLent,アダムはすでに檻の外：この権能の貸与は終了
+Yog.NoSubject,そのマスに自国の神僕はいない
 Yog.AlreadyThere,すでにそこにいる
 Yog.InBattle,交戦中は離れられない
-Yog.NoLanding,そこには降り立つ場所がない
+Yog.NoLanding,そのマスには降り立つ場所がない
 Yog.Cooldown,冷却中：あと{Turns}年
 Yog.NoDivinity,必要：国庫の神性 {Need}
 Yog.Later,未開放
 Yog.NoPerson,その人物はいない
-Yog.PanelAlreadyOpen,今年はすでにこの人物に万子同感を使った
+Yog.PanelAlreadyOpen,今年はこの人物に万子同感を使用済み
 Yog.BadTile,地図にそのマスはない
-Yog.AlreadyPresent,今年はすでに全知を使った
+Yog.AlreadyPresent,今年は全知を使用済み
 Yog.NoErrand,自国で進行中の任務ではない
 Yog.NothingToNudge,この任務の成否は到達できるかだけで決まり、運命を動かせない
 Yog.AlreadyNudged,この任務の運命はすでに動かした。結果はまだ出ていない

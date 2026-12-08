@@ -48,16 +48,16 @@ Command.BadSite2,无法在此建城
 Command.BadSlot,槽位写 0 主手 / 1 副手 / 2 防具
 Command.BadTile,没有该地块
 Command.BadVerb,不认识的动词
-Command.AutoBattle,仗由各人自己打，王不指挥任何一场仗
+Command.AutoBattle,战斗由各人自行进行，化身不指挥任何战斗
 Command.Blocked,无法进入该地块（已被占据、他国领土禁止通行或地形不可通行）
 Command.CannotPlace,无法在此建造
-Command.DealFailed,这项外交提议现在下不了（没见过对方、对方不肯或局面不允许）
-Command.DiploFailed,这道外交令现在下不了（没见过对方、不在交战就不能议和，或局面不允许）
-Command.InBattle,交战中不能待命，轮到此人时请选择空过
+Command.DealFailed,该外交提议当前无法提出（未与对方接触、对方拒绝或局势不允许）
+Command.DiploFailed,该外交令当前无法下达（未与对方接触、未交战时无法议和，或局势不允许）
+Command.InBattle,交战中不能待命：轮到时选择空过
 Command.InBattle2,交战中不能托管
-Command.InTerritory,不能在城市领土内建城（本国领土也不行）
+Command.InTerritory,不能在城市领土内建城（含本国领土）
 Command.Incapacitated,濒死
-Command.OccupiedByErrand,此人正在外出历练，无法抽身
+Command.OccupiedByErrand,正在外出历练，无法抽身
 Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
 Command.MissingPrerequisite,需要：点亮前置的星
@@ -66,7 +66,7 @@ Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
 Command.NoDistrict,本城的该地块没有区域
 Command.NoIssuer,下令者已不在
-Command.NoKing,需要：有王在位
+Command.NoKing,需要：化身在位
 Command.NoShooter,没有可出手的守军（城防已空）
 Command.NoSlot,这栋楼的工位已满
 Command.NotDelegated,未在托管
@@ -86,12 +86,12 @@ Command.NotWired,「{Verb}」暂未开放
 Command.NotYourTurn,尚未轮到本城出手
 Command.NotYours2,个人指令只能由本人下达
 Command.UseDispatch,不能直接指挥：请下达敕令派遣
-Command.NotYourCity,只有这座城的人或王能派人在这一格工作
+Command.NotYourCity,只有本城的人或化身能派人在该地块工作
 Command.UseEdict,排产、购买请用敕令「营建」「采纳营建方案」「拨款」
-Command.CannotGrant,只有吾神能为本国成年人神授
-Command.NoPost,此人当前既未劳作，也未担任专家
-Command.NotYours3,城市指令由在城中的城主下达；城主空缺或出城时由王下达
-Command.NotYours4,国家指令由王下达
+Command.CannotGrant,只有化身能为本国成年人神授
+Command.NoPost,当前既未劳作，也未担任专家
+Command.NotYours3,城市指令由在城中的城主下达；城主空缺或出城时由化身下达
+Command.NotYours4,国家指令由化身下达
 Command.NothingToPutOff,没有可暂缓的事务
 Command.Ok,可以
 Command.OneAtATime,一次只能排一项，完成后再选
@@ -100,9 +100,9 @@ Command.TooClose,与「{City}」的距离不足 {Distance} 格
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
-Command.NotProtagonist,只有吾神能下达此令
+Command.NotProtagonist,只有化身能下达此令
 Command.NoScheme,没有该谋划，或已结束
-Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
+Command.NoEdict,没有这道敕令
 Command.EdictLocked,需要：设立对应的机构
 Command.EdictCooldown,冷却中：还要 {Turns} 年
 Command.EdictNoGold,需要：国库金币
@@ -116,13 +116,13 @@ Command.EdictBadPlanItem,营建项目或地块无效
 Command.EdictNoDivinity,需要：国库神性
 Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）。可许诺换票、施压或强行下达
 Command.EdictNoTarget,需要：有效的目标
-Command.EdictNotOurs,只能用于：本国人物（吾神除外）
+Command.EdictNotOurs,只能用于：本国人物（化身除外）
 Command.EdictNoAppeasement,需要：首都库中的这件理性之叶
 Command.EdictAlreadyFavorite,已是宠臣
 Command.EdictFavoriteFull,宠臣已满
 Command.EdictNotFavorite,只能用于：宠臣
 Command.EdictNoOffice,无职位可撤
-Command.EdictNoLeader,需要：本国成年承办人（吾神除外）
+Command.EdictNoLeader,需要：本国成年承办人（化身除外）
 Command.EdictLeaderBusy,承办人已有在办差事
 Command.EdictLeaderNotOnMap,需要：承办人在地图上
 Command.EdictBadMember,有队员无法同行（非本国人物或另有差事）
@@ -139,21 +139,21 @@ Command.MarketCannotCarry,无法携带该物品
 Command.MarketNotCarried,该物品不在此人身上（已装备的需先卸下）
 Command.MarketCityNoGold,城库金币不足，无法收购该物品
 Command.MarketCannotStore,城库已满
-Command.MarketNotConsigned,该物品未寄卖，或不是你寄卖的
-Command.AuctionNotJoiner,只有王与城主能参加拍卖会；动用城库需由该城城主出面
-Command.AuctionTooManyLots,本场你送拍的拍品已达上限
+Command.MarketNotConsigned,该物品未寄卖，或并非本人寄卖
+Command.AuctionNotJoiner,只有化身与城主能参加拍卖会；动用城库需由该城城主出面
+Command.AuctionTooManyLots,本场送拍的拍品已达上限
 Command.AuctionBadLot,该物品不能送拍（仅限理性之叶、装备、图纸抄本、宝图、奇珍、A 级及以上的图纸原件）
 Command.AuctionAlreadyListed,该物品已在拍卖会上
-Command.AuctionKingOnly,奇珍与图纸原件只有王能从国库取出送拍
+Command.AuctionKingOnly,奇珍与图纸原件只有化身能从国库取出送拍
 Command.AuctionCopyInstead,该级图纸不能送拍原件：请抄录一份抄本送拍
-Command.AuctionNotYours,该物品不在你手中（随身物品、城库或国库中的数量不足）
+Command.AuctionNotYours,该物品不在手中（随身物品、城库或国库中的数量不足）
 Command.AuctionNoLot,没有该拍品
 Command.AuctionOwnCountry,不能购买本国的拍品
 Command.AuctionBelowReserve,出价低于起拍价
 Command.AuctionNeedCityPurse,奇珍与图纸原件归国家所有，需用城库购买
 Command.AuctionBadRecipient,赠人只能用个人资金，且需指定受赠人
 Auction.Lot.Luxury,奇珍「{Name}」× {Units}
-Command.DialogueNone,没有该场对话，或不是你发起的
+Command.DialogueNone,没有该场对话，或并非本人发起
 Command.DialogueWaiting,等待对方回答
 Command.DialogueNotHere,不在本场对话中
 Command.DialogueBadIntent,没有这种态度
@@ -164,11 +164,11 @@ Rule.Why.Recalled,奉召回城
 Command.EdictNothingToRecall,无可召回：未外派，也不在城外
 Command.EdictDispatchFailed,人员未能派出
 Command.SchemesFull,谋划已满
-Command.NoMemorial,没有该份呈报，或已批阅
-Command.MemorialReadOnly,该份呈报只阅不批（或留中）
-Command.MemorialNeedsVerdict,该份呈报需准、驳或留中
-Command.MemorialNoProposal,该份呈报没有可批准的提议
-Command.NoMemorialGroup,没有该组呈报
+Command.NoMemorial,没有该份奏章，或已批阅
+Command.MemorialReadOnly,该份奏章只阅不批（或搁置）
+Command.MemorialNeedsVerdict,该份奏章需批准、驳回或搁置
+Command.MemorialNoProposal,该份奏章没有可批准的提议
+Command.NoMemorialGroup,没有该组奏章
 Command.BadDelegate,代批只能交给内殿执事长
 Command.EdictAlreadyEyes,已是耳目
 Command.EdictEyesFull,耳目已满
@@ -288,21 +288,21 @@ Obs.Unreachable,周围没有今年可到达的地块
 
 Oracle.God,神
 
-Personality.Function.Fe.Stress,情感的路走不通时，压下去的思考会冒出来，变成冷嘲热讽，把人往最坏处想，容易疑神疑鬼、把错推到别人身上。
-Personality.Function.Fe.Trait,随和、体贴、懂人情，是大家的黏合剂；擅长凝聚共识、化解冲突、维系和睦。
-Personality.Function.Fi.Stress,会变得沉默、难以接近，显得冷淡或忧郁；压下去的思考会变成冷酷的一根筋，死盯着事实和某个细节不放，不顾一切地要贯彻到底。
+Personality.Function.Fe.Stress,情感受阻时，被压抑的思考会浮现，化为冷嘲热讽：把人往最坏处揣测，多疑，并把过错推给他人。
+Personality.Function.Fe.Trait,随和、体贴、懂人情，是众人的黏合剂；擅长凝聚共识、化解冲突、维系和睦。
+Personality.Function.Fi.Stress,会变得沉默、难以接近，显得冷淡或忧郁；被压抑的思考会化为冷酷的执拗，紧咬事实与某个细节不放，不顾一切地要贯彻到底。
 Personality.Function.Fi.Trait,真诚、有原则、心怀深切的同情；内心炽热却不声张，无论压力多大都忠于自己认定的东西，用行动而不是言语去关怀人。
-Personality.Function.Ne.Stress,压下去的感官让他忽视身体和现实：累垮、疑心自己生病，或者突然放纵于吃喝玩乐，像饿坏的身体在讨债。
-Personality.Function.Ne.Trait,点子多、能鼓舞人、灵活机敏；别人看到死路，他看到可能；新东西、未来和「也许会怎样」让他浑身是劲。
-Personality.Function.Ni.Stress,和现实的联系很弱：压下去的感官会变成冲动、原始的享乐，或者对某个人、某件东西的执念；在实际事务上可能完全无能为力。
+Personality.Function.Ne.Stress,被压抑的感官使人忽视身体与现实：劳累过度、疑心自己患病，或突然沉溺于享乐，如同久饥的身体在索取补偿。
+Personality.Function.Ne.Trait,点子多、能鼓舞人、灵活机敏；别人眼中的死路，在其眼中仍有可能；新事物、未来与「也许会怎样」令其充满干劲。
+Personality.Function.Ni.Stress,和现实的联系很弱：被压抑的感官会变成冲动、原始的享乐，或者对某个人、某件东西的执念；在实际事务上可能完全无能为力。
 Personality.Function.Ni.Trait,有远见、洞察深、善于融会贯通、意志坚定；像荒野中的先知，能看穿未来，凭一个专一的愿景把复杂的目标做成。
-Personality.Function.Se.Stress,压下去的直觉会变得阴暗：把坏的可能投到周围，生出恐惧、嫉妒的幻想，对未来、对别人的用心疑神疑鬼。
-Personality.Function.Se.Trait,务实、观察入微、随机应变，对美有天然的感觉；爱美食、爱打扮、爱身体的体验，活在当下、脚踏实地。
-Personality.Function.Si.Stress,压下去的直觉会变成对未知的恐惧：觉得世界混乱又危险，每个新的可能都藏着祸害，于是死死抓住熟悉的东西不放。
+Personality.Function.Se.Stress,被压抑的直觉会变得阴暗：把坏的可能投到周围，生出恐惧、嫉妒的幻想，对未来、对别人的用心疑神疑鬼。
+Personality.Function.Se.Trait,务实、观察入微、随机应变，对美有天然的感觉；喜好美食、装扮与身体的感受，活在当下、脚踏实地。
+Personality.Function.Si.Stress,被压抑的直觉会化为对未知的恐惧：觉得世界混乱又危险，每个新的可能都藏着祸害，于是紧紧抓住熟悉的事物不放。
 Personality.Function.Si.Trait,可靠、周到、注重细节、踏实；外表也许被动，内心却有丰富的世界；善于守住传统、从过去学经验。
-Personality.Function.Te.Stress,会变得专断强硬，看不起别人的感受；压下去的感情突然冒出来：暗地里多愁善感、大发脾气，或者莫名其妙地迷信起来。
-Personality.Function.Te.Trait,讲效率、头脑清楚、处事公道，擅长调配资源、带人把事做成，让周围的一切照规矩运转。
-Personality.Function.Ti.Stress,会变得孤僻、不切实际；压下去的感情变得幼稚而焦虑，对别人的看法格外敏感，容易被自己看不透的情绪打动或操纵。
+Personality.Function.Te.Stress,会变得专断强硬，看不起别人的感受；被压抑的感情骤然爆发：暗自多愁善感、大发雷霆，或无端迷信起来。
+Personality.Function.Te.Trait,讲效率、头脑清楚、处事公道，擅长调配资源、率众把事做成，让周围的一切照规矩运转。
+Personality.Function.Ti.Stress,会变得孤僻、不切实际；被压抑的感情变得幼稚而焦虑，对别人的看法格外敏感，容易被自己看不透的情绪打动或操纵。
 Personality.Function.Ti.Trait,严谨、善于分析、独立思考，擅长排查问题、钻研道理；相信想法本身的力量，不强迫别人接受自己的看法。
 Personality.Role.0,主导
 Personality.Role.1,辅助
@@ -378,27 +378,27 @@ Rule.Why.Serve,晋升只差侍奉，前往圣地任职
 Rule.Why.Cultivate,主教候选，前来修行、凝聚神性
 Rule.Why.ScoutUnknown,本国尚未发现可探索的地点，前往未知区域侦察
 Rule.Why.SeekNeighbor,奉宣教署之命，寻访尚未结识的邻国
-Rule.Why.ExploreSite,前往讨伐「{Site}」的守卫：{Team} 人一队，估计打赢的概率 {Chance}%
+Rule.Why.ExploreSite,前往讨伐「{Site}」的守卫：{Team} 人一队，预计胜率 {Chance}%
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.Capture,邻近交战国城防已空的城市，进城占领
-Rule.Why.Garrison,城里有人心向他国，驻军不够，进城驻守
+Rule.Why.Garrison,城中有人心向他国，驻军不足，进城驻守
 Rule.Why.CityShoots,射程内有敌人，城市出手
 Rule.Why.CityTurnShoots,交战中轮到城市，射程内有敌人，城市出手
 Rule.Why.ClearNest,清剿巢穴
 Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Tier}
 Rule.Why.CraftPatron,；{Name} 个人出资，打造完成后归其所有
 Rule.Why.MarketBuy,在集市购买「{Item}」（{Gold} 金币，个人出资）
-Rule.Why.MarketSell,将用不上的「{Item}」卖给城市（{Gold} 金币）
+Rule.Why.MarketSell,将闲置的「{Item}」卖给城市（{Gold} 金币）
 Rule.Why.MarketBuyPromote,在集市购买「{Item}」（{Gold} 金币，个人出资）：买下后本次晋升所需即可凑齐
 Rule.Why.MarketBuyPromoteFirst,在集市先购买「{Item}」（{Gold} 金币，个人出资）：晋升还缺两件，集市上另一件也有，且两件都买得起
 Rule.Why.CraftBuyStrategic,为打造「{Item}」前往他国集市购买 {Units} 份战略资源（{Gold} 金币）：本国储量不足
 Rule.Why.CraftBuyAppeasement,为打造「{Item}」在集市购买「{Piece}」（{Gold} 金币）：国库缺少该件
 Rule.Why.MarketBuyLovedLuxury,在集市购买一份「{Luxury}」（{Gold} 金币，个人出资）：喜爱这种奇珍且尚未拥有
-Rule.Why.Consign,将用不上的「{Item}」在集市寄卖
-Rule.Why.AuctionSubmit,将用不上的「{Item}」送拍
+Rule.Why.Consign,将闲置的「{Item}」在集市寄卖
+Rule.Why.AuctionSubmit,将闲置的「{Item}」送拍
 Rule.Why.AuctionBid,拍卖会上给「{Item}」出价 {Gold} 金币（{Why}，估价 × {Times}）
 Rule.Why.TradeNeed.SelfPromote,自己晋升需要
-Rule.Why.TradeNeed.CarePromote,在乎的人晋升需要，买来赠送
+Rule.Why.TradeNeed.CarePromote,在乎的人晋升需要，购买后赠送
 Rule.Why.TradeNeed.CivPromote,本国有人可以晋升
 Rule.Why.TradeNeed.Gear,比当前装备更好
 Rule.Why.TradeNeed.CraftLack,打造缺少这种奇珍
@@ -413,27 +413,30 @@ Rule.Why.Execute,处决濒死的敌人
 Rule.Why.ExecuteHere,濒死的敌人就在脚下，执行处决
 Rule.Why.Expedition,{What}：「{Target}」一群需要 {Need} 人，{Squad} 人一队
 Rule.Why.ExpeditionWalk,出征，向目标前进（相距 {Distance} 格）
-Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查落叶之地：离派出城 {Distance} 格"
+Rule.Why.ExploreGo,探查落叶之地：离派出城 {Distance} 格
 Rule.Why.ExploreHere,已抵达，探查落叶之地
 Rule.Why.ExploreScore,，探索能力 {Score}
-Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查落叶之地"
-Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址评分 {Raw}，离派出城 {Distance} 格，计入距离后 {Score}"
+Rule.Why.ExploreWalk,前往落叶之地探查
+Rule.Why.FoundCityGo,{Terrain} · {Water} · 离派出城 {Distance} 格
+Rule.Why.SiteDry,无淡水
+Rule.Why.SiteCoast,沿海
+Rule.Why.SiteFresh,有淡水
 Rule.Why.FoundCityHere,已抵达，建城
-Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
+Rule.Why.FoundCityWalk,前往城址建城
 Rule.Why.Free,无需花费
 Rule.Why.GoHome,{Why}，回「{City}」
 Rule.Why.HousingTight,；人口 {Population}，住房 {Housing}，住房紧张
 Rule.Why.CityUneasy,；城中{Level}，先安抚民心
-Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
-Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
+Rule.Why.ImproveGo,建{Improvement}：收益 +{Gain}{Worked}
+Rule.Why.ImproveGoNoGain,建{Improvement}{Worked}
 Rule.Why.ImproveHere,建造{Improvement}
 Rule.Why.Intruder,迎击进了领土的敌人
 Rule.Why.MonsterAtCity,迎击城外的怪物
 Rule.Why.MoveToShoot,移动到可攻击敌人的位置
 Rule.Why.NoJob,没有工作
-Rule.Why.NotOurWar,不是我方宣的战
+Rule.Why.NotOurWar,并非我方宣战
 Rule.Why.NothingUnlocked,（无）
-Rule.Why.OurWarNotWeary,我方宣的战，厌战 {Weariness} 未达 {Line}
+Rule.Why.OurWarNotWeary,我方宣战，厌战 {Weariness} 未达 {Line}
 Rule.Why.Pass,今年未行动
 Rule.Why.PreachGo,前往「{City}」传教：距派出城市 {Distance} 格
 Rule.Why.PreachHere,对「{City}」传教
@@ -443,9 +446,9 @@ Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
 Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；他国尚无此图纸，抄本可出售）
 Rule.Why.Promote,王最想先晋升的人选（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
 Rule.Why.Gift,对王的忠诚只有 {Loyalty}，赠礼拉拢
-Rule.Why.RescueGo,"去 [{Col}, {Row}] 救濒死的「{Name}」"
+Rule.Why.RescueGo,救援濒死的「{Name}」
 Rule.Why.RescueHere,救起濒死的本国人物，送回城市
-Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
+Rule.Why.RescueWalk,前往救援
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
 Rule.Why.Edict,敕令：{Edict}
 Rule.Why.Rescript,御批 {Cause}：{Verdict}
@@ -459,18 +462,18 @@ Rule.Why.Specialist,前往{District}工作：{Why}
 Rule.Why.SpecialistBetter,去楼里工作价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
 Rule.Why.SpecialistNoTile,去楼里工作价值 {Value}，未分到地块（最好的空闲地块 {Best}）
 Rule.Why.TileBetter,空闲地块（{Free}）优于去楼里工作（{Value}）
-Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，估计打赢的概率 {Chance}%
+Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，预计胜率 {Chance}%
 Rule.Why.TrialHere,讨伐神迹「{Landmark}」的守卫，{Team} 人
-Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
+Rule.Why.TrialWalk,前往探索神迹
 Rule.Why.WalkToFallen,前往濒死敌人所在的地块
 Rule.Why.WarWeary,厌战 {Weariness} 已超过门槛
 Rule.Why.Wonder,构筑神迹{Wonder}
 Rule.Why.WonderForAngel,{Person} 只差一座构筑神迹就能升天使：构筑神迹{Wonder}
-Rule.Why.BuyContainLeaf,王用国库替被挑中的天使 {Person} 买容纳特质所需的理性之叶：{Item}（{Gold} 金币）
-Rule.Why.BuyAngelLeaf,王用国库替只差理性之叶的主教 {Person} 买晋升天使所需的理性之叶：{Item}（{Gold} 金币）
+Rule.Why.BuyContainLeaf,王用国库为选定的天使 {Person} 购买容纳特质所需的理性之叶：{Item}（{Gold} 金币）
+Rule.Why.BuyAngelLeaf,王用国库为只缺理性之叶的主教 {Person} 购买晋升天使所需的理性之叶：{Item}（{Gold} 金币）
 Rule.Why.Plan,按建城规划：{Item}
 Rule.Why.Worked,（正在劳作）
-Rule.Why.DisasterRisk,；这座城常闹天灾（洪水、旱灾、火山、地震、火灾），减灾另加分
+Rule.Why.DisasterRisk,；该城常遭天灾（洪水、旱灾、火山、地震、火灾），减灾另加分
 
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（已覆灭的文明）
@@ -495,8 +498,8 @@ Work.Reserved,该地块已预留给在建的区域或构筑神迹
 Work.Unworkable,这种地形无法劳作（山脉、水域）
 Work.Wonder,该地块已被构筑神迹占用
 
-WorldGen.NoDeepSea,地图上没有深海，亚当的囚笼无处安放（海洋占比是不是太低？）
-WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比是不是调成了 0？）
+WorldGen.NoDeepSea,地图上没有深海，亚当的囚笼无处安放（海洋占比可能过低）
+WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比可能为 0）
 WorldGen.NoMap,地图本体没有成形
 WorldGen.SharedStart,有两个文明被分到了同一格
 WorldGen.Stats,生成耗时 {Ms} ms   |   共 {Tiles} 格，陆地 {Land} ({LandPct}%)   丘陵 {Hills}%  山脉 {Mountains}%\n临河陆地 {River}%   湖 {Lakes} 格   资源 {Resources} 格\n大陆 {Continents} 块   神迹 {Landmarks} 处（重试 {Retries} 次）   起始点 {Starts} 个   语义标签 {Tags} 条
@@ -533,8 +536,8 @@ Obedience.Term.Favor,你欠我一次人情
 Obedience.Term.Promise,事后让我回城休养
 Obedience.Term.Gift,把{Thing}给我
 Obedience.Term.Spare,答应我 {Years} 年内不动{Who}
-Command.NoBargain,此人今年没有提出条件
-Command.GiftGone,此人想要的物品王已无法赠送
+Command.NoBargain,今年未提出条件
+Command.GiftGone,所求物品化身已无法赠送
 Command.MarryNotOwnPeople,需要：两人都是本国人物
 Command.MarryGone,一方已不在
 Command.MarrySamePerson,不能和自己结婚
@@ -696,7 +699,7 @@ Command.OfferNobodyBeside,需要：旁边有本国人物
 Command.OfferNotDowned,只能用于：濒死的他国人物、怪物
 Command.OfferNotInCapital,只能用于：首都库中的物品
 Command.OfferNotOfferable,只能用于：理性之叶、装备
-Command.OfferNotThisOne,不能用于：吾神与在位者
+Command.OfferNotThisOne,不能用于：化身与在位者
 Command.OfferNoOracle,需要：要求献祭的神谕
 Command.OfferBadHost,需要：主持者为信奉这位神的司祭或以上
 Command.OfferPlea,对方不愿，递上了求情的奏章
@@ -710,7 +713,7 @@ Command.PactAlliesAtWar,一方正与另一方的盟友交战
 Command.PactNotAlly,需要：同盟关系
 Command.PactNoAllyWar,需要：有盟友与之交战（我方尚未参战）
 Command.PactNoCall,需要：盟友的参战召集
-Command.PactTooStrong,对方实力过强，不肯称臣
+Command.PactTooStrong,对方实力过强，拒绝称臣
 Command.PactNotVassal,只能用于：本国的附庸
 Command.PactNoMatch,需要：对方有可联姻的王族
 Command.PactAlready,已是这一关系
@@ -724,8 +727,8 @@ Memo.ForeignAlliance.Inner.True,他们是怕了谁，才想拉上我们。
 Command.SackNotJustCaptured,只能用于：今年攻下、未处置的城
 Command.CaptiveNoCity,需要：本国首都
 Command.CaptiveNotHeld,只能用于：本国关押的囚犯
-Command.RansomRefused,对方不肯支付这笔赎金
-Command.RecruitRefused,对方不肯归降（对本国认同不足，仍忠于原来的王）
+Command.RansomRefused,对方拒绝支付这笔赎金
+Command.RecruitRefused,对方拒绝归降（对本国认同不足，仍忠于原来的王）
 Command.AssassinTooMany,队员已满（刺杀只带 1 人）
 Command.EdictNoExileCity,需要：本国另一座远离对方的城
 Command.UnknownBuilding,没有这栋楼
@@ -807,9 +810,9 @@ Command.CaseViaEdict,需要：随敕令附上这份祈愿
 Command.CaseDrafted,已拟过一次
 Command.CaseBadDelegate,需要：有圣职或治城的本国成年人
 Command.CaseNoDrafter,需要：律典庭中能拟案的人
-Command.CaseDraftEmpty,律典庭为这份祈愿拟不出可下达的敕令
+Command.CaseDraftEmpty,律典庭未能为这份祈愿拟出可下达的敕令
 Command.EdictCannotAmend,无可修改的敕令
-Command.EdictAmendOtherKind,只能改为同种敕令：换种请先驳回
+Command.EdictAmendOtherKind,只能改为同种敕令：更换种类须先驳回
 # 临世里下敕令（2.0 落地 C1-6）
 Command.EdictNotInCourt,仅限临世期间
 Command.CourtNoNext,已无下一段：可进入任选段，或结束临世
@@ -823,10 +826,10 @@ Command.SummonsOut,本次已用完
 Command.SummonNotNow,临世之外只能召见与突发祈愿有关的人
 # 年报（2.0 落地 C2-1）
 Report.Sudden,突发：{Kind}　{Subject}
-Report.Volcano,{City}的火山监视塔报：附近的火山活跃了，可能要喷
-Report.VolcanoSeen,无所不知所见：那一片的火山活跃了，可能要喷
+Report.Volcano,{City}的火山监视塔报：附近的火山已活跃，可能喷发
+Report.VolcanoSeen,无所不知所见：该地区的火山已活跃，可能喷发
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
-Report.Delegated,{Who}奉命经手：办成 {Done} 件，未办成 {Failed} 件
+Report.Delegated,{Who}奉命经手：成功 {Done} 件，失败 {Failed} 件
 Report.DelegatedKind,{Kind} {N} 件
 Report.DelegatedSep,、
 # 袭爵（Q-147）
@@ -834,8 +837,8 @@ Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆承�
 Memo.InspectCaseReport.Said,巡察这卷案：递上来的奏章里，有 {Count} 本与实情不符。
 Command.EdictCannotInherit,需要：待承袭的封地与合格的继承人
 # 群聊工作台（2.0 落地 C1-7）；台词是占位，剧情定稿后统一重写
-Command.TalkNotYog,只有主角能主持
-Command.TalkBadKind,没有这种场；召见走敕令「召见」
+Command.TalkNotYog,只有化身能主持
+Command.TalkBadKind,没有这种场；召见须通过敕令「召见」
 Command.TalkNotNow,尚未进入这一段
 Command.TalkNoCase,无议题，不能裁决：进场前选一份祈愿作议题
 Command.TalkNoOne,需要：在场的神仆
@@ -844,7 +847,7 @@ Command.TalkBadFace,没有这种脸色
 Command.TalkBadLine,这一场没有这一句，或这句不是在场神仆说的
 Command.TalkMuted,已被禁言
 Command.TalkFull,人已满
-Command.TalkNotSeen,吾神尚未看过这份文书
+Command.TalkNotSeen,化身尚未阅览这份文书
 Command.TalkNoFile,这份文书不在本场文书中
 Command.TalkCannotDecide,此类会议只商议、不裁决
 Command.TalkNeedsInstitution,需要：设立对应的机构（可在教廷页查看）
@@ -866,7 +869,7 @@ Talk.Face.Hedge.Said,仆……或许思虑未周。
 Talk.Face.Hedge.Inner,化身不高兴了，先收一收。
 Talk.Face.Recant.Said,仆失言，请吾神恕罪。
 Talk.Face.Recant.Inner,完了。
-Talk.Show.Irrelevant.Said,殿上一片沉默：这份东西和{Who}那句话不相干。
+Talk.Show.Irrelevant.Said,殿上一片沉默：这份文书和{Who}那句话不相干。
 Talk.Show.Backfire.Said,吾神，这份东西……是做过手脚的。
 Talk.Show.Backfire.Inner,化身拿着假账来打人的脸。
 Talk.Show.Leak.Said,满殿的人都明白了：有人在盯着他们。
@@ -886,7 +889,7 @@ Talk.King.Invite.Said,（吾神传{Who}上殿）
 Talk.King.Notice.Said,（吾神定下调子：{Text}）
 Talk.King.Show.Said,（吾神拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（吾神问众人该怎么办）
-Command.TalkNotAppeared,需要：吾神现身在外且对方在附近
+Command.TalkNotAppeared,需要：化身现身在外且对方在附近
 Command.TalkModelOnly,只有大模型能改提的办法
 Command.TalkNotProposal,这一句不是提办法
 Command.TalkReproposed,这一句已经改写过了
@@ -1045,19 +1048,23 @@ Memo.Unrest.Brief,城里民心浮动，求吾神拨钱安抚
 # C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）
 Case.Preview.Approve.Exec,按奏章执行
 Case.Preview.Approve.ExecWith,按奏章执行，同时下达敕令「{Edict}」（不占敕令）
-Case.Preview.Approve.People,{Who}对吾神：感恩上升
+Case.Preview.Approve.People,{Who}对化身：感恩上升
 Case.Preview.Approve.Local,{City}：金币 +{Amount}
 Case.Preview.Reject.Exec,不予执行
 Case.Preview.Reject.People,{Who}：驳回有理则无损，无理则好感与尊敬下降
 Case.Preview.Ignore.Exec,临世结束时按诉求处理：{Line}
 Case.Preview.Delegate.Exec,委派{Who}：不占敕令；预计批准 {A} 份、驳回 {R} 份
-Case.Preview.Delegate.Hidden,其中 {N} 份会被压下，吾神将看不到
+Case.Preview.Delegate.Hidden,其中 {N} 份会被压下，化身将无法看到
 Case.Preview.Inspect.Exec,派人调查；查明前暂不处理，下次临世裁决
 Case.Preview.Inspect.People,占 1 道敕令
 Case.Preview.Draft.Exec,律典庭当场拟一组敕令，附入这份祈愿
 Case.Preview.Amend.Exec,按奏章的提议修改后下达
 # C3 10b：开临世的拒绝原因
 Command.CourtNotDue,未到临世之时
+Command.RenameNotOwn,只能给本国的城改名
+Command.RenameEmpty,名字不能为空
+Command.RenameTooLong,名字最多 {N} 个字
+Command.RenameTaken,已经有城叫这个名字
 Edict.Field.Seats,{N} / {Max} 席
 Edict.Field.DutyNow,现由 {Who} 担任
 Edict.Field.DutyEmpty,无人担任

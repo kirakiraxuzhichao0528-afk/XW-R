@@ -154,7 +154,7 @@ UI.Board.Key.Esc,最前面の層を閉じる
 UI.Court.CourtNo,第{N}回臨世
 UI.Court.CourtNoFirst,{No} · {When}
 UI.Court.BeforeYear1,1年目以前
-UI.Court.Between,{A}年目と{B}年目の間
+UI.Court.Between,第{A}年と第{B}年の間
 UI.Court.S1Flavor,第{A}年は尽き、第{B}年はいまだ始まらず
 UI.Court.S1FlavorFirst,紀年はいまだ始まらず
 UI.Court.Seg.Seg.Oracle,神託
@@ -220,7 +220,7 @@ UI.Court.NoLimit,回数無制限
 UI.Court.UnhandledLeft,未処理の祈願があと{N}件
 UI.Court.Hub.Seg.Docs.Name,文書裁可
 UI.Court.Hub.Seg.Docs.Desc,一件ずつ精査し、祈願を処理する
-UI.Court.Hub.Seg.Docs.Help,この5年に届いた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任。
+UI.Court.Hub.Seg.Docs.Help,この5年に届いた祈願を一件ずつ確認する：承認・却下・保留、または神官に委任
 UI.Court.Hub.Seg.Docs.Flavor,紙の上の文字は、口にした言葉より正直だ。
 UI.Court.Hub.Seg.Summons.Name,謁見
 UI.Court.Hub.Seg.Summons.Desc,最大3人を召して直接協議する
@@ -236,18 +236,18 @@ UI.Court.Hub.Seg.SecretOrder.Help,聖印院を通さず、水面下の勅令を�
 UI.Court.Hub.Seg.SecretOrder.Flavor,すべての者に知らせる必要のない事もある。
 UI.Court.Nobody,なし
 UI.Court.WhoAsks,{Who} · {Ask}
-UI.Court.Ignore.Ask.Inform,報告のみ。処理は不要です
-UI.Court.Ignore.Ask.Decide,担当者が国策の傾向に沿って処理します
-UI.Court.Ignore.Ask.Resources,遅延：{Who}が失望します
-UI.Court.Ignore.Ask.Accuse,告発された者が証拠を隠滅または反訴する恐れがあります
-UI.Court.Ignore.Ask.Plead,処理しない：我が神への{Who}の感謝が下がります
-UI.Court.Ignore.Ask.Credit,処理しない：{Who}が不満を抱きます
-UI.Court.Ignore.Ask.SelfGuard,{Who}は身代わりを探します
-UI.Court.Ignore.Ask.Probe,{Who}は自ら結論を出します
-UI.Court.EndLead,未処理の祈願が{N}件あります。終了後は以下のとおりに進みます：
+UI.Court.Ignore.Ask.Inform,報告のみ。処理は不要
+UI.Court.Ignore.Ask.Decide,担当者が国策の傾向に沿って処理する
+UI.Court.Ignore.Ask.Resources,遅延：{Who}が失望する
+UI.Court.Ignore.Ask.Accuse,告発された者が証拠を隠滅または反訴するおそれがある
+UI.Court.Ignore.Ask.Plead,処理しない：化身への{Who}の感謝が下がる
+UI.Court.Ignore.Ask.Credit,処理しない：{Who}が不満を抱く
+UI.Court.Ignore.Ask.SelfGuard,{Who}は身代わりを探す
+UI.Court.Ignore.Ask.Probe,{Who}は自ら結論を出す
+UI.Court.EndLead,未処理の祈願が{N}件ある。終了後は以下のとおり処理する：
 UI.Court.MoreRows,ほか{N}件
-UI.Court.UnusedVoid,未使用の勅令{Edicts}件・謁見{Summons}回は、終了後に失効します。
-UI.Court.StarRule,次の星が未選択の幹があります。終了後は星位図の順に自動で研究し、終われば次へ進みます。方向を変えるなら今、星位図で「研究に設定」を。
+UI.Court.UnusedVoid,未使用の勅令{Edicts}件・謁見{Summons}回は、終了後に失効する。
+UI.Court.StarRule,次の星が未選択の幹がある。終了後は星位図の順に自動で研究し、完了すれば次へ進む。方向を変えるには、今のうちに星位図で「研究に設定」を選ぶ。
 UI.Court.Done,完了
 UI.Court.NotDone,未達成
 UI.Court.LastOracle,前回の神託
@@ -269,7 +269,7 @@ UI.Tutorial.GotIt,閉じる
 UI.Tutorial.StepOf,第{N} / {Total}ステップ
 UI.Tutorial.Open,これが最初の臨世、1年目以前です。これから五年ごとに、あなたはここへ戻ってきます。
 UI.Tutorial.Uses,一度の臨世で、勅令は三件発布でき、謁見は二回行えます。一つ使うたびにここが一つ消え、尽きれば次の臨世を待つほかありません。
-UI.Tutorial.Appoint,あなたの傍らにはまだ神官が一人もいません。神官がいなければ、祈願を届ける者も機構を回す者もいません。左下の「勅令」の「任官・任免」で「官職の任命」を選び、まず内殿執事長を任命してください。官職の任命は勅令の回数に数えません。
+UI.Tutorial.Appoint,あなたの傍らにはまだ神官が一人もいません。神官がいなければ、祈願を届ける者も機構を回す者もいません。左下の「勅令」の「任官・任免」で「聖職の任命」を選び、まず内殿執事長を任命してください。聖職の任命は勅令の回数に数えません。
 UI.Tutorial.End,前の段はすべて終わりました。ここではまだ文書の裁可・謁見・密室小議に進めます。済んだら「臨世を終える」を押せば、この五年へ入ります。
 UI.Tutorial.HintOracle,神託は、ヨグがこの五年のうちに果たせと命じる事柄です。果たせば褒賞があり、果たせなければヨグの不興を買います。札に書かれた勅令を下すか、書かれたとおりに祈願を裁けば果たしたことになります。
 UI.Tutorial.HintNext,前の段は一段ずつ続き、通り過ぎたら振り返れません。
@@ -356,7 +356,7 @@ UI.Docs.EdictsOut,勅令 今回は使い切った
 UI.Docs.Spot,捺印箇所
 UI.Docs.ProposalNote,承認時に同時発布 · 勅令枠を消費しない
 UI.Docs.HowTitle,{Act} · 見込まれる結果
-UI.Docs.HowIdle,印章にマウスオーバー：見込み結果を表示
+UI.Docs.HowIdle,印章にホバー：見込み結果を表示
 UI.Docs.HowExec,実行
 UI.Docs.HowPeople,人物
 UI.Docs.HowLocal,現地
@@ -426,7 +426,7 @@ UI.Talk.Seats,在席
 UI.Talk.Invite,殿上に召す
 UI.Talk.InviteLeft,殿上に召す · 残り{N}名
 UI.Talk.Notice,告示
-UI.Talk.NoticeEmpty,方針が未定です。基調を一文書けば、皆それに沿って発言します。
+UI.Talk.NoticeEmpty,方針は未定。基調を一文書けば、皆それに沿って発言する。
 UI.Talk.Files,資料 {N}
 UI.Talk.FilesHint,発言にドラッグ：提示
 UI.Talk.AskAll,一同に諮る
@@ -500,7 +500,7 @@ UI.Edict.Step1,1 部門を選ぶ
 UI.Edict.Step2,2 種類を選ぶ
 UI.Edict.Step3,3 対象と担当者
 UI.Edict.Step4,4 発布
-UI.Edict.Count,{N}件
+UI.Edict.Count,{N}種
 UI.Edict.NeedInst,必要：{Inst}の設立
 UI.Edict.Cooldown,クールダウン中：あと{N}年
 UI.Edict.FieldGate,部門 · 種類
@@ -546,13 +546,13 @@ UI.Edict.BudgetEnough,予算は十分
 UI.Edict.BudgetTight,予算はやや厳しい
 UI.Edict.BudgetShort,予算不足
 UI.Edict.Landing,{City} +{Amount}、国庫 {A} → {B}
-UI.Edict.Approx,あくまで目安です。
+UI.Edict.Approx,あくまで目安
 UI.Edict.Attitude,担当者の態度
 UI.Edict.AttitudeLine,{Who}：{Word}。
 UI.Edict.AcceptTerms,条件を受け入れる
 UI.Edict.RejectTerms,条件を拒否
 UI.Edict.Review,聖印院
-UI.Edict.ReviewPass,聖印院 主事 {Who}：差し戻しません。
+UI.Edict.ReviewPass,聖印院 主事 {Who}：差し戻さない。
 UI.Edict.ReviewFail,聖印院が差し戻す。強行発布：自国民の我が神への尊敬 −{N}
 UI.Edict.NoReview,聖印院を通さない
 UI.Edict.Oracle,神託
@@ -598,7 +598,7 @@ UI.YearReport.GoErrand,任務 ›
 UI.YearReport.More,他{N}件
 UI.YearReport.Accounts,年次会計 {N}件
 UI.YearReport.Empty,特になし
-UI.YearReport.SuddenIn,突発の祈願{N}件を右の祈願欄に入れました
+UI.YearReport.SuddenIn,突発の祈願{N}件を右の祈願欄に追加した
 UI.YearReport.Close,閉じる
 UI.YearReport.KeySwitchDo,ページ切替
 UI.YearReport.KeyClick,左クリック
@@ -630,7 +630,7 @@ UI.Hud.TechTitle,研究
 UI.Hud.TechYears,{Node} {N}年
 UI.Hud.TechStalled,{Node} 停滞
 UI.Hud.TechNone,未選択
-UI.Hud.TechNoneRule,未選択：毎年の初めに星位図の順で自動研究。方向を変えるには臨世で星位図の「研究に設定」を
+UI.Hud.TechNoneRule,未選択：毎年の初めに星位図の順で自動研究。方向を変えるには臨世で星位図の「研究に設定」を選ぶ
 UI.Hud.Outer,外なる神
 UI.Hud.OuterValue,{N} / {M}
 UI.Hud.OuterNone,地上にはまだ外なる神がいない。

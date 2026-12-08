@@ -38,6 +38,7 @@ UI.Settings.WindowMode,窗口模式
 UI.Settings.Quality,画质
 UI.Settings.VSync,垂直同步
 UI.Settings.Language,语言
+UI.Settings.LanguageNote,已开始的对局中，人名、地名等专名仍用开局时的语言
 UI.Settings.UIScale,界面缩放
 UI.Settings.QuickAnim,快速动画
 UI.Settings.Bubbles,心声气泡
@@ -69,9 +70,9 @@ UI.Settings.Keep,保留
 UI.Settings.Revert,还原
 UI.Settings.Credits,制作人员 ›
 UI.Saves.New,新建
-UI.Saves.Name,名字
+UI.Saves.Name,名称
 UI.Saves.Overwrite,覆盖
-UI.Saves.OverwriteBody,覆盖这一份存档。原来存的会被替换。
+UI.Saves.OverwriteBody,覆盖该存档。原有内容将被替换。
 UI.Saves.Delete,删除
 UI.Saves.DeleteBody,删除这份存档。删除后无法恢复。
 UI.Saves.LoadBody,读档：本局未保存的进度将丢失。
@@ -85,7 +86,7 @@ UI.Saves.WhenBetween,第 {A} 年与第 {B} 年之间
 UI.Saves.WhenEra,{Year} · {Era}
 UI.Credits.Title,制作人员
 UI.Credits.GroupMade,制作
-UI.Credits.Made,（名字待定）
+UI.Credits.Made,
 UI.Credits.GroupFonts,字体
 UI.Credits.FontWenKai,霞鹜文楷 LXGW WenKai · LXGW · SIL Open Font License 1.1
 UI.Credits.FontNotoSC,Noto Sans SC · The Noto Project Authors（Google）· SIL Open Font License 1.1

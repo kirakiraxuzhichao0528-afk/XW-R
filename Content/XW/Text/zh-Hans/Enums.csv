@@ -54,7 +54,7 @@ Enum.EGearTier.Mythic,神铸
 Enum.EGearTier.Perfect,秘纹
 
 Enum.EAttackResult.CityCannotShoot,本城当前无法攻击（没有城墙 · 没有可出手的守军 · 今年已攻击）
-Enum.EAttackResult.CityDefenseEmpty,本城城防已被打空
+Enum.EAttackResult.CityDefenseEmpty,本城城防已耗尽
 Enum.EAttackResult.CliffBlocked,近战无法攻击断崖上下（高度差两层及以上）
 Enum.EAttackResult.Default,未知原因
 Enum.EAttackResult.Incapacitated,攻方濒死
@@ -65,7 +65,7 @@ Enum.EAttackResult.NotHostile,不能用于：友方
 Enum.EAttackResult.NotOnMap,攻击方需位于地图上
 Enum.EAttackResult.NotYourTurn,交战中：尚未轮到出手
 Enum.EAttackResult.NothingToDo,没有可攻击的目标，也没有可施放的主动术式
-Enum.EAttackResult.Ok,打中了
+Enum.EAttackResult.Ok,命中
 Enum.EAttackResult.OutOfRange,超出射程
 
 Enum.EAttribute.Agility,敏捷
@@ -75,9 +75,9 @@ Enum.EAttribute.Intelligence,智力
 Enum.EAttribute.Strength,力量
 
 Enum.EBarrierLiftReason.Default,未知原因
-Enum.EBarrierLiftReason.Time,到了时候
+Enum.EBarrierLiftReason.Time,时限已到
 Enum.EBarrierLiftReason.YogMadness,犹格失智
-Enum.EBarrierLiftReason.None,还立着
+Enum.EBarrierLiftReason.None,未撤去
 
 
 
@@ -88,8 +88,8 @@ Enum.EBreakthroughResult.InvalidPerson,没有这个人
 Enum.EBreakthroughResult.NoPathway,无途径：所属国家没有主神
 Enum.EBreakthroughResult.NoFaith,没有主信仰的神（需有一位神的信仰度最高且达到信仰线）
 Enum.EBreakthroughResult.NotAtShrine,只能用于：本城市民
-Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够
-Enum.EBreakthroughResult.NotEnoughReason,理性不够
+Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不足
+Enum.EBreakthroughResult.NotEnoughReason,理性不足
 Enum.EBreakthroughResult.NotOpenYet,该阶的晋升尚未开放
 Enum.EBreakthroughResult.Ok,突破成功
 Enum.EBreakthroughResult.PromotionFailed,完美晋升失败：理性之叶已消耗，神性照常扣除
@@ -111,7 +111,7 @@ Enum.EChronicleKind.CityCaptured,城易主
 Enum.EChronicleKind.CityDefected,城倒戈
 Enum.EChronicleKind.CityDisbanded,城市离散
 Enum.EChronicleKind.Defrocked,失去神眷
-Enum.EChronicleKind.CityHeld,守住了城
+Enum.EChronicleKind.CityHeld,守城成功
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭
@@ -194,20 +194,20 @@ Enum.ECommandVerb.CloseScheme,放弃谋划
 Enum.ECommandVerb.Rescript,御批
 Enum.ECommandVerb.ReadInner,听心声
 Enum.ECommandVerb.DelegateRescript,代批
-Enum.ECommandVerb.AppointOffice,任命官职
+Enum.ECommandVerb.AppointOffice,任命圣职
 Enum.ECommandVerb.EnactPolicy,颁行国策
 Enum.ECommandVerb.RevokePolicy,废除国策
 Enum.ECommandVerb.NameHeir,立储
 Enum.EAppointOfficeResult.Ok,可以
-Enum.EAppointOfficeResult.NoOffice,本国没有这个官职
+Enum.EAppointOfficeResult.NoOffice,本国没有这个圣职
 Enum.EAppointOfficeResult.Locked,尚未解锁
 Enum.EAppointOfficeResult.Full,名额已满
 Enum.EAppointOfficeResult.BadPerson,人选不符合条件
 Enum.EAppointOfficeResult.NotInCapital,只能任命首都的人
 Enum.EAppointOfficeResult.NotAdult,只能用于：成年人
 Enum.EAppointOfficeResult.OtherCiv,只能用于：本国的人
-Enum.EAppointOfficeResult.IsRuler,不能用于：王本人
-Enum.EAppointOfficeResult.AlreadyHolds,已经担任这个官职
+Enum.EAppointOfficeResult.IsRuler,不能用于：化身
+Enum.EAppointOfficeResult.AlreadyHolds,已经担任这个圣职
 Enum.EAppointOfficeResult.TooOld,不能用于：已到告老年纪的人
 Enum.EPolicyResult.Ok,可以
 Enum.EPolicyResult.Unknown,没有该国策
@@ -238,8 +238,8 @@ Enum.ECraftCheck.BadStrategic,指定的不是战略资源
 Enum.ECraftCheck.MixedTiers,理性之叶需同档：普通 / 优秀打造凡品，无瑕 / 完美打造完美品，传说 / 神话打造神话品
 Enum.ECraftCheck.Default,未知原因
 Enum.ECraftCheck.NoCraftBuilding,该区域没有可打造的建筑
-Enum.ECraftCheck.NotEnoughLuxury,奇珍不够
-Enum.ECraftCheck.NotEnoughStrategic,战略资源不够
+Enum.ECraftCheck.NotEnoughLuxury,奇珍不足
+Enum.ECraftCheck.NotEnoughStrategic,战略资源不足
 Enum.ECraftCheck.NoSmith,需要：铁匠街的在岗铁匠
 Enum.ECraftCheck.NotUnlocked,星位图尚未解锁这张图纸
 Enum.ECraftCheck.Ok,可以
@@ -288,16 +288,16 @@ Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在市中心上
 Enum.EDistrictPlacementResult.TooFarFromCenter,离市中心太远
 
 
-Enum.EEffectVerb.AddTrigger,挂触发器
-Enum.EEffectVerb.AllyAttack,让友方出手
+Enum.EEffectVerb.AddTrigger,附加触发
+Enum.EEffectVerb.AllyAttack,令友方攻击
 Enum.EEffectVerb.ApplyStatus,施加状态
 Enum.EEffectVerb.BasicAttack,普攻
 Enum.EEffectVerb.Borrow,借术
-Enum.EEffectVerb.TickStatus,当场跳一次
+Enum.EEffectVerb.TickStatus,立即结算一次
 Enum.EEffectVerb.RecastFired,重放刚发动的术式
 Enum.EEffectVerb.PickAllySkills,选友方术式
 Enum.EEffectVerb.ForEachInRange,对范围内每个人
-Enum.EEffectVerb.BlockStatus,挡掉
+Enum.EEffectVerb.BlockStatus,抵挡
 Enum.EEffectVerb.CastSkill,发动术式
 Enum.EEffectVerb.ConsumeStatus,消耗状态
 Enum.EEffectVerb.Counter,反击
@@ -327,7 +327,7 @@ Enum.EEquipResult.NoItem,没有该物品 / 该槽位为空
 Enum.EEquipResult.NoPerson,没有这个人
 Enum.EEquipResult.NotEquipment,不是装备
 Enum.EEquipResult.NotInOwnCity,需在本国城市中（或站在本国市中心上）
-Enum.EEquipResult.NotInVault,装备需带在自己身上（国库中的需由王赏赐或在集市购买）
+Enum.EEquipResult.NotInVault,装备需带在自己身上（国库中的需由化身赏赐或在集市购买）
 Enum.EGearClass.Polearm,长兵
 Enum.EGearClass.Focus,法器
 Enum.EEquipResult.Ok,可以
@@ -381,7 +381,7 @@ Enum.EGender.Male,男
 Enum.EImproveResult.AlreadyImproved,该地块已有改良
 Enum.EImproveResult.Default,未知原因
 Enum.EImproveResult.InvalidPerson,没有这个人
-Enum.EImproveResult.NotEnoughGold,国库金币不够
+Enum.EImproveResult.NotEnoughGold,国库金币不足
 Enum.EImproveResult.NotOnMap,不在地图上
 Enum.EImproveResult.NotUnlocked,本国尚未解锁这种改良
 Enum.EImproveResult.OccupiedByDistrict,该地块上已有楼
@@ -431,15 +431,15 @@ Enum.EOpinionSource.DemandedFromUs,向我索要
 Enum.EOpinionSource.FaithFriction,信仰摩擦
 Enum.EOpinionSource.Covenant,盟约
 Enum.EOpinionSource.LiberatedOurCity,解放了我的城
-Enum.EOpinionSource.MadePeace,和我议和
+Enum.EOpinionSource.MadePeace,与我议和
 Enum.EOpinionSource.RejectedDemand,拒绝我的索要
 Enum.EOpinionSource.Story,过往事件
-Enum.EOpinionSource.GiftedUs,送过礼
+Enum.EOpinionSource.GiftedUs,曾赠礼
 Enum.EOpinionSource.Slandered,被抹黑
 Enum.EOpinionSource.PlotExposed,阴谋败露
-Enum.EOpinionSource.TookOurCities,占了我的城
+Enum.EOpinionSource.TookOurCities,夺取我的城
 Enum.EOpinionSource.TradeRoutes,商路
-Enum.EOpinionSource.TradedWithUs,和我做过交易
+Enum.EOpinionSource.TradedWithUs,曾与我交易
 Enum.EOpinionSource.WarOnOthers,对他国宣战
 Enum.EOpinionSource.WarOnUs,对我宣战
 
@@ -600,12 +600,12 @@ Enum.ETradeResult.AlreadyHasRoute,两城之间已有商路
 Enum.ETradeResult.Default,未知原因
 Enum.ETradeResult.Guarded,对方对本国戒备，商队无法进入
 Enum.ETradeResult.InvalidCity,城市无效
-Enum.ETradeResult.NoCitizenToSend,城里没人可派
+Enum.ETradeResult.NoCitizenToSend,城中无人可派
 Enum.ETradeResult.NotUnlocked,本国尚未掌握贸易（需点亮「对外贸易」）
-Enum.ETradeResult.Ok,可以开
+Enum.ETradeResult.Ok,可以开通
 Enum.ETradeResult.SameCity,起点和终点是同一座城
 Enum.ETradeResult.TooManyRoutes,本城商路名额已满
-Enum.ETradeResult.Unreachable,走不到那座城
+Enum.ETradeResult.Unreachable,无法抵达该城
 
 
 
@@ -625,7 +625,7 @@ Enum.EUnitActionResult.TileBeingWorked,该地块已有人在作业
 Enum.EUnitActionResult.NotInTerritory,不在本国领土内
 Enum.EUnitActionResult.NotOnMap,不在地图上
 Enum.EUnitActionResult.NotUnlocked,本国尚未掌握此操作
-Enum.EUnitActionResult.Ok,可以做
+Enum.EUnitActionResult.Ok,可以执行
 Enum.EUnitActionResult.WrongTileHere,脚下的地块没有可作业的对象
 
 Enum.EUnlockType.Building,建筑
@@ -662,7 +662,7 @@ Enum.EWorldEventKind.Built,建成
 Enum.EWorldEventKind.Chronicle,大事
 Enum.EWorldEventKind.CityAttacked,城防遭到攻击
 Enum.EWorldEventKind.CityFounded,建城
-Enum.EWorldEventKind.DealAccepted,外交谈成
+Enum.EWorldEventKind.DealAccepted,达成协议
 Enum.EWorldEventKind.DealBroken,违约
 Enum.EWorldEventKind.DealOffered,外交提议
 Enum.EWorldEventKind.DelegationArrived,使节到达
@@ -680,7 +680,7 @@ Enum.EWorldEventKind.PreachDone,传教完成
 Enum.EWorldEventKind.PreachInterrupted,传教被打断
 Enum.EWorldEventKind.ProjectDelivered,项目交付
 Enum.EWorldEventKind.Promoted,晋升
-Enum.EWorldEventKind.Rescued,被救
+Enum.EWorldEventKind.Rescued,获救
 Enum.EWorldEventKind.ResearchDone,研究完成
 Enum.EWorldEventKind.Sheltered,收留入籍
 Enum.EWorldEventKind.PreachStarted,开始传教
@@ -692,28 +692,28 @@ Enum.EWorldEventKind.GovernorAppointed,任命城主
 Enum.EWorldEventKind.BeliefChanged,改信
 Enum.EWorldEventKind.DomainDeployed,展开领域
 Enum.EWorldEventKind.DomainRetracted,收起领域
-Enum.EWorldEventKind.CivMet,认识了新文明
+Enum.EWorldEventKind.CivMet,结识新文明
 Enum.EWorldEventKind.Married,结婚
 Enum.EWorldEventKind.Divorced,离婚
-Enum.EWorldEventKind.FamilyFounded,开家族
+Enum.EWorldEventKind.FamilyFounded,创立家族
 Enum.EWorldEventKind.FamilyHeadChanged,族长更替
 Enum.EWorldEventKind.EraChanged,时代更替
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
-Enum.EWorldEventKind.TrialDone,探索了一章
+Enum.EWorldEventKind.TrialDone,完成一章探索
 Enum.EWorldEventKind.ErrandStarted,差事开始
 Enum.EWorldEventKind.ErrandAdvanced,差事推进
 Enum.EWorldEventKind.ErrandExposed,差事败露
 Enum.EWorldEventKind.ErrandEnded,差事结束
 Enum.EWorldEventKind.EdictIssued,已下达敕令
-Enum.EWorldEventKind.EdictDone,敕令办成
-Enum.EWorldEventKind.EdictDistorted,敕令走样
+Enum.EWorldEventKind.EdictDone,敕令完成
+Enum.EWorldEventKind.EdictDistorted,敕令遭曲解
 Enum.EWorldEventKind.EdictForced,强行下达
 Enum.EWorldEventKind.EdictExposed,密令泄露
 Enum.EWorldEventKind.SchemeEnded,谋划结束
-Enum.EWorldEventKind.MemorialSubmitted,递上呈报
+Enum.EWorldEventKind.MemorialSubmitted,递上奏章
 Enum.EWorldEventKind.MemorialRescripted,御批
-Enum.EWorldEventKind.MemorialSeenThrough,看穿不实的呈报
+Enum.EWorldEventKind.MemorialSeenThrough,看穿不实的奏章
 Enum.EWorldEventKind.Defied,抗命
 Enum.EWorldEventKind.DefiedForLove,为情抗命
 Enum.EWorldEventKind.SpareVowed,承诺保全某人
@@ -755,16 +755,16 @@ Enum.EImproveResult.BadPlacement,位置不符合该改良的要求
 Enum.EImproveResult.Busy,正在执行其他差事
 Enum.EImproveResult.TileBeingWorked,该地块已有人在修建
 Enum.ECommandVerb.Gift,送礼
-Enum.EGiftResult.Ok,送到了
+Enum.EGiftResult.Ok,已赠送
 Enum.EGiftResult.NoGiver,赠礼人无法赠送（不在、濒死或不属于任何国家）
-Enum.EGiftResult.NoRecipient,收礼的人不在
-Enum.EGiftResult.SamePerson,不能送给自己
+Enum.EGiftResult.NoRecipient,受礼人不在
+Enum.EGiftResult.SamePerson,不能赠予自己
 Enum.EGiftResult.NotMet,尚未接触对方国家
 Enum.EGiftResult.NoLuxury,国库里没有这种奇珍
 Enum.EGiftResult.NotInVault,该物品不在随身物品中，也不在首都国库中
 Enum.EGiftResult.NotGiftable,只能赠送奇珍、理性之叶、装备
-Enum.EGiftResult.NotRuler,国库物品只有王能赠送
-Enum.EGiftResult.Nothing,没选要送什么
+Enum.EGiftResult.NotRuler,国库物品只有化身能赠送
+Enum.EGiftResult.Nothing,未选择礼物
 Enum.EGiftResult.Default,未知原因
 Enum.EBreakthroughResult.GodSkillTaken,这条神赐术式已有人持有
 Enum.ECommandVerb.PacifyCity,处置攻下的城市
@@ -778,7 +778,7 @@ Enum.EPacifyResult.Default,未知原因
 Enum.ECommandVerb.ReplaceOfficer,撤换神官
 Enum.EReplaceOfficerResult.Ok,已任命
 Enum.EReplaceOfficerResult.NoOffice,无职位可撤
-Enum.EReplaceOfficerResult.BadPerson,只能替换为本国成年凡人，不能是王或其本人
+Enum.EReplaceOfficerResult.BadPerson,只能替换为本国成年凡人，不能是化身或其本人
 Enum.EReplaceOfficerResult.NotInCity,三级职位只能从上级所在城市中选择
 Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
@@ -817,22 +817,22 @@ Enum.EChronicleKind.Born,出生
 Enum.EChronicleKind.Favorite,得宠
 Enum.EChronicleKind.Scandal,丑闻
 Enum.EChronicleKind.Offered,献人
-Enum.EChronicleKind.ElderAscended,旧日支配者变古神
+Enum.EChronicleKind.ElderAscended,旧日支配者升为古神
 Enum.EChronicleKind.Cherished,众人哀悼
 Enum.EChronicleKind.Auction,拍卖会
 Enum.EChronicleKind.YogMadness,犹格失智
 Enum.EChronicleKind.AzathothWakes,阿撒托斯苏醒
-Enum.EChronicleKind.Unsealed,禁制解开
+Enum.EChronicleKind.Unsealed,禁制解除
 Enum.EChronicleKind.OuterOmen,外神的征兆
-Enum.EChronicleKind.OuterLanded,外神落地
-Enum.EChronicleKind.OldOneBound,古神缠住旧日
+Enum.EChronicleKind.OuterLanded,外神降临
+Enum.EChronicleKind.OldOneBound,古神束缚旧日
 Enum.EChronicleKind.OldOneDescended,旧日降临
 Enum.EChronicleKind.OuterSlain,神战告捷
 Enum.EChronicleKind.GodWarFailed,神战未果
 Enum.EChronicleKind.ShubSlain,终结莎布
 Enum.EChronicleKind.ShubExpeditionLost,远征莎布失败
-Enum.EChronicleKind.UltimateCast,施放大招
-Enum.ECommandVerb.Ultimate,施放大招
+Enum.EChronicleKind.UltimateCast,施放终极权能
+Enum.ECommandVerb.Ultimate,施放终极权能
 Enum.ECommandVerb.ShubExpedition,远征莎布
 Enum.EMonsterHabitat.Star,星空
 Enum.ECommandVerb.GodWar,神战
@@ -846,15 +846,15 @@ Enum.EWorldEventKind.Captured,被俘
 Enum.EWorldEventKind.CaptiveFreed,获释
 Enum.EWorldEventKind.CitySacked,城破处置
 Enum.EWorldEventKind.FactionBacklash,派系反扑
-Enum.EOpinionSource.HeldCaptives,扣着我的人
+Enum.EOpinionSource.HeldCaptives,扣押我国之人
 Enum.EOpinionSource.Pillaged,劫掠了我的城
 Enum.EOpinionSource.Massacred,屠城
-Enum.EOpinionSource.Ultimate,施放过大招
-Enum.EOpinionSource.ForcedYield,逼我让步
+Enum.EOpinionSource.Ultimate,施放过终极权能
+Enum.EOpinionSource.ForcedYield,迫我让步
 Enum.ECommandVerb.CaptureFallen,俘获
-Enum.ECommandVerb.MarketBuy,在集市买
-Enum.ECommandVerb.MarketSell,卖给城
-Enum.ECommandVerb.AuctionSubmit,交拍品
+Enum.ECommandVerb.MarketBuy,在集市购买
+Enum.ECommandVerb.MarketSell,出售给城市
+Enum.ECommandVerb.AuctionSubmit,提交拍品
 Enum.ECommandVerb.AuctionBid,拍卖出价
 Enum.ECommandVerb.MarketConsign,寄卖
 Enum.ECommandVerb.Speak,发言
@@ -874,7 +874,7 @@ Enum.ECaptureResult.NotHostile,只能俘获敌人（本国逃犯除外）
 Enum.ECaptureResult.NoCity,本国没有可关押的城市
 Enum.ECaptureResult.NoAttacks,今年已行动过
 Enum.EEffectVerb.AddTerror,恐惧
-Enum.EWorldEventKind.BecameLovers,成了恋人
+Enum.EWorldEventKind.BecameLovers,结为恋人
 Enum.EDistrictPlacementResult.UnknownBuilding,没有这栋楼
 Enum.EDistrictPlacementResult.WrongLevel,新建只能建第一级，升级只能升到下一级
 Enum.EDistrictPlacementResult.BadPlacement,位置条件不合
@@ -895,3 +895,4 @@ Enum.EWorldEventKind.CityPacified,处置攻下的城市
 Enum.EWorldEventKind.DutyTakenOver,机构接手
 # C3 10b：开临世的动词
 Enum.ECommandVerb.CourtBegin,开始临世
+Enum.ECommandVerb.RenameCity,改城名

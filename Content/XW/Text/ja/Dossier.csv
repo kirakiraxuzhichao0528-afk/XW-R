@@ -14,10 +14,10 @@ Dossier.Fling,{Other}と一夜の契りを交わした
 Dossier.Fling.Other,{Other}と一夜の契りを交わした
 Dossier.ForbiddenLoveFound,{Other}との禁断の恋が露見した
 Dossier.ForbiddenLoveFound.Other,{Other}との禁断の恋が露見した
-Dossier.Cheated,伴侶の{Other}に別の相手がいると知った
-Dossier.Cheated.Other,別の相手とのことを伴侶の{Other}に知られた
-Dossier.RivalFound,伴侶の相手が{Other}だと突き止めた
-Dossier.RivalFound.Other,{Other}に伴侶の相手だと突き止められた
+Dossier.Cheated,伴侶の{Other}に愛人がいると知った
+Dossier.Cheated.Other,愛人との関係を伴侶の{Other}に知られた
+Dossier.RivalFound,伴侶の愛人が{Other}だと突き止めた
+Dossier.RivalFound.Other,{Other}に伴侶の愛人だと突き止められた
 Dossier.SwornOath,{Other}と義兄弟の契りを結んだ
 Dossier.SwornOath.Other,{Other}と義兄弟の契りを結んだ
 Dossier.OathBroken,義兄弟の{Other}を裏切った

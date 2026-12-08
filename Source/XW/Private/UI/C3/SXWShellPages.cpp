@@ -500,7 +500,7 @@ namespace XWC3ShellPagesImpl
 			else if (Tab == 1)
 			{
 				XWC3Shell::Languages(Opt, false);
-				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Language")), Segmented(Opt, [this]() { return Edit.Language; }, [this](const FString& V) { Edit.Language = V; }))];
+				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.Language")), Segmented(Opt, [this]() { return Edit.Language; }, [this](const FString& V) { Edit.Language = V; }), T(TEXT("UI.Settings.LanguageNote")))];   // 专名跟开局语言走，切语言不改已开的局（用户 12-08 定）
 				XWC3Shell::UIScales(Opt);
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.UIScale")), Segmented(Opt, [this]() { return FString::SanitizeFloat(Edit.UIScale); }, [this](const FString& V) { Edit.UIScale = FCString::Atof(*V); }))];
 				Body->AddSlot().AutoHeight()[SettingRow(T(TEXT("UI.Settings.QuickAnim")), Segmented(OnOff, [this, Bool]() { return Bool(Edit.bQuickAnimations); }, [this](const FString& V) { Edit.bQuickAnimations = V == TEXT("1"); }))];
@@ -753,6 +753,7 @@ namespace XWC3ShellPagesImpl
 		TSharedPtr<SVerticalBox> Group;
 		for (const FLine& L : Lines)
 		{
+			if (T(L.Text).IsEmpty()) { continue; }   // 文字表里留空的一条不出（制作名单定下来之前「制作」整组不显示，用户 12-08 定）
 			if (!Last || FCString::Strcmp(Last, L.Group) != 0)
 			{
 				Last = L.Group;
@@ -797,6 +798,7 @@ namespace XWC3ShellPages
 		TSharedRef<SShellMenu> M = SNew(SShellMenu).bPause(false);
 		MainLive() = M;
 		H->Push(SXWLayerHost::ELayer::Page, M, true, /*bOpaque*/ XWC3Shell::GetHost().bInGame);   // 局内打开主菜单：铺不透明底，局内界面不透出来（前台照旧露 3D 背景）
+		H->KeepOnEsc(M);   // 主菜单 Esc 兜底不关（不然弹掉后只剩背景）
 		Focus(M);
 	}
 

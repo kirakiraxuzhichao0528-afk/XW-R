@@ -45,16 +45,16 @@ Command.BadSite2,ここには都市を築けない
 Command.BadSlot,枠は 0 主手 / 1 副手 / 2 防具
 Command.BadTile,そのマスはない
 Command.BadVerb,知らない動詞
-Command.AutoBattle,戦いは各自が自分で戦う。王はどの戦いも指揮しない
+Command.AutoBattle,戦闘は各自が行う。化身はどの戦闘も指揮しない
 Command.Blocked,そのマスには入れない（占有されている、他国の領土で通行禁止、または通れない地形）
 Command.CannotPlace,ここには建てられない
-Command.DealFailed,この外交提案はいま出せない（相手と未接触、相手が拒否、または状況が許さない）
-Command.DiploFailed,この外交の命令はいま出せない（相手と未接触、交戦中でなければ講和できない、または状況が許さない）
+Command.DealFailed,この外交提案は現在は提出できない（相手と未接触、相手が拒否、または状況が許さない）
+Command.DiploFailed,この外交の命令は現在は発布できない（相手と未接触、交戦中でなければ講和できない、または状況が許さない）
 Command.InBattle,交戦中は待機できない。手番が来たらパスを選ぶ
 Command.InBattle2,交戦中は委任できない
 Command.InTerritory,都市の領土内には都市を築けない（自国の領土でも不可）
 Command.Incapacitated,瀕死
-Command.OccupiedByErrand,修行に出ていて手が離せない
+Command.OccupiedByErrand,修行中のため動かせない
 Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,必要：前提の星の点灯
@@ -63,7 +63,7 @@ Command.NoCivilization,命令する人がどの国にも属していない
 Command.NoCivilization2,どの国にも属さない人はこの命令で都市を築けない（国のない人は自分たちで集まって国を興す）
 Command.NoDistrict,この都市のこのマスに区域がない
 Command.NoIssuer,命令する人はもういない
-Command.NoKing,必要：在位の王
+Command.NoKing,必要：在位の化身
 Command.NoShooter,攻撃できる守備兵がいない（守りは空）
 Command.NoSlot,この建物の持ち場はもう埋まっている
 Command.NotDelegated,委任していない
@@ -83,12 +83,12 @@ Command.NotWired,「{Verb}」は未開放
 Command.NotYourTurn,まだこの都市の手番ではない
 Command.NotYours2,個人の命令は本人しか出せない
 Command.UseDispatch,直接指示できない：勅令で派遣する
-Command.NotYourCity,このマスでの労働を命じられるのは、この都市の者か王だけ
+Command.NotYourCity,このマスでの労働を命じられるのは、この都市の者か化身だけ
 Command.UseEdict,生産の予約と購入は勅令「造営」「造営計画の採用」「都市への拠出」で行う
-Command.CannotGrant,神授できるのは我が神が自国の成人に対してのみ
+Command.CannotGrant,神授は化身が自国の成人に対してのみ行える
 Command.NoPost,いまマスでも建物でも働いていない
-Command.NotYours3,都市の命令は都市にいる城主が出す。城主が空位か都市の外にいれば王が出す
-Command.NotYours4,国の命令は王が出す
+Command.NotYours3,都市の命令は都市にいる城主が出す。城主が空位か都市の外にいれば化身が出す
+Command.NotYours4,国の命令は化身が出す
 Command.NothingToPutOff,後回しにできる件はない
 Command.Ok,可能
 Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ
@@ -97,9 +97,9 @@ Command.TooClose,「{City}」から {Distance} マス未満
 Command.UnknownAction,そのマスの行動はない（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownJob,その仕事はない
 Command.UnknownNode,その節点はない
-Command.NotProtagonist,我が神のみ発布できる
+Command.NotProtagonist,化身のみ発布できる
 Command.NoScheme,その謀はない、またはもう終わった
-Command.NoEdict,その勅令はない（元の命令を包む勅令は元の命令で下す）
+Command.NoEdict,その勅令はない
 Command.EdictLocked,必要：対応する機関の設立
 Command.EdictCooldown,冷却中：あと{Turns}年
 Command.EdictNoGold,必要：国庫の金貨
@@ -113,20 +113,20 @@ Command.EdictBadPlanItem,造営の項目かマスが正しくない
 Command.EdictNoDivinity,必要：国庫の神性
 Command.EdictRejected,審議で否決：賛成{Yes}、反対{No}（{Against}）。約束で票を得る・圧力をかける・強行発布のいずれか
 Command.EdictNoTarget,必要：有効な対象
-Command.EdictNotOurs,対象は自国の者のみ（我が神を除く）
+Command.EdictNotOurs,対象は自国の者のみ（化身を除く）
 Command.EdictNoAppeasement,必要：首都の庫にあるその理性の葉
 Command.EdictAlreadyFavorite,すでに寵臣
 Command.EdictFavoriteFull,寵臣は満員
 Command.EdictNotFavorite,対象は寵臣のみ
 Command.EdictNoOffice,外せる職がない
-Command.EdictNoLeader,必要：自国の成人の担当者（我が神を除く）
+Command.EdictNoLeader,必要：自国の成人の担当者（化身を除く）
 Command.EdictLeaderBusy,担当者は別の任務中
 Command.EdictLeaderNotOnMap,必要：担当者が地図上にいること
 Command.EdictBadMember,同行できない隊員がいる（他国の者か別の任務中）
 Command.EdictWontJoin,担当者と仇敵の隊員がいて、同行を拒む
 Command.EdictBribeGold,必要：金貨{Gold}以上の委託
 Command.EdictErrandFailed,任務を出せなかった
-Command.MarketBadPerson,売買する者は立っていて、虜囚でないこと
+Command.MarketBadPerson,売買する者は行動可能で、虜囚でないこと
 Command.MarketNoMarket,都市の中にも都市の隣にもいない（都市に売れるのは自国の都市だけ）
 Command.MarketNotListed,この品はこの都市の市場にない
 Command.MarketHostile,両国は交戦中か禁輸中で、取引できない
@@ -136,21 +136,21 @@ Command.MarketCannotCarry,この品を持てない
 Command.MarketNotCarried,この品は身に着けていない（装備中なら先に外す）
 Command.MarketCityNoGold,城庫に買い取る金貨がない
 Command.MarketCannotStore,城庫に入りきらない
-Command.MarketNotConsigned,これは委託販売されていない、またはあなたの委託ではない
-Command.AuctionNotJoiner,競売会に出られるのは王と城主だけ。城庫を使うにはその都市の城主であること
+Command.MarketNotConsigned,これは委託販売されていない、または本人の委託ではない
+Command.AuctionNotJoiner,競売会に出られるのは化身と城主だけ。城庫を使うにはその都市の城主であること
 Command.AuctionTooManyLots,今回の出品数は上限に達した
 Command.AuctionBadLot,これは出品できない（理性の葉、装備、図面の写し、宝図、珍品、A 級以上の図面原本のみ）
 Command.AuctionAlreadyListed,これはもう競売会に出ている
-Command.AuctionKingOnly,珍品と図面原本は王だけが国庫から出品できる
+Command.AuctionKingOnly,珍品と図面原本は化身だけが国庫から出品できる
 Command.AuctionCopyInstead,この等級の図面は原本を売らない。写しを作って出品する
 Command.AuctionNotYours,手元にない（身につけているもの、城庫、国庫の数が足りない）
 Command.AuctionNoLot,その出品はない
 Command.AuctionOwnCountry,自国の出品は買えない
 Command.AuctionBelowReserve,入札額が最低価格より低い
 Command.AuctionNeedCityPurse,珍品と図面原本は国のもの。城庫で買うこと
-Command.AuctionBadRecipient,贈り物にできるのは自分の金で買う場合だけで、相手を指定すること
+Command.AuctionBadRecipient,贈り物にできるのは個人の資金で買う場合のみで、相手を指定すること
 Auction.Lot.Luxury,珍品「{Name}」×{Units}
-Command.DialogueNone,その対話はない、またはあなたが開いたものではない
+Command.DialogueNone,その対話はない、または本人が開いたものではない
 Command.DialogueWaiting,返答待ち
 Command.DialogueNotHere,この対話にいない
 Command.DialogueBadIntent,そのような言い方はない
@@ -162,8 +162,8 @@ Command.EdictNothingToRecall,外での仕事がなく、都市の外にもいな
 Command.EdictDispatchFailed,人を送り出せなかった
 Command.SchemesFull,謀略は上限に達している
 Command.NoMemorial,その上奏はない、またはすでに裁可済み
-Command.MemorialReadOnly,これは目を通すだけ（または留め置く）
-Command.MemorialNeedsVerdict,これは承認・却下・留め置きのどれか
+Command.MemorialReadOnly,この上奏は閲覧のみ（または保留）
+Command.MemorialNeedsVerdict,この上奏は承認・却下・保留のいずれかが必要
 Command.MemorialNoProposal,この上奏には承認すべき提案がない
 Command.NoMemorialGroup,その組の上奏はない
 Command.BadDelegate,代理裁可は内殿執事長にのみ任せられる
@@ -171,7 +171,7 @@ Command.EdictAlreadyEyes,すでに耳目
 Command.EdictEyesFull,耳目は満員
 Command.EdictCannotEnfeoff,必要：封じられる都市と人物
 Command.BadHeir,対象は自国の成人のみ（在位者を除く）
-Memo.InspectReport.Said,{City}を巡察：一年のうちに届いた上奏文のうち {Count} 通が実情と違っていた
+Memo.InspectReport.Said,{City}を巡察：一年のうちに届いた上奏のうち {Count} 通が実情と違っていた
 Faction.Name,{Head}派
 Command.Unreachable,今年は届かない
 Command.Unreachable2,届かない
@@ -299,7 +299,7 @@ Rule.Delegate.TrialWeak,この神跡に挑むには神性が足りない
 Rule.Delegate.WrongFaith,必要：自国の主神への信仰
 Rule.JobEnd.CannotFoundHere,着いたが都市を築けない
 Rule.JobEnd.CannotMoveThisTurn,今年は動けない
-Rule.JobEnd.ClaimedByOther,他国に取られた
+Rule.JobEnd.ClaimedByOther,他国が取得済み
 Rule.JobEnd.GarrisonEnough,都市の駐留は足りた
 Rule.JobEnd.Cleared,踏破した
 Rule.JobEnd.DelegateNotImplemented,使用不可
@@ -312,7 +312,7 @@ Rule.JobEnd.NoGold,国庫の金貨が足りない
 Rule.JobEnd.NoKnowledge,その地を知らない
 Rule.JobEnd.NoOtherCity,近くに移れる他の都市がない
 Rule.JobEnd.NoPath,道が見つからない
-Rule.JobEnd.OracleDone,神託が済んだか、もう歩く必要がない
+Rule.JobEnd.OracleDone,神託が済んだか、すでに向かう必要がない
 Rule.JobEnd.NoPathToSite,都市の候補地に届かない（{Why}）
 Rule.JobEnd.NoPathToTarget,目標のマスに届かない（{Why}）
 Rule.JobEnd.NoSiteNearby,近くに都市を築けるマスはもうない
@@ -338,7 +338,7 @@ Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地で務める
 Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
 Rule.Why.SeekNeighbor,宣教署の命で、まだ知らない隣国を訪ねに行く
-Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝てる見込み {Chance}%
+Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝算 {Chance}%
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
 Rule.Why.Capture,交戦国の守りが空になった都市に隣接している。入城して占領する
 Rule.Why.Garrison,都市に他国へ心を寄せる者がいて駐留が足りないため、入城して駐留する
@@ -346,14 +346,14 @@ Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
 Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵がいるので都市が攻撃する
 Rule.Why.ClearNest,巣を掃討する
 Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Tier}
-Rule.Why.CraftPatron,。{Name} が自腹で出し、出来上がりは本人のもの
-Rule.Why.MarketBuy,市場で「{Item}」を買う（金貨 {Gold}、自腹）
+Rule.Why.CraftPatron,。{Name} が私費で出資し、完成品は本人のもの
+Rule.Why.MarketBuy,市場で「{Item}」を買う（金貨 {Gold}、私費）
 Rule.Why.MarketSell,使わない「{Item}」を都市に売る（金貨 {Gold}）
-Rule.Why.MarketBuyPromote,市場で「{Item}」を買う（金貨 {Gold}、自腹）。これで今回の昇格がそろう
-Rule.Why.MarketBuyPromoteFirst,市場で先に「{Item}」を買う（金貨 {Gold}、自腹）。昇格にはあと二つ要り、もう一つも市場にあって両方買える
+Rule.Why.MarketBuyPromote,市場で「{Item}」を買う（金貨 {Gold}、私費）。これで今回の昇格がそろう
+Rule.Why.MarketBuyPromoteFirst,市場で先に「{Item}」を買う（金貨 {Gold}、私費）。昇格にはあと二つ要り、もう一つも市場にあって両方買える
 Rule.Why.CraftBuyStrategic,「{Item}」を作るため他国の市場で戦略資源を {Units} 個買う（金貨 {Gold}）。自国の分では足りない
 Rule.Why.CraftBuyAppeasement,「{Item}」を作るため市場で「{Piece}」を買う（金貨 {Gold}）。国庫にこの一つが足りない
-Rule.Why.MarketBuyLovedLuxury,市場で「{Luxury}」を一つ買う（金貨 {Gold}、自腹）。好きな珍品で、まだ持っていない
+Rule.Why.MarketBuyLovedLuxury,市場で「{Luxury}」を一つ買う（金貨 {Gold}、私費）。好きな珍品で、まだ持っていない
 Rule.Why.Consign,使わない「{Item}」を市場に委託販売する
 Rule.Why.AuctionSubmit,使わない「{Item}」を競売会に出品する
 Rule.Why.AuctionBid,競売会で「{Item}」に金貨 {Gold} を入札（{Why}、見積り × {Times}）
@@ -373,19 +373,22 @@ Rule.Why.Execute,瀕死の敵を処刑する
 Rule.Why.ExecuteHere,瀕死の敵が足元にいる。処刑する
 Rule.Why.Expedition,{What}：「{Target}」の群れには {Need} 人必要、{Squad} 人で一隊
 Rule.Why.ExpeditionWalk,出征し、目標へ向かう（あと {Distance} マス）
-Rule.Why.ExploreGo,"[{Col}, {Row}] の落ち葉の地を探りに行く：送り出した都市から {Distance} マス"
+Rule.Why.ExploreGo,落ち葉の地を探る：派遣元から{Distance}マス
 Rule.Why.ExploreHere,着いたので落ち葉の地を探る
 Rule.Why.ExploreScore,、探索能力 {Score}
-Rule.Why.ExploreWalk,"[{Col}, {Row}] の落ち葉の地を探りに行く"
-Rule.Why.FoundCityGo,"[{Col}, {Row}] に都市を築きに行く：候補地の評価 {Raw}、送り出した都市から {Distance} マス、距離を考慮して {Score}"
+Rule.Why.ExploreWalk,落ち葉の地の探索へ向かう
+Rule.Why.FoundCityGo,{Terrain}・{Water}・派遣元から{Distance}マス
+Rule.Why.SiteDry,淡水なし
+Rule.Why.SiteCoast,沿岸
+Rule.Why.SiteFresh,淡水あり
 Rule.Why.FoundCityHere,着いたので都市を築く
-Rule.Why.FoundCityWalk,"[{Col}, {Row}] に都市を築きに行く"
+Rule.Why.FoundCityWalk,都市予定地へ向かう
 Rule.Why.Free,費用なし
 Rule.Why.GoHome,{Why}、「{City}」へ戻る
 Rule.Why.HousingTight,。人口 {Population} に住居 {Housing}、住居が手狭
 Rule.Why.CityUneasy,。都市は{Level}、まず民心を鎮める
-Rule.Why.ImproveGo,"[{Col}, {Row}] に{Improvement}を建てに行く：収益 +{Gain}{Worked}"
-Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Worked}"
+Rule.Why.ImproveGo,{Improvement}の建設：収益 +{Gain}{Worked}
+Rule.Why.ImproveGoNoGain,{Improvement}の建設{Worked}
 Rule.Why.ImproveHere,{Improvement}を建てる
 Rule.Why.Intruder,領土に入った敵を迎え撃つ
 Rule.Why.MonsterAtCity,都市のそばの怪物を迎え撃つ
@@ -403,9 +406,9 @@ Rule.Why.Project,{Project}：{Yield} {Have} ≥ 費用 {Cost} × {Times}
 Rule.Why.CopyBlueprint,図面「{Skill}」を写す（金貨 {Cost}。他国はまだ持っておらず、写しは売れる）
 Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で理性の葉 {Items} 個を取り込む
 Rule.Why.Gift,王への忠誠が {Loyalty} しかないので、贈り物で引き寄せる
-Rule.Why.RescueGo,"[{Col}, {Row}] で瀕死の「{Name}」を救いに行く"
+Rule.Why.RescueGo,瀕死の「{Name}」の救助
 Rule.Why.RescueHere,瀕死の自国の人を救い起こし、都市へ送り返す
-Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
+Rule.Why.RescueWalk,救助へ向かう
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
 Rule.Why.Edict,勅令：{Edict}
 Rule.Why.Rescript,御裁可 {Cause}：{Verdict}
@@ -419,9 +422,9 @@ Rule.Why.Specialist,{District}で働く：{Why}
 Rule.Why.SpecialistBetter,建物で働く価値 {Value}、いま働いているマスや空いている最良のマス（{Best}）より高い
 Rule.Why.SpecialistNoTile,建物で働く価値 {Value}、マスを割り当てられていない（空いている最良のマス {Best}）
 Rule.Why.TileBetter,空いているマス（{Free}）の方が建物で働く（{Value}）より高い
-Rule.Why.TrialGo,神跡「{Landmark}」の守護者を討ちに行く（{Tier} 段）：{Team} 人の隊、勝てる見込み {Chance}%
+Rule.Why.TrialGo,神跡「{Landmark}」の守護者を討ちに行く（{Tier} 段）：{Team} 人の隊、勝算 {Chance}%
 Rule.Why.TrialHere,神跡「{Landmark}」の守護者を討つ、{Team} 人
-Rule.Why.TrialWalk,"[{Col}, {Row}] の神跡を探索しに行く"
+Rule.Why.TrialWalk,神跡の探索へ向かう
 Rule.Why.WalkToFallen,瀕死の敵のマスまで歩く
 Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
@@ -445,11 +448,11 @@ Work.NoCity,その都市はない
 Work.NoTile,そのマスはない
 Work.NotOwned,この都市の領土ではない
 Work.OutOfRange,この都市の作業範囲の外
-Work.Reserved,このマスは建設中の区域か構築神跡のために取ってある
+Work.Reserved,このマスは建設中の区域か構築神跡のために確保されている
 Work.Unworkable,この地形では働けない（山、水域）
 Work.Wonder,構築神跡がこのマスを使っている
-WorldGen.NoDeepSea,地図に深海がなく、アダムの檻を置く場所がない（海の割合が低すぎないか？）
-WorldGen.NoLand,地図に人が立てる土地が一つもなく、アダムの子が生まれる場所がない（陸の割合が 0 になっていないか？）
+WorldGen.NoDeepSea,地図に深海がなく、アダムの檻を置く場所がない（海の割合が低すぎる可能性がある）
+WorldGen.NoLand,地図に人が立てる土地が一つもなく、アダムの子が生まれる場所がない（陸の割合が 0 の可能性がある）
 WorldGen.NoMap,地図の本体ができあがっていない
 WorldGen.SharedStart,二つの文明が同じマスに割り当てられた
 WorldGen.Stats,生成時間 {Ms} ms   |   全 {Tiles} マス、陸地 {Land} ({LandPct}%)   丘陵 {Hills}%  山 {Mountains}%\n川沿いの陸地 {River}%   湖 {Lakes} マス   資源 {Resources} マス\n大陸 {Continents} 個   神跡 {Landmarks} 箇所（再試行 {Retries} 回）   開始地点 {Starts} 個   意味ラベル {Tags} 件
@@ -465,7 +468,7 @@ YogStart.Occupied,このマスにはすでに人がいる
 YogStart.Territory,すでに別の都市の領土
 YogStart.TooClose,「{City}」に近すぎる（{Gap} マス以上離す必要がある）
 YogStart.Water,水域には都市を築けない
-Obedience.Delay,{Name}はぐずぐずして動かない：{Reason}
+Obedience.Delay,{Name}は行動を先延ばしにしている：{Reason}
 Obedience.Refuse,{Name}は拒んだ：{Reason}
 Obedience.Reason.Disloyal,従う気になれない
 Obedience.Reason.NoFaith,ヨグを信じていない
@@ -484,8 +487,8 @@ Obedience.Term.Favor,これは貸しだ
 Obedience.Term.Promise,終わったら都市で休ませてくれ
 Obedience.Term.Gift,{Thing}をくれ
 Obedience.Term.Spare,{Years}年は{Who}に手を出さないと約束してくれ
-Command.NoBargain,今年この者は条件を出していない
-Command.GiftGone,この者が求めた品はもう王から贈れない
+Command.NoBargain,今年は条件を出していない
+Command.GiftGone,求められた品は化身からは贈れなくなった
 Command.MarryNotOwnPeople,必要：二人とも自国の者
 Command.MarryGone,一方がすでにいない
 Command.MarrySamePerson,自分自身とは結婚できない
@@ -523,7 +526,7 @@ Command.OfferNobodyBeside,必要：そばに自国の者
 Command.OfferNotDowned,対象は瀕死の他国の者か怪物のみ
 Command.OfferNotInCapital,対象は首都の蔵の品のみ
 Command.OfferNotOfferable,対象は理性の葉か装備のみ
-Command.OfferNotThisOne,我が神と在位者は不可
+Command.OfferNotThisOne,化身と在位者は不可
 Command.OfferNoOracle,必要：供犠を求める神託
 Command.OfferBadHost,必要：この神を主に信じる司祭以上の執行者
 Command.OfferPlea,本人が拒み、嘆願の上奏を差し出した
@@ -537,7 +540,7 @@ Command.PactAlliesAtWar,一方がもう一方の同盟国と交戦中
 Command.PactNotAlly,必要：同盟関係
 Command.PactNoAllyWar,必要：相手と交戦中の同盟国（自国は未参戦）
 Command.PactNoCall,必要：同盟国からの招集
-Command.PactTooStrong,相手が強すぎて臣従しない
+Command.PactTooStrong,相手が強大で臣従を拒む
 Command.PactNotVassal,対象は自国の従属国のみ
 Command.PactNoMatch,必要：相手側の婚姻できる王族
 Command.PactAlready,すでにその関係
@@ -549,7 +552,7 @@ Memo.AllyCall.Inner.True,盟約は盟約だが、この戦では人が死ぬ。
 Command.SackNotJustCaptured,対象は今年攻略し未処置の都市のみ
 Command.CaptiveNoCity,必要：自国の首都
 Command.CaptiveNotHeld,対象は自国の捕虜のみ
-Command.RansomRefused,相手はこの身代金を払おうとしない
+Command.RansomRefused,相手はこの身代金の支払いを拒んだ
 Command.RecruitRefused,投降しない（自国への帰属意識が足りず、元の王にもまだ忠実）
 Command.AssassinTooMany,隊員は上限（暗殺は1人まで）
 Command.EdictNoExileCity,必要：相手から離れた別の自国都市
@@ -631,7 +634,7 @@ Command.CaseBadDelegate,必要：聖職に就くか都市を治める自国の�
 Command.CaseNoDrafter,必要：律典廷で起案できる者
 Command.CaseDraftEmpty,律典廷はこの祈願に出せる勅令を起案できなかった
 Command.EdictCannotAmend,修正できる勅令がない
-Command.EdictAmendOtherKind,同じ種類の勅令にしか修正できない：別の種類は却下してから
+Command.EdictAmendOtherKind,同じ種類の勅令にしか修正できない：別の種類にするには先に却下
 Command.EdictNotPeer,まだ爵位がない
 Command.EdictAlreadyHereditary,爵位はすでに世襲
 Command.PactNoOffer,有効な縁組の申し入れがない
@@ -649,15 +652,15 @@ Command.SummonNotNow,臨世の外では突発の祈願に関わる者しか謁�
 # 年報（2.0 落地 C2-1）
 Report.Sudden,突発：{Kind}　{Subject}
 Report.Volcano,{City}の火山監視塔より：近くの火山が活発化、噴火のおそれ
-Report.VolcanoSeen,全知にて見ゆ：あの一帯の火山が活発化、噴火のおそれ
+Report.VolcanoSeen,全知にて見ゆ：その一帯の火山が活発化、噴火のおそれ
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
-Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、不首尾 {Failed} 件
+Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、失敗 {Failed} 件
 Report.DelegatedKind,{Kind} {N} 件
 Report.DelegatedSep,、
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者
 # 群議の場（2.0 落地 C1-7）；台詞は仮、シナリオ確定後にまとめて書き直す
-Command.TalkNotYog,主宰できるのは主人公だけ
+Command.TalkNotYog,主宰できるのは化身だけ
 Command.TalkBadKind,その種類の場はない。謁見は勅令「謁見」で行う
 Command.TalkNotNow,まだその段ではない
 Command.TalkNoCase,議題がなく裁決できない：入場前に祈願を一つ議題に選ぶ
@@ -667,7 +670,7 @@ Command.TalkBadFace,その表情はない
 Command.TalkBadLine,この場にその発言はない、または列席の神僕の発言ではない
 Command.TalkMuted,発言禁止中
 Command.TalkFull,満席
-Command.TalkNotSeen,我が神はまだこの文書を見ていない
+Command.TalkNotSeen,化身はまだこの文書を見ていない
 Command.TalkNoFile,その文書はこの場の資料にない
 Command.TalkCannotDecide,この場は話し合いのみで裁決しない
 Command.TalkNeedsInstitution,必要：対応する機関の設立（教廷のページで確認）
@@ -709,7 +712,7 @@ Talk.King.Invite.Said,（我が神は{Who}を殿上に呼んだ）
 Talk.King.Notice.Said,（我が神が議論の調子を定めた：{Text}）
 Talk.King.Show.Said,（我が神は一通の文書を取り出し、{Who}の言葉に突きつけた）
 Talk.King.AskAll.Said,（我が神は一同にどうすべきか問うた）
-Command.TalkNotAppeared,必要：我が神が外に現れ、相手がその一帯にいること
+Command.TalkNotAppeared,必要：化身が外に現れ、相手がその一帯にいること
 Command.TalkModelOnly,提案を差し替えられるのはモデルだけ
 Command.TalkNotProposal,この発言は提案ではない
 Command.TalkReproposed,この発言はすでに書き直されている
@@ -1023,19 +1026,23 @@ Memo.Unrest.Brief,都市の民心が揺らいでおり、我が神に資金を�
 # C3 第 4 步（批阅文书）：「会怎样」的句子（XWCases::Preview；规格-04 D5、4-1 ~ 4-4 甲）
 Case.Preview.Approve.Exec,上奏のとおり実行
 Case.Preview.Approve.ExecWith,上奏のとおり実行し、同時に勅令「{Edict}」を発布（勅令を消費しない）
-Case.Preview.Approve.People,{Who}→我が神：感謝が上昇
+Case.Preview.Approve.People,{Who}→化身：感謝が上昇
 Case.Preview.Approve.Local,{City}：金貨 +{Amount}
 Case.Preview.Reject.Exec,実行しない
 Case.Preview.Reject.People,{Who}：却下が妥当なら恩義は失われず、不当なら好感と敬意が低下
 Case.Preview.Ignore.Exec,臨世の終了時、訴えのとおり進行：{Line}
 Case.Preview.Delegate.Exec,{Who}に委任：勅令を消費しない。承認 {A} 件・却下 {R} 件の見込み
-Case.Preview.Delegate.Hidden,うち {N} 件は握りつぶされ、我が神の目に触れない
+Case.Preview.Delegate.Hidden,うち {N} 件は握りつぶされ、化身の目に触れない
 Case.Preview.Inspect.Exec,人を遣わして調べる。判明するまで処理を保留し、次の臨世で裁決
 Case.Preview.Inspect.People,勅令を 1 つ消費
 Case.Preview.Draft.Exec,律典廷がその場で勅令を一式起案し、この祈願に添える
 Case.Preview.Amend.Exec,上奏の提案を修正してから発布
 # C3 10b：开临世的拒绝原因
 Command.CourtNotDue,臨世の時期ではない
+Command.RenameNotOwn,自国の都市のみ改名できる
+Command.RenameEmpty,名前を空にはできない
+Command.RenameTooLong,名前は{N}文字まで
+Command.RenameTaken,その名前の都市はすでにある
 Edict.Field.Seats,{N} / {Max} 席
 Edict.Field.DutyNow,現在 {Who} が担当
 Edict.Field.DutyEmpty,担当なし
@@ -1078,4 +1085,4 @@ Rule.Block.None.SendExpedition,見えている怪物の巣が近くにないか�
 Rule.Block.None.Explore,探索し終えていない探索点が見つかっていないか、送り出せる者がいない
 Rule.Block.None.SendTrial,見えている神跡が近くにないか、送り出せる者がいない
 Rule.Block.None.SendExplore,探査に行ける場所がないか、送り出せる者がいない
-Command.CaseProposalBlocked,承認できない：上奏の提案が実行できない（{Why}）。「修正して承認」か「却下」を
+Command.CaseProposalBlocked,承認できない：上奏の提案が実行できない（{Why}）。「修正して承認」か「却下」を選ぶ

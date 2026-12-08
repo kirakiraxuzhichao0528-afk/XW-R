@@ -9,19 +9,19 @@ UI.Shell.Save,セーブ
 UI.Shell.Settings,設定
 UI.Shell.Workshop,ワークショップ
 UI.Shell.Quit,ゲーム終了
-UI.Shell.QuitBody,ゲームを終了します。セーブしていない進行は失われます。　門の向こうの眼は、あなたの帰りを待っている。
+UI.Shell.QuitBody,ゲームを終了する。セーブしていない進行は失われる。　門の向こうの眼は、あなたの帰りを待っている。
 UI.Shell.Pause,ポーズ
 UI.Shell.Resume,続ける
 UI.Shell.ToFront,タイトルへ戻る
-UI.Shell.ToFrontBody,タイトルへ戻ります。この周回のセーブしていない進行は失われます。
+UI.Shell.ToFrontBody,タイトルへ戻る。この周回のセーブしていない進行は失われる。
 UI.Shell.Confirm,確認
 UI.Shell.Cancel,キャンセル
 UI.Shell.Back,戻る
 UI.Shell.KeyPick,選択
 UI.Shell.DevBuild,開発版
 UI.Shell.DataErrors,ゲームデータの読み込みエラー
-UI.Shell.DataErrorsBody,一部のゲームデータを読み込めないため、ゲームを開始できません。ゲームファイルの整合性を確認するか、再インストールしてください。エラーの箇所：
-UI.Shell.LoadFailed,ロードに失敗しました
+UI.Shell.DataErrorsBody,一部のゲームデータを読み込めないため、ゲームを開始できない。ゲームファイルの整合性を確認するか、再インストールすること。エラーの箇所：
+UI.Shell.LoadFailed,ロード失敗
 UI.Shell.Loading,読み込み中……
 UI.Shell.SaveBlockedThinking,AIモデルが今年の推論中
 UI.Shell.SaveBlockedStart,開局処理が未完了
@@ -33,11 +33,12 @@ UI.Settings.TabKeys,キー設定
 UI.Settings.On,オン
 UI.Settings.Off,オフ
 UI.Settings.Resolution,解像度
-UI.Settings.EditorNote,解像度とウィンドウモードはエディタ上では反映されません
+UI.Settings.EditorNote,解像度とウィンドウモードはエディタ上では反映されない
 UI.Settings.WindowMode,ウィンドウモード
 UI.Settings.Quality,画質
 UI.Settings.VSync,垂直同期
 UI.Settings.Language,言語
+UI.Settings.LanguageNote,進行中のゲームの人名・地名などは開始時の言語のまま
 UI.Settings.UIScale,UIスケール
 UI.Settings.QuickAnim,高速アニメ
 UI.Settings.Bubbles,心の声の表示
@@ -47,7 +48,7 @@ UI.Settings.Autosave,オートセーブ
 UI.Settings.AutosaveYears,{N}年ごと
 UI.Settings.AutosaveKeep,直近{N}件を保持
 UI.Settings.Tutorial,チュートリアル
-UI.Settings.TutorialNote,最初の臨世で段階的に案内します。今後始めるゲームに適用。
+UI.Settings.TutorialNote,最初の臨世で段階的に案内する。今後始めるゲームに適用。
 UI.Settings.LLM,AIモデル
 UI.Settings.LLMLanguage,発話言語
 UI.Settings.FollowUI,UI言語に従う
@@ -64,28 +65,28 @@ UI.Settings.Apply,適用
 UI.Settings.NoChange,変更なし
 UI.Settings.Defaults,既定に戻す
 UI.Settings.KeepTitle,表示設定の確認
-UI.Settings.KeepCountdown,{N}秒後に元に戻ります。
+UI.Settings.KeepCountdown,{N}秒後に元に戻る。
 UI.Settings.Keep,維持
 UI.Settings.Revert,元に戻す
 UI.Settings.Credits,クレジット ›
 UI.Saves.New,新規
 UI.Saves.Name,名前
 UI.Saves.Overwrite,上書き
-UI.Saves.OverwriteBody,このセーブデータを上書きします。元のデータは置き換えられます。
+UI.Saves.OverwriteBody,このセーブデータを上書きする。元のデータは置き換えられる。
 UI.Saves.Delete,削除
-UI.Saves.DeleteBody,このセーブデータを削除します。削除すると元に戻せません。
-UI.Saves.LoadBody,ロード：この周回のセーブしていない進行は失われます。
+UI.Saves.DeleteBody,このセーブデータを削除する。削除すると元に戻せない。
+UI.Saves.LoadBody,ロード：この周回のセーブしていない進行は失われる。
 UI.Saves.PickFirst,セーブデータ未選択
 UI.Saves.Empty,セーブデータなし
 UI.Saves.DefaultName,第{N}年
 UI.Saves.RowInfo,{When} · 地図{Width} × {Height} · シード{Seed}
 UI.Saves.WhenTurn,第{N}年
 UI.Saves.WhenYear,第{N}年
-UI.Saves.WhenBetween,{A}年目と{B}年目の間
+UI.Saves.WhenBetween,第{A}年と第{B}年の間
 UI.Saves.WhenEra,{Year} · {Era}
 UI.Credits.Title,クレジット
 UI.Credits.GroupMade,制作
-UI.Credits.Made,（名前は未定）
+UI.Credits.Made,
 UI.Credits.GroupFonts,フォント
 UI.Credits.FontWenKai,霞鶩文楷 LXGW WenKai · LXGW · SIL Open Font License 1.1
 UI.Credits.FontNotoSC,Noto Sans SC · The Noto Project Authors（Google）· SIL Open Font License 1.1
@@ -99,7 +100,7 @@ UI.Credits.GroupArt,アートアセット
 UI.Credits.ArtCards,クレジット表記が必要なアート素材と作者はゲームフォルダの Licenses を参照（CC BY）
 UI.Credits.GroupEngine,エンジン
 UI.Credits.Unreal,Unreal Engine · Epic Games
-UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses にあります
+UI.Credits.LicenseNote,ライセンス全文はゲームフォルダの Licenses を参照
 # 巡检 F4 / F5（样式板新加的两块、外壳灰项原因、窗口模式写法）
 UI.Shell.NoHost,タイトル画面かゲーム中でのみ使用可
 UI.Shell.TitleOnly,タイトル画面でのみ使用可

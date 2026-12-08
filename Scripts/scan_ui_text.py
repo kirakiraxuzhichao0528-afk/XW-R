@@ -21,6 +21,11 @@ TEXT = os.path.join(ROOT, 'Content', 'XW', 'Text')
 # Tables the player never sees (prompts for the language model, name pools, dev wizard parameters)
 SKIP_TABLES = {'Prompt', 'Names', 'MapGenParams', 'RenderParams'}
 # Key prefixes that are dev-only (rule-tree node names, dev command echo, workshop)
+# 只查功能字的规则：这些表与键是台词、心声、教学、性格题，允许口语
+FUNC_ONLY = {'colloquial'}
+SPEECH_TABLES = {'Voice', 'Story', 'PersonalityQuestions'}
+SPEECH_PREFIX = ('Memo.', 'Dialogue.', 'Talk.', 'UI.Tutorial.', 'Voice.', 'PersonalityQuestions.', 'Bark.', 'Speech.', 'Case.Drama.')
+SPEECH_PART = ('.Inner', '.Said', '.Line', '.How', '.Voice', '.Quote', '.Speech')
 SKIP_PREFIX = ('AITree.', 'Dev.', 'Workshop.', 'Board.Dev', 'UI.Board.')
 
 ZH_RULES = [
@@ -34,6 +39,8 @@ ZH_RULES = [
     ('ellipsis', re.compile(r'\.\.\.|。。')),
     ('round', re.compile(r'回合')),
     ('old_term', re.compile(r'朝廷|官员|官位|臣子|陛下|卷宗|案卷|奢侈品|活儿|御前')),
+    # 功能字里的口语（规范 3.13；台词、心声、教学、性格题不查）
+    ('colloquial', re.compile(r'办砸|办成|搞定|咋|啥|打仗|年头|头一回|这会儿|一块儿|甭|没戏|够呛|管用|顶用|跑商|洗词条|大招|说了算|法子|攒满|见底|闹天灾|白干|吃亏')),
 ]
 JA_RULES = [
     ('dev', re.compile(r'第\d+段階|第\d+歩|C\d\b|仕様|プレースホルダ|仮テキスト|TODO|[A-Z][a-z]+[A-Z][A-Za-z]+|\b[A-Z][a-z]{3,}\b')),
@@ -43,6 +50,8 @@ JA_RULES = [
     ('zh_punct', re.compile(r'[，；]')),
     ('raw_brace', re.compile(r'\{[^}]*[^A-Za-z0-9_}][^}]*\}')),
     ('round', re.compile(r'ターン')),
+    # 功能字的敬体与口语（规范 3.13；台词、心声、教学、性格题不查）
+    ('colloquial', re.compile(r'(です|ます|ました|ません|ください)。?$|しくじ|ちゃう|ちゃった|じゃない|すごく|ちょっと|ダメ(?!ー)|やつ')),
 ]
 
 
@@ -100,6 +109,8 @@ def scan(lang):
             plain = re.sub(r'\{[A-Za-z0-9_]+\}', '', val)
             for rid, rx in rules:
                 if (table, key, rid) in ok:
+                    continue
+                if rid in FUNC_ONLY and (table in SPEECH_TABLES or key.startswith(SPEECH_PREFIX) or any(s in key for s in SPEECH_PART)):
                     continue
                 if rid == 'simplified':
                     if not_cp932(plain):

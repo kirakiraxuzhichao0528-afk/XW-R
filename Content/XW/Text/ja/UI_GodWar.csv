@@ -55,7 +55,7 @@ UI.GodWar.Ahead,優勢
 UI.GodWar.Even,互角
 UI.GodWar.Behind,劣勢
 UI.GodWar.Rounds,一年につき{R}ラウンド交戦し、最長{N}年まで戦う。
-UI.GodWar.OnlyEstimate,あくまで目安です。
+UI.GodWar.OnlyEstimate,あくまで目安
 UI.GodWar.IfWin,撃破した場合
 UI.GodWar.IfLose,撃破できなかった場合
 UI.GodWar.Win,{God}が滅び、残骸が墜ちて新たな天然神跡となる。編隊は降臨地点から{N}マス以内に戻される。
@@ -92,6 +92,7 @@ UI.Battle.GodBarLeft,{M}年以内に倒せなければ地上へ撤退 · 残り{
 UI.Battle.RoundStart,このラウンドの開始
 UI.Battle.OursHead,自軍{N}人 · 健在{A} · 瀕死{B}
 UI.Battle.TheirsHead,敵軍{Side} · {N}人 · 健在{A} · 崩壊{B}
+UI.Battle.TheirsHeadMonster,敵軍{Side}・{N}体・健在{A}・崩壊{B}
 UI.Battle.Garrison,{Who} · 守備隊
 UI.Battle.MorePeople,ほか{N}人 ›
 UI.Battle.Fold,折りたたむ
@@ -121,12 +122,13 @@ UI.Battle.KeyEscDo,地図に戻る
 UI.Battle.ResultTitle,今年の戦果
 UI.Battle.ResLine,{Place} · 第{Year}年 · {R}ラウンド
 UI.Battle.ResSide,{N}人 · 瀕死{Down} · 崩壊{Broke}　{Names}
+UI.Battle.ResSideMonster,{N}体・瀕死{Down}・崩壊{Broke}　{Names}
 UI.Battle.Score,戦果点
 UI.Battle.ScoreLine,自国{A} : 相手{B}、{D}
 UI.Battle.NoScore,交戦していないため戦果点なし
 UI.Battle.NoChange,変化なし
 UI.Battle.Morale,士気
-UI.Battle.MoraleLine,敵の崩壊{A}人 · 自軍の奮起{B}人
+UI.Battle.MoraleLine,敵の崩壊{A}・自軍の奮起{B}
 UI.Battle.Next,この後
 UI.Battle.NextCaught,{N}人を捕らえた。捕虜の処遇は祈願として上程済み、次の臨世で裁定する。
 UI.Battle.NextLost,自軍の{N}人が捕らえられた。

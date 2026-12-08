@@ -5,6 +5,7 @@
 #include "CharacterMaker2D/XWCM2DAppearanceBridge.h"
 #include "CharacterMaker2D/XWCM2DCharacterActor.h"
 #include "CharacterMaker2D/XWCM2DCharacterComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Core/XWData.h"
 #include "Engine/TextureRenderTarget2D.h"
@@ -25,6 +26,10 @@ namespace
 		float CameraDistance = 600.0f;
 		FVector StudioLocation = FVector(-400000.0f, -400000.0f, 20000.0f);
 		FLinearColor Background = FLinearColor(0.05f, 0.05f, 0.06f, 1.0f);
+		int32 MaxCached = 160;
+		float HeadScale = 2.6f;
+		float HeadLift = 0.15f;
+		int32 PoseFrames = 4;
 	};
 
 	FPortraitConfig& Config() { static FPortraitConfig C; return C; }
@@ -50,6 +55,10 @@ namespace
 			else if (Key == TEXT("StudioY")) { C.StudioLocation.Y = V; }
 			else if (Key == TEXT("StudioZ")) { C.StudioLocation.Z = V; }
 			else if (Key == TEXT("BackgroundGrey")) { C.Background = FLinearColor(V, V, V * 1.15f, 1.0f); }
+			else if (Key == TEXT("HeadScale")) { C.HeadScale = FMath::Clamp(V, 1.0f, 8.0f); }
+			else if (Key == TEXT("HeadLift")) { C.HeadLift = FMath::Clamp(V, -1.0f, 1.0f); }
+			else if (Key == TEXT("PoseFrames")) { C.PoseFrames = FMath::Clamp(static_cast<int32>(V), 1, 30); }
+			else if (Key == TEXT("MaxCached")) { C.MaxCached = FMath::Clamp(static_cast<int32>(V), 8, 2048); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown: ") + Key); }
 		}
 		Config() = C;
@@ -114,14 +123,15 @@ bool AXWPortraitStudio::EnsureModel()
 const FSlateBrush* AXWPortraitStudio::GetPortrait(FXWWorld& World, FPersonHandle Person)
 {
 	if (!Person.IsSet() || !FApp::CanEverRender()) { return nullptr; }
-	if (const FDone* D = Done.Find(Person)) { return D->Brush.Get(); }
+	if (FDone* D = Done.Find(Person)) { D->LastUsed = GFrameCounter; return D->Brush.Get(); }
 	if (Failed.Contains(Person) || Posing.IsSet()) { return nullptr; }
 	if (!World.GetEntities().FindPerson(Person) || !EnsureModel()) { Failed.Add(Person); return nullptr; }
 	XWCM2DAppearance::ApplyToCharacter(Model->Character, XWAppearance::GetOrRollAppearance(World, Person));
 	Model->Character->PlayAnimation(FName(TEXT("Idle")));
 	Model->Character->SetAnimationTime(0.0f);
 	Model->Character->FaceCamera(GetConfig().StudioLocation + FVector(GetConfig().CameraDistance, 0.0f, 0.0f));
-	Posing = Person;   // 下一帧取景、拍
+	Posing = Person;   // 等 PoseFrames 帧（部件贴图载入）再取景、拍
+	PoseWait = GetConfig().PoseFrames;
 	return nullptr;
 }
 
@@ -129,42 +139,74 @@ void AXWPortraitStudio::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!Posing.IsSet()) { return; }
+	if (--PoseWait > 0) { return; }
 	const FPersonHandle Person = Posing;
 	Posing = FPersonHandle();
 	if (!IsValid(Model) || !Model->Character) { Failed.Add(Person); return; }
 	const FPortraitConfig& C = GetConfig();
 	Model->Character->SetAnimationTime(0.0f);
-	const FBox Bounds = Model->GetComponentsBoundingBox(/*bNonColliding*/ true);
+	// 只算看得见的部件：换装时藏起来的部件（另一套发型、没拿的武器）也挂在纸娃娃上，算进去包围盒会偏大、偏到一边，取景就偏
+	FBox Bounds(ForceInit);
+	Model->ForEachComponent<UPrimitiveComponent>(false, [&Bounds](UPrimitiveComponent* Comp) { if (Comp && Comp->IsRegistered() && Comp->IsVisible()) { Bounds += Comp->Bounds.GetBox(); } });
 	const float Height = Bounds.IsValid ? Bounds.Max.Z - Bounds.Min.Z : 0.0f;
 	if (Height <= 1.0f) { Failed.Add(Person); return; }
 
-	// 头肩：最上面 HeadFraction 那一截，中心离顶 CenterFromTop；相机在纸娃娃正前方（+X）往回看
-	const FVector Center(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Max.Z - Height * C.CenterFromTop);
+	// 头肩取景：以「Head」部件为准（头的包围盒中心往上提 HeadLift 个头高，框宽 HeadScale 个头高）。
+	// 全身包围盒不可靠：墓碑、幽灵、骨头、影子这类平时不显示的部件也算「可见」组件，堆在脚边，把框拉偏。没有 Head 部件才退回按全身取最上面 HeadFraction
+	FBox HeadBox(ForceInit);
+	Model->ForEachComponent<UPrimitiveComponent>(false, [&HeadBox](UPrimitiveComponent* Comp) { if (Comp && Comp->IsRegistered() && Comp->IsVisible() && Comp->GetFName() == FName(TEXT("Head"))) { HeadBox += Comp->Bounds.GetBox(); } });
+	const float HeadH = HeadBox.IsValid ? HeadBox.Max.Z - HeadBox.Min.Z : 0.0f;
+	const bool bByHead = HeadH > 1.0f;
+	const FVector Center = bByHead ? FVector(HeadBox.GetCenter().X, HeadBox.GetCenter().Y, HeadBox.GetCenter().Z + HeadH * C.HeadLift)
+		: FVector(Bounds.GetCenter().X, Bounds.GetCenter().Y, Bounds.Max.Z - Height * C.CenterFromTop);
 	const FVector CameraAt = Center + FVector(C.CameraDistance, 0.0f, 0.0f);
 	Model->Character->FaceCamera(CameraAt);
 	Capture->SetWorldLocationAndRotation(CameraAt, FRotator(0.0f, 180.0f, 0.0f));
-	Capture->OrthoWidth = Height * C.HeadFraction;
+	Capture->OrthoWidth = bByHead ? HeadH * C.HeadScale : Height * C.HeadFraction;
 
-	UTextureRenderTarget2D* Target = NewObject<UTextureRenderTarget2D>(this);
-	Target->RenderTargetFormat = ETextureRenderTargetFormat::RTF_RGBA8;
-	Target->ClearColor = C.Background;
-	Target->InitAutoFormat(C.Resolution, C.Resolution);
-	Target->UpdateResourceImmediate(true);
+	// 满了：回收最久没用的那张贴图给这个人（那人再要时重拍）；没满才新建
+	int32 Slot = INDEX_NONE;
+	if (Done.Num() >= C.MaxCached)
+	{
+		FPersonHandle Oldest;
+		uint64 OldestUsed = MAX_uint64;
+		for (const TPair<FPersonHandle, FDone>& Pair : Done) { if (Pair.Value.LastUsed < OldestUsed) { OldestUsed = Pair.Value.LastUsed; Oldest = Pair.Key; } }
+		if (const FDone* Evict = Done.Find(Oldest)) { Slot = Evict->Target; }
+		Done.Remove(Oldest);
+	}
+	UTextureRenderTarget2D* Target = Targets.IsValidIndex(Slot) ? Targets[Slot].Get() : nullptr;
+	if (!Target)
+	{
+		Target = NewObject<UTextureRenderTarget2D>(this);
+		Target->RenderTargetFormat = ETextureRenderTargetFormat::RTF_RGBA8;
+		Target->ClearColor = C.Background;
+		Target->InitAutoFormat(C.Resolution, C.Resolution);
+		Target->UpdateResourceImmediate(true);
+		Slot = Targets.Add(Target);
+	}
+	else { Target->UpdateResourceImmediate(true); }
 	Capture->TextureTarget = Target;
 	Capture->ShowOnlyActors.Reset();
 	Capture->ShowOnlyActors.Add(Model);
 	Capture->CaptureScene();
 
 	FDone D;
-	D.Target = Targets.Add(Target);
+	D.Target = Slot;
+	D.LastUsed = GFrameCounter;
 	D.Brush = MakeShared<FSlateBrush>();
 	D.Brush->SetResourceObject(Target);
 	D.Brush->ImageSize = FVector2D(C.Resolution, C.Resolution);
 	Done.Add(Person, MoveTemp(D));
 }
 
+void AXWPortraitStudio::ClearCache()
+{
+	Done.Empty();
+	Failed.Empty();
+}
+
 FString AXWPortraitStudio::Describe() const
 {
-	return FString::Printf(TEXT("Portraits: %d done, %d failed, %s%s"), Done.Num(), Failed.Num(),
+	return FString::Printf(TEXT("Portraits: %d done (cap %d, %d render targets), %d failed, %s%s"), Done.Num(), GetConfig().MaxCached, Targets.Num(), Failed.Num(),
 		Posing.IsSet() ? TEXT("posing one") : TEXT("idle"), FApp::CanEverRender() ? TEXT("") : TEXT(" | no rendering (headless), all portraits are placeholders"));
 }

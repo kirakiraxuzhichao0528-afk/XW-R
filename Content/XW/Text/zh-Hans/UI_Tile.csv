@@ -21,7 +21,7 @@ UI.Tile.DangerVolcano,危险：火山活跃，可能喷发
 UI.Tile.DangerAbyss,危险：进入会被卷往远海
 UI.Tile.DangerOuter,危险：外神降临点 · 还有 {N} 年
 UI.Tile.Terrain,地形
-UI.Tile.River,河边
+UI.Tile.River,临河
 UI.Tile.Yields,产出
 UI.Tile.LandmarkClosed,不可工作、不可通行
 UI.Tile.LandmarkNearby,不可工作、不可通行；周围的格产出更高
@@ -48,6 +48,6 @@ UI.Tile.Work,工地
 UI.Tile.NoWork,无
 UI.Tile.WorkLine,在建 {Name}，还要 {N} 年
 UI.Tile.FootFull,本年这一片全开：可查看人物面板与心声。
-UI.Tile.FootSeen,上次看见是第 {N} 年；以下为当时的情况。
+UI.Tile.FootSeen,最后一次看见：第 {N} 年；以下为当时的情况。
 UI.Tile.OmniTitle,无所不知 · 这一片
-UI.Tile.OmniTip,本年这一片全开视野；无所不知免费，一年限一处。
+UI.Tile.OmniTip,本年这一片全开视野；无所不知免费，一年限一处

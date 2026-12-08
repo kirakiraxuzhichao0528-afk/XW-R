@@ -20,7 +20,7 @@ StarChart.UnlockImprovement,改良：在本国领土内派人修建，产出 {Yi
 StarChart.UnlockProject,楼格项目：在城市中持续进行
 StarChart.UnlockInstitution,机构：点亮后的下一年在首都设立
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
-StarChart.UnlockSkillGrade,书库一线的研究点攒满后，可得到该级构筑术式
+StarChart.UnlockSkillGrade,书库一线的研究点积满后，可得到该级构筑术式
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
 
@@ -33,7 +33,7 @@ Bargain.TermReward,报酬：神性 {Divinity}（国库现有 {Have}）
 Bargain.TermCompanion,同行：要求「{Name}」同行
 Bargain.TermFavor,人情：吾神欠其一次人情
 Bargain.TermPromise,承诺：事后准其回城休养
-Bargain.TermGift,物品：索要「{Name}」（由吾神赐予）
+Bargain.TermGift,物品：索要「{Name}」（由化身赐予）
 Bargain.Accept,接受
 Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）

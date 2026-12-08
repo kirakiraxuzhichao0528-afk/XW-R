@@ -2,22 +2,22 @@
 Key,Text
 Reign.Title,《{Civ}本朝史》
 Reign.Founding,第 {Year} 年，{Hero}在{City}立国，号「{Civ}」。
-Reign.FoundingUnknown,{Hero}立国，号「{Civ}」。立国那时的事，已经没有人记得了。
+Reign.FoundingUnknown,{Hero}立国，号「{Civ}」。立国之时的事，已无人记得。
 Reign.Era,【{Era}】
-Reign.CloseHead,吾神身边的人：
-Reign.Close,{Name}，{Rank}，{Age} 岁，在乎吾神（{Care}）。
+Reign.CloseHead,化身身边的人：
+Reign.Close,{Name}，{Rank}，{Age} 岁，在乎化身（{Care}）。
 Reign.Death.Battle,第 {Year} 年，{Hero}死在阵前。
 Reign.Death.Assassinated,第 {Year} 年，{Hero}遇刺身亡。
-Reign.Death.Usurped,第 {Year} 年，{Hero}被篡了位。
+Reign.Death.Usurped,第 {Year} 年，{Hero}被篡位。
 Reign.Death.Sacrifice,第 {Year} 年，{Hero}被献给了神。
 Reign.Death.Slain,第 {Year} 年，{Hero}死于非命。
-Reign.Death.Other,第 {Year} 年，{Hero}死了。
+Reign.Death.Other,第 {Year} 年，{Hero}辞世。
 Reign.Opening.HeroDeath,一位准神在人间的一生。
 Reign.Opening.YogMadness,这是最后一部史书。
 Reign.Opening.AzathothWakes,写到这里，执笔的人也醒不过来了。
 Reign.Opening.ShubSlain,自此以后，天上再没有落下新的神。
 Reign.End.YogMadness,第 {Year} 年，犹格·索托斯的理性跌破了理智线，两层屏障同时撤去。
-Reign.End.AzathothWakes,第 {Year} 年，地上同时有了 {Count} 位外神，阿撒托斯醒了。
+Reign.End.AzathothWakes,第 {Year} 年，地上同时有了 {Count} 位外神，阿撒托斯苏醒。
 Reign.End.ShubSlain,第 {Year} 年，{Hero}远征莎布得胜。
 Reign.WorldHead,留下的世界：
 Reign.WorldHeadLast,最后的世界：

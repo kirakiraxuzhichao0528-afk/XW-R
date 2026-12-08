@@ -32,11 +32,11 @@ Chronicle.Id.Kept,，进度保留
 # 占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」
 ChronicleText.CityFounded,第 {Turn} 年，「{Civ}」建起新城「{Subject}」，建城者是{Other}。
 ChronicleText.CityFounded.Agent,第 {Turn} 年，{Agent}奉命派人出城，「{Civ}」建起新城「{Subject}」，建城者是{Other}。
-ChronicleText.CityCaptured,第 {Turn} 年，「{Civ}」占下了「{Other}」的城「{Subject}」。
+ChronicleText.CityCaptured,第 {Turn} 年，「{Civ}」攻占了「{Other}」的城「{Subject}」。
 ChronicleText.CityHeld,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了来犯者。
 ChronicleText.CityHeld.1,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了「{Other}」的进攻。
 ChronicleText.CityDefected,第 {Turn} 年，「{Other}」的城「{Subject}」倒向了「{Civ}」。
-ChronicleText.CityDisbanded,第 {Turn} 年，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
+ChronicleText.CityDisbanded,第 {Turn} 年，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成为无信仰之城。
 ChronicleText.Defrocked,第 {Turn} 年，「{Civ}」的{Subject}改信，失去了{Other}的眷顾，从{Rank}跌回司祭。
 ChronicleText.CityRazed,第 {Turn} 年，「{Civ}」把城「{Subject}」夷为平地。
 ChronicleText.CivilizationFell,第 {Turn} 年，「{Subject}」覆灭了。
@@ -55,28 +55,28 @@ ChronicleText.LandmarkCleared.Agent,第 {Turn} 年，{Agent}奉命派出的一�
 ChronicleText.WonderBuilt,第 {Turn} 年，「{Civ}」在「{Subject}」建成了神迹「{Other}」。
 ChronicleText.BarrierLifted,第 {Turn} 年，犹格撤去了屏障（{Subject}），外神从此可以降临。
 ChronicleText.YogMadness,第 {Turn} 年，{Subject}的理性跌破了理智线：两层屏障一齐撤去，世界归于虚无。
-ChronicleText.AzathothWakes,第 {Turn} 年，四位外神同时立在大地上，阿撒托斯醒了。
+ChronicleText.AzathothWakes,第 {Turn} 年，四位外神同时立在大地上，阿撒托斯苏醒。
 ChronicleText.InstitutionFounded,第 {Turn} 年，「{Civ}」设立{Other}。
 ChronicleText.FamilyFounded,第 {Turn} 年，「{Civ}」的{Subject}开创了家族。
 ChronicleText.FamilyHeadChanged,第 {Turn} 年，「{Civ}」的{Subject}接替{Other}成为族长。
-ChronicleText.GoalYielded,第 {Turn} 年，「{Civ}」向「{Other}」宣战，提出要求；「{Other}」没有应战，答应了要求。
-ChronicleText.GoalYielded.0,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出城「{Subject}」；「{Other}」没有应战，答应了要求。
-ChronicleText.GoalYielded.1,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出 {Subject} 金币；「{Other}」没有应战，答应了要求。
-ChronicleText.GoalYielded.2,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出「{Subject}」；「{Other}」没有应战，答应了要求。
-ChronicleText.GoalYielded.3,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出圣地；「{Other}」没有应战，答应了要求。
-ChronicleText.GoalYielded.4,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求称臣；「{Other}」没有应战，答应了要求。
-ChronicleText.Unsealed,第 {Turn} 年，{Subject}身上的禁制解开了：别国出了一位准神，被救出的亚当也在世上。
-ChronicleText.OuterOmen,第 {Turn} 年，天上的光痕变了：{Subject}还有 {Count} 年就到。
+ChronicleText.GoalYielded,第 {Turn} 年，「{Civ}」向「{Other}」宣战，提出要求；「{Other}」未应战，接受了要求。
+ChronicleText.GoalYielded.0,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出城「{Subject}」；「{Other}」未应战，接受了要求。
+ChronicleText.GoalYielded.1,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出 {Subject} 金币；「{Other}」未应战，接受了要求。
+ChronicleText.GoalYielded.2,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求交出「{Subject}」；「{Other}」未应战，接受了要求。
+ChronicleText.GoalYielded.3,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求让出圣地；「{Other}」未应战，接受了要求。
+ChronicleText.GoalYielded.4,第 {Turn} 年，「{Civ}」向「{Other}」宣战，要求称臣；「{Other}」未应战，接受了要求。
+ChronicleText.Unsealed,第 {Turn} 年，{Subject}的禁制解除：别国出现了一位准神，被救出的亚当也在世上。
+ChronicleText.OuterOmen,第 {Turn} 年，天上的光痕有变：{Subject}将在 {Count} 年后到来。
 ChronicleText.OuterLanded,第 {Turn} 年，外神{Subject}落到了大地上。
 ChronicleText.OldOneBound,第 {Turn} 年，古神{Subject}缠住了{Other}。
 ChronicleText.OldOneDescended,第 {Turn} 年，旧日支配者{Subject}降临到了大地上。
 ChronicleText.OuterSlain,第 {Turn} 年，{Other}的 {Count} 人飞上星空，击杀了{Subject}。
 ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空，未能击败{Subject}。
 ChronicleText.ShubSlain,第 {Turn} 年，{Subject}带着 {Count} 人穿过门，在星空里终结了莎布·尼古拉斯：从此不再有新的外神。
-ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门去找莎布·尼古拉斯，没有一个人回来。
-ChronicleText.UltimateCast,第 {Turn} 年，{Subject}放出了{Other}：方圆三格永远变了样。
+ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门寻找莎布·尼古拉斯，无人生还。
+ChronicleText.UltimateCast,第 {Turn} 年，{Subject}放出了{Other}：方圆三格从此永久改变。
 ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕「{Other}」。
-ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕「{Other}」。
+ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」未能在期限内完成{Subject}的神谕「{Other}」。
 ChronicleText.OracleBacklash.0,第 {Turn} 年，{Subject}对「{Civ}」发出警告{Other}。
 ChronicleText.OracleBacklash,第 {Turn} 年，{Subject}对「{Civ}」降下第 {Count} 级反噬：{Other}。
 ChronicleText.Preached.Neg1,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
@@ -91,13 +91,13 @@ ChronicleText.Married,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结为�
 ChronicleText.Married.1,第 {Turn} 年，「{Civ}」的{Subject}奉旨与{Other}成婚。
 ChronicleText.Divorced,第 {Turn} 年，「{Civ}」的{Subject}与{Other}离异。
 ChronicleText.SwornOath,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结义。
-ChronicleText.Born,第 {Turn} 年，「{Civ}」的{Other}得了孩子{Subject}。
-ChronicleText.Favorite,第 {Turn} 年，「{Civ}」的{Subject}成了宠臣。
+ChronicleText.Born,第 {Turn} 年，「{Civ}」的{Other}之子嗣{Subject}降生。
+ChronicleText.Favorite,第 {Turn} 年，「{Civ}」的{Subject}成为宠臣。
 ChronicleText.Scandal,第 {Turn} 年，「{Civ}」的{Subject}丑闻败露。
 ChronicleText.Offered,第 {Turn} 年，「{Civ}」的{Subject}被献给了神。
-ChronicleText.ElderAscended,第 {Turn} 年，旧日支配者{Subject}成了古神。
+ChronicleText.ElderAscended,第 {Turn} 年，旧日支配者{Subject}成为古神。
 ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}离世，{Count} 人为之哀悼。
 ChronicleText.Auction,第 {Turn} 年，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
-ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，一件也没有成交。
+ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，无一件成交。
 ChronicleText.Disaster.4,第 {Turn} 年，「{Civ}」的城「{Subject}」发生大火。
-Chronicle.AuctionTop,最贵的是「{Item}」，{Buyer}以 {Gold} 金币买下。
+Chronicle.AuctionTop,成交价最高的是「{Item}」，{Buyer}以 {Gold} 金币购得。

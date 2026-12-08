@@ -3,7 +3,7 @@
 UI.Powers.Omniscience,全知
 UI.Powers.Omniscience.Tip,一帯を一年間見通す：視界がすべて開け、そこにいる者の心の声を聴ける。一年に一か所まで。そのマスに自国の神僕がいる必要がある。
 UI.Powers.Omnipresence,遍在
-UI.Powers.Omnipresence.Tip,化身が真の姿でそのマスへ赴く。居合わせた者には化身の姿が見え、化身は暗殺されうる。心の声を聴く際の加算消費と共用。
+UI.Powers.Omnipresence.Tip,化身が真の姿でそのマスへ赴く。居合わせた者には化身の姿が見え、化身は暗殺されうる。心の声を聴くと同じ価格段階を共用。
 UI.Powers.AllGates,万門帰一
 UI.Powers.AllGates.Tip,二つの大地を入れ替え、都市・人・神も共に移る。二つ目は海上でもよい。代償：国庫の神性と、全世界のすべての国の怨み。阻むことはできず、地図は恒久的に変わる。
 UI.Powers.KinSense,万子同感
@@ -13,7 +13,7 @@ UI.Powers.BloodPull.Tip,自国が進めている任務一件の次の結果を�
 UI.Powers.PlaceFree,無料
 UI.Powers.NeedUnsealed,必要：禁制解除
 UI.Powers.NeedDivinity,必要：国庫の神性{N}
-UI.Powers.Cooldown,クールダウン中：あと{N}年
+UI.Powers.Cooldown,冷却中：あと{N}年
 UI.Powers.NeedErrands,任務パネルから
 UI.Powers.AdamLentHead,アダムより貸与
 UI.Powers.AimHint,左クリック：マスを選択 · 右クリック：キャンセル
@@ -58,7 +58,7 @@ UI.AllGates.KeyCancel,キャンセル
 UI.AllGates.FeedSwap,万門帰一：二つの大地が入れ替わる
 UI.AllGates.FeedGrievance,全世界{N}国が自国への怨みを{G}記した
 UI.AllGates.Why.NotQuasiGod,必要：準神
-UI.AllGates.Why.NoUltimate,この途径には大技がない
+UI.AllGates.Why.NoUltimate,この途径に究極権能はない
 UI.AllGates.Why.Sealed,必要：化身の禁制の解除
 UI.AllGates.Why.NoDivinity,国庫の神性が不足
 UI.AllGates.Why.BadTile,一つ目の地は全体が地図内かつ端の地帯外であること

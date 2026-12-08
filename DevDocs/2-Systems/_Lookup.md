@@ -101,6 +101,7 @@
 | `XW:UI/C3/XWC3Fold` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/C3/XWC3Menus` | [UI.Powers](../3-Art/UI/权能栏与右键菜单.md) |
 | `XW:UI/C3/XWC3Person` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `XW:UI/C3/XWC3Portrait` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/C3/XWC3ReadPanel` | [UI.Regime](../3-Art/UI/教廷.md) |
 | `XW:UI/C3/XWC3Shell` | [UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.Settings](../3-Art/UI/设置.md) |
 | `XW:UI/C3/XWC3Stars` | [UI.StarChart](../3-Art/UI/星位图.md) |

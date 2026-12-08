@@ -142,7 +142,7 @@ UI.City.UnbuiltTitle,未建設
 UI.City.LockedList,解放待ち：{List}
 # 民心
 UI.City.BlockMorale,民心
-UI.City.MoraleHead,{Level} {N} {Arrow}（去年 {Last}）
+UI.City.MoraleHead,{Level} {N}（前年比 {Delta}）
 UI.City.MoraleSummary,傾倒先：{Civ}　寝返りの危険：{Risk}　他の神の信者{Cult}%
 UI.City.RiskNone,なし
 UI.City.RiskLow,低
@@ -192,7 +192,7 @@ UI.City.BornAdam,うちアダムが産んだ者{N}人
 UI.City.AdamStill,アダムは今も自国のために子を産んでいる
 UI.City.AdamDone,アダムはもう自国のために子を産まない
 UI.City.Eat,{N}人が消費
-UI.City.HousingSlow,住居が逼迫し、人口の増えが{Pct}%遅い
+UI.City.HousingSlow,住居が逼迫し、人口増加が{Pct}%減速
 # 关押的人
 UI.City.BlockCaptives,囚われた者
 UI.City.CaptivesN,計{N}人

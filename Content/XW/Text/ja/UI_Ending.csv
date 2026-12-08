@@ -28,7 +28,7 @@ UI.Ending.CourtNo,第{N}回臨世
 UI.Ending.History,本朝史
 UI.Ending.StayOnMap,地図へ
 UI.Ending.ToFront,タイトルへ戻る
-UI.Ending.ToFrontBody,タイトルへ戻る：未セーブの進行は失われます。
+UI.Ending.ToFrontBody,タイトルへ戻る：未セーブの進行は失われる。
 UI.Ending.NoHost,ポーズメニューから使用
 UI.Ending.Founding,建国
 UI.Ending.Final,終局
@@ -47,7 +47,7 @@ UI.Ending.OuterClosed,未開口
 UI.Ending.OuterLiftedAt,撤去 第{N}年
 UI.Ending.OuterLanded,外なる神が降臨
 UI.Ending.OuterSlain,外なる神を撃退
-UI.Ending.OldOneBound,古神に抑えられた旧支配者
+UI.Ending.OldOneBound,旧神に抑えられた旧支配者
 UI.Ending.GroupGods,神と準神
 UI.Ending.GodsSum,準神{N}柱 · 本国{Ours}柱
 UI.Ending.QuasiEver,準神

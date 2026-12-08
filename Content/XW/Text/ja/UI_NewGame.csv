@@ -7,8 +7,8 @@ UI.NewGame.StepCourt,最初の臨世
 UI.NewGame.TabMap,地図
 UI.NewGame.TabLook,ビジュアル
 UI.NewGame.Land,陸地の割合
-UI.NewGame.LandLow,海多め
-UI.NewGame.LandHigh,陸多め
+UI.NewGame.LandLow,海が多い
+UI.NewGame.LandHigh,陸が多い
 UI.NewGame.Mid,標準
 UI.NewGame.Mountain,山地
 UI.NewGame.Few,少ない
@@ -22,14 +22,14 @@ UI.NewGame.Defaults,既定に戻す
 UI.NewGame.On,オン
 UI.NewGame.Off,オフ
 UI.NewGame.Generating,生成中……
-UI.NewGame.CanStart,✓ 開始できます
-UI.NewGame.CannotStart,開始できません：{Why}
+UI.NewGame.CanStart,✓ 開始可能
+UI.NewGame.CannotStart,開始不可：{Why}
 UI.NewGame.NeedReady,必要：使用可能な地図
 UI.NewGame.Next,次へ：首都の選択
 UI.NewGame.PreviewHint,3Dプレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールで拡大縮小
-UI.Capital.Banner,首都の位置を選んでください（候補{N}か所、ほかは未探索）
+UI.Capital.Banner,首都の位置を選択（候補{N}か所、ほかは未探索）
 UI.Capital.Candidate,候補{N}
-UI.Capital.RankN,おすすめ第{N}位
+UI.Capital.RankN,推奨第{N}位
 UI.Capital.ScoreTitle,立地スコア
 UI.Capital.Terrain,地形
 UI.Capital.Yields,産出
@@ -44,4 +44,4 @@ UI.Capital.KeyLeftDo,選択
 UI.Capital.KeySwitch,候補を切り替え
 UI.Capital.KeyBack,地図設定へ戻る
 UI.Capital.BackTitle,地図設定へ戻る
-UI.Capital.BackBody,地図設定へ戻る：この地図は再生成されます。
+UI.Capital.BackBody,地図設定へ戻る：この地図は再生成される。
