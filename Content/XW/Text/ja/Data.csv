@@ -896,7 +896,7 @@ Edicts.Demote.Name,左遷
 Edicts.Dismiss.Name,罷免
 Edicts.Execute.Name,処刑
 Edicts.ArrangeMarriage.Name,婚姻を命ずる
-Edicts.Appoint.Name,任命
+Edicts.Appoint.Name,後任の任命
 Edicts.AppointOffice.Name,聖職の任命
 Edicts.EnactPolicy.Name,国策の制定
 Edicts.RevokePolicy.Name,国策の撤廃
@@ -1208,7 +1208,7 @@ Edicts.Unfavor.Desc,対象に与えた寵愛を取り上げる。
 Edicts.Demote.Desc,対象の位階を下げ、公に失脚させる。
 Edicts.Execute.Desc,対象を処刑する。同僚は恐れ、対象を想う者は恨む。
 Edicts.ArrangeMarriage.Desc,対象に縁組を定めて与える。
-Edicts.Appoint.Desc,役職の者を任命・交代させる。
+Edicts.Appoint.Desc,ある者の現職を別の者に引き継がせる。
 Edicts.AppointOffice.Desc,自国の成人一人を空いている聖職に就ける。臨世の三件の勅令には数えない。
 Edicts.Amnesty.Desc,一都市か全国を赦す。影の地下牢の自国の者を釈放し、減俸を止める。その都市は数年、民心が和らぐ。
 Edicts.ChangeEra.Desc,元号を改め、新しい紀元を始める。

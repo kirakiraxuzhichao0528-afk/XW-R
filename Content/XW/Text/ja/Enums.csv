@@ -676,7 +676,7 @@ Enum.EPacifyResult.EdifyForbidden,国教の教義が布教しないか、主神�
 Enum.EPacifyResult.Default,不明な理由
 Enum.ECommandVerb.ReplaceOfficer,神官の交代
 Enum.EReplaceOfficerResult.Ok,任命した
-Enum.EReplaceOfficerResult.NoOffice,撤換できる役職がない
+Enum.EReplaceOfficerResult.NoOffice,引き継げる役職がない
 Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ。化身や本人は不可
 Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
 Enum.EReplaceOfficerResult.Default,不明な理由

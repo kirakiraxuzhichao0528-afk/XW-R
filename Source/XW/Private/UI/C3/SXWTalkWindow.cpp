@@ -384,6 +384,12 @@ namespace XWC3TalkImpl
 			const FDialogue* D = Open();
 			if (D && RevealDialogue() != D->Id) { RevealDialogue() = D->Id; Revealed() = D->Lines.Num(); QuoteLine() = INDEX_NONE; Target() = FPersonHandle(); }
 			if (D && !Paused() && Revealed() < D->Lines.Num() && Now >= NextReveal()) { ++Revealed(); NextReveal() = Now + 0.9; }   // 一句一句放（T6）
+			// 议题那卷在别处结了（「修改后批准」走谕令单下达，不经裁决）：这一场收掉，回到选祈愿 / 下一议题，不停在已办完的议题上
+			if (D && D->Case != INDEX_NONE && XWC3Court::World())
+			{
+				const FDocCase* Cs = XWDocs::FindCase(*XWC3Court::World(), D->Case);
+				if (Cs && !Cs->IsOpen()) { XWC3Talk::Act(TEXT("Next"), [](FXWCommand&) {}); }
+			}
 			if (Key() != Shown) { Rebuild(); }
 			if (ScrollFrames > 0 && LinesBox.IsValid()) { LinesBox->ScrollToEnd(); --ScrollFrames; }
 		}

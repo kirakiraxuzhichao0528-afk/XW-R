@@ -777,7 +777,7 @@ Enum.EPacifyResult.EdifyForbidden,国教的教义不传教，或本国没有主�
 Enum.EPacifyResult.Default,未知原因
 Enum.ECommandVerb.ReplaceOfficer,撤换神官
 Enum.EReplaceOfficerResult.Ok,已任命
-Enum.EReplaceOfficerResult.NoOffice,无职位可撤
+Enum.EReplaceOfficerResult.NoOffice,此人没有可接替的职位
 Enum.EReplaceOfficerResult.BadPerson,只能替换为本国成年凡人，不能是化身或其本人
 Enum.EReplaceOfficerResult.NotInCity,三级职位只能从上级所在城市中选择
 Enum.EReplaceOfficerResult.Default,未知原因

@@ -1067,7 +1067,7 @@ Edicts.Demote.Name,降职
 Edicts.Dismiss.Name,罢官
 Edicts.Execute.Name,处死
 Edicts.ArrangeMarriage.Name,赐婚
-Edicts.Appoint.Name,任命
+Edicts.Appoint.Name,换人接任
 Edicts.AppointOffice.Name,任命圣职
 Edicts.EnactPolicy.Name,立国策
 Edicts.RevokePolicy.Name,撤国策
@@ -1379,7 +1379,7 @@ Edicts.Unfavor.Desc,收回给对象的恩宠
 Edicts.Demote.Desc,降低对象的位阶，对象当众失势
 Edicts.Execute.Desc,处死对象。同僚畏惧，在乎对象的人记恨。
 Edicts.ArrangeMarriage.Desc,为对象指定一门婚事
-Edicts.Appoint.Desc,任命或撤换一个职位上的人
+Edicts.Appoint.Desc,让另一个人接替某人现在的职位
 Edicts.AppointOffice.Desc,任命本国一名成年人担任一个空缺的圣职。不占本次临世的三道敕令。
 Edicts.Amnesty.Desc,赦免一座城或全国：释放黯影地牢中的本国人，停止罚俸，相关城市数年内民心好转
 Edicts.ChangeEra.Desc,改换年号，开一个新的纪元
