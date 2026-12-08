@@ -305,9 +305,9 @@ namespace XWC3DocsImpl
 			const FMemorial* M = XWMemorials::Find(*W, Id);
 			if (!M) { continue; }
 			if (!First.IsSet()) { First = M->Author; }
-			if (Prop.IsEmpty() && M->Proposal.Verb != ECommandVerb::Num)
+			if (Prop.IsEmpty() && M->Proposal.Verb != ECommandVerb::Num && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held))   // 只看还等着批的那一本
 			{
-				const FEdictDef* E = M->Proposal.Id.IsNone() ? XWEdicts::FindByVerb(M->Proposal.Verb) : XWEdicts::Find(M->Proposal.Id);
+				const FEdictDef* E = M->Proposal.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(M->Proposal.Id) : XWEdicts::FindByVerb(M->Proposal.Verb);   // 包原指令的（任命官职）Id 是官职
 				if (E) { Prop = XWText::Get(*(TEXT("Edicts.") + E->Id.ToString() + TEXT(".Name"))); }
 			}
 		}

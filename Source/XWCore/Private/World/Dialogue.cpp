@@ -23,6 +23,7 @@
 #include "World/Oracles.h"
 #include "World/Romance.h"
 #include "World/XWWorld.h"
+#include "Core/XWLog.h"
 #include "World/YogAbilities.h"
 
 const TCHAR* GetTalkStanceId(ETalkStance Stance)
@@ -1207,6 +1208,7 @@ void MarkDecided(FXWWorld& World, int32 Dialogue, FName Action)
 		Writeback(World, *D, TEXT("Adopted"), P, FPersonHandle(), true);
 		for (FPersonHandle O : Others) { if (O != P) { Writeback(World, *D, TEXT("AdoptedRival"), O, P, true); } }
 	}
+	UE_LOG(LogXWCore, Log, TEXT("[XW.Dialogue] dialogue %d decided %s: adopted %d, other proposers %d"), Dialogue, *Action.ToString(), Adopted.Num(), Others.Num());   // 采纳了几位的办法（写回）、提了别的办法的几位
 	D->bOpen = false;
 	if (const FTalkKindDef* SegKind = FindKind(D->Kind); SegKind && !SegKind->Segment.IsNone()) { XWOracles::OnSegmentDone(World, SegKind->Segment); }   // 在这一段定下来了（神谕「议事会上裁决」）
 }

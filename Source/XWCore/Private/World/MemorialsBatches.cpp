@@ -318,6 +318,7 @@ namespace Shared
 				continue;
 			}
 			if (bRecommended || !XWOffices::HasOfficialRoom(World, Civ)) { continue; }
+			if (World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Civ == Civ && M.Cause == FName(TEXT("Recommend")) && M.Proposal.Id == O.Id && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); })) { continue; }   // 这个缺已经荐过一位还没批：不再荐第二位（一卷两本抢一席）
 			const FPersonHandle Author = HeadOr(World, Civ, TEXT("Inst.Interior"));
 			const FPersonHandle Pick = Author.IsSet() ? XWOffices::PickForOffice(World, Civ, O, Author) : FPersonHandle();
 			if (!Pick.IsSet() || Pick == Author || HasOpen(World, TEXT("Recommend"), Author, Pick)) { continue; }

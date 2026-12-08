@@ -6,6 +6,7 @@
 #include "Core/XWParams.h"
 #include "World/CourtDay.h"
 #include "World/Documents.h"
+#include "World/Edicts.h"
 #include "World/Errands.h"
 #include "World/Factions.h"
 #include "World/Relations.h"
@@ -566,8 +567,15 @@ void SetProposalChecker(FProposalChecker Checker) { ProposalChecker() = Checker;
 FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 {
 	if (Case.bFoundFalse) { return FName(TEXT("Act.Reject")); }   // 令查查出不实：建议驳
-	bool bProposal = false;
-	for (int32 Id : Case.Memorials) { if (const FMemorial* M = XWMemorials::Find(World, Id); M && M->Proposal.IsSet()) { bProposal = true; } }
+	bool bProposal = false, bNeedsProposal = false;   // 还等着批的本子里：有没有带提议的；有没有没提议、又不是只阅的（准不了）
+	for (int32 Id : Case.Memorials)
+	{
+		const FMemorial* M = XWMemorials::Find(World, Id);
+		if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
+		if (M->Proposal.IsSet()) { bProposal = true; }
+		else if (!(Cause && Cause->bReadOnly) && M->Bundle.Num() == 0) { bNeedsProposal = true; }
+	}
 	if (bProposal)   // 提议下不成（近亲请婚、对象已不在……）：建议驳，不建议准了再被拦
 	{
 		const bool bBlocked = ProposalChecker() && !ProposalChecker()(World, Case.Thread).IsEmpty();
@@ -576,7 +584,8 @@ FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 	if (!Case.Owner.IsSet()) { return FName(TEXT("Act.Ignore")); }
 	const FCaseActionDef* Delegate = FindAction(FName(TEXT("Act.Delegate")));
 	const bool bCanDelegate = Delegate && (Delegate->Requires.IsNone() || XWInstitutions::IsFounded(World, Case.Civ, Delegate->Requires));
-	return bCanDelegate ? FName(TEXT("Act.Delegate")) : FName(TEXT("Act.Approve"));   // 委派要先立内政部；没立照托管的兜底建议准
+	if (bCanDelegate) { return FName(TEXT("Act.Delegate")); }   // 委派要先立内政部
+	return FName(bNeedsProposal ? TEXT("Act.Reject") : TEXT("Act.Approve"));   // 没立：只阅的照准（= 阅）；没提议的准不了（量刑轻到底不带的检举），建议驳
 }
 
 bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FName Action, FString* OutWhy, FPersonHandle Delegate)
@@ -665,13 +674,14 @@ FCasePreview Preview(const FXWWorld& World, int32 Thread, FName Action, FPersonH
 	const FMemorial* First = C->Memorials.Num() > 0 ? XWMemorials::Find(World, C->Memorials[0]) : nullptr;
 	const FText Who = First ? FText::FromString(XWNetwork::GetNodeName(World, FNetNode::Of(First->Author))) : FText::GetEmpty();
 	const FMemorial* Prop = nullptr;
-	for (int32 Id : C->Memorials) { const FMemorial* M = XWMemorials::Find(World, Id); if (M && M->Proposal.Verb != ECommandVerb::Num) { Prop = M; break; } }
+	for (int32 Id : C->Memorials) { const FMemorial* M = XWMemorials::Find(World, Id); if (M && (M->Status == EMemorialStatus::Pending || M->Status == EMemorialStatus::Held) && M->Proposal.Verb != ECommandVerb::Num) { Prop = M; break; } }   // 只看还等着批的（批过、作罢的不会再下）
 	const FString A = Action.ToString();
 	if (A == TEXT("Act.Approve") || A == TEXT("Act.ApproveAll"))
 	{
 		FString Edict;
-		if (Prop) { Edict = XWText::Str(*(TEXT("Edicts.") + (Prop->Proposal.Id.IsNone() ? FString() : Prop->Proposal.Id.ToString()) + TEXT(".Name"))); }
-		P.Exec = Prop && !Prop->Proposal.Id.IsNone() ? XWText::Fmt(TEXT("Case.Preview.Approve.ExecWith"), TEXT("Edict"), FText::FromString(Edict)) : XWText::Str(TEXT("Case.Preview.Approve.Exec"));
+		const FEdictDef* PropDef = !Prop ? nullptr : Prop->Proposal.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Prop->Proposal.Id) : XWEdicts::FindByVerb(Prop->Proposal.Verb);   // 包原指令的（任命官职）Id 是官职，敕令按动词找
+		if (PropDef) { Edict = XWText::Str(*(TEXT("Edicts.") + PropDef->Id.ToString() + TEXT(".Name"))); }
+		P.Exec = PropDef ? XWText::Fmt(TEXT("Case.Preview.Approve.ExecWith"), TEXT("Edict"), FText::FromString(Edict)) : XWText::Str(TEXT("Case.Preview.Approve.Exec"));
 		P.People = XWText::Fmt(TEXT("Case.Preview.Approve.People"), TEXT("Who"), Who);
 		if (Prop && Prop->Proposal.Amount > 0.0f && Prop->Proposal.TargetCity.IsSet())   // 钱照写（U3：数只写钱）
 		{
