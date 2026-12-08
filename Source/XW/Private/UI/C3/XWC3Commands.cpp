@@ -152,7 +152,13 @@ namespace XWC3Commands
 		if (Name.StartsWith(TEXT("TalkStep."), ESearchCase::IgnoreCase)) { XWC3Talk::DevStep(FCString::Atoi(*Name.RightChop(9))); return true; }
 		if (Name.Equals(TEXT("CouncilOpen"), ESearchCase::IgnoreCase)) { XWC3Talk::DevOpenCouncil(); return true; }
 		// 谕令单完整版第一步、密令（走完固定段去密令段）；截图用：跳步、选一门、选一道
-		if (Name.Equals(TEXT("Edict"), ESearchCase::IgnoreCase)) { SXWCourtShell::Open(false); XWC3Edict::OpenFull(); return true; }
+		if (Name.Equals(TEXT("Edict"), ESearchCase::IgnoreCase))   // 临世里：开外壳再开谕令单；临世之间只开谕令单（开外壳会真的开一次临世、判上一张神谕）
+		{
+			const FXWWorld* W = XWC3Court::World();
+			if (W && W->Court.Segment != INDEX_NONE) { SXWCourtShell::Open(false); }
+			XWC3Edict::OpenFull();
+			return true;
+		}
 		if (Name.Equals(TEXT("SecretOrder"), ESearchCase::IgnoreCase))
 		{
 			SXWCourtShell::Open(false);

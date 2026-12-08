@@ -55,11 +55,17 @@ namespace Shared
 	{
 		const FErrand* E = XWErrands::Find(World, Event.Count);
 		if (!E || E->Issuer != FNetNode::Of(King) || E->Kind.ToString().StartsWith(TEXT("TileWork")) || !PersonOfCiv(E->Leader)) { return; }
+		// 「在路上」（Travel）只是走过去那一段的账：到了地方开正式那一桩、召回进了城就收尾，不算交差、不报进展；
+		// 半路没走成才报，差事名写去做什么（建改良、探查、探索神迹、回城），不写「途中」
+		const bool bTravel = E->Kind == FName(TEXT("Travel"));
+		if (bTravel && (Event.Kind == EWorldEventKind::ErrandAdvanced || Event.Amount >= 0.0f)) { return; }
 		FDraft D;
 		D.Ref = Event.Count;
 		D.Author = E->Leader;
 		D.Subject = E->Leader;
-		D.Args.Add(RawArg(TEXT("Errand"), XWData::Text(TEXT("ErrandKinds"), E->Kind.ToString(), TEXT("Name"))));
+		D.Args.Add(RawArg(TEXT("Errand"), bTravel && !E->Goal.IsNone()
+			? XWText::Str(*(TEXT("Enum.EPersonJobKind.") + E->Goal.ToString()))
+			: XWData::Text(TEXT("ErrandKinds"), E->Kind.ToString(), TEXT("Name"))));
 		if (Event.Kind == EWorldEventKind::ErrandAdvanced) { D.Cause = TEXT("ErrandProgress"); D.Amount = E->Progress; }
 		else if (Event.Amount >= 0.0f) { D.Cause = TEXT("ErrandDone"); D.Amount = Event.Amount + 1.0f; }
 		else { D.Cause = E->Exposures > 0 ? FName(TEXT("ErrandExposed")) : FName(TEXT("ErrandFailed")); D.Amount = static_cast<float>(E->Exposures); }
