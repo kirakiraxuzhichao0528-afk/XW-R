@@ -618,6 +618,8 @@ bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdict
 	}
 	if (OutWhy && Best != INDEX_NONE)   // 写上是谁（「此人没有可撤的职位」不知道说的是谁）
 	{
+		const FCommandResult Global = Shared::CheckGlobal(World, Def, MakeCommand(World, Def, Base));   // 卡在和对象无关的那几关（仅限临世期间、次数用完、冷却……）：只写原因，不举人
+		if (!Global.bOk && Global.Text == Whys[Best]) { *OutWhy = Global.Text; return false; }
 		*OutWhy = Tried > 1
 			? XWText::Fmt(TEXT("Edict.Field.WhyOfMany"), TEXT("Who"), Targets[Best].Name, TEXT("N"), XWText::Int(Tried), TEXT("Why"), FText::FromString(Whys[Best]))
 			: XWText::Fmt(TEXT("Edict.Field.WhyOfOne"), TEXT("Who"), Targets[Best].Name, TEXT("Why"), FText::FromString(Whys[Best]));

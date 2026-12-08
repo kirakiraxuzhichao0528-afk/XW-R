@@ -274,6 +274,20 @@ namespace Shared
 		Note(World, EWorldEventKind::EdictDone, CivOfIssuer(World, C), Def.Id, Person, Other, OtherCiv, City, Count);
 	}
 
+	FCommandResult CheckGlobal(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
+	{
+		const FCivilizationHandle Civ = CivOfIssuer(World, C);
+		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（临世之间不能下敕令）
+		{
+			if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }   // 直接读世界的临世一段（敕令 L3 不往上调临世 L5）
+			if (World.Court.EdictsUsed >= Params().CourtUses) { return Fail(TEXT("EdictUsesOut"), TEXT("Command.EdictUsesOut")); }
+		}
+		if (!IsUnlocked(World, Civ, Def)) { return Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); }
+		if (const int32 Left = GetCooldownLeft(World, Civ, Def); Left > 0) { return FailText(TEXT("EdictCooldown"), XWText::Fmt(TEXT("Command.EdictCooldown"), TEXT("Turns"), XWText::Int(Left))); }
+		if (Def.Gold > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < Def.Gold) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
+		return Ok();
+	}
+
 	/** 解锁、冷却、金币、过审（下原指令的敕令和新敕令都走这一段） */
 	static FCommandResult CheckCommon(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
@@ -293,14 +307,7 @@ namespace Shared
 				if (Used + 1 + C.People.Num() > Params().SummonsPerYear) { return Fail(TEXT("SummonsOut"), TEXT("Command.SummonsOut")); }   // 每年至多 SummonsPerYear 位
 			}
 		}
-		if (UsesCourt(World, Def, C))   // 犹格之国：只在临世里下、一次临世 CourtUses 道（临世之间不能下敕令）
-		{
-			if (World.Court.Segment == INDEX_NONE) { return Fail(TEXT("EdictNotInCourt"), TEXT("Command.EdictNotInCourt")); }   // 直接读世界的临世一段（敕令 L3 不往上调临世 L5）
-			if (World.Court.EdictsUsed >= Params().CourtUses) { return Fail(TEXT("EdictUsesOut"), TEXT("Command.EdictUsesOut")); }
-		}
-		if (!IsUnlocked(World, Civ, Def)) { return Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); }
-		if (const int32 Left = GetCooldownLeft(World, Civ, Def); Left > 0) { return FailText(TEXT("EdictCooldown"), XWText::Fmt(TEXT("Command.EdictCooldown"), TEXT("Turns"), XWText::Int(Left))); }
-		if (Def.Gold > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < Def.Gold) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
+		if (const FCommandResult G = CheckGlobal(World, Def, C); !G.bOk) { return G; }
 		if (NeedsReview(World, Def, C))
 		{
 			const FEdictReviewResult R = Review(World, Civ, Def, C);

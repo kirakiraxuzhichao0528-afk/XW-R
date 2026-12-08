@@ -43,6 +43,8 @@ namespace Shared
 	FCityPlanItem PlanItemOf(const FXWCommand& C);
 	FHolder PayerOf(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
 	FCommandResult CheckAssignDuty(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
+	/** 和对象无关的那几关：临世里、次数、解锁、冷却、金币（CheckCommon 的一段；谕令单「都不行」时先看是不是卡在这里） */
+	FCommandResult CheckGlobal(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C);
 	/** 指派专人能派的几件职守（表序） */
 	TConstArrayView<FName> GetDutyKinds();
 	FName EdictOfGoal(FName Goal);
