@@ -36,6 +36,7 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -43,6 +44,7 @@
 #include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
+#include "World/Commands.h"
 #include "World/BuildingModifiers.h"
 #include "World/Captives.h"
 #include "World/Cases.h"
@@ -210,6 +212,7 @@ namespace XWC3CityImpl
 	}
 
 	TSharedRef<SWidget> CityMenu(FCityHandle C);
+	void OpenRename(FCityHandle City);
 	TSharedRef<SWidget> TileMenu(int32 Tile, const FText& Name, const FText& Sub);
 	TSharedRef<SWidget> CivMenu(FCivilizationHandle Civ);
 
@@ -264,7 +267,57 @@ namespace XWC3CityImpl
 		const int32 Center = X ? X->CenterTile : INDEX_NONE;
 		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.TileInfo")), FText::GetEmpty(), false, Center != INDEX_NONE, true, FSimpleDelegate::CreateLambda([Center]() { XWC3Tile::Open(Center); })));
 		Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.Locate")), FText::GetEmpty(), false, true, false, FSimpleDelegate::CreateLambda([C]() { FocusCity(C); })));
+		if (bOurs) { Items.Add(Item(TEXT("locate"), T(TEXT("UI.City.Menu.Rename")), FText::GetEmpty(), false, true, true, FSimpleDelegate::CreateLambda([C]() { OpenRename(C); }))); }   // 改城名（P-89）：只本国的城
 		return ContextMenu(MenuHead(W ? CityName(*W, C) : FText::GetEmpty(), T(bOurs ? TEXT("UI.City.Menu.OurCity") : TEXT("UI.City.Menu.TheirCity"))), Items);
+	}
+
+	/** 改城名（P-89，照文明 6）：输入框 + 确定 / 取消；Enter 确定、Esc 取消；下不成就在框下写规则给的原因 */
+	void OpenRename(FCityHandle City)
+	{
+		const FXWWorld* W = XWC3Court::World();
+		const FCity* X = W ? W->GetCities().Find(City) : nullptr;
+		TSharedPtr<SXWLayerHost> H = SXWLayerHost::Get(false);
+		if (!X || !H.IsValid()) { return; }
+		TSharedRef<FText> Why = MakeShared<FText>();
+		TSharedRef<FString> Name = MakeShared<FString>(X->Name);
+		auto Close = []() { if (TSharedPtr<SXWLayerHost> H2 = SXWLayerHost::Get(false)) { H2->Pop(SXWLayerHost::ELayer::Modal); } };
+		auto Commit = [City, Why, Name, Close]()
+		{
+			const FXWWorld* W2 = XWC3Court::World();
+			if (!W2) { return; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::RenameCity;
+			C.Issuer = W2->GetProtagonist();
+			C.City = City;
+			C.Reason = *Name;
+			const FCommandResult R = XWCommand::Check(*W2, C);
+			if (!R.bOk) { *Why = FText::FromString(R.Text); return; }
+			XWC3Court::Issue(C);
+			Close();
+		};
+		TSharedRef<SEditableTextBox> Box = SNew(SEditableTextBox).Text(FText::FromString(X->Name)).Font(Sans(ESize::L)).SelectAllTextWhenFocused(true)
+			.OnTextChanged_Lambda([Name, Why](const FText& V) { *Name = V.ToString(); *Why = FText::GetEmpty(); })
+			.OnTextCommitted_Lambda([Commit](const FText&, ETextCommit::Type How) { if (How == ETextCommit::OnEnter) { Commit(); } });
+		H->ShowModal(SNew(SBox).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(520.f)
+				[
+					SNew(SPanelC3).Title(T(TEXT("UI.City.Rename.Title")))
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 4.f)[Label(T(TEXT("UI.City.Rename.Hint")), Sans(ESize::S), Dim, true, 440.f)]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f)[Box]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 14.f)[SNew(STextBlock).Font(Sans(ESize::S)).ColorAndOpacity(FSlateColor(Bad)).AutoWrapText(true).Text_Lambda([Why]() { return *Why; })]
+						+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Main).Width(180.f).Text(T(TEXT("UI.City.Rename.Ok"))).OnClicked(FSimpleDelegate::CreateLambda(Commit))]
+							+ SHorizontalBox::Slot().AutoWidth().Padding(6.f, 0.f)[SNew(SButtonC3).Kind(EButton::Second).Width(160.f).Text(T(TEXT("UI.Common.Cancel"))).OnClicked(FSimpleDelegate::CreateLambda(Close))]
+						]
+					]
+				]
+			]);
+		FSlateApplication::Get().SetKeyboardFocus(Box, EFocusCause::SetDirectly);
 	}
 
 	TSharedRef<SWidget> TileMenu(int32 Tile, const FText& Name, const FText& Sub)
@@ -649,6 +702,12 @@ namespace XWC3CityImpl
 				SNew(SBorder).BorderImage(Ribbon(TEXT("ribbon/title_red"))).Padding(FMargin(26.f, 0.f, 46.f, 0.f)).VAlign(VAlign_Center).HAlign(HAlign_Center)
 				[Label(FText::FromString(C.Name), NameFont, Cream)]
 			];
+		if (C.Civilization == XWC3Court::YogCiv())   // 本国的城：左键城名改名（照文明 6），右键出城的菜单（含「改名」）
+		{
+			const FCityHandle Here = City;
+			Plate = WithTip(Clickable(Plate, FSimpleDelegate::CreateLambda([Here]() { OpenRename(Here); }), [Here]() { return CityMenu(Here); }),
+				[](int32) { FTipContent Tp; Tp.Title = T(TEXT("UI.City.Rename.Tip")); return Tp; });
+		}
 		TSharedRef<SWidget> LordCard = SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Line2)).Padding(1.5f)
 			[
 				SNew(SBorder).BorderImage(WhiteB).BorderBackgroundColor(FSlateColor(Ink2)).Padding(FMargin(8.f, 6.f, 18.f, 6.f))
@@ -1180,13 +1239,13 @@ namespace XWC3CityImpl
 		const TCHAR* RiskKey = !Poll.LeaningTo.IsSet() ? TEXT("UI.City.RiskNone") : Poll.Share > DefectLine ? TEXT("UI.City.RiskHigh") : TEXT("UI.City.RiskLow");
 		bAlarm = bInside && (M.Level >= ESerenityLevel::Turmoil || (Poll.LeaningTo.IsSet() && Poll.Share > DefectLine));
 
-		// 民心较去年的增减：带正负号，负号用 U+2212（规范 3.9）
-		auto Signed = [](int32 D) { return D > 0 ? FString::Printf(TEXT("+%d"), D) : D < 0 ? FString::Printf(TEXT("−%d"), -D) : FString(TEXT("0")); };
+		// 民心较去年：年终快照只存了民心档（0 ~ 4，越大越乱），所以按档比，写好转 / 恶化几档，不写数值差
+		auto Change = [](int32 Now, int32 Then) { const int32 D = Now - Then; return D < 0 ? XWTheme::Fmt(TEXT("UI.City.MoraleBetter"), TEXT("N"), XWText::Int(-D)) : D > 0 ? XWTheme::Fmt(TEXT("UI.City.MoraleWorse"), TEXT("N"), XWText::Int(D)) : XWText::Get(TEXT("UI.City.MoraleSame")); };
 		TSharedRef<SHorizontalBox> Sum = SNew(SHorizontalBox);
 		{
-			const FText Arrow = Last ? FText::FromString(M.Value + 0.5f < Last->Morale ? TEXT("↓") : M.Value > Last->Morale + 0.5f ? TEXT("↑") : TEXT("")) : FText::GetEmpty();
+			const FText Arrow = FText::GetEmpty();   // 升降写在括号里（按档），不另画箭头
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 16.f, 0.f)
-				[Label(Last ? XWTheme::Fmt(TEXT("UI.City.MoraleHead"), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)), TEXT("N"), N0(M.Value), TEXT("Arrow"), Arrow, TEXT("Last"), I(Last->Morale), TEXT("Delta"), FText::FromString(Signed(FMath::RoundToInt(M.Value - Last->Morale))))
+				[Label(Last ? XWTheme::Fmt(TEXT("UI.City.MoraleHead"), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)), TEXT("N"), N0(M.Value), TEXT("Arrow"), Arrow, TEXT("Last"), I(Last->Morale), TEXT("Delta"), Change(static_cast<int32>(M.Level), Last->Morale))
 					: FText::Format(FText::FromString(TEXT("{0} {1}")), FText::FromString(GetSerenityLevelName(M.Level)), N0(M.Value)), Sans(ESize::M), M.Level >= ESerenityLevel::Uneasy ? Bad : Cream)];
 			Sum->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[Label(XWTheme::Fmt(TEXT("UI.City.MoraleSummary"), TEXT("Civ"), Poll.LeaningTo.IsSet() ? CivName(W, Poll.LeaningTo) : T(TEXT("UI.City.None")), TEXT("Risk"), T(RiskKey), TEXT("Cult"), I(Last ? Last->CultPct : 0)), Sans(ESize::M), Dim)];

@@ -23,6 +23,7 @@ UI.Market.ColConsign,委託
 UI.Market.ColPrice,売値
 UI.Market.ColSupply,需給
 UI.Market.NameTier,{Name}（{Tier}）
+UI.Market.NameSubject,{Name}・{Subject}
 UI.Market.Needed,自国に必要な者がいる
 UI.Market.Consigned,委託 ·
 UI.Market.Gold,{N}金貨

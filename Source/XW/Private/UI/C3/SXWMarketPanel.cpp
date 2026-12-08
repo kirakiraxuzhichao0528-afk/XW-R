@@ -31,12 +31,14 @@
 #include "World/Chronicle.h"
 #include "World/Commerce.h"
 #include "World/CourtDay.h"
+#include "World/EffectHost.h"
 #include "World/EquipmentTypes.h"
 #include "World/Exploration.h"
 #include "World/Family.h"
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/Market.h"
+#include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "World/Tastes.h"
 #include "World/TradeRoutes.h"
@@ -101,7 +103,10 @@ namespace XWC3MarketImpl
 		FString Tier;
 		if (D->Category == XWItems::GetAppeasementCategory()) { Tier = GetAppeasementTierName(static_cast<EAppeasementTier>(FMath::Min<uint8>(It->Tier, static_cast<uint8>(EAppeasementTier::Num) - 1))); }
 		else if (D->Category == XWItems::GetEquipmentCategory()) { Tier = GetGearTierName(static_cast<EGearTier>(FMath::Min<uint8>(It->Tier, static_cast<uint8>(EGearTier::Num) - 1))); }
-		return Tier.IsEmpty() ? FText::FromString(D->DisplayName) : XWTheme::Fmt(TEXT("UI.Market.NameTier"), TEXT("Name"), FText::FromString(D->DisplayName), TEXT("Tier"), FText::FromString(Tier));
+		const FText Base = Tier.IsEmpty() ? FText::FromString(D->DisplayName) : XWTheme::Fmt(TEXT("UI.Market.NameTier"), TEXT("Name"), FText::FromString(D->DisplayName), TEXT("Tier"), FText::FromString(Tier));
+		// 图纸抄本：抄的是哪一条术式（Subject）写在后面，不然几件同名分不清（P-90）
+		const FNeutralSkillDef* Skill = It->Subject.IsNone() ? nullptr : XWEffectHost::FindSkill(It->Subject);
+		return Skill ? XWTheme::Fmt(TEXT("UI.Market.NameSubject"), TEXT("Name"), Base, TEXT("Subject"), FText::FromString(Skill->Name)) : Base;
 	}
 
 	/** 货单的组：0 装备 · 1 理性之叶 · 2 宝图与图纸抄本 · 3 奇珍 · 4 战略资源（其余道具并进装备组之后的「其他」不出：集市只挂这几类） */

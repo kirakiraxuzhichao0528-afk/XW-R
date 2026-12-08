@@ -23,6 +23,7 @@ UI.Market.ColConsign,寄卖
 UI.Market.ColPrice,卖价
 UI.Market.ColSupply,供需
 UI.Market.NameTier,{Name}（{Tier}）
+UI.Market.NameSubject,{Name} · {Subject}
 UI.Market.Needed,本国有人需要
 UI.Market.Consigned,寄卖 ·
 UI.Market.Gold,{N} 金币

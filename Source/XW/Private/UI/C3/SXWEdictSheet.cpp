@@ -787,7 +787,7 @@ namespace XWC3EdictImpl
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 2.f, 0.f, 0.f)
 							[SNew(STextBlock).Visibility(LockKind.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockKind).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Dim)).Justification(ETextJustify::Center)]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
-							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(bOn ? Dim : Bad)).Justification(ETextJustify::Center).AutoWrapText(true)]
+							[SNew(STextBlock).Visibility(LockNeed.IsEmpty() ? EVisibility::Collapsed : EVisibility::Visible).Text(LockNeed).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Bad))   /* 缺前置一律红字：门开着、只是其中一种要机构时也要一眼看出来 */.Justification(ETextJustify::Center).AutoWrapText(true)]
 						]
 						]
 						]
