@@ -716,6 +716,12 @@ EDiploOrderResult CheckKing(const FXWWorld& World, FCivilizationHandle Civ)
 }
 }
 
+bool HasBorderControl(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	return C && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), C->Progress, World.GetTrees());
+}
+
 EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order)
 {
 	const FEntityRegistry& Entities = World.GetEntities();
@@ -760,9 +766,10 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		return EDiploOrderResult::Ok;
 
 	case EDiploOrder::FormalWar:
-		if (State != EDiplomaticState::Guarded) { return State == EDiplomaticState::War ? EDiploOrderResult::AlreadyAtWar : EDiploOrderResult::NeedGuard; }
+		if (State == EDiplomaticState::War) { return EDiploOrderResult::AlreadyAtWar; }
+		if (!HasBorderControl(World, By)) { return EDiploOrderResult::NotUnlocked; }   // 全国一条的关先报：没解锁时对哪一国都宣不了，谕令单举这一条不误导
+		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::NeedGuard; }
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }
-		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), Civ->Progress, World.GetTrees())) { return EDiploOrderResult::NotUnlocked; }
 		if (World.GetCurrentTurn() - Tie->SinceTurn < World.DiplomacyParams.GuardTurnsBeforeWar) { return EDiploOrderResult::GuardTooShort; }
 		return EDiploOrderResult::Ok;
 

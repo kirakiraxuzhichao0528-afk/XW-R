@@ -66,6 +66,7 @@ Edict.Estimate.DockPay,停发薪俸 {Years} 年（共 {Gold} 金币）；对化�
 Edict.Estimate.Recover,追回 {Gold} 金币进国库；对化身的恨意 +{Hate}
 Edict.Estimate.War,开战：{Civ}对本国的关系 {Us}；本国认识的另外 {N} 国对本国的关系各 {Others}；本国人的绝望 +{Despair}（厌战）
 Edict.Estimate.Guard,与{Civ}进入戒备：{Years} 年后可以正式宣战；戒备只有本国能解除，两国关系不变
+Edict.Estimate.GuardLocked,与{Civ}进入戒备：还没解锁「边境控制」，戒备满 {Years} 年也不能正式宣战；戒备只有本国能解除，两国关系不变
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）

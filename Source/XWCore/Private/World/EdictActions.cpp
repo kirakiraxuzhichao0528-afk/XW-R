@@ -946,7 +946,8 @@ FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FX
 	{
 		const int32 Years = FMath::Max(1, FMath::CeilToInt(static_cast<float>(World.DiplomacyParams.GuardTurnsBeforeWar) / FMath::Max(1, World.AgingParams.TurnsPerYear)));
 		const FCivilization* T = World.GetEntities().FindCivilization(Command.TargetCiv);
-		E.Effect = XWText::Fmt(TEXT("Edict.Estimate.Guard"), TEXT("Civ"), FText::FromString(T ? T->Name : FString()), TEXT("Years"), XWText::Int(Years));
+		const TCHAR* Key = XWDiplomacy::HasBorderControl(World, Civ) ? TEXT("Edict.Estimate.Guard") : TEXT("Edict.Estimate.GuardLocked");   // 没解锁边境控制：满期也宣不了，写明
+		E.Effect = XWText::Fmt(Key, TEXT("Civ"), FText::FromString(T ? T->Name : FString()), TEXT("Years"), XWText::Int(Years));
 	}
 	if (Command.Target.IsSet())   // 对人的赏罚写出数（照文明：预计要有数，不只写「立即生效」）
 	{

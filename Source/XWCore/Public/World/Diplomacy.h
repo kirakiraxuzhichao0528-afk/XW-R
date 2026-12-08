@@ -210,6 +210,8 @@ namespace XWDiplomacy
 	/** By 的王对 Target 下一条外交指令。同意 / 拒绝议和时 Target 是提议的一方 */
 	XWCORE_API EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
 
+	/** 解锁了「边境控制」：正式宣战要它（戒备的预计也读） */
+	XWCORE_API bool HasBorderControl(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 只检查能不能下，不改任何东西（给 AI 列可选指令用） */
 	XWCORE_API EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
 
