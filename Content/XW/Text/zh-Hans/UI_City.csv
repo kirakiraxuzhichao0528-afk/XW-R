@@ -76,8 +76,9 @@ UI.City.BlockSources,来源
 UI.City.SrcSummary,地块 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
 UI.City.SrcMoralePenalty,民心{Level}，非粮产出 −{Pct}%
 UI.City.SrcHead,来源
-UI.City.Src.Tiles,城外地块 {N} 格与市中心
-UI.City.Src.Center,市中心
+UI.City.Src.Tiles,市中心地块与城外地块 {N} 格
+UI.City.Src.TilesCenterOnly,市中心地块
+UI.City.Src.Center,市中心基础金币
 UI.City.Src.Specialist,在岗人员加成
 UI.City.Src.TileBonus,地块加成
 UI.City.Src.Other,其余加成

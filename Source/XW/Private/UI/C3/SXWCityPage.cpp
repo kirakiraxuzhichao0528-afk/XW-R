@@ -449,7 +449,7 @@ namespace XWC3CityImpl
 	FText SourceName(const FCityYieldSource& S)
 	{
 		const FString K = S.Kind.ToString();
-		if (K == TEXT("Tiles")) { return XWTheme::Fmt(TEXT("UI.City.Src.Tiles"), TEXT("N"), I(S.Count)); }
+		if (K == TEXT("Tiles")) { return S.Count > 0 ? XWTheme::Fmt(TEXT("UI.City.Src.Tiles"), TEXT("N"), I(S.Count)) : XWText::Get(TEXT("UI.City.Src.TilesCenterOnly")); }   // 0 格只写市中心地块；城心固定金币另一行「市中心基础金币」
 		if (K == TEXT("Morale")) { return XWTheme::Fmt(TEXT("UI.City.Src.Morale"), TEXT("Level"), XWText::Get(*(TEXT("Enum.ESerenityLevel.") + S.Id.ToString()))); }
 		if (K == TEXT("Disaster"))   // 灾后余效：写成什么效果（火烧过的沃土加粮），不只写灾名（「火灾 · 粮食 +4」读着像灾害送粮）
 		{

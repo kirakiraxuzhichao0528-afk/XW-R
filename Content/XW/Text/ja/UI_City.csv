@@ -76,8 +76,9 @@ UI.City.BlockSources,内訳
 UI.City.SrcSummary,区画{Tiles}マス · 建物{Buildings}棟 · 商路{Routes}
 UI.City.SrcMoralePenalty,民心{Level}、食料以外の産出 −{Pct}%
 UI.City.SrcHead,内訳
-UI.City.Src.Tiles,城外の区画{N}マスと都心
-UI.City.Src.Center,都心
+UI.City.Src.Tiles,都心の区画と城外の区画{N}マス
+UI.City.Src.TilesCenterOnly,都心の区画
+UI.City.Src.Center,都心の基本金貨
 UI.City.Src.Specialist,就業者による加算
 UI.City.Src.TileBonus,区画による加算
 UI.City.Src.Other,その他の加算

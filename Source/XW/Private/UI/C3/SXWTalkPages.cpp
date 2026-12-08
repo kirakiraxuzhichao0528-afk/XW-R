@@ -138,13 +138,23 @@ namespace XWC3TalkPagesImpl
 			{
 				TArray<const FDocCase*> Book;
 				XWC3Court::Book(Book);
+				// 能议的祈愿直接列在中间（点一份开议），不只靠拖右栏的章：右栏折起或认不出时也看得见；一份都没有写「本次没有要议的祈愿」
+				TSharedRef<SVerticalBox> Hint = SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(XWText::Get(Book.Num() > 0 ? TEXT("UI.Talk.DropHere") : TEXT("UI.Talk.AllDone")), Kai(ESize::Heading3, true), Dim)];
+				constexpr int32 MaxListed = 6;
+				for (int32 I = 0; I < Book.Num() && I < MaxListed; ++I)
+				{
+					const int32 Thread = Book[I]->Thread;
+					Hint->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, I == 0 ? 20.f : 8.f, 0.f, 0.f)
+					[SNew(SButtonC3).Kind(EButton::Second).Width(420.f).Text(XWC3Court::ShortName(*Book[I])).OnClicked(FSimpleDelegate::CreateLambda([Thread]() { OpenCouncil(Thread); }))];
+				}
 				Mid = SNew(SBox).WidthOverride(1180.f).HeightOverride(640.f)
 					[
 						SNew(SPanelC3).Kind(EPanel::Big).bDash(true)
 						[
 							SNew(SVerticalBox)
 							+ SVerticalBox::Slot().FillHeight(1.f).HAlign(HAlign_Center).VAlign(VAlign_Center)
-							[Label(XWText::Get(Book.Num() > 0 ? TEXT("UI.Talk.DropHere") : TEXT("UI.Talk.AllDone")), Kai(ESize::Heading3, true), Dim)]
+							[Hint]
 							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right)
 							[SNew(SButtonC3).Kind(EButton::Second).Width(200.f).Text(XWText::Get(TEXT("UI.Talk.EndCouncil"))).OnClicked(FSimpleDelegate::CreateLambda(End))]
 						]
