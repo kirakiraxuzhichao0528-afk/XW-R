@@ -18,6 +18,7 @@ Kind.WarPeace,Gate.Military,Inst.Senate
 Kind.Peace,Gate.Military,
 Kind.Crusade,Gate.Military,
 Kind.Imprison,Gate.Justice,
+Kind.Captive,Gate.Justice,
 Kind.Sentence,Gate.Justice,
 Kind.Pardon,Gate.Justice,
 Kind.Construct,Gate.Works,Inst.CountingHouse

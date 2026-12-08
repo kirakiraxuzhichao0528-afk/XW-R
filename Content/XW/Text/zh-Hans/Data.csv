@@ -1862,6 +1862,7 @@ EdictKinds.Kind.WarPeace.Name,宣战
 EdictKinds.Kind.Peace.Name,议和
 EdictKinds.Kind.Crusade.Name,讨伐神迹
 EdictKinds.Kind.Imprison.Name,下狱
+EdictKinds.Kind.Captive.Name,俘虏
 EdictKinds.Kind.Sentence.Name,判罪
 EdictKinds.Kind.Pardon.Name,赦免
 EdictKinds.Kind.Construct.Name,营建

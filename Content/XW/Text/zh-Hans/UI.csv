@@ -517,6 +517,7 @@ UI.Edict.FieldUnset,未选
 UI.Edict.Treasury,国库 {N}
 UI.Edict.Change,修改
 UI.Edict.Swap,更换
+UI.Edict.FieldAmendTo,改为
 UI.Edict.Issue,下达
 UI.Edict.Force,强行下达
 UI.Edict.Expand,展开

@@ -1595,6 +1595,7 @@ EdictKinds.Kind.WarPeace.Name,宣戦
 EdictKinds.Kind.Peace.Name,講和
 EdictKinds.Kind.Crusade.Name,神跡討伐
 EdictKinds.Kind.Imprison.Name,投獄
+EdictKinds.Kind.Captive.Name,捕虜
 EdictKinds.Kind.Sentence.Name,断罪
 EdictKinds.Kind.Pardon.Name,赦免
 EdictKinds.Kind.Construct.Name,造営

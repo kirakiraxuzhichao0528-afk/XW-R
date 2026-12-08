@@ -517,6 +517,7 @@ UI.Edict.FieldUnset,未選択
 UI.Edict.Treasury,国庫 {N}
 UI.Edict.Change,変更
 UI.Edict.Swap,入れ替え
+UI.Edict.FieldAmendTo,変更先
 UI.Edict.Issue,発布
 UI.Edict.Force,強行発布
 UI.Edict.Expand,展開

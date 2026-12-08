@@ -300,12 +300,12 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		return;
 	}
 
-	// 不耕地的人：在楼里工作的；未成年；在办历练的。手上有地的收回来，下面派工也跳过
+	// 不耕地的人：在楼里工作的；未成年；在办历练的；化身（主角不自动派工）。手上有地的收回来，下面派工也跳过
 	// （免得在楼里工作的人既拿楼里的产出又占着一格地）
 	auto IsSpecialist = [Districts, Away, &Entities](FPersonHandle Citizen)
 	{
 		const FPerson* P = Entities.FindPerson(Citizen);
-		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet()) || (Away && Away->Contains(Citizen));
+		return (P && (!XWLifeStage::IsAdult(*P) || P->bProtagonist)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet()) || (Away && Away->Contains(Citizen));
 	};
 	for (FPersonHandle Citizen : City->Citizens)
 	{

@@ -90,6 +90,22 @@ namespace Shared
 		return EdictProposal(Step == 1 ? FName(TEXT("DockPay")) : Step == 2 ? FName(TEXT("Demote")) : FName(TEXT("Imprison")), Accused);
 	}
 
+	/**
+	 * 俘虏处置的默认提议（释放、赎回、招降、处死四选一）：他肯降就招降；原国出得起赎金、肯赎就赎回；
+	 * 递折子的人恨他过线就处死；都不是就释放。驳回 = 接着关着；「修改后批准」能在这四样里换
+	 */
+	static FMemorialProposal CaptiveProposal(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Author, FPersonHandle Captive)
+	{
+		FXWCommand Probe;
+		Probe.Target = Captive;
+		for (const TCHAR* Id : { TEXT("RecruitCaptive"), TEXT("RansomCaptive") })
+		{
+			if (XWCaptives::Check(World, Id, Probe, Civ).bOk) { return EdictProposal(Id, Captive); }
+		}
+		const bool bHates = Author.IsSet() && XWNetwork::Get(World, FNetNode::Of(Author), TEXT("Hatred"), FNetNode::Of(Captive)) >= Params().DraftHateLine;
+		return EdictProposal(bHates ? FName(TEXT("ExecuteCaptive")) : FName(TEXT("ReleaseCaptive")), Captive);
+	}
+
 	void FirstBatchOnEvent(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
 	{
 		if (Civ != XWYogStart::FindYogCivilization(World)) { return; }
@@ -119,6 +135,7 @@ namespace Shared
 			D.Author = PersonOfCiv(Event.Other) ? Event.Other : HeadOr(World, Civ, TEXT("Inst.War"));
 			D.Subject = Event.Person;
 			D.bNoLie = true;
+			D.Proposal = CaptiveProposal(World, Civ, D.Author, Event.Person);
 			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Event.Person)));
 			TrySubmit(World, MoveTemp(D));
 			break;

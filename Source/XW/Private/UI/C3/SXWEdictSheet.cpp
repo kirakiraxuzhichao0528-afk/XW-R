@@ -537,6 +537,39 @@ namespace XWC3EdictImpl
 		ShowChoiceMenu(XWText::Get(TEXT("UI.Edict.FieldActor")), Cs, [](const FChoice& Ch) { Draft().Actor = Ch.Person; Accept() = true; Err().Reset(); });
 	}
 
+	/** 修改后批准能换成的：同一种里的别的敕令（规则层 CheckAmend 只准同种互换；种是空的不换） */
+	void AmendSiblings(TArray<const FEdictDef*>& Out)
+	{
+		Out.Reset();
+		const FEdictDef* D = Def();
+		if (!D || D->Kind.IsNone() || Draft().Amends == INDEX_NONE) { return; }
+		for (const FEdictDef& E : XWEdicts::GetAll()) { if (E.Kind == D->Kind && E.Route != FName(TEXT("Delete"))) { Out.Add(&E); } }
+	}
+	void ShowSwitchMenu()
+	{
+		using namespace XWC3;
+		const FXWWorld* W = XWC3Court::World();
+		TSharedPtr<SXWLayerHost> Host = SXWLayerHost::Get(false);
+		if (!W || !Host.IsValid()) { return; }
+		TArray<const FEdictDef*> Es;
+		AmendSiblings(Es);
+		TArray<FMenuItem> Items;
+		for (const FEdictDef* E : Es)
+		{
+			if (Items.Num() >= 7) { break; }
+			const FCommandResult R = XWCommand::Check(*W, XWEdicts::MakeCommand(*W, *E, Draft()));
+			FMenuItem M;
+			M.Icon = TEXT("locate");
+			M.Text = EdictName(*E);
+			M.bEnabled = R.bOk;
+			M.Note = R.bOk ? FText::GetEmpty() : FText::FromString(R.Text);
+			const FName Id = E->Id;
+			M.OnClicked = FSimpleDelegate::CreateLambda([Id]() { Select(Id, true); Refresh(); });
+			Items.Add(M);
+		}
+		Host->ShowMenu(ContextMenu(Label(XWText::Get(TEXT("UI.Edict.FieldAmendTo")), XWTheme::Sans(XWTheme::ESize::S), XWTheme::Cream, true, 252.f), Items, 280.f), FSlateApplication::Get().GetCursorPos());
+	}
+
 	// --- 预计（规格 E12）---
 
 	TSharedRef<SVerticalBox> EstimateRows(const FLinearColor& Col, const FLinearColor& DimCol)
@@ -656,6 +689,11 @@ namespace XWC3EdictImpl
 			TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center)[RibbonTitle(XWTheme::Fmt(TEXT("UI.Edict.TitleWith"), TEXT("Kind"), XWText::Get(Secret() ? TEXT("UI.Edict.TitleSecret") : TEXT("UI.Edict.Title")), TEXT("Name"), EdictName(*D)), false)];
 			V->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, 8.f, 0.f, 10.f)[Label(ReasonLine(), Sans(ESize::S), InkDim())];
+			{
+				TArray<const FEdictDef*> Siblings;
+				AmendSiblings(Siblings);
+				if (Siblings.Num() > 1) { V->AddSlot().AutoHeight()[FieldRow(XWText::Get(TEXT("UI.Edict.FieldAmendTo")), ValueText(EdictName(*D)), XWText::Get(TEXT("UI.Edict.Swap")), FSimpleDelegate::CreateStatic(&ShowSwitchMenu))]; }
+			}
 			if (D->Target != EEdictTarget::None)
 			{
 				const TCHAR* Key = D->Target == EEdictTarget::City ? TEXT("UI.Edict.FieldCity") : TEXT("UI.Edict.FieldTarget");
