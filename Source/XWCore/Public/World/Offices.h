@@ -140,7 +140,7 @@ namespace XWOffices
 	/** 圣职：在任的官（总督不算）与上限（成年人 × `Regime.OfficialShare`），同 HasOfficialRoom 的算法（只读，教廷页头） */
 	XWCORE_API void GetOfficialCount(const FXWWorld& World, FCivilizationHandle Civ, int32& OutUsed, int32& OutCap);
 	/** 从本国首都给这个官挑一个人（补缺同一挑法：Picker 对他的看法 + 合不合适；成年凡人、没官、不是王与主角、不管城、没被关、不该告老）；挑不到返回空 */
-	XWCORE_API FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker);
+	XWCORE_API FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker, const TSet<FPersonHandle>* Exclude = nullptr);
 	/** 王一级的决定现在能不能当场做：别国的王每年当场定；犹格之国要等临世，托管时由规则替主角办 */
 	XWCORE_API bool KingDecidesNow(const FXWWorld& World, FCivilizationHandle Civ);
 

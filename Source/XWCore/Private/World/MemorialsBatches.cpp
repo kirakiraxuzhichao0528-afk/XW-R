@@ -268,7 +268,12 @@ namespace Shared
 				if (World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Civ == Civ && M.Cause == FName(TEXT("InstitutionHead")) && M.Proposal.Id == O.Id && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); })) { continue; }   // 这个主事已请示过、还没批（按官去重，不按递的人：一人可以同时请几个空缺）
 				FPersonHandle Author = Minister(World, Civ);
 				if (!Author.IsSet() || XWOffices::GetHead(World, Civ, O.Institution) == Author) { continue; }
-				const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, O, Author);   // 首辅照荐人那一套挑一位；挑不出来不递
+				TSet<FPersonHandle> Nominated;   // 已被荐去别的缺、还没批的人不再挑（不然两个缺挑到同一人，第二本被「同一人已有在批的」挡掉）
+				for (const FMemorial& M : World.Memorials.List)
+				{
+					if (M.Civ == Civ && (M.Cause == FName(TEXT("InstitutionHead")) || M.Cause == FName(TEXT("Recommend"))) && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Proposal.Target.IsSet()) { Nominated.Add(M.Proposal.Target); }
+				}
+				const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, O, Author, &Nominated);   // 首辅照荐人那一套挑一位；挑不出来不递
 				if (!Pick.IsSet()) { continue; }
 				if (Pick == Author)   // 挑到的是首辅自己（内殿执事长空着时首辅就是品最高的官）：换一位重臣来递，没有就他自荐
 				{

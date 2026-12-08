@@ -723,7 +723,7 @@ namespace
 	FXWModifierConditionRegistrar GPeerCondition(TEXT("Peer"), &CondPeer, ModifierRangeBit(EModifierScope::Person), false);
 }
 
-FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker)
+FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, const FOfficeDef& Office, FPersonHandle Picker, const TSet<FPersonHandle>* Exclude)
 {
 	const FCity* Cap = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
 	const FPersonHandle King = XWGovernor::GetMonarch(World, Civ);
@@ -732,7 +732,7 @@ FPersonHandle PickForOffice(const FXWWorld& World, FCivilizationHandle Civ, cons
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!IsAdultMortal(P) || P->Civilization != Civ || H == King || P->bProtagonist || GetOffice(World, H) || GovernedCity(World, H, Civ).IsSet()
-			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P)) { continue; }
+			|| FiefOf(World, H) != INDEX_NONE || XWCaptives::IsCaptive(World, H) || ShouldRetire(World, H, *P) || (Exclude && Exclude->Contains(H))) { continue; }   // Exclude：已经被荐去别的缺、还没批的
 		Cands.Add(H);
 	}
 	// 国策：登用试炼制寒门加分；世袭荫庇制有爵人家的子弟加分、能力看得轻
