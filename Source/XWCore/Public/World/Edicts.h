@@ -411,6 +411,8 @@ namespace XWEdicts
 
 	/** 对象候选（人：本国站得住的成年人、有官的在前，`Foreign` 加上见过的别国的人；城：本国的在前；国：别的文明） */
 	XWCORE_API void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictChoice>& Out);
+	/** 对象候选里逐个试一遍（同 FindLegalDraft 试栏与承办人），这一位下不成的把原因写进 Blocked（谕令单灰着写原因）；整道卡在与对象无关的关上时不标 */
+	XWCORE_API void MarkBlockedTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictChoice>& Targets);
 	/** 一栏的候选：照草稿里已经挑的对象（官职看对象能不能任、另一个人排除对象本人……） */
 	XWCORE_API void ListFieldChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, FName Field, const FXWCommand& Draft, TArray<FEdictChoice>& Out);
 	/** 挑了对象、挑了一栏：写进草稿 */
@@ -446,6 +448,8 @@ namespace XWEdicts
 		float GoldAfter = 0.0f;
 		FCityHandle City;
 		float Amount = 0.0f;
+		/** 这一道对对象的效果写出数（罚薪扣多少、恨意加多少）；没有写的为空 */
+		FString Effect;
 	};
 	XWCORE_API FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Command);
 

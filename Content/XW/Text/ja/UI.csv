@@ -527,6 +527,7 @@ UI.Edict.Cancel,キャンセル
 UI.Edict.Back,前へ
 UI.Edict.Next,次へ：発布
 UI.Edict.Picked,選択済み：{Who}
+UI.Edict.PickedActor,担当：{Who}
 UI.Edict.Uses,勅令を1件消費（残り{N}件）
 UI.Edict.NoUse,勅令を消費しない
 UI.Edict.NoTarget,未選択

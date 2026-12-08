@@ -26,7 +26,6 @@ Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯�
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
 Regime,KingGradeLine,3,官职（2.0 落地 B7）：位阶 ≤ 这个（第三位阶以上）与总督由王任免，犹格之国等临世；其余由内政部的主事（没立就是王）
 Regime,RetireLifeShare,0.85,告老：岁数到自己寿命的这么多就告老（超凡者按各自寿命比例；草稿的 65 岁与四维线换成这一条，B7 实现时定）
-Regime,RetireMinAge,50,告老的岁数下限：到了寿命的 RetireLifeShare 还要至少满这么多岁才告老（寿命抽得短的人不在二十多岁就告老；用户 12-08 定）
 Regime,BaseCentralization,0.6,集权：一个机构都没立时；每立一个加 Institutions.csv 的 CentralizationAdd，12 阶全立 0.8（= B7 前各国固定的数；草稿 0.2 起步会让开局各国听令大跌、贪大涨，B7 实现时改成 0.6 起，账 B10 用模型核）
 Regime,OfficialShare,0.1,补缺的上限：本国在任的官（总督不算）不超过本国成年人的这么多（向下取整；人少时不把干活的人都拉去当官，B7 实现时加的占位）
 Regime,PolicyGainerAffection,5,国策（2.0 落地 B7 国策重做，D7-2c）：立的时候表里 Gainers 对王好感 +；撤的时候记恨他们的反过来
@@ -517,6 +516,7 @@ Ultimate,FrenzyMoodLine,60,心境「绝望」「恐惧」「愤怒」任一到�
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）
+Aging,RetireMinAge,50,告老的岁数下限：到了寿命的 RetireLifeShare 还要至少满这么多岁才告老（寿命抽得短的人不在二十多岁就告老；用户 12-08 定）
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
 Aging,DeclineStartShare,0.8333,衰老（2.0 落地 B3-2）：从寿命的这一比例起四维一年年往下掉；凡人寿命中值 60 乘出来 50 岁；超凡者按自己寿命的同一比例
 Aging,DeclinePerYear,0.01,衰老那几年每年四维（当前值）掉几成（占位）

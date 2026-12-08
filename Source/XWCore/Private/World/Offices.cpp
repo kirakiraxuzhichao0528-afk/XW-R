@@ -557,11 +557,11 @@ namespace
 
 	struct FStakeRegistrar { FStakeRegistrar() { XWPolicies::SetStakeholderWriter(&WriteStakeholders); } } GStake;
 
-	/** 这个人该告老了：岁数到了寿命的 `Regime.RetireLifeShare`（超凡者按各自寿命比例），且至少满 `Regime.RetireMinAge` 岁 */
+	/** 这个人该告老了：岁数到了寿命的 `Regime.RetireLifeShare`（超凡者按各自寿命比例），且至少满 `Aging.RetireMinAge` 岁 */
 	bool ShouldRetire(const FXWWorld& World, FPersonHandle H, const FPerson& P)
 	{
 		const float Life = XWAging::GetLifespan(World, H, P);
-		return Life > 0.0f && P.Age >= Life * World.RegimeParams.RetireLifeShare && P.Age >= World.RegimeParams.RetireMinAge;
+		return Life > 0.0f && P.Age >= Life * World.RegimeParams.RetireLifeShare && P.Age >= World.AgingParams.RetireMinAge;
 	}
 }
 

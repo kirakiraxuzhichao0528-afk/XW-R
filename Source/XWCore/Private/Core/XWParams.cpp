@@ -131,7 +131,6 @@ namespace
 		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
 		V.Field(TEXT("KingGradeLine"), P.KingGradeLine);
 		V.Field(TEXT("RetireLifeShare"), P.RetireLifeShare);
-		V.Field(TEXT("RetireMinAge"), P.RetireMinAge);
 		V.Field(TEXT("BaseCentralization"), P.BaseCentralization);
 		V.Field(TEXT("PolicyBaseSlots"), P.PolicyBaseSlots);
 		V.Field(TEXT("OfficialShare"), P.OfficialShare);
@@ -842,6 +841,7 @@ namespace
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
 		V.Field(TEXT("TurnsPerCourt"), P.TurnsPerCourt);
 		V.Field(TEXT("MortalVariance"), P.MortalVariance);
+		V.Field(TEXT("RetireMinAge"), P.RetireMinAge);
 		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
 		V.Field(TEXT("DeclineStartShare"), P.DeclineStartShare);
 		V.Field(TEXT("DeclinePerYear"), P.DeclinePerYear);

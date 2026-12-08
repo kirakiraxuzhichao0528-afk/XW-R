@@ -658,7 +658,7 @@ namespace XWC3DiploImpl
 		TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
 		for (FCivilizationHandle H : Known) { List->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 2.f)[CivRow(H)]; }
 		if (Graph->bFog) { List->AddSlot().AutoHeight().Padding(12.f, 8.f)[Label(XWText::Get(TEXT("UI.Diplo.Fog")), Sans(ESize::S), Line3)]; }
-		if (Known.Num() == 0) { List->AddSlot().AutoHeight().Padding(12.f, 4.f)[Label(XWText::Get(TEXT("UI.Diplo.NoneKnown")), Sans(ESize::S), Dim)]; }   // 空状态：小字、贴着小图
+		// 一国都没接触：右边已写「尚未接触任何国家」，左边不再写一遍   // 空状态：小字、贴着小图
 		TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
 		if (!S().Civ.IsSet())   // 没有认识的国：右边不留整块空白，写一句说明
 		{

@@ -224,14 +224,14 @@ UI.Court.Hub.Seg.Docs.Help,逐份审阅这 5 年呈递的祈愿：批准、驳�
 UI.Court.Hub.Seg.Docs.Flavor,纸上的字，比说出口的话老实。
 UI.Court.Hub.Seg.Summons.Name,召见
 UI.Court.Hub.Seg.Summons.Desc,传召至多 3 人当面商议
-UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后入殿商议；可当场裁决该祈愿
-UI.Court.Hub.Seg.Summons.Flavor,他们会在殿外候着，直到你开口。
+UI.Court.Hub.Seg.Summons.Help,先选择人选，再选择议题（可不选），然后觐见商议；可当场裁决该祈愿
+UI.Court.Hub.Seg.Summons.Flavor,他们会在门外候着，直到你开口。
 UI.Court.Hub.Seg.SmallCouncil.Name,密室小议
 UI.Court.Hub.Seg.SmallCouncil.Desc,选至多 3 人私下商议
 UI.Court.Hub.Seg.SmallCouncil.Help,选几人私下商议；设立律典庭后可当场裁决
 UI.Court.Hub.Seg.SmallCouncil.Flavor,门关上以后，说的话才是真的。
 UI.Court.Hub.Seg.SecretOrder.Name,密令
-UI.Court.Hub.Seg.SecretOrder.Desc,不经朝议下达的敕令
+UI.Court.Hub.Seg.SecretOrder.Desc,不经议事会下达的敕令
 UI.Court.Hub.Seg.SecretOrder.Help,不经圣印院，直接下达秘密敕令
 UI.Court.Hub.Seg.SecretOrder.Flavor,有些事，不必让所有人知道。
 UI.Court.Nobody,无人
@@ -424,8 +424,8 @@ UI.Talk.Send,发言
 UI.Talk.NeedTarget,需要：对象
 UI.Talk.NeedIntent,需要：说法
 UI.Talk.Seats,在场
-UI.Talk.Invite,传人入殿
-UI.Talk.InviteLeft,传人入殿 · 剩 {N} 位
+UI.Talk.Invite,传人觐见
+UI.Talk.InviteLeft,传人觐见 · 剩 {N} 位
 UI.Talk.Notice,公告
 UI.Talk.NoticeEmpty,尚未定调。写一句基调，众人依此发言。
 UI.Talk.Files,文件 {N}
@@ -458,7 +458,7 @@ UI.Talk.AllDone,本次没有要议的祈愿
 UI.Talk.MoreInRack,另有 {N} 份，见右侧祈愿栏
 UI.Talk.Step1,1 选择人选
 UI.Talk.Step2,2 选择议题（可不选）
-UI.Talk.Step3,3 入殿
+UI.Talk.Step3,3 觐见
 UI.Talk.GroupAuthors,呈报人
 UI.Talk.GroupOfficers,教廷重臣（按位阶）
 UI.Talk.More,更多（{N} 人）
@@ -474,8 +474,8 @@ UI.Talk.NoTopic,不设议题
 UI.Talk.NoTopicSub,仅商议，不作裁决
 UI.Talk.ByWho,{Who} 呈报
 UI.Talk.Back,上一步
-UI.Talk.UsesOnEnter,入殿后占用召见 1 次（剩 {N}）
-UI.Talk.Enter,入殿
+UI.Talk.UsesOnEnter,觐见后占用召见 1 次（剩 {N}）
+UI.Talk.Enter,开始觐见
 UI.Talk.KeyRight,右键
 UI.Talk.KeyRightDo,发言 / 人物：操作菜单
 UI.Talk.KeySpace,空格
@@ -527,6 +527,7 @@ UI.Edict.Cancel,取消
 UI.Edict.Back,上一步
 UI.Edict.Next,下一步：下达
 UI.Edict.Picked,已选：{Who}
+UI.Edict.PickedActor,承办：{Who}
 UI.Edict.Uses,占 1 道敕令（还剩 {N} 道）
 UI.Edict.NoUse,不占敕令
 UI.Edict.NoTarget,未选

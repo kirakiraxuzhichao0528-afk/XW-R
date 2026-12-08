@@ -549,6 +549,7 @@ namespace
 		Entry.SubjectName = GodName(World, Yog);
 		Entry.OtherName = XWText::Str(*(TEXT("OracleArcana.") + Card.Arcana.ToString() + TEXT(".Name")));
 		Entry.Id = Card.Arcana;
+		Entry.Count = Card.Court;   // 第几次临世抽的牌：同一张牌名一前一后过期、完成时分得清
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 

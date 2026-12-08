@@ -73,8 +73,11 @@ ChronicleText.GodWarFailed,第{Turn}年、{Other}の{Count}人が星空へ飛ん
 ChronicleText.ShubSlain,第{Turn}年、{Subject}は{Count}人を連れて門をくぐり、星空でシュブ＝ニグラスを討ち果たした。以後、新たな外なる神は現れない。
 ChronicleText.ShubExpeditionLost,第{Turn}年、{Subject}は{Count}人を連れて門をくぐりシュブ＝ニグラスを探したが、誰一人戻らなかった。
 ChronicleText.UltimateCast,第{Turn}年、{Subject}が{Other}を放った。周囲三マスは永遠に姿を変えた。
-ChronicleText.OracleFulfilled,第{Turn}年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
-ChronicleText.OracleExpired,第{Turn}年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
+ChronicleText.OracleFulfilled,第{Turn}年、「{Civ}」は第{Count}回臨世で下された{Subject}の神託「{Other}」を果たした。
+ChronicleText.OracleExpired,第{Turn}年、「{Civ}」は第{Count}回臨世で下された{Subject}の神託「{Other}」を期限までに果たせなかった。
+# 旧存档里没记第几次临世的（Count = 0）照旧写法
+ChronicleText.OracleFulfilled.0,第{Turn}年、「{Civ}」は{Subject}の神託「{Other}」を果たした。
+ChronicleText.OracleExpired.0,第{Turn}年、「{Civ}」は期限までに{Subject}の神託「{Other}」を果たせなかった。
 ChronicleText.OracleBacklash.0,第{Turn}年、{Subject}は「{Civ}」に警告を発した{Other}。
 ChronicleText.OracleBacklash,第{Turn}年、{Subject}は「{Civ}」に第{Count}段階の反動を下した（{Other}）。
 ChronicleText.Preached.Neg1,第{Turn}年、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。

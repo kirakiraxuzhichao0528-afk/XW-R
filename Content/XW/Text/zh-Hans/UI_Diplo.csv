@@ -49,7 +49,7 @@ UI.Diplo.TagSuzerain,宗主
 UI.Diplo.TagDebt,负债
 UI.Diplo.TagPending,待答 {N}
 UI.Diplo.GodLine,主神 {God}
-UI.Diplo.Fog,未接触的国家 · 边境外还有
+UI.Diplo.Fog,边境外还有未接触的国家
 UI.Diplo.NoneKnown,尚未接触任何国家
 UI.Diplo.HeaderLine,统治者 {King} · 首都 {Capital} · 主神 {God}
 UI.Diplo.WarWith,与 {Civ} 之战

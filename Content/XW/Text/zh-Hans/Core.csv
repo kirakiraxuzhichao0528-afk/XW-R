@@ -61,6 +61,9 @@ Command.OccupiedByErrand,正在外出历练，无法抽身
 Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
 Command.MissingPrerequisite,需要：点亮前置的星
+Command.PolicyNeedStar,需要：点亮「{Star}」
+Edict.Estimate.DockPay,停发薪俸 {Years} 年（共 {Gold} 金币）；对化身的恨意 +{Hate}
+Edict.Estimate.Recover,追回 {Gold} 金币进国库；对化身的恨意 +{Hate}
 Command.NoCity,没有该城市
 Command.NoCivilization,下令者不属于任何国家
 Command.NoCivilization2,不属于任何国家的人物不能用此指令建城（无国家者仍会自行聚集建国）
@@ -559,7 +562,7 @@ Doc.Demo.Report.Inner.Concealed,其实收上来 {Tribute}，报少了，剩下�
 Doc.Demo.Report.Inner.Deceived,下面报上来是 {Tribute}，应该没错吧。
 Doc.Demo.Report.EditorInner,改小一点，上面不会知道。
 # 奏章的措辞模板（第一版落地 L3c，占位，先只写中文；大模型写文字在 L8b）
-Memo.ErrandProgress.Said,{Speaker}禀报：{Errand}有了进展（已办到 {Amount}）。
+Memo.ErrandProgress.Said,{Speaker}禀报：{Errand}有了进展（已完成 {Amount}%）。
 Memo.ErrandProgress.Inner.True,照实报的，接着办。
 Memo.ErrandDone.Said,{Speaker}禀报：{Errand}办成了。
 Memo.ErrandDone.Inner.True,总算交差了。
@@ -798,7 +801,7 @@ Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，准了就照派人的�
 # 呈册（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Owner}负责，建议{Suggest}。
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
-Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，殿中怕要争一争照不照规矩。
+Case.Drama.Succession,{Speaker}又道：长子平庸，别的孩子倒能干，教廷里怕要争一争照不照规矩。
 Case.Drama.Overmighty,{Speaker}又道：此人势大，牵一发动全身。
 Case.Drama.Arrears,{Speaker}又道：欠薪的神官不少，怨气正大。
 Case.Suggest.Act.Approve,照所请批准
@@ -874,10 +877,10 @@ Talk.Face.Hedge.Said,仆……或许思虑未周。
 Talk.Face.Hedge.Inner,化身不高兴了，先收一收。
 Talk.Face.Recant.Said,仆失言，请吾神恕罪。
 Talk.Face.Recant.Inner,完了。
-Talk.Show.Irrelevant.Said,殿中一片沉默：这份文书和{Who}那句话不相干。
+Talk.Show.Irrelevant.Said,众人一片沉默：这份文书和{Who}那句话不相干。
 Talk.Show.Backfire.Said,吾神，这份东西……是做过手脚的。
 Talk.Show.Backfire.Inner,化身拿着假账来打人的脸。
-Talk.Show.Leak.Said,满殿的人都明白了：有人在盯着他们。
+Talk.Show.Leak.Said,在场的人都明白了：有人在盯着他们。
 Talk.Show.Plead.Said,仆有罪，请吾神责罚。
 Talk.Show.Plead.Inner,认了还能少受些罪。
 Talk.Show.Recant.Said,是仆记错了，当以这份为准。
@@ -890,7 +893,7 @@ Talk.Propose.Said,仆以为，{Action}。
 Talk.Propose.Inner,这样办对我最好。
 Talk.King.Mute.Said,（吾神命{Who}住口）
 Talk.King.Dismiss.Said,（吾神命{Who}退下）
-Talk.King.Invite.Said,（吾神传{Who}入殿）
+Talk.King.Invite.Said,（吾神传{Who}觐见）
 Talk.King.Notice.Said,（吾神定下调子：{Text}）
 Talk.King.Show.Said,（吾神拿出一份东西，对着{Who}那句话）
 Talk.King.AskAll.Said,（吾神问众人该怎么办）

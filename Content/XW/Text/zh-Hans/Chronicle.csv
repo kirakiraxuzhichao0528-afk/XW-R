@@ -75,8 +75,11 @@ ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空�
 ChronicleText.ShubSlain,第 {Turn} 年，{Subject}带着 {Count} 人穿过门，在星空里终结了莎布·尼古拉斯：从此不再有新的外神。
 ChronicleText.ShubExpeditionLost,第 {Turn} 年，{Subject}带着 {Count} 人穿过门寻找莎布·尼古拉斯，无人生还。
 ChronicleText.UltimateCast,第 {Turn} 年，{Subject}放出了{Other}：方圆三格从此永久改变。
-ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕「{Other}」。
-ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」未能在期限内完成{Subject}的神谕「{Other}」。
+ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}在第 {Count} 次临世降下的神谕「{Other}」。
+ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」未能在期限内完成{Subject}在第 {Count} 次临世降下的神谕「{Other}」。
+# 旧存档里没记第几次临世的（Count = 0）照旧写法
+ChronicleText.OracleFulfilled.0,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕「{Other}」。
+ChronicleText.OracleExpired.0,第 {Turn} 年，「{Civ}」未能在期限内完成{Subject}的神谕「{Other}」。
 ChronicleText.OracleBacklash.0,第 {Turn} 年，{Subject}对「{Civ}」发出警告{Other}。
 ChronicleText.OracleBacklash,第 {Turn} 年，{Subject}对「{Civ}」降下第 {Count} 级反噬：{Other}。
 ChronicleText.Preached.Neg1,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。

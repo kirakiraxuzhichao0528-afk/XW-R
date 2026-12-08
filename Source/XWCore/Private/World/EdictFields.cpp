@@ -419,6 +419,17 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 					if (R != EPolicyResult::Ok && R != EPolicyResult::Locked) { Why = R; break; }
 				}
 				FirstWhy = GetPolicyResultName(Why);
+				if (Why == EPolicyResult::Locked)   // 都没解锁：写出解锁国策最便宜的那颗星（规范 3.5：灰着写缺什么）
+				{
+					const FProgressNode* Best = nullptr;
+					for (const FPolicyDef& P : XWPolicies::GetAll())
+					{
+						const FName Node = World.GetTrees().FindUnlockingNode(EUnlockType::Policy, P.Id);
+						const FProgressNode* N = Node.IsNone() ? nullptr : World.GetTrees().FindNode(Node);
+						if (N && (!Best || N->Cost < Best->Cost)) { Best = N; }
+					}
+					if (Best) { FirstWhy = XWText::Fmt(TEXT("Command.PolicyNeedStar"), TEXT("Star"), FText::FromString(Best->DisplayName)); }
+				}
 			}
 			if (Cs.Num() == 0 && FirstWhy.IsEmpty()) { FirstWhy = XWText::Fmt(TEXT("Edict.Field.NoChoice"), TEXT("Field"), XWText::Get(*(TEXT("Edict.Field.Name.") + Fields[Index].ToString()))); }
 			int32 Tried = 0;
@@ -651,4 +662,23 @@ bool FindLegalDraft(const FXWWorld& World, FCivilizationHandle Civ, const FEdict
 	}
 	return false;
 }
+
+void MarkBlockedTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, TArray<FEdictChoice>& Targets)
+{
+	if (IsExpand(Def.Id) || Def.Id == FName(TEXT("GodWar")) || Def.Id == FName(TEXT("ShubExpedition"))) { return; }   // 这几道的候选是清单，不是对象
+	TArray<FName> Fields;
+	PickableFields(Def, Fields);
+	FXWCommand Base;
+	if (Has(Def, FAmount) || Def.Gold > 0.0f || Def.Kind == FName(TEXT("Kind.Grant")) || Def.Kind == FName(TEXT("Kind.Purchase"))) { Base.Amount = TryAmount(World, Civ); }
+	if (!Shared::CheckGlobal(World, Def, MakeCommand(World, Def, Base)).bOk) { return; }   // 整道下不了（临世外、次数用完、冷却）：卡上已写，不逐个标
+	for (FEdictChoice& T : Targets)
+	{
+		if (!T.Blocked.IsEmpty()) { continue; }
+		FXWCommand Draft = Base;
+		ApplyTarget(Def, T, Draft);
+		FString Why;
+		if (!TryFields(World, Civ, Def, Fields, 0, Draft, nullptr, Why) && !Why.IsEmpty()) { T.Blocked = FText::FromString(Why); }
+	}
+}
+
 }

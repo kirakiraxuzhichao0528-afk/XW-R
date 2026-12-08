@@ -58,6 +58,9 @@ Command.OccupiedByErrand,修行中のため動かせない
 Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,必要：前提の星の点灯
+Command.PolicyNeedStar,必要：「{Star}」を灯す
+Edict.Estimate.DockPay,俸給を{Years}年停止（計{Gold}金貨）。化身への憎しみ +{Hate}
+Edict.Estimate.Recover,{Gold}金貨を国庫へ回収。化身への憎しみ +{Hate}
 Command.NoCity,その都市はない
 Command.NoCivilization,命令する人がどの国にも属していない
 Command.NoCivilization2,どの国にも属さない人はこの命令で都市を築けない（国のない人は自分たちで集まって国を興す）
@@ -827,7 +830,7 @@ Memo.ErrandFailed.Inner.True,力及ばずだった。
 Memo.ErrandFailed.Said,{Speaker}より謝罪：{Errand}を果たせませんでした。我が神、どうか罰を。
 Memo.ErrandFailed.Said.Concealed,{Speaker}より報告：{Errand}に少々曲折があり、まだ結果が出ておりません。
 Memo.ErrandProgress.Inner.True,ありのまま報告した。引き続きやる。
-Memo.ErrandProgress.Said,{Speaker}より報告：{Errand}が進みました（{Amount} まで達成）。
+Memo.ErrandProgress.Said,{Speaker}より報告：{Errand}が進みました（進捗{Amount}%）。
 Memo.EvaluationReport.Said,{Speaker}より今年の考課を奉ります。
 Memo.FactionFeud.Said,{Speaker}が{Target}を逆に訴える：徒党を組んで人を攻撃しております。罷免を。
 Memo.FactionPetition.Dismiss,{Who}の罷免

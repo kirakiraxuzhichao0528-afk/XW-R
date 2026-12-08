@@ -490,6 +490,7 @@ namespace XWC3EdictImpl
 		if (!W) { return; }
 		XWEdicts::ListTargets(*W, XWC3Court::YogCiv(), D, Out);
 		if (Max > 0 && Out.Num() > Max) { Out.SetNum(Max); }
+		XWEdicts::MarkBlockedTargets(*W, XWC3Court::YogCiv(), D, Out);   // 对这一位下不成的灰着写原因（W1：对象列表里做不了的人要标出来）
 	}
 	bool HasTargetColumn(const FEdictDef& D) { return D.Target != EEdictTarget::None || D.Fields.Contains(DeceasedField); }
 	/** 要挑的栏（金额在更多条件里、别国的人与全体官员不用挑、故人就是对象） */
@@ -633,6 +634,7 @@ namespace XWC3EdictImpl
 		{
 			V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(XWTheme::Fmt(TEXT("UI.Edict.Landing"), TEXT("City"), CityName(E.City), TEXT("Amount"), XWText::Int(FMath::RoundToInt(E.Amount)), TEXT("A"), XWText::Int(FMath::RoundToInt(E.GoldBefore)), TEXT("B"), XWText::Int(FMath::RoundToInt(E.GoldAfter))), Sans(ESize::M), Col)];
 		}
+		if (!E.Effect.IsEmpty()) { V->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(E.Effect), Sans(ESize::M), Col, true, 360.f)]; }   // 对对象的效果写出数
 		V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 0.f)[Label(XWText::Get(TEXT("UI.Edict.Approx")), Sans(ESize::ExtraSmall), DimCol)];
 		return V;
 	}
@@ -1032,9 +1034,10 @@ namespace XWC3EdictImpl
 			for (const FChoice& Ch : Cs)
 			{
 				const bool bPicked = (Ch.Person.IsSet() && Ch.Person == Draft().Target) || (Ch.City.IsSet() && Ch.City == Draft().TargetCity) || (Ch.Civ.IsSet() && Ch.Civ == Draft().TargetCiv);
+				const bool bBlocked = !Ch.Blocked.IsEmpty() && !bPicked;   // 下不成的灰着写原因、点不了（已挑的照常显示）
 				L->AddSlot().AutoHeight().Padding(0.f, 2.f)
 				[
-					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).OnClicked_Lambda([Ch]() { SetTarget(Ch); Refresh(); return FReply::Handled(); })
+					SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).IsEnabled(!bBlocked).OnClicked_Lambda([Ch]() { SetTarget(Ch); Refresh(); return FReply::Handled(); })
 					[
 						SNew(SOverlay)
 						+ SOverlay::Slot()[Fill(bPicked ? RedTab : Panel2)]
@@ -1042,8 +1045,8 @@ namespace XWC3EdictImpl
 						+ SOverlay::Slot().Padding(FMargin(14.f, 6.f))
 						[
 							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bPicked ? GoldLight : Cream)]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(Ch.Sub, Sans(ESize::ExtraSmall), Dim)]
+							+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Label(Ch.Name, Kai(ESize::L, true), bBlocked ? Dim : bPicked ? GoldLight : Cream)]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(bBlocked ? Ch.Blocked : Ch.Sub, Sans(ESize::ExtraSmall), bBlocked ? Bad : Dim, bBlocked, 180.f)]
 						]
 					]
 				];
@@ -1220,9 +1223,28 @@ namespace XWC3EdictImpl
 				MoreBox->AddSlot().AutoHeight().Padding(0.f, 3.f)[SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(80.f)[Label(XWText::Get(TEXT("UI.Edict.FieldBudget")), Sans(ESize::M), Dim)]] + SHorizontalBox::Slot().AutoWidth()[Number([]() { return Draft().Amount; }, [](float X) { Draft().Amount = X; }, 50.f, Cream)]];
 			}
 			const bool bReady = TargetSet(*D) && FieldsSet(*D) && (!NeedsActor(*D) || Draft().Actor.IsSet()) && (!bExpand || Candidates().IsValidIndex(CandPick()));
+			// 已选：对象 · 各栏挑的（圣职、职守……）· 承办人，原来只写人，看着像栏没选上
+			TArray<FText> PickedParts;
+			if (D->Target != EEdictTarget::None && TargetSet(*D)) { PickedParts.Add(TargetText(*D)); }
+			if (const FXWWorld* PW = XWC3Court::World())
+			{
+				TArray<FName> Fs;
+				PickFields(*D, Fs);
+				for (FName F : Fs)
+				{
+					TArray<FChoice> Cs;
+					XWEdicts::ListFieldChoices(*PW, XWC3Court::YogCiv(), *D, F, Draft(), Cs);
+					for (const FChoice& Ch : Cs) { if (XWEdicts::IsPicked(*D, F, Ch, Draft())) { PickedParts.Add(Ch.Name); break; } }
+				}
+			}
+			if (NeedsActor(*D) && Draft().Actor.IsSet()) { PickedParts.Add(XWTheme::Fmt(TEXT("UI.Edict.PickedActor"), TEXT("Who"), PersonName(Draft().Actor))); }
 			FText Picked = FText::GetEmpty();
-			if (NeedsActor(*D) && Draft().Actor.IsSet()) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), PersonName(Draft().Actor)); }
-			else if (D->Target != EEdictTarget::None && TargetSet(*D)) { Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), TargetText(*D)); }
+			if (PickedParts.Num() > 0)
+			{
+				FString Joined;
+				for (const FText& Pt : PickedParts) { Joined += (Joined.IsEmpty() ? TEXT("") : TEXT(" · ")) + Pt.ToString(); }
+				Picked = XWTheme::Fmt(TEXT("UI.Edict.Picked"), TEXT("Who"), FText::FromString(Joined));
+			}
 			return SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[Chips()]
 				+ SVerticalBox::Slot().FillHeight(1.f)[Cols]
@@ -1254,15 +1276,17 @@ namespace XWC3EdictImpl
 			using namespace XWTheme;
 			using namespace XWC3;
 			const FObedienceVerdict Vd = Judge(Draft().Actor);
+			const FPendingBargain* Pending = AnswerOnly() ? W->PendingBargains.Find(Draft().Actor) : nullptr;   // 只答时照记着的条件写，不另算
+			const EObedience Shown = Pending ? EObedience::Bargain : Vd.Answer;   // 记着条件的就是「有条件」，不照重判的写成拖延
 			TSharedRef<SVerticalBox> A = SNew(SVerticalBox);
 			A->AddSlot().AutoHeight()
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[SNew(SLamp).Color(VerdictColor(Vd.Answer))]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.AttitudeLine"), TEXT("Who"), PersonName(Draft().Actor), TEXT("Word"), VerdictWord(Vd.Answer)), Sans(ESize::M), Cream)]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)[SNew(SLamp).Color(VerdictColor(Shown))]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(XWTheme::Fmt(TEXT("UI.Edict.AttitudeLine"), TEXT("Who"), PersonName(Draft().Actor), TEXT("Word"), VerdictWord(Shown)), Sans(ESize::M), Cream)]
 			];
-			if (!Vd.Text.IsEmpty() && Vd.Answer != EObedience::Obey) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Vd.Text), Sans(ESize::S), Dim, true, 400.f)]; }
-			const FPendingBargain* Pending = AnswerOnly() ? W->PendingBargains.Find(Draft().Actor) : nullptr;   // 只答时照记着的条件写，不另算
+			// 规则层的说明句凡不是拒绝都写成「拖延未动」：开条件时只写条件那句，不和拖延叠着（P-122）
+			if (!Vd.Text.IsEmpty() && Vd.Answer != EObedience::Obey && Shown != EObedience::Bargain) { A->AddSlot().AutoHeight().Padding(0.f, 3.f, 0.f, 0.f)[Label(FText::FromString(Vd.Text), Sans(ESize::S), Dim, true, 400.f)]; }
 			if (Vd.Answer == EObedience::Bargain || Pending)
 			{
 				TArray<FBargainTerm> Terms;

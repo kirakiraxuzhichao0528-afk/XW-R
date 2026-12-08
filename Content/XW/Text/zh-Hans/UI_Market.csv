@@ -14,9 +14,9 @@ UI.Market.GroupLeaf,理性之叶
 UI.Market.GroupMaps,宝图与图纸抄本
 UI.Market.GroupLuxury,奇珍
 UI.Market.GroupStrategic,战略资源
-UI.Market.GroupSummary,本国可用 {Need} 件 · 共 {N} 件 · 最低 {Low} 金币
+UI.Market.GroupSummary,本国有人需要 {Need} 件 · 共 {N} 件 · 最低 {Low} 金币
 UI.Market.HeldBack,另有 {N} 片保留用于晋升
-UI.Market.CapitalHas,首都有 {List}
+UI.Market.CapitalHas,首都库存：{List}
 UI.Market.ColName,名称
 UI.Market.ColCity,城
 UI.Market.ColConsign,寄卖

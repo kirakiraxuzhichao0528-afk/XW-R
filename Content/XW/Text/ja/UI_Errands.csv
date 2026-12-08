@@ -44,7 +44,7 @@ UI.Errands.TargetTile,対象マス
 UI.Errands.HeadActive,第{Start}年に発布 · 期限 第{End}年
 UI.Errands.HeadDone,第{Start}年に発布 · 第{End}年に完了
 UI.Errands.BlockProgress,進捗
-UI.Errands.ProgressEta,第{N}年末に納品見込み · 第{Seg}段階
+UI.Errands.ProgressEta,第{N}年末に納品見込み · 進捗{Pct}%
 UI.Errands.ProgressWalk,進捗は担当者の行程次第
 UI.Errands.ProgressStalled,進展なし
 UI.Errands.Seg0,出発

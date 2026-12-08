@@ -929,6 +929,21 @@ FEdictEstimate Estimate(const FXWWorld& World, FCivilizationHandle Civ, const FX
 		E.Budget = E.GoldBefore >= Need * 1.5f ? FName(TEXT("Enough")) : E.GoldBefore >= Need ? FName(TEXT("Tight")) : FName(TEXT("Short"));
 	}
 	E.City = Command.TargetCity.IsSet() ? Command.TargetCity : Command.City;
+	if (Command.Target.IsSet())   // 对人的赏罚写出数（照文明：预计要有数，不只写「立即生效」）
+	{
+		const FRevenueParams& RP = XWParams::Get<FRevenueParams>();
+		const int32 PerYear = FMath::Max(1, World.AgingParams.TurnsPerYear);
+		if (Def->Id == FName(TEXT("DockPay")))
+		{
+			const float Lost = XWRevenue::GetSalary(World, Command.Target) * FMath::CeilToInt(RP.DockPayYears * PerYear);
+			E.Effect = XWText::Fmt(TEXT("Edict.Estimate.DockPay"), TEXT("Years"), XWText::Int(FMath::RoundToInt(RP.DockPayYears)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Lost)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(RP.DockPayHatred)));
+		}
+		else if (Def->Id == FName(TEXT("Recover")))
+		{
+			const float Take = FMath::Min(XWRevenue::GetExposed(World, Command.Target), FMath::Max(0.0f, XWHoldings::Get(World, FHolder::OfPerson(Command.Target), EYieldType::Gold)));
+			E.Effect = XWText::Fmt(TEXT("Edict.Estimate.Recover"), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Take)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(RP.RecoverHatred)));
+		}
+	}
 	return E;
 }
 

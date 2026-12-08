@@ -558,7 +558,7 @@ namespace XWC3ErrandsImpl
 			{
 				const float Per = XWErrands::GetProgressPerTurn(W, *E);
 				const int32 Turns = Per > 0.f ? FMath::CeilToInt((100.f - E->Progress) / Per) : 0;
-				Sum = Per > 0.f ? XWTheme::Fmt(TEXT("UI.Errands.ProgressEta"), TEXT("N"), Int(YearOf(W, W.GetCurrentTurn() + Turns)), TEXT("Seg"), Int(E->Stage)) : T(TEXT("UI.Errands.ProgressStalled"));
+				Sum = Per > 0.f ? XWTheme::Fmt(TEXT("UI.Errands.ProgressEta"), TEXT("N"), Int(YearOf(W, W.GetCurrentTurn() + Turns)), TEXT("Pct"), Int(FMath::RoundToInt(E->Progress))) : T(TEXT("UI.Errands.ProgressStalled"));   // 写已完成几成，不写「第 0 段」（段号从 0 数，玩家看不懂）
 			}
 			TSharedRef<SVerticalBox> P = SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Segments(FMath::Clamp(E->Stage, 0, 4))]

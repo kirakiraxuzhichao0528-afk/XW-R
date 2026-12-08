@@ -347,7 +347,7 @@ namespace XWC3MarketImpl
 				for (const FConsignment& Cn : W.Commerce.Consignments) { if (Cn.Item == R.Item) { Seller = Cn.Seller; break; } }
 				TSharedRef<SHorizontalBox> NameCell = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label(ItemName(W, R.Item), Sans(ESize::M), Cream)];
 				if (R.bNeed) { NameCell->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8.f, 0.f)[SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(FSlateColor(RedDark)).Padding(FMargin(6.f, 1.f))[Label(T(TEXT("UI.Market.Needed")), Sans(ESize::ExtraSmall), Cream)]]; }
-				TSharedRef<SWidget> ConsignCell = Label(FText::GetEmpty(), Sans(ESize::M), Dim);
+				TSharedRef<SWidget> ConsignCell = Label(FText::FromString(TEXT("—")), Sans(ESize::M), Dim);   // 城里自己的货，不是谁寄卖的：写横线，不留空格（看着像没加载出来）
 				if (Seller.IsSet())
 				{
 					ConsignCell = SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Label(T(TEXT("UI.Market.Consigned")), Sans(ESize::M), Dim)] + SHorizontalBox::Slot().AutoWidth().Padding(4.f, 0.f)[PersonLink(W, Seller)];

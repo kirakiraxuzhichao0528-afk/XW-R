@@ -44,7 +44,7 @@ UI.Errands.TargetTile,目标地块
 UI.Errands.HeadActive,第 {Start} 年下达 · 期限第 {End} 年
 UI.Errands.HeadDone,第 {Start} 年下达 · 第 {End} 年完成
 UI.Errands.BlockProgress,进度
-UI.Errands.ProgressEta,预计第 {N} 年末交付 · 第 {Seg} 段
+UI.Errands.ProgressEta,预计第 {N} 年末交付 · 已完成 {Pct}%
 UI.Errands.ProgressWalk,进度取决于承办人的行程
 UI.Errands.ProgressStalled,暂无进展
 UI.Errands.Seg0,启程
