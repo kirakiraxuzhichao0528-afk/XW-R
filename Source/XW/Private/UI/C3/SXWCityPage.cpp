@@ -1327,15 +1327,17 @@ namespace XWC3CityImpl
 		const FString Full = PersonName(W, P).ToString();
 		const bool bSplit = X && !X->Name.IsEmpty() && Full.Len() > X->Name.Len() && Full.StartsWith(X->Name);
 		const FText Main = bSplit ? FText::FromString(X->Name) : FText::FromString(Full);
-		const FString Qual = bSplit ? Full.RightChop(X->Name.Len()) : FString();
+		FString Qual = bSplit ? Full.RightChop(X->Name.Len()) : FString();
+		Qual.TrimStartAndEndInline();
+		if (Qual.StartsWith(TEXT("\uFF08")) && Qual.EndsWith(TEXT("\uFF09"))) { Qual = Qual.Mid(1, Qual.Len() - 2); }   // 第二行本来就是附注：去掉全角括号，「投山仙人家」五个字放得下一行
 		return Clickable(
-			SNew(SBox).WidthOverride(76.f)
+			SNew(SBox).WidthOverride(88.f)   // 76 → 88：家名五个字一行放下，不在词中间断
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[XWC3Portrait::Make(P, Frame, Dim, 52.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Main, Sans(ESize::ExtraSmall), Cream, true, 74.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Qual.IsEmpty() ? SNullWidget::NullWidget : Label(FText::FromString(Qual), Sans(ESize::ExtraSmall), Dim, true, 74.f)]
-				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::ExtraSmall), Dim, true, 74.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Label(Main, Sans(ESize::ExtraSmall), Cream, true, 86.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Qual.IsEmpty() ? SNullWidget::NullWidget : Label(FText::FromString(Qual), Sans(ESize::ExtraSmall), Dim, true, 86.f)]
+				+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)[Sub.IsEmpty() ? SNullWidget::NullWidget : Label(Sub, Sans(ESize::ExtraSmall), Dim, true, 86.f)]
 			],
 			FSimpleDelegate::CreateLambda([P]() { SelectPerson(P); }), [P]() { return PersonMenu(P); });
 	}

@@ -73,13 +73,13 @@ UI.City.YieldFlavor.Science,书库的灯熄得一年比一年晚。
 UI.City.YieldFlavor.Culture,歌谣先于界碑走到边上。
 UI.City.YieldFlavor.Divinity,祷声在夜里最齐。
 UI.City.BlockSources,来源
-UI.City.SrcSummary,耕地 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
+UI.City.SrcSummary,地块 {Tiles} 格 · 楼 {Buildings} 栋 · 商路 {Routes}
 UI.City.SrcMoralePenalty,民心{Level}，非粮产出 −{Pct}%
 UI.City.SrcHead,来源
-UI.City.Src.Tiles,耕地 {N} 格与市中心
+UI.City.Src.Tiles,城外地块 {N} 格与市中心
 UI.City.Src.Center,市中心
 UI.City.Src.Specialist,在岗人员加成
-UI.City.Src.TileBonus,耕地加成
+UI.City.Src.TileBonus,地块加成
 UI.City.Src.Other,其余加成
 UI.City.Src.Morale,民心{Level}
 UI.City.Src.Resist,抵抗
@@ -149,7 +149,7 @@ UI.City.MoraleHead,{Level} {N}（较去年{Delta}）
 UI.City.MoraleBetter,好转 {N} 档
 UI.City.MoraleWorse,恶化 {N} 档
 UI.City.MoraleSame,持平
-UI.City.MoraleSummary,倾向 {Civ}：倒戈风险 {Risk}　信奉其他神 {Cult}%
+UI.City.MoraleSummary,倾向 {Civ} · 倒戈风险 {Risk} · 信奉其他神 {Cult}%
 UI.City.RiskNone,无
 UI.City.RiskLow,低
 UI.City.RiskHigh,高
@@ -178,7 +178,7 @@ UI.City.BlockWork,今年的工作
 UI.City.NoIdle,无人空闲
 UI.City.IdleN,空闲 {N} 人
 UI.City.WorkSummary,共 {N} 人 · 今年迁入 {In} · 迁出 {Out}
-UI.City.GroupFarm,耕地
+UI.City.GroupFarm,城外地块
 UI.City.GroupBuilding,楼内工作
 UI.City.GroupErrand,差事与途中
 UI.City.GroupIdle,空闲与未成年

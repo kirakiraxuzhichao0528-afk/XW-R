@@ -73,13 +73,13 @@ UI.City.YieldFlavor.Science,書庫の灯は年ごとに遅くまで灯ってい�
 UI.City.YieldFlavor.Culture,歌は境界石より先に辺境へ着く。
 UI.City.YieldFlavor.Divinity,祈りの声は夜にいちばん揃う。
 UI.City.BlockSources,内訳
-UI.City.SrcSummary,耕地{Tiles}マス · 建物{Buildings}棟 · 商路{Routes}
+UI.City.SrcSummary,区画{Tiles}マス · 建物{Buildings}棟 · 商路{Routes}
 UI.City.SrcMoralePenalty,民心{Level}、食料以外の産出 −{Pct}%
 UI.City.SrcHead,内訳
-UI.City.Src.Tiles,耕地{N}マスと都心
+UI.City.Src.Tiles,城外の区画{N}マスと都心
 UI.City.Src.Center,都心
 UI.City.Src.Specialist,就業者による加算
-UI.City.Src.TileBonus,耕地による加算
+UI.City.Src.TileBonus,区画による加算
 UI.City.Src.Other,その他の加算
 UI.City.Src.Morale,民心{Level}
 UI.City.Src.Resist,抵抗
@@ -149,7 +149,7 @@ UI.City.MoraleHead,{Level} {N}（前年比：{Delta}）
 UI.City.MoraleBetter,{N}段階改善
 UI.City.MoraleWorse,{N}段階悪化
 UI.City.MoraleSame,変わらず
-UI.City.MoraleSummary,傾倒先：{Civ}　寝返りの危険：{Risk}　他の神の信者{Cult}%
+UI.City.MoraleSummary,傾倒先 {Civ}・寝返りの危険 {Risk}・他の神の信者{Cult}%
 UI.City.RiskNone,なし
 UI.City.RiskLow,低
 UI.City.RiskHigh,高
@@ -178,7 +178,7 @@ UI.City.BlockWork,今年の仕事
 UI.City.NoIdle,手の空いた者はいない
 UI.City.IdleN,手空き{N}人
 UI.City.WorkSummary,計{N}人 · 今年の移入{In} · 移出{Out}
-UI.City.GroupFarm,耕地
+UI.City.GroupFarm,城外の区画
 UI.City.GroupBuilding,建物内の仕事
 UI.City.GroupErrand,任務と移動中
 UI.City.GroupIdle,手空きと未成年
