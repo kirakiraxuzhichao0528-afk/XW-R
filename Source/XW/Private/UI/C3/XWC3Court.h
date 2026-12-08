@@ -34,7 +34,7 @@ namespace XWC3Court
 	FText KindName(const FDocCase& Case);
 	/** 一份祈愿的短名（第一本奏章事由的 `MemorialCauses.<事由>.Short`）：祈愿牌、栏、奏章纸标题、结束确认都用它；没有就退回案类名 */
 	FText ShortName(const FDocCase& Case);
-	/** 主题叫什么（人、城、国名；机构主题照机构名）；没有主题返回空 */
+	/** 主题叫什么（人、城、国名；机构、圣职主题照机构名、圣职名）；没有主题返回空 */
 	FText SubjectName(const FDocCase& Case);
 	/** 议题名「短名 · 当事人」：当事人照主题，没有主题（交差之类）写递的人；都没有只写短名（议事会的祈愿钮、议题行） */
 	FText TopicName(const FDocCase& Case);

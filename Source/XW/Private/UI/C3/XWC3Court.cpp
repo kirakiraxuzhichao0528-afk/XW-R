@@ -146,7 +146,12 @@ namespace XWC3Court
 		const FXWWorld* W = World();
 		if (!W) { return FText::GetEmpty(); }
 		if (Case.Subject.IsSet()) { return FText::FromString(XWNetwork::GetNodeName(*W, Case.Subject)); }
-		if (!Case.SubjectKey.IsNone()) { return XWText::Get(*(TEXT("Institutions.") + Case.SubjectKey.ToString() + TEXT(".Name"))); }
+		if (!Case.SubjectKey.IsNone())   // 主题是机构或圣职（荐人的主题是 Office.X，名字在 Offices.Office.X.Name）
+		{
+			const FString Key = Case.SubjectKey.ToString();
+			const FString Inst = TEXT("Institutions.") + Key + TEXT(".Name"), Office = TEXT("Offices.") + Key + TEXT(".Name");
+			return XWText::Has(*Inst) ? XWText::Get(*Inst) : XWText::Has(*Office) ? XWText::Get(*Office) : FText::FromString(Key);
+		}
 		return FText::GetEmpty();
 	}
 

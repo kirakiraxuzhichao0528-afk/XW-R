@@ -32,6 +32,7 @@
 #include "World/Offices.h"
 #include "World/XWWorld.h"
 #include "Game/XWGameLog.h"
+#include "Widgets/Text/STextBlock.h"
 
 namespace XWC3DocsImpl
 {
@@ -187,7 +188,8 @@ namespace XWC3DocsImpl
 					[
 						SNew(SVerticalBox)
 						+ SVerticalBox::Slot().AutoHeight()[Label(ActName(Act), NF, bEnabled ? Cream : Off)]
-						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim) : Label(Why, Sans(ESize::ExtraSmall), Bad, true, 270.f)]   // 用不了时原因顶替副标题（挤在右边会把副标题切断）
+						+ SVerticalBox::Slot().AutoHeight()[bEnabled ? Label(ActSmall(Act), Sans(ESize::S), Dim)
+							: StaticCastSharedRef<SWidget>(SNew(STextBlock).Text(Why).Font(Sans(ESize::ExtraSmall)).ColorAndOpacity(FSlateColor(Bad)).OverflowPolicy(ETextOverflowPolicy::Ellipsis))]   // 用不了时原因顶替副标题，只占一行（折成三行会盖住下一颗印、点不到）；整句写在悬停的说明框
 					]
 				]
 			];
@@ -324,7 +326,7 @@ namespace XWC3DocsImpl
 					+ SOverlay::Slot().VAlign(VAlign_Center).Padding(FMargin(30.f, 0.f))[Label(XWC3Court::ShortName(C), TF, Cream)]
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 18.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(From)), Sans(ESize::L), Dim)]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 18.f)[Label(XWTheme::Fmt(TEXT("UI.Memorials.ReporterLine"), TEXT("Who"), FText::FromString(From)), Sans(ESize::L), Dim, true, 420.f)]   // 折行宽让开右上圆托（84 宽），长的呈报人一行不被盖
 			+ SVerticalBox::Slot().AutoHeight()[Body]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 18.f, 0.f, 12.f)[SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(FCoreStyle::Get().GetBrush("WhiteBrush")).ColorAndOpacity(FSlateColor(WoodLine))]];
 		if (!C.Suggest.IsNone())
@@ -388,6 +390,7 @@ namespace XWC3DocsImpl
 		}
 		const XWCases::FCasePreview P = XWCases::Preview(*W, C->Thread, A, Chosen());
 		V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(XWTheme::Fmt(TEXT("UI.Docs.HowTitle"), TEXT("Act"), ActName(A)), Kai(ESize::ExtraLarge, true), Gold)];
+		if (FText Why; !CanUse(A, Why) && !Why.IsEmpty()) { V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Label(Why, Sans(ESize::M), Bad, true, 380.f)]; }   // 印上只露一行，整句写这里
 		auto Row = [&V](const TCHAR* Key, const FString& S, const FLinearColor& Col)
 		{
 			if (S.IsEmpty()) { return; }
@@ -550,7 +553,7 @@ namespace XWC3DocsImpl
 			TSharedRef<SOverlay> Page = SNew(SOverlay);
 			if (C)
 			{
-				Page->AddSlot()[Abs(288.f, 84.f, Paper(*C))];
+				Page->AddSlot()[Abs(288.f, Year() ? 84.f : 108.f, Paper(*C))];   // 临世里左上有切换条（到 147）：文书下移 24，标题牌不被压
 				FSlateFontInfo NF = Kai(ESize::ExtraLarge, true);
 				Page->AddSlot()[Abs(52.f, 552.f, SNew(SButton).ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(0.f)
 					.OnClicked_Lambda([]() { Next(1); return FReply::Handled(); })
