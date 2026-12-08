@@ -553,6 +553,20 @@ namespace
 
 void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch) { Dispatches().Add(EdictId, Dispatch); }
 
+namespace
+{
+	/** 差遣外派没带格、登记方会填的：填一份（批准神迹祈愿时当场挑一队）；不用填返回 false，填不出 OutFail */
+	bool FillDispatch(const FXWWorld& World, const FXWCommand& C, FXWCommand& Out, FCommandResult& OutFail)
+	{
+		const FEdictDispatch* D = C.Verb == ECommandVerb::IssueEdict ? Dispatches().Find(C.Id) : nullptr;
+		if (!D || !D->Fill || C.Tiles.Num() > 0 || C.Targets.Num() > 0) { return false; }
+		Out = C;
+		if (!D->Fill(World, Out)) { OutFail = Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTeam")); return true; }
+		OutFail = Ok();
+		return true;
+	}
+}
+
 namespace { TMap<FName, void (*)(FXWWorld&, const FXWCommand&)>& AfterExecute() { static TMap<FName, void (*)(FXWWorld&, const FXWCommand&)> M; return M; } }
 
 void SetAfterExecute(FName EdictId, void (*Fn)(FXWWorld& World, const FXWCommand& Command)) { AfterExecute().Add(EdictId, Fn); }
@@ -610,6 +624,11 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		FXWCommand Plain = C;
 		Plain.Amends = INDEX_NONE;
 		return Check(World, Plain);
+	}
+	{
+		FXWCommand Filled;
+		FCommandResult FillR;
+		if (FillDispatch(World, C, Filled, FillR)) { return FillR.bOk ? Check(World, Filled) : FillR; }
 	}
 	if (C.Targets.Num() == 0) { return CheckOne(World, C); }
 	const FEdictDef* Def = Find(C.Id);
@@ -669,6 +688,11 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		const FCommandResult R = Execute(World, Plain);
 		if (R.bOk && AmendDone()) { AmendDone()(World, C.Amends, C.Issuer); }
 		return R;
+	}
+	{
+		FXWCommand Filled;
+		FCommandResult FillR;
+		if (FillDispatch(World, C, Filled, FillR)) { return FillR.bOk ? Execute(World, Filled) : FillR; }
 	}
 	if (C.Targets.Num() == 0) { return ExecuteOne(World, C, true); }
 	const FEdictDef* Def = Find(C.Id);   // 一道几个目标：整道只记一次（占次数、冷却、过审）；金币按目标数扣

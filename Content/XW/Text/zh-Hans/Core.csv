@@ -117,6 +117,7 @@ Command.EdictNoDivinity,需要：国库神性
 Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）。可许诺换票、施压或强行下达
 Command.EdictNoTarget,需要：有效的目标
 Command.EdictNoTile,需要：可营建的地块
+Command.EdictNoTeam,眼下挑不出能去这一处的队伍
 Command.EdictNotOurs,只能用于：本国人物（化身除外）
 Command.EdictNoAppeasement,需要：首都库中的这件理性之叶
 Command.EdictAlreadyFavorite,已是宠臣
@@ -792,7 +793,7 @@ Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
 Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，仆荐{Target}，请吾神定夺。
 Memo.Retire.Said,{Speaker}年老告退，恳请吾神念其多年辛劳。
 Memo.GraftLead.Said,{Speaker}告{Target}：巡查查实他有意瞒报，怕有贪墨。
-Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，仆荐{Target}领人去闯。
+Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，准了就照派人的规矩挑一队去闯。
 # 呈册（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Owner}负责，建议{Suggest}。
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
@@ -1022,7 +1023,7 @@ Memo.Recommend.Brief,荐人补一个空缺
 Memo.InstitutionHead.Brief,机构的主事还空着，荐了一位人选
 Memo.Retire.Brief,年老告退，求吾神体恤
 Memo.GraftLead.Brief,巡查查实有人瞒报，怕有贪墨
-Memo.WonderOpen.Brief,找到了神迹，荐一位领人去闯
+Memo.WonderOpen.Brief,找到了神迹，请示派不派一队去闯
 Memo.PeerSuccession.Brief,父亲过世，求准承袭封地
 Memo.DraftOrder.Brief,奉命为这一份拟好了敕令
 Memo.WarPlea.Brief,敌国欺人太甚，请求出兵讨伐

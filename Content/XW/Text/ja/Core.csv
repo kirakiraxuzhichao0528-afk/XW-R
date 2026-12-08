@@ -114,6 +114,7 @@ Command.EdictNoDivinity,必要：国庫の神性
 Command.EdictRejected,審議で否決：賛成{Yes}、反対{No}（{Against}）。約束で票を得る・圧力をかける・強行発布のいずれか
 Command.EdictNoTarget,必要：有効な対象
 Command.EdictNoTile,必要：建設できるマス
+Command.EdictNoTeam,いまこの地へ向かえる隊を組めない
 Command.EdictNotOurs,対象は自国の者のみ（化身を除く）
 Command.EdictNoAppeasement,必要：首都の庫にあるその理性の葉
 Command.EdictAlreadyFavorite,すでに寵臣
@@ -893,7 +894,7 @@ Memo.WarDeclared.Inner.True,戦になる。早く備えねば。
 Memo.WarDeclared.Said,{Speaker}より急報：{Civ}が我が国に宣戦しました。
 Memo.WarDeclared.Said.Concealed,{Speaker}より報告：{Civ}が近ごろ不穏です。
 Memo.WarPlea.Said,{Speaker}の請戦：{Civ}の侮りは目に余ります。僕が兵を率いて討ちとうございます。
-Memo.WonderOpen.Said,{Speaker}より伺い：{Site}を見つけました。{Target}に一隊を率いて挑ませてはいかがでしょう。
+Memo.WonderOpen.Said,{Speaker}より伺い：{Site}を見つけました。お許しあらば、慣例どおり一隊を選んで挑ませます。
 Memo.YearReport.Inner.Concealed,本当は {Amount} 変わったが、半分報告すれば十分だ。
 Memo.YearReport.Inner.True,ありのまま報告した。
 Memo.YearReport.Said,{Speaker}より年末の奏上：{City}の人口 {Population}、昨年より {Amount} 変化。民心は{Morale}。
@@ -1000,7 +1001,7 @@ Memo.Recommend.Brief,欠員の補充に人を推挙いたします
 Memo.InstitutionHead.Brief,機関の長が空席のため、人選を推挙いたします
 Memo.Retire.Brief,高齢のため辞職を願い出ます。我が神のお慈悲を願います
 Memo.GraftLead.Brief,巡察により虚偽の申告が判明し、横領の疑いがあります
-Memo.WonderOpen.Brief,神跡を発見いたしました。挑む者を推挙いたします
+Memo.WonderOpen.Brief,神跡を発見いたしました。一隊を遣わして挑ませるか伺います
 Memo.PeerSuccession.Brief,父が亡くなり、封土の継承をお許しいただきたく存じます
 Memo.DraftOrder.Brief,命によりこの件の勅令を起案いたしました
 Memo.WarPlea.Brief,敵国の振る舞いが目に余ります。出兵して討伐したく存じます

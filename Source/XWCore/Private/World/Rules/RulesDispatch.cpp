@@ -328,6 +328,34 @@ namespace
 		return true;
 	}
 
+	/**
+	 * 「派一队去闯」没带格（神迹可闯祈愿的提议只记了那一处的格 Slot）：照派人树当场挑一队——
+	 * 候选里去这一处的（各人的格里有它；指定了领头的就要是他领头）第一队，填上领头、同去的、各人的格、出发城
+	 */
+	bool FillTrialTeam(const FXWWorld& World, FXWCommand& C)
+	{
+		const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
+		if (!Issuer || !Issuer->Civilization.IsSet() || C.Slot == INDEX_NONE) { return false; }
+		TArray<FExpandCandidate> All;
+		ListExpandCandidates(const_cast<FXWWorld&>(World), Issuer->Civilization, TEXT("SendTrial"), All, true);   // 只列不派、不改世界（列候选那一路只记下这一队）
+		for (const FExpandCandidate& X : All)
+		{
+			if (X.Edict != FName(TEXT("SendTrial")) || X.Team.Num() == 0 || !X.Tiles.Contains(C.Slot)) { continue; }
+			if (C.Actor.IsSet() && X.Team[0] != C.Actor) { continue; }
+			C.Actor = X.Team[0];
+			C.People.Reset();
+			for (int32 K = 1; K < X.Team.Num(); ++K) { C.People.Add(X.Team[K]); }
+			C.Tiles = X.Tiles;
+			C.City = X.Home;
+			C.TargetCity = X.TargetCity;
+			C.Ids.Reset();
+			if (!X.Id.IsNone()) { C.Ids.Add(X.Id); }
+			C.Reason = X.Why;
+			return true;
+		}
+		return false;
+	}
+
 	struct FRegisterSendEdicts
 	{
 		FRegisterSendEdicts()
@@ -336,6 +364,9 @@ namespace
 			D.Check = &CheckSendEdict;
 			D.Run = &RunSendEdict;
 			for (const FSendEdictDef& Def : SendEdictDefs) { XWEdicts::SetDispatch(Def.Edict, D); }
+			XWEdicts::FEdictDispatch Trial = D;   // 闯神迹多一样：没带格时当场挑一队（批准神迹可闯祈愿）
+			Trial.Fill = &FillTrialTeam;
+			XWEdicts::SetDispatch(TEXT("SendTrial"), Trial);
 			XWEdicts::FEdictDispatch Post;
 			Post.Check = &CheckPostEdict;
 			Post.Run = &RunPostEdict;

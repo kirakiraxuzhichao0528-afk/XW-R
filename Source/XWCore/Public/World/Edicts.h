@@ -458,6 +458,8 @@ namespace XWEdicts
 	{
 		bool (*Check)(const FXWWorld& World, const FXWCommand& Command, FCommandResult& OutFail) = nullptr;
 		bool (*Run)(FXWWorld& World, const FXWCommand& Command) = nullptr;
+		/** 草稿没带格（祈愿的提议存不下各人的格）：照派人树当场挑一队填上（领头、同去的、各人的格、出发城）；挑不出返回 false */
+		bool (*Fill)(const FXWWorld& World, FXWCommand& Command) = nullptr;
 	};
 	XWCORE_API void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch);
 	/** 这道敕令执行完以后再叫（召见开对话）；敕令不回头调登记方 */
