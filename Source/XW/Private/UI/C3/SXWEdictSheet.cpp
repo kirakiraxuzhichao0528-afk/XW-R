@@ -205,6 +205,7 @@ namespace XWC3EdictImpl
 	{
 		const FXWWorld* W = XWC3Court::World();
 		if (!W || !Def()) { FCommandResult R; R.Text = XWText::Str(TEXT("UI.Edict.NoTarget")); return R; }
+		if (!AnswerOnly() && !XWCourtDay::IsInCourt(*W)) { FCommandResult R; R.Code = TEXT("EdictNotInCourt"); R.Text = XWText::Str(TEXT("Command.EdictNotInCourt")); return R; }   // 谕令单是临世里的事（王只有临世与召见两个入口）：年里打开（神谕浮层「去办」）整张灰着，不占次数的任官、指派专人也一样
 		return XWCommand::Check(*W, Build());
 	}
 
@@ -371,7 +372,7 @@ namespace XWC3EdictImpl
 			Close();
 			return;
 		}
-		if (!XWCourtDay::IsInCourt(*W)) { XWC3Court::EnsureCourt(); }
+		if (!XWCourtDay::IsInCourt(*W)) { Err() = XWText::Str(TEXT("Command.EdictNotInCourt")); Refresh(); return; }   // 年里不下（原来这里会当场开一次临世、外壳却没开，界面卡死）
 		FXWCommand C = Build();
 		if (WillBeSealed()) { C.Review = static_cast<uint8>(EEdictReviewMode::Force); }   // 强行下达
 		FCommandResult R = XWC3Court::Issue(C);
@@ -910,6 +911,7 @@ namespace XWC3EdictImpl
 					}
 					const int32 Cool = W ? XWEdicts::GetCooldownLeft(*W, XWC3Court::YogCiv(), *E) : 0;
 					if (bOn && Cool > 0) { bOn = false; Why = XWTheme::Fmt(TEXT("UI.Edict.Cooldown"), TEXT("N"), XWText::Int(Cool)); }
+					if (bOn && W && !XWCourtDay::IsInCourt(*W)) { bOn = false; Why = XWText::Get(TEXT("Command.EdictNotInCourt")); }   // 年里整张灰（不占次数的任官、指派专人也一样，同下达那一关）
 					FText TeamSub;   // 神战、远征：卡上写地上的神几位 / 花多少国库神性，前提不满足灰着写「需要：……」
 					if (bOn && XWC3GodWar::IsTeamEdict(E->Id)) { bOn = XWC3GodWar::CardState(E->Id, TeamSub); Why = TeamSub; }
 					if (bOn && !XWC3GodWar::IsTeamEdict(E->Id))   // 现在有没有能下的对象（开拓类看候选清单）：没有就灰着写原因
