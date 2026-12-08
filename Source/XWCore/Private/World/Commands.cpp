@@ -1853,6 +1853,12 @@ namespace
 		// 玩家（犹格文明）这边下的令（玩家、开发命令、场景）成功了：交战里 AI 的人接着推。规则、大模型下的令不推（它们本来就在推的那一圈里）
 		if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 		{
+			if (Command.Amends != INDEX_NONE)   // 修改后批准：吾神开着的那场群聊正议着这一卷，就算这一场定下来了（采纳了谁的办法写回、神谕「议事会上裁决」），同裁决
+			{
+				const FMemorial* M = XWMemorials::Find(World, Command.Amends);
+				const FDialogue* D = M ? XWDialogue::FindOpenOf(World, Command.Issuer) : nullptr;
+				if (D && D->Case != INDEX_NONE && D->Case == M->Case) { XWDialogue::MarkDecided(World, D->Id, FName(TEXT("Act.Amend"))); }
+			}
 			// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令）
 			if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::Gift)   // 送礼不打断他手上的事
 			{
