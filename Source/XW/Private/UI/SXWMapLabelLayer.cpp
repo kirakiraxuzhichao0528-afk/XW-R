@@ -318,7 +318,7 @@ static void PaintExploreSites(FSlateWindowElementList& OutDrawElements, const FG
 
 /** 地上的标、权能的标：活火山、外神征兆与落点、在地上的外神、无所不知的那一片、化身现身处 */
 static void PaintGroundMarks(FSlateWindowElementList& OutDrawElements, const FGeometry& AllottedGeometry, const FLabelProjector& P, const AXWMapRenderer* Renderer, const FXWWorld* World,
-	const FCivilizationKnowledge* Knowledge, int32 BoxLayer, int32 TextLayer)
+	const FCivilizationKnowledge* Knowledge, const FXWMapLabels& L, int32 BoxLayer, int32 TextLayer)
 {
 	const FSlateFontInfo MarkFont = XWTheme::Sans(XWTheme::ESize::ExtraSmall, true);
 	auto GroundMark = [&](int32 Tile, const FString& Text, const FLinearColor& Edge, bool bDashed)
@@ -326,10 +326,15 @@ static void PaintGroundMarks(FSlateWindowElementList& OutDrawElements, const FGe
 		FVector2f At;
 		if (Tile == INDEX_NONE || !P.Project(Renderer->GetTileIconAnchor(Tile) + FVector(0.0f, 0.0f, LabelWorldZ * 0.6f), At)) { return; }
 		const FVector2f Box(36.0f, 26.0f);
+		const FVector2f Size = LabelMeasure(Text, MarkFont);
+		FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, Box.Y * 0.5f + 3.0f);
+		for (const TPair<FCityHandle, FSlateRect>& R : L.BannerRects)   // 和城名牌重叠（活火山就在城边）：标与字挪到名牌下面，不挡城名（同探索点）
+		{
+			const FSlateRect Me(FMath::Min(TextPos.X - 6.0f, At.X - Box.X * 0.5f), At.Y - Box.Y * 0.5f, FMath::Max(TextPos.X + Size.X + 6.0f, At.X + Box.X * 0.5f), TextPos.Y + Size.Y + 2.0f);
+			if (FSlateRect::DoRectanglesIntersect(Me, R.Value)) { const float Down = static_cast<float>(R.Value.Bottom) + Box.Y * 0.5f + 4.0f - At.Y; At.Y += Down; TextPos.Y += Down; }
+		}
 		if (bDashed) { LabelDashedRect(OutDrawElements, BoxLayer, AllottedGeometry, At - Box * 0.5f, Box, Edge); }
 		else { LabelDiamond(OutDrawElements, BoxLayer, AllottedGeometry, At, 22.0f, Edge, FLinearColor(0.02f, 0.01f, 0.03f, 0.85f)); }
-		const FVector2f Size = LabelMeasure(Text, MarkFont);
-		const FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, Box.Y * 0.5f + 3.0f);
 		LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, TextPos - FVector2f(6.0f, 1.0f), Size + FVector2f(12.0f, 2.0f), XWTheme::Panel);
 		LabelText(OutDrawElements, TextLayer, AllottedGeometry, TextPos, Text, MarkFont, Edge);
 	};
@@ -492,7 +497,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 	// --- 地上的标、权能的标（样张 33）：只在地图透镜（没开别的透镜）时画 ---
 	if (bBanners && L.Viewer.IsSet() && L.Lens == EXWLens::None)
 	{
-		PaintGroundMarks(OutDrawElements, AllottedGeometry, P, Renderer, World, Knowledge, BoxLayer, TextLayer);
+		PaintGroundMarks(OutDrawElements, AllottedGeometry, P, Renderer, World, Knowledge, L, BoxLayer, TextLayer);
 	}
 
 	// --- 飘字：往上飘、淡出 ---
