@@ -235,6 +235,8 @@ struct FMemorialParams
 	int32 DraftMax = 2;
 	float DraftCareLine = 50.0f;
 	float DraftHateLine = 50.0f;
+	/** 厌战告急：本国厌战（悲痛 + 绝望的平均）到这条线，首辅每年给每场在打的仗递一本请议和；年报战事一栏的「难以为继」也用这条（同规则兜底的议和线） */
+	float WarWearyLine = 12.0f;
 	float DraftFriendScale = 1.5f;
 	float DraftFoeScale = 0.5f;
 	/** 量刑：瞒的比例（|真 − 说| ÷ 真）低于前一条罚俸、低于后一条降职、再高下狱 */

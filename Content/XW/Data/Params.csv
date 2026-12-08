@@ -463,6 +463,7 @@ Memorials,CaseIgnoreResent,5,案：临世结束没理的请拨钱粮、邀功，
 Memorials,DraftMax,2,令拟案：一组至多几道（内容审核第 2 批；占位）
 Memorials,DraftCareLine,50,令拟案与量刑：拟的人在乎对象的线（好感；占位）
 Memorials,DraftHateLine,50,令拟案与量刑：拟的人恨对象的线（仇恨；占位）
+Memorials,WarWearyLine,12,厌战告急：本国厌战到这条线首辅每年给每场在打的仗递一本请议和（带议和提议）；年报战事一栏「难以为继」也用这条（同 AIRules 的 PeaceWarWeariness；用户 12-08 定）
 Memorials,DraftFriendScale,1.5,令拟案：对象是拟的人在乎的——赏的权乘它、罚的权乘 DraftFoeScale；恨的反过来（占位）
 Memorials,DraftFoeScale,0.5,令拟案：见上一行（占位）
 Memorials,SentenceDockRatio,0.2,量刑：瞒的比例低于它罚俸（内容审核第 2 批；占位）

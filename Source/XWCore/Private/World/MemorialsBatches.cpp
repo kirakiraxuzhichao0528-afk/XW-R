@@ -256,6 +256,30 @@ namespace Shared
 		// 欠俸：欠着俸的官自己上书
 		SubmitUnpaidSalary(World, King, CivData);
 
+		// 厌战告急：本国厌战到线，首辅给每场在打的仗递一本，带议和提议（准了就派人去议和；用户 12-08 定）
+		if (XWDiplomacy::GetWarWeariness(World, Civ) >= Params().WarWearyLine)
+		{
+			for (const FWarRecord& W : World.Pacts.Wars)
+			{
+				const FCivilizationHandle Other = W.By == Civ ? W.Target : W.Target == Civ ? W.By : FCivilizationHandle();
+				const FDiplomaticTie* Tie = Other.IsSet() ? XWRelations::FindTie(World.GetEntities(), Civ, Other) : nullptr;
+				if (!Tie || Tie->State != static_cast<uint8>(EDiplomaticState::War)) { continue; }
+				if (World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Civ == Civ && M.Cause == FName(TEXT("WarWeary")) && M.Proposal.TargetCiv == Other && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); })) { continue; }
+				const FPersonHandle Author = Minister(World, Civ);
+				if (!Author.IsSet() || !Alive(World, Author)) { continue; }
+				FDraft D;
+				D.Cause = TEXT("WarWeary");
+				D.Author = Author;
+				D.Subject = Author;
+				D.bNoLie = true;
+				D.Proposal.Verb = ECommandVerb::ProposePeace;   // 敕令「议和」包的就是它
+				D.Proposal.TargetCiv = Other;
+				D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Other)));
+				D.Args.Add(NumArg(TEXT("N"), FMath::RoundToFloat(XWDiplomacy::GetWarWeariness(World, Civ))));
+				TrySubmit(World, MoveTemp(D));
+			}
+		}
+
 		// 机构主事：立了的机构主事空着，首辅请王定人；荐人：王任免的官有空缺，内政部（没有就首辅）荐一位（一年荐一位）。
 		// 「王任免」照年头补缺那一条（`XWOffices::TickYear`）：王一级的官，或者内政部没有主事时所有官（内殿执事长是四品，内政部空着时也归王定）
 		const bool bNoInterior = !XWOffices::GetHead(World, Civ, TEXT("Inst.Interior")).IsSet();

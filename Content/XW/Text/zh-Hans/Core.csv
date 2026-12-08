@@ -585,6 +585,7 @@ Memo.WarPlea.Said,{Speaker}请战：{Civ}欺我太甚，仆愿领兵讨伐。
 Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的薪俸（要 {Gold}）。
 Memo.AppointDispute.Said,{Speaker}以为{Office}该用{Target}，{Rival}不合适。
 Memo.FiefPlea.Said,{Speaker}请封：{City}是仆攻下的，恳请吾神封给仆。
+Memo.WarWeary.Said,{Speaker}请示：与{Civ}的仗打得国人疲惫不堪（厌战 {N}），仆请遣使议和。
 Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求吾神赐葬。
 Memo.EvaluationReport.Said,{Speaker}呈上今年的考绩。
 Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请吾神定夺。
@@ -839,6 +840,10 @@ Report.VolcanoSeen,无所不知所见：该地区的火山已活跃，可能喷�
 Report.Card,神谕牌「{Card}」：到第 {Court} 次临世为止
 Report.Delegated,{Who}奉命经手：成功 {Done} 件，失败 {Failed} 件
 Report.Memos,收到 {N} 份问候与贺表（已阅）
+Report.War,与{Civ}交战：这一年攻下 {Taken} 城、丢了 {Lost} 城
+Report.WarDeathsTheirs,开战以来对方阵亡 {N} 人
+Report.WarDeathsOurs,开战以来本国阵亡 {N} 人
+Report.WarWeary,厌战 {N}（{Word}）
 Report.DelegatedKind,{Kind} {N} 件
 # 袭爵（Q-147）
 Memo.PeerSuccession.Said,{Speaker}请示：家父过世，恳请吾神准仆继承{City}的封地。
@@ -975,6 +980,7 @@ MemorialCauses.WarPlea.Short,请求出兵
 MemorialCauses.TreasuryLow.Short,国库不足
 MemorialCauses.AppointDispute.Short,人选异议
 MemorialCauses.FiefPlea.Short,请求封地
+MemorialCauses.WarWeary.Short,厌战告急
 MemorialCauses.FuneralPlea.Short,请求赐葬
 MemorialCauses.EvaluationReport.Short,年度考绩
 MemorialCauses.SentenceDraft.Short,定罪建议
@@ -1038,6 +1044,7 @@ Memo.WarPlea.Brief,敌国欺人太甚，请求出兵讨伐
 Memo.TreasuryLow.Brief,国库不够明年的薪俸
 Memo.AppointDispute.Brief,以为该用别人，现任不合适
 Memo.FiefPlea.Brief,城是自己攻下的，求吾神封赏
+Memo.WarWeary.Brief,国人厌战，请遣使议和
 Memo.FuneralPlea.Brief,有人过世了，求吾神赐葬
 Memo.EvaluationReport.Brief,呈上今年的考绩
 Memo.SentenceDraft.Brief,为地牢里的人拟了罪
@@ -1090,6 +1097,9 @@ Edict.Field.NoTarget,无可选的目标
 Edict.Field.WhyOfOne,{Who}：{Why}
 Edict.Field.WhyOfMany,{N} 个候选均不可用（如{Who} · {Why}）
 Edict.Field.Name.Office,圣职
+Edict.Field.Name.WarGoal,战争目标
+Edict.WarGoal.Detail,{Goal} · {What}
+Edict.WarGoal.Gold,{N} 金币
 Edict.Field.Name.Duty,职守
 Edict.Field.Name.Policy,国策
 Edict.Field.Name.Luxury,奇珍

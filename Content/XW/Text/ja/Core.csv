@@ -664,6 +664,10 @@ Report.VolcanoSeen,全知にて見ゆ：その一帯の火山が活発化、噴�
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
 Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、失敗 {Failed} 件
 Report.Memos,ご機嫌伺いと賀表 {N} 通（閲覧済み）
+Report.War,{Civ}と交戦中：この一年で {Taken} 都市を奪い、{Lost} 都市を失った
+Report.WarDeathsTheirs,開戦以来の相手の戦死 {N} 人
+Report.WarDeathsOurs,開戦以来の自国の戦死 {N} 人
+Report.WarWeary,厭戦 {N}（{Word}）
 Report.DelegatedKind,{Kind} {N} 件
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者
@@ -841,6 +845,7 @@ Memo.FactionPetition.Inner.True,化身がお認めにならないなら、我々
 Memo.FactionPetition.Revoke,「{Policy}」の撤回を
 Memo.FactionPetition.Said,{Speaker}が同僚を率いて連名で請願：{Demand}。
 Memo.FiefPlea.Said,{Speaker}より封地の願い：{City}は僕が攻め取りました。我が神、僕にお封じくださいますよう。
+Memo.WarWeary.Said,{Speaker}より伺い：{Civ}との戦で民は疲れ果てております（厭戦 {N}）。和議の使者を遣わしたく。
 Memo.FiefSkim.Said,{Speaker}が{Target}を告発：巡察で、封地から取り分を余計に取っていたことが明らかになりました。
 Memo.ForeignAlliance.Inner.True,誰かを恐れているから、我々を引き込みたいのだ。
 Memo.ForeignAlliance.Said,{Speaker}より報告：{Civ}が使者を遣わし同盟を求めております。ご指示を。
@@ -953,6 +958,7 @@ MemorialCauses.WarPlea.Short,出兵の願い
 MemorialCauses.TreasuryLow.Short,国庫の不足
 MemorialCauses.AppointDispute.Short,人選への異議
 MemorialCauses.FiefPlea.Short,封地の願い
+MemorialCauses.WarWeary.Short,厭戦の急報
 MemorialCauses.FuneralPlea.Short,葬儀の願い
 MemorialCauses.EvaluationReport.Short,年度の考課
 MemorialCauses.SentenceDraft.Short,量刑の案
@@ -1016,6 +1022,7 @@ Memo.WarPlea.Brief,敵国の振る舞いが目に余ります。出兵して討�
 Memo.TreasuryLow.Brief,国庫が来年の神官の俸給に足りません
 Memo.AppointDispute.Brief,他の者を用いるべきで、現任は不適格だと考えます
 Memo.FiefPlea.Brief,都市はこの者が攻め落としました。この者に封じていただきたく存じます
+Memo.WarWeary.Brief,民が戦に倦み、和議の使者を願う
 Memo.FuneralPlea.Brief,亡くなった者がおります。我が神より葬儀を賜りますようお願いいたします
 Memo.EvaluationReport.Brief,今年の考課を提出いたします
 Memo.SentenceDraft.Brief,地下牢の者たちの量刑案を作成いたしました
@@ -1068,6 +1075,9 @@ Edict.Field.NoTarget,選べる対象がない
 Edict.Field.WhyOfOne,{Who}：{Why}
 Edict.Field.WhyOfMany,候補{N}件はいずれも不可（例：{Who}・{Why}）
 Edict.Field.Name.Office,聖職
+Edict.Field.Name.WarGoal,戦争目標
+Edict.WarGoal.Detail,{Goal} · {What}
+Edict.WarGoal.Gold,金貨 {N}
 Edict.Field.Name.Duty,職務
 Edict.Field.Name.Policy,国策
 Edict.Field.Name.Luxury,珍品

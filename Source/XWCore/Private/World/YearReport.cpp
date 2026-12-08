@@ -3,8 +3,10 @@
 #include "World/YearReport.h"
 
 #include "Core/XWData.h"
+#include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "World/Cases.h"
+#include "World/Diplomacy.h"
 #include "World/Chronicle.h"
 #include "World/Disasters.h"
 #include "World/Documents.h"
@@ -197,6 +199,38 @@ namespace
 	}
 }
 
+namespace
+{
+	// 战事：每场在打的仗一行（对手、这一年攻下 / 丢了几城、开战以来对方或本国阵亡几人、厌战）；用户 12-08 定
+	void AddWars(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
+	{
+		const float Weary = XWDiplomacy::GetWarWeariness(World, Civ);
+		const float Line = XWParams::Get<FMemorialParams>().WarWearyLine;
+		const FText Word = XWText::Get(Weary >= Line ? TEXT("UI.Diplo.Weary3") : Weary >= Line * 0.5f ? TEXT("UI.Diplo.Weary2") : TEXT("UI.Diplo.Weary1"));
+		for (const FWarRecord& W : World.Pacts.Wars)   // 一场仗议和就删记录：还在的就是在打的
+		{
+			const bool bOurs = W.By == Civ;
+			const FCivilizationHandle Other = bOurs ? W.Target : W.Target == Civ ? W.By : FCivilizationHandle();
+			const FCivilization* O = Other.IsSet() ? World.GetEntities().FindCivilization(Other) : nullptr;
+			if (!O) { continue; }
+			int32 Taken = 0, Lost = 0;
+			for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+			{
+				if (E.Turn != Turn || static_cast<EChronicleKind>(E.Kind) != EChronicleKind::CityCaptured) { continue; }
+				if (E.Civ == Civ && E.OtherCiv == Other) { ++Taken; }
+				else if (E.Civ == Other && E.OtherCiv == Civ) { ++Lost; }
+			}
+			const FString Title = XWText::Fmt(TEXT("Report.War"), TEXT("Civ"), FText::FromString(O->Name), TEXT("Taken"), XWText::Int(Taken), TEXT("Lost"), XWText::Int(Lost));
+			const FString Sub = XWText::Fmt(bOurs ? TEXT("Report.WarDeathsTheirs") : TEXT("Report.WarDeathsOurs"), TEXT("N"), XWText::Int(W.TargetDeaths))   // 战果记的是被宣战一方的阵亡
+				+ XWText::Str(TEXT("Common.ListSep")) + XWText::Fmt(TEXT("Report.WarWeary"), TEXT("N"), XWText::Int(FMath::RoundToInt(Weary)), TEXT("Word"), Word);
+			FYearReportLine& L = Add(Out, EYearReportColumn::Inform, Title + TEXT(" ") + Sub);
+			L.Title = Title;
+			L.Sub = Sub;
+			L.Icon = TEXT("Inform");   // 界面还没有战事的图标，先用知悉的
+		}
+	}
+}
+
 void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FYearReportLine>& Out)
 {
 	Out.Reset();
@@ -206,6 +240,7 @@ void Build(const FXWWorld& World, FCivilizationHandle Civ, int32 Turn, TArray<FY
 	AddSuddenCases(World, Civ, Out);
 	AddVolcanoWarnings(World, Civ, Out);
 	AddNews(World, Civ, Turn, Out);
+	AddWars(World, Civ, Turn, Out);
 	AddMemorials(World, Civ, Turn, Out);
 	AddDelegated(World, Civ, Turn, Out);
 	AddOracleHeader(World, Out);

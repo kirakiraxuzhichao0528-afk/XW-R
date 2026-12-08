@@ -22,6 +22,7 @@
 #include "World/Items.h"
 #include "World/Network.h"
 #include "World/Offices.h"
+#include "World/Pacts.h"
 #include "World/Policies.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
@@ -51,6 +52,7 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 	const FName FPlan(TEXT("Plan"));
 	const FName FOfficer(TEXT("Officer"));
 	const FName FOtherCiv(TEXT("OtherCiv"));
+	const FName FWarGoal(TEXT("WarGoal"));
 
 	/** 挨个试的上限：对象几个、每栏几样、承办人几位（一道敕令最多试 128 × 3 × 3 次检查；对象原来只试 24 个，本国人一多拆散、调解、收回恩宠有对象也被灰掉） */
 	constexpr int32 TryTargets = 128;
@@ -232,6 +234,35 @@ namespace FieldsImpl   // 合并编译不和别的 .cpp 的匿名命名空间撞
 	}
 
 	/** 对方那一国：见过的别国 */
+	/** 宣战、突袭的战争目标：每种目标照规则兜底的挑法挑一个能提的（城、人、圣地是哪一个，钱是多少金币）；规则会挑的那一种排第一 */
+	void WarGoalChoices(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& Draft, TArray<FEdictChoice>& Out)
+	{
+		if (!Draft.TargetCiv.IsSet()) { return; }
+		FWarRecord Best;
+		const bool bBest = XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>(), Best);
+		TArray<EWarGoalKind> Kinds;
+		if (bBest) { Kinds.Add(static_cast<EWarGoalKind>(Best.Kind)); }
+		for (int32 K = 0; K < static_cast<int32>(EWarGoalKind::Num); ++K) { Kinds.AddUnique(static_cast<EWarGoalKind>(K)); }
+		for (EWarGoalKind Kind : Kinds)
+		{
+			FWarRecord R;
+			if (!XWPacts::PickGoal(World, Civ, Draft.TargetCiv, TArray<EWarGoalKind>{ Kind }, R)) { continue; }
+			const FString Id = GetWarGoalKindId(Kind);
+			FEdictChoice C;
+			C.Id = FName(*Id);
+			C.City = R.City;
+			C.Person = R.Person;
+			C.Tile = R.Tile;
+			const FText Goal = XWText::Get(*(TEXT("WarGoals.") + Id + TEXT(".Name")));
+			FText What;
+			if (Kind == EWarGoalKind::Gold) { What = FText::FromString(XWText::Fmt(TEXT("Edict.WarGoal.Gold"), TEXT("N"), XWText::Int(FMath::RoundToInt(R.Amount)))); }   // 钱写明金币
+			else if (Kind == EWarGoalKind::City && R.City.IsSet()) { What = CityName(World, R.City); }
+			else if (Kind == EWarGoalKind::Person && R.Person.IsSet()) { What = PersonName(World, R.Person); }
+			C.Name = What.IsEmpty() ? Goal : FText::FromString(XWText::Fmt(TEXT("Edict.WarGoal.Detail"), TEXT("Goal"), Goal, TEXT("What"), What));
+			Out.Add(MoveTemp(C));
+		}
+	}
+
 	void OtherCivChoices(const FXWWorld& World, FCivilizationHandle Civ, TArray<FEdictChoice>& Out)
 	{
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
@@ -469,7 +500,7 @@ using namespace FieldsImpl;
 
 const TArray<FName>& GetFieldIds()
 {
-	static const TArray<FName> Ids = { FOffice, FDuty, FPolicy, FLuxury, FItem, FPartner, FMode, FFief, FDeceased, FRank, FGoods, FStar, FCase, FAmount, FForeign, FOfficials, FPlan, FOfficer, FOtherCiv };
+	static const TArray<FName> Ids = { FOffice, FDuty, FPolicy, FLuxury, FItem, FPartner, FMode, FFief, FDeceased, FRank, FGoods, FStar, FCase, FAmount, FForeign, FOfficials, FPlan, FOfficer, FOtherCiv, FWarGoal };
 	return Ids;
 }
 
@@ -546,10 +577,17 @@ void ListFieldChoices(const FXWWorld& World, FCivilizationHandle Civ, const FEdi
 	else if (Field == FPlan) { PlanChoices(World, Draft, Out); }
 	else if (Field == FOfficer) { OfficerChoices(World, Civ, Draft, Out); }
 	else if (Field == FOtherCiv) { OtherCivChoices(World, Civ, Out); }
+	else if (Field == FWarGoal) { WarGoalChoices(World, Civ, Draft, Out); }
 }
 
 void ApplyTarget(const FEdictDef& Def, const FEdictChoice& Choice, FXWCommand& Draft)
 {
+	if (Has(Def, FWarGoal))   // 宣战、突袭：对象是国，战争目标的城、人、格不让它冲掉；换了国就清掉目标重挑
+	{
+		if (Draft.TargetCiv != Choice.Civ) { Draft.Ids.Reset(); Draft.TargetCity = FCityHandle(); Draft.Target = FPersonHandle(); Draft.Tile = INDEX_NONE; }
+		Draft.TargetCiv = Choice.Civ;
+		return;
+	}
 	Draft.Target = Choice.Person;
 	Draft.TargetCity = Has(Def, FFief) ? Draft.TargetCity : Choice.City;   // 封地一栏的城不让对象冲掉
 	Draft.TargetCiv = Has(Def, FOtherCiv) ? Draft.TargetCiv : Choice.Civ;   // 联姻：对方那一国在栏里
@@ -562,6 +600,7 @@ void ApplyField(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, F
 	else if (Field == FItem) { Draft.Item = Choice.Item; }
 	else if (Field == FPartner || Field == FOfficer) { Draft.People.Reset(); Draft.People.Add(Choice.Person); }
 	else if (Field == FOtherCiv) { Draft.TargetCiv = Choice.Civ; }
+	else if (Field == FWarGoal) { Draft.Ids.Reset(); Draft.Ids.Add(Choice.Id); Draft.TargetCity = Choice.City; Draft.Target = Choice.Person; Draft.Tile = Choice.Tile; }   // 指令照 `XWPacts::ReadGoal` 读
 	else if (Field == FMode || Field == FRank || Field == FCase) { Draft.Slot = Choice.Slot; }
 	else if (Field == FFief) { Draft.TargetCity = Choice.City; }
 	else if (Field == FPlan) { Draft.Slot = Choice.Slot; Draft.Ids.Reset(); Draft.Ids.Add(Choice.Id); Draft.Tile = Choice.Tile; }
@@ -574,6 +613,7 @@ bool IsFieldSet(const FEdictDef& Def, FName Field, const FXWCommand& Draft)
 	if (Field == FItem) { return Draft.Item.IsSet(); }
 	if (Field == FPartner || Field == FOfficer) { return Draft.People.Num() > 0 && Draft.People[0].IsSet(); }
 	if (Field == FOtherCiv) { return Draft.TargetCiv.IsSet(); }
+	if (Field == FWarGoal) { return Draft.Ids.Num() > 0 && !Draft.Ids[0].IsNone(); }
 	if (Field == FMode || Field == FRank || Field == FCase) { return Draft.Slot != INDEX_NONE; }
 	if (Field == FFief) { return Draft.TargetCity.IsSet(); }
 	if (Field == FDeceased) { return Draft.Target.IsSet(); }
@@ -589,6 +629,7 @@ bool IsPicked(const FEdictDef& Def, FName Field, const FEdictChoice& Choice, con
 	if (Field == FItem) { return Draft.Item == Choice.Item; }
 	if (Field == FPartner || Field == FOfficer) { return Draft.People.Num() > 0 && Draft.People[0] == Choice.Person; }
 	if (Field == FOtherCiv) { return Draft.TargetCiv == Choice.Civ; }
+	if (Field == FWarGoal) { return Draft.Ids.Num() > 0 && Draft.Ids[0] == Choice.Id && Draft.TargetCity == Choice.City && Draft.Target == Choice.Person && Draft.Tile == Choice.Tile; }
 	if (Field == FMode || Field == FRank || Field == FCase) { return Draft.Slot == Choice.Slot; }
 	if (Field == FFief) { return Draft.TargetCity == Choice.City; }
 	return false;

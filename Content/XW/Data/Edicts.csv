@@ -35,8 +35,8 @@ AppointOffice,Appoint,Quick,Instant,AppointOffice,Person,No,0,0,0,0,,,,,,,,Kind.
 Amnesty,Rite,Quick,Instant,,None,Yes,0,0,0,5,,,,,,,,Kind.Pardon,Edict,Inst.ChapelRoyal,
 ChangeEra,Rite,Quick,Instant,,None,Yes,0,0,50,10,,,,,,,,Kind.Ceremony,Edict,,
 Celebrate,Rite,Quick,Instant,,None,No,0,0,30,5,,,,,,,,Kind.Ceremony,Edict,,
-DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,,,,,,Kind.WarPeace,Edict,,
-SurpriseWar,Foreign,Intent,Instant,SurpriseWar,Civ,Yes,20,0,0,0,,Yes,,,,,,Kind.WarPeace,Edict,,
+DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,,,,,,Kind.WarPeace,Edict,,WarGoal
+SurpriseWar,Foreign,Intent,Instant,SurpriseWar,Civ,Yes,20,0,0,0,,Yes,,,,,,Kind.WarPeace,Edict,,WarGoal
 GodWar,Foreign,Intent,Instant,GodWar,None,No,0,0,0,0,,,,,,,,Kind.Expedition,Edict,,
 ShubExpedition,Foreign,Intent,Instant,ShubExpedition,None,No,0,0,0,0,,,,,,,,Kind.Expedition,Edict,,
 HolyWar,Foreign,Intent,Instant,HolyWar,Civ,Yes,10,0,0,0,,Yes,,,,,,Kind.WarPeace,Edict,,
