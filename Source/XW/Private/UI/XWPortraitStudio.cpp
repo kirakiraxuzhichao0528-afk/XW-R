@@ -188,6 +188,14 @@ void AXWPortraitStudio::Tick(float DeltaSeconds)
 	Capture->TextureTarget = Target;
 	Capture->ShowOnlyActors.Reset();
 	Capture->ShowOnlyActors.Add(Model);
+	// 头像不拍手里拿的东西（弓、箭、武器、盾会挡脸抢镜头），也不拍平时不显示的部件（影子、墓碑、幽灵、骨头、倒地与眩晕的眼）
+	Capture->HiddenComponents.Reset();
+	static const TCHAR* const HideWords[] = { TEXT("Hand"), TEXT("Bow"), TEXT("Arrow"), TEXT("Weapon"), TEXT("Shield"), TEXT("Shadow"), TEXT("Gravestone"), TEXT("Ghost"), TEXT("Bone"), TEXT("Eye_Defeat"), TEXT("Eye_Stun") };
+	Model->ForEachComponent<UPrimitiveComponent>(false, [this](UPrimitiveComponent* Comp)
+	{
+		const FString N = Comp ? Comp->GetName() : FString();
+		for (const TCHAR* W : HideWords) { if (N.Contains(W)) { Capture->HiddenComponents.Add(Comp); break; } }
+	});
 	Capture->CaptureScene();
 
 	FDone D;
@@ -196,6 +204,10 @@ void AXWPortraitStudio::Tick(float DeltaSeconds)
 	D.Brush = MakeShared<FSlateBrush>();
 	D.Brush->SetResourceObject(Target);
 	D.Brush->ImageSize = FVector2D(C.Resolution, C.Resolution);
+	// 画成圆（半高圆角）：头像放进圆框、圆章，方图四角不伸出框
+	D.Brush->DrawAs = ESlateBrushDrawType::RoundedBox;
+	D.Brush->OutlineSettings = FSlateBrushOutlineSettings(FVector4(0.f, 0.f, 0.f, 0.f), FSlateColor(FLinearColor::Transparent), 0.f);
+	D.Brush->OutlineSettings.RoundingType = ESlateBrushRoundingType::HalfHeightRadius;
 	Done.Add(Person, MoveTemp(D));
 }
 

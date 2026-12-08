@@ -280,7 +280,7 @@ namespace XWC3TalkPagesImpl
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)
-						[SNew(SBox).WidthOverride(40.f).HeightOverride(40.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot()[XWC3Portrait::InRing(P, 40.f, 10.f)]]]
+						[SNew(SBox).WidthOverride(52.f).HeightOverride(52.f)[SNew(SOverlay) + SOverlay::Slot()[SNew(SImage).Image(Image(TEXT("seal/medring")))] + SOverlay::Slot()[XWC3Portrait::InRing(P, 52.f, 13.f)]]]   /* 40 → 52：头像看得清是谁 */
 						+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 						[
 							SNew(SVerticalBox)

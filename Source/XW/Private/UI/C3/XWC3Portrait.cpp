@@ -79,7 +79,7 @@ namespace XWC3Portrait
 				SNew(SImage).Image(XWTheme::Image(TEXT("icon/ic-person"))).ColorAndOpacity(FSlateColor(XWTheme::Cream))
 				.Visibility_Lambda([Person]() { return Brush(Person) ? EVisibility::Collapsed : EVisibility::HitTestInvisible; })
 			]
-			+ SOverlay::Slot().Padding(Size * 0.2f)   // 圆章内切的方块
+			+ SOverlay::Slot().Padding(Size * 0.12f)   // 头像画成圆，填满圆章内圈
 			[
 				SNew(SImage).Image_Lambda([Person]() { return Brush(Person); })
 				.Visibility_Lambda([Person]() { return Brush(Person) ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
