@@ -461,6 +461,9 @@ FCityHandle XWCivBirth::FoundCityAt(FXWWorld& World, int32 TileIndex, FCivilizat
 		Founded.Person = Founder;
 		Founded.SubjectName = CityName;
 		XWEvents::Note(World, MoveTemp(Founded));
+		const FPerson* By = World.GetEntities().FindPerson(Founder);
+		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.World] turn %d: %s founded %s at tile %d (%s)"), World.GetCurrentTurn(), By ? *By->Name : TEXT("-"), *CityName, TileIndex, CivData ? *CivData->Name : TEXT("-"));   // 所有建城都过这里（派人建城、始祖建国、开局首都）
 	}
 
 	return City;

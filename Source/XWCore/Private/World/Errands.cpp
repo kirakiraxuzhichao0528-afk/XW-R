@@ -2,6 +2,7 @@
 
 #include "World/Errands.h"
 #include "Core/XWArchive.h"
+#include "Core/XWLog.h"
 #include "World/ErrandPlans.h"
 #include "World/Holdings.h"
 #include "Core/XWData.h"
@@ -174,6 +175,8 @@ namespace
 			if (Back > 0.0f) { XWHoldings::Transfer(World, Leader, From, EYieldType::Gold, Back, TEXT("ErrandRefund"), E.Leader); }
 		}
 		ErrandNote(World, EWorldEventKind::ErrandEnded, E, Status == EErrandStatus::Succeeded ? static_cast<float>(E.Grade) : -1.0f);
+		const FPerson* Lead = World.GetEntities().FindPerson(E.Leader);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Errands] turn %d: errand %d %s by %s ends %s (progress %.0f, stage %d, deadline %d)"), World.GetCurrentTurn(), E.Id, *E.Kind.ToString(), Lead ? *Lead->Name : TEXT("-"), GetErrandStatusId(Status), E.Progress, E.Stage, E.Deadline);
 	}
 
 	/** 办成：定评价，收尾 */
@@ -193,6 +196,7 @@ namespace
 		const int32 Score = (E.Exposures == 0 ? 1 : 0) + (bHurt ? 0 : 1) + (LeftShare >= P.EvalTurnsLeftShare ? 1 : 0);
 		E.Grade = static_cast<EErrandGrade>(FMath::Clamp(Score, 0, static_cast<int32>(EErrandGrade::Num) - 1));
 
+		E.Stage = 4;   // 办成：差事面板的分段条连「交付」一起亮（办着时最多到第 3 段）
 		ErrandFinish(World, E, EErrandStatus::Succeeded);
 	}
 
@@ -309,6 +313,11 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	}
 	World.Errands.List.Add(MoveTemp(E));
 	ErrandNote(World, EWorldEventKind::ErrandStarted, World.Errands.List.Last());
+	{
+		const FErrand& Added = World.Errands.List.Last();
+		const FPerson* Lead = World.GetEntities().FindPerson(Added.Leader);
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Errands] turn %d: errand %d %s starts, leader %s, target tile %d, deadline %d"), World.GetCurrentTurn(), Added.Id, *Added.Kind.ToString(), Lead ? *Lead->Name : TEXT("-"), Added.TargetTile, Added.Deadline);
+	}
 	return Id;
 }
 

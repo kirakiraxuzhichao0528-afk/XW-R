@@ -73,6 +73,40 @@ namespace
 	}
 
 	FXWDataTableRegistrar GNameTable(TEXT("Names"), [](TArray<FString>& OutErrors) { LoadNames(OutErrors); });
+
+	TArray<FString>& CityNameStorage() { static TArray<FString> T; return T; }
+	TArray<FString>& CityNameIds() { static TArray<FString> T; return T; }
+	bool& CityNamesLoaded() { static bool b = false; return b; }
+
+	/** 读 `CityNames.csv`：只有 Id（C001…），名字在文字表 `CityNames.<Id>.Name`；同一语言里不许重名 */
+	void LoadCityNames(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("CityNames.csv"), Required, T, OutErrors);
+		const int32 IdColumn = T.FindColumn(TEXT("Id"));
+		TArray<FString> Out, OutIds;
+		TSet<FString> Seen;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString Id = T.Get(Row, IdColumn).TrimStartAndEnd();
+			const FString Name = XWData::Text(TEXT("CityNames"), Id, TEXT("Name"), &OutErrors);
+			if (Name.IsEmpty()) { continue; }
+			if (Seen.Contains(Name)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Name")), *Name)); continue; }
+			Seen.Add(Name);
+			Out.Add(Name);
+			OutIds.Add(Id);
+		}
+		CityNameStorage() = MoveTemp(Out);
+		CityNameIds() = MoveTemp(OutIds);
+		CityNamesLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GCityNameTable(TEXT("CityNames"), [](TArray<FString>& OutErrors) { LoadCityNames(OutErrors); });
+	FXWTextRefreshRegistrar GCityNameText([]()   // 切语言时重填：之后建的城用新语言，已经起好的城名不变
+	{
+		for (int32 I = 0; I < CityNameStorage().Num() && I < CityNameIds().Num(); ++I) { CityNameStorage()[I] = XWData::Text(TEXT("CityNames"), CityNameIds()[I], TEXT("Name")); }
+	});
 	FXWTextRefreshRegistrar GNameText([]()   // 切语言时重填：之后抽的名字用新语言，已经起好的不变
 	{
 		for (int32 I = 0; I < NameStorage().Num() && I < NameIds().Num(); ++I) { NameStorage()[I] = XWData::Text(TEXT("Names"), NameIds()[I], TEXT("Name")); }
@@ -90,6 +124,17 @@ const TArray<FString>& GetAll()
 	return NameStorage();
 }
 
+
+const TArray<FString>& GetCityNames()
+{
+	if (!CityNamesLoaded())
+	{
+		TArray<FString> Errors;
+		LoadCityNames(Errors);
+		XWData::LogErrors(TEXT("CityNames"), Errors);
+	}
+	return CityNameStorage();
+}
 
 FString Roll(FRandomStream& Stream)
 {

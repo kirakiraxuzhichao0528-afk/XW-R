@@ -440,6 +440,7 @@
 | `Data/CaseDramas.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/CaseKinds.csv` | [DRIVE.PlayerEvents](COURT/呈报.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
+| `Data/CityNames.csv` | [LAND.City](ECON/城市.md) |
 | `Data/CourtSegments.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
@@ -538,6 +539,7 @@
 | `Text/Story/_Speakers.json` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/CharacterMaker.csv` | [UI.CharacterMaker](../3-Art/UI/角色工坊.md) |
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
+| `Text/zh-Hans/CityNames.csv` | [LAND.City](ECON/城市.md) |
 | `Text/zh-Hans/Content.csv` | [BASE.Data](WORLD/数据与工具.md) |
 | `Text/zh-Hans/Core.csv` | [BASE.Data](WORLD/数据与工具.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.MemorialsPage](../3-Art/UI/呈册页.md)、[UI.TalkWorkbench](../3-Art/UI/群聊工作台.md) |
 | `Text/zh-Hans/Data.csv` | [BASE.Data](WORLD/数据与工具.md)、[LAND.Disasters](WORLD/灾害.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.DocsPage](../3-Art/UI/批阅文书页.md)、[UI.EdictSheet](../3-Art/UI/谕令单.md)、[UI.OraclePage](../3-Art/UI/神谕页.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.TopBar](../3-Art/UI/顶栏.md)、[UI.YearReport](../3-Art/UI/年报.md) |

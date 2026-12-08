@@ -333,6 +333,7 @@ void TickJobErrands(FXWWorld& World)
 		if (JobKind == EPersonJobKind::Preach && JobErrandDone(World, *E, JobKind, Turn)) { XWErrands::Finish(World, Id, true); continue; }   // 还在传：这回合判定转过来人了就算办成（之后照工作接着传）
 		const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
 		const FCity* Home = World.GetCities().Find(Job->Home);
+		if (!Home) { Home = World.GetCities().Find(World.GetCities().GetCapitalOf(P->Civilization)); }   // 派的时候人已在城外、没记出发城：照首都算总路程（不然进度一直是 0，面板停在「启程」）
 		if (Kind && !Kind->bOngoing && Home && P->IsOnMap() && Job->TargetTile != INDEX_NONE)   // 上路：走了多远就是这一段的进度，走到了是 50（后一半是办事，办成由上面的事件判；进度满 100 会当成办成，所以上路不过 50）
 		{
 			const int32 Total = FMath::Max(1, World.GetGrid().GetDistance(Home->CenterTile, Job->TargetTile));

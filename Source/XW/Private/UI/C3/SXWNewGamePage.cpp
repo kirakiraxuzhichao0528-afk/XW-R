@@ -498,6 +498,7 @@ namespace XWC3Capital
 			[Keys({ { T(TEXT("UI.Capital.KeyLeft")), T(TEXT("UI.Capital.KeyLeftDo")) }, { FText::FromString(TEXT("1 ~ 5")), T(TEXT("UI.Capital.KeySwitch")) }, { FText::FromString(TEXT("Esc")), T(TEXT("UI.Capital.KeyBack")) } })];
 		Banner() = B;
 		H->Push(SXWLayerHost::ELayer::Page, B, /*bDim*/ false);
+		H->KeepOnEsc(B);   // 横幅自己不接键：Esc 兜底别把它弹掉（屏上只剩地图），交给控制器的 XWC3Capital::HandleEscape（关候选卡 / 问回不回地图设置）
 	}
 
 	void End()

@@ -69,6 +69,7 @@
 #include "World/SkillSlots.h"
 #include "World/Exploration.h"
 #include "World/UnitActions.h"
+#include "Entity/NameTable.h"
 #include "World/YogStart.h"
 #include "World/XWWorld.h"
 #include "World/CivilizationBirth.h"
@@ -816,6 +817,8 @@ namespace
 		const FString Base = C ? C->Name : XWText::Str(TEXT("Name.NewCityBase"));
 		TArray<FCityHandle> All;
 		World.GetCities().GetAllCities(All);
+		auto Taken = [&World, &All](const FString& Name) { return All.ContainsByPredicate([&World, &Name](FCityHandle H) { const FCity* X = World.GetCities().Find(H); return X && X->Name == Name; }); };
+		for (const FString& Name : XWNames::GetCityNames()) { if (!Taken(Name)) { return Name; } }   // 先用城名池（表序，西幻风格）；用完再退回「国名 + 序号」
 		TArray<FCityHandle> Mine;
 		World.GetCities().GetCitiesOf(Civ, Mine);
 		for (int32 N = Mine.Num() + 1; N < 100; ++N)
