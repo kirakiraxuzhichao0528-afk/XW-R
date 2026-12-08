@@ -66,7 +66,7 @@ PromotionDispute,Petition,No,0,0,Routine,No,No,Case.Rites,Ask.Plead | Ask.Accuse
 HeirPlea,Petition,No,0,0,Routine,No,No,Case.Local,Ask.Plead,Person,
 DisasterCoverup,Impeach,No,0,20,Impeach,No,No,Case.Disaster,Ask.Accuse,Person,
 CultUnrest,Report,No,0,20,Routine,No,No,Case.People,Ask.Inform | Ask.Decide,City,
-InstitutionSway,Report,No,0,0,Routine,No,No,Case.Court,Ask.Decide,Institution,
+InstitutionSway,Report,No,0,0,Routine,Yes,No,Case.Court,Ask.Decide,Institution,
 FactionFeud,Impeach,No,0,0,Impeach,No,No,Case.Court,Ask.Accuse,Clique,
 RivalPlea,Impeach,No,0,0,Routine,No,No,Case.Household,Ask.Accuse,Person,
 AdmirerPlea,Petition,No,0,0,Routine,No,No,Case.Household,Ask.Plead,Person,

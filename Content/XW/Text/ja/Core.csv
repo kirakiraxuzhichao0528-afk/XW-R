@@ -848,7 +848,7 @@ Memo.HeirPlea.Said,{Speaker}は老いました。爵位を子孫に継がせる�
 Memo.Impeach.Inner.True,前からあいつは気に食わなかった。
 Memo.Impeach.Said,{Speaker}が{Target}を弾劾し、罷免を求めております。
 Memo.InnocencePlea.Said,{Speaker}が{Target}の無実を訴え、ご恩情による釈放を願っております。
-Memo.InstitutionHead.Said,{Speaker}より伺い：{Office}がまだ空いております。人選を。
+Memo.InstitutionHead.Said,{Speaker}より伺い：{Office}がまだ空いております。{Target}を推挙いたします。
 Memo.InstitutionSway.Said,{Speaker}の進言：{Institution}の権勢が大きくなりすぎております。
 Memo.Marriage.Inner.True,本気なんだ。
 Memo.Marriage.Said,{Speaker}より伺い：{Target}と結婚したく、お許しを願います。
@@ -893,7 +893,7 @@ Memo.WarDeclared.Inner.True,戦になる。早く備えねば。
 Memo.WarDeclared.Said,{Speaker}より急報：{Civ}が我が国に宣戦しました。
 Memo.WarDeclared.Said.Concealed,{Speaker}より報告：{Civ}が近ごろ不穏です。
 Memo.WarPlea.Said,{Speaker}の請戦：{Civ}の侮りは目に余ります。僕が兵を率いて討ちとうございます。
-Memo.WonderOpen.Said,{Speaker}より伺い：{Site}を見つけました。挑む者を遣わしますか。
+Memo.WonderOpen.Said,{Speaker}より伺い：{Site}を見つけました。{Target}に一隊を率いて挑ませてはいかがでしょう。
 Memo.YearReport.Inner.Concealed,本当は {Amount} 変わったが、半分報告すれば十分だ。
 Memo.YearReport.Inner.True,ありのまま報告した。
 Memo.YearReport.Said,{Speaker}より年末の奏上：{City}の人口 {Population}、昨年より {Amount} 変化。民心は{Morale}。
@@ -997,10 +997,10 @@ Memo.CaptiveDisposal.Brief,囚われの者を解放・身代金・登用・拘�
 Memo.FundRequest.Brief,城庫が空になり、国庫からの資金融通をお願いいたします
 Memo.UnpaidSalary.Brief,俸禄が未払いのままです。我が神のご裁断をお願いいたします
 Memo.Recommend.Brief,欠員の補充に人を推挙いたします
-Memo.InstitutionHead.Brief,機関の長が空席のままです。我が神に人選をお願いいたします
+Memo.InstitutionHead.Brief,機関の長が空席のため、人選を推挙いたします
 Memo.Retire.Brief,高齢のため辞職を願い出ます。我が神のお慈悲を願います
 Memo.GraftLead.Brief,巡察により虚偽の申告が判明し、横領の疑いがあります
-Memo.WonderOpen.Brief,神跡を発見いたしました。人を遣わして挑ませますか
+Memo.WonderOpen.Brief,神跡を発見いたしました。挑む者を推挙いたします
 Memo.PeerSuccession.Brief,父が亡くなり、封土の継承をお許しいただきたく存じます
 Memo.DraftOrder.Brief,命によりこの件の勅令を起案いたしました
 Memo.WarPlea.Brief,敵国の振る舞いが目に余ります。出兵して討伐したく存じます

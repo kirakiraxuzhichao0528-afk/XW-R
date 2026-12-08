@@ -789,10 +789,10 @@ Memo.CaptiveDisposal.Said,{Speaker}请示：{Target}在押，放、赎、收用�
 Memo.FundRequest.Said,{Speaker}请示：{City}的城库亏空了，求国库拨钱周转。
 Memo.UnpaidSalary.Said,{Speaker}上书：俸禄欠了还没发，求吾神做主。
 Memo.Recommend.Said,{Speaker}荐{Target}补{Office}的缺。
-Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，请吾神定人。
+Memo.InstitutionHead.Said,{Speaker}请示：{Office}还空着，仆荐{Target}，请吾神定夺。
 Memo.Retire.Said,{Speaker}年老告退，恳请吾神念其多年辛劳。
 Memo.GraftLead.Said,{Speaker}告{Target}：巡查查实他有意瞒报，怕有贪墨。
-Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，派不派人去闯。
+Memo.WonderOpen.Said,{Speaker}请示：找到了{Site}，仆荐{Target}领人去闯。
 # 呈册（2.0 落地 C1-4）
 Case.Brief.Said,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，由{Owner}负责，建议{Suggest}。
 Case.Brief.Said.Unowned,{Speaker}呈：{Kind}祈愿一份，奏章 {Count} 本，无人负责，建议{Suggest}。
@@ -1019,10 +1019,10 @@ Memo.CaptiveDisposal.Brief,在押的人放、赎、收用还是关着
 Memo.FundRequest.Brief,城库亏空，求国库拨钱周转
 Memo.UnpaidSalary.Brief,俸禄欠了还没发，求吾神做主
 Memo.Recommend.Brief,荐人补一个空缺
-Memo.InstitutionHead.Brief,机构的主事还空着，请吾神定人
+Memo.InstitutionHead.Brief,机构的主事还空着，荐了一位人选
 Memo.Retire.Brief,年老告退，求吾神体恤
 Memo.GraftLead.Brief,巡查查实有人瞒报，怕有贪墨
-Memo.WonderOpen.Brief,找到了神迹，派不派人去闯
+Memo.WonderOpen.Brief,找到了神迹，荐一位领人去闯
 Memo.PeerSuccession.Brief,父亲过世，求准承袭封地
 Memo.DraftOrder.Brief,奉命为这一份拟好了敕令
 Memo.WarPlea.Brief,敌国欺人太甚，请求出兵讨伐

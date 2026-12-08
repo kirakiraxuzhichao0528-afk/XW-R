@@ -106,6 +106,40 @@ namespace Shared
 		return EdictProposal(bHates ? FName(TEXT("ExecuteCaptive")) : FName(TEXT("ReleaseCaptive")), Captive);
 	}
 
+	/**
+	 * 神迹可闯带的提议：指派专人「闯神迹」给一位（序列最高的、过得了指派专人的检查；同阶按句柄序）。
+	 * 机构已接了这件职守、或已经有人担着的，派人树自己会派，不递；一个合适的都没有也不递
+	 */
+	static FMemorialProposal TrialProposal(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FName Duty(TEXT("Duty.Trial"));
+		if (XWInstitutions::IsDutyTakenOver(World, Civ, Duty)) { return FMemorialProposal(); }
+		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+		if (!CivData) { return FMemorialProposal(); }
+		for (FPersonHandle H : CivData->People) { if (XWNetwork::HasLabel(World, FNetNode::Of(H), Duty, FNetNode::Of(Civ))) { return FMemorialProposal(); } }
+		FPersonHandle Best;
+		int32 BestRank = -1;
+		for (FPersonHandle H : CivData->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || static_cast<int32>(P->Rank) <= BestRank) { continue; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::IssueEdict;
+			C.Id = TEXT("AssignDuty");
+			C.Target = H;
+			C.Ids.Add(Duty);
+			C.Issuer = World.GetProtagonist();
+			C.Source = ECommandSource::Player;
+			if (!XWCommand::Check(World, C).bOk) { continue; }
+			Best = H;
+			BestRank = static_cast<int32>(P->Rank);
+		}
+		if (!Best.IsSet()) { return FMemorialProposal(); }
+		FMemorialProposal Out = EdictProposal(TEXT("AssignDuty"), Best);
+		Out.Ids.Add(Duty);
+		return Out;
+	}
+
 	void FirstBatchOnEvent(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
 	{
 		if (Civ != XWYogStart::FindYogCivilization(World)) { return; }
@@ -189,6 +223,9 @@ namespace Shared
 			D.Author = HeadOr(World, Civ, TEXT("Inst.ForeignFaith"));
 			D.Subject = D.Author;
 			D.bNoLie = true;
+			D.Proposal = TrialProposal(World, Civ);   // 推荐派谁去闯（修改后批准可换人）
+			if (!D.Proposal.IsSet()) { break; }
+			D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(D.Proposal.Target)));
 			D.Args.Add(RawArg(TEXT("Site"), Event.OtherName));
 			TrySubmit(World, MoveTemp(D));
 			break;
@@ -265,12 +302,17 @@ namespace Shared
 			{
 				const FPersonHandle Author = Minister(World, Civ);
 				if (!Author.IsSet() || XWOffices::GetHead(World, Civ, O.Institution) == Author) { continue; }
+				const FPersonHandle Pick = XWOffices::PickForOffice(World, Civ, O, Author);   // 首辅照荐人那一套挑一位；挑不出来不递
+				if (!Pick.IsSet() || Pick == Author) { continue; }
 				FDraft D;
 				D.Cause = TEXT("InstitutionHead");
 				D.Author = Author;
 				D.Subject = Author;
 				D.bNoLie = true;
-				D.Proposal.Id = O.Institution;   // 案的主题：哪个机构
+				D.Proposal.Verb = ECommandVerb::AppointOffice;   // 准了任他（修改后批准可换人）；案的主题是这个官
+				D.Proposal.Target = Pick;
+				D.Proposal.Id = O.Id;
+				D.Args.Add(NodeArg(TEXT("Target"), FNetNode::Of(Pick)));
 				D.Args.Add(RawArg(TEXT("Office"), O.DisplayName));
 				if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
 				continue;
