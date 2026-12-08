@@ -45,7 +45,7 @@ namespace
 	/**
 	 * 探索主动找：本国发现了、没探完、没人在探的探索点（神迹归闯神迹那片叶子，海渊走不到）里，
 	 * 按 估计打赢的几率 ÷（1 + 距离 ÷ 10）挑一处，王下「差遣·探索」敕令，队从离它最近的城出（在城里就能派，探索带着出城）；
-	 * 一处都没有、在外面的队与手里的图也没有时，从首都派一个人去没见过的地方（自动探索）。挂「秘藏神启」是城主的项目（已有）
+	 * 这一年没挑中探索点、本国也没人在探路时，从首都派一个人去最近的、走得到的没见过的地方（自动探索，不限多远）。挂「秘藏神启」是城主的项目（已有）
 	 */
 	void ExploreInitiative(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -66,14 +66,12 @@ namespace
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 
-		bool bAnySite = false;
 		const FExploreSite* Best = nullptr;
 		TArray<FPersonHandle> BestTeam;
 		float BestScore = -1.0f, BestChance = 0.0f;
 		for (const FExploreSite& S : World.Exploration.Sites)
 		{
 			if (S.Kind == EExploreSiteKind::Wonder || S.bDone || S.Errand != INDEX_NONE || !XWExploration::IsKnownBy(S, CivHandle)) { continue; }
-			bAnySite = true;
 			if (!bEdict || (!SendContext().bPlayer && Running >= static_cast<int32>(XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ)))) { continue; }
 			const FCity* From = nullptr;
 			FCityHandle FromHandle;
@@ -99,8 +97,7 @@ namespace
 			IssueExploreSiteEdict(World, CivHandle, Stats, King, Best, BestTeam, BestChance);
 			return;
 		}
-		if (bAnySite || Running > 0 || HeldMapCount(World, CivHandle) > 0) { return; }
-		for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)   // 已经有人在探路
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.Errands.Walks)   // 已经有人在探路（探路不看手里有没有图、有没有探索点：一直留一个人往外走，才碰得到别国）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Scout && P && P->Civilization == CivHandle) { return; }
@@ -111,15 +108,23 @@ namespace
 		if (!Capital || !Known || DispatchRoom(World, CapitalHandle, *Capital) < 2) { return; }   // 探路不占最后一个外派名额（留给城里的经营：建改良）
 		const FPersonHandle Who = PickWorker(World, *Capital, *Civ, King, EPersonJobKind::Scout);
 		if (!Who.IsSet()) { return; }
-		const int32 Radius = FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("AutoScoutMaxDistance"))));
-		for (int32 Ring = 1; Ring <= Radius; ++Ring)   // 从近到远，挑第一个走得到的边缘
+		// 从近到远，挑第一个走得到的边缘：不限离首都多远（近处探完了就往更远处去），走不走得到最多查 ScoutPathChecks 处
+		const int32 MaxRing = World.GetGrid().GetWidth() + World.GetGrid().GetHeight();
+		const int32 MaxChecks = FMath::Max(1, static_cast<int32>(XWAIRules::GetThreshold(TEXT("ScoutPathChecks"))));
+		TArray<int32> Starts;
+		World.GetGrid().GetNeighbors(Capital->CenterTile, Starts);
+		int32 Checks = 0;
+		for (int32 Ring = 1; Ring <= MaxRing && Checks < MaxChecks; ++Ring)
 		{
 			TArray<int32> Tiles;
 			World.GetGrid().GetRing(Capital->CenterTile, Ring, Tiles);
 			Tiles.Sort();
 			for (int32 Tile : Tiles)
 			{
+				if (Checks >= MaxChecks) { break; }
 				if (!IsScoutFrontier(World, *Known, Tile)) { continue; }
+				++Checks;
+				if (!ReachableFrom(World, CivHandle, Starts, Tile, Who)) { continue; }
 				FPersonJob Job;
 				Job.Kind = EPersonJobKind::Scout;
 				Job.Home = CapitalHandle;

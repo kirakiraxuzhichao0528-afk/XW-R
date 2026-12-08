@@ -46,6 +46,7 @@ Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
 Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城里心向别国的人每人要 0.3 的驻军强度（畏惧每年淡忘 10%，稳态畏惧约 100 × 强度 ÷ 人数，到压服线 30 要 0.3）；不够时城边的本国人进城补，也不派驻守要留的人出城
 Threshold,GrudgeTargetLine,30,战斗看关系（重做落地 1e-4）：仇恨度（XWBonds::GetGrudge）到这个就算仇人 —— 打得着先打最恨的，往前冲也先冲仇人
 Threshold,RetreatEnemyDistance,2,普通人：这么近看得见站着的敌人、又没在交战，就放下工作回城（玩家托管的人：放下工作原地停下，A-7d）
+Threshold,ScoutPathChecks,16,规则兜底派人探路：从首都由近到远找挨着没探索过的地方的格，不限多远，最多查这么多处走不走得到（实机试玩 P-123 / Q-242）
 Threshold,AutoScoutMaxDistance,12,玩家托管「自动探索」：只在这么远（格）以内找挨着没探索过的地方的格（玩家介入 A-7d1）
 Threshold,ImproveMinGain,4,普通人：建好后多出来的产出（按产出权重）够这个分才派人去建（2.0 落地 B0：产出 × 4 后同一把尺子，原 1，×4）
 Threshold,WorkedTileBonus,1.5,普通人：目标格正被市民耕作时收益再乘这个数（建好马上见效）
