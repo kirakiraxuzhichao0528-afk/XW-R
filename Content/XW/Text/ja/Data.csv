@@ -951,7 +951,7 @@ ErrandKinds.Bribe.Name,買収
 ErrandKinds.SowDiscord.Name,離間
 ErrandKinds.Rumor.Name,流言
 ErrandKinds.Incite.Name,民乱を煽る
-ErrandKinds.Scandal.Name,醜聞
+ErrandKinds.Scandal.Name,醜聞の流布
 SchemeGoals.Protect.Name,守り抜く
 SchemeGoals.Weaken.Name,弱らせる
 SchemeGoals.Befriend.Name,取り込む
@@ -1190,7 +1190,7 @@ ErrandKinds.Travel.Name,移動中
 ErrandKinds.Relief.Name,救済
 ErrandKinds.Purchase.Name,買い付け
 ErrandKinds.InspectCase.Name,一件の巡察
-ErrandKinds.Adrift.Name,漂流
+ErrandKinds.Adrift.Name,海上漂流
 RelationKinds.Captive.Name,捕虜
 Edicts.Reward.Desc,国庫の金貨を対象に与え、化身への感謝を高める。
 Edicts.GiftLuxury.Desc,首都の蔵の珍品を対象に下賜し、好みに合わせて喜ばせる。
@@ -1471,8 +1471,8 @@ InstitutionDuties.Duty.RecommendGenerals.Name,将の推挙
 InstitutionDuties.Duty.Trials.Name,審理
 InstitutionDuties.Duty.Inspect.Name,巡察
 InstitutionDuties.Duty.Impeach.Name,弾劾
-InstitutionDuties.Duty.Watch.Name,監視
-InstitutionDuties.Duty.TreasonReport.Name,密告
+InstitutionDuties.Duty.Watch.Name,大臣の監視
+InstitutionDuties.Duty.TreasonReport.Name,謀反の密告
 # 国策 27 条（2.0 落地 B7 国策重做，D7-2c）
 Policies.Policy.Tax.Light.Name,奉納減免令
 Policies.Policy.Tax.Light.Description,国庫への上納を一割五分に下げる。都市が安らぎ、麦畑の穀物が増える。城主と民は感謝し、奉納署は不満を抱く。
@@ -1552,9 +1552,9 @@ CaseKinds.Case.Foreign.Name,外交
 CaseKinds.Case.Rites.Name,儀礼と神務
 CaseKinds.Case.Learning.Name,学術と探索
 CaseKinds.Case.Local.Name,地方
-CaseKinds.Case.Disaster.Name,災異
+CaseKinds.Case.Disaster.Name,災害
 CaseKinds.Case.People.Name,民情
-CaseKinds.Case.Court.Name,朝政
+CaseKinds.Case.Court.Name,教廷の事務
 CaseKinds.Case.Household.Name,家事と人情
 CaseAsks.Ask.Inform.Name,報告
 CaseAsks.Ask.Decide.Name,裁定の伺い
@@ -2103,7 +2103,7 @@ ProgressTree.Star.Peerage.Name,爵位制度
 # C3 第 6 步：谕令单八门（规格-06 E6；门名与一句说明）
 EdictGates.Gate.Policy.Name,国策
 EdictGates.Gate.Policy.Desc,一つ国策を立てるか、一つ撤回する。
-EdictGates.Gate.Office.Name,任官
+EdictGates.Gate.Office.Name,聖職の任免
 EdictGates.Gate.Office.Desc,神官の任免、功ある者への褒賞、人材の育成、政績の考課
 EdictGates.Gate.Treasury.Name,財政
 EdictGates.Gate.Treasury.Desc,国庫からの支出と買い付け
@@ -2111,7 +2111,7 @@ EdictGates.Gate.Rites.Name,儀礼と外交
 EdictGates.Gate.Rites.Desc,典礼、婚姻、他国との往来
 EdictGates.Gate.Military.Name,軍務
 EdictGates.Gate.Military.Desc,出征、宣戦、和議と聖戦
-EdictGates.Gate.Justice.Name,刑獄
+EdictGates.Gate.Justice.Name,刑罰
 EdictGates.Gate.Justice.Desc,投獄、断罪と赦免
 EdictGates.Gate.Works.Name,造営
 EdictGates.Gate.Works.Desc,都市での建築と、新都市の開拓

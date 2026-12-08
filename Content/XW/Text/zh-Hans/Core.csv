@@ -589,7 +589,7 @@ Memo.FiefPlea.Said,{Speaker}请封：{City}是仆攻下的，恳请吾神封给�
 Memo.WarWeary.Said,{Speaker}请示：与{Civ}的仗打得国人疲惫不堪（厌战 {N}），仆请遣使议和。
 Memo.PeaceRejected.Said,{Speaker}禀报：{Civ}拒绝了我方的议和。
 Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求吾神赐葬。
-Memo.EvaluationReport.Said,{Speaker}呈上今年的考绩。
+Memo.EvaluationReport.Said,{Speaker}呈上今年的考核。
 Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请吾神定夺。
 Memo.PlotCase.Said,{Speaker}告{Target}：暗害{Victim}的事败露了。
 Memo.InnocencePlea.Said,{Speaker}为{Target}喊冤，求吾神开恩放人。
@@ -985,7 +985,7 @@ MemorialCauses.FiefPlea.Short,请求封地
 MemorialCauses.WarWeary.Short,厌战告急
 MemorialCauses.PeaceRejected.Short,议和被拒
 MemorialCauses.FuneralPlea.Short,请求赐葬
-MemorialCauses.EvaluationReport.Short,年度考绩
+MemorialCauses.EvaluationReport.Short,年度考核
 MemorialCauses.SentenceDraft.Short,定罪建议
 MemorialCauses.PlotCase.Short,暗害败露
 MemorialCauses.InnocencePlea.Short,为囚犯喊冤
@@ -1050,7 +1050,7 @@ Memo.FiefPlea.Brief,城是自己攻下的，求吾神封赏
 Memo.WarWeary.Brief,国人厌战，请遣使议和
 Memo.PeaceRejected.Brief,对方拒绝议和
 Memo.FuneralPlea.Brief,有人过世了，求吾神赐葬
-Memo.EvaluationReport.Brief,呈上今年的考绩
+Memo.EvaluationReport.Brief,呈上今年的考核
 Memo.SentenceDraft.Brief,为地牢里的人拟了罪
 Memo.PlotCase.Brief,暗害的事败露了
 Memo.InnocencePlea.Brief,为在押的人喊冤，求吾神开恩放人
