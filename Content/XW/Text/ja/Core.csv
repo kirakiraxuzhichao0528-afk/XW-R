@@ -113,6 +113,7 @@ Command.EdictBadPlanItem,造営の項目かマスが正しくない
 Command.EdictNoDivinity,必要：国庫の神性
 Command.EdictRejected,審議で否決：賛成{Yes}、反対{No}（{Against}）。約束で票を得る・圧力をかける・強行発布のいずれか
 Command.EdictNoTarget,必要：有効な対象
+Command.EdictNoTile,必要：建設できるマス
 Command.EdictNotOurs,対象は自国の者のみ（化身を除く）
 Command.EdictNoAppeasement,必要：首都の庫にあるその理性の葉
 Command.EdictAlreadyFavorite,すでに寵臣
@@ -226,6 +227,7 @@ Affix.VigorGreat.Text,受ける回復効果 +25%
 Affix.GuardWeakest.Text,交戦の最初の 2 ラウンド、神性が最も低い味方を護衛
 Affix.HealBlockStrike.Text,通常攻撃の後 30% で対象を回復封じ 1 ラウンド
 Item.Missing,（その品はない）
+Item.WithTier,{Tier}・{Name}
 Move.Already,すでにこのマスにいる
 Move.Blocked,そのマスには入れない（他国の領土に入れないか、都心）
 Move.Downed,瀕死
@@ -377,7 +379,7 @@ Rule.Why.ExploreGo,落ち葉の地を探る：派遣元から{Distance}マス
 Rule.Why.ExploreHere,着いたので落ち葉の地を探る
 Rule.Why.ExploreScore,、探索能力 {Score}
 Rule.Why.ExploreWalk,落ち葉の地の探索へ向かう
-Rule.Why.FoundCityGo,{Terrain}・{Water}・派遣元から{Distance}マス
+Rule.Why.FoundCityGo,{Terrain}・{Water}・派遣元の{Dir}{Distance}マス
 Rule.Why.SiteDry,淡水なし
 Rule.Why.SiteCoast,沿岸
 Rule.Why.SiteFresh,淡水あり
@@ -1056,7 +1058,7 @@ Edict.Field.NoChoice,選べる{Field}がない
 Edict.Field.NoActor,任せられる担当者がいない
 Edict.Field.NoTarget,選べる対象がない
 Edict.Field.WhyOfOne,{Who}：{Why}
-Edict.Field.WhyOfMany,{N}人とも不可（{Who}：{Why}）
+Edict.Field.WhyOfMany,候補{N}件はいずれも不可（例：{Who}・{Why}）
 Edict.Field.Name.Office,聖職
 Edict.Field.Name.Duty,職務
 Edict.Field.Name.Policy,国策

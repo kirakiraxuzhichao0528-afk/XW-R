@@ -541,6 +541,7 @@ UI.Edict.Delay,拖延
 UI.Edict.Refuse,拒绝
 UI.Edict.Estimate,预计
 UI.Edict.Instant,立即生效
+UI.Edict.Dispatched,即刻派出，抵达后完成
 UI.Edict.Turns,约 {N} 年
 UI.Edict.BudgetEnough,预算充足
 UI.Edict.BudgetTight,预算偏紧

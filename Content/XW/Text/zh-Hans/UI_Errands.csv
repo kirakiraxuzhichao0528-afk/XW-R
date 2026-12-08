@@ -70,6 +70,7 @@ UI.Errands.Grant,国库拨 {Gold} 金币 · {Div} 神性
 UI.Errands.RewardTo,奖励归属
 UI.Errands.Treasury,国库
 UI.Errands.BlockOrigin,出处
+UI.Errands.SinceYear,第 {N} 年交办
 UI.Errands.ApprovedAt,第 {N} 次临世批准
 UI.Errands.OpenCase,查看该份祈愿 ›
 UI.Errands.FromCourt,第 {N} 次临世的敕令「{Kind}」

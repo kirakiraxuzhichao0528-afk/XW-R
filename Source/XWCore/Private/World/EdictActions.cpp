@@ -527,7 +527,7 @@ namespace
 			if (!P || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !P->IsStanding()) { return Fail(TEXT("NoLeader"), TEXT("Command.EdictNoLeader")); }
 			if (XWErrands::IsBusy(World, H)) { return Fail(TEXT("LeaderBusy"), TEXT("Command.EdictLeaderBusy")); }
 		}
-		if (C.Tiles.Num() == 0) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		if (C.Tiles.Num() == 0) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTile")); }   // 营建没选到地块：写缺的是地块，不写含糊的「有效的目标」
 		FCommandResult Out;
 		if (D.Check && !D.Check(World, C, Out)) { Out.bOk = false; return Out; }
 		return Ok();

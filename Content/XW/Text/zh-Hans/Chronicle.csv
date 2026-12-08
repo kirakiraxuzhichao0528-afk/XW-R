@@ -100,4 +100,4 @@ ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}离世，{Count}
 ChronicleText.Auction,第 {Turn} 年，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
 ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，无一件成交。
 ChronicleText.Disaster.4,第 {Turn} 年，「{Civ}」的城「{Subject}」发生大火。
-Chronicle.AuctionTop,成交价最高的是「{Item}」，{Buyer}以 {Gold} 金币购得。
+Chronicle.AuctionTop,成交价最高的是{Item}，{Buyer}以 {Gold} 金币购得。

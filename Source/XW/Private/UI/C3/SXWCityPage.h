@@ -19,6 +19,8 @@ namespace XWC3City
 	void Open(FCityHandle City = FCityHandle(), int32 Page = INDEX_NONE);
 	/** 开发命令：序号同 XW.City.Select（INDEX_NONE = 本国首都）；Page 1 ~ 3 */
 	void OpenIndex(int32 CityIndex, int32 Page);
+	/** 城的右键菜单（看城、地块、定位、本国的城改名）：别的面板里的城名链接右键用 */
+	TSharedRef<SWidget> MakeMenu(FCityHandle City);
 	/** 开发命令（截图用）：开着的这一张只展开某一块（Sources、Ledger、Improvements、Buildings、Morale、Work、Food、Captives、Disasters、Defense、Captured） */
 	void DevBlock(const FString& Block);
 }

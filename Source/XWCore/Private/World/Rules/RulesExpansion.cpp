@@ -73,13 +73,25 @@ namespace
 		return Found.Num() > 0 ? Found[0] : FSiteChoice();
 	}
 
-	/** 城址的说法（玩家谕令单的候选、听令里的理由都用）：地形 · 水源 · 离派出城几格；不露坐标和评分（照文明系列，写玩家看得懂的） */
-	FString SiteWhy(const FXWWorld& World, const FSiteChoice& S)
+	/** 从 From 看 To 在哪个方向（八方，按偏移坐标；同地块小卡的写法，文字键 UI.Tile.Dir.*） */
+	FText DirectionWord(const FXWWorld& World, int32 From, int32 To)
+	{
+		const FHexOffset A = World.GetGrid().ToOffset(From), B = World.GetGrid().ToOffset(To);
+		const int32 Dx = B.Col - A.Col, Dy = B.Row - A.Row;
+		if (Dx == 0 && Dy == 0) { return XWText::Get(TEXT("UI.Tile.Dir.Here")); }
+		const float Ang = FMath::RadiansToDegrees(FMath::Atan2(-static_cast<float>(Dy), static_cast<float>(Dx)));   // 行往下增：北是 −Row
+		const int32 Oct = ((FMath::RoundToInt(Ang / 45.f) % 8) + 8) % 8;
+		static const TCHAR* Keys[] = { TEXT("UI.Tile.Dir.E"), TEXT("UI.Tile.Dir.NE"), TEXT("UI.Tile.Dir.N"), TEXT("UI.Tile.Dir.NW"), TEXT("UI.Tile.Dir.W"), TEXT("UI.Tile.Dir.SW"), TEXT("UI.Tile.Dir.S"), TEXT("UI.Tile.Dir.SE") };
+		return XWText::Get(Keys[Oct]);
+	}
+
+	/** 城址的说法（玩家谕令单的候选、听令里的理由都用）：地形 · 水源 · 在派出城哪个方向几格；不露坐标和评分（照文明系列，写玩家看得懂的；同地形同距离的几处靠方向分） */
+	FString SiteWhy(const FXWWorld& World, const FSiteChoice& S, int32 Origin)
 	{
 		const FTile& T = World.GetMap().GetTile(S.Tile);
 		const TCHAR* WaterKey = FCityRegistry::HasFreshWaterAt(S.Tile, World.GetMap(), World.GetGrid()) ? TEXT("Rule.Why.SiteFresh")
 			: FCityRegistry::IsCoastalAt(S.Tile, World.GetMap(), World.GetGrid()) ? TEXT("Rule.Why.SiteCoast") : TEXT("Rule.Why.SiteDry");
-		return XWText::Fmt(TEXT("Rule.Why.FoundCityGo"), TEXT("Terrain"), FText::FromString(GetTerrainName(T.Terrain)), TEXT("Water"), XWText::Get(WaterKey), TEXT("Distance"), XWText::Int(S.Distance));
+		return XWText::Fmt(TEXT("Rule.Why.FoundCityGo"), TEXT("Terrain"), FText::FromString(GetTerrainName(T.Terrain)), TEXT("Water"), XWText::Get(WaterKey), TEXT("Dir"), DirectionWord(World, Origin, S.Tile), TEXT("Distance"), XWText::Int(S.Distance));
 	}
 }
 
@@ -126,7 +138,7 @@ void DispatchSettler(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats&
 		Job.Home = FromHandle;
 		Job.TargetTile = Site.Tile;
 		Job.SinceTurn = World.GetCurrentTurn();
-		SendOut(World, Stats, Pick, Job, SiteWhy(World, Site));
+		SendOut(World, Stats, Pick, Job, SiteWhy(World, Site, From->CenterTile));
 	}
 }
 

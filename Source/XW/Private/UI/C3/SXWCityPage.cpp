@@ -440,6 +440,7 @@ namespace XWC3CityImpl
 		if (K == TEXT("Tiles")) { return TEXT("menu/locate"); }
 		if (K == TEXT("Building")) { return TEXT("city/crest"); }
 		if (K == TEXT("Morale")) { return TEXT("city/i-mood"); }
+		if (K == TEXT("Disaster")) { return TEXT("city/i-") + S.Id.ToString().ToLower(); }   // 灾后余效：火、洪水、旱、地震各用自己的图标
 		return TEXT("city/i-pop");
 	}
 
@@ -450,6 +451,11 @@ namespace XWC3CityImpl
 		const FString K = S.Kind.ToString();
 		if (K == TEXT("Tiles")) { return XWTheme::Fmt(TEXT("UI.City.Src.Tiles"), TEXT("N"), I(S.Count)); }
 		if (K == TEXT("Morale")) { return XWTheme::Fmt(TEXT("UI.City.Src.Morale"), TEXT("Level"), XWText::Get(*(TEXT("Enum.ESerenityLevel.") + S.Id.ToString()))); }
+		if (K == TEXT("Disaster"))   // 灾后余效：写成什么效果（火烧过的沃土加粮），不只写灾名（「火灾 · 粮食 +4」读着像灾害送粮）
+		{
+			const FString DKey = TEXT("UI.City.Src.Disaster.") + S.Id.ToString();
+			if (XWText::Has(*DKey)) { return XWText::Get(*DKey); }
+		}
 		const FString Key = TEXT("UI.City.Src.") + K;
 		if (K != TEXT("Building") && XWText::Has(*Key)) { return XWText::Get(*Key); }
 		return FText::FromString(S.Name.IsEmpty() ? S.Id.ToString() : S.Name);
@@ -1813,6 +1819,8 @@ namespace XWC3CityImpl
 namespace XWC3City
 {
 	using namespace XWC3CityImpl;
+
+	TSharedRef<SWidget> MakeMenu(FCityHandle City) { return CityMenu(City); }
 
 	void Open(FCityHandle City, int32 InPage)
 	{

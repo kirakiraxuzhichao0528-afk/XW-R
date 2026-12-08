@@ -478,12 +478,12 @@ namespace XWC3ErrandsImpl
 		else if (E.Issuer == FNetNode::Of(W.GetRulerOf(XWC3Court::YogCiv())))
 		{
 			Sum = XWTheme::Fmt(TEXT("UI.Errands.FromCourt"), TEXT("N"), Int(Cal.CourtNo), TEXT("Kind"), KindName(E.Kind));
-			B->AddSlot().AutoHeight()[Small(Sum, XWTheme::Text)];
+			B->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Errands.SinceYear"), TEXT("N"), Int(Cal.Year)), XWTheme::Text)];   // 摘要已写出处，展开写哪一年交办，不重复同一句
 		}
 		else
 		{
 			Sum = XWTheme::Fmt(TEXT("UI.Errands.FromWho"), TEXT("Who"), FText::FromString(XWNetwork::GetNodeName(W, E.Issuer)));
-			B->AddSlot().AutoHeight()[Small(Sum, XWTheme::Text)];
+			B->AddSlot().AutoHeight()[Small(XWTheme::Fmt(TEXT("UI.Errands.SinceYear"), TEXT("N"), Int(Cal.Year)), XWTheme::Text)];   // 摘要已写出处，展开写哪一年交办，不重复同一句
 		}
 		return Fold(T(TEXT("UI.Errands.BlockOrigin")), Sum, false, bOpen, B);
 	}

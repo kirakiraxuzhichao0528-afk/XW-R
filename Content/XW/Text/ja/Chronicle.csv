@@ -98,4 +98,4 @@ ChronicleText.Cherished,第{Turn}年、「{Civ}」の{Subject}が死に、{Count
 ChronicleText.Auction,第{Turn}年、「{Subject}」の競売会が開かれ、{Count}点が落札された。{Other}
 ChronicleText.Auction.0,第{Turn}年、「{Subject}」の競売会が開かれたが、一点も落札されなかった。
 ChronicleText.Disaster.4,第{Turn}年、「{Civ}」の都市「{Subject}」で大火が起きた。
-Chronicle.AuctionTop,最高値は「{Item}」で、{Buyer}が金貨{Gold}で落札した。
+Chronicle.AuctionTop,最高値は{Item}で、{Buyer}が金貨{Gold}で落札した。

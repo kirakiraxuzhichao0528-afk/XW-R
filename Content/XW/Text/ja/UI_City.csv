@@ -81,9 +81,12 @@ UI.City.Src.Center,都心
 UI.City.Src.Specialist,就業者による加算
 UI.City.Src.TileBonus,耕地による加算
 UI.City.Src.Other,その他の加算
-UI.City.Src.GoldScale,金貨換算
 UI.City.Src.Morale,民心{Level}
 UI.City.Src.Resist,抵抗
+UI.City.Src.Disaster.Fire,焼け跡の肥えた土
+UI.City.Src.Disaster.Flood,洪水が残した肥沃な土
+UI.City.Src.Disaster.Drought,干ばつによる減産
+UI.City.Src.Disaster.Quake,地震で露出した鉱脈
 UI.City.SrcBuildingWorkers,{Name}（就業{N}）
 UI.City.RouteOut,商路 送り出し · 行き先
 UI.City.RouteIn,商路 受け入れ · 出所

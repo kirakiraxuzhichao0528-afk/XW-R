@@ -547,7 +547,9 @@ namespace XWC3EdictImpl
 		const FXWWorld* W = XWC3Court::World();
 		if (!W || !Def()) { return V; }
 		const XWEdicts::FEdictEstimate E = XWEdicts::Estimate(*W, XWC3Court::YogCiv(), Build());
-		FText When = E.bInstant ? XWText::Get(TEXT("UI.Edict.Instant")) : XWTheme::Fmt(TEXT("UI.Edict.Turns"), TEXT("N"), XWText::Int(FMath::Max(1, E.Turns)));
+		// 派人去办的（建城、探查、远征……）下令当场生效的只是「派出」，事要等人走到才办成：不写「立即生效」
+		const bool bDispatch = Def()->Class == EEdictClass::Dispatch;
+		FText When = E.bInstant ? XWText::Get(bDispatch ? TEXT("UI.Edict.Dispatched") : TEXT("UI.Edict.Instant")) : XWTheme::Fmt(TEXT("UI.Edict.Turns"), TEXT("N"), XWText::Int(FMath::Max(1, E.Turns)));
 		V->AddSlot().AutoHeight()[Label(When, Sans(ESize::M, true), Col)];
 		if (!E.Budget.IsNone())
 		{

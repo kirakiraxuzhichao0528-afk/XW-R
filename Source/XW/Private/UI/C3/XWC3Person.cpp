@@ -4,6 +4,7 @@
 
 #include "UI/C3/XWC3Person.h"
 
+#include "UI/C3/SXWCityPage.h"
 #include "UI/C3/SXWTalkWindow.h"
 #include "UI/C3/SXWCourtShell.h"
 
@@ -131,14 +132,14 @@ namespace XWC3PersonImpl
 	{
 		return T(V < 5.f ? TEXT("UI.Person.Deg0") : V < 25.f ? TEXT("UI.Person.Deg1") : V < 60.f ? TEXT("UI.Person.Deg2") : TEXT("UI.Person.Deg3"));
 	}
-	/** 页面里的城名链接：左键镜头移过去（第 13 步城市面板之前） */
+	/** 页面里的城名链接：左键开城市面板，右键出城的菜单 */
 	TSharedRef<SWidget> CityLink(FCityHandle C, const FSlateFontInfo& Font)
 	{
 		const FXWWorld* Wd = W();
 		const FCity* City = Wd ? Wd->GetCities().Find(C) : nullptr;
 		if (!City) { return SNullWidget::NullWidget; }
-		const int32 Tile = City->CenterTile;
-		return SNew(SLink).Text(S(City->Name)).Font(Font).OnClicked_Lambda([Tile]() { XWC3Court::FocusTile(Tile); });
+		// 城名一律是链接（界面风格卡「交互」）：左键开城市面板，右键出城的菜单（含定位）
+		return SNew(SLink).Text(S(City->Name)).Font(Font).OnClicked_Lambda([C]() { XWC3City::Open(C); }).Menu([C]() { return XWC3City::MakeMenu(C); });
 	}
 	TSharedRef<SWidget> Row(std::initializer_list<TSharedRef<SWidget>> Parts, float Spacing = 8.f)
 	{

@@ -884,7 +884,7 @@ namespace
 				++Given;
 			}
 		}
-		const FString What = FString::Join(Gifted, TEXT(", "));
+		const FString What = FString::Join(Gifted, *XWText::Str(TEXT("Common.ListSep")));   // 叶落人间卡「得到」一栏照这串写：用界面的顿号，不用半角逗号
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s searched the mythic gift place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
 		XWDiag::Count(TEXT("MythicGift"), TEXT("Dug"), Person->Civilization.Index);
 		NoteLeaf(World, Site.Explorer, Site.Tile, Gifted.Num(), What);
@@ -911,7 +911,7 @@ namespace
 			const EAppeasementTier Tier = static_cast<EAppeasementTier>(FMath::Clamp(static_cast<int32>(Rolled) + Site.BonusTier, 0, static_cast<int32>(EAppeasementTier::Num) - 1));
 			Found.Add(XWItems::Describe(World, GiveAppeasement(World, Person->Civilization, Site.Tile, Tier, Piece)));
 		}
-		const FString What = FString::Join(Found, TEXT(", "));
+		const FString What = FString::Join(Found, *XWText::Str(TEXT("Common.ListSep")));   // 叶落人间卡「得到」一栏照这串写：用界面的顿号，不用半角逗号
 		UE_LOG(LogXWCore, Log, TEXT("[XW.Exploration] %s searched a fallen leaf place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
 		NoteLeaf(World, Site.Explorer, Site.Tile, Found.Num(), What);
 	}

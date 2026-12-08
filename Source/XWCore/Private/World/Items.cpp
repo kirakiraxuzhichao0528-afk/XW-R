@@ -409,14 +409,10 @@ FString Describe(const FXWWorld& World, FItemHandle Handle)
 
 	FString Result;
 
-	// 品级（⏳ 0 = 普通，不写出来）
-	if (Item->Tier > 0)
-	{
-		Result += FString::Printf(TEXT("%s·"),
-			GetAppeasementTierName(static_cast<EAppeasementTier>(Item->Tier)));
-	}
-
-	Result += Name;
+	// 品级（0 = 普通，不写出来）：「优秀 · 珊泪叶」，分隔照各语言（文字键 Item.WithTier）
+	Result += Item->Tier > 0
+		? XWText::Fmt(TEXT("Item.WithTier"), TEXT("Tier"), FText::FromString(GetAppeasementTierName(static_cast<EAppeasementTier>(Item->Tier))), TEXT("Name"), FText::FromString(Name))
+		: Name;
 
 	if (Item->Affixes.Num() > 0)
 	{

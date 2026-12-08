@@ -541,6 +541,7 @@ UI.Edict.Delay,先延ばし
 UI.Edict.Refuse,拒否
 UI.Edict.Estimate,見込み
 UI.Edict.Instant,即時発効
+UI.Edict.Dispatched,即時に派遣・到着後に実行
 UI.Edict.Turns,約{N}年
 UI.Edict.BudgetEnough,予算は十分
 UI.Edict.BudgetTight,予算はやや厳しい

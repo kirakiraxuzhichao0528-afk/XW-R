@@ -326,12 +326,13 @@ void XWCityYields::Explain(const FXWWorld& World, FCityHandle CityHandle, TArray
 		for (int32 Y = 0; Y < static_cast<int32>(EYieldType::Num); ++Y) { if (Pct.Values[Y] != 0.0f) { V.Values[Y] = FMath::Max(0.0f, Total.Values[Y] * (1.0f + Pct.Values[Y] / 100.0f)) - Total.Values[Y]; } }
 		if (!V.IsZero()) { Add(TEXT("Other"), NAME_None, FString(), 0, V); }
 	}
-	// 金币折算、民心那一档、抵抗：记它们让总数变了多少
+	// 金币折算（数值统一调的倍数）：摊进前面每一个来源的金币里，不单列一行（玩家看不懂「折算」是什么）
 	{
-		FYields V;
-		V.Set(EYieldType::Gold, Total.Get(EYieldType::Gold) * (XWParams::Get<FRevenueParams>().GoldYieldScale - 1.0f));
-		if (!V.IsZero()) { Add(TEXT("GoldScale"), NAME_None, FString(), 0, V); }
+		const float Scale = XWParams::Get<FRevenueParams>().GoldYieldScale;
+		for (FCityYieldSource& S : Out) { S.Values.Set(EYieldType::Gold, S.Values.Get(EYieldType::Gold) * Scale); }
+		Total.Set(EYieldType::Gold, Total.Get(EYieldType::Gold) * Scale);
 	}
+	// 民心那一档、抵抗：记它们让总数变了多少
 	if (World.SerenityParams.bEffectsEnabled)
 	{
 		const ESerenityLevel Level = XWSerenity::ComputeCityMorale(CityHandle, World).Level;

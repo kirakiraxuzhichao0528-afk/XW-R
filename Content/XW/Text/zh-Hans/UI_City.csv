@@ -81,9 +81,12 @@ UI.City.Src.Center,市中心
 UI.City.Src.Specialist,在岗人员加成
 UI.City.Src.TileBonus,耕地加成
 UI.City.Src.Other,其余加成
-UI.City.Src.GoldScale,金币折算
 UI.City.Src.Morale,民心{Level}
 UI.City.Src.Resist,抵抗
+UI.City.Src.Disaster.Fire,火烧过的沃土
+UI.City.Src.Disaster.Flood,洪水留下的沃土
+UI.City.Src.Disaster.Drought,旱灾减产
+UI.City.Src.Disaster.Quake,地震露出的矿藏
 UI.City.SrcBuildingWorkers,{Name}（在岗 {N}）
 UI.City.RouteOut,商路 出 · 通往
 UI.City.RouteIn,商路 入 · 来自

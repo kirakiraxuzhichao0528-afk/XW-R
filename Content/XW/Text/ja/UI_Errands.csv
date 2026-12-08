@@ -70,6 +70,7 @@ UI.Errands.Grant,国庫より金貨{Gold} · 神性{Div}を支出
 UI.Errands.RewardTo,報酬の帰属
 UI.Errands.Treasury,国庫
 UI.Errands.BlockOrigin,出処
+UI.Errands.SinceYear,第{N}年に任された
 UI.Errands.ApprovedAt,第{N}回の臨世で承認
 UI.Errands.OpenCase,該当の祈願を見る ›
 UI.Errands.FromCourt,第{N}回の臨世の勅令「{Kind}」

@@ -116,6 +116,7 @@ Command.EdictBadPlanItem,营建项目或地块无效
 Command.EdictNoDivinity,需要：国库神性
 Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）。可许诺换票、施压或强行下达
 Command.EdictNoTarget,需要：有效的目标
+Command.EdictNoTile,需要：可营建的地块
 Command.EdictNotOurs,只能用于：本国人物（化身除外）
 Command.EdictNoAppeasement,需要：首都库中的这件理性之叶
 Command.EdictAlreadyFavorite,已是宠臣
@@ -260,6 +261,7 @@ Affix.DotHeal.Name,以伤养身
 Affix.HealBlockStrike.Name,禁疗之刃
 Affix.HealBlockStrike.Text,普攻后 30% 使目标禁疗 1 回合
 Item.Missing,（没有该物品）
+Item.WithTier,{Tier} · {Name}
 
 Move.Already,已在该地块
 Move.Blocked,无法进入该地块（他国领土禁止通行，或为市中心）
@@ -417,7 +419,7 @@ Rule.Why.ExploreGo,探查落叶之地：离派出城 {Distance} 格
 Rule.Why.ExploreHere,已抵达，探查落叶之地
 Rule.Why.ExploreScore,，探索能力 {Score}
 Rule.Why.ExploreWalk,前往落叶之地探查
-Rule.Why.FoundCityGo,{Terrain} · {Water} · 离派出城 {Distance} 格
+Rule.Why.FoundCityGo,{Terrain} · {Water} · 派出城{Dir} {Distance} 格
 Rule.Why.SiteDry,无淡水
 Rule.Why.SiteCoast,沿海
 Rule.Why.SiteFresh,有淡水
@@ -1078,7 +1080,7 @@ Edict.Field.NoChoice,无可选的{Field}
 Edict.Field.NoActor,无可选的承办人
 Edict.Field.NoTarget,无可选的目标
 Edict.Field.WhyOfOne,{Who}：{Why}
-Edict.Field.WhyOfMany,{N} 人均不符合（{Who}：{Why}）
+Edict.Field.WhyOfMany,{N} 个候选均不可用（如{Who} · {Why}）
 Edict.Field.Name.Office,圣职
 Edict.Field.Name.Duty,职守
 Edict.Field.Name.Policy,国策
