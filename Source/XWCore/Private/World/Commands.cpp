@@ -527,7 +527,12 @@ namespace
 		static_assert(UE_ARRAY_COUNT(ResearchTexts) == static_cast<int32>(EResearchResult::Num), "the name table must change together with the enum");
 		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[static_cast<int32>(R)]));
 	}
-	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
+	FCommandResult FromDiplo(EDiploOrderResult R)   // 下不了写具体是哪一条（文字表 Enum.EDiploOrderResult.<码>），没有那一条才写笼统的
+	{
+		if (R == EDiploOrderResult::Ok) { return Make(true, GetDiploOrderResultName(R), XWText::Str(TEXT("Command.Ok"))); }
+		const FString Key = FString(TEXT("Enum.EDiploOrderResult.")) + GetDiploOrderResultName(R);
+		return Make(false, GetDiploOrderResultName(R), XWText::Str(XWText::Has(*Key) ? *Key : TEXT("Command.DiploFailed")));
+	}
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
 
 	/** 外交动词 → 王的外交指令 */

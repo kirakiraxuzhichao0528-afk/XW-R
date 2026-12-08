@@ -613,6 +613,7 @@ FName SuggestFor(const FXWWorld& World, const FDocCase& Case)
 		const bool bBlocked = ProposalChecker() && !ProposalChecker()(World, Case.Thread).IsEmpty();
 		return FName(bBlocked ? TEXT("Act.Reject") : TEXT("Act.Approve"));
 	}
+	if (!bNeedsProposal) { return FName(TEXT("Act.Approve")); }   // 卷里只有只阅的：建议「准」（= 阅），有没有负责人都一样
 	if (!Case.Owner.IsSet()) { return FName(TEXT("Act.Ignore")); }
 	const FCaseActionDef* Delegate = FindAction(FName(TEXT("Act.Delegate")));
 	const bool bCanDelegate = Delegate && (Delegate->Requires.IsNone() || XWInstitutions::IsFounded(World, Case.Civ, Delegate->Requires));

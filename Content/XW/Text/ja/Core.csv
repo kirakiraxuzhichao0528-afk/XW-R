@@ -61,6 +61,7 @@ Command.MissingPrerequisite,必要：前提の星の点灯
 Command.PolicyNeedStar,必要：「{Star}」を灯す
 Edict.Estimate.DockPay,俸給を{Years}年停止（計{Gold}金貨）。化身への憎しみ +{Hate}
 Edict.Estimate.Recover,{Gold}金貨を国庫へ回収。化身への憎しみ +{Hate}
+Edict.Estimate.War,開戦：{Civ}の自国への関係 {Us}。自国が知る他の{N}か国の関係 各{Others}。自国民の絶望 +{Despair}（厭戦）
 Command.NoCity,その都市はない
 Command.NoCivilization,命令する人がどの国にも属していない
 Command.NoCivilization2,どの国にも属さない人はこの命令で都市を築けない（国のない人は自分たちで集まって国を興す）
@@ -662,7 +663,7 @@ Report.Volcano,{City}の火山監視塔より：近くの火山が活発化、�
 Report.VolcanoSeen,全知にて見ゆ：その一帯の火山が活発化、噴火のおそれ
 Report.Card,神託の札「{Card}」：第 {Court} 回の臨世まで
 Report.Delegated,{Who}が命を受けて取り仕切った件：成功 {Done} 件、失敗 {Failed} 件
-Report.Memos,ご機嫌伺いと賀表 {N} 通（奏上時に閲覧済み）
+Report.Memos,ご機嫌伺いと賀表 {N} 通（閲覧済み）
 Report.DelegatedKind,{Kind} {N} 件
 # 襲爵（Q-147）
 Command.EdictCannotInherit,必要：襲爵待ちの封地と継げる者
