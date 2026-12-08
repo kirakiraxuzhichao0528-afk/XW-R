@@ -907,6 +907,7 @@ Enum.ECommandVerb.EndCourt,结束临世
 Enum.ECommandVerb.CourtNext,临世下一段
 Enum.ECommandVerb.CourtGoTo,临世前往某段
 Enum.EWorldEventKind.FiefVacant,封地待继承
+Enum.EWorldEventKind.PeaceRejected,议和被拒
 Enum.ECommandVerb.Talk,群议
 Enum.EWorldEventKind.AdamFreed,亚当救出
 Enum.EWorldEventKind.CityPacified,处置攻下的城市

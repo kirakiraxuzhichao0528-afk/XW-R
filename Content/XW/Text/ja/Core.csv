@@ -846,6 +846,7 @@ Memo.FactionPetition.Revoke,「{Policy}」の撤回を
 Memo.FactionPetition.Said,{Speaker}が同僚を率いて連名で請願：{Demand}。
 Memo.FiefPlea.Said,{Speaker}より封地の願い：{City}は僕が攻め取りました。我が神、僕にお封じくださいますよう。
 Memo.WarWeary.Said,{Speaker}より伺い：{Civ}との戦で民は疲れ果てております（厭戦 {N}）。和議の使者を遣わしたく。
+Memo.PeaceRejected.Said,{Speaker}より報告：{Civ}は我らの和議を拒みました。
 Memo.FiefSkim.Said,{Speaker}が{Target}を告発：巡察で、封地から取り分を余計に取っていたことが明らかになりました。
 Memo.ForeignAlliance.Inner.True,誰かを恐れているから、我々を引き込みたいのだ。
 Memo.ForeignAlliance.Said,{Speaker}より報告：{Civ}が使者を遣わし同盟を求めております。ご指示を。
@@ -959,6 +960,7 @@ MemorialCauses.TreasuryLow.Short,国庫の不足
 MemorialCauses.AppointDispute.Short,人選への異議
 MemorialCauses.FiefPlea.Short,封地の願い
 MemorialCauses.WarWeary.Short,厭戦の急報
+MemorialCauses.PeaceRejected.Short,和議の拒否
 MemorialCauses.FuneralPlea.Short,葬儀の願い
 MemorialCauses.EvaluationReport.Short,年度の考課
 MemorialCauses.SentenceDraft.Short,量刑の案
@@ -1023,6 +1025,7 @@ Memo.TreasuryLow.Brief,国庫が来年の神官の俸給に足りません
 Memo.AppointDispute.Brief,他の者を用いるべきで、現任は不適格だと考えます
 Memo.FiefPlea.Brief,都市はこの者が攻め落としました。この者に封じていただきたく存じます
 Memo.WarWeary.Brief,民が戦に倦み、和議の使者を願う
+Memo.PeaceRejected.Brief,相手が和議を拒んだ
 Memo.FuneralPlea.Brief,亡くなった者がおります。我が神より葬儀を賜りますようお願いいたします
 Memo.EvaluationReport.Brief,今年の考課を提出いたします
 Memo.SentenceDraft.Brief,地下牢の者たちの量刑案を作成いたしました

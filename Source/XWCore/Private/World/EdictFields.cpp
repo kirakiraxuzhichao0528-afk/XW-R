@@ -550,7 +550,7 @@ void ListTargets(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef
 	}
 	if (Def.Target == EEdictTarget::Civ || Def.Target == EEdictTarget::PersonOrCiv)
 	{
-		const bool bMetOnly = Def.Id == FName(TEXT("DeclareWar")) || Def.Id == FName(TEXT("SurpriseWar")) || Def.Id == FName(TEXT("HolyWar"));   // 宣战类只列接触过的国
+		const bool bMetOnly = Def.Id == FName(TEXT("DeclareWar")) || Def.Id == FName(TEXT("SurpriseWar")) || Def.Id == FName(TEXT("HolyWar")) || Def.Id == FName(TEXT("Guard")) || Def.Id == FName(TEXT("LiftGuard"));   // 宣战类、戒备只列接触过的国
 		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&)
 		{
 			if (O == Civ || (bMetOnly && !Met(World, Civ, O))) { return; }

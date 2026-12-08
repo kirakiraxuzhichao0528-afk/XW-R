@@ -882,6 +882,8 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 
 	case EDiploOrder::RejectPeace:
 		FindTieMutable(Entities, Target, By)->PeaceOfferTurn = INDEX_NONE;
+		NoteDeal(World, EWorldEventKind::PeaceRejected, Target, By, 0);   // 提议的一方要知道被拒了（犹格之国递禀报）
+		UE_LOG(LogXWCore, Log, TEXT("[XW.Diplo] turn %d peace offer by %s rejected by %s"), World.GetCurrentTurn(), *Entities.FindCivilization(Target)->Name, *Entities.FindCivilization(By)->Name);
 		break;
 
 	case EDiploOrder::SendDelegation:

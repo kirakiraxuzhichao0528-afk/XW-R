@@ -806,6 +806,7 @@ Enum.ECommandVerb.EndCourt,臨世を終える
 Enum.ECommandVerb.CourtNext,臨世の次の段
 Enum.ECommandVerb.CourtGoTo,臨世でほかの段へ
 Enum.EWorldEventKind.FiefVacant,封地の襲爵待ち
+Enum.EWorldEventKind.PeaceRejected,和議の拒否
 Enum.ECommandVerb.Talk,群議
 Enum.EWorldEventKind.AdamFreed,アダム救出
 Enum.EWorldEventKind.CityPacified,攻略した都市への令

@@ -53,6 +53,7 @@ DraftOrder,Proposal,No,0,0,Routine,No,No,Case.Court,Ask.Decide,None,
 # 第二批新事由（内容审核第 2 批，2026-11-12；方案 批2-案与事由 第五、七节）：只有犹格之国递；都不急、没有期限；和亲请求、动乱是突发
 WarPlea,Request,No,0,0,Military,No,No,Case.Military,Ask.Decide,Civ,
 WarWeary,Request,No,0,30,Military,No,No,Case.Military,Ask.Decide,Civ,
+PeaceRejected,Report,No,0,20,Foreign,Yes,No,Case.Foreign,Ask.Inform,Civ,
 TreasuryLow,Report,No,0,20,Routine,Yes,No,Case.Finance,Ask.Inform | Ask.Decide,None,
 AppointDispute,Petition,No,0,0,Routine,No,No,Case.Personnel,Ask.Decide | Ask.Accuse,Institution,
 FiefPlea,Request,No,0,0,Routine,No,No,Case.Personnel,Ask.Credit | Ask.Decide,Person,

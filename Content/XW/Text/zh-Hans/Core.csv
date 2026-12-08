@@ -586,6 +586,7 @@ Memo.TreasuryLow.Said,{Speaker}禀报：国库的金币已不够明年的薪俸�
 Memo.AppointDispute.Said,{Speaker}以为{Office}该用{Target}，{Rival}不合适。
 Memo.FiefPlea.Said,{Speaker}请封：{City}是仆攻下的，恳请吾神封给仆。
 Memo.WarWeary.Said,{Speaker}请示：与{Civ}的仗打得国人疲惫不堪（厌战 {N}），仆请遣使议和。
+Memo.PeaceRejected.Said,{Speaker}禀报：{Civ}拒绝了我方的议和。
 Memo.FuneralPlea.Said,{Speaker}请示：{Target}过世了，求吾神赐葬。
 Memo.EvaluationReport.Said,{Speaker}呈上今年的考绩。
 Memo.SentenceDraft.Said,{Speaker}为关在黯影地牢的{Target}拟了罪，请吾神定夺。
@@ -981,6 +982,7 @@ MemorialCauses.TreasuryLow.Short,国库不足
 MemorialCauses.AppointDispute.Short,人选异议
 MemorialCauses.FiefPlea.Short,请求封地
 MemorialCauses.WarWeary.Short,厌战告急
+MemorialCauses.PeaceRejected.Short,议和被拒
 MemorialCauses.FuneralPlea.Short,请求赐葬
 MemorialCauses.EvaluationReport.Short,年度考绩
 MemorialCauses.SentenceDraft.Short,定罪建议
@@ -1045,6 +1047,7 @@ Memo.TreasuryLow.Brief,国库不够明年的薪俸
 Memo.AppointDispute.Brief,以为该用别人，现任不合适
 Memo.FiefPlea.Brief,城是自己攻下的，求吾神封赏
 Memo.WarWeary.Brief,国人厌战，请遣使议和
+Memo.PeaceRejected.Brief,对方拒绝议和
 Memo.FuneralPlea.Brief,有人过世了，求吾神赐葬
 Memo.EvaluationReport.Brief,呈上今年的考绩
 Memo.SentenceDraft.Brief,为地牢里的人拟了罪

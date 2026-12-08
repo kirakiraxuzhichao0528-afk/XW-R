@@ -168,6 +168,20 @@ namespace Shared
 			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
 			break;
 		}
+		case EWorldEventKind::PeaceRejected:   // 议和被拒：本国提的议和对方不肯，首辅禀报（只阅）
+		{
+			if (Event.Civ != Civ || !Event.OtherCiv.IsSet()) { break; }
+			FDraft D;
+			D.Cause = TEXT("PeaceRejected");
+			D.Author = Minister(World, Civ);
+			if (!PersonOfCiv(D.Author)) { break; }
+			D.Subject = D.Author;
+			D.bNoLie = true;
+			D.Proposal.TargetCiv = Event.OtherCiv;   // 案的主题：那一国（不带提议）
+			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Event.OtherCiv)));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
 		case EWorldEventKind::FiefVacant:   // 袭爵（袭爵与封地上限）：世袭的封君死了，最年长的成年子女递一卷，准了他袭爵
 		{
 			if (Event.Civ != Civ || !PersonOfCiv(Event.Other)) { break; }

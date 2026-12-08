@@ -123,6 +123,7 @@ enum class EWorldEventKind : uint8
 	CityPacified,       // 攻下的城下了令：Civ、City、Id = Conciliate / Suppress / Edify（神谕「城破后怀柔」听它）
 	DutyTakenOver,      // 立了的机构接手一件之前指派专人办的事：Civ、Person 之前指派的人、Id = 那件事（神谕「托管给机构」听它）
 	FiefVacant,         // 世袭的封地待袭（袭爵与封地上限）：Person 死了的封君，Other 最年长的成年子女，City 封地主城，Civ；犹格之国等王在临世里准或改立
+	PeaceRejected,      // 议和被拒：Civ 提议的一方，OtherCiv 拒绝的一方（犹格之国提的就递「议和被拒」禀报）
 	Num
 };
 
