@@ -306,14 +306,14 @@ UI.Oracle.KeyHoverDo,花色：显示做法
 UI.Oracle.NoCard,本次没有神谕
 UI.Oracle.NoCardFlavor,犹格没有开口。
 # C3 第 3 步：呈册（规格-03；执事长的话照口吻-教廷）
-UI.Memorials.SpeechCount,本届临世，呈祈愿{Count}份。
+UI.Memorials.SpeechCount,本届临世，呈祈愿 {Count} 份。
 UI.Memorials.SpeechTop,「{Top}」一事最为紧急，伏请吾神垂视。
 UI.Memorials.SpeechCalm,并无急务，伏请吾神过目。
 UI.Memorials.NoHead,内殿执事院无主事，由犹格代读。
 UI.Memorials.Chamberlain,内殿执事长
 UI.Memorials.Reporter,呈报人
 UI.Memorials.ReporterLine,呈报人：{Who}
-UI.Memorials.Repeat,（同样的 {N} 道）
+UI.Memorials.Repeat,（同样的 {N} 份）
 UI.Memorials.Content,内容
 UI.Memorials.Proposal,附带敕令
 UI.Memorials.ProposalNote,同时下达 · 不占敕令

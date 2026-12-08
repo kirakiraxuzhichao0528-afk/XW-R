@@ -560,8 +560,8 @@ Command.AssassinTooMany,隊員は上限（暗殺は1人まで）
 Command.EdictNoExileCity,必要：相手から離れた別の自国都市
 Command.UnknownBuilding,その建物はない
 # 対話（第一版落地 L8b-5）：主人公の言葉と返事の定型句
-Dialogue.Ask.Persuade,本心を聞かせてくれ。この件、引き受けてくれるか。
-Dialogue.Ask.Persuade.Free,本音を聞かせてくれ。これから私が任せることに、力を尽くしてくれるか？
+Dialogue.Ask.Persuade,この件は私の意向で進める。お前も私の側につけ。
+Dialogue.Ask.Persuade.Free,これからは私の意に沿って動け。それが正しい道だ。
 Dialogue.Reply.Persuade.0.Said,……力及ばぬかと存じます。
 Dialogue.Reply.Persuade.0.Inner,なぜこの身を差し出さねばならん。
 Dialogue.Reply.Persuade.1.Said,力を尽くします。
@@ -628,7 +628,7 @@ Case.Suggest.Act.Reject,願いを退ける
 Case.Suggest.Act.Shelve,しばらく置いておく
 # 案件の処理（2.0 落地 C1-5）
 Command.NoCase,その祈願はないか、処理済み
-Command.CaseActionLocked,必要：対応する機関の設立
+Command.CaseActionLocked,必要：{Inst}の設立
 Command.CaseNotNow,臨世の外では突発の祈願の承認・却下・委任のみ
 Command.CaseViaEdict,必要：勅令書にこの祈願を添える
 Command.CaseDrafted,起案済み

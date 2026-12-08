@@ -385,9 +385,12 @@ namespace XWC3TalkImpl
 			if (D && RevealDialogue() != D->Id) { RevealDialogue() = D->Id; Revealed() = D->Lines.Num(); QuoteLine() = INDEX_NONE; Target() = FPersonHandle(); }
 			if (D && !Paused() && Revealed() < D->Lines.Num() && Now >= NextReveal()) { ++Revealed(); NextReveal() = Now + 0.9; }   // 一句一句放（T6）
 			if (Key() != Shown) { Rebuild(); }
+			if (ScrollFrames > 0 && LinesBox.IsValid()) { LinesBox->ScrollToEnd(); --ScrollFrames; }
 		}
 	private:
 		TSharedPtr<SBox> Body;
+		TSharedPtr<SScrollBox> LinesBox;
+		int32 ScrollFrames = 0;
 		float Height = 760.f;
 		FSimpleDelegate OnEnded;
 		FString Shown;
@@ -423,11 +426,10 @@ namespace XWC3TalkImpl
 				];
 			if (Case)
 			{
-				const FText Subject = XWC3Court::SubjectName(*Case);
 				Head->AddSlot().AutoWidth().VAlign(VAlign_Center)
 				[
 					SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).BorderBackgroundColor(RedDark).Padding(FMargin(12.f, 4.f))
-					[Label(Subject.IsEmpty() ? XWC3Court::ShortName(*Case) : FText::FromString(XWC3Court::ShortName(*Case).ToString() + TEXT(" · ") + Subject.ToString()), Kai(ESize::L, true), GoldLight)]
+					[Label(XWC3Court::TopicName(*Case), Kai(ESize::L, true), GoldLight)]
 				];
 			}
 			Head->AddSlot().FillWidth(1.f)[SNullWidget::NullWidget];
@@ -471,8 +473,10 @@ namespace XWC3TalkImpl
 			{
 				if (It == FName(TEXT("ExploitCrush")) && (!Target().IsSet() || !XWC3Court::World() || !XWDialogue::FindCrushOf(*XWC3Court::World(), Target()).IsSet())) { continue; }   // 利用痴情：只对正在暗恋某人的人
 				const bool bOn = Intent() == It;
+				const FText ItName = XWText::Get(*(TEXT("UI.Talk.Intent.") + It.ToString()));
+				const float Extra = 22.f * FMath::Max(0, ItName.ToString().Len() - 2);   // 两字的钮 76 / 100 宽，多一个字加 22（「利用痴情」原来被截成「利用痴」）
 				Intents->AddSlot().AutoWidth().Padding(0.f, 0.f, 6.f, 0.f)
-				[SNew(SButtonC3).Kind(bOn ? EButton::God : EButton::Paper).Width(bOn ? 100.f : 76.f).Text(XWText::Get(*(TEXT("UI.Talk.Intent.") + It.ToString()))).OnClicked(FSimpleDelegate::CreateLambda([It]() { Intent() = It; }))];
+				[SNew(SButtonC3).Kind(bOn ? EButton::God : EButton::Paper).Width((bOn ? 100.f : 76.f) + Extra).Text(ItName).OnClicked(FSimpleDelegate::CreateLambda([It]() { Intent() = It; }))];
 			}
 			FText SendWhy;
 			if (!Target().IsSet()) { SendWhy = XWText::Get(TEXT("UI.Talk.NeedTarget")); }
@@ -569,7 +573,11 @@ namespace XWC3TalkImpl
 			Side->AddSlot().FillHeight(1.f)[SNullWidget::NullWidget];
 			FName DecideWhy;
 			const bool bCanDecide = XWDialogue::CanDecide(*W, *D, &DecideWhy);
-			const FText DecideNote = bCanDecide ? FText::GetEmpty() : (D->Case == INDEX_NONE ? XWText::Get(TEXT("UI.Talk.NeedTopic")) : XWText::Get(*DecideWhy.ToString()));
+			const FTalkKindDef* DecideKind = XWDialogue::FindKind(D->Kind);
+			const bool bNeedInst = DecideWhy == FName(TEXT("Command.TalkNeedsInstitution")) && DecideKind;   // 写出要立哪个机构
+			const FText DecideNote = bCanDecide ? FText::GetEmpty() : D->Case == INDEX_NONE ? XWText::Get(TEXT("UI.Talk.NeedTopic"))
+				: bNeedInst ? XWTheme::Fmt(TEXT("UI.Edict.NeedInst"), TEXT("Inst"), XWText::Get(*(TEXT("Institutions.") + DecideKind->Decide.ToString() + TEXT(".Name"))))
+				: XWText::Get(*DecideWhy.ToString());
 			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, D->Case != INDEX_NONE ? 8.f : 26.f)
 			[SNew(SButtonC3).Kind(EButton::Second).Width(250.f).Text(XWText::Get(TEXT("UI.Talk.AskAll"))).bEnabled(D->Case != INDEX_NONE).Why(XWText::Get(TEXT("UI.Talk.NeedTopic"))).OnClicked(FSimpleDelegate::CreateLambda([]() { XWC3Talk::Act(TEXT("AskAll"), [](FXWCommand&) {}); }))];
 			Side->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, bCanDecide ? 8.f : 26.f)   // 灰着时钮下那行原因叠在钮下方、不占行高：多留 18，不压下一颗钮
@@ -616,6 +624,8 @@ namespace XWC3TalkImpl
 				Lines->AddSlot().HAlign(HAlign_Left).Padding(FMargin(58.f, 6.f))[Label(XWTheme::Fmt(TEXT("UI.Talk.Typing"), TEXT("Who"), PersonName(D->Waiting)), Sans(ESize::S), Dim)];
 			}
 			Lines->ScrollToEnd();
+			LinesBox = Lines;
+			ScrollFrames = 3;   // 新的一句折行后才量得出高：重建后几帧都再滚到底，最新一句不被输入区挡住
 
 			// 输入区（T7）
 			TSharedRef<SWidget> Input = TalkInput(D);

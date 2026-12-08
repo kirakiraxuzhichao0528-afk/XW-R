@@ -145,8 +145,7 @@ namespace XWC3TalkPagesImpl
 				for (int32 I = 0; I < Book.Num() && I < MaxListed; ++I)
 				{
 					const int32 Thread = Book[I]->Thread;
-					const FText Subject = XWC3Court::SubjectName(*Book[I]);   // 钮上写「类别 · 当事人」，同开议后的议题行，同类几份分得清
-					const FText Name = Subject.IsEmpty() ? XWC3Court::ShortName(*Book[I]) : FText::FromString(XWC3Court::ShortName(*Book[I]).ToString() + TEXT(" · ") + Subject.ToString());
+					const FText Name = XWC3Court::TopicName(*Book[I]);   // 钮上写「类别 · 当事人」，同开议后的议题行，同类几份分得清
 					Hint->AddSlot().AutoHeight().HAlign(HAlign_Center).Padding(0.f, I == 0 ? 20.f : 8.f, 0.f, 0.f)
 					[SNew(SButtonC3).Kind(EButton::Second).Width(480.f).Text(Name).OnClicked(FSimpleDelegate::CreateLambda([Thread]() { OpenCouncil(Thread); }))];
 				}

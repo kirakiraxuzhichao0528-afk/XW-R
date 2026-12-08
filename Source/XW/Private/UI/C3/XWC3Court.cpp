@@ -150,6 +150,21 @@ namespace XWC3Court
 		return FText::GetEmpty();
 	}
 
+	FText TopicName(const FDocCase& Case)
+	{
+		FText Who = SubjectName(Case);
+		if (Who.IsEmpty())
+		{
+			const FXWWorld* W = World();
+			for (int32 Id : Case.Memorials)
+			{
+				const FMemorial* M = W ? XWMemorials::Find(*W, Id) : nullptr;
+				if (const FPerson* P = M ? W->GetEntities().FindPerson(M->Author) : nullptr) { Who = FText::FromString(P->Name); break; }
+			}
+		}
+		return Who.IsEmpty() ? ShortName(Case) : FText::FromString(ShortName(Case).ToString() + TEXT(" · ") + Who.ToString());
+	}
+
 	FString KindIcon(const FDocCase& Case)
 	{
 		// 样张 05 的五个诉求图标：盾（军务）、人（人事、地方、民情）、冠（朝局、外交、财计、营造）、碑（礼仪与神务、家事、灾异）、链（刑名、监察）

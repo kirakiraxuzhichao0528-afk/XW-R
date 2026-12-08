@@ -36,6 +36,8 @@ namespace XWC3Court
 	FText ShortName(const FDocCase& Case);
 	/** 主题叫什么（人、城、国名；机构主题照机构名）；没有主题返回空 */
 	FText SubjectName(const FDocCase& Case);
+	/** 议题名「短名 · 当事人」：当事人照主题，没有主题（交差之类）写递的人；都没有只写短名（议事会的祈愿钮、议题行） */
+	FText TopicName(const FDocCase& Case);
 	/** 呈册、建议署谁的官名：内殿执事院里这人担的官（执事长空缺、书记代行时写书记）；没人写「犹格代拟」那一套由调用方管 */
 	FText ChamberlainTitle(FPersonHandle Person);
 	/** 卷上的建议一行：「<官名>建议：<处理>」；内殿执事院没人时「犹格代拟：<处理>」 */

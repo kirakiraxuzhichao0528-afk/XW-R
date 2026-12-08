@@ -325,7 +325,12 @@ namespace XWC3PersonImpl
 		if (Who.P)
 		{
 			if (Who.bProtag) { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Label(T(TEXT("UI.Person.KingForLife")), Sans(ESize::S), Dim, true)]; }
-			else { Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Label(Join({ Fmt(TEXT("UI.Person.AgeN"), TEXT("N"), XWText::Int(Who.P->Age)), S(GetGenderName(Who.P->Gender)) }), Sans(ESize::S), Dim, true)]; }
+			else   // 年龄 · 性别 · 生于某城（出生地放在这里，不放家人块）
+			{
+				TArray<FText> L2 = { Fmt(TEXT("UI.Person.AgeN"), TEXT("N"), XWText::Int(Who.P->Age)), S(GetGenderName(Who.P->Gender)) };
+				if (Who.P->BirthCity.IsSet()) { L2.Add(Fmt(TEXT("UI.Person.BornIn"), TEXT("City"), CityName(Who.P->BirthCity))); }
+				Lines->AddSlot().AutoHeight().Padding(0.f, 3.f)[Label(Join(L2), Sans(ESize::S), Dim, true)];
+			}
 			// 国 · 所在
 			const FCityHandle In = Wd.GetCities().GetCityOf(Who.H);
 			TSharedRef<SHorizontalBox> L3 = SNew(SHorizontalBox)
@@ -1093,7 +1098,6 @@ namespace XWC3PersonImpl
 		const FNetNode Fam = XWFamily::GetFamily(Wd, Who.H);
 		const FNetOrganization* Org = XWNetwork::FindOrganization(Wd, Fam);
 		TArray<FText> Parts;
-		if (Who.P && Who.P->BirthCity.IsSet()) { Parts.Add(Fmt(TEXT("UI.Person.BornIn"), TEXT("City"), CityName(Who.P->BirthCity))); }
 		if (F.IsSet()) { Parts.Add(Fmt(TEXT("UI.Person.FatherIs"), TEXT("Name"), DisplayName(Wd, F))); }
 		if (M.IsSet()) { Parts.Add(Fmt(TEXT("UI.Person.MotherIs"), TEXT("Name"), DisplayName(Wd, M))); }
 		if (Sp.IsSet()) { Parts.Add(Fmt(TEXT("UI.Person.SpouseIs"), TEXT("Name"), DisplayName(Wd, Sp))); }
@@ -1140,9 +1144,9 @@ namespace XWC3PersonImpl
 				[Row({ Txt(KindName(K), ESize::S, Dim), Txt(Degree(V), ESize::M, V >= 25.f ? Cream : Dim) }, 6.f)]
 			];
 		}
-		// 所求：关系网络 Aim 组；想要：需求；偏好、厌恶：爱好
+		// 所求：关系网络 Aim 组；想要：需求；偏好、厌恶：爱好。化身就是神，不列所求（「敬神」之类对他不成立）
 		FText Aim = T(TEXT("UI.Person.AimNone"));
-		if (const FRelationBook* Book = XWNetwork::FindBook(Wd, Me))
+		if (const FRelationBook* Book = Who.bProtag ? nullptr : XWNetwork::FindBook(Wd, Me))
 		{
 			for (const FRelationTie& Tie : Book->Ties)
 			{
@@ -1174,10 +1178,11 @@ namespace XWC3PersonImpl
 		TSharedRef<SVerticalBox> V = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()[Row({ TermKey(TEXT("Morale")), Bar(FMath::Clamp(Morale / 100.f, 0.f, 1.f), Morale >= 50.f ? Gold : Red, 220.f), Txt(MoraleWord) }, 10.f)]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f)[Moods]
-			+ SVerticalBox::Slot().AutoHeight()[Row({ Pair(TEXT("UI.Person.Aim"), { Aim }), Pair(TEXT("UI.Person.Want"), Want), Pair(TEXT("UI.Person.Likes"), Likes), Pair(TEXT("UI.Person.Hates"), Hates) }, 22.f)];
+			+ SVerticalBox::Slot().AutoHeight()[Who.bProtag ? Row({ Pair(TEXT("UI.Person.Want"), Want), Pair(TEXT("UI.Person.Likes"), Likes), Pair(TEXT("UI.Person.Hates"), Hates) }, 22.f)
+				: Row({ Pair(TEXT("UI.Person.Aim"), { Aim }), Pair(TEXT("UI.Person.Want"), Want), Pair(TEXT("UI.Person.Likes"), Likes), Pair(TEXT("UI.Person.Hates"), Hates) }, 22.f)];
 		const FText Concl = Strong >= 25.f ? Join({ KindName(StrongKind), Degree(Strong) }, TEXT("")) : T(TEXT("UI.Person.MoodCalm"));
 		return SNew(SConclusionFold).Icon(TEXT("city/i-mood")).Title(T(TEXT("UI.Person.Mood"))).Conclusion(Concl)
-			.Summary(Join({ Fmt(TEXT("UI.Person.MoraleIs"), TEXT("X"), MoraleWord), Aim })).OpenFlag(Flag(St, TEXT("Mood"), false))[V];
+			.Summary(Who.bProtag ? Fmt(TEXT("UI.Person.MoraleIs"), TEXT("X"), MoraleWord) : Join({ Fmt(TEXT("UI.Person.MoraleIs"), TEXT("X"), MoraleWord), Aim })).OpenFlag(Flag(St, TEXT("Mood"), false))[V];
 	}
 
 	/** R20 生平：经历与写到他的编年史，按年分组（最近一年在前） */

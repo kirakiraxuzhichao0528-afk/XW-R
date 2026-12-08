@@ -582,7 +582,11 @@ bool CanHandle(const FXWWorld& World, FCivilizationHandle Civ, int32 Thread, FNa
 	auto No = [OutWhy](const TCHAR* Key) { if (OutWhy) { *OutWhy = XWText::Str(Key); } return false; };
 	const FCaseActionDef* A = FindAction(Action);
 	if (!A) { return No(TEXT("Command.NoCase")); }
-	if (!A->Requires.IsNone() && !XWInstitutions::IsFounded(World, Civ, A->Requires)) { return No(TEXT("Command.CaseActionLocked")); }
+	if (!A->Requires.IsNone() && !XWInstitutions::IsFounded(World, Civ, A->Requires))   // 写出要立哪个机构
+	{
+		if (OutWhy) { *OutWhy = XWText::Fmt(TEXT("Command.CaseActionLocked"), TEXT("Inst"), XWText::Get(*(TEXT("Institutions.") + A->Requires.ToString() + TEXT(".Name")))); }
+		return false;
+	}
 	const bool bInCourt = XWCourtDay::IsInCourt(World);
 	if (Action == FName(TEXT("Act.ApproveAll"))) { return bInCourt ? true : No(TEXT("Command.CaseNotNow")); }
 	const FDocCase* C = XWDocs::FindCase(World, Thread);
